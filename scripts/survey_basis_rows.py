@@ -17,6 +17,17 @@
   reports a row as PROVED that has no `_correct` theorem, because that column is grepped from the
   Lean files.
 
+  ★★ THE PROVED COLUMN IS KEYED ON THE `qparmspec_def`, NOT ON A THEOREM'S NAME (2026-08-24).  A
+  row is proved when some `<x>_correct` theorem's STATEMENT applies `specTriple` to the constant
+  that `qparmspec_def <Req> from "<file>" for "<block>"` binds to that block.  The old stem+ALIAS
+  grep survives as a FALLBACK only, and anything it alone catches is printed by name — because a
+  ledger keyed on a name loses a row the moment its author abbreviates the stem, which is exactly
+  how `gmfr_correct` and `gdiff_correct` went missing while COMPILING and AXIOM-CLEAN.
+  The reverse leak is printed too: every `_correct` theorem that no block claims.
+
+  ⚠ RUN IT FROM THE REPO, NOT FROM A COPY.  `ROOT` is derived from `__file__`, so executing this
+  file out of a scratch directory surveys that directory and prints a serene "0 of 0".
+
   usage:  python scripts/survey_basis_rows.py
 """
 import io, re, os, sys
@@ -125,6 +136,14 @@ def classify(fname):
 # and (via `uma`) `umaChainRev` — it reported Shor at 8/22 when the truth was 5/22.  A triage tool
 # that INFLATES the proved column is worse than no tool.  Where a block's Lean name differs from
 # its `.prog` name, it is written down here and nowhere else.
+#
+# ★ SINCE 2026-08-24 THIS TABLE IS A FALLBACK, NOT THE LEDGER.  Rows are keyed on the
+# `qparmspec_def` a theorem is stated about (see `claimed_rows`); this table only catches rows the
+# def rail cannot see, and every row it alone catches is NAMED in the ALIAS-ONLY warning.  It is
+# kept — not deleted — because it is the only thing that keeps `01_primer`'s `MAJ` and `50_Shor`'s
+# `MAJ` apart if either proof is ever restated without naming its `Req`.  Right now it catches
+# nothing: all 8 entries are also resolved by the def rail, which is why the survey prints
+# "0 by ALIAS/stem fallback only".
 ALIAS = {
     ("01_primer.prog", "MAJ"):        "maj",
     ("50_Shor.prog",   "MAJ"):        "shMaj",
@@ -149,21 +168,132 @@ ALIAS = {
 }
 
 
+# ═══════════════════════════════════════════════════════════════════════════════════════════════
+# ★★ THE LEDGER IS KEYED ON THE `qparmspec_def`, NOT ON THE THEOREM'S NAME.
+#
+#   ⚠⚠ THE DEFECT THIS REPLACES.  The ledger used to be a grep for `^theorem <stem>_correct` plus
+#   the ALIAS table below, i.e. a row's identity was its AUTHOR'S CHOICE OF THEOREM NAME.  Twice in
+#   one session a row was PROVED, COMPILING and AXIOM-CLEAN and still read as UNPROVED because the
+#   author abbreviated the stem — `gmfr_correct` for `gidneyMeasFirstRev`, `gdiff_correct` for
+#   `groverDiffusion`.  Both were caught only because the printed total came in one BELOW hand
+#   arithmetic.  A ledger that UNDER-reports silently is exactly the same class of defect as the
+#   over-reporting one the ALIAS table exists to stop (`maj_correct` once "proved" three blocks).
+#
+#   ★ WHAT MAKES A ROW ABOUT A BLOCK.  It is the declaration
+#       qparmspec_def <Req> from "<...>/<file>.prog" for "<block>"
+#   and the fact that the theorem's STATEMENT applies `specTriple` to THAT constant.  That binding
+#   is checked by the elaborator, it is what the theorem is literally about, and NO rename of the
+#   theorem can defeat it.  So: learn `<Req> -> (file, block)` from the `qparmspec_def` sites, then
+#   attribute each `_correct` theorem by the `specTriple <Req>` in its own statement.
+#
+#   ⚠ The `specTriple <Req>` must be found in the STATEMENT, not the proof — a proof may cite
+#   another row's lemma, and counting that would re-create the inflation failure.  `_statement()`
+#   cuts at the depth-0 `:=` that opens the proof.
+# ═══════════════════════════════════════════════════════════════════════════════════════════════
+QSPEC_DEF = re.compile(
+    r'qparmspec_def\s+([A-Za-z_][A-Za-z0-9_]*)\s+from\s+"([^"]*)"\s+for\s+"([^"]*)"', re.S)
+_BLOCK_COMMENT = re.compile(r'/-.*?-/', re.S)
+_LINE_COMMENT  = re.compile(r'--[^\n]*')
+# a line that opens a new top-level declaration — the backstop for `_statement()`
+_DECL_HEAD = re.compile(r'^(?:theorem|lemma|def|abbrev|instance|example|namespace|end|section|'
+                        r'open|variable|set_option|attribute|noncomputable|private|protected|'
+                        r'structure|inductive|qparmspec_def|qparmspec_defs)\b|^[@#]')
+# the head each column's row is stated with:  suffix -> applied constant
+COLUMN_HEAD = {'correct': 'specTriple', 'outcomes': 'specOutcomes'}
+
+_TEXT_CACHE, _MISSING_WARNED = {}, set()
+
+
+def _blank(m):
+    """same length, same newlines, no content — so offsets and `^` anchors survive."""
+    return re.sub(r'[^\n]', ' ', m.group(0))
+
+
+def _corpus_text(path):
+    """Lean source with COMMENTS BLANKED, or None if the file is gone.
+
+    ⚠ Blanking matters: a `/-- … -/` docstring that quotes `theorem foo_correct` (they do, all over
+    this corpus) would otherwise be grepped as a real theorem and credit a row to a comment."""
+    if path in _TEXT_CACHE:
+        return _TEXT_CACHE[path]
+    if not os.path.exists(path):
+        if path not in _MISSING_WARNED:
+            _MISSING_WARNED.add(path)
+            # ⚠ A MISSING FILE USED TO BE SILENT, so adding a Corpus* module (or renaming one)
+            # made its rows invisible and the survey under-reported without saying anything.
+            # ⚠⚠ This print carried a `⚠` until 2026-08-24 — i.e. the one path that reports a
+            # BROKEN ledger was itself a UnicodeEncodeError on this repo's cp1252 console.  ASCII.
+            print("  !! survey: %s is in CORPUS_LEAN but does not exist - its rows are NOT counted"
+                  % path)
+        _TEXT_CACHE[path] = None
+        return None
+    t = io.open(path, encoding='utf-8').read()
+    _TEXT_CACHE[path] = _LINE_COMMENT.sub(_blank, _BLOCK_COMMENT.sub(_blank, t))
+    return _TEXT_CACHE[path]
+
+
+def _statement(t, start):
+    """the declaration at `start`, cut at the depth-0 `:=` that opens its proof.
+
+    Bracket depth is what separates the proof's `:=` from a `{ ket := … }` or a binder default
+    inside the statement, both of which occur in this corpus."""
+    d, i, n = 0, start, len(t)
+    while i < n - 1:
+        ch = t[i]
+        if ch in '([{':
+            d += 1
+        elif ch in ')]}':
+            d -= 1
+        elif ch == ':' and t[i + 1] == '=' and d <= 0:
+            return t[start:i]
+        elif ch == '\n' and i > start + 8 and _DECL_HEAD.match(t, i + 1):
+            return t[start:i]          # a statement with no proof — take the whole declaration
+        i += 1
+    return t[start:]
+
+
+def qspec_rows():
+    """`qparmspec_def` constant -> (prog basename, block name), read from the Corpus Lean files."""
+    out = {}
+    for f in CORPUS_LEAN:
+        t = _corpus_text(f)
+        if t is None:
+            continue
+        for m in QSPEC_DEF.finditer(t):
+            out[m.group(1)] = (os.path.basename(m.group(2).replace('\\', '/')), m.group(3))
+    return out
+
+
 def _stems(suffix):
     """the `_<suffix>` theorem stems actually present in the Corpus* files, lowercased."""
     names = set()
     for f in CORPUS_LEAN:
-        p = f
-        if not os.path.exists(p):
-            # ⚠ A MISSING FILE USED TO BE SILENT, so adding a Corpus* module (or renaming one)
-            # made its rows invisible and the survey under-reported without saying anything.
-            print("  ⚠ survey: %s is in CORPUS_LEAN but does not exist — its rows are NOT counted"
-                  % f)
+        t = _corpus_text(f)
+        if t is None:
             continue
-        for m in re.finditer(r'^theorem\s+([A-Za-z_][A-Za-z0-9_]*)_' + suffix + r'\b',
-                             io.open(p, encoding='utf-8').read(), re.M):
+        for m in re.finditer(r'^theorem\s+([A-Za-z_][A-Za-z0-9_]*)_' + suffix + r'\b', t, re.M):
             names.add(m.group(1).lower())
     return names
+
+
+def claimed_rows(suffix):
+    """(prog basename, block) -> [theorem names], via the `qparmspec_def` constant in the STATEMENT.
+
+    Also returns every `_<suffix>` theorem seen, as `(lean file, theorem name, [blocks claimed])`,
+    so the caller can name the ones that claim nothing."""
+    req = qspec_rows()
+    head = re.compile(r'\b' + COLUMN_HEAD[suffix] + r'\s+([A-Za-z_][A-Za-z0-9_]*)\b')
+    rows, seen = {}, []
+    for f in CORPUS_LEAN:
+        t = _corpus_text(f)
+        if t is None:
+            continue
+        for m in re.finditer(r'^theorem\s+([A-Za-z_][A-Za-z0-9_]*)_' + suffix + r'\b', t, re.M):
+            hit = sorted({req[r] for r in head.findall(_statement(t, m.start())) if r in req})
+            for k in hit:
+                rows.setdefault(k, []).append(m.group(1))
+            seen.append((f, m.group(1), hit))
+    return rows, seen
 
 
 def proved():
@@ -182,8 +312,30 @@ def proved_outcomes():
 
 
 def main():
-    done = proved()
+    done  = proved()
     doneb = proved_outcomes()
+    # ★ THE PRIMARY RAIL: `qparmspec_def`-keyed.  The stem+ALIAS grep is kept STRICTLY as a
+    # fallback so that nothing which counted before stops counting — but a row that can only be
+    # found that way is a row whose identity is not evident from its own statement, and it is
+    # named in the ALIAS-ONLY warning below.
+    req_rows,  req_seen  = claimed_rows('correct')
+    outb_rows, _outb_seen = claimed_rows('outcomes')
+
+    def by_stem(base, n):
+        """the old rail: block name, through ALIAS, matched against a `_correct` theorem stem."""
+        return ALIAS.get((base, n), n).lower() in done
+
+    def rail(base, n):
+        """'def' (keyed on the qparmspec_def), 'alias' (stem fallback only), or None."""
+        if (base, n) in req_rows:
+            return 'def'
+        return 'alias' if by_stem(base, n) else None
+
+    def is_proved(base, n):
+        return rail(base, n) is not None
+
+    alias_only = []
+    claimed_stems = set()          # theorem stems some block is actually counting on
     tb = tr = tp = tph = tphp = 0
     outcomes_warn = []
     outcomes_ok = []
@@ -193,26 +345,35 @@ def main():
     for f in FILES:
         rows  = classify(f)
         base  = os.path.basename(f)
+        for (n, _b, _k) in rows:
+            r = rail(base, n)
+            if r == 'alias':
+                alias_only.append((base, n, ALIAS.get((base, n), n)))
+            if r is not None:
+                claimed_stems.add(ALIAS.get((base, n), n).lower())
+                for th in req_rows.get((base, n), []):
+                    claimed_stems.add(th.lower())
         reach = [n for (n, b, k) in rows if b is False and k is False]
-        openr = [n for n in reach if ALIAS.get((base, n), n).lower() not in done]
+        openr = [n for n in reach if not is_proved(base, n)]
         p     = len(reach) - len(openr)
         # ★★ THE PHASE COLUMN.  A row the BASIS rail cannot reach is NOT automatically unproved:
         # `CorpusRail` §14 `specTriple_of_phase_eigen` closes phase rows, and `kickbackCX` is the
         # first one closed (2026-08-23).  Before this column existed the summary line called every
         # non-basis row "blocked", so a PROVED phase row kept being reported as outstanding work —
         # the same inflate/deflate failure the ALIAS table above exists to prevent, in the other
-        # direction.  ⚠ `proved()` greps `_correct` stems, so this column is as honest as that.
+        # direction.  ★ Since 2026-08-24 this column rides the same `qparmspec_def` rail as the
+        # basis one, so it is no longer hostage to a theorem's chosen name either.
         phase = [n for (n, b, k) in rows if not (b is False and k is False)]
-        php   = [n for n in phase if ALIAS.get((base, n), n).lower() in done]
+        php   = [n for n in phase if is_proved(base, n)]
         print("%-16s %6d %6d %6d %6d %6d   %s"
               % (base, len(rows), len(reach), p, len(phase), len(php), ', '.join(openr) or '-'))
         tb += len(rows); tr += len(reach); tp += p; tph += len(phase); tphp += len(php)
         for nm in outcomes_blocks(f):
-            stem = ALIAS.get((base, nm), nm).lower()
-            if stem in done and stem not in doneb:
-                outcomes_warn.append((base, nm))
-            elif stem in doneb:
+            born = (base, nm) in outb_rows or ALIAS.get((base, nm), nm).lower() in doneb
+            if born:
                 outcomes_ok.append((base, nm))
+            elif is_proved(base, nm):
+                outcomes_warn.append((base, nm))
     print("-" * 110)
     print("%-16s %6d %6d %6d %6d %6d" % ("TOTAL", tb, tr, tp, tph, tphp))
     print()
@@ -225,6 +386,44 @@ def main():
     print("  phase/sum/meas: %d of %d proved, %d OPEN   (CorpusRail S14 specTriple_of_phase_eigen)"
           % (tphp, tph, tph - tphp))
     print("  CORPUS TOTAL  : %d of %d blocks proved" % (tp + tphp, tb))
+    print("  keyed on      : %d row(s) by qparmspec_def, %d by ALIAS/stem fallback only"
+          % (tp + tphp - len(alias_only), len(alias_only)))
+
+    # ─── (2) ROWS COUNTED ONLY BY THE OLD RAIL ───────────────────────────────────────────────
+    # ⚠ A row here is counted, but its identity rests on a NAME rather than on the
+    # `qparmspec_def` its theorem is stated about — which is precisely the arrangement that lost
+    # `gmfr_correct` and `gdiff_correct`.  Fix by stating the theorem as `specTriple <Req> …`.
+    if alias_only:
+        print()
+        print("  !! %d block(s) are counted ONLY via the ALIAS/stem fallback - their identity is"
+              % len(alias_only))
+        print("     NOT evident from the theorem statement (no `specTriple <Req>` naming the")
+        print("     block's `qparmspec_def`), so a rename of the theorem would silently drop them:")
+        for a, b, st in alias_only:
+            print("       %-18s %-24s (stem `%s_correct`)" % (a, b, st))
+
+    # ─── (3) PROOFS NO ROW CLAIMS ────────────────────────────────────────────────────────────
+    # ★ THE OTHER DIRECTION OF THE SAME DEFECT.  A `_correct` theorem that no block counts is
+    # either (a) a parametric SHAPE driver over an arbitrary `b : SpecBlock` — legitimate, and
+    # deliberately not a row — or (b) a real row proof the ledger is failing to see, i.e. the
+    # `gmfr_correct` case.  The two are indistinguishable from a total, so they are NAMED.
+    unclaimed = [(f, th) for (f, th, hit) in req_seen
+                 if not hit and th.lower() not in claimed_stems]
+    if unclaimed:
+        print()
+        print("  ?? %d `_correct` theorem(s) are claimed by NO block. Each is either a parametric"
+              % len(unclaimed))
+        print("     shape driver (fine) or a row proof this ledger is failing to count (not fine):")
+        for f, th in unclaimed:
+            print("       %-40s %s" % (th + "_correct", os.path.relpath(f, ROOT)))
+
+    dup = {k: v for k, v in req_rows.items() if len(v) > 1}
+    if dup:
+        print()
+        print("  !! %d block(s) are claimed by MORE THAN ONE `_correct` theorem:" % len(dup))
+        for k in sorted(dup):
+            print("       %-18s %-24s %s" % (k[0], k[1], ', '.join(dup[k])))
+
     # ⚠⚠ ASCII ONLY in printed strings (cp1252 console) - see the note in main() below.
     if outcomes_warn:
         print()
