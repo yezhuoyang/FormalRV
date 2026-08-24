@@ -247,4 +247,60 @@ guessed.  Every gate DJ uses has a verified matrix-level decomposition in the tr
 out: `Denote.lean` §6 exhibits `compileGates` erasing a `CX` there, and DJ's `H` band puts the
 program outside that column at its first instruction. -/
 
+/-! ## §5. ⚠⚠⚠ **AND THE GROUND LOWERING DELETES EVERY CLIFFORD.**
+
+This is not the abstract "a channel semantics is missing" of §4.  It is one arm returning `[]`.
+
+`PPMSymN.events` and `PPMSymN.eventsIn` — the two lowerings to the ground event/`PPMProg` layer,
+and the ones `QParamSpecPPM/Spec.lean`'s `lowerAt` (hence `specPPMCostOK`) go through — both map
+
+    | .frameC _ => []
+
+and `injectT` turns EVERY π/4 rotation into a `.frameC`.  A `CNOT` is three π/4 rotations and an
+`H` is three more, so **every Clifford in the corpus vanishes on the way down**.
+
+MEASURED on DJ at `n = 3`: the `.qppm` program carries **9 `frameC`** and 2 `frameP`; `eventsIn`
+returns **7 events**, of which one `frameP` and three `measP`.  All nine Cliffords are gone — DJ's
+`H` band and its CNOTs with them.  What survives is the measurement skeleton.
+
+⚠ TWO COUNTERS DISAGREE ABOUT THE SAME PROGRAM, which is this tree's standard tell: the PARAMETRIC
+counter scores `frame = n·3 + …` (it counts `frameC`, `PPMCounts` line `.frameC _ => ⟨0,1,0,0⟩`)
+while the GROUND lowering emits none at all.
+
+⇒ **No semantic claim about DJ can be routed through `events`/`eventsIn` as they stand.**  It is
+not that the Clifford is "free" — free means zero COST, not zero EFFECT.  A frame that is dropped
+rather than carried is a frame that was never applied.
+
+★ THE FIX IS NOT TO EXECUTE THE CLIFFORD.  It is to carry it: the frame must be accumulated and
+subsequent measurement axes conjugated by it (`P ↦ F P F†`), which is closed because a Clifford
+conjugates a Pauli to a Pauli.  That is the object §4 asks for, and this section says exactly where
+it has to attach. -/
+
+/-- ⚠ THE ARM ITSELF, pinned so a future edit cannot quietly keep it. -/
+theorem frameC_is_dropped_by_events (env : VarEnv) (aenv : ArrEnv) (off : Nat) (r : RotSym) :
+    PPMSymN.events env aenv off (.frameC r) = [] := rfl
+
+-- ⚠ THE GADGET-AWARE `eventsIn` HAS THE SAME `| .frameC _ => []` ARM, but it is a `partial def`
+--   and therefore OPAQUE to `rfl` — no theorem can be stated about it by reduction.  Its behaviour
+--   is measured instead (DJ at n = 3: 9 `frameC` in, 0 Cliffords out), and that opacity is itself
+--   worth knowing: the lowering the spec layer actually calls is the one that cannot be reasoned
+--   about definitionally.
+
+/-- ★ THE CONTRAST, so §5 is not read as "frames are dropped": a PAULI frame IS carried. -/
+theorem frameP_is_kept_by_events (env : VarEnv) (aenv : ArrEnv) (off : Nat) (q : GExpr) :
+    (PPMSymN.events env aenv off (.frameP [⟨q, FormalRV.PPM.Prog.PKind.x, PReg.q⟩])).length = 1 :=
+  rfl
+
+/-- Count the Clifford frame updates a parametric program carries. -/
+def frameCs : PPMSymN → Nat
+  | .frameC _             => 1
+  | .app a b | .ite _ a b => frameCs a + frameCs b
+  | .cond _ b | .embed _ b => frameCs b
+  | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => frameCs b
+  | _ => 0
+
+/-- ⚠⚠ **DJ's ARTIFACT CARRIES NINE CLIFFORD FRAME UPDATES**, every one of which the ground
+lowering discards.  Stated as a number so the loss is a fact, not an impression. -/
+theorem dj_carries_nine_clifford_frames : frameCs djQppm.prog = 9 := by decide
+
 end FormalRV.QParamSpecPPM.DJTransport
