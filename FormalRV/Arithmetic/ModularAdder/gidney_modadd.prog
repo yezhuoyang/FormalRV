@@ -15,6 +15,14 @@ define ltI(a, b)      = if a < b then 1 else 0
 define addCliff(n, c) = ((8 * n) - 6) + (2 * popc(n, c))
 define addOps(n, c)   = ((10 * n) - 6) + (2 * popc(n, c))
 
+# ★ ONE CONTROLLED MODULAR ADD-CONST, as a number.  `maCtrlModAddConst` is five `maCondAdd`s at
+# constants `c`, `2^n - N`, `N`, `2^n - c`, `c`, plus `CCX ; CCX ; CX`.  ⚠ THE TWO `CCX`s ARE
+# TOFFOLIS, NOT CLIFFORDS — that is the entire reason this row and `maModAddConst` (whose flag
+# plumbing is `CX ; CX ; X`, three cliffords) differ by `+2` toffoli and `-2` clifford while
+# agreeing on `ops`.  Factored out so `maModMultConst` and `maModMultInPlace` cannot drift.
+define ctrlCliff(n, N, c) = addCliff(n, c) + addCliff(n, (2^n) - N) + addCliff(n, N) + addCliff(n, (2^n) - c) + addCliff(n, c) + 1
+define ctrlOps(n, N, c)   = addOps(n, c) + addOps(n, (2^n) - N) + addOps(n, N) + addOps(n, (2^n) - c) + addOps(n, c) + 3
+
 define popc(n, x) = Σ b < n . bit(x, b)
 
 gadget maPrepMasked[q: max(3*bits, flag + 1)](bits, N, flag):
@@ -160,9 +168,38 @@ spec maModAddConst:
     ensures    {{ |0⟩_q[0, 3*bits + 3 : 3) ⊗ |(x + cst) % N⟩_q[1, 3*bits + 4 : 3)
                     ⊗ |0⟩_q[2, 3*bits + 5 : 3) ⊗ |0⟩_q[3*bits + 5] }}
     outcomes   none
-    resource   { toffoli: 8 * (bits + 1), t: 56 * (bits + 1),
-                 clifford: (32 * (bits + 1)) + 3, rot: 0, meas: 0,
-                 ops: (40 * (bits + 1)) + 3 }
+# ⚠⚠ THIS LINE WAS SHORT BY ONE ADDER IN ALL FOUR NON-ZERO KEYS (fixed 2026-08-24).  It read
+# `toffoli: 8 * (bits + 1)` = FOUR `gidAdder(bits+1)`; the body reaches FIVE:
+#   maModAddDirty   = maAddConst + maSubConst(->maAddConst) + maCopyFlag(0) + maCondAdd  = 3
+#   maFlagUncompute = maSubConst(->maAddConst) + CX + X + maAddConst                     = 2
+# ★ THE TWO COMPONENTS ARE THE PROOF, and they are specced right: `6*(bits+1) + 4*(bits+1)`
+# is `10*(bits+1)`, and `42 + 28` is `70`.
+# ⚠⚠ **DO NOT READ THE SIBLING AS THE CONFIRMATION.**  `HANDOFF_SPECS.md` §1 argued this row's
+# undercount from `maCtrlModAddConst` "correctly claiming `10 * (bits + 1)`".  THAT ROW WAS
+# ITSELF WRONG on all four keys — it never priced its two `CCX`s — so the argument was right by
+# accident, off a false premise.  Both rows are now priced against `Circ.cost?` instead:
+#     maModAddConst  bits=2 N=3 cst=1 → toff=30 t=210 cliff=111 ops=141   (claimed 24/168/99/123)
+#                    bits=3 N=7 cst=3 → toff=40 t=280 cliff=157 ops=197   (claimed 32/224/131/163)
+#                    bits=4 N=13 cst=5→ toff=50 t=350 cliff=201 ops=251   (claimed 40/280/163/203)
+# ★ THE TWO ROWS ARE NOT EQUAL AND WERE NEVER SUPPOSED TO BE: this one's flag plumbing is
+# `CX ; CX ; X` (3 clifford, 0 toffoli), the sibling's is `CCX ; CCX ; CX` (1 clifford, 2
+# toffoli).  Same five adders, `ops` equal, `toffoli` differing by 2.  An argument that treats
+# them as interchangeable cannot see either defect.
+# ★ `clifford`/`ops` ARE THE EXACT SUM OF THE TWO COMPONENTS' OWN LINES, not a closed form.
+# The old `(32 * (bits+1)) + 3` was short by one adder AND lossy: `addCliff(n,c)` is
+# `(8n - 6) + 2*popc(n,c)`, so five adders are NOT `40 * (bits+1)` — they are that minus 30,
+# plus the popcounts.  Writing the sum keeps the claim exact and auditable against the parts.
+# The `+ 1` and `+ 2` are `maCopyFlag`'s CX and `maFlagUncompute`'s CX + X.
+    resource   { toffoli: 10 * (bits + 1), t: 70 * (bits + 1),
+                 clifford: addCliff(bits + 1, cst) + addCliff(bits + 1, (2^(bits + 1)) - N)
+                           + 1 + addCliff(bits + 1, N)
+                           + addCliff(bits + 1, (2^(bits + 1)) - cst) + 2
+                           + addCliff(bits + 1, cst),
+                 rot: 0, meas: 0,
+                 ops: addOps(bits + 1, cst) + addOps(bits + 1, (2^(bits + 1)) - N)
+                      + 1 + addOps(bits + 1, N)
+                      + addOps(bits + 1, (2^(bits + 1)) - cst) + 2
+                      + addOps(bits + 1, cst) }
 
 gadget maCtrlModAddConst[q: max(3*bits + 5, max(ctl + 1, flag + 1))](bits, N, cst, ctl, flag):
   maCondAdd(bits + 1, cst, ctl) @ id()
@@ -183,9 +220,21 @@ spec maCtrlModAddConst:
                     ⊗ |(if d = 1 then (x + cst) % N else x)⟩_q[1, 3*bits + 4 : 3)
                     ⊗ |0⟩_q[2, 3*bits + 5 : 3) ⊗ |d⟩_q[ctl] ⊗ |0⟩_q[flag] }}
     outcomes   none
-    resource   { toffoli: 10 * (bits + 1), t: 70 * (bits + 1),
-                 clifford: (40 * (bits + 1)) + 3, rot: 0, meas: 0,
-                 ops: (50 * (bits + 1)) + 3 }
+# ⚠⚠ THE SIBLING WAS WRONG TOO, ON ALL FOUR NON-ZERO KEYS — and it is the row `maModAddConst`'s
+# undercount was diagnosed AGAINST, so this is where the diagnosis has to be repaired.
+# ★ THE ADDER COUNT WAS NEVER THE PROBLEM HERE: five `maCondAdd`s is right.  What was missing is
+# that `CCX(ctl, 3*bits + 1, flag)` APPEARS TWICE IN THE BODY AND IS A TOFFOLI.  `Circ.cost?`
+# prices `toff=32` at `bits = 2`, not `30`:
+#     bits=2 N=3  cst=1 → toff=32 t=224 cliff=109 ops=141   (claimed 30 / 210 / 123 / 153)
+#     bits=3 N=7  cst=3 → toff=42 t=294 cliff=155 ops=197   (claimed 40 / 280 / 163 / 203)
+#     bits=4 N=13 cst=5 → toff=52 t=364 cliff=199 ops=251   (claimed 50 / 350 / 203 / 253)
+# so `toffoli` and `t` were SHORT by exactly the two Toffolis, and `clifford`/`ops` were OVER by
+# the same lossy closed form `maModAddConst` carried (`40n` for five adders that cost `40n - 30`
+# plus popcounts).  ★ The `+ 1` in `ctrlCliff` is `CX(ctl, flag)`; the `+ 3` in `ctrlOps` is that
+# CX plus the two CCXs, which is what keeps `ops = toffoli + clifford` (ruling 6).
+    resource   { toffoli: (10 * (bits + 1)) + 2, t: (70 * (bits + 1)) + 14,
+                 clifford: ctrlCliff(bits + 1, N, cst), rot: 0, meas: 0,
+                 ops: ctrlOps(bits + 1, N, cst) }
 
 gadget maModMultConst[q: 3*bits + 6 + multBits](bits, N, a, multBits):
   for 0 ≤ k < multBits:
@@ -207,9 +256,19 @@ spec maModMultConst:
                     ⊗ |m⟩_q[(3 * bits) + 5, (3 * bits) + 5 + multBits)
                     ⊗ |0⟩_q[(3 * bits) + 5 + multBits] }}
     outcomes   none
-    resource   { toffoli: multBits * (10 * (bits + 1)), t: multBits * (70 * (bits + 1)),
-                 clifford: multBits * ((40 * (bits + 1)) + 3), rot: 0, meas: 0,
-                 ops: multBits * ((50 * (bits + 1)) + 3) }
+# ⚠ INHERITED `maCtrlModAddConst`'S TWO UNPRICED `CCX`s, `multBits` TIMES OVER.
+# ★ AND THE `clifford`/`ops` COLUMNS CANNOT BE A MULTIPLE AT ALL: the fold's constant is
+# `(a * 2^k) % N`, which CHANGES WITH `k`, and `addCliff` is popcount-sensitive.  At
+# `bits=2, N=3, a=2, multBits=2` the two iterations cost 107 and 109 cliffords — a `multBits * c`
+# form cannot express 216.  So the two counting columns are a Σ over the fold and the two
+# Toffoli columns, which are popcount-blind, stay closed forms.  Measured:
+#     bits=2 N=3  a=2 mb=2 → toff=64  t=448  cliff=216 ops=280   (claimed 60 / 420 / 246 / 306)
+#     bits=4 N=13 a=5 mb=3 → toff=156 t=1092 cliff=597 ops=753   (claimed 150 / 1050 / 609 / 759)
+    resource   { toffoli: multBits * ((10 * (bits + 1)) + 2),
+                 t: multBits * ((70 * (bits + 1)) + 14),
+                 clifford: (Σ k < multBits . ctrlCliff(bits + 1, N, (a * 2^k) % N)),
+                 rot: 0, meas: 0,
+                 ops: (Σ k < multBits . ctrlOps(bits + 1, N, (a * 2^k) % N)) }
 
 gadget maMultTargetSwap[q: max(3*bits + 5 + multBits, 3*multBits)](bits, multBits):
   for 0 ≤ k < multBits:
@@ -254,10 +313,24 @@ spec maModMultInPlace:
                     ⊗ |(a * m) % N⟩_q[(3 * bits) + 5, (3 * bits) + 5 + multBits)
                     ⊗ |0⟩_q[(3 * bits) + 5 + multBits] }}
     outcomes   none
-    resource   { toffoli: 2 * multBits * (10 * (bits + 1)), t: 2 * multBits * (70 * (bits + 1)),
-                 clifford: (2 * multBits * ((40 * (bits + 1)) + 3)) + (3 * multBits),
+# ⚠ THE THIRD STAGE IS A DIFFERENT MULTIPLIER, SO IT IS A DIFFERENT NUMBER.  Stage 3 folds at
+# `(N - ainv) % N`, not at `a`, and the fold's per-iteration cost is popcount-sensitive — so the
+# two counting columns are TWO Σs, not `2 *` one of them.  (They happen to coincide at
+# `bits=2, N=3, a=2, ainv=2` because `(N-ainv)%N = 1` merely permutes the same two constants
+# `{1, 2}` across the two iterations — which is exactly the kind of coincidence a `2 *` form
+# would have hidden.  ★ THE HELD-OUT POINT IS THE ONE THAT DECIDES IT.)  Measured:
+#     bits=2 N=3  a=2 ainv=2 mb=2 → toff=128 t=896  cliff=438  ops=566
+#     bits=4 N=13 a=5 ainv=8 mb=4 → toff=416 t=2912 cliff=1600 ops=2016
+# `+ (3 * multBits)` is `maMultTargetSwap`, unchanged and already exact.
+    resource   { toffoli: 2 * multBits * ((10 * (bits + 1)) + 2),
+                 t: 2 * multBits * ((70 * (bits + 1)) + 14),
+                 clifford: (Σ k < multBits . ctrlCliff(bits + 1, N, (a * 2^k) % N))
+                           + (3 * multBits)
+                           + (Σ k < multBits . ctrlCliff(bits + 1, N, (((N - ainv) % N) * 2^k) % N)),
                  rot: 0, meas: 0,
-                 ops: (2 * multBits * ((50 * (bits + 1)) + 3)) + (3 * multBits) }
+                 ops: (Σ k < multBits . ctrlOps(bits + 1, N, (a * 2^k) % N))
+                      + (3 * multBits)
+                      + (Σ k < multBits . ctrlOps(bits + 1, N, (((N - ainv) % N) * 2^k) % N)) }
 
 gadget maRegSwap[q: max(offA + n, offB + n)](n, offA, offB):
   for 0 ≤ k < n:
