@@ -7,6 +7,14 @@ params  bits, N, cst, ctl, flag
 # be written down rather than absorbed into the band form.
 define revN(n, x) = Σ i < n . bit(x, i) * 2^((n - 1) - i)
 
+# `[a < b]` as a 0/1 value — the DIRTY FLAG is exactly this predicate, and the pair
+# `maModAddDirty` / `maFlagUncompute` is the only place in the file where it is observable.
+define ltI(a, b)      = if a < b then 1 else 0
+# One `maAddConst` costs a `gidAdder` plus the two constant-prep layers, whose width is the
+# popcount of the constant.  Factored out so the five call sites cannot drift apart.
+define addCliff(n, c) = ((8 * n) - 6) + (2 * popc(n, c))
+define addOps(n, c)   = ((10 * n) - 6) + (2 * popc(n, c))
+
 define popc(n, x) = Σ b < n . bit(x, b)
 
 gadget maPrepMasked[q: max(3*bits, flag + 1)](bits, N, flag):
@@ -40,29 +48,105 @@ gadget maCondAdd[q: max(3*bits + 2, flag + 1)](bits, N, flag):
   maPrepMasked(bits, N, flag) @ id()
   gidAdder(bits) @ id()
   maPrepMasked(bits, N, flag) @ id()
+# `maPrepMasked` writes `N` into the read band THROUGH `flag`, so the whole add is gated on it:
+# at `flag = 0` the read band stays clean and `gidAdder` adds zero.
+spec maCondAdd:
+  ∀ x < 2^bits . ∀ d < 2 .
+    requires   2 ≤ bits  ∧  (3 * bits) + 2 ≤ flag  ∧  flag < dim
+    assumes    {{ |0⟩_q[0, 3*bits : 3) ⊗ |x⟩_q[1, 3*bits + 1 : 3)
+                    ⊗ |0⟩_q[2, 3*bits + 2 : 3) ⊗ |d⟩_q[flag] }}
+    ensures    {{ |0⟩_q[0, 3*bits : 3) ⊗ |(x + (d * N)) % 2^bits⟩_q[1, 3*bits + 1 : 3)
+                    ⊗ |0⟩_q[2, 3*bits + 2 : 3) ⊗ |d⟩_q[flag] }}
+    outcomes   none
+    resource   { toffoli: 2 * bits, t: 14 * bits, clifford: addCliff(bits, N),
+                 rot: 0, meas: 0, ops: addOps(bits, N) }
 
 gadget maAddConst[q: 3*bits + 2](bits, cst):
   maPrepConst(bits, cst) @ id()
   gidAdder(bits) @ id()
   maPrepConst(bits, cst) @ id()
+spec maAddConst:
+  ∀ x < 2^bits .
+    requires   2 ≤ bits  ∧  (3 * bits) + 2 ≤ dim
+    assumes    {{ |0⟩_q[0, 3*bits : 3) ⊗ |x⟩_q[1, 3*bits + 1 : 3) ⊗ |0⟩_q[2, 3*bits + 2 : 3) }}
+    ensures    {{ |0⟩_q[0, 3*bits : 3) ⊗ |(x + cst) % 2^bits⟩_q[1, 3*bits + 1 : 3)
+                    ⊗ |0⟩_q[2, 3*bits + 2 : 3) }}
+    outcomes   none
+    resource   { toffoli: 2 * bits, t: 14 * bits, clifford: addCliff(bits, cst),
+                 rot: 0, meas: 0, ops: addOps(bits, cst) }
 
 gadget maSubConst[q: 3*bits + 2](bits, N):
   maAddConst(bits, (2^bits) - N) @ id()
+# `maSubConst(bits, N)` IS `maAddConst(bits, 2^bits - N)` — two's complement, so the postcondition
+# is the same wrap-around addition at the complemented constant, not a separate subtraction law.
+spec maSubConst:
+  ∀ x < 2^bits .
+    requires   2 ≤ bits  ∧  N ≤ 2^bits  ∧  (3 * bits) + 2 ≤ dim
+    assumes    {{ |0⟩_q[0, 3*bits : 3) ⊗ |x⟩_q[1, 3*bits + 1 : 3) ⊗ |0⟩_q[2, 3*bits + 2 : 3) }}
+    ensures    {{ |0⟩_q[0, 3*bits : 3) ⊗ |(x + ((2^bits) - N)) % 2^bits⟩_q[1, 3*bits + 1 : 3)
+                    ⊗ |0⟩_q[2, 3*bits + 2 : 3) }}
+    outcomes   none
+    resource   { toffoli: 2 * bits, t: 14 * bits, clifford: addCliff(bits, (2^bits) - N),
+                 rot: 0, meas: 0, ops: addOps(bits, (2^bits) - N) }
 
 gadget maCopyFlag[q: max(3*bits + 2, flag + 1)](bits, flag):
   CX(3*bits + 1, flag)
+# `3*bits + 1` IS `target_idx bits` — the TOP target wire, i.e. the overflow bit of a `bits+1`-wide
+# target register.  Copying it is what makes the modular reduction's flag.
+spec maCopyFlag:
+  ∀ t < 2 . ∀ fl < 2 .
+    requires   (3 * bits) + 2 ≤ dim  ∧  (3 * bits) + 1 < flag  ∧  flag < dim
+    assumes    {{ |t⟩_q[(3 * bits) + 1] ⊗ |fl⟩_q[flag] }}
+    ensures    {{ |t⟩_q[(3 * bits) + 1] ⊗ |fl ⊕ t⟩_q[flag] }}
+    outcomes   none
+    resource   { toffoli: 0, t: 0, clifford: 1, rot: 0, meas: 0, ops: 1, qubits: 2 }
 
 gadget maModAddDirty[q: max(3*bits + 5, flag + 1)](bits, N, cst, flag):
   maAddConst(bits + 1, cst) @ id()
   maSubConst(bits + 1, N) @ id()
   maCopyFlag(bits, flag) @ id()
   maCondAdd(bits + 1, N, flag) @ id()
+# ★ THE FLAG IS LEFT DIRTY ON PURPOSE, AND ITS VALUE IS `[x + cst < N]`.
+# add `cst`; subtract `N` (so the top target wire is the BORROW); copy that wire to the flag;
+# conditionally add `N` back.  The target lands on `(x + cst) % N`, and the flag still records
+# WHICH branch fired — that is the whole reason `maFlagUncompute` exists.
+spec maModAddDirty:
+  ∀ x < N .
+    requires   1 ≤ bits  ∧  0 < N  ∧  N ≤ 2^bits  ∧  0 < cst  ∧  cst < N
+               ∧  (3 * bits) + 5 ≤ flag  ∧  flag < dim
+    assumes    {{ |0⟩_q[0, 3*bits + 3 : 3) ⊗ |x⟩_q[1, 3*bits + 4 : 3)
+                    ⊗ |0⟩_q[2, 3*bits + 5 : 3) ⊗ |0⟩_q[flag] }}
+    ensures    {{ |0⟩_q[0, 3*bits + 3 : 3) ⊗ |(x + cst) % N⟩_q[1, 3*bits + 4 : 3)
+                    ⊗ |0⟩_q[2, 3*bits + 5 : 3) ⊗ |ltI(x + cst, N)⟩_q[flag] }}
+    outcomes   none
+    resource   { toffoli: 6 * (bits + 1), t: 42 * (bits + 1),
+                 clifford: addCliff(bits + 1, cst) + addCliff(bits + 1, (2^(bits + 1)) - N)
+                           + 1 + addCliff(bits + 1, N),
+                 rot: 0, meas: 0,
+                 ops: addOps(bits + 1, cst) + addOps(bits + 1, (2^(bits + 1)) - N)
+                      + 1 + addOps(bits + 1, N) }
 
 gadget maFlagUncompute[q: max(3*bits + 5, flag + 1)](bits, cst, flag):
   maSubConst(bits + 1, cst) @ id()
   CX(3*bits + 1, flag)
   X(flag)
   maAddConst(bits + 1, cst) @ id()
+# ★ THE MIRROR OF `maModAddDirty`'s FLAG, AND NOTHING ELSE.  It takes the flag from
+# `[x + cst < N]` back to `0` while leaving the reduced target where it is; that is exactly the
+# difference between the two rows, and it is why `maModAddConst` is their composition.
+spec maFlagUncompute:
+  ∀ x < N .
+    requires   1 ≤ bits  ∧  0 < N  ∧  N ≤ 2^bits  ∧  0 < cst  ∧  cst < N
+               ∧  (3 * bits) + 5 ≤ flag  ∧  flag < dim
+    assumes    {{ |0⟩_q[0, 3*bits + 3 : 3) ⊗ |(x + cst) % N⟩_q[1, 3*bits + 4 : 3)
+                    ⊗ |0⟩_q[2, 3*bits + 5 : 3) ⊗ |ltI(x + cst, N)⟩_q[flag] }}
+    ensures    {{ |0⟩_q[0, 3*bits + 3 : 3) ⊗ |(x + cst) % N⟩_q[1, 3*bits + 4 : 3)
+                    ⊗ |0⟩_q[2, 3*bits + 5 : 3) ⊗ |0⟩_q[flag] }}
+    outcomes   none
+    resource   { toffoli: 4 * (bits + 1), t: 28 * (bits + 1),
+                 clifford: addCliff(bits + 1, (2^(bits + 1)) - cst) + 2 + addCliff(bits + 1, cst),
+                 rot: 0, meas: 0,
+                 ops: addOps(bits + 1, (2^(bits + 1)) - cst) + 2 + addOps(bits + 1, cst) }
 
 gadget maModAddConst[q: 3*bits + 6](bits, N, cst):
   maModAddDirty(bits, N, cst, 3*bits + 5) @ id()
@@ -106,6 +190,26 @@ spec maCtrlModAddConst:
 gadget maModMultConst[q: 3*bits + 6 + multBits](bits, N, a, multBits):
   for 0 ≤ k < multBits:
     maCtrlModAddConst(bits, N, (a * 2^k) % N, 3*bits + 5 + k, 3*bits + 5 + multBits) @ id()
+# An ascending fold of `maCtrlModAddConst` over the multiplier register: constant `(a * 2^k) % N`,
+# control `3*bits + 5 + k`, and ONE SHARED flag at `3*bits + 5 + multBits`, clean before and after
+# every iteration.  `3*bits + 5` is `adder_n_qubits (bits+1)`.
+spec maModMultConst:
+  ∀ x < N . ∀ m < 2^multBits .
+    requires   1 ≤ bits  ∧  0 < N  ∧  N ≤ 2^bits  ∧  0 < multBits
+               ∧  (∀ k < multBits . 0 < ((a * 2^k) % N))
+               ∧  (3 * bits) + 6 + multBits ≤ dim
+    assumes    {{ |0⟩_q[0, 3*bits + 3 : 3) ⊗ |x⟩_q[1, 3*bits + 4 : 3)
+                    ⊗ |0⟩_q[2, 3*bits + 5 : 3)
+                    ⊗ |m⟩_q[(3 * bits) + 5, (3 * bits) + 5 + multBits)
+                    ⊗ |0⟩_q[(3 * bits) + 5 + multBits] }}
+    ensures    {{ |0⟩_q[0, 3*bits + 3 : 3) ⊗ |(x + (a * m)) % N⟩_q[1, 3*bits + 4 : 3)
+                    ⊗ |0⟩_q[2, 3*bits + 5 : 3)
+                    ⊗ |m⟩_q[(3 * bits) + 5, (3 * bits) + 5 + multBits)
+                    ⊗ |0⟩_q[(3 * bits) + 5 + multBits] }}
+    outcomes   none
+    resource   { toffoli: multBits * (10 * (bits + 1)), t: multBits * (70 * (bits + 1)),
+                 clifford: multBits * ((40 * (bits + 1)) + 3), rot: 0, meas: 0,
+                 ops: multBits * ((50 * (bits + 1)) + 3) }
 
 gadget maMultTargetSwap[q: max(3*bits + 5 + multBits, 3*multBits)](bits, multBits):
   for 0 ≤ k < multBits:
@@ -131,6 +235,29 @@ gadget maModMultInPlace[q: max(3*bits + 6 + multBits, 3*multBits)](bits, N, a, a
   maModMultConst(bits, N, a, multBits) @ id()
   maMultTargetSwap(bits, multBits) @ id()
   maModMultConst(bits, N, (N - ainv) % N, multBits) @ id()
+# ★ THREE STAGES: multiply-accumulate by `a`, SWAP multiplier and target, multiply-accumulate by
+# `(N - ainv) % N` — which UNDOES the accumulator because `a * ainv ≡ 1 (mod N)`.  Net effect: the
+# multiplier register holds `(a * m) % N` and the accumulator returns to zero.
+# ⚠ `(a * ainv) % N = 1` is LOAD-BEARING: drop it and stage 3 does not clear the accumulator, so
+# the claim becomes FALSE, not merely unproved.
+spec maModMultInPlace:
+  ∀ m < N .
+    requires   1 ≤ bits  ∧  0 < N  ∧  N ≤ 2^bits  ∧  0 < multBits  ∧  N ≤ 2^multBits
+               ∧  0 < a  ∧  a < N  ∧  0 < ainv  ∧  ainv < N  ∧  (a * ainv) % N = 1
+               ∧  (3 * bits) + 6 + multBits ≤ dim
+    assumes    {{ |0⟩_q[0, 3*bits + 3 : 3) ⊗ |0⟩_q[1, 3*bits + 4 : 3)
+                    ⊗ |0⟩_q[2, 3*bits + 5 : 3)
+                    ⊗ |m⟩_q[(3 * bits) + 5, (3 * bits) + 5 + multBits)
+                    ⊗ |0⟩_q[(3 * bits) + 5 + multBits] }}
+    ensures    {{ |0⟩_q[0, 3*bits + 3 : 3) ⊗ |0⟩_q[1, 3*bits + 4 : 3)
+                    ⊗ |0⟩_q[2, 3*bits + 5 : 3)
+                    ⊗ |(a * m) % N⟩_q[(3 * bits) + 5, (3 * bits) + 5 + multBits)
+                    ⊗ |0⟩_q[(3 * bits) + 5 + multBits] }}
+    outcomes   none
+    resource   { toffoli: 2 * multBits * (10 * (bits + 1)), t: 2 * multBits * (70 * (bits + 1)),
+                 clifford: (2 * multBits * ((40 * (bits + 1)) + 3)) + (3 * multBits),
+                 rot: 0, meas: 0,
+                 ops: (2 * multBits * ((50 * (bits + 1)) + 3)) + (3 * multBits) }
 
 gadget maRegSwap[q: max(offA + n, offB + n)](n, offA, offB):
   for 0 ≤ k < n:

@@ -37,6 +37,10 @@
 import FormalRV.QParamSpec.Corpus.Rail
 import FormalRV.QParamSpec.QParamFromProg
 import FormalRV.QParamSpec.FromProg
+-- ★★ THE RELEASE CALCULUS.  `measurePhase` (§17) is a measure-and-fix-up band, which is exactly
+--    what `GroverReadout.ez_recordBandAt` is about.  ⚠ Do NOT re-derive it here — the same import
+--    is what `Corpus/MeasAdder/Proof.lean` and `Corpus/Primer/Proof.lean` already do.
+import FormalRV.QParamSpec.GroverReadout
 -- ★★ THE PREVIOUS DESIGN'S VERIFIED ARITHMETIC.  `50_Shor.prog`'s `MAJ`/`majChain`/
 --    `umaChainRev`/`adder` ARE the Cuccaro tree; reuse it, never re-derive it.
 import FormalRV.Arithmetic.Cuccaro.CuccaroAdderCorrectness
@@ -8077,5 +8081,206 @@ theorem shNparH_row_is_satisfiable (de : DefEnv) (F : Nat) :
           from by conv_lhs => rw [SExpr.evalF],
         hp]
     norm_num
+
+/-! ## §17 ★★★★★★ `measurePhase` — THE PHASE REGISTER IS MEASURED AND RELEASED
+
+The gadget is `for 0 ≤ i < n: measure base+i ↦ c[cb+i]; when c[cb+i]: X(base+i)` — a measure-and-
+fix-up band.  Its `ensures` is the bare writer `|0⟩_q[base, base+n)`, so
+`Assertion.asWriter ensures = some _` and the row takes `specTriple`'s band-STABILISATION arm, not
+the `dim`-wire density equality.  (`#eval`'d, not read off the gadget body: a block that MEASURES
+can still be reachable — what decides it is the shape of the `ensures`.)
+
+★ THE ROUTE, ALL BORROWED:
+  * `GroverReadout.ez_recordBandAt` releases wire `base + i` from a clean slot `cb + i`;
+  * the input is clean at every `cb + i` because the `assumes` band is `q[base, base+n)` and
+    `Ex1.bandAssign` is `false` off its own band;
+  * `Meaning.satisfiesWriter_ketConst_of_support` turns the per-wire facts into the writer;
+  * `Meaning.outer_conjTranspose` discharges Hermiticity of the input.
+-/
+
+section MeasurePhase
+
+open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.QParam (elabAt)
+open FormalRV.QParamSpec.Grover (ZeroAt)
+open FormalRV.QParamSpec.GroverReadout (ez_recordBandAt)
+open Matrix
+
+/-! ### §17a THE PARSE PINS -/
+
+/-- the parsed body of `measurePhase`, verbatim — pinned by `mp_is_the_parse`. -/
+def mpLoop : Circ :=
+  Circ.forRange "i" (.lit 0) (.var "n")
+    (Circ.mzInto ((GExpr.var "base").add (.var "i")) ((GExpr.var "cb").add (.var "i")))
+
+/-- ★★★ **THE BODY PIN — `mpLoop` IS WHAT THE FILE PARSES TO**, not a hand-built lookalike.
+    ⚠ This is the guard that makes every theorem below about `50_Shor.prog`; a `.prog` edit that
+    changed the loop would break HERE rather than silently proving the old circuit. -/
+theorem mp_is_the_parse :
+    (GadgetEnv.find shGadgets "measurePhase").map (·.body) = some mpLoop := rfl
+
+theorem mp_params :
+    (GadgetEnv.find shGadgets "measurePhase").map (·.params)
+      = some ["n", "base", "rec", "cb"] := rfl
+
+theorem mp_binders : shMeasurePhaseReq.binders
+    = [("x", some ((SExpr.lit 2).pow (SExpr.var "n")))] := rfl
+
+theorem mp_assumes : shMeasurePhaseReq.assumes
+    = some { ket := .w (.ketE (.var "x")
+        (.range .q (.var "base") ((SExpr.var "base").add (SExpr.var "n")))) } := rfl
+
+theorem mp_ensures : shMeasurePhaseReq.ensures
+    = some { ket := .w (.ketConst false
+        (.range .q (.var "base") ((SExpr.var "base").add (SExpr.var "n")))) } := rfl
+
+/-- ★★★★★ **THE OBLIGATION, UNFOLDED — and this `rfl` IS the shape of the row.**
+
+⚠ `show` cannot do this inline: the goal is `underBinders … [] c (fun c => match …)` and the
+unifier will not simultaneously reduce the `underBinders` arm, unfold the `qparmspec_def`
+constant and iota-reduce the two nested matches — measured, it fails with "not definitionally
+equal" even when every subterm is written out in full.  Stating it as a top-level `rfl` hands the
+work to the KERNEL, which does it without complaint, and leaves a READABLE statement of exactly
+what `measurePhase`'s row demands. -/
+theorem mp_obligation (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim) :
+    specTriple shMeasurePhaseReq de F c dim C
+      = ∀ j : Nat, j < toN (SExpr.evalF de F c ((SExpr.lit 2).pow (SExpr.var "n"))) →
+          satisfiesWriter de F (c.withVar "x" ((j : Nat) : ℂ)) dim
+            (Writer.ketConst false
+              (.range .q (.var "base") ((SExpr.var "base").add (SExpr.var "n"))))
+            (c_eval C
+              (Ket.toVec de F (c.withVar "x" ((j : Nat) : ℂ)) dim
+                  (.w (.ketE (.var "x")
+                    (.range .q (.var "base") ((SExpr.var "base").add (SExpr.var "n")))))
+                * (Ket.toVec de F (c.withVar "x" ((j : Nat) : ℂ)) dim
+                  (.w (.ketE (.var "x")
+                    (.range .q (.var "base")
+                      ((SExpr.var "base").add (SExpr.var "n"))))))ᴴ)) := rfl
+
+/-! ### §17b THE ROW -/
+
+/-- ★★★★★★ **`50_Shor`'s `measurePhase` MEETS ITS SPEC** — every measured wire of the phase
+register returns to `|0⟩`, at EVERY input value `x` the `assumes` can carry. -/
+theorem measurePhase_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim n base rec cb g : Nat)
+    (hB : ∀ z : ℂ, SExpr.evalF de F (c.withVar "x" z) (SExpr.var "base") = (base : ℂ))
+    (hH : ∀ z : ℂ, SExpr.evalF de F (c.withVar "x" z)
+            ((SExpr.var "base").add (SExpr.var "n")) = ((base + n : Nat) : ℂ))
+    (hX : ∀ j : Nat, toN (SExpr.evalF de F (c.withVar "x" (j : ℂ)) (SExpr.var "x")) = j)
+    -- ★ THE `requires` CONJUNCTS, VERBATIM.  `hbr` is `base + n ≤ rec`, `hrc` is `rec + n ≤ cb`
+    -- (the 32aff9d7 repair) and `hcd` is `cb + n ≤ dim`.  ⚠⚠ `hrc` IS LOAD-BEARING AND IS THE
+    -- ONLY SOURCE OF THE BAND SEPARATION: `ez_recordBandAt`'s `hband` needs
+    -- `base + a ≠ cb + b` for all `a, b < n`, i.e. `base + n ≤ cb`, and that is exactly
+    -- `hbr` followed by `hrc`.  A proof that did not spend `hrc` would be proving a
+    -- DIFFERENT block — the one whose spec was false before the repair.
+    (hbr : base + n ≤ rec) (hrc : rec + n ≤ cb) (hcd : cb + n ≤ dim)
+    (C : BaseCom dim)
+    (hC : (elabAt shGadgets [] (g + 5)
+              [("n", n), ("base", base), ("rec", rec), ("cb", cb)] mpLoop).toBaseCom
+            [] dim [("n", n), ("base", base), ("rec", rec), ("cb", cb)] 0 = some C) :
+    specTriple shMeasurePhaseReq de F c dim C := by
+  rw [mp_obligation]
+  intro j _hj
+  set cx : Ctx := c.withVar "x" ((j : Nat) : ℂ) with hcx
+  set BND : Band := .range .q (.var "base") ((SExpr.var "base").add (SExpr.var "n")) with hBND
+  set gA : Nat → Bool := FormalRV.QParam.Ex1.bandAssign base n j with hgA
+  have hwires : Band.wires de F cx BND = strideWires base 1 n := by
+    rw [hBND, wires_range_q de F cx _ _ base (base + n) (hB _) (hH _)]
+    congr 1
+    omega
+  -- ⚠ `hX` is stated at `c.withVar …`; `set` cannot fold it under its own binder, so refold once.
+  have hXc : toN (SExpr.evalF de F cx (SExpr.var "x")) = j := by rw [hcx]; exact hX j
+  -- the parsed `assumes` IS the basis state `bandAssign base n j`
+  have hvec : Ket.toVec de F cx dim (.w (.ketE (.var "x") BND)) = f_to_vec dim gA := by
+    rw [toVec_of_isBasis _ _ _ _ _ rfl]
+    congr 1
+    simp only [basisOf, hwires, hgA, hXc]
+    exact writeBits_range_base base n j
+  -- every record slot `cb + i` is CLEAN on the input: it lies off the `assumes` band.
+  have hzin : ∀ i : Nat, i < n →
+      ZeroAt dim (cb + i) (f_to_vec dim gA * (f_to_vec dim gA)ᴴ) := by
+    intro i hi
+    have hg : gA (cb + i) = false := by
+      rw [hgA]
+      simp only [FormalRV.QParam.Ex1.bandAssign]
+      rw [if_neg (by omega : ¬(base ≤ cb + i ∧ cb + i < base + n))]
+    have hv : BaseUCom.proj (cb + i) dim false * f_to_vec dim gA = f_to_vec dim gA := by
+      rw [proj_false_on_f_to_vec dim (cb + i) (by omega) _, hg]
+      simp
+    show BaseUCom.proj (cb + i) dim false * _ = _
+    rw [← Matrix.mul_assoc, hv]
+  rw [hvec]
+  refine satisfiesWriter_ketConst_of_support de F cx dim BND false C _
+    (outer_conjTranspose _) (fun q hq => ?_)
+  rw [hwires] at hq
+  simp only [strideWires, List.mem_map, List.mem_range] at hq
+  obtain ⟨i, hi, hqi⟩ := hq
+  have hq0 : q = 0 + (base + i) := by omega
+  subst hq0
+  exact ez_recordBandAt (genv := shGadgets) (dim := dim) []
+    [("n", n), ("base", base), ("rec", rec), ("cb", cb)]
+    [("n", n), ("base", base), ("rec", rec), ("cb", cb)] g 0
+    (.var "n") ((GExpr.var "base").add (.var "i")) ((GExpr.var "cb").add (.var "i")) base cb
+    (fun x => by simp [GExpr.eval])
+    (fun x => by simp [GExpr.eval])
+    (fun a b ha _hb => by
+      have : a < n := by simpa [GExpr.eval] using ha
+      omega)
+    i (by simpa [GExpr.eval] using hi) C hC _ (hzin i hi)
+
+/-! ### §17c THE LOWERING, SUPPLIED -/
+
+/-- ★ the lowering at `n = 2, base = 1, rec = 3, cb = 5, dim = 8` — COMPUTED by `rfl`, not assumed.
+    ⚠ Note the asymmetry, which is `toBaseCom`'s: the QUBIT index carries `off` (here `0`), the
+    RECORD index does not.  That is why `base` had to live in the `GExpr` and not in `off`. -/
+theorem mp_lower_2 :
+    (elabAt shGadgets [] (0 + 5) [("n", 2), ("base", 1), ("rec", 3), ("cb", 5)] mpLoop).toBaseCom
+        [] 8 [("n", 2), ("base", 1), ("rec", 3), ("cb", 5)] 0
+      = some
+        (Com.useq
+          (Com.useq Com.cskip
+            (Com.useq (Com.meas 1 (Com.embedU (BaseUCom.X 5)) Com.cskip)
+                      (Com.meas 5 (Com.embedU (BaseUCom.X 1)) Com.cskip)))
+          (Com.useq (Com.meas 2 (Com.embedU (BaseUCom.X 6)) Com.cskip)
+                    (Com.meas 6 (Com.embedU (BaseUCom.X 2)) Com.cskip))) := rfl
+
+/-- ⚠⚠ **THE ANTI-VACUITY WITNESS**, at `n = 2, base = 1, rec = 3, cb = 5, dim = 8` — and the
+lowering is SUPPLIED by `mp_lower_2`, not assumed, so this is a claim about the circuit the file
+really parses to.
+
+★ **WHY EACH COORDINATE IS NON-DEGENERATE**, since a witness at a degenerate point proves nothing:
+  * `n = 2`, not `1`.  At `n = 1` BOTH preserver premises of `ez_unrollAsc_release`
+    (`∀ j, i < j < m` and `∀ j < i`) are VACUOUSLY true, so a single-trip witness never exercises
+    a preserver cell at all.  At `n = 2` trip 0 must survive trip 1 and trip 1 must not disturb
+    trip 0's slot — both quantifiers have an inhabitant.
+  * `base = 1`, not `0`.  The base is the whole reason `ez_recordBandAt` exists; at `base = 0` the
+    based form collapses to the old `ez_recordBand` and the generalisation is untested.
+  * `rec = 3` and `cb = 5` make BOTH separations TIGHT — `base + n = 3 = rec` and
+    `rec + n = 5 = cb` — so neither conjunct has slack to hide behind.
+  * `dim = 8 > cb + n = 7`, so the projector is not at the last wire. -/
+theorem measurePhase_row_is_satisfiable (de : DefEnv) (F : Nat) :
+    ∃ C : BaseCom 8,
+      (elabAt shGadgets [] (0 + 5) [("n", 2), ("base", 1), ("rec", 3), ("cb", 5)] mpLoop).toBaseCom
+          [] 8 [("n", 2), ("base", 1), ("rec", 3), ("cb", 5)] 0 = some C
+      ∧ specTriple shMeasurePhaseReq de F
+          { vars := [("base", ((1 : Nat) : ℂ)), ("n", ((2 : Nat) : ℂ))] } 8 C := by
+  refine ⟨_, mp_lower_2,
+    measurePhase_correct de F _ 8 2 1 3 5 0 ?_ ?_ ?_ (by omega) (by omega) (by omega) _
+      mp_lower_2⟩
+  · intro z
+    refine valN_var _ _ _ _ _ ?_
+    simp [Ctx.withVar, Ctx.lookupVar]
+  · intro z
+    refine valN_add _ _ _ _ _ 1 2 ?_ ?_ <;>
+      (refine valN_var _ _ _ _ _ ?_; simp [Ctx.withVar, Ctx.lookupVar])
+  · intro j
+    refine valN_toN ?_
+    refine valN_var _ _ _ _ _ ?_
+    simp [Ctx.withVar, Ctx.lookupVar]
+
+#print axioms measurePhase_correct
+#print axioms measurePhase_row_is_satisfiable
+
+end MeasurePhase
 
 end FormalRV.QParamSpec.CorpusShor
