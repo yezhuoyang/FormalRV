@@ -41,31 +41,31 @@ somebody is editing breaks their next save. Move them the same way once that wor
 
 ---
 
-## 1. STATE: 38 / 63 BLOCKS PROVED — 34/34 basis, 4/29 phase
+## 1. STATE: 39 / 63 BLOCKS PROVED — 34/34 basis, 5/29 phase
 
 ```
 file             blocks  basis proved  phase  ph.pr
 01_primer.prog       12      4      4      8      3
-10_DJ.prog            1      0      0      1      0
+10_DJ.prog            1      0      0      1      1
 20_Grover.prog        8      2      2      6      0
 30_MeasAdder.prog    13      6      6      7      0
 40_Lookup.prog        3      0      0      3      0
 50_Shor.prog         26     22     22      4      1
-TOTAL                63     34     34     29      4
+TOTAL                63     34     34     29      5
 
   basis rows    : 34 of 34 proved, 0 OPEN
-  phase/sum/meas: 4 of 29 proved, 25 OPEN
-  CORPUS TOTAL  : 38 of 63 blocks proved
+  phase/sum/meas: 5 of 29 proved, 24 OPEN
+  CORPUS TOTAL  : 39 of 63 blocks proved
 ```
 
-Closed phase rows: `kickbackCX`, `djOracle`, `nparH` (primer) and `nparH` (Shor).
+Closed: `kickbackCX`, `djOracle`, `nparH` (primer), `nparH` (Shor), and **`dj` — the corpus's
+first whole PROGRAM**, end to end at abstract `dim`/`n`/`a`.
 
-⚠⚠ **THE SURVEY'S `proved()` COLLECTS `_correct` STEMS GLOBALLY, ACROSS FILES.** Two `.prog` files
-that declare the SAME block name therefore share a proof they may not have. This bit on
-2026-08-23: closing `01_primer`'s `nparH` made the total jump by TWO, because `50_Shor` declares
-`nparH` as well. The `ALIAS` table is the fix and now carries an entry for it — which today
-RESOLVES, because Shor's block has its own `shNparH_correct`. **If a number moves by more than the
-work you did, that is the bug, not a bonus.**
+⚠⚠ **THE SURVEY'S `proved()` COLLECTS `_correct` STEMS GLOBALLY, ACROSS FILES,** and matches a
+block by NAME. Two files declaring the same block share a proof they may not have, and a block
+whose Lean stem differs from its `.prog` name is invisible. The `ALIAS` table is the fix for both;
+it now carries entries for Shor's `nparH` and for `10_DJ`'s `dj` (stem `djC`).
+**If a number moves by more than the work you did, that is the bug, not a bonus.**
 
 ---
 
@@ -232,54 +232,28 @@ Run the survey for the live list. The remaining blocks fail `basis-reachable` be
 **Suggested order — REVISED, the driver is built.**
 
 1. ~~`djOracle`~~, ~~`nparH`~~ (both files) — **CLOSED**.
-2. **`10_DJ`'s `dj`** — the whole program. `Corpus/DJ/Proof.lean` now exists and §2 of it is the
-   MEASUREMENT you need before starting; read it first.
+2. ~~`10_DJ`'s `dj`~~ — **CLOSED.** See `Corpus/DJ/Proof.lean`; §2 is the measurement, §4 the
+   lowering, §5 the channel, §6 the row. Three things there are worth reusing:
+   * **`djGenv` was never a real dependency of `DJ.lean`'s band lemmas or of `dj_channel`.** The
+     band proofs never read it; `dj_channel`'s use was ONE rewrite. `hBand_lower_gen`,
+     `recordBand_lower_gen` and `dj_channel_lowered` are the generalised forms and the old names
+     are one-line instances. **Check for this pattern before copying anything out of a lane file.**
+   * **`djGadgets_eq_primer` is `rfl`** — a file that `use`s the primer and declares no gadget has
+     `primerGadgets` as its gadget environment, so every `CorpusPrimer` gadget fact applies.
+   * ⚠ `dj`'s `ensures` is a bare WRITER: the row goes through `satisfiesWriter_of_support`, NOT a
+     §14 driver. State the per-band support facts with `Writer.proj` ALREADY UNFOLDED, or the
+     final `rw` has nothing to match.
 
-   ⚠⚠ **THE BODIES ARE CHARACTER-IDENTICAL TO `programs/DJ.prog` AND THE PROGRAMS ARE STILL NOT
-   THE SAME TERM.** The header differs (`params n, a, rec` / `q: rec + n` versus `params n, a` /
-   `q: n + 1`), and `c` is a private 0-based register the parser places immediately above the
-   qubit width — so the RECORD BASE is baked into the parse. Measured: the two parses differ in
-   exactly one place, the measure/cif target, `(rec + n) + i` vs `(n + 1) + i`. Everything else,
-   `MapExpr.gen (GExpr.var "#i")` included, is identical.
-
-   ⇒ `DJ.lean`'s `dj_channel` transplants **only** at an environment where `rec` reads as `1`.
-   `recBase_agree` states it, and `recBase_disagree_without_rec` REFUTES the `rec = 0` case an
-   environment that forgets to bind `rec` lands in — where the base collapses to `n` and the
-   record write silently lands on the target wire.
-
-   ⚠ ITS `ensures` IS A BARE WRITER (`djC_ensures_is_a_writer`, `rfl`), so `specTriple` takes the
-   `satisfiesWriter` band-STABILISATION branch, **NOT** the state-equality arm the §14 drivers
-   feed. The survey files `dj` under `phase` because its BODY carries `H`/`measure`. Reaching for
-   `specTriple_of_conjugation` here is a category error.
-
-   ★ **THE CIRCUIT HALF IS DONE.** `djProgC_lower` is the whole corpus program lowered at abstract
-   `dim`/`env` — six components, every one borrowed. Getting there needed only that `djGenv` was
-   never a real dependency of `DJ.lean`'s band lemmas: `hBand_lower_gen` and `recordBand_lower_gen`
-   are the generalised forms and the old names are one-line instances.
-   ⚠ `recordBand_lower_gen` also generalises the RECORD BASE, which exposed a side condition the
-   original's closing `rfl` was using silently — `hrb`, that the base must not mention the loop
-   binder.
-   ★ `djGadgets_eq_primer` is `rfl`: `10_DJ` `use`s the primer and declares no gadget, so its
-   gadget environment IS `primerGadgets` and **every `CorpusPrimer` gadget fact applies here
-   unchanged**.
-
-   WHAT IS ACTUALLY LEFT, and it is now two things:
-   1. **the CHANNEL** — `dj_channel` is likewise stated over `djGenv` and needs the same
-      generalisation. Its inputs (`dj_front_vector`, `oracle_eq_zprod`, `recBand_minusAt`,
-      `probAllRecordsZero_minusAt`) are all STATE-level and mention no environment, so the work is
-      the same shape as the lowering was.
-      ⚠ It is stated at record base `djRecBase env = rec + n`; the corpus's is `n + 1`, so it
-      transplants only under `recBase_agree`'s `rec = 1`.
-   2. **the `satisfiesWriter` step** — `|0⟩_q[0,n) ⊗ |−⟩_q[n]` on the output density. The pieces
-      are `minusProj_minusAt` (DJ.lean) for the `|−⟩` factor and `proj_minusAt` for each `q[j]`,
-      `j < n`. ⚠ NOT a §14 driver. Everything it needs at the oracle is then in hand, and
-   `FormalRV/QParamSpec/DJ.lean` already proves the lane end to end (9/9) — the corpus row is a
-   TRANSPLANT of that, not a re-derivation. `djProg_lower_eq` (`DJ.lean:2460`) is the entry point.
 3. **`20_Grover`** — needs `mcz`, and ⚠ `mcz` has **no matrix semantics** yet (memory
    `mcz-has-no-matrix-semantics-blocks-two-obligations`). That is a real gap, not effort.
-4. **The Σ rows** (`nparH`, `hLayerCollapsed`, `groverDiffusion`, `qftInv`) are a genuinely
-   different obligation — a RELATIVE phase, which unlike a global one the density DOES see (§4.1).
-   §11's `toVec_sum` and §8b's `valN_sum` are the arms; neither has a consumer yet.
+4. **The remaining Σ rows** — `hLayerCollapsed`, `groverDiffusion`, `qftInv`, `gadgetPaper`.
+   ⚠ These are NOT `nparH` again. `nparH`'s Σ is a UNIFORM superposition over a band, and §14d
+   maps it straight onto `Ex1.uniformBand`. These carry a RELATIVE phase inside the Σ, which —
+   unlike a global one — the density genuinely DOES see (§4.1), so `toVec_outer_phase_blind` gives
+   nothing away and the eigenvalue shortcut does not apply. §11's `toVec_sum` (now consumed, by
+   §14d) and §8b's `valN_sum` (still no consumer) are the arms.
+   `gadgetPaper` is the one whose `assumes` and `ensures` are IDENTICAL — a frame condition, not a
+   state change, so it may well be the cheapest of the four.
 5. `grover_S_parsed` is still the one obligation in the tree STATED but not PROVED (needs
    de Moivre).
 
