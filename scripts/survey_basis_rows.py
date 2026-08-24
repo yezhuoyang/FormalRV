@@ -74,11 +74,14 @@ def parse(path):
     return gadgets, specs
 
 
-# ⚠⚠ A BLOCK'S `outcomes` LINE IS COVERED BY NOTHING.  `specTriple` checks `requires`/`assumes`/
-# `ensures`; `specCostOK` checks 5 of the 10 `resource` keys; NOTHING checks `outcomes`, and
-# `QParamMeaning.lean` says so outright ("`outcomes` is NOT here yet ... stating it wrongly is
-# worse than leaving the hole visible").  For the handful of blocks whose POINT is the measurement
-# statistics, "proved" therefore means the STATE half only.  Measured, printed, and not rounded off.
+# ⚠⚠ A CORPUS ROW'S `_correct` DOES NOT COVER ITS `outcomes` LINE.  Be precise about which claim
+# this is, because the weaker version of it is now FALSE: a checker DOES exist -- `Meaning.
+# specOutcomes` / `outcomesHolds` / `bandReadsProb`, landed 2026-08-23 -- and `DJParsed` and
+# `GroverParsed` consume it on their own lanes.  What is missing is the WIRING: `specTriple`
+# conjoins `requires`/`assumes`/`ensures` and nothing else, and every corpus row is stated as
+# `specTriple`, so for the handful of blocks whose POINT is the measurement statistics the proved
+# column means the STATE half only.  Fixing this is a fold, not new physics.  Measured, printed,
+# and not rounded off.
 OUTCOMES = re.compile(r'^\s*outcomes\s+(.*)$')
 
 
@@ -205,10 +208,11 @@ def main():
     # ⚠⚠ ASCII ONLY in printed strings (cp1252 console) - see the note in main() below.
     if outcomes_warn:
         print()
-        print("  !! %d PROVED block(s) carry an `outcomes` line that NOTHING checks."
+        print("  !! %d PROVED block(s) carry an `outcomes` line their row does not cover."
               % len(outcomes_warn))
-        print("     `specTriple` covers requires/assumes/ensures only, so for these the proved")
-        print("     column means the STATE half. The measurement statistics are NOT verified:")
+        print("     A checker EXISTS (Meaning.specOutcomes) but is not folded into `specTriple`,")
+        print("     and every corpus row is a `specTriple`. So the proved column means the STATE")
+        print("     half; the measurement statistics are NOT verified BY THIS ROW:")
         for a, b in outcomes_warn:
             print("       %-18s %s" % (a, b))
 
