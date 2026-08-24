@@ -1,0 +1,37 @@
+# 15 - THE LAST TRIP IS SKIPPED.  One change from 13: the call is guarded.
+#
+# ** AN `if` IS A `for` WITH A 0/1 BOUND, AND NO `ite` CONSTRUCTOR WAS ADDED.  The guard `i < n-1`
+#    becomes the IdxExpr `1 - (1 - ((n-1) - i))`.  Truncated subtraction is the only arithmetic
+#    this needs, and `IdxExpr.eval` has had it since the type was written:
+#
+#        ltI x y = 1 - (1 - (y - x))          eqI x y = 1 - ((x - y) + (y - x))
+#
+#    `QParamQEC/FilePins.lean` pins these EXHAUSTIVELY over an 8x8 window - not "returns 0 or 1"
+#    but IS the predicate - with the negative control that a bare difference is NOT a bracket:
+#    `for 0 <= k < 7-3` charges FOUR merges where `if 3 < 7` charges ONE.  Both numbers pinned.
+#
+# ** THE COST LAW IS THE LOOP LAW:  cost(if g: A) = g * cost(A).  EXACT, not an upper bound.
+#
+# ** AND `ofGPred_is_guard` PROVES a translated guard never exceeds 1 at ANY environment - which
+#    matters because `iteProg` uses the guard as a LOOP BOUND, so a 2 would run the body twice and
+#    charge twice, with no error anywhere.
+
+params  n
+witness n=2
+witness n=5
+
+codes:
+  P : 2*n x rotatedSurface[[9,1,3]]
+
+gadget seam(a, b, abase, cbase):
+  alloc anc[abase, abase+5):
+    mergedSurface[[18,1,3]] T = merge Z[P[a][0]] Z[P[b][0]] with anc[abase, abase+5):
+      extract T[0][0] rounds=3 -> c[cbase, cbase+48)
+      decode  rounds=3         c[cbase, cbase+48)
+
+program[q: 2*n, c: 48*n, anc: 5*n]:
+  for 0 <= i < n:
+    if i < n-1:
+      seam(i, n+i, 5*i, 48*i)
+
+resource { merges: n-1, extracts: n-1, decodes: n-1, allocs: n-1 }

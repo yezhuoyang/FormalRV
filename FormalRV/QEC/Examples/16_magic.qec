@@ -1,0 +1,31 @@
+# 16 - MAGIC, DELIVERED.  One change from 12: the loop body draws a magic state.
+#
+# ** NO `syscall` KEYWORD, AND NO FACTORY SECTION.  The owner's rule: at the QEC layer you may
+#    assume someone prepares a |T> for you at a block of ancilla qubits, and WHERE IT CAME FROM is
+#    the system VM's problem.  So the instruction names a SPECIES, a COUNT and a DESTINATION, and
+#    says nothing about a bank, a rate or a footprint.
+#
+# ** `QECStmt.magic` WAS ALWAYS A DRAW.  Its `step` arm is `| .magic _ _ => some s` - no floorplan
+#    state changes - so treating it as delivery rather than production is what the IR already says.
+#
+# ** |Y+> IS NOT MAGIC AND MUST NOT BE WRITTEN HERE.  It is a STABILISER state and the pi/4
+#    gadget's ancilla; the corpus prepares 364 of them against only 70 |T>.  Routing every
+#    `prepare` to this production would have inflated DJ's magic count from 0 to about 60.
+#    A |Y+> costs an ancilla patch, which is an `alloc`.
+
+params  n
+witness n=2
+witness n=5
+
+codes:
+  P : 2*n x rotatedSurface[[9,1,3]]
+
+program[q: 2*n, c: 48*n, anc: 6*n]:
+  for 0 <= i < n:
+    alloc anc[6*i, 6*i+6):
+      magic |T> x1 -> anc[6*i+5, 6*i+6)
+      mergedSurface[[18,1,3]] T = merge Z[P[i][0]] Z[P[n+i][0]] with anc[6*i, 6*i+5):
+        extract T[0][0] rounds=3 -> c[48*i, 48*i+48)
+        decode  rounds=3         c[48*i, 48*i+48)
+
+resource { merges: n, extracts: n, decodes: n, allocs: n, magic: n }

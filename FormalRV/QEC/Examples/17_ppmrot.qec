@@ -1,0 +1,38 @@
+# 17 - A ROTATION WHOSE ANGLE IS A PARAMETER.  One change from 16: the draw becomes a rotation.
+#
+# ** WHY THE ANGLE IS DECLARED AND NOT EXPANDED (owner's ruling).  In principle this could be
+#    lowered, and AT A CONCRETE ANGLE IT MUST BE.  What cannot be written down - even symbolically
+#    - is the T/Clifford sequence for a SYMBOLIC angle.  A necessary tradeoff, not a sloppy one,
+#    and resource exactness is not lost.
+#
+# ** MEASURED, AND IT CONFIRMS THE RULING: `tSynth`, `synthAnc` and `synthBits` are defined NOWHERE
+#    in the .prog or .qppm corpus.  They are free ARRAY parameters, because the T-count of a
+#    pi/2^e rotation depends on the SYNTHESIZER and its error budget - which is why `synthEps`
+#    travels beside `tSynth`.  It is DATA, not a formula.
+#    `LowerRotN.rotAncN` gives `e-2` at depth e >= 4 and it is tempting to read that as the closed
+#    form this declaration could be replaced by.  It is NOT - that is the count for the EXACT
+#    adaptive cascade only.
+#
+# ** SO THE FILE DECLARES ITS OWN TABLES.  A `.qec` referencing `tSynth[j+1]` without an `arrays`
+#    line would denote nothing to a human reading it; the artifact must not depend on an
+#    environment supplied somewhere else.
+#
+# ** IT IS A PRODUCTION, NOT A PRIMITIVE.  It desugars to
+#      alloc anc[..): for 0 <= k < m: magic |T> x1 ...; merge; extract; decode
+#    so magic = merges = extracts = decodes = m, straight from the loop law.  What a synthesis
+#    choice varies is the CLIFFORD TAIL, and Cliffords cost zero here.
+#    IT DOES NOT GENERALISE TO |CCZ>: `magicCCZ` consumes ONE state through THREE merges, so
+#    magic != merges there and this desugaring would misprice it by 3x.
+
+params  j
+arrays  tSynth, synthAnc, synthBits
+witness j=2, tSynth=[0,0,1,1,2,3], synthAnc=[0,0,1,1,2,3], synthBits=[0,0,2,2,4,6]
+witness j=4, tSynth=[0,0,1,1,2,3], synthAnc=[0,0,1,1,2,3], synthBits=[0,0,2,2,4,6]
+
+codes:
+  P : 1 x rotatedSurface[[9,1,3]]
+
+program[q: 1, c: synthBits[j+1], anc: synthAnc[j+1]]:
+  ppmrotQEC(pi/2^(j+1)) Z[P[0][0]] with tSynth[j+1] magic states anc[0, synthAnc[j+1]) c[0, synthBits[j+1])
+
+resource { magic: tSynth[j+1] }

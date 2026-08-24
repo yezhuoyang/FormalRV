@@ -13,10 +13,25 @@
   ⚠⚠ AND THE NEGATIVE CONTROLS ARE RUN, NOT ASSERTED.  A checker never seen to REFUSE is not known
   to check anything.
 
-  ★ THIS LAYER ALREADY CAUGHT A REAL ERROR.  The emitter first computed its `resource` line from its
-  OWN bookkeeping — and was wrong on two keys (`merges` off by one on Grover, and `allocs` claimed
-  16 where the parse yields 0).  It now derives the line by parsing its own output and reading
-  `costOf` off the statements, so the claim and the program are the same object by construction.
+  ## ⚠⚠ THE SUBJECT CHANGED, AND THE REASON MATTERS
+
+  This file used to bind `FormalRV/QEC/Exercises/{10_DJ,20_Grover,30_MeasAdder}.qec`.  Those six
+  GENERATED artifacts — 18,956 unrolled lines — are **deleted**, and with them
+  `Exercises/Corpus.lean`, which existed only to bind them.  Three measured reasons:
+
+  * **Their emitter cannot run.**  `scripts/EmitQecExercises.lean:47` reads
+    `FormalRV/QParamSpec/QParam/{nm}.prog`; that directory now holds only `.md`/`.tsv` — the corpus
+    moved to `FormalRV/QParamSpec/Corpus/<Paper>/`.  They were the output of a script that no
+    longer resolves its own inputs.
+  * **Their stated provenance was false.**  `Corpus.lean`'s header said they came *"down the whole
+    chain … `Gidney21.compileToQEC` at d = 27"*.  The emitter does not import `EndToEnd`; every
+    occurrence of `compileToQEC` in it is inside a string literal or a docstring.
+  * **They are the wrong KIND of artifact.**  A `.qec` is written and PARSED, never rendered out of
+    a Lean term.  A flat 11,082-line file at one toy parameter point is precisely what the
+    parametric surface exists to replace.
+
+  ⇒ The obligation is re-homed onto `FormalRV/QEC/Examples/09_cnot_surface_d3.qec`, which is
+  HAND-WRITTEN.  A `resource` line was added to it for exactly this purpose.
 -/
 import FormalRV.QParamSpecQEC.Spec
 import FormalRV.QParamSpec.Core.SourceLoad
@@ -25,109 +40,73 @@ namespace FormalRV.QParamSpecQEC
 
 open FormalRV.QEC.Kernel FormalRV.QParamQEC
 
-set_option maxRecDepth 100000
+qec_def cnotBody from "FormalRV/QEC/Examples/09_cnot_surface_d3.qec"
 
-qec_def djBody     from "FormalRV/QEC/Exercises/10_DJ.qec"
-qec_def groverBody from "FormalRV/QEC/Exercises/20_Grover.qec"
-
-/-! ## §1. The counted cost of the generated corpus.
-
-⚠ `#guard`, not `rfl`: these are long lists and the kernel need not reduce them.
-⚠⚠ I GUESSED THESE FIRST AND WAS WRONG — measure, then write the number down. -/
-
-#guard costOf djBody     == ⟨16, 46, 46, 0, 0⟩
-#guard costOf groverBody == ⟨18, 44, 44, 0, 0⟩
-
-/-! ## §2. ⚠⚠ `allocs` IS REFUSAL-SATISFIABLE ON EVERY `.qec` FILE — pinned as a WARNING.
-
-`10_DJ.qec` writes SIXTEEN `alloc anc[lo,hi)` lines, and the count is ZERO.  The parser records
-those lines in `allocd`/`ancTotal` to check the `anc:` header and emits NO `QECStmt` for them, so
-`QECStmt.alloc` never appears in a parsed `.qec` program.  A file claiming `allocs: 0` would be
-claiming nothing, which is why the emitter does NOT write that key. -/
-
-#guard (costOf djBody).allocs == 0
-#guard (costOf groverBody).allocs == 0
-
-/-! ## §3. ★★ THE FILE'S OWN `resource` LINE IS SATISFIED — AND IT IS NOW **READ**, NOT TYPED.
+/-! ## §1. ★★ THE FILE'S OWN `resource` LINE IS READ, NOT TYPED.
 
 ⚠⚠ **THIS SECTION USED TO TRANSCRIBE.**  It read
 
     def djRes : List (String × Nat) := [("merges", 16), ("extracts", 46), …]
 
 under a comment saying these were "the ones written in `10_DJ.qec`" — and nothing checked that they
-were.  `Spec.parseResource` existed and had **zero callers**, so `10_DJ.qec:192`'s own
-`resource { … }` line was read by nothing in the tree and a file declaring `merges: 999` would have
-left this file green.  Both operands of the obligation now come from the same bytes. -/
+were.  `Spec.parseResource` existed and had **zero callers**, so the file's own `resource { … }`
+line was read by nothing in the tree and a file declaring `merges: 999` would have stayed green.
+`qec_resource_def` binds the claim AS the parse, so both operands come from the same bytes. -/
 
-qec_resource_def djRes from "FormalRV/QEC/Exercises/10_DJ.qec"
+qec_resource_def cnotRes from "FormalRV/QEC/Examples/09_cnot_surface_d3.qec"
 
 /-! ★ THE READ IS NOT EMPTY.  A `qec_resource_def` that silently produced `[]` would satisfy
 `specQECCostOK` vacuously — the exact failure `resourceKeysPresent` exists to expose — so the keys
-are pinned before the obligation is quoted. -/
-#guard resourceKeysPresent djRes == ["merges", "extracts", "decodes", "magic"]
+are pinned BEFORE the obligation is quoted. -/
+#guard resourceKeysPresent cnotRes == ["merges", "extracts", "decodes", "magic"]
 
-/-! ★★ AND IT IS THE FILE'S ACTUAL NUMBERS, positively identified.  Pinning only the KEY LIST would
-pass on a reader that returned every key with the wrong value. -/
-#guard djRes == [("merges", 16), ("extracts", 46), ("decodes", 46), ("magic", 0)]
+/-! ★★ AND IT IS THE FILE'S ACTUAL NUMBERS.  Pinning only the KEY LIST would pass on a reader that
+returned every key with the wrong value. -/
+#guard cnotRes == [("merges", 2), ("extracts", 3), ("decodes", 3), ("magic", 0)]
 
-#guard specQECCostOK djBody djRes == true
+/-! ## §2. The counted cost, and the obligation.
 
-/-! ## §4. ⚠⚠ THE NEGATIVE CONTROLS — the checker really refuses.
+★ Horsman's CNOT is two seams plus a destructive read: `merge/extract/split/decode` twice, then a
+single-patch `extract/decode`.  Ten statements — so 2 merges, 3 extractions, 3 decodes. -/
+
+#guard costOf cnotBody == ⟨2, 3, 3, 0, 0⟩
+#guard specQECCostOK cnotBody cnotRes == true
+
+/-! ## §3. ⚠⚠ THE NEGATIVE CONTROLS — the checker really refuses.
 One key perturbed at a time, and on more than one key, so the check is not merely looking at the
 first. -/
 
-#guard specQECCostOK djBody [("merges", 17)]   == false
-#guard specQECCostOK djBody [("extracts", 45)] == false
-#guard specQECCostOK djBody [("decodes", 47)]  == false
-#guard specQECCostOK djBody [("magic", 1)]     == false
+#guard specQECCostOK cnotBody [("merges", 3)]   == false
+#guard specQECCostOK cnotBody [("extracts", 2)] == false
+#guard specQECCostOK cnotBody [("decodes", 4)]  == false
+#guard specQECCostOK cnotBody [("magic", 1)]    == false
 
-/-! ## §4b. ★★ THE `magic` COLUMN IS REAL NOW — it could only ever read 0 before.
+/-! ## §4. ⚠⚠ `allocs` IS REFUSAL-SATISFIABLE ON EVERY `.qec` FILE — pinned as a WARNING.
 
-`QECStmt.magic` existed and `QECCost.magic` counted it, and the `.qec` GRAMMAR had no production for
-either — so every generated file declared `magic: 0` while its own header recorded the injections
-its source needed.  `60_GE2021.qec` said 378 and wrote none.  A cost column that no surface syntax
-can populate charges nothing, which is the exact failure `QECStmt.magic`'s docstring says that node
-exists to prevent.
+`09` writes TWO `alloc anc[lo,hi)` lines and the count is ZERO.  The flat parser records those lines
+in `allocd`/`ancTotal` to check the `anc:` header and emits NO `QECStmt` for them, so
+`QECStmt.alloc` never appears in a parsed `.qec` program.
 
-`QParamQEC/ParserProgram.lean` now reads `syscall magic |T> xn` / `syscall magic |CCZ> xn`, spelled
-as `QECStmt.pretty` prints it. -/
+★ THIS IS THE DEFECT THE SCOPED `alloc anc[lo,hi):` PRODUCTION EXISTS TO CLOSE — see
+`FormalRV/QEC/Examples/12_loop_seam.qec`.  Until the parametric reader lands the column stays dead,
+and no file may quote `allocs` as evidence. -/
 
-qec_def measAdderBody from "FormalRV/QEC/Exercises/30_MeasAdder.qec"
-
-#guard (costOf measAdderBody).magic == 21
-
-/-! ★ AND IT IS THE PROGRAM'S OWN NUMBER: `30_MeasAdder.prog` lowers to 21 T/CCZ injections, its
-`.qec` header says 21, its `syscall magic` lines number 21, and the `.sysprog` schedules 21
-`request_magic` calls.  Four layers, one number, none of them transcribed from another. -/
-#guard (costOf measAdderBody).magic == 21
-#guard (costOf djBody).magic == 0
-#guard (costOf groverBody).magic == 0
-
-/-! ⚠⚠ THE NEGATIVE CONTROLS FOR THE NEW KEY.  A production whose column is never seen to REFUSE is
-not known to check anything — and this column read 0 for its whole existence. -/
-#guard specQECCostOK measAdderBody [("magic", 21)] == true
-#guard specQECCostOK measAdderBody [("magic", 20)] == false
-#guard specQECCostOK measAdderBody [("magic", 22)] == false
-#guard specQECCostOK measAdderBody [("magic", 0)]  == false
-#guard resourceKeysPresent [("merges", 63), ("magic", 21)] == ["merges", "magic"]
-
-/-! ⚠ WHAT IS STILL MISSING, AND IT IS NOT THE DRAW.  The magic STATE is now requested; the joint
-`Z̄⊗Z̄` MERGE that consumes it is not written, because `PPMStmt.useT q` names only `q` — the magic
-patch has no index in that IR, so `Gidney21.stmtMeasurements` has no honest Pauli product to return
-and `Gidney21.programUnrouted` counts every injection as UNROUTED.  Recorded here so the `magic: 21`
-above is not read as "T teleportation is fully scheduled". -/
+#guard (costOf cnotBody).allocs == 0
 
 /-! ## §5. ⚠ THE VACUITY, NAMED.
 
 A file writing NO `resource` line satisfies the obligation.  That is not a defect in the checker —
-it is why `resourceKeysPresent` must be quoted beside it. -/
+it is why `resourceKeysPresent` must be quoted beside it.  ⚠ Examples 01–08 carry no `resource`
+block at all, so all eight satisfy `specQECCostOK` vacuously; `09` is the only one held to a claim,
+which is why the `resource` line was added there rather than anywhere else. -/
 
-#guard specQECCostOK djBody [] == true
+#guard specQECCostOK cnotBody [] == true
 #guard resourceKeysPresent [] == []
 
 end FormalRV.QParamSpecQEC
 
--- resource-binding control run 2026-08-24: perturbing 10_DJ.qec `merges: 16`->`17` (with a
--- content change here, per the staleness trap) breaks §3 at BOTH the identity guard and the
+-- resource-binding control run 2026-08-24: perturbing 09_cnot_surface_d3.qec `merges: 2`->`3`
+-- (with a content change here, per the staleness trap) breaks §1's identity guard AND §2's
 -- obligation, exit 1; restoring makes it green.  Before `qec_resource_def` the same perturbation
 -- changed NOTHING, because the numbers were transcribed into this file by hand.
+

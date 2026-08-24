@@ -1,0 +1,26 @@
+# 11 - THE LOOP.  One change from 10: one r-round extraction became r ONE-round extractions.
+#
+# ** THIS FILE IS THE WHOLE POINT OF THE REFACTOR.  `QECProg.nodes` of the parse is 4 at r = 2 and
+#    4 at r = 2^20 - "the size of the PRINTED program, independent of every parameter", which is
+#    what `QECProg.nodes`' own docstring has claimed since the kernel was written and which no
+#    `.qec` file could exhibit while the parse target was a flat `List QECStmt`.
+#
+# ** NO NEW CONSTRUCTOR.  `QECProg.forRange` was UNREACHABLE from this surface, not absent from
+#    the IR.  `Kernel/Resource.lean` has carried an exact `sumOver` loop arm for it all along.
+#
+# The syndrome offset is a function of the trip index, so the ranges are disjoint BY CONSTRUCTION -
+# the property 09 asserts in prose and nothing has ever checked.
+
+params  r
+witness r=3
+witness r=27
+
+codes:
+  M : 1 x rotatedSurface[[9,1,3]]
+
+program[q: 1, c: 8*r, anc: 0]:
+  for 0 <= t < r:
+    extract M[0][0] rounds=1 -> c[8*t, 8*t+8)
+    decode  rounds=1         c[8*t, 8*t+8)
+
+resource { merges: 0, extracts: r, decodes: r }

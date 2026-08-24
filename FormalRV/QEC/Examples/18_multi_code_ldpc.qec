@@ -1,0 +1,30 @@
+# 18 - TWO CODES IN ONE FILE, AND A SEAM ACROSS THEM.
+#
+# ** THE OWNER'S REQUIREMENT: several DIFFERENT codes in one file, addressing ONE logical qubit in
+#    ONE code block.  `codes:` is a LIST of families and an address is `family[block][logical]`,
+#    with the logical index written even at k = 1.
+#
+# ** AND LATTICE SURGERY IS NOT SURFACE-ONLY.  `lp39` is a lifted-product QLDPC code carrying SEVEN
+#    logical qubits in ONE block, which is why the logical index is load-bearing rather than
+#    decoration: `ResourceModelPins.lp39_surgery_cost_is_logical_index_dependent` proves logical
+#    qubits 1 and 6 of that block have X-weights 4 and 10 - a 3x spread in surgery ancillas INSIDE
+#    A SINGLE BLOCK.  A surface that let you write `B[0]` could not express the difference, and
+#    `LPSurgeryCostModel.T5e_lp39_identical_footprints` proves the shipped cost model reports one
+#    number for both.
+#
+# ** KNOWINGLY UNDER-COUNTED, exactly as 08 is.  A joint measurement across two DIFFERENT code
+#    families needs two independent ancilla systems PLUS a bridge system with its own gauge checks
+#    (arXiv:2407.18393).  The bridge is NOT modelled, so `anc[0,13)` prices only the operator
+#    weight.  Do not quote a total from this file.
+
+codes:
+  B : 1 x lp39[[39,7,?]]
+  P : 1 x rotatedSurface[[9,1,3]]
+
+program[q: 8, c: 150, anc: 13]:
+  alloc anc[0, 13):
+    bridged[[48,1,3]] T = merge Z[B[0][6]] X[P[0][0]] with anc[0, 13):
+      extract T[0][0] rounds=3 -> c[0, 150)
+      decode  rounds=3         c[0, 150)
+
+resource { merges: 1, extracts: 1, decodes: 1, allocs: 1 }

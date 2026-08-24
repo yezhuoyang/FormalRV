@@ -118,11 +118,12 @@ import FormalRV.QParamQEC.FromQecPins
 import FormalRV.QParamQEC.ExampleCorpus
 import FormalRV.QParamQEC.Examples
 -- ⚠⚠ THE SPEC LAYER WAS THE ORPHAN THE COMMENT ABOVE WARNS ABOUT.  `QParamSpecQEC` holds a `.qec`
--- file to its DECLARED COST, and `QEC/Exercises/Corpus.lean` binds the six generated programs — and
--- NOTHING imported either, so `lake build FormalRV` never reached them.  Every `#guard`, every
--- negative control and every `specQECCostOK` refusal only ran if a human built those modules BY
--- NAME.  A resource obligation outside the build graph is a document, not a gate.
-import FormalRV.QEC.Exercises.Corpus
+-- file to its DECLARED COST, and NOTHING imported it, so `lake build FormalRV` never reached it.
+-- Every `#guard`, every negative control and every `specQECCostOK` refusal only ran if a human
+-- built the module BY NAME.  A resource obligation outside the build graph is a document, not a gate.
+-- ⚠ `QEC/Exercises/Corpus.lean` was imported here too and is now DELETED with the six generated
+--   `.qec` artifacts it existed to bind — see `QParamSpecQEC/Pins.lean`'s header for the three
+--   measured reasons.
 import FormalRV.QParamSpecQEC.Spec
 import FormalRV.QParamSpecQEC.Pins
 import FormalRV.QEC.Circuit.CircuitSemantics
@@ -271,9 +272,6 @@ import FormalRV.QEC.Kernel.Genuine
 import FormalRV.QEC.Kernel.Refinement
 import FormalRV.QEC.Kernel.Timing
 import FormalRV.QEC.Parametric.Syntax
--- ★ The READER for `IdxExpr`, moved down from `QParamSys/Parser.lean` so the `.qec` surface can
---   reach it without importing UP into the System layer.  One reader, beside its printer.
-import FormalRV.QEC.Parametric.IdxRead
 import FormalRV.QEC.Parametric.Render
 import FormalRV.QEC.Parametric.RenderCheck
 

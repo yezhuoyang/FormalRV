@@ -31,3 +31,9 @@ program[q: 3, c: 120, anc: 10]:
 
   extract P[1][0] rounds=3 -> c[96,120)
   decode rounds=3 c[96,120)
+
+# The counted cost of the program above: two seams, three extractions, three decodes.
+# ⚠ NOT a comment — `QParamSpecQEC` READS this line (`qec_resource_def`) and refuses the file if it
+#   disagrees with what the parse counts.  Added when the six generated exercises were deleted, so
+#   the resource obligation keeps a subject that is WRITTEN rather than emitted.
+resource { merges: 2, extracts: 3, decodes: 3, magic: 0 }

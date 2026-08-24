@@ -1,0 +1,31 @@
+# 12 - A SEAM IN THE LOOP.  One change from 11: the body opens and closes a surgery seam.
+#
+# ** `alloc` NOW EMITS A NODE, AND IT IS SCOPED.  `alloc anc[lo,hi):` with a trailing colon opens a
+#    BLOCK; the reader emits `.alloc` ... body ... `.free`, so the board balance is zero BY
+#    CONSTRUCTION rather than by a check that could be forgotten.
+#    This is what the owner's rule "all ancilla qubits are allocated by a syscall first" buys:
+#    `allocs` stops being a column that can only ever read 0.  `QParamSpecQEC/Pins.lean` pinned
+#    exactly that vacuity on 10_DJ, which writes SIXTEEN `alloc` lines and counts ZERO.
+#
+# ** THE MERGE IS SCOPED TOO, so `split` needs no production of its own and "a split must yield
+#    exactly what was merged" stops being a check that can fail - it becomes unstatable.
+#
+# ** TWO ANCILLA COLUMNS, AND THEY DISAGREE.  Cumulative ancilla scales with n; PEAK does not,
+#    because the region is freed each trip (`Resource.progPeakTiles` uses `maxOver` on the loop).
+#    A model with one column prices a freed region again.
+
+params  n
+witness n=2
+witness n=5
+
+codes:
+  P : 2*n x rotatedSurface[[9,1,3]]
+
+program[q: 2*n, c: 48*n, anc: 5*n]:
+  for 0 <= i < n:
+    alloc anc[5*i, 5*i+5):
+      mergedSurface[[18,1,3]] T = merge Z[P[i][0]] Z[P[n+i][0]] with anc[5*i, 5*i+5):
+        extract T[0][0] rounds=3 -> c[48*i, 48*i+48)
+        decode  rounds=3         c[48*i, 48*i+48)
+
+resource { merges: n, extracts: n, decodes: n, allocs: n }
