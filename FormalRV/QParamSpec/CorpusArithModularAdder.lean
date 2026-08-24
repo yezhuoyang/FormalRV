@@ -1621,32 +1621,42 @@ copy of the same X-wall in the tree.  What is added is the two equalities, so th
 CHECKED fact rather than an observation — and so a future session cannot "port" these two rows by
 writing the circuit a third time.
 
-⚠ Whether the legacy duplicates should be DELETED is not decided here: `loadConst` and
-`prepareMaskedP` have consumers inside `GidneySubtractFixup/Correctness.lean`, and the repo rule is
-to delete by CONSUMER COUNT, never by observation.  The measurement is recorded; the deletion is the
-owner's call. -/
+⚠⚠ **DELETING THE LEGACY DUPLICATES IS NOT A BUG FIX — MEASURED, AND MY FIRST ESTIMATE WAS WRONG.**
+This banner first said the consumers were "inside `GidneySubtractFixup/Correctness.lean`".  Counted:
+the two names occur across **31 files**, and `loadConst` anchors a whole certificate family in the
+Gidney-2025 signed column — `loadConstSpec`, `loadConstCert`, `loadConstClosed`, `loadConstRealized`,
+`loadConstAtom`, `loadConstCircuitCert`, `loadConstFree`, plus `"loadConst"` as a STRING in the
+gadget censuses.  (There is exactly ONE `def` of each, so the duplication is real; it is the
+reference base that is large.)  So deletion is a cross-column design change, not the tidy-up it
+looked like.  What WAS a defect is the ledger counting these as OWED work — fixed 2026-08-24 in
+`build_arith_ledger.py`, which now credits them through the equalities below. -/
+
+-- ⚠ SELECTIVE `open`, and it is load-bearing for the LEDGER as well as for readability:
+--   `build_arith_ledger.py`'s name match excludes a DOTTED occurrence, so the fully-qualified
+--   spelling made these two genuine pins invisible to it.  Bare names, and they register.
+open FormalRV.Arithmetic.ModularAdder.GidneySubtractFixup (loadConst prepareMaskedP)
 
 theorem loadConst_eq_prepareConstRead (d : Nat) : ∀ (n : Nat),
-    FormalRV.Arithmetic.ModularAdder.GidneySubtractFixup.loadConst n d = prepareConstRead n d := by
+    loadConst n d = prepareConstRead n d := by
   intro n
   induction n with
   | zero => rfl
   | succ m ih =>
-      show Gate.seq (FormalRV.Arithmetic.ModularAdder.GidneySubtractFixup.loadConst m d)
+      show Gate.seq (loadConst m d)
               (if d.testBit m then Gate.X (read_idx m) else Gate.I)
             = Gate.seq (prepareConstRead m d)
               (if d.testBit m then Gate.X (read_idx m) else Gate.I)
       rw [ih]
 
 theorem prepareMaskedP_eq_prepareMaskedConstRead (p flagIdx : Nat) : ∀ (n : Nat),
-    FormalRV.Arithmetic.ModularAdder.GidneySubtractFixup.prepareMaskedP flagIdx n p
+    prepareMaskedP flagIdx n p
       = prepareMaskedConstRead n p flagIdx := by
   intro n
   induction n with
   | zero => rfl
   | succ m ih =>
       show Gate.seq
-              (FormalRV.Arithmetic.ModularAdder.GidneySubtractFixup.prepareMaskedP flagIdx m p)
+              (prepareMaskedP flagIdx m p)
               (if p.testBit m then Gate.CX flagIdx (read_idx m) else Gate.I)
             = Gate.seq (prepareMaskedConstRead m p flagIdx)
               (if p.testBit m then Gate.CX flagIdx (read_idx m) else Gate.I)
@@ -1655,12 +1665,12 @@ theorem prepareMaskedP_eq_prepareMaskedConstRead (p flagIdx : Nat) : ∀ (n : Na
 /-- ★ AND THEREFORE the `.prog`'s `maPrepConst` block already carries `loadConst`: its parse lowers
     to `ascGate (maPrepConstCellG cst) bits`, which IS this circuit. -/
 theorem loadConst_eq_ascGate (d n : Nat) :
-    FormalRV.Arithmetic.ModularAdder.GidneySubtractFixup.loadConst n d
+    loadConst n d
       = ascGate (maPrepConstCellG d) n := by
   rw [loadConst_eq_prepareConstRead d n, prepareConstRead_eq_ascGate d n]
 
 theorem prepareMaskedP_eq_ascGate (p flagIdx n : Nat) :
-    FormalRV.Arithmetic.ModularAdder.GidneySubtractFixup.prepareMaskedP flagIdx n p
+    prepareMaskedP flagIdx n p
       = ascGate (maPrepMaskedCellG p flagIdx) n := by
   rw [prepareMaskedP_eq_prepareMaskedConstRead p flagIdx n,
     prepareMaskedConstRead_eq_ascGate p flagIdx n]
@@ -1668,8 +1678,8 @@ theorem prepareMaskedP_eq_ascGate (p flagIdx n : Nat) :
 /-- ⚠ ANTI-VACUITY: the shared circuit is NOT `Gate.I`.  At `d = 1` (bit 0 set) it is one `X` on
     `read_idx 0 = 0`, so these equalities are not two names for the empty gate. -/
 theorem loadConst_is_not_trivial :
-    FormalRV.Arithmetic.ModularAdder.GidneySubtractFixup.loadConst 1 1 = Gate.seq Gate.I (Gate.X 0)
-    ∧ FormalRV.Arithmetic.ModularAdder.GidneySubtractFixup.prepareMaskedP 7 1 1
+    loadConst 1 1 = Gate.seq Gate.I (Gate.X 0)
+    ∧ prepareMaskedP 7 1 1
         = Gate.seq Gate.I (Gate.CX 7 0) := ⟨rfl, rfl⟩
 
 end FormalRV.QParamSpec.CorpusArithModularAdder

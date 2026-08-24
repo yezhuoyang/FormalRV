@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""build_arith_ledger.py — GENERATE `FormalRV/QParamSpec/QParam/ARITH_PORT_LEDGER.tsv`.
+r"""build_arith_ledger.py — GENERATE `FormalRV/QParamSpec/QParam/ARITH_PORT_LEDGER.tsv`.
 
   ★ WHY THIS EXISTS.  `PLAN_ARITHMETIC_PORT.md` §S0 requires all circuit-valued defs under
   `FormalRV/Arithmetic/` to be partitioned into four DISJOINT lists with FILE:LINE evidence.
@@ -22,10 +22,18 @@
   `CorpusShor.lean:17-26` records six gadgets that carried a SILENTLY WRONG circuit until
   2026-08-23.  So a def is `ALREADY-CARRIED` **iff its name occurs in a `Corpus*.lean`** — i.e. some
   Lean text actually mentions it.  It is `PINNED` only when that occurrence is inside a `_lower`
-  pin, a `gateCom` bridge or an `abbrev` alias, which is what ties the corpus's parse to it.
+  pin, a `gateCom`/`toBaseCom` circuit obligation, an `abbrev` alias, or a TERM EQUALITY
+  `corpusGate = legacyDef` — the four things that tie the corpus's parse to it.
   Every other correspondence is **DEMOTED TO `PORT`**, which is the safe direction: a demoted def
   gets a gadget and a spec it may not have needed, whereas a wrongly-promoted one is work silently
   skipped.  ⚠ NEVER upgrade a name match to a pin by inspection.
+
+  ⚠⚠ THAT PARAGRAPH WAS A PROMISE THE IMPLEMENTATION DID NOT KEEP UNTIL 2026-08-24.  The test was a
+  per-LINE regex over UNSTRIPPED source, so it credited PROSE (a docstring naming a legacy def
+  beside the word `rfl` or `gateCom` — including one saying no such equality exists) and let PROOF
+  STYLE decide coverage (`:=\s*$` matches a term-mode statement line and never a tactic-mode one).
+  Rewritten to score a DECLARATION; the measurement and the TEN rows it moved are in the banner
+  above `mentions_of`.  An `applyNat` ACTION bridge and a DISEQUALITY are still not pins.
 
   usage:  python scripts/build_arith_ledger.py [--check]
           --check  regenerate in memory and diff against the committed TSV (exit 1 on drift)
@@ -255,16 +263,132 @@ def corpus_mentions():
     return texts
 
 
-PIN_CTX = re.compile(r'_lower|gateCom|^abbrev|:=\s*$|rfl')
+# ─────────────────────────────────────────────────────────────────────────────
+# ⚠⚠⚠ THE PIN TEST — REWRITTEN 2026-08-24.  IT USED TO SCORE A *LINE*, AND IT WAS WRONG IN BOTH
+#      DIRECTIONS.  The old test was
+#
+#          PIN_CTX = re.compile(r'_lower|gateCom|^abbrev|:=\s*$|rfl')
+#
+#      applied per LINE over UNSTRIPPED source.  Measured failures, all on real rows:
+#
+#        * PROSE COUNTED AS CODE.  A docstring naming a legacy def beside the word `gateCom` or
+#          `rfl` scored as a pin — INCLUDING sentences whose content was that no such equality
+#          exists.  Three false credits in three consecutive rows (`modMultConstGate`,
+#          `mult_target_swap_aux`, `modMultInPlace`), every one from a comment explaining a proof.
+#          Explaining a proof means naming the legacy def and a tactic in one breath, so the metric
+#          penalised exactly the documentation this repo asks for.
+#        * PROOF STYLE DECIDED COVERAGE.  `:=\s*$` matches a term-mode proof's statement line and
+#          never a tactic-mode one, so two SIBLING theorems — both a literal `corpusGate = legacyDef`
+#          — got opposite verdicts:
+#              maRegSwapG    n offA offB = register_swap         n offA offB := by   ->  DEMOTED
+#              maRevRegSwapG n offA offB = reverse_register_swap n offA offB :=      ->  PINNED
+#
+#      THE FIX: strip comments, then score the DECLARATION a mention sits in, and only when the
+#      mention is in that declaration's STATEMENT.  A name in a comment is never a pin; a name in a
+#      proof BODY is never a pin; where the line breaks fall is irrelevant.
+#
+#      ⚠ THE CONSERVATIVE DIRECTION IS PRESERVED — the header's rule is unchanged in spirit, only
+#      implemented.  An `applyNat` ACTION bridge is still NOT a pin: it says the parse DOES what the
+#      legacy gate does, not that it IS that gate, and `CorpusArithModMult` §6c exhibits gates that
+#      agree on `applyNat` and differ as TERMS.  A DISEQUALITY (`≠`) is not a pin either — those are
+#      refutations, and they carry no `=`.
+# ─────────────────────────────────────────────────────────────────────────────
+
+DECL_ANY = re.compile(r'^(?:@\[[^\]]*\]\s*)?(?:private\s+|protected\s+|noncomputable\s+'
+                      r'|partial\s+|unsafe\s+)*'
+                      r'(def|abbrev|theorem|lemma|example|instance)\s+'
+                      r'([A-Za-z_][A-Za-z0-9_.\']*)?')
+
+
+def strip_comments(lines):
+    """Blank out `/- … -/` blocks (so `/--` and `/-!` too) and `--` line comments.
+
+    ⚠ Nesting is tracked, because Lean block comments nest."""
+    out, depth = [], 0
+    for ln in lines:
+        res, i, n = [], 0, len(ln)
+        while i < n:
+            if ln.startswith('/-', i):
+                depth += 1; i += 2
+            elif depth > 0 and ln.startswith('-/', i):
+                depth -= 1; i += 2
+            elif depth == 0 and ln.startswith('--', i):
+                break
+            else:
+                if depth == 0:
+                    res.append(ln[i])
+                i += 1
+        out.append(''.join(res))
+    return out
+
+
+def declarations(lines):
+    """[(start, end, kind, name, stmt_end)] over 0-based indices; comments already stripped.
+
+    `stmt_end` is the last line of the STATEMENT: the first line at or after the head carrying the
+    proof-introducing `:=` (or a trailing `where`).  A `def` given by match arms has no `:=`, so its
+    statement is the head line alone — which is right, the arms are the body."""
+    heads = [i for i, ln in enumerate(lines) if DECL_ANY.match(ln)]
+    out = []
+    for j, i in enumerate(heads):
+        end = (heads[j + 1] - 1) if j + 1 < len(heads) else (len(lines) - 1)
+        m = DECL_ANY.match(lines[i])
+        kind, name = m.group(1), (m.group(2) or '')
+        stmt_end = i
+        for k in range(i, end + 1):
+            if ':=' in lines[k] or re.search(r'\bwhere\s*$', lines[k]):
+                stmt_end = k
+                break
+        out.append((i, end, kind, name, stmt_end))
+    return out
+
+
+def _statement_core(stmt):
+    """The ASSERTION, with the proof-introducer and every non-`=` operator that merely CONTAINS an
+    `=` removed — so a bare `=` left in the result really is a top-level equality.
+
+    ⚠⚠ THIS FUNCTION EXISTS BECAUSE THE FIRST VERSION OF THE FIX HAD THE OLD BUG BACK.  Testing
+    `'=' in stmt` credited every statement ending in `:=` — because **`:=` contains `=`** — which
+    is proof style deciding coverage all over again, and it credited a DISEQUALITY:
+
+        mmInPlaceG 2 3 1 1 ≠ modmult_inplace_candidate 2 3 1 1 := by decide
+
+    scored `modmult_inplace_candidate` as PINNED off a REFUTATION.  Caught by a negative control on
+    the real corpus, not by reading the code."""
+    core = stmt[:stmt.rfind(':=')] if ':=' in stmt else stmt
+    for op in ('=>', '==', '<=', '>=', ':='):
+        core = core.replace(op, ' ')
+    return core
+
+
+def _decl_is_pin(kind, name, stmt):
+    """Does a mention in THIS declaration's statement tie the corpus's parse to the legacy def?"""
+    if kind == 'abbrev':
+        return True                                   # an alias IS the pin
+    if 'applyNat' in stmt:
+        return False                                  # ACTION bridge — deliberately not a pin
+    core = _statement_core(stmt)
+    if '≠' in core or '¬' in core:
+        return False                                  # a REFUTATION is not a correspondence
+    if name.endswith('_lower') or 'gateCom' in stmt or 'toBaseCom' in stmt:
+        return True                                   # the circuit obligation
+    if kind in ('theorem', 'lemma') and '=' in core:
+        return True                                   # a TERM equality, however its proof is written
+    return False
 
 
 def mentions_of(texts, name):
     out = []
     pat = re.compile(r'(?<![A-Za-z0-9_.\'])' + re.escape(name) + r'(?![A-Za-z0-9_\'])')
-    for f, lines in texts.items():
-        for i, ln in enumerate(lines):
-            if pat.search(ln):
-                out.append((f, i + 1, bool(PIN_CTX.search(ln))))
+    for f, raw in texts.items():
+        lines = strip_comments(raw)
+        for (i, end, kind, dname, stmt_end) in declarations(lines):
+            stmt = '\n'.join(lines[i:stmt_end + 1])
+            # an alias's pin lives in its BODY, so `def`/`abbrev` are scanned whole
+            scan_hi = end if kind in ('abbrev', 'def') else stmt_end
+            hit = next((k for k in range(i, scan_hi + 1) if pat.search(lines[k])), None)
+            if hit is not None:
+                out.append((f, hit + 1, _decl_is_pin(kind, dname, stmt)))
     return out
 
 

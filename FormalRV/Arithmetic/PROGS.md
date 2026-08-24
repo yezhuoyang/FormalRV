@@ -517,182 +517,82 @@ circuit is then wrong, not merely unproved.
 
 ---
 
-## ⚠⚠⚠ THE LEDGER'S PIN TEST IS A PER-LINE REGEX OVER UNSTRIPPED SOURCE — measured 2026-08-24
+## ✅ THE LEDGER'S PIN TEST IS FIXED (2026-08-24) — it used to score a LINE, now it scores a DECLARATION
 
-`build_arith_ledger.py`'s own docstring promises a row is `PINNED` *"only when that occurrence is
-inside a `_lower` pin, a `gateCom` bridge or an `abbrev` alias"*. The implementation is
+`build_arith_ledger.py`'s header promised a row is `PINNED` *"only when that occurrence is inside a
+`_lower` pin, a `gateCom` bridge or an `abbrev` alias"*. The implementation was a per-LINE regex
+over UNSTRIPPED source:
 
 ```python
 PIN_CTX = re.compile(r'_lower|gateCom|^abbrev|:=\s*$|rfl')   # applied per LINE, comments and all
 ```
 
-so a mention is credited whenever **the same source line** matches. Two consequences, both hit while
-landing `maModMultConst`, both verified by inspection:
+It was wrong in **both** directions, measured on real rows:
 
-1. **PROSE COUNTS AS CODE.** A docstring sentence containing a legacy name and the word `gateCom`
-   is read as a `gateCom` bridge — *including a sentence whose content is that no such equality
-   exists.* The more carefully a file documents that something is NOT pinned, the likelier it is to
-   be scored as pinned.
-2. **THE VERDICT DEPENDS ON WHERE THE LINE BREAKS FALL.** `:=\s*$` and `rfl` are not in the promised
-   list. A term-mode proof whose statement ends in `:=` scores as a pin; the same proof written
-   `:= by exact …` does not. **4 of the 31 `ALREADY-CARRIED` rows are credited only by those two
-   loose alternatives** — `subConstGate`, `copyTargetHighBitToFlag`,
-   `gidney_adder_bit_step_faithful_first`, `gidney_adder_bit_step_faithful_first_reverse_patched`.
-
-★ `maModMultConst` tripped **both** routes and briefly showed `modMultConstGate` as
-`ALREADY-CARRIED` (PORT 164 → 163). Its true status is `DEMOTED` — the correspondence is an
-`_applyNat` action bridge, exactly like the other eighteen. Reworded and re-broken so the ledger
-reports the truth; **the fix is in the source text, not in the script**, because the rule itself is
-the owner's to change (see the open question below). ⚠ Do not "tidy" that wording or line break.
-
-⚠ It INFLATES coverage, and inflates most for rows whose authors documented the gap most carefully.
-Comment-stripping alone would not fix it — measured, that changes no row's verdict, because the
-loose `:=$`/`rfl` alternatives catch the same rows. Both parts need the owner's decision.
-
-### ★★★ AND IT ERRS IN BOTH DIRECTIONS ON THE SAME THEOREM — `maMultTargetSwapG_eq`, measured
-
-This one is the clincher, because both errors land on one declaration:
-
-* **The real pin is DEMOTED.** `maMultTargetSwapG bits multBits = mult_target_swap bits multBits`
-  is a literal term equality between the corpus gate and the legacy def — the strongest
-  correspondence the ledger has a category for. It scores `DEMOTED`, because the statement line ends
-  `:= by` (not `:=`) and carries none of `PIN_CTX`'s trigger words.
-* **A docstring credited the AUXILIARY.** One line of the theorem's own comment read
-  *"…`mult_target_swap_aux`'s, so the induction step is `rfl` once…"*. The word `rfl` made
-  `mult_target_swap_aux` `ALREADY-CARRIED` — off prose, in a sentence that was merely describing the
-  proof.
-
-So the ledger reported the auxiliary as carried and the theorem that actually carries it as owed.
-
-★ **WHAT WAS DONE, AND THE ASYMMETRY IS DELIBERATE.** The docstring was reworded to drop the
-accidental credit; **the missing credit for the real pin was NOT manufactured.** Writing a trigger
-word next to a legacy name to move a number is the same error pointing the other way, and it would
-make the metric depend on prose in the direction nobody would ever audit. The ledger is therefore
-back at its HEAD baseline (PORT 164 / ALREADY-CARRIED 31, DEMOTED 20 → 23) and **understates the
-truth by at least one genuine pin: `mult_target_swap` IS carried.**
-
-★ THE SHAPE OF THE FIX (owner's call): score a DECLARATION, not a line — a legacy name occurring in
-the *statement* of a theorem whose other side is a corpus gate is a pin, wherever the line breaks
-fall; a name occurring in a comment is never one.
-
-### ⚠⚠ HOW OFTEN IT FIRES: **three false credits in three consecutive rows**, all from prose
-
-Not a corner case. Landing `maModMultConst`, `maMultTargetSwap` and `maModMultInPlace` back to back
-produced a false `ALREADY-CARRIED` **every time**, and every time the culprit was an *explanatory
-comment* written by the author to describe the proof:
-
-| row | legacy def falsely credited | the line that did it |
-|---|---|---|
-| `maModMultConst` | `modMultConstGate` | a docstring saying no `gateCom` equality exists |
-| `maMultTargetSwap` | `mult_target_swap_aux` | *"…so the induction step is `rfl` once…"* |
-| `maModMultInPlace` | `modMultInPlace` | *"…which `rw`'s closing `rfl` will not do…"* |
-
-★ The pattern is systematic: **explaining a proof means naming the legacy def and naming a tactic in
-the same breath**, and `PIN_CTX` reads that as a pin. So the metric penalises exactly the
-documentation the repo asks for. All three were reworded; `mult_target_swap`'s genuine pin is still
-uncounted.
-
-### ★★★ THE CLEANEST STATEMENT OF IT — two SIBLING theorems, opposite verdicts, same kind
-
-`maRegSwapG_eq` and `maRevRegSwapG_eq` (§15) are the same kind of theorem: a literal
-`corpusGate = legacyDef`. They differ in one respect — one proof is an induction, the other a
-one-line application — and that is what the ledger scores:
+1. **PROSE COUNTED AS CODE.** A docstring naming a legacy def beside `gateCom` or `rfl` scored as a
+   pin — *including sentences whose content was that no such equality exists*. Three false credits
+   in three consecutive rows (`modMultConstGate`, `mult_target_swap_aux`, `modMultInPlace`), every
+   one from a comment explaining a proof. Explaining a proof means naming the legacy def and a
+   tactic in one breath, so the metric penalised exactly the documentation this repo asks for.
+2. **PROOF STYLE DECIDED COVERAGE.** `:=\s*$` matches a term-mode statement line and never a
+   tactic-mode one, so two SIBLING theorems — both a literal `corpusGate = legacyDef` — got
+   opposite verdicts:
 
 ```
-:1504   maRegSwapG    n offA offB = register_swap         n offA offB := by   →  DEMOTED
-:1558   maRevRegSwapG n offA offB = reverse_register_swap n offA offB :=      →  PINNED
+maRegSwapG    n offA offB = register_swap         n offA offB := by   ->  DEMOTED
+maRevRegSwapG n offA offB = reverse_register_swap n offA offB :=      ->  PINNED
 ```
 
-**`:= by` versus `:=`.** Nothing about the mathematics differs; the tactic-mode proof simply cannot
-end its statement line in a bare `:=`. So the coverage verdict is decided by **proof style**.
+### The fix
 
-★ Left exactly as they are, and the asymmetry is the point. `reverse_register_swap`'s credit is the
-RIGHT verdict reached for the wrong reason — term mode is the natural way to write a one-line proof,
-nothing was distorted to obtain it, and removing it would make the ledger *more* wrong.
-`register_swap`'s non-credit is the WRONG verdict, and it was NOT manufactured away. **The instrument
-is reported, not tuned.**
+Strip comments; then score the **declaration** a mention sits in, and only when the mention is in
+that declaration's **statement**. A name in a comment is never a pin, a name in a proof body is
+never a pin, and where the line breaks fall is irrelevant. A statement pins when it is an `abbrev`
+alias, a `_lower`/`gateCom`/`toBaseCom` circuit obligation, or a term equality — and **not** when it
+is an `applyNat` ACTION bridge (§6c exhibits gates that agree on `applyNat` and differ as terms) or
+a disequality (those are refutations and carry no `=`).
 
-## ★★★ THE SPEC HALF OF THE MULTIPLIER ROWS — surveyed 2026-08-24, and it is ASSEMBLY, not a hole
+### What moved, and every one checked by hand
 
-The five gadgets added 2026-08-24 carry their CIRCUIT obligation only. Before the next session
-writes a `spec` block, here is what was checked — **statements read, not wrappers quoted** (the
-mistake this file records for `modAddConst_correct`):
+| def | was | now | why |
+|---|---|---|---|
+| `mult_target_swap` | PORT | CARRIED | `maMultTargetSwapG_eq` — a genuine term pin, missed because its proof is tactic-mode |
+| `register_swap` | PORT | CARRIED | `maRegSwapG_eq`, same |
+| `loadConst` | PORT | CARRIED | `loadConst_eq_prepareConstRead` / `_eq_ascGate` (§16) |
+| `prepareMaskedP` | PORT | CARRIED | `prepareMaskedP_eq_prepareMaskedConstRead` / `_eq_ascGate` (§16) |
+| `modmult_MCP_gate` | PORT | CARRIED | a real `toGate? … = some (…)` obligation whose line ends `:= by` |
+| `modmult_swap_acc_mult` | PORT | CARRIED | a real `= some (modmult_swap_acc_mult bits) := by` obligation |
+| `gidney_adder_bit_step_faithful_last` | PORT | CARRIED | `gidLastG (J+1) = …_last (J+1) := by`, a term pin |
+| `subConstGate` | CARRIED | PORT | its only mention is `maSubConstG_applyNat`, an ACTION bridge that ended `:=` |
+| `gidney_adder_bit_step_faithful_first` | CARRIED | PORT | `gidFirstG_applyNat`, an action bridge ending `:= rfl` |
+| `…_first_reverse_patched` | CARRIED | PORT | ditto |
 
-| gadget | the legacy semantics | shape |
-|---|---|---|
-| `maModMultConst` | `modMultConstGate_correct`, `modMultConstGate_on_init_correct` (`ControlledPipeline/MultiplierCorrectness.lean`) | state equality |
-| `maMultTargetSwap` | `mult_target_swap_on_mult_input_F` (`Gidney/SwapSemantics.lean`) | state equality |
-| `maModMultInPlace` | **`modMultInPlace_correct`** (`Gidney/SwapSemantics.lean:167`) | **FULL state equality** |
-| `maRegSwap` / `maRevRegSwap` | `register_swap_aux_at_A/at_B/at_other`, `reverse_register_swap_aux_at_A/at_B/at_other` + `reverse_register_swap_involution` | per-index bundles |
+**PORT 164 → 159, ALREADY-CARRIED 31 → 36, DEMOTED 24 → 20.** Seven genuine pins that were
+invisible are now counted; three action bridges that were miscounted as pins no longer are.
 
-★★ **`modMultInPlace_correct` IS THE RIGHT SHAPE** — not a conjunction of projections:
+⚠⚠ **THE FIRST VERSION OF THE FIX HAD THE OLD BUG BACK, AND A NEGATIVE CONTROL CAUGHT IT.** Testing
+`'=' in statement` credited every statement ending in `:=` — **because `:=` contains `=`** — which is
+proof style deciding coverage all over again, and it credited a REFUTATION:
+`mmInPlaceG 2 3 1 1 ≠ modmult_inplace_candidate 2 3 1 1 := by decide` scored the legacy def as
+PINNED. `_statement_core` now strips the proof-introducer and every operator that merely *contains*
+an `=` (`=>`, `==`, `<=`, `>=`) before testing, and rejects `≠`/`¬` outright.
 
-```
-Gate.applyNat (modMultInPlace bits N a ainv multBits) (mult_state_init bits multBits x)
-  = mult_input_F bits multBits 0 ((a * x) % N)
-```
+★ **REGRESSION GUARD, RUN:** zero `ALREADY-CARRIED` rows are now credited by a line that starts a
+comment. And two controls that look wrong are right — `modmult_inplace_candidate` and
+`modmult_step_gate` stay carried, but on `Corpus/Shor/Proof.lean`'s genuine `gateCom` obligations,
+not on the `≠`.
 
-★★★ **AND ITS ENCODING IS ALREADY THIS FILE'S BAND FORM.**
-`mult_input_F bits multBits x m` is `adder_input_F (bits+1) 0 x` — the stride-3 adder block, target
-`x` — with a **contiguous** multiplier band written at `adder_n_qubits (bits+1) + j = 3*bits + 5 + j`.
-`mult_state_init bits multBits x` is that at target `0`, multiplier `x`. So:
-
-* the **adder-block half of the bridge already exists, in this same corpus file**:
-  **`maRegister_basisOf`** (`CorpusArithModularAdder.lean:611`) maps the three-band spec shape onto
-  `adder_input_F (bits+1) 0 x`, and `maModAddConst_correct` consumes it through
-  `specTriple_of_gate_transplant` (§12c). `maCtrlModAddConst`'s `spec` already writes that block as
-  `|0⟩_q[0, 3*bits+3 : 3) ⊗ |x⟩_q[1, 3*bits+4 : 3) ⊗ |0⟩_q[2, 3*bits+5 : 3)`.
-  ⚠ This table used to say the row went through `CorpusRail` §11b `basisOf_ketConst_of_agrees`.
-  **It does not** — that name does not occur in `CorpusArithModularAdder.lean` at all (checked).
-  §11b is real and is on the rail, but the lemma this row actually uses is the file-local one, and
-  the file-local one is what a multiplier row should reuse;
-* the **only new piece is the multiplier band**, which is plain contiguous `q[3*bits+5, 3*bits+5+multBits)`
-  — §9's ordinary band reader, not a strided one.
-
-⚠ **SO THE SPEC HALF IS BLOCKED ON ASSEMBLY, NOT ON A MISSING RAIL CAPABILITY.** That is the
-opposite of `mmInPlace`'s old status and worth saying plainly, because the two look alike from
-outside.
-
-⚠⚠ **NO `spec` BLOCK WAS WRITTEN, DELIBERATELY.** A `spec` is a CLAIM: it must satisfy §8.9 (every
-wire the body touches is constrained), and an unverified band boundary here would be a false claim
-in a file whose other rows are proved. `modMultInPlace_correct` carries **thirteen** hypotheses
-(`SwapSemantics.lean:169-177`) — twelve side conditions plus the `∀ x < N` binder bound — including
-`multBits ≤ bits + 1`, `N ≤ 2^multBits`, and BOTH `0 < (a * 2^j) % N` and
-`0 < ((N - ainv) % N * 2^j) % N` for every `j < multBits`. Dropping any makes the row false, not
-merely unproved. **Transcribe from the theorem, counting them; do not paraphrase.**
-
-## ⚠⚠⚠ TWO OF `GidneySubtractFixup`'s FIVE "PORT" ROWS ARE THE SAME CIRCUIT TWICE — proved 2026-08-24
-
-The port list names five `GidneySubtractFixup` defs as owed. **Two of them are duplicate
-definitions of circuits this tree already carries.**
-
-    loadConst        | 0,_ => I | k+1,d => seq (loadConst k d)        (if d.testBit k then X (read_idx k) else I)
-    prepareConstRead | 0,_ => I | k+1,c => seq (prepareConstRead k c) (if c.testBit k then X (read_idx k) else I)
-
-Identical but for the name and the binder letter. `prepareMaskedP` is likewise
-`prepareMaskedConstRead` with its arguments permuted (`flagIdx` curried first instead of last).
-
-⚠⚠ **AND THE LEDGER COUNTS THE SAME CIRCUIT TWICE — once CARRIED, once OWED.**
-`prepareConstRead`/`prepareMaskedConstRead` are `ALREADY-CARRIED`; `loadConst`/`prepareMaskedP` sit
-in `PORT`. So the port is measured as owing work that **does not exist**: the `.prog` already
-contains this circuit, as `maPrepConst` and `maPrepMasked`.
-
-★ **NO NEW GADGET WAS ADDED, DELIBERATELY.** Writing `maLoadConst` would put a *third* copy of the
-same X-wall in the tree. What was added is the four equalities (§16 of `CorpusArithModularAdder`),
-so the duplication is a CHECKED fact — and a future session cannot "port" these two rows by writing
-the circuit a third time.
-
-⚠ Whether the legacy duplicates should be **deleted** is NOT decided here: `loadConst` and
-`prepareMaskedP` have consumers in `GidneySubtractFixup/Correctness.lean`, and the rule is to delete
-by CONSUMER COUNT, never by observation. The measurement is recorded; the deletion is the owner's.
-
-★ The other three (`addConstMeasured`, `conditionalAddP`, `gidneyModAddFixup`) are `EGate`-valued —
-they carry the MEASURED adder, so they are behind hole H3, not behind effort.
+⚠ **ONE CONSERVATISM IS LEFT DELIBERATELY IN PLACE.** The name match excludes a DOTTED occurrence
+(`Namespace.foo` does not match `foo`), so a fully-qualified reference is invisible. That is why §16
+of `CorpusArithModularAdder` uses a selective `open` — the pins for `loadConst`/`prepareMaskedP` are
+real and should be counted. Relaxing the lookbehind is a separate judgement and was NOT made here.
 
 ## The honest coverage number
 
 `FormalRV/QParamSpec/QParam/ARITH_PORT_LEDGER.tsv` partitions all **237** circuit-valued defs in
-this tree. **178** are `PORT` — they owe a gadget and a spec. Roughly **33** are covered here.
+this tree.  As of 2026-08-24, after the pin-test fix above: **PORT 159 / RESOURCE-ONLY 16 / EXCLUDED-BY-RULE 26 / ALREADY-CARRIED 36**, with 20 of the PORT rows DEMOTED (mentioned in a `Corpus*.lean` but not pinned).
+
+⚠ The `178` this line used to quote predates both the 2026-08-23 corpus restructure and the pin-test fix; **regenerate rather than quote** — `python scripts/build_arith_ledger.py`, then read the COUNTS.  `--check` exits 1 on drift.
 
 | subfolder | PORT | covered | file |
 |---|---:|---:|---|
