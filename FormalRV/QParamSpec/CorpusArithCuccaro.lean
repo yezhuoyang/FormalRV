@@ -558,32 +558,32 @@ re-associates and the two only agree on `applyNat` — here nothing had to be re
 theorem ccCondAddG_eq (bits B C ctl : Nat) :
     ccCondAddG bits B C ctl = sqir_conditionalAddConstGate bits B C ctl := rfl
 
-theorem ccCondAdd_lower (dim bits B C ctl : Nat) (env venv : List (String × Nat)) :
-    (FormalRV.QParam.elabAt ccGadgets [] 12 env
+theorem ccCondAdd_lower (dim bits B C ctl F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt ccGadgets [] (F+12) env
         (Circ.call "ccCondAdd" [GExpr.lit bits, GExpr.lit B, GExpr.lit C, GExpr.lit ctl]
           MapExpr.idM)).toBaseCom [] dim venv 0
       = some (gateCom dim (sqir_conditionalAddConstGate bits B C ctl)) := by
-  rw [FormalRV.QParam.elab_call_idM (genv := ccGadgets) (aenv := []) (f := 11) (env := env)
+  rw [FormalRV.QParam.elab_call_idM (genv := ccGadgets) (aenv := []) (f := F+11) (env := env)
         (n := "ccCondAdd") rfl
         [GExpr.lit bits, GExpr.lit B, GExpr.lit C, GExpr.lit ctl] rfl]
   exact toBaseCom_seq [] venv 0 _ _ _ _
-    (ccPrepMasked_lower_G dim bits B C ctl 2 env venv)
+    (ccPrepMasked_lower_G dim bits B C ctl (F+2) env venv)
     (toBaseCom_seq [] venv 0 _ _ _ _
-      (ccAdder_lower_G dim bits B 1 env venv)
-      (ccPrepMasked_lower_G dim bits B C ctl 1 env venv))
+      (ccAdder_lower_G dim bits B (F+1) env venv)
+      (ccPrepMasked_lower_G dim bits B C ctl (F+1) env venv))
 
 /-- ★ `ccCondSub` is a ONE-line wrapper and the legacy is too:
 `sqir_conditionalSubConstGate bits q N flag = sqir_conditionalAddConstGate bits q (2^bits - N) flag`
 (`:200`).  So the row is `ccCondAdd_lower` at a shifted argument. -/
-theorem ccCondSub_lower (dim bits B N ctl : Nat) (env venv : List (String × Nat)) :
-    (FormalRV.QParam.elabAt ccGadgets [] 13 env
+theorem ccCondSub_lower (dim bits B N ctl F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt ccGadgets [] (F+13) env
         (Circ.call "ccCondSub" [GExpr.lit bits, GExpr.lit B, GExpr.lit N, GExpr.lit ctl]
           MapExpr.idM)).toBaseCom [] dim venv 0
       = some (gateCom dim (sqir_conditionalSubConstGate bits B N ctl)) := by
-  rw [FormalRV.QParam.elab_call_idM (genv := ccGadgets) (aenv := []) (f := 12) (env := env)
+  rw [FormalRV.QParam.elab_call_idM (genv := ccGadgets) (aenv := []) (f := F+12) (env := env)
         (n := "ccCondSub") rfl
         [GExpr.lit bits, GExpr.lit B, GExpr.lit N, GExpr.lit ctl] rfl]
-  exact ccCondAdd_lower dim bits B (2^bits - N) ctl env venv
+  exact ccCondAdd_lower dim bits B (2^bits - N) ctl F env venv
 
 /-! ## §M3 `ccCompareConstForward` — the comparator's forward half, pinned to the legacy term
 
@@ -593,17 +593,17 @@ term.  ⚠ It deliberately does NOT uncompute: the read register is left dirty, 
 would erase the flag.  That is why the corpus has a separate `ccMajChainInv` statement downstream
 rather than a symmetric wrapper. -/
 
-theorem ccCompareConstForward_lower (dim bits B N : Nat) (env venv : List (String × Nat)) :
-    (FormalRV.QParam.elabAt ccGadgets [] 10 env
+theorem ccCompareConstForward_lower (dim bits B N F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt ccGadgets [] (F+10) env
         (Circ.call "ccCompareConstForward" [GExpr.lit bits, GExpr.lit B, GExpr.lit N]
           MapExpr.idM)).toBaseCom [] dim venv 0
       = some (gateCom dim (cuccaro_compareConstForwardGate bits B N)) := by
-  rw [FormalRV.QParam.elab_call_idM (genv := ccGadgets) (aenv := []) (f := 9) (env := env)
+  rw [FormalRV.QParam.elab_call_idM (genv := ccGadgets) (aenv := []) (f := F+9) (env := env)
         (n := "ccCompareConstForward") rfl
         [GExpr.lit bits, GExpr.lit B, GExpr.lit N] rfl]
   exact toBaseCom_seq [] venv 0 _ _ _ _
-    (ccPrep_lower_G dim bits B (2^bits - N) 0 env venv)
-    (ccMajChain_lower_G dim bits B 0 env venv)
+    (ccPrep_lower_G dim bits B (2^bits - N) F env venv)
+    (ccMajChain_lower_G dim bits B F env venv)
 
 /-- ★ `ccSubConstReverseOnly` — the mirror half: `ccUmaChainRev` then the same const wall.
 ⚠ There is NO single legacy `def` for this one, so the pin is to the COMPOSITE gate written here.
@@ -612,17 +612,17 @@ never gave the half a name. -/
 def ccSubConstReverseOnlyG (bits B N : Nat) : Gate :=
   Gate.seq (cuccaro_uma_chain_reverse bits B) (cuccaro_prepareConstRead bits B (2^bits - N))
 
-theorem ccSubConstReverseOnly_lower (dim bits B N : Nat) (env venv : List (String × Nat)) :
-    (FormalRV.QParam.elabAt ccGadgets [] 10 env
+theorem ccSubConstReverseOnly_lower (dim bits B N F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt ccGadgets [] (F+10) env
         (Circ.call "ccSubConstReverseOnly" [GExpr.lit bits, GExpr.lit B, GExpr.lit N]
           MapExpr.idM)).toBaseCom [] dim venv 0
       = some (gateCom dim (ccSubConstReverseOnlyG bits B N)) := by
-  rw [FormalRV.QParam.elab_call_idM (genv := ccGadgets) (aenv := []) (f := 9) (env := env)
+  rw [FormalRV.QParam.elab_call_idM (genv := ccGadgets) (aenv := []) (f := F+9) (env := env)
         (n := "ccSubConstReverseOnly") rfl
         [GExpr.lit bits, GExpr.lit B, GExpr.lit N] rfl]
   exact toBaseCom_seq [] venv 0 _ _ _ _
-    (ccUmaChainRev_lower_G dim bits B 0 env venv)
-    (ccPrep_lower_G dim bits B (2^bits - N) 0 env venv)
+    (ccUmaChainRev_lower_G dim bits B F env venv)
+    (ccPrep_lower_G dim bits B (2^bits - N) F env venv)
 
 /-! ## §M4 `ccMajChainInv` — the DESCENDING loop, joined to the legacy by §12b‴
 
@@ -708,20 +708,76 @@ def ccCompareConstG (bits B N flag : Nat) : Gate :=
       (Gate.seq (cuccaro_maj_chain_inv bits B)
         (cuccaro_prepareConstRead bits B (2^bits - N))))
 
-theorem ccCompareConst_lower (dim bits B N flag : Nat) (env venv : List (String × Nat)) :
-    (FormalRV.QParam.elabAt ccGadgets [] 12 env
+theorem ccCompareConst_lower (dim bits B N flag F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt ccGadgets [] (F+12) env
         (Circ.call "ccCompareConst" [GExpr.lit bits, GExpr.lit B, GExpr.lit N, GExpr.lit flag]
           MapExpr.idM)).toBaseCom [] dim venv 0
       = some (gateCom dim (ccCompareConstG bits B N flag)) := by
-  rw [FormalRV.QParam.elab_call_idM (genv := ccGadgets) (aenv := []) (f := 11) (env := env)
+  rw [FormalRV.QParam.elab_call_idM (genv := ccGadgets) (aenv := []) (f := F+11) (env := env)
         (n := "ccCompareConst") rfl
         [GExpr.lit bits, GExpr.lit B, GExpr.lit N, GExpr.lit flag] rfl]
   exact toBaseCom_seq [] venv 0 _ _ _ _
-    (ccCompareConstForward_lower dim bits B N env venv)
+    (ccCompareConstForward_lower dim bits B N F env venv)
     (toBaseCom_seq [] venv 0 _ _ _ _
       (congrArg some (by simp only [Nat.zero_add]; rfl))
       (toBaseCom_seq [] venv 0 _ _ _ _
-        (ccMajChainInv_lower_G dim bits B 0 env venv)
-        (ccPrep_lower_G dim bits B (2^bits - N) 0 env venv)))
+        (ccMajChainInv_lower_G dim bits B F env venv)
+        (ccPrep_lower_G dim bits B (2^bits - N) F env venv)))
+
+/-! ## §M6 `ccCtrlCompareConst` — five statements, the MASKED comparator
+
+★ Same skeleton as `ccCompareConst` with the const wall replaced by the MASKED one, so the whole
+comparison is conditioned on `ctl`.  Again no legacy composite exists; the pin is to the gate below.
+
+★ FUEL: outer 13 ⇒ s₁ at 11, s₂ at 10, s₃ at 9, s₄ and s₅ at 8 — and every callee wants `F+8`
+(11 = 3+8, 10 = 2+8, 8 = 0+8). -/
+
+def ccCtrlCompareConstG (bits B C ctl flag : Nat) : Gate :=
+  Gate.seq (sqir_prepareMaskedConstRead bits B (2^bits - C) ctl)
+    (Gate.seq (cuccaro_maj_chain bits B)
+      (Gate.seq (Gate.CX (B + 2*bits) flag)
+        (Gate.seq (cuccaro_maj_chain_inv bits B)
+          (sqir_prepareMaskedConstRead bits B (2^bits - C) ctl))))
+
+theorem ccCtrlCompareConst_lower (dim bits B C ctl flag F : Nat)
+    (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt ccGadgets [] (F+13) env
+        (Circ.call "ccCtrlCompareConst"
+          [GExpr.lit bits, GExpr.lit B, GExpr.lit C, GExpr.lit ctl, GExpr.lit flag]
+          MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (gateCom dim (ccCtrlCompareConstG bits B C ctl flag)) := by
+  rw [FormalRV.QParam.elab_call_idM (genv := ccGadgets) (aenv := []) (f := F+12) (env := env)
+        (n := "ccCtrlCompareConst") rfl
+        [GExpr.lit bits, GExpr.lit B, GExpr.lit C, GExpr.lit ctl, GExpr.lit flag] rfl]
+  exact toBaseCom_seq [] venv 0 _ _ _ _
+    (ccPrepMasked_lower_G dim bits B (2^bits - C) ctl (F+3) env venv)
+    (toBaseCom_seq [] venv 0 _ _ _ _
+      (ccMajChain_lower_G dim bits B (F+2) env venv)
+      (toBaseCom_seq [] venv 0 _ _ _ _
+        (congrArg some (by simp only [Nat.zero_add]; rfl))
+        (toBaseCom_seq [] venv 0 _ _ _ _
+          (ccMajChainInv_lower_G dim bits B F env venv)
+          (ccPrepMasked_lower_G dim bits B (2^bits - C) ctl F env venv))))
+
+/-! ## §M7 ★★★★★★ `ccCtrlModAddConst` — THE FIRST **CONDITIONAL BODY** IN THE PORT
+
+⚠⚠ **THE GUARD IS PART OF THE CIRCUIT.**  The block is `if not cst = 0:` over five statements, so
+at `cst = 0` the gadget is `Circ.skip` — `Gate.I` — and at `cst ≠ 0` it is the five-statement
+pipeline.  A row that ignored the guard would be about a different circuit at exactly one point,
+and `cst = 0` is a REACHABLE argument (`mmStep` passes `(a * 2^j) % N`, which IS `0` whenever
+`N ∣ a * 2^j`).  That is why `mmConstGate`'s `requires` carries `∀ w < bits . 0 < (a * 2^w) % N`.
+
+★ THE FUEL IS WHY THE COMPOSITES WERE GENERALISED.  Five statements put the callees at five
+DIFFERENT depths, and `ccCondAdd`(12) / `ccCompareConst`(12) / `ccCondSub`(13) /
+`ccCtrlCompareConst`(13) cannot all sit at one numeral.  Stating each at `F + k` lets every
+position pick its own `F` — the same reason `ccAdder_lower_G` was written that way. -/
+
+def ccCtrlModAddConstG (bits B N C ctl flag : Nat) : Gate :=
+  if C = 0 then Gate.I
+  else
+    Gate.seq (ccCondAddG bits B C ctl)
+      (Gate.seq (ccCompareConstG bits B N flag)
+        (Gate.seq (sqir_conditionalSubConstGate bits B N flag)
+          (Gate.seq (ccCtrlCompareConstG bits B C ctl flag) (Gate.CX ctl flag))))
 
 end FormalRV.QParamSpec.CorpusArithCuccaro
