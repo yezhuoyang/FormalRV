@@ -63,9 +63,16 @@ records by design, so the two index spaces are never compared anywhere. A 30th `
 3. `gidneyMeasFirstRev`, then `gidneyMeasLastRev` (the **only** `CONFIRMED` verdict in the whole
    recon), then `gidneyMeasInteriorRev` — all after 2.
 4. `mcz` — **A COMPLETE, COMPILING PROOF IS STAGED AT `.refactor/staging/mcz_row.lean.txt`
-   (882 lines).** NOT merged: it is staged deliberately, outside the build graph (`.txt`, so `lake`
-   ignores it), because nobody has read it end to end. **Read it, then paste into
-   `Corpus/Grover/Proof.lean`, build, `#print axioms`, commit.**
+   (882 lines).** NOT merged: it is staged outside the build graph (`.txt`, so `lake` ignores it).
+   **Paste into `Corpus/Grover/Proof.lean`, build, `#print axioms`, commit.**
+   ★ **THE STATEMENT REVIEW IS DONE — do not redo it.** For Lean, the kernel checks the PROOFS and
+   the axiom list was clean, so the only unchecked risk is whether the row STATES the right thing.
+   Checked and correct: `mcz_binders = [("α", none)]` matches an independent `#eval` of the parse;
+   `assumes`/`ensures` are `rfl`-pinned against `grMczReq` (ensures carries
+   `SExpr.appFun "grvMcz" [n, α] x`); `mcz_correct`'s hypotheses are exactly the block's own
+   `requires` (`2 ≤ n` as `n = m0+3`, `n ≤ anc`, `anc + n ≤ dim`), parametric in `F c dim m0 anc`
+   over `grDefs`. What remains unread is the ~800 lines of tactic script the kernel already
+   accepted.
    Provenance: three independent agents attempted the row from different angles; all three
    compiled; a judge re-compiled each itself rather than trusting the reports and picked this one.
    I then re-compiled it independently: `lake env lean` EXIT=0, 0 errors, 0 `sorryAx`, axioms
