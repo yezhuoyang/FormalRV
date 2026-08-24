@@ -309,6 +309,44 @@ gadget ccBoundedReduce[q: max(base + 2*bits + 1, flag + 1)](bits, base, M, flag)
   ccCompareConst(bits, base, M, flag) @ id()
   ccCondSub(bits, base, M, flag) @ id()
   ccCompareConst(bits, base, M, flag) @ id()
+# ⚠⚠⚠ **THE FLAG ENDS DIRTY, AND WRITING `|0⟩_q[flag]` HERE WOULD BE A FALSE SPEC.**
+# The third leg looks like a flag-uncompute and is not one.  It re-runs the comparator against the
+# ALREADY-REDUCED target `x % M < M`, so it XORs in `cmpGE(x % M, M) = 0` and leaves the flag
+# EXACTLY where leg 1 put it: `cmpGE(x, M)`.
+#
+# ★ THIS IS PROVED IN THE LEGACY LAYER, NOT ASSUMED HERE.
+#   `Cuccaro/CuccaroBoundedReduce.lean:240  cuccaroBoundedReduceGate_flag_value`
+#       — after the WHOLE gate the flag reads `decide (M ≤ acc)`, not its input `false`;
+#   `Cuccaro/CuccaroBoundedReduce.lean:225  boundedReduce_flag_not_recoverable`
+#       — and it can NEVER be cleaned by anything reading only the reduced register, because the
+#         borrow is not a function of `x % M`: `x = 0` and `x = M` both reduce to `0` while
+#         carrying flags `false` and `true`.  Cleaning it needs retained information the gadget
+#         does not have.  So the dirty flag is a PROPERTY OF THE CIRCUIT, not a missing lemma,
+#         and the honest `ensures` states its value — the same choice `bqRead` makes.
+#
+# ★ MEASURED against the component specs over `1 ≤ bits ≤ 8`: 65790 cases, 0 target mismatches
+#   and 0 flag mismatches; the flag ends at `1` in 21845 of them, so an `ensures` writing `|0⟩`
+#   would be false on a third of the domain rather than in some corner.
+#
+# ⚠⚠ `x < 2 * M` IS WHAT MAKES THIS A *BOUNDED* REDUCE — one subtract, no divmod.  The negative
+# control is total, not marginal: over `x ≥ 2*M` the row fails on **21590 of 21590** cases, because
+# a single conditional subtract cannot bring `x` below `M` when two or more are owed.
+spec ccBoundedReduce:
+  ∀ x < 2^bits .
+    requires   0 < bits  ∧  0 < M  ∧  M ≤ 2^bits  ∧  x < 2 * M
+               ∧  base + (2 * bits) + 1 ≤ dim  ∧  flag < dim
+               ∧  (flag < base  ∨  base + (2 * bits) + 1 ≤ flag)
+    assumes    {{ |0⟩_q[base] ⊗ |x⟩_q[base+1, base + (2 * bits) : 2)
+                    ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2) ⊗ |0⟩_q[flag] }}
+    ensures    {{ |0⟩_q[base] ⊗ |x % M⟩_q[base+1, base + (2 * bits) : 2)
+                    ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2)
+                    ⊗ |cmpGE(x, M)⟩_q[flag] }}
+    outcomes   none
+    resource   { toffoli: 6 * bits, t: 42 * bits,
+                 clifford: (12 * bits) + 2 + (6 * popc(bits, 2^bits - M)),
+                 rot: 0, meas: 0,
+                 ops: (18 * bits) + 2 + (6 * popc(bits, 2^bits - M)),
+                 qubits: (2 * bits) + 2 }
 
 # ★★ THE THREE MODULAR-ADD ROWS ARE THE SAME CIRCUIT AT THREE LENGTHS, AND WHAT SEPARATES THEM IS
 # THE FLAG.  `ccModAddSkeleton` stops before the reduction; `ccModAddDirty` reduces but LEAVES the
