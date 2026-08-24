@@ -337,4 +337,48 @@ def djEnv : FormalRV.Shor.Program.GateLang.VarEnv := [("n", 3), ("a", 5), ("dim"
 #guard frameCs djQppm.prog == 9        -- 9 in the program body …
 #guard frameRefusals djQppm.gadgets djEnv [] djQppm.prog == 12   -- … plus 3 reached through the call
 
+/-! ## §7. ⚠⚠⚠ **AND THE FRAME CANNOT BE COMMUTED AWAY AT THE PARAMETRIC LAYER.**
+
+The tempting repair is Litinski's: push every Clifford to the end, conjugating the measurement
+axes it passes (`P ↦ F P F†`).  That would leave no `frameC` for `events` to drop, and `injectT`'s
+docstring already discusses it — declining it as "an OPTIMISATION" the layer does not owe.
+
+**IT IS NOT AVAILABLE HERE AT ALL, AND THE REASON IS STRUCTURAL.**  Conjugating a Pauli `P` by the
+S-type Clifford about `Q` is a CASE SPLIT ON WHETHER `P` AND `Q` COMMUTE — they commute iff they
+disagree in an EVEN number of shared qubits.  That is an equality test on qubit INDICES, and a
+`GExpr` index has no value until an environment exists.
+
+★ The same wall `cczRotsSym` hit ("sorting is impossible here — the operands are `GExpr`s, not
+numbers") and the same one `Core/PlacementLimit.lean` compiles a refutation for.  Exhibited below
+rather than argued: ONE symbolic pair, TWO environments, OPPOSITE commutation.
+
+⇒ **THE FRAME MUST BE CARRIED DOWN TO THE GROUND LAYER**, where indices are `Nat` and commutation
+is decidable.  Do not attempt a parametric `commuteFrames` pass — it is impossible, not hard.
+
+⚠ AND THAT IS A DESIGN DECISION FOR THE OWNER, because the ground IR cannot hold a Clifford frame
+either: `PPMStmt.frame` takes a `PauliProduct`, and an S-type Clifford is not a Pauli.  Carrying it
+means a new `PPMStmt` constructor, which cascades through `PPM/Syntax`, `ProgramSemantics`,
+`Resource/PPMCount` and the QASM/QEC emitters.  `Event` itself is cheap — only `alloc`, `refusals`
+and `census` match on it, all three in `Descent/CoherentPPM.lean` — but `alloc` is exactly where
+the missing `PPMStmt` bites. -/
+
+/-- Do two ground Pauli products anticommute?  They do iff they disagree in kind on an ODD number
+of shared qubits — the standard count, written out so §7's witness is self-contained. -/
+def antiComm (P Q : List (Nat × FormalRV.PPM.Prog.PKind)) : Bool :=
+  (P.foldl (fun acc p =>
+     acc + (Q.countP (fun q => q.1 == p.1 && q.2 != p.2))) 0) % 2 == 1
+
+/-- The symbolic pair: `Z q[a]` against `X q[b]`. -/
+def symPair (a b : Nat) : (List (Nat × FormalRV.PPM.Prog.PKind)) ×
+    (List (Nat × FormalRV.PPM.Prog.PKind)) :=
+  ([(a, FormalRV.PPM.Prog.PKind.z)], [(b, FormalRV.PPM.Prog.PKind.x)])
+
+/-- ⚠⚠ **ONE SYMBOLIC PAIR, TWO ENVIRONMENTS, OPPOSITE ANSWERS.**  At `a = b` the two
+anticommute; at `a ≠ b` they commute.  So no function of the SYNTAX can decide it, and no
+parametric pass can conjugate `P` by the frame. -/
+theorem commutation_is_not_a_parametric_fact :
+    antiComm (symPair 0 0).1 (symPair 0 0).2 = true
+  ∧ antiComm (symPair 0 1).1 (symPair 0 1).2 = false := by
+  constructor <;> rfl
+
 end FormalRV.QParamSpecPPM.DJTransport
