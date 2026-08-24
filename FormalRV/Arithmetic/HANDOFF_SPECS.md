@@ -102,14 +102,23 @@ confirm the log says `Built`, then `#eval` the parsed constant.
 
 ---
 
-## 2. THE 11 REMAINING, AND WHY EACH IS NOT JUST TYPING
+## 2. THE REMAINING — **7 now, was 11** (`cuccaro 2 · gidney 4 · modmult 1`)
+
+✅ The four `ccModAdd*` rows are DONE (`f1861dc5`); their row below is struck through and carries
+what the route did not say. Re-run the counter, do not trust this number.
+
+⚠ **THE COUNTER NOW PICKS UP `_scratch_*` DIRECTORIES.** Other sessions leave scratch `.prog`
+copies under `FormalRV/Arithmetic/`, and the one-liner in §0 walks the whole tree — it reported
+`gap=9` while the real gap was `7`. Filter with `| grep -v _scratch`.
+
+### The original table, with the done row struck through
 
 | gadget(s) | file | what it needs |
 |---|---|---|
 | `ccBoundedReduce` | `cuccaro` | ⚠⚠ **ITS FLAG IS PROVABLY DIRTY.** `cuccaroBoundedReduceGate_flag_value` (`Cuccaro/CuccaroBoundedReduce.lean:240`) shows the flag ends at `decide (M ≤ acc)`, NOT its input `false`; `boundedReduce_flag_not_recoverable` (`:225`) proves it can never be cleaned — `acc = 0` and `acc = M` both reduce to `0` with DIFFERENT borrow flags. So the `ensures` must state the dirty value, exactly as `bqRead` does (§4). **A spec writing `\|0⟩_q[flag]` here is FALSE and the legacy layer already proves it.** |
 | `ccCtrlModAddConst` | `cuccaro` | PROGS.md records the arithmetic as closed in `CorpusShor` §N.21 but the **plumbing** — the shared-state basis action a composition needs — as OWED in `QParam/TRANSPLANT.md`. Read the composition before writing the ket. ⚠ Every hypothesis is load-bearing: at `cst ≥ N` the flag SURVIVES and the circuit is wrong, not merely unproved. |
 | `mmStep` | `modmult` | Same plumbing gap, one layer up (it delegates to `ccCtrlModAddConst`). ⚠ `modmult.prog` is **CUCCARO layout, stride-2** — reading a band against `3*k` would silently be about different wires. |
-| `ccModAddClean`, `ccModAddCleanGate`, `ccModAddDirty`, `ccModAddSkeleton` | `cuccaro` | The clean/dirty pair should split the way `maModAddDirty`/`maFlagUncompute` did this session: **the dirty one's flag has a VALUE, and writing it is what makes the two rows different claims.** Reuse that shape — `define ltI(a,b) = if a < b then 1 else 0`. |
+| ~~`ccModAddClean`, `ccModAddCleanGate`, `ccModAddDirty`, `ccModAddSkeleton`~~ | `cuccaro` | ✅ **DONE 2026-08-24 (`f1861dc5`)** — the route was right. skeleton `x+cst` / flag `cmpGE(x+cst,N)`; dirty `(x+cst)%N` / same flag; clean `(x+cst)%N` / flag `0`. ⚠⚠ **`2*N ≤ 2^bits` IS REQUIRED AND WAS NOT IN THE ROUTE**: the register is `bits` wide with no spare bit, so `x+cst` must not wrap before the comparison sees it — at `bits=2, N=3, x=cst=2` the sum wraps to `0`, no subtraction fires, and the row would claim `0` where `(2+2)%3 = 1`. Brute-forced against the component specs: 102615 cases clean **with** it, 202437/707259 failures **without**. ⚠ `ccModAddCleanGate` requires `0 < cst` deliberately — the state columns hold at `cst=0` too, but `resource` cannot (an unfired body costs nothing) and a conditional cost is unwritable here (`if` parses at the wrong precedence). |
 | `gidForwardProp`, `gidForwardFull`, `gidPropRevPatched`, `gidForwardFullRevPatched` | `gidney` | ⚠ PROGS.md says a cascade's contract is the carry **CHAIN INVARIANT**, a statement about the whole adder. That is a reason it is hard, **not** a proof it is unstatable — the same was said of `ulGrayWalk`/`bqTree` and both turned out to be statable relative to their own formals (§4). State the mid-state: which carries are computed after a prefix of the sweep. |
 
 ---
