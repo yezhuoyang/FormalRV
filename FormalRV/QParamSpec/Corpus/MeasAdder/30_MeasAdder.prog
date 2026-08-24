@@ -274,7 +274,7 @@ gadget gidneyMeasLastRev[q: 3*i+3, c: cb+1](i, cb):
     X(3*i+2)
 spec gidneyMeasLastRev:
   ∀ x < 2^(3*i+3) .
-    requires   1 ≤ i  ∧  3*i + 3 ≤ dim  ∧  cb + 1 ≤ dim
+    requires   1 ≤ i  ∧  3*i + 3 ≤ dim  ∧  cb + 1 ≤ dim  ∧  3*i + 3 ≤ cb
 
     assumes    {{ |x⟩_q[0, 3*i+3) }}
 
@@ -337,7 +337,7 @@ gadget gidneyMeasFirstRev[q: 5, c: cb+1](cb):
     X(2)
 spec gidneyMeasFirstRev:
   ∀ x < 2^5 .
-    requires   5 ≤ dim  ∧  cb + 1 ≤ dim
+    requires   5 ≤ dim  ∧  cb + 1 ≤ dim  ∧  5 ≤ cb
 
     assumes    {{ |x⟩_q[0, 5) }}
 
@@ -367,7 +367,7 @@ gadget measANDNRelease[q: anc+1, c: s+1](r, tgt, anc, s):
 
 spec measANDNRelease:
   ∀ x < 2^(anc+1) .
-    requires   r < anc  ∧  tgt < anc  ∧  r ≠ tgt  ∧  anc < dim  ∧  s < dim
+    requires   r < anc  ∧  tgt < anc  ∧  r ≠ tgt  ∧  anc < dim  ∧  s < dim  ∧  anc < s
 
     assumes    {{ |x⟩_q[0, anc+1) }}
 

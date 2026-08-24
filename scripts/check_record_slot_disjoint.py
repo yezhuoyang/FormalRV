@@ -167,7 +167,14 @@ def main():
                 if not re.search(r'[<>≤≥]|<=|>=', conj):
                     continue
                 cs = set(IDENT.findall(conj))
-                if (cs & roots) and (cs & qsyms):
+                # ⚠ A LITERAL `q:` WIDTH HAS NO SYMBOLS, so requiring one is UNSATISFIABLE and the
+                #   unit can never come clean.  `gidneyMeasFirstRev` is declared `q: 5`, and after
+                #   `5 <= cb` was added to its `requires` this check still refused it — a FALSE
+                #   POSITIVE the tool found in itself.  When the width is a numeral, a comparison
+                #   naming the base and a NUMBER is the whole obligation.
+                ok_here = (cs & roots) and (cs & qsyms if qsyms
+                                            else re.search(r'\d', conj) is not None)
+                if ok_here:
                     bounded = True
                     break
             ok = bounded and base != '<literal>'
