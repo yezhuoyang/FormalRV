@@ -173,4 +173,115 @@ theorem maPrepMasked_lower_G (dim bits Nc flag F : Nat) (env venv : List (String
         (fun k => maPrepMaskedCell_lower dim Nc flag k F env venv) bits,
       prepareMaskedConstRead_eq_ascGate Nc flag bits]
 
+/-! ## §3 ⚠ THE ENVIRONMENT QUESTION — `maGadgets` IS NOT `gidGadgets`
+
+Every lowering in `CorpusArithGidney` is stated for `gidGadgets`.  This file parses `maGadgets`
+(10 own + 15 read through `use ../Adder/gidney.prog`), and `elabAt` recurses with the WHOLE list,
+so a `gidAdder` lowering does not transfer for free: `List.find?` returns the FIRST match, and the
+two lists are not the same list.  Settle it by `rfl` before building anything on top. -/
+
+/-- the LOOKUP agrees — cheap, and it is the fact any environment-congruence lemma would rest on. -/
+theorem gidAdder_lookup_agrees :
+    maGadgets.find? (fun g => g.name == "gidAdder")
+      = gidGadgets.find? (fun g => g.name == "gidAdder") := by
+  rfl
+
+/-- ★★★★★ **AND THE WHOLE ELABORATION AGREES — AT A *CONCRETE* FUEL.**  `N` and `env` stay
+symbolic; only the fuel must be a numeral, because `elabAt` recurses on it and cannot reduce under
+a variable.  That is the whole obstruction, and it is why every row below is stated at a numeral.
+
+⚠ THE FUEL-GENERAL VERSION IS **NOT** PROVABLE BY `rfl` — I tried it first and it failed exactly
+here.  The honest general form needs a REACHABILITY hypothesis, not `∀ nm, find? agrees`: that
+stronger statement is FALSE, since `maGadgets` has 10 names `gidGadgets` lacks and `find?` returns
+`none` for them.  Recorded in `PROGS.md` as the next rail lemma; a numeral suffices for every row
+this file states. -/
+theorem gidAdder_env_agrees_at17 (N : Nat) (env : List (String × Nat)) :
+    FormalRV.QParam.elabAt maGadgets [] 17 env
+        (Circ.call "gidAdder" [GExpr.lit N] MapExpr.idM)
+      = FormalRV.QParam.elabAt gidGadgets [] 17 env
+        (Circ.call "gidAdder" [GExpr.lit N] MapExpr.idM) := by
+  rfl
+
+/-! ## §4 `maAddConst` — three statements, two `toBaseCom_seq`s, ONE environment bridge
+
+★★ `addConstGate` (`ModularAdder/Gidney/Def.lean:251`) is itself written RIGHT-nested,
+`seq prep (seq adder prep)` — the SAME shape the three-statement body parses to.  So unlike the
+adder itself (§2b), no re-association is needed here: the two differ ONLY in the middle sub-gate,
+and `gidAdderG_applyNat` already bridges that. -/
+
+def maAddConstG (bits cst : Nat) : Gate :=
+  Gate.seq (prepareConstRead bits cst)
+    (Gate.seq (gidAdderG bits) (prepareConstRead bits cst))
+
+/-- ★★★★★★ **THE PARSE OF `maAddConst` IS `addConstGate`'s SHAPE.**
+Fuel: outer `20`, call 1 + outer seq 1 ⇒ stmt₁ at `18`; inner seq 1 ⇒ stmt₂, stmt₃ at `17`.
+`maPrepConst` needs `F+8` (18 = 10+8, 17 = 9+8) and `gidAdder` needs `F+17` (17 = 0+17). -/
+theorem maAddConst_lower (dim bits cst : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt maGadgets [] 20 env
+        (Circ.call "maAddConst" [GExpr.lit bits, GExpr.lit cst] MapExpr.idM)).toBaseCom
+          [] dim venv 0
+      = some (gateCom dim (maAddConstG bits cst)) := by
+  show (Circ.seq
+          (FormalRV.QParam.elabAt maGadgets [] 18 env
+            (Circ.call "maPrepConst" [GExpr.lit bits, GExpr.lit cst] MapExpr.idM))
+          (Circ.seq
+            (FormalRV.QParam.elabAt maGadgets [] 17 env
+              (Circ.call "gidAdder" [GExpr.lit bits] MapExpr.idM))
+            (FormalRV.QParam.elabAt maGadgets [] 17 env
+              (Circ.call "maPrepConst" [GExpr.lit bits, GExpr.lit cst] MapExpr.idM)))).toBaseCom
+                [] dim venv 0 = _
+  rw [gidAdder_env_agrees_at17]
+  exact toBaseCom_seq [] venv 0 _ _ _ _
+    (maPrepConst_lower_G dim bits cst 10 env venv)
+    (toBaseCom_seq [] venv 0 _ _ _ _
+      (gidAdder_lower_G dim bits 0 env venv)
+      (maPrepConst_lower_G dim bits cst 9 env venv))
+
+/-- ★★★★★★ **…AND ITS ACTION IS `addConstGate`'s.**  Only the middle sub-gate differs, and
+`gidAdderG_applyNat` bridges it.
+
+⚠ `m+2`, not `n` — `gidney_adder_full_faithful_no_measurement_patched` is `Gate.I` at `0` and `1`
+while the `.prog`'s loop is uniform, so the two genuinely disagree below 2.  Stating this at `n`
+would be FALSE; §2b of `CorpusArithGidney` records the same boundary. -/
+theorem maAddConstG_applyNat (m cst : Nat) (f : BasisFn) :
+    Gate.applyNat (maAddConstG (m+2) cst) f
+      = Gate.applyNat (addConstGate (m+2) cst) f := by
+  show Gate.applyNat (prepareConstRead (m+2) cst)
+        (Gate.applyNat (gidAdderG (m+2))
+          (Gate.applyNat (prepareConstRead (m+2) cst) f)) = _
+  rw [gidAdderG_applyNat m _]
+  rfl
+
+/-! ## §5 `maSubConst` — ONE statement, and the legacy is a DEFINITION not a construction
+
+`subConstGate bits N = addConstGate bits (2^bits - N)` (`Def.lean:259`) — literally a `def` in
+terms of the previous one, so the row is `maAddConst_lower` at a shifted argument and nothing
+more.  A single-statement body costs one `.seq`-free step: outer `21`, call 1 ⇒ body at `20`. -/
+
+def maSubConstG (bits N : Nat) : Gate := maAddConstG bits (2^bits - N)
+
+-- ⚠⚠ **THE `show`-BASED DEFEQ ROUTE DOES NOT SCALE, AND THIS ROW IS WHERE IT SHOWS.**  `maAddConst`
+--   (fuel 20, three statements) elaborates inside the DEFAULT 200k heartbeats.  `maSubConst` is a
+--   ONE-line wrapper one step above it and needs **4,000,000** — 20× — because the `show` forces
+--   `elabAt` to whnf through both gadget bodies at once.  1M was NOT enough; measured, not guessed.
+-- ★ THE SCALABLE ROUTE IS `FormalRV.QParam.elab_call_idM` (`QParam/Elab.lean:278`), which takes the
+--   lookup as an explicit hypothesis and rewrites ONE call at a time instead of whnf-ing the whole
+--   tree.  It costs a transcribed `GadgetDef` per row, which is why it was not used here — but the
+--   NEXT wrapper family (`ModMult`, `Windowed`) should start there rather than raise this number.
+set_option maxHeartbeats 4000000 in
+theorem maSubConst_lower (dim bits N : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt maGadgets [] 21 env
+        (Circ.call "maSubConst" [GExpr.lit bits, GExpr.lit N] MapExpr.idM)).toBaseCom
+          [] dim venv 0
+      = some (gateCom dim (maSubConstG bits N)) := by
+  show (FormalRV.QParam.elabAt maGadgets [] 20 env
+          (Circ.call "maAddConst" [GExpr.lit bits, GExpr.lit (2^bits - N)]
+            MapExpr.idM)).toBaseCom [] dim venv 0 = _
+  exact maAddConst_lower dim bits (2^bits - N) env venv
+
+theorem maSubConstG_applyNat (m N : Nat) (f : BasisFn) :
+    Gate.applyNat (maSubConstG (m+2) N) f
+      = Gate.applyNat (subConstGate (m+2) N) f :=
+  maAddConstG_applyNat m (2^(m+2) - N) f
+
 end FormalRV.QParamSpec.CorpusArithModularAdder
