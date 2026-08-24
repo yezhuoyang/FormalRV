@@ -22,6 +22,26 @@
   ⚠ REBUILD MARKER: a `.prog` edit does NOT invalidate this olean.  After editing
   `gidney_modadd.prog`, change THIS file or the constants below keep the OLD parse.
 
+  ⚠⚠ **REBUILT 2026-08-24 — FOUR `resource` BLOCKS IN THE `.prog` WERE WRONG, AND THE ARGUMENT
+  THAT FOUND THE FIRST ONE WAS ITSELF OFF A FALSE PREMISE.**  `HANDOFF_SPECS.md` §1 diagnosed
+  `maModAddConst` as short by one adder — correct — by appealing to `maCtrlModAddConst` as the
+  row that "correctly claims `10 * (bits + 1)`".  It does not: `maCtrlModAddConst` never priced
+  the two `CCX(ctl, 3*bits + 1, flag)`s in its own body, so it was short by 2 Toffolis, and its
+  `clifford`/`ops` carried the same lossy closed form (`40n` for five adders that cost
+  `40n - 30` plus popcounts).  `maModMultConst` and `maModMultInPlace` inherited both errors.
+
+  ★ ALL FOUR ARE NOW PRICED AGAINST `Circ.cost?` — NOT ARGUED.  `specCostOK`
+  (`QParamMeaning.lean:728`) is an EQUALITY against the priced ground circuit, so a `resource`
+  block is an exact count, and the check is mechanical:
+      `Circ.cost? [] [] (elabAt maGadgets [] 400 [] (Circ.call n args MapExpr.idM))`
+  at ten parameter points across the four rows, against the PARSED `SExpr`s (not the source
+  text) evaluated through a mirror of `SExpr.evalF`.  10/10 agree; the pre-fix formulas are
+  detected wrong at 6/6.  ⚠ `maModMultConst`'s counting columns CANNOT be `multBits * c`: the
+  fold's constant `(a * 2^k) % N` changes with `k` and `addCliff` is popcount-sensitive, so
+  they are a `Σ` over the fold while the popcount-blind Toffoli columns stay closed forms.
+
+  ★ No `assumes`/`ensures`/`binders` moved, so the `rfl` pins below are untouched by this.
+
   No `sorry`, no `axiom`, no `native_decide`.
 -/
 import FormalRV.Arithmetic.Corpus.CorpusArithGidney
