@@ -9,6 +9,89 @@ python scripts/survey_basis_rows.py       # the ONLY number you may quote
 
 ---
 
+## 0′. STATE AT 2026-08-23, AND TWO DECISIONS WAITING ON THE OWNER
+
+**`PROVING 43/63`** — 34/34 basis, 9/29 phase. Closed this session: `kickbackCX`, `djOracle`,
+`nparH` (primer), `nparH` (Shor), `dj`, `hLayerCollapsed`, `rzLadder`, `rungCell`, `mz`.
+
+### ⛔ TWO FIXES ARE DRAFTED AND NOT APPLIED — BOTH CHANGE WHAT A SHIPPED SPEC MEANS
+
+Do not apply either without asking. Both are fully diagnosed; neither is a research question.
+
+**(A) `ctxOf` adds a gadget's slot base twice — a READER defect.** `Parser.parseSlot` builds `c[k]`
+as `#rec + k`; `parseFile` substitutes the declared `q:` width for a PROGRAM and `dropRecBase`
+(`Parser.lean:956`/`:1701`) **deletes** it for a GADGET. The spec half has no counterpart —
+`ctxOf` (`QParamBinding.lean:140`), the only `SpecBlock → Ctx` function in the tree, sets
+`rbase :=` that width for *every* block. So a gadget's spec-side `c[e]` names wire `qWidth + e`
+while its body writes wire `e`. **The right gadget value is `0`.** Minimal fix: add `isGadget` to
+`SpecBlock` (`QParamAst.lean:196`), set from the branch `parseQWidth` (`QParamParser.lean:915`)
+already takes and discards, and use it in `ctxOf`.
+★ **This is NOT a "fix the defective spec" case** — `mz`'s `c[0]` is exactly what `00_GRAMMAR.md`
+§9.6 prescribes for a gadget, and the fix adds no syntax.
+⚠ **LATENT, verified not assumed:** no proved theorem reads a `Space.c` band of a GADGET block.
+Every proved `Space.c` reader is a PROGRAM block (`djC_outcomes`, `DJParsed:267`,
+`GroverParsed:562`), where the two rules coincide. Nothing needs retracting.
+⚠ Found en route: **`specSat` has ZERO consumers and omits `rbase`** entirely, so its `Ctx` would
+put `dj`'s `c[0,n)` on wires `[0,n)`. It is the repo's only whole program-⊨-spec predicate.
+
+**(B) Four measuring blocks are FALSE as written** — their `requires` never separates the record
+slot from the data band:
+
+| block | file | missing conjunct |
+|---|---|---|
+| `mz` | `01_primer.prog:139` | `0 < q0` |
+| `measANDNRelease` | `30_MeasAdder.prog:370` | `anc < s` — counterexample `s=0, r=0, tgt=1, anc=2, dim=3` |
+| `gidneyMeasFirstRev` | `30_MeasAdder.prog` | `5 ≤ cb` |
+| `gidneyMeasLastRev` | `30_MeasAdder.prog` | `3*i+3 ≤ cb` |
+
+These ARE defective specs and the edit is one conjunct each. ⚠ Mirror any `30_MeasAdder.prog` edit
+into `FormalRV/PPM/Examples/30_MeasAdder.qppm` — the round-trip gate reads it.
+⚠⚠ **`checkFile` cannot catch this class**: 29 `Err` constructors and none compares a slot
+expression against the `q:` band. `wireExprsB` excludes the record index and `WireCensus` excludes
+records by design, so the two index spaces are never compared anywhere. A 30th `Err` kind, or a
+`scripts/check_*.py`, would have caught all four.
+
+### THE RANKED QUEUE (from a 24-agent recon, every ingredient list attacked by a skeptic)
+
+1. ~~`mz`~~ — **DONE** (§15, commit `10c553a2`). The corpus's first MEASURING row.
+2. **`measANDNRelease`** — the cheapest place to build the MIXTURE column, and it unblocks six
+   more MeasAdder rows. Its channel lemma `mxInto_chan_mixture` is `BaseCom`-level and genv-free,
+   so it dodges the `maGadgets`/`gidneyGadgets` transplant that sank most other ingredients.
+   Needs fix (B) first. Two things every surveyor missed: `bandMix` **Hermiticity** (rank-1
+   `outer_conjTranspose` cannot discharge `satisfiesWriter_of_support`'s `hσ`), and that
+   `parseBlock` right-folds so the body is `X ⨾ (CZ ⨾ (X ⨾ X))`, *not* `mxIntoCell`'s association.
+3. `gidneyMeasFirstRev`, then `gidneyMeasLastRev` (the **only** `CONFIRMED` verdict in the whole
+   recon), then `gidneyMeasInteriorRev` — all after 2.
+4. `mcz` — gateway to four more Grover rows. Use **`specTriple_of_conjugation`**, not
+   `specTriple_of_state_map`: its arbitrary `M` absorbs the right-nested `revChainU` vs
+   left-`foldl` `andChainRev_lower_G` association mismatch that defeats `comUnitary` on the nose.
+5. Blocked on missing semantics: `groverIterate`, `groverStep`, `groverProgram`, `measAdder`,
+   `gidneyAddMeasured`, `lookup`, `unaryQROMCoh`, `unaryQROMSegCoh`, `gadgetPaper`.
+
+⚠ The Shor lane (`shor`, `qftInv`, `measurePhase`) was **never characterised** — that recon agent
+died on an API error. Re-run it before planning those three.
+
+### ⚠⚠ THE PROCESS LESSON, WHICH IS WORTH MORE THAN THE RANKING
+
+**Of ~20 adversarially-checked ingredient lists, exactly ONE came back `CONFIRMED`.** The rest
+named lemmas that exist but are stated over a different `genv`, at one witness where the row needs
+`∀`, or about a different construction. **Never plan a row off an unverified ingredient list.** The
+recurring lie is *"this lemma is the Lean-side statement of exactly this row"* when it is a
+statement about hand-built gadgets — the same shape as `composed-columns-were-about-hand-built-circuits`.
+
+### AND TWO MISTAKES THIS SESSION MADE, SO YOU DO NOT REPEAT THEM
+
+* **A stale negative search is not a licence to build.** I searched for a band Born read-off early,
+  correctly found none, and wrote `CorpusRail.bandOutcomeProb` hours later — by which time another
+  session had landed the whole column (`Meaning.bandReadsProb`/`outcomesHolds`/`specOutcomes`).
+  Deleted in `37d90049`. **Re-check HEAD immediately before writing, not once per session.**
+* **Measure an import before refusing it.** A recon agent advised lifting `zeroAt_mzInto_cell` into
+  `Rail` to avoid importing `MeasAdderAncilla`. `ZeroAt` was already in scope via `Grover.lean`, so
+  the import cost `MeasAdderClassical` and nothing more — and lifting would have re-derived the
+  release calculus, which is forbidden.
+
+---
+
 ## 0. WHERE THINGS ARE (reorganised 2026-08-23)
 
 **One example, one folder. The `.prog` and its proof live together.**
