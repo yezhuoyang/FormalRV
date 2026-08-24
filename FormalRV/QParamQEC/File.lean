@@ -45,7 +45,7 @@
   be vacuous, and the file names the points it is honest at.
 -/
 import FormalRV.QParamQEC.ParserProgram
-import FormalRV.QEC.Parametric.IdxRead
+import FormalRV.QParamQEC.IdxRead
 
 namespace FormalRV.QParamQEC.File
 

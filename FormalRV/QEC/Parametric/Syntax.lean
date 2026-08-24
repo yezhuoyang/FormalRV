@@ -16,67 +16,31 @@
   the smallest parameters (k=1, bits=2, N=3, famWidth = 149).  A flat QEC image of it would be
   strictly larger.  Loops must survive compilation, or there is nothing to print.
 
-  ## Why a local index expression
+  ## ⚠ `IdxExpr` NO LONGER LIVES HERE
 
-  `GExpr` (Shor/Program/GateLang.lean:40) is the repo's symbolic index type, and this module does
-  NOT reuse it — because it cannot.  `scripts/check_layering.py:90` makes R2 a HARD rule: no file
-  under `FormalRV/QEC/` may import `FormalRV.Shor.*`.  `IdxExpr` is therefore the QEC layer's own,
-  deliberately minimal, and the duplication is recorded here rather than hidden.
+  It moved to `FormalRV/QParamQEC/IdxExpr.lean`.  The owner's rule is that the `.qec` language is
+  defined in `QParamQEC/` and `QParamSpecQEC/`, and the index algebra is part of that language.
 
-  ⚠ `GExpr.prettyP` (GateLang.lean:71) additionally has a real precedence bug — its `.add`/`.sub`
-  arms pass `false` to BOTH children, so `sub A (add t 1)` prints as `A - t + 1`, which denotes a
-  different number.  `IdxExpr.fmt` below does not repeat it (see `Render.lean`'s controls).
+  This file still USES it, unqualified, via the `open` below — `QecStmtS`, `LogicalOp` and
+  `QecProgS` are all indexed by it.  That import points at a LEAF module with ZERO imports, so no
+  cycle is created; the argument is written out in that file's header.
 -/
 import FormalRV.QEC.Parametric.Lower
+import FormalRV.QParamQEC.IdxExpr
 
 namespace FormalRV.QEC.Parametric
 
 open FormalRV.PPM.Prog
 
-/-! ## §1. Symbolic index expressions.
+/-! ## §1. Symbolic index expressions — MOVED to `FormalRV/QParamQEC/IdxExpr.lean`.
 
-Named loop variables and symbolic offsets — NOT de Bruijn indices.  This is forced by the
-printability requirement: `sd3[j+1]` is checkable by a human, `sd3[#0+1]` is not. -/
+★ The `.qec` language owns its index algebra (owner's rule: everything for that language lives in
+`QParamQEC/`).  `IdxExpr` is a LEAF module with zero imports, so this file importing it creates no
+cycle — see that file's header.  `IdxExpr`, `IdxArrEnv`, `eval`, `fmt` and `pretty` arrive via the
+namespace `FormalRV.QEC.Parametric`, which that file still declares — only its FILE moved. -/
 
-/-- A symbolic index: literals, named parameters/loop variables, and arithmetic. -/
-inductive IdxExpr where
-  | lit (n : Nat)
-  | var (name : String)
-  | add (a b : IdxExpr)
-  | sub (a b : IdxExpr)
-  | mul (a b : IdxExpr)
-  | pow (a b : IdxExpr)
-  deriving DecidableEq, Repr, Inhabited
 
-namespace IdxExpr
 
-/-- Instantiate the parameters.  Truncated subtraction, matching `Nat`. -/
-def eval (env : String → Nat) : IdxExpr → Nat
-  | .lit n => n
-  | .var s => env s
-  | .add a b => eval env a + eval env b
-  | .sub a b => eval env a - eval env b
-  | .mul a b => eval env a * eval env b
-  | .pow a b => eval env a ^ eval env b
-
-/-- Parenthesise when the context binds tighter than the operator. -/
-def wrapP (b : Bool) (s : String) : String := if b then "(" ++ s ++ ")" else s
-
-/-- **PRECEDENCE-AWARE INFIX PRINTER.**  `prec` is the binding power of the CONTEXT.  Left
-operands print at the operator's own level (left associativity), right operands one level tighter,
-so `A - (t+1)` keeps its parentheses and `A - t + 1` does not gain any. -/
-def fmt (prec : Nat) : IdxExpr → String
-  | .lit n => toString n
-  | .var s => s
-  | .add a b => wrapP (prec > 10) (fmt 10 a ++ " + " ++ fmt 11 b)
-  | .sub a b => wrapP (prec > 10) (fmt 10 a ++ " - " ++ fmt 11 b)
-  | .mul a b => wrapP (prec > 20) (fmt 20 a ++ "*" ++ fmt 21 b)
-  | .pow a b => wrapP (prec > 30) (fmt 31 a ++ "^" ++ fmt 30 b)
-
-/-- Top-level rendering. -/
-def pretty (e : IdxExpr) : String := fmt 0 e
-
-end IdxExpr
 
 /-! ## §2. The parametric QEC statement.
 

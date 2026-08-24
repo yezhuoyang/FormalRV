@@ -1,0 +1,540 @@
+/-
+  FormalRV.QParamQEC.Render
+  ─────────────────────────
+  **THE `.qec` PRINTER — a `QecFile` back out as source text.  THIS MODULE'S OUTPUT IS THE ARTIFACT.**
+
+  `File.lean` reads a `.qec` into a `QecFile` whose program is a real `QECProg`: loops stay loops,
+  and `if`/`call` are DERIVED — a `forRange` over a 0/1 Iverson bound, and nested one-trip
+  `forRange`s binding a gadget's formals.  Nothing wrote that shape back out.  The `.qppm` layer
+  measured what a missing printer costs (`QParamPPM/Render.lean:12-15`): with no way OUT, the
+  emitters went through `PPMSymN.eventsIn` — the INLINER — and `20_Grover`'s seven gadgets and
+  eleven loops became ZERO of each in the emitted `.ppm`, `.qec` and `.sysprog`.
+
+  ## ★★ THE DESUGARED BINDER IS PRINTED BACK AS ITS SOURCE FORM
+
+  A `#`-prefixed binder is UNWRITABLE by construction — `clean` strips `#` to end of line — so it
+  can only have come from `iteProg`/`callProg`.  Printing those loops literally would be honest and
+  unreadable: `seam(2*i, 2*i+1, 5*i, 48*i)` is EIGHT nested one-trip loops.  So
+
+  * `#g<ln>` → `if <guard>:`, the guard read back out of its Iverson bracket, and the paired
+    `#e<ln>` sibling → `else:`;
+  * `#a<ln>$k` → one `call(p = e, …):` block over the gadget body.
+
+  ⚠ **WHERE THE SOURCE FORM CANNOT BE RECOVERED THE LOOP IS PRINTED HONESTLY**, `#` binder and all —
+  which makes the line one the reader REFUSES.  That is the `.qppm` printer's own rule for `GateS.I`
+  (*"prints a no-op the reader rejects loudly"*).  A printer that guesses is worse than one that
+  refuses, because a guess PARSES.
+
+  ## ⚠⚠ THIS IS AN INVERSE OF THE IR, NOT OF THE SOURCE TEXT — five fields are gone before it runs
+
+  Not cosmetic, and not repairable here.  These surface fields are dropped by the reader and exist
+  nowhere in `QECProg`:
+
+  | source | the node | what is not carried |
+  |---|---|---|
+  | `extract T0[0][0] rounds=3 -> c[0,48)` | `.extract (rounds : IdxExpr)` | the address AND the syndrome range |
+  | `decode rounds=3 c[0,48)` | `.decode (rounds)` | the syndrome range |
+  | `mergedSurface[[18,1,3]] T0 = merge … with anc[0,5)` | `.mergeOp (tgt : LTarget)` | the merged block's name, its `[[n,k,d]]`, the ancilla range |
+  | `magic \|T> x1 -> anc[0,1)` | `.magic (kind) (count)` | the DESTINATION — the node takes a count and no site |
+  | `g(e₁,…,e_k)` | nested one-trip `forRange`s | the gadget's NAME (`callProg` INLINES the body) |
+
+  So `extract rounds=3` and `decode rounds=3` are what can be written, and they are shorter than the
+  grammar's productions.  **Nothing is invented to fill the gap.**  Emitting `extract T0[0][0]
+  rounds=3 -> c[0,48)` from a term holding only `3` would manufacture an address, a block name and a
+  bit range — the plausible-number defect class, inside an artifact a human is meant to audit.
+  Closing those gaps is a change to `QECStmt`, not to this file.
+
+  ## The two scoped forms ARE recovered, because they are what the surface has
+
+  A scoped `alloc anc[lo,hi):` emits `.alloc` … body … `.free`, and a scoped merge emits `.mergeOp`
+  … body … `.split`, so balance is structural and `split` needs no production at all.  A flat
+  `split` line would therefore be text the surface cannot read.  §4 pairs each opener with its
+  closer ON A FLAT ITEM STREAM — where matching is an ordinary `List` walk, with none of the
+  same-level lookahead a walk over the tree cannot do — and **only a matched pair prints as a
+  block**.  An UNMATCHED `.alloc` prints flat, colon-less: opening a block that never closes would
+  put a `free` into the re-read program that the term does not contain.
+
+  ## Round-trip discipline, inherited
+
+  `QParamSys/RoundTrip.lean` holds `IdxExpr.fmt` and `parseIdx` to being exact inverses, including
+  the cases that need parentheses (`a - (b + 1)`, `(a^b)^c`).  **Every index here goes through
+  `IdxExpr.pretty`** for that reason, and no expression is assembled by hand.
+
+  Definitions only (house rule: spec ⟂ proof).  Round-trip and refusal pins belong in a `Pins`
+  module beside this one, exactly as `FilePins.lean` sits beside `File.lean`.
+-/
+import FormalRV.QParamQEC.File
+
+namespace FormalRV.QParamQEC.Render
+
+open FormalRV.QEC FormalRV.QEC.Parametric FormalRV.QEC.Kernel FormalRV.QParamQEC
+open FormalRV.QParamQEC.File
+open FormalRV.PPM.Prog
+
+/-! ## §1. Leaves that are pure text. -/
+
+/-- Indentation is RAW spaces, two per level — the unit `layout`'s `indentOf` counts, so an odd
+indent could not survive a round trip through a halving. -/
+def pad (n : Nat) : String := String.ofList (List.replicate n ' ')
+
+def kindLetter : PKind → String
+  | .x => "X" | .y => "Y" | .z => "Z"
+
+def speciesOf : MagicKind → String
+  | .tState => "|T>" | .cczState => "|CCZ>"
+
+/-- ⚠ A COMPOUND FIELD IS PARENTHESISED.  `.qppm`'s `expOf` records the reason: `pi/2^0+1` reads as
+`(pi/2^0)+1`, a different number, and it round-tripped only because the field ran to end of line.
+`magic |T> x2*n` has the same hazard the moment anything may follow the count. -/
+def atomOf (e : IdxExpr) : String :=
+  match e with
+  | .lit _ => e.pretty
+  | .var _ => e.pretty
+  | _      => "(" ++ e.pretty ++ ")"
+
+/-! ## §2. Addresses — `family[block][logical]`, recovered from the FLAT patch index.
+
+`LFactor` carries `patch`, which `flatPatch` built as `famPatchOffset + block`.  The family NAME is
+therefore not in the factor and has to come from the `codes:` declaration, which is why every
+address printer here takes the `QecDecl`.
+
+⚠ THE LOGICAL INDEX IS ALWAYS WRITTEN, even at `k = 1`:
+`ResourceModelPins.lp39_surgery_cost_is_logical_index_dependent` proves it selects a different cost
+inside ONE block. -/
+
+/-- `(name, patch offset, patch count)` per declared family, in declaration order. -/
+def patchBands (D : QecDecl) : List (String × Nat × Nat) :=
+  (D.families.foldl
+      (fun (acc : List (String × Nat × Nat) × Nat) f =>
+        (acc.1 ++ [(f.name, acc.2, f.count)], acc.2 + f.count))
+      ([], 0)).1
+
+/-- Which family owns a GROUND patch index, and the block inside it. -/
+def familyOfPatch (D : QecDecl) (n : Nat) : Option (String × Nat) :=
+  ((patchBands D).find? (fun b => decide (b.2.1 ≤ n) && decide (n < b.2.1 + b.2.2))).map
+    (fun b => (b.1, n - b.2.1))
+
+/-- **`family[block][logical]`.**
+
+⚠ A SYMBOLIC PATCH IS REFUSED RATHER THAN GUESSED.  A patch expression carrying no literal family
+offset could land in ANY family once its loop variable is instantiated; the single exception is a
+file declaring ONE family, where the offset is `0` by construction.  Everything else prints
+`?patch(e)`, which no reader accepts — a wrong address that parses is precisely what must not be
+produced. -/
+def addrOf (D : QecDecl) (patch logical : IdxExpr) : String :=
+  let sfx := "[" ++ logical.pretty ++ "]"
+  let bad := "?patch(" ++ patch.pretty ++ ")" ++ sfx
+  let offAt (off : Nat) (b : IdxExpr) : String :=
+    match (patchBands D).find? (fun x => x.2.1 == off) with
+    | some x => x.1 ++ "[" ++ b.pretty ++ "]" ++ sfx
+    | none => bad
+  match patch with
+  | .lit n =>
+      match familyOfPatch D n with
+      | some (fam, b) => fam ++ "[" ++ toString b ++ "]" ++ sfx
+      | none => bad
+  | .add (.lit off) b => offAt off b
+  | .add b (.lit off) => offAt off b
+  | e =>
+      match D.families with
+      | [f] => f.name ++ "[" ++ e.pretty ++ "]" ++ sfx
+      | _   => bad
+
+def factorOf (D : QecDecl) (f : LFactor) : String :=
+  kindLetter f.kind ++ "[" ++ addrOf D f.patch f.logical ++ "]"
+
+/-- A logical Pauli product, one factor per space — the `factors` production. -/
+def targetOf (D : QecDecl) (t : LTarget) : String :=
+  String.intercalate " " (t.map (factorOf D))
+
+/-- An outcome slot, as `condMerge`'s `sel` names it. -/
+def cslotOf (e : IdxExpr) : String := "c[" ++ e.pretty ++ "]"
+
+/-! ## §3. Regions.
+
+⚠ `.qec` PLACES NOTHING IN 2-D.  Row 1 is the ancilla band and row 2 the routing band — a declared
+naming convention, not a floorplan.  An `alloc` whose region is not a row-1 rectangle has no
+`anc[lo,hi)` spelling at all, so it prints a form the reader refuses rather than being silently
+re-banded into one. -/
+
+/-- `lo,hi` from a base and a WIDTH.
+
+★ `hi` comes back EXACTLY when the width is the difference the scoped `alloc` built it from
+(`.rect (.lit 1) lo (hi - lo)`).  Otherwise the upper bound is written `lo + w`, which denotes the
+same number at every parameter point but is a DIFFERENT `IdxExpr` — `.sub` is monus, so `IdxExpr` is
+not a ring and no normaliser may be used to make the two terms one. -/
+def halfOpen (lo w : IdxExpr) : String :=
+  let hi : IdxExpr :=
+    match w with
+    | .sub h l => if l == lo then h else .add lo w
+    | _ => .add lo w
+  lo.pretty ++ "," ++ hi.pretty
+
+def cellsOf (cs : List CellE) : String :=
+  "?cells{" ++ String.intercalate ", "
+    (cs.map (fun c => "(" ++ c.1.pretty ++ "," ++ c.2.pretty ++ ")")) ++ "}"
+
+/-- The ancilla band, as `alloc` names it. -/
+def ancRegionOf : RegionE → String
+  | .rect (.lit 1) lo w => "anc[" ++ halfOpen lo w ++ ")"
+  | .rect r c0 w => "?band[" ++ r.pretty ++ "," ++ c0.pretty ++ "," ++ w.pretty ++ ")"
+  | .cells cs => cellsOf cs
+
+/-- The routing band, as `request` names it — the ROW is written here, because a corridor's row is
+what distinguishes it from the ancilla band. -/
+def routeRegionOf : RegionE → String
+  | .rect r c0 w => "route[" ++ r.pretty ++ "," ++ c0.pretty ++ "," ++ w.pretty ++ ")"
+  | .cells cs => cellsOf cs
+
+/-! ## §4. ★ THE ITEM STREAM — how a block gets its indentation.
+
+A scoped form's closer (`free` for an `alloc`, `split` for a merge) is a SIBLING an arbitrary
+distance later in the `seq` spine, never a subterm, so a walk over the TREE cannot see it without
+either a flattening pass or a fabricated closer.  So §7's walk — which is structural — emits a FLAT
+stream of open/leaf/close items, and this section matches openers to closers on that list, where
+matching is an ordinary `List` walk. -/
+
+/-- What an opener opens.  `blk` is a loop, an `if` arm or a call — emitted in PAIRS by §7 and
+therefore always matched.  `alc` and `mrg` come from separate statements and may not be. -/
+inductive Scope where
+  | blk | alc | mrg
+  deriving DecidableEq, Repr
+
+/-- One printed line, before its indentation is known. -/
+inductive Item where
+  /-- An ordinary statement line. -/
+  | leaf (s : String)
+  /-- Opens a block IF its closer is found; printed WITHOUT the `:` when it is not. -/
+  | opens (k : Scope) (s : String)
+  /-- A closer.  Prints nothing when matched, and `flat` when orphaned — `""` for a `blk`, which
+  cannot be orphaned. -/
+  | closes (k : Scope) (flat : String)
+
+/-- Items to drop to get past a `blk` group's closer.  `blk` openers and closers are emitted in
+pairs, so this counter cannot be fooled by an unbalanced `alc`/`mrg`. -/
+def skipBlk : Nat → List Item → Option Nat
+  | _, [] => none
+  | d, .leaf _ :: rest => (skipBlk d rest).map (· + 1)
+  | d, .opens k _ :: rest =>
+      if k == Scope.blk then (skipBlk (d + 1) rest).map (· + 1) else (skipBlk d rest).map (· + 1)
+  | d, .closes k _ :: rest =>
+      if k == Scope.blk then (if d == 0 then some 1 else (skipBlk (d - 1) rest).map (· + 1))
+      else (skipBlk d rest).map (· + 1)
+
+/-- Index of the closer matching an opener of kind `k`.
+
+⚠ A NESTED `blk` GROUP IS SKIPPED WHOLE, not counted.  Counting it would let an `alloc` outside a
+loop pair with a `free` INSIDE it, and the block would then be printed straddling the loop header —
+a nesting the term does not have.  `none` — no matching closer at this level — is what makes the
+opener print flat. -/
+def findClose (k : Scope) : Nat → List Item → Option Nat
+  | _, [] => none
+  | d, .leaf _ :: rest => (findClose k d rest).map (· + 1)
+  | d, .opens k' _ :: rest =>
+      if k' == Scope.blk then
+        match skipBlk 0 rest with
+        | some j => (findClose k d (rest.drop j)).map (fun i => i + 1 + j)
+        | none => none
+      else if k' == k then (findClose k (d + 1) rest).map (· + 1)
+      else (findClose k d rest).map (· + 1)
+  | d, .closes k' _ :: rest =>
+      -- The ENCLOSING block ended first: this opener has no closer of its own.
+      if k' == Scope.blk then none
+      else if k' == k then (if d == 0 then some 0 else (findClose k (d - 1) rest).map (· + 1))
+      else (findClose k d rest).map (· + 1)
+  termination_by _d l => l.length
+  decreasing_by
+    all_goals (simp [List.length_cons, List.length_drop]; try omega)
+
+/-- **THE INDENTER.**  Two spaces per open block — and a block is opened only when its closer is
+actually there. -/
+def emit (ind : Nat) : List Item → List String
+  | [] => []
+  | .leaf s :: rest => (pad ind ++ s) :: emit ind rest
+  | .opens k s :: rest =>
+      match findClose k 0 rest with
+      | some j =>
+          (pad ind ++ s ++ ":") :: (emit (ind + 2) (rest.take j) ++ emit ind (rest.drop (j + 1)))
+      | none => (pad ind ++ s) :: emit ind rest
+  | .closes _ flat :: rest =>
+      if flat.isEmpty then emit ind rest else (pad ind ++ flat) :: emit ind rest
+  termination_by l => l.length
+  decreasing_by
+    all_goals (simp [List.length_cons, List.length_take, List.length_drop]; try omega)
+
+/-! ## §5. Statements. -/
+
+def condLine (D : QecDecl) (sel : List IdxExpr) (tT tE : LTarget) : String :=
+  "when parity[" ++ String.intercalate ", " (sel.map cslotOf) ++ "] merge "
+    ++ targetOf D tT ++ " : " ++ targetOf D tE
+
+/-- One `QECStmt`, as items.
+
+⚠ TOTAL, WITH NO FALLBACK CASE — deliberately, and it is the `.qppm` printer's rule: a new
+constructor must be a COMPILE ERROR at the one place that has to decide how it reads, never a
+silently dropped line. -/
+def stmtItems (D : QecDecl) : QECStmt → List Item
+  | .alloc r => [.opens .alc ("alloc " ++ ancRegionOf r)]
+  | .free => [.closes .alc "free"]
+  | .request g => [.leaf ("request " ++ routeRegionOf g)]
+  | .release => [.leaf "release"]
+  | .mergeOp t => [.opens .mrg ("merge " ++ targetOf D t)]
+  | .condMerge sel tT tE => [.opens .mrg (condLine D sel tT tE)]
+  | .mergeBatch ts => [.opens .mrg ("mergeBatch " ++ String.intercalate " & " (ts.map (targetOf D)))]
+  | .split => [.closes .mrg "split"]
+  -- ⚠ SHORTER THAN THE GRAMMAR: `.extract` holds rounds and NOTHING ELSE — no address, no `c[…)`.
+  | .extract r => [.leaf ("extract rounds=" ++ r.pretty)]
+  | .decode r => [.leaf ("decode rounds=" ++ r.pretty)]
+  -- ⚠ `-> anc[lo,hi)` IS NOT PRINTED BECAUSE IT IS NOT CARRIED: `.magic` takes a COUNT, no site.
+  | .magic k c => [.leaf ("magic " ++ speciesOf k ++ " x" ++ atomOf c)]
+
+/-! ## §6. ★★ THE GUARD, READ BACK OUT OF ITS IVERSON BRACKET.
+
+`ltI x y = 1 - (1 - (y - x))`, `leI x y = ltI x (y+1)`, `eqI x y = 1 - ((x-y) + (y-x))`.  Matching
+those three shapes recovers the relation a human wrote.  ⚠ `eqI`'s two differences must be checked
+to name the SAME pair — Lean's patterns are linear, so that equality is written out. -/
+
+inductive RelOp where
+  | lt | le | eq
+  deriving DecidableEq, Repr
+
+def RelOp.str : RelOp → String
+  | .lt => "<" | .le => "<=" | .eq => "="
+
+/-- The complement, for a bracket reached under a `notI`. -/
+def RelOp.negStr : RelOp → String
+  | .lt => ">=" | .le => ">" | .eq => "!="
+
+def relOf : IdxExpr → Option (IdxExpr × RelOp × IdxExpr)
+  | .sub (.lit 1) inner =>
+      match inner with
+      | .sub (.lit 1) d =>
+          match d with
+          | .sub (.add y (.lit 1)) x => some (x, .le, y)
+          | .sub y x => some (x, .lt, y)
+          | _ => none
+      | .add (.sub a b) (.sub c e) => if a == e && b == c then some (a, .eq, b) else none
+      | _ => none
+  | _ => none
+
+/-- The guard's SOURCE spelling, or `none` when the bound is not a bracket this printer knows.
+
+⚠ `notI (ltI x y)` matches `relOf` as `y - x < 1` before it ever reaches the negation arm.  That is
+not a bug: it is the same term and the same value and it round-trips exactly, whereas `x >= y` would
+read back as `geI x y`, a DIFFERENT term.  The negation arm is for a bound that is a bracket only
+underneath the `notI`. -/
+def guardOf (g : IdxExpr) : Option String :=
+  match relOf g with
+  | some (a, r, b) => some (a.pretty ++ " " ++ r.str ++ " " ++ b.pretty)
+  | none =>
+      match g with
+      | .sub (.lit 1) h =>
+          (relOf h).map (fun p => p.1.pretty ++ " " ++ p.2.1.negStr ++ " " ++ p.2.2.pretty)
+      | _ => none
+
+/-! ## §7. ★★ THE BODY.
+
+Structural recursion, and the DEPTH of the recursion is the program's nesting depth — not one step
+per instruction.  That is the whole difference between this artifact and the flattened one. -/
+
+/-- `for lo <= v < hi:` — production 9, spelled exactly as `.qppm` spells its loop, so a reader of
+one language can read the other. -/
+def loopHdr (v : String) (lo hi : IdxExpr) : String :=
+  "for " ++ lo.pretty ++ " <= " ++ v ++ " < " ++ hi.pretty
+
+def blockOf (hdr : String) (inner : List Item) : List Item :=
+  Item.opens .blk hdr :: inner ++ [Item.closes .blk ""]
+
+/-- The loops a FAILED call peel had already consumed, printed honestly, innermost last.
+
+⚠ Their `#` binders survive into the text, and a line naming one is a line the reader REFUSES —
+which is the intended outcome for a shape this printer could not recognise. -/
+def honestLoops : List (String × IdxExpr × IdxExpr) → List Item → List Item
+  | [], inner => inner
+  | (v, lo, hi) :: rest, inner => blockOf (loopHdr v lo hi) (honestLoops rest inner)
+
+/-- `call(p = e, q = e'):` — the ANONYMOUS call block.
+
+⚠ THE GADGET'S NAME IS NOT RECOVERABLE.  `callProg` INLINES the body and `QecFile` carries no gadget
+table, so `seam(0, 1, 0, 0)` cannot be written back; what IS recovered — every formal, its argument
+as written in the CALLER's scope, and the body — is everything the term holds. -/
+def callHdr (bs : List (String × IdxExpr)) : String :=
+  "call(" ++ String.intercalate ", " (bs.map (fun b => b.1 ++ " = " ++ b.2.pretty)) ++ ")"
+
+def callBlock (bs : List (String × IdxExpr)) (body : List Item) : List Item :=
+  blockOf (callHdr bs) body
+
+private def gPrefix : String := "#g"
+private def ePrefix : String := "#e"
+private def aPrefix : String := "#a"
+
+/-- The `<ln>` of a `#g<ln>` / `#e<ln>` binder — what pairs a then-arm with its else-arm. -/
+private def tagOf (v : String) : String := (v.drop 2).toString
+
+/-- The two loops really are `iteProg`'s pair — the `#g`/`#e` binders of ONE line, both starting at
+`0`, and an else bound that is EXACTLY `notI g` — AND the guard is a bracket that can be named.
+Anything less and they are two loops.  ★ Both tests in one place, so `itemsOf` cannot use one
+without the other. -/
+private def iteHdr (vg ve : String) (lo1 lo2 g ge : IdxExpr) : Option String :=
+  if vg.startsWith gPrefix && ve.startsWith ePrefix && tagOf vg == tagOf ve
+      && lo1 == IdxExpr.lit 0 && lo2 == IdxExpr.lit 0 && ge == notI g then guardOf g
+  else none
+
+/-- The guard of a lone `#g`/`#e` arm, when there is one. -/
+private def armHdr (v : String) (lo hi : IdxExpr) : Option String :=
+  if (v.startsWith gPrefix || v.startsWith ePrefix) && lo == IdxExpr.lit 0 then guardOf hi else none
+
+/-! ⚠ THE MEASURE IS `2 * nodes`, AND THE ODD NUMBER IS LOAD-BEARING.  `loopItems` is handed the
+loop's BODY, the very term `itemsOf` would be called on next, so at the same `nodes` the two would
+not decrease against each other.  Doubling leaves a rung between them: `loopItems` sits at
+`2 * nodes b + 1` and `itemsOf b` at `2 * nodes b`.  A lexicographic pair would say the same thing
+with a `Prod.Lex` goal at every call site. -/
+
+mutual
+
+/-- **THE WALK.**  One item stream for a whole program. -/
+def itemsOf (D : QecDecl) : QECProg → List Item
+  | .skip => []
+  | .stmt s => stmtItems D s
+  | .forRange v lo hi b => loopItems D v lo hi b
+  -- ★ AN `if/else` IS TWO SIBLINGS, so the pair is recognised HERE and not at either loop.  Both
+  --   associations are matched: `seqAll` nests to the right, `iteProg` builds its own pair to the
+  --   left, and a printer that knew only one of them would silently print half the corpus as loops.
+  | .seq (.forRange vg lo1 g thn) (.forRange ve lo2 ge els) =>
+      match iteHdr vg ve lo1 lo2 g ge with
+      | some gs => blockOf ("if " ++ gs) (itemsOf D thn) ++ blockOf "else" (itemsOf D els)
+      | none => loopItems D vg lo1 g thn ++ loopItems D ve lo2 ge els
+  | .seq (.forRange vg lo1 g thn) (.seq (.forRange ve lo2 ge els) rest) =>
+      match iteHdr vg ve lo1 lo2 g ge with
+      | some gs =>
+          blockOf ("if " ++ gs) (itemsOf D thn) ++ blockOf "else" (itemsOf D els) ++ itemsOf D rest
+      | none => loopItems D vg lo1 g thn ++ (loopItems D ve lo2 ge els ++ itemsOf D rest)
+  | .seq a b => itemsOf D a ++ itemsOf D b
+  termination_by p => 2 * QECProg.nodes p
+  decreasing_by
+    all_goals (try simp [QECProg.nodes])
+    all_goals omega
+
+/-- A loop node: the head of a call, a lone `if` arm, or an ordinary `for`. -/
+def loopItems (D : QecDecl) (v : String) (lo hi : IdxExpr) (b : QECProg) : List Item :=
+  if v.startsWith aPrefix then peelSnaps D [(v, lo, hi)] b
+  else
+    match armHdr v lo hi with
+    | some gs => blockOf ("if " ++ gs) (itemsOf D b)
+    | none => blockOf (loopHdr v lo hi) (itemsOf D b)
+  termination_by 2 * QECProg.nodes b + 1
+  decreasing_by all_goals omega
+
+/-- Peel a call's argument SNAPSHOTS — the outer `#a<ln>$k` binders, whose `lo` IS the argument as
+written in the caller's scope. -/
+def peelSnaps (D : QecDecl) (acc : List (String × IdxExpr × IdxExpr)) : QECProg → List Item
+  | .forRange v lo hi b =>
+      if v.startsWith aPrefix then peelSnaps D (acc ++ [(v, lo, hi)]) b
+      else
+        -- `v` must now be the FIRST formal, bound from the first snapshot.
+        match acc[0]?, lo with
+        | some (s, arg, _), .var w =>
+            if w == s then
+              (if acc.length == 1 then callBlock [(v, arg)] (itemsOf D b)
+               else peelBinds D acc [(v, lo, hi)] [(v, arg)] b)
+            else honestLoops acc (loopItems D v lo hi b)
+        | _, _ => honestLoops acc (loopItems D v lo hi b)
+  | .skip => honestLoops acc []
+  | .stmt s => honestLoops acc (stmtItems D s)
+  | .seq a b => honestLoops acc (itemsOf D a ++ itemsOf D b)
+  termination_by p => 2 * QECProg.nodes p
+  decreasing_by
+    all_goals (try simp [QECProg.nodes])
+    all_goals omega
+
+/-- Peel the FORMAL binders, one per snapshot and in the same order, then emit the call block.
+`done` is what has already been consumed, kept so a failure can print it back honestly. -/
+def peelBinds (D : QecDecl) (snaps done : List (String × IdxExpr × IdxExpr))
+    (bound : List (String × IdxExpr)) : QECProg → List Item
+  | .forRange v lo hi b =>
+      match snaps[done.length]?, lo with
+      | some (s, arg, _), .var w =>
+          if w == s then
+            (if done.length + 1 == snaps.length then callBlock (bound ++ [(v, arg)]) (itemsOf D b)
+             else peelBinds D snaps (done ++ [(v, lo, hi)]) (bound ++ [(v, arg)]) b)
+          else honestLoops (snaps ++ done) (loopItems D v lo hi b)
+      | _, _ => honestLoops (snaps ++ done) (loopItems D v lo hi b)
+  | .skip => honestLoops (snaps ++ done) []
+  | .stmt s => honestLoops (snaps ++ done) (stmtItems D s)
+  | .seq a b => honestLoops (snaps ++ done) (itemsOf D a ++ itemsOf D b)
+  termination_by p => 2 * QECProg.nodes p
+  decreasing_by
+    all_goals (try simp [QECProg.nodes])
+    all_goals omega
+
+end
+
+/-! ## §8. The file. -/
+
+/-- **THE INVERSE OF `codeOfName`, AND IT IS AN INVERSE ONLY BECAUSE THE REGISTRY IS CLOSED.**
+
+`BlockFamily` carries a `CSSCode`, not the construction that built it, so the ctor name has to be
+recovered.  Over the closed registry `{rotatedSurface d, steane, lp39}` the data qubit count decides
+it — `d²` is never 7 and never 39.  ⚠ A family whose code came from anywhere else prints
+`?unregistered[[…]]`, which the reader refuses: naming it `rotatedSurface` because the arithmetic
+happened to fit would put a code into the artifact that the file never declared.
+
+⚠ `d` IS NOT CHECKED anywhere and is written `?` where it is not established — `lp39` is `[[39,7,?]]`
+in this tree, as `parseCode`'s own docstring requires. -/
+def familyCode (f : BlockFamily) : String :=
+  let n := f.code.n
+  let d := Nat.sqrt n
+  if n == 7 && f.k == 1 then "steane[[7,1,3]]"
+  else if n == 39 && f.k == 7 then "lp39[[39,7,?]]"
+  else if d * d == n && f.k == 1 then
+    "rotatedSurface[[" ++ toString n ++ ",1," ++ toString d ++ "]]"
+  else "?unregistered[[" ++ toString n ++ "," ++ toString f.k ++ ",?]]"
+
+/-- `P : 2 x rotatedSurface[[9,1,3]]` — ⚠ the split is on `" x "`, so the count stays a numeral. -/
+def familyLine (f : BlockFamily) : String :=
+  f.name ++ " : " ++ toString f.count ++ " x " ++ familyCode f
+
+/-- `witness n=2, r=3` — ★ ONE LINE PER DECLARED POINT, and the points are the whole reason the
+arithmetic checks under a loop mean anything: `IdxExpr.sub` is monus, so `IdxExpr` is not a ring and
+normalising two of them to compare is UNSOUND.  What the file can honestly say is where it was
+evaluated. -/
+def witnessLine (pt : List (String × Nat)) : String :=
+  "witness " ++ String.intercalate ", " (pt.map (fun b => b.1 ++ "=" ++ toString b.2))
+
+/-- `resource { merges: 4, … }` — CARRIED, not interpreted, exactly as the reader carries it.
+`QParamSpecQEC` owns its meaning, the same two-reader split the `.prog` rail uses. -/
+def resourceLine (kvs : List (String × Nat)) : String :=
+  "resource { " ++ String.intercalate ", " (kvs.map (fun kv => kv.1 ++ ": " ++ toString kv.2)) ++ " }"
+
+/-- **THE ARTIFACT.**  ⚠ No comments: these are read as PROGRAMS.
+
+★ EACH SECTION IS OMITTED WHEN IT IS EMPTY, and that is not tidiness — it is the `.qppm` printer's
+lesson twice over.  A `resource { }` line on a file that claims nothing is the exact shape
+`specQECCostOK` passes VACUOUSLY on, so a file with no claims must say nothing rather than appear to
+claim an empty set; and a `codes:` or `program[…]:` header with no body is a file the reader refuses
+in as many words, which is the right outcome for a program that declares nothing and does nothing —
+but the refusal must come from the READER, so the header is still written whenever there IS a body
+to hang under it. -/
+def renderFile (f : QecFile) : String :=
+  let hdr :=
+    (if f.params.isEmpty then [] else ["params  " ++ String.intercalate ", " f.params])
+      ++ f.points.map witnessLine
+  let hdr := if hdr.isEmpty then [] else hdr ++ [""]
+  let codes :=
+    if f.decl.families.isEmpty then []
+    else ("codes:" :: f.decl.families.map (fun fam => "  " ++ familyLine fam)) ++ [""]
+  let body := emit 2 (itemsOf f.decl f.prog)
+  let prog :=
+    ("program[q: " ++ f.qubits.pretty ++ ", c: " ++ f.cbits.pretty
+       ++ ", anc: " ++ f.anc.pretty ++ "]:") :: body
+  let res := if f.claims.isEmpty then [] else ["", resourceLine f.claims]
+  String.intercalate "\n" (hdr ++ codes ++ prog ++ res) ++ "\n"
+
+end FormalRV.QParamQEC.Render
+
+namespace FormalRV.QParamQEC
+
+-- ★ The printer is reachable as `QParamQEC.renderFile`, beside the reader it inverts.
+export Render (renderFile)
+
+end FormalRV.QParamQEC

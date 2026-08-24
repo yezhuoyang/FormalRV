@@ -44,7 +44,7 @@
   asserting the bound is generous.
 -/
 import FormalRV.System.SysProg
-import FormalRV.QEC.Parametric.IdxRead
+import FormalRV.QParamQEC.IdxRead
 
 namespace FormalRV.QParamSys.Parser
 
@@ -86,13 +86,14 @@ def fields (s : String) : List String :=
 /-- How many leading spaces — the block delimiter. -/
 def indentOf (s : String) : Nat := ((s.takeWhile (fun c => c == ' ')).toString).length
 
-/-! ## §1. `IdxExpr` is read by `QEC/Parametric/IdxRead.lean`.
+/-! ## §1. `IdxExpr` is read by `QParamQEC/IdxRead.lean`.
 
-★ MOVED DOWN, NOT COPIED.  The reader used to live here because the System surface was the first
-to need one -- but `IdxExpr` is the QEC layer's type, and `QParamQEC` (the `.qec` surface) cannot
-import upward into `QParamSys` to reach it.  One reader, at the layer that owns the type; this
-module and `QParamQEC` both import DOWN to it.  `Tok`, `lex` and `parseIdx` arrive via the
-`open FormalRV.QEC.Parametric` above. -/
+★ MOVED, NOT COPIED.  The reader used to live here because the System surface was the first to
+need one.  It belongs to the LANGUAGE that reads `.qec` text, not to the module that happened to
+need it first, so it lives in `QParamQEC` -- the owner's rule is that the `.qec` language is
+defined in `QParamQEC/` and `QParamSpecQEC/`, nowhere else.  This module imports DOWN to it:
+System surface -> QEC surface. -/
+open FormalRV.QParamQEC
 
 /-! ## §2. Times, sites, bands. -/
 

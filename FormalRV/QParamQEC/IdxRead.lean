@@ -1,6 +1,6 @@
 /-
-  FormalRV.QEC.Parametric.IdxRead
-  ───────────────────────────────
+  FormalRV.QParamQEC.IdxRead
+  ──────────────────────────
   **THE READER FOR `IdxExpr` — one per layer, at the layer that owns the type.**
 
   `IdxExpr` (`Parametric/Syntax.lean:42`) is the QEC layer's symbolic index type.  Its PRINTER
@@ -13,8 +13,14 @@
   forbids, and it would be a reader for a printer it does not sit beside, free to drift from
   `IdxExpr.fmt` in exactly the way `GExpr.prettyP`'s precedence bug drifted from its own.
 
-  ⇒ The reader moves DOWN to the type.  `QParamSys/Parser.lean` and `QParamQEC` both import it, and
-  both point downward.  Nothing is duplicated and nothing points up.
+  ⇒ **THE READER BELONGS TO THE LANGUAGE, NOT TO THE IR.**  `IdxExpr` is the QEC kernel's type and
+  stays in `QEC/Parametric/Syntax.lean`; reading `.qec` TEXT is `QParamQEC`'s job, so the reader
+  lives here.  `QParamSys/Parser.lean` imports it — System surface reaching DOWN to the QEC surface,
+  which is the direction the layering allows.  Nothing is duplicated and nothing points up.
+
+  ⚠ An earlier draft of this file lived in `FormalRV/QEC/Parametric/`.  That was wrong: it put
+  language machinery in the IR's home, which is exactly the scattering the owner's rule forbids —
+  *"define everything in QParamQEC and QParamSpecQEC"*.
 
   ## What this reader guarantees, and what it does not
 
@@ -31,9 +37,11 @@
   argument.  Both bounds are derived from the token count, so neither can silently truncate: the
   fuel is always enough, and `parseIdx` refuses rather than returning a prefix.
 -/
-import FormalRV.QEC.Parametric.Syntax
+import FormalRV.QParamQEC.IdxExpr
 
-namespace FormalRV.QEC.Parametric
+namespace FormalRV.QParamQEC
+
+open FormalRV.QEC.Parametric
 
 /-! ## §1. `IdxExpr`, by precedence climbing. -/
 
@@ -42,6 +50,9 @@ inductive Tok where
   | num (n : Nat)
   | name (s : String)
   | plus | minus | star | caret | lpar | rpar
+  /-- `[` and `]` -- the delimiters of a TABLE READ `name[e]`.  They are their own tokens rather
+  than part of the identifier, so the index may be an arbitrary expression. -/
+  | lbrack | rbrack
   deriving DecidableEq, Repr
 
 private def isIdentStart (c : Char) : Bool := c.isAlpha || c == '_'
@@ -60,6 +71,8 @@ private def lexAux : Nat → List Char → Option (List Tok)
     else if c == '^' then (lexAux f rest).map (Tok.caret :: ·)
     else if c == '(' then (lexAux f rest).map (Tok.lpar :: ·)
     else if c == ')' then (lexAux f rest).map (Tok.rpar :: ·)
+    else if c == '[' then (lexAux f rest).map (Tok.lbrack :: ·)
+    else if c == ']' then (lexAux f rest).map (Tok.rbrack :: ·)
     else if c.isDigit then
       let ds := (c :: rest).takeWhile Char.isDigit
       let tl := (c :: rest).dropWhile Char.isDigit
@@ -93,6 +106,13 @@ private def pExpr (fuel : Nat) (minPrec : Nat) (ts : List Tok) : Option (IdxExpr
   | f + 1 =>
     match ts with
     | .num n :: rest  => pClimb f minPrec (.lit n) rest
+    -- ★ A NAME FOLLOWED BY `[` IS A TABLE READ, not a variable.  Tested here rather than in the
+    --   lexer so the index can be any expression: `tSynth[j+1]` needs the full reader inside the
+    --   brackets.  A `[` with no matching `]` is a REFUSAL, never a silent variable.
+    | .name s :: .lbrack :: rest =>
+      match pExpr f 0 rest with
+      | some (i, .rbrack :: rest') => pClimb f minPrec (.arr s i) rest'
+      | _ => none
     | .name s :: rest => pClimb f minPrec (.var s) rest
     | .lpar :: rest =>
       match pExpr f 0 rest with
@@ -131,7 +151,7 @@ def parseIdx (s : String) : Option IdxExpr := do
   | _ => none
 
 
-end FormalRV.QEC.Parametric
+end FormalRV.QParamQEC
 
 -- reader-move control run 2026-08-24: breaking `opInfo`s `*` precedence 20 -> 5 turns
 -- `QParamSys/RoundTrip.lean` RED at three pins (exit 1); restoring makes it green (exit 0).
