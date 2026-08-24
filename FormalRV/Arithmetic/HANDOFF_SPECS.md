@@ -41,7 +41,31 @@ invalidate an olean, so `lake build` replays a stale green.
 
 ---
 
-## 1. ⚠⚠⚠ FIX THIS FIRST — A PROVED ROW'S TOFFOLI COUNT IS SHORT BY ONE ADDER
+## 1. ✅ **FIXED 2026-08-24 (`cc29cbc7`) — AND IT WAS FOUR KEYS, NOT TWO.**
+
+`maModAddConst` now reads `toffoli: 10 * (bits + 1)`, `t: 70 * (bits + 1)`, and its `clifford`/`ops`
+are the **exact sum of its two components' own lines**.
+
+⚠ **THE DIAGNOSIS BELOW UNDERCOUNTED THE DAMAGE.** It named `toffoli` and `t`; `clifford` and `ops`
+were short by the same one adder — they read `(32 * (bits+1)) + 3` (= 4×8) and `(40 * (bits+1)) + 3`
+(= 4×10). They were **also lossy**: `addCliff(n,c) = (8n - 6) + 2*popc(n,c)`, so five adders are not
+`40 * (bits+1)` — they are that minus 30, plus the popcounts. The closed form could not be made
+right merely by bumping 32→40, which is why the line is now written as the sum of the parts.
+
+★ **CROSS-CHECKED AGAINST THE SIBLING, MECHANICALLY, NOT BY EYE.** Counting on the PARSED lines:
+both rows carry **five** `addCliff`/`addOps`; `clifford` trailing constants are 3 vs 1 (−2); `ops`
+trailing constants 3 vs 3 (same); `toffoli` `10*(bits+1)` vs `(10*(bits+1))+2` (+2). That is exactly
+the invariant this file's own `ctrlCliff` comment asserts, so the two rows now agree.
+
+⚠ **AND IT WAS VERIFIED THE WAY THIS TRAP DEMANDS.** A `.prog` edit does not invalidate the olean.
+The artefacts were DELETED, rebuilt (`Built`, not `Replayed`, 3717 jobs, exit 0), and then the
+parsed constant was `#eval`'d **out of the rebuilt olean** to confirm it really holds the new
+numbers. The build's green alone does not show that. There is no resource/cost pin in
+`CorpusArithModularAdder.lean`, so no proof obligation changed.
+
+<details><summary>Original diagnosis, kept for the reasoning</summary>
+
+### ⚠⚠⚠ A PROVED ROW'S TOFFOLI COUNT IS SHORT BY ONE ADDER
 
 `maModAddConst` (`ModularAdder/gidney_modadd.prog`) claims
 
@@ -68,6 +92,13 @@ arithmetic via `addCliff`/`addOps`, so adding the two components now visibly con
 numbers without rebuilding that module is how a green corpus acquires a silent hole. **The fix is
 two numbers plus `lake build FormalRV.Arithmetic.Corpus.CorpusArithModularAdder`** — do it first,
 while the count is fresh, and re-run the ledger acceptance test after.
+
+</details>
+
+⚠ **ONE CORRECTION TO THE REBUILD ADVICE ABOVE**: a plain `lake build` is NOT enough. Lake hashes
+CONTENT, and a `.prog` is not a Lean dependency, so the module REPLAYS a stale green. Delete
+`.lake/build/lib/lean/FormalRV/Arithmetic/Corpus/CorpusArithModularAdder.{olean,trace,ilean}` first,
+confirm the log says `Built`, then `#eval` the parsed constant.
 
 ---
 
