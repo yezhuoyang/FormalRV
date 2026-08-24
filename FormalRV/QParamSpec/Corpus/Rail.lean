@@ -1523,6 +1523,52 @@ theorem toBaseCom_unrollAsc_gate {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off
 theorem toBaseCom_unrollAsc_gate_is_satisfiable (dim : Nat) :
     ascGate (fun _ => Gate.X 0) 2 = Gate.seq (Gate.seq Gate.I (Gate.X 0)) (Gate.X 0) := rfl
 
+/-! ### §12b‴ ★★★★★★ **THE ASCENDING-FAMILY META-RULE** — *"a legacy `| 0 => I | k+1 => seq (aux k)
+(cell k)` recursion IS `ascGate cell`"*, proved ONCE
+
+⚠⚠ **THIS EXISTED TEN TIMES BY HAND BEFORE IT EXISTED ONCE HERE.**  `prepareConstRead_eq_ascGate`,
+`prepareMaskedConstRead_eq_ascGate`, `sqir_prepareMaskedConstRead_eq_ascGate`,
+`gidney_final_cx_eq_ascGate`, and six more added 2026-08-24 for the multiplier and the three swap
+families — every one the SAME four lines:
+
+    intro n; induction n with
+    | zero => rfl
+    | succ m ih => show Gate.seq (legacy m) _ = Gate.seq (ascGate _ m) _
+                   rw [ih]
+                   <cell tidy>
+
+The induction never varied.  Only the `<cell tidy>` did, and that is a fact about ONE CELL, not
+about the fold — so it belongs in a hypothesis, where it is stated once and read once.  This is
+`resource-needs-meta-rules-not-per-case-theorems` applied to the circuit column.
+
+★ **BOTH HYPOTHESES ARE `rfl` FOR EVERY LEGACY RECURSION OF THIS SHAPE**, because that shape IS
+`ascGate`'s.  So the typical instance is a one-liner, and a family whose cell is spelled differently
+(`cond`/`bif` against `if … = true`, `read_idx k` against `3*k`) pays for the difference exactly
+once, at `hs`, instead of inside an induction. -/
+theorem ascGate_of_recursion {gt aux : Nat → Gate}
+    (h0 : aux 0 = Gate.I) (hs : ∀ k, aux (k + 1) = Gate.seq (aux k) (gt k)) :
+    ∀ n, aux n = ascGate gt n := by
+  intro n
+  induction n with
+  | zero => exact h0
+  | succ m ih =>
+      rw [hs m, ih]
+      -- ⚠⚠ THE TRAILING `rfl` IS NOT DECORATION, AND THIS IS THE THIRD TIME THE SAME WALL APPEARED
+      --   on 2026-08-24 (after `target_idx` and `modMultInPlace`).  `rw` finishes with a `rfl` at
+      --   REDUCIBLE transparency, and `ascGate` is a plain `def`, so `ascGate gt (m+1)` does NOT
+      --   unfold to `Gate.seq (ascGate gt m) (gt m)` for it.  A separate `rfl` runs at default
+      --   transparency and closes.  **If a `rw` leaves a goal that looks definitionally true, it
+      --   is almost always a plain `def` on one side.**
+      rfl
+
+/-- ⚠ ANTI-VACUITY for §12b‴: the meta-rule FIRES on a real recursion of the shape it describes, and
+    the result is the tree §12b′ expects — not a fold of `Gate.I`. -/
+theorem ascGate_of_recursion_is_satisfiable :
+    (fun n => Nat.rec Gate.I (fun k acc => Gate.seq acc (Gate.X k)) n) 2
+      = ascGate (fun k => Gate.X k) 2
+    ∧ ascGate (fun k => Gate.X k) 2 = Gate.seq (Gate.seq Gate.I (Gate.X 0)) (Gate.X 1) :=
+  ⟨ascGate_of_recursion (gt := fun k => Gate.X k) rfl (fun _ => rfl) 2, rfl⟩
+
 /-! ### §12b″ ★★★★★★ `Gate.WellTyped` FOR THE THREE LOOP TREES — the fact §12c asks for, and the
 one none of the three shapes shipped
 

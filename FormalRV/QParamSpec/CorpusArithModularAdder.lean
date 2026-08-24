@@ -82,33 +82,20 @@ def maPrepMaskedCellG (N flag k : Nat) : Gate :=
 
 /-- ★★★★★ the legacy X-wall IS `ascGate` at the const cell. -/
 theorem prepareConstRead_eq_ascGate (cst : Nat) : ∀ n : Nat,
-    prepareConstRead n cst = ascGate (maPrepConstCellG cst) n := by
-  intro n
-  induction n with
-  | zero => rfl
-  | succ m ih =>
-      show Gate.seq (prepareConstRead m cst) _ = Gate.seq (ascGate _ m) _
-      rw [ih]
-      unfold maPrepConstCellG read_idx
-      -- ⚠ `by_cases` alone closes BOTH branches: it reduces the `if` on each side to the same
-      --   gate, so the goal is already `rfl`-true and an `if_pos`/`if_neg` rewrite finds nothing.
-      by_cases hb : Nat.testBit cst m
-      · rfl
-      · rfl
+    prepareConstRead n cst = ascGate (maPrepConstCellG cst) n :=
+  -- ★ §12b‴: the induction is the rail's; only the CELL fact is this family's.
+  -- ⚠ `by_cases` alone closes BOTH branches — it reduces the `if` on each side to the same gate,
+  --   so the goal is already `rfl`-true and an `if_pos`/`if_neg` rewrite would find nothing.
+  ascGate_of_recursion rfl (fun k => by
+    cases hb : Nat.testBit cst k <;>
+      simp [prepareConstRead, maPrepConstCellG, read_idx, hb])
 
 /-- ★★★★★ …and the masked CX-cascade likewise. -/
 theorem prepareMaskedConstRead_eq_ascGate (N flag : Nat) : ∀ n : Nat,
-    prepareMaskedConstRead n N flag = ascGate (maPrepMaskedCellG N flag) n := by
-  intro n
-  induction n with
-  | zero => rfl
-  | succ m ih =>
-      show Gate.seq (prepareMaskedConstRead m N flag) _ = Gate.seq (ascGate _ m) _
-      rw [ih]
-      unfold maPrepMaskedCellG read_idx
-      by_cases hb : Nat.testBit N m
-      · rfl
-      · rfl
+    prepareMaskedConstRead n N flag = ascGate (maPrepMaskedCellG N flag) n :=
+  ascGate_of_recursion rfl (fun k => by
+    cases hb : Nat.testBit N k <;>
+      simp [prepareMaskedConstRead, maPrepMaskedCellG, read_idx, hb])
 
 /-! ### the cells, lowered -/
 
@@ -1335,20 +1322,18 @@ def maMultTargetSwapG (bits multBits : Nat) : Gate :=
     word next to a name to move a number is the same error pointing the other way. -/
 theorem maMultTargetSwapG_eq (bits multBits : Nat) :
     maMultTargetSwapG bits multBits = mult_target_swap bits multBits := by
-  show ascGate (fun k => qubit_swap (3*bits + 5 + k) (3*k + 1)) multBits
-        = mult_target_swap_aux bits multBits
-  induction multBits with
-  | zero => rfl
-  | succ n ih =>
-      show Gate.seq (ascGate (fun k => qubit_swap (3*bits + 5 + k) (3*k + 1)) n)
-              (qubit_swap (3*bits + 5 + n) (3*n + 1))
-            = Gate.seq (mult_target_swap_aux bits n)
-              -- ⚠ `target_idx n` is written out as `3*n + 1` HERE, in the `show`.  Left as
-              --   `target_idx n` the goal survives `rw`, whose closing `rfl` runs at REDUCIBLE
-              --   transparency and will not unfold a plain `def`.  `show` is at default
-              --   transparency, so it accepts the unfolded form and the rewrite then closes.
-              (qubit_swap (adder_n_qubits (bits + 1) + n) (3*n + 1))
-      rw [ih, adder_n_qubits_succ]
+  -- ★ §12b‴ does the induction; the cell fact is the only content.
+  -- ⚠ `3*n + 1` is written out for `target_idx n`: `rw`'s closing step runs at REDUCIBLE
+  --   transparency and will not unfold a plain `def`, so the folded spelling would survive.
+  exact (ascGate_of_recursion (gt := fun k => qubit_swap (3*bits + 5 + k) (3*k + 1)) rfl
+    (fun k => by
+      -- ⚠ the `show` must state the legacy side UNFOLDED.  Left folded at `k+1`, the rewrite lands
+      --   only on the right and the two sides never meet — the mistake that cost a build here.
+      show Gate.seq (mult_target_swap_aux bits k)
+            (qubit_swap (adder_n_qubits (bits + 1) + k) (3*k + 1))
+          = Gate.seq (mult_target_swap_aux bits k)
+            (qubit_swap (3*bits + 5 + k) (3*k + 1))
+      rw [adder_n_qubits_succ]) multBits).symm
 
 /-- ★ FUEL: outer 5 ⇒ call 1 + `for` 1 ⇒ cells at 3, which is exactly the depth of a
     three-statement right-nested body, so every index is literalised. -/
@@ -1504,14 +1489,8 @@ def maRegSwapG (n offA offB : Nat) : Gate :=
 
 theorem maRegSwapG_eq (n offA offB : Nat) :
     maRegSwapG n offA offB = register_swap n offA offB := by
-  show ascGate (fun k => qubit_swap (offA + k) (offB + k)) n = register_swap_aux offA offB n
-  induction n with
-  | zero => rfl
-  | succ m ih =>
-      show Gate.seq (ascGate (fun k => qubit_swap (offA + k) (offB + k)) m)
-              (qubit_swap (offA + m) (offB + m))
-            = Gate.seq (register_swap_aux offA offB m) (qubit_swap (offA + m) (offB + m))
-      rw [ih]
+  exact (ascGate_of_recursion (gt := fun k => qubit_swap (offA + k) (offB + k))
+    rfl (fun _ => rfl) n).symm
 
 theorem maRegSwap_lower (dim n offA offB : Nat) (env venv : List (String × Nat)) :
     (FormalRV.QParam.elabAt maGadgets [] 5 env
@@ -1545,16 +1524,9 @@ def maRevRegSwapG (n offA offB : Nat) : Gate :=
     REVERSAL LENGTH — while `m` shrinks.  Collapsing the two would state something else. -/
 private theorem maRevRegSwapG_eq_aux (n offA offB : Nat) : ∀ m,
     ascGate (fun k => qubit_swap (offA + k) (offB + (n - 1 - k))) m
-      = reverse_register_swap_aux n offA offB m := by
-  intro m
-  induction m with
-  | zero => rfl
-  | succ j ih =>
-      show Gate.seq (ascGate (fun k => qubit_swap (offA + k) (offB + (n - 1 - k))) j)
-              (qubit_swap (offA + j) (offB + (n - 1 - j)))
-            = Gate.seq (reverse_register_swap_aux n offA offB j)
-              (qubit_swap (offA + j) (offB + (n - 1 - j)))
-      rw [ih]
+      = reverse_register_swap_aux n offA offB m := fun m =>
+  (ascGate_of_recursion (gt := fun k => qubit_swap (offA + k) (offB + (n - 1 - k)))
+    rfl (fun _ => rfl) m).symm
 
 theorem maRevRegSwapG_eq (n offA offB : Nat) :
     maRevRegSwapG n offA offB = reverse_register_swap n offA offB :=
@@ -1639,28 +1611,22 @@ open FormalRV.Arithmetic.ModularAdder.GidneySubtractFixup (loadConst prepareMask
 theorem loadConst_eq_prepareConstRead (d : Nat) : ∀ (n : Nat),
     loadConst n d = prepareConstRead n d := by
   intro n
-  induction n with
-  | zero => rfl
-  | succ m ih =>
-      show Gate.seq (loadConst m d)
-              (if d.testBit m then Gate.X (read_idx m) else Gate.I)
-            = Gate.seq (prepareConstRead m d)
-              (if d.testBit m then Gate.X (read_idx m) else Gate.I)
-      rw [ih]
+  -- ★ §12b‴ twice: both sides ARE `ascGate` over the same cell, so they are equal to each other.
+  rw [ascGate_of_recursion (gt := fun k => if d.testBit k then Gate.X (read_idx k) else Gate.I)
+        (aux := fun j => loadConst j d) rfl (fun _ => rfl) n,
+      ascGate_of_recursion (gt := fun k => if d.testBit k then Gate.X (read_idx k) else Gate.I)
+        (aux := fun j => prepareConstRead j d) rfl (fun _ => rfl) n]
 
 theorem prepareMaskedP_eq_prepareMaskedConstRead (p flagIdx : Nat) : ∀ (n : Nat),
     prepareMaskedP flagIdx n p
       = prepareMaskedConstRead n p flagIdx := by
   intro n
-  induction n with
-  | zero => rfl
-  | succ m ih =>
-      show Gate.seq
-              (prepareMaskedP flagIdx m p)
-              (if p.testBit m then Gate.CX flagIdx (read_idx m) else Gate.I)
-            = Gate.seq (prepareMaskedConstRead m p flagIdx)
-              (if p.testBit m then Gate.CX flagIdx (read_idx m) else Gate.I)
-      rw [ih]
+  rw [ascGate_of_recursion
+        (gt := fun k => if p.testBit k then Gate.CX flagIdx (read_idx k) else Gate.I)
+        (aux := fun j => prepareMaskedP flagIdx j p) rfl (fun _ => rfl) n,
+      ascGate_of_recursion
+        (gt := fun k => if p.testBit k then Gate.CX flagIdx (read_idx k) else Gate.I)
+        (aux := fun j => prepareMaskedConstRead j p flagIdx) rfl (fun _ => rfl) n]
 
 /-- ★ AND THEREFORE the `.prog`'s `maPrepConst` block already carries `loadConst`: its parse lowers
     to `ascGate (maPrepConstCellG cst) bits`, which IS this circuit. -/

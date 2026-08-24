@@ -158,13 +158,9 @@ theorem applyNat_seq_assoc (a b c : Gate) (f : BasisFn) :
     (`pcFold_eq_gateCom`, `prefixFold_eq_gateCom` were the other two).  §12b′'s
     `toBaseCom_unrollAsc_gate` is now the one lemma and this is a two-line identification. -/
 theorem gidney_final_cx_eq_ascGate : ∀ n : Nat,
-    gidney_final_cx_cascade n = ascGate (fun k => Gate.CX (read_idx k) (target_idx k)) n := by
-  intro n
-  induction n with
-  | zero => rfl
-  | succ m ih =>
-      show Gate.seq (gidney_final_cx_cascade m) _ = Gate.seq (ascGate _ m) _
-      rw [ih]
+    gidney_final_cx_cascade n = ascGate (fun k => Gate.CX (read_idx k) (target_idx k)) n :=
+  -- ★ §12b‴ — the uniform recursion IS `ascGate`, so both hypotheses are `rfl`.
+  ascGate_of_recursion rfl (fun _ => rfl)
 
 /-- ★★★★★★ **THE PARSE OF `gidFinalCxCascade` IS `gidney_final_cx_cascade`.** -/
 theorem gidFinalCx_lower_G (dim N F : Nat) (env venv : List (String × Nat)) :

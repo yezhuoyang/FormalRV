@@ -481,19 +481,18 @@ def ccPmCellG (B C ctl k : Nat) : Gate :=
   if Nat.testBit C k then Gate.CX ctl (B + 2*k + 2) else Gate.I
 
 theorem sqir_prepareMaskedConstRead_eq_ascGate (B C ctl : Nat) : ∀ n : Nat,
-    sqir_prepareMaskedConstRead n B C ctl = ascGate (ccPmCellG B C ctl) n := by
-  intro n
-  induction n with
-  | zero => rfl
-  | succ m ih =>
-      show Gate.seq (sqir_prepareMaskedConstRead m B C ctl) _ = Gate.seq (ascGate _ m) _
-      rw [ih]
-      unfold ccPmCellG
-      -- ⚠ THE LEGACY USES `cond` (`bif`), THIS FILE USES `if … = true`.  Equal but NOT
-      --   definitionally so: `by_cases` splits the PROPOSITION and leaves `bif (testBit C m)`
-      --   unreduced, so both branches fail on `rfl`.  Splitting the BOOL ITSELF reduces both
-      --   spellings at once and needs no `simp` at all.
-      cases Nat.testBit C m <;> rfl
+    sqir_prepareMaskedConstRead n B C ctl = ascGate (ccPmCellG B C ctl) n :=
+  -- ★ §12b‴ supplies the induction; what is left is the one thing that is special here.
+  -- ⚠ THE LEGACY USES `cond` (`bif`), THIS FILE USES `if … = true`.  Equal but NOT definitionally
+  --   so: `by_cases` splits the PROPOSITION and leaves `bif (testBit C k)` unreduced, so both
+  --   branches fail on `rfl`.  Splitting the BOOL ITSELF reduces both spellings at once.
+  -- ⚠ `cases … <;> rfl` alone is NOT enough here, unlike the other families: the meta-rule's
+  --   hypothesis leaves the LEGACY side still FOLDED at `k+1`, so the bool split rewrites only the
+  --   corpus cell.  Naming the split (`hb`) and letting `simp` unfold the recursion reduces both
+  --   spellings at once.
+  ascGate_of_recursion rfl (fun k => by
+    cases hb : Nat.testBit C k <;>
+      simp [sqir_prepareMaskedConstRead, ccPmCellG, hb])
 
 abbrev pmBodyL (B C ctl : Nat) : Circ :=
   Circ.ite (GPred.testBit (GExpr.lit C) (GExpr.var "b"))

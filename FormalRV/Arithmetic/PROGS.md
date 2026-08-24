@@ -587,6 +587,37 @@ not on the `≠`.
 of `CorpusArithModularAdder` uses a selective `open` — the pins for `loadConst`/`prepareMaskedP` are
 real and should be counted. Relaxing the lookbehind is a separate judgement and was NOT made here.
 
+## ★★★ §12b‴ — THE ASCENDING-FAMILY META-RULE, and ten inductions deleted
+
+*"A legacy `| 0 => I | k+1 => seq (aux k) (cell k)` recursion IS `ascGate cell`"* — proved ONCE on
+the rail (`CorpusRail` §12b‴ `ascGate_of_recursion`), **axiom-free**.
+
+⚠⚠ **IT EXISTED TEN TIMES BY HAND BEFORE IT EXISTED ONCE.** `prepareConstRead_eq_ascGate`,
+`prepareMaskedConstRead_eq_ascGate`, `sqir_prepareMaskedConstRead_eq_ascGate`,
+`gidney_final_cx_eq_ascGate`, and six added 2026-08-24 for the multiplier and the three swap
+families — every one the same four lines. **The induction never varied.** Only the cell-level tidy
+did, and a cell fact belongs in a hypothesis, not inside a fold.
+
+★ Both hypotheses are `rfl` for every recursion of that shape, because that shape *is* `ascGate`'s.
+A family whose cell is spelled differently (`cond`/`bif` vs `if … = true`, `read_idx k` vs `3*k`)
+now pays for the difference exactly once, at `hs`. **11 call sites, 4 files.**
+
+★ MEASURED CONSEQUENCE, not just tidiness: three instances became **axiom-free** that were not
+(`maRegSwapG_eq`, `maRevRegSwapG_eq`, `gidney_final_cx_eq_ascGate` — the hand inductions were
+dragging `propext`/`Quot.sound` in). And the ledger did **not** move: proofs changed, statements did
+not, so coverage is identical — which is the check that the collapse was semantics-preserving.
+
+⚠ THE ONE TRAP, HIT THREE TIMES WHILE DOING IT: the meta-rule leaves the LEGACY side FOLDED at
+`k+1`. A tidy written for the old peeled goal (`unfold …; by_cases …; rfl`) rewrites only the corpus
+cell and fails. Either state the `show` with the legacy side UNFOLDED, or name the bool split and let
+`simp` unfold the recursion (`cases hb : … <;> simp [legacyDef, cellDef, hb]`).
+
+⚠ **NOT YET CONSOLIDATED — the sibling shapes.** Six inductions remain in the Arith corpus and are a
+DIFFERENT shape: the `applyNat`-level action folds (`ascGate_prop_applyNat`,
+`applyNat_ascGate_swapFold`, `maModMultConstG_applyNat_aux`) and the DESCENDING `downGate` family
+(`cuccaro_maj_chain_inv_eq_downGate`, `applyNat_downGate_seed`, `downGate_propRev_applyNat`). The
+descending one is the obvious next meta-rule — same argument, `downFrom`'s seed instead of `I`.
+
 ## The honest coverage number
 
 `FormalRV/QParamSpec/QParam/ARITH_PORT_LEDGER.tsv` partitions all **237** circuit-valued defs in
