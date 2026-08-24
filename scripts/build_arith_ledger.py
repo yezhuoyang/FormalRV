@@ -44,6 +44,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ARITH = os.path.join(ROOT, "FormalRV", "Arithmetic")
 QPARAM = os.path.join(ROOT, "FormalRV", "QParamSpec", "QParam")
 QSPEC = os.path.join(ROOT, "FormalRV", "QParamSpec")
+ARITH_CORPUS = os.path.join(ARITH, "Corpus")
 TSV = os.path.join(QPARAM, "ARITH_PORT_LEDGER.tsv")
 
 IRS = ("Gate", "EGate", "BaseCom", "BaseUCom", "RCIRGate", "Circ")
@@ -252,14 +253,22 @@ def corpus_mentions():
     #    PORT went 171 → 188 and ALREADY-CARRIED 24 → 7, with no error and no warning.
     #    A wrong answer that still looks like a clean run — `renames-silently-disable-check-scripts`.
     texts = {}
-    for dp, dirs, fs in os.walk(QSPEC):
-        dirs[:] = [d for d in dirs if d != '.lake']
-        for f in sorted(fs):
-            if not f.endswith('.lean'):
-                continue
-            if f == 'Proof.lean' or (f.startswith('Corpus') and f != 'CorpusRail.lean'):
-                rel = os.path.relpath(os.path.join(dp, f), QSPEC).replace(os.sep, '/')
-                texts[rel] = io.open(os.path.join(dp, f), encoding='utf-8').read().split('\n')
+    # ⚠⚠ TWO ROOTS SINCE 2026-08-24.  The four `CorpusArith*` proof modules moved to
+    #    `FormalRV/Arithmetic/Corpus/` (owner's instruction: the Arithmetic port's proofs live
+    #    under `FormalRV/Arithmetic/`).  Scanning only `QSPEC` would have silently dropped EVERY
+    #    pin they carry — the exact failure the comment above records.  The acceptance test for
+    #    the move was that these COUNTS DO NOT CHANGE.
+    for _root in (QSPEC, ARITH_CORPUS):
+        if not os.path.isdir(_root):
+            continue
+        for dp, dirs, fs in os.walk(_root):
+            dirs[:] = [d for d in dirs if d != '.lake']
+            for f in sorted(fs):
+                if not f.endswith('.lean'):
+                    continue
+                if f == 'Proof.lean' or (f.startswith('Corpus') and f != 'CorpusRail.lean'):
+                    rel = os.path.relpath(os.path.join(dp, f), ROOT).replace(os.sep, '/')
+                    texts[rel] = io.open(os.path.join(dp, f), encoding='utf-8').read().split('\n')
     return texts
 
 
@@ -394,7 +403,13 @@ def mentions_of(texts, name):
 
 def main():
     rows = []
-    for dp, _, fs in os.walk(ARITH):
+    for dp, dirs, fs in os.walk(ARITH):
+        # ⚠⚠ THE CORPUS PROOFS NOW LIVE UNDER `ARITH` TOO, AND THEY ARE NOT LEGACY DEFS.
+        #    Left in, their `Gate`-valued corpus gates (`maRegSwapG`, `maModMultConstG`, …) would
+        #    be scanned as Arithmetic defs OWING a port — inflating the 237-row partition with
+        #    rows that are the port's own OUTPUT.  The boundary is STRUCTURAL (a directory), not a
+        #    list of filenames, so it keeps holding as more proof modules land.
+        dirs[:] = [d for d in dirs if d != 'Corpus']
         for f in sorted(fs):
             if f.endswith('.lean'):
                 p = os.path.join(dp, f)

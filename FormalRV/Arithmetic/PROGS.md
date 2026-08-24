@@ -27,6 +27,38 @@ so a new `.prog` is covered the moment it lands.
 | [`ModMult/modmult.prog`](ModMult/modmult.prog) | `ModMult/ModMultDef.lean` (+ `use ../Adder/cuccaro.prog`) | 5 own | 4 | `modmult_inplace_candidate_state_eq` (`…/InverseAndInPlace.lean:87`) |
 | [`ModularAdder/gidney_modadd.prog`](ModularAdder/gidney_modadd.prog) | `ModularAdder/Gidney/Def.lean` (+ `use ../Adder/gidney.prog`) | 15 own | 3 | `controlledModAddConst_correct` (`Gidney/Correctness.lean:59`) |
 
+## ★ WHERE THE PROOFS LIVE — **under `FormalRV/Arithmetic/`, with the `.prog` files** (2026-08-24)
+
+The four binding modules moved from `FormalRV/QParamSpec/` to
+[`Corpus/`](Corpus/), by owner's instruction: the Arithmetic port's proofs belong beside the
+`.prog` files they are about, not in the spec tree.
+
+    FormalRV/Arithmetic/Corpus/CorpusArithCuccaro.lean       (was FormalRV/QParamSpec/…)
+    FormalRV/Arithmetic/Corpus/CorpusArithGidney.lean
+    FormalRV/Arithmetic/Corpus/CorpusArithModularAdder.lean
+    FormalRV/Arithmetic/Corpus/CorpusArithModMult.lean
+
+⚠ FILE NAMES AND NAMESPACES ARE UNCHANGED ON PURPOSE — only the path moved. Every prose reference
+in `QParam/Elab.lean`, `CorpusRail` and this file stays valid, and nothing that greps by name breaks.
+
+⚠⚠ **THE MOVE HAD TWO WAYS TO SILENTLY CORRUPT THE LEDGER, AND BOTH WERE FIXED IN THE SAME CHANGE.**
+`build_arith_ledger.py` walks `FormalRV/Arithmetic/` for LEGACY DEFS and `FormalRV/QParamSpec/` for
+the PINS that carry them. Moving proof modules under `Arithmetic/` would have
+
+1. **lost every pin** they hold (the corpus-mentions walk would no longer see them) — the exact
+   failure the 2026-08-23 restructure caused, which took `ALREADY-CARRIED` from 24 to 7 silently; and
+2. **invented rows** — their `Gate`-valued corpus gates (`maRegSwapG`, `maModMultConstG`, …) would be
+   scanned as Arithmetic defs *owing a port*, inflating the 237-row partition with the port's own
+   output.
+
+The scan boundary is now **structural** — `Arithmetic/Corpus/` is excluded from the def walk and
+included in the pin walk — so it keeps holding as more proof modules land.
+★ **THE ACCEPTANCE TEST FOR THE MOVE WAS THAT THE LEDGER DOES NOT MOVE**: PORT 159 /
+RESOURCE-ONLY 16 / EXCLUDED-BY-RULE 26 / ALREADY-CARRIED 36, **zero category changes**. A pure
+relocation that changes a coverage number has broken something.
+
+---
+
 **Read `Adder/cuccaro.prog` first.** It is the base of the other two and carries the layout
 convention every file here uses.
 
@@ -35,7 +67,7 @@ convention every file here uses.
 ## ★★ WHICH ROWS ARE **PROVED**, not merely written
 
 A `.prog` block is a *claim* only once a Lean theorem is discharged **about its parse**. That
-binding lives in [`../QParamSpec/CorpusArithCuccaro.lean`](../QParamSpec/CorpusArithCuccaro.lean),
+binding lives in [`Corpus/CorpusArithCuccaro.lean`](Corpus/CorpusArithCuccaro.lean),
 which is imported by `FormalRV/QParamSpec.lean` — so it is built, not green-and-dead.
 
 | block | theorem | what closes it |
@@ -48,8 +80,8 @@ which is imported by `FormalRV/QParamSpec.lean` — so it is built, not green-an
 
 ⚠ That row used to be credited to `CorpusRail` §11b `basisOf_ketConst_of_agrees`. **Checked 2026-08-24: that name does not occur in `CorpusArithModularAdder.lean` at all.** §11b is real and is on the rail; the band→`adder_input_F` bridge this row actually uses is the file-local one, and that is the one a multiplier row should reuse.
 
-(the Gidney row lives in [`../QParamSpec/CorpusArithGidney.lean`](../QParamSpec/CorpusArithGidney.lean),
-the modular one in [`../QParamSpec/CorpusArithModularAdder.lean`](../QParamSpec/CorpusArithModularAdder.lean))
+(the Gidney row lives in [`Corpus/CorpusArithGidney.lean`](Corpus/CorpusArithGidney.lean),
+the modular one in [`Corpus/CorpusArithModularAdder.lean`](Corpus/CorpusArithModularAdder.lean))
 
 ### `ModularAdder/gidney_modadd.prog` — LOWERED AND BRIDGED, beyond the proved row
 
@@ -131,7 +163,7 @@ plain `adder_input_F` and §11's bridge does not cover it as written.  A genuine
 
 ### `ModMult/modmult.prog` — ⚠ **CUCCARO LAYOUT, NOT GIDNEY**
 
-Bound in [`../QParamSpec/CorpusArithModMult.lean`](../QParamSpec/CorpusArithModMult.lean).
+Bound in [`Corpus/CorpusArithModMult.lean`](Corpus/CorpusArithModMult.lean).
 `modmult.prog` opens `use ../Adder/cuccaro.prog` and its steps call `ccCtrlModAddConst`, so the
 register is **stride-2** (base = carry-in, `base+2i+1` target, `base+2i+2` read) — **not** the
 stride-3 layout every row in `CorpusArithModularAdder` is written against. Reading a band here
@@ -158,7 +190,7 @@ rows that are "the same loop of three-CNOT swaps over DIFFERENT wire maps". `swa
 ### ✅ THE CUCCARO CHAIN UNDER `ModMult` IS COMPLETE
 
 All nine gadgets `ModMult` depends on are lowered in
-[`../QParamSpec/CorpusArithCuccaro.lean`](../QParamSpec/CorpusArithCuccaro.lean) §M–§M7:
+[`Corpus/CorpusArithCuccaro.lean`](Corpus/CorpusArithCuccaro.lean) §M–§M7:
 
 `ccPrepareMaskedConstRead` → `ccCondAdd` → `ccCondSub` → `ccCompareConstForward` →
 `ccSubConstReverseOnly` → `ccMajChainInv` → `ccCompareConst` → `ccCtrlCompareConst` →

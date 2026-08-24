@@ -212,17 +212,17 @@ import FormalRV.QParamSpec.Corpus.Shor.Proof
 -- `cuccaro_n_bit_adder_full` and the row quotes `cuccaro_adder_correct_full`, proving no
 -- arithmetic.  ⚠ Without this import the module is GREEN AND DEAD: nothing would build it, and
 -- `a-green-module-can-be-dead-only-a-consumer-reveals-it` is exactly that failure.
-import FormalRV.QParamSpec.CorpusArithCuccaro
+import FormalRV.Arithmetic.Corpus.CorpusArithCuccaro
 -- ★ ADDED 2026-08-23.  `Adder/gidney.prog`'s `gidFinalCxCascade` row, on the STRIDE-3 layout.
 -- ⚠ It also records WHY the other three Gidney cascades are not here yet: their recursion
 --   has a special case at `1` that costs one `Gate.I` against the uniform fold `unrollAsc`
 --   produces, so they need an `applyNat`-level bridge, not a `gateCom` equality.
-import FormalRV.QParamSpec.CorpusArithGidney
+import FormalRV.Arithmetic.Corpus.CorpusArithGidney
 -- ★ ADDED 2026-08-23.  `ModularAdder/gidney_modadd.prog`'s two read-register preparations,
 -- lowered.  Both legacy families have the UNIFORM ascending recursion, so each bridge to
 -- `CorpusRail` §12b′'s `ascGate` is an induction whose step is `rfl`.
-import FormalRV.QParamSpec.CorpusArithModularAdder
-import FormalRV.QParamSpec.CorpusArithModMult
+import FormalRV.Arithmetic.Corpus.CorpusArithModularAdder
+import FormalRV.Arithmetic.Corpus.CorpusArithModMult
 import FormalRV.QParamSpec.Corpus.Grover.Proof
 import FormalRV.QParamSpec.MeasAdderGadgets
 -- ★★★★★★ ADDED 2026-08-21.  LOOKUP'S `resource` COLUMN, AS A PARSE.  The lane's `.prog` carried

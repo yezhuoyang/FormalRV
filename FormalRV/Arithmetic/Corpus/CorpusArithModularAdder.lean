@@ -24,7 +24,7 @@
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
-import FormalRV.QParamSpec.CorpusArithGidney
+import FormalRV.Arithmetic.Corpus.CorpusArithGidney
 -- §16 only: the two `GidneySubtractFixup` defs that duplicate this file's prep walls.
 import FormalRV.Arithmetic.ModularAdder.GidneySubtractFixup.Def
 import FormalRV.Arithmetic.ModularAdder.Gidney.Correctness

@@ -17,7 +17,7 @@
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
-import FormalRV.QParamSpec.CorpusArithCuccaro
+import FormalRV.Arithmetic.Corpus.CorpusArithCuccaro
 
 namespace FormalRV.QParamSpec.CorpusArithModMult
 

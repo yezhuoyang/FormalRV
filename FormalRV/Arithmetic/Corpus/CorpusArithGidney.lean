@@ -34,7 +34,7 @@
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
-import FormalRV.QParamSpec.CorpusArithCuccaro
+import FormalRV.Arithmetic.Corpus.CorpusArithCuccaro
 import FormalRV.Arithmetic.RippleCarryAdder.DecideWitnesses.FinalCXLayer
 import FormalRV.Arithmetic.RippleCarryAdder.PropagationReverse.ApplyNatBridge
 import FormalRV.Arithmetic.RippleCarryAdder.UncomputeCascade.WellTypedBackbone
