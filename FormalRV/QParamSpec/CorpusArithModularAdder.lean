@@ -260,28 +260,196 @@ more.  A single-statement body costs one `.seq`-free step: outer `21`, call 1 �
 
 def maSubConstG (bits N : Nat) : Gate := maAddConstG bits (2^bits - N)
 
--- ⚠⚠ **THE `show`-BASED DEFEQ ROUTE DOES NOT SCALE, AND THIS ROW IS WHERE IT SHOWS.**  `maAddConst`
---   (fuel 20, three statements) elaborates inside the DEFAULT 200k heartbeats.  `maSubConst` is a
---   ONE-line wrapper one step above it and needs **4,000,000** — 20× — because the `show` forces
---   `elabAt` to whnf through both gadget bodies at once.  1M was NOT enough; measured, not guessed.
--- ★ THE SCALABLE ROUTE IS `FormalRV.QParam.elab_call_idM` (`QParam/Elab.lean:278`), which takes the
---   lookup as an explicit hypothesis and rewrites ONE call at a time instead of whnf-ing the whole
---   tree.  It costs a transcribed `GadgetDef` per row, which is why it was not used here — but the
---   NEXT wrapper family (`ModMult`, `Windowed`) should start there rather than raise this number.
-set_option maxHeartbeats 4000000 in
+-- ⚠⚠ **THE `show`-BASED DEFEQ ROUTE DOES NOT SCALE — AND THE FIX IS NOT MORE HEARTBEATS.**
+--   This row first went through as a `show`, which forces `elabAt` to whnf through BOTH gadget
+--   bodies at once: it needed **4,000,000** heartbeats where `maAddConst` — three statements, one
+--   fuel step below — fits in the default 200k.  1M was not enough.
+-- ★★ `FormalRV.QParam.elab_call_idM` (`QParam/Elab.lean:278`) takes the lookup as an explicit
+--   hypothesis and rewrites ONE call, leaving the callee UNEVALUATED.  Same statement, same
+--   `[propext, Classical.choice, Quot.sound]`, at the **DEFAULT 200k** — a 20× reduction, measured
+--   both ways before this was written down.  `d` is inferred: `rfl` reduces `find` and assigns it,
+--   so no `GadgetDef` has to be transcribed after all — the objection that kept me off this route
+--   was simply wrong.
+-- ⚠ THIS MATTERS BEYOND ONE ROW: `maModAddConst` runs through 4-statement bodies at fuel 24–26,
+--   where the `show` route would have exploded well past 4M.  Every row below uses this one.
 theorem maSubConst_lower (dim bits N : Nat) (env venv : List (String × Nat)) :
     (FormalRV.QParam.elabAt maGadgets [] 21 env
         (Circ.call "maSubConst" [GExpr.lit bits, GExpr.lit N] MapExpr.idM)).toBaseCom
           [] dim venv 0
       = some (gateCom dim (maSubConstG bits N)) := by
-  show (FormalRV.QParam.elabAt maGadgets [] 20 env
-          (Circ.call "maAddConst" [GExpr.lit bits, GExpr.lit (2^bits - N)]
-            MapExpr.idM)).toBaseCom [] dim venv 0 = _
+  rw [FormalRV.QParam.elab_call_idM (genv := maGadgets) (aenv := []) (f := 20) (env := env)
+        (n := "maSubConst") rfl [GExpr.lit bits, GExpr.lit N] rfl]
   exact maAddConst_lower dim bits (2^bits - N) env venv
 
 theorem maSubConstG_applyNat (m N : Nat) (f : BasisFn) :
     Gate.applyNat (maSubConstG (m+2) N) f
       = Gate.applyNat (subConstGate (m+2) N) f :=
   maAddConstG_applyNat m (2^(m+2) - N) f
+
+/-! ## §6 `maCondAdd` and `maCopyFlag` — the last two leaves
+
+`maCondAdd` is `maAddConst`'s shape with the MASKED preparation, so it is the same two
+`toBaseCom_seq`s over `maPrepMasked_lower_G`.  `maCopyFlag` is a single `CX` and therefore a
+one-step `gateCom` pin — the smallest row in the file, and the only one with no callee at all. -/
+
+def maCondAddG (bits N flag : Nat) : Gate :=
+  Gate.seq (prepareMaskedConstRead bits N flag)
+    (Gate.seq (gidAdderG bits) (prepareMaskedConstRead bits N flag))
+
+theorem maCondAdd_lower (dim bits N flag : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt maGadgets [] 20 env
+        (Circ.call "maCondAdd" [GExpr.lit bits, GExpr.lit N, GExpr.lit flag]
+          MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (gateCom dim (maCondAddG bits N flag)) := by
+  rw [FormalRV.QParam.elab_call_idM (genv := maGadgets) (aenv := []) (f := 19) (env := env)
+        (n := "maCondAdd") rfl [GExpr.lit bits, GExpr.lit N, GExpr.lit flag] rfl]
+  exact toBaseCom_seq [] venv 0 _ _ _ _
+    (maPrepMasked_lower_G dim bits N flag 10 env venv)
+    (toBaseCom_seq [] venv 0 _ _ _ _
+      (gidAdder_lower_G dim bits 0 env venv)
+      (maPrepMasked_lower_G dim bits N flag 9 env venv))
+
+/-- ★ the ACTION of the masked wrapper is `conditionalAddConstGate`'s. -/
+theorem maCondAddG_applyNat (m N flag : Nat) (f : BasisFn) :
+    Gate.applyNat (maCondAddG (m+2) N flag) f
+      = Gate.applyNat (conditionalAddConstGate (m+2) N flag) f := by
+  show Gate.applyNat (prepareMaskedConstRead (m+2) N flag)
+        (Gate.applyNat (gidAdderG (m+2))
+          (Gate.applyNat (prepareMaskedConstRead (m+2) N flag) f)) = _
+  rw [gidAdderG_applyNat m _]
+  rfl
+
+def maCopyFlagG (bits flag : Nat) : Gate := Gate.CX (3*bits + 1) flag
+
+theorem maCopyFlag_lower (dim bits flag : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt maGadgets [] 2 env
+        (Circ.call "maCopyFlag" [GExpr.lit bits, GExpr.lit flag] MapExpr.idM)).toBaseCom
+          [] dim venv 0
+      = some (gateCom dim (maCopyFlagG bits flag)) := by
+  rw [FormalRV.QParam.elab_call_idM (genv := maGadgets) (aenv := []) (f := 1) (env := env)
+        (n := "maCopyFlag") rfl [GExpr.lit bits, GExpr.lit flag] rfl]
+  -- ⚠ `rfl` alone FAILS here and so does `simp [Circ.substE]`: the elaborated index carries a
+  --   `0 + _` that `rfl` will not see through at reducible transparency.  Stripping the `some`
+  --   first is what lets defeq finish — the same idiom `maPrepConstCell_lower` needed.
+  exact congrArg some (by simp only [Nat.zero_add]; rfl)
+
+/-- ★★ **AND IT IS THE LEGACY FLAG-COPY.**  `copyTargetHighBitToFlag bits flagIdx` is
+`Gate.CX (target_idx bits) flagIdx` (`Def.lean:278`), and `target_idx bits = 3*bits + 1` — so this
+one is a `rfl`, not a bridge. -/
+theorem maCopyFlagG_eq (bits flag : Nat) :
+    maCopyFlagG bits flag = copyTargetHighBitToFlag bits flag := rfl
+
+/-! ## §7 THE TWO FOUR-STATEMENT BODIES — `maModAddDirty` and `maFlagUncompute`
+
+★ A four-statement body parses `s₁ ⨾ (s₂ ⨾ (s₃ ⨾ s₄))`, so from an outer `G` the call costs 1 and
+the three `.seq`s cost one each down the spine: `s₁` at `G-2`, `s₂` at `G-3`, `s₃` and `s₄` at
+`G-4`.  With `maSubConst` needing 21 at `G-3`, `G = 24` serves every position.
+
+⚠ THIS IS WHERE THE `show` ROUTE WOULD HAVE DIED — 24 fuel steps through four nested gadget
+bodies.  On `elab_call_idM` each row is one `rw` and three `toBaseCom_seq`s, at DEFAULT heartbeats. -/
+
+def maModAddDirtyG (bits N cst flag : Nat) : Gate :=
+  Gate.seq (maAddConstG (bits+1) cst)
+    (Gate.seq (maSubConstG (bits+1) N)
+      (Gate.seq (maCopyFlagG bits flag) (maCondAddG (bits+1) N flag)))
+
+theorem maModAddDirty_lower (dim bits N cst flag : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt maGadgets [] 24 env
+        (Circ.call "maModAddDirty"
+          [GExpr.lit bits, GExpr.lit N, GExpr.lit cst, GExpr.lit flag] MapExpr.idM)).toBaseCom
+          [] dim venv 0
+      = some (gateCom dim (maModAddDirtyG bits N cst flag)) := by
+  rw [FormalRV.QParam.elab_call_idM (genv := maGadgets) (aenv := []) (f := 23) (env := env)
+        (n := "maModAddDirty") rfl
+        [GExpr.lit bits, GExpr.lit N, GExpr.lit cst, GExpr.lit flag] rfl]
+  exact toBaseCom_seq [] venv 0 _ _ _ _
+    (maAddConst_lower dim (bits+1) cst env venv)
+    (toBaseCom_seq [] venv 0 _ _ _ _
+      (maSubConst_lower dim (bits+1) N env venv)
+      (toBaseCom_seq [] venv 0 _ _ _ _
+        (maCopyFlag_lower dim bits flag env venv)
+        (maCondAdd_lower dim (bits+1) N flag env venv)))
+
+/-- ★★ **AND IT IS `modAddConstGate_dirtyFlag`.**  `Def.lean:289` is the SAME right-nested spine —
+`addConst ⨾ (subConst ⨾ (copyFlag ⨾ condAdd))` — so the four sub-gates line up one for one and the
+three action bridges above discharge it. -/
+theorem maModAddDirtyG_applyNat (m N cst flag : Nat) (f : BasisFn) :
+    Gate.applyNat (maModAddDirtyG (m+1) N cst flag) f
+      = Gate.applyNat (modAddConstGate_dirtyFlag (m+1) N cst flag) f := by
+  show Gate.applyNat (maCondAddG (m+2) N flag)
+        (Gate.applyNat (maCopyFlagG (m+1) flag)
+          (Gate.applyNat (maSubConstG (m+2) N)
+            (Gate.applyNat (maAddConstG (m+2) cst) f))) = _
+  rw [maAddConstG_applyNat m cst f, maSubConstG_applyNat m N _, maCondAddG_applyNat m N flag _]
+  rfl
+
+def maFlagUncomputeG (bits cst flag : Nat) : Gate :=
+  Gate.seq (maSubConstG (bits+1) cst)
+    (Gate.seq (Gate.CX (3*bits + 1) flag)
+      (Gate.seq (Gate.X flag) (maAddConstG (bits+1) cst)))
+
+theorem maFlagUncompute_lower (dim bits cst flag : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt maGadgets [] 24 env
+        (Circ.call "maFlagUncompute" [GExpr.lit bits, GExpr.lit cst, GExpr.lit flag]
+          MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (gateCom dim (maFlagUncomputeG bits cst flag)) := by
+  rw [FormalRV.QParam.elab_call_idM (genv := maGadgets) (aenv := []) (f := 23) (env := env)
+        (n := "maFlagUncompute") rfl
+        [GExpr.lit bits, GExpr.lit cst, GExpr.lit flag] rfl]
+  exact toBaseCom_seq [] venv 0 _ _ _ _
+    (maSubConst_lower dim (bits+1) cst env venv)
+    (toBaseCom_seq [] venv 0 _ _ _ _
+      (congrArg some (by simp only [Nat.zero_add]; rfl))
+      (toBaseCom_seq [] venv 0 _ _ _ _
+        (congrArg some (by simp only [Nat.zero_add]; rfl))
+        (maAddConst_lower dim (bits+1) cst env venv)))
+
+/-- ★★ **AND IT IS `flagUncomputeGate`** (`Def.lean:300`), spine for spine. -/
+theorem maFlagUncomputeG_applyNat (m cst flag : Nat) (f : BasisFn) :
+    Gate.applyNat (maFlagUncomputeG (m+1) cst flag) f
+      = Gate.applyNat (flagUncomputeGate (m+1) cst flag) f := by
+  show Gate.applyNat (maAddConstG (m+2) cst)
+        (Gate.applyNat (Gate.X flag)
+          (Gate.applyNat (Gate.CX (3*(m+1) + 1) flag)
+            (Gate.applyNat (maSubConstG (m+2) cst) f))) = _
+  rw [maSubConstG_applyNat m cst f, maAddConstG_applyNat m cst _]
+  rfl
+
+/-! ## §8 ★★★★★★ `maModAddConst` — THE ROW
+
+Two statements, so `s₁` and `s₂` both sit at `G-2`; `G = 26` serves the 24 each needs.  The flag
+index the `.prog` writes is `3*bits + 5`, and the legacy picks `adder_n_qubits (bits + 1)` — the
+`_eq` below is the pin that those are the SAME wire, by `rfl`. -/
+
+def maModAddConstG (bits N cst : Nat) : Gate :=
+  Gate.seq (maModAddDirtyG bits N cst (3*bits + 5))
+    (maFlagUncomputeG bits cst (3*bits + 5))
+
+/-- ⚠ THE FLAG WIRE IS THE SAME WIRE — the `.prog` says `3*bits + 5`, the legacy says
+`adder_n_qubits (bits + 1)`.  A row that did not pin this would be about a different circuit. -/
+theorem ma_flag_idx_eq (bits : Nat) : 3*bits + 5 = adder_n_qubits (bits + 1) := rfl
+
+theorem maModAddConst_lower (dim bits N cst : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt maGadgets [] 26 env
+        (Circ.call "maModAddConst" [GExpr.lit bits, GExpr.lit N, GExpr.lit cst]
+          MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (gateCom dim (maModAddConstG bits N cst)) := by
+  rw [FormalRV.QParam.elab_call_idM (genv := maGadgets) (aenv := []) (f := 25) (env := env)
+        (n := "maModAddConst") rfl
+        [GExpr.lit bits, GExpr.lit N, GExpr.lit cst] rfl]
+  exact toBaseCom_seq [] venv 0 _ _ _ _
+    (maModAddDirty_lower dim bits N cst (3*bits + 5) env venv)
+    (maFlagUncompute_lower dim bits cst (3*bits + 5) env venv)
+
+/-- ★★★★★★ **THE PARSE OF `maModAddConst` HAS `modAddConstGate`'S ACTION.**
+`modAddConstGate bits N c = dirtyFlag ⨾ flagUncompute` at flag `adder_n_qubits (bits+1)`
+(`Def.lean:309`), which `ma_flag_idx_eq` identifies with the `.prog`'s `3*bits + 5`. -/
+theorem maModAddConstG_applyNat (m N cst : Nat) (f : BasisFn) :
+    Gate.applyNat (maModAddConstG (m+1) N cst) f
+      = Gate.applyNat (modAddConstGate (m+1) N cst) f := by
+  show Gate.applyNat (maFlagUncomputeG (m+1) cst (3*(m+1) + 5))
+        (Gate.applyNat (maModAddDirtyG (m+1) N cst (3*(m+1) + 5)) f) = _
+  rw [maModAddDirtyG_applyNat m N cst _ f, maFlagUncomputeG_applyNat m cst _ _]
+  rfl
 
 end FormalRV.QParamSpec.CorpusArithModularAdder
