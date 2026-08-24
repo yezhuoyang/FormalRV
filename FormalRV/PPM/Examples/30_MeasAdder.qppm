@@ -1057,7 +1057,7 @@ spec gidneyMeasLastRev:
 
 spec gidneyMeasInteriorRev:
   ∀ x < 2^(3*i+5) .
-  requires   1 ≤ i  ∧  3*i + 5 ≤ dim  ∧  cb + 1 ≤ dim
+  requires   1 ≤ i  ∧  3*i + 5 ≤ dim  ∧  cb + 1 ≤ dim  ∧  3*i + 5 ≤ cb
   resource   { meas: 31, frame: 41, magicT: 0, synthEps: 0 }
 
 spec gidneyMeasFirstRev:

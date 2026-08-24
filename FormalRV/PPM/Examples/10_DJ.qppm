@@ -431,9 +431,9 @@ gadget deferMz(a, w):
     frame X q[a]
   frame X q[a]
 
-gadget mz(q0):
-  measure Z q[q0] -> c[0]
-  when c[0]:
+gadget mz(q0, cb):
+  measure Z q[q0] -> c[cb]
+  when c[cb]:
     frame X q[q0]
 
 gadget gadgetPaper(d, a, n, cb):
@@ -660,11 +660,11 @@ spec deferMz:
   resource   { meas: 12, frame: 16, magicT: 0, synthEps: 0 }
 
 spec mz:
-  requires   q0 < dim  ∧  0 < phaseDen
+  requires   q0 < dim  ∧  0 < phaseDen  ∧  cb + 1 ≤ dim  ∧  q0 + 1 ≤ cb
   assumes    {{ (cos(theta) * |0⟩_q[q0])
   + ((ω(phaseNum, phaseDen) * sin(theta)) * |1⟩_q[q0]) }}
   ensures    {{ |0⟩_q[q0] }}
-  outcomes   Pr[ c[0] = 0 ] = (cos(theta))^2  ∧  Pr[ c[0] = 1 ] = (sin(theta))^2
+  outcomes   Pr[ c[cb] = 0 ] = (cos(theta))^2  ∧  Pr[ c[cb] = 1 ] = (sin(theta))^2
   resource   { meas: 1, frame: 1, magicT: 0, synthEps: 0 }
 
 spec gadgetPaper:

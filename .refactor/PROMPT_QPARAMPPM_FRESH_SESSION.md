@@ -52,21 +52,25 @@ is unchanged and still correct; §2(b)'s leaf table now needs a fifth row,
 `prepMagic .yState a ↦ H a ⨾ S a`, and the `frameC` row is dead in practice since nothing emits
 one any more.
 
-**3b. Thread `alloc`'s discipline through `toCirc`** — a fresh-slot counter plus a `cmap` from
-`CSite` to allocated record wire, exactly as `Descent/CoherentPPM.lean`'s `alloc` already does for
-the ground rail. Until this exists, `toCircChecked` refuses 213 of 227 units and no agreement
-theorem over the corpus can be stated, let alone proved.
-⚠ **LOOPS ARE THE HARD PART, and they are the whole job.** `toCirc` KEEPS a `forRange` rather than
-unrolling it, so every trip needs a DISTINCT slot — the index must be an expression in the binder,
-`base + (v - lo)*width + j`. A loop body whose slot ignores its binder is exactly
-`Parser.Err.recOriginLoopInvariant`, which `checkFile` already refuses on the `c` register and
-nothing checks on `m`. ★ Adding that `Err` for the `m` register is probably the right first move:
-it makes the emitter refuse what the semantics cannot represent.
+**3b.** ✅ **DONE** (`6e4840c6`) — `toCircFresh` allocates the slots. Every site gets a distinct
+slot and every LOOP TRIP its own block, so the index is an expression in the binder:
+`mBase + base + (v - lo)·w + j`. Sound reach back to **199/227**.
+* ⚠ Only `m` is freshened; the source `c` records are single-assigned by construction.
+* ⚠ Three places drop bindings rather than guess (leaving a loop, leaving an `.ite`, an unbound
+  site) — each REFUSES rather than resolving a `when` to a wire that may never have been written.
+* ★ VERIFIED by unrolling the produced circuit (`scripts/CheckFreshSlotsDisjoint.lean`):
+  **1118 record writes into 1118 distinct slots**, against 1428-into-30 before. The self-test
+  distinguishes a binder-free slot from a binder-indexed one, and the three LIBRARY files are
+  labelled VACUOUS rather than counted as passes.
+* ⚠ STILL A CALLER OBLIGATION, uncheckable inside the arrow: data qubits, `ancBase`, `measAnc` and
+  the `mBase` band must be pairwise disjoint.
 
-**4. Then the agreement theorem.** ⚠⚠ THE ONE THING TO CARRY INTO IT: the arrow is validated LEAF
-BY LEAF, and that is not the same as the composite being right. Nothing yet proves that the
-measurement gadget `injectT` emits for an `H` acts as `H` on the data wires — that is the
-H-teleportation identity, and it is the first real theorem this rail can state once 3b lands.
+**4. ← START HERE: the agreement theorem.** ⚠⚠ THE ONE THING TO CARRY INTO IT: the arrow is
+validated LEAF BY LEAF, and that is not the same as the composite being right. Nothing yet proves
+that the measurement gadget `injectT` emits for an `H` acts as `H` on the data wires — that is the
+H-teleportation identity, and it is the first real theorem this rail can now state.
+★ Start from `10_DJ`: it is magic-free (`dj_program_prepares_no_magic`), its program translates,
+and its 54 record writes are all distinct.
 
 ---
 
@@ -250,15 +254,13 @@ stale-olean memory first.
    * **REFUSAL CENSUS, measured over all 227 units** (`scripts/CheckPPMToCircCoverage.lean`):
      `rot 0`, `frameC 0`, `cczState 0`, `ppmRot 13`, `call 316`. `call` is structural — `toBaseCom`
      refuses one too; `ppmRot` is PHYSICAL and must stay refused (no exact Clifford+T form exists).
-   * ⚠⚠⚠ **199/227 units translate SYNTACTICALLY; only 14/227 translate SOUNDLY** (`da9b801d`).
-     `recOf` sends `m[k]` to the FIXED wire `mBase + k`, and `Circ.toBaseCom` writes a record as an
+   * ★ **CALL `toCircFresh`** (step 3b below), which allocates the `m` slots. **199/227 units, and
+     sound.** ⚠ Plain `toCirc` does NOT freshen: it reached the same 199 while only **14** were
+     sound, because `recOf` sends `m[k]` to a FIXED wire and `Circ.toBaseCom` writes a record as an
      XOR into a slot presumed `|0⟩` — its own docstring says a slot must be written at most once.
-     The corpus writes **1428 `m` slots into 30 distinct ones** (`10_DJ` ×27, `20_Grover` ×161).
-     ★ NEITHER the corpus NOR the parametric layer is at fault: `alloc` gives every measurement a
-     FRESH ground slot and `cmap` resolves a `.cond` to the most recent binding, so the *name* is
-     reused and the *storage* is not. **`alloc` freshens; `toCirc` does not.** `toCircChecked`
-     refuses rather than lying. ⚠ I first reported 199 as if it were correctness — do not repeat
-     that; the census now prints both columns.
+     The corpus wrote **1428 `m` slots into 30 distinct ones** (`10_DJ` ×27, `20_Grover` ×161).
+     ⚠⚠ I reported that 199 as if reach were correctness. It was not. The census now prints both
+     columns so the two can never be confused again — **do not repeat that mistake.**
 4. **Then prove the corpus.** Start with DJ (magic-free: `dj_program_prepares_no_magic`), then
    Grover, then GE2021/Gidney.
    ⚠ **THE CEILING IS 128, NOT 217**: only 128 units have BOTH an `assumes` and an `ensures`, and
