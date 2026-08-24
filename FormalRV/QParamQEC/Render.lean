@@ -561,11 +561,44 @@ def renderFile (f : QecFile) : String :=
   let res := if f.claims.isEmpty then [] else ["", resourceLine f.claims]
   String.intercalate "\n" (hdr ++ codes ++ prog ++ res) ++ "\n"
 
+/-! ## §9. ★ GADGET BLOCKS — what a LIBRARY is made of.
+
+Four of the fourteen `.qppm` artifacts have no `program` block at all: `01_primer`, `cuccaro`,
+`gidney`, `modmult`.  They are libraries, they exist to be called, and `QParamPPM/File.lean:404`
+admits them for exactly that reason.  A `.qppm` library that could not compile to a `.qec` library
+would leave four of the fourteen with nothing to compile TO — which is how they came to be reported
+as `OK nodes=1` for a program that does not exist. -/
+
+/-- `gadget nm(a, b):` followed by its body, indented. -/
+def gadgetBlock (D : QecDecl) (nm : String) (formals : List String) (body : QECProg) : List String :=
+  ("gadget " ++ nm ++ "(" ++ String.intercalate ", " formals ++ "):")
+    :: emit 2 (itemsOf D body)
+
+/-- **A LIBRARY.**  Header, `codes:`, then one `gadget` block per definition — and NO `program`
+section, because there is no program.
+
+⚠⚠ **THE BODIES STILL INLINE THEIR OWN CALLS.**  `QECProg` has no `call` constructor, so a gadget
+that calls another gadget has the callee's body spliced in under one-trip binders (`callProg`).
+The NAMED blocks are real and the file is a library; what is not yet true is that a call INSIDE one
+survives as a call.  That is owner ruling 1b and it is open — see `.refactor/PROMPT_QEC_LANGUAGE.md`
+§2.  Recorded here rather than left for a reader to discover from the line count. -/
+def renderLibrary (f : QecFile) (gs : List (String × List String × QECProg)) : String :=
+  let hdr :=
+    (if f.params.isEmpty then [] else ["params  " ++ String.intercalate ", " f.params])
+      ++ f.points.map witnessLine
+  let hdr := if hdr.isEmpty then [] else hdr ++ [""]
+  let codes :=
+    if f.decl.families.isEmpty then []
+    else ("codes:" :: f.decl.families.map (fun fam => "  " ++ familyLine fam)) ++ [""]
+  let blocks := gs.flatMap (fun g => gadgetBlock f.decl g.1 g.2.1 g.2.2 ++ [""])
+  let res := if f.claims.isEmpty then [] else [resourceLine f.claims]
+  String.intercalate "\n" (hdr ++ codes ++ blocks ++ res) ++ "\n"
+
 end FormalRV.QParamQEC.Render
 
 namespace FormalRV.QParamQEC
 
 -- ★ The printer is reachable as `QParamQEC.renderFile`, beside the reader it inverts.
-export Render (renderFile)
+export Render (renderFile renderLibrary)
 
 end FormalRV.QParamQEC

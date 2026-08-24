@@ -1435,8 +1435,15 @@ def parseQecSource (src : String) : Except String QecSource :=
   | .ok S =>
     if S.fams.isEmpty then
       .error "no `codes:` section — a .qec file must declare its code blocks"
-    else if !S.hasProg then
-      .error "no `program[q: E, c: E, anc: E]:` section"
+    -- ★★ A FILE WITH NO `program` BLOCK IS A **LIBRARY**, legal exactly when it defines gadgets.
+    -- This is `QParamPPM/File.lean:404`'s rule, and it is the same rule because it is about the
+    -- same four files: `01_primer`, `cuccaro`, `gidney` and `modmult` have no top-level program in
+    -- either language — they exist to be CALLED.  A `.qppm` library that could not compile to a
+    -- `.qec` library would make the two languages disagree about what a file IS.
+    -- ⚠ The emptiness check is KEPT, not dropped: a file with neither a program NOR a gadget is
+    --   still nothing at all, and that is the case this refusal was really guarding.
+    else if !S.hasProg && S.gads.isEmpty then
+      .error "no `program[q: E, c: E, anc: E]:` section and no `gadget` blocks — the file defines nothing"
     -- ★★ C9.  A parametric file whose checks were never evaluated anywhere states nothing at all.
     else if !S.params.isEmpty && S.pts.isEmpty then
       .error "`params` is declared but no `witness` point is — every arithmetic check would be vacuous"

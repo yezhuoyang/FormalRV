@@ -1,14 +1,25 @@
 /-
   scripts/EmitQecFromQppm
   ───────────────────────
-  **THE COMPILER: `.qppm` → `.qec` TEXT.**
+  **THE COMPILER: `.qppm` → `.qec` TEXT.  ALL FOURTEEN ARTIFACTS.**
 
   ⚠ This is a COMPILER, not a printer for a hand-built Lean term.  The distinction is the owner's
   rule — *"you should directly write .qec file, and only parse it by Lean; .qec file is the first
-  class citizen"* — and it is respected here: the SOURCE is `FormalRV/PPM/Examples/*.qppm`, the
-  OUTPUT is `.qec` text, and no `.qec` is ever a print of a Lean program someone typed.
+  class citizen"* — and it is respected here: the SOURCE is a `.qppm`, the OUTPUT is `.qec` text,
+  and no `.qec` is ever a print of a Lean program someone typed.
 
   ★ The emitted text is the artifact.  `qec_def` then binds it, and the obligation is that parse.
+
+  ## ★★ THE JOB LIST IS ALL FOURTEEN, AND A REFUSAL IS AN OUTCOME
+
+  It used to be FIVE — the five that happened to lower.  The nine others were not listed, so the
+  compiler could not fail on them and its output looked complete.  A job list that contains only
+  the jobs that work is a report about itself.  Every `.qppm` in the corpus is listed here; each
+  one lands in exactly one of:
+
+    PROGRAM   a `program` block, lowered, written
+    LIBRARY   no `program` block — its GADGETS are written, as `gadget nm(formals):` blocks
+    REFUSED   the lowering said no, and the reason is printed in full
 
   ⚠ WHAT IS NOT PARAMETRIC HERE, AND WHY.  `BlockFamily.count : Nat` — a code-block COUNT is a
   numeral in the declaration type, so the `codes:` line is emitted at a chosen parameter point even
@@ -28,32 +39,62 @@ open FormalRV.QParamQEC FormalRV.QParamPPM FormalRV.QEC FormalRV.QEC.Kernel
 
 /-- source path, output name, and the parameter point the `codes:` line is sized at. -/
 def jobs : List (String × String × List (String × Nat)) :=
-  [ ("FormalRV/PPM/Examples/10_DJ.qppm",        "10_DJ",        [("n", 4), ("a", 5), ("rec", 1)])
+  [ ("FormalRV/PPM/Examples/01_primer.qppm",    "01_primer",    [("n", 2)])
+  , ("FormalRV/PPM/Examples/10_DJ.qppm",        "10_DJ",        [("n", 4), ("a", 5), ("rec", 1)])
   , ("FormalRV/PPM/Examples/20_Grover.qppm",    "20_Grover",    [("n", 4), ("k", 2), ("s", 1), ("anc", 1), ("rec", 1)])
   , ("FormalRV/PPM/Examples/30_MeasAdder.qppm", "30_MeasAdder", [("n", 2)])
+  , ("FormalRV/PPM/Examples/40_Lookup.qppm",    "40_Lookup",    [("n", 4), ("d", 2)])
   , ("FormalRV/PPM/Examples/ex_DJ.qppm",        "ex_DJ",        [("n", 4), ("a", 5), ("rec", 1)])
-  , ("FormalRV/PPM/Examples/ex_MeasAdder.qppm", "ex_MeasAdder", [("n", 2)]) ]
+  , ("FormalRV/PPM/Examples/ex_Grover.qppm",    "ex_Grover",    [("n", 4), ("k", 2), ("s", 1), ("anc", 1), ("rec", 1)])
+  , ("FormalRV/PPM/Examples/ex_Lookup.qppm",    "ex_Lookup",    [("n", 4), ("d", 2)])
+  , ("FormalRV/PPM/Examples/ex_MeasAdder.qppm", "ex_MeasAdder", [("n", 2)])
+  , ("FormalRV/PPM/Examples/cuccaro.qppm",      "cuccaro",      [("n", 3)])
+  , ("FormalRV/PPM/Examples/gidney.qppm",       "gidney",       [("n", 3)])
+  , ("FormalRV/PPM/Examples/modmult.qppm",      "modmult",      [("n", 3)])
+  , ("FormalRV/Audit/GidneyEkera2021/60_GE2021.qppm",  "60_GE2021",     [("n", 4)])
+  , ("FormalRV/Audit/Gidney2025/70_Gidney2025.qppm",   "70_Gidney2025", [("n", 4)]) ]
 
 def main : IO Unit := do
+  let mut prog := 0
+  let mut lib := 0
+  let mut refused := 0
   for (src, nm, pt) in jobs do
     let txt ← FormalRV.QParamSpec.Core.SourceLoad.loadProg src
     match Parser.parseFile txt with
-    | .error e => IO.println s!"{nm}: PARSE FAILED: {e}"
+    | .error e => IO.println s!"{nm}: PARSE FAILED: {e.take 120}"; refused := refused + 1
     | .ok f =>
-      match lowerBody f.gadgets 3 f.prog with
-      | .error e => IO.println s!"{nm}: REFUSED: {e}"
-      | .ok prog =>
-        match ofGExpr f.qubits, ofGExpr f.cwidth with
-        | .ok qE, .ok cE =>
-          let env : String → Nat := fun v => ((pt.find? (fun p => p.1 == v)).map Prod.snd).getD 0
-          let width := qE.eval env
-          let fam : BlockFamily :=
-            ⟨"Q", width, Codes.Surface.rotatedSurface 3, 1⟩
-          let qf : File.QecFile :=
-            { params := f.params, points := [pt], decl := ⟨[fam]⟩
-            , qubits := qE, cbits := cE, anc := .lit 0, prog := prog, claims := [] }
-          let out := renderFile qf
-          IO.FS.writeFile s!"FormalRV/QEC/Exercises/{nm}.qec" out
-          IO.println s!"{nm}: WROTE nodes={QECProg.nodes prog}, q-width={width}"
-        | .error e, _ => IO.println s!"{nm}: q-width REFUSED: {e}"
-        | _, .error e => IO.println s!"{nm}: c-width REFUSED: {e}"
+      match ofGExpr f.qubits, ofGExpr f.cwidth with
+      | .error e, _ => IO.println s!"{nm}: q-width REFUSED: {e.take 120}"; refused := refused + 1
+      | _, .error e => IO.println s!"{nm}: c-width REFUSED: {e.take 120}"; refused := refused + 1
+      | .ok qE, .ok cE =>
+        let env : String → Nat := fun v => ((pt.find? (fun p => p.1 == v)).map Prod.snd).getD 0
+        -- ★ A library declares no program, so its qubit width is whatever its gadgets address.
+        --   `max 1` keeps the `codes:` line from declaring ZERO patches, which the reader refuses.
+        let width := Nat.max (qE.eval env) 1
+        let fam : BlockFamily := ⟨"Q", width, Codes.Surface.rotatedSurface 3, 1⟩
+        let base : File.QecFile :=
+          { params := f.params, points := [pt], decl := ⟨[fam]⟩
+          , qubits := qE, cbits := cE, anc := .lit 0, prog := .skip, claims := [] }
+        if f.prog matches .nop then
+          -- ── LIBRARY ────────────────────────────────────────────────────────────────────────
+          match lowerEnvOf (LowerCtx.ofDistance 3) f.gadgets with
+          | .error e => IO.println s!"{nm}: LIBRARY, gadgets REFUSED: {e.take 120}"
+                        refused := refused + 1
+          | .ok lg =>
+            let gs := lg.map (fun e => (e.1, e.2.1, e.2.2.1))
+            let out := renderLibrary base gs
+            IO.FS.writeFile s!"FormalRV/QEC/Exercises/{nm}.qec" out
+            let ns := gs.foldl (fun a g => a + QECProg.nodes g.2.2) 0
+            IO.println s!"{nm}: LIBRARY  {gs.length} gadget blocks, nodes={ns}, q-width={width}"
+            lib := lib + 1
+        else
+          match lowerBody f.gadgets 3 f.prog with
+          | .error e => IO.println s!"{nm}: REFUSED: {e.take 200}"; refused := refused + 1
+          | .ok p =>
+            let out := renderFile { base with prog := p }
+            IO.FS.writeFile s!"FormalRV/QEC/Exercises/{nm}.qec" out
+            IO.println s!"{nm}: PROGRAM  nodes={QECProg.nodes p}, q-width={width}"
+            prog := prog + 1
+  IO.println ""
+  IO.println s!"--- {prog} programs | {lib} libraries | {refused} refused  =  \
+{prog + lib + refused} / {jobs.length} ---"
