@@ -2380,6 +2380,41 @@ theorem specTriple_of_hband
           simp [Ctx.withVar, Ctx.lookupVar]) hS]
   exact FormalRV.QParam.Ex1.bandMat_on_zeros_norm dim base n hfit
 
+/-! ### §14e ★★★★★★ AN INVOLUTION REPEATED — `H^n` IS `I` OR `H`
+
+`01_primer`'s `hLayerCollapsed` applies `H` to ONE wire `n` times, and its `ensures` is a Σ whose
+coefficients (`hIter`) are exactly that parity case split. The content is `H² = I` and nothing
+else, so it is stated over an arbitrary involution and the `H` instance is two lines. -/
+
+/-- ★★★★★ **A CONSTANT PRODUCT OF AN INVOLUTION COLLAPSES BY PARITY.** -/
+theorem prodAsc_const_involutive {dim : Nat} (M : Square dim) (hM : M * M = 1) :
+    ∀ n, FormalRV.QParamSpec.DJ.prodAsc (fun _ => M) n = if n % 2 = 0 then 1 else M := by
+  intro n
+  induction n with
+  | zero => simp [FormalRV.QParamSpec.DJ.prodAsc]
+  | succ k ih =>
+      rw [FormalRV.QParamSpec.DJ.prodAsc_succ, ih]
+      by_cases hk : k % 2 = 0
+      · rw [if_pos hk, Matrix.mul_one, if_neg (by omega)]
+      · rw [if_neg hk, hM, if_pos (by omega)]
+
+/-- ★ `H` on a wire in range IS an involution. -/
+theorem uc_eval_H_involutive (dim q : Nat) (hq : q < dim) :
+    uc_eval (BaseUCom.H q : BaseUCom dim) * uc_eval (BaseUCom.H q : BaseUCom dim) = 1 := by
+  rw [FormalRV.QParam.Ex1.uc_eval_H_eq_pad, pad_u_mul_pad_u, hMatrix_mul_hMatrix, pad_u_id hq]
+
+/-- ★★★★★★ **`n` `H`s ON ONE WIRE, AS A CONJUGATION.**  The form `specTriple_of_conjugation`
+    consumes: `I` at even `n`, `H` at odd `n`. -/
+theorem c_eval_hRepeat (dim q : Nat) (hq : q < dim) (n : Nat) (ρ : DensityMat dim) :
+    c_eval ((List.range n).foldl
+        (fun acc _ => Com.useq acc (Com.embedU (BaseUCom.H q))) Com.cskip) ρ
+      = (if n % 2 = 0 then 1 else uc_eval (BaseUCom.H q : BaseUCom dim)) * ρ
+        * (if n % 2 = 0 then 1 else uc_eval (BaseUCom.H q : BaseUCom dim))ᴴ := by
+  rw [FormalRV.QParamSpec.DJ.c_eval_foldl_conj
+        (fun _ => Com.embedU (BaseUCom.H q)) (fun _ => uc_eval (BaseUCom.H q))
+        (fun _ _ => rfl) n ρ,
+      prodAsc_const_involutive _ (uc_eval_H_involutive dim q hq) n]
+
 /-- ⚠⚠ **ANTI-VACUITY.**  `cnotCascade_minusAt`'s bounded hypothesis is inhabited AND the sign is
     really `-1` somewhere — a witness at parity `false` would be met by the identity and would not
     exercise the cascade at all.  At `a = 1`, `g 0 = true`, one trip: parity is `true`. -/

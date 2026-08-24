@@ -1187,4 +1187,43 @@ theorem nparH_row_is_satisfiable (de : DefEnv) (F : Nat) :
         hp]
     norm_num
 
+/-! ## §12 ★★★★★★ `hLayerCollapsed` — a Σ with a RELATIVE PHASE
+
+⚠ This is NOT `nparH` again.  `nparH`'s Σ is a UNIFORM superposition over a band and §14d maps it
+onto `Ex1.uniformBand`.  This one is `n` `H`s on ONE wire, and its `ensures` carries `hIter`, whose
+odd branch is `(-1)^(v*b)/√2` — a RELATIVE phase inside the Σ, which the density genuinely sees.
+
+★ The mathematics is `H² = I`: the whole claim is that `H^n` is `I` at even `n` and `H` at odd `n`,
+and `hIter` is exactly that case split written in the `.prog`. -/
+
+qparmspec_def hLayerReq from "FormalRV/QParamSpec/Corpus/Primer/01_primer.prog"
+  for "hLayerCollapsed"
+
+theorem hLayer_binders : hLayerReq.binders = [("v", some (.lit 2))] := rfl
+
+theorem hLayer_assumes : hLayerReq.assumes
+    = some { ket := .w (.ketE (.var "v") (.one .q (.var "base"))) } := rfl
+
+theorem hLayer_ensures : hLayerReq.ensures
+    = some { ket := (Ket.sum "b" (.lit 2)
+        (.smul (.app "hIter" [.var "n", .var "v", .var "b"])
+          (.w (.ketE (.var "b") (.one .q (.var "base")))))) } := rfl
+
+/-- ★★★ **`hLayerCollapsed`'s BODY IS `n` `H`s ON THE SAME WIRE** — note `H(base)`, not
+    `H(base+i)`: the loop binder does not reach the gate. -/
+theorem hLayer_body :
+    (primerGadgets.find? (fun d => d.name == "hLayerCollapsed")).map GadgetDef.body
+      = some (Circ.forRange "i" (.lit 0) (.var "n") (Circ.H (.var "base"))) := rfl
+
+/-- …and it lowers to `n` copies of the SAME `embedU`. -/
+theorem hLayer_lower (dim : Nat) (env : VarEnv) (g off : Nat) :
+    (FormalRV.QParam.elabAt primerGadgets [] (g + 2) env
+        (Circ.forRange "i" (.lit 0) (.var "n") (Circ.H (.var "base")))).toBaseCom [] dim env off
+      = some ((List.range ((GExpr.var "n").eval env [])).foldl
+          (fun acc _ => Com.useq acc
+            (Com.embedU (BaseUCom.H (off + (GExpr.var "base").eval env [])))) Com.cskip) := by
+  rw [FormalRV.QParam.elab_forRange]
+  exact FormalRV.QParamSpec.DJ.lower_unrollAsc_eq (fun k => by
+    rw [FormalRV.QParam.elab_H]; rfl) _
+
 end FormalRV.QParamSpec.CorpusPrimer
