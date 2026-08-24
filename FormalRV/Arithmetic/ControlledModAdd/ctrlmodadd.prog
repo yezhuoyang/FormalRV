@@ -1,0 +1,13 @@
+# ⚠ THIS FOLDER'S ONE `PORT` ROW IS AN INTERFACE, NOT A CIRCUIT.  `impl` (`Generic.lean:93`) is
+# `fun c => I.gate s.bits s.modulus s.addend c.controlIdx` — a projection out of an `(I : Impl)`
+# record, i.e. the contract's abstract slot.  There is no gate to transcribe.
+# What CAN be written, and is what this folder is about, is the BACKEND that discharges the
+# contract.  `maCtrlModAddConst` is that backend, already transcribed in `gidney_modadd.prog`;
+# the Cuccaro backend is `ccCtrlModAddConst` in `cuccaro.prog` and cannot be named here as well,
+# because a file may carry only ONE `use` whose target has header lines (see PROGS.md).
+use ../ModularAdder/gidney_modadd.prog
+
+params  ctlBase
+
+gadget cmaGidneyBackend[q: max((3 * bits) + 5, max(ctl + 1, flag + 1))](bits, N, cst, ctl, flag):
+  maCtrlModAddConst(bits, N, cst, ctl, flag) @ id()

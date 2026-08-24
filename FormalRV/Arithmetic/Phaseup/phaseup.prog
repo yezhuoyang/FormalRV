@@ -1,0 +1,24 @@
+use ../UnaryLookup/unarylookup.prog
+
+params  w1, w2
+
+gadget phPhaseWalkSkeleton[q: dim](d, i, parent):
+  if d != 0:
+    X(1 + (2 * i))
+    CCX(parent, 1 + (2 * i), (2 * i) + 2)
+    X(1 + (2 * i))
+    phPhaseWalkSkeleton(d - 1, i + 1, (2 * i) + 2) @ id()
+    CX(parent, (2 * i) + 2)
+    phPhaseWalkSkeleton(d - 1, i + 1, (2 * i) + 2) @ id()
+    CCX(parent, 1 + (2 * i), (2 * i) + 2)
+
+gadget phOneHotRead[q: dim](w1, w2, base, tOff):
+  ulGrayWalk(w1, w2, 0, 0, 2^w1, base, 1, tOff) @ id()
+
+gadget phPhaseupSkeleton[q: dim](w1, w2, base, tOff):
+  phOneHotRead(w1, w2, base, tOff) @ id()
+  phPhaseWalkSkeleton(w2, 0, 0) @ id()
+  phOneHotRead(w1, w2, base, tOff) @ id()
+
+gadget phPhaseupFullSkeleton[q: dim](w):
+  phPhaseWalkSkeleton(w, 0, 0) @ id()
