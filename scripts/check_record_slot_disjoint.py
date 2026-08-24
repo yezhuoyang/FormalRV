@@ -132,7 +132,7 @@ def read_requires(path):
 
 
 def main():
-    flagged, checked, exempt = [], 0, 0
+    flagged, checked, exempt, nospec = [], 0, 0, []
     print("  unit                      kind     q:                     record base   base BOUNDED vs q:?")
     print("  " + "-" * 104)
     for p in PROGS:
@@ -177,6 +177,17 @@ def main():
                 if ok_here:
                     bounded = True
                     break
+            # ⚠⚠ **"NO SPEC" IS NOT "A FALSE SPEC", AND CONFLATING THEM INFLATED THIS COUNT.**
+            #   `70_Gidney2025.prog` re-declares `gidneyMeas{First,Interior,Last}Rev` as GADGET
+            #   BODIES with no `spec` block of their own (they are among the 21 cross-file
+            #   duplicates `check_prog_no_dup_gadget.py` baselines).  With no `requires` there is
+            #   nothing to omit a conjunct FROM, so refusing them said "this spec is false" about a
+            #   spec that does not exist.  They are reported separately and do NOT set exit 1 —
+            #   their defect is DUPLICATION, and that is another script's job.
+            if not req.strip():
+                nospec.append((rel, name))
+                rows.append((name, kind, (qw or '?')[:21], base[:13], '(no spec)'))
+                continue
             ok = bounded and base != '<literal>'
             rows.append((name, kind, (qw or '?')[:21], base[:13], 'yes' if bounded else 'NO'))
             if not ok:
@@ -188,6 +199,14 @@ def main():
     print()
     print("  measuring units: %d   (programs exempt: %d - `#rec` is substituted with `q:`)"
           % (checked, exempt))
+    if nospec:
+        print()
+        print("  note %d measuring gadget(s) have NO `spec` block, so there is no `requires` to"
+              % len(nospec))
+        print("       constrain -- reported, NOT refused.  Their defect (if any) is DUPLICATION;")
+        print("       see scripts/check_prog_no_dup_gadget.py.")
+        for a, b in nospec:
+            print("       %-22s %s" % (b, a.split('/')[-1]))
     if flagged:
         print()
         print("REFUSED: %d measuring GADGET(s) do not constrain their record base in `requires`."
@@ -198,7 +217,13 @@ def main():
         print("  the ONE syntactic obligation this script decides; a clean line is NOT a proof.")
         for rel, name, qw, base, req in flagged:
             print("       %-22s %-28s q: %-18s base=%s" % (name, rel.split('/')[-1], qw, base))
-            print("         requires: %s" % req)
+            # !! ASCII-FOLD BEFORE PRINTING.  The `requires` text is ECHOED from the .prog, so it
+            #   carries the language's own operators (a logical-and, <=, forall).  On the cp1252
+            #   console this raises UnicodeEncodeError AFTER the table has printed -- a RED run
+            #   then looks like a crash in the tool rather than a refusal.  Third time this trap
+            #   fired here; the fix belongs on every path that echoes source text, not on the
+            #   author remembering.
+            print("         requires: %s" % req.encode("ascii", "replace").decode("ascii"))
         return 1
     print("every measuring gadget names its record base in its own `requires`")
     return 0
