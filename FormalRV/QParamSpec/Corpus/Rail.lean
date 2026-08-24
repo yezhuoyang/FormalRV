@@ -1542,6 +1542,36 @@ theorem ascGate_wellTyped {dim : Nat} (gt : Nat → Gate) (h0 : 0 < dim) :
   | zero => intro _; exact h0
   | succ m ih => intro h; exact ⟨ih (fun k hk => h k (by omega)), h m (by omega)⟩
 
+/-! ### §12b‴ ★★★★★★ **PEELING THE LAST CELL OFF A `downGate`**
+
+★★ WHY THIS IS NEEDED.  `downGate` accumulates into a SEED (`downGate gt (seq seed (gt n)) n`),
+but the legacy descending chains recurse on the SUFFIX INDEX instead —
+`cuccaro_maj_chain_inv (n+1) q = seq (cuccaro_maj_chain_inv n (q+2)) (MAJ_inv q …)`
+(`CuccaroSQIRStyle.lean:65`).  The two are the same tree and the induction cannot see it: the
+legacy's hypothesis is about a SHIFTED CELL MAP, the fold's is about a bigger seed.
+
+★ This lemma is the join: it re-expresses one `downGate` step as *the shifted map, then cell 0*,
+which is exactly the legacy's shape.  Proved by induction on `n` generalising the SEED — with the
+seed fixed the step does not go through, because the recursive call changes it. -/
+theorem downGate_peel (gt : Nat → Gate) :
+    ∀ (n : Nat) (seed : Gate),
+      downGate gt seed (n+1) = Gate.seq (downGate (fun k => gt (k+1)) seed n) (gt 0) := by
+  intro n
+  induction n with
+  | zero => intro seed; rfl
+  | succ m ih =>
+      intro seed
+      show downGate gt (Gate.seq seed (gt (m+1))) (m+1) = _
+      rw [ih (Gate.seq seed (gt (m+1)))]
+      rfl
+
+/-- ⚠⚠ ANTI-VACUITY: the peel COMPUTES on a real three-cell tree, and the two sides are the SAME
+    tree written two ways — not two names for `Gate.I`. -/
+theorem downGate_peel_is_satisfiable :
+    downGate (fun k => Gate.X k) Gate.I 3
+      = Gate.seq (downGate (fun k => Gate.X (k+1)) Gate.I 2) (Gate.X 0) :=
+  downGate_peel (fun k => Gate.X k) 2 Gate.I
+
 theorem downGate_wellTyped {dim : Nat} (gt : Nat → Gate) :
     ∀ (n : Nat) (seed : Gate), Gate.WellTyped dim seed →
       (∀ k, k < n → Gate.WellTyped dim (gt k)) →

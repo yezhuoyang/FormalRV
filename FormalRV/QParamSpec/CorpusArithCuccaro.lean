@@ -624,4 +624,33 @@ theorem ccSubConstReverseOnly_lower (dim bits B N : Nat) (env venv : List (Strin
     (ccUmaChainRev_lower_G dim bits B 0 env venv)
     (ccPrep_lower_G dim bits B (2^bits - N) 0 env venv)
 
+/-! ## §M4 `ccMajChainInv` — the DESCENDING loop, joined to the legacy by §12b‴
+
+⚠⚠ **THE LEGACY RECURSES ON THE SUFFIX, THE FOLD ON THE SEED.**
+`cuccaro_maj_chain_inv (n+1) q = seq (cuccaro_maj_chain_inv n (q+2)) (MAJ_inv q …)` shifts the
+BASE INDEX; `downGate gt seed (n+1) = downGate gt (seq seed (gt n)) n` grows the SEED.  They build
+the same tree and a direct induction cannot see it — the hypotheses are about different things.
+`CorpusRail` §12b‴ `downGate_peel` is the join, and it is why this bridge is six lines. -/
+
+def ccMajInvCellG (B k : Nat) : Gate :=
+  cuccaro_MAJ_inv (B + 2*k) (B + 2*k + 1) (B + 2*k + 2)
+
+theorem cuccaro_maj_chain_inv_eq_downGate : ∀ (n B : Nat),
+    cuccaro_maj_chain_inv n B = downGate (ccMajInvCellG B) Gate.I n := by
+  intro n
+  induction n with
+  | zero => intro _; rfl
+  | succ m ih =>
+      intro B
+      show Gate.seq (cuccaro_maj_chain_inv m (B + 2)) _ = _
+      rw [ih (B + 2), downGate_peel (ccMajInvCellG B) m Gate.I]
+      -- the shifted cell map IS the cell map at the shifted base: `B + 2*(k+1) = (B+2) + 2*k`
+      have hshift : (fun k => ccMajInvCellG B (k+1)) = ccMajInvCellG (B + 2) := by
+        funext k
+        show cuccaro_MAJ_inv (B + 2*(k+1)) _ _ = cuccaro_MAJ_inv ((B+2) + 2*k) _ _
+        congr 1 <;> omega
+      rw [hshift]
+      -- and cell 0 of the map at base `B` is the legacy's own head, `B + 2*0 = B`
+      simp [ccMajInvCellG]
+
 end FormalRV.QParamSpec.CorpusArithCuccaro
