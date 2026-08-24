@@ -197,6 +197,30 @@ in `DJTransport.lean` §9.
 not the last: the primer's `MAJ` in the SAME FILE prepares a `|T⟩`
 (`dj_file_carries_magic_bearing_gadgets`).
 
+### ✅ ALL THREE GADGETS ARE NOW VALIDATED IN QISKIT — `.recycle_design/validate_ppm_clifford_and_magic.py`
+
+State vectors + exact projectors, sharing no code with the stabiliser machinery:
+
+| § | result |
+|---|---|
+| H-teleport, 4 branches × 10 inputs | ✅ **confirms the Lean table** |
+| CNOT, corrections **derived**, 8/8 | ✅ `X on t = (Z_cZ_a) ⊕ (Z_a)`, `Z on c = (X_aX_t)` — XOR-parities, i.e. exactly what `PPMStmt.correct` takes |
+| **T-injection (MAGIC)**, all 4 branches | ✅ `Z_dZ_anc = −1 → S`, `X_anc = −1 → Z`; Born sums to **1.000000** |
+| negative controls | ✅ 25/40 (H) and 24/40 (T) FAIL without corrections |
+
+★★ **§3 CONFIRMS `injectTRot` ON THE NOSE** — `.cond m[0] (.frameC exp=2)` = S, `.cond m[1]
+(.frameP r.axis)` = Z. **The emitter's T-injection is correct.**
+
+⚠⚠ **WHICH MAKES THE CLIFFORD DROP WORSE THAN REPORTED:** that S correction is a `frameC`, so the
+lowering deletes it on the `m[0] = 1` branch — **half of every T-injection**. The defect is not
+confined to compiling H/CX; it breaks the MAGIC path, which is the layer's whole purpose.
+
+⚠ TWO TRAPS PAID FOR: the first version of §3 fixed the ancilla readout to `+1`, testing HALF the
+branches while printing a pass — caught only by its own `Born … (want 1)` line reading `0.5`.
+**Print the normalisation and say what it should be.** And `python3 - <<'PY'` eats `
+` (bit twice,
+once truncating the file) — use Write/Edit for source, as this file already warns.
+
 ⚠ STILL OPEN: the `|H⟩` resource pair has no spelling (`prepMagic` names only `|T⟩`/`|CCZ⟩`) and
 needs ancilla allocation; and **`cnotGadget`'s branches have NOT been tabulated the same way — do
 that first**, the same way, before using it. Every `resource` line will move, which is the point.
