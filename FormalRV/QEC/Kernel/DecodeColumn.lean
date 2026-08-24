@@ -3,7 +3,7 @@
   ────────────────────────────────
   **THE DECODER, AS A SYSTEM CALL — its resource column and its protocol discipline.**
 
-  `Kernel/Syntax.lean` now carries `KStmt.decode (rounds : IdxExpr)`, and `KOp.decode` grounds
+  `Kernel/Syntax.lean` now carries `QECStmt.decode (rounds : IdxExpr)`, and `QECOp.decode` grounds
   it, so the decoder is a node of the program rather than a background service.  That matters
   for three reasons, and this module supplies one column per reason:
 
@@ -44,18 +44,18 @@ open FormalRV.QEC.Kernel
 /-! ## §1. The decoder's resource column. -/
 
 /-- Decoder invocations one statement makes. -/
-def stmtDecodes : KStmt → Nat
+def stmtDecodes : QECStmt → Nat
   | .decode _ => 1
   | _ => 0
 
 /-- Syndrome rounds one statement submits to the decoder. -/
-def stmtDecodeRounds (env : String → Nat) : KStmt → Nat
+def stmtDecodeRounds (env : String → Nat) : QECStmt → Nat
   | .decode r => r.eval env
   | _ => 0
 
 /-- **DECODER INVOCATIONS**, exactly summed over the loop's trip values — the same shape
 `Resource.progCycles` uses, and for the same reason (`LoopSound`'s triangular counterexample). -/
-def progDecodes (env : String → Nat) : KProg → Nat
+def progDecodes (env : String → Nat) : QECProg → Nat
   | .skip => 0
   | .stmt s => stmtDecodes s
   | .seq a b => progDecodes env a + progDecodes env b
@@ -64,7 +64,7 @@ def progDecodes (env : String → Nat) : KProg → Nat
         (fun i => progDecodes (upd env v i) body)
 
 /-- **SYNDROME ROUNDS SUBMITTED**, likewise exact. -/
-def progDecodeRounds (env : String → Nat) : KProg → Nat
+def progDecodeRounds (env : String → Nat) : QECProg → Nat
   | .skip => 0
   | .stmt s => stmtDecodeRounds env s
   | .seq a b => progDecodeRounds env a + progDecodeRounds env b
@@ -79,10 +79,10 @@ LOWER bound on the runtime that the cycle column alone does not see: a program c
 surgery cycles and long in reaction. -/
 
 /-- Cycles spent waiting on the decoder. -/
-def progReaction (reaction : Nat) (env : String → Nat) (p : KProg) : Nat :=
+def progReaction (reaction : Nat) (env : String → Nat) (p : QECProg) : Nat :=
   reaction * progDecodes env p
 
-theorem progReaction_eq (reaction : Nat) (env : String → Nat) (p : KProg) :
+theorem progReaction_eq (reaction : Nat) (env : String → Nat) (p : QECProg) :
     progReaction reaction env p = reaction * progDecodes env p := rfl
 
 /-- **★ REACTION IS A SEPARATE AXIS FROM SURGERY CYCLES.**  A program of one decode and no
@@ -106,7 +106,7 @@ since the last extraction been decoded?* -/
 `none` is a refusal.  The `forRange` arm is CONSERVATIVE: the body must be safe from the
 undecoded state, which is the harder entry, so a loop cannot smuggle a feed-forward past the
 check by relying on a previous trip's decode. -/
-def ffScan : Bool → KProg → Option Bool
+def ffScan : Bool → QECProg → Option Bool
   | d, .skip => some d
   | d, .stmt s =>
       match s with
@@ -124,11 +124,11 @@ def ffScan : Bool → KProg → Option Bool
       | some e => some e
 
 /-- A program is feed-forward safe if the scan accepts it from the undecoded state. -/
-def ffSafe (p : KProg) : Bool := (ffScan false p).isSome
+def ffSafe (p : QECProg) : Bool := (ffScan false p).isSome
 
 /-- **★★ THE VIOLATING PROGRAM IS REFUSED.**  Extract, then feed-forward, with no decode between:
 the conditional reads outcomes whose syndrome has not been processed. -/
-def badFF : KProg :=
+def badFF : QECProg :=
   .seq (.stmt (.extract (.lit 3)))
        (.stmt (.condMerge [.lit 0] [⟨.lit 0, .lit 0, PKind.z⟩] [⟨.lit 1, .lit 0, PKind.z⟩]))
 
@@ -136,7 +136,7 @@ theorem badFF_refused : ffSafe badFF = false := by decide
 
 /-- **★ AND THE CORRECT ONE IS ACCEPTED** — the same program with the decoder call inserted.
 Same shape, same operators; only the syscall differs, so the refusal is attributable to it. -/
-def goodFF : KProg :=
+def goodFF : QECProg :=
   .seq (.stmt (.extract (.lit 3)))
     (.seq (.stmt (.decode (.lit 3)))
       (.stmt (.condMerge [.lit 0] [⟨.lit 0, .lit 0, PKind.z⟩] [⟨.lit 1, .lit 0, PKind.z⟩])))
@@ -146,7 +146,7 @@ theorem goodFF_accepted : ffSafe goodFF = true := by decide
 /-- **★ A LATER EXTRACTION INVALIDATES AN EARLIER DECODE.**  Decode, extract again, then
 feed-forward: refused, because the second round's syndrome is undecoded.  This is the case a
 "has decoded at least once" flag would wrongly accept. -/
-def staleFF : KProg :=
+def staleFF : QECProg :=
   .seq (.stmt (.extract (.lit 3)))
     (.seq (.stmt (.decode (.lit 3)))
       (.seq (.stmt (.extract (.lit 3)))
@@ -156,7 +156,7 @@ theorem staleFF_refused : ffSafe staleFF = false := by decide
 
 /-- **★ THE LOOP ARM IS CONSERVATIVE.**  A body that feeds forward without decoding is refused
 even though a previous trip decoded — because the check does not assume a trip ran before. -/
-def loopFF : KProg :=
+def loopFF : QECProg :=
   .forRange "j" (.lit 0) (.var "k")
     (.seq (.stmt (.extract (.lit 3)))
       (.stmt (.condMerge [.lit 0] [⟨.lit 0, .lit 0, PKind.z⟩] [⟨.lit 1, .lit 0, PKind.z⟩])))
@@ -165,7 +165,7 @@ theorem loopFF_refused : ffSafe loopFF = false := by decide
 
 /-- ...and the loop with the decode inside its body is accepted, at every trip count, because
 the body is checked from the undecoded state. -/
-def loopFFgood : KProg :=
+def loopFFgood : QECProg :=
   .forRange "j" (.lit 0) (.var "k")
     (.seq (.stmt (.extract (.lit 3)))
       (.seq (.stmt (.decode (.lit 3)))

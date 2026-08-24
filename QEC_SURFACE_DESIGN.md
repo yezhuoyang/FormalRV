@@ -16,7 +16,7 @@ refutation changed the design.
   qubits. **NO hardware time anywhere**"*; `:38`: *"Allocation is free (infinite virtual qubits)"*.
 * **System — hardware qubits.** Sites, finite, routed, scheduled in cycles.
 
-⇒ The two layers are **not** merged. The apparent syscall overlap (`KStmt.request` vs
+⇒ The two layers are **not** merged. The apparent syscall overlap (`QECStmt.request` vs
 `SysOpKind.requestAncilla`) is the same word over two different index spaces.
 
 ⚠ **Resource at QEC is nonetheless PHYSICAL.** Virtual index space, physical cost model. The
@@ -175,3 +175,130 @@ with gauge checks `U^B`.
 The gross-code 8-operator system and a cross-code bridge are **paper-only** — no in-tree object to
 evaluate against. The `45`-qubit figure from an earlier draft of Example 3 was never verified and
 is withdrawn. Examples 1, 2, 5 and 6 are evaluated; 4 is checked against proved theorems.
+
+---
+
+# §8 THE LANGUAGE — CONSOLIDATED, AND THE PLAN IS `QEC_LANGUAGE_PLAN.md`
+
+*2026-08-24. §1–§7 designed the `.qec` file as a flat list of surgeries. The language question —
+loops, gadget calls, conditionals, a magic factory — is settled in **`QEC_LANGUAGE_PLAN.md`**, which
+carries the full grammar, all 26 parse conditions, the Lean edit list in dependency order, the
+fourteen example files with their complete text, and a nine-item WHAT STAYS UNCHECKED. This section
+records only the two decisions a reader of §1–§7 needs, and the one that was got WRONG first.*
+
+## 8.1 THE ONE DECISION: the reader must stop returning a LIST
+
+`Parser.parseProgram` returns `List QECStmt` (`QParamQEC/ParserProgram.lean:91`) and `qec_def` binds
+`QecBody := List QECStmt` (`QParamQEC/FromQec.lean:48`). **That single choice is what costs the
+layer everything else.**
+
+One layer down, `QECProg` — `skip | stmt | seq | forRange v lo hi body`
+(`QEC/Kernel/Syntax.lean:241`) — **already exists with its whole parametric resource column proved**:
+`progCycles` `:144`, `progSyscalls` `:153`, `progMerges` `:162`, `progPPMs` `:172`, `progAllocs`
+`:183`, `progFrees` `:192`, `progMagic` `:211`, `progSyscallLatency` `:202`, `progPeakTiles` `:238`
+(a `maxOver`), `progFactoryTiles` `:220`, plus `progChecks` (`Gadgets.lean:64`), `progDecodes` /
+`progDecodeRounds` (`DecodeColumn.lean:58` `:67`) and `progHeldTiles` / `progTransientTiles`
+(`Semantics/SpaceColumn.lean:55` `:70`). The loop laws are proved with their guard exhibited:
+`progCycles_forRange_uniform` `:298` over `sumOver_uniform` `:290`, against
+`triangular_exact_vs_naive` `:343`, which shows the exact walk = 3 where `trips × body@0` = 0.
+
+⇒ **Nothing here invents a resource model. It connects a surface to one that is built.**
+
+## 8.2 ⚠ THE CORRECTION: **ZERO** NEW CONSTRUCTORS, NOT THREE
+
+**An earlier draft of this section said `QECProg` must gain `cond`, `ite` and `call`, mirroring
+`PPMSymN`. That was wrong, and it is worth recording why, because the mirror argument is seductive.**
+
+Two things refute it:
+
+1. **The blast radius is not churn, it is VACUITY.** 28 exhaustive matchers and 5 structural
+   theorems would need new arms — but `ShorD25.Column` (`ShorD25.lean:359`) is a *structure* with
+   fields `val`, `seq_add` and `loop_exact` and **nothing else**. A new `QECProg` arm leaves every
+   `Column` instance in the tree **silently unconstrained on that arm**: the abstraction that makes
+   the cost columns uniform is exactly what stops a new constructor from being forced to have a
+   cost. A constructor no `Column` law mentions is a node that can cost anything.
+2. **All three are already expressible**, using only arithmetic `IdxExpr.eval` has had since it was
+   written:
+   * **`call`** — nested one-trip `forRange`s. `sumOver s 1 f = f s` (`sumOver_zero` is `rfl` at
+     `Resource.lean:281`), so `C.val env (.forRange p a (a+1) b) = C.val (upd env p (a.eval env)) b`.
+     **The cost of a call IS the cost of the body with the formals bound** — no inliner, no fuel, no
+     `substE`, and nothing that can silently return `[]`. Arguments are snapshotted in an outer
+     layer of `#`-binders so capture is *structurally* impossible, not merely commented against.
+   * **`if`** — a `forRange` with a 0/1 bound. `IdxExpr.sub` is `Nat` monus
+     (`Parametric/Syntax.lean:58`), so `ltI x y = 1 - (1 - (y - x))` and `eqI x y = 1 - ((x-y)+(y-x))`
+     are Iverson brackets in the existing algebra. `cost(if g: A) = g * cost(A)`, **exact**, not a
+     ceiling. `if/else` is the pair `g` and `1-g`, which sum to 1.
+   * **`when`** — `QECStmt.condMerge` **already exists** (`Syntax.lean:183`) and
+     `Resource.stmtMerges` has always had its arm ("a `condMerge` opens exactly ONE seam"). There
+     was never a missing node; there was a missing *production*.
+
+⚠ The `#`-prefixed binder is unwritable by construction: `#` opens a comment and `clean` strips it,
+so no source line can name it and no user index can capture it — the same device as `.qppm`'s
+`idxVar = "#i"`.
+
+## 8.3 THE OTHER DECISION THAT MATTERS HERE: `alloc` HAS TWO FORMS
+
+`alloc anc[lo,hi)` — the existing flat line — is unchanged and still emits **no** `QECStmt`.
+`alloc anc[lo,hi):` **with a trailing colon and a block** is new, and emits `.alloc` … body … `.free`.
+
+⇒ **The whole change is additive.** Examples 01–09 stay byte-identical, `cnotQec_length = 10` and
+`cnotQec_shape` still hold by `rfl`, and `#guard (costOf djBody).allocs == 0`
+(`QParamSpecQEC/Pins.lean:48`) still holds. The scoped form is what finally makes `allocs` a column
+that can read something other than 0.
+
+## 8.4 ⚠ FOUR MEASURED DEFECTS THIS EXPOSES — none of them the language
+
+1. **The QEC spec layer is outside the build graph.** `FormalRV/QEC.lean` imports neither
+   `QParamSpecQEC.Spec`/`Pins` nor `QEC/Exercises/Corpus.lean`. Until `lake build FormalRV` reaches
+   `Pins.lean`, **the entire `.qec` resource obligation is a document.** This is STEP 0 of the plan
+   and comes before any grammar work.
+2. **`merges` means two different things.** `QParamSpecQEC.Spec.stmtCost` prices a `mergeBatch` at
+   `tgts.length`; `Resource.stmtMerges` prices it at `1` and `Resource.stmtPPMs` at `tgts.length`.
+   The plan ships **both** columns and re-baselines `merges` to mean *seams*, which is what the
+   routing monitor and `Audit` already use.
+3. **`magic` discards its own count.** `stmtCost` counts the *statement*, not the `IdxExpr`, so
+   `60_GE2021.qec`'s 378 separate `x1` lines and a single `syscall magic |T> x378` score the SAME.
+   The corpus reads correctly only because the emitter hard-wires `x1`. Two columns —
+   `magicDraws` and `magicStates` — separate them.
+4. **Only 5 of `QECStmt`'s 11 arms have a production.** `request`, `release`, `alloc`, `free`,
+   `condMerge` and `mergeBatch` are unreachable from the surface, so every shipped `.qec` merges
+   without ever requesting a corridor. Example 22 is the file that takes it to 11.
+
+## 8.5 THE EXAMPLE CURRICULUM — 14 files, 10 … 23
+
+Full text in `QEC_LANGUAGE_PLAN.md` §4. 01–09 are untouched.
+
+| file | the ONE thing it changes |
+|---|---|
+| `10_memory_parametric` | 01's round count becomes a parameter — and `extracts` reads 1 at both points, because **a statement tally cannot see a parameter** |
+| `11_memory_loop` | one `r`-round extraction becomes `r` one-round extractions; `QECProg.nodes` = 4 at `r = 2` and at `r = 2²⁰` |
+| `12_loop_seam` | the body opens and closes a seam; `ancTiles` scales, `peakTiles` does not |
+| `13_gadget_call` | the body becomes a named gadget |
+| `14_gadget_in_a_loop` | the call moves inside the loop — the shape every generated `.qec` should have had |
+| `15_if_guard` | the call is guarded |
+| `16_if_else` | an `else:` arm |
+| `17_triangular` | the inner bound is the outer index — where `trips × body` prices the program at ZERO |
+| `18_when_parity` | the seam's operator is chosen at run time (`condMerge`); `merges: 1`, not 2 |
+| `19_merge_batch` | one seam, two products — the first file where `merges` and `ppms` differ |
+| `20_factory_magic` | magic from a declared bank; `factoryTiles` does not scale with the loop |
+| `21_magic_batched` | `x1` in a loop becomes `x(2*n)` at once — `magicDraws` 1, `magicStates` 6 and 10 |
+| `22_corridor` | the corridor is requested and handed back; **all 11 `QECStmt` arms now have a production** |
+| `23_wrong_resource_control` | ⭐ **must be RED** — identical to 11 but for one number |
+
+⭐ 23 is the file that makes the other thirteen mean something. 01–09 carry no `resource` block at
+all, so `specQECCostOK` is **vacuously true** on all nine; `resourceKeysPresent` is what makes that
+visible, and no file here may be called checked without it.
+
+## 8.6 WHAT STAYS UNCHECKED
+
+Nine items, in `QEC_LANGUAGE_PLAN.md` §6. The three a reader of §1–§7 must carry forward:
+
+* **Arithmetic checks under loops are EVALUATION at the declared witness points**, which is
+  `O(trips)`. A `.qec` at RSA parameters is structurally checked only at toy points. Two distinct
+  points are a parse condition; that blunts it, it does not remove it.
+* **Ancilla widths are still declared, never derived.** `mergeWt`/`mergeAncData`/`mergeAncCheck` are
+  proved and still have no non-pin consumer, and two conventions (`w−1` hand-written,
+  `(operands−1) × 29` generated) coexist in one corpus with nothing comparing either to a model.
+* **"Any `.qppm` compiles" is FALSE on two named axes.** `GExpr.idx` (array-valued parameters) has
+  no `IdxExpr` image, and `GPred.testBit` does not transport until Milestone B. The translation
+  refuses both **by name** rather than approximating.

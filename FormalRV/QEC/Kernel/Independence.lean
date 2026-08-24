@@ -63,12 +63,12 @@ def rA : RegionE := (.cells [(.lit 0, .lit 0)])
 def rB : RegionE := (.cells [(.lit 0, .lit 2)])
 
 /-- Bring a patch online at `rA`. -/
-def allocA : KProg := .stmt (.alloc rA)
+def allocA : QECProg := .stmt (.alloc rA)
 /-- Bring a patch online at `rB` — same size, different place. -/
-def allocB : KProg := .stmt (.alloc rB)
+def allocB : QECProg := .stmt (.alloc rB)
 
 /-- Allocate a patch and immediately retire it.  Net effect on the machine: none. -/
-def allocFree : KProg := .seq (.stmt (.alloc rA)) (.stmt .free)
+def allocFree : QECProg := .seq (.stmt (.alloc rA)) (.stmt .free)
 
 /-- The environment is irrelevant to every witness; all bounds are literals. -/
 def e0 : String → Nat := fun _ => 0
@@ -110,7 +110,7 @@ Consequence for the pipeline: a resource verification, however complete, can nev
 re-interpreted as a correctness verification.  They answer different questions about one AST. -/
 theorem resource_does_not_determine_execution :
     ¬ ∃ F : Nat × Nat × Nat → Option Kern,
-        ∀ (p : KProg) (env : String → Nat),
+        ∀ (p : QECProg) (env : String → Nat),
           exec tinyBoard env p emptyKern
             = F (progCycles env p, progPeakTiles env p, progSyscalls env p) := by
   rintro ⟨F, hF⟩
@@ -127,11 +127,11 @@ it started (`free` is `live.tail`), so the semantics cannot distinguish it from 
 TILE DEMAND is not zero, and a machine providing zero tiles could not run it. -/
 
 theorem allocFree_exec : exec tinyBoard e0 allocFree emptyKern = some emptyKern := rfl
-theorem skip_exec : exec tinyBoard e0 KProg.skip emptyKern = some emptyKern := rfl
+theorem skip_exec : exec tinyBoard e0 QECProg.skip emptyKern = some emptyKern := rfl
 
 /-- **★ THE SAME EXECUTION.**  `allocFree` and `skip` both leave the machine untouched. -/
 theorem allocFree_executes_as_skip :
-    exec tinyBoard e0 allocFree emptyKern = exec tinyBoard e0 KProg.skip emptyKern := by
+    exec tinyBoard e0 allocFree emptyKern = exec tinyBoard e0 QECProg.skip emptyKern := by
   rw [allocFree_exec, skip_exec]
 
 /-- ...and it really does run — this is not two refusals being equal. -/
@@ -140,7 +140,7 @@ theorem allocFree_runs : (exec tinyBoard e0 allocFree emptyKern).isSome = true :
 
 /-- **★ BUT NOT THE SAME COST.**  `allocFree` occupies a tile while it runs; `skip` never does. -/
 theorem allocFree_costs_more_than_skip :
-    progPeakTiles e0 allocFree = 1 ∧ progPeakTiles e0 KProg.skip = 0 := by
+    progPeakTiles e0 allocFree = 1 ∧ progPeakTiles e0 QECProg.skip = 0 := by
   refine ⟨rfl, rfl⟩
 
 /-- **★★ THERE IS NO FUNCTION FROM THE EXECUTED STATE TO THE PEAK TILE DEMAND.**
@@ -151,11 +151,11 @@ region and end where it began.  So a correctness proof — however strong — ne
 bound, and the resource column is not redundant. -/
 theorem execution_does_not_determine_resource :
     ¬ ∃ G : Option Kern → Nat,
-        ∀ (p : KProg) (env : String → Nat),
+        ∀ (p : QECProg) (env : String → Nat),
           progPeakTiles env p = G (exec tinyBoard env p emptyKern) := by
   rintro ⟨G, hG⟩
   have h1 := hG allocFree e0
-  have h2 := hG KProg.skip e0
+  have h2 := hG QECProg.skip e0
   rw [allocFree_executes_as_skip] at h1
   obtain ⟨ha, hs⟩ := allocFree_costs_more_than_skip
   rw [ha] at h1
@@ -169,12 +169,12 @@ kind is invisible to a final-state semantics once it is undone. -/
 
 /-- Two programs, same final state, different syscall counts: `request … release` is a no-op on the
 machine and two system calls on the ledger. -/
-def reqRel : KProg := .seq (.stmt (.request rB)) (.stmt .release)
+def reqRel : QECProg := .seq (.stmt (.request rB)) (.stmt .release)
 
 theorem reqRel_exec : exec tinyBoard e0 reqRel emptyKern = some emptyKern := rfl
 
 theorem reqRel_executes_as_skip :
-    exec tinyBoard e0 reqRel emptyKern = exec tinyBoard e0 KProg.skip emptyKern := by
+    exec tinyBoard e0 reqRel emptyKern = exec tinyBoard e0 QECProg.skip emptyKern := by
   rw [reqRel_exec, skip_exec]
 
 /-- **★ TWO SYSCALLS, INVISIBLE TO THE SEMANTICS.**  The system calls happened; the final state does
@@ -182,8 +182,8 @@ not record them.  This is why the syscall column had to be a walk over the PROGR
 `request`/`release` being AST nodes is load-bearing rather than cosmetic. -/
 theorem syscalls_invisible_to_execution :
     progSyscalls e0 reqRel = 2
-    ∧ progSyscalls e0 KProg.skip = 0
-    ∧ exec tinyBoard e0 reqRel emptyKern = exec tinyBoard e0 KProg.skip emptyKern := by
+    ∧ progSyscalls e0 QECProg.skip = 0
+    ∧ exec tinyBoard e0 reqRel emptyKern = exec tinyBoard e0 QECProg.skip emptyKern := by
   refine ⟨rfl, rfl, reqRel_executes_as_skip⟩
 
 /-! ## §5. ★ AND THEY ARE BOTH NON-TRIVIAL.
@@ -192,7 +192,7 @@ Two independent columns are worthless if either is constant.  §5 pins that neit
 
 /-- The resource column separates programs. -/
 theorem resource_is_not_constant :
-    progPeakTiles e0 allocFree ≠ progPeakTiles e0 KProg.skip := by
+    progPeakTiles e0 allocFree ≠ progPeakTiles e0 QECProg.skip := by
   obtain ⟨ha, hs⟩ := allocFree_costs_more_than_skip
   rw [ha, hs]; omega
 
@@ -206,11 +206,11 @@ precise sense in which resource verification and correctness verification are in
 activities over one frozen program. -/
 theorem columns_are_independent :
     (¬ ∃ F : Nat × Nat × Nat → Option Kern,
-        ∀ (p : KProg) (env : String → Nat),
+        ∀ (p : QECProg) (env : String → Nat),
           exec tinyBoard env p emptyKern
             = F (progCycles env p, progPeakTiles env p, progSyscalls env p))
     ∧ (¬ ∃ G : Option Kern → Nat,
-        ∀ (p : KProg) (env : String → Nat),
+        ∀ (p : QECProg) (env : String → Nat),
           progPeakTiles env p = G (exec tinyBoard env p emptyKern)) :=
   ⟨resource_does_not_determine_execution, execution_does_not_determine_resource⟩
 

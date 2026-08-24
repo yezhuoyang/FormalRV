@@ -56,7 +56,7 @@ def parityOf (outs : Outcomes) (env : String → Nat) (sel : List IdxExpr) : Boo
 
 /-- **THE RESOLVED TARGET.**  For a plain merge it is the declared product; for a `condMerge` it is
 whichever branch the parity selects.  Non-merge statements measure nothing. -/
-def resolveTarget (outs : Outcomes) (env : String → Nat) : KStmt → LTarget
+def resolveTarget (outs : Outcomes) (env : String → Nat) : QECStmt → LTarget
   | .mergeOp tgt => tgt
   | .condMerge sel tT tE => if parityOf outs env sel then tT else tE
   -- A batch's PRODUCT.  ⚠ NOT the batch's full semantics: a batch measures its members

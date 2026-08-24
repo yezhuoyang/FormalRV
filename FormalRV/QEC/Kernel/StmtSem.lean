@@ -4,7 +4,7 @@
   **SEMANTIC LAYER, STEP 5 — THE OPERATOR AN AST STATEMENT MEASURES.**
 
   Steps 1–4 built a Pauli algebra over `GTarget`.  That is an algebra, not yet a semantics OF THE
-  PROGRAM: nothing so far attached an operator to a `KStmt`.  This module does, and the attachment
+  PROGRAM: nothing so far attached an operator to a `QECStmt`.  This module does, and the attachment
   is the obvious one — `Adaptive.resolveTarget` names the operator, `LPauli.groundTarget` grounds
   its indices:
 
@@ -49,11 +49,11 @@ open FormalRV.QEC.Kernel.Adaptive
 
 /-- **THE STATEMENT'S MEASURED OPERATOR**, ground.  `resolveTarget` picks the branch for a
 `condMerge`; `groundTarget` resolves the symbolic indices. -/
-def stmtOperator (outs : Outcomes) (env : String → Nat) (st : KStmt) : GTarget :=
+def stmtOperator (outs : Outcomes) (env : String → Nat) (st : QECStmt) : GTarget :=
   groundTarget env (resolveTarget outs env st)
 
 /-- Do two statements' measured operators commute? -/
-def stmtsCommute (outs : Outcomes) (env : String → Nat) (a b : KStmt) : Bool :=
+def stmtsCommute (outs : Outcomes) (env : String → Nat) (a b : QECStmt) : Bool :=
   LPauli.commutes (stmtOperator outs env a) (stmtOperator outs env b)
 
 /-! ## §2. ★★ THE SYSTEM CALLS MEASURE NOTHING.
@@ -78,13 +78,13 @@ theorem empty_commutes (t : GTarget) : LPauli.commutes [] t = true := rfl
 /-- **★★ SO THE SYSTEM CALLS COMMUTE WITH EVERY LOGICAL OPERATOR.**  A `request` or `release` can be
 placed anywhere in a schedule without changing what is measured — which is exactly what it means for
 the routing layer to be semantically transparent. -/
-theorem syscalls_are_transparent (outs : Outcomes) (env : String → Nat) (st : KStmt) :
+theorem syscalls_are_transparent (outs : Outcomes) (env : String → Nat) (st : QECStmt) :
     stmtsCommute outs env (.request (.cells [(.lit 0, .lit 1)])) st = true
       ∧ stmtsCommute outs env .release st = true := by
   refine ⟨?_, ?_⟩ <;> exact empty_commutes _
 
 /-- ...and so are the remaining non-logical statements. -/
-theorem extraction_and_split_are_transparent (outs : Outcomes) (env : String → Nat) (st : KStmt)
+theorem extraction_and_split_are_transparent (outs : Outcomes) (env : String → Nat) (st : QECStmt)
     (r : IdxExpr) :
     stmtsCommute outs env (.extract r) st = true
       ∧ stmtsCommute outs env .split st = true := by
@@ -129,8 +129,8 @@ theorem mergeOp_operator_is_outcome_free (outs : Outcomes) (env : String → Nat
     stmtOperator outs env (.mergeOp tgt) = groundTarget env tgt := rfl
 
 /-- The lattice-surgery CNOT's two statements, as they appear in a compiled program. -/
-def cnotZZ : KStmt := .mergeOp [⟨.lit 0, .lit 0, PKind.z⟩, ⟨.lit 1, .lit 0, PKind.z⟩]
-def cnotXX : KStmt := .mergeOp [⟨.lit 1, .lit 0, PKind.x⟩, ⟨.lit 2, .lit 0, PKind.x⟩]
+def cnotZZ : QECStmt := .mergeOp [⟨.lit 0, .lit 0, PKind.z⟩, ⟨.lit 1, .lit 0, PKind.z⟩]
+def cnotXX : QECStmt := .mergeOp [⟨.lit 1, .lit 0, PKind.x⟩, ⟨.lit 2, .lit 0, PKind.x⟩]
 
 /-- **★★ THE COMPILED CNOT'S TWO STATEMENTS ANTICOMMUTE.**  Stated about the AST, not about bare
 operators — so the ordering constraint is a property of the PROGRAM. -/
@@ -182,7 +182,7 @@ theorem multi_logical_survives_grounding :
 /-! ## §5. ★ SCHEDULING AT THE STATEMENT LEVEL. -/
 
 /-- Every pair of statements in the list has commuting operators. -/
-def scheduleCommutes (outs : Outcomes) (env : String → Nat) : List KStmt → Bool
+def scheduleCommutes (outs : Outcomes) (env : String → Nat) : List QECStmt → Bool
   | [] => true
   | st :: rest => rest.all (fun u => stmtsCommute outs env st u)
       && scheduleCommutes outs env rest

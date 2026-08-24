@@ -14,7 +14,7 @@
       compileK flatLayout (.lit 27) (ShorIndexed.toffoliAt …)
 
   — one Toffoli of the indexed parametric Vanilla Shor program, pushed through the real compiler into
-  real `KProg` text: eight `|T⟩` draws, eight corridor requests, eight seams, eight `27`-round
+  real `QECProg` text: eight `|T⟩` draws, eight corridor requests, eight seams, eight `27`-round
   extractions, eight releases, eight decodes.  The costs are read by the ordinary resource walks, not
   by a hand-written formula.  So a sensitivity result here is a statement about the circuit the
   compiler emits, not about arithmetic we chose.
@@ -50,7 +50,7 @@ open FormalRV.QEC.Kernel.DeviceContract
 /-! ## §1. The subject: one compiled Toffoli of the indexed Shor program. -/
 
 /-- One Toffoli of `ShorIndexed`, compiled at `d = 27` through the real compiler. -/
-def tof : KProg :=
+def tof : QECProg :=
   Compile.compileK ShorD25.flatLayout (.lit 27)
     (ShorIndexed.toffoliAt (.lit 0) (.lit 1) (.lit 2))
 
@@ -61,7 +61,7 @@ def e : String → Nat := fun s => if s = "R" then 8 else if s = "N" then 4 else
 /-! ### ★ WHAT THE COMPILER ACTUALLY EMITTED — read by the ordinary walks. -/
 
 /-- **★★ EIGHT SEAMS, EIGHT MAGIC STATES, THIRTY-TWO SYSCALLS, 216 EXTRACTION CYCLES.**  Not
-asserted — computed by `Resource`'s walks from the emitted `KProg`. -/
+asserted — computed by `Resource`'s walks from the emitted `QECProg`. -/
 theorem tof_columns :
     progMerges e tof = 8
       ∧ progMagic e tof = 8

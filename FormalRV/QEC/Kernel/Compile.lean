@@ -4,7 +4,7 @@
   **THE PPM/LOGICAL PROGRAM COMPILES INTO THE SYSTEM AST — WITH NO GAPS AND NO BLOCKS.**
 
   `Parametric/Syntax.lean`'s `QecProgS` is the parametric program at the PPM/logical level.
-  `Kernel/Syntax.lean`'s `KProg` is the parametric program at the system level.  This module is the
+  `Kernel/Syntax.lean`'s `QECProg` is the parametric program at the system level.  This module is the
   map between them, and proves the two properties that must hold before any semantic work begins:
 
       NO GAPS    every source constructor compiles; nothing silently becomes `skip`   §3
@@ -59,7 +59,7 @@ structure Layout where
 /-! ## §2. The compiler. -/
 
 /-- **ONE SURGERY**, as system-level program text: syscall, merge, `d` rounds, split, syscall. -/
-def surgeryBlock (L : Layout) (d : IdxExpr) (ax : PKind) (ws : List IdxExpr) : KProg :=
+def surgeryBlock (L : Layout) (d : IdxExpr) (ax : PKind) (ws : List IdxExpr) : QECProg :=
   .seq (.stmt (.request (L.corridor ws)))
     (.seq (.stmt (.merge ax ws))
       (.seq (.stmt (.extract d))
@@ -69,7 +69,7 @@ def surgeryBlock (L : Layout) (d : IdxExpr) (ax : PKind) (ws : List IdxExpr) : K
 /-- **ONE `T` GATE**: draw a system-supplied `|T⟩`, then teleport through it.  The magic state is a
 SYSCALL, so its factory time and qubits are charged; the `S` correction is a Clifford tracked in the
 frame and is free. -/
-def tBlock (L : Layout) (d : IdxExpr) (q m : IdxExpr) : KProg :=
+def tBlock (L : Layout) (d : IdxExpr) (q m : IdxExpr) : QECProg :=
   .seq (.stmt (.magic .tState (.lit 1))) (surgeryBlock L d PKind.z [q, m])
 
 /-- A source `LogicalOp` as a logical Pauli product: one factor per wire, logical qubit 0, one
@@ -78,7 +78,7 @@ def opTarget (op : LogicalOp) : LTarget := op.wires.map (fun p => ⟨p, .lit 0, 
 
 /-- **ONE ADAPTIVE SURGERY** — selective destruction.  The corridor spans the UNION of both
 branches' patches, since the outcome is unknown when the request is issued. -/
-def surgeryBlockCond (L : Layout) (d : IdxExpr) (sel : List IdxExpr) (tT tE : LTarget) : KProg :=
+def surgeryBlockCond (L : Layout) (d : IdxExpr) (sel : List IdxExpr) (tT tE : LTarget) : QECProg :=
   .seq (.stmt (.request (L.corridor (LTarget.patches tT ++ LTarget.patches tE))))
     (.seq (.stmt (.condMerge sel tT tE))
       (.seq (.stmt (.extract d))
@@ -87,7 +87,7 @@ def surgeryBlockCond (L : Layout) (d : IdxExpr) (sel : List IdxExpr) (tT tE : LT
 
 /-- **THE PER-STATEMENT COMPILER.**  All six `QecStmtS` constructors dispatch separately; the two
 classical ones emit no surgery, which is correct rather than a gap (§3 proves the distinction). -/
-def compileStmt (L : Layout) (d : IdxExpr) : QecStmtS → KProg
+def compileStmt (L : Layout) (d : IdxExpr) : QecStmtS → QECProg
   | .meas _ op => surgeryBlock L d op.axis op.wires
   | .measSel _ sel opT opE => surgeryBlockCond L d sel (opTarget opT) (opTarget opE)
   | .magicT q m => tBlock L d q m
@@ -106,7 +106,7 @@ def compileStmt (L : Layout) (d : IdxExpr) : QecStmtS → KProg
 
 /-- **THE COMPILER.**  Structure-preserving: `seq ↦ seq`, `forRange ↦ forRange` with the SAME loop
 variable and the SAME symbolic bounds. -/
-def compileK (L : Layout) (d : IdxExpr) : QecProgS → KProg
+def compileK (L : Layout) (d : IdxExpr) : QecProgS → QECProg
   | .skip => .skip
   | .stmt s => compileStmt L d s
   | .seq a b => .seq (compileK L d a) (compileK L d b)
@@ -142,7 +142,7 @@ theorem else_branch_is_not_discarded (L : Layout) (d dst : IdxExpr) (sel : List 
 /-- **★ A SURGERY BLOCK IS NEVER `skip`.** -/
 theorem surgeryBlock_ne_skip (L : Layout) (d : IdxExpr) (ax : PKind) (ws : List IdxExpr) :
     surgeryBlock L d ax ws ≠ .skip := by
-  intro h; exact KProg.noConfusion h
+  intro h; exact QECProg.noConfusion h
 
 /-- **★★ NO QUANTUM STATEMENT IS DROPPED.**  Each of the four quantum constructors compiles to a
 program that is not `skip`.  A hole in the dispatch would show up here. -/
@@ -153,9 +153,9 @@ theorem no_quantum_statement_is_dropped (L : Layout) (d : IdxExpr) :
     ∧ (∀ a b c mA mB mC, compileStmt L d (.magicCCZ a b c mA mB mC) ≠ .skip) := by
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro dst op; exact surgeryBlock_ne_skip _ _ _ _
-  · intro dst sel oT oE h; exact KProg.noConfusion h
-  · intro q m h; exact KProg.noConfusion h
-  · intro a b c mA mB mC h; exact KProg.noConfusion h
+  · intro dst sel oT oE h; exact QECProg.noConfusion h
+  · intro q m h; exact QECProg.noConfusion h
+  · intro a b c mA mB mC h; exact QECProg.noConfusion h
 
 /-- **★ AND THE CLASSICAL ONES EMIT NOTHING — deliberately.**  A Pauli-frame update is classical
 bookkeeping; charging it surgery would inflate every figure. -/
@@ -213,7 +213,7 @@ theorem compileStmt_cycle_count (L : Layout) (d : IdxExpr) (env : String → Nat
       = Resource.progMerges env (compileStmt L d s) * d.eval env := by
   cases s <;>
     simp [compileStmt, surgeryBlock, surgeryBlockCond, tBlock, Resource.progCycles,
-          Resource.stmtCycles, Resource.progMerges, Resource.stmtMerges, KStmt.merge] <;>
+          Resource.stmtCycles, Resource.progMerges, Resource.stmtMerges, QECStmt.merge] <;>
     omega
 
 /-! ## §4. ★ STRUCTURE PRESERVATION.
@@ -232,19 +232,19 @@ program that prints in a few hundred lines still does after compilation, at ever
 compiler that unrolled a loop would blow this bound. -/
 theorem compiled_nodes_bounded (L : Layout) (d : IdxExpr) : ∀ (p : QecProgS),
     (compileK L d p).nodes ≤ 128 * p.nodes
-  | .skip => by simp [compileK, KProg.nodes, QecProgS.nodes]
+  | .skip => by simp [compileK, QECProg.nodes, QecProgS.nodes]
   | .stmt s => by
       cases s <;>
-        simp [compileK, compileStmt, surgeryBlock, surgeryBlockCond, tBlock, KStmt.merge,
-              KProg.nodes, QecProgS.nodes]
+        simp [compileK, compileStmt, surgeryBlock, surgeryBlockCond, tBlock, QECStmt.merge,
+              QECProg.nodes, QecProgS.nodes]
   | .seq a b => by
       have ha := compiled_nodes_bounded L d a
       have hb := compiled_nodes_bounded L d b
-      simp only [compileK, KProg.nodes, QecProgS.nodes]
+      simp only [compileK, QECProg.nodes, QecProgS.nodes]
       omega
   | .forRange v lo hi b => by
       have hb := compiled_nodes_bounded L d b
-      simp only [compileK, KProg.nodes, QecProgS.nodes]
+      simp only [compileK, QECProg.nodes, QecProgS.nodes]
       omega
 
 /-! ## §5. ★★ NO BLOCKS — the compiled program RUNS.
@@ -301,8 +301,8 @@ theorem surgeryBlock_runs (M : Device) (L : Layout) (dE : IdxExpr) (env : String
       have g5 : canRelease ⟨live, some G, false, cyc + dE.eval env⟩ = true := by
         simp [canRelease]
       have hmp : LTarget.patches (ws.map (fun p => (⟨p, .lit 0, ax⟩ : LFactor))) = ws :=
-        KStmt.merge_patches ax ws
-      simp only [surgeryBlock, exec, evalStmt, KStmt.merge, hmp, step, g1, g2, g3, g5,
+        QECStmt.merge_patches ax ws
+      simp only [surgeryBlock, exec, evalStmt, QECStmt.merge, hmp, step, g1, g2, g3, g5,
                  if_true, ← hG, ← hps]
 
 /-- **★★ NO BLOCKS FOR THE ADAPTIVE PATH TOO.**  The same guarantee for `condMerge`: given a

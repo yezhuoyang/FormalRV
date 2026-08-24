@@ -4,7 +4,7 @@
   **VANILLA SHOR, PARAMETRIC, COMPILED TO DISTANCE-25 LATTICE SURGERY.**
 
   Everything built so far meets here: the parametric PPM program is written as a `QecProgS`, pushed
-  through `Compile.compileK` into the system-level `KProg`, checked for syscall discipline, and
+  through `Compile.compileK` into the system-level `QECProg`, checked for syscall discipline, and
   audited — all at `d = 25`, at `n = 1024`, without a loop ever being entered.
 
   ⚠ **`n = 1024` IS RSA-1024, NOT RSA-2048.**  Earlier revisions of this header and of §5 said
@@ -34,7 +34,7 @@
   * **Structure and counts** — proved.  Seams, cycles and syscalls follow from the loop structure by
     the uniformity shortcut, except the IQFT, whose triangular nest is summed EXACTLY (§4).
   * **Physical qubits** — NOT a physical estimate, and the reason is STRONGER than "placeholder
-    layout".  `Compile.compileStmt` emits no `KStmt.alloc` on ANY arm — only `request`/`merge`/
+    layout".  `Compile.compileStmt` emits no `QECStmt.alloc` on ANY arm — only `request`/`merge`/
     `extract`/`split`/`release`/`decode`/`magic`.  Since `Resource.stmtTiles` scores tiles only for
     `alloc` and `request`, the tile peak of every compiled program is the routing corridor plus the
     factory bank, and **the data register is not in the tile count at all — no choice of `Layout`
@@ -106,7 +106,7 @@ figure about THIS layout. -/
 def flatLayout : Layout := { name := "placeholder(1 tile)", corridor := fun _ => (.cells [(.lit 0, .lit 1)]) }
 
 /-- **THE COMPILED PROGRAM AT `d = 25`.** -/
-def shorKProg : KProg := compileK flatLayout (.lit 25) vanillaShor
+def shorKProg : QECProg := compileK flatLayout (.lit 25) vanillaShor
 
 /-- **★ THE PRINTED PROGRAM IS BOUNDED**, independently of `R`, `A`, `T` — the parametricity test.
 `compiled_nodes_bounded` gives the general fact; this is it at the Shor program. -/
@@ -358,14 +358,14 @@ three-line instantiation differing only in its per-Toffoli and per-rotation cons
 /-- A resource column: additive over `seq`, and an exact per-trip sum on a loop.  Every one of the
 six walks satisfies this by `rfl`, which is why one induction serves them all. -/
 structure Column where
-  val : (String → Nat) → KProg → Nat
+  val : (String → Nat) → QECProg → Nat
   seq_add : ∀ env a b, val env (.seq a b) = val env a + val env b
   loop_exact : ∀ env v lo hi b, val env (.forRange v lo hi b)
     = sumOver (lo.eval env) (hi.eval env - lo.eval env) (fun i => val (upd env v i) b)
 
 /-- A uniform body collapses the sum to a product — the `O(syntax)` shortcut, derived once. -/
 theorem Column.loop_uniform (C : Column) (env : String → Nat) (v : String) (lo hi : IdxExpr)
-    (b : KProg) (c : Nat) (h : ∀ i, C.val (upd env v i) b = c) :
+    (b : QECProg) (c : Nat) (h : ∀ i, C.val (upd env v i) b = c) :
     C.val env (.forRange v lo hi b) = (hi.eval env - lo.eval env) * c := by
   rw [C.loop_exact]; exact sumOver_uniform _ c h _ _
 
@@ -459,7 +459,7 @@ def colLatency : Column :=
 theorem toffoli_checks_const (env : String → Nat) :
     colChecks.val env (compileK flatLayout (.lit 25) toffoli) = 249800 := by
   simp only [colChecks, toffoli, compileK, Compile.compileStmt, Compile.tBlock,
-             Compile.surgeryBlock, KStmt.merge, Gadgets.progChecks_seq,
+             Compile.surgeryBlock, QECStmt.merge, Gadgets.progChecks_seq,
              Gadgets.progChecks_extract, Gadgets.progChecks_request, Gadgets.progChecks_release,
              Gadgets.progChecks_split, Gadgets.progChecks_decode, Gadgets.progChecks_magic,
              Gadgets.progChecks_mergeOp, IdxExpr.eval]
@@ -468,7 +468,7 @@ theorem toffoli_checks_const (env : String → Nat) :
 theorem rotation_checks_const (env : String → Nat) :
     colChecks.val env (compileK flatLayout (.lit 25) rotation) = 62450 := by
   simp only [colChecks, rotation, compileK, Compile.compileStmt, Compile.tBlock,
-             Compile.surgeryBlock, Compile.surgeryBlockCond, KStmt.merge, Gadgets.progChecks_seq,
+             Compile.surgeryBlock, Compile.surgeryBlockCond, QECStmt.merge, Gadgets.progChecks_seq,
              Gadgets.progChecks_extract, Gadgets.progChecks_request, Gadgets.progChecks_release,
              Gadgets.progChecks_split, Gadgets.progChecks_decode, Gadgets.progChecks_magic,
              Gadgets.progChecks_mergeOp, Gadgets.progChecks_condMerge, IdxExpr.eval]
@@ -492,10 +492,10 @@ theorem shor_latency (R A T : Nat) :
       = 2 * (R * (A * (T * 376))) + 84 * R * R :=
   shor_column colLatency 376 84
     (fun _ => by simp [colLatency, toffoli, compileK, Compile.compileStmt, Compile.tBlock,
-                       Compile.surgeryBlock, KStmt.merge, Resource.stmtSyscallLatency,
+                       Compile.surgeryBlock, QECStmt.merge, Resource.stmtSyscallLatency,
                        Resource.demoSyscalls, IdxExpr.eval])
     (fun _ => by simp [colLatency, rotation, compileK, Compile.compileStmt, Compile.tBlock,
-                       Compile.surgeryBlock, Compile.surgeryBlockCond, KStmt.merge,
+                       Compile.surgeryBlock, Compile.surgeryBlockCond, QECStmt.merge,
                        Resource.stmtSyscallLatency, Resource.demoSyscalls, IdxExpr.eval])
     R A T
 

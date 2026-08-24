@@ -61,7 +61,7 @@ def flagsOf (s : Kern) : SysState := ⟨s.grant.isSome, s.merging⟩
 
 /-- **THE PER-STATEMENT DISCIPLINE.**  `none` is a violation.  Every arm mirrors the kernel guard
 that governs the same statement, with the geometry dropped. -/
-def stmtScan : KStmt → SysState → Option SysState
+def stmtScan : QECStmt → SysState → Option SysState
   | .alloc _, σ => some σ
   | .free, σ => if σ.merging then none else some σ
   | .request _, σ => if σ.held then none else some ⟨true, σ.merging⟩
@@ -76,7 +76,7 @@ def stmtScan : KStmt → SysState → Option SysState
 
 /-- **THE PROGRAM SCAN.**  ★ The `forRange` arm is the whole design: a loop is well-disciplined iff
 its body returns the state it received.  No trip count appears, so the check is `O(syntax)`. -/
-def syscallScan : KProg → SysState → Option SysState
+def syscallScan : QECProg → SysState → Option SysState
   | .skip, σ => some σ
   | .stmt s, σ => stmtScan s σ
   | .seq a b, σ => match syscallScan a σ with
@@ -88,7 +88,7 @@ def syscallScan : KProg → SysState → Option SysState
       | some τ => if τ = σ then some σ else none
 
 /-- **THE TOP-LEVEL CHECK.**  Start and end with nothing held and no seam open. -/
-def syscallOK (p : KProg) : Bool :=
+def syscallOK (p : QECProg) : Bool :=
   syscallScan p ⟨false, false⟩ = some ⟨false, false⟩
 
 /-! ## §2. ★ THE KERNEL'S GUARDS IMPLY THE DISCIPLINE'S.
@@ -97,7 +97,7 @@ Per statement: if the reference monitor admitted the operation, the static scan 
 predicts the resulting flags.  The kernel is strictly stronger — it also checks geometry — so this
 direction, and only this direction, holds. -/
 
-theorem stmtScan_of_step (M : Device) (env : String → Nat) (st : KStmt) (s t : Kern)
+theorem stmtScan_of_step (M : Device) (env : String → Nat) (st : QECStmt) (s t : Kern)
     (h : step M s (evalStmt env st) = some t) :
     stmtScan st (flagsOf s) = some (flagsOf t) := by
   cases st with
@@ -179,7 +179,7 @@ Structural induction on the AST.  The loop case is where the balance condition e
 body returns the state it was given, so ANY number of trips returns it too. -/
 
 /-- A balanced body leaves the flags where it found them, at every trip count. -/
-theorem iterate_preserves_flags (M : Device) (env : String → Nat) (v : String) (body : KProg)
+theorem iterate_preserves_flags (M : Device) (env : String → Nat) (v : String) (body : QECProg)
     (σ : SysState)
     (hbody : ∀ (e : String → Nat) (s t : Kern),
       flagsOf s = σ → exec M e body s = some t → flagsOf t = σ) :
@@ -198,7 +198,7 @@ theorem iterate_preserves_flags (M : Device) (env : String → Nat) (v : String)
 /-- **★★ THE SCAN IS SOUND.**  If the static check accepts `p` from `σ` and predicts `τ`, then any
 execution of `p` from a state with flags `σ` ends with flags `τ`.  Proved for every program — loops
 of any bounds, nested to any depth. -/
-theorem exec_follows_scan (M : Device) : ∀ (p : KProg) (env : String → Nat) (σ τ : SysState)
+theorem exec_follows_scan (M : Device) : ∀ (p : QECProg) (env : String → Nat) (σ τ : SysState)
     (s t : Kern), syscallScan p σ = some τ → flagsOf s = σ →
     exec M env p s = some t → flagsOf t = τ
   | .skip, _, σ, τ, s, t, hsc, hs, h => by
@@ -249,7 +249,7 @@ The corollary the refinement theorem needed and did not have. -/
 
 /-- **★★ A DISCIPLINED PROGRAM RETURNS EVERY CORRIDOR IT TAKES.**  This discharges
 `Refinement.kernel_refines_protocol`'s two hypotheses instead of assuming them. -/
-theorem no_leak (M : Device) (env : String → Nat) (p : KProg) (s t : Kern)
+theorem no_leak (M : Device) (env : String → Nat) (p : QECProg) (s t : Kern)
     (hok : syscallOK p = true) (hs : flagsOf s = ⟨false, false⟩)
     (h : exec M env p s = some t) : t.grant = none ∧ t.merging = false := by
   have hsc : syscallScan p ⟨false, false⟩ = some ⟨false, false⟩ := by
@@ -270,8 +270,8 @@ theorem emptyKern_flags : flagsOf emptyKern = ⟨false, false⟩ := rfl
 A body that requests without releasing is accepted by the kernel on its first trip and refused on
 its second.  The static check rejects it outright, without knowing the trip count. -/
 
-def leakyBody : KProg := .stmt (.request (.cells [(.lit 0, .lit 1)]))
-def leakyLoop : KProg := .forRange "j" (.lit 0) (.var "k") leakyBody
+def leakyBody : QECProg := .stmt (.request (.cells [(.lit 0, .lit 1)]))
+def leakyLoop : QECProg := .forRange "j" (.lit 0) (.var "k") leakyBody
 
 /-- **★★ THE STATIC CHECK REJECTS THE LEAKY LOOP.**  Its body maps `held := false` to
 `held := true`, so it is not balanced. -/
@@ -285,9 +285,9 @@ theorem leaky_loop_deadlocks_on_second_trip :
   refine ⟨by decide, by decide⟩
 
 /-- **★ THE BALANCED VERSION IS ACCEPTED.**  Without this the check could be rejecting everything. -/
-def goodBody : KProg :=
+def goodBody : QECProg :=
   .seq (.stmt (.request (.cells [(.lit 0, .lit 1)])))
-    (.seq (.stmt (KStmt.merge PKind.z [.lit 0, .lit 1]))
+    (.seq (.stmt (QECStmt.merge PKind.z [.lit 0, .lit 1]))
       (.seq (.stmt (.extract (.lit 3)))
         (.seq (.stmt .split) (.stmt .release))))
 
@@ -296,7 +296,7 @@ theorem good_loop_is_accepted :
 
 /-- **★ AND THE ADAPTIVE BODY IS ACCEPTED TOO** — `condMerge` obeys the same discipline as
 `mergeOp`, so selective destruction does not escape the syscall check. -/
-def adaptiveBody : KProg :=
+def adaptiveBody : QECProg :=
   .seq (.stmt (.request (.cells [(.lit 0, .lit 1)])))
     (.seq (.stmt (.condMerge [.var "j"] [⟨.lit 0, .lit 0, PKind.z⟩] [⟨.lit 1, .lit 0, PKind.x⟩]))
       (.seq (.stmt (.extract (.lit 3)))
@@ -309,17 +309,17 @@ theorem adaptive_loop_is_accepted :
 
 /-- A merge with no outstanding request — the syscall was forgotten. -/
 theorem rejects_merge_without_request :
-    syscallOK (.stmt (KStmt.merge PKind.z [.lit 0, .lit 1])) = false := by decide
+    syscallOK (.stmt (QECStmt.merge PKind.z [.lit 0, .lit 1])) = false := by decide
 
 /-- A seam opened and never closed. -/
 theorem rejects_dangling_seam :
     syscallOK (.seq (.stmt (.request (.cells [(.lit 0, .lit 1)])))
-                (.stmt (KStmt.merge PKind.z [.lit 0, .lit 1]))) = false := by decide
+                (.stmt (QECStmt.merge PKind.z [.lit 0, .lit 1]))) = false := by decide
 
 /-- A corridor released while a seam is still open. -/
 theorem rejects_release_while_merging :
     syscallOK (.seq (.stmt (.request (.cells [(.lit 0, .lit 1)])))
-                (.seq (.stmt (KStmt.merge PKind.z [.lit 0, .lit 1])) (.stmt .release)))
+                (.seq (.stmt (QECStmt.merge PKind.z [.lit 0, .lit 1])) (.stmt .release)))
       = false := by decide
 
 /-- Two corridors requested at once — the single-grant restriction, enforced. -/

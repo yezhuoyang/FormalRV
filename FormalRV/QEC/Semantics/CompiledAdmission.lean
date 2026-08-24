@@ -5,7 +5,7 @@
 
   `ProgramAdmission.workloadOfProg` joined three of `admit`'s four columns to the AST and left the
   fourth — `peakChecksPerRound` — as a bare `Nat` parameter, so the decoder-bandwidth axis was
-  still hand-fed.  And its subject was a hand-written `KProg`, which no compiler produces and which
+  still hand-fed.  And its subject was a hand-written `QECProg`, which no compiler produces and which
   the kernel's own syscall discipline REFUSES (`SyscallInsertion.protectedRound` puts `extract`
   before any seam is open, and `Syscall.stmtScan`'s extract arm returns `none` unless
   `σ.merging`).  Certifying an unrunnable program is worse than not certifying one.
@@ -135,7 +135,7 @@ theorem compileK_syscallOK (L : Layout) (d : IdxExpr) (q : QecProgS) :
   rfl
 
 /-- Sequencing preserves balance. -/
-private theorem scan_seq (a b : KProg) (σ : Syscall.SysState)
+private theorem scan_seq (a b : QECProg) (σ : Syscall.SysState)
     (ha : Syscall.syscallScan a σ = some σ) (hb : Syscall.syscallScan b σ = some σ) :
     Syscall.syscallScan (.seq a b) σ = some σ := by
   show (match Syscall.syscallScan a σ with
@@ -173,7 +173,7 @@ theorem protected_round_shape_is_refused :
   code's parity-check matrices via §1;
 * `magicStates` — the program's own draws. -/
 def workloadOfCompiled (checksPerBlock : Nat) (S : SyscallSpec) (env : String → Nat)
-    (p : KProg) : Syscall.Workload :=
+    (p : QECProg) : Syscall.Workload :=
   { cycles             := progCycles env p + progSyscallLatency S env p
     peakAncilla        := SC.progFootprint env p + progFactoryTiles S p
     peakChecksPerRound := Residency.progBoardPatches env p * checksPerBlock
@@ -181,13 +181,13 @@ def workloadOfCompiled (checksPerBlock : Nat) (S : SyscallSpec) (env : String �
 
 /-- Admission of a compiled program: `admit`, fed entirely by the AST and the code. -/
 def admitCompiled (M : Device) (checksPerBlock : Nat) (S : SyscallSpec) (env : String → Nat)
-    (mf dl : Nat) (p : KProg) : Bool :=
+    (mf dl : Nat) (p : QECProg) : Bool :=
   Syscall.admit M (workloadOfCompiled checksPerBlock S env p) mf dl
     && decide (Residency.progBoardPatches env p ≤ M.maxPatches)
 
 /-- The `admit` half of `admitCompiled`, for reuse in the projections below. -/
 theorem admitCompiled_admit (M : Device) (cb : Nat) (S : SyscallSpec) (env : String → Nat)
-    (mf dl : Nat) (p : KProg) (h : admitCompiled M cb S env mf dl p = true) :
+    (mf dl : Nat) (p : QECProg) (h : admitCompiled M cb S env mf dl p = true) :
     Syscall.admit M (workloadOfCompiled cb S env p) mf dl = true := by
   unfold admitCompiled at h
   exact (Bool.and_eq_true _ _).mp h |>.1
@@ -196,7 +196,7 @@ theorem admitCompiled_admit (M : Device) (cb : Nat) (S : SyscallSpec) (env : Str
 `rfl` — so the board's patch capacity was decoration.  `admitCompiled` conjoins it, against the
 patch count the AST reports. -/
 theorem admitted_implies_patches (M : Device) (cb : Nat) (S : SyscallSpec) (env : String → Nat)
-    (mf dl : Nat) (p : KProg) (h : admitCompiled M cb S env mf dl p = true) :
+    (mf dl : Nat) (p : QECProg) (h : admitCompiled M cb S env mf dl p = true) :
     Residency.progBoardPatches env p ≤ M.maxPatches := by
   unfold admitCompiled at h
   exact of_decide_eq_true ((Bool.and_eq_true _ _).mp h).2
@@ -212,26 +212,26 @@ theorem admit_ignores_maxPatches (M : Device) (W : Syscall.Workload) (mf dl : Na
 compiled program forces the decoder service to cover `boardPatches × checksPerBlock`.  Both factors
 are derived, so widening the register really does tighten this axis. -/
 theorem admitted_implies_decoder (M : Device) (cb : Nat) (S : SyscallSpec) (env : String → Nat)
-    (mf dl : Nat) (p : KProg) (h : admitCompiled M cb S env mf dl p = true) :
+    (mf dl : Nat) (p : QECProg) (h : admitCompiled M cb S env mf dl p = true) :
     Residency.progBoardPatches env p * cb ≤ M.decoderChecksPerRound :=
   (Syscall.admit_sound M _ mf dl (admitCompiled_admit M cb S env mf dl p h)).2.1
 
 /-- **★★★ THE DEADLINE COVERS SURGERY *AND* SYSTEM CALLS.** -/
 theorem admitted_implies_deadline (M : Device) (cb : Nat) (S : SyscallSpec) (env : String → Nat)
-    (mf dl : Nat) (p : KProg) (h : admitCompiled M cb S env mf dl p = true) :
+    (mf dl : Nat) (p : QECProg) (h : admitCompiled M cb S env mf dl p = true) :
     progCycles env p + progSyscallLatency S env p ≤ dl :=
   (Syscall.admit_sound M _ mf dl (admitCompiled_admit M cb S env mf dl p h)).2.2.2
 
 /-- **★★★ THE FACTORIES MUST DELIVER THE PROGRAM'S MAGIC WITHIN THE DEADLINE.** -/
 theorem admitted_implies_magic (M : Device) (cb : Nat) (S : SyscallSpec) (env : String → Nat)
-    (mf dl : Nat) (p : KProg) (h : admitCompiled M cb S env mf dl p = true) :
+    (mf dl : Nat) (p : QECProg) (h : admitCompiled M cb S env mf dl p = true) :
     progMagic env p ≤ M.factoryCount * mf * dl := by
   obtain ⟨_, _, hmag, hcyc⟩ := Syscall.admit_sound M _ mf dl (admitCompiled_admit M cb S env mf dl p h)
   exact Nat.le_trans hmag (Nat.mul_le_mul_left _ hcyc)
 
 /-- **★★★ THE FLOOR MUST HOLD THE CORRIDOR AND THE FACTORY BANK.** -/
 theorem admitted_implies_floor (M : Device) (cb : Nat) (S : SyscallSpec) (env : String → Nat)
-    (mf dl : Nat) (p : KProg) (h : admitCompiled M cb S env mf dl p = true) :
+    (mf dl : Nat) (p : QECProg) (h : admitCompiled M cb S env mf dl p = true) :
     SC.progFootprint env p + progFactoryTiles S p ≤ M.maxCells :=
   (Syscall.admit_sound M _ mf dl (admitCompiled_admit M cb S env mf dl p h)).1
 

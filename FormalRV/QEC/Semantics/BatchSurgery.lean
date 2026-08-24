@@ -16,7 +16,7 @@
 
   Not the cost model.  `Resource.stmtCycles` charges time ONLY at `.extract`, and a surgery block
   emits exactly one `.extract d` per seam — so a merge over `k` patches ALREADY costs `d`, not
-  `k·d`.  What was missing was a way to SAY that one seam carried several operators.  `KStmt` now
+  `k·d`.  What was missing was a way to SAY that one seam carried several operators.  `QECStmt` now
   has `mergeBatch`, and the reference monitor needed no change: `evalStmt` grounds it over a union
   exactly as it already grounds `condMerge`, `touches` is an `any` over corridor cells, and
   `canMerge` asks only for arity `≥ 2`.
@@ -78,7 +78,7 @@ open FormalRV.QEC.Syscall
 /-! ## §1. ★★ THE TWO BLOCKS. -/
 
 /-- One seam measuring ONE logical operator — the low-rate gadget, in `LTarget` form. -/
-def surgeryOneBlock (L : Layout) (d : IdxExpr) (t : LTarget) : KProg :=
+def surgeryOneBlock (L : Layout) (d : IdxExpr) (t : LTarget) : QECProg :=
   .seq (.stmt (.request (L.corridor (LTarget.patches t))))
     (.seq (.stmt (.mergeOp t))
       (.seq (.stmt (.extract d))
@@ -88,7 +88,7 @@ def surgeryOneBlock (L : Layout) (d : IdxExpr) (t : LTarget) : KProg :=
 /-- **★★★ ONE SEAM MEASURING `k` LOGICAL OPERATORS** — the high-rate gadget.  Structurally the
 same six-node block; only the merge statement and the corridor's extent differ, the corridor now
 spanning the union of every target's patches, which is the paper's own union-ancilla reading. -/
-def surgeryBatchBlock (L : Layout) (d : IdxExpr) (ts : List LTarget) : KProg :=
+def surgeryBatchBlock (L : Layout) (d : IdxExpr) (ts : List LTarget) : QECProg :=
   .seq (.stmt (.request (L.corridor (ts.flatMap LTarget.patches))))
     (.seq (.stmt (.mergeBatch ts))
       (.seq (.stmt (.extract d))
@@ -96,7 +96,7 @@ def surgeryBatchBlock (L : Layout) (d : IdxExpr) (ts : List LTarget) : KProg :=
           (.seq (.stmt .release) (.stmt (.decode d))))))
 
 /-- `k` low-rate gadgets, one after another — what the model could express before. -/
-def serialBlocks (L : Layout) (d : IdxExpr) : List LTarget → KProg
+def serialBlocks (L : Layout) (d : IdxExpr) : List LTarget → QECProg
   | [] => .skip
   | t :: ts => .seq (surgeryOneBlock L d t) (serialBlocks L d ts)
 
@@ -177,7 +177,7 @@ theorem batch_syscallOK (L : Layout) (d : IdxExpr) (ts : List LTarget) :
 /-- **★★ OPERATORS MEASURED IS NEVER BELOW SEAMS OPENED**, on every statement but one — the ledger
 in which the speedup is visible.  Equality for every pre-existing statement; a batch is where they
 part.  The hypothesis excludes the empty batch, which the control below exhibits. -/
-theorem stmtPPMs_ge_stmtMerges (s : KStmt) (hne : ∀ ts, s = .mergeBatch ts → ts ≠ []) :
+theorem stmtPPMs_ge_stmtMerges (s : QECStmt) (hne : ∀ ts, s = .mergeBatch ts → ts ≠ []) :
     stmtMerges s ≤ stmtPPMs s := by
   cases s with
   | alloc _ => exact Nat.le_refl 0
@@ -206,12 +206,12 @@ theorem empty_batch_is_degenerate :
 /-! ## §4. ★★★ THE HONESTY GATE — A BATCH NEEDS A PROVIDER THAT CAN SERVE IT. -/
 
 /-- Width of the widest batch a statement contains. -/
-def stmtBatchWidth : KStmt → Nat
+def stmtBatchWidth : QECStmt → Nat
   | .mergeBatch ts => ts.length
   | _ => 0
 
 /-- **★★ THE WIDEST BATCH IN A PROGRAM** — the degree `t` a provider must exhibit to serve it. -/
-def progMaxBatch : KProg → Nat
+def progMaxBatch : QECProg → Nat
   | .skip => 0
   | .stmt s => stmtBatchWidth s
   | .seq a b => max (progMaxBatch a) (progMaxBatch b)
@@ -234,7 +234,7 @@ theorem progMaxBatch_serial (L : Layout) (d : IdxExpr) :
 
 /-- **★★★ THE GATE.**  A program may be run only by a provider whose parallelism covers its widest
 batch.  This is the clause that keeps the §2 speedup honest. -/
-def providerCovers (S : SurgeryProvider) (p : KProg) : Bool :=
+def providerCovers (S : SurgeryProvider) (p : QECProg) : Bool :=
   decide (progMaxBatch p ≤ S.parallelism)
 
 /-- **★★★ THE REPOSITORY'S ONLY PROVIDER REFUSES EVERY BATCHED PROGRAM.**  `lowRateSequential` has
@@ -242,7 +242,7 @@ def providerCovers (S : SurgeryProvider) (p : KProg) : Bool :=
 speedup.  Exhibiting a `t > 1` provider and discharging `SurgeryProviderOK` is the outstanding work,
 and the paper does not do it either (`main.tex:778`, "future work can benchmark and optimize logical
 gadgets for measuring parallel PPMs"). -/
-theorem lowRate_refuses_batched (p : KProg) (h : 2 ≤ progMaxBatch p) :
+theorem lowRate_refuses_batched (p : QECProg) (h : 2 ≤ progMaxBatch p) :
     providerCovers lowRateSequential p = false := by
   unfold providerCovers
   have : lowRateSequential.parallelism = 1 := rfl

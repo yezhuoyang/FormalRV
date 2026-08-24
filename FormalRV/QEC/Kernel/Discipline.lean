@@ -20,7 +20,7 @@
 
   The owner's obligation has a second part: an IDLE logical qubit needs syndrome extraction too — the
   whole board is measured every cycle, not just the two patches in the active merge.  That is NOT
-  expressible as a discipline on this AST, and the reason is structural: `KStmt.extract` carries a
+  expressible as a discipline on this AST, and the reason is structural: `QECStmt.extract` carries a
   ROUND COUNT and no patch list, so "extract patch `p`" cannot be written.  Idle extraction is
   therefore a CHARGE, not an insertion, and §4 states it as one — `idleChecks`, the board area times
   the elapsed cycles — together with the theorem that the current compiler's idle charge is exactly
@@ -57,7 +57,7 @@ def quiet : ExState := ⟨false, false, false⟩
 Note the two permissive arms: an `extract` with no seam open, and a `decode` with nothing owed, are
 ALLOWED and change nothing.  That is deliberate — those are exactly the idle-board rounds of §4, and
 a discipline that rejected them would forbid the fix. -/
-def stmtScanE (d : IdxExpr) : KStmt → ExState → Option ExState
+def stmtScanE (d : IdxExpr) : QECStmt → ExState → Option ExState
   | .alloc _, σ => some σ
   | .free, σ => some σ
   | .request _, σ => some σ
@@ -73,7 +73,7 @@ def stmtScanE (d : IdxExpr) : KStmt → ExState → Option ExState
 
 /-- **THE PROGRAM SCAN.**  ★ The `forRange` arm is the design: a loop is disciplined iff its body
 returns the state it received.  No trip count appears. -/
-def scanE (d : IdxExpr) : KProg → ExState → Option ExState
+def scanE (d : IdxExpr) : QECProg → ExState → Option ExState
   | .skip, σ => some σ
   | .stmt s, σ => stmtScanE d s σ
   | .seq a b, σ => match scanE d a σ with
@@ -85,14 +85,14 @@ def scanE (d : IdxExpr) : KProg → ExState → Option ExState
       | some τ => if τ = σ then some σ else none
 
 /-- **THE TOP-LEVEL CHECK.**  Start and end quiet: no seam left open, no decode left owed. -/
-def extractionOK (d : IdxExpr) (p : KProg) : Bool := scanE d p quiet = some quiet
+def extractionOK (d : IdxExpr) (p : QECProg) : Bool := scanE d p quiet = some quiet
 
 /-! ## §2. ★★ THE COMPILER CANNOT EMIT AN UNDECODED SEAM. -/
 
 /-- One surgery block runs the full cycle and returns quiet. -/
 theorem surgeryBlock_scan (L : Layout) (d : IdxExpr) (ax : PKind) (ws : List IdxExpr) :
     scanE d (surgeryBlock L d ax ws) quiet = some quiet := by
-  simp [surgeryBlock, scanE, stmtScanE, KStmt.merge, quiet]
+  simp [surgeryBlock, scanE, stmtScanE, QECStmt.merge, quiet]
 
 theorem surgeryBlockCond_scan (L : Layout) (d : IdxExpr) (sel : List IdxExpr) (tT tE : LTarget) :
     scanE d (surgeryBlockCond L d sel tT tE) quiet = some quiet := by
@@ -100,7 +100,7 @@ theorem surgeryBlockCond_scan (L : Layout) (d : IdxExpr) (sel : List IdxExpr) (t
 
 theorem tBlock_scan (L : Layout) (d : IdxExpr) (q m : IdxExpr) :
     scanE d (tBlock L d q m) quiet = some quiet := by
-  simp [tBlock, scanE, stmtScanE, surgeryBlock, KStmt.merge, quiet]
+  simp [tBlock, scanE, stmtScanE, surgeryBlock, QECStmt.merge, quiet]
 
 /-- Every per-statement lowering returns quiet — including the eight-`tBlock` `magicCCZ`. -/
 theorem compileStmt_scan (L : Layout) (d : IdxExpr) (s : QecStmtS) :
@@ -168,17 +168,17 @@ theorem decoded_seam_accepted :
 
 /-! ## §4. ★★ THE IDLE HALF — a charge, not an insertion.
 
-`KStmt.extract` carries a round count and NO patch list, so per-patch extraction is not writable and
+`QECStmt.extract` carries a round count and NO patch list, so per-patch extraction is not writable and
 idle extraction cannot be a scan.  It is a charge: every resident patch is measured every cycle. -/
 
 /-- **THE IDLE SYNDROME CHARGE.**  Board area times elapsed cycles times the per-patch, per-round
 check count — the shape both Gidney papers use for their spacetime volume. -/
-def idleChecks (P : ResourceLayers.PhysSpec) (d : Nat) (env : String → Nat) (p : KProg) : Nat :=
+def idleChecks (P : ResourceLayers.PhysSpec) (d : Nat) (env : String → Nat) (p : QECProg) : Nat :=
   Residency.progBoardPatches env p * Resource.progCycles env p * P.checksPerRound 1 d
 
 /-- **★★ THE COMPILER'S IDLE CHARGE IS ZERO — because nothing is ever allocated.**
 
-Not an approximation and not a modelling choice: `compileStmt` emits no `KStmt.alloc`, so the board
+Not an approximation and not a modelling choice: `compileStmt` emits no `QECStmt.alloc`, so the board
 is empty, so the idle term vanishes identically. Every check figure this layer reports is therefore
 the ACTIVE merge's extraction alone, and the whole-board syndrome — which is most of what a real
 machine spends its rounds on — is missing.
@@ -186,7 +186,7 @@ machine spends its rounds on — is missing.
 This composes `Residency.noAlloc_board_zero` with the definition above; it is the defect stated as a
 theorem rather than as a header caveat. -/
 theorem idle_charge_is_zero_when_nothing_is_allocated
-    (P : ResourceLayers.PhysSpec) (d : Nat) (env : String → Nat) (p : KProg)
+    (P : ResourceLayers.PhysSpec) (d : Nat) (env : String → Nat) (p : QECProg)
     (h : Residency.touchesBoard p = false) :
     idleChecks P d env p = 0 := by
   rw [idleChecks, Residency.noAlloc_board_zero env p h]

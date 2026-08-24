@@ -34,7 +34,7 @@ Counts are files under `FormalRV/` mentioning the type, **excluding its defining
 
 | syntax | where | users | verdict |
 |---|---|---|---|
-| `KProg` / `KStmt` | `QEC/Kernel/Syntax.lean:163,241` | **42** | ★ most live; target of `compileK` |
+| `QECProg` / `QECStmt` | `QEC/Kernel/Syntax.lean:163,241` | **42** | ★ most live; target of `compileK` |
 | `QecProgS` / `QecStmtS` | `QEC/Parametric/Syntax.lean:100,121` | **21** | ★ **the unique PARAMETRIC syntax.** Reaches System |
 | `PhysCircuit = List PhysOp` | `QEC/Circuit/PhysCircuit.lean:58,67` | 30 | physical layer — not a rival, a lower tier |
 | `LSProg` | `QEC/Parametric/Surgery.lean:94` | 5 | rival |
@@ -106,7 +106,7 @@ not the constructor count. This is a real fork, not a formality.
 
 ### QEC — ★ the widening you signed off on IS the unification
 
-`QecProgS` (21) is the parametric syntax; `KProg` (42) is its compile target via `compileK`. Those
+`QecProgS` (21) is the parametric syntax; `QECProg` (42) is its compile target via `compileK`. Those
 two are a **pipeline, not a rivalry**. The rival is `QecProg` (1 user).
 
 ★ **The convergence:** `QecProg` exists only because `QecStmtS` cannot express what `QecStmt` can —
@@ -162,18 +162,18 @@ layering rule.** The plan did not reconcile the two.
 ⚠ **Route (a) touches a contended file and needs agreement before it starts** (§0 of the working
 prompt). None of the three is started.
 
-## §3c ⚠ THE QEC WIDENING IS NOT SELF-CONTAINED — IT PROPAGATES INTO `KProg`
+## §3c ⚠ THE QEC WIDENING IS NOT SELF-CONTAINED — IT PROPAGATES INTO `QECProg`
 
 `N2_DESIGN_PPM_TO_QEC_ARROW.md` §4 prices `compileStmt` (`Kernel/Compile.lean:90`) as
 **"mechanical"**. ⚠ **That estimate is wrong**, found by attempting the widening:
 
-* `KStmt.condMerge (sel : List IdxExpr) (tgtT tgtE : LTarget)` (`Kernel/Syntax.lean:176`) carries
+* `QECStmt.condMerge (sel : List IdxExpr) (tgtT tgtE : LTarget)` (`Kernel/Syntax.lean:176`) carries
   **one** selector and **two** branches.
 * `QecStmtS.measSel2` needs **two** selectors and **four** branches.
 
-So a `measSel2` cannot be compiled to `KProg` without one of:
+So a `measSel2` cannot be compiled to `QECProg` without one of:
 
-1. **widening `KStmt.condMerge`** to an n-way form — ⚠ `KProg` has **42** users, the most live IR
+1. **widening `QECStmt.condMerge`** to an n-way form — ⚠ `QECProg` has **42** users, the most live IR
    at the QEC layer; or
 2. **a lossy 4→2 encoding**, e.g. `condMerge (sel1 ++ sel2) (t00 ++ t01) (t10 ++ t11)`. ⚠ The
    *grounding* is defensible — `condMerge`'s own docstring says the monitor *"cannot know which

@@ -126,7 +126,7 @@ Verified by reading the files. The previous session nearly designed a duplicate.
 | `BatchProg := List BatchStmt` | `BatchCompile.lean:53` |
 | `lowerLayer` — emits `surgeryBatchBlock` **only if** `encodedWitness … = true`, else `serialBlocks` | `BatchCompile.lean:67` |
 | `batched_implies_witnessed` (the contrapositive) | `BatchCompile.lean:104` |
-| `KStmt.mergeBatch (tgts : List LTarget)`, cost `stmtPPMs = ts.length` | `QEC/Kernel/Syntax.lean:195`, `Kernel/Resource.lean:128` |
+| `QECStmt.mergeBatch (tgts : List LTarget)`, cost `stmtPPMs = ts.length` | `QEC/Kernel/Syntax.lean:195`, `Kernel/Resource.lean:128` |
 | `batchDisjoint` + a `parallelism` bound | `QEC/Syscall/PPMContract.lean:230`, used at `:240` |
 
 `lowerLayer`'s docstring states the discipline exactly: *"The compiler never emits a `mergeBatch` it
@@ -136,13 +136,13 @@ cannot justify."*
 
 **Two QEC source languages, and `sched` reads the one without batches.**
 
-- `compileBatched` produces a **`KProg`**, and `BatchProg` is a **flat list with no loop constructor**.
+- `compileBatched` produces a **`QECProg`**, and `BatchProg` is a **flat list with no loop constructor**.
 - `sched : QecProgS → SysProg` (`System/Compile.lean:776`) consumes **`QecProgS`**
   (`QEC/Parametric/Syntax.lean:100`) — six constructors, `meas`, `measSel`, `magicT`, `magicCCZ`,
   `frameUpd`, `condFrame` — **no batch constructor**. Its `forRange` is the only thing that makes an
   RSA-scale listing writable at all.
 
-So: **the batch language is loop-free and targets `KProg`; the listing compiler is loop-bearing and
+So: **the batch language is loop-free and targets `QECProg`; the listing compiler is loop-bearing and
 targets `QecProgS`; the two never meet.** Your options, neither small:
 
 - **(a)** Add `measBatch` to `QecStmtS` — but you then lose `BatchCompile`'s `encodedWitness` gate

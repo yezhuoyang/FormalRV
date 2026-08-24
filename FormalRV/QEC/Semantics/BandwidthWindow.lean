@@ -9,7 +9,7 @@
      `System/Invariants/ScheduleInvariantsExplicit.lean` has a genuine sliding-window peak-bandwidth
      test (`syndrome_bits_in_window` / `syndrome_bandwidth_ok`), and `HardwareCatalog` proves it
      discriminates on cadence.  But **nothing under `QEC/` may import `FormalRV.System`**, so no
-     column of a compiled `KProg` can ever be handed to it.  It gates hand-written `SysCall` lists.
+     column of a compiled `QECProg` can ever be handed to it.  It gates hand-written `SysCall` lists.
 
   2. **ITS CAP IS SIZED TO ITS OWN LOAD.**  `ge2021_logical`'s `max_bits` is
      `1000 · patches · syndromeBitsPerPatchRound` — exactly what its own board emits — so it cannot
@@ -85,12 +85,12 @@ So the instantaneous rate exceeds the steady-state figure the rate conjunct char
 /-- **★★ THE PEAK CHECK RATE**: data blocks, factory bank, and the corridor that is live during a
 merge.  The first two are derived; `corridorBlocks` is a labelled input. -/
 def peakChecksPerRound (blk : CSSCode) (B : Bank) (corridorBlocks : Nat) (env : String → Nat)
-    (p : KProg) : Nat :=
+    (p : QECProg) : Nat :=
   arrivalsPerRound blk B env p + corridorBlocks * checksOf blk
 
 /-- **★★★ THE PEAK STRICTLY EXCEEDS THE STEADY RATE** whenever a corridor is open on a code with
 checks.  So a test that charges only the steady figure under-reports the instant that matters. -/
-theorem peak_exceeds_steady (blk : CSSCode) (B : Bank) (cb : Nat) (env : String → Nat) (p : KProg)
+theorem peak_exceeds_steady (blk : CSSCode) (B : Bank) (cb : Nat) (env : String → Nat) (p : QECProg)
     (hcb : 0 < cb) (hc : 0 < checksOf blk) :
     arrivalsPerRound blk B env p < peakChecksPerRound blk B cb env p := by
   show _ < arrivalsPerRound blk B env p + cb * checksOf blk
@@ -100,20 +100,20 @@ theorem peak_exceeds_steady (blk : CSSCode) (B : Bank) (cb : Nat) (env : String 
 /-- **★★★ ADMISSION WITH THE LINK CHARGED AT THE PEAK.** -/
 def admitLinked (M : Device) (P : DS2.DecoderPool) (L : SyndromeLink) (C : Clock)
     (blk : CSSCode) (B : Bank) (corridorBlocks : Nat) (S : SyscallSpec) (env : String → Nat)
-    (mf dl : Nat) (p : KProg) : Bool :=
+    (mf dl : Nat) (p : QECProg) : Bool :=
   DS2.admitDecoded M P blk B S env mf dl p
     && fitsLink L C (peakChecksPerRound blk B corridorBlocks env p)
 
 theorem admitLinked_decoded (M : Device) (P : DS2.DecoderPool) (L : SyndromeLink) (C : Clock)
     (blk : CSSCode) (B : Bank) (cb : Nat) (S : SyscallSpec) (env : String → Nat) (mf dl : Nat)
-    (p : KProg) (h : admitLinked M P L C blk B cb S env mf dl p = true) :
+    (p : QECProg) (h : admitLinked M P L C blk B cb S env mf dl p = true) :
     DS2.admitDecoded M P blk B S env mf dl p = true :=
   ((Bool.and_eq_true _ _).mp h).1
 
 /-- **★★★ THE LINK OBLIGATION, ∀ DEVICE, ∀ LINK, ∀ CLOCK, ∀ PROGRAM.** -/
 theorem admitted_implies_link (M : Device) (P : DS2.DecoderPool) (L : SyndromeLink) (C : Clock)
     (blk : CSSCode) (B : Bank) (cb : Nat) (S : SyscallSpec) (env : String → Nat) (mf dl : Nat)
-    (p : KProg) (h : admitLinked M P L C blk B cb S env mf dl p = true) :
+    (p : QECProg) (h : admitLinked M P L C blk B cb S env mf dl p = true) :
     peakChecksPerRound blk B cb env p * L.bitsPerCheck * 1000000000
       ≤ L.bitsPerSecond * C.nsPerRound :=
   of_decide_eq_true ((Bool.and_eq_true _ _).mp h).2
@@ -127,7 +127,7 @@ load it is meant to bound. -/
 steady figure fails at the peak, ∀ program with an open corridor.  Stated as an implication over
 the link's own capacity so it is not an artefact of one number. -/
 theorem average_sized_link_fails_at_peak (L : SyndromeLink) (C : Clock) (blk : CSSCode) (B : Bank)
-    (cb : Nat) (env : String → Nat) (p : KProg)
+    (cb : Nat) (env : String → Nat) (p : QECProg)
     (hOK : LinkOK L C) (hcb : 0 < cb) (hc : 0 < checksOf blk)
     (hsized : L.bitsPerSecond * C.nsPerRound
       = arrivalsPerRound blk B env p * L.bitsPerCheck * 1000000000) :
@@ -146,7 +146,7 @@ theorem average_sized_link_fails_at_peak (L : SyndromeLink) (C : Clock) (blk : C
 /-- **★★ AND A LINK SIZED FOR THE PEAK PASSES** — so the refusal above is attributable to the
 corridor, not to the shape of the test. -/
 theorem peak_sized_link_passes (L : SyndromeLink) (C : Clock) (blk : CSSCode) (B : Bank)
-    (cb : Nat) (env : String → Nat) (p : KProg)
+    (cb : Nat) (env : String → Nat) (p : QECProg)
     (hsized : peakChecksPerRound blk B cb env p * L.bitsPerCheck * 1000000000
       ≤ L.bitsPerSecond * C.nsPerRound) :
     fitsLink L C (peakChecksPerRound blk B cb env p) = true :=
@@ -182,7 +182,7 @@ bit.  The corridor is taken as one block. -/
 def cxClock : Clock := { name := "Cain–Xu 1 ms", nsPerRound := 1000000 }
 
 /-- The peak rate at RSA-2048: `100,620` steady plus one corridor block's `12`. -/
-theorem rsa_peak_rate (env : String → Nat) (p : KProg)
+theorem rsa_peak_rate (env : String → Nat) (p : QECProg)
     (hp : Residency.progBoardPatches env p = 8195) :
     peakChecksPerRound lp15 BA.rsaBank 1 env p = 100632 := by
   show arrivalsPerRound lp15 BA.rsaBank env p + 1 * checksOf lp15 = 100632

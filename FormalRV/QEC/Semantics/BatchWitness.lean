@@ -3,7 +3,7 @@
   ───────────────────────────────────
   **★★★ A BATCH MAY ONLY CLAIM WHAT A VERIFIED GADGET BACKS.**
 
-  `KStmt.mergeBatch` accepts any `List LTarget`, so `BatchSurgery`'s speedup theorems were
+  `QECStmt.mergeBatch` accepts any `List LTarget`, so `BatchSurgery`'s speedup theorems were
   quarantined: `progPPMs` scores a batch `ts.length`, and five copies of one operator scored five.
   `BatchRank` fixed the UNIT (`dim⟨L⟩` by GF(2) rank) and `SympGadgetVerifier` fixed the GADGET
   (does an implementation really measure them, and nothing else).  This module joins the two to the
@@ -69,7 +69,7 @@ def witnessedBatch (lib : GadgetLib) (env : String → Nat) (ts : List LTarget) 
     && lib.any (fun g => g.verify && decide (g.targets.length = ts.length))
 
 /-- Every batch in a program is witnessed.  Non-batch statements are unconstrained. -/
-def progWitnessed (lib : GadgetLib) (env : String → Nat) : KProg → Bool
+def progWitnessed (lib : GadgetLib) (env : String → Nat) : QECProg → Bool
   | .skip => true
   | .stmt (.mergeBatch ts) => witnessedBatch lib env ts
   | .stmt _ => true

@@ -1,7 +1,7 @@
 /-
   FormalRV.QEC.Kernel.ExtractionWeld
   ──────────────────────────────────
-  **WHAT A `KStmt.extract d` NODE ACTUALLY MEANS.**
+  **WHAT A `QECStmt.extract d` NODE ACTUALLY MEANS.**
 
   `Discipline.compileK_extractionOK` proves every seam is held for `d` rounds and decoded.  That is
   duty 1's INSERTION half, and on its own it is weaker than it reads.
@@ -17,7 +17,7 @@
 
   ## THE WELD
 
-      KStmt.extract (.lit d)                                    ← the Kernel's node, round count d
+      QECStmt.extract (.lit d)                                    ← the Kernel's node, round count d
       CSSCode.extractionRound (rotatedSurface d)                ← a concrete prep/CX/meas circuit
       rotatedExtraction_measures_stabilizers d                  ← …which measures the code's checks
 
@@ -36,7 +36,7 @@
      SHAPE check.  That `rotatedSurface d` satisfies `css_condition` is decided at `d = 3` in-kernel
      and at `d = 5, 7, 27` by `native_decide`; `RotatedSurface.lean` calls the parametric proof "the
      remaining step".  So the weld is parametric on the shape and pointwise on the algebra.
-  3. **Idle extraction is still absent**, for the structural reason in `Discipline`: `KStmt.extract`
+  3. **Idle extraction is still absent**, for the structural reason in `Discipline`: `QECStmt.extract`
      carries a round count and no patch list.
 
   No `sorry`, no `axiom`, no `native_decide`.  Every theorem `#verify_clean`-gated in §5.
@@ -84,7 +84,7 @@ theorem extractsAtDistance_rejects_zero (L : Compile.Layout) (q : QecProgS) :
 
 /-! ## §2. The meaning of one round. -/
 
-/-- **THE CIRCUIT A `KStmt.extract` ROUND DENOTES**: one syndrome-extraction round of the rotated
+/-- **THE CIRCUIT A `QECStmt.extract` ROUND DENOTES**: one syndrome-extraction round of the rotated
 surface code at distance `d`.  A concrete `prep`/`CX`/`meas` list over physical qubit indices, not a
 number. -/
 def roundOf (d : Nat) : Round := CSSCode.extractionRound (rotatedSurface d)
@@ -94,7 +94,7 @@ def circuitOf (d : Nat) : PhysCircuit := CSSCode.extractionCircuitN (rotatedSurf
 
 /-! ## §3. ★★ THE WELD. -/
 
-/-- **★★ THE ROUND A `KStmt.extract` NODE SCHEDULES MEASURES THE SURFACE CODE'S STABILIZERS.**
+/-- **★★ THE ROUND A `QECStmt.extract` NODE SCHEDULES MEASURES THE SURFACE CODE'S STABILIZERS.**
 
 At EVERY distance `d`.  This is duty 1's second half, re-exported in Kernel vocabulary: the `extract`
 node is no longer a bare clock charge — the circuit it stands for is the one proved to measure

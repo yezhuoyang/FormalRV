@@ -25,6 +25,9 @@
   checked without it.
 -/
 import FormalRV.QParamQEC.FromQec
+-- ★ Explicit, not inherited: §4's command reads the file itself, so the one file-inclusion meaning
+--   this rail shares with the `.prog` rail must be named here rather than arrive by accident.
+import FormalRV.QParamSpec.Core.SourceLoad
 
 namespace FormalRV.QParamSpecQEC
 
@@ -58,7 +61,7 @@ def QECCost.add (x y : QECCost) : QECCost :=
 ⚠ `mergeBatch` contributes ONE PER TARGET, not one.  A high-rate seam measuring several logical
 products at once is several merges; counting the statement would price a batch as a single seam and
 make the whole point of batching invisible in the number. -/
-def stmtCost : KStmt → QECCost
+def stmtCost : QECStmt → QECCost
   | .mergeOp _        => ⟨1, 0, 0, 0, 0⟩
   | .condMerge _ _ _  => ⟨1, 0, 0, 0, 0⟩
   | .mergeBatch tgts  => ⟨tgts.length, 0, 0, 0, 0⟩
@@ -126,5 +129,56 @@ nothing satisfies `specQECCostOK` trivially. -/
 def resourceKeysPresent (rs : List (String × Nat)) : List String :=
   (["merges", "extracts", "decodes", "allocs", "magic"]).filter
     (fun k => (declared rs k).isSome)
+
+/-! ## §4. ⚠⚠ THE CLAIM MUST **BE** THE FILE'S OWN LINE — it was being TRANSCRIBED.
+
+`parseResource` (§2) had **zero callers**.  `Pins.lean` hand-wrote
+
+    def djRes : List (String × Nat) := [("merges", 16), ("extracts", 46), …]
+
+under a comment saying *"the declared numbers below are the ones written in `10_DJ.qec`"* — and
+nothing checked that they were.  So the obligation compared a cost COUNTED off the file against a
+list TYPED BY A HUMAN, and `10_DJ.qec:192`'s own `resource { … }` was read by nothing in the tree.
+A file declaring `merges: 999` would have left every gate green.
+
+That is the standing rule violated in the one place it is most expensive: this module's own header
+claims *"the numbers are COUNTED off the parsed program, never supplied"*.  True of the left
+operand.  False of the right.
+
+`qec_resource_def` closes it — the constant IS the parse of the file's `resource` line, exactly as
+`qec_def` is the parse of its program.  Both operands then come from the same bytes.
+
+⚠ THE STALENESS TRAP APPLIES, as it does to `qec_def`: editing a `.qec` changes nothing Lake tracks,
+so after such an edit make a CONTENT change to the reading `.lean` before believing any result. -/
+
+-- ⚠ A file-level `open`, NOT `open … in`: the latter scopes to the NEXT declaration only, so the
+--   elaborator below lost `toExpr`/`mkConst`/`throwUnsupportedSyntax`.  Same shape `FromQec.lean`
+--   uses for `qec_def`.
+open Lean Lean.Elab
+
+/-- `qec_resource_def name from "…/f.qec"` — declare `name : List (String × Nat)` AS the parse of
+that file's `resource` line.  A missing file is an elaboration error; a file with no `resource` line
+yields `[]`, which is exactly what `resourceKeysPresent` exists to make visible. -/
+syntax (name := qecResourceDef) "qec_resource_def " ident " from " str : command
+
+open Lean.Elab.Command in
+@[command_elab qecResourceDef]
+def elabQecResourceDef : CommandElab := fun stx => do
+  match stx with
+  | `(qec_resource_def $nm:ident from $path:str) => do
+      let p := path.getString
+      let src ← liftM (m := IO) (FormalRV.QParamSpec.Core.SourceLoad.loadProg p)
+      let val := toExpr (parseResource src)
+      liftTermElabM do
+        Lean.addAndCompile (.defnDecl {
+          name        := (← getCurrNamespace) ++ nm.getId
+          levelParams := []
+          type        := Lean.mkApp (mkConst ``List [levelZero])
+                           (mkApp2 (mkConst ``Prod [levelZero, levelZero])
+                             (mkConst ``String) (mkConst ``Nat))
+          value       := val
+          hints       := .abbrev
+          safety      := .safe })
+  | _ => throwUnsupportedSyntax
 
 end FormalRV.QParamSpecQEC

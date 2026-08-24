@@ -5,7 +5,7 @@
 
   ## ⚠ THE VACUITY THIS REMOVES
 
-  `Adaptive.resolveTarget`'s catch-all gave `KStmt.mergeBatch` the EMPTY target, so
+  `Adaptive.resolveTarget`'s catch-all gave `QECStmt.mergeBatch` the EMPTY target, so
   `StmtSem.stmtOperator` of any batch was `[]` and `StmtSem.stmtsCommute` returned `true` by `rfl`
   for every batch and every partner.  A theorem "batch statements commute" would have elaborated,
   passed `#verify_clean`, and meant nothing.  The arm is now `ts.flatMap id` — the batch's PRODUCT.
@@ -46,19 +46,19 @@ open FormalRV.QEC.Kernel.LPauli
 /-- **THE OPERATORS A STATEMENT MEASURES** — a LIST, because a batch measures several.  Every
 pre-existing statement yields at most one, so this is a conservative extension of
 `Adaptive.resolveTarget`. -/
-def resolveTargets (outs : Outcomes) (env : String → Nat) : KStmt → List LTarget
+def resolveTargets (outs : Outcomes) (env : String → Nat) : QECStmt → List LTarget
   | .mergeOp tgt => [tgt]
   | .condMerge sel tT tE => [if parityOf outs env sel then tT else tE]
   | .mergeBatch ts => ts
   | _ => []
 
 /-- Ground form of every operator a statement measures. -/
-def stmtOperators (outs : Outcomes) (env : String → Nat) (st : KStmt) : List GTarget :=
+def stmtOperators (outs : Outcomes) (env : String → Nat) (st : QECStmt) : List GTarget :=
   (resolveTargets outs env st).map (groundTarget env)
 
 /-- **★★★ MEMBER-WISE COMMUTATION** — every operator of `a` commutes with every operator of `b`.
 This is the criterion a parallel scheduler may rely on; the product criterion may not be. -/
-def stmtsCommuteAll (outs : Outcomes) (env : String → Nat) (a b : KStmt) : Bool :=
+def stmtsCommuteAll (outs : Outcomes) (env : String → Nat) (a b : QECStmt) : Bool :=
   (stmtOperators outs env a).all
     (fun p => (stmtOperators outs env b).all (fun q => LPauli.commutes p q))
 
@@ -73,10 +73,10 @@ theorem resolveTargets_batch (outs : Outcomes) (env : String → Nat) (ts : List
 /-! ## §2. ★★★ THE PRODUCT VIEW IS UNSOUND FOR A BATCH. -/
 
 /-- The batch `{Z̄₀, Z̄₁}` — two single-site operators on distinct patches. -/
-def zBatch : KStmt := .mergeBatch [[⟨.lit 0, .lit 0, PKind.z⟩], [⟨.lit 1, .lit 0, PKind.z⟩]]
+def zBatch : QECStmt := .mergeBatch [[⟨.lit 0, .lit 0, PKind.z⟩], [⟨.lit 1, .lit 0, PKind.z⟩]]
 
 /-- A partner touching both patches in the X basis. -/
-def xPartner : KStmt := .mergeOp [⟨.lit 0, .lit 0, PKind.x⟩, ⟨.lit 1, .lit 0, PKind.x⟩]
+def xPartner : QECStmt := .mergeOp [⟨.lit 0, .lit 0, PKind.x⟩, ⟨.lit 1, .lit 0, PKind.x⟩]
 
 def anyOuts : Outcomes := fun _ => true
 def e0 : String → Nat := fun _ => 0
@@ -127,7 +127,7 @@ theorem member_view_is_a_hinge :
 
 /-- **★ A BATCH IS SELF-CONSISTENT** when its own members pairwise commute — the minimum for the
 `k` outcomes to be simultaneously definite. -/
-def batchSelfCommuting (outs : Outcomes) (env : String → Nat) (st : KStmt) : Bool :=
+def batchSelfCommuting (outs : Outcomes) (env : String → Nat) (st : QECStmt) : Bool :=
   LPauli.pairwiseCommuting (stmtOperators outs env st)
 
 /-- **★★ THE DUPLICATE BATCH IS SELF-CONSISTENT AND STILL WORTHLESS** — commutation cannot see

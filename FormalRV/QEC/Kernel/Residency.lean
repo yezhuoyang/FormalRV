@@ -6,7 +6,7 @@
   ## ⚠ WHY THIS MODULE EXISTS
 
   `Resource.progPeakTiles` reports the routing corridor plus the factory bank, and nothing else,
-  because no arm of `Compile.compileStmt` emits `KStmt.alloc`.  So the data register has never been
+  because no arm of `Compile.compileStmt` emits `QECStmt.alloc`.  So the data register has never been
   in the tile count, and `Audit.physQubits` has never been a board figure — it is a corridor figure
   wearing a board's name.  §5 states that as a THEOREM (`noAlloc_ledger_id`) rather than as prose.
 
@@ -18,7 +18,7 @@
 
   ## ⚠ PATCHES, NEVER CELLS — AND WHY THAT IS NOT A LIMITATION
 
-  `KStmt.free` is NULLARY: it retires "the most recently allocated patch" (`live.tail`).  So when a
+  `QECStmt.free` is NULLARY: it retires "the most recently allocated patch" (`live.tail`).  So when a
   `free`'s matching `alloc` lies in a different fragment, the retired patch's FOOTPRINT is not
   recoverable from the syntax.  **No purely syntactic walk can report a cell figure**, and a design
   that tries will either double-count or silently drop the footprint.
@@ -145,9 +145,9 @@ theorem rise_ge_give_of_no_need (x y : Ledger) :
 
 ⚠ This is deliberate and it is the module's insurance.  `Resource.progAllocs` (:156) and `progFrees`
 (:165) each hide a nested `| .stmt _ => 0`, which is the shape that silently scored `condMerge` as
-zero once already.  With every constructor listed, an eleventh `KStmt` becomes a COMPILE ERROR here
+zero once already.  With every constructor listed, an eleventh `QECStmt` becomes a COMPILE ERROR here
 rather than a silent zero in a board figure. -/
-def stmtLedger : KStmt → Ledger
+def stmtLedger : QECStmt → Ledger
   | .alloc _         => ⟨0, 1, 1⟩
   | .free            => ⟨1, 0, 0⟩
   | .request _       => Ledger.id
@@ -167,7 +167,7 @@ def ledgerOver (start : Nat) : Nat → (Nat → Ledger) → Ledger
   | n + 1, f => Ledger.comp (f start) (ledgerOver (start + 1) n f)
 
 /-- **★★ THE RESIDENCY WALK.**  Purely syntactic: no `Kern`, no `step`, no `used`. -/
-def progLedger (env : String → Nat) : KProg → Ledger
+def progLedger (env : String → Nat) : QECProg → Ledger
   | .skip => Ledger.id
   | .stmt s => stmtLedger s
   | .seq a b => Ledger.comp (progLedger env a) (progLedger env b)
@@ -176,16 +176,16 @@ def progLedger (env : String → Nat) : KProg → Ledger
         (fun i => progLedger (upd env v i) body)
 
 /-- **THE BOARD A PROGRAM NEEDS**, in logical patches. -/
-def progBoardPatches (env : String → Nat) (p : KProg) : Nat :=
+def progBoardPatches (env : String → Nat) (p : QECProg) : Nat :=
   (progLedger env p).boardPatches
 
 /-! ### Equation lemmas, for the same reason as `Gadgets.progChecks_*`: they keep a concrete figure
 a rewrite rather than a `whnf` through the whole compiled program. -/
 
-@[simp] theorem progLedger_seq (env : String → Nat) (a b : KProg) :
+@[simp] theorem progLedger_seq (env : String → Nat) (a b : QECProg) :
     progLedger env (.seq a b) = Ledger.comp (progLedger env a) (progLedger env b) := rfl
 
-@[simp] theorem progLedger_stmt (env : String → Nat) (s : KStmt) :
+@[simp] theorem progLedger_stmt (env : String → Nat) (s : QECStmt) :
     progLedger env (.stmt s) = stmtLedger s := rfl
 
 /-! ### ★ EVERY LEDGER THE WALK BUILDS IS WELL-FORMED.
@@ -193,7 +193,7 @@ a rewrite rather than a `whnf` through the whole compiled program. -/
 So the `Ledger.Wf` hypothesis on `comp_id_right` is always dischargeable at a real program, and the
 junk value `⟨0,5,0⟩` is unreachable rather than merely unwanted. -/
 
-theorem stmtLedger_wf (s : KStmt) : Ledger.Wf (stmtLedger s) := by
+theorem stmtLedger_wf (s : QECStmt) : Ledger.Wf (stmtLedger s) := by
   cases s <;> simp [Ledger.Wf, stmtLedger, Ledger.id]
 
 theorem ledgerOver_wf (start n : Nat) (f : Nat → Ledger) (hf : ∀ i, Ledger.Wf (f i)) :
@@ -203,7 +203,7 @@ theorem ledgerOver_wf (start n : Nat) (f : Nat → Ledger) (hf : ∀ i, Ledger.W
   | succ n ih => exact comp_wf (ih (start + 1))
 
 /-- **★★ THE WALK NEVER LEAVES THE WELL-FORMED FRAGMENT**, at every program. -/
-theorem progLedger_wf (env : String → Nat) : ∀ p : KProg, Ledger.Wf (progLedger env p)
+theorem progLedger_wf (env : String → Nat) : ∀ p : QECProg, Ledger.Wf (progLedger env p)
   | .skip => id_wf
   | .stmt s => stmtLedger_wf s
   | .seq a b => comp_wf (progLedger_wf env b)
@@ -251,7 +251,7 @@ theorem ledgerOver_drift (start n g r : Nat) (f : Nat → Ledger) (hwf : g ≤ r
 /-! ## §5. ★★ THE DEFECT, AS A THEOREM. -/
 
 /-- Does this program ever touch the board? -/
-def touchesBoard : KProg → Bool
+def touchesBoard : QECProg → Bool
   | .skip => false
   | .stmt (.alloc _) => true
   | .stmt .free => true
@@ -264,7 +264,7 @@ Every program this repository compiles today satisfies the hypothesis, because n
 `Compile.compileStmt` emits `alloc`; so every `physQubits` figure ever printed out of this layer is a
 corridor-and-factory figure, and this is the proof of it. -/
 theorem noAlloc_ledger_id (env : String → Nat) :
-    ∀ p : KProg, touchesBoard p = false → progLedger env p = Ledger.id
+    ∀ p : QECProg, touchesBoard p = false → progLedger env p = Ledger.id
   | .skip, _ => rfl
   | .stmt s, h => by
       cases s <;> simp [touchesBoard] at h <;> rfl
@@ -280,7 +280,7 @@ theorem noAlloc_ledger_id (env : String → Nat) :
       rw [this, ledgerOver_id]
 
 /-- ...hence its board is zero. -/
-theorem noAlloc_board_zero (env : String → Nat) (p : KProg) (h : touchesBoard p = false) :
+theorem noAlloc_board_zero (env : String → Nat) (p : QECProg) (h : touchesBoard p = false) :
     progBoardPatches env p = 0 := by
   rw [progBoardPatches, noAlloc_ledger_id env p h]; rfl
 
@@ -294,7 +294,7 @@ def slot : RegionE := (.cells [(.lit 0, .lit 0)])
 
 /-- Three retirements, then three allocations.  Balanced, and it rises ZERO above its entry level —
 yet it cannot run on an empty board at all. -/
-def drainRefill : KProg :=
+def drainRefill : QECProg :=
   .seq (.stmt .free) (.seq (.stmt .free) (.seq (.stmt .free)
     (.seq (.stmt (.alloc slot)) (.seq (.stmt (.alloc slot)) (.stmt (.alloc slot))))))
 
@@ -321,7 +321,7 @@ theorem allocLoop_board (env : String → Nat) (w : Nat) (hw : env "W" = w) :
   cases w with
   | zero => rfl
   | succ n =>
-      rw [ledgerOver_drift 0 n 1 1 (fun _ => stmtLedger (KStmt.alloc slot))
+      rw [ledgerOver_drift 0 n 1 1 (fun _ => stmtLedger (QECStmt.alloc slot))
             (Nat.le_refl 1) (fun _ => rfl)]
       simp
 

@@ -36,7 +36,7 @@
   ## ⚠ WHY THIS IS NOT AN IMPORT
 
   `FormalRV/System/Decoder/DecoderBacklogModel.lean` already proves the analogous dichotomy — but
-  **nothing under `QEC/` may import `FormalRV.System`**, so no column of a compiled `KProg` can ever
+  **nothing under `QEC/` may import `FormalRV.System`**, so no column of a compiled `QECProg` can ever
   reach it.  That is a layering fact, not an oversight, and it is why the recurrence is restated here
   in the block-structured setting rather than imported.  §5 records the correspondence.
 
@@ -72,13 +72,13 @@ structure PoolOK (P : DecoderPool) : Prop where
 /-- **★★ CHECKS ARRIVING EACH ROUND** — every live block, data and factory alike, presents its
 stabilizers.  Both factors are derived: the block counts from the AST and the bank, the per-block
 figure from the code's matrices. -/
-def arrivalsPerRound (blk : CSSCode) (B : Bank) (env : String → Nat) (p : KProg) : Nat :=
+def arrivalsPerRound (blk : CSSCode) (B : Bank) (env : String → Nat) (p : QECProg) : Nat :=
   (Residency.progBoardPatches env p + B.blocks) * checksOf blk
 
 /-- **★★★ THE WHOLE RUN'S SYNDROME VOLUME.**  `progCycles` is the exact number of extraction rounds
 the program performs (`stmtCycles` scores `.extract r` and nothing else), so this is arrivals per
 round times rounds — a VOLUME, which no test in the repository previously took. -/
-def syndromeVolume (blk : CSSCode) (B : Bank) (env : String → Nat) (p : KProg) : Nat :=
+def syndromeVolume (blk : CSSCode) (B : Bank) (env : String → Nat) (p : QECProg) : Nat :=
   arrivalsPerRound blk B env p * progCycles env p
 
 /-! ## §2. ★★★ ADMISSION WITH A VOLUME OBLIGATION. -/
@@ -87,19 +87,19 @@ def syndromeVolume (blk : CSSCode) (B : Bank) (env : String → Nat) (p : KProg)
 at most `lanes · dl` checks, and the program produces `syndromeVolume`.  A rate test alone cannot
 see a run that is briefly within rate and never catches up. -/
 def admitDecoded (M : Device) (P : DecoderPool) (blk : CSSCode) (B : Bank) (S : SyscallSpec)
-    (env : String → Nat) (mf dl : Nat) (p : KProg) : Bool :=
+    (env : String → Nat) (mf dl : Nat) (p : QECProg) : Bool :=
   admitBanked M blk B S env mf dl p
     && decide (syndromeVolume blk B env p ≤ P.lanes * dl)
 
 theorem admitDecoded_banked (M : Device) (P : DecoderPool) (blk : CSSCode) (B : Bank)
-    (S : SyscallSpec) (env : String → Nat) (mf dl : Nat) (p : KProg)
+    (S : SyscallSpec) (env : String → Nat) (mf dl : Nat) (p : QECProg)
     (h : admitDecoded M P blk B S env mf dl p = true) :
     admitBanked M blk B S env mf dl p = true :=
   ((Bool.and_eq_true _ _).mp h).1
 
 /-- **★★★ THE VOLUME OBLIGATION, EXTRACTED.**  ∀ device, ∀ pool, ∀ bank, ∀ program. -/
 theorem admitted_implies_volume (M : Device) (P : DecoderPool) (blk : CSSCode) (B : Bank)
-    (S : SyscallSpec) (env : String → Nat) (mf dl : Nat) (p : KProg)
+    (S : SyscallSpec) (env : String → Nat) (mf dl : Nat) (p : QECProg)
     (h : admitDecoded M P blk B S env mf dl p = true) :
     syndromeVolume blk B env p ≤ P.lanes * dl :=
   of_decide_eq_true ((Bool.and_eq_true _ _).mp h).2
@@ -126,7 +126,7 @@ theorem saturated_decoder_stretches_the_deadline (P : DecoderPool) (arrivals rou
 present more checks per round than the pool can retire, the admitted deadline strictly exceeds the
 program's own surgery cycles.  The program waits. -/
 theorem compiled_program_waits (M : Device) (P : DecoderPool) (blk : CSSCode) (B : Bank)
-    (S : SyscallSpec) (env : String → Nat) (mf dl : Nat) (p : KProg)
+    (S : SyscallSpec) (env : String → Nat) (mf dl : Nat) (p : QECProg)
     (hP : PoolOK P) (hsat : P.lanes < arrivalsPerRound blk B env p)
     (hr : 0 < progCycles env p)
     (h : admitDecoded M P blk B S env mf dl p = true) :
@@ -211,7 +211,7 @@ theorem rsa_provisioned_pool :
 /-- **★★★ AND THE ARRIVAL RATE IS THE BANKED FIGURE, DERIVED.**  `arrivalsPerRound` at the RSA
 register and bank is `100,620` — the same number `BankedAdmission` charges, so the queueing model and
 the admission test describe one decoder. -/
-theorem rsa_arrivals_agree (env : String → Nat) (p : KProg)
+theorem rsa_arrivals_agree (env : String → Nat) (p : QECProg)
     (hp : Residency.progBoardPatches env p = 8195) :
     arrivalsPerRound lp15 BA.rsaBank env p = 100620 := by
   show (Residency.progBoardPatches env p + BA.rsaBank.blocks) * checksOf lp15 = 100620
@@ -222,12 +222,12 @@ theorem rsa_arrivals_agree (env : String → Nat) (p : KProg)
 
 `System/Decoder/DecoderBacklogModel.lean` proves the same dichotomy over `patches`,
 `decodeLatency` and `lanes`.  It is unreachable from here: `QEC/**` may not import
-`FormalRV.System`, so no compiled `KProg` column can be fed to it.  These two theorems record what
+`FormalRV.System`, so no compiled `QECProg` column can be fed to it.  These two theorems record what
 this module adds that the other cannot — a subject that is a compiled program. -/
 
 /-- **★ THE ARRIVAL RATE IS READ OFF THE PROGRAM**, which is what the `System` twin cannot do: its
 `patches` argument is a bare `Nat`.  Here a wider register strictly raises the requirement. -/
-theorem arrivals_read_the_program (blk : CSSCode) (B : Bank) (env : String → Nat) (p q : KProg)
+theorem arrivals_read_the_program (blk : CSSCode) (B : Bank) (env : String → Nat) (p q : QECProg)
     (hc : 0 < checksOf blk)
     (hlt : Residency.progBoardPatches env p < Residency.progBoardPatches env q) :
     arrivalsPerRound blk B env p < arrivalsPerRound blk B env q := by
@@ -237,7 +237,7 @@ theorem arrivals_read_the_program (blk : CSSCode) (B : Bank) (env : String → N
 
 /-- **★ AND THE VOLUME READS THE RUN LENGTH** — a longer program submits strictly more syndrome, so
 the obligation is not a steady-state figure that ignores duration. -/
-theorem volume_reads_the_run (blk : CSSCode) (B : Bank) (env : String → Nat) (p q : KProg)
+theorem volume_reads_the_run (blk : CSSCode) (B : Bank) (env : String → Nat) (p q : QECProg)
     (ha : 0 < arrivalsPerRound blk B env p)
     (heq : arrivalsPerRound blk B env p = arrivalsPerRound blk B env q)
     (hlt : progCycles env p < progCycles env q) :

@@ -11,7 +11,7 @@
 
   ## ★ THE FINDING, FROM THE qLDPC LANE
 
-  `KStmt.merge (ax : PKind) (ps : List IdxExpr)` names the AXIS and the PATCH INDICES.  It does not
+  `QECStmt.merge (ax : PKind) (ps : List IdxExpr)` names the AXIS and the PATCH INDICES.  It does not
   name the logical operator being measured.  For the surface code that omission is free, because
   every logical of a distance-`d` patch has physical weight `Θ(d)` — the weight is recoverable from
   the distance, which the environment already carries.
@@ -61,7 +61,7 @@ oracle.  Peak semantics is a `max`: an ancilla system is released between merges
 is its body's — the same law `Resource.progPeakTiles` has, for the same reason. -/
 
 /-- Ancilla qubits one statement demands, given the ancilla law and the operator oracle. -/
-def stmtAncilla (anc : Nat → Nat) (w : Nat → Nat → Nat) (env : String → Nat) : KStmt → Nat
+def stmtAncilla (anc : Nat → Nat) (w : Nat → Nat → Nat) (env : String → Nat) : QECStmt → Nat
   | .mergeOp tgt =>
       anc ((tgt.map (fun f => w (f.patch.eval env) (f.logical.eval env))).foldl (· + ·) 0)
   | .condMerge _ tT tE =>
@@ -72,7 +72,7 @@ def stmtAncilla (anc : Nat → Nat) (w : Nat → Nat → Nat) (env : String → 
   | _ => 0
 
 /-- **PEAK ANCILLA DEMAND** over the program. -/
-def progAncilla (anc : Nat → Nat) (w : Nat → Nat → Nat) (env : String → Nat) : KProg → Nat
+def progAncilla (anc : Nat → Nat) (w : Nat → Nat → Nat) (env : String → Nat) : QECProg → Nat
   | .skip => 0
   | .stmt s => stmtAncilla anc w env s
   | .seq a b => max (progAncilla anc w env a) (progAncilla anc w env b)
@@ -80,17 +80,17 @@ def progAncilla (anc : Nat → Nat) (w : Nat → Nat → Nat) (env : String → 
 
 /-- The peak is a loop invariant, at arbitrary bounds — one ancilla system, reused. -/
 theorem progAncilla_forRange (anc : Nat → Nat) (w : Nat → Nat → Nat) (env : String → Nat)
-    (v : String) (lo hi : IdxExpr) (b : KProg) :
+    (v : String) (lo hi : IdxExpr) (b : QECProg) :
     progAncilla anc w env (.forRange v lo hi b) = progAncilla anc w env b := rfl
 
 /-! ## §2. ★★ THE COST IS NOT A FUNCTION OF THE PROGRAM.
 
 One program, two operator oracles, two costs.  Since the program is literally the same term, no
-function of `KProg` (and the environment, and the ancilla law) can return the qLDPC ancilla cost. -/
+function of `QECProg` (and the environment, and the ancilla law) can return the qLDPC ancilla cost. -/
 
 /-- A single joint measurement on patches 0 and 1.  This is the term; there is no slot in it for the
 operator being measured. -/
-def mergeProg : KProg := .stmt (.merge PKind.z [.lit 0, .lit 1])
+def mergeProg : QECProg := .stmt (.merge PKind.z [.lit 0, .lit 1])
 
 /-- The identity ancilla law, so §2 isolates the ORACLE's contribution and not the law's. -/
 def idAnc : Nat → Nat := fun x => x
@@ -110,15 +110,15 @@ theorem cost_depends_on_the_oracle :
   rw [mergeProg_light, mergeProg_heavy]; omega
 
 /-- **★★ THEREFORE NO FUNCTION OF THE PROGRAM COMPUTES IT.**  There is no
-`F : KProg → (String → Nat) → Nat` agreeing with `progAncilla` at every oracle — because two
+`F : QECProg → (String → Nat) → Nat` agreeing with `progAncilla` at every oracle — because two
 oracles disagree on one program, and `F` cannot see the oracle.
 
 This is the precise statement of the gap.  It is not that the AST is malformed; it is that this
 cost model consumes an input the program text does not carry, and that input dominates qLDPC
 surgery. -/
 theorem ancilla_is_not_a_function_of_the_program :
-    ¬ ∃ F : KProg → (String → Nat) → Nat,
-        ∀ (w : Nat → Nat → Nat) (p : KProg) (env : String → Nat),
+    ¬ ∃ F : QECProg → (String → Nat) → Nat,
+        ∀ (w : Nat → Nat → Nat) (p : QECProg) (env : String → Nat),
           progAncilla idAnc w env p = F p env := by
   rintro ⟨F, hF⟩
   have hl := hF wLight mergeProg (fun _ => 0)
@@ -185,7 +185,7 @@ theorem lp20_two_patch_ceiling (w : Nat → Nat → Nat) (hw : ∀ i j, w i j �
     progAncilla idAnc w (fun _ => 0) mergeProg ≤ 400 := by
   have h := progAncilla_merge_le idAnc (fun _ _ hxy => hxy) w 200 hw (fun _ => 0)
               [⟨.lit 0, .lit 0, PKind.z⟩, ⟨.lit 1, .lit 0, PKind.z⟩]
-  simpa [mergeProg, idAnc, KStmt.merge] using h
+  simpa [mergeProg, idAnc, QECStmt.merge] using h
 
 /-! ## §4. ★ WHY THE SURFACE-CODE LANE COULD NOT HAVE SEEN THIS.
 
@@ -212,7 +212,7 @@ theorem constant_oracle_makes_cost_programmatic (anc : Nat → Nat) (c : Nat) (e
   simpa using hb tgt 0
 
 /-- **★ THE CONTRAST, IN ONE LINE.**  A constant oracle collapses the two readings of §2 into one;
-a non-constant one separates them.  So the adequacy of `KStmt.merge`'s field list is a property of
+a non-constant one separates them.  So the adequacy of `QECStmt.merge`'s field list is a property of
 the CODE FAMILY, not of the AST. -/
 theorem adequacy_is_code_family_dependent (env : String → Nat) :
     progAncilla idAnc (fun _ _ => 18) env mergeProg
@@ -229,7 +229,7 @@ theorem adequacy_is_code_family_dependent (env : String → Nat) :
 must REACH them.  That is a reachability condition, not a SUFFICIENCY condition: it constrains where
 the granted region is, never how large it must be for the operator being measured.  Since the merge
 node does not name the operator, no strengthening of `canMerge` expressible over the current
-`KStmt` can impose the `Θ̃(|P̄|)` requirement.
+`QECStmt` can impose the `Θ̃(|P̄|)` requirement.
 
 The corridor size is supplied by the caller in `request`, so the obligation "the requested region is
 big enough for this merge" is exactly the missing link — and it is stated here as the named

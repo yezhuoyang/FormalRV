@@ -66,7 +66,7 @@ these are large lists and the kernel need not reduce them. -/
 
 `measAdder` 540 → 561, `lookup` 582 → 603, `ge2021` 6880 → 7258, `gidney25` 3682 → 3773 — a delta
 of 21, 21, 378 and 91, which is precisely each program's T/CCZ injection count.  Until the `.qec`
-grammar gained a `syscall magic` production those draws had no statement to be, so `KStmt.magic`
+grammar gained a `syscall magic` production those draws had no statement to be, so `QECStmt.magic`
 was a node no file could contain and `QECCost.magic` a column that could only read 0.
 
 ⚠ `dj` and `grover` DID NOT MOVE, and that is the control: they draw no magic, so a change that

@@ -52,7 +52,7 @@ open FormalRV.QEC.Parametric
 
 /-- One kernel operation as compiler phases.  `alloc`/`free` are invisible to `LSPhase`: patch
 allocation is not part of that vocabulary, which is itself a gap this layer records. -/
-def toPhasesOp (ax : PKind) : KOp → List LSPhase
+def toPhasesOp (ax : PKind) : QECOp → List LSPhase
   | .alloc _ => []
   | .free => []
   | .request g => [.request ⟨none, 0, g.length⟩]
@@ -64,11 +64,11 @@ def toPhasesOp (ax : PKind) : KOp → List LSPhase
   | .magic _ _ => []
 
 /-- A kernel trace as a compiler phase list. -/
-def toPhases (ax : PKind) : List KOp → List LSPhase
+def toPhases (ax : PKind) : List QECOp → List LSPhase
   | [] => []
   | op :: ops => toPhasesOp ax op ++ toPhases ax ops
 
-theorem toPhases_cons (ax : PKind) (op : KOp) (ops : List KOp) :
+theorem toPhases_cons (ax : PKind) (op : QECOp) (ops : List QECOp) :
     toPhases ax (op :: ops) = toPhasesOp ax op ++ toPhases ax ops := rfl
 
 /-- **THE ABSTRACTION FUNCTION.**  Forget the geometry; keep the protocol flags. -/
@@ -82,7 +82,7 @@ One accepted kernel step drives the protocol scanner to the abstraction of the s
 and, crucially, leaves `ok = true`.  Every arm is forced by the corresponding kernel guard, which
 is why the guards had to mention `grant.isSome` and `merging` at all. -/
 
-theorem step_simulates (M : Device) (ax : PKind) (s s' : Kern) (op : KOp)
+theorem step_simulates (M : Device) (ax : PKind) (s s' : Kern) (op : QECOp)
     (hstep : step M s op = some s') :
     (toPhasesOp ax op).foldl LasProtocol.step (absState s) = absState s' := by
   cases op with
@@ -155,7 +155,7 @@ theorem step_simulates (M : Device) (ax : PKind) (s s' : Kern) (op : KOp)
       · rw [if_neg hr] at hstep; simp at hstep
 
 /-- **★ WHOLE-TRACE SIMULATION**, at any trace length. -/
-theorem run_simulates (M : Device) (ax : PKind) : ∀ (ops : List KOp) (s s' : Kern),
+theorem run_simulates (M : Device) (ax : PKind) : ∀ (ops : List QECOp) (s s' : Kern),
     run M s ops = some s' →
     (toPhases ax ops).foldl LasProtocol.step (absState s) = absState s'
   | [], s, s', hrun => by rw [run] at hrun; cases hrun; rfl
@@ -176,7 +176,7 @@ therefore needs no re-proof: the kernel's admission implies it. -/
 /-- **★★ KERNEL ACCEPTANCE IMPLIES PROTOCOL CONFORMANCE.**  The hypotheses are exactly "the run
 finished cleanly": no grant leaked, no seam left open — which is what the kernel's own
 `release`/`split` discipline is for. -/
-theorem kernel_refines_protocol (M : Device) (ax : PKind) (ops : List KOp) (s' : Kern)
+theorem kernel_refines_protocol (M : Device) (ax : PKind) (ops : List QECOp) (s' : Kern)
     (hrun : run M emptyKern ops = some s')
     (hgrant : s'.grant = none) (hmerge : s'.merging = false) :
     LasProtocol.lasWellFormed (toPhases ax ops) = true := by
@@ -191,7 +191,7 @@ If the containment were an equality the kernel would have bought nothing.  `Adve
 program — a merge over NO patches — is accepted by `LasProtocol` and refused by the kernel. -/
 
 /-- The empty-merge trace, as kernel operations. -/
-def emptyMergeOps : List KOp :=
+def emptyMergeOps : List QECOp :=
   [.alloc pA, .alloc pB, .request corridorAB, .merge [], .extract 3, .split, .release]
 
 /-- **★ ACCEPTED BY THE PROTOCOL, REFUSED BY THE KERNEL.**  Both halves on the SAME trace, so this
@@ -203,7 +203,7 @@ theorem refinement_is_strict :
 
 /-- ...and the kernel is not merely refusing everything: the SAME trace with a genuine two-patch
 merge is accepted by both.  Without this the strictness above would be uninformative. -/
-def goodMergeOps : List KOp :=
+def goodMergeOps : List QECOp :=
   [.alloc pA, .alloc pB, .request corridorAB, .merge [0, 1], .extract 3, .split, .release]
 
 theorem both_accept_the_real_surgery :
@@ -217,7 +217,7 @@ theorem both_accept_the_real_surgery :
 need not correspond to anything.  Here every width the compiler tallies is the size of a region the
 kernel actually placed on the device, so the reported peak is bounded by the machine. -/
 
-theorem routingPeak_bounded (M : Device) (ax : PKind) : ∀ (ops : List KOp) (s s' : Kern),
+theorem routingPeak_bounded (M : Device) (ax : PKind) : ∀ (ops : List QECOp) (s s' : Kern),
     run M s ops = some s' → emittedRoutingPeak (toPhases ax ops) ≤ M.maxCells
   | [], _, _, _ => Nat.zero_le _
   | op :: ops, s, s', hrun => by
@@ -248,7 +248,7 @@ theorem routingPeak_bounded (M : Device) (ax : PKind) : ∀ (ops : List KOp) (s 
           | release => exact ih
 
 /-- **★ THE REPORTED ROUTING PEAK FITS THE MACHINE**, for any accepted trace of any length. -/
-theorem compiler_routing_number_is_realisable (M : Device) (ax : PKind) (ops : List KOp)
+theorem compiler_routing_number_is_realisable (M : Device) (ax : PKind) (ops : List QECOp)
     (s' : Kern) (hrun : run M emptyKern ops = some s') :
     emittedRoutingPeak (toPhases ax ops) ≤ M.maxCells :=
   routingPeak_bounded M ax ops emptyKern s' hrun

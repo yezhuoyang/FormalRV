@@ -20,8 +20,8 @@
      machine** — correctly.
   2. **`QecProgS` has no batch constructor** (`meas`, `measSel`, `magicT`, `magicCCZ`, `frameUpd`,
      `condFrame`), so a parallel LAYER is not expressible in the language `sched` reads.  The repo's
-     batch language (`QEC/Semantics/BatchCompile.lean`, `KStmt.mergeBatch`) is loop-free and targets
-     `KProg`.  The two never meet — that is gap G3.
+     batch language (`QEC/Semantics/BatchCompile.lean`, `QECStmt.mergeBatch`) is loop-free and targets
+     `QECProg`.  The two never meet — that is gap G3.
   3. `sched`'s source is `QecProgS`; a PPM layering is a `List (List PPMStmt)`.
 
   **G3, resolved, and the reason written down.**  Neither of the handoff's options is taken.  Option

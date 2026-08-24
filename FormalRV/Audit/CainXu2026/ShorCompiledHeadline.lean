@@ -3,7 +3,7 @@
   ───────────────────────────────────────────────────────────
   **★★★ RESOURCE OBLIGATIONS OF A PROGRAM THE COMPILER PRODUCED AND THE KERNEL ACCEPTS.**
 
-  `ShorScheduleAdmission`'s subject was a hand-written `KProg` that no compiler emits and that the
+  `ShorScheduleAdmission`'s subject was a hand-written `QECProg` that no compiler emits and that the
   kernel's syscall discipline REFUSES.  Its magic column was a typed numeral.  Its decoder column
   was computed at a 21-block toy register while its space and time columns were at RSA scale.
 
@@ -139,7 +139,7 @@ def shorRegs : Board.RegFile := { row := .lit 1, width := .lit 27, count := .var
 
 /-- **THE LOWERED VANILLA SHOR** — the compiler's own output, board-wrapped so the register is on
 the ledger. Parametric in the layout and the code distance. -/
-def loweredShor (L : Layout) (d : IdxExpr) : KProg := Board.compileB shorRegs L d shorI
+def loweredShor (L : Layout) (d : IdxExpr) : QECProg := Board.compileB shorRegs L d shorI
 
 /-- **★★★ IT RUNS.**  ∀ layout, ∀ distance: the lowered program satisfies the kernel's syscall
 discipline.  The hand-written schedule it replaces did not. -/
@@ -403,7 +403,7 @@ def tinySource : QecProgS :=
   .forRange "i" (.lit 0) (.lit 3) (.stmt (.magicT (.lit 0) (.lit 1)))
 
 /-- The compiled, board-wrapped subject. -/
-def tiny : KProg := Board.compileB tinyRegs tinyLayout (.lit 2) tinySource
+def tiny : QECProg := Board.compileB tinyRegs tinyLayout (.lit 2) tinySource
 
 def tinyEnv : String → Nat := fun _ => 0
 

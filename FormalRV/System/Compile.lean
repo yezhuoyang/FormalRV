@@ -359,7 +359,7 @@ def spanE (d react F : Nat) : QecProgS → IdxExpr
   | .forRange v _lo hi body => .mul hi (spanCapCore v hi (spanE d react F body))
 
 /-- **THE SOURCE'S OWN MAGIC COUNT**, summed exactly over the loop's trip values — the same shape
-as `Resource.progMagic`, but on `QecProgS` rather than the compiled `KProg`. -/
+as `Resource.progMagic`, but on `QecProgS` rather than the compiled `QECProg`. -/
 def srcDraws (env : String → Nat) : QecProgS → Nat
   | .skip => 0
   | .stmt s => stmtDraws s
@@ -987,7 +987,7 @@ theorem srcDraws_eq (L : FormalRV.QEC.Kernel.Compile.Layout) (dE : IdxExpr) :
 /-- **★★★ THE SCHEDULE DRAWS EXACTLY WHAT THE COMPILED LATTICE-SURGERY PROGRAM DRAWS.**
 
 ∀ program, ∀ layout, ∀ distance, ∀ parameters.  The FTQ-VM's count on the printed listing and
-`progMagic` on the compiled `KProg` were previously two numbers that happened to agree at
+`progMagic` on the compiled `QECProg` were previously two numbers that happened to agree at
 RSA-2048 — `297 700 515 840`.  They are now the same theorem. -/
 theorem sched_matches_compiled (L : FormalRV.QEC.Kernel.Compile.Layout) (d react F : Nat)
     (dE : IdxExpr) :

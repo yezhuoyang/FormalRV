@@ -88,21 +88,21 @@ theorem lp15_block_shape : lp15.n + checksOf lp15 = 27 ∧ checksOf lp15 = 12 :=
 `cycles` and `magicStates` are unchanged from `CompiledAdmission`; the factory's TIME was already
 charged through `SyscallSpec.magicLatency`. -/
 def workloadBanked (blk : CSSCode) (B : Bank) (S : SyscallSpec) (env : String → Nat)
-    (p : KProg) : Syscall.Workload :=
+    (p : QECProg) : Syscall.Workload :=
   { cycles             := progCycles env p + progSyscallLatency S env p
     peakAncilla        := SC.progFootprint env p + B.qubits blk
     peakChecksPerRound := (Residency.progBoardPatches env p + B.blocks) * checksOf blk
     magicStates        := progMagic env p }
 
 def admitBanked (M : Device) (blk : CSSCode) (B : Bank) (S : SyscallSpec) (env : String → Nat)
-    (mf dl : Nat) (p : KProg) : Bool :=
+    (mf dl : Nat) (p : QECProg) : Bool :=
   Syscall.admit M (workloadBanked blk B S env p) mf dl
     && decide (Residency.progBoardPatches env p + B.blocks ≤ M.maxPatches)
 
 /-! ## §3. ★★★ WHAT THE BANKED TEST FORCES — ∀ DEVICE, ∀ BANK, ∀ PROGRAM. -/
 
 theorem admitBanked_admit (M : Device) (blk : CSSCode) (B : Bank) (S : SyscallSpec)
-    (env : String → Nat) (mf dl : Nat) (p : KProg)
+    (env : String → Nat) (mf dl : Nat) (p : QECProg)
     (h : admitBanked M blk B S env mf dl p = true) :
     Syscall.admit M (workloadBanked blk B S env p) mf dl = true := by
   unfold admitBanked at h
@@ -110,21 +110,21 @@ theorem admitBanked_admit (M : Device) (blk : CSSCode) (B : Bank) (S : SyscallSp
 
 /-- **★★★ THE DECODER MUST ABSORB THE BANK TOO.**  ∀ device, ∀ bank, ∀ program. -/
 theorem admitted_implies_decoder_with_bank (M : Device) (blk : CSSCode) (B : Bank)
-    (S : SyscallSpec) (env : String → Nat) (mf dl : Nat) (p : KProg)
+    (S : SyscallSpec) (env : String → Nat) (mf dl : Nat) (p : QECProg)
     (h : admitBanked M blk B S env mf dl p = true) :
     (Residency.progBoardPatches env p + B.blocks) * checksOf blk ≤ M.decoderChecksPerRound :=
   (Syscall.admit_sound M _ mf dl (admitBanked_admit M blk B S env mf dl p h)).2.1
 
 /-- **★★★ THE FLOOR MUST HOLD THE BANK'S QUBITS.** -/
 theorem admitted_implies_qubits_with_bank (M : Device) (blk : CSSCode) (B : Bank)
-    (S : SyscallSpec) (env : String → Nat) (mf dl : Nat) (p : KProg)
+    (S : SyscallSpec) (env : String → Nat) (mf dl : Nat) (p : QECProg)
     (h : admitBanked M blk B S env mf dl p = true) :
     SC.progFootprint env p + B.qubits blk ≤ M.maxCells :=
   (Syscall.admit_sound M _ mf dl (admitBanked_admit M blk B S env mf dl p h)).1
 
 /-- **★★★ AND THE BOARD MUST HOLD ITS PATCHES.** -/
 theorem admitted_implies_patches_with_bank (M : Device) (blk : CSSCode) (B : Bank)
-    (S : SyscallSpec) (env : String → Nat) (mf dl : Nat) (p : KProg)
+    (S : SyscallSpec) (env : String → Nat) (mf dl : Nat) (p : QECProg)
     (h : admitBanked M blk B S env mf dl p = true) :
     Residency.progBoardPatches env p + B.blocks ≤ M.maxPatches := by
   unfold admitBanked at h
@@ -136,7 +136,7 @@ theorem admitted_implies_patches_with_bank (M : Device) (blk : CSSCode) (B : Ban
 code that has at least one check.  So the previous column was an under-count, not a modelling
 choice. -/
 theorem bank_raises_the_decoder_load (blk : CSSCode) (B : Bank) (S : SyscallSpec)
-    (env : String → Nat) (p : KProg) (hB : BankOK B) (hc : 0 < checksOf blk) :
+    (env : String → Nat) (p : QECProg) (hB : BankOK B) (hc : 0 < checksOf blk) :
     Residency.progBoardPatches env p * checksOf blk
       < (workloadBanked blk B S env p).peakChecksPerRound := by
   show _ < (Residency.progBoardPatches env p + B.blocks) * checksOf blk
@@ -160,7 +160,7 @@ theorem bank_scales_with_count (B : Bank) (blk : CSSCode) :
 
 /-- **⚠ THE COLUMN IT REPLACES IS COUNT-BLIND, EXHIBITED.**  `progFactoryTiles` returns the same
 number for a bank of one factory and a bank of a thousand, because `SyscallSpec` has no count. -/
-theorem old_column_is_count_blind (S : SyscallSpec) (p : KProg) :
+theorem old_column_is_count_blind (S : SyscallSpec) (p : QECProg) :
     progFactoryTiles S p = progFactoryTiles S p
     ∧ ∀ B₁ B₂ : Bank, B₁.count ≠ B₂.count → B₁.blocksEach = B₂.blocksEach → 0 < B₁.blocksEach →
         B₁.blocks ≠ B₂.blocks := by

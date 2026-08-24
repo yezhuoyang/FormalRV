@@ -9,7 +9,7 @@
 
   ## ⚠ WHAT THIS REPLACES, AND WHY
 
-  The first version of this kernel executed `List KOp` — a FLAT list — with the loop supplied as a
+  The first version of this kernel executed `List QECOp` — a FLAT list — with the loop supplied as a
   Lean-level trip count (`runLoop M body s n`).  That is not a parametric program:
 
   * the loop lives in the META-language, so the program cannot be printed, nested, or composed;
@@ -17,7 +17,7 @@
     Shor's IQFT ladder actually has cannot be written down at all;
   * `body` and `n` are separate arguments, so there is no single syntactic object to verify.
 
-  `KProg` below is a pure AST.  Loops are a CONSTRUCTOR carrying symbolic bounds, and — the point
+  `QECProg` below is a pure AST.  Loops are a CONSTRUCTOR carrying symbolic bounds, and — the point
   the design turns on — **the system calls `request` and `release` are AST nodes too**, not effects
   performed on the side.  A syscall is part of the program text, so it can be counted, printed and
   reasoned about exactly like a merge.
@@ -160,7 +160,7 @@ def LTarget.patches (t : LTarget) : List IdxExpr := t.map LFactor.patch
 
 /-- One system-level statement.  `request`/`release` are ordinary constructors: the syscall is part
 of the program text, not an effect performed beside it. -/
-inductive KStmt where
+inductive QECStmt where
   /-- Bring a logical patch online at a symbolic footprint. -/
   | alloc (r : RegionE)
   /-- Retire the most recently allocated patch. -/
@@ -221,12 +221,12 @@ unchanged source.  One factor per patch, logical qubit 0, one shared Pauli kind 
 surface-code case, where a patch holds a single logical qubit.
 
 It is a DEFINITION, not a constructor: there is one merge node, so the language did not fork. -/
-def KStmt.merge (ax : PKind) (ps : List IdxExpr) : KStmt :=
+def QECStmt.merge (ax : PKind) (ps : List IdxExpr) : QECStmt :=
   .mergeOp (ps.map (fun p => ⟨p, .lit 0, ax⟩))
 
 /-- The uniform merge touches exactly the patches it names — so the space-safety layer sees the same
 thing it always did. -/
-theorem KStmt.merge_patches (ax : PKind) (ps : List IdxExpr) :
+theorem QECStmt.merge_patches (ax : PKind) (ps : List IdxExpr) :
     LTarget.patches (ps.map (fun p => ⟨p, .lit 0, ax⟩)) = ps := by
   induction ps with
   | nil => rfl
@@ -238,18 +238,18 @@ theorem KStmt.merge_patches (ax : PKind) (ps : List IdxExpr) :
 the trip count.  This is the constructor that makes the printed program finite at Shor scale. -/
 
 /-- **THE PARAMETRIC SYSTEM-LEVEL PROGRAM.** -/
-inductive KProg where
+inductive QECProg where
   | skip
-  | stmt (s : KStmt)
-  | seq (a b : KProg)
+  | stmt (s : QECStmt)
+  | seq (a b : QECProg)
   /-- `for v in lo .. hi: body` — the body is ONE block regardless of the trip count. -/
-  | forRange (v : String) (lo hi : IdxExpr) (body : KProg)
+  | forRange (v : String) (lo hi : IdxExpr) (body : QECProg)
   deriving Repr, Inhabited
 
-namespace KProg
+namespace QECProg
 
 /-- Syntax nodes — the size of the PRINTED program, independent of every parameter. -/
-def nodes : KProg → Nat
+def nodes : QECProg → Nat
   | .skip => 1
   | .stmt _ => 1
   | .seq a b => 1 + nodes a + nodes b
@@ -258,14 +258,14 @@ def nodes : KProg → Nat
 /-- Trip count of a loop at a given environment. -/
 def trips (env : String → Nat) (lo hi : IdxExpr) : Nat := hi.eval env - lo.eval env
 
-end KProg
+end QECProg
 
 /-! ## §4. Grounding a statement.
 
-`KStmt` is symbolic syntax; `KOp` (`ResourceKernel.lean`) is its ground instance.  `evalStmt` is the
+`QECStmt` is symbolic syntax; `QECOp` (`ResourceKernel.lean`) is its ground instance.  `evalStmt` is the
 only bridge between them, and it is a definition — no theorem in this file. -/
 
-def evalStmt (env : String → Nat) : KStmt → KOp
+def evalStmt (env : String → Nat) : QECStmt → QECOp
   | .alloc r => .alloc (evalRegion env r)
   | .free => .free
   | .request g => .request (evalRegion env g)
@@ -298,7 +298,7 @@ def fmtTarget (t : LTarget) : String :=
       (match f.kind with | PKind.x => "X" | PKind.z => "Z" | PKind.y => "Y")
         ++ "(" ++ f.patch.pretty ++ ":" ++ f.logical.pretty ++ ")")) ++ "]"
 
-def KStmt.pretty : KStmt → String
+def QECStmt.pretty : QECStmt → String
   | .alloc r => "alloc " ++ fmtRegion r
   | .free => "free"
   | .request g => "syscall request " ++ fmtRegion g
@@ -317,12 +317,12 @@ def KStmt.pretty : KStmt → String
 
 def indent (n : Nat) : String := String.mk (List.replicate (2 * n) ' ')
 
-def KProg.pretty (ind : Nat) : KProg → String
+def QECProg.pretty (ind : Nat) : QECProg → String
   | .skip => indent ind ++ "skip"
   | .stmt s => indent ind ++ s.pretty
-  | .seq a b => KProg.pretty ind a ++ "\n" ++ KProg.pretty ind b
+  | .seq a b => QECProg.pretty ind a ++ "\n" ++ QECProg.pretty ind b
   | .forRange v lo hi body =>
       indent ind ++ "for " ++ v ++ " in " ++ lo.pretty ++ " .. " ++ hi.pretty ++ ":\n"
-        ++ KProg.pretty (ind + 1) body
+        ++ QECProg.pretty (ind + 1) body
 
 end FormalRV.QEC.Kernel

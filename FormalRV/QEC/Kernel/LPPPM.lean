@@ -69,7 +69,7 @@ def xProc (j : Nat) : LFactor := ⟨proc, .lit j, PKind.x⟩
 Each is one surgery: request a corridor, merge on the named operator, extract, split, release. -/
 
 /-- One surgery measuring the logical operator `t`, at symbolic distance `d`. -/
-def ppm (t : LTarget) (d : IdxExpr) : KProg :=
+def ppm (t : LTarget) (d : IdxExpr) : QECProg :=
   .seq (.stmt (.request (.cells [(mem, .lit 0)])))
     (.seq (.stmt (.mergeOp t))
       (.seq (.stmt (.extract d))
@@ -77,20 +77,20 @@ def ppm (t : LTarget) (d : IdxExpr) : KProg :=
 
 /-- **`Z̄_i Z̄'_j` — the inter-block teleport-in measurement** (main.tex:569 step 1).  Mixed only in
 block, not in axis; the next one is mixed in axis too. -/
-def teleportIn (i j : Nat) (d : IdxExpr) : KProg := ppm [zMem i, zProc j] d
+def teleportIn (i j : Nat) (d : IdxExpr) : QECProg := ppm [zMem i, zProc j] d
 
 /-- **`X̄_i` — the single-qubit memory measurement** that completes the teleport. -/
-def teleportFinish (i : Nat) (d : IdxExpr) : KProg := ppm [xMem i] d
+def teleportFinish (i : Nat) (d : IdxExpr) : QECProg := ppm [xMem i] d
 
 /-- **`Z̄_i P̄'` with `P̄'` genuinely MIXED on the processor** — the shape a Clifford-transformed
 Toffoli teleport produces (main.tex:570).  Expressible only because `LTarget` carries a `kind` per
 factor. -/
-def mixedPPM (i : Nat) (d : IdxExpr) : KProg :=
+def mixedPPM (i : Nat) (d : IdxExpr) : QECProg :=
   ppm [zMem i, xProc 0, zProc 1] d
 
 /-- **THE FULL TELEPORT-IN OF `m` LOGICAL QUBITS**, as a loop over the AST — `2m` PPMs, written
 once whatever `m` is. -/
-def teleportInAll (d : IdxExpr) : KProg :=
+def teleportInAll (d : IdxExpr) : QECProg :=
   .forRange "j" (.lit 0) (.var "m")
     (.seq (ppm [⟨mem, .var "j", PKind.z⟩, ⟨proc, .var "j", PKind.z⟩] d)
           (ppm [⟨mem, .var "j", PKind.x⟩] d))

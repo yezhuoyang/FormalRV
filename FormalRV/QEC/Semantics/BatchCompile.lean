@@ -65,14 +65,14 @@ structure CompilerEnv where
 /-- **★★★ ONE LAYER, TWO LOWERINGS.**  A witnessed layer becomes ONE seam; anything else is
 serialised into low-rate gadgets.  The compiler never emits a `mergeBatch` it cannot justify. -/
 def lowerLayer (C : CompilerEnv) (env : String → Nat) (L : Layout) (d : IdxExpr)
-    (ts : List LTarget) : KProg :=
+    (ts : List LTarget) : QECProg :=
   if encodedWitness C.dataN C.perBlock C.basis C.lib env ts then
     surgeryBatchBlock L d ts
   else
     serialBlocks L d ts
 
 def compileBatched (C : CompilerEnv) (env : String → Nat) (L : Layout) (d : IdxExpr) :
-    BatchProg → KProg
+    BatchProg → QECProg
   | [] => .skip
   | .single t :: p => .seq (surgeryOneBlock L d t) (compileBatched C env L d p)
   | .layer ts :: p => .seq (lowerLayer C env L d ts) (compileBatched C env L d p)

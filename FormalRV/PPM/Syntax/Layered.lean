@@ -27,7 +27,7 @@
   support also *implies* commutation (§4), so the weaker condition comes for free, and — usefully —
   the test needs only `List`/`Nat`, so it can live beside the zero-import leaf IR.
 
-  This closes a hole measured in `QEC/Semantics/BatchSurgery.lean`: `KStmt.mergeBatch` accepted any
+  This closes a hole measured in `QEC/Semantics/BatchSurgery.lean`: `QECStmt.mergeBatch` accepted any
   target list, so the same operator repeated `k` times scored a `k`-fold speedup.  **A claim
   deferred to a checker that is never called is not a claim** — here the checker is the syntax's
   own `wf`, and §5 proves the duplicate attack is refused.

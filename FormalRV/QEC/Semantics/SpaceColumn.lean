@@ -46,13 +46,13 @@ open FormalRV.QEC.Kernel.Compile
 /-! ## §1. ★★ THE TWO KINDS OF TILE DEMAND. -/
 
 /-- Tiles a statement leaves OCCUPIED after it returns.  Only `alloc` does. -/
-def stmtHeldTiles (env : String → Nat) : KStmt → Nat
+def stmtHeldTiles (env : String → Nat) : QECStmt → Nat
   | .alloc r => r.sizeE.eval env
   | _ => 0
 
 /-- **★★ HELD TILES ACCUMULATE.**  The `forRange` arm is an exact SUM — this is the whole repair.
 A loop of `alloc` with no `free` inside leaves every slot behind. -/
-def progHeldTiles (env : String → Nat) : KProg → Nat
+def progHeldTiles (env : String → Nat) : QECProg → Nat
   | .skip => 0
   | .stmt s => stmtHeldTiles env s
   | .seq a b => progHeldTiles env a + progHeldTiles env b
@@ -61,13 +61,13 @@ def progHeldTiles (env : String → Nat) : KProg → Nat
         (fun i => progHeldTiles (upd env v i) b)
 
 /-- Tiles a statement holds only while it runs: the routing corridor. -/
-def stmtTransientTiles (env : String → Nat) : KStmt → Nat
+def stmtTransientTiles (env : String → Nat) : QECStmt → Nat
   | .request g => g.sizeE.eval env
   | _ => 0
 
 /-- **TRANSIENT TILES MAX.**  A corridor is released before the next is requested, so a loop needs
 one, not one per trip — the case `progPeakTiles` gets right. -/
-def progTransientTiles (env : String → Nat) : KProg → Nat
+def progTransientTiles (env : String → Nat) : QECProg → Nat
   | .skip => 0
   | .stmt s => stmtTransientTiles env s
   | .seq a b => max (progTransientTiles env a) (progTransientTiles env b)
@@ -76,7 +76,7 @@ def progTransientTiles (env : String → Nat) : KProg → Nat
         (fun i => progTransientTiles (upd env v i) b)
 
 /-- **THE FOOTPRINT** a program demands of the floor. -/
-def progFootprint (env : String → Nat) (p : KProg) : Nat :=
+def progFootprint (env : String → Nat) (p : QECProg) : Nat :=
   progHeldTiles env p + progTransientTiles env p
 
 /-! ## §2. ★★★ THE REGISTER IS NOW IN THE COLUMN. -/
@@ -126,7 +126,7 @@ theorem freeEpilogue_held_zero (RF : Board.RegFile) (env : String → Nat) :
       (RF.count.eval env - (IdxExpr.lit 0).eval env)
       (fun i => progHeldTiles (upd env Board.regVar i) (.stmt .free)) = 0
   have h := Resource.sumOver_uniform
-    (fun i => progHeldTiles (upd env Board.regVar i) (KProg.stmt KStmt.free)) 0
+    (fun i => progHeldTiles (upd env Board.regVar i) (QECProg.stmt QECStmt.free)) 0
     (fun _ => rfl) (RF.count.eval env - (IdxExpr.lit 0).eval env) ((IdxExpr.lit 0).eval env)
   rw [h]; omega
 

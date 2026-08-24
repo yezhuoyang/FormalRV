@@ -24,7 +24,7 @@
     the program's PPMs are expressible on such a layout.
   * **"provably correct"** — nothing here proves the compiled program computes Shor's
     algorithm on the LP code.  What is proved is (a) the logical basis is genuine, (b) parallel
-    PPM targets are logically disjoint, (c) the resource counts.  The `Exec`/`KProg` layer
+    PPM targets are logically disjoint, (c) the resource counts.  The `Exec`/`QECProg` layer
     proves SPACE SAFETY only.  The semantic bridge from `exactShorPPMFrame`'s denotation to an
     LP encoding does not exist.
 

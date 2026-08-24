@@ -221,7 +221,7 @@ theorem shor_full_stack :
           (GC2.gcDenote env (GC2.compileMeas n l) (SS.ancAt n)).ops.getD j
             FormalRV.Framework.PauliSem.Pauli.I = l.getD j FormalRV.Framework.PauliSem.Pauli.I)
     -- 6. the syscall pass is safe at every trip count
-    ∧ (∀ (v : String) (lo hi rounds : FormalRV.QEC.Parametric.IdxExpr) (body : Kernel.KProg),
+    ∧ (∀ (v : String) (lo hi rounds : FormalRV.QEC.Parametric.IdxExpr) (body : Kernel.QECProg),
         (Kernel.Decode.ffScan true body).isSome = true →
         Kernel.Decode.ffSafe (SI.protectedLoop v lo hi rounds body) = true)
     -- 7. admitted

@@ -29,16 +29,16 @@ Every path and line number in the plan's §0 table was re-checked. **All of them
 | `shor_compiled.sysprog` ← `Compile.sched … shorI` | ✅ confirmed, `DumpListings.lean:132` |
 | `shorI` is hand-written | ✅ confirmed — `ShorIndexed.lean:153`, `def shorI : QecProgS := .seq modExpI iqftI` |
 
-⚠ One correction of type, not of substance: `shorI : QecProgS`, **not** `KProg`. `Compile.sched`
-(`System/Compile.lean:835`) consumes `QecProgS` directly. `KProg` is a *parallel* target
-(`Kernel/Compile.lean:109 compileK : QecProgS → KProg`) used by the CainXu headline theorems, not by
+⚠ One correction of type, not of substance: `shorI : QecProgS`, **not** `QECProg`. `Compile.sched`
+(`System/Compile.lean:835`) consumes `QecProgS` directly. `QECProg` is a *parallel* target
+(`Kernel/Compile.lean:109 compileK : QecProgS → QECProg`) used by the CainXu headline theorems, not by
 the listing emitter.
 
 ---
 
 ## §2 ⚠⚠ D8 IS REFUTED AS WRITTEN — THE ACTUAL TOPOLOGY
 
-The plan says: *"There is **no `PPMProg → QecProgS`** and **no `PPMProg → KProg`** anywhere in the
+The plan says: *"There is **no `PPMProg → QecProgS`** and **no `PPMProg → QECProg`** anywhere in the
 tree."* Both of those literal claims are **true**. The prompt's gloss — *"the chain is broken at
 PPM→QEC"* — is **false**. There is a live, exercised PPM→QEC arrow.
 
@@ -49,7 +49,7 @@ PPM→QEC"* — is **false**. There is a live, exercised PPM→QEC arrow.
    Circ ────────────┤                                            = List QecStmt        never reaches
    GateLang:401     │                                            Lower.lean:156        System
    (.prog-bound)    │
-                    └── lowerCirc ──▶ QecProgS ──compileK──▶ KProg
+                    └── lowerCirc ──▶ QecProgS ──compileK──▶ QECProg
                         System/          QEC/Parametric/     Kernel/Compile:109
                         ShorToQec:87     Syntax.lean:121
                         ⚠ LEGACY,             │
@@ -67,7 +67,7 @@ PPM→QEC"* — is **false**. There is a live, exercised PPM→QEC arrow.
 
 2. **There are TWO DISJOINT QEC IRs.** `QecProg = List QecStmt` (ground, `Lower.lean:156`) and
    `QecProgS`/`QecStmtS` (parametric, `Syntax.lean:100,121`). Grep for any map between them returns
-   nothing; `QEC/Semantics/Adapt.lean:9` documents the same absence for `KProg`/`QecProgS`.
+   nothing; `QEC/Semantics/Adapt.lean:9` documents the same absence for `QECProg`/`QecProgS`.
 
 3. **⚠ The parametric IR is STRICTLY WEAKER than the ground one it "mirrors".** `QecStmtS`'s
    docstring says it *"mirrors `QecStmt`"*. It does not:

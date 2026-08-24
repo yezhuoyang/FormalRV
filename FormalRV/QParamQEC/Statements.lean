@@ -55,13 +55,13 @@ def flatIdx (D : QecDecl) (a : Addr) : Option Nat :=
     (D.find? a.family).map (fun f => famOffset D a.family + a.block * f.k + a.logical)
   else none
 
-/-! ## §2. ★★ THE BUILDERS TARGET `KStmt`, AND THE REASON IS THE OWNER'S REQUIREMENT.
+/-! ## §2. ★★ THE BUILDERS TARGET `QECStmt`, AND THE REASON IS THE OWNER'S REQUIREMENT.
 
 *"Lattice Surgery / Physical qubits / Syndrome Extractions / Ancilla qubits must be explicit."*
 
 Measured: **neither QEC IR alone can express that.**
 
-| | `QecStmtS` (6) | `KStmt` (11) |
+| | `QecStmtS` (6) | `QECStmt` (11) |
 |---|---|---|
 | merge | `meas` | `mergeOp` |
 | **syndrome extraction** | ❌ *implied by the arm* | ✅ `extract (rounds)` |
@@ -70,17 +70,17 @@ Measured: **neither QEC IR alone can express that.**
 | magic draw | `magicT`/`magicCCZ` | ✅ `magic (kind) (count)` |
 | Pauli frame | ✅ `frameUpd`/`condFrame` | ❌ none |
 
-⇒ `KStmt` is the target: it is the only one where extraction and decoding are NODES rather than
+⇒ `QECStmt` is the target: it is the only one where extraction and decoding are NODES rather than
 implications.  Its own `decode` docstring gives the argument — *"Making it a node rather than an
 implicit background service is what lets both be counted, and lets `decodeBeforeFeedforward` state
 the discipline that a conditional operation may not run on undecoded syndrome."*
 
-⚠ **AND THAT COSTS THE PAULI-FRAME ARM — deliberately, with the citation.**  `KStmt` has no frame
+⚠ **AND THAT COSTS THE PAULI-FRAME ARM — deliberately, with the citation.**  `QECStmt` has no frame
 node because a Pauli-frame update is classical bookkeeping costing ZERO physical operations, and
 this is a RESOURCE-ONLY layer.  The tree already rules the same way: `Kernel/Compile.compileStmt`
 sends both `frameUpd` and `condFrame` to `.skip`, under a docstring saying *"the two classical ones
 emit no surgery, which is correct rather than a gap"*.  Frame corrections therefore belong to the
-PPM layer above, where they are not free.  ★ If that reading is wrong the fix is a `KStmt` frame
+PPM layer above, where they are not free.  ★ If that reading is wrong the fix is a `QECStmt` frame
 arm, not a silent re-encoding here.
 
 ★ `LFactor` carries `patch` AND `logical` separately, so the block/logical split survives into the
@@ -107,26 +107,26 @@ def targetAt (D : QecDecl) (axis : PKind) (as : List Addr) : Option LTarget :=
   as.mapM (factorAt D axis)
 
 /-- **`merge P[..]`** — open a seam measuring the joint logical Pauli product. -/
-def mergeAt (D : QecDecl) (axis : PKind) (as : List Addr) : Option KStmt :=
-  (targetAt D axis as).map KStmt.mergeOp
+def mergeAt (D : QecDecl) (axis : PKind) (as : List Addr) : Option QECStmt :=
+  (targetAt D axis as).map QECStmt.mergeOp
 
 /-- **`extract rounds=r`** — ★ SYNDROME EXTRACTION, as a node. -/
-def extractK (r : Nat) : KStmt := KStmt.extract (.lit r)
+def extractStmt (r : Nat) : QECStmt := QECStmt.extract (.lit r)
 
 /-- **`split`** — close the seam. -/
-def splitK : KStmt := KStmt.split
+def splitStmt : QECStmt := QECStmt.split
 
 /-- **`decode rounds=r`** — ★ submit syndrome to the decoder, as a node. -/
-def decodeK (r : Nat) : KStmt := KStmt.decode (.lit r)
+def decodeStmt (r : Nat) : QECStmt := QECStmt.decode (.lit r)
 
 /-- **`syscall magic |T> xn`** — ★ DRAW `n` MAGIC STATES FROM THE FACTORY BANK.
 
-⚠ `KStmt.magic` and `QECCost.magic` both existed and the `.qec` GRAMMAR had no production for
+⚠ `QECStmt.magic` and `QECCost.magic` both existed and the `.qec` GRAMMAR had no production for
 them, so every generated `.qec` declared `magic: 0` while its own header recorded the injections
 its source needed — `60_GE2021.qec` said 378 and wrote none.  A cost model that counts a node no
-surface syntax can produce charges nothing, which is exactly what `KStmt.magic`'s own docstring
+surface syntax can produce charges nothing, which is exactly what `QECStmt.magic`'s own docstring
 says this node exists to prevent. -/
-def magicK (k : MagicKind) (n : Nat) : KStmt := KStmt.magic k (.lit n)
+def magicStmt (k : MagicKind) (n : Nat) : QECStmt := QECStmt.magic k (.lit n)
 
 /-! ## §3. The surgery cost of a built statement, from the declaration.
 

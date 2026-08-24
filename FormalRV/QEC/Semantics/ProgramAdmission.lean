@@ -13,7 +13,7 @@
 
   The columns to fix it already existed and were simply never joined to `admit`:
   `progCycles`, `progSyscallLatency`, `progMagic`, `progFactoryTiles`, `progPeakTiles` — all read
-  off the `KProg` AST — and `SyscallSpec`, which carries exactly the parameters a system-level
+  off the `QECProg` AST — and `SyscallSpec`, which carries exactly the parameters a system-level
   claim needs:
 
       requestLatency / releaseLatency   routing corridor setup and teardown
@@ -45,7 +45,7 @@ open FormalRV.QEC.Syscall
 /-- **THE WORKLOAD A PROGRAM DEMANDS.**  Nothing here is typed by hand: cycles are surgery cycles
 plus system-call latency, the ancilla peak includes the factory bank's footprint, and the magic
 column is the program's own draws. -/
-def workloadOfProg (S : SyscallSpec) (env : String → Nat) (checks : Nat) (p : KProg) : Workload :=
+def workloadOfProg (S : SyscallSpec) (env : String → Nat) (checks : Nat) (p : QECProg) : Workload :=
   { cycles             := progCycles env p + progSyscallLatency S env p
     peakAncilla        := progPeakTiles env p + progFactoryTiles S p
     peakChecksPerRound := checks
@@ -53,7 +53,7 @@ def workloadOfProg (S : SyscallSpec) (env : String → Nat) (checks : Nat) (p : 
 
 /-- **ADMISSION OF A PROGRAM.**  `admit`, fed by the AST rather than by assertion. -/
 def admitProg (M : Device) (S : SyscallSpec) (env : String → Nat) (checks mf dl : Nat)
-    (p : KProg) : Bool :=
+    (p : QECProg) : Bool :=
   admit M (workloadOfProg S env checks p) mf dl
 
 /-! ## §2. A concrete machine, a non-degenerate spec, and a program. -/
@@ -89,7 +89,7 @@ def M0 : Device :=
     factoryCount := 2, decoderChecksPerRound := 12 }
 
 /-- A program with one of each system call: extract, decode, a magic draw, a corridor teardown. -/
-def demoProg (rounds tcount : Nat) : KProg :=
+def demoProg (rounds tcount : Nat) : QECProg :=
   .seq (.stmt (.extract (.lit rounds)))
     (.seq (.stmt (.decode (.lit rounds)))
       (.seq (.stmt (.magic MagicKind.tState (.lit tcount)))
@@ -175,7 +175,7 @@ the runtime through `decodeLatency`, so inserting the system calls has a cost th
 charges for.  Safety is not free. -/
 theorem syscall_insertion_costs :
     (workloadOfProg S0 env0 12 (SI.protectedRound (.lit 10) .skip)).cycles
-      > (workloadOfProg S0 env0 12 (KProg.skip)).cycles := by decide
+      > (workloadOfProg S0 env0 12 (QECProg.skip)).cycles := by decide
 
 /-! ## §5. ★ THE DEGENERATE SPEC, FOR CONTRAST.
 

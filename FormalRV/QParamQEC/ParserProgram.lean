@@ -88,10 +88,10 @@ def parseAncRange (s : String) : Option CRange :=
 
 /-- **THE PARSE.** -/
 def parseProgram (src : String) :
-    Except String (QecDecl × List KStmt × List CRange × Header) := do
+    Except String (QecDecl × List QECStmt × List CRange × Header) := do
   let ls := logicalLines src
   let mut fams : List BlockFamily := []
-  let mut stmts : List KStmt := []
+  let mut stmts : List QECStmt := []
   let mut rngs : List CRange := []
   let mut allocd : List CRange := []
   let mut ancTotal : Nat := 0
@@ -117,8 +117,8 @@ def parseProgram (src : String) :
         | some r => allocd := allocd ++ [r]; ancTotal := ancTotal + (r.hi - r.lo)
         | none   => throw s!"line {ln}: expected `alloc anc[lo,hi)`"
       -- ★ `syscall magic |T> xN` / `syscall magic |CCZ> xN` — THE MAGIC DRAW.
-      -- ⚠ Spelled exactly as `KStmt.pretty` prints it, so the printed form is readable back.
-      --   Before this production existed, `KStmt.magic` was a node no `.qec` file could contain
+      -- ⚠ Spelled exactly as `QECStmt.pretty` prints it, so the printed form is readable back.
+      --   Before this production existed, `QECStmt.magic` was a node no `.qec` file could contain
       --   and `QECCost.magic` was a column that could only ever read 0.
       else if l.startsWith "syscall magic " then
         match ((l.drop 14).toString.splitOn " ").filter (fun x => !x.trim.isEmpty) with
@@ -133,7 +133,7 @@ def parseProgram (src : String) :
           | some kk, some nn =>
             if nn == 0 then
               throw s!"line {ln}: `syscall magic` draws ZERO states — a draw of nothing is not a draw"
-            else stmts := stmts ++ [magicK kk nn]
+            else stmts := stmts ++ [magicStmt kk nn]
           | _, _ => throw s!"line {ln}: expected `syscall magic |T> xn` or `syscall magic |CCZ> xn`"
         | _ => throw s!"line {ln}: expected `syscall magic |T> xn` or `syscall magic |CCZ> xn`"
       else if l.startsWith "extract " then
@@ -155,7 +155,7 @@ def parseProgram (src : String) :
                 if cr.hi - cr.lo != rr * c0 then
                   throw s!"line {ln}: syndrome range holds {cr.hi - cr.lo} bits but {rr} rounds x {c0} checks needs {rr * c0}"
                 else
-                  stmts := stmts ++ [extractK rr]
+                  stmts := stmts ++ [extractStmt rr]
                   rngs := rngs ++ [cr]
                   lastExtract := some cr
                   cbitsHigh := max cbitsHigh cr.hi
@@ -169,7 +169,7 @@ def parseProgram (src : String) :
           | some rr, some cr =>
             if lastExtract != some cr then
               throw s!"line {ln}: `decode` reads a range the preceding `extract` did not write"
-            else stmts := stmts ++ [decodeK rr]
+            else stmts := stmts ++ [decodeStmt rr]
           | _, _ => throw s!"line {ln}: expected `decode rounds=n c[lo,hi)`"
         | _ => throw s!"line {ln}: expected `decode rounds=n c[lo,hi)`"
       else if (l.splitOn " = split ").length == 2 then
@@ -185,7 +185,7 @@ def parseProgram (src : String) :
                 if as != mergedAs then
                   throw s!"line {ln}: `split` must yield exactly the operands that were merged"
                 else
-                  stmts := stmts ++ [splitK]
+                  stmts := stmts ++ [splitStmt]
                   openMerge := none
               | none => throw s!"line {ln}: bad factor list on the left of `= split`"
         | _ => throw s!"line {ln}: expected `<factors> = split <block>`"

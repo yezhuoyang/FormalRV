@@ -3,7 +3,7 @@
   ─────────────────────────
   **THE COMPILER FINALLY ALLOCATES THE REGISTER.**
 
-  `Compile.compileK` emits no `KStmt.alloc` on any arm, so the data register has never been on the
+  `Compile.compileK` emits no `QECStmt.alloc` on any arm, so the data register has never been on the
   board: `Resource.stmtTiles` scores tiles for `alloc` and `request` only, and the tile peak of every
   compiled program has therefore been the routing corridor plus the factory bank.
   `Residency.noAlloc_board_zero` states that as a theorem.  This module fixes it.
@@ -55,16 +55,16 @@ capture one — the shape of the `gLoop1` capture bug this repository has alread
 def regVar : String := "%reg"
 
 /-- Bring every slot online: slot `i` at columns `[i·width, (i+1)·width)`. -/
-def allocPrologue (RF : RegFile) : KProg :=
+def allocPrologue (RF : RegFile) : QECProg :=
   .forRange regVar (.lit 0) RF.count
     (.stmt (.alloc (Wellformed.slotE RF.row RF.width (.var regVar))))
 
 /-- Retire them again, so the program returns the board to the OS. -/
-def freeEpilogue (RF : RegFile) : KProg :=
+def freeEpilogue (RF : RegFile) : QECProg :=
   .forRange regVar (.lit 0) RF.count (.stmt .free)
 
 /-- **THE COMPILER WITH A BOARD.** -/
-def compileB (RF : RegFile) (L : Layout) (d : IdxExpr) (q : QecProgS) : KProg :=
+def compileB (RF : RegFile) (L : Layout) (d : IdxExpr) (q : QecProgS) : QECProg :=
   .seq (allocPrologue RF) (.seq (compileK L d q) (freeEpilogue RF))
 
 /-! ## §2. ★★ THE BOARD IS THE REGISTER FILE. -/

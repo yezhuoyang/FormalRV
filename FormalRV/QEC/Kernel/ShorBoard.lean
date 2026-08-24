@@ -6,7 +6,7 @@
   `ShorD25.shorKProg = compileK flatLayout (.lit 25) vanillaShor` has two properties that made every
   space figure it reports meaningless, both now stated as theorems elsewhere in this layer:
 
-  * `Compile.compileK` emits no `KStmt.alloc`, so its board is identically zero
+  * `Compile.compileK` emits no `QECStmt.alloc`, so its board is identically zero
     (`Residency.noAlloc_board_zero`);
   * `flatLayout`'s corridor is the single cell `(0,1)`, which reaches at most three patches, so
     `SurgeryReady` is unsatisfiable at almost every Shor merge and `surgeryBlock_runs` is VACUOUS
@@ -58,7 +58,7 @@ def shorRegFile : Board.RegFile := { row := .lit 1, width := .var "tw", count :=
 
 /-- **VANILLA SHOR, COMPILED ONTO A BOARD.**  Same source program as `ShorD25.shorKProg`; different
 layout and a register prologue. -/
-def shorBoardProg : KProg :=
+def shorBoardProg : QECProg :=
   Board.compileB shorRegFile Routing.parametricBus (.lit 25) vanillaShor
 
 /-- The environment: the three structural bounds, plus the register plan the AST cannot supply. -/
@@ -76,7 +76,7 @@ theorem body_touches_no_board :
     Residency.touchesBoard (compileK Routing.parametricBus (.lit 25) vanillaShor) = false := by
   simp [vanillaShor, modExp, modMul, modAdd, toffoli, iqft, rotation, compileK,
         Compile.compileStmt, Compile.tBlock, Compile.surgeryBlock, Compile.surgeryBlockCond,
-        KStmt.merge, Residency.touchesBoard]
+        QECStmt.merge, Residency.touchesBoard]
 
 /-- **★★ THE BOARD IS THE REGISTER FILE.**  Vanilla Shor compiled this way holds exactly `W` logical
 patches resident — at every `W`, read off the syntax with no loop entered.
@@ -153,7 +153,7 @@ theorem old_shorKProg_board_is_zero (env : String → Nat) :
   refine Residency.noAlloc_board_zero env _ ?_
   simp [shorKProg, vanillaShor, modExp, modMul, modAdd, toffoli, iqft, rotation, compileK,
         Compile.compileStmt, Compile.tBlock, Compile.surgeryBlock, Compile.surgeryBlockCond,
-        KStmt.merge, Residency.touchesBoard]
+        QECStmt.merge, Residency.touchesBoard]
 
 /-! ## §5. THE GATE. -/
 

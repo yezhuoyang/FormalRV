@@ -10,7 +10,7 @@
 
   ## ★ THE SCALABILITY ARGUMENT, NOW OVER A REAL AST
 
-  `exec_preserves` is by structural induction on `KProg`, and its `forRange` case discharges via
+  `exec_preserves` is by structural induction on `QECProg`, and its `forRange` case discharges via
   `iterate_preserves`, an induction on the TRIP COUNT at arbitrary trip count.  So the invariant is
   established for a program with loops of ANY bounds, nested to ANY depth, without unrolling
   anything.  The earlier flat-list version could only say this for one loop whose trip count was a
@@ -46,7 +46,7 @@ def iterate (f : Nat → Kern → Option Kern) (start : Nat) : Nat → Kern → 
 
 /-- **THE INTERPRETER.**  `stmt` grounds the symbolic statement and hands it to the reference
 monitor; `forRange` binds the loop variable to each trip value in turn. -/
-def exec (M : Device) (env : String → Nat) : KProg → Kern → Option Kern
+def exec (M : Device) (env : String → Nat) : QECProg → Kern → Option Kern
   | .skip, s => some s
   | .stmt st, s => step M s (evalStmt env st)
   | .seq a b, s => match exec M env a s with
@@ -74,7 +74,7 @@ theorem iterate_preserves (M : Device) (f : Nat → Kern → Option Kern)
 /-- **★★ SAFETY FOR ANY PARAMETRIC PROGRAM.**  Structural induction on the AST; the loop case is an
 induction on the trip count at arbitrary trip count.  Nested loops with dependent bounds are covered
 by the same proof term as a straight line of statements. -/
-theorem exec_preserves (M : Device) : ∀ (p : KProg) (env : String → Nat) (s s' : Kern),
+theorem exec_preserves (M : Device) : ∀ (p : QECProg) (env : String → Nat) (s s' : Kern),
     KernOK M s → exec M env p s = some s' → KernOK M s'
   | .skip, _, s, s', hinv, h => by rw [exec] at h; cases h; exact hinv
   | .stmt st, env, s, s', hinv, h => by
@@ -92,14 +92,14 @@ theorem exec_preserves (M : Device) : ∀ (p : KProg) (env : String → Nat) (s 
         (fun i x y hx hxy => exec_preserves M body (upd env v i) x y hx hxy) _ _ s s' hinv h
 
 /-- **★ THE DEVICE IS NEVER OVER-COMMITTED**, for any program. -/
-theorem exec_respects_device (M : Device) (p : KProg) (env : String → Nat) (s s' : Kern)
+theorem exec_respects_device (M : Device) (p : QECProg) (env : String → Nat) (s s' : Kern)
     (hinv : KernOK M s) (h : exec M env p s = some s') :
     s'.live.length ≤ M.maxPatches ∧ used s' ≤ M.maxCells :=
   let k := exec_preserves M p env s s' hinv h
   ⟨k.patches, k.area⟩
 
 /-- **★ PATCHES NEVER OVERLAP**, for any program. -/
-theorem exec_no_overlap (M : Device) (p : KProg) (env : String → Nat) (s s' : Kern)
+theorem exec_no_overlap (M : Device) (p : QECProg) (env : String → Nat) (s s' : Kern)
     (hinv : KernOK M s) (h : exec M env p s = some s') : pairwiseDisjoint s'.live = true :=
   (exec_preserves M p env s s' hinv h).disj
 
@@ -117,7 +117,7 @@ def bootState (c : Nat) : Kern := ⟨[pB, pA], none, false, c⟩
 def corridorE : RegionE := (.cells [(.lit 0, .lit 1)])
 
 /-- One QPE round: syscall, merge, `d` rounds of extraction, split, syscall. -/
-def qpeBody : KProg :=
+def qpeBody : QECProg :=
   .seq (.stmt (.request corridorE))
     (.seq (.stmt (.merge PKind.z [.lit 0, .lit 1]))
       (.seq (.stmt (.extract (.var "d")))
@@ -125,7 +125,7 @@ def qpeBody : KProg :=
 
 /-- **THE QPE LADDER**: `for j in 0 .. k: <one round>`.  Parametric in the round count `k` and the
 code distance `d`; its printed size does not depend on either. -/
-def qpeProg : KProg := .forRange "j" (.lit 0) (.var "k") qpeBody
+def qpeProg : QECProg := .forRange "j" (.lit 0) (.var "k") qpeBody
 
 /-- The environment: `k` rounds at distance `d`. -/
 def qpeEnv (k d : Nat) : String → Nat := fun t => if t = "k" then k else if t = "d" then d else 0
@@ -135,7 +135,7 @@ theorem qpeBody_exec (k d c : Nat) (hd : 0 < d) (j : Nat) :
     exec tinyBoard (upd (qpeEnv k d) "j" j) qpeBody (bootState c) = some (bootState (c + d)) := by
   have henv : upd (qpeEnv k d) "j" j "d" = d := by simp [upd, qpeEnv]
   have hdec : decide (0 < d) = true := decide_eq_true hd
-  simp [exec, qpeBody, evalStmt, KStmt.merge, LTarget.patches, evalRegion, evalCell,
+  simp [exec, qpeBody, evalStmt, QECStmt.merge, LTarget.patches, evalRegion, evalCell,
         corridorE, IdxExpr.eval, henv, hd,
         step, bootState, canRequest, canMerge, canExtract, canRelease,
         tinyBoard, pA, pB, touches, adjacent, disjointAll, disjointR,
@@ -202,7 +202,7 @@ theorem qpe_reads_distance :
 
 /-- **★ A MALFORMED PROGRAM IS REFUSED.**  The same ladder with the merge dropped to ONE patch is
 rejected — so `exec` is not accepting everything. -/
-def qpeBodyBad : KProg :=
+def qpeBodyBad : QECProg :=
   .seq (.stmt (.request corridorE))
     (.seq (.stmt (.merge PKind.z [.lit 0]))
       (.seq (.stmt (.extract (.lit 3)))

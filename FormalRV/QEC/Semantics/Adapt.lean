@@ -6,7 +6,7 @@
   ## ⚠ THE DEFECT
 
   Every admission predicate in this repository is a `Bool`.  Grepping the type shapes
-  `KProg → KProg` and `QecProgS → QecProgS` returns **no matches**: there are no program
+  `QECProg → QECProg` and `QecProgS → QecProgS` returns **no matches**: there are no program
   transformation passes at all.  There is no `Device → Layout`, no distance chooser, and no
   `compileFor`.  So the statement "the machine changes the compilation" —
   `compileFor M₁ q ≠ compileFor M₂ q` — was not merely unproved, it was **not writable**.
@@ -68,7 +68,7 @@ def chooseDistance (M : Device) (P : DecoderPool) (blk : CSSCode) (B : Bank) (S 
 distance in the search space. -/
 def compileFor (M : Device) (P : DecoderPool) (blk : CSSCode) (B : Bank) (S : SyscallSpec)
     (RF : Board.RegFile) (L : Layout) (env : String → Nat) (mf dl fuel : Nat) (q : QecProgS) :
-    Option KProg :=
+    Option QECProg :=
   (chooseDistance M P blk B S RF L env mf dl q fuel).map
     (fun d => Board.compileB RF L (.lit d) q)
 
@@ -94,7 +94,7 @@ certificate for a program the kernel refuses would certify nothing, and `compile
 ∀ source program. -/
 theorem compileFor_sound (M : Device) (P : DecoderPool) (blk : CSSCode) (B : Bank)
     (S : SyscallSpec) (RF : Board.RegFile) (L : Layout) (env : String → Nat)
-    (mf dl fuel : Nat) (q : QecProgS) (p : KProg)
+    (mf dl fuel : Nat) (q : QecProgS) (p : QECProg)
     (h : compileFor M P blk B S RF L env mf dl fuel q = some p) :
     admitDecoded M P blk B S env mf dl p = true ∧ Kernel.Syscall.syscallOK p = true := by
   unfold compileFor at h
@@ -132,7 +132,7 @@ def tightBoard : Device :=
 
 /-- **★★★ TWO DEVICES, ONE SOURCE PROGRAM, DIFFERENT COMPILED OUTPUTS.**  The tight deadline forces
 code distance `3`; the roomy one affords `8`.  Same `RegFile`, same `Layout`, same source, same
-spec — the machine picked the distance, and the emitted `KProg` differs. -/
+spec — the machine picked the distance, and the emitted `QECProg` differs. -/
 theorem machine_changes_the_compilation :
     chooseDistance tightBoard aPool lp15 aBank aSpec aRegs aLayout aEnv 1 10 aSrc 8 = some 3
     ∧ chooseDistance tightBoard aPool lp15 aBank aSpec aRegs aLayout aEnv 1 20 aSrc 8 = some 8 := by

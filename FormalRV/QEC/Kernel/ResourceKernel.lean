@@ -215,7 +215,7 @@ rather than the algorithm.  This is the classical capability-kernel split. -/
 
 /-- A kernel operation.  `request` carries the witness region: the syscall returns a capability,
 not an integer. -/
-inductive KOp where
+inductive QECOp where
   /-- Bring a logical patch online at a given footprint. -/
   | alloc (r : Region)
   /-- Retire the most recently allocated patch. -/
@@ -273,7 +273,7 @@ def canRelease (s : Kern) : Bool := s.grant.isSome && !s.merging
 
 /-- **THE REFERENCE MONITOR.**  Every arm is `if <local guard> then <update> else none`;
 `none` is a refusal. -/
-def step (M : Device) (s : Kern) : KOp → Option Kern
+def step (M : Device) (s : Kern) : QECOp → Option Kern
   | .alloc r => if canAlloc M s r then some { s with live := r :: s.live } else none
   | .free => if canFree s then some { s with live := s.live.tail } else none
   | .request g => if canRequest M s g then some { s with grant := some g } else none
@@ -294,7 +294,7 @@ theorem used_alloc (s : Kern) (r : Region) :
     used { s with live := r :: s.live } = used s + r.length := by
   simp only [used, cellsOf]; omega
 
-theorem step_preserves (M : Device) (s s' : Kern) (op : KOp)
+theorem step_preserves (M : Device) (s s' : Kern) (op : QECOp)
     (hinv : KernOK M s) (hstep : step M s op = some s') : KernOK M s' := by
   cases op with
   | alloc r =>
@@ -392,14 +392,14 @@ Nothing here grows with the program's runtime — the property that lets a compa
 generator stand in for an unmaterialised trace. -/
 
 /-- Run a finite list of operations; `none` if any is refused. -/
-def run (M : Device) (s : Kern) : List KOp → Option Kern
+def run (M : Device) (s : Kern) : List QECOp → Option Kern
   | [] => some s
   | op :: ops => match step M s op with
                  | none => none
                  | some s' => run M s' ops
 
 /-- **★ SAFETY FOR A TRACE OF ANY LENGTH.** -/
-theorem run_preserves (M : Device) : ∀ (ops : List KOp) (s s' : Kern),
+theorem run_preserves (M : Device) : ∀ (ops : List QECOp) (s s' : Kern),
     KernOK M s → run M s ops = some s' → KernOK M s'
   | [], s, s', hinv, hrun => by
       rw [run] at hrun; cases hrun; exact hinv
@@ -412,7 +412,7 @@ theorem run_preserves (M : Device) : ∀ (ops : List KOp) (s s' : Kern),
           exact run_preserves M ops t s' (step_preserves M s t op hinv hst) hrun
 
 /-- Run a loop body `n` times. -/
-def runLoop (M : Device) (body : List KOp) : Kern → Nat → Option Kern
+def runLoop (M : Device) (body : List QECOp) : Kern → Nat → Option Kern
   | s, 0 => some s
   | s, n + 1 => match run M s body with
                 | none => none
@@ -421,7 +421,7 @@ def runLoop (M : Device) (body : List KOp) : Kern → Nat → Option Kern
 /-- **★★ SAFETY AT EVERY TRIP COUNT.**  Proved by induction on `n`, at arbitrary `n`: a body run
 `10^10` times is covered by the same proof term as a body run twice.  This is what makes a
 parametric Shor-scale program verifiable without expanding it. -/
-theorem runLoop_preserves (M : Device) (body : List KOp) : ∀ (n : Nat) (s s' : Kern),
+theorem runLoop_preserves (M : Device) (body : List QECOp) : ∀ (n : Nat) (s s' : Kern),
     KernOK M s → runLoop M body s n = some s' → KernOK M s'
   | 0, s, s', hinv, hrun => by rw [runLoop] at hrun; cases hrun; exact hinv
   | n + 1, s, s', hinv, hrun => by
@@ -435,14 +435,14 @@ theorem runLoop_preserves (M : Device) (body : List KOp) : ∀ (n : Nat) (s s' :
 /-- **★ THE DEVICE BOUND IS NEVER EXCEEDED**, at any trip count.  This is what a resource claim
 actually needs: not "the tally says it fits" but "the machine is never over-committed, at any point
 of any execution". -/
-theorem runLoop_respects_device (M : Device) (body : List KOp) (n : Nat) (s s' : Kern)
+theorem runLoop_respects_device (M : Device) (body : List QECOp) (n : Nat) (s s' : Kern)
     (hinv : KernOK M s) (hrun : runLoop M body s n = some s') :
     s'.live.length ≤ M.maxPatches ∧ used s' ≤ M.maxCells :=
   let h := runLoop_preserves M body n s s' hinv hrun
   ⟨h.patches, h.area⟩
 
 /-- **★ AND PATCHES NEVER OVERLAP**, at any trip count — the space-safety half. -/
-theorem runLoop_no_overlap (M : Device) (body : List KOp) (n : Nat) (s s' : Kern)
+theorem runLoop_no_overlap (M : Device) (body : List QECOp) (n : Nat) (s s' : Kern)
     (hinv : KernOK M s) (hrun : runLoop M body s n = some s') :
     pairwiseDisjoint s'.live = true :=
   (runLoop_preserves M body n s s' hinv hrun).disj
@@ -469,7 +469,7 @@ def admits (M : Device) (D : Demand) : Bool :=
 
 /-- **★ ADMISSION IS SOUND FOR THE KERNEL.**  Anything the kernel actually runs to completion was
 admissible.  This is the link that makes the planning-time test meaningful rather than advisory. -/
-theorem admits_of_run (M : Device) (ops : List KOp) (s s' : Kern)
+theorem admits_of_run (M : Device) (ops : List QECOp) (s s' : Kern)
     (hinv : KernOK M s) (hrun : run M s ops = some s') :
     admits M ⟨s'.live.length, used s', 0, 0⟩ = true := by
   have h := run_preserves M ops s s' hinv hrun

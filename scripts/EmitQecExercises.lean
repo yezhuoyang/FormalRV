@@ -203,7 +203,7 @@ def emit (nm : String) (env : VarEnv) (dataW : Nat) : IO Unit := do
       --     the text back and reading `costOf` off the statements makes the claim and the program
       --     the same object by construction.
       -- ⚠ `allocs` is deliberately NOT claimed: `alloc anc[lo,hi)` is recorded by the parser for
-      --   the header check and emits NO `KStmt`, so the key reads 0 on every `.qec` file and a
+      --   the header check and emits NO `QECStmt`, so the key reads 0 on every `.qec` file and a
       --   `allocs: 0` claim would be evidence of nothing.
       let txt0 := hdr ++ String.intercalate "\n" body
       let res :=

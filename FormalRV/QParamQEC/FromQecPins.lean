@@ -37,7 +37,7 @@ with the three seams writing DISJOINT syndrome ranges `c[0,24)`, `c[24,48)`, `c[
 Each range is 3 rounds x 8 checks = 24 bits, and §4 pins that any other width is refused.  An earlier draft of this file had three statements
 and no extraction at all, which is what the owner caught: a merge that does not say how many rounds
 it extracts cannot be priced, and a decoder that is an implicit background service cannot be charged
-for its bandwidth or latency (`KStmt.decode`'s own docstring).
+for its bandwidth or latency (`QECStmt.decode`'s own docstring).
 
 ⚠ The two Pauli-frame corrections are ABSENT deliberately — see `Statements.lean` §2. -/
 
@@ -47,11 +47,11 @@ theorem cnotQec_length : cnotQec.length = 10 := rfl
 This is the theorem that would break if the source file changed. -/
 theorem cnotQec_shape :
     cnotQec =
-      [ KStmt.mergeOp [⟨.lit 0, .lit 0, PKind.z⟩, ⟨.lit 1, .lit 0, PKind.z⟩]
-      , KStmt.extract (.lit 3), KStmt.split, KStmt.decode (.lit 3)
-      , KStmt.mergeOp [⟨.lit 1, .lit 0, PKind.x⟩, ⟨.lit 2, .lit 0, PKind.x⟩]
-      , KStmt.extract (.lit 3), KStmt.split, KStmt.decode (.lit 3)
-      , KStmt.extract (.lit 3), KStmt.decode (.lit 3) ] := rfl
+      [ QECStmt.mergeOp [⟨.lit 0, .lit 0, PKind.z⟩, ⟨.lit 1, .lit 0, PKind.z⟩]
+      , QECStmt.extract (.lit 3), QECStmt.split, QECStmt.decode (.lit 3)
+      , QECStmt.mergeOp [⟨.lit 1, .lit 0, PKind.x⟩, ⟨.lit 2, .lit 0, PKind.x⟩]
+      , QECStmt.extract (.lit 3), QECStmt.split, QECStmt.decode (.lit 3)
+      , QECStmt.extract (.lit 3), QECStmt.decode (.lit 3) ] := rfl
 
 /-- ★ It is NOT the empty program — the failure mode a silent parser would produce. -/
 theorem cnotQec_is_not_empty : cnotQec ≠ [] := by simp [cnotQec_shape]
@@ -179,10 +179,10 @@ program[q: 1, c: 24, anc: 0]:
 
 /-! ## §N. ★★ `syscall magic` — THE PRODUCTION THAT DID NOT EXIST.
 
-`KStmt.magic` was a node no `.qec` file could contain: the kernel had the constructor, `QECCost`
+`QECStmt.magic` was a node no `.qec` file could contain: the kernel had the constructor, `QECCost`
 had the column, and the GRAMMAR had nothing, so `magic:` could only ever read 0 while the generated
 files' own headers recorded the injections their sources needed (`60_GE2021.qec`: 378, written 0).
-Spelled as `KStmt.pretty` prints it, so the printed form reads back. -/
+Spelled as `QECStmt.pretty` prints it, so the printed form reads back. -/
 
 /-! **A magic draw PARSES.** -/
 #guard (Parser.parseProgram "codes:
@@ -193,7 +193,7 @@ program[q: 1, c: 24, anc: 0]:
   decode rounds=3 c[0,24)
 ").isOk == true
 
-/-! **…AND IT REALLY BECOMES A `KStmt.magic`** — parsing without producing the node would satisfy
+/-! **…AND IT REALLY BECOMES A `QECStmt.magic`** — parsing without producing the node would satisfy
 the line above and still leave the column dead. -/
 #guard (match Parser.parseProgram "codes:
   P : 1 x rotatedSurface[[9,1,3]]

@@ -166,7 +166,7 @@ def toffoliCyclesF (d F : Nat) : Nat := 8 * blockCyclesF d F
 def toffoliCycles (d : Nat) : Nat := toffoliCyclesF d 1
 
 /-- **★★ AT `d = 27` A TOFFOLI IS 1 080 CYCLES** (one factory: distillation limited) — the figure `ShorFeasible` proves from the
-compiled `KProg`, here reached from the schedule instead.  Two routes, one number. -/
+compiled `QECProg`, here reached from the schedule instead.  Two routes, one number. -/
 theorem toffoli_cycles_27 : toffoliCycles 27 = 1080 := by decide
 
 /-- **★★ THE TOFFOLI BODY IS CONFLICT-FREE.**  Its eight blocks are in series, so they cannot

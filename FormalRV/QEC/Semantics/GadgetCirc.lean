@@ -26,7 +26,7 @@
   (`forRange_size_independent_of_bound`) — the target language is not the bottleneck.  But
   `compileProgC` consumes a `PPMProg`, which is a LIST, and `exactShorPPMFrame` is already
   unrolled at the source.  So the lowered artifact inherits the source's unrolling: making it
-  genuinely loop-structured needs a parametric PPM source (the `KProg` layer), which exists and is
+  genuinely loop-structured needs a parametric PPM source (the `QECProg` layer), which exists and is
   not connected to Shor.  Said plainly rather than glossed.
 
   No `sorry`, no `axiom`, no `native_decide`.

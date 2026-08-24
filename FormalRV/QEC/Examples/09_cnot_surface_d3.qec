@@ -10,7 +10,7 @@
 # The third step measures Z on the ancilla patch ALONE - a single-patch destructive read. That is
 # NOT a merge and is written as an extraction, which is why it allocates no ancillas.
 #
-# The two Pauli-frame corrections are absent: they cost zero physical operations and KStmt has no
+# The two Pauli-frame corrections are absent: they cost zero physical operations and QECStmt has no
 # frame node. They belong at PPM. See Statements.lean section 2.
 
 codes:

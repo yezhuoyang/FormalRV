@@ -53,23 +53,23 @@ open FormalRV.QEC.Kernel.Decode
 
 /-- **ONE PROTECTED ROUND**: extract the syndrome, decode it, then run the body.  Any feed-forward
 in `body` is therefore reading decoded syndrome. -/
-def protectedRound (rounds : IdxExpr) (body : KProg) : KProg :=
+def protectedRound (rounds : IdxExpr) (body : QECProg) : QECProg :=
   .seq (.stmt (.extract rounds)) (.seq (.stmt (.decode rounds)) body)
 
 /-- **THE PROTECTED LOOP** — the parametric shape a real schedule has: one protected round per
 trip, with symbolic bounds. -/
-def protectedLoop (v : String) (lo hi rounds : IdxExpr) (body : KProg) : KProg :=
+def protectedLoop (v : String) (lo hi rounds : IdxExpr) (body : QECProg) : QECProg :=
   .forRange v lo hi (protectedRound rounds body)
 
 /-! ## §2. ★★★ SAFETY, BY CONSTRUCTION. -/
 
 /-- The scan of a protected round always reaches the body in the DECODED state, whatever state it
 started in — the `extract` clears the flag and the `decode` sets it again. -/
-theorem ffScan_protectedRound (d : Bool) (rounds : IdxExpr) (body : KProg) :
+theorem ffScan_protectedRound (d : Bool) (rounds : IdxExpr) (body : QECProg) :
     ffScan d (protectedRound rounds body) = ffScan true body := rfl
 
 /-- **★★ ONE ROUND IS SAFE** whenever its body is safe from the decoded state. -/
-theorem protectedRound_safe (rounds : IdxExpr) (body : KProg)
+theorem protectedRound_safe (rounds : IdxExpr) (body : QECProg)
     (h : (ffScan true body).isSome = true) :
     ffSafe (protectedRound rounds body) = true := by
   unfold ffSafe
@@ -79,7 +79,7 @@ theorem protectedRound_safe (rounds : IdxExpr) (body : KProg)
 /-- **★★★ AND THE LOOP IS SAFE AT EVERY TRIP COUNT.**  `ffScan`'s `forRange` arm deliberately
 starts the body from the UNDECODED state — it does not assume a previous trip ran — so a loop is
 safe exactly when one round is.  Parametric in the bounds: no instance is checked. -/
-theorem protectedLoop_safe (v : String) (lo hi rounds : IdxExpr) (body : KProg)
+theorem protectedLoop_safe (v : String) (lo hi rounds : IdxExpr) (body : QECProg)
     (h : (ffScan true body).isSome = true) :
     ffSafe (protectedLoop v lo hi rounds body) = true := by
   unfold ffSafe protectedLoop
@@ -101,7 +101,7 @@ theorem condMerge_body_safe (sel : List IdxExpr) (a b : LTarget) :
 /-! ## §3. ★★ THE RESOURCE COLUMNS THE PASS CREATES. -/
 
 /-- One decoder call per round. -/
-theorem protectedRound_decodes (env : String → Nat) (rounds : IdxExpr) (body : KProg) :
+theorem protectedRound_decodes (env : String → Nat) (rounds : IdxExpr) (body : QECProg) :
     progDecodes env (protectedRound rounds body) = 1 + progDecodes env body := by
   show 0 + (1 + progDecodes env body) = _
   omega

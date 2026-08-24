@@ -42,10 +42,10 @@ deriving instance Lean.ToExpr for QecStmtS
 deriving instance Lean.ToExpr for LFactor
 deriving instance Lean.ToExpr for RegionE
 deriving instance Lean.ToExpr for MagicKind
-deriving instance Lean.ToExpr for KStmt
+deriving instance Lean.ToExpr for QECStmt
 
 /-- The statements of a parsed `.qec` file. -/
-abbrev QecBody := List KStmt
+abbrev QecBody := List QECStmt
 
 /-- `qec_def name from "FormalRV/QParamQEC/programs/cnot.qec"` — declare `name : QecBody` AS THE
 PARSE of that file.  A parse error, or a missing file, is an elaboration error. -/

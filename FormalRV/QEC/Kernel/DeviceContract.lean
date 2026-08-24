@@ -3,7 +3,7 @@
   ──────────────────────────────────
   **THE HARDWARE CONTRACT AND THE FEASIBILITY TEST — program-agnostic.**
 
-  Nothing in this module mentions Shor.  It takes an arbitrary compiled `KProg` and a machine, and
+  Nothing in this module mentions Shor.  It takes an arbitrary compiled `QECProg` and a machine, and
   says whether the machine can run it and for how long.  That is deliberate: a second program (a
   Gidney-2021 lowering, say) plugs into `Feasible` and `wallClockNs` without touching either.
 
@@ -147,7 +147,7 @@ complete test:
 * the syndrome load per cycle is within both the link and the decoder;
 * the run finishes inside the time budget.
 
-`Feasible` is stated over an ARBITRARY `KProg`, so a different program plugs in unchanged.
+`Feasible` is stated over an ARBITRARY `QECProg`, so a different program plugs in unchanged.
 
 ⚠ **THIS IS THE SPACE-AND-TIME TEST, NOT THE COMPLETE ONE.**  It charges ONE factory through
 `Resource.progFactoryTiles` and never reads the factory COUNT, so a bank of any size passes.
@@ -156,7 +156,7 @@ complete test:
 that one fails.  Kept because `Sensitivity`'s per-parameter flips are stated against it and remain
 valid; read the name as `FeasibleOnSpaceAndTime`. -/
 def Feasible (M : Device) (H : Hardware) (S : SyscallSpec) (env : String → Nat)
-    (d : Nat) (checksPerCycle : Nat) (budgetNs : Nat) (p : KProg) : Prop :=
+    (d : Nat) (checksPerCycle : Nat) (budgetNs : Nat) (p : QECProg) : Prop :=
   let r := audit S env d p
   Residency.progBoardPatches env p ≤ M.maxPatches
     ∧ r.tilesPeak ≤ M.maxCells
@@ -191,7 +191,7 @@ theorem feasible_accepts_skip (M : Device) (H : Hardware) (S : SyscallSpec) (env
 /-- **★★ THE DECODER GATE BINDS.**  A syndrome load above the decoder's service rate is infeasible —
 the conjunct `Audit.auditFits` does not have, on a machine that would otherwise pass. -/
 theorem decoder_gate_binds (M : Device) (S : SyscallSpec) (env : String → Nat) (d budget : Nat)
-    (p : KProg) :
+    (p : QECProg) :
     ¬ Feasible M ge2021HW S env d 4000001 budget p := by
   rintro ⟨-, -, -, -, hsvc, -⟩
   exact absurd hsvc (by decide)

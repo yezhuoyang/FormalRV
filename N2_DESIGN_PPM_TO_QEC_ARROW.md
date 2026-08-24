@@ -17,7 +17,7 @@ positive-identification. It lands in the **ground** IR `QecProg = List QecStmt` 
 
 ```
 PPMProg ──lowerProg──▶ QecProg  ──expandProg──▶ PhysCircuit        EXISTS, live, dead-ends
-PPMProg ─────?───────▶ QecProgS ──compileK────▶ KProg              MISSING  ← this document
+PPMProg ─────?───────▶ QecProgS ──compileK────▶ QECProg              MISSING  ← this document
                               └──sched────────▶ SysProg ──▶ .sysprog
 ```
 

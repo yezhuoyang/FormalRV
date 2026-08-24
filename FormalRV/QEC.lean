@@ -117,6 +117,14 @@ import FormalRV.QParamQEC.FromQec
 import FormalRV.QParamQEC.FromQecPins
 import FormalRV.QParamQEC.ExampleCorpus
 import FormalRV.QParamQEC.Examples
+-- ⚠⚠ THE SPEC LAYER WAS THE ORPHAN THE COMMENT ABOVE WARNS ABOUT.  `QParamSpecQEC` holds a `.qec`
+-- file to its DECLARED COST, and `QEC/Exercises/Corpus.lean` binds the six generated programs — and
+-- NOTHING imported either, so `lake build FormalRV` never reached them.  Every `#guard`, every
+-- negative control and every `specQECCostOK` refusal only ran if a human built those modules BY
+-- NAME.  A resource obligation outside the build graph is a document, not a gate.
+import FormalRV.QEC.Exercises.Corpus
+import FormalRV.QParamSpecQEC.Spec
+import FormalRV.QParamSpecQEC.Pins
 import FormalRV.QEC.Circuit.CircuitSemantics
 import FormalRV.QEC.Time.LogicalCycle
 import FormalRV.QEC.LatticeSurgery.XSurgeryBuilder

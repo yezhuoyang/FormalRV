@@ -55,7 +55,7 @@ def perSeamSyscall : Nat := 147
 set_option maxRecDepth 40000 in
 set_option maxHeartbeats 1000000 in
 /-- **★★ ONE COMPILED TOFFOLI: 8 SEAMS, 216 EXTRACTION CYCLES, 1176 SYSCALL CYCLES.**  Read off the
-emitted `KProg`; `1176 = 8 · 147` exhibits the per-seam law. -/
+emitted `QECProg`; `1176 = 8 · 147` exhibits the per-seam law. -/
 theorem toffoli_cost_law (L : Compile.Layout) (env : String → Nat) (j t a : IdxExpr) :
     progMerges env (Compile.compileK L (.lit 27) (ShorIndexed.toffoliAt j t a)) = 8
       ∧ progCycles env (Compile.compileK L (.lit 27) (ShorIndexed.toffoliAt j t a)) = 216
@@ -104,12 +104,12 @@ chose. -/
 
 /-- A real, small Vanilla Shor: `R = 2` exponent qubits, `A = 1`, `T = 1`.  Compiled through the
 actual pipeline. -/
-def tinyShor : KProg :=
+def tinyShor : QECProg :=
   Compile.compileK ShorD25.flatLayout (.lit 27) ShorIndexed.shorI
 
 def tinyEnv : String → Nat := ShorIndexed.envI 2 1 1 1
 
-/-- **★★ WHAT THE COMPILER EMITTED** — 16 seams, computed from the `KProg`. -/
+/-- **★★ WHAT THE COMPILER EMITTED** — 16 seams, computed from the `QECProg`. -/
 theorem tiny_columns :
     progMerges tinyEnv tinyShor = 16
       ∧ progCycles tinyEnv tinyShor = 432
@@ -138,7 +138,7 @@ budget.  No conjunct is skipped and no hypothesis is left dangling.
 This is the shape a resource claim should take.  What it costs is stated in §4.
 
 ⚠ ONE CONJUNCT IS CURRENTLY TRIVIAL, AND SAYING SO IS PART OF THE POINT.  `tinyShor` is built with
-`Compile.compileK`, which emits no `KStmt.alloc`, so its board is ZERO and the patch conjunct holds by
+`Compile.compileK`, which emits no `QECStmt.alloc`, so its board is ZERO and the patch conjunct holds by
 `Nat.zero_le`.  A positive theorem is only as strong as its weakest conjunct: this one is not yet
 testing the board.  `Board.compileB` supplies the register prologue that would make it bite, and
 `board_conjunct_is_trivial_here` below states the limitation rather than leaving a reader to assume
@@ -166,7 +166,7 @@ theorem board_conjunct_is_trivial_here :
   rw [tinyShor]
   simp [ShorIndexed.shorI, ShorIndexed.modExpI, ShorIndexed.modMulAt, ShorIndexed.modAddAt,
         ShorIndexed.toffoliAt, ShorIndexed.iqftI, ShorIndexed.rotationAt, Compile.compileK,
-        Compile.compileStmt, Compile.tBlock, Compile.surgeryBlock, KStmt.merge,
+        Compile.compileStmt, Compile.tBlock, Compile.surgeryBlock, QECStmt.merge,
         Residency.touchesBoard]
 
 /-! ## §3b. ★★ THE BOARD CONJUNCT, MADE TO BITE.
@@ -182,7 +182,7 @@ column irreducible.  The board here comes from the register prologue, not from t
 def tinyRegFile : Board.RegFile := { row := .lit 1, width := .lit 1, count := .lit 4 }
 
 /-- The same Vanilla Shor source, compiled WITH a board. -/
-def tinyShorB : KProg :=
+def tinyShorB : QECProg :=
   Board.compileB tinyRegFile ShorD25.flatLayout (.lit 27) ShorIndexed.shorI
 
 /-- **★★ THIS PROGRAM HOLDS FOUR PATCHES.**  Not zero — the prologue allocates them, so the patch
@@ -192,7 +192,7 @@ theorem tinyShorB_board : Residency.progBoardPatches tinyEnv tinyShorB = 4 := by
     tinyEnv 3 (by simp [tinyRegFile, IdxExpr.eval]) ?_
   simp [ShorIndexed.shorI, ShorIndexed.modExpI, ShorIndexed.modMulAt, ShorIndexed.modAddAt,
         ShorIndexed.toffoliAt, ShorIndexed.iqftI, ShorIndexed.rotationAt, Compile.compileK,
-        Compile.compileStmt, Compile.tBlock, Compile.surgeryBlock, KStmt.merge,
+        Compile.compileStmt, Compile.tBlock, Compile.surgeryBlock, QECStmt.merge,
         Residency.touchesBoard]
 
 /-- **★★ AND THE PATCH BOUND NOW BINDS.**  A device with three patch slots CANNOT host it, while

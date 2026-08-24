@@ -28,10 +28,10 @@
 
   ## ⚠ WHAT THIS MODULE DOES NOT PROVE
 
-  There is no state-level denotation of `KProg` anywhere in this repository, and this module does not
+  There is no state-level denotation of `QECProg` anywhere in this repository, and this module does not
   build one.  It proves that the program text MEASURES exactly the two operators whose joint
-  projection is proved to implement `rotOf (π/8)` — not that a `KProg` executes to that operator.
-  Bridging those is a separate obligation and is named here rather than blurred: `KProg` would need a
+  projection is proved to implement `rotOf (π/8)` — not that a `QECProg` executes to that operator.
+  Bridging those is a separate obligation and is named here rather than blurred: `QECProg` would need a
   denotation into `Matrix _ _ ℂ`, which `Kernel/Exec.lean` (a `Kern` state machine) is not.
 
   Also not proved: the deferred Pauli byproduct.  Litinski's block leaves a `P̄` correction to be
@@ -78,9 +78,9 @@ theorem axisOf_length (env : String → Nat) (t : LTarget) : (axisOf env t).leng
 /-! ## §2. ★★ THE DEFECT — `Compile.tBlock` MEASURES ONCE. -/
 
 /-- A general-target surgery block.  `Compile.surgeryBlock` takes a uniform axis and a wire list;
-Litinski's joint measurement needs a genuine Pauli PRODUCT, which `KStmt.mergeOp` has always
+Litinski's joint measurement needs a genuine Pauli PRODUCT, which `QECStmt.mergeOp` has always
 accepted.  Only the block helper was uniform. -/
-def surgeryBlockOp (L : Layout) (d : IdxExpr) (tgt : LTarget) : KProg :=
+def surgeryBlockOp (L : Layout) (d : IdxExpr) (tgt : LTarget) : QECProg :=
   .seq (.stmt (.request (L.corridor (LTarget.patches tgt))))
     (.seq (.stmt (.mergeOp tgt))
       (.seq (.stmt (.extract d))
@@ -89,11 +89,11 @@ def surgeryBlockOp (L : Layout) (d : IdxExpr) (tgt : LTarget) : KProg :=
 /-- ...and it is a strict generalisation, not a fork: at a uniform axis it IS `surgeryBlock`. -/
 theorem surgeryBlockOp_generalizes (L : Layout) (d : IdxExpr) (ax : PKind) (ws : List IdxExpr) :
     surgeryBlockOp L d (ws.map (fun p => (⟨p, .lit 0, ax⟩ : LFactor))) = surgeryBlock L d ax ws := by
-  simp [surgeryBlockOp, surgeryBlock, KStmt.merge, KStmt.merge_patches]
+  simp [surgeryBlockOp, surgeryBlock, QECStmt.merge, QECStmt.merge_patches]
 
 /-- **THE CORRECTED π/8 BLOCK** — Litinski, faithfully: draw a `|T⟩`, measure the joint `P̄ ⊗ Z̄_m`,
 then DESTROY the magic patch by measuring `X̄_m` or `Ȳ_m` according to the first outcome. -/
-def rotBlock (L : Layout) (d : IdxExpr) (P : LTarget) (m ca : IdxExpr) : KProg :=
+def rotBlock (L : Layout) (d : IdxExpr) (P : LTarget) (m ca : IdxExpr) : QECProg :=
   .seq (.stmt (.magic .tState (.lit 1)))
     (.seq (surgeryBlockOp L d (P ++ [⟨m, .lit 0, PKind.z⟩]))
       (.seq (.stmt (.request (L.corridor [m])))
@@ -124,7 +124,7 @@ theorem tBlock_is_not_the_gadget (L : Layout) (d : IdxExpr) (P : LTarget) (m ca 
 
 /-- The Pauli products a straight-line block hands to the code, in order.  `magic`, `request`,
 `extract`, `split`, `release` and `decode` measure nothing; only the two seams do. -/
-def measuredPaulis (outs : Outcomes) (env : String → Nat) : KProg → List PauliProduct
+def measuredPaulis (outs : Outcomes) (env : String → Nat) : QECProg → List PauliProduct
   | .skip => []
   | .stmt (.mergeOp t) => [axisOf env t]
   | .stmt (.condMerge sel tT tE) =>

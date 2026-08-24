@@ -317,7 +317,7 @@ theorem decoder_load_exceeds_assumed_service :
 
 An earlier revision proved
 
-    ∀ M S env budget (p : KProg), ¬ Feasible M ge2021HW S env 27 (checksPerRoundAt 10240 27) budget p
+    ∀ M S env budget (p : QECProg), ¬ Feasible M ge2021HW S env 27 (checksPerRoundAt 10240 27) budget p
 
 and named it "Vanilla Shor at RSA-2048 is infeasible on this decoder".  It is CHEATING, three ways:
 

@@ -45,7 +45,7 @@ instantaneous in this model.  That is a modelling choice and it is recorded here
 buried: syscall latency is not charged. -/
 
 /-- Cycles one GROUND operation runs. -/
-def opCycles : KOp → Nat
+def opCycles : QECOp → Nat
   | .extract r => r
   | _ => 0
 
@@ -56,13 +56,13 @@ theorem opCycles_decode (r : Nat) : opCycles (.decode r) = 0 := rfl
 
 /-- Grounding a statement preserves its cycle cost — the compatibility of the two layers' cost
 functions, which is what lets §2's induction go through. -/
-theorem opCycles_evalStmt (env : String → Nat) (st : KStmt) :
+theorem opCycles_evalStmt (env : String → Nat) (st : QECStmt) :
     opCycles (evalStmt env st) = Resource.stmtCycles env st := by
   cases st <;> rfl
 
 /-- **THE MONITOR ADVANCES THE CLOCK BY EXACTLY THE OPERATION'S COST.**  Proved by cases on the
 operation, using each guard. -/
-theorem step_cycle (M : Device) (s s' : Kern) (op : KOp) (h : step M s op = some s') :
+theorem step_cycle (M : Device) (s s' : Kern) (op : QECOp) (h : step M s op = some s') :
     s'.cycle = s.cycle + opCycles op := by
   cases op with
   | magic k n =>
@@ -130,7 +130,7 @@ theorem iterate_cycle (f : Nat → Kern → Option Kern) (g : Nat → Nat)
 nested to any depth — the number `Resource.progCycles` computes from the SYNTAX is exactly the
 number of syndrome cycles the monitor runs.  Neither module knew about the other; this is where
 they are checked against each other. -/
-theorem exec_cycle (M : Device) : ∀ (p : KProg) (env : String → Nat) (s s' : Kern),
+theorem exec_cycle (M : Device) : ∀ (p : QECProg) (env : String → Nat) (s s' : Kern),
     exec M env p s = some s' → s'.cycle = s.cycle + Resource.progCycles env p
   | .skip, _, s, s', h => by rw [exec] at h; cases h; simp [Resource.progCycles]
   | .stmt st, env, s, s', h => by
@@ -164,7 +164,7 @@ theorem qpe_predicted_cost (k d : Nat) :
   have hkv : qpeEnv k d "k" = k := by simp [qpeEnv]
   have huni : ∀ i, Resource.progCycles (upd (qpeEnv k d) "j" i) Exec.qpeBody = d := by
     intro i
-    simp [Resource.progCycles, Exec.qpeBody, Resource.stmtCycles, KStmt.merge,
+    simp [Resource.progCycles, Exec.qpeBody, Resource.stmtCycles, QECStmt.merge,
           IdxExpr.eval, upd, qpeEnv]
   rw [qpeProg, Resource.progCycles_forRange_uniform _ _ _ _ _ d huni]
   simp [IdxExpr.eval, hkv]

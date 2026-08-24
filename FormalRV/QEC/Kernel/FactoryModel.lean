@@ -212,7 +212,7 @@ on the board, its syndrome is on the link and in the decoder.
 This is what `DeviceContract.Feasible` should have been — it charged one factory's tiles through
 `progFactoryTiles` and never looked at the count, the bank's syndrome, or its decoder demand. -/
 def FeasibleWithBank (M : Device) (H : Hardware) (S : Resource.SyscallSpec) (F : FactorySpec)
-    (env : String → Nat) (d dataLoad budgetNs : Nat) (p : KProg) : Prop :=
+    (env : String → Nat) (d dataLoad budgetNs : Nat) (p : QECProg) : Prop :=
   Residency.progBoardPatches env p + F.bank ≤ M.maxPatches
     ∧ (Audit.audit S env d p).tilesPeak + F.bank ≤ M.maxCells
     ∧ dataLoad + F.syndromePerRound ≤ H.syndromeBandwidth
@@ -240,7 +240,7 @@ def greedyBank : FactorySpec := { tinyBank with decoderDemand := 100000 }
 
 /-- **★★ THE FACTORY COUNT BITES** — a bank of 2 fits a 64-patch board; a bank of 4 000 does not.
 This is the conjunct the old `Feasible` did not have. -/
-theorem factory_count_flips (M : Device) (env : String → Nat) (p : KProg)
+theorem factory_count_flips (M : Device) (env : String → Nat) (p : QECProg)
     (hM : M.maxPatches = 64) :
     ¬ (Residency.progBoardPatches env p + hugeBank.bank ≤ M.maxPatches) := by
   rw [hM, show hugeBank.bank = 16000 from by decide]

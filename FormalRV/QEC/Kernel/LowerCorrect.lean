@@ -32,7 +32,7 @@
     claims; `MagicWeld` proves the emitted SEQUENCE is half a teleportation.
   * That the extraction circuit measures the surface code's stabilizers.  That is duty 1's second
     half, it is proved on another rail (`QEC/Circuit/CircuitSemantics.extractionRound_measures_code`)
-    and it is NOT yet welded to `KStmt.extract`.
+    and it is NOT yet welded to `QECStmt.extract`.
   * Anything about loops: `progOperators`' `forRange` arm is `[]`, because the operator a loop
     measures depends on the trip index.  Every theorem here is about a straight-line BLOCK, which is
     what `compileStmt` emits.  Stated rather than hidden.
@@ -61,7 +61,7 @@ only the two seam constructors contribute here.
 ⚠ The `forRange` arm is `[]` by design: which operator a loop measures depends on the trip index, so
 a trip-blind list would be a lie.  `compileStmt` emits straight-line blocks, which is the scope of
 every theorem below. -/
-def progOperators (outs : Outcomes) (env : String → Nat) : KProg → List GTarget
+def progOperators (outs : Outcomes) (env : String → Nat) : QECProg → List GTarget
   | .skip => []
   | .stmt (.mergeOp t) => [groundTarget env t]
   | .stmt (.condMerge sel tT tE) =>
@@ -85,7 +85,7 @@ theorem meas_lowers_to_its_own_pauli (L : Layout) (d : IdxExpr) (outs : Outcomes
     (env : String → Nat) (dst : IdxExpr) (op : LogicalOp) :
     progOperators outs env (compileStmt L d (.meas dst op))
       = [groundTarget env (opTarget op)] := by
-  simp [Compile.compileStmt, surgeryBlock, progOperators, KStmt.merge, opTarget]
+  simp [Compile.compileStmt, surgeryBlock, progOperators, QECStmt.merge, opTarget]
 
 /-- ...spelled out factor by factor, so the claim is legible without unfolding `opTarget`: wire `p`
 of the source operator becomes patch `p`, logical qubit `0`, kind `op.axis`. -/
@@ -93,7 +93,7 @@ theorem meas_operator_factors (L : Layout) (d : IdxExpr) (outs : Outcomes)
     (env : String → Nat) (dst : IdxExpr) (op : LogicalOp) :
     progOperators outs env (compileStmt L d (.meas dst op))
       = [op.wires.map (fun p => (⟨p.eval env, 0, op.axis⟩ : GFactor))] := by
-  simp [Compile.compileStmt, surgeryBlock, progOperators, KStmt.merge, groundTarget, groundFactor,
+  simp [Compile.compileStmt, surgeryBlock, progOperators, QECStmt.merge, groundTarget, groundFactor,
         IdxExpr.eval]
 
 /-- **★★ AND THE ADAPTIVE STATEMENT MEASURES THE BRANCH ITS PARITY SELECTS.**  Litinski's selective
@@ -113,7 +113,7 @@ theorem magicT_lowers_to_joint_ZZ (L : Layout) (d : IdxExpr) (outs : Outcomes)
     (env : String → Nat) (q m : IdxExpr) :
     progOperators outs env (compileStmt L d (.magicT q m))
       = [[⟨q.eval env, 0, PKind.z⟩, ⟨m.eval env, 0, PKind.z⟩]] := by
-  simp [Compile.compileStmt, tBlock, surgeryBlock, progOperators, KStmt.merge, groundTarget, groundFactor,
+  simp [Compile.compileStmt, tBlock, surgeryBlock, progOperators, QECStmt.merge, groundTarget, groundFactor,
         IdxExpr.eval]
 
 /-- **★ THE CAIN–XU ARM EMITS EIGHT MEASUREMENTS, NOT ONE.**  A `magicCCZ` is eight `|T⟩`
@@ -122,7 +122,7 @@ report as three. -/
 theorem magicCCZ_emits_eight_measurements (L : Layout) (d : IdxExpr) (outs : Outcomes)
     (env : String → Nat) (a b c mA mB mC : IdxExpr) :
     (progOperators outs env (compileStmt L d (.magicCCZ a b c mA mB mC))).length = 8 := by
-  simp [Compile.compileStmt, tBlock, surgeryBlock, progOperators, KStmt.merge]
+  simp [Compile.compileStmt, tBlock, surgeryBlock, progOperators, QECStmt.merge]
 
 /-- **★ AND THE CLASSICAL STATEMENTS MEASURE NOTHING.**  A Pauli-frame update is bookkeeping; it
 must not reach the code.  Zero here is correct, not an omission. -/

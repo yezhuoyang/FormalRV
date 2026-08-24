@@ -3,7 +3,7 @@
   ─────────────────────────
   **THE SYSTEM-LEVEL RESOURCE AUDIT — computed by PARSING THE AST.**
 
-  Everything here is a walk over `KProg`.  No program is executed, no loop is unrolled, and no
+  Everything here is a walk over `QECProg`.  No program is executed, no loop is unrolled, and no
   parameter is instantiated except where a bound genuinely depends on one.  The audit of a Shor-scale
   program therefore costs what its SOURCE costs, not what its RUN costs.
 
@@ -22,7 +22,7 @@
     resource side only.  That the numbers describe the executed program is a SEPARATE theorem
     (`Bridge.exec_cycle`), which this file does not use and does not need.
   * ⚠ **CORRECTED.**  An earlier version of this file recorded that magic-state demand was NOT
-    audited, because `KStmt` had no magic node.  It now has one (`Syntax.KStmt.magic`), and the
+    audited, because `QECStmt` had no magic node.  It now has one (`Syntax.QECStmt.magic`), and the
     report carries `magicStates`, `factoryTiles` and `syscallLatency`.  Charging zero for the system
     calls — which is what this layer did — made every runtime figure an underestimate.
   * `patchQubits` is the tile→physical-qubit conversion of `CycleModel`; whether a tile really costs
@@ -61,7 +61,7 @@ structure SysReport where
   deriving DecidableEq, Repr
 
 /-- **THE AUDIT.**  One pass over the AST at code distance `d`. -/
-def audit (S : SyscallSpec) (env : String → Nat) (d : Nat) (p : KProg) : SysReport :=
+def audit (S : SyscallSpec) (env : String → Nat) (d : Nat) (p : QECProg) : SysReport :=
   let tiles := progPeakTiles env p
   let fac := progFactoryTiles S p
   let ext := progCycles env p
@@ -95,18 +95,18 @@ only when the body is UNIFORM — `Resource.peak_is_loop_invariant_of_uniform`, 
 hypothesis.  The audit of a uniform loop still costs the audit of its body, which is what kept an
 RSA-scale audit finite; nothing about that changed. -/
 theorem audit_space_of_uniform_loop (S : SyscallSpec) (env : String → Nat) (d : Nat) (v : String)
-    (lo hi : IdxExpr) (b : KProg) (c : Nat) (hpos : lo.eval env < hi.eval env)
+    (lo hi : IdxExpr) (b : QECProg) (c : Nat) (hpos : lo.eval env < hi.eval env)
     (h : ∀ i, progPeakTiles (upd env v i) b = c) :
     (audit S env d (.forRange v lo hi b)).tilesPeak = c + progFactoryTiles S b := by
   show progPeakTiles env (.forRange v lo hi b) + progFactoryTiles S b = c + progFactoryTiles S b
   rw [peak_is_loop_invariant_of_uniform env v lo hi b c hpos h]
 
 /-- The qubit figure is derived from the tile figure and the distance, not typed. -/
-theorem audit_qubits_derived (S : SyscallSpec) (env : String → Nat) (d : Nat) (p : KProg) :
+theorem audit_qubits_derived (S : SyscallSpec) (env : String → Nat) (d : Nat) (p : QECProg) :
     (audit S env d p).physQubits = (audit S env d p).tilesPeak * patchQubits d := rfl
 
 /-- **THE QUBIT FIGURE SCALES WITH THE DISTANCE.**  A model insensitive to `d` would fail this. -/
-theorem audit_qubits_scale_with_d (S : SyscallSpec) (env : String → Nat) (p : KProg)
+theorem audit_qubits_scale_with_d (S : SyscallSpec) (env : String → Nat) (p : QECProg)
     (hp : 0 < progPeakTiles env p + progFactoryTiles S p) :
     (audit S env 3 p).physQubits < (audit S env 5 p).physQubits := by
   show (progPeakTiles env p + progFactoryTiles S p) * patchQubits 3
@@ -117,7 +117,7 @@ theorem audit_qubits_scale_with_d (S : SyscallSpec) (env : String → Nat) (p : 
 
 /-- Does the audited program fit the machine? -/
 def auditFitsSpaceAndTime (M : Device) (S : SyscallSpec) (env : String → Nat) (d budgetCycles : Nat)
-    (p : KProg) : Bool :=
+    (p : QECProg) : Bool :=
   let r := audit S env d p
   decide (r.tilesPeak ≤ M.maxCells) && decide (r.totalCycles ≤ budgetCycles)
 
@@ -142,7 +142,7 @@ theorem auditFitsSpaceAndTime_accepts_feasible :
 A tally that survived replacing the program would be a spreadsheet.  Each control below changes one
 feature of the program and shows the corresponding figure move. -/
 
-def auditDemo : KProg :=
+def auditDemo : QECProg :=
   .forRange "j" (.lit 0) (.var "k")
     (.seq (.stmt (.request (.cells [(.lit 0, .lit 1)])))
       (.seq (.stmt (.merge PKind.z [.lit 0, .lit 1]))
@@ -161,7 +161,7 @@ theorem auditDemo_body_uniform (k d : Nat) : ∀ i,
         (.seq (.stmt (.merge PKind.z [.lit 0, .lit 1]))
           (.seq (.stmt (.extract (.var "d")))
             (.seq (.stmt .split) (.stmt .release))))) = d := by
-  intro i; simp [progCycles, stmtCycles, KStmt.merge, IdxExpr.eval, upd, demoEnv]
+  intro i; simp [progCycles, stmtCycles, QECStmt.merge, IdxExpr.eval, upd, demoEnv]
 
 /-- **★★ THE AUDIT IN CLOSED FORM**, per field, at every round count and distance.  Split by field
 rather than as one record equality: the syscall columns are new, and stating them separately shows
@@ -182,7 +182,7 @@ theorem auditDemo_latency (k d : Nat) :
     simp [IdxExpr.eval, demoEnv]
   have huni : ∀ i, progSyscallLatency demoSyscalls (upd (demoEnv k d) "j" i)
       (.seq (.stmt (.request (.cells [((IdxExpr.lit 0), IdxExpr.lit 1)])))
-        (.seq (.stmt (KStmt.merge PKind.z [.lit 0, .lit 1]))
+        (.seq (.stmt (QECStmt.merge PKind.z [.lit 0, .lit 1]))
           (.seq (.stmt (.extract (.var "d")))
             (.seq (.stmt .split) (.stmt .release))))) = 2 := fun _ => rfl
   show progSyscallLatency demoSyscalls (demoEnv k d) auditDemo = _
@@ -215,7 +215,7 @@ theorem auditDemo_total (k : Nat) :
 /-- **★ A MAGIC-DRAWING PROGRAM DOES CHARGE ITS FACTORY.**  Separating obligation for the two
 theorems above: a program that draws states reports them, and its factory tiles enter the qubit
 figure. -/
-def magicDemo : KProg :=
+def magicDemo : QECProg :=
   .forRange "j" (.lit 0) (.var "k") (.stmt (.magic .tState (.lit 1)))
 
 theorem magicDemo_charges_factory (k : Nat) (hk : 0 < k) :

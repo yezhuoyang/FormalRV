@@ -53,8 +53,8 @@ theorem mem_steane_is_two_statements : mem_steane.length = 2 := rfl
 theorem mem_lp39_is_two_statements : mem_lp39.length = 2 := rfl
 
 /-- The extraction round count is the one thing that differs between 01 and 02. -/
-theorem d3_extracts_3_rounds : mem_surface_d3[0]? = some (KStmt.extract (.lit 3)) := rfl
-theorem d5_extracts_5_rounds : mem_surface_d5[0]? = some (KStmt.extract (.lit 5)) := rfl
+theorem d3_extracts_3_rounds : mem_surface_d3[0]? = some (QECStmt.extract (.lit 3)) := rfl
+theorem d5_extracts_5_rounds : mem_surface_d5[0]? = some (QECStmt.extract (.lit 5)) := rfl
 
 /-! ## §2. ★★ 05 vs 06 — the same program shape, different logical indices.
 
@@ -63,11 +63,11 @@ field of the two `LFactor`s — which is exactly the information a flat wire ind
 
 theorem costly_merge_names_logicals_1_and_6 :
     merge_costly[0]?
-      = some (KStmt.mergeOp [⟨.lit 0, .lit 1, PKind.z⟩, ⟨.lit 0, .lit 6, PKind.z⟩]) := rfl
+      = some (QECStmt.mergeOp [⟨.lit 0, .lit 1, PKind.z⟩, ⟨.lit 0, .lit 6, PKind.z⟩]) := rfl
 
 theorem cheap_merge_names_logicals_1_and_2 :
     merge_cheap[0]?
-      = some (KStmt.mergeOp [⟨.lit 0, .lit 1, PKind.z⟩, ⟨.lit 0, .lit 2, PKind.z⟩]) := rfl
+      = some (QECStmt.mergeOp [⟨.lit 0, .lit 1, PKind.z⟩, ⟨.lit 0, .lit 2, PKind.z⟩]) := rfl
 
 /-- ★ **THE TWO PROGRAMS ARE DIFFERENT**, and the difference is the logical index alone —
 same patch (`0`), same axis, same code, same distance. -/
@@ -81,12 +81,12 @@ theorem costly_and_cheap_differ : merge_costly ≠ merge_cheap := by
 
 theorem crosscode_merge_spans_two_patches :
     merge_crosscode[0]?
-      = some (KStmt.mergeOp [⟨.lit 0, .lit 0, PKind.z⟩, ⟨.lit 1, .lit 0, PKind.z⟩]) := rfl
+      = some (QECStmt.mergeOp [⟨.lit 0, .lit 0, PKind.z⟩, ⟨.lit 1, .lit 0, PKind.z⟩]) := rfl
 
 /-! ## §4. The two-block merge is on patches 0 and 1 of one family. -/
 
 theorem two_block_merge_shape :
     merge_two_blks[0]?
-      = some (KStmt.mergeOp [⟨.lit 0, .lit 0, PKind.z⟩, ⟨.lit 1, .lit 0, PKind.z⟩]) := rfl
+      = some (QECStmt.mergeOp [⟨.lit 0, .lit 0, PKind.z⟩, ⟨.lit 1, .lit 0, PKind.z⟩]) := rfl
 
 end FormalRV.QParamQEC

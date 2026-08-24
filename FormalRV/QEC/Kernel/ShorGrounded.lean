@@ -8,7 +8,7 @@
   program.  A criticism resting on them is arithmetic we chose, not a fact about the circuit.
 
   This module closes that.  Every figure below is `progMerges env (Compile.compileK L d …)` — the
-  ordinary resource walk applied to the `KProg` the real compiler emits from `ShorIndexed.shorI`.
+  ordinary resource walk applied to the `QECProg` the real compiler emits from `ShorIndexed.shorI`.
 
       toffoli_grounded    one Toffoli emits 8 seams                    — via `compileStmt_merge_count`
       rotation_grounded   a depth-weighted rotation emits `2k` seams   — the loop, summed
@@ -69,7 +69,7 @@ theorem sumOver_two_k_closed (n : Nat) : sumOver 0 n (fun k => 2 * k) = n * n - 
   omega
 
 /-- The `forRange` arm of `progMerges`, as a rewrite that unfolds exactly one level. -/
-theorem progMerges_forRange_exact (env : String → Nat) (v : String) (lo hi : IdxExpr) (b : KProg) :
+theorem progMerges_forRange_exact (env : String → Nat) (v : String) (lo hi : IdxExpr) (b : QECProg) :
     Resource.progMerges env (.forRange v lo hi b)
       = sumOver (lo.eval env) (hi.eval env - lo.eval env)
           (fun i => Resource.progMerges (upd env v i) b) := rfl
@@ -77,7 +77,7 @@ theorem progMerges_forRange_exact (env : String → Nat) (v : String) (lo hi : I
 /-! ## §2. ★★ THE PIECES, GROUNDED. -/
 
 /-- **★★ ONE TOFFOLI OF THE INDEXED PROGRAM EMITS EIGHT SEAMS**, at every layout, distance,
-environment and wire triple — read off the compiled `KProg`, not asserted. -/
+environment and wire triple — read off the compiled `QECProg`, not asserted. -/
 theorem toffoli_grounded (L : Compile.Layout) (d : IdxExpr) (env : String → Nat) (j t a : IdxExpr) :
     progMerges env (Compile.compileK L d (toffoliAt j t a)) = 8 :=
   Compile.compileStmt_merge_count L d env _
@@ -190,7 +190,7 @@ theorem shor_grounded (L : Compile.Layout) (d : IdxExpr) (env : String → Nat) 
 
 /-- **★★ 297 700 515 840 SEAMS AT RSA-2048 — read off the compiled circuit.**
 
-This is the figure the comparison table reports, now proved to be `progMerges` of the `KProg` the
+This is the figure the comparison table reports, now proved to be `progMerges` of the `QECProg` the
 compiler emits, not a `Nat` function chosen to match. -/
 theorem shor_seams_rsa2048 (L : Compile.Layout) (d : IdxExpr) :
     progMerges (envI 4096 2048 2048 4095) (Compile.compileK L d shorI) = 297700515840 := by

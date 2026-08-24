@@ -57,7 +57,7 @@ The built statement is an ordinary `QecStmtS.meas` over resolved wires `0` and `
 in the shape `Cnot.lean`'s `cnotQEC_shape` uses. -/
 theorem d1_merge_shape :
     mergeAt d1 PKind.z [⟨"P", 0, 0⟩, ⟨"P", 1, 0⟩]
-      = some (KStmt.mergeOp [⟨.lit 0, .lit 0, PKind.z⟩, ⟨.lit 1, .lit 0, PKind.z⟩]) := rfl
+      = some (QECStmt.mergeOp [⟨.lit 0, .lit 0, PKind.z⟩, ⟨.lit 1, .lit 0, PKind.z⟩]) := rfl
 
 /-- Its operator weight is the SUM of the two addressed logical weights — `3 + 3 = 6` at `d = 3`. -/
 theorem d1_merge_weight : mergeWt d1 [⟨"P", 0, 0⟩, ⟨"P", 1, 0⟩] = some 6 := rfl
@@ -102,14 +102,14 @@ theorem bad_address_has_no_cost_not_zero_cost :
 than a builder that refuses everything. -/
 theorem the_sibling_address_is_accepted :
     mergeAt d1 PKind.z [⟨"P", 0, 0⟩]
-      = some (KStmt.mergeOp [⟨.lit 0, .lit 0, PKind.z⟩]) := rfl
+      = some (QECStmt.mergeOp [⟨.lit 0, .lit 0, PKind.z⟩]) := rfl
 
 /-! ## §6. ★ SYNDROME EXTRACTION AND DECODING ARE NODES.
 
 The owner's requirement, and the thing an earlier draft of `cnot.qec` silently omitted. -/
 
-theorem extract_is_a_node : extractK 3 = KStmt.extract (.lit 3) := rfl
-theorem split_is_a_node   : splitK     = KStmt.split := rfl
-theorem decode_is_a_node  : decodeK 3  = KStmt.decode (.lit 3) := rfl
+theorem extract_is_a_node : extractStmt 3 = QECStmt.extract (.lit 3) := rfl
+theorem split_is_a_node   : splitStmt     = QECStmt.split := rfl
+theorem decode_is_a_node  : decodeStmt 3  = QECStmt.decode (.lit 3) := rfl
 
 end FormalRV.QParamQEC

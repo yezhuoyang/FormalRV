@@ -105,8 +105,8 @@ BASELINE: dict[str, set[str]] = {
         "QecStmtS", "QecProgS",            # Parametric/Syntax.lean   -- parametric, 21 users
         "QecStmt", "QecProg",              # Parametric/Lower.lean    -- ground, ONE user (Cnot.lean)
                                            #   ⇒ EXPIRE once QecStmtS gains measSel2/condFrameQ
-        "KStmt", "KProg",                  # Kernel/Syntax.lean       -- 42 users, compileK's target.
-                                           #   NOT a rival: QecProgS --compileK--> KProg is a
+        "QECStmt", "QECProg",                  # Kernel/Syntax.lean       -- 42 users, compileK's target.
+                                           #   NOT a rival: QecProgS --compileK--> QECProg is a
                                            #   pipeline stage, not a duplication.
         "PhysStmtS", "PhysProgS",          # Parametric/PhysProg.lean -- 1 user
         "LSProg",                          # Parametric/Surgery.lean

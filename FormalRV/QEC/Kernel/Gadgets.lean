@@ -20,11 +20,11 @@
 
   ## §3. The T gate by state teleportation
 
-  The logical `|T⟩` is a SYSTEM CALL (`KStmt.magic .tState`) — its distillation is out of scope by
+  The logical `|T⟩` is a SYSTEM CALL (`QECStmt.magic .tState`) — its distillation is out of scope by
   the owner's scoping.  What is compiled here is the teleportation circuit that CONSUMES it: a joint
   `Z̄⊗Z̄` merge against the magic patch, its extraction, and a decode before the outcome-conditioned
   correction.  The correction itself is a CLIFFORD (an `S`), tracked in the frame and therefore free
-  at this layer — `KStmt` has no frame node for exactly that reason.
+  at this layer — `QECStmt` has no frame node for exactly that reason.
 
   ## §4. `CCZ` from eight `|T⟩`
 
@@ -56,12 +56,12 @@ One `prep` and one `meas` per check per round, `cxPerCheck` CNOTs per check.  Si
 measurements are equal and CNOTs are derived from them, ONE walk carries all three columns. -/
 
 /-- Stabilizer checks one statement measures, at merge arity `k` and distance `d`. -/
-def stmtChecks (P : PhysSpec) (d k : Nat) (env : String → Nat) : KStmt → Nat
+def stmtChecks (P : PhysSpec) (d k : Nat) (env : String → Nat) : QECStmt → Nat
   | .extract r => r.eval env * P.checksPerRound k d
   | _ => 0
 
 /-- **CHECKS MEASURED BY A PROGRAM**, summed exactly over the loop. -/
-def progChecks (P : PhysSpec) (d k : Nat) (env : String → Nat) : KProg → Nat
+def progChecks (P : PhysSpec) (d k : Nat) (env : String → Nat) : QECProg → Nat
   | .skip => 0
   | .stmt s => stmtChecks P d k env s
   | .seq a b => progChecks P d k env a + progChecks P d k env b
@@ -70,15 +70,15 @@ def progChecks (P : PhysSpec) (d k : Nat) (env : String → Nat) : KProg → Nat
         (fun i => progChecks P d k (upd env v i) body)
 
 /-- Preps: one per check per round. -/
-def progPreps (P : PhysSpec) (d k : Nat) (env : String → Nat) (p : KProg) : Nat :=
+def progPreps (P : PhysSpec) (d k : Nat) (env : String → Nat) (p : QECProg) : Nat :=
   progChecks P d k env p
 
 /-- Measurements: one per check per round — equal to the preps, as `CheckBlock.ops` has it. -/
-def progMeas (P : PhysSpec) (d k : Nat) (env : String → Nat) (p : KProg) : Nat :=
+def progMeas (P : PhysSpec) (d k : Nat) (env : String → Nat) (p : QECProg) : Nat :=
   progChecks P d k env p
 
 /-- CNOTs: the check count times the fan.  DERIVED, not typed. -/
-def progCX (P : PhysSpec) (d k : Nat) (env : String → Nat) (p : KProg) : Nat :=
+def progCX (P : PhysSpec) (d k : Nat) (env : String → Nat) (p : QECProg) : Nat :=
   progChecks P d k env p * P.cxPerCheck
 
 /-! ## §2. ★ THE CHARGE IS THE REPO'S OWN CIRCUIT MODEL. -/
@@ -95,7 +95,7 @@ theorem extract_columns_agree (P : PhysSpec) (d k : Nat) (env : String → Nat) 
   ⟨rfl, rfl⟩
 
 /-- **★ PREPS AND MEASUREMENTS BALANCE**, at every program — one reset and one readout per check. -/
-theorem preps_eq_meas (P : PhysSpec) (d k : Nat) (env : String → Nat) (p : KProg) :
+theorem preps_eq_meas (P : PhysSpec) (d k : Nat) (env : String → Nat) (p : QECProg) :
     progPreps P d k env p = progMeas P d k env p := rfl
 
 /-- **★ AND EXTRACTION IS NO LONGER FREE.**  A `d`-round extraction on a 2-patch merge at `d = 25`
@@ -120,7 +120,7 @@ which exhausts the elaborator once eight surgery blocks are nested.  Stating the
 as rewrite rules makes the same constant a few `simp` steps.  This is a TOOLING fix, not a change of
 model: every lemma below is `rfl`. -/
 
-@[simp] theorem progChecks_seq (P : PhysSpec) (d k : Nat) (env : String → Nat) (a b : KProg) :
+@[simp] theorem progChecks_seq (P : PhysSpec) (d k : Nat) (env : String → Nat) (a b : QECProg) :
     progChecks P d k env (.seq a b) = progChecks P d k env a + progChecks P d k env b := rfl
 
 @[simp] theorem progChecks_extract (P : PhysSpec) (d k : Nat) (env : String → Nat) (r : IdxExpr) :
@@ -157,7 +157,7 @@ back, decode.  The `S` correction is a Clifford and is tracked in the frame — 
 def teleCorridor : RegionE := (.cells [(.lit 0, .lit 1)])
 
 /-- **ONE `T` GATE**, consuming one system-supplied `|T⟩`. -/
-def tGadget (data magicPatch : IdxExpr) (d : IdxExpr) : KProg :=
+def tGadget (data magicPatch : IdxExpr) (d : IdxExpr) : QECProg :=
   .seq (.stmt (.magic .tState (.lit 1)))
     (.seq (.stmt (.request teleCorridor))
       (.seq (.stmt (.mergeOp [⟨data, .lit 0, PKind.z⟩, ⟨magicPatch, .lit 0, PKind.z⟩]))
@@ -187,7 +187,7 @@ theorem tGadget_checks :
 
 /-- **THE `CCZ` GADGET**: eight T-teleportations.  Written as a LOOP, so its printed size does not
 depend on the eight. -/
-def cczFrom8T (d : IdxExpr) : KProg :=
+def cczFrom8T (d : IdxExpr) : QECProg :=
   .forRange "u" (.lit 0) (.lit 8) (tGadget (.var "u") (.add (.var "u") (.lit 100)) d)
 
 /-- **★ THE `CCZ` GADGET IS SYSCALL-DISCIPLINED**, including across the loop — its body is
