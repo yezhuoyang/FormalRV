@@ -830,4 +830,84 @@ theorem maModAddConst_row_is_satisfiable (F : Nat) (c : Ctx)
   maModAddConst_meets_its_spec F c 9 1 2 1 hbc hNc hcc (by omega) (by omega) (by norm_num)
     (by omega) (by omega) (by omega) _ (maModAddConst_lower 9 1 2 1 _ _)
 
+/-! ## §13 `maCtrlModAddConst` — EIGHT statements, and the legacy spine matches one for one
+
+★ `controlledModAddConstGate` (`Def.lean:343`) is right-nested through all eight, exactly as an
+eight-statement body parses, and its `target_idx bits` is this file's `3*bits + 1`.  So the whole
+gadget is one `elab_call_idM` and seven `toBaseCom_seq`s.
+
+★ FUEL: a body of `n` statements puts `sᵢ` at `G-1-i` down the spine, with the last two sharing.
+Eight statements ⇒ `s₈` at `G-8`; `maCondAdd` needs 20, so `G = 28`. -/
+
+def maCtrlModAddConstG (bits N cst ctl flag : Nat) : Gate :=
+  Gate.seq (maCondAddG (bits+1) cst ctl)
+    (Gate.seq (maCondAddG (bits+1) (2^(bits+1) - N) ctl)
+      (Gate.seq (Gate.CCX ctl (3*bits + 1) flag)
+        (Gate.seq (maCondAddG (bits+1) N flag)
+          (Gate.seq (maCondAddG (bits+1) (2^(bits+1) - cst) ctl)
+            (Gate.seq (Gate.CCX ctl (3*bits + 1) flag)
+              (Gate.seq (Gate.CX ctl flag)
+                (maCondAddG (bits+1) cst ctl)))))))
+
+theorem maCtrlModAddConst_lower (dim bits N cst ctl flag : Nat)
+    (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt maGadgets [] 28 env
+        (Circ.call "maCtrlModAddConst"
+          [GExpr.lit bits, GExpr.lit N, GExpr.lit cst, GExpr.lit ctl, GExpr.lit flag]
+          MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (gateCom dim (maCtrlModAddConstG bits N cst ctl flag)) := by
+  rw [FormalRV.QParam.elab_call_idM (genv := maGadgets) (aenv := []) (f := 27) (env := env)
+        (n := "maCtrlModAddConst") rfl
+        [GExpr.lit bits, GExpr.lit N, GExpr.lit cst, GExpr.lit ctl, GExpr.lit flag] rfl]
+  exact toBaseCom_seq [] venv 0 _ _ _ _
+    (maCondAdd_lower dim (bits+1) cst ctl env venv)
+    (toBaseCom_seq [] venv 0 _ _ _ _
+      (maCondAdd_lower dim (bits+1) (2^(bits+1) - N) ctl env venv)
+      (toBaseCom_seq [] venv 0 _ _ _ _
+        (congrArg some (by simp only [Nat.zero_add]; rfl))
+        (toBaseCom_seq [] venv 0 _ _ _ _
+          (maCondAdd_lower dim (bits+1) N flag env venv)
+          (toBaseCom_seq [] venv 0 _ _ _ _
+            (maCondAdd_lower dim (bits+1) (2^(bits+1) - cst) ctl env venv)
+            (toBaseCom_seq [] venv 0 _ _ _ _
+              (congrArg some (by simp only [Nat.zero_add]; rfl))
+              (toBaseCom_seq [] venv 0 _ _ _ _
+                (congrArg some (by simp only [Nat.zero_add]; rfl))
+                (maCondAdd_lower dim (bits+1) cst ctl env venv)))))))
+
+/-- ★★★★★★ **…AND ITS ACTION IS `controlledModAddConstGate`'S.**  Five `maCondAdd` bridges; the
+two `CCX`s and the `CX` are already the legacy terms, since `target_idx bits = 3*bits + 1`. -/
+theorem maCtrlModAddConstG_applyNat (m N cst ctl flag : Nat) (f : BasisFn) :
+    Gate.applyNat (maCtrlModAddConstG (m+1) N cst ctl flag) f
+      = Gate.applyNat (controlledModAddConstGate (m+1) N cst ctl flag) f := by
+  show Gate.applyNat (maCondAddG (m+2) cst ctl)
+        (Gate.applyNat (Gate.CX ctl flag)
+          (Gate.applyNat (Gate.CCX ctl (3*(m+1) + 1) flag)
+            (Gate.applyNat (maCondAddG (m+2) (2^(m+2) - cst) ctl)
+              (Gate.applyNat (maCondAddG (m+2) N flag)
+                (Gate.applyNat (Gate.CCX ctl (3*(m+1) + 1) flag)
+                  (Gate.applyNat (maCondAddG (m+2) (2^(m+2) - N) ctl)
+                    (Gate.applyNat (maCondAddG (m+2) cst ctl) f))))))) = _
+  rw [maCondAddG_applyNat m cst ctl f, maCondAddG_applyNat m (2^(m+2) - N) ctl _,
+      maCondAddG_applyNat m N flag _, maCondAddG_applyNat m (2^(m+2) - cst) ctl _,
+      maCondAddG_applyNat m cst ctl _]
+  rfl
+
+/-- ★★ the controlled tree, WellTyped under the spec's OWN `requires`.
+⚠ `3*bits + 5 ≤ ctl < flag < dim` is what makes every distinctness side condition fall to `omega`:
+the control and the flag both sit strictly ABOVE the register, and above each other. -/
+theorem maCtrlModAddConstG_wt (dim bits N cst ctl flag : Nat) (hb1 : 1 ≤ bits)
+    (hctl : 3*bits + 5 ≤ ctl) (hcf : ctl < flag) (hfd : flag < dim) :
+    Gate.WellTyped dim (maCtrlModAddConstG bits N cst ctl flag) := by
+  have hneC : ∀ i, i < bits + 1 → ctl ≠ 3*i := fun i hi => by omega
+  have hneF : ∀ i, i < bits + 1 → flag ≠ 3*i := fun i hi => by omega
+  exact ⟨maCondAddG_wt dim (bits+1) cst ctl (by omega) (by omega) (by omega) hneC,
+         maCondAddG_wt dim (bits+1) (2^(bits+1) - N) ctl (by omega) (by omega) (by omega) hneC,
+         ⟨by omega, by omega, by omega, by omega, by omega, by omega⟩,
+         maCondAddG_wt dim (bits+1) N flag (by omega) (by omega) (by omega) hneF,
+         maCondAddG_wt dim (bits+1) (2^(bits+1) - cst) ctl (by omega) (by omega) (by omega) hneC,
+         ⟨by omega, by omega, by omega, by omega, by omega, by omega⟩,
+         ⟨by omega, by omega, by omega⟩,
+         maCondAddG_wt dim (bits+1) cst ctl (by omega) (by omega) (by omega) hneC⟩
+
 end FormalRV.QParamSpec.CorpusArithModularAdder
