@@ -1293,6 +1293,28 @@ theorem toVec_sum (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
   simp only [Ket.toVec, Ket.denote, List.map_flatMap, sum_flatMap, List.map_map,
              Function.comp_def]
 
+/-- ★★★★★ **A SUM OF KETS IS THE SUM OF THEIR VECTORS.**  `Ket.denote`'s `.add` arm is
+    CONCATENATION, and `toVec`'s `List.sum` distributes over it.
+
+    ⚠⚠ THE THIRD ARM, AND THE LAST ONE `§11` WAS MISSING.  `Ket` has five constructors — `w`,
+    `smul`, `sum`, `add`, `ampAt` — and this section covered only `smul` and `sum`.  `rzLadder`'s
+    `assumes {{ |0⟩_q[q0] + |1⟩_q[q0] }}` is a `.add`, and it is the first row to need it.
+    ⚠ `ampAt` (`α(x)`, which `gadgetPaper` needs) is STILL uncovered — it reads `Ctx.lookupAmp`
+    and has no lemma here. -/
+theorem toVec_add (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (l r : Ket) :
+    Ket.toVec de fuel c dim (.add l r)
+      = Ket.toVec de fuel c dim l + Ket.toVec de fuel c dim r := by
+  simp only [Ket.toVec, Ket.denote, List.map_append, List.sum_append]
+
+/-- ⚠⚠ ANTI-VACUITY: it COMPUTES, and on a pair that is not a scalar multiple of one another —
+    a witness at `l = r` would be met by `2 • toVec l` and would not exercise the concatenation. -/
+theorem toVec_add_is_satisfiable (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) :
+    Ket.toVec de fuel c dim
+        (.add (.w (.ketConst false (.one .q (.lit 0)))) (.w (.ketConst true (.one .q (.lit 0)))))
+      = Ket.toVec de fuel c dim (.w (.ketConst false (.one .q (.lit 0))))
+        + Ket.toVec de fuel c dim (.w (.ketConst true (.one .q (.lit 0)))) :=
+  toVec_add de fuel c dim _ _
+
 /-- ⚠⚠ ANTI-VACUITY: both rules COMPUTE; neither is conditional on anything unsatisfiable. -/
 theorem toVec_smul_is_satisfiable (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (k : Ket) :
     Ket.toVec de fuel c dim (.smul (SExpr.lit 2) k)
@@ -1843,6 +1865,35 @@ theorem basisOf_ketConst_witness_band_is_one_wire :
     Band.wires [] 0 (default : Ctx) (Band.one Space.q (SExpr.lit 0)) = [0] := by
   simp [Band.wires, toN, toI, SExpr.evalF]
 
+/-! ### §11c ★★★★★★ **`setAt` IS `update`** — the corpus's write and the prior design's, identified
+
+⚠⚠ THEY ARE NOT THE SAME FUNCTION.  `setAt f w b = fun k => if k == w then b else f k`
+(`QParamAst.lean:52`, a **`Bool` `==`**) and `update f c v = fun i => if i = c then v else f i`
+(`Core/QuantumLib.lean:619`, a **`Prop` `=`**, matching SQIR's).  They are propositionally equal and
+NOT definitionally so — `rfl` will not close it, which is exactly the kind of near-miss that looks
+like it should already work.
+
+★ EVERY CONTROLLED ROW NEEDS THIS.  The prior design states its controlled theorems over
+`update (adder_input_F …) controlIdx controlBit` (e.g. `controlledModAddConstGate_correct`,
+`MultiplierStepBaseCases.lean:241`), while a corpus `ketE` band over a one-wire band writes with
+`setAt`.  Without this bridge the two sides never meet, however right both are. -/
+
+theorem setAt_eq_update (f : BasisFn) (w : Nat) (b : Bool) : setAt f w b = update f w b := by
+  funext k
+  show (if (k == w) = true then b else f k) = (if k = w then b else f k)
+  by_cases h : k = w
+  · rw [if_pos h, if_pos (by simp [h])]
+  · rw [if_neg h, if_neg (by simpa using h)]
+
+-- ⚠ I WROTE A SECOND `writeBits_one` HERE AND DELETED IT: `writeBits_one` ALREADY EXISTS at
+--   Rail:1187, with the same statement AND the same observation in its docstring.  Search the rail
+--   before adding to it — `search-for-the-parametric-calculus-before-hand-rolling`.
+
+/-- ⚠⚠ ANTI-VACUITY: the bridge COMPUTES, and on a wire that is actually written. -/
+theorem setAt_eq_update_is_satisfiable :
+    setAt (fun _ => false) 3 true 3 = true ∧ update (fun _ => false) 3 true 3 = true :=
+  ⟨rfl, rfl⟩
+
 /-! ### ★★★★ two more arms of the calculus
 
 ⚠ `valN_iteCmp_eq` was the only comparison arm, and `50_Shor`'s `cmpGE` tests with `≤`.
@@ -2172,12 +2223,11 @@ private theorem inv_sqrt2_C :
     (((Real.sqrt 2 : ℝ) : ℂ))⁻¹ = ((Real.sqrt 2 : ℝ) : ℂ) / 2 := by
   rw [← one_div_sqrt2_C, one_div]
 
-/-- `setAt` (Bool `==`) and `update` (Prop `=`) are the same function.  ⚠ `DJParsed.lean:615` has
-    a second copy; it predates this file and should be re-pointed here when that module is next
-    touched (`one-canonical-proof-path-no-second-rail`). -/
-private theorem setAt_eq_update' (f : BasisFn) (q : Nat) (b : Bool) :
-    setAt f q b = FormalRV.Framework.update f q b := by
-  funext k; simp [setAt, FormalRV.Framework.update]
+-- ⚠ `setAt_eq_update'` WAS HERE, private, and is DELETED: §11c's public `setAt_eq_update` is the
+--   same statement and sits ABOVE its only consumer.  Its own docstring asked for exactly this
+--   ("should be re-pointed here"), so the private copy was retired rather than kept beside a
+--   public twin.  ⚠ A THIRD copy still lives at `DJParsed.lean:615` — out of this lane, but it is
+--   now the ONLY remaining duplicate (`one-canonical-proof-path-no-second-rail`).
 
 /-- ★★★★★★ **`|−⟩_q[e]` ON TOP OF A BASIS WRITER IS DJ's `minusAt`.**  The `⊗` runs the right
     writer on the single branch the left one produced, so the whole state is `minusAt` at the
@@ -2189,7 +2239,7 @@ theorem toVec_tensor_minus (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
           (basisOf de fuel c w (fun _ => false)) := by
   simp [Ket.toVec, Ket.denote, Writer.denote, denote_singleton_of_isBasis de fuel c w hw,
         Band.wires, branchOver, FormalRV.QParamSpec.DJ.minusAt, neg_one_div_sqrt2_C,
-        setAt_eq_update', inv_sqrt2_C]
+        setAt_eq_update, inv_sqrt2_C]
 
 /-- ★★★★★★ **THE KICKBACK, ON THE CORPUS RAIL — the phase rows' workhorse.**  A `CX` whose TARGET
     carries the `|−⟩` has the parsed `assumes` state as an EIGENVECTOR, with eigenvalue `±1` read
