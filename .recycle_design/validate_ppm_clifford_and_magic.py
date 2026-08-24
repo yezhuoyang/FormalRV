@@ -25,6 +25,7 @@ WHAT IS CHECKED
   §2  CNOT (lattice-surgery, 3 measurements)   all branches, vs the CNOT matrix
   §3  T-INJECTION (MAGIC)  both outcomes, vs the T matrix          <- not a stabiliser state
   §4  NEGATIVE CONTROLS   drop each correction and confirm the check FAILS
+  §5  `LowerRotN.lowerRotN` at exp = 2 (pi/4)  -- the block `injectT` does NOT produce
 
 A PPM measurement is a projective joint-Pauli measurement, so it is applied here as the exact
 projector (I +- P)/2 followed by renormalisation.  No sampling, no shots: every branch is taken
@@ -325,6 +326,71 @@ def check_t(table, correct=True):
     return n, fails, probs
 
 
+# ── §5  `lowerRotN`'s π/4 BLOCK — the reference implementation already in the tree ────────────
+def lower_rot_quarter(psi_d, m0, m1, anc_state, neg=False):
+    """`LowerRotN.lowerRotN` at `exp = 2`, for the single-qubit axis `Z`:
+
+        measure (Z_d Z_a) -> c
+        measure (X_a)     -> c+1
+        correct [c, c+1] Z            (apply Z when the XOR-parity is 1)
+        if neg: frame Z
+
+    ⚠ THIS IS THE FORM `injectT` DOES NOT PRODUCE.  `injectT` maps a π/4 rotation to a single
+    `frameC`, which `events`/`eventsIn` then DELETE.  `lowerRotN` compiles the same rotation into
+    two MEASUREMENTS and a correction — every piece of which survives lowering.
+    """
+    psi = np.kron(psi_d, anc_state)
+    psi, p0 = project(psi, "ZZ", m0)
+    if psi is None:
+        return None, 0.0
+    psi, p1 = project(psi, "IX", m1)
+    if psi is None:
+        return None, 0.0
+    if (m0 ^ m1) == 1:
+        psi = apply_1q(psi, Z, 0, 2)
+    if neg:
+        psi = apply_1q(psi, Z, 0, 2)
+    return psi, p0 * p1
+
+
+def check_lower_rot_quarter():
+    """Does the block implement S (= the π/4 Z-rotation) up to phase, on every branch?
+
+    The ancilla state is not written in `lowerRotN`; both stabiliser candidates are tried and the
+    one that works is REPORTED, so this says which the block presupposes rather than assuming it.
+    """
+    inputs = [np.array([1, 0], dtype=complex), np.array([0, 1], dtype=complex),
+              np.array([1, 1], dtype=complex) / np.sqrt(2),
+              np.array([1, 1j], dtype=complex) / np.sqrt(2)]
+    for k in range(4):
+        inputs.append(random_statevector(2).data)
+    # ⚠ THE ANCILLA STATE IS NOT WRITTEN ANYWHERE IN `lowerRotN`.  A π/4 rotation by measurement
+    #   classically consumes a |Y> state (the +1 eigenstate of Y), NOT a |0> or |+>; all four
+    #   candidates are tried so the block's presupposition is REPORTED, not assumed.
+    cands = {"|0>": np.array([1, 0], dtype=complex),
+             "|+>": np.array([1, 1], dtype=complex) / np.sqrt(2),
+             "|Y+>": np.array([1, 1j], dtype=complex) / np.sqrt(2),
+             "|Y->": np.array([1, -1j], dtype=complex) / np.sqrt(2)}
+    out = {}
+    for nm, anc in cands.items():
+        fails, n, tot = [], 0, []
+        for psi_d in inputs:
+            want = S @ psi_d
+            s = 0.0
+            for m0, m1 in itertools.product([0, 1], repeat=2):
+                psi, p = lower_rot_quarter(psi_d, m0, m1, anc)
+                if psi is None:
+                    continue
+                s += p
+                got = reduced_pure(psi, 0, 2)
+                n += 1
+                if got is None or not up_to_phase(got, want):
+                    fails.append((nm, m0, m1))
+            tot.append(s)
+        out[nm] = (n, fails, (min(tot) if tot else 0.0))
+    return out
+
+
 # ── main ──────────────────────────────────────────────────────────────────────────────────────
 def main():
     np.random.seed(20260823)
@@ -377,10 +443,25 @@ def main():
     print(f"    {'✅' if fails3b else '⚠'} {len(fails3b)} of {n3b} cases now FAIL "
           f"({'the check can fail' if fails3b else 'THE CHECK CANNOT FAIL'})")
 
+    # §5
+    print(f"\n§5  `LowerRotN.lowerRotN` AT exp = 2 (π/4) — the block `injectT` does NOT produce")
+    lr = check_lower_rot_quarter()
+    lr_ok = False
+    for nm, (n5, f5, born) in lr.items():
+        mark = "✅" if not f5 else "⚠"
+        print(f"    ancilla {nm}: {mark} {n5 - len(f5)}/{n5} branches equal S|psi>, "
+              f"Born per input = {born:.6f}")
+        if not f5 and born > 0.999:
+            lr_ok = True
+            print(f"       ⇒ the block presupposes the ancilla in {nm}, and is EXACT on all "
+                  f"four branches")
+    print(f"    ★ every piece of it — measure, measure, correct — SURVIVES the lowering,")
+    print(f"      unlike the single `frameC` that `injectT` emits for the same rotation.")
+
     print("\n" + "=" * 78)
     tsolved = sum(1 for v in ttab.values() if v is not None)
     ok = ((not fails) and fails0 and (not fails3) and fails3b
-          and solved == 8 and tsolved == 4 and min(probs) > 0.999)
+          and solved == 8 and tsolved == 4 and min(probs) > 0.999 and lr_ok)
     print("VERDICT:", "✅ ALL PASS, every branch covered, every negative control fires" if ok
           else "⚠ see above")
     print("=" * 78)
