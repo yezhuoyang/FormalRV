@@ -177,4 +177,44 @@ theorem mmSwapAccMultG_applyNat_is_satisfiable :
     (fun i j hi hj => by show 2*i + 3 ≠ 2*2 + 3 + j; omega) 2 (le_refl _) 0 (by omega)).1
   simpa using h
 
+/-! ## §4 `mmStep` — and the ENVIRONMENT question again
+
+⚠⚠ `mmGadgets` IS NOT `ccGadgets`.  Every Cuccaro lowering is stated over `ccGadgets`; this file
+parses `mmGadgets` (5 own + the 23 read through `use ../Adder/cuccaro.prog`), and `elabAt` recurses
+with the WHOLE list, so `ccCtrlModAddConst_lower` does not transfer for free.  Same question
+`gidAdder_env_agrees_at17` settled on the Gidney side, and the same answer: `rfl`-TRUE at a
+CONCRETE fuel, NOT provable under a variable, because `elabAt` recurses on the fuel. -/
+
+theorem ccCtrlModAddConst_env_agrees_at19 (bits B N C ctl flag : Nat)
+    (env : List (String × Nat)) :
+    FormalRV.QParam.elabAt mmGadgets [] 19 env
+        (Circ.call "ccCtrlModAddConst"
+          [GExpr.lit bits, GExpr.lit B, GExpr.lit N, GExpr.lit C, GExpr.lit ctl, GExpr.lit flag]
+          MapExpr.idM)
+      = FormalRV.QParam.elabAt ccGadgets [] 19 env
+        (Circ.call "ccCtrlModAddConst"
+          [GExpr.lit bits, GExpr.lit B, GExpr.lit N, GExpr.lit C, GExpr.lit ctl, GExpr.lit flag]
+          MapExpr.idM) := rfl
+
+/-- ★ `mmStep` fixes the Cuccaro register at `base = 2` and the flag at wire `1`, and puts the
+    control on the multiplier qubit `2*bits + 3 + j`.  The constant is `(a * 2^j) % N` — the
+    argument that can be ZERO, which is why `ccCtrlModAddConst`'s guard exists. -/
+def mmStepG (bits N a j : Nat) : Gate :=
+  ccCtrlModAddConstG bits 2 N ((a * 2^j) % N) (2*bits + 3 + j) 1
+
+theorem mmStep_lower (dim bits N a j : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt mmGadgets [] 20 env
+        (Circ.call "mmStep" [GExpr.lit bits, GExpr.lit N, GExpr.lit a, GExpr.lit j]
+          MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (gateCom dim (mmStepG bits N a j)) := by
+  rw [FormalRV.QParam.elab_call_idM (genv := mmGadgets) (aenv := []) (f := 19) (env := env)
+        (n := "mmStep") rfl
+        [GExpr.lit bits, GExpr.lit N, GExpr.lit a, GExpr.lit j] rfl]
+  show (FormalRV.QParam.elabAt mmGadgets [] 19 env
+      (Circ.call "ccCtrlModAddConst"
+        [GExpr.lit bits, GExpr.lit 2, GExpr.lit N, GExpr.lit ((a * 2^j) % N),
+         GExpr.lit (2*bits + 3 + j), GExpr.lit 1] MapExpr.idM)).toBaseCom [] dim venv 0 = _
+  rw [ccCtrlModAddConst_env_agrees_at19]
+  exact ccCtrlModAddConst_lower dim bits 2 N ((a * 2^j) % N) (2*bits + 3 + j) 1 0 env venv
+
 end FormalRV.QParamSpec.CorpusArithModMult
