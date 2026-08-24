@@ -64,8 +64,8 @@ once `.call` — a STRUCTURAL boundary, not a physical one — is removed.  Coll
 figure would hide which of the two a future regression moved. -/
 def unitLine (genv : PPMGadgetEnv) (nm : String) (p : PPMSymN) : String × Bool × Bool × Refused :=
   let r := refusedIn {} [p]
-  let bare := (toCirc (.lit 1000) (.lit 2000) (.lit 999) p).isSome
-  let inl  := (toCircInlined genv 64 (.lit 1000) (.lit 2000) (.lit 999) p).isSome
+  let bare := (toCircInlined genv 64 (.lit 1000) (.lit 2000) (.lit 999) p).isSome
+  let inl  := (toCircInlinedChecked genv 64 (.lit 1000) (.lit 2000) (.lit 999) p).isSome
   (nm, bare, inl, r)
 
 def probe (nm : String) : IO (Nat × Nat × Refused) := do
@@ -89,7 +89,7 @@ def probe (nm : String) : IO (Nat × Nat × Refused) := do
         (if agg.frmC != 0 then [s!"⚠ frameC {agg.frmC}"] else []) ++
         (if agg.cczP != 0 then [s!"cczState {agg.cczP}"] else []) ++
         (if agg.call != 0 then [s!"call {agg.call}"] else []))
-    IO.println s!"  {pad nm 16} bare {pad s!"{okN}/{tot}" 9}inlined {pad s!"{inlN}/{tot}" 9}{detail}"
+    IO.println s!"  {pad nm 16} syntactic {pad s!"{okN}/{tot}" 9}SOUND {pad s!"{inlN}/{tot}" 9}{detail}"
     return (inlN, tot, agg)
 
 def main : IO Unit := do
@@ -118,7 +118,7 @@ def main : IO Unit := do
     let (a, b, c) ← probe nm
     okN := okN + a; tot := tot + b; agg := agg.add c
   IO.println ""
-  IO.println s!"TOTAL (after inlining): {okN}/{tot} corpus units translate to `Circ`"
+  IO.println s!"TOTAL: {okN}/{tot} units translate SOUNDLY (single-assigned `m` slots)"
   IO.println s!"REFUSED LEAVES ACROSS THE WHOLE CORPUS:"
   IO.println s!"    rot        {agg.rot}   ⚠ nonzero would mean `injectT` did not run"
   IO.println s!"    ppmRot     {agg.pRot}   a parametric-depth rotation has NO exact expansion"

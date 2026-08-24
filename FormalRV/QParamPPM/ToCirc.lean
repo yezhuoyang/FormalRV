@@ -50,7 +50,16 @@
       ppmRot    13     ⚠ OCCURS
       call     316     ⚠ OCCURS
 
-      199/227 units translate once `inlineCalls` removes the calls (93/227 without it)
+      199/227 units translate SYNTACTICALLY once `inlineCalls` removes the calls
+       14/227 units translate SOUNDLY  — see §5b
+
+  ⚠⚠⚠ **AND 199 WAS THE NUMBER I FIRST HEADLINED.  IT IS NOT THE HONEST ONE.**  A unit can
+  translate and still be MISTRANSLATED: `recOf` does not freshen the `m` slot, so a program that
+  writes `m[0]` twice yields a circuit whose second `when m[0]` reads the XOR of both outcomes.
+  `toCircChecked` refuses those, and the sound reach is **14 of 227**.  §5b has the measurement,
+  the cause (`alloc` freshens; this arrow does not) and the fix.  ★ The gap between 199 and 14 is
+  the exact shape of the standard this lane is held to: *list the leaves your model refuses — and
+  do not report reach as if it were correctness.*
 
   ⚠⚠ AN EARLIER DRAFT OF THIS HEADER CLAIMED "none of them occurs in the compiled corpus".  THAT
   WAS FALSE and the census above is what refuted it — the exact reason the audit is a script and
@@ -98,7 +107,11 @@ def wireOf (ancBase off : GExpr) (f : PFactorS) : GExpr :=
   | .anc => .add ancBase f.qubit
 
 /-- The flat record wire a classical site names.  ⚠ `Circ.toBaseCom` keeps records on WIRES and
-does NOT shift them by the placement offset, so neither does this. -/
+does NOT shift them by the placement offset, so neither does this.
+
+⚠⚠⚠ **AND IT DOES NOT FRESHEN THE SLOT, WHICH IS A REAL AND MEASURED UNSOUNDNESS.**  See
+`MSlotsSingleAssigned` in §5 — `toCirc` is faithful ONLY on programs that write each `m` slot at
+most once, and the corpus does not.  Use `toCircChecked`. -/
 def recOf (mBase : GExpr) (s : CSite) : GExpr :=
   match s.reg with
   | .c => s.idx
@@ -337,6 +350,85 @@ def MeasAncZero (measAnc : Nat) (f : Nat → Bool) : Prop := f measAnc = false
 /-- **A PREPARED RESOURCE WIRE STARTS IN `|0>`.**  `H ; T` is `|T>` only from `|0>`. -/
 def PrepFromZero (w : Nat) (f : Nat → Bool) : Prop := f w = false
 
+/-! ## §5b. ⚠⚠⚠ **THE SLOT-FRESHNESS PRECONDITION — AND `toCirc` ALONE DOES NOT MEET IT.**
+
+**THE DEFECT, IN ONE LINE.**  `recOf` sends `m[k]` to the FIXED wire `mBase + k`.
+`Circ.toBaseCom` implements a record write as an `X` on that wire — an XOR into a slot presumed to
+start at `|0>` — and its own docstring states the precondition: *"A SLOT IS WRITTEN AT MOST ONCE.
+A second `measure _ -> c[k]` would XOR the second outcome onto the first and destroy both."*
+
+⚠ **THE PARAMETRIC LAYER TREATS `m[k]` AS A REUSABLE NAME, AND IT IS RIGHT TO.**  `injectTRot` and
+`quarterRot` both write literal `m[0]`, `m[1]` (and `m[2..5]` for an injection), because each
+outcome is CONSUMED by the `when`s immediately after it.  The GROUND rail handles that correctly:
+`alloc`'s `.measP` arm gives every measurement a FRESH slot (`st.slot + 1`) and records the
+correspondence in `cmap`, and `.cond` resolves a site to its MOST RECENT binding.  So the name is
+reused; the storage is not.
+
+⇒ **`alloc` DOES THE FRESHENING AND `toCirc` DOES NOT.**  That is the whole gap, and it is mine —
+introduced with this file, not present in the corpus or the ground lowering.
+
+**MEASURED** (`scripts/CheckMSlotSingleAssignment.lean`, at `n = 3`, `mBase` bound high so `m` and
+`c` cannot alias):
+
+    10_DJ         54 m-writes into  2 slots   worst ×27      c: 3 writes, 3 slots, worst ×1
+    20_Grover    482 m-writes into  6 slots   worst ×161     c: 3 writes, 3 slots, worst ×1
+    30_MeasAdder 264 m-writes into  6 slots   worst ×102     c: 3 writes, 3 slots, worst ×1
+    TOTAL       1428 m-writes into 30 slots
+
+★ THE `c` COLUMN IS THE CONTROL: the source program's own records ARE single-assignment, exactly as
+the owner's convention requires, which is what makes the `m` column a finding rather than a
+miscount.
+
+⇒ **SO THE `199/227 UNITS TRANSLATE` FIGURE IS A SYNTACTIC REACH, NOT A SOUND ONE.**  Correcting
+that is the point of `toCircChecked`: it REFUSES rather than returning a circuit whose feed-forward
+reads a parity of outcomes.
+
+**THE REAL FIX** (not done here) is to thread `alloc`'s discipline through this arrow: a fresh-slot
+counter plus a `cmap` from `CSite` to allocated wire.  ⚠ Loops are the hard part — `toCirc` KEEPS a
+`forRange` as a loop rather than unrolling it, so each trip needs a distinct slot, which means the
+slot index must be an EXPRESSION in the loop binder (`base + (v - lo)*width + j`).  A loop body
+whose slot does not mention its binder is exactly `Parser.Err.recOriginLoopInvariant`, already
+refused on the `c` register. -/
+
+/-- Every `m` slot a term writes, as syntax, in traversal order. -/
+def mWrites : PPMSymN → List GExpr
+  | .measP _ dst => match dst.reg with | .m => [dst.idx] | .c => []
+  | .meas _ _    => []          -- `.meas` always names the `c` register
+  | .app a b | .ite _ a b => mWrites a ++ mWrites b
+  | .cond _ b | .embed _ b => mWrites b
+  | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => mWrites b
+  | _ => []
+
+/-- Does the term contain an `m` write underneath a loop?  ⚠ Such a write repeats once per trip
+into the SAME slot unless its index mentions the binder, so this is refused wholesale. -/
+def mWriteUnderLoop : PPMSymN → Bool
+  | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => !(mWrites b).isEmpty
+  | .app a b | .ite _ a b => mWriteUnderLoop a || mWriteUnderLoop b
+  | .cond _ b | .embed _ b => mWriteUnderLoop b
+  | _ => false
+
+/-- **THE PRECONDITION `toCirc` SILENTLY NEEDS.**  Each `m` slot written at most once, and no `m`
+write under a loop.
+
+⚠ CONSERVATIVE ON PURPOSE.  A loop whose slot index mentioned its binder would be fine, and this
+refuses it anyway — because nothing in the corpus writes such an index, so admitting the case would
+be untested code guarding a program that does not exist. -/
+def mSlotsSingleAssigned (p : PPMSymN) : Bool :=
+  let ws := mWrites p
+  ws.length == ws.eraseDups.length && !mWriteUnderLoop p
+
+/-- **`toCirc`, BUT REFUSING WHERE IT WOULD LIE.**  ★ This is the one a consumer should call.
+Returning a circuit whose `cif` reads an XOR of outcomes instead of an outcome is precisely the
+silent-wrong-answer failure this lane exists to have removed. -/
+def toCircChecked (ancBase mBase measAnc : GExpr) (p : PPMSymN) : Option Circ :=
+  if mSlotsSingleAssigned p then toCirc ancBase mBase measAnc p else none
+
+/-- With inlining first — ⚠ and the check runs on the INLINED term, because inlining is what
+duplicates a gadget's slots into the caller. -/
+def toCircInlinedChecked (genv : PPMGadgetEnv) (fuel : Nat) (ancBase mBase measAnc : GExpr)
+    (p : PPMSymN) : Option Circ :=
+  toCircChecked ancBase mBase measAnc (inlineCalls genv fuel p)
+
 /-! ## §6. ★ PINS — the leaf shapes, and the refusals.
 
 ⚠ These pin the SHAPE, not a count.  A translation that produced "some circuit mentioning the right
@@ -419,6 +511,32 @@ it is precisely the failure mode (`| .frameC _ => []`, `eventsIn`'s silent `[]` 
 call) that this lane exists to have fixed. -/
 example : toCircInlined gEnv 4 cfg.1 cfg.2.1 cfg.2.2 (.call "nope" [] MapExpr.idM) = none := by
   decide
+
+/-! ⚠⚠ **THE SLOT-FRESHNESS CHECK, AND IT FIRES ON THE VERY GADGET THIS LANE BUILT.**
+
+One `quarterRot` writes `m[0]` and `m[1]` once each — fine.  TWO of them in sequence write each
+slot twice, and `toCirc` would hand back a circuit whose second `when m[0]` reads the XOR of both
+outcomes.  `toCircChecked` refuses it instead. -/
+example : mSlotsSingleAssigned (quarterRot (.lit 0) 0 1 ⟨false, .lit 2, dz⟩) = true := by decide
+example : mSlotsSingleAssigned
+            (.app (quarterRot (.lit 0) 0 1 ⟨false, .lit 2, dz⟩)
+                  (quarterRot (.lit 0) 0 1 ⟨false, .lit 2, dz⟩)) = false := by decide
+example : (toCirc (.lit 100) (.lit 200) (.lit 99)
+            (.app (quarterRot (.lit 0) 0 1 ⟨false, .lit 2, dz⟩)
+                  (quarterRot (.lit 0) 0 1 ⟨false, .lit 2, dz⟩))).isSome := by decide
+example : toCircChecked (.lit 100) (.lit 200) (.lit 99)
+            (.app (quarterRot (.lit 0) 0 1 ⟨false, .lit 2, dz⟩)
+                  (quarterRot (.lit 0) 0 1 ⟨false, .lit 2, dz⟩)) = none := by decide
+
+/-! ★ AND A LOOP IS REFUSED EVEN WITH ONE GADGET IN IT — every trip writes the same slot, which is
+`Parser.Err.recOriginLoopInvariant` on the `m` register. -/
+example : mSlotsSingleAssigned
+            (.forRange "i" (.lit 0) (.var "n") (quarterRot (.lit 0) 0 1 ⟨false, .lit 2, dz⟩))
+          = false := by decide
+
+/-- ⚠ THE T-INJECTION USES SIX DISTINCT SLOTS, so a single one passes — the check is not simply
+"refuse everything". -/
+example : mSlotsSingleAssigned ((PPMSymN.rot ⟨true, .lit 3, dz⟩).injectT) = true := by decide
 
 /-- ★★ AND SO DOES THE T-INJECTION, at BOTH signs. -/
 example : (toCirc cfg.1 cfg.2.1 cfg.2.2 ((PPMSymN.rot ⟨false, .lit 3, dz⟩).injectT)).isSome := by
