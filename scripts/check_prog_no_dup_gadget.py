@@ -74,10 +74,20 @@ def arith_progs():
     a name declared twice **IN SCOPE**, not a name that happens to appear in two unrelated trees.
     Collapsing the two groups would report `ccMAJ` against `MAJ`-style design names and make the
     check unusable — so each group is counted on its own, and clause (2) below, which IS scope-
-    exact, spans everything."""
+    exact, spans everything.
+
+    ⚠⚠ `_scratch_*` DIRECTORIES ARE EXCLUDED, AND WITHOUT THAT THIS CHECK IS UNUSABLE.  Sessions
+    working a lane drop a WHOLE COPY of a `.prog` under `FormalRV/Arithmetic/_scratch_<topic>/`.
+    Every gadget in the copy then collides with its original, so the guard reports the entire file
+    as duplicated: measured 2026-08-24, two scratch trees took it from the documented `3` to `43`
+    duplicates — 43 of 43 being `<real file>` vs `_scratch_*/<copy>`, not one a genuine clash.
+    ★ A gate that fails on everything gets ignored, which is worse than one that is vacuously
+    green; and excluding the copies hides nothing, because a copy's names are by construction
+    already checked on the original."""
     base = os.path.join(ROOT, "FormalRV", "Arithmetic")
     out = []
-    for dp, _, fs in os.walk(base):
+    for dp, dirs, fs in os.walk(base):
+        dirs[:] = [d for d in dirs if d != '.lake' and not d.startswith('_scratch')]
         for f in sorted(fs):
             if f.endswith('.prog'):
                 out.append(os.path.join(dp, f))
