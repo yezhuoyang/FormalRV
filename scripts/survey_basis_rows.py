@@ -335,6 +335,7 @@ def main():
         return rail(base, n) is not None
 
     alias_only = []
+    open_phase = []                # (basename, block) for every UNPROVED phase/sum/meas row
     claimed_stems = set()          # theorem stems some block is actually counting on
     tb = tr = tp = tph = tphp = 0
     outcomes_warn = []
@@ -365,6 +366,12 @@ def main():
         # basis one, so it is no longer hostage to a theorem's chosen name either.
         phase = [n for (n, b, k) in rows if not (b is False and k is False)]
         php   = [n for n in phase if is_proved(base, n)]
+        # ★★ COLLECT THE OPEN PHASE ROWS BY NAME.  This table printed open BASIS rows only, and
+        # the basis column has been 34-of-34 since 2026-08-24 — so the "OPEN basis rows" cell has
+        # read `-` on every line while THIRTEEN rows were open, and the ONLY ledger in the tree
+        # could not tell you which thirteen.  Every handoff has had to carry the list by hand,
+        # which is exactly how a name drifts out of the ledger (`gmfr_correct`, `gdiff_correct`).
+        open_phase.extend((base, n) for n in phase if not is_proved(base, n))
         print("%-16s %6d %6d %6d %6d %6d   %s"
               % (base, len(rows), len(reach), p, len(phase), len(php), ', '.join(openr) or '-'))
         tb += len(rows); tr += len(reach); tp += p; tph += len(phase); tphp += len(php)
@@ -388,6 +395,49 @@ def main():
     print("  CORPUS TOTAL  : %d of %d blocks proved" % (tp + tphp, tb))
     print("  keyed on      : %d row(s) by qparmspec_def, %d by ALIAS/stem fallback only"
           % (tp + tphp - len(alias_only), len(alias_only)))
+
+    # ─── (1b) THE OPEN ROWS, BY NAME — AND WHICH OF THEM CANNOT EVEN BE STATED ───────────────
+    # ⚠⚠ A ROW WITH NO `qparmspec_def` IS NOT "UNPROVED", IT IS UNSTATABLE.  `specTriple <Req> …`
+    # needs a `Req`, and a lane with no binder file has none — so no theorem about that block can
+    # be written at all, and any `¬ specTriple` "refutation" of it is necessarily stated over a
+    # HAND-BUILT sibling env and is therefore not about the corpus.  This distinction was invisible
+    # here: `40_Lookup.prog`'s three rows counted as ordinary open rows for a whole session, and a
+    # handoff costed them as "one `specTriple` arm unblocks four rows" when three of the four also
+    # need a `Corpus/Lookup/Proof.lean` that does not exist.
+    bound      = set(qspec_rows().values())
+    bound_file = {b for (b, _n) in bound}      # .prog basenames some Corpus file binds at all
+    if open_phase:
+        print()
+        print("  OPEN rows (%d) - the phase/sum/measuring ones the table above cannot name:" % len(open_phase))
+        cur = None
+        for base, n in open_phase:
+            if base != cur:
+                print("     %s" % base); cur = base
+            if (base, n) in bound:
+                mark = ""
+            elif base in bound_file:
+                mark = "   <-- no `qparmspec_def` line yet (lane IS bound; one line)"
+            else:
+                mark = "   <-- NO LANE BINDER AT ALL - unstatable"
+            print("       %-24s%s" % (n, mark))
+        noline = [(b, n) for (b, n) in open_phase if (b, n) not in bound and b in bound_file]
+        nolane = [(b, n) for (b, n) in open_phase if (b, n) not in bound and b not in bound_file]
+        if noline or nolane:
+            print()
+            print("  !! %d of those %d CANNOT BE STATED TODAY - `specTriple <Req> ...` needs a `Req`,"
+                  % (len(noline) + len(nolane), len(open_phase)))
+            print("     and these blocks have no `qparmspec_def`.  The two grades cost differently:")
+            if noline:
+                print("       %d need ONE `qparmspec_def` LINE (their lane's Proof.lean already binds"
+                      % len(noline))
+                print("          the file): %s" % ", ".join(n for _b, n in noline))
+            if nolane:
+                print("       %d have NO BINDER FILE FOR THEIR LANE AT ALL - a whole Proof.lean is owed"
+                      % len(nolane))
+                print("          before any of them can be stated: %s"
+                      % ", ".join("%s (%s)" % (n, b) for b, n in nolane))
+                print("       => any `not specTriple` REFUTATION of one of these is necessarily stated")
+                print("          over a HAND-BUILT sibling env, so it is not about the corpus.")
 
     # ─── (2) ROWS COUNTED ONLY BY THE OLD RAIL ───────────────────────────────────────────────
     # ⚠ A row here is counted, but its identity rests on a NAME rather than on the
