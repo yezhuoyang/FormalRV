@@ -52,12 +52,19 @@
       return `none`: it silently returns the un-elaborated term. Under-fuelling is therefore
       INVISIBLE at this layer — the only detector is `isGround` on the result.
     * **Fuel saturation is PROVED, for the call-free fragment**: `elab_saturates` shows that once
-      `fuel ≥ depth c`, raising the fuel changes nothing at all. It CANNOT hold in general, because
-      a gadget may be recursive (`GateLang.lean:430` records that `unaryQROM` recurses on its
-      address width), and then no syntactic measure of `c` bounds the fuel needed — the recursion
-      depth lives in the `GadgetEnv`, which `depth` cannot see. `elab_idem` gives the
+      `fuel ≥ depth c`, raising the fuel changes nothing at all. `elab_idem` gives the
       call-independent form of the same statement: re-elaborating an elaborated program at ANY fuel
       is the identity.
+    * ⚠⚠ **A CORRECTION, LEFT VISIBLE BECAUSE IT COST A DOWNSTREAM FILE A BLOCKED ROW.** This list
+      used to continue *"It CANNOT hold in general, because a gadget may be recursive"* — and that
+      sentence was read downstream (`CorpusArithModMult.lean` §6) as *fuel monotonicity is
+      unavailable past a `call`*, which blocked a lowering. What cannot hold in general is a fuel
+      BOUND COMPUTED FROM `c` ALONE: a recursive gadget (`GateLang.lean:430`, `unaryQROM` recursing
+      on its address width) has its recursion depth in the `GadgetEnv`, which `depth` cannot see.
+      **Monotonicity itself holds for the WHOLE language** — §7b proves it, calls, recursion,
+      placements and reversed calls included, by inducting on the FUEL rather than the term. What
+      §7b needs instead of a measure is a WITNESS that elaboration has already finished at some
+      fuel, and `isGround` (§6) is exactly that witness.
 
   ## Provenance / reuse
 
@@ -832,6 +839,583 @@ theorem elab_saturates :
         funext fun k => ih h m m' hn (by omega) _
       rw [this]
 
+/-! ## §7b. FUEL MONOTONICITY **PAST A CALL**
+
+★★★★★ §7 answers *"is there such a thing as enough fuel?"* only on the call-free fragment, because
+it inducts on the TERM — and at a `call` the term elaboration continues on is the callee's
+substituted body, which is not a subterm of `c`. This section answers the same question for the
+WHOLE language by inducting on the **FUEL**: the induction hypothesis is then available at EVERY
+circuit, so the `call` arm can use it on the inlined body. Recursion in the `GadgetEnv` costs
+nothing, because no measure of `c` is ever taken.
+
+**THE HYPOTHESIS IS THE WITNESS, NOT A MEASURE.** `isGround (elabAt … f env c) = true` says
+elaboration has already FINISHED at fuel `f`. That is what replaces `depth c ≤ f`, and it is why
+recursive gadgets are not an obstacle.
+
+⚠⚠ **THREE WEAKER HYPOTHESES ARE ALL REFUTED, WITH WITNESSES BELOW.** They are recorded as theorems
+rather than prose precisely so that a later session cannot lift them from a commit log and "rescue"
+them:
+
+  1. `hasCall = false` — `elab_callFree_is_not_fuel_stable`. At fuel `0` elaboration is the IDENTITY
+     (`elab_fuel_zero`), so `.X (.var "q")` is call-free and stable at `0`, yet fuel `1`
+     LITERALISES its index. Call-freedom does not imply elaborated.
+  2. a FIXED POINT at one fuel — `elab_fixedPoint_is_not_fuel_stable`. `elab_seq` spends fuel per
+     DEPTH, so `.X q ⨾ .X q` is a genuine fixed point at fuel `1` *because its subterms received
+     fuel `0`* — and fuel `2` changes it.
+  3. AGREEMENT AT TWO CONSECUTIVE FUELS — `elab_oneStep_stability_is_not_stability`, found while
+     checking whether a cheaper certificate would do. `(.X q ⨾ .X q) ⨾ (.X q ⨾ .X q)` is unchanged
+     at fuel `1` AND at fuel `2`, and changes at `3`. So "it stopped moving" is not a criterion at
+     any finite number of steps.
+
+★ All three share one root cause: a term can be a fixed point at fuel `f` *because its subterms
+received fuel `0`*. "Elaborated" is not a property any single fuel level, or any pair of them, can
+witness — it has to be read off the TERM, which is what `isGround` does. -/
+
+/-- `Circ.reverse` neither creates nor destroys groundness — it maps every constructor to the same
+    constructor, so the `isGround` arms line up (`.seq` commutes its two conjuncts). Needed because
+    a REVERSED call elaborates to `Circ.reverse` of the forward elaboration. -/
+theorem isGround_reverse_eq : ∀ (c : Circ), isGround c.reverse = isGround c := by
+  intro c
+  induction c with
+  | skip | X _ | CX _ _ | CCX _ _ _ | H _ | Rz _ _ | measure _ _ | prim _ _ => rfl
+  | call _ _ => rfl
+  | cif c b ih => simp only [Circ.reverse, isGround, ih]
+  | ctrl q b ih => simp only [Circ.reverse, isGround, ih]
+  | embed o b ih => simp only [Circ.reverse, isGround, ih]
+  | ite _ _ _ _ _ => rfl
+  | seq a b iha ihb =>
+      simp only [Circ.reverse, isGround, iha, ihb]
+      exact Bool.and_comm _ _
+  | forRange _ _ _ _ _ => rfl
+  | forRangeH _ _ _ _ _ => rfl
+  | forRangeDown _ _ _ _ => rfl
+
+/-! ### The loop arms need cell congruence, and the CONVERSE of §6's `isGround_unroll*`
+
+An unrolling is a fold over a FUNCTION, so raising the fuel changes the function — but only at the
+cells the fold actually visits. Hence `∀ k, k < n → …`: cells at or above the trip count are
+unconstrained, and must be, since `unrollAsc g 0` says nothing about any `g k`. -/
+
+theorem unrollAsc_congr : ∀ (n : Nat) {g h : Nat → Circ}, (∀ k, k < n → g k = h k) →
+    unrollAsc g n = unrollAsc h n := by
+  intro n
+  induction n with
+  | zero => intro _ _ _; rfl
+  | succ n ih =>
+      intro g h hgh
+      rw [unrollAsc_succ, unrollAsc_succ, ih (fun k hk => hgh k (by omega)), hgh n (by omega)]
+
+theorem unrollHead_congr : ∀ (n : Nat) {g h : Nat → Circ}, (∀ k, k < n → g k = h k) →
+    unrollHead g n = unrollHead h n := by
+  intro n
+  induction n with
+  | zero => intro _ _ _; rfl
+  | succ n ih =>
+      intro g h hgh
+      rw [unrollHead_succ, unrollHead_succ, hgh 0 (by omega),
+        ih (g := fun k => g (k + 1)) (h := fun k => h (k + 1))
+          (fun k hk => hgh (k + 1) (by omega))]
+
+theorem downFrom_congr : ∀ (n : Nat) {g h : Nat → Circ} (seed : Circ), (∀ k, k < n → g k = h k) →
+    downFrom g seed n = downFrom h seed n := by
+  intro n
+  induction n with
+  | zero => intro _ _ _ _; rfl
+  | succ n ih =>
+      intro g h seed hgh
+      rw [downFrom_succ, downFrom_succ, hgh n (by omega),
+        ih (seed ⨾ h n) (fun k hk => hgh k (by omega))]
+
+theorem isGround_unrollAsc_cell : ∀ (n : Nat) {g : Nat → Circ},
+    isGround (unrollAsc g n) = true → ∀ k, k < n → isGround (g k) = true := by
+  intro n
+  induction n with
+  | zero => intro _ _ k hk; exact absurd hk (Nat.not_lt_zero k)
+  | succ n ih =>
+      intro g h k hk
+      rw [unrollAsc_succ] at h
+      simp only [isGround, Bool.and_eq_true] at h
+      rcases Nat.eq_or_lt_of_le (Nat.le_of_lt_succ hk) with rfl | hk'
+      · exact h.2
+      · exact ih h.1 k hk'
+
+theorem isGround_unrollHead_cell : ∀ (n : Nat) {g : Nat → Circ},
+    isGround (unrollHead g n) = true → ∀ k, k < n → isGround (g k) = true := by
+  intro n
+  induction n with
+  | zero => intro _ _ k hk; exact absurd hk (Nat.not_lt_zero k)
+  | succ n ih =>
+      intro g h k hk
+      rw [unrollHead_succ] at h
+      simp only [isGround, Bool.and_eq_true] at h
+      -- ⚠ the HEAD peel exposes cell `0`, not cell `n` — the split is on `k = 0`, not `k = n`.
+      cases k with
+      | zero => exact h.1
+      | succ j => exact ih (g := fun j => g (j + 1)) h.2 j (by omega)
+
+/-- The descending fold has no seed-independent peel (§5 `downFrom_succ`), so the seed has to be
+    generalised and read back out. -/
+theorem isGround_seed_of_downFrom : ∀ (n : Nat) {g : Nat → Circ} (seed : Circ),
+    isGround (downFrom g seed n) = true → isGround seed = true := by
+  intro n
+  induction n with
+  | zero => intro _ seed h; exact h
+  | succ n ih =>
+      intro g seed h
+      rw [downFrom_succ] at h
+      have h2 := ih (g := g) (seed ⨾ g n) h
+      simp only [isGround, Bool.and_eq_true] at h2
+      exact h2.1
+
+theorem isGround_downFrom_cell : ∀ (n : Nat) {g : Nat → Circ} (seed : Circ),
+    isGround (downFrom g seed n) = true → ∀ k, k < n → isGround (g k) = true := by
+  intro n
+  induction n with
+  | zero => intro _ _ _ k hk; exact absurd hk (Nat.not_lt_zero k)
+  | succ n ih =>
+      intro g seed h k hk
+      rw [downFrom_succ] at h
+      by_cases hkn : k = n
+      · subst hkn
+        have h2 := isGround_seed_of_downFrom (g := g) _ _ h
+        simp only [isGround, Bool.and_eq_true] at h2
+        exact h2.2
+      · exact ih (seed ⨾ g n) h k (by omega)
+
+/-- ★★★★★ **FUEL MONOTONICITY, FOR THE WHOLE LANGUAGE.** If elaboration has REACHED the ground form
+    at fuel `f`, then every larger fuel gives the LITERALLY IDENTICAL circuit — with no hypothesis
+    on `c` whatsoever: calls, recursive gadget environments, non-identity placements and reversed
+    calls are all in scope.
+
+    **The induction is on the FUEL, and that is the whole trick.** At `.call` the elaboration
+    continues on `d.body.substE …`, which is not a subterm of `c`; a term induction has no
+    hypothesis for it, while a fuel induction has one for every circuit. The three-way placement
+    split of `Circ.instantiate` (`GateLang.lean:2191-2217`) needs no case analysis beyond
+    `genv.find`, because all three branches recurse at the same fuel on a term that does not mention
+    the fuel — so the two sides differ only in the fuel handed to the recursion.
+
+    ⚠ The `fuel = 0` case is where the refuted shapes die: there `elabAt` is the identity, so the
+    hypothesis reads `isGround c` and the conclusion is §6's `elab_id_of_ground` — exactly the step
+    that "call-free" could not supply. -/
+theorem elab_ge_of_ground (genv : GadgetEnv) (aenv : ArrEnv) :
+    ∀ (f : Nat) (c : Circ) (env : VarEnv),
+      isGround (elabAt genv aenv f env c) = true →
+      ∀ (g : Nat), f ≤ g → elabAt genv aenv g env c = elabAt genv aenv f env c := by
+  intro f
+  induction f with
+  | zero =>
+      intro c env h g _
+      rw [elab_fuel_zero] at h ⊢
+      exact elab_id_of_ground genv aenv c h g env
+  | succ f ih =>
+      intro c env h g hg
+      obtain ⟨g', rfl⟩ : ∃ g', g = g' + 1 := ⟨g - 1, by omega⟩
+      have hfg : f ≤ g' := by omega
+      cases c with
+      | skip => rfl
+      | X q => rfl
+      | CX a b => rfl
+      | CCX a b c => rfl
+      | H q => rfl
+      | Rz q k => rfl
+      | measure q c => rfl
+      | prim nm args => rfl
+      | call n args m =>
+          simp only [elabAt, Circ.instantiate] at h ⊢
+          cases hfind : genv.find (if isRev n then dropRev n else n) with
+          | none => rfl
+          | some d =>
+              simp only [hfind] at h ⊢
+              cases hrev : isRev n with
+              | false =>
+                  simp only [hrev, Bool.false_eq_true, if_false] at h ⊢
+                  exact ih _ env h g' hfg
+              | true =>
+                  simp only [hrev, if_true] at h ⊢
+                  rw [isGround_reverse_eq] at h
+                  exact congrArg Circ.reverse (ih _ env h g' hfg)
+      | cif c b =>
+          rw [elab_cif, elab_cif] at *
+          simp only [isGround, Bool.and_eq_true] at h
+          rw [ih b env h.2 g' hfg]
+      | ctrl q b =>
+          rw [elab_ctrl, elab_ctrl] at *
+          simp only [isGround, Bool.and_eq_true] at h
+          rw [ih b env h.2 g' hfg]
+      | embed o b =>
+          rw [elab_embed, elab_embed] at *
+          simp only [isGround, Bool.and_eq_true] at h
+          rw [ih b env h.2 g' hfg]
+      | ite p a b =>
+          rw [elab_ite, elab_ite] at *
+          cases hp : p.eval env aenv with
+          | false =>
+              simp only [hp, Bool.false_eq_true, if_false] at h ⊢
+              exact ih b env h g' hfg
+          | true =>
+              simp only [hp, if_true] at h ⊢
+              exact ih a env h g' hfg
+      | seq a b =>
+          rw [elab_seq, elab_seq] at *
+          simp only [isGround, Bool.and_eq_true] at h
+          rw [ih a env h.1 g' hfg, ih b env h.2 g' hfg]
+      | forRange v lo hi b =>
+          rw [elab_forRange, elab_forRange] at *
+          exact unrollAsc_congr _ (fun k hk =>
+            ih b _ (isGround_unrollAsc_cell _ h k hk) g' hfg)
+      | forRangeH v lo hi b =>
+          rw [elab_forRangeH, elab_forRangeH] at *
+          exact unrollHead_congr _ (fun k hk =>
+            ih b _ (isGround_unrollHead_cell _ h k hk) g' hfg)
+      | forRangeDown v hi b =>
+          rw [elab_forRangeDown, elab_forRangeDown, unrollDown, unrollDown] at *
+          exact downFrom_congr _ _ (fun k hk =>
+            ih b _ (isGround_downFrom_cell _ _ h k hk) g' hfg)
+
+theorem elab_add_of_ground (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : VarEnv) (c : Circ)
+    (h : isGround (elabAt genv aenv f env c) = true) (k : Nat) :
+    elabAt genv aenv (f + k) env c = elabAt genv aenv f env c :=
+  elab_ge_of_ground genv aenv f c env h (f + k) (Nat.le_add_right f k)
+
+/-- ★★ **THE FORM A LOWERING CONSUMES.** A corpus lowering is pinned to a NUMERAL fuel (a leaf body
+    must fully reduce, and `*_env_agrees_at<N>` is `rfl` only at a concrete fuel). This lifts such a
+    pin to whatever fuel a CALLER's parse puts the callee at, so the numeral-vs-`F+k` distinction
+    stops multiplying lemmas by call depth. -/
+theorem elab_lower_ge (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : VarEnv) (c t : Circ)
+    (hf : elabAt genv aenv f env c = t) (ht : isGround t = true) {g : Nat} (hfg : f ≤ g) :
+    elabAt genv aenv g env c = t := by
+  rw [elab_ge_of_ground genv aenv f c env (by rw [hf]; exact ht) g hfg, hf]
+
+/-- **§7b SUBSUMES §7.** `elab_saturates` is this theorem composed with `ground_of_elab`. Recorded
+    so the relationship is explicit: §7 is kept because it is the cheaper rewrite on the call-free
+    fragment (no groundness witness to produce) and has live consumers — `Unitary.lean`'s
+    `circUnitary?_fuel_saturates` among them — not because it proves anything §7b does not. -/
+theorem elab_saturates_via_ground (genv : GadgetEnv) (aenv : ArrEnv) (c : Circ)
+    (hc : c.hasCall = false) (n n' : Nat) (hn : depth c ≤ n) (hnn' : n ≤ n') (env : VarEnv) :
+    elabAt genv aenv n' env c = elabAt genv aenv n env c :=
+  elab_ge_of_ground genv aenv n c env (ground_of_elab genv aenv c hc n hn env) n' hnn'
+
+/-! ### §7b′. A DECIDABLE GROUNDNESS CERTIFICATE
+
+⚠ THE PROBLEM `isGround` LEAVES. `isGround (elabAt … f env c) = true` is `rfl` at CONCRETE
+parameters, but a corpus lowering is stated at SYMBOLIC ones — and then `elabAt` produces
+`unrollAsc … (bits - 0)`, a fold over `List.range` of a stuck term, which no kernel reduction can
+finish. So the witness §7b needs is not directly computable where it is needed.
+
+★ THE FIX: a certificate that mirrors `instantiate`'s recursion but **never evaluates an index
+expression, a loop bound or a branch predicate**. Loop TRIP COUNTS and branch DIRECTIONS cannot
+affect groundness — a loop is ground iff its body is, at every binder value, and an `ite` is ground
+iff BOTH arms are — so ignoring them is sound, and it makes the certificate a function of the
+gadget graph alone. It therefore decides by `rfl` at a concrete gadget library **whatever the
+numeric parameters are**.
+
+⚠ IT IS SOUND, NOT COMPLETE, and the gap is deliberate: `groundAfter` is blind to SUBSTITUTION, so
+it cannot see that a leaf gadget called with literal arguments is ground the moment it is inlined
+(`substE` puts the literals in). Measured: `mmQubitSwap`'s elaboration is ground at fuel 1, and the
+certificate first says `true` at 6. For such a leaf, prove `isGround` directly and feed §7b's
+`elab_ge_of_ground`; the certificate is for the COMPOSITES, where it is tight. -/
+
+theorem isLitE_subst {e : GExpr} (σ : List (String × GExpr)) (h : isLitE e = true) :
+    isLitE (e.subst σ) = true := by
+  cases e <;> first | rfl | simp [isLitE] at h
+
+theorem isGround_substE : ∀ (c : Circ) (σ : List (String × GExpr)),
+    isGround c = true → isGround (c.substE σ) = true := by
+  intro c
+  induction c with
+  | skip => intro _ _; rfl
+  | X q => intro σ h; exact isLitE_subst σ h
+  | CX a b => intro σ h
+              simp only [Circ.substE, isGround, Bool.and_eq_true] at h ⊢
+              exact ⟨isLitE_subst σ h.1, isLitE_subst σ h.2⟩
+  | CCX a b c => intro σ h
+                 simp only [Circ.substE, isGround, Bool.and_eq_true] at h ⊢
+                 exact ⟨⟨isLitE_subst σ h.1.1, isLitE_subst σ h.1.2⟩, isLitE_subst σ h.2⟩
+  | H q => intro σ h; exact isLitE_subst σ h
+  | Rz q k => intro σ h
+              simp only [Circ.substE, isGround, Bool.and_eq_true] at h ⊢
+              exact ⟨isLitE_subst σ h.1, isLitE_subst σ h.2⟩
+  | measure q c => intro σ h
+                   simp only [Circ.substE, isGround, Bool.and_eq_true] at h ⊢
+                   exact ⟨isLitE_subst σ h.1, isLitE_subst σ h.2⟩
+  | prim n args => intro σ h
+                   simp only [Circ.substE, isGround, List.all_eq_true] at h ⊢
+                   intro x hx
+                   simp only [List.mem_map] at hx
+                   obtain ⟨y, hy, rfl⟩ := hx
+                   exact isLitE_subst σ (h y hy)
+  | call _ _ => intro _ h; simp [isGround] at h
+  | cif c b ih => intro σ h
+                  simp only [Circ.substE, isGround, Bool.and_eq_true] at h ⊢
+                  exact ⟨isLitE_subst σ h.1, ih σ h.2⟩
+  | ctrl q b ih => intro σ h
+                   simp only [Circ.substE, isGround, Bool.and_eq_true] at h ⊢
+                   exact ⟨isLitE_subst σ h.1, ih σ h.2⟩
+  | embed o b ih => intro σ h
+                    simp only [Circ.substE, isGround, Bool.and_eq_true] at h ⊢
+                    exact ⟨isLitE_subst σ h.1, ih σ h.2⟩
+  | ite _ _ _ _ _ => intro _ h; simp [isGround] at h
+  | seq a b iha ihb => intro σ h
+                       simp only [Circ.substE, isGround, Bool.and_eq_true] at h ⊢
+                       exact ⟨iha σ h.1, ihb σ h.2⟩
+  | forRange _ _ _ _ _ => intro _ h; simp [isGround] at h
+  | forRangeH _ _ _ _ _ => intro _ h; simp [isGround] at h
+  | forRangeDown _ _ _ _ => intro _ h; simp [isGround] at h
+
+private theorem subst_idxVar_filter (σ : List (String × GExpr)) :
+    (GExpr.var idxVar).subst (σ.filter (fun p => p.1 != idxVar)) = GExpr.var idxVar := by
+  simp only [GExpr.subst]
+  rw [show (σ.filter (fun p => p.1 != idxVar)).find? (fun p => p.1 == idxVar) = none from by simp]
+
+/-- ⚠ `Circ.substE` SUBSTITUTES THE PLACEMENT TOO (`GateLang.lean:679`), so a certificate that
+    requires `m.isId` has to know `isId` survives it. It does: `MapExpr.subst` filters `#i` out of
+    the substitution before applying it, exactly so the binder cannot be captured. -/
+theorem MapExpr_isId_subst (m : MapExpr) (σ : List (String × GExpr)) (h : m.isId = true) :
+    (m.subst σ).isId = true := by
+  cases m with
+  | table _ => simp [MapExpr.isId] at h
+  | gen e =>
+      cases e with
+      | var s =>
+          have hs : s = idxVar := by simpa [MapExpr.isId] using h
+          subst hs
+          simp only [MapExpr.subst, subst_idxVar_filter, MapExpr.isId]
+          rfl
+      | lit _ | add _ _ | sub _ _ | mul _ _ | div _ _ | mod _ _ | pow _ _ | idx _ _
+      | ifLt _ _ _ _ => simp [MapExpr.isId] at h
+
+/-- **THE CERTIFICATE.** ⚠ The `call` arm demands `m.isId`: at a non-identity map `Circ.place` may
+    REFUSE and hand back the un-inlined call (`elab_call_place_refuses_is_the_identity`), which is
+    not ground at any fuel. Refusing to certify a placed call is the conservative direction. -/
+def groundAfter (genv : GadgetEnv) : Nat → Circ → Bool
+  | 0,   c => isGround c
+  | _+1, .skip => true
+  | _+1, .X _ => true
+  | _+1, .CX _ _ => true
+  | _+1, .CCX _ _ _ => true
+  | _+1, .H _ => true
+  | _+1, .Rz _ _ => true
+  | _+1, .measure _ _ => true
+  | _+1, .prim _ _ => true
+  | f+1, .seq a b => groundAfter genv f a && groundAfter genv f b
+  | f+1, .ite _ a b => groundAfter genv f a && groundAfter genv f b
+  | f+1, .cif _ b => groundAfter genv f b
+  | f+1, .ctrl _ b => groundAfter genv f b
+  | f+1, .embed _ b => groundAfter genv f b
+  | f+1, .forRange _ _ _ b => groundAfter genv f b
+  | f+1, .forRangeH _ _ _ b => groundAfter genv f b
+  | f+1, .forRangeDown _ _ b => groundAfter genv f b
+  | f+1, .call n _ m =>
+      match genv.find (if isRev n then dropRev n else n) with
+      | some d => m.isId && groundAfter genv f d.body
+      | none   => false
+
+theorem groundAfter_substE (genv : GadgetEnv) :
+    ∀ (f : Nat) (c : Circ) (σ : List (String × GExpr)),
+      groundAfter genv f c = true → groundAfter genv f (c.substE σ) = true := by
+  intro f
+  induction f with
+  | zero => intro c σ h; exact isGround_substE c σ h
+  | succ f ih =>
+      intro c σ h
+      cases c with
+      | skip | X _ | CX _ _ | CCX _ _ _ | H _ | Rz _ _ | measure _ _ | prim _ _ => rfl
+      | seq a b =>
+          simp only [Circ.substE, groundAfter, Bool.and_eq_true] at h ⊢
+          exact ⟨ih a σ h.1, ih b σ h.2⟩
+      | ite p a b =>
+          simp only [Circ.substE, groundAfter, Bool.and_eq_true] at h ⊢
+          exact ⟨ih a σ h.1, ih b σ h.2⟩
+      | cif c b => exact ih b σ h
+      | ctrl q b => exact ih b σ h
+      | embed o b => exact ih b σ h
+      | forRange v lo hi b => exact ih b _ h
+      | forRangeH v lo hi b => exact ih b _ h
+      | forRangeDown v hi b => exact ih b _ h
+      | call n args m =>
+          simp only [Circ.substE, groundAfter] at h ⊢
+          cases hfind : genv.find (if isRev n then dropRev n else n) with
+          | none => simp only [hfind] at h; simp at h
+          | some d =>
+              simp only [hfind, Bool.and_eq_true] at h ⊢
+              exact ⟨MapExpr_isId_subst m σ h.1, h.2⟩
+
+/-- **THE CERTIFICATE IS SOUND** — same fuel induction as `elab_ge_of_ground`. -/
+theorem isGround_of_groundAfter (genv : GadgetEnv) (aenv : ArrEnv) :
+    ∀ (f : Nat) (c : Circ), groundAfter genv f c = true → ∀ (env : VarEnv),
+      isGround (elabAt genv aenv f env c) = true := by
+  intro f
+  induction f with
+  | zero => intro c h env; rw [elab_fuel_zero]; exact h
+  | succ f ih =>
+      intro c h env
+      cases c with
+      | skip => rfl
+      | X q => rfl
+      | CX a b => rfl
+      | CCX a b c => rfl
+      | H q => rfl
+      | Rz q k => rfl
+      | measure q c => rfl
+      | prim nm args =>
+          rw [elab_prim]
+          simp only [isGround, List.all_eq_true, List.mem_map]
+          rintro x ⟨y, _, rfl⟩
+          rfl
+      | seq a b =>
+          simp only [groundAfter, Bool.and_eq_true] at h
+          rw [elab_seq]
+          simp only [isGround, Bool.and_eq_true]
+          exact ⟨ih a h.1 env, ih b h.2 env⟩
+      | ite p a b =>
+          simp only [groundAfter, Bool.and_eq_true] at h
+          rw [elab_ite]
+          cases hp : p.eval env aenv
+          · simp only [Bool.false_eq_true, if_false]; exact ih b h.2 env
+          · simp only [if_true]; exact ih a h.1 env
+      | cif c b =>
+          rw [elab_cif]
+          simp only [isGround, Bool.and_eq_true]
+          exact ⟨isLitE_lit _, ih b h env⟩
+      | ctrl q b =>
+          rw [elab_ctrl]
+          simp only [isGround, Bool.and_eq_true]
+          exact ⟨isLitE_lit _, ih b h env⟩
+      | embed o b =>
+          rw [elab_embed]
+          simp only [isGround, Bool.and_eq_true]
+          exact ⟨isLitE_lit _, ih b h env⟩
+      | forRange v lo hi b =>
+          rw [elab_forRange]
+          exact isGround_unrollAsc (fun k => ih b h _) _
+      | forRangeH v lo hi b =>
+          rw [elab_forRangeH]
+          exact isGround_unrollHead (fun k => ih b h _) _
+      | forRangeDown v hi b =>
+          rw [elab_forRangeDown]
+          exact isGround_unrollDown (fun k => ih b h _) _
+      | call n args m =>
+          simp only [groundAfter] at h
+          simp only [elabAt, Circ.instantiate]
+          cases hfind : genv.find (if isRev n then dropRev n else n) with
+          | none => rw [hfind] at h; simp at h
+          | some d =>
+              rw [hfind] at h
+              simp only [Bool.and_eq_true] at h
+              simp only [h.1, if_true]
+              have hb : isGround (elabAt genv aenv f env
+                  (d.body.substE (d.params.zip (args.map (fun e => GExpr.lit (e.eval env aenv))))))
+                  = true := ih _ (groundAfter_substE genv f d.body _ h.2) env
+              cases hrev : isRev n with
+              | false => simp only [Bool.false_eq_true, if_false]; exact hb
+              | true =>
+                  simp only [if_true]
+                  rw [isGround_reverse_eq]
+                  exact hb
+
+/-- ★★★★★ **THE TURNKEY FORM.** Both side conditions are `rfl` at a concrete gadget library, at
+    SYMBOLIC numeric parameters. This is the one a corpus row should reach for. -/
+theorem elab_ge_of_groundAfter (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : VarEnv)
+    (c : Circ) (h : groundAfter genv f c = true) {g : Nat} (hfg : f ≤ g) :
+    elabAt genv aenv g env c = elabAt genv aenv f env c :=
+  elab_ge_of_ground genv aenv f c env (isGround_of_groundAfter genv aenv f c h env) g hfg
+
+/-! ### §7b″. THE REFUTED SHAPES, AS THEOREMS -/
+
+/-- **REFUTATION 1 — call-freedom is NOT enough.** So §7b's hypothesis cannot be weakened to
+    `hasCall = false`; `isGround` is load-bearing. -/
+theorem elab_callFree_is_not_fuel_stable :
+    (Circ.X (GExpr.var "q")).hasCall = false
+    ∧ isGround (Circ.X (GExpr.var "q")) = false
+    ∧ ∀ (genv : GadgetEnv) (aenv : ArrEnv) (env : VarEnv),
+        elabAt genv aenv 1 env (Circ.X (GExpr.var "q"))
+          ≠ elabAt genv aenv 0 env (Circ.X (GExpr.var "q")) := by
+  refine ⟨rfl, rfl, ?_⟩
+  intro genv aenv env h
+  have h' : Circ.X (GExpr.lit ((GExpr.var "q").eval env aenv)) = Circ.X (GExpr.var "q") := h
+  injection h' with h1
+  exact GExpr.noConfusion h1
+
+/-- **REFUTATION 2 — a FIXED POINT at one fuel is NOT stability.** `isGround` is `false` here, which
+    is exactly why §7b survives the counterexample. -/
+theorem elab_fixedPoint_is_not_fuel_stable :
+    isGround (Circ.X (GExpr.var "q") ⨾ Circ.X (GExpr.var "q")) = false
+    ∧ ∀ (genv : GadgetEnv) (aenv : ArrEnv) (env : VarEnv),
+        elabAt genv aenv 1 env (Circ.X (GExpr.var "q") ⨾ Circ.X (GExpr.var "q"))
+            = (Circ.X (GExpr.var "q") ⨾ Circ.X (GExpr.var "q"))
+        ∧ elabAt genv aenv 2 env (Circ.X (GExpr.var "q") ⨾ Circ.X (GExpr.var "q"))
+            ≠ (Circ.X (GExpr.var "q") ⨾ Circ.X (GExpr.var "q")) := by
+  refine ⟨rfl, ?_⟩
+  intro genv aenv env
+  refine ⟨rfl, ?_⟩
+  intro h
+  have h' : (Circ.X (GExpr.lit ((GExpr.var "q").eval env aenv))
+             ⨾ Circ.X (GExpr.lit ((GExpr.var "q").eval env aenv)))
+          = (Circ.X (GExpr.var "q") ⨾ Circ.X (GExpr.var "q")) := h
+  injection h' with h1 _
+  injection h1 with h2
+  exact GExpr.noConfusion h2
+
+/-- **REFUTATION 3 — AGREEMENT AT TWO CONSECUTIVE FUELS IS NOT STABILITY EITHER.** The natural
+    third guess, and the cheapest imaginable certificate: "elaborate at `f` and `f+1`; if they
+    agree, stop". Nesting the previous counterexample one level deeper defeats it — this term is
+    unchanged at fuel `1` AND `2`, and changes at `3`. Stacking `k` levels defeats any fixed number
+    of steps, so no finite agreement test can replace reading the TERM. -/
+theorem elab_oneStep_stability_is_not_stability :
+    ∀ (genv : GadgetEnv) (aenv : ArrEnv) (env : VarEnv),
+      elabAt genv aenv 1 env
+          ((Circ.X (GExpr.var "q") ⨾ Circ.X (GExpr.var "q"))
+            ⨾ (Circ.X (GExpr.var "q") ⨾ Circ.X (GExpr.var "q")))
+        = ((Circ.X (GExpr.var "q") ⨾ Circ.X (GExpr.var "q"))
+            ⨾ (Circ.X (GExpr.var "q") ⨾ Circ.X (GExpr.var "q")))
+      ∧ elabAt genv aenv 2 env
+          ((Circ.X (GExpr.var "q") ⨾ Circ.X (GExpr.var "q"))
+            ⨾ (Circ.X (GExpr.var "q") ⨾ Circ.X (GExpr.var "q")))
+        = ((Circ.X (GExpr.var "q") ⨾ Circ.X (GExpr.var "q"))
+            ⨾ (Circ.X (GExpr.var "q") ⨾ Circ.X (GExpr.var "q")))
+      ∧ elabAt genv aenv 3 env
+          ((Circ.X (GExpr.var "q") ⨾ Circ.X (GExpr.var "q"))
+            ⨾ (Circ.X (GExpr.var "q") ⨾ Circ.X (GExpr.var "q")))
+        ≠ ((Circ.X (GExpr.var "q") ⨾ Circ.X (GExpr.var "q"))
+            ⨾ (Circ.X (GExpr.var "q") ⨾ Circ.X (GExpr.var "q"))) := by
+  intro genv aenv env
+  refine ⟨rfl, rfl, ?_⟩
+  intro h
+  have h' : ((Circ.X (GExpr.lit ((GExpr.var "q").eval env aenv))
+              ⨾ Circ.X (GExpr.lit ((GExpr.var "q").eval env aenv)))
+             ⨾ (Circ.X (GExpr.lit ((GExpr.var "q").eval env aenv))
+              ⨾ Circ.X (GExpr.lit ((GExpr.var "q").eval env aenv))))
+          = ((Circ.X (GExpr.var "q") ⨾ Circ.X (GExpr.var "q"))
+             ⨾ (Circ.X (GExpr.var "q") ⨾ Circ.X (GExpr.var "q"))) := h
+  injection h' with h1 _
+  injection h1 with h2 _
+  injection h2 with h3
+  exact GExpr.noConfusion h3
+
+/-! ### §7b‴. ANTI-VACUITY — the hypothesis is satisfiable on a program WITH a call -/
+
+private def demoGenv : GadgetEnv :=
+  [{ name := "g", params := ["i"], body := Circ.X (GExpr.var "i") }]
+
+/-- **THE POINT OF §7b, WITNESSED.** `elab_saturates` cannot be applied to this program at all
+    (`hasCall = true` is its excluded case), and §7b lifts its fuel-2 elaboration to EVERY larger
+    fuel. Without a witness like this the whole section could be about the empty set. -/
+theorem elab_ge_of_ground_is_satisfiable_with_a_call :
+    (Circ.call "g" [GExpr.lit 3] MapExpr.idM).hasCall = true
+    ∧ isGround (elabAt demoGenv [] 2 [] (Circ.call "g" [GExpr.lit 3] MapExpr.idM)) = true
+    ∧ ∀ (F : Nat), 2 ≤ F →
+        elabAt demoGenv [] F [] (Circ.call "g" [GExpr.lit 3] MapExpr.idM)
+          = Circ.X (GExpr.lit 3) := by
+  refine ⟨rfl, rfl, ?_⟩
+  intro F hF
+  exact elab_lower_ge demoGenv [] 2 [] _ _ rfl rfl hF
+
+/-- ⚠ AND THE CERTIFICATE IS NOT VACUOUS EITHER — it says `true` where it should and `false` where
+    it should, on the same program. A certificate that never fired would pass every gate. -/
+theorem groundAfter_is_not_vacuous :
+    groundAfter demoGenv 2 (Circ.call "g" [GExpr.lit 3] MapExpr.idM) = true
+    ∧ groundAfter demoGenv 0 (Circ.call "g" [GExpr.lit 3] MapExpr.idM) = false := ⟨rfl, rfl⟩
+
 /-! ## §8. Verifier gate -/
 
 end FormalRV.QParam
@@ -887,3 +1471,28 @@ end FormalRV.QParam
 #verify_clean FormalRV.QParam.ground_of_elab
 #verify_clean FormalRV.QParam.elab_idem
 #verify_clean FormalRV.QParam.elab_saturates
+
+-- §7b — fuel monotonicity past a call
+#verify_clean FormalRV.QParam.isGround_reverse_eq
+#verify_clean FormalRV.QParam.unrollAsc_congr
+#verify_clean FormalRV.QParam.unrollHead_congr
+#verify_clean FormalRV.QParam.downFrom_congr
+#verify_clean FormalRV.QParam.isGround_unrollAsc_cell
+#verify_clean FormalRV.QParam.isGround_unrollHead_cell
+#verify_clean FormalRV.QParam.isGround_seed_of_downFrom
+#verify_clean FormalRV.QParam.isGround_downFrom_cell
+#verify_clean FormalRV.QParam.elab_ge_of_ground
+#verify_clean FormalRV.QParam.elab_add_of_ground
+#verify_clean FormalRV.QParam.elab_lower_ge
+#verify_clean FormalRV.QParam.elab_saturates_via_ground
+#verify_clean FormalRV.QParam.isLitE_subst
+#verify_clean FormalRV.QParam.isGround_substE
+#verify_clean FormalRV.QParam.MapExpr_isId_subst
+#verify_clean FormalRV.QParam.groundAfter_substE
+#verify_clean FormalRV.QParam.isGround_of_groundAfter
+#verify_clean FormalRV.QParam.elab_ge_of_groundAfter
+#verify_clean FormalRV.QParam.elab_callFree_is_not_fuel_stable
+#verify_clean FormalRV.QParam.elab_fixedPoint_is_not_fuel_stable
+#verify_clean FormalRV.QParam.elab_oneStep_stability_is_not_stability
+#verify_clean FormalRV.QParam.elab_ge_of_ground_is_satisfiable_with_a_call
+#verify_clean FormalRV.QParam.groundAfter_is_not_vacuous
