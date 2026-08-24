@@ -46,11 +46,60 @@
 -/
 import FormalRV.QParamQEC.ParserProgram
 import FormalRV.QParamQEC.IdxRead
+-- ★ The COUNTED columns the `resource` obligation (§14b) compares against.  Imported explicitly:
+--   the check must use the canonical columns, never a private re-count.
+import FormalRV.QEC.Kernel.Resource
+import FormalRV.QEC.Kernel.DecodeColumn
 
 namespace FormalRV.QParamQEC.File
 
 open FormalRV.QEC FormalRV.QEC.Parametric FormalRV.QEC.Kernel FormalRV.QParamQEC QecDecl
 open FormalRV.PPM.Prog FormalRV.QParamQEC.Parser
+
+/-! ## §0. ★★ THE ONE SPLITTER — DEPTH-COUNTING, AND EVERY SPLIT IN THIS FILE USES IT.
+
+⚠⚠ **A SEPARATOR INSIDE BRACKETS IS NOT A SEPARATOR — AND THAT IS TRUE OF THE SPACE, NOT JUST THE
+COMMA.**  This file used to define a depth-counting splitter for `,` (because `witness n=2,
+tSynth=[0,0,1]` and `when parity[c[i], c[j]]` carry commas that belong to a bracketed sub-term) and
+then split on `" "` with `String.splitOn` at EIGHT sites.  The hazard is identical:
+
+    decode  rounds=3   c[48*i, 48*i+48)
+
+has a space after the comma, inside the range, so a plain space-split yields THREE tokens —
+`rounds=3`, `c[48*i,`, `48*i+48)` — and the `decode` production, which expects two, refuses.
+
+**That refused NINE of the ten hand-written `FormalRV/QEC/Examples`.**  And it refused the tenth,
+`19_wrong_resource_control`, for the SAME reason — so the corpus's one NEGATIVE CONTROL was passing
+while testing nothing: it is supposed to be refused because `extracts: 5` contradicts a loop that
+extracts `r` times, and it was actually being refused for a space.  A control refused for the wrong
+reason is indistinguishable from a control that works, and it stays that way until something else
+starts passing.
+
+★ So there is ONE splitter, it counts depth over `[` and `(`, and both the comma sites and the
+whitespace sites call it.  A run of spaces yields empty pieces, which every caller already filters. -/
+
+/-- Split `s` at occurrences of `sep` that are at BRACKET DEPTH ZERO.
+
+⚠ `[`/`(` both open and `]`/`)` both close, deliberately: a half-open range is written `c[lo,hi)`,
+opening with `[` and closing with `)`, and a splitter that insisted the kinds match would count it
+as forever-open and never cut again. -/
+def splitTop (sep : Char) (s : String) : List String :=
+  let st := s.toList.foldl
+    (fun (acc : List String × String × Nat) c =>
+      let out := acc.1
+      let cur := acc.2.1
+      let d   := acc.2.2
+      if c == '[' || c == '(' then (out, cur.push c, d + 1)
+      else if c == ']' || c == ')' then (out, cur.push c, d - 1)
+      else if c == sep && d == 0 then (out ++ [cur], "", d)
+      else (out, cur.push c, d))
+    ([], "", 0)
+  (st.1 ++ [st.2.1]).map String.trim
+
+/-- Top-level whitespace tokens: `splitTop ' '` with the empty pieces a run of spaces leaves
+dropped.  This is what every `splitOn " "` in this file used to be. -/
+def wsTop (s : String) : List String :=
+  (splitTop ' ' s.trim).filter (fun x => !x.trim.isEmpty)
 
 /-! ## §1. A symbolic address — `family[E][E]`.
 
@@ -89,7 +138,7 @@ def parseFactorE (s : String) : Option (PKind × AddrE) :=
   axis.bind (fun a => (parseAddrE (unbracket (t.drop 1).toString)).map (fun ad => (a, ad)))
 
 def parseFactorsE (s : String) : Option (List (PKind × AddrE)) :=
-  ((s.trim.splitOn " ").filter (fun x => !x.trim.isEmpty)).mapM parseFactorE
+  (wsTop s).mapM parseFactorE
 
 /-- Every factor of a merge shares one axis — the surface has no mixed-axis merge, and admitting one
 silently would misprice it. -/
@@ -185,9 +234,10 @@ structure QecFile where
   cbits  : IdxExpr := .lit 0
   anc    : IdxExpr := .lit 0
   prog   : QECProg := .skip
-  /-- The `resource { … }` line, as key/value pairs.  ⚠ CARRIED, not interpreted — `QParamSpecQEC`
-  owns its meaning, the same two-reader split the `.prog` rail uses. -/
-  claims : List (String × Nat) := []
+  /-- The `resource { … }` line, as key/value pairs.  SYMBOLIC: a parametric file writes
+  `merges: n`, so the value is an `IdxExpr` and the check is an EVALUATION at the witness points,
+  exactly as §9's arithmetic checks are. -/
+  claims : List (String × IdxExpr) := []
 
 instance : Inhabited QecFile := ⟨{}⟩
 
@@ -215,22 +265,8 @@ def seqAll : List QECProg → QECProg
 
 /-! ## §6. Lexical odds and ends the block reader needs.
 
-⚠ **A COMMA IS NOT A SEPARATOR INSIDE BRACKETS.**  `witness n=2, tSynth=[0,0,1,1]` and
-`when parity[c[i], c[j]] …` both carry commas that belong to a bracketed sub-term.  A plain
-`splitOn ","` cuts them, and the cut halves still parse as something — a silently different point
-and a silently different selector.  `splitTop` counts depth over `[`/`(` and cuts only at zero. -/
-def splitTop (sep : Char) (s : String) : List String :=
-  let st := s.toList.foldl
-    (fun (acc : List String × String × Nat) c =>
-      let out := acc.1
-      let cur := acc.2.1
-      let d   := acc.2.2
-      if c == '[' || c == '(' then (out, cur.push c, d + 1)
-      else if c == ']' || c == ')' then (out, cur.push c, d - 1)
-      else if c == sep && d == 0 then (out ++ [cur], "", d)
-      else (out, cur.push c, d))
-    ([], "", 0)
-  (st.1 ++ [st.2.1]).map String.trim
+★ `splitTop` and `wsTop` are in §0 — they are needed from §1 onwards, and there is only one of
+each, which is the point of §0's note. -/
 
 /-- Index of the `)` matching an already-consumed `(`, or `none`.
 
@@ -738,7 +774,7 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
   if l.startsWith "extract " then
     match ((l.drop 8).toString).splitOn "->" with
     | [lhs, rngS] =>
-      match (lhs.trim.splitOn " ").filter (fun x => !x.trim.isEmpty) with
+      match wsTop lhs with
       | [addrS, rndS] =>
         match parseAddrE addrS, parseRoundsE rndS, parseRangeE "c" rngS with
         | some ad, some rr, some cr =>
@@ -753,7 +789,7 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
       | _ => .error s!"line {ln}: expected `extract addr rounds=E -> c[lo,hi)`"
     | _ => .error s!"line {ln}: expected `extract addr rounds=E -> c[lo,hi)`"
   else if l.startsWith "decode " then
-    match ((l.drop 7).toString.splitOn " ").filter (fun x => !x.trim.isEmpty) with
+    match wsTop ((l.drop 7).toString) with
     | [rndS, rngS] =>
       match parseRoundsE rndS, parseRangeE "c" rngS with
       | some rr, some cr =>
@@ -770,7 +806,7 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
   else if l.startsWith "magic " then
     match ((l.drop 6).toString).splitOn "->" with
     | [lhs, ancS] =>
-      match (lhs.trim.splitOn " ").filter (fun x => !x.trim.isEmpty) with
+      match wsTop lhs with
       | [kS, cS] =>
         let kind : Option MagicKind :=
           if kS.trim == "|T>" then some .tState
@@ -810,7 +846,7 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
       | [facS, tailS] =>
         match tailS.splitOn " magic states " with
         | [mS, rngsS] =>
-          match (rngsS.trim.splitOn " ").filter (fun x => !x.trim.isEmpty) with
+          match wsTop rngsS with
           | [ancS, cS] =>
             match parseFactorsE facS, parseIdx mS.trim,
                   parseRangeE "anc" ancS, parseRangeE "c" cS with
@@ -1019,7 +1055,7 @@ def readBlockAt : Nat → Nat → ReadCtx → RState → Lines → List QECProg 
         | [lhs, ancS] =>
           match lhs.splitOn " = when " with
           | [decl, sel0] =>
-            match (decl.trim.splitOn " ").filter (fun x => !x.trim.isEmpty) with
+            match wsTop decl with
             | [tyS, nmS] =>
               match sel0.trim.splitOn "] merge " with
               | [selS, tgts] =>
@@ -1067,7 +1103,7 @@ def readBlockAt : Nat → Nat → ReadCtx → RState → Lines → List QECProg 
         | [lhs, ancS] =>
           match lhs.splitOn " = mergeBatch " with
           | [decl, tgtsS] =>
-            match (decl.trim.splitOn " ").filter (fun x => !x.trim.isEmpty) with
+            match wsTop decl with
             | [tyS, nmS] =>
               match (tgtsS.splitOn " & ").mapM parseFactorsE,
                     parseRangeE "anc" ancS, parseDeclaredParams tyS with
@@ -1103,7 +1139,7 @@ def readBlockAt : Nat → Nat → ReadCtx → RState → Lines → List QECProg 
         | [lhs, ancS] =>
           match lhs.splitOn " = merge " with
           | [decl, facS] =>
-            match (decl.trim.splitOn " ").filter (fun x => !x.trim.isEmpty) with
+            match wsTop decl with
             | [tyS, nmS] =>
               match parseFactorsE facS, parseRangeE "anc" ancS, parseDeclaredParams tyS with
               | some fac, some ar, .ok dp =>
@@ -1166,22 +1202,35 @@ def parseWitness (ln : Nat) (s : String) : Except String WPoint :=
           | _ => .error s!"line {ln}: expected `name=value` in `witness`, got `{fd}`")
       (.ok {})
 
-/-- `resource { merges: 4, extracts: 12 }` — CARRIED, not interpreted.  ⚠ A malformed entry is
-REFUSED rather than dropped: `QParamSpecQEC.Spec` reads this line for meaning, and a key that
-silently vanished here would make its cost gate pass on a claim the file never made. -/
-def parseClaims (ln : Nat) (l : String) : Except String (List (String × Nat)) :=
+/-- `resource { merges: 4, extracts: n, decodes: 2*n }` — the claim, as an `IdxExpr`.
+
+⚠⚠ **A RESOURCE VALUE IS SYMBOLIC, AND DEMANDING A NUMERAL REFUSED EIGHT OF THE TEN PARAMETRIC
+EXAMPLES.**  `toNat?` was the reader here, so `merges: n` — which is what a file with `params n`
+must write — was rejected as "not a numeral", and the message named the resource key, so it read
+like a malformed file rather than a language that could not say what the corpus says.
+
+★ AND IT MADE THE NEGATIVE CONTROL VACUOUS.  `19_wrong_resource_control.qec` is supposed to be
+refused because `extracts: 5` contradicts a loop that extracts `r` times.  It WAS refused — for
+writing `decodes: r`.  A control refused for the wrong reason looks exactly like a control that
+works, and it goes on looking that way until something else starts passing.
+
+⚠ A malformed entry is REFUSED rather than dropped: a key that silently vanished here would make
+the cost obligation pass on a claim the file never made. -/
+def parseClaims (ln : Nat) (l : String) : Except String (List (String × IdxExpr)) :=
   let t := (l.drop 8).toString.trim
   let inner := if t.startsWith "{" && t.endsWith "}" then ((t.drop 1).toString.dropRight 1) else t
-  ((inner.splitOn ",").map String.trim).filter (fun x => !x.isEmpty) |>.foldl
+  -- ⚠ `splitTop`, not `splitOn ","` — a value may be `tSynth[0,1]` or `f(a, b)`, whose comma is
+  --   inside brackets.  §0.
+  (splitTop ',' inner).filter (fun x => !x.isEmpty) |>.foldl
     (fun acc fd =>
       match acc with
       | .error e => .error e
       | .ok kvs =>
         match fd.splitOn ":" with
         | [k, v] =>
-          match v.trim.toNat? with
-          | some n => .ok (kvs ++ [(k.trim, n)])
-          | none => .error s!"line {ln}: `resource` value for `{k.trim}` is not a numeral"
+          match parseIdx v.trim with
+          | some e => .ok (kvs ++ [(k.trim, e)])
+          | none => .error s!"line {ln}: `resource` value for `{k.trim}` is not an index expression"
         | _ => .error s!"line {ln}: expected `key: value` inside the `resource` braces")
     (.ok [])
 
@@ -1196,7 +1245,7 @@ structure FState where
   cbits   : IdxExpr := .lit 0
   anc     : IdxExpr := .lit 0
   prog    : QECProg := .skip
-  claims  : List (String × Nat) := []
+  claims  : List (String × IdxExpr) := []
   hasProg : Bool := false
   obs     : List Oblig := []
   cExt    : List Extent := []
@@ -1315,6 +1364,51 @@ def checkHeader (S : FState) (pts : List WPoint) : Except String Unit :=
   | some e => .error e
   | none => .ok ()
 
+/-! ## §14b. ★★ THE `resource` LINE IS AN OBLIGATION, NOT A LABEL.
+
+The five keys are COUNTED off the program the same reader just built, and compared to what the file
+CLAIMS, at every witness point.  Both operands come from the same bytes — the claim from the
+`resource` line, the count from the `program` block — so there is nothing for a human to transcribe
+and nothing to fall out of step.
+
+⚠⚠ **AN UNKNOWN KEY IS REFUSED, NOT IGNORED.**  A `resource { merges: 4, widgets: 9 }` whose second
+key nothing counts would otherwise be a claim the file makes and no one checks — and it would read
+as checked, because the line is there and the file is green.  That is the vacuity `01`–`09` already
+demonstrate by carrying no `resource` block at all; there is no reason to build a second way in. -/
+
+/-- The five counted columns, by the name a `resource` line uses.  ★ These are the CANONICAL
+columns from `Kernel/Resource.lean` and `Kernel/DecodeColumn.lean` — not a second counter written
+here, which could only ever agree with them by luck. -/
+def countedColumn (k : String) : Option ((String → Nat) → QECProg → Nat) :=
+  match k with
+  | "merges"   => some FormalRV.QEC.Kernel.Resource.progMerges
+  | "extracts" => some FormalRV.QEC.Kernel.Decode.progExtracts
+  | "decodes"  => some FormalRV.QEC.Kernel.Decode.progDecodes
+  | "allocs"   => some FormalRV.QEC.Kernel.Resource.progAllocs
+  | "magic"    => some FormalRV.QEC.Kernel.Resource.progMagic
+  | _          => none
+
+/-- Check every claimed key against its column, at every point. -/
+def checkClaims (prog : QECProg) (claims : List (String × IdxExpr)) (pts : List WPoint) :
+    Except String Unit :=
+  match firstSome
+          (fun (kv : String × IdxExpr) =>
+            match countedColumn kv.1 with
+            | none =>
+                some s!"`resource` claims `{kv.1}`, which is not a counted column — the five are \
+merges, extracts, decodes, allocs, magic.  A key nothing counts is a claim nothing checks."
+            | some col =>
+                firstSome (fun (p : WPoint) =>
+                  let want := kv.2.eval p.env p.aenv
+                  let got  := col p.env prog
+                  if want == got then none
+                  else some s!"`resource` claims {kv.1}: {kv.2.pretty} = {want}, but the program \
+performs {got} at witness `{p.pretty}`")
+                  pts)
+          claims with
+  | some e => .error e
+  | none => .ok ()
+
 /-- ★ EVERYTHING THE READER RECOVERS.
 
 `QecFile` (§4) is `Render.renderFile`'s input and is left exactly as it was, which means it has no
@@ -1379,6 +1473,11 @@ def parseQecSource (src : String) : Except String QecSource :=
             | .error e => .error e
             | .ok _ =>
               match checkHeader S pts with
+              | .error e => .error e
+              -- ★★ §14b.  The `resource` line is checked HERE, inside the parse, so a file whose
+              --    claim contradicts its own program is not a `QecFile` at all.
+              | .ok _ =>
+              match checkClaims S.prog S.claims pts with
               | .error e => .error e
               | .ok _ =>
                 let p0 := pts.headD {}

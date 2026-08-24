@@ -5,1878 +5,1878 @@ codes:
   Q : 5 x rotatedSurface[[9,1,3]]
 
 program[q: rec + n, c: rec + n + n, anc: 0]:
-  for 0 <= i < n
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[i][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge X[Q[i][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[i][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  for 0 <= r < k
-  call(n = n, s = s, anc = anc)
-  call(n = n, s = s, anc = anc)
-  for 0 <= i < n
-  if s/2^i%2 = 1
-  call(n = n, anc = anc)
-  if 0 < n - 2
-  call(n = n, anc = anc)
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge X[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[0][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[0][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[1][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[1][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[0][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[0][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[0][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,11):
-    request route[1,0,4)
-    merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,11):
-    request route[1,0,4)
-    merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge X[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  for 1 <= j < n - 2
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge X[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[j + 1][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[j + 1][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc + j - 1][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc + j - 1][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[j + 1][0]] Z[Q[anc + j - 1][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[j + 1][0]] Z[Q[anc + j - 1][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[j + 1][0]] Z[Q[anc + j - 1][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[j + 1][0]] Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[j + 1][0]] Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[j + 1][0]] Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[anc + j - 1][0]] Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[anc + j - 1][0]] Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[anc + j - 1][0]] Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,11):
-    request route[1,0,4)
-    merge Z[Q[j + 1][0]] Z[Q[anc + j - 1][0]] Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,11):
-    request route[1,0,4)
-    merge Z[Q[j + 1][0]] Z[Q[anc + j - 1][0]] Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge X[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc + n - 3][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[n - 1][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[anc + n - 3][0]] Z[Q[n - 1][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  call(n = n, anc = anc)
-  for 1 <= j < n - 2
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge X[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[n - 1 - j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[n - 1 - j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc + n - 3 - j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc + n - 3 - j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[n - 1 - j][0]] Z[Q[anc + n - 3 - j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[n - 1 - j][0]] Z[Q[anc + n - 3 - j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[n - 1 - j][0]] Z[Q[anc + n - 3 - j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[n - 1 - j][0]] Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[n - 1 - j][0]] Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[n - 1 - j][0]] Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[anc + n - 3 - j][0]] Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[anc + n - 3 - j][0]] Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[anc + n - 3 - j][0]] Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,11):
-    request route[1,0,4)
-    merge Z[Q[n - 1 - j][0]] Z[Q[anc + n - 3 - j][0]] Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,11):
-    request route[1,0,4)
-    merge Z[Q[n - 1 - j][0]] Z[Q[anc + n - 3 - j][0]] Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge X[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge X[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[0][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[0][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[1][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[1][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[0][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[0][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[0][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,11):
-    request route[1,0,4)
-    merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,11):
-    request route[1,0,4)
-    merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge X[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  else
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[0][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[1][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  for 0 <= i < n
-  if s/2^i%2 = 1
-  call(n = n, anc = anc)
-  for 0 <= i < n
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[i][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge X[Q[i][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[i][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  for 0 <= i < n
-  call(n = n, anc = anc)
-  if 0 < n - 2
-  call(n = n, anc = anc)
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge X[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[0][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[0][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[1][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[1][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[0][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[0][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[0][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,11):
-    request route[1,0,4)
-    merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,11):
-    request route[1,0,4)
-    merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge X[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  for 1 <= j < n - 2
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge X[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[j + 1][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[j + 1][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc + j - 1][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc + j - 1][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[j + 1][0]] Z[Q[anc + j - 1][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[j + 1][0]] Z[Q[anc + j - 1][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[j + 1][0]] Z[Q[anc + j - 1][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[j + 1][0]] Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[j + 1][0]] Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[j + 1][0]] Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[anc + j - 1][0]] Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[anc + j - 1][0]] Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[anc + j - 1][0]] Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,11):
-    request route[1,0,4)
-    merge Z[Q[j + 1][0]] Z[Q[anc + j - 1][0]] Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,11):
-    request route[1,0,4)
-    merge Z[Q[j + 1][0]] Z[Q[anc + j - 1][0]] Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge X[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc + n - 3][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[n - 1][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[anc + n - 3][0]] Z[Q[n - 1][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  call(n = n, anc = anc)
-  for 1 <= j < n - 2
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge X[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[n - 1 - j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[n - 1 - j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc + n - 3 - j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc + n - 3 - j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[n - 1 - j][0]] Z[Q[anc + n - 3 - j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[n - 1 - j][0]] Z[Q[anc + n - 3 - j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[n - 1 - j][0]] Z[Q[anc + n - 3 - j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[n - 1 - j][0]] Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[n - 1 - j][0]] Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[n - 1 - j][0]] Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[anc + n - 3 - j][0]] Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[anc + n - 3 - j][0]] Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[anc + n - 3 - j][0]] Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,11):
-    request route[1,0,4)
-    merge Z[Q[n - 1 - j][0]] Z[Q[anc + n - 3 - j][0]] Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,11):
-    request route[1,0,4)
-    merge Z[Q[n - 1 - j][0]] Z[Q[anc + n - 3 - j][0]] Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge X[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge X[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[0][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[0][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[1][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[1][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[0][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[0][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[0][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  magic |T> x1
-  alloc ?band[0,0,11):
-    request route[1,0,4)
-    merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,11):
-    request route[1,0,4)
-    merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge X[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  else
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[0][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[1][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
-    request route[1,0,3)
-    merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  for 0 <= i < n
-  for 0 <= i < n
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[i][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge X[Q[i][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
-    request route[1,0,2)
-    merge Z[Q[i][0]] Z[Q[ancPatch0][0]]:
-      extract rounds=3
-      decode rounds=3
-    release
-  extract rounds=3
-  decode rounds=3
-  for 0 <= i < n
-  extract rounds=3
-  decode rounds=3
+  for 0 <= i < n:
+    alloc ?band[2,0,1)
+    alloc ?band[0,0,5):
+      request route[1,0,2)
+      merge Z[Q[i][0]] Z[Q[ancPatch0][0]]:
+        extract rounds=3
+        decode rounds=3
+      release
+    extract rounds=3
+    decode rounds=3
+    alloc ?band[2,0,1)
+    alloc ?band[0,0,5):
+      request route[1,0,2)
+      merge X[Q[i][0]] Z[Q[ancPatch0][0]]:
+        extract rounds=3
+        decode rounds=3
+      release
+    extract rounds=3
+    decode rounds=3
+    alloc ?band[2,0,1)
+    alloc ?band[0,0,5):
+      request route[1,0,2)
+      merge Z[Q[i][0]] Z[Q[ancPatch0][0]]:
+        extract rounds=3
+        decode rounds=3
+      release
+    extract rounds=3
+    decode rounds=3
+  for 0 <= r < k:
+    call(n = n, s = s, anc = anc):
+      call(n = n, s = s, anc = anc):
+        for 0 <= i < n:
+          if s/2^i%2 = 1:
+        call(n = n, anc = anc):
+          if 0 < n - 2:
+            call(n = n, anc = anc):
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,5):
+                request route[1,0,2)
+                merge Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,5):
+                request route[1,0,2)
+                merge X[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,5):
+                request route[1,0,2)
+                merge Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              magic |T> x1
+              alloc ?band[0,0,5):
+                request route[1,0,2)
+                merge Z[Q[0][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,5):
+                request route[1,0,2)
+                merge Z[Q[0][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              magic |T> x1
+              alloc ?band[0,0,5):
+                request route[1,0,2)
+                merge Z[Q[1][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,5):
+                request route[1,0,2)
+                merge Z[Q[1][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              magic |T> x1
+              alloc ?band[0,0,5):
+                request route[1,0,2)
+                merge Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,5):
+                request route[1,0,2)
+                merge Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              magic |T> x1
+              alloc ?band[0,0,8):
+                request route[1,0,3)
+                merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,8):
+                request route[1,0,3)
+                merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,8):
+                request route[1,0,3)
+                merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              magic |T> x1
+              alloc ?band[0,0,8):
+                request route[1,0,3)
+                merge Z[Q[0][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,8):
+                request route[1,0,3)
+                merge Z[Q[0][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,8):
+                request route[1,0,3)
+                merge Z[Q[0][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              magic |T> x1
+              alloc ?band[0,0,8):
+                request route[1,0,3)
+                merge Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,8):
+                request route[1,0,3)
+                merge Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,8):
+                request route[1,0,3)
+                merge Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              magic |T> x1
+              alloc ?band[0,0,11):
+                request route[1,0,4)
+                merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,11):
+                request route[1,0,4)
+                merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,5):
+                request route[1,0,2)
+                merge Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,5):
+                request route[1,0,2)
+                merge X[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,5):
+                request route[1,0,2)
+                merge Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              for 1 <= j < n - 2:
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,5):
+                  request route[1,0,2)
+                  merge Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,5):
+                  request route[1,0,2)
+                  merge X[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,5):
+                  request route[1,0,2)
+                  merge Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                magic |T> x1
+                alloc ?band[0,0,5):
+                  request route[1,0,2)
+                  merge Z[Q[j + 1][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,5):
+                  request route[1,0,2)
+                  merge Z[Q[j + 1][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                magic |T> x1
+                alloc ?band[0,0,5):
+                  request route[1,0,2)
+                  merge Z[Q[anc + j - 1][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,5):
+                  request route[1,0,2)
+                  merge Z[Q[anc + j - 1][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                magic |T> x1
+                alloc ?band[0,0,5):
+                  request route[1,0,2)
+                  merge Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,5):
+                  request route[1,0,2)
+                  merge Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                magic |T> x1
+                alloc ?band[0,0,8):
+                  request route[1,0,3)
+                  merge Z[Q[j + 1][0]] Z[Q[anc + j - 1][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,8):
+                  request route[1,0,3)
+                  merge Z[Q[j + 1][0]] Z[Q[anc + j - 1][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,8):
+                  request route[1,0,3)
+                  merge Z[Q[j + 1][0]] Z[Q[anc + j - 1][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                magic |T> x1
+                alloc ?band[0,0,8):
+                  request route[1,0,3)
+                  merge Z[Q[j + 1][0]] Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,8):
+                  request route[1,0,3)
+                  merge Z[Q[j + 1][0]] Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,8):
+                  request route[1,0,3)
+                  merge Z[Q[j + 1][0]] Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                magic |T> x1
+                alloc ?band[0,0,8):
+                  request route[1,0,3)
+                  merge Z[Q[anc + j - 1][0]] Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,8):
+                  request route[1,0,3)
+                  merge Z[Q[anc + j - 1][0]] Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,8):
+                  request route[1,0,3)
+                  merge Z[Q[anc + j - 1][0]] Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                magic |T> x1
+                alloc ?band[0,0,11):
+                  request route[1,0,4)
+                  merge Z[Q[j + 1][0]] Z[Q[anc + j - 1][0]] Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,11):
+                  request route[1,0,4)
+                  merge Z[Q[j + 1][0]] Z[Q[anc + j - 1][0]] Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,5):
+                  request route[1,0,2)
+                  merge Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,5):
+                  request route[1,0,2)
+                  merge X[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,5):
+                  request route[1,0,2)
+                  merge Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+            alloc ?band[2,0,1)
+            alloc ?band[0,0,5):
+              request route[1,0,2)
+              merge Z[Q[anc + n - 3][0]] Z[Q[ancPatch0][0]]:
+                extract rounds=3
+                decode rounds=3
+              release
+            extract rounds=3
+            decode rounds=3
+            alloc ?band[2,0,1)
+            alloc ?band[0,0,5):
+              request route[1,0,2)
+              merge Z[Q[n - 1][0]] Z[Q[ancPatch0][0]]:
+                extract rounds=3
+                decode rounds=3
+              release
+            extract rounds=3
+            decode rounds=3
+            alloc ?band[2,0,1)
+            alloc ?band[0,0,8):
+              request route[1,0,3)
+              merge Z[Q[anc + n - 3][0]] Z[Q[n - 1][0]] Z[Q[ancPatch0][0]]:
+                extract rounds=3
+                decode rounds=3
+              release
+            extract rounds=3
+            decode rounds=3
+            call(n = n, anc = anc):
+              for 1 <= j < n - 2:
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,5):
+                  request route[1,0,2)
+                  merge Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,5):
+                  request route[1,0,2)
+                  merge X[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,5):
+                  request route[1,0,2)
+                  merge Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                magic |T> x1
+                alloc ?band[0,0,5):
+                  request route[1,0,2)
+                  merge Z[Q[n - 1 - j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,5):
+                  request route[1,0,2)
+                  merge Z[Q[n - 1 - j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                magic |T> x1
+                alloc ?band[0,0,5):
+                  request route[1,0,2)
+                  merge Z[Q[anc + n - 3 - j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,5):
+                  request route[1,0,2)
+                  merge Z[Q[anc + n - 3 - j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                magic |T> x1
+                alloc ?band[0,0,5):
+                  request route[1,0,2)
+                  merge Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,5):
+                  request route[1,0,2)
+                  merge Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                magic |T> x1
+                alloc ?band[0,0,8):
+                  request route[1,0,3)
+                  merge Z[Q[n - 1 - j][0]] Z[Q[anc + n - 3 - j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,8):
+                  request route[1,0,3)
+                  merge Z[Q[n - 1 - j][0]] Z[Q[anc + n - 3 - j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,8):
+                  request route[1,0,3)
+                  merge Z[Q[n - 1 - j][0]] Z[Q[anc + n - 3 - j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                magic |T> x1
+                alloc ?band[0,0,8):
+                  request route[1,0,3)
+                  merge Z[Q[n - 1 - j][0]] Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,8):
+                  request route[1,0,3)
+                  merge Z[Q[n - 1 - j][0]] Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,8):
+                  request route[1,0,3)
+                  merge Z[Q[n - 1 - j][0]] Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                magic |T> x1
+                alloc ?band[0,0,8):
+                  request route[1,0,3)
+                  merge Z[Q[anc + n - 3 - j][0]] Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,8):
+                  request route[1,0,3)
+                  merge Z[Q[anc + n - 3 - j][0]] Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,8):
+                  request route[1,0,3)
+                  merge Z[Q[anc + n - 3 - j][0]] Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                magic |T> x1
+                alloc ?band[0,0,11):
+                  request route[1,0,4)
+                  merge Z[Q[n - 1 - j][0]] Z[Q[anc + n - 3 - j][0]] Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,11):
+                  request route[1,0,4)
+                  merge Z[Q[n - 1 - j][0]] Z[Q[anc + n - 3 - j][0]] Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,5):
+                  request route[1,0,2)
+                  merge Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,5):
+                  request route[1,0,2)
+                  merge X[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,5):
+                  request route[1,0,2)
+                  merge Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,5):
+                request route[1,0,2)
+                merge Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,5):
+                request route[1,0,2)
+                merge X[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,5):
+                request route[1,0,2)
+                merge Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              magic |T> x1
+              alloc ?band[0,0,5):
+                request route[1,0,2)
+                merge Z[Q[0][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,5):
+                request route[1,0,2)
+                merge Z[Q[0][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              magic |T> x1
+              alloc ?band[0,0,5):
+                request route[1,0,2)
+                merge Z[Q[1][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,5):
+                request route[1,0,2)
+                merge Z[Q[1][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              magic |T> x1
+              alloc ?band[0,0,5):
+                request route[1,0,2)
+                merge Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,5):
+                request route[1,0,2)
+                merge Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              magic |T> x1
+              alloc ?band[0,0,8):
+                request route[1,0,3)
+                merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,8):
+                request route[1,0,3)
+                merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,8):
+                request route[1,0,3)
+                merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              magic |T> x1
+              alloc ?band[0,0,8):
+                request route[1,0,3)
+                merge Z[Q[0][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,8):
+                request route[1,0,3)
+                merge Z[Q[0][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,8):
+                request route[1,0,3)
+                merge Z[Q[0][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              magic |T> x1
+              alloc ?band[0,0,8):
+                request route[1,0,3)
+                merge Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,8):
+                request route[1,0,3)
+                merge Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,8):
+                request route[1,0,3)
+                merge Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              magic |T> x1
+              alloc ?band[0,0,11):
+                request route[1,0,4)
+                merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,11):
+                request route[1,0,4)
+                merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,5):
+                request route[1,0,2)
+                merge Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,5):
+                request route[1,0,2)
+                merge X[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,5):
+                request route[1,0,2)
+                merge Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+          else:
+            alloc ?band[2,0,1)
+            alloc ?band[0,0,5):
+              request route[1,0,2)
+              merge Z[Q[0][0]] Z[Q[ancPatch0][0]]:
+                extract rounds=3
+                decode rounds=3
+              release
+            extract rounds=3
+            decode rounds=3
+            alloc ?band[2,0,1)
+            alloc ?band[0,0,5):
+              request route[1,0,2)
+              merge Z[Q[1][0]] Z[Q[ancPatch0][0]]:
+                extract rounds=3
+                decode rounds=3
+              release
+            extract rounds=3
+            decode rounds=3
+            alloc ?band[2,0,1)
+            alloc ?band[0,0,8):
+              request route[1,0,3)
+              merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[ancPatch0][0]]:
+                extract rounds=3
+                decode rounds=3
+              release
+            extract rounds=3
+            decode rounds=3
+        for 0 <= i < n:
+          if s/2^i%2 = 1:
+      call(n = n, anc = anc):
+        for 0 <= i < n:
+          alloc ?band[2,0,1)
+          alloc ?band[0,0,5):
+            request route[1,0,2)
+            merge Z[Q[i][0]] Z[Q[ancPatch0][0]]:
+              extract rounds=3
+              decode rounds=3
+            release
+          extract rounds=3
+          decode rounds=3
+          alloc ?band[2,0,1)
+          alloc ?band[0,0,5):
+            request route[1,0,2)
+            merge X[Q[i][0]] Z[Q[ancPatch0][0]]:
+              extract rounds=3
+              decode rounds=3
+            release
+          extract rounds=3
+          decode rounds=3
+          alloc ?band[2,0,1)
+          alloc ?band[0,0,5):
+            request route[1,0,2)
+            merge Z[Q[i][0]] Z[Q[ancPatch0][0]]:
+              extract rounds=3
+              decode rounds=3
+            release
+          extract rounds=3
+          decode rounds=3
+        for 0 <= i < n:
+        call(n = n, anc = anc):
+          if 0 < n - 2:
+            call(n = n, anc = anc):
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,5):
+                request route[1,0,2)
+                merge Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,5):
+                request route[1,0,2)
+                merge X[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,5):
+                request route[1,0,2)
+                merge Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              magic |T> x1
+              alloc ?band[0,0,5):
+                request route[1,0,2)
+                merge Z[Q[0][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,5):
+                request route[1,0,2)
+                merge Z[Q[0][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              magic |T> x1
+              alloc ?band[0,0,5):
+                request route[1,0,2)
+                merge Z[Q[1][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,5):
+                request route[1,0,2)
+                merge Z[Q[1][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              magic |T> x1
+              alloc ?band[0,0,5):
+                request route[1,0,2)
+                merge Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,5):
+                request route[1,0,2)
+                merge Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              magic |T> x1
+              alloc ?band[0,0,8):
+                request route[1,0,3)
+                merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,8):
+                request route[1,0,3)
+                merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,8):
+                request route[1,0,3)
+                merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              magic |T> x1
+              alloc ?band[0,0,8):
+                request route[1,0,3)
+                merge Z[Q[0][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,8):
+                request route[1,0,3)
+                merge Z[Q[0][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,8):
+                request route[1,0,3)
+                merge Z[Q[0][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              magic |T> x1
+              alloc ?band[0,0,8):
+                request route[1,0,3)
+                merge Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,8):
+                request route[1,0,3)
+                merge Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,8):
+                request route[1,0,3)
+                merge Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              magic |T> x1
+              alloc ?band[0,0,11):
+                request route[1,0,4)
+                merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,11):
+                request route[1,0,4)
+                merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,5):
+                request route[1,0,2)
+                merge Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,5):
+                request route[1,0,2)
+                merge X[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,5):
+                request route[1,0,2)
+                merge Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              for 1 <= j < n - 2:
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,5):
+                  request route[1,0,2)
+                  merge Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,5):
+                  request route[1,0,2)
+                  merge X[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,5):
+                  request route[1,0,2)
+                  merge Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                magic |T> x1
+                alloc ?band[0,0,5):
+                  request route[1,0,2)
+                  merge Z[Q[j + 1][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,5):
+                  request route[1,0,2)
+                  merge Z[Q[j + 1][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                magic |T> x1
+                alloc ?band[0,0,5):
+                  request route[1,0,2)
+                  merge Z[Q[anc + j - 1][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,5):
+                  request route[1,0,2)
+                  merge Z[Q[anc + j - 1][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                magic |T> x1
+                alloc ?band[0,0,5):
+                  request route[1,0,2)
+                  merge Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,5):
+                  request route[1,0,2)
+                  merge Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                magic |T> x1
+                alloc ?band[0,0,8):
+                  request route[1,0,3)
+                  merge Z[Q[j + 1][0]] Z[Q[anc + j - 1][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,8):
+                  request route[1,0,3)
+                  merge Z[Q[j + 1][0]] Z[Q[anc + j - 1][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,8):
+                  request route[1,0,3)
+                  merge Z[Q[j + 1][0]] Z[Q[anc + j - 1][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                magic |T> x1
+                alloc ?band[0,0,8):
+                  request route[1,0,3)
+                  merge Z[Q[j + 1][0]] Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,8):
+                  request route[1,0,3)
+                  merge Z[Q[j + 1][0]] Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,8):
+                  request route[1,0,3)
+                  merge Z[Q[j + 1][0]] Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                magic |T> x1
+                alloc ?band[0,0,8):
+                  request route[1,0,3)
+                  merge Z[Q[anc + j - 1][0]] Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,8):
+                  request route[1,0,3)
+                  merge Z[Q[anc + j - 1][0]] Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,8):
+                  request route[1,0,3)
+                  merge Z[Q[anc + j - 1][0]] Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                magic |T> x1
+                alloc ?band[0,0,11):
+                  request route[1,0,4)
+                  merge Z[Q[j + 1][0]] Z[Q[anc + j - 1][0]] Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,11):
+                  request route[1,0,4)
+                  merge Z[Q[j + 1][0]] Z[Q[anc + j - 1][0]] Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,5):
+                  request route[1,0,2)
+                  merge Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,5):
+                  request route[1,0,2)
+                  merge X[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,5):
+                  request route[1,0,2)
+                  merge Z[Q[anc + j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+            alloc ?band[2,0,1)
+            alloc ?band[0,0,5):
+              request route[1,0,2)
+              merge Z[Q[anc + n - 3][0]] Z[Q[ancPatch0][0]]:
+                extract rounds=3
+                decode rounds=3
+              release
+            extract rounds=3
+            decode rounds=3
+            alloc ?band[2,0,1)
+            alloc ?band[0,0,5):
+              request route[1,0,2)
+              merge Z[Q[n - 1][0]] Z[Q[ancPatch0][0]]:
+                extract rounds=3
+                decode rounds=3
+              release
+            extract rounds=3
+            decode rounds=3
+            alloc ?band[2,0,1)
+            alloc ?band[0,0,8):
+              request route[1,0,3)
+              merge Z[Q[anc + n - 3][0]] Z[Q[n - 1][0]] Z[Q[ancPatch0][0]]:
+                extract rounds=3
+                decode rounds=3
+              release
+            extract rounds=3
+            decode rounds=3
+            call(n = n, anc = anc):
+              for 1 <= j < n - 2:
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,5):
+                  request route[1,0,2)
+                  merge Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,5):
+                  request route[1,0,2)
+                  merge X[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,5):
+                  request route[1,0,2)
+                  merge Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                magic |T> x1
+                alloc ?band[0,0,5):
+                  request route[1,0,2)
+                  merge Z[Q[n - 1 - j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,5):
+                  request route[1,0,2)
+                  merge Z[Q[n - 1 - j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                magic |T> x1
+                alloc ?band[0,0,5):
+                  request route[1,0,2)
+                  merge Z[Q[anc + n - 3 - j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,5):
+                  request route[1,0,2)
+                  merge Z[Q[anc + n - 3 - j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                magic |T> x1
+                alloc ?band[0,0,5):
+                  request route[1,0,2)
+                  merge Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,5):
+                  request route[1,0,2)
+                  merge Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                magic |T> x1
+                alloc ?band[0,0,8):
+                  request route[1,0,3)
+                  merge Z[Q[n - 1 - j][0]] Z[Q[anc + n - 3 - j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,8):
+                  request route[1,0,3)
+                  merge Z[Q[n - 1 - j][0]] Z[Q[anc + n - 3 - j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,8):
+                  request route[1,0,3)
+                  merge Z[Q[n - 1 - j][0]] Z[Q[anc + n - 3 - j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                magic |T> x1
+                alloc ?band[0,0,8):
+                  request route[1,0,3)
+                  merge Z[Q[n - 1 - j][0]] Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,8):
+                  request route[1,0,3)
+                  merge Z[Q[n - 1 - j][0]] Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,8):
+                  request route[1,0,3)
+                  merge Z[Q[n - 1 - j][0]] Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                magic |T> x1
+                alloc ?band[0,0,8):
+                  request route[1,0,3)
+                  merge Z[Q[anc + n - 3 - j][0]] Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,8):
+                  request route[1,0,3)
+                  merge Z[Q[anc + n - 3 - j][0]] Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,8):
+                  request route[1,0,3)
+                  merge Z[Q[anc + n - 3 - j][0]] Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                magic |T> x1
+                alloc ?band[0,0,11):
+                  request route[1,0,4)
+                  merge Z[Q[n - 1 - j][0]] Z[Q[anc + n - 3 - j][0]] Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,11):
+                  request route[1,0,4)
+                  merge Z[Q[n - 1 - j][0]] Z[Q[anc + n - 3 - j][0]] Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,5):
+                  request route[1,0,2)
+                  merge Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,5):
+                  request route[1,0,2)
+                  merge X[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+                alloc ?band[2,0,1)
+                alloc ?band[0,0,5):
+                  request route[1,0,2)
+                  merge Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]]:
+                    extract rounds=3
+                    decode rounds=3
+                  release
+                extract rounds=3
+                decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,5):
+                request route[1,0,2)
+                merge Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,5):
+                request route[1,0,2)
+                merge X[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,5):
+                request route[1,0,2)
+                merge Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              magic |T> x1
+              alloc ?band[0,0,5):
+                request route[1,0,2)
+                merge Z[Q[0][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,5):
+                request route[1,0,2)
+                merge Z[Q[0][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              magic |T> x1
+              alloc ?band[0,0,5):
+                request route[1,0,2)
+                merge Z[Q[1][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,5):
+                request route[1,0,2)
+                merge Z[Q[1][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              magic |T> x1
+              alloc ?band[0,0,5):
+                request route[1,0,2)
+                merge Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,5):
+                request route[1,0,2)
+                merge Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              magic |T> x1
+              alloc ?band[0,0,8):
+                request route[1,0,3)
+                merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,8):
+                request route[1,0,3)
+                merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,8):
+                request route[1,0,3)
+                merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              magic |T> x1
+              alloc ?band[0,0,8):
+                request route[1,0,3)
+                merge Z[Q[0][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,8):
+                request route[1,0,3)
+                merge Z[Q[0][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,8):
+                request route[1,0,3)
+                merge Z[Q[0][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              magic |T> x1
+              alloc ?band[0,0,8):
+                request route[1,0,3)
+                merge Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,8):
+                request route[1,0,3)
+                merge Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,8):
+                request route[1,0,3)
+                merge Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              magic |T> x1
+              alloc ?band[0,0,11):
+                request route[1,0,4)
+                merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,11):
+                request route[1,0,4)
+                merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,5):
+                request route[1,0,2)
+                merge Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,5):
+                request route[1,0,2)
+                merge X[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+              alloc ?band[2,0,1)
+              alloc ?band[0,0,5):
+                request route[1,0,2)
+                merge Z[Q[anc][0]] Z[Q[ancPatch0][0]]:
+                  extract rounds=3
+                  decode rounds=3
+                release
+              extract rounds=3
+              decode rounds=3
+          else:
+            alloc ?band[2,0,1)
+            alloc ?band[0,0,5):
+              request route[1,0,2)
+              merge Z[Q[0][0]] Z[Q[ancPatch0][0]]:
+                extract rounds=3
+                decode rounds=3
+              release
+            extract rounds=3
+            decode rounds=3
+            alloc ?band[2,0,1)
+            alloc ?band[0,0,5):
+              request route[1,0,2)
+              merge Z[Q[1][0]] Z[Q[ancPatch0][0]]:
+                extract rounds=3
+                decode rounds=3
+              release
+            extract rounds=3
+            decode rounds=3
+            alloc ?band[2,0,1)
+            alloc ?band[0,0,8):
+              request route[1,0,3)
+              merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[ancPatch0][0]]:
+                extract rounds=3
+                decode rounds=3
+              release
+            extract rounds=3
+            decode rounds=3
+        for 0 <= i < n:
+        for 0 <= i < n:
+          alloc ?band[2,0,1)
+          alloc ?band[0,0,5):
+            request route[1,0,2)
+            merge Z[Q[i][0]] Z[Q[ancPatch0][0]]:
+              extract rounds=3
+              decode rounds=3
+            release
+          extract rounds=3
+          decode rounds=3
+          alloc ?band[2,0,1)
+          alloc ?band[0,0,5):
+            request route[1,0,2)
+            merge X[Q[i][0]] Z[Q[ancPatch0][0]]:
+              extract rounds=3
+              decode rounds=3
+            release
+          extract rounds=3
+          decode rounds=3
+          alloc ?band[2,0,1)
+          alloc ?band[0,0,5):
+            request route[1,0,2)
+            merge Z[Q[i][0]] Z[Q[ancPatch0][0]]:
+              extract rounds=3
+              decode rounds=3
+            release
+          extract rounds=3
+          decode rounds=3
+  for 0 <= i < n:
+    extract rounds=3
+    decode rounds=3

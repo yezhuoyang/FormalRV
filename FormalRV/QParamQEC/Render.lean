@@ -257,9 +257,21 @@ def findClose (k : Scope) : Nat → List Item → Option Nat
       else if k' == k then (findClose k (d + 1) rest).map (· + 1)
       else (findClose k d rest).map (· + 1)
   | d, .closes k' _ :: rest =>
+      -- ⚠⚠ **THE OWN-CLOSER TEST MUST COME FIRST, AND IT DID NOT.**  When `k` is itself `blk`, a
+      -- `.closes blk` IS this opener's closer — but the "enclosing block ended first" arm below
+      -- matched on `k' == blk` before `k' == k` could, so EVERY `blk` opener answered `none`,
+      -- printed flat and WITHOUT its `:`, and its body was emitted at the CALLER's indent.  Every
+      -- `for` and every `if` in every emitted `.qec` was a header with no block under it, and the
+      -- file read as a flat statement list that merely mentioned loops.
+      --
+      -- ⚠⚠⚠ **AND NO SIZE CHECK COULD HAVE SEEN IT.**  `10_DJ.qec` is 123 lines before this fix
+      -- and 123 lines after; the whole diff is six colons and the leading spaces (2738 → 3024
+      -- bytes).  A defect that moves every statement out of the loop that should run it, while
+      -- leaving the line count EXACTLY equal, is invisible to every gate that counts lines, nodes
+      -- or bytes.  The only thing that catches it is reading the text — or parsing it back.
+      if k' == k then (if d == 0 then some 0 else (findClose k (d - 1) rest).map (· + 1))
       -- The ENCLOSING block ended first: this opener has no closer of its own.
-      if k' == Scope.blk then none
-      else if k' == k then (if d == 0 then some 0 else (findClose k (d - 1) rest).map (· + 1))
+      else if k' == Scope.blk then none
       else (findClose k d rest).map (· + 1)
   termination_by _d l => l.length
   decreasing_by
@@ -522,8 +534,8 @@ def witnessLine (pt : List (String × Nat)) : String :=
 
 /-- `resource { merges: 4, … }` — CARRIED, not interpreted, exactly as the reader carries it.
 `QParamSpecQEC` owns its meaning, the same two-reader split the `.prog` rail uses. -/
-def resourceLine (kvs : List (String × Nat)) : String :=
-  "resource { " ++ String.intercalate ", " (kvs.map (fun kv => kv.1 ++ ": " ++ toString kv.2)) ++ " }"
+def resourceLine (kvs : List (String × IdxExpr)) : String :=
+  "resource { " ++ String.intercalate ", " (kvs.map (fun kv => kv.1 ++ ": " ++ kv.2.pretty)) ++ " }"
 
 /-- **THE ARTIFACT.**  ⚠ No comments: these are read as PROGRAMS.
 

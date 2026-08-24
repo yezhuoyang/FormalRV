@@ -63,6 +63,27 @@ def progDecodes (env : String → Nat) : QECProg → Nat
       Resource.sumOver (lo.eval env) (hi.eval env - lo.eval env)
         (fun i => progDecodes (upd env v i) body)
 
+/-- Syndrome-extraction invocations one statement makes. -/
+def stmtExtracts : QECStmt → Nat
+  | .extract _ => 1
+  | _ => 0
+
+/-- **SYNDROME EXTRACTIONS**, exactly summed — the twin of `progDecodes`.
+
+⚠⚠ **THIS COLUMN WAS MISSING, AND THAT IS WHY THE CORPUS'S ONE NEGATIVE CONTROL COULD NOT FIRE.**
+`19_wrong_resource_control.qec` exists to be REFUSED: it declares `extracts: 5` against a loop that
+extracts `r` times.  Every other key it writes — `merges`, `decodes` — had a column, `extracts` did
+not, and so the one number the file was built around was the one number nothing could count.  A
+gate green on everything is not a gate; a gate whose single red case is unreachable is the same
+thing wearing a control's clothes. -/
+def progExtracts (env : String → Nat) : QECProg → Nat
+  | .skip => 0
+  | .stmt s => stmtExtracts s
+  | .seq a b => progExtracts env a + progExtracts env b
+  | .forRange v lo hi body =>
+      Resource.sumOver (lo.eval env) (hi.eval env - lo.eval env)
+        (fun i => progExtracts (upd env v i) body)
+
 /-- **SYNDROME ROUNDS SUBMITTED**, likewise exact. -/
 def progDecodeRounds (env : String → Nat) : QECProg → Nat
   | .skip => 0
