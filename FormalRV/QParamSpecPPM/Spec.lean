@@ -72,16 +72,61 @@ line correctly claims `meas: n, correct: n`.  Threading `f.gadgets` through `eve
 def lowerAt (f : QppmFile) (env : VarEnv) (dataW : Nat) : PPMProg :=
   (alloc dataW ⟨dataW + 1, 0, [], 0⟩ (PPMSymN.eventsIn f.gadgets env [] 0 f.prog)).1
 
-/-- Statements the lowering would DROP.  ⚠ A resource claim is worthless if the program it counts
-was silently truncated, so every check below is paired with this.
+/-! ⚠⚠ **THREE COUNTERS ARE NEEDED AND NO TWO OF THEM ARE SOUND.**  `refusals` takes a
+`List Event`, so anything the elaboration DROPS is invisible to it — the events never exist to be
+counted.  That is how `40_GadgetLoop.qppm` could lower to the empty program with `refusalsAt = 0`
+(unresolved call), and how every Clifford-bearing program in the corpus reports zero today
+(dropped `frameC`).  Both fixes are AST walks: `callRefusals`, and `frameRefusals` below. -/
 
-⚠⚠ **BOTH COUNTERS ARE NEEDED AND NEITHER ALONE IS SOUND.**  `refusals` takes a `List Event`, so
-an UNRESOLVED CALL is invisible to it — the events never exist to be counted.  That is exactly how
-`40_GadgetLoop.qppm` could lower to the empty program with `refusalsAt = 0`.  `callRefusals` walks
-the AST instead and counts the calls this elaboration dropped. -/
+/-- ⚠⚠⚠ **CLIFFORD FRAME UPDATES THE LOWERING SILENTLY DELETES.**
+
+`PPMSymN.events`/`eventsIn` both carry the arm `| .frameC _ => []`, and `injectT` turns EVERY π/4
+rotation into a `.frameC`.  A `CNOT` is three π/4 rotations and an `H` is three more, so **every
+Clifford in a program vanishes on the way to the ground layer.**  MEASURED on `10_DJ.qppm` at
+`n = 3`: nine `frameC` in, zero Cliffords out — `eventsIn` returns the measurement skeleton and
+nothing else.
+
+⚠ AND `refusals` CANNOT SEE IT, for exactly the reason it cannot see a dropped gadget call: it
+takes a `List Event`, and a dropped `frameC` produces NO event to count.  So this walks the AST,
+which is the same fix `callRefusals` already is — `refusals` and `callRefusals` were paired for
+this defect class and needed a third member.
+
+★ "A Clifford is free" means zero COST, not zero EFFECT.  A frame that is dropped rather than
+CARRIED is a frame that was never applied, and a resource line computed over the remains prices a
+program nobody wrote.  Counting them here makes `specPPMCostOK` refuse rather than answer.
+
+⚠ THIS IS A DETECTOR, NOT A FIX.  The real repair is to carry the frame and conjugate subsequent
+measurement axes by it (`P ↦ F P F†`, closed because a Clifford conjugates a Pauli to a Pauli) —
+which needs a ground constructor for a Clifford frame, since `PPMStmt.frame` holds a PAULI. -/
+partial def frameRefusals (genv : PPMGadgetEnv) (env : VarEnv) (aenv : ArrEnv) :
+    PPMSymN → Nat
+  | .frameC _ => 1
+  -- ★ resolved through calls, exactly as `callRefusals` resolves them: a Clifford inside a callee
+  --   is dropped just the same, and a per-body count that stops at the call boundary would miss
+  --   every gadget-borne `H` in the corpus.
+  | .call nm as m =>
+      match genv.find? (fun g => g.name == nm) with
+      | none   => 0            -- the CALL itself is already counted by `callRefusals`
+      | some g =>
+          let body := PPMSymN.substE (g.params.zip as) g.body
+          match m with
+          | .gen (.var v)           => if v == idxVar then frameRefusals genv env aenv body else 0
+          | .gen (.add (.var v) _)  => if v == idxVar then frameRefusals genv env aenv body else 0
+          | .gen (.add _ (.var v))  => if v == idxVar then frameRefusals genv env aenv body else 0
+          | _ => 0
+  | .app a b | .ite _ a b => frameRefusals genv env aenv a + frameRefusals genv env aenv b
+  | .cond _ b | .embed _ b => frameRefusals genv env aenv b
+  | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b =>
+      frameRefusals genv env aenv b
+  | _ => 0
+
 def refusalsAt (f : QppmFile) (env : VarEnv) : Nat :=
   refusals (PPMSymN.eventsIn f.gadgets env [] 0 f.prog)
     + PPMSymN.callRefusals f.gadgets env [] f.prog
+    -- ⚠⚠ THE THIRD MEMBER, ADDED 2026-08-23.  Without it a Clifford-bearing program lowered to a
+    --   measurement skeleton reported ZERO refusals and its resource line was checked against the
+    --   remains.  See `frameRefusals`.
+    + frameRefusals f.gadgets env [] f.prog
 
 /-- Look up a declared key. -/
 def declared (f : QppmFile) (k : String) : Option String :=

@@ -59,6 +59,7 @@
 --   `CorpusDJ.djProgC` by `rfl` the moment anyone wants to state the link.
 import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpecPPM.FromQppm
+import FormalRV.QParamSpecPPM.Spec
 import FormalRV.QParamPPM.Denote
 
 namespace FormalRV.QParamSpecPPM.DJTransport
@@ -302,5 +303,38 @@ def frameCs : PPMSymN → Nat
 /-- ⚠⚠ **DJ's ARTIFACT CARRIES NINE CLIFFORD FRAME UPDATES**, every one of which the ground
 lowering discards.  Stated as a number so the loss is a fact, not an impression. -/
 theorem dj_carries_nine_clifford_frames : frameCs djQppm.prog = 9 := by decide
+
+/-! ## §6. ★★ THE DETECTOR, AND IT IS SHOWN FIRING.
+
+`QParamSpecPPM/Spec.lean` now carries `frameRefusals`, the third member of the
+`refusals` / `callRefusals` pair — an AST walk, because a DROPPED `frameC` produces no event for
+`refusals` to count, exactly as a dropped call produces none.
+
+⚠⚠ **THE OLD PAIR REPORTED DJ CLEAN WHILE TWELVE CLIFFORDS WERE BEING DELETED.**  That is the
+whole finding in one line, and the two `#guard`s below are the before and after.
+
+⚠ `#guard`, not `theorem`: `eventsIn`, `callRefusals` and `frameRefusals` are all `partial def`s
+(the call arm recurses on a SUBSTITUTED body, which is not structural), so they are opaque to `rfl`
+and `decide` and can only be EVALUATED.  This is the idiom `Pins.lean` already uses for the same
+reason. -/
+
+def djEnv : FormalRV.Shor.Program.GateLang.VarEnv := [("n", 3), ("a", 5), ("dim", 8)]
+
+-- ⚠⚠ BEFORE: the two shipped counters saw NOTHING wrong.
+#guard (refusals (PPMSymN.eventsIn djQppm.gadgets djEnv [] 0 djQppm.prog)
+          + PPMSymN.callRefusals djQppm.gadgets djEnv [] djQppm.prog) == 0
+
+-- ★ AFTER: twelve Clifford frame updates, every one of them discarded by the lowering.
+#guard frameRefusals djQppm.gadgets djEnv [] djQppm.prog == 12
+
+-- ★★ so `refusalsAt` — which `specPPMCostOK` requires to be ZERO — now REFUSES to answer for DJ
+--    rather than pricing a program with its Cliffords deleted.
+#guard refusalsAt djQppm djEnv == 12
+
+-- ⚠ AND THE DETECTOR IS NOT JUST "COUNT EVERYTHING": a Pauli frame is CARRIED by the lowering and
+--   must NOT be counted as refused.  `01_primer`-style `frameP` nodes exist in DJ's program too
+--   (`when c[..]: frame X q[i]`), and they are not in the 12.
+#guard frameCs djQppm.prog == 9        -- 9 in the program body …
+#guard frameRefusals djQppm.gadgets djEnv [] djQppm.prog == 12   -- … plus 3 reached through the call
 
 end FormalRV.QParamSpecPPM.DJTransport
