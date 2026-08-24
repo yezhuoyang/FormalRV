@@ -115,10 +115,31 @@ a composite takes `F + k` and its sub-lemmas absorb the offset. Six composites h
 numerals first and had to be re-generalised — an `n`-statement caller puts its callees at `n`
 different depths and one numeral cannot serve them all.
 
-⚠ **`mmStep` / `mmConstGate` / `mmInPlace` remain open, now for ONE reason only**: `mmGadgets` is
-not `ccGadgets`, so a `ccCtrlModAddConst` lowering does not transfer for free — the same
-environment question `gidAdder_env_agrees_at17` settled for the Gidney side, and it is `rfl`-true
-only at a CONCRETE fuel.
+`mmStep` ✅ and `mmConstGate` ✅ are lowered (§4, §5 of `CorpusArithModMult.lean`), through
+`ccCtrlModAddConst_env_agrees_at19` — `mmGadgets` is not `ccGadgets`, and that bridge is `rfl`-true
+only at a CONCRETE fuel, exactly as `gidAdder_env_agrees_at17` was for Gidney.
+
+### ⚠⚠ `mmInPlace` IS BLOCKED BY A MISSING RAIL LEMMA, NOT BY EFFORT — **`elabAt` FUEL MONOTONICITY**
+
+`mmInPlace`'s three statements put its callees at `G-2`, `G-3`, `G-3`, so its two `mmConstGate`
+calls land at DIFFERENT depths and its `mmSwapAccMult` call at a third. Normally a composite is
+stated at `F + k` and absorbs the offset — **but this chain cannot be**:
+
+* `mmConstGate_lower` is pinned to fuel 22, because its cells must be at 20 for `mmStep_lower`;
+* `mmStep_lower` is pinned to 20, because `ccCtrlModAddConst_env_agrees_at19` is `rfl` only at 19;
+* `mmSwapAccMult_lower` is pinned to 5, because `mmSwapCell_lower` is a LEAF and needs a numeral.
+
+**So the `use`-boundary and every leaf are where symbolic fuel stops.** Duplicating each chain at
+each fuel (a bridge at 20, `mmStep` at 21, `mmConstGate` at 23, …) would work and is the wrong
+shape — it multiplies lemmas by call depth.
+
+★ **THE RIGHT FIX IS ONE RAIL LEMMA THAT DOES NOT EXIST YET**: `elabAt` is STABLE once the fuel
+suffices — extra fuel changes nothing after everything inlinable has been inlined. Something of the
+form *"if `elabAt f c` is call-free then `elabAt (f+n) c = elabAt f c`"*. Grepped for
+(`elab_mono` / `fuel_mono` / `elabAt_stable`): **nothing on the rail, nothing in `QParam/`,
+nothing in `Descent/`.** With it, every lowering could be stated at its MINIMAL fuel and lifted to
+whatever a caller needs, and the numeral-vs-`F+k` distinction would stop mattering at call sites.
+That is the next rail capability this port wants, and it is worth more than the remaining rows.
 
 ⚠ `x ≠ y` in `mmQubitSwap` is LOAD-BEARING: at `x = y` the three CNOTs are self-loops and the gate
 is not a swap at all — the same `CX(q,q)` degeneracy `gidLast` had at `i = 0`. And the loop's
