@@ -50,11 +50,11 @@ qparmspec_def maModAddConstReq from
 qparmspec_def maCtrlModAddConstReq from
   "FormalRV/Arithmetic/ModularAdder/gidney_modadd.prog" for "maCtrlModAddConst"
 
-/-- ⚠ ANTI-DRIFT: 28 = the file's own 13 gadgets plus the 15 it reads through
+/-- ⚠ ANTI-DRIFT: 30 = the file's own 15 gadgets plus the 15 it reads through
     `use ../Adder/gidney.prog`.  A gadget added on either side breaks the build here.
-    (It did, three times: `maModMultConst`, `maMultTargetSwap` and `maModMultInPlace` all landed
-    2026-08-24 and this line was the first thing to go red each time.) -/
-theorem maGadgets_count : maGadgets.length = 28 := rfl
+    (It has fired on every gadget added 2026-08-24 — `maModMultConst`, `maMultTargetSwap`,
+    `maModMultInPlace`, `maRegSwap`, `maRevRegSwap` — always as the first thing to go red.) -/
+theorem maGadgets_count : maGadgets.length = 30 := rfl
 
 theorem maModAddConstReq_present :
     (maModAddConstReq.assumes.isSome && maModAddConstReq.ensures.isSome) = true := rfl
@@ -1483,5 +1483,117 @@ theorem maModMultInPlaceG_middle_is_not_trivial (bits N a ainv : Nat) :
     maModMultInPlaceG bits N a ainv 2
       = Gate.seq (maModMultConstG bits N a 2)
           (Gate.seq (maMultTargetSwapG bits 2) (maModMultConstG bits N ((N - ainv) % N) 2)) := rfl
+
+/-! ## §15 THE OTHER TWO SWAP FAMILIES — `register_swap` and `reverse_register_swap`
+
+★ Both are `| 0 => Gate.I | k+1 => seq (aux k) (qubit_swap …)`, i.e. `ascGate` over a different wire
+map, and both cells are the LEGACY `qubit_swap` — so both pin at the TERM level, like §13 and unlike
+§12.  Completing the family named in `Gidney/Def.lean` Ticks 14 and 20.
+
+★★ THE ONE STRUCTURAL DIFFERENCE, and it decides the induction.  `register_swap`'s cell depends on
+`k` alone, so a plain induction on the trip count works.  `reverse_register_swap`'s cell is
+`offB + (n - 1 - k)` — it CLOSES OVER `n`, the very number the induction shrinks.  So its trip count
+must be generalised separately, exactly as §12's fold had to be because the shared flag closed over
+`multBits`.  Specialising first would make the hypothesis mention a REVERSAL LENGTH that changes
+each step, which is a different (and false) statement. -/
+
+def maRegSwapG (n offA offB : Nat) : Gate :=
+  ascGate (fun k => qubit_swap (offA + k) (offB + k)) n
+
+theorem maRegSwapG_eq (n offA offB : Nat) :
+    maRegSwapG n offA offB = register_swap n offA offB := by
+  show ascGate (fun k => qubit_swap (offA + k) (offB + k)) n = register_swap_aux offA offB n
+  induction n with
+  | zero => rfl
+  | succ m ih =>
+      show Gate.seq (ascGate (fun k => qubit_swap (offA + k) (offB + k)) m)
+              (qubit_swap (offA + m) (offB + m))
+            = Gate.seq (register_swap_aux offA offB m) (qubit_swap (offA + m) (offB + m))
+      rw [ih]
+
+theorem maRegSwap_lower (dim n offA offB : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt maGadgets [] 5 env
+        (Circ.call "maRegSwap" [GExpr.lit n, GExpr.lit offA, GExpr.lit offB]
+          MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (gateCom dim (maRegSwapG n offA offB)) := by
+  rw [FormalRV.QParam.elab_call_idM (genv := maGadgets) (aenv := []) (f := 4) (env := env)
+        (n := "maRegSwap") rfl
+        [GExpr.lit n, GExpr.lit offA, GExpr.lit offB] rfl]
+  show (FormalRV.QParam.unrollAsc
+          (fun k => FormalRV.QParam.elabAt maGadgets [] 3 (("k", 0+k) :: env)
+            (Circ.seq
+              (Circ.CX (GExpr.add (GExpr.lit offA) (GExpr.var "k"))
+                (GExpr.add (GExpr.lit offB) (GExpr.var "k")))
+              (Circ.seq
+                (Circ.CX (GExpr.add (GExpr.lit offB) (GExpr.var "k"))
+                  (GExpr.add (GExpr.lit offA) (GExpr.var "k")))
+                (Circ.CX (GExpr.add (GExpr.lit offA) (GExpr.var "k"))
+                  (GExpr.add (GExpr.lit offB) (GExpr.var "k"))))))
+          n).toBaseCom [] dim venv 0 = _
+  exact toBaseCom_unrollAsc_gate [] venv 0 _
+    (fun k => qubit_swap (offA + k) (offB + k))
+    (fun k => by
+      rw [Nat.zero_add]
+      exact congrArg some (by simp only [Nat.zero_add]; rfl)) n
+
+def maRevRegSwapG (n offA offB : Nat) : Gate :=
+  ascGate (fun k => qubit_swap (offA + k) (offB + (n - 1 - k))) n
+
+/-- ⚠ THE TRIP COUNT IS GENERALISED AWAY FROM `n`.  `n` stays fixed inside the cell — it is the
+    REVERSAL LENGTH — while `m` shrinks.  Collapsing the two would state something else. -/
+private theorem maRevRegSwapG_eq_aux (n offA offB : Nat) : ∀ m,
+    ascGate (fun k => qubit_swap (offA + k) (offB + (n - 1 - k))) m
+      = reverse_register_swap_aux n offA offB m := by
+  intro m
+  induction m with
+  | zero => rfl
+  | succ j ih =>
+      show Gate.seq (ascGate (fun k => qubit_swap (offA + k) (offB + (n - 1 - k))) j)
+              (qubit_swap (offA + j) (offB + (n - 1 - j)))
+            = Gate.seq (reverse_register_swap_aux n offA offB j)
+              (qubit_swap (offA + j) (offB + (n - 1 - j)))
+      rw [ih]
+
+theorem maRevRegSwapG_eq (n offA offB : Nat) :
+    maRevRegSwapG n offA offB = reverse_register_swap n offA offB :=
+  maRevRegSwapG_eq_aux n offA offB n
+
+theorem maRevRegSwap_lower (dim n offA offB : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt maGadgets [] 5 env
+        (Circ.call "maRevRegSwap" [GExpr.lit n, GExpr.lit offA, GExpr.lit offB]
+          MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (gateCom dim (maRevRegSwapG n offA offB)) := by
+  rw [FormalRV.QParam.elab_call_idM (genv := maGadgets) (aenv := []) (f := 4) (env := env)
+        (n := "maRevRegSwap") rfl
+        [GExpr.lit n, GExpr.lit offA, GExpr.lit offB] rfl]
+  show (FormalRV.QParam.unrollAsc
+          (fun k => FormalRV.QParam.elabAt maGadgets [] 3 (("k", 0+k) :: env)
+            (Circ.seq
+              (Circ.CX (GExpr.add (GExpr.lit offA) (GExpr.var "k"))
+                (GExpr.add (GExpr.lit offB)
+                  (GExpr.sub (GExpr.sub (GExpr.lit n) (GExpr.lit 1)) (GExpr.var "k"))))
+              (Circ.seq
+                (Circ.CX
+                  (GExpr.add (GExpr.lit offB)
+                    (GExpr.sub (GExpr.sub (GExpr.lit n) (GExpr.lit 1)) (GExpr.var "k")))
+                  (GExpr.add (GExpr.lit offA) (GExpr.var "k")))
+                (Circ.CX (GExpr.add (GExpr.lit offA) (GExpr.var "k"))
+                  (GExpr.add (GExpr.lit offB)
+                    (GExpr.sub (GExpr.sub (GExpr.lit n) (GExpr.lit 1)) (GExpr.var "k")))))))
+          n).toBaseCom [] dim venv 0 = _
+  exact toBaseCom_unrollAsc_gate [] venv 0 _
+    (fun k => qubit_swap (offA + k) (offB + (n - 1 - k)))
+    (fun k => by
+      rw [Nat.zero_add]
+      exact congrArg some (by simp only [Nat.zero_add]; rfl)) n
+
+/-- ⚠⚠ ANTI-VACUITY, AND IT IS LOAD-BEARING FOR THE *REVERSED* ONE.  At `n = 2` the two families
+    DIFFER — `maRegSwap` pairs `(10,20),(11,21)` while `maRevRegSwap` pairs `(10,21),(11,20)`.  A
+    witness at `n = 1` would make them EQUAL and prove nothing about the reversal. -/
+theorem maRegSwapG_and_reverse_differ :
+    maRegSwapG 2 10 20 = Gate.seq (Gate.seq Gate.I (qubit_swap 10 20)) (qubit_swap 11 21)
+    ∧ maRevRegSwapG 2 10 20 = Gate.seq (Gate.seq Gate.I (qubit_swap 10 21)) (qubit_swap 11 20)
+    ∧ maRegSwapG 2 10 20 ≠ maRevRegSwapG 2 10 20 := by
+  refine ⟨by decide, by decide, by decide⟩
 
 end FormalRV.QParamSpec.CorpusArithModularAdder

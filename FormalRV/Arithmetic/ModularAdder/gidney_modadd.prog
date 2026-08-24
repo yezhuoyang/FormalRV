@@ -112,3 +112,15 @@ gadget maModMultInPlace[q: max(3*bits + 6 + multBits, 3*multBits)](bits, N, a, a
   maModMultConst(bits, N, a, multBits) @ id()
   maMultTargetSwap(bits, multBits) @ id()
   maModMultConst(bits, N, (N - ainv) % N, multBits) @ id()
+
+gadget maRegSwap[q: max(offA + n, offB + n)](n, offA, offB):
+  for 0 ≤ k < n:
+    CX(offA + k, offB + k)
+    CX(offB + k, offA + k)
+    CX(offA + k, offB + k)
+
+gadget maRevRegSwap[q: max(offA + n, offB + n)](n, offA, offB):
+  for 0 ≤ k < n:
+    CX(offA + k, offB + (n - 1 - k))
+    CX(offB + (n - 1 - k), offA + k)
+    CX(offA + k, offB + (n - 1 - k))

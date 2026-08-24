@@ -70,6 +70,20 @@ legacy gate does*.
 | `maModMultConst` ✨ | `maModMultConst_lower` (fuel 30) | `maModMultConstG_applyNat` → **`modMultConstGate`** (:386) |
 | `maMultTargetSwap` ✨ | `maMultTargetSwap_lower` (fuel 5) | ★ **`maMultTargetSwapG_eq` → `mult_target_swap` (:513) — a TERM PIN, not a bridge** |
 | `maModMultInPlace` ✨ | `maModMultInPlace_lower` (fuel 33) | `maModMultInPlaceG_applyNat` → **`modMultInPlace`** (:528) |
+| `maRegSwap` ✨ | `maRegSwap_lower` (fuel 5) | ★ `maRegSwapG_eq` → `register_swap` (:486) — TERM PIN |
+| `maRevRegSwap` ✨ | `maRevRegSwap_lower` (fuel 5) | ★ `maRevRegSwapG_eq` → `reverse_register_swap` (:556) — TERM PIN |
+
+✨ **The swap family is now complete** — Ticks 14 and 20 of `Gidney/Def.lean`, all three maps. Each
+is `ascGate` over a different wire map with the LEGACY `qubit_swap` as its cell, so all three pin at
+the term level.
+
+★★ **ONE STRUCTURAL DIFFERENCE DECIDES THE INDUCTION.** `register_swap`'s cell depends on `k` alone,
+so a plain induction on the trip count works. `reverse_register_swap`'s cell is `offB + (n-1-k)` —
+it **closes over `n`, the very number the induction shrinks** — so its trip count has to be
+generalised separately, the same shape §12's fold needed because the shared flag closed over
+`multBits`. Collapsing the two would state a different (and false) theorem. ⚠ Its anti-vacuity
+witness is at `n = 2` on purpose: at `n = 1` the forward and reversed pairings COINCIDE, so a
+one-trip witness proves nothing about the reversal.
 
 ✨ **`maModMultInPlace` — the GIDNEY-layout in-place multiplier, all three stages owned by this
 file.** Multiply-accumulate by `a`, swap multiplier↔target, multiply-accumulate by `(N - ainv) % N`
@@ -573,8 +587,28 @@ comment* written by the author to describe the proof:
 
 ★ The pattern is systematic: **explaining a proof means naming the legacy def and naming a tactic in
 the same breath**, and `PIN_CTX` reads that as a pin. So the metric penalises exactly the
-documentation the repo asks for. All three were reworded; the ledger sits at PORT 164 /
-ALREADY-CARRIED 31 with DEMOTED 24, and `mult_target_swap`'s genuine pin is still uncounted.
+documentation the repo asks for. All three were reworded; `mult_target_swap`'s genuine pin is still
+uncounted.
+
+### ★★★ THE CLEANEST STATEMENT OF IT — two SIBLING theorems, opposite verdicts, same kind
+
+`maRegSwapG_eq` and `maRevRegSwapG_eq` (§15) are the same kind of theorem: a literal
+`corpusGate = legacyDef`. They differ in one respect — one proof is an induction, the other a
+one-line application — and that is what the ledger scores:
+
+```
+:1504   maRegSwapG    n offA offB = register_swap         n offA offB := by   →  DEMOTED
+:1558   maRevRegSwapG n offA offB = reverse_register_swap n offA offB :=      →  PINNED
+```
+
+**`:= by` versus `:=`.** Nothing about the mathematics differs; the tactic-mode proof simply cannot
+end its statement line in a bare `:=`. So the coverage verdict is decided by **proof style**.
+
+★ Left exactly as they are, and the asymmetry is the point. `reverse_register_swap`'s credit is the
+RIGHT verdict reached for the wrong reason — term mode is the natural way to write a one-line proof,
+nothing was distorted to obtain it, and removing it would make the ledger *more* wrong.
+`register_swap`'s non-credit is the WRONG verdict, and it was NOT manufactured away. **The instrument
+is reported, not tuned.**
 
 ## The honest coverage number
 
