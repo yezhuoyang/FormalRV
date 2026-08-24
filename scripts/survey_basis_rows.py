@@ -114,6 +114,9 @@ ALIAS = {
     # is instantiated once per file — so this entry RESOLVES rather than merely suppressing.  Keep
     # it: it is what keeps the two blocks distinct if either proof is ever removed.
     ("50_Shor.prog",   "nparH"):      "shNparH",
+    # `10_DJ.prog`'s block is `dj`; its Lean stem is `djC` (`dj` alone would collide with the
+    # dozens of `dj*` names `FormalRV/QParamSpec/DJ.lean` already owns).
+    ("10_DJ.prog",     "dj"):         "djC",
 }
 
 

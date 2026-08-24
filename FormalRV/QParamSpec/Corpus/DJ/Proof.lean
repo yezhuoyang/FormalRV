@@ -265,4 +265,127 @@ theorem djC_channel (dim : Nat) (env : VarEnv)
   subst hCe
   exact dj_channel_lowered dim env (djN env + 1) hn hnd (by omega) (by omega)
 
+/-! ## §6 ★★★★★★ `dj` MEETS ITS SPEC
+
+⚠ This is the `satisfiesWriter` branch, NOT a §14 driver (§3).  The `ensures` writer names two
+bands and the output state must be STABILISED by both: `|0⟩_q[0,n)` because the correction loop
+resets every data wire, and `|−⟩_q[n]` because the target never left that eigenspace. -/
+
+open FormalRV.QParamSpec.DJ Matrix in
+/-- a projector that supports `minusAt` supports its density. -/
+private theorem minusAt_outer_support {dim : Nat} (cw : Nat)
+    (P : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ) (f : Nat → Bool)
+    (h : P * minusAt dim cw f = minusAt dim cw f) :
+    P * (minusAt dim cw f * (minusAt dim cw f)ᴴ) = minusAt dim cw f * (minusAt dim cw f)ᴴ := by
+  rw [← Matrix.mul_assoc, h]
+
+open FormalRV.QParamSpec.DJ Matrix in
+/-- the `|−⟩` factor: `pmMat true` padded at the target IS `minusProj`. -/
+private theorem pmMat_pad_eq_minusProj (dim cw : Nat) :
+    pad_u dim cw (pmMat true) = minusProj cw dim := by
+  rw [minusProj_eq_pad]
+  simp [pmMat]
+
+open FormalRV.QParamSpec.DJ FormalRV.Framework.BaseCom Matrix in
+/-- ★★★★★★ **THE DEUTSCH–JOZSA PROGRAM MEETS ITS CORPUS SPEC**, ∀ `dim`, ∀ `n`, ∀ secret `a`.
+
+Every ingredient is borrowed: `djC_channel` for the state, `minusProj_minusAt` for the `|−⟩`
+factor, `proj_minusAt_eq` + `recBandAssign_input` for the reset data band, and
+`satisfiesWriter_of_support` for the one-sided ⟹ two-sided step. -/
+theorem djC_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) (env : VarEnv)
+    (hn : 0 < djN env) (hnd : djN env + 1 ≤ dim) (hfit : djN env + 1 + djN env ≤ dim)
+    (hNc : SExpr.evalF de F c (SExpr.var "n") = ((djN env : Nat) : ℂ))
+    (C : BaseCom dim)
+    (hC : (FormalRV.QParam.elabAt djGadgets [] 64 env djProgC).toBaseCom [] dim env 0 = some C) :
+    specTriple djCReq de F c dim C := by
+  have hnlt : djN env < dim := by omega
+  set g : Nat → Bool :=
+    recBandAssign (bandAssign (djA env) (fun _ => false) (djN env)) (djN env + 1) (djN env)
+    with hg
+  have hgz : ∀ j, j < djN env → g j = false := by
+    intro j hj
+    rw [hg]
+    exact recBandAssign_input _ _ (djN env) (by omega) j hj
+  have hpre : Ket.toVec de F c dim
+        (.w (.ketConst false (.range .q (.lit 0) ((SExpr.var "n").add (SExpr.lit 1)))))
+      = f_to_vec dim (fun _ => false) := by
+    rw [toVec_of_isBasis _ _ _ _ _ rfl]
+    congr 1
+    simp only [basisOf]
+    exact CorpusRail.foldl_setAt_false _ _ (fun _ => rfl)
+  have hwmin : Band.wires de F c (Band.one Space.q (SExpr.var "n")) = [djN env] := by
+    simp [Band.wires, valN_toN hNc]
+  have hwband : Band.wires de F c (Band.range Space.q (SExpr.lit 0) (SExpr.var "n"))
+      = List.range (djN env) := CorpusRail.wires_range_zero de F c _ _ hNc
+  unfold specTriple
+  rw [djC_binders]
+  -- ⚠ the residual `underBinders … []` is DEFINITIONALLY the body, but `rw` is syntactic and
+  -- cannot see through it (same trap as `CorpusPrimer.kickbackCX_correct`).
+  show satisfiesWriter de F c dim
+      ((Writer.ketConst false (Band.range Space.q (SExpr.lit 0) (SExpr.var "n"))).tensor
+        (Writer.ketMinus (Band.one Space.q (SExpr.var "n"))))
+      (c_eval C (Ket.toVec de F c dim
+          (Ket.w (Writer.ketConst false
+            (Band.range Space.q (SExpr.lit 0) ((SExpr.var "n").add (SExpr.lit 1)))))
+        * (Ket.toVec de F c dim
+            (Ket.w (Writer.ketConst false
+              (Band.range Space.q (SExpr.lit 0) ((SExpr.var "n").add (SExpr.lit 1))))))ᴴ))
+  rw [hpre,
+      show f_to_vec dim (fun _ => false) * (f_to_vec dim (fun _ => false))ᴴ
+        = FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.pureOf dim (fun _ => false) from rfl,
+      djC_channel dim env hn hnd hfit C hC]
+  refine satisfiesWriter_of_support de F c dim _ _ (outer_conjTranspose _) ?_
+  -- ★ THE `|−⟩` FACTOR, then the reset data band — the order `Writer.proj` multiplies them.
+  have hmin : (padBand dim (Band.wires de F c (Band.one Space.q (SExpr.var "n")))
+        (fun _ => pmMat true))
+        * (minusAt dim (djN env) g * (minusAt dim (djN env) g)ᴴ)
+      = minusAt dim (djN env) g * (minusAt dim (djN env) g)ᴴ := by
+    rw [hwmin]
+    refine padBand_support dim _ _ _ ?_
+    intro pq hpq
+    simp only [List.zipIdx, List.mem_cons, List.not_mem_nil, or_false] at hpq
+    subst hpq
+    refine minusAt_outer_support _ _ _ ?_
+    rw [pmMat_pad_eq_minusProj]
+    exact minusProj_minusAt dim (djN env) hnlt g
+  have hband : (bandProj dim
+        (Band.wires de F c (Band.range Space.q (SExpr.lit 0) (SExpr.var "n"))) (fun _ => false))
+        * (minusAt dim (djN env) g * (minusAt dim (djN env) g)ᴴ)
+      = minusAt dim (djN env) g * (minusAt dim (djN env) g)ᴴ := by
+    rw [bandProj_eq_padBand, hwband]
+    refine padBand_support dim _ _ _ ?_
+    intro pq hpq
+    obtain ⟨_, hlt, hget⟩ := List.mem_zipIdx hpq
+    simp only [List.length_range, Nat.zero_add] at hlt
+    simp only [List.getElem_range, Nat.sub_zero] at hget
+    refine minusAt_outer_support _ _ _ ?_
+    have hp1 : pq.1 = pq.2 := hget
+    rw [hp1]
+    have : pad_u dim pq.2 (BaseUCom.bool_to_matrix false)
+        = BaseUCom.proj pq.2 dim (g pq.2) := by rw [hgz pq.2 hlt]; rfl
+    rw [this]
+    exact proj_minusAt_eq dim pq.2 (djN env) (by omega) (by omega) g
+  simp only [Writer.proj]
+  rw [Matrix.mul_assoc, hmin]
+  exact hband
+
+open FormalRV.QParamSpec.DJ in
+/-- ⚠⚠ **THE ANTI-VACUITY WITNESS.**  `djC_correct` takes five hypotheses AND a lowering; all six
+    are inhabited at `n = 1`, `a = 1`, `dim = 3` (the smallest `dim` its own `hfit` admits).  The
+    lowering is not assumed — `djProgC_lower` supplies it, so the row is a theorem about a REAL
+    circuit (`tobaseCom-refuses-call-transport-vacuous` is the shape this rules out).
+
+    ⚠ The secret is `1`, not `0`: at `a = 0` the oracle is all-`cskip` and the row would hold for
+    the trivial reason. -/
+theorem djC_row_is_satisfiable (de : DefEnv) (F : Nat) :
+    ∃ C : BaseCom 3, specTriple djCReq de F { vars := [("n", ((1 : Nat) : ℂ))] } 3 C := by
+  refine ⟨_, djC_correct de F _ 3 [("n", 1), ("a", 1)] ?_ ?_ ?_ ?_ _ (djProgC_lower _)⟩
+  · show 0 < 1; omega
+  · show 1 + 1 ≤ 3; omega
+  · show 1 + 1 + 1 ≤ 3; omega
+  · have hd1 : djN [("n", 1), ("a", 1)] = 1 := rfl
+    rw [hd1]
+    refine valN_var _ _ _ _ _ ?_
+    simp [Ctx.lookupVar]
+
 end FormalRV.QParamSpec.CorpusDJ
