@@ -246,7 +246,14 @@ Run the survey for the live list. The remaining blocks fail `basis-reachable` be
 
 3. **`20_Grover`** — needs `mcz`, and ⚠ `mcz` has **no matrix semantics** yet (memory
    `mcz-has-no-matrix-semantics-blocks-two-obligations`). That is a real gap, not effort.
-4. **The remaining Σ rows** — `hLayerCollapsed`, `groverDiffusion`, `qftInv`, `gadgetPaper`.
+4. **`hLayerCollapsed` — CIRCUIT HALF DONE (Primer §12), state match left.** `n` `H`s on ONE wire
+   (`hLayer_body` is `rfl`: the gate is `H(base)`, not `H(base+i)` — the loop binder does not reach
+   it). Rail §14e `c_eval_hRepeat` gives the conjugation: `I` at even `n`, `H` at odd `n`, which is
+   `H² = I` and nothing else. What is left is the STATE match — `toVec` of the two-term Σ against
+   `H|v⟩`, through `hIter`'s define (NON-recursive, so no fuel bound, unlike `djF`).
+   `specTriple_of_conjugation` applies; there is no measurement in this one.
+
+5. **The other Σ rows** — `groverDiffusion`, `qftInv`, `gadgetPaper`.
    ⚠ These are NOT `nparH` again. `nparH`'s Σ is a UNIFORM superposition over a band, and §14d
    maps it straight onto `Ex1.uniformBand`. These carry a RELATIVE phase inside the Σ, which —
    unlike a global one — the density genuinely DOES see (§4.1), so `toVec_outer_phase_blind` gives
@@ -254,7 +261,7 @@ Run the survey for the live list. The remaining blocks fail `basis-reachable` be
    §14d) and §8b's `valN_sum` (still no consumer) are the arms.
    `gadgetPaper` is the one whose `assumes` and `ensures` are IDENTICAL — a frame condition, not a
    state change, so it may well be the cheapest of the four.
-5. `grover_S_parsed` is still the one obligation in the tree STATED but not PROVED (needs
+6. `grover_S_parsed` is still the one obligation in the tree STATED but not PROVED (needs
    de Moivre).
 
 ---
