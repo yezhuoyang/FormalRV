@@ -780,4 +780,74 @@ def ccCtrlModAddConstG (bits B N C ctl flag : Nat) : Gate :=
         (Gate.seq (sqir_conditionalSubConstGate bits B N flag)
           (Gate.seq (ccCtrlCompareConstG bits B C ctl flag) (Gate.CX ctl flag))))
 
+/-- ★★★★★★ **THE PARSE OF `ccCtrlModAddConst`, GUARD AND ALL.**
+
+⚠⚠ **THE SOURCE READS `if not cst = 0:` AND THE PARSE IS `GPred.isZero` WITH THE BRANCHES
+SWAPPED** — `Circ.ite (GPred.isZero (var "cst")) Circ.skip <body>`.  `GPred` has only THREE
+constructors (`testBit`, `isZero`, `nonzero`, `GateLang.lean:169`): there is no `not` and no `eq`
+in the predicate language, so the parser normalises the negation into the branch ORDER.  I guessed
+`GPred.nonzero` from the source text and was WRONG; reading the parse is what settled it.  ★ The
+gate below is unaffected — `if C = 0 then Gate.I else …` is what both spellings mean — but a proof
+written against the guessed predicate does not even elaborate.
+
+⚠ **THE FUEL MUST BE `F + 19`, NOT THE NUMERAL 19.**  `elab_ite` is stated at `?f + 1`, and a
+numeral literal does not MATCH that pattern syntactically (`19` is `OfNat.ofNat 19`, not `18 + 1`),
+so `rw [elab_ite]` reports "did not find an occurrence" on an otherwise correct goal.  With `F+19`
+the body sits at `F+18 = (F+17)+1` and the rewrite fires.
+
+★ FUEL: call 1 + guard 1 ⇒ the branch body starts at `F+17`, putting the five statements at
+`F+16, F+15, F+14, F+13, F+13` — exactly what `ccCondAdd`(F+12), `ccCompareConst`(F+12),
+`ccCondSub`(F+13) and `ccCtrlCompareConst`(F+13) want once each picks its own offset. -/
+theorem ccCtrlModAddConst_lower (dim bits B N C ctl flag F : Nat)
+    (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt ccGadgets [] (F+19) env
+        (Circ.call "ccCtrlModAddConst"
+          [GExpr.lit bits, GExpr.lit B, GExpr.lit N, GExpr.lit C, GExpr.lit ctl, GExpr.lit flag]
+          MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (gateCom dim (ccCtrlModAddConstG bits B N C ctl flag)) := by
+  rw [FormalRV.QParam.elab_call_idM (genv := ccGadgets) (aenv := []) (f := F+18) (env := env)
+        (n := "ccCtrlModAddConst") rfl
+        [GExpr.lit bits, GExpr.lit B, GExpr.lit N, GExpr.lit C, GExpr.lit ctl,
+         GExpr.lit flag] rfl]
+  -- ⚠⚠ `elab_ite` CANNOT FIRE ON THE RAW GOAL: after `elab_call_idM` the body is still wrapped in
+  --   `Circ.substE`, so its head is not syntactically a `Circ.ite` and `rw` reports "did not find
+  --   an occurrence".  This `show` performs the substitution — and writing it out IS the statement
+  --   that the parse is what the source reads as, which is the whole point of the port.
+  show (FormalRV.QParam.elabAt ccGadgets [] (F+18) env
+      (Circ.ite (GPred.isZero (GExpr.lit C)) Circ.skip
+        (Circ.seq
+          (Circ.call "ccCondAdd"
+            [GExpr.lit bits, GExpr.lit B, GExpr.lit C, GExpr.lit ctl] MapExpr.idM)
+          (Circ.seq
+            (Circ.call "ccCompareConst"
+              [GExpr.lit bits, GExpr.lit B, GExpr.lit N, GExpr.lit flag] MapExpr.idM)
+            (Circ.seq
+              (Circ.call "ccCondSub"
+                [GExpr.lit bits, GExpr.lit B, GExpr.lit N, GExpr.lit flag] MapExpr.idM)
+              (Circ.seq
+                (Circ.call "ccCtrlCompareConst"
+                  [GExpr.lit bits, GExpr.lit B, GExpr.lit C, GExpr.lit ctl, GExpr.lit flag]
+                  MapExpr.idM)
+                (Circ.CX (GExpr.lit ctl) (GExpr.lit flag)))))))).toBaseCom [] dim venv 0 = _
+  unfold ccCtrlModAddConstG
+  by_cases hc : C = 0
+  · -- GUARD TRUE ⇒ the THEN branch, which is `Circ.skip`; `gateCom dim Gate.I` IS `Com.cskip`.
+    have hp : (GPred.isZero (GExpr.lit C)).eval env [] = true := by
+      simp [GPred.eval, GExpr.eval, hc]
+    rw [if_pos hc, FormalRV.QParam.elab_ite, hp]
+    rfl
+  · -- GUARD FALSE ⇒ the ELSE branch: four composites and a `CX`.
+    have hp : (GPred.isZero (GExpr.lit C)).eval env [] = false := by
+      simp [GPred.eval, GExpr.eval, hc]
+    rw [if_neg hc, FormalRV.QParam.elab_ite, hp]
+    exact toBaseCom_seq [] venv 0 _ _ _ _
+      (ccCondAdd_lower dim bits B C ctl (F+4) env venv)
+      (toBaseCom_seq [] venv 0 _ _ _ _
+        (ccCompareConst_lower dim bits B N flag (F+3) env venv)
+        (toBaseCom_seq [] venv 0 _ _ _ _
+          (ccCondSub_lower dim bits B N flag (F+1) env venv)
+          (toBaseCom_seq [] venv 0 _ _ _ _
+            (ccCtrlCompareConst_lower dim bits B C ctl flag F env venv)
+            (congrArg some (by simp only [Nat.zero_add]; rfl)))))
+
 end FormalRV.QParamSpec.CorpusArithCuccaro
