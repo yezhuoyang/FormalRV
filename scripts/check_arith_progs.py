@@ -33,8 +33,20 @@ ARITH = os.path.join(ROOT, "FormalRV", "Arithmetic")
 
 
 def progs():
+    """every `.prog` under FormalRV/Arithmetic/, EXCEPT other sessions' scratch trees.
+
+    ⚠⚠ `_scratch_*` DIRECTORIES ARE TRANSIENT AND THEY RACE THIS SCRIPT.  Sessions working on a
+    lane drop a scratch copy of a `.prog` under `FormalRV/Arithmetic/_scratch_<topic>/`, work on
+    it, and delete it.  Measured 2026-08-24: the walk enumerated
+    `_scratch_cuccaro-boundedreduce/cuccaro.prog`, the directory vanished before `lake env lean`
+    ran, and the check failed with `no such .prog file` — a RED gate caused by nothing in the
+    repository.  They also inflate every count: the spec-gap counter read `gap=9` off a scratch
+    copy of a file whose real gap was 7.
+    ★ Excluding them is not hiding work — a scratch copy is by construction a duplicate of a file
+    already in the list, so nothing it contains goes unchecked."""
     out = []
-    for dp, _, fs in os.walk(ARITH):
+    for dp, dirs, fs in os.walk(ARITH):
+        dirs[:] = [d for d in dirs if not d.startswith("_scratch")]
         for f in sorted(fs):
             if f.endswith(".prog"):
                 out.append(os.path.relpath(os.path.join(dp, f), ROOT).replace(os.sep, "/"))
