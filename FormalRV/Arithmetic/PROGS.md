@@ -69,6 +69,18 @@ legacy gate does*.
 | `maCtrlModAddConst` | `maCtrlModAddConst_lower` | `maCtrlModAddConstG_applyNat` → `controlledModAddConstGate` (:343) |
 | `maModMultConst` ✨ | `maModMultConst_lower` (fuel 30) | `maModMultConstG_applyNat` → **`modMultConstGate`** (:386) |
 | `maMultTargetSwap` ✨ | `maMultTargetSwap_lower` (fuel 5) | ★ **`maMultTargetSwapG_eq` → `mult_target_swap` (:513) — a TERM PIN, not a bridge** |
+| `maModMultInPlace` ✨ | `maModMultInPlace_lower` (fuel 33) | `maModMultInPlaceG_applyNat` → **`modMultInPlace`** (:528) |
+
+✨ **`maModMultInPlace` — the GIDNEY-layout in-place multiplier, all three stages owned by this
+file.** Multiply-accumulate by `a`, swap multiplier↔target, multiply-accumulate by `(N - ainv) % N`
+— which undoes the target because `a·ainv ≡ 1 (mod N)`.
+
+★★ **It is the SECOND independent use of `Elab.lean` §7b, on a different layout.** Outer 33 ⇒ s₁ at
+31, s₂/s₃ at 30 — so the two `maModMultConst` calls again land at DIFFERENT depths, the exact wall
+that blocked `mmInPlace` on the Cuccaro side, while their lowering is pinned to 30 and the swap's to
+5. Both lift through `elab_ge_of_groundAfter`, whose side condition is `rfl` at symbolic `bits`,
+`N`, `a`, `multBits`. ⚠ Stages 1 and 3 bridge at `applyNat`; stage 2 is a term pin — so the
+composition mixes both kinds, which is exactly what §6c predicts a real chain looks like.
 
 ✨ **NEW 2026-08-24 — the multiplier, and the first row written after `Elab.lean` §7b.** An
 ascending fold of `maCtrlModAddConst` over the multiplier register: constant `(a * 2^k) % N`,
@@ -546,6 +558,23 @@ truth by at least one genuine pin: `mult_target_swap` IS carried.**
 ★ THE SHAPE OF THE FIX (owner's call): score a DECLARATION, not a line — a legacy name occurring in
 the *statement* of a theorem whose other side is a corpus gate is a pin, wherever the line breaks
 fall; a name occurring in a comment is never one.
+
+### ⚠⚠ HOW OFTEN IT FIRES: **three false credits in three consecutive rows**, all from prose
+
+Not a corner case. Landing `maModMultConst`, `maMultTargetSwap` and `maModMultInPlace` back to back
+produced a false `ALREADY-CARRIED` **every time**, and every time the culprit was an *explanatory
+comment* written by the author to describe the proof:
+
+| row | legacy def falsely credited | the line that did it |
+|---|---|---|
+| `maModMultConst` | `modMultConstGate` | a docstring saying no `gateCom` equality exists |
+| `maMultTargetSwap` | `mult_target_swap_aux` | *"…so the induction step is `rfl` once…"* |
+| `maModMultInPlace` | `modMultInPlace` | *"…which `rw`'s closing `rfl` will not do…"* |
+
+★ The pattern is systematic: **explaining a proof means naming the legacy def and naming a tactic in
+the same breath**, and `PIN_CTX` reads that as a pin. So the metric penalises exactly the
+documentation the repo asks for. All three were reworded; the ledger sits at PORT 164 /
+ALREADY-CARRIED 31 with DEMOTED 24, and `mult_target_swap`'s genuine pin is still uncounted.
 
 ## The honest coverage number
 

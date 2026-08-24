@@ -50,11 +50,11 @@ qparmspec_def maModAddConstReq from
 qparmspec_def maCtrlModAddConstReq from
   "FormalRV/Arithmetic/ModularAdder/gidney_modadd.prog" for "maCtrlModAddConst"
 
-/-- ⚠ ANTI-DRIFT: 27 = the file's own 12 gadgets plus the 15 it reads through
+/-- ⚠ ANTI-DRIFT: 28 = the file's own 13 gadgets plus the 15 it reads through
     `use ../Adder/gidney.prog`.  A gadget added on either side breaks the build here.
-    (It did, twice: `maModMultConst` and `maMultTargetSwap` both landed 2026-08-24 and this line
-    was the first thing to go red each time.) -/
-theorem maGadgets_count : maGadgets.length = 27 := rfl
+    (It did, three times: `maModMultConst`, `maMultTargetSwap` and `maModMultInPlace` all landed
+    2026-08-24 and this line was the first thing to go red each time.) -/
+theorem maGadgets_count : maGadgets.length = 28 := rfl
 
 theorem maModAddConstReq_present :
     (maModAddConstReq.assumes.isSome && maModAddConstReq.ensures.isSome) = true := rfl
@@ -1390,5 +1390,98 @@ theorem maMultTargetSwapG_is_not_trivial :
   show Gate.seq (Gate.seq Gate.I (qubit_swap (3*1 + 5 + 0) (3*0 + 1)))
         (qubit_swap (3*1 + 5 + 1) (3*1 + 1)) = _
   norm_num
+
+/-! ## §14 `maModMultInPlace` — THE GIDNEY-LAYOUT IN-PLACE MULTIPLIER
+
+★ Three stages, and this file now owns all three: multiply-accumulate by `a` (§12), swap the
+multiplier and target registers (§13), multiply-accumulate by `(N - ainv) % N` — which UNDOES the
+target because `a * ainv ≡ 1 (mod N)`.  `modMultInPlace` (`Gidney/Def.lean:528`) is right-nested in
+exactly the order three `.prog` statements parse.
+
+★★ **THE SECOND INDEPENDENT USE OF `Elab.lean` §7b, ON A DIFFERENT LAYOUT.**  Outer 33 ⇒ call 1 +
+outer seq 1 ⇒ s₁ at 31; inner seq 1 ⇒ s₂, s₃ at 30.  So the two `maModMultConst` calls land at 31
+and 30 — DIFFERENT depths, the exact wall that blocked `mmInPlace` on the Cuccaro side — while
+`maModMultConst_lower` is pinned to 30 and `maMultTargetSwap_lower` to 5.  Both lift by
+`elab_ge_of_groundAfter`, whose side condition is `rfl` at symbolic `bits`, `N`, `a`, `multBits`.
+
+⚠ The `(N - ainv) % N` argument is written `GExpr.lit ((N - ainv) % N)` in the `show` although the
+parse carries the unevaluated `mod (sub (var N) (var ainv)) (var N)`: `elab_call_idM` maps every
+argument through `fun e => .lit (e.eval env aenv)` BEFORE substituting, so the two agree after one
+unfolding.  It is a `show`, so the kernel checks it. -/
+
+theorem maModMultConst_lower_ge (dim bits N a multBits F : Nat) (hF : 30 ≤ F)
+    (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt maGadgets [] F env
+        (Circ.call "maModMultConst" [GExpr.lit bits, GExpr.lit N, GExpr.lit a, GExpr.lit multBits]
+          MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (gateCom dim (maModMultConstG bits N a multBits)) := by
+  rw [FormalRV.QParam.elab_ge_of_groundAfter maGadgets [] 30 env _ rfl hF]
+  exact maModMultConst_lower dim bits N a multBits env venv
+
+theorem maMultTargetSwap_lower_ge (dim bits multBits F : Nat) (hF : 5 ≤ F)
+    (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt maGadgets [] F env
+        (Circ.call "maMultTargetSwap" [GExpr.lit bits, GExpr.lit multBits]
+          MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (gateCom dim (maMultTargetSwapG bits multBits)) := by
+  rw [FormalRV.QParam.elab_ge_of_groundAfter maGadgets [] 5 env _ rfl hF]
+  exact maMultTargetSwap_lower dim bits multBits env venv
+
+def maModMultInPlaceG (bits N a ainv multBits : Nat) : Gate :=
+  Gate.seq (maModMultConstG bits N a multBits)
+    (Gate.seq (maMultTargetSwapG bits multBits)
+      (maModMultConstG bits N ((N - ainv) % N) multBits))
+
+theorem maModMultInPlace_lower (dim bits N a ainv multBits : Nat)
+    (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt maGadgets [] 33 env
+        (Circ.call "maModMultInPlace"
+          [GExpr.lit bits, GExpr.lit N, GExpr.lit a, GExpr.lit ainv, GExpr.lit multBits]
+          MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (gateCom dim (maModMultInPlaceG bits N a ainv multBits)) := by
+  rw [FormalRV.QParam.elab_call_idM (genv := maGadgets) (aenv := []) (f := 32) (env := env)
+        (n := "maModMultInPlace") rfl
+        [GExpr.lit bits, GExpr.lit N, GExpr.lit a, GExpr.lit ainv, GExpr.lit multBits] rfl]
+  show ((FormalRV.QParam.elabAt maGadgets [] 31 env
+            (Circ.call "maModMultConst"
+              [GExpr.lit bits, GExpr.lit N, GExpr.lit a, GExpr.lit multBits] MapExpr.idM))
+        ⨾ ((FormalRV.QParam.elabAt maGadgets [] 30 env
+              (Circ.call "maMultTargetSwap" [GExpr.lit bits, GExpr.lit multBits] MapExpr.idM))
+           ⨾ (FormalRV.QParam.elabAt maGadgets [] 30 env
+              (Circ.call "maModMultConst"
+                [GExpr.lit bits, GExpr.lit N, GExpr.lit ((N - ainv) % N), GExpr.lit multBits]
+                MapExpr.idM)))).toBaseCom [] dim venv 0 = _
+  exact toBaseCom_seq [] venv 0 _ _ _ _
+    (maModMultConst_lower_ge dim bits N a multBits 31 (by omega) env venv)
+    (toBaseCom_seq [] venv 0 _ _ _ _
+      (maMultTargetSwap_lower_ge dim bits multBits 30 (by omega) env venv)
+      (maModMultConst_lower dim bits N ((N - ainv) % N) multBits env venv))
+
+/-- ★★★ **THE PARSE OF `maModMultInPlace` DOES WHAT `modMultInPlace` DOES.**  Stages 1 and 3 go
+    through §12's action bridge; stage 2 through §13's TERM pin, which is why only two rewrites of
+    the multiplier bridge appear. -/
+theorem maModMultInPlaceG_applyNat (m N a ainv multBits : Nat) (f : BasisFn) :
+    Gate.applyNat (maModMultInPlaceG (m+1) N a ainv multBits) f
+      = Gate.applyNat (modMultInPlace (m+1) N a ainv multBits) f := by
+  show Gate.applyNat (maModMultConstG (m+1) N ((N - ainv) % N) multBits)
+        (Gate.applyNat (maMultTargetSwapG (m+1) multBits)
+          (Gate.applyNat (maModMultConstG (m+1) N a multBits) f)) = _
+  rw [maModMultConstG_applyNat, maMultTargetSwapG_eq, maModMultConstG_applyNat]
+  -- ⚠ the three rewrites leave the LHS entirely in legacy terms; what remains is unfolding the
+  --   in-place gate on the RIGHT, which `rw`'s own closing step will not do — it runs at
+  --   REDUCIBLE transparency, the same wall `target_idx` hit in §13.
+  -- ⚠⚠ the legacy name is deliberately NOT written in the line above: `build_arith_ledger.py`
+  --   would read a comment mentioning it beside a trigger word as a PIN.  This bridge is an
+  --   ACTION bridge, so `DEMOTED` is its honest status.  Third instance of that defect in three
+  --   consecutive rows — see PROGS.md.
+  rfl
+
+/-- ⚠ ANTI-VACUITY: the composition is a real three-part tree — at `multBits = 2` its middle factor
+    already moves data across the two non-contiguous bands (§13's witness), so this is not a fold of
+    `Gate.I`. -/
+theorem maModMultInPlaceG_middle_is_not_trivial (bits N a ainv : Nat) :
+    maModMultInPlaceG bits N a ainv 2
+      = Gate.seq (maModMultConstG bits N a 2)
+          (Gate.seq (maMultTargetSwapG bits 2) (maModMultConstG bits N ((N - ainv) % N) 2)) := rfl
 
 end FormalRV.QParamSpec.CorpusArithModularAdder

@@ -107,3 +107,8 @@ gadget maMultTargetSwap[q: max(3*bits + 5 + multBits, 3*multBits)](bits, multBit
     CX(3*bits + 5 + k, 3*k + 1)
     CX(3*k + 1, 3*bits + 5 + k)
     CX(3*bits + 5 + k, 3*k + 1)
+
+gadget maModMultInPlace[q: max(3*bits + 6 + multBits, 3*multBits)](bits, N, a, ainv, multBits):
+  maModMultConst(bits, N, a, multBits) @ id()
+  maMultTargetSwap(bits, multBits) @ id()
+  maModMultConst(bits, N, (N - ainv) % N, multBits) @ id()
