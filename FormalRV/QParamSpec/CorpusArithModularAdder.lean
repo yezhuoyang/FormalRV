@@ -599,43 +599,21 @@ row writes `ketConst false` there, because the modular adder starts from a ZEROE
 `basisOf` sends those down different arms — a `foldl setAt` versus a `writeBits` — so they are NOT
 definitionally equal even though both denote all-zero.  The read case below is a `foldl` case. -/
 
-theorem maModAddConst_basisOf (de : DefEnv) (F : Nat) (c : Ctx) (bits x : Nat)
+/-- ★★★★★★ **THE REGISTER, ALONE** — the three strided bands, WITHOUT any ancilla factor.
+
+★ EXTRACTED so that `maModAddConst` and `maCtrlModAddConst` SHARE it.  Both rows tensor extra
+one-wire factors on top of this same register; keeping the case analysis here means the tiling
+argument is written ONCE.  §11b then peels whatever each row adds. -/
+theorem maRegister_basisOf (de : DefEnv) (F : Nat) (c : Ctx) (bits x : Nat)
     (hb : SExpr.evalF de F c (SExpr.var "bits") = (bits : ℂ))
     (hx : SExpr.evalF de F c (SExpr.var "x") = (x : ℂ)) :
     basisOf de F c
-        (Writer.tensor (Writer.tensor (Writer.tensor
+        (Writer.tensor (Writer.tensor
           (Writer.ketConst false maReadBand)
           (Writer.ketE (.var "x") maTargetBand))
-          (Writer.ketConst false maCarryBand))
-          (Writer.ketConst false maFlagBand)) (fun _ => false)
+          (Writer.ketConst false maCarryBand)) (fun _ => false)
       = adder_input_F (bits + 1) 0 x := by
-  -- (1) PEEL THE FLAG — §11b.  Its one wire is above everything the three bands touch.
-  rw [basisOf_tensor_ketConst_of_agrees de F c _ false maFlagBand _ ?hflag]
-  case hflag =>
-    intro w hw
-    rw [wires_ma_flag de F c bits hb] at hw
-    have hwv : w = 3*bits + 5 := by simpa using hw
-    subst hwv
-    show basisOf de F c (Writer.ketConst false maCarryBand)
-      (basisOf de F c (Writer.ketE (.var "x") maTargetBand)
-        (basisOf de F c (Writer.ketConst false maReadBand) (fun _ => false))) _ = false
-    rw [show basisOf de F c (Writer.ketConst false maCarryBand) _
-          = (Band.wires de F c maCarryBand).foldl (fun g w => setAt g w false) _ from rfl,
-        wires_ma_carry de F c bits hb,
-        foldl_setAtC_notMem false _ _ _ (fun q hq hqw => by
-          obtain ⟨j, hj, rfl⟩ := (mem_strideWires_iff 2 3 (bits+1) q).mp hq; omega),
-        show basisOf de F c (Writer.ketE (.var "x") maTargetBand) _
-          = writeBits (Band.wires de F c maTargetBand) (toN (SExpr.evalF de F c (.var "x"))) _
-          from rfl,
-        wires_ma_target de F c bits hb,
-        writeBits_stride_off 1 3 _ (bits+1) _ _ (fun i hi hiw => by omega),
-        show basisOf de F c (Writer.ketConst false maReadBand) (fun _ => false)
-          = (Band.wires de F c maReadBand).foldl (fun g w => setAt g w false) (fun _ => false)
-          from rfl,
-        wires_ma_read de F c bits hb,
-        foldl_setAtC_notMem false _ _ _ (fun q hq hqw => by
-          obtain ⟨j, hj, rfl⟩ := (mem_strideWires_iff 0 3 (bits+1) q).mp hq; omega)]
-  -- (2) THE THREE REGISTER BANDS, outermost first: carry, then target, then read.
+  -- THE THREE REGISTER BANDS, outermost first: carry, then target, then read.
   simp only [basisOf, wires_ma_read de F c bits hb, wires_ma_target de F c bits hb,
              wires_ma_carry de F c bits hb, valN_toN hx]
   funext w
@@ -692,6 +670,52 @@ theorem maModAddConst_basisOf (de : DefEnv) (F : Nat) (c : Ctx) (bits x : Nat)
         · rw [h, decide_eq_false hw]; rfl
         · rw [h, decide_eq_false hw]; rfl
         · rw [h]
+
+/-- ★ **THE ENCODING IS `false` ABOVE THE REGISTER.**  Every wire at or past `3*(bits+1)` reads
+    `false`, which is what lets §11b peel ANY ancilla factor a row tensors on.  Stated on
+    `adder_input_F` — the `basisOf` form is one rewrite away and BOTH are used below. -/
+theorem adder_input_F_false_above (bits x w : Nat) (hw : 3*bits + 3 ≤ w) :
+    adder_input_F (bits + 1) 0 x w = false := by
+  have hdiv : ¬ (w / 3 < bits + 1) := by omega
+  show (match w % 3 with
+        | 0 => decide (w/3 < bits+1) && Nat.testBit 0 (w/3)
+        | 1 => decide (w/3 < bits+1) && Nat.testBit x (w/3)
+        | _ => false) = false
+  rcases (by omega : w % 3 = 0 ∨ w % 3 = 1 ∨ w % 3 = 2) with h | h | h
+  · rw [h, decide_eq_false hdiv]; rfl
+  · rw [h, decide_eq_false hdiv]; rfl
+  · rw [h]
+
+theorem maRegister_false_above (de : DefEnv) (F : Nat) (c : Ctx) (bits x w : Nat)
+    (hb : SExpr.evalF de F c (SExpr.var "bits") = (bits : ℂ))
+    (hx : SExpr.evalF de F c (SExpr.var "x") = (x : ℂ)) (hw : 3*bits + 3 ≤ w) :
+    basisOf de F c
+        (Writer.tensor (Writer.tensor
+          (Writer.ketConst false maReadBand)
+          (Writer.ketE (.var "x") maTargetBand))
+          (Writer.ketConst false maCarryBand)) (fun _ => false) w = false := by
+  rw [maRegister_basisOf de F c bits x hb hx]
+  exact adder_input_F_false_above bits x w hw
+
+/-- ★★★★★★ the four-band writer of `maModAddConst` — the register plus its clean flag. -/
+theorem maModAddConst_basisOf (de : DefEnv) (F : Nat) (c : Ctx) (bits x : Nat)
+    (hb : SExpr.evalF de F c (SExpr.var "bits") = (bits : ℂ))
+    (hx : SExpr.evalF de F c (SExpr.var "x") = (x : ℂ)) :
+    basisOf de F c
+        (Writer.tensor (Writer.tensor (Writer.tensor
+          (Writer.ketConst false maReadBand)
+          (Writer.ketE (.var "x") maTargetBand))
+          (Writer.ketConst false maCarryBand))
+          (Writer.ketConst false maFlagBand)) (fun _ => false)
+      = adder_input_F (bits + 1) 0 x := by
+  -- ★ §11b peels the flag in ONE line now that `maRegister_false_above` exists — this proof was
+  --   twenty lines of `foldl`/`writeBits` bookkeeping before the register lemma was extracted.
+  rw [basisOf_tensor_ketConst_of_agrees de F c _ false maFlagBand _ (fun w hw => by
+        rw [wires_ma_flag de F c bits hb] at hw
+        have : w = 3*bits + 5 := by simpa using hw
+        subst this
+        exact maRegister_false_above de F c bits x _ hb hx (by omega))]
+  exact maRegister_basisOf de F c bits x hb hx
 
 /-! ## §12 ★★★★★★ **THE ROW** — `maModAddConst` MEETS ITS SPEC
 
@@ -909,5 +933,70 @@ theorem maCtrlModAddConstG_wt (dim bits N cst ctl flag : Nat) (hb1 : 1 ≤ bits)
          ⟨by omega, by omega, by omega, by omega, by omega, by omega⟩,
          ⟨by omega, by omega, by omega⟩,
          maCondAddG_wt dim (bits+1) cst ctl (by omega) (by omega) (by omega) hneC⟩
+
+/-! ## §14 THE CONTROLLED ROW'S BANDS — ⚠ its ancillas are VARIABLES, not `3*bits + 5`
+
+`maModAddConst` names its flag by an EXPRESSION (`3*bits + 5`, the internal wire); `maCtrlModAddConst`
+takes `ctl` and `flag` as PARAMETERS and names them by `.var`.  Same shape, different terms, so the
+band abbreviations do not carry over. -/
+
+abbrev maCtlBand : Band := Band.one Space.q (SExpr.var "ctl")
+abbrev maCtlFlagBand : Band := Band.one Space.q (SExpr.var "flag")
+
+theorem wires_ma_ctl (de : DefEnv) (F : Nat) (c : Ctx) (ctl : Nat)
+    (h : SExpr.evalF de F c (SExpr.var "ctl") = (ctl : ℂ)) :
+    Band.wires de F c maCtlBand = [ctl] := wires_one_q de F c _ ctl h
+
+theorem wires_ma_ctlflag (de : DefEnv) (F : Nat) (c : Ctx) (flag : Nat)
+    (h : SExpr.evalF de F c (SExpr.var "flag") = (flag : ℂ)) :
+    Band.wires de F c maCtlFlagBand = [flag] := wires_one_q de F c _ flag h
+
+/-! ## §15 ★★★★★★ THE FIVE-BAND BRIDGE — the register, a CONTROL, and a clean flag
+
+★★ THIS IS WHERE §11c PAYS.  The control factor is a `ketE` over a ONE-WIRE band, so it writes with
+`writeBits`/`setAt`; the prior design states `controlledModAddConstGate_correct` over `update`.
+`writeBits_one` (Rail:1187) turns the first into the second, and the two sides meet. -/
+
+theorem maCtrlModAddConst_basisOf (de : DefEnv) (F : Nat) (c : Ctx)
+    (bits x d ctl flag : Nat)
+    (hb : SExpr.evalF de F c (SExpr.var "bits") = (bits : ℂ))
+    (hx : SExpr.evalF de F c (SExpr.var "x") = (x : ℂ))
+    (hd : SExpr.evalF de F c (SExpr.var "d") = (d : ℂ))
+    (hctl : SExpr.evalF de F c (SExpr.var "ctl") = (ctl : ℂ))
+    (hflag : SExpr.evalF de F c (SExpr.var "flag") = (flag : ℂ))
+    (hge : 3*bits + 5 ≤ ctl) (hcf : ctl < flag) :
+    basisOf de F c
+        (Writer.tensor (Writer.tensor (Writer.tensor (Writer.tensor
+          (Writer.ketConst false maReadBand)
+          (Writer.ketE (.var "x") maTargetBand))
+          (Writer.ketConst false maCarryBand))
+          (Writer.ketE (.var "d") maCtlBand))
+          (Writer.ketConst false maCtlFlagBand)) (fun _ => false)
+      = update (adder_input_F (bits + 1) 0 x) ctl (Nat.testBit d 0) := by
+  -- (1) the CONTROL factor, as an `update` — §11c's whole purpose
+  have hreg : basisOf de F c
+      (Writer.tensor (Writer.tensor (Writer.tensor
+        (Writer.ketConst false maReadBand)
+        (Writer.ketE (.var "x") maTargetBand))
+        (Writer.ketConst false maCarryBand))
+        (Writer.ketE (.var "d") maCtlBand)) (fun _ => false)
+      = update (adder_input_F (bits + 1) 0 x) ctl (Nat.testBit d 0) := by
+    show writeBits (Band.wires de F c maCtlBand) (toN (SExpr.evalF de F c (.var "d")))
+        (basisOf de F c (Writer.tensor (Writer.tensor
+          (Writer.ketConst false maReadBand)
+          (Writer.ketE (.var "x") maTargetBand))
+          (Writer.ketConst false maCarryBand)) (fun _ => false)) = _
+    rw [wires_ma_ctl de F c ctl hctl, writeBits_one,
+        maRegister_basisOf de F c bits x hb hx, valN_toN hd]
+  -- (2) PEEL THE FLAG — §11b again; `flag > ctl`, so the control write misses it too
+  -- ⚠ `subst` here would REPLACE `flag` by `w` and then `flag` is an unknown identifier in the
+  --   very next line.  `rw [hwf]` keeps both names alive.
+  rw [basisOf_tensor_ketConst_of_agrees de F c _ false maCtlFlagBand _ (fun w hw => by
+        rw [wires_ma_ctlflag de F c flag hflag] at hw
+        have hwf : w = flag := by simpa using hw
+        rw [hwf, hreg]
+        show (if flag = ctl then _ else _) = false
+        rw [if_neg (by omega)]
+        exact adder_input_F_false_above bits x flag (by omega)), hreg]
 
 end FormalRV.QParamSpec.CorpusArithModularAdder
