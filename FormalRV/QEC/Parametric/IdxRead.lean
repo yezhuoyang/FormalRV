@@ -1,0 +1,139 @@
+/-
+  FormalRV.QEC.Parametric.IdxRead
+  ───────────────────────────────
+  **THE READER FOR `IdxExpr` — one per layer, at the layer that owns the type.**
+
+  `IdxExpr` (`Parametric/Syntax.lean:42`) is the QEC layer's symbolic index type.  Its PRINTER
+  (`IdxExpr.fmt`, `:68`) has always lived beside it; its READER lived one layer UP, inside
+  `QParamSys/Parser.lean`, because the System surface was the first to need one.
+
+  ⚠ **That placement blocked the `.qec` surface.**  `QParamQEC` is the QEC layer's own surface, so
+  importing `QParamSys.Parser` to reach `parseIdx` would point UP: QEC-surface → System-surface.
+  The alternative — a second reader inside `QParamQEC` — is the duplication the one-home rule
+  forbids, and it would be a reader for a printer it does not sit beside, free to drift from
+  `IdxExpr.fmt` in exactly the way `GExpr.prettyP`'s precedence bug drifted from its own.
+
+  ⇒ The reader moves DOWN to the type.  `QParamSys/Parser.lean` and `QParamQEC` both import it, and
+  both point downward.  Nothing is duplicated and nothing points up.
+
+  ## What this reader guarantees, and what it does not
+
+  * It is the EXACT inverse of `IdxExpr.fmt` on precedence: `+`/`-` at 10, `*` at 20 (all left
+    associative), `^` at 30 (right associative).  `opInfo` below carries that table, and
+    `QParamSys/RoundTrip.lean` is what holds the pair to it.
+  * **Every token must be consumed.**  A trailing `)` is a REFUSAL, not a silent truncation — the
+    defect class that made `.qppm`'s `parseFor` read `i < (if w1 < m then …)` as the fragment
+    `(if w1 `.
+  * It does NOT know about `div` or `mod`: `IdxExpr` has no such constructor.  A `/` or `%` in the
+    source is a lex error, which is the honest outcome until the type gains them.
+
+  ⚠ Two recursions carry fuel (`lexAux`, `pExpr`/`pClimb`) because neither is structural on its
+  argument.  Both bounds are derived from the token count, so neither can silently truncate: the
+  fuel is always enough, and `parseIdx` refuses rather than returning a prefix.
+-/
+import FormalRV.QEC.Parametric.Syntax
+
+namespace FormalRV.QEC.Parametric
+
+/-! ## §1. `IdxExpr`, by precedence climbing. -/
+
+/-- Lexical tokens of an index expression. -/
+inductive Tok where
+  | num (n : Nat)
+  | name (s : String)
+  | plus | minus | star | caret | lpar | rpar
+  deriving DecidableEq, Repr
+
+private def isIdentStart (c : Char) : Bool := c.isAlpha || c == '_'
+private def isIdentCont (c : Char) : Bool := c.isAlphanum || c == '_'
+
+/-- ⚠ Fuel decreases once per character consumed, and every branch consumes at least one, so
+`lexAux s.length` is always enough. -/
+private def lexAux : Nat → List Char → Option (List Tok)
+  | 0, cs => if cs.isEmpty then some [] else none
+  | _, [] => some []
+  | f + 1, c :: rest =>
+    if c == ' ' then lexAux f rest
+    else if c == '+' then (lexAux f rest).map (Tok.plus :: ·)
+    else if c == '-' then (lexAux f rest).map (Tok.minus :: ·)
+    else if c == '*' then (lexAux f rest).map (Tok.star :: ·)
+    else if c == '^' then (lexAux f rest).map (Tok.caret :: ·)
+    else if c == '(' then (lexAux f rest).map (Tok.lpar :: ·)
+    else if c == ')' then (lexAux f rest).map (Tok.rpar :: ·)
+    else if c.isDigit then
+      let ds := (c :: rest).takeWhile Char.isDigit
+      let tl := (c :: rest).dropWhile Char.isDigit
+      match (String.ofList ds).toNat? with
+      | none => none
+      | some n => (lexAux f tl).map (Tok.num n :: ·)
+    else if isIdentStart c then
+      let ds := (c :: rest).takeWhile isIdentCont
+      let tl := (c :: rest).dropWhile isIdentCont
+      (lexAux f tl).map (Tok.name (String.ofList ds) :: ·)
+    else none
+
+def lex (s : String) : Option (List Tok) := lexAux (s.length + 1) s.toList
+
+/-- Binding power and associativity of an infix operator, matching `IdxExpr.fmt`: `+`/`-` at 10 and
+`*` at 20 print their right operand one level tighter (LEFT associative); `^` prints its right
+operand at its OWN level and its left one tighter (RIGHT associative). -/
+private def opInfo : Tok → Option (Nat × Bool × (IdxExpr → IdxExpr → IdxExpr))
+  | .plus  => some (10, false, .add)
+  | .minus => some (10, false, .sub)
+  | .star  => some (20, false, .mul)
+  | .caret => some (30, true,  .pow)
+  | _      => none
+
+mutual
+
+/-- Parse an expression whose operators must bind at least as tight as `minPrec`. -/
+private def pExpr (fuel : Nat) (minPrec : Nat) (ts : List Tok) : Option (IdxExpr × List Tok) :=
+  match fuel with
+  | 0 => none
+  | f + 1 =>
+    match ts with
+    | .num n :: rest  => pClimb f minPrec (.lit n) rest
+    | .name s :: rest => pClimb f minPrec (.var s) rest
+    | .lpar :: rest =>
+      match pExpr f 0 rest with
+      | some (e, .rpar :: rest') => pClimb f minPrec e rest'
+      | _ => none
+    | _ => none
+termination_by fuel
+
+/-- Absorb trailing infix operators into `lhs` while they bind tightly enough. -/
+private def pClimb (fuel : Nat) (minPrec : Nat) (lhs : IdxExpr) (ts : List Tok)
+    : Option (IdxExpr × List Tok) :=
+  match fuel with
+  | 0 => some (lhs, ts)
+  | f + 1 =>
+    match ts with
+    | t :: rest =>
+      match opInfo t with
+      | none => some (lhs, ts)
+      | some (prec, rightAssoc, mk) =>
+        if prec < minPrec then some (lhs, ts)
+        else
+          match pExpr f (if rightAssoc then prec else prec + 1) rest with
+          | some (rhs, rest') => pClimb f minPrec (mk lhs rhs) rest'
+          | none => none
+    | [] => some (lhs, ts)
+termination_by fuel
+
+end
+
+/-- **AN INDEX EXPRESSION.**  Every token must be consumed — a trailing `)` is a refusal, not a
+silent truncation. -/
+def parseIdx (s : String) : Option IdxExpr := do
+  let ts ← lex s
+  match pExpr (4 * ts.length + 8) 0 ts with
+  | some (e, []) => some e
+  | _ => none
+
+
+end FormalRV.QEC.Parametric
+
+-- reader-move control run 2026-08-24: breaking `opInfo`s `*` precedence 20 -> 5 turns
+-- `QParamSys/RoundTrip.lean` RED at three pins (exit 1); restoring makes it green (exit 0).
+-- The System round-trip really is what holds this reader to `IdxExpr.fmt`, and the move to
+-- `QEC/Parametric/` did not disconnect it.

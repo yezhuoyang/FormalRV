@@ -271,6 +271,9 @@ import FormalRV.QEC.Kernel.Genuine
 import FormalRV.QEC.Kernel.Refinement
 import FormalRV.QEC.Kernel.Timing
 import FormalRV.QEC.Parametric.Syntax
+-- ★ The READER for `IdxExpr`, moved down from `QParamSys/Parser.lean` so the `.qec` surface can
+--   reach it without importing UP into the System layer.  One reader, beside its printer.
+import FormalRV.QEC.Parametric.IdxRead
 import FormalRV.QEC.Parametric.Render
 import FormalRV.QEC.Parametric.RenderCheck
 

@@ -118,12 +118,12 @@ still pass (both sides would change together) while the listing became ambiguous
 #guard e5.pretty == "(a^b)^c"
 #guard e6.pretty == "a*b + c"
 
-#guard Parser.parseIdx e1.pretty == some e1
-#guard Parser.parseIdx e2.pretty == some e2
-#guard Parser.parseIdx e3.pretty == some e3
-#guard Parser.parseIdx e4.pretty == some e4
-#guard Parser.parseIdx e5.pretty == some e5
-#guard Parser.parseIdx e6.pretty == some e6
+#guard parseIdx e1.pretty == some e1
+#guard parseIdx e2.pretty == some e2
+#guard parseIdx e3.pretty == some e3
+#guard parseIdx e4.pretty == some e4
+#guard parseIdx e5.pretty == some e5
+#guard parseIdx e6.pretty == some e6
 
 /-! ⚠⚠ AND THE TWO ASSOCIATIONS ARE DIFFERENT TREES, so the checks above are not comparing a term
 with itself: `a^b^c` and `(a^b)^c` print differently AND parse apart. -/
@@ -227,8 +227,8 @@ private def longSum : Nat → IdxExpr
   | 0 => .var "a"
   | n + 1 => .add (longSum n) (.lit n)
 
-#guard Parser.parseIdx (deepPow 24).pretty == some (deepPow 24)
-#guard Parser.parseIdx (longSum 40).pretty == some (longSum 40)
+#guard parseIdx (deepPow 24).pretty == some (deepPow 24)
+#guard parseIdx (longSum 40).pretty == some (longSum 40)
 
 /-- Loop nesting to depth 12 — `parseBlock`'s fuel is the remaining line count. -/
 private def deepLoops : Nat → SysProg
