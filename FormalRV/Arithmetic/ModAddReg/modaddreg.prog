@@ -1,0 +1,17 @@
+# ⚠ THIS FOLDER HAS NO CIRCUIT-VALUED DEFINITION OF ITS OWN, AND THE LEDGER AGREES: ZERO rows under
+# `Arithmetic/ModAddReg/` in `ARITH_PORT_LEDGER.tsv` (regenerate, do not trust this line).
+# `Gidney/Def.lean` declares `gidneyLayout : Layout`, `gidneyImpl : Impl` and
+# `gidneyRoles : WorkspaceRoles` — records — plus `cleanReadings`/`resetReadings`, which are
+# `List ((Nat -> Bool) -> Nat)`, i.e. READINGS, not gates.  `Contracts.lean` and `Spec.lean` are
+# the obligation side.  So the folder owes no transcription; the earlier sweep table listing it as
+# "not yet surveyed" was counting directories, not rows.
+#
+# What the folder DOES pin is which circuit discharges its contract.  `gidneyImpl.gate` is the
+# Gidney controlled modular adder, already transcribed as `maCtrlModAddConst`; naming it here is
+# the whole of this folder's circuit content.
+use ../ModularAdder/gidney_modadd.prog
+
+params  regBase
+
+gadget mrGidneyBackend[q: max((3 * bits) + 5, max(ctl + 1, flag + 1))](bits, N, cst, ctl, flag):
+  maCtrlModAddConst(bits, N, cst, ctl, flag) @ id()

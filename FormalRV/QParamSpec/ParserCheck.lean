@@ -575,6 +575,99 @@ private def hd : String := "params n\nmap id()(i) = i\n\n"
 
   IO.println "═══ clause (1d): 11 refusals + 5 accepts ═══"
 
+/-! ## §11b. ★★★★★★ THE CLASSICAL **INPUT** BAND — CLAUSE (1b) ACROSS CALLS
+
+`recWrites` has no `.call` arm, so a slot written by a CALLEE was invisible to clause (1b) and
+every caller that read one was refused on its first `when`.  That forbade every cross-gadget
+measurement feed-forward — i.e. every semi-classical QFT.  §11 above is the SIBLING repair, applied
+to `recOriginsX` on 2026-08-19 under *"A CALL IS A RECORD ORIGIN"*; this is the same repair on the
+read side, and `Parser.lean` §7b states the two mechanisms and their cost.
+
+⚠⚠ **THE POINT OF THIS BLOCK IS THAT THE CLAUSE STILL FIRES.**  A detector that stops firing is
+worse than no detector, and mechanism (a) genuinely WEAKENS the membership test (a read is now
+covered by being `basedAt` an opened BAND, because the callee's slot COUNT is not knowable here).
+So each capability below is paired with the refusal that survives it, and the one case the
+weakening really does give up is PINNED as an accept rather than left to be discovered.
+
+  (A) A CALL OPENS A BAND.  (A1) is the feed-forward that used to be impossible; (A2) shows a read
+      outside every opened band is still refused; (A3) shows the walk is still in EXECUTION ORDER —
+      the band test did not become order-blind; (A4) is the documented hole, pinned.
+  (B) A CONSUMER.  A gadget whose record band is based at a formal it never writes is handed that
+      band by its CALLER.  (B1) is `ventCorrectAt`'s exact shape; (B2)/(B3) are the two ways the
+      seed is withheld — no caller (a `program`), and no formal to inherit (a literal base).
+  (C) THE DUAL.  A call to a consumer is itself a READ, at the call site, so the obligation moves
+      up one frame instead of being dropped. -/
+
+private def wrSrc : String :=
+  "gadget wr[q: 3, c: cb+1](cb):\n  measure 0 -> c[cb]\n\n"
+/-- `ventCorrectAt`'s shape, minimised: a band it only ever READS. -/
+private def consSrc : String :=
+  "gadget cons[q: tb+3*wd, c: mb+st*wd](mb, st, wd, tb):\n  for 0 <= b < wd:\n    \
+   when c[mb + st*b]:\n      X(tb + 3*b)\n\n"
+/-- The SAME gadget with a `measure` into its own band: a PRODUCER, not a consumer.  Its only
+    difference from `consSrc` is that one line — which is what makes (C1)/(C2) attributable. -/
+private def prodSrc : String :=
+  "gadget prod[q: tb+3*wd, c: mb+st*wd](mb, st, wd, tb):\n  measure 0 -> c[mb]\n  \
+   for 0 <= b < wd:\n    when c[mb + st*b]:\n      X(tb + 3*b)\n\n"
+
+#eval show IO Unit from do
+  let expect (why src verdict : String) : IO Unit := do
+    let got := verdictOf src
+    if got != verdict then
+      throw <| IO.userError s!"clause-(1b) control ({why}): expected {verdict}, got {got}"
+    IO.println s!"  ✓ {why} → {got}"
+
+  -- ── (A) A CALL OPENS A BAND ────────────────────────────────────────────────────────────────
+  -- (A1) ★ THE CAPABILITY.  Under the old clause this file was refused: `recWrites (call …) = []`.
+  expect "read a slot the CALLEE wrote"
+    (hd ++ wrSrc ++ "program[q: 4, c: 5]:\n  wr(4) @ id()\n  when c[4]:\n    X(1)\n")
+    "accepted"
+  -- (A2) ★★ THE DETECTOR, STILL FIRING.  One token — the slot — moves outside every opened band.
+  expect "read a slot NO call and NO measure opened"
+    (hd ++ wrSrc ++ "program[q: 4, c: 10]:\n  wr(4) @ id()\n  when c[9]:\n    X(1)\n")
+    "slotReadBeforeWrite"
+  -- (A3) ★★ EXECUTION ORDER SURVIVED THE WEAKENING.  (A1)'s two statements, swapped.
+  expect "read BEFORE the call that opens the band"
+    (hd ++ wrSrc ++ "program[q: 4, c: 5]:\n  when c[4]:\n    X(1)\n  wr(4) @ id()\n")
+    "slotReadBeforeWrite"
+  -- (A4) ⚠⚠ THE HOLE, PINNED AS AN ACCEPT SO IT CANNOT BE FORGOTTEN.  At a SYMBOLIC base
+  --      `basedAt` walks the `+` spine and cannot see the offset, so a read 500 slots past a band
+  --      that opens 1 slot is admitted.  Refusing it needs the per-callee symbolic slot COUNT that
+  --      `Err.recOriginsCollide` already records as out of reach — see `Parser.lean` §7b (a).
+  --      ★ Note (A2) proves this is NOT vacuous permissiveness: at a CLOSED base the same test is
+  --      exact, because a `.lit` has no spine to walk.
+  expect "read 500 slots past a 1-slot band at a SYMBOLIC base (KNOWN HOLE)"
+    (hd ++ wrSrc ++ "gadget far[q: 3, c: cb+600](cb):\n  wr(cb) @ id()\n  when c[cb+500]:\n    \
+     X(1)\n")
+    "accepted"
+
+  -- ── (B) THE CONSUMER ───────────────────────────────────────────────────────────────────────
+  -- (B1) ★ THE CAPABILITY.  `ventCorrectAt`'s shape: reads `c[mb + st*b]`, writes nothing, ever.
+  expect "gadget reads a band it never writes (ventCorrectAt's shape)"
+    (hd ++ consSrc) "accepted"
+  -- (B2) ★★ A PROGRAM HAS NO CALLER, so it is never seeded and the §7 fixture is unchanged.
+  expect "the same read in a PROGRAM — nobody to hand it the band"
+    (hd ++ "program[q: 4, c: 8]:\n  when c[4]:\n    X(1)\n")
+    "slotReadBeforeWrite"
+  -- (B3) ★★ A LITERAL BASE NAMES NO FORMAL, so there is no band a caller could thread.
+  expect "gadget reads c[0] — a literal base, no formal to inherit"
+    (hd ++ "gadget cons0[q: 3, c: 4](k):\n  when c[0]:\n    X(1)\n")
+    "slotReadBeforeWrite"
+
+  -- ── (C) THE DUAL: A CALL TO A CONSUMER IS A READ ───────────────────────────────────────────
+  -- ⚠ WITHOUT THIS ARM, (B) WOULD BE A TRANSFER TO NOBODY.  The consumer's reads become the
+  --   caller's obligation, so the caller must have opened the band it hands over.
+  expect "caller hands a consumer a band it never opened"
+    (hd ++ consSrc ++ "gadget use[q: 3, c: cb+9](cb):\n  cons(cb, 1, 3, 0) @ id()\n")
+    "slotReadBeforeWrite"
+  -- (C2) ★ ATTRIBUTABLE: the identical caller, over a callee that differs by ONE line — its own
+  --      `measure`.  That makes it a PRODUCER, not a consumer, so the call reads nothing.
+  expect "the identical caller, over a callee that writes its own band"
+    (hd ++ prodSrc ++ "gadget use[q: 3, c: cb+9](cb):\n  prod(cb, 1, 3, 0) @ id()\n")
+    "accepted"
+
+  IO.println "═══ clause (1b) across calls: 5 refusals + 4 accepts (1 a pinned hole) ═══"
+
 /-! ## §12. ★★★★ THE DESCENDING-LOOP ARM — HOLE (b), AND WHAT IT IS AND IS NOT
 
 `recOriginsB`'s `forRangeDown` arm binds the loop index to its FIRST-TRIP value `hi-1`, and no
@@ -829,7 +922,7 @@ files from carrying a column `FormalRV/QParamSpec/QParamParser.lean` reads in fu
        DECLARED-but-unread case and not to "any unknown call".
   (S5) §9.3 is untouched: a spec function in a PROGRAM body is still refused.
   (S6) a WRAPPED `resource` line is accepted — the continuation bug that stopped
-       `FormalRV/QParamSpec/QParam/10_DJ.prog:24-26` from being portable at all.
+       `FormalRV/QParamSpec/Corpus/DJ/10_DJ.prog:24-26` from being portable at all.
 
 ⚠ RECORDED FOR THE NEXT SESSION, NOT DONE HERE: `parseDefineDecl`, `expandCallE`/`expandCallP`,
 `checkFile` (0a) and `Show.renderDefine` are now unreachable from `parseFile`, and with them the
@@ -842,7 +935,7 @@ private def defSrc (hdr block : String) : String :=
   "params  n, m\n" ++ hdr ++ "\nprogram[q: n + 4, c: 1]:\n  measure 0 -> c[0]\n\n" ++ block
 
 /-- ★ THE CORPUS'S OWN SHAPES — every construction this reader cannot express, including a
-    `define` WRAPPED over two physical lines, which is what `FormalRV/QParamSpec/QParam/30_MeasAdder.prog:11-13`
+    `define` WRAPPED over two physical lines, which is what `FormalRV/Arithmetic/MeasuredAdder/30_MeasAdder.prog:11-13`
     does. -/
 private def corpusDefines : String :=
   "define bit(e, k)              = (e >> k) % 2\n" ++
@@ -877,7 +970,7 @@ private def corpusDefines : String :=
   -- (S4) …and a name nothing declares is still the OTHER refusal, so (S3) is attributable
   expect "a `requires` calling a name NOTHING declares"
     corpusDefines "spec program:\n  requires  nosuch(n) = 1\n" "specDefineUnknown"
-  -- (S6) a WRAPPED `resource` line, exactly `FormalRV/QParamSpec/QParam/10_DJ.prog:24-26`'s shape
+  -- (S6) a WRAPPED `resource` line, exactly `FormalRV/QParamSpec/Corpus/DJ/10_DJ.prog:24-26`'s shape
   expect "a `resource` line WRAPPED over three physical lines"
     ""
     ("spec program:\n  requires  0 < n\n" ++

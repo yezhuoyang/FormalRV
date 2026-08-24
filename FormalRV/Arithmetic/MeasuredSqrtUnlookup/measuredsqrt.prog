@@ -1,0 +1,27 @@
+# ⚠⚠ WHAT THIS FILE DOES AND DOES NOT CARRY.
+# `measuredLookupAdd` (`MeasuredLookupAdd.lean:107`) is THREE stages:
+#     1. `babbushQROMRead`   — transcribed in `../BabbushQROM/babbushqrom.prog` as `bqRead`
+#     2. `cuccaro_n_bit_adder_full` — `ccAdder`
+#     3. `measWordUncompute` with a per-bit `phaseup` fixup — the measured √-unlookup, THIS folder
+# Stages 2 and 3 are written here in full.  Stage 1 is a RECORDED REFUSAL: reaching both
+# `bqRead` and `phPhaseupSkeleton` needs TWO `use` targets that have header lines, and the reader
+# admits only one (control pair in PROGS.md).  The chain taken is the one that carries the fixup,
+# because the fixup is what this folder is about; `bqRead` exists and is checked, one file away.
+use ../Phaseup/phaseup.prog
+
+params  W, posStride
+
+gadget msuMeasBitUncompute[q: dim, c: 1](pos, w1, w2, base, tOff):
+  H(pos)
+  measure pos ↦ c[0]
+  when c[0]:
+    phPhaseupSkeleton(w1, w2, base, tOff) @ id()
+    X(pos)
+
+gadget msuMeasWordUncompute[q: dim, c: W](W, posBase, posStride, w1, w2, base, tOff):
+  for 0 ≤ j < W:
+    msuMeasBitUncompute(posBase + (posStride * j), w1, w2, base, tOff) @ id()
+
+gadget msuAddThenUnlookup[q: dim, c: W](W, bits, qStart, w1, w2, base, tOff):
+  ccAdder(bits, qStart) @ id()
+  msuMeasWordUncompute(W, qStart + 2, 2, w1, w2, base, tOff) @ id()

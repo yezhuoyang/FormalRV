@@ -788,28 +788,81 @@ RECORD, i.e. a contract INTERFACE, not a circuit. That is the same class as `Win
 family (`(A : Adder)`), and it is arguably mis-binned as `PORT` rather than `EXCLUDED-BY-RULE`;
 a record projection is no more a circuit than `A.circuit` is.
 
-## ⬜⬜ THE `.prog` SWEEP — WHAT IS DONE AND WHAT EACH REMAINING FOLDER NEEDS (handoff, 2026-08-24)
+## ✅ THE `.prog` SWEEP IS COMPLETE — 16 OF 16 SUBFOLDERS (2026-08-24)
 
-**5 of 16 subfolders carry a `.prog`.** The sweep is NOT finished; this is the state, with the
-blocker for each remaining folder named so the next session starts from facts.
+**Every subfolder under `FormalRV/Arithmetic/` carries a `.prog`, and all 16 files survive both
+readers** (`check_arith_progs` 16/16, through `lake env lean`). ⚠ COMPLETE means *the folder has a
+checked transcription of what the language can express*; it does NOT mean every ledger row is
+transcribed, still less proved. The refusals are named below, each with a measured cause.
 
-| folder | `.prog` | what it needs |
+| folder | `.prog` | note |
 |---|---|---|
-| `Cuccaro/` | ✅ `cuccaro.prog` | MOVED here from `Adder/` — it transcribes `Cuccaro/*.lean` |
-| `RippleCarryAdder/` | ✅ `gidney.prog` | MOVED here from `Adder/` |
-| `ModularAdder/` | ✅ `gidney_modadd.prog` | 15 own gadgets |
+| `Cuccaro/` | ✅ `cuccaro.prog` | 23 gadgets |
+| `RippleCarryAdder/` | ✅ `gidney.prog` | 15 |
+| `ModularAdder/` | ✅ `gidney_modadd.prog` | 15 own |
 | `ModMult/` | ✅ `modmult.prog` | 5 own |
 | `ObliviousRunwayAdder/` | ✅ `runway.prog` | 5 own |
-| `MeasuredAdder/` | ⬜ | ⚠⚠ **ALREADY TRANSCRIBED** in `Corpus/MeasAdder/30_MeasAdder.prog`, and MORE completely (`H` + `when c[·]` corrections, not the raw `EGate.mz`). **Do not write a second copy** — MOVE that file here, as `cuccaro`/`gidney` were moved. ⚠ 4 of its blocks carry the known record-slot/data-band defect. |
-| `Adder/` | ⬜ | 3 transport wrappers, each `relabelGate <map> (cuccaro_n_bit_adder_full …)`. `relabelGate` IS an `@ map` — so these are `ccAdder(n,q) @ deinterleave(…)` etc. Write `map deinterleave(i) = …` and `map relocate(i) = …` from `ContiguousTransport.lean` / `RelocatedTransport.lean`. |
-| `ModExp/` | ⬜ | `our_modmult_family i = Gate.toUCom (modMultInPlaceShor … (a^(2^i))%N (ainv^(2^i))%N …)` — a `use ../ModularAdder/gidney_modadd.prog` plus one gadget over `maModMultInPlace` at the squared constants. |
-| `Phaseup/` | ⬜ | `phaseup = oneHotRead ; czPhaseLoLookup ; oneHotRead` (`Shor/SplitPhaseFixup.lean:658`). Read `oneHotRead` and `czPhaseLoLookup` first; `splitPhaseLookupSkeleton` (`:840`) is the `Gate`-level twin to transcribe against. |
-| `BabbushQROM/` | ⬜ | `qromTree` is a clean `CCX` selection tree; `babbushLookupAdd = rd ; ccAdder ; rev rd`. ⚠ `word`/`addr`/`anc` are `Nat → Nat` index maps — those are the `@ map` / `SExpr.idx` question (H5), not the tree. |
-| `Windowed/` | ⬜ | **29 of 46 rows are concrete and port like `runway.prog` did**; the other 17 are the `*Of` family taking `(A : Adder)` — monomorphise at `A := cuccaroAdder` (whose `.circuit` IS `ccAdder`) or refuse. |
-| `UnaryLookup/`, `PowerProductLookup/` | ⬜ | circuits look portable; the SPEC needs `SExpr.idx` (H5). |
-| `MeasuredSqrtUnlookup/` | ⬜ | measurement + phase together. |
-| `ControlledModAdd/` | ⬜ | its one PORT row (`impl`) is a projection out of an `(I : Impl)` record — an INTERFACE, not a circuit. Probably `EXCLUDED-BY-RULE`, not a port. |
-| `ModAddReg/` | ⬜ | not yet surveyed. |
+| `Adder/` | ✅ `transport.prog` | 1 of 3 rows; 2 refused — nested conditional map |
+| `UnaryLookup/` | ✅ `unarylookup.prog` | 10 own — the prefix-AND ladder, the iteration, and `grayWalk` |
+| `BabbushQROM/` | ✅ `babbushqrom.prog` | 7 own — `qromTree` + an EXPLICIT reverse (see below) |
+| `Windowed/` | ✅ `windowed.prog` | 9 own — built ON `unarylookup.prog`, which is why it had to wait |
+| `ModExp/` | ✅ `modexp.prog` | 2 own — `maModMultInPlace` at the squared constants |
+| `Phaseup/` | ✅ `phaseup.prog` | 4 own — ★ `oneHotRead` IS `grayWalk`, so no new lookup rail |
+| `ControlledModAdd/` | ✅ `ctrlmodadd.prog` | its one row is an INTERFACE; the file names the BACKEND |
+| `ModAddReg/` | ✅ `modaddreg.prog` | ⚠ ZERO ledger rows — records and readings only, no circuit |
+| `MeasuredAdder/` | ✅ `30_MeasAdder.prog` | **MOVED** from `QParamSpec/Corpus/MeasAdder/` |
+| `MeasuredSqrtUnlookup/` | ✅ `measuredsqrt.prog` | 3 own — the measured word-uncompute, in full |
+| `PowerProductLookup/` | ✅ `powerproduct.prog` | 2 own — the rest refused, `T` and `Finset` (below) |
+
+### ⚠⚠ THE MOVE — `30_MeasAdder.prog`, AND THE TWO HARDCODED LISTS THAT WOULD HAVE BROKEN
+
+`git mv` to `MeasuredAdder/`, then **four** referrers updated, not one: `Corpus/MeasAdder/Proof.lean`
+(3 `from "…"` sites) **and two scripts carrying HARDCODED path lists** —
+`scripts/CompileAllProgs.lean:41` and `scripts/ProbeRecRegress.lean:27`. That is the
+rename-disables-a-script pattern again; a glob would not have needed touching.
+✅ `lake build FormalRV.QParamSpec.Corpus.MeasAdder.Proof` → **exit 0 (3707 jobs)**, so the binding
+survived, and ★ **THE LEDGER DID NOT MOVE** (the acceptance test for any relocation).
+
+### THE REFUSALS, AND WHAT EACH IS ACTUALLY BLOCKED ON
+
+* `Adder/` `contiguousAdderCircuit`, `relocatedAdderCircuit` — `deinterleave` / `relocate` are
+  FIVE-branch maps; the reader takes ONE level (§`Adder/transport.prog` above).
+* `PowerProductLookup/` — TWO independent walls. (1) `gidneyAND` (`Core/GidneyAND.lean:50`) contains
+  a **positive-sign `T`**, and `Rz(q,j) = diag(1, ω(-1, 2^(j+1)))` has a FIXED sign, so no `Rz`
+  denotes it; writing `CCX` would be the logical Toffoli, a DIFFERENT circuit. (2) the 49 cross
+  stages are indexed by a Cartesian product of `Finset` monomial supports, and a gadget formal is
+  a natural number. The coefficient-word writes ARE faithful and are transcribed.
+* `MeasuredSqrtUnlookup/` `babbushQROMRead` stage — needs a SECOND `use` with headers; see below.
+* `ModExp/` `modexpOracleFamily` — takes `gate : Nat → Nat → Gate`, a function argument.
+
+### ⚠⚠⚠ THREE READER LIMITS FOUND BY THIS SWEEP, EACH WITH A CONTROL PAIR
+
+1. **`uncompute` CANNOT NAME A SELF-RECURSIVE GADGET — AND THE ERROR MESSAGE IS FALSE.**
+   `reverseClosureOk` (`Parser.lean:1851`) walks `callsOf` on a fuel of **32** (`:2618`); a self-call
+   burns it and yields `false`, reported as *"contains an `Rz`, whose adjoint no `Rz` denotes"*.
+   CONTROL: a flat gadget uncomputes fine; a self-recursive one with **no `Rz` and no `measure`** is
+   refused as containing an `Rz`. So `bqLookupAdd` spells an explicit `bqTreeRev` mirror instead —
+   `reverse (seq a b) = seq (rev b) (rev a)`, and every gate in the tree is self-inverse.
+2. **`arrays` IS MISSING FROM THE SPEC READER'S LOGICAL-LINE KEYWORDS** (`QParamParser.lean:941`
+   lists define/params/amps/map/gadget/program/spec/use). An `arrays` line is absorbed into the line
+   before it — harmless after `params`, which is why `40_Lookup` never noticed, but after a `use` it
+   corrupts the include and the file is refused with an error **from the included file**
+   (`` `if` without `then`: if y `` — that is `cuccaro.prog:13`'s `cmpGE`).
+   CONTROL: `use`+`arrays` refused; `use`+`params`+`arrays` passes. **Always put `params` first.**
+3. **A FILE MAY CARRY ONLY ONE `use` WHOSE TARGET HAS HEADER LINES.** A second such `use` drops
+   `params`/`arrays`/`map` where the reader expects a `gadget`. No file in the repo had ever had two
+   `use` lines, so this had never been exercised.
+   CONTROL: two `use`s with a header-free second target → passes; headerful → refused; and a
+   transitive CHAIN `a → b → c` → **passes**. So `windowed.prog` reaches `ccAdder` by chaining
+   through `unarylookup.prog`. ⚠ **That edge is a WORKAROUND, not a dependency** —
+   `UnaryLookupDefinitions.lean` does not import Cuccaro — and it is labelled as such in the file.
+
+★ **THE AFFINE-FAMILY DEVICE IS WHAT MADE THE LOOKUP FOLDERS PORTABLE.** A `pos : Nat → Nat`
+argument is not a wall when the family is affine: carry it as `posBase + posStride * j` (and, for
+BabbushQROM, three of them). That covers every consumer in this repo — `ulookup_word_idx` at
+stride 1, `addendIdx` at stride 2, `oneHotRead`'s `base + h` — and it is the same device
+`40_Lookup`'s `posSeg` already used. It does NOT cover a non-affine family; `deinterleave` is the
+counterexample, and it is refused above.
 
 ★ **THE TWO RULES THIS SWEEP KEEPS HITTING**, both learned the hard way above:
 1. **CHECK WHETHER IT IS ALREADY TRANSCRIBED BEFORE WRITING.** `Cuccaro/`, `RippleCarryAdder/` and

@@ -22,7 +22,7 @@
 
   ## ⚠⚠ AND THE CORPUS'S `clifford` IS WRONG AGAIN — BY A DIFFERENT AMOUNT AND A DIFFERENT CAUSE
 
-  `FormalRV/QParamSpec/QParam/30_MeasAdder.prog:50` writes `clifford: 12*n - 6`; `FormalRV/QParamSpec/MeasAdder.lean:940`
+  `FormalRV/Arithmetic/MeasuredAdder/30_MeasAdder.prog:50` writes `clifford: 12*n - 6`; `FormalRV/QParamSpec/MeasAdder.lean:940`
   says `14*n - 6` and `measAdder_R_holds` proves it.  The corpus is short by `2*n`.
 
   ★ THIS IS **NOT** GROVER'S DEFECT.  There the corpus priced a single `CZ` at 1 Clifford instead
@@ -165,7 +165,7 @@ theorem ma_resource_refutes_a_wrong_clifford (dim n : Nat) (hn : 2 ≤ n) (c : C
   exact hc (by exact_mod_cast hEq)
 
 /-- ★★★★★ **AND THE DESIGN CORPUS'S OWN NUMBER IS ONE OF THE REFUSED ONES.**
-`FormalRV/QParamSpec/QParam/30_MeasAdder.prog:50` writes `clifford: 12*n - 6`.  At `n = 2` that is `18` against the
+`FormalRV/Arithmetic/MeasuredAdder/30_MeasAdder.prog:50` writes `clifford: 12*n - 6`.  At `n = 2` that is `18` against the
 proved `22`.  ⚠ The gap is `2*n`, so it GROWS — this is a per-cell miscount, not Grover's
 per-`CZ` misprice. -/
 theorem measAdder_corpus_clifford_is_refuted :

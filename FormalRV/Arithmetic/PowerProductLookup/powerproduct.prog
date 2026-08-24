@@ -1,0 +1,30 @@
+# ⚠⚠⚠ THIS FOLDER IS BLOCKED ON TWO THINGS, BOTH MEASURED, AND NEITHER IS EFFORT.
+#
+# 1. `gidneyAND` (`Core/GidneyAND.lean:50`) — the 8 AND stages of `computeLowStages` /
+#    `computeHighStages` — is an H/CNOT/T/T-dagger decomposition containing a POSITIVE-sign `T`.
+#    The gate alphabet's only rotation is `Rz(q, j) = diag(1, ω(-1, 2^(j+1)))`, whose sign is
+#    FIXED (00_GRAMMAR.md §9.4): `Rz(q,2)` is `T-dagger` and no `Rz` denotes `T`.  Writing `CCX`
+#    instead would be a DIFFERENT circuit — the logical Toffoli, not Gidney's measured AND — so it
+#    is not written.  (This is the same fixed-sign fact `Circ.reverseOk` cites for refusing `Rz`.)
+#
+# 2. The monomial schedule (`lowMonos`/`highMonos`/`crossStages`, and `Layout.addr : Fin 6 -> Nat`)
+#    is `Finset`- and `List`-valued: 7 x 7 = 49 cross stages indexed by a Cartesian product of
+#    monomial SUPPORTS.  A gadget formal is a natural number; there is no list or set sort.
+#
+# What IS faithful is written below: the coefficient-word writes, whose content is a table lookup
+# on `T` and a per-bit fanout — exactly `x_gates_from_indices` / `cx_gates_from_indices` over
+# `wordTargets T m`.  `wordBase + wordStride * j` carries the word family affinely.
+
+params  W, wordStride
+
+arrays  T
+
+gadget pplConstantWrite[q: dim](wordBase, wordStride, W, tOff):
+  for 0 ≤ j < W:
+    if (T[tOff] >> ((W - 1) - j)) % 2 = 1:
+      X(wordBase + (wordStride * ((W - 1) - j)))
+
+gadget pplWordFanout[q: dim](ctrl, wordBase, wordStride, W, tOff, m):
+  for 0 ≤ j < W:
+    if (T[tOff + m] >> ((W - 1) - j)) % 2 = 1:
+      CX(ctrl, wordBase + (wordStride * ((W - 1) - j)))

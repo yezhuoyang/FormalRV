@@ -2,8 +2,9 @@
 
 ## THE GOAL, IN ORDER. DO NOT INVERT IT.
 
-1. **EVERY subfolder under `FormalRV/Arithmetic/` carries a complete `.prog`** — QParam for the
-   circuit, QParamSpec for the specification. 5 of 16 do today.
+1. ✅ **EVERY subfolder under `FormalRV/Arithmetic/` carries a `.prog`** — **16 of 16 as of
+   2026-08-24**, all parsing through both readers. ⚠ The *circuit* column is what is complete; the
+   QParamSpec column is NOT — most new blocks carry no `spec`, deliberately (see Stage 1 below).
 2. **THEN** every proof under `FormalRV/Arithmetic/Corpus/` is bound to that `.prog`: the obligation
    IS the parse, discharged on the canonical path
    `Circ → elabAt → toBaseCom → c_eval`, via `CorpusRail`.
@@ -36,15 +37,16 @@
 DEMOTED. ⚠ These moved this session because the **pin test was fixed** (below) — they are not
 comparable to numbers in older handoffs.
 
-**`.prog` files — 5 of 16 subfolders:**
+**`.prog` files — ✅ 16 of 16 subfolders** (the per-folder table is in `PROGS.md`; regenerate the
+counts with `check_arith_progs`, never quote a remembered number):
 
-    Cuccaro/cuccaro.prog                23 gadgets    (MOVED here from Adder/)
-    RippleCarryAdder/gidney.prog        15            (MOVED here from Adder/)
-    ModularAdder/gidney_modadd.prog     15 own
-    ModMult/modmult.prog                 5 own
-    ObliviousRunwayAdder/runway.prog     5 own        (NEW)
-    Adder/transport.prog                 1 own        (NEW 2026-08-24 — 6 of 16; 1 of the folder's
-                                                       3 PORT rows, the other 2 refused, see PROGS.md)
+    Cuccaro/cuccaro.prog  ·  RippleCarryAdder/gidney.prog  ·  ModularAdder/gidney_modadd.prog
+    ModMult/modmult.prog  ·  ObliviousRunwayAdder/runway.prog
+    NEW 2026-08-24: Adder/transport.prog · UnaryLookup/unarylookup.prog · BabbushQROM/babbushqrom.prog
+                    Windowed/windowed.prog · ModExp/modexp.prog · Phaseup/phaseup.prog
+                    ControlledModAdd/ctrlmodadd.prog · ModAddReg/modaddreg.prog
+                    MeasuredSqrtUnlookup/measuredsqrt.prog · PowerProductLookup/powerproduct.prog
+    MOVED 2026-08-24: MeasuredAdder/30_MeasAdder.prog  (from QParamSpec/Corpus/MeasAdder/)
 
 **Proof modules — all four now live under `FormalRV/Arithmetic/Corpus/`**
 (`CorpusArith{Cuccaro,Gidney,ModularAdder,ModMult}.lean`). ⚠ File names and namespaces were kept
@@ -53,40 +55,39 @@ corpus-wide rail, shared with DJ/Grover/Shor.
 
 ---
 
-## ⭐ STAGE 1 — FINISH THE `.prog` SWEEP. WORK DOWN THIS TABLE.
+## ✅ STAGE 1 IS DONE — 16 OF 16 SUBFOLDERS CARRY A `.prog` (2026-08-24)
 
-**Ranked by value/effort. `runway.prog` is the template for the common case.**
+`check_arith_progs` → **16/16 ok**, through `lake env lean`. `check_gadget_body_scope` ok ·
+`check_prog_no_dup_gadget` rc=0 (3 cross-file, 0 in-scope) · `check_orphan_docstring` 0 ·
+**LEDGER UNMOVED** (PORT 159 / RESOURCE-ONLY 16 / EXCLUDED-BY-RULE 26 / ALREADY-CARRIED 36).
 
-> ⚠⚠⚠ **THIS TABLE'S ORDER IS WRONG AND WAS CORRECTED 2026-08-24 — READ `PROGS.md` §`Adder/transport.prog`
-> FIRST.** Three of its estimates were measured and did not hold: **#1 depends on #7**; `Adder/`'s
-> rows are not all Cuccaro relabels and two of them are **refused by a parser limit** (a conditional
-> wire map is single-level only); and the ledger says `ModAddReg/` has **zero** rows, so #10 is not
-> a folder to sweep. The revised order is **#7 UnaryLookup → #1 Windowed**, then #3/#4 as written.
+⚠⚠ **"COMPLETE" MEANS EVERY FOLDER HAS A CHECKED TRANSCRIPTION OF WHAT THE LANGUAGE CAN EXPRESS.**
+It does NOT mean every ledger row is transcribed, and it does not mean anything is PROVED. The
+named refusals and the three reader limits behind them are in
+[`PROGS.md`](PROGS.md) §`THE .prog SWEEP IS COMPLETE` — **read that before re-attempting any of
+them**, because each one has a control pair and re-deriving it costs a cycle.
 
-| # | folder | what it needs |
-|---|---|---|
-| 1 | `Windowed/` | ⚠⚠ **BLOCKED ON #7 — DO NOT START HERE.** "29 of 46 concrete" counts SIGNATURES; the ledger's own no-WALL count is **17**, and the `*Of` count of **17** is exact. More to the point every concrete row's BODY reaches `lookupReadAt` (`WindowedCircuit.lean:51`) `= unary_lookup_multi_iteration` — i.e. `UnaryLookup/`'s primitive. Port #7 first and `use` it. ★ It is **not** already transcribed: `unaryQROMSegCoh` (`40_Lookup`/`60_GE2021`) is the MEASUREMENT-based Gray QROM (`toffoli: 2^d - 1`, `meas: 2^d - 1`), whereas `unary_lookup_multi_iteration` is the explicit no-measurement `2^w`-iteration upper bound the Lean file's own docstring contrasts it with (`UnaryLookupDefinitions.lean:99–111`). Different circuits, so a new block is coverage, not a second rail — **say so in the file when you write it.** |
-| 2 | `MeasuredAdder/` | ⚠⚠ **ALREADY TRANSCRIBED** in `QParamSpec/Corpus/MeasAdder/30_MeasAdder.prog`, and MORE completely than the raw `EGate.mz` defs (it has the `H` and the `when c[·]` correction blocks). **MOVE that file here**; do not write a second copy. ⚠ 4 of its blocks carry the known record-slot/data-band defect — do not move it silently. |
-| 3 | `Adder/` | ✅ **PARTLY DONE 2026-08-24 — `Adder/transport.prog`, 1 of 3 rows.** ⚠ The claim "3 transport wrappers, each `relabelGate <map> (cuccaro_n_bit_adder_full n q)`" is **false for `gidneyCircuit`** (`Gidney.lean:541`): it is a 3-way `match` on `n` over the **Gidney** adder with `Gate.shiftBy`, so it needed no map — it is ported as `adGidneyAt` over the existing `gidAdder` at `@ shift(base)`. ⚠⚠ The other two ARE `@ map`s and are **REFUSED**: `deinterleave`/`relocate` are five-branch conditionals and **`Parser.lean:737–747` supports exactly one level** (positive + negative control in `PROGS.md`). Do not retry them without the depth-aware `splitOn` repair. |
-| 4 | `ModExp/` | `our_modmult_family … i = Gate.toUCom (modMultInPlaceShor … (a^(2^i))%N (ainv^(2^i))%N …)`. One `use ../ModularAdder/gidney_modadd.prog` plus one gadget over `maModMultInPlace` at the squared constants. |
-| 5 | `Phaseup/` | `phaseup = splitPhaseLookup = oneHotRead ; czPhaseLoLookup ; oneHotRead` (`Shor/SplitPhaseFixup.lean:658`). Read `oneHotRead` and `czPhaseLoLookup` first; `splitPhaseLookupSkeleton` (`:840`) is the `Gate`-level twin to transcribe against. |
-| 6 | `BabbushQROM/` | `qromTree` is a clean `CCX` selection tree; `babbushLookupAdd = rd ; ccAdder ; reverse rd`. ⚠ `addr`/`word`/`anc` are `Nat → Nat` index maps — that is the `@ map` / `SExpr.idx` question (H5), **not** the tree. |
-| 7 | `UnaryLookup/`, `PowerProductLookup/` | circuits look portable; the **spec** needs `SExpr.idx` (H5). A gadget with no `spec` is legal — ship the circuit, record the refusal. |
-| 8 | `MeasuredSqrtUnlookup/` | measurement + phase together. Do after 2 and 5. |
-| 9 | `ControlledModAdd/` | its one PORT row (`impl`, `Generic.lean:93`) is `fun c => I.gate …` — a projection out of an `(I : Impl)` record, i.e. a contract INTERFACE, not a circuit. **Probably `EXCLUDED-BY-RULE`, not a port** — same class as `Windowed`'s `*Of`. Decide and record. |
-| 10 | `ModAddReg/` | ✅ **SURVEYED 2026-08-24 — it owes NOTHING.** The ledger has **zero** rows under `Arithmetic/ModAddReg/`: the folder is `Contracts.lean` + `Spec.lean` + `Gidney/`, i.e. contracts and specifications, with no circuit-valued def of its own. **Strike it from the sweep**; "16 subfolders" is the wrong denominator. |
+**The order in the old table was wrong in three ways and all three were measured:** `Windowed/` (#1)
+is BUILT ON `UnaryLookup/` (#7) — `lookupReadAt` IS `unary_lookup_multi_iteration`; `Adder/`'s rows
+are not all Cuccaro relabels; and `ModAddReg/` (#10) has ZERO ledger rows, so it was never a folder
+to sweep. The corrected order is what was executed.
 
-### ⚠⚠ THE TWO RULES THIS SWEEP KEEPS HITTING — BOTH COST ME A CYCLE
+### WHAT STAGE 2 SHOULD KNOW BEFORE IT STARTS
 
-1. **CHECK WHETHER IT IS ALREADY TRANSCRIBED BEFORE WRITING ONE.** Three folders had their `.prog`
-   sitting in another directory (`Cuccaro/`, `RippleCarryAdder/`, `MeasuredAdder/`). A new file is a
-   **second rail**, not coverage. Grep the gadget name across every `.prog` first:
-   `grep -rn "gadget <name>" --include=*.prog .`
-2. **A DEF'S TYPE IS NOT ITS BLOCKER — OPEN THE BODY.** I declared `ModExp/`/`Phaseup/` unportable
-   for being `BaseUCom`-valued. **False**: `BaseUCom` is `Gate.toUCom` of a `Gate` — a compilation
-   TARGET, not a rival IR. Likewise `relabelGate` is an `@ map`, not a wall. Retracted in PROGS.md.
-
----
+* ★ **THE AFFINE-FAMILY DEVICE.** A `pos : Nat → Nat` argument is not a wall when the family is
+  affine — carry it as `posBase + posStride * j`. That is what made `UnaryLookup`, `BabbushQROM`
+  and `Phaseup` portable, and it covers every consumer in this repo. It does NOT cover a
+  non-affine family (`deinterleave` is the counterexample, and is refused).
+* ★ **`oneHotRead` IS `grayWalk`** and `Windowed`'s `lookupReadAt` IS `unary_lookup_multi_iteration`.
+  Two folders that looked like new lookup rails were the SAME rail. **Grep the callee before
+  writing a block** — this is the "already transcribed" rule paying out twice more.
+* ⚠ **A `use` CHAIN IS LOAD-BEARING NOW.** `windowed → unarylookup → cuccaro` and
+  `measuredsqrt → phaseup → unarylookup → cuccaro`. The `unarylookup → cuccaro` edge is a READER
+  WORKAROUND, not a dependency, and is labelled in the file. If the one-`use` limit is ever fixed,
+  **delete that edge** rather than leaving it to read as real.
+* ⚠ **NOTHING HERE CARRIES A `spec` YET** except what already did. Every new block is a CIRCUIT
+  transcription. Per the standing rule, a `spec` is a CLAIM and none was written that could not be
+  verified this session. Stage 2's first job on a new folder is the `spec`, not the proof.
 
 ## ⭐ STAGE 2 — BIND EVERY PROOF TO ITS PARSE
 
