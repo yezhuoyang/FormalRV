@@ -514,4 +514,183 @@ theorem maModAddConstG_wt (dim bits N cst : Nat) (hdim : 3*bits + 6 ≤ dim) (hb
           by show 3*bits + 5 < dim; omega,
           maAddConstG_wt dim (bits+1) cst (by omega) (by omega)⟩⟩
 
+/-! ## §10 THE ROW'S BANDS — and the pins that say the parse is what I think it is
+
+★★ THE THREE STRIDED BANDS ARE THE GIDNEY BANDS AT `n = bits + 1`, spelled with `bits`:
+`3*(bits+1) = 3*bits + 3`, `3*(bits+1)+1 = 3*bits + 4`, `3*(bits+1)+2 = 3*bits + 5`.  So this row
+reuses `CorpusArithGidney`'s band machinery at a shifted index rather than restating it — the
+`wires_*` lemmas below are the same `wires_strided_q` call with `bits + 1` in place of `N`. -/
+
+abbrev maReadBand : Band :=
+  Band.strided Space.q (.lit 0) (SExpr.add (SExpr.mul (.lit 3) (.var "bits")) (.lit 3)) (.lit 3)
+abbrev maTargetBand : Band :=
+  Band.strided Space.q (.lit 1) (SExpr.add (SExpr.mul (.lit 3) (.var "bits")) (.lit 4)) (.lit 3)
+abbrev maCarryBand : Band :=
+  Band.strided Space.q (.lit 2) (SExpr.add (SExpr.mul (.lit 3) (.var "bits")) (.lit 5)) (.lit 3)
+abbrev maFlagBand : Band :=
+  Band.one Space.q (SExpr.add (SExpr.mul (.lit 3) (.var "bits")) (.lit 5))
+
+/-- ⚠ THE PIN.  If the parser builds a different term than this, the row below is about a
+    different circuit and `rfl` says so here rather than three lemmas later. -/
+theorem maModAddConst_assumes : maModAddConstReq.assumes
+    = some { ket := .w (Writer.tensor (Writer.tensor (Writer.tensor
+        (Writer.ketConst false maReadBand)
+        (Writer.ketE (.var "x") maTargetBand))
+        (Writer.ketConst false maCarryBand))
+        (Writer.ketConst false maFlagBand)) } := rfl
+
+theorem maModAddConst_ensures : maModAddConstReq.ensures
+    = some { ket := .w (Writer.tensor (Writer.tensor (Writer.tensor
+        (Writer.ketConst false maReadBand)
+        (Writer.ketE (SExpr.mod (SExpr.add (.var "x") (.var "cst")) (.var "N")) maTargetBand))
+        (Writer.ketConst false maCarryBand))
+        (Writer.ketConst false maFlagBand)) } := rfl
+
+/-! ### the four bands, as wire lists
+
+★ `wires_strided_q` returns `strideWires a st ((b - a + st - 1) / st)`, so each count arrives as a
+division that `omega` must close to `bits + 1` — the `congr 1; omega` tail is that step. -/
+
+theorem wires_ma_read (de : DefEnv) (F : Nat) (c : Ctx) (bits : Nat)
+    (hb : SExpr.evalF de F c (SExpr.var "bits") = (bits : ℂ)) :
+    Band.wires de F c maReadBand = strideWires 0 3 (bits + 1) := by
+  rw [wires_strided_q de F c _ _ _ 0 (3*bits + 3) 3 (valN_lit _ _ _ _)
+        (valN_add _ _ _ _ _ (3*bits) 3
+          (valN_mul _ _ _ _ _ 3 bits (valN_lit _ _ _ _) hb) (valN_lit _ _ _ _))
+        (valN_lit _ _ _ _) (by omega)]
+  congr 1
+  omega
+
+theorem wires_ma_target (de : DefEnv) (F : Nat) (c : Ctx) (bits : Nat)
+    (hb : SExpr.evalF de F c (SExpr.var "bits") = (bits : ℂ)) :
+    Band.wires de F c maTargetBand = strideWires 1 3 (bits + 1) := by
+  rw [wires_strided_q de F c _ _ _ 1 (3*bits + 4) 3 (valN_lit _ _ _ _)
+        (valN_add _ _ _ _ _ (3*bits) 4
+          (valN_mul _ _ _ _ _ 3 bits (valN_lit _ _ _ _) hb) (valN_lit _ _ _ _))
+        (valN_lit _ _ _ _) (by omega)]
+  congr 1
+  omega
+
+theorem wires_ma_carry (de : DefEnv) (F : Nat) (c : Ctx) (bits : Nat)
+    (hb : SExpr.evalF de F c (SExpr.var "bits") = (bits : ℂ)) :
+    Band.wires de F c maCarryBand = strideWires 2 3 (bits + 1) := by
+  rw [wires_strided_q de F c _ _ _ 2 (3*bits + 5) 3 (valN_lit _ _ _ _)
+        (valN_add _ _ _ _ _ (3*bits) 5
+          (valN_mul _ _ _ _ _ 3 bits (valN_lit _ _ _ _) hb) (valN_lit _ _ _ _))
+        (valN_lit _ _ _ _) (by omega)]
+  congr 1
+  omega
+
+theorem wires_ma_flag (de : DefEnv) (F : Nat) (c : Ctx) (bits : Nat)
+    (hb : SExpr.evalF de F c (SExpr.var "bits") = (bits : ℂ)) :
+    Band.wires de F c maFlagBand = [3*bits + 5] :=
+  wires_one_q de F c _ (3*bits + 5)
+    (valN_add _ _ _ _ _ (3*bits) 5
+      (valN_mul _ _ _ _ _ 3 bits (valN_lit _ _ _ _) hb) (valN_lit _ _ _ _))
+
+/-! ## §11 ★★★★★★ THE ENCODING BRIDGE — obligation (A), and §11b earns its keep
+
+★★ The corpus writes FOUR factors; `adder_input_F` is one function.  §11b peels the flag first —
+the three register bands top out at wire `3*bits + 2`, so nothing they write can reach `3*bits + 5`
+— and what is left is the three-band shape `gidAdder_basisOf` already has.
+
+⚠ IT IS NOT LITERALLY `gidAdder_basisOf`.  That one writes `ketE (.var "a")` on the READ band; this
+row writes `ketConst false` there, because the modular adder starts from a ZEROED read register.
+`basisOf` sends those down different arms — a `foldl setAt` versus a `writeBits` — so they are NOT
+definitionally equal even though both denote all-zero.  The read case below is a `foldl` case. -/
+
+theorem maModAddConst_basisOf (de : DefEnv) (F : Nat) (c : Ctx) (bits x : Nat)
+    (hb : SExpr.evalF de F c (SExpr.var "bits") = (bits : ℂ))
+    (hx : SExpr.evalF de F c (SExpr.var "x") = (x : ℂ)) :
+    basisOf de F c
+        (Writer.tensor (Writer.tensor (Writer.tensor
+          (Writer.ketConst false maReadBand)
+          (Writer.ketE (.var "x") maTargetBand))
+          (Writer.ketConst false maCarryBand))
+          (Writer.ketConst false maFlagBand)) (fun _ => false)
+      = adder_input_F (bits + 1) 0 x := by
+  -- (1) PEEL THE FLAG — §11b.  Its one wire is above everything the three bands touch.
+  rw [basisOf_tensor_ketConst_of_agrees de F c _ false maFlagBand _ ?hflag]
+  case hflag =>
+    intro w hw
+    rw [wires_ma_flag de F c bits hb] at hw
+    have hwv : w = 3*bits + 5 := by simpa using hw
+    subst hwv
+    show basisOf de F c (Writer.ketConst false maCarryBand)
+      (basisOf de F c (Writer.ketE (.var "x") maTargetBand)
+        (basisOf de F c (Writer.ketConst false maReadBand) (fun _ => false))) _ = false
+    rw [show basisOf de F c (Writer.ketConst false maCarryBand) _
+          = (Band.wires de F c maCarryBand).foldl (fun g w => setAt g w false) _ from rfl,
+        wires_ma_carry de F c bits hb,
+        foldl_setAtC_notMem false _ _ _ (fun q hq hqw => by
+          obtain ⟨j, hj, rfl⟩ := (mem_strideWires_iff 2 3 (bits+1) q).mp hq; omega),
+        show basisOf de F c (Writer.ketE (.var "x") maTargetBand) _
+          = writeBits (Band.wires de F c maTargetBand) (toN (SExpr.evalF de F c (.var "x"))) _
+          from rfl,
+        wires_ma_target de F c bits hb,
+        writeBits_stride_off 1 3 _ (bits+1) _ _ (fun i hi hiw => by omega),
+        show basisOf de F c (Writer.ketConst false maReadBand) (fun _ => false)
+          = (Band.wires de F c maReadBand).foldl (fun g w => setAt g w false) (fun _ => false)
+          from rfl,
+        wires_ma_read de F c bits hb,
+        foldl_setAtC_notMem false _ _ _ (fun q hq hqw => by
+          obtain ⟨j, hj, rfl⟩ := (mem_strideWires_iff 0 3 (bits+1) q).mp hq; omega)]
+  -- (2) THE THREE REGISTER BANDS, outermost first: carry, then target, then read.
+  simp only [basisOf, wires_ma_read de F c bits hb, wires_ma_target de F c bits hb,
+             wires_ma_carry de F c bits hb, valN_toN hx]
+  funext w
+  by_cases hc : w ∈ strideWires 2 3 (bits + 1)
+  · rw [foldl_setAtC_mem false _ _ w hc]
+    obtain ⟨j, hj, rfl⟩ := (mem_strideWires_iff 2 3 (bits+1) w).mp hc
+    show false = adder_input_F (bits+1) 0 x (2 + 3 * j)
+    show false = (match (2 + 3*j) % 3 with | 0 => _ | 1 => _ | _ => false)
+    rw [show (2 + 3 * j) % 3 = 2 by omega]
+  · rw [foldl_setAtC_notMem false _ _ w (fun q hq hqw => hc (hqw ▸ hq))]
+    by_cases ht : w ∈ strideWires 1 3 (bits + 1)
+    · obtain ⟨j, hj, rfl⟩ := (mem_strideWires_iff 1 3 (bits+1) w).mp ht
+      rw [writeBits_stride_at 1 3 x (by omega) (bits+1) _ j hj]
+      show Nat.testBit x j = adder_input_F (bits+1) 0 x (1 + 3 * j)
+      show _ = (match (1 + 3*j) % 3 with
+                | 0 => decide ((1+3*j)/3 < bits+1) && Nat.testBit 0 ((1+3*j)/3)
+                | 1 => decide ((1+3*j)/3 < bits+1) && Nat.testBit x ((1+3*j)/3)
+                | _ => false)
+      rw [show (1 + 3 * j) % 3 = 1 by omega, show (1 + 3 * j) / 3 = j by omega,
+          decide_eq_true hj]
+      rfl
+    · rw [writeBits_stride_off 1 3 x (bits+1) _ w
+          (fun i hi hiw => ht ((mem_strideWires_iff 1 3 (bits+1) w).mpr ⟨i, hi, hiw⟩))]
+      by_cases hr : w ∈ strideWires 0 3 (bits + 1)
+      · rw [foldl_setAtC_mem false _ _ w hr]
+        obtain ⟨j, hj, rfl⟩ := (mem_strideWires_iff 0 3 (bits+1) w).mp hr
+        show false = adder_input_F (bits+1) 0 x (0 + 3 * j)
+        show _ = (match (0 + 3*j) % 3 with
+                  | 0 => decide ((0+3*j)/3 < bits+1) && Nat.testBit 0 ((0+3*j)/3)
+                  | 1 => decide ((0+3*j)/3 < bits+1) && Nat.testBit x ((0+3*j)/3)
+                  | _ => false)
+        rw [show (0 + 3 * j) % 3 = 0 by omega, show (0 + 3 * j) / 3 = j by omega,
+            decide_eq_true hj]
+        -- ⚠ the READ register is ZERO, so this arm is `testBit 0 j`, not a variable's bit.
+        simp
+      · rw [foldl_setAtC_notMem false _ _ w (fun q hq hqw => hr (hqw ▸ hq))]
+        -- OFF EVERY BAND: the three tile `[0, 3*(bits+1))`, so `w` is at or above it.
+        show false = adder_input_F (bits+1) 0 x w
+        have hw : ¬ (w / 3 < bits + 1) := by
+          intro hlt
+          have h3 : w % 3 = 0 ∨ w % 3 = 1 ∨ w % 3 = 2 := by omega
+          rcases h3 with h | h | h
+          · exact hr ((mem_strideWires_iff 0 3 (bits+1) w).mpr ⟨w / 3, hlt, by omega⟩)
+          · exact ht ((mem_strideWires_iff 1 3 (bits+1) w).mpr ⟨w / 3, hlt, by omega⟩)
+          · exact hc ((mem_strideWires_iff 2 3 (bits+1) w).mpr ⟨w / 3, hlt, by omega⟩)
+        show _ = (match w % 3 with
+                  | 0 => decide (w/3 < bits+1) && Nat.testBit 0 (w/3)
+                  | 1 => decide (w/3 < bits+1) && Nat.testBit x (w/3)
+                  | _ => false)
+        -- ⚠ `simp [decide_eq_false hw]` OVER-REACHES here: it rewrites past the `&&` and leaves
+        --   `w / 3 ≤ bits → x.testBit (w / 3) = false`, a goal that is not even true in general.
+        --   Killing the `decide` and stopping is the whole step.
+        rcases (by omega : w % 3 = 0 ∨ w % 3 = 1 ∨ w % 3 = 2) with h | h | h
+        · rw [h, decide_eq_false hw]; rfl
+        · rw [h, decide_eq_false hw]; rfl
+        · rw [h]
+
 end FormalRV.QParamSpec.CorpusArithModularAdder
