@@ -2613,18 +2613,43 @@ theorem dj_front_vector (dim n a : Nat) (hn : n < dim) :
 def djFinal (env : VarEnv) : Nat → Bool :=
   recBandAssign (bandAssign (djA env) (fun _ => false) (djN env)) (djRecBase env) (djN env)
 
-/-- ★★★★★★ **THE WHOLE CHANNEL, AT ABSTRACT `dim`, `n`, `a`, `rec`.** -/
-theorem dj_channel (dim : Nat) (env : VarEnv) (hw : dj_W dim env) (C : BaseCom dim)
-    (hC : (elabAt djGenv [] (djFuel env) env djProg).toBaseCom [] dim env 0 = some C) :
-    c_eval C (pureOf dim (fun _ => false))
-      = minusAt dim (djN env) (djFinal env) * (minusAt dim (djN env) (djFinal env))ᴴ := by
-  obtain ⟨hn, hnd, hrd, hnr, _ha⟩ := (dj_W_eq dim env).mp hw
-  -- ★ `djRecBase` is opaque to `omega`; this is the one fact every arithmetic side goal needs.
-  have hrb : djRecBase env = djRec env + djN env := rfl
+/-- ★★★★★★ **THE WHOLE CHANNEL, OVER THE LOWERED FORM AND AN ARBITRARY RECORD BASE.**
+
+⚠⚠ `dj_channel` below reads as though it depends on `djGenv`/`djProg`, but the dependency is ONE
+rewrite: `djProg_lower_eq` turns `hC` into the explicit six-component `Com`, and every step after
+that is about that `Com` alone.  Stated here over the lowered form directly, so a program that
+lowers to the same shape at a DIFFERENT record base gets the same theorem —
+`Corpus/DJ/10_DJ.prog` is exactly that program, with base `n + 1` where this file has `rec + n`
+(`CorpusDJ` §2).
+
+★ THE HYPOTHESES ARE THE NUMERIC CONTENT OF `dj_W`, nothing more: the band is non-empty, the target
+wire fits, the record band sits STRICTLY above the data band, and it fits.  ⚠ `djN env < rb` must be
+STRICT — at `rb = djN env` the first record slot IS the `|−⟩` wire and `recBand_minusAt`'s
+`rec + i ≠ c` fails at `i = 0`. -/
+theorem dj_channel_lowered (dim : Nat) (env : VarEnv) (rb : Nat)
+    (hn : 0 < djN env) (hnd : djN env + 1 ≤ dim)
+    (hlt : djN env < rb) (hfit : rb + djN env ≤ dim) :
+    c_eval (Com.useq
+        ((List.range (djN env)).foldl
+          (fun acc k => Com.useq acc (Com.embedU (BaseUCom.H k))) Com.cskip)
+        (Com.useq (Com.embedU (BaseUCom.X (djN env)))
+          (Com.useq (Com.embedU (BaseUCom.H (djN env)))
+            (Com.useq
+              ((List.range (djN env)).foldl
+                (fun acc k => Com.useq acc
+                  (if (djA env).testBit k
+                   then Com.embedU (BaseUCom.CNOT k (djN env)) else Com.cskip)) Com.cskip)
+              (Com.useq
+                ((List.range (djN env)).foldl
+                  (fun acc k => Com.useq acc (Com.embedU (BaseUCom.H k))) Com.cskip)
+                ((List.range (djN env)).foldl
+                  (fun acc k => Com.useq acc (recCellCom dim k (rb + k))) Com.cskip))))))
+      (pureOf dim (fun _ => false))
+      = minusAt dim (djN env)
+          (recBandAssign (bandAssign (djA env) (fun _ => false) (djN env)) rb (djN env))
+        * (minusAt dim (djN env)
+            (recBandAssign (bandAssign (djA env) (fun _ => false) (djN env)) rb (djN env)))ᴴ := by
   have hnlt : djN env < dim := by omega
-  rw [djProg_lower_eq (dim := dim) env] at hC
-  have hCe := Option.some_inj.mp hC
-  subst hCe
   have hHB : ∀ ρ : DensityMat dim,
       c_eval ((List.range (djN env)).foldl
           (fun acc k => Com.useq acc (Com.embedU (BaseUCom.H k))) Com.cskip) ρ
@@ -2659,13 +2684,26 @@ theorem dj_channel (dim : Nat) (env : VarEnv) (hw : dj_W dim env) (C : BaseCom d
     hHB ((O * (Hn * (Xn * (B * v0)))) * (O * (Hn * (Xn * (B * v0))))ᴴ),
     conj_pure B (O * (Hn * (Xn * (B * v0)))),
     dj_front_vector dim (djN env) (djA env) hnlt]
-  -- ★★ THE RECORD BAND IS CLEAR WHEN THE READOUT STARTS, and now it has to be SAID.  The state
+  -- ★★ THE RECORD BAND IS CLEAR WHEN THE READOUT STARTS, and it has to be SAID.  The state
   -- reaching the band is `minusAt dim n (bandAssign a (fun _ => false) n)`, and `bandAssign` only
-  -- touches wires `< n`; with `W4 : n < rec` every slot `rec + n + i` is still `false`.  That is
-  -- the |0>-record contract, discharged from `W` rather than assumed.
-  exact recBand_minusAt dim (djN env) (djRecBase env) (djN env) (by omega)
+  -- touches wires `< n`; with `n < rb` every slot `rb + i` is still `false`.
+  exact recBand_minusAt dim (djN env) rb (djN env) (by omega)
     (fun i hi => ⟨by omega, by omega, by omega, by omega, by omega⟩) _
     (fun i hi => by simp [bandAssign]; omega)
+
+/-- ★★★★★★ **THE WHOLE CHANNEL, AT ABSTRACT `dim`, `n`, `a`, `rec`** — this file's program, as the
+    lowered-form theorem at its own record base.  `djFinal` IS
+    `recBandAssign (bandAssign …) (djRecBase env) (djN env)` by definition, so nothing adapts. -/
+theorem dj_channel (dim : Nat) (env : VarEnv) (hw : dj_W dim env) (C : BaseCom dim)
+    (hC : (elabAt djGenv [] (djFuel env) env djProg).toBaseCom [] dim env 0 = some C) :
+    c_eval C (pureOf dim (fun _ => false))
+      = minusAt dim (djN env) (djFinal env) * (minusAt dim (djN env) (djFinal env))ᴴ := by
+  obtain ⟨hn, hnd, hrd, hnr, _ha⟩ := (dj_W_eq dim env).mp hw
+  have hrb : djRecBase env = djRec env + djN env := rfl
+  rw [djProg_lower_eq (dim := dim) env] at hC
+  have hCe := Option.some_inj.mp hC
+  subst hCe
+  exact dj_channel_lowered dim env (djRecBase env) hn hnd (by omega) (by omega)
 
 /-- The record band reads the secret's bits. -/
 theorem djFinal_rec (dim : Nat) (env : VarEnv) (hw : dj_W dim env) (i : Nat) (hi : i < djN env) :

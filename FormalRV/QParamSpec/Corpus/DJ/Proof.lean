@@ -230,4 +230,39 @@ theorem djProgC_lower {dim : Nat} (env : VarEnv) :
           (FormalRV.QParamSpec.lower_seq_eq [] (djC_hBand_lower dim env 57)
             (djC_record_lower dim env 54)))))
 
+/-! ## §5 ★★★★★★ THE CHANNEL
+
+`DJ.lean`'s `dj_channel` looked like it depended on `djGenv`/`djProg`; the dependency was ONE
+rewrite. `dj_channel_lowered` is the same theorem over the LOWERED form and an arbitrary record
+base, so this file's program — the same shape at base `n + 1` — gets it directly.
+
+⚠ The record base must sit STRICTLY above the data band. At `rb = n` the first record slot IS the
+`|−⟩` wire. Here `rb = n + 1`, which is the tightest value that works, and it is forced by the
+corpus header `program dj[q: n + 1, c: n]` rather than chosen. -/
+
+open FormalRV.QParamSpec.DJ FormalRV.Framework.BaseCom Matrix in
+/-- ★★★★★★ **THE WHOLE CORPUS CHANNEL, AT ABSTRACT `dim`, `n`, `a`.**  On `|0…0⟩` the program
+    leaves a `|−⟩` on the target with the SECRET written on the record band.
+
+    ⚠ `pureOf` IS QUALIFIED ON PURPOSE.  There are TWO of them —
+    `FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.pureOf` (what `DJ.lean` opens, and therefore
+    what `dj_channel_lowered` is stated in) and `CorpusRail.pureOf` (which this file opens).  They
+    are the same definition but DIFFERENT CONSTANTS, and a bare `pureOf` here would silently pick
+    the wrong one. -/
+theorem djC_channel (dim : Nat) (env : VarEnv)
+    (hn : 0 < djN env) (hnd : djN env + 1 ≤ dim) (hfit : djN env + 1 + djN env ≤ dim)
+    (C : BaseCom dim)
+    (hC : (FormalRV.QParam.elabAt djGadgets [] 64 env djProgC).toBaseCom [] dim env 0 = some C) :
+    c_eval C (FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.pureOf dim (fun _ => false))
+      = minusAt dim (djN env)
+          (recBandAssign (bandAssign (djA env) (fun _ => false) (djN env))
+            (djN env + 1) (djN env))
+        * (minusAt dim (djN env)
+            (recBandAssign (bandAssign (djA env) (fun _ => false) (djN env))
+              (djN env + 1) (djN env)))ᴴ := by
+  rw [djProgC_lower (dim := dim) env] at hC
+  have hCe := Option.some_inj.mp hC
+  subst hCe
+  exact dj_channel_lowered dim env (djN env + 1) hn hnd (by omega) (by omega)
+
 end FormalRV.QParamSpec.CorpusDJ
