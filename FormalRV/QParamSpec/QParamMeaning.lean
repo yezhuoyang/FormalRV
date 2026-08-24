@@ -899,4 +899,38 @@ with the non-vacuity column (`N_false_at`), not here.  Recorded so the next read
 mistake the narrowed hypothesis for an oversight. -/
 
 
+/-! ## §5 ★★★ THE INDEXED TENSOR `⊗ v < e . ket` — ITS SOUNDNESS, MACHINE-CHECKED
+
+⚠⚠ **A NEW KET CONSTRUCTOR IS A NEW WAY TO BE WRONG, so its meaning is pinned here rather than
+argued in a docstring.**  `Ket.tensorIx` claims to be the ITERATED `Writer.tensor` — nothing more.
+The two theorems below are that claim, and they go RED if the denotation ever drifts:
+
+* the EMPTY product (`e = 0`) is the identity — one branch, amplitude 1, input untouched;
+* the fold COMPOSES and the binder SUBSTITUTES — `⊗ j < 2 . |1⟩_q[j]` is, on the nose, the
+  hand-written `|1⟩_q[0] ⊗ |1⟩_q[1]`.
+
+Together these say the constructor introduces no new notion of state: anything it denotes was
+already denotable at every CONCRETE bound, and the only thing gained is a SYMBOLIC one. -/
+
+private theorem toN_natCast (n : Nat) : (toI ((n : ℕ) : ℂ)).toNat = n := by simp [toI_natCast]
+private theorem toN_zeroC : (toI (0 : ℂ)).toNat = 0 := by simpa using toN_natCast 0
+private theorem toN_twoC : (toI (2 : ℂ)).toNat = 2 := by
+  have h : ((2 : ℕ) : ℂ) = (2 : ℂ) := by norm_num
+  rw [← h, toN_natCast 2]
+
+/-- ★ `⊗ v < 0 . k` IS THE IDENTITY — the empty product, not an empty state. -/
+theorem tensorIx_zero_is_id (de : DefEnv) (fuel : Nat) (c : Ctx) (f : BasisFn) (k : Ket) :
+    Ket.denote de fuel c (.tensorIx "j" (.lit 0) k) f = [((1 : ℂ), f)] := by
+  simp [Ket.denote, SExpr.evalF, toN, toN_zeroC]
+
+/-- ★★ `⊗ v < 2 . |1⟩_q[v]` IS `|1⟩_q[0] ⊗ |1⟩_q[1]` — the fold composes AND the binder binds. -/
+theorem tensorIx_two_is_binary (de : DefEnv) (fuel : Nat) (f : BasisFn) :
+    Ket.denote de fuel {} (.tensorIx "j" (.lit 2)
+        (.w (Writer.ketConst true (Band.one Space.q (.var "j"))))) f
+      = Ket.denote de fuel {} (.w (Writer.tensor
+          (Writer.ketConst true (Band.one Space.q (.lit 0)))
+          (Writer.ketConst true (Band.one Space.q (.lit 1))))) f := by
+  simp [Ket.denote, Writer.denote, SExpr.evalF, toN, Band.wires, Ctx.withVar,
+        Ctx.lookupVar, toN_zeroC, toN_twoC, toN_natCast, List.range_succ]
+
 end FormalRV.QParamSpec.QParamSpec.Meaning

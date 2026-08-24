@@ -141,6 +141,29 @@ inductive Ket where
   | add    (l r : Ket)
   /-- `α(e)` — an amplitude application standing alone as a coefficient. -/
   | ampAt  (name : String) (i : SExpr)
+  /-- ★★★ `⊗ v < e . ket` — THE INDEXED TENSOR, and it exists for exactly one reason: a register
+      made of a SYMBOLIC number of disjoint segments.
+
+      `Writer.tensor` is BINARY, so a `k`-segment postcondition — `k` independent adders at bases
+      `j*(2*gSep+3)`, the oblivious-runway shape — was **not expressible**: you cannot write a
+      `k`-fold `⊗` when `k` is a parameter, and no band form spans a non-arithmetic layout.
+      `Σ v < e . ket` already binds a variable this way; the missing piece was the same binder over
+      COMPOSITION instead of SUPERPOSITION.
+
+      ⚠ WHY IT IS ON `Ket` AND NOT ON `Writer`, where §6 says `⊗` lives.  `Writer.denote` fixes its
+      `Ctx` BEFORE the match, so a `Writer` arm cannot re-enter itself under `c.withVar` — the
+      binder would have nowhere to bind.  `Ket.denote` already takes `Ctx` after the colon (that is
+      how `.sum` works), so the indexed form is a drop-in there and a signature change nowhere else.
+
+      ★ SOUNDNESS IS BY CONSTRUCTION: the denotation below is the ITERATED `Writer.tensor` — the
+      same left-to-right composition, `n` times, with the empty product at `n = 0` denoting the
+      identity `[(1, f)]`.  It introduces no new notion of state.
+
+      ⚠ NOT COVERED, DELIBERATELY: there is no binary `⊗` at KET level, so a fixed part outside the
+      fold has to live inside the body.  Disjointness of the `v`-indexed bands is the author's
+      obligation exactly as it already is for binary `⊗` (§6) — this constructor does not weaken
+      that check, it inherits it. -/
+  | tensorIx (v : String) (bound : SExpr) (k : Ket)
   deriving Repr, Inhabited, Lean.ToExpr
 
 noncomputable def Ket.denote (de : DefEnv) (fuel : Nat) : Ctx → Ket → BasisFn → Superposition
@@ -153,6 +176,17 @@ noncomputable def Ket.denote (de : DefEnv) (fuel : Nat) : Ctx → Ket → BasisF
   | c, .sum v bd k, f =>
       let n := toN (SExpr.evalF de fuel c bd)
       (List.range n).flatMap (fun j => Ket.denote de fuel (c.withVar v (j : ℂ)) k f)
+  -- ★ `⊗ v < e . k` — the ITERATED `Writer.tensor`, and nothing else.  `.tensor` runs the right
+  -- writer on each branch the left produced (`Writer.denote`); this runs the body at `v = 0`, then
+  -- at `v = 1` on each of those branches, and so on.  At `n = 0` the fold returns its seed
+  -- `[(1, f)]`, which is the empty product — the identity — exactly as it should be.
+  | c, .tensorIx v bd k, f =>
+      let n := toN (SExpr.evalF de fuel c bd)
+      (List.range n).foldl
+        (fun acc j =>
+          acc.flatMap (fun p =>
+            (Ket.denote de fuel (c.withVar v (j : ℂ)) k p.2).map (fun q => (p.1 * q.1, q.2))))
+        [((1 : ℂ), f)]
 
 /-- `assert ::= {{ ket }}` -/
 structure Assertion where

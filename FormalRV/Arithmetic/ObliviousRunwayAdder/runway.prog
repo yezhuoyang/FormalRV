@@ -2,6 +2,10 @@ use ../Cuccaro/cuccaro.prog
 
 params  gSep, j, k
 
+# One addend pair PER SEGMENT.  A `∀ u < …` binder gives ONE value; `k` segments need `k`, so the
+# per-segment operands are arrays, exactly as `T` carries a per-row table in the lookup files.
+arrays  U, V
+
 gadget orwSegAdd[q: (j * ((2 * gSep) + 3)) + (2 * gSep) + 3](gSep, j):
   ccAdder(gSep + 1, j * ((2 * gSep) + 3)) @ id()
 spec orwSegAdd:
@@ -25,6 +29,32 @@ spec orwSegAdd:
 gadget orwRunwayAddK[q: k * ((2 * gSep) + 3)](gSep, k):
   for 0 ≤ j < k:
     orwSegAdd(gSep, j) @ id()
+
+# ★★★ THIS IS THE GADGET THE INDEXED TENSOR WAS ADDED FOR.  `k` segments, each an independent
+# `ccAdder` at base `sg*(2*gSep+3)`, is a `k`-FOLD `⊗` with `k` a PARAMETER — and `Writer.tensor` is
+# binary, so before `⊗ v < e . ket` this postcondition was not expressible at all.  (`PROGS.md`
+# previously recorded it as "the composites carry no spec because `specTriple` cannot express a
+# BOUND".  That was the wrong diagnosis: the deviation bound is a claim about the RUNWAY, a
+# different and higher-level statement; what this circuit itself does is exactly the fold below.)
+spec orwRunwayAddK:
+    requires   0 < gSep
+             ∧  (∀ m < k . U[m] < 2^(gSep + 1))
+             ∧  (∀ m < k . V[m] < 2^(gSep + 1))
+             ∧  k * ((2 * gSep) + 3) ≤ dim
+    assumes  {{ ⊗ sg < k . ( |0⟩_q[sg * ((2 * gSep) + 3)]
+                  ⊗ |V[sg]⟩_q[(sg * ((2 * gSep) + 3)) + 1,
+                              (sg * ((2 * gSep) + 3)) + (2 * (gSep + 1)) : 2)
+                  ⊗ |U[sg]⟩_q[(sg * ((2 * gSep) + 3)) + 2,
+                              (sg * ((2 * gSep) + 3)) + (2 * (gSep + 1)) + 1 : 2) ) }}
+    ensures  {{ ⊗ sg < k . ( |0⟩_q[sg * ((2 * gSep) + 3)]
+                  ⊗ |(U[sg] + V[sg]) % 2^(gSep + 1)⟩_q[(sg * ((2 * gSep) + 3)) + 1,
+                              (sg * ((2 * gSep) + 3)) + (2 * (gSep + 1)) : 2)
+                  ⊗ |U[sg]⟩_q[(sg * ((2 * gSep) + 3)) + 2,
+                              (sg * ((2 * gSep) + 3)) + (2 * (gSep + 1)) + 1 : 2) ) }}
+    outcomes none
+    resource { toffoli: k * (2 * (gSep + 1)), t: k * (14 * (gSep + 1)),
+               clifford: k * (4 * (gSep + 1)), rot: 0, meas: 0,
+               ops: k * (6 * (gSep + 1)) }
 
 gadget orwLowAdd[q: (2 * gSep) + 3](gSep):
   ccAdder(gSep + 1, 0) @ id()
@@ -58,3 +88,24 @@ spec orwHighAdd:
 gadget orwRunwayAdd2[q: (4 * gSep) + 4](gSep):
   orwLowAdd(gSep) @ id()
   orwHighAdd(gSep) @ id()
+
+# ★ AND THIS ONE SHOWS THE EXTENSION IS ONLY NEEDED WHERE THE COUNT IS SYMBOLIC.  `orwRunwayAdd2`
+# has TWO segments of DIFFERENT widths (`gSep+1` and `gSep`), so it is an ordinary BINARY `⊗` —
+# six writers, no binder.  A fixed count never needed new syntax; `k` did.
+spec orwRunwayAdd2:
+  ∀ uL < 2^(gSep + 1) . ∀ vL < 2^(gSep + 1) . ∀ uH < 2^gSep . ∀ vH < 2^gSep .
+    requires   0 < gSep  ∧  (4 * gSep) + 4 ≤ dim
+    assumes    {{ |0⟩_q[0] ⊗ |vL⟩_q[1, 2 * (gSep + 1) : 2)
+                    ⊗ |uL⟩_q[2, (2 * (gSep + 1)) + 1 : 2)
+                    ⊗ |0⟩_q[(2 * gSep) + 3]
+                    ⊗ |vH⟩_q[((2 * gSep) + 3) + 1, ((2 * gSep) + 3) + (2 * gSep) : 2)
+                    ⊗ |uH⟩_q[((2 * gSep) + 3) + 2, ((2 * gSep) + 3) + (2 * gSep) + 1 : 2) }}
+    ensures    {{ |0⟩_q[0] ⊗ |(uL + vL) % 2^(gSep + 1)⟩_q[1, 2 * (gSep + 1) : 2)
+                    ⊗ |uL⟩_q[2, (2 * (gSep + 1)) + 1 : 2)
+                    ⊗ |0⟩_q[(2 * gSep) + 3]
+                    ⊗ |(uH + vH) % 2^gSep⟩_q[((2 * gSep) + 3) + 1, ((2 * gSep) + 3) + (2 * gSep) : 2)
+                    ⊗ |uH⟩_q[((2 * gSep) + 3) + 2, ((2 * gSep) + 3) + (2 * gSep) + 1 : 2) }}
+    outcomes   none
+    resource   { toffoli: (2 * (gSep + 1)) + (2 * gSep), t: (14 * (gSep + 1)) + (14 * gSep),
+                 clifford: (4 * (gSep + 1)) + (4 * gSep), rot: 0, meas: 0,
+                 ops: (6 * (gSep + 1)) + (6 * gSep) }

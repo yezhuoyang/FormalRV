@@ -198,9 +198,34 @@ pattern, `Programs.lean:27`).
   cband  ::= c[e₁,e₂)  |  c[e₁,e₂ : s)  |  c[e]
   writer ::= |e⟩_qband  |  |0⟩_qband  |  |1⟩_qband  |  |+⟩_qband  |  |−⟩_qband
            |  writer ⊗ writer
-  ket    ::= writer  |  e * ket  |  Σ v < e . ket  |  ket + ket  |  α(e)
+  ket    ::= writer  |  e * ket  |  Σ v < e . ket  |  ⊗ v < e . ket  |  ket + ket  |  α(e)
   assert ::= {{ ket }}                     ⚠ MIX is deleted — see the surface above
 ```
+
+★★★ **`⊗ v < e . ket` — THE INDEXED TENSOR (added 2026-08-24), and it exists for one reason: a
+register made of a SYMBOLIC number of disjoint segments.** `⊗` between writers is BINARY, so a
+`k`-segment postcondition — `k` independent adders at bases `j·(2·gSep+3)`, the oblivious-runway
+shape — was **not expressible**: you cannot write a `k`-fold `⊗` when `k` is a parameter, and no
+band form spans a non-arithmetic layout. `Σ v < e . ket` already binds a variable this way; the
+missing piece was the same binder over **composition** instead of **superposition**.
+
+- **Meaning: the ITERATED `⊗`, and nothing more.** `⊗ v < n . K` runs `K` at `v = 0`, then at
+  `v = 1` on each branch that produced, and so on. Two theorems pin it (`QParamMeaning.lean` §5):
+  `tensorIx_zero_is_id` — the empty product `⊗ v < 0 . K` is the IDENTITY (one branch, amplitude 1,
+  input untouched), and `tensorIx_two_is_binary` — `⊗ j < 2 . |1⟩_q[j]` **is** `|1⟩_q[0] ⊗ |1⟩_q[1]`,
+  on the nose. So the constructor adds no new notion of state: everything it denotes was already
+  denotable at every CONCRETE bound; what is new is a SYMBOLIC one.
+- ⚠ **Disjointness is still the author's obligation**, exactly as for binary `⊗` — now over the
+  `v`-indexed family. The constructor inherits that check; it does not weaken it.
+- ⚠ **It is a `ket` production, not a `writer` one**, even though §6 says `⊗` lives in writers.
+  `Writer.denote` fixes its `Ctx` before the match, so a writer arm cannot re-enter itself under a
+  new binding — the binder would have nowhere to bind. `Ket.denote` already takes the `Ctx` after
+  the colon (that is how `Σ` works), so this is a drop-in there and a signature change nowhere else.
+- ⚠ **There is no binary `⊗` at KET level**, so a fixed part outside the fold must live inside the
+  body. A FIXED number of segments never needed this syntax: `orwRunwayAdd2`'s two segments (of
+  different widths) are an ordinary binary `⊗`. Only a symbolic count does.
+- **Parsing is unambiguous by position**: a binary `A ⊗ B` never starts with `⊗`, a binder always
+  does, so no existing `⊗` changed meaning. All 16 `Arithmetic/` files parse unchanged.
 
 - `q[lo,hi : s)` is the **strided** band `lo, lo+s, lo+2s, … < hi`, i.e. exactly
   `max(0, ceil((hi - lo)/s))` wires. `cband` takes the same three forms — `70_Gidney2025` writes

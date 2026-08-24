@@ -540,13 +540,19 @@ partial def parseWriter (pc : PCtx) (s : String) : Except String Writer := do
   | some (l, _, r) => return .tensor (← parseWriter pc l) (← parseWriter pc r)
   | none => parseWriterAtom pc s
 
-/-- `ket ::= writer | e * ket | Σ v < e . ket | ket + ket | α(e)` -/
+/-- `ket ::= writer | e * ket | Σ v < e . ket | ⊗ v < e . ket | ket + ket | α(e)` -/
 partial def parseKet (pc : PCtx) (s : String) : Except String Ket := do
   let s := s.trim
   if s.isEmpty then throw "empty ket"
   if s.startsWith "Σ" then
     let (v, bd, rest) ← parseBinderHead pc ((s.toList.drop "Σ".length).asString)
     return .sum v bd (← parseKet pc rest)
+  -- ★ `⊗ v < e . ket` — THE INDEXED TENSOR.  ⚠ Checked BEFORE the writer parser, which is what
+  -- splits a BINARY `A ⊗ B`.  The two are unambiguous by position: a binary tensor never starts
+  -- with `⊗`, and a binder always does, so no existing `⊗` changes meaning.
+  if s.startsWith "⊗" then
+    let (v, bd, rest) ← parseBinderHead pc ((s.toList.drop "⊗".length).asString)
+    return .tensorIx v bd (← parseKet pc rest)
   if fullyBracketed s '(' ')' then
     return ← parseKet pc ((s.toList.drop 1 |>.dropLast).asString)
   -- `ket + ket` (left).  ⚠ a `+` INSIDE a band or a scalar is bracketed, so top-level only.
@@ -907,7 +913,7 @@ whose width is not literally a variable called `rec`.
 def parseQWidth (pc : PCtx) (unit : String) (raw : List String) : Option SExpr := do
   -- ⚠⚠ **THE THIRD SPELLING IS THE GRAMMAR'S NAMED PROGRAM, AND OMITTING IT FAILED SILENTLY.**
   -- `00_GRAMMAR.md` §9.1 writes a program as `program <name>[q: …, c: …]:`, and the corpus uses it
-  -- (`FormalRV/QParamSpec/QParam/10_DJ.prog:7` is `program dj[q: n + 1, c: n]:`).  Matching only
+  -- (`FormalRV/QParamSpec/Corpus/DJ/10_DJ.prog:7` is `program dj[q: n + 1, c: n]:`).  Matching only
   -- `<unit>[` and `gadget <unit>[` missed it, and the miss is an `Option` — so the `dj` unit came
   -- back `qWidth = none`, which `Ctx.recBase` reads as 0, putting the record band ON TOP OF THE
   -- DATA BAND.  No error, a wrong number.  Measured: with `use` followed, 12 of `10_DJ.prog`'s 13
