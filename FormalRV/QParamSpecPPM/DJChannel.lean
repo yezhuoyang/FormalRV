@@ -1,7 +1,13 @@
 /-
   FormalRV.QParamSpecPPM.DJChannel
   ────────────────────────────────
-  **DJ AT PPM, PROVED — the compiled program has the SAME CHANNEL as the circuit.**
+  **`toPPMSymN` PRESERVES THE CHANNEL EXACTLY — the first compilation pass, proved.**
+
+  ⚠⚠ THE HEADLINE IS NOT "DJ IS PROVED AT PPM".  §4 is a SCOPE AUDIT with four `rfl` theorems
+  showing this model refuses `frameP`, `measP`, `frameC` and `prepMagic` — i.e. it interprets NO
+  PPM-specific leaf.  It covers `toPPMSymN`'s output, which is `Circ` re-spelled; the ARTIFACT is
+  written two passes later and is full of exactly the constructors refused here.  **Read §4 before
+  quoting anything below it.**
 
   ## ★★★★ THE ROUTE, AND WHY IT IS THIS ONE
 
@@ -333,5 +339,49 @@ theorem hTriple_refuses_wrong_wire :
     hTriple? (.app (.rot ⟨false, .lit 2, [⟨.lit 5, .z, .q⟩]⟩)
       (.app (.rot ⟨false, .lit 2, [⟨.lit 6, .x, .q⟩]⟩)
             (.rot ⟨false, .lit 2, [⟨.lit 5, .z, .q⟩]⟩))) = none := by decide
+
+/-! ## §4. ⚠⚠⚠ **SCOPE AUDIT — WHAT THIS MODEL DOES NOT MODEL.**
+
+★ READ THIS BEFORE QUOTING §2 OR §3, AND BEFORE EXTENDING THIS FILE TO ANOTHER EXERCISE.
+
+`toBaseComP` was written by MIRRORING `Circ.toBaseCom` arm for arm.  That makes §2 a real theorem —
+the `H` recogniser is genuine content, and `toPPMSymN_not_lone_rot` is a genuine side condition —
+but it also means **this model interprets no PPM-specific leaf whatsoever.**  Pinned by `rfl`:
+
+  `frameP`     REFUSED — a Pauli FRAME UPDATE has no interpretation here
+  `measP`      REFUSED — a Pauli-PRODUCT measurement has no interpretation here
+  `frameC`     REFUSED — a Clifford frame has no interpretation here
+  `prepMagic`  REFUSED — a distilled resource has no interpretation here
+
+⇒ **§2 IS ABOUT THE FIRST COMPILATION PASS ONLY.**  `Circ.toPPMSymN`'s output is `gate`/`rot`/
+`meas`/`cond` plus structure — every one of which is a `Circ` construct re-spelled.  The ARTIFACT
+on disk is written after `compileGates.synthesise.injectT` and is full of `frameC`/`frameP`/
+`measP`, and this model refuses all of them.
+
+⇒ so the honest headline is **"`toPPMSymN` preserves the channel exactly"**, NOT "DJ is proved at
+the PPM layer".  The measurement-driven, frame-carrying object that makes PPM *PPM* is not modelled
+here at all.
+
+★ WHAT WOULD ACTUALLY CLOSE IT, and it is the work `.recycle_design/validate_ppm_clifford_and_magic.py`
+has already de-risked: interpret `measP` as the projective joint-Pauli measurement
+(`PPMDenote.pauliProj`, with `pauliProj_resolution` giving Σ = 1), `frameP` as the Pauli it is, and
+`frameC`/`prepMagic` in the CHANNEL column (`GadgetChannel.tChannel`,
+`tGadget_outcome1_correction_bridge`) — then prove THOSE against the circuit, rather than defining
+them to agree. ⚠ Defining a model to match and then proving it matches is not evidence; the four
+theorems below exist so that cannot be claimed of this file. -/
+
+theorem model_refuses_frameP :
+    toBaseComP [] 4 (.frameP [⟨.lit 0, FormalRV.PPM.Prog.PKind.x, PReg.q⟩]) [] 0 = none := rfl
+
+theorem model_refuses_measP :
+    toBaseComP [] 4 (.measP [⟨.lit 0, FormalRV.PPM.Prog.PKind.z, PReg.q⟩] ⟨.lit 0, CReg.m⟩) [] 0
+      = none := rfl
+
+theorem model_refuses_frameC :
+    toBaseComP [] 4 (.frameC ⟨false, .lit 2, [⟨.lit 0, FormalRV.PPM.Prog.PKind.z, PReg.q⟩]⟩) [] 0
+      = none := rfl
+
+theorem model_refuses_prepMagic :
+    toBaseComP [] 4 (.prepMagic MagicSpecies.tState (.lit 0)) [] 0 = none := rfl
 
 end FormalRV.QParamSpecPPM.DJChannel
