@@ -148,12 +148,24 @@ case split on whether they commute, which is an equality test on qubit INDICES �
 pair gives OPPOSITE answers at `a = b` and `a ≠ b`. **No parametric `commuteFrames` pass exists.**
 Same wall `cczRotsSym` hit; same shape as `Core/PlacementLimit.lean`'s refutation.
 
-⇒ **The frame must be carried to the GROUND layer**, where indices are `Nat`. That is an
-owner-level decision: `PPMStmt.frame` holds a **Pauli**, so a Clifford frame needs a NEW `PPMStmt`
-constructor, cascading through `PPM/Syntax`, `ProgramSemantics`, `Resource/PPMCount` and the
-QASM/QEC emitters. `Event` itself is cheap (only `alloc`/`refusals`/`census` match on it, all in
-`Descent/CoherentPPM.lean`) — but `alloc` is where the missing `PPMStmt` bites. **Sized, not done**:
-the tree was not quiescent (another lane committed mid-session; 64 files dirty).
+### ★★★★ AND THE REPAIR NEEDS **NO NEW IR** — this is the next session's job
+
+Reading the four small `.qppm` files in `QParamSpecPPM/QParamPPM/` answers it. Every one lives in
+the fragment the ground layer represents natively (joint Pauli measurements + Pauli corrections),
+and `20_ZZmerge.qppm` is a lattice-surgery MERGE. ★ The small `10_DJ.qppm` is **DJ's read-off phase
+only** — which is exactly what survives when the big compiled one is lowered. **The compiled
+program degenerates into the hand-written one.**
+
+⇒ **A Clifford in PPM is a MEASUREMENT, not a frame**, and both gates DJ needs are already built
+and verified in `FormalRV/PPM/Rules/CliffordPPMRules.lean` — `hGadget` (2 measurements vs an `|H⟩`
+pair, `hRule_truth_table` by `decide`) and `cnotGadget` (3 measurements, `cnotRule_00/01/10/11`).
+
+**Compile a Clifford to its measurement gadget instead of to `frameC`.** Expressible in the
+EXISTING grammar, so no new `PPMStmt`, no `Event` change, no edit to the shared lowering.
+
+⚠ Caveats in `DJTransport.lean` §8: `hGadget` is the **+1/+1 branch only**; resource states need
+allocation (`prepMagic` has no `|H⟩` spelling — a small grammar addition); and every `resource`
+line moves, which is the point.
 
 ### Two more findings from the same work
 
