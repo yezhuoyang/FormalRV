@@ -190,6 +190,52 @@ It quantifies over an **arbitrary Lean function**, not an `SExpr`. So instantiat
 `groverDiffusion_correct`'s `∀α` at the derived family `grvMark(s,α)` is directly available. The
 `SExpr`-level failure that caused §4a's defect **does not recur at the proof level**.
 
+## §0.12 ★★★★★ **`measurePhase` IS THE NEXT ROW, AND ITS ROUTE IS NOW FULLY DE-RISKED**
+
+Its spec is repaired (`32aff9d7`) and every ingredient is COMPILED and NAMED. **Start here.**
+
+**(a) The lowering is exactly the shape the release rule wants — `#eval`'d, not assumed.**
+At `n=2, base=0, rec=2, cb=4, dim=8` (non-degenerate: all five `requires` conjuncts hold) it is
+
+```
+(skip ⨾ [measure 0 → c4 ⨾ cif c4 (X 0)]) ⨾ [measure 1 → c5 ⨾ cif c5 (X 1)]
+```
+
+i.e. `unrollAsc (fun i => Circ.mzInto (base+i) (cb+i)) n` — `mzInto` unfolded, the exact cell
+`MeasAdderAncilla.zeroAt_mzInto_cell` is stated about.
+
+**(b) The five ingredients, all existing:**
+
+| step | lemma | file |
+|---|---|---|
+| loop rule | `ez_unrollAsc_release` | `GroverAncilla.lean:258` |
+| cell RELEASES | `zeroAt_mzInto_cell` / `ez_mzInto_at` | `MeasAdderAncilla` / `GroverReadout.lean:59` |
+| cells PRESERVE | `kz_seq (kz_measure …) (kz_cif … (kz_X …))` | pattern at `GroverAncilla.lean:576` |
+| band → writer | `satisfiesWriter_ketConst_of_support` | as used by `mz_correct` |
+| loop unfold | `FormalRV.QParam.elab_forRange` | Rail §10 |
+
+**(c) ★★ THE TEMPLATE TO COPY IS `GroverReadout.ez_recordBand` (`GroverReadout.lean:74`)** — "the
+readout band releases wire `off + i`", stated for
+`Circ.forRange "i" 0 nE (Circ.mzInto (.var "i") (recE.add (.var "i")))`. `measurePhase` is the
+SAME shape with a base offset: wire `base+i`, slot `cb+i`.
+⚠ **`ez_recordBand` is stated over `groverGenv`, a HAND-BUILT sibling** — so it cannot be cited
+for a corpus row (rule 5). The KZ/EZ lemmas it uses are genv-FREE; restate the argument over
+`shGadgets`. That is the whole job, and it is bounded.
+
+**(d) ★★★ WHY THE REPAIRED CONJUNCT IS EXACTLY WHAT THE PROOF NEEDS** — this is the check that
+says the repair was the right one. For wire `base+k`:
+* cells `j > k` must preserve it: they touch `base+j` (fine, `j ≠ k`) and slot `cb+j`, and
+  `cb+j ≥ cb ≥ rec+n > base+k` **only because of the new `rec + n ≤ cb`**;
+* cells `j < k` must preserve slot `cb+k`: same bound gives `cb+k ≠ base+j`, and `j ≠ k` gives
+  `cb+k ≠ cb+j`.
+Without `rec + n ≤ cb` neither side-condition is derivable — the row is not merely unproved, it is
+false, which is what the slot guard was saying.
+
+⚠ Owed with it: a `measurePhase_lower` pin (absent — no lowering pin exists for this block) and a
+`measurePhase_row_is_satisfiable` that SUPPLIES the lowering at a non-degenerate point. `n = 2`
+qualifies: the loop has two trips so a preserver cell really is exercised, and `n = 1` would make
+every `∀ j` side-condition vacuous.
+
 ## §0.11 The two "claimed by no block" `_correct` theorems are benign
 
 `condAdd_shape_correct` and `revSwap_shape_correct` (`Corpus/Shor/Proof.lean`) both take
