@@ -1,0 +1,64 @@
+# ⚠⚠ THIS `use` IS A READER WORKAROUND, NOT A DEPENDENCY.  `UnaryLookupDefinitions.lean` does NOT
+# import Cuccaro and this layer does not call an adder.  It is here because `Windowed/windowed.prog`
+# needs BOTH this file and `ccAdder`, and a `.prog` may carry only ONE `use` whose target has header
+# lines (`params`/`arrays`/`map`) — a SECOND such `use` puts those headers where the reader expects a
+# `gadget`.  A transitive CHAIN does resolve, so the edge is parked here.  See PROGS.md §UnaryLookup.
+# ★ `map id()(i) = i` now comes from cuccaro.prog; `params` must precede `arrays` (also PROGS.md).
+use ../Cuccaro/cuccaro.prog
+
+params  w, W
+
+arrays  T
+
+gadget ulPrefixStep[q: (2 * i) + 3](i):
+  CCX((2 * i), (2 * i) + 1, (2 * i) + 2)
+
+gadget ulPrefixCascade[q: (2 * n) + 1](n):
+  for 0 ≤ k < n:
+    ulPrefixStep(k) @ id()
+
+gadget ulPrefixUncompute[q: (2 * n) + 1](n):
+  for 0 ≤ k < n:
+    ulPrefixStep((n - 1) - k) @ id()
+
+gadget ulPrefixComputeUncompute[q: (2 * n) + 1](n):
+  ulPrefixCascade(n) @ id()
+  ulPrefixUncompute(n) @ id()
+
+gadget ulAddrFlips[q: (2 * w) + 1](w, v):
+  for 0 ≤ k < w:
+    if (v >> ((w - 1) - k)) % 2 = 0:
+      X(1 + (2 * ((w - 1) - k)))
+
+gadget ulWordCnots[q: max((2 * w) + 1, posBase + (posStride * W))](w, W, posBase, posStride, tOff, v):
+  for 0 ≤ k < W:
+    if (T[tOff + v] >> ((W - 1) - k)) % 2 = 1:
+      CX((2 * w), posBase + (posStride * ((W - 1) - k)))
+
+gadget ulIteration[q: max((2 * w) + 1, posBase + (posStride * W))](w, W, posBase, posStride, tOff, v):
+  ulAddrFlips(w, v) @ id()
+  ulPrefixCascade(w) @ id()
+  ulWordCnots(w, W, posBase, posStride, tOff, v) @ id()
+  ulPrefixUncompute(w) @ id()
+  ulAddrFlips(w, v) @ id()
+
+gadget ulMultiIteration[q: max((2 * w) + 1, posBase + (posStride * W))](w, W, posBase, posStride, tOff):
+  for 0 ≤ k < 2^w:
+    ulIteration(w, W, posBase, posStride, tOff, ((2^w) - 1) - k) @ id()
+
+gadget ulGrayWalk[q: max((2 * (i + d)) + 1, posBase + (posStride * W))](d, i, parent, vPrefix, W, posBase, posStride, tOff):
+  if d != 0:
+    X(1 + (2 * i))
+    CCX(parent, 1 + (2 * i), (2 * i) + 2)
+    X(1 + (2 * i))
+    ulGrayWalk(d - 1, i + 1, (2 * i) + 2, vPrefix, W, posBase, posStride, tOff) @ id()
+    CX(parent, (2 * i) + 2)
+    ulGrayWalk(d - 1, i + 1, (2 * i) + 2, vPrefix + (2^i), W, posBase, posStride, tOff) @ id()
+    CCX(parent, 1 + (2 * i), (2 * i) + 2)
+  else:
+    for 0 ≤ k < W:
+      if (T[tOff + vPrefix] >> ((W - 1) - k)) % 2 = 1:
+        CX(parent, posBase + (posStride * ((W - 1) - k)))
+
+gadget ulGrayRead[q: max((2 * w) + 1, posBase + (posStride * W))](w, W, posBase, posStride, tOff):
+  ulGrayWalk(w, 0, 0, 0, W, posBase, posStride, tOff) @ id()

@@ -1,0 +1,44 @@
+# ⚠ ONE `use` ONLY — `unarylookup.prog` re-exports `ccAdder` by chaining to `cuccaro.prog`.
+# Two `use` lines in one file are refused when the second target has header lines.  See PROGS.md.
+use ../UnaryLookup/unarylookup.prog
+
+params  numWin, numMults
+
+gadget wdCopyWindow[q: dim](w, yBase, j):
+  for 0 ≤ i < w:
+    CX(yBase + (j * w) + i, 1 + (2 * i))
+
+gadget wdLookupAddAt[q: dim](w, W, bits, qStart, tOff):
+  ulMultiIteration(w, W, qStart + 2, 2, tOff) @ id()
+  ccAdder(bits, qStart) @ id()
+  ulMultiIteration(w, W, qStart + 2, 2, tOff) @ id()
+
+gadget wdWindowStep[q: dim](w, W, bits, qStart, yBase, j, tOff):
+  wdCopyWindow(w, yBase, j) @ id()
+  wdLookupAddAt(w, W, bits, qStart, tOff) @ id()
+  wdCopyWindow(w, yBase, j) @ id()
+
+gadget wdWindowedMul[q: dim](w, W, bits, qStart, yBase, numWin, tOff):
+  for 0 ≤ j < numWin:
+    wdWindowStep(w, W, bits, qStart, yBase, j, tOff + (j * (2^w))) @ id()
+
+gadget wdWindowedMulCircuit[q: dim](w, bits, numWin, tOff):
+  wdWindowedMul(w, bits, bits, 1 + (2 * w), 1 + (2 * w) + (2 * bits) + 1, numWin, tOff) @ id()
+
+gadget wdComposedModExp[q: dim](numMults, w, bits, numWin, tOff):
+  for 0 ≤ k < numMults:
+    wdWindowedMulCircuit(w, bits, numWin, tOff) @ id()
+
+gadget wdGrayLookupAddAt[q: dim](w, W, bits, qStart, tOff):
+  ulGrayRead(w, W, qStart + 2, 2, tOff) @ id()
+  ccAdder(bits, qStart) @ id()
+  ulGrayRead(w, W, qStart + 2, 2, tOff) @ id()
+
+gadget wdGrayWindowStep[q: dim](w, W, bits, qStart, yBase, j, tOff):
+  wdCopyWindow(w, yBase, j) @ id()
+  wdGrayLookupAddAt(w, W, bits, qStart, tOff) @ id()
+  wdCopyWindow(w, yBase, j) @ id()
+
+gadget wdGrayWindowedMul[q: dim](w, W, bits, qStart, yBase, numWin, tOff):
+  for 0 ≤ j < numWin:
+    wdGrayWindowStep(w, W, bits, qStart, yBase, j, tOff + (j * (2^w))) @ id()

@@ -1,0 +1,46 @@
+use ../Cuccaro/cuccaro.prog
+
+params  nAddr, nWord
+
+arrays  T
+
+gadget bqLeafCopy[q: dim](sel, wordBase, wordStride, nWord, v, tOff):
+  for 0 ≤ j < nWord:
+    if (T[tOff + v] >> j) % 2 = 1:
+      CX(sel, wordBase + (wordStride * j))
+
+gadget bqLeafCopyRev[q: dim](sel, wordBase, wordStride, nWord, v, tOff):
+  for 0 ≤ j < nWord:
+    if (T[tOff + v] >> ((nWord - 1) - j)) % 2 = 1:
+      CX(sel, wordBase + (wordStride * ((nWord - 1) - j)))
+
+gadget bqTree[q: dim](d, i, base, sel, v, addrBase, addrStride, wordBase, wordStride, ancBase, ancStride, nWord, tOff):
+  if d != 0:
+    CCX(sel, addrBase + (addrStride * i), ancBase + (ancStride * base))
+    CX(sel, ancBase + (ancStride * (base + 1)))
+    CX(ancBase + (ancStride * base), ancBase + (ancStride * (base + 1)))
+    bqTree(d - 1, i - 1, base + 2, ancBase + (ancStride * base), v + (2^i), addrBase, addrStride, wordBase, wordStride, ancBase, ancStride, nWord, tOff) @ id()
+    bqTree(d - 1, i - 1, base + (2^d), ancBase + (ancStride * (base + 1)), v, addrBase, addrStride, wordBase, wordStride, ancBase, ancStride, nWord, tOff) @ id()
+  else:
+    bqLeafCopy(sel, wordBase, wordStride, nWord, v, tOff) @ id()
+
+gadget bqTreeRev[q: dim](d, i, base, sel, v, addrBase, addrStride, wordBase, wordStride, ancBase, ancStride, nWord, tOff):
+  if d != 0:
+    bqTreeRev(d - 1, i - 1, base + (2^d), ancBase + (ancStride * (base + 1)), v, addrBase, addrStride, wordBase, wordStride, ancBase, ancStride, nWord, tOff) @ id()
+    bqTreeRev(d - 1, i - 1, base + 2, ancBase + (ancStride * base), v + (2^i), addrBase, addrStride, wordBase, wordStride, ancBase, ancStride, nWord, tOff) @ id()
+    CX(ancBase + (ancStride * base), ancBase + (ancStride * (base + 1)))
+    CX(sel, ancBase + (ancStride * (base + 1)))
+    CCX(sel, addrBase + (addrStride * i), ancBase + (ancStride * base))
+  else:
+    bqLeafCopyRev(sel, wordBase, wordStride, nWord, v, tOff) @ id()
+
+gadget bqRead[q: dim](nAddr, nWord, addrBase, addrStride, wordBase, wordStride, ancBase, ancStride, root, tOff):
+  bqTree(nAddr, nAddr - 1, 0, root, 0, addrBase, addrStride, wordBase, wordStride, ancBase, ancStride, nWord, tOff) @ id()
+
+gadget bqReadRev[q: dim](nAddr, nWord, addrBase, addrStride, wordBase, wordStride, ancBase, ancStride, root, tOff):
+  bqTreeRev(nAddr, nAddr - 1, 0, root, 0, addrBase, addrStride, wordBase, wordStride, ancBase, ancStride, nWord, tOff) @ id()
+
+gadget bqLookupAdd[q: dim](nAddr, nWord, addrBase, addrStride, wordBase, wordStride, ancBase, ancStride, root, tOff, addWidth, qStart):
+  bqRead(nAddr, nWord, addrBase, addrStride, wordBase, wordStride, ancBase, ancStride, root, tOff) @ id()
+  ccAdder(addWidth, qStart) @ id()
+  bqReadRev(nAddr, nWord, addrBase, addrStride, wordBase, wordStride, ancBase, ancStride, root, tOff) @ id()
