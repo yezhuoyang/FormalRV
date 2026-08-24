@@ -540,4 +540,49 @@ theorem ccPmCellG_is_not_trivial (B ctl : Nat) :
   unfold ccPmCellG
   rw [if_pos (by decide)]
 
+/-! ## §M2 `ccCondAdd` / `ccCondSub` — and the legacy spine matches EXACTLY
+
+★ `sqir_conditionalAddConstGate` (`CuccaroSQIRCondAdd.lean:190`) is
+`seq prep (seq adder prep)` — right-nested, the SAME shape a three-statement body parses to — so
+the parse IS the legacy gate as a TERM, not merely as an action.  `ccCondAddG_eq` is an `rfl`.
+
+★ FUEL: outer `12`, call 1 + outer seq 1 ⇒ s₁ at `10`; inner seq 1 ⇒ s₂, s₃ at `9`.
+`ccPrepareMaskedConstRead` needs `F+8` (10 = 2+8, 9 = 1+8) and `ccAdder` needs `F+8` (9 = 1+8). -/
+
+def ccCondAddG (bits B C ctl : Nat) : Gate :=
+  Gate.seq (sqir_prepareMaskedConstRead bits B C ctl)
+    (Gate.seq (cuccaro_n_bit_adder_full bits B) (sqir_prepareMaskedConstRead bits B C ctl))
+
+/-- ★★ **THE PARSE IS THE LEGACY GATE, AS A TERM.**  Unlike the Gidney side — where `gidAdderG`
+re-associates and the two only agree on `applyNat` — here nothing had to be re-associated. -/
+theorem ccCondAddG_eq (bits B C ctl : Nat) :
+    ccCondAddG bits B C ctl = sqir_conditionalAddConstGate bits B C ctl := rfl
+
+theorem ccCondAdd_lower (dim bits B C ctl : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt ccGadgets [] 12 env
+        (Circ.call "ccCondAdd" [GExpr.lit bits, GExpr.lit B, GExpr.lit C, GExpr.lit ctl]
+          MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (gateCom dim (sqir_conditionalAddConstGate bits B C ctl)) := by
+  rw [FormalRV.QParam.elab_call_idM (genv := ccGadgets) (aenv := []) (f := 11) (env := env)
+        (n := "ccCondAdd") rfl
+        [GExpr.lit bits, GExpr.lit B, GExpr.lit C, GExpr.lit ctl] rfl]
+  exact toBaseCom_seq [] venv 0 _ _ _ _
+    (ccPrepMasked_lower_G dim bits B C ctl 2 env venv)
+    (toBaseCom_seq [] venv 0 _ _ _ _
+      (ccAdder_lower_G dim bits B 1 env venv)
+      (ccPrepMasked_lower_G dim bits B C ctl 1 env venv))
+
+/-- ★ `ccCondSub` is a ONE-line wrapper and the legacy is too:
+`sqir_conditionalSubConstGate bits q N flag = sqir_conditionalAddConstGate bits q (2^bits - N) flag`
+(`:200`).  So the row is `ccCondAdd_lower` at a shifted argument. -/
+theorem ccCondSub_lower (dim bits B N ctl : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt ccGadgets [] 13 env
+        (Circ.call "ccCondSub" [GExpr.lit bits, GExpr.lit B, GExpr.lit N, GExpr.lit ctl]
+          MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (gateCom dim (sqir_conditionalSubConstGate bits B N ctl)) := by
+  rw [FormalRV.QParam.elab_call_idM (genv := ccGadgets) (aenv := []) (f := 12) (env := env)
+        (n := "ccCondSub") rfl
+        [GExpr.lit bits, GExpr.lit B, GExpr.lit N, GExpr.lit ctl] rfl]
+  exact ccCondAdd_lower dim bits B (2^bits - N) ctl env venv
+
 end FormalRV.QParamSpec.CorpusArithCuccaro
