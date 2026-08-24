@@ -25,9 +25,9 @@ exist, and no amount of proving effort moves them. Sort every row into a bucket 
 
 | bucket | rows | what it needs |
 |---|---|---|
-| **A. reachable through the existing rail** | `lookup`, `unaryQROMCoh`, `unaryQROMSegCoh`, `measAdder`, `gidneyAddMeasured`, `qftInv`, `groverProgram` | glue; use the worked examples in §3 |
+| **A. reachable through the existing rail** | `measAdder`, `gidneyAddMeasured`, `qftInv`, `groverProgram` | glue; use the worked examples in §3 |
 | **B. blocked on ONE `.prog` fix** | `groverStep`, `groverIterate` | see §4a — one edit unblocks both |
-| **C. blocked on a `specTriple` extension** | `gadgetPaper`, and every future measuring block | see §4b — **highest leverage** |
+| **C. blocked on a `specTriple` extension** | `gadgetPaper`, **`lookup`, `unaryQROMCoh`, `unaryQROMSegCoh`**, and every future measuring block | see §4b — **HIGHEST LEVERAGE: this is now FOUR rows, not one** |
 | **D. blocked on missing semantics** | `shor` | see §4c — a construction job in the QPE layer |
 
 Plus `mz`'s `outcomes` column (§4d). **Say which bucket a row is in when you report on it.**
@@ -82,7 +82,12 @@ an import before refusing one: `ZeroAt` is already in scope via `Grover.lean`.
 
 ## 4. THE FOUR CONSTRUCTION JOBS
 
-### 4a. `l1Update` — a function-valued `define` applied to a function-valued `define`
+### 4a. `l1Update` — ✅ **FIXED 2026-08-24 (`e4bb41dc`)**, rows still open
+
+The defect below is repaired; `groverStep`/`groverIterate` are now provable against a spec that
+means what it says. They are bucket **A**. What follows is kept because it is the diagnosis.
+
+### 4a-was. `l1Update` — a function-valued `define` applied to a function-valued `define`
 
 `20_Grover.prog:27`: `define l1Update(n, s, α)(x) = grvNegDiffuse(n, grvMark(s, α))(x)`. `SExpr`
 cannot express this: the inner `grvMark(s, α)` parses as a plain `SExpr.app` bound into
@@ -102,6 +107,19 @@ the gadget measures, so the outcome stands on a record wire — and the grammar 
 hold. **This is not specific to `gadgetPaper`: it blocks every measuring block whose `ensures` is a
 `sum`/`add` ket.** The fix is a marginal (trace-out the record band) arm in `specTriple`, and it is
 worth more than any single row.
+
+★★ **CONFIRMED AND WIDENED 2026-08-24: this blocks ALL THREE `40_Lookup.prog` ROWS TOO.** Three
+agents converged on it independently. A `Σ`-ket `ensures` makes `asWriter = none`, so `specTriple`
+compares against `toVec * toVecᴴ` — **rank one by construction** — while the measured X-basis
+AND-uncompute yields a `2^(2^d−1)`-term MIXTURE on record wires the `ensures` never names. Every
+other measuring row escapes only because its `ensures` is a bare WRITER, whose stabilisation arm
+ignores the record band; a `Σ` cannot. ⚠ `lookup` is *refuted* (a compiled `¬ specTriple`);
+`unaryQROMCoh`/`unaryQROMSegCoh` are strongly evidenced but **NOT** refuted — do not cite them as
+proved-false. **Do not spend a session on these three before this arm exists.**
+◻ Two further spec defects found and left unfixed: `unaryQROMCoh`/`unaryQROMSegCoh` need a LOWER
+bound on `cb` (`qWidth ≤ cb`) — the current `cb + 2^d − 1 ≤ dim` bounds the record COUNT, never the
+BASE, and a `cb = 0` collision compiles that every conjunct admits; `lookup` needs
+`ctlW + 2^d ≤ dim`. Neither rescues a row.
 
 ### 4c. `shor` has no semantics to reason about
 
