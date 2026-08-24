@@ -1534,4 +1534,155 @@ theorem hLayer_row_is_satisfiable (F : Nat) :
   · intro G z w; refine valN_var _ _ _ _ _ ?_; simp [Ctx.withVar, Ctx.lookupVar]
   · intro z; simp [SExpr.evalF, toN, toI]
 
+/-! ## §13 ★★★★★★ `rzLadder` — a RELATIVE phase on a SUPERPOSITION input
+
+⚠⚠ **THE `assumes` IS A SUPERPOSITION ON PURPOSE, AND THAT IS WHAT GIVES THE ROW CONTENT.**
+`ExB_HPhase.lean`'s defect list records it as **D6**: on a BASIS input an `Rz` ladder's phase is
+global, the density does not see it, and a verification stated that way is content-free.  (That is
+`CorpusRail.toVec_outer_phase_blind`, found independently on this rail.)  `|0⟩ + |1⟩` is exactly
+the case where the phase survives, and `ExB.rzChainU_relative_phase` is the theorem for it.
+
+★★ THE ANGLE CONVENTION, CHECKED RATHER THAN ASSUMED.  `Circ.Rz q k` lowers to
+`BaseUCom.Rz (-(π / 2^k)) q` (`GateLangLower.lean:77-79`), so `n` copies accumulate `-nπ/2^j`;
+and the spec's `ω(-n, 2^(j+1))` is `exp(2πi·(-n)/2^(j+1)) = exp(-iπn/2^j)`.  They agree — but the
+SIGN is the part that had to be looked up, not guessed. -/
+
+qparmspec_def rzLadderReq from "FormalRV/QParamSpec/Corpus/Primer/01_primer.prog" for "rzLadder"
+
+theorem rzLadder_binders : rzLadderReq.binders = [] := rfl
+
+theorem rzLadder_body :
+    (primerGadgets.find? (fun d => d.name == "rzLadder")).map GadgetDef.body
+      = some (Circ.forRange "i" (.lit 0) (.var "n") (Circ.Rz (.var "q0") (.var "j"))) := rfl
+
+theorem rzLadder_assumes : rzLadderReq.assumes
+    = some { ket := (Ket.add
+        (.w (.ketConst false (.one .q (.var "q0"))))
+        (.w (.ketConst true (.one .q (.var "q0"))))) } := rfl
+
+theorem rzLadder_ensures : rzLadderReq.ensures
+    = some { ket := (Ket.add
+        (.w (.ketConst false (.one .q (.var "q0"))))
+        (.smul (.omega (.neg (.var "n")) ((SExpr.lit 2).pow ((SExpr.var "j").add (SExpr.lit 1))))
+          (.w (.ketConst true (.one .q (.var "q0")))))) } := rfl
+
+/-- ★★★ **THE CORPUS'S `rzLadder` IS `ExB.rzLadder`** — the same term, by `rfl`. -/
+theorem rzLadder_body_is_ExB :
+    (primerGadgets.find? (fun d => d.name == "rzLadder")).map GadgetDef.body
+      = some (FormalRV.QParam.ExB.rzLadder "q0" "n" "i" (.var "j")) := rfl
+
+/-- ★★★★★ …and it lowers to the shipped phase chain, at a CONSTANT angle: the index expression is
+    `j`, which the loop binder `i` does not touch. -/
+theorem rzLadder_lower (dim : Nat) (env : VarEnv) (f Q N J : Nat)
+    (hq : (GExpr.var "q0").eval env [] = Q) (hn : (GExpr.var "n").eval env [] = N)
+    (hj : (GExpr.var "j").eval env [] = J) :
+    Circ.toBaseCom [] dim
+        (FormalRV.QParam.elabAt primerGadgets [] (f + 2) env
+          (FormalRV.QParam.ExB.rzLadder "q0" "n" "i" (.var "j"))) env 0
+      = some (FormalRV.QParam.ExB.rzChainCom dim Q
+          (fun _ => -(Real.pi / (2 : ℝ) ^ J)) N) := by
+  have hth : (fun k : Nat => -(Real.pi / (2 : ℝ) ^ ((GExpr.var "j").eval (("i", k) :: env) [])))
+      = (fun _ : Nat => -(Real.pi / (2 : ℝ) ^ J)) := by
+    funext k
+    rw [FormalRV.QParam.Ex1.eval_var_cons_ne (by decide : ("i" == "j") = false) k env [], hj]
+  rw [FormalRV.QParam.ExB.rzLadder_lowers primerGadgets [] f dim env "q0" "n" "i" (.var "j")
+        (by decide) Q N hq hn, hth]
+
+open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.BQAlgo in
+/-- ★★★★★★ **`rzLadder` MEETS ITS SPEC**, ∀ `dim`, ∀ `n`, ∀ `q0 < dim`, ∀ rotation index `j`.
+
+`n` `Rz`s on one wire multiply the `|1⟩` branch by `exp(i·Σθ)` and leave `|0⟩` alone — that is
+`ExB.rzChainU_relative_phase`, and this row is the join of it to the parse.
+
+★★ THE ANGLE CONVENTION IS THE WHOLE ARITHMETIC CONTENT.  `Circ.Rz q j` lowers to angle
+`-(π/2^j)`, so `n` copies give `-nπ/2^j`; the spec's `ω(-n, 2^(j+1))` is
+`exp(2πi·(-n)/2^(j+1)) = exp(-iπn/2^j)`.  Equal — checked against `GateLangLower.lean:77`, not
+assumed.
+
+⚠ The `assumes` is a SUPERPOSITION, which is what gives the row content: on a basis input this
+ladder's phase would be global and the density would not see it (`ExB`'s defect D6, and
+`CorpusRail.toVec_outer_phase_blind`). -/
+theorem rzLadder_correct (F : Nat) (c : Ctx) (dim Q N J : Nat) (hQ : Q < dim) (hd : 0 < dim)
+    (hq0 : SExpr.evalF primerDefs F c (SExpr.var "q0") = ((Q : Nat) : ℂ))
+    (hnn : SExpr.evalF primerDefs F c (SExpr.var "n") = ((N : Nat) : ℂ))
+    (hjj : SExpr.evalF primerDefs F c (SExpr.var "j") = ((J : Nat) : ℂ)) :
+    specTriple rzLadderReq primerDefs F c dim
+      (FormalRV.QParam.ExB.rzChainCom dim Q (fun _ => -(Real.pi / (2 : ℝ) ^ J)) N) := by
+  refine CorpusRail.specTriple_of_state_map rzLadderReq primerDefs F c dim hd _ _
+    (FormalRV.QParam.ExB.comUnitary_rzChainCom dim Q _ N) _ _
+    rzLadder_assumes rzLadder_ensures rfl ?_
+  rw [rzLadder_binders]
+  have hw : Band.wires primerDefs F c (Band.one Space.q (SExpr.var "q0")) = [Q] := by
+    simp [Band.wires, valN_toN hq0]
+  have hz : basisOf primerDefs F c (Writer.ketConst false (.one .q (SExpr.var "q0")))
+      (fun _ => false) = FormalRV.Framework.update (fun _ => false) Q false := by
+    simp only [basisOf, hw]
+    rw [CorpusRail.foldl_setAt_false _ _ (fun _ => rfl)]
+    funext k; simp [FormalRV.Framework.update]
+  have ho : basisOf primerDefs F c (Writer.ketConst true (.one .q (SExpr.var "q0")))
+      (fun _ => false) = FormalRV.Framework.update (fun _ => false) Q true := by
+    simp only [basisOf, hw, List.foldl_cons, List.foldl_nil]
+    exact CorpusRail.setAt_eq_update _ _ _
+  show uc_eval _ * Ket.toVec primerDefs F c dim _ = Ket.toVec primerDefs F c dim _
+  rw [CorpusRail.toVec_add, CorpusRail.toVec_add,
+      toVec_of_isBasis _ _ _ _ _ rfl, toVec_of_isBasis _ _ _ _ _ rfl,
+      CorpusRail.toVec_smul, toVec_of_isBasis _ _ _ _ _ rfl, hz, ho,
+      FormalRV.QParam.ExB.rzChainU_relative_phase dim Q hQ hd _ (fun _ => false) N]
+  congr 1
+  -- ★ the two phases: `exp(i · Σ_{k<n} -(π/2^j))` and the parsed `ω(-n, 2^(j+1))`
+  have hsum : (∑ _k ∈ Finset.range N, -(Real.pi / (2 : ℝ) ^ J))
+      = -((N : ℝ) * (Real.pi / (2 : ℝ) ^ J)) := by
+    rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+    ring
+  rw [hsum]
+  have h2 : ((2 : ℂ)) ^ ((J : Nat) + 1) ≠ 0 := pow_ne_zero _ (by norm_num)
+  have homega : SExpr.evalF primerDefs F c
+        (SExpr.omega (SExpr.neg (SExpr.var "n"))
+          ((SExpr.lit 2).pow ((SExpr.var "j").add (SExpr.lit 1))))
+      = Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (-(N : ℂ)) / ((2 : ℂ) ^ ((J : Nat) + 1))) := by
+    rw [show SExpr.evalF primerDefs F c
+            (SExpr.omega (SExpr.neg (SExpr.var "n"))
+              ((SExpr.lit 2).pow ((SExpr.var "j").add (SExpr.lit 1))))
+          = (let kk := SExpr.evalF primerDefs F c (SExpr.neg (SExpr.var "n"))
+             let nn := SExpr.evalF primerDefs F c
+               ((SExpr.lit 2).pow ((SExpr.var "j").add (SExpr.lit 1)))
+             if nn = 0 then 1 else Complex.exp (2 * (Real.pi : ℂ) * Complex.I * kk / nn))
+        from by conv_lhs => rw [SExpr.evalF]]
+    have hneg : SExpr.evalF primerDefs F c (SExpr.neg (SExpr.var "n")) = -((N : Nat) : ℂ) := by
+      rw [show SExpr.evalF primerDefs F c (SExpr.neg (SExpr.var "n"))
+            = -(SExpr.evalF primerDefs F c (SExpr.var "n")) from by conv_lhs => rw [SExpr.evalF],
+          hnn]
+    have hpow : SExpr.evalF primerDefs F c
+          ((SExpr.lit 2).pow ((SExpr.var "j").add (SExpr.lit 1)))
+        = ((2 : ℂ)) ^ ((J : Nat) + 1) := by
+      rw [show SExpr.evalF primerDefs F c ((SExpr.lit 2).pow ((SExpr.var "j").add (SExpr.lit 1)))
+            = (SExpr.evalF primerDefs F c (SExpr.lit 2))
+              ^ toI (SExpr.evalF primerDefs F c ((SExpr.var "j").add (SExpr.lit 1)))
+          from by conv_lhs => rw [SExpr.evalF], valN_lit,
+          valN_add primerDefs F c _ _ J 1 hjj (valN_lit _ _ _ _),
+          show ∀ m : Nat, toI ((m : ℂ)) = (m : ℤ) from by intro m; simp [toI]]
+      rw [zpow_natCast]
+      norm_num
+    simp only [hneg, hpow, if_neg h2]
+  rw [homega]
+  congr 1
+  have hp : ((2 : ℂ)) ^ ((J : Nat)) ≠ 0 := pow_ne_zero _ (by norm_num)
+  rw [pow_succ]
+  push_cast
+  field_simp
+
+open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.BQAlgo in
+/-- ⚠⚠ **THE ANTI-VACUITY WITNESS**, at `q0 = 0`, `n = 1`, `j = 0`, `dim = 1`.
+
+⚠ `n = 1` and `j = 0`, not `n = 0`: at `n = 0` the chain is `cskip` and the row holds for the
+trivial reason.  At `j = 0` the angle is `-π` — the gate is `Z` — and `ω(-1, 2) = exp(-iπ) = -1`,
+so the instance really says `|0⟩ + |1⟩ ↦ |0⟩ − |1⟩`.  That is the phase SURVIVING, which is the
+whole point of stating this row on a superposition. -/
+theorem rzLadder_row_is_satisfiable (F : Nat) :
+    specTriple rzLadderReq primerDefs F
+      { vars := [("q0", ((0 : Nat) : ℂ)), ("n", ((1 : Nat) : ℂ)), ("j", ((0 : Nat) : ℂ))] } 1
+      (FormalRV.QParam.ExB.rzChainCom 1 0 (fun _ => -(Real.pi / (2 : ℝ) ^ 0)) 1) := by
+  refine rzLadder_correct F _ 1 0 1 0 (by omega) (by omega) ?_ ?_ ?_ <;>
+    (refine valN_var _ _ _ _ _ ?_; simp [Ctx.lookupVar])
+
 end FormalRV.QParamSpec.CorpusPrimer
