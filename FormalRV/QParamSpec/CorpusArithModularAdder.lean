@@ -452,4 +452,66 @@ theorem maModAddConstG_applyNat (m N cst : Nat) (f : BasisFn) :
   rw [maModAddDirtyG_applyNat m N cst _ f, maFlagUncomputeG_applyNat m cst _ _]
   rfl
 
+/-! ## §9 `Gate.WellTyped` FOR THE WHOLE CHAIN — §12b″ does the two preparations for free
+
+⚠ THE LEGACY `WellTyped` LEMMAS DO **NOT** TRANSFER.  `Correctness.lean:41` proves
+`Gate.WellTyped (adder_n_qubits (bits+1) + 1) (modAddConstGate bits N c)` — but that is about the
+LEGACY term, and `maModAddConstG` is only its equal at the ACTION level (`gidAdderG` re-associates
+the adder and is uniform at 0/1).  `WellTyped` is a statement about the TREE, so it must be built
+for the tree the `.prog` actually parses to.  Reuse stops exactly where term-equality stops.
+
+★ But §12b″'s `ascGate_wellTyped` covers both preparations at once, via the `_eq_ascGate` bridges
+of §2 — one `omega` per cell instead of two inductions. -/
+
+theorem maPrepConst_wt (dim bits cst : Nat) (h : 3*bits ≤ dim) (h0 : 0 < dim) :
+    Gate.WellTyped dim (prepareConstRead bits cst) := by
+  rw [prepareConstRead_eq_ascGate cst bits]
+  refine ascGate_wellTyped (maPrepConstCellG cst) h0 bits (fun k hk => ?_)
+  unfold maPrepConstCellG
+  by_cases hb : Nat.testBit cst k
+  · rw [if_pos hb]; show 3*k < dim; omega
+  · rw [if_neg hb]; show (0:Nat) < dim; omega
+
+theorem maPrepMasked_wt (dim bits N flag : Nat) (h : 3*bits ≤ dim) (hf : flag < dim)
+    (hne : ∀ i, i < bits → flag ≠ 3*i) :
+    Gate.WellTyped dim (prepareMaskedConstRead bits N flag) := by
+  rw [prepareMaskedConstRead_eq_ascGate N flag bits]
+  refine ascGate_wellTyped (maPrepMaskedCellG N flag) (by omega) bits (fun k hk => ?_)
+  unfold maPrepMaskedCellG
+  by_cases hb : Nat.testBit N k
+  · rw [if_pos hb]; exact ⟨hf, by omega, hne k hk⟩
+  · rw [if_neg hb]; show (0:Nat) < dim; omega
+
+theorem maAddConstG_wt (dim bits cst : Nat) (hdim : 3*bits + 2 ≤ dim) (hb : 2 ≤ bits) :
+    Gate.WellTyped dim (maAddConstG bits cst) :=
+  ⟨maPrepConst_wt dim bits cst (by omega) (by omega),
+   gidAdderG_wt dim bits hdim hb,
+   maPrepConst_wt dim bits cst (by omega) (by omega)⟩
+
+theorem maSubConstG_wt (dim bits N : Nat) (hdim : 3*bits + 2 ≤ dim) (hb : 2 ≤ bits) :
+    Gate.WellTyped dim (maSubConstG bits N) :=
+  maAddConstG_wt dim bits (2^bits - N) hdim hb
+
+theorem maCondAddG_wt (dim bits N flag : Nat) (hdim : 3*bits + 2 ≤ dim) (hb : 2 ≤ bits)
+    (hf : flag < dim) (hne : ∀ i, i < bits → flag ≠ 3*i) :
+    Gate.WellTyped dim (maCondAddG bits N flag) :=
+  ⟨maPrepMasked_wt dim bits N flag (by omega) hf hne,
+   gidAdderG_wt dim bits hdim hb,
+   maPrepMasked_wt dim bits N flag (by omega) hf hne⟩
+
+/-- ★★ the whole row's tree, WellTyped at the `dim` its `requires` names.
+⚠ The flag sits at `3*bits + 5`, ABOVE the register (whose top wire is `3*bits + 4`), which is
+exactly why `hne` discharges by `omega`: no band wire can collide with it. -/
+theorem maModAddConstG_wt (dim bits N cst : Nat) (hdim : 3*bits + 6 ≤ dim) (hb : 1 ≤ bits) :
+    Gate.WellTyped dim (maModAddConstG bits N cst) := by
+  have hne : ∀ i, i < bits + 1 → 3*bits + 5 ≠ 3*i := fun i hi => by omega
+  exact ⟨⟨maAddConstG_wt dim (bits+1) cst (by omega) (by omega),
+          maSubConstG_wt dim (bits+1) N (by omega) (by omega),
+          ⟨by omega, by omega, by omega⟩,
+          maCondAddG_wt dim (bits+1) N (3*bits + 5) (by omega) (by omega) (by omega) hne⟩,
+         ⟨maSubConstG_wt dim (bits+1) cst (by omega) (by omega),
+          ⟨by omega, by omega, by omega⟩,
+          by show 3*bits + 5 < dim; omega,
+          maAddConstG_wt dim (bits+1) cst (by omega) (by omega)⟩⟩
+
 end FormalRV.QParamSpec.CorpusArithModularAdder
