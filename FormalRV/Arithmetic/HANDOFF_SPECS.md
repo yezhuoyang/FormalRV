@@ -102,10 +102,22 @@ confirm the log says `Built`, then `#eval` the parsed constant.
 
 ---
 
-## 2. THE REMAINING — **7 now, was 11** (`cuccaro 2 · gidney 4 · modmult 1`)
+## 2. THE REMAINING — **6 now, was 11** (`cuccaro 1 · gidney 4 · modmult 1`)
 
-✅ The four `ccModAdd*` rows are DONE (`f1861dc5`); their row below is struck through and carries
-what the route did not say. Re-run the counter, do not trust this number.
+✅ DONE this session: the four `ccModAdd*` rows (`f1861dc5`) and `ccBoundedReduce` (`34b3367b`).
+Their rows below are struck through and carry what the route did not say. Re-run the counter, do
+not trust this number.
+
+★ **"THE SPEC WOULD BE FALSE" IS A REASON TO WRITE A DIFFERENT SPEC, NOT TO SKIP THE ROW.**
+`ccBoundedReduce` was listed as blocked because writing `|0⟩_q[flag]` is false. It is — the legacy
+layer proves the flag ends at `decide (M ≤ acc)` and proves it can never be cleaned. So the row
+states THAT, and it closed in one pass. Check the remaining five for the same shape before
+treating any of them as blocked: a gadget that leaves something dirty is specifiable the moment
+you are willing to name the dirty value.
+
+⚠ **THE LAST TWO CUCCARO/MODMULT ROWS ARE IN FLIGHT ELSEWHERE.** Another session has a scratch
+tree `FormalRV/Arithmetic/_scratch_ctrl-and-mmstep/` — `ccCtrlModAddConst` and `mmStep` are
+theirs. Do not duplicate them.
 
 ⚠ **THE COUNTER NOW PICKS UP `_scratch_*` DIRECTORIES.** Other sessions leave scratch `.prog`
 copies under `FormalRV/Arithmetic/`, and the one-liner in §0 walks the whole tree — it reported
@@ -115,7 +127,7 @@ copies under `FormalRV/Arithmetic/`, and the one-liner in §0 walks the whole tr
 
 | gadget(s) | file | what it needs |
 |---|---|---|
-| `ccBoundedReduce` | `cuccaro` | ⚠⚠ **ITS FLAG IS PROVABLY DIRTY.** `cuccaroBoundedReduceGate_flag_value` (`Cuccaro/CuccaroBoundedReduce.lean:240`) shows the flag ends at `decide (M ≤ acc)`, NOT its input `false`; `boundedReduce_flag_not_recoverable` (`:225`) proves it can never be cleaned — `acc = 0` and `acc = M` both reduce to `0` with DIFFERENT borrow flags. So the `ensures` must state the dirty value, exactly as `bqRead` does (§4). **A spec writing `\|0⟩_q[flag]` here is FALSE and the legacy layer already proves it.** |
+| ~~`ccBoundedReduce`~~ | `cuccaro` | ✅ **DONE 2026-08-24 (`34b3367b`)** — and "the flag is provably dirty" was the reason to STATE it, not to defer the row. `ensures` is `\|x % M⟩` on the band and `\|cmpGE(x, M)⟩_q[flag]`. The third leg only *looks* like an uncompute: it re-runs the comparator against the already-reduced `x % M < M`, XORs in `0`, and leaves the flag where leg 1 put it. Measured over `1 ≤ bits ≤ 8`: 65790 cases, 0 target and 0 flag mismatches; the flag ends at `1` in **21845** of them, so `\|0⟩` would have been false on a third of the domain. ⚠⚠ `x < 2*M` is what makes it *bounded* and the negative control is TOTAL — **21590 of 21590** failures above it, since one conditional subtract cannot clear two owed. The separation is the legacy's own disjunction `flag < base ∨ base + 2*bits + 1 ≤ flag`. |
 | `ccCtrlModAddConst` | `cuccaro` | PROGS.md records the arithmetic as closed in `CorpusShor` §N.21 but the **plumbing** — the shared-state basis action a composition needs — as OWED in `QParam/TRANSPLANT.md`. Read the composition before writing the ket. ⚠ Every hypothesis is load-bearing: at `cst ≥ N` the flag SURVIVES and the circuit is wrong, not merely unproved. |
 | `mmStep` | `modmult` | Same plumbing gap, one layer up (it delegates to `ccCtrlModAddConst`). ⚠ `modmult.prog` is **CUCCARO layout, stride-2** — reading a band against `3*k` would silently be about different wires. |
 | ~~`ccModAddClean`, `ccModAddCleanGate`, `ccModAddDirty`, `ccModAddSkeleton`~~ | `cuccaro` | ✅ **DONE 2026-08-24 (`f1861dc5`)** — the route was right. skeleton `x+cst` / flag `cmpGE(x+cst,N)`; dirty `(x+cst)%N` / same flag; clean `(x+cst)%N` / flag `0`. ⚠⚠ **`2*N ≤ 2^bits` IS REQUIRED AND WAS NOT IN THE ROUTE**: the register is `bits` wide with no spare bit, so `x+cst` must not wrap before the comparison sees it — at `bits=2, N=3, x=cst=2` the sum wraps to `0`, no subtraction fires, and the row would claim `0` where `(2+2)%3 = 1`. Brute-forced against the component specs: 102615 cases clean **with** it, 202437/707259 failures **without**. ⚠ `ccModAddCleanGate` requires `0 < cst` deliberately — the state columns hold at `cst=0` too, but `resource` cannot (an unfired body costs nothing) and a conditional cost is unwritable here (`if` parses at the wrong precedence). |
