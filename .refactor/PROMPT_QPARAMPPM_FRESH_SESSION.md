@@ -65,12 +65,30 @@ slot and every LOOP TRIP its own block, so the index is an expression in the bin
 * ⚠ STILL A CALLER OBLIGATION, uncheckable inside the arrow: data qubits, `ancBase`, `measAnc` and
   the `mBase` band must be pairwise disjoint.
 
-**4. ← START HERE: the agreement theorem.** ⚠⚠ THE ONE THING TO CARRY INTO IT: the arrow is
-validated LEAF BY LEAF, and that is not the same as the composite being right. Nothing yet proves
-that the measurement gadget `injectT` emits for an `H` acts as `H` on the data wires — that is the
-H-teleportation identity, and it is the first real theorem this rail can now state.
-★ Start from `10_DJ`: it is magic-free (`dj_program_prepares_no_magic`), its program translates,
-and its 54 record writes are all distinct.
+**4. ← START HERE: the agreement theorem — AND IT IS NOW EXACTLY ONE OBLIGATION.**
+
+★ The composite has been validated end to end
+(`.recycle_design/validate_ppm_composite_gate.py`): `H` on **384/384** outcome branches, `CX` on
+**256/256** (two of its three rotations negative), Born exactly 1, three negative controls firing.
+That run also factors the problem, and the factoring is the useful part:
+
+| piece | status |
+|---|---|
+| (a) the DICTIONARY — the product of the symbolic rotations IS the gate | ✅ **already proved in the repo** (`gateRots_denote_applyNat`; `CheckGateDictionaryBridge` shows the symbolic dictionary IS the verified ground one). §M re-checks it numerically so a dictionary error and a gadget error cannot be confused. |
+| (b) each `quarterRot` realises `exp(∓iπP/4)` **as a channel** | ⚠ **OPEN.** Validated numerically only. This is the H-teleportation-style identity and the ONLY genuinely missing piece. |
+| (c) composition of (b) along the gadget chain | ⚠ open, but ordinary — `unitaryChannel_comp` exists. |
+
+⇒ **PROVE (b).** Four outcome branches, a `|Y+⟩` ancilla, two Pauli corrections; the channel-column
+inventory in §2(a) is what it should be built from (`pauliProj_resolution`, `unitaryChannel_comp`,
+`tGadget_outcome1_correction_bridge` as the shape to imitate).
+
+★ Then instantiate at `10_DJ`: magic-free (`dj_program_prepares_no_magic`), its program translates
+under `toCircFresh`, and its 54 record writes are all distinct.
+
+⚠⚠ AND THE STANDING TRAP FOR WHOEVER DOES IT: **the corpus is DERIVED.** Any `.prog` spec fix ages
+every `.qppm`, and only `CheckQppmClauseTransfer` can see it. I had to re-run `EmitQppmExamples`
+TWICE this session for other sessions' `.prog` edits. Re-run it after any `.prog` change, not just
+after a compiler change.
 
 ---
 
