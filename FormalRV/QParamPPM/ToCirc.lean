@@ -50,16 +50,25 @@
       ppmRot    13     ⚠ OCCURS
       call     316     ⚠ OCCURS
 
-      199/227 units translate SYNTACTICALLY once `inlineCalls` removes the calls
-       14/227 units translate SOUNDLY  — see §5b
+      199/227 units translate, via `toCircFresh` (§5c) — and SOUNDLY, see below
 
-  ⚠⚠⚠ **AND 199 WAS THE NUMBER I FIRST HEADLINED.  IT IS NOT THE HONEST ONE.**  A unit can
-  translate and still be MISTRANSLATED: `recOf` does not freshen the `m` slot, so a program that
-  writes `m[0]` twice yields a circuit whose second `when m[0]` reads the XOR of both outcomes.
-  `toCircChecked` refuses those, and the sound reach is **14 of 227**.  §5b has the measurement,
-  the cause (`alloc` freshens; this arrow does not) and the fix.  ★ The gap between 199 and 14 is
-  the exact shape of the standard this lane is held to: *list the leaves your model refuses — and
-  do not report reach as if it were correctness.*
+  ⚠⚠⚠ **THE HISTORY OF THAT NUMBER IS THE POINT, SO IT IS KEPT.**  `toCirc` reached 199/227 while
+  only **14/227** were sound: `recOf` does not freshen the `m` slot, so a program writing `m[0]`
+  twice produced a circuit whose second `when m[0]` reads the XOR of both outcomes.  I headlined
+  199 as if reach were correctness; it was not.
+
+  ★ §5c FIXED IT rather than only detecting it.  `toCircFresh` allocates a distinct slot per site
+  and a distinct BLOCK per loop trip — the slot index is an EXPRESSION IN THE BINDER — restoring
+  the sound reach to the full 199/227.
+
+  ★★ AND THE FRESHNESS IS MEASURED ON THE PRODUCED CIRCUIT, not argued from the allocator's shape:
+  `scripts/CheckFreshSlotsDisjoint.lean` unrolls every loop at `n = 3` and counts record writes —
+  **1118 writes, 1118 distinct slots**, against 1428-into-30 before.  Its self-test shows the
+  checker distinguishing a binder-free slot (3 writes, 1 slot) from a binder-indexed one (3, 3),
+  and the three LIBRARY files are labelled VACUOUS rather than counted as passes.
+
+  ⚠ `toCirc`/`toCircChecked` are kept only so the census can measure the two against each other.
+  **New consumers should call `toCircFresh`.**
 
   ⚠⚠ AN EARLIER DRAFT OF THIS HEADER CLAIMED "none of them occurs in the compiled corpus".  THAT
   WAS FALSE and the census above is what refuted it — the exact reason the audit is a script and
@@ -188,13 +197,18 @@ is sequential, so each measurement completes before the next begins.
 
 ⚠ `measAnc` MUST START IN `|0>` — §J's controls show `|1>` and `|+>` both break it on every
 branch.  Nothing in this file can enforce that; `MeasAncZero` states it. -/
-def measPCirc (ancBase off mBase measAnc : GExpr) (P : List PFactorS) (dst : CSite) : Circ :=
+def measPCircAtWire (ancBase off measAnc : GExpr) (P : List PFactorS) (rec : GExpr) : Circ :=
   let ws   := P.map (fun f => (wireOf ancBase off f, f.kind))
   let pre  := ws.foldl (fun acc wk => .seq acc (toZBasis wk.1 wk.2)) Circ.skip
   let lad  := ws.foldl (fun acc wk => .seq acc (Circ.CX wk.1 measAnc)) Circ.skip
   let unl  := ws.reverse.foldl (fun acc wk => .seq acc (Circ.CX wk.1 measAnc)) Circ.skip
   let post := ws.foldl (fun acc wk => .seq acc (fromZBasis wk.1 wk.2)) Circ.skip
-  .seq pre (.seq lad (.seq (.measure measAnc (recOf mBase dst)) (.seq unl post)))
+  .seq pre (.seq lad (.seq (.measure measAnc rec) (.seq unl post)))
+
+/-- The same, with the record wire read off the site by `recOf`.  ⚠ THAT IS THE UNFRESHENED ROUTE —
+see §5b.  `allocCircAt` calls `measPCircAtWire` directly with an allocated wire instead. -/
+def measPCirc (ancBase off mBase measAnc : GExpr) (P : List PFactorS) (dst : CSite) : Circ :=
+  measPCircAtWire ancBase off measAnc P (recOf mBase dst)
 
 /-- A symbolic gate leaf.  ⚠ After `compileGates` there are none left in a corpus artifact; the arm
 exists because `Circ.toPPMSymN` produces them and refusing would make this arrow narrower than the
@@ -429,6 +443,125 @@ def toCircInlinedChecked (genv : PPMGadgetEnv) (fuel : Nat) (ancBase mBase measA
     (p : PPMSymN) : Option Circ :=
   toCircChecked ancBase mBase measAnc (inlineCalls genv fuel p)
 
+/-! ## §5c. ★★★★ **THE FRESHENING — `alloc`'s DISCIPLINE, MADE SYMBOLIC.**
+
+§5b said `alloc` freshens and this arrow does not.  This section closes that.
+
+★ THE IDEA IN ONE LINE: give every SYNTACTIC measurement site a distinct slot, and inside a loop
+give every TRIP its own block of slots by making the slot index an EXPRESSION IN THE BINDER.
+
+    site j inside a loop over `v ∈ [lo, hi)` whose body needs `w` slots
+      ⇒  wire  =  mBase + base + (v - lo)·w + j
+
+⚠⚠ **THAT EXPRESSION IS THE ENTIRE POINT.**  `toCirc` KEEPS a `forRange` rather than unrolling it,
+so a slot index that does not mention `v` would have every trip write the same wire — and since
+`Circ.toBaseCom` writes a record as an XOR, the trips would CANCEL IN PAIRS.  This is exactly
+`Parser.Err.recOriginLoopInvariant`, which `checkFile` already refuses on the `c` register.
+
+⚠ THE TWO REGISTERS ARE TREATED DIFFERENTLY, ON PURPOSE.  Only `m` is freshened.  The source
+program's `c` records are its own namespace and are single-assigned by construction — `checkFile`
+enforces it — so rewriting them here would break the correspondence that makes an algorithm's
+answer findable.  See [[ppm-has-two-classical-registers]] in spirit: two registers, two rules. -/
+
+/-- How many fresh `m` slots a term needs.  ⚠ Symbolic: a loop contributes `(hi - lo)·w`. -/
+def mWidth : PPMSymN → GExpr
+  | .measP _ dst          => match dst.reg with | .m => .lit 1 | .c => .lit 0
+  | .app a b | .ite _ a b => .add (mWidth a) (mWidth b)
+  | .cond _ b | .embed _ b => mWidth b
+  | .forRange _ lo hi b   => .mul (.sub hi lo) (mWidth b)
+  | .forRangeH _ lo hi b  => .mul (.sub hi lo) (mWidth b)
+  | .forRangeDown _ hi b  => .mul hi (mWidth b)
+  | _                     => .lit 0
+
+/-- Which wire an `m` site is currently bound to.  ⚠ Keyed on the site's index EXPRESSION, compared
+syntactically — `quarterRot` writes literal `m[0]`/`m[1]`, so that is exactly the right key. -/
+abbrev CMap := List (GExpr × GExpr)
+
+/-- **THE ALLOCATING TRANSLATION.**  Returns the circuit, the next free slot offset, and the
+updated binding map.  `base` is the slot offset WITHIN the `m` region; the emitted wire is
+`mBase + base`.
+
+⚠ THREE PLACES DELIBERATELY DROP BINDINGS RATHER THAN GUESS, and each would otherwise resolve a
+later `when` to a wire that may never have been written:
+* leaving a `forRange` — the live binding is the LAST trip's, an expression this pass could write
+  but which no corpus program needs;
+* leaving an `.ite` — only one branch runs, so neither branch's bindings are known to hold;
+* an unbound `m` site — REFUSED outright (`none`), never defaulted to slot 0.
+
+★ A `.cond` on the `c` register resolves through `recOf` unchanged: those are the source program's
+own single-assigned records. -/
+def allocCircAt (ancBase mBase measAnc : GExpr) :
+    GExpr → GExpr → CMap → PPMSymN → Option (Circ × GExpr × CMap)
+  | _,   base, cm, .nop            => some (.skip, base, cm)
+  | off, base, cm, .gate g         => some (gateCirc off g, base, cm)
+  | off, base, cm, .meas q c       => some (.measure (.add off q) c, base, cm)
+  | off, base, cm, .measP P dst    =>
+      match dst.reg with
+      | .c => some (measPCirc ancBase off mBase measAnc P dst, base, cm)
+      | .m =>
+          let wire := GExpr.add mBase base
+          -- ⚠ the wire is passed DIRECTLY, bypassing `recOf` — that is the freshening.
+          some (measPCircAtWire ancBase off measAnc P wire, .add base (.lit 1),
+                (dst.idx, wire) :: cm)
+  | off, base, cm, .frameP P       => some (frameCirc ancBase off P, base, cm)
+  | _,   base, cm, .prepMagic sp a => (prepCirc ancBase a sp).map (fun c => (c, base, cm))
+  | off, base, cm, .cond cs b      =>
+      let wire? : Option GExpr :=
+        match cs.reg with
+        | .c => some cs.idx
+        | .m => (cm.find? (fun e => e.1 == cs.idx)).map Prod.snd
+      match wire? with
+      | none      => none                    -- ⚠ conditioning on an unwritten outcome: REFUSE
+      | some wire =>
+          (allocCircAt ancBase mBase measAnc off base cm b).map
+            (fun r => (Circ.cif wire r.1, r.2.1, r.2.2))
+  | off, base, cm, .app a b        =>
+      match allocCircAt ancBase mBase measAnc off base cm a with
+      | none => none
+      | some (a', b1, cm1) =>
+          (allocCircAt ancBase mBase measAnc off b1 cm1 b).map
+            (fun r => (Circ.seq a' r.1, r.2.1, r.2.2))
+  | off, base, cm, .embed o b      => allocCircAt ancBase mBase measAnc (.add off o) base cm b
+  | off, base, cm, .ite p x y      =>
+      match allocCircAt ancBase mBase measAnc off base cm x with
+      | none => none
+      | some (x', b1, _) =>
+          -- ⚠ `y` starts where `x` ended, so the two branches never share a slot even though only
+          --   one runs; and NEITHER branch's bindings escape.
+          (allocCircAt ancBase mBase measAnc off b1 cm y).map
+            (fun r => (Circ.ite p x' r.1, r.2.1, cm))
+  | off, base, cm, .forRange v lo hi b  =>
+      let w := mWidth b
+      let inner := GExpr.add base (.mul (.sub (.var v) lo) w)
+      (allocCircAt ancBase mBase measAnc off inner cm b).map
+        (fun r => (Circ.forRange v lo hi r.1, .add base (.mul (.sub hi lo) w), cm))
+  | off, base, cm, .forRangeH v lo hi b =>
+      let w := mWidth b
+      let inner := GExpr.add base (.mul (.sub (.var v) lo) w)
+      (allocCircAt ancBase mBase measAnc off inner cm b).map
+        (fun r => (Circ.forRangeH v lo hi r.1, .add base (.mul (.sub hi lo) w), cm))
+  | off, base, cm, .forRangeDown v hi b =>
+      let w := mWidth b
+      let inner := GExpr.add base (.mul (.var v) w)
+      (allocCircAt ancBase mBase measAnc off inner cm b).map
+        (fun r => (Circ.forRangeDown v hi r.1, .add base (.mul hi w), cm))
+  -- the five refusals, unchanged
+  | _, _, _, .rot _                 => none
+  | _, _, _, .ppmRot _ _ _ _ _ _ _  => none
+  | _, _, _, .frameC _              => none
+  | _, _, _, .call _ _ _            => none
+
+/-- **THE ARROW TO USE.**  ★ Freshens every `m` slot, so it needs no single-assignment
+precondition — unlike `toCirc`, which is kept only because the pins and the coverage census
+measure the two against each other. -/
+def toCircFresh (ancBase mBase measAnc : GExpr) (p : PPMSymN) : Option Circ :=
+  (allocCircAt ancBase mBase measAnc (.lit 0) (.lit 0) [] p).map Prod.fst
+
+/-- With gadget calls inlined first. -/
+def toCircFreshInlined (genv : PPMGadgetEnv) (fuel : Nat) (ancBase mBase measAnc : GExpr)
+    (p : PPMSymN) : Option Circ :=
+  toCircFresh ancBase mBase measAnc (inlineCalls genv fuel p)
+
 /-! ## §6. ★ PINS — the leaf shapes, and the refusals.
 
 ⚠ These pin the SHAPE, not a count.  A translation that produced "some circuit mentioning the right
@@ -533,6 +666,60 @@ example : toCircChecked (.lit 100) (.lit 200) (.lit 99)
 example : mSlotsSingleAssigned
             (.forRange "i" (.lit 0) (.var "n") (quarterRot (.lit 0) 0 1 ⟨false, .lit 2, dz⟩))
           = false := by decide
+
+/-! ## ★★★★ §6b. THE FRESHENING, PINNED — and pinned to be DIFFERENT from the unfreshened route.
+
+⚠ A freshening that produced the same term as `toCirc` would be freshening nothing.  Every pin
+below is a CONTRAST. -/
+
+private def twoQuarters : PPMSymN :=
+  .app (quarterRot (.lit 0) 0 1 ⟨false, .lit 2, dz⟩)
+       (quarterRot (.lit 0) 0 1 ⟨false, .lit 2, dz⟩)
+
+/-- ★ `toCircFresh` ACCEPTS what `toCircChecked` refuses, and the result differs from the
+unfreshened `toCirc` — i.e. the slots really did move. -/
+example : (toCircFresh (.lit 100) (.lit 200) (.lit 99) twoQuarters).isSome := by decide
+example : toCircChecked (.lit 100) (.lit 200) (.lit 99) twoQuarters = none := by decide
+example : toCircFresh (.lit 100) (.lit 200) (.lit 99) twoQuarters
+        ≠ toCirc (.lit 100) (.lit 200) (.lit 99) twoQuarters := by decide
+
+/-- ⚠⚠ **THE SLOT WIDTH IS COUNTED SYMBOLICALLY** — a loop body's width multiplies the trip count,
+which is what makes the per-trip block disjoint. -/
+example : (mWidth (quarterRot (.lit 0) 0 1 ⟨false, .lit 2, dz⟩)).eval [] [] = 2 := by decide
+example : (mWidth ((PPMSymN.rot ⟨true, .lit 3, dz⟩).injectT)).eval [] [] = 6 := by decide
+example : (mWidth (.forRange "i" (.lit 0) (.var "n")
+            (quarterRot (.lit 0) 0 1 ⟨false, .lit 2, dz⟩))).eval [("n", 5)] [] = 10 := by decide
+
+/-- ★★★ **A LOOP TRANSLATES, AND ITS SLOT INDEX MENTIONS THE BINDER.**  This is the property the
+whole section exists for: without `(i - 0)·w` in the index every trip would write the same wire and
+`toBaseCom`'s XOR would cancel the trips in pairs. -/
+example : (toCircFresh (.lit 100) (.lit 200) (.lit 99)
+            (.forRange "i" (.lit 0) (.var "n")
+              (quarterRot (.lit 0) 0 1 ⟨false, .lit 2, dz⟩))).isSome := by decide
+
+/-- ⚠ AND THE SLOT EXPRESSION REALLY IS TRIP-DEPENDENT — evaluated at two different trips it gives
+two different wires.  A pin on `isSome` alone would not see this. -/
+private def loopBody : PPMSymN := quarterRot (.lit 0) 0 1 ⟨false, .lit 2, dz⟩
+private def loopSlot (i : Nat) : Nat :=
+  ((GExpr.add (.lit 200) (.add (.lit 0) (.mul (.sub (.var "i") (.lit 0)) (mWidth loopBody))))).eval
+    [("i", i)] []
+example : loopSlot 0 = 200 := by decide
+example : loopSlot 1 = 202 := by decide
+example : loopSlot 2 = 204 := by decide
+
+/-- ⚠⚠ **CONDITIONING ON AN OUTCOME THAT WAS NEVER MEASURED IS REFUSED**, not defaulted to slot 0.
+That default is how a feed-forward silently reads the wrong wire. -/
+example : toCircFresh (.lit 100) (.lit 200) (.lit 99)
+            (.cond ⟨.lit 7, .m⟩ (.frameP dz)) = none := by decide
+/-- ★ …and the same block DOES translate once the outcome is written first. -/
+example : (toCircFresh (.lit 100) (.lit 200) (.lit 99)
+            (.app (.measP dz ⟨.lit 7, .m⟩) (.cond ⟨.lit 7, .m⟩ (.frameP dz)))).isSome := by decide
+
+/-- ⚠ A BINDING MADE INSIDE A LOOP DOES NOT ESCAPE IT — a later `when` refuses rather than
+resolving to the last trip's wire by accident. -/
+example : toCircFresh (.lit 100) (.lit 200) (.lit 99)
+            (.app (.forRange "i" (.lit 0) (.var "n") (.measP dz ⟨.lit 7, .m⟩))
+                  (.cond ⟨.lit 7, .m⟩ (.frameP dz))) = none := by decide
 
 /-- ⚠ THE T-INJECTION USES SIX DISTINCT SLOTS, so a single one passes — the check is not simply
 "refuse everything". -/
