@@ -41,31 +41,31 @@ somebody is editing breaks their next save. Move them the same way once that wor
 
 ---
 
-## 1. STATE: 39 / 63 BLOCKS PROVED — 34/34 basis, 5/29 phase
+## 1. STATE: 40 / 63 BLOCKS PROVED — 34/34 basis, 6/29 phase
 
 ```
 file             blocks  basis proved  phase  ph.pr
-01_primer.prog       12      4      4      8      3
+01_primer.prog       12      4      4      8      4
 10_DJ.prog            1      0      0      1      1
 20_Grover.prog        8      2      2      6      0
 30_MeasAdder.prog    13      6      6      7      0
 40_Lookup.prog        3      0      0      3      0
 50_Shor.prog         26     22     22      4      1
-TOTAL                63     34     34     29      5
+TOTAL                63     34     34     29      6
 
   basis rows    : 34 of 34 proved, 0 OPEN
-  phase/sum/meas: 5 of 29 proved, 24 OPEN
-  CORPUS TOTAL  : 39 of 63 blocks proved
+  phase/sum/meas: 6 of 29 proved, 23 OPEN
+  CORPUS TOTAL  : 40 of 63 blocks proved
 ```
 
-Closed: `kickbackCX`, `djOracle`, `nparH` (primer), `nparH` (Shor), and **`dj` — the corpus's
-first whole PROGRAM**, end to end at abstract `dim`/`n`/`a`.
+Closed: `kickbackCX`, `djOracle`, `nparH` (primer), `nparH` (Shor), `dj` (the first whole
+PROGRAM), and `hLayerCollapsed` (the first RELATIVE-phase Σ).
 
-⚠⚠ **THE SURVEY'S `proved()` COLLECTS `_correct` STEMS GLOBALLY, ACROSS FILES,** and matches a
-block by NAME. Two files declaring the same block share a proof they may not have, and a block
-whose Lean stem differs from its `.prog` name is invisible. The `ALIAS` table is the fix for both;
-it now carries entries for Shor's `nparH` and for `10_DJ`'s `dj` (stem `djC`).
-**If a number moves by more than the work you did, that is the bug, not a bonus.**
+⚠⚠ **THE SURVEY MATCHES A BLOCK TO A `_correct` STEM BY NAME, GLOBALLY ACROSS FILES.** Two files
+declaring the same block share a proof they may not have; a block whose Lean stem differs from its
+`.prog` name is invisible. The `ALIAS` table fixes both and now carries `nparH`(Shor), `dj`→`djC`
+and `hLayerCollapsed`→`hLayer`. **If a number moves by more than the work you did, that is the
+bug, not a bonus** — and if it does not move at all, check the ALIAS before re-proving anything.
 
 ---
 
@@ -246,18 +246,9 @@ Run the survey for the live list. The remaining blocks fail `basis-reachable` be
 
 3. **`20_Grover`** — needs `mcz`, and ⚠ `mcz` has **no matrix semantics** yet (memory
    `mcz-has-no-matrix-semantics-blocks-two-obligations`). That is a real gap, not effort.
-4. **`hLayerCollapsed` — CIRCUIT HALF DONE (Primer §12), state match left.** `n` `H`s on ONE wire
-   (`hLayer_body` is `rfl`: the gate is `H(base)`, not `H(base+i)` — the loop binder does not reach
-   it). Rail §14e `c_eval_hRepeat` gives the conjugation: `I` at even `n`, `H` at odd `n`, which is
-   `H² = I` and nothing else. What is left is the STATE match — `toVec` of the two-term Σ against
-   `H|v⟩`. `specTriple_of_conjugation` applies; there is no measurement in this one.
-   ★ **THE VALUE STEP IS ALSO DONE** (§12b): `hIter_value` states the parse with its three
-   sub-values named and no case analysis of its own — the row does the splitting. `delta_value_gen`
-   is the general-argument form `hIter` needs. ⚠ `hIter` is NOT recursive (it CALLS `delta`, so it
-   costs two `.app` levels, but carries no fuel BOUND — do not confuse it with `djF`).
-   **So all that is left is the assembly**: the two-term Σ `toVec` against `H|v⟩`, with the
-   coefficients matched through `Ex1.sqrt2_half_eq_inv` (public). `f_to_vec_H_uc_eval`
-   (`Core/PadAction/PadActionGateEntry/FToVecBridge.lean:217`) is the `H` action.
+4. ~~`hLayerCollapsed`~~ — **CLOSED** (Primer §12/§12b/§12c). The template for a
+   relative-phase Σ row: Rail §14e for the channel, a `*_value` theorem for the parsed
+   coefficients stated with NO case analysis of its own, and the row doing the split.
 
 5. **The other Σ rows** — `groverDiffusion`, `qftInv`, `gadgetPaper`.
    ⚠ These are NOT `nparH` again. `nparH`'s Σ is a UNIFORM superposition over a band, and §14d
