@@ -2313,7 +2313,7 @@ parse to that object, not doing the linear algebra. -/
 /-- ⚠ `toVec_sum`'s `(j : ℂ)` is elaborated as a coercion of the LIST, not of the element, so its
     right-hand side is a `List.flatMap (fun a => [↑a])` and not the `List.map` it reads as. This
     turns it back into a map over ℕ, which is the form a row's per-branch lemma matches. -/
-private theorem map_flatMap_singleton {α β γ : Type*} (g : β → γ) (h : α → β) (l : List α) :
+theorem map_flatMap_singleton {α β γ : Type*} (g : β → γ) (h : α → β) (l : List α) :
     List.map g (l.flatMap (fun a => [h a])) = List.map (fun a => g (h a)) l := by
   induction l with
   | nil => rfl

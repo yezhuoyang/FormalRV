@@ -117,6 +117,9 @@ ALIAS = {
     # `10_DJ.prog`'s block is `dj`; its Lean stem is `djC` (`dj` alone would collide with the
     # dozens of `dj*` names `FormalRV/QParamSpec/DJ.lean` already owns).
     ("10_DJ.prog",     "dj"):         "djC",
+    # `hLayerCollapsed`'s Lean stem is `hLayer` — the block name is long and the file's other
+    # `hLayer_*` pins share the shorter prefix.
+    ("01_primer.prog", "hLayerCollapsed"): "hLayer",
 }
 
 
