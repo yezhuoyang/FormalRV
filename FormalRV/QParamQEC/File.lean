@@ -213,4 +213,1186 @@ def seqAll : List QECProg → QECProg
   | [b]     => b
   | b :: bs => .seq b (seqAll bs)
 
+/-! ## §6. Lexical odds and ends the block reader needs.
+
+⚠ **A COMMA IS NOT A SEPARATOR INSIDE BRACKETS.**  `witness n=2, tSynth=[0,0,1,1]` and
+`when parity[c[i], c[j]] …` both carry commas that belong to a bracketed sub-term.  A plain
+`splitOn ","` cuts them, and the cut halves still parse as something — a silently different point
+and a silently different selector.  `splitTop` counts depth over `[`/`(` and cuts only at zero. -/
+def splitTop (sep : Char) (s : String) : List String :=
+  let st := s.toList.foldl
+    (fun (acc : List String × String × Nat) c =>
+      let out := acc.1
+      let cur := acc.2.1
+      let d   := acc.2.2
+      if c == '[' || c == '(' then (out, cur.push c, d + 1)
+      else if c == ']' || c == ')' then (out, cur.push c, d - 1)
+      else if c == sep && d == 0 then (out ++ [cur], "", d)
+      else (out, cur.push c, d))
+    ([], "", 0)
+  (st.1 ++ [st.2.1]).map String.trim
+
+/-- Index of the `)` matching an already-consumed `(`, or `none`.
+
+⚠ DEPTH-MATCHED, not `splitOn ")"`.  `ppmrotQEC(pi/2^(e+1))` has two closers and the first is not
+the one that ends the head — `.qppm`'s `ppmrot(` production records the same hazard. -/
+def closeIdx : List Char → Nat → Nat → Option Nat
+  | [], _, _ => none
+  | c :: rest, d, i =>
+      if c == '(' then closeIdx rest (d + 1) (i + 1)
+      else if c == ')' then (if d == 0 then some i else closeIdx rest (d - 1) (i + 1))
+      else closeIdx rest d (i + 1)
+
+/-- The first `some` a list produces — the reader's one error-selection idiom, so every refusal is
+the FIRST one and the message never depends on evaluation order. -/
+def firstSome {α : Type} (f : α → Option String) : List α → Option String
+  | [] => none
+  | x :: xs => match f x with | some e => some e | none => firstSome f xs
+
+/-- Every table an index expression reads.  `tSynth[j+1]` contributes `"tSynth"` — and the index is
+scanned too, because `a[b[i]]` mentions both. -/
+def arrNamesOf : IdxExpr → List String
+  | .lit _ => []
+  | .var _ => []
+  | .add a b => arrNamesOf a ++ arrNamesOf b
+  | .sub a b => arrNamesOf a ++ arrNamesOf b
+  | .mul a b => arrNamesOf a ++ arrNamesOf b
+  | .pow a b => arrNamesOf a ++ arrNamesOf b
+  | .div a b => arrNamesOf a ++ arrNamesOf b
+  | .mod a b => arrNamesOf a ++ arrNamesOf b
+  | .arr nm i => nm :: arrNamesOf i
+
+/-! ## §7. ★★ A WITNESS POINT CARRIES TABLES, NOT JUST SCALARS.
+
+`envOf` (§4) answers `String → Nat` and nothing else, so every `IdxExpr.arr` — every `tSynth[e]` —
+evaluates to `0` under it, silently.  A point that could not supply a table would make every check
+touching one VACUOUS while still reporting a number, which is the exact shape of the defect the
+`.qppm` layer's error budget had.  So a point is scalars AND tables, and C10 refuses a file that
+mentions a table no point supplies. -/
+
+/-- One declared parameter point. -/
+structure WPoint where
+  vars   : List (String × Nat) := []
+  tables : List (String × List Nat) := []
+  deriving Repr
+
+instance : Inhabited WPoint := ⟨{}⟩
+
+def WPoint.env (p : WPoint) : String → Nat := envOf p.vars
+
+/-- ⚠ An entry past the end of a supplied table reads `0`, exactly as `IdxExpr.eval` documents for
+an unbound one.  That is a silent default INSIDE a declared table, and it is why a table is written
+out in full at the point rather than being given a length. -/
+def WPoint.aenv (p : WPoint) : IdxExpr.IdxArrEnv :=
+  p.tables.map (fun t => (t.1, fun i => t.2.getD i 0))
+
+/-- A point, as a refusal message names it.  ⚠ The parameterless point is NAMED rather than printed
+empty: a refusal reading ``[at witness ``]`` looks like a bug in the message, and a reader chasing
+that is a reader not reading the refusal. -/
+def WPoint.pretty (p : WPoint) : String :=
+  if p.vars.isEmpty && p.tables.isEmpty then "the parameterless point" else
+  String.intercalate ", "
+    (p.vars.map (fun b => b.1 ++ "=" ++ toString b.2)
+      ++ p.tables.map (fun t => t.1 ++ "=[" ++ String.intercalate "," (t.2.map toString) ++ "]"))
+
+/-! ## §8. A FAMILY WHOSE COUNT IS AN `IdxExpr`.
+
+`BlockFamily.count` (`Layout.lean:58`) is a `Nat`, so `Q : 3*n x rotatedSurface[[9,1,3]]` has no
+path through `Parser.parseFamily`.  `FamilyE` is its symbolic image and `FamilyE.at` grounds it —
+the same `AddrE`/`Addr` split §1 makes for addresses, for the same reason. -/
+
+structure FamilyE where
+  name  : String
+  count : IdxExpr
+  code  : CSSCode
+  k     : Nat
+
+def FamilyE.at (env : String → Nat) (aenv : IdxExpr.IdxArrEnv) (f : FamilyE) : BlockFamily :=
+  ⟨f.name, f.count.eval env aenv, f.code, f.k⟩
+
+/-- The `codes:` declaration, grounded at one point.  ★ EVERY address check runs against THIS, so a
+block bound that reads a parameter is checked at the parameter's declared value and nowhere else. -/
+def declAt (fs : List FamilyE) (env : String → Nat) (aenv : IdxExpr.IdxArrEnv) : QecDecl :=
+  ⟨fs.map (FamilyE.at env aenv)⟩
+
+/-- `.add`, with literal folding — so a patch offset over literal counts stays a `.lit`.
+
+★ NOT AN OPTIMISATION.  `Render.addrOf` (`Render.lean:150-160`) reads a patch expression back only
+in the shapes `.lit n`, `.add (.lit off) b` and `.add b (.lit off)`; an unfolded
+`.add (.add (.lit 0) (.lit 2)) b` prints `?patch(…)`, which no reader accepts. -/
+def addE : IdxExpr → IdxExpr → IdxExpr
+  | .lit 0, b => b
+  | a, .lit 0 => a
+  | .lit m, .lit n => .lit (m + n)
+  | a, b => .add a b
+
+/-- Patches contributed by all families declared before `nm`, SYMBOLICALLY.
+`Statements.famPatchOffset` sums `f.count : Nat` and cannot be reused once the count is an
+`IdxExpr`. -/
+def famPatchOffsetE (fs : List FamilyE) (nm : String) : IdxExpr :=
+  go fs (.lit 0)
+where
+  go : List FamilyE → IdxExpr → IdxExpr
+    | [], acc => acc
+    | f :: rest, acc => if f.name == nm then acc else go rest (addE acc f.count)
+
+/-- The flat PATCH index of a symbolic address.  ⚠ ALWAYS an `.add`, even at offset `0`: that is the
+shape `Render.addrOf`'s `offAt` arm matches, and folding the `.lit 0` away costs the family name in
+any file declaring more than one family. -/
+def patchE (fs : List FamilyE) (a : AddrE) : IdxExpr :=
+  .add (famPatchOffsetE fs a.family) a.block
+
+/-- **ONE FACTOR, WITH ITS OWN AXIS.**
+
+⚠⚠ `commonAxisE` (§1) IS NOT USED HERE, AND ITS DOCSTRING IS WRONG.  `LFactor` carries `kind` PER
+FACTOR (`Kernel/Syntax.lean:142-146`) precisely because Cain–Xu's instruction set is mixed — every
+PPM there is `Z̄_i P̄` with `P̄` an arbitrary logical Pauli on another block (main.tex:444) — and
+`Lower.lean:22-24` measures 873 of 5,485 measurements vanishing from the corpus because
+`commonAxis` refuses them, *leaving no line at all*.  A single-axis gate here would rebuild exactly
+that hole.  `merge Z[A[i][0]] X[B[0][2]]` is LEGAL. -/
+def factorE (fs : List FamilyE) (ka : PKind × AddrE) : LFactor :=
+  ⟨patchE fs ka.2, ka.2.logical, ka.1⟩
+
+def targetE (fs : List FamilyE) (fac : List (PKind × AddrE)) : LTarget := fac.map (factorE fs)
+
+/-! ## §9. ★★ THE ARITHMETIC CHECKS ARE DEFERRED TO THE WITNESS POINTS — AND UNROLLED.
+
+Normalising two `IdxExpr`s to compare them is UNSOUND (`.sub` is monus, so `IdxExpr` is not a ring
+and `(a-b)+b ≠ a`).  So every arithmetic check is an OBLIGATION: a line number, the binder stack it
+was written under, the `alloc` scopes live where it was written, and a decision procedure.  At a
+witness point the binder stack is UNROLLED — `for 0 <= i < n` at `n = 2` yields `i ∈ {0,1}` — and
+the procedure runs at every resulting environment.
+
+⚠ **AN OBLIGATION UNDER A ZERO-TRIP LOOP IS VACUOUS AT THAT POINT.**  That is not a hole to patch;
+it is the truth: a body that does not run has nothing to check.  It IS a reason to declare more than
+one witness point, and the file names the points it is honest at.
+
+⚠ **AN `if` ARM IS A ZERO-TRIP LOOP WHEN ITS GUARD IS FALSE**, by construction (§3).  So a branch
+false at every declared point is UNCHECKED at every declared point. -/
+
+/-- `live → decl-at-the-point → tables → environment → the named refusal, if any`. -/
+abbrev ObTest := List RangeE → QecDecl → IdxExpr.IdxArrEnv → (String → Nat) → Option String
+
+/-- One deferred arithmetic check. -/
+structure Oblig where
+  line    : Nat
+  binders : List (String × IdxExpr × IdxExpr) := []
+  live    : List RangeE := []
+  test    : ObTest
+
+/-- A half-open upper bound the header must cover, under its binders. -/
+structure Extent where
+  line    : Nat
+  binders : List (String × IdxExpr × IdxExpr)
+  hi      : IdxExpr
+
+/-- ⚠ **A WITNESS POINT MAY NOT BE UNROLLED WITHOUT A BOUND.**  `for 0 <= i < n` nested three deep
+at `n = 1000` is `10⁹` environments; building them would hang the elaborator with no message at all.
+So the enumeration is CAPPED and a point past the cap is REFUSED BY NAME, never skipped — a skipped
+check is a check that passed for the wrong reason. -/
+def envCap : Nat := 4096
+
+/-- Environments a binder stack produces, outermost binder first.  `none` = past the cap.
+
+⚠ THE WIDTH IS SUMMED **BEFORE** THE LEVEL IS BUILT.  Testing the built list's length instead would
+mean building it, which is the blow-up this cap exists to prevent. -/
+def envsUnder (aenv : IdxExpr.IdxArrEnv) :
+    List (String × IdxExpr × IdxExpr) → List (String → Nat) → Option (List (String → Nat))
+  | [], envs => some envs
+  | (v, lo, hi) :: rest, envs =>
+      let ws := envs.map (fun env => hi.eval env aenv - lo.eval env aenv)
+      if ws.sum > envCap then none
+      else
+        let step := (envs.zip ws).flatMap (fun p =>
+          (List.range p.2).map (fun k => upd p.1 v (lo.eval p.1 aenv + k)))
+        envsUnder aenv rest step
+
+/-- One obligation at one point. -/
+def checkAt (fs : List FamilyE) (p : WPoint) (o : Oblig) : Option String :=
+  match envsUnder p.aenv o.binders [p.env] with
+  | none =>
+      some s!"line {o.line}: witness `{p.pretty}` unrolls past {envCap} environments — the arithmetic checks cannot be run there; declare a smaller point"
+  | some envs =>
+      (firstSome (fun env => o.test o.live (declAt fs p.env p.aenv) p.aenv env) envs).map
+        (fun r => s!"line {o.line}: {r}   [at witness `{p.pretty}`]")
+
+def runObligs (fs : List FamilyE) (pts : List WPoint) (obs : List Oblig) : Except String Unit :=
+  match firstSome (fun p => firstSome (fun o => checkAt fs p o) obs) pts with
+  | some e => .error e
+  | none   => .ok ()
+
+/-- The largest upper bound a list of extents reaches at one point. -/
+def extMaxAt (p : WPoint) (es : List Extent) : Except String Nat :=
+  es.foldl
+    (fun acc e =>
+      match acc with
+      | .error x => .error x
+      | .ok m =>
+        match envsUnder p.aenv e.binders [p.env] with
+        | none =>
+            .error s!"line {e.line}: witness `{p.pretty}` unrolls past {envCap} environments"
+        | some envs => .ok (envs.foldl (fun m' env => max m' (e.hi.eval env p.aenv)) m))
+    (.ok 0)
+
+/-! ### The individual checks, each one a named refusal. -/
+
+/-- **C1** — an address names a DECLARED family, `block < count`, `logical < k`. -/
+def obAddr (ln : Nat) (bs : List (String × IdxExpr × IdxExpr)) (what : String) (ad : AddrE) :
+    Oblig :=
+  { line := ln, binders := bs,
+    test := fun _ D aenv env =>
+      let a : Addr := ⟨ad.family, ad.block.eval env aenv, ad.logical.eval env aenv⟩
+      if addrOK D a then none
+      else some s!"{what} names `{a.family}[{a.block}][{a.logical}]`, which is not a declared family or is out of range" }
+
+/-- A range is non-empty and not inverted. -/
+def obRange (ln : Nat) (bs : List (String × IdxExpr × IdxExpr)) (tag : String) (r : RangeE) :
+    Oblig :=
+  { line := ln, binders := bs,
+    test := fun _ _ aenv env =>
+      let lo := r.lo.eval env aenv
+      let hi := r.hi.eval env aenv
+      if lo < hi then none
+      else some s!"`{tag}[{lo},{hi})` is empty or inverted" }
+
+/-- The distinct `(family, block)` pairs a list of addresses names, grounded. -/
+def groundPatches (aenv : IdxExpr.IdxArrEnv) (env : String → Nat) (as : List AddrE) :
+    List (String × Nat) :=
+  (as.map (fun a => (a.family, a.block.eval env aenv))).eraseDups
+
+/-- **C3** — the merged block's declared `n` is the sum of its operands' data qubits.
+
+⚠ **OVER DISTINCT PATCHES, NOT OVER OPERANDS.**  An INTRA-block merge joins two logical qubits of
+ONE patch: the data qubits are counted once, because merging two logicals inside a block adds no
+data.  `ParserProgram.lean:209-212` records that summing per operand double-counted it and that the
+`n` check is what caught it. -/
+def obMergedN (ln : Nat) (bs : List (String × IdxExpr × IdxExpr)) (n : Nat) (as : List AddrE) :
+    Oblig :=
+  { line := ln, binders := bs,
+    test := fun _ D aenv env =>
+      let ps := groundPatches aenv env as
+      let cs := ps.filterMap (fun q => codeOf D ⟨q.1, q.2, 0⟩)
+      if cs.length != ps.length then
+        some "a merged operand names a family the `codes:` section does not declare"
+      else
+        let dataSum := (cs.map CSSCode.n).foldl (· + ·) 0
+        if dataSum != n then
+          some s!"merged block declared n = {n} but its operands hold {dataSum} data qubits — a merge preserves data"
+        else none }
+
+/-- A seam that is open at a given point in the text: its name and every address it merged.
+⚠ Kept SYMBOLICALLY, because its check count is `Σ` over distinct PATCHES and which patches those
+are depends on the loop variables — i.e. on the witness point. -/
+structure OpenMerge where
+  name : String
+  ops  : List AddrE
+
+/-- **C4** — an `extract`'s classical range is exactly `rounds × checkCount`, and the address it
+names is either a legal address in a declared family or an enclosing merged block.
+
+⚠ A merged block's check count is MODELLED as the sum of its operands' checks.  That is a
+first-order model, not a derivation — a real merged code gains seam stabilizers and loses boundary
+ones — and `ParserProgram.lean:68-71` is where the tree already states it. -/
+def obExtract (ln : Nat) (bs : List (String × IdxExpr × IdxExpr)) (ms : List OpenMerge)
+    (ad : AddrE) (rounds : IdxExpr) (r : RangeE) : Oblig :=
+  { line := ln, binders := bs,
+    test := fun _ D aenv env =>
+      let a : Addr := ⟨ad.family, ad.block.eval env aenv, ad.logical.eval env aenv⟩
+      let ck : Option Nat :=
+        match D.find? a.family with
+        | some _ => if addrOK D a then (codeOf D a).map checkCount else none
+        | none =>
+          match ms.find? (fun m => m.name == a.family) with
+          | some m =>
+              let ps := groundPatches aenv env m.ops
+              let cs := ps.filterMap (fun q => codeOf D ⟨q.1, q.2, 0⟩)
+              if cs.length != ps.length then none
+              else some ((cs.map checkCount).foldl (· + ·) 0)
+          | none => none
+      match ck with
+      | none =>
+          some s!"`extract` names `{a.family}[{a.block}][{a.logical}]`, which is neither a legal address in a declared family nor an enclosing merged block"
+      | some c0 =>
+          let w := r.hi.eval env aenv - r.lo.eval env aenv
+          let rr := rounds.eval env aenv
+          if w != rr * c0 then
+            some s!"syndrome range holds {w} bits but {rr} rounds x {c0} checks needs {rr * c0}"
+          else none }
+
+/-- **C5** — a `decode` reads exactly the range the preceding `extract` wrote. -/
+def obDecode (ln : Nat) (bs : List (String × IdxExpr × IdxExpr)) (prev cur : RangeE) : Oblig :=
+  { line := ln, binders := bs,
+    test := fun _ _ aenv env =>
+      let el := prev.lo.eval env aenv
+      let eh := prev.hi.eval env aenv
+      let dl := cur.lo.eval env aenv
+      let dh := cur.hi.eval env aenv
+      if el == dl && eh == dh then none
+      else some s!"`decode` reads c[{dl},{dh}) but the preceding `extract` wrote c[{el},{eh})" }
+
+/-- **C6** — an ancilla range is covered by a LIVE enclosing `alloc` scope.
+
+★ `live` is a FIELD of the obligation rather than baked into the closure, because a gadget's body is
+read once and checked at every CALL SITE, where the enclosing scopes are the CALLER's. -/
+def obCovered (ln : Nat) (bs : List (String × IdxExpr × IdxExpr)) (lv : List RangeE)
+    (what : String) (r : RangeE) : Oblig :=
+  { line := ln, binders := bs, live := lv,
+    test := fun live _ aenv env =>
+      let lo := r.lo.eval env aenv
+      let hi := r.hi.eval env aenv
+      if live.any (fun s =>
+           decide (s.lo.eval env aenv ≤ lo) && decide (hi ≤ s.hi.eval env aenv)) then none
+      else some s!"{what} names `anc[{lo},{hi})`, which no live `alloc` scope covers" }
+
+/-! ## §10. Line-level readers for the productions the existing `Parser` cannot reach.
+
+`Parser.parseFamily` forces a numeral count, `ParserProgram.parseHeader` forces numeral widths and
+`Statements.extractStmt`/`decodeStmt`/`magicStmt` all take a `Nat` and wrap it in `.lit`.  Each of
+those is a `Nat` where this grammar has an `IdxExpr`, so each needs its own reader here.  Everything
+that is NOT a `Nat`/`IdxExpr` mismatch — `parseCode`, `parseDeclaredParams`, `unbracket`, `clean` —
+is reused rather than rewritten. -/
+
+/-- `Q : 3*n x rotatedSurface[[9,1,3]]`.
+
+⚠ THE SPLIT IS ON `" x "`, matching what `Render.familyLine` emits (`Render.lean:512-514`).
+`Parser.parseFamily` splits on `"x"`, which happens to work only because no registered construction
+name contains one.  **C2 is `parseCode`'s**: `n` against `CSSCode.n` and `k` against `derivedK`,
+`d` unchecked. -/
+def parseFamilyE (l : String) : Except String FamilyE :=
+  match l.splitOn ":" with
+  | [nm, rhs] =>
+      match rhs.trim.splitOn " x " with
+      | [cnt, code] =>
+          match parseIdx cnt.trim with
+          | none => .error s!"bad block count `{cnt.trim}` in `{l}`"
+          | some ce => (parseCode code.trim).map (fun ck => ⟨nm.trim, ce, ck.1, ck.2⟩)
+      | _ => .error s!"expected `count x construction[[n,k,d]]` in `{l}`"
+  | _ => .error s!"expected `name : count x construction[[n,k,d]]` in `{l}`"
+
+/-- `program[q: E, c: E, anc: E]:` — the widths as `IdxExpr`s.  `Parser.parseHeader` reads the same
+line with `toNat?` and so cannot see `q: 3*n`. -/
+def parseHeaderE (l : String) : Option (IdxExpr × IdxExpr × IdxExpr) :=
+  if !(l.startsWith "program[" && l.endsWith "]:") then none else
+  let inner := (l.drop 8).toString.dropRight 2
+  let fields := splitTop ',' inner
+  let get (k : String) : Option IdxExpr :=
+    (fields.find? (fun f => f.startsWith (k ++ ":"))).bind
+      (fun f => parseIdx (f.drop (k.length + 1)).toString)
+  match get "q", get "c", get "anc" with
+  | some q, some c, some a => some (q, c, a)
+  | _, _, _ => none
+
+/-- `rounds=3*n` — the symbolic twin of `Parser.parseRounds`. -/
+def parseRoundsE (s : String) : Option IdxExpr :=
+  let t := s.trim
+  if t.startsWith "rounds=" then parseIdx (t.drop 7).toString else none
+
+/-- `c[e]` — one outcome slot, spelled exactly as `Render.cslotOf` prints it. -/
+def parseCSlot (s : String) : Option IdxExpr :=
+  let t := s.trim
+  if t.startsWith "c[" && t.endsWith "]" then parseIdx ((t.drop 2).toString.dropRight 1) else none
+
+/-- The corridor a `request` presents.  `route[r,c0,w)` keeps the row (a corridor's row is what
+distinguishes it from the ancilla band, `Render.lean:203-206`); `anc[lo,hi)` is read into row 2,
+which is the routing band by the same declared convention. -/
+def parseRouteE (s : String) : Option RegionE :=
+  let t := s.trim
+  if t.startsWith "route[" && t.endsWith ")" then
+    match splitTop ',' ((t.drop 6).toString.dropRight 1) with
+    | [r, c0, w] => do
+        let re ← parseIdx r.trim
+        let ce ← parseIdx c0.trim
+        let we ← parseIdx w.trim
+        some (RegionE.rect re ce we)
+    | _ => none
+  else (parseRangeE "anc" t).map (fun rg => RegionE.rect (.lit 2) rg.lo (.sub rg.hi rg.lo))
+
+/-- The ancilla band an `alloc` opens.
+
+★ THE WIDTH IS BUILT AS `.sub hi lo`, LITERALLY.  `Render.halfOpen` (`Render.lean:185-190`) recovers
+`hi` exactly when the width is that difference and writes `lo + w` otherwise — the same number, a
+DIFFERENT `IdxExpr`, and no normaliser may be used to make the two one. -/
+def ancRegionE (r : RangeE) : RegionE := .rect (.lit 1) r.lo (.sub r.hi r.lo)
+
+/-- `for LO <= v < HI:`.  ⚠ `≤` is normalised before the split, exactly as the `.prog` and
+`.sysprog` readers do: splitting on `"<"` without normalising made the Unicode form yield THREE
+parts and refused every corpus file. -/
+def parseForE (l : String) : Option (String × IdxExpr × IdxExpr) :=
+  let t := l.trim
+  if !(t.startsWith "for " && t.endsWith ":") then none else
+  let body := ((t.drop 4).toString.dropRight 1).replace "≤" "<="
+  match body.splitOn "<" with
+  | [lo, mid, hi] =>
+      let m := mid.trim
+      if !m.startsWith "=" then none else do
+        let l' ← parseIdx lo.trim
+        let h  ← parseIdx hi.trim
+        some ((m.drop 1).toString.trim, l', h)
+  | _ => none
+
+/-- **`if <a> REL <b>:` AS AN IVERSON BRACKET.**  The six relations `Render.RelOp` prints
+(`Render.lean:320-325`) and nothing else.
+
+⚠ `>=`/`>`/`!=` are the NEGATIONS of the three brackets §3 defines, not three more brackets.
+`notI (ltI a b)` is the term `Render.guardOf` reads back as `b - a < 1` — the same term, the same
+value, and it round-trips exactly, which `x >= y` would not.
+
+⚠ `<=` MUST BE TRIED BEFORE `<` AND `!=` BEFORE `=`, because `"a <= b".splitOn "<"` yields two
+parts and would be accepted as `a < (= b)` — no, as `a` and `= b`, whose right half then fails to
+parse.  A refusal, but for the wrong reason and on the wrong operator. -/
+def parsePredE (s : String) : Option IdxExpr :=
+  let t := (s.trim.replace "≤" "<=").replace "≥" ">="
+  let mk : String → IdxExpr → IdxExpr → Option IdxExpr := fun op a b =>
+    if op == "<=" then some (leI a b)
+    else if op == ">=" then some (notI (ltI a b))
+    else if op == "!=" then some (notI (eqI a b))
+    else if op == "<" then some (ltI a b)
+    else if op == ">" then some (notI (leI a b))
+    else if op == "=" then some (eqI a b)
+    else none
+  let one : String → Option IdxExpr := fun op =>
+    match t.splitOn op with
+    | [aS, bS] => do
+        let a ← parseIdx aS.trim
+        let b ← parseIdx bS.trim
+        mk op a b
+    | _ => none
+  ["<=", ">=", "!=", "<", ">", "="].foldl
+    (fun acc op => match acc with | some e => some e | none => one op) none
+
+/-- The binder stack a `callProg ln formals args` introduces, OUTERMOST FIRST.
+
+⚠⚠ IT MUST MIRROR `callProg` (§3) EXACTLY — snapshots first, then formals, both in `List.range`
+order, because `callProg`'s two `foldr`s put `k = 0` outermost.  A stack in any other order would
+evaluate a gadget's obligations under the wrong bindings and report a PLAUSIBLE number. -/
+def callBinders (ln : Nat) (formals : List String) (args : List IdxExpr) :
+    List (String × IdxExpr × IdxExpr) :=
+  let n := formals.length
+  let snap : Nat → String := fun k => s!"#a{ln}${k}"
+  (List.range n).map (fun k =>
+      let a := args.getD k (.lit 0)
+      (snap k, a, IdxExpr.add a (.lit 1)))
+    ++ (List.range n).map (fun k =>
+      let s : IdxExpr := .var (snap k)
+      (formals.getD k "_", s, IdxExpr.add s (.lit 1)))
+
+/-! ## §11. ★ THE READER'S STATE.
+
+`live`, `merges` and `binders` flow DOWN into a nested block and are RESTORED on the way out.
+`lastExt` flows THROUGH.  `obs`, `cExt`, `aExt` and `tabs` accumulate globally. -/
+
+structure RState where
+  /-- `alloc` scopes enclosing this line, outermost first. -/
+  live    : List RangeE := []
+  /-- Seams open at this line. -/
+  merges  : List OpenMerge := []
+  /-- Loop / `if` / call binders enclosing this line, outermost first. -/
+  binders : List (String × IdxExpr × IdxExpr) := []
+  /-- The range the preceding `extract` wrote — what C5 holds `decode` to. -/
+  lastExt : Option RangeE := none
+  obs     : List Oblig := []
+  cExt    : List Extent := []
+  aExt    : List Extent := []
+  /-- `(line, table name)` for every `IdxExpr.arr` the file reads — C10's evidence. -/
+  tabs    : List (Nat × String) := []
+
+instance : Inhabited RState := ⟨{}⟩
+
+/-- A gadget, plus the obligations its body owes.
+
+⚠⚠ **A GADGET'S CHECKS CANNOT RUN WHERE IT IS WRITTEN.**  Its formals are unbound there, and an
+unbound name evaluates to `0` — so checking a gadget body at its declaration would check it at
+`base = 0` and report success for every call.  The obligations are therefore RECORDED and re-emitted
+at each CALL SITE under `callBinders`, which is where the formals have values. -/
+structure GadgetR where
+  gad  : Gadget
+  obs  : List Oblig := []
+  cExt : List Extent := []
+  aExt : List Extent := []
+  tabs : List (Nat × String) := []
+
+/-- What a block is read against: the `codes:` families and the gadgets declared EARLIER.
+★ **C8 is structural**: the table holds only gadgets already read, so a call can never name a
+gadget declared later and expansion terminates. -/
+structure ReadCtx where
+  fams    : List FamilyE
+  gadgets : List GadgetR
+
+def noteTabs (ln : Nat) (es : List IdxExpr) (st : RState) : RState :=
+  { st with tabs := st.tabs ++ (es.flatMap arrNamesOf).map (fun nm => (ln, nm)) }
+
+/-- The indent of the next line, or `0` — `0` can never open a block, so an empty remainder reads as
+"no body" without a special case. -/
+def nextInd : Lines → Nat
+  | (_, j, _) :: _ => j
+  | [] => 0
+
+/-! ## §12. ★★ THE LEAF STATEMENTS.
+
+⚠⚠ **DISPATCH ORDER IS THE HAZARD.**  A gadget call matches "anything ending in `)`", and
+`extract … -> c[lo,hi)`, `decode … c[lo,hi)`, `magic … -> anc[lo,hi)` and `ppmrotQEC(…) …` ALL end
+in `)`.  Every keyword production is therefore tested BEFORE the call, and the call is LAST.
+`.qppm`'s `File.lean:259` records this defect class from the other side. -/
+def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
+    Except String (QECProg × RState) :=
+  if l.startsWith "extract " then
+    match ((l.drop 8).toString).splitOn "->" with
+    | [lhs, rngS] =>
+      match (lhs.trim.splitOn " ").filter (fun x => !x.trim.isEmpty) with
+      | [addrS, rndS] =>
+        match parseAddrE addrS, parseRoundsE rndS, parseRangeE "c" rngS with
+        | some ad, some rr, some cr =>
+            .ok (QECProg.stmt (QECStmt.extract rr),
+                 noteTabs ln [ad.block, ad.logical, rr, cr.lo, cr.hi]
+                   { st with
+                     obs  := st.obs ++ [obRange ln st.binders "c" cr,
+                                        obExtract ln st.binders st.merges ad rr cr],
+                     cExt := st.cExt ++ [⟨ln, st.binders, cr.hi⟩],
+                     lastExt := some cr })
+        | _, _, _ => .error s!"line {ln}: expected `extract addr rounds=E -> c[lo,hi)`"
+      | _ => .error s!"line {ln}: expected `extract addr rounds=E -> c[lo,hi)`"
+    | _ => .error s!"line {ln}: expected `extract addr rounds=E -> c[lo,hi)`"
+  else if l.startsWith "decode " then
+    match ((l.drop 7).toString.splitOn " ").filter (fun x => !x.trim.isEmpty) with
+    | [rndS, rngS] =>
+      match parseRoundsE rndS, parseRangeE "c" rngS with
+      | some rr, some cr =>
+        match st.lastExt with
+        | none =>
+            .error s!"line {ln}: `decode` with no preceding `extract` — there is no syndrome to submit"
+        | some prev =>
+            .ok (QECProg.stmt (QECStmt.decode rr),
+                 noteTabs ln [rr, cr.lo, cr.hi]
+                   { st with obs := st.obs ++ [obDecode ln st.binders prev cr] })
+      | _, _ => .error s!"line {ln}: expected `decode rounds=E c[lo,hi)`"
+    | _ => .error s!"line {ln}: expected `decode rounds=E c[lo,hi)`"
+  -- ★ `magic`, NOT `syscall magic`: the owner's spelling for this surface.
+  else if l.startsWith "magic " then
+    match ((l.drop 6).toString).splitOn "->" with
+    | [lhs, ancS] =>
+      match (lhs.trim.splitOn " ").filter (fun x => !x.trim.isEmpty) with
+      | [kS, cS] =>
+        let kind : Option MagicKind :=
+          if kS.trim == "|T>" then some .tState
+          else if kS.trim == "|CCZ>" then some .cczState else none
+        let cnt : Option IdxExpr :=
+          if cS.trim.startsWith "x" then parseIdx (cS.trim.drop 1).toString else none
+        match kind, cnt, parseRangeE "anc" ancS with
+        | some kk, some cc, some ar =>
+            if cc == IdxExpr.lit 0 then
+              .error s!"line {ln}: `magic` draws ZERO states — a draw of nothing is not a draw"
+            else
+              -- ⚠ `-> anc[lo,hi)` IS CHECKED AND THEN DROPPED: `QECStmt.magic` carries a COUNT and
+              --   no site (`Kernel/Syntax.lean:216`), so the landing pad survives only as C6.
+              .ok (QECProg.stmt (QECStmt.magic kk cc),
+                   noteTabs ln [cc, ar.lo, ar.hi]
+                     { st with obs := st.obs ++ [obRange ln st.binders "anc" ar,
+                                                 obCovered ln st.binders st.live "`magic`" ar] })
+        | _, _, _ => .error s!"line {ln}: expected `magic |T> xE -> anc[lo,hi)`"
+      | _ => .error s!"line {ln}: expected `magic |T> xE -> anc[lo,hi)`"
+    | _ => .error s!"line {ln}: expected `magic |T> xE -> anc[lo,hi)`"
+  -- ★★ `ppmrotQEC` IS A PRODUCTION, NOT A PRIMITIVE.  It desugars to an allocated scope around a
+  --    loop of (draw, merge, extract, decode, split), so magic = merges = extracts = decodes = m
+  --    by construction rather than by a cost axiom.  ⚠ It does NOT generalise to `|CCZ>`.
+  else if l.startsWith "ppmrotQEC(" then
+    let body := (l.drop 10).toString
+    match closeIdx body.toList 0 0 with
+    | none => .error s!"line {ln}: `ppmrotQEC(` has no matching `)`"
+    | some j =>
+      let angle := (String.ofList (body.toList.take j)).trim
+      let after := (String.ofList (body.toList.drop (j + 1))).trim
+      if !angle.startsWith "pi/2^" then
+        .error s!"line {ln}: expected `ppmrotQEC(pi/2^E)`, got angle `{angle}`"
+      else match parseIdx (angle.drop 5).toString with
+      | none => .error s!"line {ln}: bad rotation depth in `{angle}`"
+      | some depth =>
+      match after.splitOn " with " with
+      | [facS, tailS] =>
+        match tailS.splitOn " magic states " with
+        | [mS, rngsS] =>
+          match (rngsS.trim.splitOn " ").filter (fun x => !x.trim.isEmpty) with
+          | [ancS, cS] =>
+            match parseFactorsE facS, parseIdx mS.trim,
+                  parseRangeE "anc" ancS, parseRangeE "c" cS with
+            | some fac, some m, some ar, some cr =>
+              if fac.isEmpty then
+                .error s!"line {ln}: `ppmrotQEC` measures nothing"
+              else
+                let scopes := st.live ++ [ar]
+                let inner : QECProg :=
+                  seqAll [ .stmt (QECStmt.magic .tState (.lit 1)),
+                           .stmt (QECStmt.mergeOp (targetE C.fams fac)),
+                           .stmt (QECStmt.extract (.lit 1)),
+                           .stmt (QECStmt.decode (.lit 1)),
+                           .stmt QECStmt.split ]
+                -- ⚠ THE BINDER IS `#`-PREFIXED AND THEREFORE UNWRITABLE: no source line can name
+                --   it (`clean` strips from `#`), so the desugaring cannot capture a user index.
+                let loopV := s!"#p{ln}"
+                let bs := st.binders ++ [(loopV, IdxExpr.lit 0, m)]
+                let prog : QECProg :=
+                  seqAll [ .stmt (QECStmt.alloc (ancRegionE ar)),
+                           QECProg.forRange loopV (.lit 0) m inner,
+                           .stmt QECStmt.free ]
+                let ckOb : Oblig :=
+                  { line := ln, binders := st.binders,
+                    test := fun _ D aenv env =>
+                      match fac.head? with
+                      | none => none
+                      | some f0 =>
+                        let a : Addr :=
+                          ⟨f0.2.family, f0.2.block.eval env aenv, f0.2.logical.eval env aenv⟩
+                        match (if addrOK D a then codeOf D a else none) with
+                        | none => some s!"`ppmrotQEC` measures `{a.family}[{a.block}][{a.logical}]`, which is not a legal address"
+                        | some cd =>
+                          let need := m.eval env aenv * checkCount cd
+                          let have' := cr.hi.eval env aenv - cr.lo.eval env aenv
+                          if have' != need then
+                            some s!"`ppmrotQEC` writes {have'} syndrome bits but {m.eval env aenv} rounds x {checkCount cd} checks needs {need}"
+                          else none }
+                .ok (prog,
+                     noteTabs ln ([depth, m, ar.lo, ar.hi, cr.lo, cr.hi]
+                                   ++ fac.flatMap (fun p => [p.2.block, p.2.logical]))
+                       { st with
+                         obs := st.obs
+                                 ++ [obRange ln st.binders "anc" ar, obRange ln st.binders "c" cr]
+                                 ++ fac.map (fun p => obAddr ln bs "`ppmrotQEC`" p.2)
+                                 ++ [obCovered ln bs scopes "`ppmrotQEC`'s seam" ar, ckOb]
+                         cExt := st.cExt ++ [⟨ln, st.binders, cr.hi⟩]
+                         aExt := st.aExt ++ [⟨ln, st.binders, ar.hi⟩]
+                         lastExt := none })
+            | _, _, _, _ =>
+              .error s!"line {ln}: expected `ppmrotQEC(pi/2^E) <factors> with E magic states anc[lo,hi) c[lo,hi)`"
+          | _ => .error s!"line {ln}: expected `… anc[lo,hi) c[lo,hi)` after `magic states`"
+        | _ => .error s!"line {ln}: expected `… with E magic states …`"
+      | _ => .error s!"line {ln}: expected `… with E magic states …`"
+  -- ★ THE CALL, LAST — everything ending in `)` reaches here.
+  else if l.endsWith ")" && (l.splitOn "(").length ≥ 2 then
+    -- ⚠ SPLIT ON THE **FIRST** `(` ONLY.  `splitOn "("` cuts at every one, so an argument that
+    --   needs parentheses — `(a + b)*c`, which `IdxExpr.fmt` emits whenever precedence demands —
+    --   yields THREE parts and the call is refused.  `.qppm`'s `parseCall` found this by parsing
+    --   its own printer's output.
+    match l.trim.splitOn "(" with
+    | nm :: tl@(_ :: _) =>
+      let argsS := String.intercalate "(" tl
+      let args0 := (splitTop ',' (argsS.dropRight 1)).filter (fun x => !x.isEmpty)
+      match args0.mapM parseIdx with
+      | none => .error s!"line {ln}: bad argument list in `{l}`"
+      | some args =>
+        match C.gadgets.find? (fun g => g.gad.name == nm.trim) with
+        | none =>
+            .error s!"line {ln}: call to `{nm.trim}`, which no `gadget` declared EARLIER in this file defines"
+        | some g =>
+          if args.length != g.gad.formals.length then
+            .error s!"line {ln}: `{nm.trim}` takes {g.gad.formals.length} arguments but {args.length} were given"
+          else
+            let cb := callBinders ln g.gad.formals args
+            let bs := st.binders ++ cb
+            .ok (callProg ln g.gad.formals args g.gad.body,
+                 noteTabs ln args
+                   { st with
+                     obs  := st.obs ++ g.obs.map (fun o =>
+                               { o with binders := bs ++ o.binders, live := st.live ++ o.live })
+                     cExt := st.cExt ++ g.cExt.map (fun e => { e with binders := bs ++ e.binders })
+                     aExt := st.aExt ++ g.aExt.map (fun e => { e with binders := bs ++ e.binders })
+                     tabs := st.tabs ++ g.tabs })
+    | _ => .error s!"line {ln}: expected `name(args)` in `{l}`"
+  else .error s!"line {ln}: unknown statement `{l}`"
+
+/-! ## §13. ★★ THE BLOCK READER — ONE FUNCTION, AN ACCUMULATOR, AND THE REMAINDER COMES BACK.
+
+⚠⚠ **THE UNCONSUMED REMAINDER IS RETURNED.**  At PPM a reader that returned `[]` TRUNCATED its own
+block: every line after a gadget call vanished, all fourteen artifacts silently lost lines
+(`70_Gidney2025` 1158 → 1000), and the emitter's gate could not see it because the dropped
+statements were INSIDE gadget bodies and the gadget TALLY was still exactly right
+(`QParamPPM/File.lean:277-304`).  This is the single most expensive defect class on this rail.
+
+⚠⚠ **THE SIBLING RECURSION IS AN ACCUMULATOR.**  Written the obvious way — recurse for the rest of
+the block, then cons — the descent is once per LINE, and `60_GE2021` is 11,082.  `QParamSys` records
+that overflowing the elaborator's stack this way took down the largest listing in the corpus.  With
+`acc` the sibling call is a tail call and the only genuine recursion left is into a BODY, whose
+depth is the nesting depth.
+
+⚠ **FUEL IS THE REMAINING LINE COUNT AND RUNNING OUT IS AN ERROR, NOT A RETURN.**  `QParamSys`
+returns `ok` at fuel `0`; that is safe only because its fuel provably cannot run out, and a reader
+that answers `ok` on exhaustion is a reader that truncates silently the day the bound is wrong.
+
+⚠ **OVER-INDENTATION IS REFUSED.**  `.qppm`'s reader accepts it, which means a mis-indented
+statement joins the wrong block and the file still parses. -/
+def readBlockAt : Nat → Nat → ReadCtx → RState → Lines → List QECProg →
+    Except String (List QECProg × RState × Lines)
+  | 0, _, _, _, _, _ =>
+      .error "block reader ran out of fuel — this is a reader defect, not a file defect"
+  | _ + 1, _, _, st, [], acc => .ok (acc.reverse, st, [])
+  | f + 1, ind, C, st, (ln, i, l) :: rest, acc =>
+    if i < ind then .ok (acc.reverse, st, (ln, i, l) :: rest)
+    else if i > ind then
+      .error s!"line {ln}: unexpected indentation before `{l}` — expected {ind} spaces, found {i}"
+    else
+      let cInd := nextInd rest
+      let deeper := cInd > i
+      -- `else:` reaches here only when no `if` opened at this indent.
+      if l == "else:" then
+        .error s!"line {ln}: dangling `else` — no `if` opens a block at this indentation"
+      else if l.startsWith "for " && l.endsWith ":" then
+        match parseForE l with
+        | none => .error s!"line {ln}: expected `for LO <= v < HI:`"
+        | some (v, lo, hi) =>
+          if !deeper then .error s!"line {ln}: `for` has an empty body" else
+          match readBlockAt f cInd C
+                  (noteTabs ln [lo, hi] { st with binders := st.binders ++ [(v, lo, hi)] })
+                  rest [] with
+          | .error e => .error e
+          | .ok (body, st', rest') =>
+            if body.isEmpty then .error s!"line {ln}: `for` has an empty body" else
+            readBlockAt f ind C { st' with binders := st.binders } rest'
+              (QECProg.forRange v lo hi (seqAll body) :: acc)
+      else if l.startsWith "if " && l.endsWith ":" then
+        match parsePredE ((l.drop 3).toString.dropRight 1) with
+        | none =>
+            .error s!"line {ln}: expected `if <a> REL <b>:` with REL one of `<` `<=` `=` `>=` `>` `!=`"
+        | some g =>
+          if !deeper then .error s!"line {ln}: `if` has an empty body" else
+          match readBlockAt f cInd C
+                  (noteTabs ln [g] { st with binders := st.binders ++ [(s!"#g{ln}", .lit 0, g)] })
+                  rest [] with
+          | .error e => .error e
+          | .ok (thn, st1, rest1) =>
+            if thn.isEmpty then .error s!"line {ln}: `if` has an empty body" else
+            match rest1 with
+            | (ln2, i2, l2) :: more =>
+              if i2 == ind && l2 == "else:" then
+                let eInd := nextInd more
+                if eInd ≤ i2 then .error s!"line {ln2}: `else` has an empty body" else
+                match readBlockAt f eInd C
+                        { st1 with binders := st.binders ++ [(s!"#e{ln}", .lit 0, notI g)] }
+                        more [] with
+                | .error e => .error e
+                | .ok (els, st2, rest2) =>
+                  if els.isEmpty then .error s!"line {ln2}: `else` has an empty body" else
+                  -- ⚠ `lastExt` IS CLEARED PAST AN `if`: an extract inside a branch need not have
+                  --   run, so a later `decode` naming it would be a check that passed by luck.
+                  readBlockAt f ind C { st2 with binders := st.binders, lastExt := none } rest2
+                    (iteProg ln g (seqAll thn) (seqAll els) :: acc)
+              else
+                readBlockAt f ind C { st1 with binders := st.binders, lastExt := none } rest1
+                  (iteProg ln g (seqAll thn) .skip :: acc)
+            | [] =>
+              readBlockAt f ind C { st1 with binders := st.binders, lastExt := none } rest1
+                (iteProg ln g (seqAll thn) .skip :: acc)
+      -- ★ SCOPED `alloc` — the `free` is EMITTED, never written.  An `alloc` whose closer a human
+      --   has to remember is an `alloc` a human forgets, and an unfreed patch costs nothing.
+      else if l.startsWith "alloc " && l.endsWith ":" then
+        match parseRangeE "anc" ((l.drop 6).toString.dropRight 1) with
+        | none => .error s!"line {ln}: expected `alloc anc[lo,hi):`"
+        | some r =>
+          if !deeper then
+            .error s!"line {ln}: `alloc` has an empty body — a scope holding nothing allocates nothing"
+          else
+          match readBlockAt f cInd C
+                  (noteTabs ln [r.lo, r.hi]
+                    { st with live := st.live ++ [r],
+                              obs := st.obs ++ [obRange ln st.binders "anc" r],
+                              aExt := st.aExt ++ [⟨ln, st.binders, r.hi⟩] })
+                  rest [] with
+          | .error e => .error e
+          | .ok (body, st', rest') =>
+            if body.isEmpty then .error s!"line {ln}: `alloc` has an empty body" else
+            readBlockAt f ind C { st' with live := st.live } rest'
+              (seqAll ([QECProg.stmt (QECStmt.alloc (ancRegionE r))] ++ body
+                        ++ [QECProg.stmt QECStmt.free]) :: acc)
+      -- ★ SCOPED `request` — the corridor is handed back by the CLOSER, not by a written `release`.
+      else if l.startsWith "request " && l.endsWith ":" then
+        match parseRouteE ((l.drop 8).toString.dropRight 1) with
+        | none => .error s!"line {ln}: expected `request anc[lo,hi):` or `request route[r,c0,w):`"
+        | some g =>
+          if !deeper then .error s!"line {ln}: `request` has an empty body" else
+          match readBlockAt f cInd C st rest [] with
+          | .error e => .error e
+          | .ok (body, st', rest') =>
+            if body.isEmpty then .error s!"line {ln}: `request` has an empty body" else
+            readBlockAt f ind C st' rest'
+              (seqAll ([QECProg.stmt (QECStmt.request g)] ++ body
+                        ++ [QECProg.stmt QECStmt.release]) :: acc)
+      -- ★ `when` BEFORE `merge`: a `condMerge` line contains the word `merge` too.
+      else if (l.splitOn " = when ").length == 2 && l.endsWith ":" then
+        match (l.dropRight 1).splitOn " with " with
+        | [lhs, ancS] =>
+          match lhs.splitOn " = when " with
+          | [decl, sel0] =>
+            match (decl.trim.splitOn " ").filter (fun x => !x.trim.isEmpty) with
+            | [tyS, nmS] =>
+              match sel0.trim.splitOn "] merge " with
+              | [selS, tgts] =>
+                if !selS.trim.startsWith "parity[" then
+                  .error s!"line {ln}: expected `when parity[c[e], …] merge <F> : <F>`"
+                else
+                match tgts.splitOn " : " with
+                | [tS, eS] =>
+                  match ((splitTop ',' ((selS.trim.drop 7).toString)).filter
+                            (fun x => !x.isEmpty)).mapM parseCSlot,
+                        parseFactorsE tS, parseFactorsE eS,
+                        parseRangeE "anc" ancS, parseDeclaredParams tyS with
+                  | some sel, some fT, some fE, some ar, .ok dp =>
+                    if fT.isEmpty || fE.isEmpty then
+                      .error s!"line {ln}: a `when … merge` branch measures nothing"
+                    else if !deeper then
+                      .error s!"line {ln}: `{nmS.trim}` has an empty body — a seam that closes immediately measures nothing"
+                    else
+                    let addrs := (fT ++ fE).map Prod.snd
+                    let st0 := noteTabs ln ([ar.lo, ar.hi] ++ sel
+                                   ++ addrs.flatMap (fun a => [a.block, a.logical]))
+                      { st with
+                        merges := st.merges ++ [⟨nmS.trim, addrs⟩],
+                        obs := st.obs ++ [obRange ln st.binders "anc" ar,
+                                          obCovered ln st.binders st.live "`when … merge`" ar,
+                                          obMergedN ln st.binders dp.2.1 addrs]
+                                ++ addrs.map (fun a => obAddr ln st.binders "`when … merge`" a) }
+                    match readBlockAt f cInd C st0 rest [] with
+                    | .error e => .error e
+                    | .ok (body, st', rest') =>
+                      if body.isEmpty then .error s!"line {ln}: `{nmS.trim}` has an empty body" else
+                      readBlockAt f ind C { st' with merges := st.merges } rest'
+                        (seqAll ([QECProg.stmt
+                                    (QECStmt.condMerge sel (targetE C.fams fT) (targetE C.fams fE))]
+                                  ++ body ++ [QECProg.stmt QECStmt.split]) :: acc)
+                  | _, _, _, _, _ =>
+                    .error s!"line {ln}: expected `<code>[[n,k,d]] T = when parity[c[e]] merge <F> : <F> with anc[lo,hi):`"
+                | _ => .error s!"line {ln}: expected two branches, `<F> : <F>`, in a `when … merge`"
+              | _ => .error s!"line {ln}: expected `when parity[c[e], …] merge …`"
+            | _ => .error s!"line {ln}: expected `<code>[[n,k,d]] <name> = when …`"
+          | _ => .error s!"line {ln}: expected `<code>[[n,k,d]] <name> = when …`"
+        | _ => .error s!"line {ln}: expected `… with anc[lo,hi):`"
+      else if (l.splitOn " = mergeBatch ").length == 2 && l.endsWith ":" then
+        match (l.dropRight 1).splitOn " with " with
+        | [lhs, ancS] =>
+          match lhs.splitOn " = mergeBatch " with
+          | [decl, tgtsS] =>
+            match (decl.trim.splitOn " ").filter (fun x => !x.trim.isEmpty) with
+            | [tyS, nmS] =>
+              match (tgtsS.splitOn " & ").mapM parseFactorsE,
+                    parseRangeE "anc" ancS, parseDeclaredParams tyS with
+              | some tgts, some ar, .ok dp =>
+                if tgts.any List.isEmpty || tgts.isEmpty then
+                  .error s!"line {ln}: a `mergeBatch` target measures nothing"
+                else if !deeper then
+                  .error s!"line {ln}: `{nmS.trim}` has an empty body"
+                else
+                let addrs := (tgts.flatMap id).map Prod.snd
+                let st0 := noteTabs ln ([ar.lo, ar.hi]
+                               ++ addrs.flatMap (fun a => [a.block, a.logical]))
+                  { st with
+                    merges := st.merges ++ [⟨nmS.trim, addrs⟩],
+                    obs := st.obs ++ [obRange ln st.binders "anc" ar,
+                                      obCovered ln st.binders st.live "`mergeBatch`" ar,
+                                      obMergedN ln st.binders dp.2.1 addrs]
+                            ++ addrs.map (fun a => obAddr ln st.binders "`mergeBatch`" a) }
+                match readBlockAt f cInd C st0 rest [] with
+                | .error e => .error e
+                | .ok (body, st', rest') =>
+                  if body.isEmpty then .error s!"line {ln}: `{nmS.trim}` has an empty body" else
+                  readBlockAt f ind C { st' with merges := st.merges } rest'
+                    (seqAll ([QECProg.stmt (QECStmt.mergeBatch (tgts.map (targetE C.fams)))]
+                              ++ body ++ [QECProg.stmt QECStmt.split]) :: acc)
+              | _, _, _ =>
+                .error s!"line {ln}: expected `<code>[[n,k,d]] T = mergeBatch <F> & <F> with anc[lo,hi):`"
+            | _ => .error s!"line {ln}: expected `<code>[[n,k,d]] <name> = mergeBatch …`"
+          | _ => .error s!"line {ln}: expected `<code>[[n,k,d]] <name> = mergeBatch …`"
+        | _ => .error s!"line {ln}: expected `… with anc[lo,hi):`"
+      else if (l.splitOn " = merge ").length == 2 && l.endsWith ":" then
+        match (l.dropRight 1).splitOn " with " with
+        | [lhs, ancS] =>
+          match lhs.splitOn " = merge " with
+          | [decl, facS] =>
+            match (decl.trim.splitOn " ").filter (fun x => !x.trim.isEmpty) with
+            | [tyS, nmS] =>
+              match parseFactorsE facS, parseRangeE "anc" ancS, parseDeclaredParams tyS with
+              | some fac, some ar, .ok dp =>
+                if fac.isEmpty then .error s!"line {ln}: `merge` measures nothing"
+                else if !deeper then
+                  .error s!"line {ln}: `{nmS.trim}` has an empty body — a seam that closes immediately measures nothing"
+                else
+                let addrs := fac.map Prod.snd
+                let st0 := noteTabs ln ([ar.lo, ar.hi]
+                               ++ addrs.flatMap (fun a => [a.block, a.logical]))
+                  { st with
+                    merges := st.merges ++ [⟨nmS.trim, addrs⟩],
+                    obs := st.obs ++ [obRange ln st.binders "anc" ar,
+                                      obCovered ln st.binders st.live "`merge`" ar,
+                                      obMergedN ln st.binders dp.2.1 addrs]
+                            ++ addrs.map (fun a => obAddr ln st.binders "`merge`" a) }
+                match readBlockAt f cInd C st0 rest [] with
+                | .error e => .error e
+                | .ok (body, st', rest') =>
+                  if body.isEmpty then .error s!"line {ln}: `{nmS.trim}` has an empty body" else
+                  readBlockAt f ind C { st' with merges := st.merges } rest'
+                    (seqAll ([QECProg.stmt (QECStmt.mergeOp (targetE C.fams fac))]
+                              ++ body ++ [QECProg.stmt QECStmt.split]) :: acc)
+              | _, _, _ =>
+                .error s!"line {ln}: expected `<code>[[n,k,d]] T = merge <factors> with anc[lo,hi):`"
+            | _ => .error s!"line {ln}: expected `<code>[[n,k,d]] <name> = merge …`"
+          | _ => .error s!"line {ln}: expected `<code>[[n,k,d]] <name> = merge …`"
+        | _ => .error s!"line {ln}: expected `… with anc[lo,hi):`"
+      else
+        match readStmt C st ln l with
+        | .error e => .error e
+        | .ok (p, st') => readBlockAt f ind C st' rest (p :: acc)
+
+/-! ## §14. The file. -/
+
+/-- `witness n=2, r=3, tSynth=[0,0,1,1]` — scalars and tables at one point. -/
+def parseWitness (ln : Nat) (s : String) : Except String WPoint :=
+  let fields := (splitTop ',' s).filter (fun x => !x.isEmpty)
+  if fields.isEmpty then
+    .error s!"line {ln}: `witness` binds nothing — an EMPTY point checks nothing, so it is refused"
+  else
+    fields.foldl
+      (fun acc fd =>
+        match acc with
+        | .error e => .error e
+        | .ok p =>
+          match fd.splitOn "=" with
+          | [nm, v] =>
+            let nmT := nm.trim
+            let vT := v.trim
+            if vT.startsWith "[" && vT.endsWith "]" then
+              let items := (((vT.drop 1).toString.dropRight 1).splitOn ",").map String.trim
+              match (items.filter (fun x => !x.isEmpty)).mapM String.toNat? with
+              | some ns => .ok { p with tables := p.tables ++ [(nmT, ns)] }
+              | none => .error s!"line {ln}: table `{nmT}` must be a list of numerals"
+            else
+              match vT.toNat? with
+              | some n => .ok { p with vars := p.vars ++ [(nmT, n)] }
+              | none => .error s!"line {ln}: `{nmT}` must be bound to a numeral"
+          | _ => .error s!"line {ln}: expected `name=value` in `witness`, got `{fd}`")
+      (.ok {})
+
+/-- `resource { merges: 4, extracts: 12 }` — CARRIED, not interpreted.  ⚠ A malformed entry is
+REFUSED rather than dropped: `QParamSpecQEC.Spec` reads this line for meaning, and a key that
+silently vanished here would make its cost gate pass on a claim the file never made. -/
+def parseClaims (ln : Nat) (l : String) : Except String (List (String × Nat)) :=
+  let t := (l.drop 8).toString.trim
+  let inner := if t.startsWith "{" && t.endsWith "}" then ((t.drop 1).toString.dropRight 1) else t
+  ((inner.splitOn ",").map String.trim).filter (fun x => !x.isEmpty) |>.foldl
+    (fun acc fd =>
+      match acc with
+      | .error e => .error e
+      | .ok kvs =>
+        match fd.splitOn ":" with
+        | [k, v] =>
+          match v.trim.toNat? with
+          | some n => .ok (kvs ++ [(k.trim, n)])
+          | none => .error s!"line {ln}: `resource` value for `{k.trim}` is not a numeral"
+        | _ => .error s!"line {ln}: expected `key: value` inside the `resource` braces")
+    (.ok [])
+
+/-- Everything the file reader accumulates. -/
+structure FState where
+  params  : List String := []
+  arrays  : List String := []
+  pts     : List WPoint := []
+  fams    : List FamilyE := []
+  gads    : List GadgetR := []
+  qubits  : IdxExpr := .lit 0
+  cbits   : IdxExpr := .lit 0
+  anc     : IdxExpr := .lit 0
+  prog    : QECProg := .skip
+  claims  : List (String × Nat) := []
+  hasProg : Bool := false
+  obs     : List Oblig := []
+  cExt    : List Extent := []
+  aExt    : List Extent := []
+  tabs    : List (Nat × String) := []
+
+instance : Inhabited FState := ⟨{}⟩
+
+/-- **THE SECTION READER.**  Sections live at indentation `0`; everything deeper belongs to the
+section above it and is consumed by the reader for that section — which RETURNS ITS REMAINDER. -/
+def readTop : Nat → FState → Lines → Except String FState
+  | 0, _, _ => .error "file reader ran out of fuel — this is a reader defect, not a file defect"
+  | _ + 1, S, [] => .ok S
+  | f + 1, S, (ln, i, l) :: rest =>
+    if i != 0 then .error s!"line {ln}: `{l}` is indented but opens no section"
+    else if l.startsWith "params" then
+      let ns := (((l.drop 6).toString.splitOn ",").map String.trim).filter (fun x => !x.isEmpty)
+      readTop f { S with params := S.params ++ ns } rest
+    else if l.startsWith "arrays" then
+      let ns := (((l.drop 6).toString.splitOn ",").map String.trim).filter (fun x => !x.isEmpty)
+      readTop f { S with arrays := S.arrays ++ ns } rest
+    else if l.startsWith "witness" then
+      match parseWitness ln (l.drop 7).toString with
+      | .error e => .error e
+      | .ok p => readTop f { S with pts := S.pts ++ [p] } rest
+    else if l == "codes:" then
+      let body := rest.takeWhile (fun x => x.2.1 > 0)
+      let after := rest.drop body.length
+      if body.isEmpty then .error s!"line {ln}: `codes:` declares nothing"
+      else
+        let step : Except String (List FamilyE) :=
+          body.foldl
+            (fun acc (e : Nat × Nat × String) =>
+              match acc with
+              | .error x => .error x
+              | .ok fs =>
+                match parseFamilyE e.2.2 with
+                | .error x => .error s!"line {e.1}: {x}"
+                | .ok fam =>
+                  -- ⚠ `QecDecl.find?` takes the FIRST match, so a duplicate name would silently
+                  --   shadow — and `famPatchOffset` would then stop at the wrong family.
+                  if fs.any (fun g => g.name == fam.name) then
+                    .error s!"line {e.1}: family `{fam.name}` is declared twice"
+                  else .ok (fs ++ [fam]))
+            (.ok S.fams)
+        match step with
+        | .error e => .error e
+        | .ok fs =>
+          let ts := (fs.flatMap (fun x => arrNamesOf x.count)).map (fun nm => (ln, nm))
+          readTop f { S with fams := fs, tabs := S.tabs ++ ts } after
+    else if l.startsWith "gadget " && l.endsWith ":" then
+      match (((l.drop 7).toString.trim).dropRight 1).splitOn "(" with
+      | [nm, ps] =>
+        let formals := (((ps.dropRight 1).splitOn ",").map String.trim).filter
+                         (fun x => !x.isEmpty)
+        if S.gads.any (fun g => g.gad.name == nm.trim) then
+          .error s!"line {ln}: gadget `{nm.trim}` is declared twice"
+        else if nextInd rest == 0 then
+          .error s!"line {ln}: `gadget {nm.trim}` has an empty body"
+        else
+          match readBlockAt (rest.length + 1) (nextInd rest) ⟨S.fams, S.gads⟩ {} rest [] with
+          | .error e => .error e
+          | .ok (body, st', rest') =>
+            if body.isEmpty then .error s!"line {ln}: `gadget {nm.trim}` has an empty body"
+            else
+              readTop f { S with gads := S.gads
+                            ++ [⟨⟨nm.trim, formals, seqAll body⟩,
+                                 st'.obs, st'.cExt, st'.aExt, st'.tabs⟩] } rest'
+      | _ => .error s!"line {ln}: expected `gadget name(formals):`"
+    else if l.startsWith "program[" then
+      if S.hasProg then .error s!"line {ln}: a second `program[…]:` header" else
+      match parseHeaderE l with
+      | none => .error s!"line {ln}: expected `program[q: E, c: E, anc: E]:`"
+      | some (q, c, a) =>
+        if nextInd rest == 0 then .error s!"line {ln}: `program` has an empty body" else
+        match readBlockAt (rest.length + 1) (nextInd rest) ⟨S.fams, S.gads⟩ {} rest [] with
+        | .error e => .error e
+        | .ok (body, st', rest') =>
+          if body.isEmpty then .error s!"line {ln}: `program` has an empty body" else
+          readTop f { S with hasProg := true, qubits := q, cbits := c, anc := a,
+                             prog := seqAll body,
+                             obs := S.obs ++ st'.obs,
+                             cExt := S.cExt ++ st'.cExt,
+                             aExt := S.aExt ++ st'.aExt,
+                             tabs := S.tabs ++ st'.tabs
+                                      ++ ([q, c, a].flatMap arrNamesOf).map (fun n => (ln, n)) }
+            rest'
+    else if l.startsWith "resource" then
+      match parseClaims ln l with
+      | .error e => .error e
+      | .ok kvs => readTop f { S with claims := S.claims ++ kvs } rest
+    else .error s!"line {ln}: unknown section `{l}`"
+
+/-- **C7** — the declared `program[q:, c:, anc:]` widths against the body, at EVERY point. -/
+def checkHeader (S : FState) (pts : List WPoint) : Except String Unit :=
+  match firstSome
+          (fun (p : WPoint) =>
+            let D := declAt S.fams p.env p.aenv
+            let q := QecDecl.totalLogical D
+            let qd := S.qubits.eval p.env p.aenv
+            if q != qd then
+              some s!"header says q: {qd} but `codes:` declares {q} logical qubits at witness `{p.pretty}`"
+            else
+              match extMaxAt p S.cExt, extMaxAt p S.aExt with
+              | .error e, _ => some e
+              | _, .error e => some e
+              | .ok ch, .ok ah =>
+                let cd := S.cbits.eval p.env p.aenv
+                let ad := S.anc.eval p.env p.aenv
+                if ch != cd then
+                  some s!"header says c: {cd} but the body writes syndrome up to bit {ch} at witness `{p.pretty}`"
+                else if ah != ad then
+                  some s!"header says anc: {ad} but the body reaches ancilla {ah} at witness `{p.pretty}`"
+                else none)
+          pts with
+  | some e => .error e
+  | none => .ok ()
+
+/-- ★ EVERYTHING THE READER RECOVERS.
+
+`QecFile` (§4) is `Render.renderFile`'s input and is left exactly as it was, which means it has no
+place for the `arrays` line, a point's TABLES, or a family count that is an `IdxExpr`.  Those are
+not decoration — without them the checks above cannot be re-run by a later consumer — so they ride
+here, and `QecFile` is the projection. -/
+structure QecSource where
+  file    : QecFile
+  arrays  : List String := []
+  points  : List WPoint := []
+  fams    : List FamilyE := []
+  gadgets : List Gadget := []
+
+/-- **THE PARSE.**
+
+⚠ `QecSource.file.decl` grounds the family counts at the FIRST witness point, because
+`BlockFamily.count` is a `Nat` (`Layout.lean:58`).  Every check above ran against `QecSource.fams`
+at EVERY point; the `QecFile` projection is honest only at the first.  A file with no `params` has
+literal counts, so there the projection is exact. -/
+def parseQecSource (src : String) : Except String QecSource :=
+  let ls := layout src
+  match readTop (ls.length + 1) {} ls with
+  | .error e => .error e
+  | .ok S =>
+    if S.fams.isEmpty then
+      .error "no `codes:` section — a .qec file must declare its code blocks"
+    else if !S.hasProg then
+      .error "no `program[q: E, c: E, anc: E]:` section"
+    -- ★★ C9.  A parametric file whose checks were never evaluated anywhere states nothing at all.
+    else if !S.params.isEmpty && S.pts.isEmpty then
+      .error "`params` is declared but no `witness` point is — every arithmetic check would be vacuous"
+    else
+      -- A file with no parameters has literal arithmetic, so the empty point is the only point and
+      -- it is EXACT there — not a spot check.
+      let pts := if S.pts.isEmpty then [({} : WPoint)] else S.pts
+      match firstSome
+              (fun (p : WPoint) =>
+                firstSome (fun (v : String) =>
+                  if p.vars.any (fun b => b.1 == v) then none
+                  else some s!"witness `{p.pretty}` does not bind the declared parameter `{v}` — an unbound parameter reads 0")
+                  S.params) pts with
+      | some e => .error e
+      | none =>
+        -- ★★ C10.  `IdxExpr.eval` reads an unbound table as `0`, silently; these two refusals are
+        --    the only thing standing between that default and a check that passes on it.
+        match firstSome
+                (fun (t : Nat × String) =>
+                  if S.arrays.contains t.2 then none
+                  else some s!"line {t.1}: an index expression reads table `{t.2}`, which no `arrays` line declares")
+                S.tabs with
+        | some e => .error e
+        | none =>
+          match firstSome
+                  (fun (p : WPoint) =>
+                    firstSome (fun (t : Nat × String) =>
+                      if p.tables.any (fun x => x.1 == t.2) then none
+                      else some s!"line {t.1}: table `{t.2}` is not supplied at witness `{p.pretty}`")
+                      S.tabs) pts with
+          | some e => .error e
+          | none =>
+            match runObligs S.fams pts S.obs with
+            | .error e => .error e
+            | .ok _ =>
+              match checkHeader S pts with
+              | .error e => .error e
+              | .ok _ =>
+                let p0 := pts.headD {}
+                .ok { file := { params := S.params,
+                                points := pts.map WPoint.vars,
+                                decl := declAt S.fams p0.env p0.aenv,
+                                qubits := S.qubits, cbits := S.cbits, anc := S.anc,
+                                prog := S.prog, claims := S.claims },
+                      arrays := S.arrays, points := pts, fams := S.fams,
+                      gadgets := S.gads.map GadgetR.gad }
+
+/-- **THE READER.**  Text in, a `QecFile` out — the `.qec` file is the artifact and this is the only
+thing that turns it into a term. -/
+def parseQecFile (src : String) : Except String QecFile :=
+  (parseQecSource src).map QecSource.file
+
 end FormalRV.QParamQEC.File
