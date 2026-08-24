@@ -61,16 +61,85 @@ theorem ez_mzInto_at {dim : Nat} (aenv : ArrEnv) (envL : VarEnv) (off : Nat) (e 
     EZ dim Q S aenv envL off (Circ.mzInto e c') := by
   subst hQ; subst hS; exact ez_mzInto aenv envL off e c' h
 
-/-- ★★★★★★ **THE READOUT BAND RELEASES WIRE `off + i`.**
+/-- ★★★★★★ **THE READOUT BAND RELEASES WIRE `off + (B + i)` — THE BASED FORM.**
 
-The loop `for 0 ≤ i < nE: measure i -> c[i]; when c[i]: X(i)` leaves the measured wire `off + i` at
-`|0⟩`, from every input state clean at that wire's own record slot `R + i`.
+The loop `for 0 ≤ i < nE: measure qE -> c[cE]; when c[cE]: X(qE)` leaves the measured wire at `|0⟩`,
+from every input state clean at that wire's own record slot.  `qE` and `cE` are arbitrary index
+EXPRESSIONS, constrained only to walk the two bands at unit stride (`hQ`/`hCe`).
+
+⚠⚠ **THE BASE HAD TO BE A TERM, NOT THE `off` SHIFT, AND THAT IS WHY THIS LEMMA EXISTS.**  The
+first version of this file measured the bare loop variable (`Circ.mzInto (.var "i") …`), which is
+Grover's readout — its band starts at `0`.  `50_Shor.prog`'s `measurePhase` measures `base + i`, and
+`off` CANNOT absorb that: `off` is the wire shift `toBaseCom` applies to the whole lowered circuit,
+so moving `base` into it would move the RECORD slot too, and the record index is deliberately NOT
+shifted (`GateLangLower.lean:108`).  The base belongs in the GExpr, where the parse puts it.
 
 ★ THE THREE PREMISES OF `ez_unrollAsc_release`, DISCHARGED:
   * trip `i` ESTABLISHES — that is `MeasAdderAncilla.ez_mzInto`, i.e. the surface statement pair;
-  * trips `j > i` PRESERVE the wire — they name `off + j` and `R + j`, neither of which is `off + i`;
-  * trips `j < i` PRESERVE the slot — they name `off + j` and `R + j`, neither of which is `R + i`.
+  * trips `j > i` PRESERVE the wire — they name `B + j` and `R + j`, neither of which is `B + i`;
+  * trips `j < i` PRESERVE the slot — they name `B + j` and `R + j`, neither of which is `R + i`.
 All three are `omega` once `hband` separates the two bands. -/
+theorem ez_recordBandAt {genv : GadgetEnv} {dim : Nat}
+    (aenv : ArrEnv) (env envL : VarEnv) (g off : Nat)
+    (nE qE cE : GExpr) (B R : Nat)
+    (hQ : ∀ x : Nat, qE.eval (("i", x) :: env) aenv = B + x)
+    (hCe : ∀ x : Nat, cE.eval (("i", x) :: env) aenv = R + x)
+    (hband : ∀ a b : Nat, a < nE.eval env aenv → b < nE.eval env aenv →
+      off + (B + a) ≠ R + b)
+    (i : Nat) (hi : i < nE.eval env aenv) :
+    EZ dim (off + (B + i)) (R + i) aenv envL off
+      (elabAt genv aenv (g + 5) env
+        (Circ.forRange "i" (.lit 0) nE (Circ.mzInto qE cE))) := by
+  rw [FormalRV.QParam.elab_forRange]
+  refine ez_unrollAsc_release _ i (by simpa using hi) ?_ ?_ ?_
+  · -- trip `i` RELEASES wire `off + (B + i)`.
+    rw [Circ.mzInto, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_measure,
+      FormalRV.QParam.elab_cif, FormalRV.QParam.elab_X]
+    show EZ dim (off + (B + i)) (R + i) aenv envL off (Circ.mzInto _ _)
+    refine ez_mzInto_at aenv envL off _ _ _ _ ?_ ?_ ?_
+    · show off + qE.eval (("i", 0 + i) :: env) aenv = off + (B + i)
+      rw [hQ]; omega
+    · show cE.eval (("i", 0 + i) :: env) aenv = R + i
+      rw [hCe]; omega
+    · exact hband i i hi hi
+  · -- trips ABOVE `i` leave wire `off + (B + i)` alone.
+    intro j hij hjm
+    have hjn : 0 + j < nE.eval env aenv := by
+      have : (GExpr.lit 0).eval env aenv = 0 := rfl
+      omega
+    rw [Circ.mzInto, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_measure,
+      FormalRV.QParam.elab_cif, FormalRV.QParam.elab_X]
+    refine kz_seq (kz_measure aenv envL off _ _ ?_ ?_) (kz_cif ?_ (kz_X aenv envL off _ ?_))
+    · show off + (B + i) ≠ off + qE.eval (("i", 0 + j) :: env) aenv
+      rw [hQ]; omega
+    · show off + (B + i) ≠ cE.eval (("i", 0 + j) :: env) aenv
+      rw [hCe]; exact hband i (0 + j) hi hjn
+    · show off + (B + i) ≠ cE.eval (("i", 0 + j) :: env) aenv
+      rw [hCe]; exact hband i (0 + j) hi hjn
+    · show off + (B + i) ≠ off + qE.eval (("i", 0 + j) :: env) aenv
+      rw [hQ]; omega
+  · -- trips BELOW `i` leave the slot `R + i` alone.
+    intro j hji
+    have hjn : 0 + j < nE.eval env aenv := by omega
+    rw [Circ.mzInto, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_measure,
+      FormalRV.QParam.elab_cif, FormalRV.QParam.elab_X]
+    refine kz_seq (kz_measure aenv envL off _ _ ?_ ?_) (kz_cif ?_ (kz_X aenv envL off _ ?_))
+    · show R + i ≠ off + qE.eval (("i", 0 + j) :: env) aenv
+      rw [hQ]; exact fun hh => hband (0 + j) i hjn hi hh.symm
+    · show R + i ≠ cE.eval (("i", 0 + j) :: env) aenv
+      rw [hCe]; omega
+    · show R + i ≠ cE.eval (("i", 0 + j) :: env) aenv
+      rw [hCe]; omega
+    · show R + i ≠ off + qE.eval (("i", 0 + j) :: env) aenv
+      rw [hQ]; exact fun hh => hband (0 + j) i hjn hi hh.symm
+
+/-- ★★★★★★ **THE READOUT BAND RELEASES WIRE `off + i`** — Grover's shape, where the band starts
+at `0` and the loop measures the bare index.
+
+★ **THIS IS `ez_recordBandAt` AT `qE := .var "i"`, `B := 0`, AND IT IS DERIVED, NOT RE-PROVED.**
+The two shapes are one rule; keeping a second induction here would be the `one-canonical-proof-path`
+mistake in miniature.  ⚠ `0 + a` is not defeq to `a` (`Nat.add` recurses on its SECOND argument), so
+the `simpa`s below are REAL steps, not cosmetics. -/
 theorem ez_recordBand {genv : GadgetEnv} {dim : Nat}
     (aenv : ArrEnv) (env envL : VarEnv) (g off : Nat)
     (nE recE : GExpr) (R : Nat)
@@ -81,47 +150,12 @@ theorem ez_recordBand {genv : GadgetEnv} {dim : Nat}
       (elabAt genv aenv (g + 5) env
         (Circ.forRange "i" (.lit 0) nE
           (Circ.mzInto (.var "i") (recE.add (.var "i"))))) := by
-  rw [FormalRV.QParam.elab_forRange]
-  refine ez_unrollAsc_release _ i (by simpa using hi) ?_ ?_ ?_
-  · -- trip `i` RELEASES wire `off + i`.
-    rw [Circ.mzInto, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_measure,
-      FormalRV.QParam.elab_cif, FormalRV.QParam.elab_X]
-    show EZ dim (off + i) (R + i) aenv envL off (Circ.mzInto _ _)
-    refine ez_mzInto_at aenv envL off _ _ _ _ ?_ ?_ ?_
-    · show off + (0 + i) = off + i
-      omega
-    · show recE.eval (("i", 0 + i) :: env) aenv + (0 + i) = R + i
-      rw [hR]
-      omega
-    · exact hband i i hi hi
-  · -- trips ABOVE `i` leave wire `off + i` alone.
-    intro j hij hjm
-    have hjn : 0 + j < nE.eval env aenv := by
-      have : (GExpr.lit 0).eval env aenv = 0 := rfl
-      omega
-    rw [Circ.mzInto, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_measure,
-      FormalRV.QParam.elab_cif, FormalRV.QParam.elab_X]
-    refine kz_seq (kz_measure aenv envL off _ _ ?_ ?_) (kz_cif ?_ (kz_X aenv envL off _ ?_))
-    · show off + i ≠ off + (0 + j); omega
-    · show off + i ≠ recE.eval (("i", 0 + j) :: env) aenv + (0 + j)
-      rw [hR]; exact hband i (0 + j) hi hjn
-    · show off + i ≠ recE.eval (("i", 0 + j) :: env) aenv + (0 + j)
-      rw [hR]; exact hband i (0 + j) hi hjn
-    · show off + i ≠ off + (0 + j); omega
-  · -- trips BELOW `i` leave the slot `R + i` alone.
-    intro j hji
-    have hjn : 0 + j < nE.eval env aenv := by omega
-    rw [Circ.mzInto, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_measure,
-      FormalRV.QParam.elab_cif, FormalRV.QParam.elab_X]
-    refine kz_seq (kz_measure aenv envL off _ _ ?_ ?_) (kz_cif ?_ (kz_X aenv envL off _ ?_))
-    · show R + i ≠ off + (0 + j)
-      exact fun hh => hband (0 + j) i hjn hi hh.symm
-    · show R + i ≠ recE.eval (("i", 0 + j) :: env) aenv + (0 + j)
-      rw [hR]; omega
-    · show R + i ≠ recE.eval (("i", 0 + j) :: env) aenv + (0 + j)
-      rw [hR]; omega
-    · show R + i ≠ off + (0 + j)
-      exact fun hh => hband (0 + j) i hjn hi hh.symm
+  have h := ez_recordBandAt (genv := genv) (dim := dim) aenv env envL g off nE
+    (.var "i") (recE.add (.var "i")) 0 R
+    (fun x => by simp [GExpr.eval])
+    (fun x => by simp [GExpr.eval, hR])
+    (fun a b ha hb => by simpa using hband a b ha hb) i hi
+  simpa using h
 
 /-- ⚠⚠ **THE `hband` HYPOTHESIS HAD TO BE BAND-BOUNDED, AND THE UNBOUNDED FORM WAS VACUOUS.**
 
@@ -237,12 +271,14 @@ theorem grover_zeroAt_inputs_is_not_vacuous :
 /-! ## §V. THE VERIFIER GATE -/
 
 #print axioms ez_mzInto_at
+#print axioms ez_recordBandAt
 #print axioms ez_recordBand
 #print axioms grover_hband_is_satisfiable
 
 #print axioms grover_zeroAt_inputs
 #print axioms grover_zeroAt_below_records
 
+#verify_clean FormalRV.QParamSpec.GroverReadout.ez_recordBandAt
 #verify_clean FormalRV.QParamSpec.GroverReadout.ez_recordBand
 #verify_clean FormalRV.QParamSpec.GroverReadout.grover_hband_is_satisfiable
 #verify_clean FormalRV.QParamSpec.GroverReadout.grover_zeroAt_inputs
