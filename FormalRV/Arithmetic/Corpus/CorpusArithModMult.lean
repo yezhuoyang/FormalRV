@@ -3,7 +3,7 @@
   **`FormalRV/Arithmetic/ModMult/modmult.prog`, BOUND TO LEAN.**
 
   ★ ⚠ THIS FILE SITS ON THE **CUCCARO** LAYOUT, NOT THE GIDNEY ONE.  `modmult.prog` opens with
-  `use ../Adder/cuccaro.prog` and its steps call `ccCtrlModAddConst`, so the register is
+  `use ../Cuccaro/cuccaro.prog` and its steps call `ccCtrlModAddConst`, so the register is
   **stride-2** (base = carry-in, `base+2i+1` = target, `base+2i+2` = read) — NOT the stride-3
   layout of `CorpusArithModularAdder`.  Reading a band here against that file's `3*k` convention
   would silently be about different wires.
@@ -38,7 +38,7 @@ qparmspec_defs mmDefs from "FormalRV/Arithmetic/ModMult/modmult.prog"
 qparmspec_def mmQubitSwapReq from
   "FormalRV/Arithmetic/ModMult/modmult.prog" for "mmQubitSwap"
 
-/-- ⚠ ANTI-DRIFT: 5 own gadgets plus the 23 read through `use ../Adder/cuccaro.prog`.
+/-- ⚠ ANTI-DRIFT: 5 own gadgets plus the 23 read through `use ../Cuccaro/cuccaro.prog`.
     A gadget added on either side breaks the build HERE rather than silently changing a row. -/
 theorem mmGadgets_count : mmGadgets.length = 28 := rfl
 
@@ -180,7 +180,7 @@ theorem mmSwapAccMultG_applyNat_is_satisfiable :
 /-! ## §4 `mmStep` — and the ENVIRONMENT question again
 
 ⚠⚠ `mmGadgets` IS NOT `ccGadgets`.  Every Cuccaro lowering is stated over `ccGadgets`; this file
-parses `mmGadgets` (5 own + the 23 read through `use ../Adder/cuccaro.prog`), and `elabAt` recurses
+parses `mmGadgets` (5 own + the 23 read through `use ../Cuccaro/cuccaro.prog`), and `elabAt` recurses
 with the WHOLE list, so `ccCtrlModAddConst_lower` does not transfer for free.  Same question
 `gidAdder_env_agrees_at17` settled on the Gidney side, and the same answer: `rfl`-TRUE at a
 CONCRETE fuel, NOT provable under a variable, because `elabAt` recurses on the fuel. -/

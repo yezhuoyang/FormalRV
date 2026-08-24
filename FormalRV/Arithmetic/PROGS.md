@@ -22,11 +22,11 @@ so a new `.prog` is covered the moment it lands.
 
 | file | Lean source | gadgets | spec'd | headline theorem it transcribes |
 |---|---|---:|---:|---|
-| [`Adder/cuccaro.prog`](Adder/cuccaro.prog) | `Cuccaro/CuccaroAdderDef.lean`, `CuccaroAddConst`, `CuccaroSubConst`, `CuccaroCompare`, `CuccaroModReduce`, `CuccaroSQIRCondAdd`, `CuccaroSQIRStyle`, `CuccaroSQIRDirtyFlag/` | 18 | 17 | `cuccaro_adder_correct_full` |
-| [`Adder/gidney.prog`](Adder/gidney.prog) | `RippleCarryAdder/RippleCarryAdderDef.lean` | 15 | 11 | `gidney_adder_correct_full` (`…Correctness.lean:78`) |
-| [`ModMult/modmult.prog`](ModMult/modmult.prog) | `ModMult/ModMultDef.lean` (+ `use ../Adder/cuccaro.prog`) | 5 own | 4 | `modmult_inplace_candidate_state_eq` (`…/InverseAndInPlace.lean:87`) |
-| [`ModularAdder/gidney_modadd.prog`](ModularAdder/gidney_modadd.prog) | `ModularAdder/Gidney/Def.lean` (+ `use ../Adder/gidney.prog`) | 15 own | 3 | `controlledModAddConst_correct` (`Gidney/Correctness.lean:59`) |
-| [`ObliviousRunwayAdder/runway.prog`](ObliviousRunwayAdder/runway.prog) | `RunwayAdderFunctional/{TwoSegment,KSegment}.lean` (+ `use ../Adder/cuccaro.prog`) | 5 own | 3 | — ⚠ the headline is a deviation BOUND (see below) |
+| [`Cuccaro/cuccaro.prog`](Cuccaro/cuccaro.prog) | `Cuccaro/CuccaroAdderDef.lean`, `CuccaroAddConst`, `CuccaroSubConst`, `CuccaroCompare`, `CuccaroModReduce`, `CuccaroSQIRCondAdd`, `CuccaroSQIRStyle`, `CuccaroSQIRDirtyFlag/` | 18 | 17 | `cuccaro_adder_correct_full` |
+| [`RippleCarryAdder/gidney.prog`](RippleCarryAdder/gidney.prog) | `RippleCarryAdder/RippleCarryAdderDef.lean` | 15 | 11 | `gidney_adder_correct_full` (`…Correctness.lean:78`) |
+| [`ModMult/modmult.prog`](ModMult/modmult.prog) | `ModMult/ModMultDef.lean` (+ `use ../Cuccaro/cuccaro.prog`) | 5 own | 4 | `modmult_inplace_candidate_state_eq` (`…/InverseAndInPlace.lean:87`) |
+| [`ModularAdder/gidney_modadd.prog`](ModularAdder/gidney_modadd.prog) | `ModularAdder/Gidney/Def.lean` (+ `use ../RippleCarryAdder/gidney.prog`) | 15 own | 3 | `controlledModAddConst_correct` (`Gidney/Correctness.lean:59`) |
+| [`ObliviousRunwayAdder/runway.prog`](ObliviousRunwayAdder/runway.prog) | `RunwayAdderFunctional/{TwoSegment,KSegment}.lean` (+ `use ../Cuccaro/cuccaro.prog`) | 5 own | 3 | — ⚠ the headline is a deviation BOUND (see below) |
 
 ## ★ WHERE THE PROOFS LIVE — **under `FormalRV/Arithmetic/`, with the `.prog` files** (2026-08-24)
 
@@ -60,7 +60,7 @@ relocation that changes a coverage number has broken something.
 
 ---
 
-**Read `Adder/cuccaro.prog` first.** It is the base of the other two and carries the layout
+**Read `Cuccaro/cuccaro.prog` first.** It is the base of the other two and carries the layout
 convention every file here uses.
 
 ---
@@ -165,7 +165,7 @@ plain `adder_input_F` and §11's bridge does not cover it as written.  A genuine
 ### `ModMult/modmult.prog` — ⚠ **CUCCARO LAYOUT, NOT GIDNEY**
 
 Bound in [`Corpus/CorpusArithModMult.lean`](Corpus/CorpusArithModMult.lean).
-`modmult.prog` opens `use ../Adder/cuccaro.prog` and its steps call `ccCtrlModAddConst`, so the
+`modmult.prog` opens `use ../Cuccaro/cuccaro.prog` and its steps call `ccCtrlModAddConst`, so the
 register is **stride-2** (base = carry-in, `base+2i+1` target, `base+2i+2` read) — **not** the
 stride-3 layout every row in `CorpusArithModularAdder` is written against. Reading a band here
 against `3*k` would silently be about different wires and nothing would flag it.
@@ -412,7 +412,7 @@ program text lives here.
 | `base + 2*i + 2` | bit `i` of the **read** register — preserved |
 
 So `cuccaro_target_val` (`CuccaroDecoded.lean:43`) reads the **odd** band and `cuccaro_read_val`
-(`:51`) the **even** one. Throughout `Adder/cuccaro.prog`, `v` names the target and `u` the read
+(`:51`) the **even** one. Throughout `Cuccaro/cuccaro.prog`, `v` names the target and `u` the read
 register, matching `cuccaro_input_F base false u v`.
 
 **Gidney — stride 3, from 0.** `read_idx`/`target_idx`/`carry_idx` (`RippleCarryAdderDef.lean:40,43,46`):
@@ -437,7 +437,7 @@ thing that goes wrong.**
 Each block is a transcription of exactly one definition. Where a `spec` exists it transcribes the
 named theorem; where none exists the row says why.
 
-### `Adder/cuccaro.prog`
+### `Cuccaro/cuccaro.prog`
 
 | gadget | Lean def | spec transcribes |
 |---|---|---|
@@ -455,7 +455,7 @@ named theorem; where none exists the row says why.
 | `ccCtrlCompareConst` | `sqir_controlledCompareConst` (`CuccaroModularAddDefinitions.lean:52`) | at `d = 0` the flag is untouched |
 | `ccCtrlModAddConst` | `sqir_style_controlledModAddConst_gate` (`:70`) | — (no spec; see below) |
 
-### `Adder/gidney.prog`
+### `RippleCarryAdder/gidney.prog`
 
 | gadget | Lean def |
 |---|---|
@@ -710,6 +710,36 @@ RECORD, i.e. a contract INTERFACE, not a circuit. That is the same class as `Win
 family (`(A : Adder)`), and it is arguably mis-binned as `PORT` rather than `EXCLUDED-BY-RULE`;
 a record projection is no more a circuit than `A.circuit` is.
 
+## ⬜⬜ THE `.prog` SWEEP — WHAT IS DONE AND WHAT EACH REMAINING FOLDER NEEDS (handoff, 2026-08-24)
+
+**5 of 16 subfolders carry a `.prog`.** The sweep is NOT finished; this is the state, with the
+blocker for each remaining folder named so the next session starts from facts.
+
+| folder | `.prog` | what it needs |
+|---|---|---|
+| `Cuccaro/` | ✅ `cuccaro.prog` | MOVED here from `Adder/` — it transcribes `Cuccaro/*.lean` |
+| `RippleCarryAdder/` | ✅ `gidney.prog` | MOVED here from `Adder/` |
+| `ModularAdder/` | ✅ `gidney_modadd.prog` | 15 own gadgets |
+| `ModMult/` | ✅ `modmult.prog` | 5 own |
+| `ObliviousRunwayAdder/` | ✅ `runway.prog` | 5 own |
+| `MeasuredAdder/` | ⬜ | ⚠⚠ **ALREADY TRANSCRIBED** in `Corpus/MeasAdder/30_MeasAdder.prog`, and MORE completely (`H` + `when c[·]` corrections, not the raw `EGate.mz`). **Do not write a second copy** — MOVE that file here, as `cuccaro`/`gidney` were moved. ⚠ 4 of its blocks carry the known record-slot/data-band defect. |
+| `Adder/` | ⬜ | 3 transport wrappers, each `relabelGate <map> (cuccaro_n_bit_adder_full …)`. `relabelGate` IS an `@ map` — so these are `ccAdder(n,q) @ deinterleave(…)` etc. Write `map deinterleave(i) = …` and `map relocate(i) = …` from `ContiguousTransport.lean` / `RelocatedTransport.lean`. |
+| `ModExp/` | ⬜ | `our_modmult_family i = Gate.toUCom (modMultInPlaceShor … (a^(2^i))%N (ainv^(2^i))%N …)` — a `use ../ModularAdder/gidney_modadd.prog` plus one gadget over `maModMultInPlace` at the squared constants. |
+| `Phaseup/` | ⬜ | `phaseup = oneHotRead ; czPhaseLoLookup ; oneHotRead` (`Shor/SplitPhaseFixup.lean:658`). Read `oneHotRead` and `czPhaseLoLookup` first; `splitPhaseLookupSkeleton` (`:840`) is the `Gate`-level twin to transcribe against. |
+| `BabbushQROM/` | ⬜ | `qromTree` is a clean `CCX` selection tree; `babbushLookupAdd = rd ; ccAdder ; rev rd`. ⚠ `word`/`addr`/`anc` are `Nat → Nat` index maps — those are the `@ map` / `SExpr.idx` question (H5), not the tree. |
+| `Windowed/` | ⬜ | **29 of 46 rows are concrete and port like `runway.prog` did**; the other 17 are the `*Of` family taking `(A : Adder)` — monomorphise at `A := cuccaroAdder` (whose `.circuit` IS `ccAdder`) or refuse. |
+| `UnaryLookup/`, `PowerProductLookup/` | ⬜ | circuits look portable; the SPEC needs `SExpr.idx` (H5). |
+| `MeasuredSqrtUnlookup/` | ⬜ | measurement + phase together. |
+| `ControlledModAdd/` | ⬜ | its one PORT row (`impl`) is a projection out of an `(I : Impl)` record — an INTERFACE, not a circuit. Probably `EXCLUDED-BY-RULE`, not a port. |
+| `ModAddReg/` | ⬜ | not yet surveyed. |
+
+★ **THE TWO RULES THIS SWEEP KEEPS HITTING**, both learned the hard way above:
+1. **CHECK WHETHER IT IS ALREADY TRANSCRIBED BEFORE WRITING.** `Cuccaro/`, `RippleCarryAdder/` and
+   `MeasuredAdder/` all had their `.prog` sitting in another folder. A new file would have been a
+   SECOND RAIL, not coverage.
+2. **A DEF'S TYPE IS NOT ITS BLOCKER.** `BaseUCom` is `Gate.toUCom` of a `Gate`; `relabelGate` is an
+   `@ map`. Open the body before declaring a folder blocked.
+
 ## The honest coverage number
 
 `FormalRV/QParamSpec/QParam/ARITH_PORT_LEDGER.tsv` partitions all **237** circuit-valued defs in
@@ -721,11 +751,11 @@ this tree.  As of 2026-08-24, after the pin-test fix above: **PORT 159 / RESOURC
 |---|---:|---:|---|
 | `Windowed/` | 46 | 0 | — ⚠ **31 of 48 take the `Adder` record**; monomorphise-or-refuse (PLAN §1). Last, not first. |
 | `ModularAdder/` | 28 | ~10 | `ModularAdder/gidney_modadd.prog` |
-| `Cuccaro/` (2nd pass) | 10 | 5 more | the SQIR mod-add family, added to `Adder/cuccaro.prog` |
-| `RippleCarryAdder/` | 20 | ~14 | via `Adder/gidney.prog` (the *faithful* family) |
+| `Cuccaro/` (2nd pass) | 10 | 5 more | the SQIR mod-add family, added to `Cuccaro/cuccaro.prog` |
+| `RippleCarryAdder/` | 20 | ~14 | via `RippleCarryAdder/gidney.prog` (the *faithful* family) |
 | `ModMult/` | 15 | ~5 | `ModMult/modmult.prog` |
 | `PowerProductLookup/` | 12 | 0 | — needs `SExpr.idx` (hole H5) |
-| `Cuccaro/` | 11 | ~14 | via `Adder/cuccaro.prog` (also covers 14 `ALREADY-CARRIED`) |
+| `Cuccaro/` | 11 | ~14 | via `Cuccaro/cuccaro.prog` (also covers 14 `ALREADY-CARRIED`) |
 | `UnaryLookup/` | 11 | 0 | — needs `SExpr.idx` (hole H5) |
 | `MeasuredAdder/` | 8 | 0 | — needs the measurement rule (hole H3) |
 | `MeasuredSqrtUnlookup/` | 6 | 0 | — measurement + phase |
@@ -738,7 +768,7 @@ this tree.  As of 2026-08-24, after the pin-test fix above: **PORT 159 / RESOURC
 `RippleCarryAdderCostSkeleton.lean`, whose own header says *"deliberately-WRONG … Do NOT build on
 anything in this file"*, and 4 count-only chains in `ModExpResource.lean`, plus 6 named skeletons.
 A state spec over one of those would be **false**, not merely unproved. They are deliberately
-absent from `Adder/gidney.prog`.
+absent from `RippleCarryAdder/gidney.prog`.
 
 ---
 
@@ -748,12 +778,12 @@ absent from `Adder/gidney.prog`.
 `d.endsWith ">= 0"` and has no other descending arm, so `for n > i ≥ 1:` is a **parse error**
 although `00_GRAMMAR.md` §9.2 reads as though any `lo` were allowed. The repo rule is to fix the
 spec, never to add syntax, and the fix costs one token — run `j` from `n-2` down to `0` and index
-the callee at `j + 1`. `Adder/gidney.prog`'s `gidPropRevPatched` does exactly that.
+the callee at `j + 1`. `RippleCarryAdder/gidney.prog`'s `gidPropRevPatched` does exactly that.
 
 **2. `assumes none` / `ensures none` are not accepted**, although §7 lists `none` as a value of
 both lines: the reader demands a doubly-braced assertion. So a gadget whose contract genuinely
 belongs to its parent gets **no `spec` block at all** — which is legal, and is the honest form.
-`Adder/gidney.prog`'s four cascades are that case: a cascade's contract is the carry **chain
+`RippleCarryAdder/gidney.prog`'s four cascades are that case: a cascade's contract is the carry **chain
 invariant**, a statement about the whole adder and not about a prefix of it. Writing
 `ensures none` for them would have claimed an empty footprint (§8.9) and been false.
 

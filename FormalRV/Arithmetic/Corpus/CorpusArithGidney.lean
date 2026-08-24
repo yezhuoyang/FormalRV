@@ -55,11 +55,11 @@ open FormalRV.BQAlgo
 
 /-! ## §1 THE FILE, AS A PARSE -/
 
-prog_env gidGadgets from "FormalRV/Arithmetic/Adder/gidney.prog"
-qparmspec_defs gidDefs from "FormalRV/Arithmetic/Adder/gidney.prog"
+prog_env gidGadgets from "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog"
+qparmspec_defs gidDefs from "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog"
 
-qparmspec_def gidFinalCxReq from "FormalRV/Arithmetic/Adder/gidney.prog" for "gidFinalCxCascade"
-qparmspec_def gidAdderReq from "FormalRV/Arithmetic/Adder/gidney.prog" for "gidAdder"
+qparmspec_def gidFinalCxReq from "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog" for "gidFinalCxCascade"
+qparmspec_def gidAdderReq from "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog" for "gidAdder"
 
 theorem gidGadgets_count : gidGadgets.length = 15 := rfl
 

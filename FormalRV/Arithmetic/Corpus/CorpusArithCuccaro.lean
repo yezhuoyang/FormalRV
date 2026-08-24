@@ -51,13 +51,13 @@ open FormalRV.Framework.BaseCom Matrix
 
 /-! ## §1 THE FILE, AS A PARSE -/
 
-prog_env ccGadgets from "FormalRV/Arithmetic/Adder/cuccaro.prog"
-qparmspec_defs ccDefs from "FormalRV/Arithmetic/Adder/cuccaro.prog"
+prog_env ccGadgets from "FormalRV/Arithmetic/Cuccaro/cuccaro.prog"
+qparmspec_defs ccDefs from "FormalRV/Arithmetic/Cuccaro/cuccaro.prog"
 
-qparmspec_def ccAdderReq from "FormalRV/Arithmetic/Adder/cuccaro.prog" for "ccAdder"
-qparmspec_def ccMajChainReq from "FormalRV/Arithmetic/Adder/cuccaro.prog" for "ccMajChain"
-qparmspec_def ccUmaChainRevReq from "FormalRV/Arithmetic/Adder/cuccaro.prog" for "ccUmaChainRev"
-qparmspec_def ccPrepReq from "FormalRV/Arithmetic/Adder/cuccaro.prog" for "ccPrepareConstRead"
+qparmspec_def ccAdderReq from "FormalRV/Arithmetic/Cuccaro/cuccaro.prog" for "ccAdder"
+qparmspec_def ccMajChainReq from "FormalRV/Arithmetic/Cuccaro/cuccaro.prog" for "ccMajChain"
+qparmspec_def ccUmaChainRevReq from "FormalRV/Arithmetic/Cuccaro/cuccaro.prog" for "ccUmaChainRev"
+qparmspec_def ccPrepReq from "FormalRV/Arithmetic/Cuccaro/cuccaro.prog" for "ccPrepareConstRead"
 
 /-- ⚠ ANTI-DRIFT: the file's gadget count, pinned.  A gadget added or removed breaks the build
     here rather than silently changing what the rows below are about. -/
