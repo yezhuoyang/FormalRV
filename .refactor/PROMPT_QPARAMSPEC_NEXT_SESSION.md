@@ -68,6 +68,15 @@ Every phase row reachable without measurement is closed.
 fixes both directions. **If a number moves by more than the work you did that is the bug — and if
 it does not move at all, check `ALIAS` before re-proving anything.**
 
+⚠⚠⚠ **AND "PROVED" DOES NOT INCLUDE `outcomes` — NOTHING CHECKS THAT LINE.** `specTriple` covers
+`requires`/`assumes`/`ensures`; `specCostOK` covers 5 of the 10 `resource` keys; `outcomes` has no
+checker, and `QParamMeaning.lean` says so outright. FIVE blocks carry a real `outcomes` line —
+`dj`, `groverProgram`, `mz`, `shor`, `measurePhase` — and for every one of them the measurement
+statistics ARE the point of the block. `dj` is proved today, so the column already overstates for
+it: `djC_correct` gives the STATE half, not "the record band reads the secret with probability 1".
+**The survey now prints this warning by name on every run.** Do not close another `outcomes` block
+without saying which half you proved.
+
 ★★ **THE `Rz` ANGLE CONVENTION IS `-(π / 2^k)`** (`GateLangLower.lean:77`) — NEGATIVE, and nothing
 in the shapes reveals it. Two rows now run on it (`rzLadder`, `rungCell`) and both match their
 `ω(…)` scalars only because of the sign. **Look it up; do not guess.**
