@@ -62,9 +62,35 @@ records by design, so the two index spaces are never compared anywhere. A 30th `
    `parseBlock` right-folds so the body is `X ⨾ (CZ ⨾ (X ⨾ X))`, *not* `mxIntoCell`'s association.
 3. `gidneyMeasFirstRev`, then `gidneyMeasLastRev` (the **only** `CONFIRMED` verdict in the whole
    recon), then `gidneyMeasInteriorRev` — all after 2.
-4. `mcz` — gateway to four more Grover rows. Use **`specTriple_of_conjugation`**, not
-   `specTriple_of_state_map`: its arbitrary `M` absorbs the right-nested `revChainU` vs
-   left-`foldl` `andChainRev_lower_G` association mismatch that defeats `comUnitary` on the nose.
+4. `mcz` — **A COMPLETE, COMPILING PROOF IS STAGED AT `.refactor/staging/mcz_row.lean.txt`
+   (882 lines).** NOT merged: it is staged deliberately, outside the build graph (`.txt`, so `lake`
+   ignores it), because nobody has read it end to end. **Read it, then paste into
+   `Corpus/Grover/Proof.lean`, build, `#print axioms`, commit.**
+   Provenance: three independent agents attempted the row from different angles; all three
+   compiled; a judge re-compiled each itself rather than trusting the reports and picked this one.
+   I then re-compiled it independently: `lake env lean` EXIT=0, 0 errors, 0 `sorryAx`, axioms
+   `[propext, Classical.choice, Quot.sound]`.
+   * Uses `grGadgets` (the corpus `prog_env`), **not** `groverGenv` — the trap that would make the
+     row true of the wrong circuit. Proves the lowering rather than assuming it. States the row
+     `∀ F c dim m0 anc`. Lands in `specTriple`'s state-EQUALITY arm (the `rfl` discharges the
+     driver's `hpost : Assertion.asWriter … = none`).
+   * **BOTH arms of the gadget's compile-time `if n - 2 ≠ 0` are proved** — `mcz_correct` at
+     `n = m0+3` (AND-chain) and `mcz_correct_n2` at `n = 2` (bare `CZ(0,1)`), together covering the
+     parsed `requires 2 ≤ n ∧ n ≤ anc ∧ anc + n ≤ dim`.
+   * ⚠⚠ **A VACUITY THE JUDGE CAUGHT AND FIXED — the reusable part.** The winning attempt's
+     original witness sat at `n = 3`, i.e. `m0 = 0`, where the AND-chain's `(List.range m0).foldl`
+     is the EMPTY fold: no chain cell is ever exercised. Moved to `n = 4` (`m0 = 1`, one real loop
+     cell). **A satisfiability witness at the degenerate parameter proves the row about nothing** —
+     same shape as `djC_outcomes_is_satisfiable` needing `a = 1` rather than `a = 0`.
+   * ⚠ **Why this attempt and not the other two:** both others re-derived
+     `SQIRPort.controlled_Rz_acts_on_basis_correct` (`FormalRV/QPE/ControlledGates.lean:154`) from
+     scratch, ~50 lines each — a SECOND RAIL for a lemma already in the import closure. This one
+     cites it. `one-canonical-proof-path-no-second-rail`.
+   * ◻ OWED on merge: `ConjBy` / `PermAct` / `conjBy_*` / `permAct_*` (its §M2–§M3) are RAIL
+     material, not `mcz` material — move them beside `Corpus/Rail.lean` §13 as soon as a second row
+     wants them, rather than letting a third copy appear.
+   * Not proved, and the file says so: only the S/A/E column. `mcz`'s `resource` block is untouched.
+     `outcomes` is `none` here, so nothing is owed on that column.
 5. Blocked on missing semantics: `groverIterate`, `groverStep`, `groverProgram`, `measAdder`,
    `gidneyAddMeasured`, `lookup`, `unaryQROMCoh`, `unaryQROMSegCoh`, `gadgetPaper`.
 
