@@ -217,4 +217,27 @@ theorem mmStep_lower (dim bits N a j : Nat) (env venv : List (String × Nat)) :
   rw [ccCtrlModAddConst_env_agrees_at19]
   exact ccCtrlModAddConst_lower dim bits 2 N ((a * 2^j) % N) (2*bits + 3 + j) 1 0 env venv
 
+/-! ## §5 `mmConstGate` — the loop over `mmStep`
+
+★ One `for` over `mmStep`, so §12b′'s `ascGate` again and ONE cell fuel serves every iteration —
+unlike a straight-line body, where each position needs its own.  Outer 22 ⇒ call 1 + `for` 1 ⇒
+cells at 20, exactly `mmStep_lower`'s fuel. -/
+
+def mmConstGateG (bits N a : Nat) : Gate := ascGate (fun j => mmStepG bits N a j) bits
+
+theorem mmConstGate_lower (dim bits N a : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt mmGadgets [] 22 env
+        (Circ.call "mmConstGate" [GExpr.lit bits, GExpr.lit N, GExpr.lit a]
+          MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (gateCom dim (mmConstGateG bits N a)) := by
+  show (FormalRV.QParam.unrollAsc
+          (fun k => FormalRV.QParam.elabAt mmGadgets [] 20 (("j", 0+k) :: env)
+            (Circ.call "mmStep"
+              [GExpr.lit bits, GExpr.lit N, GExpr.lit a, GExpr.var "j"]
+              MapExpr.idM)) bits).toBaseCom [] dim venv 0 = _
+  exact toBaseCom_unrollAsc_gate [] venv 0 _ (fun j => mmStepG bits N a j)
+    (fun k => by
+      rw [Nat.zero_add]
+      exact mmStep_lower dim bits N a k _ venv) bits
+
 end FormalRV.QParamSpec.CorpusArithModMult
