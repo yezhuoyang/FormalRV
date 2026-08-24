@@ -144,12 +144,12 @@ spec mz:
   resource   { toffoli: 0, t: 0, clifford: 1, rot: 0, meas: 1,
                depth: 2, width: 1, ops: 2, qubits: 1 }
 
-gadget gadgetPaper[q: max(d + n, a + 1), c: 1](d, a, n):
+gadget gadgetPaper[q: max(d + n, a + 1), c: cb + 1](d, a, n, cb):
   for 0 ≤ i < n:
     CX(d+i, a)
   H(a)
-  measure a ↦ c[0]
-  when c[0]:
+  measure a ↦ c[cb]
+  when c[cb]:
     for 0 ≤ i < n:
       Rz(d+i, 0)
     X(a)
@@ -159,6 +159,9 @@ spec gadgetPaper:
     requires   (∀ i < n . d + i ≠ a)
                ∧  (∀ i < n . d + i < dim)
                ∧  a < dim
+               ∧  cb + 1 ≤ dim
+               ∧  (∀ i < n . d + i < cb)
+               ∧  a < cb
     assumes    {{ Σ x < 2^n . α(x) * ( |x⟩_q[d,d+n) ⊗ |0⟩_q[a] ) }}
     ensures    {{ Σ x < 2^n . α(x) * ( |x⟩_q[d,d+n) ⊗ |0⟩_q[a] ) }}
     outcomes   none
