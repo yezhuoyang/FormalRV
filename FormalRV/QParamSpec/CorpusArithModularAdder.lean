@@ -693,4 +693,141 @@ theorem maModAddConst_basisOf (de : DefEnv) (F : Nat) (c : Ctx) (bits x : Nat)
         · rw [h, decide_eq_false hw]; rfl
         · rw [h]
 
+/-! ## §12 ★★★★★★ **THE ROW** — `maModAddConst` MEETS ITS SPEC
+
+The four obligations of `TRANSPLANT.md`, in order: the CIRCUIT is §4–§8 (`maModAddConst_lower`),
+the SEMANTICS is free through §12, the ASSUMES is §11's bridge, and the ENSURES is
+`modAddConstGate_state_eq` read off per cell. -/
+
+theorem maModAddConst_binders : maModAddConstReq.binders = [("x", some (SExpr.var "N"))] := rfl
+
+set_option maxHeartbeats 1000000 in
+theorem maModAddConst_correct (F : Nat) (c : Ctx) (dim bits N cst : Nat)
+    (hbc : c.lookupVar "bits" = (bits : ℂ))
+    (hNc : c.lookupVar "N" = (N : ℂ))
+    (hcc : c.lookupVar "cst" = (cst : ℂ))
+    (hb1 : 1 ≤ bits) (hNpos : 0 < N) (hNle : N ≤ 2^bits)
+    (hcpos : 0 < cst) (hclt : cst < N) (hdim : 3*bits + 6 ≤ dim) :
+    specTriple maModAddConstReq maDefs F c dim (gateCom dim (maModAddConstG bits N cst)) := by
+  refine specTriple_of_gate_transplant maModAddConstReq maDefs F c dim
+    (maModAddConstG bits N cst) _ _
+    (fun c' => adder_input_F (bits+1) 0 (toN (SExpr.evalF maDefs F c' (SExpr.var "x"))))
+    maModAddConst_assumes maModAddConst_ensures rfl rfl
+    (maModAddConstG_wt dim bits N cst hdim hb1) ?_
+  rw [maModAddConst_binders]
+  intro jx hjx
+  set cx := c.withVar "x" ((jx : Nat) : ℂ) with hcx
+  have hbx : SExpr.evalF maDefs F cx (SExpr.var "bits") = (bits : ℂ) :=
+    valN_var _ _ _ _ _ (by rw [hcx]; simpa [Ctx.withVar, Ctx.lookupVar] using hbc)
+  have hxx : SExpr.evalF maDefs F cx (SExpr.var "x") = ((jx : Nat) : ℂ) :=
+    valN_var _ _ _ _ _ (by rw [hcx]; rfl)
+  have hNx : SExpr.evalF maDefs F cx (SExpr.var "N") = (N : ℂ) :=
+    valN_var _ _ _ _ _ (by rw [hcx]; simpa [Ctx.withVar, Ctx.lookupVar] using hNc)
+  have hcx' : SExpr.evalF maDefs F cx (SExpr.var "cst") = (cst : ℂ) :=
+    valN_var _ _ _ _ _ (by rw [hcx]; simpa [Ctx.withVar, Ctx.lookupVar] using hcc)
+  -- the binder bound is `N`, so `jx < N` needs the binder's own evaluation
+  have hjxN : jx < N := by
+    rw [valN_toN (valN_var maDefs F c _ _ hNc)] at hjx; exact hjx
+  have henc : adder_input_F (bits+1) 0 (toN (SExpr.evalF maDefs F cx (SExpr.var "x")))
+      = adder_input_F (bits+1) 0 jx := by rw [valN_toN hxx]
+  -- ★ THE OLD THEOREM, in one line — a FULL state equality (ConditionalAddStateEq.lean:123)
+  have hstate : Gate.applyNat (maModAddConstG bits N cst) (adder_input_F (bits+1) 0 jx)
+      = adder_input_F (bits+1) 0 ((jx + cst) % N) := by
+    obtain ⟨m, rfl⟩ : ∃ m, bits = m + 1 := ⟨bits - 1, by omega⟩
+    rw [maModAddConstG_applyNat m N cst (adder_input_F (m+1+1) 0 jx)]
+    exact modAddConstGate_state_eq (m+1) N cst jx hb1 hNpos hNle hjxN hcpos hclt
+  have hV : toN (SExpr.evalF maDefs F cx
+      (SExpr.mod (SExpr.add (.var "x") (.var "cst")) (.var "N"))) = (jx + cst) % N :=
+    valN_toN (valN_mod _ _ _ _ _ (jx + cst) N (valN_add _ _ _ _ _ jx cst hxx hcx') hNx hNpos)
+  refine ⟨?_, ?_⟩
+  · -- (A) the ENCODING BRIDGE — §11
+    simp only [henc]
+    exact maModAddConst_basisOf maDefs F cx bits jx hbx hxx
+  · -- (B) the OLD THEOREM, per cell, over FOUR bands
+    intro p hp
+    -- ⚠ `simp only [henc]` on the GOAL, not just `hp`: §12c hands `enc` over as an unreduced
+    --   beta-redex `(fun c' => …) cx`, and `rw` matches syntactically so it would miss it.
+    simp only [henc]
+    simp only [writerCells, wires_ma_read maDefs F cx bits hbx,
+               wires_ma_target maDefs F cx bits hbx, wires_ma_carry maDefs F cx bits hbx,
+               wires_ma_flag maDefs F cx bits hbx, hV, List.mem_append, List.mem_map] at hp
+    -- ⚠ EVERY band goes through `zipIdx` — `writerCells`' `ketConst` arm is
+    --   `(wires).zipIdx.map (fun p => (p.1, bit))`, NOT a plain `map`.  `mem_strideWires_iff`
+    --   does not apply to any of the four; `stride_zipIdx_mem` applies to all of them.
+    rcases hp with ((hp | hp) | hp) | hp
+    · -- READ — cleared, and it started at 0
+      obtain ⟨q, hq, rfl⟩ := hp
+      obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem 0 3 (bits+1) q hq
+      refine ⟨by simp only [hqe]; omega, ?_⟩
+      simp only [hqe, hstate]
+      show adder_input_F (bits+1) 0 ((jx + cst) % N) (0 + 3*q.2) = false
+      show (match (0 + 3*q.2) % 3 with
+            | 0 => decide ((0+3*q.2)/3 < bits+1) && Nat.testBit 0 ((0+3*q.2)/3)
+            | 1 => decide ((0+3*q.2)/3 < bits+1) && Nat.testBit ((jx+cst)%N) ((0+3*q.2)/3)
+            | _ => false) = false
+      rw [show (0 + 3*q.2) % 3 = 0 by omega]
+      simp
+    · -- TARGET — the modular sum
+      obtain ⟨q, hq, rfl⟩ := hp
+      obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem 1 3 (bits+1) q hq
+      refine ⟨by simp only [hqe]; omega, ?_⟩
+      simp only [hqe, hstate]
+      show adder_input_F (bits+1) 0 ((jx + cst) % N) (1 + 3*q.2) = _
+      show (match (1 + 3*q.2) % 3 with
+            | 0 => decide ((1+3*q.2)/3 < bits+1) && Nat.testBit 0 ((1+3*q.2)/3)
+            | 1 => decide ((1+3*q.2)/3 < bits+1) && Nat.testBit ((jx+cst)%N) ((1+3*q.2)/3)
+            | _ => false) = _
+      rw [show (1 + 3*q.2) % 3 = 1 by omega, show (1 + 3*q.2)/3 = q.2 by omega,
+          decide_eq_true hlt]
+      rfl
+    · -- CARRY — cleared
+      obtain ⟨q, hq, rfl⟩ := hp
+      obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem 2 3 (bits+1) q hq
+      refine ⟨by simp only [hqe]; omega, ?_⟩
+      simp only [hqe, hstate]
+      show adder_input_F (bits+1) 0 ((jx + cst) % N) (2 + 3*q.2) = false
+      show (match (2 + 3*q.2) % 3 with | 0 => _ | 1 => _ | _ => false) = false
+      rw [show (2 + 3*q.2) % 3 = 2 by omega]
+    · -- FLAG — the borrowed ancilla, RETURNED CLEAN.  ★ this is exactly the conjunct the wrapper
+      --   `modAddConst_correct` does NOT state; only the state equality gives it.
+      obtain ⟨q, hq, rfl⟩ := hp
+      have hq1 : q.1 = 3*bits + 5 := by
+        have h := List.mem_singleton.mp (by simpa using hq)
+        rw [h]
+      refine ⟨by simp only [hq1]; omega, ?_⟩
+      simp only [hq1, hstate]
+      show adder_input_F (bits+1) 0 ((jx + cst) % N) (3*bits + 5) = false
+      show (match (3*bits + 5) % 3 with | 0 => _ | 1 => _ | _ => false) = false
+      rw [show (3*bits + 5) % 3 = 2 by omega]
+
+/-! ### the capstone — the PARSE, not a hand-written `Circ`, meets the spec -/
+
+/-- ★★★★★★ **THE ROW, BOUND TO THE FILE.**  `C` is whatever
+`FormalRV/Arithmetic/ModularAdder/gidney_modadd.prog` elaborates to; the hypothesis `hC` is the
+only way in, so this cannot be satisfied by a hand-built circuit. -/
+theorem maModAddConst_meets_its_spec (F : Nat) (c : Ctx) (dim bits N cst : Nat)
+    (hbc : c.lookupVar "bits" = (bits : ℂ)) (hNc : c.lookupVar "N" = (N : ℂ))
+    (hcc : c.lookupVar "cst" = (cst : ℂ))
+    (hb1 : 1 ≤ bits) (hNpos : 0 < N) (hNle : N ≤ 2^bits)
+    (hcpos : 0 < cst) (hclt : cst < N) (hdim : 3*bits + 6 ≤ dim) (C : BaseCom dim)
+    (hC : (FormalRV.QParam.elabAt maGadgets [] 26 [("bits", bits), ("N", N), ("cst", cst)]
+            (Circ.call "maModAddConst" [GExpr.lit bits, GExpr.lit N, GExpr.lit cst]
+              MapExpr.idM)).toBaseCom [] dim [("bits", bits), ("N", N), ("cst", cst)] 0
+          = some C) :
+    specTriple maModAddConstReq maDefs F c dim C := by
+  rw [maModAddConst_lower dim bits N cst _ _] at hC
+  cases hC
+  exact maModAddConst_correct F c dim bits N cst hbc hNc hcc hb1 hNpos hNle hcpos hclt hdim
+
+/-- ⚠⚠ ANTI-VACUITY.  `bits = 1`, `N = 2`, `cst = 1`, `dim = 9` satisfies EVERY side condition —
+`1 ≤ 1`, `0 < 2`, `2 ≤ 2^1`, `0 < 1`, `1 < 2`, `3*1 + 6 ≤ 9` — so the hypothesis stack above is
+INHABITED and the row is not passing on an impossible premise. -/
+theorem maModAddConst_row_is_satisfiable (F : Nat) (c : Ctx)
+    (hbc : c.lookupVar "bits" = ((1 : Nat) : ℂ))
+    (hNc : c.lookupVar "N" = ((2 : Nat) : ℂ))
+    (hcc : c.lookupVar "cst" = ((1 : Nat) : ℂ)) :
+    specTriple maModAddConstReq maDefs F c 9 (gateCom 9 (maModAddConstG 1 2 1)) :=
+  maModAddConst_meets_its_spec F c 9 1 2 1 hbc hNc hcc (by omega) (by omega) (by norm_num)
+    (by omega) (by omega) (by omega) _ (maModAddConst_lower 9 1 2 1 _ _)
+
 end FormalRV.QParamSpec.CorpusArithModularAdder
