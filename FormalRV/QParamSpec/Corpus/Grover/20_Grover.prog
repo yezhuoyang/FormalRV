@@ -24,7 +24,12 @@ define grvMark(s, α)(x)       = α(x) - 2 * grvDelta(x, s) * α(s)
 define grvMcz(n, α)(x)        = grvMark(2^n - 1, α)(x)
 define grvDiffuse(n, α)(x)    = 2 * (Σ y < 2^n . α(y)) / 2^n - α(x)
 define grvNegDiffuse(n, α)(x) = -grvDiffuse(n, α)(x)
-define l1Update(n, s, α)(x)   = grvNegDiffuse(n, grvMark(s, α))(x)
+# ⚠⚠ `l1Update` MUST WRITE THE DIFFUSION OUT.  `grvNegDiffuse(n, grvMark(s, α))(x)` reads as
+# composition but is NOT: an amplitude FAMILY is not an expression, so the inner `grvMark(s, α)`
+# binds into the VALUE environment while `α(y)` inside `grvDiffuse` reads the AMPLITUDE
+# environment — the oracle is silently DISCARDED and `s` is ignored entirely.  Written out, every
+# `α` is a bare name at its own call site, so the dynamic lookup finds the caller's own family.
+define l1Update(n, s, α)(x)   = grvMark(s, α)(x) - 2 * (Σ y < 2^n . grvMark(s, α)(y)) / 2^n
 
 define andChainBit(0, x, y)   = bit(y, 0) ⊕ (bit(x, 0) * bit(x, 1))
 define andChainBit(k+1, x, y) = bit(y, k+1) ⊕ (bit(x, k+2) * andChainBit(k, x, y))
