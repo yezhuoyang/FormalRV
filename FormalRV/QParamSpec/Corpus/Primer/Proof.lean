@@ -1877,29 +1877,45 @@ that the measured wire comes back to `|0⟩` *whatever amplitudes it carried* �
 `ensures` is proved below without ever evaluating `cos(theta)`, `sin(theta)` or
 `ω(phaseNum, phaseDen)`.  The release calculus already had this; the row is the weld.
 
-★★ **`gadget mz`'s BODY *IS* `Circ.mzInto`.**  `measure q0 ↦ c[0]` + `when c[0]: X(q0)` parses to
-`Circ.measure (.var "q0") (.lit 0) ⨾ Circ.cif (.lit 0) (.X (.var "q0"))`, which is `Circ.mzInto`
-unfolded, and `zeroAt_mzInto_cell` is stated at exactly that pair of `Com.meas`es.  So the whole
-mathematical content is borrowed and the row is the `satisfiesWriter` bookkeeping around it.
+★★ **`gadget mz`'s BODY *IS* `Circ.mzInto`.**  `measure q0 ↦ c[cb]` + `when c[cb]: X(q0)` parses to
+`Circ.measure (.var "q0") (.var "cb") ⨾ Circ.cif (.var "cb") (.X (.var "q0"))` (`#eval`'d, not
+guessed), which is `Circ.mzInto` unfolded, and `zeroAt_mzInto_cell` is stated at exactly that pair
+of `Com.meas`es.  So the whole mathematical content is borrowed and the row is the
+`satisfiesWriter` bookkeeping around it.
 
-⚠⚠ **THIS ROW PROVES THE `ensures` AND *NOT* THE `outcomes`, AND THAT IS NOT AN OMISSION — `mz`'s
-`outcomes` LINE IS UNPROVABLE AS WRITTEN.**  Two independent reasons, both established 2026-08-23:
+★★★ **THE RECORD BASE `cb` IS A GADGET PARAMETER (2026-08-24), AND THAT CHANGED WHAT THIS ROW
+NEEDS.**  The block used to declare `[q: q0 + 1, c: 1](q0)` and write a bare `c[0]`.  Under the
+owner's convention — classical bits are 0-based PER UNIT, consecutive, and NEVER REUSED — a bare
+`c[0]` is reuse by construction: every instantiation targets slot `0`, so two uses in one program
+collide, and no `requires` conjunct can rescue an unplaceable slot.  The header is now
+`[q: q0 + 1, c: cb + 1](q0, cb)`, matching `gadgetPaper` (`e52e4aba`) and the ten corpus gadgets
+that already took a base.  ★ The PROOF BODY below is unchanged apart from `0 ↦ CB`: it never
+evaluates an amplitude, so nothing about the superposition had to move.
 
-  1. **The spec reader adds a base the circuit half already removed.**  `parseSlot` builds `c[k]`
-     as `#rec + k`; `parseFile` substitutes the declared `q:` width for a PROGRAM but `dropRecBase`
-     DELETES it for a GADGET (`Parser.lean:956`/`:1701`), so `mz`'s slot is the bare wire `0`.
-     The spec half has no counterpart: `ctxOf` sets `rbase :=` the declared width for EVERY block,
-     and `mzReq.qWidth = some (q0 + 1)`.  So `Pr[ c[0] = … ]` reads wire `q0+1`, which this circuit
-     never touches.  ⚠ That is a READER defect — `mz`'s `c[0]` is exactly what `00_GRAMMAR.md` §9.6
-     prescribes for a gadget — so "fix the spec, never widen the language" does NOT apply to it.
-  2. **`requires` is missing `0 < q0`.**  It says only `q0 < dim ∧ 0 < phaseDen`, so `q0 = 0` is
-     admitted — and there the slot IS the measured qubit, the lowering is
-     `Com.meas 0 (X 0) cskip ⨾ Com.meas 0 (X 0) cskip` (measure-and-RESET), the `cif` never fires,
-     and `Pr[c[0]=1] = 0 ≠ sin²θ`.  This one IS a defective spec.
+⚠⚠ **THIS ROW PROVES THE `ensures` AND *NOT* THE `outcomes`.**  ONE of the two reasons recorded on
+2026-08-23 survives, and it is a READER defect rather than a defective spec:
 
-★ Neither touches the `ensures`: it names `Space.q` only, so no `recBase` hypothesis appears below.
-`hQ0 : Q ≠ 0` is here for the *circuit* reason — the release needs its slot distinct from its wire
-— and not for the spec one. -/
+  **The spec reader adds a base the circuit half already removed.**  `parseSlot` builds `c[cb]` as
+  `#rec + cb`; `parseFile` substitutes the declared `q:` width for a PROGRAM but `dropRecBase`
+  DELETES it for a GADGET (`Parser.lean:956`/`:1701`), so the body's slot is the bare wire `cb` —
+  which is what the `#eval` above shows.  The spec half has no counterpart: `ctxOf` sets
+  `rbase :=` the declared width for EVERY block, and `mzReq.qWidth` is still `some (q0 + 1)`.  So
+  `Pr[ c[cb] = … ]` reads wire `q0 + 1 + cb`, which this circuit never touches.  ⚠ That is a READER
+  defect — `c[cb]` is exactly what `00_GRAMMAR.md` §9.6 prescribes for a gadget — so "fix the spec,
+  never widen the language" does NOT apply to it.  It is §0′(A) of the handoff and is still open.
+
+★ **THE SECOND REASON IS GONE — IT IS WHAT THE `cb` EDIT BOUGHT.**  The old `requires` said only
+`q0 < dim ∧ 0 < phaseDen`, so `q0 = 0` was admitted; there the slot WAS the measured qubit, the
+lowering was `Com.meas 0 (X 0) cskip ⨾ Com.meas 0 (X 0) cskip` (measure-and-RESET), the `cif` never
+fired, and `Pr[c[0]=1] = 0 ≠ sin²θ`.  `requires` now carries `cb + 1 ≤ dim ∧ q0 + 1 ≤ cb`, which
+separates the record slot from the measured wire for EVERY instantiation, not just for the one the
+witness samples.
+
+★ Neither reason touches the `ensures`: it names `Space.q` only, so no `recBase` hypothesis appears
+below.  ⚠⚠ **AND `hQ0 : Q ≠ 0` IS GONE RATHER THAN REPLACED.**  It existed only because the slot was
+pinned to wire `0`, so "measured wire ≠ slot" had to be stated by hand; `q0 + 1 ≤ cb` now *implies*
+it.  `hQd : Q < dim` went with it, for the same reason — `Q + 1 ≤ CB` and `CB + 1 ≤ dim` give it —
+so the row's two arithmetic hypotheses are literally the two conjuncts the block gained. -/
 
 qparmspec_def mzReq from "FormalRV/QParamSpec/Corpus/Primer/01_primer.prog" for "mz"
 
@@ -1921,13 +1937,15 @@ theorem mz_assumes : mzReq.assumes
 /-- ★★★ **`mz` LOWERS TO THE TWO `Com.meas`es `zeroAt_mzInto_cell` IS ABOUT.**
     ⚠ Note the asymmetry, which is `toBaseCom`'s and not a typo: the QUBIT index carries `off`, the
     RECORD index does not (`GateLangLower.lean:108`).  It is the arm-for-arm image of `Circ.runAt`
-    and is pinned by `EmbedIsAMap`'s `RecordFree`; it holds for programs and gadgets alike. -/
-theorem mz_lower (dim Q off : Nat) :
-    (FormalRV.QParam.elabAt primerGadgets [] 8 [("q0",Q)]
-        (Circ.call "mz" [GExpr.var "q0"] MapExpr.idM)).toBaseCom
-          [] dim [("q0",Q)] off
-      = some (Com.useq (Com.meas (off+Q) (Com.embedU (BaseUCom.X 0)) Com.cskip)
-                       (Com.meas 0 (Com.embedU (BaseUCom.X (off+Q))) Com.cskip)) := rfl
+    and is pinned by `EmbedIsAMap`'s `RecordFree`; it holds for programs and gadgets alike.
+    ★ Since 2026-08-24 the record index is the caller-supplied `CB`, not the literal `0` — so the
+    asymmetry is now visible in the statement instead of being hidden by a coincidence. -/
+theorem mz_lower (dim Q CB off : Nat) :
+    (FormalRV.QParam.elabAt primerGadgets [] 8 [("q0",Q),("cb",CB)]
+        (Circ.call "mz" [GExpr.var "q0", GExpr.var "cb"] MapExpr.idM)).toBaseCom
+          [] dim [("q0",Q),("cb",CB)] off
+      = some (Com.useq (Com.meas (off+Q) (Com.embedU (BaseUCom.X CB)) Com.cskip)
+                       (Com.meas CB (Com.embedU (BaseUCom.X (off+Q))) Com.cskip)) := rfl
 
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix in
 open FormalRV.QParamSpec.Grover (ZeroAt) in
@@ -1935,47 +1953,55 @@ open FormalRV.QParamSpec.MeasAdderAncilla (zeroAt_mzInto_cell) in
 /-- ★★★★★★ **`mz` MEETS ITS `ensures` — THE MEASURED WIRE IS RELEASED TO `|0⟩`**, ∀ `dim`, ∀ `q0`,
 and at EVERY amplitude the `assumes` can carry.
 
-★ The three steps, all borrowed: the input is `|0⟩` at the record wire (wire `0` lies outside the
-band `q[q0]`, and `Ket.toVec`'s ambient assignment is `fun _ => false`), `zeroAt_mzInto_cell` runs
-the release, and `satisfiesWriter_ketConst_of_support` turns the one-sided support into the writer.
-`outer_conjTranspose` discharges the Hermiticity side condition.
+★ The three steps, all borrowed: the input is `|0⟩` at the record wire (wire `CB` lies outside the
+band `q[q0] = [Q]` because `Q + 1 ≤ CB`, and `Ket.toVec`'s ambient assignment is `fun _ => false`),
+`zeroAt_mzInto_cell` runs the release, and `satisfiesWriter_ketConst_of_support` turns the one-sided
+support into the writer.  `outer_conjTranspose` discharges the Hermiticity side condition.
 
 ⚠ **THE `theta`/`phaseNum`/`phaseDen` PARAMETERS ARE NEVER EVALUATED, ON PURPOSE.**  `hv` pushes the
 projector through `toVec_add` and both `toVec_smul`s and lands on the two BASIS legs; the scalars
 ride along untouched.  A proof that needed their values would be claiming something the gadget does
-not do — and would not survive the `assumes` being reparameterised. -/
-theorem mz_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim Q : Nat)
+not do — and would not survive the `assumes` being reparameterised.
+
+★ **THE TWO ARITHMETIC HYPOTHESES ARE THE BLOCK'S OWN `requires`, CONJUNCT FOR CONJUNCT**:
+`hCBd` is `cb + 1 ≤ dim` and `hQCB` is `q0 + 1 ≤ cb`.  The remaining two conjuncts are not needed
+and are not assumed — `q0 < dim` FOLLOWS from these two, and `0 < phaseDen` guards an amplitude
+this proof never looks at.  ⚠ There is deliberately NO hypothesis about `cb`'s *value* in `c`:
+`assumes` and `ensures` name `Space.q` only, so `CB` enters through the `Com` and nowhere else. -/
+theorem mz_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim Q CB : Nat)
     (hQ : toN (SExpr.evalF de fuel c (SExpr.var "q0")) = Q)
-    (hQd : Q < dim) (hQ0 : Q ≠ 0) :
+    (hCBd : CB + 1 ≤ dim) (hQCB : Q + 1 ≤ CB) :
     specTriple mzReq de fuel c dim
-      (Com.useq (Com.meas Q (Com.embedU (BaseUCom.X 0)) Com.cskip)
-                (Com.meas 0 (Com.embedU (BaseUCom.X Q)) Com.cskip)) := by
+      (Com.useq (Com.meas Q (Com.embedU (BaseUCom.X CB)) Com.cskip)
+                (Com.meas CB (Com.embedU (BaseUCom.X Q)) Com.cskip)) := by
   set KA : Ket :=
     (Ket.smul (SExpr.cos (SExpr.var "theta"))
         (.w (.ketConst false (.one .q (.var "q0"))))).add
     (Ket.smul (SExpr.mul (SExpr.omega (.var "phaseNum") (.var "phaseDen"))
                 (SExpr.sin (.var "theta")))
         (.w (.ketConst true (.one .q (.var "q0"))))) with hKA
+  -- ★ THE ONE PLACE THE NEW `requires` CONJUNCT IS SPENT.  It used to be the hypothesis `Q ≠ 0`.
+  have hQne : Q ≠ CB := by omega
   have hw : Band.wires de fuel c (Band.one Space.q (SExpr.var "q0")) = [Q] := by
     simp [Band.wires, hQ]
-  -- BOTH basis legs read `false` at wire `0`: `ketConst` writes only its own band, and that band
-  -- is `[Q]` with `Q ≠ 0`.
+  -- BOTH basis legs read `false` at the record wire `CB`: `ketConst` writes only its own band, and
+  -- that band is `[Q]` with `Q ≠ CB`.
   have hb : ∀ bit : Bool,
       basisOf de fuel c (Writer.ketConst bit (Band.one Space.q (SExpr.var "q0")))
-        (fun _ => false) 0 = false := by
+        (fun _ => false) CB = false := by
     intro bit
-    simp [basisOf, hw, setAt, Ne.symm hQ0]
-  have hv : BaseUCom.proj 0 dim false * Ket.toVec de fuel c dim KA
+    simp [basisOf, hw, setAt, Ne.symm hQne]
+  have hv : BaseUCom.proj CB dim false * Ket.toVec de fuel c dim KA
       = Ket.toVec de fuel c dim KA := by
     rw [hKA, toVec_add, toVec_smul, toVec_smul,
       toVec_of_isBasis _ _ _ _ _ rfl, toVec_of_isBasis _ _ _ _ _ rfl,
       Matrix.mul_add, Matrix.mul_smul, Matrix.mul_smul,
-      proj_false_on_f_to_vec dim 0 (by omega) _,
-      proj_false_on_f_to_vec dim 0 (by omega) _,
+      proj_false_on_f_to_vec dim CB (by omega) _,
+      proj_false_on_f_to_vec dim CB (by omega) _,
       hb false, hb true]
     simp
-  have hz : ZeroAt dim 0 (Ket.toVec de fuel c dim KA * (Ket.toVec de fuel c dim KA)ᴴ) := by
-    show BaseUCom.proj 0 dim false * _ = _
+  have hz : ZeroAt dim CB (Ket.toVec de fuel c dim KA * (Ket.toVec de fuel c dim KA)ᴴ) := by
+    show BaseUCom.proj CB dim false * _ = _
     rw [← Matrix.mul_assoc, hv]
   unfold specTriple
   rw [mz_binders]
@@ -1989,20 +2015,25 @@ theorem mz_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim Q : Nat)
   intro q hq
   have hqQ : q = Q := by simpa using hq
   subst hqQ
-  exact zeroAt_mzInto_cell dim q 0 hQ0 _ hz
+  exact zeroAt_mzInto_cell dim q CB hQne _ hz
 
-/-- ⚠⚠ **THE ANTI-VACUITY WITNESS**, at `q0 = 1`, `dim = 2` — and the lowering is SUPPLIED by
-    `mz_lower` rather than assumed, so the row is a theorem about the circuit the file really
+/-- ⚠⚠ **THE ANTI-VACUITY WITNESS**, at `q0 = 1`, `cb = 2`, `dim = 4` — and the lowering is SUPPLIED
+    by `mz_lower` rather than assumed, so the row is a theorem about the circuit the file really
     parses to, not about a hand-built `Com`.
 
-    ⚠ `q0 = 1`, not `0`: at `q0 = 0` the record slot IS the measured qubit and the gadget
-    degenerates to measure-and-reset — see this section's header. -/
+    ⚠ **NOT SAMPLED AT A DEGENERATE POINT.**  `q0 = 1` rather than `0`, so the measured wire is not
+    the ambient `0`; `cb = 2 ≠ q0`, so the record slot is a genuinely different wire and the `cif`
+    can fire; and `dim = 4 > cb + 1`, so the projector is not at the last wire.  ★ Before
+    2026-08-24 the second of these had to be argued in prose because the slot was pinned to `0`;
+    it is now a conjunct of `requires` and `mz_correct` demands it. -/
 theorem mz_row_is_satisfiable (de : DefEnv) (fuel : Nat) :
-    ∃ C : BaseCom 2,
-      (FormalRV.QParam.elabAt primerGadgets [] 8 [("q0",1)]
-          (Circ.call "mz" [GExpr.var "q0"] MapExpr.idM)).toBaseCom [] 2 [("q0",1)] 0 = some C
-      ∧ specTriple mzReq de fuel { vars := [("q0", ((1 : Nat) : ℂ))] } 2 C := by
-  refine ⟨_, mz_lower 2 1 0, mz_correct de fuel _ 2 1 ?_ (by omega) (by omega)⟩
+    ∃ C : BaseCom 4,
+      (FormalRV.QParam.elabAt primerGadgets [] 8 [("q0",1),("cb",2)]
+          (Circ.call "mz" [GExpr.var "q0", GExpr.var "cb"] MapExpr.idM)).toBaseCom
+            [] 4 [("q0",1),("cb",2)] 0 = some C
+      ∧ specTriple mzReq de fuel
+          { vars := [("q0", ((1 : Nat) : ℂ)), ("cb", ((2 : Nat) : ℂ))] } 4 C := by
+  refine ⟨_, mz_lower 4 1 2 0, mz_correct de fuel _ 4 1 2 ?_ (by omega) (by omega)⟩
   rw [valN_var _ _ _ _ (1 : Nat) (by simp [Ctx.lookupVar])]
   simp [toN, toI]
 
