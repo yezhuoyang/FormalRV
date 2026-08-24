@@ -362,13 +362,34 @@ on disk is written after `compileGates.synthesise.injectT` and is full of `frame
 the PPM layer".  The measurement-driven, frame-carrying object that makes PPM *PPM* is not modelled
 here at all.
 
-★ WHAT WOULD ACTUALLY CLOSE IT, and it is the work `.recycle_design/validate_ppm_clifford_and_magic.py`
-has already de-risked: interpret `measP` as the projective joint-Pauli measurement
-(`PPMDenote.pauliProj`, with `pauliProj_resolution` giving Σ = 1), `frameP` as the Pauli it is, and
-`frameC`/`prepMagic` in the CHANNEL column (`GadgetChannel.tChannel`,
-`tGadget_outcome1_correction_bridge`) — then prove THOSE against the circuit, rather than defining
-them to agree. ⚠ Defining a model to match and then proving it matches is not evidence; the four
-theorems below exist so that cannot be claimed of this file. -/
+## ⚠⚠⚠ AND `toBaseComP` ITSELF IS THE DEEPER MISTAKE — IT IS A SECOND RAIL
+
+Writing a parallel lowering that MIRRORS `Circ.toBaseCom` breaks this repo's own standing rule
+(one canonical path, no second rail) — and it is precisely WHY §2 is thin: a mirror agrees with
+its original by construction, so the agreement theorem carries almost no physics.
+
+★ **`BaseCom` NEEDS NO EXTENSION.**  `Com` has exactly four constructors — `cskip`, `useq`,
+`embedU`, `meas` — and every PPM leaf fits:
+
+| leaf | as `BaseCom`, no new constructor |
+|---|---|
+| `frameP P` | `embedU` of the Pauli product itself.  ⚠ Semantically the frame IS applied; deferring it is an implementation choice that does not change the channel. |
+| `frameC r` | `embedU` of the S-type Clifford (CNOT ladder ∘ `Rz` ∘ CNOT ladder for a product axis) |
+| `measP P dst` | conjugate by a Clifford `V` with `V P V† = Z_q`, then `Com.meas q (embedU (X dst)) cskip`, then conjugate back — the record-wire trick `Circ.toBaseCom`'s own `measure` arm already uses |
+| `prepMagic .tState a` | `embedU (H a ⨾ T a)`, under the STATED precondition that `a` starts in `\|0⟩` |
+
+⇒ **THE RIGHT SHAPE IS TO EXTEND `Circ.toBaseCom`'s DOMAIN, NOT TO ADD A SECOND FUNCTION.**  The
+leaf interpretations above are the PHYSICS — a joint measurement really is a conjugated single-wire
+one, a frame really is its Pauli — so an agreement theorem stated against them has content, unlike
+one stated against a copy.
+
+★ AND EACH IS ALREADY NUMERICALLY DE-RISKED by `.recycle_design/validate_ppm_clifford_and_magic.py`
+(H 4 branches, CNOT 8, T-injection 4 with Born = 1, `lowerRotN`'s π/4 block 32/32), with the
+channel column's own machinery — `PPMDenote.pauliProj` + `pauliProj_resolution` (Σ = 1),
+`GadgetChannel.tChannel`, `tGadget_outcome1_correction_bridge` — as the Lean-side reference.
+
+⚠ Defining a model to match and then proving it matches is not evidence; the four theorems below
+exist so that cannot be claimed of this file. -/
 
 theorem model_refuses_frameP :
     toBaseComP [] 4 (.frameP [⟨.lit 0, FormalRV.PPM.Prog.PKind.x, PReg.q⟩]) [] 0 = none := rfl
