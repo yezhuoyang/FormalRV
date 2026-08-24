@@ -436,7 +436,7 @@ gadget mz(q0):
   when c[0]:
     frame X q[q0]
 
-gadget gadgetPaper(d, a, n):
+gadget gadgetPaper(d, a, n, cb):
   for 0 <= i < n:
     prepare |Y+> -> anc[0]
     measure Z q[d+i] X q[a] Z anc[0] -> m[0]
@@ -482,8 +482,8 @@ gadget gadgetPaper(d, a, n):
     frame Z q[a]
   when m[1]:
     frame Z q[a]
-  measure Z q[a] -> c[0]
-  when c[0]:
+  measure Z q[a] -> c[cb]
+  when c[cb]:
     for 0 <= i < n:
       frame Z q[d+i]
     frame X q[a]
@@ -600,6 +600,9 @@ spec gadgetPaper:
   requires   (∀ i < n . d + i ≠ a)
   ∧  (∀ i < n . d + i < dim)
   ∧  a < dim
+  ∧  cb + 1 ≤ dim
+  ∧  (∀ i < n . d + i < cb)
+  ∧  a < cb
   assumes    {{ Σ x < 2^n . α(x) * ( |x⟩_q[d,d+n) ⊗ |0⟩_q[a] ) }}
   ensures    {{ Σ x < 2^n . α(x) * ( |x⟩_q[d,d+n) ⊗ |0⟩_q[a] ) }}
   outcomes   none
