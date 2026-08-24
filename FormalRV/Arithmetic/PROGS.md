@@ -133,13 +133,28 @@ stated at `F + k` and absorbs the offset — **but this chain cannot be**:
 each fuel (a bridge at 20, `mmStep` at 21, `mmConstGate` at 23, …) would work and is the wrong
 shape — it multiplies lemmas by call depth.
 
-★ **THE RIGHT FIX IS ONE RAIL LEMMA THAT DOES NOT EXIST YET**: `elabAt` is STABLE once the fuel
-suffices — extra fuel changes nothing after everything inlinable has been inlined. Something of the
-form *"if `elabAt f c` is call-free then `elabAt (f+n) c = elabAt f c`"*. Grepped for
-(`elab_mono` / `fuel_mono` / `elabAt_stable`): **nothing on the rail, nothing in `QParam/`,
-nothing in `Descent/`.** With it, every lowering could be stated at its MINIMAL fuel and lifted to
-whatever a caller needs, and the numeral-vs-`F+k` distinction would stop mattering at call sites.
-That is the next rail capability this port wants, and it is worth more than the remaining rows.
+★ **THE RIGHT FIX IS ONE RAIL LEMMA THAT DOES NOT EXIST YET** — `elabAt` fuel stability. Grepped
+for it (`elab_mono` / `fuel_mono` / `elabAt_stable`) across the rail, `QParam/` and `Descent/`:
+**nothing.** With it, every lowering could be stated at its MINIMAL fuel and lifted to whatever a
+caller needs, and the numeral-vs-`F+k` distinction would stop mattering at call sites.
+
+⚠⚠ **BUT THE OBVIOUS STATEMENT OF IT IS FALSE, AND I WROTE IT DOWN BEFORE CHECKING.** I first
+proposed *"if `elabAt f c` is call-free then `elabAt (f+n) c = elabAt f c`"*. `Elab.lean:101` is
+
+```
+theorem elab_fuel_zero (c : Circ) : elabAt genv aenv 0 env c = c := rfl
+```
+
+— **at zero fuel elaboration is the IDENTITY**, not a failure. So take `c = .X q` and `f = 0`:
+`elabAt 0 c = .X q`, which IS call-free, yet `elabAt 1 c = .X (.lit (q.eval env))` ≠ `.X q`.
+Call-freedom is not enough, because elaboration also LITERALISES indices.
+
+★ **THE CORRECT STATEMENT IS A FIXED-POINT ONE**: *if `elabAt f env c = c` then
+`elabAt g env c = c` for every `g`* — i.e. once a term is its own elaboration (call-free **and**
+every index already a `.lit`), no amount of fuel moves it. A lowering then lifts by
+`elabAt (f+n) c₀ = elabAt n (elabAt f c₀) = elabAt f c₀`, which needs a companion COMPOSITION law
+(`elabAt` of an `elabAt`). Both are worth more than the remaining rows here; neither is attempted
+in this session, and the `f = 0` counterexample above is why the first shape must not be used.
 
 ⚠ `x ≠ y` in `mmQubitSwap` is LOAD-BEARING: at `x = y` the three CNOTs are self-loops and the gate
 is not a swap at all — the same `CX(q,q)` degeneracy `gidLast` had at `i = 0`. And the loop's
