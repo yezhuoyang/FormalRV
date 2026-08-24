@@ -222,6 +222,7 @@ import FormalRV.QParamSpec.CorpusArithGidney
 -- lowered.  Both legacy families have the UNIFORM ascending recursion, so each bridge to
 -- `CorpusRail` §12b′'s `ascGate` is an induction whose step is `rfl`.
 import FormalRV.QParamSpec.CorpusArithModularAdder
+import FormalRV.QParamSpec.CorpusArithModMult
 import FormalRV.QParamSpec.Corpus.Grover.Proof
 import FormalRV.QParamSpec.MeasAdderGadgets
 -- ★★★★★★ ADDED 2026-08-21.  LOOKUP'S `resource` COLUMN, AS A PARSE.  The lane's `.prog` carried
