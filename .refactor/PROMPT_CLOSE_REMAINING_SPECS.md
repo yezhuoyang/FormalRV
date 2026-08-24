@@ -7,6 +7,164 @@ python scripts/survey_basis_rows.py          # the ONLY number you may quote
 python scripts/check_record_slot_disjoint.py # measuring blocks whose spec cannot be true
 ```
 
+---
+
+# §0. CORRECTIONS OF 2026-08-24 (pm) — **THIS SECTION SUPERSEDES §1 AND §4 BELOW**
+
+Both ledger scripts were **broken in scope**, and the bucket table below was **wrong in three
+places**. Everything in this section is either a compiled `#eval`/`rfl` against a clean
+3724-job build, or a citation to source; nothing here is argued from prose. What did NOT compile
+is labelled as such.
+
+## §0.1 Both ledgers were lying, in opposite directions — FIXED, `d6a3212a` + `63a53da7`
+
+* `check_record_slot_disjoint.py` globbed `Corpus/*/*.prog`. The paper lanes moved to
+  `FormalRV/Audit/<Paper>/` and the guard **silently stopped scanning them**: measuring units
+  `42 → 10`, refusals `10 → 1`, **exit code 1 in both cases**. §5's "10 real refusals" had
+  vanished from the output. Now walks `FormalRV/` + `Exercise/` whole.
+  ⚠ The script already said *"GLOB, never a hand-written file list"*. **A glob rooted at one
+  subtree is a hardcoded path with extra steps.**
+  ⚠ §5's composition was also wrong: the 10 are **not** all in GE2021/Gidney2025 (that is 8).
+  The others are `cxExpMeasure` (`80_CainXu2026`, never guarded) and `measurePhase` (`50_Shor`).
+* `survey_basis_rows.py` printed *"OPEN basis rows"* only, and basis has been 34/34 since the
+  morning — so that cell read `-` on every line while 13 rows were open. It now names them.
+
+## §0.2 ★★★★ **SEVEN OF THE 13 OPEN ROWS CANNOT BE *STATED*** — this re-prices §4b
+
+`specTriple <Req> …` needs a `Req`, i.e. a `qparmspec_def`. Seven open blocks have none anywhere
+in the tree (`grep 'for "<block>"'` → 0; my first grep said `groverIterate` was bound and that was
+a **`qppm_spec_def` from a `.qppm`**, a different rail). Two grades, very different cost:
+
+| grade | rows | cost |
+|---|---|---|
+| lane bound, block lacks its `Req` line | `groverStep`, `groverIterate`, `groverProgram`, `gadgetPaper` | ONE line each — **and all four `qparmspec_def`s ELABORATE (compiled)** |
+| **no binder file for the lane at all** | `lookup`, `unaryQROMCoh`, `unaryQROMSegCoh` | a whole `Corpus/Lookup/Proof.lean` is owed |
+
+`40_Lookup.prog` is the one corpus `.prog` with no `qparmspec_defs` table; `Corpus/Lookup/` has
+no `Proof.lean`.
+
+⇒ **§4b's "one arm unblocks FOUR rows" is wrong. It unblocks ONE statable row (`gadgetPaper`).**
+⇒ ⚠ **AND IT UNDERMINES §4b's CITED REFUTATION.** `lookup` is recorded as "genuinely refuted (a
+compiled `¬ specTriple`)". With no `qparmspec_def` for it, any such proof is necessarily over a
+HAND-BUILT sibling env (`LookupParsed.lean` uses `lookupGenv`) — so by this file's own rule 5 it
+is **not about the corpus**. Do not cite it as settled until the lane exists.
+
+## §0.3 The bucket table, CORRECTED — by `Assertion.asWriter`, compiled
+
+`specTriple` dispatches on `Assertion.asWriter ensures`: `some w` → band STABILISATION (a
+measurement on unnamed wires is harmless); `none` → full `dim`-wire RANK-ONE density equality.
+That single `#eval` decides bucket B membership. Measured:
+
+| row | `binders` | `asWriter ensures` | arm | measures? | bucket |
+|---|---|---|---|---|---|
+| `groverStep` | `[("α",none)]` | **none** | equality | no | **A** |
+| `groverIterate` | `[("α",none)]` | **none** | equality | no | **A** |
+| `groverProgram` | `[]` | **some** | **stabilisation** | yes | **A** |
+| `gadgetPaper` | `[("α",none)]` | **none** | equality | **yes** | **B** |
+
+★ `groverProgram` was listed as bucket A on a guess; it IS A, and now for a compiled reason —
+its `ensures` is the bare writer `|0⟩_q[0,rec+n)`, so the stabilisation arm ignores the record
+band. ★ `groverStep`/`groverIterate` sit on the *equality* arm but never measure, so it is sound
+for them — **and an equality composes by transitivity**, which is the proof route.
+
+## §0.4 ★★★ THE GROVER LANE'S GATING FACT IS SETTLED — the olean holds the FIXED `l1Update`
+
+`prog-edit-does-not-invalidate-the-olean` made §4a's repair unverified. `#eval` on **`grDefs`**,
+the exact constant the proved rows are stated over, printed:
+
+```
+(SExpr.appFun "grvMark" [s, α] x).sub
+  (((lit 2).mul (sum "y" (2^n) (appFun "grvMark" [s, α] y))).div (2^n))
+```
+
+That is the written-out form of `e4bb41dc`. **No stale-olean problem; the lane is safe to prove.**
+
+## §0.5 ⚠ `groverStep` and `groverIterate` are **NOT** "field-for-field equal"
+
+Compiled: `pStepReq.assumes/.ensures/.requires/.binders = pIterReq.…` all four `rfl` **PASS**.
+But `pStepReq = pIterReq` **FAILS** — *"not definitionally equal"*. Some other field differs (the
+`name`, at minimum). So do **not** state the transfer as block equality.
+The right statement is at the obligation level, because `specTriple` reads only
+`binders`/`assumes`/`ensures`:
+
+```lean
+theorem specTriple_step_iff_iter … : specTriple pStepReq … C = specTriple pIterReq … C := rfl
+```
+
+⚠ **THAT ONE IS NOT YET COMPILED** — a concurrent session's `Parser.lean` edit destroyed the
+oleans mid-probe (see §0.8). It is the first thing to run next session.
+
+## §0.6 `gadgetPaper` is CLEAN bucket B — and `Rz(q,0)` is `Z`, not the identity
+
+`Parser.lean:1272` parses `Z(q)` as literally `Circ.Rz q (.lit 0)`; the proved `rzLadder` row
+fixes the convention (`n` × `Rz(q0,j)` ⟶ `ω(-n, 2^(j+1))`; at `j=0` that is `-1`). So
+`when c[cb]: Rz(d+i,0)` is a **Z-mask on every data qubit, and it is load-bearing**:
+
+* after the CX fan-in `a` holds the parity `p(x)`; after `H(a)`, `Σ_x α(x)|x⟩(|0⟩+(-1)^{p(x)}|1⟩)/√2`
+* outcome `m` ⟶ `Σ_x α(x)(-1)^{m·p(x)}|x⟩|m⟩_a`
+* on `m=1` the Z-mask contributes a second `(-1)^{p(x)}`, cancelling it; `X(a)` resets `a`
+
+Both branches return `Σ_x α(x)|x⟩⊗|0⟩_a`. **The spec is TRUE on the data band and the ancilla.**
+Only the record wire `cb` carries the 50/50 mixture the `ensures` grammar cannot name. So
+`gadgetPaper` has exactly one defect (the missing marginal arm) and no second one — and anyone
+who "simplifies" `Rz(d+i,0)` to a no-op **breaks the `m=1` branch**.
+
+## §0.7 `shor` does NOT inherit `measurePhase`'s slot defect — the mechanism, at source
+
+`resolveRecArgs` → `Circ.rebaseRecArgs` (`Parser.lean:2396`) rewrites `.call` args **only in
+PROGRAM bodies** ("⚠ Gadget bodies are NOT touched: a gadget's base is its own `cb` parameter"),
+and `.lit 0` is special-cased to the program's declared `q:` width **exactly**. The argument
+position comes from `recBaseRoundL`, which extracts the record-base **variable name** from the
+slot expressions (`c[cb+i]` ⟶ `cb`) and finds *that name's* index in `d.params`.
+⇒ for `measurePhase(n, base, rec, cb)` the index is **3, not 1** — the two literal zeros in
+`shor`'s `measurePhase(m, 0, rec, 0)` cannot be confused. `cb` becomes `rec + m`, putting records
+at `rec+m … rec+2m`, which is exactly what `shor`'s `requires rec + m + m ≤ dim` accommodates.
+**The gadget row's own `cb` is un-rebased and unconstrained — that is where the defect lives, and
+the missing conjunct is `rec + n ≤ cb`** (the same shape as `mz`'s `q0 + 1 ≤ cb`).
+
+## §0.8 ⚠⚠ ENVIRONMENT: THE TREE WAS NOT QUIESCENT, AND THE PARSER ITSELF WAS MOVING
+
+Another session committed **4 times** under this one and left `FormalRV/QParamSpec/Parser.lean`
+**modified and rebuilding** — the module that parses every `.prog`. Oleans were deleted mid-probe
+**four separate times** (`QParamSpec.DJ`, `Corpus.Rail`, `GroverBandSpan`, `QParamSpec.Parser`).
+Each looked exactly like a real failure (`object file … does not exist`) and none was.
+★ It also **moved the CainXu2026 lane out from under a build**: `Corpus/CainXu2026/Proof.lean`
+no longer exists (untracked, so `git status` shows no deletion); it is now
+`FormalRV/Audit/CainXu2026/ProgramProof.lean`. A `lake build` naming the old path fails with
+`no such file or directory` — **not a broken proof.**
+⇒ **Before trusting ANY "does not compile" this session or next, re-run it against a settled
+build.** Clean baseline for the five in-scope lanes: `LAKE_EXIT=0`, 0 errors, 3724 jobs.
+⇒ **`lake … | tail` still masks the exit code** — a background task reported "exit code 0" for a
+build whose `LAKE_EXIT` was `1`. Capture `${PIPESTATUS[0]}` and read *that*.
+
+## §0.9 Both remaining bucket-A chains are DEFINITIONALLY the composition (source-verified)
+
+* **MeasAdder.** `vAll(j,x) = vMFirst(vRevSeg(j,j, vMLast(j+1, vCas(j+2, vLast(j+1, vFwd(j,x))))))`.
+  At `j = n-2` that is *exactly* the composite of the three sub-gadget `ensures` in
+  `gidneyAddMeasured`'s body. And `gidneyMeasReverse`'s loop `gidneyMeasInteriorRev(n-2-k, cb+1+k)`
+  walks `n-2, n-3, …, 1`, which is precisely `vRevSeg(m+1,j,x) = vMInt(j-m, vRevSeg(m,j,x))`.
+  Its three sub-rows are already proved. ⚠ One real obligation: `finalCxCascade` is declared
+  `q: 3*n-1` with binder `∀ x < 2^(3*n-1)`, but is used inside a `3*n`-wide chain — the widening
+  is true (`vCas` touches only wires `< 3n-1`) but is not free.
+* **Grover.** `grvNegDiffuse(n, β)(x) = β(x) − 2(Σ_y β(y))/2^n`; at `β = grvMark(s,α)` that is
+  `l1Update(n,s,α)(x)` character for character. So `groverOracle ⨾ groverDiffusion` IS the step.
+
+## §0.10 ★ The `∀α` binder is NOT an expressibility trap
+
+`QParamAst.lean:222` — `underBinders`' amplitude arm is
+`| (a, none) :: bs, c, k => ∀ g : ℕ → ℂ, underBinders … { c with amps := (a,g) :: c.amps } k`.
+It quantifies over an **arbitrary Lean function**, not an `SExpr`. So instantiating
+`groverDiffusion_correct`'s `∀α` at the derived family `grvMark(s,α)` is directly available. The
+`SExpr`-level failure that caused §4a's defect **does not recur at the proof level**.
+
+## §0.11 The two "claimed by no block" `_correct` theorems are benign
+
+`condAdd_shape_correct` and `revSwap_shape_correct` (`Corpus/Shor/Proof.lean`) both take
+`b : SpecBlock` **abstractly**, with hypotheses pinning its fields, and have 4 call sites each.
+They are the parametric-shape-driver case the survey warns is "fine". No action.
+
+---
+
 **State at 2026-08-24: `50` rows proved** — 34 basis + 16 phase/measuring.
 
 ⚠ **THE DENOMINATOR IS NOT STABLE, SO QUOTE THE SURVEY, NEVER A REMEMBERED NUMBER.** It read
