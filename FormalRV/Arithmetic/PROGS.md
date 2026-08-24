@@ -44,8 +44,45 @@ which is imported by `FormalRV/QParamSpec.lean` — so it is built, not green-an
 | `ccPrepareConstRead` | `ccPrep_correct` / `ccPrep_meets_its_spec` | `CorpusRail` §12c + `cuccaro_prepareConstRead_at_read` |
 | `gidFinalCxCascade` | `gidFinalCx_correct` / `gidFinalCx_meets_its_spec` | `CorpusRail` §12c + `gidney_final_cx_cascade_applyNat` / `_target_action` / `_preserves_read` |
 | `gidAdder` | `gidAdder_correct` / `gidAdder_meets_its_spec` | `CorpusRail` §12c + **`gidney_adder_correct_full`** + `gidney_target_val_testBit` |
+| `maModAddConst` | `maModAddConst_correct` / `_meets_its_spec` | `CorpusRail` §12c + **§11b** + **`modAddConstGate_state_eq`** |
 
-(the Gidney row lives in [`../QParamSpec/CorpusArithGidney.lean`](../QParamSpec/CorpusArithGidney.lean))
+(the Gidney row lives in [`../QParamSpec/CorpusArithGidney.lean`](../QParamSpec/CorpusArithGidney.lean),
+the modular one in [`../QParamSpec/CorpusArithModularAdder.lean`](../QParamSpec/CorpusArithModularAdder.lean))
+
+### `ModularAdder/gidney_modadd.prog` — LOWERED AND BRIDGED, beyond the proved row
+
+Every gadget in the file is pinned to its legacy `Gate` and its action, even where no `spec` is
+written.  A lowering says *the parse IS this gate*; an `_applyNat` says *and it DOES what the
+legacy gate does*.
+
+| gadget | lowering | action bridge → legacy (`ModularAdder/Gidney/Def.lean`) |
+|---|---|---|
+| `maPrepConst` | `maPrepConst_lower_G` | `prepareConstRead_eq_ascGate` (:240) |
+| `maPrepMasked` | `maPrepMasked_lower_G` | `prepareMaskedConstRead_eq_ascGate` (:200) |
+| `maAddConst` | `maAddConst_lower` | `maAddConstG_applyNat` → `addConstGate` (:251) |
+| `maSubConst` | `maSubConst_lower` | `maSubConstG_applyNat` → `subConstGate` (:259) |
+| `maCondAdd` | `maCondAdd_lower` | `maCondAddG_applyNat` → `conditionalAddConstGate` |
+| `maCopyFlag` | `maCopyFlag_lower` | `maCopyFlagG_eq` → `copyTargetHighBitToFlag` (:278), an `rfl` |
+| `maModAddDirty` | `maModAddDirty_lower` | `maModAddDirtyG_applyNat` → `modAddConstGate_dirtyFlag` (:289) |
+| `maFlagUncompute` | `maFlagUncompute_lower` | `maFlagUncomputeG_applyNat` → `flagUncomputeGate` (:300) |
+| `maModAddConst` | `maModAddConst_lower` | `maModAddConstG_applyNat` → `modAddConstGate` (:309) |
+| `maCtrlModAddConst` | `maCtrlModAddConst_lower` | `maCtrlModAddConstG_applyNat` → `controlledModAddConstGate` (:343) |
+
+⚠ **`maCtrlModAddConst` IS LOWERED BUT ITS ROW IS NOT STATED.**  The spec has FIVE bands and TWO
+binders, and its control band is `ketE (.var "d")` — a *variable* value — so the encoding is not
+plain `adder_input_F` and §11's bridge does not cover it as written.  A genuine gap, not assembly.
+
+### ⚠⚠ TWO REUSE BOUNDARIES FOUND HERE, both easy to get wrong
+
+1. **`WellTyped` DOES NOT TRANSFER FROM THE LEGACY.**  `Correctness.lean:41` proves
+   `Gate.WellTyped … (modAddConstGate bits N c)`, which looks like exactly the needed fact.  It is
+   not: `WellTyped` is about the **tree**, and the parse equals the legacy gate only at the
+   **action** level (`gidAdderG` re-associates the adder and is uniform at 0/1).  **Reuse stops
+   precisely where term-equality stops.**  §9 builds the chain for the parsed tree instead.
+2. **`maModAddConst_basisOf` IS NOT `gidAdder_basisOf`.**  That row writes `ketE (.var "a")` on the
+   read band; this one writes `ketConst false`, because the modular adder starts from a ZEROED read
+   register — and `basisOf` sends those down different arms (`foldl setAt` vs `writeBits`), so they
+   are not definitionally equal despite both denoting all-zero.
 
 ⚠⚠ **A STRUCTURAL FINDING FROM THE LEGACY RECURSIONS, and it decides the order of the remaining
 Gidney work.**  `gidney_final_cx_cascade` has the UNIFORM recursion `| 0 => I | n+1 => seq (c n) (cell n)`,
