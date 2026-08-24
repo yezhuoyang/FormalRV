@@ -47,15 +47,26 @@ history rather than a live defect.
   arrow that `Circ.toBaseCom` then lowers. See §4 step 3 for the leaf dictionary, the measured
   refusal census (199/227 units translate) and what is still missing.
 
-⇒ **START AT §4 STEP 4 — the agreement theorem and the corpus proof.** §2 (the semantics design)
+⇒ **START AT STEP 3b — SLOT FRESHENING — NOT AT THE AGREEMENT THEOREM.** §2 (the semantics design)
 is unchanged and still correct; §2(b)'s leaf table now needs a fifth row,
 `prepMagic .yState a ↦ H a ⨾ S a`, and the `frameC` row is dead in practice since nothing emits
 one any more.
 
-⚠⚠ THE ONE THING TO CARRY INTO STEP 4: the arrow is validated LEAF BY LEAF, and that is not the
-same as the composite being right. Nothing yet proves that the measurement gadget `injectT` emits
-for an `H` acts as `H` on the data wires — that is the H-teleportation identity, and it is the
-first real theorem this rail can now state.
+**3b. Thread `alloc`'s discipline through `toCirc`** — a fresh-slot counter plus a `cmap` from
+`CSite` to allocated record wire, exactly as `Descent/CoherentPPM.lean`'s `alloc` already does for
+the ground rail. Until this exists, `toCircChecked` refuses 213 of 227 units and no agreement
+theorem over the corpus can be stated, let alone proved.
+⚠ **LOOPS ARE THE HARD PART, and they are the whole job.** `toCirc` KEEPS a `forRange` rather than
+unrolling it, so every trip needs a DISTINCT slot — the index must be an expression in the binder,
+`base + (v - lo)*width + j`. A loop body whose slot ignores its binder is exactly
+`Parser.Err.recOriginLoopInvariant`, which `checkFile` already refuses on the `c` register and
+nothing checks on `m`. ★ Adding that `Err` for the `m` register is probably the right first move:
+it makes the emitter refuse what the semantics cannot represent.
+
+**4. Then the agreement theorem.** ⚠⚠ THE ONE THING TO CARRY INTO IT: the arrow is validated LEAF
+BY LEAF, and that is not the same as the composite being right. Nothing yet proves that the
+measurement gadget `injectT` emits for an `H` acts as `H` on the data wires — that is the
+H-teleportation identity, and it is the first real theorem this rail can state once 3b lands.
 
 ---
 
@@ -237,12 +248,17 @@ stale-olean memory first.
    * ⚠ `Circ` has **no Z, Y, S or T gate**, and `Rz q k`'s angle is always NEGATIVE. `Z ≐ Rz 0`,
      `S ≐ Rz 0 ; Rz 1`, `T ≐ Rz 2 ; Rz 0 ; Rz 1`, `Y ≐ Z ; X` — all up to global phase.
    * **REFUSAL CENSUS, measured over all 227 units** (`scripts/CheckPPMToCircCoverage.lean`):
-     `rot 0`, `frameC 0`, `cczState 0`, `ppmRot 13`, `call 316`. **199/227 units translate** once
-     `inlineCalls` resolves calls (93 without). `call` is structural — `toBaseCom` refuses one too;
-     `ppmRot` is PHYSICAL and must stay refused (no exact Clifford+T form exists).
-   * ⚠ What remains unproved is the **agreement theorem itself**. The arrow exists and is
-     validated leaf-by-leaf; nothing yet says `toCirc (injectT (compileGates (toPPMSymN c)))`
-     agrees with `c` as a channel on the data wires. That is step 4's real content.
+     `rot 0`, `frameC 0`, `cczState 0`, `ppmRot 13`, `call 316`. `call` is structural — `toBaseCom`
+     refuses one too; `ppmRot` is PHYSICAL and must stay refused (no exact Clifford+T form exists).
+   * ⚠⚠⚠ **199/227 units translate SYNTACTICALLY; only 14/227 translate SOUNDLY** (`da9b801d`).
+     `recOf` sends `m[k]` to the FIXED wire `mBase + k`, and `Circ.toBaseCom` writes a record as an
+     XOR into a slot presumed `|0⟩` — its own docstring says a slot must be written at most once.
+     The corpus writes **1428 `m` slots into 30 distinct ones** (`10_DJ` ×27, `20_Grover` ×161).
+     ★ NEITHER the corpus NOR the parametric layer is at fault: `alloc` gives every measurement a
+     FRESH ground slot and `cmap` resolves a `.cond` to the most recent binding, so the *name* is
+     reused and the *storage* is not. **`alloc` freshens; `toCirc` does not.** `toCircChecked`
+     refuses rather than lying. ⚠ I first reported 199 as if it were correctness — do not repeat
+     that; the census now prints both columns.
 4. **Then prove the corpus.** Start with DJ (magic-free: `dj_program_prepares_no_magic`), then
    Grover, then GE2021/Gidney.
    ⚠ **THE CEILING IS 128, NOT 217**: only 128 units have BOTH an `assumes` and an `ensures`, and
