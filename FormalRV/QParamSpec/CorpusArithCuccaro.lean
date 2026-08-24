@@ -653,4 +653,75 @@ theorem cuccaro_maj_chain_inv_eq_downGate : ∀ (n B : Nat),
       -- and cell 0 of the map at base `B` is the legacy's own head, `B + 2*0 = B`
       simp [ccMajInvCellG]
 
+/-- the `ccMAJinv` CELL, lowered.  ⚠ Note the two `CX`s share the CONTROL `cw = a+2` and differ in
+    TARGET (`a`, then `a+1`) — `cuccaro_MAJ_inv a b c = seq (CCX a b c) (seq (CX c a) (CX c b))`
+    (`CuccaroSQIRStyle.lean:54`).  Getting that pair the wrong way round would still typecheck. -/
+theorem ccMajInvCell_lower (dim a F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt ccGadgets [] (F+4) env
+        (Circ.call "ccMAJinv" (litTriple a) MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (gateCom dim (cuccaro_MAJ_inv a (a+1) (a+2))) := by
+  have h : (FormalRV.QParam.elabAt ccGadgets [] (F+4) env
+      (Circ.call "ccMAJinv" (litTriple a) MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (Com.useq (Com.embedU (BaseUCom.CCX (0+a) (0+(a+1)) (0+(a+2))))
+               (Com.useq (Com.embedU (BaseUCom.CNOT (0+(a+2)) (0+a)))
+                 (Com.embedU (BaseUCom.CNOT (0+(a+2)) (0+(a+1)))))) := rfl
+  rw [h]
+  simp only [Nat.zero_add]
+  rfl
+
+/-- the DESCENDING loop, lowered — §12b `toBaseCom_downFrom_gate` plus §12b‴'s shape bridge. -/
+theorem ccMajChainInv_unroll_lower (dim N B F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.unrollDown
+        (fun k => FormalRV.QParam.elabAt ccGadgets [] (F+4) (("k", k) :: env)
+          (Circ.call "ccMAJinv" (litTriple (B + 2*k)) MapExpr.idM)) N).toBaseCom [] dim venv 0
+      = some (gateCom dim (cuccaro_maj_chain_inv N B)) := by
+  show (FormalRV.QParam.downFrom _ Circ.skip N).toBaseCom [] dim venv 0 = _
+  rw [toBaseCom_downFrom_gate [] venv 0 _ (ccMajInvCellG B)
+        (fun k => ccMajInvCell_lower dim (B + 2*k) F _ venv) N Circ.skip Gate.I rfl,
+      cuccaro_maj_chain_inv_eq_downGate N B]
+
+/-- ★★★★★★ **THE PARSE OF `ccMajChainInv` IS `cuccaro_maj_chain_inv`.** -/
+theorem ccMajChainInv_lower_G (dim N B F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt ccGadgets [] (F+8) env
+        (Circ.call "ccMajChainInv" [GExpr.lit N, GExpr.lit B] MapExpr.idM)).toBaseCom
+          [] dim venv 0
+      = some (gateCom dim (cuccaro_maj_chain_inv N B)) :=
+  ccMajChainInv_unroll_lower dim N B (F+2) env venv
+
+/-! ## §M5 `ccCompareConst` — four statements, and NO legacy composite to pin to
+
+⚠ THERE IS NO `cuccaro_compareConstGate` IN THE PRIOR DESIGN — only the FORWARD half
+(`cuccaro_compareConstForwardGate`, `:102`) and its top-carry theorem.  The full comparator
+(forward, copy the carry out, then uncompute) exists only as this corpus block.  So the pin is to
+the composite defined here, and that is stated rather than dressed up as reuse.
+
+★ THE UNCOMPUTE IS WHY THE BLOCK IS FOUR STATEMENTS.  The forward half deliberately leaves the read
+register dirty (uncomputing would erase the flag), so the carry must be copied to `flag` FIRST and
+only then may `ccMajChainInv` + the const wall restore the workspace.  The order is load-bearing.
+
+★ FUEL: outer 12 ⇒ s₁ at 10, s₂ at 9, s₃ and s₄ at 8 — which is exactly what
+`ccCompareConstForward_lower` (10) and the two `F+8` lemmas want. -/
+
+def ccCompareConstG (bits B N flag : Nat) : Gate :=
+  Gate.seq (cuccaro_compareConstForwardGate bits B N)
+    (Gate.seq (Gate.CX (B + 2*bits) flag)
+      (Gate.seq (cuccaro_maj_chain_inv bits B)
+        (cuccaro_prepareConstRead bits B (2^bits - N))))
+
+theorem ccCompareConst_lower (dim bits B N flag : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt ccGadgets [] 12 env
+        (Circ.call "ccCompareConst" [GExpr.lit bits, GExpr.lit B, GExpr.lit N, GExpr.lit flag]
+          MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (gateCom dim (ccCompareConstG bits B N flag)) := by
+  rw [FormalRV.QParam.elab_call_idM (genv := ccGadgets) (aenv := []) (f := 11) (env := env)
+        (n := "ccCompareConst") rfl
+        [GExpr.lit bits, GExpr.lit B, GExpr.lit N, GExpr.lit flag] rfl]
+  exact toBaseCom_seq [] venv 0 _ _ _ _
+    (ccCompareConstForward_lower dim bits B N env venv)
+    (toBaseCom_seq [] venv 0 _ _ _ _
+      (congrArg some (by simp only [Nat.zero_add]; rfl))
+      (toBaseCom_seq [] venv 0 _ _ _ _
+        (ccMajChainInv_lower_G dim bits B 0 env venv)
+        (ccPrep_lower_G dim bits B (2^bits - N) 0 env venv)))
+
 end FormalRV.QParamSpec.CorpusArithCuccaro
