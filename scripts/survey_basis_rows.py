@@ -149,8 +149,8 @@ ALIAS = {
 }
 
 
-def proved():
-    """the `_correct` theorem stems actually present in the Corpus* files, lowercased."""
+def _stems(suffix):
+    """the `_<suffix>` theorem stems actually present in the Corpus* files, lowercased."""
     names = set()
     for f in CORPUS_LEAN:
         p = f
@@ -160,16 +160,33 @@ def proved():
             print("  ⚠ survey: %s is in CORPUS_LEAN but does not exist — its rows are NOT counted"
                   % f)
             continue
-        for m in re.finditer(r'^theorem\s+([A-Za-z_][A-Za-z0-9_]*)_correct\b',
+        for m in re.finditer(r'^theorem\s+([A-Za-z_][A-Za-z0-9_]*)_' + suffix + r'\b',
                              io.open(p, encoding='utf-8').read(), re.M):
             names.add(m.group(1).lower())
     return names
 
 
+def proved():
+    """stems with a `_correct` theorem — the STATE column (`specTriple`)."""
+    return _stems('correct')
+
+
+# ★ THE BORN COLUMN IS A SEPARATE THEOREM, SO IT NEEDS A SEPARATE GREP.  `specTriple` does not
+# conjoin `specOutcomes`, so a row's `_correct` cannot discharge its `outcomes` line; a row that
+# has proved its Born read ships `<stem>_outcomes` alongside (`CorpusDJ.djC_outcomes` is the
+# first).  ⚠ Do NOT fold this into `proved()`: the two columns must stay countable apart, or the
+# warning below silently stops warning — which is the failure this whole block exists to prevent.
+def proved_outcomes():
+    """stems with an `_outcomes` theorem — the BORN column (`specOutcomes`)."""
+    return _stems('outcomes')
+
+
 def main():
     done = proved()
+    doneb = proved_outcomes()
     tb = tr = tp = tph = tphp = 0
     outcomes_warn = []
+    outcomes_ok = []
     print("%-16s %6s %6s %6s %6s %6s   %s"
           % ("file", "blocks", "basis", "proved", "phase", "ph.pr", "OPEN basis rows"))
     print("-" * 110)
@@ -191,8 +208,11 @@ def main():
               % (base, len(rows), len(reach), p, len(phase), len(php), ', '.join(openr) or '-'))
         tb += len(rows); tr += len(reach); tp += p; tph += len(phase); tphp += len(php)
         for nm in outcomes_blocks(f):
-            if ALIAS.get((base, nm), nm).lower() in done:
+            stem = ALIAS.get((base, nm), nm).lower()
+            if stem in done and stem not in doneb:
                 outcomes_warn.append((base, nm))
+            elif stem in doneb:
+                outcomes_ok.append((base, nm))
     print("-" * 110)
     print("%-16s %6d %6d %6d %6d %6d" % ("TOTAL", tb, tr, tp, tph, tphp))
     print()
@@ -214,6 +234,12 @@ def main():
         print("     and every corpus row is a `specTriple`. So the proved column means the STATE")
         print("     half; the measurement statistics are NOT verified BY THIS ROW:")
         for a, b in outcomes_warn:
+            print("       %-18s %s" % (a, b))
+    if outcomes_ok:
+        print()
+        print("  ok %d block(s) have their Born column proved SEPARATELY (`<stem>_outcomes`):"
+              % len(outcomes_ok))
+        for a, b in outcomes_ok:
             print("       %-18s %s" % (a, b))
 
 

@@ -14,6 +14,9 @@
 -/
 import FormalRV.QParamSpec.Corpus.Rail
 import FormalRV.QParamSpec.QParamFromProg
+-- §7's Born column: `recWires` + `bandProj_recWires_support` — the record-band fold both lanes
+-- had written by hand.  Imported for the `outcomes` proof, not for the `specTriple` one.
+import FormalRV.QParamSpec.QParamBridge
 import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpec.Programs
 -- for `djOracle_lower` — `10_DJ.prog` `use`s the primer, so its oracle IS the primer's.
@@ -387,5 +390,113 @@ theorem djC_row_is_satisfiable (de : DefEnv) (F : Nat) :
     rw [hd1]
     refine valN_var _ _ _ _ _ ?_
     simp [Ctx.lookupVar]
+
+/-! ## §7 ★★★★★★ THE `outcomes` COLUMN — `Pr[ c[0,n) = a ] = 1`
+
+⚠⚠ **WHY THIS IS A SEPARATE THEOREM AND NOT PART OF `djC_correct`.**  `specTriple` conjoins
+`requires`/`assumes`/`ensures` and stops; `outcomes` has its own predicate, `Meaning.specOutcomes`.
+So `djC_correct` — which is a `specTriple` — proves the STATE half of this block and says nothing
+about the measurement statistics, even though the statistics are the POINT of Deutsch–Jozsa.  I
+closed that row on 2026-08-23 without flagging the gap and caught it two turns later by counting
+`outcomes` lines; `scripts/survey_basis_rows.py` now prints the offenders by name.
+
+★ **THE FIX IS THIS THEOREM, NOT A WIDER `specTriple`.**  Folding `specOutcomes` into `specTriple`
+is the owner's stated preference and is a live task, but it is a change to a shared core file with
+two `useq` composition rules over it (`QParamCompose:518`, `:583`), each of which would need a new
+`B.outcomes = B2.outcomes` side condition.  This theorem is what such a fold would CITE, so it is
+worth having either way, and the row's Born line stops being unproved today.
+
+★★ **THE ROUTE IS DJParsed's, TRANSPLANTED — SIX STEPS, EVERY ONE BORROWED.**  `djC_channel` for
+the state; `recBandAssign_rec` for what the record band picked up; `proj_minusAt_eq` for the
+one-sided support off the `|−⟩` wire; `Bridge.bandProj_recWires_support` to fold the cells into the
+band; `bandReadsProb_of_support` to collapse the read to a trace; `trace_minusAt` for `1`.
+
+⚠ **AND THE ONE-SIDED / CONJUGATED DISTINCTION IS THE WHOLE REASON IT IS SHORT.**  A Born read is
+`trace (P * ρ)`, so it needs `P * ρ = ρ`; an `ensures` needs `P * ρ * Pᴴ = ρ`.  Reaching for the
+`ensures` lemma here is what makes `outcomes` columns look hard. -/
+
+/-- The corpus block's parsed Born line, pinned to the shape the proof consumes. -/
+theorem djC_outcomes_pin :
+    djCReq.outcomes
+      = Outcomes.prCmp (Band.range Space.c (SExpr.lit 0) (SExpr.var "n")) (SExpr.var "a")
+          CmpOp.eq (SExpr.lit 1) := rfl
+
+open FormalRV.QParamSpec.DJ in
+/-- The record band of `10_DJ.prog` is `[n+1, n+1+n)` — the corpus program's record base is `n+1`,
+    NOT the shipped lane's `rec + n` (§2).  ⚠ `hRec` is a HYPOTHESIS on the caller's `Ctx` because
+    `Ctx.rbase` is a field, not a lookup of a variable called `rec` (`QParamAst:72`). -/
+theorem djC_c_wires (de : DefEnv) (F : Nat) (c : Ctx) (env : VarEnv)
+    (hNc : SExpr.evalF de F c (SExpr.var "n") = ((djN env : Nat) : ℂ))
+    (hRec : c.recBase = djN env + 1) :
+    (Band.range Space.c (SExpr.lit 0) (SExpr.var "n")).wires de F c
+      = FormalRV.QParamSpec.QParamSpec.Bridge.recWires (djN env + 1) (djN env) := by
+  simp only [Band.wires, FormalRV.QParamSpec.QParamSpec.Bridge.recWires, hRec, beq_self_eq_true,
+    if_pos, valN_toN hNc, valN_toN (valN_lit de F c 0)]
+  simp
+
+open FormalRV.QParamSpec.DJ FormalRV.Framework.BaseCom Matrix in
+/-- ★★★★★★ **THE DEUTSCH–JOZSA PROGRAM'S RECORD BAND READS THE SECRET WITH PROBABILITY 1**, ∀ `dim`,
+    ∀ `n`, ∀ secret `a` — the corpus block's `outcomes` line, as the parsed obligation. -/
+theorem djC_outcomes (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) (env : VarEnv)
+    (hn : 0 < djN env) (hnd : djN env + 1 ≤ dim) (hfit : djN env + 1 + djN env ≤ dim)
+    (hNc : SExpr.evalF de F c (SExpr.var "n") = ((djN env : Nat) : ℂ))
+    (hAc : toN (SExpr.evalF de F c (SExpr.var "a")) = djA env)
+    (hRec : c.recBase = djN env + 1)
+    (C : BaseCom dim)
+    (hC : (FormalRV.QParam.elabAt djGadgets [] 64 env djProgC).toBaseCom [] dim env 0 = some C) :
+    specOutcomes djCReq de F c dim
+      (c_eval C (FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.pureOf dim (fun _ => false))) := by
+  set n := djN env with hnDef
+  set g : Nat → Bool :=
+    recBandAssign (bandAssign (djA env) (fun _ => false) n) (n + 1) n with hg
+  set ρ := minusAt dim n g * (minusAt dim n g)ᴴ with hρ
+  have hchan := djC_channel dim env hn hnd hfit C hC
+  -- (2) the record wire `n+1+i` picked up bit `i` of the secret
+  have hbit : ∀ i, i < n → g (n + 1 + i) = Nat.testBit (djA env) i := by
+    intro i hi
+    rw [hg, recBandAssign_rec _ (n + 1) n (by omega) i hi]
+    simp [bandAssign, Nat.not_lt.mpr (show n ≤ n + 1 + i by omega), hi]
+  -- (3)+(4): the band ONE-SIDEDLY supports the final state, wire by wire
+  have hsupp : bandProj dim
+      (FormalRV.QParamSpec.QParamSpec.Bridge.recWires (n + 1) n)
+      (fun j => Nat.testBit (djA env) j) * ρ = ρ := by
+    refine FormalRV.QParamSpec.QParamSpec.Bridge.bandProj_recWires_support ρ (n + 1) n _
+      (fun i hi => ?_)
+    rw [← hbit i hi, hρ, ← Matrix.mul_assoc,
+      proj_minusAt_eq dim (n + 1 + i) n (by omega) (by omega) g]
+  -- (5)+(6): the read collapses to the trace, which is 1
+  unfold specOutcomes
+  rw [djC_outcomes_pin]
+  show CmpOp.relR .eq (bandReadsProb dim
+      ((Band.range Space.c (SExpr.lit 0) (SExpr.var "n")).wires de F c)
+      (toN (SExpr.evalF de F c (SExpr.var "a")))
+      (c_eval C (FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.pureOf dim
+        (fun _ => false)))).re
+    (SExpr.evalF de F c (SExpr.lit 1)).re
+  rw [hAc, djC_c_wires de F c env hNc hRec, hchan,
+    bandReadsProb_of_support dim _ _ ρ hsupp, hρ, trace_minusAt dim n (by omega) g]
+  simp [CmpOp.relR, SExpr.evalF]
+
+open FormalRV.QParamSpec.DJ FormalRV.Framework.BaseCom Matrix in
+/-- ⚠⚠ **ANTI-VACUITY FOR THE BORN COLUMN**, at `n = 1`, `a = 1`, `dim = 3`, with the lowering
+    supplied rather than assumed.  ⚠ `a = 1` again, not `0`: at `a = 0` the record band reads all
+    zeros and `Pr[…] = 1` would hold of a program that never ran the oracle. -/
+theorem djC_outcomes_is_satisfiable (de : DefEnv) (F : Nat) :
+    ∃ C : BaseCom 3, specOutcomes djCReq de F
+      { vars := [("n", ((1 : Nat) : ℂ)), ("a", ((1 : Nat) : ℂ))], rbase := 2 } 3
+      (c_eval C (FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.pureOf 3 (fun _ => false))) := by
+  refine ⟨_, djC_outcomes de F _ 3 [("n", 1), ("a", 1)] ?_ ?_ ?_ ?_ ?_ rfl _ (djProgC_lower _)⟩
+  · show 0 < 1; omega
+  · show 1 + 1 ≤ 3; omega
+  · show 1 + 1 + 1 ≤ 3; omega
+  · have hd1 : djN [("n", 1), ("a", 1)] = 1 := rfl
+    rw [hd1]
+    refine valN_var _ _ _ _ _ ?_
+    simp [Ctx.lookupVar]
+  · have ha1 : djA [("n", 1), ("a", 1)] = 1 := rfl
+    rw [ha1]
+    show toN (SExpr.evalF de F _ (SExpr.var "a")) = 1
+    rw [valN_var _ _ _ _ (1 : Nat) (by simp [Ctx.lookupVar])]
+    simp [toN, toI]
 
 end FormalRV.QParamSpec.CorpusDJ
