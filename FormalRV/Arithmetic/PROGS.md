@@ -68,11 +68,27 @@ legacy gate does*.
 | `maModAddConst` | `maModAddConst_lower` | `maModAddConstG_applyNat` → `modAddConstGate` (:309) |
 | `maCtrlModAddConst` | `maCtrlModAddConst_lower` | `maCtrlModAddConstG_applyNat` → `controlledModAddConstGate` (:343) |
 | `maModMultConst` ✨ | `maModMultConst_lower` (fuel 30) | `maModMultConstG_applyNat` → **`modMultConstGate`** (:386) |
+| `maMultTargetSwap` ✨ | `maMultTargetSwap_lower` (fuel 5) | ★ **`maMultTargetSwapG_eq` → `mult_target_swap` (:513) — a TERM PIN, not a bridge** |
 
 ✨ **NEW 2026-08-24 — the multiplier, and the first row written after `Elab.lean` §7b.** An
 ascending fold of `maCtrlModAddConst` over the multiplier register: constant `(a * 2^k) % N`,
 control `3*bits + 5 + k`, and a SHARED flag at `3*bits + 5 + multBits`, clean before and after every
 iteration. The `3*bits + 5` is `adder_n_qubits (bits+1)`, pinned by `adder_n_qubits_succ`.
+
+✨ **`maMultTargetSwap` — stage 2 of the in-place multiplier, and the file's first REAL TERM PIN.**
+`mult_target_swap` exchanges multiplier qubit `3*bits + 5 + k` with adder TARGET qubit
+`target_idx k = 3*k + 1`; its own docstring records why it cannot reuse `register_swap` (the target
+band is INTERLEAVED with read/carry, so the pairs are non-contiguous).
+
+★★★ **AND IT SHOWS EXACTLY WHEN A TERM PIN IS AVAILABLE AND WHEN IT IS NOT.** `maModMultConst`
+folds over `maCtrlModAddConstG`, a corpus gate that is provably not its legacy counterpart as a
+term, so it can only bridge at `applyNat`. `maMultTargetSwap`'s cell IS the legacy `qubit_swap`:
+the three CNOTs are written INLINE and three statements parse RIGHT-nested to
+`seq (CX a b) (seq (CX b a) (CX a b))` — `qubit_swap`'s definition, term for term. **The
+distinction is not effort; it is whether the corpus re-associated anything on the way down.**
+⚠ Written inline rather than as a `maQubitSwap` gadget on purpose — `modmult.prog` already declares
+`mmQubitSwap`, and a second declaration of the same three-CNOT block would be a duplicate circuit
+under a different name.
 
 ★★ **ITS CORRESPONDENCE IS AN ACTION BRIDGE, AND THAT IS DELIBERATE, NOT A SHORTCUT.**
 `maCtrlModAddConstG` is not `controlledModAddConstGate` as a term, so no `gateCom` equality up to
@@ -501,10 +517,35 @@ landing `maModMultConst`, both verified by inspection:
 reports the truth; **the fix is in the source text, not in the script**, because the rule itself is
 the owner's to change (see the open question below). ⚠ Do not "tidy" that wording or line break.
 
-⚠ **The direction of the error is the dangerous one: it INFLATES coverage**, and it inflates most
-for rows whose authors documented the gap most carefully. Comment-stripping alone would not fix it —
-measured, that changes no row's verdict, because the loose `:=$`/`rfl` alternatives catch the same
-rows. Both parts need the owner's decision.
+⚠ It INFLATES coverage, and inflates most for rows whose authors documented the gap most carefully.
+Comment-stripping alone would not fix it — measured, that changes no row's verdict, because the
+loose `:=$`/`rfl` alternatives catch the same rows. Both parts need the owner's decision.
+
+### ★★★ AND IT ERRS IN BOTH DIRECTIONS ON THE SAME THEOREM — `maMultTargetSwapG_eq`, measured
+
+This one is the clincher, because both errors land on one declaration:
+
+* **The real pin is DEMOTED.** `maMultTargetSwapG bits multBits = mult_target_swap bits multBits`
+  is a literal term equality between the corpus gate and the legacy def — the strongest
+  correspondence the ledger has a category for. It scores `DEMOTED`, because the statement line ends
+  `:= by` (not `:=`) and carries none of `PIN_CTX`'s trigger words.
+* **A docstring credited the AUXILIARY.** One line of the theorem's own comment read
+  *"…`mult_target_swap_aux`'s, so the induction step is `rfl` once…"*. The word `rfl` made
+  `mult_target_swap_aux` `ALREADY-CARRIED` — off prose, in a sentence that was merely describing the
+  proof.
+
+So the ledger reported the auxiliary as carried and the theorem that actually carries it as owed.
+
+★ **WHAT WAS DONE, AND THE ASYMMETRY IS DELIBERATE.** The docstring was reworded to drop the
+accidental credit; **the missing credit for the real pin was NOT manufactured.** Writing a trigger
+word next to a legacy name to move a number is the same error pointing the other way, and it would
+make the metric depend on prose in the direction nobody would ever audit. The ledger is therefore
+back at its HEAD baseline (PORT 164 / ALREADY-CARRIED 31, DEMOTED 20 → 23) and **understates the
+truth by at least one genuine pin: `mult_target_swap` IS carried.**
+
+★ THE SHAPE OF THE FIX (owner's call): score a DECLARATION, not a line — a legacy name occurring in
+the *statement* of a theorem whose other side is a corpus gate is a pin, wherever the line breaks
+fall; a name occurring in a comment is never one.
 
 ## The honest coverage number
 

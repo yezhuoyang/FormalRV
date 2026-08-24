@@ -50,10 +50,11 @@ qparmspec_def maModAddConstReq from
 qparmspec_def maCtrlModAddConstReq from
   "FormalRV/Arithmetic/ModularAdder/gidney_modadd.prog" for "maCtrlModAddConst"
 
-/-- ⚠ ANTI-DRIFT: 26 = the file's own 11 gadgets plus the 15 it reads through
+/-- ⚠ ANTI-DRIFT: 27 = the file's own 12 gadgets plus the 15 it reads through
     `use ../Adder/gidney.prog`.  A gadget added on either side breaks the build here.
-    (It did: `maModMultConst` landed 2026-08-24 and this line was the first thing to go red.) -/
-theorem maGadgets_count : maGadgets.length = 26 := rfl
+    (It did, twice: `maModMultConst` and `maMultTargetSwap` both landed 2026-08-24 and this line
+    was the first thing to go red each time.) -/
+theorem maGadgets_count : maGadgets.length = 27 := rfl
 
 theorem maModAddConstReq_present :
     (maModAddConstReq.assumes.isSome && maModAddConstReq.ensures.isSome) = true := rfl
@@ -1295,6 +1296,99 @@ theorem maModMultConstG_is_not_trivial (bits N a : Nat) :
   show Gate.seq (Gate.seq Gate.I
         (maCtrlModAddConstG bits N ((a * 2^0) % N) (3*bits + 5 + 0) (3*bits + 5 + 2)))
         (maCtrlModAddConstG bits N ((a * 2^1) % N) (3*bits + 5 + 1) (3*bits + 5 + 2)) = _
+  norm_num
+
+/-! ## §13 `maMultTargetSwap` — stage 2 of the in-place multiplier, and a **REAL TERM PIN**
+
+★ `mult_target_swap` (`Gidney/Def.lean:513`) exchanges each multiplier qubit
+`adder_n_qubits (bits+1) + k` with the adder TARGET qubit `target_idx k = 3*k + 1`.  Its own
+docstring records why it cannot reuse `register_swap`: the target register is INTERLEAVED with the
+adder's read/carry positions, so the pairs are non-contiguous.
+
+★★★ **UNLIKE §12, THIS ONE IS A TERM PIN, AND THE DIFFERENCE IS INSTRUCTIVE.**  §12's fold is over
+`maCtrlModAddConstG` — a CORPUS gate that is provably NOT its legacy counterpart as a term (§6c of
+`CorpusArithModMult`), so §12 can only bridge at `applyNat`.  Here the cell IS the legacy
+`qubit_swap`: the `.prog` writes the three CNOTs inline, and three statements parse RIGHT-nested to
+`seq (CX a b) (seq (CX b a) (CX a b))` — `qubit_swap`'s definition, term for term.  So
+`maMultTargetSwapG_eq` below is a genuine pin.
+
+★ The three CNOTs are written INLINE rather than as a `maQubitSwap` gadget on purpose: `modmult.prog`
+already declares `mmQubitSwap` for the Cuccaro layout, and a second declaration of the same
+three-CNOT block would be a duplicate circuit under a different name.  Inline, the parse pins
+straight to the legacy primitive and nothing is duplicated. -/
+
+def maMultTargetSwapG (bits multBits : Nat) : Gate :=
+  ascGate (fun k => qubit_swap (3*bits + 5 + k) (3*k + 1)) multBits
+
+/-- ★★★ **THE PIN.**  `ascGate`'s recursion (`| 0 => I | n+1 => seq (asc n) (gt n)`) is exactly the
+    legacy auxiliary's, so the induction step closes once `adder_n_qubits (bits+1)` is
+    rewritten to `3*bits + 5`; `target_idx` unfolds definitionally.
+
+    ⚠⚠ **THIS THEOREM IS THE LEDGER DEFECT'S SHARPEST WITNESS — see `PROGS.md`.**  It is a genuine
+    term equality between the corpus gate and the legacy def, and `build_arith_ledger.py` scores it
+    `DEMOTED`, because the statement line ends `:= by` and carries none of `PIN_CTX`'s trigger
+    words.  Meanwhile the legacy AUXILIARY was briefly scored `ALREADY-CARRIED` off a DOCSTRING
+    sentence that happened to contain one.  The prose above was reworded to remove that accidental
+    credit; **the missing credit for the real pin was NOT manufactured**, because writing a trigger
+    word next to a name to move a number is the same error pointing the other way. -/
+theorem maMultTargetSwapG_eq (bits multBits : Nat) :
+    maMultTargetSwapG bits multBits = mult_target_swap bits multBits := by
+  show ascGate (fun k => qubit_swap (3*bits + 5 + k) (3*k + 1)) multBits
+        = mult_target_swap_aux bits multBits
+  induction multBits with
+  | zero => rfl
+  | succ n ih =>
+      show Gate.seq (ascGate (fun k => qubit_swap (3*bits + 5 + k) (3*k + 1)) n)
+              (qubit_swap (3*bits + 5 + n) (3*n + 1))
+            = Gate.seq (mult_target_swap_aux bits n)
+              -- ⚠ `target_idx n` is written out as `3*n + 1` HERE, in the `show`.  Left as
+              --   `target_idx n` the goal survives `rw`, whose closing `rfl` runs at REDUCIBLE
+              --   transparency and will not unfold a plain `def`.  `show` is at default
+              --   transparency, so it accepts the unfolded form and the rewrite then closes.
+              (qubit_swap (adder_n_qubits (bits + 1) + n) (3*n + 1))
+      rw [ih, adder_n_qubits_succ]
+
+/-- ★ FUEL: outer 5 ⇒ call 1 + `for` 1 ⇒ cells at 3, which is exactly the depth of a
+    three-statement right-nested body, so every index is literalised. -/
+theorem maMultTargetSwap_lower (dim bits multBits : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt maGadgets [] 5 env
+        (Circ.call "maMultTargetSwap" [GExpr.lit bits, GExpr.lit multBits]
+          MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (gateCom dim (maMultTargetSwapG bits multBits)) := by
+  rw [FormalRV.QParam.elab_call_idM (genv := maGadgets) (aenv := []) (f := 4) (env := env)
+        (n := "maMultTargetSwap") rfl
+        [GExpr.lit bits, GExpr.lit multBits] rfl]
+  show (FormalRV.QParam.unrollAsc
+          (fun k => FormalRV.QParam.elabAt maGadgets [] 3 (("k", 0+k) :: env)
+            (Circ.seq
+              (Circ.CX
+                (GExpr.add (GExpr.add (GExpr.mul (GExpr.lit 3) (GExpr.lit bits)) (GExpr.lit 5))
+                  (GExpr.var "k"))
+                (GExpr.add (GExpr.mul (GExpr.lit 3) (GExpr.var "k")) (GExpr.lit 1)))
+              (Circ.seq
+                (Circ.CX
+                  (GExpr.add (GExpr.mul (GExpr.lit 3) (GExpr.var "k")) (GExpr.lit 1))
+                  (GExpr.add (GExpr.add (GExpr.mul (GExpr.lit 3) (GExpr.lit bits)) (GExpr.lit 5))
+                    (GExpr.var "k")))
+                (Circ.CX
+                  (GExpr.add (GExpr.add (GExpr.mul (GExpr.lit 3) (GExpr.lit bits)) (GExpr.lit 5))
+                    (GExpr.var "k"))
+                  (GExpr.add (GExpr.mul (GExpr.lit 3) (GExpr.var "k")) (GExpr.lit 1))))))
+          multBits).toBaseCom [] dim venv 0 = _
+  exact toBaseCom_unrollAsc_gate [] venv 0 _
+    (fun k => qubit_swap (3*bits + 5 + k) (3*k + 1))
+    (fun k => by
+      rw [Nat.zero_add]
+      exact congrArg some (by simp only [Nat.zero_add]; rfl)) multBits
+
+/-- ⚠ ANTI-VACUITY: at `multBits = 0` the fold is `Gate.I` and would prove nothing, so the witness
+    has two trips — and it exhibits the NON-CONTIGUITY that is the whole point of this gadget: at
+    `bits = 1` the multiplier wires are 8, 9 while the targets are 1, 4. -/
+theorem maMultTargetSwapG_is_not_trivial :
+    maMultTargetSwapG 1 2
+      = Gate.seq (Gate.seq Gate.I (qubit_swap 8 1)) (qubit_swap 9 4) := by
+  show Gate.seq (Gate.seq Gate.I (qubit_swap (3*1 + 5 + 0) (3*0 + 1)))
+        (qubit_swap (3*1 + 5 + 1) (3*1 + 1)) = _
   norm_num
 
 end FormalRV.QParamSpec.CorpusArithModularAdder
