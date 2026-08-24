@@ -2,9 +2,23 @@ use ../Cuccaro/cuccaro.prog
 
 params  nAddr, nWord
 
-# `popc` and `xorN` come from cuccaro.prog through the `use`.
-
 arrays  T
+
+# `popc`, `bit` and `xorN` come from cuccaro.prog through the `use`.
+#
+# THE SELECTION ANCILLAS THE TREE LEAVES BEHIND, AS A NUMBER.  `qromTree` has NO uncompute
+# (`BabbushQROMDef.lean:144`): every node writes `c1 = sel AND addr_i` at `base` and
+# `c0 = sel AND NOT addr_i` at `base+1`, then recurses into `base+2` (the 1-child) and
+# `base + 2 + ancCount e` (the 0-child).  `ancCount e = 2^(e+1) - 2`, so the 0-child offset
+# collapses to `2^d`.  `ancW` is that block read LSB-first as ONE value -- which is exactly what an
+# `ensures` band needs, and without it the read postcondition cannot be stated at all.
+define subMul(0)          = 4
+define subMul(k+1)        = subMul(k) * subMul(k)
+define ancW(0, i, a, s)   = 0
+define ancW(k+1, i, a, s) = (s * bit(a, i))
+                            + (2 * (s * (1 - bit(a, i))))
+                            + (4 * ancW(k, i - 1, a, s * bit(a, i)))
+                            + (subMul(k) * ancW(k, i - 1, a, s * (1 - bit(a, i))))
 
 gadget bqLeafCopy[q: dim](sel, wordBase, wordStride, nWord, v, tOff):
   for 0 ≤ j < nWord:
@@ -42,10 +56,10 @@ spec bqLeafCopyRev:
     resource   { toffoli: 0, t: 0, clifford: popc(nWord, T[tOff + v]), rot: 0, meas: 0,
                  ops: popc(nWord, T[tOff + v]) }
 
-# ⚠ NO `spec` ON `bqTree` / `bqTreeRev`, AND THAT IS THE HONEST FORM.  A subtree is entered with
-# `sel` already holding "the top `nAddr - d` address bits equal `v`" and its ancilla block starting
-# at `base` — a contract stated relative to its caller, not to the register.  The root closes it,
-# and `bqRead` below carries the spec.
+# THE SUBTREE CONTRACT, STATED RELATIVE TO `sel` / `v` / `base` -- all ordinary formals, hence in
+# scope for the `spec` (§4).  At the leaf the row index IS `v`; each level adds `2^i` on the
+# 1-branch, so a subtree entered at bit `i` with `d = i+1` levels left reads row `v + a`.
+# ⚠ The ancilla block ends holding `ancW`, NOT zero -- the tree has no uncompute.
 gadget bqTree[q: dim](d, i, base, sel, v, addrBase, addrStride, wordBase, wordStride, ancBase, ancStride, nWord, tOff):
   if d != 0:
     CCX(sel, addrBase + (addrStride * i), ancBase + (ancStride * base))
@@ -66,6 +80,55 @@ gadget bqTreeRev[q: dim](d, i, base, sel, v, addrBase, addrStride, wordBase, wor
   else:
     bqLeafCopyRev(sel, wordBase, wordStride, nWord, v, tOff) @ id()
 
+spec bqTree:
+  ∀ a < 2^d . ∀ y < 2^nWord . ∀ s < 2 .
+    requires   0 < d  ∧  0 < nWord  ∧  1 ≤ addrStride  ∧  1 ≤ wordStride  ∧  1 ≤ ancStride
+               ∧  d = i + 1
+               ∧  (∀ k < 2^d . T[tOff + v + k] < 2^nWord)
+               ∧  addrBase + (addrStride * d) ≤ dim
+               ∧  ancBase + (ancStride * (base + (2^(d + 1)) - 2)) ≤ dim
+               ∧  wordBase + (wordStride * nWord) ≤ dim
+    assumes    {{ |s⟩_q[sel]
+                    ⊗ |a⟩_q[addrBase, addrBase + (addrStride * d) : addrStride)
+                    ⊗ |0⟩_q[ancBase + (ancStride * base),
+                            ancBase + (ancStride * (base + (2^(d + 1)) - 2)) : ancStride)
+                    ⊗ |y⟩_q[wordBase, wordBase + (wordStride * nWord) : wordStride) }}
+    ensures    {{ |s⟩_q[sel]
+                    ⊗ |a⟩_q[addrBase, addrBase + (addrStride * d) : addrStride)
+                    ⊗ |ancW(d, i, a, s)⟩_q[ancBase + (ancStride * base),
+                            ancBase + (ancStride * (base + (2^(d + 1)) - 2)) : ancStride)
+                    ⊗ |xorN(nWord, y, s * T[tOff + v + a])⟩_q[wordBase, wordBase + (wordStride * nWord) : wordStride) }}
+    outcomes   none
+    resource   { toffoli: 2^d - 1, t: 7 * (2^d - 1),
+                 clifford: (2 * (2^d - 1)) + (Σ k < 2^d . popc(nWord, T[tOff + v + k])),
+                 rot: 0, meas: 0 }
+
+# THE EXACT INVERSE.  `bqTreeRev` is `Gate.reverse` of the tree written out, so it takes the ancilla
+# block from `ancW` back to zero -- and, because a table read XORs, it XORs the SAME row into the
+# word again.  That is why `bqLookupAdd` ends with a clean word AND clean ancillas.
+spec bqTreeRev:
+  ∀ a < 2^d . ∀ y < 2^nWord . ∀ s < 2 .
+    requires   0 < d  ∧  0 < nWord  ∧  1 ≤ addrStride  ∧  1 ≤ wordStride  ∧  1 ≤ ancStride
+               ∧  d = i + 1
+               ∧  (∀ k < 2^d . T[tOff + v + k] < 2^nWord)
+               ∧  addrBase + (addrStride * d) ≤ dim
+               ∧  ancBase + (ancStride * (base + (2^(d + 1)) - 2)) ≤ dim
+               ∧  wordBase + (wordStride * nWord) ≤ dim
+    assumes    {{ |s⟩_q[sel]
+                    ⊗ |a⟩_q[addrBase, addrBase + (addrStride * d) : addrStride)
+                    ⊗ |ancW(d, i, a, s)⟩_q[ancBase + (ancStride * base),
+                            ancBase + (ancStride * (base + (2^(d + 1)) - 2)) : ancStride)
+                    ⊗ |y⟩_q[wordBase, wordBase + (wordStride * nWord) : wordStride) }}
+    ensures    {{ |s⟩_q[sel]
+                    ⊗ |a⟩_q[addrBase, addrBase + (addrStride * d) : addrStride)
+                    ⊗ |0⟩_q[ancBase + (ancStride * base),
+                            ancBase + (ancStride * (base + (2^(d + 1)) - 2)) : ancStride)
+                    ⊗ |xorN(nWord, y, s * T[tOff + v + a])⟩_q[wordBase, wordBase + (wordStride * nWord) : wordStride) }}
+    outcomes   none
+    resource   { toffoli: 2^d - 1, t: 7 * (2^d - 1),
+                 clifford: (2 * (2^d - 1)) + (Σ k < 2^d . popc(nWord, T[tOff + v + k])),
+                 rot: 0, meas: 0 }
+
 gadget bqRead[q: dim](nAddr, nWord, addrBase, addrStride, wordBase, wordStride, ancBase, ancStride, root, tOff):
   bqTree(nAddr, nAddr - 1, 0, root, 0, addrBase, addrStride, wordBase, wordStride, ancBase, ancStride, nWord, tOff) @ id()
 
@@ -77,12 +140,49 @@ gadget bqLookupAdd[q: dim](nAddr, nWord, addrBase, addrStride, wordBase, wordStr
   ccAdder(addWidth, qStart) @ id()
   bqReadRev(nAddr, nWord, addrBase, addrStride, wordBase, wordStride, ancBase, ancStride, root, tOff) @ id()
 
-# ⚠⚠ NO `spec` ON `bqRead` / `bqReadRev`, AND THE REASON IS A CORRECTNESS FACT, NOT A GAP.
-# `qromTree` HAS NO UNCOMPUTE: each internal node writes `c1 = sel ∧ addr_i` and `c0 = sel ∧ ¬addr_i`
-# and never clears them (`BabbushQROMDef.lean:144`).  So the read ALONE leaves the selection ancilla
-# block holding the one-hot path to the address — an `ensures … ⊗ |0⟩_anc` here would be FALSE.
-# `babbushLookupAdd` is where the block returns clean, because `Gate.reverse rd` runs after the
-# adder and the adder never touches the ancillas.  That is the row that carries the contract.
+# ⚠⚠ THE READ POSTCONDITION IS **NOT** A CLEAN ANCILLA BAND, AND SAYING SO IS THE POINT.
+# `bqRead` is the tree at the root (`d = nAddr`, `sel = root`, `v = 0`), so it inherits `bqTree`'s
+# contract: the word picks up row `a`, and the ancilla block is left holding `ancW`.  An
+# `ensures … ⊗ |0⟩_anc` here would be FALSE.  `bqLookupAdd` is where it returns clean.
+spec bqRead:
+  ∀ a < 2^nAddr . ∀ y < 2^nWord .
+    requires   0 < nAddr  ∧  0 < nWord  ∧  1 ≤ addrStride  ∧  1 ≤ wordStride  ∧  1 ≤ ancStride
+               ∧  (∀ k < 2^nAddr . T[tOff + k] < 2^nWord)
+               ∧  addrBase + (addrStride * nAddr) ≤ dim
+               ∧  ancBase + (ancStride * ((2^(nAddr + 1)) - 2)) ≤ dim
+               ∧  wordBase + (wordStride * nWord) ≤ dim  ∧  root < dim
+    assumes    {{ |1⟩_q[root]
+                    ⊗ |a⟩_q[addrBase, addrBase + (addrStride * nAddr) : addrStride)
+                    ⊗ |0⟩_q[ancBase, ancBase + (ancStride * ((2^(nAddr + 1)) - 2)) : ancStride)
+                    ⊗ |y⟩_q[wordBase, wordBase + (wordStride * nWord) : wordStride) }}
+    ensures    {{ |1⟩_q[root]
+                    ⊗ |a⟩_q[addrBase, addrBase + (addrStride * nAddr) : addrStride)
+                    ⊗ |ancW(nAddr, nAddr - 1, a, 1)⟩_q[ancBase, ancBase + (ancStride * ((2^(nAddr + 1)) - 2)) : ancStride)
+                    ⊗ |xorN(nWord, y, T[tOff + a])⟩_q[wordBase, wordBase + (wordStride * nWord) : wordStride) }}
+    outcomes   none
+    resource   { toffoli: 2^nAddr - 1, t: 7 * (2^nAddr - 1),
+                 clifford: (2 * (2^nAddr - 1)) + (Σ k < 2^nAddr . popc(nWord, T[tOff + k])),
+                 rot: 0, meas: 0 }
+
+spec bqReadRev:
+  ∀ a < 2^nAddr . ∀ y < 2^nWord .
+    requires   0 < nAddr  ∧  0 < nWord  ∧  1 ≤ addrStride  ∧  1 ≤ wordStride  ∧  1 ≤ ancStride
+               ∧  (∀ k < 2^nAddr . T[tOff + k] < 2^nWord)
+               ∧  addrBase + (addrStride * nAddr) ≤ dim
+               ∧  ancBase + (ancStride * ((2^(nAddr + 1)) - 2)) ≤ dim
+               ∧  wordBase + (wordStride * nWord) ≤ dim  ∧  root < dim
+    assumes    {{ |1⟩_q[root]
+                    ⊗ |a⟩_q[addrBase, addrBase + (addrStride * nAddr) : addrStride)
+                    ⊗ |ancW(nAddr, nAddr - 1, a, 1)⟩_q[ancBase, ancBase + (ancStride * ((2^(nAddr + 1)) - 2)) : ancStride)
+                    ⊗ |y⟩_q[wordBase, wordBase + (wordStride * nWord) : wordStride) }}
+    ensures    {{ |1⟩_q[root]
+                    ⊗ |a⟩_q[addrBase, addrBase + (addrStride * nAddr) : addrStride)
+                    ⊗ |0⟩_q[ancBase, ancBase + (ancStride * ((2^(nAddr + 1)) - 2)) : ancStride)
+                    ⊗ |xorN(nWord, y, T[tOff + a])⟩_q[wordBase, wordBase + (wordStride * nWord) : wordStride) }}
+    outcomes   none
+    resource   { toffoli: 2^nAddr - 1, t: 7 * (2^nAddr - 1),
+                 clifford: (2 * (2^nAddr - 1)) + (Σ k < 2^nAddr . popc(nWord, T[tOff + k])),
+                 rot: 0, meas: 0 }
 
 spec bqLookupAdd:
   ∀ a < 2^nAddr . ∀ acc < 2^addWidth .

@@ -12,6 +12,9 @@ define winSum(0, w, y, tOff)   = 0
 define winSum(k+1, w, y, tOff) = winSum(k, w, y, tOff) + T[tOff + (k * 2^w) + win(w, y, k)]
 # The exact clifford cost of one `ulMultiIteration` over a `2^w`-row, `W`-bit table block.
 define readCliff(w, W, tOff) = Σ v < 2^w . ((2 * (w - popc(w, v))) + popc(W, T[tOff + v]))
+# The Gray-code read is the same CONTRACT at a different COST: one balanced walk instead of
+# `2^w` unary iterations, so `2*(2^w - 1)` Toffolis instead of `2*w*2^w`.
+define grayCliff(w, W, tOff)  = (3 * (2^w - 1)) + (Σ v < 2^w . popc(W, T[tOff + v]))
 
 gadget wdCopyWindow[q: dim](w, yBase, j):
   for 0 ≤ i < w:
@@ -159,5 +162,67 @@ spec wdComposedModExp:
     resource   { toffoli: numMults * (numWin * ((4 * w * 2^w) + (2 * bits))),
                  t: numMults * (numWin * ((28 * w * 2^w) + (14 * bits))),
                  clifford: numMults * (Σ j < numWin . ((2 * readCliff(w, bits, tOff + (j * 2^w))) + (4 * bits) + (2 * w))),
+                 rot: 0, meas: 0 }
+
+# ★ THE GRAY ROWS CARRY THE SAME STATE CONTRACT AS THEIR UNARY TWINS, AND THAT IS THE POINT.
+# `grayLookupReadAt` is the "position-compatible replacement for the faithful `lookupReadAt`"
+# (`UnaryLookupGrayCode.lean:186`) — same ctrl/address/ladder wires, same word positions, same
+# XOR — at `2*(2^w - 1)` Toffolis instead of `2*w*2^w`.  So the only line that differs is
+# `resource`, and stating both makes the optimisation a CHECKED claim rather than a comment.
+spec wdGrayLookupAddAt:
+  ∀ acc < 2^bits . ∀ a < 2^w .
+    requires   0 < w  ∧  0 < bits  ∧  W = bits
+               ∧  (∀ k < 2^w . T[tOff + k] < 2^W)
+               ∧  (2 * w) + 1 ≤ qStart
+               ∧  qStart + (2 * bits) + 1 ≤ dim
+    assumes    {{ |1⟩_q[0] ⊗ |a⟩_q[1, 2 * w : 2) ⊗ |0⟩_q[2, (2 * w) + 1 : 2)
+                    ⊗ |0⟩_q[qStart] ⊗ |acc⟩_q[qStart + 1, qStart + (2 * bits) : 2)
+                    ⊗ |0⟩_q[qStart + 2, qStart + (2 * bits) + 1 : 2) }}
+    ensures    {{ |1⟩_q[0] ⊗ |a⟩_q[1, 2 * w : 2) ⊗ |0⟩_q[2, (2 * w) + 1 : 2)
+                    ⊗ |0⟩_q[qStart]
+                    ⊗ |(acc + T[tOff + a]) % 2^bits⟩_q[qStart + 1, qStart + (2 * bits) : 2)
+                    ⊗ |0⟩_q[qStart + 2, qStart + (2 * bits) + 1 : 2) }}
+    outcomes   none
+    resource   { toffoli: (4 * (2^w - 1)) + (2 * bits), t: (28 * (2^w - 1)) + (14 * bits),
+                 clifford: (2 * grayCliff(w, W, tOff)) + (4 * bits), rot: 0, meas: 0 }
+
+spec wdGrayWindowStep:
+  ∀ acc < 2^bits . ∀ y < 2^(numWin * w) .
+    requires   0 < w  ∧  0 < bits  ∧  W = bits
+               ∧  (∀ k < 2^w . T[tOff + k] < 2^W)
+               ∧  (2 * w) + 1 ≤ qStart  ∧  qStart + (2 * bits) + 1 ≤ yBase
+               ∧  yBase + (j * w) + w ≤ dim
+    assumes    {{ |1⟩_q[0] ⊗ |0⟩_q[1, 2 * w : 2) ⊗ |0⟩_q[2, (2 * w) + 1 : 2)
+                    ⊗ |0⟩_q[qStart] ⊗ |acc⟩_q[qStart + 1, qStart + (2 * bits) : 2)
+                    ⊗ |0⟩_q[qStart + 2, qStart + (2 * bits) + 1 : 2)
+                    ⊗ |win(w, y, j)⟩_q[yBase + (j * w), yBase + (j * w) + w) }}
+    ensures    {{ |1⟩_q[0] ⊗ |0⟩_q[1, 2 * w : 2) ⊗ |0⟩_q[2, (2 * w) + 1 : 2)
+                    ⊗ |0⟩_q[qStart]
+                    ⊗ |(acc + T[tOff + win(w, y, j)]) % 2^bits⟩_q[qStart + 1, qStart + (2 * bits) : 2)
+                    ⊗ |0⟩_q[qStart + 2, qStart + (2 * bits) + 1 : 2)
+                    ⊗ |win(w, y, j)⟩_q[yBase + (j * w), yBase + (j * w) + w) }}
+    outcomes   none
+    resource   { toffoli: (4 * (2^w - 1)) + (2 * bits), t: (28 * (2^w - 1)) + (14 * bits),
+                 clifford: (2 * grayCliff(w, W, tOff)) + (4 * bits) + (2 * w), rot: 0, meas: 0 }
+
+spec wdGrayWindowedMul:
+  ∀ acc < 2^bits . ∀ y < 2^(numWin * w) .
+    requires   0 < w  ∧  0 < bits  ∧  W = bits
+               ∧  (∀ m < numWin * 2^w . T[tOff + m] < 2^W)
+               ∧  (2 * w) + 1 ≤ qStart  ∧  qStart + (2 * bits) + 1 ≤ yBase
+               ∧  yBase + (numWin * w) ≤ dim
+    assumes    {{ |1⟩_q[0] ⊗ |0⟩_q[1, 2 * w : 2) ⊗ |0⟩_q[2, (2 * w) + 1 : 2)
+                    ⊗ |0⟩_q[qStart] ⊗ |acc⟩_q[qStart + 1, qStart + (2 * bits) : 2)
+                    ⊗ |0⟩_q[qStart + 2, qStart + (2 * bits) + 1 : 2)
+                    ⊗ |y⟩_q[yBase, yBase + (numWin * w)) }}
+    ensures    {{ |1⟩_q[0] ⊗ |0⟩_q[1, 2 * w : 2) ⊗ |0⟩_q[2, (2 * w) + 1 : 2)
+                    ⊗ |0⟩_q[qStart]
+                    ⊗ |(acc + winSum(numWin, w, y, tOff)) % 2^bits⟩_q[qStart + 1, qStart + (2 * bits) : 2)
+                    ⊗ |0⟩_q[qStart + 2, qStart + (2 * bits) + 1 : 2)
+                    ⊗ |y⟩_q[yBase, yBase + (numWin * w)) }}
+    outcomes   none
+    resource   { toffoli: numWin * ((4 * (2^w - 1)) + (2 * bits)),
+                 t: numWin * ((28 * (2^w - 1)) + (14 * bits)),
+                 clifford: Σ j < numWin . ((2 * grayCliff(w, W, tOff + (j * 2^w))) + (4 * bits) + (2 * w)),
                  rot: 0, meas: 0 }
 

@@ -11,6 +11,12 @@ use ../Phaseup/phaseup.prog
 
 params  W, posStride
 
+# The split-phaseup skeleton's exact counts, so the `when` body can be charged.  A `when` block is
+# counted AS WRITTEN in the AST (§7) -- the branch is not a probability weight on the cost.
+define skTof(w1, w2)      = (4 * (2^w1 - 1)) + (2 * (2^w2 - 1))
+define skCliff(w1, w2, tOff) = (6 * (2^w1 - 1)) + (3 * (2^w2 - 1))
+                               + (2 * (Σ k < 2^w1 . popc(2^w1, T[tOff + (k * 2^w2)])))
+
 gadget msuMeasBitUncompute[q: dim, c: 1](pos, w1, w2, base, tOff):
   H(pos)
   measure pos ↦ c[0]
@@ -26,18 +32,77 @@ gadget msuAddThenUnlookup[q: dim, c: W](W, bits, qStart, w1, w2, base, tOff):
   ccAdder(bits, qStart) @ id()
   msuMeasWordUncompute(W, qStart + 2, 2, w1, w2, base, tOff) @ id()
 
-# ⚠⚠⚠ NO `spec` IN THIS FILE, AND REFUSING TO WRITE ONE IS THE FINDING.
-# `measBitUncompute` (`Shor/MeasuredLookupUncompute.lean:75`) is `H q ; meas q { P ; X q }`: an
-# X-BASIS measurement whose outcome is uniformly random, followed by a CONDITIONAL PHASE FIXUP.
-# Its content is therefore
-#   (a) an `outcomes` claim — `Pr[c[0] = 1] = 1/2`, not a `= 1` — and
-#   (b) a COHERENCE claim: the fixup makes the two branches agree up to no phase, which is why the
-#       file's own docstring calls it "coherence-preserving — NOT a Z-basis collapse".
-# (b) is the whole point and it is NOT a basis-state equality, so it does not fit `assumes`/`ensures`
-# as a pair of kets; the theorem that carries it is in `MeasuredLookupUncompute`, which this session
-# did not read.  Writing a `spec` here would be a conjecture wearing five legal lines — and the
-# standing rule is explicit that a gadget with NO spec is legal and is the honest form.
-# ★ WHAT WOULD CLOSE IT: read `measBitUncompute`'s correctness theorem, then state `outcomes` with a
-# `Pr[…] = 1/2` and put the branch agreement in the ket, per §7's "a fact about the computed VALUE
-# goes INSIDE the ket".
+# ★★ THE MEASURED UNCOMPUTE IS STATABLE AFTER ALL, AND SEPARATING THE SORTS IS WHAT MAKES IT SO.
+# `measBitUncompute q P = H q ; meas q { P ; X q } { skip }` (`MeasuredLookupUncompute.lean:75`).
+# The two lines it needs live on DIFFERENT surface lines, which is exactly what §7 separated:
+#   * `outcomes` carries the randomness — the X-basis measurement is unbiased, `Pr[c[0] = 1] = 1/2`,
+#     NOT `= 1`.  An `ensures` could never have said this; it is not a quantum state.
+#   * `ensures` carries the DETERMINISTIC part: whichever branch fires, `pos` ends at |0⟩ — the
+#     `1` branch flips it back with `X q`, the `0` branch already collapsed there.  So the word bit
+#     is cleared with certainty even though the outcome is a coin flip.
+# ⚠ The `when` body also runs the phaseup fixup, and the fixup is basis-IDENTITY (proved in
+# `phaseup.prog`), so the phaseup band is returned unchanged and §8.9 is met without a phase claim.
+# ⚠⚠ THAT LAST POINT IS ALSO THIS FILE'S FAITHFULNESS LIMIT, STATED PLAINLY: the body calls
+# `phPhaseupSkeleton`, the Gate-level T-content TWIN, not `phaseup` itself, whose diagonal phase
+# `(-1)^(ctrl AND F(addr))` is what makes the real uncompute coherence-preserving.  The costs and
+# the basis action are faithful; the PHASE is the twin's, not the original's.
+spec msuMeasBitUncompute:
+  ∀ b < 2 . ∀ a < 2^w1 . ∀ y < 2^(2^w1) .
+    requires   0 < w1  ∧  (∀ k < 2^w1 . T[tOff + (k * 2^w2)] < 2^(2^w1))
+               ∧  (2 * (w1 + w2)) + 1 ≤ base  ∧  base + 2^w1 ≤ pos  ∧  pos < dim
+    assumes    {{ |b⟩_q[pos] ⊗ |1⟩_q[0]
+                    ⊗ |a⟩_q[1 + (2 * w2), 1 + (2 * (w1 + w2)) : 2)
+                    ⊗ |0⟩_q[(2 * w2) + 2, (2 * (w1 + w2)) + 1 : 2)
+                    ⊗ |y⟩_q[base, base + 2^w1) }}
+    ensures    {{ |0⟩_q[pos] ⊗ |1⟩_q[0]
+                    ⊗ |a⟩_q[1 + (2 * w2), 1 + (2 * (w1 + w2)) : 2)
+                    ⊗ |0⟩_q[(2 * w2) + 2, (2 * (w1 + w2)) + 1 : 2)
+                    ⊗ |y⟩_q[base, base + 2^w1) }}
+    outcomes   Pr[ c[0] = 1 ] = 1 / 2
+    resource   { toffoli: skTof(w1, w2), t: 7 * skTof(w1, w2),
+                 clifford: skCliff(w1, w2, tOff) + 2, rot: 0, meas: 1 }
+
+# ★ ONE SLOT PER BIT, IN TIME ORDER.  Each call owns a private 0-based slot (§9.6), so the parent
+# sees `c[0, W)`; the `W` measurements are independent unbiased coins, hence `1 / 2^W` on any word.
+spec msuMeasWordUncompute:
+  ∀ mOut < 2^W . ∀ a < 2^w1 . ∀ y < 2^(2^w1) . ∀ wv < 2^W .
+    requires   0 < W  ∧  0 < w1  ∧  1 ≤ posStride
+               ∧  (∀ k < 2^w1 . T[tOff + (k * 2^w2)] < 2^(2^w1))
+               ∧  (2 * (w1 + w2)) + 1 ≤ base  ∧  base + 2^w1 ≤ posBase
+               ∧  posBase + (posStride * W) ≤ dim
+    assumes    {{ |wv⟩_q[posBase, posBase + (posStride * W) : posStride) ⊗ |1⟩_q[0]
+                    ⊗ |a⟩_q[1 + (2 * w2), 1 + (2 * (w1 + w2)) : 2)
+                    ⊗ |0⟩_q[(2 * w2) + 2, (2 * (w1 + w2)) + 1 : 2)
+                    ⊗ |y⟩_q[base, base + 2^w1) }}
+    ensures    {{ |0⟩_q[posBase, posBase + (posStride * W) : posStride) ⊗ |1⟩_q[0]
+                    ⊗ |a⟩_q[1 + (2 * w2), 1 + (2 * (w1 + w2)) : 2)
+                    ⊗ |0⟩_q[(2 * w2) + 2, (2 * (w1 + w2)) + 1 : 2)
+                    ⊗ |y⟩_q[base, base + 2^w1) }}
+    outcomes   Pr[ c[0, W) = mOut ] = 1 / 2^W
+    resource   { toffoli: W * skTof(w1, w2), t: 7 * W * skTof(w1, w2),
+                 clifford: W * (skCliff(w1, w2, tOff) + 2), rot: 0, meas: W }
+
+# ★ THE COMPOSITION: Cuccaro adds the WORD (its addend band) into the accumulator and restores it,
+# then the measured unlookup clears the word.  `qStart + 2 + 2j` IS `cuccaroAdder.addendIdx`, which
+# is why the two bands are the same band and the pair composes at all.
+spec msuAddThenUnlookup:
+  ∀ mOut < 2^W . ∀ acc < 2^bits . ∀ wv < 2^bits . ∀ a < 2^w1 . ∀ y < 2^(2^w1) .
+    requires   0 < W  ∧  0 < bits  ∧  W = bits  ∧  0 < w1
+               ∧  (∀ k < 2^w1 . T[tOff + (k * 2^w2)] < 2^(2^w1))
+               ∧  (2 * (w1 + w2)) + 1 ≤ base  ∧  base + 2^w1 ≤ qStart
+               ∧  qStart + (2 * bits) + 1 ≤ dim
+    assumes    {{ |0⟩_q[qStart] ⊗ |acc⟩_q[qStart + 1, qStart + (2 * bits) : 2)
+                    ⊗ |wv⟩_q[qStart + 2, qStart + (2 * bits) + 1 : 2) ⊗ |1⟩_q[0]
+                    ⊗ |a⟩_q[1 + (2 * w2), 1 + (2 * (w1 + w2)) : 2)
+                    ⊗ |0⟩_q[(2 * w2) + 2, (2 * (w1 + w2)) + 1 : 2)
+                    ⊗ |y⟩_q[base, base + 2^w1) }}
+    ensures    {{ |0⟩_q[qStart] ⊗ |(acc + wv) % 2^bits⟩_q[qStart + 1, qStart + (2 * bits) : 2)
+                    ⊗ |0⟩_q[qStart + 2, qStart + (2 * bits) + 1 : 2) ⊗ |1⟩_q[0]
+                    ⊗ |a⟩_q[1 + (2 * w2), 1 + (2 * (w1 + w2)) : 2)
+                    ⊗ |0⟩_q[(2 * w2) + 2, (2 * (w1 + w2)) + 1 : 2)
+                    ⊗ |y⟩_q[base, base + 2^w1) }}
+    outcomes   Pr[ c[0, W) = mOut ] = 1 / 2^W
+    resource   { toffoli: (2 * bits) + (W * skTof(w1, w2)),
+                 t: (14 * bits) + (7 * W * skTof(w1, w2)),
+                 clifford: (4 * bits) + (W * (skCliff(w1, w2, tOff) + 2)), rot: 0, meas: W }
 

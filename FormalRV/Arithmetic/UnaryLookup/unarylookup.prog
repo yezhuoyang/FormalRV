@@ -132,10 +132,12 @@ spec ulMultiIteration:
                  rot: 0, meas: 0,
                  ops: (2 * w * 2^w) + (Σ v < 2^w . ((2 * (w - popc(w, v))) + popc(W, T[tOff + v]))) }
 
-# ⚠ NO `spec` ON `ulGrayWalk`, AND THAT IS THE HONEST FORM.  A subtree at level `i` with `d` levels
-# left is entered with `parent` already holding the branch conjunction of the levels ABOVE it and
-# `vPrefix` the path taken to get there — its contract is stated relative to a caller, not to the
-# register.  The root call `ulGrayRead` is where the contract closes, and it carries the spec.
+# ★ THE SUBTREE CONTRACT IS STATABLE — it just has to be stated RELATIVE TO `parent`/`vPrefix`,
+# which are ordinary formals and so are in scope for the `spec` (§4).  At level `i` with `d` levels
+# left, the walk owns address wires `1+2i … 1+2(i+d-1)` and ladder wires `2i+2 … 2(i+d)`; `vPrefix`
+# already carries the bits BELOW `i`, and the 1-branch adds `2^i` (`UnaryLookupGrayCode.lean:171`).
+# So the row it reads is `vPrefix + a * 2^i`, gated on `parent`, and the ladder comes back clean
+# because the closing `CCX` undoes `enterSeg` and each inner walk cleans its own.
 gadget ulGrayWalk[q: max((2 * (i + d)) + 1, posBase + (posStride * W))](d, i, parent, vPrefix, W, posBase, posStride, tOff):
   if d != 0:
     X(1 + (2 * i))
@@ -164,4 +166,23 @@ spec ulGrayRead:
     outcomes   none
     resource   { toffoli: 2 * (2^w - 1), t: 14 * (2^w - 1),
                  clifford: (3 * (2^w - 1)) + (Σ v < 2^w . popc(W, T[tOff + v])),
+                 rot: 0, meas: 0 }
+
+spec ulGrayWalk:
+  ∀ a < 2^d . ∀ y < 2^W . ∀ s < 2 .
+    requires   0 < W  ∧  1 ≤ posStride
+               ∧  (∀ k < 2^d . T[tOff + vPrefix + (k * 2^i)] < 2^W)
+               ∧  parent < posBase  ∧  (2 * (i + d)) + 1 ≤ posBase
+               ∧  posBase + (posStride * W) ≤ dim
+    assumes    {{ |s⟩_q[parent]
+                    ⊗ |a⟩_q[1 + (2 * i), 1 + (2 * (i + d)) : 2)
+                    ⊗ |0⟩_q[(2 * i) + 2, (2 * (i + d)) + 1 : 2)
+                    ⊗ |y⟩_q[posBase, posBase + (posStride * W) : posStride) }}
+    ensures    {{ |s⟩_q[parent]
+                    ⊗ |a⟩_q[1 + (2 * i), 1 + (2 * (i + d)) : 2)
+                    ⊗ |0⟩_q[(2 * i) + 2, (2 * (i + d)) + 1 : 2)
+                    ⊗ |xorN(W, y, s * T[tOff + vPrefix + (a * 2^i)])⟩_q[posBase, posBase + (posStride * W) : posStride) }}
+    outcomes   none
+    resource   { toffoli: 2 * (2^d - 1), t: 14 * (2^d - 1),
+                 clifford: (3 * (2^d - 1)) + (Σ k < 2^d . popc(W, T[tOff + vPrefix + (k * 2^i)])),
                  rot: 0, meas: 0 }

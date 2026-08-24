@@ -48,8 +48,46 @@ spec phPhaseupFullSkeleton:
     resource   { toffoli: 2 * (2^w - 1), t: 14 * (2^w - 1), clifford: 3 * (2^w - 1),
                  rot: 0, meas: 0, ops: 5 * (2^w - 1) }
 
-# ⚠ NO `spec` ON `phOneHotRead` OR `phPhaseupSkeleton`, DELIBERATELY.  `oneHotRead` is `grayWalk`
-# at the ONE-HOT table (`SplitPhaseFixup.lean:315`), so it DOES write — its contract is the one-hot
-# ancilla band, and the theorem that fixes it lives in `PhaseupCorrectness`, which this session did
-# not read.  Writing the band without reading that proof would be a conjecture, and §8.9 would not
-# catch it.  The two skeletons above are different: their content is a `tcount`, and it is stated.
+# ★ `oneHotRead w1 w2 base = grayWalk (fun h => base + h) (2^w1) (oneHotTable w2) w1 w2 ctrl 0`
+# (`SplitPhaseFixup.lean:315`) — the SAME `grayWalk` `ulGrayWalk` transcribes, at posStride 1 and
+# `W = 2^w1`.  So its contract is `ulGrayWalk`'s instance, not a new claim: the one-hot word band
+# at `base` picks up row `a` of the table, the ladder returns clean, and the address is preserved.
+spec phOneHotRead:
+  ∀ a < 2^w1 . ∀ y < 2^(2^w1) .
+    requires   0 < w1  ∧  (∀ k < 2^w1 . T[tOff + (k * 2^w2)] < 2^(2^w1))
+               ∧  (2 * (w1 + w2)) + 1 ≤ base  ∧  base + 2^w1 ≤ dim
+    assumes    {{ |1⟩_q[0]
+                    ⊗ |a⟩_q[1 + (2 * w2), 1 + (2 * (w1 + w2)) : 2)
+                    ⊗ |0⟩_q[(2 * w2) + 2, (2 * (w1 + w2)) + 1 : 2)
+                    ⊗ |y⟩_q[base, base + 2^w1) }}
+    ensures    {{ |1⟩_q[0]
+                    ⊗ |a⟩_q[1 + (2 * w2), 1 + (2 * (w1 + w2)) : 2)
+                    ⊗ |0⟩_q[(2 * w2) + 2, (2 * (w1 + w2)) + 1 : 2)
+                    ⊗ |xorN(2^w1, y, T[tOff + (a * 2^w2)])⟩_q[base, base + 2^w1) }}
+    outcomes   none
+    resource   { toffoli: 2 * (2^w1 - 1), t: 14 * (2^w1 - 1),
+                 clifford: (3 * (2^w1 - 1)) + (Σ k < 2^w1 . popc(2^w1, T[tOff + (k * 2^w2)])),
+                 rot: 0, meas: 0 }
+
+# ★ THE SPLIT SKELETON IS ALSO THE IDENTITY ON BASIS STATES — read, walk, UN-read.  The two
+# `phOneHotRead` calls are the same gate and a table read is its own inverse (it XORs), so the
+# one-hot band returns to `y`; the middle walk is the identity (proved above).  That is exactly the
+# `read · add · unread` shape, minus the add — which is why it is the T-content TWIN of `phaseup`.
+spec phPhaseupSkeleton:
+  ∀ a < 2^w1 . ∀ y < 2^(2^w1) .
+    requires   0 < w1  ∧  (∀ k < 2^w1 . T[tOff + (k * 2^w2)] < 2^(2^w1))
+               ∧  (2 * (w1 + w2)) + 1 ≤ base  ∧  base + 2^w1 ≤ dim
+    assumes    {{ |1⟩_q[0]
+                    ⊗ |a⟩_q[1 + (2 * w2), 1 + (2 * (w1 + w2)) : 2)
+                    ⊗ |0⟩_q[(2 * w2) + 2, (2 * (w1 + w2)) + 1 : 2)
+                    ⊗ |y⟩_q[base, base + 2^w1) }}
+    ensures    {{ |1⟩_q[0]
+                    ⊗ |a⟩_q[1 + (2 * w2), 1 + (2 * (w1 + w2)) : 2)
+                    ⊗ |0⟩_q[(2 * w2) + 2, (2 * (w1 + w2)) + 1 : 2)
+                    ⊗ |y⟩_q[base, base + 2^w1) }}
+    outcomes   none
+    resource   { toffoli: (4 * (2^w1 - 1)) + (2 * (2^w2 - 1)),
+                 t: (28 * (2^w1 - 1)) + (14 * (2^w2 - 1)),
+                 clifford: (6 * (2^w1 - 1)) + (3 * (2^w2 - 1))
+                           + (2 * (Σ k < 2^w1 . popc(2^w1, T[tOff + (k * 2^w2)]))),
+                 rot: 0, meas: 0 }
