@@ -1,4 +1,7 @@
 import FormalRV.QParamSpec.Corpus.Shor.Proof
+-- groverOracle/groverDiffusion need the band-span column.  ACYCLIC, checked:
+-- no FormalRV/QParamSpec/Grover*.lean imports anything under Corpus/.
+import FormalRV.QParamSpec.GroverBandSpan
 
 /-!
 # `20_Grover.prog` MEETS THE CORPUS RAIL — the AND-chain's VALUE COLUMN
@@ -1747,5 +1750,1496 @@ theorem mcz_n2_pre_holds_at_the_witness : grMczReq.pre grDefs (0+3) mczWitCtx2 :
 #print axioms mcz_pre_holds_at_a_real_loop_cell
 #print axioms mcz_n2_row_holds_with_the_lowering
 #print axioms mcz_n2_pre_holds_at_the_witness
+
+-- ===================== PASTE FROM HERE INTO Corpus/Grover/Proof.lean =====================
+
+/-!
+# ★★★★★★ THE `groverOracle` ROW OF `20_Grover.prog`, BOTH ARMS
+
+```
+gadget groverOracle[q: anc + n - 2](n, s, anc):
+  for 0 ≤ i < n:
+    if (s >> i) % 2 = 0:
+      X(i)
+  mcz(n, anc) @ id()
+  for 0 ≤ i < n:
+    if (s >> i) % 2 = 0:
+      X(i)
+```
+
+`groverOracle` is `mcz` CONJUGATED BY AN X-MASK, and its `ensures` is `mcz`'s with the marked word
+moved from `2ⁿ-1` to `s`: `grvMark(s, α)(x) = α(x) − 2·δ(x,s)·α(s)`.  Its `assumes` writer is
+`mcz`'s VERBATIM (`mczW` / `mczKet` are reused unchanged), so everything new here is the mask.
+
+★ **THE ROW IS PROVED ONCE, AT A SYMBOLIC `n`.**  `groverOracle_correct_of_kernel` takes the
+sandwiched kernel as a PARAMETER — a `BaseCom`, its conjugating matrix, and one hypothesis saying
+the matrix is the sign "every one of the `n` input wires is set" — and both arms of `mcz`'s own
+compile-time `if n - 2 ≠ 0` are then instantiations of it (§O9).  Nothing about the mask, the Σ or
+`grvMark` is proved twice.
+
+★ **THE SIGN IS CARRIED ON BITS, NOT ON A NUMBER.**  `mczMat_on_input_band` (§M10b) is stated at
+the literal word `writeBits (strideWires 0 1 n) x 0`; the MASKED state is not that term, and
+manufacturing the masked NUMBER `x ⊕ ((2ⁿ-1) ⊕ s)` would drag `Nat.xor` bounds in for nothing.
+`acFold_conj` (§O4) restates the AND-chain's top ancilla as the CONJUNCTION of the low wires — a
+statement about `BasisFn`s — and `mczMat_sign_bits` takes the marker as a `Bool` PARAMETER with an
+`↔` characterisation, so the oracle simply supplies `decide (x = s)`.
+
+★ `oracleMat_act` (§O7) is `Grover.L1.BasisAct.conj_perm`'s content on the corpus rail's own
+`ConjBy`/`PermAct` pair (`GroverIterate.lean:236` is stated over `Square dim`/`BasisAct`, a
+different column that the rail does not import).  The mask cancels because `maskFold_involutive`,
+which is proved POINTWISE — the cells commute, and a fold-level involution argument would have had
+to say so.
+
+⚠ **THE `.prog`'s `if (s >> i) % 2 = 0:` PARSES WITH THE BRANCHES SWAPPED.**  `Parser.lean:1029`
+returns `(GPred.testBit s i, NEGATED)` and `Parser.lean:1222` turns the polarity bit into
+`Circ.ite p b a`, so the parse is `ite (testBit s i) skip (X i)` — `skip` in the THEN arm.  Reading
+the source text instead of the parse would have produced the mask with the polarity flipped, and
+`maskCell_lower_G` REFUSES that (checked as a negative control).
+
+⚠ Both `_lower` pins are at `off = 0`, like every other row in this lane: they compose
+`mcz_lower_G`, which is itself stated only at `0`.  Generalising the offset is a `mcz`/`andChain`
+change, not a `groverOracle` one.
+-/
+
+qparmspec_def grOracleReq from "FormalRV/QParamSpec/Corpus/Grover/20_Grover.prog" for "groverOracle"
+
+theorem grOracleReq_present :
+    (grOracleReq.assumes.isSome && grOracleReq.ensures.isSome) = true := rfl
+
+/-! ## §O1 the PINS — the `assumes` is `mcz`'s writer verbatim -/
+
+theorem oracle_binders : grOracleReq.binders = [("α", none)] := rfl
+
+theorem oracle_assumes : grOracleReq.assumes
+    = some { ket := mczKet (SExpr.amp "α" (SExpr.var "x")) } := rfl
+
+theorem oracle_ensures : grOracleReq.ensures
+    = some { ket := mczKet (SExpr.appFun "grvMark"
+        [SExpr.var "s", SExpr.var "α"] (SExpr.var "x")) } := rfl
+
+/-! ## §O2 the X-MASK CELL -/
+
+def xA (q : Nat) (f : BasisFn) : BasisFn := update f q (!f q)
+
+noncomputable abbrev xCom (dim q : Nat) : BaseCom dim := Com.embedU (BaseUCom.X q)
+
+/-- the mask CELL: an `X` exactly where `s`'s bit is ZERO.  ⚠ `Com.cskip` sits in the `testBit`
+    arm because that is where the PARSE puts it — see the header. -/
+noncomputable def maskCell (dim s k : Nat) : BaseCom dim :=
+  if Nat.testBit s k then Com.cskip else xCom dim k
+
+noncomputable def maskCellMat (dim s k : Nat) : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ :=
+  if Nat.testBit s k then 1 else uc_eval (BaseUCom.X k : BaseUCom dim)
+
+def maskAct (s k : Nat) (f : BasisFn) : BasisFn := if Nat.testBit s k then f else xA k f
+
+noncomputable abbrev maskCom (dim s n : Nat) : BaseCom dim :=
+  (List.range n).foldl (fun acc k => Com.useq acc (maskCell dim s k)) Com.cskip
+
+noncomputable def maskMat (dim s n : Nat) : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ :=
+  (List.range n).foldl (fun m k => maskCellMat dim s k * m) 1
+
+def maskFold (s n : Nat) (f : BasisFn) : BasisFn :=
+  (List.range n).foldl (fun g k => maskAct s k g) f
+
+theorem maskCom_conj (dim s n : Nat) : ConjBy (maskCom dim s n) (maskMat dim s n) :=
+  conjBy_foldl _ _
+    (fun k => by
+      unfold maskCell maskCellMat
+      by_cases hb : Nat.testBit s k
+      · rw [if_pos hb, if_pos hb]; exact conjBy_cskip
+      · rw [if_neg hb, if_neg hb]; exact conjBy_embedU _)
+    (List.range n) _ _ conjBy_cskip
+
+/-- the `X` companion of §M3's `permAct_ccx`.  ⚠ RAIL MATERIAL, like the rest of §M2–§M3. -/
+theorem permAct_x {dim : Nat} (q : Nat) (hq : q < dim) :
+    PermAct (uc_eval (BaseUCom.X q : BaseUCom dim)) (xA q) := by
+  intro g
+  have h := gate_x_acts_on_basis dim q hq g
+  rw [Gate.toUCom_X] at h
+  rw [h]
+  rfl
+
+theorem maskMat_perm (dim s n : Nat) (hn : n ≤ dim) :
+    PermAct (maskMat dim s n) (maskFold s n) := by
+  have h := permAct_foldl (dim := dim) (maskCellMat dim s) (maskAct s) (List.range n)
+    (fun k hk => by
+      have hk' := List.mem_range.mp hk
+      unfold maskCellMat maskAct
+      by_cases hb : Nat.testBit s k
+      · rw [if_pos hb]
+        intro g
+        rw [Matrix.one_mul]
+        simp only [if_pos hb]
+      · rw [if_neg hb]
+        intro g
+        rw [permAct_x k (by omega) g]
+        simp only [if_neg hb]) 1 id permAct_one
+  intro g
+  exact h g
+
+/-! ## §O3 the mask, POINTWISE — and therefore SELF-INVERSE -/
+
+theorem xA_at (q : Nat) (f : BasisFn) : xA q f q = !f q := by
+  unfold xA; rw [update_eq]
+
+theorem xA_off (q : Nat) (f : BasisFn) (w : Nat) (h : w ≠ q) : xA q f w = f w := by
+  unfold xA; rw [update_neq _ _ _ _ h]
+
+theorem maskFold_succ (s m : Nat) (g : BasisFn) :
+    maskFold s (m+1) g = maskAct s m (maskFold s m g) := by
+  unfold maskFold
+  rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
+
+theorem maskAct_off (s k : Nat) (g : BasisFn) (w : Nat) (h : w ≠ k) :
+    maskAct s k g w = g w := by
+  unfold maskAct
+  by_cases hb : Nat.testBit s k
+  · rw [if_pos hb]
+  · rw [if_neg hb, xA_off _ _ _ h]
+
+theorem maskFold_off (s : Nat) (g : BasisFn) (w : Nat) :
+    ∀ n, w ∉ List.range n → maskFold s n g w = g w := by
+  intro n
+  induction n with
+  | zero => intro _; rfl
+  | succ p ih =>
+      intro hw
+      have hw' : w ≠ p := by
+        intro h; exact hw (List.mem_range.mpr (by omega))
+      rw [maskFold_succ, maskAct_off _ _ _ _ hw']
+      exact ih (fun hm => hw (List.mem_range.mpr (by have := List.mem_range.mp hm; omega)))
+
+theorem maskFold_ge (s : Nat) (g : BasisFn) (n w : Nat) (hw : n ≤ w) :
+    maskFold s n g w = g w :=
+  maskFold_off s g w n (fun hm => absurd (List.mem_range.mp hm) (by omega))
+
+/-- ★★★★★ the X-mask, READ OFF: inside the band a wire is flipped exactly where `s` is ZERO. -/
+theorem maskFold_at (s : Nat) (g : BasisFn) :
+    ∀ n i, i < n → maskFold s n g i = xor (g i) (!Nat.testBit s i) := by
+  intro n
+  induction n with
+  | zero => intro i hi; omega
+  | succ p ih =>
+      intro i hi
+      rw [maskFold_succ]
+      by_cases hip : i = p
+      · subst hip
+        unfold maskAct
+        by_cases hb : Nat.testBit s i
+        · rw [if_pos hb, maskFold_ge s g i i (le_refl _), hb]
+          cases g i <;> rfl
+        · rw [if_neg hb, xA_at, maskFold_ge s g i i (le_refl _)]
+          simp only [Bool.not_eq_true] at hb
+          rw [hb]
+          cases g i <;> rfl
+      · rw [maskAct_off _ _ _ _ hip]
+        exact ih i (by omega)
+
+/-- ★ the hypothesis `conj_perm` consumes — proved POINTWISE, because the cells commute. -/
+theorem maskFold_involutive (s n : Nat) (g : BasisFn) :
+    maskFold s n (maskFold s n g) = g := by
+  funext w
+  by_cases hw : w < n
+  · rw [maskFold_at s _ n w hw, maskFold_at s g n w hw, Bool.xor_assoc, Bool.xor_self,
+        Bool.xor_false]
+  · rw [maskFold_ge s _ n w (by omega), maskFold_ge s g n w (by omega)]
+
+/-! ## §O4 the LOWERING -/
+
+theorem xLit_lower_G (genv : GadgetEnv) (dim q F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt genv [] (F+1) env (Circ.X (GExpr.lit q))).toBaseCom [] dim venv 0
+      = some (xCom dim q) := by
+  show some (Com.embedU (FormalRV.BQAlgo.Gate.toUCom dim (Gate.X (0+q)))) = _
+  simp only [Nat.zero_add]
+  rw [Gate.toUCom_X]
+
+/-- ★★★★★★ **THE COMPILE-TIME `if` INSIDE A LOOP BODY.**  `elab_ite` resolves the predicate at
+    elaboration time against the loop's own binding of `i`, so the cell is a `BaseCom`-level `if`
+    on `Nat.testBit s k` and nothing conditional survives into the circuit. -/
+theorem maskCell_lower_G (dim s k F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt grGadgets [] (F+2) (("i", k) :: env)
+        (Circ.ite (GPred.testBit (GExpr.lit s) (GExpr.var "i")) Circ.skip
+          (Circ.X (GExpr.var "i")))).toBaseCom [] dim venv 0
+      = some (maskCell dim s k) := by
+  show (if Nat.testBit s k then
+          FormalRV.QParam.elabAt grGadgets [] (F+1) (("i", k) :: env) Circ.skip
+        else FormalRV.QParam.elabAt grGadgets [] (F+1) (("i", k) :: env)
+          (Circ.X (GExpr.var "i"))).toBaseCom [] dim venv 0 = some (maskCell dim s k)
+  unfold maskCell
+  cases hb : Nat.testBit s k
+  · show (FormalRV.QParam.elabAt grGadgets [] (F+1) (("i", k) :: env)
+            (Circ.X (GExpr.var "i"))).toBaseCom [] dim venv 0 = some (xCom dim k)
+    exact xLit_lower_G grGadgets dim k F (("i", k) :: env) venv
+  · rfl
+
+theorem maskLoop_lower_G (dim s n F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.unrollAsc
+      (fun k => FormalRV.QParam.elabAt grGadgets [] (F+2) (("i", 0+k) :: env)
+        (Circ.ite (GPred.testBit (GExpr.lit s) (GExpr.var "i")) Circ.skip
+          (Circ.X (GExpr.var "i")))) n).toBaseCom [] dim venv 0
+      = some (maskCom dim s n) :=
+  toBaseCom_unrollAsc [] dim venv 0 _ _
+    (fun k => by
+      rw [show (0:Nat) + k = k from Nat.zero_add k]
+      exact maskCell_lower_G dim s k F env venv) n
+
+noncomputable abbrev mczFullCom (dim m0 anc : Nat) : BaseCom dim :=
+  Com.useq (mczChainCom dim m0 anc)
+    (Com.useq (czCom dim (anc+m0) (m0+2)) (mczRevCom dim m0 anc))
+
+theorem groverOracle_lower_G (dim m0 s anc F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt grGadgets [] (F+12) env
+        (Circ.call "groverOracle" [GExpr.lit (m0+3), GExpr.lit s, GExpr.lit anc]
+          MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (Com.useq (maskCom dim s (m0+3))
+          (Com.useq (mczFullCom dim m0 anc) (maskCom dim s (m0+3)))) := by
+  show (Circ.seq
+          (FormalRV.QParam.unrollAsc
+            (fun k => FormalRV.QParam.elabAt grGadgets [] (F+9) (("i", 0+k) :: env)
+              (Circ.ite (GPred.testBit (GExpr.lit s) (GExpr.var "i")) Circ.skip
+                (Circ.X (GExpr.var "i"))))
+            (m0+3))
+          (Circ.seq
+            (FormalRV.QParam.elabAt grGadgets [] (F+9) env
+              (Circ.call "mcz" [GExpr.lit (m0+3), GExpr.lit anc] MapExpr.idM))
+            (FormalRV.QParam.unrollAsc
+              (fun k => FormalRV.QParam.elabAt grGadgets [] (F+8) (("i", 0+k) :: env)
+                (Circ.ite (GPred.testBit (GExpr.lit s) (GExpr.var "i")) Circ.skip
+                  (Circ.X (GExpr.var "i"))))
+              (m0+3)))).toBaseCom [] dim venv 0 = _
+  refine toBaseCom_seq [] venv 0 _ _ _ _ (maskLoop_lower_G dim s (m0+3) (F+7) env venv) ?_
+  exact toBaseCom_seq [] venv 0 _ _ _ _ (mcz_lower_G dim m0 anc (F+1) env venv)
+    (maskLoop_lower_G dim s (m0+3) (F+6) env venv)
+
+theorem groverOracle_lower_G_n2 (dim s anc F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt grGadgets [] (F+12) env
+        (Circ.call "groverOracle" [GExpr.lit 2, GExpr.lit s, GExpr.lit anc]
+          MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (Com.useq (maskCom dim s 2) (Com.useq (czCom dim 0 1) (maskCom dim s 2))) := by
+  show (Circ.seq
+          (FormalRV.QParam.unrollAsc
+            (fun k => FormalRV.QParam.elabAt grGadgets [] (F+9) (("i", 0+k) :: env)
+              (Circ.ite (GPred.testBit (GExpr.lit s) (GExpr.var "i")) Circ.skip
+                (Circ.X (GExpr.var "i"))))
+            2)
+          (Circ.seq
+            (FormalRV.QParam.elabAt grGadgets [] (F+9) env
+              (Circ.call "mcz" [GExpr.lit 2, GExpr.lit anc] MapExpr.idM))
+            (FormalRV.QParam.unrollAsc
+              (fun k => FormalRV.QParam.elabAt grGadgets [] (F+8) (("i", 0+k) :: env)
+                (Circ.ite (GPred.testBit (GExpr.lit s) (GExpr.var "i")) Circ.skip
+                  (Circ.X (GExpr.var "i"))))
+              2))).toBaseCom [] dim venv 0 = _
+  refine toBaseCom_seq [] venv 0 _ _ _ _ (maskLoop_lower_G dim s 2 (F+7) env venv) ?_
+  exact toBaseCom_seq [] venv 0 _ _ _ _ (mcz_lower_G_n2 dim anc (F+1) env venv)
+    (maskLoop_lower_G dim s 2 (F+6) env venv)
+
+/-! ## §O5 the SIGN KERNEL, ON BITS -/
+
+/-- ★★★★★★ the AND chain's TOP ancilla is the CONJUNCTION of the low wires — stated on BITS, so
+    no `Nat` has to be manufactured for the X-MASKED word.  (`acFold_at` gives the same fact
+    against a NUMBER `x`; the masked state has no such number to hand.) -/
+theorem acFold_conj (m0 anc : Nat) (hanc : m0+3 ≤ anc) (g : BasisFn)
+    (hy : ∀ p, p ≤ m0 → g (anc+p) = false) :
+    ∀ m, m ≤ m0 →
+      (acFold anc m (ccxA 0 1 anc g) (anc+m) = true ↔ ∀ i, i ≤ m+1 → g i = true) := by
+  intro m
+  induction m with
+  | zero =>
+      intro _
+      have h0 : g anc = false := hy 0 (by omega)
+      show (ccxA 0 1 anc g anc = true) ↔ _
+      rw [ccxA_at, h0, Bool.false_xor, Bool.and_eq_true]
+      constructor
+      · rintro ⟨ha, hbb⟩ i hi
+        interval_cases i
+        · exact ha
+        · exact hbb
+      · intro h; exact ⟨h 0 (by omega), h 1 (by omega)⟩
+  | succ p ih =>
+      intro hp
+      have hprev := ih (by omega)
+      rw [acFold_succ]
+      show (ccxA (p+2) (anc+p) (anc+p+1) (acFold anc p (ccxA 0 1 anc g)) (anc+p+1) = true) ↔ _
+      rw [ccxA_at]
+      have h1 : acFold anc p (ccxA 0 1 anc g) (anc+p+1) = false := by
+        rw [acFold_off anc _ _ p (fun k hk => by omega), ccxA_off _ _ _ _ _ (by omega)]
+        exact hy (p+1) (by omega)
+      have h2 : acFold anc p (ccxA 0 1 anc g) (p+2) = g (p+2) := by
+        rw [acFold_off anc _ _ p (fun k hk => by omega), ccxA_off _ _ _ _ _ (by omega)]
+      rw [h1, h2, Bool.false_xor, Bool.and_eq_true, hprev]
+      constructor
+      · rintro ⟨ha, hbb⟩ i hi
+        by_cases hip : i ≤ p+1
+        · exact hbb i hip
+        · rw [show i = p+2 from by omega]; exact ha
+      · intro h
+        exact ⟨h (p+2) (by omega), fun i hi => h i (by omega)⟩
+
+/-- ★★★★★★ **THE `mcz` KERNEL, ON BITS.**  On a clean-ancilla assignment the whole AND-chain /
+    `CZ` / uncompute sandwich is the SIGN `-1` exactly when every one of the `n` input wires is
+    set.  ★ The marker is a `Bool` PARAMETER plus its `↔` characterisation, so a caller may supply
+    any decision procedure it likes — the oracle supplies `decide (x = s)`, and no `Decidable`
+    instance for a `∀ i < n` has to be conjured inside an `if`. -/
+theorem mczMat_sign_bits (dim m0 anc : Nat) (hanc : m0+3 ≤ anc) (hdim : anc+(m0+3) ≤ dim)
+    (g : BasisFn) (hy : ∀ p, p < m0+1 → g (anc+p) = false) (b : Bool)
+    (hb : b = true ↔ ∀ i, i < m0+3 → g i = true) :
+    mczMat dim m0 anc * f_to_vec dim g = (if b then (-1:ℂ) else 1) • f_to_vec dim g := by
+  rw [mcz_mat_act dim m0 anc hanc (by omega) g]
+  have htop := acFold_conj m0 anc hanc g (fun p hp => hy p (by omega)) m0 (le_refl _)
+  have hbot : acFold anc m0 (ccxA 0 1 anc g) (m0+2) = g (m0+2) := by
+    rw [acFold_off anc _ _ m0 (fun k hk => by omega), ccxA_off _ _ _ _ _ (by omega)]
+  rw [hbot]
+  have hiff : (acFold anc m0 (ccxA 0 1 anc g) (anc+m0) = true ∧ g (m0+2) = true) ↔ b = true := by
+    rw [htop]
+    constructor
+    · rintro ⟨h1, h2⟩
+      refine hb.mpr (fun i hi => ?_)
+      by_cases hip : i ≤ m0+1
+      · exact h1 i hip
+      · rw [show i = m0+2 from by omega]; exact h2
+    · intro h
+      exact ⟨fun i hi => (hb.mp h) i (by omega), (hb.mp h) (m0+2) (by omega)⟩
+  by_cases hbv : b = true
+  · rw [if_pos (hiff.mpr hbv), if_pos hbv]
+  · rw [if_neg (fun hc => hbv (hiff.mp hc)), if_neg hbv]
+
+/-- the `n = 2` arm's kernel: the bare `CZ(0,1)`, in the SAME shape. -/
+theorem czMat_sign_bits (dim : Nat) (h0 : 0 < dim) (h1 : 1 < dim)
+    (g : BasisFn) (b : Bool) (hb : b = true ↔ ∀ i, i < 2 → g i = true) :
+    uc_eval (FormalRV.SQIRPort.controlled_Rz 0 1 (-(Real.pi / (2 : ℝ) ^ (0 : Nat)))
+        : BaseUCom dim) * f_to_vec dim g
+      = (if b then (-1:ℂ) else 1) • f_to_vec dim g := by
+  rw [czU_act 0 1 h0 h1 (by omega) g]
+  have hiff : (g 0 = true ∧ g 1 = true) ↔ b = true := by
+    constructor
+    · rintro ⟨ha, hbb⟩
+      refine hb.mpr (fun i hi => ?_)
+      interval_cases i
+      · exact ha
+      · exact hbb
+    · intro h; exact ⟨(hb.mp h) 0 (by omega), (hb.mp h) 1 (by omega)⟩
+  by_cases hbv : b = true
+  · rw [if_pos (hiff.mpr hbv), if_pos hbv]
+  · rw [if_neg (fun hc => hbv (hiff.mp hc)), if_neg hbv]
+
+/-! ## §O6 `grvMark`, AS A VALUE -/
+
+set_option maxHeartbeats 1000000 in
+theorem gr_grvMark_value (F : Nat) (c : Ctx) (sv j : Nat)
+    (hs : c.lookupVar "s" = ((sv : Nat) : ℂ))
+    (hx : c.lookupVar "x" = ((j : Nat) : ℂ)) :
+    SExpr.evalF grDefs (F+2) c
+        (SExpr.appFun "grvMark" [SExpr.var "s", SExpr.var "α"] (SExpr.var "x"))
+      = c.lookupAmp "α" j
+        - 2 * ((if j = sv then 1 else 0 : Nat) : ℂ) * c.lookupAmp "α" sv := by
+  rw [gr_grvMark_unfold (F+1) c (SExpr.var "s") (SExpr.var "α") (SExpr.var "x"),
+      valN_var grDefs (F+1) c "x" j hx, valN_var grDefs (F+1) c "s" sv hs]
+  set av : ℂ := SExpr.evalF grDefs (F+1) c (SExpr.var "α") with hav
+  set c2 : Ctx := { c with vars := [("x", ((j:Nat):ℂ)), ("s", ((sv:Nat):ℂ)), ("α", av)] ++ c.vars }
+    with hc2
+  have hc2x : c2.lookupVar "x" = ((j:Nat):ℂ) := rfl
+  have hc2s : c2.lookupVar "s" = ((sv:Nat):ℂ) := rfl
+  have hc2a : c2.lookupAmp "α" = c.lookupAmp "α" := rfl
+  have hD : SExpr.evalF grDefs (F+1) c2 (SExpr.app "grvDelta" [SExpr.var "x", SExpr.var "s"])
+      = ((if j = sv then 1 else 0 : Nat) : ℂ) := by
+    rw [gr_grvDelta_unfold F c2 (SExpr.var "x") (SExpr.var "s"),
+        valN_var grDefs F c2 "x" j hc2x, valN_var grDefs F c2 "s" sv hc2s]
+    refine valN_iteCmp_eq grDefs F _ _ _ _ _ j sv (if j = sv then 1 else 0)
+      (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl) ?_ ?_
+    · intro h; rw [if_pos h]; exact valN_lit _ _ _ _
+    · intro h; rw [if_neg h]; exact valN_lit _ _ _ _
+  rw [evalF_sub_any, evalF_mul_any, evalF_mul_any, gr_evalF_amp, gr_evalF_amp, hD,
+      valN_var grDefs (F+1) c2 "x" j hc2x, valN_var grDefs (F+1) c2 "s" sv hc2s,
+      valN_lit, toN_cast, toN_cast, hc2a]
+  norm_num
+
+/-- ⚠⚠ ANTI-VACUITY on the SPEC side: at the marked word the parsed `ensures` amplitude really is
+    the NEGATION of the `assumes` amplitude, so `grvMark` is not the identity. -/
+theorem grvMark_flips_the_marked_amplitude (F : Nat) (c : Ctx) (sv : Nat)
+    (hs : c.lookupVar "s" = ((sv : Nat) : ℂ))
+    (hx : c.lookupVar "x" = ((sv : Nat) : ℂ)) :
+    SExpr.evalF grDefs (F+2) c
+        (SExpr.appFun "grvMark" [SExpr.var "s", SExpr.var "α"] (SExpr.var "x"))
+      = -(c.lookupAmp "α" sv) := by
+  rw [gr_grvMark_value F c sv sv hs hx, if_pos rfl]
+  push_cast
+  ring
+
+/-- the one `Nat` fact the mask needs: two words below `2ⁿ` that agree on every low bit are equal.
+    (`allLowBits_eq` is the `2ⁿ-1` special case; the oracle's marked word is `s`.) -/
+theorem eq_of_lowBits (n x y : Nat) (hx : x < 2^n) (hy : y < 2^n)
+    (h : ∀ i, i < n → Nat.testBit x i = Nat.testBit y i) : x = y := by
+  refine Nat.eq_of_testBit_eq (fun i => ?_)
+  by_cases hi : i < n
+  · exact h i hi
+  · have hle : (2:Nat)^n ≤ 2^i := Nat.pow_le_pow_right (by omega) (by omega)
+    rw [Nat.testBit_lt_two_pow (lt_of_lt_of_le hx hle),
+        Nat.testBit_lt_two_pow (lt_of_lt_of_le hy hle)]
+
+/-! ## §O7 the CONJUGATED sign, and ONE BRANCH of the Σ -/
+
+/-- ★★★★★★ `X-mask ⨾ K ⨾ X-mask` is the kernel's sign RE-INDEXED, and the mask cancels because it
+    is its own inverse.  This is `Grover.L1.BasisAct.conj_perm`'s content on the corpus rail's own
+    `PermAct`/`ConjBy` pair. -/
+theorem oracleMat_act (dim s n : Nat) (hn : n ≤ dim)
+    (MK : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ) (g : BasisFn) (b : Bool)
+    (hsg : MK * f_to_vec dim (maskFold s n g)
+        = (if b then (-1:ℂ) else 1) • f_to_vec dim (maskFold s n g)) :
+    ((maskMat dim s n * MK) * maskMat dim s n) * f_to_vec dim g
+      = (if b then (-1:ℂ) else 1) • f_to_vec dim g := by
+  rw [Matrix.mul_assoc, Matrix.mul_assoc, maskMat_perm dim s n hn g, hsg, Matrix.mul_smul,
+      maskMat_perm dim s n hn (maskFold s n g), maskFold_involutive]
+
+set_option maxHeartbeats 4000000 in
+theorem oracle_branch (F : Nat) (dim n s anc j : Nat) (cx : Ctx)
+    (MK : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ)
+    (hsign : ∀ (h : BasisFn) (b : Bool), (∀ p, p < n-2 → h (anc+p) = false) →
+        (b = true ↔ ∀ i, i < n → h i = true) →
+        MK * f_to_vec dim h = (if b then (-1:ℂ) else 1) • f_to_vec dim h)
+    (hcxn : cx.lookupVar "n" = ((n : Nat) : ℂ))
+    (hcxs : cx.lookupVar "s" = ((s : Nat) : ℂ))
+    (hcxa : cx.lookupVar "anc" = ((anc : Nat) : ℂ))
+    (hcxx : cx.lookupVar "x" = ((j : Nat) : ℂ))
+    (h2n : 2 ≤ n) (hanc : n ≤ anc) (hdim : anc + n ≤ dim)
+    (hjlt : j < 2^n) (hslt : s < 2^n) :
+    ((maskMat dim s n * MK) * maskMat dim s n) * Ket.toVec grDefs (F+2) cx dim
+        (Ket.smul (SExpr.amp "α" (SExpr.var "x")) (Ket.w mczW))
+      = Ket.toVec grDefs (F+2) cx dim
+        (Ket.smul (SExpr.appFun "grvMark" [SExpr.var "s", SExpr.var "α"] (SExpr.var "x"))
+          (Ket.w mczW)) := by
+  have hwX : Band.wires grDefs (F+2) cx acXBand = strideWires 0 1 n :=
+    wires_range2 grDefs _ cx _ _ 0 n (valN_lit _ _ _ _)
+      (by rw [show 0 + n = n from by omega]; exact valN_var _ _ _ _ _ hcxn)
+  have hwY : Band.wires grDefs (F+2) cx acYBand = strideWires anc 1 (n-2) :=
+    wires_range2 grDefs _ cx _ _ anc (n-2) (valN_var _ _ _ _ _ hcxa)
+      (by rw [show anc + (n-2) = anc + n - 2 from by omega]
+          exact valN_sub _ _ _ _ _ (anc+n) 2
+            (valN_add _ _ _ _ _ anc n (valN_var _ _ _ _ _ hcxa) (valN_var _ _ _ _ _ hcxn))
+            (valN_lit _ _ _ _) (by omega))
+  have hagree : ∀ w ∈ Band.wires grDefs (F+2) cx acYBand,
+      basisOf grDefs (F+2) cx (Writer.ketE (SExpr.var "x") acXBand) (fun _ => false) w
+        = false := by
+    intro w hw
+    rw [hwY] at hw
+    have hw' : w ∈ (List.range (n-2)).map (fun p => anc + 1*p) := hw
+    have hge : anc ≤ w := by
+      rcases List.mem_map.mp hw' with ⟨p, _, hp⟩
+      omega
+    show writeBits (Band.wires grDefs (F+2) cx acXBand)
+        (toN (SExpr.evalF grDefs (F+2) cx (SExpr.var "x"))) (fun _ => false) w = false
+    rw [hwX, writeBits_stride_off 0 1 _ n _ w (fun p hp => by omega)]
+  have hbase : basisOf grDefs (F+2) cx mczW (fun _ => false)
+      = writeBits (strideWires 0 1 n) j (fun _ => false) := by
+    rw [basisOf_tensor_ketConst_of_agrees grDefs (F+2) cx
+        (Writer.ketE (SExpr.var "x") acXBand) false acYBand (fun _ => false) hagree]
+    show writeBits (Band.wires grDefs (F+2) cx acXBand)
+        (toN (SExpr.evalF grDefs (F+2) cx (SExpr.var "x"))) (fun _ => false) = _
+    rw [hwX, valN_toN (valN_var grDefs (F+2) cx "x" j hcxx)]
+  have hrx : ∀ i, i < n →
+      writeBits (strideWires 0 1 n) j (fun _ => false) i = Nat.testBit j i := by
+    intro i hi
+    conv_lhs => rw [show i = 0 + 1*i from by omega]
+    exact writeBits_stride_at 0 1 j (by omega) n _ i hi
+  have hy : ∀ p, p < n-2 →
+      maskFold s n (writeBits (strideWires 0 1 n) j (fun _ => false)) (anc+p) = false := by
+    intro p hp
+    rw [maskFold_ge s _ n (anc+p) (by omega),
+        writeBits_stride_off 0 1 j n _ (anc+p) (fun q hq => by omega)]
+  have hbit : ∀ i, i < n →
+      maskFold s n (writeBits (strideWires 0 1 n) j (fun _ => false)) i
+        = xor (Nat.testBit j i) (!Nat.testBit s i) := by
+    intro i hi
+    rw [maskFold_at s _ n i hi, hrx i hi]
+  have hmark : (decide (j = s) = true)
+      ↔ ∀ i, i < n → maskFold s n (writeBits (strideWires 0 1 n) j (fun _ => false)) i = true := by
+    constructor
+    · intro h i hi
+      have hjs : j = s := of_decide_eq_true h
+      rw [hbit i hi, hjs]
+      cases Nat.testBit s i <;> rfl
+    · intro h
+      refine decide_eq_true (eq_of_lowBits n j s hjlt hslt (fun i hi => ?_))
+      have hi2 := h i hi
+      rw [hbit i hi] at hi2
+      revert hi2
+      cases Nat.testBit j i <;> cases Nat.testBit s i <;> simp
+  rw [toVec_smul, toVec_smul, toVec_of_isBasis grDefs (F+2) cx dim mczW rfl, hbase,
+      Matrix.mul_smul,
+      oracleMat_act dim s n (by omega) MK (writeBits (strideWires 0 1 n) j (fun _ => false))
+        (decide (j = s)) (hsign _ (decide (j = s)) hy hmark),
+      smul_smul]
+  congr 1
+  rw [gr_evalF_amp, valN_var grDefs (F+2) cx "x" j hcxx, toN_cast,
+      gr_grvMark_value F cx s j hcxs hcxx]
+  by_cases hje : j = s
+  · rw [decide_eq_true hje, if_pos rfl, if_pos hje, hje]
+    push_cast
+    ring
+  · rw [decide_eq_false hje, if_neg (by simp), if_neg hje]
+    push_cast
+    ring
+
+/-! ## §O8 THE ROW, ONCE, AT A SYMBOLIC `n` -/
+
+set_option maxHeartbeats 4000000 in
+/-- ★★★★★★ **THE `groverOracle` ROW, KERNEL-PARAMETRIC.**  Everything that is about the ORACLE —
+    the X-mask, the Σ, `grvMark` — is here, at a symbolic `n`; everything that is about the
+    MULTI-CONTROLLED `Z` is in the `hsign` hypothesis.  Both arms of `mcz`'s compile-time
+    `if n - 2 ≠ 0` are instantiations (§O9). -/
+theorem groverOracle_correct_of_kernel (F : Nat) (c : Ctx) (dim n s anc : Nat)
+    (K : BaseCom dim) (MK : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ) (hK : ConjBy K MK)
+    (hsign : ∀ (h : BasisFn) (b : Bool), (∀ p, p < n-2 → h (anc+p) = false) →
+        (b = true ↔ ∀ i, i < n → h i = true) →
+        MK * f_to_vec dim h = (if b then (-1:ℂ) else 1) • f_to_vec dim h)
+    (hnc : c.lookupVar "n" = ((n : Nat) : ℂ)) (hsc : c.lookupVar "s" = ((s : Nat) : ℂ))
+    (hac : c.lookupVar "anc" = ((anc : Nat) : ℂ))
+    (h2n : 2 ≤ n) (hslt : s < 2^n) (hanc : n ≤ anc) (hdim : anc + n ≤ dim) :
+    specTriple grOracleReq grDefs (F+2) c dim
+      (Com.useq (maskCom dim s n) (Com.useq K (maskCom dim s n))) := by
+  refine specTriple_of_conjugation grOracleReq grDefs (F+2) c dim _
+    ((maskMat dim s n * MK) * maskMat dim s n)
+    (conjBy_useq (maskCom_conj dim s n) (conjBy_useq hK (maskCom_conj dim s n)))
+    _ _ oracle_assumes oracle_ensures rfl ?_
+  rw [oracle_binders]
+  intro α
+  have hbound : toN (SExpr.evalF grDefs (F+2) ({ c with amps := ("α", α) :: c.amps } : Ctx)
+      (SExpr.pow (SExpr.lit 2) (SExpr.var "n"))) = 2^n :=
+    valN_toN (valN_pow grDefs (F+2) _ _ _ 2 n (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hnc))
+  show ((maskMat dim s n * MK) * maskMat dim s n) * Ket.toVec grDefs (F+2) _ dim
+      (mczKet (SExpr.amp "α" (SExpr.var "x"))) = _
+  rw [toVec_sumN, toVec_sumN, hbound, mul_list_sum]
+  refine congrArg List.sum (List.map_congr_left ?_)
+  intro j hj
+  exact oracle_branch F dim n s anc j _ MK hsign
+    (by simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
+    (by simpa [Ctx.withVar, Ctx.lookupVar] using hsc)
+    (by simpa [Ctx.withVar, Ctx.lookupVar] using hac)
+    (by simp [Ctx.withVar, Ctx.lookupVar])
+    h2n hanc hdim (List.mem_range.mp hj) hslt
+
+/-! ## §O9 THE TWO ARMS, AND THE ROW FROM THE CORPUS'S OWN LOWERING -/
+
+theorem groverOracle_correct (F : Nat) (c : Ctx) (dim m0 s anc : Nat)
+    (hnc : c.lookupVar "n" = ((m0+3 : Nat) : ℂ)) (hsc : c.lookupVar "s" = ((s : Nat) : ℂ))
+    (hac : c.lookupVar "anc" = ((anc : Nat) : ℂ))
+    (hslt : s < 2^(m0+3)) (hanc : m0+3 ≤ anc) (hdim : anc + (m0+3) ≤ dim) :
+    specTriple grOracleReq grDefs (F+2) c dim
+      (Com.useq (maskCom dim s (m0+3))
+        (Com.useq (mczFullCom dim m0 anc) (maskCom dim s (m0+3)))) :=
+  groverOracle_correct_of_kernel F c dim (m0+3) s anc _ (mczMat dim m0 anc)
+    (mcz_conj dim m0 anc)
+    (fun h b hy hb => mczMat_sign_bits dim m0 anc hanc hdim h (fun p hp => hy p (by omega)) b hb)
+    hnc hsc hac (by omega) hslt hanc hdim
+
+theorem groverOracle_correct_n2 (F : Nat) (c : Ctx) (dim s anc : Nat)
+    (hnc : c.lookupVar "n" = ((2 : Nat) : ℂ)) (hsc : c.lookupVar "s" = ((s : Nat) : ℂ))
+    (hac : c.lookupVar "anc" = ((anc : Nat) : ℂ))
+    (hslt : s < 2^2) (hanc : 2 ≤ anc) (hdim : anc + 2 ≤ dim) :
+    specTriple grOracleReq grDefs (F+2) c dim
+      (Com.useq (maskCom dim s 2) (Com.useq (czCom dim 0 1) (maskCom dim s 2))) :=
+  groverOracle_correct_of_kernel F c dim 2 s anc _
+    (uc_eval (FormalRV.SQIRPort.controlled_Rz 0 1 (-(Real.pi / (2 : ℝ) ^ (0 : Nat)))
+      : BaseUCom dim))
+    (conjBy_embedU _)
+    (fun h b _ hb => czMat_sign_bits dim (by omega) (by omega) h b hb)
+    hnc hsc hac (by omega) hslt hanc hdim
+
+theorem groverOracle_meets_its_spec (F : Nat) (c : Ctx) (dim m0 s anc : Nat)
+    (hnc : c.lookupVar "n" = ((m0+3 : Nat) : ℂ)) (hsc : c.lookupVar "s" = ((s : Nat) : ℂ))
+    (hac : c.lookupVar "anc" = ((anc : Nat) : ℂ))
+    (hslt : s < 2^(m0+3)) (hanc : m0+3 ≤ anc) (hdim : anc + (m0+3) ≤ dim)
+    (G : Nat) (env venv : List (String × Nat)) (Cm : BaseCom dim)
+    (hC : (FormalRV.QParam.elabAt grGadgets [] (G+12) env
+            (Circ.call "groverOracle" [GExpr.lit (m0+3), GExpr.lit s, GExpr.lit anc]
+              MapExpr.idM)).toBaseCom [] dim venv 0 = some Cm) :
+    specTriple grOracleReq grDefs (F+2) c dim Cm := by
+  rw [groverOracle_lower_G] at hC
+  cases hC
+  exact groverOracle_correct F c dim m0 s anc hnc hsc hac hslt hanc hdim
+
+theorem groverOracle_meets_its_spec_n2 (F : Nat) (c : Ctx) (dim s anc : Nat)
+    (hnc : c.lookupVar "n" = ((2 : Nat) : ℂ)) (hsc : c.lookupVar "s" = ((s : Nat) : ℂ))
+    (hac : c.lookupVar "anc" = ((anc : Nat) : ℂ))
+    (hslt : s < 2^2) (hanc : 2 ≤ anc) (hdim : anc + 2 ≤ dim)
+    (G : Nat) (env venv : List (String × Nat)) (Cm : BaseCom dim)
+    (hC : (FormalRV.QParam.elabAt grGadgets [] (G+12) env
+            (Circ.call "groverOracle" [GExpr.lit 2, GExpr.lit s, GExpr.lit anc]
+              MapExpr.idM)).toBaseCom [] dim venv 0 = some Cm) :
+    specTriple grOracleReq grDefs (F+2) c dim Cm := by
+  rw [groverOracle_lower_G_n2] at hC
+  cases hC
+  exact groverOracle_correct_n2 F c dim s anc hnc hsc hac hslt hanc hdim
+
+/-! ## §O10 ANTI-VACUITY -/
+
+/-- ⚠⚠ THE CIRCUIT SIDE: the oracle really is `-1` at the SEARCHED word `s` — so `oracleMat` is
+    not the identity, the mask is not cancelling the sign, and the row is not a fixed-point
+    claim. -/
+theorem groverOracle_flips_the_marked_word (dim m0 s anc : Nat)
+    (hanc : m0+3 ≤ anc) (hdim : anc + (m0+3) ≤ dim) :
+    ((maskMat dim s (m0+3) * mczMat dim m0 anc) * maskMat dim s (m0+3))
+        * f_to_vec dim (writeBits (strideWires 0 1 (m0+3)) s (fun _ => false))
+      = (-1 : ℂ) • f_to_vec dim (writeBits (strideWires 0 1 (m0+3)) s (fun _ => false)) := by
+  have hrx : ∀ i, i < m0+3 →
+      writeBits (strideWires 0 1 (m0+3)) s (fun _ => false) i = Nat.testBit s i := by
+    intro i hi
+    conv_lhs => rw [show i = 0 + 1*i from by omega]
+    exact writeBits_stride_at 0 1 s (by omega) (m0+3) _ i hi
+  have hy : ∀ p, p < m0+1 →
+      maskFold s (m0+3) (writeBits (strideWires 0 1 (m0+3)) s (fun _ => false)) (anc+p)
+        = false := by
+    intro p hp
+    rw [maskFold_ge s _ (m0+3) (anc+p) (by omega),
+        writeBits_stride_off 0 1 s (m0+3) _ (anc+p) (fun q hq => by omega)]
+  have hall : ∀ i, i < m0+3 →
+      maskFold s (m0+3) (writeBits (strideWires 0 1 (m0+3)) s (fun _ => false)) i = true := by
+    intro i hi
+    rw [maskFold_at s _ (m0+3) i hi, hrx i hi]
+    cases Nat.testBit s i <;> rfl
+  have h := oracleMat_act dim s (m0+3) (by omega) (mczMat dim m0 anc)
+      (writeBits (strideWires 0 1 (m0+3)) s (fun _ => false)) true
+      (mczMat_sign_bits dim m0 anc hanc hdim _ hy true ⟨fun _ => hall, fun _ => rfl⟩)
+  simpa using h
+
+/-- one `<` conjunct of the parsed `requires`, from its two numeric values.  (`holds_le` §M16 is
+    the `≤` companion; `groverOracle`'s `requires` is the first in the lane with a strict `<`.) -/
+theorem holds_lt (de : DefEnv) (f : Nat) (c : Ctx) (l r : SExpr) (a b : Nat)
+    (hl : SExpr.evalF de f c l = ((a : Nat) : ℂ)) (hr : SExpr.evalF de f c r = ((b : Nat) : ℂ))
+    (hab : a < b) : SProp'.holds de f c (SProp'.cmp CmpOp.lt l r) := by
+  simp only [SProp'.holds, hl, hr, toI_cast]
+  show ((a : Nat) : ℤ) < ((b : Nat) : ℤ)
+  exact_mod_cast hab
+
+/-- ⚠⚠ **THE PARAMETER POINT, AND WHY IT IS REAL.**  `n = 4`, i.e. `m0 = 1`, so the AND-chain's
+    `List.range m0` really has a cell (at `n = 3` it is the EMPTY fold and no chain cell would be
+    exercised).  `s = 5 = 0b0101`, so the X-mask's compile-time `if` takes BOTH arms — `X` on wires
+    1 and 3, nothing on wires 0 and 2 — and a mask that was constantly-`skip` or constantly-`X`
+    would not be tested.  `anc = 4`, `dim = 8`. -/
+abbrev grOracleWitCtx : Ctx :=
+  { vars := [("n", ((4:Nat):ℂ)), ("s", ((5:Nat):ℂ)), ("anc", ((4:Nat):ℂ)),
+             ("dim", ((8:Nat):ℂ))] }
+
+theorem grOracleWit_mask_takes_both_arms :
+    maskCell 8 5 0 = (Com.cskip : BaseCom 8) ∧ maskCell 8 5 1 = xCom 8 1 ∧
+    maskCell 8 5 2 = (Com.cskip : BaseCom 8) ∧ maskCell 8 5 3 = xCom 8 3 :=
+  ⟨rfl, rfl, rfl, rfl⟩
+
+/-- ⚠⚠ THE LOAD-BEARING ANTI-VACUITY WITNESS: the lowering is PRODUCED here, not assumed, and the
+    `Ctx` is CONSTRUCTED rather than hypothesised. -/
+theorem groverOracle_row_holds_at_a_real_loop_cell :
+    ∃ C : BaseCom 8,
+      (FormalRV.QParam.elabAt grGadgets [] 12 []
+          (Circ.call "groverOracle" [GExpr.lit 4, GExpr.lit 5, GExpr.lit 4]
+            MapExpr.idM)).toBaseCom [] 8 [] 0 = some C
+      ∧ specTriple grOracleReq grDefs (0+2) grOracleWitCtx 8 C :=
+  ⟨_, groverOracle_lower_G 8 1 5 4 0 [] [],
+    groverOracle_meets_its_spec 0 grOracleWitCtx 8 1 5 4 rfl rfl rfl (by norm_num)
+      (by omega) (by omega) 0 [] [] _ (groverOracle_lower_G 8 1 5 4 0 [] [])⟩
+
+/-- …and the block's OWN precondition column — `∀α` binder and the `s < 2ⁿ` conjunct included —
+    holds at that point. -/
+theorem groverOracle_pre_holds_at_the_witness :
+    grOracleReq.pre grDefs (0+2) grOracleWitCtx := by
+  show ∀ g : ℕ → ℂ, SProp'.holds grDefs (0+2)
+      { vars := [("n", ((4:Nat):ℂ)), ("s", ((5:Nat):ℂ)), ("anc", ((4:Nat):ℂ)),
+                 ("dim", ((8:Nat):ℂ))], amps := ("α", g) :: [] } grOracleReq.requires
+  intro g
+  exact ⟨holds_le _ _ _ _ _ 2 4 (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl) (by omega),
+         holds_lt _ _ _ _ _ 5 (2^4) (valN_var _ _ _ _ _ rfl)
+           (valN_pow _ _ _ _ _ 2 4 (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl)) (by norm_num),
+         holds_le _ _ _ _ _ 4 4 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl) (by omega),
+         holds_le _ _ _ _ _ 8 8
+           (valN_add _ _ _ _ _ 4 4 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
+           (valN_var _ _ _ _ _ rfl) (by omega)⟩
+
+/-- the `n = 2` arm, at `s = 1`: the mask again takes both arms (`X` on wire 1 only). -/
+abbrev grOracleWitCtx2 : Ctx :=
+  { vars := [("n", ((2:Nat):ℂ)), ("s", ((1:Nat):ℂ)), ("anc", ((2:Nat):ℂ)),
+             ("dim", ((4:Nat):ℂ))] }
+
+theorem grOracleWit2_mask_takes_both_arms :
+    maskCell 4 1 0 = (Com.cskip : BaseCom 4) ∧ maskCell 4 1 1 = xCom 4 1 :=
+  ⟨rfl, rfl⟩
+
+theorem groverOracle_n2_row_holds_with_the_lowering :
+    ∃ C : BaseCom 4,
+      (FormalRV.QParam.elabAt grGadgets [] 12 []
+          (Circ.call "groverOracle" [GExpr.lit 2, GExpr.lit 1, GExpr.lit 2]
+            MapExpr.idM)).toBaseCom [] 4 [] 0 = some C
+      ∧ specTriple grOracleReq grDefs (0+2) grOracleWitCtx2 4 C :=
+  ⟨_, groverOracle_lower_G_n2 4 1 2 0 [] [],
+    groverOracle_meets_its_spec_n2 0 grOracleWitCtx2 4 1 2 rfl rfl rfl (by norm_num)
+      (by omega) (by omega) 0 [] [] _ (groverOracle_lower_G_n2 4 1 2 0 [] [])⟩
+
+theorem groverOracle_n2_pre_holds_at_the_witness :
+    grOracleReq.pre grDefs (0+2) grOracleWitCtx2 := by
+  show ∀ g : ℕ → ℂ, SProp'.holds grDefs (0+2)
+      { vars := [("n", ((2:Nat):ℂ)), ("s", ((1:Nat):ℂ)), ("anc", ((2:Nat):ℂ)),
+                 ("dim", ((4:Nat):ℂ))], amps := ("α", g) :: [] } grOracleReq.requires
+  intro g
+  exact ⟨holds_le _ _ _ _ _ 2 2 (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl) (by omega),
+         holds_lt _ _ _ _ _ 1 (2^2) (valN_var _ _ _ _ _ rfl)
+           (valN_pow _ _ _ _ _ 2 2 (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl)) (by norm_num),
+         holds_le _ _ _ _ _ 2 2 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl) (by omega),
+         holds_le _ _ _ _ _ 4 4
+           (valN_add _ _ _ _ _ 2 2 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
+           (valN_var _ _ _ _ _ rfl) (by omega)⟩
+
+#print axioms groverOracle_lower_G
+#print axioms groverOracle_lower_G_n2
+#print axioms groverOracle_correct_of_kernel
+#print axioms groverOracle_correct
+#print axioms groverOracle_correct_n2
+#print axioms groverOracle_meets_its_spec
+#print axioms groverOracle_meets_its_spec_n2
+#print axioms groverOracle_flips_the_marked_word
+#print axioms grvMark_flips_the_marked_amplitude
+#print axioms groverOracle_row_holds_at_a_real_loop_cell
+#print axioms groverOracle_pre_holds_at_the_witness
+#print axioms groverOracle_n2_row_holds_with_the_lowering
+#print axioms groverOracle_n2_pre_holds_at_the_witness
+
+
+-- ================= groverDiffusion section =================
+
+
+qparmspec_def grDiffReq from "FormalRV/QParamSpec/Corpus/Grover/20_Grover.prog"
+  for "groverDiffusion"
+
+theorem grDiffReq_present :
+    (grDiffReq.assumes.isSome && grDiffReq.ensures.isSome) = true := rfl
+
+/-! ## §D0 the X cell and the X band -/
+
+noncomputable abbrev xBandCom (dim n : Nat) : BaseCom dim :=
+  (List.range n).foldl (fun acc k => Com.useq acc (Com.embedU (BaseUCom.X k))) Com.cskip
+
+theorem xBand_lower_G (dim n F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.unrollAsc
+        (fun k => FormalRV.QParam.elabAt grGadgets [] (F+1) (("i", 0+k) :: env)
+          (Circ.X (GExpr.var "i"))) n).toBaseCom [] dim venv 0
+      = some (xBandCom dim n) :=
+  toBaseCom_unrollAsc [] dim venv 0 _ _
+    (fun k => by simpa [Nat.zero_add] using xLit_lower_G grGadgets dim (0+k) F (("i", 0+k) :: env) venv)
+    n
+
+theorem hBand_lower_G (dim n F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.unrollAsc
+        (fun k => FormalRV.QParam.elabAt grGadgets [] (F+1) (("i", 0+k) :: env)
+          (Circ.H (GExpr.var "i"))) n).toBaseCom [] dim venv 0
+      = some (FormalRV.QParam.Ex1.hBandCom dim 0 n) :=
+  FormalRV.QParam.Ex1.toBaseCom_unrollAsc_H [] dim 0 venv 0 n
+
+/-! ## §D1 THE LOWERING -/
+
+noncomputable abbrev mczCom (dim m0 anc : Nat) : BaseCom dim :=
+  Com.useq (mczChainCom dim m0 anc)
+    (Com.useq (czCom dim (anc+m0) (m0+2)) (mczRevCom dim m0 anc))
+
+noncomputable abbrev gdCom (dim n : Nat) (M : BaseCom dim) : BaseCom dim :=
+  Com.useq (FormalRV.QParam.Ex1.hBandCom dim 0 n)
+    (Com.useq (xBandCom dim n)
+      (Com.useq M (Com.useq (xBandCom dim n) (FormalRV.QParam.Ex1.hBandCom dim 0 n))))
+
+theorem groverDiffusion_lower_G (dim m0 anc F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt grGadgets [] (F+12) env
+        (Circ.call "groverDiffusion" [GExpr.lit (m0+3), GExpr.lit anc] MapExpr.idM)).toBaseCom
+          [] dim venv 0
+      = some (gdCom dim (m0+3) (mczCom dim m0 anc)) := by
+  show (Circ.seq
+          (FormalRV.QParam.unrollAsc
+            (fun k => FormalRV.QParam.elabAt grGadgets [] (F+9) (("i", 0+k) :: env)
+              (Circ.H (GExpr.var "i"))) (m0+3))
+          (Circ.seq
+            (FormalRV.QParam.unrollAsc
+              (fun k => FormalRV.QParam.elabAt grGadgets [] (F+8) (("i", 0+k) :: env)
+                (Circ.X (GExpr.var "i"))) (m0+3))
+            (Circ.seq
+              (FormalRV.QParam.elabAt grGadgets [] (F+8) env
+                (Circ.call "mcz" [GExpr.lit (m0+3), GExpr.lit anc] MapExpr.idM))
+              (Circ.seq
+                (FormalRV.QParam.unrollAsc
+                  (fun k => FormalRV.QParam.elabAt grGadgets [] (F+6) (("i", 0+k) :: env)
+                    (Circ.X (GExpr.var "i"))) (m0+3))
+                (FormalRV.QParam.unrollAsc
+                  (fun k => FormalRV.QParam.elabAt grGadgets [] (F+6) (("i", 0+k) :: env)
+                    (Circ.H (GExpr.var "i"))) (m0+3)))))).toBaseCom [] dim venv 0 = _
+  refine toBaseCom_seq [] venv 0 _ _ _ _ (hBand_lower_G dim (m0+3) (F+8) env venv) ?_
+  refine toBaseCom_seq [] venv 0 _ _ _ _ (xBand_lower_G dim (m0+3) (F+7) env venv) ?_
+  refine toBaseCom_seq [] venv 0 _ _ _ _ (mcz_lower_G dim m0 anc F env venv) ?_
+  exact toBaseCom_seq [] venv 0 _ _ _ _ (xBand_lower_G dim (m0+3) (F+5) env venv)
+    (hBand_lower_G dim (m0+3) (F+5) env venv)
+
+/-! ## §D2 the X BAND, as a matrix and as a basis permutation -/
+
+noncomputable def xBandMat (dim n : Nat) : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ :=
+  (List.range n).foldl (fun m k => uc_eval (BaseUCom.X k : BaseUCom dim) * m) 1
+
+theorem xBand_conj (dim n : Nat) : ConjBy (xBandCom dim n) (xBandMat dim n) :=
+  conjBy_foldl _ _ (fun _ => conjBy_embedU _) _ _ _ conjBy_cskip
+
+def xbAct (n : Nat) (g : BasisFn) : BasisFn :=
+  (List.range n).foldl (fun h k => update h k (!h k)) g
+
+theorem xBand_act (dim n : Nat) (hn : n ≤ dim) : PermAct (xBandMat dim n) (xbAct n) :=
+  permAct_foldl _ _ (List.range n)
+    (fun k hk => permAct_x k (by have := List.mem_range.mp hk; omega)) 1 id permAct_one
+
+theorem xbAct_succ (n : Nat) (g : BasisFn) :
+    xbAct (n+1) g = update (xbAct n g) n (!(xbAct n g n)) := by
+  unfold xbAct
+  rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
+
+theorem xbAct_off (g : BasisFn) : ∀ (n w : Nat), n ≤ w → xbAct n g w = g w := by
+  intro n
+  induction n with
+  | zero => intro _ _; rfl
+  | succ p ih =>
+      intro w hw
+      rw [xbAct_succ, update_neq _ _ _ _ (by omega)]
+      exact ih w (by omega)
+
+theorem xbAct_at (g : BasisFn) : ∀ (n w : Nat), w < n → xbAct n g w = !(g w) := by
+  intro n
+  induction n with
+  | zero => intro _ h; omega
+  | succ p ih =>
+      intro w hw
+      rw [xbAct_succ]
+      by_cases hwp : w = p
+      · rw [hwp, update_eq, xbAct_off g p p (le_refl _)]
+      · rw [update_neq _ _ _ _ hwp]
+        exact ih w (by omega)
+
+theorem xbAct_involutive (n : Nat) (g : BasisFn) : xbAct n (xbAct n g) = g := by
+  funext w
+  by_cases hw : w < n
+  · rw [xbAct_at _ n w hw, xbAct_at _ n w hw, Bool.not_not]
+  · rw [xbAct_off _ n w (by omega), xbAct_off _ n w (by omega)]
+
+theorem xbAct_offBandZero (n : Nat) (g : BasisFn) (hg : ∀ w, n ≤ w → g w = false) :
+    ∀ w, n ≤ w → xbAct n g w = false := by
+  intro w hw
+  rw [xbAct_off g n w hw]
+  exact hg w hw
+
+/-! ## §D3 an OFF-BAND-ZERO label IS a `bandAssign` -/
+
+def bandIdx (n : Nat) (g : BasisFn) : Nat := funbool_to_nat n (fun j => g (n - 1 - j))
+
+theorem bandIdx_lt (n : Nat) (g : BasisFn) : bandIdx n g < 2 ^ n :=
+  funbool_to_nat_lt n _
+
+theorem testBit_bandIdx (n : Nat) (g : BasisFn) (i : Nat) (hi : i < n) :
+    Nat.testBit (bandIdx n g) i = g i := by
+  rw [bandIdx, funbool_to_nat_testBit n _ i hi]
+  exact congrArg g (by omega)
+
+theorem bandAssign_bandIdx (n : Nat) (g : BasisFn) (hg : ∀ w, n ≤ w → g w = false) :
+    FormalRV.QParam.Ex1.bandAssign 0 n (bandIdx n g) = g := by
+  funext j
+  simp only [FormalRV.QParam.Ex1.bandAssign]
+  by_cases hj : j < n
+  · rw [if_pos ⟨by omega, by omega⟩, show j - 0 = j from by omega]
+    exact testBit_bandIdx n g j hj
+  · rw [if_neg (by omega)]
+    exact (hg j (by omega)).symm
+
+/-! ## §D4 the X-MASKED `mcz` IS THE ZERO-REFLECTION -/
+
+noncomputable def gdMid (dim n m0 anc : Nat) : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ :=
+  xBandMat dim n * mczMat dim m0 anc * xBandMat dim n
+
+/-- ⚠ `MidSpecOffBandZero`'s `±1` is at **ℤ** (`zsmul`); the corpus's `mczMat_on_input_band`
+    delivers a **ℂ** scalar.  This is the one-line bridge. -/
+theorem zsmul_pm_one {dim : Nat} (P : Prop) [Decidable P]
+    (v : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :
+    (if P then (-1 : ℤ) else 1) • v = (if P then (-1 : ℂ) else 1) • v := by
+  by_cases h : P <;> simp [h]
+
+/-- the marked word of the X-masked chain is the **all-zero** band word. -/
+theorem gd_sign_iff (m0 : Nat) (g : BasisFn) :
+    bandIdx (m0+3) (xbAct (m0+3) g) = 2 ^ (m0+3) - 1 ↔ ∀ i, i < m0+3 → g (0+i) = false := by
+  constructor
+  · intro h i hi
+    have hb : Nat.testBit (bandIdx (m0+3) (xbAct (m0+3) g)) i = true := by
+      rw [h]; exact lowBits_of_eq (m0+3) i hi
+    rw [testBit_bandIdx (m0+3) _ i hi, xbAct_at g (m0+3) i hi] at hb
+    rw [show 0 + i = i from by omega]
+    exact Bool.not_eq_true' .. |>.mp hb
+  · intro h
+    refine allLowBits_eq (m0+3) _ (bandIdx_lt _ _) (fun i hi => ?_)
+    rw [testBit_bandIdx (m0+3) _ i hi, xbAct_at g (m0+3) i hi,
+        show g i = g (0+i) from congrArg g (by omega), h i hi]
+    rfl
+
+theorem gd_midSpec (dim m0 anc : Nat) (hanc : m0+3 ≤ anc) (hdim : anc + (m0+3) ≤ dim) :
+    FormalRV.QParamSpec.GroverMcz.MidSpecOffBandZero dim 0 (m0+3) (gdMid dim (m0+3) m0 anc) := by
+  intro g hg
+  have hg' : ∀ w, m0+3 ≤ w → g w = false := fun w hw => hg w (by omega)
+  have hxg : ∀ w, m0+3 ≤ w → xbAct (m0+3) g w = false := xbAct_offBandZero (m0+3) g hg'
+  have hba : FormalRV.QParam.Ex1.bandAssign 0 (m0+3) (bandIdx (m0+3) (xbAct (m0+3) g))
+      = xbAct (m0+3) g := bandAssign_bandIdx (m0+3) _ hxg
+  have hw : writeBits (strideWires 0 1 (m0+3)) (bandIdx (m0+3) (xbAct (m0+3) g)) (fun _ => false)
+      = xbAct (m0+3) g := by
+    rw [writeBits_range_base 0 (m0+3) _]; exact hba
+  show xBandMat dim (m0+3) * mczMat dim m0 anc * xBandMat dim (m0+3) * f_to_vec dim g = _
+  rw [Matrix.mul_assoc, Matrix.mul_assoc, xBand_act dim (m0+3) (by omega) g, ← hw,
+      mczMat_on_input_band dim m0 anc _ hanc hdim (bandIdx_lt _ _), Matrix.mul_smul, hw,
+      xBand_act dim (m0+3) (by omega) (xbAct (m0+3) g), xbAct_involutive, zsmul_pm_one]
+  by_cases hc : bandIdx (m0+3) (xbAct (m0+3) g) = 2 ^ (m0+3) - 1
+  · rw [if_pos hc, if_pos ((gd_sign_iff m0 g).mp hc)]
+  · rw [if_neg hc, if_neg (fun hcon => hc ((gd_sign_iff m0 g).mpr hcon))]
+
+/-! ## §D5 the WHOLE `groverDiffusion` MATRIX -/
+
+noncomputable def gdMat (dim n m0 anc : Nat) : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ :=
+  FormalRV.QParam.Ex1.bandMat dim 0 n * gdMid dim n m0 anc
+    * FormalRV.QParam.Ex1.bandMat dim 0 n
+
+theorem gd_conj (dim m0 anc : Nat) :
+    ConjBy (gdCom dim (m0+3) (mczCom dim m0 anc)) (gdMat dim (m0+3) m0 anc) := by
+  have h := conjBy_useq (FormalRV.QParam.Ex1.c_eval_hBandCom dim 0 (m0+3))
+    (conjBy_useq (xBand_conj dim (m0+3))
+      (conjBy_useq (mcz_conj dim m0 anc)
+        (conjBy_useq (xBand_conj dim (m0+3))
+          (FormalRV.QParam.Ex1.c_eval_hBandCom dim 0 (m0+3)))))
+  intro ρ
+  rw [h ρ]
+  simp only [gdMat, gdMid, Matrix.mul_assoc]
+
+/-! ## §D6 the DIFFUSION on ONE band word — `bandSpan_holds` + the restricted middle -/
+
+theorem gdMat_on_input_band (dim m0 anc j : Nat)
+    (hanc : m0+3 ≤ anc) (hdim : anc + (m0+3) ≤ dim) (hj : j < 2 ^ (m0+3)) :
+    gdMat dim (m0+3) m0 anc * f_to_vec dim (FormalRV.QParam.Ex1.bandAssign 0 (m0+3) j)
+      = f_to_vec dim (FormalRV.QParam.Ex1.bandAssign 0 (m0+3) j)
+        - ((2 : ℂ) / ((2 : ℂ) ^ (m0+3))) •
+            ∑ y ∈ Finset.range (2 ^ (m0+3)),
+              f_to_vec dim (FormalRV.QParam.Ex1.bandAssign 0 (m0+3) y) := by
+  obtain ⟨cf, hcf⟩ := FormalRV.QParamSpec.Grover.L1.BandSpanProof.bandSpan_holds
+    dim 0 (m0+3) j (by omega) hj
+  exact FormalRV.QParamSpec.GroverMcz.diffusion_from_bandSpan_clean dim 0 (m0+3) (by omega)
+    (gdMid dim (m0+3) m0 anc) (gd_midSpec dim m0 anc hanc hdim) j hj cf hcf
+
+/-! ## §D7 `grvNegDiffuse`, AS A VALUE -/
+
+/-- ⚠ `QParamEval` ships `evalF_mul_any`/`evalF_sub_any`/`evalF_neg_any` but NO `div` arm. -/
+theorem gr_evalF_div (F : Nat) (c : Ctx) (a b : SExpr) :
+    SExpr.evalF grDefs F c (SExpr.div a b)
+      = SExpr.evalF grDefs F c a / SExpr.evalF grDefs F c b := by
+  simp only [SExpr.evalF]
+
+/-- the parsed `Σ y < 2ⁿ . α(y)`, as a number. -/
+def ampSum (c : Ctx) (N : Nat) : ℂ :=
+  (List.range N).foldl (fun acc k => acc + c.lookupAmp "α" k) 0
+
+theorem gr_grvDiffuse_lookup : grDefs.find? (fun p => p.1 == "grvDiffuse")
+    = some ("grvDiffuse",
+        { params := ["n","α"], second := ["x"],
+          body := SExpr.sub
+            (SExpr.div
+              (SExpr.mul (.lit 2)
+                (SExpr.sum "y" (SExpr.pow (.lit 2) (.var "n")) (SExpr.amp "α" (.var "y"))))
+              (SExpr.pow (.lit 2) (.var "n")))
+            (SExpr.amp "α" (.var "x")) }) := rfl
+
+theorem gr_grvNegDiffuse_lookup : grDefs.find? (fun p => p.1 == "grvNegDiffuse")
+    = some ("grvNegDiffuse",
+        { params := ["n","α"], second := ["x"],
+          body := SExpr.neg
+            (SExpr.appFun "grvDiffuse" [.var "n", .var "α"] (.var "x")) }) := rfl
+
+theorem gr_grvDiffuse_unfold (F : Nat) (c : Ctx) (N A X : SExpr) :
+    SExpr.evalF grDefs (F+1) c (SExpr.appFun "grvDiffuse" [N, A] X)
+      = SExpr.evalF grDefs F
+          { c with vars := [("x", SExpr.evalF grDefs F c X),
+                            ("n", SExpr.evalF grDefs F c N),
+                            ("α", SExpr.evalF grDefs F c A)] ++ c.vars }
+          (SExpr.sub
+            (SExpr.div
+              (SExpr.mul (.lit 2)
+                (SExpr.sum "y" (SExpr.pow (.lit 2) (.var "n")) (SExpr.amp "α" (.var "y"))))
+              (SExpr.pow (.lit 2) (.var "n")))
+            (SExpr.amp "α" (.var "x"))) := by
+  conv_lhs => rw [SExpr.evalF]
+  rw [gr_grvDiffuse_lookup]
+  rfl
+
+theorem gr_grvNegDiffuse_unfold (F : Nat) (c : Ctx) (N A X : SExpr) :
+    SExpr.evalF grDefs (F+1) c (SExpr.appFun "grvNegDiffuse" [N, A] X)
+      = SExpr.evalF grDefs F
+          { c with vars := [("x", SExpr.evalF grDefs F c X),
+                            ("n", SExpr.evalF grDefs F c N),
+                            ("α", SExpr.evalF grDefs F c A)] ++ c.vars }
+          (SExpr.neg (SExpr.appFun "grvDiffuse" [.var "n", .var "α"] (.var "x"))) := by
+  conv_lhs => rw [SExpr.evalF]
+  rw [gr_grvNegDiffuse_lookup]
+  rfl
+
+/-- the `Σ` arm of the corpus's `grvDiffuse` body, over the AMPLITUDE family. -/
+theorem gr_ampSum_value (F : Nat) (c : Ctx) (bd : SExpr) (N : Nat)
+    (hbd : toN (SExpr.evalF grDefs F c bd) = N) :
+    SExpr.evalF grDefs F c (SExpr.sum "y" bd (SExpr.amp "α" (SExpr.var "y")))
+      = ampSum c N := by
+  have hcell : ∀ k : Nat,
+      SExpr.evalF grDefs F (c.withVar "y" ((k : Nat) : ℂ)) (SExpr.amp "α" (SExpr.var "y"))
+        = c.lookupAmp "α" k := by
+    intro k
+    rw [gr_evalF_amp, valN_var grDefs F (c.withVar "y" ((k : Nat) : ℂ)) "y" k
+          (by simp [Ctx.withVar, Ctx.lookupVar]), toN_cast]
+    rfl
+  rw [evalF_sum_any, hbd]
+  simp only [hcell, ampSum]
+
+set_option maxHeartbeats 1000000 in
+theorem gr_grvNegDiffuse_value (F : Nat) (c : Ctx) (n j : Nat)
+    (hn : c.lookupVar "n" = ((n : Nat) : ℂ))
+    (hx : c.lookupVar "x" = ((j : Nat) : ℂ)) :
+    SExpr.evalF grDefs (F+2) c
+        (SExpr.appFun "grvNegDiffuse" [SExpr.var "n", SExpr.var "α"] (SExpr.var "x"))
+      = c.lookupAmp "α" j
+        - 2 * ampSum c (2 ^ n) / ((2 ^ n : Nat) : ℂ) := by
+  have hf2 : F + 2 = (F + 1) + 1 := by omega
+  rw [hf2, gr_grvNegDiffuse_unfold (F+1) c (SExpr.var "n") (SExpr.var "α") (SExpr.var "x"),
+      valN_var grDefs (F+1) c "x" j hx, valN_var grDefs (F+1) c "n" n hn]
+  set av : ℂ := SExpr.evalF grDefs (F+1) c (SExpr.var "α") with hav
+  set c1 : Ctx := { c with vars := [("x", ((j:Nat):ℂ)), ("n", ((n:Nat):ℂ)), ("α", av)] ++ c.vars }
+    with hc1
+  have hc1x : c1.lookupVar "x" = ((j:Nat):ℂ) := rfl
+  have hc1n : c1.lookupVar "n" = ((n:Nat):ℂ) := rfl
+  rw [evalF_neg_any,
+      gr_grvDiffuse_unfold F c1 (SExpr.var "n") (SExpr.var "α") (SExpr.var "x"),
+      valN_var grDefs F c1 "x" j hc1x, valN_var grDefs F c1 "n" n hc1n]
+  set av2 : ℂ := SExpr.evalF grDefs F c1 (SExpr.var "α") with hav2
+  set c2 : Ctx := { c1 with vars := [("x", ((j:Nat):ℂ)), ("n", ((n:Nat):ℂ)), ("α", av2)] ++ c1.vars }
+    with hc2
+  have hc2x : c2.lookupVar "x" = ((j:Nat):ℂ) := rfl
+  have hc2n : c2.lookupVar "n" = ((n:Nat):ℂ) := rfl
+  have hc2a : c2.lookupAmp "α" = c.lookupAmp "α" := rfl
+  have hP : SExpr.evalF grDefs F c2 (SExpr.pow (SExpr.lit 2) (SExpr.var "n"))
+      = ((2 ^ n : Nat) : ℂ) :=
+    valN_pow grDefs F c2 _ _ 2 n (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hc2n)
+  have hS : SExpr.evalF grDefs F c2
+      (SExpr.sum "y" (SExpr.pow (SExpr.lit 2) (SExpr.var "n")) (SExpr.amp "α" (SExpr.var "y")))
+      = ampSum c (2 ^ n) := by
+    rw [gr_ampSum_value F c2 _ (2 ^ n) (valN_toN hP)]
+    rfl
+  rw [evalF_sub_any, gr_evalF_div, evalF_mul_any, hS, hP, valN_lit, gr_evalF_amp,
+      valN_var grDefs F c2 "x" j hc2x, toN_cast, hc2a]
+  ring
+
+/-! ## §D8 the PINS -/
+
+theorem groverDiffusion_binders : grDiffReq.binders = [("α", none)] := rfl
+
+theorem groverDiffusion_assumes : grDiffReq.assumes
+    = some { ket := mczKet (SExpr.amp "α" (SExpr.var "x")) } := rfl
+
+theorem groverDiffusion_ensures : grDiffReq.ensures
+    = some { ket := mczKet (SExpr.appFun "grvNegDiffuse"
+        [SExpr.var "n", SExpr.var "α"] (SExpr.var "x")) } := rfl
+
+/-! ## §D9 the parsed WRITER is the band word `bandAssign 0 n j` -/
+
+theorem gd_writer_basis (F : Nat) (n anc j : Nat) (cx : Ctx)
+    (hcxn : cx.lookupVar "n" = ((n : Nat) : ℂ))
+    (hcxa : cx.lookupVar "anc" = ((anc : Nat) : ℂ))
+    (hcxx : cx.lookupVar "x" = ((j : Nat) : ℂ))
+    (hn : 2 ≤ n) (hanc : n ≤ anc) :
+    basisOf grDefs F cx mczW (fun _ => false)
+      = FormalRV.QParam.Ex1.bandAssign 0 n j := by
+  have hwX : Band.wires grDefs F cx acXBand = strideWires 0 1 n :=
+    wires_range2 grDefs _ cx _ _ 0 n (valN_lit _ _ _ _)
+      (by rw [show 0 + n = n from by omega]; exact valN_var _ _ _ _ _ hcxn)
+  have hwY : Band.wires grDefs F cx acYBand = strideWires anc 1 (n-2) :=
+    wires_range2 grDefs _ cx _ _ anc (n-2) (valN_var _ _ _ _ _ hcxa)
+      (by rw [show anc + (n-2) = anc + n - 2 from by omega]
+          exact valN_sub _ _ _ _ _ (anc+n) 2
+            (valN_add _ _ _ _ _ anc n (valN_var _ _ _ _ _ hcxa) (valN_var _ _ _ _ _ hcxn))
+            (valN_lit _ _ _ _) (by omega))
+  have hagree : ∀ w ∈ Band.wires grDefs F cx acYBand,
+      basisOf grDefs F cx (Writer.ketE (SExpr.var "x") acXBand) (fun _ => false) w = false := by
+    intro w hw
+    rw [hwY] at hw
+    have hw' : w ∈ (List.range (n-2)).map (fun p => anc + 1*p) := hw
+    have hge : anc ≤ w := by
+      rcases List.mem_map.mp hw' with ⟨p, _, hp⟩
+      omega
+    show writeBits (Band.wires grDefs F cx acXBand)
+        (toN (SExpr.evalF grDefs F cx (SExpr.var "x"))) (fun _ => false) w = false
+    rw [hwX, writeBits_stride_off 0 1 _ n _ w (fun p hp => by omega)]
+  rw [basisOf_tensor_ketConst_of_agrees grDefs F cx
+      (Writer.ketE (SExpr.var "x") acXBand) false acYBand (fun _ => false) hagree]
+  show writeBits (Band.wires grDefs F cx acXBand)
+      (toN (SExpr.evalF grDefs F cx (SExpr.var "x"))) (fun _ => false) = _
+  rw [hwX, valN_toN (valN_var grDefs F cx "x" j hcxx)]
+  exact writeBits_range_base 0 n j
+
+theorem gd_toVec_branch (F : Nat) (dim n anc j : Nat) (cx : Ctx) (e : SExpr)
+    (hcxn : cx.lookupVar "n" = ((n : Nat) : ℂ))
+    (hcxa : cx.lookupVar "anc" = ((anc : Nat) : ℂ))
+    (hcxx : cx.lookupVar "x" = ((j : Nat) : ℂ))
+    (hn : 2 ≤ n) (hanc : n ≤ anc) :
+    Ket.toVec grDefs F cx dim (Ket.smul e (Ket.w mczW))
+      = SExpr.evalF grDefs F cx e
+        • f_to_vec dim (FormalRV.QParam.Ex1.bandAssign 0 n j) := by
+  rw [toVec_smul, toVec_of_isBasis grDefs F cx dim mczW rfl,
+      gd_writer_basis F n anc j cx hcxn hcxa hcxx hn hanc]
+
+/-! ## §D10 the Σ ALGEBRA — the one step that is NOT per-branch -/
+
+theorem foldl_add_eq_sum (f : Nat → ℂ) : ∀ N : Nat,
+    (List.range N).foldl (fun acc k => acc + f k) 0 = ∑ j ∈ Finset.range N, f j := by
+  intro N
+  induction N with
+  | zero => rfl
+  | succ p ih =>
+      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih,
+          Finset.sum_range_succ]
+
+/-- ★★★★★ **THE DIFFUSION IS NOT DIAGONAL, SO THE ROW CANNOT CLOSE BRANCHWISE.**  Every branch's
+    image carries the WHOLE band sum; this is the one identity that puts them back together. -/
+theorem gd_sum_identity {dim : Nat} (N : Nat) (a : Nat → ℂ)
+    (v : Nat → Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) (K : ℂ) :
+    ∑ j ∈ Finset.range N, a j • (v j - K • ∑ y ∈ Finset.range N, v y)
+      = ∑ j ∈ Finset.range N, ((a j - (∑ i ∈ Finset.range N, a i) * K) • v j) := by
+  simp only [smul_sub, smul_smul, sub_smul]
+  rw [Finset.sum_sub_distrib, Finset.sum_sub_distrib, ← Finset.sum_smul, ← Finset.smul_sum,
+      ← Finset.sum_mul]
+
+/-! ## §D11 THE ROW -/
+
+set_option maxHeartbeats 4000000 in
+/-- ★★★★★★ **THE `groverDiffusion` DRIVER.**  Every step that is about the PARSE — the `∀α`
+    binder, the `Σ x < 2ⁿ`, the parsed writer, the `grvNegDiffuse` value chain — is discharged
+    here, at an ARBITRARY `n ≥ 2` and an ARBITRARY matrix.  A caller owes exactly two facts: the
+    circuit conjugates by `M`, and `M` reflects about the band's uniform vector.  Both arms of the
+    inner `mcz`'s compile-time `if` are then two-line corollaries. -/
+theorem groverDiffusion_row_of_matrix (F : Nat) (c : Ctx) (dim n anc : Nat) (C : BaseCom dim)
+    (M : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ) (hconj : ConjBy C M)
+    (hn : 2 ≤ n) (hanc : n ≤ anc)
+    (hact : ∀ j, j < 2 ^ n →
+      M * f_to_vec dim (FormalRV.QParam.Ex1.bandAssign 0 n j)
+        = f_to_vec dim (FormalRV.QParam.Ex1.bandAssign 0 n j)
+          - ((2 : ℂ) / ((2 : ℂ) ^ n)) •
+              ∑ y ∈ Finset.range (2 ^ n), f_to_vec dim (FormalRV.QParam.Ex1.bandAssign 0 n y))
+    (hnc : c.lookupVar "n" = ((n : Nat) : ℂ)) (hac : c.lookupVar "anc" = ((anc : Nat) : ℂ)) :
+    specTriple grDiffReq grDefs (F+2) c dim C := by
+  refine specTriple_of_conjugation grDiffReq grDefs (F+2) c dim _ M
+    hconj _ _ groverDiffusion_assumes groverDiffusion_ensures rfl ?_
+  rw [groverDiffusion_binders]
+  intro α
+  have hbound : toN (SExpr.evalF grDefs (F+2)
+      ({ c with amps := ("α", α) :: c.amps } : Ctx) (SExpr.pow (SExpr.lit 2) (SExpr.var "n")))
+      = 2 ^ n :=
+    valN_toN (valN_pow grDefs (F+2) _ _ _ 2 n (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hnc))
+  show M * Ket.toVec grDefs (F+2)
+      ({ c with amps := ("α", α) :: c.amps } : Ctx) dim
+      (mczKet (SExpr.amp "α" (SExpr.var "x"))) = _
+  rw [toVec_sumN, toVec_sumN, hbound, mul_list_sum,
+      ← finset_range_sum_eq_list, ← finset_range_sum_eq_list]
+  have hn' : ∀ j : Nat, ((({ c with amps := ("α", α) :: c.amps } : Ctx).withVar "x"
+      ((j : Nat) : ℂ)) : Ctx).lookupVar "n" = ((n : Nat) : ℂ) := fun _ => by
+    simpa [Ctx.withVar, Ctx.lookupVar] using hnc
+  have ha' : ∀ j : Nat, ((({ c with amps := ("α", α) :: c.amps } : Ctx).withVar "x"
+      ((j : Nat) : ℂ)) : Ctx).lookupVar "anc" = ((anc : Nat) : ℂ) := fun _ => by
+    simpa [Ctx.withVar, Ctx.lookupVar] using hac
+  have hx' : ∀ j : Nat, ((({ c with amps := ("α", α) :: c.amps } : Ctx).withVar "x"
+      ((j : Nat) : ℂ)) : Ctx).lookupVar "x" = ((j : Nat) : ℂ) := fun _ => by
+    simp [Ctx.withVar, Ctx.lookupVar]
+  have hamp : ∀ j : Nat, ((({ c with amps := ("α", α) :: c.amps } : Ctx).withVar "x"
+      ((j : Nat) : ℂ)) : Ctx).lookupAmp "α" = α := fun _ => rfl
+  have hLb : ∀ j ∈ Finset.range (2 ^ n),
+      M * Ket.toVec grDefs (F+2)
+          (({ c with amps := ("α", α) :: c.amps } : Ctx).withVar "x" ((j : Nat) : ℂ)) dim
+          (Ket.smul (SExpr.amp "α" (SExpr.var "x")) (Ket.w mczW))
+        = α j • (f_to_vec dim (FormalRV.QParam.Ex1.bandAssign 0 n j)
+            - ((2 : ℂ) / ((2 : ℂ) ^ n)) •
+                ∑ y ∈ Finset.range (2 ^ n),
+                  f_to_vec dim (FormalRV.QParam.Ex1.bandAssign 0 n y)) := by
+    intro j hj
+    rw [gd_toVec_branch (F+2) dim n anc j _ _ (hn' j) (ha' j) (hx' j) hn hanc, Matrix.mul_smul,
+        hact j (Finset.mem_range.mp hj)]
+    congr 1
+    rw [gr_evalF_amp, valN_var grDefs (F+2) _ "x" j (hx' j), toN_cast, hamp j]
+  have hRb : ∀ j ∈ Finset.range (2 ^ n),
+      Ket.toVec grDefs (F+2)
+          (({ c with amps := ("α", α) :: c.amps } : Ctx).withVar "x" ((j : Nat) : ℂ)) dim
+          (Ket.smul (SExpr.appFun "grvNegDiffuse"
+            [SExpr.var "n", SExpr.var "α"] (SExpr.var "x")) (Ket.w mczW))
+        = (α j - (∑ i ∈ Finset.range (2 ^ n), α i) * ((2 : ℂ) / ((2 : ℂ) ^ n)))
+          • f_to_vec dim (FormalRV.QParam.Ex1.bandAssign 0 n j) := by
+    intro j _
+    rw [gd_toVec_branch (F+2) dim n anc j _ _ (hn' j) (ha' j) (hx' j) hn hanc,
+        gr_grvNegDiffuse_value F _ n j (hn' j) (hx' j)]
+    congr 1
+    simp only [ampSum, hamp j, foldl_add_eq_sum]
+    have h2 : ((2 ^ n : Nat) : ℂ) = (2 : ℂ) ^ n := by push_cast; ring
+    rw [h2]
+    ring
+  rw [Finset.sum_congr rfl hLb, Finset.sum_congr rfl hRb]
+  exact gd_sum_identity (2 ^ n) α _ _
+
+/-- the row at `n ≥ 3` — the arm where the inner `mcz` takes its AND-chain branch. -/
+theorem groverDiffusion_correct (F : Nat) (c : Ctx) (dim m0 anc : Nat)
+    (hnc : c.lookupVar "n" = ((m0+3 : Nat) : ℂ)) (hac : c.lookupVar "anc" = ((anc : Nat) : ℂ))
+    (hanc : m0+3 ≤ anc) (hdim : anc + (m0+3) ≤ dim) :
+    specTriple grDiffReq grDefs (F+2) c dim (gdCom dim (m0+3) (mczCom dim m0 anc)) :=
+  groverDiffusion_row_of_matrix F c dim (m0+3) anc _ (gdMat dim (m0+3) m0 anc) (gd_conj dim m0 anc)
+    (by omega) hanc (fun j hj => gdMat_on_input_band dim m0 anc j hanc hdim hj) hnc hac
+
+/-! ## §D12 the row, FROM THE CORPUS'S OWN LOWERING -/
+
+theorem groverDiffusion_meets_its_spec (F : Nat) (c : Ctx) (dim m0 anc : Nat)
+    (hnc : c.lookupVar "n" = ((m0+3 : Nat) : ℂ)) (hac : c.lookupVar "anc" = ((anc : Nat) : ℂ))
+    (hanc : m0+3 ≤ anc) (hdim : anc + (m0+3) ≤ dim)
+    (G : Nat) (env venv : List (String × Nat)) (Cm : BaseCom dim)
+    (hC : (FormalRV.QParam.elabAt grGadgets [] (G+12) env
+            (Circ.call "groverDiffusion" [GExpr.lit (m0+3), GExpr.lit anc] MapExpr.idM)).toBaseCom
+              [] dim venv 0 = some Cm) :
+    specTriple grDiffReq grDefs (F+2) c dim Cm := by
+  rw [groverDiffusion_lower_G] at hC
+  cases hC
+  exact groverDiffusion_correct F c dim m0 anc hnc hac hanc hdim
+
+/-! ## §D13 …AT A WITNESS WHERE EVERY LOOP IN THE GADGET REALLY RUNS
+
+⚠ `n = 3` (`m0 = 0`) would already exercise the two H bands and the two X bands (3 cells each),
+but the `mcz` it wraps degenerates there: its AND-chain fold is `List.range 0`.  `n = 4` runs
+every loop in the block — 4 H cells, 4 X cells, one AND-chain cell, one reverse cell — and the
+`Σ x < 2⁴` of the assumes/ensures has 16 branches. -/
+
+abbrev gdiffWitCtx : Ctx :=
+  { vars := [("n", ((4:Nat):ℂ)), ("anc", ((4:Nat):ℂ)), ("dim", ((8:Nat):ℂ))] }
+
+theorem groverDiffusion_row_holds_at_a_real_loop_cell :
+    ∃ C : BaseCom 8,
+      (FormalRV.QParam.elabAt grGadgets [] (0+12) []
+          (Circ.call "groverDiffusion" [GExpr.lit 4, GExpr.lit 4] MapExpr.idM)).toBaseCom
+            [] 8 [] 0 = some C
+      ∧ specTriple grDiffReq grDefs (0+2) gdiffWitCtx 8 C :=
+  ⟨_, groverDiffusion_lower_G 8 1 4 0 [] [],
+    groverDiffusion_meets_its_spec 0 gdiffWitCtx 8 1 4 rfl rfl (by omega) (by omega) 0 [] [] _
+      (groverDiffusion_lower_G 8 1 4 0 [] [])⟩
+
+/-- …and the block's OWN precondition column — `∀α` binder included — holds at that point. -/
+theorem groverDiffusion_pre_holds_at_a_real_loop_cell : grDiffReq.pre grDefs (0+2) gdiffWitCtx := by
+  show ∀ g : ℕ → ℂ, SProp'.holds grDefs (0+2)
+      { vars := [("n", ((4:Nat):ℂ)), ("anc", ((4:Nat):ℂ)), ("dim", ((8:Nat):ℂ))],
+        amps := ("α", g) :: [] } grDiffReq.requires
+  intro g
+  exact ⟨holds_le _ _ _ _ _ 2 4 (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl) (by omega),
+         holds_le _ _ _ _ _ 4 4 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl) (by omega),
+         holds_le _ _ _ _ _ 8 8
+           (valN_add _ _ _ _ _ 4 4 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
+           (valN_var _ _ _ _ _ rfl) (by omega)⟩
+
+/-! ## §D14 THE OTHER ARM — `n = 2`, where the inner `mcz` is a bare `CZ(0,1)`
+
+`groverDiffusion`'s `requires` is `2 ≤ n`, and at `n = 2` the `mcz` it wraps compiles to
+`CZ(0, 1)` with no ancilla at all.  Stating the row only at `n = m0+3` would leave a third of the
+`requires` unproved, so the second arm is discharged here from the SAME driver.  ★ Note it needs
+NO off-band-zero hypothesis: the bare `CZ` is diagonal on every label, so this arm inhabits the
+FULL middle spec and `MidSpecOffBandZero` is obtained by forgetting the hypothesis. -/
+
+noncomputable def czMat (dim a b : Nat) : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ :=
+  uc_eval (FormalRV.SQIRPort.controlled_Rz a b (-(Real.pi / (2 : ℝ) ^ (0 : Nat)))
+    : BaseUCom dim)
+
+noncomputable def gdMid2 (dim : Nat) : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ :=
+  xBandMat dim 2 * czMat dim 0 1 * xBandMat dim 2
+
+noncomputable def gdMat2 (dim : Nat) : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ :=
+  FormalRV.QParam.Ex1.bandMat dim 0 2 * gdMid2 dim * FormalRV.QParam.Ex1.bandMat dim 0 2
+
+theorem groverDiffusion_lower_G_n2 (dim anc F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt grGadgets [] (F+12) env
+        (Circ.call "groverDiffusion" [GExpr.lit 2, GExpr.lit anc] MapExpr.idM)).toBaseCom
+          [] dim venv 0
+      = some (gdCom dim 2 (czCom dim 0 1)) := by
+  show (Circ.seq
+          (FormalRV.QParam.unrollAsc
+            (fun k => FormalRV.QParam.elabAt grGadgets [] (F+9) (("i", 0+k) :: env)
+              (Circ.H (GExpr.var "i"))) 2)
+          (Circ.seq
+            (FormalRV.QParam.unrollAsc
+              (fun k => FormalRV.QParam.elabAt grGadgets [] (F+8) (("i", 0+k) :: env)
+                (Circ.X (GExpr.var "i"))) 2)
+            (Circ.seq
+              (FormalRV.QParam.elabAt grGadgets [] (F+8) env
+                (Circ.call "mcz" [GExpr.lit 2, GExpr.lit anc] MapExpr.idM))
+              (Circ.seq
+                (FormalRV.QParam.unrollAsc
+                  (fun k => FormalRV.QParam.elabAt grGadgets [] (F+6) (("i", 0+k) :: env)
+                    (Circ.X (GExpr.var "i"))) 2)
+                (FormalRV.QParam.unrollAsc
+                  (fun k => FormalRV.QParam.elabAt grGadgets [] (F+6) (("i", 0+k) :: env)
+                    (Circ.H (GExpr.var "i"))) 2))))).toBaseCom [] dim venv 0 = _
+  refine toBaseCom_seq [] venv 0 _ _ _ _ (hBand_lower_G dim 2 (F+8) env venv) ?_
+  refine toBaseCom_seq [] venv 0 _ _ _ _ (xBand_lower_G dim 2 (F+7) env venv) ?_
+  refine toBaseCom_seq [] venv 0 _ _ _ _ (mcz_lower_G_n2 dim anc F env venv) ?_
+  exact toBaseCom_seq [] venv 0 _ _ _ _ (xBand_lower_G dim 2 (F+5) env venv)
+    (hBand_lower_G dim 2 (F+5) env venv)
+
+theorem gd_conj_n2 (dim : Nat) : ConjBy (gdCom dim 2 (czCom dim 0 1)) (gdMat2 dim) := by
+  have h := conjBy_useq (FormalRV.QParam.Ex1.c_eval_hBandCom dim 0 2)
+    (conjBy_useq (xBand_conj dim 2)
+      (conjBy_useq (conjBy_embedU (FormalRV.SQIRPort.controlled_Rz 0 1
+          (-(Real.pi / (2 : ℝ) ^ (0 : Nat))) : BaseUCom dim))
+        (conjBy_useq (xBand_conj dim 2)
+          (FormalRV.QParam.Ex1.c_eval_hBandCom dim 0 2))))
+  intro ρ
+  rw [h ρ]
+  simp only [gdMat2, gdMid2, czMat, Matrix.mul_assoc]
+
+theorem gd_midSpec_n2 (dim : Nat) (hdim : 2 ≤ dim) :
+    FormalRV.QParamSpec.GroverMcz.MidSpecOffBandZero dim 0 2 (gdMid2 dim) := by
+  intro g _
+  show xBandMat dim 2 * czMat dim 0 1 * xBandMat dim 2 * f_to_vec dim g = _
+  rw [Matrix.mul_assoc, Matrix.mul_assoc, xBand_act dim 2 hdim g, czMat,
+      czU_act 0 1 (by omega) (by omega) (by omega) (xbAct 2 g), Matrix.mul_smul,
+      xBand_act dim 2 hdim (xbAct 2 g), xbAct_involutive, zsmul_pm_one]
+  have h0 : xbAct 2 g 0 = !(g 0) := xbAct_at g 2 0 (by omega)
+  have h1 : xbAct 2 g 1 = !(g 1) := xbAct_at g 2 1 (by omega)
+  have hiff : (xbAct 2 g 0 = true ∧ xbAct 2 g 1 = true) ↔ (∀ i, i < 2 → g (0+i) = false) := by
+    constructor
+    · rintro ⟨ha, hb⟩ i hi
+      rw [h0] at ha
+      rw [h1] at hb
+      simp only [Nat.zero_add]
+      interval_cases i
+      · simpa using ha
+      · simpa using hb
+    · intro h
+      have ha := h 0 (by omega)
+      have hb := h 1 (by omega)
+      simp only [Nat.zero_add] at ha hb
+      exact ⟨by rw [h0, ha]; rfl, by rw [h1, hb]; rfl⟩
+  by_cases hcc : xbAct 2 g 0 = true ∧ xbAct 2 g 1 = true
+  · rw [if_pos hcc, if_pos (hiff.mp hcc)]
+  · rw [if_neg hcc, if_neg (fun hcon => hcc (hiff.mpr hcon))]
+
+theorem gdMat2_on_input_band (dim j : Nat) (hdim : 2 ≤ dim) (hj : j < 2 ^ 2) :
+    gdMat2 dim * f_to_vec dim (FormalRV.QParam.Ex1.bandAssign 0 2 j)
+      = f_to_vec dim (FormalRV.QParam.Ex1.bandAssign 0 2 j)
+        - ((2 : ℂ) / ((2 : ℂ) ^ 2)) •
+            ∑ y ∈ Finset.range (2 ^ 2),
+              f_to_vec dim (FormalRV.QParam.Ex1.bandAssign 0 2 y) := by
+  obtain ⟨cf, hcf⟩ := FormalRV.QParamSpec.Grover.L1.BandSpanProof.bandSpan_holds
+    dim 0 2 j (by omega) hj
+  exact FormalRV.QParamSpec.GroverMcz.diffusion_from_bandSpan_clean dim 0 2 (by omega)
+    (gdMid2 dim) (gd_midSpec_n2 dim hdim) j hj cf hcf
+
+theorem groverDiffusion_correct_n2 (F : Nat) (c : Ctx) (dim anc : Nat)
+    (hnc : c.lookupVar "n" = ((2 : Nat) : ℂ)) (hac : c.lookupVar "anc" = ((anc : Nat) : ℂ))
+    (hanc : 2 ≤ anc) (hdim : anc + 2 ≤ dim) :
+    specTriple grDiffReq grDefs (F+2) c dim (gdCom dim 2 (czCom dim 0 1)) :=
+  groverDiffusion_row_of_matrix F c dim 2 anc _ (gdMat2 dim) (gd_conj_n2 dim) (by omega) hanc
+    (fun j hj => gdMat2_on_input_band dim j (by omega) hj) hnc hac
+
+theorem groverDiffusion_meets_its_spec_n2 (F : Nat) (c : Ctx) (dim anc : Nat)
+    (hnc : c.lookupVar "n" = ((2 : Nat) : ℂ)) (hac : c.lookupVar "anc" = ((anc : Nat) : ℂ))
+    (hanc : 2 ≤ anc) (hdim : anc + 2 ≤ dim)
+    (G : Nat) (env venv : List (String × Nat)) (Cm : BaseCom dim)
+    (hC : (FormalRV.QParam.elabAt grGadgets [] (G+12) env
+            (Circ.call "groverDiffusion" [GExpr.lit 2, GExpr.lit anc] MapExpr.idM)).toBaseCom
+              [] dim venv 0 = some Cm) :
+    specTriple grDiffReq grDefs (F+2) c dim Cm := by
+  rw [groverDiffusion_lower_G_n2] at hC
+  cases hC
+  exact groverDiffusion_correct_n2 F c dim anc hnc hac hanc hdim
+
+abbrev gdiffWitCtx2 : Ctx :=
+  { vars := [("n", ((2:Nat):ℂ)), ("anc", ((2:Nat):ℂ)), ("dim", ((4:Nat):ℂ))] }
+
+theorem groverDiffusion_n2_row_holds_with_the_lowering :
+    ∃ C : BaseCom 4,
+      (FormalRV.QParam.elabAt grGadgets [] (0+12) []
+          (Circ.call "groverDiffusion" [GExpr.lit 2, GExpr.lit 2] MapExpr.idM)).toBaseCom
+            [] 4 [] 0 = some C
+      ∧ specTriple grDiffReq grDefs (0+2) gdiffWitCtx2 4 C :=
+  ⟨_, groverDiffusion_lower_G_n2 4 2 0 [] [],
+    groverDiffusion_meets_its_spec_n2 0 gdiffWitCtx2 4 2 rfl rfl (by omega) (by omega) 0 [] [] _
+      (groverDiffusion_lower_G_n2 4 2 0 [] [])⟩
+
+theorem groverDiffusion_n2_pre_holds_at_the_witness : grDiffReq.pre grDefs (0+2) gdiffWitCtx2 := by
+  show ∀ g : ℕ → ℂ, SProp'.holds grDefs (0+2)
+      { vars := [("n", ((2:Nat):ℂ)), ("anc", ((2:Nat):ℂ)), ("dim", ((4:Nat):ℂ))],
+        amps := ("α", g) :: [] } grDiffReq.requires
+  intro g
+  exact ⟨holds_le _ _ _ _ _ 2 2 (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl) (by omega),
+         holds_le _ _ _ _ _ 2 2 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl) (by omega),
+         holds_le _ _ _ _ _ 4 4
+           (valN_add _ _ _ _ _ 2 2 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
+           (valN_var _ _ _ _ _ rfl) (by omega)⟩
+
+/-! ## §D15 ⚠⚠ THE TWO ANTI-VACUITY CONTROLS
+
+The row is an EQUALITY between two states, and an equality is cheap if either side is secretly
+the identity.  Both sides are checked here: the middle really carries `-1` at the all-zero band
+word (so `gdMid` is a reflection, not `I`), and the parsed `ensures` amplitude really differs from
+the parsed `assumes` amplitude at a legal `α` (so `grvNegDiffuse` is not the identity either). -/
+
+/-- ⚠⚠ CIRCUIT SIDE: the X-masked `mcz` really is `-1` on the all-zero word. -/
+theorem gdMid_flips_the_zero_word (dim m0 anc : Nat)
+    (hanc : m0+3 ≤ anc) (hdim : anc + (m0+3) ≤ dim) :
+    gdMid dim (m0+3) m0 anc * f_to_vec dim (fun _ => false)
+      = (-1 : ℂ) • f_to_vec dim (fun _ => false) := by
+  rw [gd_midSpec dim m0 anc hanc hdim (fun _ => false) (fun _ _ => rfl), zsmul_pm_one,
+      if_pos (fun _ _ => rfl)]
+
+/-- the flat amplitude family `α ≡ 1`, which the block's `∀α` binder admits. -/
+abbrev flatCtx (n j : Nat) : Ctx :=
+  { vars := [("n", ((n : Nat) : ℂ)), ("x", ((j : Nat) : ℂ))],
+    amps := [("α", fun _ => (1 : ℂ))] }
+
+/-- ⚠⚠ SPEC SIDE: at the flat family `α ≡ 1` the parsed `ensures` amplitude is `-1`, not `1` —
+    so the `ensures` is not a restatement of the `assumes`. -/
+theorem grvNegDiffuse_is_not_the_identity (F n j : Nat) :
+    SExpr.evalF grDefs (F+2) (flatCtx n j)
+        (SExpr.appFun "grvNegDiffuse" [SExpr.var "n", SExpr.var "α"] (SExpr.var "x"))
+      = -1 := by
+  rw [gr_grvNegDiffuse_value F (flatCtx n j) n j rfl rfl]
+  have hsum : ampSum (flatCtx n j) (2 ^ n) = ((2 ^ n : Nat) : ℂ) := by
+    show (List.range (2 ^ n)).foldl (fun acc _ => acc + (1 : ℂ)) 0 = _
+    rw [foldl_add_eq_sum (fun _ => (1 : ℂ)) (2 ^ n)]
+    simp
+  have hne : ((2 ^ n : Nat) : ℂ) ≠ 0 := by
+    have : (0 : Nat) < 2 ^ n := Nat.two_pow_pos n
+    exact_mod_cast (Nat.cast_ne_zero (R := ℂ)).mpr (by omega)
+  have hamp1 : (flatCtx n j).lookupAmp "α" j = 1 := rfl
+  rw [hamp1, hsum, mul_div_assoc, div_self hne]
+  ring
+
+/-! ## §D16 the row at the witness, in the `_row_is_satisfiable` shape -/
+
+/-- ⚠⚠ ANTI-VACUITY at a real setting, `hC` supplied from the corpus's own lowering. -/
+theorem groverDiffusion_row_is_satisfiable (F : Nat) (c : Ctx)
+    (hnc : c.lookupVar "n" = ((1+3 : Nat) : ℂ)) (hac : c.lookupVar "anc" = ((4 : Nat) : ℂ)) :
+    specTriple grDiffReq grDefs (F+2) c 8 (gdCom 8 (1+3) (mczCom 8 1 4)) :=
+  groverDiffusion_meets_its_spec F c 8 1 4 hnc hac (by omega) (by omega) 0 [] [] _
+    (groverDiffusion_lower_G 8 1 4 0 [] [])
+
+#print axioms groverDiffusion_lower_G
+#print axioms gd_midSpec
+#print axioms gdMat_on_input_band
+#print axioms groverDiffusion_row_of_matrix
+#print axioms groverDiffusion_correct
+#print axioms groverDiffusion_meets_its_spec
+#print axioms groverDiffusion_row_is_satisfiable
+#print axioms groverDiffusion_row_holds_at_a_real_loop_cell
+#print axioms groverDiffusion_pre_holds_at_a_real_loop_cell
+#print axioms groverDiffusion_lower_G_n2
+#print axioms gd_midSpec_n2
+#print axioms groverDiffusion_correct_n2
+#print axioms groverDiffusion_meets_its_spec_n2
+#print axioms groverDiffusion_n2_row_holds_with_the_lowering
+#print axioms groverDiffusion_n2_pre_holds_at_the_witness
+#print axioms gdMid_flips_the_zero_word
+#print axioms grvNegDiffuse_is_not_the_identity
+
 
 end FormalRV.QParamSpec.CorpusGrover
