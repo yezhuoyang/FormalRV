@@ -1058,3 +1058,65 @@ reading it — the artifact must not depend on an environment supplied somewhere
 The last two fail on something genuinely different — a bit test inside a PREDICATE — and are left
 **refused by name** rather than approximated.  `IdxExpr` gains no `div`/`mod`/`shift` until
 something forces it.
+
+---
+
+# §8 LOGICAL QUBIT ASSIGNMENT — naive, sequential, and only in the program block
+
+*Owner-adjudicated 2026-08-24.*
+
+## 8.1 The rule
+
+> *"How to optimally assign qubits in PPM files to actual logical qubits specified in the code
+> block? Here we don't try to solve this problem fully, we just use the most naive indexing: by
+> sequence. Qubit index 0 is mapped to the first logical qubit of the first code block."*
+
+So a `.qppm` wire `q[i]` denotes the `i`-th logical qubit in the flat sequence laid out by `codes:`,
+families in declaration order, each block contributing its `k`:
+
+    flatIdx (fam, b, l) = famOffset(fam) + b * k_fam + l        -- Statements.lean:53
+
+★ **That function already exists**, and it is the FORWARD direction. The lowering needs its INVERSE:
+flat `i` back to `family[block][logical]`.
+
+## 8.2 ⚠ THE INVERSE NEEDS `div`/`mod`, WHICH `IdxExpr` DOES NOT HAVE — and the way out
+
+In general the inverse is `b = i / k`, `l = i % k`, plus a case analysis on which family `i` falls
+in. `IdxExpr` has `lit|var|add|sub|mul|pow` and no division; the family case-split can be written
+with the Iverson brackets (§ File.lean), but `i / k` cannot.
+
+⇒ **THE GENERATED LOWERING EMITS ONE FAMILY OF `k = 1` PATCHES**, sized to the program's declared
+`q:` width:
+
+    codes:
+      Q : <qWidth> x rotatedSurface[[9,1,3]]
+
+so the inverse collapses to the identity — `q[i]` is `Q[i][0]`, with **no arithmetic at all**.  That
+is the naive sequential mapping, exactly as specified, and it is total on every symbolic `i`.
+
+⚠ This is a property of the GENERATED artifacts, not a restriction on the language.  A hand-written
+`.qec` may declare several families and a `k > 1` code — `04`, `05`, `06` and `08` already do, and
+`19_merge_batch` is an `lp39` block with seven logical qubits.  There the author writes the address
+directly and no inverse is needed.  What is NOT supported is a symbolic wire index into a
+multi-logical family; that is refused by name rather than approximated.
+
+## 8.3 ★★ A GADGET HAS NO MAPPING OF ITS OWN — and this falls out of the call encoding
+
+> *"It makes no sense to map a qubit in a gadget to a logical qubit specified in the program.  So
+> the mapping only happens in the program block, and the mapping of the gadget being called in the
+> main program just follows the mapping in the main program."*
+
+This needs no mechanism, because of how a call is encoded (§2.3).  A gadget body's `q[p]` has `p` a
+FORMAL; `callProg` binds each formal, through a one-trip `forRange`, to an expression evaluated in
+the CALLER's scope.  So by the time any address inside the body is grounded, its index is already in
+the program's index space.  **The gadget never has an index space to map from.**
+
+★ This is a second reason the one-trip-`forRange` encoding is right, independent of the cost law:
+an inliner that substituted a gadget body would have had to decide what the body's indices MEANT
+before binding, and that is precisely the question the owner says has no sensible answer.
+
+⚠ **ANCILLAS ARE DIFFERENT AND STAY FLAT.**  `anc[lo,hi)` is a program-wide, half-open range in the
+existing grammar and remains one — `05`–`09` already write `alloc anc[0,5)`.  A gadget's ancilla
+reference therefore resolves through the range its CALLER allocated, which is the same discipline
+as `q`: the program owns the space, the gadget borrows it.  Under the standing rule that every
+ancilla is allocated by a syscall first, a gadget that names an unallocated range is a parse error.
