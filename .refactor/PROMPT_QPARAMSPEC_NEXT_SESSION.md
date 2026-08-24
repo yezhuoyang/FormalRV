@@ -41,31 +41,30 @@ somebody is editing breaks their next save. Move them the same way once that wor
 
 ---
 
-## 1. STATE: 40 / 63 BLOCKS PROVED — 34/34 basis, 6/29 phase
+## 1. STATE: 41 / 63 BLOCKS PROVED — 34/34 basis, 7/29 phase
 
 ```
 file             blocks  basis proved  phase  ph.pr
-01_primer.prog       12      4      4      8      4
+01_primer.prog       12      4      4      8      5
 10_DJ.prog            1      0      0      1      1
 20_Grover.prog        8      2      2      6      0
 30_MeasAdder.prog    13      6      6      7      0
 40_Lookup.prog        3      0      0      3      0
 50_Shor.prog         26     22     22      4      1
-TOTAL                63     34     34     29      6
+TOTAL                63     34     34     29      7
 
   basis rows    : 34 of 34 proved, 0 OPEN
-  phase/sum/meas: 6 of 29 proved, 23 OPEN
-  CORPUS TOTAL  : 40 of 63 blocks proved
+  phase/sum/meas: 7 of 29 proved, 22 OPEN
+  CORPUS TOTAL  : 41 of 63 blocks proved
 ```
 
-Closed: `kickbackCX`, `djOracle`, `nparH` (primer), `nparH` (Shor), `dj` (the first whole
-PROGRAM), and `hLayerCollapsed` (the first RELATIVE-phase Σ).
+Closed: `kickbackCX`, `djOracle`, `nparH` (primer + Shor), `dj` (the first whole PROGRAM),
+`hLayerCollapsed`, `rzLadder`.
 
 ⚠⚠ **THE SURVEY MATCHES A BLOCK TO A `_correct` STEM BY NAME, GLOBALLY ACROSS FILES.** Two files
 declaring the same block share a proof they may not have; a block whose Lean stem differs from its
-`.prog` name is invisible. The `ALIAS` table fixes both and now carries `nparH`(Shor), `dj`→`djC`
-and `hLayerCollapsed`→`hLayer`. **If a number moves by more than the work you did, that is the
-bug, not a bonus** — and if it does not move at all, check the ALIAS before re-proving anything.
+`.prog` name is invisible. `ALIAS` fixes both. **If a number moves by more than the work you did
+that is the bug — and if it does not move at all, check `ALIAS` before re-proving anything.**
 
 ---
 
@@ -250,20 +249,13 @@ Run the survey for the live list. The remaining blocks fail `basis-reachable` be
    relative-phase Σ row: Rail §14e for the channel, a `*_value` theorem for the parsed
    coefficients stated with NO case analysis of its own, and the row doing the split.
 
-5. **`rzLadder` — MEASURED, and it is a transplant.** `QParam/ExB_HPhase.lean`
-   `rzChainU_relative_phase` is EXACTLY its shape: `|0⟩+|1⟩ ↦ |0⟩ + exp(i·Σθ)·|1⟩`. What it needs:
-   * `CorpusRail.toVec_add` — **added 2026-08-23**; `Ket.add` was the third `Ket` arm and §11 had
-     never covered it (`ampAt`, which `gadgetPaper` needs, is STILL uncovered).
-   * `Ex1`-style lowering: `elab_rzLadder` (`ExB_HPhase.lean:118`) and `rzChainCom`.
-   * ⚠ **THE ANGLE CONVENTION IS THE ONE THING TO CHECK FIRST.** The `ensures` is
-     `ω(-n, 2^(j+1))` = `exp(-2πi·n/2^(j+1))`; `rzChainU_relative_phase` gives `exp(i·Σ_{k<n} θ_k)`.
-     They match iff `Circ.Rz q j` lowers to θ = `-2π/2^(j+1)`. `rzCost 0 = cliff` (Z),
-     `rzCost 2 = t` (T) fixes the magnitude; the SIGN is what to verify, not assume.
-
-   ★★ AND `ExB_HPhase`'s defect list already records **D6**, which is `toVec_outer_phase_blind`
-   found independently in another lane: *"a `Rz` verification stated only against a density channel
-   on basis inputs is content-free."* ⚠ `rzLadder`'s `assumes` is a SUPERPOSITION precisely so the
-   row has content — do not "simplify" it to a basis input.
+5. ~~`rzLadder`~~ — **CLOSED** (Primer §13). The angle convention was the whole arithmetic
+   content and it checked out: `Circ.Rz q j` lowers to `-(π/2^j)` (`GateLangLower.lean:77`), `n`
+   copies give `-nπ/2^j`, and `ω(-n, 2^(j+1)) = exp(-iπn/2^j)`. **Look the sign up; the shapes
+   cannot tell you.**
+   ⚠ Its `assumes` is a SUPERPOSITION on purpose — `ExB_HPhase`'s defect **D6** (which is
+   `toVec_outer_phase_blind` found independently in another lane) says a phase claim on a BASIS
+   input is content-free. Do not "simplify" such a row's `assumes`.
 
 6. **The other Σ rows** — `groverDiffusion`, `qftInv`, `gadgetPaper`.
    ⚠ These are NOT `nparH` again. `nparH`'s Σ is a UNIFORM superposition over a band, and §14d
