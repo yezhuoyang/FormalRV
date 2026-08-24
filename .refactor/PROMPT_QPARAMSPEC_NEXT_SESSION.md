@@ -68,8 +68,20 @@ records by design, so the two index spaces are never compared anywhere. A 30th `
 5. Blocked on missing semantics: `groverIterate`, `groverStep`, `groverProgram`, `measAdder`,
    `gidneyAddMeasured`, `lookup`, `unaryQROMCoh`, `unaryQROMSegCoh`, `gadgetPaper`.
 
-⚠ The Shor lane (`shor`, `qftInv`, `measurePhase`) was **never characterised** — that recon agent
-died on an API error. Re-run it before planning those three.
+⚠ The Shor lane (`shor`, `qftInv`, `measurePhase`) was re-run 2026-08-23, but **two of its three
+skeptics died** (500 / 529), so the `shor` and `qftInv` ingredient lists are UNVERIFIED. Given that
+only 1 of ~20 verified lists survived last time, treat them as unreliable until re-checked.
+
+⚠⚠ **AND THE `shor` SURVEYOR'S HEADLINE CLAIM IS ALREADY REFUTED — by evidence from a different
+run, because its own skeptic died.** It claimed `shor` calls `measurePhase(m, 0, rec, 0)` with
+`cb = 0`, so every `measure base+i ↦ c[cb+i]` lowers to `Com.meas i (X i)` (record wire = the
+measured qubit), making the `outcomes` line false. **It missed `Circ.rebaseRecArgs`.**
+`resolveRecArgs` (`Parser.lean:2264`) is applied at `Parser.lean:2543` inside `parseChecked`, and
+`prog_env`/`prog_def` both go through `parseChecked` (`FromProg.lean:162`/`:196`) — the only door
+into the tree. It special-cases a surface `0` to the PROGRAM's declared `q:` width, so `shor`'s
+argument is rewritten `0 ↦ rec + m` and the record wires are `[rec+m, rec+2m)`, which is exactly
+what the spec band `c[0,m)` names. A separate run confirmed this by running Lean on `parseChecked`.
+★ **`shor` is a PROGRAM, so defect (A) does not touch it** — (A) is a GADGET-only defect.
 
 ### ⚠⚠ THE PROCESS LESSON, WHICH IS WORTH MORE THAN THE RANKING
 
