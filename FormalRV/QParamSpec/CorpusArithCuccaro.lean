@@ -461,4 +461,83 @@ theorem ccPrep_row_is_satisfiable (F : Nat) (c : Ctx)
       (gateCom 5 (cuccaro_prepareConstRead 2 0 3)) :=
   ccPrep_meets_its_spec F c 5 2 0 3 hnc hbc hcc (by omega) _ (ccPrep_lower 5 2 0 3)
 
+/-! ## §M `ccPrepareMaskedConstRead` — the MASKED wall, and it is `ascGate` too
+
+★★ THE FIRST STEP OF THE `ModMult` CHAIN.  `mmStep`/`mmConstGate`/`mmInPlace` all sit on
+`ccCtrlModAddConst`, which sits on `ccCondAdd`, which opens and closes with this gadget.  Nothing
+in `ModMult/modmult.prog` can be a row until this is lowered.
+
+★ `sqir_prepareMaskedConstRead` (`Cuccaro/CuccaroSQIRCondAdd.lean:36`) is written
+`| 0 => I | n+1 => seq (prev) (cond (testBit N n) (CX flagPos (q_start + 2*n + 2)) I)` — the
+UNIFORM ascending recursion, so §12b′'s `ascGate` covers it and the bridge is an induction whose
+step is `rfl`.  Exactly as `prepareConstRead` and `prepareMaskedConstRead` were on the Gidney side;
+three gadgets across two layouts, one rail lemma.
+
+⚠ The legacy argument order is `(bits, q_start, N, flagPos)` and the `.prog`'s is
+`(bits, base, cst, ctl)` — the SAME order, but `N` here is the CONSTANT, not the modulus.  Reading
+`N` as a modulus would be a different circuit. -/
+
+def ccPmCellG (B C ctl k : Nat) : Gate :=
+  if Nat.testBit C k then Gate.CX ctl (B + 2*k + 2) else Gate.I
+
+theorem sqir_prepareMaskedConstRead_eq_ascGate (B C ctl : Nat) : ∀ n : Nat,
+    sqir_prepareMaskedConstRead n B C ctl = ascGate (ccPmCellG B C ctl) n := by
+  intro n
+  induction n with
+  | zero => rfl
+  | succ m ih =>
+      show Gate.seq (sqir_prepareMaskedConstRead m B C ctl) _ = Gate.seq (ascGate _ m) _
+      rw [ih]
+      unfold ccPmCellG
+      -- ⚠ THE LEGACY USES `cond` (`bif`), THIS FILE USES `if … = true`.  Equal but NOT
+      --   definitionally so: `by_cases` splits the PROPOSITION and leaves `bif (testBit C m)`
+      --   unreduced, so both branches fail on `rfl`.  Splitting the BOOL ITSELF reduces both
+      --   spellings at once and needs no `simp` at all.
+      cases Nat.testBit C m <;> rfl
+
+abbrev pmBodyL (B C ctl : Nat) : Circ :=
+  Circ.ite (GPred.testBit (GExpr.lit C) (GExpr.var "b"))
+    (Circ.CX (GExpr.lit ctl)
+      (GExpr.add (GExpr.add (GExpr.lit B) (GExpr.mul (GExpr.lit 2) (GExpr.var "b")))
+        (GExpr.lit 2)))
+    Circ.skip
+
+theorem ccPmCell_lower (dim B C ctl k F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt ccGadgets [] (F+6) (("b", 0+k) :: env)
+        (pmBodyL B C ctl)).toBaseCom [] dim venv 0
+      = some (gateCom dim (ccPmCellG B C ctl k)) := by
+  rw [Nat.zero_add]
+  unfold ccPmCellG
+  -- ⚠ `(if p then a else b).toBaseCom` is NOT `rfl`-equal to `if p then a.toBaseCom else …` at a
+  --   symbolic `p`; the `by_cases` must come FIRST, then `elab_ite`.  Same note as `ccPcCell_lower`.
+  by_cases hbit : Nat.testBit C k
+  · have hp : (GPred.testBit (GExpr.lit C) (GExpr.var "b")).eval (("b", k) :: env) [] = true := hbit
+    rw [if_pos hbit, FormalRV.QParam.elab_ite, hp]
+    exact congrArg some (by simp only [Nat.zero_add]; rfl)
+  · have hp : (GPred.testBit (GExpr.lit C) (GExpr.var "b")).eval (("b", k) :: env) [] = false := by
+      simpa using hbit
+    rw [if_neg hbit, FormalRV.QParam.elab_ite, hp]
+    rfl
+
+/-- ★★★★★★ **THE PARSE OF `ccPrepareMaskedConstRead` IS `sqir_prepareMaskedConstRead`.** -/
+theorem ccPrepMasked_lower_G (dim bits B C ctl F : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt ccGadgets [] (F+8) env
+        (Circ.call "ccPrepareMaskedConstRead"
+          [GExpr.lit bits, GExpr.lit B, GExpr.lit C, GExpr.lit ctl] MapExpr.idM)).toBaseCom
+          [] dim venv 0
+      = some (gateCom dim (sqir_prepareMaskedConstRead bits B C ctl)) := by
+  show (FormalRV.QParam.unrollAsc
+          (fun k => FormalRV.QParam.elabAt ccGadgets [] (F+6) (("b", 0+k) :: env)
+            (pmBodyL B C ctl)) bits).toBaseCom [] dim venv 0 = _
+  rw [toBaseCom_unrollAsc_gate [] venv 0 _ (ccPmCellG B C ctl)
+        (fun k => ccPmCell_lower dim B C ctl k F env venv) bits,
+      sqir_prepareMaskedConstRead_eq_ascGate B C ctl bits]
+
+/-- ⚠⚠ ANTI-VACUITY: the masked wall is NOT the identity — at `C = 1` it emits a real `CX`, so
+    `ascGate` is being handed a tree with content rather than a fold of `Gate.I`. -/
+theorem ccPmCellG_is_not_trivial (B ctl : Nat) :
+    ccPmCellG B 1 ctl 0 = Gate.CX ctl (B + 2) := by
+  unfold ccPmCellG
+  rw [if_pos (by decide)]
+
 end FormalRV.QParamSpec.CorpusArithCuccaro
