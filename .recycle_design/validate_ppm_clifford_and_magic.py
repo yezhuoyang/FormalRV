@@ -391,6 +391,65 @@ def check_lower_rot_quarter():
     return out
 
 
+# ── §6  THE REPLACEMENT `injectT` ARM, IN THE FRAGMENT `PPMSymN` CAN ACTUALLY EXPRESS ─────────
+def inject_quarter_two_conds(psi_d, m0, m1, neg=False):
+    """`lowerRotN` corrects a π/4 rotation with `.correct [c, c+1] P` — an XOR-PARITY of two
+    outcomes.  **`PPMSymN` has no parity condition**: `.cond` takes ONE `CSite`, and nesting two
+    gives AND, not XOR.
+
+    ★ BUT TWO INDEPENDENT `.cond`s DO IT, because a Pauli applied twice is the identity:
+    applying `P` once per set outcome applies `P^(m0+m1) = P^(m0 XOR m1)`.
+
+    So the replacement arm is expressible with NO new constructor:
+
+        measP (axis ++ [anc.z]) -> m[0]
+        measP [anc.x]           -> m[1]
+        cond m[0] (frameP axis)
+        cond m[1] (frameP axis)
+        (if neg) frameP axis
+
+    ⚠ AND IT NEEDS THE ANCILLA IN |Y+>, which §5 pinned and which nothing in the IR prepares.
+    """
+    y_plus = np.array([1, 1j], dtype=complex) / np.sqrt(2)
+    psi = np.kron(psi_d, y_plus)
+    psi, p0 = project(psi, "ZZ", m0)
+    if psi is None:
+        return None, 0.0
+    psi, p1 = project(psi, "IX", m1)
+    if psi is None:
+        return None, 0.0
+    if m0:                                    # cond m[0] : frame Z
+        psi = apply_1q(psi, Z, 0, 2)
+    if m1:                                    # cond m[1] : frame Z   (independent, not nested)
+        psi = apply_1q(psi, Z, 0, 2)
+    if neg:
+        psi = apply_1q(psi, Z, 0, 2)
+    return psi, p0 * p1
+
+
+def check_inject_quarter_two_conds():
+    inputs = [np.array([1, 0], dtype=complex), np.array([0, 1], dtype=complex),
+              np.array([1, 1], dtype=complex) / np.sqrt(2),
+              np.array([1, 1j], dtype=complex) / np.sqrt(2)]
+    for _ in range(4):
+        inputs.append(random_statevector(2).data)
+    fails, n, tot = [], 0, []
+    for psi_d in inputs:
+        want = S @ psi_d
+        s = 0.0
+        for m0, m1 in itertools.product([0, 1], repeat=2):
+            psi, p = inject_quarter_two_conds(psi_d, m0, m1)
+            if psi is None:
+                continue
+            s += p
+            got = reduced_pure(psi, 0, 2)
+            n += 1
+            if got is None or not up_to_phase(got, want):
+                fails.append((m0, m1))
+        tot.append(s)
+    return n, fails, (min(tot) if tot else 0.0)
+
+
 # ── main ──────────────────────────────────────────────────────────────────────────────────────
 def main():
     np.random.seed(20260823)
@@ -458,10 +517,20 @@ def main():
     print(f"    ★ every piece of it — measure, measure, correct — SURVIVES the lowering,")
     print(f"      unlike the single `frameC` that `injectT` emits for the same rotation.")
 
+    # §6
+    n6, f6, born6 = check_inject_quarter_two_conds()
+    print(f"\n§6  THE REPLACEMENT `injectT` ARM — two INDEPENDENT `cond`s, no parity primitive")
+    mark6 = "✅" if not f6 and born6 > 0.999 else "⚠"
+    print(f"    {mark6} {n6 - len(f6)}/{n6} branches equal S|psi>, Born per input = {born6:.6f}")
+    print(f"    ★ `PPMSymN.cond` takes ONE site and nesting gives AND, not XOR — but a Pauli")
+    print(f"      applied twice is the identity, so two independent conds ARE the XOR parity.")
+    print(f"    ⇒ expressible as measP / measP / cond frameP / cond frameP, NO new constructor.")
+
     print("\n" + "=" * 78)
     tsolved = sum(1 for v in ttab.values() if v is not None)
     ok = ((not fails) and fails0 and (not fails3) and fails3b
-          and solved == 8 and tsolved == 4 and min(probs) > 0.999 and lr_ok)
+          and solved == 8 and tsolved == 4 and min(probs) > 0.999 and lr_ok
+          and not f6 and born6 > 0.999)
     print("VERDICT:", "✅ ALL PASS, every branch covered, every negative control fires" if ok
           else "⚠ see above")
     print("=" * 78)
