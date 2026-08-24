@@ -43,9 +43,19 @@ history rather than a live defect.
   π/8 both shapes, and the reuse precondition (ancilla unentangled when handed back, worst defect
   8.9e-16). Seven negative controls, all firing.
 
-⇒ **START AT §4 STEP 3.** §2 (the semantics design) is unchanged and still correct; §2(b)'s leaf
-table now needs a fifth row, `prepMagic .yState a ↦ embedU (H a ⨾ S a)`, and the `frameC` row is
-dead in practice since nothing emits one any more.
+* **STEP 3 IS ALSO DONE** (`c2f0646e`) — `FormalRV/QParamPPM/ToCirc.lean`, the `PPMSymN → Circ`
+  arrow that `Circ.toBaseCom` then lowers. See §4 step 3 for the leaf dictionary, the measured
+  refusal census (199/227 units translate) and what is still missing.
+
+⇒ **START AT §4 STEP 4 — the agreement theorem and the corpus proof.** §2 (the semantics design)
+is unchanged and still correct; §2(b)'s leaf table now needs a fifth row,
+`prepMagic .yState a ↦ H a ⨾ S a`, and the `frameC` row is dead in practice since nothing emits
+one any more.
+
+⚠⚠ THE ONE THING TO CARRY INTO STEP 4: the arrow is validated LEAF BY LEAF, and that is not the
+same as the composite being right. Nothing yet proves that the measurement gadget `injectT` emits
+for an `H` acts as `H` on the data wires — that is the H-teleportation identity, and it is the
+first real theorem this rail can now state.
 
 ---
 
@@ -215,11 +225,24 @@ stale-olean memory first.
 1. ✅ **DONE** — `injectT`'s π/4 arm is `quarterRot`; `|Y+⟩` added and not counted as magic.
 2. ✅ **DONE** — corpus regenerated, five gates green, `refusalsAt` 12 → 0, Cliffords verified to
    reach the ground layer (DJ 7 → 119 events).
-3. **← START HERE. Extend `Circ.toBaseCom` to the PPM leaves** per §2(b). Validate each leaf against
-   §2(c)'s tables and the channel-column theorems — **do not define it to agree and then prove it
-   agrees.** ⚠ The corpus is now ~90% `measP` / `frameP` / `cond` / `prepMagic`, so `measP` is the
-   leaf that carries the weight; `frameC` is dead in practice and needs no interpretation to
-   proceed.
+3. ✅ **DONE** (`c2f0646e`) — but read the shape, because it is NOT what §2(b) literally said.
+   The arrow is **`PPMSymN → Circ`** (`FormalRV/QParamPPM/ToCirc.lean`), and `Circ.toBaseCom` is
+   reused VERBATIM. Extending `toBaseCom` itself would have been a second lowering; going through
+   `Circ` keeps one canonical path and still puts all the physics in the leaves.
+   * Leaf dictionary, all validated in `.recycle_design/validate_ppm_leaf_circuits.py` BEFORE the
+     Lean was written: `measP` = basis-change ; CNOT ladder onto a `|0⟩` ancilla ; measure ; undo
+     (216/216 vs the exact projector `(I ± P)/2`, Born to 5.6e-16, ancilla back to `|0⟩` exactly);
+     `prepMagic .tState/.yState` = `H;T` / `H;S`; `frameP` = the Pauli product. Four negative
+     controls fire; the `|0⟩` ancilla is a stated PRECONDITION (`MeasAncZero`).
+   * ⚠ `Circ` has **no Z, Y, S or T gate**, and `Rz q k`'s angle is always NEGATIVE. `Z ≐ Rz 0`,
+     `S ≐ Rz 0 ; Rz 1`, `T ≐ Rz 2 ; Rz 0 ; Rz 1`, `Y ≐ Z ; X` — all up to global phase.
+   * **REFUSAL CENSUS, measured over all 227 units** (`scripts/CheckPPMToCircCoverage.lean`):
+     `rot 0`, `frameC 0`, `cczState 0`, `ppmRot 13`, `call 316`. **199/227 units translate** once
+     `inlineCalls` resolves calls (93 without). `call` is structural — `toBaseCom` refuses one too;
+     `ppmRot` is PHYSICAL and must stay refused (no exact Clifford+T form exists).
+   * ⚠ What remains unproved is the **agreement theorem itself**. The arrow exists and is
+     validated leaf-by-leaf; nothing yet says `toCirc (injectT (compileGates (toPPMSymN c)))`
+     agrees with `c` as a channel on the data wires. That is step 4's real content.
 4. **Then prove the corpus.** Start with DJ (magic-free: `dj_program_prepares_no_magic`), then
    Grover, then GE2021/Gidney.
    ⚠ **THE CEILING IS 128, NOT 217**: only 128 units have BOTH an `assumes` and an `ensures`, and
