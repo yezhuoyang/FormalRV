@@ -6,6 +6,49 @@ defect that is measured and pinned, or a design decision already settled with ev
 
 ---
 
+## ✅ STATUS UPDATE 2026-08-23 — STEPS 1 AND 2 OF §4 ARE **DONE**; 3 AND 4 ARE NOT STARTED
+
+Commits `3ee49872` (repair) and `94ce6e01` (verification). Read this before §1, which is now
+history rather than a live defect.
+
+* **§1's Clifford deletion is FIXED.** `injectT`'s π/4 arm emits `CoherentPPM.quarterRot`, the
+  measurement gadget. `MagicSpecies.yState` / `prepare |Y+>` exists, appended at the end of the
+  inductive, and is **not** charged as magic (`MagicSpecies.isMagic` is the single decision point;
+  `approxSources` and `prepMagics` route through it too).
+* **Corpus regenerated.** Zero `frame(pi/2^k)` lines remain; 1032 S-type rotations became 2064
+  measurements + 1032 `|Y+>` preparations. All five gates green (unit count 217→227, of which
+  **+10 is another session's `.prog` edits to `cuccaro`/`modmult`, not this repair**).
+* **⚠⚠ A SECOND DEFECT WAS FOUND UNDERNEATH, and §1's "half of every T-injection" UNDERSTATES it.**
+  The NEGATIVE π/8 rotation was wrong on **every** branch: `injectTRot` prepares `|T>` whatever the
+  sign, so it performs `exp(-iπP/8)`, and letting `r.neg` enter only as the sign of the
+  S-correction fires on the branch that is already `T†`. Measured **0 of 120** branches correct,
+  Born sums exactly 1 throughout. **108 of the corpus's 252 T-injections are negative.** Fixed by
+  one unconditional `S†` (`exp(-iπP/8)·exp(+iπP/4) = exp(+iπP/8)`).
+  ⇒ **THE RULE: a SIGN is a BRANCH.** The old validator's "all four branches ✅" meant all
+  *outcome* branches; the sign is a *parameter*, and nothing ranged over it.
+* **VERIFIED END-TO-END, not just by a counter.** `scripts/CheckCliffordsSurviveLowering.lean`:
+  DJ **7 → 119 ground events** (57 meas, 62 frameP, 0 rot), Grover 970, MeasAdder 564.
+  `refusalsAt djQppm djEnv` 12 → 0.
+* **⚠ TWO GATES NOW FAIL THAT USED TO PASS, and neither is a regression** — bisected in
+  `scripts/BisectMeasCounters.lean`. (a) `specPPMCostOK` tests `declared == actual` while the
+  emitter computes `.ite` as `x + y`, a documented resource CEILING ⇒ any unit with a compile-time
+  `if` fails; the relation should be `actual ≤ declared`. (b) ground `magicT` is structurally 0
+  (`.prepMagic _ _ => []`). ★ Both were invisible while a Clifford scored 0 on *both* sides —
+  **two counters agreeing on zero is not agreement.**
+* **⚠ `40_Lookup` cannot be lowered at all**: `eventsIn` dies with `deep recursion detected at
+  'interpreter'`. PRE-EXISTING — the pre-repair artifact overflows identically, so it is
+  `unaryQROMSegCoh`'s self-recursion, not the larger gadgets. `eventsIn` needs a worklist rewrite.
+* **NEW VALIDATOR**: `.recycle_design/validate_ppm_quarter_arm.py` — general Pauli-product axis at
+  1/2/3 data qubits, both signs, the nested S-correction with the ancilla site REUSED, the signed
+  π/8 both shapes, and the reuse precondition (ancilla unentangled when handed back, worst defect
+  8.9e-16). Seven negative controls, all firing.
+
+⇒ **START AT §4 STEP 3.** §2 (the semantics design) is unchanged and still correct; §2(b)'s leaf
+table now needs a fifth row, `prepMagic .yState a ↦ embedU (H a ⨾ S a)`, and the `frameC` row is
+dead in practice since nothing emits one any more.
+
+---
+
 ## 0. RUN THESE FIRST — five gates, all green, each with firing self-tests
 
 ```
@@ -169,13 +212,14 @@ stale-olean memory first.
 
 ## 4. THE ORDER OF WORK
 
-1. **Fix `injectT`'s π/4 arm** to §1's validated block; add the `|Y+⟩` species (end of inductive,
-   NOT counted as `magicT`) and its allocation.
-2. **Regenerate the corpus.** ⚠ **Every `resource` line moves** — a Clifford stops being free. That
-   is the point: the current numbers price a program with its Cliffords deleted. Re-run the four
-   Lean gates; `refusalsAt` should fall to 0.
-3. **Extend `Circ.toBaseCom` to the PPM leaves** per §2(b). Validate each leaf against §2(c)'s
-   tables and the channel-column theorems — **do not define it to agree and then prove it agrees.**
+1. ✅ **DONE** — `injectT`'s π/4 arm is `quarterRot`; `|Y+⟩` added and not counted as magic.
+2. ✅ **DONE** — corpus regenerated, five gates green, `refusalsAt` 12 → 0, Cliffords verified to
+   reach the ground layer (DJ 7 → 119 events).
+3. **← START HERE. Extend `Circ.toBaseCom` to the PPM leaves** per §2(b). Validate each leaf against
+   §2(c)'s tables and the channel-column theorems — **do not define it to agree and then prove it
+   agrees.** ⚠ The corpus is now ~90% `measP` / `frameP` / `cond` / `prepMagic`, so `measP` is the
+   leaf that carries the weight; `frameC` is dead in practice and needs no interpretation to
+   proceed.
 4. **Then prove the corpus.** Start with DJ (magic-free: `dj_program_prepares_no_magic`), then
    Grover, then GE2021/Gidney.
    ⚠ **THE CEILING IS 128, NOT 217**: only 128 units have BOTH an `assumes` and an `ensures`, and
