@@ -113,6 +113,62 @@ like `c < t`). Do not expect `rfl` to close the `CX` case in general; it closes 
 ---
 
 
+## ★★★★ THE DIAGNOSIS IS COMPLETE — `injectT` IS A SECOND, LOSSY ROTATION-LOWERING RAIL
+
+**Two passes lower a rotation. One is complete and validated; the other runs first and destroys
+its input.**
+
+| | `Descent/LowerRotN.lean` — `lowerRotN` (GROUND) | `Descent/CoherentPPM.lean` — `injectT` (PARAMETRIC) |
+|---|---|---|
+| π/2 | `[.frame axis]` — a Pauli frame | `.frameP axis` — **agrees** |
+| π/4 | `measure (P⊗Z_a) ; measure X_a ; correct [c,c+1] P` — **✅ validated 32/32** | `.frameC r` — **⚠ DELETED by `events`/`eventsIn`, no comment, no counter** |
+| π/8 | `.useT ; measure ; .measureSel [c] (c+1) Y_a X_a ; correct` | `prepMagic ; measP ; cond (frameC) ; measP ; cond (frameP)` — **⚠ the `frameC` S-correction DELETED** |
+| ≥ π/16 | `headBlock ++ cascTail` | left as `.rot` / `ppmRot` |
+
+★ `measureSel` exists in `PPMStmt` for exactly this: *"the π/8 teleport block's two branches need
+corrections differing by a π/4 rotation, which no outcome-affine Pauli frame can express."*
+`lowerRotN` uses it. `injectT` reaches for a `frameC` instead — and that is the constructor the
+lowering drops.
+
+⚠ NOTE THE CONTRAST: `prepMagic` is ALSO dropped by `events`, but that is **documented and
+deliberate** (ground `PPMStmt` records CONSUMPTION via `useT`, not supply, and the comment says to
+count draws from the parametric program). The `frameC` drop has no comment, no counter, and no
+compensating path. That is the difference between a design decision and a defect.
+
+⇒ **BY THIS REPO'S OWN RULES — one canonical path, delete the second rail by consumer count —
+`injectT`'s π/4 and π/8 arms are the rail to remove.**
+
+### THE REPLACEMENT ARM, VALIDATED AND READY (`validate_ppm_clifford_and_magic.py` §6, 32/32)
+
+```
+measP (r.axis ++ [anc .z]) -> m[0]
+measP [anc .x]             -> m[1]
+cond m[0] (frameP r.axis)
+cond m[1] (frameP r.axis)
+(if r.neg) frameP r.axis
+```
+
+★ `PPMSymN` has NO parity condition (`.cond` takes one site; nesting gives AND, not XOR) — but a
+Pauli applied twice is the identity, so **two independent `cond`s ARE the XOR parity**. No new
+constructor anywhere.
+
+⚠ **ONE UNWRITTEN PRECONDITION**: the ancilla must be `|Y+⟩` — §5 pinned it (`|0⟩` 4/28, `|+⟩`
+8/32, `|Y−⟩` 8/32, **`|Y+⟩` 32/32**). `MagicSpecies` has `tState`/`cczState` and **no `yState`**.
+Append one AT THE END of the inductive (never mid-inductive), teach `MagicSpecies.pretty` and
+`File.lean`'s `prepare` production, and — critically — **do NOT count it in `magicT`**: `|Y⟩` is a
+stabiliser state, so `CoherentPPM.lean:610` and `:761` must discriminate on the species instead of
+matching `.prepMagic _ _`.
+
+### THEN, IN ORDER
+
+1. Replace `injectT`'s π/4 arm; add the `|Y+⟩` species and its allocation.
+2. Regenerate the corpus. **Every `resource` line moves** — a Clifford stops being free. That is
+   the point; the current numbers price a program with its Cliffords deleted.
+3. Re-run all four gates; `refusalsAt` should drop to 0 (see `frameRefusals`).
+4. **Then** the DJ proof, in the CHANNEL column (§9) — not stabiliser, because of magic.
+
+---
+
 ## ⚠⚠⚠ START HERE — DJ, AND THE DEFECT IT UNCOVERED
 
 `FormalRV/QParamSpecPPM/DJTransport.lean`. Three of the four pieces of DJ's PPM correctness are
