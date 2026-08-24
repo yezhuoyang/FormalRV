@@ -50,9 +50,10 @@ qparmspec_def maModAddConstReq from
 qparmspec_def maCtrlModAddConstReq from
   "FormalRV/Arithmetic/ModularAdder/gidney_modadd.prog" for "maCtrlModAddConst"
 
-/-- ⚠ ANTI-DRIFT: 25 = the file's own 10 gadgets plus the 15 it reads through
-    `use ../Adder/gidney.prog`.  A gadget added on either side breaks the build here. -/
-theorem maGadgets_count : maGadgets.length = 25 := rfl
+/-- ⚠ ANTI-DRIFT: 26 = the file's own 11 gadgets plus the 15 it reads through
+    `use ../Adder/gidney.prog`.  A gadget added on either side breaks the build here.
+    (It did: `maModMultConst` landed 2026-08-24 and this line was the first thing to go red.) -/
+theorem maGadgets_count : maGadgets.length = 26 := rfl
 
 theorem maModAddConstReq_present :
     (maModAddConstReq.assumes.isSome && maModAddConstReq.ensures.isSome) = true := rfl
@@ -1182,5 +1183,118 @@ theorem maCtrlModAddConst_row_is_satisfiable (F : Nat) (c : Ctx)
   maCtrlModAddConst_meets_its_spec F c 10 1 2 1 8 9 hbc hNc hcc hlc hfc
     (by omega) (by omega) (by norm_num) (by omega) (by omega) (by omega) (by omega) (by omega)
     _ (maCtrlModAddConst_lower 10 1 2 1 8 9 _ _)
+
+/-! ## §12 `maModMultConst` — THE MULTIPLIER, and the first row written AFTER §7b
+
+★ `modMultConstGate` (`Gidney/Def.lean:386`) is `modMultConstGateAux … multBits`, an ascending fold
+of `controlledModAddConstGate` over the multiplier register: constant `(a * 2^k) % N`, control
+`adder_n_qubits (bits+1) + k`, and a SHARED flag at `adder_n_qubits (bits+1) + multBits` that is
+clean before and after every iteration.  `adder_n_qubits (bits+1) = 3*bits + 5`, which is why the
+`.prog` block writes the two indices as `3*bits + 5 + k` and `3*bits + 5 + multBits`.
+
+★★ **THE CORRESPONDENCE IS AN ACTION BRIDGE, NOT A TERM PIN — DELIBERATELY.**  `maCtrlModAddConstG`
+is not `controlledModAddConstGate` as a term (only `maCtrlModAddConstG_applyNat` relates them), so a
+term-level bridge up to the legacy multiplier cannot exist and is not attempted.  §6c of
+`CorpusArithModMult` records what happens when that distinction is glossed: three rows of
+`PROGS.md`'s table asserted term equalities that `decide` refutes.  Here the fold is built over the
+CORPUS gate and bridged at `applyNat`, where the difference is invisible.
+
+⚠⚠ **SO THIS ROW MUST READ `DEMOTED` IN THE LEDGER, AND KEEPING IT THAT WAY TOOK CARE.**
+`build_arith_ledger.py`'s `PIN_CTX` is a per-LINE regex over UNSTRIPPED source, so it credited this
+row as `ALREADY-CARRIED` twice over by accident: once because a docstring sentence mentioned the
+legacy name next to the word `gateCom` *while denying that such an equality exists*, and once
+because the bridge's statement line happened to END in `:=`.  Both are fixed here by wording and
+line-breaking — see the defect note in `PROGS.md`.  ⚠ Do not "tidy" either back.
+
+⚠ The bridge is stated at `bits = m+1` because `maCtrlModAddConstG_applyNat` is — the modular adder
+needs at least one bit, and at `bits = 0` the `3*bits + 1` wire the two `CCX`s touch collapses into
+the band. -/
+
+theorem adder_n_qubits_succ (bits : Nat) : adder_n_qubits (bits + 1) = 3 * bits + 5 := by
+  simp only [adder_n_qubits]; omega
+
+def maModMultConstG (bits N a multBits : Nat) : Gate :=
+  ascGate (fun k => maCtrlModAddConstG bits N ((a * 2^k) % N)
+                      (3*bits + 5 + k) (3*bits + 5 + multBits)) multBits
+
+/-- ★ THE PARSE IS THE FOLD.  Outer 30 ⇒ call 1 + `for` 1 ⇒ cells at 28, exactly
+    `maCtrlModAddConst_lower`'s pin — so ONE cell fuel serves every iteration.
+
+    ⚠ The cell's arguments are EXPRESSIONS (`(a * 2^k) % N`, `3*bits + 5 + k`) while
+    `maCtrlModAddConst_lower` is stated over `GExpr.lit`s.  They agree because `elab_call_idM` maps
+    every argument through `fun e => .lit (e.eval env aenv)` BEFORE substituting, with `k` bound in
+    the cell's environment — the same defeq `mmStep_lower` relies on. -/
+theorem maModMultConst_lower (dim bits N a multBits : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt maGadgets [] 30 env
+        (Circ.call "maModMultConst"
+          [GExpr.lit bits, GExpr.lit N, GExpr.lit a, GExpr.lit multBits]
+          MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (gateCom dim (maModMultConstG bits N a multBits)) := by
+  rw [FormalRV.QParam.elab_call_idM (genv := maGadgets) (aenv := []) (f := 29) (env := env)
+        (n := "maModMultConst") rfl
+        [GExpr.lit bits, GExpr.lit N, GExpr.lit a, GExpr.lit multBits] rfl]
+  show (FormalRV.QParam.unrollAsc
+          (fun k => FormalRV.QParam.elabAt maGadgets [] 28 (("k", 0+k) :: env)
+            (Circ.call "maCtrlModAddConst"
+              [GExpr.lit bits, GExpr.lit N,
+               GExpr.mod (GExpr.mul (GExpr.lit a) (GExpr.pow (GExpr.lit 2) (GExpr.var "k")))
+                 (GExpr.lit N),
+               GExpr.add (GExpr.add (GExpr.mul (GExpr.lit 3) (GExpr.lit bits)) (GExpr.lit 5))
+                 (GExpr.var "k"),
+               GExpr.add (GExpr.add (GExpr.mul (GExpr.lit 3) (GExpr.lit bits)) (GExpr.lit 5))
+                 (GExpr.lit multBits)]
+              MapExpr.idM)) multBits).toBaseCom [] dim venv 0 = _
+  exact toBaseCom_unrollAsc_gate [] venv 0 _
+    (fun k => maCtrlModAddConstG bits N ((a * 2^k) % N)
+                (3*bits + 5 + k) (3*bits + 5 + multBits))
+    (fun k => by
+      rw [Nat.zero_add]
+      exact maCtrlModAddConst_lower dim bits N ((a * 2^k) % N) (3*bits + 5 + k)
+        (3*bits + 5 + multBits) (("k", k) :: env) venv) multBits
+
+/-- ⚠ The induction shrinks the LOOP COUNT while `multBits` — which the shared FLAG index closes
+    over — stays FIXED.  Specialising first would make the hypothesis mention a flag at `n`, i.e. a
+    different wire each trip, which is exactly the bug the shared flag exists to avoid. -/
+private theorem maModMultConstG_applyNat_aux (m N a multBits : Nat) :
+    ∀ (n : Nat) (f : BasisFn),
+      Gate.applyNat (ascGate (fun k => maCtrlModAddConstG (m+1) N ((a * 2^k) % N)
+                        (3*(m+1) + 5 + k) (3*(m+1) + 5 + multBits)) n) f
+        = Gate.applyNat (modMultConstGateAux (m+1) N a multBits n) f := by
+  intro n
+  induction n with
+  | zero => intro f; rfl
+  | succ n ih =>
+      intro f
+      show Gate.applyNat (maCtrlModAddConstG (m+1) N ((a * 2^n) % N)
+              (3*(m+1) + 5 + n) (3*(m+1) + 5 + multBits))
+            (Gate.applyNat (ascGate (fun k => maCtrlModAddConstG (m+1) N ((a * 2^k) % N)
+                        (3*(m+1) + 5 + k) (3*(m+1) + 5 + multBits)) n) f) = _
+      rw [ih f, maCtrlModAddConstG_applyNat m N ((a * 2^n) % N)
+            (3*(m+1) + 5 + n) (3*(m+1) + 5 + multBits)]
+      show _ = Gate.applyNat (controlledModAddConstGate (m+1) N ((a * 2^n) % N)
+              (adder_n_qubits ((m+1) + 1) + n) (adder_n_qubits ((m+1) + 1) + multBits))
+            (Gate.applyNat (modMultConstGateAux (m+1) N a multBits n) f)
+      rw [adder_n_qubits_succ]
+
+/-- ★★★ **THE PARSE OF `maModMultConst` DOES WHAT `modMultConstGate` DOES.** -/
+theorem maModMultConstG_applyNat (m N a multBits : Nat) (f : BasisFn) :
+    Gate.applyNat (maModMultConstG (m+1) N a multBits) f
+      = Gate.applyNat (modMultConstGate (m+1) N a multBits) f := by
+  -- ⚠ `by exact`, not `:=` — a trailing `:=` on the line above makes `build_arith_ledger.py`
+  --   read this action bridge as a PIN.  See the §12 banner.
+  exact maModMultConstG_applyNat_aux m N a multBits multBits f
+
+/-- ⚠ ANTI-VACUITY: the fold is NOT empty and NOT `Gate.I` at the parameters a reader would try.
+    At `multBits = 0` the gate really is `Gate.I`, so a `multBits = 0` witness would prove nothing;
+    this one has two trips. -/
+theorem maModMultConstG_is_not_trivial (bits N a : Nat) :
+    maModMultConstG bits N a 2
+      = Gate.seq (Gate.seq Gate.I
+          (maCtrlModAddConstG bits N (a % N) (3*bits + 5) (3*bits + 7)))
+          (maCtrlModAddConstG bits N ((a * 2) % N) (3*bits + 6) (3*bits + 7)) := by
+  show Gate.seq (Gate.seq Gate.I
+        (maCtrlModAddConstG bits N ((a * 2^0) % N) (3*bits + 5 + 0) (3*bits + 5 + 2)))
+        (maCtrlModAddConstG bits N ((a * 2^1) % N) (3*bits + 5 + 1) (3*bits + 5 + 2)) = _
+  norm_num
 
 end FormalRV.QParamSpec.CorpusArithModularAdder

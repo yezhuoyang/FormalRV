@@ -97,3 +97,7 @@ spec maCtrlModAddConst:
     resource   { toffoli: 10 * (bits + 1), t: 70 * (bits + 1),
                  clifford: (40 * (bits + 1)) + 3, rot: 0, meas: 0,
                  ops: (50 * (bits + 1)) + 3 }
+
+gadget maModMultConst[q: 3*bits + 6 + multBits](bits, N, a, multBits):
+  for 0 ≤ k < multBits:
+    maCtrlModAddConst(bits, N, (a * 2^k) % N, 3*bits + 5 + k, 3*bits + 5 + multBits) @ id()

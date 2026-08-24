@@ -25,7 +25,7 @@ so a new `.prog` is covered the moment it lands.
 | [`Adder/cuccaro.prog`](Adder/cuccaro.prog) | `Cuccaro/CuccaroAdderDef.lean`, `CuccaroAddConst`, `CuccaroSubConst`, `CuccaroCompare`, `CuccaroModReduce`, `CuccaroSQIRCondAdd`, `CuccaroSQIRStyle`, `CuccaroSQIRDirtyFlag/` | 18 | 17 | `cuccaro_adder_correct_full` |
 | [`Adder/gidney.prog`](Adder/gidney.prog) | `RippleCarryAdder/RippleCarryAdderDef.lean` | 15 | 11 | `gidney_adder_correct_full` (`…Correctness.lean:78`) |
 | [`ModMult/modmult.prog`](ModMult/modmult.prog) | `ModMult/ModMultDef.lean` (+ `use ../Adder/cuccaro.prog`) | 5 own | 4 | `modmult_inplace_candidate_state_eq` (`…/InverseAndInPlace.lean:87`) |
-| [`ModularAdder/gidney_modadd.prog`](ModularAdder/gidney_modadd.prog) | `ModularAdder/Gidney/Def.lean` (+ `use ../Adder/gidney.prog`) | 10 own | 3 | `controlledModAddConst_correct` (`Gidney/Correctness.lean:59`) |
+| [`ModularAdder/gidney_modadd.prog`](ModularAdder/gidney_modadd.prog) | `ModularAdder/Gidney/Def.lean` (+ `use ../Adder/gidney.prog`) | 11 own | 3 | `controlledModAddConst_correct` (`Gidney/Correctness.lean:59`) |
 
 **Read `Adder/cuccaro.prog` first.** It is the base of the other two and carries the layout
 convention every file here uses.
@@ -67,6 +67,19 @@ legacy gate does*.
 | `maFlagUncompute` | `maFlagUncompute_lower` | `maFlagUncomputeG_applyNat` → `flagUncomputeGate` (:300) |
 | `maModAddConst` | `maModAddConst_lower` | `maModAddConstG_applyNat` → `modAddConstGate` (:309) |
 | `maCtrlModAddConst` | `maCtrlModAddConst_lower` | `maCtrlModAddConstG_applyNat` → `controlledModAddConstGate` (:343) |
+| `maModMultConst` ✨ | `maModMultConst_lower` (fuel 30) | `maModMultConstG_applyNat` → **`modMultConstGate`** (:386) |
+
+✨ **NEW 2026-08-24 — the multiplier, and the first row written after `Elab.lean` §7b.** An
+ascending fold of `maCtrlModAddConst` over the multiplier register: constant `(a * 2^k) % N`,
+control `3*bits + 5 + k`, and a SHARED flag at `3*bits + 5 + multBits`, clean before and after every
+iteration. The `3*bits + 5` is `adder_n_qubits (bits+1)`, pinned by `adder_n_qubits_succ`.
+
+★★ **ITS CORRESPONDENCE IS AN ACTION BRIDGE, AND THAT IS DELIBERATE, NOT A SHORTCUT.**
+`maCtrlModAddConstG` is not `controlledModAddConstGate` as a term, so no `gateCom` equality up to
+`modMultConstGate` can exist — see the ModMult §6c entry above for what happens when that
+distinction is glossed. The fold is therefore built over the CORPUS gate and bridged at `applyNat`,
+where the difference is invisible. ⚠ Stated at `bits = m+1`, because `maCtrlModAddConstG_applyNat`
+is: at `bits = 0` the `3*bits + 1` wire its two `CCX`s touch collapses into the band.
 
 ⚠ **`maCtrlModAddConst` IS LOWERED BUT ITS ROW IS NOT STATED.**  The spec has FIVE bands and TWO
 binders, and its control band is `ketE (.var "d")` — a *variable* value — so the encoding is not
@@ -459,6 +472,39 @@ addition wrapping, and `cst < N` together with `x < N` is what makes the flag **
 circuit is then wrong, not merely unproved.
 
 ---
+
+## ⚠⚠⚠ THE LEDGER'S PIN TEST IS A PER-LINE REGEX OVER UNSTRIPPED SOURCE — measured 2026-08-24
+
+`build_arith_ledger.py`'s own docstring promises a row is `PINNED` *"only when that occurrence is
+inside a `_lower` pin, a `gateCom` bridge or an `abbrev` alias"*. The implementation is
+
+```python
+PIN_CTX = re.compile(r'_lower|gateCom|^abbrev|:=\s*$|rfl')   # applied per LINE, comments and all
+```
+
+so a mention is credited whenever **the same source line** matches. Two consequences, both hit while
+landing `maModMultConst`, both verified by inspection:
+
+1. **PROSE COUNTS AS CODE.** A docstring sentence containing a legacy name and the word `gateCom`
+   is read as a `gateCom` bridge — *including a sentence whose content is that no such equality
+   exists.* The more carefully a file documents that something is NOT pinned, the likelier it is to
+   be scored as pinned.
+2. **THE VERDICT DEPENDS ON WHERE THE LINE BREAKS FALL.** `:=\s*$` and `rfl` are not in the promised
+   list. A term-mode proof whose statement ends in `:=` scores as a pin; the same proof written
+   `:= by exact …` does not. **4 of the 31 `ALREADY-CARRIED` rows are credited only by those two
+   loose alternatives** — `subConstGate`, `copyTargetHighBitToFlag`,
+   `gidney_adder_bit_step_faithful_first`, `gidney_adder_bit_step_faithful_first_reverse_patched`.
+
+★ `maModMultConst` tripped **both** routes and briefly showed `modMultConstGate` as
+`ALREADY-CARRIED` (PORT 164 → 163). Its true status is `DEMOTED` — the correspondence is an
+`_applyNat` action bridge, exactly like the other eighteen. Reworded and re-broken so the ledger
+reports the truth; **the fix is in the source text, not in the script**, because the rule itself is
+the owner's to change (see the open question below). ⚠ Do not "tidy" that wording or line break.
+
+⚠ **The direction of the error is the dangerous one: it INFLATES coverage**, and it inflates most
+for rows whose authors documented the gap most carefully. Comment-stripping alone would not fix it —
+measured, that changes no row's verdict, because the loose `:=$`/`rfl` alternatives catch the same
+rows. Both parts need the owner's decision.
 
 ## The honest coverage number
 
