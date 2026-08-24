@@ -7,7 +7,14 @@ python scripts/survey_basis_rows.py          # the ONLY number you may quote
 python scripts/check_record_slot_disjoint.py # measuring blocks whose spec cannot be true
 ```
 
-**State at 2026-08-24: `50 of 63`.** 34 basis rows + 16 phase/measuring rows.
+**State at 2026-08-24: `50` rows proved** — 34 basis + 16 phase/measuring.
+
+⚠ **THE DENOMINATOR IS NOT STABLE, SO QUOTE THE SURVEY, NEVER A REMEMBERED NUMBER.** It read
+`50 of 63` for most of 2026-08-24 and now reads `50 of 95`: another session added an untracked
+32-block lane (`Corpus/CainXu2026/80_CainXu2026.prog`) with no `Proof.lean`. Nothing was proved or
+unproved by that — but a handoff that hardcodes "63" starts lying the moment the corpus grows,
+which is why this file does not. **The 13 rows §1 sorts are the 13 open rows of the SIX design
+files**; `CainXu2026` is a separate lane with its own owner and is out of scope here.
 
 ---
 
