@@ -240,28 +240,39 @@ theorem mmConstGate_lower (dim bits N a : Nat) (env venv : List (String × Nat))
       rw [Nat.zero_add]
       exact mmStep_lower dim bits N a k _ venv) bits
 
-/-! ## §6 `mmInPlace` — THE GATE, defined; the LOWERING is BLOCKED and not claimed
+/-! ## §6 `mmInPlace` — ✅ **THE LOWERING IS PROVED.  THE FUEL WALL IS GONE.**
 
 ★ THE MATHEMATICS IS THE POINT OF THE FILE: multiply-accumulate by `a`, swap accumulator and
 multiplier, then multiply-accumulate by `(N - ainv) % N` — which UNDOES the multiplier register
 because `a * ainv ≡ 1 (mod N)`.  That is why the spec's `requires` carries `(a * ainv) % N = 1`;
 without it the third statement subtracts the wrong multiple and the block leaks.
 
-⚠⚠ **THE LOWERING IS NOT PROVED HERE, AND THE REASON IS STRUCTURAL, NOT EFFORT.**  Three statements
-put the callees at `G-2`, `G-3`, `G-3`, so the TWO `mmConstGate` calls land at DIFFERENT depths —
-but `mmConstGate_lower` is pinned to the numeral 22 (its cells must be at 20 for `mmStep_lower`,
-which is pinned to 20 because `ccCtrlModAddConst_env_agrees_at19` is `rfl` only at 19), and
-`mmSwapAccMult_lower` is pinned to 5 (`mmSwapCell_lower` is a LEAF).  **The `use`-boundary and
-every leaf are where symbolic fuel stops.**
+⚠⚠ **A CORRECTION, LEFT VISIBLE BECAUSE THE MISTAKE BLOCKED A ROW FOR A WHOLE SESSION.**  This
+section used to read *"the lowering is BLOCKED and the reason is structural, not effort"*, on the
+grounds that three statements put the callees at `G-2`, `G-3`, `G-3` while `mmConstGate_lower` is
+pinned to the numeral 22 and `mmSwapAccMult_lower` to 5 — and that the rail lemma which would lift
+a numeral pin **did not exist and had two FALSE formulations**.
 
-⚠ Duplicating each chain per fuel WOULD close it and is the WRONG shape — it multiplies lemmas by
-call depth.  The right fix is a rail lemma for `elabAt` fuel stability, whose two obvious
-formulations are BOTH FALSE (`elab_fuel_zero` refutes the call-free one, `elab_seq` the fixed-point
-one — counterexamples in `FormalRV/Arithmetic/PROGS.md`).  The correct shape is a STRUCTURAL
-predicate over `Circ`, by induction on the term.
+**The diagnosis was right and the conclusion was wrong.**  The lemma is `QParam/Elab.lean` §7b
+`elab_ge_of_ground`, added 2026-08-24: *if elaboration has REACHED the ground form at fuel `f`,
+every larger fuel gives the literally identical circuit* — with NO hypothesis on the circuit, so
+calls, recursion and placements are all in scope.  Both refuted shapes are refuted for the same
+reason (a term can be a fixed point at fuel `f` because its subterms got fuel `0`), and both are
+killed by the same repair: hypothesise that the RESULT is ground, not that the SOURCE is simple.
 
-★ The gate is defined anyway, so the next session states the row against a fixed term rather than
-re-deriving the composition — and so this file records the shape it is owed. -/
+★★ **TWO ROUTES TO THE HYPOTHESIS, AND THE CHOICE IS FORCED BY THE GADGET, NOT BY TASTE:**
+
+* **COMPOSITE** — `elab_ge_of_groundAfter` with §7b′'s certificate, discharged by `rfl` *at
+  symbolic `bits`, `N`, `a`*.  `groundAfter` never evaluates an index, a loop bound or a predicate,
+  so a symbolic trip count cannot stall it.  `mmConstGate_lower_ge` is two lines.
+* **LEAF** — `mmSwapAccMult`'s cell is `mmQubitSwap`, whose params ARE its wire indices, so
+  `substE` grounds it the moment it is inlined (measured: ground at fuel **1**).  `groundAfter` is
+  deliberately blind to substitution and only certifies it at 6, so this one takes the direct
+  `isGround` route through §6's `isGround_unrollAsc`.  Sound-but-incomplete, by design.
+
+MEASURED ground fuels for this file: `mmQubitSwap` 1, `mmSwapAccMult` 3, `mmStep` 16,
+`mmConstGate` 18, `mmInPlace` 21 — so every pin already written here (5, 20, 22) was ALREADY above
+its ground fuel.  Nothing had to be re-pinned; only lifted. -/
 
 def mmInPlaceG (bits N a ainv : Nat) : Gate :=
   Gate.seq (mmConstGateG bits N a)
@@ -278,5 +289,79 @@ theorem mmInPlaceG_middle_is_not_trivial :
     (fun i j hi hj h => by simp only [mmMulW] at h; omega)
     (fun i j hi hj => by show 2*i + 3 ≠ 2*1 + 3 + j; omega) 1 (le_refl _) 0 (by omega)).1
   simpa using h
+
+/-! ### §6a THE TWO FUEL LIFTS -/
+
+/-- **THE LEAF ROUTE.**  `groundAfter` cannot certify this (it is substitution-blind and the cell's
+    wire indices arrive BY substitution), so groundness is proved directly: §6's
+    `isGround_unrollAsc` over a cell that is ground by `rfl` because `elab_call_idM` literalises
+    every argument before substituting it. -/
+theorem mmSwapAccMult_ground_at5 (bits : Nat) (env : List (String × Nat)) :
+    FormalRV.QParam.isGround (FormalRV.QParam.elabAt mmGadgets [] 5 env
+        (Circ.call "mmSwapAccMult" [GExpr.lit bits] MapExpr.idM)) = true := by
+  show FormalRV.QParam.isGround (FormalRV.QParam.unrollAsc
+          (fun k => FormalRV.QParam.elabAt mmGadgets [] 3 (("k", 0+k) :: env)
+            (Circ.call "mmQubitSwap"
+              [GExpr.add (GExpr.mul (GExpr.lit 2) (GExpr.var "k")) (GExpr.lit 3),
+               GExpr.add (GExpr.add (GExpr.mul (GExpr.lit 2) (GExpr.lit bits)) (GExpr.lit 3))
+                 (GExpr.var "k")]
+              MapExpr.idM)) bits) = true
+  exact FormalRV.QParam.isGround_unrollAsc (fun k => rfl) bits
+
+theorem mmSwapAccMult_lower_ge (dim bits F : Nat) (hF : 5 ≤ F)
+    (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt mmGadgets [] F env
+        (Circ.call "mmSwapAccMult" [GExpr.lit bits] MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (gateCom dim (mmSwapAccMultG bits)) := by
+  rw [FormalRV.QParam.elab_ge_of_ground mmGadgets [] 5 _ env
+        (mmSwapAccMult_ground_at5 bits env) F hF]
+  exact mmSwapAccMult_lower dim bits env venv
+
+/-- ★★★ **THE COMPOSITE ROUTE, AND THE `rfl` IS THE POINT.**  `bits`, `N` and `a` are VARIABLES
+    here.  `isGround` could not be decided at this statement — `elabAt` leaves
+    `unrollAsc … (bits - 0)`, a fold over `List.range` of a stuck term — but `groundAfter` walks the
+    gadget graph only, so it never meets the stuck term. -/
+theorem mmConstGate_lower_ge (dim bits N a F : Nat) (hF : 22 ≤ F)
+    (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt mmGadgets [] F env
+        (Circ.call "mmConstGate" [GExpr.lit bits, GExpr.lit N, GExpr.lit a]
+          MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (gateCom dim (mmConstGateG bits N a)) := by
+  rw [FormalRV.QParam.elab_ge_of_groundAfter mmGadgets [] 22 env _ rfl hF]
+  exact mmConstGate_lower dim bits N a env venv
+
+/-! ### §6b THE ROW THAT WAS OWED
+
+★ Outer 25 ⇒ call 1 + outer seq 1 ⇒ s₁ at 23; inner seq 1 ⇒ s₂, s₃ at 22.  So the two
+`mmConstGate` calls land at 23 and 22 — the DIFFERENT depths that were the whole obstruction — and
+s₃ lands exactly on `mmConstGate_lower`'s own pin, needing no lift at all.
+
+⚠ The third argument is written `GExpr.lit ((N - ainv) % N)` although the parse carries the
+UNEVALUATED `mod (sub (var N) (var ainv)) (var N)`.  That is sound and is this file's idiom
+(`mmStep_lower` does the same): `elab_call_idM` maps every argument through
+`fun e => .lit (e.eval env aenv)` BEFORE substituting, so the two forms agree after one unfolding.
+It is a `show`, so the kernel checks it. -/
+
+theorem mmInPlace_lower (dim bits N a ainv : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt mmGadgets [] 25 env
+        (Circ.call "mmInPlace" [GExpr.lit bits, GExpr.lit N, GExpr.lit a, GExpr.lit ainv]
+          MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (gateCom dim (mmInPlaceG bits N a ainv)) := by
+  rw [FormalRV.QParam.elab_call_idM (genv := mmGadgets) (aenv := []) (f := 24) (env := env)
+        (n := "mmInPlace") rfl
+        [GExpr.lit bits, GExpr.lit N, GExpr.lit a, GExpr.lit ainv] rfl]
+  show ((FormalRV.QParam.elabAt mmGadgets [] 23 env
+            (Circ.call "mmConstGate" [GExpr.lit bits, GExpr.lit N, GExpr.lit a] MapExpr.idM))
+        ⨾ ((FormalRV.QParam.elabAt mmGadgets [] 22 env
+              (Circ.call "mmSwapAccMult" [GExpr.lit bits] MapExpr.idM))
+           ⨾ (FormalRV.QParam.elabAt mmGadgets [] 22 env
+              (Circ.call "mmConstGate"
+                [GExpr.lit bits, GExpr.lit N, GExpr.lit ((N - ainv) % N)]
+                MapExpr.idM)))).toBaseCom [] dim venv 0 = _
+  exact toBaseCom_seq [] venv 0 _ _ _ _
+    (mmConstGate_lower_ge dim bits N a 23 (by omega) env venv)
+    (toBaseCom_seq [] venv 0 _ _ _ _
+      (mmSwapAccMult_lower_ge dim bits 22 (by omega) env venv)
+      (mmConstGate_lower dim bits N ((N - ainv) % N) env venv))
 
 end FormalRV.QParamSpec.CorpusArithModMult

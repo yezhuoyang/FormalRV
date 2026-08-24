@@ -83,7 +83,16 @@ against `3*k` would silently be about different wires and nothing would flag it.
 | gadget | lowering | action |
 |---|---|---|
 | `mmQubitSwap` | `mmQubitSwap_lower` | `mmSwapG_applyNat` → `CorpusRail` §S `swapAct` |
-| `mmSwapAccMult` | `mmSwapAccMult_lower` | `mmSwapAccMultG_applyNat` → §S `swapFold` |
+| `mmSwapAccMult` | `mmSwapAccMult_lower` (+ `_lower_ge`, any fuel ≥ 5) | `mmSwapAccMultG_applyNat` → §S `swapFold` |
+| `mmStep` | `mmStep_lower` | via `ccCtrlModAddConst` |
+| `mmConstGate` | `mmConstGate_lower` (+ `_lower_ge`, any fuel ≥ 22) | — |
+| `mmInPlace` | ✅ `mmInPlace_lower` (§6b, 2026-08-24) | — ⚠ see below |
+
+⚠ **`mmInPlace_lower` IS THE CIRCUIT HALF ONLY.** It says *the parse of `mmInPlace` IS
+`mmInPlaceG`* — obligation (1) of the four. Its `spec` block (`assumes`/`ensures`, the
+`(a * ainv) % N = 1` uncompute) is **not** discharged: that needs `modmult_inplace_candidate_state_eq`
+(`InverseAndInPlace.lean:87`) transplanted through `CorpusRail` §12c, and it is the next thing this
+file owes. Do not read the ✅ as a spec row.
 
 ★★ `CorpusRail` §S was written **for** this file — its banner names `swapAccMult` as one of three
 rows that are "the same loop of three-CNOT swaps over DIFFERENT wire maps". `swapAct`,
@@ -118,6 +127,46 @@ different depths and one numeral cannot serve them all.
 `mmStep` ✅ and `mmConstGate` ✅ are lowered (§4, §5 of `CorpusArithModMult.lean`), through
 `ccCtrlModAddConst_env_agrees_at19` — `mmGadgets` is not `ccGadgets`, and that bridge is `rfl`-true
 only at a CONCRETE fuel, exactly as `gidAdder_env_agrees_at17` was for Gidney.
+
+### ✅ `mmInPlace` IS **PROVED** (2026-08-24) — and the "missing rail lemma" was two mistakes
+
+**`mmInPlace_lower` is closed** (`CorpusArithModMult` §6b), through `QParam/Elab.lean` **§7b
+`elab_ge_of_ground`**. Everything from here to the end of this subsection is the diagnosis as it
+stood before that, kept because the two refuted shapes below are still refuted — but the
+**conclusion drawn from them was wrong twice over**:
+
+1. **"Grepped the rail, `QParam/` and `Descent/`: nothing"** — the grep used `elab_mono` /
+   `fuel_mono` / `elabAt_stable`. The shipped name is **`elab_saturates`** (`Elab.lean` §7), and
+   `isGround` + `elab_id_of_ground` + `elab_idem` are precisely the "structural predicate over
+   `Circ`, hereditarily, plus a composition law" this file prescribes as the correct shape. It was
+   already built. ⚠ **A negative search is only as good as the names you guess.**
+2. **And `elab_saturates`' `hasCall = false` was an artefact of the INDUCTION, not a real limit.**
+   At `.call` elaboration continues on `d.body.substE …`, which is not a subterm — so a TERM
+   induction has no hypothesis for it. Inducting on the **FUEL** gives an IH at every circuit and
+   the call arm goes through. §7b holds for the whole language: calls, **recursive** gadget
+   environments, non-identity placements, reversed calls.
+
+★ The repair both refuted shapes needed is the same one: hypothesise that the **RESULT** is ground
+(`isGround (elabAt f env c)`), not that the SOURCE is simple. And a third shape was refuted while
+checking whether something cheaper would do — *agreement at two consecutive fuels*:
+`(X q ⨾ X q) ⨾ (X q ⨾ X q)` is unchanged at fuel 1 **and** 2, and changes at 3. Nesting defeats any
+fixed number of steps (`elab_oneStep_stability_is_not_stability`).
+
+★★ **THE PRACTICAL HALF — §7b′ `groundAfter`.** `isGround (elabAt …)` is `rfl` at concrete
+parameters but a corpus row is stated at SYMBOLIC ones, where `elabAt` leaves
+`unrollAsc … (bits - 0)` — a fold over `List.range` of a stuck term that no kernel reduction
+finishes. `groundAfter` mirrors `instantiate` but **never evaluates an index, a loop bound or a
+branch predicate**, so it decides by `rfl` on the gadget graph alone. Measured on this corpus:
+`mmStep`@20, `mmConstGate`@22, `mmInPlace`@25 all `rfl` with every parameter a variable, and it
+correctly returns `false` at 17. ⚠ Sound, **not complete**: it is blind to substitution, so a leaf
+whose params ARE its wire indices (`mmQubitSwap`, ground at fuel **1**) is only certified at 6 —
+those take the direct `isGround` route.
+
+**Measured ground fuels:** `mmQubitSwap` 1, `mmSwapAccMult` 3, `mmStep` 16, `mmConstGate` 18,
+`mmInPlace` 21. Every pin already written (5, 20, 22) was ALREADY above its ground fuel, so nothing
+had to be re-pinned — only lifted.
+
+<details><summary>THE ORIGINAL (REFUTED) DIAGNOSIS, kept for the two counterexamples</summary>
 
 ### ⚠⚠ `mmInPlace` IS BLOCKED BY A MISSING RAIL LEMMA, NOT BY EFFORT — **`elabAt` FUEL MONOTONICITY**
 
@@ -172,6 +221,12 @@ equation at one fuel.
 ⚠ Neither shape is attempted here, and **both counterexamples are recorded precisely so the refuted
 shapes cannot be picked up from the commit log and "proved"**. A wrong lemma on the rail is worse
 than a missing one.
+
+</details>
+
+★ Both counterexamples now live as THEOREMS — `elab_callFree_is_not_fuel_stable` and
+`elab_fixedPoint_is_not_fuel_stable` (`Elab.lean` §7b″) — so they are checked by the build rather
+than by a reader.
 
 ⚠ `x ≠ y` in `mmQubitSwap` is LOAD-BEARING: at `x = y` the three CNOTs are self-loops and the gate
 is not a swap at all — the same `CX(q,q)` degeneracy `gidLast` had at `i = 0`. And the loop's
