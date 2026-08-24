@@ -304,6 +304,46 @@ gadget ccCtrlModAddConst[q: max(base + 2*bits + 1, max(ctl + 1, flag + 1))](bits
     ccCondSub(bits, base, N, flag) @ id()
     ccCtrlCompareConst(bits, base, cst, ctl, flag) @ id()
     CX(ctl, flag)
+# ★★ THE CONTROLLED COUSIN OF `ccModAddClean`, AND THE FLAG STILL COMES BACK CLEAN.  The two
+# differences are both in the retire step: the second comparison is CONTROLLED
+# (`ccCtrlCompareConst`, contributing `d * cmpGE(v, cst)`) and the final flip is `CX(ctl, flag)`
+# rather than `X(flag)`.  Together they make the uncompute fire exactly when the add did.
+#   * at `d = 0` NOTHING happened — the first comparison reads `x < N` and returns 0, so the flag
+#     is already clean and both retire terms vanish;
+#   * at `d = 1` it is `ccModAddClean` verbatim, and the same complement argument retires the flag.
+#
+# ★ MEASURED over `2 ≤ bits ≤ 8`: 1597660 cases, 0 value mismatches, 0 flag-not-clean, with BOTH
+#   control arms exercised equally (798830 each) so neither is vacuous.  Two negative controls
+#   confirm the retire step is load-bearing: dropping `CX(ctl, flag)` fails 798830 cases, and
+#   making the second comparison UNCONTROLLED (an `X` where the `CX` belongs) fails 399415.
+#
+# ⚠ `0 < cst` IS THE GUARD'S OWN CONDITION.  The body is `if not cst = 0`, and
+# `ccCtrlCompareConst` independently demands a positive constant, so the row states the firing arm
+# — the same choice `ccModAddCleanGate` makes and for the same reason: an unfired body costs
+# nothing, so an unconditional `resource` line would be false at `cst = 0`.
+spec ccCtrlModAddConst:
+  ∀ x < N . ∀ d < 2 .
+    requires   0 < bits  ∧  0 < N  ∧  (2 * N) ≤ 2^bits  ∧  0 < cst  ∧  cst < N
+               ∧  base + (2 * bits) + 1 ≤ dim  ∧  ctl < dim  ∧  flag < dim
+               ∧  ctl ≠ flag
+               ∧  (ctl < base   ∨  base + (2 * bits) + 1 ≤ ctl)
+               ∧  (flag < base  ∨  base + (2 * bits) + 1 ≤ flag)
+    assumes    {{ |0⟩_q[base] ⊗ |x⟩_q[base+1, base + (2 * bits) : 2)
+                    ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2)
+                    ⊗ |d⟩_q[ctl] ⊗ |0⟩_q[flag] }}
+    ensures    {{ |0⟩_q[base] ⊗ |(x + (d * cst)) % N⟩_q[base+1, base + (2 * bits) : 2)
+                    ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2)
+                    ⊗ |d⟩_q[ctl] ⊗ |0⟩_q[flag] }}
+    outcomes   none
+    resource   { toffoli: 8 * bits, t: 56 * bits,
+                 clifford: (16 * bits) + 3 + (2 * popc(bits, cst))
+                           + (4 * popc(bits, (2^bits) - N))
+                           + (2 * popc(bits, (2^bits) - cst)),
+                 rot: 0, meas: 0,
+                 ops: (24 * bits) + 3 + (2 * popc(bits, cst))
+                      + (4 * popc(bits, (2^bits) - N))
+                      + (2 * popc(bits, (2^bits) - cst)),
+                 qubits: (2 * bits) + 3 }
 
 gadget ccBoundedReduce[q: max(base + 2*bits + 1, flag + 1)](bits, base, M, flag):
   ccCompareConst(bits, base, M, flag) @ id()

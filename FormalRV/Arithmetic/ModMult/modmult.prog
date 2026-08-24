@@ -33,6 +33,42 @@ spec mmSwapAccMult:
 
 gadget mmStep[q: 4*bits + 3](bits, N, a, j):
   ccCtrlModAddConst(bits, 2, N, (a * 2^j) % N, 2*bits + 3 + j, 1) @ id()
+# ★ ONE WINDOW OF THE MULTIPLIER — `ccCtrlModAddConst` at this file's fixed layout.  The register
+# sits at `base = 2` (carry-in wire 2, value band from wire 3, read band from wire 4), the flag is
+# wire 1, and step `j`'s control is multiplier bit `j` at wire `2*bits + 3 + j`.
+#
+# ⚠ MODMULT IS CUCCARO LAYOUT, STRIDE 2 — NOT the stride-3 of `gidney_modadd`.  Reading a band
+# against `3*k` here would silently name different wires.
+#
+# ★ THE WIRE SEPARATIONS DISCHARGE TO LITERALS, which is why this row needs no disjointness
+# hypothesis of its own: `flag = 1 < base = 2` takes the left arm, and
+# `ctl = 2*bits + 3 + j ≥ 2*bits + 3 = base + 2*bits + 1` takes the right arm.
+#
+# ⚠ `0 < (a * 2^j) % N` IS THE GUARD.  `ccCtrlModAddConst`'s body is `if not cst = 0`, so a
+# window whose constant vanishes is a no-op and its cost is zero — `mmConstGate` already carries
+# this conjunct for every window, and multiplies each window's cost by `nz(…)` for the same reason.
+spec mmStep:
+  ∀ v < N . ∀ d < 2 .
+    requires   0 < bits  ∧  0 < N  ∧  (2 * N) ≤ 2^bits
+               ∧  j < bits  ∧  0 < (a * 2^j) % N
+               ∧  (4 * bits) + 3 ≤ dim
+    assumes    {{ |0⟩_q[1] ⊗ |0⟩_q[2] ⊗ |v⟩_q[3, (2 * bits) + 2 : 2)
+                    ⊗ |0⟩_q[4, (2 * bits) + 3 : 2)
+                    ⊗ |d⟩_q[(2 * bits) + 3 + j] }}
+    ensures    {{ |0⟩_q[1] ⊗ |0⟩_q[2]
+                    ⊗ |(v + (d * ((a * 2^j) % N))) % N⟩_q[3, (2 * bits) + 2 : 2)
+                    ⊗ |0⟩_q[4, (2 * bits) + 3 : 2)
+                    ⊗ |d⟩_q[(2 * bits) + 3 + j] }}
+    outcomes   none
+    resource   { toffoli: 8 * bits, t: 56 * bits,
+                 clifford: (16 * bits) + 3 + (2 * popc(bits, (a * 2^j) % N))
+                           + (4 * popc(bits, (2^bits) - N))
+                           + (2 * popc(bits, (2^bits) - ((a * 2^j) % N))),
+                 rot: 0, meas: 0,
+                 ops: (24 * bits) + 3 + (2 * popc(bits, (a * 2^j) % N))
+                      + (4 * popc(bits, (2^bits) - N))
+                      + (2 * popc(bits, (2^bits) - ((a * 2^j) % N))),
+                 qubits: (2 * bits) + 3 }
 
 gadget mmConstGate[q: 4*bits + 3](bits, N, a):
   for 0 ≤ j < bits:
@@ -50,11 +86,29 @@ spec mmConstGate:
                     ⊗ |0⟩_q[4, (2 * bits) + 3 : 2)
                     ⊗ |u⟩_q[(2 * bits) + 3, (3 * bits) + 3) }}
     outcomes   none
+# ⚠⚠ `clifford` AND `ops` USED TO DROP EVERY POPCOUNT TERM, AND WRITING `mmStep` EXACTLY IS WHAT
+# EXPOSED IT.  They read `(16 * bits) + 3` and `(24 * bits) + 3` per window — the `8*bits`-per-
+# component skeleton with all four constant-prep layers costed at ZERO.  A window really costs
+# `+ 2*popc(cst) + 4*popc(2^bits - N) + 2*popc(2^bits - cst)` on both keys, because
+# `ccPrepareMaskedConstRead`/`ccPrepareConstRead` write the constant into the read band and their
+# width IS its popcount — `ccCondAdd`, `ccCompareConst`, `ccCondSub` and `ccCtrlCompareConst` each
+# say so in their own `resource` line.
+#   measured shortfalls per window: bits=4 N=7 cst=3 -> 85 vs 67 (short 18);
+#   bits=5 N=13 cst=5 -> 107 vs 83 (short 24); bits=6 N=25 cst=3 -> 129 vs 99 (short 30).
+# ★ Same defect class as `maModAddConst`'s missing adder: a parent priced off a rounded skeleton
+# instead of off its parts.  The `toffoli`/`t` keys were and remain CORRECT — the prep layers are
+# Clifford, so they never entered those two.
     resource   { toffoli: Σ j < bits . (nz((a * 2^j) % N) * (8 * bits)),
                  t:        Σ j < bits . (nz((a * 2^j) % N) * (56 * bits)),
-                 clifford: Σ j < bits . (nz((a * 2^j) % N) * ((16 * bits) + 3)),
+                 clifford: Σ j < bits . (nz((a * 2^j) % N) * ((16 * bits) + 3
+                             + (2 * popc(bits, (a * 2^j) % N))
+                             + (4 * popc(bits, (2^bits) - N))
+                             + (2 * popc(bits, (2^bits) - ((a * 2^j) % N))))),
                  rot: 0, meas: 0,
-                 ops:      Σ j < bits . (nz((a * 2^j) % N) * ((24 * bits) + 3)) }
+                 ops:      Σ j < bits . (nz((a * 2^j) % N) * ((24 * bits) + 3
+                             + (2 * popc(bits, (a * 2^j) % N))
+                             + (4 * popc(bits, (2^bits) - N))
+                             + (2 * popc(bits, (2^bits) - ((a * 2^j) % N))))) }
 
 gadget mmInPlace[q: 4*bits + 3](bits, N, a, ainv):
   mmConstGate(bits, N, a) @ id()
