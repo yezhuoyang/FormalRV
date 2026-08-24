@@ -9,6 +9,56 @@ python scripts/survey_basis_rows.py       # the ONLY number you may quote
 
 ---
 
+## 0″. ⛔ DO THIS FIRST — THE OWNER HAS DECIDED, AND IT IS ONE ATOMIC CHANGE (2026-08-24)
+
+**The owner's convention** (recorded in memory as `classical-bits-are-single-assignment-zero-based-
+per-unit`): classical bits are 0-based **per unit**, consecutive, start at 0, and are **NEVER
+REUSED**; PPM carries a **second** such set; ancillas always start `|0⟩`.
+
+⚠⚠ **THIS REVERSES THE FIX §0′ BELOW PROPOSES.** §0′(A) says to make the SPEC reader agree with the
+circuit (gadget base `:= 0`). Under the convention a record can never legitimately sit on a data
+qubit, so where the halves disagree **the CIRCUIT half is wrong** and pinning the spec to wire 0
+would CEMENT the bug. Read §0′(A) for the mechanism, then ignore its recommendation.
+
+**The owner approved doing these two together** (they share a root cause):
+  (i)  give `mz` and `gadgetPaper` a record-base parameter `cb`, like the other ten corpus gadgets;
+  (ii) make a gadget's records actually placeable, so `c[cb+k]` lands above the caller's data.
+
+★ **WHY `cb` IS THE FIX AND A `requires` CONJUNCT IS NOT.** `mz` writes a bare `c[0]` with no base
+parameter, so (a) it can never be placed by a caller, and (b) EVERY instantiation targets slot 0 —
+two uses in one program collide, which is **reuse by construction**, violating rule (3). No
+conjunct can rescue an unplaceable slot. Precedent to copy: `70_Gidney2025.prog:215` records this
+exact repair for `gApproxModexp`, applied as a SPEC fix.
+
+### ⚠ THE ORDER MATTERS — `mz` HAS A COMMITTED PROOF, SO THIS IS ATOMIC
+
+`CorpusPrimer.mz_correct` (§15) pins `mz_binders`/`mz_assumes`/`mz_ensures`/`mz_lower` by `rfl`
+against the CURRENT spec shape. **The moment `01_primer.prog` changes, `Primer/Proof.lean` stops
+compiling**, and `Corpus/DJ/Proof.lean` imports it. Do not land a partial edit — HEAD is shared.
+
+  1. **`gadgetPaper` FIRST — it is the free one.** It has NO proof (still an open row), so editing
+     it breaks nothing. Add `cb` to its formals, declare `c: cb + 1`, write `c[cb]` in the body,
+     and add `max(d+n, a+1) ≤ cb` to its `requires`. Verify with
+     `python scripts/check_record_slot_disjoint.py` — it must flip from FLAG to clean.
+  2. **Then `mz`**, same shape: formals `(q0, cb)`, `c: cb + 1`, body `measure q0 ↦ c[cb]` /
+     `when c[cb]:`, `requires … ∧ q0 + 1 ≤ cb`. ⚠ Its `outcomes` line must become
+     `Pr[ c[cb] = 0 ] = (cos(theta))^2 ∧ Pr[ c[cb] = 1 ] = (sin(theta))^2`.
+  3. **Immediately** update `Primer/Proof.lean` §15 in the same working tree: re-`#eval` the parse
+     (do NOT guess the new shape — see `alpha-of-x-is-an-sexpr-not-the-ampAt-ket-arm`), fix the four
+     `rfl` pins, and add the `cb` hypothesis to `mz_correct`. ★ The PROOF BODY should survive almost
+     unchanged: it never evaluates the amplitudes, and its release step wants `Q ≠ R`, which now
+     follows from `q0 + 1 ≤ cb` instead of from `hQ0 : Q ≠ 0`. **`hQ0` should disappear** — that
+     hypothesis existed only because the slot was unplaceable.
+  4. `lake build FormalRV.QParamSpec.Corpus.Primer.Proof FormalRV.QParamSpec.Corpus.DJ.Proof`,
+     `#print axioms` against the BUILT oleans, then commit (1)–(4) as ONE commit.
+  5. Only then (ii): the placement fix. Scope it fresh — it was never costed, and it is where
+     `dropRecBase` / `rebaseRecArgs` / `toBaseCom`'s unshifted record index all meet.
+
+⚠ `mz`'s `outcomes` is STILL not provable after this — the spec-reader half of §0′(A) remains. But
+`mz_correct` (the state half) stays proved, and the survey keeps flagging the outcomes gap by name.
+
+---
+
 ## 0′. STATE AT 2026-08-23, AND TWO DECISIONS WAITING ON THE OWNER
 
 **`PROVING 43/63`** — 34/34 basis, 9/29 phase. Closed this session: `kickbackCX`, `djOracle`,
