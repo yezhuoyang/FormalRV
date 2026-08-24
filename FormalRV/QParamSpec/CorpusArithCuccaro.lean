@@ -585,4 +585,43 @@ theorem ccCondSub_lower (dim bits B N ctl : Nat) (env venv : List (String × Nat
         [GExpr.lit bits, GExpr.lit B, GExpr.lit N, GExpr.lit ctl] rfl]
   exact ccCondAdd_lower dim bits B (2^bits - N) ctl env venv
 
+/-! ## §M3 `ccCompareConstForward` — the comparator's forward half, pinned to the legacy term
+
+★ `cuccaro_compareConstForwardGate` (`Cuccaro/CuccaroCompare.lean:102`) is
+`seq (prepareConstRead bits q (2^bits - N)) (maj_chain bits q)` — the two-statement body, term for
+term.  ⚠ It deliberately does NOT uncompute: the read register is left dirty, because uncomputing
+would erase the flag.  That is why the corpus has a separate `ccMajChainInv` statement downstream
+rather than a symmetric wrapper. -/
+
+theorem ccCompareConstForward_lower (dim bits B N : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt ccGadgets [] 10 env
+        (Circ.call "ccCompareConstForward" [GExpr.lit bits, GExpr.lit B, GExpr.lit N]
+          MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (gateCom dim (cuccaro_compareConstForwardGate bits B N)) := by
+  rw [FormalRV.QParam.elab_call_idM (genv := ccGadgets) (aenv := []) (f := 9) (env := env)
+        (n := "ccCompareConstForward") rfl
+        [GExpr.lit bits, GExpr.lit B, GExpr.lit N] rfl]
+  exact toBaseCom_seq [] venv 0 _ _ _ _
+    (ccPrep_lower_G dim bits B (2^bits - N) 0 env venv)
+    (ccMajChain_lower_G dim bits B 0 env venv)
+
+/-- ★ `ccSubConstReverseOnly` — the mirror half: `ccUmaChainRev` then the same const wall.
+⚠ There is NO single legacy `def` for this one, so the pin is to the COMPOSITE gate written here.
+That is honest — the corpus block exists to be composed into `ccSubConst`, and the prior design
+never gave the half a name. -/
+def ccSubConstReverseOnlyG (bits B N : Nat) : Gate :=
+  Gate.seq (cuccaro_uma_chain_reverse bits B) (cuccaro_prepareConstRead bits B (2^bits - N))
+
+theorem ccSubConstReverseOnly_lower (dim bits B N : Nat) (env venv : List (String × Nat)) :
+    (FormalRV.QParam.elabAt ccGadgets [] 10 env
+        (Circ.call "ccSubConstReverseOnly" [GExpr.lit bits, GExpr.lit B, GExpr.lit N]
+          MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (gateCom dim (ccSubConstReverseOnlyG bits B N)) := by
+  rw [FormalRV.QParam.elab_call_idM (genv := ccGadgets) (aenv := []) (f := 9) (env := env)
+        (n := "ccSubConstReverseOnly") rfl
+        [GExpr.lit bits, GExpr.lit B, GExpr.lit N] rfl]
+  exact toBaseCom_seq [] venv 0 _ _ _ _
+    (ccUmaChainRev_lower_G dim bits B 0 env venv)
+    (ccPrep_lower_G dim bits B (2^bits - N) 0 env venv)
+
 end FormalRV.QParamSpec.CorpusArithCuccaro
