@@ -1128,7 +1128,12 @@ theorem qclaFanout_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   rw [FormalRV.QParamSpec.Grover.cost_unrollAsc_const lenv aenv 0
         { cliff := 1 } (fun k => rfl) (nv - 1)]
   show some ((_ : Cost) + _) = _
-  simp only [Option.some_inj, fanoutCost, Cost.add, Cost.mk.injEq]
+  -- ⚠ `Cost.add` and `Cost.mk.injEq` do NOT fire here — Lean reports both as unused simp args and
+  --   the goal is left as an OPAQUE `+` on `Cost`, so `and_intros` splits the wrong thing and
+  --   `omega` is handed a goal with a cast it cannot see through (`a := ↑nv`).  The tree's own
+  --   unfolding lemma for this is `Grover.cost_add_eq` (`Grover.lean:1767`, `rfl`), which is what
+  --   `QParamCompose`'s sequence rule reaches for; use it and the five fields come out plainly.
+  simp only [Option.some_inj, fanoutCost, FormalRV.QParamSpec.Grover.cost_add_eq, Cost.mk.injEq]
   and_intros <;> omega
 
 /-! ### §9f THE COLUMNS, WELDED -/
