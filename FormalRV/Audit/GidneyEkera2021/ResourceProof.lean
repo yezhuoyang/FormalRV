@@ -81,6 +81,7 @@ qparmspec_def gePPReq from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog" for "
 qparmspec_def geMPFReq from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog" for "maskedPhaseFlips"
 qparmspec_def geMulReq from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog" for "mulInPlaceConst"
 qparmspec_def geCosetReq from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog" for "cosetPrepFromZero"
+qparmspec_def geQROMReq from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog" for "unaryQROMSegCoh"
 
 /-- ★ The shape of the file, pinned, so a drifting `.prog` moves this line rather than leaving the
 constants above silently rebound. -/
@@ -3821,5 +3822,313 @@ theorem unaryQROM_elab_cost {aenv : ArrEnv} (tb : Nat → Nat)
 #print axioms qrom_node_cost
 #print axioms qromLeafSum_succ
 #print axioms unaryQROM_elab_cost
+
+/-! ### §15a THE SPEC HALF — `toffQROM` / `measQROM` / `cliffQROM`, and the ARRAY-Σ over `T`
+
+⚠ THE CONTEXT CARRIES `arrs`, for the reason §13 spells out: `ctxOf` alone leaves `Ctx.arrs = []`,
+`lookupArr` returns the constant `0`, the `Σ` collapses and the column would assert
+`clifford = 7·(2^d − 1)` — a SMALLER, FALSE number that no build would flag.
+`unaryQROMSegCoh_refutes_a_table_blind_cost` is the check that the `Σ` is load-bearing. -/
+
+/-- …and at a FOUR-parameter `define`.  `cliffQROM(d, W, base, tOff)` is this file's first. -/
+theorem evalF_app4_unfold (nm p1 p2 p3 p4 : String) (bd : SExpr)
+    (hlk : geDefs.find? (fun q => q.1 == nm)
+      = some (nm, { params := [p1, p2, p3, p4], body := bd }))
+    (F : Nat) (c : Ctx) (A B C D : SExpr) :
+    SExpr.evalF geDefs (F + 1) c (SExpr.app nm [A, B, C, D])
+      = SExpr.evalF geDefs F
+          { c with vars := (p1, SExpr.evalF geDefs F c A)
+                            :: (p2, SExpr.evalF geDefs F c B)
+                            :: (p3, SExpr.evalF geDefs F c C)
+                            :: (p4, SExpr.evalF geDefs F c D) :: c.vars } bd := by
+  conv_lhs => rw [SExpr.evalF]
+  rw [hlk]; rfl
+
+noncomputable def geCtxQ (dim dv Wv base tOff : Nat) (tb : Nat → Nat) : Ctx :=
+  { ctxOf geTopReq dim [("d", dv), ("W", Wv), ("base", base), ("tOff", tOff)] with
+    arrs := [("T", fun j => ((tb j : ℕ) : ℂ))] }
+
+theorem geCtxQ_vars (dim dv Wv base tOff : Nat) (tb : Nat → Nat) :
+    (geCtxQ dim dv Wv base tOff tb).vars =
+      [("dim", ((dim : ℕ) : ℂ)), ("d", ((dv : ℕ) : ℂ)), ("W", ((Wv : ℕ) : ℂ)),
+       ("base", ((base : ℕ) : ℂ)), ("tOff", ((tOff : ℕ) : ℂ))] := rfl
+
+theorem lookQ_d (dim dv Wv base tOff : Nat) (tb : Nat → Nat) :
+    (geCtxQ dim dv Wv base tOff tb).lookupVar "d" = ((dv : ℕ) : ℂ) := by
+  simp [Ctx.lookupVar, geCtxQ_vars]
+
+theorem lookQ_W (dim dv Wv base tOff : Nat) (tb : Nat → Nat) :
+    (geCtxQ dim dv Wv base tOff tb).lookupVar "W" = ((Wv : ℕ) : ℂ) := by
+  simp [Ctx.lookupVar, geCtxQ_vars]
+
+theorem lookQ_base (dim dv Wv base tOff : Nat) (tb : Nat → Nat) :
+    (geCtxQ dim dv Wv base tOff tb).lookupVar "base" = ((base : ℕ) : ℂ) := by
+  simp [Ctx.lookupVar, geCtxQ_vars]
+
+theorem lookQ_tOff (dim dv Wv base tOff : Nat) (tb : Nat → Nat) :
+    (geCtxQ dim dv Wv base tOff tb).lookupVar "tOff" = ((tOff : ℕ) : ℂ) := by
+  simp [Ctx.lookupVar, geCtxQ_vars]
+
+theorem geCtxQ_lookupT (dim dv Wv base tOff : Nat) (tb : Nat → Nat) (j : Nat) :
+    (geCtxQ dim dv Wv base tOff tb).lookupArr "T" j = ((tb j : ℕ) : ℂ) := by
+  simp [Ctx.lookupArr, geCtxQ]
+
+theorem toffQROM_lookup :
+    geDefs.find? (fun p => p.1 == "toffQROM")
+      = some ("toffQROM",
+              { params := ["d"], body := SExpr.sub (.pow (.lit 2) (.var "d")) (.lit 1) }) := rfl
+
+theorem measQROM_lookup :
+    geDefs.find? (fun p => p.1 == "measQROM")
+      = some ("measQROM",
+              { params := ["d"], body := SExpr.sub (.pow (.lit 2) (.var "d")) (.lit 1) }) := rfl
+
+theorem cliffQROM_lookup :
+    geDefs.find? (fun p => p.1 == "cliffQROM")
+      = some ("cliffQROM",
+              { params := ["d", "W", "base", "tOff"],
+                body := SExpr.add
+                  (.mul (.lit 7) (.sub (.pow (.lit 2) (.var "d")) (.lit 1)))
+                  (.sum "a" (.pow (.lit 2) (.var "d"))
+                    (.sum "j" (.var "W")
+                      (.app "bit"
+                        [.idx "T" (.add (.add (.var "tOff") (.var "base")) (.var "a")),
+                         .var "j"]))) }) := rfl
+
+theorem unaryQROMSegCoh_resource_is_the_parse :
+    geQROMReq.resource =
+      [ (ResKey.toffoli, .app "toffQROM" [.var "d"])
+      , (ResKey.t, .mul (.lit 7) (.app "toffQROM" [.var "d"]))
+      , (ResKey.clifford,
+         .app "cliffQROM" [.var "d", .var "W", .var "base", .var "tOff"])
+      , (ResKey.rot, .lit 0)
+      , (ResKey.meas, .app "measQROM" [.var "d"]) ] := rfl
+
+theorem toffQROM_value (dim dv Wv base tOff : Nat) (tb : Nat → Nat) :
+    SExpr.evalF geDefs 64 (geCtxQ dim dv Wv base tOff tb) (SExpr.app "toffQROM" [.var "d"])
+      = (((2 ^ dv - 1 : Nat)) : ℂ) := by
+  rw [show (64 : Nat) = 63 + 1 from rfl,
+      evalF_app1_unfold "toffQROM" "d" _ toffQROM_lookup 63
+        (geCtxQ dim dv Wv base tOff tb) (.var "d")]
+  rw [evalF_var_any, lookQ_d]
+  set c1 : Ctx := { geCtxQ dim dv Wv base tOff tb with
+    vars := ("d", ((dv : Nat) : ℂ)) :: (geCtxQ dim dv Wv base tOff tb).vars } with hc1
+  have l1 : c1.lookupVar "d" = ((dv : Nat) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  exact evalF_sub_nat geDefs 63 c1 _ _ (2 ^ dv) 1 Nat.one_le_two_pow
+    (evalF_pow_two_var geDefs 63 c1 "d" dv l1) (evalF_lit_any geDefs 63 c1 1)
+
+theorem measQROM_value (dim dv Wv base tOff : Nat) (tb : Nat → Nat) :
+    SExpr.evalF geDefs 64 (geCtxQ dim dv Wv base tOff tb) (SExpr.app "measQROM" [.var "d"])
+      = (((2 ^ dv - 1 : Nat)) : ℂ) := by
+  rw [show (64 : Nat) = 63 + 1 from rfl,
+      evalF_app1_unfold "measQROM" "d" _ measQROM_lookup 63
+        (geCtxQ dim dv Wv base tOff tb) (.var "d")]
+  rw [evalF_var_any, lookQ_d]
+  set c1 : Ctx := { geCtxQ dim dv Wv base tOff tb with
+    vars := ("d", ((dv : Nat) : ℂ)) :: (geCtxQ dim dv Wv base tOff tb).vars } with hc1
+  have l1 : c1.lookupVar "d" = ((dv : Nat) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  exact evalF_sub_nat geDefs 63 c1 _ _ (2 ^ dv) 1 Nat.one_le_two_pow
+    (evalF_pow_two_var geDefs 63 c1 "d" dv l1) (evalF_lit_any geDefs 63 c1 1)
+
+set_option maxHeartbeats 1000000 in
+/-- ★★★★★ **THE ARRAY-Σ, TWO LEVELS DEEP, OVER A `T` READ.**  Same recipe as §13's `czMasked_value`;
+the extra `.app` level and the three-term index `tOff + base + a` are the only differences. -/
+theorem cliffQROM_value (dim dv Wv base tOff : Nat) (tb : Nat → Nat) :
+    SExpr.evalF geDefs 64 (geCtxQ dim dv Wv base tOff tb)
+        (SExpr.app "cliffQROM" [.var "d", .var "W", .var "base", .var "tOff"])
+      = ((7 * (2 ^ dv - 1) + qromLeafSum Wv tOff tb base dv : Nat) : ℂ) := by
+  rw [show (64 : Nat) = 63 + 1 from rfl,
+      evalF_app4_unfold "cliffQROM" "d" "W" "base" "tOff" _ cliffQROM_lookup 63
+        (geCtxQ dim dv Wv base tOff tb) (.var "d") (.var "W") (.var "base") (.var "tOff")]
+  rw [evalF_var_any, evalF_var_any, evalF_var_any, evalF_var_any,
+      lookQ_d, lookQ_W, lookQ_base, lookQ_tOff]
+  set c1 : Ctx := { geCtxQ dim dv Wv base tOff tb with
+    vars := ("d", ((dv : Nat) : ℂ)) :: ("W", ((Wv : Nat) : ℂ)) :: ("base", ((base : Nat) : ℂ))
+              :: ("tOff", ((tOff : Nat) : ℂ)) :: (geCtxQ dim dv Wv base tOff tb).vars } with hc1
+  have l1 : c1.lookupVar "d" = ((dv : Nat) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have l2 : c1.lookupVar "W" = ((Wv : Nat) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have l3 : c1.lookupVar "base" = ((base : Nat) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have l4 : c1.lookupVar "tOff" = ((tOff : Nat) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have larr : ∀ j, c1.lookupArr "T" j = ((tb j : ℕ) : ℂ) := by
+    intro j; rw [hc1]; exact geCtxQ_lookupT dim dv Wv base tOff tb j
+  have hleft : SExpr.evalF geDefs 63 c1 (.mul (.lit 7) (.sub (.pow (.lit 2) (.var "d")) (.lit 1)))
+      = ((7 * (2 ^ dv - 1) : Nat) : ℂ) :=
+    evalF_mul_nat geDefs 63 c1 _ _ 7 (2 ^ dv - 1) (evalF_lit_any geDefs 63 c1 7)
+      (evalF_sub_nat geDefs 63 c1 _ _ (2 ^ dv) 1 Nat.one_le_two_pow
+        (evalF_pow_two_var geDefs 63 c1 "d" dv l1) (evalF_lit_any geDefs 63 c1 1))
+  have hright : SExpr.evalF geDefs 63 c1
+      (.sum "a" (.pow (.lit 2) (.var "d"))
+        (.sum "j" (.var "W")
+          (.app "bit" [.idx "T" (.add (.add (.var "tOff") (.var "base")) (.var "a")), .var "j"])))
+      = ((qromLeafSum Wv tOff tb base dv : Nat) : ℂ) := by
+    refine (evalF_sum_nat geDefs 63 c1 "a" (.pow (.lit 2) (.var "d")) _ (2 ^ dv)
+        (fun a => popW Wv (tb (tOff + base + a))) ?_ ?_).trans ?_
+    · rw [evalF_pow_two_var geDefs 63 c1 "d" dv l1]
+      simp only [toN, toI_natCast, Int.toNat_natCast]
+    · intro a _
+      set c2 : Ctx := c1.withVar "a" ((a : ℕ) : ℂ) with hc2
+      have m2 : c2.lookupVar "W" = ((Wv : Nat) : ℂ) := by
+        have h : c2.lookupVar "W" = c1.lookupVar "W" := by
+          rw [hc2]; simp [Ctx.withVar, Ctx.lookupVar]
+        rw [h, l2]
+      have m3 : c2.lookupVar "base" = ((base : Nat) : ℂ) := by
+        have h : c2.lookupVar "base" = c1.lookupVar "base" := by
+          rw [hc2]; simp [Ctx.withVar, Ctx.lookupVar]
+        rw [h, l3]
+      have m4 : c2.lookupVar "tOff" = ((tOff : Nat) : ℂ) := by
+        have h : c2.lookupVar "tOff" = c1.lookupVar "tOff" := by
+          rw [hc2]; simp [Ctx.withVar, Ctx.lookupVar]
+        rw [h, l4]
+      have ma : c2.lookupVar "a" = ((a : ℕ) : ℂ) := by
+        rw [hc2]; simp [Ctx.withVar, Ctx.lookupVar]
+      have marr : ∀ i, c2.lookupArr "T" i = ((tb i : ℕ) : ℂ) := by
+        intro i; rw [hc2]; show c1.lookupArr "T" i = _; exact larr i
+      refine (evalF_sum_nat geDefs 63 c2 "j" (.var "W") _ Wv
+          (fun j => if (tb (tOff + base + a)).testBit j then 1 else 0) ?_ ?_).trans ?_
+      · rw [evalF_var_any, m2]
+        simp only [toN, toI_natCast, Int.toNat_natCast]
+      · intro i _
+        set c3 : Ctx := c2.withVar "j" ((i : ℕ) : ℂ) with hc3
+        have n3 : c3.lookupVar "j" = ((i : ℕ) : ℂ) := by
+          rw [hc3]; simp [Ctx.withVar, Ctx.lookupVar]
+        have nT : c3.lookupVar "tOff" = ((tOff : Nat) : ℂ) := by
+          have h : c3.lookupVar "tOff" = c2.lookupVar "tOff" := by
+            rw [hc3]; simp [Ctx.withVar, Ctx.lookupVar]
+          rw [h, m4]
+        have nB : c3.lookupVar "base" = ((base : Nat) : ℂ) := by
+          have h : c3.lookupVar "base" = c2.lookupVar "base" := by
+            rw [hc3]; simp [Ctx.withVar, Ctx.lookupVar]
+          rw [h, m3]
+        have nA : c3.lookupVar "a" = ((a : ℕ) : ℂ) := by
+          have h : c3.lookupVar "a" = c2.lookupVar "a" := by
+            rw [hc3]; simp [Ctx.withVar, Ctx.lookupVar]
+          rw [h, ma]
+        have narr : ∀ u, c3.lookupArr "T" u = ((tb u : ℕ) : ℂ) := by
+          intro u; rw [hc3]; show c2.lookupArr "T" u = _; exact marr u
+        refine evalF_bit_call 62 c3 _ _ (tb (tOff + base + a)) i ?_ ?_
+        · rw [evalF_idx_any]
+          have hidx : SExpr.evalF geDefs 62 c3 (.add (.add (.var "tOff") (.var "base")) (.var "a"))
+              = ((tOff + base + a : ℕ) : ℂ) :=
+            evalF_add_nat geDefs 62 c3 _ _ (tOff + base) a
+              (evalF_add_nat geDefs 62 c3 _ _ tOff base
+                (by rw [evalF_var_any]; exact nT) (by rw [evalF_var_any]; exact nB))
+              (by rw [evalF_var_any]; exact nA)
+          rw [hidx]
+          simp only [toN, toI_natCast, Int.toNat_natCast]
+          exact narr (tOff + base + a)
+        · rw [evalF_var_any]; exact n3
+      · rw [list_map_sum_range]; rfl
+    · rw [list_map_sum_range]; rfl
+  exact evalF_add_nat geDefs 63 c1 _ _ (7 * (2 ^ dv - 1)) (qromLeafSum Wv tOff tb base dv)
+    hleft hright
+
+/-- ★★★★ **`unaryQROMSegCoh`'s `resource` COLUMN HOLDS.**  All FIVE declared keys are among the five
+`specCostOK` constrains, so — unlike `gRunwayAdd` — nothing here reads as `True`. -/
+theorem unaryQROMSegCoh_R_count_parsed (dim dv Wv base tOff : Nat) (tb : Nat → Nat) :
+    specCostOK geQROMReq geDefs 64 (geCtxQ dim dv Wv base tOff tb)
+      (qromCost Wv tOff tb base dv) := by
+  intro key val hmem
+  rw [unaryQROMSegCoh_resource_is_the_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
+  · exact toI_of_natCast_eq (m := 2 ^ dv - 1) (toffQROM_value dim dv Wv base tOff tb)
+  · refine toI_of_natCast_eq (m := 7 * (2 ^ dv - 1)) ?_
+    rw [evalF_mul', evalF_lit', toffQROM_value dim dv Wv base tOff tb]
+    show _ = ((7 * (2 ^ dv - 1) : Nat) : ℂ)
+    push_cast; ring
+  · exact toI_of_natCast_eq (m := 7 * (2 ^ dv - 1) + qromLeafSum Wv tOff tb base dv)
+      (cliffQROM_value dim dv Wv base tOff tb)
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 2 ^ dv - 1) (measQROM_value dim dv Wv base tOff tb)
+
+/-! ### §15b ★★★★★★ THE COLUMN, WELDED -/
+
+/-- ★★★★★★ **`unaryQROMSegCoh`'s COLUMN, AT EVERY RECURSION DEPTH.**  ⚠ The fuel is `off + 6·d + 14`,
+not a numeral: a recursive unit's elaboration cost is a FUNCTION of its depth and the `SpecCost`
+statement says so. -/
+theorem unaryQROMSegCoh_R_count_parsed_holds (dim dv Wv base tOff : Nat) (tb : Nat → Nat)
+    (env : VarEnv) (off : Nat)
+    (dE WE addrE ancE pbE psE slE ssE ctE basE offE cbE : GExpr)
+    (m : MapExpr) (hm : m.isId = true)
+    (hd : dE.eval env [("T", tb)] = dv) (hW : WE.eval env [("T", tb)] = Wv)
+    (hb : basE.eval env [("T", tb)] = base) (ho : offE.eval env [("T", tb)] = tOff) :
+    SpecCost env [("T", tb)]
+      (elabAt geGadgets [("T", tb)] (off + 6 * dv + 14) env
+        (Circ.call "unaryQROMSegCoh"
+          [dE, WE, addrE, ancE, pbE, psE, slE, ssE, ctE, basE, offE, cbE] m))
+      geQROMReq geDefs 64 (geCtxQ dim dv Wv base tOff tb) :=
+  Meaning.SpecCost.intro
+    (unaryQROM_elab_cost tb rfl Wv dv base tOff off env env
+      dE WE addrE ancE pbE psE slE ssE ctE basE offE cbE m hm hd hW hb ho)
+    (unaryQROMSegCoh_R_count_parsed dim dv Wv base tOff tb)
+
+/-! ### §15c ⚠ ANTI-VACUITY AND THE NEGATIVE CONTROLS
+
+★ The witness table is `fun j => (7·j + 3) % 8`, which is NOT bit-symmetric — so the
+`W − 1 − j` / `j` reconciliation of §15's leaf is doing work rather than holding by accident. -/
+
+/-- A depth-2 QROM over a 3-bit window at table offset 5: `{ t := 21, toff := 3, cliff := 28,
+meas := 3 }`, computed by the elaborator off the artifact. -/
+theorem unaryQROMSegCoh_circuit_costs_three_toffoli :
+    Circ.cost? [] [("T", fun j => (7 * j + 3) % 8)]
+      (elabAt geGadgets [("T", fun j => (7 * j + 3) % 8)] 40 []
+        (Circ.call "unaryQROMSegCoh"
+          [.lit 2, .lit 3, .lit 0, .lit 4, .lit 20, .lit 1, .lit 2, .lit 3, .lit 30, .lit 5,
+           .lit 0, .lit 0] MapExpr.idM))
+      = some { t := 21, toff := 3, cliff := 28, meas := 3 } := rfl
+
+theorem unaryQROMSegCoh_column_is_satisfiable :
+    SpecCost [] [("T", fun j => (7 * j + 3) % 8)]
+      (elabAt geGadgets [("T", fun j => (7 * j + 3) % 8)] (0 + 6 * 2 + 14) []
+        (Circ.call "unaryQROMSegCoh"
+          [.lit 2, .lit 3, .lit 0, .lit 4, .lit 20, .lit 1, .lit 2, .lit 3, .lit 30, .lit 5,
+           .lit 0, .lit 0] MapExpr.idM))
+      geQROMReq geDefs 64 (geCtxQ 64 2 3 5 0 (fun j => (7 * j + 3) % 8)) :=
+  unaryQROMSegCoh_R_count_parsed_holds 64 2 3 5 0 (fun j => (7 * j + 3) % 8) [] 0
+    (.lit 2) (.lit 3) (.lit 0) (.lit 4) (.lit 20) (.lit 1) (.lit 2) (.lit 3) (.lit 30) (.lit 5)
+    (.lit 0) (.lit 0) MapExpr.idM rfl rfl rfl rfl rfl
+
+/-- ⚠⚠ **AT ZERO FUEL THE CALL SURVIVES AND `Circ.cost?` REFUSES.**  This is what makes the `∃`
+inside `SpecCost` load-bearing on THIS unit's own subject term. -/
+theorem unaryQROMSegCoh_unelaborated_call_refuses_to_price (env : VarEnv) :
+    Circ.cost? env [("T", fun j => (7 * j + 3) % 8)]
+      (elabAt geGadgets [("T", fun j => (7 * j + 3) % 8)] 0 env
+        (Circ.call "unaryQROMSegCoh"
+          [.lit 2, .lit 3, .lit 0, .lit 4, .lit 20, .lit 1, .lit 2, .lit 3, .lit 30, .lit 5,
+           .lit 0, .lit 0] MapExpr.idM))
+      = none := rfl
+
+/-- ⚠⚠ **A TABLE-BLIND COST IS REFUTED BY THIS VERY COLUMN.**  Had `geCtxQ` been `ctxOf` alone, the
+`Σ` would have read every `T[…]` as `0` and the `clifford` key would have come out
+`7·(2^d − 1)` — which this says is FALSE whenever the table has a set bit in the window. -/
+theorem unaryQROMSegCoh_refutes_a_table_blind_cost (dim dv Wv base tOff : Nat) (tb : Nat → Nat)
+    (hnz : qromLeafSum Wv tOff tb base dv ≠ 0) :
+    ¬ specCostOK geQROMReq geDefs 64 (geCtxQ dim dv Wv base tOff tb)
+        { qromCost Wv tOff tb base dv with cliff := 7 * (2 ^ dv - 1) } := by
+  intro h
+  have hgood := unaryQROMSegCoh_R_count_parsed dim dv Wv base tOff tb
+  have hmem : (ResKey.clifford,
+      (SExpr.app "cliffQROM" [.var "d", .var "W", .var "base", .var "tOff"]))
+        ∈ geQROMReq.resource := by
+    rw [unaryQROMSegCoh_resource_is_the_parse]; simp
+  have h1 := h _ _ hmem
+  have h2 := hgood _ _ hmem
+  dsimp only at h1 h2
+  rw [← h1] at h2
+  simp only [qromCost] at h2
+  omega
+
+-- §15a/b/c — the recursive column, spec half and weld (2026-08-25)
+#print axioms evalF_app4_unfold
+#print axioms toffQROM_value
+#print axioms measQROM_value
+#print axioms cliffQROM_value
+#print axioms unaryQROMSegCoh_resource_is_the_parse
+#print axioms unaryQROMSegCoh_R_count_parsed
+#print axioms unaryQROMSegCoh_R_count_parsed_holds
+#print axioms unaryQROMSegCoh_column_is_satisfiable
+#print axioms unaryQROMSegCoh_circuit_costs_three_toffoli
+#print axioms unaryQROMSegCoh_unelaborated_call_refuses_to_price
+#print axioms unaryQROMSegCoh_refutes_a_table_blind_cost
 
 end FormalRV.Audit.GidneyEkera2021.ResourceProof
