@@ -26,8 +26,8 @@
 
 params  j
 arrays  tSynth, synthAnc, synthBits
-witness j=2, tSynth=[0,0,1,1,2,3], synthAnc=[0,0,1,1,2,3], synthBits=[0,0,2,2,4,6]
-witness j=4, tSynth=[0,0,1,1,2,3], synthAnc=[0,0,1,1,2,3], synthBits=[0,0,2,2,4,6]
+witness j=2, tSynth=[0,0,1,1,2,3], synthAnc=[0,0,1,1,2,3], synthBits=[0,0,8,8,16,24]
+witness j=4, tSynth=[0,0,1,1,2,3], synthAnc=[0,0,1,1,2,3], synthBits=[0,0,8,8,16,24]
 
 codes:
   Surface [[9,1,3]]

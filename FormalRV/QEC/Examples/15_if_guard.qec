@@ -30,7 +30,7 @@ gadget seam(a, b, abase, cbase, Surface[2*n] P):
   extract T[0][0] rounds=3 -> c[cbase, cbase+48)
   decode  rounds=3         c[cbase, cbase+48)
 
-program[q: 2*n, c: 48*n, anc: 5*n] (Surface[2*n] P):
+program[q: 2*n, c: 48*(n-1), anc: 5*(n-1)] (Surface[2*n] P):
   for 0 <= i < n:
     if i < n-1:
       seam(i, n+i, 5*i, 48*i, P)

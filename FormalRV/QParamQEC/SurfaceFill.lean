@@ -160,7 +160,11 @@ def fill (D : QecDecl) (A : Appetite) : St → QECProg → QECProg × St
                          match D.families.head? with
                          | some fam => fam.code.n
                          | none => 0)).foldl (· + ·) 0
-          (.stmt (.mergeOp t (some ⟨ty, nm, dataN, 1, st.anc⟩)),
+          -- ★★ `k` IS `operands − 1`, NOT 1.  Merging `m` patches and measuring ONE joint
+          --   operator raises the stabilizer rank by exactly one, so the merged block holds one
+          --   FEWER logical than the union.  Declaring 1 was right only for two-patch merges and
+          --   silently wrong for `merged3`/`merged4` — and nothing checked it until `obMergedK`.
+          (.stmt (.mergeOp t (some ⟨ty, nm, dataN, k - 1, st.anc⟩)),
            { st with seam := some (ty, nm, ck, t), n := st.n + 1 })
       -- ★ INSIDE A SEAM: the address is the block the merge bound.
       | .extract r none =>
@@ -260,12 +264,13 @@ def addRegArg (base : IdxExpr) : QECProg → QECProg
   | .call nm args => .call nm (args ++ [base])
 
 /-- The distinct merged types a program binds — what the emitter must put in `codes:`. -/
-def mergedTypes (D : QecDecl) : QECProg → List (String × Nat)
+def mergedTypes (D : QecDecl) : QECProg → List (String × Nat × Nat)
   | .skip => []
   | .stmt (.mergeOp t _) =>
       let k := t.length
       [(mergedTyName k,
-        (t.map (fun _ => match D.families.head? with | some f => f.code.n | none => 0)).foldl (· + ·) 0)]
+        (t.map (fun _ => match D.families.head? with | some f => f.code.n | none => 0)).foldl (· + ·) 0,
+        k - 1)]
   | .stmt _ => []
   | .seq a b => mergedTypes D a ++ mergedTypes D b
   | .forRange _ _ _ b => mergedTypes D b

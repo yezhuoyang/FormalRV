@@ -748,6 +748,35 @@ def obMergedN (ln : Nat) (bs : List (String × IdxExpr × IdxExpr)) (n : Nat) (a
           some s!"merged block declared n = {n} but its operands hold {dataSum} data qubits — a merge preserves data"
         else none }
 
+/-- **★★ THE MERGED BLOCK'S `k` — CHECKED, not just declared.**
+
+`obMergedN` holds the declared `n` to the operands' data qubits, and NOTHING held `k` to anything:
+`mergedTy` returns it and `parseDeclaredParams` never verified it, so every merged type in the
+corpus could have claimed any `k` at all.  The emitter claimed **1** for all of them, including
+`merged3` and `merged4`.
+
+The rule, from the deformation argument: merging patches and measuring ONE joint operator raises the
+stabilizer rank by exactly one, so the merged block holds one FEWER logical qubit than the disjoint
+union of its operands — `Σ k − 1` over the DISTINCT patches touched.
+
+⚠ `groundPatches` DEDUPES, and that is load-bearing here: `05_merge_two_logicals_one_block.qec`
+merges two logicals of ONE block, so the operand set is a single patch and the sum is that block's
+`k`, not twice it. -/
+def obMergedK (ln : Nat) (bs : List (String × IdxExpr × IdxExpr)) (k : Nat) (as : List AddrE) :
+    Oblig :=
+  { line := ln, binders := bs,
+    test := fun _ D aenv env =>
+      let ps := groundPatches aenv env as
+      let ks := ps.filterMap (fun q => (D.find? q.1).map BlockFamily.k)
+      if ks.length != ps.length then
+        some "a merged operand names a family the `codes:` section does not declare"
+      else
+        let tot := ks.foldl (· + ·) 0
+        if tot == 0 then none        -- nothing to say about a block with no logicals
+        else if k != tot - 1 then
+          some s!"merged block declared k = {k} but its operands hold {tot} logical qubits, and a merge measuring ONE product leaves {tot - 1} — the deformation raises the stabilizer rank by one"
+        else none }
+
 /-- A seam that is open at a given point in the text: its name and every address it merged.
 ⚠ Kept SYMBOLICALLY, because its check count is `Σ` over distinct PATCHES and which patches those
 are depends on the loop variables — i.e. on the witness point. -/
@@ -1242,7 +1271,8 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
                        merges := st.merges ++ [⟨nmS.trim, addrs⟩],
                        obs := st.obs ++ [obRange ln st.binders "anc" ar,
                                          obCovered ln st.binders st.live "`merge`" ar,
-                                         obMergedN ln st.binders dp.2.1 addrs]
+                                         obMergedN ln st.binders dp.2.1 addrs,
+                                      obMergedK ln st.binders dp.2.2 addrs]
                                ++ addrs.map (fun a => obAddr ln st.binders "`merge`" a) })
           | _, _, _ => .error s!"line {ln}: expected `<Type> T = merge <factors> with anc[lo,hi)`"
         | _ => .error s!"line {ln}: expected `<Type> <name> = merge …`"
@@ -1461,7 +1491,8 @@ def readBlockAt : Nat → Nat → ReadCtx → RState → Lines → List QECProg 
                         merges := st.merges ++ [⟨nmS.trim, addrs⟩],
                         obs := st.obs ++ [obRange ln st.binders "anc" ar,
                                           obCovered ln st.binders st.live "`when … merge`" ar,
-                                          obMergedN ln st.binders dp.2.1 addrs]
+                                          obMergedN ln st.binders dp.2.1 addrs,
+                                      obMergedK ln st.binders dp.2.2 addrs]
                                 ++ addrs.map (fun a => obAddr ln st.binders "`when … merge`" a) }
                     match readBlockAt f cInd C st0 rest [] with
                     | .error e => .error e
@@ -1500,7 +1531,8 @@ def readBlockAt : Nat → Nat → ReadCtx → RState → Lines → List QECProg 
                     merges := st.merges ++ [⟨nmS.trim, addrs⟩],
                     obs := st.obs ++ [obRange ln st.binders "anc" ar,
                                       obCovered ln st.binders st.live "`mergeBatch`" ar,
-                                      obMergedN ln st.binders dp.2.1 addrs]
+                                      obMergedN ln st.binders dp.2.1 addrs,
+                                      obMergedK ln st.binders dp.2.2 addrs]
                             ++ addrs.map (fun a => obAddr ln st.binders "`mergeBatch`" a) }
                 match readBlockAt f cInd C st0 rest [] with
                 | .error e => .error e
@@ -1538,7 +1570,8 @@ def readBlockAt : Nat → Nat → ReadCtx → RState → Lines → List QECProg 
                     merges := st.merges ++ [⟨nmS.trim, addrs⟩],
                     obs := st.obs ++ [obRange ln st.binders "anc" ar,
                                       obCovered ln st.binders st.live "`merge`" ar,
-                                      obMergedN ln st.binders dp.2.1 addrs]
+                                      obMergedN ln st.binders dp.2.1 addrs,
+                                      obMergedK ln st.binders dp.2.2 addrs]
                             ++ addrs.map (fun a => obAddr ln st.binders "`merge`" a) }
                 match readBlockAt f cInd C st0 rest [] with
                 | .error e => .error e
@@ -1868,6 +1901,58 @@ def countedColumn (k : String) : Option ((String → Nat) → QECProg → Nat) :
   | "magic"    => some FormalRV.QEC.Kernel.Resource.progMagic
   | _          => none
 
+/-! ### ⚠⚠ GROUNDING THE TABLES BEFORE COUNTING
+
+`Resource.progMagic` and friends take `env : String → Nat` and evaluate every `IdxExpr` with
+`e.eval env` — no ARRAY environment.  `IdxExpr.eval` reads an unbound table as **0**, silently, so
+a program whose trip count is `tSynth[j+1]` was counted as a loop of ZERO trips: `17_ppmrot.qec`
+claims `magic: tSynth[j+1] = 1` and the columns reported **0**.
+
+★ The witness point supplies the tables; grounding them into the term before counting is what a
+witness point is FOR, and it keeps the columns' signatures untouched. -/
+
+/-- Replace every `arr` read by its value at this point. -/
+def groundArr (aenv : IdxExpr.IdxArrEnv) (env : String → Nat) : IdxExpr → IdxExpr
+  | .lit n => .lit n
+  | .var v => .var v
+  | .add a b => .add (groundArr aenv env a) (groundArr aenv env b)
+  | .sub a b => .sub (groundArr aenv env a) (groundArr aenv env b)
+  | .mul a b => .mul (groundArr aenv env a) (groundArr aenv env b)
+  | .pow a b => .pow (groundArr aenv env a) (groundArr aenv env b)
+  | .div a b => .div (groundArr aenv env a) (groundArr aenv env b)
+  | .mod a b => .mod (groundArr aenv env a) (groundArr aenv env b)
+  | .arr nm i => .lit ((IdxExpr.arr nm (groundArr aenv env i)).eval env aenv)
+
+def groundRegion (aenv : IdxExpr.IdxArrEnv) (env : String → Nat) : RegionE → RegionE
+  | .rect r c w => .rect (groundArr aenv env r) (groundArr aenv env c) (groundArr aenv env w)
+  | .cells cs => .cells (cs.map (fun c => (groundArr aenv env c.1, groundArr aenv env c.2)))
+
+def groundFac (aenv : IdxExpr.IdxArrEnv) (env : String → Nat) (f : LFactor) : LFactor :=
+  ⟨groundArr aenv env f.patch, groundArr aenv env f.logical, f.kind⟩
+
+def groundStmt (aenv : IdxExpr.IdxArrEnv) (env : String → Nat) : QECStmt → QECStmt
+  | .alloc r => .alloc (groundRegion aenv env r)
+  | .free => .free
+  | .request g => .request (groundRegion aenv env g)
+  | .release => .release
+  | .mergeOp t b => .mergeOp (t.map (groundFac aenv env)) b
+  | .condMerge sel a b =>
+      .condMerge (sel.map (groundArr aenv env)) (a.map (groundFac aenv env)) (b.map (groundFac aenv env))
+  | .mergeBatch ts => .mergeBatch (ts.map (fun t => t.map (groundFac aenv env)))
+  | .extract r st => .extract (groundArr aenv env r) st
+  | .split st => .split st
+  | .decode r sr => .decode (groundArr aenv env r) sr
+  | .magic k c d => .magic k (groundArr aenv env c) d
+
+/-- The program with every table read replaced by its value at this point. -/
+def groundProg (aenv : IdxExpr.IdxArrEnv) (env : String → Nat) : QECProg → QECProg
+  | .skip => .skip
+  | .stmt s => .stmt (groundStmt aenv env s)
+  | .seq a b => .seq (groundProg aenv env a) (groundProg aenv env b)
+  | .forRange v lo hi b =>
+      .forRange v (groundArr aenv env lo) (groundArr aenv env hi) (groundProg aenv env b)
+  | .call nm args => .call nm (args.map (groundArr aenv env))
+
 /-- Check every claimed key against its column, at every point.
 
 ⚠⚠ **`prog` MUST BE RESOLVED.**  Every column charges a `.call` zero (`QECProg.hasCall` says why),
@@ -1888,7 +1973,8 @@ merges, extracts, decodes, allocs, magic.  A key nothing counts is a claim nothi
             | some col =>
                 firstSome (fun (p : WPoint) =>
                   let want := kv.2.eval p.env p.aenv
-                  let got  := col p.env prog
+                  -- ★ ground the tables INTO the term, then count.  See the note above.
+                  let got  := col p.env (groundProg p.aenv p.env prog)
                   if want == got then none
                   else some s!"`resource` claims {kv.1}: {kv.2.pretty} = {want}, but the program \
 performs {got} at witness `{p.pretty}`")

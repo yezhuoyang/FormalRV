@@ -676,7 +676,10 @@ to hang under it. -/
 def renderFile (f : QecFile) : String :=
   let hdr :=
     (if f.params.isEmpty then [] else ["params  " ++ String.intercalate ", " f.params])
-      ++ f.points.map witnessLine
+      -- ⚠ AN EMPTY POINT PRINTS NOTHING.  A parameterless file has ONE point — the empty one —
+      --   and `witness ` with no bindings is a line the reader refuses ("binds nothing — an EMPTY
+      --   point checks nothing").  The file was refusing its own re-render.
+      ++ (f.points.filter (fun pt => !pt.isEmpty)).map witnessLine
   let hdr := if hdr.isEmpty then [] else hdr ++ [""]
   let codes :=
     if f.decl.families.isEmpty then []
@@ -708,7 +711,10 @@ def renderLibrary (f : QecFile)
     (gs : List (String × List String × QECProg × List File.RegDecl)) : String :=
   let hdr :=
     (if f.params.isEmpty then [] else ["params  " ++ String.intercalate ", " f.params])
-      ++ f.points.map witnessLine
+      -- ⚠ AN EMPTY POINT PRINTS NOTHING.  A parameterless file has ONE point — the empty one —
+      --   and `witness ` with no bindings is a line the reader refuses ("binds nothing — an EMPTY
+      --   point checks nothing").  The file was refusing its own re-render.
+      ++ (f.points.filter (fun pt => !pt.isEmpty)).map witnessLine
   let hdr := if hdr.isEmpty then [] else hdr ++ [""]
   let codes :=
     if f.decl.families.isEmpty then []
