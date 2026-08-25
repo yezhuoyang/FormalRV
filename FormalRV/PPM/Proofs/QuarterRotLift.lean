@@ -512,6 +512,49 @@ theorem pair_pos_I_is_Sdag :
 #print axioms pair_neg_I_is_S
 #print axioms pair_pos_I_is_Sdag
 
+
+/-! ## §13 ★★★★★★ **THE BRANCH IDENTITY AT GENERAL WIRES — the assembly, done**
+
+★★ EVERY INGREDIENT LIFTS, SO THE IDENTITY DOES.  The joint axis is `Z_Q·Z_A`, a product of two
+ONE-wire pads; the ancilla operators are one-wire; `§12`'s scalar is a one-wire fact.  So the
+two-wire statement is `pad_u_disjoint_comm` (to move `Z_Q` out) plus `pad_u_mul_pad_u` (to fuse the
+ancilla factors) plus §12 lifted by `pad_u` — and NOTHING is stated at `dim = 2`.
+
+★ THIS IS WHAT `⊗ᵥ` WAS COSTING.  §9's discharge is pinned to `dim = 2` purely because it names the
+state as a tensor.  Describing the ancilla by its INVARIANT instead (§10) removes the pin, and §13
+is the same content with the wire indices as PARAMETERS. -/
+
+theorem padX_z_padY (dim Q A : Nat) (hQ : Q < dim) (hA : A < dim) (hQA : Q ≠ A) (b : Bool) :
+    pad_u dim A (projXb b) * (pad_u dim Q σz * pad_u dim A σz) * pad_u dim A projYplus
+      = (if b then I else -I) • (pad_u dim Q σz * pad_u dim A (projXb b * projYplus)) := by
+  have hcomm : pad_u dim A (projXb b) * pad_u dim Q σz
+      = pad_u dim Q σz * pad_u dim A (projXb b) :=
+    pad_u_disjoint_comm dim A Q _ σz hA hQ (Ne.symm hQA)
+  calc pad_u dim A (projXb b) * (pad_u dim Q σz * pad_u dim A σz) * pad_u dim A projYplus
+      = (pad_u dim A (projXb b) * pad_u dim Q σz)
+          * (pad_u dim A σz * pad_u dim A projYplus) := by
+        simp only [Matrix.mul_assoc]
+    _ = pad_u dim Q σz
+          * (pad_u dim A (projXb b) * (pad_u dim A σz * pad_u dim A projYplus)) := by
+        rw [hcomm]; simp only [Matrix.mul_assoc]
+    _ = pad_u dim Q σz * pad_u dim A (projXb b * σz * projYplus) := by
+        rw [pad_u_mul_pad_u, pad_u_mul_pad_u, Matrix.mul_assoc]
+    _ = pad_u dim Q σz * pad_u dim A ((if b then I else -I) • (projXb b * projYplus)) := by
+        rw [projX_z_projY]
+    _ = (if b then I else -I) • (pad_u dim Q σz * pad_u dim A (projXb b * projYplus)) := by
+        rw [pad_u_smul, Matrix.mul_smul]
+
+/-- ⚠⚠ **ANTI-VACUITY FOR §13: the scalar is NOT `1`, and the two branches DIFFER.**  Without this
+§13 could be read as "the `Z_A` factor does nothing", which is the reading that would lose the
+`±i` distinction §12's header warns about. -/
+theorem branch_scalars_differ : (I : ℂ) ≠ -I := by
+  intro h
+  have : (2 : ℂ) * I = 0 := by linear_combination h
+  simp [Complex.ext_iff] at this
+
+#print axioms padX_z_padY
+#print axioms branch_scalars_differ
+
 /-- ⚠⚠ **ANTI-VACUITY: the two axes are DIFFERENT operators.**  Without this, §2 could be four
 equations about one projector wearing two names, and §3 would collapse.  `Z⊗Z` and `I⊗X` disagree
 already at entry `(0,1)`: the first is diagonal, the second is not. -/
