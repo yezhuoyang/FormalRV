@@ -64,6 +64,7 @@ prog_env geGadgets from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog"
 qparmspec_defs geDefs from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog"
 
 qparmspec_def geHoldCtrlReq from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog" for "holdCtrl"
+qparmspec_def geHadReq from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog" for "hadamards"
 
 /-- ★ The shape of the file, pinned, so a drifting `.prog` moves this line rather than leaving the
 constants above silently rebound.  ⚠ Same number `ResourceProof.lean` pins — deliberately, so the
@@ -741,5 +742,113 @@ theorem holdCtrl_is_satisfiable :
           [] 4 [] 0 = some C
       ∧ specTriple geHoldCtrlReq geDefs 0 (ctxOf geHoldCtrlReq 4 [("ctrl", 3)]) 4 C :=
   holdCtrl_spec_is_about_the_parsed_call 0 4 3 (by omega) [] []
+
+/-! ## §3 ★★★★★★ `hadamards` — THE FIRST **Σ** ROW IN THIS LANE, AND IT IS AN INSTANTIATION
+
+★★ `60_GE2021.prog`'s `hadamards` body is **the same TERM** `50_Shor.prog`'s `nparH` and
+`01_primer.prog`'s are — `Ex1.hLayer "base" "n" "i"` — checked by `rfl` below, not asserted.  So
+Rail §14d's `specTriple_of_hband` applies verbatim and this lane writes NO linear algebra: the
+`2ⁿ`-term sum, its normalisation, and `H^⊗n|0…0⟩` are all inside the driver.
+
+⚠ THE BINDER NAME IS THE ONLY DIFFERENCE.  This file's `ensures` binds `e`; Shor's binds `v`, the
+primer's `x`.  §14d is parametric in that name precisely so a third and fourth instantiation cost
+one argument rather than a third and fourth copy of the proof — the
+`composed-columns-were-about-hand-built-circuits` mistake, avoided.
+
+⚠⚠ AND THIS IS A ROW OF A DIFFERENT KIND.  Every other row in this file is a BASIS row, closed by
+§12c's transplant over `Gate.applyNat`.  `hadamards` has no basis `ensures` at all — its
+`Assertion.asWriter` is `none` — so it lands in `specTriple`'s state-EQUALITY arm.  The two arms
+share no machinery; that is why this is filed as its own section. -/
+
+theorem geHad_binders : geHadReq.binders = [] := rfl
+
+theorem geHad_assumes : geHadReq.assumes
+    = some { ket := .w (.ketConst false
+        (.range .q (.var "base") ((SExpr.var "base").add (SExpr.var "n")))) } := rfl
+
+theorem geHad_ensures : geHadReq.ensures
+    = some { ket := (Ket.sum "e" ((SExpr.lit 2).pow (SExpr.var "n"))
+        (.smul ((SExpr.lit 1).div ((SExpr.lit 2).pow (SExpr.var "n")).sqrt)
+          (.w (.ketE (.var "e")
+            (.range .q (.var "base") ((SExpr.var "base").add (SExpr.var "n"))))))) } := rfl
+
+/-- ★★★ **THE BODY IS `Ex1.hLayer`.**  This `rfl` is what licenses reusing `hLayer_lowers`; if
+`60_GE2021.prog`'s text ever drifts from the shared H-layer shape, this line breaks first. -/
+theorem geHad_body :
+    (geGadgets.find? (fun d => d.name == "hadamards")).map GadgetDef.body
+      = some (FormalRV.QParam.Ex1.hLayer "base" "n" "i") := rfl
+
+/-- the PARSE lowers to `Ex1.hBandCom` — quoted from `hLayer_lowers`, not re-derived. -/
+theorem geHad_lower (dim base n f : Nat) :
+    Circ.toBaseCom [] dim
+        (FormalRV.QParam.elabAt geGadgets [] (f + 2) [("base", base), ("n", n)]
+          (FormalRV.QParam.Ex1.hLayer "base" "n" "i"))
+        [("base", base), ("n", n)] 0
+      = some (FormalRV.QParam.Ex1.hBandCom dim base n) :=
+  FormalRV.QParam.Ex1.hLayer_lowers geGadgets [] f dim [("base", base), ("n", n)]
+    "base" "n" "i" (by decide) base n rfl rfl
+
+/-- ★★★★★★ **`60_GE2021.prog`'s `hadamards` MEETS ITS SPEC.** -/
+theorem geHad_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim base n : Nat)
+    (hfit : base + n ≤ dim)
+    (hB : ∀ z : ℂ, SExpr.evalF de F (c.withVar "e" z) (SExpr.var "base") = (base : ℂ))
+    (hH : ∀ z : ℂ, SExpr.evalF de F (c.withVar "e" z)
+            ((SExpr.var "base").add (SExpr.var "n")) = ((base + n : Nat) : ℂ))
+    (hbnd : toN (SExpr.evalF de F c ((SExpr.lit 2).pow (SExpr.var "n"))) = 2 ^ n)
+    (hS : ∀ z : ℂ, SExpr.evalF de F (c.withVar "e" z)
+            ((SExpr.lit 1).div ((SExpr.lit 2).pow (SExpr.var "n")).sqrt)
+              = ((1 : ℂ) / (Real.sqrt ((2 : ℝ) ^ n) : ℂ))) :
+    specTriple geHadReq de F c dim (FormalRV.QParam.Ex1.hBandCom dim base n) :=
+  specTriple_of_hband geHadReq de F c dim "e" (.var "base") (.var "n") base n
+    geHad_binders geHad_assumes geHad_ensures hfit hB hH hbnd hS
+
+/-- ★★★★★★ **THE TWO HALVES MEET** — the `Com` the row is about IS what the `.prog` elaborates to. -/
+theorem geHad_spec_is_about_the_parsed_body (de : DefEnv) (F : Nat) (c : Ctx)
+    (dim base n f : Nat) (hfit : base + n ≤ dim)
+    (hB : ∀ z : ℂ, SExpr.evalF de F (c.withVar "e" z) (SExpr.var "base") = (base : ℂ))
+    (hH : ∀ z : ℂ, SExpr.evalF de F (c.withVar "e" z)
+            ((SExpr.var "base").add (SExpr.var "n")) = ((base + n : Nat) : ℂ))
+    (hbnd : toN (SExpr.evalF de F c ((SExpr.lit 2).pow (SExpr.var "n"))) = 2 ^ n)
+    (hS : ∀ z : ℂ, SExpr.evalF de F (c.withVar "e" z)
+            ((SExpr.lit 1).div ((SExpr.lit 2).pow (SExpr.var "n")).sqrt)
+              = ((1 : ℂ) / (Real.sqrt ((2 : ℝ) ^ n) : ℂ))) :
+    ∃ C : BaseCom dim,
+      Circ.toBaseCom [] dim
+          (FormalRV.QParam.elabAt geGadgets [] (f + 2) [("base", base), ("n", n)]
+            (FormalRV.QParam.Ex1.hLayer "base" "n" "i"))
+          [("base", base), ("n", n)] 0 = some C
+      ∧ specTriple geHadReq de F c dim C :=
+  ⟨_, geHad_lower dim base n f, geHad_correct de F c dim base n hfit hB hH hbnd hS⟩
+
+/-- ⚠⚠ ANTI-VACUITY at `base = 0`, `n = 1`, `dim = 1`. -/
+theorem geHad_is_satisfiable (de : DefEnv) (F : Nat) :
+    specTriple geHadReq de F
+      { vars := [("base", ((0 : Nat) : ℂ)), ("n", ((1 : Nat) : ℂ))] } 1
+      (FormalRV.QParam.Ex1.hBandCom 1 0 1) := by
+  refine geHad_correct de F _ 1 0 1 (by omega) ?_ ?_ ?_ ?_
+  · intro z
+    refine valN_var _ _ _ _ _ ?_; simp [Ctx.withVar, Ctx.lookupVar]
+  · intro z
+    refine valN_add _ _ _ _ _ 0 1 ?_ ?_ <;>
+      (refine valN_var _ _ _ _ _ ?_; simp [Ctx.withVar, Ctx.lookupVar])
+  · refine valN_toN ?_
+    refine valN_pow _ _ _ _ _ 2 1 (valN_lit _ _ _ _) ?_
+    refine valN_var _ _ _ _ _ ?_; simp [Ctx.lookupVar]
+  · intro z
+    set cc : Ctx :=
+      ({ vars := [("base", ((0 : Nat) : ℂ)), ("n", ((1 : Nat) : ℂ))] } : Ctx).withVar "e" z with hcc
+    have hp : SExpr.evalF de F cc ((SExpr.lit 2).pow (SExpr.var "n")) = ((2 ^ 1 : Nat) : ℂ) := by
+      refine valN_pow _ _ _ _ _ 2 1 (valN_lit _ _ _ _) ?_
+      refine valN_var _ _ _ _ _ ?_; rw [hcc]; simp [Ctx.withVar, Ctx.lookupVar]
+    rw [show SExpr.evalF de F cc ((SExpr.lit 1).div ((SExpr.lit 2).pow (SExpr.var "n")).sqrt)
+          = SExpr.evalF de F cc (SExpr.lit 1)
+            / SExpr.evalF de F cc ((SExpr.lit 2).pow (SExpr.var "n")).sqrt
+        from by conv_lhs => rw [SExpr.evalF]]
+    rw [valN_lit,
+        show SExpr.evalF de F cc ((SExpr.lit 2).pow (SExpr.var "n")).sqrt
+            = ((Real.sqrt (SExpr.evalF de F cc ((SExpr.lit 2).pow (SExpr.var "n"))).re : ℝ) : ℂ)
+          from by conv_lhs => rw [SExpr.evalF],
+        hp]
+    norm_num
 
 end FormalRV.Audit.GidneyEkera2021.SemanticProof

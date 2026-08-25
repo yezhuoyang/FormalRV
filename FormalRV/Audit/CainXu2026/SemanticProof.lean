@@ -82,6 +82,7 @@ qparmspec_def cxMaskReq from "FormalRV/Audit/CainXu2026/80_CainXu2026.prog" for 
 qparmspec_def cxFanoutReq from "FormalRV/Audit/CainXu2026/80_CainXu2026.prog" for "qclaFanout"
 qparmspec_def cxFanoutInvReq from "FormalRV/Audit/CainXu2026/80_CainXu2026.prog" for "qclaFanoutInv"
 qparmspec_def cxRelocAdderReq from "FormalRV/Audit/CainXu2026/80_CainXu2026.prog" for "relocAdder"
+qparmspec_def cxHadReq from "FormalRV/Audit/CainXu2026/80_CainXu2026.prog" for "hadamards"
 
 /-- ★ ANTI-DRIFT: the file's shape, pinned.  Same number `ProgramProof.lean` pins, deliberately —
 the two readers must not come to be about different files. -/
@@ -3819,5 +3820,113 @@ theorem relocAdder_is_satisfiable :
   relocAdder_spec_is_about_the_parsed_call 0 7 2 0 4 _
     (by simp [ctxOf, natEnv, Ctx.lookupVar]) (by simp [ctxOf, natEnv, Ctx.lookupVar])
     (by simp [ctxOf, natEnv, Ctx.lookupVar]) (by omega) (by omega) 0 [] []
+
+/-! ## §13 ★★★★★★ `hadamards` — THE FIRST **Σ** ROW IN THIS LANE, AND IT IS AN INSTANTIATION
+
+★★ `80_CainXu2026.prog`'s `hadamards` body is **the same TERM** `50_Shor.prog`'s `nparH` and
+`01_primer.prog`'s are — `Ex1.hLayer "base" "n" "i"` — checked by `rfl` below, not asserted.  So
+Rail §14d's `specTriple_of_hband` applies verbatim and this lane writes NO linear algebra: the
+`2ⁿ`-term sum, its normalisation, and `H^⊗n|0…0⟩` are all inside the driver.
+
+⚠ THE BINDER NAME IS THE ONLY DIFFERENCE.  This file's `ensures` binds `e`; Shor's binds `v`, the
+primer's `x`.  §14d is parametric in that name precisely so a third and fourth instantiation cost
+one argument rather than a third and fourth copy of the proof — the
+`composed-columns-were-about-hand-built-circuits` mistake, avoided.
+
+⚠⚠ AND THIS IS A ROW OF A DIFFERENT KIND.  Every other row in this file is a BASIS row, closed by
+§12c's transplant over `Gate.applyNat`.  `hadamards` has no basis `ensures` at all — its
+`Assertion.asWriter` is `none` — so it lands in `specTriple`'s state-EQUALITY arm.  The two arms
+share no machinery; that is why this is filed as its own section. -/
+
+theorem cxHad_binders : cxHadReq.binders = [] := rfl
+
+theorem cxHad_assumes : cxHadReq.assumes
+    = some { ket := .w (.ketConst false
+        (.range .q (.var "base") ((SExpr.var "base").add (SExpr.var "n")))) } := rfl
+
+theorem cxHad_ensures : cxHadReq.ensures
+    = some { ket := (Ket.sum "e" ((SExpr.lit 2).pow (SExpr.var "n"))
+        (.smul ((SExpr.lit 1).div ((SExpr.lit 2).pow (SExpr.var "n")).sqrt)
+          (.w (.ketE (.var "e")
+            (.range .q (.var "base") ((SExpr.var "base").add (SExpr.var "n"))))))) } := rfl
+
+/-- ★★★ **THE BODY IS `Ex1.hLayer`.**  This `rfl` is what licenses reusing `hLayer_lowers`; if
+`80_CainXu2026.prog`'s text ever drifts from the shared H-layer shape, this line breaks first. -/
+theorem cxHad_body :
+    (cxGadgets.find? (fun d => d.name == "hadamards")).map GadgetDef.body
+      = some (FormalRV.QParam.Ex1.hLayer "base" "n" "i") := rfl
+
+/-- the PARSE lowers to `Ex1.hBandCom` — quoted from `hLayer_lowers`, not re-derived. -/
+theorem cxHad_lower (dim base n f : Nat) :
+    Circ.toBaseCom [] dim
+        (FormalRV.QParam.elabAt cxGadgets [] (f + 2) [("base", base), ("n", n)]
+          (FormalRV.QParam.Ex1.hLayer "base" "n" "i"))
+        [("base", base), ("n", n)] 0
+      = some (FormalRV.QParam.Ex1.hBandCom dim base n) :=
+  FormalRV.QParam.Ex1.hLayer_lowers cxGadgets [] f dim [("base", base), ("n", n)]
+    "base" "n" "i" (by decide) base n rfl rfl
+
+/-- ★★★★★★ **`80_CainXu2026.prog`'s `hadamards` MEETS ITS SPEC.** -/
+theorem cxHad_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim base n : Nat)
+    (hfit : base + n ≤ dim)
+    (hB : ∀ z : ℂ, SExpr.evalF de F (c.withVar "e" z) (SExpr.var "base") = (base : ℂ))
+    (hH : ∀ z : ℂ, SExpr.evalF de F (c.withVar "e" z)
+            ((SExpr.var "base").add (SExpr.var "n")) = ((base + n : Nat) : ℂ))
+    (hbnd : toN (SExpr.evalF de F c ((SExpr.lit 2).pow (SExpr.var "n"))) = 2 ^ n)
+    (hS : ∀ z : ℂ, SExpr.evalF de F (c.withVar "e" z)
+            ((SExpr.lit 1).div ((SExpr.lit 2).pow (SExpr.var "n")).sqrt)
+              = ((1 : ℂ) / (Real.sqrt ((2 : ℝ) ^ n) : ℂ))) :
+    specTriple cxHadReq de F c dim (FormalRV.QParam.Ex1.hBandCom dim base n) :=
+  specTriple_of_hband cxHadReq de F c dim "e" (.var "base") (.var "n") base n
+    cxHad_binders cxHad_assumes cxHad_ensures hfit hB hH hbnd hS
+
+/-- ★★★★★★ **THE TWO HALVES MEET** — the `Com` the row is about IS what the `.prog` elaborates to. -/
+theorem cxHad_spec_is_about_the_parsed_body (de : DefEnv) (F : Nat) (c : Ctx)
+    (dim base n f : Nat) (hfit : base + n ≤ dim)
+    (hB : ∀ z : ℂ, SExpr.evalF de F (c.withVar "e" z) (SExpr.var "base") = (base : ℂ))
+    (hH : ∀ z : ℂ, SExpr.evalF de F (c.withVar "e" z)
+            ((SExpr.var "base").add (SExpr.var "n")) = ((base + n : Nat) : ℂ))
+    (hbnd : toN (SExpr.evalF de F c ((SExpr.lit 2).pow (SExpr.var "n"))) = 2 ^ n)
+    (hS : ∀ z : ℂ, SExpr.evalF de F (c.withVar "e" z)
+            ((SExpr.lit 1).div ((SExpr.lit 2).pow (SExpr.var "n")).sqrt)
+              = ((1 : ℂ) / (Real.sqrt ((2 : ℝ) ^ n) : ℂ))) :
+    ∃ C : BaseCom dim,
+      Circ.toBaseCom [] dim
+          (FormalRV.QParam.elabAt cxGadgets [] (f + 2) [("base", base), ("n", n)]
+            (FormalRV.QParam.Ex1.hLayer "base" "n" "i"))
+          [("base", base), ("n", n)] 0 = some C
+      ∧ specTriple cxHadReq de F c dim C :=
+  ⟨_, cxHad_lower dim base n f, cxHad_correct de F c dim base n hfit hB hH hbnd hS⟩
+
+/-- ⚠⚠ ANTI-VACUITY at `base = 0`, `n = 1`, `dim = 1`. -/
+theorem cxHad_is_satisfiable (de : DefEnv) (F : Nat) :
+    specTriple cxHadReq de F
+      { vars := [("base", ((0 : Nat) : ℂ)), ("n", ((1 : Nat) : ℂ))] } 1
+      (FormalRV.QParam.Ex1.hBandCom 1 0 1) := by
+  refine cxHad_correct de F _ 1 0 1 (by omega) ?_ ?_ ?_ ?_
+  · intro z
+    refine valN_var _ _ _ _ _ ?_; simp [Ctx.withVar, Ctx.lookupVar]
+  · intro z
+    refine valN_add _ _ _ _ _ 0 1 ?_ ?_ <;>
+      (refine valN_var _ _ _ _ _ ?_; simp [Ctx.withVar, Ctx.lookupVar])
+  · refine valN_toN ?_
+    refine valN_pow _ _ _ _ _ 2 1 (valN_lit _ _ _ _) ?_
+    refine valN_var _ _ _ _ _ ?_; simp [Ctx.lookupVar]
+  · intro z
+    set cc : Ctx :=
+      ({ vars := [("base", ((0 : Nat) : ℂ)), ("n", ((1 : Nat) : ℂ))] } : Ctx).withVar "e" z with hcc
+    have hp : SExpr.evalF de F cc ((SExpr.lit 2).pow (SExpr.var "n")) = ((2 ^ 1 : Nat) : ℂ) := by
+      refine valN_pow _ _ _ _ _ 2 1 (valN_lit _ _ _ _) ?_
+      refine valN_var _ _ _ _ _ ?_; rw [hcc]; simp [Ctx.withVar, Ctx.lookupVar]
+    rw [show SExpr.evalF de F cc ((SExpr.lit 1).div ((SExpr.lit 2).pow (SExpr.var "n")).sqrt)
+          = SExpr.evalF de F cc (SExpr.lit 1)
+            / SExpr.evalF de F cc ((SExpr.lit 2).pow (SExpr.var "n")).sqrt
+        from by conv_lhs => rw [SExpr.evalF]]
+    rw [valN_lit,
+        show SExpr.evalF de F cc ((SExpr.lit 2).pow (SExpr.var "n")).sqrt
+            = ((Real.sqrt (SExpr.evalF de F cc ((SExpr.lit 2).pow (SExpr.var "n"))).re : ℝ) : ℂ)
+          from by conv_lhs => rw [SExpr.evalF],
+        hp]
+    norm_num
 
 end FormalRV.Audit.CainXu2026.SemanticProof
