@@ -327,6 +327,77 @@ theorem evalF_pow_two_var (de : DefEnv) (f : Nat) (c : Ctx) (v : String) (e : Na
   push_cast
   ring
 
+/-! ## §5 ★★★★★★ THE ℕ BRIDGES FOR `+`, `−`, `·` AND `//`
+
+⚠⚠ **`//` WAS THE ONE MISSING ARM, AND IT GATED A WHOLE LANE.**  `SExpr.evalF` is ℂ-valued and
+`.fdiv` lands in `Int.fdiv`, so until now every `resource` entry that reached an integer division
+had no route back to the ℕ a `Cost` field lives in.  `evalF_shr_nat` covered the `2^i` special case
+only.  `FormalRV/Audit/GidneyEkera2021/ResourceProof.lean` §9 named this as *"the single rail hole
+that gates this lane"*: `pieceCount(bits, gSep) = ceilDiv(bits, gSep) = (bits + gSep − 1)//gSep`
+sits inside `regWidth`, and `regWidth` sits inside `readout`, `gLaRunwayAt`, `gModExpIdealLoaded`
+and `ge2021Ideal` alike.
+
+★ These are stated at ARBITRARY sub-expressions with their ℕ values as hypotheses, not at `.var`s,
+so they COMPOSE: the value of a nested `define` call is fed in as `ha`/`hb` and the same four
+lemmas walk any arithmetic tree.  ⚠ `.sub` needs `bv ≤ av` and there is no way around it — ℂ
+subtraction is not ℕ subtraction, and a lemma without that hypothesis would be FALSE, not merely
+weaker. -/
+
+theorem evalF_add_nat (de : DefEnv) (f : Nat) (c : Ctx) (a b : SExpr) (av bv : Nat)
+    (ha : SExpr.evalF de f c a = ((av : ℕ) : ℂ)) (hb : SExpr.evalF de f c b = ((bv : ℕ) : ℂ)) :
+    SExpr.evalF de f c (.add a b) = ((av + bv : ℕ) : ℂ) := by
+  rw [evalF_add_any, ha, hb]; push_cast; ring
+
+theorem evalF_mul_nat (de : DefEnv) (f : Nat) (c : Ctx) (a b : SExpr) (av bv : Nat)
+    (ha : SExpr.evalF de f c a = ((av : ℕ) : ℂ)) (hb : SExpr.evalF de f c b = ((bv : ℕ) : ℂ)) :
+    SExpr.evalF de f c (.mul a b) = ((av * bv : ℕ) : ℂ) := by
+  rw [evalF_mul_any, ha, hb]; push_cast; ring
+
+/-- ⚠ `hle` IS LOAD-BEARING.  `evalF` subtracts in ℂ; ℕ truncates at zero.  Without `bv ≤ av` the
+    two disagree on exactly the inputs a `requires` is there to exclude. -/
+theorem evalF_sub_nat (de : DefEnv) (f : Nat) (c : Ctx) (a b : SExpr) (av bv : Nat)
+    (hle : bv ≤ av)
+    (ha : SExpr.evalF de f c a = ((av : ℕ) : ℂ)) (hb : SExpr.evalF de f c b = ((bv : ℕ) : ℂ)) :
+    SExpr.evalF de f c (.sub a b) = ((av - bv : ℕ) : ℂ) := by
+  rw [evalF_sub_any, ha, hb, Nat.cast_sub hle]
+
+/-- ★★★★★★ **THE DIVISION BRIDGE.**  `.fdiv` at two NON-NEGATIVE arguments is ℕ division.
+
+    ★ The `bv = 0` case is not excluded and does not need to be: the spec language returns `0` on a
+    zero divisor and `Nat.div _ 0` is `0` as well, so the two agree there too.  That is worth
+    stating rather than hypothesising away — a `0 < bv` side condition would have propagated into
+    every column that uses it. -/
+theorem evalF_fdiv_nat (de : DefEnv) (f : Nat) (c : Ctx) (a b : SExpr) (av bv : Nat)
+    (ha : SExpr.evalF de f c a = ((av : ℕ) : ℂ)) (hb : SExpr.evalF de f c b = ((bv : ℕ) : ℂ)) :
+    SExpr.evalF de f c (.fdiv a b) = ((av / bv : ℕ) : ℂ) := by
+  rw [evalF_fdiv_any, ha, hb, toI_natCast, toI_natCast]
+  have key : Int.fdiv ((av : ℕ) : ℤ) ((bv : ℕ) : ℤ) = ((av / bv : ℕ) : ℤ) :=
+    (Int.ofNat_fdiv av bv).symm
+  rcases Nat.eq_zero_or_pos bv with h | h
+  · subst h; simp
+  · have hb0 : ((bv : ℕ) : ℤ) ≠ 0 := by
+      have : bv ≠ 0 := by omega
+      exact_mod_cast this
+    rw [if_neg hb0, key]
+    simp only [Int.cast_natCast]
+
+/-- The `%` companion.  ⚠ `0 < bv` IS REQUIRED HERE and is NOT required by `evalF_fdiv_nat`: the
+    spec language returns `0` on a zero divisor, `Nat.div _ 0` is `0` too — but `Nat.mod _ 0` is the
+    DIVIDEND.  The two arms of the same `if` disagree in one case and agree in the other, which is
+    exactly the sort of asymmetry a shared hypothesis would have hidden. -/
+theorem evalF_mod_nat (de : DefEnv) (f : Nat) (c : Ctx) (a b : SExpr) (av bv : Nat)
+    (hbv : 0 < bv)
+    (ha : SExpr.evalF de f c a = ((av : ℕ) : ℂ)) (hb : SExpr.evalF de f c b = ((bv : ℕ) : ℂ)) :
+    SExpr.evalF de f c (.mod a b) = ((av % bv : ℕ) : ℂ) := by
+  rw [evalF_mod_any, ha, hb, toI_natCast, toI_natCast]
+  have key : Int.emod ((av : ℕ) : ℤ) ((bv : ℕ) : ℤ) = ((av % bv : ℕ) : ℤ) :=
+    (Int.natCast_mod av bv).symm
+  have hb0 : ((bv : ℕ) : ℤ) ≠ 0 := by
+    have : bv ≠ 0 := by omega
+    exact_mod_cast this
+  rw [if_neg hb0, key]
+  simp only [Int.cast_natCast]
+
 /-- `(e >> k) % 2` at ANY fuel and ANY two binder names — the fuel-general `evalF_bit`. -/
 theorem evalF_bit_any (de : DefEnv) (f : Nat) (c : Ctx) (nm iv : String) (sv i : Nat)
     (hs : c.lookupVar nm = ((sv : ℕ) : ℂ)) (hi : c.lookupVar iv = ((i : ℕ) : ℂ)) :
