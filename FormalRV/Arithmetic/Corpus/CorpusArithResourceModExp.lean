@@ -304,6 +304,236 @@ theorem ctrlCliff_app_gen (de : DefEnv)
 #print axioms addCliff_app_gen
 #print axioms ctrlCliff_app_gen
 
+
+/-! ## §6 ★★★★★★ THE FOLD Σ, GENERALISED — and then the ROW
+
+★ `ctrlCliffFold` is a pure `SExpr` constructor and carries no `DefEnv`, so only the EVALUATION had
+to be lifted. -/
+
+open FormalRV.QParamSpec.CorpusArithResourceModMultFold
+  (ctrlCliffFold ctrlOpsFold coMul toN_natCast_mmf lookupVar_withVar_ne)
+
+theorem ctrlCliff_fold_gen (de : DefEnv)
+    (hlkC : de.find? (fun p => p.1 == "ctrlCliff")
+      = some ("ctrlCliff", { params := ["n","N","c"], body := ctrlCliffBody }))
+    (hlkA : de.find? (fun p => p.1 == "addCliff")
+      = some ("addCliff", { params := ["n","c"], body := addCliffBody }))
+    (hlkP : de.find? (fun p => p.1 == "popc")
+      = some ("popc", { params := ["n","x"], body := popcBody }))
+    (hlkB : de.find? (fun p => p.1 == "bit")
+      = some ("bit", { params := ["e","k"],
+                       body := SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2) }))
+    (F : Nat) (c : Ctx) (CE : SExpr) (m Nv av mbv : Nat)
+    (hb : c.lookupVar "bits" = (((m + 1) : ℕ) : ℂ))
+    (hN : c.lookupVar "N" = ((Nv : ℕ) : ℂ))
+    (hmb : c.lookupVar "multBits" = ((mbv : ℕ) : ℂ))
+    (hCE : ∀ j : Nat, SExpr.evalF de (F + 3) (c.withVar "k" ((j : ℕ) : ℂ)) CE
+      = ((av : ℕ) : ℂ))
+    (hN0 : 0 < Nv) (hN2 : Nv ≤ 2 ^ (m + 2)) :
+    SExpr.evalF de (F + 4) c (ctrlCliffFold CE)
+      = ((((List.range mbv).map (fun j => ctrlCliffN m Nv ((av * 2 ^ j) % Nv))).sum : ℕ) : ℂ) := by
+  refine evalF_sum_nat de (F + 4) c "k" (SExpr.var "multBits") _ mbv
+    (fun j => ctrlCliffN m Nv ((av * 2 ^ j) % Nv))
+    (by rw [evalF_var_any, hmb]; exact toN_natCast_mmf mbv) ?_
+  intro j _
+  have hb' : (c.withVar "k" ((j : ℕ) : ℂ)).lookupVar "bits" = (((m + 1) : ℕ) : ℂ) := by
+    rw [lookupVar_withVar_ne c "k" "bits" _ (by decide)]; exact hb
+  have hN' : (c.withVar "k" ((j : ℕ) : ℂ)).lookupVar "N" = ((Nv : ℕ) : ℂ) := by
+    rw [lookupVar_withVar_ne c "k" "N" _ (by decide)]; exact hN
+  have hk' : (c.withVar "k" ((j : ℕ) : ℂ)).lookupVar "k" = ((j : ℕ) : ℂ) := by
+    simp [Ctx.withVar, Ctx.lookupVar]
+  have hmod : (av * 2 ^ j) % Nv ≤ 2 ^ (m + 2) := le_trans (le_of_lt (Nat.mod_lt _ hN0)) hN2
+  exact ctrlCliff_app_gen de hlkC hlkA hlkP hlkB F (c.withVar "k" ((j : ℕ) : ℂ))
+    (SExpr.add (SExpr.var "bits") (SExpr.lit 1)) (SExpr.var "N")
+    (SExpr.mod (SExpr.mul CE (SExpr.pow (SExpr.lit 2) (SExpr.var "k"))) (SExpr.var "N"))
+    (m + 2) Nv ((av * 2 ^ j) % Nv)
+    (by rw [evalF_add_nat de (F+3) _ _ _ (m+1) 1 (by rw [evalF_var_any]; exact hb')
+              (evalF_lit_any _ _ _ 1)])
+    (by rw [evalF_var_any]; exact hN')
+    (evalF_mod_nat de (F+3) _ _ _ (av * 2 ^ j) Nv hN0
+      (evalF_mul_nat de (F+3) _ _ _ av (2 ^ j) (hCE j)
+        (evalF_pow_two_var de (F+3) _ "k" j hk'))
+      (by rw [evalF_var_any]; exact hN'))
+    (by omega) hN2 hmod
+
+/-! ## §7 ★★★★★★ `mxModMultShor` — THE `.prog` LINE IS REPAIRED, AND THE COLUMN CLOSES
+
+⚠⚠⚠ **THE OLD LINE WAS REFUTED AND IS EDITED.**  It read
+`toffoli: 20 * multBits * (bits + 1)`, `t: 140 * multBits * (bits + 1)` and
+`clifford: (2 * multBits * ((40 * (bits + 1)) + 3)) + (9 * multBits)`.
+
+★ THE `+ (9 * multBits)` WAS ALREADY RIGHT — `3·multBits` from `maMultTargetSwap` plus `6·multBits`
+from the two `maRevRegSwap`s §2 prices.  What was wrong is everything else: `20·multBits·(bits+1)`
+and `140·multBits·(bits+1)` DROPPED the `+2` and `+14` per unit (the two unpriced `CCX`s,
+`2·multBits` times over), and the skeleton `2·multBits·((40·(bits+1))+3)` replaced the callee's TWO
+Σs — which run at DIFFERENT constants and therefore have different popcounts.
+
+★ MEASURED at three points and confirmed at a HELD-OUT FOURTH before the edit; old wrong on all
+three keys at all four points.  §7.3 re-refutes it. -/
+
+qparmspec_def rMXS from "FormalRV/Arithmetic/ModExp/modexp.prog" for "mxModMultShor"
+
+theorem mxModMultShor_resource_is_the_parse :
+    rMXS.resource
+      = [(ResKey.toffoli, SExpr.mul (SExpr.mul (SExpr.lit 2) (SExpr.var "multBits"))
+            (SExpr.add (SExpr.mul (SExpr.lit 10)
+              (SExpr.add (SExpr.var "bits") (SExpr.lit 1))) (SExpr.lit 2))),
+         (ResKey.t, SExpr.mul (SExpr.mul (SExpr.lit 2) (SExpr.var "multBits"))
+            (SExpr.add (SExpr.mul (SExpr.lit 70)
+              (SExpr.add (SExpr.var "bits") (SExpr.lit 1))) (SExpr.lit 14))),
+         (ResKey.clifford, SExpr.add
+            (SExpr.add (ctrlCliffFold (SExpr.var "a"))
+              (SExpr.mul (SExpr.lit 9) (SExpr.var "multBits")))
+            (ctrlCliffFold coMul)),
+         (ResKey.rot, SExpr.lit 0), (ResKey.meas, SExpr.lit 0),
+         (ResKey.ops, SExpr.add
+            (SExpr.add (ctrlOpsFold (SExpr.var "a"))
+              (SExpr.mul (SExpr.lit 9) (SExpr.var "multBits")))
+            (ctrlOpsFold coMul))] := rfl
+
+theorem mxModMultShor_resource_is_not_empty : rMXS.resource ≠ [] := by
+  rw [mxModMultShor_resource_is_the_parse]; simp
+
+/-- §7.1 the priced parse, NORMALISED to the shape the `.prog` line declares. -/
+theorem mxModMultShor_cost' (F m Nv av ainvv mbv : Nat) (env : VarEnv) :
+    Circ.cost? env [] (elabAt mxG [] (F+36) env
+        (Circ.call "mxModMultShor"
+          [GExpr.lit (m+1), GExpr.lit Nv, GExpr.lit av, GExpr.lit ainvv, GExpr.lit mbv]
+          MapExpr.idM))
+      = some { t := 2 * mbv * (70 * (m + 2) + 14), toff := 2 * mbv * (10 * (m + 2) + 2),
+               cliff := (∑ k ∈ Finset.range mbv, ctrlCliffN m Nv ((av * 2 ^ k) % Nv))
+                          + 9 * mbv
+                          + (∑ k ∈ Finset.range mbv,
+                               ctrlCliffN m Nv (((Nv - ainvv) % Nv * 2 ^ k) % Nv)),
+               rot := 0, meas := 0 } := by
+  refine Eq.trans (mxModMultShor_cost F m Nv av ainvv mbv env) ?_
+  simp only [Option.some.injEq, Cost.mk.injEq]
+  -- ⚠ `ring`, not `omega`: `2*mbv * X` against `mbv*X + mbv*X` is a product of two VARIABLES,
+  --   and omega returns a spurious counterexample rather than failing on the shape.
+  and_intros <;> first | trivial | ring | omega
+
+/-- §7.2 ★★★★★★ **THE COLUMN.** -/
+theorem mxModMultShor_specCostOK (F : Nat) (c : Ctx) (m Nv av ainvv mbv : Nat)
+    (hb : c.lookupVar "bits" = (((m + 1) : ℕ) : ℂ))
+    (hN : c.lookupVar "N" = ((Nv : ℕ) : ℂ))
+    (ha : c.lookupVar "a" = ((av : ℕ) : ℂ))
+    (hai : c.lookupVar "ainv" = ((ainvv : ℕ) : ℂ))
+    (hmb : c.lookupVar "multBits" = ((mbv : ℕ) : ℂ))
+    (hN0 : 0 < Nv) (hai0 : ainvv ≤ Nv) (hN2 : Nv ≤ 2 ^ (m + 2)) :
+    specCostOK rMXS mxGD (F + 4) c
+      { t := 2 * mbv * (70 * (m + 2) + 14), toff := 2 * mbv * (10 * (m + 2) + 2),
+        cliff := (((List.range mbv).map (fun j => ctrlCliffN m Nv ((av * 2 ^ j) % Nv))).sum)
+                   + 9 * mbv
+                   + (((List.range mbv).map
+                        (fun j => ctrlCliffN m Nv (((Nv - ainvv) % Nv * 2 ^ j) % Nv))).sum),
+        rot := 0, meas := 0 } := by
+  have hfa : SExpr.evalF mxGD (F + 4) c (ctrlCliffFold (SExpr.var "a"))
+      = ((((List.range mbv).map (fun j => ctrlCliffN m Nv ((av * 2 ^ j) % Nv))).sum : ℕ) : ℂ) :=
+    ctrlCliff_fold_gen mxGD mx_ctrlCliff_lookup mx_addCliff_lookup mx_popc_lookup mx_bit_lookup
+      F c (SExpr.var "a") m Nv av mbv hb hN hmb
+      (fun j => by
+        rw [evalF_var_any, lookupVar_withVar_ne c "k" "a" _ (by decide)]; exact ha)
+      hN0 hN2
+  have hfb : SExpr.evalF mxGD (F + 4) c (ctrlCliffFold coMul)
+      = ((((List.range mbv).map
+            (fun j => ctrlCliffN m Nv (((Nv - ainvv) % Nv * 2 ^ j) % Nv))).sum : ℕ) : ℂ) :=
+    ctrlCliff_fold_gen mxGD mx_ctrlCliff_lookup mx_addCliff_lookup mx_popc_lookup mx_bit_lookup
+      F c coMul m Nv ((Nv - ainvv) % Nv) mbv hb hN hmb
+      (fun j => by
+        have hN'' : (c.withVar "k" ((j : ℕ) : ℂ)).lookupVar "N" = ((Nv : ℕ) : ℂ) := by
+          rw [lookupVar_withVar_ne c "k" "N" _ (by decide)]; exact hN
+        have hai'' : (c.withVar "k" ((j : ℕ) : ℂ)).lookupVar "ainv" = ((ainvv : ℕ) : ℂ) := by
+          rw [lookupVar_withVar_ne c "k" "ainv" _ (by decide)]; exact hai
+        exact valN_mod mxGD (F+3) _ _ _ (Nv - ainvv) Nv
+          (valN_sub mxGD (F+3) _ _ _ Nv ainvv (valN_var _ _ _ _ _ hN'')
+            (valN_var _ _ _ _ _ hai'') hai0)
+          (valN_var _ _ _ _ _ hN'') hN0)
+      hN0 hN2
+  have hmb2 : SExpr.evalF mxGD (F + 4) c
+      (SExpr.add (SExpr.var "bits") (SExpr.lit 1)) = (((m + 2 : Nat)) : ℂ) := by
+    rw [evalF_add_nat mxGD (F+4) _ _ _ (m+1) 1 (by rw [evalF_var_any]; exact hb)
+      (evalF_lit_any _ _ _ 1)]
+  intro key val hmem
+  rw [mxModMultShor_resource_is_the_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
+  · exact toI_of_natCast_eq (m := 2 * mbv * (10 * (m + 2) + 2))
+      (valN_mul mxGD (F+4) c _ _ (2*mbv) (10*(m+2)+2)
+        (valN_mul mxGD (F+4) c _ _ 2 mbv (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hmb))
+        (valN_add mxGD (F+4) c _ _ (10*(m+2)) 2
+          (valN_mul mxGD (F+4) c _ _ 10 (m+2) (valN_lit _ _ _ _) hmb2) (valN_lit _ _ _ _)))
+  · exact toI_of_natCast_eq (m := 2 * mbv * (70 * (m + 2) + 14))
+      (valN_mul mxGD (F+4) c _ _ (2*mbv) (70*(m+2)+14)
+        (valN_mul mxGD (F+4) c _ _ 2 mbv (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hmb))
+        (valN_add mxGD (F+4) c _ _ (70*(m+2)) 14
+          (valN_mul mxGD (F+4) c _ _ 70 (m+2) (valN_lit _ _ _ _) hmb2) (valN_lit _ _ _ _)))
+  · exact toI_of_natCast_eq
+      (m := (((List.range mbv).map (fun j => ctrlCliffN m Nv ((av * 2 ^ j) % Nv))).sum)
+              + 9 * mbv
+              + (((List.range mbv).map
+                   (fun j => ctrlCliffN m Nv (((Nv - ainvv) % Nv * 2 ^ j) % Nv))).sum))
+      (valN_add mxGD (F+4) c _ _ _ _
+        (valN_add mxGD (F+4) c _ _ _ (9*mbv) hfa
+          (valN_mul mxGD (F+4) c _ _ 9 mbv (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hmb)))
+        hfb)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+  · trivial   -- ⚠ `ops` is NOT a `specCostOK` key
+
+/-! ### §7.3 ⚠⚠⚠ THE REGRESSION CONTROL — the OLD number is re-refused -/
+
+/-- the OLD declared `toffoli`, as a function. -/
+def oldToff (B MB : Nat) : Nat := 20 * MB * (B + 1)
+/-- the OLD declared `clifford`, as a function. -/
+def oldCliffMX (B MB : Nat) : Nat := 2 * MB * (40 * (B + 1) + 3) + 9 * MB
+
+/-- ⚠⚠ THE OLD `toffoli` IS SHORT BY EXACTLY `2·multBits` — the two `CCX`s `maModMultInPlace`
+    charges per unit and the old line dropped, once for every one of the `2·multBits` windows. -/
+theorem old_toffoli_drops_two_per_window (B MB : Nat) :
+    2 * MB * (10 * (B + 1) + 2) = oldToff B MB + 4 * MB := by
+  simp only [oldToff]; ring
+
+/-- ⚠ AND THE OLD NUMBERS ARE WRONG AT EVERY MEASURED POINT — three fitted plus the HELD-OUT
+    fourth.  `(bits,N,a,ainv,multBits)` with the circuit's `(toff, cliff)`:
+    `(2,3,2,2,2) → (128,450)`, `(4,13,5,8,4) → (416,1624)`, `(3,5,2,3,3) → (252,937)`,
+    ★held-out `(5,17,3,6,5) → (620,2469)`. -/
+theorem old_numbers_are_wrong_at_every_point :
+    (oldToff 2 2, oldCliffMX 2 2) = (120, 510)
+      ∧ (oldToff 4 4, oldCliffMX 4 4) = (400, 1660)
+      ∧ (oldToff 3 3, oldCliffMX 3 3) = (240, 1005)
+      ∧ (oldToff 5 5, oldCliffMX 5 5) = (600, 2475) := by decide
+
+/-- ⚠⚠ AND THE COLUMN ITSELF REFUSES A WRONG `clifford` — the parsed block at the REPAIRED text. -/
+theorem mxModMultShor_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (m Nv av ainvv mbv : Nat)
+    (hb : c.lookupVar "bits" = (((m + 1) : ℕ) : ℂ))
+    (hN : c.lookupVar "N" = ((Nv : ℕ) : ℂ))
+    (ha : c.lookupVar "a" = ((av : ℕ) : ℂ))
+    (hai : c.lookupVar "ainv" = ((ainvv : ℕ) : ℂ))
+    (hmb : c.lookupVar "multBits" = ((mbv : ℕ) : ℂ))
+    (hN0 : 0 < Nv) (hai0 : ainvv ≤ Nv) (hN2 : Nv ≤ 2 ^ (m + 2))
+    (k : Cost)
+    (hk : k.cliff ≠ (((List.range mbv).map (fun j => ctrlCliffN m Nv ((av * 2 ^ j) % Nv))).sum)
+            + 9 * mbv
+            + (((List.range mbv).map
+                 (fun j => ctrlCliffN m Nv (((Nv - ainvv) % Nv * 2 ^ j) % Nv))).sum)) :
+    ¬ specCostOK rMXS mxGD (F + 4) c k := by
+  intro h
+  have hc := mxModMultShor_specCostOK F c m Nv av ainvv mbv hb hN ha hai hmb hN0 hai0 hN2
+  have hmem : (ResKey.clifford, SExpr.add
+      (SExpr.add (ctrlCliffFold (SExpr.var "a"))
+        (SExpr.mul (SExpr.lit 9) (SExpr.var "multBits")))
+      (ctrlCliffFold coMul)) ∈ rMXS.resource := by
+    rw [mxModMultShor_resource_is_the_parse]; simp
+  have h1 := h _ _ hmem
+  have h2 := hc _ _ hmem
+  exact hk (by exact_mod_cast h1.trans h2.symm)
+
+#print axioms ctrlCliff_fold_gen
+#print axioms mxModMultShor_specCostOK
+#print axioms old_toffoli_drops_two_per_window
+#print axioms mxModMultShor_refutes_a_wrong_clifford
+
+
 #print axioms maRevRegSwap_cost
 #print axioms mxModMultShor_cost
 

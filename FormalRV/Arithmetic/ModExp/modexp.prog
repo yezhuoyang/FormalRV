@@ -30,11 +30,36 @@ spec mxModMultShor:
     ensures    {{ |revN(multBits, (a * x) % N)⟩_q[0, multBits)
                     ⊗ |0⟩_q[multBits, multBits + (3 * bits) + 6) }}
     outcomes   none
-    resource   { toffoli: 20 * multBits * (bits + 1),
-                 t: 140 * multBits * (bits + 1),
-                 clifford: (2 * multBits * ((40 * (bits + 1)) + 3)) + (9 * multBits),
+# ⚠⚠⚠ REFUTED AND REPAIRED (2026-08-25).  The old line read
+#   toffoli: 20 * multBits * (bits + 1)      t: 140 * multBits * (bits + 1)
+#   clifford: (2 * multBits * ((40 * (bits + 1)) + 3)) + (9 * multBits)
+# and agreed with the circuit at ZERO points.  TWO independent defects:
+#   * `20·multBits·(bits+1)` / `140·multBits·(bits+1)` DROPPED the `+2` and `+14` per unit — the two
+#     `CCX`s `maModMultInPlace` charges per window, missed once for each of its `2·multBits`
+#     windows.  `old_toffoli_drops_two_per_window` states the gap as a theorem: `4·multBits`.
+#   * the skeleton `2·multBits·((40·(bits+1))+3)` replaced the callee's TWO Σs, which run at
+#     DIFFERENT constants (`a` and `(N − ainv) % N`) and so carry different popcounts — the same
+#     defect class as `mmInPlace` and `cmaGidneyBackend`, and the same cure.
+# ★ `+ (9 * multBits)` WAS ALREADY RIGHT and is kept: `3·multBits` from `maMultTargetSwap` plus
+#   `6·multBits` from the two `maRevRegSwap`s.
+# ★ MEASURED at three points and confirmed at a HELD-OUT FOURTH; old wrong on all three keys at all
+#   four (`bits,N,a,ainv,multBits` → circuit `toff/cliff`):
+#     (2,3,2,2,2) → 128/450 · (4,13,5,8,4) → 416/1624 · (3,5,2,3,3) → 252/937
+#     (5,17,3,6,5) → 620/2469   ★ held-out
+#   ⚠ The held-out point misses by only `6` on clifford (2475 vs 2469) — a near-miss a coarser
+#   check would have called agreement.
+# ★ THE REPAIRED LINE IS THE CALLEE'S CONTRACT VERBATIM: it is `maModMultInPlace`'s own line with
+#   `3 * multBits` replaced by `9 * multBits`.  Proved in `CorpusArithResourceModExp` §7.
+    resource   { toffoli: 2 * multBits * ((10 * (bits + 1)) + 2),
+                 t: 2 * multBits * ((70 * (bits + 1)) + 14),
+                 clifford: (Σ k < multBits . ctrlCliff(bits + 1, N, (a * 2^k) % N))
+                           + (9 * multBits)
+                           + (Σ k < multBits . ctrlCliff(bits + 1, N,
+                                (((N - ainv) % N) * 2^k) % N)),
                  rot: 0, meas: 0,
-                 ops: (2 * multBits * ((50 * (bits + 1)) + 3)) + (9 * multBits) }
+                 ops: (Σ k < multBits . ctrlOps(bits + 1, N, (a * 2^k) % N))
+                      + (9 * multBits)
+                      + (Σ k < multBits . ctrlOps(bits + 1, N, (((N - ainv) % N) * 2^k) % N)) }
 
 gadget mxModMultFamily[q: max((3 * bits) + 6 + multBits, 3 * multBits)](bits, N, a, ainv, multBits, i):
   mxModMultShor(bits, N, (a^(2^i)) % N, (ainv^(2^i)) % N, multBits) @ id()
