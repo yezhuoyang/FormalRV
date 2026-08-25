@@ -593,14 +593,14 @@ attributable to the CALL and not to the content.  Both the GADGET (`loadConst`) 
 that calls it are proved, and they are the same circuit — which is the honest statement of what a
 call costs at this layer: nothing.
 
-⚠⚠ **ITS `ensures` CITES `xorN`, A RECURSIVE `define` — §7's DEFECT, STILL LIVE HERE.**
-92 and 93 were respelled fuel-free; 94 was not.  `SExpr.evalF`'s `.app` arm is the only
-fuel-consuming one, so `xorN(w, …)` needs `fuel > w`: past the fuel the recursion bottoms out and
-the clause silently reads `= 0`.
-★ SO THE FUEL IS IN THE STATEMENT, NOT IN A NUMERAL.  Both rows below are stated at
-`F + (W+1)` / `F + (N+1)`, which is exactly the bound `Rail.xorN_value_gen` carries and exactly
-what `gidFinalCx_correct` does for the same reason.  A row stated at a bare `fuel` would be FALSE
-at large `w`, and a row stated at the literal `64` would hide the bound inside a numeral.
+⚠⚠ **`94` IS NOW RESPELLED FUEL-FREE TOO, AND THAT CHANGED THESE TWO ROWS.**  An earlier draft
+kept `xorN` — a RECURSIVE `define` — and carried the bound in the STATEMENT (`F + (W+1)`), which is
+the repo's documented pattern and is sound.  But `ppmSpecSat` takes a FIXED `fuel`, so a row that
+needs `fuel > w` cannot close the `.qppm` obligation at every `w`; it proves the `.prog` row and
+stops there.
+★ `v ⊕ k` is PRIMITIVE — no `.app`, hence no fuel at all — so the rows below are stated at a bare
+`F` and the obligation closes at every parameter point.  The `xorN` route was not wrong; it was
+the one that could not be finished.
 
 ★ THE CELL MACHINERY IS §8's, UNCHANGED.  `condAct`/`condflip_lt`/`condflip_ge` are reused
 verbatim — the body is rung 4's, so a second copy would be the duplication this repo forbids. -/
@@ -609,12 +609,9 @@ qparmspec_defs callDefs from "FormalRV/QParamSpec/Corpus/Small/94_PauliCall.prog
 qparmspec_def loadConstReq from "FormalRV/QParamSpec/Corpus/Small/94_PauliCall.prog" for "loadConst"
 qparmspec_def callProgReq from "FormalRV/QParamSpec/Corpus/Small/94_PauliCall.prog" for "program"
 
-theorem call_bit_lookup : callDefs.find? (fun p => p.1 == "bit")
-    = some ("bit", { params := ["e","k"],
-                     body := SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2) }) := rfl
-
-theorem call_xorN_lookup : callDefs.find? (fun p => p.1 == "xorN")
-    = some ("xorN", { params := ["k","x","y"], body := xorNBody }) := rfl
+-- ⚠ `call_bit_lookup` / `call_xorN_lookup` DELETED: with the `⊕` spelling nothing resolves a
+--   `define` any more, so both had zero consumers.  Deleted by consumer count, per the repo rule;
+--   they are in git if the `xorN` route is ever revived.
 
 /-! ### the GADGET row -/
 
@@ -626,14 +623,14 @@ theorem lc_assumes :
 
 theorem lc_ensures :
     loadConstReq.ensures
-      = some ⟨.w (.ketE (SExpr.app "xorN" [.var "w", .var "v", .var "k"])
+      = some ⟨.w (.ketE ((SExpr.var "v").xor (SExpr.var "k"))
                         (Band.range Space.q (SExpr.lit 0) (SExpr.var "w")))⟩ := rfl
 
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.BQAlgo Matrix in
 theorem loadConst_correct (F : Nat) (c : Ctx) (dim W K : Nat)
     (hWc : c.lookupVar "w" = (W : ℂ)) (hKc : c.lookupVar "k" = (K : ℂ))
     (hdim : W ≤ dim) :
-    specTriple loadConstReq callDefs (F + (W+1)) c dim
+    specTriple loadConstReq callDefs F c dim
       ((List.range W).foldl
         (fun acc i => Com.useq acc
           (if Nat.testBit K i then Com.embedU (BaseUCom.X i) else Com.cskip)) Com.cskip) := by
@@ -646,12 +643,11 @@ theorem loadConst_correct (F : Nat) (c : Ctx) (dim W K : Nat)
   have hvv : ∀ (f : Nat) (j : Nat),
       SExpr.evalF callDefs f (c.withVar "v" (j : ℂ)) (SExpr.var "v") = ((j : Nat) : ℂ) :=
     fun f j => valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
-  refine specTriple_of_range_row _ _ _ _ _ _ "v" _ _ _ W (fun j => xorNN W j K)
+  refine specTriple_of_range_row _ _ _ _ _ _ "v" _ _ _ W (fun j => j ^^^ K)
     lc_binders lc_assumes lc_ensures (fun j => hvw _ j) (fun j => ?_) hdim (fun j => ?_)
-  · -- the `ensures` VALUE: the RECURSIVE define, at fuel `F + (W+1)`
-    exact xorN_value_gen callDefs call_xorN_lookup call_bit_lookup j K W F
-      (c.withVar "v" ((j : Nat) : ℂ)) _ _ _ (fun f => hvw f j) (fun f => hvv f j)
-      (fun f => hvk f j)
+  · -- ★ the `ensures` VALUE.  ⚠ `⊕` is PRIMITIVE, so there is no `.app` and hence NO FUEL
+    --   CONDITION — the `xorN` spelling needed `fuel > W` and this one needs none.
+    exact valN_xor _ _ _ _ _ j K (hvv _ j) (hvk _ j)
   · have hloop := c_eval_loop_basis (dim := dim)
       (fun i => if Nat.testBit K i then Com.embedU (BaseUCom.X i) else Com.cskip)
       (condAct K) (List.range W)
@@ -665,7 +661,7 @@ theorem loadConst_correct (F : Nat) (c : Ctx) (dim W K : Nat)
     funext w
     by_cases hw : w < W
     · rw [condflip_lt K W _ w hw, writeBits_range, writeBits_range, if_pos hw, if_pos hw,
-          testBit_xorNN j K W w hw]
+          Nat.testBit_xor]
     · rw [condflip_ge K W _ w (by omega), writeBits_range, writeBits_range, if_neg hw, if_neg hw]
 
 /-! ### the PROGRAM row — same circuit, the file's own outer names -/
@@ -678,14 +674,14 @@ theorem cp_assumes :
 
 theorem cp_ensures :
     callProgReq.ensures
-      = some ⟨.w (.ketE (SExpr.app "xorN" [.var "n", .var "v", .var "cst"])
+      = some ⟨.w (.ketE ((SExpr.var "v").xor (SExpr.var "cst"))
                         (Band.range Space.q (SExpr.lit 0) (SExpr.var "n")))⟩ := rfl
 
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.BQAlgo Matrix in
 theorem callProg_correct (F : Nat) (c : Ctx) (dim N CST : Nat)
     (hNc : c.lookupVar "n" = (N : ℂ)) (hCc : c.lookupVar "cst" = (CST : ℂ))
     (hdim : N ≤ dim) :
-    specTriple callProgReq callDefs (F + (N+1)) c dim
+    specTriple callProgReq callDefs F c dim
       ((List.range N).foldl
         (fun acc i => Com.useq acc
           (if Nat.testBit CST i then Com.embedU (BaseUCom.X i) else Com.cskip)) Com.cskip) := by
@@ -698,11 +694,9 @@ theorem callProg_correct (F : Nat) (c : Ctx) (dim N CST : Nat)
   have hvv : ∀ (f : Nat) (j : Nat),
       SExpr.evalF callDefs f (c.withVar "v" (j : ℂ)) (SExpr.var "v") = ((j : Nat) : ℂ) :=
     fun f j => valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
-  refine specTriple_of_range_row _ _ _ _ _ _ "v" _ _ _ N (fun j => xorNN N j CST)
+  refine specTriple_of_range_row _ _ _ _ _ _ "v" _ _ _ N (fun j => j ^^^ CST)
     cp_binders cp_assumes cp_ensures (fun j => hvn _ j) (fun j => ?_) hdim (fun j => ?_)
-  · exact xorN_value_gen callDefs call_xorN_lookup call_bit_lookup j CST N F
-      (c.withVar "v" ((j : Nat) : ℂ)) _ _ _ (fun f => hvn f j) (fun f => hvv f j)
-      (fun f => hvc f j)
+  · exact valN_xor _ _ _ _ _ j CST (hvv _ j) (hvc _ j)
   · have hloop := c_eval_loop_basis (dim := dim)
       (fun i => if Nat.testBit CST i then Com.embedU (BaseUCom.X i) else Com.cskip)
       (condAct CST) (List.range N)
@@ -716,7 +710,7 @@ theorem callProg_correct (F : Nat) (c : Ctx) (dim N CST : Nat)
     funext w
     by_cases hw : w < N
     · rw [condflip_lt CST N _ w hw, writeBits_range, writeBits_range, if_pos hw, if_pos hw,
-          testBit_xorNN j CST N w hw]
+          Nat.testBit_xor]
     · rw [condflip_ge CST N _ w (by omega), writeBits_range, writeBits_range, if_neg hw, if_neg hw]
 #print axioms loadConst_correct
 #print axioms callProg_correct
