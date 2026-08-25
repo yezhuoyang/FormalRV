@@ -58,7 +58,10 @@ the FIRST, so a register whose type `codes:` does not list is refused. -/
 /-- `Surface [[9,1,3]]` — a `codes:` TYPE line.  ⚠ A line naming a register is refused: that named
 global block is what a gadget must not be able to reach. -/
 def parseCodeTypeP (l : String) : Except String (String × CSSCode × Nat × Nat) :=
-  let t := l.trim
+  -- ★ A TRAILING `:` OPENS A §0c GROUP BLOCK — it does not name a register.  Strip it first, then
+  --   the register test below still catches a real `Surface[2] P` entry.
+  let t0 := l.trim
+  let t := if t0.endsWith ":" then (t0.dropRight 1).trim else t0
   if (t.splitOn ":").length != 1 then
     .error s!"`codes:` entry `{t}` names a register — `codes:` lists TYPES only"
   else
@@ -203,6 +206,19 @@ def parseProgram (src : String) :
               else fams := fams ++ [⟨nm, cnt, cd, k⟩]
         hdr := some h; sect := "program"
     else if sect == "codes" then
+      -- ★★ §0c CONTINUATION LINES.  A type may carry a declared stabilizer group, written as
+      --   INDENTED `stab` / `logX[j]` / `logZ[j]` lines under a header ending in `:`.  This is the
+      --   GROUND reader: it does not check the group — `File.stabOK` / `File.declMatchesCode` own
+      --   that, and this reader has no `StabDecl` to put it in — but it MUST step over the lines
+      --   rather than hand each one to `parseCodeTypeP`.
+      --   ⚠ This is a REGRESSION FIX. Commit `ff2cd8f1` added the trailing `:` and the block to
+      --   every Example, and `parseCodeTypeP` reads any `:` as "this line names a register", so all
+      --   eight `qec_def` bindings in `ExampleCorpus.lean` were refused. It did not show up for a
+      --   full day because a `.qec` edit does NOT invalidate the olean of the module that parses
+      --   it — `lake build` replayed a stale success. Force with `touch` before believing green.
+      if (l.trim.startsWith "stab" || l.trim.startsWith "logX" || l.trim.startsWith "logZ") then
+        pure ()
+      else
       match parseCodeTypeP l with
       | .ok t =>
           if tys.any (fun u => u.1 == t.1) then
