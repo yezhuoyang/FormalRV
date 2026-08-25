@@ -234,6 +234,7 @@ import FormalRV.Arithmetic.Corpus.CorpusArithResource
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceB
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceModAdd
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceModAddChain
+import FormalRV.Arithmetic.Corpus.CorpusArithResourceBabbushQROM
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceCuccaro
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceCuccaroChain
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceSmall
