@@ -46,6 +46,9 @@ import FormalRV.QParamSpec.QParamBinding
 -- ⚠ §12 lives on the rail but the Cuccaro IMPORT deliberately does not, so a lane that reuses the
 --   prior design names it here.  `RelocatedTransport` is the SEPARATED-band adder — see §12.
 import FormalRV.Arithmetic.Adder.RelocatedTransport
+-- ⚠ for `decodeReg_eq_mod_of_testBit` / `decodeReg_testBit`, the register-decode ↔ per-bit
+--   bridge.  Both are `#verify_clean` there; re-proving them here would be a second rail.
+import FormalRV.Arithmetic.BabbushQROM.BabbushLookupAddValue
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -78,6 +81,7 @@ qparmspec_def cxInitGReq from "FormalRV/Audit/CainXu2026/80_CainXu2026.prog" for
 qparmspec_def cxMaskReq from "FormalRV/Audit/CainXu2026/80_CainXu2026.prog" for "qclaMask"
 qparmspec_def cxFanoutReq from "FormalRV/Audit/CainXu2026/80_CainXu2026.prog" for "qclaFanout"
 qparmspec_def cxFanoutInvReq from "FormalRV/Audit/CainXu2026/80_CainXu2026.prog" for "qclaFanoutInv"
+qparmspec_def cxRelocAdderReq from "FormalRV/Audit/CainXu2026/80_CainXu2026.prog" for "relocAdder"
 
 /-- ★ ANTI-DRIFT: the file's shape, pinned.  Same number `ProgramProof.lean` pins, deliberately —
 the two readers must not come to be about different files. -/
@@ -3583,5 +3587,237 @@ chain has two cells and its nesting can differ — they are checked unequal. -/
 theorem relocAdder_gate_ne_legacy_as_terms :
     FormalRV.Framework.Gate.seq (ascGate (relocMajGt 2 0 4) 2) (ascGate (relocUmaGt 2 0 4) 2)
       ≠ FormalRV.BQAlgo.relocatedAdderCircuit 0 4 2 := by decide
+
+/-! ### §12e THE ROW — §12c's transplant, with the arithmetic quoted and none re-proved
+
+★ The `assumes` assignment: two contiguous bands and a clean carry.  ⚠ `RelocatedTransport`'s
+theorems take an ARBITRARY `f` with `f (addBase+n) = false`, so — unlike `50_Shor.prog`'s adder row,
+which had to match `cuccaro_input_F` wire for wire — there is NO legacy encoding to hit.  The
+corpus's own assignment IS the `f` those theorems are about. -/
+
+/-- the `assumes` assignment, named.  ⚠ The trailing `|0⟩_q[addBase+n]` factor is a NO-OP on it —
+the two band writes never touch that wire — which is what Rail §11b's peel formalises. -/
+def encReloc (n accBase addBase x y : Nat) : BasisFn :=
+  writeBits (strideWires addBase 1 n) y (writeBits (strideWires accBase 1 n) x (fun _ => false))
+
+theorem encReloc_acc (n accBase addBase x y j : Nat) (hj : j < n) (hv : accBase + n ≤ addBase) :
+    encReloc n accBase addBase x y (accBase + j) = Nat.testBit x j := by
+  unfold encReloc
+  rw [writeBits_stride_off addBase 1 y n _ (accBase + j) (fun i hi he => by omega),
+      show accBase + j = accBase + 1 * j from by omega,
+      writeBits_stride_at accBase 1 x (by omega) n _ j hj]
+
+theorem encReloc_add (n accBase addBase x y j : Nat) (hj : j < n) :
+    encReloc n accBase addBase x y (addBase + j) = Nat.testBit y j := by
+  unfold encReloc
+  rw [show addBase + j = addBase + 1 * j from by omega,
+      writeBits_stride_at addBase 1 y (by omega) n _ j hj]
+
+theorem encReloc_carry (n accBase addBase x y : Nat) (hv : accBase + n ≤ addBase) :
+    encReloc n accBase addBase x y (addBase + n) = false := by
+  unfold encReloc
+  rw [writeBits_stride_off addBase 1 y n _ (addBase + n) (fun i hi he => by omega),
+      writeBits_stride_off accBase 1 x n _ (addBase + n) (fun i hi he => by omega)]
+
+/-- ★ the two register decodes of the `assumes` assignment, quoted through
+`decodeReg_eq_mod_of_testBit`.  ⚠ The binder bounds `x, y < 2^n` are what turn `% 2^n` into the
+value itself. -/
+theorem encReloc_decodes (n accBase addBase x y : Nat) (hv : accBase + n ≤ addBase)
+    (hx : x < 2^n) (hy : y < 2^n) :
+    FormalRV.BQAlgo.decodeReg (fun i => accBase + i) n (encReloc n accBase addBase x y) = x
+  ∧ FormalRV.BQAlgo.decodeReg (fun i => addBase + i) n (encReloc n accBase addBase x y) = y := by
+  refine ⟨?_, ?_⟩
+  · rw [FormalRV.BQAlgo.BabbushQROM.decodeReg_eq_mod_of_testBit _ n x _
+      (fun i hi => encReloc_acc n accBase addBase x y i hi hv)]
+    exact Nat.mod_eq_of_lt hx
+  · rw [FormalRV.BQAlgo.BabbushQROM.decodeReg_eq_mod_of_testBit _ n y _
+      (fun i hi => encReloc_add n accBase addBase x y i hi)]
+    exact Nat.mod_eq_of_lt hy
+
+/-- ★ `Gate.WellTyped` for the parse's own term — §12b″'s `ascGate_wellTyped` over a per-cell
+bound.  ⚠ BOUNDED at `k < n`: a cell above the trip count is never built. -/
+theorem relocAdder_wellTyped (dim n accBase addBase : Nat)
+    (hv : accBase + n ≤ addBase) (hdim : addBase + n + 1 ≤ dim) :
+    FormalRV.BQAlgo.Gate.WellTyped dim
+      (FormalRV.Framework.Gate.seq (ascGate (relocMajGt n accBase addBase) n)
+        (ascGate (relocUmaGt n accBase addBase) n)) := by
+  -- ⚠ `Gate.WellTyped` and `cuccaro_MAJ` are both `def`s that whnf, so the anonymous constructor
+  --   reaches the six wire facts directly; `simp only […, if_pos, if_neg]` does NOT fire (those
+  --   need their hypothesis as an argument) and leaves the goal in a shape `refine` cannot match.
+  refine ⟨ascGate_wellTyped _ (by omega) n (fun k hk => ?_),
+          ascGate_wellTyped _ (by omega) n (fun k hk => ?_)⟩
+  · rw [relocMajGt_eq]
+    by_cases h0 : k = 0
+    · subst h0
+      rw [if_pos rfl]
+      exact ⟨⟨by omega, by omega, by omega⟩, ⟨by omega, by omega, by omega⟩,
+             by omega, by omega, by omega, by omega, by omega, by omega⟩
+    · rw [if_neg h0]
+      exact ⟨⟨by omega, by omega, by omega⟩, ⟨by omega, by omega, by omega⟩,
+             by omega, by omega, by omega, by omega, by omega, by omega⟩
+  · rw [relocUmaGt_eq]
+    by_cases h0 : n - 1 - k = 0
+    · rw [if_pos h0]
+      exact ⟨⟨by omega, by omega, by omega, by omega, by omega, by omega⟩,
+             ⟨by omega, by omega, by omega⟩, by omega, by omega, by omega⟩
+    · rw [if_neg h0]
+      exact ⟨⟨by omega, by omega, by omega, by omega, by omega, by omega⟩,
+             ⟨by omega, by omega, by omega⟩, by omega, by omega, by omega⟩
+
+/-- the trailing `|0⟩_q[addBase+n]` factor of the `assumes` is a NO-OP on the two band writes —
+which is exactly what makes `encReloc` (with no carry write in it) the writer's `basisOf`. -/
+theorem encReloc_setAt (n accBase addBase x y : Nat) (hv : accBase + n ≤ addBase) :
+    setAt (encReloc n accBase addBase x y) (addBase + n) false
+      = encReloc n accBase addBase x y := by
+  funext w
+  unfold setAt
+  by_cases hw : w = addBase + n
+  · subst hw
+    simp only [beq_self_eq_true, if_true]
+    exact (encReloc_carry n accBase addBase x y hv).symm
+  · simp only [beq_iff_eq, if_neg hw]
+
+/-! ### §12f ★★★★★★ **THE ROW** — §12c's transplant, and it proves NO arithmetic
+
+★ Every arithmetic fact is QUOTED:
+  the SUM band  — `relocated_sumCorrect`, read per-bit through `decodeReg_testBit`;
+  the ADD band  — `relocated_addendRestored`, then `encReloc_add`;
+  the CARRY     — `relocated_ancRestored`.
+⚠ Unlike `50_Shor.prog`'s adder row, there is NO legacy encoding to hit: those three theorems take
+an ARBITRARY `f` with `f (addBase+n) = false`, so the corpus's own `assumes` assignment IS their
+`f`.  That is the whole reason this row needed no new mathematics. -/
+
+theorem relocAdder_binders : cxRelocAdderReq.binders
+    = [("x", some (SExpr.pow (.lit 2) (.var "n"))),
+       ("y", some (SExpr.pow (.lit 2) (.var "n")))] := rfl
+
+set_option maxHeartbeats 4000000 in
+theorem relocAdder_correct (F dim n accBase addBase : Nat) (c : Ctx)
+    (hn : c.lookupVar "n" = ((n : ℕ) : ℂ))
+    (hacc : c.lookupVar "accBase" = ((accBase : ℕ) : ℂ))
+    (hadd : c.lookupVar "addBase" = ((addBase : ℕ) : ℂ))
+    (hv : accBase + n ≤ addBase) (hdim : addBase + n + 1 ≤ dim) :
+    specTriple cxRelocAdderReq cxDefs F c dim
+      (gateCom dim (FormalRV.Framework.Gate.seq (ascGate (relocMajGt n accBase addBase) n)
+        (ascGate (relocUmaGt n accBase addBase) n))) := by
+  refine specTriple_of_gate_transplant cxRelocAdderReq cxDefs F c dim _ _ _
+    (fun c' => encReloc n accBase addBase
+        (toN (SExpr.evalF cxDefs F c' (.var "x"))) (toN (SExpr.evalF cxDefs F c' (.var "y"))))
+    rfl rfl rfl rfl (relocAdder_wellTyped dim n accBase addBase hv hdim) ?_
+  rw [relocAdder_binders]
+  intro jx hjx jy hjy
+  set cc := (c.withVar "x" ((jx : Nat) : ℂ)).withVar "y" ((jy : Nat) : ℂ) with hcc
+  have hn' : SExpr.evalF cxDefs F cc (SExpr.var "n") = (n : ℂ) :=
+    valN_var _ _ _ _ _ (by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hn)
+  have hacc' : SExpr.evalF cxDefs F cc (SExpr.var "accBase") = (accBase : ℂ) :=
+    valN_var _ _ _ _ _ (by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hacc)
+  have hadd' : SExpr.evalF cxDefs F cc (SExpr.var "addBase") = (addBase : ℂ) :=
+    valN_var _ _ _ _ _ (by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hadd)
+  have hx : SExpr.evalF cxDefs F cc (SExpr.var "x") = ((jx : Nat) : ℂ) :=
+    valN_var _ _ _ _ _ (by rw [hcc]; simp [Ctx.withVar, Ctx.lookupVar])
+  have hy : SExpr.evalF cxDefs F cc (SExpr.var "y") = ((jy : Nat) : ℂ) :=
+    valN_var _ _ _ _ _ (by rw [hcc]; rfl)
+  have haccn : SExpr.evalF cxDefs F cc (SExpr.add (.var "accBase") (.var "n"))
+      = ((accBase + n : Nat) : ℂ) := valN_add _ _ _ _ _ _ _ hacc' hn'
+  have haddn : SExpr.evalF cxDefs F cc (SExpr.add (.var "addBase") (.var "n"))
+      = ((addBase + n : Nat) : ℂ) := valN_add _ _ _ _ _ _ _ hadd' hn'
+  -- ⚠ the two binder bounds ARE `< 2^n`, and they are what turn `decodeReg`'s `% 2^n` into
+  --   the values themselves (`encReloc_decodes`).
+  have hpow : ∀ (d : Ctx), SExpr.evalF cxDefs F d (SExpr.var "n") = (n : ℂ) →
+      toN (SExpr.evalF cxDefs F d (SExpr.pow (.lit 2) (.var "n"))) = 2^n := by
+    intro d hd; exact valN_toN (valN_pow _ _ _ _ _ 2 n (valN_lit _ _ _ _) hd)
+  have hjxN : jx < 2^n := by rw [hpow c (valN_var _ _ _ _ _ hn)] at hjx; exact hjx
+  have hjyN : jy < 2^n := by
+    rw [hpow (c.withVar "x" ((jx : Nat) : ℂ))
+        (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hn))] at hjy
+    exact hjy
+  -- ★ `enc` normalised ONCE, then rewritten INSIDE each branch (Rail §12c's trap).
+  have henc : encReloc n accBase addBase
+      (toN (SExpr.evalF cxDefs F cc (.var "x"))) (toN (SExpr.evalF cxDefs F cc (.var "y")))
+      = encReloc n accBase addBase jx jy := by rw [valN_toN hx, valN_toN hy]
+  have hclean : encReloc n accBase addBase jx jy (addBase + n) = false :=
+    encReloc_carry n accBase addBase jx jy hv
+  have hdec := encReloc_decodes n accBase addBase jx jy hv hjxN hjyN
+  have hsum : FormalRV.BQAlgo.decodeReg (fun i => accBase + i) n
+        (FormalRV.BQAlgo.Gate.applyNat (FormalRV.BQAlgo.relocatedAdderCircuit accBase addBase n)
+          (encReloc n accBase addBase jx jy)) = (jx + jy) % 2^n := by
+    rw [FormalRV.BQAlgo.relocated_sumCorrect n accBase addBase _ hv hclean, hdec.1, hdec.2]
+  refine ⟨?_, ?_⟩
+  · -- (A) THE ENCODING BRIDGE
+    -- ⚠ `henc` is NOT needed here: `basisOf` unfolds to the two `writeBits`, and `valN_toN`
+    --   normalises the two values in place — the beta-redex never survives to need rewriting.
+    simp only [basisOf,
+      wires_range_q cxDefs F cc _ _ accBase (accBase+n) hacc' haccn,
+      wires_range_q cxDefs F cc _ _ addBase (addBase+n) hadd' haddn,
+      wires_one_q cxDefs F cc _ (addBase+n) haddn,
+      Nat.add_sub_cancel_left, valN_toN hx, valN_toN hy,
+      List.foldl_cons, List.foldl_nil]
+    exact encReloc_setAt n accBase addBase jx jy hv
+  · -- (B) THE OLD THEOREMS, PER CELL.
+    intro p hp
+    simp only [henc]
+    rw [relocAdder_applyNat accBase addBase n hv]
+    have hV : toN (SExpr.evalF cxDefs F cc
+        (SExpr.mod (SExpr.add (.var "x") (.var "y")) (SExpr.pow (.lit 2) (.var "n"))))
+        = (jx + jy) % 2^n :=
+      valN_toN (valN_mod _ _ _ _ _ (jx+jy) (2^n)
+        (valN_add _ _ _ _ _ jx jy hx hy)
+        (valN_pow _ _ _ _ _ 2 n (valN_lit _ _ _ _) hn') (Nat.two_pow_pos n))
+    simp only [writerCells,
+      wires_range_q cxDefs F cc _ _ accBase (accBase+n) hacc' haccn,
+      wires_range_q cxDefs F cc _ _ addBase (addBase+n) hadd' haddn,
+      wires_one_q cxDefs F cc _ (addBase+n) haddn,
+      Nat.add_sub_cancel_left, hV, valN_toN hy, List.mem_append] at hp
+    rcases hp with (hp | hp) | hp
+    · -- the SUM band — `relocated_sumCorrect`, read per-bit
+      simp only [List.mem_map] at hp
+      obtain ⟨q, hq, rfl⟩ := hp
+      obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem accBase 1 n q hq
+      refine ⟨by simp only [hqe]; omega, ?_⟩
+      simp only [hqe, show accBase + 1 * q.2 = accBase + q.2 from by omega]
+      rw [← hsum, FormalRV.BQAlgo.BabbushQROM.decodeReg_testBit
+            (fun i => accBase + i) n _ q.2 hlt]
+    · -- the ADD band, restored
+      simp only [List.mem_map] at hp
+      obtain ⟨q, hq, rfl⟩ := hp
+      obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem addBase 1 n q hq
+      refine ⟨by simp only [hqe]; omega, ?_⟩
+      simp only [hqe, show addBase + 1 * q.2 = addBase + q.2 from by omega]
+      rw [FormalRV.BQAlgo.relocated_addendRestored n accBase addBase _ hv q.2 hlt]
+      exact encReloc_add n accBase addBase jx jy q.2 hlt
+    · -- the CARRY ancilla, returned clean
+      simp only [List.zipIdx, List.map, List.mem_cons, List.not_mem_nil, or_false] at hp
+      subst hp
+      exact ⟨by omega, FormalRV.BQAlgo.relocated_ancRestored n accBase addBase _ hv hclean⟩
+
+/-- ★★★★★★ **THE TWO HALVES MEET.**  The `Gate` is the PARSE (§12c's `_lower`), and the row is
+about it — so the theorem above is a statement about `80_CainXu2026.prog`, not about a
+hand-built circuit. -/
+theorem relocAdder_spec_is_about_the_parsed_call (F dim n accBase addBase : Nat) (c : Ctx)
+    (hn : c.lookupVar "n" = ((n : ℕ) : ℂ))
+    (hacc : c.lookupVar "accBase" = ((accBase : ℕ) : ℂ))
+    (hadd : c.lookupVar "addBase" = ((addBase : ℕ) : ℂ))
+    (hv : accBase + n ≤ addBase) (hdim : addBase + n + 1 ≤ dim)
+    (G : Nat) (env venv : List (String × Nat)) :
+    ∃ C : BaseCom dim,
+      (elabAt cxGadgets [] (G+9) env
+          (Circ.call "relocAdder"
+            [GExpr.lit n, GExpr.lit accBase, GExpr.lit addBase] MapExpr.idM)).toBaseCom
+          [] dim venv 0 = some C
+      ∧ specTriple cxRelocAdderReq cxDefs F c dim C :=
+  ⟨_, relocAdder_lower dim n accBase addBase G env venv,
+     relocAdder_correct F dim n accBase addBase c hn hacc hadd hv hdim⟩
+
+/-- ⚠⚠ ANTI-VACUITY at `n = 2, accBase = 0, addBase = 4, dim = 7` — the smallest width at which the
+MAJ chain has two cells (so §12b⁗'s re-association is doing real work) and the requires holds. -/
+theorem relocAdder_is_satisfiable :
+    ∃ C : BaseCom 7,
+      (elabAt cxGadgets [] 9 [] (Circ.call "relocAdder"
+          [GExpr.lit 2, GExpr.lit 0, GExpr.lit 4] MapExpr.idM)).toBaseCom [] 7 [] 0 = some C
+      ∧ specTriple cxRelocAdderReq cxDefs 0
+          (ctxOf cxRelocAdderReq 7 [("n",2),("accBase",0),("addBase",4)]) 7 C :=
+  relocAdder_spec_is_about_the_parsed_call 0 7 2 0 4 _
+    (by simp [ctxOf, natEnv, Ctx.lookupVar]) (by simp [ctxOf, natEnv, Ctx.lookupVar])
+    (by simp [ctxOf, natEnv, Ctx.lookupVar]) (by omega) (by omega) 0 [] []
 
 end FormalRV.Audit.CainXu2026.SemanticProof
