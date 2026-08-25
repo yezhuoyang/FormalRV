@@ -480,4 +480,103 @@ theorem loop_qppm_spec_holds (de : DefEnv) (F : Nat) (genv : PPMGadgetEnv) (ifue
     rw [hCs]
     exact loop_correct de F _ dim _ hlk hdim
 
+
+/-! ## §10 ★★★★★★ **`93_PauliCond.qppm` ⊨ ITS OWN SPEC — LOOP + COMPILE-TIME CONDITIONAL.**
+
+★ The same five steps as §9, with `circAgree_ite` doing the extra work.  ⚠ The cell is now an
+`ite` whose predicate `GPred.testBit cst i` is evaluated in the ENVIRONMENT, so each trip lowers to
+`embedU (X k)` or to `cskip` — and BOTH arms have to be produced, which is what makes this rung
+different from §9 rather than merely longer. -/
+
+open FormalRV.QParamSpec.Corpus.Small in
+theorem cond_inline_id (genv : PPMGadgetEnv) (ifuel : Nat) :
+    inlineCalls genv ifuel condQppm.prog = condQppm.prog := by
+  rcases ifuel with _ | _ | _ | j <;> rfl
+
+theorem cond_requires_pin :
+    FormalRV.QParamSpec.Corpus.Small.condReq.requires
+      = FormalRV.QParamSpec.QParamSpec.SProp'.and (.cmp .lt (.lit 0) (.var "n"))
+          (FormalRV.QParamSpec.QParamSpec.SProp'.and (.cmp .le (.var "n") (.var "dim"))
+            (.cmp .lt (.var "cst") ((FormalRV.QParamSpec.QParamSpec.SExpr.lit 2).pow (.var "n")))) :=
+  rfl
+
+open FormalRV.QParamSpec.Corpus.Small in
+open FormalRV.QParamSpec.QParamSpec in
+/-- The conditional loop's `.prog` circuit lowers to the `Com`-fold `cond_correct` is stated over. -/
+theorem cond_src_lowers {dim : Nat} (aenv : ArrEnv) (env : VarEnv) :
+    condProgC.toBaseCom aenv dim env 0
+      = some ((List.range ((GExpr.var "n").eval env aenv)).foldl
+                (fun acc k => Com.useq acc
+                  (if Nat.testBit ((GExpr.var "cst").eval env aenv) k
+                   then Com.embedU (BaseUCom.X k) else Com.cskip)) Com.cskip) := by
+  rw [cond_shapes.1]
+  have h := toBaseCom_forRange_cells (dim := dim) aenv env 0 "i" (.lit 0) (.var "n")
+    (Circ.ite (GPred.testBit (.var "cst") (.var "i")) (Circ.X (.var "i")) Circ.skip)
+    (fun k => if Nat.testBit ((GExpr.var "cst").eval env aenv) k
+              then Com.embedU (BaseUCom.X k) else Com.cskip)
+    -- ⚠ `toBaseCom`'s `.ite` arm gives `if p then some A else some B`, while the cell wants
+    --   `some (if p then A else B)` — `Option` has to be pushed THROUGH the conditional, which is
+    --   what `split` does.  A `by_cases` on the predicate does not help: after `simp` the test is
+    --   the raw environment lookup, not the `GExpr.eval` the hypothesis was stated about.
+    (fun k => by
+      -- the loop variable is bound in the cell's OWN environment, so `"i"` reads back as `0 + k`
+      -- and `"cst"` steps past it; `Nat.zero_add` then matches the wire.
+      simp [Circ.toBaseCom, GPred.eval, GExpr.eval, List.find?_cons,
+            show ("i" == "cst") = false from by decide,
+            show ("i" == "i") = true from by decide,
+            Nat.zero_add]
+      split <;> rfl)
+  simpa using h
+
+open FormalRV.QParamSpec.Corpus.Small in
+open FormalRV.QParamSpec.QParamSpec in
+/-- ★★★★★★ **`93_PauliCond.qppm` SATISFIES THE SPEC IT SHIPS WITH — at every `n` and every `cst`.** -/
+theorem cond_qppm_spec_holds (de : DefEnv) (F : Nat) (genv : PPMGadgetEnv) (ifuel : Nat)
+    (aenv : ArrEnv) :
+    Obligation.ppmSpecSat condReq de F genv ifuel aenv (.lit 0) (.lit 0) (.lit 0)
+      condQppm.prog := by
+  refine CompilerCorrect.ppmSpecSat_of_resourceLocal (src := condProgC) (fun _ => id)
+    (fun dim env => ?_) (fun dim c w => CompilerCorrect.resourceLocal_id _) (fun post hE => ?_)
+    (fun dim env hpre Cs hs => ?_)
+  · obtain ⟨Cp, Cs, hp, hsrc, hEq⟩ := cond_channels_agree (dim := dim) aenv env 0
+    refine ⟨Cp, Cs, ?_, hsrc, hEq⟩
+    show (toCircFreshInlined genv ifuel (.lit 0) (.lit 0) (.lit 0) condQppm.prog).bind _ = _
+    rw [toCircFreshInlined, cond_inline_id, cond_shapes.2]
+    exact hp
+  · rw [cond_ensures] at hE
+    cases hE
+    rfl
+  · have hlkN : (Obligation.ctxOfEnv dim env).lookupVar "n"
+        = (((GExpr.var "n").eval env aenv : ℕ) : ℂ) :=
+      Obligation.ctxOfEnv_lookupVar dim env aenv "n" (by decide)
+    have hlkC : (Obligation.ctxOfEnv dim env).lookupVar "cst"
+        = (((GExpr.var "cst").eval env aenv : ℕ) : ℂ) :=
+      Obligation.ctxOfEnv_lookupVar dim env aenv "cst" (by decide)
+    have hb : SExpr.evalF de F (Obligation.ctxOfEnv dim env)
+        ((SExpr.lit 2).pow (SExpr.var "n"))
+        = ((2 ^ ((GExpr.var "n").eval env aenv) : ℕ) : ℂ) :=
+      valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hlkN)
+    have hpos : 0 < toN (SExpr.evalF de F (Obligation.ctxOfEnv dim env)
+        ((SExpr.lit 2).pow (SExpr.var "n"))) := by
+      rw [valN_toN hb]; exact Nat.two_pow_pos _
+    have hdim : (GExpr.var "n").eval env aenv ≤ dim := by
+      have h1 : SProp'.holds de F
+          ((Obligation.ctxOfEnv dim env).withVar "v" ((0 : ℕ) : ℂ))
+          condReq.requires := hpre 0 hpos
+      rw [cond_requires_pin] at h1
+      obtain ⟨_, hnd, _⟩ := h1
+      simp only [SProp'.holds, SExpr.evalF, CmpOp.rel,
+                 withVar_lookupVar_ne _ _ _ _ (by decide : ¬ ("v" = "n")),
+                 withVar_lookupVar_ne _ _ _ _ (by decide : ¬ ("v" = "dim")),
+                 hlkN, ctxOfEnv_lookupVar_dim] at hnd
+      simpa [toI_natCast] using hnd
+    have hCs : Cs = (List.range ((GExpr.var "n").eval env aenv)).foldl
+        (fun acc k => Com.useq acc
+          (if Nat.testBit ((GExpr.var "cst").eval env aenv) k
+           then Com.embedU (BaseUCom.X k) else Com.cskip)) Com.cskip := by
+      rw [cond_src_lowers aenv env] at hs
+      exact (Option.some.inj hs).symm
+    rw [hCs]
+    exact cond_correct de F _ dim _ _ hlkN hlkC hdim
+
 end FormalRV.PPM.Proofs.SmallPauli
