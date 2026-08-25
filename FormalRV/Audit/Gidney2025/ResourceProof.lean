@@ -1730,10 +1730,16 @@ Its own advice is *"date them, and re-measure before quoting one as current"*, s
 that rather than editing it: **§7's table predates §9's finding AND §9's fix, and every "C" entry
 in it now needs re-measuring, not quoting.**
 
-**7 of 25 columns are welded** — `cxCascade`, `scatterBand`, `mxDescending`, `mzDescending`,
-`ventCorrectAt` (§5/§6), `gGradientPrep` (§8), `gidneyCompare` (§10e).
+**⚠ 2026-08-25, LATER THE SAME DAY — THIS COUNT MOVED AND THE TABLE BELOW IS NOW HISTORY.**
+The three units this section calls "ordinary proof work now" were DONE in §12 and §14.
+**10 of 25 columns are welded** — `cxCascade`, `scatterBand`, `mxDescending`, `mzDescending`,
+`ventCorrectAt` (§5/§6), `gGradientPrep` (§8), `gidneyCompare` (§10e), **`gidneyModAddBack` (§12f),
+`gLoop2Step` and `gUnloop2Step` (§14e)**.  Everything below stays because the MEASUREMENTS and the
+`requires` warning are still the record of how they were unblocked — but its "what each still
+needs" list is DISCHARGED, not pending.  ⚠ The remaining fifteen paragraph is still current.
 
-★★ **THREE MORE HAVE NO REMAINING DIVERGENCE — ALL FIVE KEYS AGREE, MEASURED**
+★★ **THREE MORE HAVE NO REMAINING DIVERGENCE — ALL FIVE KEYS AGREE, MEASURED** (✅ ALL THREE NOW
+PROVED — §12f, §14e)
 (`scripts/ProbeG25Step2.lean`, inside each block's own `requires`, against the corrected
 `cliff*` defines).  They are ordinary proof work now, not blocked on anything:
 
@@ -1753,7 +1759,9 @@ disagree with the circuit by 2 for a reason that has nothing to do with the circ
 ★ **MEASURE INSIDE THE `requires`.**  A `resource` line is only a claim where the block's own
 precondition holds, and a spec function evaluated outside it is not evidence of anything.
 
-★ WHAT EACH OF THE THREE STILL NEEDS (proof work, named):
+★ WHAT EACH OF THE THREE STILL NEEDED (✅ ALL DONE — §12 and §14; kept because the ROUTE it names
+is the route that was taken, and one item on it turned out to be incomplete: it did not see that
+the SPEC half needed an `evalF_pow_nat` that `QParamEval` does not ship — see §14's header):
  * `gidneyModAddBack` — the circuit half needs `prepMaskedP`'s loop, whose cell is a BIT TEST on a
    constant (`GPred.testBit p j`), i.e. a popcount cell: `Grover.cost_unrollAsc_sum` plus the
    POPCOUNT BRIDGE the rail already carries.  The spec half needs `popCountBelow` through
