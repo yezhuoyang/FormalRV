@@ -59,10 +59,26 @@
 
   ## ⚠⚠ WHAT IS **NOT** HERE — said before anything else, because the number matters
 
-  `70_Gidney2025.prog` carries **25** `resource` blocks.  This file proves **five**, welded.  The
-  twenty it does not prove are not an oversight and they are not "more of the same": every one of
-  them needs a cost rule this tree does not have.  §7 names each of the twenty and which rule it
-  is blocked on.  ★ Five welded columns that are true beat twenty that are asserted.
+  `70_Gidney2025.prog` carries **25** `resource` blocks.  **13 are welded as of 2026-08-25**:
+  `cxCascade`, `scatterBand`, `mxDescending`, `mzDescending`, `ventCorrectAt` (§6), `gGradientPrep`
+  (§8), `gidneyCompare` (§10), `gidneyModAddBack` (§12), `gLoop2Step`, `gUnloop2Step` (§14),
+  `gLoop2`, `gUnloop2` (§16) and `gQftMeasure` (§17).
+
+  ⚠⚠⚠ **§7's TABLE OF WHAT THE REST ARE BLOCKED ON IS STALE IN EVERY ROW AND HAS BEEN RETRACTED
+  TWICE.**  Read §16's and §17's headers before believing any of it: its "blocker C" (a missing
+  `Σ` rule) **never existed** — `QParamEval.evalF_sum_nat` and `QParamCompose.evalF_app_sum_nat`
+  predate this file and are exactly it — and its "nested `min` loop" for `gQftMeasure` was not a
+  rule either, because `Circ.costN?` charges a `cif` by its body.  Blockers A and B were already
+  shut in §7's own text.  ★ **The lesson is the one §7 records about itself: a blocker list
+  grouped by SYMPTOM survives the arrival of its own fix, because nobody re-reads it.**
+
+  ★ THE ONE LIVE, MEASURED BLOCKER IS §19's, and it is not a missing rule either: `ctxOf` has no
+  ARRAY channel, so `cxTable`'s `Tanf[·]` reads `0` on the spec side exactly as `aenv = []` makes
+  it read `0` on the circuit side — a `lookupPP` column proved at a `ctxOf` context would be TRUE
+  and would test NOTHING.  §19 measures the 12 Cliffords that agreement hides.  That gates seven
+  of the twelve columns still open.
+
+  ★ 13 welded columns that are true beat 25 that are asserted.
 
   ## ⚠⚠ AND `specCostOK` CONSTRAINS FIVE KEYS OF THE NINE
 
@@ -682,6 +698,16 @@ theorem mx_and_mz_do_not_cost_the_same :
   decide
 
 /-! ## §7 ⚠⚠⚠ **THE TWENTY COLUMNS THIS FILE DOES NOT PROVE, AND WHAT EACH IS BLOCKED ON**
+
+⚠⚠⚠ **2026-08-25 — RETRACTED IN FULL.  DO NOT QUOTE THE TABLE BELOW; IT IS STALE IN EVERY ROW.**
+This is the SECOND retraction of this section, and the second time for the same reason it names
+itself.  Since it was written: `gidneyCompare`, `gidneyModAddBack`, `gLoop2Step`, `gUnloop2Step`,
+`gLoop2`, `gUnloop2` and `gQftMeasure` have all closed, and **not one of them needed a new rule**.
+"Blocker C" — the `Σ` — never existed at all (§16's header, with the two lemmas named).  The
+`gQftMeasure` row's "nested `for 1 ≤ d < min(g, u+1)`" was not a rule either (§17's header).
+The section is kept, unedited below its two earlier retractions, because the pattern it documents
+is worth more than the list: **a blocker grouped by SYMPTOM outlives its own fix.**  The live,
+measured blocker is §19's, and it is not in this table.
 
 ⚠⚠ **2026-08-24 — THIS SECTION WAS WRITTEN WHEN ALL THREE BLOCKERS WERE OPEN.  TWO ARE NOW SHUT,
 AND ITS FRAMING SENTENCE IS RETRACTED.**  It read:
