@@ -244,6 +244,10 @@ import FormalRV.Arithmetic.Corpus.CorpusArithModMult
 -- environment, which is the shape every `<g>_cost` lemma in this tree has; `ModMultFold` is the
 -- first lane to spend it (`maModMultConst`, `maModMultInPlace`, `maMultTargetSwap`).
 import FormalRV.QParamSpec.CostCallLoop
+-- ★★★★★★ THE SELF-RECURSION RULE.  Every loop rule in this tree walks a `forRange`; a whole family
+-- of gadgets (Phaseup, MeasuredSqrtUnlookup, ulGrayWalk, bqTree, and everything downstream —
+-- SEVENTEEN rows, measured) has no loop constructor at all and recurses by calling itself twice.
+import FormalRV.QParamSpec.CostSelfRec
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceModMultFold
 -- ★ THE SECOND LANE ON THE CALL-CELL RAIL, and the FIRST Lean binding of `unarylookup.prog` — it
 -- parsed and was "surveyed" for a year, but no `prog_env` for it existed, so nothing had ever
