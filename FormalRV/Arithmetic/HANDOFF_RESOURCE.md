@@ -8,64 +8,71 @@ Session of 2026-08-24 took the resource column from **0 proved to 53**; the next
 2026-08-25 took **62 → 65** by closing the call-cell rail hole, and found six MORE rows carrying a
 wrong number. A second pass the same day took **65 → 87** — `cuccaro.prog` CLOSED (23/23) and
 three `unarylookup.prog` rows — by refuting a recorded blocker that had stalled fourteen rows
-across two sessions. Each session found most of §3 stale. This is what all four learned.
+across two sessions. A third and fourth pass took **87 → 100**, closed the LAST ordinary row, and
+**opened the self-recursion blocker that gated seventeen** —  has consumers now.
+Each session found most of §3 stale. This is what all five learned.
 
 ---
 
 ## 0. RUN THESE FIRST — do not trust any number below
 
 ```
-PYTHONIOENCODING=utf-8 python scripts/census_resource_columns.py  # 23 Arithmetic OPEN
-grep -rn "theorem.*_specCostOK" --include=*.lean FormalRV/Arithmetic/ | wc -l   # expect 97
-grep -rn "theorem.*_specCostOK" --include=*.lean FormalRV/ | wc -l              # expect 109
+PYTHONIOENCODING=utf-8 python scripts/census_resource_columns.py  # 20 Arithmetic OPEN
 PYTHONIOENCODING=utf-8 python scripts/check_arith_progs.py                      # expect 16/16
 python scripts/check_orphan_docstring.py                                        # expect 0
 ```
 
-### ⚠⚠⚠ THE ARITHMETIC WORK LIST, MEASURED 2026-08-25 (third pass) — 23 rows, **ONE** ordinary
+### ⚠⚠⚠ THE ARITHMETIC WORK LIST, MEASURED 2026-08-25 (fourth pass) — 20 rows
 
-**`FormalRV/Arithmetic/` IS EFFECTIVELY DONE FOR THE RESOURCE COLUMN.** Of the 23 rows left,
-**22 are genuinely blocked or refuted** and exactly ONE is ordinary work.
+**ZERO ORDINARY WORK REMAINS.** Every one of the 20 is blocked, refuted, or unstatable.
 
 | file | open | shape |
 |---|---|---|
-| `BabbushQROM/babbushqrom.prog` | 5 | ⛔ `bqTree`/`bqTreeRev` self-recurse; 3 wrap them |
-| `Phaseup/phaseup.prog` | 4 | ⛔ all self-recurse |
-| `MeasuredSqrtUnlookup/measuredsqrt.prog` | 3 | ⛔ all self-recurse |
+| `BabbushQROM/babbushqrom.prog` | 5 | ⛔ `bqTree`/`bqTreeRev` self-recurse (Σ-LEAF); 3 wrap them |
+| `MeasuredSqrtUnlookup/measuredsqrt.prog` | 3 | ⛔ self-recursion |
 | `Windowed/windowed.prog` | 3 | ⛔ the Gray rows, via `ulGrayRead` |
-| `UnaryLookup/unarylookup.prog` | 2 | ⛔ `ulGrayWalk` self-recurses, `ulGrayRead` wraps it |
 | `ModExp/modexp.prog` | 2 | ✗ REFUTED (agree at ZERO points) |
-| `ModMult/modmult.prog` | 2 | ✗ `mmInPlace` REFUTED · ★ **`mmConstGate` is the ONE ordinary row** |
+| `Phaseup/phaseup.prog` | 2 | ⛔ `phOneHotRead` → `ulGrayWalk` (Σ-LEAF); `phPhaseupSkeleton` wraps it |
+| `UnaryLookup/unarylookup.prog` | 2 | ⛔ `ulGrayWalk` (Σ-LEAF), `ulGrayRead` wraps it |
+| `ModMult/modmult.prog` | 1 | ✗ `mmInPlace` REFUTED |
 | `Adder/transport.prog` | 1 | `adGidneyAt` — `@ shift(base)` rail gap |
 | `MeasuredAdder/30_MeasAdder.prog` | 1 | `measAdder` — a `program` block, unstatable |
 
-**1 ordinary · 17 behind self-recursion · 3 refuted · 1 rail-gap · 1 unstatable.**
-`cuccaro.prog` (23/23) and `gidney_modadd.prog` are complete; `unarylookup.prog` is 8/10,
-`windowed.prog` 6/9, `babbushqrom.prog` 2/7 — the remainders in all three are the ⛔ rows.
+`cuccaro.prog` (23/23) and `gidney_modadd.prog` are complete; `modmult.prog` is 27/28,
+`unarylookup.prog` 8/10, `windowed.prog` 6/9, `phaseup.prog` 35/37, `babbushqrom.prog` 25/30.
 
-### ★★★★★★ THE ONE ORDINARY ROW LEFT, AND EXACTLY WHAT IT NEEDS
+### ✅✅ THE SELF-RECURSION BLOCKER IS OPEN — AND THE REMAINING 15 SPLIT IN TWO
 
-**`mmConstGate`** (`modmult.prog`). Body is `for 0 ≤ j < bits: mmStep(bits, N, a, j)`, so the COST
-side is `CostCallLoop.cost_call_forRange_sum_env` at `CorpusArithResourceModMultStep.mmStep_cost`
-— the same shape `ulMultiIteration` already uses, with the same `hga`-forces-the-fuel caveat.
+**`CostSelfRec` HAS ITS FIRST CONSUMERS.** `cost_selfrec_binary_fueled` (§2b) makes the FUEL an
+index of the family, exactly as the depth already was, and carries an adequacy schedule `thr`
+through the induction. `phPhaseWalkSkeleton` and `phPhaseupFullSkeleton` are priced at EVERY depth
+and every adequate fuel — see `Corpus/CorpusArithResourcePhaseup.lean`.
+⚠ The file's own recorded "way out 2" — carry groundness alongside the cost — was NOT needed.
 
-⚠ **THE SPEC SIDE IS THE WHOLE COST OF THE ROW.** The declared block multiplies each window by
-`nz((a·2^j) % N)`, where `nz(x) = if x = 0 then 0 else 1` is a `.prog` `define` carrying a
-CONDITIONAL, and **no `valN_*` rule for that arm exists yet.** Writing one is the work.
-★ Under the row's own `requires (∀ w < bits . 0 < (a·2^w) % N)` every factor is `1`, so the answer
-is the plain Σ — the `nz` exists to keep the line true when a window's constant vanishes, which is
-the same reason `ccModAddCleanGate` states its firing arm.
+★★ **THE RECIPE, so the next fifteen are mechanical:**
+1. Read the node's right-nested chain and count the two children's fuel drops (`dropL`, `dropR`).
+2. Pick `thr d` so BOTH survive: `thr (d+1) ≤ f → thr d ≤ f − dropL ∧ thr d ≤ f − dropR`, `omega`.
+3. Decompose the fuel at a numeral **large enough that BOTH children sit at `_ + 1`**.
+   ⚠⚠ THIS IS THE ONE REAL TRAP. `elabAt` is STUCK at symbolic fuel — neither
+   `elabAt g env (call …)` nor `elabAt g env Circ.skip` reduces — so a child landing at `g` cannot
+   have its substituted argument `d + 1 − 1` normalised back to `d`, and the failure READS LIKE A
+   WRONG COST. For `phPhaseWalkSkeleton` that means `g + 9`, not `g + 8`.
+4. `h0` likewise needs the `else` branch at `_ + 1` (`elab_skip`), hence `thr 0 = 3`, not `2`.
+5. Hand the rule the leaf and ONE unfolding. Name the node's cells as `abbrev`s first — a
+   seven-statement `show` mis-groups silently otherwise.
 
-⚠ MEASURED, so nobody needs to re-derive it: at `(bits, N, a) = (4, 5, 3)` the four windows carry
-constants `3, 1, 2, 4` and cost `89 + 89 + 87 + 85 = 350`; `Circ.cost?` reports `(896, 128, 350)`.
-**It AGREES.**
-
-### ★★★★★★ AFTER THAT, THE CAMPAIGN IS ONE RULE — THE SELF-RECURSION COST RULE
-
-**SEVENTEEN of the remaining 23 rows sit behind it**, across FIVE files. That makes it the
-highest-leverage item left by a wide margin, ahead of any breadth anywhere in the tree.
-`QParamSpec/CostSelfRec.lean` proves the recurrence (`T d = (2^d − 1)·p + 2^d·l`, axiom-clean);
-what is missing is the INSTANTIATION, and the obstruction is measured (see below).
+⚠ **AND THE SPLIT THAT DECIDES THE REST.** Of the 15 self-recursive rows:
+* **CONSTANT-LEAF, reachable with the rule as it stands** — the `msuMeas*` rows and
+  `bqTree`/`bqTreeRev`'s `toffoli`/`t` keys.
+* **Σ-LEAF, needs one more variant** — `ulGrayWalk`'s and `bqTree`'s `clifford`, because each leaf
+  reads a DIFFERENT table row (`popc(nWord, T[tOff + v + k])`). That is
+  `T d = (2^d − 1)·p + Σ_{k < 2^d} l k`, already named in `CostSelfRec` §4 as
+  `selfrec_sum_leaf_is_the_next_step`. ★ **Writing that ONE variant reaches `ulGrayWalk`,
+  `ulGrayRead`, Windowed's three Gray rows, `phOneHotRead`, `phPhaseupSkeleton` and the five
+  BabbushQROM rows — TWELVE of the remaining 20.** It is the highest-leverage item left, exactly
+  as the fuel index was.
+⚠ A row is FIVE keys, so a gadget whose `toffoli` is constant-leaf and whose `clifford` is Σ-leaf
+counts as CLOSED only when both go through. Do not report half a row.
 
 ⚠⚠ **THE CENSUS IS THE DENOMINATOR; A `specCostOK` COUNT IS NOT.** The census's *discharged* number
 is a heuristic that **over-counts** — `maMultTargetSwap` was credited because
@@ -91,7 +98,7 @@ is a weaker signal than usual — build your module by name.
 
 | column | definition | proved rows |
 |---|---|---|
-| `specCostOK` (resource) | `QParamMeaning.lean:728` — an **equality** against `Circ.cost?` | **97** Arithmetic / **109** tree-wide |
+| `specCostOK` (resource) | `QParamMeaning.lean:728` — an **equality** against `Circ.cost?` | **100** Arithmetic / **112** tree-wide |
 | `specTriple` (state) | `QParamMeaning.lean:~690` | 6 |
 | `specSat` (state ∧ cost) | `QParamMeaning.lean:746` | **0 — zero uses repo-wide** |
 | `outcomes` | not inside `specSat` at all | 0 |
