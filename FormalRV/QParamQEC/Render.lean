@@ -400,7 +400,14 @@ def relOf : IdxExpr → Option (IdxExpr × RelOp × IdxExpr)
           match d with
           | .sub (.add y (.lit 1)) x => some (x, .le, y)
           | .sub y x => some (x, .lt, y)
-          | _ => none
+          -- ⚠⚠ THE FOLDED FORM.  `ltI 0 y` is `1 - (1 - (y - 0))`, and NORMALISING the index
+          --   collapses `y - 0` to `y` — so the bracket became `1 - (1 - y)` and this match, which
+          --   only knew the `.sub` shape, stopped recognising it.  `30_MeasAdder` then printed the
+          --   desugared loop LITERALLY: `for 0 <= #g0 < 1 - (1 - i):`, and `clean` strips from `#`,
+          --   truncating the line to `for 0 <=` — a refusal whose message named the wrong thing.
+          -- ★ A bare `y` here IS `y - 0`, so the relation is `0 < y`.  Reading it back that way is
+          --   exact, not a guess: `ltI (.lit 0) y` normalises to precisely this term.
+          | y => some (.lit 0, .lt, y)
       | .add (.sub a b) (.sub c e) => if a == e && b == c then some (a, .eq, b) else none
       | _ => none
   | _ => none

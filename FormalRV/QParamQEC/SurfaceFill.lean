@@ -120,11 +120,18 @@ def usedOf (D : QecDecl) (A : Appetite) : St → QECProg → IdxExpr × St
       let (_, st1) := usedOf D A st a
       usedOf D A st1 b
   | st, .forRange v lo hi b =>
+      -- ⚠⚠ **ONE PASS.**  This arm walked the body TWICE — once at base 0 to measure it, once at
+      --   the real base to thread the state out — so `usedOf` was exponential in nesting depth,
+      --   exactly the defect it was written to remove from `fill`.  Moving a doubling is not
+      --   removing it, and `30_MeasAdder` stopped finishing a second time before I measured again.
+      -- ★ The second pass was never needed: the walk at base 0 already yields BOTH the per-trip
+      --   width and the seam/ancilla state the body ends in, and the total is `(hi-lo)*u` — the
+      --   bases inside do not change which seam is open when the loop exits.
       let (_, st0) := usedOf D A { st with cbase := .lit 0 } b
       let u := st0.cbase
-      let (_, st') := usedOf D A { st with cbase := addN st.cbase (mulN (subN (.var v) lo) u) } b
-      let fin := if v.startsWith "#" then st'.cbase else addN st.cbase (mulN (subN hi lo) u)
-      (fin, { st' with cbase := fin })
+      let fin := if v.startsWith "#" then addN st.cbase u
+                 else addN st.cbase (mulN (subN hi lo) u)
+      (fin, { st0 with cbase := fin })
   | st, .call nm args =>
       let u := match A.find? (fun g => g.1 == nm) with
                | none => .lit 0

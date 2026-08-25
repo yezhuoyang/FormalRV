@@ -78,6 +78,19 @@ artifact whose whole purpose is to be audited is a defect, not a cosmetic compla
 Sound because this is `Nat` ADDITION — associative and commutative — and `addN` never sees a
 subtraction: `subN` is separate, and monus is exactly why the two are not merged. -/
 def addN (a b : IdxExpr) : IdxExpr :=
+  match a, b with
+  -- ⚠⚠ O(1) FAST PATHS, AND THEY ARE NOT AN OPTIMISATION DETAIL.  The general path FLATTENS both
+  --   sides, so adding to a running base re-walks the whole accumulated sum every time — quadratic
+  --   in TERM SIZE, and the bases in `30_MeasAdder`'s gadgets grow to hundreds of terms.  The
+  --   emitter stopped finishing on it.
+  -- ★ These three cases preserve the SAME normal form (`symbolic… + lit`) the flatten path
+  --   produces, so nothing downstream can tell which path built a term.
+  | .lit 0, _ => b
+  | _, .lit 0 => a
+  | .lit m, .lit n => .lit (m + n)
+  | .add x (.lit m), .lit n => .add x (.lit (m + n))
+  | .lit n, .add x (.lit m) => .add x (.lit (m + n))
+  | _, _ =>
   let ls := addLeaves a ++ addLeaves b
   let c := (ls.filterMap (fun e => match e with | .lit n => some n | _ => none)).foldl (· + ·) 0
   let syms := ls.filter (fun e => match e with | .lit _ => false | _ => true)
