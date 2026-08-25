@@ -30,7 +30,17 @@ witness j=2, tSynth=[0,0,1,1,2,3], synthAnc=[0,0,1,1,2,3], synthBits=[0,0,8,8,16
 witness j=4, tSynth=[0,0,1,1,2,3], synthAnc=[0,0,1,1,2,3], synthBits=[0,0,8,8,16,24]
 
 codes:
-  Surface [[9,1,3]]
+  Surface [[9,1,3]]:
+    stab    X[1]X[2]
+    stab    X[0]X[1]X[3]X[4]
+    stab    X[4]X[5]X[7]X[8]
+    stab    X[6]X[7]
+    stab    Z[0]Z[3]
+    stab    Z[1]Z[2]Z[4]Z[5]
+    stab    Z[3]Z[4]Z[6]Z[7]
+    stab    Z[5]Z[8]
+    logX[0] X[0]X[3]X[6]
+    logZ[0] Z[0]Z[1]Z[2]
 
 program[q: 1, c: synthBits[j+1], anc: synthAnc[j+1]] (Surface[1] P):
   ppmrotQEC(pi/2^(j+1)) Z[P[0][0]] with tSynth[j+1] magic states anc[0, synthAnc[j+1]) c[0, synthBits[j+1])

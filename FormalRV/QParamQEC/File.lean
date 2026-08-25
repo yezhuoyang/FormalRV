@@ -231,13 +231,165 @@ def cssOfDecl (n : Nat) (d : StabDecl) : Option CSSCode :=
   if d.stabs.any (fun p => !(homo PKind.x p) && !(homo PKind.z p)) then none
   else some ⟨n, (d.stabs.filter (homo PKind.x)).map row, (d.stabs.filter (homo PKind.z)).map row⟩
 
-/-- **THE CHECK.**  `none` is acceptance. -/
+/-- **★★ A DECLARED GROUP MUST MATCH THE CONSTRUCTED ONE.**
+
+This is the anti-vacuity for the whole feature.  Where the registry BUILDS the code, the file's
+block and the construction are two independent statements of the same object — so they are compared,
+generator by generator, as sets of supports.  A block that agreed with nothing would be a comment
+with a keyword in front of it.
+
+⚠ Compared as SETS: `hx`/`hz` fix an order the file has no reason to reproduce, and demanding one
+would make a correct declaration fail for the order it was written in. -/
+def declMatchesCode (ty : String) (c : CSSCode) (d : StabDecl) : Option String :=
+  let suppOf (v : List Bool) : List Nat :=
+    v.zipIdx.filterMap (fun p => if p.1 then some p.2 else none)
+  let want : List (PKind × List Nat) :=
+    c.hx.map (fun r => (PKind.x, suppOf r)) ++ c.hz.map (fun r => (PKind.z, suppOf r))
+  let got : List (PKind × List Nat) :=
+    d.stabs.map (fun p =>
+      ((p.head?.map Prod.fst).getD PKind.z, (p.map Prod.snd)))
+  let norm (x : PKind × List Nat) : PKind × List Nat := (x.1, x.2.mergeSort (· ≤ ·))
+  let w := want.map norm
+  let g := got.map norm
+  match w.find? (fun x => !g.contains x) with
+  | some x => some s!"`{ty}`: the registry builds a generator the block does not declare — {(match x.1 with | PKind.x => "X" | PKind.z => "Z" | PKind.y => "Y")} on {x.2}"
+  | none =>
+    match g.find? (fun x => !w.contains x) with
+    | some x => some s!"`{ty}`: the block declares a generator the registry does not build — {(match x.1 with | PKind.x => "X" | PKind.z => "Z" | PKind.y => "Y")} on {x.2}"
+    | none => none
+
+/-- A Pauli word as a symplectic bit-vector, packed into ONE `Nat`: bit `i` is the `X` part on
+qubit `i`, bit `n + i` the `Z` part.  A `Y` sets both — which is what makes the packing faithful. -/
+def symVec (n : Nat) (p : PauliW) : Nat :=
+  p.foldl (fun acc f =>
+    match f.1 with
+    | PKind.x => acc ||| (1 <<< f.2)
+    | PKind.z => acc ||| (1 <<< (n + f.2))
+    | PKind.y => acc ||| (1 <<< f.2) ||| (1 <<< (n + f.2))) 0
+
+/-- GF(2) rank by XOR-basis insertion.  The basis is kept sorted by pivot DESCENDING with distinct
+pivots, so reducing a new row against it in one pass IS Gaussian elimination: `xor w b` can only
+disturb bits at or below `b`'s pivot, and those pivots are still ahead of us. -/
+def gf2Rank (rows : List Nat) : Nat :=
+  (rows.foldl (fun basis v =>
+    let w := basis.foldl (fun w b => if b != 0 && w.testBit (Nat.log2 b) then w ^^^ b else w) v
+    if w == 0 then basis
+    else (w :: basis).mergeSort (fun a b => Nat.log2 b ≤ Nat.log2 a)) []).length
+
+/-! ### §0c′.  **DERIVING a declaration from a construction.**
+
+`declMatchesCode` checks a written block against the registry.  This is the other direction: given a
+`CSSCode`, produce the block a file would have to write.  The COMPILER needs it — a `.qec` it emits
+must now declare the codes it uses, and pasting a group in by hand is exactly the unchecked data
+this rail exists to keep out.
+
+★ The logical basis is COMPUTED, not read off the construction: `X̄` spans `ker Hz` modulo the rows
+of `Hx`, `Z̄` spans `ker Hx` modulo `Hz`, and the two are then put into symplectic correspondence by
+Gram–Schmidt so that `⟨X̄ᵢ, Z̄ⱼ⟩ = δᵢⱼ`.  ⚠ Without that last step the two lists are bases of the
+right quotients and NOTHING MORE — `stabOK`'s basis condition rejects them, correctly. -/
+
+/-- Parity of the population count — the GF(2) symplectic form on two CSS supports. -/
+def popPar : Nat → Nat → Bool
+  | 0, _ => false
+  | _ + 1, 0 => false
+  | f + 1, x => Bool.xor (x % 2 == 1) (popPar f (x / 2))
+
+/-- Reduce `v` against a basis held with distinct pivots, DESCENDING. -/
+def redVec (basis : List Nat) (v : Nat) : Nat :=
+  basis.foldl (fun w b => if b != 0 && w.testBit (Nat.log2 b) then w ^^^ b else w) v
+
+/-- Insert a reduced non-zero row, keeping the pivot order the reduction relies on. -/
+def insVec (basis : List Nat) (w : Nat) : List Nat :=
+  (w :: basis).mergeSort (fun a b => Nat.log2 b ≤ Nat.log2 a)
+
+/-- Row space of `rows`, as a pivot basis. -/
+def spanOf (rows : List Nat) : List Nat :=
+  rows.foldl (fun bs v => let w := redVec bs v; if w == 0 then bs else insVec bs w) []
+
+/-- Kernel of the matrix whose rows are `rows`, bitmasks over `n` columns.
+
+The elimination runs on the COLUMNS, each tagged with the unit vector it came from: a combination of
+columns that reduces to zero is exactly a vector the matrix kills, and its tag is that vector. -/
+def kernelOf (n : Nat) (rows : List Nat) : List Nat :=
+  let cols : List (Nat × Nat) :=
+    (List.range n).map (fun j =>
+      (rows.zipIdx.foldl (fun acc p => if p.1.testBit j then acc ||| (1 <<< p.2) else acc) 0,
+       1 <<< j))
+  (cols.foldl (fun (st : List (Nat × Nat) × List Nat) c =>
+      let r := st.1.foldl (fun w b =>
+                 if b.1 != 0 && w.1.testBit (Nat.log2 b.1) then (w.1 ^^^ b.1, w.2 ^^^ b.2) else w) c
+      if r.1 == 0 then (st.1, st.2 ++ [r.2])
+      else ((r :: st.1).mergeSort (fun a b => Nat.log2 b.1 ≤ Nat.log2 a.1), st.2))
+    ([], [])).2
+
+/-- Representatives of `ker` modulo `span`, in the order met. -/
+def quotOf (ker span : List Nat) : List Nat :=
+  (ker.foldl (fun (st : List Nat × List Nat) v =>
+      let w := redVec st.1 v
+      if w == 0 then st else (insVec st.1 w, st.2 ++ [v]))
+    (spanOf span, [])).2
+
+/-- Symplectic Gram–Schmidt: rewrite `xs`/`zs` so that `⟨xᵢ, zⱼ⟩ = δᵢⱼ`.
+
+`none` when no partner exists for some `xᵢ`, which cannot happen for a genuine CSS code — saying so
+beats returning lists that quietly fail `stabOK` with a message about the wrong thing. -/
+def pairUp (fuel : Nat) (xs0 zs0 : List Nat) : Option (List Nat × List Nat) :=
+  let k := xs0.length
+  (List.range k).foldl (fun st i =>
+    match st with
+    | none => none
+    | some (xs, zs) =>
+      match xs[i]? with
+      | none => none
+      | some xi =>
+        match (List.range k).find? (fun j =>
+                i ≤ j && (zs[j]?.map (fun zj => popPar fuel (xi &&& zj))).getD false) with
+        | none => none
+        | some j =>
+          let zi := zs[j]!
+          -- ★ the partner moves to slot `i`; every later step leaves slots `< i` alone
+          let zs := (zs.set j (zs[i]!)).set i zi
+          let xs' := (List.range k).map (fun a =>
+            let xa := xs[a]!
+            if a != i && popPar fuel (xa &&& zi) then xa ^^^ xi else xa)
+          let zs' := (List.range k).map (fun b =>
+            let zb := zs[b]!
+            if b != i && popPar fuel (xi &&& zb) then zb ^^^ zi else zb)
+          some (xs', zs')) (some (xs0, zs0))
+
+/-- **THE BLOCK A FILE MUST WRITE FOR `c`.**  `none` only when the pairing fails. -/
+def declOfCode (c : CSSCode) : Option StabDecl :=
+  let n := c.n
+  let mask (v : List Bool) : Nat :=
+    v.zipIdx.foldl (fun acc p => if p.1 then acc ||| (1 <<< p.2) else acc) 0
+  let hx := c.hx.map mask
+  let hz := c.hz.map mask
+  let lx := quotOf (kernelOf n hz) hx
+  let lz := quotOf (kernelOf n hx) hz
+  if lx.length != lz.length then none else
+  match pairUp (n + 1) lx lz with
+  | none => none
+  | some (lx, lz) =>
+    let word (kd : PKind) (m : Nat) : PauliW :=
+      (List.range n).filterMap (fun i => if m.testBit i then some (kd, i) else none)
+    some { stabs := c.hx.map (fun r => word PKind.x (mask r))
+                 ++ c.hz.map (fun r => word PKind.z (mask r)),
+           logX  := lx.zipIdx.map (fun p => (p.2, word PKind.x p.1)),
+           logZ  := lz.zipIdx.map (fun p => (p.2, word PKind.z p.1)) }
+
+/-- **THE GROUP CHECK.**  `none` is acceptance.
+
+⚠⚠ **THE SIZE TEST IS ON RANK, NOT LENGTH.**  It began as `stabs.length == n - k`, which demands a
+*minimal* generating set — and that is wrong for exactly the family this repository targets:
+`LP39`'s construction ships **36 checks of GF(2) rank 32**, so a length test refuses the real code
+while accepting any 32 rows that happen to be miscopied.  Redundant generators are not a defect in
+an LDPC code; they are how it decodes.  Rank accepts the redundancy and still pins the group. -/
 def stabOK (ty : String) (n k : Nat) (d : StabDecl) : Option String :=
   let allOps := d.stabs ++ d.logX.map Prod.snd ++ d.logZ.map Prod.snd
   if allOps.any (fun o => o.any (fun f => f.2 ≥ n)) then
     some s!"`{ty}`: a stabilizer or logical names a qubit ≥ n = {n}"
-  else if d.stabs.length != n - k then
-    some s!"`{ty}`: declared {d.stabs.length} generators but [[{n},{k},…]] needs n - k = {n - k}"
+  else if gf2Rank (d.stabs.map (symVec n)) != n - k then
+    some s!"`{ty}`: {d.stabs.length} declared generators have GF(2) rank {gf2Rank (d.stabs.map (symVec n))} but [[{n},{k},…]] needs rank n - k = {n - k}"
   else if d.logX.length != k || d.logZ.length != k then
     some s!"`{ty}`: declared {d.logX.length} logX and {d.logZ.length} logZ but k = {k}"
   else if !(d.stabs.all (fun a => d.stabs.all (fun b => commutes a b))) then
@@ -723,12 +875,23 @@ def resolveRegs (tys : List CodeType) (rs : List RegDecl) : Except String (List 
             if fs.any (fun g => g.name == r.name) then
               .error s!"register `{r.name}` is declared twice in one signature"
             else
-              -- ★ A type the registry does not build is usable IF THE FILE DECLARED ITS GROUP —
-              --   that is the whole point of §0c.  Only a type that is neither constructible nor
-              --   declared is refused.
+              -- ★★ **THE ENFORCEMENT.**  A type that BACKS A REGISTER must state its stabilizer
+              --   group in the file.  Being constructible is not enough: the registry knows what
+              --   `Surface` means, the READER of the artifact does not, and an artifact whose
+              --   codes are only nameable inside Lean is not first class (owner ruling 1a).
+              --
+              --   ⚠ The boundary is deliberate and narrow.  Only REGISTER-BACKING types are held
+              --   to this.  A MERGE RESULT (`mergedSurface`, `bridged`) is named by a `merge` and
+              --   never declared as a register, and NOTHING in this repository constructs its
+              --   group — writing one down would be invention, not documentation.  So merge
+              --   results stay exempt, and `.refactor/PPM_TO_SURGERY.md` §2 is where that gap
+              --   is recorded rather than papered over.
+              if t.stab.isNone then
+                .error s!"register `{r.name}` has code type `{r.tyName}`, which declares NO stabilizer group — every register-backing type must state one as `stab` / `logX[j]` / `logZ[j]` lines under `{r.tyName} [[…]]:`"
+              else
               match t.code <|> (t.stab.bind (cssOfDecl t.n)) with
               | none =>
-                  .error s!"register `{r.name}` has code type `{r.tyName}`, which `codes:` neither CONSTRUCTS nor DECLARES a stabilizer group for — give it a `stab`/`logX`/`logZ` block, or use a type the registry builds"
+                  .error s!"register `{r.name}` has code type `{r.tyName}`, whose declared group is not CSS and which the registry does not build — a merge cannot be given its check matrices"
               | some c => .ok (fs ++ [⟨r.name, r.count, c, t.k⟩]))
     (.ok [])
 
@@ -1902,7 +2065,11 @@ def readTop : Nat → FState → Lines → Except String FState
           match ts.findSome? (fun (t : CodeType) =>
                   match t.stab with
                   | none => none
-                  | some d => stabOK t.tyName t.n t.k d) with
+                  | some d =>
+                    -- ★ the group itself, THEN its agreement with the construction where one exists
+                    match stabOK t.tyName t.n t.k d with
+                    | some e => some e
+                    | none => t.code.bind (fun c => declMatchesCode t.tyName c d)) with
           | some e => .error s!"`codes:` — {e}"
           | none => .ok ts)
         match step with
@@ -2303,10 +2470,25 @@ at the merge site by `obMergedN` against the operands' data qubits. -/
 #guard ((parseCodeType "mergedSurface [[18,1,3]]").toOption.map CodeType.n) == some 18
 /-! ⚠ …and the distance is kept AS WRITTEN, so `lp39 [[39,7,?]]` round-trips its `?`. -/
 #guard ((parseCodeType "lp39 [[39,7,?]]").toOption.map CodeType.dStr) == some "?"
-/-! ⚠⚠ A DECLARED-ONLY TYPE IS REFUSED FOR A REGISTER — this is where `madeUpCode` still dies. -/
+/-! **★★ THE ENFORCEMENT, PINNED BOTH WAYS.**
+
+A register-backing type must DECLARE its group.  The two refusals below fail for the same reason —
+no block — so on their own they would be a vacuous control; the ACCEPT is what shows the rule can
+be satisfied, and that satisfying it is exactly a matter of writing the group down. -/
+/-! a type nothing constructs and nothing declares -/
 #guard (resolveRegs [⟨"NotACode", 9, 1, "3", none, none⟩] [⟨"NotACode", .lit 1, "P"⟩]).toOption.isNone
+/-! ⚠⚠ AND A CONSTRUCTIBLE TYPE IS REFUSED TOO WHEN THE FILE STAYS SILENT.  `Surface [[9,1,3]]`
+is in the registry and used to pass here; the artifact must still say what its group IS. -/
 #guard (resolveRegs ((parseCodeType "Surface [[9,1,3]]").toOption.toList)
-          [⟨"Surface", .lit 1, "P"⟩]).toOption.isSome
+          [⟨"Surface", .lit 1, "P"⟩]).toOption.isNone
+/-! ★ DECLARING IT IS SUFFICIENT — the [[3,1,1]] repetition code, group written out, no registry
+entry anywhere.  This is the case that keeps the two refusals above honest. -/
+private def repDecl : StabDecl :=
+  { stabs := [[(PKind.z, 0), (PKind.z, 1)], [(PKind.z, 1), (PKind.z, 2)]],
+    logX  := [(0, [(PKind.x, 0), (PKind.x, 1), (PKind.x, 2)])],
+    logZ  := [(0, [(PKind.z, 0)])] }
+#guard (resolveRegs [⟨"Rep", 3, 1, "1", some repDecl, none⟩]
+          [⟨"Rep", .lit 1, "P"⟩]).toOption.isSome
 
 /-! A register declaration is `Type[count] Name`, and the count is SYMBOLIC. -/
 #guard ((parseRegDecl "Surface[9] Q").toOption.map RegDecl.name) == some "Q"
@@ -2384,8 +2566,28 @@ private def good : StabDecl :=
 /-! ★ THE BASIS CONDITION: `X̄₀` must ANTICOMMUTE with `Z̄₀`.  Here it commutes, so the two are
 merely operators in the normaliser — not a basis. -/
 #guard (stabOK "T" 3 1 { good with logZ := [(0, [(PKind.z, 1), (PKind.z, 2)])] }).isSome
-/-! the wrong NUMBER of generators -/
+/-! too FEW generators: rank 1 where n - k = 2 -/
 #guard (stabOK "T" 3 1 { good with stabs := [[(PKind.z, 0), (PKind.z, 1)]] }).isSome
+
+/-! **★★ THE RANK TEST, BOTH WAYS — this is the pin the length test would have failed.**
+
+A REDUNDANT generator is legal: `Z₀Z₂ = (Z₀Z₁)(Z₁Z₂)` is already in the group, so three generators
+of rank 2 still present a [[3,1,1]].  `LP39` is this case at scale — 36 checks, rank 32 — and the
+old `stabs.length == n - k` test refused it. -/
+#guard (stabOK "T" 3 1 { good with
+          stabs := good.stabs ++ [[(PKind.z, 0), (PKind.z, 2)]] }).isNone
+/-! ⚠ and PADDING does not buy rank: three generators spanning only rank 1 is still refused, so the
+test cannot be passed by repeating a row until the count is right. -/
+#guard (stabOK "T" 3 1 { good with
+          stabs := [[(PKind.z, 0), (PKind.z, 1)], [(PKind.z, 0), (PKind.z, 1)],
+                    [(PKind.z, 0), (PKind.z, 1)]] }).isSome
+/-! the rank machinery itself, independently of any code -/
+#guard gf2Rank [1, 2, 3] == 2          -- 3 = 1 xor 2
+#guard gf2Rank [1, 2, 4] == 3
+#guard gf2Rank [0, 0] == 0
+/-! ★ `symVec` is FAITHFUL: `X₀`, `Z₀` and `Y₀` are three different vectors, and `Y = XZ`. -/
+#guard symVec 3 [(PKind.y, 0)] == (symVec 3 [(PKind.x, 0)]) ||| (symVec 3 [(PKind.z, 0)])
+#guard symVec 3 [(PKind.x, 0)] != symVec 3 [(PKind.z, 0)]
 /-! the wrong number of logicals -/
 #guard (stabOK "T" 3 1 { good with logZ := [] }).isSome
 

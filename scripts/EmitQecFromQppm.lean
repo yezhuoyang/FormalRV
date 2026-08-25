@@ -142,9 +142,15 @@ def main : IO Unit := do
             let gs := gs1.map (fun g => (g.name, g.formals, g.body, g.regs))
             let mts := (gs1.flatMap (fun g => SurfaceFill.mergedTypes D g.body)).foldl
                          (fun acc t => if acc.any (fun u => u.1 == t.1) then acc else acc ++ [t]) []
+            -- ★★ THE GROUP IS DERIVED, NOT PASTED.  `declOfCode` computes the logical basis from
+            --   the construction; `declMatchesCode` in the reader then checks the printed block
+            --   back against that same construction, so a wrong derivation cannot ship quietly.
+            --   ⚠ MERGED types get `none` — nothing constructs them (`PPM_TO_SURGERY.md` §2) and
+            --   they never back a register, so the enforcement does not reach them.
             let tys : List File.CodeType :=
-              ⟨"Surface", 9, 1, "3", some (Codes.Surface.rotatedSurface 3)⟩
-                :: mts.map (fun t => ⟨t.1, t.2.1, t.2.2, "3", none⟩)
+              ⟨"Surface", 9, 1, "3", File.declOfCode (Codes.Surface.rotatedSurface 3),
+               some (Codes.Surface.rotatedSurface 3)⟩
+                :: mts.map (fun t => ⟨t.1, t.2.1, t.2.2, "3", none, none⟩)
             let out := renderLibrary { base with types := tys } gs
             IO.FS.writeFile s!"FormalRV/QEC/Exercises/{nm}.qec" out
             let ns := gs.foldl (fun a g => a + QECProg.nodes g.2.2.1) 0
@@ -202,9 +208,15 @@ def main : IO Unit := do
             let mts := (gs.flatMap (fun g => SurfaceFill.mergedTypes D g.body)
                           ++ SurfaceFill.mergedTypes D p).foldl
                          (fun acc t => if acc.any (fun u => u.1 == t.1) then acc else acc ++ [t]) []
+            -- ★★ THE GROUP IS DERIVED, NOT PASTED.  `declOfCode` computes the logical basis from
+            --   the construction; `declMatchesCode` in the reader then checks the printed block
+            --   back against that same construction, so a wrong derivation cannot ship quietly.
+            --   ⚠ MERGED types get `none` — nothing constructs them (`PPM_TO_SURGERY.md` §2) and
+            --   they never back a register, so the enforcement does not reach them.
             let tys : List File.CodeType :=
-              ⟨"Surface", 9, 1, "3", some (Codes.Surface.rotatedSurface 3)⟩
-                :: mts.map (fun t => ⟨t.1, t.2.1, t.2.2, "3", none⟩)
+              ⟨"Surface", 9, 1, "3", File.declOfCode (Codes.Surface.rotatedSurface 3),
+               some (Codes.Surface.rotatedSurface 3)⟩
+                :: mts.map (fun t => ⟨t.1, t.2.1, t.2.2, "3", none, none⟩)
             let qregs : List File.RegDecl := [⟨"Surface", FormalRV.QEC.Parametric.IdxExpr.lit (width + 1), "Q"⟩]
             -- ★★★ THE `resource` LINE — WITHOUT IT THE COST OBLIGATION PASSES VACUOUSLY.
             --   `claims := []` meant `File.checkClaims` had nothing to compare, so every emitted

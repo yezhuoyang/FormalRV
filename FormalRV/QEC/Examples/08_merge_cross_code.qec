@@ -9,8 +9,26 @@
 # 8 + 6 = 14, so 3 rounds = 42 syndrome bits.
 
 codes:
-  Surface [[9,1,3]]
-  Steane [[7,1,3]]
+  Surface [[9,1,3]]:
+    stab    X[1]X[2]
+    stab    X[0]X[1]X[3]X[4]
+    stab    X[4]X[5]X[7]X[8]
+    stab    X[6]X[7]
+    stab    Z[0]Z[3]
+    stab    Z[1]Z[2]Z[4]Z[5]
+    stab    Z[3]Z[4]Z[6]Z[7]
+    stab    Z[5]Z[8]
+    logX[0] X[0]X[3]X[6]
+    logZ[0] Z[0]Z[1]Z[2]
+  Steane [[7,1,3]]:
+    stab    X[3]X[4]X[5]X[6]
+    stab    X[1]X[2]X[5]X[6]
+    stab    X[0]X[2]X[4]X[6]
+    stab    Z[3]Z[4]Z[5]Z[6]
+    stab    Z[1]Z[2]Z[5]Z[6]
+    stab    Z[0]Z[2]Z[4]Z[6]
+    logX[0] X[0]X[1]X[2]
+    logZ[0] Z[0]Z[1]Z[2]
   bridged [[16,1,3]]
 
 program[q: 2, c: 42, anc: 5] (Surface[1] P, Steane[1] S):

@@ -19,7 +19,17 @@ params  r
 witness r=3
 
 codes:
-  Surface [[9,1,3]]
+  Surface [[9,1,3]]:
+    stab    X[1]X[2]
+    stab    X[0]X[1]X[3]X[4]
+    stab    X[4]X[5]X[7]X[8]
+    stab    X[6]X[7]
+    stab    Z[0]Z[3]
+    stab    Z[1]Z[2]Z[4]Z[5]
+    stab    Z[3]Z[4]Z[6]Z[7]
+    stab    Z[5]Z[8]
+    logX[0] X[0]X[3]X[6]
+    logZ[0] Z[0]Z[1]Z[2]
 
 program[q: 1, c: 8*r, anc: 0] (Surface[1] M):
   for 0 <= t < r:

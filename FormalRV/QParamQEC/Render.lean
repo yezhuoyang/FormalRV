@@ -634,9 +634,25 @@ def typeName (f : BlockFamily) : String := ((typeCode f).splitOn "[[").headD (ty
 ★ Driven by the file's TYPE REGISTRY, not by its families: a DECLARED-ONLY type (`mergedSurface`,
 `bridged`) backs no register, so a `codes:` reconstructed from `decl.families` dropped precisely
 the types the merges bind and every merge was refused on re-read. -/
+def pauliStr (p : File.PauliW) : String :=
+  String.join (p.map (fun f =>
+    (match f.1 with | .x => "X" | .z => "Z" | .y => "Y") ++ "[" ++ toString f.2 ++ "]"))
+
+/-- The `stab` / `logX[j]` / `logZ[j]` lines of a declared group, at the indent §0c reads. -/
+def stabBlockLines (d : File.StabDecl) : List String :=
+  d.stabs.map (fun p => "    stab    " ++ pauliStr p)
+  ++ d.logX.map (fun p => "    logX[" ++ toString p.1 ++ "] " ++ pauliStr p.2)
+  ++ d.logZ.map (fun p => "    logZ[" ++ toString p.1 ++ "] " ++ pauliStr p.2)
+
+/-- ★★ A TYPE PRINTS ITS GROUP.  `resolveRegs` now REQUIRES one of every register-backing type, so
+a `codes:` line on its own is no longer a complete declaration — an emitter that printed only the
+`[[n,k,d]]` header would produce files its own reader refuses. -/
 def codeTypeLines (f : QecFile) : List String :=
-  f.types.map (fun t =>
-    "  " ++ t.tyName ++ " [[" ++ toString t.n ++ "," ++ toString t.k ++ "," ++ t.dStr ++ "]]")
+  f.types.flatMap (fun t =>
+    let hdr := "  " ++ t.tyName ++ " [[" ++ toString t.n ++ "," ++ toString t.k ++ "," ++ t.dStr ++ "]]"
+    match t.stab with
+    | none   => [hdr]
+    | some d => (hdr ++ ":") :: stabBlockLines d)
 
 /-- `Surface[2*n] P` — one register, as its owning unit declares it. -/
 def regDeclOf (f : BlockFamily) : String :=

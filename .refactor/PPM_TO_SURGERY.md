@@ -56,6 +56,18 @@ The spec's key invariant is `∏ g_ℓ ≡ P̄ · Q̄_A (mod S)`. What the reade
 * `obCovered` — the `with anc[…)` band is covered by a live `alloc`;
 * `obAddr` — every operand is a declared register, in range.
 
+★ **AND AS OF 2026-08-25 THE OPERAND CODES ARE WRITTEN DOWN.**  `File.lean` §0c gives a `.qec` a
+`stab` / `logX[j]` / `logZ[j]` block, and `resolveRegs` REQUIRES one of every register-backing type.
+So the merge's *inputs* now state their stabilizer group and logical basis in the artifact, checked
+against the construction by `declMatchesCode`.
+
+⚠⚠ **THE MERGED TYPE STILL DOES NOT.**  `mergedSurface`, `bridged`, `merged2/3/4`, `mergedLP39` are
+named by a `merge` and never back a register, and NOTHING in this repository constructs their group
+— so they are EXEMPT from the requirement, deliberately.  Writing one down would be invention.
+That exemption is exactly the size of the gap below: the seam stabilizers `g_ℓ` are the missing
+construction, and once §7.1 wires `MixedMergeCSS` in, the merged type gets a group like any other
+and the exemption should be REMOVED.
+
 **None of these is the check-product identity.** They are arithmetic well-formedness. Nothing in
 the `.qec` rail constructs the seam stabilizers `g_ℓ` or multiplies them.
 
