@@ -428,6 +428,37 @@ theorem padY_fixes_prep (dim A : Nat) (hA : A < dim) :
 #print axioms sigmaY_yKet
 #print axioms padY_fixes_prep
 
+
+/-! ## §11 ★★★★ **`S` IN THE PAULI BASIS — the DATA-side matching ingredient**
+
+★★ WHY THIS IS THE NEXT PIECE.  The joint measurement's projector is
+`P^{ZZ}_b = ½(1 ± Z_Q·Z_A)`, so conjugating by it splits every branch into an `I_Q` part and a
+`Z_Q` part.  Matching that against the DATA action therefore needs `S` written over `{I, Z}` —
+which it is, exactly:
+
+    S = diag(1, i) = ((1+i)/2)·1 + ((1−i)/2)·Z
+
+★ THE ANCILLA SIDE IS RANK ONE, WHICH IS WHAT MAKES THE SPLIT CLOSE.  `Π^Y_+` projects onto the
+single vector `|Y+⟩` (§10), so `P^X_b · Π^Y_+` and `P^X_b · Z_A · Π^Y_+` are both scalar multiples of
+ONE rank-one operator, and the two scalars are what pair with the `I_Q`/`Z_Q` coefficients above.
+◻ Those two scalars are the remaining computation. -/
+
+theorem sMatrix2_pauli :
+    sMatrix2 = ((1 + I) / 2 : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ) + ((1 - I) / 2 : ℂ) • σz := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [sMatrix2, σz, Matrix.one_apply, Matrix.smul_apply, Matrix.add_apply] <;> ring
+
+/-- ★★★ **AND IT LIFTS** — `S` on any wire is that combination of `1` and `Z` on that wire, so the
+data side of a branch identity is expressible with the same one-wire pads as everything else. -/
+theorem padS_pauli (dim Q : Nat) (hQ : Q < dim) :
+    pad_u dim Q sMatrix2
+      = ((1 + I) / 2 : ℂ) • (1 : Square dim) + ((1 - I) / 2 : ℂ) • pad_u dim Q σz := by
+  rw [sMatrix2_pauli, pad_u_add, pad_u_smul, pad_u_smul, ← σi_eq_one, pad_u_id hQ]
+
+#print axioms sMatrix2_pauli
+#print axioms padS_pauli
+
 /-- ⚠⚠ **ANTI-VACUITY: the two axes are DIFFERENT operators.**  Without this, §2 could be four
 equations about one projector wearing two names, and §3 would collapse.  `Z⊗Z` and `I⊗X` disagree
 already at entry `(0,1)`: the first is diagonal, the second is not. -/
