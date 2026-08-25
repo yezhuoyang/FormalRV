@@ -464,6 +464,168 @@ theorem ge_copyWindow_value (f w yBase j addrBase : Nat) :
         rw [show F + 2*N + 3 = (F + 2*N + 1) + 2 from by omega]
         exact ge_xorBitAt_value (F + 2*N + 1) c' _ _ _ _ _ _ hA1 hA2 hA3
 
+/-! ## §1d `copyWindowTo` — THE ROW, THROUGH §9d's DRIVER
+
+    gadget copyWindowTo[q: max(yBase + j*w + w, addrBase + w)](w, yBase, j, addrBase):
+      for 0 ≤ i < w:
+        CX(yBase + j*w + i, addrBase + i)
+
+    spec copyWindowTo:
+      ∀ f < 2^dim .
+        requires  0 < w
+                  ∧ (∀ i < w . ∀ i2 < w . copySrc(w, yBase, j, i) ≠ copyTgt(addrBase, i2))
+                  ∧ copySrc(w, yBase, j, w) ≤ dim ∧ copyTgt(addrBase, w) ≤ dim
+        assumes   {{ |f⟩_q[0, dim) }}
+        ensures   {{ |copyWindow(w, f, w, yBase, j, addrBase)⟩_q[0, dim) }}
+
+★★ **THE ONLY REMAINING ROW §9d REACHES.**  Its band is `q[0, dim)` — CONTIGUOUS AT BASE ZERO,
+which is exactly `specTriple_of_range_row`'s scope and exactly what every QCLA row is not.  So the
+binder and band plumbing is free here and the whole cost was the four-`define` value chain above. -/
+
+qparmspec_def geCopyWindowReq from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog"
+  for "copyWindowTo"
+
+theorem copyWindowTo_lower (dim w yBase j addrBase F : Nat) (env venv : List (String × Nat)) :
+    (elabAt geGadgets [] (F+3) env
+        (Circ.call "copyWindowTo" [GExpr.lit w, GExpr.lit yBase, GExpr.lit j, GExpr.lit addrBase]
+          MapExpr.idM)).toBaseCom [] dim venv 0
+      = some ((List.range w).foldl
+                (fun acc i => Com.useq acc
+                  (Com.embedU (BaseUCom.CNOT (yBase + j*w + i) (addrBase + i)))) Com.cskip) := by
+  show (FormalRV.QParam.unrollAsc
+          (fun i => Circ.CX (GExpr.lit (yBase + j*w + (0 + i)))
+            (GExpr.lit (addrBase + (0 + i)))) (w - 0)).toBaseCom [] dim venv 0 = _
+  rw [Nat.sub_zero]
+  refine toBaseCom_unrollAsc [] dim venv 0 _ _ ?_ w
+  intro i
+  show some (Com.embedU (BaseUCom.CNOT (0 + (yBase + j*w + (0 + i)))
+    (0 + (addrBase + (0 + i))))) = _
+  simp only [Nat.zero_add]
+
+/-- ★★★★★★ **THE LOOP'S FOLD IS `copyWindowN`.**
+
+⚠⚠ THIS IS WHERE THE DISJOINTNESS `requires` IS SPENT, and it is spent on ONE step: the circuit
+reads the LIVE state for its source, while `copyWindow` reads the ORIGINAL `f`.  Those agree only
+because no earlier trip wrote the source wire — which is exactly
+`∀ i < w . ∀ i2 < w . copySrc(…, i) ≠ copyTgt(…, i2)`.  Drop it and the row is FALSE, not merely
+unprovable. -/
+theorem copyWindow_fold_eq (dim w yBase j addrBase jf : Nat)
+    (hdisj : ∀ i, i < w → ∀ i2, i2 < w → yBase + j*w + i ≠ addrBase + i2)
+    (hsrc : yBase + j*w + w ≤ dim) (htgt : addrBase + w ≤ dim) :
+    ∀ m, m ≤ w →
+      (List.range m).foldl
+          (fun g i => update g (addrBase + i) (xor (g (addrBase + i)) (g (yBase + j*w + i))))
+          (writeBits (List.range dim) jf (fun _ => false))
+        = writeBits (List.range dim) (copyWindowN jf w yBase j addrBase m) (fun _ => false) := by
+  intro m
+  induction m with
+  | zero => intro _; rfl
+  | succ M ih =>
+      intro hM
+      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih (by omega)]
+      have hTlt : addrBase + M < dim := by omega
+      have hSlt : yBase + j*w + M < dim := by omega
+      -- the TARGET, read out of the accumulated band write
+      rw [writeBits_range _ _ _ (addrBase + M), if_pos hTlt]
+      -- the SOURCE — still `f`'s bit, because no earlier trip wrote it
+      rw [writeBits_range _ _ _ (yBase + j*w + M), if_pos hSlt,
+          testBit_copyWindowN_off jf w yBase j addrBase M (yBase + j*w + M)
+            (fun i hi => hdisj M (by omega) i (by omega))]
+      -- one cell of the band, via Rail §9c
+      rw [show xor (Nat.testBit (copyWindowN jf w yBase j addrBase M) (addrBase + M))
+                   (Nat.testBit jf (yBase + j*w + M))
+             = Nat.testBit (copyWindowN jf w yBase j addrBase (M+1)) (addrBase + M) from by
+            show _ = Nat.testBit (xorBitAtN (copyWindowN jf w yBase j addrBase M) (addrBase + M)
+                       (bitN jf (yBase + j*w + M))) (addrBase + M)
+            rw [testBit_xorBitAtN_at _ _ _ (bitN_lt_two jf _)]
+            unfold bitN
+            cases Nat.testBit jf (yBase + j*w + M) <;> simp]
+      refine update_writeBits_range dim (addrBase + M) _ _ hTlt ?_
+      intro k hk
+      show Nat.testBit (xorBitAtN (copyWindowN jf w yBase j addrBase M) (addrBase + M) _) k = _
+      exact testBit_xorBitAtN_off _ _ _ _ (bitN_lt_two jf _) hk
+
+/-- ★★★★★★ **`copyWindowTo` MEETS ITS PARSED `assumes`/`ensures`.**
+
+⚠ FUEL `F + 2*w + 2` on the SPEC side — the `ensures` calls `copyWindow` at trip count `w`, and
+§1c's chain costs two levels per trip.  The CIRCUIT side is `F+3` and independent of `w`: the loop
+does not unroll. -/
+theorem copyWindowTo_correct (F dim w yBase j addrBase : Nat) (c : Ctx)
+    (hw : c.lookupVar "w" = ((w : ℕ) : ℂ)) (hy : c.lookupVar "yBase" = ((yBase : ℕ) : ℂ))
+    (hj : c.lookupVar "j" = ((j : ℕ) : ℂ))
+    (ha : c.lookupVar "addrBase" = ((addrBase : ℕ) : ℂ))
+    (hd : c.lookupVar "dim" = ((dim : ℕ) : ℂ))
+    (hdisj : ∀ i, i < w → ∀ i2, i2 < w → yBase + j*w + i ≠ addrBase + i2)
+    (hsrc : yBase + j*w + w ≤ dim) (htgt : addrBase + w ≤ dim) :
+    specTriple geCopyWindowReq geDefs (F + 2*w + 2) c dim
+      ((List.range w).foldl
+        (fun acc i => Com.useq acc
+          (Com.embedU (BaseUCom.CNOT (yBase + j*w + i) (addrBase + i)))) Com.cskip) := by
+  -- ★ the gadget's parameters survive the ONE binder `f`, which is none of them
+  have lw : ∀ (jf : Nat), (c.withVar "f" ((jf : ℕ) : ℂ)).lookupVar "w" = ((w : ℕ) : ℂ) :=
+    fun _ => by simpa [Ctx.withVar, Ctx.lookupVar] using hw
+  have ly : ∀ (jf : Nat), (c.withVar "f" ((jf : ℕ) : ℂ)).lookupVar "yBase" = ((yBase : ℕ) : ℂ) :=
+    fun _ => by simpa [Ctx.withVar, Ctx.lookupVar] using hy
+  have lj : ∀ (jf : Nat), (c.withVar "f" ((jf : ℕ) : ℂ)).lookupVar "j" = ((j : ℕ) : ℂ) :=
+    fun _ => by simpa [Ctx.withVar, Ctx.lookupVar] using hj
+  have la : ∀ (jf : Nat),
+      (c.withVar "f" ((jf : ℕ) : ℂ)).lookupVar "addrBase" = ((addrBase : ℕ) : ℂ) :=
+    fun _ => by simpa [Ctx.withVar, Ctx.lookupVar] using ha
+  have ld : ∀ (jf : Nat), (c.withVar "f" ((jf : ℕ) : ℂ)).lookupVar "dim" = ((dim : ℕ) : ℂ) :=
+    fun _ => by simpa [Ctx.withVar, Ctx.lookupVar] using hd
+  have lf : ∀ (jf : Nat), (c.withVar "f" ((jf : ℕ) : ℂ)).lookupVar "f" = ((jf : ℕ) : ℂ) :=
+    fun _ => by simp [Ctx.withVar, Ctx.lookupVar]
+  refine specTriple_of_range_row geCopyWindowReq geDefs (F + 2*w + 2) c dim _
+    "f" _ _ _ dim (fun jf => copyWindowN jf w yBase j addrBase w) rfl rfl rfl
+    (fun jf => valN_var _ _ _ _ _ (ld jf))
+    (fun jf => ge_copyWindow_value jf w yBase j addrBase w F _ _ _ _ _ _ _
+      (valN_var _ _ _ _ _ (lw jf))
+      (fun _ => valN_var _ _ _ _ _ (lf jf)) (fun _ => valN_var _ _ _ _ _ (lw jf))
+      (fun _ => valN_var _ _ _ _ _ (ly jf)) (fun _ => valN_var _ _ _ _ _ (lj jf))
+      (fun _ => valN_var _ _ _ _ _ (la jf)))
+    (le_refl dim) ?_
+  intro jf
+  rw [c_eval_loop_basis _
+    (fun i g => update g (addrBase + i) (xor (g (addrBase + i)) (g (yBase + j*w + i))))
+    (List.range w)
+    (fun i hi g => by
+      have hi' := List.mem_range.mp hi
+      exact c_eval_cx_basis dim (yBase + j*w + i) (addrBase + i) (by omega) (by omega)
+        (hdisj i hi' i hi') g) _]
+  rw [copyWindow_fold_eq dim w yBase j addrBase jf hdisj hsrc htgt w (le_refl w)]
+
+theorem copyWindowTo_spec_is_about_the_parsed_call (F dim w yBase j addrBase : Nat) (c : Ctx)
+    (hw : c.lookupVar "w" = ((w : ℕ) : ℂ)) (hy : c.lookupVar "yBase" = ((yBase : ℕ) : ℂ))
+    (hj : c.lookupVar "j" = ((j : ℕ) : ℂ))
+    (ha : c.lookupVar "addrBase" = ((addrBase : ℕ) : ℂ))
+    (hd : c.lookupVar "dim" = ((dim : ℕ) : ℂ))
+    (hdisj : ∀ i, i < w → ∀ i2, i2 < w → yBase + j*w + i ≠ addrBase + i2)
+    (hsrc : yBase + j*w + w ≤ dim) (htgt : addrBase + w ≤ dim)
+    (G : Nat) (env venv : List (String × Nat)) :
+    ∃ C : BaseCom dim,
+      (elabAt geGadgets [] (G+3) env
+          (Circ.call "copyWindowTo" [GExpr.lit w, GExpr.lit yBase, GExpr.lit j,
+            GExpr.lit addrBase] MapExpr.idM)).toBaseCom [] dim venv 0 = some C
+      ∧ specTriple geCopyWindowReq geDefs (F + 2*w + 2) c dim C :=
+  ⟨_, copyWindowTo_lower dim w yBase j addrBase G env venv,
+     copyWindowTo_correct F dim w yBase j addrBase c hw hy hj ha hd hdisj hsrc htgt⟩
+
+/-- ⚠⚠ ANTI-VACUITY.  The `∀/∀` disjointness is the hypothesis that can go quietly unsatisfiable;
+discharged at `w = 3, yBase = 10, j = 2, addrBase = 1` — sources `16,17,18`, targets `1,2,3`,
+genuinely disjoint and genuinely both inside `dim = 20`. -/
+theorem copyWindowTo_is_satisfiable :
+    ∃ C : BaseCom 20,
+      (elabAt geGadgets [] 3 [] (Circ.call "copyWindowTo"
+          [GExpr.lit 3, GExpr.lit 10, GExpr.lit 2, GExpr.lit 1] MapExpr.idM)).toBaseCom
+          [] 20 [] 0 = some C
+      ∧ specTriple geCopyWindowReq geDefs (0 + 2*3 + 2)
+          (ctxOf geCopyWindowReq 20 [("w",3),("yBase",10),("j",2),("addrBase",1)]) 20 C :=
+  copyWindowTo_spec_is_about_the_parsed_call 0 20 3 10 2 1 _
+    (by simp [ctxOf, natEnv, Ctx.lookupVar]) (by simp [ctxOf, natEnv, Ctx.lookupVar])
+    (by simp [ctxOf, natEnv, Ctx.lookupVar]) (by simp [ctxOf, natEnv, Ctx.lookupVar])
+    (by simp [ctxOf, natEnv, Ctx.lookupVar])
+    (by intro i hi i2 hi2; omega) (by omega) (by omega) 0 [] []
+
 /-! ## §2 `holdCtrl` — ONE `X`, NO BINDER
 
 The whole block, as parsed:
