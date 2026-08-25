@@ -31,15 +31,64 @@ python scripts/check_orphan_docstring.py                                        
 | `BabbushQROM/babbushqrom.prog` | 5 | ⛔ `bqTree`/`bqTreeRev` self-recurse (Σ-LEAF); 3 wrap them |
 | `MeasuredSqrtUnlookup/measuredsqrt.prog` | 3 | ⛔ self-recursion |
 | `Windowed/windowed.prog` | 3 | ⛔ the Gray rows, via `ulGrayRead` |
-| `ModExp/modexp.prog` | 2 | ✗ REFUTED (agree at ZERO points) |
+| `ModExp/modexp.prog` | 2 | ✗ REFUTED — ★ **the repair is MEASURED and written out below** |
 | `Phaseup/phaseup.prog` | 2 | ⛔ `phOneHotRead` → `ulGrayWalk` (Σ-LEAF); `phPhaseupSkeleton` wraps it |
 | `UnaryLookup/unarylookup.prog` | 2 | ⛔ `ulGrayWalk` (Σ-LEAF), `ulGrayRead` wraps it |
-| `ModMult/modmult.prog` | 1 | ✗ `mmInPlace` REFUTED |
+| `ModMult/modmult.prog` | 0 | ✅ `mmInPlace` REPAIRED **and PROVED** |
 | `Adder/transport.prog` | 1 | `adGidneyAt` — `@ shift(base)` rail gap |
 | `MeasuredAdder/30_MeasAdder.prog` | 1 | `measAdder` — a `program` block, unstatable |
 
 `cuccaro.prog` (23/23) and `gidney_modadd.prog` are complete; `modmult.prog` is 27/28,
 `unarylookup.prog` 8/10, `windowed.prog` 6/9, `phaseup.prog` 35/37, `babbushqrom.prog` 25/30.
+
+### ✗→✅ THE REFUTED ROWS — ONE DONE, TWO MEASURED AND READY
+
+**`mmInPlace` IS REPAIRED AND PROVED** (`modmult.prog`; column in `CorpusArithResourceModMultStep`
+§5). The defect: `clifford`/`ops` used ONE sum over a COMBINED `nz` with the per-window factor
+rounded to the skeleton. ★ The control is STRUCTURAL — `old_clifford_is_blind` proves the old
+expression returns `548` at BOTH `(4,5,2,3)` and `(4,7,3,5)` while the circuit costs `712` and
+`682`. **A row cannot be fixed by changing a numeral when its expression is constant on a set
+where the cost varies.**
+
+**`mxModMultShor` / `mxModMultFamily` — MEASURED, NOT YET EDITED.** ⚠ I deliberately did NOT touch
+`modexp.prog`: I could not finish the proof this session, and replacing one unverified line with
+another is exactly what §6's standard forbids. Everything needed is here.
+
+`mxModMultShor` = `maRevRegSwap ⨾ maModMultInPlace ⨾ maRevRegSwap`, so its line is
+`maModMultInPlace`'s (already proved, `CorpusArithResourceModMultFold.mmip_cost`) plus `6·multBits`
+Clifford for the two swaps. THE REPAIRED LINE IS:
+
+    toffoli: 2 * multBits * ((10 * (bits + 1)) + 2)
+    t:       2 * multBits * ((70 * (bits + 1)) + 14)
+    clifford: (Σ k < multBits . ctrlCliff(bits + 1, N, (a * 2^k) % N))
+                + (9 * multBits)
+                + (Σ k < multBits . ctrlCliff(bits + 1, N, (((N - ainv) % N) * 2^k) % N))
+    ops:      the same with `ctrlOps`
+
+★ `+ (9 * multBits)` was ALREADY RIGHT in the old line (`3·multBits` from `maMultTargetSwap` plus
+`6·multBits` from the two swaps); what was wrong is the skeleton `2·multBits·((40·(bits+1))+3)`
+replacing the two Σs. ⚠ And `20·multBits·(bits+1)` / `140·multBits·(bits+1)` dropped the `+2`
+and `+14` per unit — the two unpriced `CCX`s, `2·multBits` times over.
+
+MEASURED at three points and confirmed at a HELD-OUT FOURTH (`(bits,N,a,ainv,multBits)`):
+
+  | point | old (toff,t,cliff) | measured = repaired |
+  |---|---|---|
+  | `(2,3,2,2,2)`   | `120, 840, 510`   | `128, 896, 450` |
+  | `(4,13,5,8,4)`  | `400, 2800, 1660` | `416, 2912, 1624` |
+  | `(3,5,2,3,3)`   | `240, 1680, 1005` | `252, 1764, 937` |
+  | `(5,17,3,6,5)` ★held-out | `600, 4200, 2475` | `620, 4340, 2469` |
+
+⚠ The held-out point is only `6` away on `clifford` — a near-miss that a coarser check would have
+called agreement. It is still wrong.
+
+`mxModMultFamily` is `mxModMultShor` at the SQUARED constants `(a^(2^i)) % N`, `(ainv^(2^i)) % N`,
+so its line is the above with those substituted — **and it therefore depends on `i`, which the
+declared line does not.** ⚠⚠ MEASURED, and this is the decisive control: at
+`(bits,N,a,ainv,multBits) = (4,13,5,8,4)` the cost is `cliff = 1624` at `i = 0` and **`1606` at
+`i = 1` and `i = 2`**. No `i`-free expression equals both. ★ Note `i = 1` and `i = 2` agree, so a
+sweep that had tried only those two would have concluded the row was fine — **two agreeing points
+are one point**, again.
 
 ### ✅✅ THE SELF-RECURSION BLOCKER IS OPEN — AND THE REMAINING 15 SPLIT IN TWO
 
