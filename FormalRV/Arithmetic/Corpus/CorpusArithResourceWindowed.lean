@@ -52,6 +52,7 @@
 -/
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceUnaryLookupIter
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceSmall
+import FormalRV.Arithmetic.Corpus.CorpusArithResourceGrayWalk
 
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
@@ -1093,5 +1094,367 @@ Three rows remain, and all three are behind the ONE structural hole this campaig
 `wdGrayLookupAddAt`, `wdGrayWindowStep`, `wdGrayWindowedMul` all reach `ulGrayRead`, which reaches
 `ulGrayWalk`, which **CALLS ITSELF**.  See `CorpusArithResourceBabbushQROM` §5 for the measured
 obstruction and why `groundAfter` cannot help there.  ⚠ DO NOT RE-SURVEY THEM. -/
+
+
+/-! ## §7 ★★★★★★ THE GRAY ROWS — the SAME contract at a DIFFERENT cost
+
+★ `grayLookupReadAt` is the paper's "position-compatible replacement" for the unary read: same
+wires, same XOR, `2·(2^w − 1)` Toffolis instead of `2·w·2^w`.  `windowed.prog` states BOTH, so the
+optimisation is a CHECKED claim and not a comment — and §7 is what checks it.
+
+★ THE `define` IS THE SAME EXPRESSION AS `ulGrayRead`'s OWN `clifford` LINE:
+
+    define grayCliff(w, W, tOff) = (3 * (2^w - 1)) + (Σ v < 2^w . popc(W, T[tOff + v]))
+
+character for character, binder included.  So `grayCliffBody` is built FROM `gr1`/`grLeafE` — the
+`ulGrayRead` abbrevs — and `wd_grayCliff_lookup : … := rfl` is what proves that claim rather than
+asserting it.  The value side is then `v_grSum_gen` at `wdD`, with no new Σ reasoning at all. -/
+
+open FormalRV.QParamSpec.CorpusArithResourceGrayWalk
+  (gwHas grHas gwP gwS gr1 grLeafE scale_gwP v_grSum_gen ulGrayRead_cost)
+
+/-- ★★★★★★ **THE TWO CROSSINGS, AND BOTH ARE `rfl`.**  `windowed.prog` reaches `ulGrayRead`
+    through a two-step `use` chain; these are the whole environment dependency of §7. -/
+theorem wd_has_gw : gwHas wdG := rfl
+
+theorem wd_has_gr : grHas wdG := rfl
+
+/-- one Gray read's clifford — `3·(2^w − 1)` for the walk, plus one popcount per table row. -/
+abbrev grayRead (W WD : Nat) (TVa : Nat → Nat) (TO : Nat) : Nat :=
+  3*(2^W - 1) + ∑ v ∈ Finset.range (2^W), popcN (TVa (TO + v)) WD
+
+/-- the `grayCliff` body, read out of the parse — and BUILT from `ulGrayRead`'s own abbrevs. -/
+abbrev grayCliffBody : SExpr :=
+  SExpr.add (SExpr.mul (SExpr.lit 3) gr1)
+    (SExpr.sum "v" (SExpr.pow (SExpr.lit 2) (SExpr.var "w")) grLeafE)
+
+/-- §7.1 the `define` IS this.  `rfl`, so it is the parse — and so the two rows really do carry
+    the same expression. -/
+theorem wd_grayCliff_lookup : wdD.find? (fun p => p.1 == "grayCliff")
+    = some ("grayCliff", { params := ["w","W","tOff"], body := grayCliffBody }) := rfl
+
+/-- §7.2 the `.app` peel — one unit of fuel enters the `define`. -/
+theorem grayCliff_unfold (F : Nat) (c : Ctx) (We WWe Te : SExpr) :
+    SExpr.evalF wdD (F+1) c (SExpr.app "grayCliff" [We, WWe, Te])
+      = SExpr.evalF wdD F
+          { c with vars := [("w", SExpr.evalF wdD F c We), ("W", SExpr.evalF wdD F c WWe),
+                            ("tOff", SExpr.evalF wdD F c Te)] ++ c.vars }
+          grayCliffBody := by
+  conv_lhs => rw [SExpr.evalF]
+  rw [wd_grayCliff_lookup]; rfl
+
+/-- §7.3 ★★★★★★ **`grayCliff(w, W, tOff)` EVALUATES TO THE GRAY READ'S CLIFFORD.**
+    ⚠ FUEL `F+3`, for the same reason `readCliff` needs it: one unit enters `grayCliff`, one enters
+    `popc`, one enters `bit`.  A row stated at `F+2` bottoms out inside the Σ and reads `0` at
+    every summand — a well-typed FALSE claim, silently. -/
+theorem v_grayCliff (F : Nat) (c : Ctx) (W WD TO : Nat) (TVa : Nat → Nat)
+    (We WWe Te : SExpr)
+    (hW : SExpr.evalF wdD (F+2) c We = ((W : ℕ) : ℂ))
+    (hWD : SExpr.evalF wdD (F+2) c WWe = ((WD : ℕ) : ℂ))
+    (hTO : SExpr.evalF wdD (F+2) c Te = ((TO : ℕ) : ℂ))
+    (hTc : ∀ i, c.lookupArr "T" i = ((TVa i : ℕ) : ℂ)) :
+    SExpr.evalF wdD (F+3) c (SExpr.app "grayCliff" [We, WWe, Te])
+      = ((grayRead W WD TVa TO : Nat) : ℂ) := by
+  rw [grayCliff_unfold (F+2) c We WWe Te, hW, hWD, hTO]
+  refine valN_add wdD (F+2)
+    { c with vars := [("w", ((W : ℕ) : ℂ)), ("W", ((WD : ℕ) : ℂ)),
+                      ("tOff", ((TO : ℕ) : ℂ))] ++ c.vars }
+    _ _ (3*(2^W - 1)) _ ?_ ?_
+  · exact valN_mul wdD (F+2) _ _ _ 3 (2^W - 1) (valN_lit _ _ _ _)
+      (valN_sub wdD (F+2) _ _ _ (2^W) 1
+        (valN_pow wdD (F+2) _ _ _ 2 W (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl))
+        (valN_lit _ _ _ _) Nat.one_le_two_pow)
+  · exact v_grSum_gen wdD wd_popc_lookup wd_bit_lookup F
+      { c with vars := [("w", ((W : ℕ) : ℂ)), ("W", ((WD : ℕ) : ℂ)),
+                        ("tOff", ((TO : ℕ) : ℂ))] ++ c.vars }
+      W WD TO TVa rfl rfl rfl (fun j => hTc j)
+
+
+/-! ### §7a `wdGrayLookupAddAt` — read, add, un-read -/
+
+qparmspec_def rGA from "FormalRV/Arithmetic/Windowed/windowed.prog" for "wdGrayLookupAddAt"
+
+theorem wdGrayLookupAddAt_resource_is_the_parse :
+    rGA.resource
+      = [(ResKey.toffoli,
+           SExpr.add (SExpr.mul (SExpr.lit 4)
+             (SExpr.sub (SExpr.pow (SExpr.lit 2) (SExpr.var "w")) (SExpr.lit 1)))
+             (SExpr.mul (SExpr.lit 2) (SExpr.var "bits"))),
+         (ResKey.t,
+           SExpr.add (SExpr.mul (SExpr.lit 28)
+             (SExpr.sub (SExpr.pow (SExpr.lit 2) (SExpr.var "w")) (SExpr.lit 1)))
+             (SExpr.mul (SExpr.lit 14) (SExpr.var "bits"))),
+         (ResKey.clifford,
+           SExpr.add
+             (SExpr.mul (SExpr.lit 2)
+               (SExpr.app "grayCliff" [SExpr.var "w", SExpr.var "W", SExpr.var "tOff"]))
+             (SExpr.mul (SExpr.lit 4) (SExpr.var "bits"))),
+         (ResKey.rot, SExpr.lit 0), (ResKey.meas, SExpr.lit 0)] := rfl
+
+theorem wdGrayLookupAddAt_resource_is_not_empty : rGA.resource ≠ [] := by
+  rw [wdGrayLookupAddAt_resource_is_the_parse]; simp
+
+/-- ⚠ THE FUEL IS NOT A CONSTANT HERE, AND THAT IS THE DIFFERENCE FROM THE UNARY TWIN.  The unary
+    read is a LOOP, which elaborates at a fixed fuel whatever `2^w` is; the Gray read is a
+    RECURSION of depth `w`, so every lemma above it carries `8·w + c ≤ f`. -/
+theorem wdGrayLookupAddAt_cost_G (W WD BITS QS f : Nat) (toE : GExpr) (TVa : Nat → Nat)
+    (env : VarEnv) (aenv : ArrEnv)
+    (hTa : ∀ (a b : Nat) (e : VarEnv),
+      GExpr.eval e aenv (GExpr.idx "T" (GExpr.add (GExpr.lit a) (GExpr.lit b))) = TVa (a + b))
+    (hf : 8*W + 15 ≤ f) :
+    Circ.cost? env aenv (elabAt wdG aenv f env
+        (Circ.call "wdGrayLookupAddAt"
+          [GExpr.lit W, GExpr.lit WD, GExpr.lit BITS, GExpr.lit QS, toE] MapExpr.idM))
+      = some { t := 28*(2^W - 1) + 14*BITS, toff := 4*(2^W - 1) + 2*BITS,
+               cliff := 2 * grayRead W WD TVa (toE.eval env aenv) + 4*BITS,
+               rot := 0, meas := 0 } := by
+  obtain ⟨g, rfl⟩ : ∃ g, f = g + 12 := ⟨f - 12, by omega⟩
+  have hR1 := ulGrayRead_cost WD (QS+2) 2 (toE.eval env aenv) wdG aenv env
+    wd_has_gw wd_has_gr TVa hTa W (g+10) (by omega)
+  have hR2 := ulGrayRead_cost WD (QS+2) 2 (toE.eval env aenv) wdG aenv env
+    wd_has_gw wd_has_gr TVa hTa W (g+9) (by omega)
+  have hA := ccAdder_cost BITS QS g env env aenv
+  show (Circ.seq
+      (elabAt wdG aenv (g+10) env (Circ.call "ulGrayRead"
+        [GExpr.lit W, GExpr.lit WD, GExpr.lit (QS + 2), GExpr.lit 2,
+         GExpr.lit (toE.eval env aenv)] MapExpr.idM))
+      (Circ.seq
+        (elabAt wdG aenv (g+9) env (Circ.call "ccAdder"
+          [GExpr.lit BITS, GExpr.lit QS] MapExpr.idM))
+        (elabAt wdG aenv (g+9) env (Circ.call "ulGrayRead"
+          [GExpr.lit W, GExpr.lit WD, GExpr.lit (QS + 2), GExpr.lit 2,
+           GExpr.lit (toE.eval env aenv)] MapExpr.idM)))).costN? 0 env aenv = _
+  refine Eq.trans (cost_seq hR1 (cost_seq hA hR2)) ?_
+  -- ⚠ `pow_zero`/`Nat.mul_one` are LOAD-BEARING: the walk's leaf index is `tOff + 0 + k·2^0` and
+  --   this row's is `tOff + v`.  `k * 2^0` is `k * 1`, which does NOT reduce at a symbolic `k`.
+  simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq, scale_gwP, gwS, grayRead,
+    Nat.add_zero, pow_zero, Nat.mul_one]
+  and_intros <;> first | trivial | ring | omega
+
+/-- ★ the `clifford` line as a VALUE. -/
+theorem v_ga (F : Nat) (c : Ctx) (W WD BITS TO : Nat) (TVa : Nat → Nat)
+    (hw : c.lookupVar "w" = ((W : ℕ) : ℂ)) (hwd : c.lookupVar "W" = ((WD : ℕ) : ℂ))
+    (hb : c.lookupVar "bits" = ((BITS : ℕ) : ℂ)) (hto : c.lookupVar "tOff" = ((TO : ℕ) : ℂ))
+    (hTc : ∀ i, c.lookupArr "T" i = ((TVa i : ℕ) : ℂ)) :
+    SExpr.evalF wdD (F+3) c
+        (SExpr.add
+          (SExpr.mul (SExpr.lit 2)
+            (SExpr.app "grayCliff" [SExpr.var "w", SExpr.var "W", SExpr.var "tOff"]))
+          (SExpr.mul (SExpr.lit 4) (SExpr.var "bits")))
+      = (((2 * grayRead W WD TVa TO + 4*BITS : Nat)) : ℂ) :=
+  valN_add wdD (F+3) c _ _ (2 * grayRead W WD TVa TO) (4*BITS)
+    (valN_mul wdD (F+3) c _ _ 2 _ (valN_lit _ _ _ _)
+      (v_grayCliff F c W WD TO TVa _ _ _ (valN_var _ _ _ _ _ hw) (valN_var _ _ _ _ _ hwd)
+        (valN_var _ _ _ _ _ hto) hTc))
+    (valN_mul wdD (F+3) c _ _ 4 BITS (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hb))
+
+/-- ★ the `toffoli`/`t` lines as values — `m·(2^w − 1) + k·bits`. -/
+theorem v_gpow (F : Nat) (c : Ctx) (W BITS m k : Nat)
+    (hw : c.lookupVar "w" = ((W : ℕ) : ℂ)) (hb : c.lookupVar "bits" = ((BITS : ℕ) : ℂ)) :
+    SExpr.evalF wdD F c
+        (SExpr.add (SExpr.mul (SExpr.lit m)
+          (SExpr.sub (SExpr.pow (SExpr.lit 2) (SExpr.var "w")) (SExpr.lit 1)))
+          (SExpr.mul (SExpr.lit k) (SExpr.var "bits")))
+      = (((m*(2^W - 1) + k*BITS : Nat)) : ℂ) :=
+  valN_add wdD F c _ _ (m*(2^W - 1)) (k*BITS)
+    (valN_mul wdD F c _ _ m (2^W - 1) (valN_lit _ _ _ _)
+      (valN_sub wdD F c _ _ (2^W) 1
+        (valN_pow wdD F c _ _ 2 W (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw))
+        (valN_lit _ _ _ _) Nat.one_le_two_pow))
+    (valN_mul wdD F c _ _ k BITS (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hb))
+
+theorem wdGrayLookupAddAt_specCostOK (F : Nat) (c : Ctx) (W WD BITS TO : Nat) (TVa : Nat → Nat)
+    (hw : c.lookupVar "w" = ((W : ℕ) : ℂ)) (hwd : c.lookupVar "W" = ((WD : ℕ) : ℂ))
+    (hb : c.lookupVar "bits" = ((BITS : ℕ) : ℂ)) (hto : c.lookupVar "tOff" = ((TO : ℕ) : ℂ))
+    (hTc : ∀ i, c.lookupArr "T" i = ((TVa i : ℕ) : ℂ)) :
+    specCostOK rGA wdD (F+3) c
+      { t := 28*(2^W - 1) + 14*BITS, toff := 4*(2^W - 1) + 2*BITS,
+        cliff := 2 * grayRead W WD TVa TO + 4*BITS, rot := 0, meas := 0 } := by
+  intro key val hmem
+  rw [wdGrayLookupAddAt_resource_is_the_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
+  · exact toI_of_natCast_eq (m := 4*(2^W - 1) + 2*BITS) (v_gpow (F+3) c W BITS 4 2 hw hb)
+  · exact toI_of_natCast_eq (m := 28*(2^W - 1) + 14*BITS) (v_gpow (F+3) c W BITS 28 14 hw hb)
+  · exact toI_of_natCast_eq (m := 2 * grayRead W WD TVa TO + 4*BITS)
+      (v_ga F c W WD BITS TO TVa hw hwd hb hto hTc)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+
+theorem wdGrayLookupAddAt_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (W WD BITS TO : Nat)
+    (TVa : Nat → Nat)
+    (hw : c.lookupVar "w" = ((W : ℕ) : ℂ)) (hwd : c.lookupVar "W" = ((WD : ℕ) : ℂ))
+    (hb : c.lookupVar "bits" = ((BITS : ℕ) : ℂ)) (hto : c.lookupVar "tOff" = ((TO : ℕ) : ℂ))
+    (hTc : ∀ i, c.lookupArr "T" i = ((TVa i : ℕ) : ℂ)) (k : Cost)
+    (hk : k.cliff ≠ 2 * grayRead W WD TVa TO + 4*BITS) :
+    ¬ specCostOK rGA wdD (F+3) c k := by
+  intro h
+  have hmem : (ResKey.clifford,
+      SExpr.add
+        (SExpr.mul (SExpr.lit 2)
+          (SExpr.app "grayCliff" [SExpr.var "w", SExpr.var "W", SExpr.var "tOff"]))
+        (SExpr.mul (SExpr.lit 4) (SExpr.var "bits"))) ∈ rGA.resource := by
+    rw [wdGrayLookupAddAt_resource_is_the_parse]; simp
+  have h2 : ((k.cliff : ℕ) : ℤ) = toI (SExpr.evalF wdD (F+3) c
+      (SExpr.add
+        (SExpr.mul (SExpr.lit 2)
+          (SExpr.app "grayCliff" [SExpr.var "w", SExpr.var "W", SExpr.var "tOff"]))
+        (SExpr.mul (SExpr.lit 4) (SExpr.var "bits")))) := h _ _ hmem
+  rw [← toI_of_natCast_eq (m := 2 * grayRead W WD TVa TO + 4*BITS)
+        (v_ga F c W WD BITS TO TVa hw hwd hb hto hTc)] at h2
+  exact hk (by exact_mod_cast h2)
+
+/-- ⚠⚠ INHABITED, AND IT IS THE OPTIMISATION ITSELF.  At `(w,W,bits) = (2,4,3)` over `[5,3,9,14]`
+    the Gray read costs `3·3 + (2+2+2+3) = 18`, so the row is `2·18 + 12 = 48` — while the UNARY
+    twin at the same point is `2·17 + 12 = 46`.  ★★ SO THE GRAY ROW IS **NOT** CHEAPER ON EVERY
+    KEY: it pays TWO EXTRA CLIFFORDS here and wins on TOFFOLI, `18` against `38`.  A control that
+    asserted "gray ≤ unary" key by key would be FALSE, and the three numbers below are what say so.
+    ⚠ My first draft of this control wrote the Gray toffoli as `12`, forgetting the `+2·bits` that
+    the adder contributes to BOTH rows; `decide` refuted it. -/
+theorem the_measured_grayLookupAddAt :
+    2 * grayRead 2 4 (fun i => [5,3,9,14].getD i 0) 0 + 4*3 = 48
+      ∧ 4*(2^2 - 1) + 2*3 = 18
+      ∧ 4*2*2^2 + 2*3 = 38 := by decide
+
+#print axioms wd_has_gw
+#print axioms wdGrayLookupAddAt_cost_G
+#print axioms wdGrayLookupAddAt_specCostOK
+#print axioms wdGrayLookupAddAt_refutes_a_wrong_clifford
+
+
+/-! ### §7b `wdGrayWindowStep` — copy the window in, Gray-read-and-add, copy it back out -/
+
+qparmspec_def rGS from "FormalRV/Arithmetic/Windowed/windowed.prog" for "wdGrayWindowStep"
+
+theorem wdGrayWindowStep_resource_is_the_parse :
+    rGS.resource
+      = [(ResKey.toffoli,
+           SExpr.add (SExpr.mul (SExpr.lit 4)
+             (SExpr.sub (SExpr.pow (SExpr.lit 2) (SExpr.var "w")) (SExpr.lit 1)))
+             (SExpr.mul (SExpr.lit 2) (SExpr.var "bits"))),
+         (ResKey.t,
+           SExpr.add (SExpr.mul (SExpr.lit 28)
+             (SExpr.sub (SExpr.pow (SExpr.lit 2) (SExpr.var "w")) (SExpr.lit 1)))
+             (SExpr.mul (SExpr.lit 14) (SExpr.var "bits"))),
+         (ResKey.clifford,
+           SExpr.add
+             (SExpr.add
+               (SExpr.mul (SExpr.lit 2)
+                 (SExpr.app "grayCliff" [SExpr.var "w", SExpr.var "W", SExpr.var "tOff"]))
+               (SExpr.mul (SExpr.lit 4) (SExpr.var "bits")))
+             (SExpr.mul (SExpr.lit 2) (SExpr.var "w"))),
+         (ResKey.rot, SExpr.lit 0), (ResKey.meas, SExpr.lit 0)] := rfl
+
+theorem wdGrayWindowStep_resource_is_not_empty : rGS.resource ≠ [] := by
+  rw [wdGrayWindowStep_resource_is_the_parse]; simp
+
+theorem wdGrayWindowStep_cost_G (W WD BITS f : Nat) (qsE ybE jE toE : GExpr) (TVa : Nat → Nat)
+    (env : VarEnv) (aenv : ArrEnv)
+    (hTa : ∀ (a b : Nat) (e : VarEnv),
+      GExpr.eval e aenv (GExpr.idx "T" (GExpr.add (GExpr.lit a) (GExpr.lit b))) = TVa (a + b))
+    (hf : 8*W + 18 ≤ f) :
+    Circ.cost? env aenv (elabAt wdG aenv f env
+        (Circ.call "wdGrayWindowStep"
+          [GExpr.lit W, GExpr.lit WD, GExpr.lit BITS, qsE, ybE, jE, toE] MapExpr.idM))
+      = some { t := 28*(2^W - 1) + 14*BITS, toff := 4*(2^W - 1) + 2*BITS,
+               cliff := 2 * grayRead W WD TVa (toE.eval env aenv) + 4*BITS + 2*W,
+               rot := 0, meas := 0 } := by
+  obtain ⟨g, rfl⟩ : ∃ g, f = g + 15 := ⟨f - 15, by omega⟩
+  show (Circ.seq
+      (elabAt wdG aenv (g+13) env (Circ.call "wdCopyWindow"
+        [GExpr.lit W, GExpr.lit (ybE.eval env aenv), GExpr.lit (jE.eval env aenv)] MapExpr.idM))
+      (Circ.seq
+        (elabAt wdG aenv (g+12) env (Circ.call "wdGrayLookupAddAt"
+          [GExpr.lit W, GExpr.lit WD, GExpr.lit BITS, GExpr.lit (qsE.eval env aenv),
+           GExpr.lit (toE.eval env aenv)] MapExpr.idM))
+        (elabAt wdG aenv (g+12) env (Circ.call "wdCopyWindow"
+          [GExpr.lit W, GExpr.lit (ybE.eval env aenv), GExpr.lit (jE.eval env aenv)]
+          MapExpr.idM)))).costN? 0 env aenv = _
+  refine Eq.trans (cost_seq
+    (wdCopyWindow_cost (g+9) W (ybE.eval env aenv) (jE.eval env aenv) env aenv)
+    (cost_seq
+      (wdGrayLookupAddAt_cost_G W WD BITS (qsE.eval env aenv) (g+12)
+        (GExpr.lit (toE.eval env aenv)) TVa env aenv hTa (by omega))
+      (wdCopyWindow_cost (g+8) W (ybE.eval env aenv) (jE.eval env aenv) env aenv))) ?_
+  simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq, GExpr.eval]
+  and_intros <;> first | trivial | ring | omega
+
+/-- ★ the `clifford` line as a VALUE. -/
+theorem v_gs (F : Nat) (c : Ctx) (W WD BITS TO : Nat) (TVa : Nat → Nat)
+    (hw : c.lookupVar "w" = ((W : ℕ) : ℂ)) (hwd : c.lookupVar "W" = ((WD : ℕ) : ℂ))
+    (hb : c.lookupVar "bits" = ((BITS : ℕ) : ℂ)) (hto : c.lookupVar "tOff" = ((TO : ℕ) : ℂ))
+    (hTc : ∀ i, c.lookupArr "T" i = ((TVa i : ℕ) : ℂ)) :
+    SExpr.evalF wdD (F+3) c
+        (SExpr.add
+          (SExpr.add
+            (SExpr.mul (SExpr.lit 2)
+              (SExpr.app "grayCliff" [SExpr.var "w", SExpr.var "W", SExpr.var "tOff"]))
+            (SExpr.mul (SExpr.lit 4) (SExpr.var "bits")))
+          (SExpr.mul (SExpr.lit 2) (SExpr.var "w")))
+      = (((2 * grayRead W WD TVa TO + 4*BITS + 2*W : Nat)) : ℂ) :=
+  valN_add wdD (F+3) c _ _ (2 * grayRead W WD TVa TO + 4*BITS) (2*W)
+    (v_ga F c W WD BITS TO TVa hw hwd hb hto hTc)
+    (valN_mul wdD (F+3) c _ _ 2 W (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw))
+
+theorem wdGrayWindowStep_specCostOK (F : Nat) (c : Ctx) (W WD BITS TO : Nat) (TVa : Nat → Nat)
+    (hw : c.lookupVar "w" = ((W : ℕ) : ℂ)) (hwd : c.lookupVar "W" = ((WD : ℕ) : ℂ))
+    (hb : c.lookupVar "bits" = ((BITS : ℕ) : ℂ)) (hto : c.lookupVar "tOff" = ((TO : ℕ) : ℂ))
+    (hTc : ∀ i, c.lookupArr "T" i = ((TVa i : ℕ) : ℂ)) :
+    specCostOK rGS wdD (F+3) c
+      { t := 28*(2^W - 1) + 14*BITS, toff := 4*(2^W - 1) + 2*BITS,
+        cliff := 2 * grayRead W WD TVa TO + 4*BITS + 2*W, rot := 0, meas := 0 } := by
+  intro key val hmem
+  rw [wdGrayWindowStep_resource_is_the_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
+  · exact toI_of_natCast_eq (m := 4*(2^W - 1) + 2*BITS) (v_gpow (F+3) c W BITS 4 2 hw hb)
+  · exact toI_of_natCast_eq (m := 28*(2^W - 1) + 14*BITS) (v_gpow (F+3) c W BITS 28 14 hw hb)
+  · exact toI_of_natCast_eq (m := 2 * grayRead W WD TVa TO + 4*BITS + 2*W)
+      (v_gs F c W WD BITS TO TVa hw hwd hb hto hTc)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+
+theorem wdGrayWindowStep_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (W WD BITS TO : Nat)
+    (TVa : Nat → Nat)
+    (hw : c.lookupVar "w" = ((W : ℕ) : ℂ)) (hwd : c.lookupVar "W" = ((WD : ℕ) : ℂ))
+    (hb : c.lookupVar "bits" = ((BITS : ℕ) : ℂ)) (hto : c.lookupVar "tOff" = ((TO : ℕ) : ℂ))
+    (hTc : ∀ i, c.lookupArr "T" i = ((TVa i : ℕ) : ℂ)) (k : Cost)
+    (hk : k.cliff ≠ 2 * grayRead W WD TVa TO + 4*BITS + 2*W) :
+    ¬ specCostOK rGS wdD (F+3) c k := by
+  intro h
+  have hmem : (ResKey.clifford,
+      SExpr.add
+        (SExpr.add
+          (SExpr.mul (SExpr.lit 2)
+            (SExpr.app "grayCliff" [SExpr.var "w", SExpr.var "W", SExpr.var "tOff"]))
+          (SExpr.mul (SExpr.lit 4) (SExpr.var "bits")))
+        (SExpr.mul (SExpr.lit 2) (SExpr.var "w"))) ∈ rGS.resource := by
+    rw [wdGrayWindowStep_resource_is_the_parse]; simp
+  have h2 : ((k.cliff : ℕ) : ℤ) = toI (SExpr.evalF wdD (F+3) c
+      (SExpr.add
+        (SExpr.add
+          (SExpr.mul (SExpr.lit 2)
+            (SExpr.app "grayCliff" [SExpr.var "w", SExpr.var "W", SExpr.var "tOff"]))
+          (SExpr.mul (SExpr.lit 4) (SExpr.var "bits")))
+        (SExpr.mul (SExpr.lit 2) (SExpr.var "w")))) := h _ _ hmem
+  rw [← toI_of_natCast_eq (m := 2 * grayRead W WD TVa TO + 4*BITS + 2*W)
+        (v_gs F c W WD BITS TO TVa hw hwd hb hto hTc)] at h2
+  exact hk (by exact_mod_cast h2)
+
+/-- ⚠ INHABITED at the MEASURED point: `2·18 + 12 + 4 = 52`. -/
+theorem wdGrayWindowStep_refutes_five_at_the_measured_point (F : Nat) (c : Ctx)
+    (hw : c.lookupVar "w" = ((2 : ℕ) : ℂ)) (hwd : c.lookupVar "W" = ((4 : ℕ) : ℂ))
+    (hb : c.lookupVar "bits" = ((3 : ℕ) : ℂ)) (hto : c.lookupVar "tOff" = ((0 : ℕ) : ℂ))
+    (hTc : ∀ i, c.lookupArr "T" i = ((([5,3,9,14].getD i 0) : ℕ) : ℂ)) :
+    ¬ specCostOK rGS wdD (F+3) c { cliff := 5 } :=
+  wdGrayWindowStep_refutes_a_wrong_clifford F c 2 4 3 0 (fun i => [5,3,9,14].getD i 0)
+    hw hwd hb hto hTc { cliff := 5 } (by decide)
+
+theorem the_measured_grayWindowStep :
+    2 * grayRead 2 4 (fun i => [5,3,9,14].getD i 0) 0 + 4*3 + 2*2 = 52 := by decide
+
+#print axioms wdGrayWindowStep_cost_G
+#print axioms wdGrayWindowStep_specCostOK
+#print axioms wdGrayWindowStep_refutes_a_wrong_clifford
 
 end FormalRV.QParamSpec.CorpusArithResourceWindowed
