@@ -48,6 +48,53 @@ open FormalRV.Descent.CoherentPPM
 open FormalRV.QParamPPM.ToCirc
 open Matrix
 
+/-! ## §0 ★★★★★★ **THE PER-CONTEXT TRANSPORT — THE ONE PROOF PATH**
+
+★ Every driver below is a wrapper around `tripleBody_transport`.  Stating the case analysis once
+and citing it is the repo's own rule: three copies of a `match` on `assumes`/`ensures`/`asWriter`
+would drift the moment `specTriple` grows an arm. -/
+
+/-- The body of `specTriple` at ONE context — what `underBinders` is applied to.  Naming it lets the
+per-context transport be proved ONCE and cited by every driver. -/
+noncomputable def tripleBody (b : SpecBlock) (de : DefEnv) (F : Nat) (dim : Nat)
+    (C : BaseCom dim) (c : Ctx) : Prop :=
+  match b.assumes, b.ensures with
+  | some pre, some post =>
+      match Assertion.asWriter post with
+      | some w =>
+          satisfiesWriter de F c dim w
+            (c_eval C (Assertion.toVec de F c dim pre * (Assertion.toVec de F c dim pre)ᴴ))
+      | none =>
+          c_eval C (Assertion.toVec de F c dim pre * (Assertion.toVec de F c dim pre)ᴴ)
+            = Assertion.toVec de F c dim post * (Assertion.toVec de F c dim post)ᴴ
+  | _, _ => False
+
+/-- ★ `specTriple` IS `underBinders` over `tripleBody` — by `rfl`, but stated so `rw` can use it. -/
+theorem specTriple_eq (b : SpecBlock) (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat)
+    (C : BaseCom dim) :
+    specTriple b de F c dim C = underBinders de F b.binders c (tripleBody b de F dim C) := rfl
+
+/-- ★★★★ **THE PER-CONTEXT TRANSPORT, ONCE.**  Both arms evaluate the channel at the same `ρin`,
+so one rewrite discharges both — and every driver below is a wrapper around this. -/
+theorem tripleBody_transport (b : SpecBlock) (de : DefEnv) (F : Nat) (dim : Nat)
+    (C C' : BaseCom dim) (c : Ctx)
+    (hag : ∀ pre : Assertion, b.assumes = some pre →
+        c_eval C (Assertion.toVec de F c dim pre * (Assertion.toVec de F c dim pre)ᴴ)
+          = c_eval C' (Assertion.toVec de F c dim pre * (Assertion.toVec de F c dim pre)ᴴ))
+    (h : tripleBody b de F dim C' c) : tripleBody b de F dim C c := by
+  revert h
+  unfold tripleBody
+  cases hA : b.assumes with
+  | none => simp only [hA]; exact id
+  | some pre =>
+    cases hE : b.ensures with
+    | none => simp only [hA, hE]; exact id
+    | some post =>
+      simp only [hA, hE]
+      cases hW : Assertion.asWriter post with
+      | some w => simp only [hW]; rw [hag pre hA]; exact id
+      | none => simp only [hW]; rw [hag pre hA]; exact id
+
 /-! ## §1 ★★★★★★ **A `.prog` TRIPLE TRANSPORTS ALONG AGREEMENT AT THE ASSUMES STATE** -/
 
 /-- The states a block's obligation actually evaluates its channel at: the rank-one state built
@@ -66,18 +113,9 @@ theorem specTriple_of_agree_on_assumes (b : SpecBlock) (de : DefEnv) (F : Nat) (
     (hagree : AgreeOnAssumes b de F dim C C')
     (h : specTriple b de F c dim C') :
     specTriple b de F c dim C := by
-  refine underBinders_mp1 de F b.binders c _ _ (fun c' hc' => ?_) h
-  revert hc'
-  cases hA : b.assumes with
-  | none => simp only [specTriple, hA]; exact id
-  | some pre =>
-    cases hE : b.ensures with
-    | none => simp only [hA, hE]; exact id
-    | some post =>
-      simp only [hA, hE]
-      cases hW : Assertion.asWriter post with
-      | some w => simp only [hW]; rw [hagree c' pre hA]; exact id
-      | none => simp only [hW]; rw [hagree c' pre hA]; exact id
+  rw [specTriple_eq] at h ⊢
+  exact underBinders_mp1 de F b.binders c _ _
+    (fun c' hc' => tripleBody_transport b de F dim C C' c' (hagree c') hc') h
 
 /-! ## §2 ★★★★★★ **THE PIPELINE** -/
 
@@ -147,19 +185,8 @@ theorem specTriple_of_agree_nil (b : SpecBlock) (de : DefEnv) (F : Nat) (c : Ctx
           = c_eval C' (Assertion.toVec de F c dim pre * (Assertion.toVec de F c dim pre)ᴴ))
     (h : specTriple b de F c dim C') :
     specTriple b de F c dim C := by
-  rw [specTriple, hb, underBinders_nil] at h
-  rw [specTriple, hb, underBinders_nil]
-  revert h
-  cases hA : b.assumes with
-  | none => simp only [hA]; exact id
-  | some pre =>
-    cases hE : b.ensures with
-    | none => simp only [hA, hE]; exact id
-    | some post =>
-      simp only [hA, hE]
-      cases hW : Assertion.asWriter post with
-      | some w => simp only [hW]; rw [hagree pre hA]; exact id
-      | none => simp only [hW]; rw [hagree pre hA]; exact id
+  rw [specTriple_eq, hb, underBinders_nil] at h ⊢
+  exact tripleBody_transport b de F dim C C' c hagree h
 
 /-- ★★★★★★ **THE PIPELINE FOR A NO-BINDER BLOCK.**  This is the one a gadget row calls. -/
 theorem ppmSpecSat_of_progSpec_nil
@@ -219,6 +246,72 @@ theorem agreeOnAssumes_vacuous_without_assumes (b : SpecBlock) (de : DefEnv) (F 
   intro _ pre hpre
   rw [h] at hpre
   exact absurd hpre (by simp)
+
+
+/-! ## §5 ★★★★★★ **THE BINDER-CARRYING DRIVER — THE OTHER 60 OF 75 BLOCKS**
+
+§2b handles blocks with no `∀` prefix.  Most of the corpus is not like that: a `spec` opens with
+`∀ v < 2^n .` and its `assumes` is evaluated at each instantiation.  §1's `AgreeOnAssumes` is
+provable for those only when the agreement is context-INDEPENDENT; when it rests on wire facts read
+out of the obligation's `env` it is not, and §2b does not apply.
+
+★★ THE FIX IS TO STATE THE AGREEMENT WHERE THE OBLIGATION USES IT — **under the same binders**.
+`underBinders_mp2` then consumes the agreement and the source triple together, one context at a
+time, which is exactly the shape the corpus needs and strictly more general than both §1 and §2b. -/
+
+/-- ★★★ Agreement stated WHERE THE OBLIGATION USES IT: under the block's own binders. -/
+def AgreeUnderBinders (b : SpecBlock) (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat)
+    (C C' : BaseCom dim) : Prop :=
+  underBinders de F b.binders c (fun c' =>
+    ∀ pre : Assertion, b.assumes = some pre →
+      c_eval C (Assertion.toVec de F c' dim pre * (Assertion.toVec de F c' dim pre)ᴴ)
+        = c_eval C' (Assertion.toVec de F c' dim pre * (Assertion.toVec de F c' dim pre)ᴴ))
+
+/-- ★★★★★★ **TRANSPORT FOR A BLOCK WITH BINDERS.** -/
+theorem specTriple_of_agree_underBinders (b : SpecBlock) (de : DefEnv) (F : Nat) (c : Ctx)
+    (dim : Nat) (C C' : BaseCom dim)
+    (hagree : AgreeUnderBinders b de F c dim C C')
+    (h : specTriple b de F c dim C') :
+    specTriple b de F c dim C := by
+  rw [specTriple_eq] at h ⊢
+  exact underBinders_mp2 de F b.binders c _ _ _
+    (fun c' hag hb => tripleBody_transport b de F dim C C' c' hag hb) hagree h
+
+/-- ★★★★★★ **THE PIPELINE, FOR ANY BLOCK.**  §2b is the `binders = []` case of this. -/
+theorem ppmSpecSat_of_progSpec_gen
+    {b : SpecBlock} {de : DefEnv} {F : Nat} {genv : PPMGadgetEnv} {ifuel : Nat} {aenv : ArrEnv}
+    {ancBase mBase measAnc : GExpr} {p p' : PPMSymN} {src compiled : Circ}
+    (hInline : inlineCalls genv ifuel p = p')
+    (hShape : toCircFresh ancBase mBase measAnc p' = some compiled)
+    (hAgree : ∀ (dim : Nat) (env : VarEnv), b.pre de F (Obligation.ctxOfEnv dim env) →
+        ∃ Cp Cs : BaseCom dim,
+          compiled.toBaseCom aenv dim env 0 = some Cp
+          ∧ src.toBaseCom aenv dim env 0 = some Cs
+          ∧ AgreeUnderBinders b de F (Obligation.ctxOfEnv dim env) dim Cp Cs)
+    (hSrc : ∀ (dim : Nat) (env : VarEnv), b.pre de F (Obligation.ctxOfEnv dim env) →
+        ∀ Cs : BaseCom dim, src.toBaseCom aenv dim env 0 = some Cs →
+          specTriple b de F (Obligation.ctxOfEnv dim env) dim Cs) :
+    Obligation.ppmSpecSat b de F genv ifuel aenv ancBase mBase measAnc p := by
+  intro dim env hpre
+  obtain ⟨Cp, Cs, hCp, hCs, hag⟩ := hAgree dim env hpre
+  refine ⟨Cp, ?_, ?_⟩
+  · show (toCircFreshInlined genv ifuel ancBase mBase measAnc p).bind _ = _
+    rw [toCircFreshInlined, hInline, hShape]
+    exact hCp
+  · exact specTriple_of_agree_underBinders b de F _ dim Cp Cs hag (hSrc dim env hpre Cs hCs)
+
+/-- ★★ **AND §2b IS A SPECIAL CASE** — stated so the two drivers cannot drift apart. -/
+theorem agreeUnderBinders_of_nil {b : SpecBlock} {de : DefEnv} {F : Nat} {c : Ctx} {dim : Nat}
+    {C C' : BaseCom dim} (hb : b.binders = [])
+    (h : ∀ pre : Assertion, b.assumes = some pre →
+        c_eval C (Assertion.toVec de F c dim pre * (Assertion.toVec de F c dim pre)ᴴ)
+          = c_eval C' (Assertion.toVec de F c dim pre * (Assertion.toVec de F c dim pre)ᴴ)) :
+    AgreeUnderBinders b de F c dim C C' := by
+  rw [AgreeUnderBinders, hb, underBinders_nil]
+  exact h
+
+#print axioms specTriple_of_agree_underBinders
+#print axioms ppmSpecSat_of_progSpec_gen
 
 #print axioms specTriple_of_agree_on_assumes
 #print axioms ppmSpecSat_of_progSpec
