@@ -80,8 +80,24 @@ spec mxModMultFamily:
     ensures    {{ |revN(multBits, ((a^(2^i)) % N) * x % N)⟩_q[0, multBits)
                     ⊗ |0⟩_q[multBits, multBits + (3 * bits) + 6) }}
     outcomes   none
-    resource   { toffoli: 20 * multBits * (bits + 1),
-                 t: 140 * multBits * (bits + 1),
-                 clifford: (2 * multBits * ((40 * (bits + 1)) + 3)) + (9 * multBits),
+# ⚠⚠⚠ REFUTED AND REPAIRED (2026-08-25), AND THIS ROW'S DEFECT WAS STRICTLY WORSE THAN
+# `mxModMultShor`'s.  It carried the SAME `i`-free expression as the row above — but this gadget is
+# `mxModMultShor` AT THE SQUARED CONSTANTS, so its Clifford count MOVES WITH `i`, and **no `i`-free
+# expression can be right**.  MEASURED at `bits,N,a,ainv,multBits = 4,13,5,8,4`:
+#     i = 0 → cliff 1624      i = 1 → cliff 1606      i = 2 → cliff 1606
+# ★ NOTE `i = 1` AND `i = 2` AGREE.  A sweep that had tried only those two would have concluded the
+#   row was fine: two agreeing points are one point.  It is `i = 0` that decides it.
+# ★ The repair is the row above with `a ↦ (a^(2^i)) % N` and `ainv ↦ (ainv^(2^i)) % N` — the
+#   callee's contract at the callee's arguments.  Proved in `CorpusArithResourceModExp` §8.
+    resource   { toffoli: 2 * multBits * ((10 * (bits + 1)) + 2),
+                 t: 2 * multBits * ((70 * (bits + 1)) + 14),
+                 clifford: (Σ k < multBits . ctrlCliff(bits + 1, N,
+                              (((a^(2^i)) % N) * 2^k) % N))
+                           + (9 * multBits)
+                           + (Σ k < multBits . ctrlCliff(bits + 1, N,
+                                (((N - ((ainv^(2^i)) % N)) % N) * 2^k) % N)),
                  rot: 0, meas: 0,
-                 ops: (2 * multBits * ((50 * (bits + 1)) + 3)) + (9 * multBits) }
+                 ops: (Σ k < multBits . ctrlOps(bits + 1, N, (((a^(2^i)) % N) * 2^k) % N))
+                      + (9 * multBits)
+                      + (Σ k < multBits . ctrlOps(bits + 1, N,
+                           (((N - ((ainv^(2^i)) % N)) % N) * 2^k) % N)) }

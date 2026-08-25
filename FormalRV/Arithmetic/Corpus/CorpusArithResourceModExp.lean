@@ -534,6 +534,248 @@ theorem mxModMultShor_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (m Nv av ainv
 #print axioms mxModMultShor_refutes_a_wrong_clifford
 
 
+
+/-! ## §8 ★★★★★★ `mxModMultFamily` — THE SAME REPAIR AT THE SQUARED CONSTANTS
+
+⚠⚠⚠ **THIS ROW'S DEFECT WAS STRICTLY WORSE THAN §7's.**  It carried the SAME `i`-free expression —
+but the gadget is `mxModMultShor` at `a^(2^i) % N`, so its Clifford count MOVES WITH `i` and no
+`i`-free expression can be right.  MEASURED at `bits,N,a,ainv,multBits = 4,13,5,8,4`:
+`cliff = 1624` at `i = 0`, `1606` at `i = 1` AND at `i = 2`.
+
+★★ NOTE `i = 1` AND `i = 2` AGREE.  A sweep that tried only those two would have passed the row —
+**two agreeing points are one point**, and it is `i = 0` that decides it.  §8.3 states that as a
+theorem rather than leaving it in a margin. -/
+
+/-- `a^(2^i) % N`, as the `.prog` writes it. -/
+abbrev aSq : SExpr :=
+  SExpr.mod (SExpr.pow (SExpr.var "a") (SExpr.pow (SExpr.lit 2) (SExpr.var "i"))) (SExpr.var "N")
+
+/-- `ainv^(2^i) % N`. -/
+abbrev aiSq : SExpr :=
+  SExpr.mod (SExpr.pow (SExpr.var "ainv") (SExpr.pow (SExpr.lit 2) (SExpr.var "i")))
+    (SExpr.var "N")
+
+/-- `(N − (ainv^(2^i) % N)) % N` — the second multiplier, at the squared constant. -/
+abbrev coMulSq : SExpr := SExpr.mod (SExpr.sub (SExpr.var "N") aiSq) (SExpr.var "N")
+
+qparmspec_def rMXF from "FormalRV/Arithmetic/ModExp/modexp.prog" for "mxModMultFamily"
+
+theorem mxModMultFamily_resource_is_the_parse :
+    rMXF.resource
+      = [(ResKey.toffoli, SExpr.mul (SExpr.mul (SExpr.lit 2) (SExpr.var "multBits"))
+            (SExpr.add (SExpr.mul (SExpr.lit 10)
+              (SExpr.add (SExpr.var "bits") (SExpr.lit 1))) (SExpr.lit 2))),
+         (ResKey.t, SExpr.mul (SExpr.mul (SExpr.lit 2) (SExpr.var "multBits"))
+            (SExpr.add (SExpr.mul (SExpr.lit 70)
+              (SExpr.add (SExpr.var "bits") (SExpr.lit 1))) (SExpr.lit 14))),
+         (ResKey.clifford, SExpr.add
+            (SExpr.add (ctrlCliffFold aSq)
+              (SExpr.mul (SExpr.lit 9) (SExpr.var "multBits")))
+            (ctrlCliffFold coMulSq)),
+         (ResKey.rot, SExpr.lit 0), (ResKey.meas, SExpr.lit 0),
+         (ResKey.ops, SExpr.add
+            (SExpr.add (ctrlOpsFold aSq)
+              (SExpr.mul (SExpr.lit 9) (SExpr.var "multBits")))
+            (ctrlOpsFold coMulSq))] := rfl
+
+theorem mxModMultFamily_resource_is_not_empty : rMXF.resource ≠ [] := by
+  rw [mxModMultFamily_resource_is_the_parse]; simp
+
+/-- §8.1 ★ THE ARGUMENT NORMALISATION.  `elab_call_idM` literalises, so at a fuel of the form
+    `_ + 1` the body's `(a^(2^i)) % N` and the family's `GExpr.lit ((av^(2^iv)) % Nv)` become the
+    same term.  ⚠ Same device as `walk_args_norm`; without it `isDefEq` would whnf the whole
+    `mxModMultShor` expansion. -/
+theorem famArgs_norm (F m Nv av ainvv mbv iv : Nat) (env : VarEnv) :
+    elabAt mxG [] (F+1) env (Circ.call "mxModMultShor"
+        [GExpr.lit (m+1), GExpr.lit Nv,
+         GExpr.mod (GExpr.pow (GExpr.lit av) (GExpr.pow (GExpr.lit 2) (GExpr.lit iv)))
+           (GExpr.lit Nv),
+         GExpr.mod (GExpr.pow (GExpr.lit ainvv) (GExpr.pow (GExpr.lit 2) (GExpr.lit iv)))
+           (GExpr.lit Nv),
+         GExpr.lit mbv] MapExpr.idM)
+      = elabAt mxG [] (F+1) env (Circ.call "mxModMultShor"
+        [GExpr.lit (m+1), GExpr.lit Nv, GExpr.lit ((av ^ 2 ^ iv) % Nv),
+         GExpr.lit ((ainvv ^ 2 ^ iv) % Nv), GExpr.lit mbv] MapExpr.idM) := rfl
+
+/-- §8.2 ★★★★★ **THE PRICED PARSE.**  One call, at the squared constants. -/
+theorem mxModMultFamily_cost (F m Nv av ainvv mbv iv : Nat) (env : VarEnv) :
+    Circ.cost? env [] (elabAt mxG [] (F+37) env
+        (Circ.call "mxModMultFamily"
+          [GExpr.lit (m+1), GExpr.lit Nv, GExpr.lit av, GExpr.lit ainvv, GExpr.lit mbv,
+           GExpr.lit iv] MapExpr.idM))
+      = some { t := 2 * mbv * (70 * (m + 2) + 14), toff := 2 * mbv * (10 * (m + 2) + 2),
+               cliff := (∑ k ∈ Finset.range mbv,
+                           ctrlCliffN m Nv (((av ^ 2 ^ iv) % Nv * 2 ^ k) % Nv))
+                          + 9 * mbv
+                          + (∑ k ∈ Finset.range mbv,
+                               ctrlCliffN m Nv
+                                 (((Nv - (ainvv ^ 2 ^ iv) % Nv) % Nv * 2 ^ k) % Nv)),
+               rot := 0, meas := 0 } := by
+  show Circ.cost? env [] (elabAt mxG [] (F+36) env
+      (Circ.call "mxModMultShor"
+        [GExpr.lit (m+1), GExpr.lit Nv,
+         GExpr.mod (GExpr.pow (GExpr.lit av) (GExpr.pow (GExpr.lit 2) (GExpr.lit iv)))
+           (GExpr.lit Nv),
+         GExpr.mod (GExpr.pow (GExpr.lit ainvv) (GExpr.pow (GExpr.lit 2) (GExpr.lit iv)))
+           (GExpr.lit Nv),
+         GExpr.lit mbv] MapExpr.idM)) = _
+  rw [famArgs_norm (F+35) m Nv av ainvv mbv iv env]
+  exact mxModMultShor_cost' F m Nv ((av ^ 2 ^ iv) % Nv) ((ainvv ^ 2 ^ iv) % Nv) mbv env
+
+/-- §8.3 ⚠⚠⚠ **THE STRUCTURAL REFUTATION — the old line had no `i` in it, and the cost moves.**
+    ⚠ And `i = 1` and `i = 2` AGREE, so the pair that would have been sampled first proves nothing.
+    It is `i = 0` against either of them that settles it. -/
+theorem family_clifford_moves_with_i :
+    ((∑ k ∈ Finset.range 4, ctrlCliffN 3 13 (((5 ^ 2 ^ 0) % 13 * 2 ^ k) % 13))
+       + 9 * 4
+       + (∑ k ∈ Finset.range 4,
+            ctrlCliffN 3 13 (((13 - (8 ^ 2 ^ 0) % 13) % 13 * 2 ^ k) % 13)) = 1624)
+      ∧ ((∑ k ∈ Finset.range 4, ctrlCliffN 3 13 (((5 ^ 2 ^ 1) % 13 * 2 ^ k) % 13))
+           + 9 * 4
+           + (∑ k ∈ Finset.range 4,
+                ctrlCliffN 3 13 (((13 - (8 ^ 2 ^ 1) % 13) % 13 * 2 ^ k) % 13)) = 1606)
+      ∧ ((∑ k ∈ Finset.range 4, ctrlCliffN 3 13 (((5 ^ 2 ^ 2) % 13 * 2 ^ k) % 13))
+           + 9 * 4
+           + (∑ k ∈ Finset.range 4,
+                ctrlCliffN 3 13 (((13 - (8 ^ 2 ^ 2) % 13) % 13 * 2 ^ k) % 13)) = 1606) := by
+  decide
+
+/-- §8.4 the two squared constants as VALUES. -/
+theorem v_aSq (F : Nat) (c : Ctx) (av Nv iv j : Nat)
+    (ha : c.lookupVar "a" = ((av : ℕ) : ℂ)) (hN : c.lookupVar "N" = ((Nv : ℕ) : ℂ))
+    (hi : c.lookupVar "i" = ((iv : ℕ) : ℂ)) (hN0 : 0 < Nv) :
+    SExpr.evalF mxGD F (c.withVar "k" ((j : ℕ) : ℂ)) aSq
+      = ((((av ^ 2 ^ iv) % Nv : Nat)) : ℂ) := by
+  have ha' : (c.withVar "k" ((j : ℕ) : ℂ)).lookupVar "a" = ((av : ℕ) : ℂ) := by
+    rw [lookupVar_withVar_ne c "k" "a" _ (by decide)]; exact ha
+  have hN' : (c.withVar "k" ((j : ℕ) : ℂ)).lookupVar "N" = ((Nv : ℕ) : ℂ) := by
+    rw [lookupVar_withVar_ne c "k" "N" _ (by decide)]; exact hN
+  have hi' : (c.withVar "k" ((j : ℕ) : ℂ)).lookupVar "i" = ((iv : ℕ) : ℂ) := by
+    rw [lookupVar_withVar_ne c "k" "i" _ (by decide)]; exact hi
+  exact valN_mod mxGD F _ _ _ (av ^ 2 ^ iv) Nv
+    (valN_pow mxGD F _ _ _ av (2 ^ iv) (valN_var _ _ _ _ _ ha')
+      (valN_pow mxGD F _ _ _ 2 iv (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hi')))
+    (valN_var _ _ _ _ _ hN') hN0
+
+theorem v_coMulSq (F : Nat) (c : Ctx) (ainvv Nv iv j : Nat)
+    (hai : c.lookupVar "ainv" = ((ainvv : ℕ) : ℂ)) (hN : c.lookupVar "N" = ((Nv : ℕ) : ℂ))
+    (hi : c.lookupVar "i" = ((iv : ℕ) : ℂ)) (hN0 : 0 < Nv) :
+    SExpr.evalF mxGD F (c.withVar "k" ((j : ℕ) : ℂ)) coMulSq
+      = ((((Nv - (ainvv ^ 2 ^ iv) % Nv) % Nv : Nat)) : ℂ) := by
+  have hai' : (c.withVar "k" ((j : ℕ) : ℂ)).lookupVar "ainv" = ((ainvv : ℕ) : ℂ) := by
+    rw [lookupVar_withVar_ne c "k" "ainv" _ (by decide)]; exact hai
+  have hN' : (c.withVar "k" ((j : ℕ) : ℂ)).lookupVar "N" = ((Nv : ℕ) : ℂ) := by
+    rw [lookupVar_withVar_ne c "k" "N" _ (by decide)]; exact hN
+  have hi' : (c.withVar "k" ((j : ℕ) : ℂ)).lookupVar "i" = ((iv : ℕ) : ℂ) := by
+    rw [lookupVar_withVar_ne c "k" "i" _ (by decide)]; exact hi
+  have hsq : SExpr.evalF mxGD F (c.withVar "k" ((j : ℕ) : ℂ)) aiSq
+      = ((((ainvv ^ 2 ^ iv) % Nv : Nat)) : ℂ) :=
+    valN_mod mxGD F _ _ _ (ainvv ^ 2 ^ iv) Nv
+      (valN_pow mxGD F _ _ _ ainvv (2 ^ iv) (valN_var _ _ _ _ _ hai')
+        (valN_pow mxGD F _ _ _ 2 iv (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hi')))
+      (valN_var _ _ _ _ _ hN') hN0
+  exact valN_mod mxGD F _ _ _ (Nv - (ainvv ^ 2 ^ iv) % Nv) Nv
+    (valN_sub mxGD F _ _ _ Nv ((ainvv ^ 2 ^ iv) % Nv) (valN_var _ _ _ _ _ hN') hsq
+      (le_of_lt (Nat.mod_lt _ hN0)))
+    (valN_var _ _ _ _ _ hN') hN0
+
+/-- §8.5 ★★★★★★ **THE COLUMN.** -/
+theorem mxModMultFamily_specCostOK (F : Nat) (c : Ctx) (m Nv av ainvv mbv iv : Nat)
+    (hb : c.lookupVar "bits" = (((m + 1) : ℕ) : ℂ))
+    (hN : c.lookupVar "N" = ((Nv : ℕ) : ℂ))
+    (ha : c.lookupVar "a" = ((av : ℕ) : ℂ))
+    (hai : c.lookupVar "ainv" = ((ainvv : ℕ) : ℂ))
+    (hi : c.lookupVar "i" = ((iv : ℕ) : ℂ))
+    (hmb : c.lookupVar "multBits" = ((mbv : ℕ) : ℂ))
+    (hN0 : 0 < Nv) (hN2 : Nv ≤ 2 ^ (m + 2)) :
+    specCostOK rMXF mxGD (F + 4) c
+      { t := 2 * mbv * (70 * (m + 2) + 14), toff := 2 * mbv * (10 * (m + 2) + 2),
+        cliff := (((List.range mbv).map
+                     (fun j => ctrlCliffN m Nv (((av ^ 2 ^ iv) % Nv * 2 ^ j) % Nv))).sum)
+                   + 9 * mbv
+                   + (((List.range mbv).map
+                        (fun j => ctrlCliffN m Nv
+                          (((Nv - (ainvv ^ 2 ^ iv) % Nv) % Nv * 2 ^ j) % Nv))).sum),
+        rot := 0, meas := 0 } := by
+  have hfa : SExpr.evalF mxGD (F + 4) c (ctrlCliffFold aSq)
+      = ((((List.range mbv).map
+            (fun j => ctrlCliffN m Nv (((av ^ 2 ^ iv) % Nv * 2 ^ j) % Nv))).sum : ℕ) : ℂ) :=
+    ctrlCliff_fold_gen mxGD mx_ctrlCliff_lookup mx_addCliff_lookup mx_popc_lookup mx_bit_lookup
+      F c aSq m Nv ((av ^ 2 ^ iv) % Nv) mbv hb hN hmb
+      (fun j => v_aSq (F+3) c av Nv iv j ha hN hi hN0) hN0 hN2
+  have hfb : SExpr.evalF mxGD (F + 4) c (ctrlCliffFold coMulSq)
+      = ((((List.range mbv).map
+            (fun j => ctrlCliffN m Nv
+              (((Nv - (ainvv ^ 2 ^ iv) % Nv) % Nv * 2 ^ j) % Nv))).sum : ℕ) : ℂ) :=
+    ctrlCliff_fold_gen mxGD mx_ctrlCliff_lookup mx_addCliff_lookup mx_popc_lookup mx_bit_lookup
+      F c coMulSq m Nv ((Nv - (ainvv ^ 2 ^ iv) % Nv) % Nv) mbv hb hN hmb
+      (fun j => v_coMulSq (F+3) c ainvv Nv iv j hai hN hi hN0) hN0 hN2
+  have hmb2 : SExpr.evalF mxGD (F + 4) c
+      (SExpr.add (SExpr.var "bits") (SExpr.lit 1)) = (((m + 2 : Nat)) : ℂ) := by
+    rw [evalF_add_nat mxGD (F+4) _ _ _ (m+1) 1 (by rw [evalF_var_any]; exact hb)
+      (evalF_lit_any _ _ _ 1)]
+  intro key val hmem
+  rw [mxModMultFamily_resource_is_the_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
+  · exact toI_of_natCast_eq (m := 2 * mbv * (10 * (m + 2) + 2))
+      (valN_mul mxGD (F+4) c _ _ (2*mbv) (10*(m+2)+2)
+        (valN_mul mxGD (F+4) c _ _ 2 mbv (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hmb))
+        (valN_add mxGD (F+4) c _ _ (10*(m+2)) 2
+          (valN_mul mxGD (F+4) c _ _ 10 (m+2) (valN_lit _ _ _ _) hmb2) (valN_lit _ _ _ _)))
+  · exact toI_of_natCast_eq (m := 2 * mbv * (70 * (m + 2) + 14))
+      (valN_mul mxGD (F+4) c _ _ (2*mbv) (70*(m+2)+14)
+        (valN_mul mxGD (F+4) c _ _ 2 mbv (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hmb))
+        (valN_add mxGD (F+4) c _ _ (70*(m+2)) 14
+          (valN_mul mxGD (F+4) c _ _ 70 (m+2) (valN_lit _ _ _ _) hmb2) (valN_lit _ _ _ _)))
+  · exact toI_of_natCast_eq
+      (m := (((List.range mbv).map
+                (fun j => ctrlCliffN m Nv (((av ^ 2 ^ iv) % Nv * 2 ^ j) % Nv))).sum)
+              + 9 * mbv
+              + (((List.range mbv).map
+                   (fun j => ctrlCliffN m Nv
+                     (((Nv - (ainvv ^ 2 ^ iv) % Nv) % Nv * 2 ^ j) % Nv))).sum))
+      (valN_add mxGD (F+4) c _ _ _ _
+        (valN_add mxGD (F+4) c _ _ _ (9*mbv) hfa
+          (valN_mul mxGD (F+4) c _ _ 9 mbv (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hmb)))
+        hfb)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+  · trivial   -- ⚠ `ops` is NOT a `specCostOK` key
+
+theorem mxModMultFamily_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (m Nv av ainvv mbv iv : Nat)
+    (hb : c.lookupVar "bits" = (((m + 1) : ℕ) : ℂ))
+    (hN : c.lookupVar "N" = ((Nv : ℕ) : ℂ))
+    (ha : c.lookupVar "a" = ((av : ℕ) : ℂ))
+    (hai : c.lookupVar "ainv" = ((ainvv : ℕ) : ℂ))
+    (hi : c.lookupVar "i" = ((iv : ℕ) : ℂ))
+    (hmb : c.lookupVar "multBits" = ((mbv : ℕ) : ℂ))
+    (hN0 : 0 < Nv) (hN2 : Nv ≤ 2 ^ (m + 2))
+    (k : Cost)
+    (hk : k.cliff ≠ (((List.range mbv).map
+                        (fun j => ctrlCliffN m Nv (((av ^ 2 ^ iv) % Nv * 2 ^ j) % Nv))).sum)
+            + 9 * mbv
+            + (((List.range mbv).map
+                 (fun j => ctrlCliffN m Nv
+                   (((Nv - (ainvv ^ 2 ^ iv) % Nv) % Nv * 2 ^ j) % Nv))).sum)) :
+    ¬ specCostOK rMXF mxGD (F + 4) c k := by
+  intro h
+  have hc := mxModMultFamily_specCostOK F c m Nv av ainvv mbv iv hb hN ha hai hi hmb hN0 hN2
+  have hmem : (ResKey.clifford, SExpr.add
+      (SExpr.add (ctrlCliffFold aSq)
+        (SExpr.mul (SExpr.lit 9) (SExpr.var "multBits")))
+      (ctrlCliffFold coMulSq)) ∈ rMXF.resource := by
+    rw [mxModMultFamily_resource_is_the_parse]; simp
+  have h1 := h _ _ hmem
+  have h2 := hc _ _ hmem
+  exact hk (by exact_mod_cast h1.trans h2.symm)
+
+#print axioms mxModMultFamily_cost
+#print axioms family_clifford_moves_with_i
+#print axioms mxModMultFamily_specCostOK
+#print axioms mxModMultFamily_refutes_a_wrong_clifford
+
+
 #print axioms maRevRegSwap_cost
 #print axioms mxModMultShor_cost
 
