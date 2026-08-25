@@ -412,6 +412,45 @@ noncomputable def padZZZ (dim a b c : Nat) (ha : a < dim) (hb : b < dim) (hc : c
 
 #print axioms ladder2_conj_padZ
 
+
+/-! ## §10 ★★★★★★ **THE COLLAPSE — a fixed factor drops out of a product axis**
+
+★★ §9 leaves the ladder measuring `Z_Q·Z_A·Z_M`, one factor more than the gadget names.  §10 is why
+that is harmless: on a state the extra factor FIXES, the product projector acts as the projector
+WITHOUT it.  ★ Stated for arbitrary `SAInv`s, so it serves any ladder length, not just two rungs. -/
+
+/-- ★★★ **A `+1`-EIGENSTATE OF ONE FACTOR SEES ONLY THE OTHERS.** -/
+theorem proj_collapse_of_fixed {dim : Nat} (P R : SAInv dim)
+    (hc : P.op * R.op = R.op * P.op) (ρ : DensityMat dim) (h : R.op * ρ = ρ) (b : Bool) :
+    (SAInv.mulComm P R hc).proj b * ρ = P.proj b * ρ := by
+  cases b <;>
+    (show ((1 / 2 : ℂ) • (1 + _)) * ρ = ((1 / 2 : ℂ) • (1 + _)) * ρ
+     simp only [SAInv.mulComm, SAInv.signed_false, SAInv.signed_true, Matrix.smul_mul,
+                Matrix.add_mul, Matrix.one_mul, Matrix.neg_mul, Matrix.mul_assoc, h])
+
+/-- ★★★ **`CleanAt` IS THE `Z = +1` CONDITION.**  `MeasBridge` states the precondition with the
+computational projector; §10 needs it as "the `Z` factor fixes the state", and `proj_padZ_eq` (§5)
+is what makes those the same sentence. -/
+theorem padZ_fixes_of_cleanAt (dim M : Nat) (hM : M < dim) (ρ : DensityMat dim)
+    (h : MeasBridge.CleanAt dim M ρ) : pad_u dim M σz * ρ = ρ := by
+  have h0 : (padZ dim M hM).proj false * ρ = ρ := by
+    rw [proj_padZ_eq dim M hM false]; exact h.1
+  have hexp : (padZ dim M hM).proj false * ρ
+      = (1 / 2 : ℂ) • (ρ + pad_u dim M σz * ρ) := by
+    show ((1 / 2 : ℂ) • (1 + _)) * ρ = _
+    rw [Matrix.smul_mul, Matrix.add_mul, Matrix.one_mul]
+    rfl
+  rw [hexp] at h0
+  have h2 : ρ + pad_u dim M σz * ρ = (2 : ℂ) • ρ := by
+    have := congrArg (fun X => (2 : ℂ) • X) h0
+    simpa [smul_smul] using this
+  have := h2
+  rw [two_smul] at this
+  exact (add_left_cancel this)
+
+#print axioms proj_collapse_of_fixed
+#print axioms padZ_fixes_of_cleanAt
+
 #print axioms SAInv.proj_idem
 #print axioms SAInv.proj_resolution
 #print axioms proj_padZ_eq

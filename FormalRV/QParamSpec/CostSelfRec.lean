@@ -241,6 +241,95 @@ theorem selfrec_needs_the_adequacy_bound :
   refine ⟨fun _ _ _ => Circ.call "nope" [] MapExpr.idM, 0, ?_⟩
   decide
 
+
+/-! ## §2c ★★★★★★ THE Σ-LEAF VARIANT — WHAT THE OTHER FIFTEEN ROWS ACTUALLY NEED
+
+⚠⚠ **A CONSTANT LEAF IS THE EXCEPTION, NOT THE RULE.**  `phPhaseWalkSkeleton`'s recursion bottoms
+out in `skip`, so §2b sufficed.  Every OTHER self-recursive row in this tree bottoms out in a
+TABLE READ — `ulGrayWalk`'s leaf is `popc(W, T[tOff + vPrefix])` and `bqTree`'s is
+`popc(nWord, T[tOff + v])` — and the leaf therefore depends on the SITE.  Their declared blocks say
+so in exactly those characters (`Σ k < 2^d . popc(W, T[tOff + vPrefix + k·2^i])`).
+
+★ THE GENERALISATION IS SMALLER THAN IT LOOKS.  Instead of a constant `l`, the rule takes a
+LEAF-SUM `S : Nat → σ → Cost` and ONE algebraic law — `S (d+1) x = S d (kidL d x) + S d (kidR d x)`
+— which says the subtree's leaf total splits over the two children.  The lane then identifies
+`S d x` with its own `Σ` separately, where the index arithmetic belongs.  ⚠ Stating it that way is
+what keeps the RULE free of `Finset` reasoning: the recursion and the summation are different
+obligations and this file only owns the first. -/
+
+/-- ★ the `p`-part of the recurrence, with an ARBITRARY pair of subtree totals riding along.
+    ⚠ `omega` cannot close this — `scale n c` is `n * c.t`, a product of two VARIABLES — so the
+    monus is peeled first and what is left is a `ring` identity, exactly as in `scale_step`. -/
+theorem scale_step_leaf (d : Nat) (p : Cost) (A B : Cost) :
+    p + ((scale (2^d - 1) p + A) + (scale (2^d - 1) p + B))
+      = scale (2^(d+1) - 1) p + (A + B) := by
+  have h : 1 ≤ 2^d := Nat.one_le_two_pow
+  have h2 : 2^(d+1) = 2^d + 2^d := by rw [pow_succ]; omega
+  rw [h2]
+  generalize 2^d = N at h ⊢
+  obtain ⟨M, rfl⟩ : ∃ M, N = M + 1 := ⟨N - 1, by omega⟩
+  have e1 : M + 1 - 1 = M := by omega
+  have e2 : M + 1 + (M + 1) - 1 = 2 * M + 1 := by omega
+  rw [e1, e2]
+  cases p; cases A; cases B
+  simp only [cost_add_eq, scale, Cost.mk.injEq]
+  refine ⟨by ring, by ring, by ring, by ring, by ring⟩
+
+/-- ★★★★★★ **A BINARY SELF-RECURSION WITH A SITE-DEPENDENT LEAF.**
+
+`S d x` is the total of the `2^d` leaves under `x`; `hS` is the only thing the rule needs to know
+about it.  ⚠ THE LANE OWNS THE `Σ`: `hS` is where a Gray walk's `k ↦ 2m` / `k ↦ 2m+1` split is
+discharged, and that is `Finset` arithmetic, not circuit reasoning. -/
+theorem cost_selfrec_binary_leafsum_fueled {aenv : ArrEnv} {env : VarEnv} {σ : Type}
+    (C : Nat → Nat → σ → Circ) (p : Cost) (S : Nat → σ → Cost)
+    (kidL kidR : Nat → σ → σ) (dropL dropR : Nat) (thr : Nat → Nat)
+    (h0 : ∀ f x, thr 0 ≤ f → (C 0 f x).costN? 0 env aenv = some (S 0 x))
+    (hS : ∀ d x, S (d+1) x = S d (kidL d x) + S d (kidR d x))
+    (hs : ∀ d f x (a b : Cost), thr (d+1) ≤ f →
+      (C d (f - dropL) (kidL d x)).costN? 0 env aenv = some a →
+      (C d (f - dropR) (kidR d x)).costN? 0 env aenv = some b →
+      (C (d+1) f x).costN? 0 env aenv = some (p + (a + b)))
+    (hthr : ∀ d f, thr (d+1) ≤ f → thr d ≤ f - dropL ∧ thr d ≤ f - dropR) :
+    ∀ d f x, thr d ≤ f →
+      (C d f x).costN? 0 env aenv = some (scale (2^d - 1) p + S d x) := by
+  intro d
+  induction d with
+  | zero => intro f x hf; simpa using h0 f x hf
+  | succ t ih =>
+      intro f x hf
+      obtain ⟨hL, hR⟩ := hthr t f hf
+      rw [hs t f x _ _ hf (ih (f - dropL) (kidL t x) hL) (ih (f - dropR) (kidR t x) hR),
+        scale_step_leaf t p (S t (kidL t x)) (S t (kidR t x)), ← hS t x]
+
+/-! ### §2c′ THE INDEX SPLIT THE LANES NEED FOR `hS`
+
+★ A Gray walk's `2^(d+1)` leaves are its two children's `2^d` each, and the enumeration that
+matches is EVEN/ODD in the low bit: leaf `k = 2m` lies under the `kidL` subtree and `k = 2m+1`
+under `kidR`.  ⚠ Every self-recursive `.prog` row in this tree writes its leaf sum as
+`Σ k < 2^d . f(base + k·2^i)`, so this is the identity all of them reduce to. -/
+
+theorem sum_range_two_mul_split (n : Nat) (f : Nat → Nat) :
+    ∑ k ∈ Finset.range (2*n), f k
+      = (∑ m ∈ Finset.range n, f (2*m)) + (∑ m ∈ Finset.range n, f (2*m+1)) := by
+  induction n with
+  | zero => simp
+  | succ t ih =>
+      have e : 2*(t+1) = (2*t + 1) + 1 := by omega
+      rw [e, Finset.sum_range_succ, Finset.sum_range_succ, ih,
+        Finset.sum_range_succ, Finset.sum_range_succ]
+      omega
+
+/-- ⚠⚠ ANTI-VACUITY — the split really SEPARATES the two halves.  At `f = id` over `range 4` the
+    evens give `0 + 2 = 2` and the odds `1 + 3 = 4`; a lemma that had merged them would read `6`
+    on both sides and prove nothing. -/
+theorem the_split_separates :
+    (∑ m ∈ Finset.range 2, (2*m)) = 2 ∧ (∑ m ∈ Finset.range 2, (2*m+1)) = 4
+      ∧ (∑ k ∈ Finset.range 4, k) = 6 := by decide
+
+#print axioms scale_step_leaf
+#print axioms cost_selfrec_binary_leafsum_fueled
+#print axioms sum_range_two_mul_split
+
 /-! ## §3 THE ANTI-VACUITY CONTROLS
 
 ⚠⚠ A rule whose hypotheses cannot be met proves nothing, and `cost_selfrec_binary`'s `hs` is
