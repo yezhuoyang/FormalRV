@@ -216,6 +216,12 @@ def progMaxBatch : QECProg → Nat
   | .stmt s => stmtBatchWidth s
   | .seq a b => max (progMaxBatch a) (progMaxBatch b)
   | .forRange _ _ _ b => progMaxBatch b
+  -- ⚠ ZERO, AND `QECProg.hasCall` IS WHAT MAKES THAT SAFE TO WRITE.  This walk takes no gadget
+  --   environment, so it cannot see a callee's batch width — the body is deliberately not in the
+  --   node.  A program whose widest batch sits inside a gadget therefore reports `0` here, which is
+  --   the "provider needs no degree at all" answer.  `QECProg.call`'s own docstring names the rule:
+  --   a cost is only meaningful on a program with `hasCall = false`, so `resolve` first.
+  | .call _ _ => 0
 
 theorem progMaxBatch_batchBlock (L : Layout) (d : IdxExpr) (ts : List LTarget) :
     progMaxBatch (surgeryBatchBlock L d ts) = ts.length := by

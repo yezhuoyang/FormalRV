@@ -314,6 +314,15 @@ theorem sumOver_zero (start : Nat) (f : Nat → Nat) : sumOver start 0 f = 0 := 
 theorem sumOver_succ (start n : Nat) (f : Nat → Nat) :
     sumOver start (n + 1) f = f start + sumOver (start + 1) n f := rfl
 
+/-- **MONOTONE IN THE SUMMAND** — the loop analogue of a column-wise bound.  ★ It is what lets a
+`column ≤ column` law proved per STATEMENT be lifted to whole programs: without it, the
+`ppmrank ≤ ppms` law would be stateable only at `stmt` and would say nothing about a batch inside a
+loop, which is exactly where a compiler puts one. -/
+theorem sumOver_le : ∀ (n start : Nat) (f g : Nat → Nat), (∀ i, f i ≤ g i) →
+    sumOver start n f ≤ sumOver start n g
+  | 0, _, _, _, _ => Nat.le_refl 0
+  | n + 1, start, f, g, h => Nat.add_le_add (h start) (sumOver_le n (start + 1) f g h)
+
 /-- **★ THE `trips × body` SHORTCUT, WITH ITS SIDE CONDITION.**  When the body's cost does not
 depend on the loop variable, the exact sum collapses to a product — the `O(syntax)` form.  §4 shows
 the hypothesis is REQUIRED. -/
@@ -504,6 +513,7 @@ theorem magic_count_grows_with_trips (n : Nat) :
 #verify_clean peak_grows_with_a_parametric_body
 #verify_clean sumOver_zero
 #verify_clean sumOver_succ
+#verify_clean sumOver_le
 #verify_clean sumOver_uniform
 #verify_clean progCycles_forRange_uniform
 #verify_clean progCycles_seq

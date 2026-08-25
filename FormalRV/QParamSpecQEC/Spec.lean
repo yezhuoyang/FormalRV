@@ -38,8 +38,12 @@ open FormalRV.QEC.Kernel FormalRV.QParamQEC
 /-- The resource of a parsed `.qec` program.  Every field is a TREE-WALK over the statements the
 parser produced — nothing here is declared, assumed, or transcribed. -/
 structure QECCost where
-  /-- seams opened: `mergeOp`, `condMerge` and each target of a `mergeBatch`. -/
+  /-- SEAMS opened: ONE per `mergeOp`, `condMerge` **or** `mergeBatch`.  ⚠ A batch is ONE seam —
+  see `ppms` for the products it measures, and `stmtCost` for why this used to say otherwise. -/
   merges   : Nat
+  /-- ★★ LOGICAL PAULI PRODUCTS MEASURED: 1 per `mergeOp`/`condMerge`, `ts.length` per
+  `mergeBatch`.  This is the column a high-rate seam's WIDTH appears in; `merges` is not. -/
+  ppms     : Nat
   /-- syndrome-extraction statements. -/
   extracts : Nat
   /-- decode statements. -/
@@ -50,25 +54,33 @@ structure QECCost where
   magic    : Nat
   deriving DecidableEq, Repr
 
-def QECCost.zero : QECCost := ⟨0, 0, 0, 0, 0⟩
+def QECCost.zero : QECCost := ⟨0, 0, 0, 0, 0, 0⟩
 
 def QECCost.add (x y : QECCost) : QECCost :=
-  ⟨x.merges + y.merges, x.extracts + y.extracts, x.decodes + y.decodes,
+  ⟨x.merges + y.merges, x.ppms + y.ppms, x.extracts + y.extracts, x.decodes + y.decodes,
    x.allocs + y.allocs, x.magic + y.magic⟩
 
-/-- One statement's contribution.
+/-- One statement's contribution.  Field order: `merges, ppms, extracts, decodes, allocs, magic`.
 
-⚠ `mergeBatch` contributes ONE PER TARGET, not one.  A high-rate seam measuring several logical
-products at once is several merges; counting the statement would price a batch as a single seam and
-make the whole point of batching invisible in the number. -/
+⚠⚠ **A `mergeBatch` IS ONE MERGE, AND THE WIDTH GOES IN `ppms`.**  This arm used to read
+`⟨tgts.length, …⟩` under a docstring asserting the opposite doctrine — *"`mergeBatch` contributes
+ONE PER TARGET … counting the statement would price a batch as a single seam and make the whole
+point of batching invisible in the number"*.  That flatly CONTRADICTED
+`Kernel.Resource.stmtMerges`, which prices `.mergeBatch _ => 1` and is what
+`QParamQEC.File.checkClaims` compares a `resource` line against: the same file would have needed
+`merges: 1` on one rail and `merges: 3` on the other.  It was unreachable only because the ground
+reader had no `mergeBatch` production at all, and it went LIVE the moment that production landed.
+
+The batching IS visible — in the SECOND column, which is the whole reason there are two.  Conflating
+them into one number is what made the width unstatable in the first place. -/
 def stmtCost : QECStmt → QECCost
-  | .mergeOp _ _        => ⟨1, 0, 0, 0, 0⟩
-  | .condMerge _ _ _  => ⟨1, 0, 0, 0, 0⟩
-  | .mergeBatch tgts  => ⟨tgts.length, 0, 0, 0, 0⟩
-  | .extract _ _        => ⟨0, 1, 0, 0, 0⟩
-  | .decode _ _         => ⟨0, 0, 1, 0, 0⟩
-  | .alloc _          => ⟨0, 0, 0, 1, 0⟩
-  | .magic _ _ _        => ⟨0, 0, 0, 0, 1⟩
+  | .mergeOp _ _        => ⟨1, 1, 0, 0, 0, 0⟩
+  | .condMerge _ _ _  => ⟨1, 1, 0, 0, 0, 0⟩
+  | .mergeBatch tgts  => ⟨1, tgts.length, 0, 0, 0, 0⟩
+  | .extract _ _        => ⟨0, 0, 1, 0, 0, 0⟩
+  | .decode _ _         => ⟨0, 0, 0, 1, 0, 0⟩
+  | .alloc _          => ⟨0, 0, 0, 0, 1, 0⟩
+  | .magic _ _ _        => ⟨0, 0, 0, 0, 0, 1⟩
   | _                 => QECCost.zero
 
 /-- **THE READ-OFF.**  Nothing is supplied; every field is counted. -/
@@ -121,13 +133,20 @@ def specQECCostOK (body : QecBody) (rs : List (String × Nat)) : Bool :=
     match declared rs k with
     | some d => d == actual
     | none   => true
-  ok "merges" c.merges && ok "extracts" c.extracts && ok "decodes" c.decodes
+  ok "merges" c.merges && ok "ppms" c.ppms && ok "extracts" c.extracts && ok "decodes" c.decodes
     && ok "allocs" c.allocs && ok "magic" c.magic
 
-/-- Which of the five keys the file actually writes.  ★ The anti-vacuity companion: a file claiming
-nothing satisfies `specQECCostOK` trivially. -/
+/-- Which of the SIX keys the file actually writes.  ★ The anti-vacuity companion: a file claiming
+nothing satisfies `specQECCostOK` trivially.
+
+⚠⚠ **`ppmrank` IS DELIBERATELY ABSENT AND MUST STAY ABSENT.**  `QParamQEC.File`'s rail carries it —
+`dim⟨L⟩`, the honest operator count that a duplicated batch cannot inflate — but this rail's
+`costOf : QecBody → QECCost` has NO `env`, and `BatchRank.batchRank` is env-relative because two
+syntactically different `IdxExpr`s can name the same site.  Feeding it `fun _ => 0` would be the
+exact "an unbound name reads 0" trap.  So this list reports what this rail can actually CHECK, and a
+file wanting `ppmrank` checked must go through `File.checkClaims`. -/
 def resourceKeysPresent (rs : List (String × Nat)) : List String :=
-  (["merges", "extracts", "decodes", "allocs", "magic"]).filter
+  (["merges", "ppms", "extracts", "decodes", "allocs", "magic"]).filter
     (fun k => (declared rs k).isSome)
 
 /-! ## §4. ⚠⚠ THE CLAIM MUST **BE** THE FILE'S OWN LINE — it was being TRANSCRIBED.

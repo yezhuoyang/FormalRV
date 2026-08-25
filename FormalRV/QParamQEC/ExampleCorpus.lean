@@ -3,7 +3,8 @@
   ──────────────────────────────────
   **EVERY `.qec` EXAMPLE, BOUND — the corpus in `FormalRV/QEC/Examples/`.**
 
-  Nine source files, read in order, each one changing exactly one thing from the last:
+  Nine source files, read in order, each one changing exactly one thing from the last — plus `21`,
+  which is the first to change the STATEMENT rather than a parameter:
 
   | file | changes | shows |
   |---|---|---|
@@ -16,6 +17,7 @@
   | `07_merge_two_blocks` | two patches | the ordinary surgery merge |
   | `08_merge_cross_code` | two CODES | ⚠ knowingly under-counted: no bridge yet |
   | `09_cnot_surface_d3` | three seams | disjoint syndrome ranges |
+  | `21_merge_batch` | ★ the STATEMENT | ONE seam, TWO logical products — `merges: 1, ppms: 2` |
 
   ★★ **05 vs 06 is the pair to read.** Same file structure, same code, same distance, same block —
   only the two logical indices differ, and the ancilla demand nearly doubles.  A resource model
@@ -27,6 +29,10 @@
   piece of work, not a claim this file makes.
 -/
 import FormalRV.QParamQEC.FromQec
+-- ★ §5 reads the SEAM and PRODUCT columns off the bound term.  Imported explicitly so the numbers
+--   come from the canonical counters rather than from a count written here.
+import FormalRV.QEC.Kernel.Resource
+import FormalRV.QEC.Semantics.BatchRank
 
 namespace FormalRV.QParamQEC
 
@@ -40,6 +46,7 @@ qec_def merge_costly    from "FormalRV/QEC/Examples/05_merge_two_logicals_one_bl
 qec_def merge_cheap     from "FormalRV/QEC/Examples/06_merge_cheap_logicals_one_block.qec"
 qec_def merge_two_blks  from "FormalRV/QEC/Examples/07_merge_two_blocks.qec"
 qec_def merge_crosscode from "FormalRV/QEC/Examples/08_merge_cross_code.qec"
+qec_def merge_batch2    from "FormalRV/QEC/Examples/21_merge_batch.qec"
 
 /-! ## §1. ★ EVERY MEMORY EXAMPLE HAS NO MERGE AT ALL.
 
@@ -88,6 +95,47 @@ theorem crosscode_merge_spans_two_patches :
 theorem two_block_merge_shape :
     merge_two_blks[0]?
       = some (QECStmt.mergeOp [⟨.lit 0, .lit 0, PKind.z⟩, ⟨.lit 1, .lit 0, PKind.z⟩]) := rfl
+
+/-! ## §5. ★★ THE PARALLEL SEAM BINDS — `QECStmt.mergeBatch` reaches Lean FROM TEXT.
+
+Before `ParserProgram` gained its production, `mergeBatch` was a constructor no `.qec` the ground
+reader could read would ever produce, so every consumer of it — `Resource.stmtPPMs`,
+`QParamSpecQEC.stmtCost` — could only ever see terms built by hand in Lean.  That is the same shape
+of hole `syscall magic` was in, and it is how `QParamSpecQEC.stmtCost` came to price a batch in a
+way that flatly contradicted `Kernel.Resource.stmtMerges` without anything going red.
+
+⚠⚠ **BINDING PROVES THE LANGUAGE CAN STATE A WIDTH-2 SEAM.  IT PROVES NOTHING ABOUT PHYSICS.**  No
+`t > 1` same-block surgery gadget is constructed here or in Cain–Xu
+(`Semantics/BatchSurgery.lean:48-51`, `Syscall/PPMContract.lean:220-223`).
+
+⚠ AND THE TWO RAILS CHECK DIFFERENT THINGS ON THESE BYTES.  This reader does not check the merged
+`k` at all (its header says so); `File.obMergedK` does, at `Σ k − t = 4 − 2 = 2`, and `File`'s §9a
+additionally checks that the two targets have disjoint PHYSICAL support.  A green `qec_def` here is
+therefore NOT evidence that the file is well-formed on both rails — `FilePins`/`§16d` is. -/
+
+theorem batch2_is_four_statements : merge_batch2.length = 4 := rfl
+
+theorem batch2_shape :
+    merge_batch2 =
+      [ QECStmt.mergeBatch [ [⟨.lit 0, .lit 0, PKind.z⟩, ⟨.lit 1, .lit 0, PKind.z⟩]
+                           , [⟨.lit 2, .lit 0, PKind.z⟩, ⟨.lit 3, .lit 0, PKind.z⟩] ]
+      , QECStmt.extract (.lit 3), QECStmt.split, QECStmt.decode (.lit 3) ] := rfl
+
+/-- ★★ THE WIDTH IS TWO, AND IT IS READ OFF THE TERM — not off the file's prose. -/
+theorem batch2_measures_two_products :
+    (merge_batch2.map FormalRV.QEC.Kernel.Resource.stmtPPMs).foldl (· + ·) 0 = 2 := rfl
+
+/-- ⚠ …AND IT IS STILL **ONE SEAM**.  `stmtMerges` and `stmtPPMs` agree on every other statement in
+this corpus; a batch is the first place they differ, and that difference IS the claim. -/
+theorem batch2_is_one_seam :
+    (merge_batch2.map FormalRV.QEC.Kernel.Resource.stmtMerges).foldl (· + ·) 0 = 1 := rfl
+
+/-- ★★★ AND THE HONEST COLUMN AGREES WITH THE DECLARED ONE HERE — `dim⟨L⟩ = 2 = |L|`, so this file
+is not claiming a speedup it does not have.  A batch naming one operator twice would still report
+`stmtPPMs = 2` and would report `batchRank = 1`. -/
+theorem batch2_products_are_independent :
+    (merge_batch2.map (FormalRV.QEC.Semantics.BR.stmtPPMRank (fun _ => 0))).foldl (· + ·) 0 = 2 :=
+  rfl
 
 end FormalRV.QParamQEC
 

@@ -50,6 +50,10 @@ import FormalRV.QParamQEC.IdxRead
 --   the check must use the canonical columns, never a private re-count.
 import FormalRV.QEC.Kernel.Resource
 import FormalRV.QEC.Kernel.DecodeColumn
+-- ★★ `ppmrank` — `dim⟨L⟩`, the HONEST operator count of a parallel seam.  A rank needs `GF2Rank`,
+--   which `Kernel/Resource.lean` may not import (its documented invariant is `Kernel.Syntax` only),
+--   so the column lives in `Semantics/BatchRank.lean` and is imported here.  Verified: no cycle.
+import FormalRV.QEC.Semantics.BatchRank
 
 namespace FormalRV.QParamQEC.File
 
@@ -392,6 +396,16 @@ def stabOK (ty : String) (n k : Nat) (d : StabDecl) : Option String :=
     some s!"`{ty}`: {d.stabs.length} declared generators have GF(2) rank {gf2Rank (d.stabs.map (symVec n))} but [[{n},{k},…]] needs rank n - k = {n - k}"
   else if d.logX.length != k || d.logZ.length != k then
     some s!"`{ty}`: declared {d.logX.length} logX and {d.logZ.length} logZ but k = {k}"
+  -- ⚠⚠ **THE INDEX SET, NOT JUST THE COUNT.**  A LENGTH test accepts `logX[0]` written TWICE with
+  --   `logX[1]` never declared: the count is right, and index 1 then has NO representative.  That
+  --   is not a harmless omission — `logRep` returns `none` for it, and any check that reads a
+  --   logical's support (C11's physical-support disjointness) either refuses a legal program or,
+  --   if some caller ever treats "no representative" as "empty support", silently calls an
+  --   overlapping pair DISJOINT.  Found by an adversarial sweep, not by a passing test.
+  else if (List.range k).any (fun j => (d.logX.filter (fun p => p.1 == j)).length != 1) then
+    some s!"`{ty}`: the logX indices are not exactly 0…{k-1}, each once — a repeated or missing index leaves a logical with no representative"
+  else if (List.range k).any (fun j => (d.logZ.filter (fun p => p.1 == j)).length != 1) then
+    some s!"`{ty}`: the logZ indices are not exactly 0…{k-1}, each once — a repeated or missing index leaves a logical with no representative"
   else if !(d.stabs.all (fun a => d.stabs.all (fun b => commutes a b))) then
     some s!"`{ty}`: two generators ANTICOMMUTE — that is not a stabilizer group"
   else if !(allOps.all (fun o => d.stabs.all (fun g => commutes o g))) then
@@ -811,6 +825,12 @@ structure FamilyE where
   count : IdxExpr
   code  : CSSCode
   k     : Nat
+  /-- ★★★ §0c's DECLARED GROUP AND LOGICAL BASIS, CARRIED THROUGH.  `resolveRegs` already REFUSES
+  a register-backing type without one (:889), so for a register family this is `some` by
+  construction — and it is the ONLY place from which the PHYSICAL SUPPORT of `P[b][j]` is visible
+  to an obligation.  ⚠ `BlockFamily`/`QecDecl` (`Layout.lean`) deliberately do NOT gain a field:
+  they are the resource layer's, which has no business with a logical basis. -/
+  stab  : Option StabDecl := none
 
 def FamilyE.at (env : String → Nat) (aenv : IdxExpr.IdxArrEnv) (f : FamilyE) : BlockFamily :=
   ⟨f.name, f.count.eval env aenv, f.code, f.k⟩
@@ -892,7 +912,9 @@ def resolveRegs (tys : List CodeType) (rs : List RegDecl) : Except String (List 
               match t.code <|> (t.stab.bind (cssOfDecl t.n)) with
               | none =>
                   .error s!"register `{r.name}` has code type `{r.tyName}`, whose declared group is not CSS and which the registry does not build — a merge cannot be given its check matrices"
-              | some c => .ok (fs ++ [⟨r.name, r.count, c, t.k⟩]))
+              -- ★★ `t.stab` RIDES THROUGH.  It is `some` here by the check just above, and it is
+              --   what `obBatchDisjoint` reads the PHYSICAL support of `P[b][j]` out of.
+              | some c => .ok (fs ++ [⟨r.name, r.count, c, t.k, t.stab⟩]))
     (.ok [])
 
 /-- Register name → its patch base, for one unit. -/
@@ -1051,6 +1073,189 @@ def groundPatches (aenv : IdxExpr.IdxArrEnv) (env : String → Nat) (as : List A
     List (String × Nat) :=
   (as.map (fun a => (a.family, a.block.eval env aenv))).eraseDups
 
+/-! ## §9a. ★★★ PHYSICAL SUPPORT — THE PARALLEL SEAM'S NON-INTERFERENCE CRITERION.
+
+`QECStmt.mergeBatch` (`Kernel/Syntax.lean:255-266`) is Cain–Xu 2026 App. C.1: ONE gadget measuring
+`t` logical products at once, served by an ancilla system that is *"a union of **disjoint**,
+graph-based ancilla systems"* — one graph per measured product, built ON THAT PRODUCT'S PHYSICAL
+SUPPORT.  Two products sharing a data qubit cannot be given disjoint ancilla graphs.
+
+Until §0c there was no way to state that: the reader could see a logical ADDRESS and nothing about
+what physical qubits it touched.  A declared `logX[j]`/`logZ[j]` block is exactly that missing data,
+so the criterion `FormalRV/QEC/Codes/LiftedProduct/LPParallelPPM.lean:105-115` already formalises —
+`pairwiseDisjoint` over `ringSupport`, i.e. over PHYSICAL qubits — is now checkable from text.
+
+⚠⚠ **`LPauli.sameSite` (`Kernel/LPauli.lean:78`) IS THE CHEAP WRONG PREDICATE.**  It is
+`patch = patch && logical = logical` — LOGICAL-ADDRESS equality.  On a high-rate LDPC block distinct
+logicals overlap physically BY CONSTRUCTION, so address-disjointness accepts exactly the batches no
+union-of-disjoint-ancilla gadget can serve.  Measured on the `[[4,2,2]]` fixture in §16d:
+`Z̄₀ = Z[1]Z[3]` and `Z̄₁ = Z[2]Z[3]` are different addresses (`sameSite = false`, "parallel") and
+share physical qubit 3.
+
+★★ **COMMUTATION IS IMPLIED, SO NO COMMUTATION OBLIGATION IS REGISTERED — and that is a theorem,
+not a shortcut.**  Two Paulis with disjoint physical support commute: the symplectic form is a sum
+over qubits where both act with different kinds, and there are none.  The union below
+OVER-approximates each support, so the true supports are subsets and disjoint too, and the
+implication survives the approximation.  Disjointness is STRICTLY stronger, which is the
+anti-vacuity: §16d pins that the very pair C11 refuses does COMMUTE.  The refusal message says so
+out loud, because "but they commute" is the first objection a reader will raise. -/
+
+/-- Kind-blind support of a Pauli word as a bitmask over ONE block's physical qubits.  ⚠ UNION:
+cancellation is invisible, so this OVER-approximates.  For a refusal criterion that is the safe
+direction — it can only refuse more, never accept an overlap.  C12 is what covers the gap. -/
+def suppMask (p : PauliW) : Nat := p.foldl (fun m f => m ||| (1 <<< f.2)) 0
+
+/-- The DECLARED representative of `axis` on logical `j`.  ⚠ `none` must REFUSE, and it is
+REACHABLE: `stabOK` checks the LENGTH of `logX`/`logZ` against `k` (:393-394) and NOT that the
+written indices are a permutation of `0 … k-1`, so `logX[0] logX[0] logX[5]` passes it at `k = 3`
+and this lookup then genuinely fails. -/
+def logRep (d : StabDecl) (ax : PKind) (j : Nat) : Option PauliW :=
+  match ax with
+  | .x => (d.logX.find? (fun p => p.1 == j)).map Prod.snd
+  | .z => (d.logZ.find? (fun p => p.1 == j)).map Prod.snd
+  | .y => do let px ← (d.logX.find? (fun p => p.1 == j)).map Prod.snd
+             let pz ← (d.logZ.find? (fun p => p.1 == j)).map Prod.snd
+             pure (px ++ pz)
+
+/-- `family[block]` as ONE key, GROUNDED.
+
+⚠⚠ **THERE IS NO PHYSICAL-QUBIT OFFSET AND ADDING ONE WOULD BE THE BUG.**  A `stab`/`logX`/`logZ`
+index is a physical qubit INSIDE one block (:116), and the key already names the block, so supports
+are compared PER BLOCK and a physical index is never rebased.  Adding a per-block base would be the
+`.qec` face of the recorded "a gadget's slot base is added twice" trap.
+
+⚠⚠ **AND IT IS NOT `patchAt C.bases`, NOR A PREFIX SUM INTO `D.families`.**  For a GADGET every
+register's base is the formal `.var "Pbase"`, which `IdxExpr.eval` reads as `0`, collapsing all of a
+gadget's registers onto one block.  A prefix sum is no better here: `runObligs` runs every
+obligation against the **program's** `QecDecl` (:2413 passes `S.fams`), while the closure carries
+the **unit's** register list, so for a gadget the two lists are different and an index into one
+would offset by the other's counts.  `(family, block)` is what `groundPatches` already uses, is
+unit-local by construction, and needs no table at all. -/
+abbrev BlockKey := String × Nat
+
+/-- One target's physical support: `(family, block) ↦ mask`, masks OR-ed per block. -/
+def targetSupport (fs : List FamilyE) (aenv : IdxExpr.IdxArrEnv) (env : String → Nat)
+    (t : List (PKind × AddrE)) : Except String (List (BlockKey × Nat)) :=
+  t.foldl (fun acc ka =>
+    match acc with
+    | .error e => .error e
+    | .ok m =>
+      let b := ka.2.block.eval env aenv
+      let j := ka.2.logical.eval env aenv
+      match fs.find? (fun f => f.name == ka.2.family) with
+      | none =>
+          .error s!"`mergeBatch` names register `{ka.2.family}`, which this unit does not declare"
+      | some f =>
+        match f.stab with
+        | none =>
+            .error s!"`mergeBatch` reads `{ka.2.family}`, whose code type declares no stabilizer group — a parallel seam needs the PHYSICAL support of each measured operator"
+        | some d =>
+          match logRep d ka.1 j with
+          | none =>
+              .error s!"`mergeBatch` names `{ka.2.family}[{b}][{j}]`, for which the declared basis has no operator on that axis"
+          | some w =>
+            let key : BlockKey := (ka.2.family, b)
+            let msk := suppMask w
+            .ok (if m.any (fun p => p.1 == key)
+                 then m.map (fun p => if p.1 == key then (p.1, p.2 ||| msk) else p)
+                 else m ++ [(key, msk)])) (.ok [])
+
+/-- First target colliding with an EARLIER one: `(i, blockKey, qubit)`.
+
+★ LINEAR, AND IT DECIDES THE PAIRWISE PREDICATE: a family of sets is pairwise disjoint **iff** each
+is disjoint from the union of its predecessors.  So this is `LPParallelPPM.pairwiseDisjoint`
+(:113-115) without the `t²` set-vs-set intersections — which matters at Cain–Xu's width, where the
+naive form is `O(t²·w²)` element comparisons. -/
+def firstOverlap (sups : List (List (BlockKey × Nat))) : Option (Nat × BlockKey × Nat) :=
+  (sups.zipIdx.foldl (fun (st : List (BlockKey × Nat) × Option (Nat × BlockKey × Nat)) s =>
+      match st.2 with
+      | some _ => st
+      | none =>
+        match s.1.findSome? (fun p =>
+                match st.1.find? (fun q => q.1 == p.1) with
+                | some q =>
+                    if (q.2 &&& p.2) != 0 then some (s.2, p.1, Nat.log2 (q.2 &&& p.2)) else none
+                | none => none) with
+        | some hit => (st.1, some hit)
+        | none =>
+          (s.1.foldl (fun seen p =>
+              if seen.any (fun q => q.1 == p.1)
+              then seen.map (fun q => if q.1 == p.1 then (q.1, q.2 ||| p.2) else q)
+              else seen ++ [p]) st.1, none))
+    ([], none)).2
+
+/-- Which earlier target owns the colliding qubit — one extra `O(t)` pass, on the FAILURE path
+only, so the message can name both sides of the collision. -/
+def overlapPartner (sups : List (List (BlockKey × Nat))) (i : Nat) (blk : BlockKey) (qb : Nat) :
+    Option Nat :=
+  ((sups.take i).zipIdx.find? (fun s => s.1.any (fun r => r.1 == blk && r.2.testBit qb))).map
+    Prod.snd
+
+/-- **C11 — ★★★ A `mergeBatch`'S TARGETS HAVE PAIRWISE-DISJOINT PHYSICAL SUPPORT.**
+
+⚠ THE CRITERION IS ON THE **DECLARED REPRESENTATIVES**, and that is a real limitation, stated: a
+logical operator is a coset `P̄·S`, and a batch refused here might be servable after multiplying one
+target by a stabilizer to move its support.  No such search is done.  It is defensible because
+Cain–Xu's gadget builds its ancilla GRAPH on the chosen representative's support — so
+representative-dependence is a property of the gadget, not an artifact of the check — but it means
+C11 is NECESSARY-and-conservative and is nowhere proved sufficient.  ⚠ It also means a declared
+basis DECIDES which batches are expressible: a high-weight, heavily overlapping basis refuses
+batches a better-conditioned one would accept. -/
+def obBatchDisjoint (ln : Nat) (bs : List (String × IdxExpr × IdxExpr)) (fs : List FamilyE)
+    (tgts : List (List (PKind × AddrE))) : Oblig :=
+  { line := ln, binders := bs,
+    test := fun _ _ aenv env =>
+      match tgts.mapM (targetSupport fs aenv env) with
+      | .error e => some e
+      | .ok sups =>
+        match firstOverlap sups with
+        | none => none
+        | some (i, blk, qb) =>
+          let j := (overlapPartner sups i blk qb).getD 0
+          some s!"`mergeBatch` target #{i} overlaps target #{j} on physical data qubit {qb} of block `{blk.1}[{blk.2}]` — Cain-Xu App. C.1 serves a width-{tgts.length} seam with a UNION OF DISJOINT ancilla systems, one graph per measured product, so two products sharing a data qubit cannot be measured in one window.  ⚠ They may well COMMUTE: commutation is IMPLIED by disjointness and is not the criterion" }
+
+/-- **C12 — ★★ THE `t` TARGETS ARE INDEPENDENT, so the seam really yields `t` bits.**
+
+⚠ C11 ALONE DOES NOT GIVE THIS, measured: a target whose two factors CANCEL (`Z̄₀Z̄₀`) still reports
+the union `{1,3}` as its support, so disjointness accepts it and the seam then claims a bit it never
+measures.  That is exactly the case for which `obMergedK`'s corrected `Σ k − t` would be FALSE, so
+C12 is not scope creep — it is what makes Lane 1 sound.
+
+⚠ SOUND ONLY BECAUSE `stabOK` ENFORCES THE δᵢⱼ PAIRING (:402-405).  With a genuine symplectic basis,
+a nonempty product of distinct basis elements is never in the stabilizer group, so GF(2)
+independence of the LOGICAL vectors IS independence modulo `S` — which is the statement `Σ k − t`
+needs.
+
+★ The coordinates are the batch's OWN distinct `(family, block, logical)` sites, in the order met —
+the same device `BatchRank.sitesOf` uses.  No file-level table is consulted, so this is correct in a
+gadget body as well as in the program. -/
+def obBatchIndep (ln : Nat) (bs : List (String × IdxExpr × IdxExpr))
+    (tgts : List (List (PKind × AddrE))) : Oblig :=
+  { line := ln, binders := bs,
+    test := fun _ _ aenv env =>
+      let siteOf (ka : PKind × AddrE) : String × Nat × Nat :=
+        (ka.2.family, ka.2.block.eval env aenv, ka.2.logical.eval env aenv)
+      let sites := ((tgts.flatMap id).map siteOf).eraseDups
+      let idxOf (s : String × Nat × Nat) : Nat :=
+        ((sites.zipIdx.find? (fun p => p.1 == s)).map Prod.snd).getD 0
+      -- ★ `^^^`, not `|||`: repeated factors must CANCEL, which is the whole point.  A `Y` sets
+      --   both bits, so the encoding is faithful on all three kinds.
+      let vecOf (t : List (PKind × AddrE)) : Nat :=
+        t.foldl (fun v ka =>
+          let i := idxOf (siteOf ka)
+          match ka.1 with
+          | .x => v ^^^ (1 <<< (2 * i))
+          | .z => v ^^^ (1 <<< (2 * i + 1))
+          | .y => v ^^^ (1 <<< (2 * i)) ^^^ (1 <<< (2 * i + 1))) 0
+      let vs := tgts.map vecOf
+      match (vs.zipIdx.find? (fun p => p.1 == 0)).map Prod.snd with
+      | some i =>
+          some s!"`mergeBatch` target #{i} measures the IDENTITY — its factors cancel, so the seam claims a bit it never measures"
+      | none =>
+        if gf2Rank vs != tgts.length then
+          some s!"`mergeBatch` states {tgts.length} products but they span only {gf2Rank vs} independent logical operators — a dependent batch yields fewer bits than it claims, and the merged block's `k = Σ k − t` would be wrong by the difference"
+        else none }
+
 /-- **C3** — the merged block's declared `n` is the sum of its operands' data qubits.
 
 ⚠ **OVER DISTINCT PATCHES, NOT OVER OPERANDS.**  An INTRA-block merge joins two logical qubits of
@@ -1071,24 +1276,51 @@ def obMergedN (ln : Nat) (bs : List (String × IdxExpr × IdxExpr)) (n : Nat) (a
           some s!"merged block declared n = {n} but its operands hold {dataSum} data qubits — a merge preserves data"
         else none }
 
-/-- **★★ THE MERGED BLOCK'S `k` — CHECKED, not just declared.**
+/-- **★★ THE MERGED BLOCK'S `k` — CHECKED, not just declared, AND AT THE SEAM'S WIDTH.**
 
 `obMergedN` holds the declared `n` to the operands' data qubits, and NOTHING held `k` to anything:
 `mergedTy` returns it and `parseDeclaredParams` never verified it, so every merged type in the
 corpus could have claimed any `k` at all.  The emitter claimed **1** for all of them, including
 `merged3` and `merged4`.
 
-The rule, from the deformation argument: merging patches and measuring ONE joint operator raises the
-stabilizer rank by exactly one, so the merged block holds one FEWER logical qubit than the disjoint
-union of its operands — `Σ k − 1` over the DISTINCT patches touched.
+**THE RULE IS `Σ k − t`, WITH `t` THE NUMBER OF PRODUCTS THE SEAM MEASURES.**  The merged group is
+`⟨⊕ Sₚ, M₁ … M_t⟩`: each independent product measured adds one generator, so the rank rises by `t`
+and, with `n' = Σ nₚ` already pinned by `obMergedN`, `k' = Σ nₚ − (Σ rₚ + t) = Σ kₚ − t`.  `merge`
+and `when … merge` measure ONE product (`t = 1` — a conditional merge takes one branch OR the
+other, never both); a `mergeBatch` of `t` targets measures `t`.  ⚠ Hard-coding `t = 1` REFUSED
+every physically correct batch: a 2-target batch on a `k = 7` block had to declare `6`, and `5` —
+the truth — was a parse error.
 
-⚠ `groundPatches` DEDUPES, and that is load-bearing here: `05_merge_two_logicals_one_block.qec`
-merges two logicals of ONE block, so the operand set is a single patch and the sum is that block's
-`k`, not twice it. -/
-def obMergedK (ln : Nat) (bs : List (String × IdxExpr × IdxExpr)) (k : Nat) (as : List AddrE) :
-    Oblig :=
+⚠⚠ **THE RULE IS CONDITIONAL, AND THIS OBLIGATION DOES NOT DISCHARGE THE CONDITION.**  `Σ k − t` is
+the merged `k` only if the `t` products are INDEPENDENT.  The same product written twice raises the
+rank by ONE, so that block holds `Σ k − 1` and this check — demanding `Σ k − 2` — would endorse a
+falsehood.  Independence belongs to the DISJOINTNESS obligation on the same statement
+(`obBatchDisjoint`/`obBatchIndep` below, PHYSICAL support read off the §0c `logX`/`logZ` blocks, NOT
+`LPauli.sameSite`'s logical-address equality).  That check settles it completely: disjoint supports
+COMMUTE, and since `stabOK` has already forced `logX`/`logZ` to be a symplectic BASIS, a dependent
+subset would have to XOR to the identity while its support is a nonempty disjoint union.  **The two
+must ship together.**  This edit alone merely changes which wrong number a fabricated batch writes.
+
+⚠ `t > Σ k` is refused SEPARATELY, and not for tidiness: `Nat` subtraction is monus, so `Σ k − t`
+collapses to `0` there and a declared `k = 0` would pass a seam claiming more independent commuting
+logicals than its operands contain.
+
+⚠ `groundPatches` DEDUPES, and that is load-bearing: `05_merge_two_logicals_one_block.qec` merges
+two logicals of ONE block, so the operand set is a single patch and the sum is that block's `k`.
+
+⚠ `Σ k = 0` returns `none`, unchanged and VACUOUS — a merge on operands holding no logicals says
+nothing, and the `t > Σ k` guard never fires there.  Stated, not fixed: no shipped file reaches it
+and this lane changes no `t = 1` behaviour anywhere. -/
+def obMergedK (ln : Nat) (bs : List (String × IdxExpr × IdxExpr)) (k : Nat)
+    (tss : List (List (PKind × AddrE))) : Oblig :=
   { line := ln, binders := bs,
     test := fun _ D aenv env =>
+      -- ★ `t` is the seam's width and is a PARSE-TIME `Nat`: the `&`-separated target count is
+      --   syntactic, hence the same at every witness point.  `tot` is NOT — `groundPatches`
+      --   dedupes AT the point — which is why the PARTITION, not a precomputed width, is the
+      --   input: one value, so the count and the address list can never desync.
+      let as := (tss.flatMap id).map Prod.snd
+      let t  := tss.length
       let ps := groundPatches aenv env as
       let ks := ps.filterMap (fun q => (D.find? q.1).map BlockFamily.k)
       if ks.length != ps.length then
@@ -1096,8 +1328,10 @@ def obMergedK (ln : Nat) (bs : List (String × IdxExpr × IdxExpr)) (k : Nat) (a
       else
         let tot := ks.foldl (· + ·) 0
         if tot == 0 then none        -- nothing to say about a block with no logicals
-        else if k != tot - 1 then
-          some s!"merged block declared k = {k} but its operands hold {tot} logical qubits, and a merge measuring ONE product leaves {tot - 1} — the deformation raises the stabilizer rank by one"
+        else if t > tot then
+          some s!"the seam measures {t} products but its operands hold only {tot} logical qubits — at most {tot} independent commuting logical operators exist there, so this batch cannot be independent"
+        else if k != tot - t then
+          some s!"merged block declared k = {k} but its operands hold {tot} logical qubits and the seam measures {t} product(s), which leaves {tot - t} — each independent product measured raises the stabilizer rank by one"
         else none }
 
 /-- A seam that is open at a given point in the text: its name and every address it merged.
@@ -1172,22 +1406,14 @@ those is a `Nat` where this grammar has an `IdxExpr`, so each needs its own read
 that is NOT a `Nat`/`IdxExpr` mismatch — `parseCode`, `parseDeclaredParams`, `unbracket`, `clean` —
 is reused rather than rewritten. -/
 
-/-- `Q : 3*n x rotatedSurface[[9,1,3]]`.
-
-⚠ THE SPLIT IS ON `" x "`, matching what `Render.familyLine` emits (`Render.lean:512-514`).
-`Parser.parseFamily` splits on `"x"`, which happens to work only because no registered construction
-name contains one.  **C2 is `parseCode`'s**: `n` against `CSSCode.n` and `k` against `derivedK`,
-`d` unchecked. -/
-def parseFamilyE (l : String) : Except String FamilyE :=
-  match l.splitOn ":" with
-  | [nm, rhs] =>
-      match rhs.trim.splitOn " x " with
-      | [cnt, code] =>
-          match parseIdx cnt.trim with
-          | none => .error s!"bad block count `{cnt.trim}` in `{l}`"
-          | some ce => (parseCode code.trim).map (fun ck => ⟨nm.trim, ce, ck.1, ck.2⟩)
-      | _ => .error s!"expected `count x construction[[n,k,d]]` in `{l}`"
-  | _ => .error s!"expected `name : count x construction[[n,k,d]]` in `{l}`"
+-- ⚠ `parseFamilyE` — `Q : 3*n x rotatedSurface[[9,1,3]]` — WAS DELETED HERE.  It read the
+--   PRE-§0b `codes:` line, the one that named a register and a count together; §0b split that into
+--   a TYPE registry (`parseCodeType`) plus a per-unit register list (`parseRegDecl`), and this
+--   reader was left behind with ZERO call sites in the whole tree.  It came up because `FamilyE`
+--   gained its §0c `stab` field and this was the one site that would have had to write `none` into
+--   it — i.e. the one site that would have manufactured a family with NO declared basis, which
+--   `resolveRegs` exists to refuse.  Deleting beats updating: by consumer count it was already
+--   dead, and keeping it would have kept a second, weaker way to build a `FamilyE`.
 
 /-- Split a `program[…] (regs):` header into its bracketed fields and its register list.
 ★ The register list is optional in the SYNTAX and required by `checkHeader`, so a file that omits
@@ -1574,6 +1800,47 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
   --   form and the corpus's `Z[…] Z[…] = split T0`, which names what the seam yields.
   else if l == "split" || (l.splitOn " = split ").length == 2 then
     .ok (QECProg.stmt QECStmt.split, { st with merges := st.merges.dropLast })
+  -- ★★ A FLAT `mergeBatch`: `<Type> T0 = mergeBatch <F> & <F> with anc[lo,hi)` — no trailing `:`.
+  --   ⚠ THE GROUND READER IS INDENTATION-BLIND (`Parser.logicalLines` trims), so §13's BLOCK form
+  --   is unreadable there and `qec_def` could bind no file containing a batch.  The flat form is
+  --   the shape both readers agree on, exactly as it already is for `merge` below — and MEASURED,
+  --   File.lean had no flat batch either, so `line N: unknown statement` was the answer on BOTH
+  --   rails.  ★ The block form is NOT removed: it stays the form a `for`/`if` body nests under.
+  --   ★ No dispatch collision: the block form is tried first in `readBlockAt` and requires a
+  --   trailing `:`; the CALL production requires a `(`, and a batch line has none.
+  else if (l.splitOn " = mergeBatch ").length == 2 then
+    match (l.splitOn " with ") with
+    | [lhs, ancS] =>
+      match lhs.splitOn " = mergeBatch " with
+      | [decl, tgtsS] =>
+        match wsTop decl with
+        | [tyS, nmS] =>
+          match (tgtsS.splitOn " & ").mapM parseFactorsE, parseRangeE "anc" ancS,
+                mergedTy C.types tyS with
+          | some tgts, some ar, .ok dp =>
+            if tgts.isEmpty || tgts.any List.isEmpty then
+              .error s!"line {ln}: a `mergeBatch` target measures nothing"
+            -- ⚠⚠ §0b: a unit addresses ONLY the registers its signature declares.
+            else match unknownReg C.bases "`mergeBatch`" (tgts.flatMap id) with
+            | some e => .error s!"line {ln}: {e}"
+            | none =>
+              let addrs := (tgts.flatMap id).map Prod.snd
+              .ok (QECProg.stmt (QECStmt.mergeBatch (tgts.map (targetAt C.bases))),
+                   noteTabs ln ([ar.lo, ar.hi] ++ addrs.flatMap (fun a => [a.block, a.logical]))
+                     { st with
+                       merges := st.merges ++ [⟨nmS.trim, addrs⟩],
+                       obs := st.obs ++ [obRange ln st.binders "anc" ar,
+                                         obCovered ln st.binders st.live "`mergeBatch`" ar,
+                                         obMergedN ln st.binders dp.2.1 addrs,
+                                         obMergedK ln st.binders dp.2.2 tgts]
+                               ++ addrs.map (fun a => obAddr ln st.binders "`mergeBatch`" a)
+                               ++ [obBatchDisjoint ln st.binders C.fams tgts,
+                                   obBatchIndep    ln st.binders tgts] })
+          | _, _, _ =>
+            .error s!"line {ln}: expected `<Type> T = mergeBatch <F> & <F> with anc[lo,hi)`"
+        | _ => .error s!"line {ln}: expected `<Type> <name> = mergeBatch …`"
+      | _ => .error s!"line {ln}: expected `<Type> <name> = mergeBatch …`"
+    | _ => .error s!"line {ln}: expected `… with anc[lo,hi)`"
   -- ★★ A FLAT MERGE: `<Type> T0 = merge <factors> with anc[lo,hi)` — no trailing `:`.
   else if (l.splitOn " = merge ").length == 2 then
     match (l.splitOn " with ") with
@@ -1597,7 +1864,8 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
                        obs := st.obs ++ [obRange ln st.binders "anc" ar,
                                          obCovered ln st.binders st.live "`merge`" ar,
                                          obMergedN ln st.binders dp.2.1 addrs,
-                                      obMergedK ln st.binders dp.2.2 addrs]
+                                      -- ★ ONE product, so `t = 1` — today's rule, unchanged.
+                                      obMergedK ln st.binders dp.2.2 [fac]]
                                ++ addrs.map (fun a => obAddr ln st.binders "`merge`" a) })
           | _, _, _ => .error s!"line {ln}: expected `<Type> T = merge <factors> with anc[lo,hi)`"
         | _ => .error s!"line {ln}: expected `<Type> <name> = merge …`"
@@ -1817,7 +2085,12 @@ def readBlockAt : Nat → Nat → ReadCtx → RState → Lines → List QECProg 
                         obs := st.obs ++ [obRange ln st.binders "anc" ar,
                                           obCovered ln st.binders st.live "`when … merge`" ar,
                                           obMergedN ln st.binders dp.2.1 addrs,
-                                      obMergedK ln st.binders dp.2.2 addrs]
+                                      -- ★ ONE pseudo-target ON PURPOSE: a conditional merge
+                                      --   measures one BRANCH, never both, so t = 1; but `tot`
+                                      --   must still see every patch either branch joins, hence
+                                      --   `fT ++ fE` and not `[fT]`.  ⚠ `[fT, fE]` would silently
+                                      --   make t = 2 for every conditional merge.
+                                      obMergedK ln st.binders dp.2.2 [fT ++ fE]]
                                 ++ addrs.map (fun a => obAddr ln st.binders "`when … merge`" a) }
                     match readBlockAt f cInd C st0 rest [] with
                     | .error e => .error e
@@ -1848,7 +2121,12 @@ def readBlockAt : Nat → Nat → ReadCtx → RState → Lines → List QECProg 
                   .error s!"line {ln}: a `mergeBatch` target measures nothing"
                 else if !deeper then
                   .error s!"line {ln}: `{nmS.trim}` has an empty body"
-                else
+                -- ⚠⚠ §0b GATE, WHICH THIS PRODUCTION WAS MISSING.  `merge` applies `unknownReg`
+                --   (below); the batch applied it to nothing, so a batch could name a register the
+                --   unit does not declare and `patchAt` would default it to base 0.
+                else match unknownReg C.bases "`mergeBatch`" (tgts.flatMap id) with
+                | some e => .error s!"line {ln}: {e}"
+                | none =>
                 let addrs := (tgts.flatMap id).map Prod.snd
                 let st0 := noteTabs ln ([ar.lo, ar.hi]
                                ++ addrs.flatMap (fun a => [a.block, a.logical]))
@@ -1857,8 +2135,17 @@ def readBlockAt : Nat → Nat → ReadCtx → RState → Lines → List QECProg 
                     obs := st.obs ++ [obRange ln st.binders "anc" ar,
                                       obCovered ln st.binders st.live "`mergeBatch`" ar,
                                       obMergedN ln st.binders dp.2.1 addrs,
-                                      obMergedK ln st.binders dp.2.2 addrs]
-                            ++ addrs.map (fun a => obAddr ln st.binders "`mergeBatch`" a) }
+                                      -- ★★ THE PARTITION, not `addrs`: `t = tgts.length` is the
+                                      --   seam's width and `addrs` cannot see it.
+                                      obMergedK ln st.binders dp.2.2 tgts]
+                            ++ addrs.map (fun a => obAddr ln st.binders "`mergeBatch`" a)
+                            -- ⚠ ORDER IS DELIBERATE — C11/C12 come AFTER the `obAddr` list.
+                            --   `runObligs`/`firstSome` reports the FIRST failing obligation, and
+                            --   `targetSupport` will happily key a block index past `count`, so an
+                            --   out-of-range block must be reported as a RANGE error and not as a
+                            --   disjointness failure.
+                            ++ [obBatchDisjoint ln st.binders C.fams tgts,
+                                obBatchIndep    ln st.binders tgts] }
                 match readBlockAt f cInd C st0 rest [] with
                 | .error e => .error e
                 | .ok (body, st', rest') =>
@@ -1896,7 +2183,8 @@ def readBlockAt : Nat → Nat → ReadCtx → RState → Lines → List QECProg 
                     obs := st.obs ++ [obRange ln st.binders "anc" ar,
                                       obCovered ln st.binders st.live "`merge`" ar,
                                       obMergedN ln st.binders dp.2.1 addrs,
-                                      obMergedK ln st.binders dp.2.2 addrs]
+                                      -- ★ ONE product, so `t = 1` — today's rule, unchanged.
+                                      obMergedK ln st.binders dp.2.2 [fac]]
                             ++ addrs.map (fun a => obAddr ln st.binders "`merge`" a) }
                 match readBlockAt f cInd C st0 rest [] with
                 | .error e => .error e
@@ -2236,7 +2524,7 @@ def resolveProg (gads : List Gadget) (p : QECProg) : Except String QECProg := do
 
 /-! ## §14b. ★★ THE `resource` LINE IS AN OBLIGATION, NOT A LABEL.
 
-The five keys are COUNTED off the program the same reader just built, and compared to what the file
+The seven keys are COUNTED off the program the same reader just built, and compared to what the file
 CLAIMS, at every witness point.  Both operands come from the same bytes — the claim from the
 `resource` line, the count from the `program` block — so there is nothing for a human to transcribe
 and nothing to fall out of step.
@@ -2246,12 +2534,24 @@ key nothing counts would otherwise be a claim the file makes and no one checks �
 as checked, because the line is there and the file is green.  That is the vacuity `01`–`09` already
 demonstrate by carrying no `resource` block at all; there is no reason to build a second way in. -/
 
-/-- The five counted columns, by the name a `resource` line uses.  ★ These are the CANONICAL
-columns from `Kernel/Resource.lean` and `Kernel/DecodeColumn.lean` — not a second counter written
-here, which could only ever agree with them by luck. -/
+/-- The seven counted columns, by the name a `resource` line uses.  ★ These are the CANONICAL
+columns from `Kernel/Resource.lean`, `Kernel/DecodeColumn.lean` and `Semantics/BatchRank.lean` — not
+a second counter written here, which could only ever agree with them by luck. -/
 def countedColumn (k : String) : Option ((String → Nat) → QECProg → Nat) :=
   match k with
   | "merges"   => some FormalRV.QEC.Kernel.Resource.progMerges
+  -- ★★★ THE SEAM COUNT AND THE PRODUCT COUNT ARE DIFFERENT NUMBERS.  A `mergeBatch` opens ONE
+  --   seam (`merges`) measuring SEVERAL logical products (`ppms`).  That difference IS the
+  --   high-rate-surgery speedup, and until these two rows existed the width appeared in no
+  --   checkable column at all: `Resource.stmtMerges` prices `.mergeBatch _ => 1`, so a width-1160
+  --   seam and a width-1 seam were the same file as far as `resource` could tell.
+  | "ppms"     => some FormalRV.QEC.Kernel.Resource.progPPMs
+  -- ⚠⚠ AND `ppms` ALONE IS INFLATABLE FROM THE FILE'S OWN TEXT: `mergeBatch [P,P,P]` DECLARES 3
+  --   and is worth 1.  This is the honest unit, `dim⟨L⟩`.  ⚠ It is OPT-IN — `checkClaims` iterates
+  --   over the keys the FILE writes — so a file may claim `ppms` and omit `ppmrank`.  It is a
+  --   column, not a substitute for the disjointness/independence obligations on the statement
+  --   itself (§9a); what it buys is that a fabricated speedup cannot be CLAIMED honestly.
+  | "ppmrank"  => some FormalRV.QEC.Semantics.BR.progPPMRank
   | "extracts" => some FormalRV.QEC.Kernel.Decode.progExtracts
   | "decodes"  => some FormalRV.QEC.Kernel.Decode.progDecodes
   | "allocs"   => some FormalRV.QEC.Kernel.Resource.progAllocs
@@ -2325,8 +2625,9 @@ def checkClaims (prog : QECProg) (claims : List (String × IdxExpr)) (pts : List
           (fun (kv : String × IdxExpr) =>
             match countedColumn kv.1 with
             | none =>
-                some s!"`resource` claims `{kv.1}`, which is not a counted column — the five are \
-merges, extracts, decodes, allocs, magic.  A key nothing counts is a claim nothing checks."
+                some s!"`resource` claims `{kv.1}`, which is not a counted column — the seven are \
+merges, ppms, ppmrank, extracts, decodes, allocs, magic.  A key nothing counts is a claim nothing \
+checks."
             | some col =>
                 firstSome (fun (p : WPoint) =>
                   let want := kv.2.eval p.env p.aenv
@@ -2592,5 +2893,193 @@ test cannot be passed by repeating a row until the count is right. -/
 #guard (stabOK "T" 3 1 { good with logZ := [] }).isSome
 
 end StabPins
+
+/-! ## §16c. PINS FOR THE SEAM'S WIDTH (`obMergedK`'s `Σ k − t`).
+
+⚠ Each pin PARSES A WHOLE FILE.  The obligation IS the parse — `runObligs` runs inside
+`parseQecSource` — so a pin calling `obMergedK` directly would test a function the reader might not
+reach.  ★ BOTH DIRECTIONS AND MORE THAN ONE FAILURE MODE: four ACCEPTS, four refusals on the `k`
+arithmetic at three different `t`, one on the `t > Σ k` monus guard.  `F` is the ANTI-REGRESSION
+pin: `Σ k − 1` is what the width-blind rule DEMANDED of a 2-target batch, and it is now REFUSED. -/
+
+section BatchWidthPins
+
+/-- A 3-logical operand block (`stabOK`-legal: rank 2 = n − k, three symplectic pairs), a merged
+type declaring `K`, and one seam.  `blk` selects the block form (trailing `:`, indented body). -/
+private def pinSrc (K : Nat) (seam : String) (blk : Bool) : String :=
+  "codes:\n  triv5 [[5,3,?]]:\n    stab    Z[0]Z[1]\n    stab    X[0]X[1]\n" ++
+  "    logX[0] X[2]\n    logZ[0] Z[2]\n    logX[1] X[3]\n    logZ[1] Z[3]\n" ++
+  "    logX[2] X[4]\n    logZ[2] Z[4]\n  m5 [[5," ++ toString K ++ ",?]]\n\n" ++
+  "program[q: 3, c: 2, anc: 1] (triv5[1] R):\n  alloc anc[0,1)\n" ++
+  "  m5 T0 = " ++ seam ++ " with anc[0,1)" ++ (if blk then ":" else "") ++ "\n" ++
+  (if blk then "    " else "  ") ++ "extract T0[0][0] rounds=1 -> c[0,2)\n" ++
+  "  decode rounds=1 c[0,2)\n"
+
+private def pinOK (K : Nat) (seam : String) (blk : Bool) : Bool :=
+  (parseQecSource (pinSrc K seam blk)).toOption.isSome
+
+-- t = 1, the FLAT merge: unchanged in both directions.
+#guard  pinOK 2 "merge Z[R[0][0]]" false
+#guard !pinOK 1 "merge Z[R[0][0]]" false
+-- t = 1, a ONE-TARGET batch: a batch of one is a merge.
+#guard  pinOK 2 "mergeBatch Z[R[0][0]]" true
+#guard !pinOK 1 "mergeBatch Z[R[0][0]]" true
+-- t = 2: Σ k − 2 = 1 is the truth …
+#guard  pinOK 1 "mergeBatch Z[R[0][0]] & Z[R[0][1]]" true
+-- … and Σ k − 1 = 2, what the width-blind rule demanded, is REFUSED.
+#guard !pinOK 2 "mergeBatch Z[R[0][0]] & Z[R[0][1]]" true
+-- t = 3, both ways.
+#guard  pinOK 0 "mergeBatch Z[R[0][0]] & Z[R[0][1]] & Z[R[0][2]]" true
+#guard !pinOK 1 "mergeBatch Z[R[0][0]] & Z[R[0][1]] & Z[R[0][2]]" true
+-- t = 4 > Σ k = 3: the MONUS guard, a DIFFERENT clause.  Without it `Σ k − t = 0` and this passes.
+#guard !pinOK 0 "mergeBatch Z[R[0][0]] & Z[R[0][1]] & Z[R[0][2]] & Z[R[0][0]]" true
+-- ★ THE FLAT BATCH READS TOO — the shape the ground reader can also read (§13, Lane 4).
+#guard  pinOK 1 "mergeBatch Z[R[0][0]] & Z[R[0][1]]" false
+
+/-! ### ★★ `when … merge` PASSES **ONE** PSEUDO-TARGET, AND THIS IS WHAT PINS IT.
+
+⚠⚠ NO SHIPPED `.qec` USES `when parity … merge` — grepped, zero files in `Examples` and
+`Exercises` — so without this fixture that call site is argued and not tested, and a later reader
+"fixing" `[fT ++ fE]` to `[fT, fE]` would silently demand `Σ k − 2` of every conditional merge.
+
+THREE blocks, TRUE branch joining `0,1` and ELSE branch joining `0,2`, so the three candidate
+encodings give three DIFFERENT answers and the pin separates them:
+
+| passed to `obMergedK`  | `t` | `tot` | demands `k` |
+|---|---|---|---|
+| `[fT ++ fE]` (SHIPPED) | 1 | 9 | **8** |
+| `[fT]`                 | 1 | 6 | 5 — misses the else branch's patch entirely |
+| `[fT, fE]`             | 2 | 9 | 7 — prices ONE branch-choice as TWO products |
+
+A conditional merge measures one branch OR the other, never both — so `t = 1` — while `tot` must
+still see every patch either branch joins. -/
+private def condSrc (K : Nat) : String :=
+  "codes:\n  triv5 [[5,3,?]]:\n    stab    Z[0]Z[1]\n    stab    X[0]X[1]\n" ++
+  "    logX[0] X[2]\n    logZ[0] Z[2]\n    logX[1] X[3]\n    logZ[1] Z[3]\n" ++
+  "    logX[2] X[4]\n    logZ[2] Z[4]\n  m15 [[15," ++ toString K ++ ",?]]\n\n" ++
+  "program[q: 9, c: 6, anc: 1] (triv5[3] R):\n  alloc anc[0,1)\n" ++
+  "  m15 T0 = when parity[c[0]] merge Z[R[0][0]] Z[R[1][0]] : Z[R[0][1]] Z[R[2][1]] " ++
+  "with anc[0,1):\n" ++
+  "    extract T0[0][0] rounds=1 -> c[0,6)\n" ++
+  "  decode rounds=1 c[0,6)\n"
+
+private def condOK (K : Nat) : Bool := (parseQecSource (condSrc K)).toOption.isSome
+
+#guard  condOK 8       -- `[fT ++ fE]`, t = 1 over tot = 9 — the shipped encoding
+#guard !condOK 5       -- what `[fT]` would demand: the else branch's patch unseen
+#guard !condOK 7       -- what `[fT, fE]` would demand: a branch-choice priced as two products
+#guard !condOK 9       -- and a merge that consumes no logical qubit at all is still refused
+
+end BatchWidthPins
+
+/-! ## §16d. PINS FOR THE PARALLEL SEAM'S NON-INTERFERENCE CONDITION (§9a).
+
+★★ THE DISCRIMINATING PAIR IS `intra`: one `[[4,2,2]]` block, two logicals, and the ONLY difference
+between the accepted file and the refused one is which two operators the seam names — same `n`, same
+`k`, same ancilla band, same syndrome width.  That matters because a perturbation that also changes
+`n` is caught by `obMergedN` FIRST and proves nothing about disjointness; two of my own controls
+died that way before being rebuilt.  ⚠ Check the MESSAGE, not the `isSome` bit. -/
+
+section BatchDisjointPins
+
+/-- A real `[[4,2,2]]` symplectic basis — `stabOK` accepts it, pinned below, so nothing here passes
+on a junk declaration.  ★ `Z̄₀ = Z[1]Z[3]` and `Z̄₁ = Z[2]Z[3]` OVERLAP physically while
+`X̄₀ = X[0]X[1]` and `Z̄₁` do not: that is the whole experiment. -/
+private def d422 : StabDecl :=
+  { stabs := [[(PKind.x,0),(PKind.x,1),(PKind.x,2),(PKind.x,3)],
+              [(PKind.z,0),(PKind.z,1),(PKind.z,2),(PKind.z,3)]],
+    logX  := [(0, [(PKind.x,0),(PKind.x,1)]), (1, [(PKind.x,0),(PKind.x,2)])],
+    logZ  := [(0, [(PKind.z,1),(PKind.z,3)]), (1, [(PKind.z,2),(PKind.z,3)])] }
+private def c422 : CSSCode := (cssOfDecl 4 d422).getD ⟨0, [], []⟩
+private def fs422 : List FamilyE := [⟨"P", .lit 2, c422, 2, some d422⟩]
+private def D422  : QecDecl := ⟨[⟨"P", 2, c422, 2⟩]⟩
+private def AA (b l : Nat) : AddrE := ⟨"P", .lit b, .lit l⟩
+private def bt (ts : List (List (PKind × AddrE))) : Option String :=
+  (obBatchDisjoint 0 [] fs422 ts).test [] D422 [] (fun _ => 0)
+private def bi (ts : List (List (PKind × AddrE))) : Option String :=
+  (obBatchIndep 0 [] ts).test [] D422 [] (fun _ => 0)
+
+/-! ★ THE FIXTURE IS A REAL CODE. -/
+#guard (stabOK "FourTwoTwo" 4 2 d422).isNone
+
+/-! ### C11 — physical-support disjointness. -/
+/-! ACCEPT, and it is the INTRA-BLOCK case the paper is about: two logicals of ONE block whose
+declared representatives do not share a qubit. -/
+#guard (bt [[(.x, AA 0 0)], [(.z, AA 0 1)]]).isNone
+/-! ACCEPT, inter-block: the SAME operator on a DIFFERENT block.  ★ This is what proves the block
+key discriminates blocks at all — keying by family alone would still pass every other pin. -/
+#guard (bt [[(.z, AA 0 0)], [(.z, AA 1 0)]]).isNone
+/-! REFUSE — THE FABRICATED SPEEDUP: the same operator twice.  This parsed and reported a width-2
+seam before §9a existed. -/
+#guard (bt [[(.z, AA 0 0)], [(.z, AA 0 0)]]).isSome
+/-! ⚠⚠ REFUSE — COMMUTING BUT PHYSICALLY OVERLAPPING, and this is the pin that shows
+`LPauli.sameSite`'s LOGICAL-ADDRESS equality is the cheap wrong criterion: these are two DIFFERENT
+addresses, so `sameSite` calls them parallel, and they share physical qubit 3. -/
+#guard (bt [[(.z, AA 0 0)], [(.z, AA 0 1)]]).isSome
+/-! ★★ ATTRIBUTION.  The refused pair COMMUTES — so it was refused by DISJOINTNESS and by nothing
+else — and the accepted pair commutes too, as disjoint supports must.  Together these are why NO
+commutation obligation is registered: disjointness is strictly stronger, and it is the GADGET, not
+the algebra, that is the binding constraint. -/
+#guard commutes [(PKind.z,1),(PKind.z,3)] [(PKind.z,2),(PKind.z,3)] == true
+#guard commutes [(PKind.x,0),(PKind.x,1)] [(PKind.z,2),(PKind.z,3)] == true
+/-! REFUSE — a logical index outside the declared basis.  ⚠ REACHABLE FROM A FILE: `stabOK` checks
+only `logX.length == k`, never that the written indices are a permutation of `0 … k-1`. -/
+#guard (bt [[(.z, AA 0 0)], [(.z, AA 0 5)]]).isSome
+/-! REFUSE — no declared group.  ⚠ UNIT-LEVEL ONLY: `resolveRegs` already refuses a register-backing
+type with `stab = none`, so this branch is unreachable through the surface.  It keeps the function
+total; do NOT claim a file pin for it. -/
+#guard ((obBatchDisjoint 0 [] [⟨"P", .lit 2, c422, 2, none⟩] [[(.z, AA 0 0)]]).test
+          [] D422 [] (fun _ => 0)).isSome
+/-! REFUSE — a register this unit does not declare. -/
+#guard (bt [[(.z, ⟨"Q", .lit 0, .lit 0⟩)]]).isSome
+
+/-! ### C12 — independence, and WHY IT IS NOT REDUNDANT.
+★★ THE PAIR THAT SEPARATES THE TWO OBLIGATIONS.  A target whose factors CANCEL still reports the
+union `{1,3}` as its support, so C11 ACCEPTS it — and the seam then claims a bit it never measures,
+which is exactly the case for which `obMergedK`'s `Σ k − t` would be false.  Without the first
+`#guard` the second could be passing for the wrong reason. -/
+#guard (bt [[(.z, AA 0 0), (.z, AA 0 0)], [(.z, AA 1 0)]]).isNone
+#guard (bi [[(.z, AA 0 0), (.z, AA 0 0)], [(.z, AA 1 0)]]).isSome
+/-! ACCEPT — C12 is not a blanket refusal either. -/
+#guard (bi [[(.x, AA 0 0)], [(.z, AA 0 1)]]).isNone
+#guard (bi [[(.z, AA 0 0)], [(.z, AA 1 0)], [(.x, AA 0 0)]]).isNone
+/-! REFUSE — the same operator twice is rank-deficient as well as overlapping. -/
+#guard (bi [[(.z, AA 0 0)], [(.z, AA 0 0)]]).isSome
+/-! REFUSE — DISTINCT BUT DEPENDENT, `P₃ = P₁·P₂`.  ⚠ A `Nodup` check accepts this batch; the rank
+does not.  This is the pin that shows de-duplication would have been the wrong fix. -/
+#guard (bi [[(.z, AA 0 0)], [(.z, AA 1 0)], [(.z, AA 0 0), (.z, AA 1 0)]]).isSome
+/-! the rank arithmetic underneath, independently of any code -/
+#guard gf2Rank [2, 4] == 2
+#guard gf2Rank [0, 4] == 1
+
+/-! ### END TO END — the obligations must be WIRED, not merely defined.
+★★ `intra` holds EVERYTHING fixed but the two operators. -/
+private def intra (t0 t1 : String) : String :=
+  "codes:\n  FourTwoTwo [[4,2,2]]:\n" ++
+  "    stab    X[0]X[1]X[2]X[3]\n    stab    Z[0]Z[1]Z[2]Z[3]\n" ++
+  "    logX[0] X[0]X[1]\n    logZ[0] Z[1]Z[3]\n" ++
+  "    logX[1] X[0]X[2]\n    logZ[1] Z[2]Z[3]\n" ++
+  "  m422 [[4,0,2]]\n\n" ++
+  "program[q: 2, c: 2, anc: 2] (FourTwoTwo[1] P):\n  alloc anc[0,2)\n" ++
+  "  m422 T0 = mergeBatch " ++ t0 ++ " & " ++ t1 ++ " with anc[0,2)\n" ++
+  "  extract T0[0][0] rounds=1 -> c[0,2)\n" ++
+  "  " ++ t0 ++ " " ++ t1 ++ " = split T0\n" ++
+  "  decode rounds=1 c[0,2)\n"
+
+/-! ACCEPT: `X̄₀` on `{0,1}` beside `Z̄₁` on `{2,3}`. -/
+#guard (parseQecSource (intra "X[P[0][0]]" "Z[P[0][1]]")).toOption.isSome
+/-! REFUSE: `Z̄₀` on `{1,3}` beside `Z̄₁` on `{2,3}` — one qubit in common, and nothing else changed.
+⚠ MEASURED before §9a: this file was ACCEPTED and reported a width-2 seam. -/
+#guard (parseQecSource (intra "Z[P[0][0]]" "Z[P[0][1]]")).toOption.isNone
+/-! REFUSE, on C12 and NOT on C11: a single target whose factors cancel to the identity.  `t = 1`
+here, so `k = 2 − 1 = 1` and `obMergedK` is satisfied — this pin can only be dying on independence.
+-/
+#guard (parseQecSource
+          ((intra "Z[P[0][0]]" "Z[P[0][1]]").replace
+             "m422 T0 = mergeBatch Z[P[0][0]] & Z[P[0][1]]"
+             "m422 T0 = mergeBatch Z[P[0][0]] Z[P[0][0]]" |>.replace
+             "m422 [[4,0,2]]" "m422 [[4,1,2]]")).toOption.isNone
+
+end BatchDisjointPins
 
 end FormalRV.QParamQEC.File

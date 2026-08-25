@@ -69,8 +69,28 @@ returned every key with the wrong value. -/
 ★ Horsman's CNOT is two seams plus a destructive read: `merge/extract/split/decode` twice, then a
 single-patch `extract/decode`.  Ten statements — so 2 merges, 3 extractions, 3 decodes. -/
 
-#guard costOf cnotBody == ⟨2, 3, 3, 0, 0⟩
+#guard costOf cnotBody == ⟨2, 2, 3, 3, 0, 0⟩
 #guard specQECCostOK cnotBody cnotRes == true
+
+/-! ★★ **`merges` AND `ppms` AGREE ON EVERY BATCH-FREE FILE**, and that is the property that makes
+the new column safe to add: `09` has no `mergeBatch`, so the second number is the first.  A batch is
+the ONLY statement where they differ, and that difference IS the high-rate-surgery speedup.
+⚠ A file that declares neither still passes vacuously — `resourceKeysPresent` above is the guard. -/
+#guard (costOf cnotBody).merges == (costOf cnotBody).ppms
+
+/-! ★★★ AND THE BATCH SEPARATES THEM.  ONE seam, THREE products.  ⚠ Before this arm was corrected
+it read `⟨tgts.length, …⟩` in `merges` — the opposite doctrine from `Kernel.Resource.stmtMerges`,
+which `QParamQEC.File.checkClaims` uses, so one file would have needed two different `merges:`. -/
+private def bt3 : LTarget := [⟨.lit 0, .lit 0, FormalRV.PPM.Prog.PKind.z⟩]
+#guard (costOf [QECStmt.mergeBatch [bt3, bt3, bt3]]).merges == 1
+#guard (costOf [QECStmt.mergeBatch [bt3, bt3, bt3]]).ppms   == 3
+
+/-! ⚠ AND THIS RAIL DOES NOT ADVERTISE A KEY IT CANNOT CHECK — `ppmrank` is env-relative and
+`costOf` has no env, so it is `File.checkClaims`'s column only. -/
+#guard resourceKeysPresent [("ppms", 3)]    == ["ppms"]
+#guard resourceKeysPresent [("ppmrank", 3)] == []
+#guard specQECCostOK [QECStmt.mergeBatch [bt3, bt3, bt3]] [("merges", 3)] == false
+#guard specQECCostOK [QECStmt.mergeBatch [bt3, bt3, bt3]] [("ppms", 3)]   == true
 
 /-! ## §3. ⚠⚠ THE NEGATIVE CONTROLS — the checker really refuses.
 One key perturbed at a time, and on more than one key, so the check is not merely looking at the

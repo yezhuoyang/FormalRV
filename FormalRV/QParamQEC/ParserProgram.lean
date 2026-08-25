@@ -10,6 +10,7 @@
       program[q: 2, c: 24, anc: 10]:
         alloc anc[0,10)
         rotatedSurface[[18,1,3]] T0 = merge Z[P[0][0]] Z[P[1][0]] with anc[0,10)
+        batched2[[36,2,3]] T1 = mergeBatch Z[P[0][0]] Z[P[1][0]] & Z[P[2][0]] Z[P[3][0]] with anc[0,10)
         extract T0[0][0] rounds=3 -> c[0,24)
         Z[P[0][0]] Z[P[1][0]] = split T0
         decode rounds=3 c[0,24)
@@ -32,6 +33,23 @@
   ⚠ **The merged block's `k` and `d` are NOT checked.**  A merged code's parameters need the merged
   stabilizer group, which this surface does not construct.  They are declared and carried, and a
   reader must treat them as the author's claim — unlike `n`, which is verified.
+  ★ `QParamQEC.File.obMergedK` DOES check `k`, at `Σ k − t`.  That is deliberately its job and not
+  this reader's: one rule, one home.  ⚠ The consequence is that a file can BIND here and still be
+  refused there, and a green `qec_def` is therefore not evidence that a file is well-formed on both
+  rails — it is evidence that one rail does not look.
+
+  ## ★★ THE PARALLEL SEAM READS HERE TOO
+
+  Cain–Xu 2026 App. C.1: one gadget measures `t` logical products at once, written with `&` and
+  closed by a written `split`.  It is spelled FLAT because this reader is indentation-blind
+  (`logicalLines` trims before `parseProgram` ever sees a line), so `File.lean`'s block form is
+  unreadable here; the flat spelling is the one both readers accept identically.
+
+  ⚠ What is checked is what `merge` checks — the ancilla range, the declared type, `n`-preservation
+  and that the `split` yields what was merged.  **Pairwise disjointness of the targets' PHYSICAL
+  support is NOT checked here** — `QParamQEC.File`'s §9a obligations own it, and they need the §0c
+  declared basis this reader does not carry.  So a batch that parses is not thereby physical, and
+  nothing in this reader makes a width-`t` seam a verified operation.
 -/
 import FormalRV.QParamQEC.Parser
 
@@ -295,15 +313,71 @@ def parseProgram (src : String) :
           | some (nm, mergedAs, _) =>
             if blk.trim != nm then
               throw s!"line {ln}: `split {blk.trim}` but the open merged block is `{nm}`"
-            else match parseFactors lhsF >>= commonAxis with
-              | some (_, as) =>
-                if as != mergedAs then
+            -- ★★ ADDRESS-ONLY, NOT `commonAxis`.  The uniform-axis demand forced the WHOLE yield
+            --   list onto ONE axis; a `mergeBatch` of several products need not share one, so a
+            --   mixed-axis batch was UNCLOSABLE — and `File.lean` accepts exactly that text.
+            --   ⚠ NOTHING IS LOST: the `merge` line itself still goes through `commonAxis`, and the
+            --   axis of a SPLIT was never compared with the axis of its MERGE, so this clause only
+            --   ever constrained the split line against itself.  The obligation it exists for —
+            --   "a split yields exactly the operands that were merged" — is unchanged and still
+            --   checked, on the ADDRESSES, which is what `mergedAs` holds.
+            else match parseFactors lhsF with
+              | some fs =>
+                if fs.map Prod.snd != mergedAs then
                   throw s!"line {ln}: `split` must yield exactly the operands that were merged"
                 else
                   stmts := stmts ++ [splitStmt]
                   openMerge := none
               | none => throw s!"line {ln}: bad factor list on the left of `= split`"
         | _ => throw s!"line {ln}: expected `<factors> = split <block>`"
+      -- ★★ THE PARALLEL SEAM — Cain–Xu 2026 App. C.1: one gadget measures `t` logical products at
+      --   once.  Before this production existed `qec_def` could bind NO file containing a batch:
+      --   `QECStmt.mergeBatch` was a node this reader's grammar had no way to produce, exactly the
+      --   shape of hole `syscall magic` was in.
+      -- ★ FLAT, AND THAT IS FORCED.  `logicalLines` TRIMS every line, so this reader cannot see
+      --   indentation and `File.lean`'s BLOCK form (`… with anc[lo,hi):` + indented body) is
+      --   unreadable here.  The flat form is what both readers can agree on — the same choice
+      --   `merge` already made, and `12_loop_seam.qec:38` writes one.
+      -- ⚠ PER-FACTOR AXIS, no `commonAxis`: matches `File.targetAt` exactly.  Two readers that
+      --   disagree about one text is a defect in itself.
+      -- ⚠ `k` IS DELIBERATELY NOT CHECKED HERE — this reader's own header states that a merged
+      --   block's `k` and `d` are the author's claim, and `File.obMergedK` owns the rule.  Stating
+      --   it in a second home is how the width-blind `k` came to disagree with physics in one
+      --   place and not the other.
+      else if (l.splitOn " = mergeBatch ").length == 2 then
+        match l.splitOn " with " with
+        | [lhs, ancS] =>
+          match lhs.splitOn " = mergeBatch " with
+          | [decl, tgtsS] =>
+            match (decl.trim.splitOn " ").filter (fun x => !x.trim.isEmpty) with
+            | [ty, nm] =>
+              match (tgtsS.splitOn " & ").mapM parseFactors, parseAncRange ancS with
+              | some tgts, some ar =>
+                if tgts.isEmpty || tgts.any List.isEmpty then
+                  throw s!"line {ln}: a `mergeBatch` target measures nothing"
+                else if !(allocd.contains ar) then
+                  throw s!"line {ln}: `with anc[{ar.lo},{ar.hi})` names ancillas that were never `alloc`ed"
+                else
+                  let addrs := (tgts.flatMap id).map Prod.snd
+                  match mergedTyP tys ty, mergeBatchAt D tgts with
+                  | .error e, _ => throw s!"line {ln}: {e}"
+                  | _, none => throw s!"line {ln}: address out of range"
+                  | .ok (_, mn, _), some st =>
+                    -- ⚠ SUM OVER DISTINCT PATCHES, NOT OPERANDS — the same rule `merge` follows,
+                    --   and it must be, because a batch may name two logicals of ONE block.
+                    let patches := (addrs.map (fun a => (a.family, a.block))).eraseDups
+                    let opCodes := patches.filterMap (fun (f, b) => QecDecl.codeOf D ⟨f, b, 0⟩)
+                    let dataSum := (opCodes.map CSSCode.n).foldl (· + ·) 0
+                    let checkSum := (opCodes.map checkCount).foldl (· + ·) 0
+                    if mn != dataSum then
+                      throw s!"line {ln}: merged block declared n = {mn} but its operands hold {dataSum} data qubits — a merge preserves data"
+                    else
+                      stmts := stmts ++ [st]
+                      openMerge := some (nm.trim, addrs, checkSum)
+              | _, _ => throw s!"line {ln}: expected `<factors> & <factors> with anc[lo,hi)`"
+            | _ => throw s!"line {ln}: expected `<code[[n,k,d]]> <name> = mergeBatch ...`"
+          | _ => throw s!"line {ln}: expected `<code[[n,k,d]]> <name> = mergeBatch ...`"
+        | _ => throw s!"line {ln}: expected `... with anc[lo,hi)`"
       else if (l.splitOn " = merge ").length == 2 then
         match l.splitOn " = merge " with
         | [decl, rhs] =>

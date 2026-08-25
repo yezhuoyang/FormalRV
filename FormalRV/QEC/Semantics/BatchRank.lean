@@ -37,6 +37,10 @@
 -/
 import FormalRV.QEC.Kernel.LPauli
 import FormalRV.QEC.GF2Rank
+-- ★ §7's program column sums with `Resource.sumOver` — the SAME loop arm every other counted
+--   column uses, so `ppmrank` and `ppms` cannot disagree about what a loop is.  No cycle:
+--   `Kernel.Resource` imports only `Kernel.Syntax` and `ProofGate`.
+import FormalRV.QEC.Kernel.Resource
 import FormalRV.Verifier.ProofGate
 
 namespace FormalRV.QEC.Semantics.BR
@@ -206,6 +210,160 @@ theorem good_batch_passes_both :
     batchRank env0 [oneOp, twoOp] = 2 ∧ batchDisjointAt env0 [oneOp, twoOp] = true := by
   refine ⟨by rfl, by rfl⟩
 
+/-! ## §7. ★★★ THE PROGRAM COLUMN — `ppmrank`, BESIDE `Resource.progPPMs`.
+
+`Resource.progPPMs` counts what the text DECLARES (`ts.length`); this counts what is INDEPENDENT
+(`dim⟨L⟩`).  §2 measured the gap: the duplicate batch declares 3 and is worth 1.
+
+**BOTH COLUMNS SHIP, and neither alone is enough.**  A single length-backed `ppms` would let a
+`.qec` certify a FABRICATED speedup off its own `resource` line — `mergeBatch [P,P,P]` writes
+`ppms: 3` and is worth 1.  `ppmrank` alone would make the DECLARED width unstatable and re-conflate
+the two quantities this module's header exists to separate.  With both,
+`batchRank_le_length` (§3) is the law between them, and `ppms == ppmrank` in a file's own text is
+exactly the rank clause of `BatchWitness.witnessedBatch` — the file STATES its independence.
+
+⚠ `merges` stays **1** per seam and is not touched: a batch is ONE seam measuring several products.
+That difference is the speedup; inflating the seam count would hide it again in a conflated column.
+-/
+
+/-- Independent logical Pauli products one statement measures.  Agrees with `Resource.stmtPPMs`
+— and so with `Resource.stmtMerges` — on every arm but `mergeBatch`. -/
+def stmtPPMRank (env : String → Nat) : QECStmt → Nat
+  | .mergeOp _ _ => 1
+  | .condMerge _ _ _ => 1
+  | .mergeBatch ts => batchRank env ts
+  | _ => 0
+
+/-- **TOTAL INDEPENDENT LOGICAL PRODUCTS**, summed exactly over the loop's trip values.
+
+⚠ The `forRange` arm may NOT use the `trips × body` shortcut even where `progPPMs` could:
+`symbolic_aliasing_is_real` (§4) exhibits a batch of RANK 1 at `j = 0` and RANK 2 at `j = 7`, so the
+body's value at one index is not the loop's. -/
+def progPPMRank (env : String → Nat) : QECProg → Nat
+  | .skip => 0
+  | .stmt s => stmtPPMRank env s
+  | .seq a b => progPPMRank env a + progPPMRank env b
+  | .forRange v lo hi body =>
+      Resource.sumOver (lo.eval env) (hi.eval env - lo.eval env)
+        (fun i => progPPMRank (upd env v i) body)
+  -- ★ An unresolved call costs 0 here and `QECProg.hasCall` is why that is not silent:
+  --   resolve against the gadget table first (`QParamQEC.File.resolve`).  See `hasCall`.
+  -- ⚠⚠ THE ARM IS NOT OPTIONAL, and its absence is not a compile-time nuisance but the live
+  --   defect this column was written next to: `BatchWitness.progWitnessed` omitted it and that
+  --   module had not compiled since `.call` landed, with its `.olean` ABSENT while the stale
+  --   `.trace`/`.hash` survived — a partial build that looked green.
+  | .call _ _ => 0
+
+/-! ### §7a. THE COLUMNS, ON REAL PROGRAMS. -/
+
+/-- A third operator, on sites nothing else touches. -/
+def threeOp : LTarget := [⟨.lit 4, .lit 0, PKind.z⟩, ⟨.lit 5, .lit 0, PKind.z⟩]
+
+/-- A batch-free program: merge, extract, merge. -/
+def serialProg : QECProg :=
+  .seq (.stmt (.mergeOp [⟨.lit 0, .lit 0, PKind.z⟩]))
+    (.seq (.stmt (.extract (.lit 3))) (.stmt (.mergeOp [⟨.lit 1, .lit 0, PKind.z⟩])))
+def batch3 : QECProg := .stmt (.mergeBatch [oneOp, twoOp, threeOp])
+def batch3dup : QECProg := .stmt (.mergeBatch [oneOp, oneOp, oneOp])
+
+/-- **THE SERIAL PROPERTY.**  With no batch anywhere, all three columns are the same number — so
+adding two columns changes nothing a pre-existing file could observe. -/
+theorem serial_ppms_is_merges :
+    Resource.progMerges env0 serialProg = 2
+    ∧ Resource.progPPMs env0 serialProg = 2
+    ∧ progPPMRank env0 serialProg = 2 := ⟨rfl, rfl, rfl⟩
+
+/-- **★★★ AND THE SPEEDUP, MADE CHECKABLE.**  ONE seam, THREE products.  Before these columns the
+number `3` appeared nowhere a `resource` line could name. -/
+theorem width3_batch_is_one_seam :
+    Resource.progMerges env0 batch3 = 1
+    ∧ Resource.progPPMs env0 batch3 = 3
+    ∧ progPPMRank env0 batch3 = 3 := ⟨rfl, rfl, rfl⟩
+
+/-- **★★★ THE FABRICATED SPEEDUP DIES ON THE HONEST COLUMN, AND ONLY THERE.**  Same width, same
+claim shape as `width3_batch_is_one_seam` — only the OPERATORS changed.  `merges` and `ppms` are
+IDENTICAL to the good batch's; `ppmrank` is `1`.  This is why `ppms` alone would be a column a file
+could inflate from its own text. -/
+theorem duplicate_batch_is_caught_by_the_honest_column :
+    Resource.progMerges env0 batch3dup = 1
+    ∧ Resource.progPPMs env0 batch3dup = 3
+    ∧ progPPMRank env0 batch3dup = 1 := ⟨rfl, rfl, rfl⟩
+
+/-- The `trips × body` shortcut for this column, with its side condition — the exact analogue of
+`Resource.progMerges_forRange_uniform`.  ⚠ The hypothesis is REQUIRED and is not a formality here:
+`symbolic_aliasing_is_real` (§4) is a body whose rank DEPENDS on the loop variable. -/
+theorem progPPMRank_forRange_uniform (env : String → Nat) (v : String) (lo hi : IdxExpr)
+    (b : QECProg) (c : Nat) (huni : ∀ i, progPPMRank (upd env v i) b = c) :
+    progPPMRank env (.forRange v lo hi b) = (hi.eval env - lo.eval env) * c :=
+  Resource.sumOver_uniform (fun i => progPPMRank (upd env v i) b) c huni _ _
+
+/-- ⚠⚠ **GROUNDING FIRST IS NOT A STYLE CHOICE — IT IS WHAT MAKES THE ∀-ENV PIN ELABORATE.**
+
+`batchRank env0 [oneOp, twoOp, threeOp] = 3` closes by `rfl`; the SAME equation at a free `e` blows
+the heartbeat budget at `whnf`.  Measured, and the discriminating variable is BOTH size and
+openness: at width **one** the free-`e` form closes by `rfl`, at width **three** it does not, while
+the closed-env form closes at both.  With `e` free, every `IdxExpr.eval e [] (.lit k)` stays a
+redex that the GF(2) reduction re-enters once per bit of a 12-wide vector.
+
+So the grounding is done ONCE, here, where it is cheap — the factors are all `.lit`, so the result
+does not mention `e` at all — and the rank is then computed on a CLOSED term.  ⚠ This lemma is
+about THIS batch: a batch with a `.var` patch does not ground env-independently, which is the whole
+content of `symbolic_aliasing_is_real`. -/
+theorem batch3_grounds (e : String → Nat) :
+    [oneOp, twoOp, threeOp].map (groundTarget e)
+      = [[⟨0, 0, PKind.z⟩, ⟨1, 0, PKind.z⟩], [⟨2, 0, PKind.z⟩, ⟨3, 0, PKind.z⟩],
+         [⟨4, 0, PKind.z⟩, ⟨5, 0, PKind.z⟩]] := rfl
+
+/-- **THE LOOP ARM REACHES THE TRIP COUNT.**  ∀ n — a column blind to the loop would report the
+body's `3` at every `n`. -/
+theorem loop_of_batches (n : Nat) :
+    Resource.progMerges (upd env0 "k" n) (.forRange "j" (.lit 0) (.var "k") batch3) = n
+    ∧ progPPMRank (upd env0 "k" n) (.forRange "j" (.lit 0) (.var "k") batch3) = 3 * n := by
+  -- ★ THE BODY'S RANK IS ENV-INDEPENDENT **HERE** — every patch in `batch3` is a `.lit`, so no
+  --   `IdxExpr.eval` reads the environment.  Discharging it ONCE at a universally quantified `e`
+  --   is what keeps the uniformity hypothesis cheap; inlining `(fun _ => rfl)` at the loop's own
+  --   environment made the kernel re-run the whole GF(2) reduction under a non-closed `upd` chain
+  --   and blew the heartbeat budget.
+  --   ⚠ Env-independence is a property of THIS batch, not of the column: `symbolic_aliasing_is_real`
+  --   is a batch whose rank is 1 at `j = 0` and 2 at `j = 7`.
+  have hb : ∀ (e : String → Nat), progPPMRank e batch3 = 3 := by
+    intro e
+    show rank (([oneOp, twoOp, threeOp].map (groundTarget e)).map
+            (encodeTarget (sitesOf ([oneOp, twoOp, threeOp].map (groundTarget e))))) = 3
+    rw [batch3_grounds e]
+    rfl
+  have h1 := Resource.progMerges_forRange_uniform (upd env0 "k" n) "j" (.lit 0) (.var "k")
+               batch3 1 (fun _ => rfl)
+  have h2 := progPPMRank_forRange_uniform (upd env0 "k" n) "j" (.lit 0) (.var "k")
+               batch3 3 (fun i => hb _)
+  have hk : (IdxExpr.var "k").eval (upd env0 "k" n) = n := rfl
+  have hl : (IdxExpr.lit 0).eval (upd env0 "k" n) = 0 := rfl
+  rw [hk, hl] at h1 h2
+  omega
+
+/-- **THE LAW BETWEEN THE TWO COLUMNS**, per statement: the honest count can never EXCEED the
+declared one, so substituting it is safe in the conservative direction. -/
+theorem stmtPPMRank_le_stmtPPMs (env : String → Nat) (s : QECStmt) :
+    stmtPPMRank env s ≤ Resource.stmtPPMs s := by
+  cases s <;> simp only [stmtPPMRank, Resource.stmtPPMs] <;> try exact Nat.le_refl _
+  exact batchRank_le_length _ _
+
+/-- …and at PROGRAM level, through the loop arm.  ★ `sumOver_le` is what carries it past a
+`forRange`, which is exactly where a compiler puts a batch. -/
+theorem progPPMRank_le_progPPMs (env : String → Nat) : ∀ (p : QECProg),
+    progPPMRank env p ≤ Resource.progPPMs env p
+  | .skip => Nat.le_refl 0
+  | .stmt s => stmtPPMRank_le_stmtPPMs env s
+  | .seq a b => Nat.add_le_add (progPPMRank_le_progPPMs env a) (progPPMRank_le_progPPMs env b)
+  | .forRange v _ _ b =>
+      Resource.sumOver_le _ _ _ _ (fun i => progPPMRank_le_progPPMs (upd env v i) b)
+  | .call _ _ => Nat.le_refl 0
+
+/-- **THE `.call` ARM EXISTS AND ITS ZERO IS GUARDED.**  `hasCall` is the companion that makes the
+omission loud rather than silent. -/
+theorem ppmrank_call_arm_is_zero_and_loud :
+    progPPMRank env0 (.call "g" []) = 0 ∧ (QECProg.call "g" []).hasCall = true := ⟨rfl, rfl⟩
+
 /-! ## §6. THE GATE. -/
 
 #verify_clean duplicate_batch_has_rank_one
@@ -218,5 +376,12 @@ theorem good_batch_passes_both :
 #verify_clean rank_does_not_imply_disjoint
 #verify_clean disjoint_does_not_imply_rank
 #verify_clean good_batch_passes_both
+#verify_clean serial_ppms_is_merges
+#verify_clean width3_batch_is_one_seam
+#verify_clean duplicate_batch_is_caught_by_the_honest_column
+#verify_clean loop_of_batches
+#verify_clean stmtPPMRank_le_stmtPPMs
+#verify_clean progPPMRank_le_progPPMs
+#verify_clean ppmrank_call_arm_is_zero_and_loud
 
 end FormalRV.QEC.Semantics.BR

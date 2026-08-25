@@ -110,6 +110,28 @@ def targetAt (D : QecDecl) (axis : PKind) (as : List Addr) : Option LTarget :=
 def mergeAt (D : QecDecl) (axis : PKind) (as : List Addr) : Option QECStmt :=
   (targetAt D axis as).map QECStmt.mergeOp
 
+/-- One target of a batch, WITH PER-FACTOR AXES.
+
+⚠ Deliberately NOT `commonAxis`-based: `File.lean`'s `targetAt` (`File.lean:934`) maps `factorAt`
+per factor, so forcing a uniform axis here would make the two readers disagree about the same text
+— which is the one defect this module's header forbids. -/
+def targetOfFactors (D : QecDecl) (fs : List (PKind × Addr)) : Option LTarget :=
+  fs.mapM (fun p => factorAt D p.1 p.2)
+
+/-- **`mergeBatch <F> & <F>`** — ONE seam measuring SEVERAL logical Pauli products at once
+(Cain–Xu 2026 App. C.1, `QEC/Kernel/Syntax.lean:255-266`).
+
+⚠⚠ IT BUILDS THE NODE AND NOTHING MORE.  Pairwise disjointness of the targets' PHYSICAL support is
+a well-formedness obligation — `QParamQEC.File`'s `obBatchDisjoint`/`obBatchIndep` (§9a) own it, and
+they need the §0c declared basis, which this reader has no `StabDecl` to hold.  **So a batch that
+parses HERE is not thereby a batch that is physical**, and nothing in this module makes a width-`t`
+seam a verified operation.
+
+⚠ ELABORATION NOTE: writing this as one nested `mapM` fails with *"Invalid field notation: Type of t
+is not known; cannot resolve field mapM"* — hence the split into two definitions. -/
+def mergeBatchAt (D : QecDecl) (tgts : List (List (PKind × Addr))) : Option QECStmt :=
+  (tgts.mapM (targetOfFactors D)).map QECStmt.mergeBatch
+
 /-- **`extract rounds=r`** — ★ SYNDROME EXTRACTION, as a node. -/
 def extractStmt (r : Nat) : QECStmt := QECStmt.extract (.lit r)
 

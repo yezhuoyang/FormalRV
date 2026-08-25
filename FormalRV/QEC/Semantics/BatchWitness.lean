@@ -75,6 +75,16 @@ def progWitnessed (lib : GadgetLib) (env : String → Nat) : QECProg → Bool
   | .stmt _ => true
   | .seq a b => progWitnessed lib env a && progWitnessed lib env b
   | .forRange _ _ _ b => progWitnessed lib env b
+  -- ⚠⚠ AN UNRESOLVED CALL IS **NOT** WITNESSED, and that is the opposite direction from the COST
+  --   columns.  A cost column charges a `.call` zero and relies on `QECProg.hasCall` to make the
+  --   omission loud; this is a SAFETY predicate, so declining to certify a callee it cannot see is
+  --   the only conservative answer — the same direction `Decode.ffScan` takes.  Resolve against the
+  --   gadget table (`QParamQEC.File.resolve`) before asking.
+  -- ⚠ THE ARM WAS MISSING ENTIRELY: this module has not compiled since `.call` landed
+  --   (`Missing cases: QECProg.call`), and `FormalRV/QEC.lean` imports it, so `lake build FormalRV`
+  --   was RED while the `.olean` was merely ABSENT — its stale `.trace`/`.hash` made partial builds
+  --   look green.
+  | .call _ _ => false
 
 /-! ## §2. ★★ WHAT A WITNESS ENTAILS. -/
 

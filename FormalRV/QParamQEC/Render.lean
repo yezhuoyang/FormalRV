@@ -355,7 +355,17 @@ def stmtItems (D : QecDecl) : QECStmt → List Item
                 ++ " with " ++ bandOf "anc" b.anc)]
   | .mergeOp t none => [.leaf ("merge " ++ targetOf D t)]
   | .condMerge sel tT tE => [.opens .mrg (condLine D sel tT tE)]
-  | .mergeBatch ts => [.opens .mrg ("mergeBatch " ++ String.intercalate " & " (ts.map (targetOf D)))]
+  -- ★★ A BATCH IS A FLAT STATEMENT, exactly as `merge` is — and printing it as `.opens` was a
+  --   defect with a blast radius: a block-opener INDENTS everything after it, so a term containing
+  --   a batch rendered the whole remainder of the program under a line neither reader accepts.
+  -- ⚠⚠ AND IT IS STILL NOT ROUND-TRIPPABLE, deliberately marked rather than papered over.
+  --   `QECStmt.mergeBatch` carries NO `MergedBlk` — no type, no name, no `with anc[lo,hi)` — so
+  --   those three are simply absent from the term and inventing them would put a DIFFERENT file on
+  --   disk.  This is the same situation as `mergeOp t none` two lines up, and it is handled the
+  --   same way: print the short form, which the reader REFUSES, rather than text that looks legal.
+  --   The fix is `mergeBatch (tgts) (blk : Option MergedBlk := none)`, an arity change across 24
+  --   match sites in 16 files; it is recorded here, not started here.
+  | .mergeBatch ts => [.leaf ("mergeBatch " ++ String.intercalate " & " (ts.map (targetOf D)))]
   -- ★★ SYMMETRIC TO THE MERGE (owner).  `Z[…] X[…] = split T0` names WHAT comes apart and WHAT it
   --   yields; a bare `split` said a seam closed without saying either.
   | .split (some sp) => [.leaf (targetOf D sp.yields ++ " = split " ++ sp.blk)]
