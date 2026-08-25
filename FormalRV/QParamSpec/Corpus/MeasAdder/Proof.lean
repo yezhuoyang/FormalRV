@@ -4015,3 +4015,1504 @@ theorem vRevSegNat_foldl_at (n x : Nat) :
 #print axioms vRevSegNat_foldl
 
 end FormalRV.QParamSpec.CorpusMeasAdder
+
+/-! # §18  THE THREE PROGRAM/COMPOSITE ROWS — `gidneyMeasReverse`, `gidneyAddMeasured`, `measAdder`.
+
+⚠ §17's blocker paragraph above is SUPERSEDED — see `ma_composition_blocker_was_wrong` below.
+The composition calculus it says is missing already EXISTS and this lane already imports it. -/
+
+
+namespace FormalRV.QParamSpec.CorpusMeasAdder
+
+open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Shor.Program.GateLang
+open FormalRV.Framework
+open FormalRV.QParamSpec.CorpusRail
+open FormalRV.QParamSpec.MeasAdder
+open Matrix
+
+/-! ## P1 `bandMix` is Hermitian and lives under any projector that only reads BELOW the band -/
+
+theorem bandMix_conjT (dim cb : Nat) : ∀ (m : Nat) (g : BasisFn),
+    (bandMix dim cb m g)ᴴ = bandMix dim cb m g := by
+  intro m
+  induction m with
+  | zero => intro g; exact outer_conjTranspose _
+  | succ m ih =>
+      intro g
+      have hs : star ((1:ℂ)/2) = ((1:ℂ)/2) := by simp
+      show (((1:ℂ)/2) • (bandMix dim cb m g + bandMix dim cb m (update g (cb+m) true)))ᴴ = _
+      rw [Matrix.conjTranspose_smul, hs, Matrix.conjTranspose_add, ih g,
+        ih (update g (cb+m) true)]
+      rfl
+
+theorem bandMix_support (dim cb : Nat) (P : DensityMat dim) : ∀ (m : Nat) (g : BasisFn),
+    (∀ h : BasisFn, (∀ k, k < cb → h k = g k) → P * pureOf dim h = pureOf dim h) →
+      P * bandMix dim cb m g = bandMix dim cb m g := by
+  intro m
+  induction m with
+  | zero => intro g hg; exact hg g (fun _ _ => rfl)
+  | succ m ih =>
+      intro g hg
+      show P * (((1:ℂ)/2) • (bandMix dim cb m g + bandMix dim cb m (update g (cb+m) true))) = _
+      rw [Matrix.mul_smul, Matrix.mul_add, ih g hg,
+        ih (update g (cb+m) true) (fun h hh => hg h (fun k hk => by
+          rw [hh k hk, update_neq g (cb+m) k true (by omega)]))]
+      rfl
+
+/-! ## P2 the Nat model and the BasisFn model of the reverse cells agree on a band -/
+
+theorem cxA_eq_cxAct (a b : Nat) : cxA a b = cxAct a b := rfl
+
+theorem relA_eq_cxAct (w : Nat) : relA w = cxAct w w := by
+  funext f k
+  show update f w false k = update f w (xor (f w) (f w)) k
+  rw [Bool.xor_self]
+
+theorem relA_band (W w v : Nat) (hw : w < W) :
+    relA w (writeBits (List.range W) v (fun _ => false))
+      = writeBits (List.range W) (relNat w v) (fun _ => false) := by
+  rw [relA_eq_cxAct, cxAct_band W w w v hw hw, relNat_eq_cxNat]
+
+theorem vMLast_band (W I v : Nat) (h : 3*I+3 ≤ W) :
+    vMLast I (writeBits (List.range W) v (fun _ => false))
+      = writeBits (List.range W) (vMLastNat I v) (fun _ => false) := by
+  show relA (3*I+2) (cxA (3*(I-1)+2) (3*I+2) _) = _
+  rw [cxA_eq_cxAct, cxAct_band W (3*(I-1)+2) (3*I+2) v (by omega) (by omega),
+    relA_band W (3*I+2) _ (by omega)]
+  rfl
+
+theorem vMInt_band (W I v : Nat) (h : 3*I+5 ≤ W) :
+    vMInt I (writeBits (List.range W) v (fun _ => false))
+      = writeBits (List.range W) (vMIntNat I v) (fun _ => false) := by
+  show relA (3*I+2) (cxA (3*(I-1)+2) (3*I+2) (cxA (3*I+2) (3*(I+1))
+        (cxA (3*I+2) (3*(I+1)+1) _))) = _
+  rw [cxA_eq_cxAct, cxA_eq_cxAct, cxA_eq_cxAct,
+    cxAct_band W (3*I+2) (3*(I+1)+1) v (by omega) (by omega),
+    cxAct_band W (3*I+2) (3*(I+1)) _ (by omega) (by omega),
+    cxAct_band W (3*(I-1)+2) (3*I+2) _ (by omega) (by omega),
+    relA_band W (3*I+2) _ (by omega)]
+  rfl
+
+theorem vMFirst_band (W v : Nat) (h : 5 ≤ W) :
+    vMFirst (writeBits (List.range W) v (fun _ => false))
+      = writeBits (List.range W) (vMFirstNat v) (fun _ => false) := by
+  show relA 2 (cxA 2 3 (cxA 2 4 _)) = _
+  rw [cxA_eq_cxAct, cxA_eq_cxAct,
+    cxAct_band W 2 4 v (by omega) (by omega),
+    cxAct_band W 2 3 _ (by omega) (by omega),
+    relA_band W 2 _ (by omega)]
+  rfl
+
+theorem vRevSeg_band (W J : Nat) (h : 3*J+5 ≤ W) : ∀ (m v : Nat),
+    vRevSeg J m (writeBits (List.range W) v (fun _ => false))
+      = writeBits (List.range W) (vRevSegNat m J v) (fun _ => false) := by
+  intro m
+  induction m with
+  | zero => intro v; rfl
+  | succ m ih =>
+      intro v
+      show vMInt (J - m) (vRevSeg J m _) = _
+      rw [ih v, vMInt_band W (J - m) _ (by omega)]
+      rfl
+
+end FormalRV.QParamSpec.CorpusMeasAdder
+
+/-! ## P3 the release cell's channel, ONCE, in `bandMix` form -/
+
+namespace FormalRV.QParamSpec.CorpusMeasAdder
+
+open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Shor.Program.GateLang
+open FormalRV.Framework
+open FormalRV.QParamSpec.CorpusRail
+open FormalRV.QParamSpec.MeasAdder
+open Matrix
+open FormalRV.Framework.BaseCom
+
+theorem ma_release_chan (dim I CB : Nat) (hd : 3*I+2 < dim) (hsd : CB < dim)
+    (hne : CB ≠ 3*I+2) (h : BasisFn) (hh : h CB = false) :
+    c_eval (relCom dim (3*I) (3*I+1) (3*I+2) CB (-(Real.pi / (2:ℝ)^(0:Nat)))) (pureOf dim h)
+      = bandMix dim CB 1 (relA (3*I+2) h) := by
+  have hm := mxInto_chan_mixture dim (3*I+2) CB hd hsd (Ne.symm hne) (mlrFix dim I)
+    (fun z g => mlrFix_fixes dim I (by omega) z g) h hh
+  refine Eq.trans hm ?_
+  show _ = ((1:ℂ)/2) • (pureOf dim (relA (3*I+2) h)
+      + pureOf dim (update (relA (3*I+2) h) (CB+0) true))
+  rw [Nat.add_zero, smul_add]
+  exact add_comm _ _
+
+/-! ## P4 the BaseCom-level mixture ledger -/
+
+def MxLC (dim base k : Nat) (C : BaseCom dim) (F : BasisFn → BasisFn) : Prop :=
+  ∀ f : BasisFn, (∀ i, i < k → f (base + i) = false) →
+    c_eval C (pureOf dim f) = bandMix dim base k (F f)
+
+theorem MxLC_seq' {dim : Nat} (Bw base m k N : Nat) (A B : BaseCom dim)
+    (Fa Fb : BasisFn → BasisFn) (hBw : Bw ≤ base) (hN : m + k = N)
+    (ha : MxLC dim base m A Fa) (hb : MxLC dim (base+m) k B Fb)
+    (hFa : Frames Bw Fa) (hFb : Frames Bw Fb) :
+    MxLC dim base N (Com.useq A B) (fun f => Fb (Fa f)) := by
+  subst hN
+  intro f hf
+  show c_eval B (c_eval A (pureOf dim f)) = _
+  rw [ha f (fun i hi => hf i (by omega))]
+  exact MxL_push' Bw (base+m) k B Fb (fun h hh => hb h hh) hFb m base rfl hBw (Fa f)
+    (fun i hi => by
+      rw [Frames_fixes hFa f (base+m+i) (by omega),
+        show base+m+i = base+(m+i) from by omega]
+      exact hf (m+i) (by omega))
+
+theorem MxLC_pure_seq {dim : Nat} (Bw base m : Nat) (A B : BaseCom dim)
+    (Fa Fb : BasisFn → BasisFn) (hBw : Bw ≤ base)
+    (ha : ∀ f, c_eval A (pureOf dim f) = pureOf dim (Fa f))
+    (hb : MxLC dim base m B Fb) (hFa : Frames Bw Fa) :
+    MxLC dim base m (Com.useq A B) (fun f => Fb (Fa f)) := by
+  intro f hf
+  show c_eval B (c_eval A (pureOf dim f)) = _
+  rw [ha f]
+  exact hb (Fa f) (fun i hi => by
+    rw [Frames_fixes hFa f (base+i) (by omega)]; exact hf i hi)
+
+theorem MxLC_revLoop {dim : Nat} (cell : Nat → BaseCom dim) (cb J : Nat) (hcbn : 3*J+4 < cb)
+    (hcell : ∀ k, k < J → MxLC dim (cb+1+k) 1 (cell k) (vMInt (J-k))) :
+    ∀ m, m ≤ J → MxLC dim (cb+1) m
+        ((List.range m).foldl (fun acc k => Com.useq acc (cell k)) Com.cskip) (vRevSeg J m) := by
+  intro m
+  induction m with
+  | zero => intro _ f _; rfl
+  | succ m ih =>
+      intro hm
+      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
+      exact MxLC_seq' (dim := dim) cb (cb+1) m 1 (m+1) _ _ (vRevSeg J m) (vMInt (J-m))
+        (by omega) rfl (ih (by omega)) (hcell m (by omega))
+        (Frames_vRevSeg cb J (by omega) m) (Frames_vMInt cb (J-m) (by omega))
+
+end FormalRV.QParamSpec.CorpusMeasAdder
+
+/-! ## P5 the three CORPUS reverse cells, as `MxLC` entries -/
+
+namespace FormalRV.QParamSpec.CorpusMeasAdder
+
+open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Shor.Program.GateLang
+open FormalRV.Framework
+open FormalRV.Framework.BaseCom
+open FormalRV.QParamSpec.CorpusRail
+open FormalRV.QParamSpec.MeasAdder
+open Matrix
+
+noncomputable def maLastRevCom (dim I CB : Nat) : BaseCom dim :=
+  Com.useq (Com.embedU (BaseUCom.CNOT (3*(I-1)+2) (3*I+2)))
+    (relCom dim (3*I) (3*I+1) (3*I+2) CB (-(Real.pi / (2:ℝ)^(0:Nat))))
+
+noncomputable def maIntRevCom (dim I CB : Nat) : BaseCom dim :=
+  Com.useq (Com.embedU (BaseUCom.CNOT (3*I+2) (3*(I+1)+1)))
+    (Com.useq (Com.embedU (BaseUCom.CNOT (3*I+2) (3*(I+1))))
+      (Com.useq (Com.embedU (BaseUCom.CNOT (3*(I-1)+2) (3*I+2)))
+        (relCom dim (3*I) (3*I+1) (3*I+2) CB (-(Real.pi / (2:ℝ)^(0:Nat))))))
+
+noncomputable def maFirstRevCom (dim CB : Nat) : BaseCom dim :=
+  Com.useq (Com.embedU (BaseUCom.CNOT 2 4))
+    (Com.useq (Com.embedU (BaseUCom.CNOT 2 3))
+      (relCom dim 0 1 2 CB (-(Real.pi / (2:ℝ)^(0:Nat)))))
+
+/-- one `CX` relabels a basis state. -/
+theorem ma_cx_chan (dim a b : Nat) (ha : a < dim) (hb : b < dim) (hab : a ≠ b) (f : BasisFn) :
+    c_eval (Com.embedU (BaseUCom.CNOT a b) : BaseCom dim) (pureOf dim f)
+      = pureOf dim (cxA a b f) := by
+  show c_eval (Com.embedU (BaseUCom.CNOT a b)) (f_to_vec dim f * (f_to_vec dim f)ᴴ) = _
+  rw [c_eval_cx_basis dim a b ha hb hab f]
+  rfl
+
+theorem MxLC_maLastRev (dim I CB : Nat) (hI : 1 ≤ I) (hd : 3*I+2 < dim) (hsd : CB < dim)
+    (hcb : 3*I+2 < CB) :
+    MxLC dim CB 1 (maLastRevCom dim I CB) (vMLast I) :=
+  MxLC_pure_seq (dim := dim) CB CB 1 _ _
+    (cxA (3*(I-1)+2) (3*I+2)) (relA (3*I+2)) (le_refl CB)
+    (fun f => ma_cx_chan dim (3*(I-1)+2) (3*I+2) (by omega) (by omega) (by omega) f)
+    (fun h hh => ma_release_chan dim I CB hd hsd (by omega) h
+      (by have := hh 0 (by omega); simpa using this))
+    (Frames_cxA CB (3*(I-1)+2) (3*I+2) (by omega) (by omega))
+
+set_option maxHeartbeats 1000000 in
+theorem MxLC_maIntRev (dim I CB : Nat) (hI : 1 ≤ I) (hd : 3*I+4 < dim) (hsd : CB < dim)
+    (hcb : 3*I+4 < CB) :
+    MxLC dim CB 1 (maIntRevCom dim I CB) (vMInt I) := by
+  have h3 : MxLC dim CB 1
+      (Com.useq (Com.embedU (BaseUCom.CNOT (3*(I-1)+2) (3*I+2)))
+        (relCom dim (3*I) (3*I+1) (3*I+2) CB (-(Real.pi / (2:ℝ)^(0:Nat)))))
+      (fun f => relA (3*I+2) (cxA (3*(I-1)+2) (3*I+2) f)) :=
+    MxLC_pure_seq (dim := dim) CB CB 1
+      (Com.embedU (BaseUCom.CNOT (3*(I-1)+2) (3*I+2)))
+      (relCom dim (3*I) (3*I+1) (3*I+2) CB (-(Real.pi / (2:ℝ)^(0:Nat))))
+      (cxA (3*(I-1)+2) (3*I+2)) (relA (3*I+2)) (le_refl CB)
+      (fun f => ma_cx_chan dim (3*(I-1)+2) (3*I+2) (by omega) (by omega) (by omega) f)
+      (fun h hh => ma_release_chan dim I CB (by omega) hsd (by omega) h
+        (by have := hh 0 (by omega); simpa using this))
+      (Frames_cxA CB (3*(I-1)+2) (3*I+2) (by omega) (by omega))
+  have h2 : MxLC dim CB 1
+      (Com.useq (Com.embedU (BaseUCom.CNOT (3*I+2) (3*(I+1))))
+        (Com.useq (Com.embedU (BaseUCom.CNOT (3*(I-1)+2) (3*I+2)))
+          (relCom dim (3*I) (3*I+1) (3*I+2) CB (-(Real.pi / (2:ℝ)^(0:Nat))))))
+      (fun f => relA (3*I+2) (cxA (3*(I-1)+2) (3*I+2) (cxA (3*I+2) (3*(I+1)) f))) :=
+    MxLC_pure_seq (dim := dim) CB CB 1
+      (Com.embedU (BaseUCom.CNOT (3*I+2) (3*(I+1))))
+      (Com.useq (Com.embedU (BaseUCom.CNOT (3*(I-1)+2) (3*I+2)))
+        (relCom dim (3*I) (3*I+1) (3*I+2) CB (-(Real.pi / (2:ℝ)^(0:Nat)))))
+      (cxA (3*I+2) (3*(I+1)))
+      (fun f => relA (3*I+2) (cxA (3*(I-1)+2) (3*I+2) f)) (le_refl CB)
+      (fun f => ma_cx_chan dim (3*I+2) (3*(I+1)) (by omega) (by omega) (by omega) f)
+      h3 (Frames_cxA CB (3*I+2) (3*(I+1)) (by omega) (by omega))
+  exact MxLC_pure_seq (dim := dim) CB CB 1
+    (Com.embedU (BaseUCom.CNOT (3*I+2) (3*(I+1)+1)))
+    (Com.useq (Com.embedU (BaseUCom.CNOT (3*I+2) (3*(I+1))))
+      (Com.useq (Com.embedU (BaseUCom.CNOT (3*(I-1)+2) (3*I+2)))
+        (relCom dim (3*I) (3*I+1) (3*I+2) CB (-(Real.pi / (2:ℝ)^(0:Nat))))))
+    (cxA (3*I+2) (3*(I+1)+1))
+    (fun f => relA (3*I+2) (cxA (3*(I-1)+2) (3*I+2) (cxA (3*I+2) (3*(I+1)) f))) (le_refl CB)
+    (fun f => ma_cx_chan dim (3*I+2) (3*(I+1)+1) (by omega) (by omega) (by omega) f)
+    h2 (Frames_cxA CB (3*I+2) (3*(I+1)+1) (by omega) (by omega))
+
+set_option maxHeartbeats 1000000 in
+theorem MxLC_maFirstRev (dim CB : Nat) (hd : 4 < dim) (hsd : CB < dim) (hcb : 4 < CB) :
+    MxLC dim CB 1 (maFirstRevCom dim CB) vMFirst := by
+  have h2 : MxLC dim CB 1
+      (Com.useq (Com.embedU (BaseUCom.CNOT 2 3))
+        (relCom dim 0 1 2 CB (-(Real.pi / (2:ℝ)^(0:Nat)))))
+      (fun f => relA 2 (cxA 2 3 f)) :=
+    MxLC_pure_seq (dim := dim) CB CB 1
+      (Com.embedU (BaseUCom.CNOT 2 3))
+      (relCom dim 0 1 2 CB (-(Real.pi / (2:ℝ)^(0:Nat))))
+      (cxA 2 3) (relA 2) (le_refl CB)
+      (fun f => ma_cx_chan dim 2 3 (by omega) (by omega) (by omega) f)
+      (fun h hh => ma_release_chan dim 0 CB (by omega) hsd (by omega) h
+        (by have := hh 0 (by omega); simpa using this))
+      (Frames_cxA CB 2 3 (by omega) (by omega))
+  exact MxLC_pure_seq (dim := dim) CB CB 1
+    (Com.embedU (BaseUCom.CNOT 2 4))
+    (Com.useq (Com.embedU (BaseUCom.CNOT 2 3))
+      (relCom dim 0 1 2 CB (-(Real.pi / (2:ℝ)^(0:Nat)))))
+    (cxA 2 4) (fun f => relA 2 (cxA 2 3 f)) (le_refl CB)
+    (fun f => ma_cx_chan dim 2 4 (by omega) (by omega) (by omega) f)
+    h2 (Frames_cxA CB 2 4 (by omega) (by omega))
+
+end FormalRV.QParamSpec.CorpusMeasAdder
+
+/-! ## P6 the COMPOSITE lowering of `gidneyMeasReverse`, and its `MxLC` -/
+
+namespace FormalRV.QParamSpec.CorpusMeasAdder
+
+open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Shor.Program.GateLang
+open FormalRV.Framework
+open FormalRV.Framework.BaseCom
+open FormalRV.QParamSpec.CorpusRail
+open FormalRV.QParamSpec.MeasAdder
+open Matrix
+
+noncomputable def maLastRevComAt (dim off I CB : Nat) : BaseCom dim :=
+  Com.useq (Com.embedU (BaseUCom.CNOT (off+(3*(I-1)+2)) (off+(3*I+2))))
+    (relCom dim (off+(3*I)) (off+(3*I+1)) (off+(3*I+2)) CB (-(Real.pi / (2:ℝ)^(0:Nat))))
+
+noncomputable def maIntRevComAt (dim off I CB : Nat) : BaseCom dim :=
+  Com.useq (Com.embedU (BaseUCom.CNOT (off+(3*I+2)) (off+(3*(I+1)+1))))
+    (Com.useq (Com.embedU (BaseUCom.CNOT (off+(3*I+2)) (off+(3*(I+1)))))
+      (Com.useq (Com.embedU (BaseUCom.CNOT (off+(3*(I-1)+2)) (off+(3*I+2))))
+        (relCom dim (off+(3*I)) (off+(3*I+1)) (off+(3*I+2)) CB (-(Real.pi / (2:ℝ)^(0:Nat))))))
+
+noncomputable def maFirstRevComAt (dim off CB : Nat) : BaseCom dim :=
+  Com.useq (Com.embedU (BaseUCom.CNOT (off+2) (off+4)))
+    (Com.useq (Com.embedU (BaseUCom.CNOT (off+2) (off+3)))
+      (relCom dim (off+0) (off+1) (off+2) CB (-(Real.pi / (2:ℝ)^(0:Nat)))))
+
+theorem maLastRevComAt_zero (dim I CB : Nat) :
+    maLastRevComAt dim 0 I CB = maLastRevCom dim I CB := by
+  simp only [maLastRevComAt, maLastRevCom, Nat.zero_add]
+
+theorem maIntRevComAt_zero (dim I CB : Nat) :
+    maIntRevComAt dim 0 I CB = maIntRevCom dim I CB := by
+  simp only [maIntRevComAt, maIntRevCom, Nat.zero_add]
+
+theorem maFirstRevComAt_zero (dim CB : Nat) :
+    maFirstRevComAt dim 0 CB = maFirstRevCom dim CB := rfl
+
+/-- ★★★ the whole reverse sweep, lowered — a leaf, a `for` at a SYMBOLIC trip count, a leaf. -/
+theorem maRev_lower (dim off J CB : Nat) :
+    (FormalRV.QParam.elabAt maGadgets [] 20 [("n", J+2), ("cb", CB)]
+        (Circ.call "gidneyMeasReverse" [GExpr.var "n", GExpr.var "cb"] MapExpr.idM)).toBaseCom
+          [] dim [("n", J+2), ("cb", CB)] off
+      = some (Com.useq (maLastRevComAt dim off (J+1) CB)
+          (Com.useq ((List.range J).foldl
+              (fun acc k => Com.useq acc (maIntRevComAt dim off (J-k) (CB+1+k))) Com.cskip)
+            (maFirstRevComAt dim off (CB+J+1)))) := by
+  have hA : (FormalRV.QParam.elabAt maGadgets [] 18 [("n", J+2), ("cb", CB)]
+      (Circ.call "gidneyMeasLastRev"
+        [(GExpr.var "n").sub (GExpr.lit 1), GExpr.var "cb"]
+        (MapExpr.gen (GExpr.var "#i")))).toBaseCom [] dim [("n", J+2), ("cb", CB)] off
+      = some (maLastRevComAt dim off (J+1) CB) := rfl
+  have hC : (FormalRV.QParam.elabAt maGadgets [] 17 [("n", J+2), ("cb", CB)]
+      (Circ.call "gidneyMeasFirstRev"
+        [((GExpr.var "cb").add (GExpr.var "n")).sub (GExpr.lit 1)]
+        (MapExpr.gen (GExpr.var "#i")))).toBaseCom [] dim [("n", J+2), ("cb", CB)] off
+      = some (maFirstRevComAt dim off (CB+J+1)) := rfl
+  have hB : (FormalRV.QParam.unrollAsc
+        (fun k => FormalRV.QParam.elabAt maGadgets [] 16 (("k", 0+k) :: [("n", J+2), ("cb", CB)])
+          (Circ.call "gidneyMeasInteriorRev"
+            [((GExpr.var "n").sub (GExpr.lit 2)).sub (GExpr.var "k"),
+             ((GExpr.var "cb").add (GExpr.lit 1)).add (GExpr.var "k")]
+            (MapExpr.gen (GExpr.var "#i")))) J).toBaseCom [] dim [("n", J+2), ("cb", CB)] off
+      = some ((List.range J).foldl
+          (fun acc k => Com.useq acc (maIntRevComAt dim off (J-k) (CB+1+k))) Com.cskip) := by
+    refine toBaseCom_unrollAsc [] dim [("n", J+2), ("cb", CB)] off _ _ ?_ J
+    intro k
+    rw [Nat.zero_add]
+    rfl
+  show (match (FormalRV.QParam.elabAt maGadgets [] 18 [("n", J+2), ("cb", CB)]
+                 (Circ.call "gidneyMeasLastRev"
+                   [(GExpr.var "n").sub (GExpr.lit 1), GExpr.var "cb"]
+                   (MapExpr.gen (GExpr.var "#i")))).toBaseCom [] dim [("n", J+2), ("cb", CB)] off,
+              (match (FormalRV.QParam.unrollAsc
+                        (fun k => FormalRV.QParam.elabAt maGadgets [] 16
+                          (("k", 0+k) :: [("n", J+2), ("cb", CB)])
+                          (Circ.call "gidneyMeasInteriorRev"
+                            [((GExpr.var "n").sub (GExpr.lit 2)).sub (GExpr.var "k"),
+                             ((GExpr.var "cb").add (GExpr.lit 1)).add (GExpr.var "k")]
+                            (MapExpr.gen (GExpr.var "#i")))) J).toBaseCom
+                        [] dim [("n", J+2), ("cb", CB)] off,
+                     (FormalRV.QParam.elabAt maGadgets [] 17 [("n", J+2), ("cb", CB)]
+                       (Circ.call "gidneyMeasFirstRev"
+                         [((GExpr.var "cb").add (GExpr.var "n")).sub (GExpr.lit 1)]
+                         (MapExpr.gen (GExpr.var "#i")))).toBaseCom
+                         [] dim [("n", J+2), ("cb", CB)] off with
+               | some p, some q => some (Com.useq p q)
+               | _, _ => none) with
+        | some p, some q => some (Com.useq p q)
+        | _, _ => none) = _
+  rw [hA, hB, hC]
+
+end FormalRV.QParamSpec.CorpusMeasAdder
+
+/-! ## P7 the reverse sweep's MIXTURE, composed -/
+
+namespace FormalRV.QParamSpec.CorpusMeasAdder
+
+open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Shor.Program.GateLang
+open FormalRV.Framework
+open FormalRV.Framework.BaseCom
+open FormalRV.QParamSpec.CorpusRail
+open FormalRV.QParamSpec.MeasAdder
+open Matrix
+
+noncomputable def maRevCom (dim J CB : Nat) : BaseCom dim :=
+  Com.useq (maLastRevComAt dim 0 (J+1) CB)
+    (Com.useq ((List.range J).foldl
+        (fun acc k => Com.useq acc (maIntRevComAt dim 0 (J-k) (CB+1+k))) Com.cskip)
+      (maFirstRevComAt dim 0 (CB+J+1)))
+
+theorem maRev_lower_zero (dim J CB : Nat) :
+    (FormalRV.QParam.elabAt maGadgets [] 20 [("n", J+2), ("cb", CB)]
+        (Circ.call "gidneyMeasReverse" [GExpr.var "n", GExpr.var "cb"] MapExpr.idM)).toBaseCom
+          [] dim [("n", J+2), ("cb", CB)] 0
+      = some (maRevCom dim J CB) :=
+  maRev_lower dim 0 J CB
+
+theorem maRevCom_eq (dim J CB : Nat) :
+    maRevCom dim J CB
+      = Com.useq (maLastRevCom dim (J+1) CB)
+          (Com.useq ((List.range J).foldl
+              (fun acc k => Com.useq acc (maIntRevCom dim (J-k) (CB+1+k))) Com.cskip)
+            (maFirstRevCom dim (CB+J+1))) := by
+  simp only [maRevCom, maLastRevComAt_zero, maIntRevComAt_zero, maFirstRevComAt_zero]
+
+set_option maxHeartbeats 1000000 in
+theorem MxLC_maRev (dim J CB : Nat) (hdim : 3*J+6 ≤ dim) (hcbn : 3*J+6 ≤ CB)
+    (hcbd : CB + (J+2) ≤ dim) :
+    MxLC dim CB (J+2) (maRevCom dim J CB) (vRev J) := by
+  rw [maRevCom_eq]
+  have hloop : MxLC dim (CB+1) J
+      ((List.range J).foldl
+        (fun acc k => Com.useq acc (maIntRevCom dim (J-k) (CB+1+k))) Com.cskip)
+      (vRevSeg J J) :=
+    MxLC_revLoop (dim := dim) (fun k => maIntRevCom dim (J-k) (CB+1+k)) CB J (by omega)
+      (fun k hk => MxLC_maIntRev dim (J-k) (CB+1+k) (by omega) (by omega) (by omega) (by omega))
+      J (le_refl J)
+  have hfr : MxLC dim (CB+1+J) 1 (maFirstRevCom dim (CB+J+1)) vMFirst := by
+    rw [show CB+J+1 = CB+1+J from by omega]
+    exact MxLC_maFirstRev dim (CB+1+J) (by omega) (by omega) (by omega)
+  have htail : MxLC dim (CB+1) (J+1)
+      (Com.useq ((List.range J).foldl
+          (fun acc k => Com.useq acc (maIntRevCom dim (J-k) (CB+1+k))) Com.cskip)
+        (maFirstRevCom dim (CB+J+1)))
+      (fun f => vMFirst (vRevSeg J J f)) :=
+    MxLC_seq' (dim := dim) CB (CB+1) J 1 (J+1) _ _ (vRevSeg J J) vMFirst
+      (by omega) rfl hloop hfr
+      (Frames_vRevSeg CB J (by omega) J) (Frames_vMFirst CB (by omega))
+  exact MxLC_seq' (dim := dim) CB CB 1 (J+1) (J+2) _ _
+    (vMLast (J+1)) (fun f => vMFirst (vRevSeg J J f)) (le_refl CB) (by omega)
+    (MxLC_maLastRev dim (J+1) CB (by omega) (by omega) (by omega) (by omega))
+    htail
+    (Frames_vMLast CB (J+1) (by omega))
+    (Frames_comp CB (vRevSeg J J) vMFirst
+      (Frames_vRevSeg CB J (by omega) J) (Frames_vMFirst CB (by omega)))
+
+end FormalRV.QParamSpec.CorpusMeasAdder
+
+/-! ## P8 ROW (a) — `gidneyMeasReverse` -/
+
+namespace FormalRV.QParamSpec.CorpusMeasAdder
+
+open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Shor.Program.GateLang
+open FormalRV.Framework
+open FormalRV.Framework.BaseCom
+open FormalRV.QParamSpec.CorpusRail
+open FormalRV.QParamSpec.MeasAdder
+open Matrix
+
+theorem gidneyMeasReverse_binders : maGidneyMeasReverseReq.binders
+    = [("x", some (SExpr.pow (.lit 2) (SExpr.mul (.lit 3) (.var "n"))))] := rfl
+
+theorem gidneyMeasReverse_assumes : maGidneyMeasReverseReq.assumes
+    = some { ket := .w (.ketE (.var "x")
+        (.range .q (.lit 0) (SExpr.mul (.lit 3) (.var "n")))) } := rfl
+
+theorem gidneyMeasReverse_ensures : maGidneyMeasReverseReq.ensures
+    = some { ket := .w (.ketE
+        (.app "vMFirst"
+          [.app "vRevSeg"
+            [SExpr.sub (.var "n") (.lit 2), SExpr.sub (.var "n") (.lit 2),
+             .app "vMLast" [SExpr.sub (.var "n") (.lit 1), .var "x"]]])
+        (.range .q (.lit 0) (SExpr.mul (.lit 3) (.var "n")))) } := rfl
+
+set_option maxHeartbeats 2000000 in
+theorem gidneyMeasReverse_correct (F : Nat) (c : Ctx) (dim J CB : Nat)
+    (hNc : c.lookupVar "n" = ((J+2 : Nat) : ℂ))
+    (hdim : 3*J+6 ≤ dim) (hcbn : 3*J+6 ≤ CB) (hcbd : CB + (J+2) ≤ dim) :
+    specTriple maGidneyMeasReverseReq maDefs (F + 2*J + 10) c dim (maRevCom dim J CB) := by
+  refine specTriple_of_basis_mixture maGidneyMeasReverseReq maDefs (F + 2*J + 10) c dim _ _ _
+    gidneyMeasReverse_assumes gidneyMeasReverse_ensures rfl ?_
+  rw [gidneyMeasReverse_binders]
+  intro jx _hjx
+  set cc := c.withVar "x" ((jx : Nat) : ℂ) with hcc
+  have hln : cc.lookupVar "n" = ((J+2 : Nat) : ℂ) := by
+    rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hNc
+  have hlx : cc.lookupVar "x" = ((jx : Nat) : ℂ) := by rw [hcc]; rfl
+  have hvn : ∀ f, SExpr.evalF maDefs f cc (SExpr.var "n") = ((J+2 : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ hln
+  have hvx : ∀ f, SExpr.evalF maDefs f cc (SExpr.var "x") = ((jx : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ hlx
+  have hW : ∀ f, SExpr.evalF maDefs f cc (SExpr.mul (.lit 3) (.var "n"))
+      = ((3*(J+2) : Nat) : ℂ) :=
+    fun f => valN_mul _ _ _ _ _ 3 (J+2) (valN_lit _ _ _ _) (hvn f)
+  have hn1 : ∀ f, SExpr.evalF maDefs f cc (SExpr.sub (.var "n") (.lit 1))
+      = ((J+1 : Nat) : ℂ) := by
+    intro f
+    have h := valN_sub maDefs f cc _ _ (J+2) 1 (hvn f) (valN_lit _ _ _ _) (by omega)
+    simpa using h
+  have hn2 : ∀ f, SExpr.evalF maDefs f cc (SExpr.sub (.var "n") (.lit 2))
+      = ((J : Nat) : ℂ) := by
+    intro f
+    have h := valN_sub maDefs f cc _ _ (J+2) 2 (hvn f) (valN_lit _ _ _ _) (by omega)
+    simpa using h
+  -- the `ensures` VALUE, three `define` levels deep
+  have hlast : SExpr.evalF maDefs (F+2*J+8) cc
+      (SExpr.app "vMLast" [SExpr.sub (.var "n") (.lit 1), .var "x"])
+      = ((vMLastNat (J+1) jx : Nat) : ℂ) := by
+    have e : F+2*J+8 = (F+2*J+2) + 6 := by omega
+    rw [e]
+    exact ma_vMLast_value (F+2*J+2) cc _ _ (J+1) jx (hn1 _) (hvx _) (by omega)
+  have hseg : SExpr.evalF maDefs (F+2*J+9) cc
+      (SExpr.app "vRevSeg" [SExpr.sub (.var "n") (.lit 2), SExpr.sub (.var "n") (.lit 2),
+        SExpr.app "vMLast" [SExpr.sub (.var "n") (.lit 1), .var "x"]])
+      = ((vRevSegNat J J (vMLastNat (J+1) jx) : Nat) : ℂ) :=
+    ma_vRevSeg_value J (vMLastNat (J+1) jx) J F cc _ _ _ (le_refl J) hn2 hn2 hlast
+  have hvalue : SExpr.evalF maDefs (F+2*J+10) cc
+      (SExpr.app "vMFirst"
+        [SExpr.app "vRevSeg" [SExpr.sub (.var "n") (.lit 2), SExpr.sub (.var "n") (.lit 2),
+          SExpr.app "vMLast" [SExpr.sub (.var "n") (.lit 1), .var "x"]]])
+      = ((vMFirstNat (vRevSegNat J J (vMLastNat (J+1) jx)) : Nat) : ℂ) := by
+    have e : F+2*J+10 = (F+2*J+3) + 7 := by omega
+    rw [e]
+    refine ma_vMFirst_value (F+2*J+3) cc _ _ ?_
+    have e2 : F+2*J+3+6 = F+2*J+9 := by omega
+    rw [e2]; exact hseg
+  -- the input band write, and the composite action ON it
+  have hbasis : basisOf maDefs (F+2*J+10) cc
+      (Writer.ketE (SExpr.var "x")
+        (Band.range Space.q (SExpr.lit 0) (SExpr.mul (.lit 3) (.var "n"))))
+      (fun _ => false) = writeBits (List.range (3*(J+2))) jx (fun _ => false) := by
+    simp only [basisOf, wires_range_zero maDefs (F+2*J+10) cc _ (3*(J+2)) (hW _),
+      valN_toN (hvx _)]
+  have hband : vRev J (writeBits (List.range (3*(J+2))) jx (fun _ => false))
+      = writeBits (List.range (3*(J+2)))
+          (vMFirstNat (vRevSegNat J J (vMLastNat (J+1) jx))) (fun _ => false) := by
+    show vMFirst (vRevSeg J J (vMLast (J+1) _)) = _
+    rw [vMLast_band (3*(J+2)) (J+1) jx (by omega),
+      vRevSeg_band (3*(J+2)) J (by omega) J _,
+      vMFirst_band (3*(J+2)) _ (by omega)]
+  refine ⟨bandMix dim CB (J+2) (vRev J (writeBits (List.range (3*(J+2))) jx (fun _ => false))),
+    bandMix_conjT dim CB (J+2) _, ?_, ?_⟩
+  · refine bandMix_support dim CB _ (J+2) _ ?_
+    intro h hh
+    refine writer_proj_support maDefs (F+2*J+10) cc dim _ rfl h ?_
+    intro p hp
+    obtain ⟨hlt, hval⟩ := writerCells_range_mem maDefs (F+2*J+10) cc _ _ (3*(J+2))
+      (vMFirstNat (vRevSegNat J J (vMLastNat (J+1) jx))) (hW _) hvalue p hp
+    refine ⟨by omega, ?_⟩
+    rw [hh p.1 (by omega), hband, writeBits_range, if_pos hlt]
+    exact hval.symm
+  · rw [hbasis]
+    exact MxLC_maRev dim J CB (by omega) (by omega) (by omega) _
+      (fun i hi => by rw [writeBits_range, if_neg (by omega)])
+
+/-- ★★★★★★ **THE TWO HALVES MEET** — the circuit is the CORPUS's own lowering. -/
+theorem gidneyMeasReverse_meets_its_spec (F : Nat) (c : Ctx) (dim J CB : Nat)
+    (hNc : c.lookupVar "n" = ((J+2 : Nat) : ℂ))
+    (hdim : 3*J+6 ≤ dim) (hcbn : 3*J+6 ≤ CB) (hcbd : CB + (J+2) ≤ dim)
+    (C : BaseCom dim)
+    (hC : (FormalRV.QParam.elabAt maGadgets [] 20 [("n", J+2), ("cb", CB)]
+            (Circ.call "gidneyMeasReverse" [GExpr.var "n", GExpr.var "cb"] MapExpr.idM)).toBaseCom
+              [] dim [("n", J+2), ("cb", CB)] 0 = some C) :
+    specTriple maGidneyMeasReverseReq maDefs (F + 2*J + 10) c dim C := by
+  rw [maRev_lower_zero] at hC
+  cases hC
+  exact gidneyMeasReverse_correct F c dim J CB hNc hdim hcbn hcbd
+
+/-- ⚠⚠ **ANTI-VACUITY.**  `2 ≤ n`, `3*n ≤ dim`, `cb + n ≤ dim`, `3*n ≤ cb` and `hC` are ALL
+    discharged together at the SMALLEST point the `requires` admits — `n = 2`, `cb = 6`,
+    `dim = 8` — and `hC` is SUPPLIED by the corpus's own lowering, not assumed. -/
+theorem gidneyMeasReverse_row_is_satisfiable (F : Nat) :
+    ∃ C : BaseCom 8,
+      (FormalRV.QParam.elabAt maGadgets [] 20 [("n", 0+2), ("cb", 6)]
+          (Circ.call "gidneyMeasReverse" [GExpr.var "n", GExpr.var "cb"] MapExpr.idM)).toBaseCom
+            [] 8 [("n", 0+2), ("cb", 6)] 0 = some C
+      ∧ specTriple maGidneyMeasReverseReq maDefs (F + 2*0 + 10)
+          { vars := [("n", ((2 : Nat) : ℂ))] } 8 C :=
+  ⟨_, maRev_lower_zero 8 0 6,
+    gidneyMeasReverse_meets_its_spec F { vars := [("n", ((2 : Nat) : ℂ))] } 8 0 6
+      rfl (by omega) (by omega) (by omega) _ (maRev_lower_zero 8 0 6)⟩
+
+/-- ⚠⚠ …AND THE WITNESS POINT IS ADMITTED BY THE PARSED `requires` ITSELF. -/
+theorem gidneyMeasReverse_requires_is_satisfiable (F : Nat) :
+    maGidneyMeasReverseReq.pre maDefs (F + 2*0 + 10)
+      { vars := [("dim", ((8:Nat) : ℂ)), ("n", ((2:Nat) : ℂ)), ("cb", ((6:Nat) : ℂ))] } := by
+  intro j _hj
+  refine ⟨?_, ?_, ?_, ?_⟩ <;>
+    simp [SProp'.holds, CmpOp.rel, SExpr.evalF, Ctx.lookupVar, Ctx.withVar, toI] <;>
+    norm_num
+
+#print axioms gidneyMeasReverse_correct
+#print axioms gidneyMeasReverse_meets_its_spec
+#print axioms gidneyMeasReverse_row_is_satisfiable
+
+end FormalRV.QParamSpec.CorpusMeasAdder
+
+/-! ## P9 `vAll` AS A VALUE — the last `define` with no `*Nat` companion -/
+
+namespace FormalRV.QParamSpec.CorpusMeasAdder
+
+open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Shor.Program.GateLang
+open FormalRV.Framework
+open FormalRV.Framework.BaseCom
+open FormalRV.QParamSpec.CorpusRail
+open FormalRV.QParamSpec.MeasAdder
+open Matrix
+
+/-- ⚠⚠ **`ma_vCas_value` IS UNUSABLE INSIDE `vAll`** — its `Xe` hypothesis is `∀ f`, and
+    `SExpr.evalF`'s zero-fuel arm sends every `.app` to `0`, so `∀ f` FORCES `x = 0` the moment
+    `Xe` is an application.  `vAll` puts `vLast[j+1, vFwd[j,x]]` in exactly that slot.  This is the
+    SINGLE-FUEL restatement, at the one fuel the proof actually consumes. -/
+theorem ma_vCas_value1 (x : Nat) :
+    ∀ (m F : Nat) (c : Ctx) (Me Xe : SExpr),
+      (∀ f, SExpr.evalF maDefs f c Me = (m : ℂ)) →
+      SExpr.evalF maDefs (F + 2*m + 4) c Xe = (x : ℂ) →
+      SExpr.evalF maDefs (F + (2*m+5)) c (SExpr.app "vCas" [Me, Xe])
+        = ((vCasNat m x : Nat) : ℂ) := by
+  intro m
+  induction m with
+  | zero =>
+      intro F c Me Xe hM hX
+      have hf : F + (2*0+5) = (F+4) + 1 := by omega
+      have hX2 : SExpr.evalF maDefs (F+4) c Xe = (x : ℂ) := by
+        have e : F + 2*0 + 4 = F + 4 := by omega
+        rwa [e] at hX
+      rw [hf, ma_vCas_unfold (F+4) c Me Xe, hM (F+4), hX2]
+      set c2 : Ctx := { c with vars := [("m", ((0:Nat):ℂ)), ("x", ((x:Nat):ℂ))] ++ c.vars } with hc2
+      refine valN_iteCmp_eq maDefs (F+4) c2 _ _ _ _ 0 0 (vCasNat 0 x)
+        (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _) ?_ ?_
+      · intro _; exact valN_var _ _ _ _ _ rfl
+      · intro hne; exact absurd rfl hne
+  | succ M ih =>
+      intro F c Me Xe hM hX
+      have hf : F + (2*(M+1)+5) = (F + (2*M+6)) + 1 := by omega
+      have hX2 : SExpr.evalF maDefs (F + (2*M+6)) c Xe = (x : ℂ) := by
+        have e : F + 2*(M+1) + 4 = F + (2*M+6) := by omega
+        rwa [e] at hX
+      rw [hf, ma_vCas_unfold (F + (2*M+6)) c Me Xe, hM (F + (2*M+6)), hX2]
+      set c2 : Ctx := { c with vars := [("m", ((M+1:Nat):ℂ)), ("x", ((x:Nat):ℂ))] ++ c.vars }
+        with hc2
+      have hvm : ∀ f, SExpr.evalF maDefs f c2 (SExpr.var "m") = ((M+1:Nat):ℂ) :=
+        fun f => valN_var _ _ _ _ _ rfl
+      have hvx : ∀ f, SExpr.evalF maDefs f c2 (SExpr.var "x") = ((x:Nat):ℂ) :=
+        fun f => valN_var _ _ _ _ _ rfl
+      have hpred : ∀ f, SExpr.evalF maDefs f c2 (SExpr.sub (.var "m") (.lit 1)) = ((M:Nat):ℂ) := by
+        intro f
+        have h := valN_sub maDefs f c2 (.var "m") (.lit 1) (M+1) 1 (hvm f)
+          (valN_lit _ _ _ _) (by omega)
+        simpa using h
+      have hu : ∀ f, SExpr.evalF maDefs f c2
+          (SExpr.mul (.lit 3) (SExpr.sub (.var "m") (.lit 1))) = ((3*M:Nat):ℂ) :=
+        fun f => valN_mul _ _ _ _ _ 3 M (valN_lit _ _ _ _) (hpred f)
+      have hw : ∀ f, SExpr.evalF maDefs f c2
+          (SExpr.add (SExpr.mul (.lit 3) (SExpr.sub (.var "m") (.lit 1))) (.lit 1))
+          = ((3*M+1:Nat):ℂ) :=
+        fun f => valN_add _ _ _ _ _ (3*M) 1 (hu f) (valN_lit _ _ _ _)
+      have hrec : SExpr.evalF maDefs ((F + (2*M+2)) + 3) c2
+          (SExpr.app "vCas" [SExpr.sub (.var "m") (.lit 1), .var "x"])
+          = ((vCasNat M x : Nat) : ℂ) := by
+        have e : (F + (2*M+2)) + 3 = F + (2*M+5) := by omega
+        rw [e]
+        exact ih F c2 _ _ hpred (hvx _)
+      have hstep : SExpr.evalF maDefs (F + (2*M+6)) c2
+          (SExpr.app "cxV"
+            [SExpr.mul (.lit 3) (SExpr.sub (.var "m") (.lit 1)),
+             SExpr.add (SExpr.mul (.lit 3) (SExpr.sub (.var "m") (.lit 1))) (.lit 1),
+             SExpr.app "vCas" [SExpr.sub (.var "m") (.lit 1), .var "x"]])
+          = ((cxNat (3*M) (3*M+1) (vCasNat M x) : Nat) : ℂ) := by
+        have e : F + (2*M+6) = (F + (2*M+2)) + 4 := by omega
+        rw [e]
+        exact ma_cxV_value (F + (2*M+2)) c2 _ _ _ (3*M) (3*M+1) (vCasNat M x)
+          (hu _) (hw _) hrec
+      refine valN_iteCmp_eq maDefs (F + (2*M+6)) c2 _ _ _ _ (M+1) 0 (vCasNat (M+1) x)
+        (hvm _) (valN_lit _ _ _ _) ?_ ?_
+      · intro hc0; exact absurd hc0 (by omega)
+      · intro _; exact hstep
+
+/-- the Nat reading of the file's `vAll`. -/
+def vAllNat (J x : Nat) : Nat :=
+  vMFirstNat (vRevSegNat J J (vMLastNat (J+1) (vCasNat (J+2) (vLastNat (J+1) (vFwdNat J x)))))
+
+abbrev vAllBody : SExpr :=
+  SExpr.app "vMFirst"
+    [SExpr.app "vRevSeg"
+      [.var "j", .var "j",
+       SExpr.app "vMLast"
+         [SExpr.add (.var "j") (.lit 1),
+          SExpr.app "vCas"
+            [SExpr.add (.var "j") (.lit 2),
+             SExpr.app "vLast"
+               [SExpr.add (.var "j") (.lit 1),
+                SExpr.app "vFwd" [.var "j", .var "x"]]]]]]
+
+theorem vAll_lookup : maDefs.find? (fun p => p.1 == "vAll")
+    = some ("vAll", { params := ["j","x"], body := vAllBody }) := rfl
+
+theorem ma_vAll_unfold (F : Nat) (c : Ctx) (Je Xe : SExpr) :
+    SExpr.evalF maDefs (F+1) c (SExpr.app "vAll" [Je, Xe])
+      = SExpr.evalF maDefs F
+          { c with vars := [("j", SExpr.evalF maDefs F c Je),
+                            ("x", SExpr.evalF maDefs F c Xe)] ++ c.vars }
+          vAllBody := by
+  conv_lhs => rw [SExpr.evalF]
+  rw [vAll_lookup]
+  rfl
+
+set_option maxHeartbeats 1000000 in
+theorem ma_vAll_value (F : Nat) (c : Ctx) (Je Xe : SExpr) (J x : Nat)
+    (hJ : SExpr.evalF maDefs (F + 2*J + 13) c Je = (J : ℂ))
+    (hx : SExpr.evalF maDefs (F + 2*J + 13) c Xe = (x : ℂ)) :
+    SExpr.evalF maDefs (F + 2*J + 14) c (SExpr.app "vAll" [Je, Xe])
+      = ((vAllNat J x : Nat) : ℂ) := by
+  have e : F + 2*J + 14 = (F + 2*J + 13) + 1 := by omega
+  rw [e, ma_vAll_unfold (F + 2*J + 13) c Je Xe, hJ, hx]
+  set c2 : Ctx := { c with vars := [("j", (J:ℂ)), ("x", (x:ℂ))] ++ c.vars } with hc2
+  have hvj : ∀ f, SExpr.evalF maDefs f c2 (SExpr.var "j") = (J : ℂ) :=
+    fun f => valN_var _ _ _ _ _ rfl
+  have hvx : ∀ f, SExpr.evalF maDefs f c2 (SExpr.var "x") = (x : ℂ) :=
+    fun f => valN_var _ _ _ _ _ rfl
+  have hj1 : ∀ f, SExpr.evalF maDefs f c2 (SExpr.add (.var "j") (.lit 1)) = ((J+1 : Nat) : ℂ) :=
+    fun f => valN_add _ _ _ _ _ J 1 (hvj f) (valN_lit _ _ _ _)
+  have hj2 : ∀ f, SExpr.evalF maDefs f c2 (SExpr.add (.var "j") (.lit 2)) = ((J+2 : Nat) : ℂ) :=
+    fun f => valN_add _ _ _ _ _ J 2 (hvj f) (valN_lit _ _ _ _)
+  have hfwd : SExpr.evalF maDefs (F + 2*J + 8) c2 (SExpr.app "vFwd" [.var "j", .var "x"])
+      = ((vFwdNat J x : Nat) : ℂ) := by
+    have e1 : F + 2*J + 8 = F + (2*J+8) := by omega
+    rw [e1]
+    exact ma_vFwd_value x J F c2 _ _ hvj hvx
+  have hlast : SExpr.evalF maDefs (F + 2*J + 9) c2
+      (SExpr.app "vLast" [SExpr.add (.var "j") (.lit 1),
+        SExpr.app "vFwd" [.var "j", .var "x"]])
+      = ((vLastNat (J+1) (vFwdNat J x) : Nat) : ℂ) := by
+    have e1 : F + 2*J + 9 = (F + 2*J + 3) + 6 := by omega
+    rw [e1]
+    refine ma_vLast_value (F + 2*J + 3) c2 _ _ (J+1) (vFwdNat J x) ?_ ?_ (by omega)
+    · have e2 : F + 2*J + 3 + 5 = F + 2*J + 8 := by omega
+      rw [e2]; exact hj1 _
+    · have e2 : F + 2*J + 3 + 5 = F + 2*J + 8 := by omega
+      rw [e2]; exact hfwd
+  have hcas : SExpr.evalF maDefs (F + 2*J + 10) c2
+      (SExpr.app "vCas" [SExpr.add (.var "j") (.lit 2),
+        SExpr.app "vLast" [SExpr.add (.var "j") (.lit 1),
+          SExpr.app "vFwd" [.var "j", .var "x"]]])
+      = ((vCasNat (J+2) (vLastNat (J+1) (vFwdNat J x)) : Nat) : ℂ) := by
+    have e1 : F + 2*J + 10 = (F+1) + (2*(J+2)+5) := by omega
+    rw [e1]
+    refine ma_vCas_value1 (vLastNat (J+1) (vFwdNat J x)) (J+2) (F+1) c2 _ _ hj2 ?_
+    have e2 : F + 1 + 2*(J+2) + 4 = F + 2*J + 9 := by omega
+    rw [e2]; exact hlast
+  have hmlast : SExpr.evalF maDefs (F + 2*J + 11) c2
+      (SExpr.app "vMLast" [SExpr.add (.var "j") (.lit 1),
+        SExpr.app "vCas" [SExpr.add (.var "j") (.lit 2),
+          SExpr.app "vLast" [SExpr.add (.var "j") (.lit 1),
+            SExpr.app "vFwd" [.var "j", .var "x"]]]])
+      = ((vMLastNat (J+1) (vCasNat (J+2) (vLastNat (J+1) (vFwdNat J x))) : Nat) : ℂ) := by
+    have e1 : F + 2*J + 11 = (F + 2*J + 5) + 6 := by omega
+    rw [e1]
+    refine ma_vMLast_value (F + 2*J + 5) c2 _ _ (J+1)
+      (vCasNat (J+2) (vLastNat (J+1) (vFwdNat J x))) ?_ ?_ (by omega)
+    · have e2 : F + 2*J + 5 + 5 = F + 2*J + 10 := by omega
+      rw [e2]; exact hj1 _
+    · have e2 : F + 2*J + 5 + 5 = F + 2*J + 10 := by omega
+      rw [e2]; exact hcas
+  have hseg : SExpr.evalF maDefs (F + 2*J + 12) c2
+      (SExpr.app "vRevSeg" [.var "j", .var "j",
+        SExpr.app "vMLast" [SExpr.add (.var "j") (.lit 1),
+          SExpr.app "vCas" [SExpr.add (.var "j") (.lit 2),
+            SExpr.app "vLast" [SExpr.add (.var "j") (.lit 1),
+              SExpr.app "vFwd" [.var "j", .var "x"]]]]])
+      = ((vRevSegNat J J (vMLastNat (J+1)
+            (vCasNat (J+2) (vLastNat (J+1) (vFwdNat J x)))) : Nat) : ℂ) := by
+    have e1 : F + 2*J + 12 = (F+3) + 2*J + 9 := by omega
+    rw [e1]
+    refine ma_vRevSeg_value J _ J (F+3) c2 _ _ _ (le_refl J) hvj hvj ?_
+    have e2 : F + 3 + 2*J + 8 = F + 2*J + 11 := by omega
+    rw [e2]; exact hmlast
+  have e1 : F + 2*J + 13 = (F + 2*J + 6) + 7 := by omega
+  rw [e1]
+  refine ma_vMFirst_value (F + 2*J + 6) c2 _ _ ?_
+  have e2 : F + 2*J + 6 + 6 = F + 2*J + 12 := by omega
+  rw [e2]; exact hseg
+
+end FormalRV.QParamSpec.CorpusMeasAdder
+
+/-! ## P10 the COMPOSITE lowering of `gidneyAddMeasured` -/
+
+namespace FormalRV.QParamSpec.CorpusMeasAdder
+
+open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Shor.Program.GateLang
+open FormalRV.Framework
+open FormalRV.Framework.BaseCom
+open FormalRV.QParamSpec.CorpusRail
+open FormalRV.QParamSpec.MeasAdder
+open Matrix
+
+noncomputable def maFwdCom (dim off J : Nat) : BaseCom dim :=
+  Com.useq ((List.range (J+1)).foldl (fun acc k => Com.useq acc (fpCell dim off k)) Com.cskip)
+    (glCell dim off (J+1))
+
+noncomputable def maCasCom (dim off N : Nat) : BaseCom dim :=
+  (List.range N).foldl
+    (fun acc k => Com.useq acc (Com.embedU (BaseUCom.CNOT (off+3*k) (off+(3*k+1))))) Com.cskip
+
+noncomputable def maRevComAt (dim off J CB : Nat) : BaseCom dim :=
+  Com.useq (maLastRevComAt dim off (J+1) CB)
+    (Com.useq ((List.range J).foldl
+        (fun acc k => Com.useq acc (maIntRevComAt dim off (J-k) (CB+1+k))) Com.cskip)
+      (maFirstRevComAt dim off (CB+J+1)))
+
+/-- the reverse sweep again, at the fuel and argument spelling the COMPOSITE supplies. -/
+theorem maRev_lower21 (dim off J CB : Nat) (eenv : VarEnv) :
+    (FormalRV.QParam.elabAt maGadgets [] 21 eenv
+        (Circ.call "gidneyMeasReverse" [GExpr.lit (J+2), GExpr.lit CB] MapExpr.idM)).toBaseCom
+          [] dim eenv off
+      = some (maRevComAt dim off J CB) := by
+  have hA : (FormalRV.QParam.elabAt maGadgets [] 19 eenv
+      (Circ.call "gidneyMeasLastRev"
+        [GExpr.lit (J+1), GExpr.lit CB] MapExpr.idM)).toBaseCom
+        [] dim eenv off
+      = some (maLastRevComAt dim off (J+1) CB) := rfl
+  have hC : (FormalRV.QParam.elabAt maGadgets [] 18 eenv
+      (Circ.call "gidneyMeasFirstRev" [GExpr.lit (CB+J+1)] MapExpr.idM)).toBaseCom
+        [] dim eenv off
+      = some (maFirstRevComAt dim off (CB+J+1)) := rfl
+  have hB : (FormalRV.QParam.unrollAsc
+        (fun k => FormalRV.QParam.elabAt maGadgets [] 17 (("k", 0+k) :: eenv)
+          (Circ.call "gidneyMeasInteriorRev"
+            [((GExpr.lit (J+2)).sub (GExpr.lit 2)).sub (GExpr.var "k"),
+             ((GExpr.lit CB).add (GExpr.lit 1)).add (GExpr.var "k")]
+            MapExpr.idM)) J).toBaseCom [] dim eenv off
+      = some ((List.range J).foldl
+          (fun acc k => Com.useq acc (maIntRevComAt dim off (J-k) (CB+1+k))) Com.cskip) := by
+    refine toBaseCom_unrollAsc [] dim eenv off _ _ ?_ J
+    intro k
+    rw [Nat.zero_add]
+    rfl
+  show (match (FormalRV.QParam.elabAt maGadgets [] 19 eenv
+                 (Circ.call "gidneyMeasLastRev"
+                   [GExpr.lit (J+1), GExpr.lit CB]
+                   MapExpr.idM)).toBaseCom [] dim eenv off,
+              (match (FormalRV.QParam.unrollAsc
+                        (fun k => FormalRV.QParam.elabAt maGadgets [] 17
+                          (("k", 0+k) :: eenv)
+                          (Circ.call "gidneyMeasInteriorRev"
+                            [((GExpr.lit (J+2)).sub (GExpr.lit 2)).sub (GExpr.var "k"),
+                             ((GExpr.lit CB).add (GExpr.lit 1)).add (GExpr.var "k")]
+                            MapExpr.idM)) J).toBaseCom
+                        [] dim eenv off,
+                     (FormalRV.QParam.elabAt maGadgets [] 18 eenv
+                       (Circ.call "gidneyMeasFirstRev"
+                         [GExpr.lit (CB+J+1)]
+                         MapExpr.idM)).toBaseCom
+                         [] dim eenv off with
+               | some p, some q => some (Com.useq p q)
+               | _, _ => none) with
+        | some p, some q => some (Com.useq p q)
+        | _, _ => none) = _
+  rw [hA, hB, hC]
+  rfl
+
+theorem maFwd_lower22 (dim off J CB : Nat) (eenv : VarEnv) :
+    (FormalRV.QParam.elabAt maGadgets [] 22 eenv
+        (Circ.call "gidneyForward" [GExpr.lit (J+2)] MapExpr.idM)).toBaseCom
+          [] dim eenv off
+      = some (maFwdCom dim off J) := by
+  have hA : (FormalRV.QParam.unrollAsc
+        (fun k => FormalRV.QParam.elabAt maGadgets [] 18
+          (("i", 0+k) :: eenv)
+          (Circ.ite (GPred.nonzero (GExpr.var "i"))
+            (Circ.call "gidneyInterior" [GExpr.var "i"] MapExpr.idM)
+            (Circ.call "gidneyFirst" [] MapExpr.idM))) (J+1)).toBaseCom
+          [] dim eenv off
+      = some ((List.range (J+1)).foldl
+                (fun acc k => Com.useq acc (fpCell dim off k)) Com.cskip) := by
+    refine toBaseCom_unrollAsc [] dim eenv off _ _ ?_ (J+1)
+    intro k
+    rw [Nat.zero_add]
+    cases k with
+    | zero => rfl
+    | succ K => rfl
+  have hB : (FormalRV.QParam.elabAt maGadgets [] 20 eenv
+        (Circ.call "gidneyLast" [GExpr.lit (J+1)] MapExpr.idM)).toBaseCom
+          [] dim eenv off
+      = some (glCell dim off (J+1)) := rfl
+  show (match (FormalRV.QParam.unrollAsc
+                (fun k => FormalRV.QParam.elabAt maGadgets [] 18
+                  (("i", 0+k) :: eenv)
+                  (Circ.ite (GPred.nonzero (GExpr.var "i"))
+                    (Circ.call "gidneyInterior" [GExpr.var "i"] MapExpr.idM)
+                    (Circ.call "gidneyFirst" [] MapExpr.idM))) (J+1)).toBaseCom
+                  [] dim eenv off,
+              (FormalRV.QParam.elabAt maGadgets [] 20 eenv
+                (Circ.call "gidneyLast" [GExpr.lit (J+1)] MapExpr.idM)).toBaseCom
+                  [] dim eenv off with
+        | some p, some q => some (Com.useq p q)
+        | _, _ => none) = _
+  rw [hA, hB]
+  rfl
+
+theorem maCas_lower21 (dim off J CB : Nat) (eenv : VarEnv) :
+    (FormalRV.QParam.elabAt maGadgets [] 21 eenv
+        (Circ.call "finalCxCascade" [GExpr.lit (J+2)] MapExpr.idM)).toBaseCom
+          [] dim eenv off
+      = some (maCasCom dim off (J+2)) := by
+  show (FormalRV.QParam.unrollAsc
+          (fun k => Circ.CX (GExpr.lit (3*(0+k))) (GExpr.lit (3*(0+k)+1))) (J+2)).toBaseCom
+        [] dim eenv off = _
+  refine toBaseCom_unrollAsc [] dim eenv off _ _ ?_ (J+2)
+  intro k
+  show some (Com.embedU (BaseUCom.CNOT (off+3*(0+k)) (off+(3*(0+k)+1)))) = _
+  rw [Nat.zero_add]
+
+theorem maAdd_lower (dim off J CB : Nat) :
+    (FormalRV.QParam.elabAt maGadgets [] 24 [("n", J+2), ("cb", CB)]
+        (Circ.call "gidneyAddMeasured" [GExpr.var "n", GExpr.var "cb"] MapExpr.idM)).toBaseCom
+          [] dim [("n", J+2), ("cb", CB)] off
+      = some (Com.useq (maFwdCom dim off J)
+          (Com.useq (maCasCom dim off (J+2)) (maRevComAt dim off J CB))) := by
+  show (match (FormalRV.QParam.elabAt maGadgets [] 22 [("n", J+2), ("cb", CB)]
+                 (Circ.call "gidneyForward" [GExpr.lit (J+2)] MapExpr.idM)).toBaseCom
+                   [] dim [("n", J+2), ("cb", CB)] off,
+              (match (FormalRV.QParam.elabAt maGadgets [] 21 [("n", J+2), ("cb", CB)]
+                       (Circ.call "finalCxCascade" [GExpr.lit (J+2)] MapExpr.idM)).toBaseCom
+                         [] dim [("n", J+2), ("cb", CB)] off,
+                     (FormalRV.QParam.elabAt maGadgets [] 21 [("n", J+2), ("cb", CB)]
+                       (Circ.call "gidneyMeasReverse"
+                         [GExpr.lit (J+2), GExpr.lit CB] MapExpr.idM)).toBaseCom
+                         [] dim [("n", J+2), ("cb", CB)] off with
+               | some p, some q => some (Com.useq p q)
+               | _, _ => none) with
+        | some p, some q => some (Com.useq p q)
+        | _, _ => none) = _
+  rw [maFwd_lower22 dim off J CB [("n", J+2), ("cb", CB)],
+    maCas_lower21 dim off J CB [("n", J+2), ("cb", CB)],
+    maRev_lower21 dim off J CB [("n", J+2), ("cb", CB)]]
+
+end FormalRV.QParamSpec.CorpusMeasAdder
+
+/-! ## P11 ROW (b) — `gidneyAddMeasured` -/
+
+namespace FormalRV.QParamSpec.CorpusMeasAdder
+
+open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Shor.Program.GateLang
+open FormalRV.Framework
+open FormalRV.Framework.BaseCom
+open FormalRV.QParamSpec.CorpusRail
+open FormalRV.QParamSpec.MeasAdder
+open Matrix
+
+noncomputable def maCasCom0 (dim N : Nat) : BaseCom dim :=
+  (List.range N).foldl
+    (fun acc k => Com.useq acc (Com.embedU (BaseUCom.CNOT (3*k) (3*k+1)))) Com.cskip
+
+theorem maCasCom_zero (dim N : Nat) : maCasCom dim 0 N = maCasCom0 dim N := by
+  simp only [maCasCom, maCasCom0, Nat.zero_add]
+
+theorem maRevComAt_zero (dim J CB : Nat) : maRevComAt dim 0 J CB = maRevCom dim J CB := rfl
+
+/-- the final `CX` cascade on a contiguous band IS `vCasNat` on the value, at ANY band width the
+    cells fit in.  ⚠ the lane's `vCas_fold_eq` is pinned to `3*n-1`; this row needs `3*n`. -/
+theorem vCas_fold_W (W jx : Nat) : ∀ m, 3*m ≤ W →
+    (List.range m).foldl (fun g k => cxAct (3*k) (3*k+1) g)
+        (writeBits (List.range W) jx (fun _ => false))
+      = writeBits (List.range W) (vCasNat m jx) (fun _ => false) := by
+  intro m
+  induction m with
+  | zero => intro _; rfl
+  | succ M ih =>
+      intro hM
+      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih (by omega),
+        cxAct_band W (3*M) (3*M+1) (vCasNat M jx) (by omega) (by omega)]
+      rfl
+
+theorem vRev_band (W J v : Nat) (h : 3*J+6 ≤ W) :
+    vRev J (writeBits (List.range W) v (fun _ => false))
+      = writeBits (List.range W)
+          (vMFirstNat (vRevSegNat J J (vMLastNat (J+1) v))) (fun _ => false) := by
+  show vMFirst (vRevSeg J J (vMLast (J+1) _)) = _
+  rw [vMLast_band W (J+1) v (by omega), vRevSeg_band W J (by omega) J _,
+    vMFirst_band W _ (by omega)]
+
+/-- the measurement-free prefix, ON THE BAND: `gidneyForward ⨾ finalCxCascade` carries the band
+    write of `x` to the band write of `vCas(n, vLast(n-1, vFwd(n-2, x)))`. -/
+theorem maPrefix_chan (dim J jx : Nat) (hdim : 3*J+6 ≤ dim) :
+    c_eval (Com.useq (maFwdCom dim 0 J) (maCasCom0 dim (J+2)))
+        (pureOf dim (writeBits (List.range (3*(J+2))) jx (fun _ => false)))
+      = pureOf dim (writeBits (List.range (3*(J+2)))
+          (vCasNat (J+2) (vLastNat (J+1) (vFwdNat J jx))) (fun _ => false)) := by
+  have hfwd : c_eval (maFwdCom dim 0 J)
+      (pureOf dim (writeBits (List.range (3*(J+2))) jx (fun _ => false)))
+      = pureOf dim (writeBits (List.range (3*(J+2)))
+          (vLastNat (J+1) (vFwdNat J jx)) (fun _ => false)) := by
+    have hloop := c_eval_loop_basis (dim := dim) (fpCell dim 0) fpAct (List.range (J+1))
+      (fun k hk f => by
+        have hkM := List.mem_range.mp hk
+        cases k with
+        | zero => exact fpCell_zero_basis dim (by omega) f
+        | succ K => exact fpCell_succ_basis dim K (by omega) f)
+      (writeBits (List.range (3*(J+2))) jx (fun _ => false))
+    show c_eval (glCell dim 0 (J+1)) (c_eval _ (pureOf dim _)) = _
+    rw [hloop, vFwd_fold_eq (3*(J+2)) jx J (by omega),
+      glCell_basis dim (J+1) (by omega) (by omega) _]
+    exact congrArg (pureOf dim) (vLastAct_band (3*(J+2)) (J+1) (vFwdNat J jx) (by omega) (by omega))
+  show c_eval (maCasCom0 dim (J+2)) (c_eval (maFwdCom dim 0 J) (pureOf dim _)) = _
+  rw [hfwd]
+  have hloop := c_eval_loop_basis (dim := dim)
+    (fun k => Com.embedU (BaseUCom.CNOT (3*k) (3*k+1)))
+    (fun k g => cxAct (3*k) (3*k+1) g) (List.range (J+2))
+    (fun k hk f => by
+      have hkM := List.mem_range.mp hk
+      exact ma_cx_chan dim (3*k) (3*k+1) (by omega) (by omega) (by omega) f)
+    (writeBits (List.range (3*(J+2))) (vLastNat (J+1) (vFwdNat J jx)) (fun _ => false))
+  show c_eval (maCasCom0 dim (J+2)) (pureOf dim _) = _
+  simp only [maCasCom0]
+  rw [hloop, vCas_fold_W (3*(J+2)) (vLastNat (J+1) (vFwdNat J jx)) (J+2) (by omega)]
+
+/-! ### the spec halves of `gidneyAddMeasured` -/
+
+theorem gidneyAddMeasured_binders : maGidneyAddMeasuredReq.binders
+    = [("x", some (SExpr.pow (.lit 2) (SExpr.mul (.lit 3) (.var "n"))))] := rfl
+
+theorem gidneyAddMeasured_assumes : maGidneyAddMeasuredReq.assumes
+    = some { ket := .w (.ketE (.var "x")
+        (.range .q (.lit 0) (SExpr.mul (.lit 3) (.var "n")))) } := rfl
+
+theorem gidneyAddMeasured_ensures : maGidneyAddMeasuredReq.ensures
+    = some { ket := .w (.ketE
+        (.app "vAll" [SExpr.sub (.var "n") (.lit 2), .var "x"])
+        (.range .q (.lit 0) (SExpr.mul (.lit 3) (.var "n")))) } := rfl
+
+set_option maxHeartbeats 2000000 in
+theorem gidneyAddMeasured_correct (F : Nat) (c : Ctx) (dim J CB : Nat)
+    (hNc : c.lookupVar "n" = ((J+2 : Nat) : ℂ))
+    (hdim : 3*J+6 ≤ dim) (hcbn : 3*J+6 ≤ CB) (hcbd : CB + (J+2) ≤ dim) :
+    specTriple maGidneyAddMeasuredReq maDefs (F + 2*J + 14) c dim
+      (Com.useq (maFwdCom dim 0 J) (Com.useq (maCasCom dim 0 (J+2)) (maRevComAt dim 0 J CB))) := by
+  refine specTriple_of_basis_mixture maGidneyAddMeasuredReq maDefs (F + 2*J + 14) c dim _ _ _
+    gidneyAddMeasured_assumes gidneyAddMeasured_ensures rfl ?_
+  rw [gidneyAddMeasured_binders]
+  intro jx _hjx
+  set cc := c.withVar "x" ((jx : Nat) : ℂ) with hcc
+  have hln : cc.lookupVar "n" = ((J+2 : Nat) : ℂ) := by
+    rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hNc
+  have hlx : cc.lookupVar "x" = ((jx : Nat) : ℂ) := by rw [hcc]; rfl
+  have hvn : ∀ f, SExpr.evalF maDefs f cc (SExpr.var "n") = ((J+2 : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ hln
+  have hvx : ∀ f, SExpr.evalF maDefs f cc (SExpr.var "x") = ((jx : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ hlx
+  have hW : ∀ f, SExpr.evalF maDefs f cc (SExpr.mul (.lit 3) (.var "n"))
+      = ((3*(J+2) : Nat) : ℂ) :=
+    fun f => valN_mul _ _ _ _ _ 3 (J+2) (valN_lit _ _ _ _) (hvn f)
+  have hn2 : ∀ f, SExpr.evalF maDefs f cc (SExpr.sub (.var "n") (.lit 2))
+      = ((J : Nat) : ℂ) := by
+    intro f
+    have h := valN_sub maDefs f cc _ _ (J+2) 2 (hvn f) (valN_lit _ _ _ _) (by omega)
+    simpa using h
+  have hvalue : SExpr.evalF maDefs (F + 2*J + 14) cc
+      (SExpr.app "vAll" [SExpr.sub (.var "n") (.lit 2), .var "x"])
+      = ((vAllNat J jx : Nat) : ℂ) :=
+    ma_vAll_value F cc _ _ J jx (hn2 _) (hvx _)
+  have hbasis : basisOf maDefs (F + 2*J + 14) cc
+      (Writer.ketE (SExpr.var "x")
+        (Band.range Space.q (SExpr.lit 0) (SExpr.mul (.lit 3) (.var "n"))))
+      (fun _ => false) = writeBits (List.range (3*(J+2))) jx (fun _ => false) := by
+    simp only [basisOf, wires_range_zero maDefs (F + 2*J + 14) cc _ (3*(J+2)) (hW _),
+      valN_toN (hvx _)]
+  -- the CHANNEL: the pure prefix, then the measured sweep
+  have hchan : c_eval
+      (Com.useq (maFwdCom dim 0 J) (Com.useq (maCasCom dim 0 (J+2)) (maRevComAt dim 0 J CB)))
+      (pureOf dim (writeBits (List.range (3*(J+2))) jx (fun _ => false)))
+      = bandMix dim CB (J+2) (writeBits (List.range (3*(J+2))) (vAllNat J jx) (fun _ => false)) := by
+    rw [maCasCom_zero, maRevComAt_zero]
+    show c_eval (maRevCom dim J CB)
+      (c_eval (maCasCom0 dim (J+2)) (c_eval (maFwdCom dim 0 J) (pureOf dim _))) = _
+    rw [show c_eval (maCasCom0 dim (J+2)) (c_eval (maFwdCom dim 0 J)
+          (pureOf dim (writeBits (List.range (3*(J+2))) jx (fun _ => false))))
+        = pureOf dim (writeBits (List.range (3*(J+2)))
+            (vCasNat (J+2) (vLastNat (J+1) (vFwdNat J jx))) (fun _ => false)) from
+      maPrefix_chan dim J jx hdim]
+    rw [MxLC_maRev dim J CB (by omega) (by omega) (by omega) _
+      (fun i hi => by rw [writeBits_range, if_neg (by omega)]),
+      vRev_band (3*(J+2)) J _ (by omega)]
+    rfl
+  refine ⟨bandMix dim CB (J+2) (writeBits (List.range (3*(J+2))) (vAllNat J jx) (fun _ => false)),
+    bandMix_conjT dim CB (J+2) _, ?_, ?_⟩
+  · refine bandMix_support dim CB _ (J+2) _ ?_
+    intro h hh
+    refine writer_proj_support maDefs (F + 2*J + 14) cc dim _ rfl h ?_
+    intro p hp
+    obtain ⟨hlt, hval⟩ := writerCells_range_mem maDefs (F + 2*J + 14) cc _ _ (3*(J+2))
+      (vAllNat J jx) (hW _) hvalue p hp
+    refine ⟨by omega, ?_⟩
+    rw [hh p.1 (by omega), writeBits_range, if_pos hlt]
+    exact hval.symm
+  · rw [hbasis]
+    exact hchan
+
+/-- ★★★★★★ **THE TWO HALVES MEET** — the circuit is the CORPUS's own lowering. -/
+theorem gidneyAddMeasured_meets_its_spec (F : Nat) (c : Ctx) (dim J CB : Nat)
+    (hNc : c.lookupVar "n" = ((J+2 : Nat) : ℂ))
+    (hdim : 3*J+6 ≤ dim) (hcbn : 3*J+6 ≤ CB) (hcbd : CB + (J+2) ≤ dim)
+    (C : BaseCom dim)
+    (hC : (FormalRV.QParam.elabAt maGadgets [] 24 [("n", J+2), ("cb", CB)]
+            (Circ.call "gidneyAddMeasured" [GExpr.var "n", GExpr.var "cb"] MapExpr.idM)).toBaseCom
+              [] dim [("n", J+2), ("cb", CB)] 0 = some C) :
+    specTriple maGidneyAddMeasuredReq maDefs (F + 2*J + 14) c dim C := by
+  rw [maAdd_lower] at hC
+  cases hC
+  exact gidneyAddMeasured_correct F c dim J CB hNc hdim hcbn hcbd
+
+/-- ⚠⚠ **ANTI-VACUITY** at the smallest point the block's `requires` admits: `n = 2`, `cb = 6`,
+    `dim = 8`, with the circuit SUPPLIED by the corpus's own lowering. -/
+theorem gidneyAddMeasured_row_is_satisfiable (F : Nat) :
+    ∃ C : BaseCom 8,
+      (FormalRV.QParam.elabAt maGadgets [] 24 [("n", 0+2), ("cb", 6)]
+          (Circ.call "gidneyAddMeasured" [GExpr.var "n", GExpr.var "cb"] MapExpr.idM)).toBaseCom
+            [] 8 [("n", 0+2), ("cb", 6)] 0 = some C
+      ∧ specTriple maGidneyAddMeasuredReq maDefs (F + 2*0 + 14)
+          { vars := [("n", ((2 : Nat) : ℂ))] } 8 C :=
+  ⟨_, maAdd_lower 8 0 0 6,
+    gidneyAddMeasured_meets_its_spec F { vars := [("n", ((2 : Nat) : ℂ))] } 8 0 6
+      rfl (by omega) (by omega) (by omega) _ (maAdd_lower 8 0 0 6)⟩
+
+theorem gidneyAddMeasured_requires_is_satisfiable (F : Nat) :
+    maGidneyAddMeasuredReq.pre maDefs (F + 2*0 + 14)
+      { vars := [("dim", ((8:Nat) : ℂ)), ("n", ((2:Nat) : ℂ)), ("cb", ((6:Nat) : ℂ))] } := by
+  intro j _hj
+  refine ⟨?_, ?_, ?_, ?_⟩ <;>
+    simp [SProp'.holds, CmpOp.rel, SExpr.evalF, Ctx.lookupVar, Ctx.withVar, toI] <;>
+    norm_num
+
+#print axioms gidneyAddMeasured_correct
+#print axioms gidneyAddMeasured_meets_its_spec
+#print axioms gidneyAddMeasured_row_is_satisfiable
+
+end FormalRV.QParamSpec.CorpusMeasAdder
+
+/-! ## P12 ROW (c) — `measAdder`, the PROGRAM block -/
+
+namespace FormalRV.QParamSpec.CorpusMeasAdder
+
+open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Shor.Program.GateLang
+open FormalRV.Framework
+open FormalRV.Framework.BaseCom
+open FormalRV.QParamSpec.CorpusRail
+open FormalRV.QParamSpec.MeasAdder
+open FormalRV.BQAlgo
+open Matrix
+
+prog_def maProgC from "FormalRV/Arithmetic/MeasuredAdder/30_MeasAdder.prog"
+
+/-- ★★★ **THE PROGRAM'S RECORD BASE IS ALREADY PHYSICAL.**  The surface `gidneyAddMeasured(n, 0)`
+    arrives here as `cb := 3*n` — `Circ.rebaseRecArgs` substituted the program's declared `q:`
+    width for the surface `0`.  ⇒ the record band is `[3n, 4n)` and `requires 4*n ≤ dim` is exactly
+    what contains it. -/
+theorem maProgC_body : maProgC
+    = Circ.call "gidneyAddMeasured"
+        [GExpr.var "n", (GExpr.lit 3).mul (GExpr.var "n")] (MapExpr.gen (GExpr.var "#i")) := rfl
+
+theorem maProg_lower (dim J : Nat) :
+    (FormalRV.QParam.elabAt maGadgets [] 24 [("n", J+2)] maProgC).toBaseCom
+        [] dim [("n", J+2)] 0
+      = some (Com.useq (maFwdCom dim 0 J)
+          (Com.useq (maCasCom dim 0 (J+2)) (maRevComAt dim 0 J (3*(J+2))))) := by
+  show (match (FormalRV.QParam.elabAt maGadgets [] 22 [("n", J+2)]
+                 (Circ.call "gidneyForward" [GExpr.lit (J+2)] MapExpr.idM)).toBaseCom
+                   [] dim [("n", J+2)] 0,
+              (match (FormalRV.QParam.elabAt maGadgets [] 21 [("n", J+2)]
+                       (Circ.call "finalCxCascade" [GExpr.lit (J+2)] MapExpr.idM)).toBaseCom
+                         [] dim [("n", J+2)] 0,
+                     (FormalRV.QParam.elabAt maGadgets [] 21 [("n", J+2)]
+                       (Circ.call "gidneyMeasReverse"
+                         [GExpr.lit (J+2), GExpr.lit (3*(J+2))] MapExpr.idM)).toBaseCom
+                         [] dim [("n", J+2)] 0 with
+               | some p, some q => some (Com.useq p q)
+               | _, _ => none) with
+        | some p, some q => some (Com.useq p q)
+        | _, _ => none) = _
+  rw [maFwd_lower22 dim 0 J 0 [("n", J+2)], maCas_lower21 dim 0 J 0 [("n", J+2)],
+    maRev_lower21 dim 0 J (3*(J+2)) [("n", J+2)]]
+
+/-! ### the measurement-free prefix at an ARBITRARY basis state -/
+
+theorem fpAct_fold : ∀ (m : Nat) (f : BasisFn),
+    (List.range (m+1)).foldl (fun g k => fpAct k g) f = vFwd m f := by
+  intro m
+  induction m with
+  | zero => intro f; rfl
+  | succ M ih =>
+      intro f
+      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih f]
+      rfl
+
+theorem cas_fold : ∀ (m : Nat) (f : BasisFn),
+    (List.range m).foldl (fun g k => cxAct (3*k) (3*k+1) g) f = vCas m f := by
+  intro m
+  induction m with
+  | zero => intro f; rfl
+  | succ M ih =>
+      intro f
+      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih f]
+      rfl
+
+theorem maPrefix_chan_gen (dim J : Nat) (hdim : 3*J+6 ≤ dim) (f : BasisFn) :
+    c_eval (Com.useq (maFwdCom dim 0 J) (maCasCom0 dim (J+2))) (pureOf dim f)
+      = pureOf dim (vCas (J+2) (vLast (J+1) (vFwd J f))) := by
+  have hfwd : c_eval (maFwdCom dim 0 J) (pureOf dim f)
+      = pureOf dim (vLast (J+1) (vFwd J f)) := by
+    have hloop := c_eval_loop_basis (dim := dim) (fpCell dim 0) fpAct (List.range (J+1))
+      (fun k hk g => by
+        have hkM := List.mem_range.mp hk
+        cases k with
+        | zero => exact fpCell_zero_basis dim (by omega) g
+        | succ K => exact fpCell_succ_basis dim K (by omega) g) f
+    show c_eval (glCell dim 0 (J+1)) (c_eval _ (pureOf dim _)) = _
+    rw [hloop, fpAct_fold J f, glCell_basis dim (J+1) (by omega) (by omega) _]
+    rfl
+  show c_eval (maCasCom0 dim (J+2)) (c_eval (maFwdCom dim 0 J) (pureOf dim f)) = _
+  rw [hfwd]
+  have hloop2 := c_eval_loop_basis (dim := dim)
+    (fun k => Com.embedU (BaseUCom.CNOT (3*k) (3*k+1)))
+    (fun k g => cxAct (3*k) (3*k+1) g) (List.range (J+2))
+    (fun k hk g => by
+      have hkM := List.mem_range.mp hk
+      exact ma_cx_chan dim (3*k) (3*k+1) (by omega) (by omega) (by omega) g)
+    (vLast (J+1) (vFwd J f))
+  simp only [maCasCom0]
+  rw [hloop2, cas_fold (J+2) _]
+
+theorem MxLC_maProg (dim J : Nat) (hdim : 4*(J+2) ≤ dim) :
+    MxLC dim (3*(J+2)) (J+2)
+      (Com.useq (maFwdCom dim 0 J)
+        (Com.useq (maCasCom dim 0 (J+2)) (maRevComAt dim 0 J (3*(J+2)))))
+      (vAll J) := by
+  rw [maCasCom_zero, maRevComAt_zero]
+  have hFr : Frames (3*(J+2)) (fun g => vCas (J+2) (vLast (J+1) (vFwd J g))) :=
+    Frames_comp _ (fun g => vLast (J+1) (vFwd J g)) (vCas (J+2))
+      (Frames_comp _ (vFwd J) (vLast (J+1))
+        (Frames_vFwd _ J (by omega)) (Frames_vLast _ (J+1) (by omega)))
+      (Frames_vCas _ (J+2) (by omega))
+  intro f hf
+  show c_eval (maRevCom dim J (3*(J+2)))
+    (c_eval (maCasCom0 dim (J+2)) (c_eval (maFwdCom dim 0 J) (pureOf dim f))) = _
+  rw [show c_eval (maCasCom0 dim (J+2)) (c_eval (maFwdCom dim 0 J) (pureOf dim f))
+      = pureOf dim (vCas (J+2) (vLast (J+1) (vFwd J f))) from
+    maPrefix_chan_gen dim J (by omega) f]
+  rw [MxLC_maRev dim J (3*(J+2)) (by omega) (by omega) (by omega) _
+    (fun i hi => by
+      rw [Frames_fixes hFr f (3*(J+2)+i) (by omega)]
+      exact hf i hi)]
+  rfl
+
+/-! ### the `ketConst` fold, and the basis the `assumes` writes -/
+
+theorem foldl_setAt_not_mem (bit : Bool) : ∀ (L : List Nat) (h : BasisFn) (w : Nat), w ∉ L →
+    L.foldl (fun g v => setAt g v bit) h w = h w := by
+  intro L
+  induction L with
+  | nil => intro h w _; rfl
+  | cons x xs ih =>
+      intro h w hw
+      have hne : w ≠ x := fun he => hw (List.mem_cons.mpr (Or.inl he))
+      have hnm : w ∉ xs := fun hm => hw (List.mem_cons.mpr (Or.inr hm))
+      rw [List.foldl_cons, ih (setAt h x bit) w hnm]
+      show setAt h x bit w = h w
+      rw [setAt_eq_update, update_neq _ _ _ _ hne]
+
+theorem foldl_setAt_false : ∀ (L : List Nat) (h : BasisFn) (w : Nat), h w = false →
+    L.foldl (fun g v => setAt g v false) h w = false := by
+  intro L
+  induction L with
+  | nil => intro h w hh; exact hh
+  | cons x xs ih =>
+      intro h w hh
+      rw [List.foldl_cons]
+      refine ih (setAt h x false) w ?_
+      show setAt h x false w = false
+      rw [setAt_eq_update]
+      by_cases he : w = x
+      · rw [he, update_eq]
+      · rw [update_neq _ _ _ _ he]; exact hh
+
+theorem mem_strideWires (a st n w : Nat) : w ∈ strideWires a st n ↔ ∃ j, j < n ∧ w = a + st * j := by
+  simp only [strideWires, List.mem_map, List.mem_range]
+  constructor
+  · rintro ⟨j, hj, rfl⟩; exact ⟨j, hj, rfl⟩
+  · rintro ⟨j, hj, rfl⟩; exact ⟨j, hj, rfl⟩
+
+end FormalRV.QParamSpec.CorpusMeasAdder
+
+/-! ## P13 ROW (c) — the writer half, and the row -/
+
+namespace FormalRV.QParamSpec.CorpusMeasAdder
+
+open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Shor.Program.GateLang
+open FormalRV.Framework
+open FormalRV.Framework.BaseCom
+open FormalRV.QParamSpec.CorpusRail
+open FormalRV.QParamSpec.MeasAdder
+open FormalRV.BQAlgo
+open Matrix
+
+abbrev maBand (o : Nat) : Band :=
+  Band.strided Space.q (SExpr.lit o) (SExpr.mul (.lit 3) (.var "n")) (SExpr.lit 3)
+
+theorem measAdder_binders : maMeasAdderReq.binders
+    = [("a", some (SExpr.pow (.lit 2) (.var "n"))),
+       ("b", some (SExpr.pow (.lit 2) (.var "n")))] := rfl
+
+theorem measAdder_assumes : maMeasAdderReq.assumes
+    = some { ket := .w (((Writer.ketE (.var "a") (maBand 0)).tensor
+        (Writer.ketE (.var "b") (maBand 1))).tensor
+        (Writer.ketConst false (maBand 2))) } := rfl
+
+theorem measAdder_ensures : maMeasAdderReq.ensures
+    = some { ket := .w (((Writer.ketE (.var "a") (maBand 0)).tensor
+        (Writer.ketE (SExpr.mod (SExpr.add (.var "a") (.var "b"))
+            (SExpr.pow (.lit 2) (.var "n"))) (maBand 1))).tensor
+        (Writer.ketConst false (maBand 2))) } := rfl
+
+theorem maBand_wires (F : Nat) (c : Ctx) (N o : Nat) (ho : o < 3) (hN : 1 ≤ N)
+    (hW : SExpr.evalF maDefs F c (SExpr.mul (.lit 3) (.var "n")) = ((3*N : Nat) : ℂ)) :
+    Band.wires maDefs F c (maBand o) = strideWires o 3 N := by
+  rw [wires_strided_q maDefs F c _ _ _ o (3*N) 3
+    (valN_lit _ _ _ _) hW (valN_lit _ _ _ _) (by omega)]
+  congr 1
+  omega
+
+/-! ### the basis the `assumes` writes -/
+
+noncomputable def maG0 (N av bv : Nat) : BasisFn :=
+  (strideWires 2 3 N).foldl (fun g w => setAt g w false)
+    (writeBits (strideWires 1 3 N) bv (writeBits (strideWires 0 3 N) av (fun _ => false)))
+
+theorem maG0_read (N av bv i : Nat) (hi : i < N) : maG0 N av bv (3*i) = Nat.testBit av i := by
+  rw [maG0, foldl_setAt_not_mem false _ _ (3*i) (by
+      rw [mem_strideWires]; rintro ⟨j, _, hj⟩; omega),
+    writeBits_stride_off 1 3 bv N _ (3*i) (fun j _ => by omega),
+    show (3*i : Nat) = 0 + 3*i from by omega,
+    writeBits_stride_at 0 3 av (by omega) N _ i hi]
+
+theorem maG0_tgt (N av bv i : Nat) (hi : i < N) : maG0 N av bv (3*i+1) = Nat.testBit bv i := by
+  rw [maG0, foldl_setAt_not_mem false _ _ (3*i+1) (by
+      rw [mem_strideWires]; rintro ⟨j, _, hj⟩; omega),
+    show (3*i+1 : Nat) = 1 + 3*i from by omega,
+    writeBits_stride_at 1 3 bv (by omega) N _ i hi]
+
+theorem maG0_carry (N av bv i : Nat) : maG0 N av bv (3*i+2) = false := by
+  refine foldl_setAt_false _ _ (3*i+2) ?_
+  rw [writeBits_stride_off 1 3 bv N _ (3*i+2) (fun j _ => by omega),
+    writeBits_stride_off 0 3 av N _ (3*i+2) (fun j _ => by omega)]
+
+theorem maG0_high (N av bv w : Nat) (hw : 3*N ≤ w) : maG0 N av bv w = false := by
+  refine foldl_setAt_false _ _ w ?_
+  rw [writeBits_stride_off 1 3 bv N _ w (fun j hj => by omega),
+    writeBits_stride_off 0 3 av N _ w (fun j hj => by omega)]
+
+/-! ### ★★★★★★ THE ROW -/
+
+set_option maxHeartbeats 4000000 in
+theorem measAdder_correct (F : Nat) (c : Ctx) (dim J : Nat)
+    (hNc : c.lookupVar "n" = ((J+2 : Nat) : ℂ)) (hdim : 4*(J+2) ≤ dim) :
+    specTriple maMeasAdderReq maDefs F c dim
+      (Com.useq (maFwdCom dim 0 J)
+        (Com.useq (maCasCom dim 0 (J+2)) (maRevComAt dim 0 J (3*(J+2))))) := by
+  refine specTriple_of_basis_mixture maMeasAdderReq maDefs F c dim _ _ _
+    measAdder_assumes measAdder_ensures rfl ?_
+  rw [measAdder_binders]
+  intro av hav bv hbv
+  set cc := (c.withVar "a" ((av : Nat) : ℂ)).withVar "b" ((bv : Nat) : ℂ) with hcc
+  have hln : cc.lookupVar "n" = ((J+2 : Nat) : ℂ) := by
+    rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hNc
+  have hla : cc.lookupVar "a" = ((av : Nat) : ℂ) := by rw [hcc]; rfl
+  have hlb : cc.lookupVar "b" = ((bv : Nat) : ℂ) := by rw [hcc]; rfl
+  have hvn : ∀ f, SExpr.evalF maDefs f cc (SExpr.var "n") = ((J+2 : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ hln
+  have hva : ∀ f, SExpr.evalF maDefs f cc (SExpr.var "a") = ((av : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ hla
+  have hvb : ∀ f, SExpr.evalF maDefs f cc (SExpr.var "b") = ((bv : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ hlb
+  have hW : ∀ f, SExpr.evalF maDefs f cc (SExpr.mul (.lit 3) (.var "n"))
+      = ((3*(J+2) : Nat) : ℂ) :=
+    fun f => valN_mul _ _ _ _ _ 3 (J+2) (valN_lit _ _ _ _) (hvn f)
+  have hpow : ∀ f, SExpr.evalF maDefs f cc (SExpr.pow (.lit 2) (.var "n"))
+      = ((2^(J+2) : Nat) : ℂ) :=
+    fun f => valN_pow _ _ _ _ _ 2 (J+2) (valN_lit _ _ _ _) (hvn f)
+  have hsum : ∀ f, SExpr.evalF maDefs f cc
+      (SExpr.mod (SExpr.add (.var "a") (.var "b")) (SExpr.pow (.lit 2) (.var "n")))
+      = (((av + bv) % 2^(J+2) : Nat) : ℂ) :=
+    fun f => valN_mod _ _ _ _ _ (av+bv) (2^(J+2))
+      (valN_add _ _ _ _ _ av bv (hva f) (hvb f)) (hpow f) (by positivity)
+  -- the two binder bounds, read back as `Nat` inequalities
+  have hav2 : av < 2^(J+2) := by
+    have hp : SExpr.evalF maDefs F c (SExpr.pow (.lit 2) (.var "n")) = ((2^(J+2) : Nat) : ℂ) :=
+      valN_pow _ _ _ _ _ 2 (J+2) (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hNc)
+    rwa [valN_toN hp] at hav
+  have hbv2 : bv < 2^(J+2) := by
+    have hp : SExpr.evalF maDefs F (c.withVar "a" ((av : Nat) : ℂ))
+        (SExpr.pow (.lit 2) (.var "n")) = ((2^(J+2) : Nat) : ℂ) :=
+      valN_pow _ _ _ _ _ 2 (J+2) (valN_lit _ _ _ _)
+        (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hNc))
+    rwa [valN_toN hp] at hbv
+  have hw0 := maBand_wires F cc (J+2) 0 (by omega) (by omega) (hW F)
+  have hw1 := maBand_wires F cc (J+2) 1 (by omega) (by omega) (hW F)
+  have hw2 := maBand_wires F cc (J+2) 2 (by omega) (by omega) (hW F)
+  have hbasis : basisOf maDefs F cc
+      (((Writer.ketE (.var "a") (maBand 0)).tensor
+        (Writer.ketE (.var "b") (maBand 1))).tensor
+        (Writer.ketConst false (maBand 2))) (fun _ => false)
+      = maG0 (J+2) av bv := by
+    simp only [basisOf, hw0, hw1, hw2, valN_toN (hva F), valN_toN (hvb F), maG0]
+  -- the CLASSICAL content, from `MeasAdderClassical`
+  obtain ⟨htgtv, hreadv, _⟩ :=
+    measAdder_classical_S_holds J av bv (maG0 (J+2) av bv) hav2 hbv2
+      (fun i hi => maG0_read (J+2) av bv i hi)
+      (fun i hi => maG0_tgt (J+2) av bv i hi)
+      (fun i _ => maG0_carry (J+2) av bv i)
+  refine ⟨bandMix dim (3*(J+2)) (J+2) (vAll J (maG0 (J+2) av bv)),
+    bandMix_conjT dim (3*(J+2)) (J+2) _, ?_, ?_⟩
+  · refine bandMix_support dim (3*(J+2)) _ (J+2) _ ?_
+    intro h hh
+    refine writer_proj_support maDefs F cc dim _ rfl h ?_
+    intro p hp
+    simp only [writerCells, hw0, hw1, hw2, valN_toN (hva F), valN_toN (hsum F),
+      List.mem_append, List.mem_map] at hp
+    rcases hp with ((⟨q, hq, rfl⟩ | ⟨q, hq, rfl⟩) | ⟨q, hq, rfl⟩)
+    · obtain ⟨hq2, hq1⟩ := stride_zipIdx_mem 0 3 (J+2) q hq
+      refine ⟨by omega, ?_⟩
+      rw [hh q.1 (by omega), hq1]
+      show vAll J (maG0 (J+2) av bv) (0 + 3*q.2) = Nat.testBit av q.2
+      rw [show (0 + 3*q.2 : Nat) = read_idx q.2 from by
+            show (0 + 3*q.2 : Nat) = 3 * q.2; omega,
+        ← gidney_read_val_testBit (J+2) (vAll J (maG0 (J+2) av bv)) q.2 hq2, hreadv]
+    · obtain ⟨hq2, hq1⟩ := stride_zipIdx_mem 1 3 (J+2) q hq
+      refine ⟨by omega, ?_⟩
+      rw [hh q.1 (by omega), hq1]
+      show vAll J (maG0 (J+2) av bv) (1 + 3*q.2) = Nat.testBit ((av+bv) % 2^(J+2)) q.2
+      rw [show (1 + 3*q.2 : Nat) = target_idx q.2 from by
+            show (1 + 3*q.2 : Nat) = 3 * q.2 + 1; omega,
+        ← gidney_target_val_testBit (J+2) (vAll J (maG0 (J+2) av bv)) q.2 hq2, htgtv]
+    · obtain ⟨hq2, hq1⟩ := stride_zipIdx_mem 2 3 (J+2) q hq
+      refine ⟨by omega, ?_⟩
+      rw [hh q.1 (by omega), hq1]
+      show vAll J (maG0 (J+2) av bv) (2 + 3*q.2) = false
+      rw [show (2 + 3*q.2 : Nat) = carry_idx q.2 from by
+            show (2 + 3*q.2 : Nat) = 3 * q.2 + 2; omega]
+      exact vAll_clears_carries J _ q.2 hq2
+  · rw [hbasis]
+    exact MxLC_maProg dim J hdim _
+      (fun i _ => maG0_high (J+2) av bv (3*(J+2)+i) (by omega))
+
+theorem measAdder_meets_its_spec (F : Nat) (c : Ctx) (dim J : Nat)
+    (hNc : c.lookupVar "n" = ((J+2 : Nat) : ℂ)) (hdim : 4*(J+2) ≤ dim)
+    (C : BaseCom dim)
+    (hC : (FormalRV.QParam.elabAt maGadgets [] 24 [("n", J+2)] maProgC).toBaseCom
+              [] dim [("n", J+2)] 0 = some C) :
+    specTriple maMeasAdderReq maDefs F c dim C := by
+  rw [maProg_lower] at hC
+  cases hC
+  exact measAdder_correct F c dim J hNc hdim
+
+/-- ⚠⚠ **ANTI-VACUITY**: `2 ≤ n`, `3*n ≤ dim`, `4*n ≤ dim` and `hC` discharged together at the
+    smallest admitted point `n = 2`, `dim = 8`, with the circuit SUPPLIED by the corpus's own
+    `prog_def` lowering. -/
+theorem measAdder_row_is_satisfiable (F : Nat) :
+    ∃ C : BaseCom 8,
+      (FormalRV.QParam.elabAt maGadgets [] 24 [("n", 0+2)] maProgC).toBaseCom
+          [] 8 [("n", 0+2)] 0 = some C
+      ∧ specTriple maMeasAdderReq maDefs F { vars := [("n", ((2 : Nat) : ℂ))] } 8 C :=
+  ⟨_, maProg_lower 8 0,
+    measAdder_meets_its_spec F { vars := [("n", ((2 : Nat) : ℂ))] } 8 0
+      rfl (by omega) _ (maProg_lower 8 0)⟩
+
+theorem measAdder_requires_is_satisfiable (F : Nat) :
+    maMeasAdderReq.pre maDefs F
+      { vars := [("dim", ((8:Nat) : ℂ)), ("n", ((2:Nat) : ℂ))] } := by
+  intro j _hj k _hk
+  refine ⟨?_, ?_, ?_⟩ <;>
+    simp [SProp'.holds, CmpOp.rel, SExpr.evalF, Ctx.lookupVar, Ctx.withVar, toI] <;>
+    norm_num
+
+#print axioms measAdder_correct
+#print axioms measAdder_meets_its_spec
+#print axioms measAdder_row_is_satisfiable
+
+end FormalRV.QParamSpec.CorpusMeasAdder
+
