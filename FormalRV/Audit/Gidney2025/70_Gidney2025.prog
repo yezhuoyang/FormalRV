@@ -1265,6 +1265,11 @@ gadget gidneyModAddSub[q: 3*(bits+2), c: cb + bits](bits, cb):
 # `bits+1` body computes, verified, so the `ensures` is not a stale claim but a correct one about
 # the wrong circuit; and a decision at the two `gUnloop3Step` wrap reads (`:862`, `:864`).
 # NOT SHIPPED -- it outranks a one-Toffoli saving and needs the owner's eye.
+# ⚠ ZERO CALL SITES AS OF THE (1b) REPAIR -- `gLoop4Step` and `gUnloop3Step` both INLINE this body
+# now, because a `when c[k]:` cannot read a slot a CALLEE measured.  KEPT ANYWAY, and not by
+# docstring: it is where the OPEN FINDING above lives, and that finding applies verbatim to
+# `gidneyModAddBackRec` below, which `gLoop3Step` still calls.  Deleting the unit would delete the
+# only written record of a semantic question that is still open on its surviving twin.
 gadget gidneyModAddBack[q: 3*(bits+2), c: cb + (bits+1)](bits, p, cb):
   CX(3*bits+1, 3*(bits+1)+2)
   conditionalAddPNC(bits+1, 3*(bits+1)+2, p, cb) @ id()
