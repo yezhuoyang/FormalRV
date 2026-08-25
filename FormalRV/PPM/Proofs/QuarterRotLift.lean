@@ -25,6 +25,7 @@
 -/
 import FormalRV.PPM.Proofs.PauliProjectors
 import FormalRV.QParamPPM.QuarterRotChannel
+import FormalRV.PPM.Proofs.JunkChannel
 import FormalRV.Shor.ShiftBaseCom
 
 set_option autoImplicit false
@@ -329,6 +330,60 @@ theorem plus_minus_resolve :
     field_simp <;> rw [sqrt2_sq] <;> norm_num
 
 #print axioms plus_minus_resolve
+
+
+/-! ## §9 ★★★★★★ **THE PER-GADGET JUNK DISCHARGE — `compiled = mixOn ∘ source`**
+
+★★ THIS IS THE TEMPLATE `JunkChannel` OPENED, FILLED IN FOR A REAL GADGET.  The SOURCE channel
+applies `S` to the data and leaves the ancilla in `|0⟩`; the COMPILED one leaves it maximally
+mixed.  `mixOn` is exactly the difference, and §9 proves it — so
+`ppmSpecSat_of_resourceLocal`'s per-gadget obligation is discharged for this shape.
+
+★ THE TWO MIXTURES ARE THE SAME ONE.  `½(|+⟩⟨+| + |−⟩⟨−|)` and `½(|0⟩⟨0| + |1⟩⟨1|)` are both
+`1/2`, so the compiled output and `mixOn` of the source output agree even though they are written
+over different ancilla bases. -/
+
+/-- `|1⟩`. -/
+noncomputable def oneKet : StateVec 1 := !![0; 1]
+
+/-- `X` on the LOW (ancilla) wire flips `|0⟩` to `|1⟩` and leaves the data factor alone. -/
+theorem padX_low_zero (a : StateVec 1) :
+    pad_u 2 1 σx * (a ⊗ᵥ zeroKet) = a ⊗ᵥ oneKet := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [zeroKet, oneKet, σx, Matrix.mul_apply, Fin.sum_univ_four,
+          FormalRV.Shor.ShiftBaseCom.pad_u_apply (by norm_num : (1:Nat) < 2),
+          FormalRV.Shor.ShiftBaseCom.bitAt, kron_vec_apply, kron_vec_high, kron_vec_low]
+
+/-- ★★★★★★ **THE DISCHARGE.** -/
+theorem quarterRot_is_mixOn_of_S (ψ : StateVec 1) :
+    (1/2 : ℂ) • ((Sdata ψ ⊗ᵥ plusKet) * (Sdata ψ ⊗ᵥ plusKet).conjTranspose)
+      + (1/2 : ℂ) • ((Sdata ψ ⊗ᵥ minusKet) * (Sdata ψ ⊗ᵥ minusKet).conjTranspose)
+      = JunkChannel.mixOn 2 1
+          ((Sdata ψ ⊗ᵥ zeroKet) * (Sdata ψ ⊗ᵥ zeroKet).conjTranspose) := by
+  have hne : ((Real.sqrt 2 : ℂ)) ≠ 0 := by
+    have : (0 : ℝ) < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
+    exact_mod_cast ne_of_gt this
+  show _ = (1 / 2 : ℂ) • (_ + pad_u 2 1 σx * _ * pad_u 2 1 σx)
+  rw [show pad_u 2 1 σx * ((Sdata ψ ⊗ᵥ zeroKet) * (Sdata ψ ⊗ᵥ zeroKet).conjTranspose)
+            * pad_u 2 1 σx
+          = (pad_u 2 1 σx * (Sdata ψ ⊗ᵥ zeroKet))
+            * (pad_u 2 1 σx * (Sdata ψ ⊗ᵥ zeroKet)).conjTranspose from by
+        rw [Matrix.conjTranspose_mul]
+        rw [show (pad_u 2 1 σx).conjTranspose = pad_u 2 1 σx from by
+              rw [pad_u_conjTranspose]
+              congr 1
+              ext i j; fin_cases i <;> fin_cases j <;> simp [σx, Matrix.conjTranspose_apply]]
+        simp only [Matrix.mul_assoc],
+      padX_low_zero]
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [plusKet, minusKet, zeroKet, oneKet, Matrix.mul_apply, Fin.sum_univ_one,
+          Matrix.smul_apply, Matrix.add_apply, Matrix.conjTranspose_apply,
+          kron_vec_apply, kron_vec_high, kron_vec_low, Complex.conj_ofReal] <;>
+    field_simp <;> rw [sqrt2_sq] <;> ring
+
+#print axioms quarterRot_is_mixOn_of_S
 
 /-- ⚠⚠ **ANTI-VACUITY: the two axes are DIFFERENT operators.**  Without this, §2 could be four
 equations about one projector wearing two names, and §3 would collapse.  `Z⊗Z` and `I⊗X` disagree
