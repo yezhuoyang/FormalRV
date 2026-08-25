@@ -118,6 +118,64 @@ def subst (σ : List (String × IdxExpr)) : IdxExpr → IdxExpr
   | .mod a b => .mod (subst σ a) (subst σ b)
   | .arr nm i => .arr nm (subst σ i)
 
+/-! ## §1b. ★ NORMALISING EVERY INDEX THE ARTIFACT PRINTS.
+
+⚠ `addN`/`mulN`/`subN` fold only where THIS module builds an expression.  Most indices come from
+elsewhere — `ofGExpr` translating the `.qppm`, and `LowerCtx.rotAnc (.sub hi lo)` building a width
+with a RAW `.sub` — so the emitted text carried
+
+    magic |T> x(tSynth[k + 1 + 2]) -> anc[abase + (synthAnc[k + 1 + 2] - 0), …)
+
+`k + 1 + 2` never folded to `k + 3`, and `- 0` never disappeared, because nothing normalised the
+terms that were not built here.  The VALUE was right and the artifact is what a person audits.
+
+★ `normIdx` re-folds an expression bottom-up through the SAME three combinators, so there is one
+notion of "simplified" and not a second one that could disagree. -/
+
+/-- Fold an index expression bottom-up. -/
+def normIdx : IdxExpr → IdxExpr
+  | .lit n => .lit n
+  | .var v => .var v
+  | .add a b => addN (normIdx a) (normIdx b)
+  | .sub a b => subN (normIdx a) (normIdx b)
+  | .mul a b => mulN (normIdx a) (normIdx b)
+  | .pow a b => .pow (normIdx a) (normIdx b)
+  | .div a b => .div (normIdx a) (normIdx b)
+  | .mod a b => .mod (normIdx a) (normIdx b)
+  | .arr nm i => .arr nm (normIdx i)
+
+def normRegion : RegionE → RegionE
+  | .rect r c w => .rect (normIdx r) (normIdx c) (normIdx w)
+  | .cells cs => .cells (cs.map (fun c => (normIdx c.1, normIdx c.2)))
+
+def normBand (b : Band) : Band := ⟨normIdx b.lo, normIdx b.hi⟩
+
+def normFac (f : LFactor) : LFactor := ⟨normIdx f.patch, normIdx f.logical, f.kind⟩
+
+def normStmt : QECStmt → QECStmt
+  | .alloc r => .alloc (normRegion r)
+  | .free => .free
+  | .request g => .request (normRegion g)
+  | .release => .release
+  | .mergeOp t b =>
+      .mergeOp (t.map normFac) (b.map (fun m => { m with anc := normBand m.anc }))
+  | .condMerge sel a b => .condMerge (sel.map normIdx) (a.map normFac) (b.map normFac)
+  | .mergeBatch ts => .mergeBatch (ts.map (fun t => t.map normFac))
+  | .extract r st =>
+      .extract (normIdx r)
+        (st.map (fun e => ⟨⟨e.blk.family, normIdx e.blk.block, normIdx e.blk.logical⟩, normBand e.dst⟩))
+  | .split st => .split (st.map (fun p => { p with yields := p.yields.map normFac }))
+  | .decode r sr => .decode (normIdx r) (sr.map normBand)
+  | .magic k c d => .magic k (normIdx c) (d.map normBand)
+
+/-- **THE WHOLE PROGRAM, NORMALISED.** -/
+def normProg : QECProg → QECProg
+  | .skip => .skip
+  | .stmt s => .stmt (normStmt s)
+  | .seq a b => .seq (normProg a) (normProg b)
+  | .forRange v lo hi b => .forRange v (normIdx lo) (normIdx hi) (normProg b)
+  | .call nm args => .call nm (args.map normIdx)
+
 /-! ## §2. How much ancilla a program wants. -/
 
 /-- The SIZE of a footprint.  ⚠ `cells` is an explicit tile list, so its size is its length — a

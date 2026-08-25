@@ -144,7 +144,7 @@ def main : IO Unit := do
                          (fun acc t => if acc.any (fun u => u.1 == t.1) then acc else acc ++ [t]) []
             let tys : List File.CodeType :=
               ⟨"Surface", 9, 1, "3", some (Codes.Surface.rotatedSurface 3)⟩
-                :: mts.map (fun t => ⟨t.1, t.2, 1, "3", none⟩)
+                :: mts.map (fun t => ⟨t.1, t.2.1, t.2.2, "3", none⟩)
             let out := renderLibrary { base with types := tys } gs
             IO.FS.writeFile s!"FormalRV/QEC/Exercises/{nm}.qec" out
             let ns := gs.foldl (fun a g => a + QECProg.nodes g.2.2.1) 0
@@ -183,8 +183,11 @@ def main : IO Unit := do
             let D : QecDecl := ⟨[fam]⟩
             -- ★ gadgets FIRST, in declaration order, so the program's walk can price every call.
             let (cApp, gsF) := SurfaceFill.fillGadgets D gs1
+            -- ★ NORMALISE LAST.  Indices arriving from `ofGExpr` and from `LowerCtx.rotAnc`'s raw
+            --   `.sub` were never folded, so the text carried `k + 1 + 2` and `- 0`.
             let gs := gsF.map (fun g =>
-              { g with body := SurfaceFill.addRegArg (.lit 0) (SurfaceFill.prune g.body) })
+              { g with body := AncBand.normProg
+                         (SurfaceFill.addRegArg (.lit 0) (SurfaceFill.prune g.body)) })
             -- ★★ `c:` IS THE SYNDROME WIDTH, NOT THE `.qppm`'s `c:`.  They are DIFFERENT REGISTERS:
             --    the `.qppm`'s `c` is the PPM OUTCOME register (one bit per measurement), while a
             --    `.qec`'s `c` is the SYNDROME band an `extract` writes — `rounds × checkCount` per
@@ -193,7 +196,7 @@ def main : IO Unit := do
             --    header cannot drift from the body.
             let (pFilled, stEnd) := SurfaceFill.fill D cApp {} p1
             -- ★ `fill` already appended each call's `cbase`; only the register base is left.
-            let p := SurfaceFill.addRegArg (.lit 0) (SurfaceFill.prune pFilled)
+            let p := AncBand.normProg (SurfaceFill.addRegArg (.lit 0) (SurfaceFill.prune pFilled))
             let cE := stEnd.cbase
             -- ★ and DECLARE every merged type the file binds — a merge names a type `codes:` lists.
             let mts := (gs.flatMap (fun g => SurfaceFill.mergedTypes D g.body)
@@ -201,7 +204,7 @@ def main : IO Unit := do
                          (fun acc t => if acc.any (fun u => u.1 == t.1) then acc else acc ++ [t]) []
             let tys : List File.CodeType :=
               ⟨"Surface", 9, 1, "3", some (Codes.Surface.rotatedSurface 3)⟩
-                :: mts.map (fun t => ⟨t.1, t.2, 1, "3", none⟩)
+                :: mts.map (fun t => ⟨t.1, t.2.1, t.2.2, "3", none⟩)
             let qregs : List File.RegDecl := [⟨"Surface", FormalRV.QEC.Parametric.IdxExpr.lit (width + 1), "Q"⟩]
             -- ★★★ THE `resource` LINE — WITHOUT IT THE COST OBLIGATION PASSES VACUOUSLY.
             --   `claims := []` meant `File.checkClaims` had nothing to compare, so every emitted
@@ -234,7 +237,7 @@ def main : IO Unit := do
               , ("allocs",   .lit (Resource.progAllocs env0 rp))
               , ("magic",    .lit (Resource.progMagic env0 rp)) ]
             let out := renderFile
-              { base with prog := p, gadgets := gs, anc := ancE, cbits := cE,
+              { base with prog := p, gadgets := gs, anc := AncBand.normIdx ancE, cbits := AncBand.normIdx cE,
                           types := tys, regs := qregs, claims := claims }
             IO.FS.writeFile s!"FormalRV/QEC/Exercises/{nm}.qec" out
             let gn := gs.foldl (fun a g => a + QECProg.nodes g.body) 0
