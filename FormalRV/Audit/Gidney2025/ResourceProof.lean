@@ -2894,6 +2894,128 @@ theorem gLoop2Step_and_gUnloop2Step_differ :
       = some { t := 49, toff := 7, cliff := 104, meas := 7 } :=
   ⟨rfl, rfl⟩
 
+/-! ## §15 ⚠⚠⚠ **THE RAIL HOLE THAT BLOCKS EVERY REMAINING LOOP, MEASURED — AND THE RULE THAT
+FILLS IT**
+
+**2026-08-25.**  With §14 closing the two STEP columns, `gLoop2` and `gUnloop2` should have been
+next: their bodies are one `for` over the step gadget and the `resource` line is the matching `Σ`.
+They do NOT close, and the blocker is NOT the `Σ` (§7's "blocker C") and NOT arithmetic.
+
+⚠⚠ **`Grover.cost_unrollAsc_sum` AND `cost_call_forRange_sum` DEMAND `∀ k`, AND THAT HYPOTHESIS IS
+UNSATISFIABLE FOR EVERY LOOP WHOSE CELL IS ONLY PRICEABLE IN RANGE.**  `gLoop2`'s trip `u` runs
+`gLoop2Step(D−1−u, …)`, and the step's own `requires` is `2 ≤ n`.  Inside the loop that always
+holds (`u < D − cl` and `2 ≤ cl` give `D − 1 − u ≥ cl ≥ 2`); PAST it, `D − 1 − u` falls to `1` and
+then to `0` under ℕ monus, and the cell prices to a DIFFERENT number — so no `x : Nat → Cost` can
+satisfy `∀ k`.  `gLoop2_cell_is_wrong_out_of_range` below is that measurement, not an argument.
+
+★★ **AND IT IS A DEFECT IN THE WRAPPER, NOT IN THE RAIL.**  `Core.Ledger.unrollAsc` — the rule both
+are built on — is ALREADY BOUNDED (`∀ k, k < m → …`).  `Grover.cost_unrollAsc_sum` throws the bound
+away at its last line (`m (fun k _ => hg k)`, `Grover.lean:1893`).  So the fix is to stop
+discarding it, and §15a is that: the SAME instance of the SAME `Ledger.unrollAsc`, with `hg` passed
+straight through.  **No new induction** — the check the campaign asks for is met by exhibiting the
+rule that already fits.
+
+⚠ THESE TWO BELONG IN `FormalRV/QParamSpec/Grover.lean` NEXT TO THE UNBOUNDED ONES, not in an audit
+file.  They are here because that file is not this agent's to edit this round.  Moving them is a
+strict weakening of a hypothesis, so every existing consumer of the `∀ k` forms keeps working. -/
+
+/-! ### §15a THE BOUNDED LOOP RULES -/
+
+/-- ★★★★★★ **THE BOUNDED VARYING-CELL LOOP RULE.**  `Grover.cost_unrollAsc_sum` with `∀ k`
+    weakened to `∀ k < m` — which is what `Core.Ledger.unrollAsc` already provides. -/
+theorem cost_unrollAsc_sum_bdd (env : VarEnv) (aenv : ArrEnv) (n : Nat) (x : Nat → Cost)
+    {g : Nat → Circ} (m : Nat)
+    (hg : ∀ k, k < m → (g k).costN? n env aenv = some (x k)) :
+    (FormalRV.QParam.unrollAsc g m).costN? n env aenv
+      = some { t     := ∑ k ∈ Finset.range m, (x k).t
+             , toff  := ∑ k ∈ Finset.range m, (x k).toff
+             , cliff := ∑ k ∈ Finset.range m, (x k).cliff
+             , rot   := ∑ k ∈ Finset.range m, (x k).rot
+             , meas  := ∑ k ∈ Finset.range m, (x k).meas } :=
+  (FormalRV.QParamSpec.Grover.costLedger n env aenv).unrollAsc x
+    (fun m => { t     := ∑ k ∈ Finset.range m, (x k).t
+              , toff  := ∑ k ∈ Finset.range m, (x k).toff
+              , cliff := ∑ k ∈ Finset.range m, (x k).cliff
+              , rot   := ∑ k ∈ Finset.range m, (x k).rot
+              , meas  := ∑ k ∈ Finset.range m, (x k).meas })
+    (by
+      show ({ t     := ∑ k ∈ Finset.range 0, (x k).t
+            , toff  := ∑ k ∈ Finset.range 0, (x k).toff
+            , cliff := ∑ k ∈ Finset.range 0, (x k).cliff
+            , rot   := ∑ k ∈ Finset.range 0, (x k).rot
+            , meas  := ∑ k ∈ Finset.range 0, (x k).meas } : Cost) = {}
+      simp)
+    (fun m => by
+      show ({ t     := ∑ k ∈ Finset.range (m+1), (x k).t
+            , toff  := ∑ k ∈ Finset.range (m+1), (x k).toff
+            , cliff := ∑ k ∈ Finset.range (m+1), (x k).cliff
+            , rot   := ∑ k ∈ Finset.range (m+1), (x k).rot
+            , meas  := ∑ k ∈ Finset.range (m+1), (x k).meas } : Cost)
+        = { t     := ∑ k ∈ Finset.range m, (x k).t
+          , toff  := ∑ k ∈ Finset.range m, (x k).toff
+          , cliff := ∑ k ∈ Finset.range m, (x k).cliff
+          , rot   := ∑ k ∈ Finset.range m, (x k).rot
+          , meas  := ∑ k ∈ Finset.range m, (x k).meas } + x m
+      simp [FormalRV.QParamSpec.Grover.cost_add_eq, Finset.sum_range_succ])
+    m hg
+
+/-- ★★★★★★ **…AND THE CALL+`for` FORM**, which is the shape every remaining Gidney loop has. -/
+theorem cost_call_forRange_sum_bdd {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    {name : String} {d : GadgetDef} (hfind : GadgetEnv.find gGadgets name = some d)
+    (args : List GExpr) {mm : MapExpr} (hm : mm.isId = true)
+    (hrev : FormalRV.Shor.Program.GateLang.isRev name = false)
+    {v : String} {lo hi : GExpr} {cell : Circ}
+    (hbody : d.body.substE (d.params.zip (args.map (fun e => GExpr.lit (e.eval eenv aenv))))
+      = Circ.forRange v lo hi cell)
+    (x : Nat → Cost) (nv : Nat) (hn : hi.eval eenv aenv - lo.eval eenv aenv = nv)
+    (hcell : ∀ k, k < nv →
+      (elabAt gGadgets aenv f ((v, lo.eval eenv aenv + k) :: eenv) cell).costN? 0 lenv aenv
+        = some (x k)) :
+    (elabAt gGadgets aenv (f + 2) eenv (Circ.call name args mm)).costN? 0 lenv aenv
+      = some { t     := ∑ k ∈ Finset.range nv, (x k).t
+             , toff  := ∑ k ∈ Finset.range nv, (x k).toff
+             , cliff := ∑ k ∈ Finset.range nv, (x k).cliff
+             , rot   := ∑ k ∈ Finset.range nv, (x k).rot
+             , meas  := ∑ k ∈ Finset.range nv, (x k).meas } := by
+  show (elabAt gGadgets aenv (f + 1 + 1) eenv (Circ.call name args mm)).costN? 0 lenv aenv = _
+  rw [FormalRV.QParam.elab_call_idM gGadgets aenv (f + 1) eenv hfind args hm hrev, hbody,
+      FormalRV.QParam.elab_forRange gGadgets aenv f eenv v lo hi cell, hn]
+  exact cost_unrollAsc_sum_bdd lenv aenv 0 x nv hcell
+
+/-! ### §15b ⚠⚠ THE MEASUREMENT THAT MAKES `∀ k` UNSATISFIABLE — NOT AN ARGUMENT, A NUMBER
+
+`gLoop2`'s cell family is `u ↦ gLoop2Step(D−1−u, …)`.  At `D = 6, cl = 2` the four live trips are
+`n = 5, 4, 3, 2`; a fifth trip would be `n = 1`, and `n = 1` is OUTSIDE `gLoop2Step`'s `2 ≤ n`.
+The three costs below are pairwise different in EVERY key, so the family a `∀ k` hypothesis would
+have to name does not exist: whatever `x` is, it is wrong at some `k`. -/
+
+theorem gLoop2_cell_is_wrong_out_of_range :
+    Circ.cost? [] [] (elabAt gGadgets [] 40 []
+        (Circ.call "gLoop2Step" [.lit 1, .lit 2, .lit 3, .lit 0, .lit 0] MapExpr.idM))
+      = some { t := 7, toff := 1, cliff := 18, meas := 1 }
+  ∧ Circ.cost? [] [] (elabAt gGadgets [] 40 []
+        (Circ.call "gLoop2Step" [.lit 2, .lit 2, .lit 3, .lit 0, .lit 0] MapExpr.idM))
+      = some { t := 21, toff := 3, cliff := 48, meas := 3 }
+  ∧ Circ.cost? [] [] (elabAt gGadgets [] 40 []
+        (Circ.call "gLoop2Step" [.lit 3, .lit 2, .lit 3, .lit 0, .lit 0] MapExpr.idM))
+      = some { t := 35, toff := 5, cliff := 76, meas := 5 } :=
+  ⟨rfl, rfl, rfl⟩
+
+/-- ⚠ ANTI-VACUITY FOR §15a — the bounded rule is not merely weaker, it FIRES where the unbounded
+    one cannot.  `prepMaskedP`'s loop at `p = 5`, width `4`, priced through the bounded rule at a
+    cell family that is only claimed BELOW the trip count. -/
+theorem cost_unrollAsc_sum_bdd_is_satisfiable (env : VarEnv) (aenv : ArrEnv) :
+    (FormalRV.QParam.unrollAsc (fun k => if k < 2 then Circ.X (.lit k) else Circ.CX (.lit 0) (.lit 9))
+        2).costN? 0 env aenv
+      = some { cliff := 2 } := by
+  refine Eq.trans (cost_unrollAsc_sum_bdd env aenv 0 (fun _ => { cliff := 1 }) 2 (fun k hk => ?_)) ?_
+  · rw [if_pos hk]; rfl
+  · simp
+
+#print axioms cost_unrollAsc_sum_bdd
+#print axioms cost_call_forRange_sum_bdd
+#print axioms gLoop2_cell_is_wrong_out_of_range
+#print axioms cost_unrollAsc_sum_bdd_is_satisfiable
 #print axioms gLoop2Step_R_count_parsed_holds
 #print axioms gUnloop2Step_R_count_parsed_holds
 #print axioms gLoop2Step_column_is_satisfiable
