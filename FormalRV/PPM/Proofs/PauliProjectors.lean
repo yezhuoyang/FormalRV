@@ -356,6 +356,62 @@ theorem cnot_comm_padZ (dim Q A W : Nat) (hQ : Q < dim) (hA : A < dim) (hW : W <
         Matrix.mul_assoc]
 
 #print axioms cnot_comm_padZ
+
+/-! ## §9 ★★★★★★ **THE TWO-RUNG LADDER — what `quarterRot`'s joint measurement actually lowers to**
+
+★★ `measPCircAtWire` emits ONE CX PER PAULI FACTOR onto `measAnc`, then measures `measAnc`.  A
+`quarterRot`'s first measurement is the TWO-factor axis `Z_Q·Z_A`, so its ladder has two rungs, and
+what it does to the measured axis is §7 applied twice with §8 in between:
+
+    (U₂U₁) Z_M (U₂U₁)ᴴ = U₂ (Z_Q Z_M) U₂ = Z_Q (U₂ Z_M U₂) = Z_Q Z_A Z_M
+
+★ SO THE LADDER MEASURES THE THREE-WIRE PRODUCT, and on a CLEAN `measAnc` (`Z_M = +1`) that is
+exactly the two-wire axis the gadget names.  ⚠ The `Z_M` factor is not noise — it is why the
+measurement ancilla has to start clean, the same `CleanAt` precondition `MeasBridge` §5 carries. -/
+
+/-- ★ THE UNLATCH IS THE REVERSED LADDER, AND THAT IS WHAT MAKES THIS A CONJUGATION.
+`measPCircAtWire` emits `unl := ws.reverse.foldl …`, and since each rung is self-adjoint
+`(U₂U₁)ᴴ = U₁U₂` — so the compiler's reversal IS the adjoint.  ⚠ Writing both halves in the same
+order would need the two rungs to COMMUTE (true, but a separate lemma) and would not match
+the emitted circuit. -/
+theorem ladder2_conj_padZ (dim Q A M : Nat) (hQ : Q < dim) (hA : A < dim) (hM : M < dim)
+    (hQM : Q ≠ M) (hAM : A ≠ M) (hQA : Q ≠ A) :
+    (ueval_cnot dim A M * ueval_cnot dim Q M) * pad_u dim M σz
+        * (ueval_cnot dim Q M * ueval_cnot dim A M)
+      = pad_u dim Q σz * (pad_u dim A σz * pad_u dim M σz) := by
+  have h1 := cnot_conj_padZ dim Q M hQ hM hQM
+  have h2 := cnot_conj_padZ dim A M hA hM hAM
+  -- ⚠ `cnot_comm_padZ dim Q A W` is CNOT(Q→A) vs `Z_W`; here the gate is CNOT(A→M) and the
+  --   spectator is `Z_Q`, so the arguments are (A, M, Q) — not (Q, A, M).
+  have hc := cnot_comm_padZ dim A M Q hA hM hQ hAM hQM
+  calc (ueval_cnot dim A M * ueval_cnot dim Q M) * pad_u dim M σz
+          * (ueval_cnot dim Q M * ueval_cnot dim A M)
+      = ueval_cnot dim A M
+          * (ueval_cnot dim Q M * pad_u dim M σz * ueval_cnot dim Q M)
+          * ueval_cnot dim A M := by
+        simp only [Matrix.mul_assoc]
+    _ = ueval_cnot dim A M * (pad_u dim Q σz * pad_u dim M σz) * ueval_cnot dim A M := by
+        rw [h1]
+    _ = pad_u dim Q σz
+          * (ueval_cnot dim A M * pad_u dim M σz * ueval_cnot dim A M) := by
+        rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hc]
+        simp only [Matrix.mul_assoc]
+    _ = pad_u dim Q σz * (pad_u dim A σz * pad_u dim M σz) := by rw [h2]
+
+/-- ★★★ **AND THE PRODUCT IS AN `SAInv`** — so §6's `proj_conj` turns §9 into a statement about
+the PROJECTORS, with the outcome label fixed. -/
+noncomputable def padZZZ (dim a b c : Nat) (ha : a < dim) (hb : b < dim) (hc : c < dim)
+    (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) : SAInv dim :=
+  SAInv.mulComm (padZ dim a ha) (padZZ dim b c hb hc hbc)
+    (by
+      show pad_u dim a σz * (pad_u dim b σz * pad_u dim c σz)
+          = pad_u dim b σz * pad_u dim c σz * pad_u dim a σz
+      rw [← Matrix.mul_assoc, pad_u_disjoint_comm dim a b σz σz ha hb hab,
+          Matrix.mul_assoc, pad_u_disjoint_comm dim a c σz σz ha hc hac,
+          ← Matrix.mul_assoc])
+
+#print axioms ladder2_conj_padZ
+
 #print axioms SAInv.proj_idem
 #print axioms SAInv.proj_resolution
 #print axioms proj_padZ_eq
