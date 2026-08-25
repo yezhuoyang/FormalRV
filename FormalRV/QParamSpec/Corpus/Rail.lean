@@ -777,6 +777,166 @@ theorem testBit_xorNN (x y : Nat) :
           rw [Nat.testBit_lt_two_pow hlt, hb]
         · exact ih j (by omega)
 
+/-! ### §8a″ ★★★★★ `andN` — the corpus's low-`k` bitwise AND, over ANY `DefEnv`
+
+★ ADDED 2026-08-25, and it belongs HERE for exactly the reason §8a′ records for `xorN`: **two
+`.prog` files already declare `andN` and NOTHING in the tree could read it** —
+`FormalRV/Arithmetic/RippleCarryAdder/gidney.prog:8-9` and
+`FormalRV/Audit/CainXu2026/80_CainXu2026.prog:48-49`.  Their bodies are the SAME term: the second
+writes `bit(x,k) * bit(y,k) * 2^k` and the first `(bit(x,k) * bit(y,k)) * 2^k`, and `*` is
+left-associative, so both parse to `mul (mul bit bit) (pow 2 k)`.  A per-file copy would have been
+a second rail for one lemma.
+
+⚠ THE CONSUMERS ARE THE CCX ROWS.  A `for … CCX(a, b, t)` writes `t ⊕= a·b`, so its `ensures` is
+`xorN(n, t, andN(n, a, b))` — Cain–Xu's `qclaInitG` and `qclaMask` are both exactly that shape.
+Without this section neither can even evaluate its `ensures`, and an unresolved `define` evaluates
+to `0` SILENTLY (§3), so a row written without it would be green about the constant zero.
+
+★ `andNN`, `andNN_lt` and `testBit_andNN` are `DefEnv`-FREE — they are statements about `Nat` — so
+only the unfold and the value chain carry a `DefEnv`, exactly as in §8a′. -/
+
+def andNN : Nat → Nat → Nat → Nat
+  | 0,     _, _ => 0
+  | k + 1, x, y => andNN k x y + (bitN x k * bitN y k) * 2^k
+
+abbrev andNBody : SExpr :=
+  SExpr.iteCmp CmpOp.eq (.var "k") (.lit 0) (.lit 0)
+    (SExpr.add (SExpr.app "andN" [SExpr.sub (.var "k") (.lit 1), .var "x", .var "y"])
+      (SExpr.mul
+        (SExpr.mul (SExpr.app "bit" [.var "x", SExpr.sub (.var "k") (.lit 1)])
+                   (SExpr.app "bit" [.var "y", SExpr.sub (.var "k") (.lit 1)]))
+        (SExpr.pow (.lit 2) (SExpr.sub (.var "k") (.lit 1)))))
+
+theorem andN_unfold_gen (de : DefEnv)
+    (hlk : de.find? (fun p => p.1 == "andN")
+      = some ("andN", { params := ["k","x","y"], body := andNBody }))
+    (F : Nat) (c : Ctx) (K X Y : SExpr) :
+    SExpr.evalF de (F+1) c (SExpr.app "andN" [K, X, Y])
+      = SExpr.evalF de F
+          { c with vars := [("k", SExpr.evalF de F c K),
+                            ("x", SExpr.evalF de F c X),
+                            ("y", SExpr.evalF de F c Y)] ++ c.vars }
+          andNBody := by
+  conv_lhs => rw [SExpr.evalF]
+  rw [hlk]
+  rfl
+
+/-- ★★★★★ `andN` AS A VALUE.  ⚠ Fuel `F + (k+1)` — the same accounting §8a′ pays: entering costs
+    one and the recursive call sits at the SAME depth as the two `bit` calls, so the bound grows by
+    ONE per level. -/
+theorem andN_value_gen (de : DefEnv)
+    (hlkA : de.find? (fun p => p.1 == "andN")
+      = some ("andN", { params := ["k","x","y"], body := andNBody }))
+    (hlkB : de.find? (fun p => p.1 == "bit")
+      = some ("bit", { params := ["e","k"],
+                       body := SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2) }))
+    (x y : Nat) :
+    ∀ (k F : Nat) (c : Ctx) (Ke Xe Ye : SExpr),
+      (∀ f, SExpr.evalF de f c Ke = (k : ℂ)) →
+      (∀ f, SExpr.evalF de f c Xe = (x : ℂ)) →
+      (∀ f, SExpr.evalF de f c Ye = (y : ℂ)) →
+      SExpr.evalF de (F + (k+1)) c (SExpr.app "andN" [Ke, Xe, Ye])
+        = ((andNN k x y : Nat) : ℂ) := by
+  intro k
+  induction k with
+  | zero =>
+      intro F c Ke Xe Ye hK _ _
+      have hf : F + (0+1) = F + 1 := by omega
+      rw [hf, andN_unfold_gen de hlkA F c Ke Xe Ye, hK F]
+      set c' : Ctx := { c with vars := [("k", ((0:Nat):ℂ)),
+                                        ("x", SExpr.evalF de F c Xe),
+                                        ("y", SExpr.evalF de F c Ye)] ++ c.vars } with hc'
+      refine valN_iteCmp_eq de F c' _ _ _ _ 0 0 (andNN 0 x y)
+        (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _) ?_ ?_
+      · intro _; exact valN_lit _ _ _ _
+      · intro hne; exact absurd rfl hne
+  | succ K ih =>
+      intro F c Ke Xe Ye hK hX hY
+      have hf : F + (K+1+1) = (F + (K+1)) + 1 := by omega
+      rw [hf, andN_unfold_gen de hlkA (F + (K+1)) c Ke Xe Ye, hK (F+(K+1)), hX (F+(K+1)),
+          hY (F+(K+1))]
+      set c' : Ctx := { c with vars := [("k", ((K+1:Nat):ℂ)), ("x", (x:ℂ)), ("y", (y:ℂ))]
+                              ++ c.vars } with hc'
+      have hvk : ∀ f, SExpr.evalF de f c' (SExpr.var "k") = ((K+1:Nat):ℂ) :=
+        fun f => valN_var _ _ _ _ _ rfl
+      have hvx : ∀ f, SExpr.evalF de f c' (SExpr.var "x") = ((x:Nat):ℂ) :=
+        fun f => valN_var _ _ _ _ _ rfl
+      have hvy : ∀ f, SExpr.evalF de f c' (SExpr.var "y") = ((y:Nat):ℂ) :=
+        fun f => valN_var _ _ _ _ _ rfl
+      have hpred : ∀ f, SExpr.evalF de f c' (SExpr.sub (.var "k") (.lit 1)) = ((K:Nat):ℂ) := by
+        intro f
+        have h := valN_sub de f c' (.var "k") (.lit 1) (K+1) 1 (hvk f)
+          (valN_lit _ _ _ _) (by omega)
+        simpa using h
+      have hrec : SExpr.evalF de (F + (K+1)) c'
+          (SExpr.app "andN" [SExpr.sub (.var "k") (.lit 1), .var "x", .var "y"])
+          = ((andNN K x y : Nat) : ℂ) := ih F c' _ _ _ hpred hvx hvy
+      have hbx : SExpr.evalF de (F + (K+1)) c'
+          (SExpr.app "bit" [.var "x", SExpr.sub (.var "k") (.lit 1)])
+          = ((bitN x K : Nat) : ℂ) := by
+        have e : F + (K+1) = (F+K) + 1 := by omega
+        rw [e]; exact bit_value_gen de hlkB (F+K) c' _ _ x K (hvx _) (hpred _)
+      have hby : SExpr.evalF de (F + (K+1)) c'
+          (SExpr.app "bit" [.var "y", SExpr.sub (.var "k") (.lit 1)])
+          = ((bitN y K : Nat) : ℂ) := by
+        have e : F + (K+1) = (F+K) + 1 := by omega
+        rw [e]; exact bit_value_gen de hlkB (F+K) c' _ _ y K (hvy _) (hpred _)
+      refine valN_iteCmp_eq de (F + (K+1)) c' _ _ _ _ (K+1) 0 (andNN (K+1) x y)
+        (hvk _) (valN_lit _ _ _ _) ?_ ?_
+      · intro hc0; exact absurd hc0 (by omega)
+      · intro _
+        exact valN_add _ _ _ _ _ (andNN K x y) ((bitN x K * bitN y K) * 2^K) hrec
+          (valN_mul _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ hbx hby)
+            (valN_pow _ _ _ _ _ 2 K (valN_lit _ _ _ _) (hpred _)))
+
+theorem andNN_lt (k x y : Nat) : andNN k x y < 2^k := by
+  induction k with
+  | zero => simp [andNN]
+  | succ m ih =>
+      have hb : bitN x m * bitN y m ≤ 1 := by
+        unfold bitN
+        cases Nat.testBit x m <;> cases Nat.testBit y m <;> decide
+      have : (2:Nat)^(m+1) = 2^m + 2^m := by rw [pow_succ]; ring
+      show andNN m x y + (bitN x m * bitN y m) * 2^m < 2^(m+1)
+      have := Nat.mul_le_mul_right (2^m) hb
+      omega
+
+/-- the `Nat`-valued product of two BITS is the `Bool` and, as a 0/1 literal. -/
+theorem bitN_and_eq (x y k : Nat) :
+    bitN x k * bitN y k = if (Nat.testBit x k && Nat.testBit y k) then 1 else 0 := by
+  unfold bitN
+  cases Nat.testBit x k <;> cases Nat.testBit y k <;> rfl
+
+/-- ★★★★★ **`andN k x y` IS THE LOW-`k` BITWISE AND.**  Bit `j < k` is `x_j ∧ y_j`.  The exact
+    twin of `testBit_xorNN`, and the form a CCX row's `ensures` is written in. -/
+theorem testBit_andNN (x y : Nat) :
+    ∀ (k j : Nat), j < k → Nat.testBit (andNN k x y) j = (Nat.testBit x j && Nat.testBit y j) := by
+  intro k
+  induction k with
+  | zero => intro j hj; omega
+  | succ m ih =>
+      intro j hj
+      have hlt : andNN m x y < 2^m := andNN_lt m x y
+      show Nat.testBit (andNN m x y + (bitN x m * bitN y m) * 2^m) j = _
+      rw [bitN_and_eq]
+      by_cases hb : (Nat.testBit x m && Nat.testBit y m) = true
+      · rw [if_pos hb, Nat.one_mul, Nat.add_comm]
+        by_cases hjm : j = m
+        · subst hjm
+          rw [Nat.testBit_two_pow_add_eq, Nat.testBit_lt_two_pow hlt, hb]
+          rfl
+        · rw [Nat.testBit_two_pow_add_gt (by omega : j < m), ih j (by omega)]
+      · rw [Bool.not_eq_true] at hb
+        rw [if_neg (by simp [hb]), Nat.zero_mul, Nat.add_zero]
+        by_cases hjm : j = m
+        · subst hjm
+          rw [Nat.testBit_lt_two_pow hlt, hb]
+        · exact ih j (by omega)
+
+/-- ⚠⚠ ANTI-VACUITY for §8a″: it COMPUTES, and it computes something a typo would get wrong.
+    `andN 4 0b1100 0b1010 = 0b1000 = 8` — the two operands share exactly bit 3. -/
+theorem andNN_is_satisfiable : andNN 4 12 10 = 8 := by decide
+
 /-! ### §8b the Σ ARM
 
 ⚠⚠ **THE `.sum` ARM FOLDS OVER A `List ℂ`, NOT A `List Nat` — AND THE `.prog` GRAMMAR NEVER SAYS
@@ -2699,6 +2859,10 @@ theorem specTriple_of_phase_eigen
   intro c' hc'
   rw [hA, hE]
   simp only [Assertion.asWriter, Assertion.toVec]
+  -- ★ the `| none =>` arm is `satisfiesKetStab` (marginal on the wires the `ensures` NAMES), not a
+  --   full `dim`-wide equality.  `satisfiesKetStab_of_eq` is the congruence that lets this proof —
+  --   which produces the OLD equality verbatim — carry over unchanged beneath it.
+  refine satisfiesKetStab_of_eq de fuel c' dim (.smul e pre) _ ?_
   show c_eval (Com.embedU U)
       (Ket.toVec de fuel c' dim pre * (Ket.toVec de fuel c' dim pre)ᴴ) = _
   rw [c_eval_embedU, conj_outer_product, hc', smul_outer_product, toVec_smul_outer]
@@ -2738,6 +2902,9 @@ theorem specTriple_of_conjugation
   intro c' hc'
   rw [hA, hE]
   simp only [hpost, Assertion.toVec]
+  -- ★ same one-line repair as `specTriple_of_phase_eigen`: the corrected `| none =>` arm is a
+  --   `satisfiesKetStab`, and `satisfiesKetStab_of_eq` accepts the equality this proof already had.
+  refine satisfiesKetStab_of_eq de fuel c' dim post _ ?_
   rw [hC, conj_outer_product, hc']
 
 /-- ★★★★★ …and the `comUnitary` form, for a row that has the extracted unitary rather than the
