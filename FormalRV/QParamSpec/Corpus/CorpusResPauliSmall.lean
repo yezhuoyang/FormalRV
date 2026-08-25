@@ -35,6 +35,7 @@
 import FormalRV.QParamSpec.CostEnvCongr
 import FormalRV.QParamSpec.Grover
 import FormalRV.QParamSpec.Corpus.Rail
+import FormalRV.Arithmetic.Corpus.CorpusArithResourceCuccaro
 
 namespace FormalRV.QParamSpec.CorpusResPauliSmall
 
@@ -259,6 +260,250 @@ theorem r93_old_n_is_right_at_all_bits_set :
 #print axioms r92_refutes_a_wrong_clifford
 #print axioms r93_refutes_a_wrong_clifford
 #print axioms r93_refutes_the_old_n
+
+
+
+/-! ## §7 RUNG 2 — `91_PauliSeq`, THE MISSING RUNG
+
+★ It was never refused; it was simply never written. The body is `X(0) ⨾ X(1)`, already ground, so
+the price needs no elaboration at all — and that is the point of the rung: sequencing is the first
+thing in the ladder that has to ADD two costs. -/
+
+prog_def p91 from "FormalRV/QParamSpec/Corpus/Small/91_PauliSeq.prog"
+qparmspec_def r91 from "FormalRV/QParamSpec/Corpus/Small/91_PauliSeq.prog" for "program"
+qparmspec_defs d91 from "FormalRV/QParamSpec/Corpus/Small/91_PauliSeq.prog"
+
+/-- ⚠ THE PARSE, PINNED — the body is two `X`s at LITERAL wires, so it is its own ground form. -/
+theorem p91_is_the_parse : p91 = Circ.seq (Circ.X (GExpr.lit 0)) (Circ.X (GExpr.lit 1)) := rfl
+
+theorem p91_cost (env : List (String × Nat)) :
+    Circ.cost? env [] p91 = some { t := 0, toff := 0, cliff := 2, rot := 0, meas := 0 } := rfl
+
+theorem r91_parse :
+    r91.resource = [(ResKey.toffoli, SExpr.lit 0), (ResKey.t, SExpr.lit 0),
+      (ResKey.clifford, SExpr.lit 2), (ResKey.rot, SExpr.lit 0), (ResKey.meas, SExpr.lit 0),
+      (ResKey.depth, SExpr.lit 1), (ResKey.width, SExpr.lit 2), (ResKey.ops, SExpr.lit 2),
+      (ResKey.qubits, SExpr.lit 2)] := rfl
+
+theorem r91_resource_is_not_empty : r91.resource ≠ [] := by rw [r91_parse]; simp
+
+theorem r91_specCostOK (F : Nat) (c : Ctx) :
+    specCostOK r91 d91 F c { t := 0, toff := 0, cliff := 2, rot := 0, meas := 0 } := by
+  intro key val hmem
+  rw [r91_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
+    |⟨rfl,rfl⟩
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+  · exact toI_of_natCast_eq (m := 2) (evalF_lit_any _ _ _ 2)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+  · trivial   -- depth
+  · trivial   -- width
+  · trivial   -- ops
+  · trivial   -- qubits
+
+theorem r91_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk : k.cliff ≠ 2) :
+    ¬ specCostOK r91 d91 F c k := by
+  intro h
+  have hmem : (ResKey.clifford, SExpr.lit 2) ∈ r91.resource := by rw [r91_parse]; simp
+  have h2 : ((k.cliff : ℕ) : ℤ) = toI (SExpr.evalF d91 F c (SExpr.lit 2)) := h _ _ hmem
+  rw [← toI_of_natCast_eq (m := 2) (evalF_lit_any _ _ _ 2)] at h2
+  exact hk (by exact_mod_cast h2)
+
+/-- ⚠ INHABITED — `1` is refused, so the row is not the trivial predicate.  ★ AND `1` IS THE
+    INTERESTING WRONG NUMBER: it is what a reader who priced the FIRST statement and forgot the
+    sequencing would write, which is the whole content of this rung. -/
+theorem r91_refutes_one (F : Nat) (c : Ctx) : ¬ specCostOK r91 d91 F c { cliff := 1 } :=
+  r91_refutes_a_wrong_clifford F c { cliff := 1 } (by decide)
+
+
+/-! ## §8 RUNG 5 — `94_PauliCall`, BOTH ROWS, AND THE DOOR IS NAMED
+
+⚠⚠ THE HEADER OF THIS FILE DEFERRED THIS RUNG WITH: *"its whole point is that the two rails inline
+through different doors (`elabAt` vs `toCircFreshInlined`); its column is owed a statement that says
+which door it is about, and guessing that is how a row becomes decoration."*  That is a real
+requirement and it is met here rather than dodged:
+
+★ **THIS COLUMN IS ABOUT `elabAt`.**  `specCostOK` compares the `resource` block's VALUE against a
+`Cost`, and every `<g>_cost` lemma in this tree supplies that `Cost` from
+`Circ.cost? … (elabAt genv aenv f env …)`.  `loadConst_cost_G` and `p94_cost` name that door in
+their statements, so there is nothing to guess.  The PPM door (`toCircFreshInlined`) is a different
+lowering with its own obligation (`ppmSpecSat`), and a row that quietly mixed them would be exactly
+the decoration the header warns about.
+
+★ THE CONSOLIDATION §3 RECORDS AS *"recorded here rather than done"* IS DONE — in
+`CorpusArithResourceCuccaro.popc_value_gen`, which is `popc93`'s statement at an arbitrary `DefEnv`
+with the two lookups as hypotheses.  `94`'s `popc`/`bit` defines are character-identical to `93`'s,
+so the two `rfl`s below are also the check that they are. -/
+
+prog_env g94 from "FormalRV/QParamSpec/Corpus/Small/94_PauliCall.prog"
+prog_def p94 from "FormalRV/QParamSpec/Corpus/Small/94_PauliCall.prog"
+qparmspec_defs d94 from "FormalRV/QParamSpec/Corpus/Small/94_PauliCall.prog"
+qparmspec_def r94 from "FormalRV/QParamSpec/Corpus/Small/94_PauliCall.prog" for "program"
+qparmspec_def r94L from "FormalRV/QParamSpec/Corpus/Small/94_PauliCall.prog" for "loadConst"
+
+theorem d94_popc_lookup : d94.find? (fun p => p.1 == "popc")
+    = some ("popc", { params := ["n","x"],
+                      body := FormalRV.QParamSpec.CorpusArithResourceCuccaro.popcBody }) := rfl
+
+theorem d94_bit_lookup : d94.find? (fun p => p.1 == "bit")
+    = some ("bit", { params := ["e","k"],
+                     body := SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2) }) := rfl
+
+/-- ⚠ THE PARSE, PINNED.  The program is ONE call, and its map is the identity — which is why the
+    `elabAt` door inlines it at all. -/
+theorem p94_is_the_parse :
+    p94 = Circ.call "loadConst" [GExpr.var "n", GExpr.var "cst"] MapExpr.idM := rfl
+
+/-- §8.1 ★★★★★ **THE GADGET, PRICED — STATED IN GENERAL ARGUMENT EXPRESSIONS.**  ⚠ `program` passes
+    `var "n"` and `var "cst"`, not literals, and `Circ.substE` SUBSTITUTES WITHOUT EVALUATING; a
+    literal-only lemma could not be cited at the call site without a normalisation step. -/
+theorem loadConst_cost_G (F : Nat) (env : List (String × Nat)) (wE kE : GExpr) :
+    Circ.cost? env [] (FormalRV.QParam.elabAt g94 [] (F+4) env
+        (Circ.call "loadConst" [wE, kE] MapExpr.idM))
+      = some { t := 0, toff := 0, cliff := popcN (kE.eval env []) (wE.eval env []),
+               rot := 0, meas := 0 } := by
+  show (FormalRV.QParam.unrollAsc
+          (fun k => FormalRV.QParam.elabAt g94 [] (F+2) (("i", 0+k) :: env)
+            (Circ.ite (GPred.testBit (GExpr.lit (kE.eval env [])) (GExpr.var "i"))
+              (Circ.X (GExpr.var "i")) Circ.skip))
+          ((wE.eval env []) - 0)).costN? 0 env [] = _
+  rw [cost_unrollAsc_sum env [] 0
+        (fun k => ({ cliff := if Nat.testBit (kE.eval env []) k then 1 else 0 } : Cost))
+        (fun k => by
+          rw [FormalRV.QParam.elab_ite]
+          cases hb : Nat.testBit (kE.eval env []) k <;>
+            simp [GPred.eval, GExpr.eval, hb] <;> rfl) ((wE.eval env []) - 0)]
+  simp only [Nat.sub_zero, Finset.sum_const_zero]
+  rw [sum_bitmask (kE.eval env []) 1 (wE.eval env [])]
+  simp
+
+theorem loadConst_cost (W K F : Nat) (env : List (String × Nat)) :
+    Circ.cost? env [] (FormalRV.QParam.elabAt g94 [] (F+4) env
+        (Circ.call "loadConst" [GExpr.lit W, GExpr.lit K] MapExpr.idM))
+      = some { t := 0, toff := 0, cliff := popcN K W, rot := 0, meas := 0 } :=
+  loadConst_cost_G F env (GExpr.lit W) (GExpr.lit K)
+
+/-- §8.2 ★★★★★ **THE PROGRAM, PRICED.**  It IS the call, so this is §8.1 at the program's own
+    variables — no second proof, and no re-derivation of the bitmask sum. -/
+theorem p94_cost (N C F : Nat) (env : List (String × Nat)) :
+    Circ.cost? (("n", N) :: ("cst", C) :: env) []
+        (FormalRV.QParam.elabAt g94 [] (F+4) (("n", N) :: ("cst", C) :: env) p94)
+      = some { t := 0, toff := 0, cliff := popcN C N, rot := 0, meas := 0 } :=
+  loadConst_cost_G F (("n", N) :: ("cst", C) :: env) (GExpr.var "n") (GExpr.var "cst")
+
+theorem r94L_parse :
+    r94L.resource = [(ResKey.toffoli, SExpr.lit 0), (ResKey.t, SExpr.lit 0),
+      (ResKey.clifford, SExpr.app "popc" [SExpr.var "w", SExpr.var "k"]),
+      (ResKey.rot, SExpr.lit 0), (ResKey.meas, SExpr.lit 0),
+      (ResKey.depth, SExpr.lit 1), (ResKey.width, SExpr.var "w"),
+      (ResKey.ops, SExpr.app "popc" [SExpr.var "w", SExpr.var "k"]),
+      (ResKey.qubits, SExpr.var "w")] := rfl
+
+theorem r94_parse :
+    r94.resource = [(ResKey.toffoli, SExpr.lit 0), (ResKey.t, SExpr.lit 0),
+      (ResKey.clifford, SExpr.app "popc" [SExpr.var "n", SExpr.var "cst"]),
+      (ResKey.rot, SExpr.lit 0), (ResKey.meas, SExpr.lit 0),
+      (ResKey.depth, SExpr.lit 1), (ResKey.width, SExpr.var "n"),
+      (ResKey.ops, SExpr.app "popc" [SExpr.var "n", SExpr.var "cst"]),
+      (ResKey.qubits, SExpr.var "n")] := rfl
+
+theorem r94L_resource_is_not_empty : r94L.resource ≠ [] := by rw [r94L_parse]; simp
+
+theorem r94_resource_is_not_empty : r94.resource ≠ [] := by rw [r94_parse]; simp
+
+/-- §8.3 ★★★★★★ **THE GADGET'S COLUMN.** -/
+theorem r94L_specCostOK (F : Nat) (c : Ctx) (W K : Nat)
+    (hw : c.lookupVar "w" = ((W : ℕ) : ℂ)) (hk : c.lookupVar "k" = ((K : ℕ) : ℂ)) :
+    specCostOK r94L d94 (F + 2) c
+      { t := 0, toff := 0, cliff := popcN K W, rot := 0, meas := 0 } := by
+  intro key val hmem
+  rw [r94L_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
+    |⟨rfl,rfl⟩
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+  · exact toI_of_natCast_eq (m := popcN K W)
+      (FormalRV.QParamSpec.CorpusArithResourceCuccaro.popc_value_gen d94
+        d94_popc_lookup d94_bit_lookup F c (SExpr.var "w") (SExpr.var "k") W K
+        (by rw [evalF_var_any]; exact hw) (by rw [evalF_var_any]; exact hk))
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+  · trivial
+  · trivial
+  · trivial
+  · trivial
+
+/-- §8.4 ★★★★★★ **THE PROGRAM'S COLUMN.** -/
+theorem r94_specCostOK (F : Nat) (c : Ctx) (N C : Nat)
+    (hn : c.lookupVar "n" = ((N : ℕ) : ℂ)) (hc : c.lookupVar "cst" = ((C : ℕ) : ℂ)) :
+    specCostOK r94 d94 (F + 2) c
+      { t := 0, toff := 0, cliff := popcN C N, rot := 0, meas := 0 } := by
+  intro key val hmem
+  rw [r94_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
+    |⟨rfl,rfl⟩
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+  · exact toI_of_natCast_eq (m := popcN C N)
+      (FormalRV.QParamSpec.CorpusArithResourceCuccaro.popc_value_gen d94
+        d94_popc_lookup d94_bit_lookup F c (SExpr.var "n") (SExpr.var "cst") N C
+        (by rw [evalF_var_any]; exact hn) (by rw [evalF_var_any]; exact hc))
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+  · trivial
+  · trivial
+  · trivial
+  · trivial
+
+theorem r94_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (N C : Nat)
+    (hn : c.lookupVar "n" = ((N : ℕ) : ℂ)) (hc : c.lookupVar "cst" = ((C : ℕ) : ℂ))
+    (k : Cost) (hk : k.cliff ≠ popcN C N) :
+    ¬ specCostOK r94 d94 (F + 2) c k := by
+  intro h
+  have hcol := r94_specCostOK F c N C hn hc
+  have hmem : (ResKey.clifford, SExpr.app "popc" [SExpr.var "n", SExpr.var "cst"])
+      ∈ r94.resource := by rw [r94_parse]; simp
+  have h1 := h _ _ hmem
+  have h2 := hcol _ _ hmem
+  exact hk (by exact_mod_cast h1.trans h2.symm)
+
+theorem r94L_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (W K : Nat)
+    (hw : c.lookupVar "w" = ((W : ℕ) : ℂ)) (hk' : c.lookupVar "k" = ((K : ℕ) : ℂ))
+    (k : Cost) (hk : k.cliff ≠ popcN K W) :
+    ¬ specCostOK r94L d94 (F + 2) c k := by
+  intro h
+  have hcol := r94L_specCostOK F c W K hw hk'
+  have hmem : (ResKey.clifford, SExpr.app "popc" [SExpr.var "w", SExpr.var "k"])
+      ∈ r94L.resource := by rw [r94L_parse]; simp
+  have h1 := h _ _ hmem
+  have h2 := hcol _ _ hmem
+  exact hk (by exact_mod_cast h1.trans h2.symm)
+
+/-- ⚠⚠ INHABITED, AND AT THE RUNG-4 TRAP.  `93`'s defect was that `n` is right exactly at
+    `cst = 2^n − 1`; this rung inherits the SAME expression, so the same coincidence exists here and
+    the control is chosen off it: at `n = 5, cst = 21` the circuit costs `3` and the row REFUSES
+    `5`, while at `n = 4, cst = 15` the two agree. -/
+theorem r94_refutes_the_width_at_a_sparse_constant (F : Nat) (c : Ctx)
+    (hn : c.lookupVar "n" = ((5 : ℕ) : ℂ)) (hc : c.lookupVar "cst" = ((21 : ℕ) : ℂ)) :
+    ¬ specCostOK r94 d94 (F + 2) c { cliff := 5 } :=
+  r94_refutes_a_wrong_clifford F c 5 21 hn hc { cliff := 5 } (by decide)
+
+theorem r94_width_is_right_at_all_bits_set : popcN 15 4 = 4 := by decide
+
+#print axioms p91_cost
+#print axioms r91_specCostOK
+#print axioms r91_refutes_a_wrong_clifford
+#print axioms loadConst_cost_G
+#print axioms p94_cost
+#print axioms r94L_specCostOK
+#print axioms r94_specCostOK
+#print axioms r94_refutes_a_wrong_clifford
+#print axioms r94L_refutes_a_wrong_clifford
 
 
 end FormalRV.QParamSpec.CorpusResPauliSmall
