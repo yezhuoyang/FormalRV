@@ -87,3 +87,12 @@ def sweep (fuel wMul numMults : Nat) : Nat × Nat × (Option Cost × Nat × Nat)
         4 2 9 9 4 4 2 1 2 1 3 2 2 1 512
 #eval row (fun _ => 0) (fun _ => 3) [("T", fun _ => 0), ("Tbar", fun _ => 3)] 60
         4 2 9 9 4 4 2 1 3 1 3 2 2 1 512
+
+-- ── ⚠ WHICH EXISTING PINS SURVIVE?  Both `cxTopCost_at_the_point` (§21h) and
+--    `cxTopCost_sees_the_table` sit at `wMul = 1` (⇒ `w = 2`, `toffPP(1) = 0`) with `Tbar ≡ 0`
+--    (⇒ `czUnlookup = 0`), so the correction is IDENTICALLY ZERO there.  MEASURED, not argued:
+--    old ‖ new must be equal in all three rows.
+#eval ((cxTopCost (fun _ => 0) (fun _ => 0) 3 2 3 3 4 5 2 1 1 1 1 1 2 1).cliff,
+       cxTopCliffFix (fun _ => 0) (fun _ => 0) 3 2 3 3 4 5 1 1 1 1 1 2 1)
+#eval ((cxTopCost (fun _ => 1) (fun _ => 0) 3 2 3 3 4 5 2 1 1 1 1 1 2 1).cliff,
+       cxTopCliffFix (fun _ => 1) (fun _ => 0) 3 2 3 3 4 5 1 1 1 1 1 2 1)
