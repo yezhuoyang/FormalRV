@@ -3205,4 +3205,51 @@ theorem relocate_cuccaro_trip (accBase addBase n k : Nat)
   · unfold FormalRV.BQAlgo.relocate
     split_ifs <;> omega
 
+/-! ### §12a THE CELL TIDY — `relabelGate σ` of Cuccaro's trip `k` IS the `.prog`'s cell
+
+★ §12b‴ says the per-family work in a transplant is exactly ONE fact about ONE CELL, stated in a
+hypothesis rather than inside an induction.  This is that fact, for both halves.
+
+⚠ `relabelGate σ (cuccaro_MAJ a b c) = cuccaro_MAJ (σ a) (σ b) (σ c)` is `rfl`: `relabelGate`
+distributes over `seq` definitionally and maps each leaf's wires, and `cuccaro_MAJ` is three
+leaves.  So the whole content is `relocate_cuccaro_trip`, which is already kernel-checked. -/
+
+theorem relocMajCell_eq (accBase addBase n k : Nat) (hk : k < n) (hv : accBase + n ≤ addBase) :
+    FormalRV.BQAlgo.relabelGate (FormalRV.BQAlgo.relocate accBase addBase n)
+        (FormalRV.BQAlgo.cuccaro_MAJ (accBase + 2*k) (accBase + 2*k + 1) (accBase + 2*k + 2))
+      = FormalRV.BQAlgo.cuccaro_MAJ
+          (if k = 0 then addBase + n else addBase + (k - 1)) (accBase + k) (addBase + k) := by
+  obtain ⟨h0, h1, h2⟩ := relocate_cuccaro_trip accBase addBase n k hk hv
+  show FormalRV.BQAlgo.cuccaro_MAJ _ _ _ = _
+  rw [h0, h1, h2]
+
+theorem relocUmaCell_eq (accBase addBase n k : Nat) (hk : k < n) (hv : accBase + n ≤ addBase) :
+    FormalRV.BQAlgo.relabelGate (FormalRV.BQAlgo.relocate accBase addBase n)
+        (FormalRV.BQAlgo.cuccaro_UMA (accBase + 2*k) (accBase + 2*k + 1) (accBase + 2*k + 2))
+      = FormalRV.BQAlgo.cuccaro_UMA
+          (if k = 0 then addBase + n else addBase + (k - 1)) (accBase + k) (addBase + k) := by
+  obtain ⟨h0, h1, h2⟩ := relocate_cuccaro_trip accBase addBase n k hk hv
+  show FormalRV.BQAlgo.cuccaro_UMA _ _ _ = _
+  rw [h0, h1, h2]
+
+/-- ⚠⚠ **AND THE `.prog`'s CELL IS THAT, VERBATIM — CHECKED AT A CONCRETE TRIP, NOT ASSERTED.**
+
+`80_CainXu2026.prog` writes
+
+    if k = 0: cuccaroMAJ(addBase + n, accBase, addBase)
+    else:     cuccaroMAJ(addBase + k - 1, accBase + k, addBase + k)
+
+and the two branches of `relocMajCell_eq`'s right-hand side are exactly those two triples.  At
+`accBase = 0, addBase = 4, n = 3` the four trips are pinned below.  ⚠ A hand reading of a
+four-branch `if` over `%` and `/` is precisely what
+`corpus-gates-are-not-term-equal-to-arithmetic-legacy` records going wrong, so it is `decide`d. -/
+theorem relocMajCell_matches_the_prog_text :
+    (FormalRV.BQAlgo.relocate 0 4 3 0, FormalRV.BQAlgo.relocate 0 4 3 1,
+     FormalRV.BQAlgo.relocate 0 4 3 2) = (4 + 3, 0, 4)
+  ∧ (FormalRV.BQAlgo.relocate 0 4 3 2, FormalRV.BQAlgo.relocate 0 4 3 3,
+     FormalRV.BQAlgo.relocate 0 4 3 4) = (4 + 0, 0 + 1, 4 + 1)
+  ∧ (FormalRV.BQAlgo.relocate 0 4 3 4, FormalRV.BQAlgo.relocate 0 4 3 5,
+     FormalRV.BQAlgo.relocate 0 4 3 6) = (4 + 1, 0 + 2, 4 + 2) := by
+  refine ⟨?_, ?_, ?_⟩ <;> (unfold FormalRV.BQAlgo.relocate; norm_num)
+
 end FormalRV.Audit.CainXu2026.SemanticProof
