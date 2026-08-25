@@ -1211,6 +1211,169 @@ theorem valN_is_satisfiable (de : DefEnv) (fuel : Nat) (c : Ctx) :
   valN_iteCmp_eq de fuel c _ _ _ _ 1 1 7 (valN_lit _ _ _ _) (valN_lit _ _ _ _)
     (fun _ => valN_lit _ _ _ _) (fun _ => valN_lit _ _ _ _)
 
+/-! ### §8c ★★★★★★ **THE ARRAY-Σ BRIDGE** — a `Σ` whose cell reads a TABLE, over ANY `DefEnv`
+
+⚠⚠ **THE PREMISE THIS SECTION WAS BUILT ON WAS ALREADY FALSE, AND THAT IS THE FINDING.**  Three
+separate handoffs carried *"`ge2021Unlookup`, `maskedPhaseFlips` and `cliffQROM`'s entries evaluate a
+`Σ` over an ARRAY read (`T`/`Tbar`), which needs the `.idx` arm of `evalF_sum_nat` bridged to
+`GPred.testBit` on the circuit side — a real gap, not effort."*  **THERE IS NO SUCH GAP AND THERE
+NEVER WAS.**  `evalF_idx_any` (`QParamEval` §1), `bit_value_gen` (§8a) and `valN_sum` (§8b) already
+compose to exactly that bridge, and `Arithmetic/Corpus/CorpusArithResourceBabbushQROM.lean:149`
+already spends the composition on a real `T` read.  What was missing was not a RULE but a NAME: the
+composition had to be re-derived by hand, at a hard-wired `Ctx`, in every lane that wanted it
+(`GidneyEkera2021/ResourceProof.lean` §13 and §15a are two such derivations, ~60 lines each).
+
+★ **THIS SECTION IS THE NAME.**  It adds no mathematics — every step below is a `rw` through §8a/§8b
+— and it is stated `DefEnv`-general AND `Ctx`-general so a lane supplies only (a) its table and
+(b) its row index, exactly as §0 of `CorpusArithResourceSmall` does for `popc`.
+
+⚠⚠ **`ArrEnv` AND `Ctx.arrs` ARE DIFFERENT OBJECTS AND THIS SECTION DOES NOT CONFLATE THEM.**  The
+CIRCUIT reads a table through `ArrEnv = List (String × (ℕ → ℕ))` and branches on `GPred.testBit`;
+the SPEC reads it through `Ctx.arrs = List (String × (ℕ → ℂ))` and sums `bit(e,k)` in ℂ.  Everything
+below is on the **SPEC** side only.  `harr` is the single place the lane's `tb : ℕ → ℕ` enters here,
+and a column is the claim that the SAME `tb` also satisfies the circuit's `aenv.find?` hypothesis —
+two obligations, deliberately not one.
+
+⚠⚠ **`harr` IS LOAD-BEARING AND ITS ABSENCE IS SILENT.**  `Binding.ctxOf` builds `vars` only, so
+`Ctx.arrs = []` and `lookupArr` returns the constant `0`.  A column proved in that context reads
+every `A[…]` as `0`, collapses the `Σ`, and asserts a SMALLER, FALSE number that no build flags.
+`arrRowPop_is_not_table_blind` below is the check that this cannot pass unnoticed.
+
+⚠ **THE FUEL GROWS BY ONE, NOT TWO.**  `.sum` is fuel-transparent (only `.app` consumes), so the
+single `bit` application is the whole cost — unlike §0's `popc`, which pays a second unit for its
+own `.app`. -/
+
+/-- one row of a table, popcounted over a window — the ℕ-side name for what §8c's `Σ` reads to. -/
+def arrRowPop (tb : Nat → Nat) (row w : Nat) : Nat :=
+  ∑ k ∈ Finset.range w, bitN (tb row) k
+
+/-- ★ **A TABLE SURVIVES EVERY BINDER A `Σ` INTRODUCES.**  `withVar` touches `vars` only, so the
+    `arrs` field — and hence `lookupArr` — is untouched.  Needed because §8c's `harr` is stated at
+    the OUTER context and spent under the binder. -/
+@[simp] theorem lookupArr_withVar (c : Ctx) (v : String) (x : ℂ) (nm : String) :
+    (c.withVar v x).lookupArr nm = c.lookupArr nm := rfl
+
+/-- ★★★★★★ **`Σ v < B . bit(A[ie], v)` IS THE POPCOUNT OF ROW `ie`**, over ANY `DefEnv` declaring
+`bit` and ANY `Ctx` carrying the table.
+
+⚠ `hie` is the clause that does the real work: it demands the index expression `ie` read to the
+SAME row `row` at every trip — i.e. that `ie` does NOT depend on the binder `v`.  A `Σ` whose array
+index moves with its own binder is a DIFFERENT quantity (a diagonal, not a row) and this rule must
+not close it; `valN_sum_bit_idx_refuses_a_moving_index` is that negative control, and it fails on
+`hie` specifically rather than on any syntactic mismatch. -/
+theorem valN_sum_bit_idx (de : DefEnv)
+    (hlkB : de.find? (fun p => p.1 == "bit")
+      = some ("bit", { params := ["e","k"],
+                       body := SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2) }))
+    (F : Nat) (c : Ctx) (v arr : String) (bd ie : SExpr) (n row : Nat) (tb : Nat → Nat)
+    (hbd : SExpr.evalF de (F+1) c bd = (n : ℂ))
+    (harr : ∀ j, c.lookupArr arr j = ((tb j : Nat) : ℂ))
+    (hie : ∀ k : Nat, k < n →
+      toN (SExpr.evalF de F (c.withVar v ((k : Nat) : ℂ)) ie) = row) :
+    SExpr.evalF de (F+1) c (SExpr.sum v bd (SExpr.app "bit" [SExpr.idx arr ie, .var v]))
+      = ((arrRowPop tb row n : Nat) : ℂ) := by
+  rw [valN_sum de (F+1) c v bd _ n (fun k => bitN (tb row) k) hbd
+        (fun k hk => bit_value_gen de hlkB F (c.withVar v ((k : Nat) : ℂ))
+          (SExpr.idx arr ie) (.var v) (tb row) k
+          (by rw [evalF_idx_any, hie k hk]; exact harr row)
+          (valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar]))),
+      foldl_range_add_eq_sum]
+  rfl
+
+/-- ★★★★★★ **THE DOUBLE ARRAY-Σ** — `Σ vO < BO . (Σ vI < BI . bit(A[ie], vI))`, the shape a
+WINDOWED table lookup's `clifford` line actually has (`czMasked`, `cliffQROM`).
+
+★ The inner index `ie` may depend on the OUTER binder — that is the point: `rowf m` is the row trip
+`m` reads.  It may NOT depend on the inner binder, for the reason `valN_sum_bit_idx` gives. -/
+theorem valN_sum_sum_bit_idx (de : DefEnv)
+    (hlkB : de.find? (fun p => p.1 == "bit")
+      = some ("bit", { params := ["e","k"],
+                       body := SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2) }))
+    (F : Nat) (c : Ctx) (vO vI arr : String) (bdO bdI ie : SExpr)
+    (nO nI : Nat) (rowf : Nat → Nat) (tb : Nat → Nat)
+    (hbdO : SExpr.evalF de (F+1) c bdO = (nO : ℂ))
+    (hbdI : ∀ m : Nat, m < nO →
+      SExpr.evalF de (F+1) (c.withVar vO ((m : Nat) : ℂ)) bdI = (nI : ℂ))
+    (harr : ∀ j, c.lookupArr arr j = ((tb j : Nat) : ℂ))
+    (hie : ∀ m : Nat, m < nO → ∀ k : Nat, k < nI →
+      toN (SExpr.evalF de F ((c.withVar vO ((m : Nat) : ℂ)).withVar vI ((k : Nat) : ℂ)) ie)
+        = rowf m) :
+    SExpr.evalF de (F+1) c
+        (SExpr.sum vO bdO (SExpr.sum vI bdI (SExpr.app "bit" [SExpr.idx arr ie, .var vI])))
+      = (((∑ m ∈ Finset.range nO, arrRowPop tb (rowf m) nI : Nat)) : ℂ) := by
+  rw [valN_sum de (F+1) c vO bdO _ nO (fun m => arrRowPop tb (rowf m) nI) hbdO
+        (fun m hm => valN_sum_bit_idx de hlkB F (c.withVar vO ((m : Nat) : ℂ)) vI arr bdI ie
+          nI (rowf m) tb (hbdI m hm) (fun j => harr j) (fun k hk => hie m hm k hk)),
+      foldl_range_add_eq_sum]
+
+/-! #### §8c′ ⚠ THE SANITY CHECKS AND THE NEGATIVE CONTROLS
+
+⚠⚠ Two controls in this campaign were "refused" for a SYNTAX error, never reached the clause under
+test, and printed green anyway.  Each control below therefore asserts **which** clause fired. -/
+
+/-- the probe table: row `0` is `7 = 111₂`, every other row is empty.  ★ Chosen so the DIAGONAL read
+    (`1`) equals NO row's popcount (`3`, `0`, `0`) — a bit-symmetric or constant table would let the
+    negative control pass by coincidence. -/
+def nqProbe : Nat → Nat := fun j => if j = 0 then 7 else 0
+
+/-- ⚠ SANITY, AT THREE CONCRETE WIDTHS.  `arrRowPop` counts the window, not the whole row: row `0`
+    of `nqProbe` has three set bits, so widths `1`/`2`/`3` read `1`/`2`/`3`. -/
+theorem arrRowPop_at_three_widths :
+    arrRowPop nqProbe 0 1 = 1 ∧ arrRowPop nqProbe 0 2 = 2 ∧ arrRowPop nqProbe 0 3 = 3 :=
+  ⟨by decide, by decide, by decide⟩
+
+/-- ⚠⚠ **NEGATIVE CONTROL 1 — THE TABLE-BLIND READING IS A DIFFERENT NUMBER.**  This is the
+    `ctxOf`-alone defect §8c's header warns about, made numeric: had `harr` been dischargeable
+    against an empty `Ctx.arrs`, the column would assert `0` where the truth is `3`. -/
+theorem arrRowPop_is_not_table_blind :
+    arrRowPop (fun _ => 0) 0 3 = 0 ∧ arrRowPop nqProbe 0 3 = 3
+      ∧ arrRowPop (fun _ => 0) 0 3 ≠ arrRowPop nqProbe 0 3 :=
+  ⟨by decide, by decide, by decide⟩
+
+/-- ⚠⚠ **NEGATIVE CONTROL 2a — A MOVING INDEX IS NOT ANY ROW.**  The diagonal
+    `Σ k < 3 . bit(A[k], k)` reads `1` on `nqProbe`, and `1` is not the popcount of ANY row in the
+    window.  So `valN_sum_bit_idx`'s CONCLUSION is false for every `row` here — the rule had better
+    be inapplicable, and 2b says exactly which hypothesis makes it so. -/
+theorem diagonal_is_no_row_of_nqProbe :
+    (∑ k ∈ Finset.range 3, bitN (nqProbe k) k) = 1
+      ∧ ∀ row, row < 3 → (∑ k ∈ Finset.range 3, bitN (nqProbe k) k) ≠ arrRowPop nqProbe row 3 := by
+  refine ⟨by decide, ?_⟩
+  intro row hrow
+  interval_cases row <;> decide
+
+/-- ⚠⚠ **NEGATIVE CONTROL 2b — AND THE CLAUSE THAT FIRES IS `hie`.**  For the moving index
+    `ie = .var v` there is NO `row` satisfying `valN_sum_bit_idx`'s `hie`, so the rule cannot be
+    applied at all.  ★ This is the assertion that the refusal is on the clause under test and not on
+    a syntactic mismatch: the statement below IS `hie`, instantiated, and it is refuted. -/
+theorem valN_sum_bit_idx_refuses_a_moving_index (de : DefEnv) (F : Nat) (c : Ctx) (v : String) :
+    ¬ ∃ row : Nat, ∀ k : Nat, k < 3 →
+        toN (SExpr.evalF de F (c.withVar v ((k : Nat) : ℂ)) (SExpr.var v)) = row := by
+  rintro ⟨row, h⟩
+  have e : ∀ k : Nat, toN (SExpr.evalF de F (c.withVar v ((k : Nat) : ℂ)) (SExpr.var v)) = k := by
+    intro k
+    rw [valN_var de F _ v k (by simp [Ctx.withVar, Ctx.lookupVar])]
+    exact toN_cast k
+  have h0 := h 0 (by norm_num); have h1 := h 1 (by norm_num)
+  rw [e 0] at h0; rw [e 1] at h1
+  omega
+
+/-- ⚠ ANTI-VACUITY — §8c FIRES ON A REAL PARSED SHAPE and returns the RIGHT number (`3`, not `0`).
+    A rule no instance can meet proves nothing. -/
+theorem valN_sum_bit_idx_is_satisfiable (de : DefEnv)
+    (hlkB : de.find? (fun p => p.1 == "bit")
+      = some ("bit", { params := ["e","k"],
+                       body := SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2) }))
+    (F : Nat) :
+    SExpr.evalF de (F+1)
+        { (default : Ctx) with arrs := [("A", fun j => ((nqProbe j : Nat) : ℂ))] }
+        (SExpr.sum "m" (SExpr.lit 3) (SExpr.app "bit" [SExpr.idx "A" (SExpr.lit 0), .var "m"]))
+      = ((3 : Nat) : ℂ) := by
+  rw [valN_sum_bit_idx de hlkB F _ "m" "A" (SExpr.lit 3) (SExpr.lit 0) 3 0 nqProbe
+        (valN_lit _ _ _ _)
+        (fun j => by simp [Ctx.lookupArr])
+        (fun k _ => by rw [valN_lit de F _ 0]; exact toN_cast 0)]
+  rw [show arrRowPop nqProbe 0 3 = 3 from by decide]
+
 /-! ## §9 ★★★★★★ THE CONTIGUOUS BAND, READ BY INDEX
 
 ⚠ §6 gives the AGREEMENT machinery for an arbitrary list of writes, which is what a STRIDED band
