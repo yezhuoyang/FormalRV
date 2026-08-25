@@ -35,6 +35,7 @@
   §4 shows `decide` refutes both.  A gate that cannot fail is not a gate.
 -/
 import FormalRV.PPM.Proofs.ExactLowering
+import FormalRV.PPM.Proofs.TransportDriver
 import FormalRV.QParamSpecPPM.DJTransport
 -- ★ THE `.prog` TRIPLE, PROVED — so §7's assembly assumes nothing.
 import FormalRV.PPM.Proofs.SmallProgSpecs
@@ -56,6 +57,7 @@ open FormalRV.QParamPPM
 open FormalRV.QParamPPM.ToCirc
 open FormalRV.Framework
 open FormalRV.PPM.Proofs.ExactLowering
+open FormalRV.PPM.Proofs.TransportDriver
 open FormalRV.QParamSpecPPM.DJTransport (compilePPM railNorm)
 
 /-! ## §1 THE BINDINGS — every one a parse of a file on disk -/
@@ -529,12 +531,14 @@ theorem cond_qppm_spec_holds (de : DefEnv) (F : Nat) (genv : PPMGadgetEnv) (ifue
       condQppm.prog := by
   -- ★ THROUGH §4g's DRIVER: `hInline`/`hShape`/`hAgree` are absorbed, and what is written
   --   below is the CONTENT — the `ensures` arm and the `.prog` triple at the welded point.
-  refine ppmSpecSat_of_circAgree (src := condProgC) (compiled := _)
-    (cond_inline_id genv ifuel) cond_shapes.2 (fun dim env => cond_channels_agree (dim := dim) aenv env 0)
-    (fun post hE => ?_) (fun dim env hpre Cs hs => ?_)
-  · rw [cond_ensures] at hE
-    cases hE
-    rfl
+  -- ★★ THROUGH THE GENERAL DRIVER (`TransportDriver` §7), NOT `ExactLowering`'s.  ⚠ The `hW`
+  --   obligation — "the `ensures` is a writer" — IS GONE: it existed only because the old path
+  --   routed through `ppmSpecSat_of_resourceLocal`, whose junk argument is about the writer arm.
+  --   The transport treats both arms uniformly, so a general-ket `ensures` is in scope now too.
+  refine ppmSpecSat_of_circAgree_gen (src := condProgC) (compiled := _)
+    (cond_inline_id genv ifuel) cond_shapes.2
+    (fun dim env => cond_channels_agree (dim := dim) aenv env 0)
+    (fun dim env hpre Cs hs => ?_)
   · have hlkN : (Obligation.ctxOfEnv dim env).lookupVar "n"
         = (((GExpr.var "n").eval env aenv : ℕ) : ℂ) :=
       Obligation.ctxOfEnv_lookupVar dim env aenv "n" (by decide)

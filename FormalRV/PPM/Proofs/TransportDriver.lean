@@ -313,6 +313,89 @@ theorem agreeUnderBinders_of_nil {b : SpecBlock} {de : DefEnv} {F : Nat} {c : Ct
 #print axioms specTriple_of_agree_underBinders
 #print axioms ppmSpecSat_of_progSpec_gen
 
+
+/-! ## §6 ★★★ **FEEDING THE BINDER DRIVER FROM AN UNCONDITIONAL AGREEMENT**
+
+★ A pure-frame gadget agrees on EVERY state, so it agrees at every binder instantiation — but
+`AgreeUnderBinders` is an `underBinders` statement and needs an INTRODUCTION rule to get there.
+That is `underBinders_of_forall`, and it is what lets rungs 1–5 (all of which carry a `∀ v < 2^n .`
+prefix) reach the general driver without any new content. -/
+
+/-- ★★★ **INTRODUCTION FOR `underBinders`** — a predicate true at EVERY context holds under any
+binder prefix.  ⚠ Both binder forms are handled: the bounded `∀ j <` form and the amplitude form. -/
+theorem underBinders_of_forall (de : DefEnv) (F : Nat) :
+    ∀ (bs : List (String × Option SExpr)) (c : Ctx) (P : Ctx → Prop),
+      (∀ c', P c') → underBinders de F bs c P := by
+  intro bs
+  induction bs with
+  | nil => intro c P h; exact h c
+  | cons b bs ih =>
+      obtain ⟨v, bd⟩ := b
+      cases bd with
+      | some e => intro c P h j _; exact ih _ P h
+      | none   => intro c P h g; exact ih _ P h
+
+/-- ★★★★ **AN UNCONDITIONAL CHANNEL EQUALITY FEEDS THE GENERAL DRIVER.**  This is the bridge that
+keeps the pure-frame rungs on the same path as the measuring ones. -/
+theorem agreeUnderBinders_of_cEq {b : SpecBlock} {de : DefEnv} {F : Nat} {c : Ctx} {dim : Nat}
+    {C C' : BaseCom dim} (h : ExactLowering.CEq C C') :
+    AgreeUnderBinders b de F c dim C C' :=
+  underBinders_of_forall de F b.binders c _ (fun _ _ _ => h _)
+
+/-- ★★ And the state-conditioned version: `CEqOn` feeds it whenever the predicate holds at every
+assumes state — the shape a measurement bridge produces. -/
+theorem agreeUnderBinders_of_cEqOn {b : SpecBlock} {de : DefEnv} {F : Nat} {c : Ctx} {dim : Nat}
+    {S : DensityMat dim → Prop} {C C' : BaseCom dim} (h : ExactLowering.CEqOn S C C')
+    (hS : ∀ (c' : Ctx) (pre : Assertion), b.assumes = some pre →
+        S (Assertion.toVec de F c' dim pre * (Assertion.toVec de F c' dim pre)ᴴ)) :
+    AgreeUnderBinders b de F c dim C C' :=
+  underBinders_of_forall de F b.binders c _ (fun c' pre hpre => h _ (hS c' pre hpre))
+
+#print axioms underBinders_of_forall
+#print axioms agreeUnderBinders_of_cEq
+
+
+/-! ## §7 ★★★★★★ **THE GENERAL DRIVER SUBSUMES `ExactLowering`'s — WITH ONE HYPOTHESIS FEWER**
+
+★★ THIS IS THE DEMONSTRATION THAT §5 IS REAL.  Rungs 1–5 all carry a `∀ v < 2^n .` prefix, so they
+are exactly the binder-carrying case, and they close through
+`ExactLowering.ppmSpecSat_of_circAgree`.  The theorem below reproves that driver's conclusion from
+`ppmSpecSat_of_progSpec_gen` — and **does not need `hW`**.
+
+⚠⚠ WHY `hW` DROPS OUT, AND IT IS NOT AN OVERSIGHT.  `ppmSpecSat_of_circAgree` routes through
+`CompilerCorrect.ppmSpecSat_of_resourceLocal`, whose junk-channel argument is stated about the
+WRITER arm, so it must know the `ensures` IS a writer.  The transport here is about `specTriple`
+itself and treats both arms uniformly (§0), so a block whose `ensures` is a general ket — the arm
+`specTripleTooStrong`'s note says is a real obligation and not a refusal — is now in scope too.
+That is a genuine gain in reach, not a bookkeeping difference. -/
+
+theorem ppmSpecSat_of_circAgree_gen
+    {b : SpecBlock} {de : DefEnv} {F : Nat} {genv : PPMGadgetEnv} {ifuel : Nat} {aenv : ArrEnv}
+    {ancBase mBase measAnc : GExpr} {p p' : PPMSymN} {src compiled : Circ}
+    (hInline : inlineCalls genv ifuel p = p')
+    (hShape : toCircFresh ancBase mBase measAnc p' = some compiled)
+    (hAgree : ∀ (dim : Nat) (env : VarEnv),
+        ExactLowering.CircAgree aenv dim env 0 compiled src)
+    (hSrc : ∀ (dim : Nat) (env : VarEnv), b.pre de F (Obligation.ctxOfEnv dim env) →
+        ∀ Cs : BaseCom dim, src.toBaseCom aenv dim env 0 = some Cs →
+          specTriple b de F (Obligation.ctxOfEnv dim env) dim Cs) :
+    Obligation.ppmSpecSat b de F genv ifuel aenv ancBase mBase measAnc p :=
+  ppmSpecSat_of_progSpec_gen hInline hShape
+    (fun dim env _ => by
+      obtain ⟨Cp, Cs, hp, hs, heq⟩ := hAgree dim env
+      exact ⟨Cp, Cs, hp, hs, agreeUnderBinders_of_cEq heq⟩)
+    hSrc
+
+/-- ⚠⚠ **ANTI-VACUITY FOR §7.**  The subsumption would say nothing if `CircAgree` were unprovable.
+It is not: reflexivity inhabits it whenever the circuit lowers, which is the degenerate case a
+compiler that changed nothing would produce. -/
+theorem circAgree_is_inhabited {aenv : ArrEnv} {dim : Nat} {env : VarEnv} {c : Circ}
+    {C : BaseCom dim} (h : c.toBaseCom aenv dim env 0 = some C) :
+    ExactLowering.CircAgree aenv dim env 0 c c :=
+  ⟨C, C, h, h, fun _ => rfl⟩
+
+#print axioms ppmSpecSat_of_circAgree_gen
+
 #print axioms specTriple_of_agree_on_assumes
 #print axioms ppmSpecSat_of_progSpec
 #print axioms ppmSpecSat_of_progSpec_nil
