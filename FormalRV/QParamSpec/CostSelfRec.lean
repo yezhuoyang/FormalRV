@@ -174,6 +174,73 @@ theorem cost_selfrec_binary_skip {aenv : ArrEnv} {env : VarEnv} {σ : Type}
   have := cost_selfrec_binary C p ({} : Cost) kidL kidR h0 hs d x
   simpa [scale] using this
 
+
+/-! ## §2b ★★★★★★ THE FUEL-INDEXED RULE — WHAT §0 SAID WAS OWED
+
+⚠⚠ **THE OBSTRUCTION RECORDED ABOVE IS REAL AND THIS IS THE FIX.**  `cost_selfrec_binary` asks for
+both children at ONE index, and a right-nested node lands them at `f − 6` and `f − 8`.  The way out
+is not a joint groundness induction: it is to make the FUEL an index of the family, exactly as `d`
+already is, and to carry an adequacy bound through the induction.
+
+★ `C d f x` — depth, FUEL, site.  `dropL`/`dropR` are how much fuel each child loses, which the
+lane reads off its own node once.  `thr` is the lane's adequacy schedule.  `hthr` is the one
+arithmetic obligation and it is always `omega`.
+
+★★ WHY THIS IS THE RIGHT SHAPE RATHER THAN A WORKAROUND.  A self-recursion of depth `d` CANNOT
+elaborate at constant fuel — §0 says so — so a rule that hides the fuel can only ever be
+instantiated by a lane that has already solved the problem.  Making it an index is what lets the
+lane discharge the gap with `omega` instead of with a second induction. -/
+
+/-- ★★★★★★ **A BINARY SELF-RECURSION PRICES AS `(2^d − 1)·p + 2^d·l`, AT EVERY ADEQUATE FUEL.**
+
+⚠ The two children may sit at DIFFERENT fuels (`f − dropL`, `f − dropR`) and at different sites;
+that is the whole point.  `hthr` says the adequacy bound survives both drops. -/
+theorem cost_selfrec_binary_fueled {aenv : ArrEnv} {env : VarEnv} {σ : Type}
+    (C : Nat → Nat → σ → Circ) (p l : Cost) (kidL kidR : Nat → σ → σ)
+    (dropL dropR : Nat) (thr : Nat → Nat)
+    (h0 : ∀ f x, thr 0 ≤ f → (C 0 f x).costN? 0 env aenv = some l)
+    (hs : ∀ d f x (a b : Cost), thr (d+1) ≤ f →
+      (C d (f - dropL) (kidL d x)).costN? 0 env aenv = some a →
+      (C d (f - dropR) (kidR d x)).costN? 0 env aenv = some b →
+      (C (d+1) f x).costN? 0 env aenv = some (p + (a + b)))
+    (hthr : ∀ d f, thr (d+1) ≤ f → thr d ≤ f - dropL ∧ thr d ≤ f - dropR) :
+    ∀ d f x, thr d ≤ f →
+      (C d f x).costN? 0 env aenv = some (scale (2^d - 1) p + scale (2^d) l) := by
+  intro d
+  induction d with
+  | zero => intro f x hf; simpa using h0 f x hf
+  | succ t ih =>
+      intro f x hf
+      obtain ⟨hL, hR⟩ := hthr t f hf
+      rw [hs t f x _ _ hf (ih (f - dropL) (kidL t x) hL) (ih (f - dropR) (kidR t x) hR),
+        scale_step t p l]
+
+/-- ★ **THE EMPTY-LEAF, FUEL-INDEXED INSTANCE** — the shape of every `Phaseup` row, whose `else`
+    branch is absent so the recursion bottoms out at `Circ.skip`. -/
+theorem cost_selfrec_binary_skip_fueled {aenv : ArrEnv} {env : VarEnv} {σ : Type}
+    (C : Nat → Nat → σ → Circ) (p : Cost) (kidL kidR : Nat → σ → σ)
+    (dropL dropR : Nat) (thr : Nat → Nat)
+    (h0 : ∀ f x, thr 0 ≤ f → (C 0 f x).costN? 0 env aenv = some ({} : Cost))
+    (hs : ∀ d f x (a b : Cost), thr (d+1) ≤ f →
+      (C d (f - dropL) (kidL d x)).costN? 0 env aenv = some a →
+      (C d (f - dropR) (kidR d x)).costN? 0 env aenv = some b →
+      (C (d+1) f x).costN? 0 env aenv = some (p + (a + b)))
+    (hthr : ∀ d f, thr (d+1) ≤ f → thr d ≤ f - dropL ∧ thr d ≤ f - dropR) :
+    ∀ d f x, thr d ≤ f → (C d f x).costN? 0 env aenv = some (scale (2^d - 1) p) := by
+  intro d f x hf
+  have := cost_selfrec_binary_fueled C p ({} : Cost) kidL kidR dropL dropR thr h0 hs hthr d f x hf
+  simpa [scale] using this
+
+/-- ⚠⚠ ANTI-VACUITY FOR THE FUEL INDEX — the bound is LOAD-BEARING, not bookkeeping.  A
+    self-recursive gadget at INADEQUATE fuel does not merely price differently: `elabAt` bottoms
+    out leaving a `Circ.call`, and `Circ.cost?` returns **`none`**.  So a version of the rule
+    without `thr` would be FALSE, and this is the witness. -/
+theorem selfrec_needs_the_adequacy_bound :
+    ∃ (C : Nat → Nat → Unit → Circ) (f : Nat),
+      (C 1 f ()).costN? 0 [] [] = none := by
+  refine ⟨fun _ _ _ => Circ.call "nope" [] MapExpr.idM, 0, ?_⟩
+  decide
+
 /-! ## §3 THE ANTI-VACUITY CONTROLS
 
 ⚠⚠ A rule whose hypotheses cannot be met proves nothing, and `cost_selfrec_binary`'s `hs` is
