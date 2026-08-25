@@ -2424,6 +2424,65 @@ about the fold — so it belongs in a hypothesis, where it is stated once and re
 `ascGate`'s.  So the typical instance is a one-liner, and a family whose cell is spelled differently
 (`cond`/`bif` against `if … = true`, `read_idx k` against `3*k`) pays for the difference exactly
 once, at `hs`, instead of inside an induction. -/
+/-! ### §12b⁗ ★★★★★★ **THE TWO NESTINGS COMPUTE THE SAME FUNCTION** — `ascGate` ⇄ `headGate`
+
+⚠⚠ **§12b SHIPPED BOTH NESTINGS AND NO BRIDGE BETWEEN THEM, AND THAT IS A REAL OBSTRUCTION, NOT
+AN AESTHETIC ONE.**  `Gate.seq` is a CONSTRUCTOR, so `((I;g₀);g₁);g₂` and `g₀;(g₁;(g₂;I))` are
+DIFFERENT TERMS — the exact defect `corpus-gates-are-not-term-equal-to-arithmetic-legacy` records,
+where five factors in the same order but a different nesting broke a whole chain.
+
+★ WHO NEEDS IT.  A `.prog` loop written `for lo ≤ k < hi` elaborates to `unrollAsc`, i.e. `ascGate`
+(LEFT-nested).  Several legacy chains are RIGHT-nested — `cuccaro_maj_chain (n+1) q = MAJ q ⨾
+cuccaro_maj_chain n (q+2)` is `headGate`'s shape.  `50_Shor.prog` dodged this by writing its
+`majChain` with `forRangeH`; `80_CainXu2026.prog`'s `relocMajChain` and `60_GE2021.prog`'s do NOT —
+they are plain ascending `for` loops over the SAME legacy chain.  Without this bridge every such
+transplant is blocked on a re-association that cannot be `rfl`.
+
+★★ AND THE BRIDGE IS AT THE **`BasisFn`** LEVEL, WHERE IT IS FREE: `Gate.applyNat (seq a b) f` is
+`applyNat b (applyNat a f)`, and function composition IS associative even though `Gate.seq` is not.
+So the two trees are unequal as TERMS and equal as ACTIONS — which is all §4's driver ever asks
+for.  ⚠ Do NOT look for a `Gate`-level equality; there is none, and chasing one is the trap. -/
+
+/-- ★★★★★ a HEAD-first chain also peels its LAST cell — semantically.  ⚠ The induction must
+    generalise BOTH the cell family and the state: the recursive call is at `gt ∘ succ`, not `gt`. -/
+theorem applyNat_headGate_succ (gt : Nat → Gate) :
+    ∀ (n : Nat) (f : BasisFn),
+      Gate.applyNat (headGate gt (n+1)) f
+        = Gate.applyNat (gt n) (Gate.applyNat (headGate gt n) f) := by
+  intro n
+  induction n generalizing gt with
+  | zero => intro f; rfl
+  | succ m ih =>
+      intro f
+      show Gate.applyNat (headGate (fun k => gt (k+1)) (m+1)) (Gate.applyNat (gt 0) f) = _
+      rw [ih (fun k => gt (k+1)) (Gate.applyNat (gt 0) f)]
+      rfl
+
+/-- ★★★★★★ **THE BRIDGE.**  The ascending and head-first trees over the same cells are the same
+    BASIS ACTION.  This is what lets a plain `for` loop in a `.prog` reuse a right-nested legacy
+    chain's correctness theorem. -/
+theorem applyNat_ascGate_eq_headGate (gt : Nat → Gate) :
+    ∀ (n : Nat) (f : BasisFn),
+      Gate.applyNat (ascGate gt n) f = Gate.applyNat (headGate gt n) f := by
+  intro n
+  induction n with
+  | zero => intro f; rfl
+  | succ m ih =>
+      intro f
+      show Gate.applyNat (gt m) (Gate.applyNat (ascGate gt m) f) = _
+      rw [ih f, ← applyNat_headGate_succ gt m f]
+
+/-- ⚠⚠ ANTI-VACUITY, and it is the check that matters: the two trees really ARE different TERMS,
+    so the theorem above is not a restatement of `rfl`.  At two cells on distinct wires the
+    nestings differ syntactically while their actions agree. -/
+theorem ascGate_ne_headGate_as_terms :
+    ascGate (fun k => Gate.X k) 2 ≠ headGate (fun k => Gate.X k) 2 := by decide
+
+theorem applyNat_ascGate_eq_headGate_is_satisfiable (f : BasisFn) :
+    Gate.applyNat (ascGate (fun k => Gate.X k) 2) f
+      = Gate.applyNat (headGate (fun k => Gate.X k) 2) f :=
+  applyNat_ascGate_eq_headGate _ 2 f
+
 theorem ascGate_of_recursion {gt aux : Nat → Gate}
     (h0 : aux 0 = Gate.I) (hs : ∀ k, aux (k + 1) = Gate.seq (aux k) (gt k)) :
     ∀ n, aux n = ascGate gt n := by
