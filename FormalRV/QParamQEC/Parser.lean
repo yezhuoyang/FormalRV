@@ -69,8 +69,13 @@ silently-substituted code would make every resource number wrong while the file 
 /-- Build the code named by a construction and a distance. -/
 def codeOfName (nm : String) (d : Nat) : Option CSSCode :=
   if nm == "rotatedSurface" then some (Codes.Surface.rotatedSurface d)
-  else if nm == "steane" then some steaneCSS
-  else if nm == "lp39" then some Codes.LP.CostModel.lp39
+  -- ★ `Surface` is the TYPE NAME the typed-register grammar uses (`codes: Surface [[9,1,3]]`,
+  --   `gadget probe(abase, Surface[9] Q)`).  Same construction, spelled the way a register
+  --   declaration reads.  An ALIAS, not a second code: `codeOfName` stays the single registry, so
+  --   a file cannot name a construction this function does not build.
+  else if nm == "Surface" then some (Codes.Surface.rotatedSurface d)
+  else if nm == "steane" || nm == "Steane" then some steaneCSS
+  else if nm == "lp39" || nm == "LP39" then some Codes.LP.CostModel.lp39
   else none
 
 /-- **`NAME[[n,k,d]]` — THE STANDARD CODE-PARAMETER NOTATION, AND IT IS CHECKED.**

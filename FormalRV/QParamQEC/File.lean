@@ -101,6 +101,112 @@ dropped.  This is what every `splitOn " "` in this file used to be. -/
 def wsTop (s : String) : List String :=
   (splitTop ' ' s.trim).filter (fun x => !x.trim.isEmpty)
 
+/-! ## §0b. ★★★ TYPED REGISTERS — `codes:` LISTS TYPES, AND EVERY UNIT DECLARES ITS OWN BLOCKS.
+
+**Owner, 2026-08-24:** *"Gadget shouldn't be able to call the global logical qubit block. In Code,
+only specify code types, but not naming anything … in each gadget declaration, add a parameter,
+declare what code type is used, and how many of them, what is the name of them."*
+
+`codes:` used to read `P : 2*n x rotatedSurface[[9,1,3]]` — a NAME, a COUNT and a type — and a
+gadget body then wrote `P[a][0]`, naming a register it never declared and could not be handed a
+different one.  **A gadget was not parametric in its qubits at all**, which is the same defect as
+inlining one layer up: the unit's meaning depended on a global its signature did not mention.
+
+So `codes:` names nothing — it is the file's registry of TYPES — and a unit declares the blocks it
+owns in its own signature:
+
+    codes:
+      Surface [[9,1,3]]
+
+    gadget seam(a, b, abase, cbase, Surface[2*n] P):
+    program[q: 2*n, c: 48*n, anc: 5*n] (Surface[2*n] P):
+
+⚠⚠ **A REGISTER FORMAL IS A PATCH BASE.**  A gadget body is compiled ONCE and called from several
+sites, so `P[a][0]` cannot denote a fixed patch: the CALLER's argument supplies P's offset and the
+gadget's addresses are relative to it.  That is structurally identical to `abase` for the ancilla
+band (`AncBand.lean`), which is why the two sit side by side.  A register argument is passed BY
+NAME; the callee selects within it with ordinary index formals.
+
+★ `q:` is redundant with the program's own register declaration and is KEPT as a CROSS-CHECK
+rather than deleted — it must equal `Σ count × k` over the program's registers.  Redundancy that
+is checked is a gate; redundancy that is not is how two numbers drift apart. -/
+
+/-- One entry of `codes:` — a TYPE, with no name and no count. -/
+structure CodeType where
+  /-- The construction's name as written, e.g. `Surface`. -/
+  tyName : String
+  code   : CSSCode
+  /-- Logical qubits per block. -/
+  k      : Nat
+
+/-- `Surface [[9,1,3]]` — a `codes:` line.  ⚠ NO `name :` and NO `count x`: a `codes:` line that
+declared either would be the global block this grammar exists to remove. -/
+def parseCodeType (l : String) : Except String CodeType :=
+  let t := l.trim
+  if (t.splitOn ":").length != 1 then
+    .error s!"`codes:` entry `{t}` names a register — `codes:` lists TYPES only. Declare blocks in \
+the unit that owns them, as `Surface[count] Name` in its signature."
+  else
+    (parseCode t).map (fun ck => ⟨((t.splitOn "[[").headD t).trim, ck.1, ck.2⟩)
+
+/-- A register declared by a unit: `Surface[2*n] P`. -/
+structure RegDecl where
+  tyName : String
+  count  : IdxExpr
+  name   : String
+
+/-- `Surface[2*n] P` → `⟨"Surface", 2*n, "P"⟩`.
+
+⚠ The count is `IdxExpr`, not `Nat`: a program over `n` qubits declares `Surface[2*n] P`, and a
+count that had to be a numeral would force the register — and therefore every address in the file
+— to a single parameter point. -/
+def parseRegDecl (s : String) : Except String RegDecl :=
+  let t := s.trim
+  let cs := t.toList
+  -- ⚠⚠ THE CLOSER IS FOUND BY DEPTH, NOT BY `splitOn "]"`.  A count may itself contain brackets —
+  --   `Surface[tSynth[0]] P` is a register whose size is a table entry — and `splitOn "]"` yields
+  --   THREE pieces there, so the declaration was refused with a message about its shape.  A pin
+  --   caught it (§16); the same hazard `closeIdx` exists for on `(`, and `.qppm`'s `ppmrot(` on
+  --   its own angle.
+  match cs.idxOf '[' with
+  | i =>
+    if i ≥ cs.length then .error s!"expected `Type[count] Name` in `{t}` — no `[`" else
+    let rec close : List Char → Nat → Nat → Option Nat
+      | [], _, _ => none
+      | c :: rest, d, j =>
+          if c == '[' then close rest (d + 1) (j + 1)
+          else if c == ']' then (if d == 0 then some j else close rest (d - 1) (j + 1))
+          else close rest d (j + 1)
+    match close (cs.drop (i + 1)) 0 0 with
+    | none => .error s!"expected `Type[count] Name` in `{t}` — the `[` is never closed"
+    | some off =>
+      let j := i + 1 + off
+      let ty  := String.ofList (cs.take i)
+      let cnt := String.ofList ((cs.drop (i + 1)).take off)
+      let nm  := String.ofList (cs.drop (j + 1))
+      match parseIdx cnt.trim with
+      | none => .error s!"bad block count `{cnt.trim}` in register declaration `{t}`"
+      | some ce =>
+          if nm.trim.isEmpty then
+            .error s!"register declaration `{t}` has a type and a count but NO NAME"
+          else if ty.trim.isEmpty then
+            .error s!"register declaration `{t}` has a count and a name but NO TYPE"
+          else .ok ⟨ty.trim, ce, nm.trim⟩
+
+/-- Split a signature's comma-separated parameters into INDEX formals and REGISTER declarations.
+
+★ A parameter is a register declaration exactly when it contains a `[`; there is no keyword, and
+none is needed — `abase` and `Surface[9] Q` are not confusable. -/
+def parseParams (s : String) : Except String (List String × List RegDecl) :=
+  (splitTop ',' s).filter (fun x => !x.isEmpty) |>.foldl
+    (fun acc p =>
+      match acc with
+      | .error e => .error e
+      | .ok (ixs, regs) =>
+        if (p.splitOn "[").length == 1 then .ok (ixs ++ [p.trim], regs)
+        else (parseRegDecl p).map (fun r => (ixs, regs ++ [r])))
+    (.ok ([], []))
+
 /-! ## §1. A symbolic address — `family[E][E]`.
 
 `Addr` (`Layout.lean:77`) has `Nat` block and logical indices, so it cannot name `P[i][0]` inside a
@@ -1625,5 +1731,61 @@ def parseQecSource (src : String) : Except String QecSource :=
 thing that turns it into a term. -/
 def parseQecFile (src : String) : Except String QecFile :=
   (parseQecSource src).map QecSource.file
+
+/-! ## §16. PINS FOR THE TYPED-REGISTER GRAMMAR (§0b).
+
+⚠ These are `#guard`s, not theorems — `/-! … -/`, never `/-- … -/`, because `#guard` is not a
+declaration and an orphaned doc comment is a parse error. -/
+
+section TypedRegisterPins
+
+/-! A `codes:` line is a TYPE.  ★ And the NEGATIVE control is the point of the whole change: the
+old `P : 2*n x rotatedSurface[[9,1,3]]` form — a global block a gadget could reach into — must be
+REFUSED, not silently reinterpreted. -/
+#guard (parseCodeType "Surface [[9,1,3]]").toOption.isSome
+#guard (parseCodeType "Steane [[7,1,3]]").toOption.isSome
+#guard ((parseCodeType "Surface [[9,1,3]]").toOption.map CodeType.tyName) == some "Surface"
+#guard ((parseCodeType "Surface [[9,1,3]]").toOption.map CodeType.k) == some 1
+-- ⚠⚠ THE OLD GLOBAL-BLOCK FORM IS REFUSED.
+#guard (parseCodeType "P : 2*n x rotatedSurface[[9,1,3]]").toOption.isNone
+-- ⚠ …and a mis-stated [[n,k,d]] still is, so the type check did not get weaker.
+#guard (parseCodeType "Surface [[8,1,3]]").toOption.isNone
+#guard (parseCodeType "NotACode [[9,1,3]]").toOption.isNone
+
+/-! A register declaration is `Type[count] Name`, and the count is SYMBOLIC. -/
+#guard ((parseRegDecl "Surface[9] Q").toOption.map RegDecl.name) == some "Q"
+#guard ((parseRegDecl "Surface[9] Q").toOption.map RegDecl.tyName) == some "Surface"
+#guard ((parseRegDecl "Surface[2*n] P").toOption.map (fun r => r.count.eval (fun v => if v == "n" then 5 else 0) []))
+        == some 10
+-- ⚠ A declaration with no NAME is refused: `Surface[9]` would be a block nothing can address.
+#guard (parseRegDecl "Surface[9]").toOption.isNone
+#guard (parseRegDecl "Surface[] Q").toOption.isNone
+
+/-! A signature splits into index formals and register declarations, in order, with no keyword. -/
+#guard ((parseParams "a, b, abase, cbase, Surface[2*n] P").toOption.map (fun p => p.1))
+        == some ["a", "b", "abase", "cbase"]
+#guard ((parseParams "a, b, abase, cbase, Surface[2*n] P").toOption.map (fun p => p.2.map RegDecl.name))
+        == some ["P"]
+/-! ★ TWO registers, and an index formal AFTER one — order is preserved within each kind and the
+two kinds do not have to be segregated. -/
+#guard ((parseParams "Surface[n] A, i, LP39[1] B").toOption.map (fun p => p.1)) == some ["i"]
+#guard ((parseParams "Surface[n] A, i, LP39[1] B").toOption.map (fun p => p.2.map RegDecl.name))
+        == some ["A", "B"]
+/-! ⚠⚠ A NESTED BRACKET IN THE COUNT.  `Surface[tSynth[0]] P` is a register sized by a table entry;
+a plain `splitOn "]"` yields THREE pieces and the declaration was refused with a message about its
+shape.  This pin is the one that caught it — `parseRegDecl` now finds the closer by DEPTH.
+★ Note the comma case cannot be tested here: no valid `IdxExpr` contains a comma (there is no
+function application in the grammar), so `splitTop ','` in `parseParams` is defensive rather than
+exercised, and saying so is better than a guard that pretends otherwise. -/
+#guard ((parseParams "abase, Surface[tSynth[0]] P").toOption.map (fun p => p.2.length)) == some 1
+#guard ((parseParams "abase, Surface[tSynth[0]] P").toOption.map (fun p => p.1)) == some ["abase"]
+#guard ((parseRegDecl "Surface[tSynth[0]] P").toOption.map RegDecl.name) == some "P"
+/-! ⚠ An unclosed `[` is refused rather than read as a name. -/
+#guard (parseRegDecl "Surface[9 Q").toOption.isNone
+#guard (parseRegDecl "[9] Q").toOption.isNone
+/-! A signature with no registers at all is legal — that is a gadget over indices only. -/
+#guard ((parseParams "a, b").toOption.map (fun p => p.2.length)) == some 0
+
+end TypedRegisterPins
 
 end FormalRV.QParamQEC.File

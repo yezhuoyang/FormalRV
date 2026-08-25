@@ -1,0 +1,47 @@
+# TARGET GRAMMAR - TYPED REGISTERS.  Not yet parsed by anything; this file IS the specification.
+#
+# It is the new-grammar rewrite of `FormalRV/QEC/Examples/13_gadget_call.qec`, line for line, so
+# the two can be diffed.  Everything below the signatures is UNCHANGED - the change is entirely in
+# who declares a block and who may name it.
+#
+# ** THE OWNER'S RULE (2026-08-24): A GADGET MAY NOT REACH INTO A GLOBAL BLOCK.
+#    `codes:` used to read `P : 2*n x rotatedSurface[[9,1,3]]` - a NAME, a COUNT, and a type - and
+#    a gadget body then wrote `P[a][0]`, naming a register it never declared and could not have
+#    been given a different one.  A gadget was not parametric in its qubits at all.
+#
+# ** SO `codes:` LISTS TYPES AND NAMES NOTHING.  It is the file's registry of what code
+#    constructions may be used.  It declares no register and allocates no patch.
+#
+# ** AND EVERY UNIT DECLARES THE BLOCKS IT OWNS, IN ITS OWN SIGNATURE.
+#    `Surface[2*n] P` is "2*n blocks of Surface code, called P, local to this unit".
+#
+# ** ⚠⚠ A REGISTER FORMAL IS A PATCH BASE, AND THAT IS THE WHOLE REASON THIS WORKS.
+#    A gadget body is compiled ONCE and called from several sites, so `P[a][0]` cannot denote a
+#    fixed patch index: the CALLER's argument supplies P's offset and the gadget's addresses are
+#    relative to it.  That is exactly the shape `abase` already has for the ancilla band, which is
+#    why the two sit side by side in the signature.  A register argument is passed BY NAME and the
+#    callee selects within it with ordinary index formals - `a` and `b` here.
+#
+# ** WHAT `q:` IS NOW FOR.  It is redundant with the program's own register declaration, and it is
+#    KEPT as a CROSS-CHECK rather than deleted: `q: 2*n` must equal the logical qubits the
+#    program's registers lay out (Σ count × k).  Redundancy that is CHECKED is a gate; redundancy
+#    that is not is how two numbers drift apart.
+
+params  n
+witness n=2
+witness n=5
+
+codes:
+  Surface [[9,1,3]]
+
+gadget seam(a, b, abase, cbase, Surface[2*n] P):
+  alloc anc[abase, abase+5):
+    mergedSurface[[18,1,3]] T = merge Z[P[a][0]] Z[P[b][0]] with anc[abase, abase+5):
+      extract T[0][0] rounds=3 -> c[cbase, cbase+48)
+      decode  rounds=3         c[cbase, cbase+48)
+
+program[q: 2*n, c: 48*n, anc: 5*n] (Surface[2*n] P):
+  for 0 <= i < n:
+    seam(i, n+i, 5*i, 48*i, P)
+
+resource { merges: n, extracts: n, decodes: n, allocs: n }
