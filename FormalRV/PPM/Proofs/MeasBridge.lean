@@ -24,7 +24,7 @@
   On an `a` that starts in `|1⟩` the first `CX` makes the ancilla hold `q ⊕ 1`, so the RECORDED BIT
   IS COMPLEMENTED and every downstream `cif` takes the wrong branch.  So this is a `CEqOn`
   (`ExactLowering` §6) statement — agreement on the states with `a` clean — and NOT a `CEq` one.
-  `zeroAt_of_clean` below is the anti-vacuity end of that: the precondition is inhabited.
+  `cleanAt_proj_false` is the anti-vacuity end of that: the precondition is inhabited.
 
   ## THE ALGEBRA, IN ONE LINE
 
@@ -46,6 +46,7 @@ set_option maxRecDepth 100000
 namespace FormalRV.PPM.Proofs.MeasBridge
 
 open FormalRV.Framework
+open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.BQAlgo
 open Matrix
 open FormalRV.PPM.Proofs.ExactLowering
@@ -107,5 +108,191 @@ theorem cnot_conj_projA (dim Q A : Nat) (hQ : Q < dim) (hA : A < dim) (hQA : Q �
              pad_u_zero, Matrix.zero_mul, add_zero, zero_add,
              σx_conj_bool, hQ1, BaseUCom.proj,
              BaseUCom.bool_to_matrix_false, BaseUCom.bool_to_matrix_true]
+
+
+/-! ## §2 ★★★★★★ **THE CHANNEL IDENTITY — MEASURING THROUGH A CLEAN ANCILLA IS MEASURING DIRECTLY** -/
+
+/-- The ancilla precondition, TWO-SIDED.  ⚠ The repo's `ZeroAt` is the LEFT equation only; the
+conjugation here is two-sided, so both are needed and stating only one would not close.  For a
+Hermitian `ρ` the right follows from the left, but `DensityMat` carries no Hermiticity field, so
+the honest hypothesis names both. -/
+def CleanAt (dim A : Nat) (ρ : DensityMat dim) : Prop :=
+  BaseUCom.proj A dim false * ρ = ρ ∧ ρ * BaseUCom.proj A dim false = ρ
+
+/-- ★ On a clean ancilla the OPPOSITE projector annihilates — `P₁P₀ = 0`.  This is the step that
+kills one summand in each branch. -/
+theorem projA_true_kill (dim A : Nat) (ρ : DensityMat dim) (h : CleanAt dim A ρ) :
+    BaseUCom.proj A dim true * ρ = 0 := by
+  conv_lhs => rw [← h.1]
+  rw [← Matrix.mul_assoc, BaseUCom.proj_mul_proj_ne A dim true false (by simp), Matrix.zero_mul]
+
+theorem projA_true_kill_right (dim A : Nat) (ρ : DensityMat dim) (h : CleanAt dim A ρ) :
+    ρ * BaseUCom.proj A dim true = 0 := by
+  conv_lhs => rw [← h.2]
+  rw [Matrix.mul_assoc, BaseUCom.proj_mul_proj_ne A dim false true (by simp), Matrix.mul_zero]
+
+/-- ★★★★ **THE SPREAD PROJECTOR COLLAPSES TO THE CONTROL WIRE'S** — uniformly in `b`.
+
+For `b = 1` the surviving summand is `Pᵠ₁·Pᵃ₀` (the ancilla copied a `1`); for `b = 0` it is
+`Pᵠ₀·Pᵃ₀`.  The other summand dies on `Pᵃ₁ρ = 0`.  ★ That the two branches unify is exactly the
+statement "the ancilla faithfully carries `q`". -/
+theorem spread_collapse (dim Q A : Nat) (hQ : Q < dim) (hA : A < dim) (hQA : Q ≠ A) (b : Bool)
+    (ρ : DensityMat dim) (h : CleanAt dim A ρ) :
+    (BaseUCom.proj Q dim false * BaseUCom.proj A dim b
+      + BaseUCom.proj Q dim true * BaseUCom.proj A dim (!b)) * ρ
+      = BaseUCom.proj Q dim b * ρ := by
+  have hcomm : ∀ M N : Matrix (Fin 2) (Fin 2) ℂ,
+      pad_u dim Q M * pad_u dim A N = pad_u dim A N * pad_u dim Q M :=
+    fun M N => pad_u_disjoint_comm dim Q A M N hQ hA hQA
+  have hkill : ∀ (M : Matrix (Fin 2) (Fin 2) ℂ),
+      pad_u dim Q M * BaseUCom.proj A dim true * ρ = 0 := by
+    intro M
+    rw [Matrix.mul_assoc, projA_true_kill dim A ρ h, Matrix.mul_zero]
+  have hkeep : ∀ (M : Matrix (Fin 2) (Fin 2) ℂ),
+      pad_u dim Q M * BaseUCom.proj A dim false * ρ = pad_u dim Q M * ρ := by
+    intro M
+    rw [Matrix.mul_assoc, h.1]
+  cases b with
+  | true =>
+      simp only [Bool.not_true, Matrix.add_mul]
+      rw [show (BaseUCom.proj Q dim false : Matrix _ _ ℂ) = pad_u dim Q proj0 from by
+            simp [BaseUCom.proj],
+          show (BaseUCom.proj Q dim true : Matrix _ _ ℂ) = pad_u dim Q proj1 from by
+            simp [BaseUCom.proj],
+          hkill proj0, hkeep proj1, zero_add]
+  | false =>
+      simp only [Bool.not_false, Matrix.add_mul]
+      rw [show (BaseUCom.proj Q dim false : Matrix _ _ ℂ) = pad_u dim Q proj0 from by
+            simp [BaseUCom.proj],
+          show (BaseUCom.proj Q dim true : Matrix _ _ ℂ) = pad_u dim Q proj1 from by
+            simp [BaseUCom.proj],
+          hkill proj1, hkeep proj0, add_zero]
+
+/-- The mirror on the right-hand factor. -/
+theorem spread_collapse_right (dim Q A : Nat) (hQ : Q < dim) (hA : A < dim) (hQA : Q ≠ A)
+    (b : Bool) (ρ : DensityMat dim) (h : CleanAt dim A ρ) :
+    ρ * (BaseUCom.proj Q dim false * BaseUCom.proj A dim b
+      + BaseUCom.proj Q dim true * BaseUCom.proj A dim (!b))
+      = ρ * BaseUCom.proj Q dim b := by
+  have hcomm : ∀ M N : Matrix (Fin 2) (Fin 2) ℂ,
+      pad_u dim Q M * pad_u dim A N = pad_u dim A N * pad_u dim Q M :=
+    fun M N => pad_u_disjoint_comm dim Q A M N hQ hA hQA
+  have hQ0 : (BaseUCom.proj Q dim false : Matrix _ _ ℂ) = pad_u dim Q proj0 := by
+    simp [BaseUCom.proj]
+  have hQ1 : (BaseUCom.proj Q dim true : Matrix _ _ ℂ) = pad_u dim Q proj1 := by
+    simp [BaseUCom.proj]
+  have hkill : ∀ (M : Matrix (Fin 2) (Fin 2) ℂ),
+      ρ * (pad_u dim Q M * BaseUCom.proj A dim true) = 0 := by
+    intro M
+    rw [show (BaseUCom.proj A dim true : Matrix _ _ ℂ) = pad_u dim A proj1 from by
+          simp [BaseUCom.proj],
+        hcomm, ← Matrix.mul_assoc,
+        show ρ * pad_u dim A proj1 = ρ * BaseUCom.proj A dim true from by simp [BaseUCom.proj],
+        projA_true_kill_right dim A ρ h, Matrix.zero_mul]
+  have hkeep : ∀ (M : Matrix (Fin 2) (Fin 2) ℂ),
+      ρ * (pad_u dim Q M * BaseUCom.proj A dim false) = ρ * pad_u dim Q M := by
+    intro M
+    rw [show (BaseUCom.proj A dim false : Matrix _ _ ℂ) = pad_u dim A proj0 from by
+          simp [BaseUCom.proj],
+        hcomm, ← Matrix.mul_assoc,
+        show ρ * pad_u dim A proj0 = ρ * BaseUCom.proj A dim false from by simp [BaseUCom.proj],
+        h.2]
+  cases b with
+  | true =>
+      simp only [Bool.not_true, Matrix.mul_add, hQ0, hQ1]
+      rw [hkill proj0, hkeep proj1, zero_add]
+  | false =>
+      simp only [Bool.not_false, Matrix.mul_add, hQ0, hQ1]
+      rw [hkill proj1, hkeep proj0, add_zero]
+
+
+/-- CNOT is self-adjoint — needed because the conjugation in `c_eval` is by `Uᴴ` while
+`cnot_conj_projA` is stated with `U` on both sides. -/
+theorem cnot_herm (dim Q A : Nat) (hQ : Q < dim) (hA : A < dim) (hQA : Q ≠ A) :
+    (ueval_cnot dim Q A)ᴴ = ueval_cnot dim Q A := by
+  have hp0 : (proj0 : Matrix (Fin 2) (Fin 2) ℂ)ᴴ = proj0 := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp [proj0, Matrix.conjTranspose_apply]
+  have hp1 : (proj1 : Matrix (Fin 2) (Fin 2) ℂ)ᴴ = proj1 := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp [proj1, Matrix.conjTranspose_apply]
+  have hsx : (σx : Matrix (Fin 2) (Fin 2) ℂ)ᴴ = σx := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp [σx, Matrix.conjTranspose_apply]
+  unfold ueval_cnot pad_ctrl
+  rw [Matrix.conjTranspose_add, Matrix.conjTranspose_mul, pad_u_conjTranspose,
+      pad_u_conjTranspose, pad_u_conjTranspose, hp0, hp1, hsx,
+      pad_u_disjoint_comm dim A Q σx proj1 hA hQ (Ne.symm hQA)]
+
+/-- ★★ **THE CONJUGATED ANCILLA PROJECTOR *IS* THE CONTROL PROJECTOR, ON A CLEAN ANCILLA.**
+§1's spread plus §2's two collapses, in the exact `P ρ P` shape `c_eval`'s measurement arm produces. -/
+theorem conj_branch (dim Q A : Nat) (hQ : Q < dim) (hA : A < dim) (hQA : Q ≠ A) (b : Bool)
+    (ρ : DensityMat dim) (h : CleanAt dim A ρ) :
+    (ueval_cnot dim Q A * BaseUCom.proj A dim b * ueval_cnot dim Q A) * ρ
+      * (ueval_cnot dim Q A * BaseUCom.proj A dim b * ueval_cnot dim Q A)
+      = BaseUCom.proj Q dim b * ρ * BaseUCom.proj Q dim b := by
+  rw [cnot_conj_projA dim Q A hQ hA hQA b, spread_collapse dim Q A hQ hA hQA b ρ h,
+      Matrix.mul_assoc, spread_collapse_right dim Q A hQ hA hQA b ρ h, ← Matrix.mul_assoc]
+
+/-- ★★★★★★ **MEASURING THROUGH A CLEAN FRESH ANCILLA IS MEASURING DIRECTLY.**
+
+This is the identity the PPM compiler's measurement arm needs, and the first one on this rail that
+is not pure-frame.  ⚠⚠ IT IS A `CEqOn` AND NOT A `CEq`, AND THE HYPOTHESIS IS LOAD-BEARING: on an ancilla starting in
+`|1⟩` the copy makes it hold `q ⊕ 1`, so the recorded bit is COMPLEMENTED and every downstream
+`cif` takes the wrong branch.  ◻ OWED: that refutation is an ARGUMENT here, not a machine-checked
+negative control — exhibiting a concrete `ρ` on which the two channels differ is not yet done.
+What IS proved is that the precondition is inhabited by a nonzero state (`cleanAt_proj_false`), so
+the theorem is not vacuous.
+
+★ THE CORRECTION `F` IS ABSTRACT ON PURPOSE.  The compiler puts `X` on the record wire there, but
+nothing in the argument uses that; what is used is `hFU` — that `F` commutes with conjugation by
+the copy gate, which any command on wires disjoint from `Q` and `A` satisfies.  Keeping it abstract
+means the SAME theorem serves the record-write, a phase correction, or a deferred fixup. -/
+theorem cEqOn_meas_through_ancilla (dim Q A : Nat) (hQ : Q < dim) (hA : A < dim) (hQA : Q ≠ A)
+    (F : BaseCom dim)
+    (hFU : ∀ σ : DensityMat dim,
+      c_eval F (ueval_cnot dim Q A * σ * ueval_cnot dim Q A)
+        = ueval_cnot dim Q A * c_eval F σ * ueval_cnot dim Q A) :
+    CEqOn (CleanAt dim A)
+      (Com.useq (Com.embedU (BaseUCom.CNOT Q A))
+        (Com.useq (Com.meas A F Com.cskip) (Com.embedU (BaseUCom.CNOT Q A))))
+      (Com.meas Q F Com.cskip) := by
+  intro ρ hρ
+  have hUC : uc_eval (BaseUCom.CNOT Q A : BaseUCom dim) = ueval_cnot dim Q A := rfl
+  have hH : (ueval_cnot dim Q A)ᴴ = ueval_cnot dim Q A := cnot_herm dim Q A hQ hA hQA
+  have hp0 : (proj0 : Matrix (Fin 2) (Fin 2) ℂ)ᴴ = proj0 := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp [proj0, Matrix.conjTranspose_apply]
+  have hp1 : (proj1 : Matrix (Fin 2) (Fin 2) ℂ)ᴴ = proj1 := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp [proj1, Matrix.conjTranspose_apply]
+  have hPh : ∀ (q : Nat) (b : Bool),
+      (BaseUCom.proj q dim b)ᴴ = BaseUCom.proj q dim b := by
+    intro q b; cases b <;> simp [BaseUCom.proj, pad_u_conjTranspose, hp0, hp1]
+  show c_eval (Com.embedU (BaseUCom.CNOT Q A) : BaseCom dim)
+        (c_eval (Com.meas A F Com.cskip)
+          (c_eval (Com.embedU (BaseUCom.CNOT Q A) : BaseCom dim) ρ))
+      = c_eval F (BaseUCom.proj Q dim true * ρ * (BaseUCom.proj Q dim true)ᴴ)
+        + c_eval Com.cskip (BaseUCom.proj Q dim false * ρ * (BaseUCom.proj Q dim false)ᴴ)
+  simp only [c_eval, hUC, hH, hPh]
+  -- the copy gate distributes over the two branches
+  rw [Matrix.mul_add, Matrix.add_mul]
+  congr 1
+  · -- the |1⟩ branch: `hFU` pulls the copy INSIDE `F`, then §2's collapse fires on the argument.
+    --   ⚠ `congr 1` then normalising associativity is the robust move: writing the intermediate
+    --   product out by hand breaks on every re-association `simp` chooses.
+    rw [← hFU]
+    congr 1
+    rw [← conj_branch dim Q A hQ hA hQA true ρ hρ]
+    simp only [Matrix.mul_assoc]
+  · -- the |0⟩ branch: no correction runs, so the collapse alone closes it
+    rw [← conj_branch dim Q A hQ hA hQA false ρ hρ]
+    simp only [Matrix.mul_assoc]
+
+
+/-- ⚠⚠ **ANTI-VACUITY — THE PRECONDITION IS INHABITED.**  Without this, `cEqOn_meas_through_ancilla`
+could be a theorem about the EMPTY set of states and would say nothing.  The witness is the ancilla
+projector itself, which is exactly "the ancilla is in `|0⟩`" — the state the compiler's freshening
+actually produces — and it is idempotent, so both sides of `CleanAt` hold by `proj_mul_proj`. -/
+theorem cleanAt_proj_false (dim A : Nat) : CleanAt dim A (BaseUCom.proj A dim false) :=
+  ⟨BaseUCom.proj_mul_proj A dim false, BaseUCom.proj_mul_proj A dim false⟩
+
+#print axioms cnot_conj_projA
+#print axioms cEqOn_meas_through_ancilla
 
 end FormalRV.PPM.Proofs.MeasBridge
