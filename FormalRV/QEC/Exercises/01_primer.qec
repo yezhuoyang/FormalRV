@@ -4,9 +4,9 @@ witness n=2
 codes:
   Q : 1 x rotatedSurface[[9,1,3]]
 
-gadget probe():
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
+gadget probe(abase):
+  alloc anc[abase,abase + 1)
+  alloc anc[abase + 1,abase + 1 + 8):
     request route[1,0,3)
     merge Z[Q[0][0]] X[Q[1][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -14,8 +14,8 @@ gadget probe():
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 8,abase + 1 + 8 + 1)
+  alloc anc[abase + 1 + 8 + 1,abase + 1 + 8 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[0][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -23,8 +23,8 @@ gadget probe():
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 8 + 1 + 5,abase + 1 + 8 + 1 + 5 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5):
     request route[1,0,2)
     merge X[Q[1][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -33,9 +33,9 @@ gadget probe():
   extract rounds=3
   decode rounds=3
 
-gadget kickbackCX(ctl, tgt):
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
+gadget kickbackCX(ctl, tgt, abase):
+  alloc anc[abase,abase + 1)
+  alloc anc[abase + 1,abase + 1 + 8):
     request route[1,0,3)
     merge Z[Q[ctl][0]] X[Q[tgt][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -43,8 +43,8 @@ gadget kickbackCX(ctl, tgt):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 8,abase + 1 + 8 + 1)
+  alloc anc[abase + 1 + 8 + 1,abase + 1 + 8 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[ctl][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -52,8 +52,8 @@ gadget kickbackCX(ctl, tgt):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 8 + 1 + 5,abase + 1 + 8 + 1 + 5 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5):
     request route[1,0,2)
     merge X[Q[tgt][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -62,9 +62,9 @@ gadget kickbackCX(ctl, tgt):
   extract rounds=3
   decode rounds=3
 
-gadget qubitSwap(a, b):
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
+gadget qubitSwap(a, b, abase):
+  alloc anc[abase,abase + 1)
+  alloc anc[abase + 1,abase + 1 + 8):
     request route[1,0,3)
     merge Z[Q[a][0]] X[Q[b][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -72,8 +72,8 @@ gadget qubitSwap(a, b):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 8,abase + 1 + 8 + 1)
+  alloc anc[abase + 1 + 8 + 1,abase + 1 + 8 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[a][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -81,8 +81,8 @@ gadget qubitSwap(a, b):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 8 + 1 + 5,abase + 1 + 8 + 1 + 5 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5):
     request route[1,0,2)
     merge X[Q[b][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -90,8 +90,8 @@ gadget qubitSwap(a, b):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8):
     request route[1,0,3)
     merge Z[Q[b][0]] X[Q[a][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -99,8 +99,8 @@ gadget qubitSwap(a, b):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[b][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -108,8 +108,8 @@ gadget qubitSwap(a, b):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5):
     request route[1,0,2)
     merge X[Q[a][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -117,8 +117,8 @@ gadget qubitSwap(a, b):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8):
     request route[1,0,3)
     merge Z[Q[a][0]] X[Q[b][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -126,8 +126,8 @@ gadget qubitSwap(a, b):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[a][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -135,8 +135,8 @@ gadget qubitSwap(a, b):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5):
     request route[1,0,2)
     merge X[Q[b][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -145,10 +145,10 @@ gadget qubitSwap(a, b):
   extract rounds=3
   decode rounds=3
 
-gadget nparH(n, base):
+gadget nparH(n, base, abase):
   for 0 <= i < n:
-    alloc ?band[2,0,1)
-    alloc ?band[0,0,5):
+    alloc anc[abase + i*18,abase + i*18 + 1)
+    alloc anc[abase + i*18 + 1,abase + i*18 + 1 + 5):
       request route[1,0,2)
       merge Z[Q[base + i][0]] Z[Q[ancPatch0][0]]:
         extract rounds=3
@@ -156,8 +156,8 @@ gadget nparH(n, base):
       release
     extract rounds=3
     decode rounds=3
-    alloc ?band[2,0,1)
-    alloc ?band[0,0,5):
+    alloc anc[abase + i*18 + 1 + 5,abase + i*18 + 1 + 5 + 1)
+    alloc anc[abase + i*18 + 1 + 5 + 1,abase + i*18 + 1 + 5 + 1 + 5):
       request route[1,0,2)
       merge X[Q[base + i][0]] Z[Q[ancPatch0][0]]:
         extract rounds=3
@@ -165,8 +165,8 @@ gadget nparH(n, base):
       release
     extract rounds=3
     decode rounds=3
-    alloc ?band[2,0,1)
-    alloc ?band[0,0,5):
+    alloc anc[abase + i*18 + 1 + 5 + 1 + 5,abase + i*18 + 1 + 5 + 1 + 5 + 1)
+    alloc anc[abase + i*18 + 1 + 5 + 1 + 5 + 1,abase + i*18 + 1 + 5 + 1 + 5 + 1 + 5):
       request route[1,0,2)
       merge Z[Q[base + i][0]] Z[Q[ancPatch0][0]]:
         extract rounds=3
@@ -175,10 +175,10 @@ gadget nparH(n, base):
     extract rounds=3
     decode rounds=3
 
-gadget hLayerCollapsed(n, base):
+gadget hLayerCollapsed(n, base, abase):
   for 0 <= i < n:
-    alloc ?band[2,0,1)
-    alloc ?band[0,0,5):
+    alloc anc[abase + i*18,abase + i*18 + 1)
+    alloc anc[abase + i*18 + 1,abase + i*18 + 1 + 5):
       request route[1,0,2)
       merge Z[Q[base][0]] Z[Q[ancPatch0][0]]:
         extract rounds=3
@@ -186,8 +186,8 @@ gadget hLayerCollapsed(n, base):
       release
     extract rounds=3
     decode rounds=3
-    alloc ?band[2,0,1)
-    alloc ?band[0,0,5):
+    alloc anc[abase + i*18 + 1 + 5,abase + i*18 + 1 + 5 + 1)
+    alloc anc[abase + i*18 + 1 + 5 + 1,abase + i*18 + 1 + 5 + 1 + 5):
       request route[1,0,2)
       merge X[Q[base][0]] Z[Q[ancPatch0][0]]:
         extract rounds=3
@@ -195,8 +195,8 @@ gadget hLayerCollapsed(n, base):
       release
     extract rounds=3
     decode rounds=3
-    alloc ?band[2,0,1)
-    alloc ?band[0,0,5):
+    alloc anc[abase + i*18 + 1 + 5 + 1 + 5,abase + i*18 + 1 + 5 + 1 + 5 + 1)
+    alloc anc[abase + i*18 + 1 + 5 + 1 + 5 + 1,abase + i*18 + 1 + 5 + 1 + 5 + 1 + 5):
       request route[1,0,2)
       merge Z[Q[base][0]] Z[Q[ancPatch0][0]]:
         extract rounds=3
@@ -205,22 +205,22 @@ gadget hLayerCollapsed(n, base):
     extract rounds=3
     decode rounds=3
 
-gadget rzLadder(n, q0, j):
+gadget rzLadder(n, q0, j, abase):
   for 0 <= i < n:
-    alloc ?band[3,0,synthAnc[j + 1] - 0):
+    alloc anc[abase + i*(synthAnc[j + 1] - 0),abase + i*(synthAnc[j + 1] - 0) + (synthAnc[j + 1] - 0)):
       magic |T> x(tSynth[j + 1])
 
-gadget rungCell(base, k):
-  alloc ?band[3,0,synthAnc[k + 1 + 2] - 0):
+gadget rungCell(base, k, abase):
+  alloc anc[abase,abase + (synthAnc[k + 1 + 2] - 0)):
     magic |T> x(tSynth[k + 1 + 2])
-  alloc ?band[3,0,synthAnc[k + 1 + 2] - 0):
+  alloc anc[abase + (synthAnc[k + 1 + 2] - 0),abase + (synthAnc[k + 1 + 2] - 0) + (synthAnc[k + 1 + 2] - 0)):
     magic |T> x(tSynth[k + 1 + 2])
-  alloc ?band[3,0,synthAnc[k + 1 + 2] - 0):
+  alloc anc[abase + (synthAnc[k + 1 + 2] - 0) + (synthAnc[k + 1 + 2] - 0),abase + (synthAnc[k + 1 + 2] - 0) + (synthAnc[k + 1 + 2] - 0) + (synthAnc[k + 1 + 2] - 0)):
     magic |T> x(tSynth[k + 1 + 2])
 
-gadget MAJ(a, b, cin):
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
+gadget MAJ(a, b, cin, abase):
+  alloc anc[abase,abase + 1)
+  alloc anc[abase + 1,abase + 1 + 8):
     request route[1,0,3)
     merge Z[Q[cin][0]] X[Q[b][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -228,8 +228,8 @@ gadget MAJ(a, b, cin):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 8,abase + 1 + 8 + 1)
+  alloc anc[abase + 1 + 8 + 1,abase + 1 + 8 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[cin][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -237,8 +237,8 @@ gadget MAJ(a, b, cin):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 8 + 1 + 5,abase + 1 + 8 + 1 + 5 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5):
     request route[1,0,2)
     merge X[Q[b][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -246,8 +246,8 @@ gadget MAJ(a, b, cin):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8):
     request route[1,0,3)
     merge Z[Q[cin][0]] X[Q[a][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -255,8 +255,8 @@ gadget MAJ(a, b, cin):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[cin][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -264,8 +264,8 @@ gadget MAJ(a, b, cin):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5):
     request route[1,0,2)
     merge X[Q[a][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -273,8 +273,8 @@ gadget MAJ(a, b, cin):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[cin][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -282,8 +282,8 @@ gadget MAJ(a, b, cin):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5):
     request route[1,0,2)
     merge X[Q[cin][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -291,8 +291,8 @@ gadget MAJ(a, b, cin):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[cin][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -301,7 +301,7 @@ gadget MAJ(a, b, cin):
   extract rounds=3
   decode rounds=3
   magic |T> x1
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5):
     request route[1,0,2)
     merge Z[Q[a][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -309,8 +309,8 @@ gadget MAJ(a, b, cin):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[a][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -319,7 +319,7 @@ gadget MAJ(a, b, cin):
   extract rounds=3
   decode rounds=3
   magic |T> x1
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5):
     request route[1,0,2)
     merge Z[Q[b][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -327,8 +327,8 @@ gadget MAJ(a, b, cin):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[b][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -337,7 +337,7 @@ gadget MAJ(a, b, cin):
   extract rounds=3
   decode rounds=3
   magic |T> x1
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5):
     request route[1,0,2)
     merge Z[Q[cin][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -345,8 +345,8 @@ gadget MAJ(a, b, cin):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[cin][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -355,7 +355,7 @@ gadget MAJ(a, b, cin):
   extract rounds=3
   decode rounds=3
   magic |T> x1
-  alloc ?band[0,0,8):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8):
     request route[1,0,3)
     merge Z[Q[a][0]] Z[Q[b][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -363,8 +363,8 @@ gadget MAJ(a, b, cin):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 1 + 8):
     request route[1,0,3)
     merge Z[Q[a][0]] Z[Q[b][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -372,8 +372,8 @@ gadget MAJ(a, b, cin):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8):
     request route[1,0,3)
     merge Z[Q[a][0]] Z[Q[b][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -382,7 +382,7 @@ gadget MAJ(a, b, cin):
   extract rounds=3
   decode rounds=3
   magic |T> x1
-  alloc ?band[0,0,8):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8):
     request route[1,0,3)
     merge Z[Q[a][0]] Z[Q[cin][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -390,8 +390,8 @@ gadget MAJ(a, b, cin):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 1 + 8):
     request route[1,0,3)
     merge Z[Q[a][0]] Z[Q[cin][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -399,8 +399,8 @@ gadget MAJ(a, b, cin):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8):
     request route[1,0,3)
     merge Z[Q[a][0]] Z[Q[cin][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -409,7 +409,7 @@ gadget MAJ(a, b, cin):
   extract rounds=3
   decode rounds=3
   magic |T> x1
-  alloc ?band[0,0,8):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8):
     request route[1,0,3)
     merge Z[Q[b][0]] Z[Q[cin][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -417,8 +417,8 @@ gadget MAJ(a, b, cin):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 1 + 8):
     request route[1,0,3)
     merge Z[Q[b][0]] Z[Q[cin][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -426,8 +426,8 @@ gadget MAJ(a, b, cin):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8):
     request route[1,0,3)
     merge Z[Q[b][0]] Z[Q[cin][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -436,7 +436,7 @@ gadget MAJ(a, b, cin):
   extract rounds=3
   decode rounds=3
   magic |T> x1
-  alloc ?band[0,0,11):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11):
     request route[1,0,4)
     merge Z[Q[a][0]] Z[Q[b][0]] Z[Q[cin][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -444,8 +444,8 @@ gadget MAJ(a, b, cin):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,11):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 1 + 11):
     request route[1,0,4)
     merge Z[Q[a][0]] Z[Q[b][0]] Z[Q[cin][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -453,8 +453,8 @@ gadget MAJ(a, b, cin):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[cin][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -462,8 +462,8 @@ gadget MAJ(a, b, cin):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5):
     request route[1,0,2)
     merge X[Q[cin][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -471,8 +471,8 @@ gadget MAJ(a, b, cin):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[cin][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -481,9 +481,9 @@ gadget MAJ(a, b, cin):
   extract rounds=3
   decode rounds=3
 
-gadget deferMz(a, w):
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
+gadget deferMz(a, w, abase):
+  alloc anc[abase,abase + 1)
+  alloc anc[abase + 1,abase + 1 + 8):
     request route[1,0,3)
     merge Z[Q[a][0]] X[Q[w][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -491,8 +491,8 @@ gadget deferMz(a, w):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 8,abase + 1 + 8 + 1)
+  alloc anc[abase + 1 + 8 + 1,abase + 1 + 8 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[a][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -500,8 +500,8 @@ gadget deferMz(a, w):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 8 + 1 + 5,abase + 1 + 8 + 1 + 5 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5):
     request route[1,0,2)
     merge X[Q[w][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -509,8 +509,8 @@ gadget deferMz(a, w):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8):
     request route[1,0,3)
     merge Z[Q[w][0]] X[Q[a][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -518,8 +518,8 @@ gadget deferMz(a, w):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[w][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -527,8 +527,8 @@ gadget deferMz(a, w):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5):
     request route[1,0,2)
     merge X[Q[a][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -537,14 +537,14 @@ gadget deferMz(a, w):
   extract rounds=3
   decode rounds=3
 
-gadget mz(q0, cb):
+gadget mz(q0, cb, abase):
   extract rounds=3
   decode rounds=3
 
-gadget gadgetPaper(d, a, n, cb):
+gadget gadgetPaper(d, a, n, cb, abase):
   for 0 <= i < n:
-    alloc ?band[2,0,1)
-    alloc ?band[0,0,8):
+    alloc anc[abase + i*21,abase + i*21 + 1)
+    alloc anc[abase + i*21 + 1,abase + i*21 + 1 + 8):
       request route[1,0,3)
       merge Z[Q[d + i][0]] X[Q[a][0]] Z[Q[ancPatch0][0]]:
         extract rounds=3
@@ -552,8 +552,8 @@ gadget gadgetPaper(d, a, n, cb):
       release
     extract rounds=3
     decode rounds=3
-    alloc ?band[2,0,1)
-    alloc ?band[0,0,5):
+    alloc anc[abase + i*21 + 1 + 8,abase + i*21 + 1 + 8 + 1)
+    alloc anc[abase + i*21 + 1 + 8 + 1,abase + i*21 + 1 + 8 + 1 + 5):
       request route[1,0,2)
       merge Z[Q[d + i][0]] Z[Q[ancPatch0][0]]:
         extract rounds=3
@@ -561,8 +561,8 @@ gadget gadgetPaper(d, a, n, cb):
       release
     extract rounds=3
     decode rounds=3
-    alloc ?band[2,0,1)
-    alloc ?band[0,0,5):
+    alloc anc[abase + i*21 + 1 + 8 + 1 + 5,abase + i*21 + 1 + 8 + 1 + 5 + 1)
+    alloc anc[abase + i*21 + 1 + 8 + 1 + 5 + 1,abase + i*21 + 1 + 8 + 1 + 5 + 1 + 5):
       request route[1,0,2)
       merge X[Q[a][0]] Z[Q[ancPatch0][0]]:
         extract rounds=3
@@ -570,8 +570,8 @@ gadget gadgetPaper(d, a, n, cb):
       release
     extract rounds=3
     decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + n*21,abase + n*21 + 1)
+  alloc anc[abase + n*21 + 1,abase + n*21 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[a][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -579,8 +579,8 @@ gadget gadgetPaper(d, a, n, cb):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + n*21 + 1 + 5,abase + n*21 + 1 + 5 + 1)
+  alloc anc[abase + n*21 + 1 + 5 + 1,abase + n*21 + 1 + 5 + 1 + 5):
     request route[1,0,2)
     merge X[Q[a][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -588,8 +588,8 @@ gadget gadgetPaper(d, a, n, cb):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + n*21 + 1 + 5 + 1 + 5,abase + n*21 + 1 + 5 + 1 + 5 + 1)
+  alloc anc[abase + n*21 + 1 + 5 + 1 + 5 + 1,abase + n*21 + 1 + 5 + 1 + 5 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[a][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -601,11 +601,11 @@ gadget gadgetPaper(d, a, n, cb):
   decode rounds=3
   for 0 <= i < n:
 
-gadget djOracle(n, a):
+gadget djOracle(n, a, abase):
   for 0 <= i < n:
     if a/2^i%2 = 1:
-      alloc ?band[2,0,1)
-      alloc ?band[0,0,8):
+      alloc anc[abase + i*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + #g0*21,abase + i*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + #g0*21 + 1)
+      alloc anc[abase + i*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + #g0*21 + 1,abase + i*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + #g0*21 + 1 + 8):
         request route[1,0,3)
         merge Z[Q[i][0]] X[Q[n][0]] Z[Q[ancPatch0][0]]:
           extract rounds=3
@@ -613,8 +613,8 @@ gadget djOracle(n, a):
         release
       extract rounds=3
       decode rounds=3
-      alloc ?band[2,0,1)
-      alloc ?band[0,0,5):
+      alloc anc[abase + i*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + #g0*21 + 1 + 8,abase + i*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + #g0*21 + 1 + 8 + 1)
+      alloc anc[abase + i*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + #g0*21 + 1 + 8 + 1,abase + i*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + #g0*21 + 1 + 8 + 1 + 5):
         request route[1,0,2)
         merge Z[Q[i][0]] Z[Q[ancPatch0][0]]:
           extract rounds=3
@@ -622,8 +622,8 @@ gadget djOracle(n, a):
         release
       extract rounds=3
       decode rounds=3
-      alloc ?band[2,0,1)
-      alloc ?band[0,0,5):
+      alloc anc[abase + i*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + #g0*21 + 1 + 8 + 1 + 5,abase + i*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + #g0*21 + 1 + 8 + 1 + 5 + 1)
+      alloc anc[abase + i*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + #g0*21 + 1 + 8 + 1 + 5 + 1,abase + i*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + #g0*21 + 1 + 8 + 1 + 5 + 1 + 5):
         request route[1,0,2)
         merge X[Q[n][0]] Z[Q[ancPatch0][0]]:
           extract rounds=3

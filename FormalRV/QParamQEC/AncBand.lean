@@ -1,0 +1,187 @@
+/-
+  FormalRV.QParamQEC.AncBand
+  ──────────────────────────
+  **THE ANCILLA ALLOCATOR — a 2-D placeholder floorplan becomes the 1-D band the surface writes.**
+
+  ## The defect this closes
+
+  `LowerCtx.ofDistance` allocates on a floorplan: `mergeAnc` at row 0, `mergeCorridor` at row 1,
+  `yRegion` at row 2, `rotAnc` at row 3.  The `.qec` surface spells an ancilla allocation
+  `alloc anc[lo,hi)`, which is `RegionE.rect (.lit 1) lo (hi - lo)` — **row 1 only**.  So every
+  allocation the lowering produced was unspellable and printed as the poison marker
+  `?band[row,col,width)`, which the reader refuses.  10,986 of them across the corpus.
+
+  `Lower.lean:849` already said so — *"placeholder regions the reference monitor will refuse"*.
+  They are.  This module replaces the placeholder with an address.
+
+  ## ★★ THE CORPUS DECIDES THE CONVENTION — it is not invented here
+
+  `FormalRV/QEC/Examples/12_loop_seam.qec`, hand-written:
+
+      program[q: 2*n, c: 48*n, anc: 5*n]:
+        for 0 <= i < n:
+          alloc anc[5*i, 5*i+5):
+
+  and `13_gadget_call.qec` passes a base INTO a gadget as an explicit formal:
+
+      gadget seam(a, b, abase, cbase):
+        alloc anc[abase, abase+5):
+      …
+        seam(i, n+i, 5*i, 48*i)
+
+  Read off that: an ancilla address is **never reused** — trip `i` gets its own band at `5*i` even
+  though the band is FREED each trip — and the `anc:` header is the CUMULATIVE total, `5*n`.  Peak
+  and cumulative therefore differ, which is exactly what `12_loop_seam`'s own header comment says
+  (`progPeakTiles` uses `maxOver`, the header does not).  A gadget receives its base as an argument
+  because a gadget body is lowered ONCE and called from several places.
+
+  ## Why this is a POST-PASS and not a change to `lowerIn`
+
+  The widths are already correct — they are in the placeholder regions.  Only the ADDRESS is
+  missing, and an address is determined by what executes before the site, which is a property of
+  the assembled `QECProg`.  Threading a base through `lowerIn` would compute the same thing while
+  touching every arm of a 300-line function.
+
+  No `sorry`, no `axiom`.  Definitions only; the pins live in `AncBandPins.lean`.
+-/
+import FormalRV.QParamQEC.File
+
+namespace FormalRV.QParamQEC.AncBand
+
+open FormalRV.QEC FormalRV.QEC.Parametric FormalRV.QEC.Kernel FormalRV.QParamQEC
+
+/-! ## §1. Arithmetic that stays READABLE.
+
+⚠ `0 + (i - 0)*5` and `5*i` are the same number and NOT the same artifact.  The whole point of the
+`.qec` file is that a person reads it, so the base expressions are normalised as they are built.
+These are the only simplifications made, and each is an identity over `Nat` INCLUDING monus —
+nothing here relies on `IdxExpr` being a ring, which it is not (`sub` is truncated). -/
+
+/-- `a + b`, with `0` absorbed. -/
+def addN : IdxExpr → IdxExpr → IdxExpr
+  | .lit 0, b => b
+  | a, .lit 0 => a
+  | .lit m, .lit n => .lit (m + n)
+  | a, b => .add a b
+
+/-- `a * b`, with `0` and `1` absorbed. -/
+def mulN : IdxExpr → IdxExpr → IdxExpr
+  | .lit 0, _ => .lit 0
+  | _, .lit 0 => .lit 0
+  | .lit 1, b => b
+  | a, .lit 1 => a
+  | .lit m, .lit n => .lit (m * n)
+  | a, b => .mul a b
+
+/-- `a - b`, with `- 0` absorbed. -/
+def subN : IdxExpr → IdxExpr → IdxExpr
+  | a, .lit 0 => a
+  | .lit m, .lit n => .lit (m - n)
+  | a, b => .sub a b
+
+/-- **SUBSTITUTION** — `e[formals := args]`.  Needed because a gadget's ancilla appetite is an
+expression in its OWN formals, and a call site has to know what that comes to in ITS scope.
+
+⚠ A formal not in the list is left alone rather than defaulted: an unbound name evaluates to `0`
+and a silent `0` here would under-state a call's ancilla by exactly the amount nobody noticed. -/
+def subst (σ : List (String × IdxExpr)) : IdxExpr → IdxExpr
+  | .lit n => .lit n
+  | .var v => match σ.find? (fun p => p.1 == v) with
+              | some (_, e) => e
+              | none => .var v
+  | .add a b => addN (subst σ a) (subst σ b)
+  | .sub a b => subN (subst σ a) (subst σ b)
+  | .mul a b => mulN (subst σ a) (subst σ b)
+  | .pow a b => .pow (subst σ a) (subst σ b)
+  | .div a b => .div (subst σ a) (subst σ b)
+  | .mod a b => .mod (subst σ a) (subst σ b)
+  | .arr nm i => .arr nm (subst σ i)
+
+/-! ## §2. How much ancilla a program wants. -/
+
+/-- The SIZE of a footprint.  ⚠ `cells` is an explicit tile list, so its size is its length — a
+literal, and the one case where the answer is not already symbolic. -/
+def widthOf : RegionE → IdxExpr
+  | .rect _ _ w => w
+  | .cells cs => .lit cs.length
+
+/-- The name a gadget's synthesised ancilla-base formal gets.
+
+★ A PLAIN, READABLE NAME, matching `13_gadget_call.qec`'s hand-written `abase` — not a `#`-prefixed
+one.  `#` binders are unwritable by construction (`clean` strips them), which is right for the
+`iteProg`/`callProg` desugarings that must never be read back, and wrong here: this formal IS part
+of the gadget's published signature and a person has to be able to write the call. -/
+def abaseName : String := "abase"
+
+/-- A gadget's ancilla appetite, as an expression over its formals. -/
+abbrev Appetite := List (String × List String × IdxExpr)
+
+/-- **TOTAL ancilla consumed**, symbolically.
+
+★ `forRange` MULTIPLIES rather than taking a max, and that is the never-reuse convention: trip `i`
+gets a band the earlier trips do not share, so `n` trips of a 5-tile body span `5*n` addresses even
+though only 5 are live at once. The PEAK column (`Resource.progPeakTiles`, which uses `maxOver`) is
+the one that answers the other question, and the two are supposed to disagree. -/
+def ancUsed (A : Appetite) : QECProg → IdxExpr
+  | .skip => .lit 0
+  | .stmt (.alloc r) => widthOf r
+  | .stmt _ => .lit 0
+  | .seq a b => addN (ancUsed A a) (ancUsed A b)
+  | .forRange _ lo hi b => mulN (subN hi lo) (ancUsed A b)
+  | .call nm args =>
+      match A.find? (fun g => g.1 == nm) with
+      | none => .lit 0
+      | some (_, formals, use) => subst (formals.zip args) use
+
+/-! ## §3. Handing out the addresses. -/
+
+/-- **REBASE.**  Every `.alloc` gets the address of everything that ran before it.
+
+The three structural cases are the whole allocator:
+
+* `seq a b` — `b` starts where `a` finished, so its base is `base + ancUsed a`;
+* `forRange v lo hi b` — trip `v` starts `(v - lo)` bodies in, so its base is
+  `base + (v - lo) * ancUsed b`.  At `lo = 0` and a 5-tile body this prints `5*i`, which is
+  `12_loop_seam.qec` exactly;
+* `call nm args` — the base is PASSED, as one more argument, because the callee was lowered once
+  and cannot know its caller.  `13_gadget_call.qec` writes that argument by hand.
+
+⚠ The ROW becomes `.lit 1` and the column becomes the base.  That is not a relabelling: row 1 is
+what `File.ancRegionE` means by `anc[lo,hi)`, so this is the step that makes the region SPELLABLE.
+The floorplan's rows 0/2/3 carried no information the band does not — they were placeholders. -/
+def rebase (A : Appetite) (base : IdxExpr) : QECProg → QECProg
+  | .skip => .skip
+  | .stmt (.alloc r) => .stmt (.alloc (.rect (.lit 1) base (widthOf r)))
+  | .stmt s => .stmt s
+  | .seq a b => .seq (rebase A base a) (rebase A (addN base (ancUsed A a)) b)
+  | .forRange v lo hi b =>
+      .forRange v lo hi (rebase A (addN base (mulN (subN (.var v) lo) (ancUsed A b))) b)
+  | .call nm args => .call nm (args ++ [base])
+
+/-- **THE GADGET TABLE, REBASED IN DECLARATION ORDER.**
+
+Each gadget's body is rebased against `.var "abase"` — its own new final formal — and its appetite
+is recorded so a LATER gadget calling it can price the call.  ★ Declaration order is what makes one
+pass enough, and it is the same C8 argument `File.resolveEnv` runs on.
+
+⚠ **EVERY gadget gains the formal, including one that allocates nothing.**  A signature that
+depended on whether the body happened to contain an `alloc` would change when an unrelated edit
+added one, silently breaking every call site. -/
+def rebaseGadgets (gs : List File.Gadget) : Appetite × List File.Gadget :=
+  gs.foldl
+    (fun (acc : Appetite × List File.Gadget) g =>
+      let A := acc.1
+      let use := ancUsed A g.body
+      let body' := rebase A (.var abaseName) g.body
+      (A ++ [(g.name, g.formals ++ [abaseName], use)],
+       acc.2 ++ [{ g with formals := g.formals ++ [abaseName], body := body' }]))
+    ([], [])
+
+/-- **THE WHOLE FILE.**  Gadgets first, then the program against their appetites, starting at 0.
+Returns the rebased gadgets, the rebased program, and the `anc:` header the file must declare. -/
+def rebaseFile (gs : List File.Gadget) (p : QECProg) :
+    List File.Gadget × QECProg × IdxExpr :=
+  let (A, gs') := rebaseGadgets gs
+  (gs', rebase A (.lit 0) p, ancUsed A p)
+
+end FormalRV.QParamQEC.AncBand

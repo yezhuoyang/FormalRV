@@ -4,11 +4,11 @@ witness n=4, a=5, rec=1
 codes:
   Q : 5 x rotatedSurface[[9,1,3]]
 
-gadget djOracle(n, a):
+gadget djOracle(n, a, abase):
   for 0 <= i < n:
     if a/2^i%2 = 1:
-      alloc ?band[2,0,1)
-      alloc ?band[0,0,8):
+      alloc anc[abase + i*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + #g0*21,abase + i*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + #g0*21 + 1)
+      alloc anc[abase + i*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + #g0*21 + 1,abase + i*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + #g0*21 + 1 + 8):
         request route[1,0,3)
         merge Z[Q[i][0]] X[Q[n][0]] Z[Q[ancPatch0][0]]:
           extract rounds=3
@@ -16,8 +16,8 @@ gadget djOracle(n, a):
         release
       extract rounds=3
       decode rounds=3
-      alloc ?band[2,0,1)
-      alloc ?band[0,0,5):
+      alloc anc[abase + i*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + #g0*21 + 1 + 8,abase + i*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + #g0*21 + 1 + 8 + 1)
+      alloc anc[abase + i*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + #g0*21 + 1 + 8 + 1,abase + i*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + #g0*21 + 1 + 8 + 1 + 5):
         request route[1,0,2)
         merge Z[Q[i][0]] Z[Q[ancPatch0][0]]:
           extract rounds=3
@@ -25,8 +25,8 @@ gadget djOracle(n, a):
         release
       extract rounds=3
       decode rounds=3
-      alloc ?band[2,0,1)
-      alloc ?band[0,0,5):
+      alloc anc[abase + i*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + #g0*21 + 1 + 8 + 1 + 5,abase + i*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + #g0*21 + 1 + 8 + 1 + 5 + 1)
+      alloc anc[abase + i*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + #g0*21 + 1 + 8 + 1 + 5 + 1,abase + i*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + #g0*21 + 1 + 8 + 1 + 5 + 1 + 5):
         request route[1,0,2)
         merge X[Q[n][0]] Z[Q[ancPatch0][0]]:
           extract rounds=3
@@ -35,10 +35,10 @@ gadget djOracle(n, a):
       extract rounds=3
       decode rounds=3
 
-program[q: rec + n, c: rec + n + n, anc: 0]:
+program[q: rec + n, c: rec + n + n, anc: n*18 + (1 + (5 + (1 + (5 + (1 + (5 + (n*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + n*18)))))))]:
   for 0 <= i < n:
-    alloc ?band[2,0,1)
-    alloc ?band[0,0,5):
+    alloc anc[i*18,i*18 + 1)
+    alloc anc[i*18 + 1,i*18 + 1 + 5):
       request route[1,0,2)
       merge Z[Q[i][0]] Z[Q[ancPatch0][0]]:
         extract rounds=3
@@ -46,8 +46,8 @@ program[q: rec + n, c: rec + n + n, anc: 0]:
       release
     extract rounds=3
     decode rounds=3
-    alloc ?band[2,0,1)
-    alloc ?band[0,0,5):
+    alloc anc[i*18 + 1 + 5,i*18 + 1 + 5 + 1)
+    alloc anc[i*18 + 1 + 5 + 1,i*18 + 1 + 5 + 1 + 5):
       request route[1,0,2)
       merge X[Q[i][0]] Z[Q[ancPatch0][0]]:
         extract rounds=3
@@ -55,8 +55,8 @@ program[q: rec + n, c: rec + n + n, anc: 0]:
       release
     extract rounds=3
     decode rounds=3
-    alloc ?band[2,0,1)
-    alloc ?band[0,0,5):
+    alloc anc[i*18 + 1 + 5 + 1 + 5,i*18 + 1 + 5 + 1 + 5 + 1)
+    alloc anc[i*18 + 1 + 5 + 1 + 5 + 1,i*18 + 1 + 5 + 1 + 5 + 1 + 5):
       request route[1,0,2)
       merge Z[Q[i][0]] Z[Q[ancPatch0][0]]:
         extract rounds=3
@@ -64,8 +64,8 @@ program[q: rec + n, c: rec + n + n, anc: 0]:
       release
     extract rounds=3
     decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[n*18,n*18 + 1)
+  alloc anc[n*18 + 1,n*18 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[n][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -73,8 +73,8 @@ program[q: rec + n, c: rec + n + n, anc: 0]:
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[n*18 + 1 + 5,n*18 + 1 + 5 + 1)
+  alloc anc[n*18 + 1 + 5 + 1,n*18 + 1 + 5 + 1 + 5):
     request route[1,0,2)
     merge X[Q[n][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -82,8 +82,8 @@ program[q: rec + n, c: rec + n + n, anc: 0]:
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[n*18 + 1 + 5 + 1 + 5,n*18 + 1 + 5 + 1 + 5 + 1)
+  alloc anc[n*18 + 1 + 5 + 1 + 5 + 1,n*18 + 1 + 5 + 1 + 5 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[n][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -91,10 +91,10 @@ program[q: rec + n, c: rec + n + n, anc: 0]:
     release
   extract rounds=3
   decode rounds=3
-  djOracle(n, a)
+  djOracle(n, a, n*18 + 1 + 5 + 1 + 5 + 1 + 5)
   for 0 <= i < n:
-    alloc ?band[2,0,1)
-    alloc ?band[0,0,5):
+    alloc anc[n*18 + 1 + 5 + 1 + 5 + 1 + 5 + n*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + i*18,n*18 + 1 + 5 + 1 + 5 + 1 + 5 + n*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + i*18 + 1)
+    alloc anc[n*18 + 1 + 5 + 1 + 5 + 1 + 5 + n*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + i*18 + 1,n*18 + 1 + 5 + 1 + 5 + 1 + 5 + n*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + i*18 + 1 + 5):
       request route[1,0,2)
       merge Z[Q[i][0]] Z[Q[ancPatch0][0]]:
         extract rounds=3
@@ -102,8 +102,8 @@ program[q: rec + n, c: rec + n + n, anc: 0]:
       release
     extract rounds=3
     decode rounds=3
-    alloc ?band[2,0,1)
-    alloc ?band[0,0,5):
+    alloc anc[n*18 + 1 + 5 + 1 + 5 + 1 + 5 + n*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + i*18 + 1 + 5,n*18 + 1 + 5 + 1 + 5 + 1 + 5 + n*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + i*18 + 1 + 5 + 1)
+    alloc anc[n*18 + 1 + 5 + 1 + 5 + 1 + 5 + n*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + i*18 + 1 + 5 + 1,n*18 + 1 + 5 + 1 + 5 + 1 + 5 + n*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + i*18 + 1 + 5 + 1 + 5):
       request route[1,0,2)
       merge X[Q[i][0]] Z[Q[ancPatch0][0]]:
         extract rounds=3
@@ -111,8 +111,8 @@ program[q: rec + n, c: rec + n + n, anc: 0]:
       release
     extract rounds=3
     decode rounds=3
-    alloc ?band[2,0,1)
-    alloc ?band[0,0,5):
+    alloc anc[n*18 + 1 + 5 + 1 + 5 + 1 + 5 + n*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + i*18 + 1 + 5 + 1 + 5,n*18 + 1 + 5 + 1 + 5 + 1 + 5 + n*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + i*18 + 1 + 5 + 1 + 5 + 1)
+    alloc anc[n*18 + 1 + 5 + 1 + 5 + 1 + 5 + n*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + i*18 + 1 + 5 + 1 + 5 + 1,n*18 + 1 + 5 + 1 + 5 + 1 + 5 + n*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + i*18 + 1 + 5 + 1 + 5 + 1 + 5):
       request route[1,0,2)
       merge Z[Q[i][0]] Z[Q[ancPatch0][0]]:
         extract rounds=3

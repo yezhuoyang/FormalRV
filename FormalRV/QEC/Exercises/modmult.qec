@@ -4,9 +4,9 @@ witness n=3
 codes:
   Q : 1 x rotatedSurface[[9,1,3]]
 
-gadget ccMAJ(a, b, cw):
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
+gadget ccMAJ(a, b, cw, abase):
+  alloc anc[abase,abase + 1)
+  alloc anc[abase + 1,abase + 1 + 8):
     request route[1,0,3)
     merge Z[Q[cw][0]] X[Q[b][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -14,8 +14,8 @@ gadget ccMAJ(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 8,abase + 1 + 8 + 1)
+  alloc anc[abase + 1 + 8 + 1,abase + 1 + 8 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[cw][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -23,8 +23,8 @@ gadget ccMAJ(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 8 + 1 + 5,abase + 1 + 8 + 1 + 5 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5):
     request route[1,0,2)
     merge X[Q[b][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -32,8 +32,8 @@ gadget ccMAJ(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8):
     request route[1,0,3)
     merge Z[Q[cw][0]] X[Q[a][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -41,8 +41,8 @@ gadget ccMAJ(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[cw][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -50,8 +50,8 @@ gadget ccMAJ(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5):
     request route[1,0,2)
     merge X[Q[a][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -59,8 +59,8 @@ gadget ccMAJ(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[cw][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -68,8 +68,8 @@ gadget ccMAJ(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5):
     request route[1,0,2)
     merge X[Q[cw][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -77,8 +77,8 @@ gadget ccMAJ(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[cw][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -87,7 +87,7 @@ gadget ccMAJ(a, b, cw):
   extract rounds=3
   decode rounds=3
   magic |T> x1
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5):
     request route[1,0,2)
     merge Z[Q[a][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -95,8 +95,8 @@ gadget ccMAJ(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[a][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -105,7 +105,7 @@ gadget ccMAJ(a, b, cw):
   extract rounds=3
   decode rounds=3
   magic |T> x1
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5):
     request route[1,0,2)
     merge Z[Q[b][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -113,8 +113,8 @@ gadget ccMAJ(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[b][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -123,7 +123,7 @@ gadget ccMAJ(a, b, cw):
   extract rounds=3
   decode rounds=3
   magic |T> x1
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5):
     request route[1,0,2)
     merge Z[Q[cw][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -131,8 +131,8 @@ gadget ccMAJ(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[cw][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -141,7 +141,7 @@ gadget ccMAJ(a, b, cw):
   extract rounds=3
   decode rounds=3
   magic |T> x1
-  alloc ?band[0,0,8):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8):
     request route[1,0,3)
     merge Z[Q[a][0]] Z[Q[b][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -149,8 +149,8 @@ gadget ccMAJ(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 1 + 8):
     request route[1,0,3)
     merge Z[Q[a][0]] Z[Q[b][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -158,8 +158,8 @@ gadget ccMAJ(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8):
     request route[1,0,3)
     merge Z[Q[a][0]] Z[Q[b][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -168,7 +168,7 @@ gadget ccMAJ(a, b, cw):
   extract rounds=3
   decode rounds=3
   magic |T> x1
-  alloc ?band[0,0,8):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8):
     request route[1,0,3)
     merge Z[Q[a][0]] Z[Q[cw][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -176,8 +176,8 @@ gadget ccMAJ(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 1 + 8):
     request route[1,0,3)
     merge Z[Q[a][0]] Z[Q[cw][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -185,8 +185,8 @@ gadget ccMAJ(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8):
     request route[1,0,3)
     merge Z[Q[a][0]] Z[Q[cw][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -195,7 +195,7 @@ gadget ccMAJ(a, b, cw):
   extract rounds=3
   decode rounds=3
   magic |T> x1
-  alloc ?band[0,0,8):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8):
     request route[1,0,3)
     merge Z[Q[b][0]] Z[Q[cw][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -203,8 +203,8 @@ gadget ccMAJ(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 1 + 8):
     request route[1,0,3)
     merge Z[Q[b][0]] Z[Q[cw][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -212,8 +212,8 @@ gadget ccMAJ(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8):
     request route[1,0,3)
     merge Z[Q[b][0]] Z[Q[cw][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -222,7 +222,7 @@ gadget ccMAJ(a, b, cw):
   extract rounds=3
   decode rounds=3
   magic |T> x1
-  alloc ?band[0,0,11):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11):
     request route[1,0,4)
     merge Z[Q[a][0]] Z[Q[b][0]] Z[Q[cw][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -230,8 +230,8 @@ gadget ccMAJ(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,11):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 1 + 11):
     request route[1,0,4)
     merge Z[Q[a][0]] Z[Q[b][0]] Z[Q[cw][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -239,8 +239,8 @@ gadget ccMAJ(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[cw][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -248,8 +248,8 @@ gadget ccMAJ(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5):
     request route[1,0,2)
     merge X[Q[cw][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -257,8 +257,8 @@ gadget ccMAJ(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[cw][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -267,9 +267,9 @@ gadget ccMAJ(a, b, cw):
   extract rounds=3
   decode rounds=3
 
-gadget ccUMA(a, b, cw):
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+gadget ccUMA(a, b, cw, abase):
+  alloc anc[abase,abase + 1)
+  alloc anc[abase + 1,abase + 1 + 5):
     request route[1,0,2)
     merge Z[Q[cw][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -277,8 +277,8 @@ gadget ccUMA(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 5,abase + 1 + 5 + 1)
+  alloc anc[abase + 1 + 5 + 1,abase + 1 + 5 + 1 + 5):
     request route[1,0,2)
     merge X[Q[cw][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -286,8 +286,8 @@ gadget ccUMA(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 5 + 1 + 5,abase + 1 + 5 + 1 + 5 + 1)
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[cw][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -296,7 +296,7 @@ gadget ccUMA(a, b, cw):
   extract rounds=3
   decode rounds=3
   magic |T> x1
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5):
     request route[1,0,2)
     merge Z[Q[a][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -304,8 +304,8 @@ gadget ccUMA(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 1)
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[a][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -314,7 +314,7 @@ gadget ccUMA(a, b, cw):
   extract rounds=3
   decode rounds=3
   magic |T> x1
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5):
     request route[1,0,2)
     merge Z[Q[b][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -322,8 +322,8 @@ gadget ccUMA(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 1)
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[b][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -332,7 +332,7 @@ gadget ccUMA(a, b, cw):
   extract rounds=3
   decode rounds=3
   magic |T> x1
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5):
     request route[1,0,2)
     merge Z[Q[cw][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -340,8 +340,8 @@ gadget ccUMA(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 1)
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[cw][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -350,7 +350,7 @@ gadget ccUMA(a, b, cw):
   extract rounds=3
   decode rounds=3
   magic |T> x1
-  alloc ?band[0,0,8):
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8):
     request route[1,0,3)
     merge Z[Q[a][0]] Z[Q[b][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -358,8 +358,8 @@ gadget ccUMA(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 1)
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 1 + 8):
     request route[1,0,3)
     merge Z[Q[a][0]] Z[Q[b][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -367,8 +367,8 @@ gadget ccUMA(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1)
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8):
     request route[1,0,3)
     merge Z[Q[a][0]] Z[Q[b][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -377,7 +377,7 @@ gadget ccUMA(a, b, cw):
   extract rounds=3
   decode rounds=3
   magic |T> x1
-  alloc ?band[0,0,8):
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8):
     request route[1,0,3)
     merge Z[Q[a][0]] Z[Q[cw][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -385,8 +385,8 @@ gadget ccUMA(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 1)
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 1 + 8):
     request route[1,0,3)
     merge Z[Q[a][0]] Z[Q[cw][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -394,8 +394,8 @@ gadget ccUMA(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1)
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8):
     request route[1,0,3)
     merge Z[Q[a][0]] Z[Q[cw][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -404,7 +404,7 @@ gadget ccUMA(a, b, cw):
   extract rounds=3
   decode rounds=3
   magic |T> x1
-  alloc ?band[0,0,8):
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8):
     request route[1,0,3)
     merge Z[Q[b][0]] Z[Q[cw][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -412,8 +412,8 @@ gadget ccUMA(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 1)
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 1 + 8):
     request route[1,0,3)
     merge Z[Q[b][0]] Z[Q[cw][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -421,8 +421,8 @@ gadget ccUMA(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1)
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8):
     request route[1,0,3)
     merge Z[Q[b][0]] Z[Q[cw][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -431,7 +431,7 @@ gadget ccUMA(a, b, cw):
   extract rounds=3
   decode rounds=3
   magic |T> x1
-  alloc ?band[0,0,11):
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11):
     request route[1,0,4)
     merge Z[Q[a][0]] Z[Q[b][0]] Z[Q[cw][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -439,8 +439,8 @@ gadget ccUMA(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,11):
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 1)
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 1 + 11):
     request route[1,0,4)
     merge Z[Q[a][0]] Z[Q[b][0]] Z[Q[cw][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -448,8 +448,8 @@ gadget ccUMA(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1)
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[cw][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -457,8 +457,8 @@ gadget ccUMA(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1)
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5):
     request route[1,0,2)
     merge X[Q[cw][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -466,8 +466,8 @@ gadget ccUMA(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1)
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[cw][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -475,8 +475,8 @@ gadget ccUMA(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1)
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8):
     request route[1,0,3)
     merge Z[Q[cw][0]] X[Q[a][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -484,8 +484,8 @@ gadget ccUMA(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8 + 1)
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[cw][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -493,8 +493,8 @@ gadget ccUMA(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1)
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5):
     request route[1,0,2)
     merge X[Q[a][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -502,8 +502,8 @@ gadget ccUMA(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1)
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8):
     request route[1,0,3)
     merge Z[Q[a][0]] X[Q[b][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -511,8 +511,8 @@ gadget ccUMA(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1)
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[a][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -520,8 +520,8 @@ gadget ccUMA(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1)
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5):
     request route[1,0,2)
     merge X[Q[b][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -530,9 +530,9 @@ gadget ccUMA(a, b, cw):
   extract rounds=3
   decode rounds=3
 
-gadget ccMAJinv(a, b, cw):
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+gadget ccMAJinv(a, b, cw, abase):
+  alloc anc[abase,abase + 1)
+  alloc anc[abase + 1,abase + 1 + 5):
     request route[1,0,2)
     merge Z[Q[cw][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -540,8 +540,8 @@ gadget ccMAJinv(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 5,abase + 1 + 5 + 1)
+  alloc anc[abase + 1 + 5 + 1,abase + 1 + 5 + 1 + 5):
     request route[1,0,2)
     merge X[Q[cw][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -549,8 +549,8 @@ gadget ccMAJinv(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 5 + 1 + 5,abase + 1 + 5 + 1 + 5 + 1)
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[cw][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -559,7 +559,7 @@ gadget ccMAJinv(a, b, cw):
   extract rounds=3
   decode rounds=3
   magic |T> x1
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5):
     request route[1,0,2)
     merge Z[Q[a][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -567,8 +567,8 @@ gadget ccMAJinv(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 1)
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[a][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -577,7 +577,7 @@ gadget ccMAJinv(a, b, cw):
   extract rounds=3
   decode rounds=3
   magic |T> x1
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5):
     request route[1,0,2)
     merge Z[Q[b][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -585,8 +585,8 @@ gadget ccMAJinv(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 1)
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[b][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -595,7 +595,7 @@ gadget ccMAJinv(a, b, cw):
   extract rounds=3
   decode rounds=3
   magic |T> x1
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5):
     request route[1,0,2)
     merge Z[Q[cw][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -603,8 +603,8 @@ gadget ccMAJinv(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 1)
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[cw][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -613,7 +613,7 @@ gadget ccMAJinv(a, b, cw):
   extract rounds=3
   decode rounds=3
   magic |T> x1
-  alloc ?band[0,0,8):
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8):
     request route[1,0,3)
     merge Z[Q[a][0]] Z[Q[b][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -621,8 +621,8 @@ gadget ccMAJinv(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 1)
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 1 + 8):
     request route[1,0,3)
     merge Z[Q[a][0]] Z[Q[b][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -630,8 +630,8 @@ gadget ccMAJinv(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1)
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8):
     request route[1,0,3)
     merge Z[Q[a][0]] Z[Q[b][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -640,7 +640,7 @@ gadget ccMAJinv(a, b, cw):
   extract rounds=3
   decode rounds=3
   magic |T> x1
-  alloc ?band[0,0,8):
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8):
     request route[1,0,3)
     merge Z[Q[a][0]] Z[Q[cw][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -648,8 +648,8 @@ gadget ccMAJinv(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 1)
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 1 + 8):
     request route[1,0,3)
     merge Z[Q[a][0]] Z[Q[cw][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -657,8 +657,8 @@ gadget ccMAJinv(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1)
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8):
     request route[1,0,3)
     merge Z[Q[a][0]] Z[Q[cw][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -667,7 +667,7 @@ gadget ccMAJinv(a, b, cw):
   extract rounds=3
   decode rounds=3
   magic |T> x1
-  alloc ?band[0,0,8):
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8):
     request route[1,0,3)
     merge Z[Q[b][0]] Z[Q[cw][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -675,8 +675,8 @@ gadget ccMAJinv(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 1)
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 1 + 8):
     request route[1,0,3)
     merge Z[Q[b][0]] Z[Q[cw][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -684,8 +684,8 @@ gadget ccMAJinv(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1)
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8):
     request route[1,0,3)
     merge Z[Q[b][0]] Z[Q[cw][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -694,7 +694,7 @@ gadget ccMAJinv(a, b, cw):
   extract rounds=3
   decode rounds=3
   magic |T> x1
-  alloc ?band[0,0,11):
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11):
     request route[1,0,4)
     merge Z[Q[a][0]] Z[Q[b][0]] Z[Q[cw][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -702,8 +702,8 @@ gadget ccMAJinv(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,11):
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 1)
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 1 + 11):
     request route[1,0,4)
     merge Z[Q[a][0]] Z[Q[b][0]] Z[Q[cw][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -711,8 +711,8 @@ gadget ccMAJinv(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1)
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[cw][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -720,8 +720,8 @@ gadget ccMAJinv(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1)
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5):
     request route[1,0,2)
     merge X[Q[cw][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -729,8 +729,8 @@ gadget ccMAJinv(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1)
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[cw][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -738,8 +738,8 @@ gadget ccMAJinv(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1)
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8):
     request route[1,0,3)
     merge Z[Q[cw][0]] X[Q[a][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -747,8 +747,8 @@ gadget ccMAJinv(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8 + 1)
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[cw][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -756,8 +756,8 @@ gadget ccMAJinv(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1)
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5):
     request route[1,0,2)
     merge X[Q[a][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -765,8 +765,8 @@ gadget ccMAJinv(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1)
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8):
     request route[1,0,3)
     merge Z[Q[cw][0]] X[Q[b][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -774,8 +774,8 @@ gadget ccMAJinv(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1)
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[cw][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -783,8 +783,8 @@ gadget ccMAJinv(a, b, cw):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1)
+  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5):
     request route[1,0,2)
     merge X[Q[b][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -793,48 +793,48 @@ gadget ccMAJinv(a, b, cw):
   extract rounds=3
   decode rounds=3
 
-gadget ccMajChain(n, base):
+gadget ccMajChain(n, base, abase):
   for 0 <= k < n:
-    ccMAJ(base + 2*k, base + 2*k + 1, base + 2*k + 2)
+    ccMAJ(base + 2*k, base + 2*k + 1, base + 2*k + 2, abase + k*212)
 
-gadget ccUmaChainRev(n, base):
+gadget ccUmaChainRev(n, base, abase):
   for 0 <= #d0 < n:
     for n - 1 - #d0 <= k < n - 1 - #d0 + 1:
-      ccUMA(base + 2*k, base + 2*k + 1, base + 2*k + 2)
+      ccUMA(base + 2*k, base + 2*k + 1, base + 2*k + 2, abase + #d0*((n - 1 - #d0 + 1 - (n - 1 - #d0))*212) + (k - (n - 1 - #d0))*212)
 
-gadget ccMajChainInv(n, base):
+gadget ccMajChainInv(n, base, abase):
   for 0 <= #d0 < n:
     for n - 1 - #d0 <= k < n - 1 - #d0 + 1:
-      ccMAJinv(base + 2*k, base + 2*k + 1, base + 2*k + 2)
+      ccMAJinv(base + 2*k, base + 2*k + 1, base + 2*k + 2, abase + #d0*((n - 1 - #d0 + 1 - (n - 1 - #d0))*212) + (k - (n - 1 - #d0))*212)
 
-gadget ccAdder(n, base):
-  ccMajChain(n, base)
-  ccUmaChainRev(n, base)
+gadget ccAdder(n, base, abase):
+  ccMajChain(n, base, abase)
+  ccUmaChainRev(n, base, abase + n*212)
 
-gadget ccPrepareConstRead(bits, base, cst):
+gadget ccPrepareConstRead(bits, base, cst, abase):
   for 0 <= b < bits:
     if cst/2^b%2 = 1:
 
-gadget ccAddConst(bits, base, cst):
-  ccPrepareConstRead(bits, base, cst)
-  ccAdder(bits, base)
-  ccPrepareConstRead(bits, base, cst)
+gadget ccAddConst(bits, base, cst, abase):
+  ccPrepareConstRead(bits, base, cst, abase)
+  ccAdder(bits, base, abase)
+  ccPrepareConstRead(bits, base, cst, abase + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212)))
 
-gadget ccSubConst(bits, base, N):
-  ccAddConst(bits, base, 2^bits - N)
+gadget ccSubConst(bits, base, N, abase):
+  ccAddConst(bits, base, 2^bits - N, abase)
 
-gadget ccCompareConstForward(bits, base, N):
-  ccPrepareConstRead(bits, base, 2^bits - N)
-  ccMajChain(bits, base)
+gadget ccCompareConstForward(bits, base, N, abase):
+  ccPrepareConstRead(bits, base, 2^bits - N, abase)
+  ccMajChain(bits, base, abase)
 
-gadget ccSubConstReverseOnly(bits, base, N):
-  ccUmaChainRev(bits, base)
-  ccPrepareConstRead(bits, base, 2^bits - N)
+gadget ccSubConstReverseOnly(bits, base, N, abase):
+  ccUmaChainRev(bits, base, abase)
+  ccPrepareConstRead(bits, base, 2^bits - N, abase + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))
 
-gadget ccCompareConst(bits, base, N, flag):
-  ccCompareConstForward(bits, base, N)
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
+gadget ccCompareConst(bits, base, N, flag, abase):
+  ccCompareConstForward(bits, base, N, abase)
+  alloc anc[abase + bits*212,abase + bits*212 + 1)
+  alloc anc[abase + bits*212 + 1,abase + bits*212 + 1 + 8):
     request route[1,0,3)
     merge Z[Q[base + 2*bits][0]] X[Q[flag][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -842,8 +842,8 @@ gadget ccCompareConst(bits, base, N, flag):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + bits*212 + 1 + 8,abase + bits*212 + 1 + 8 + 1)
+  alloc anc[abase + bits*212 + 1 + 8 + 1,abase + bits*212 + 1 + 8 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[base + 2*bits][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -851,8 +851,8 @@ gadget ccCompareConst(bits, base, N, flag):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + bits*212 + 1 + 8 + 1 + 5,abase + bits*212 + 1 + 8 + 1 + 5 + 1)
+  alloc anc[abase + bits*212 + 1 + 8 + 1 + 5 + 1,abase + bits*212 + 1 + 8 + 1 + 5 + 1 + 5):
     request route[1,0,2)
     merge X[Q[flag][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -860,14 +860,14 @@ gadget ccCompareConst(bits, base, N, flag):
     release
   extract rounds=3
   decode rounds=3
-  ccMajChainInv(bits, base)
-  ccPrepareConstRead(bits, base, 2^bits - N)
+  ccMajChainInv(bits, base, abase + bits*212 + 1 + 8 + 1 + 5 + 1 + 5)
+  ccPrepareConstRead(bits, base, 2^bits - N, abase + bits*212 + 1 + 8 + 1 + 5 + 1 + 5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))
 
-gadget ccPrepareMaskedConstRead(bits, base, cst, ctl):
+gadget ccPrepareMaskedConstRead(bits, base, cst, ctl, abase):
   for 0 <= b < bits:
     if cst/2^b%2 = 1:
-      alloc ?band[2,0,1)
-      alloc ?band[0,0,8):
+      alloc anc[abase + b*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + #g0*21,abase + b*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + #g0*21 + 1)
+      alloc anc[abase + b*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + #g0*21 + 1,abase + b*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + #g0*21 + 1 + 8):
         request route[1,0,3)
         merge Z[Q[ctl][0]] X[Q[base + 2*b + 2][0]] Z[Q[ancPatch0][0]]:
           extract rounds=3
@@ -875,8 +875,8 @@ gadget ccPrepareMaskedConstRead(bits, base, cst, ctl):
         release
       extract rounds=3
       decode rounds=3
-      alloc ?band[2,0,1)
-      alloc ?band[0,0,5):
+      alloc anc[abase + b*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + #g0*21 + 1 + 8,abase + b*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + #g0*21 + 1 + 8 + 1)
+      alloc anc[abase + b*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + #g0*21 + 1 + 8 + 1,abase + b*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + #g0*21 + 1 + 8 + 1 + 5):
         request route[1,0,2)
         merge Z[Q[ctl][0]] Z[Q[ancPatch0][0]]:
           extract rounds=3
@@ -884,8 +884,8 @@ gadget ccPrepareMaskedConstRead(bits, base, cst, ctl):
         release
       extract rounds=3
       decode rounds=3
-      alloc ?band[2,0,1)
-      alloc ?band[0,0,5):
+      alloc anc[abase + b*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + #g0*21 + 1 + 8 + 1 + 5,abase + b*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + #g0*21 + 1 + 8 + 1 + 5 + 1)
+      alloc anc[abase + b*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + #g0*21 + 1 + 8 + 1 + 5 + 1,abase + b*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + #g0*21 + 1 + 8 + 1 + 5 + 1 + 5):
         request route[1,0,2)
         merge X[Q[base + 2*b + 2][0]] Z[Q[ancPatch0][0]]:
           extract rounds=3
@@ -894,19 +894,19 @@ gadget ccPrepareMaskedConstRead(bits, base, cst, ctl):
       extract rounds=3
       decode rounds=3
 
-gadget ccCondAdd(bits, base, cst, ctl):
-  ccPrepareMaskedConstRead(bits, base, cst, ctl)
-  ccAdder(bits, base)
-  ccPrepareMaskedConstRead(bits, base, cst, ctl)
+gadget ccCondAdd(bits, base, cst, ctl, abase):
+  ccPrepareMaskedConstRead(bits, base, cst, ctl, abase)
+  ccAdder(bits, base, abase + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21))
+  ccPrepareMaskedConstRead(bits, base, cst, ctl, abase + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212)))
 
-gadget ccCondSub(bits, base, N, ctl):
-  ccCondAdd(bits, base, 2^bits - N, ctl)
+gadget ccCondSub(bits, base, N, ctl, abase):
+  ccCondAdd(bits, base, 2^bits - N, ctl, abase)
 
-gadget ccCtrlCompareConst(bits, base, cst, ctl, flag):
-  ccPrepareMaskedConstRead(bits, base, 2^bits - cst, ctl)
-  ccMajChain(bits, base)
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
+gadget ccCtrlCompareConst(bits, base, cst, ctl, flag, abase):
+  ccPrepareMaskedConstRead(bits, base, 2^bits - cst, ctl, abase)
+  ccMajChain(bits, base, abase + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21))
+  alloc anc[abase + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + bits*212,abase + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + bits*212 + 1)
+  alloc anc[abase + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + bits*212 + 1,abase + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + bits*212 + 1 + 8):
     request route[1,0,3)
     merge Z[Q[base + 2*bits][0]] X[Q[flag][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -914,8 +914,8 @@ gadget ccCtrlCompareConst(bits, base, cst, ctl, flag):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + bits*212 + 1 + 8,abase + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + bits*212 + 1 + 8 + 1)
+  alloc anc[abase + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + bits*212 + 1 + 8 + 1,abase + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + bits*212 + 1 + 8 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[base + 2*bits][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -923,8 +923,8 @@ gadget ccCtrlCompareConst(bits, base, cst, ctl, flag):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + bits*212 + 1 + 8 + 1 + 5,abase + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + bits*212 + 1 + 8 + 1 + 5 + 1)
+  alloc anc[abase + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + bits*212 + 1 + 8 + 1 + 5 + 1,abase + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + bits*212 + 1 + 8 + 1 + 5 + 1 + 5):
     request route[1,0,2)
     merge X[Q[flag][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -932,18 +932,18 @@ gadget ccCtrlCompareConst(bits, base, cst, ctl, flag):
     release
   extract rounds=3
   decode rounds=3
-  ccMajChainInv(bits, base)
-  ccPrepareMaskedConstRead(bits, base, 2^bits - cst, ctl)
+  ccMajChainInv(bits, base, abase + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + bits*212 + 1 + 8 + 1 + 5 + 1 + 5)
+  ccPrepareMaskedConstRead(bits, base, 2^bits - cst, ctl, abase + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + bits*212 + 1 + 8 + 1 + 5 + 1 + 5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))
 
-gadget ccCtrlModAddConst(bits, base, N, cst, ctl, flag):
+gadget ccCtrlModAddConst(bits, base, N, cst, ctl, flag, abase):
   if cst = 0:
   else:
-    ccCondAdd(bits, base, cst, ctl)
-    ccCompareConst(bits, base, N, flag)
-    ccCondSub(bits, base, N, flag)
-    ccCtrlCompareConst(bits, base, cst, ctl, flag)
-    alloc ?band[2,0,1)
-    alloc ?band[0,0,8):
+    ccCondAdd(bits, base, cst, ctl, abase + #e0*(bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21)) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21)) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21))))))))) + 21)))))
+    ccCompareConst(bits, base, N, flag, abase + #e0*(bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21)) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21)) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21))))))))) + 21)))) + (bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21))))
+    ccCondSub(bits, base, N, flag, abase + #e0*(bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21)) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21)) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21))))))))) + 21)))) + (bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21))) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212)))))))))
+    ccCtrlCompareConst(bits, base, cst, ctl, flag, abase + #e0*(bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21)) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21)) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21))))))))) + 21)))) + (bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21))) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212)))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21))))
+    alloc anc[abase + #e0*(bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21)) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21)) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21))))))))) + 21)))) + (bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21))) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212)))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21))) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21)))))))))),abase + #e0*(bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21)) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21)) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21))))))))) + 21)))) + (bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21))) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212)))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21))) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21)))))))))) + 1)
+    alloc anc[abase + #e0*(bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21)) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21)) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21))))))))) + 21)))) + (bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21))) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212)))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21))) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21)))))))))) + 1,abase + #e0*(bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21)) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21)) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21))))))))) + 21)))) + (bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21))) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212)))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21))) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21)))))))))) + 1 + 8):
       request route[1,0,3)
       merge Z[Q[ctl][0]] X[Q[flag][0]] Z[Q[ancPatch0][0]]:
         extract rounds=3
@@ -951,8 +951,8 @@ gadget ccCtrlModAddConst(bits, base, N, cst, ctl, flag):
       release
     extract rounds=3
     decode rounds=3
-    alloc ?band[2,0,1)
-    alloc ?band[0,0,5):
+    alloc anc[abase + #e0*(bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21)) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21)) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21))))))))) + 21)))) + (bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21))) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212)))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21))) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21)))))))))) + 1 + 8,abase + #e0*(bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21)) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21)) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21))))))))) + 21)))) + (bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21))) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212)))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21))) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21)))))))))) + 1 + 8 + 1)
+    alloc anc[abase + #e0*(bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21)) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21)) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21))))))))) + 21)))) + (bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21))) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212)))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21))) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21)))))))))) + 1 + 8 + 1,abase + #e0*(bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21)) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21)) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21))))))))) + 21)))) + (bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21))) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212)))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21))) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21)))))))))) + 1 + 8 + 1 + 5):
       request route[1,0,2)
       merge Z[Q[ctl][0]] Z[Q[ancPatch0][0]]:
         extract rounds=3
@@ -960,8 +960,8 @@ gadget ccCtrlModAddConst(bits, base, N, cst, ctl, flag):
       release
     extract rounds=3
     decode rounds=3
-    alloc ?band[2,0,1)
-    alloc ?band[0,0,5):
+    alloc anc[abase + #e0*(bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21)) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21)) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21))))))))) + 21)))) + (bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21))) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212)))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21))) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21)))))))))) + 1 + 8 + 1 + 5,abase + #e0*(bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21)) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21)) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21))))))))) + 21)))) + (bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21))) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212)))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21))) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21)))))))))) + 1 + 8 + 1 + 5 + 1)
+    alloc anc[abase + #e0*(bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21)) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21)) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21))))))))) + 21)))) + (bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21))) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212)))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21))) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21)))))))))) + 1 + 8 + 1 + 5 + 1,abase + #e0*(bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21)) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21)) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21))))))))) + 21)))) + (bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21))) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212)))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21))) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21)))))))))) + 1 + 8 + 1 + 5 + 1 + 5):
       request route[1,0,2)
       merge X[Q[flag][0]] Z[Q[ancPatch0][0]]:
         extract rounds=3
@@ -970,32 +970,32 @@ gadget ccCtrlModAddConst(bits, base, N, cst, ctl, flag):
     extract rounds=3
     decode rounds=3
 
-gadget ccBoundedReduce(bits, base, M, flag):
-  ccCompareConst(bits, base, M, flag)
-  ccCondSub(bits, base, M, flag)
-  ccCompareConst(bits, base, M, flag)
+gadget ccBoundedReduce(bits, base, M, flag, abase):
+  ccCompareConst(bits, base, M, flag, abase)
+  ccCondSub(bits, base, M, flag, abase + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212)))))))))
+  ccCompareConst(bits, base, M, flag, abase + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212)))))))) + (bits*((1 - ((2^bits - M)/2^b%2 - 1 + (1 - (2^bits - M)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - M)/2^b%2 - 1 + (1 - (2^bits - M)/2^b%2)))*21))))
 
-gadget ccModAddSkeleton(bits, base, N, cst, flag):
-  ccAddConst(bits, base, cst)
-  ccCompareConst(bits, base, N, flag)
+gadget ccModAddSkeleton(bits, base, N, cst, flag, abase):
+  ccAddConst(bits, base, cst, abase)
+  ccCompareConst(bits, base, N, flag, abase + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212)))
 
-gadget ccModAddDirty(bits, base, N, cst, flag):
-  ccAddConst(bits, base, cst)
-  ccCompareConst(bits, base, N, flag)
-  ccCondSub(bits, base, N, flag)
+gadget ccModAddDirty(bits, base, N, cst, flag, abase):
+  ccAddConst(bits, base, cst, abase)
+  ccCompareConst(bits, base, N, flag, abase + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212)))
+  ccCondSub(bits, base, N, flag, abase + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212)) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212)))))))))
 
-gadget ccModAddClean(bits, base, N, cst, flag):
-  ccModAddDirty(bits, base, N, cst, flag)
-  ccCompareConst(bits, base, cst, flag)
+gadget ccModAddClean(bits, base, N, cst, flag, abase):
+  ccModAddDirty(bits, base, N, cst, flag, abase)
+  ccCompareConst(bits, base, cst, flag, abase + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21))))))
 
-gadget ccModAddCleanGate(bits, N, cst):
+gadget ccModAddCleanGate(bits, N, cst, abase):
   if cst = 0:
   else:
-    ccModAddClean(bits, 2, N, cst, 1)
+    ccModAddClean(bits, 2, N, cst, 1, abase + #e0*(bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21)))) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))))))
 
-gadget mmQubitSwap(x, y):
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
+gadget mmQubitSwap(x, y, abase):
+  alloc anc[abase,abase + 1)
+  alloc anc[abase + 1,abase + 1 + 8):
     request route[1,0,3)
     merge Z[Q[x][0]] X[Q[y][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -1003,8 +1003,8 @@ gadget mmQubitSwap(x, y):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 8,abase + 1 + 8 + 1)
+  alloc anc[abase + 1 + 8 + 1,abase + 1 + 8 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[x][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -1012,8 +1012,8 @@ gadget mmQubitSwap(x, y):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 8 + 1 + 5,abase + 1 + 8 + 1 + 5 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5):
     request route[1,0,2)
     merge X[Q[y][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -1021,8 +1021,8 @@ gadget mmQubitSwap(x, y):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8):
     request route[1,0,3)
     merge Z[Q[y][0]] X[Q[x][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -1030,8 +1030,8 @@ gadget mmQubitSwap(x, y):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[y][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -1039,8 +1039,8 @@ gadget mmQubitSwap(x, y):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5):
     request route[1,0,2)
     merge X[Q[x][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -1048,8 +1048,8 @@ gadget mmQubitSwap(x, y):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,8):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8):
     request route[1,0,3)
     merge Z[Q[x][0]] X[Q[y][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -1057,8 +1057,8 @@ gadget mmQubitSwap(x, y):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[x][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -1066,8 +1066,8 @@ gadget mmQubitSwap(x, y):
     release
   extract rounds=3
   decode rounds=3
-  alloc ?band[2,0,1)
-  alloc ?band[0,0,5):
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1)
+  alloc anc[abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5):
     request route[1,0,2)
     merge X[Q[y][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -1076,19 +1076,19 @@ gadget mmQubitSwap(x, y):
   extract rounds=3
   decode rounds=3
 
-gadget mmSwapAccMult(bits):
+gadget mmSwapAccMult(bits, abase):
   for 0 <= k < bits:
-    mmQubitSwap(2*k + 3, 2*bits + 3 + k)
+    mmQubitSwap(2*k + 3, 2*bits + 3 + k, abase + k*63)
 
-gadget mmStep(bits, N, a, j):
-  ccCtrlModAddConst(bits, 2, N, a*2^j%N, 2*bits + 3 + j, 1)
+gadget mmStep(bits, N, a, j, abase):
+  ccCtrlModAddConst(bits, 2, N, a*2^j%N, 2*bits + 3 + j, 1, abase)
 
-gadget mmConstGate(bits, N, a):
+gadget mmConstGate(bits, N, a, abase):
   for 0 <= j < bits:
-    mmStep(bits, N, a, j)
+    mmStep(bits, N, a, j, abase + j*((1 - (1 - (a*2^j%N + (0 - a*2^j%N))))*(bits*((1 - (a*2^j%N/2^b%2 - 1 + (1 - a*2^j%N/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (a*2^j%N/2^b%2 - 1 + (1 - a*2^j%N/2^b%2)))*21)) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21)) + (bits*((1 - ((2^bits - a*2^j%N)/2^b%2 - 1 + (1 - (2^bits - a*2^j%N)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - a*2^j%N)/2^b%2 - 1 + (1 - (2^bits - a*2^j%N)/2^b%2)))*21))))))))) + 21))))))
 
-gadget mmInPlace(bits, N, a, ainv):
-  mmConstGate(bits, N, a)
-  mmSwapAccMult(bits)
-  mmConstGate(bits, N, (N - ainv)%N)
+gadget mmInPlace(bits, N, a, ainv, abase):
+  mmConstGate(bits, N, a, abase)
+  mmSwapAccMult(bits, abase + bits*((1 - (1 - (a*2^j%N + (0 - a*2^j%N))))*(bits*((1 - (a*2^j%N/2^b%2 - 1 + (1 - a*2^j%N/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (a*2^j%N/2^b%2 - 1 + (1 - a*2^j%N/2^b%2)))*21)) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21)) + (bits*((1 - ((2^bits - a*2^j%N)/2^b%2 - 1 + (1 - (2^bits - a*2^j%N)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - a*2^j%N)/2^b%2 - 1 + (1 - (2^bits - a*2^j%N)/2^b%2)))*21))))))))) + 21))))))
+  mmConstGate(bits, N, (N - ainv)%N, abase + bits*((1 - (1 - (a*2^j%N + (0 - a*2^j%N))))*(bits*((1 - (a*2^j%N/2^b%2 - 1 + (1 - a*2^j%N/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (a*2^j%N/2^b%2 - 1 + (1 - a*2^j%N/2^b%2)))*21)) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21)) + (bits*((1 - ((2^bits - a*2^j%N)/2^b%2 - 1 + (1 - (2^bits - a*2^j%N)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - a*2^j%N)/2^b%2 - 1 + (1 - (2^bits - a*2^j%N)/2^b%2)))*21))))))))) + 21))))) + bits*63)
 

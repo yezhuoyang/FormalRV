@@ -32,6 +32,7 @@
 -/
 import FormalRV.QParamQEC.Lower
 import FormalRV.QParamQEC.Render
+import FormalRV.QParamQEC.AncBand
 import FormalRV.QParamPPM.File
 import FormalRV.QParamSpec.Core.SourceLoad
 
@@ -93,7 +94,12 @@ def main : IO Unit := do
           | .error e => IO.println s!"{nm}: LIBRARY, gadgets REFUSED: {e.take 120}"
                         refused := refused + 1
           | .ok lg =>
-            let gs := lg.map (fun e => (e.1, e.2.1, e.2.2.1))
+            let gs0 : List File.Gadget :=
+              lg.map (fun e => { name := e.1, formals := e.2.1, body := e.2.2.1 })
+            -- ★ A library's ancilla is per-GADGET: each body is rebased against its own `abase`
+            --   formal, so the CALLER supplies the address.  There is no program to accumulate in.
+            let (_, gs1) := AncBand.rebaseGadgets gs0
+            let gs := gs1.map (fun g => (g.name, g.formals, g.body))
             let out := renderLibrary base gs
             IO.FS.writeFile s!"FormalRV/QEC/Exercises/{nm}.qec" out
             let ns := gs.foldl (fun a g => a + QECProg.nodes g.2.2) 0
@@ -109,9 +115,14 @@ def main : IO Unit := do
           | .error e, _ => IO.println s!"{nm}: REFUSED: {e.take 200}"; refused := refused + 1
           | _, .error e => IO.println s!"{nm}: REFUSED: {e.take 200}"; refused := refused + 1
           | .ok lg, .ok p =>
-            let gs : List File.Gadget :=
+            let gs0 : List File.Gadget :=
               lg.map (fun e => { name := e.1, formals := e.2.1, body := e.2.2.1 })
-            let out := renderFile { base with prog := p, gadgets := gs }
+            -- ★★ THE ANCILLA ALLOCATOR.  Placeholder floorplan rows become 1-D `anc[lo,hi)` bands,
+            --    gadgets gain their `abase` formal and every call site gains the matching
+            --    argument, and `ancE` is what the `anc:` header must declare — computed by the
+            --    SAME walk that hands out the addresses, so the header cannot drift from the body.
+            let (gs, p, ancE) := AncBand.rebaseFile gs0 p
+            let out := renderFile { base with prog := p, gadgets := gs, anc := ancE }
             IO.FS.writeFile s!"FormalRV/QEC/Exercises/{nm}.qec" out
             let gn := gs.foldl (fun a g => a + QECProg.nodes g.body) 0
             IO.println s!"{nm}: PROGRAM  nodes={QECProg.nodes p}, {gs.length} gadgets(nodes={gn})  {verdictOf out}"

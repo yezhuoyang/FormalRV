@@ -908,6 +908,41 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
           | _ => .error s!"line {ln}: expected `… anc[lo,hi) c[lo,hi)` after `magic states`"
         | _ => .error s!"line {ln}: expected `… with E magic states …`"
       | _ => .error s!"line {ln}: expected `… with E magic states …`"
+  -- ★★ AN **UNSCOPED** `request route[r,c0,w)` AND ITS `release`.
+  --
+  -- ⚠ A corridor's lifetime is NOT a subtree.  `Lower.measBlock` emits
+  --   `request … merge … extract … decode … split … release`, so the `release` is a SIBLING of the
+  --   request an arbitrary distance down the `seq` spine, exactly as `free` is for `alloc`.  The
+  --   scoped `request …:` form covers the case where it happens to nest; this covers the case the
+  --   lowering actually produces, and `Render.stmtItems` already prints both as leaves.
+  else if l.startsWith "request " then
+    match parseRouteE ((l.drop 8).toString) with
+    | none => .error s!"line {ln}: expected `request route[r,c0,w)` or `request anc[lo,hi)`"
+    | some g => .ok (QECProg.stmt (QECStmt.request g), st)
+  else if l == "release" then
+    .ok (QECProg.stmt QECStmt.release, st)
+  -- ★★ AN **UNSCOPED** `alloc anc[lo,hi)` — allocated, and NOT freed.
+  --
+  -- ⚠⚠ THIS IS NOT A CONVENIENCE, AND IT IS NOT A SECOND SPELLING OF THE SCOPED FORM.  A `|Y+⟩`
+  --    ancilla must stay live until the gadget that consumes it measures it, and the `.qppm` does
+  --    not say when that is — all 1,012 preparations name the same site.  `Lower.lean` §H makes
+  --    the call in as many words: freeing immediately UNDER-states `progPeakTiles`, "which is the
+  --    forbidden direction", so the `free` is deliberately not emitted and `Drops.yPrepUnfreed`
+  --    counts the imbalance.  `Render` already prints such an `.alloc` flat and colon-less, on
+  --    purpose.  The READER simply had no production for it, so the one shape the lowering is
+  --    required to produce was the one shape the language could not read.
+  --
+  -- ★ The obligations are the SCOPED form's, minus the scope: the range is still checked and still
+  --   contributes to `aExt`, so the `anc:` header still has to account for it.  What is absent is
+  --   `st.live`, and that is the truth — nothing closes over this patch.
+  else if l.startsWith "alloc " then
+    match parseRangeE "anc" ((l.drop 6).toString) with
+    | none => .error s!"line {ln}: expected `alloc anc[lo,hi)` or `alloc anc[lo,hi):`"
+    | some r =>
+        .ok (QECProg.stmt (QECStmt.alloc (ancRegionE r)),
+             noteTabs ln [r.lo, r.hi]
+               { st with obs  := st.obs ++ [obRange ln st.binders "anc" r],
+                         aExt := st.aExt ++ [⟨ln, st.binders, r.hi⟩] })
   -- ★ THE CALL, LAST — everything ending in `)` reaches here.
   else if l.endsWith ")" && (l.splitOn "(").length ≥ 2 then
     -- ⚠ SPLIT ON THE **FIRST** `(` ONLY.  `splitOn "("` cuts at every one, so an argument that
