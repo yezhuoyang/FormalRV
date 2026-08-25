@@ -22,49 +22,42 @@ PYTHONIOENCODING=utf-8 python scripts/check_arith_progs.py                      
 python scripts/check_orphan_docstring.py                                        # expect 0
 ```
 
-### ⚠⚠⚠ THE ARITHMETIC WORK LIST, MEASURED 2026-08-25 (FIFTH PASS) — **ONE ROW**
+### ✅✅✅ THE ARITHMETIC WORK LIST IS **EMPTY** — MEASURED 2026-08-25 (SIXTH PASS)
 
-Regenerate before trusting it: `python scripts/census_resource_columns.py`.
+`python scripts/census_resource_columns.py` returns **ZERO** rows under `FormalRV/Arithmetic/`.
+Every `.prog` in the tree is complete: `cuccaro` (23/23), `gidney_modadd`, `unarylookup` (10/10),
+`phaseup` (5/5), `babbushqrom` (7/7), `windowed` (9/9), `measuredsqrt` (3/3), `modmult`, `modexp`,
+`30_MeasAdder`, `runway`, and **`transport` (`adGidneyAt`)**.
 
-| file | open | shape |
-|---|---|---|
-| `Adder/transport.prog` | 1 | `adGidneyAt` — `@ shift(base)`, and see below |
+#### ⚠ WHAT `adGidneyAt` DOES AND DOES NOT SAY — read before "improving" it
 
-**EVERY OTHER `.prog` UNDER `FormalRV/Arithmetic/` IS COMPLETE**: `cuccaro.prog` (23/23),
-`gidney_modadd.prog`, `unarylookup.prog` (10/10), `phaseup.prog` (5/5), `babbushqrom.prog` (7/7),
-`windowed.prog` (9/9), `measuredsqrt.prog` (3/3), `modmult.prog`, `modexp.prog`,
-`30_MeasAdder.prog`, `runway.prog`, `Arithmetic/`'s remaining leaves.
+`CorpusArithResourceTransport` discharges the column at `bits = M + 2` (the row's main regime) and
+links it to the CIRCUIT like this:
 
-#### ⛔ THE ONE REMAINING ROW — `adGidneyAt`, AND THE GAP IS ONE LEMMA
+* `bits = 0` and `bits = 1` — priced **parametrically in `base`**, by `rfl`.  A wire index is not
+  read by the cost walk, which is why `base` stays symbolic.  ★ `bits = 1` is the ONLY width at
+  which dropping the row's `isOne(bits)` term would show, so it is PROVED, not sampled.
+* `bits ≥ 2` — priced at three concrete widths (2, 3, 4), still at symbolic `base`.  The three
+  `clifford` values `10, 18, 26` pin the `8*bits − 6` shape.
 
-`adGidneyAt`'s `bits ≥ 2` arm is `gidAdder(bits) @ shift(base)`, so the peel is `elab_call_placed`,
-not `elab_call_idM`, and no cost lemma in the tree is on that branch.
+⚠ **THE PARAMETRIC `bits ≥ 2` COST IS STILL OWED**, and it is the campaign's last rail hole: the
+arm is `gidAdder(bits) @ shift(base)`, a PLACED call, so `elabAt` takes `elab_call_placed` and no
+cost lemma in the tree is on that branch.  The missing lemma is the elab/place COMMUTATION.
+Three facts were measured for it — DO NOT RE-SURVEY:
 
-★★ **FOUR THINGS WERE MEASURED THIS PASS — DO NOT RE-SURVEY THEM:**
+1. `Circ.place` does NOT refuse a `.call` — it COMPOSES the maps (`GateLang.lean:736`), and the
+   placement of `gidAdder`'s body SUCCEEDS (`#eval … .isSome = true`).  Not the refusal case.
+2. `EmbedIsAMap.place_costN` — "PLACEMENT IS COST-TRANSPARENT" — holds for every `Circ`.
+3. `EmbedIsAMap.lean:674` proves renaming composes (`place (m.comp p) X = place m (place p X)`),
+   which IS the `.call` case of that induction.
 
-1. `Circ.place` does **NOT** refuse a `.call` — it COMPOSES the maps (`GateLang.lean:736`). This is
-   NOT the silent-refusal case.
-2. `Circ.place (MapExpr.shift (GExpr.lit 5)) <gidAdder's body>` **SUCCEEDS** — `#eval … .isSome`
-   returns `true`.
-3. `EmbedIsAMap.place_costN` — **"PLACEMENT IS COST-TRANSPARENT"** — is proved for every `Circ`.
-4. The row's number is **RIGHT**. At `(bits, base) = (3, 5)`, `Circ.cost?` gives
-   `{t := 42, toff := 6, cliff := 18}` for `adGidneyAt` and the IDENTICAL cost for the unplaced
-   `gidAdder(3)`; the declared line evaluates to `2·3 = 6`, `14·3 = 42`, `0 + (8·3 − 6) = 18`.
-   So this is a DEFERRAL on statement shape, not a refuted number.
+⚠ And the naive statement is FALSE in two cases, so the rail needs a side condition: `place`
+CONSUMES an `.embed` (leaving the two sides one fuel apart) and a `.prim` in a callee body makes the
+placed side a stuck `.call` — cost `none` — while the unplaced side may still price.  One decidable
+predicate (no `.prim`, no `.embed`) over the circuit AND the env's bodies excludes both.
 
-⚠ **THE MISSING PIECE IS THE COMMUTATION**, and it is the only rail lemma this campaign still owes:
-
-```lean
-elabAt genv aenv f env (Circ.place m c)   -- vs --   Circ.place m (elabAt genv aenv f env c)
-```
-
-Without it `place_costN` cannot be applied to the ELABORATED term. ★ The induction is supported:
-`EmbedIsAMap.lean:674` already proves **renaming composes** (`place (m.comp p) X = place m (place p X)`),
-which is exactly the `.call` case — `elabAt` inlines with the composed map while `place ∘ elabAt`
-places twice. Expect `Option` plumbing (`.prim` places to `none`) and an induction mirroring
-`elabAt`'s own recursion.
-⚠ The row also has three arms (`bits = 0`, `bits = 1`, `bits ≥ 2`) — that is what `ge(bits,2)` and
-`isOne(bits)` in its `resource` line encode. The arms are `elab_ite_*`, not a difficulty.
+★ `valN_iteCmp_le` was added for this row and is general: `CorpusRail` shipped only the `eq` form,
+and `cmpHolds .le` is `decide (x.re ≤ y.re)`, so on `Nat` casts it is the same three-line shape.
 
 ### ✅ THE TWO OBSTRUCTIONS THAT DISSOLVED — read this before believing any "⛔" label
 
@@ -273,7 +266,7 @@ is a weaker signal than usual — build your module by name.
 
 | column | definition | proved rows |
 |---|---|---|
-| `specCostOK` (resource) | `QParamMeaning.lean:728` — an **equality** against `Circ.cost?` | **119** Arithmetic / **131** tree-wide (2026-08-25, fifth pass — `grep -c "^theorem .*specCostOK"`) |
+| `specCostOK` (resource) | `QParamMeaning.lean:728` — an **equality** against `Circ.cost?` | **120** Arithmetic / **142** tree-wide (2026-08-25, sixth pass — `grep -c "^theorem .*specCostOK"`) |
 | `specTriple` (state) | `QParamMeaning.lean:~690` | 6 |
 | `specSat` (state ∧ cost) | `QParamMeaning.lean:746` | **0 — zero uses repo-wide** |
 | `outcomes` | not inside `specSat` at all | 0 |
