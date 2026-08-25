@@ -361,4 +361,54 @@ theorem cEqOn_meas_through_ancilla_X (dim Q A R : Nat) (hQ : Q < dim) (hA : A < 
 
 #print axioms cEqOn_meas_through_ancilla_X
 
+
+/-! ## §4 ★★★★★★ **WHERE `CleanAt` COMES FROM — THE SPEC'S OWN `assumes`**
+
+★★ THIS IS THE STEP THAT MAKES §2–§3 USABLE, AND IT IS A DESIGN CLAIM ABOUT `QParamSpecPPM`, NOT
+A CONVENIENCE.  `specTriple` runs the channel on `ρin = v · vᴴ` where `v = Assertion.toVec … assumes`
+— a RANK-ONE state built from the block's own `assumes` ket.  `Ket.toVec` gives every wire the ket
+does not name the ambient `|0⟩` (`fun _ => false`).  So a measurement ancilla, which no `assumes`
+ever names, is `|0⟩` in the input state **as a consequence of the spec language's semantics** — the
+obligation does not have to assume it, and a `.qppm` author does not have to write it.
+
+⚠ THE WHOLE THING REDUCES TO ONE VECTOR FACT, `P₀ᵃ v = v`.  Both sides of `CleanAt` follow, the
+right one through Hermiticity of the projector.  That is worth isolating: it means the per-gadget
+work is a statement about the ASSUMES KET, not about density matrices. -/
+
+/-- ★★★★ **A RANK-ONE STATE IS CLEAN AT `A` EXACTLY WHEN ITS VECTOR IS.**  ⚠ The right-hand
+equation is not a second assumption: it is the left one transported through `(P₀)ᴴ = P₀`. -/
+theorem cleanAt_of_vec (dim A : Nat) (v : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ)
+    (h : BaseUCom.proj A dim false * v = v) :
+    CleanAt dim A (v * vᴴ) := by
+  have hPh : (BaseUCom.proj A dim false)ᴴ = BaseUCom.proj A dim false := by
+    have hp0 : (proj0 : Matrix (Fin 2) (Fin 2) ℂ)ᴴ = proj0 := by
+      ext i j; fin_cases i <;> fin_cases j <;> simp [proj0, Matrix.conjTranspose_apply]
+    simp [BaseUCom.proj, pad_u_conjTranspose, hp0]
+  refine ⟨?_, ?_⟩
+  · rw [← Matrix.mul_assoc, h]
+  · rw [Matrix.mul_assoc,
+        show vᴴ * BaseUCom.proj A dim false
+            = (BaseUCom.proj A dim false * v)ᴴ from by
+          rw [Matrix.conjTranspose_mul, hPh],
+        h]
+
+/-- ★★★★★★ **THE MEASUREMENT ARM, ON A STATE THE SPEC LANGUAGE ITSELF PRODUCES.**
+
+§3's identity with its precondition discharged from the shape of `specTriple`'s input state.  A
+caller supplies only `P₀ᵃ v = v` — "the assumes ket leaves the ancilla at `|0⟩`" — which for a
+band-shaped ket that never mentions the ancilla is a property of `Ket.toVec`, not an assumption
+about the program. -/
+theorem meas_through_ancilla_on_assumes (dim Q A R : Nat) (hQ : Q < dim) (hA : A < dim)
+    (hR : R < dim) (hQA : Q ≠ A) (hRQ : R ≠ Q) (hRA : R ≠ A)
+    (v : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) (hv : BaseUCom.proj A dim false * v = v) :
+    c_eval
+      (Com.useq (Com.embedU (BaseUCom.CNOT Q A))
+        (Com.useq (Com.meas A (Com.embedU (BaseUCom.X R)) Com.cskip)
+                  (Com.embedU (BaseUCom.CNOT Q A)))) (v * vᴴ)
+      = c_eval (Com.meas Q (Com.embedU (BaseUCom.X R)) Com.cskip) (v * vᴴ) :=
+  cEqOn_meas_through_ancilla_X dim Q A R hQ hA hR hQA hRQ hRA _ (cleanAt_of_vec dim A v hv)
+
+#print axioms cleanAt_of_vec
+#print axioms meas_through_ancilla_on_assumes
+
 end FormalRV.PPM.Proofs.MeasBridge
