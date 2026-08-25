@@ -215,7 +215,7 @@ def emit (nm : String) : IO Unit := do
           IO.println s!"{nm}: ⚠ DOES NOT ROUND-TRIP — {ls.length} lines -> {bs.length}; \
 first divergence {d}"
         else
-          IO.FS.writeFile s!"FormalRV/PPM/Examples/{nm}.qppm" txt
+          IO.FS.writeFile (dstOf nm) txt
           IO.println s!"{nm}: {gs.length} gadgets, {calls} calls, {loops + gloops} loops, \
 {(txt.splitOn "\n").length} lines"
 

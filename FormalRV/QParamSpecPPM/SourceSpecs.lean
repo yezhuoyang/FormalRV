@@ -85,4 +85,26 @@ def srcOf (nm : String) : String :=
       else "Gidney2025"
     s!"FormalRV/QParamSpec/Corpus/{subject}/{nm}.prog"
 
+/-- ★★★ **WHERE EACH ARTIFACT IS WRITTEN — the dual of the source lookup, and it must stay its dual.**
+
+⚠⚠ **THIS EXISTS BECAUSE THE FAILURE IT PREVENTS HAS NOW HAPPENED TWICE.**  The three PAPER
+artifacts live under `FormalRV/Audit/<Paper>/`, not under `FormalRV/PPM/Examples/`.  The emitter
+resolves its SOURCE correctly (via `resolveProg`) but its write site was a hardcoded
+`FormalRV/PPM/Examples/{nm}.qppm`, so it read `60_GE2021.prog` from `Audit/` and wrote the
+compiled artifact back to the OLD directory — leaving a STALE `.qppm` beside the fresh source.
+Measured 2026-08-24: fresh files appeared at `PPM/Examples/` at 19:52 while the `Audit/` copies sat
+at 18:08, and the stale ones still round-tripped and still passed every gate.
+
+★ THAT IS THE WHOLE DANGER: a `.qppm` is DERIVED, so a stale one is not obviously wrong — it
+parses, it renders, `CheckQppmSpecs` accepts it.  Only a comparison against the source catches it.
+
+⚠ Keyed on the SAME names as `srcOf`.  **If you add a program, add it to BOTH.**  A previous
+version of this function was removed by a concurrent session and the defect reappeared within the
+hour. -/
+def dstOf (nm : String) : String :=
+  if nm == "60_GE2021" then "FormalRV/Audit/GidneyEkera2021/60_GE2021.qppm"
+  else if nm == "70_Gidney2025" then "FormalRV/Audit/Gidney2025/70_Gidney2025.qppm"
+  else if nm == "80_CainXu2026" then "FormalRV/Audit/CainXu2026/80_CainXu2026.qppm"
+  else s!"FormalRV/PPM/Examples/{nm}.qppm"
+
 end FormalRV.QParamSpecPPM.SourceSpecs
