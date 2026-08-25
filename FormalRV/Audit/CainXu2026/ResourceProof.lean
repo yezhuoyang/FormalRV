@@ -6281,9 +6281,1622 @@ theorem cainxu2026_program_at_thirty_peels_refuses :
       (elabAt cxGadgets [] 30 cxProgEnv cxProgC) = none := rfl
 
 
+/-! ## §21 ★★★★★★ **THE WHOLE-PROGRAM COLUMN — §20's HAND COMPUTATION BECOMES A THEOREM**
+
+★★ WHAT §20 LEFT OPEN, PRECISELY.  §20a already proves the CIRCUIT half by `rfl`
+(`cainxu2026_program_prices_at_forty_peels`).  What it did **not** have was the SPEC half: the
+sentence *"and the `resource` line reads the same five numbers at that point"* was flagged there,
+correctly, as **a hand computation, not a theorem** — `a-tally-is-not-a-text`.  This section
+supplies it, and then welds the two.
+
+★★★ AND THE SPEC HALF IS **NOT** PINNED TO THE POINT.  §21d states
+`cainxu2026_R_count_parsed` at ARBITRARY `bits, cm, N, Ninv, gSep, pieceLen, lgPiece, wExp, wMul,
+W, numMults, numWinMul, tSize, nA` **and at an ARBITRARY pair of lookup tables** `T`, `Tbar` — the
+`aenv = []` reading §20 warned was DEGENERATE is one instantiation of it, not the statement.  Only
+the WELD is at a point, because only there does `Circ.cost?` return a vector.
+
+⚠⚠ **SO THE HONEST HEADLINE IS: the whole-program column is CLOSED AT ONE POINT, not for all
+parameters.**  That is strictly weaker than the 31 gadget columns above, every one of which is
+`∀`-quantified in its gadget's own arguments.  The gap is exactly §20's list of fourteen missing
+SYMBOLIC pricing lemmas: nothing here prices `cxModExp`, `cxLaAt`, `cxUnlookup`, … at a symbolic
+`n`, and this section does not pretend to.  What has moved is that the SPEC side of the whole
+program is now general and machine-checked, so the remaining work is entirely on the CIRCUIT side.
+
+⚠ AND THE POINT IS NOT ADMISSIBLE.  §21f measures `cainxu2026`'s own `requires` at `cxProgEnv` and
+finds THREE conjuncts FALSE (`numWinMul·wMul ≥ pieceCount·pieceLen`, the `numWinMul = ceilDiv(…)`
+equation, and the `recSlots` equation).  `specCostOK` is not conditioned on `requires`, so the
+column is a true and non-trivial claim there — but it is NOT the anti-vacuity certificate the other
+31 columns ship, and it must not be read as one.  §21f states the refutation rather than hiding it.
+
+## ★ WHAT IS REUSED, AND WHAT IS NEW
+
+`QParamEval`'s `evalF_{add,mul,sub,fdiv,mod,sum,pow_two_var,bit}_nat` do all the walking; §12a/§15f/
+§18d/§19d's `evalF_app{1,2,3,4,5}_unfold` do the peeling.  New here: `evalF_app{6,8,9}_unfold` (the
+`define`s in this chain take up to NINE parameters), `evalF_min_nat` (`tIdealRead` is the file's
+first `SExpr.min`), `evalF_pow_two_at` (`2^halfLo(w)` — an exponent that is a `define` CALL, not a
+`.var`) and `evalF_idx_nat` (the ARRAY read `T[…]` / `Tbar[…]`).  ⚠ Those four are GENERIC facts
+about `SExpr.evalF` and belong in `QParamEval.lean`, not in an audit file; they are here only
+because this agent owns one file.  Promoting them is owed and is recorded in the report. -/
+
+/-! ### §21a THE FOUR GENERIC BRIDGES -/
+
+/-- `2^A` where the exponent is an ARBITRARY sub-expression.  §4's `evalF_pow_two_var` is the
+    `.var` instance; `czUnlookup` writes `2^halfLo(w)`, a `define` CALL in the exponent. -/
+theorem evalF_pow_two_at (F : Nat) (c : Ctx) (A : SExpr) (e : Nat)
+    (hA : SExpr.evalF cxDefs F c A = ((e : ℕ) : ℂ)) :
+    SExpr.evalF cxDefs F c (.pow (.lit 2) A) = ((2 ^ e : ℕ) : ℂ) := by
+  rw [evalF_pow_any, evalF_lit_any, hA, toI_natCast, zpow_natCast]
+  push_cast; ring
+
+/-- ★ **`min` AT TWO ℕ-VALUED ARGUMENTS.**  ⚠ `SExpr.min` compares REAL PARTS, so the bridge is
+    not `rfl`: it is `Nat.cast_le` in both directions. -/
+theorem evalF_min_nat (F : Nat) (c : Ctx) (a b : SExpr) (av bv : Nat)
+    (ha : SExpr.evalF cxDefs F c a = ((av : ℕ) : ℂ))
+    (hb : SExpr.evalF cxDefs F c b = ((bv : ℕ) : ℂ)) :
+    SExpr.evalF cxDefs F c (.min a b) = ((min av bv : ℕ) : ℂ) := by
+  rw [evalF_min_any, ha, hb]
+  simp only [Complex.natCast_re]
+  rcases le_total av bv with h | h
+  · rw [if_pos (by exact_mod_cast h), min_eq_left h]
+  · rcases eq_or_lt_of_le h with h2 | h2
+    · subst h2; simp
+    · rw [if_neg (by
+        have : ((bv : ℕ) : ℝ) < ((av : ℕ) : ℝ) := by exact_mod_cast h2
+        exact this.not_ge), min_eq_right h]
+
+/-- ★★ **THE ARRAY READ.**  `T[E]` / `Tbar[E]` at a ctx whose `arrs` binds the name to a ℕ-valued
+    table.  ⚠ This is what makes §21's `clifford` column general in the lookup DATA rather than
+    true only where the table is all-zero. -/
+theorem evalF_idx_nat (F : Nat) (c : Ctx) (nm : String) (E : SExpr) (f : ℕ → ℕ) (iv : Nat)
+    (harr : c.lookupArr nm = fun i => ((f i : ℕ) : ℂ))
+    (hE : SExpr.evalF cxDefs F c E = ((iv : ℕ) : ℂ)) :
+    SExpr.evalF cxDefs F c (.idx nm E) = ((f iv : ℕ) : ℂ) := by
+  rw [evalF_idx_any, hE, harr]
+  simp [toN, toI_natCast]
+
+/-- Look a name up PAST one `Σ` binder. -/
+private theorem look_under (c : Ctx) (v s : String) (w z : ℂ)
+    (h : (v == s) = false) (hz : c.lookupVar s = z) :
+    (c.withVar v w).lookupVar s = z := by
+  simp only [Ctx.withVar, Ctx.lookupVar, List.find?_cons, h]
+  exact hz
+
+theorem evalF_app6_unfold (nm p q r s t u : String) (bd : SExpr)
+    (hlk : cxDefs.find? (fun z => z.1 == nm)
+      = some (nm, { params := [p, q, r, s, t, u], body := bd }))
+    (F : Nat) (c : Ctx) (A B C D E G : SExpr) :
+    SExpr.evalF cxDefs (F + 1) c (SExpr.app nm [A, B, C, D, E, G])
+      = SExpr.evalF cxDefs F
+          { c with vars := (p, SExpr.evalF cxDefs F c A)
+                        :: (q, SExpr.evalF cxDefs F c B)
+                        :: (r, SExpr.evalF cxDefs F c C)
+                        :: (s, SExpr.evalF cxDefs F c D)
+                        :: (t, SExpr.evalF cxDefs F c E)
+                        :: (u, SExpr.evalF cxDefs F c G) :: c.vars } bd := by
+  rw [evalF_app_any cxDefs F c nm nm [A, B, C, D, E, G] _ hlk]; rfl
+
+theorem evalF_app8_unfold (nm p q r s t u v w : String) (bd : SExpr)
+    (hlk : cxDefs.find? (fun z => z.1 == nm)
+      = some (nm, { params := [p, q, r, s, t, u, v, w], body := bd }))
+    (F : Nat) (c : Ctx) (A B C D E G H I : SExpr) :
+    SExpr.evalF cxDefs (F + 1) c (SExpr.app nm [A, B, C, D, E, G, H, I])
+      = SExpr.evalF cxDefs F
+          { c with vars := (p, SExpr.evalF cxDefs F c A)
+                        :: (q, SExpr.evalF cxDefs F c B)
+                        :: (r, SExpr.evalF cxDefs F c C)
+                        :: (s, SExpr.evalF cxDefs F c D)
+                        :: (t, SExpr.evalF cxDefs F c E)
+                        :: (u, SExpr.evalF cxDefs F c G)
+                        :: (v, SExpr.evalF cxDefs F c H)
+                        :: (w, SExpr.evalF cxDefs F c I) :: c.vars } bd := by
+  rw [evalF_app_any cxDefs F c nm nm [A, B, C, D, E, G, H, I] _ hlk]; rfl
+
+theorem evalF_app9_unfold (nm p q r s t u v w x : String) (bd : SExpr)
+    (hlk : cxDefs.find? (fun z => z.1 == nm)
+      = some (nm, { params := [p, q, r, s, t, u, v, w, x], body := bd }))
+    (F : Nat) (c : Ctx) (A B C D E G H I J : SExpr) :
+    SExpr.evalF cxDefs (F + 1) c (SExpr.app nm [A, B, C, D, E, G, H, I, J])
+      = SExpr.evalF cxDefs F
+          { c with vars := (p, SExpr.evalF cxDefs F c A)
+                        :: (q, SExpr.evalF cxDefs F c B)
+                        :: (r, SExpr.evalF cxDefs F c C)
+                        :: (s, SExpr.evalF cxDefs F c D)
+                        :: (t, SExpr.evalF cxDefs F c E)
+                        :: (u, SExpr.evalF cxDefs F c G)
+                        :: (v, SExpr.evalF cxDefs F c H)
+                        :: (w, SExpr.evalF cxDefs F c I)
+                        :: (x, SExpr.evalF cxDefs F c J) :: c.vars } bd := by
+  rw [evalF_app_any cxDefs F c nm nm [A, B, C, D, E, G, H, I, J] _ hlk]; rfl
+
+/-! ### §21b THE ℕ MODEL — one `def` per `define`, in the ASSOCIATION THE PARSE HAS
+
+⚠ These are not a second semantics: each is the ℕ value a §21c lemma PROVES the parsed `SExpr`
+reads to.  They are written left-associated exactly as the parser builds the tree, so the
+`evalF_add_nat` chain lands on them syntactically. -/
+
+def halfLoN (w : Nat) : Nat := w / 2
+def halfHiN (w : Nat) : Nat := w - w / 2
+def toffPPN (k : Nat) : Nat := 2 ^ k - k - 1
+def cliffPPN (k : Nat) : Nat := k + 1
+def cliffPPReleaseN (k : Nat) : Nat := 3 * toffPPN k + k + 1
+def measPPReleaseN (k : Nat) : Nat := toffPPN k
+def qromN (d : Nat) : Nat := 2 ^ d - 1
+def toffPhaseupN (w : Nat) : Nat := toffPPN (halfLoN w) + toffPPN (halfHiN w)
+def pieceCountN (b sep : Nat) : Nat := (b + sep - 1) / sep
+
+def toffLookupAddN (w b sep plen lg : Nat) : Nat :=
+  (qromN w + pieceCountN b sep * ipToffN plen lg) + toffPhaseupN w
+
+def toffLaChainN (we wm b sep plen lg nm nwm : Nat) : Nat :=
+  2 * nm * nwm * toffLookupAddN (we + wm) b sep plen lg
+
+def cliffQROMN (tf : ℕ → ℕ) (d ww base tOff : Nat) : Nat :=
+  7 * (2 ^ d - 1)
+    + ∑ a ∈ Finset.range (2 ^ d), ∑ j ∈ Finset.range ww,
+        (if (tf (tOff + base + a)).testBit j then 1 else 0)
+
+def czMaskedN (tbf : ℕ → ℕ) (kL kH tOff : Nat) : Nat :=
+  ∑ mL ∈ Finset.range (2 ^ kL), ∑ mH ∈ Finset.range (2 ^ kH),
+    (if (tbf (tOff + mL)).testBit mH then 1 else 0)
+
+def czUnlookupN (tbf : ℕ → ℕ) (ww w tOff : Nat) : Nat :=
+  ∑ i ∈ Finset.range ww,
+    czMaskedN tbf (halfLoN w) (halfHiN w) (tOff * (ww * 2 ^ halfLoN w) + i * 2 ^ halfLoN w)
+
+def cliffUnlookupN (tbf : ℕ → ℕ) (ww w tOff : Nat) : Nat :=
+  ((((2 * ww + cliffPPN (halfLoN w)) + cliffPPN (halfHiN w)) + cliffPPReleaseN (halfLoN w))
+      + cliffPPReleaseN (halfHiN w)) + czUnlookupN tbf ww w tOff
+
+def cliffLookupAddN (tf tbf : ℕ → ℕ) (w ww b sep plen tOff : Nat) : Nat :=
+  (cliffQROMN tf w ww 0 tOff + pieceCountN b sep * (6 * plen - 7))
+    + cliffUnlookupN tbf ww w tOff
+
+def cliffLaChainN (tf tbf : ℕ → ℕ) (we wm ww b sep plen nm nwm ts : Nat) : Nat :=
+  ∑ m ∈ Finset.range nm, ∑ p ∈ Finset.range 2, ∑ k ∈ Finset.range nwm,
+    ((2 * we + 2 * wm)
+      + cliffLookupAddN tf tbf (we + wm) ww b sep plen (((2 * m + p) * nwm + k) * ts))
+
+def measUnlookupN (ww w : Nat) : Nat :=
+  (ww + measPPReleaseN (halfLoN w)) + measPPReleaseN (halfHiN w)
+
+def measLookupAddN (w ww : Nat) : Nat := qromN w + measUnlookupN ww w
+
+def measLaChainN (we wm ww nm nwm : Nat) : Nat := 2 * nm * nwm * measLookupAddN (we + wm) ww
+
+def regWidthN (b sep plen : Nat) : Nat := pieceCountN b sep * (2 * plen + 1)
+
+def ladderLenN (we na m i : Nat) : Nat := (m * we + i) - (m * we / na) * na
+
+def tIdealReadN (we na m : Nat) : Nat := 3 * ∑ i ∈ Finset.range we, min (ladderLenN we na m i) 1
+def rotIdealReadN (we na m : Nat) : Nat := 3 * ∑ i ∈ Finset.range we, ladderLenN we na m i
+def cliffIdealReadN (we na m : Nat) : Nat := we + 2 * ∑ i ∈ Finset.range we, ladderLenN we na m i
+
+/-- `k + 1 ≤ 2^k` — the ONE arithmetic fact `toffPP`'s two ℕ subtractions need, at every `k`.
+    ⚠ Without it `2^k − k − 1` in ℕ and in ℂ are different functions. -/
+theorem toffPP_guard (k : Nat) : k + 1 ≤ 2 ^ k := Nat.lt_two_pow_self
+
+/-! ### §21c THE `*_lookup` PINS — `rfl` AGAINST `cxDefs`
+
+⚠ One per `define` this section depends on.  `a-pin-on-a-call-cannot-witness-its-callee`: an
+`.app`-HEAD pin would survive a `.prog` edit that changed the body. -/
+
+theorem halfLo_lookup :
+    cxDefs.find? (fun p => p.1 == "halfLo")
+      = some ("halfLo", { params := ["w"], body := SExpr.fdiv (.var "w") (.lit 2) }) := rfl
+
+theorem halfHi_lookup :
+    cxDefs.find? (fun p => p.1 == "halfHi")
+      = some ("halfHi", ⟨["w"], [], SExpr.sub (.var "w") (.fdiv (.var "w") (.lit 2))⟩) := rfl
+
+theorem toffPP_lookup :
+    cxDefs.find? (fun p => p.1 == "toffPP")
+      = some ("toffPP", ⟨["k"], [], SExpr.sub (.sub (.pow (.lit 2) (.var "k")) (.var "k")) (.lit 1)⟩) := rfl
+
+theorem cliffPP_lookup :
+    cxDefs.find? (fun p => p.1 == "cliffPP")
+      = some ("cliffPP", { params := ["k"], body := SExpr.add (.var "k") (.lit 1) }) := rfl
+
+theorem cliffPPRelease_lookup :
+    cxDefs.find? (fun p => p.1 == "cliffPPRelease")
+      = some ("cliffPPRelease", ⟨["k"], [], SExpr.add (.add (.mul (.lit 3) (.app "toffPP" [.var "k"])) (.var "k"))
+                            (.lit 1)⟩) := rfl
+
+theorem measPPRelease_lookup :
+    cxDefs.find? (fun p => p.1 == "measPPRelease")
+      = some ("measPPRelease", ⟨["k"], [], SExpr.app "toffPP" [.var "k"]⟩) := rfl
+
+theorem toffQROM_lookup :
+    cxDefs.find? (fun p => p.1 == "toffQROM")
+      = some ("toffQROM", ⟨["d"], [], SExpr.sub (.pow (.lit 2) (.var "d")) (.lit 1)⟩) := rfl
+
+theorem measQROM_lookup :
+    cxDefs.find? (fun p => p.1 == "measQROM")
+      = some ("measQROM", ⟨["d"], [], SExpr.sub (.pow (.lit 2) (.var "d")) (.lit 1)⟩) := rfl
+
+theorem toffPhaseup_lookup :
+    cxDefs.find? (fun p => p.1 == "toffPhaseup")
+      = some ("toffPhaseup", ⟨["w"], [], SExpr.add (.app "toffPP" [.app "halfLo" [.var "w"]])
+                            (.app "toffPP" [.app "halfHi" [.var "w"]])⟩) := rfl
+
+theorem toffLookupAdd_lookup :
+    cxDefs.find? (fun p => p.1 == "toffLookupAdd")
+      = some ("toffLookupAdd", ⟨["w", "b", "sep", "plen", "lg"], [], SExpr.add
+            (.add (.app "toffQROM" [.var "w"])
+                  (.app "toffRunwayQ" [.var "b", .var "sep", .var "plen", .var "lg"]))
+            (.app "toffPhaseup" [.var "w"])⟩) := rfl
+
+theorem toffLaChain_lookup :
+    cxDefs.find? (fun p => p.1 == "toffLaChain")
+      = some ("toffLaChain", ⟨["we", "wm", "b", "sep", "plen", "lg", "nm", "nwm"], [], SExpr.mul (.mul (.mul (.lit 2) (.var "nm")) (.var "nwm"))
+            (.app "toffLookupAdd"
+              [.add (.var "we") (.var "wm"), .var "b", .var "sep", .var "plen", .var "lg"])⟩)
+      := rfl
+
+theorem cliffQROM_lookup :
+    cxDefs.find? (fun p => p.1 == "cliffQROM")
+      = some ("cliffQROM", ⟨["d", "ww", "base", "tOff"], [], SExpr.add
+            (.mul (.lit 7) (.sub (.pow (.lit 2) (.var "d")) (.lit 1)))
+            (.sum "a" (.pow (.lit 2) (.var "d"))
+              (.sum "j" (.var "ww")
+                (.app "bit"
+                  [.idx "T" (.add (.add (.var "tOff") (.var "base")) (.var "a")),
+                   .var "j"])))⟩) := rfl
+
+theorem czMasked_lookup :
+    cxDefs.find? (fun p => p.1 == "czMasked")
+      = some ("czMasked", ⟨["kL", "kH", "tOff"], [], SExpr.sum "mL" (.pow (.lit 2) (.var "kL"))
+            (.sum "mH" (.pow (.lit 2) (.var "kH"))
+              (.app "bit" [.idx "Tbar" (.add (.var "tOff") (.var "mL")), .var "mH"]))⟩) := rfl
+
+theorem czUnlookup_lookup :
+    cxDefs.find? (fun p => p.1 == "czUnlookup")
+      = some ("czUnlookup", ⟨["ww", "w", "tOff"], [], SExpr.sum "i" (.var "ww")
+            (.app "czMasked"
+              [.app "halfLo" [.var "w"], .app "halfHi" [.var "w"],
+               .add (.mul (.var "tOff")
+                       (.mul (.var "ww") (.pow (.lit 2) (.app "halfLo" [.var "w"]))))
+                    (.mul (.var "i") (.pow (.lit 2) (.app "halfLo" [.var "w"])))])⟩) := rfl
+
+theorem cliffUnlookup_lookup :
+    cxDefs.find? (fun p => p.1 == "cliffUnlookup")
+      = some ("cliffUnlookup", ⟨["ww", "w", "tOff"], [], SExpr.add
+            (.add (.add (.add (.add (.mul (.lit 2) (.var "ww"))
+                                    (.app "cliffPP" [.app "halfLo" [.var "w"]]))
+                              (.app "cliffPP" [.app "halfHi" [.var "w"]]))
+                        (.app "cliffPPRelease" [.app "halfLo" [.var "w"]]))
+                  (.app "cliffPPRelease" [.app "halfHi" [.var "w"]]))
+            (.app "czUnlookup" [.var "ww", .var "w", .var "tOff"])⟩) := rfl
+
+theorem cliffLookupAdd_lookup :
+    cxDefs.find? (fun p => p.1 == "cliffLookupAdd")
+      = some ("cliffLookupAdd", ⟨["w", "ww", "b", "sep", "plen", "tOff"], [], SExpr.add
+            (.add (.app "cliffQROM" [.var "w", .var "ww", .lit 0, .var "tOff"])
+                  (.app "cliffRunwayQ" [.var "b", .var "sep", .var "plen"]))
+            (.app "cliffUnlookup" [.var "ww", .var "w", .var "tOff"])⟩) := rfl
+
+theorem cliffLaChain_lookup :
+    cxDefs.find? (fun p => p.1 == "cliffLaChain")
+      = some ("cliffLaChain",
+          ⟨["we", "wm", "ww", "b", "sep", "plen", "nm", "nwm", "ts"], [], SExpr.sum "m" (.var "nm")
+              (.sum "p" (.lit 2)
+                (.sum "k" (.var "nwm")
+                  (.add (.add (.mul (.lit 2) (.var "we")) (.mul (.lit 2) (.var "wm")))
+                    (.app "cliffLookupAdd"
+                      [.add (.var "we") (.var "wm"), .var "ww", .var "b", .var "sep",
+                       .var "plen",
+                       .mul (.add (.mul (.add (.mul (.lit 2) (.var "m")) (.var "p"))
+                                        (.var "nwm"))
+                                  (.var "k"))
+                            (.var "ts")]))))⟩) := rfl
+
+theorem measUnlookup_lookup :
+    cxDefs.find? (fun p => p.1 == "measUnlookup")
+      = some ("measUnlookup", ⟨["ww", "w"], [], SExpr.add
+            (.add (.var "ww") (.app "measPPRelease" [.app "halfLo" [.var "w"]]))
+            (.app "measPPRelease" [.app "halfHi" [.var "w"]])⟩) := rfl
+
+theorem measLookupAdd_lookup :
+    cxDefs.find? (fun p => p.1 == "measLookupAdd")
+      = some ("measLookupAdd", ⟨["w", "ww"], [], SExpr.add (.app "measQROM" [.var "w"])
+                            (.app "measUnlookup" [.var "ww", .var "w"])⟩) := rfl
+
+theorem measLaChain_lookup :
+    cxDefs.find? (fun p => p.1 == "measLaChain")
+      = some ("measLaChain", ⟨["we", "wm", "ww", "nm", "nwm"], [], SExpr.mul (.mul (.mul (.lit 2) (.var "nm")) (.var "nwm"))
+            (.app "measLookupAdd" [.add (.var "we") (.var "wm"), .var "ww"])⟩) := rfl
+
+theorem regWidth_lookup :
+    cxDefs.find? (fun p => p.1 == "regWidth")
+      = some ("regWidth", ⟨["b", "sep", "plen"], [], SExpr.mul (.app "pieceCount" [.var "b", .var "sep"])
+                            (.add (.mul (.lit 2) (.var "plen")) (.lit 1))⟩) := rfl
+
+theorem ladderLen_lookup :
+    cxDefs.find? (fun p => p.1 == "ladderLen")
+      = some ("ladderLen", ⟨["we", "na", "m", "i"], [], SExpr.sub (.add (.mul (.var "m") (.var "we")) (.var "i"))
+            (.mul (.fdiv (.mul (.var "m") (.var "we")) (.var "na")) (.var "na"))⟩) := rfl
+
+theorem tIdealRead_lookup :
+    cxDefs.find? (fun p => p.1 == "tIdealRead")
+      = some ("tIdealRead", ⟨["we", "na", "m"], [], SExpr.mul (.lit 3)
+            (.sum "i" (.var "we")
+              (.min (.app "ladderLen" [.var "we", .var "na", .var "m", .var "i"])
+                    (.lit 1)))⟩) := rfl
+
+theorem rotIdealRead_lookup :
+    cxDefs.find? (fun p => p.1 == "rotIdealRead")
+      = some ("rotIdealRead", ⟨["we", "na", "m"], [], SExpr.mul (.lit 3)
+            (.sum "i" (.var "we")
+              (.app "ladderLen" [.var "we", .var "na", .var "m", .var "i"]))⟩) := rfl
+
+theorem cliffIdealRead_lookup :
+    cxDefs.find? (fun p => p.1 == "cliffIdealRead")
+      = some ("cliffIdealRead", ⟨["we", "na", "m"], [], SExpr.add (.var "we")
+            (.mul (.lit 2)
+              (.sum "i" (.var "we")
+                (.app "ladderLen" [.var "we", .var "na", .var "m", .var "i"])))⟩) := rfl
+
+
+/-! ### §21d THE `define` VALUES — one lemma per `define`, at ARBITRARY arguments
+
+⚠ THE FUEL OFFSET IS THE `define`'s CALL DEPTH, and it is not decoration: `evalF`'s `.app` arm
+spends exactly one unit, so a lemma stated one short is FALSE, not merely weaker. -/
+
+theorem evalF_sum_finset (F : Nat) (c : Ctx) (v : String) (bd bo : SExpr) (n : Nat)
+    (g : Nat → Nat) (hn : toN (SExpr.evalF cxDefs F c bd) = n)
+    (hpt : ∀ j, j < n → SExpr.evalF cxDefs F (c.withVar v ((j : ℕ) : ℂ)) bo = ((g j : ℕ) : ℂ)) :
+    SExpr.evalF cxDefs F c (.sum v bd bo) = (((∑ j ∈ Finset.range n, g j : ℕ)) : ℂ) := by
+  rw [evalF_sum_nat cxDefs F c v bd bo n g hn hpt, list_map_sum_eq_finset_sum]
+
+theorem halfLo_value_at (F : Nat) (c : Ctx) (A : SExpr) (wv : Nat)
+    (hA : SExpr.evalF cxDefs F c A = ((wv : ℕ) : ℂ)) :
+    SExpr.evalF cxDefs (F + 1) c (SExpr.app "halfLo" [A]) = ((halfLoN wv : ℕ) : ℂ) := by
+  simp only [halfLoN]
+  rw [evalF_app1_unfold "halfLo" "w" _ halfLo_lookup F c A, hA]
+  set c1 : Ctx := { c with vars := ("w", ((wv : ℕ) : ℂ)) :: c.vars } with hc1
+  have l1 : c1.lookupVar "w" = ((wv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  exact evalF_fdiv_nat cxDefs F c1 _ _ wv 2 (by rw [evalF_var_any]; exact l1)
+    (evalF_lit_any cxDefs F c1 2)
+
+theorem halfHi_value_at (F : Nat) (c : Ctx) (A : SExpr) (wv : Nat)
+    (hA : SExpr.evalF cxDefs F c A = ((wv : ℕ) : ℂ)) :
+    SExpr.evalF cxDefs (F + 1) c (SExpr.app "halfHi" [A]) = ((halfHiN wv : ℕ) : ℂ) := by
+  simp only [halfHiN]
+  rw [evalF_app1_unfold "halfHi" "w" _ halfHi_lookup F c A, hA]
+  set c1 : Ctx := { c with vars := ("w", ((wv : ℕ) : ℂ)) :: c.vars } with hc1
+  have l1 : c1.lookupVar "w" = ((wv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  exact evalF_sub_nat cxDefs F c1 _ _ wv (wv / 2) (Nat.div_le_self _ _)
+    (by rw [evalF_var_any]; exact l1)
+    (evalF_fdiv_nat cxDefs F c1 _ _ wv 2 (by rw [evalF_var_any]; exact l1)
+      (evalF_lit_any cxDefs F c1 2))
+
+/-- ⚠ BOTH ℕ subtractions in `2^k − k − 1` are guarded by `toffPP_guard`; in ℂ they are not
+    subtractions of the same thing at all. -/
+theorem toffPP_value_at (F : Nat) (c : Ctx) (A : SExpr) (kv : Nat)
+    (hA : SExpr.evalF cxDefs F c A = ((kv : ℕ) : ℂ)) :
+    SExpr.evalF cxDefs (F + 1) c (SExpr.app "toffPP" [A]) = ((toffPPN kv : ℕ) : ℂ) := by
+  simp only [toffPPN]
+  rw [evalF_app1_unfold "toffPP" "k" _ toffPP_lookup F c A, hA]
+  set c1 : Ctx := { c with vars := ("k", ((kv : ℕ) : ℂ)) :: c.vars } with hc1
+  have l1 : c1.lookupVar "k" = ((kv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have hg := toffPP_guard kv
+  exact evalF_sub_nat cxDefs F c1 _ _ (2 ^ kv - kv) 1 (by omega)
+    (evalF_sub_nat cxDefs F c1 _ _ (2 ^ kv) kv (by omega)
+      (evalF_pow_two_at F c1 (.var "k") kv (by rw [evalF_var_any]; exact l1))
+      (by rw [evalF_var_any]; exact l1))
+    (evalF_lit_any cxDefs F c1 1)
+
+theorem cliffPP_value_at (F : Nat) (c : Ctx) (A : SExpr) (kv : Nat)
+    (hA : SExpr.evalF cxDefs F c A = ((kv : ℕ) : ℂ)) :
+    SExpr.evalF cxDefs (F + 1) c (SExpr.app "cliffPP" [A]) = ((cliffPPN kv : ℕ) : ℂ) := by
+  simp only [cliffPPN]
+  rw [evalF_app1_unfold "cliffPP" "k" _ cliffPP_lookup F c A, hA]
+  set c1 : Ctx := { c with vars := ("k", ((kv : ℕ) : ℂ)) :: c.vars } with hc1
+  have l1 : c1.lookupVar "k" = ((kv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  exact evalF_add_nat cxDefs F c1 _ _ kv 1 (by rw [evalF_var_any]; exact l1)
+    (evalF_lit_any cxDefs F c1 1)
+
+theorem cliffPPRelease_value_at (F : Nat) (c : Ctx) (A : SExpr) (kv : Nat)
+    (hA : SExpr.evalF cxDefs (F + 1) c A = ((kv : ℕ) : ℂ)) :
+    SExpr.evalF cxDefs (F + 2) c (SExpr.app "cliffPPRelease" [A])
+      = ((cliffPPReleaseN kv : ℕ) : ℂ) := by
+  simp only [cliffPPReleaseN]
+  rw [show F + 2 = (F + 1) + 1 from rfl,
+      evalF_app1_unfold "cliffPPRelease" "k" _ cliffPPRelease_lookup (F + 1) c A, hA]
+  set c1 : Ctx := { c with vars := ("k", ((kv : ℕ) : ℂ)) :: c.vars } with hc1
+  have l1 : c1.lookupVar "k" = ((kv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  exact evalF_add_nat cxDefs (F + 1) c1 _ _ (3 * toffPPN kv + kv) 1
+    (evalF_add_nat cxDefs (F + 1) c1 _ _ (3 * toffPPN kv) kv
+      (evalF_mul_nat cxDefs (F + 1) c1 _ _ 3 (toffPPN kv)
+        (evalF_lit_any cxDefs (F + 1) c1 3)
+        (toffPP_value_at F c1 (.var "k") kv (by rw [evalF_var_any]; exact l1)))
+      (by rw [evalF_var_any]; exact l1))
+    (evalF_lit_any cxDefs (F + 1) c1 1)
+
+theorem measPPRelease_value_at (F : Nat) (c : Ctx) (A : SExpr) (kv : Nat)
+    (hA : SExpr.evalF cxDefs (F + 1) c A = ((kv : ℕ) : ℂ)) :
+    SExpr.evalF cxDefs (F + 2) c (SExpr.app "measPPRelease" [A])
+      = ((measPPReleaseN kv : ℕ) : ℂ) := by
+  simp only [measPPReleaseN]
+  rw [show F + 2 = (F + 1) + 1 from rfl,
+      evalF_app1_unfold "measPPRelease" "k" _ measPPRelease_lookup (F + 1) c A, hA]
+  set c1 : Ctx := { c with vars := ("k", ((kv : ℕ) : ℂ)) :: c.vars } with hc1
+  have l1 : c1.lookupVar "k" = ((kv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  exact toffPP_value_at F c1 (.var "k") kv (by rw [evalF_var_any]; exact l1)
+
+/-- ★ ONE PROOF, TWO `define`s: `toffQROM` and `measQROM` have the SAME body `2^d − 1` — a unary
+    QROM emits one Toffoli and one measurement per address above the first. -/
+theorem qromLike_value_at (nm : String) (F : Nat) (c : Ctx) (A : SExpr) (dv : Nat)
+    (hlk : cxDefs.find? (fun q => q.1 == nm)
+      = some (nm, ⟨["d"], [], SExpr.sub (.pow (.lit 2) (.var "d")) (.lit 1)⟩))
+    (hA : SExpr.evalF cxDefs F c A = ((dv : ℕ) : ℂ)) :
+    SExpr.evalF cxDefs (F + 1) c (SExpr.app nm [A]) = ((qromN dv : ℕ) : ℂ) := by
+  simp only [qromN]
+  rw [evalF_app1_unfold nm "d" _ hlk F c A, hA]
+  set c1 : Ctx := { c with vars := ("d", ((dv : ℕ) : ℂ)) :: c.vars } with hc1
+  have l1 : c1.lookupVar "d" = ((dv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  exact evalF_sub_nat cxDefs F c1 _ _ (2 ^ dv) 1 Nat.one_le_two_pow
+    (evalF_pow_two_at F c1 (.var "d") dv (by rw [evalF_var_any]; exact l1))
+    (evalF_lit_any cxDefs F c1 1)
+
+theorem toffPhaseup_value_at (F : Nat) (c : Ctx) (A : SExpr) (wv : Nat)
+    (hA : SExpr.evalF cxDefs (F + 2) c A = ((wv : ℕ) : ℂ)) :
+    SExpr.evalF cxDefs (F + 3) c (SExpr.app "toffPhaseup" [A])
+      = ((toffPhaseupN wv : ℕ) : ℂ) := by
+  simp only [toffPhaseupN]
+  rw [show F + 3 = (F + 2) + 1 from rfl,
+      evalF_app1_unfold "toffPhaseup" "w" _ toffPhaseup_lookup (F + 2) c A, hA]
+  set c1 : Ctx := { c with vars := ("w", ((wv : ℕ) : ℂ)) :: c.vars } with hc1
+  have l1 : c1.lookupVar "w" = ((wv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  exact evalF_add_nat cxDefs (F + 2) c1 _ _ (toffPPN (halfLoN wv)) (toffPPN (halfHiN wv))
+    (toffPP_value_at (F + 1) c1 (.app "halfLo" [.var "w"]) (halfLoN wv)
+      (halfLo_value_at F c1 (.var "w") wv (by rw [evalF_var_any]; exact l1)))
+    (toffPP_value_at (F + 1) c1 (.app "halfHi" [.var "w"]) (halfHiN wv)
+      (halfHi_value_at F c1 (.var "w") wv (by rw [evalF_var_any]; exact l1)))
+
+/-- §18d's `toffRunwayQ_at_ctx` is this at `cxCtxRW` and at `.var` arguments; the lookup-addition
+    chain calls it at `pieceLen` under two `define` peels, so it needs the general form. -/
+theorem toffRunwayQ_value_at (F : Nat) (c : Ctx) (A B C D : SExpr) (bv sv pv lgv : Nat)
+    (hA : SExpr.evalF cxDefs (F + 5) c A = ((bv : ℕ) : ℂ))
+    (hB : SExpr.evalF cxDefs (F + 5) c B = ((sv : ℕ) : ℂ))
+    (hC : SExpr.evalF cxDefs (F + 5) c C = ((pv : ℕ) : ℂ))
+    (hD : SExpr.evalF cxDefs (F + 5) c D = ((lgv : ℕ) : ℂ))
+    (hbs : 1 ≤ bv + sv) (hgt : 2 < pv) (hlo : 2 ^ lgv ≤ pv) (hhi : pv < 2 * 2 ^ lgv) :
+    SExpr.evalF cxDefs (F + 6) c (SExpr.app "toffRunwayQ" [A, B, C, D])
+      = ((pieceCountN bv sv * ipToffN pv lgv : ℕ) : ℂ) := by
+  simp only [pieceCountN]
+  rw [show F + 6 = (F + 5) + 1 from rfl,
+      evalF_app4_unfold "toffRunwayQ" "b" "sep" "plen" "lg" _ toffRunwayQ_lookup (F + 5) c A B C D,
+      hA, hB, hC, hD]
+  set c1 : Ctx := { c with vars := ("b", ((bv : ℕ) : ℂ)) :: ("sep", ((sv : ℕ) : ℂ))
+      :: ("plen", ((pv : ℕ) : ℂ)) :: ("lg", ((lgv : ℕ) : ℂ)) :: c.vars } with hc1
+  have l1 : c1.lookupVar "b" = ((bv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have l2 : c1.lookupVar "sep" = ((sv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have l3 : c1.lookupVar "plen" = ((pv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have l4 : c1.lookupVar "lg" = ((lgv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  exact evalF_mul_nat cxDefs (F + 5) c1 _ _ ((bv + sv - 1) / sv) (ipToffN pv lgv)
+    (pieceCount_value_at (F + 3) c1 (.var "b") (.var "sep") bv sv
+      (by rw [evalF_var_any]; exact l1) (by rw [evalF_var_any]; exact l2) hbs)
+    (ipToff_value_at F c1 (.var "plen") (.var "lg") pv lgv
+      (by rw [evalF_var_any]; exact l3) (by rw [evalF_var_any]; exact l4) hgt hlo hhi)
+
+theorem cliffRunwayQ_value_at (F : Nat) (c : Ctx) (A B C : SExpr) (bv sv pv : Nat)
+    (hA : SExpr.evalF cxDefs (F + 2) c A = ((bv : ℕ) : ℂ))
+    (hB : SExpr.evalF cxDefs (F + 2) c B = ((sv : ℕ) : ℂ))
+    (hC : SExpr.evalF cxDefs (F + 2) c C = ((pv : ℕ) : ℂ))
+    (hbs : 1 ≤ bv + sv) (hgt : 2 < pv) :
+    SExpr.evalF cxDefs (F + 3) c (SExpr.app "cliffRunwayQ" [A, B, C])
+      = ((pieceCountN bv sv * (6 * pv - 7) : ℕ) : ℂ) := by
+  simp only [pieceCountN]
+  rw [show F + 3 = (F + 2) + 1 from rfl,
+      evalF_app3_unfold "cliffRunwayQ" "b" "sep" "plen" _ cliffRunwayQ_lookup (F + 2) c A B C,
+      hA, hB, hC]
+  set c1 : Ctx := { c with vars := ("b", ((bv : ℕ) : ℂ)) :: ("sep", ((sv : ℕ) : ℂ))
+      :: ("plen", ((pv : ℕ) : ℂ)) :: c.vars } with hc1
+  have l1 : c1.lookupVar "b" = ((bv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have l2 : c1.lookupVar "sep" = ((sv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have l3 : c1.lookupVar "plen" = ((pv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  exact evalF_mul_nat cxDefs (F + 2) c1 _ _ ((bv + sv - 1) / sv) (6 * pv - 7)
+    (pieceCount_value_at F c1 (.var "b") (.var "sep") bv sv
+      (by rw [evalF_var_any]; exact l1) (by rw [evalF_var_any]; exact l2) hbs)
+    (ipCliffD_value_at (F + 1) c1 (.var "plen") pv (by rw [evalF_var_any]; exact l3) hgt)
+
+theorem toffLookupAdd_value_at (F : Nat) (c : Ctx) (A B C D E : SExpr)
+    (wv bv sv pv lgv : Nat)
+    (hA : SExpr.evalF cxDefs (F + 6) c A = ((wv : ℕ) : ℂ))
+    (hB : SExpr.evalF cxDefs (F + 6) c B = ((bv : ℕ) : ℂ))
+    (hC : SExpr.evalF cxDefs (F + 6) c C = ((sv : ℕ) : ℂ))
+    (hD : SExpr.evalF cxDefs (F + 6) c D = ((pv : ℕ) : ℂ))
+    (hE : SExpr.evalF cxDefs (F + 6) c E = ((lgv : ℕ) : ℂ))
+    (hbs : 1 ≤ bv + sv) (hgt : 2 < pv) (hlo : 2 ^ lgv ≤ pv) (hhi : pv < 2 * 2 ^ lgv) :
+    SExpr.evalF cxDefs (F + 7) c (SExpr.app "toffLookupAdd" [A, B, C, D, E])
+      = ((toffLookupAddN wv bv sv pv lgv : ℕ) : ℂ) := by
+  simp only [toffLookupAddN]
+  rw [show F + 7 = (F + 6) + 1 from rfl,
+      evalF_app5_unfold "toffLookupAdd" "w" "b" "sep" "plen" "lg" _ toffLookupAdd_lookup
+        (F + 6) c A B C D E, hA, hB, hC, hD, hE]
+  set c1 : Ctx := { c with vars := ("w", ((wv : ℕ) : ℂ)) :: ("b", ((bv : ℕ) : ℂ))
+      :: ("sep", ((sv : ℕ) : ℂ)) :: ("plen", ((pv : ℕ) : ℂ)) :: ("lg", ((lgv : ℕ) : ℂ))
+      :: c.vars } with hc1
+  have l0 : c1.lookupVar "w" = ((wv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have l1 : c1.lookupVar "b" = ((bv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have l2 : c1.lookupVar "sep" = ((sv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have l3 : c1.lookupVar "plen" = ((pv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have l4 : c1.lookupVar "lg" = ((lgv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  exact evalF_add_nat cxDefs (F + 6) c1 _ _
+    (qromN wv + pieceCountN bv sv * ipToffN pv lgv) (toffPhaseupN wv)
+    (evalF_add_nat cxDefs (F + 6) c1 _ _ (qromN wv) (pieceCountN bv sv * ipToffN pv lgv)
+      (qromLike_value_at "toffQROM" (F + 5) c1 (.var "w") wv toffQROM_lookup
+        (by rw [evalF_var_any]; exact l0))
+      (toffRunwayQ_value_at F c1 (.var "b") (.var "sep") (.var "plen") (.var "lg") bv sv pv lgv
+        (by rw [evalF_var_any]; exact l1) (by rw [evalF_var_any]; exact l2)
+        (by rw [evalF_var_any]; exact l3) (by rw [evalF_var_any]; exact l4) hbs hgt hlo hhi))
+    (toffPhaseup_value_at (F + 3) c1 (.var "w") wv (by rw [evalF_var_any]; exact l0))
+
+theorem toffLaChain_value_at (F : Nat) (c : Ctx) (A B C D E G H I : SExpr)
+    (wev wmv bv sv pv lgv nmv nwmv : Nat)
+    (hA : SExpr.evalF cxDefs (F + 7) c A = ((wev : ℕ) : ℂ))
+    (hB : SExpr.evalF cxDefs (F + 7) c B = ((wmv : ℕ) : ℂ))
+    (hC : SExpr.evalF cxDefs (F + 7) c C = ((bv : ℕ) : ℂ))
+    (hD : SExpr.evalF cxDefs (F + 7) c D = ((sv : ℕ) : ℂ))
+    (hE : SExpr.evalF cxDefs (F + 7) c E = ((pv : ℕ) : ℂ))
+    (hG : SExpr.evalF cxDefs (F + 7) c G = ((lgv : ℕ) : ℂ))
+    (hH : SExpr.evalF cxDefs (F + 7) c H = ((nmv : ℕ) : ℂ))
+    (hI : SExpr.evalF cxDefs (F + 7) c I = ((nwmv : ℕ) : ℂ))
+    (hbs : 1 ≤ bv + sv) (hgt : 2 < pv) (hlo : 2 ^ lgv ≤ pv) (hhi : pv < 2 * 2 ^ lgv) :
+    SExpr.evalF cxDefs (F + 8) c (SExpr.app "toffLaChain" [A, B, C, D, E, G, H, I])
+      = ((toffLaChainN wev wmv bv sv pv lgv nmv nwmv : ℕ) : ℂ) := by
+  simp only [toffLaChainN]
+  rw [show F + 8 = (F + 7) + 1 from rfl,
+      evalF_app8_unfold "toffLaChain" "we" "wm" "b" "sep" "plen" "lg" "nm" "nwm" _
+        toffLaChain_lookup (F + 7) c A B C D E G H I, hA, hB, hC, hD, hE, hG, hH, hI]
+  set c1 : Ctx := { c with vars := ("we", ((wev : ℕ) : ℂ)) :: ("wm", ((wmv : ℕ) : ℂ))
+      :: ("b", ((bv : ℕ) : ℂ)) :: ("sep", ((sv : ℕ) : ℂ)) :: ("plen", ((pv : ℕ) : ℂ))
+      :: ("lg", ((lgv : ℕ) : ℂ)) :: ("nm", ((nmv : ℕ) : ℂ)) :: ("nwm", ((nwmv : ℕ) : ℂ))
+      :: c.vars } with hc1
+  have lwe : c1.lookupVar "we" = ((wev : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have lwm : c1.lookupVar "wm" = ((wmv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have lb : c1.lookupVar "b" = ((bv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have lsep : c1.lookupVar "sep" = ((sv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have lplen : c1.lookupVar "plen" = ((pv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have llg : c1.lookupVar "lg" = ((lgv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have lnm : c1.lookupVar "nm" = ((nmv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have lnwm : c1.lookupVar "nwm" = ((nwmv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  exact evalF_mul_nat cxDefs (F + 7) c1 _ _ (2 * nmv * nwmv)
+    (toffLookupAddN (wev + wmv) bv sv pv lgv)
+    (evalF_mul_nat cxDefs (F + 7) c1 _ _ (2 * nmv) nwmv
+      (evalF_mul_nat cxDefs (F + 7) c1 _ _ 2 nmv (evalF_lit_any cxDefs (F + 7) c1 2)
+        (by rw [evalF_var_any]; exact lnm))
+      (by rw [evalF_var_any]; exact lnwm))
+    (toffLookupAdd_value_at F c1 (.add (.var "we") (.var "wm")) (.var "b") (.var "sep")
+      (.var "plen") (.var "lg") (wev + wmv) bv sv pv lgv
+      (evalF_add_nat cxDefs (F + 6) c1 _ _ wev wmv (by rw [evalF_var_any]; exact lwe)
+        (by rw [evalF_var_any]; exact lwm))
+      (by rw [evalF_var_any]; exact lb) (by rw [evalF_var_any]; exact lsep)
+      (by rw [evalF_var_any]; exact lplen) (by rw [evalF_var_any]; exact llg)
+      hbs hgt hlo hhi)
+
+/-! ### §21e THE CLIFFORD AND MEASUREMENT CHAINS — the `Σ`s, and the two LOOKUP TABLES
+
+⚠⚠ `cliffQROM` reads `T[…]` and `czMasked` reads `Tbar[…]`: the Clifford column is a function of
+the lookup DATA, not of the parameters alone.  §20 flagged that the numbers it reported were taken
+at `aenv = []`, where both tables read `0`, and warned that a future column "must not be validated
+only there".  These lemmas are stated at an ARBITRARY `tf`/`tbf : ℕ → ℕ`, so that warning is
+discharged for the SPEC side. -/
+
+private theorem toN_of_natCast (n : Nat) : toN (((n : ℕ) : ℂ)) = n := by
+  simp [toN, toI_natCast]
+
+private theorem look_self (c : Ctx) (v : String) (w : ℂ) : (c.withVar v w).lookupVar v = w := by
+  simp [Ctx.withVar, Ctx.lookupVar]
+
+private theorem look_under2 (c : Ctx) (v1 v2 s : String) (w1 w2 z : ℂ)
+    (h1 : (v1 == s) = false) (h2 : (v2 == s) = false) (hz : c.lookupVar s = z) :
+    ((c.withVar v1 w1).withVar v2 w2).lookupVar s = z :=
+  look_under _ v2 s w2 z h2 (look_under c v1 s w1 z h1 hz)
+
+private theorem look_under3 (c : Ctx) (v1 v2 v3 s : String) (w1 w2 w3 z : ℂ)
+    (h1 : (v1 == s) = false) (h2 : (v2 == s) = false) (h3 : (v3 == s) = false)
+    (hz : c.lookupVar s = z) :
+    (((c.withVar v1 w1).withVar v2 w2).withVar v3 w3).lookupVar s = z :=
+  look_under _ v3 s w3 z h3 (look_under2 c v1 v2 s w1 w2 z h1 h2 hz)
+
+/-- ★ A `Ctx` REBIND TOUCHES `vars` ONLY, so an array binding survives every `define` peel and
+    every `Σ` binder.  ⚠ This is `rfl`, and saying so is the point: it is why the table can be
+    carried as ONE hypothesis on the outermost context. -/
+private theorem arr_set (c : Ctx) (vs : List (String × ℂ)) (nm : String) (f : ℕ → ℕ)
+    (h : c.lookupArr nm = fun i => ((f i : ℕ) : ℂ)) :
+    ({ c with vars := vs } : Ctx).lookupArr nm = fun i => ((f i : ℕ) : ℂ) := h
+
+theorem cliffQROM_value_at (F : Nat) (c : Ctx) (A B C D : SExpr) (tf : ℕ → ℕ)
+    (dv wwv basev tOffv : Nat)
+    (harr : c.lookupArr "T" = fun i => ((tf i : ℕ) : ℂ))
+    (hA : SExpr.evalF cxDefs (F + 1) c A = ((dv : ℕ) : ℂ))
+    (hB : SExpr.evalF cxDefs (F + 1) c B = ((wwv : ℕ) : ℂ))
+    (hC : SExpr.evalF cxDefs (F + 1) c C = ((basev : ℕ) : ℂ))
+    (hD : SExpr.evalF cxDefs (F + 1) c D = ((tOffv : ℕ) : ℂ)) :
+    SExpr.evalF cxDefs (F + 2) c (SExpr.app "cliffQROM" [A, B, C, D])
+      = ((cliffQROMN tf dv wwv basev tOffv : ℕ) : ℂ) := by
+  simp only [cliffQROMN]
+  rw [show F + 2 = (F + 1) + 1 from rfl,
+      evalF_app4_unfold "cliffQROM" "d" "ww" "base" "tOff" _ cliffQROM_lookup (F + 1) c A B C D,
+      hA, hB, hC, hD]
+  set c1 : Ctx := { c with vars := ("d", ((dv : ℕ) : ℂ)) :: ("ww", ((wwv : ℕ) : ℂ))
+      :: ("base", ((basev : ℕ) : ℂ)) :: ("tOff", ((tOffv : ℕ) : ℂ)) :: c.vars } with hc1
+  have ld : c1.lookupVar "d" = ((dv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have lww : c1.lookupVar "ww" = ((wwv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have lbase : c1.lookupVar "base" = ((basev : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have ltoff : c1.lookupVar "tOff" = ((tOffv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have harr1 : c1.lookupArr "T" = fun i => ((tf i : ℕ) : ℂ) := by
+    rw [hc1]; exact arr_set c _ "T" tf harr
+  have hd2 : SExpr.evalF cxDefs (F + 1) c1 (.pow (.lit 2) (.var "d")) = ((2 ^ dv : ℕ) : ℂ) :=
+    evalF_pow_two_at (F + 1) c1 (.var "d") dv (by rw [evalF_var_any]; exact ld)
+  refine evalF_add_nat cxDefs (F + 1) c1 _ _ (7 * (2 ^ dv - 1))
+    (∑ a ∈ Finset.range (2 ^ dv), ∑ j ∈ Finset.range wwv,
+      (if (tf (tOffv + basev + a)).testBit j then 1 else 0)) ?_ ?_
+  · exact evalF_mul_nat cxDefs (F + 1) c1 _ _ 7 (2 ^ dv - 1)
+      (evalF_lit_any cxDefs (F + 1) c1 7)
+      (evalF_sub_nat cxDefs (F + 1) c1 _ _ (2 ^ dv) 1 Nat.one_le_two_pow hd2
+        (evalF_lit_any cxDefs (F + 1) c1 1))
+  · refine evalF_sum_finset (F + 1) c1 "a" (.pow (.lit 2) (.var "d")) _ (2 ^ dv)
+      (fun a => ∑ j ∈ Finset.range wwv,
+        (if (tf (tOffv + basev + a)).testBit j then 1 else 0))
+      (by rw [hd2]; exact toN_of_natCast _) ?_
+    intro a _
+    have lwwa : (c1.withVar "a" ((a : ℕ) : ℂ)).lookupVar "ww" = ((wwv : ℕ) : ℂ) :=
+      look_under c1 "a" "ww" _ _ (by decide) lww
+    refine evalF_sum_finset (F + 1) (c1.withVar "a" ((a : ℕ) : ℂ)) "j" (.var "ww") _ wwv
+      (fun j => if (tf (tOffv + basev + a)).testBit j then 1 else 0)
+      (by rw [evalF_var_any, lwwa]; exact toN_of_natCast _) ?_
+    intro j _
+    have ltoff2 : ((c1.withVar "a" ((a : ℕ) : ℂ)).withVar "j" ((j : ℕ) : ℂ)).lookupVar "tOff"
+        = ((tOffv : ℕ) : ℂ) :=
+      look_under2 c1 "a" "j" "tOff" _ _ _ (by decide) (by decide) ltoff
+    have lbase2 : ((c1.withVar "a" ((a : ℕ) : ℂ)).withVar "j" ((j : ℕ) : ℂ)).lookupVar "base"
+        = ((basev : ℕ) : ℂ) :=
+      look_under2 c1 "a" "j" "base" _ _ _ (by decide) (by decide) lbase
+    have la2 : ((c1.withVar "a" ((a : ℕ) : ℂ)).withVar "j" ((j : ℕ) : ℂ)).lookupVar "a"
+        = ((a : ℕ) : ℂ) :=
+      look_under _ "j" "a" _ _ (by decide) (look_self c1 "a" ((a : ℕ) : ℂ))
+    have lj2 : ((c1.withVar "a" ((a : ℕ) : ℂ)).withVar "j" ((j : ℕ) : ℂ)).lookupVar "j"
+        = ((j : ℕ) : ℂ) := look_self _ "j" ((j : ℕ) : ℂ)
+    have harr2 : ((c1.withVar "a" ((a : ℕ) : ℂ)).withVar "j" ((j : ℕ) : ℂ)).lookupArr "T"
+        = fun i => ((tf i : ℕ) : ℂ) := arr_set _ _ "T" tf (arr_set _ _ "T" tf harr1)
+    refine bit_app_value F ((c1.withVar "a" ((a : ℕ) : ℂ)).withVar "j" ((j : ℕ) : ℂ))
+      (.idx "T" (.add (.add (.var "tOff") (.var "base")) (.var "a"))) (.var "j")
+      (tf (tOffv + basev + a)) j ?_ (by rw [evalF_var_any]; exact lj2)
+    refine evalF_idx_nat F _ "T" _ tf (tOffv + basev + a) harr2 ?_
+    exact evalF_add_nat cxDefs F _ _ _ (tOffv + basev) a
+      (evalF_add_nat cxDefs F _ _ _ tOffv basev
+        (by rw [evalF_var_any]; exact ltoff2) (by rw [evalF_var_any]; exact lbase2))
+      (by rw [evalF_var_any]; exact la2)
+
+theorem czMasked_value_at (F : Nat) (c : Ctx) (A B C : SExpr) (tbf : ℕ → ℕ)
+    (kLv kHv tOffv : Nat)
+    (harr : c.lookupArr "Tbar" = fun i => ((tbf i : ℕ) : ℂ))
+    (hA : SExpr.evalF cxDefs (F + 1) c A = ((kLv : ℕ) : ℂ))
+    (hB : SExpr.evalF cxDefs (F + 1) c B = ((kHv : ℕ) : ℂ))
+    (hC : SExpr.evalF cxDefs (F + 1) c C = ((tOffv : ℕ) : ℂ)) :
+    SExpr.evalF cxDefs (F + 2) c (SExpr.app "czMasked" [A, B, C])
+      = ((czMaskedN tbf kLv kHv tOffv : ℕ) : ℂ) := by
+  simp only [czMaskedN]
+  rw [show F + 2 = (F + 1) + 1 from rfl,
+      evalF_app3_unfold "czMasked" "kL" "kH" "tOff" _ czMasked_lookup (F + 1) c A B C,
+      hA, hB, hC]
+  set c1 : Ctx := { c with vars := ("kL", ((kLv : ℕ) : ℂ)) :: ("kH", ((kHv : ℕ) : ℂ))
+      :: ("tOff", ((tOffv : ℕ) : ℂ)) :: c.vars } with hc1
+  have lkL : c1.lookupVar "kL" = ((kLv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have lkH : c1.lookupVar "kH" = ((kHv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have ltoff : c1.lookupVar "tOff" = ((tOffv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have harr1 : c1.lookupArr "Tbar" = fun i => ((tbf i : ℕ) : ℂ) := by
+    rw [hc1]; exact arr_set c _ "Tbar" tbf harr
+  have hpL : SExpr.evalF cxDefs (F + 1) c1 (.pow (.lit 2) (.var "kL")) = ((2 ^ kLv : ℕ) : ℂ) :=
+    evalF_pow_two_at (F + 1) c1 (.var "kL") kLv (by rw [evalF_var_any]; exact lkL)
+  refine evalF_sum_finset (F + 1) c1 "mL" (.pow (.lit 2) (.var "kL")) _ (2 ^ kLv)
+    (fun mL => ∑ mH ∈ Finset.range (2 ^ kHv),
+      (if (tbf (tOffv + mL)).testBit mH then 1 else 0))
+    (by rw [hpL]; exact toN_of_natCast _) ?_
+  intro mL _
+  have lkH1 : (c1.withVar "mL" ((mL : ℕ) : ℂ)).lookupVar "kH" = ((kHv : ℕ) : ℂ) :=
+    look_under c1 "mL" "kH" _ _ (by decide) lkH
+  have hpH : SExpr.evalF cxDefs (F + 1) (c1.withVar "mL" ((mL : ℕ) : ℂ))
+      (.pow (.lit 2) (.var "kH")) = ((2 ^ kHv : ℕ) : ℂ) :=
+    evalF_pow_two_at (F + 1) _ (.var "kH") kHv (by rw [evalF_var_any]; exact lkH1)
+  refine evalF_sum_finset (F + 1) (c1.withVar "mL" ((mL : ℕ) : ℂ)) "mH"
+    (.pow (.lit 2) (.var "kH")) _ (2 ^ kHv)
+    (fun mH => if (tbf (tOffv + mL)).testBit mH then 1 else 0)
+    (by rw [hpH]; exact toN_of_natCast _) ?_
+  intro mH _
+  have ltoff2 : ((c1.withVar "mL" ((mL : ℕ) : ℂ)).withVar "mH" ((mH : ℕ) : ℂ)).lookupVar "tOff"
+      = ((tOffv : ℕ) : ℂ) :=
+    look_under2 c1 "mL" "mH" "tOff" _ _ _ (by decide) (by decide) ltoff
+  have lmL2 : ((c1.withVar "mL" ((mL : ℕ) : ℂ)).withVar "mH" ((mH : ℕ) : ℂ)).lookupVar "mL"
+      = ((mL : ℕ) : ℂ) :=
+    look_under _ "mH" "mL" _ _ (by decide) (look_self c1 "mL" ((mL : ℕ) : ℂ))
+  have lmH2 : ((c1.withVar "mL" ((mL : ℕ) : ℂ)).withVar "mH" ((mH : ℕ) : ℂ)).lookupVar "mH"
+      = ((mH : ℕ) : ℂ) := look_self _ "mH" ((mH : ℕ) : ℂ)
+  have harr2 : ((c1.withVar "mL" ((mL : ℕ) : ℂ)).withVar "mH" ((mH : ℕ) : ℂ)).lookupArr "Tbar"
+      = fun i => ((tbf i : ℕ) : ℂ) := arr_set _ _ "Tbar" tbf (arr_set _ _ "Tbar" tbf harr1)
+  refine bit_app_value F ((c1.withVar "mL" ((mL : ℕ) : ℂ)).withVar "mH" ((mH : ℕ) : ℂ))
+    (.idx "Tbar" (.add (.var "tOff") (.var "mL"))) (.var "mH") (tbf (tOffv + mL)) mH ?_
+    (by rw [evalF_var_any]; exact lmH2)
+  refine evalF_idx_nat F _ "Tbar" _ tbf (tOffv + mL) harr2 ?_
+  exact evalF_add_nat cxDefs F _ _ _ tOffv mL
+    (by rw [evalF_var_any]; exact ltoff2) (by rw [evalF_var_any]; exact lmL2)
+
+theorem czUnlookup_value_at (F : Nat) (c : Ctx) (A B C : SExpr) (tbf : ℕ → ℕ)
+    (wwv wv tOffv : Nat)
+    (harr : c.lookupArr "Tbar" = fun i => ((tbf i : ℕ) : ℂ))
+    (hA : SExpr.evalF cxDefs (F + 2) c A = ((wwv : ℕ) : ℂ))
+    (hB : SExpr.evalF cxDefs (F + 2) c B = ((wv : ℕ) : ℂ))
+    (hC : SExpr.evalF cxDefs (F + 2) c C = ((tOffv : ℕ) : ℂ)) :
+    SExpr.evalF cxDefs (F + 3) c (SExpr.app "czUnlookup" [A, B, C])
+      = ((czUnlookupN tbf wwv wv tOffv : ℕ) : ℂ) := by
+  simp only [czUnlookupN]
+  rw [show F + 3 = (F + 2) + 1 from rfl,
+      evalF_app3_unfold "czUnlookup" "ww" "w" "tOff" _ czUnlookup_lookup (F + 2) c A B C,
+      hA, hB, hC]
+  set c1 : Ctx := { c with vars := ("ww", ((wwv : ℕ) : ℂ)) :: ("w", ((wv : ℕ) : ℂ))
+      :: ("tOff", ((tOffv : ℕ) : ℂ)) :: c.vars } with hc1
+  have lww : c1.lookupVar "ww" = ((wwv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have lw : c1.lookupVar "w" = ((wv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have ltoff : c1.lookupVar "tOff" = ((tOffv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have harr1 : c1.lookupArr "Tbar" = fun i => ((tbf i : ℕ) : ℂ) := by
+    rw [hc1]; exact arr_set c _ "Tbar" tbf harr
+  refine evalF_sum_finset (F + 2) c1 "i" (.var "ww") _ wwv
+    (fun i => czMaskedN tbf (halfLoN wv) (halfHiN wv)
+      (tOffv * (wwv * 2 ^ halfLoN wv) + i * 2 ^ halfLoN wv))
+    (by rw [evalF_var_any, lww]; exact toN_of_natCast _) ?_
+  intro i _
+  have lw' : (c1.withVar "i" ((i : ℕ) : ℂ)).lookupVar "w" = ((wv : ℕ) : ℂ) :=
+    look_under c1 "i" "w" _ _ (by decide) lw
+  have lww' : (c1.withVar "i" ((i : ℕ) : ℂ)).lookupVar "ww" = ((wwv : ℕ) : ℂ) :=
+    look_under c1 "i" "ww" _ _ (by decide) lww
+  have ltoff' : (c1.withVar "i" ((i : ℕ) : ℂ)).lookupVar "tOff" = ((tOffv : ℕ) : ℂ) :=
+    look_under c1 "i" "tOff" _ _ (by decide) ltoff
+  have li' : (c1.withVar "i" ((i : ℕ) : ℂ)).lookupVar "i" = ((i : ℕ) : ℂ) :=
+    look_self c1 "i" ((i : ℕ) : ℂ)
+  have hhalf : SExpr.evalF cxDefs (F + 1) (c1.withVar "i" ((i : ℕ) : ℂ))
+      (SExpr.app "halfLo" [.var "w"]) = ((halfLoN wv : ℕ) : ℂ) :=
+    halfLo_value_at F _ (.var "w") wv (by rw [evalF_var_any]; exact lw')
+  have hpow : SExpr.evalF cxDefs (F + 1) (c1.withVar "i" ((i : ℕ) : ℂ))
+      (.pow (.lit 2) (.app "halfLo" [.var "w"])) = ((2 ^ halfLoN wv : ℕ) : ℂ) :=
+    evalF_pow_two_at (F + 1) _ (.app "halfLo" [.var "w"]) (halfLoN wv) hhalf
+  refine czMasked_value_at F _ (.app "halfLo" [.var "w"]) (.app "halfHi" [.var "w"]) _
+    tbf (halfLoN wv) (halfHiN wv)
+    (tOffv * (wwv * 2 ^ halfLoN wv) + i * 2 ^ halfLoN wv)
+    (arr_set _ _ "Tbar" tbf harr1) hhalf
+    (halfHi_value_at F _ (.var "w") wv (by rw [evalF_var_any]; exact lw')) ?_
+  refine evalF_add_nat cxDefs (F + 1) _ _ _ (tOffv * (wwv * 2 ^ halfLoN wv))
+    (i * 2 ^ halfLoN wv) ?_ ?_
+  · refine evalF_mul_nat cxDefs (F + 1) _ _ _ tOffv (wwv * 2 ^ halfLoN wv)
+      (by rw [evalF_var_any]; exact ltoff') ?_
+    exact evalF_mul_nat cxDefs (F + 1) _ _ _ wwv (2 ^ halfLoN wv)
+      (by rw [evalF_var_any]; exact lww') hpow
+  · exact evalF_mul_nat cxDefs (F + 1) _ _ _ i (2 ^ halfLoN wv)
+      (by rw [evalF_var_any]; exact li') hpow
+
+theorem cliffUnlookup_value_at (F : Nat) (c : Ctx) (A B C : SExpr) (tbf : ℕ → ℕ)
+    (wwv wv tOffv : Nat)
+    (harr : c.lookupArr "Tbar" = fun i => ((tbf i : ℕ) : ℂ))
+    (hA : SExpr.evalF cxDefs (F + 3) c A = ((wwv : ℕ) : ℂ))
+    (hB : SExpr.evalF cxDefs (F + 3) c B = ((wv : ℕ) : ℂ))
+    (hC : SExpr.evalF cxDefs (F + 3) c C = ((tOffv : ℕ) : ℂ)) :
+    SExpr.evalF cxDefs (F + 4) c (SExpr.app "cliffUnlookup" [A, B, C])
+      = ((cliffUnlookupN tbf wwv wv tOffv : ℕ) : ℂ) := by
+  simp only [cliffUnlookupN]
+  rw [show F + 4 = (F + 3) + 1 from rfl,
+      evalF_app3_unfold "cliffUnlookup" "ww" "w" "tOff" _ cliffUnlookup_lookup (F + 3) c A B C,
+      hA, hB, hC]
+  set c1 : Ctx := { c with vars := ("ww", ((wwv : ℕ) : ℂ)) :: ("w", ((wv : ℕ) : ℂ))
+      :: ("tOff", ((tOffv : ℕ) : ℂ)) :: c.vars } with hc1
+  have lww : c1.lookupVar "ww" = ((wwv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have lw : c1.lookupVar "w" = ((wv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have ltoff : c1.lookupVar "tOff" = ((tOffv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have harr1 : c1.lookupArr "Tbar" = fun i => ((tbf i : ℕ) : ℂ) := by
+    rw [hc1]; exact arr_set c _ "Tbar" tbf harr
+  have hlo2 : SExpr.evalF cxDefs (F + 2) c1 (SExpr.app "halfLo" [.var "w"])
+      = ((halfLoN wv : ℕ) : ℂ) :=
+    halfLo_value_at (F + 1) c1 (.var "w") wv (by rw [evalF_var_any]; exact lw)
+  have hhi2 : SExpr.evalF cxDefs (F + 2) c1 (SExpr.app "halfHi" [.var "w"])
+      = ((halfHiN wv : ℕ) : ℂ) :=
+    halfHi_value_at (F + 1) c1 (.var "w") wv (by rw [evalF_var_any]; exact lw)
+  refine evalF_add_nat cxDefs (F + 3) c1 _ _
+    ((((2 * wwv + cliffPPN (halfLoN wv)) + cliffPPN (halfHiN wv))
+        + cliffPPReleaseN (halfLoN wv)) + cliffPPReleaseN (halfHiN wv))
+    (czUnlookupN tbf wwv wv tOffv) ?_ ?_
+  · refine evalF_add_nat cxDefs (F + 3) c1 _ _
+      (((2 * wwv + cliffPPN (halfLoN wv)) + cliffPPN (halfHiN wv))
+        + cliffPPReleaseN (halfLoN wv)) (cliffPPReleaseN (halfHiN wv)) ?_
+      (cliffPPRelease_value_at (F + 1) c1 (.app "halfHi" [.var "w"]) (halfHiN wv) hhi2)
+    refine evalF_add_nat cxDefs (F + 3) c1 _ _
+      ((2 * wwv + cliffPPN (halfLoN wv)) + cliffPPN (halfHiN wv))
+      (cliffPPReleaseN (halfLoN wv)) ?_
+      (cliffPPRelease_value_at (F + 1) c1 (.app "halfLo" [.var "w"]) (halfLoN wv) hlo2)
+    refine evalF_add_nat cxDefs (F + 3) c1 _ _ (2 * wwv + cliffPPN (halfLoN wv))
+      (cliffPPN (halfHiN wv)) ?_
+      (cliffPP_value_at (F + 2) c1 (.app "halfHi" [.var "w"]) (halfHiN wv) hhi2)
+    exact evalF_add_nat cxDefs (F + 3) c1 _ _ (2 * wwv) (cliffPPN (halfLoN wv))
+      (evalF_mul_nat cxDefs (F + 3) c1 _ _ 2 wwv (evalF_lit_any cxDefs (F + 3) c1 2)
+        (by rw [evalF_var_any]; exact lww))
+      (cliffPP_value_at (F + 2) c1 (.app "halfLo" [.var "w"]) (halfLoN wv) hlo2)
+  · exact czUnlookup_value_at F c1 (.var "ww") (.var "w") (.var "tOff") tbf wwv wv tOffv harr1
+      (by rw [evalF_var_any]; exact lww) (by rw [evalF_var_any]; exact lw)
+      (by rw [evalF_var_any]; exact ltoff)
+
+theorem cliffLookupAdd_value_at (F : Nat) (c : Ctx) (A B C D E G : SExpr) (tf tbf : ℕ → ℕ)
+    (wv wwv bv sv pv tOffv : Nat)
+    (harrT : c.lookupArr "T" = fun i => ((tf i : ℕ) : ℂ))
+    (harrTb : c.lookupArr "Tbar" = fun i => ((tbf i : ℕ) : ℂ))
+    (hA : SExpr.evalF cxDefs (F + 4) c A = ((wv : ℕ) : ℂ))
+    (hB : SExpr.evalF cxDefs (F + 4) c B = ((wwv : ℕ) : ℂ))
+    (hC : SExpr.evalF cxDefs (F + 4) c C = ((bv : ℕ) : ℂ))
+    (hD : SExpr.evalF cxDefs (F + 4) c D = ((sv : ℕ) : ℂ))
+    (hE : SExpr.evalF cxDefs (F + 4) c E = ((pv : ℕ) : ℂ))
+    (hG : SExpr.evalF cxDefs (F + 4) c G = ((tOffv : ℕ) : ℂ))
+    (hbs : 1 ≤ bv + sv) (hgt : 2 < pv) :
+    SExpr.evalF cxDefs (F + 5) c (SExpr.app "cliffLookupAdd" [A, B, C, D, E, G])
+      = ((cliffLookupAddN tf tbf wv wwv bv sv pv tOffv : ℕ) : ℂ) := by
+  simp only [cliffLookupAddN]
+  rw [show F + 5 = (F + 4) + 1 from rfl,
+      evalF_app6_unfold "cliffLookupAdd" "w" "ww" "b" "sep" "plen" "tOff" _
+        cliffLookupAdd_lookup (F + 4) c A B C D E G, hA, hB, hC, hD, hE, hG]
+  set c1 : Ctx := { c with vars := ("w", ((wv : ℕ) : ℂ)) :: ("ww", ((wwv : ℕ) : ℂ))
+      :: ("b", ((bv : ℕ) : ℂ)) :: ("sep", ((sv : ℕ) : ℂ)) :: ("plen", ((pv : ℕ) : ℂ))
+      :: ("tOff", ((tOffv : ℕ) : ℂ)) :: c.vars } with hc1
+  have lw : c1.lookupVar "w" = ((wv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have lww : c1.lookupVar "ww" = ((wwv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have lb : c1.lookupVar "b" = ((bv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have lsep : c1.lookupVar "sep" = ((sv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have lplen : c1.lookupVar "plen" = ((pv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have ltoff : c1.lookupVar "tOff" = ((tOffv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have harrT1 : c1.lookupArr "T" = fun i => ((tf i : ℕ) : ℂ) := by
+    rw [hc1]; exact arr_set c _ "T" tf harrT
+  have harrTb1 : c1.lookupArr "Tbar" = fun i => ((tbf i : ℕ) : ℂ) := by
+    rw [hc1]; exact arr_set c _ "Tbar" tbf harrTb
+  refine evalF_add_nat cxDefs (F + 4) c1 _ _
+    (cliffQROMN tf wv wwv 0 tOffv + pieceCountN bv sv * (6 * pv - 7))
+    (cliffUnlookupN tbf wwv wv tOffv) ?_ ?_
+  · refine evalF_add_nat cxDefs (F + 4) c1 _ _ (cliffQROMN tf wv wwv 0 tOffv)
+      (pieceCountN bv sv * (6 * pv - 7)) ?_
+      (cliffRunwayQ_value_at (F + 1) c1 (.var "b") (.var "sep") (.var "plen") bv sv pv
+        (by rw [evalF_var_any]; exact lb) (by rw [evalF_var_any]; exact lsep)
+        (by rw [evalF_var_any]; exact lplen) hbs hgt)
+    exact cliffQROM_value_at (F + 2) c1 (.var "w") (.var "ww") (.lit 0) (.var "tOff") tf
+      wv wwv 0 tOffv harrT1 (by rw [evalF_var_any]; exact lw)
+      (by rw [evalF_var_any]; exact lww) (evalF_lit_any cxDefs (F + 3) c1 0)
+      (by rw [evalF_var_any]; exact ltoff)
+  · exact cliffUnlookup_value_at F c1 (.var "ww") (.var "w") (.var "tOff") tbf wwv wv tOffv
+      harrTb1 (by rw [evalF_var_any]; exact lww) (by rw [evalF_var_any]; exact lw)
+      (by rw [evalF_var_any]; exact ltoff)
+
+/-- ★★★★★★ **THE TRIPLE `Σ`.**  `cliffLaChain` runs `m < numMults`, `p < 2` (the pair of
+    half-window passes) and `k < numWinMul`, and its cell's `tOff` MOVES with all three —
+    `((2m+p)·nwm + k)·ts` — so the summand is a different lookup table SLICE at every trip.  A
+    constant-cell rule would have been about a different circuit. -/
+theorem cliffLaChain_value_at (F : Nat) (c : Ctx) (A B C D E G H I J : SExpr) (tf tbf : ℕ → ℕ)
+    (wev wmv wwv bv sv pv nmv nwmv tsv : Nat)
+    (harrT : c.lookupArr "T" = fun i => ((tf i : ℕ) : ℂ))
+    (harrTb : c.lookupArr "Tbar" = fun i => ((tbf i : ℕ) : ℂ))
+    (hA : SExpr.evalF cxDefs (F + 5) c A = ((wev : ℕ) : ℂ))
+    (hB : SExpr.evalF cxDefs (F + 5) c B = ((wmv : ℕ) : ℂ))
+    (hC : SExpr.evalF cxDefs (F + 5) c C = ((wwv : ℕ) : ℂ))
+    (hD : SExpr.evalF cxDefs (F + 5) c D = ((bv : ℕ) : ℂ))
+    (hE : SExpr.evalF cxDefs (F + 5) c E = ((sv : ℕ) : ℂ))
+    (hG : SExpr.evalF cxDefs (F + 5) c G = ((pv : ℕ) : ℂ))
+    (hH : SExpr.evalF cxDefs (F + 5) c H = ((nmv : ℕ) : ℂ))
+    (hI : SExpr.evalF cxDefs (F + 5) c I = ((nwmv : ℕ) : ℂ))
+    (hJ : SExpr.evalF cxDefs (F + 5) c J = ((tsv : ℕ) : ℂ))
+    (hbs : 1 ≤ bv + sv) (hgt : 2 < pv) :
+    SExpr.evalF cxDefs (F + 6) c (SExpr.app "cliffLaChain" [A, B, C, D, E, G, H, I, J])
+      = ((cliffLaChainN tf tbf wev wmv wwv bv sv pv nmv nwmv tsv : ℕ) : ℂ) := by
+  simp only [cliffLaChainN]
+  rw [show F + 6 = (F + 5) + 1 from rfl,
+      evalF_app9_unfold "cliffLaChain" "we" "wm" "ww" "b" "sep" "plen" "nm" "nwm" "ts" _
+        cliffLaChain_lookup (F + 5) c A B C D E G H I J, hA, hB, hC, hD, hE, hG, hH, hI, hJ]
+  set c1 : Ctx := { c with vars := ("we", ((wev : ℕ) : ℂ)) :: ("wm", ((wmv : ℕ) : ℂ))
+      :: ("ww", ((wwv : ℕ) : ℂ)) :: ("b", ((bv : ℕ) : ℂ)) :: ("sep", ((sv : ℕ) : ℂ))
+      :: ("plen", ((pv : ℕ) : ℂ)) :: ("nm", ((nmv : ℕ) : ℂ)) :: ("nwm", ((nwmv : ℕ) : ℂ))
+      :: ("ts", ((tsv : ℕ) : ℂ)) :: c.vars } with hc1
+  have lwe : c1.lookupVar "we" = ((wev : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have lwm : c1.lookupVar "wm" = ((wmv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have lww : c1.lookupVar "ww" = ((wwv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have lb : c1.lookupVar "b" = ((bv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have lsep : c1.lookupVar "sep" = ((sv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have lplen : c1.lookupVar "plen" = ((pv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have lnm : c1.lookupVar "nm" = ((nmv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have lnwm : c1.lookupVar "nwm" = ((nwmv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have lts : c1.lookupVar "ts" = ((tsv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have harrT1 : c1.lookupArr "T" = fun i => ((tf i : ℕ) : ℂ) := by
+    rw [hc1]; exact arr_set c _ "T" tf harrT
+  have harrTb1 : c1.lookupArr "Tbar" = fun i => ((tbf i : ℕ) : ℂ) := by
+    rw [hc1]; exact arr_set c _ "Tbar" tbf harrTb
+  refine evalF_sum_finset (F + 5) c1 "m" (.var "nm") _ nmv
+    (fun m => ∑ p ∈ Finset.range 2, ∑ k ∈ Finset.range nwmv,
+      ((2 * wev + 2 * wmv)
+        + cliffLookupAddN tf tbf (wev + wmv) wwv bv sv pv (((2 * m + p) * nwmv + k) * tsv)))
+    (by rw [evalF_var_any, lnm]; exact toN_of_natCast _) ?_
+  intro m _
+  refine evalF_sum_finset (F + 5) _ "p" (.lit 2) _ 2
+    (fun p => ∑ k ∈ Finset.range nwmv,
+      ((2 * wev + 2 * wmv)
+        + cliffLookupAddN tf tbf (wev + wmv) wwv bv sv pv (((2 * m + p) * nwmv + k) * tsv)))
+    (by rw [evalF_lit_any]; exact toN_of_natCast _) ?_
+  intro p _
+  have lnwm2 : ((c1.withVar "m" ((m : ℕ) : ℂ)).withVar "p" ((p : ℕ) : ℂ)).lookupVar "nwm"
+      = ((nwmv : ℕ) : ℂ) :=
+    look_under2 c1 "m" "p" "nwm" _ _ _ (by decide) (by decide) lnwm
+  refine evalF_sum_finset (F + 5) _ "k" (.var "nwm") _ nwmv
+    (fun k => (2 * wev + 2 * wmv)
+      + cliffLookupAddN tf tbf (wev + wmv) wwv bv sv pv (((2 * m + p) * nwmv + k) * tsv))
+    (by rw [evalF_var_any, lnwm2]; exact toN_of_natCast _) ?_
+  intro k _
+  have lwe3 := look_under3 c1 "m" "p" "k" "we" ((m : ℕ) : ℂ) ((p : ℕ) : ℂ) ((k : ℕ) : ℂ) _
+    (by decide) (by decide) (by decide) lwe
+  have lwm3 := look_under3 c1 "m" "p" "k" "wm" ((m : ℕ) : ℂ) ((p : ℕ) : ℂ) ((k : ℕ) : ℂ) _
+    (by decide) (by decide) (by decide) lwm
+  have lww3 := look_under3 c1 "m" "p" "k" "ww" ((m : ℕ) : ℂ) ((p : ℕ) : ℂ) ((k : ℕ) : ℂ) _
+    (by decide) (by decide) (by decide) lww
+  have lb3 := look_under3 c1 "m" "p" "k" "b" ((m : ℕ) : ℂ) ((p : ℕ) : ℂ) ((k : ℕ) : ℂ) _
+    (by decide) (by decide) (by decide) lb
+  have lsep3 := look_under3 c1 "m" "p" "k" "sep" ((m : ℕ) : ℂ) ((p : ℕ) : ℂ) ((k : ℕ) : ℂ) _
+    (by decide) (by decide) (by decide) lsep
+  have lplen3 := look_under3 c1 "m" "p" "k" "plen" ((m : ℕ) : ℂ) ((p : ℕ) : ℂ) ((k : ℕ) : ℂ) _
+    (by decide) (by decide) (by decide) lplen
+  have lnwm3 := look_under3 c1 "m" "p" "k" "nwm" ((m : ℕ) : ℂ) ((p : ℕ) : ℂ) ((k : ℕ) : ℂ) _
+    (by decide) (by decide) (by decide) lnwm
+  have lts3 := look_under3 c1 "m" "p" "k" "ts" ((m : ℕ) : ℂ) ((p : ℕ) : ℂ) ((k : ℕ) : ℂ) _
+    (by decide) (by decide) (by decide) lts
+  have lm3 := look_under2 (c1.withVar "m" ((m : ℕ) : ℂ)) "p" "k" "m" ((p : ℕ) : ℂ)
+    ((k : ℕ) : ℂ) _ (by decide) (by decide) (look_self c1 "m" ((m : ℕ) : ℂ))
+  have lp3 := look_under ((c1.withVar "m" ((m : ℕ) : ℂ)).withVar "p" ((p : ℕ) : ℂ)) "k" "p"
+    ((k : ℕ) : ℂ) _ (by decide)
+    (look_self (c1.withVar "m" ((m : ℕ) : ℂ)) "p" ((p : ℕ) : ℂ))
+  have lk3 := look_self ((c1.withVar "m" ((m : ℕ) : ℂ)).withVar "p" ((p : ℕ) : ℂ)) "k"
+    ((k : ℕ) : ℂ)
+  refine evalF_add_nat cxDefs (F + 5) _ _ _ (2 * wev + 2 * wmv)
+    (cliffLookupAddN tf tbf (wev + wmv) wwv bv sv pv (((2 * m + p) * nwmv + k) * tsv)) ?_ ?_
+  · exact evalF_add_nat cxDefs (F + 5) _ _ _ (2 * wev) (2 * wmv)
+      (evalF_mul_nat cxDefs (F + 5) _ _ _ 2 wev (evalF_lit_any cxDefs (F + 5) _ 2)
+        (by rw [evalF_var_any]; exact lwe3))
+      (evalF_mul_nat cxDefs (F + 5) _ _ _ 2 wmv (evalF_lit_any cxDefs (F + 5) _ 2)
+        (by rw [evalF_var_any]; exact lwm3))
+  · refine cliffLookupAdd_value_at F _ (.add (.var "we") (.var "wm")) (.var "ww") (.var "b")
+      (.var "sep") (.var "plen")
+      (.mul (.add (.mul (.add (.mul (.lit 2) (.var "m")) (.var "p")) (.var "nwm")) (.var "k"))
+        (.var "ts"))
+      tf tbf (wev + wmv) wwv bv sv pv (((2 * m + p) * nwmv + k) * tsv)
+      (arr_set _ _ "T" tf (arr_set _ _ "T" tf (arr_set _ _ "T" tf harrT1)))
+      (arr_set _ _ "Tbar" tbf (arr_set _ _ "Tbar" tbf (arr_set _ _ "Tbar" tbf harrTb1)))
+      (evalF_add_nat cxDefs (F + 4) _ _ _ wev wmv
+        (by rw [evalF_var_any]; exact lwe3) (by rw [evalF_var_any]; exact lwm3))
+      (by rw [evalF_var_any]; exact lww3)
+      (by rw [evalF_var_any]; exact lb3)
+      (by rw [evalF_var_any]; exact lsep3)
+      (by rw [evalF_var_any]; exact lplen3)
+      ?_ hbs hgt
+    refine evalF_mul_nat cxDefs (F + 4) _ _ _ ((2 * m + p) * nwmv + k) tsv ?_
+      (by rw [evalF_var_any]; exact lts3)
+    refine evalF_add_nat cxDefs (F + 4) _ _ _ ((2 * m + p) * nwmv) k ?_
+      (by rw [evalF_var_any]; exact lk3)
+    refine evalF_mul_nat cxDefs (F + 4) _ _ _ (2 * m + p) nwmv ?_
+      (by rw [evalF_var_any]; exact lnwm3)
+    exact evalF_add_nat cxDefs (F + 4) _ _ _ (2 * m) p
+      (evalF_mul_nat cxDefs (F + 4) _ _ _ 2 m (evalF_lit_any cxDefs (F + 4) _ 2)
+        (by rw [evalF_var_any]; exact lm3))
+      (by rw [evalF_var_any]; exact lp3)
+
+theorem measUnlookup_value_at (F : Nat) (c : Ctx) (A B : SExpr) (wwv wv : Nat)
+    (hA : SExpr.evalF cxDefs (F + 2) c A = ((wwv : ℕ) : ℂ))
+    (hB : SExpr.evalF cxDefs (F + 2) c B = ((wv : ℕ) : ℂ)) :
+    SExpr.evalF cxDefs (F + 3) c (SExpr.app "measUnlookup" [A, B])
+      = ((measUnlookupN wwv wv : ℕ) : ℂ) := by
+  simp only [measUnlookupN]
+  rw [show F + 3 = (F + 2) + 1 from rfl,
+      evalF_app2_unfold "measUnlookup" "ww" "w" _ measUnlookup_lookup (F + 2) c A B, hA, hB]
+  set c1 : Ctx := { c with vars := ("ww", ((wwv : ℕ) : ℂ)) :: ("w", ((wv : ℕ) : ℂ))
+      :: c.vars } with hc1
+  have lww : c1.lookupVar "ww" = ((wwv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have lw : c1.lookupVar "w" = ((wv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  exact evalF_add_nat cxDefs (F + 2) c1 _ _ (wwv + measPPReleaseN (halfLoN wv))
+    (measPPReleaseN (halfHiN wv))
+    (evalF_add_nat cxDefs (F + 2) c1 _ _ wwv (measPPReleaseN (halfLoN wv))
+      (by rw [evalF_var_any]; exact lww)
+      (measPPRelease_value_at F c1 (.app "halfLo" [.var "w"]) (halfLoN wv)
+        (halfLo_value_at F c1 (.var "w") wv (by rw [evalF_var_any]; exact lw))))
+    (measPPRelease_value_at F c1 (.app "halfHi" [.var "w"]) (halfHiN wv)
+      (halfHi_value_at F c1 (.var "w") wv (by rw [evalF_var_any]; exact lw)))
+
+theorem measLookupAdd_value_at (F : Nat) (c : Ctx) (A B : SExpr) (wv wwv : Nat)
+    (hA : SExpr.evalF cxDefs (F + 3) c A = ((wv : ℕ) : ℂ))
+    (hB : SExpr.evalF cxDefs (F + 3) c B = ((wwv : ℕ) : ℂ)) :
+    SExpr.evalF cxDefs (F + 4) c (SExpr.app "measLookupAdd" [A, B])
+      = ((measLookupAddN wv wwv : ℕ) : ℂ) := by
+  simp only [measLookupAddN]
+  rw [show F + 4 = (F + 3) + 1 from rfl,
+      evalF_app2_unfold "measLookupAdd" "w" "ww" _ measLookupAdd_lookup (F + 3) c A B, hA, hB]
+  set c1 : Ctx := { c with vars := ("w", ((wv : ℕ) : ℂ)) :: ("ww", ((wwv : ℕ) : ℂ))
+      :: c.vars } with hc1
+  have lw : c1.lookupVar "w" = ((wv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have lww : c1.lookupVar "ww" = ((wwv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  exact evalF_add_nat cxDefs (F + 3) c1 _ _ (qromN wv) (measUnlookupN wwv wv)
+    (qromLike_value_at "measQROM" (F + 2) c1 (.var "w") wv measQROM_lookup
+      (by rw [evalF_var_any]; exact lw))
+    (measUnlookup_value_at F c1 (.var "ww") (.var "w") wwv wv
+      (by rw [evalF_var_any]; exact lww) (by rw [evalF_var_any]; exact lw))
+
+theorem measLaChain_value_at (F : Nat) (c : Ctx) (A B C D E : SExpr)
+    (wev wmv wwv nmv nwmv : Nat)
+    (hA : SExpr.evalF cxDefs (F + 4) c A = ((wev : ℕ) : ℂ))
+    (hB : SExpr.evalF cxDefs (F + 4) c B = ((wmv : ℕ) : ℂ))
+    (hC : SExpr.evalF cxDefs (F + 4) c C = ((wwv : ℕ) : ℂ))
+    (hD : SExpr.evalF cxDefs (F + 4) c D = ((nmv : ℕ) : ℂ))
+    (hE : SExpr.evalF cxDefs (F + 4) c E = ((nwmv : ℕ) : ℂ)) :
+    SExpr.evalF cxDefs (F + 5) c (SExpr.app "measLaChain" [A, B, C, D, E])
+      = ((measLaChainN wev wmv wwv nmv nwmv : ℕ) : ℂ) := by
+  simp only [measLaChainN]
+  rw [show F + 5 = (F + 4) + 1 from rfl,
+      evalF_app5_unfold "measLaChain" "we" "wm" "ww" "nm" "nwm" _ measLaChain_lookup
+        (F + 4) c A B C D E, hA, hB, hC, hD, hE]
+  set c1 : Ctx := { c with vars := ("we", ((wev : ℕ) : ℂ)) :: ("wm", ((wmv : ℕ) : ℂ))
+      :: ("ww", ((wwv : ℕ) : ℂ)) :: ("nm", ((nmv : ℕ) : ℂ)) :: ("nwm", ((nwmv : ℕ) : ℂ))
+      :: c.vars } with hc1
+  have lwe : c1.lookupVar "we" = ((wev : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have lwm : c1.lookupVar "wm" = ((wmv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have lww : c1.lookupVar "ww" = ((wwv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have lnm : c1.lookupVar "nm" = ((nmv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have lnwm : c1.lookupVar "nwm" = ((nwmv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  exact evalF_mul_nat cxDefs (F + 4) c1 _ _ (2 * nmv * nwmv) (measLookupAddN (wev + wmv) wwv)
+    (evalF_mul_nat cxDefs (F + 4) c1 _ _ (2 * nmv) nwmv
+      (evalF_mul_nat cxDefs (F + 4) c1 _ _ 2 nmv (evalF_lit_any cxDefs (F + 4) c1 2)
+        (by rw [evalF_var_any]; exact lnm))
+      (by rw [evalF_var_any]; exact lnwm))
+    (measLookupAdd_value_at F c1 (.add (.var "we") (.var "wm")) (.var "ww") (wev + wmv) wwv
+      (evalF_add_nat cxDefs (F + 3) c1 _ _ wev wmv (by rw [evalF_var_any]; exact lwe)
+        (by rw [evalF_var_any]; exact lwm))
+      (by rw [evalF_var_any]; exact lww))
+
+theorem regWidth_value_at (F : Nat) (c : Ctx) (A B C : SExpr) (bv sv pv : Nat)
+    (hA : SExpr.evalF cxDefs (F + 2) c A = ((bv : ℕ) : ℂ))
+    (hB : SExpr.evalF cxDefs (F + 2) c B = ((sv : ℕ) : ℂ))
+    (hC : SExpr.evalF cxDefs (F + 2) c C = ((pv : ℕ) : ℂ))
+    (hbs : 1 ≤ bv + sv) :
+    SExpr.evalF cxDefs (F + 3) c (SExpr.app "regWidth" [A, B, C])
+      = ((regWidthN bv sv pv : ℕ) : ℂ) := by
+  simp only [regWidthN, pieceCountN]
+  rw [show F + 3 = (F + 2) + 1 from rfl,
+      evalF_app3_unfold "regWidth" "b" "sep" "plen" _ regWidth_lookup (F + 2) c A B C,
+      hA, hB, hC]
+  set c1 : Ctx := { c with vars := ("b", ((bv : ℕ) : ℂ)) :: ("sep", ((sv : ℕ) : ℂ))
+      :: ("plen", ((pv : ℕ) : ℂ)) :: c.vars } with hc1
+  have lb : c1.lookupVar "b" = ((bv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have lsep : c1.lookupVar "sep" = ((sv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have lplen : c1.lookupVar "plen" = ((pv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  exact evalF_mul_nat cxDefs (F + 2) c1 _ _ ((bv + sv - 1) / sv) (2 * pv + 1)
+    (pieceCount_value_at F c1 (.var "b") (.var "sep") bv sv
+      (by rw [evalF_var_any]; exact lb) (by rw [evalF_var_any]; exact lsep) hbs)
+    (evalF_add_nat cxDefs (F + 2) c1 _ _ (2 * pv) 1
+      (evalF_mul_nat cxDefs (F + 2) c1 _ _ 2 pv (evalF_lit_any cxDefs (F + 2) c1 2)
+        (by rw [evalF_var_any]; exact lplen))
+      (evalF_lit_any cxDefs (F + 2) c1 1))
+
+/-- ⚠ THE ℕ SUBTRACTION IS GUARDED BY `Nat.div_mul_le_self`, not by a hypothesis: `(m·we // na)·na`
+    never exceeds `m·we`, so the ℂ and ℕ readings agree at EVERY point.  Had it needed a side
+    condition, that condition would have had to be checked against the program's own `requires`. -/
+theorem ladderLen_value_at (F : Nat) (c : Ctx) (A B C D : SExpr) (wev nav mv iv : Nat)
+    (hA : SExpr.evalF cxDefs F c A = ((wev : ℕ) : ℂ))
+    (hB : SExpr.evalF cxDefs F c B = ((nav : ℕ) : ℂ))
+    (hC : SExpr.evalF cxDefs F c C = ((mv : ℕ) : ℂ))
+    (hD : SExpr.evalF cxDefs F c D = ((iv : ℕ) : ℂ)) :
+    SExpr.evalF cxDefs (F + 1) c (SExpr.app "ladderLen" [A, B, C, D])
+      = ((ladderLenN wev nav mv iv : ℕ) : ℂ) := by
+  simp only [ladderLenN]
+  rw [evalF_app4_unfold "ladderLen" "we" "na" "m" "i" _ ladderLen_lookup F c A B C D,
+      hA, hB, hC, hD]
+  set c1 : Ctx := { c with vars := ("we", ((wev : ℕ) : ℂ)) :: ("na", ((nav : ℕ) : ℂ))
+      :: ("m", ((mv : ℕ) : ℂ)) :: ("i", ((iv : ℕ) : ℂ)) :: c.vars } with hc1
+  have lwe : c1.lookupVar "we" = ((wev : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have lna : c1.lookupVar "na" = ((nav : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have lm : c1.lookupVar "m" = ((mv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have li : c1.lookupVar "i" = ((iv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have hguard : mv * wev / nav * nav ≤ mv * wev + iv :=
+    le_trans (Nat.div_mul_le_self _ _) (Nat.le_add_right _ _)
+  exact evalF_sub_nat cxDefs F c1 _ _ (mv * wev + iv) (mv * wev / nav * nav) hguard
+    (evalF_add_nat cxDefs F c1 _ _ (mv * wev) iv
+      (evalF_mul_nat cxDefs F c1 _ _ mv wev (by rw [evalF_var_any]; exact lm)
+        (by rw [evalF_var_any]; exact lwe))
+      (by rw [evalF_var_any]; exact li))
+    (evalF_mul_nat cxDefs F c1 _ _ (mv * wev / nav) nav
+      (evalF_fdiv_nat cxDefs F c1 _ _ (mv * wev) nav
+        (evalF_mul_nat cxDefs F c1 _ _ mv wev (by rw [evalF_var_any]; exact lm)
+          (by rw [evalF_var_any]; exact lwe))
+        (by rw [evalF_var_any]; exact lna))
+      (by rw [evalF_var_any]; exact lna))
+
+theorem tIdealRead_value_at (F : Nat) (c : Ctx) (A B C : SExpr) (wev nav mv : Nat)
+    (hA : SExpr.evalF cxDefs (F + 1) c A = ((wev : ℕ) : ℂ))
+    (hB : SExpr.evalF cxDefs (F + 1) c B = ((nav : ℕ) : ℂ))
+    (hC : SExpr.evalF cxDefs (F + 1) c C = ((mv : ℕ) : ℂ)) :
+    SExpr.evalF cxDefs (F + 2) c (SExpr.app "tIdealRead" [A, B, C])
+      = ((tIdealReadN wev nav mv : ℕ) : ℂ) := by
+  simp only [tIdealReadN]
+  rw [show F + 2 = (F + 1) + 1 from rfl,
+      evalF_app3_unfold "tIdealRead" "we" "na" "m" _ tIdealRead_lookup (F + 1) c A B C,
+      hA, hB, hC]
+  set c1 : Ctx := { c with vars := ("we", ((wev : ℕ) : ℂ)) :: ("na", ((nav : ℕ) : ℂ))
+      :: ("m", ((mv : ℕ) : ℂ)) :: c.vars } with hc1
+  have lwe : c1.lookupVar "we" = ((wev : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have lna : c1.lookupVar "na" = ((nav : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have lm : c1.lookupVar "m" = ((mv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  refine evalF_mul_nat cxDefs (F + 1) c1 _ _ 3
+    (∑ i ∈ Finset.range wev, min (ladderLenN wev nav mv i) 1)
+    (evalF_lit_any cxDefs (F + 1) c1 3) ?_
+  refine evalF_sum_finset (F + 1) c1 "i" (.var "we") _ wev
+    (fun i => min (ladderLenN wev nav mv i) 1)
+    (by rw [evalF_var_any, lwe]; exact toN_of_natCast _) ?_
+  intro i _
+  refine evalF_min_nat (F + 1) _ _ _ (ladderLenN wev nav mv i) 1 ?_
+    (evalF_lit_any cxDefs (F + 1) _ 1)
+  exact ladderLen_value_at F _ (.var "we") (.var "na") (.var "m") (.var "i") wev nav mv i
+    (by rw [evalF_var_any]; exact look_under c1 "i" "we" _ _ (by decide) lwe)
+    (by rw [evalF_var_any]; exact look_under c1 "i" "na" _ _ (by decide) lna)
+    (by rw [evalF_var_any]; exact look_under c1 "i" "m" _ _ (by decide) lm)
+    (by rw [evalF_var_any]; exact look_self c1 "i" ((i : ℕ) : ℂ))
+
+theorem rotIdealRead_value_at (F : Nat) (c : Ctx) (A B C : SExpr) (wev nav mv : Nat)
+    (hA : SExpr.evalF cxDefs (F + 1) c A = ((wev : ℕ) : ℂ))
+    (hB : SExpr.evalF cxDefs (F + 1) c B = ((nav : ℕ) : ℂ))
+    (hC : SExpr.evalF cxDefs (F + 1) c C = ((mv : ℕ) : ℂ)) :
+    SExpr.evalF cxDefs (F + 2) c (SExpr.app "rotIdealRead" [A, B, C])
+      = ((rotIdealReadN wev nav mv : ℕ) : ℂ) := by
+  simp only [rotIdealReadN]
+  rw [show F + 2 = (F + 1) + 1 from rfl,
+      evalF_app3_unfold "rotIdealRead" "we" "na" "m" _ rotIdealRead_lookup (F + 1) c A B C,
+      hA, hB, hC]
+  set c1 : Ctx := { c with vars := ("we", ((wev : ℕ) : ℂ)) :: ("na", ((nav : ℕ) : ℂ))
+      :: ("m", ((mv : ℕ) : ℂ)) :: c.vars } with hc1
+  have lwe : c1.lookupVar "we" = ((wev : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have lna : c1.lookupVar "na" = ((nav : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have lm : c1.lookupVar "m" = ((mv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  refine evalF_mul_nat cxDefs (F + 1) c1 _ _ 3
+    (∑ i ∈ Finset.range wev, ladderLenN wev nav mv i)
+    (evalF_lit_any cxDefs (F + 1) c1 3) ?_
+  refine evalF_sum_finset (F + 1) c1 "i" (.var "we") _ wev
+    (fun i => ladderLenN wev nav mv i)
+    (by rw [evalF_var_any, lwe]; exact toN_of_natCast _) ?_
+  intro i _
+  exact ladderLen_value_at F _ (.var "we") (.var "na") (.var "m") (.var "i") wev nav mv i
+    (by rw [evalF_var_any]; exact look_under c1 "i" "we" _ _ (by decide) lwe)
+    (by rw [evalF_var_any]; exact look_under c1 "i" "na" _ _ (by decide) lna)
+    (by rw [evalF_var_any]; exact look_under c1 "i" "m" _ _ (by decide) lm)
+    (by rw [evalF_var_any]; exact look_self c1 "i" ((i : ℕ) : ℂ))
+
+theorem cliffIdealRead_value_at (F : Nat) (c : Ctx) (A B C : SExpr) (wev nav mv : Nat)
+    (hA : SExpr.evalF cxDefs (F + 1) c A = ((wev : ℕ) : ℂ))
+    (hB : SExpr.evalF cxDefs (F + 1) c B = ((nav : ℕ) : ℂ))
+    (hC : SExpr.evalF cxDefs (F + 1) c C = ((mv : ℕ) : ℂ)) :
+    SExpr.evalF cxDefs (F + 2) c (SExpr.app "cliffIdealRead" [A, B, C])
+      = ((cliffIdealReadN wev nav mv : ℕ) : ℂ) := by
+  simp only [cliffIdealReadN]
+  rw [show F + 2 = (F + 1) + 1 from rfl,
+      evalF_app3_unfold "cliffIdealRead" "we" "na" "m" _ cliffIdealRead_lookup (F + 1) c A B C,
+      hA, hB, hC]
+  set c1 : Ctx := { c with vars := ("we", ((wev : ℕ) : ℂ)) :: ("na", ((nav : ℕ) : ℂ))
+      :: ("m", ((mv : ℕ) : ℂ)) :: c.vars } with hc1
+  have lwe : c1.lookupVar "we" = ((wev : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have lna : c1.lookupVar "na" = ((nav : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have lm : c1.lookupVar "m" = ((mv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  refine evalF_add_nat cxDefs (F + 1) c1 _ _ wev
+    (2 * ∑ i ∈ Finset.range wev, ladderLenN wev nav mv i)
+    (by rw [evalF_var_any]; exact lwe) ?_
+  refine evalF_mul_nat cxDefs (F + 1) c1 _ _ 2
+    (∑ i ∈ Finset.range wev, ladderLenN wev nav mv i)
+    (evalF_lit_any cxDefs (F + 1) c1 2) ?_
+  refine evalF_sum_finset (F + 1) c1 "i" (.var "we") _ wev
+    (fun i => ladderLenN wev nav mv i)
+    (by rw [evalF_var_any, lwe]; exact toN_of_natCast _) ?_
+  intro i _
+  exact ladderLen_value_at F _ (.var "we") (.var "na") (.var "m") (.var "i") wev nav mv i
+    (by rw [evalF_var_any]; exact look_under c1 "i" "we" _ _ (by decide) lwe)
+    (by rw [evalF_var_any]; exact look_under c1 "i" "na" _ _ (by decide) lna)
+    (by rw [evalF_var_any]; exact look_under c1 "i" "m" _ _ (by decide) lm)
+    (by rw [evalF_var_any]; exact look_self c1 "i" ((i : ℕ) : ℂ))
+
+/-! ### §21f THE CONTEXT, THE PARSE PIN AND THE COST WITNESS
+
+⚠ `cxCtxTop` binds the FOURTEEN names the program's `resource` line mentions, and — unlike every
+other context in this file — it also binds the two ARRAYS.  `ctxOf` cannot: it builds `arrs := []`,
+which is exactly the all-zero table §20 measured at.  Carrying `tf`/`tbf` is what makes §21h's
+column a statement about the lookup data rather than about one instance of it. -/
+
+noncomputable def cxCtxTop (dim bits cm nn ninv gSep pieceLen lgPiece wExp wMul W
+    numMults numWinMul tSize nA : Nat) (tf tbf : ℕ → ℕ) : Ctx :=
+  { ctxOf cxTopReq dim
+      [ ("bits", bits), ("cm", cm), ("N", nn), ("Ninv", ninv), ("gSep", gSep)
+      , ("pieceLen", pieceLen), ("lgPiece", lgPiece), ("wExp", wExp), ("wMul", wMul)
+      , ("W", W), ("numMults", numMults), ("numWinMul", numWinMul), ("tSize", tSize)
+      , ("nA", nA) ] with
+    arrs := [("T", fun i => ((tf i : ℕ) : ℂ)), ("Tbar", fun i => ((tbf i : ℕ) : ℂ))] }
+
+theorem cxCtxTop_vars (dim bits cm nn ninv gSep pieceLen lgPiece wExp wMul W
+    numMults numWinMul tSize nA : Nat) (tf tbf : ℕ → ℕ) :
+    (cxCtxTop dim bits cm nn ninv gSep pieceLen lgPiece wExp wMul W numMults numWinMul
+        tSize nA tf tbf).vars =
+      [ ("dim", ((dim : ℕ) : ℂ)), ("bits", ((bits : ℕ) : ℂ)), ("cm", ((cm : ℕ) : ℂ))
+      , ("N", ((nn : ℕ) : ℂ)), ("Ninv", ((ninv : ℕ) : ℂ)), ("gSep", ((gSep : ℕ) : ℂ))
+      , ("pieceLen", ((pieceLen : ℕ) : ℂ)), ("lgPiece", ((lgPiece : ℕ) : ℂ))
+      , ("wExp", ((wExp : ℕ) : ℂ)), ("wMul", ((wMul : ℕ) : ℂ)), ("W", ((W : ℕ) : ℂ))
+      , ("numMults", ((numMults : ℕ) : ℂ)), ("numWinMul", ((numWinMul : ℕ) : ℂ))
+      , ("tSize", ((tSize : ℕ) : ℂ)), ("nA", ((nA : ℕ) : ℂ)) ] := rfl
+
+theorem cxCtxTop_T (dim bits cm nn ninv gSep pieceLen lgPiece wExp wMul W
+    numMults numWinMul tSize nA : Nat) (tf tbf : ℕ → ℕ) :
+    (cxCtxTop dim bits cm nn ninv gSep pieceLen lgPiece wExp wMul W numMults numWinMul
+        tSize nA tf tbf).lookupArr "T" = fun i => ((tf i : ℕ) : ℂ) := rfl
+
+theorem cxCtxTop_Tbar (dim bits cm nn ninv gSep pieceLen lgPiece wExp wMul W
+    numMults numWinMul tSize nA : Nat) (tf tbf : ℕ → ℕ) :
+    (cxCtxTop dim bits cm nn ninv gSep pieceLen lgPiece wExp wMul W numMults numWinMul
+        tSize nA tf tbf).lookupArr "Tbar" = fun i => ((tbf i : ℕ) : ℂ) := rfl
+
+/-- ⚠ FIVE keys only — the program block writes no `depth`/`width`/`ops`/`qubits`, so unlike the
+    gadget columns above there are no `True` entries to skip past.  Every key `specCostOK`
+    constrains is constrained here. -/
+theorem cainxu2026_resource_is_the_parse :
+    cxTopReq.resource =
+      [ (ResKey.toffoli,
+          .add (.mul (.lit 2) (.app "toffCosetPrep" [.var "bits"]))
+               (.app "toffLaChain"
+                 [.var "wExp", .var "wMul", .var "bits", .var "gSep", .var "pieceLen",
+                  .var "lgPiece", .var "numMults", .var "numWinMul"]))
+      , (ResKey.t,
+          .add (.mul (.lit 7)
+                 (.add (.mul (.lit 2) (.app "toffCosetPrep" [.var "bits"]))
+                       (.app "toffLaChain"
+                         [.var "wExp", .var "wMul", .var "bits", .var "gSep", .var "pieceLen",
+                          .var "lgPiece", .var "numMults", .var "numWinMul"])))
+               (.sum "m" (.var "numMults")
+                 (.app "tIdealRead" [.var "wExp", .var "nA", .var "m"])))
+      , (ResKey.clifford,
+          .add (.add (.add (.add (.add
+            (.add (.app "cliffCosetPrep"
+                    [.var "bits", .var "cm", .var "N", .var "Ninv", .lit 1])
+                  (.app "cliffCosetPrep"
+                    [.var "bits", .var "cm", .var "N", .var "Ninv", .lit 0]))
+            (.mul (.var "numMults") (.var "wExp")))
+            (.lit 1))
+            (.app "cliffLaChain"
+              [.var "wExp", .var "wMul", .var "W", .var "bits", .var "gSep", .var "pieceLen",
+               .var "numMults", .var "numWinMul", .var "tSize"]))
+            (.sum "m" (.var "numMults")
+              (.app "cliffIdealRead" [.var "wExp", .var "nA", .var "m"])))
+            (.mul (.mul (.lit 2) (.var "numMults")) (.var "wExp")))
+      , (ResKey.rot,
+          .sum "m" (.var "numMults")
+            (.app "rotIdealRead" [.var "wExp", .var "nA", .var "m"]))
+      , (ResKey.meas,
+          .add (.add (.app "measLaChain"
+                       [.var "wExp", .var "wMul", .var "W", .var "numMults", .var "numWinMul"])
+                     (.mul (.var "numMults") (.var "wExp")))
+               (.app "regWidth" [.var "bits", .var "gSep", .var "pieceLen"])) ] := rfl
+
+/-- The Toffoli column, which the `t` column repeats verbatim under a `7·`. -/
+def cxTopToffN (bits gSep pieceLen lgPiece wExp wMul numMults numWinMul : Nat) : Nat :=
+  2 * (2 * (bits * (2 * bits)) + 2 * bits)
+    + toffLaChainN wExp wMul bits gSep pieceLen lgPiece numMults numWinMul
+
+/-- The Clifford cost of one `cosetPrepFromZero` at offset `k`, as §19d's chain reads it. -/
+def cxCosetCliffN (bits cm nn ninv k : Nat) : Nat :=
+  (cm + (mulInPlaceCost bits nn ninv).cliff) + (2 * popCount k bits + 4 * bits)
+
+/-- ★★★★★ **THE WHOLE PROGRAM'S COST VECTOR, AS THE PARSED LINE READS IT.**  Every summand is a
+    §21d/§21e closed form; nothing is a numeral, so this is the line at ARBITRARY parameters. -/
+def cxTopCost (tf tbf : ℕ → ℕ)
+    (bits cm nn ninv gSep pieceLen lgPiece wExp wMul W numMults numWinMul tSize nA : Nat) :
+    Cost :=
+  { toff := cxTopToffN bits gSep pieceLen lgPiece wExp wMul numMults numWinMul
+  , t := 7 * cxTopToffN bits gSep pieceLen lgPiece wExp wMul numMults numWinMul
+           + ∑ m ∈ Finset.range numMults, tIdealReadN wExp nA m
+  , cliff :=
+      (((((cxCosetCliffN bits cm nn ninv 1 + cxCosetCliffN bits cm nn ninv 0)
+            + numMults * wExp) + 1)
+          + cliffLaChainN tf tbf wExp wMul W bits gSep pieceLen numMults numWinMul tSize)
+        + ∑ m ∈ Finset.range numMults, cliffIdealReadN wExp nA m)
+      + 2 * numMults * wExp
+  , rot := ∑ m ∈ Finset.range numMults, rotIdealReadN wExp nA m
+  , meas := (measLaChainN wExp wMul W numMults numWinMul + numMults * wExp)
+              + regWidthN bits gSep pieceLen }
+
+/-! ### §21g ★★★★★★ **THE SPEC HALF — `cainxu2026`'s `resource` LINE HOLDS OF `cxTopCost`**
+
+★★ Stated at an ARBITRARY `Ctx` that binds the fourteen names and the two tables, so it is a fact
+about the LINE, not about one instantiation.  ⚠ The five side conditions are exactly the ℕ-vs-ℂ
+subtraction guards the chain needs — `ninv ≤ 2^bits` (`cliffMulInPlace` computes `2^bits − cstInv`),
+`1 ≤ bits + gSep` (`ceilDiv`), and `ipToff`'s three at the PIECE width.  All five are implied by
+`cainxu2026`'s own `requires` (`0 < cm ∧ … ∧ Ninv < 2^bits ∧ 0 < gSep ∧ 2 < pieceLen ∧
+2^lgPiece ≤ pieceLen < 2·2^lgPiece`), so nothing has been assumed that the artifact does not
+already demand. -/
+
+set_option maxHeartbeats 1000000 in
+theorem cainxu2026_R_count_at (C : Ctx) (tf tbf : ℕ → ℕ)
+    (bits cm nn ninv gSep pieceLen lgPiece wExp wMul W numMults numWinMul tSize nA : Nat)
+    (LT : C.lookupArr "T" = fun i => ((tf i : ℕ) : ℂ))
+    (LTb : C.lookupArr "Tbar" = fun i => ((tbf i : ℕ) : ℂ))
+    (Lbits : C.lookupVar "bits" = ((bits : ℕ) : ℂ))
+    (Lcm : C.lookupVar "cm" = ((cm : ℕ) : ℂ))
+    (LN : C.lookupVar "N" = ((nn : ℕ) : ℂ))
+    (LNinv : C.lookupVar "Ninv" = ((ninv : ℕ) : ℂ))
+    (LgSep : C.lookupVar "gSep" = ((gSep : ℕ) : ℂ))
+    (LpieceLen : C.lookupVar "pieceLen" = ((pieceLen : ℕ) : ℂ))
+    (LlgPiece : C.lookupVar "lgPiece" = ((lgPiece : ℕ) : ℂ))
+    (LwExp : C.lookupVar "wExp" = ((wExp : ℕ) : ℂ))
+    (LwMul : C.lookupVar "wMul" = ((wMul : ℕ) : ℂ))
+    (LW : C.lookupVar "W" = ((W : ℕ) : ℂ))
+    (LnumMults : C.lookupVar "numMults" = ((numMults : ℕ) : ℂ))
+    (LnumWinMul : C.lookupVar "numWinMul" = ((numWinMul : ℕ) : ℂ))
+    (LtSize : C.lookupVar "tSize" = ((tSize : ℕ) : ℂ))
+    (LnA : C.lookupVar "nA" = ((nA : ℕ) : ℂ))
+    (hninv : ninv ≤ 2 ^ bits) (hbs : 1 ≤ bits + gSep) (hpl : 2 < pieceLen)
+    (hlo : 2 ^ lgPiece ≤ pieceLen) (hhi : pieceLen < 2 * 2 ^ lgPiece) :
+    specCostOK cxTopReq cxDefs 64 C
+      (cxTopCost tf tbf bits cm nn ninv gSep pieceLen lgPiece wExp wMul W numMults numWinMul
+        tSize nA) := by
+  intro key val hmem
+  rw [cainxu2026_resource_is_the_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  -- ── the Toffoli column, which the `t` column repeats under a `7·`
+  have htoff : SExpr.evalF cxDefs 64 C
+      (.add (.mul (.lit 2) (.app "toffCosetPrep" [.var "bits"]))
+            (.app "toffLaChain"
+              [.var "wExp", .var "wMul", .var "bits", .var "gSep", .var "pieceLen",
+               .var "lgPiece", .var "numMults", .var "numWinMul"]))
+      = ((cxTopToffN bits gSep pieceLen lgPiece wExp wMul numMults numWinMul : ℕ) : ℂ) := by
+    simp only [cxTopToffN]
+    refine evalF_add_nat cxDefs 64 C _ _ (2 * (2 * (bits * (2 * bits)) + 2 * bits))
+      (toffLaChainN wExp wMul bits gSep pieceLen lgPiece numMults numWinMul) ?_ ?_
+    · refine evalF_mul_nat cxDefs 64 C _ _ 2 (2 * (bits * (2 * bits)) + 2 * bits)
+        (evalF_lit_any cxDefs 64 C 2) ?_
+      rw [show (64 : Nat) = 60 + 4 from rfl]
+      exact toffCosetPrep_value_at 60 C (.var "bits") bits
+        (by rw [evalF_var_any]; exact Lbits)
+    · rw [show (64 : Nat) = 56 + 8 from rfl]
+      exact toffLaChain_value_at 56 C (.var "wExp") (.var "wMul") (.var "bits") (.var "gSep")
+        (.var "pieceLen") (.var "lgPiece") (.var "numMults") (.var "numWinMul")
+        wExp wMul bits gSep pieceLen lgPiece numMults numWinMul
+        (by rw [evalF_var_any]; exact LwExp) (by rw [evalF_var_any]; exact LwMul)
+        (by rw [evalF_var_any]; exact Lbits) (by rw [evalF_var_any]; exact LgSep)
+        (by rw [evalF_var_any]; exact LpieceLen) (by rw [evalF_var_any]; exact LlgPiece)
+        (by rw [evalF_var_any]; exact LnumMults) (by rw [evalF_var_any]; exact LnumWinMul)
+        hbs hpl hlo hhi
+  -- ── the two coset preparations
+  have hcp1 : SExpr.evalF cxDefs 64 C
+      (.app "cliffCosetPrep" [.var "bits", .var "cm", .var "N", .var "Ninv", .lit 1])
+      = ((cxCosetCliffN bits cm nn ninv 1 : ℕ) : ℂ) := by
+    simp only [cxCosetCliffN]
+    rw [show (64 : Nat) = 58 + 6 from rfl]
+    exact cliffCosetPrep_value_at 58 C (.var "bits") (.var "cm") (.var "N") (.var "Ninv")
+      (.lit 1) bits cm nn ninv 1 (by rw [evalF_var_any]; exact Lbits)
+      (by rw [evalF_var_any]; exact Lcm) (by rw [evalF_var_any]; exact LN)
+      (by rw [evalF_var_any]; exact LNinv) (evalF_lit_any cxDefs 63 C 1) hninv
+  have hcp0 : SExpr.evalF cxDefs 64 C
+      (.app "cliffCosetPrep" [.var "bits", .var "cm", .var "N", .var "Ninv", .lit 0])
+      = ((cxCosetCliffN bits cm nn ninv 0 : ℕ) : ℂ) := by
+    simp only [cxCosetCliffN]
+    rw [show (64 : Nat) = 58 + 6 from rfl]
+    exact cliffCosetPrep_value_at 58 C (.var "bits") (.var "cm") (.var "N") (.var "Ninv")
+      (.lit 0) bits cm nn ninv 0 (by rw [evalF_var_any]; exact Lbits)
+      (by rw [evalF_var_any]; exact Lcm) (by rw [evalF_var_any]; exact LN)
+      (by rw [evalF_var_any]; exact LNinv) (evalF_lit_any cxDefs 63 C 0) hninv
+  -- ── the lookup-addition chain
+  have hla : SExpr.evalF cxDefs 64 C
+      (.app "cliffLaChain"
+        [.var "wExp", .var "wMul", .var "W", .var "bits", .var "gSep", .var "pieceLen",
+         .var "numMults", .var "numWinMul", .var "tSize"])
+      = ((cliffLaChainN tf tbf wExp wMul W bits gSep pieceLen numMults numWinMul tSize
+            : ℕ) : ℂ) := by
+    rw [show (64 : Nat) = 58 + 6 from rfl]
+    exact cliffLaChain_value_at 58 C (.var "wExp") (.var "wMul") (.var "W") (.var "bits")
+      (.var "gSep") (.var "pieceLen") (.var "numMults") (.var "numWinMul") (.var "tSize")
+      tf tbf wExp wMul W bits gSep pieceLen numMults numWinMul tSize LT LTb
+      (by rw [evalF_var_any]; exact LwExp) (by rw [evalF_var_any]; exact LwMul)
+      (by rw [evalF_var_any]; exact LW) (by rw [evalF_var_any]; exact Lbits)
+      (by rw [evalF_var_any]; exact LgSep) (by rw [evalF_var_any]; exact LpieceLen)
+      (by rw [evalF_var_any]; exact LnumMults) (by rw [evalF_var_any]; exact LnumWinMul)
+      (by rw [evalF_var_any]; exact LtSize) hbs hpl
+  -- ── the three `Σ m < numMults` read-out columns
+  have hsumT : SExpr.evalF cxDefs 64 C
+      (.sum "m" (.var "numMults") (.app "tIdealRead" [.var "wExp", .var "nA", .var "m"]))
+      = (((∑ m ∈ Finset.range numMults, tIdealReadN wExp nA m : ℕ)) : ℂ) := by
+    refine evalF_sum_finset 64 C "m" (.var "numMults") _ numMults
+      (fun m => tIdealReadN wExp nA m)
+      (by rw [evalF_var_any, LnumMults]; exact toN_of_natCast _) ?_
+    intro m _
+    rw [show (64 : Nat) = 62 + 2 from rfl]
+    exact tIdealRead_value_at 62 _ (.var "wExp") (.var "nA") (.var "m") wExp nA m
+      (by rw [evalF_var_any]; exact look_under C "m" "wExp" _ _ (by decide) LwExp)
+      (by rw [evalF_var_any]; exact look_under C "m" "nA" _ _ (by decide) LnA)
+      (by rw [evalF_var_any]; exact look_self C "m" ((m : ℕ) : ℂ))
+  have hsumRot : SExpr.evalF cxDefs 64 C
+      (.sum "m" (.var "numMults") (.app "rotIdealRead" [.var "wExp", .var "nA", .var "m"]))
+      = (((∑ m ∈ Finset.range numMults, rotIdealReadN wExp nA m : ℕ)) : ℂ) := by
+    refine evalF_sum_finset 64 C "m" (.var "numMults") _ numMults
+      (fun m => rotIdealReadN wExp nA m)
+      (by rw [evalF_var_any, LnumMults]; exact toN_of_natCast _) ?_
+    intro m _
+    rw [show (64 : Nat) = 62 + 2 from rfl]
+    exact rotIdealRead_value_at 62 _ (.var "wExp") (.var "nA") (.var "m") wExp nA m
+      (by rw [evalF_var_any]; exact look_under C "m" "wExp" _ _ (by decide) LwExp)
+      (by rw [evalF_var_any]; exact look_under C "m" "nA" _ _ (by decide) LnA)
+      (by rw [evalF_var_any]; exact look_self C "m" ((m : ℕ) : ℂ))
+  have hsumCl : SExpr.evalF cxDefs 64 C
+      (.sum "m" (.var "numMults") (.app "cliffIdealRead" [.var "wExp", .var "nA", .var "m"]))
+      = (((∑ m ∈ Finset.range numMults, cliffIdealReadN wExp nA m : ℕ)) : ℂ) := by
+    refine evalF_sum_finset 64 C "m" (.var "numMults") _ numMults
+      (fun m => cliffIdealReadN wExp nA m)
+      (by rw [evalF_var_any, LnumMults]; exact toN_of_natCast _) ?_
+    intro m _
+    rw [show (64 : Nat) = 62 + 2 from rfl]
+    exact cliffIdealRead_value_at 62 _ (.var "wExp") (.var "nA") (.var "m") wExp nA m
+      (by rw [evalF_var_any]; exact look_under C "m" "wExp" _ _ (by decide) LwExp)
+      (by rw [evalF_var_any]; exact look_under C "m" "nA" _ _ (by decide) LnA)
+      (by rw [evalF_var_any]; exact look_self C "m" ((m : ℕ) : ℂ))
+  -- ── the measurement column
+  have hmeas : SExpr.evalF cxDefs 64 C
+      (.add (.add (.app "measLaChain"
+                    [.var "wExp", .var "wMul", .var "W", .var "numMults", .var "numWinMul"])
+                  (.mul (.var "numMults") (.var "wExp")))
+            (.app "regWidth" [.var "bits", .var "gSep", .var "pieceLen"]))
+      = (((measLaChainN wExp wMul W numMults numWinMul + numMults * wExp)
+            + regWidthN bits gSep pieceLen : ℕ) : ℂ) := by
+    refine evalF_add_nat cxDefs 64 C _ _
+      (measLaChainN wExp wMul W numMults numWinMul + numMults * wExp)
+      (regWidthN bits gSep pieceLen) ?_ ?_
+    · refine evalF_add_nat cxDefs 64 C _ _ (measLaChainN wExp wMul W numMults numWinMul)
+        (numMults * wExp) ?_
+        (evalF_mul_nat cxDefs 64 C _ _ numMults wExp (by rw [evalF_var_any]; exact LnumMults)
+          (by rw [evalF_var_any]; exact LwExp))
+      rw [show (64 : Nat) = 59 + 5 from rfl]
+      exact measLaChain_value_at 59 C (.var "wExp") (.var "wMul") (.var "W") (.var "numMults")
+        (.var "numWinMul") wExp wMul W numMults numWinMul
+        (by rw [evalF_var_any]; exact LwExp) (by rw [evalF_var_any]; exact LwMul)
+        (by rw [evalF_var_any]; exact LW) (by rw [evalF_var_any]; exact LnumMults)
+        (by rw [evalF_var_any]; exact LnumWinMul)
+    · rw [show (64 : Nat) = 61 + 3 from rfl]
+      exact regWidth_value_at 61 C (.var "bits") (.var "gSep") (.var "pieceLen")
+        bits gSep pieceLen (by rw [evalF_var_any]; exact Lbits)
+        (by rw [evalF_var_any]; exact LgSep) (by rw [evalF_var_any]; exact LpieceLen) hbs
+  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
+  · exact toI_of_natCast_eq htoff
+  · refine toI_of_natCast_eq (m := 7 * cxTopToffN bits gSep pieceLen lgPiece wExp wMul
+      numMults numWinMul + ∑ m ∈ Finset.range numMults, tIdealReadN wExp nA m) ?_
+    exact evalF_add_nat cxDefs 64 C _ _ _ _
+      (evalF_mul_nat cxDefs 64 C _ _ 7 _ (evalF_lit_any cxDefs 64 C 7) htoff) hsumT
+  · refine toI_of_natCast_eq
+      (m := (((((cxCosetCliffN bits cm nn ninv 1 + cxCosetCliffN bits cm nn ninv 0)
+                  + numMults * wExp) + 1)
+              + cliffLaChainN tf tbf wExp wMul W bits gSep pieceLen numMults numWinMul tSize)
+            + ∑ m ∈ Finset.range numMults, cliffIdealReadN wExp nA m)
+            + 2 * numMults * wExp) ?_
+    refine evalF_add_nat cxDefs 64 C _ _ _ (2 * numMults * wExp) ?_
+      (evalF_mul_nat cxDefs 64 C _ _ (2 * numMults) wExp
+        (evalF_mul_nat cxDefs 64 C _ _ 2 numMults (evalF_lit_any cxDefs 64 C 2)
+          (by rw [evalF_var_any]; exact LnumMults))
+        (by rw [evalF_var_any]; exact LwExp))
+    refine evalF_add_nat cxDefs 64 C _ _ _ _ ?_ hsumCl
+    refine evalF_add_nat cxDefs 64 C _ _ _ _ ?_ hla
+    refine evalF_add_nat cxDefs 64 C _ _ _ 1 ?_ (evalF_lit_any cxDefs 64 C 1)
+    refine evalF_add_nat cxDefs 64 C _ _ _ (numMults * wExp) ?_
+      (evalF_mul_nat cxDefs 64 C _ _ numMults wExp (by rw [evalF_var_any]; exact LnumMults)
+        (by rw [evalF_var_any]; exact LwExp))
+    exact evalF_add_nat cxDefs 64 C _ _ _ _ hcp1 hcp0
+  · exact toI_of_natCast_eq hsumRot
+  · exact toI_of_natCast_eq hmeas
+
+/-- The instance at `cxCtxTop` — the context §21h welds at. -/
+theorem cainxu2026_R_count_parsed (dim bits cm nn ninv gSep pieceLen lgPiece wExp wMul W
+    numMults numWinMul tSize nA : Nat) (tf tbf : ℕ → ℕ)
+    (hninv : ninv ≤ 2 ^ bits) (hbs : 1 ≤ bits + gSep) (hpl : 2 < pieceLen)
+    (hlo : 2 ^ lgPiece ≤ pieceLen) (hhi : pieceLen < 2 * 2 ^ lgPiece) :
+    specCostOK cxTopReq cxDefs 64
+      (cxCtxTop dim bits cm nn ninv gSep pieceLen lgPiece wExp wMul W numMults numWinMul
+        tSize nA tf tbf)
+      (cxTopCost tf tbf bits cm nn ninv gSep pieceLen lgPiece wExp wMul W numMults numWinMul
+        tSize nA) :=
+  cainxu2026_R_count_at _ tf tbf bits cm nn ninv gSep pieceLen lgPiece wExp wMul W numMults
+    numWinMul tSize nA (cxCtxTop_T _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _)
+    (cxCtxTop_Tbar _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _)
+    (by simp [Ctx.lookupVar, cxCtxTop_vars]) (by simp [Ctx.lookupVar, cxCtxTop_vars])
+    (by simp [Ctx.lookupVar, cxCtxTop_vars]) (by simp [Ctx.lookupVar, cxCtxTop_vars])
+    (by simp [Ctx.lookupVar, cxCtxTop_vars]) (by simp [Ctx.lookupVar, cxCtxTop_vars])
+    (by simp [Ctx.lookupVar, cxCtxTop_vars]) (by simp [Ctx.lookupVar, cxCtxTop_vars])
+    (by simp [Ctx.lookupVar, cxCtxTop_vars]) (by simp [Ctx.lookupVar, cxCtxTop_vars])
+    (by simp [Ctx.lookupVar, cxCtxTop_vars]) (by simp [Ctx.lookupVar, cxCtxTop_vars])
+    (by simp [Ctx.lookupVar, cxCtxTop_vars]) (by simp [Ctx.lookupVar, cxCtxTop_vars])
+    hninv hbs hpl hlo hhi
+
+/-! ### §21h ★★★★★★ **THE WELD — `cainxu2026`'s COLUMN, AT §20's POINT**
+
+★ `SpecCost.intro` of §20a's `rfl` (the circuit prices) and §21g (the line reads the same five
+numbers).  ⚠⚠ THE `∃` IS LOAD-BEARING and is doing work here: `cainxu2026_program_at_thirty_peels_refuses`
+shows the same subject at 30 peels is `none`, so a `∀`-shaped wrapper would have been satisfied by a
+program that refuses to price. -/
+
+/-- The bridge from §21f's closed forms to the five numerals §20a measured.  ⚠ `decide`, not
+    `rfl`: `binWeight` is `(Nat.digits 2 ·).sum` and the three `Σ`s are `Finset.range` folds. -/
+theorem cxTopCost_at_the_point :
+    cxTopCost (fun _ => 0) (fun _ => 0) 3 2 3 3 4 5 2 1 1 1 1 1 2 1
+      = { t := 910, toff := 130, cliff := 349, rot := 0, meas := 20 } := by decide
+
+set_option maxHeartbeats 4000000 in
+/-- ★★★★★★ **THE `cainxu2026` COLUMN, WELDED.**  The subject is `prog_def cxProgC` — the whole
+    program's own circuit, elaborated against `cxGadgets` — and the obligation is the artifact's own
+    `resource` block, read off disk by `qparmspec_def`.
+
+⚠⚠ AT ONE POINT, AND SAYING SO IS THE POINT.  The 31 gadget columns above are `∀`-quantified in
+their gadget's arguments; this one is not, because `Circ.cost?` only returns a vector once every
+`.call` has been peeled, and peeling them symbolically is §20's fourteen missing pricing lemmas.
+What §21g adds is that the SPEC side is now general — §21e is stated at an arbitrary lookup table —
+so the residue is entirely on the circuit side. -/
+theorem cainxu2026_R_count_parsed_holds :
+    SpecCost cxProgEnv [] (elabAt cxGadgets [] 40 cxProgEnv cxProgC) cxTopReq cxDefs 64
+      (cxCtxTop 4096 3 2 3 3 4 5 2 1 1 1 1 1 2 1 (fun _ => 0) (fun _ => 0)) := by
+  refine Meaning.SpecCost.intro cainxu2026_program_prices_at_forty_peels ?_
+  have h := cainxu2026_R_count_parsed 4096 3 2 3 3 4 5 2 1 1 1 1 1 2 1
+    (fun _ => 0) (fun _ => 0) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num)
+  rwa [cxTopCost_at_the_point] at h
+
+/-! ### §21i ⚠⚠ THE CONTROLS — INCLUDING THE ONE THAT REFUTES THE POINT
+
+★ These are not decoration.  The first two show the column is not vacuous in the lookup DATA; the
+third RETRACTS any reading of §21h as an anti-vacuity certificate. -/
+
+/-- ⚠ THE LOOKUP TABLE IS LOAD-BEARING.  A `T ≡ 1` table adds one Clifford per address per output
+    bit — `2^d · ww` of them — so the QROM column is genuinely a function of the data. -/
+theorem cliffQROM_sees_the_table :
+    cliffQROMN (fun _ => 0) 2 1 0 0 = 21 ∧ cliffQROMN (fun _ => 1) 2 1 0 0 = 25 :=
+  ⟨by decide, by decide⟩
+
+/-- …and it moves the WHOLE-PROGRAM Clifford column: the chain runs two lookup-additions at this
+    point, so a `T ≡ 1` table costs `2 · 4 = 8` Cliffords more.  ⚠ §20 reported `349` at
+    `aenv = []` and warned the reading was DEGENERATE; this is the measurement that says how. -/
+theorem cxTopCost_sees_the_table :
+    (cxTopCost (fun _ => 0) (fun _ => 0) 3 2 3 3 4 5 2 1 1 1 1 1 2 1).cliff = 349
+      ∧ (cxTopCost (fun _ => 1) (fun _ => 0) 3 2 3 3 4 5 2 1 1 1 1 1 2 1).cliff = 357 :=
+  ⟨by decide, by decide⟩
+
+/-- ⚠⚠⚠ **THE POINT §21h WELDS AT DOES NOT SATISFY `cainxu2026`'s OWN `requires`.**  Three
+    conjuncts are FALSE there, and they are stated rather than hidden:
+
+* `numWinMul·wMul ≥ pieceCount(bits, gSep)·pieceLen` — `1 · 1 = 1` but `1 · 5 = 5`;
+* `numWinMul = ceilDiv(pieceCount(bits, gSep)·pieceLen, wMul)` — the line demands `5`, the point
+  supplies `1`;
+* `recSlots = measLaChain(…) + numMults·wExp + regWidth(…)` — the line demands `20`, `cxProgEnv`
+  binds `64`.
+
+`specCostOK` is not conditioned on `requires`, so §21h is a true and non-trivial claim; but it is
+NOT the `*_column_is_satisfiable` certificate the other 31 columns ship, and it must not be read as
+one.  ⚠ Making the point admissible needs `wMul ≥ pieceCount·pieceLen` — at `bits = 3, gSep = 4,
+pieceLen = 5` that is `wMul ≥ 5`, hence a `2^(wExp+wMul) ≥ 64`-address QROM, hence a circuit whose
+FULL elaboration is out of reach of `Circ.cost?`-by-`rfl`.  That is the real obstruction, and it is
+the same one §20 named: the whole-program column wants SYMBOLIC pricing, not a bigger numeral. -/
+theorem cainxu2026_point_violates_its_own_requires :
+    (1 : Nat) * 1 < pieceCountN 3 4 * 5
+      ∧ (1 : Nat) ≠ (pieceCountN 3 4 * 5 + 1 - 1) / 1
+      ∧ (64 : Nat) ≠ (measLaChainN 1 1 1 1 1 + 1 * 1) + regWidthN 3 4 5 :=
+  ⟨by decide, by decide, by decide⟩
+
+/-- ★ …and the three sub-counts that verdict rests on, so the numbers above are not hearsay. -/
+theorem cainxu2026_point_subcounts :
+    pieceCountN 3 4 = 1 ∧ measLaChainN 1 1 1 1 1 = 8 ∧ regWidthN 3 4 5 = 11
+      ∧ cxTopToffN 3 4 5 2 1 1 1 1 = 130 :=
+  ⟨by decide, by decide, by decide, by decide⟩
+
+
 /-! ## §10 ⚠ WHAT REMAINS, AND WHY — THE COLUMN-BY-COLUMN LEDGER
 
-**PROVED (31 of 32):** `qclaInitG`, `qclaInitP`, `hadamards` (§6); `qclaSumOut`, `qclaSumIn`,
+**PROVED (32 of 32) — but the last one AT ONE POINT, see the ⚠ below.**
+
+`qclaInitG`, `qclaInitP`, `hadamards` (§6); `qclaSumOut`, `qclaSumIn`,
 `qclaNotB`, `qclaMask` (§7); `cuccaroMAJ`, `cuccaroUMA`, `qclaFanout` (§9); `cxExpMeasure` (§11);
 `relocAdder` (§12); `cPrepConst`, `cPrepMasked` (§13); `qclaFanoutInv` (§14); `qclaCarry`,
 `qclaCarryInv` (§15); `qclaCompute`, `qclaComputeInv`, `qclaOutOfPlace`, `qclaOutOfPlaceStd`
@@ -6293,7 +7906,26 @@ theorem cainxu2026_program_at_thirty_peels_refuses :
 subject is `elabAt cxGadgets` of the gadget's own CALL at polymorphic fuel, and the obligation is the
 artifact's own `resource` line read off disk by `qparmspec_def`.
 
-**OPEN (1 of 32): the whole-program column `cainxu2026` — see §20, which MEASURES the blocker.**
+**`cainxu2026` (§21) — CLOSED AT ONE POINT.**  `cainxu2026_R_count_parsed_holds` is the weld:
+`Circ.cost? cxProgEnv [] (elabAt cxGadgets [] 40 cxProgEnv cxProgC)` returns a vector and the
+artifact's own five-key `resource` block reads to it.  ⚠⚠ THREE THINGS MUST BE READ WITH IT:
+
+1. **It is NOT `∀`-quantified in the program's parameters.**  The other 31 are, in their gadget's
+   own arguments.  This one is at `bits = 3, cm = 2, N = Ninv = 3, gSep = 4, pieceLen = 5,
+   lgPiece = 2, wExp = wMul = W = numMults = numWinMul = 1, tSize = 2, nA = 1` only, because
+   `Circ.cost?` is `none` until every `.call` is peeled and peeling them SYMBOLICALLY is exactly
+   §20's fourteen missing pricing lemmas.  Those fourteen are still missing.
+2. **The SPEC half IS general** — `cainxu2026_R_count_at` holds at any `Ctx` binding the fourteen
+   names, at ARBITRARY lookup tables `T`/`Tbar`, under five side conditions all implied by the
+   program's own `requires`.  §20's warning that the numbers were taken at a DEGENERATE `aenv = []`
+   is therefore discharged on the spec side and only on the spec side;
+   `cxTopCost_sees_the_table` shows the Clifford column really does move with the data (`349` at
+   `T ≡ 0`, `357` at `T ≡ 1`).
+3. **⚠⚠⚠ THE POINT IS NOT ADMISSIBLE** — `cainxu2026_point_violates_its_own_requires` proves three
+   conjuncts of the program's `requires` FALSE there.  `specCostOK` is not conditioned on
+   `requires`, so §21h is true and non-trivial, but it is NOT an anti-vacuity certificate.  Making
+   the point admissible forces `wMul ≥ 5`, hence a `2^6`-address QROM, hence a circuit out of reach
+   of `rfl`.  ⇒ **The honest verdict is that the whole-program row is REACHED, not FINISHED.**
 
 ★ THE THREE NEW SHAPES, so the next agent knows what is already walked:
 * §11 `cxExpMeasure` — a MEASURING cell (`measure ⨾ cif (CX ⨾ X)`), and the first context bound to
@@ -6564,5 +8196,41 @@ UNPROVED: `specCostOK` reads them as `True`.  `depth` has a checker (`specLayeri
 #print axioms cainxu2026_is_not_a_gadget
 #print axioms cainxu2026_program_prices_at_forty_peels
 #print axioms cainxu2026_program_at_thirty_peels_refuses
+-- §21 — the whole-program column
+#print axioms cainxu2026_resource_is_the_parse
+#print axioms halfLo_value_at
+#print axioms halfHi_value_at
+#print axioms toffPP_value_at
+#print axioms cliffPP_value_at
+#print axioms cliffPPRelease_value_at
+#print axioms measPPRelease_value_at
+#print axioms qromLike_value_at
+#print axioms toffPhaseup_value_at
+#print axioms toffRunwayQ_value_at
+#print axioms cliffRunwayQ_value_at
+#print axioms toffLookupAdd_value_at
+#print axioms toffLaChain_value_at
+#print axioms cliffQROM_value_at
+#print axioms czMasked_value_at
+#print axioms czUnlookup_value_at
+#print axioms cliffUnlookup_value_at
+#print axioms cliffLookupAdd_value_at
+#print axioms cliffLaChain_value_at
+#print axioms measUnlookup_value_at
+#print axioms measLookupAdd_value_at
+#print axioms measLaChain_value_at
+#print axioms regWidth_value_at
+#print axioms ladderLen_value_at
+#print axioms tIdealRead_value_at
+#print axioms rotIdealRead_value_at
+#print axioms cliffIdealRead_value_at
+#print axioms cxTopCost_at_the_point
+#print axioms cainxu2026_R_count_at
+#print axioms cainxu2026_R_count_parsed
+#print axioms cainxu2026_R_count_parsed_holds
+#print axioms cliffQROM_sees_the_table
+#print axioms cxTopCost_sees_the_table
+#print axioms cainxu2026_point_violates_its_own_requires
+#print axioms cainxu2026_point_subcounts
 
 end FormalRV.Audit.CainXu2026.ResourceProof
