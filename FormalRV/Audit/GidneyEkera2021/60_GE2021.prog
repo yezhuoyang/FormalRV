@@ -122,12 +122,6 @@ define cliffCosetPrep(bits, cm, N, Ninv, k) = cm + cliffMulInPlace(bits, N, Ninv
 
 define ladderLen(wExp, nA, m, i) = m*wExp + i - (m*wExp//nA)*nA
 
-define tSemiRead(wExp, nA, m) = Σ i < wExp . min(max(ladderLen(wExp, nA, m, i) - 1, 0), 1)
-
-define rotSemiRead(wExp, nA, m) = Σ i < wExp . max(ladderLen(wExp, nA, m, i) - 2, 0)
-
-define cliffSemiRead(wExp, nA, m) = 3*wExp + (Σ i < wExp . min(ladderLen(wExp, nA, m, i), 1))
-
 define tIdealRead(wExp, nA, m) = 2*(Σ i < wExp . min(ladderLen(wExp, nA, m, i), 1))
 
 define rotIdealRead(wExp, nA, m) = 2*(Σ i < wExp . max(ladderLen(wExp, nA, m, i) - 1, 0))
@@ -197,64 +191,6 @@ spec ge2021Ideal:
               qubits: 2*regWidth(bits, gSep, pieceLen)
                       + numWinMul*zoneStride(wExp, wMul)
                       + 2*bits + 2*numMults*wExp + 2 }
-
-program ge2021Semiclassical[q: dim, c: dim]:
-
-  cosetPrepFromZero(bits, cm, N, Ninv, 1, pBase, accBase, addBase) @ id()
-  cosetPrepFromZero(bits, cm, N, Ninv, 0, wBase, accBase, addBase) @ id()
-
-  X(ctrl)
-
-  gModExpRwLoaded(wExp, wMul, W, bits, gSep, pieceLen, pBase, wBase, addrZone,
-                  expWire, recBase, numMults, numWin, numWinMul,
-                  tSize, ctrl, cb, nA) @ id()
-
-  for 0 ≤ i < ((((bits + gSep - 1)//gSep))*(2*pieceLen + 1)):
-    measure pBase + (numMults%2)*(wBase - pBase) + i ↦ c[i]
-
-spec ge2021Semiclassical:
-  requires  0 < wExp  ∧  0 < numMults  ∧  0 < nA  ∧  nA%wExp = 0
-            ∧  numMults*wExp - nA ≤ nA
-            ∧  0 < cm  ∧  cm ≤ bits  ∧  bits = w*numWin
-            ∧  N%2 = 1  ∧  N < 2^bits  ∧  N*Ninv%2^bits = 1  ∧  Ninv < 2^bits
-            ∧  tSize = 2^W  ∧  0 < numWinMul
-            ∧  numWinMul*wMul ≥ pieceCount(bits, gSep)*pieceLen
-            ∧  numWinMul = ceilDiv(pieceCount(bits, gSep)*pieceLen, wMul)
-            ∧  ge2021Layout(bits, pBase, wBase, accBase, addBase, addrZone, expWire,
-                            recBase, ctrl, gSep, pieceLen, wExp, wMul, numMults, numWinMul)
-  assumes   {{ |0⟩_q[0, dim) }}
-  ensures   {{ |0⟩_q[expWire, expWire + wExp)
-               ⊗ |0⟩_q[addrZone, addrZone + numWinMul*zoneStride(wExp, wMul))
-               ⊗ |0⟩_q[accBase, accBase + bits)
-               ⊗ |0⟩_q[addBase, addBase + bits + 1) }}
-  outcomes  Pr[ c[0, regWidth(bits, gSep, pieceLen)) = 0 ]  <  1
-  resource  { toffoli: 2*toffCosetPrep(bits)
-                       + toffLaChain(wExp, wMul, bits, gSep, pieceLen, numMults, numWinMul),
-              t: 7*(2*toffCosetPrep(bits)
-                    + toffLaChain(wExp, wMul, bits, gSep, pieceLen, numMults, numWinMul))
-                 + (Σ m < numMults . tSemiRead(wExp, nA, m)),
-              clifford: cliffCosetPrep(bits, cm, N, Ninv, 1)
-                        + cliffCosetPrep(bits, cm, N, Ninv, 0)
-                        + 1 + numMults*wExp
-                        + cliffLaChain(wExp, wMul, W, bits, gSep, pieceLen,
-                                       numMults, numWinMul, tSize)
-                        + (Σ m < numMults . cliffSemiRead(wExp, nA, m)),
-              rot: (Σ m < numMults . rotSemiRead(wExp, nA, m)),
-              meas: measLaChain(wExp, wMul, W, numMults, numWinMul)
-                    + numMults*wExp + regWidth(bits, gSep, pieceLen),
-              qubits: 2*regWidth(bits, gSep, pieceLen)
-                      + numWinMul*zoneStride(wExp, wMul)
-                      + 2*bits + wExp + numMults*wExp + 2 }
-
-gadget gModExpRwLoaded[q: dim, c: dim](wExp, wMul, W, bits, gSep, pieceLen, pBase, wBase,
-                                       addrZone, expWire, recBase, numMults, numWin,
-                                       numWinMul, tSize, ctrl, cb, nA):
-  for 0 ≤ m < numMults:
-    gExpWindowPrep(wExp, expWire, recBase, m) @ id()
-    gMultiplicationRwLoaded(wExp, wMul, W, bits, gSep, pieceLen, pBase, wBase,
-                            addrZone, expWire, 0, m, numWin, numWinMul,
-                            tSize, ctrl, cb) @ id()
-    gExpWindowRead(wExp, expWire, recBase, m, nA) @ id()
 
 gadget cosetPrepFromZero[q: max(regBase + bits, max(accBase + bits, addBase + bits + 1))]
                         (bits, cm, N, Ninv, k, regBase, accBase, addBase):
@@ -804,35 +740,3 @@ spec readout:
                 width: regWidth(bits, gSep, pieceLen),
                 ops: regWidth(bits, gSep, pieceLen),
                 qubits: regWidth(bits, gSep, pieceLen) }
-
-gadget gExpWindowPrep[q: expWire + wExp](wExp, expWire, recBase, m):
-  for 0 ≤ i < wExp:
-    H(expWire + i)
-
-gadget gExpWindowRead[q: recBase + (m + 1)*wExp, c: recBase + (m + 1)*wExp]
-                     (wExp, expWire, recBase, m, nA):
-  for 0 ≤ i < wExp:
-    for (m*wExp//nA)*nA ≤ u < m*wExp + i:
-      when c[recBase + u]:
-        Rz(expWire + i, m*wExp + i - u)
-    H(expWire + i)
-    measure expWire + i ↦ c[expWire + i]
-    when c[expWire + i]:
-      CX(expWire + i, recBase + m*wExp + i)
-      X(expWire + i)
-
-spec gExpWindowRead:
-  ∀α .
-    requires  0 < wExp  ∧  0 < nA  ∧  nA%wExp = 0
-              ∧  expWire + wExp ≤ recBase
-              ∧  recBase + (m + 1)*wExp ≤ dim
-              ∧  (∀ i < wExp . ∀ u < m*wExp + i .
-                    (m*wExp//nA)*nA ≤ u  →  u//nA = (m*wExp + i)//nA)
-    assumes   {{ Σ e < 2^wExp . α(e) * |e⟩_q[expWire, expWire + wExp) }}
-    ensures   {{ |0⟩_q[expWire, expWire + wExp) }}
-    outcomes  none
-    resource  { toffoli: 0,
-                t: tSemiRead(wExp, nA, m),
-                clifford: cliffSemiRead(wExp, nA, m),
-                rot: rotSemiRead(wExp, nA, m),
-                meas: wExp }
