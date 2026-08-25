@@ -29,3 +29,19 @@ import FormalRV.Audit.CainXu2026.ShorResourceHeadline
 import FormalRV.Audit.CainXu2026.ToffoliBracket
 import FormalRV.Audit.CainXu2026.ShorCompiledHeadline
 import FormalRV.Audit.CainXu2026.FaithfulSchedule
+
+/-! ## ★★★ THE RESOURCE COLUMNS — WIRED IN, 2026-08-25
+
+⚠⚠ **THESE THREE MODULES HAD ZERO IMPORTERS AND WERE INVISIBLE TO `lake build`.**  Between them
+they carry every proved `resource` column of the three papers, and a regression in any of them
+would NOT have turned the build red — only an explicit module target caught them.  That is the same
+blindness `ppm-spec-layer-is-outside-the-build-graph` records, and it is why a `61 = 63` gadget-count
+pin in `CainXu2026/ProgramProof.lean` "kept compiling" as a REPLAY for hours while the `.prog` had
+grown two gadgets underneath it.
+
+★ A proof nobody builds is a proof nobody has.  Importing them here puts them on the default target.
+⚠ `FormalRV.Audit.CainXu2026.ResourceProof` is deliberately NOT here yet — it is mid-cascade from
+the coset-prep fix (`00143407`) as of 05:26 and is red.  **Add it the moment it is green**; leaving
+it out is a temporary hole in exactly the coverage this section exists to provide. -/
+import FormalRV.Audit.GidneyEkera2021.ResourceProof
+import FormalRV.Audit.Gidney2025.ResourceProof
