@@ -6,17 +6,21 @@
   (`ccMAJ`, `ccUMA`, `ccMAJinv`) — bodies that are a fixed list of primitives, so `Circ.cost?`
   folds to a numeral and the proof is `rfl`.  Every remaining cuccaro gadget is PARAMETRIC: its
   cost is a function of `n`/`bits`/`cst`/`N` and no `rfl` can see it.  This file closes five of
-  them, at ABSTRACT parameters, and records — with the measured numbers — exactly which rule is
-  missing for the other fourteen.
+  them, at ABSTRACT parameters.
 
-  ★★ **NO NEW LOOP INDUCTION IS WRITTEN HERE.**  Three shapes occur in this `.prog` and only two
+  ⚠⚠ **§8 USED TO RECORD THE OTHER FIFTEEN AS BLOCKED ON A MISSING `unrollHead` RULE.  THAT WAS
+  WRONG** — the rule exists, two of the rows were already proved elsewhere, and all fifteen are now
+  discharged in `CorpusArithResourceCuccaroChain.lean`.  §8 is kept, corrected, as the record of
+  how the refusal survived two sessions.
+
+  ★★ **NO NEW LOOP INDUCTION IS WRITTEN HERE.**  Three shapes occur in this `.prog` and all three
   are reachable from the consolidated rail:
 
     | `.prog` syntax             | elaborate    | rule used                                            |
     |----------------------------|--------------|------------------------------------------------------|
     | `for 0 ≤ b < bits:`        | `unrollAsc`  | `Grover.cost_unrollAsc_sum` + `Grover.sum_bitmask`    |
     | `for n > k ≥ 0:`           | `unrollDown` | `ExE.unrollDown_eq_unrollAsc_rev` ⟶ `cost_unrollAsc_const` |
-    | `for 0 ≤ k < n headfirst:` | `unrollHead` | ⚠ **NONE — see §8**                                   |
+    | `for 0 ≤ k < n headfirst:` | `unrollHead` | `CorpusArithResourceSmall.cost_unrollHead_const` (§8) |
 
   ⚠ The DESCENDING loop is handled WITHOUT a descending induction: `ExE_Loops`'s
   `unrollDown_eq_unrollAsc_rev` is a pure list-algebra identity (`unrollDown g n =
@@ -721,36 +725,54 @@ example : Circ.cost? [] [] (elabAt cucG [] 26 []
 example : 2*4 + popcN (2^4 - 5) 4 = 11 := by decide
 
 
-/-! ## §8 ⚠⚠⚠ REFUSALS — WHAT THIS FILE DOES **NOT** PROVE, AND WHY
+/-! ## §8 ✅⚠⚠⚠ THE REFUSAL RECORDED HERE WAS WRONG — ALL FOURTEEN ARE CLOSED
 
-**FOURTEEN of the twenty cuccaro rows are blocked, and ALL FOURTEEN are blocked by ONE hole.**
+**⚠ WHAT THIS SECTION USED TO SAY, AND WHY IT IS KEPT:** *"FOURTEEN of the twenty cuccaro rows are
+blocked, and ALL FOURTEEN are blocked by ONE hole"* — a missing `unrollHead` cost rule, said to be
+reachable only through `FormalRV.QParam.ExI.cost?_unrollHead`, whose module does not compile on
+HEAD.  **Every clause of that is false, and two of the fourteen were ALREADY PROVED on the day it
+was written.**  Measured, not argued (2026-08-25):
 
-★ THE HOLE.  `ccMajChain`'s body is `for 0 ≤ k < n headfirst:`, which `elabAt` compiles to
-`FormalRV.QParam.unrollHead` — the RIGHT-nested fold.  This tree has exactly one `Circ.cost?` rule
-for that shape, `FormalRV.QParam.ExI.cost?_unrollHead` (`FormalRV/QParam/ExI_Adder.lean:530`), and
-it is stated at exactly this gadget's cell (`cellCost = {t := 7, toff := 1, cliff := 2}`) and
-answer (`chainCost n = {t := 7n, toff := n, cliff := 2n}`) — it would close `ccMajChain` in one
-line.  **It cannot be imported: `ExI_Adder`'s dependency `FormalRV/QParam/Ex2_Adder.lean` does not
-compile on HEAD** — `Ex2_Adder.lean:211` fails with *"could not synthesize default value for
-parameter `hr`"* on `elab_call_idM`, which makes `Ex2.elab_adder` `sorryAx`-dependent, fails its
-own `#verify_clean`, and leaves neither module with an olean.  ⚠ This is PRE-EXISTING and not
-caused by this file; `FormalRV/QParam.lean` imports both modules, so it is a live red edge.
+  * `CorpusArithResourceSmall.cost_unrollHead_const` (`:631`) IS the head-first cost rule.  It is
+    derived from `ledger_unrollHead_const` (`:596`) **in that same file**, so it never imports
+    `ExI_Adder` and the red edge is irrelevant to it.  The search that missed it looked for a rule
+    named after `unrollHead` in `QParam/`, not for one stated over `Cost`.
+  * `CorpusArithResourceSmall.ccMajChain_cost` (`:713`) and `ccAdder_cost` (`:736`) are FINISHED
+    cost lemmas for two of the fourteen, at abstract `n`, abstract base and abstract fuel.  They
+    were written so the five `runway.prog` rows could be stated, and nobody told this lane.
+  * ⚠ They are stated over `orwG` — `runway.prog`'s env — and `runway.prog` line 1 is
+    `use ../Cuccaro/cuccaro.prog`.  `use` SPLICES TEXTUALLY, so `elabAt` on the `ccMajChain`
+    subtree is DEFEQ across the two envs and both transport by `rfl` at symbolic width, base and
+    fuel.  The transport is three lines.
+
+**★ ALL FIFTEEN REMAINING ROWS ARE NOW DISCHARGED** in
+`FormalRV/Arithmetic/Corpus/CorpusArithResourceCuccaroChain.lean`, with the six-piece column each
+and a `#print axioms`.  `cuccaro.prog`'s resource column is COMPLETE: 23 gadgets, 23 columns.
+Once `ccMajChain` and `ccAdder` were in hand the other thirteen fell out as `cost_seq`
+compositions — exactly what the dependency table below predicted.
+
+⚠⚠ **THE LESSON, WHICH IS THE REASON THIS SECTION SURVIVES AT ALL: A RECORDED REFUSAL IS A
+HYPOTHESIS.**  This one was inherited, restated and acted on across two sessions without anyone
+grepping for the missing lemma's STATEMENT.  Doing that took under an hour and refuted it.
+
+★★ ONE JUDGEMENT BELOW WAS RIGHT AND STILL STANDS: writing a private `cost_unrollHead` induction
+*here* was rejected on purpose, because it would have been a SECOND RAIL for a fact the tree
+already proves once.  That was correct reasoning from a false premise — the rule existed, and the
+right move was to find it.
 
 ⚠ AND THE DESCENDING TWIN IS ALREADY REDUNDANT.  `ExI.cost?_downFrom` sits next to it, but §2/§3
 above show a descending loop needs no cost rule of its own: `ExE.unrollDown_eq_unrollAsc_rev`
 collapses it onto the ascending rail.  There is no such collapse for `unrollHead`
 (`ExE.forRangeH_elaborates_differently` REFUTES the identification at Layer 1), so the head-first
-shape is the one that genuinely needs a rule.
+shape is the one that genuinely needs a rule — and `CorpusArithResourceSmall` §3 is where that
+rule lives.
 
-★★ WRITING ONE HERE WAS REJECTED ON PURPOSE.  A private `cost_unrollHead` induction in this file
-would type-check and have clean axioms and would be a SECOND RAIL for a fact the tree already
-proves once.  The fix belongs at `Ex2_Adder.lean:211`, not here.
-
-**THE FOURTEEN, and what each is waiting on (all of them transitively `ccMajChain`):**
+**THE FOURTEEN, ALL NOW CLOSED IN `CorpusArithResourceCuccaroChain`.  The dependency table is kept
+because it is what made the cascade finite once `ccMajChain` was in hand:**
 
   | gadget                     | body                                             |
   |----------------------------|--------------------------------------------------|
-  | `ccMajChain`               | `headfirst` loop of `ccMAJ`  ← THE HOLE           |
+  | `ccMajChain`               | `headfirst` loop of `ccMAJ`  ← the supposed hole  |
   | `ccAdder`                  | `ccMajChain ⨾ ccUmaChainRev`                      |
   | `ccAddConst`               | `prep ⨾ ccAdder ⨾ prep`                           |
   | `ccSubConst`               | `ccAddConst` at `2^bits − N`                      |
@@ -782,10 +804,11 @@ against the `.prog`'s own `resource` line:
   | `ccCondSub`             | `(4,5)/(8,170)`      | `(56,8,22)` / `(112,16,40)`  | `4b+2·popc(2^b−N)` ✓ |
   | `ccCtrlCompareConst`    | `(4,5)/(8,170)`      | `(56,8,23)` / `(112,16,41)`  | `4b+1+2·popc` ✓    |
 
-So all fourteen are **DEFERRED, not REFUTED**: the numbers in `cuccaro.prog` are right and the
-statements are the right shape; what is missing is one importable `unrollHead` cost rule.
-⚠ These measurements are `#eval`s, NOT proofs — they are recorded so the next agent does not
-re-derive them, and they are the reason no `.prog` line was touched.
+All fourteen were **DEFERRED, not REFUTED**, and that half of the diagnosis held: the numbers in
+`cuccaro.prog` are right and the statements are the right shape.  ⚠ These measurements were
+`#eval`s, NOT proofs — they are why no `.prog` line was ever touched, and every one of them has
+since been re-derived as a theorem in `CorpusArithResourceCuccaroChain` §19, at a SECOND width and
+with the popcounts deliberately separated.
 
 ★ ONE MORE NON-BLOCKER, RECORDED BECAUSE IT LOOKS LIKE ONE.  Six of the fourteen carry a
 `max(...)` gadget header (`ccCompareConst`, `ccCondAdd`, `ccCondSub`, `ccCtrlCompareConst`,
