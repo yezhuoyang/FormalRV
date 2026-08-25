@@ -247,13 +247,42 @@ column; doing it after means touching every `CZ`-bearing row twice.
   whose `MapExpr.isId` is `false`, so `elabAt` takes `elab_call_placed` (`Elab.lean:296`) — and
   every cost lemma in this tree is stated on the `idM` branch. That is an honest rail gap.
 
-### ✅ OVERTURNED — the files exist
+### ⚠⚠⚠ RE-MEASURED 2026-08-25 — the files exist, but TEN OF THE 26 ARE BLOCKED
 
-* `UnaryLookup/unarylookup.prog` (33 gadgets), `Windowed/windowed.prog` (42),
-  `BabbushQROM/babbushqrom.prog` (30). ⚠⚠ The previous entry read *"NO FILE EXISTS; that cluster
-  died on an API error. ~26 rows, untouched."* **All three exist, parse, and are among
-  `check_arith_progs.py`'s 16.** Every row surveyed AGREES with its declared block. They are
-  ordinary work, not a hole.
+* `UnaryLookup/unarylookup.prog`, `Windowed/windowed.prog`, `BabbushQROM/babbushqrom.prog`.
+  An older entry read *"NO FILE EXISTS"*; the next read *"every row surveyed AGREES with its
+  declared block — ordinary work, not a hole."* **Both are wrong in different directions.**
+
+  ⚠⚠ **A SURVEY IS NOT A PRICING.** None of the three had a `prog_env` anywhere in the tree, so
+  **nothing had ever priced a row of any of them through `Circ.cost?`.** `unarylookup.prog` is
+  bound now (`Corpus/CorpusArithResourceUnaryLookup.lean`); the other two are still unbound.
+
+  ★ The eight reachable UnaryLookup rows DO agree — measured, not surveyed. ⚠ While measuring,
+  two `ulWordCnots` points both returned `cliff = 3`; the row was only trusted after re-measuring
+  at popcounts 0, 1, 3, 4. **Two agreeing points are one point.**
+
+  ⚠⚠⚠ **AND THE CLUSTER IS NOT CHEAP BREADTH — 10 of the 26 are behind the SELF-RECURSION
+  blocker**, which was filed against `Phaseup` (4) and `MeasuredSqrtUnlookup` (3) only:
+
+  | file | reachable | behind self-recursion |
+  |---|---|---|
+  | UnaryLookup (10) | 8 — **4 closed** | `ulGrayWalk` (calls itself), `ulGrayRead` |
+  | Windowed (9) | 6 | the 3 Gray rows, via `ulGrayRead` |
+  | BabbushQROM (7) | 2 (`bqLeafCopy`, `bqLeafCopyRev`) | `bqTree`/`bqTreeRev` call themselves; `bqRead`/`bqReadRev`/`bqLookupAdd` wrap them |
+
+  **SEVENTEEN rows sit behind ONE rule.** That makes the self-recursion cost rule — a gadget whose
+  body is `if d ≠ 0 then … rec(d−1) … rec(d−1)` prices as `(2^d − 1)·cell` — **the highest-leverage
+  item left on this campaign**, ahead of any breadth. ★ Concrete-depth instances price fine today
+  (`ulGrayWalk(1,0,1,0)` measures `toff=2, cliff=3`; `bqTree`'s declared `toffoli: 2^d − 1` is
+  exactly the closed form), so the gap is precisely the parametric step.
+  ⚠ `groundAfter` CANNOT help here and it is worth knowing why: it is substitution-blind, so it
+  cannot see `d` decrease, and it returns `false` for a self-recursive gadget at every numeral fuel.
+
+  **STILL REACHABLE AND UNWRITTEN (12 rows, ordinary work):** `ulAddrFlips`, `ulWordCnots`
+  (bitmask loops — ⚠ `ulAddrFlips` counts ZERO bits, `w − popc(w,v)`, so it needs a complemented
+  `sum_bitmask`), `ulIteration` (`seq` of five calls), `ulMultiIteration` (⚠ a call-cell loop
+  REINDEXED `k ↦ 2^w−1−k`, so the Σ needs `Finset.sum_range_reflect`), the six non-Gray Windowed
+  rows, and BabbushQROM's two leaf rows.
 
 ⚠⚠ **A RECORDED REFUSAL IS A HYPOTHESIS.** Three were overturned on 2026-08-24 and six more on the
 day after. I filed `gidLast`/`gidLastRev` as needing `elab_ite_true` by hand. They do not: at
