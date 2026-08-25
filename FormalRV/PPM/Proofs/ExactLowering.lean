@@ -330,11 +330,16 @@ corpus.  Everything mechanical is absorbed here; what a caller still owes is exa
 consumes a resource wire and needs `ppmSpecSat_of_resourceLocal` with a real junk channel.  Stated
 as a separate driver rather than a special case so that nobody reaches for it on a measuring unit
 and gets a green theorem about the wrong relation. -/
+/-- ⚠★ **`p'` IS THE RESOLVED PROGRAM, NOT NECESSARILY `p`.**  For a call-free artifact
+`hInline` is the identity and `p' = p` unifies silently (rungs 1–4 pass exactly that).  For a
+CALLER, §4h resolves `p` to the callee's substituted body and `p'` is THAT — so the shape and
+channel obligations are discharged about the CALLEE, which is the whole point: the caller cites a
+contract instead of unrolling one. -/
 theorem ppmSpecSat_of_circAgree
     {b : SpecBlock} {de : DefEnv} {F : Nat} {genv : PPMGadgetEnv} {ifuel : Nat} {aenv : ArrEnv}
-    {p : PPMSymN} {src compiled : Circ}
-    (hInline : inlineCalls genv ifuel p = p)
-    (hShape : toCircFresh (.lit 0) (.lit 0) (.lit 0) p = some compiled)
+    {p p' : PPMSymN} {src compiled : Circ}
+    (hInline : inlineCalls genv ifuel p = p')
+    (hShape : toCircFresh (.lit 0) (.lit 0) (.lit 0) p' = some compiled)
     (hAgree : ∀ (dim : Nat) (env : VarEnv), CircAgree aenv dim env 0 compiled src)
     (hW : ∀ post, b.ensures = some post → (Assertion.asWriter post).isSome)
     (hSrc : ∀ (dim : Nat) (env : VarEnv),
@@ -349,6 +354,27 @@ theorem ppmSpecSat_of_circAgree
   show (toCircFreshInlined genv ifuel (.lit 0) (.lit 0) (.lit 0) p).bind _ = _
   rw [toCircFreshInlined, hInline, hShape]
   exact hp
+
+/-! ## §4h ★★★★★★ **A CALL RESOLVES TO ITS CALLEE'S BODY — ONE STEP, NO DEEPER**
+
+★★ OWNER'S POINT, MADE INTO A RULE.  `.prog` and `.qppm` are the same language at the logical
+level — parametric gadgets, `for` loops, calls with `@ map`, `when`/`if`.  So a proof about a
+`.qppm` should follow the SAME structure a `.prog` proof does and should never have to destroy it.
+The congruences above already do that for `seq`, `ite` and `forRange`; this is the missing arm for
+`call`.
+
+★ READ IT AS THE CONTRACT STEP.  A caller rewrites its `.call` to the callee's SUBSTITUTED BODY
+and then cites whatever was proved about that body — `constLoad_row`, say.  It never unrolls the
+callee and never looks inside it.  The remaining `fuel` is the CALLEE's budget, not the caller's.
+
+⚠ `MapExpr.idM` IS `.gen (.var idxVar)`, which is exactly the arm `inlineCalls` resolves; a call
+under a non-identity `@ map` takes the `.embed` arm instead and is NOT covered here. -/
+theorem inlineCalls_call_idM (genv : PPMGadgetEnv) (fuel : Nat) (nm : String)
+    (params : List String) (args : List GExpr) (qBody : PPMSymN)
+    (hg : genv.find? (fun g => g.name == nm) = some ⟨nm, params, qBody⟩) :
+    inlineCalls genv (fuel + 1) (.call nm args MapExpr.idM)
+      = inlineCalls genv fuel (PPMSymN.substE (params.zip args) qBody) := by
+  simp [inlineCalls, hg, MapExpr.idM, idxVar]
 
 /-! ## §5 ⚠ WHAT THIS FILE DOES **NOT** DO
 

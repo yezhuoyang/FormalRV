@@ -568,4 +568,107 @@ theorem cond_qppm_spec_holds (de : DefEnv) (F : Nat) (genv : PPMGadgetEnv) (ifue
     rw [hCs]
     exact cond_correct de F _ dim _ _ hlkN hlkC hdim
 
+
+/-! ## §11 ★★★★★★ **THE CALLER CITES THE CALLEE — NO INLINING IN THE PROOF.**
+
+★★ `94_PauliCall`'s program is one call.  Its proof does NOT look inside `loadConst`: it rewrites
+the call to the callee's SUBSTITUTED BODY (§4h) and then observes that the body is `93_PauliCond`'s
+program, about which everything is already known.  Two rewrites, and the callee is never unrolled.
+
+⚠ THIS IS THE SHAPE THE REAL CORPUS NEEDS.  `70_Gidney2025` has 50 gadgets and 44 loops; a proof
+that inlined would not finish.  A proof that cites contracts is linear in the number of gadgets. -/
+
+open FormalRV.QParamSpec.Corpus.Small in
+/-- The callee's body, named so the rewrite below has something to point at. -/
+def lcBody : PPMSymN :=
+  ((callQppm.gadgets.find? (fun g => g.name == "loadConst")).map (fun g => g.body)).getD .nop
+
+open FormalRV.QParamSpec.Corpus.Small in
+/-- ★★★ **THE CALL, RESOLVED TO THE CALLEE — and the callee IS rung 4's program.** -/
+theorem call_inlines_to_cond (fuel : Nat) :
+    inlineCalls callQppm.gadgets (fuel + 1) callQppm.prog = condQppm.prog := by
+  have hprog : callQppm.prog
+      = PPMSymN.call "loadConst" [GExpr.var "n", GExpr.var "cst"] MapExpr.idM := by decide
+  have hg : callQppm.gadgets.find? (fun g => g.name == "loadConst")
+      = some ⟨"loadConst", ["w", "k"], lcBody⟩ := rfl
+  have hsub : PPMSymN.substE ((["w", "k"]).zip [GExpr.var "n", GExpr.var "cst"]) lcBody
+      = condQppm.prog := by decide
+  rw [hprog, inlineCalls_call_idM callQppm.gadgets fuel "loadConst" ["w", "k"]
+        [GExpr.var "n", GExpr.var "cst"] lcBody hg, hsub, cond_inline_id]
+
+
+theorem call_requires_pin :
+    FormalRV.QParamSpec.Corpus.Small.callProgReq.requires
+      = FormalRV.QParamSpec.QParamSpec.SProp'.and (.cmp .lt (.lit 0) (.var "n"))
+          (FormalRV.QParamSpec.QParamSpec.SProp'.and (.cmp .le (.var "n") (.var "dim"))
+            (.cmp .lt (.var "cst") ((FormalRV.QParamSpec.QParamSpec.SExpr.lit 2).pow (.var "n")))) :=
+  rfl
+
+open FormalRV.QParamSpec.Corpus.Small in
+open FormalRV.QParamSpec.QParamSpec in
+/-- ★★★★★★ **`94_PauliCall.qppm` SATISFIES ITS SPEC — THROUGH A GADGET CALL, WITHOUT INLINING IT.**
+
+★ READ THE PROOF TERM.  `call_inlines_to_cond` resolves the call (§4h) and hands the driver the
+CALLEE's body; `cond_shapes.2` / `cond_channels_agree` / `cond_src_lowers` are rung 4's, reused
+VERBATIM because `hsub` DECIDED that the substituted body is rung 4's program; and the triple is
+`callProg_correct`, which is itself `constLoad_row` — a contract, cited.  At no point does this
+proof unroll `loadConst`, and at no point does it unroll the loop inside it.
+
+⚠ THE FUEL IS `ifuel + 1`, NOT `ifuel`.  `inlineCalls` matches on fuel first, so at fuel `0` the
+call is not resolved at all and the statement would be FALSE.  The `+1` is the caller's one step;
+everything below it is the callee's budget. -/
+theorem call_qppm_spec_holds (F : Nat) (ifuel : Nat) (aenv : ArrEnv) :
+    Obligation.ppmSpecSat callProgReq callDefs F callQppm.gadgets (ifuel + 1) aenv
+      (.lit 0) (.lit 0) (.lit 0) callQppm.prog := by
+  refine ppmSpecSat_of_circAgree (src := condProgC) (compiled := _)
+    (call_inlines_to_cond ifuel) cond_shapes.2
+    (fun dim env => cond_channels_agree (dim := dim) aenv env 0)
+    (fun post hE => ?_) (fun dim env hpre Cs hs => ?_)
+  · rw [cp_ensures] at hE
+    cases hE
+    rfl
+  · have hlkN : (Obligation.ctxOfEnv dim env).lookupVar "n"
+        = (((GExpr.var "n").eval env aenv : ℕ) : ℂ) :=
+      Obligation.ctxOfEnv_lookupVar dim env aenv "n" (by decide)
+    have hlkC : (Obligation.ctxOfEnv dim env).lookupVar "cst"
+        = (((GExpr.var "cst").eval env aenv : ℕ) : ℂ) :=
+      Obligation.ctxOfEnv_lookupVar dim env aenv "cst" (by decide)
+    have hb : SExpr.evalF callDefs F (Obligation.ctxOfEnv dim env)
+        ((SExpr.lit 2).pow (SExpr.var "n"))
+        = ((2 ^ ((GExpr.var "n").eval env aenv) : ℕ) : ℂ) :=
+      valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hlkN)
+    have hpos : 0 < toN (SExpr.evalF callDefs F (Obligation.ctxOfEnv dim env)
+        ((SExpr.lit 2).pow (SExpr.var "n"))) := by
+      rw [valN_toN hb]; exact Nat.two_pow_pos _
+    have hdim : (GExpr.var "n").eval env aenv ≤ dim := by
+      have h1 : SProp'.holds callDefs F
+          ((Obligation.ctxOfEnv dim env).withVar "v" ((0 : ℕ) : ℂ))
+          callProgReq.requires := hpre 0 hpos
+      rw [call_requires_pin] at h1
+      obtain ⟨_, hnd, _⟩ := h1
+      simp only [SProp'.holds, SExpr.evalF, CmpOp.rel,
+                 withVar_lookupVar_ne _ _ _ _ (by decide : ¬ ("v" = "n")),
+                 withVar_lookupVar_ne _ _ _ _ (by decide : ¬ ("v" = "dim")),
+                 hlkN, ctxOfEnv_lookupVar_dim] at hnd
+      simpa [toI_natCast] using hnd
+    have hCs : Cs = (List.range ((GExpr.var "n").eval env aenv)).foldl
+        (fun acc k => Com.useq acc
+          (if Nat.testBit ((GExpr.var "cst").eval env aenv) k
+           then Com.embedU (BaseUCom.X k) else Com.cskip)) Com.cskip := by
+      rw [cond_src_lowers aenv env] at hs
+      exact (Option.some.inj hs).symm
+    rw [hCs]
+    exact callProg_correct F _ dim _ _ hlkN hlkC hdim
+
+/-- ⚠⚠ **THE NEGATIVE CONTROL ON THE RESOLUTION STEP ITSELF.**  `call_inlines_to_cond` would be
+worthless if `inlineCalls` resolved ANY call to rung 4's body.  The adversarial artifact differs
+from the real one only at the call site (§6), and it does NOT resolve to `condQppm.prog` — so the
+equation above is discriminating, not a tautology about `inlineCalls`. -/
+theorem call_control_does_not_resolve_to_cond :
+    inlineCalls callBadQppm.gadgets 1 callBadQppm.prog ≠ condQppm.prog := by decide
+
+#print axioms call_inlines_to_cond
+#print axioms call_qppm_spec_holds
+#print axioms call_control_does_not_resolve_to_cond
+
 end FormalRV.PPM.Proofs.SmallPauli

@@ -694,6 +694,30 @@ theorem callProg_correct (F : Nat) (c : Ctx) (dim N CST : Nat)
     cp_binders cp_assumes cp_ensures
     (fun j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hNc))
     (fun j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hCc)) hdim
+
+theorem cp_requires :
+    callProgReq.requires
+      = SProp'.and (.cmp .lt (.lit 0) (.var "n"))
+          (SProp'.and (.cmp .le (.var "n") (.var "dim"))
+            (.cmp .lt (.var "cst") ((SExpr.lit 2).pow (.var "n")))) := rfl
+
+/-- ⚠⚠ **ANTI-VACUITY FOR RUNG 5 — and it must be witnessed at the CALLER's names.**  The same
+`n = 2, cst = 2` point as rung 4 (bit 0 clear, bit 1 set, so BOTH arms of the callee's conditional
+fire).  Without this, `call_qppm_spec_holds` could be green on an unsatisfiable `requires` and say
+nothing — exactly the pattern `unsatisfiable-hypothesis-passes-every-gate` records. -/
+theorem callProg_pre_is_satisfiable (de : DefEnv) (fuel : Nat) :
+    callProgReq.pre de fuel
+      { vars := ("dim", ((2 : ℕ) : ℂ)) :: [("n", ((2 : ℕ) : ℂ)), ("cst", ((2 : ℕ) : ℂ))] } := by
+  unfold SpecBlock.pre
+  rw [cp_binders]
+  intro jv hjv
+  show SProp'.holds de fuel _ callProgReq.requires
+  rw [cp_requires]
+  simp [SProp'.holds, SExpr.evalF, Ctx.withVar, Ctx.lookupVar, toI, toN]
+  norm_num
+
+#print axioms callProg_pre_is_satisfiable
+
 #print axioms loadConst_correct
 #print axioms callProg_correct
 
