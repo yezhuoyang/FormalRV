@@ -1789,6 +1789,7 @@ import FormalRV.QParamPPM.QuarterRotGeneralAxis
 -- ⚠ `CompilerCorrect` §6 records that `eq_seq` covers `useq` ONLY and that "`forRange` and `cond`
 --   are not corollaries of it"; `ExactLowering.foldl_useq_CEq` is that missing loop induction,
 --   performed over `toBaseCom`'s actual `List.foldl` rather than assumed.
+import FormalRV.PPM.Proofs.ExDJResource
 import FormalRV.PPM.Proofs.ExactLowering
 import FormalRV.PPM.Proofs.TransportDriver
 import FormalRV.PPM.Proofs.MeasBridge
