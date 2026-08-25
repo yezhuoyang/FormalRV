@@ -1078,38 +1078,36 @@ def load (path : String) : IO (Except String Loaded) := do
 def perturb (b : SpecBlock) (k : ResKey) : SpecBlock :=
   { b with resource := b.resource.map (fun p => if p.1 == k then (p.1, .add p.2 (.lit 1)) else p) }
 
-def runNegativeControl (l : Loaded) (o : Opts) (agreeing : List (SpecBlock × BlockReport)) :
-    IO Bool := do
-  IO.println ""
-  IO.println "════ NEGATIVE CONTROL — a checker that cannot FAIL proves nothing ════"
+def runOneNegative (l : Loaded) (o : Opts) (agreeing : List (SpecBlock × BlockReport))
+    (key : ResKey) (keyName : String) : IO Bool := do
   -- pick the first AGREEING block that actually carries the key we intend to move
-  let target := agreeing.find? (fun p => p.1.resource.any (fun r => r.1 == ResKey.clifford))
+  let target := agreeing.find? (fun p => p.1.resource.any (fun r => r.1 == key))
   match target with
   | none =>
-      IO.println "  ✗ no agreeing block carries a `clifford` key — the control CANNOT RUN, and \
+      IO.println s!"  ✗ no agreeing block carries a `{keyName}` key — the control CANNOT RUN, and \
 that is a failure of the control, not a pass"
       return false
   | some (b, _) =>
-      let b' := perturb b .clifford
-      -- ⚠ ANTI-VACUITY ON THE PERTURBATION ITSELF: it must have CHANGED something.
-      -- ⚠ the perturbation must have LANDED: the `clifford` entry must now be an `.add … (.lit 1)`
-      --   node.  "the key exists" is not the same statement and would pass over a no-op edit.
-      let changed := match b'.resource.find? (fun r => r.1 == ResKey.clifford) with
+      let b' := perturb b key
+      -- ⚠ ANTI-VACUITY ON THE PERTURBATION ITSELF: it must have LANDED — the entry must now be an
+      --   `.add … (.lit 1)` node.  "the key exists" is not the same statement and would pass over
+      --   a no-op edit.
+      let changed := match b'.resource.find? (fun r => r.1 == key) with
                      | some (_, .add _ (.lit 1)) => true
                      | _ => false
       if !changed then
-        IO.println "  ✗ THE PERTURBATION DID NOT APPLY — this proves nothing"
+        IO.println s!"  ✗ THE `{keyName}` PERTURBATION DID NOT APPLY — this proves nothing"
         return false
-      IO.println s!"  perturbing `clifford` of `{b.unit}` by +1, IN MEMORY (the corpus is untouched)"
+      IO.println s!"  perturbing `{keyName}` of `{b.unit}` by +1, IN MEMORY (the corpus is untouched)"
       let r' := measureBlock l.file l.de l.arrs b' o
       match r'.verdict with
       | .diverges ks =>
-          if ks == ["clifford"] then do
-            IO.println s!"  ✔ DIVERGES on exactly [clifford] — and on no other key"
-            IO.println (gapLine r'.prim "clifford" r'.points)
+          if ks == [keyName] then do
+            IO.println s!"  ✔ DIVERGES on exactly [{keyName}] — and on no other key"
+            IO.println (gapLine r'.prim keyName r'.points)
             -- and the gap must be exactly −1 at every width (we added 1 to the SPEC side)
             let allMinusOne := r'.points.all (fun pr =>
-              match pr.rows.find? (fun x => x.key == "clifford") with
+              match pr.rows.find? (fun x => x.key == keyName) with
               | some x => match x.spec with | some sv => x.circ - sv == -1 | none => false
               | none => false)
             if allMinusOne then
@@ -1121,12 +1119,26 @@ the perturbed line, not a cached one"
 number it thinks it is"
               return false
           else do
-            IO.println s!"  ✗ fired on {ks} — a +1 on `clifford` must move `clifford` and NOTHING ELSE"
+            IO.println s!"  ✗ fired on {ks} — a +1 on `{keyName}` must move `{keyName}` and \
+NOTHING ELSE"
             return false
       | v => do
           IO.println s!"  ✗ expected DIVERGES, got {verdictTag v} — the comparison is not reading \
 the `resource` line at all"
           return false
+
+/-- ★ TWO KEYS, NOT ONE.  A harness that reported `DIVERGES` on whichever key it happened to look
+    at first would pass a single-key control; running `clifford` and `toffoli` and demanding that
+    each fires ALONE is what makes the per-key claim load-bearing. -/
+def runNegativeControl (l : Loaded) (o : Opts) (agreeing : List (SpecBlock × BlockReport)) :
+    IO Bool := do
+  IO.println ""
+  IO.println "════ NEGATIVE CONTROL — a checker that cannot FAIL proves nothing ════"
+  let a ← runOneNegative l o agreeing .clifford "clifford"
+  let b ← runOneNegative l o agreeing .toffoli "toffoli"
+  IO.println (if a && b then "  ✔✔ both single-key perturbations fired on their OWN key alone"
+              else "  ✗✗ THE NEGATIVE CONTROL FAILED — nothing above it can be trusted")
+  return (a && b)
 
 /-! ## §10 THE POSITIVE CONTROLS — the columns already PROVED AND WELDED
 
