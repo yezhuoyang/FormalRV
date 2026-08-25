@@ -1115,34 +1115,6 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
       | _, _ => .error s!"line {ln}: expected `decode rounds=E c[lo,hi)`"
     | _ => .error s!"line {ln}: expected `decode rounds=E c[lo,hi)`"
   -- ★ `magic`, NOT `syscall magic`: the owner's spelling for this surface.
-  else if l.startsWith "magic " then
-    match ((l.drop 6).toString).splitOn "->" with
-    | [lhs, ancS] =>
-      match wsTop lhs with
-      | [kS, cS] =>
-        let kind : Option MagicKind :=
-          if kS.trim == "|T>" then some .tState
-          else if kS.trim == "|CCZ>" then some .cczState else none
-        let cnt : Option IdxExpr :=
-          if cS.trim.startsWith "x" then parseIdx (cS.trim.drop 1).toString else none
-        match kind, cnt, parseRangeE "anc" ancS with
-        | some kk, some cc, some ar =>
-            if cc == IdxExpr.lit 0 then
-              .error s!"line {ln}: `magic` draws ZERO states — a draw of nothing is not a draw"
-            else
-              -- ★★ §1b.  `-> anc[lo,hi)` used to be CHECKED AND THEN DROPPED — `QECStmt.magic`
-              --    carried a count and no site, so the landing pad survived only as C6.  It rides
-              --    in the node now, and C6 still checks it.
-              .ok (QECProg.stmt (QECStmt.magic kk cc (some ⟨ar.lo, ar.hi⟩)),
-                   noteTabs ln [cc, ar.lo, ar.hi]
-                     { st with obs := st.obs ++ [obRange ln st.binders "anc" ar,
-                                                 obCovered ln st.binders st.live "`magic`" ar] })
-        | _, _, _ => .error s!"line {ln}: expected `magic |T> xE -> anc[lo,hi)`"
-      | _ => .error s!"line {ln}: expected `magic |T> xE -> anc[lo,hi)`"
-    | _ => .error s!"line {ln}: expected `magic |T> xE -> anc[lo,hi)`"
-  -- ★★ `ppmrotQEC` IS A PRODUCTION, NOT A PRIMITIVE.  It desugars to an allocated scope around a
-  --    loop of (draw, merge, extract, decode, split), so magic = merges = extracts = decodes = m
-  --    by construction rather than by a cost axiom.  ⚠ It does NOT generalise to `|CCZ>`.
   else if l.startsWith "ppmrotQEC(" then
     let body := (l.drop 10).toString
     match closeIdx body.toList 0 0 with
@@ -1229,6 +1201,36 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
   --    here either).  ⚠ `QECStmt.request`/`.release` remain KERNEL constructors: the reference
   --    monitor still models grants, and `ResourceKernel.canMerge` still demands one.  What is
   --    refused is a `.qec` FILE containing them.
+  -- ★★ `<count> magic <species> -> anc[lo,hi)`.  Owner, 2026-08-25: the count reads FIRST.
+  --
+  -- ⚠ THE OLD FORM WAS `magic |T> xN -> anc[lo,hi)`, and the `x` was a bare token whose only job
+  --   was to keep the species from running into the number.  It had to be explained twice, which
+  --   is the argument against it: `3 magic |T>` needs no explaining, and it matches the
+  --   `ppmrotQEC … with E magic states` production, which already puts the count first.
+  --
+  -- ⚠⚠ DISPATCH: this arm is now AFTER `ppmrotQEC(`, deliberately.  A `ppmrot` line contains
+  --   ` magic ` too (`with E magic states`), so a test on ` magic ` alone would swallow it — the
+  --   same "dispatch order is the hazard" this section opens with.
+  else if (l.splitOn " magic ").length == 2 && (l.splitOn "->").length == 2 then
+    match l.splitOn "->" with
+    | [lhs, ancS] =>
+      match lhs.splitOn " magic " with
+      | [cS, kS] =>
+        let kind : Option MagicKind :=
+          if kS.trim == "|T>" then some .tState
+          else if kS.trim == "|CCZ>" then some .cczState else none
+        match kind, parseIdx cS.trim, parseRangeE "anc" ancS with
+        | some kk, some cc, some ar =>
+            if cc == IdxExpr.lit 0 then
+              .error s!"line {ln}: `magic` draws ZERO states — a draw of nothing is not a draw"
+            else
+              .ok (QECProg.stmt (QECStmt.magic kk cc (some ⟨ar.lo, ar.hi⟩)),
+                   noteTabs ln [cc, ar.lo, ar.hi]
+                     { st with obs := st.obs ++ [obRange ln st.binders "anc" ar,
+                                                 obCovered ln st.binders st.live "`magic`" ar] })
+        | _, _, _ => .error s!"line {ln}: expected `<count> magic |T> -> anc[lo,hi)`"
+      | _ => .error s!"line {ln}: expected `<count> magic |T> -> anc[lo,hi)`"
+    | _ => .error s!"line {ln}: expected `<count> magic |T> -> anc[lo,hi)`"
   else if l.startsWith "request " || l == "release" then
     .error s!"line {ln}: `{l}` — routing is not expressible in a `.qec` file. A corridor is a floorplan concern; this layer states which logical operators are measured, and the router is the system VM's problem."
   -- ★★ AN **UNSCOPED** `alloc anc[lo,hi)` — allocated, and NOT freed.

@@ -24,7 +24,7 @@ codes:
 program[q: 2*n, c: 48*n, anc: 6*n] (Surface[2*n] P):
   for 0 <= i < n:
     alloc anc[6*i, 6*i+6)
-    magic |T> x1 -> anc[6*i+5, 6*i+6)
+    1 magic |T> -> anc[6*i+5, 6*i+6)
     mergedSurface T = merge Z[P[i][0]] Z[P[n+i][0]] with anc[6*i, 6*i+5)
     extract T[0][0] rounds=3 -> c[48*i, 48*i+48)
     decode  rounds=3         c[48*i, 48*i+48)

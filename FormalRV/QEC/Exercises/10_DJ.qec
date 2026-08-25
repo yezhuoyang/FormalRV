@@ -190,15 +190,15 @@ gadget hLayerCollapsed(n, base, abase, cbase, Surface[6] Q):
 gadget rzLadder(n, q0, j, abase, cbase, Surface[6] Q):
   for 0 <= i < n:
     alloc anc[abase + i*synthAnc[j + 1],abase + i*synthAnc[j + 1] + synthAnc[j + 1])
-    magic |T> x(tSynth[j + 1]) -> anc[abase + i*synthAnc[j + 1],abase + i*synthAnc[j + 1] + synthAnc[j + 1])
+    tSynth[j + 1] magic |T> -> anc[abase + i*synthAnc[j + 1],abase + i*synthAnc[j + 1] + synthAnc[j + 1])
 
 gadget rungCell(base, k, abase, cbase, Surface[6] Q):
   alloc anc[abase,abase + synthAnc[k + 3])
-  magic |T> x(tSynth[k + 3]) -> anc[abase,abase + synthAnc[k + 3])
+  tSynth[k + 3] magic |T> -> anc[abase,abase + synthAnc[k + 3])
   alloc anc[abase + synthAnc[k + 3],abase + synthAnc[k + 3] + synthAnc[k + 3])
-  magic |T> x(tSynth[k + 3]) -> anc[abase + synthAnc[k + 3],abase + synthAnc[k + 3] + synthAnc[k + 3])
+  tSynth[k + 3] magic |T> -> anc[abase + synthAnc[k + 3],abase + synthAnc[k + 3] + synthAnc[k + 3])
   alloc anc[abase + synthAnc[k + 3] + synthAnc[k + 3],abase + synthAnc[k + 3] + synthAnc[k + 3] + synthAnc[k + 3])
-  magic |T> x(tSynth[k + 3]) -> anc[abase + synthAnc[k + 3] + synthAnc[k + 3],abase + synthAnc[k + 3] + synthAnc[k + 3] + synthAnc[k + 3])
+  tSynth[k + 3] magic |T> -> anc[abase + synthAnc[k + 3] + synthAnc[k + 3],abase + synthAnc[k + 3] + synthAnc[k + 3] + synthAnc[k + 3])
 
 gadget MAJ(a, b, cin, abase, cbase, Surface[6] Q):
   alloc anc[abase,abase + 1)
@@ -273,7 +273,7 @@ gadget MAJ(a, b, cin, abase, cbase, Surface[6] Q):
   Z[Q[cin][0]] Z[Q[5][0]] = split T8
   extract Q[5][0] rounds=3 -> c[cbase + 672,cbase + 696)
   decode rounds=3 c[cbase + 672,cbase + 696)
-  magic |T> x1 -> anc[abase + 55,abase + 60)
+  1 magic |T> -> anc[abase + 55,abase + 60)
   alloc anc[abase + 60,abase + 60 + 5)
   merged2 T9 = merge Z[Q[a][0]] Z[Q[5][0]] with anc[abase + 60,abase + 65)
   extract T9[0][0] rounds=3 -> c[cbase + 696,cbase + 744)
@@ -289,7 +289,7 @@ gadget MAJ(a, b, cin, abase, cbase, Surface[6] Q):
   Z[Q[a][0]] Z[Q[5][0]] = split T10
   extract Q[5][0] rounds=3 -> c[cbase + 816,cbase + 840)
   decode rounds=3 c[cbase + 816,cbase + 840)
-  magic |T> x1 -> anc[abase + 66,abase + 71)
+  1 magic |T> -> anc[abase + 66,abase + 71)
   alloc anc[abase + 71,abase + 71 + 5)
   merged2 T11 = merge Z[Q[b][0]] Z[Q[5][0]] with anc[abase + 71,abase + 76)
   extract T11[0][0] rounds=3 -> c[cbase + 840,cbase + 888)
@@ -305,7 +305,7 @@ gadget MAJ(a, b, cin, abase, cbase, Surface[6] Q):
   Z[Q[b][0]] Z[Q[5][0]] = split T12
   extract Q[5][0] rounds=3 -> c[cbase + 960,cbase + 984)
   decode rounds=3 c[cbase + 960,cbase + 984)
-  magic |T> x1 -> anc[abase + 77,abase + 82)
+  1 magic |T> -> anc[abase + 77,abase + 82)
   alloc anc[abase + 82,abase + 82 + 5)
   merged2 T13 = merge Z[Q[cin][0]] Z[Q[5][0]] with anc[abase + 82,abase + 87)
   extract T13[0][0] rounds=3 -> c[cbase + 984,cbase + 1032)
@@ -321,7 +321,7 @@ gadget MAJ(a, b, cin, abase, cbase, Surface[6] Q):
   Z[Q[cin][0]] Z[Q[5][0]] = split T14
   extract Q[5][0] rounds=3 -> c[cbase + 1104,cbase + 1128)
   decode rounds=3 c[cbase + 1104,cbase + 1128)
-  magic |T> x1 -> anc[abase + 88,abase + 93)
+  1 magic |T> -> anc[abase + 88,abase + 93)
   alloc anc[abase + 93,abase + 93 + 8)
   merged3 T15 = merge Z[Q[a][0]] Z[Q[b][0]] Z[Q[5][0]] with anc[abase + 93,abase + 101)
   extract T15[0][0] rounds=3 -> c[cbase + 1128,cbase + 1200)
@@ -345,7 +345,7 @@ gadget MAJ(a, b, cin, abase, cbase, Surface[6] Q):
   Z[Q[a][0]] Z[Q[b][0]] Z[Q[5][0]] = split T17
   extract Q[5][0] rounds=3 -> c[cbase + 1392,cbase + 1416)
   decode rounds=3 c[cbase + 1392,cbase + 1416)
-  magic |T> x1 -> anc[abase + 111,abase + 119)
+  1 magic |T> -> anc[abase + 111,abase + 119)
   alloc anc[abase + 119,abase + 119 + 8)
   merged3 T18 = merge Z[Q[a][0]] Z[Q[cin][0]] Z[Q[5][0]] with anc[abase + 119,abase + 127)
   extract T18[0][0] rounds=3 -> c[cbase + 1416,cbase + 1488)
@@ -369,7 +369,7 @@ gadget MAJ(a, b, cin, abase, cbase, Surface[6] Q):
   Z[Q[a][0]] Z[Q[cin][0]] Z[Q[5][0]] = split T20
   extract Q[5][0] rounds=3 -> c[cbase + 1680,cbase + 1704)
   decode rounds=3 c[cbase + 1680,cbase + 1704)
-  magic |T> x1 -> anc[abase + 137,abase + 145)
+  1 magic |T> -> anc[abase + 137,abase + 145)
   alloc anc[abase + 145,abase + 145 + 8)
   merged3 T21 = merge Z[Q[b][0]] Z[Q[cin][0]] Z[Q[5][0]] with anc[abase + 145,abase + 153)
   extract T21[0][0] rounds=3 -> c[cbase + 1704,cbase + 1776)
@@ -393,7 +393,7 @@ gadget MAJ(a, b, cin, abase, cbase, Surface[6] Q):
   Z[Q[b][0]] Z[Q[cin][0]] Z[Q[5][0]] = split T23
   extract Q[5][0] rounds=3 -> c[cbase + 1968,cbase + 1992)
   decode rounds=3 c[cbase + 1968,cbase + 1992)
-  magic |T> x1 -> anc[abase + 163,abase + 171)
+  1 magic |T> -> anc[abase + 163,abase + 171)
   alloc anc[abase + 171,abase + 171 + 11)
   merged4 T24 = merge Z[Q[a][0]] Z[Q[b][0]] Z[Q[cin][0]] Z[Q[5][0]] with anc[abase + 171,abase + 182)
   extract T24[0][0] rounds=3 -> c[cbase + 1992,cbase + 2088)

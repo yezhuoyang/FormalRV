@@ -360,9 +360,14 @@ def stmtItems (D : QecDecl) : QECStmt → List Item
   | .decode r (some b) => [.leaf ("decode rounds=" ++ r.pretty ++ " " ++ bandOf "c" b)]
   | .decode r none => [.leaf ("decode rounds=" ++ r.pretty)]
   -- ⚠ `-> anc[lo,hi)` IS NOT PRINTED BECAUSE IT IS NOT CARRIED: `.magic` takes a COUNT, no site.
+  -- ★ `<count> magic <species>` — the count reads first (owner), and no `x` token is needed.
+  -- ★ NO BRACKETS ON THE COUNT.  `atomOf` existed to stop the old `x` token running into a
+  --   compound count; with the count FIRST and the keyword `magic` after it, the reader splits on
+  --   ` magic ` and the count is unambiguously everything before it.  `tSynth[j + 1] magic |T>`
+  --   reads; `(tSynth[j + 1]) magic |T>` only looks like it has to.
   | .magic k c (some b) =>
-      [.leaf ("magic " ++ speciesOf k ++ " x" ++ atomOf c ++ " -> " ++ bandOf "anc" b)]
-  | .magic k c none => [.leaf ("magic " ++ speciesOf k ++ " x" ++ atomOf c)]
+      [.leaf (c.pretty ++ " magic " ++ speciesOf k ++ " -> " ++ bandOf "anc" b)]
+  | .magic k c none => [.leaf (c.pretty ++ " magic " ++ speciesOf k)]
 
 /-! ## §6. ★★ THE GUARD, READ BACK OUT OF ITS IVERSON BRACKET.
 
