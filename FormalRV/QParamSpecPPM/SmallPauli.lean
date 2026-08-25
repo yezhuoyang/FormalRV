@@ -36,6 +36,8 @@
 -/
 import FormalRV.QParamSpecPPM.ExactLowering
 import FormalRV.QParamSpecPPM.DJTransport
+-- ★ THE `.prog` TRIPLE, PROVED — so §7's assembly assumes nothing.
+import FormalRV.QParamSpec.Corpus.Small.Proof
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -296,5 +298,94 @@ theorem call_control_differs_only_at_the_call_site :
         = (callBadQppm.gadgets.map (fun g => (g.name, g.body)))
   ∧ callQppm.prog ≠ callBadQppm.prog := by
   constructor <;> decide
+
+/-! ## §7 ★★★★★★ **`90_Pauli.qppm` ⊨ ITS OWN SPEC — THE FILE IS CLOSED.**
+
+Every link is discharged and NONE is assumed:
+
+| link | where |
+|---|---|
+| the artifact IS the compilation of the `.prog` | §2 `pauli_artifact_is_the_compilation` |
+| the compiled channel IS the source channel | §3 `pauli_channels_agree` |
+| the `.prog` triple | `Corpus.Small.Proof.pauli_correct` — **proved, not assumed** |
+| the precondition is satisfiable | `Corpus.Small.pauli_pre_is_satisfiable` |
+| ⇒ the `.qppm` obligation | §7 below |
+
+★ The meta theorem is entitled to ASSUME `hSrc`; here it is supplied by a proof, so the `.qppm`
+obligation rests on nothing. -/
+
+open FormalRV.QParamSpec.Corpus.Small in
+/-- `90_Pauli`'s program contains no `.call`, so inlining is the identity — and `ppmDenote` goes
+through `toCircFreshInlined`, which is `toCircFresh ∘ inlineCalls`.  ⚠ `inlineCalls` matches on
+FUEL first, so this needs a case split rather than `rfl`. -/
+theorem pauli_inline_id (genv : PPMGadgetEnv) (ifuel : Nat) :
+    inlineCalls genv ifuel pauliQppm.prog = pauliQppm.prog := by
+  cases ifuel <;> rfl
+
+open FormalRV.QParamSpec.Corpus.Small in
+open FormalRV.QParamSpec.QParamSpec in
+/-- ★★★★★★ **THE `.qppm` SATISFIES THE SPEC IT SHIPS WITH.** -/
+theorem pauli_qppm_spec_holds (de : DefEnv) (fuel : Nat) (genv : PPMGadgetEnv) (ifuel : Nat)
+    (aenv : ArrEnv) :
+    Obligation.ppmSpecSat pauliReq de fuel genv ifuel aenv (.lit 0) (.lit 0) (.lit 0)
+      pauliQppm.prog := by
+  refine CompilerCorrect.ppmSpecSat_of_resourceLocal (src := pauliProgC) (fun _ => id)
+    (fun dim env => ?_) (fun dim c w => CompilerCorrect.resourceLocal_id _) (fun post hE => ?_)
+    (fun dim e hpre env Cs hs => ?_)
+  · -- (1) both sides lower, and the channels agree — §3, with inlining shown to be the identity
+    obtain ⟨Cp, Cs, hp, hs, hEq⟩ := pauli_channels_agree (dim := dim) aenv env 0
+    refine ⟨Cp, Cs, ?_, hs, hEq⟩
+    show (toCircFreshInlined genv ifuel (.lit 0) (.lit 0) (.lit 0) pauliQppm.prog).bind _ = _
+    rw [toCircFreshInlined, pauli_inline_id]
+    exact hp
+  · -- (3) the `ensures` names a BAND
+    rw [pauli_ensures] at hE
+    cases hE
+    rfl
+  · -- (4) THE SOURCE TRIPLE — proved, not assumed
+    have h0 : 0 < dim := pauli_pre_gives_dim_pos de fuel dim e hpre
+    have hCs : Cs = Com.embedU (BaseUCom.X 0) := by
+      rw [← pauli_shapes.1] at hs
+      exact (Option.some.inj hs).symm
+    rw [hCs]
+    exact pauli_correct de fuel _ dim h0
+
+/-! ## §8 ★★★★★★ **`91_PauliSeq.qppm` ⊨ ITS OWN SPEC — THE SECOND FILE CLOSED.**
+
+★ Identical assembly to §7 with the SEQUENCE arm doing the work, which is the point: the rungs
+differ by one constructor and the closing argument does not change. -/
+
+open FormalRV.QParamSpec.Corpus.Small in
+/-- ⚠ TWO `cases`, NOT ONE.  `inlineCalls`' `.app` arm recurses on both children with the fuel
+already DECREMENTED, so at `ifuel = k+1` the leaves are visited at symbolic `k` and do not reduce
+until `k` is itself split.  `90_Pauli` needed only one split because its program is a single leaf. -/
+theorem seq_inline_id (genv : PPMGadgetEnv) (ifuel : Nat) :
+    inlineCalls genv ifuel seqQppm.prog = seqQppm.prog := by
+  rcases ifuel with _ | _ | j <;> rfl
+
+open FormalRV.QParamSpec.Corpus.Small in
+open FormalRV.QParamSpec.QParamSpec in
+/-- ★★★★★★ **`91_PauliSeq.qppm` SATISFIES THE SPEC IT SHIPS WITH.** -/
+theorem seq_qppm_spec_holds (de : DefEnv) (fuel : Nat) (genv : PPMGadgetEnv) (ifuel : Nat)
+    (aenv : ArrEnv) :
+    Obligation.ppmSpecSat seqReq de fuel genv ifuel aenv (.lit 0) (.lit 0) (.lit 0)
+      seqQppm.prog := by
+  refine CompilerCorrect.ppmSpecSat_of_resourceLocal (src := seqProgC) (fun _ => id)
+    (fun dim env => ?_) (fun dim c w => CompilerCorrect.resourceLocal_id _) (fun post hE => ?_)
+    (fun dim e hpre env Cs hs => ?_)
+  · obtain ⟨Cp, Cs, hp, hs, hEq⟩ := seq_channels_agree (dim := dim) aenv env 0
+    refine ⟨Cp, Cs, ?_, hs, hEq⟩
+    show (toCircFreshInlined genv ifuel (.lit 0) (.lit 0) (.lit 0) seqQppm.prog).bind _ = _
+    rw [toCircFreshInlined, seq_inline_id, seq_shapes.2]
+    exact hp
+  · rw [seq_ensures] at hE
+    cases hE
+    rfl
+  · have h1 : 1 < dim := seq_pre_gives_dim_gt_one de fuel dim e hpre
+    have hCs : Cs = Com.useq (Com.embedU (BaseUCom.X 0)) (Com.embedU (BaseUCom.X 1)) := by
+      rw [seq_shapes.1] at hs
+      exact (Option.some.inj hs).symm
+    rw [hCs]
+    exact seq_correct de fuel _ dim h1
 
 end FormalRV.QParamSpecPPM.SmallPauli

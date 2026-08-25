@@ -252,6 +252,18 @@ theorem seq_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (h1 : 1 < d
           * (f_to_vec dim G)ᴴ := by simp [Matrix.mul_assoc]
     _ = f_to_vec dim G * (f_to_vec dim G)ᴴ := by rw [p1, p0]
 
+/-- ★ `91_PauliSeq` acts on wires 0 and 1, so it needs `1 < dim`; its `requires 1 < n ∧ n ≤ dim`
+supplies it.  ⚠ TWO binders to instantiate here, not one. -/
+theorem seq_pre_gives_dim_gt_one (de : DefEnv) (fuel : Nat) (dim : Nat) (e : List (String × ℂ))
+    (h : seqReq.pre de fuel { vars := ("dim", ((dim : ℕ) : ℂ)) :: e }) : 1 < dim := by
+  unfold SpecBlock.pre at h
+  rw [seq_binders] at h
+  have h0 := h 0 (by simp [toN, toI, SExpr.evalF]) 0 (by simp [toN, toI, SExpr.evalF])
+  simp only [SProp'.holds, SExpr.evalF, Ctx.withVar, Ctx.lookupVar] at h0
+  obtain ⟨hn, hnd⟩ := h0
+  simp [SProp'.holds, SExpr.evalF, Ctx.lookupVar, toI] at hn hnd
+  omega
+
 /-! ## §6 ⚠⚠⚠ THE SATISFIABILITY COMPANIONS — **AN UNSATISFIABLE HYPOTHESIS PASSES EVERY GATE**
 
 `pauli_correct` and `seq_correct` are both of the form *"…for every `dim` and every environment the
