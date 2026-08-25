@@ -245,6 +245,10 @@ import FormalRV.Arithmetic.Corpus.CorpusArithModMult
 -- first lane to spend it (`maModMultConst`, `maModMultInPlace`, `maMultTargetSwap`).
 import FormalRV.QParamSpec.CostCallLoop
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceModMultFold
+-- ★ THE SECOND LANE ON THE CALL-CELL RAIL, and the FIRST Lean binding of `unarylookup.prog` — it
+-- parsed and was "surveyed" for a year, but no `prog_env` for it existed, so nothing had ever
+-- priced a row of it through `Circ.cost?`.
+import FormalRV.Arithmetic.Corpus.CorpusArithResourceUnaryLookup
 import FormalRV.QParamSpec.Corpus.Grover.Proof
 import FormalRV.QParamSpec.MeasAdderGadgets
 -- ★★★★★★ ADDED 2026-08-21.  LOOKUP'S `resource` COLUMN, AS A PARSE.  The lane's `.prog` carried
