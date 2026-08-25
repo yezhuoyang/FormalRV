@@ -575,13 +575,27 @@ theorem gExpAllMeasure_unelaborated_call_refuses_to_price (env : VarEnv) :
         (Circ.call "gExpAllMeasure" [.lit 3, .lit 0, .lit 50, .lit 4, .lit 0] MapExpr.idM))
       = none := rfl
 
-/-! ## §8 ⚠⚠⚠ **THE REFUTATION — `gRunwayAdd` DOES NOT COST WHAT `estimate_costs.py` SAYS**
+/-! ## §8 ⚠⚠⚠ **THE `gRunwayAdd` DEVIATION — AND THE RETRACTION OF HOW IT WAS PREVIOUSLY STATED**
 
-★★ THIS SECTION IS THE RESULT OF THE PASS, NOT ITS RESIDUE.  `60_GE2021.prog` §R now carries the
-PAPER'S OWN ESTIMATOR as the runway adder's `resource` line — `estimate_costs.py:291`'s
-`adder_depth = piece_len*2 - 1`, used at `:301` as the per-piece Toffoli count — replacing the
-`main.tex:593` PROSE value `2n` that the line used to encode.  The proof is then the discriminator,
-and it discriminates.
+⚠⚠⚠ **THIS SECTION USED TO ASSERT A REFUTATION THAT THE ARTIFACT DOES NOT SUPPORT, AND IS
+RETRACTED.**  It read: *"`60_GE2021.prog` §R now carries the PAPER'S OWN ESTIMATOR as the runway
+adder's `resource` line — `estimate_costs.py:291`'s `adder_depth = piece_len*2 - 1` … The parsed
+line now reads `toffRunwayAdd = pieceCount · (2·pieceLen − 1)` = 10"*, and concluded that the two
+halves differ.  **`60_GE2021.prog` has never said that.**  `define toffRelocAdder(n) = 2*n` is
+byte-identical in every commit that has ever contained the file (checked `0de05736`, `cfd8a11d`,
+`f8fc96b8`, `2b611376`, `1b2f78bd`, HEAD), so
+
+    toffRunwayAdd(8, 4, 3) = pieceCount(8, 4) · toffRelocAdder(3) = 2 · 6 = 12
+
+— which is exactly what `gRunwayAdd_circuit_costs_two_pieceLen_per_piece` pins the CIRCUIT at.  The
+two halves AGREE, and §11 below proves the column parametrically.
+
+★★ **AND THE TRIPWIRE THAT WAS SUPPOSED TO CATCH THIS COULD NOT.**  The retracted text said *"if a
+later edit quietly restores `2*pieceLen`, this line breaks"* about
+`gRunwayAdd_resource_toffoli_is_the_parse` — but that theorem pins only the
+`.app "toffRunwayAdd" […]` HEAD, which no edit to the `define` it names can move.  **A PIN ON A CALL
+CANNOT WITNESS ITS CALLEE.**  §11a's `toffRelocAdder_lookup` / `cliffRelocAdder_lookup` are the pins
+that can, and they are `rfl` against `geDefs`.
 
 ## §8a THE MEASUREMENT, ON THE CIRCUIT RAIL
 
@@ -590,11 +604,14 @@ At `bits = 8, gSep = 4, pieceLen = 3, runBase = 0` (so `pieceCount = 2`):
     Circ.cost? [] [] (elabAt geGadgets [] 20 [] (call "gRunwayAdd" [8,4,3,0]))
       = some { t := 84, toff := 12, cliff := 24 }
 
-`12 = pieceCount · 2 · pieceLen`.  The parsed line now reads
-`toffRunwayAdd = pieceCount · (2·pieceLen − 1)` = `2 · 5` = **10**.  The two theorems below pin BOTH
-halves by `rfl`, so the gap is a machine-checked fact and not a claim about a body.
+`12 = pieceCount · 2 · pieceLen`, and the parsed line reads the SAME 12.
 
-## §8b THE ATTRIBUTION LADDER, RUNG BY RUNG
+## §8b ⚠ THE FAITHFULNESS GAP IS STILL REAL — IT IS JUST NOT AN INTERNAL CONTRADICTION
+
+★ WHAT SURVIVES THE RETRACTION IS THE ATTRIBUTION LADDER, WHICH WAS NEVER ABOUT OUR TWO HALVES: it
+is about ours versus the SCRIPT's.  `estimate_costs.py:291` writes `adder_depth = piece_len*2 - 1`
+and `:301` uses it as a per-piece Toffoli count; our adder emits `2·pieceLen`.  **Ours is bigger by
+one per piece.**  The rungs:
 
 * **wrong section?** No — the formula is cited by SCRIPT LINE NUMBER (`estimate_costs.py:291`,
   `:301`), which cannot be renumbered by a published-vs-arXiv difference.
@@ -612,10 +629,24 @@ halves by `rfl`, so the gap is a machine-checked fact and not a claim about a bo
   one fewer.  Excess = `+1 per piece`, i.e. `+pieceCount` per lookup addition, **FLAT in n**.
 
 ★★ **A FLAT GAP IS A DIFFERENT DIAGNOSIS FROM A DRIFTING ONE, WHICH IS WHY BOTH WERE MEASURED.**
-This one is flat: 12 vs 10 here, and `+2` out of 5333 (0.04 %) at the paper's RSA-2048 point.  The
-lookup-addition COUNT gap recorded at `toffLaChain` in the `.prog` is the drifting one (1.0181 at
-`pieceCount = 2`, 1.0540 at `pieceCount = 4`) and has a completely different cause.  A single
-percentage at a single width would have merged them. -/
+This one is flat: `+pieceCount` per runway addition, i.e. `+2` out of `5333` (0.04 %) at the paper's
+RSA-2048 point.  The lookup-addition COUNT gap recorded at `toffLaChain` in the `.prog` is the
+drifting one (1.0181 at `pieceCount = 2`, 1.0540 at `pieceCount = 4`) and has a completely different
+cause.  A single percentage at a single width would have merged them.
+
+## §8c ⚠⚠ WHY THE LINE IS **NOT** REWRITTEN TO `2*pieceLen − 1` IN THIS PASS — SAID, NOT HIDDEN
+
+The `.prog`'s line transcribes OUR circuit, so §11's column proves SELF-CONSISTENCY and carries no
+faithfulness information; that is stated here rather than left for a reader to infer from a green
+build.  Making the line faithful is the one-line edit `toffRelocAdder(n) = 2*n - 1`, and it would:
+
+* make §11's column FALSE (which is the point — it would become a real discriminator); and
+* move FOUR other `define`s that call `toffRelocAdder` — `toffMulAccConst`, `toffCosetPrep`,
+  `toffLookupAdd` and (through it) `toffLaChain` — i.e. a five-column blast radius, three of whose
+  columns are not yet proved and so cannot be re-measured against the change.
+
+A resource pass that silently made that edit would be changing four unproved lines under cover of
+one proved one.  **REPORTED, NOT BODGED.** -/
 
 /-- ★★★ **WHAT THE CIRCUIT COSTS** — the elaboration of the real parse, by the frozen leaf costs. -/
 theorem gRunwayAdd_circuit_costs_two_pieceLen_per_piece :
@@ -890,6 +921,520 @@ theorem readout_unelaborated_call_refuses_to_price (env : VarEnv) :
       (elabAt geGadgets [] 0 env
         (Circ.call "readout" [.lit 11, .lit 4, .lit 3, .lit 0, .lit 40, .lit 2, .lit 0]
           MapExpr.idM))
+      = none := rfl
+
+/-! ## §11 ★★★★★★ `gRunwayAdd` — THE FIRST **COMPOSITE** COLUMN IN THIS FILE
+
+★ FOUR LEVELS OF CALL, AND NOT ONE NEW RULE.  `gRunwayAdd` → `relocAdder` → `relocMajChain` /
+`relocUmaChainRev` → `cuccaroMAJ` / `cuccaroUMA`.  The whole descent is
+`Grover.cost_call_forRange_const` (three times), `Core.Ledger.elab_ite_any` (twice, for the `k = 0`
+head branch), `Grover.cost_seq` (once) and `elab_call_idM` — every one of them already in the tree,
+and every one of them already used in exactly this shape by `Audit/CainXu2026/ResourceProof.lean`
+§12, whose `.prog` carries the SAME five gadget bodies.  ⚠ The bodies were MEASURED equal, not
+assumed: §11b's `*_defines` are `rfl` against `geGadgets`, and had `60_GE2021.prog` drifted from
+`Arithmetic/` by so much as an argument order they would not close.
+
+## ⚠ THE FUEL, MEASURED
+
+`cuccaroMAJ` is `call → seq → seq → leaf`, so `f + 4`.  `elab_ite_any` adds one and
+`cost_call_forRange_const` adds two, so each chain's call is at `f + 7`; `relocAdder` is
+`call → seq → two chains`, so `f + 9`; and `gRunwayAdd`'s own loop adds two more, `f + 11`.
+Nothing here is guessed — each `+` is one `elabAt` peel and the numbers are the ones the CainXu lane
+already paid for.
+
+## ★★ WHAT MAKES THIS COLUMN DIFFERENT FROM §5's FOUR
+
+Every column before this one had a `resource` line built out of `.lit`s and `.var`s.  `gRunwayAdd`'s
+is `.app "toffRunwayAdd" [bits, gSep, pieceLen]`, which unfolds through `pieceCount` to `ceilDiv`,
+i.e. through the SAME integer division §9 opened for `readout` — but now MULTIPLIED by a second
+`.app`.  §11c does the two-level unfold once, parametrically in the callee's name and its
+coefficient, so `toffoli` and `clifford` are two instantiations of one proof rather than two
+proofs. -/
+
+/-! ### §11a THE `define` PINS THE OLD TRIPWIRE COULD NOT PROVIDE
+
+⚠⚠ **THESE ARE THE LINES §8 THOUGHT IT HAD.**  A `resource` entry pins the CALL; these pin the
+CALLEE.  If a later pass makes the line faithful to `estimate_costs.py:291` (`2n − 1`), THESE break
+— and `gRunwayAdd_R_count_parsed` breaks with them, which is what a discriminator is. -/
+
+theorem toffRelocAdder_lookup :
+    geDefs.find? (fun p => p.1 == "toffRelocAdder")
+      = some ("toffRelocAdder",
+              { params := ["n"], body := SExpr.mul (.lit 2) (.var "n") }) := rfl
+
+theorem cliffRelocAdder_lookup :
+    geDefs.find? (fun p => p.1 == "cliffRelocAdder")
+      = some ("cliffRelocAdder",
+              { params := ["n"], body := SExpr.mul (.lit 4) (.var "n") }) := rfl
+
+theorem toffRunwayAdd_lookup :
+    geDefs.find? (fun p => p.1 == "toffRunwayAdd")
+      = some ("toffRunwayAdd",
+              { params := ["bits", "gSep", "pieceLen"],
+                body := SExpr.mul (.app "pieceCount" [.var "bits", .var "gSep"])
+                                  (.app "toffRelocAdder" [.var "pieceLen"]) }) := rfl
+
+theorem cliffRunwayAdd_lookup :
+    geDefs.find? (fun p => p.1 == "cliffRunwayAdd")
+      = some ("cliffRunwayAdd",
+              { params := ["bits", "gSep", "pieceLen"],
+                body := SExpr.mul (.app "pieceCount" [.var "bits", .var "gSep"])
+                                  (.app "cliffRelocAdder" [.var "pieceLen"]) }) := rfl
+
+/-! ### §11b THE `*_defines` PINS — `rfl` AGAINST `geGadgets`
+
+⚠ `@ id()` in the source does NOT parse to `MapExpr.idM`; it parses to `MapExpr.gen (.var "#i")`,
+whose `isId` is `true`.  Writing `MapExpr.idM` here would not close by `rfl`.  Measured. -/
+
+theorem cuccaroMAJ_defines :
+    ∃ d : GadgetDef, GadgetEnv.find geGadgets "cuccaroMAJ" = some d
+      ∧ d.params = ["a", "b", "cin"]
+      ∧ d.body =
+          Circ.seq (Circ.CX (.var "cin") (.var "b"))
+            (Circ.seq (Circ.CX (.var "cin") (.var "a"))
+              (Circ.CCX (.var "a") (.var "b") (.var "cin"))) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+theorem cuccaroUMA_defines :
+    ∃ d : GadgetDef, GadgetEnv.find geGadgets "cuccaroUMA" = some d
+      ∧ d.params = ["a", "b", "cin"]
+      ∧ d.body =
+          Circ.seq (Circ.CCX (.var "a") (.var "b") (.var "cin"))
+            (Circ.seq (Circ.CX (.var "cin") (.var "a"))
+              (Circ.CX (.var "a") (.var "b"))) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+theorem relocMajChain_defines :
+    ∃ d : GadgetDef, GadgetEnv.find geGadgets "relocMajChain" = some d
+      ∧ d.params = ["n", "accBase", "addBase"]
+      ∧ d.body =
+          Circ.forRange "k" (.lit 0) (.var "n")
+            (Circ.ite (GPred.isZero (.var "k"))
+              (Circ.call "cuccaroMAJ"
+                [GExpr.add (.var "addBase") (.var "n"), .var "accBase", .var "addBase"]
+                (MapExpr.gen (.var "#i")))
+              (Circ.call "cuccaroMAJ"
+                [GExpr.sub (GExpr.add (.var "addBase") (.var "k")) (.lit 1),
+                 GExpr.add (.var "accBase") (.var "k"),
+                 GExpr.add (.var "addBase") (.var "k")]
+                (MapExpr.gen (.var "#i")))) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+theorem relocUmaChainRev_defines :
+    ∃ d : GadgetDef, GadgetEnv.find geGadgets "relocUmaChainRev" = some d
+      ∧ d.params = ["n", "accBase", "addBase"]
+      ∧ d.body =
+          Circ.forRange "k" (.lit 0) (.var "n")
+            (Circ.ite (GPred.isZero (GExpr.sub (GExpr.sub (.var "n") (.lit 1)) (.var "k")))
+              (Circ.call "cuccaroUMA"
+                [GExpr.add (.var "addBase") (.var "n"), .var "accBase", .var "addBase"]
+                (MapExpr.gen (.var "#i")))
+              (Circ.call "cuccaroUMA"
+                [GExpr.sub (GExpr.sub (GExpr.add (.var "addBase") (.var "n")) (.lit 2)) (.var "k"),
+                 GExpr.sub (GExpr.sub (GExpr.add (.var "accBase") (.var "n")) (.lit 1)) (.var "k"),
+                 GExpr.sub (GExpr.sub (GExpr.add (.var "addBase") (.var "n")) (.lit 1)) (.var "k")]
+                (MapExpr.gen (.var "#i")))) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+theorem relocAdder_defines :
+    ∃ d : GadgetDef, GadgetEnv.find geGadgets "relocAdder" = some d
+      ∧ d.params = ["n", "accBase", "addBase"]
+      ∧ d.body =
+          Circ.seq
+            (Circ.call "relocMajChain" [.var "n", .var "accBase", .var "addBase"]
+              (MapExpr.gen (.var "#i")))
+            (Circ.call "relocUmaChainRev" [.var "n", .var "accBase", .var "addBase"]
+              (MapExpr.gen (.var "#i"))) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+/-- ⚠ THE LOOP BOUND IS THE `ceilDiv` SPELLED OUT INLINE — `(bits + gSep − 1)//gSep` as a `GExpr`,
+NOT a call to the `define`.  A `define` in a gadget BODY is refused outright by the parser (§9.3 of
+the `.prog`), so the circuit divides in ℕ where the `resource` line divides through `Int.fdiv` in ℂ.
+That is the same two-rail division §9 opened for `readout`, and §11e is where the two meet. -/
+theorem gRunwayAdd_defines :
+    ∃ d : GadgetDef, GadgetEnv.find geGadgets "gRunwayAdd" = some d
+      ∧ d.params = ["bits", "gSep", "pieceLen", "runBase"]
+      ∧ d.body =
+          Circ.forRange "p" (.lit 0)
+            (GExpr.div (GExpr.sub (GExpr.add (.var "bits") (.var "gSep")) (.lit 1)) (.var "gSep"))
+            (Circ.call "relocAdder"
+              [.var "pieceLen",
+               GExpr.add (.var "runBase") (GExpr.mul (.var "p") (.var "pieceLen")),
+               GExpr.add
+                 (GExpr.add (.var "runBase")
+                   (GExpr.mul
+                     (GExpr.div (GExpr.sub (GExpr.add (.var "bits") (.var "gSep")) (.lit 1))
+                                (.var "gSep"))
+                     (.var "pieceLen")))
+                 (GExpr.mul (.var "p") (GExpr.add (.var "pieceLen") (.lit 1)))]
+              (MapExpr.gen (.var "#i"))) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+/-! ### §11c THE COST WITNESSES — read off the FROZEN leaf costs
+
+`xCtrlCost 1 = some { cliff := 1 }` (a `CX`) and `Circ.costN? 0 … (.CCX _ _ _) = some { t := 7,
+toff := 1 }`, so a Cuccaro block (`CX ; CX ; CCX`) is `{ t := 7, toff := 1, cliff := 2 }` and an
+adder is `2n` of them. -/
+
+def majCost : Cost := { t := 7, toff := 1, cliff := 2 }
+def umaCost : Cost := { t := 7, toff := 1, cliff := 2 }
+def majChainCost (n : Nat) : Cost := { t := 7 * n, toff := n, cliff := 2 * n }
+def umaChainCost (n : Nat) : Cost := { t := 7 * n, toff := n, cliff := 2 * n }
+def relocAdderCost (n : Nat) : Cost := { t := 14 * n, toff := 2 * n, cliff := 4 * n }
+
+/-- ⚠ Stated as `pc * (14 * pl)` rather than `14 * (pc * pl)` ON PURPOSE: it is literally what
+`cost_call_forRange_const` returns (`nv * c.t`), so §11d's last step is `rfl`-shaped rather than a
+nonlinear `omega` that would not go through. -/
+def runwayAddCost (pc pl : Nat) : Cost :=
+  { t := pc * (14 * pl), toff := pc * (2 * pl), cliff := pc * (4 * pl) }
+
+/-! ### §11d THE PRICING LEMMAS — on the ELABORATED CALL, four levels down -/
+
+theorem cuccaroMAJ_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    (aE bE cinE : GExpr) (m : MapExpr) (hm : m.isId = true) :
+    (elabAt geGadgets aenv (f + 4) eenv
+        (Circ.call "cuccaroMAJ" [aE, bE, cinE] m)).costN? 0 lenv aenv
+      = some majCost := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := cuccaroMAJ_defines
+  show (elabAt geGadgets aenv (f + 3 + 1) eenv
+    (Circ.call "cuccaroMAJ" [aE, bE, cinE] m)).costN? 0 lenv aenv = _
+  rw [FormalRV.QParam.elab_call_idM geGadgets aenv (f + 3) eenv hfind [aE, bE, cinE] hm,
+      hparams, hbody]
+  rfl
+
+theorem cuccaroUMA_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    (aE bE cinE : GExpr) (m : MapExpr) (hm : m.isId = true) :
+    (elabAt geGadgets aenv (f + 4) eenv
+        (Circ.call "cuccaroUMA" [aE, bE, cinE] m)).costN? 0 lenv aenv
+      = some umaCost := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := cuccaroUMA_defines
+  show (elabAt geGadgets aenv (f + 3 + 1) eenv
+    (Circ.call "cuccaroUMA" [aE, bE, cinE] m)).costN? 0 lenv aenv = _
+  rw [FormalRV.QParam.elab_call_idM geGadgets aenv (f + 3) eenv hfind [aE, bE, cinE] hm,
+      hparams, hbody]
+  rfl
+
+/-- ★★ THE `ite` IS WHERE `elab_ite_any` EARNS ITS KEEP.  The head trip (`k = 0`) calls
+`cuccaroMAJ` on `(addBase + n, accBase, addBase)` and the rest on `(addBase + k − 1, …)` — DIFFERENT
+circuits, so `fun k => rfl` cannot close the cell.  They cost the same, which is exactly the
+hypothesis `elab_ite_any` asks for. -/
+theorem relocMajChain_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    (nE accE addE : GExpr) (m : MapExpr) (hm : m.isId = true) (nv : Nat)
+    (hnE : nE.eval eenv aenv = nv) :
+    (elabAt geGadgets aenv (f + 7) eenv
+        (Circ.call "relocMajChain" [nE, accE, addE] m)).costN? 0 lenv aenv
+      = some (majChainCost nv) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := relocMajChain_defines
+  have hsub : d.body.substE (d.params.zip
+      ([nE, accE, addE].map (fun e => GExpr.lit (e.eval eenv aenv))))
+      = Circ.forRange "k" (.lit 0) (.lit (nE.eval eenv aenv))
+          (Circ.ite (GPred.isZero (.var "k"))
+            (Circ.call "cuccaroMAJ"
+              [GExpr.add (.lit (addE.eval eenv aenv)) (.lit (nE.eval eenv aenv)),
+               .lit (accE.eval eenv aenv), .lit (addE.eval eenv aenv)]
+              (MapExpr.gen (.var "#i")))
+            (Circ.call "cuccaroMAJ"
+              [GExpr.sub (GExpr.add (.lit (addE.eval eenv aenv)) (.var "k")) (.lit 1),
+               GExpr.add (.lit (accE.eval eenv aenv)) (.var "k"),
+               GExpr.add (.lit (addE.eval eenv aenv)) (.var "k")]
+              (MapExpr.gen (.var "#i")))) := by
+    rw [hparams, hbody]; rfl
+  show (elabAt geGadgets aenv (f + 5 + 2) eenv
+    (Circ.call "relocMajChain" [nE, accE, addE] m)).costN? 0 lenv aenv = _
+  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_call_forRange_const
+    (genv := geGadgets) (aenv := aenv) eenv lenv (f + 5) hfind
+    [nE, accE, addE] hm rfl hsub majCost nv (by simpa using hnE)
+    (fun k =>
+      FormalRV.QParamSpec.Core.Ledger.elab_ite_any
+        (Q := fun c => c.costN? 0 lenv aenv = some majCost)
+        geGadgets aenv (f + 4) _ _ _ _
+        (cuccaroMAJ_elab_cost _ lenv f _ _ _ (MapExpr.gen (.var "#i")) rfl)
+        (cuccaroMAJ_elab_cost _ lenv f _ _ _ (MapExpr.gen (.var "#i")) rfl))) ?_
+  simp only [Option.some_inj, majChainCost, majCost, Cost.mk.injEq]
+  and_intros <;> omega
+
+theorem relocUmaChainRev_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    (nE accE addE : GExpr) (m : MapExpr) (hm : m.isId = true) (nv : Nat)
+    (hnE : nE.eval eenv aenv = nv) :
+    (elabAt geGadgets aenv (f + 7) eenv
+        (Circ.call "relocUmaChainRev" [nE, accE, addE] m)).costN? 0 lenv aenv
+      = some (umaChainCost nv) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := relocUmaChainRev_defines
+  have hsub : d.body.substE (d.params.zip
+      ([nE, accE, addE].map (fun e => GExpr.lit (e.eval eenv aenv))))
+      = Circ.forRange "k" (.lit 0) (.lit (nE.eval eenv aenv))
+          (Circ.ite (GPred.isZero
+              (GExpr.sub (GExpr.sub (.lit (nE.eval eenv aenv)) (.lit 1)) (.var "k")))
+            (Circ.call "cuccaroUMA"
+              [GExpr.add (.lit (addE.eval eenv aenv)) (.lit (nE.eval eenv aenv)),
+               .lit (accE.eval eenv aenv), .lit (addE.eval eenv aenv)]
+              (MapExpr.gen (.var "#i")))
+            (Circ.call "cuccaroUMA"
+              [GExpr.sub (GExpr.sub (GExpr.add (.lit (addE.eval eenv aenv))
+                  (.lit (nE.eval eenv aenv))) (.lit 2)) (.var "k"),
+               GExpr.sub (GExpr.sub (GExpr.add (.lit (accE.eval eenv aenv))
+                  (.lit (nE.eval eenv aenv))) (.lit 1)) (.var "k"),
+               GExpr.sub (GExpr.sub (GExpr.add (.lit (addE.eval eenv aenv))
+                  (.lit (nE.eval eenv aenv))) (.lit 1)) (.var "k")]
+              (MapExpr.gen (.var "#i")))) := by
+    rw [hparams, hbody]; rfl
+  show (elabAt geGadgets aenv (f + 5 + 2) eenv
+    (Circ.call "relocUmaChainRev" [nE, accE, addE] m)).costN? 0 lenv aenv = _
+  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_call_forRange_const
+    (genv := geGadgets) (aenv := aenv) eenv lenv (f + 5) hfind
+    [nE, accE, addE] hm rfl hsub umaCost nv (by simpa using hnE)
+    (fun k =>
+      FormalRV.QParamSpec.Core.Ledger.elab_ite_any
+        (Q := fun c => c.costN? 0 lenv aenv = some umaCost)
+        geGadgets aenv (f + 4) _ _ _ _
+        (cuccaroUMA_elab_cost _ lenv f _ _ _ (MapExpr.gen (.var "#i")) rfl)
+        (cuccaroUMA_elab_cost _ lenv f _ _ _ (MapExpr.gen (.var "#i")) rfl))) ?_
+  simp only [Option.some_inj, umaChainCost, umaCost, Cost.mk.injEq]
+  and_intros <;> omega
+
+/-- ⚠ `Cost.add` does NOT unfold in `simp only` — `Grover.cost_add_eq` is the tree's lemma for it,
+and `rot`/`meas` come out as `0 = 0`, which `omega` REFUSES; hence the `first | trivial | omega`. -/
+theorem relocAdder_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    (nE accE addE : GExpr) (m : MapExpr) (hm : m.isId = true) (nv : Nat)
+    (hnE : nE.eval eenv aenv = nv) :
+    (elabAt geGadgets aenv (f + 9) eenv
+        (Circ.call "relocAdder" [nE, accE, addE] m)).costN? 0 lenv aenv
+      = some (relocAdderCost nv) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := relocAdder_defines
+  have hsub : d.body.substE (d.params.zip
+      ([nE, accE, addE].map (fun e => GExpr.lit (e.eval eenv aenv))))
+      = Circ.seq
+          (Circ.call "relocMajChain"
+            [.lit (nE.eval eenv aenv), .lit (accE.eval eenv aenv), .lit (addE.eval eenv aenv)]
+            (MapExpr.gen (.var "#i")))
+          (Circ.call "relocUmaChainRev"
+            [.lit (nE.eval eenv aenv), .lit (accE.eval eenv aenv), .lit (addE.eval eenv aenv)]
+            (MapExpr.gen (.var "#i"))) := by
+    rw [hparams, hbody]; rfl
+  show (elabAt geGadgets aenv (f + 8 + 1) eenv
+    (Circ.call "relocAdder" [nE, accE, addE] m)).costN? 0 lenv aenv = _
+  rw [FormalRV.QParam.elab_call_idM geGadgets aenv (f + 8) eenv hfind [nE, accE, addE] hm, hsub,
+      show f + 8 = f + 7 + 1 from rfl, FormalRV.QParam.elab_seq]
+  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq
+    (relocMajChain_elab_cost eenv lenv f _ _ _ (MapExpr.gen (.var "#i")) rfl nv
+      (by simpa using hnE))
+    (relocUmaChainRev_elab_cost eenv lenv f _ _ _ (MapExpr.gen (.var "#i")) rfl nv
+      (by simpa using hnE))) ?_
+  simp only [Option.some_inj, relocAdderCost, majChainCost, umaChainCost,
+    FormalRV.QParamSpec.Grover.cost_add_eq, Cost.mk.injEq]
+  and_intros <;> first | trivial | omega
+
+/-- ★★★★ **`gRunwayAdd`'s ELABORATED CALL COSTS `pieceCount · relocAdder(pieceLen)`.**
+
+⚠ THE TRIP COUNT IS THE CIRCUIT'S OWN ℕ DIVISION.  `hn` is `(b + g − 1)/g − 0 = pc`, discharged by
+the caller with the value it means; nothing here assumes `g ∣ b` or `0 < g`. -/
+theorem gRunwayAdd_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    (bitsE gSepE pieceLenE runBaseE : GExpr) (m : MapExpr) (hm : m.isId = true)
+    (pc pl : Nat)
+    (hpc : (bitsE.eval eenv aenv + gSepE.eval eenv aenv - 1) / gSepE.eval eenv aenv = pc)
+    (hpl : pieceLenE.eval eenv aenv = pl) :
+    (elabAt geGadgets aenv (f + 11) eenv
+        (Circ.call "gRunwayAdd" [bitsE, gSepE, pieceLenE, runBaseE] m)).costN? 0 lenv aenv
+      = some (runwayAddCost pc pl) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := gRunwayAdd_defines
+  have hsub : d.body.substE (d.params.zip
+      ([bitsE, gSepE, pieceLenE, runBaseE].map (fun e => GExpr.lit (e.eval eenv aenv))))
+      = Circ.forRange "p" (.lit 0)
+          (GExpr.div (GExpr.sub (GExpr.add (.lit (bitsE.eval eenv aenv))
+                                           (.lit (gSepE.eval eenv aenv))) (.lit 1))
+                     (.lit (gSepE.eval eenv aenv)))
+          (Circ.call "relocAdder"
+            [.lit (pieceLenE.eval eenv aenv),
+             GExpr.add (.lit (runBaseE.eval eenv aenv))
+               (GExpr.mul (.var "p") (.lit (pieceLenE.eval eenv aenv))),
+             GExpr.add
+               (GExpr.add (.lit (runBaseE.eval eenv aenv))
+                 (GExpr.mul
+                   (GExpr.div (GExpr.sub (GExpr.add (.lit (bitsE.eval eenv aenv))
+                                                    (.lit (gSepE.eval eenv aenv))) (.lit 1))
+                              (.lit (gSepE.eval eenv aenv)))
+                   (.lit (pieceLenE.eval eenv aenv))))
+               (GExpr.mul (.var "p")
+                 (GExpr.add (.lit (pieceLenE.eval eenv aenv)) (.lit 1)))]
+            (MapExpr.gen (.var "#i"))) := by
+    rw [hparams, hbody]; rfl
+  show (elabAt geGadgets aenv (f + 9 + 2) eenv
+    (Circ.call "gRunwayAdd" [bitsE, gSepE, pieceLenE, runBaseE] m)).costN? 0 lenv aenv = _
+  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_call_forRange_const
+    (genv := geGadgets) (aenv := aenv) eenv lenv (f + 9) hfind
+    [bitsE, gSepE, pieceLenE, runBaseE] hm rfl hsub (relocAdderCost pl) pc
+    (by simpa using hpc)
+    (fun k =>
+      relocAdder_elab_cost _ lenv f _ _ _ (MapExpr.gen (.var "#i")) rfl pl (by simpa using hpl)))
+    ?_
+  -- ★ `runwayAddCost` is SPELLED as `pc * (14 * pl)` precisely so this closes structurally; had it
+  --   been written `14 * (pc * pl)` the goal would be a NONLINEAR ℕ identity and `omega` refuses
+  --   those.  `simp only` leaves nothing, which is the check that the spelling is the right one.
+  simp only [Option.some_inj, runwayAddCost, relocAdderCost, Cost.mk.injEq]
+  and_intros <;> trivial
+
+/-! ### §11e THE SPEC HALF — a `.app` INSIDE a `.app`, over the division bridge
+
+★★ ONE PROOF, TWO KEYS.  `toffRunwayAdd` and `cliffRunwayAdd` have the SAME body up to the name of
+the inner `define` and its coefficient, so the value lemma is parametric in both and the `toffoli`
+and `clifford` entries are two instantiations.  Writing it twice would have been two chances to get
+the fuel bookkeeping wrong. -/
+
+/-- The `.app` arm at a ONE-parameter `define`.  ⚠ `conv_lhs`: a bare `rw` matches the RIGHT-hand
+side first (`Corpus/Rail.lean` §3, trap 3). -/
+theorem evalF_app1_unfold (nm p1 : String) (bd : SExpr)
+    (hlk : geDefs.find? (fun q => q.1 == nm) = some (nm, { params := [p1], body := bd }))
+    (F : Nat) (c : Ctx) (A : SExpr) :
+    SExpr.evalF geDefs (F + 1) c (SExpr.app nm [A])
+      = SExpr.evalF geDefs F
+          { c with vars := (p1, SExpr.evalF geDefs F c A) :: c.vars } bd := by
+  conv_lhs => rw [SExpr.evalF]
+  rw [hlk]; rfl
+
+/-- ★★★★★ **`nm(bits, gSep, pieceLen)` READS AS `⌈bits/gSep⌉ · (coef · pieceLen)`** for the two
+`define`s of that shape.
+
+⚠ `hbg : 1 ≤ b + g` IS LOAD-BEARING, exactly as in §9b: `ceilDiv`'s body subtracts `1` and the
+evaluator subtracts in ℂ, so the ℕ subtraction has to be exact.  `gRunwayAdd`'s own `requires`
+asserts `0 < gSep ∧ 0 < bits`, which is strictly stronger, so this is the precondition being
+CARRIED and not a new assumption. -/
+theorem runwayAdd_value (dim b g p : Nat) (hbg : 1 ≤ b + g) (nm rn : String) (coef : Nat)
+    (hlk : geDefs.find? (fun q => q.1 == nm)
+      = some (nm, { params := ["bits", "gSep", "pieceLen"],
+                    body := SExpr.mul (.app "pieceCount" [.var "bits", .var "gSep"])
+                                      (.app rn [.var "pieceLen"]) }))
+    (hrn : geDefs.find? (fun q => q.1 == rn)
+      = some (rn, { params := ["n"], body := SExpr.mul (.lit coef) (.var "n") })) :
+    SExpr.evalF geDefs 64 (geCtxR dim b g p)
+        (SExpr.app nm [.var "bits", .var "gSep", .var "pieceLen"])
+      = ((((b + g - 1) / g) * (coef * p) : ℕ) : ℂ) := by
+  rw [show (64 : Nat) = 63 + 1 from rfl,
+      evalF_app3_unfold nm "bits" "gSep" "pieceLen" _ hlk 63
+        (geCtxR dim b g p) (.var "bits") (.var "gSep") (.var "pieceLen")]
+  rw [evalF_var_any, evalF_var_any, evalF_var_any, look_bits, look_gSep, look_pieceLen]
+  set c1 : Ctx :=
+    { geCtxR dim b g p with
+      vars := ("bits", ((b : ℕ) : ℂ)) :: ("gSep", ((g : ℕ) : ℂ))
+                :: ("pieceLen", ((p : ℕ) : ℂ)) :: (geCtxR dim b g p).vars } with hc1
+  have l1 : c1.lookupVar "bits" = ((b : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have l2 : c1.lookupVar "gSep" = ((g : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have l3 : c1.lookupVar "pieceLen" = ((p : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  -- the LEFT factor: the same `ceilDiv` descent §9b spends, at the same fuel
+  have hpc : SExpr.evalF geDefs 63 c1 (.app "pieceCount" [.var "bits", .var "gSep"])
+      = (((b + g - 1) / g : ℕ) : ℂ) := by
+    rw [show (63 : Nat) = 62 + 1 from rfl,
+        evalF_app2_unfold "pieceCount" "bits" "gSep" _ pieceCount_lookup 62 c1
+          (.var "bits") (.var "gSep")]
+    rw [evalF_var_any, evalF_var_any, l1, l2]
+    set c2 : Ctx :=
+      { c1 with vars := ("bits", ((b : ℕ) : ℂ)) :: ("gSep", ((g : ℕ) : ℂ)) :: c1.vars } with hc2
+    have m1 : c2.lookupVar "bits" = ((b : ℕ) : ℂ) := by simp [hc2, Ctx.lookupVar]
+    have m2 : c2.lookupVar "gSep" = ((g : ℕ) : ℂ) := by simp [hc2, Ctx.lookupVar]
+    rw [show (62 : Nat) = 61 + 1 from rfl,
+        evalF_app2_unfold "ceilDiv" "x" "y" _ ceilDiv_lookup 61 c2 (.var "bits") (.var "gSep")]
+    rw [evalF_var_any, evalF_var_any, m1, m2]
+    set c3 : Ctx :=
+      { c2 with vars := ("x", ((b : ℕ) : ℂ)) :: ("y", ((g : ℕ) : ℂ)) :: c2.vars } with hc3
+    have n1 : c3.lookupVar "x" = ((b : ℕ) : ℂ) := by simp [hc3, Ctx.lookupVar]
+    have n2 : c3.lookupVar "y" = ((g : ℕ) : ℂ) := by simp [hc3, Ctx.lookupVar]
+    exact evalF_fdiv_nat geDefs 61 c3 _ _ (b + g - 1) g
+      (evalF_sub_nat geDefs 61 c3 _ _ (b + g) 1 hbg
+        (evalF_add_nat geDefs 61 c3 _ _ b g
+          (by rw [evalF_var_any]; exact n1) (by rw [evalF_var_any]; exact n2))
+        (evalF_lit_any geDefs 61 c3 1))
+      (by rw [evalF_var_any]; exact n2)
+  -- the RIGHT factor: one more `.app` level, and it is the one §8's tripwire could not see
+  have hrel : SExpr.evalF geDefs 63 c1 (.app rn [.var "pieceLen"])
+      = ((coef * p : ℕ) : ℂ) := by
+    rw [show (63 : Nat) = 62 + 1 from rfl,
+        evalF_app1_unfold rn "n" _ hrn 62 c1 (.var "pieceLen")]
+    rw [evalF_var_any, l3]
+    set c4 : Ctx := { c1 with vars := ("n", ((p : ℕ) : ℂ)) :: c1.vars } with hc4
+    have k1 : c4.lookupVar "n" = ((p : ℕ) : ℂ) := by simp [hc4, Ctx.lookupVar]
+    exact evalF_mul_nat geDefs 62 c4 _ _ coef p (evalF_lit_any geDefs 62 c4 coef)
+      (by rw [evalF_var_any]; exact k1)
+  exact evalF_mul_nat geDefs 63 c1 _ _ ((b + g - 1) / g) (coef * p) hpc hrel
+
+/-! ### §11f THE PARSE PIN, THE COLUMN, AND THE WELD -/
+
+/-- ⚠ SIX entries — `gRunwayAdd` declares no `depth`, `width` or `ops`, and it DOES declare
+`qubits`, which `specCostOK` reads as `True`. -/
+theorem gRunwayAdd_resource_is_the_parse :
+    geRunwayAddReq.resource =
+      [ (ResKey.toffoli, .app "toffRunwayAdd" [.var "bits", .var "gSep", .var "pieceLen"])
+      , (ResKey.t, .mul (.lit 7)
+          (.app "toffRunwayAdd" [.var "bits", .var "gSep", .var "pieceLen"]))
+      , (ResKey.clifford, .app "cliffRunwayAdd" [.var "bits", .var "gSep", .var "pieceLen"])
+      , (ResKey.rot, .lit 0), (ResKey.meas, .lit 0)
+      , (ResKey.qubits, .app "regWidth" [.var "bits", .var "gSep", .var "pieceLen"]) ] := rfl
+
+/-- ★★★★★ **`gRunwayAdd`'s `resource` COLUMN HOLDS.**  Three non-trivial keys, all three through
+the `.app`-inside-`.app` unfold, and the `t` key additionally through the `7·` the line writes
+explicitly rather than through a `define`. -/
+theorem gRunwayAdd_R_count_parsed (dim b g p : Nat) (hbg : 1 ≤ b + g) :
+    specCostOK geRunwayAddReq geDefs 64 (geCtxR dim b g p)
+      (runwayAddCost ((b + g - 1) / g) p) := by
+  intro key val hmem
+  rw [gRunwayAdd_resource_is_the_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
+  · refine toI_of_natCast_eq (m := (b + g - 1) / g * (2 * p)) ?_
+    exact runwayAdd_value dim b g p hbg "toffRunwayAdd" "toffRelocAdder" 2
+      toffRunwayAdd_lookup toffRelocAdder_lookup
+  · refine toI_of_natCast_eq (m := (b + g - 1) / g * (14 * p)) ?_
+    rw [evalF_mul', evalF_lit',
+        runwayAdd_value dim b g p hbg "toffRunwayAdd" "toffRelocAdder" 2
+          toffRunwayAdd_lookup toffRelocAdder_lookup]
+    push_cast; ring
+  · refine toI_of_natCast_eq (m := (b + g - 1) / g * (4 * p)) ?_
+    exact runwayAdd_value dim b g p hbg "cliffRunwayAdd" "cliffRelocAdder" 4
+      cliffRunwayAdd_lookup cliffRelocAdder_lookup
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', runwayAddCost])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', runwayAddCost])
+  · trivial   -- qubits : not constrained by `specCostOK`
+
+/-- ★★★★★★ **THE COLUMN, WELDED.** -/
+theorem gRunwayAdd_R_count_parsed_holds (dim b g p : Nat) (hbg : 1 ≤ b + g) (env : VarEnv)
+    (off : Nat) (bitsE gSepE pieceLenE runBaseE : GExpr) (m : MapExpr) (hm : m.isId = true)
+    (hpc : (bitsE.eval env [] + gSepE.eval env [] - 1) / gSepE.eval env [] = (b + g - 1) / g)
+    (hpl : pieceLenE.eval env [] = p) :
+    SpecCost env []
+      (elabAt geGadgets [] (off + 11) env
+        (Circ.call "gRunwayAdd" [bitsE, gSepE, pieceLenE, runBaseE] m))
+      geRunwayAddReq geDefs 64 (geCtxR dim b g p) :=
+  Meaning.SpecCost.intro
+    (gRunwayAdd_elab_cost env env off bitsE gSepE pieceLenE runBaseE m hm
+      ((b + g - 1) / g) p hpc hpl)
+    (gRunwayAdd_R_count_parsed dim b g p hbg)
+
+/-! ### §11g ⚠ ANTI-VACUITY — AT A POINT `gRunwayAdd`'s OWN `requires` ADMITS
+
+`requires 0 < gSep ∧ 0 < bits ∧ 0 < pieceLen ∧ runBase + regWidth(bits,gSep,pieceLen) ≤ dim`.
+At `bits = 11, gSep = 4, pieceLen = 3, runBase = 0, dim = 200`: `0 < 4` ✓, `0 < 11` ✓, `0 < 3` ✓,
+and `regWidth = ⌈11/4⌉·(2·3+1) = 3·7 = 21`, so `0 + 21 = 21 ≤ 200` ✓.
+
+⚠ `bits = 11` rather than `8` FOR THE SAME REASON §9's witness does: `⌈8/4⌉ = 2 = 8/4` either way,
+so a reader could not tell the ceiling from a floor.  `(11+4−1)/4 = 3` while `11/4 = 2`. -/
+theorem gRunwayAdd_column_is_satisfiable :
+    SpecCost [] []
+      (elabAt geGadgets [] (0 + 11) []
+        (Circ.call "gRunwayAdd" [.lit 11, .lit 4, .lit 3, .lit 0] MapExpr.idM))
+      geRunwayAddReq geDefs 64 (geCtxR 200 11 4 3) :=
+  gRunwayAdd_R_count_parsed_holds 200 11 4 3 (by omega) [] 0 (.lit 11) (.lit 4) (.lit 3) (.lit 0)
+    MapExpr.idM rfl rfl rfl
+
+/-- ★ …and the vector that column asserts, computed on the circuit rail alone: `pieceCount = 3`
+pieces of a `pieceLen = 3` adder, so `3 · 2 · 3 = 18` Toffoli and `3 · 4 · 3 = 36` Clifford. -/
+theorem gRunwayAdd_circuit_costs_eighteen_toffoli :
+    Circ.cost? [] []
+      (elabAt geGadgets [] 20 []
+        (Circ.call "gRunwayAdd" [.lit 11, .lit 4, .lit 3, .lit 0] MapExpr.idM))
+      = some { t := 126, toff := 18, cliff := 36 } := rfl
+
+theorem gRunwayAdd_unelaborated_call_refuses_to_price (env : VarEnv) :
+    Circ.cost? env []
+      (elabAt geGadgets [] 0 env
+        (Circ.call "gRunwayAdd" [.lit 11, .lit 4, .lit 3, .lit 0] MapExpr.idM))
       = none := rfl
 
 /-! ## §10 ⚠⚠ WHAT IS **NOT** DONE, SAID PLAINLY
