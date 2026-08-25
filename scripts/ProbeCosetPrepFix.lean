@@ -28,6 +28,11 @@ open FormalRV.QParam (elabAt)
 prog_env gG from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog"
 qparmspec_defs gD from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog"
 
+-- ★ THE SIBLING LANE.  `80_CainXu2026.prog` carries the SAME construction under the same names
+--   (its `define`s spell the width `b`/`cmm`), so the same narrowing applies and is checked here
+--   rather than assumed to transfer.
+prog_env cG from "FormalRV/Audit/CainXu2026/80_CainXu2026.prog"
+
 def dumpDef (nm : String) : IO Unit :=
   match gD.find? (fun p => p.1 == nm) with
   | none   => IO.println s!"── define {nm}: NOT FOUND"
@@ -95,6 +100,20 @@ def main : IO Unit := do
   row 4 2 3 11 1 26       -- 3*11 = 33 = 1 mod 16
   row 5 2 3 11 1 28       -- 3*11 = 33 = 1 mod 32
   row 6 3 5 13 1 32       -- 5*13 = 65 = 1 mod 64
+  IO.println "\n════ THE SIBLING LANE: 80_CainXu2026.prog, same four widths ════"
+  for (bits, cm, nn, ninv, f) in
+      [(3,2,3,3,24), (4,2,3,11,26), (5,2,3,11,28), (6,3,5,13,32)] do
+    let predicted := 2 * bits * (cm + bits + 1)
+    let pcliff    := cliffCosetPrepN bits cm nn ninv 1
+    match Circ.cost? [] [] (elabAt cG [] f []
+            (Circ.call "cosetPrepFromZero"
+              [.lit bits, .lit cm, .lit nn, .lit ninv, .lit 1,
+               .lit 0, .lit bits, .lit (2*bits)] MapExpr.idM)) with
+    | none   => IO.println s!"  bits={bits} cm={cm}: REFUSED TO PRICE at fuel {f}"
+    | some c =>
+      IO.println s!"  bits={bits} cm={cm}: toff={c.toff} (pred {predicted}, \
+MATCH={c.toff == predicted})  cliff={c.cliff} (pred {pcliff}, MATCH={c.cliff == pcliff})  \
+was {4*bits*bits + 2*bits}"
   IO.println "\n════ CONTROL: mulInPlaceConst is UNTOUCHED — still 2*bits*(2*bits) ════"
   for b in [3, 4, 5] do
     match price "mulInPlaceConst"

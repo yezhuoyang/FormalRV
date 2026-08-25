@@ -158,7 +158,21 @@ define toffMulAccConst(b) = b*toffRelocAdder(b)
 
 define toffMulInPlace(b) = 2*toffMulAccConst(b)
 
-define toffCosetPrep(b) = toffMulInPlace(b) + toffRelocAdder(b)
+# ★ THE `low`-WIDE MULTIPLY-ACCUMULATE.  ⚠ A SECOND `define`, NOT AN EDIT TO `toffMulAccConst`:
+#   that one is SHARED with `spec mulInPlaceConst`, whose `∀ x < 2^bits` makes its full-width
+#   `for 0 ≤ i < bits` loop REQUIRED AND CORRECT.  Narrowing the shared define would fix
+#   `cosetPrepFromZero` and BREAK `mulInPlaceConst`.
+define toffMulAccConstLow(b, low) = low*toffRelocAdder(b)
+
+# ★★ ONLY THE **FIRST** OF THE TWO MULTIPLY-ACCUMULATES NARROWS.  Before `accYSwapG` the source
+#   register holds `x < 2^low`, so the trips `low ≤ i < b` are controlled on |0⟩ and are the
+#   identity; AFTER it the source holds `cst*x mod 2^b`, which is FULL WIDTH, so the second loop
+#   keeps `toffMulAccConst(b)`.  Measured 2026-08-25 over 176 `(bits, cm, N, k)` cases: narrowing
+#   loop 1 gives 0 wrong branches, narrowing loop 2 gives 1..7 wrong branches out of `2^cm` in
+#   EVERY case.  The factor is `(2b+1)/(cm+b+1)` ≈ 1.96 at RSA-2048, NOT `b/cm = 53.89`.
+define toffMulFromLow(b, low) = toffMulAccConstLow(b, low) + toffMulAccConst(b)
+
+define toffCosetPrep(b, cmm) = toffMulFromLow(b, cmm) + toffRelocAdder(b)
 
 define cliffCtrlAddConst(b, cst) = 2*popCount(cst, b) + cliffRelocAdder(b)
 
@@ -166,9 +180,15 @@ define cliffMulAccConst(b, cst) = Σ i < b . cliffCtrlAddConst(b, (cst*2^i)%2^b)
 
 define cliffMulInPlace(b, cst, cstInv) = cliffMulAccConst(b, cst) + 3*b + cliffMulAccConst(b, (2^b - cstInv)%2^b)
 
+# ⚠ the Clifford arm narrows on the SAME loop and only that one: the `Σ` runs to `low`, the
+#   `3*b` swap cascade and the second `cliffMulAccConst(b, …)` are unchanged.
+define cliffMulAccConstLow(b, cst, low) = Σ i < low . cliffCtrlAddConst(b, (cst*2^i)%2^b)
+
+define cliffMulFromLow(b, cst, cstInv, low) = cliffMulAccConstLow(b, cst, low) + 3*b + cliffMulAccConst(b, (2^b - cstInv)%2^b)
+
 define cliffAddConstInto(b, cst) = 2*popCount(cst, b) + cliffRelocAdder(b)
 
-define cliffCosetPrep(b, cmm, nn, ninv, k) = cmm + cliffMulInPlace(b, nn, ninv) + cliffAddConstInto(b, k)
+define cliffCosetPrep(b, cmm, nn, ninv, k) = cmm + cliffMulFromLow(b, nn, ninv, cmm) + cliffAddConstInto(b, k)
 
 # ── QROM, power products, unlookup ──
 define toffQROM(d) = 2^d - 1
@@ -286,10 +306,10 @@ spec cainxu2026:
                            c[measLaChain(wExp, wMul, W, numMults, numWinMul) + nA,
                              measLaChain(wExp, wMul, W, numMults, numWinMul)
                                + numMults*wExp)) ]  ≥  1/8
-  resource  { toffoli: 2*toffCosetPrep(bits)
+  resource  { toffoli: 2*toffCosetPrep(bits, cm)
                        + toffLaChain(wExp, wMul, bits, gSep, pieceLen, lgPiece,
                                      numMults, numWinMul),
-              t: 7*(2*toffCosetPrep(bits)
+              t: 7*(2*toffCosetPrep(bits, cm)
                     + toffLaChain(wExp, wMul, bits, gSep, pieceLen, lgPiece,
                                   numMults, numWinMul))
                  + (Σ m < numMults . tIdealRead(wExp, nA, m)),
@@ -1059,6 +1079,13 @@ gadget mulAccConst[q: addBase + bits + 1](bits, cst, srcBase, accBase, addBase):
   for 0 ≤ i < bits:
     ctrlAddConst(bits, (cst*2^i)%2^bits, srcBase + i, accBase, addBase) @ id()
 
+# ── `mulAccConstLow` / `mulFromLowConst` — the SECOND, `low`-wide family.  `mulAccConst` and
+#    `mulInPlaceConst` are UNTOUCHED and keep their full-width loops.
+
+gadget mulAccConstLow[q: addBase + bits + 1](bits, low, cst, srcBase, accBase, addBase):
+  for 0 ≤ i < low:
+    ctrlAddConst(bits, (cst*2^i)%2^bits, srcBase + i, accBase, addBase) @ id()
+
 gadget cxCascade[q: max(cBase + cStride*n, tBase + tStride*n)](n, cStride, cBase, tStride, tBase):
   for 0 ≤ i < n:
     CX(cBase + cStride*i, tBase + tStride*i)
@@ -1090,9 +1117,37 @@ spec mulInPlaceConst:
                 ops: toffMulInPlace(bits) + cliffMulInPlace(bits, cst, cstInv),
                 qubits: 3*bits + 1 }
 
+gadget mulFromLowConst[q: addBase + bits + 1](bits, low, cst, cstInv, regBase, accBase, addBase):
+  mulAccConstLow(bits, low, cst, regBase, accBase, addBase) @ id()
+  accYSwapG(bits, regBase, 1, accBase, 1) @ id()
+  mulAccConst(bits, (2^bits - cstInv)%2^bits, regBase, accBase, addBase) @ id()
+
+# ★★ THE RE-DERIVED `ensures`, AND THE PRECONDITION THAT LICENSES THE NARROW LOOP.  Same map as
+#    `mulInPlaceConst` — `|x⟩ ↦ |cst*x mod 2^bits⟩` — stated only for `x < 2^low`, which is exactly
+#    what `cosetPrepFromZero` supplies (`|0⟩` then `hadamards(regBase, cm)`).  ⚠ NOT a `requires`
+#    weakened to dodge a disagreement: it is satisfiable at every width and `low = bits` recovers
+#    `mulInPlaceConst`'s statement exactly.
+spec mulFromLowConst:
+  ∀ x < 2^low .
+    requires  0 < bits  ∧  0 < low  ∧  low ≤ bits
+              ∧  cst*cstInv%2^bits = 1  ∧  cstInv < 2^bits  ∧  cst < 2^bits
+              ∧  regBase + bits ≤ accBase  ∧  accBase + bits ≤ addBase
+              ∧  addBase + bits + 1 ≤ dim
+    assumes   {{ |x⟩_q[regBase, regBase + bits) ⊗ |0⟩_q[accBase, accBase + bits)
+                 ⊗ |0⟩_q[addBase, addBase + bits + 1) }}
+    ensures   {{ |cst*x%2^bits⟩_q[regBase, regBase + bits)
+                 ⊗ |0⟩_q[accBase, accBase + bits)
+                 ⊗ |0⟩_q[addBase, addBase + bits + 1) }}
+    outcomes  none
+    resource  { toffoli: toffMulFromLow(bits, low), t: 7*toffMulFromLow(bits, low),
+                clifford: cliffMulFromLow(bits, cst, cstInv, low),
+                rot: 0, meas: 0,
+                ops: toffMulFromLow(bits, low) + cliffMulFromLow(bits, cst, cstInv, low),
+                qubits: 3*bits + 1 }
+
 gadget cosetPrepFromZero[q: max(regBase + bits, max(accBase + bits, addBase + bits + 1))](bits, cm, N, Ninv, kOff, regBase, accBase, addBase):
   hadamards(regBase, cm) @ id()
-  mulInPlaceConst(bits, N, Ninv, regBase, accBase, addBase) @ id()
+  mulFromLowConst(bits, cm, N, Ninv, regBase, accBase, addBase) @ id()
   addConstInto(bits, kOff, regBase, addBase) @ id()
 
 spec cosetPrepFromZero:
@@ -1107,10 +1162,10 @@ spec cosetPrepFromZero:
                      ⊗ |0⟩_q[accBase, accBase + bits)
                      ⊗ |0⟩_q[addBase, addBase + bits + 1) ) }}
   outcomes  none
-  resource  { toffoli: toffCosetPrep(bits), t: 7*toffCosetPrep(bits),
+  resource  { toffoli: toffCosetPrep(bits, cm), t: 7*toffCosetPrep(bits, cm),
               clifford: cliffCosetPrep(bits, cm, N, Ninv, kOff),
               rot: 0, meas: 0,
-              ops: toffCosetPrep(bits) + cliffCosetPrep(bits, cm, N, Ninv, kOff),
+              ops: toffCosetPrep(bits, cm) + cliffCosetPrep(bits, cm, N, Ninv, kOff),
               qubits: 3*bits + 1 }
 
 gadget copyWindowTo[q: max(yBase + j*w + w, addrBase + w)](w, yBase, j, addrBase):
