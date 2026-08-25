@@ -520,6 +520,58 @@ theorem condflip_lt (CST : Nat) : ∀ (N : Nat) (f : BasisFn) (w : Nat), w < N �
           exact ih f w (by omega)
 
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.BQAlgo Matrix in
+open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.BQAlgo Matrix in
+/-- ★★★★★★ **THE CONSTANT-LOAD ROW, PROVED ONCE — A CALLER CITES IT, IT DOES NOT RE-DERIVE IT.**
+
+★★ THIS IS WHAT A GADGET SPEC IS FOR.  `93_PauliCond`'s program, `94_PauliCall`'s `loadConst`
+gadget and `94`'s program are THREE BLOCKS ABOUT ONE SEMANTIC FACT: a band-load that flips exactly
+the wires whose bit is set in a constant.  Proving each separately re-derives the adder every time
+somebody calls one — precisely what a contract exists to avoid.
+
+★ THE BLOCK IS A PARAMETER, and so are its three names: binder `xv`, width `wv`, constant `kv`.
+A caller supplies its OWN names and its OWN two value facts and gets its own row.  That is a gadget
+contract instantiated at a call site, in the only vocabulary this layer has — the block's
+denotations.
+
+⚠ THE CIRCUIT IS SHARED TOO, deliberately: `93`'s program IS `94`'s gadget body, so the fold is
+literally the same `Com`.  Were it not, this would be the wrong abstraction and the rows would have
+to differ. -/
+theorem constLoad_row (b : SpecBlock) (de : DefEnv) (F : Nat) (c : Ctx) (dim W K : Nat)
+    (xv wv kv : String)
+    (hB : b.binders = [(xv, some ((SExpr.lit 2).pow (.var wv)))])
+    (hA : b.assumes = some ⟨.w (.ketE (.var xv) (.range .q (.lit 0) (.var wv)))⟩)
+    (hE : b.ensures
+        = some ⟨.w (.ketE ((SExpr.var xv).xor (.var kv)) (.range .q (.lit 0) (.var wv)))⟩)
+    (hWv : ∀ j : Nat, SExpr.evalF de F (c.withVar xv (j : ℂ)) (SExpr.var wv) = ((W : Nat) : ℂ))
+    (hKv : ∀ j : Nat, SExpr.evalF de F (c.withVar xv (j : ℂ)) (SExpr.var kv) = ((K : Nat) : ℂ))
+    (hdim : W ≤ dim) :
+    specTriple b de F c dim
+      ((List.range W).foldl (fun acc i => Com.useq acc
+        (if Nat.testBit K i then Com.embedU (BaseUCom.X i) else Com.cskip)) Com.cskip) := by
+  have hxv : ∀ j : Nat, SExpr.evalF de F (c.withVar xv (j : ℂ)) (SExpr.var xv) = ((j : Nat) : ℂ) :=
+    fun j => valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
+  refine specTriple_of_range_row _ _ _ _ _ _ xv _ _ _ W (fun j => Nat.xor j K)
+    hB hA hE (fun j => hWv j) (fun j => ?_) hdim (fun j => ?_)
+  · exact valN_xor _ _ _ _ _ j K (hxv j) (hKv j)
+  · have hloop := c_eval_loop_basis (dim := dim)
+      (fun i => if Nat.testBit K i then Com.embedU (BaseUCom.X i) else Com.cskip)
+      (condAct K) (List.range W)
+      (fun i hi g => by
+        have hid : i < dim := by have := List.mem_range.mp hi; omega
+        by_cases hb : Nat.testBit K i
+        · simp only [if_pos hb, condAct]; exact c_eval_x_basis dim i hid g
+        · simp only [if_neg hb, condAct]; exact c_eval_cskip_pure g)
+      (writeBits (List.range W) j (fun _ => false))
+    refine hloop.trans (congrArg (pureOf dim) ?_)
+    funext w
+    by_cases hw : w < W
+    -- ⚠ the `ensures` value arrives as a BETA-REDEX `((fun j => j.xor K) j)`, so `rw` cannot match
+    --   `Nat.testBit_xor` against it; `simp` beta-reduces first.
+    · rw [condflip_lt K W _ w hw, writeBits_range, writeBits_range, if_pos hw, if_pos hw]
+      exact (Nat.testBit_xor j K w).symm
+    · rw [condflip_ge K W _ w (by omega), writeBits_range, writeBits_range, if_neg hw, if_neg hw]
+
+open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.BQAlgo Matrix in
 /-- ★★★★★★ **`93_PauliCond`'s PROGRAM SATISFIES ITS FILE'S SPEC**, at a symbolic trip count AND a
 symbolic constant — so neither the loop bound nor the conditional is instantiated away.
 
@@ -535,38 +587,13 @@ theorem cond_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim N CST : Nat)
     specTriple condReq de F c dim
       ((List.range N).foldl
         (fun acc k => Com.useq acc
-          (if Nat.testBit CST k then Com.embedU (BaseUCom.X k) else Com.cskip)) Com.cskip) := by
-  have hvn : ∀ (j : Nat), SExpr.evalF de F (c.withVar "v" (j : ℂ)) (SExpr.var "n")
-      = ((N : Nat) : ℂ) :=
-    fun j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hNc)
-  have hvc : ∀ (j : Nat), SExpr.evalF de F (c.withVar "v" (j : ℂ)) (SExpr.var "cst")
-      = ((CST : Nat) : ℂ) :=
-    fun j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hCc)
-  refine specTriple_of_range_row _ _ _ _ _ _ "v" _ _ _ N (fun j => Nat.xor j CST)
-    cond_binders cond_assumes cond_ensures (fun j => hvn j) (fun j => ?_) hdim (fun j => ?_)
-  · exact valN_xor _ _ _ _ _ j CST
-      (valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])) (hvc j)
-  · have hloop := c_eval_loop_basis (dim := dim)
-      (fun k => if Nat.testBit CST k then Com.embedU (BaseUCom.X k) else Com.cskip)
-      (condAct CST)
-      (List.range N)
-      (fun k hk g => by
-        have hkd : k < dim := by have := List.mem_range.mp hk; omega
-        by_cases hb : Nat.testBit CST k
-        · simp only [if_pos hb, condAct]
-          exact c_eval_x_basis dim k hkd g
-        · simp only [if_neg hb, condAct]
-          exact c_eval_cskip_pure g)
-      (writeBits (List.range N) j (fun _ => false))
-    refine hloop.trans (congrArg (pureOf dim) ?_)
-    funext w
-    by_cases hw : w < N
-    · rw [condflip_lt CST N _ w hw, writeBits_range, writeBits_range, if_pos hw, if_pos hw,
-          ← Nat.testBit_xor]
-      rfl
-    · rw [condflip_ge CST N _ w (by omega), writeBits_range, writeBits_range,
-          if_neg hw, if_neg hw]
-
+          (if Nat.testBit CST k then Com.embedU (BaseUCom.X k) else Com.cskip)) Com.cskip) :=
+  -- ★ CITES THE CONTRACT.  Nothing about what a constant-load MEANS is re-derived here;
+  --   only this block's own two value facts are supplied.
+  constLoad_row _ de F c dim N CST "v" "n" "cst"
+    cond_binders cond_assumes cond_ensures
+    (fun j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hNc))
+    (fun j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hCc)) hdim
 /-- ⚠⚠ **ANTI-VACUITY — a witness where BOTH arms of the conditional fire.**  `cst = 2` at `n = 2`
 has bit 0 CLEAR and bit 1 SET, so the `else` arm is exercised at trip 0 and the `then` arm at trip
 1.  A witness at `cst = 3` would take the `then` arm twice and prove nothing about the `else`. -/
@@ -633,37 +660,13 @@ theorem loadConst_correct (F : Nat) (c : Ctx) (dim W K : Nat)
     specTriple loadConstReq callDefs F c dim
       ((List.range W).foldl
         (fun acc i => Com.useq acc
-          (if Nat.testBit K i then Com.embedU (BaseUCom.X i) else Com.cskip)) Com.cskip) := by
-  have hvw : ∀ (f : Nat) (j : Nat),
-      SExpr.evalF callDefs f (c.withVar "v" (j : ℂ)) (SExpr.var "w") = ((W : Nat) : ℂ) :=
-    fun f j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hWc)
-  have hvk : ∀ (f : Nat) (j : Nat),
-      SExpr.evalF callDefs f (c.withVar "v" (j : ℂ)) (SExpr.var "k") = ((K : Nat) : ℂ) :=
-    fun f j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hKc)
-  have hvv : ∀ (f : Nat) (j : Nat),
-      SExpr.evalF callDefs f (c.withVar "v" (j : ℂ)) (SExpr.var "v") = ((j : Nat) : ℂ) :=
-    fun f j => valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
-  refine specTriple_of_range_row _ _ _ _ _ _ "v" _ _ _ W (fun j => j ^^^ K)
-    lc_binders lc_assumes lc_ensures (fun j => hvw _ j) (fun j => ?_) hdim (fun j => ?_)
-  · -- ★ the `ensures` VALUE.  ⚠ `⊕` is PRIMITIVE, so there is no `.app` and hence NO FUEL
-    --   CONDITION — the `xorN` spelling needed `fuel > W` and this one needs none.
-    exact valN_xor _ _ _ _ _ j K (hvv _ j) (hvk _ j)
-  · have hloop := c_eval_loop_basis (dim := dim)
-      (fun i => if Nat.testBit K i then Com.embedU (BaseUCom.X i) else Com.cskip)
-      (condAct K) (List.range W)
-      (fun i hi g => by
-        have hid : i < dim := by have := List.mem_range.mp hi; omega
-        by_cases hb : Nat.testBit K i
-        · simp only [if_pos hb, condAct]; exact c_eval_x_basis dim i hid g
-        · simp only [if_neg hb, condAct]; exact c_eval_cskip_pure g)
-      (writeBits (List.range W) j (fun _ => false))
-    refine hloop.trans (congrArg (pureOf dim) ?_)
-    funext w
-    by_cases hw : w < W
-    · rw [condflip_lt K W _ w hw, writeBits_range, writeBits_range, if_pos hw, if_pos hw,
-          Nat.testBit_xor]
-    · rw [condflip_ge K W _ w (by omega), writeBits_range, writeBits_range, if_neg hw, if_neg hw]
-
+          (if Nat.testBit K i then Com.embedU (BaseUCom.X i) else Com.cskip)) Com.cskip) :=
+  -- ★ CITES THE CONTRACT.  Nothing about what a constant-load MEANS is re-derived here;
+  --   only this block's own two value facts are supplied.
+  constLoad_row _ callDefs F c dim W K "v" "w" "k"
+    lc_binders lc_assumes lc_ensures
+    (fun j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hWc))
+    (fun j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hKc)) hdim
 /-! ### the PROGRAM row — same circuit, the file's own outer names -/
 
 theorem cp_binders : callProgReq.binders = [("v", some ((SExpr.lit 2).pow (.var "n")))] := rfl
@@ -684,34 +687,13 @@ theorem callProg_correct (F : Nat) (c : Ctx) (dim N CST : Nat)
     specTriple callProgReq callDefs F c dim
       ((List.range N).foldl
         (fun acc i => Com.useq acc
-          (if Nat.testBit CST i then Com.embedU (BaseUCom.X i) else Com.cskip)) Com.cskip) := by
-  have hvn : ∀ (f : Nat) (j : Nat),
-      SExpr.evalF callDefs f (c.withVar "v" (j : ℂ)) (SExpr.var "n") = ((N : Nat) : ℂ) :=
-    fun f j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hNc)
-  have hvc : ∀ (f : Nat) (j : Nat),
-      SExpr.evalF callDefs f (c.withVar "v" (j : ℂ)) (SExpr.var "cst") = ((CST : Nat) : ℂ) :=
-    fun f j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hCc)
-  have hvv : ∀ (f : Nat) (j : Nat),
-      SExpr.evalF callDefs f (c.withVar "v" (j : ℂ)) (SExpr.var "v") = ((j : Nat) : ℂ) :=
-    fun f j => valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
-  refine specTriple_of_range_row _ _ _ _ _ _ "v" _ _ _ N (fun j => j ^^^ CST)
-    cp_binders cp_assumes cp_ensures (fun j => hvn _ j) (fun j => ?_) hdim (fun j => ?_)
-  · exact valN_xor _ _ _ _ _ j CST (hvv _ j) (hvc _ j)
-  · have hloop := c_eval_loop_basis (dim := dim)
-      (fun i => if Nat.testBit CST i then Com.embedU (BaseUCom.X i) else Com.cskip)
-      (condAct CST) (List.range N)
-      (fun i hi g => by
-        have hid : i < dim := by have := List.mem_range.mp hi; omega
-        by_cases hb : Nat.testBit CST i
-        · simp only [if_pos hb, condAct]; exact c_eval_x_basis dim i hid g
-        · simp only [if_neg hb, condAct]; exact c_eval_cskip_pure g)
-      (writeBits (List.range N) j (fun _ => false))
-    refine hloop.trans (congrArg (pureOf dim) ?_)
-    funext w
-    by_cases hw : w < N
-    · rw [condflip_lt CST N _ w hw, writeBits_range, writeBits_range, if_pos hw, if_pos hw,
-          Nat.testBit_xor]
-    · rw [condflip_ge CST N _ w (by omega), writeBits_range, writeBits_range, if_neg hw, if_neg hw]
+          (if Nat.testBit CST i then Com.embedU (BaseUCom.X i) else Com.cskip)) Com.cskip) :=
+  -- ★ CITES THE CONTRACT.  Nothing about what a constant-load MEANS is re-derived here;
+  --   only this block's own two value facts are supplied.
+  constLoad_row _ callDefs F c dim N CST "v" "n" "cst"
+    cp_binders cp_assumes cp_ensures
+    (fun j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hNc))
+    (fun j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hCc)) hdim
 #print axioms loadConst_correct
 #print axioms callProg_correct
 
