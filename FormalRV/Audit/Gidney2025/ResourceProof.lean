@@ -1008,9 +1008,182 @@ theorem gradPrep_split_is_visible :
       = some { t := 1, cliff := 7, rot := 2 } := by
   constructor <;> rfl
 
+/-! ## §9 ⚠⚠⚠ **THE ONE DEFECT THAT BLOCKS THE OTHER NINETEEN COLUMNS, AS A THEOREM**
+
+**2026-08-25 — MEASURED, THEN PROVED.  IT IS NOT TWENTY BLOCKERS.  IT IS ONE, AND IT IS OURS.**
+
+§7 lists the twenty open columns against three blockers (A varying cell, B worst-case ruling,
+C the `Σ`-fold).  All three are now shut or ruled, so this file went looking for the next column
+and MEASURED the circuit against the parse before writing a line of proof.  What came back was a
+single arithmetic fact repeated in every unit that contains a measured-AND release:
+
+    **our cost walk charges each release TWO Cliffords more than the artifact's `cliff*` `define`s
+    do, because `Circ.ctrl q (Circ.Rz t 0)` — a `CZ` — is `crzCost 0 = { cliff := 3 }`
+    (`GateLang.lean:1707`, `CZ = H·CX·H`), and every `cliff*` line here was written pricing a `CZ`
+    at ONE.**
+
+Measured on the elaborate at the shipped parse (`scripts/ProbeG25Cost.lean`), gap = 2 × releases,
+at every width, with no drift — so it is a per-release CONSTANT, not a wrong exponent:
+
+| unit | releases | ours | the `define` | gap |
+|---|---|---|---|---|
+| `gidneyAddNoCarry(n)` | `n−1` | `14n−15` | `cliffAdd(n) = 12n−13` | `2(n−1)` |
+| `gidneyAddMeasured(n)` | `n` | `14n−6` | `cliffAddConst(W,d)`'s `12W−6` | `2n` |
+| `gidneyCompare(n)` | `n` | `13n−3` | `cliffCmp(n) = 11n−3` | `2n` |
+| `gidneyModAddBack(bits,p)` | `bits` | `cliffBack+2·bits` | `cliffBack = 2·pc+12·bits+2` | `2·bits` |
+| `conditionalAddPNC(W,p)` | `W−1` | `+2(W−1)` | `cliffCondAdd = 2·pc+12W−13` | `2(W−1)` |
+| `powerProductRelease(k)` | `2^k−k−1` | `5·rel+k+1` | `cliffPPTotal`'s `3·rel` | `2·rel` |
+
+★★ **AND IT IS RUNG 4, NOT RUNG 1–3 — THIS IS OUR TRANSCRIPTION, NOT GIDNEY'S NUMBER.**  Gidney
+2025 publishes Toffoli and measurement counts, not a per-gadget Clifford count; the `cliff*`
+`define`s are ours.  Every OTHER key agrees exactly at every width measured — `toffoli`, `t`,
+`rot` and `meas` are right on all six units above.  The divergence is confined to `clifford`.
+★ AND THE TREE HAS ALREADY RULED ON THIS EXACT QUESTION IN ITS OTHER LANE: `MeasAdder.lean` §4
+records the `8n−6 → 14n−6` correction, whose whole content is the same `+6` per release
+(`MeasAdderResource.release_elab_cost` = `{ cliff := 7, meas := 1 }`).  `70_Gidney2025.prog` is on
+the wrong side of a ruling this repository already made.
+
+⚠ **THE FIX IS MECHANICAL AND IS NOT MINE TO MAKE** — the artifact is ACCEPTED and this agent does
+not edit it.  For the owner: `cliffAdd(n) = 14n−13−2` → `14n−15`; `cliffCmp(n) = 13n−3`;
+`cliffBack(bits,p) = 2·popCountBelow(bits+1,p) + 14·bits + 2`; `cliffCondAdd(W,p)` and
+`cliffAddConstNC(W,d)` → `2·pc + 14W − 15`; `cliffAddConst(W,d) → 2·pc + 14W − 6`;
+`cliffPPTotal(k) = 5·(2^k − k − 1) + 2k + 2`.  Every one of the nineteen remaining columns runs
+through at least one of those six names, which is why ONE edit unblocks the lane and no proof
+below it can close first.
+
+⚠⚠ **DO NOT "FIX" THIS BY CHANGING `crzCost`.**  `crzCost 0 = 3` is the tree's frozen leaf price
+and five columns above are welded to it.  The line that is wrong is the one in the artifact.
+
+★ WHAT FOLLOWS IS THE DIAGNOSTIC ITSELF, WELDED: the subject is the same `elabAt gGadgets …
+Circ.call` these columns use, the spec side is the same `gDefs`, and the conclusion is a REFUTATION
+of `SpecCost` rather than an assertion about it.  A spec-driven method is supposed to produce
+exactly this when the implementation and the line disagree. -/
+
+qparmspec_def gCmpReq from "FormalRV/Audit/Gidney2025/70_Gidney2025.prog" for "gidneyCompare"
+
+/-- ★ FIVE keys, and `clifford` is an `.app` — the first column in this file whose spec side goes
+    through a `define` rather than an inline expression. -/
+theorem gidneyCompare_resource_is_the_parse :
+    gCmpReq.resource =
+      [ (ResKey.toffoli, .var "n")
+      , (ResKey.t, .mul (.lit 7) (.var "n"))
+      , (ResKey.rot, .lit 0)
+      , (ResKey.meas, .var "n")
+      , (ResKey.clifford, .app "cliffCmp" [.var "n"]) ] := rfl
+
+/-- ⚠⚠ **A PIN ON A CALL CANNOT WITNESS ITS CALLEE** — the `resource` pin above only fixes the
+    `.app` HEAD.  This is the `rfl` against the real `DefEnv` that says what `cliffCmp` IS. -/
+theorem cliffCmp_lookup :
+    ∃ d : Defn, gDefs.find? (fun p => p.1 == "cliffCmp") = some ("cliffCmp", d)
+      ∧ d.params = ["n"]
+      ∧ d.body = SExpr.sub (.mul (.lit 11) (.var "n")) (.lit 3) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+/-- ★ The spec side of `gidneyCompare`'s `clifford` key, evaluated through `gDefs` at abstract `n`.
+    ⚠ Stated in ℤ, not ℕ: `toI` lands in ℤ and `11n − 3` is what `specCostOK` compares against, so
+    a ℕ-monus statement would quietly be a different claim at `n = 0`. -/
+theorem cliffCmp_evalF (dim n maskBits W width : Nat) :
+    toI (SExpr.evalF gDefs 64 (gCtx dim n maskBits W width) (.app "cliffCmp" [.var "n"]))
+      = 11 * (n : ℤ) - 3 := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := cliffCmp_lookup
+  rw [show (64 : Nat) = 63 + 1 from rfl,
+      evalF_app_any gDefs 63 (gCtx dim n maskBits W width) "cliffCmp" "cliffCmp"
+        [SExpr.var "n"] d hfind, hparams, hbody]
+  rw [evalF_sub_any, evalF_mul_any, evalF_lit_any, evalF_lit_any, evalF_var_any]
+  rw [show (Ctx.lookupVar
+        { gCtx dim n maskBits W width with
+          vars := (["n"].zip ([SExpr.var "n"].map
+                    (fun a => SExpr.evalF gDefs 63 (gCtx dim n maskBits W width) a)))
+                  ++ (gCtx dim n maskBits W width).vars } "n")
+      = ((n : ℕ) : ℂ) from by
+        simp [Ctx.lookupVar, evalF_var_any, gCtx, ctxOf, natEnv]]
+  rw [show ((11 : ℕ) : ℂ) * ((n : ℕ) : ℂ) - ((3 : ℕ) : ℂ) = (((11 * (n : ℤ) - 3 : ℤ)) : ℂ) from by
+        push_cast; ring]
+  exact toI_intCast _
+
+/-! ### §9a THE MEASURED TABLE — on the ELABORATE, at the shipped parse
+
+⚠ These are `rfl` against `Circ.cost?` of `elabAt gGadgets`, not against a hand-built composite.
+★ `toffoli`, `t`, `meas` and `rot` are RIGHT at every width — `n`, `7n`, `n`, `0` — which is what
+makes the `clifford` column a defect in one line rather than evidence of a wrong circuit. -/
+
+set_option maxHeartbeats 1000000 in
+theorem gidneyCompare_measured_costs :
+    Circ.cost? [] []
+        (elabAt gGadgets [] 40 [] (Circ.call "gidneyCompare" [.lit 2, .lit 0] MapExpr.idM))
+      = some { t := 14, toff := 2, cliff := 23, meas := 2 }
+  ∧ Circ.cost? [] []
+        (elabAt gGadgets [] 40 [] (Circ.call "gidneyCompare" [.lit 4, .lit 0] MapExpr.idM))
+      = some { t := 28, toff := 4, cliff := 49, meas := 4 }
+  ∧ Circ.cost? [] []
+        (elabAt gGadgets [] 40 [] (Circ.call "gidneyCompare" [.lit 6, .lit 0] MapExpr.idM))
+      = some { t := 42, toff := 6, cliff := 75, meas := 6 } :=
+  ⟨rfl, rfl, rfl⟩
+
+/-- ★★ **THE GAP IS `2 × meas` AT EVERY WIDTH — FLAT.**  `23−19 = 4 = 2·2`, `49−41 = 8 = 2·4`,
+    `75−63 = 12 = 2·6`.  A per-release constant, not a drifting exponent: that is the arithmetic
+    signature of a leaf price differing by a fixed amount, and it is why the fix is six `define`
+    lines and not a re-derivation. -/
+theorem gidneyCompare_gap_is_two_per_release :
+    (23 : ℤ) - (11 * 2 - 3) = 2 * 2
+  ∧ (49 : ℤ) - (11 * 4 - 3) = 2 * 4
+  ∧ (75 : ℤ) - (11 * 6 - 3) = 2 * 6 := by
+  refine ⟨by norm_num, by norm_num, by norm_num⟩
+
+/-! ### §9b ⚠⚠⚠ THE REFUTATION, WELDED
+
+★ THE SUBJECT IS THE SAME OBJECT THE FIVE GREEN COLUMNS USE — `elabAt gGadgets [] fuel env
+(Circ.call "gidneyCompare" …)` — and the conclusion is `¬ SpecCost`.  It is stated at the same
+`gCmpReq`/`gDefs`/`gCtx` triple `gidneyCompare_R_count_parsed_holds` WOULD have been stated at, so
+it is not a claim about a look-alike. -/
+
+set_option maxHeartbeats 1000000 in
+/-- ⚠⚠⚠ **`gidneyCompare`'s COLUMN IS FALSE AS THE ARTIFACT WRITES IT**, at `n = 4`, ∀ `dim` and
+    ∀ the other four context bindings.  The circuit charges `49` Cliffords; `cliffCmp(4) = 41`. -/
+theorem gidneyCompare_column_is_refuted_at_width_4 (dim maskBits W width : Nat) :
+    ¬ SpecCost [] []
+        (elabAt gGadgets [] 40 [] (Circ.call "gidneyCompare" [.lit 4, .lit 0] MapExpr.idM))
+        gCmpReq gDefs 64 (gCtx dim 4 maskBits W width) := by
+  rintro ⟨cost, hc, hOK⟩
+  rw [gidneyCompare_measured_costs.2.1] at hc
+  cases hc
+  have hmem : (ResKey.clifford, SExpr.app "cliffCmp" [SExpr.var "n"]) ∈ gCmpReq.resource := by
+    rw [gidneyCompare_resource_is_the_parse]; simp
+  have h := hOK ResKey.clifford (SExpr.app "cliffCmp" [SExpr.var "n"]) hmem
+  rw [cliffCmp_evalF dim 4 maskBits W width] at h
+  norm_num at h
+
+/-- ⚠ ANTI-VACUITY FOR THE REFUTATION ITSELF.  A `¬ SpecCost` is worthless if `SpecCost` is
+    unsatisfiable at this triple for a boring reason — e.g. the circuit refusing to price.  It does
+    price (`gidneyCompare_measured_costs`), and the SAME shape at the SAME width is INHABITED once
+    the `clifford` key is the measured one: `specCostOK` holds of the four keys the artifact got
+    right, exhibited here on the artifact's own `resource` list minus its one wrong entry. -/
+theorem gidneyCompare_four_of_five_keys_hold (dim maskBits W width : Nat) :
+    ∀ key val, (key, val) ∈
+        [ (ResKey.toffoli, SExpr.var "n"), (ResKey.t, SExpr.mul (.lit 7) (.var "n"))
+        , (ResKey.rot, SExpr.lit 0), (ResKey.meas, SExpr.var "n") ] →
+      (match key with
+       | .toffoli  => ((4 : Nat) : ℤ) = toI (SExpr.evalF gDefs 64 (gCtx dim 4 maskBits W width) val)
+       | .t        => ((28 : Nat) : ℤ) = toI (SExpr.evalF gDefs 64 (gCtx dim 4 maskBits W width) val)
+       | .rot      => ((0 : Nat) : ℤ) = toI (SExpr.evalF gDefs 64 (gCtx dim 4 maskBits W width) val)
+       | .meas     => ((4 : Nat) : ℤ) = toI (SExpr.evalF gDefs 64 (gCtx dim 4 maskBits W width) val)
+       | _         => True) := by
+  intro key val hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
+  · exact toI_of_natCast_eq (m := 4) (by simp only [evalF_var', look_n])
+  · refine toI_of_natCast_eq (m := 28) ?_
+    simp only [evalF_mul', evalF_lit', evalF_var', look_n]; push_cast; ring
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 4) (by simp only [evalF_var', look_n])
+
 #print axioms gGadgets_count
 #print axioms gGradientPrep_R_count_parsed_holds
 #print axioms gGradientPrep_column_is_satisfiable
+#print axioms cliffCmp_evalF
+#print axioms gidneyCompare_measured_costs
+#print axioms gidneyCompare_column_is_refuted_at_width_4
+#print axioms gidneyCompare_four_of_five_keys_hold
 #print axioms gradPrep_split_is_visible
 #print axioms cxCascade_R_count_parsed_holds
 #print axioms scatterBand_R_count_parsed_holds
