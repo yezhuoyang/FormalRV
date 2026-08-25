@@ -91,7 +91,7 @@ is a weaker signal than usual — build your module by name.
 
 | column | definition | proved rows |
 |---|---|---|
-| `specCostOK` (resource) | `QParamMeaning.lean:728` — an **equality** against `Circ.cost?` | **65** Arithmetic / **77** tree-wide |
+| `specCostOK` (resource) | `QParamMeaning.lean:728` — an **equality** against `Circ.cost?` | **97** Arithmetic / **109** tree-wide |
 | `specTriple` (state) | `QParamMeaning.lean:~690` | 6 |
 | `specSat` (state ∧ cost) | `QParamMeaning.lean:746` | **0 — zero uses repo-wide** |
 | `outcomes` | not inside `specSat` at all | 0 |
@@ -118,7 +118,7 @@ g_refutes_a_wrong_clifford -- ⚠⚠ at an ARBITRARY `Cost`. Everything else sho
 
 ★ **The resource column is INDEPENDENT of the state column.** `Circ.cost?` walks the elaborated
 `Circ` directly — no `toBaseCom`, no `Gate`, no basis action. That is why 65 rows were reachable
-while only 6 state rows exist.
+while only 6 state rows exist.  (97 now.)
 
 ### The rules — USE THEM, NEVER WRITE A LOOP INDUCTION
 
