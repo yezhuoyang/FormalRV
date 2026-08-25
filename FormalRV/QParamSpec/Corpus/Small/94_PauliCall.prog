@@ -21,6 +21,11 @@ map id()(i) = i
 define bit(e, k)       = (e >> k) % 2
 define xorN(0, x, y)   = 0
 define xorN(k+1, x, y) = xorN(k, x, y) + ((bit(x, k) ⊕ bit(y, k)) * 2^k)
+# ⚠⚠ ADDED 2026-08-25 WITH THE `clifford`/`ops` CORRECTION BELOW — the SAME defect
+# `93_PauliCond` was corrected for on the same day, still present here because this file was
+# written by copying 93's SHAPE before that correction landed.  A fix applied to one member of a
+# ladder is not applied to the ladder.
+define popc(n, x)      = Σ b < n . bit(x, b)
 
 gadget loadConst[q: w](w, k):
   for 0 ≤ i < w:
@@ -33,8 +38,12 @@ spec loadConst:
     assumes    {{ |v⟩_q[0, w) }}
     ensures    {{ |v ⊕ k⟩_q[0, w) }}
     outcomes   none
-    resource   { toffoli: 0, t: 0, clifford: w, rot: 0, meas: 0,
-                 depth: 1, width: w, ops: w, qubits: w }
+# ⚠⚠⚠ CORRECTED 2026-08-25 — `clifford`/`ops` READ `w`; the body emits an `X` only where a bit
+# of `k` is SET, so the cost is `popc(w, k)`.  Same measurement as 93: n=3 cst=5 gives 2, not 3.
+# ⚠ `depth`/`width`/`qubits` LEFT ALONE — not `specCostOK` keys, and guessing them would
+# repeat the error in a new column.
+    resource   { toffoli: 0, t: 0, clifford: popc(w, k), rot: 0, meas: 0,
+                 depth: 1, width: w, ops: popc(w, k), qubits: w }
 
 program[q: n]:
   loadConst(n, cst) @ id()
@@ -45,5 +54,7 @@ spec program:
     assumes    {{ |v⟩_q[0, n) }}
     ensures    {{ |v ⊕ cst⟩_q[0, n) }}
     outcomes   none
-    resource   { toffoli: 0, t: 0, clifford: n, rot: 0, meas: 0,
-                 depth: 1, width: n, ops: n, qubits: n }
+# ⚠⚠⚠ CORRECTED 2026-08-25 — the program IS `loadConst(n, cst)`, so it inherits the callee's
+# cost exactly: `popc(n, cst)`, not `n`.
+    resource   { toffoli: 0, t: 0, clifford: popc(n, cst), rot: 0, meas: 0,
+                 depth: 1, width: n, ops: popc(n, cst), qubits: n }
