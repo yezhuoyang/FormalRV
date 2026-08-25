@@ -25,7 +25,7 @@ spec program:
   ∀ v < 2^n .
     requires   0 < n  ∧  n ≤ dim  ∧  cst < 2^n
     assumes    {{ |v⟩_q[0, n) }}
-    ensures    {{ |Σ i < n . 2^i * ((bit(v, i) + bit(cst, i)) % 2)⟩_q[0, n) }}
+    ensures    {{ |Σ i < n . 2^i * (((v >> i) % 2 + (cst >> i) % 2) % 2)⟩_q[0, n) }}
     outcomes   none
     resource   { toffoli: 0, t: 0, clifford: n, rot: 0, meas: 0,
                  depth: 1, width: n, ops: n, qubits: n }
