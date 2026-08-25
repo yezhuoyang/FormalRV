@@ -649,6 +649,202 @@ theorem unrollAscSum_fires_at_a_varying_cell (de : DefEnv) (c : Ctx)
     rw [evalF_lit', toI_natCast]
     simp [evalF_var', Ctx.lookupVar, Finset.sum_range_succ]
 
+/-! ## §Vb ★★★★★★ **THE Σ-FOLD RULE (§2b): SANITY AT THREE WIDTHS, AND THREE NEGATIVE CONTROLS**
+
+⚠⚠ **NEITHER HALF CAN BE `#eval`'d, AND THAT IS THE WHOLE REASON BLOCKER C WAS A BLOCKER.**
+`SExpr.evalF` lands in ℂ and `toN` is `noncomputable` (`QParamExpr.lean:113`), so a Σ-valued
+`resource` line has no decision procedure at all.  Everything below is therefore SYMBOLIC on the ℂ
+side; the `decide`s are on the ℕ side only, where they cross-check the closed form.
+
+⚠ **AND THE SUBJECT IS NOT A FICTION.**  `toffL2Defn` below is the MEASURED parse: it was `#eval`'d
+out of `qparmspec_defs … "FormalRV/Audit/Gidney2025/70_Gidney2025.prog"` on 2026-08-24 and is
+constructor-for-constructor what the parser produces for line 129,
+
+    define toffL2(DW, clW) = Σ u < DW - clW . (2*(DW - 1 - u) - 1)
+
+(`a-tally-is-not-a-text-and-a-selftest-can-test-a-fiction`).  It is duplicated here rather than
+imported because `Audit/Gidney2025/ResourceProof.lean` is DOWNSTREAM of this file — the pin that
+makes the duplication honest is `toffL2_matches_paper_closed_form`, which checks the Σ against the
+closed form `(D-cl)*(D+cl-2)` that `70_Gidney2025.prog:378` declares for `gLoop2`. -/
+
+/-- ⚠ THE MEASURED PARSE of `70_Gidney2025.prog:129`; see §Vb's header. -/
+def toffL2Defn : Defn :=
+  { params := ["DW", "clW"]
+  , body := .sum "u" (.sub (.var "DW") (.var "clW"))
+              (.sub (.mul (.lit 2) (.sub (.sub (.var "DW") (.lit 1)) (.var "u"))) (.lit 1)) }
+
+def toffL2Defs : DefEnv := [("toffL2", toffL2Defn)]
+
+/-- ⚠⚠ **THE `rfl` LOOKUP PIN.**  `a-pin-on-a-call-cannot-witness-its-callee`: without this, every
+    theorem below would be a claim about a name the `DefEnv` might not carry, and `SExpr.evalF`'s
+    `.app` arm returns `0` for a missing name — silently, and green. -/
+theorem toffL2_lookup :
+    toffL2Defs.find? (fun p => p.1 == "toffL2") = some ("toffL2", toffL2Defn) := rfl
+
+/-- ★★★★★ **THE Σ BEHIND THE `define`, IN CLOSED ℕ FORM, AT EVERY WIDTH.**
+
+⚠ `1 ≤ cl` is REAL and is not a convenience: at `cl = 0` the last trip has `u = D-1`, the summand is
+`2*0 - 1`, and ℕ monus and ℂ subtraction disagree there (`0` versus `-1`).  `gLoop2`'s own
+`requires` carries `2 ≤ cl`, so nothing is excluded that the paper admits — this is the "state the
+hypothesis, do not paper over it" rail. -/
+theorem toffL2_value (F : Nat) (c : Ctx) (D cl : Nat) (hcl : 1 ≤ cl) (hD : cl ≤ D) :
+    SExpr.evalF toffL2Defs (F+1) c (.app "toffL2" [.lit D, .lit cl])
+      = (((∑ i ∈ Finset.range (D - cl), (2*(D - 1 - i) - 1) : Nat)) : ℂ) := by
+  have hctx : calleeCtx toffL2Defs F c toffL2Defn [.lit D, .lit cl]
+      = { c with vars := ("DW", ((D : Nat) : ℂ)) :: ("clW", ((cl : Nat) : ℂ)) :: c.vars } := by
+    simp [calleeCtx, toffL2Defn, SExpr.evalF]
+  refine evalF_app_sum_nat toffL2Defs F c "toffL2" "toffL2" [.lit D, .lit cl] toffL2Defn
+    "u" _ _ (D - cl) (fun i => 2*(D - 1 - i) - 1) toffL2_lookup rfl ?_ ?_
+  · rw [hctx]
+    have hDW : ({ c with vars := ("DW", ((D : Nat) : ℂ)) :: ("clW", ((cl : Nat) : ℂ)) :: c.vars }
+        : Ctx).lookupVar "DW" = ((D : Nat) : ℂ) := by simp [Ctx.lookupVar]
+    have hcW : ({ c with vars := ("DW", ((D : Nat) : ℂ)) :: ("clW", ((cl : Nat) : ℂ)) :: c.vars }
+        : Ctx).lookupVar "clW" = ((cl : Nat) : ℂ) := by simp [Ctx.lookupVar]
+    simp only [SExpr.evalF, hDW, hcW, ← Nat.cast_sub hD]
+    simp [toN, toI_natCast]
+  · intro i hi
+    -- ⚠ the summand is POSITIVE on every trip, and that is what `1 ≤ cl` buys.
+    obtain ⟨k, rfl⟩ : ∃ k, D = i + 2 + k := ⟨D - i - 2, by omega⟩
+    rw [hctx]
+    have hDW : (({ c with vars := ("DW", ((i+2+k : Nat) : ℂ)) :: ("clW", ((cl : Nat) : ℂ))
+        :: c.vars } : Ctx).withVar "u" ((i : Nat) : ℂ)).lookupVar "DW" = ((i+2+k : Nat) : ℂ) := by
+      simp [Ctx.withVar, Ctx.lookupVar]
+    have hu : (({ c with vars := ("DW", ((i+2+k : Nat) : ℂ)) :: ("clW", ((cl : Nat) : ℂ))
+        :: c.vars } : Ctx).withVar "u" ((i : Nat) : ℂ)).lookupVar "u" = ((i : Nat) : ℂ) := by
+      simp [Ctx.withVar, Ctx.lookupVar]
+    simp only [SExpr.evalF, hDW, hu,
+      show 2 * (i + 2 + k - 1 - i) - 1 = 2*k + 1 from by omega]
+    push_cast
+    ring
+
+/-- ★ the odd-number sum the reflected summand is, with NO ℕ monus anywhere — which is why `ring`
+    can take the step and `omega` (nonlinear) could not. -/
+private theorem sum_odd_shifted (q : Nat) : ∀ m : Nat,
+    (∑ j ∈ Finset.range m, (2*q + 2*j + 1)) = m * (2*q + m) := by
+  intro m
+  induction m with
+  | zero => simp
+  | succ p ih => rw [Finset.sum_range_succ, ih]; ring
+
+/-- ★★★ **THE POSITIVE FAITHFULNESS TEST — A MATCHING CLOSED FORM AT EVERY WIDTH.**
+    `70_Gidney2025.prog:378` declares `gLoop2`'s total as `(D-cl)*(D+cl-2)`; that IS the Σ.
+    ★ The attribution ladder's positive test: not a ratio at one width but an EQUALITY at all. -/
+theorem toffL2_matches_paper_closed_form (D cl : Nat) (hcl : 1 ≤ cl) (hD : cl ≤ D) :
+    (∑ i ∈ Finset.range (D - cl), (2*(D - 1 - i) - 1)) = (D - cl) * (D + cl - 2) := by
+  obtain ⟨q, rfl⟩ : ∃ q, cl = q + 1 := ⟨cl - 1, by omega⟩
+  obtain ⟨m, rfl⟩ : ∃ m, D = (q + 1) + m := ⟨D - (q+1), by omega⟩
+  have hm : q + 1 + m - (q + 1) = m := by omega
+  rw [hm]
+  -- ⚠ REFLECT FIRST.  The summand moves with the bound, so induction on the bound cannot step;
+  --   `Finset.sum_range_reflect` turns `D-1-i` into an ASCENDING index and then it can.
+  have hre : (∑ i ∈ Finset.range m, (2*(q + 1 + m - 1 - i) - 1))
+      = ∑ i ∈ Finset.range m, (2*q + 2*(m - 1 - i) + 1) :=
+    Finset.sum_congr rfl (fun i hi => by rw [Finset.mem_range] at hi; omega)
+  rw [hre, Finset.sum_range_reflect (fun j => 2*q + 2*j + 1) m, sum_odd_shifted q m]
+  -- ⚠ `m * (2q+m) = m * (q+1+m+(q+1)-2)` is NONLINEAR; `omega` cannot, `congr 1` peels the factor.
+  congr 1
+  omega
+
+/-- ⚠ …AND AT THREE CONCRETE WIDTHS, `decide`d on the ℕ side.  `(5,2) ↦ 15`, `(7,3) ↦ 32`,
+    `(9,4) ↦ 55` — three DIFFERENT totals, so no degenerate reading closes all three. -/
+theorem toffL2_at_three_widths :
+    (∑ i ∈ Finset.range (5-2), (2*(5-1-i)-1)) = 15
+  ∧ (∑ i ∈ Finset.range (7-3), (2*(7-1-i)-1)) = 32
+  ∧ (∑ i ∈ Finset.range (9-4), (2*(9-1-i)-1)) = 55 := by
+  refine ⟨?_, ?_, ?_⟩ <;> decide
+
+/-- ★★ …and the ℂ side lands on those same three numbers, through the rule. -/
+theorem toffL2_value_at_three_widths (F : Nat) (c : Ctx) :
+    SExpr.evalF toffL2Defs (F+1) c (.app "toffL2" [.lit 5, .lit 2]) = ((15 : Nat) : ℂ)
+  ∧ SExpr.evalF toffL2Defs (F+1) c (.app "toffL2" [.lit 7, .lit 3]) = ((32 : Nat) : ℂ)
+  ∧ SExpr.evalF toffL2Defs (F+1) c (.app "toffL2" [.lit 9, .lit 4]) = ((55 : Nat) : ℂ) := by
+  refine ⟨?_, ?_, ?_⟩
+  · rw [toffL2_value F c 5 2 (by norm_num) (by norm_num)]; norm_num [Finset.sum_range_succ]
+  · rw [toffL2_value F c 7 3 (by norm_num) (by norm_num)]; norm_num [Finset.sum_range_succ]
+  · rw [toffL2_value F c 9 4 (by norm_num) (by norm_num)]; norm_num [Finset.sum_range_succ]
+
+/-! ### §Vb′ ⚠⚠ **THE NEGATIVE CONTROLS** — three, each asserting WHICH detector fires
+
+⚠ `a-control-can-be-refused-for-the-wrong-reason-and-look-perfect`: two controls written on this
+campaign were refused for a SYNTAX error and never reached the clause they tested.  Each refusal
+below is therefore paired with an ACCEPTANCE of the same shape differing only in the one thing under
+test, so the refusal is attributable to that thing and to nothing else. -/
+
+/-- the per-trip contexts of a MOVING cell: trip `i` binds `j = i`. -/
+private def ccIdx (i : Nat) : Ctx := { (default : Ctx) with vars := [("j", ((i : ℕ) : ℂ))] }
+
+/-- ★ THE ACCEPTED TWIN.  Cell `j` at trips `0,1,2`; the composite's line is `3 = 0+1+2`. -/
+theorem resourceSumOver_of_values_accepts (de : DefEnv) :
+    ResourceSumOver de 64 ccIdx (default : Ctx) 3
+      (blk [(ResKey.toffoli, .var "j")]) (blk [(ResKey.toffoli, .lit 3)]) := by
+  refine resourceSumOver_of_values (fun k e hmem => ?_)
+  simp only [blk, List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  obtain ⟨rfl, rfl⟩ := hmem
+  refine ⟨.var "j", fun i => i, List.Mem.head _, fun i _ => ?_, ?_⟩
+  · rw [evalF_var']; simp [ccIdx, Ctx.lookupVar]
+  · rw [evalF_lit']; norm_num [Finset.sum_range_succ]
+
+/-- ⚠⚠ **NEGATIVE CONTROL 1 — A WRONG TOTAL IS REJECTED.**  The SAME cell, the SAME three trip
+    contexts, the SAME trip count; only the composite's declared line moves `3 → 4`.  The refusal is
+    therefore attributable to the COEFFICIENT and to nothing structural.  ★ The detector that fires
+    is `ResourceSumOver`'s own value equation `toI(4) = ∑_{i<3} toI(i)`, i.e. `4 = 3` — closed by
+    `omega` AFTER the two `evalF`s are discharged, so the clause really is reached. -/
+theorem resourceSumOver_rejects_a_wrong_total (de : DefEnv) :
+    ¬ ResourceSumOver de 64 ccIdx (default : Ctx) 3
+        (blk [(ResKey.toffoli, .var "j")]) (blk [(ResKey.toffoli, .lit 4)]) := by
+  intro h
+  obtain ⟨e1, hm1, heq⟩ := h ResKey.toffoli (.lit 4) (List.Mem.head _)
+  simp only [blk, List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hm1
+  obtain ⟨-, rfl⟩ := hm1
+  rw [evalF_lit', toI_natCast] at heq
+  simp only [evalF_var', ccIdx, Ctx.lookupVar, List.find?] at heq
+  -- ⚠ NAME THE DETECTOR: the clause really reached is `(4 : ℤ) = 0 + 1 + 2`, i.e. the SUM of the
+  --   three trips' values — not a membership failure, not a shape mismatch.
+  have hfired : ((4 : Nat) : ℤ) = ∑ i ∈ Finset.range 3, ((i : Nat) : ℤ) := by
+    simpa [toI_natCast] using heq
+  rw [show ∑ i ∈ Finset.range 3, ((i : Nat) : ℤ) = 3 from by decide] at hfired
+  omega
+
+/-- ⚠⚠ **NEGATIVE CONTROL 2 — THE OLD, CONSTANT RULE CANNOT REACH THE SAME OBLIGATION.**
+
+★ WHY THIS IS THE CONTROL THAT MATTERS FOR §2b.  If `ResourceScale` (hence `SpecCost.unrollAsc`,
+hence `resourceSumOver_of_scale`) could state this, the Σ-fold rule would be redundant.  It cannot:
+`ResourceScale` reads the CELL's line in the COMPOSITE's context `c`, where `j` is unbound and reads
+`0`, so it can only ever conclude `3 = 3 · 0`.  The detector that fires is that same equation. -/
+theorem resourceScale_cannot_reach_a_moving_cell (de : DefEnv) :
+    ¬ ResourceScale de 64 (default : Ctx) 3
+        (blk [(ResKey.toffoli, .var "j")]) (blk [(ResKey.toffoli, .lit 3)]) := by
+  intro h
+  obtain ⟨e1, hm1, heq⟩ := h ResKey.toffoli (.lit 3) (List.Mem.head _)
+  simp only [blk, List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hm1
+  obtain ⟨-, rfl⟩ := hm1
+  rw [evalF_lit', toI_natCast] at heq
+  have hd : (default : Ctx).vars = [] := rfl
+  simp only [evalF_var', Ctx.lookupVar, hd, List.find?, Option.map_none, Option.getD_none] at heq
+  -- ⚠ NAME THE DETECTOR: `j` is UNBOUND in the composite's context, so the cell reads `0` and the
+  --   clause reached is `(3 : ℤ) = 3 * 0`.  That is the exact reason a constant rule cannot see a
+  --   moving cell — nothing about the block's shape.
+  have hfired : ((3 : Nat) : ℤ) = (3 : ℤ) * toI (0 : ℂ) := heq
+  rw [show toI (0 : ℂ) = 0 from by simp [toI]] at hfired
+  omega
+
+/-- ⚠⚠ **NEGATIVE CONTROL 3 — WHY `SpecCost`'s `∃` IS LOAD-BEARING.**
+
+`Circ.cost?` is `none` on any SURVIVING `.call` (`Shor/Program/CostSym.lean:135`), so a `∀`-shaped
+resource judgment would be satisfied by a program that REFUSES TO PRICE — vacuously, and green.
+`SpecCost` is `∃ cost, cost? = some cost ∧ …`, so the refusal propagates: an unelaborated `gLoop2Step`
+call satisfies NO block at all, whatever that block says.  ⇒ every Σ-fold column must be stated on
+the ELABORATED circuit, and `SpecCost.unrollAscSum`'s `hcell` is where that is checked. -/
+theorem unelaborated_call_refuses_to_price (env : VarEnv) (aenv : ArrEnv) :
+    Circ.cost? env aenv (Circ.call "gLoop2Step" [.lit 5] MapExpr.idM) = none := rfl
+
+theorem unelaborated_call_satisfies_no_block (env : VarEnv) (aenv : ArrEnv)
+    (de : DefEnv) (c : Ctx) (B : SpecBlock) :
+    ¬ SpecCost env aenv (Circ.call "gLoop2Step" [.lit 5] MapExpr.idM) B de 64 c := by
+  rintro ⟨cost, hprice, -⟩
+  rw [unelaborated_call_refuses_to_price] at hprice
+  simp at hprice
+
 /-! ## §S ★★★★★★ THE **SEMANTIC** SEQUENCE RULE — the one this file did not have
 
 ⚠⚠ **EVERY COMPOSITION RULE ABOVE IS `SpecCost.*`, i.e. the RESOURCE judgment.**  Until now there
