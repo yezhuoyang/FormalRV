@@ -7,7 +7,7 @@
 
   In the kernel's execution semantics, decoding is free:
 
-      ResourceKernel.step : | .decode _ => some s          -- identity
+      ResourceKernel.step : | .decode _ _ => some s          -- identity
 
   It does not advance `Kern.cycle` (only `.extract` does), sets no flag, and can never return `none`.
   `Compile.surgeryBlock_runs` confirms it: the whole block costs `dE.eval env` cycles and the trailing

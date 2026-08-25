@@ -47,7 +47,7 @@ open FormalRV.QEC.Kernel.LPauli
 pre-existing statement yields at most one, so this is a conservative extension of
 `Adaptive.resolveTarget`. -/
 def resolveTargets (outs : Outcomes) (env : String → Nat) : QECStmt → List LTarget
-  | .mergeOp tgt => [tgt]
+  | .mergeOp tgt _ => [tgt]
   | .condMerge sel tT tE => [if parityOf outs env sel then tT else tE]
   | .mergeBatch ts => ts
   | _ => []

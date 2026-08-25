@@ -57,7 +57,7 @@ measurements are equal and CNOTs are derived from them, ONE walk carries all thr
 
 /-- Stabilizer checks one statement measures, at merge arity `k` and distance `d`. -/
 def stmtChecks (P : PhysSpec) (d k : Nat) (env : String → Nat) : QECStmt → Nat
-  | .extract r => r.eval env * P.checksPerRound k d
+  | .extract r _ => r.eval env * P.checksPerRound k d
   | _ => 0
 
 /-- **CHECKS MEASURED BY A PROGRAM**, summed exactly over the loop. -/
@@ -68,6 +68,8 @@ def progChecks (P : PhysSpec) (d k : Nat) (env : String → Nat) : QECProg → N
   | .forRange v lo hi body =>
       sumOver (lo.eval env) (hi.eval env - lo.eval env)
         (fun i => progChecks P d k (upd env v i) body)
+  -- ★ An unresolved call measures 0 checks; `QECProg.hasCall` is why that is not silent.
+  | .call _ _ => 0
 
 /-- Preps: one per check per round. -/
 def progPreps (P : PhysSpec) (d k : Nat) (env : String → Nat) (p : QECProg) : Nat :=

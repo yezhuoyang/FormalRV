@@ -69,6 +69,9 @@ def progOperators (outs : Outcomes) (env : String → Nat) : QECProg → List GT
   | .stmt _ => []
   | .seq a b => progOperators outs env a ++ progOperators outs env b
   | .forRange _ _ _ _ => []
+  -- ★ `[]` for the same reason `forRange` gives `[]`: which operator a CALL measures depends on
+  --   the arguments, and a caller-blind list would be a lie.  Resolve first.
+  | .call _ _ => []
 
 /-! ## §2. ★★ THE LOGICAL PAULI MEASUREMENT IS LOWERED CORRECTLY. -/
 

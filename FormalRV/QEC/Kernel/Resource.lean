@@ -40,7 +40,7 @@ tile demand now reads the environment — as it must, if a board is to scale wit
 
 /-- Syndrome-extraction cycles one statement runs. -/
 def stmtCycles (env : String → Nat) : QECStmt → Nat
-  | .extract r => r.eval env
+  | .extract r _ => r.eval env
   | _ => 0
 
 /-- Tiles one statement demands at its peak. -/
@@ -53,8 +53,8 @@ def stmtTiles (env : String → Nat) : QECStmt → Nat
 def stmtSyscalls : QECStmt → Nat
   | .request _ => 1
   | .release => 1
-  | .decode _ => 1
-  | .magic _ _ => 1
+  | .decode _ _ => 1
+  | .magic _ _ _ => 1
   | _ => 0
 
 /-! ### ★ THE SYSCALL COST CONTRACT.
@@ -90,25 +90,25 @@ structure SyscallSpecOK (S : SyscallSpec) : Prop where
 def stmtSyscallLatency (S : SyscallSpec) (env : String → Nat) : QECStmt → Nat
   | .request _ => S.requestLatency
   | .release => S.releaseLatency
-  | .decode r => S.decodeLatency (r.eval env)
-  | .magic k c => S.magicLatency k (c.eval env)
+  | .decode r _ => S.decodeLatency (r.eval env)
+  | .magic k c _ => S.magicLatency k (c.eval env)
   | _ => 0
 
 /-- Factory tiles one statement demands while it runs. -/
 def stmtFactoryTiles (S : SyscallSpec) : QECStmt → Nat
-  | .magic k _ => S.magicTiles k
+  | .magic k _ _ => S.magicTiles k
   | _ => 0
 
 /-- Magic states one statement draws. -/
 def stmtMagic (env : String → Nat) : QECStmt → Nat
-  | .magic _ c => c.eval env
+  | .magic _ c _ => c.eval env
   | _ => 0
 
 /-- Seams one statement opens.  ⚠ A `condMerge` opens exactly ONE seam — whichever branch runs, a
 single seam is opened and closed.  Letting the catch-all arm absorb it would silently price the
 adaptive primitive at zero, which §5's control rules out. -/
 def stmtMerges : QECStmt → Nat
-  | .mergeOp _ => 1
+  | .mergeOp _ _ => 1
   | .condMerge _ _ _ => 1
   | .mergeBatch _ => 1
   | _ => 0
@@ -123,7 +123,7 @@ high-rate-surgery speedup (Cain–Xu App. C.1).
 ⚠ Deliberately a SECOND counter rather than a redefinition of `stmtMerges`: every existing consumer
 of the seam count (`compileStmt_cycle_count`, the routing monitor, `Audit`) keeps its meaning. -/
 def stmtPPMs : QECStmt → Nat
-  | .mergeOp _ => 1
+  | .mergeOp _ _ => 1
   | .condMerge _ _ _ => 1
   | .mergeBatch ts => ts.length
   | _ => 0

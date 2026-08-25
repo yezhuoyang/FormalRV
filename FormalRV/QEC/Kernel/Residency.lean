@@ -151,14 +151,14 @@ def stmtLedger : QECStmt → Ledger
   | .alloc _         => ⟨0, 1, 1⟩
   | .free            => ⟨1, 0, 0⟩
   | .request _       => Ledger.id
-  | .mergeOp _       => Ledger.id
+  | .mergeOp _ _       => Ledger.id
   | .condMerge _ _ _ => Ledger.id
   | .mergeBatch _    => Ledger.id
-  | .extract _       => Ledger.id
+  | .extract _ _       => Ledger.id
   | .split           => Ledger.id
   | .release         => Ledger.id
-  | .decode _        => Ledger.id
-  | .magic _ _       => Ledger.id
+  | .decode _ _        => Ledger.id
+  | .magic _ _ _       => Ledger.id
 
 /-- Ledger of `n` consecutive trips, composed in program order.  Standalone and structural on the
 trip count, exactly like `Resource.sumOver`, so concrete controls reduce definitionally. -/
@@ -174,6 +174,8 @@ def progLedger (env : String → Nat) : QECProg → Ledger
   | .forRange v lo hi body =>
       ledgerOver (lo.eval env) (hi.eval env - lo.eval env)
         (fun i => progLedger (upd env v i) body)
+  -- ★ An unresolved call touches no board here — `QECProg.hasCall` is why that is not silent.
+  | .call _ _ => Ledger.id
 
 /-- **THE BOARD A PROGRAM NEEDS**, in logical patches. -/
 def progBoardPatches (env : String → Nat) (p : QECProg) : Nat :=
@@ -208,6 +210,7 @@ theorem progLedger_wf (env : String → Nat) : ∀ p : QECProg, Ledger.Wf (progL
   | .stmt s => stmtLedger_wf s
   | .seq a b => comp_wf (progLedger_wf env b)
   | .forRange v lo hi b => ledgerOver_wf _ _ _ (fun i => progLedger_wf (upd env v i) b)
+  | .call _ _ => id_wf
 
 /-! ## §4. ★ THE LOOP ARM — where the trip count either does or does not reach the board. -/
 
@@ -258,6 +261,10 @@ def touchesBoard : QECProg → Bool
   | .stmt _ => false
   | .seq a b => touchesBoard a || touchesBoard b
   | .forRange _ _ _ b => touchesBoard b
+  -- ⚠ `false` is the honest answer for a node with NO BODY, and it is safe only because
+  --   `progLedger` gives the same node `Ledger.id` — the two agree, which is what
+  --   `noAlloc_ledger_id` needs.  Resolve before asking either question of a real program.
+  | .call _ _ => false
 
 /-- **★★ A PROGRAM THAT NEVER ALLOCATES HAS NO BOARD.**  Not a caveat in a header — a theorem.
 Every program this repository compiles today satisfies the hypothesis, because no arm of
@@ -266,6 +273,7 @@ corridor-and-factory figure, and this is the proof of it. -/
 theorem noAlloc_ledger_id (env : String → Nat) :
     ∀ p : QECProg, touchesBoard p = false → progLedger env p = Ledger.id
   | .skip, _ => rfl
+  | .call _ _, _ => rfl
   | .stmt s, h => by
       cases s <;> simp [touchesBoard] at h <;> rfl
   | .seq a b, h => by

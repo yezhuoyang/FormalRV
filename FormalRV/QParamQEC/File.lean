@@ -993,7 +993,10 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
       | [addrS, rndS] =>
         match parseAddrE addrS, parseRoundsE rndS, parseRangeE "c" rngS with
         | some ad, some rr, some cr =>
-            .ok (QECProg.stmt (QECStmt.extract rr),
+            -- ★★ §1b.  The address and the syndrome band were already PARSED and CHECKED here
+            --    and then dropped on the floor; now they ride in the node.
+            .ok (QECProg.stmt (QECStmt.extract rr
+                   (some ⟨⟨ad.family, ad.block, ad.logical⟩, ⟨cr.lo, cr.hi⟩⟩)),
                  noteTabs ln [ad.block, ad.logical, rr, cr.lo, cr.hi]
                    { st with
                      obs  := st.obs ++ [obRange ln st.binders "c" cr,
@@ -1012,7 +1015,7 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
         | none =>
             .error s!"line {ln}: `decode` with no preceding `extract` — there is no syndrome to submit"
         | some prev =>
-            .ok (QECProg.stmt (QECStmt.decode rr),
+            .ok (QECProg.stmt (QECStmt.decode rr (some ⟨cr.lo, cr.hi⟩)),
                  noteTabs ln [rr, cr.lo, cr.hi]
                    { st with obs := st.obs ++ [obDecode ln st.binders prev cr] })
       | _, _ => .error s!"line {ln}: expected `decode rounds=E c[lo,hi)`"
@@ -1033,9 +1036,10 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
             if cc == IdxExpr.lit 0 then
               .error s!"line {ln}: `magic` draws ZERO states — a draw of nothing is not a draw"
             else
-              -- ⚠ `-> anc[lo,hi)` IS CHECKED AND THEN DROPPED: `QECStmt.magic` carries a COUNT and
-              --   no site (`Kernel/Syntax.lean:216`), so the landing pad survives only as C6.
-              .ok (QECProg.stmt (QECStmt.magic kk cc),
+              -- ★★ §1b.  `-> anc[lo,hi)` used to be CHECKED AND THEN DROPPED — `QECStmt.magic`
+              --    carried a count and no site, so the landing pad survived only as C6.  It rides
+              --    in the node now, and C6 still checks it.
+              .ok (QECProg.stmt (QECStmt.magic kk cc (some ⟨ar.lo, ar.hi⟩)),
                    noteTabs ln [cc, ar.lo, ar.hi]
                      { st with obs := st.obs ++ [obRange ln st.binders "anc" ar,
                                                  obCovered ln st.binders st.live "`magic`" ar] })
@@ -1428,7 +1432,8 @@ def readBlockAt : Nat → Nat → ReadCtx → RState → Lines → List QECProg 
                 | .ok (body, st', rest') =>
                   if body.isEmpty then .error s!"line {ln}: `{nmS.trim}` has an empty body" else
                   readBlockAt f ind C { st' with merges := st.merges } rest'
-                    (seqAll ([QECProg.stmt (QECStmt.mergeOp (targetAt C.bases fac))]
+                    (seqAll ([QECProg.stmt (QECStmt.mergeOp (targetAt C.bases fac)
+                                 (some ⟨nmS.trim, dp.2.1, dp.2.2, ⟨ar.lo, ar.hi⟩⟩))]
                               ++ body ++ [QECProg.stmt QECStmt.split]) :: acc)
               | _, _, _ =>
                 .error s!"line {ln}: expected `<code>[[n,k,d]] T = merge <factors> with anc[lo,hi):`"

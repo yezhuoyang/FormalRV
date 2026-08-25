@@ -65,14 +65,14 @@ def stmtScan : QECStmt → SysState → Option SysState
   | .alloc _, σ => some σ
   | .free, σ => if σ.merging then none else some σ
   | .request _, σ => if σ.held then none else some ⟨true, σ.merging⟩
-  | .mergeOp _, σ => if σ.held && !σ.merging then some ⟨σ.held, true⟩ else none
+  | .mergeOp _ _, σ => if σ.held && !σ.merging then some ⟨σ.held, true⟩ else none
   | .condMerge _ _ _, σ => if σ.held && !σ.merging then some ⟨σ.held, true⟩ else none
   | .mergeBatch _, σ => if σ.held && !σ.merging then some ⟨σ.held, true⟩ else none
-  | .extract _, σ => if σ.merging then some σ else none
+  | .extract _ _, σ => if σ.merging then some σ else none
   | .split, σ => if σ.merging then some ⟨σ.held, false⟩ else none
   | .release, σ => if σ.held && !σ.merging then some ⟨false, σ.merging⟩ else none
-  | .decode _, σ => some σ
-  | .magic _ _, σ => some σ
+  | .decode _ _, σ => some σ
+  | .magic _ _ _, σ => some σ
 
 /-- **THE PROGRAM SCAN.**  ★ The `forRange` arm is the whole design: a loop is well-disciplined iff
 its body returns the state it received.  No trip count appears, so the check is `O(syntax)`. -/
@@ -86,6 +86,12 @@ def syscallScan : QECProg → SysState → Option SysState
       match syscallScan body σ with
       | none => none
       | some τ => if τ = σ then some σ else none
+  -- ★★ A CALL IS REFUSED.  This is a DISCIPLINE check — "no merge without a grant" — so the
+  --   conservative answer is the one that declines to certify: an unresolved callee could open a
+  --   seam it never closes, and threading σ unchanged would pass a program nobody looked inside.
+  --   Same direction as `Decode.ffScan` and `Exec.exec`; the opposite of a cost column's 0, and
+  --   for the same reason.
+  | .call _ _, _ => none
 
 /-- **THE TOP-LEVEL CHECK.**  Start and end with nothing held and no seam open. -/
 def syscallOK (p : QECProg) : Bool :=

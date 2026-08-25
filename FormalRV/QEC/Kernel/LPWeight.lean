@@ -62,7 +62,7 @@ is its body's — the same law `Resource.progPeakTiles` has, for the same reason
 
 /-- Ancilla qubits one statement demands, given the ancilla law and the operator oracle. -/
 def stmtAncilla (anc : Nat → Nat) (w : Nat → Nat → Nat) (env : String → Nat) : QECStmt → Nat
-  | .mergeOp tgt =>
+  | .mergeOp tgt _ =>
       anc ((tgt.map (fun f => w (f.patch.eval env) (f.logical.eval env))).foldl (· + ·) 0)
   | .condMerge _ tT tE =>
       -- ⚠ Only one branch runs, but the provider must PROVISION for either, so the demand is the
@@ -77,6 +77,8 @@ def progAncilla (anc : Nat → Nat) (w : Nat → Nat → Nat) (env : String → 
   | .stmt s => stmtAncilla anc w env s
   | .seq a b => max (progAncilla anc w env a) (progAncilla anc w env b)
   | .forRange _ _ _ b => progAncilla anc w env b
+  -- ★ An unresolved call contributes 0; `QECProg.hasCall` is why that is not silent.
+  | .call _ _ => 0
 
 /-- The peak is a loop invariant, at arbitrary bounds — one ancilla system, reused. -/
 theorem progAncilla_forRange (anc : Nat → Nat) (w : Nat → Nat → Nat) (env : String → Nat)

@@ -41,6 +41,10 @@ import FormalRV.QParam.Unitary
 import FormalRV.QParam.Ex1_ParallelH
 -- for `underBinders_mp1`, the ONLY existing way to reason under a block's `∀` prefix.
 import FormalRV.QParamSpec.QParamCompose
+-- ★ §8b′ ONLY: `Nat.sub_one_mul_sum_log_div_pow_eq_sub_sum_digits`, which IS Draper's `wn-eqn`
+--   (`Σ_{i≥1} ⌊n/2ⁱ⌋ = n − w(n)`) at `p = 2`.  Checked BEFORE writing an induction: Mathlib has
+--   the arithmetic, so §8b′ builds only the stationary-bound generalisation and the transport.
+import Mathlib.Data.Nat.Digits.Lemmas
 
 namespace FormalRV.QParamSpec.CorpusRail
 
@@ -837,6 +841,164 @@ theorem valN_sum_is_satisfiable (de : DefEnv) (fuel : Nat) (c : Ctx) :
         (valN_lit _ _ _ _)
         (fun k _ => valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar]))]
   congr 1
+
+/-- ★ **THE `List.foldl` `valN_sum` HANDS BACK IS A `Finset.range` SUM.**
+
+⚠ Needed because the two halves of the resource rail speak different dialects: `SExpr.evalF`'s
+`.sum` arm is a `List.range` fold (`QParamExpr.lean:410`) while `Grover.cost_unrollAsc_sum` and
+`Meaning.ResourceSumOver` state their answers as `∑ k ∈ Finset.range m`.  Without this bridge a
+Σ-valued `resource` line cannot be compared with a varying-cell loop's cost at all. -/
+theorem foldl_range_add_eq_sum (g : Nat → Nat) : ∀ m : Nat,
+    (List.range m).foldl (fun acc k => acc + g k) 0 = ∑ k ∈ Finset.range m, g k := by
+  intro m
+  induction m with
+  | zero => simp
+  | succ p ih =>
+      rw [List.range_succ, List.foldl_append, ih, Finset.sum_range_succ]
+      rfl
+
+/-! ### §8b′ ★★★★★★ DRAPER'S BINARY-WEIGHT IDENTITY, INSIDE `SExpr.evalF`
+
+⚠⚠ **`Σ_{i≥1} ⌊n/2ⁱ⌋ = n − w(n)`** — `log-adder.tex:137-138`, eq. `wn-eqn`.  A per-paper agent
+proving Cain–Xu's QCLA columns named this as one of exactly two blockers: our circuits produce the
+Σ (one carry-tree round per `i`), Draper's closed forms are stated in `w(n)` and `⌊log n⌋`, and
+without the bridge NO Draper column can ever close.
+
+★ **THE ARITHMETIC IS MATHLIB'S, AND IT WAS CHECKED BEFORE ANY INDUCTION WAS WRITTEN.**
+`Nat.sub_one_mul_sum_log_div_pow_eq_sub_sum_digits` (`Mathlib/Data/Nat/Digits/Lemmas.lean:199`)
+reads `(p − 1) * ∑ i ∈ range (log p n).succ, n / p ^ i.succ = n − (p.digits n).sum`; at `p = 2` the
+left factor is `1` and the digit sum IS the popcount.  Nothing about ℕ is re-proved below.  What
+IS built is the two things Mathlib cannot supply:
+
+1. **the stationary-bound generalisation** — the paper's Σ runs to `⌊log n⌋`, but a `.prog` loop
+   runs to whatever bound its own `for` says, so the identity is needed at ANY `b` with `n < 2ᵇ`;
+2. **the transport into `evalF`** — the ⚠ hard half.  `SExpr.evalF` lands in ℂ and `toN` is
+   `noncomputable` (`QParamExpr.lean:113`), so this can never be `#eval`'d; it is discharged
+   SYMBOLICALLY through §8b's Σ arm, §8's `valN_shr`/`valN_add`/`valN_var`, and nothing else.
+
+⚠⚠ **`w` IS NOT IN THE GRAMMAR AND CANNOT BE ADDED** (`never-add-spec-syntax-and-fix-defective-specs`).
+`SExpr` has `sum`, `shr` and `ilog2` and no popcount, so a `.prog` `resource` line CANNOT be
+written as `n - w(n)`: it must be written as the Σ.  ⇒ the deliverable is the CLOSED FORM OF THE Σ
+ARM, and `binWeight` below exists to NAME that closed form on the Lean side so a Draper column can
+be compared with the paper — it is not, and must not become, a spec-language leaf. -/
+
+/-- `w(n)` — the binary weight (popcount), as the base-2 digit sum.  ⚠ LEAN-SIDE ONLY; see §8b′'s
+    header for why this is deliberately not an `SExpr` leaf. -/
+def binWeight (n : Nat) : Nat := (Nat.digits 2 n).sum
+
+/-- `w(n) ≤ n`, so `n − w(n)` is honest under ℕ monus. -/
+theorem binWeight_le (n : Nat) : binWeight n ≤ n := Nat.digit_sum_le 2 n
+
+/-- ★★★★★★ **THE IDENTITY, AT ANY BOUND PAST WHICH THE TERMS VANISH.**
+
+`∑_{i<b} ⌊n/2^(i+1)⌋ = n − w(n)` whenever `n < 2ᵇ`.  The bound is the loop's own trip count, not
+`⌊log n⌋`: a carry tree over an `n`-bit register runs a fixed number of rounds and the identity has
+to hold at THAT number.  Terms past `⌊log₂ n⌋` are `0`, which is the whole content added to
+Mathlib's `log`-bounded form. -/
+theorem sum_shr_eq_sub_binWeight (n b : Nat) (hb : n < 2 ^ b) :
+    ∑ i ∈ Finset.range b, n / 2 ^ (i + 1) = n - binWeight n := by
+  have key : ∑ i ∈ Finset.range (Nat.log 2 n + 1), n / 2 ^ (i + 1) = n - binWeight n := by
+    have h := Nat.sub_one_mul_sum_log_div_pow_eq_sub_sum_digits (p := 2) n
+    simpa [binWeight] using h
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · simp [binWeight]
+  · have hlog : Nat.log 2 n + 1 ≤ b := Nat.log_lt_of_lt_pow hn.ne' hb
+    rw [← key]
+    refine (Finset.sum_subset (Finset.range_subset_range.mpr hlog) ?_).symm
+    intro i _ hni
+    simp only [Finset.mem_range, not_lt] at hni
+    exact Nat.div_eq_of_lt (lt_of_lt_of_le (Nat.lt_pow_succ_log_self (by norm_num) n)
+      (Nat.pow_le_pow_right (by norm_num) (by omega)))
+
+/-- ★★★★★★ **THE Σ OF SHIFTS, IN CLOSED FORM, INSIDE `SExpr.evalF`** — the bridge itself.
+
+A parsed line `Σ i < B . (N >> (i + 1))` — the ONLY way the grammar can express Draper's Σ — reads
+as the natural number `n − w(n)`, provided the bound admits `n < 2^b`.
+
+⚠ `hnE` is quantified over the binder value because `N` is read INSIDE the Σ's context; at the
+overwhelmingly common `N = .var "n"` it is discharged by one `simp [Ctx.withVar, Ctx.lookupVar]`,
+since `withVar` shadows `v` and not `n`. -/
+theorem valN_sum_shr_succ (de : DefEnv) (fuel : Nat) (c : Ctx) (v : String)
+    (bd nE : SExpr) (n b : Nat)
+    (hbd : SExpr.evalF de fuel c bd = (b : ℂ))
+    (hnE : ∀ k : Nat, SExpr.evalF de fuel (c.withVar v ((k : Nat) : ℂ)) nE = (n : ℂ))
+    (hb : n < 2 ^ b) :
+    SExpr.evalF de fuel c (SExpr.sum v bd (SExpr.shr nE (SExpr.add (.var v) (.lit 1))))
+      = ((n - binWeight n : Nat) : ℂ) := by
+  rw [valN_sum de fuel c v bd (SExpr.shr nE (SExpr.add (.var v) (.lit 1))) b
+        (fun k => n / 2 ^ (k + 1)) hbd
+        (fun k _ => valN_shr de fuel _ _ _ n (k + 1) (hnE k)
+          (valN_add de fuel _ _ _ k 1
+            (valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar]))
+            (valN_lit _ _ _ _))),
+      foldl_range_add_eq_sum, sum_shr_eq_sub_binWeight n b hb]
+
+/-- ★★★★★ …AND AT THE `toI` BOUNDARY, which is where `specCostOK` and `ResourceSumOver` read. -/
+theorem toI_sum_shr_succ (de : DefEnv) (fuel : Nat) (c : Ctx) (v : String)
+    (bd nE : SExpr) (n b : Nat)
+    (hbd : SExpr.evalF de fuel c bd = (b : ℂ))
+    (hnE : ∀ k : Nat, SExpr.evalF de fuel (c.withVar v ((k : Nat) : ℂ)) nE = (n : ℂ))
+    (hb : n < 2 ^ b) :
+    toI (SExpr.evalF de fuel c (SExpr.sum v bd (SExpr.shr nE (SExpr.add (.var v) (.lit 1)))))
+      = ((n - binWeight n : Nat) : ℤ) := by
+  rw [valN_sum_shr_succ de fuel c v bd nE n b hbd hnE hb, toI_cast]
+
+/-- ★★★★★★ **§8b MEETS THE LOOP RULE: A Σ LINE *IS* THE SUM OF ITS CELL LINES.**
+
+⚠⚠ This is the equation `Meaning.ResourceSumOver` demands, and it is the ONLY thing standing
+between a Σ-valued `resource` line and a `SpecCost.unrollAscSum` column.  Without it every lane
+with a varying loop re-derives the Σ arm; with it, a lane supplies `hbo` (what one trip's line
+reads to) and nothing else.
+
+★ BODY-AGNOSTIC.  `bo` is arbitrary — the Draper carry tree's `N >> (v+1)` is one instance, and the
+closed form of THAT instance is `toI_sum_shr_succ`.  ⚠ `hbo` is bounded by `k < b` for the reason
+`valN_sum`'s docstring gives: an unbounded cell equation is unmeetable by a fuel-bounded body. -/
+theorem toI_sum_eq_sum_toI_body (de : DefEnv) (fuel : Nat) (c : Ctx) (v : String)
+    (bd bo : SExpr) (b : Nat) (g : Nat → Nat)
+    (hbd : SExpr.evalF de fuel c bd = (b : ℂ))
+    (hbo : ∀ k : Nat, k < b →
+      SExpr.evalF de fuel (c.withVar v ((k : Nat) : ℂ)) bo = ((g k : Nat) : ℂ)) :
+    toI (SExpr.evalF de fuel c (SExpr.sum v bd bo))
+      = ∑ i ∈ Finset.range b, toI (SExpr.evalF de fuel (c.withVar v ((i : Nat) : ℂ)) bo) := by
+  rw [valN_sum de fuel c v bd bo b g hbd hbo, foldl_range_add_eq_sum, toI_cast, Nat.cast_sum]
+  exact Finset.sum_congr rfl (fun i hi => by rw [hbo i (Finset.mem_range.mp hi), toI_cast])
+
+/-- ★★★★★ **…AND THE SIDE CONDITION ITSELF, DISCHARGED.**  `hmem` is the lane's only input: the
+    composite's line for key `k` is the Σ, and the cell's line for that key is the Σ's body.  Every
+    other ingredient is §8b's.  The per-trip contexts are `c.withVar v i` — which is exactly what
+    `elab_forRange` binds on the circuit side, so the two halves of the loop rule agree by
+    construction rather than by a lane's choice of `cc`. -/
+theorem resourceSumOver_of_sum_line (de : DefEnv) (c : Ctx) (v : String)
+    {B1 B : SpecBlock} (bd bo : SExpr) (b : Nat) (g : Nat → Nat)
+    (hbd : SExpr.evalF de 64 c bd = (b : ℂ))
+    (hbo : ∀ k : Nat, k < b →
+      SExpr.evalF de 64 (c.withVar v ((k : Nat) : ℂ)) bo = ((g k : Nat) : ℂ))
+    (hmem : ∀ (k : ResKey) (e : SExpr), (k, e) ∈ B.resource →
+      e = SExpr.sum v bd bo ∧ (k, bo) ∈ B1.resource) :
+    Meaning.ResourceSumOver de 64 (fun i => c.withVar v ((i : Nat) : ℂ)) c b B1 B := by
+  intro k e hm
+  obtain ⟨rfl, hb1⟩ := hmem k e hm
+  exact ⟨bo, hb1, toI_sum_eq_sum_toI_body de 64 c v bd bo b g hbd hbo⟩
+
+/-- ⚠⚠ **ANTI-VACUITY AND CROSS-CHECK FOR §8b′, ON A NUMBER WHOSE THREE TERMS DIFFER.**
+
+At `n = 11 = 1011₂`: `w(11) = 3` and `⌊11/2⌋ + ⌊11/4⌋ + ⌊11/8⌋ + ⌊11/16⌋ = 5 + 2 + 1 + 0 = 8
+= 11 − 3`.  ★ The point of `11` rather than a power of two is that every term is DIFFERENT and the
+closed form is not reachable by a degenerate reading. -/
+theorem sum_shr_eq_sub_binWeight_at_eleven :
+    ∑ i ∈ Finset.range 4, 11 / 2 ^ (i + 1) = 8 ∧ binWeight 11 = 3 ∧ (11 : Nat) - binWeight 11 = 8 :=
+  ⟨by decide, by decide, by decide⟩
+
+/-- ⚠ …and the EVALUATOR side is not vacuous either: the bridge fires on a real parsed shape. -/
+theorem valN_sum_shr_succ_is_satisfiable (de : DefEnv) (fuel : Nat) :
+    SExpr.evalF de fuel { (default : Ctx) with vars := [("n", ((11 : ℕ) : ℂ))] }
+        (SExpr.sum "i" (SExpr.lit 4) (SExpr.shr (.var "n") (SExpr.add (.var "i") (.lit 1))))
+      = ((8 : Nat) : ℂ) := by
+  rw [valN_sum_shr_succ de fuel _ "i" (SExpr.lit 4) (.var "n") 11 4
+        (valN_lit _ _ _ _)
+        (fun k => by simp [SExpr.evalF, Ctx.withVar, Ctx.lookupVar])
+        (by norm_num)]
+  norm_num [binWeight]
 
 /-- ⚠⚠ **THE ANTI-VACUITY WITNESS for §8** (`unsatisfiable-hypothesis-passes-every-gate`).
     `valN_iteCmp_eq` is the only rule here with IMPLICATION hypotheses, and a rule whose two branch

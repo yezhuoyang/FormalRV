@@ -6,6 +6,32 @@
   dependency, and `touch` does not help either (lake hashes content).  After editing
   `70_Gidney2025.prog`, change THIS file or the constants below silently keep the OLD parse.
 
+  ⚠⚠⚠ **2026-08-24 18:08 — THIS FILE IS CURRENTLY BLOCKED, AND NOT BY ANYTHING IN IT.**
+
+  It was written against, and **BUILT GREEN AT 18:14 AGAINST**, a working-tree
+  `70_Gidney2025.prog` of **1631 lines / 53 gadgets** that `parseChecked` ACCEPTED.  At 18:08 a
+  concurrent session reverted the working tree; `70_Gidney2025.prog` (and `60_GE2021.prog`) are now
+  back at HEAD — **1140 lines**, and both are **REFUSED**:
+
+      70_Gidney2025: REFUSED — `gOnePrime`: two record origins both open at c[cb]
+      60_GE2021    : REFUSED — `gModExpRwLoaded`: the record origin c[cb] sits inside the loop
+                     over `m` but does not mention `m`
+
+  ⇒ `prog_env` (which goes through `parseChecked`) now fails at §1 and every constant below is
+  unresolvable.  **Nothing in this file is wrong; its INPUT was destroyed.**  The ~490 lines of
+  record-band repairs that made the artifact parse were never committed and are not in any stash
+  (`git log -- <file>` reaches only `0c2df8aa`; `git stash list` is empty).
+
+  ★ RESTORE THE `.prog` AND THIS FILE BUILDS AS IT STANDS — no edit to it is needed.  The five
+  `*_resource_is_the_parse` and five `*_defines` pins were `#eval`'d off that parse
+  (`scripts/ProbeGidneyResource.lean`), which is exactly why they are `rfl`: they will fail LOUDLY
+  against any other version rather than quietly certify a stale circuit.
+
+  ⚠ It is also OUTSIDE THE DEFAULT BUILD GRAPH — `FormalRV.lean` → `FormalRV.Audit` does not
+  reach it — so being red here does not turn CI red.  That is convenient today and is the same
+  blindness `ppm-spec-layer-is-outside-the-build-graph` records; add the import once the artifact
+  is restored.
+
   ## ★★★ THE CANONICAL PATH, AND NOTHING ELSE
 
   Modelled on `FormalRV/Audit/CainXu2026/ResourceProof.lean`.  Every theorem is one of two shapes:

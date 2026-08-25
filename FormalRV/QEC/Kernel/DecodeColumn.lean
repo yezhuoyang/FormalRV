@@ -45,12 +45,12 @@ open FormalRV.QEC.Kernel
 
 /-- Decoder invocations one statement makes. -/
 def stmtDecodes : QECStmt → Nat
-  | .decode _ => 1
+  | .decode _ _ => 1
   | _ => 0
 
 /-- Syndrome rounds one statement submits to the decoder. -/
 def stmtDecodeRounds (env : String → Nat) : QECStmt → Nat
-  | .decode r => r.eval env
+  | .decode r _ => r.eval env
   | _ => 0
 
 /-- **DECODER INVOCATIONS**, exactly summed over the loop's trip values — the same shape
@@ -68,7 +68,7 @@ def progDecodes (env : String → Nat) : QECProg → Nat
 
 /-- Syndrome-extraction invocations one statement makes. -/
 def stmtExtracts : QECStmt → Nat
-  | .extract _ => 1
+  | .extract _ _ => 1
   | _ => 0
 
 /-- **SYNDROME EXTRACTIONS**, exactly summed — the twin of `progDecodes`.
@@ -140,8 +140,8 @@ def ffScan : Bool → QECProg → Option Bool
   | d, .skip => some d
   | d, .stmt s =>
       match s with
-      | .extract _ => some false
-      | .decode _ => some true
+      | .extract _ _ => some false
+      | .decode _ _ => some true
       | .condMerge _ _ _ => if d then some d else none
       | _ => some d
   | d, .seq a b =>

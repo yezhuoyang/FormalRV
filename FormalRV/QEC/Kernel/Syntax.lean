@@ -156,6 +156,58 @@ abbrev LTarget := List LFactor
 needs.  The logical indices and Pauli kinds are invisible to it by design. -/
 def LTarget.patches (t : LTarget) : List IdxExpr := t.map LFactor.patch
 
+/-! ## §1b. ★★★ THE SURFACE FIELDS — which BITS and which ANCILLAS, stated in the program.
+
+**Owner, 2026-08-24:** *"there should be explicit specification which set of classical bits store
+syndrome data, which set of Ancilla qubits help Lattice Merge."*
+
+`QECStmt` held `extract (rounds)` and nothing else, while the surface writes
+
+    mergedSurface[[18,1,3]] T0 = merge Z[P[0][0]] Z[P[1][0]] with anc[0,5)
+      extract T0[0][0] rounds=3 -> c[0,48)
+      decode  rounds=3         c[0,48)
+
+so five surface fields existed in the TEXT and nowhere in the term.  The reader checked them and
+threw them away, the printer could not write them back, and nothing holding a `QECStmt` could say
+which bits a syndrome landed in.  These four types are those fields.
+
+⚠⚠ **EVERY ONE IS AN `Option`, AND THAT IS THE DESIGN, NOT A CONVENIENCE.**  88 sites in 41 files
+CONSTRUCT these statements — the resource proofs, the Shor board, the audit layers — and none has a
+syndrome band to state.  A default `⟨.lit 0, .lit 0⟩` would put a FABRICATED bit range into every
+one of them, which is the plausible-number defect this repo keeps paying for.  `none` means **this
+layer does not state it**; `Render` prints an unwritable marker rather than inventing one; and only
+a reader that actually parsed the range, or an allocator that actually assigned it, makes a `some`. -/
+
+/-- A half-open band `[lo, hi)` — a syndrome range `c[lo,hi)` or an ancilla range `anc[lo,hi)`. -/
+structure Band where
+  lo : IdxExpr
+  hi : IdxExpr
+  deriving Repr, Inhabited
+
+/-- A symbolic address `family[block][logical]` — the `T0[0][0]` an `extract` names.
+⚠ Distinct from `Addr` (`Layout.lean`), whose indices are `Nat` and so cannot name `P[i][0]`
+inside a loop. -/
+structure SAddr where
+  family  : String
+  block   : IdxExpr
+  logical : IdxExpr
+  deriving Repr, Inhabited
+
+/-- The block a merge BINDS: `mergedSurface[[18,1,3]] T0 = … with anc[0,5)`.
+★ `n` is checked against the operands — a merge preserves data — so it is a claim, not a label. -/
+structure MergedBlk where
+  name : String
+  n    : Nat
+  k    : Nat
+  anc  : Band
+  deriving Repr, Inhabited
+
+/-- Where an extraction's syndrome goes: the block it reads and the bits it writes. -/
+structure ExtractSite where
+  blk : SAddr
+  dst : Band
+  deriving Repr, Inhabited
+
 /-! ## §2. The statement — with SYSTEM CALLS AS AST NODES. -/
 
 /-- One system-level statement.  `request`/`release` are ordinary constructors: the syscall is part
@@ -168,7 +220,7 @@ inductive QECStmt where
   /-- SYSCALL: request a routing corridor, presenting the corridor. -/
   | request (g : RegionE)
   /-- Open a seam measuring the logical Pauli product `tgt`. -/
-  | mergeOp (tgt : LTarget)
+  | mergeOp (tgt : LTarget) (blk : Option MergedBlk := none)
   /-- Open a seam whose measured operator is chosen AT RUNTIME by the XOR-parity of the earlier
   outcome slots `sel` — Litinski's selective destruction.
 
@@ -193,8 +245,9 @@ inductive QECStmt where
   a well-formedness obligation, checked by `Syscall.PPMContract.batchDisjoint`, not by the monitor —
   the monitor sees only patch indices. -/
   | mergeBatch (tgts : List LTarget)
-  /-- Run syndrome extraction for a symbolic number of rounds. -/
-  | extract (rounds : IdxExpr)
+  /-- Run syndrome extraction for a symbolic number of rounds.
+  ★ `site` is §1b: the block read and the bits written.  `none` = not stated at this layer. -/
+  | extract (rounds : IdxExpr) (site : Option ExtractSite := none)
   /-- Close the seam. -/
   | split
   /-- SYSCALL: hand the corridor back. -/
@@ -206,14 +259,14 @@ inductive QECStmt where
   reaction-unlimited by fiat.  Making it a node rather than an implicit background service is
   what lets both be counted, and lets §`decodeBeforeFeedforward` state the discipline that a
   conditional operation may not run on undecoded syndrome. -/
-  | decode (rounds : IdxExpr)
+  | decode (rounds : IdxExpr) (src : Option Band := none)
   /-- SYSCALL: draw `count` magic states of species `kind` from the factory bank.
 
   A `|T⟩` or `|CCZ⟩` does not appear from nowhere: a factory occupies qubits and emits at a finite
   rate, so consuming one is a REQUEST on a system resource exactly as routing is.  Without this node
   the magic demand of a program is invisible at this layer and no audit can charge it — which was
   the state of affairs before, recorded in `Audit`'s header and now repaired. -/
-  | magic (kind : MagicKind) (count : IdxExpr)
+  | magic (kind : MagicKind) (count : IdxExpr) (dst : Option Band := none)
   deriving Repr, Inhabited
 
 /-- **THE UNIFORM-AXIS MERGE**, retained with its former signature so every existing program is
@@ -325,15 +378,15 @@ def evalStmt (env : String → Nat) : QECStmt → QECOp
   | .alloc r => .alloc (evalRegion env r)
   | .free => .free
   | .request g => .request (evalRegion env g)
-  | .mergeOp tgt => .merge ((LTarget.patches tgt).map (fun e => e.eval env))
+  | .mergeOp tgt _ => .merge ((LTarget.patches tgt).map (fun e => e.eval env))
   | .condMerge _ tT tE =>
       .merge ((LTarget.patches tT ++ LTarget.patches tE).map (fun e => e.eval env))
   | .mergeBatch ts => .merge ((ts.flatMap LTarget.patches).map (fun e => e.eval env))
-  | .extract r => .extract (r.eval env)
+  | .extract r _ => .extract (r.eval env)
   | .split => .split
   | .release => .release
-  | .decode r => .decode (r.eval env)
-  | .magic k c => .magic k (c.eval env)
+  | .decode r _ => .decode (r.eval env)
+  | .magic k c _ => .magic k (c.eval env)
 
 /-! ## §5. Printing — the test of parametricity.
 
@@ -358,17 +411,17 @@ def QECStmt.pretty : QECStmt → String
   | .alloc r => "alloc " ++ fmtRegion r
   | .free => "free"
   | .request g => "syscall request " ++ fmtRegion g
-  | .mergeOp tgt => "merge " ++ fmtTarget tgt
+  | .mergeOp tgt _ => "merge " ++ fmtTarget tgt
   | .condMerge sel tT tE =>
       "condMerge on parity[" ++ String.intercalate ", " (sel.map IdxExpr.pretty) ++ "] ? "
         ++ fmtTarget tT ++ " : " ++ fmtTarget tE
   | .mergeBatch ts =>
       "mergeBatch " ++ String.intercalate " & " (ts.map fmtTarget)
-  | .extract r => "extract " ++ r.pretty
+  | .extract r _ => "extract " ++ r.pretty
   | .split => "split"
   | .release => "syscall release"
-  | .decode r => "syscall decode " ++ r.pretty
-  | .magic k c =>
+  | .decode r _ => "syscall decode " ++ r.pretty
+  | .magic k c _ =>
       "syscall magic " ++ (match k with | .tState => "|T>" | .cczState => "|CCZ>") ++ " x" ++ c.pretty
 
 def indent (n : Nat) : String := String.mk (List.replicate (2 * n) ' ')

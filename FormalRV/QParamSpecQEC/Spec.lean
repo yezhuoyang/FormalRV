@@ -62,13 +62,13 @@ def QECCost.add (x y : QECCost) : QECCost :=
 products at once is several merges; counting the statement would price a batch as a single seam and
 make the whole point of batching invisible in the number. -/
 def stmtCost : QECStmt → QECCost
-  | .mergeOp _        => ⟨1, 0, 0, 0, 0⟩
+  | .mergeOp _ _        => ⟨1, 0, 0, 0, 0⟩
   | .condMerge _ _ _  => ⟨1, 0, 0, 0, 0⟩
   | .mergeBatch tgts  => ⟨tgts.length, 0, 0, 0, 0⟩
-  | .extract _        => ⟨0, 1, 0, 0, 0⟩
-  | .decode _         => ⟨0, 0, 1, 0, 0⟩
+  | .extract _ _        => ⟨0, 1, 0, 0, 0⟩
+  | .decode _ _         => ⟨0, 0, 1, 0, 0⟩
   | .alloc _          => ⟨0, 0, 0, 1, 0⟩
-  | .magic _ _        => ⟨0, 0, 0, 0, 1⟩
+  | .magic _ _ _        => ⟨0, 0, 0, 0, 1⟩
   | _                 => QECCost.zero
 
 /-- **THE READ-OFF.**  Nothing is supplied; every field is counted. -/

@@ -41,6 +41,12 @@ deriving instance Lean.ToExpr for LogicalOp
 deriving instance Lean.ToExpr for QecStmtS
 deriving instance Lean.ToExpr for LFactor
 deriving instance Lean.ToExpr for RegionE
+-- ★ §1b's surface fields.  `qec_def` turns a parsed file into a Lean CONSTANT, so every type a
+--   statement now carries needs a `ToExpr` — otherwise the binding silently could not be built.
+deriving instance Lean.ToExpr for Band
+deriving instance Lean.ToExpr for SAddr
+deriving instance Lean.ToExpr for MergedBlk
+deriving instance Lean.ToExpr for ExtractSite
 deriving instance Lean.ToExpr for MagicKind
 deriving instance Lean.ToExpr for QECStmt
 

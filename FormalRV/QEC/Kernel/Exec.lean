@@ -47,6 +47,12 @@ def iterate (f : Nat → Kern → Option Kern) (start : Nat) : Nat → Kern → 
 /-- **THE INTERPRETER.**  `stmt` grounds the symbolic statement and hands it to the reference
 monitor; `forRange` binds the loop variable to each trip value in turn. -/
 def exec (M : Device) (env : String → Nat) : QECProg → Kern → Option Kern
+  -- ★★ A CALL IS **REFUSED**, NOT STEPPED OVER.  `QECProg.call` carries a name and no body, so
+  --   there is nothing here to execute; returning `some s` would silently execute the callee as a
+  --   NO-OP and every safety theorem below would then hold of a program that skipped it.  Resolve
+  --   first (`QParamQEC.File.resolveProg`) — `QECProg.hasCall` is the discipline.  Same direction
+  --   as `Decode.ffScan`: a semantics declines rather than certifies.
+  | .call _ _, _ => none
   | .skip, s => some s
   | .stmt st, s => step M s (evalStmt env st)
   | .seq a b, s => match exec M env a s with

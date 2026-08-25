@@ -309,15 +309,15 @@ def stmtItems (D : QecDecl) : QECStmt → List Item
   | .free => [.closes .alc "free"]
   | .request g => [.leaf ("request " ++ routeRegionOf g)]
   | .release => [.leaf "release"]
-  | .mergeOp t => [.opens .mrg ("merge " ++ targetOf D t)]
+  | .mergeOp t _ => [.opens .mrg ("merge " ++ targetOf D t)]
   | .condMerge sel tT tE => [.opens .mrg (condLine D sel tT tE)]
   | .mergeBatch ts => [.opens .mrg ("mergeBatch " ++ String.intercalate " & " (ts.map (targetOf D)))]
   | .split => [.closes .mrg "split"]
   -- ⚠ SHORTER THAN THE GRAMMAR: `.extract` holds rounds and NOTHING ELSE — no address, no `c[…)`.
-  | .extract r => [.leaf ("extract rounds=" ++ r.pretty)]
-  | .decode r => [.leaf ("decode rounds=" ++ r.pretty)]
+  | .extract r _ => [.leaf ("extract rounds=" ++ r.pretty)]
+  | .decode r _ => [.leaf ("decode rounds=" ++ r.pretty)]
   -- ⚠ `-> anc[lo,hi)` IS NOT PRINTED BECAUSE IT IS NOT CARRIED: `.magic` takes a COUNT, no site.
-  | .magic k c => [.leaf ("magic " ++ speciesOf k ++ " x" ++ atomOf c)]
+  | .magic k c _ => [.leaf ("magic " ++ speciesOf k ++ " x" ++ atomOf c)]
 
 /-! ## §6. ★★ THE GUARD, READ BACK OUT OF ITS IVERSON BRACKET.
 

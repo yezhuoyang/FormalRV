@@ -203,7 +203,7 @@ program[q: 1, c: 24, anc: 0]:
   extract P[0][0] rounds=3 -> c[0,24)
   decode rounds=3 c[0,24)
 " with
-  | .ok (_, sts, _, _) => (sts.filter (fun s => match s with | .magic _ _ => true | _ => false)).length
+  | .ok (_, sts, _, _) => (sts.filter (fun s => match s with | .magic _ _ _ => true | _ => false)).length
   | .error _ => 0) == 2
 
 /-! ⚠⚠ THE NEGATIVE CONTROLS.  A production never seen to refuse is not known to parse anything. -/

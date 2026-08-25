@@ -97,6 +97,36 @@ def ResourceScale (de : DefEnv) (fuel : Nat) (c : Ctx) (m : Nat) (B1 B : SpecBlo
     ∃ v1, (k, v1) ∈ B1.resource ∧
       toI (SExpr.evalF de fuel c v) = (m : ℤ) * toI (SExpr.evalF de fuel c v1)
 
+/-- ★★★★★★ **`B` READS AS THE Σ OVER `k < m` OF `B1`, EACH TRIP READ IN ITS OWN CONTEXT.**
+
+⚠⚠ This is the side condition `ResourceScale` becomes when the loop's cell is NOT constant.  A
+Draper carry-tree round has `⌊n/2ⁱ⌋` Toffolis at round `i`, and `Gidney2025`'s `gLoop2` step runs
+at `n = D−1−u`: the cell's parsed block does not change, but the CONTEXT it is read in does.  `cc`
+is that per-trip context — the elaborator's `(v, lo + k) :: env` seen from the spec side.
+
+★ `ResourceScale` is the constant instance (`resourceSumOver_of_scale` below), so this generalises
+in place; it is not a second side condition for the same rule.
+
+⚠ Like §2's other three it mentions NO circuit and NO `Cost`: it is a statement about what two
+parsed lines READ TO, which is what keeps the lane's contribution to arithmetic. -/
+def ResourceSumOver (de : DefEnv) (fuel : Nat) (cc : Nat → Ctx) (c : Ctx) (m : Nat)
+    (B1 B : SpecBlock) : Prop :=
+  ∀ k v, (k, v) ∈ B.resource →
+    ∃ v1, (k, v1) ∈ B1.resource ∧
+      toI (SExpr.evalF de fuel c v)
+        = ∑ i ∈ Finset.range m, toI (SExpr.evalF de fuel (cc i) v1)
+
+/-- ★ **`ResourceScale` IS `ResourceSumOver` AT A CONSTANT CONTEXT** — `∑_{i<m} z = m · z`.  This
+    is what makes `SpecCost.unrollAsc` an instance of `SpecCost.unrollAscSum` rather than a
+    parallel rule. -/
+theorem resourceSumOver_of_scale {de : DefEnv} {fuel : Nat} {c : Ctx} {m : Nat}
+    {B1 B : SpecBlock} (h : ResourceScale de fuel c m B1 B) :
+    ResourceSumOver de fuel (fun _ => c) c m B1 B := by
+  intro k v hmem
+  obtain ⟨v1, hm1, he⟩ := h k v hmem
+  refine ⟨v1, hm1, ?_⟩
+  rw [he, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+
 /-- `B` reads exactly as `B1` — the rule of consequence's side condition. -/
 def ResourceSame (de : DefEnv) (fuel : Nat) (c : Ctx) (B1 B : SpecBlock) : Prop :=
   ∀ k v, (k, v) ∈ B.resource →
@@ -139,25 +169,62 @@ theorem SpecCost.seq {env : VarEnv} {aenv : ArrEnv} {p q : Circ} {B1 B2 B : Spec
       | trivial
       | (push_cast; push_cast at e1 e2 hsum; omega)
 
-/-- ★★★★★ **THE LOOP RULE.**  `m` copies of a cell whose cost is `x` cost `m · x`.
+/-- The ℕ→ℤ cast commutes with a `Finset.range` sum — spent once per key by the loop rule below. -/
+private theorem cast_sum_congr {m : Nat} {f : Nat → Nat} {z : Nat → ℤ}
+    (h : ∀ i, (f i : ℤ) = z i) :
+    ((∑ i ∈ Finset.range m, f i : ℕ) : ℤ) = ∑ i ∈ Finset.range m, z i := by
+  rw [Nat.cast_sum]; exact Finset.sum_congr rfl (fun i _ => h i)
+
+/-- ★★★★★★ **THE LOOP RULE — A CELL WHOSE COST MOVES WITH THE TRIP.**
+
+⚠⚠ `SpecCost.unrollAsc` (below) is this rule at a CONSTANT cell, not a second rail.  A per-paper
+agent proving Cain–Xu's QCLA columns reported the absence of exactly this as one of two blockers:
+*"an `unrollAsc` rule for a cell whose cost VARIES with the index — the round loop is not a constant
+cell, so `cost_unrollAsc_const` does not apply"*.
+
+Three inputs, and only the third is the lane's:
+* `hcell` — trip `k` prices to `x k`.  Discharged by `Grover.cost_call_forRange_sum` or `rfl`.
+* `h1` — the CELL's parsed block holds of `x k`, read in the trip's own context `cc k`.
+* `hB` — `ResourceSumOver`: the loop's parsed line reads as `∑_{k<m}` the cell's line.  Pure
+  `SExpr` arithmetic; for a Draper carry tree this is where the binary-weight identity is spent
+  (`Corpus/Rail.lean` §8b′). -/
+theorem SpecCost.unrollAscSum {env : VarEnv} {aenv : ArrEnv} {g : Nat → Circ} {B1 B : SpecBlock}
+    {de : DefEnv} {fuel : Nat} {c : Ctx} {cc : Nat → Ctx} {x : Nat → Cost} (m : Nat)
+    (hcell : ∀ k, Circ.cost? env aenv (g k) = some (x k))
+    (h1 : ∀ k, specCostOK B1 de fuel (cc k) (x k))
+    (hB : ResourceSumOver de fuel cc c m B1 B) :
+    SpecCost env aenv (FormalRV.QParam.unrollAsc g m) B de fuel c := by
+  refine ⟨{ t     := ∑ i ∈ Finset.range m, (x i).t
+          , toff  := ∑ i ∈ Finset.range m, (x i).toff
+          , cliff := ∑ i ∈ Finset.range m, (x i).cliff
+          , rot   := ∑ i ∈ Finset.range m, (x i).rot
+          , meas  := ∑ i ∈ Finset.range m, (x i).meas },
+          FormalRV.QParamSpec.Grover.cost_unrollAsc_sum env aenv 0 x hcell m, ?_⟩
+  intro k v hmem
+  obtain ⟨v1, hm1, hsum⟩ := hB k v hmem
+  -- ⚠ the cell equation must be taken BEFORE `cases k`, so that the `match` in its statement is
+  --   reduced by the SAME `simp only []` that reduces the goal's — `exact` alone will not see
+  --   through a `match` left standing on a literal constructor (measured: four type mismatches).
+  have e1 := fun i => h1 i k v1 hm1
+  cases k <;> simp only [] at e1 ⊢ <;>
+    first | trivial | (rw [hsum]; exact cast_sum_congr e1)
+
+/-- ★★★★★ **THE LOOP RULE AT A CONSTANT CELL.**  `m` copies of a cell whose cost is `x` cost
+    `m · x`.
 
 ⚠ Stated over `FormalRV.QParam.unrollAsc`, because that is what `elabAt` turns a `for` into — the
-lanes never meet a `Circ.forRange` on the resource rail. -/
+lanes never meet a `Circ.forRange` on the resource rail.
+
+⚠ **RE-DERIVED 2026-08-24 AS THE CONSTANT INSTANCE OF `SpecCost.unrollAscSum`.**  Statement
+unchanged; the two loop rules on this rail are now one induction, one side-condition family. -/
 theorem SpecCost.unrollAsc {env : VarEnv} {aenv : ArrEnv} {g : Nat → Circ} {B1 B : SpecBlock}
     {de : DefEnv} {fuel : Nat} {ctx : Ctx} {x : Cost} (m : Nat)
     (hcell : ∀ k, Circ.cost? env aenv (g k) = some x)
     (h1 : specCostOK B1 de fuel ctx x)
     (hB : ResourceScale de fuel ctx m B1 B) :
-    SpecCost env aenv (FormalRV.QParam.unrollAsc g m) B de fuel ctx := by
-  refine ⟨{ t := m * x.t, toff := m * x.toff, cliff := m * x.cliff, rot := m * x.rot,
-            meas := m * x.meas },
-          FormalRV.QParamSpec.Grover.cost_unrollAsc_const env aenv 0 x hcell m, ?_⟩
-  intro k v hmem
-  obtain ⟨v1, hm1, hsc⟩ := hB k v hmem
-  have e1 := h1 k v1 hm1
-  -- ⚠ `omega` cannot do `m * x.toff` — a product of two VARIABLES.  The scale rule is a `rw`
-  --   chain, not an arithmetic decision.
-  cases k <;> first | trivial | (rw [hsc, ← e1]; push_cast; ring)
+    SpecCost env aenv (FormalRV.QParam.unrollAsc g m) B de fuel ctx :=
+  SpecCost.unrollAscSum (cc := fun _ => ctx) (x := fun _ => x) m hcell (fun _ => h1)
+    (resourceSumOver_of_scale hB)
 
 /-- ★★★ **THE RULE OF CONSEQUENCE.**  A block may be replaced by one that READS the same. -/
 theorem SpecCost.conseq {env : VarEnv} {aenv : ArrEnv} {circ : Circ} {B1 B : SpecBlock}
@@ -435,6 +502,45 @@ theorem resourceSum_rejects (de : DefEnv) (c : Ctx) :
   obtain ⟨-, rfl⟩ := hm2
   simp only [evalF_lit', toI_natCast] at hsum
   omega
+
+/-- ⚠⚠ **AND THE VARYING-CELL LOOP RULE IS EXERCISED AT A GENUINELY VARYING CELL.**
+
+★ WHY THIS IS NOT DECORATION.  `SpecCost.unrollAsc` is `unrollAscSum` at a CONSTANT cell, so every
+existing consumer in the tree (all seven Cain–Xu pricing lemmas, `MeasAdderResource`) exercises only
+the constant instance — a general rule that could in practice only ever be applied constantly would
+be the same redundancy it was built to remove, and nothing would notice.
+
+Here cell `k` is `k` Toffolis: the cost MOVES.  The loop's parsed line reads `6`, the cell's reads
+`j`, and the four trip contexts bind `j = 0,1,2,3`.  **`0+1+2+3 = 6` is not `4 · anything`**, so
+`ResourceScale` cannot even state this obligation and `SpecCost.unrollAsc` cannot prove it. -/
+theorem unrollAscSum_fires_at_a_varying_cell (de : DefEnv) (c : Ctx)
+    (env : VarEnv) (aenv : ArrEnv) :
+    SpecCost env aenv
+      (FormalRV.QParam.unrollAsc
+        (fun k => FormalRV.QParam.unrollAsc (fun _ => Circ.CCX (.lit 0) (.lit 1) (.lit 2)) k) 4)
+      (blk [(ResKey.toffoli, .lit 6)]) de 64 c := by
+  refine SpecCost.unrollAscSum
+    (B1 := blk [(ResKey.toffoli, .var "j")])
+    (cc := fun i => { (default : Ctx) with vars := [("j", ((i : ℕ) : ℂ))] })
+    (x := fun k => { t := k * 7, toff := k * 1, cliff := k * 0, rot := k * 0, meas := k * 0 })
+    4
+    (fun k => FormalRV.QParamSpec.Grover.cost_unrollAsc_const env aenv 0
+      ({ t := 7, toff := 1 } : Cost) (fun _ => rfl) k)
+    (fun k => ?_) ?_
+  · intro key val hmem
+    simp only [blk, List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+    obtain ⟨rfl, rfl⟩ := hmem
+    show ((k * 1 : ℕ) : ℤ) = toI (SExpr.evalF de 64 _ (SExpr.var "j"))
+    rw [evalF_var']
+    simp [Ctx.lookupVar]
+  · intro key val hmem
+    simp only [blk, List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+    obtain ⟨rfl, rfl⟩ := hmem
+    refine ⟨.var "j", List.Mem.head _, ?_⟩
+    -- ⚠ `toI_natCast` must fire BEFORE `simp` normalises `((6 : ℕ) : ℂ)` to the ℂ literal `6`,
+    --   after which `toI 6` is stuck (measured).
+    rw [evalF_lit', toI_natCast]
+    simp [evalF_var', Ctx.lookupVar, Finset.sum_range_succ]
 
 /-! ## §S ★★★★★★ THE **SEMANTIC** SEQUENCE RULE — the one this file did not have
 

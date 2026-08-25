@@ -925,6 +925,325 @@ number was written in first and the circuit had to move to meet it.
    a controlled add.  Its `{0}` above is agreement with OUR OWN line, which proves consistency and
    nothing about Draper. -/
 
+/-! ## §9 ★★★ THREE MORE WELDED COLUMNS — `cuccaroMAJ`, `cuccaroUMA`, `qclaFanout`
+
+⚠⚠ **THESE ARE NOT DRAPER COLUMNS EITHER, AND THE REASON DIFFERS FROM §7's.**  §7's four leaves are
+QCLA stages Draper folds into a composite sum.  These three are not in `log-adder.tex` AT ALL:
+`cuccaroMAJ`/`cuccaroUMA` are the RIPPLE adder Cain–Xu's substitution *replaces* — retained because
+the coset preparation still adds at register width, not in runway pieces — and `qclaFanout` is part
+of the controlled adder, which `extensions-sec` does not build.  All three state OUR counts.
+
+★ WHY THEY ARE WORTH PROVING ANYWAY.  `cuccaroMAJ`/`cuccaroUMA` are the first STRAIGHT-LINE bodies in
+this file (`CX ⨾ CX ⨾ CCX`), so they exercise `elab_seq` rather than `elab_forRange`, and they are the
+leaves of `relocAdder` → `mulInPlaceConst` → `cosetPrepFromZero` → the PROGRAM column.  `qclaFanout` is
+the first body that is a leaf `⨾` a LOOP, i.e. the first place a `Cost` ADDITION has to be discharged
+rather than a multiplication — and the first whose arithmetic needs a HYPOTHESIS (`1 + (n−1) = n`
+holds in ℕ only for `n ≥ 1`, which is exactly the gadget's own `requires 0 < n`).
+
+⚠ `qclaFanoutInv` IS DELIBERATELY ABSENT and §10 says why. -/
+
+/-! ### §9a THE PARSE PINS — `#eval`'d off the artifact (`scripts/ProbeCainXuNewCols.lean`)
+
+⚠ `cuccaroMAJ`/`cuccaroUMA` write **TEN** keys, not nine: they are the only blocks in the file
+carrying `toffdepth`.  A nine-long `rcases` chain would not close, and pinning the list is what makes
+that visible instead of mysterious.  ⚠ `qclaFanout` writes **SEVEN** — no `depth`, no `width`. -/
+
+theorem cuccaroMAJ_resource_is_the_parse :
+    cxMAJReq.resource =
+      [ (ResKey.toffoli, .lit 1), (ResKey.t, .lit 7)
+      , (ResKey.clifford, .lit 2), (ResKey.rot, .lit 0), (ResKey.meas, .lit 0)
+      , (ResKey.depth, .lit 3), (ResKey.toffdepth, .lit 1), (ResKey.width, .lit 1)
+      , (ResKey.ops, .lit 3), (ResKey.qubits, .lit 3) ] := rfl
+
+theorem cuccaroUMA_resource_is_the_parse :
+    cxUMAReq.resource =
+      [ (ResKey.toffoli, .lit 1), (ResKey.t, .lit 7)
+      , (ResKey.clifford, .lit 2), (ResKey.rot, .lit 0), (ResKey.meas, .lit 0)
+      , (ResKey.depth, .lit 3), (ResKey.toffdepth, .lit 1), (ResKey.width, .lit 1)
+      , (ResKey.ops, .lit 3), (ResKey.qubits, .lit 3) ] := rfl
+
+theorem qclaFanout_resource_is_the_parse :
+    cxFanoutReq.resource =
+      [ (ResKey.toffoli, .lit 0), (ResKey.t, .lit 0)
+      , (ResKey.clifford, .var "n"), (ResKey.rot, .lit 0), (ResKey.meas, .lit 0)
+      , (ResKey.ops, .var "n"), (ResKey.qubits, .add (.var "n") (.lit 1)) ] := rfl
+
+/-! ### §9b THE COST WITNESSES -/
+
+/-- `CX ⨾ CX ⨾ CCX`: `xCtrlCost 1 = { cliff := 1 }` twice and `xCtrlCost 2 = { t := 7, toff := 1 }`. -/
+def majCost : Cost := { t := 7, toff := 1, cliff := 2 }
+/-- `CCX ⨾ CX ⨾ CX` — the same multiset in the other order, hence the same vector. -/
+def umaCost : Cost := { t := 7, toff := 1, cliff := 2 }
+/-- One seed `CX` plus `n − 1` cascade `CX`s.  ⚠ `= n` only for `n ≥ 1`. -/
+def fanoutCost (n : Nat) : Cost := { cliff := n }
+
+/-! ### §9c THE SPEC HALF -/
+
+theorem cuccaroMAJ_R_count_parsed (dim n : Nat) :
+    specCostOK cxMAJReq cxDefs 64 (cxCtx dim n) majCost := by
+  intro key val hmem
+  rw [cuccaroMAJ_resource_is_the_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
+  · exact toI_of_natCast_eq (m := 1) (by simp [evalF_lit', majCost])
+  · exact toI_of_natCast_eq (m := 7) (by simp [evalF_lit', majCost])
+  · exact toI_of_natCast_eq (m := 2) (by simp [evalF_lit', majCost])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', majCost])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', majCost])
+  · trivial   -- depth     : not constrained by `specCostOK`
+  · trivial   -- toffdepth : ditto
+  · trivial   -- width     : ditto
+  · trivial   -- ops       : ditto
+  · trivial   -- qubits    : ditto
+
+theorem cuccaroUMA_R_count_parsed (dim n : Nat) :
+    specCostOK cxUMAReq cxDefs 64 (cxCtx dim n) umaCost := by
+  intro key val hmem
+  rw [cuccaroUMA_resource_is_the_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
+  · exact toI_of_natCast_eq (m := 1) (by simp [evalF_lit', umaCost])
+  · exact toI_of_natCast_eq (m := 7) (by simp [evalF_lit', umaCost])
+  · exact toI_of_natCast_eq (m := 2) (by simp [evalF_lit', umaCost])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', umaCost])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', umaCost])
+  · trivial
+  · trivial
+  · trivial
+  · trivial
+  · trivial
+
+theorem qclaFanout_R_count_parsed (dim n : Nat) :
+    specCostOK cxFanoutReq cxDefs 64 (cxCtx dim n) (fanoutCost n) := by
+  intro key val hmem
+  rw [qclaFanout_resource_is_the_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', fanoutCost])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', fanoutCost])
+  · exact toI_of_natCast_eq (m := n) (by simp only [evalF_var', look_n, fanoutCost])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', fanoutCost])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', fanoutCost])
+  · trivial   -- ops    : not constrained by `specCostOK`
+  · trivial   -- qubits : ditto
+
+/-! ### §9d THE `*_defines` PINS — `rfl` against `cxGadgets` -/
+
+theorem cuccaroMAJ_defines :
+    ∃ d : GadgetDef, GadgetEnv.find cxGadgets "cuccaroMAJ" = some d
+      ∧ d.params = ["a", "b", "cin"]
+      ∧ d.body =
+          Circ.seq (Circ.CX (.var "cin") (.var "b"))
+            (Circ.seq (Circ.CX (.var "cin") (.var "a"))
+              (Circ.CCX (.var "a") (.var "b") (.var "cin"))) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+theorem cuccaroUMA_defines :
+    ∃ d : GadgetDef, GadgetEnv.find cxGadgets "cuccaroUMA" = some d
+      ∧ d.params = ["a", "b", "cin"]
+      ∧ d.body =
+          Circ.seq (Circ.CCX (.var "a") (.var "b") (.var "cin"))
+            (Circ.seq (Circ.CX (.var "cin") (.var "a"))
+              (Circ.CX (.var "a") (.var "b"))) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+/-- ⚠ THE CASCADE CONTROL IS `qcat + (k − 1)/2`, NOT `qcat + k − 1` — a binary fan-out TREE, not a
+    chain, and `(k-1)/2` parses as `GExpr.div (GExpr.sub …) (.lit 2)`.  Measured, not guessed. -/
+theorem qclaFanout_defines :
+    ∃ d : GadgetDef, GadgetEnv.find cxGadgets "qclaFanout" = some d
+      ∧ d.params = ["n", "qc", "qcat"]
+      ∧ d.body =
+          Circ.seq (Circ.CX (.var "qc") (.var "qcat"))
+            (Circ.forRange "k" (.lit 1) (.var "n")
+              (Circ.CX (GExpr.add (.var "qcat")
+                          (GExpr.div (GExpr.sub (.var "k") (.lit 1)) (.lit 2)))
+                       (GExpr.add (.var "qcat") (.var "k")))) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+/-! ### §9e THE PRICING LEMMAS — on the ELABORATED CALL
+
+★ THE FUEL IS `f + 4`, not §6's `f + 3`, and the extra peel is real: these bodies are three levels
+deep (`call` → `seq` → `seq` → leaf for the Cuccaro pair, `call` → `seq` → `forRange` → leaf for the
+fan-out) where §6's are two.  `f + 4` is the budget at which the elaborate is fully GROUND. -/
+
+theorem cuccaroMAJ_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    (aE bE cinE : GExpr) (m : MapExpr) (hm : m.isId = true) :
+    (elabAt cxGadgets aenv (f + 4) eenv
+        (Circ.call "cuccaroMAJ" [aE, bE, cinE] m)).costN? 0 lenv aenv
+      = some majCost := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := cuccaroMAJ_defines
+  show (elabAt cxGadgets aenv (f + 3 + 1) eenv
+    (Circ.call "cuccaroMAJ" [aE, bE, cinE] m)).costN? 0 lenv aenv = _
+  rw [FormalRV.QParam.elab_call_idM cxGadgets aenv (f + 3) eenv hfind [aE, bE, cinE] hm,
+      hparams, hbody]
+  rfl
+
+theorem cuccaroUMA_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    (aE bE cinE : GExpr) (m : MapExpr) (hm : m.isId = true) :
+    (elabAt cxGadgets aenv (f + 4) eenv
+        (Circ.call "cuccaroUMA" [aE, bE, cinE] m)).costN? 0 lenv aenv
+      = some umaCost := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := cuccaroUMA_defines
+  show (elabAt cxGadgets aenv (f + 3 + 1) eenv
+    (Circ.call "cuccaroUMA" [aE, bE, cinE] m)).costN? 0 lenv aenv = _
+  rw [FormalRV.QParam.elab_call_idM cxGadgets aenv (f + 3) eenv hfind [aE, bE, cinE] hm,
+      hparams, hbody]
+  rfl
+
+/-- ⚠⚠ **THE ONLY PRICING LEMMA IN THIS FILE WITH AN ARITHMETIC SIDE CONDITION.**  The body is one
+    seed `CX` followed by a loop of `n − 1`, so the walk returns `{ cliff := 1 + (n − 1) }`, and in ℕ
+    that is `n` **only when `n ≥ 1`**.  `hn` is exactly `qclaFanout`'s own `requires 0 < n`; §9h
+    MEASURES that at `n = 0` the parsed line claims `0` while the circuit costs `1`, so the hypothesis
+    is load-bearing rather than defensive, and §9g instantiates it so it is not vacuous. -/
+theorem qclaFanout_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    (nE qcE qcatE : GExpr) (m : MapExpr) (hm : m.isId = true) (nv : Nat)
+    (hnE : nE.eval eenv aenv = nv) (hn : 0 < nv) :
+    (elabAt cxGadgets aenv (f + 4) eenv
+        (Circ.call "qclaFanout" [nE, qcE, qcatE] m)).costN? 0 lenv aenv
+      = some (fanoutCost nv) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := qclaFanout_defines
+  show (elabAt cxGadgets aenv (f + 3 + 1) eenv
+    (Circ.call "qclaFanout" [nE, qcE, qcatE] m)).costN? 0 lenv aenv = _
+  rw [FormalRV.QParam.elab_call_idM cxGadgets aenv (f + 3) eenv hfind [nE, qcE, qcatE] hm,
+      hparams, hbody, show f + 3 = f + 2 + 1 from rfl]
+  simp only [Circ.substE, List.map_cons, List.map_nil, FormalRV.QParam.elab_seq,
+    FormalRV.QParam.elab_forRange, show f + 2 = f + 1 + 1 from rfl]
+  show (Circ.seq (Circ.CX (.lit (qcE.eval eenv aenv)) (.lit (qcatE.eval eenv aenv)))
+      (FormalRV.QParam.unrollAsc
+        (fun k => elabAt cxGadgets aenv (f + 1) (("k", (1 : Nat) + k) :: eenv)
+          (Circ.CX (GExpr.add (.lit (qcatE.eval eenv aenv))
+                      (GExpr.div (GExpr.sub (.var "k") (.lit 1)) (.lit 2)))
+                   (GExpr.add (.lit (qcatE.eval eenv aenv)) (.var "k"))))
+        (nE.eval eenv aenv - 1))).costN? 0 lenv aenv = _
+  rw [hnE]
+  show (match (some { cliff := 1 } : Option Cost),
+              (FormalRV.QParam.unrollAsc
+                (fun k => elabAt cxGadgets aenv (f + 1) (("k", (1 : Nat) + k) :: eenv)
+                  (Circ.CX (GExpr.add (.lit (qcatE.eval eenv aenv))
+                              (GExpr.div (GExpr.sub (.var "k") (.lit 1)) (.lit 2)))
+                           (GExpr.add (.lit (qcatE.eval eenv aenv)) (.var "k"))))
+                (nv - 1)).costN? 0 lenv aenv with
+        | some x, some y => some (x + y)
+        | _, _ => none) = _
+  rw [FormalRV.QParamSpec.Grover.cost_unrollAsc_const lenv aenv 0
+        { cliff := 1 } (fun k => rfl) (nv - 1)]
+  show some ((_ : Cost) + _) = _
+  simp only [Option.some_inj, fanoutCost, Cost.add, Cost.mk.injEq]
+  and_intros <;> omega
+
+/-! ### §9f THE COLUMNS, WELDED -/
+
+theorem cuccaroMAJ_R_count_parsed_holds (dim n : Nat) (env : VarEnv) (off : Nat)
+    (aE bE cinE : GExpr) (m : MapExpr) (hm : m.isId = true) :
+    SpecCost env []
+      (elabAt cxGadgets [] (off + 4) env (Circ.call "cuccaroMAJ" [aE, bE, cinE] m))
+      cxMAJReq cxDefs 64 (cxCtx dim n) :=
+  Meaning.SpecCost.intro
+    (cuccaroMAJ_elab_cost env env off aE bE cinE m hm)
+    (cuccaroMAJ_R_count_parsed dim n)
+
+theorem cuccaroUMA_R_count_parsed_holds (dim n : Nat) (env : VarEnv) (off : Nat)
+    (aE bE cinE : GExpr) (m : MapExpr) (hm : m.isId = true) :
+    SpecCost env []
+      (elabAt cxGadgets [] (off + 4) env (Circ.call "cuccaroUMA" [aE, bE, cinE] m))
+      cxUMAReq cxDefs 64 (cxCtx dim n) :=
+  Meaning.SpecCost.intro
+    (cuccaroUMA_elab_cost env env off aE bE cinE m hm)
+    (cuccaroUMA_R_count_parsed dim n)
+
+theorem qclaFanout_R_count_parsed_holds (dim n : Nat) (env : VarEnv) (off : Nat)
+    (nE qcE qcatE : GExpr) (m : MapExpr) (hm : m.isId = true)
+    (hnE : nE.eval env [] = n) (hn : 0 < n) :
+    SpecCost env []
+      (elabAt cxGadgets [] (off + 4) env (Circ.call "qclaFanout" [nE, qcE, qcatE] m))
+      cxFanoutReq cxDefs 64 (cxCtx dim n) :=
+  Meaning.SpecCost.intro
+    (qclaFanout_elab_cost env env off nE qcE qcatE m hm n hnE hn)
+    (qclaFanout_R_count_parsed dim n)
+
+/-! ### §9g ⚠ ANTI-VACUITY, at a NONZERO point with wires the `requires` admits -/
+
+theorem cuccaroMAJ_column_is_satisfiable :
+    SpecCost [("n", 5)] []
+      (elabAt cxGadgets [] (0 + 4) [("n", 5)]
+        (Circ.call "cuccaroMAJ" [.lit 7, .lit 8, .lit 9] MapExpr.idM))
+      cxMAJReq cxDefs 64 (cxCtx 64 5) :=
+  cuccaroMAJ_R_count_parsed_holds 64 5 [("n", 5)] 0 (.lit 7) (.lit 8) (.lit 9) MapExpr.idM rfl
+
+theorem cuccaroUMA_column_is_satisfiable :
+    SpecCost [("n", 5)] []
+      (elabAt cxGadgets [] (0 + 4) [("n", 5)]
+        (Circ.call "cuccaroUMA" [.lit 7, .lit 8, .lit 9] MapExpr.idM))
+      cxUMAReq cxDefs 64 (cxCtx 64 5) :=
+  cuccaroUMA_R_count_parsed_holds 64 5 [("n", 5)] 0 (.lit 7) (.lit 8) (.lit 9) MapExpr.idM rfl
+
+/-- ⚠ `hn : 0 < 5` is DISCHARGED here, so §9e's side condition is known to have an inhabitant. -/
+theorem qclaFanout_column_is_satisfiable :
+    SpecCost [("n", 5)] []
+      (elabAt cxGadgets [] (0 + 4) [("n", 5)]
+        (Circ.call "qclaFanout" [.var "n", .lit 0, .lit 7] MapExpr.idM))
+      cxFanoutReq cxDefs 64 (cxCtx 64 5) :=
+  qclaFanout_R_count_parsed_holds 64 5 [("n", 5)] 0 (.var "n") (.lit 0) (.lit 7)
+    MapExpr.idM rfl rfl (by norm_num)
+
+/-! ### §9h ⚠⚠ THE NEGATIVE CONTROLS -/
+
+theorem cuccaroMAJ_unelaborated_call_refuses_to_price (env : VarEnv) :
+    Circ.cost? env []
+      (elabAt cxGadgets [] 0 env (Circ.call "cuccaroMAJ" [.lit 7, .lit 8, .lit 9] MapExpr.idM))
+      = none := rfl
+
+theorem qclaFanout_unelaborated_call_refuses_to_price (env : VarEnv) :
+    Circ.cost? env []
+      (elabAt cxGadgets [] 0 env (Circ.call "qclaFanout" [.var "n", .lit 0, .lit 7] MapExpr.idM))
+      = none := rfl
+
+/-- ⚠⚠⚠ **THE CONTROL THAT MAKES §9e's SIDE CONDITION REAL: AT `n = 0` THE PARSED LINE IS FALSE ABOUT
+    THE CIRCUIT.**  `qclaFanout`'s `clifford` entry reads `n`, so at `n = 0` it claims ZERO — but the
+    seed `CX(qc, qcat)` sits OUTSIDE the loop and fires regardless, so the circuit costs ONE Clifford.
+    Measured here rather than asserted in prose, which is what distinguishes `hn : 0 < nv` from a
+    decorative hypothesis.  ★ The gadget's own `requires 0 < n` already excludes the point, so this is
+    a witness that the `requires` is load-bearing — not a defect. -/
+theorem qclaFanout_at_zero_costs_one_not_zero :
+    Circ.cost? [] []
+      (elabAt cxGadgets [] 8 [] (Circ.call "qclaFanout" [.lit 0, .lit 0, .lit 7] MapExpr.idM))
+      = some { cliff := 1 } := rfl
+
+/-! ## §10 ⚠ WHAT REMAINS, AND WHY — THE COLUMN-BY-COLUMN LEDGER
+
+**PROVED (10 of 32):** `qclaInitG`, `qclaInitP`, `hadamards` (§6); `qclaSumOut`, `qclaSumIn`,
+`qclaNotB`, `qclaMask` (§7); `cuccaroMAJ`, `cuccaroUMA`, `qclaFanout` (§9).  Every one is WELDED: the
+subject is `elabAt cxGadgets` of the gadget's own CALL at polymorphic fuel, and the obligation is the
+artifact's own `resource` line read off disk by `qparmspec_def`.
+
+**BLOCKED — and the blockers are NAMED, none of them is effort:**
+
+1. `qclaFanoutInv` — its body is `forRangeDown` over the cell `ite (k ≠ 0) CX skip`.  TWO independent
+   blockers, and only the first is the one people expect: (a) the cell's cost is NOT constant in the
+   index (`0` at `k = 0`, `1` elsewhere), so `Grover.cost_unrollAsc_const` does not apply; (b) the
+   descending unroller is `unrollDown`, for which this tree has NO cost rule at all —
+   `cost_unrollAsc_sum` is ASCENDING.
+2. `qclaCarry` / `qclaCarryInv`, and everything above them — `qclaCompute`, `qclaComputeInv`,
+   `qclaOutOfPlace`, `qclaInPlace`, `qclaCtrlInPlace`, the three `Std` placements, `qclaPieceAdd`,
+   `qclaRunwayAdd`, `qclaPieceAddC`, `qclaRunwayAddC`.  These need Draper's weight identity
+   `Σ_{i≥1} ⌊n/2^i⌋ = n − w(n)` (`log-adder.tex:137-138`, eq. `wn-eqn`) available INSIDE
+   `SExpr.evalF`: the round loops each contribute `⌊n/2^s⌋` cells while the parsed line is written in
+   `w(n)`.  ⚠ That identity is not in the tree, and it is not a lane-local fact — it belongs next to
+   `popCount`, not in an audit file.  **This single blocker gates 12 of the 22 remaining columns**,
+   and §8's measurements are what say those columns are TRUE while unproved.
+3. `relocAdder`, `cPrepMasked`, `cPrepConst`, `mulInPlaceConst`, `cosetPrepFromZero`, `cxExpMeasure`
+   and the PROGRAM column `cainxu2026` — composites over `Σ`-shaped lines (`cliffMulAccConst`,
+   `cliffLaChain`, `czUnlookup`, …).  These need a `SpecCost` rule for a loop whose CELL COST VARIES
+   with the index.  ★ `SpecCost.unrollAscSum` landed in `QParamCompose.lean` WHILE THIS LANE WAS
+   RUNNING and is the right next step, but consuming it is a lane of its own.
+4. The nine carry-tree internals (`qclaPLevel`/`GLevel`/`CLevel` and the six round families) ship with
+   **NO `spec` by design** (`ProgramProof.lean` header) — they have no column to prove and are OUT OF
+   SCOPE rather than blocked.  Do not invent specs for them.
+
+⚠ AND ACROSS ALL TEN PROVED COLUMNS, `depth` / `toffdepth` / `width` / `ops` / `qubits` REMAIN
+UNPROVED: `specCostOK` reads them as `True`.  `depth` has a checker (`specLayeringOK`,
+`MeasAdderParsed.ma_R_depth_parsed_holds` is the worked example); the other four have none today. -/
+
 #print axioms qclaInitG_defines
 #print axioms qclaInitP_defines
 #print axioms hadamards_defines
@@ -949,5 +1268,16 @@ number was written in first and the circuit had to move to meet it.
 #print axioms qclaSumIn_column_is_satisfiable
 #print axioms qclaNotB_column_is_satisfiable
 #print axioms qclaMask_column_is_satisfiable
+#print axioms cuccaroMAJ_defines
+#print axioms cuccaroUMA_defines
+#print axioms qclaFanout_defines
+#print axioms cuccaroMAJ_R_count_parsed_holds
+#print axioms cuccaroUMA_R_count_parsed_holds
+#print axioms qclaFanout_R_count_parsed_holds
+#print axioms cuccaroMAJ_column_is_satisfiable
+#print axioms cuccaroUMA_column_is_satisfiable
+#print axioms qclaFanout_column_is_satisfiable
+#print axioms qclaFanout_at_zero_costs_one_not_zero
+#print axioms qclaFanout_unelaborated_call_refuses_to_price
 
 end FormalRV.Audit.CainXu2026.ResourceProof

@@ -61,15 +61,15 @@ def stmtScanE (d : IdxExpr) : QECStmt → ExState → Option ExState
   | .alloc _, σ => some σ
   | .free, σ => some σ
   | .request _, σ => some σ
-  | .mergeOp _, σ => if σ.seam || σ.owed then none else some ⟨true, false, false⟩
+  | .mergeOp _ _, σ => if σ.seam || σ.owed then none else some ⟨true, false, false⟩
   | .condMerge _ _ _, σ => if σ.seam || σ.owed then none else some ⟨true, false, false⟩
   | .mergeBatch _, σ => if σ.seam || σ.owed then none else some ⟨true, false, false⟩
-  | .extract r, σ => if σ.seam then (if r = d then some ⟨true, true, false⟩ else none) else some σ
+  | .extract r _, σ => if σ.seam then (if r = d then some ⟨true, true, false⟩ else none) else some σ
   | .split, σ => if σ.seam && σ.extracted then some ⟨false, false, true⟩ else none
   | .release, σ => some σ
-  | .decode r, σ =>
+  | .decode r _, σ =>
       if σ.owed then (if r = d then some ⟨σ.seam, σ.extracted, false⟩ else none) else some σ
-  | .magic _ _, σ => some σ
+  | .magic _ _ _, σ => some σ
 
 /-- **THE PROGRAM SCAN.**  ★ The `forRange` arm is the design: a loop is disciplined iff its body
 returns the state it received.  No trip count appears. -/
@@ -83,6 +83,10 @@ def scanE (d : IdxExpr) : QECProg → ExState → Option ExState
       match scanE d body σ with
       | none => none
       | some τ => if τ = σ then some σ else none
+  -- ★★ A CALL IS REFUSED.  A SAFETY scan declines to certify what it cannot see: an unresolved
+  --   callee could leave a seam open or a decode owed, and threading σ unchanged would pass it.
+  --   Same direction as `Syscall.syscallScan`, `Decode.ffScan` and `Exec.exec`.
+  | .call _ _, _ => none
 
 /-- **THE TOP-LEVEL CHECK.**  Start and end quiet: no seam left open, no decode left owed. -/
 def extractionOK (d : IdxExpr) (p : QECProg) : Bool := scanE d p quiet = some quiet

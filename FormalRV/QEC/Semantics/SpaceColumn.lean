@@ -59,6 +59,8 @@ def progHeldTiles (env : String → Nat) : QECProg → Nat
   | .forRange v lo hi b =>
       Resource.sumOver (lo.eval env) (hi.eval env - lo.eval env)
         (fun i => progHeldTiles (upd env v i) b)
+  -- ★ An unresolved call holds no tiles; `QECProg.hasCall` is why that is not silent.
+  | .call _ _ => 0
 
 /-- Tiles a statement holds only while it runs: the routing corridor. -/
 def stmtTransientTiles (env : String → Nat) : QECStmt → Nat
@@ -74,6 +76,8 @@ def progTransientTiles (env : String → Nat) : QECProg → Nat
   | .forRange v lo hi b =>
       Resource.maxOver (lo.eval env) (hi.eval env - lo.eval env)
         (fun i => progTransientTiles (upd env v i) b)
+  -- ★ An unresolved call holds no tiles; `QECProg.hasCall` is why that is not silent.
+  | .call _ _ => 0
 
 /-- **THE FOOTPRINT** a program demands of the floor. -/
 def progFootprint (env : String → Nat) (p : QECProg) : Nat :=
