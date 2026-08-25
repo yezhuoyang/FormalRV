@@ -1792,6 +1792,7 @@ import FormalRV.QParamPPM.QuarterRotGeneralAxis
 import FormalRV.PPM.Proofs.ExactLowering
 import FormalRV.PPM.Proofs.TransportDriver
 import FormalRV.PPM.Proofs.MeasBridge
+import FormalRV.PPM.Proofs.JunkChannel
 import FormalRV.PPM.Proofs.PauliProjectors
 import FormalRV.PPM.Proofs.QuarterRotLift
 import FormalRV.PPM.Proofs.PrimerMz
