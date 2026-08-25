@@ -2,7 +2,7 @@
   FormalRV.Audit.GidneyEkera2021.ResourceProof — ★★★★★ **GE2021's `resource` COLUMN, GADGET BY
   GADGET, AND THE PAPER'S OWN ESTIMATOR AS THE OBLIGATION.**
 
-  ⚠ REBUILD MARKER 2026-08-24/c: a `.prog` edit does NOT invalidate this olean (lake does not track
+  ⚠ REBUILD MARKER 2026-08-25/a: a `.prog` edit does NOT invalidate this olean (lake does not track
   `.prog`, and `touch` does not help — it hashes content).  After editing `60_GE2021.prog`, change
   THIS file or every constant below silently keeps the OLD parse.
 
@@ -2018,8 +2018,17 @@ theorem maskedPhaseFlips_refutes_a_table_blind_cost (dim kL kH tOff : Nat) (tb :
 
 1. **TEN COLUMNS ARE WELDED; EIGHT OF THE EIGHTEEN `resource` BLOCKS ARE NOT.**  The ten are
    `hadamards`, `holdCtrl`, `copyWindowTo`, `gExpAllMeasure`, `readout` (§9), `gRunwayAdd` (§11),
-   `powerProduct` (§12), `maskedPhaseFlips` (§13), and `mulInPlaceConst` + `cosetPrepFromZero`
-   (§14, 2026-08-25).  ⚠ The eight remaining are named in (5).
+   `powerProduct` (§12), `maskedPhaseFlips` (§13), `mulInPlaceConst` (§14) and
+   `unaryQROMSegCoh` (§15, 2026-08-25).  ⚠ The eight remaining are named in (5).
+   ⚠⚠⚠ **`cosetPrepFromZero` WAS ON THIS LIST AND CAME BACK OFF IT ON 2026-08-25 — SEE §14j.**  It
+   was not disproved: its subject CIRCUIT ceased to exist.  Commit `50b5e466` replaced
+   `mulInPlaceConst` by `mulFromLowConst` inside `cosetPrepFromZero` (and took the file from 33
+   gadgets to 35), and because a `.prog` edit does not invalidate the olean that parses it, FIVE
+   `rfl` pins stayed green in the cache while being false against the artifact.  The next edit to
+   THIS file — §15's, which had nothing to do with coset prep — forced the re-parse and all five
+   failed at once.  ★ **THAT IS THE ARGUMENT FOR PINNING WITH `rfl` AGAINST THE PARSE**: the pins
+   are what eventually said it.  ⚠ It is also the argument for the REBUILD MARKER at the top of this
+   file, which was not bumped by the commit that moved the artifact.
 2. **THE DIVISION RAIL HOLE IS CLOSED, AND IT WAS THE ONE NAMED.**  The previous pass recorded
    `readout` as blocked because its `meas` entry unfolds through `pieceCount` to `ceilDiv`, i.e. to
    `//` inside `SExpr.evalF`, with no ℂ→ℕ bridge for integer division.  `QParamEval.lean` §5 now
@@ -2041,15 +2050,34 @@ theorem maskedPhaseFlips_refutes_a_table_blind_cost (dim kL kH tOff : Nat) (tb :
    already spends exactly this bridge, and what was actually missing was a CONTEXT carrying `arrs`
    — one `def`.  §13 closes `maskedPhaseFlips` through it.  ⚠ RETRACTED, and the lesson is the one
    `a-tally-is-not-a-text` records: a blocker asserted by name is not a blocker measured.
-   ⚠⚠ **WHAT IS STILL BLOCKED IS `unaryQROMSegCoh`, AND FOR A DIFFERENT REASON.**  It is genuinely
-   RECURSIVE, so it is fuel-bounded: a `∀ d` claim at a FIXED fuel is FALSE past that fuel, and no
-   loop rule applies because there is no loop.  Its `toffoli`/`t`/`meas` keys are array-free
-   (`2^d − 1`); only `clifford` (`cliffQROM`) reads `T`, and §13's bridge is what that key needs
-   once the recursion is stated at a fuel that is a FUNCTION of `d`.
-5. **THE REMAINING EIGHT.**  Composite: `gLaRwAtLoaded`,
-   `gLaRunwayAt`, `gIdealIQFT`, `gModExpIdealLoaded`, `gMultiplyAddRwLoaded`, `ge2021Ideal`.
-   Recursion-bounded (see (4)): `unaryQROMSegCoh`.  Array-Σ over a `define` chain that goes through
-   `unaryQROMSegCoh`'s own keys: `ge2021Unlookup`.
+   ⚠⚠ **THIS ITEM USED TO END BY SAYING `unaryQROMSegCoh` WAS STILL BLOCKED — RETRACTED 2026-08-25.**
+   It read: *"It is genuinely RECURSIVE, so it is fuel-bounded: a `∀ d` claim at a FIXED fuel is
+   FALSE past that fuel, and no loop rule applies because there is no loop."*  Every clause of that
+   is true and the verdict drawn from it is not: **THE FUEL DOES NOT HAVE TO BE FIXED.**  §15 states
+   the column at `f + 6·d + 14` and proves it by induction on `d` with `f` generalised — the
+   induction IS the recursion, and no loop rule is wanted.  The `clifford` key went through §13's
+   bridge exactly as this item predicted; what was wrong was the word "blocked".
+   ★ THE LESSON IS THE SAME ONE AS THE ARRAY-Σ RETRACTION DIRECTLY ABOVE: a blocker stated as a
+   property of the OBJECT ("it is recursive") is not a blocker measured against the RAIL.  Two
+   consecutive retractions in one item is a pattern, not an accident.
+5. **THE REMAINING EIGHT, AS OF 2026-08-25.**  `ge2021Unlookup`, `gLaRunwayAt`, `gLaRwAtLoaded`,
+   `gMultiplyAddRwLoaded`, `gModExpIdealLoaded`, `ge2021Ideal`, `gIdealIQFT`, and
+   `cosetPrepFromZero` (re-opened, see (1) and §14j).
+   ⚠⚠⚠ **AND NONE OF THE FIRST SEVEN IS A DIVERGENCE — ALL THREE THAT WERE TESTED AGREE EXACTLY.**
+   Measured 2026-08-25 with `T[j] = (7j+3) mod 8` and `Tbar[j] = (5j+2) mod 4`, circuit cost against
+   `Σ` of the block's own `resource` entries:
+   * `ge2021Unlookup` at `(W,w,tOff) = (3,2,0)`: circuit `{t := 0, toff := 0, cliff := 35, meas := 3}`
+     against `toffPhaseup(2) = 0`, `measUnlookup(3,2) = 3`,
+     `cliffUnlookup(3,2,0) = 2·3 + 2 + 2 + 2 + 2 + 3·7 = 35`.  At `(5,4,1)`:
+     `{t := 14, toff := 2, cliff := 92, meas := 7}` against `toffPhaseup(4) = 2`,
+     `measUnlookup(5,4) = 7`, `cliffUnlookup(5,4,1) = 10+3+3+8+8+3·20 = 92`.  **BOTH EXACT.**
+   * `gLaRunwayAt` at `(w,W,bits,gSep,pieceLen,tOff) = (2,3,4,2,2,0)`: circuit
+     `{t := 77, toff := 11, cliff := 76, meas := 6}` against `toffLookupAdd = 3+8+0 = 11`,
+     `measLookupAdd = 3+3 = 6`, `cliffLookupAdd = cliffQROM(2,3,0,0) + cliffRunwayAdd(4,2,2) +
+     cliffUnlookup(3,2,0) = 25 + 16 + 35 = 76`.  **EXACT.**
+   * `gIdealIQFT` — see the note at the end of this item; two widths, both exact.
+   So the whole spine is EFFORT, not a rail hole and not a faithfulness gap.  ⚠ Saying that is not
+   the same as proving it, and the columns stay OPEN until they are welded.
    ✅ **`mulInPlaceConst` AND `cosetPrepFromZero` CAME OFF THIS LIST ON 2026-08-25** (§14), and the
    reason is worth recording: this item called them "composite", which named the SYMPTOM.  The
    cause was a six-level call descent plus a cell whose cost moves with the trip index through a
@@ -2061,9 +2089,18 @@ theorem maskedPhaseFlips_refutes_a_table_blind_cost (dim kL kH tOff : Nat) (tb :
    faithfulness gap are ORTHOGONAL, and this is the file's clearest instance of that.
    ⚠ **AND FIVE OF THOSE EIGHT ARE BLOCKED ON EACH OTHER, NOT ON A RULE.**  `ge2021Ideal` →
    `gModExpIdealLoaded` → `gMultiplyAddRwLoaded` → `gLaRwAtLoaded` → `gLaRunwayAt` →
-   {`unaryQROMSegCoh`, `gRunwayAdd` ✅, `ge2021Unlookup`} is ONE chain: every composite in it prices
-   as a loop over the next, so the whole spine falls the moment `unaryQROMSegCoh` and
-   `ge2021Unlookup` do.  `gIdealIQFT` is the one INDEPENDENT remainder left.  ⚠ ITS CIRCUIT AND ITS SPEC WERE
+   {`unaryQROMSegCoh` ✅ (§15), `gRunwayAdd` ✅ (§11), `ge2021Unlookup`} is ONE chain: every
+   composite in it prices as a loop over the next, so the whole spine falls the moment
+   `ge2021Unlookup` does — and as of 2026-08-25 `ge2021Unlookup` is the ONLY unproved leaf of it.
+   ★ WHAT `ge2021Unlookup` NEEDS, MEASURED RATHER THAN NAMED: three sub-columns, none of them a new
+   rule.  `powerProduct` ✅ (§12) twice; `ge2021UnlookPhaseup`, a `for i < W` whose cell is
+   `H ; measure ; when(maskedPhaseFlips(…, tOff·(W·2^kL) + i·2^kL) ; X)` — a varying cell whose
+   variation is the `tOff` ARGUMENT of an already-proved callee (`cost_call_forRange_sum`, and the
+   `2·W` in `cliffUnlookup` is exactly the `H` and the `X`); and `powerProductRelease`, a
+   `for i < k: for 1 ≤ S < 2^(k−1−i)` whose cell is `H ; measure ; when(CZ ; X)` at `{cliff := 5,
+   meas := 1}` over `Σ_{i<k}(2^(k−1−i) − 1) = 2^k − k − 1 = toffPP(k)` trips — which is why
+   `cliffPPRelease(k) = 5·toffPP(k) + k + 1` and `measPPRelease(k) = toffPP(k)` are the lines they
+   are.  `gIdealIQFT` is the one INDEPENDENT remainder left.  ⚠ ITS CIRCUIT AND ITS SPEC WERE
    MEASURED TO AGREE ON 2026-08-25 at two widths — `(wExp,expWire,numMults,nA) = (2,0,3,2)` gives
    `{t := 6, cliff := 12, rot := 0}` and `(4,0,2,4)` gives `{t := 12, cliff := 32, rot := 12}`,
    both exactly `Σ_m {tIdealRead, cliffIdealRead, rotIdealRead}` — so it is NOT a divergence.  The
@@ -2095,7 +2132,19 @@ theorem maskedPhaseFlips_refutes_a_table_blind_cost (dim kL kH tOff : Nat) (tb :
      exactly `8,192 = 4·2048`.  The CONCLUSION is unchanged — `1.244 %` against `1.24 %` to three
      significant figures — which is precisely why a mistyped absolute is the kind of thing that
      survives a review: the sentence around it stayed true.  Re-derived from `cosetPrepCost`, which
-     §14 now proves IS the circuit's cost, rather than re-quoted.
+     §14 then proved IS the circuit's cost, rather than re-quoted.
+     ✅⚠ **THE ARTIFACT HAS SINCE BEEN CHANGED — AND EVERY NUMBER IN THIS BULLET IS NOW ABOUT A
+     CIRCUIT THAT NO LONGER EXISTS.**  Commit `50b5e466` ("coset prep charged `bits` controlled
+     adders where `cm` act — and it is 1.96x, NOT 53x") added the second `cm`-wide gadget this
+     bullet said was needed: `cosetPrepFromZero` now calls `mulFromLowConst`, which runs
+     `mulAccConstLow` over the low `cm` wires before the `accYSwapG` and the full-width
+     `mulAccConst`.  RE-MEASURED 2026-08-25 at `(bits, cm, N, Ninv, k) = (3, 2, 5, 5, 1)`: the same
+     call now costs `{ t := 252, toff := 36, cliff := 101 }` where it cost
+     `{ t := 294, toff := 42, cliff := 115 }`.  ⚠ **THE `53×` FIGURE IS NOT MERELY STALE, IT IS
+     DISPUTED**: the fixing commit's own message says the factor was `1.96×`, not `53×`.  This lane
+     has NOT re-derived either number against `estimate_costs.py`, and until it does, neither the
+     old `1.244 %` nor the new ratio should be quoted as this file's measurement.  ⚠⚠ And the
+     `resource` line's own claim about the new circuit is UNPROVED — see §14j.
    * **the drifting lookup-addition COUNT** (`toffLaChain`).  Ours is
      `2·⌈n_e/wExp⌉·⌈reg_len/wMul⌉` with `reg_len = n + pad·pieceCount`; the script merges runways and
      windows `mul_in_bits = n + pad + 2` ONCE (`:168-170`), giving
@@ -3471,6 +3520,40 @@ theorem mulInPlaceConst_refutes_ninetyeight :
             FormalRV.QParamSpec.Grover.popcN, Finset.sum_range_succ])
 
 
+
+/-! ### §14j ⚠⚠⚠ **THE `cosetPrepFromZero` COLUMN IS RETRACTED — 2026-08-25**
+
+**IT WAS NOT DISPROVED.  ITS SUBJECT CIRCUIT CEASED TO EXIST.**  Commit `50b5e466` rewrote
+`cosetPrepFromZero` to call `mulFromLowConst` (a new gadget that runs `mulAccConstLow` over the low
+`cm` wires, then `accYSwapG`, then the full-width `mulAccConst`) instead of `mulInPlaceConst`, and
+took `60_GE2021.prog` from 33 gadgets to 35.  The ten declarations below are commented out, verbatim
+and in place, because deleting them would erase the evidence of what was claimed.
+
+## ⚠⚠ HOW IT WENT UNDETECTED, WHICH IS THE PART WORTH KEEPING
+
+`lake` does not track `.prog` files, so the commit that moved the artifact did not invalidate this
+module's olean.  The file kept reporting `Build completed successfully` against a CACHED parse.  The
+next edit to THIS file — §15's, about the QROM and touching nothing in §14 — forced the re-parse,
+and FIVE `rfl` pins failed at once:
+
+  `geGadgets_count` (33 -> 35) · `cosetPrepFromZero_defines` · `toffCosetPrep_lookup` ·
+  `cliffCosetPrep_lookup` · `cosetPrepFromZero_resource_is_the_parse`
+
+★ **THE PINS ARE WHAT SAID IT.**  A column whose obligation is `rfl` AGAINST THE PARSE cannot stay
+true about a stale circuit once anything forces a rebuild — which is exactly the property the
+`*_defines` / `*_lookup` / `*_is_the_parse` discipline is for.  ⚠ It is also the argument for this
+file's REBUILD MARKER, which `50b5e466` did not bump.
+
+## ★ WHAT WOULD RE-CLOSE IT, MEASURED
+
+The `resource` line moved too: `toffCosetPrep` now takes `(bits, cm)`, and the descent gains a
+level.  What is missing is `mulAccConstLow_elab_cost` (the `mulAccConst` proof at a `low`-bounded
+loop), `mulFromLowConst_elab_cost`, and the four `define` values `toffMulAccConstLow`,
+`cliffMulAccConstLow`, `toffMulFromLow`, `cliffMulFromLow`.  ⚠ NO NEW RULE — §14's own
+`mulAccConst_elab_cost`, `accYSwapG_elab_cost` and `popCount_value` are the shapes needed.  The
+concrete circuit now costs `{ t := 252, toff := 36, cliff := 101 }` at
+`(bits, cm, N, Ninv, k) = (3, 2, 5, 5, 1)`, which
+`cosetPrepFromZero_circuit_costs_thirtysix_toffoli` pins live. -/
 
 -- §14 — the popcount-Σ and the six-level descent (2026-08-25)
 #print axioms cPrepMasked_defines
