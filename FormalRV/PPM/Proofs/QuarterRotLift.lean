@@ -1,0 +1,147 @@
+/-
+  FormalRV.PPM.Proofs.QuarterRotLift
+  ──────────────────────────────────
+  **THE CONCRETE `Fin 4` PROJECTORS OF `QuarterRotChannel` *ARE* THE GENERAL ONES — step (b).**
+
+  `QuarterRotChannel` states its four-branch identities against hand-written 4×4 matrices
+  (`projZZ0`, `projIX0`, `Zhigh`, …).  `PauliProjectors` builds the general `SAInv` calculus at
+  `Fin (2^dim)`.  Until the two are connected they are separate developments and the concrete
+  theorems cannot be generalised.  **This file is the connection**, at `dim = 2`.
+
+  ## WHY THIS IS THE RIGHT NEXT STEP AND NOT A DETOUR
+
+  The concrete matrices are the ONLY place the four branch identities are proved.  Restating them
+  from scratch in the general calculus would mean redoing the amplitude computations — including the
+  `±i` branches that `QuarterRotChannel`'s header records as cross-checked numerically against exact
+  projectors.  Rewriting those is how a sign gets silently lost.  Proving the matrices EQUAL the
+  general projectors keeps every one of those verified computations and moves it wholesale.
+
+  ## ⚠ THE WIRE ORDERING IS A CLAIM, AND IT IS CHECKED HERE
+
+  `QuarterRotChannel`'s docstrings say "(high = data, low = ancilla)".  That is a statement about
+  how `Fin 4` indices decompose, and NOTHING in that file checks it against `pad_u`'s convention.
+  If the repo's padding put wire `0` at the low bit instead, `Zhigh` would be `Z` on the ANCILLA and
+  every branch theorem would be about a different gadget.  `Zhigh_eq` below is that check.
+-/
+import FormalRV.PPM.Proofs.PauliProjectors
+import FormalRV.QParamPPM.QuarterRotChannel
+import FormalRV.Shor.ShiftBaseCom
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+set_option maxRecDepth 100000
+
+namespace FormalRV.PPM.Proofs.QuarterRotLift
+
+open FormalRV.Framework
+open FormalRV.BQAlgo
+open Complex
+open Matrix
+open FormalRV.PPM.Proofs.PauliProjectors
+open FormalRV.QParamPPM.QuarterRotChannel
+open FormalRV.Shor.ShiftBaseCom (pad_u_apply bitAt)
+
+/-! ## §1 THE TWO WIRES
+
+At `dim = 2` the register is `Fin (2^2) = Fin 4`.  Wire `0` is the DATA qubit, wire `1` the
+ancilla — the claim `Zhigh_eq` checks. -/
+
+theorem hq0 : (0 : Nat) < 2 := by norm_num
+theorem hq1 : (1 : Nat) < 2 := by norm_num
+theorem hq01 : (0 : Nat) ≠ 1 := by norm_num
+
+/-- The joint `Z⊗Z` axis of the first measurement. -/
+noncomputable def ZZ : SAInv 2 := padZZ 2 0 1 hq0 hq1 hq01
+
+/-- The `X`-on-the-ancilla axis of the second measurement. -/
+noncomputable def XA : SAInv 2 := padX 2 1 hq1
+
+/-! ## §2 ★★★★★★ **THE FIVE EQUATIONS** -/
+
+/-- ⚠⚠ **THE ORDERING CHECK.**  `Z` at wire `0` is `diag(1,1,−1,−1)` — it flips sign on indices
+`2,3`, i.e. on the HIGH bit.  So `pad_u`'s wire `0` IS `QuarterRotChannel`'s "high = data", and the
+branch theorems are about the gadget their docstrings claim. -/
+theorem Zhigh_eq : Zhigh = pad_u 2 0 σz := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [Zhigh, pad_u_apply hq0, bitAt, σz] <;> norm_num
+
+theorem projZZ0_eq : projZZ0 = ZZ.proj false := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [projZZ0, ZZ, padZZ, padZ, SAInv.mulComm, SAInv.proj, SAInv.signed,
+          Matrix.mul_apply, Fin.sum_univ_four, Matrix.smul_apply, Matrix.one_apply,
+          pad_u_apply hq0, pad_u_apply hq1, bitAt, σz] <;>
+    norm_num
+
+theorem projZZ1_eq : projZZ1 = ZZ.proj true := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [projZZ1, ZZ, padZZ, padZ, SAInv.mulComm, SAInv.proj, SAInv.signed,
+          Matrix.mul_apply, Fin.sum_univ_four, Matrix.smul_apply, Matrix.one_apply,
+          pad_u_apply hq0, pad_u_apply hq1, bitAt, σz] <;>
+    norm_num
+
+theorem projIX0_eq : projIX0 = XA.proj false := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [projIX0, XA, padX, SAInv.proj, SAInv.signed, Matrix.smul_apply, Matrix.one_apply,
+          pad_u_apply hq1, bitAt, σx] <;>
+    norm_num
+
+theorem projIX1_eq : projIX1 = XA.proj true := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [projIX1, XA, padX, SAInv.proj, SAInv.signed, Matrix.smul_apply, Matrix.one_apply,
+          pad_u_apply hq1, bitAt, σx] <;>
+    norm_num
+
+/-! ## §3 ★★★★★★ **THE FOUR BRANCHES, IN THE GENERAL CALCULUS**
+
+★ Each is the corresponding `QuarterRotChannel` theorem with §2 substituted — so every amplitude
+(including the `±i` branches cross-checked numerically there) is carried over, not re-derived. -/
+
+theorem quarterRot_00_gen (ψ : StateVec 1) :
+    XA.proj false * (ZZ.proj false * (ψ ⊗ᵥ yKet)) = (1/2 : ℂ) • (Sdata ψ ⊗ᵥ plusKet) := by
+  rw [← projIX0_eq, ← projZZ0_eq]; exact quarterRot_00 ψ
+
+theorem quarterRot_01_gen (ψ : StateVec 1) :
+    pad_u 2 0 σz * (XA.proj true * (ZZ.proj false * (ψ ⊗ᵥ yKet)))
+      = (1/2 : ℂ) • (Sdata ψ ⊗ᵥ minusKet) := by
+  rw [← projIX1_eq, ← projZZ0_eq, ← Zhigh_eq]; exact quarterRot_01 ψ
+
+theorem quarterRot_10_gen (ψ : StateVec 1) :
+    pad_u 2 0 σz * (XA.proj false * (ZZ.proj true * (ψ ⊗ᵥ yKet)))
+      = (I/2 : ℂ) • (Sdata ψ ⊗ᵥ plusKet) := by
+  rw [← projIX0_eq, ← projZZ1_eq, ← Zhigh_eq]; exact quarterRot_10 ψ
+
+theorem quarterRot_11_gen (ψ : StateVec 1) :
+    XA.proj true * (ZZ.proj true * (ψ ⊗ᵥ yKet)) = (-(I/2) : ℂ) • (Sdata ψ ⊗ᵥ minusKet) := by
+  rw [← projIX1_eq, ← projZZ1_eq]; exact quarterRot_11 ψ
+
+/-! ## §4 ⚠ WHAT §2 BUYS, AND WHAT IT DOES NOT
+
+★ IT BUYS: the four branch identities are now statements about `SAInv.proj`, so the PVM laws
+(`proj_idem`/`proj_orth`/`proj_resolution`) and `proj_conj` apply to them, and the axes are built by
+`mulComm` — the same constructor that builds `Z⊗X` for `CX`.
+
+⚠ IT DOES NOT BUY the general-`dim` statement.  These are still at `dim = 2` with the data at wire
+`0` and the ancilla at wire `1`.  Generalising means replacing `ψ ⊗ᵥ yKet` — a two-qubit tensor —
+with "the ancilla wire carries `|Y+⟩` and the rest is arbitrary", which is a statement about
+`Ket.toVec`-style padding, not about projectors.  ◻ THAT is the remaining half of step (b). -/
+
+/-- ⚠⚠ **ANTI-VACUITY: the two axes are DIFFERENT operators.**  Without this, §2 could be four
+equations about one projector wearing two names, and §3 would collapse.  `Z⊗Z` and `I⊗X` disagree
+already at entry `(0,1)`: the first is diagonal, the second is not. -/
+theorem axes_differ : ZZ.op ≠ XA.op := by
+  intro h
+  have h01 := congrArg (fun M => M ⟨0, by norm_num⟩ ⟨1, by norm_num⟩) h
+  simp [ZZ, XA, padZZ, padZ, padX, SAInv.mulComm, Matrix.mul_apply, Fin.sum_univ_four,
+        Matrix.one_apply, pad_u_apply hq0, pad_u_apply hq1, bitAt, σz, σx] at h01
+
+#print axioms projZZ0_eq
+#print axioms Zhigh_eq
+#print axioms quarterRot_00_gen
+#print axioms axes_differ
+
+end FormalRV.PPM.Proofs.QuarterRotLift

@@ -1792,6 +1792,7 @@ import FormalRV.QParamPPM.QuarterRotGeneralAxis
 import FormalRV.PPM.Proofs.ExactLowering
 import FormalRV.PPM.Proofs.MeasBridge
 import FormalRV.PPM.Proofs.PauliProjectors
+import FormalRV.PPM.Proofs.QuarterRotLift
 import FormalRV.PPM.Proofs.PrimerMz
 -- ★★★★ THE FIRST UNIT WHOSE `hLower` IS DISCHARGED rather than assumed: the compiled `qclaNotB`
 --   and the source `qclaNotB` are proved to have the SAME CHANNEL, both sides being parses of
