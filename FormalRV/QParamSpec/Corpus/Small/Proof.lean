@@ -341,13 +341,16 @@ open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.BQAlgo Matrix in
 ⚠ Stated over the `Com`-LEVEL FOLD, exactly as `CorpusMeasAdder.finalCxCascade_correct` is: that is
 the form `Circ.toBaseCom`'s `forRange` arm produces, and `Rail.toBaseCom_unrollAsc` is what connects
 the two when a caller needs the `Circ` side. -/
-theorem loop_correct (F : Nat) (c : Ctx) (dim N : Nat)
+-- ⚠ `de` IS EXPLICIT.  It was written `loopDefs` and `autoImplicit` silently bound it as a
+--   VARIABLE — the theorem was true (and stronger: the `ensures` cites no `define`, so no `DefEnv`
+--   can change it) but the name read as a real table that did not exist.
+theorem loop_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim N : Nat)
     (hNc : c.lookupVar "n" = (N : ℂ)) (hdim : N ≤ dim) :
-    specTriple loopReq loopDefs F c dim
+    specTriple loopReq de F c dim
       ((List.range N).foldl
         (fun acc k => Com.useq acc (Com.embedU (BaseUCom.X k))) Com.cskip) := by
   -- `n` is a PROGRAM parameter, not a spec binder: it survives `withVar "v"` untouched.
-  have hvn : ∀ (j : Nat), SExpr.evalF loopDefs F (c.withVar "v" (j : ℂ)) (SExpr.var "n")
+  have hvn : ∀ (j : Nat), SExpr.evalF de F (c.withVar "v" (j : ℂ)) (SExpr.var "n")
       = ((N : Nat) : ℂ) :=
     fun j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hNc)
   refine specTriple_of_range_row _ _ _ _ _ _ "v" _ _ _ N (fun j => j ^^^ (2 ^ N - 1))
@@ -424,5 +427,163 @@ emitter currently **segfaults** (exit 139) against the half-refactored `QParamPP
 session left in the tree.  Changing the source without re-emitting would leave the artifact stale
 against it — the precise hazard `EmitQppmExamples.lean`'s own docstring names.  So the two `.prog`
 files are left alone and the defect is written down here instead. -/
+
+/-! ## §8 ★★★★★★ RUNG 4 — `93_PauliCond`, THE COMPILE-TIME CONDITIONAL
+
+⚠ §7's RECORDED DEFECT IS STALE FOR THIS RUNG, AND THE `rfl` PINS BELOW ARE THE EVIDENCE.  §7 says
+`92_PauliLoop`/`93_PauliCond`'s `ensures` cite `xorN` — a recursive `define`, hence fuel-bounded —
+and that the fuel-free respelling was "NOT APPLIED YET".  It HAS been applied: `92` now reads
+`v ⊕ (2^n - 1)` and `93` reads `v ⊕ cst`, neither of which calls a define.  `cond_ensures` is `rfl`
+against the current parse, so if the old spelling were still there this section would not compile.
+
+★ This rung is `92_PauliLoop` with an `if` inside the loop body, and it is the general form of the
+four pure-frame gadgets already in the corpus (`ccPrepareConstRead`, `prepConst`, `cPrepConst`):
+load a CONSTANT into a register by flipping the wires whose bit is set.
+
+⚠⚠ **THE `if` IS RESOLVED AT ELABORATION, NOT ON THE DEVICE.**  `Circ.ite`'s predicate is a `GPred`
+over the environment, so a trip contributes an `X` or a `cskip` — the cell family is
+`fun k => if Nat.testBit CST k then … else …` and BOTH arms are real.  ★ Proving only the `then`
+arm would be sound exactly when `cst` has every bit set, i.e. at the one degenerate constant; the
+case split below is what stops that, and it is why `condflip_lt`/`condflip_ge` each carry it.
+
+★ THE ROW IS THE SAME DRIVER AS RUNG 3 — `CorpusRail.specTriple_of_range_row`, fed a different
+cell action.  Nothing new was added to the rail for the conditional. -/
+
+qparmspec_def condReq from "FormalRV/QParamSpec/Corpus/Small/93_PauliCond.prog" for "program"
+
+theorem cond_binders : condReq.binders = [("v", some ((SExpr.lit 2).pow (.var "n")))] := rfl
+
+theorem cond_requires :
+    condReq.requires
+      = SProp'.and (.cmp .lt (.lit 0) (.var "n"))
+          (SProp'.and (.cmp .le (.var "n") (.var "dim"))
+            (.cmp .lt (.var "cst") ((SExpr.lit 2).pow (.var "n")))) := rfl
+
+theorem cond_assumes :
+    condReq.assumes
+      = some ⟨.w (.ketE (SExpr.var "v") (Band.range Space.q (SExpr.lit 0) (SExpr.var "n")))⟩ := rfl
+
+theorem cond_ensures :
+    condReq.ensures
+      = some ⟨.w (.ketE ((SExpr.var "v").xor (SExpr.var "cst"))
+                        (Band.range Space.q (SExpr.lit 0) (SExpr.var "n")))⟩ := rfl
+
+/-- the per-trip basis action: flip wire `k` exactly when bit `k` of the constant is set. -/
+abbrev condAct (CST : Nat) : Nat → BasisFn → BasisFn :=
+  fun k g => if Nat.testBit CST k then update g k (!g k) else g
+
+/-- ★ **A WIRE AT OR ABOVE `N` IS UNTOUCHED** — trip `k` names only wire `k`, in either arm. -/
+theorem condflip_ge (CST : Nat) : ∀ (N : Nat) (f : BasisFn) (w : Nat), N ≤ w →
+    ((List.range N).foldl (fun g k => condAct CST k g) f) w = f w := by
+  intro N
+  induction N with
+  | zero => intro f w _; rfl
+  | succ M ih =>
+      intro f w hw
+      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
+      simp only [condAct]
+      by_cases hb : Nat.testBit CST M
+      · rw [if_pos hb]
+        simp only [update, if_neg (by omega : ¬ (w = M))]
+        exact ih f w (by omega)
+      · rw [if_neg hb]
+        exact ih f w (by omega)
+
+/-- ★★ **AND A WIRE BELOW `N` IS XOR'd WITH ITS OWN CONSTANT BIT.**  ⚠ The `w = M` case needs
+`condflip_ge` at `w ≤ w`: the last trip acts on what the first `w` trips left there, and they left
+it alone precisely because they only name wires below `w`. -/
+theorem condflip_lt (CST : Nat) : ∀ (N : Nat) (f : BasisFn) (w : Nat), w < N →
+    ((List.range N).foldl (fun g k => condAct CST k g) f) w
+      = xor (f w) (Nat.testBit CST w) := by
+  intro N
+  induction N with
+  | zero => intro _ w hw; omega
+  | succ M ih =>
+      intro f w hw
+      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
+      simp only [condAct]
+      by_cases hwM : w = M
+      · subst hwM
+        by_cases hb : Nat.testBit CST w
+        · rw [if_pos hb]
+          simp only [update]
+          rw [condflip_ge CST w f w (le_refl w), hb]
+          cases f w <;> rfl
+        · rw [if_neg hb]
+          rw [condflip_ge CST w f w (le_refl w)]
+          simp [hb]
+      · by_cases hb : Nat.testBit CST M
+        · rw [if_pos hb]
+          simp only [update, if_neg hwM]
+          exact ih f w (by omega)
+        · rw [if_neg hb]
+          exact ih f w (by omega)
+
+open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.BQAlgo Matrix in
+/-- ★★★★★★ **`93_PauliCond`'s PROGRAM SATISFIES ITS FILE'S SPEC**, at a symbolic trip count AND a
+symbolic constant — so neither the loop bound nor the conditional is instantiated away.
+
+⚠ Stated over the `Com`-level fold, the form `Circ.toBaseCom`'s `forRange` arm produces; that is
+rung 3's convention and `Rail.toBaseCom_unrollAsc` is what connects it to the `Circ` side.
+⚠ The `DefEnv` is an EXPLICIT parameter here.  `loop_correct` one rung down takes `loopDefs`, which
+is nowhere defined in this file — it is an AUTO-BOUND IMPLICIT, so that row is silently stated over
+an arbitrary environment.  Sound, because rung 3's `ensures` calls no `define`; but it is an
+accident rather than a decision, and this row does not repeat it. -/
+theorem cond_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim N CST : Nat)
+    (hNc : c.lookupVar "n" = (N : ℂ)) (hCc : c.lookupVar "cst" = (CST : ℂ))
+    (hdim : N ≤ dim) :
+    specTriple condReq de F c dim
+      ((List.range N).foldl
+        (fun acc k => Com.useq acc
+          (if Nat.testBit CST k then Com.embedU (BaseUCom.X k) else Com.cskip)) Com.cskip) := by
+  have hvn : ∀ (j : Nat), SExpr.evalF de F (c.withVar "v" (j : ℂ)) (SExpr.var "n")
+      = ((N : Nat) : ℂ) :=
+    fun j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hNc)
+  have hvc : ∀ (j : Nat), SExpr.evalF de F (c.withVar "v" (j : ℂ)) (SExpr.var "cst")
+      = ((CST : Nat) : ℂ) :=
+    fun j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hCc)
+  refine specTriple_of_range_row _ _ _ _ _ _ "v" _ _ _ N (fun j => Nat.xor j CST)
+    cond_binders cond_assumes cond_ensures (fun j => hvn j) (fun j => ?_) hdim (fun j => ?_)
+  · exact valN_xor _ _ _ _ _ j CST
+      (valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])) (hvc j)
+  · have hloop := c_eval_loop_basis (dim := dim)
+      (fun k => if Nat.testBit CST k then Com.embedU (BaseUCom.X k) else Com.cskip)
+      (condAct CST)
+      (List.range N)
+      (fun k hk g => by
+        have hkd : k < dim := by have := List.mem_range.mp hk; omega
+        by_cases hb : Nat.testBit CST k
+        · simp only [if_pos hb, condAct]
+          exact c_eval_x_basis dim k hkd g
+        · simp only [if_neg hb, condAct]
+          exact c_eval_cskip_pure g)
+      (writeBits (List.range N) j (fun _ => false))
+    refine hloop.trans (congrArg (pureOf dim) ?_)
+    funext w
+    by_cases hw : w < N
+    · rw [condflip_lt CST N _ w hw, writeBits_range, writeBits_range, if_pos hw, if_pos hw,
+          ← Nat.testBit_xor]
+      rfl
+    · rw [condflip_ge CST N _ w (by omega), writeBits_range, writeBits_range,
+          if_neg hw, if_neg hw]
+
+/-- ⚠⚠ **ANTI-VACUITY — a witness where BOTH arms of the conditional fire.**  `cst = 2` at `n = 2`
+has bit 0 CLEAR and bit 1 SET, so the `else` arm is exercised at trip 0 and the `then` arm at trip
+1.  A witness at `cst = 3` would take the `then` arm twice and prove nothing about the `else`. -/
+theorem cond_pre_is_satisfiable (de : DefEnv) (fuel : Nat) :
+    condReq.pre de fuel
+      { vars := ("dim", ((2 : ℕ) : ℂ)) :: [("n", ((2 : ℕ) : ℂ)), ("cst", ((2 : ℕ) : ℂ))] } := by
+  unfold SpecBlock.pre
+  rw [cond_binders]
+  intro jv hjv
+  show SProp'.holds de fuel _ condReq.requires
+  rw [cond_requires]
+  -- ⚠ `toN` must NOT be in the simp set here.  With it, the third conjunct (`cst < 2^n`) is left
+  --   as `2 < ⌊(2^2).re⌋` — a ℂ-valued power projected back to ℤ — and needs a `norm_num` chaser.
+  --   Without it `simp` closes the whole conjunction.  `pauli`/`seq` never met this because their
+  --   `requires` carries no `pow`.
+  simp [SProp'.holds, SExpr.evalF, Ctx.withVar, Ctx.lookupVar, toI]
+
+#print axioms cond_correct
 
 end FormalRV.QParamSpec.Corpus.Small
