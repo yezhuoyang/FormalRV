@@ -254,6 +254,7 @@ import FormalRV.Arithmetic.Corpus.CorpusArithResourceModMultFold
 -- parsed and was "surveyed" for a year, but no `prog_env` for it existed, so nothing had ever
 -- priced a row of it through `Circ.cost?`.
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceUnaryLookup
+import FormalRV.Arithmetic.Corpus.CorpusArithResourceUnaryLookupIter
 import FormalRV.QParamSpec.Corpus.Grover.Proof
 -- ★★★★★ ADDED 2026-08-25.  THE `40_Lookup.prog` LANE BINDER.  Until this file existed the three
 -- blocks of that corpus file (`lookup`, `unaryQROMCoh`, `unaryQROMSegCoh`) could not even be

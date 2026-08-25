@@ -120,20 +120,20 @@ theorem ulCU_resource_is_not_empty : ulCUR.resource ≠ [] := by
 carry and not a default — §4's refutations reject a nonzero `clifford` too. -/
 
 /-- ### §2a the leaf — one `CCX`. -/
-theorem ulStep_cost (F iv : Nat) (A : GExpr) (env : List (String × Nat))
-    (hA : A.eval env [] = iv) :
-    Circ.cost? env [] (elabAt ulG [] (F + 2) env
+theorem ulStep_cost (F iv : Nat) (A : GExpr) (env : List (String × Nat)) (aenv : ArrEnv)
+    (hA : A.eval env aenv = iv) :
+    Circ.cost? env aenv (elabAt ulG aenv (F + 2) env
         (Circ.call "ulPrefixStep" [A] MapExpr.idM))
       = some { t := 7, toff := 1, cliff := 0, rot := 0, meas := 0 } := by
-  rw [FormalRV.QParam.elab_call_idM (genv := ulG) (aenv := []) (f := F + 1) (env := env)
+  rw [FormalRV.QParam.elab_call_idM (genv := ulG) (aenv := aenv) (f := F + 1) (env := env)
         (n := "ulPrefixStep") rfl [A] rfl]
   simp only [List.map_cons, List.map_nil, hA]
   -- ⚠ `show` reduces `Circ.substE`; `rfl` alone does not, and the fuel under the call must be a
   --   `_ + 1` for the `CCX` arm of `elabAt` to fire at all.
-  show (elabAt ulG [] (F + 1) env
+  show (elabAt ulG aenv (F + 1) env
       (Circ.CCX ((GExpr.lit 2).mul (GExpr.lit iv))
         (((GExpr.lit 2).mul (GExpr.lit iv)).add (GExpr.lit 1))
-        (((GExpr.lit 2).mul (GExpr.lit iv)).add (GExpr.lit 2)))).costN? 0 env [] = _
+        (((GExpr.lit 2).mul (GExpr.lit iv)).add (GExpr.lit 2)))).costN? 0 env aenv = _
   rfl
 
 /-- ### §2b ★★★★★★ THE CALL-CELL LOOP, IN A SECOND LANE.
@@ -141,54 +141,55 @@ theorem ulStep_cost (F iv : Nat) (A : GExpr) (env : List (String × Nat))
     `for 0 ≤ k < n: ulPrefixStep(k) @ id()`.  `hcell` is `ulStep_cost` cited verbatim; `hga` is
     `rfl` (the certificate descends through the call to the `CCX`); `hfc` is `omega`.  No loop
     induction, no unrolling, and the callee is CITED. -/
-theorem ulCasc_cost (F nv : Nat) (A : GExpr) (env : List (String × Nat))
-    (hA : A.eval env [] = nv) :
-    Circ.cost? env [] (elabAt ulG [] (F + 4) env
+theorem ulCasc_cost (F nv : Nat) (A : GExpr) (env : List (String × Nat)) (aenv : ArrEnv)
+    (hA : A.eval env aenv = nv) :
+    Circ.cost? env aenv (elabAt ulG aenv (F + 4) env
         (Circ.call "ulPrefixCascade" [A] MapExpr.idM))
       = some { t := nv * 7, toff := nv * 1, cliff := 0, rot := 0, meas := 0 } := by
-  show (elabAt ulG [] (F + 2 + 2) env
-        (Circ.call "ulPrefixCascade" [A] MapExpr.idM)).costN? 0 env [] = _
-  rw [cost_call_forRange_const_env (genv := ulG) (aenv := []) env env (F+2) 2
+  show (elabAt ulG aenv (F + 2 + 2) env
+        (Circ.call "ulPrefixCascade" [A] MapExpr.idM)).costN? 0 env aenv = _
+  rw [cost_call_forRange_const_env (genv := ulG) (aenv := aenv) env env (F+2) 2
         (name := "ulPrefixCascade") rfl [A] rfl rfl
         (by simp only [List.map_cons, List.map_nil, hA]; rfl)
         (by omega) rfl
         ({ t := 7, toff := 1, cliff := 0, rot := 0, meas := 0 } : Cost) nv
         (by simp [GExpr.eval, GExpr.subst, hA])
-        (fun k => ulStep_cost F _ _ (("k", 0 + k) :: env) rfl)]
+        (fun k => ulStep_cost F _ _ (("k", 0 + k) :: env) aenv rfl)]
   simp
 
 /-- ### §2c the same ladder downwards — the cell index is `(n-1) - k`, and the cost does NOT move
     with it, so this is still the CONSTANT-cell rule and not the Σ one. -/
-theorem ulUnc_cost (F nv : Nat) (A : GExpr) (env : List (String × Nat))
-    (hA : A.eval env [] = nv) :
-    Circ.cost? env [] (elabAt ulG [] (F + 4) env
+theorem ulUnc_cost (F nv : Nat) (A : GExpr) (env : List (String × Nat)) (aenv : ArrEnv)
+    (hA : A.eval env aenv = nv) :
+    Circ.cost? env aenv (elabAt ulG aenv (F + 4) env
         (Circ.call "ulPrefixUncompute" [A] MapExpr.idM))
       = some { t := nv * 7, toff := nv * 1, cliff := 0, rot := 0, meas := 0 } := by
-  show (elabAt ulG [] (F + 2 + 2) env
-        (Circ.call "ulPrefixUncompute" [A] MapExpr.idM)).costN? 0 env [] = _
-  rw [cost_call_forRange_const_env (genv := ulG) (aenv := []) env env (F+2) 2
+  show (elabAt ulG aenv (F + 2 + 2) env
+        (Circ.call "ulPrefixUncompute" [A] MapExpr.idM)).costN? 0 env aenv = _
+  rw [cost_call_forRange_const_env (genv := ulG) (aenv := aenv) env env (F+2) 2
         (name := "ulPrefixUncompute") rfl [A] rfl rfl
         (by simp only [List.map_cons, List.map_nil, hA]; rfl)
         (by omega) rfl
         ({ t := 7, toff := 1, cliff := 0, rot := 0, meas := 0 } : Cost) nv
         (by simp [GExpr.eval, GExpr.subst, hA])
-        (fun k => ulStep_cost F _ _ (("k", 0 + k) :: env) rfl)]
+        (fun k => ulStep_cost F _ _ (("k", 0 + k) :: env) aenv rfl)]
   simp
 
 /-- ### §2d compute-then-uncompute — `cost_seq` of the two above. -/
-theorem ulCU_cost (F nv : Nat) (A : GExpr) (env : List (String × Nat))
-    (hA : A.eval env [] = nv) :
-    Circ.cost? env [] (elabAt ulG [] (F + 6) env
+theorem ulCU_cost (F nv : Nat) (A : GExpr) (env : List (String × Nat)) (aenv : ArrEnv)
+    (hA : A.eval env aenv = nv) :
+    Circ.cost? env aenv (elabAt ulG aenv (F + 6) env
         (Circ.call "ulPrefixComputeUncompute" [A] MapExpr.idM))
       = some { t := nv * 7 + nv * 7, toff := nv * 1 + nv * 1, cliff := 0, rot := 0, meas := 0 } := by
-  rw [FormalRV.QParam.elab_call_idM (genv := ulG) (aenv := []) (f := F + 5) (env := env)
+  rw [FormalRV.QParam.elab_call_idM (genv := ulG) (aenv := aenv) (f := F + 5) (env := env)
         (n := "ulPrefixComputeUncompute") rfl [A] rfl]
   simp only [List.map_cons, List.map_nil, hA]
   rw [show (Circ.substE _ _ : Circ)
         = (Circ.call "ulPrefixCascade" [GExpr.lit nv] MapExpr.idM
             ⨾ Circ.call "ulPrefixUncompute" [GExpr.lit nv] MapExpr.idM) from rfl]
   rw [FormalRV.QParam.elab_seq]
-  exact cost_seq (ulCasc_cost F nv (GExpr.lit nv) env rfl) (ulUnc_cost F nv (GExpr.lit nv) env rfl)
+  exact cost_seq (ulCasc_cost F nv (GExpr.lit nv) env aenv rfl)
+    (ulUnc_cost F nv (GExpr.lit nv) env aenv rfl)
 
 /-! ## §3 THE FOUR COLUMNS -/
 
