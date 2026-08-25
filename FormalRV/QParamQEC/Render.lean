@@ -277,21 +277,29 @@ def findClose (k : Scope) : Nat → List Item → Option Nat
   decreasing_by
     all_goals (simp [List.length_cons, List.length_drop]; try omega)
 
-/-- **THE INDENTER.**  Two spaces per open block — and a block is opened only when its closer is
-actually there. -/
+/-- **THE INDENTER.**  Two spaces per open block.
+
+⚠⚠ **THIS USED TO BE QUADRATIC, AND IT COST EIGHT MINUTES A RUN.**  Every opener called
+`findClose`, which RESCANS the rest of the item list — O(n²) in the file's length, and `modmult` is
+27,000 lines.  The search existed because `alloc`'s `free` and a merge's `split` were SIBLINGS an
+arbitrary distance down the spine, so an opener could not know whether its closer was ever coming.
+
+★ The owner's flattening removed that: `alloc`, `free`, `merge` and `split` are LEAF statements now,
+so the only openers left are `blk` — loops, `if` arms and call blocks — and `blockOf` emits those in
+MATCHED PAIRS by construction.  A depth counter is therefore exact, and the walk is O(n).
+
+⚠ `alc`/`mrg` openers can no longer be produced by `stmtItems`.  They are printed FLAT rather than
+dropped, so a future arm that revived one would show up in the text instead of vanishing. -/
 def emit (ind : Nat) : List Item → List String
   | [] => []
   | .leaf s :: rest => (pad ind ++ s) :: emit ind rest
   | .opens k s :: rest =>
-      match findClose k 0 rest with
-      | some j =>
-          (pad ind ++ s ++ ":") :: (emit (ind + 2) (rest.take j) ++ emit ind (rest.drop (j + 1)))
-      | none => (pad ind ++ s) :: emit ind rest
-  | .closes _ flat :: rest =>
-      if flat.isEmpty then emit ind rest else (pad ind ++ flat) :: emit ind rest
-  termination_by l => l.length
-  decreasing_by
-    all_goals (simp [List.length_cons, List.length_take, List.length_drop]; try omega)
+      if k == Scope.blk then (pad ind ++ s ++ ":") :: emit (ind + 2) rest
+      else (pad ind ++ s) :: emit ind rest
+  | .closes k flat :: rest =>
+      if k == Scope.blk then emit (ind - 2) rest
+      else if flat.isEmpty then emit ind rest
+      else (pad ind ++ flat) :: emit ind rest
 
 /-! ## §5. Statements. -/
 
