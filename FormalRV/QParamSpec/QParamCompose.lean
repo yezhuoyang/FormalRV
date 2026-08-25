@@ -127,6 +127,113 @@ theorem resourceSumOver_of_scale {de : DefEnv} {fuel : Nat} {c : Ctx} {m : Nat}
   refine ⟨v1, hm1, ?_⟩
   rw [he, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
 
+/-! ### §2b ★★★★★★ **THE `Σ`-FOLD RULE — A `Σ` THAT SITS BEHIND A `define`**
+
+⚠⚠ **MEASURED FIRST, 2026-08-24, BECAUSE TWO OF TODAY'S THREE "MISSING RULE" BLOCKERS ALREADY HAD
+THEIR RULES.**  This one did not.  `Gidney2025/ResourceProof.lean` §7 BLOCKER C names ten Σ-shaped
+`resource` lines (`toffL2`, `cliffL2`, `toffU2`, `cliffU2`, `cliffL1`, `cliffL3`, `cliffL4`,
+`cliffU3`, `cxTable`, `czVent`) and says to start from `ResourceSumOver` / `resourceSumOver_of_scale`
+/ `SpecCost.unrollAscSum`.  Those DO exist and ARE the right frame — but the ONE side-condition
+producer this tree had for them, `Corpus/Rail.lean`'s `resourceSumOver_of_sum_line`, **cannot reach
+a single one of the ten.**  Two independent reasons, both measured against `70_Gidney2025.prog`:
+
+1. **THE COMPOSITE'S LINE IS AN `.app`, NOT A `.sum`.**  `resourceSumOver_of_sum_line`'s `hmem`
+   demands `e = SExpr.sum v bd bo` *syntactically*.  `gLoop2`'s line is
+   `toffoli: toffL2(D, cl)` — a `SExpr.app "toffL2" [.var "D", .var "cl"]`.  The `Σ` is in the
+   `define`'s BODY, one `.app` unfold away, and the grammar gives a lane no way to inline it.
+   ⚠ And `t: 7*toffL2(D, cl)` is not even an `.app` at the head.
+2. **THE CELL'S LINE IS A DIFFERENT EXPRESSION FROM THE `Σ`'s BODY.**  `hmem` also demands
+   `(k, bo) ∈ B1.resource` — the cell's parsed line must BE the summand.  `gLoop2Step`'s line is
+   `toffoli: 2*n - 1` read at `n = D-1-u`; the summand is `2*(DW-1-u) - 1` read at `DW = D`.
+   Same NUMBER, different SYNTAX, different CONTEXT.  A syntactic rule can never join them.
+
+⇒ **A NEW RULE WAS NEEDED, AND IT IS A VALUE-LEVEL ONE.**  `ResourceSumOver` is already a statement
+about what two lines READ TO, so the rule below asks the two halves to meet at the natural number
+`g i` and at nothing else.  It is stated PER KEY (`resourceSumOver_of_sum_line` is not), which is
+what lets a ragged block price `toffoli: toffL2(D,cl)`, `t: 7*toffL2(D,cl)`, `rot: 0` and
+`clifford: cliffL2(D,cl,modulus)` with four different value functions in one application.
+
+★ MEASUREMENT THAT SETTLED "does the existing machinery suffice": `ResourceSumOver`,
+`resourceSumOver_of_scale`, `resourceSumOver_of_sum_line` and `SpecCost.unrollAscSum` have
+**zero consumers** across `Audit/{Gidney2025,GidneyEkera2021,CainXu2026}/ResourceProof.lean` and
+`Arithmetic/Corpus/CorpusArithResourceSmall.lean` — every occurrence of those four names in those
+four files is a COMMENT.  The frame was built and never spent, and the reason it was never spent is
+(1)+(2) above. -/
+
+/-- ★★ **THE CONTEXT AN `.app` EVALUATES ITS CALLEE'S BODY IN.**
+
+⚠ A `Ctx` PREPEND, not a syntactic substitution: the callee's parameters SHADOW the caller's
+bindings of the same name and the caller's other bindings stay visible underneath
+(`QParamExpr.lean:445`).  Named here because a lane must be able to STATE its `hbd`/`hbo`
+hypotheses in it. -/
+noncomputable def calleeCtx (de : DefEnv) (f : Nat) (c : Ctx) (d : Defn) (args : List SExpr) : Ctx :=
+  { c with vars := (d.params.zip (args.map (fun a => SExpr.evalF de f c a))) ++ c.vars }
+
+/-- ★ the `List`→`Finset` bridge for the answer shape `evalF_sum_nat` hands back.  ⚠ `Corpus/Rail.lean`'s
+    `foldl_range_add_eq_sum` is the FOLD form of the same bridge and lives DOWNSTREAM of this file,
+    so it cannot be reused here; this is the `map`/`sum` form, four lines, not a second rail. -/
+theorem sum_map_range_eq_finset_sum (g : Nat → Nat) : ∀ n : Nat,
+    ((List.range n).map g).sum = ∑ i ∈ Finset.range n, g i := by
+  intro n
+  induction n with
+  | zero => simp
+  | succ p ih =>
+      rw [List.range_succ, List.map_append, List.sum_append, ih, Finset.sum_range_succ]
+      simp
+
+/-- ★★★★★★ **A `Σ` BEHIND A `define` READS AS THE ℕ SUM OF ITS BODY.**
+
+This is the arithmetic half of the Σ-fold rule: the `.app` is unfolded once (the ONLY fuel-consuming
+arm), the body is required to BE the `Σ`, and the `Σ` arm is discharged by `evalF_sum_nat`.
+
+⚠ THE FUEL IS `F+1` ON THE OUTSIDE AND `F` INSIDE, and that asymmetry is not cosmetic: a lane that
+states its column at `specCostOK`'s fuel `64` must supply `hbd`/`hbo` at `63`.  ⚠ `hbo` is bounded
+by `i < m` for the reason `valN_sum`'s docstring gives — an unbounded cell equation is unmeetable by
+a fuel-bounded body. -/
+theorem evalF_app_sum_nat (de : DefEnv) (F : Nat) (c : Ctx) (nm key : String)
+    (args : List SExpr) (d : Defn) (v : String) (bd bo : SExpr) (m : Nat) (g : Nat → Nat)
+    (hfind : de.find? (fun p => p.1 == nm) = some (key, d))
+    (hbody : d.body = SExpr.sum v bd bo)
+    (hbd : toN (SExpr.evalF de F (calleeCtx de F c d args) bd) = m)
+    (hbo : ∀ i, i < m →
+      SExpr.evalF de F ((calleeCtx de F c d args).withVar v ((i : Nat) : ℂ)) bo
+        = ((g i : Nat) : ℂ)) :
+    SExpr.evalF de (F+1) c (SExpr.app nm args)
+      = (((∑ i ∈ Finset.range m, g i : Nat)) : ℂ) := by
+  rw [evalF_app_any de F c nm key args d hfind]
+  show SExpr.evalF de F (calleeCtx de F c d args) d.body = _
+  rw [hbody, evalF_sum_nat de F (calleeCtx de F c d args) v bd bo m g hbd hbo,
+    sum_map_range_eq_finset_sum]
+
+/-- ★★★★★★ **THE Σ-FOLD RULE: `ResourceSumOver` FROM PER-KEY, PER-TRIP *VALUES*.**
+
+⚠⚠ This is the rule BLOCKER C needed, and its whole content is that the two halves of a Σ-valued
+loop column meet at a NUMBER.  For each key of the composite's block the lane names
+
+* `e1` — the CELL's parsed line for that key (any expression, in the cell's own per-trip context);
+* `g` — the natural number trip `i` costs;
+
+and proves two value facts.  Nothing syntactic is demanded of either line, which is exactly what
+`resourceSumOver_of_sum_line` demanded and could not get (§2b's header, reasons 1 and 2).
+
+★ PER KEY, so a ragged block is one application: `toffoli: toffL2(D,cl)` and `t: 7*toffL2(D,cl)`
+supply different `g`s, and `rot: 0` supplies `g = fun _ => 0`.
+★ The composite's conjunct is supplied by `evalF_app_sum_nat` for a bare `Σ`-bodied `define`, and
+by `valN_mul`/`valN_add` on top of it for a scaled or offset line.
+⚠ NOT a second loop rule: it produces the `hB` argument of the EXISTING `SpecCost.unrollAscSum`. -/
+theorem resourceSumOver_of_values {de : DefEnv} {fuel : Nat} {cc : Nat → Ctx} {c : Ctx}
+    {m : Nat} {B1 B : SpecBlock}
+    (h : ∀ k e, (k, e) ∈ B.resource → ∃ (e1 : SExpr) (g : Nat → Nat),
+      (k, e1) ∈ B1.resource
+      ∧ (∀ i, i < m → SExpr.evalF de fuel (cc i) e1 = ((g i : Nat) : ℂ))
+      ∧ SExpr.evalF de fuel c e = (((∑ i ∈ Finset.range m, g i : Nat)) : ℂ)) :
+    ResourceSumOver de fuel cc c m B1 B := by
+  intro k e hmem
+  obtain ⟨e1, g, hm1, hg, he⟩ := h k e hmem
+  refine ⟨e1, hm1, ?_⟩
+  rw [he, toI_natCast, Nat.cast_sum]
+  exact Finset.sum_congr rfl (fun i hi => by rw [hg i (Finset.mem_range.mp hi), toI_natCast])
+
 /-- `B` reads exactly as `B1` — the rule of consequence's side condition. -/
 def ResourceSame (de : DefEnv) (fuel : Nat) (c : Ctx) (B1 B : SpecBlock) : Prop :=
   ∀ k v, (k, v) ∈ B.resource →
