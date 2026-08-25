@@ -1908,6 +1908,83 @@ theorem cost_unrollAsc_const (env : VarEnv) (aenv : ArrEnv) (n : Nat) (c : Cost)
   rw [cost_unrollAsc_sum env aenv n (fun _ => c) hg m]
   simp [Finset.sum_const, Finset.card_range, smul_eq_mul]
 
+/-! #### §13.2a′ ★★★★★ THE **DESCENDING** LOOP, AND WHY IT NEEDED ITS OWN WALK
+
+⚠⚠ **`for n > k ≥ 0` IS A DIFFERENT FOLD, NOT A REVERSED ONE.**  `elabAt` sends `forRangeDown` to
+`FormalRV.QParam.unrollDown`, whose peel rule changes the **SEED** rather than the tail
+(`Elab.lean:404`: *"the descending shape has NO seed-independent peel rule"* —
+`unrollDown g (m+1) = downFrom g (skip ⨾ g m) m`).  `Ledger.unrollAsc` cannot be instantiated at it:
+that rule's induction keeps the accumulator fixed and appends at the end, which is exactly what a
+descending fold does NOT do.
+
+★ SO THE INDUCTION BELOW GENERALISES THE SEED, which is the one thing `Elab.lean`'s own docstring
+says any descending induction must do.  It is stated over `downFrom` at an ARBITRARY seed — that is
+what makes it provable — and `unrollDown` is the `seed := skip` instance, not a second walk.
+
+⚠ WHY IT WAS WORTH BUILDING.  `Audit/CainXu2026/ResourceProof.lean` §10 names the absence of this
+rule as one of exactly two blockers on `qclaFanoutInv`'s column (the other, a varying cell, is
+`cost_unrollAsc_sum`'s business and was already discharged).  `FormalRV/Arithmetic/` has descending
+uncompute loops in the same shape.  ★ Nothing about `Cost` is re-derived: the step is `cost_seq`
+and the arithmetic is `Finset.sum_range_succ`.
+
+⚠ AND THE ANSWER IS THE **SAME** SUM AS THE ASCENDING RULE'S, because `Cost` addition is
+commutative — the descending fold visits the same cells in the other order.  That is a fact about
+the CARRIER, not about the loop, and stating the answer over `Finset.range m` rather than over a
+reversed list is where it is spent. -/
+
+/-- ★★★★★ **A DESCENDING FOLD FROM AN EXPLICIT SEED PRICES AS THE SEED PLUS THE CELL SUM.**
+    The seed is universally quantified INSIDE the induction — `downFrom_succ` moves it, so an
+    induction that fixed it could not take the step. -/
+theorem cost_downFrom_sum (env : VarEnv) (aenv : ArrEnv) (n : Nat) (x : Nat → Cost)
+    {g : Nat → Circ} (hg : ∀ k, (g k).costN? n env aenv = some (x k)) :
+    ∀ (m : Nat) (seed : Circ) (s : Cost), seed.costN? n env aenv = some s →
+      (FormalRV.QParam.downFrom g seed m).costN? n env aenv
+        = some { t     := s.t     + ∑ k ∈ Finset.range m, (x k).t
+               , toff  := s.toff  + ∑ k ∈ Finset.range m, (x k).toff
+               , cliff := s.cliff + ∑ k ∈ Finset.range m, (x k).cliff
+               , rot   := s.rot   + ∑ k ∈ Finset.range m, (x k).rot
+               , meas  := s.meas  + ∑ k ∈ Finset.range m, (x k).meas } := by
+  intro m
+  induction m with
+  | zero =>
+      intro seed s hs
+      rw [show FormalRV.QParam.downFrom g seed 0 = seed from rfl, hs]
+      simp
+  | succ p ih =>
+      intro seed s hs
+      rw [FormalRV.QParam.downFrom_succ,
+          ih (seed ⨾ g p) (s + x p) (cost_seq hs (hg p))]
+      simp only [Option.some_inj, cost_add_eq, Cost.mk.injEq, Finset.sum_range_succ]
+      and_intros <;> omega
+
+/-- ★★★★★ **THE DESCENDING LOOP RULE** — `cost_downFrom_sum` at `seed := skip`.
+    `Circ.skip` costs `{}` at every control depth (`GateLang.lean:1998`), which is what makes the
+    seed term vanish and the answer coincide with `cost_unrollAsc_sum`'s. -/
+theorem cost_unrollDown_sum (env : VarEnv) (aenv : ArrEnv) (n : Nat) (x : Nat → Cost)
+    {g : Nat → Circ} (hg : ∀ k, (g k).costN? n env aenv = some (x k)) :
+    ∀ m, (FormalRV.QParam.unrollDown g m).costN? n env aenv
+      = some { t     := ∑ k ∈ Finset.range m, (x k).t
+             , toff  := ∑ k ∈ Finset.range m, (x k).toff
+             , cliff := ∑ k ∈ Finset.range m, (x k).cliff
+             , rot   := ∑ k ∈ Finset.range m, (x k).rot
+             , meas  := ∑ k ∈ Finset.range m, (x k).meas } := by
+  intro m
+  have h := cost_downFrom_sum env aenv n x hg m Circ.skip {} rfl
+  simpa [FormalRV.QParam.unrollDown] using h
+
+/-- ⚠⚠ ANTI-VACUITY, AND IT DISTINGUISHES THE TWO FOLDS.  At a cell that costs `k` Cliffords on
+    trip `k`, three trips cost `0 + 1 + 2 = 3` — the same TOTAL as ascending, which is the point of
+    the commutativity remark above.  ★ What it does NOT show is that the two CIRCUITS are equal;
+    they are not, and the rule never claims it. -/
+example (env : VarEnv) (aenv : ArrEnv) :
+    (FormalRV.QParam.unrollDown
+      (fun k => FormalRV.QParam.unrollAsc (fun _ => Circ.X (.lit 0)) k) 3).costN? 0 env aenv
+      = some { cliff := 3 } := by
+  rw [cost_unrollDown_sum env aenv 0 (fun k => { cliff := k })
+    (fun k => by
+      simpa using cost_unrollAsc_const env aenv 0 ({ cliff := 1 } : Cost) (fun _ => rfl) k)]
+  simp [Finset.sum_range_succ]
+
 /-! #### §13.2b ★★★★ THE BITMASK CELL — `popc`, AND **NO THIRD INDUCTION**
 
 ⚠ 14 of the 115 `FormalRV/Arithmetic/` gadgets are a loop whose cell is a BIT TEST ON A CONSTANT
