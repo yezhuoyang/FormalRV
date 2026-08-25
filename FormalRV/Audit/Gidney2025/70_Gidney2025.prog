@@ -693,6 +693,11 @@ gadget gLoop3[q: top,
                     + (j-2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1)
                     + W3b*(2^(2*w3) - 2*w3 + 3*ell)) @ id()
 
+  # ⚠⚠⚠ SITE 1 OF THE OPEN FINDING AT `gadget mzDescending` -- READ IT BEFORE TOUCHING THIS LINE.
+  # This is `detailed_example_code.py:209`'s `Q_helper.del_by_equal_to(0)`, which passes an `int`
+  # and therefore costs NOTHING in the paper.  Modelled here as a measure-and-reset, it charges
+  # `ell+1` meas + `ell+1` clifford (`measL3`/`cliffL3`'s trailing `ellW + 1`) and opens a band no
+  # `when` in this file reads.  Deleting it needs `|0⟩_q[helpBase+1, …)` in `assumes` first.
   mzDescending(ell+1, helpBase+1, 3,
                cb + 2^(2*w3) - 2*w3 - 1
                   + (W3a-2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1)) @ id()
@@ -1025,6 +1030,12 @@ gadget gUnloop3[q: top,
   gUnloop3Rounds(w3, W3a, W3b, ell, modulus, dlogBase, resBase,
                  addrBase, ppBase, helpBase, tOff, ventA, recBase, cb) @ id()
 
+  # ⚠⚠⚠ SITE 2 OF THE OPEN FINDING AT `gadget mzDescending` -- READ IT BEFORE TOUCHING THIS LINE.
+  # This is `detailed_example_code.py:324`'s `Q_helper.del_by_equal_to(0)` -- the `int` branch, free
+  # in the paper.  It charges the FIRST `ell+1` of `measU3`'s `2*(ellW+1)` (the second is the real
+  # `del_measure_x` inlined below) and one of `cliffU3`'s `3*(ellW+1)`.  Its band is dead: this
+  # gadget has no `H`, so the record is deterministically all-zero, and the negative control -- this
+  # call deleted, all 17 downstream band spellings renumbered -- still passes `parseChecked`.
   mzDescending(ell+1, helpBase+1, 3,
                cb + (W3a-2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5
                                     + 2*(2^w3 - w3 - 1)))) @ id()
@@ -1116,6 +1127,72 @@ spec mxDescending:
                    qubits:   W }
 
 # ⚠ SAME DEFECT, SAME FIX AS `mxDescending` above -- the record band opened at `cb+W-1`.
+#
+# ⚠⚠⚠ OPEN FINDING -- **TWO OF THIS GADGET'S THREE CALL SITES MODEL A FREE DEALLOCATION, AND SO
+# CHARGE `W` MEASUREMENTS AND `W` CLIFFORDS THE PAPER'S CIRCUIT DOES NOT CONTAIN.**  Read this
+# before "optimizing" either site: the fix is NOT a pure count change.  RUNG 4 -- OURS.
+#
+# THE ARBITER IS THE PAPER'S SOURCE, NOT ITS PROSE.  `detailed_example_code.py:324` (`unloop3`)
+# and `:209` (`loop3`) both end with `Q_helper.del_by_equal_to(0)`.  `scatter_script/_quint.py:167`
+# gives that method TWO branches, and WHICH ONE RUNS IS DECIDED BY THE ARGUMENT TYPE:
+#   * `del_by_equal_to(Lookup)` -> `del_measure_x()` + venting -- a real X-basis measurement;
+#   * `del_by_equal_to(int)`    -> assert-equal, then `UNPHYSICAL_force_del` + `_dealloc_register`
+#                                  (`_qpu.py:149`), which touches NO `cost_counters` entry at all.
+# Both sites pass the literal `0`, i.e. the second branch: zero gates, zero measurements.  MEASURED
+# on the paper's own reference run (`_detailed_example_code_test.py`'s config, 32 branches):
+# `del_by_equal_to` is called **119** times -- 59 primes x (loop3 + unloop3) + 1 for `Q_dlog` --
+# **every one of them with an `int`**, and the asserted register was zero on **0 of 119 x 32**
+# branch values.  The register is provably `|0…0⟩`; releasing it is free.
+#
+# ★ AND THE BAND IS DEAD BY CONSTRUCTION, NOT MERELY UNUSED.  This gadget has no `H`, so it is a
+# Z-basis measure-and-reset of a Z-basis-known register: the outcome is 0 with probability 1, the
+# `when` below never fires, there is no phase kickback, and the record is all-zero.  There is
+# nothing a consumer COULD read.  Checked three ways, not by grep: (i) every `when c[…]` in this
+# file -- 20 sites, the only source of a `.cif` -- and the file's single CONSUMER gadget
+# (`ventCorrectAt`, whose one call site at `:999` points into the ROUNDS sub-band, strictly below);
+# (ii) `checkFile`'s clause (1b) plus `uncoveredCallReads`, which sees a callee band through
+# `callBand`; (iii) a NEGATIVE CONTROL -- with the `gUnloop3` call deleted and all 17 downstream
+# band spellings renumbered, `parseChecked` still ACCEPTS at 53 gadgets / 25 specs, so no read
+# anywhere depended on it.
+#
+# THE CORRECTED RIGHT-HAND SIDES, if the owner takes the fix:
+#   `:152`  measU3  `… + 2*(ellW+1) + toffVent(2*wW)`   ->  `… + (ellW+1) + toffVent(2*wW)`
+#   `:153`  cliffU3 `… + 3*(ellW+1) + 4*wW + cliffVent` ->  `… + 2*(ellW+1) + 4*wW + cliffVent`
+#   `:138`  measL3  `… + (WA-2)*(…) + ellW + 1`         ->  `… + (WA-2)*(…)`
+#   `:139`  cliffL3 `… + (WA-2)*5*(ellW+1) + ellW + 1`  ->  `… + (WA-2)*5*(ellW+1)`
+# plus deleting the two calls and renumbering each unit's band.  Measured delta, re-derived from
+# these `define`s at four widths and matching the closed form `2*P*(ell+1)` EXACTLY at every one
+# (ell=16, cl=16, w3=2, W3a=W3b=8, w1=6, w4=4, W4=5, D=32, f=35 -- every conjunct of `spec
+# gidney2025`'s `requires` evaluated true at each point):
+#   n=1024  P= 7030   meas 205,610,442 -> 205,371,422   -239,020   (0.1162%)
+#   n=2048  P=28096   meas 1,192,570,840 -> 1,191,615,576   -955,264   (0.0801%)
+#   n=3072  P=63200   meas 3,516,818,148 -> 3,514,669,348   -2,148,800 (0.0611%)
+#   n=4096  P=112342  meas 7,720,775,998 -> 7,716,956,370   -3,819,628 (0.0495%)
+# and the same absolute delta in `clifford` (one reset `X` per freed measurement).
+#
+# ⚠⚠ WHY IT IS NOT APPLIED HERE, AND WHY IT NEEDS THE OWNER.  Deleting the calls FALSIFIES two
+# `ensures` as written.  Neither `spec gLoop3` nor `spec gUnloop3` constrains the help register in
+# `assumes`, yet both `ensures` claim `|0⟩_q[helpBase+1, …)` -- today that holds ONLY because the
+# measure-and-reset forces it.  The paper gets it from `Q_helper = qpu.alloc_quint(…)`, so the
+# faithful repair is to add `⊗ |0⟩_q[helpBase+1, helpBase+3*(ell+1)+1 : 3)` to the `assumes` of
+# `gLoop3`, `gUnloop3`, `gOnePrime` AND `gApproxModexp` -- a precondition CHAIN across four specs,
+# reaching the program's `|0⟩_q[0, top)`.  That is an obligation change, not a count change, and it
+# is the half this note hands over.  ⚠ Adding the conjunct at `gUnloop3` alone parses (verified)
+# but leaves the chain unsupported at its other three links.
+#
+# ⚠ RETRACTED WITHIN THIS INVESTIGATION: `tailAfterPrimes`'s `+ D` (`measTail`, `:160`) LOOKS like
+# the third site -- it is `mzDescending`'s body inlined, and it does transcribe
+# `detailed_example_code.py:91`'s `Q_dlog.del_by_equal_to(0)`.  It is NOT dead: `:1518`
+# `when c[cb + W1*(2^w1 - w1 + 2*D - 2) + b]` READS that band, once per `j`, to drive
+# `maskedPhaseFlips`.  Our tail is a measurement-based uncompute where the paper's is a free
+# delete; that is a DIFFERENT and unsettled question and no claim is made about it here.
+# ⚠ NOT CLAIMED EITHER: the program-level `mzDescending(f+1, accBase+1, 3, …)` at `:180`.  Its band
+# is unread too, but `approx_modexp` RETURNS `Q_result` rather than deleting it -- the arbiter is
+# silent, and the test's `UNPHYSICAL_force_del` is scaffolding, not algorithm.
+# ★ CROSS-CHECK ASKED FOR AND PERFORMED: `spec gidney2025`'s `meas`/`clifford` lines reach these
+# two sites ONLY through `measApprox`/`cliffApprox` -> `measOnePrime` -> `measL3`/`measU3`.  The
+# program-level line and the gadget-level lines AGREE; this artifact is NOT contradicting itself
+# here, it is making one uniform modelling choice at both sites.
 gadget mzDescending[q: base + stride*W, c: cb + W](W, base, stride, cb):
   for 0 ≤ k < W:
     measure (base + stride*k) ↦ c[cb + k]
