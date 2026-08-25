@@ -388,7 +388,154 @@ theorem the_measured_grayWalk :
 #print axioms ulGrayWalk_refutes_a_wrong_clifford
 
 
-/-! ## §6 ⚠ WHAT THIS FILE DOES **NOT** YET PROVE — NAMED AS STATEMENTS, NOT AS PROSE
+
+/-! ## §6 ★★★★★ `ulGrayRead` — the walk at the ROOT, and `unarylookup.prog` CLOSES
+
+★ `unarylookup.prog:156` is `ulGrayWalk(w, 0, 0, 0, W, posBase, posStride, tOff)` and nothing else,
+so this row is §4/§5 at `i = 0`, `parent = 0`, `vPrefix = 0`.
+
+⚠ THE ONE THING THAT IS NOT FREE.  At the root the leaf index is `tOff + 0 + k·2^0`, and the
+declared block writes `tOff + v`.  Those are EQUAL but **not definitionally**: `k * 2^0` is
+`k * 1 = k * 0 + k = 0 + k`, and `0 + k` does not reduce at a symbolic `k`.  So the Σ needs a
+pointwise `Finset.sum_congr`, which is `omega` per term — the same `0 + k` trap that bit the loop
+cells earlier in this campaign, one level up. -/
+
+open FormalRV.QParamSpec.CorpusArithResourceUnaryLookupIter (v_wc_gen)
+
+qparmspec_def rGR from "FormalRV/Arithmetic/UnaryLookup/unarylookup.prog" for "ulGrayRead"
+
+/-- `2^w − 1`, this row's spelling. -/
+abbrev gr1 : SExpr := SExpr.sub (SExpr.pow (SExpr.lit 2) (SExpr.var "w")) (SExpr.lit 1)
+
+/-- the root leaf-sum summand — `popc(W, T[tOff + v])`. -/
+abbrev grLeafE : SExpr :=
+  SExpr.app "popc" [SExpr.var "W",
+    SExpr.idx "T" (SExpr.add (SExpr.var "tOff") (SExpr.var "v"))]
+
+theorem ulGrayRead_resource_is_the_parse :
+    rGR.resource
+      = [(ResKey.toffoli, SExpr.mul (SExpr.lit 2) gr1),
+         (ResKey.t, SExpr.mul (SExpr.lit 14) gr1),
+         (ResKey.clifford,
+           SExpr.add (SExpr.mul (SExpr.lit 3) gr1)
+             (SExpr.sum "v" (SExpr.pow (SExpr.lit 2) (SExpr.var "w")) grLeafE)),
+         (ResKey.rot, SExpr.lit 0), (ResKey.meas, SExpr.lit 0)] := rfl
+
+theorem ulGrayRead_resource_is_not_empty : rGR.resource ≠ [] := by
+  rw [ulGrayRead_resource_is_the_parse]; simp
+
+/-- §6.1 ★★★★★ THE PRICED PARSE.  ⚠ The step is `elab_call_idM`, not a `show` through
+    `Circ.cost?`: a body that is itself a CALL makes `isDefEq` walk the callee's expansion, and
+    here that expansion is a self-recursion. -/
+theorem ulGrayRead_cost (TVa : Nat → Nat)
+    (hTa : ∀ (a b : Nat) (e : VarEnv),
+      GExpr.eval e aenv (GExpr.idx "T" (GExpr.add (GExpr.lit a) (GExpr.lit b))) = TVa (a + b))
+    (Wv f : Nat) (hf : 8 * Wv + 6 ≤ f) :
+    Circ.cost? env aenv (elabAt ulG aenv f env
+        (Circ.call "ulGrayRead"
+          [GExpr.lit Wv, GExpr.lit WD, GExpr.lit PB, GExpr.lit PS, GExpr.lit TO] MapExpr.idM))
+      = some (scale (2^Wv - 1) gwP + gwS WD TO TVa Wv (0, 0, 0)) := by
+  obtain ⟨g, rfl⟩ : ∃ g, f = g + 1 := ⟨f - 1, by omega⟩
+  rw [FormalRV.QParam.elab_call_idM (genv := ulG) (aenv := aenv) (f := g) (env := env)
+        (n := "ulGrayRead") rfl
+        [GExpr.lit Wv, GExpr.lit WD, GExpr.lit PB, GExpr.lit PS, GExpr.lit TO] rfl]
+  rw [show (Circ.substE _ _ : Circ)
+      = Circ.call "ulGrayWalk"
+          [GExpr.lit Wv, GExpr.lit 0, GExpr.lit 0, GExpr.lit 0,
+           GExpr.lit WD, GExpr.lit PB, GExpr.lit PS, GExpr.lit TO] MapExpr.idM from rfl]
+  exact ulGrayWalk_cost WD PB PS TO aenv env TVa hTa Wv g 0 0 0 (by omega)
+
+/-- §6.2 ⚠ THE ROOT'S LEAF INDEX, NORMALISED.  `tOff + 0 + k·2^0` is the walk's spelling and
+    `tOff + v` is the block's; they are equal but NOT definitionally, because `0 + k` is stuck. -/
+theorem gwS_root (TVa : Nat → Nat) (Wv : Nat) :
+    (gwS WD TO TVa Wv (0, 0, 0)).cliff
+      = ∑ v ∈ Finset.range (2^Wv), popcN (TVa (TO + v)) WD := by
+  simp only [gwS]
+  exact Finset.sum_congr rfl (fun j _ => by congr 2; omega)
+
+/-- §6.3 the block's own Σ as a value — `v_wc_gen` under `evalF_sum_nat`. -/
+theorem v_grSum (F : Nat) (c : Ctx) (Wv WDv TOv : Nat) (TVa : Nat → Nat)
+    (hw : c.lookupVar "w" = ((Wv : ℕ) : ℂ)) (hwd : c.lookupVar "W" = ((WDv : ℕ) : ℂ))
+    (hto : c.lookupVar "tOff" = ((TOv : ℕ) : ℂ))
+    (hTc : ∀ n, c.lookupArr "T" n = ((TVa n : ℕ) : ℂ)) :
+    SExpr.evalF ulD (F+2) c
+        (SExpr.sum "v" (SExpr.pow (SExpr.lit 2) (SExpr.var "w")) grLeafE)
+      = (((∑ v ∈ Finset.range (2^Wv), popcN (TVa (TOv + v)) WDv : Nat)) : ℂ) := by
+  have hbd : toN (SExpr.evalF ulD (F+2) c (SExpr.pow (SExpr.lit 2) (SExpr.var "w"))) = 2^Wv :=
+    valN_toN (valN_pow ulD (F+2) c _ _ 2 Wv (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw))
+  have hpt : ∀ j, j < 2^Wv →
+      SExpr.evalF ulD (F+2) (c.withVar "v" ((j : ℕ) : ℂ)) grLeafE
+        = (((popcN (TVa (TOv + j)) WDv : Nat)) : ℂ) := by
+    intro j _
+    exact v_wc_gen ulD ul_popc_lookup ul_bit_lookup F (c.withVar "v" ((j : ℕ) : ℂ))
+      WDv TOv j (TVa (TOv + j))
+      (by simpa [Ctx.withVar, Ctx.lookupVar] using hwd)
+      (by simpa [Ctx.withVar, Ctx.lookupVar] using hto)
+      (by simp [Ctx.withVar, Ctx.lookupVar])
+      (by simpa [Ctx.withVar] using hTc (TOv + j))
+  rw [evalF_sum_nat ulD (F+2) c "v" _ _ (2^Wv)
+        (fun j => popcN (TVa (TOv + j)) WDv) hbd hpt, list_range_map_sum]
+
+/-- §6.4 ★★★★★★ **THE COLUMN.** -/
+theorem ulGrayRead_specCostOK (F : Nat) (c : Ctx) (Wv WDv TOv : Nat) (TVa : Nat → Nat)
+    (hw : c.lookupVar "w" = ((Wv : ℕ) : ℂ)) (hwd : c.lookupVar "W" = ((WDv : ℕ) : ℂ))
+    (hto : c.lookupVar "tOff" = ((TOv : ℕ) : ℂ))
+    (hTc : ∀ n, c.lookupArr "T" n = ((TVa n : ℕ) : ℂ)) :
+    specCostOK rGR ulD (F+2) c
+      { t := 14 * (2^Wv - 1), toff := 2 * (2^Wv - 1),
+        cliff := 3 * (2^Wv - 1) + (∑ v ∈ Finset.range (2^Wv), popcN (TVa (TOv + v)) WDv),
+        rot := 0, meas := 0 } := by
+  intro key val hmem
+  rw [ulGrayRead_resource_is_the_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
+  · exact toI_of_natCast_eq (m := 2 * (2^Wv - 1))
+      (valN_mul ulD (F+2) c _ _ 2 (2^Wv - 1) (valN_lit _ _ _ _)
+        (valN_sub ulD (F+2) c _ _ (2^Wv) 1
+          (valN_pow ulD (F+2) c _ _ 2 Wv (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw))
+          (valN_lit _ _ _ _) Nat.one_le_two_pow))
+  · exact toI_of_natCast_eq (m := 14 * (2^Wv - 1))
+      (valN_mul ulD (F+2) c _ _ 14 (2^Wv - 1) (valN_lit _ _ _ _)
+        (valN_sub ulD (F+2) c _ _ (2^Wv) 1
+          (valN_pow ulD (F+2) c _ _ 2 Wv (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw))
+          (valN_lit _ _ _ _) Nat.one_le_two_pow))
+  · exact toI_of_natCast_eq
+      (m := 3 * (2^Wv - 1) + (∑ v ∈ Finset.range (2^Wv), popcN (TVa (TOv + v)) WDv))
+      (valN_add ulD (F+2) c _ _ (3 * (2^Wv - 1)) _
+        (valN_mul ulD (F+2) c _ _ 3 (2^Wv - 1) (valN_lit _ _ _ _)
+          (valN_sub ulD (F+2) c _ _ (2^Wv) 1
+            (valN_pow ulD (F+2) c _ _ 2 Wv (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw))
+            (valN_lit _ _ _ _) Nat.one_le_two_pow))
+        (v_grSum F c Wv WDv TOv TVa hw hwd hto hTc))
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+
+theorem ulGrayRead_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (Wv WDv TOv : Nat)
+    (TVa : Nat → Nat)
+    (hw : c.lookupVar "w" = ((Wv : ℕ) : ℂ)) (hwd : c.lookupVar "W" = ((WDv : ℕ) : ℂ))
+    (hto : c.lookupVar "tOff" = ((TOv : ℕ) : ℂ))
+    (hTc : ∀ n, c.lookupArr "T" n = ((TVa n : ℕ) : ℂ))
+    (k : Cost)
+    (hk : k.cliff ≠ 3 * (2^Wv - 1)
+            + (∑ v ∈ Finset.range (2^Wv), popcN (TVa (TOv + v)) WDv)) :
+    ¬ specCostOK rGR ulD (F+2) c k := by
+  intro h
+  have hc := ulGrayRead_specCostOK F c Wv WDv TOv TVa hw hwd hto hTc
+  have hmem : (ResKey.clifford,
+      SExpr.add (SExpr.mul (SExpr.lit 3) gr1)
+        (SExpr.sum "v" (SExpr.pow (SExpr.lit 2) (SExpr.var "w")) grLeafE)) ∈ rGR.resource := by
+    rw [ulGrayRead_resource_is_the_parse]; simp
+  have h1 := h _ _ hmem
+  have h2 := hc _ _ hmem
+  exact hk (by exact_mod_cast h1.trans h2.symm)
+
+#print axioms ulGrayRead_cost
+#print axioms gwS_root
+#print axioms ulGrayRead_specCostOK
+#print axioms ulGrayRead_refutes_a_wrong_clifford
+
+
+/-! ## §7 ⚠ WHAT THIS FILE DOES **NOT** YET PROVE — NAMED AS STATEMENTS, NOT AS PROSE
 
 ★ §2 is the piece that was genuinely missing and it is DONE: `gw_hS` discharges
 `CostSelfRec.cost_selfrec_binary_leafsum_fueled`'s `hS` for a Gray walk, which is the only
