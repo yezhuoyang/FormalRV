@@ -2009,6 +2009,80 @@ theorem c_eval_forRange_basis_is_satisfiable (aenv : ArrEnv) (dim : Nat) (env : 
     (fun _ _ h => c_eval_x_basis dim 0 h0 h) f C hC
 
 
+/-! ### §10b ★★★★★★ THE **DESCENDING** LOOP, LOWERED — the `Com`-level twin of §10
+
+⚠⚠ **§12b SHIPPED `toBaseCom_downFrom_gate` AND NOTHING AT THE PLAIN `Com` LEVEL.**  That one
+concludes at `gateCom dim (downGate …)`, i.e. it is only usable by a row that is TRANSPLANTING from
+an existing `Gate` tree.  A row whose descending loop has no `Gate` twin — Cain–Xu's
+`qclaFanoutInv`, whose cell is an `if` over a tree index — had nothing: §10's `toBaseCom_unrollAsc`
+covers `for lo ≤ k < hi` and there was no `for hi > k ≥ lo` counterpart.
+
+★ A THIRD DISTINCT INDUCTION, and `Elab.lean` says so outright: `downFrom_succ` changes the SEED,
+not the tail, so the seed must be generalised.  `unrollAsc` appends at the END (seed-independent),
+`unrollHead` prepends and SHIFTS, `downFrom` changes the SEED.  Three shapes, three lemmas.
+
+★ The fold it produces is over `(List.range n).reverse`, which is exactly what §5's
+`c_eval_foldl_basis` already consumes — that rule was stated over an ARBITRARY list precisely so
+the loop's DIRECTION is not baked into it.  So the semantics half needs no new induction at all. -/
+
+theorem toBaseCom_downFrom {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat)
+    (g : Nat → Circ) (cell : Nat → BaseCom dim)
+    (hg : ∀ k, (g k).toBaseCom aenv dim env off = some (cell k)) :
+    ∀ (n : Nat) (seedC : Circ) (seedB : BaseCom dim),
+      seedC.toBaseCom aenv dim env off = some seedB →
+      (FormalRV.QParam.downFrom g seedC n).toBaseCom aenv dim env off
+        = some (((List.range n).reverse).foldl (fun acc k => Com.useq acc (cell k)) seedB) := by
+  intro n
+  induction n with
+  | zero => intro seedC seedB hs; simpa using hs
+  | succ m ih =>
+      intro seedC seedB hs
+      rw [FormalRV.QParam.downFrom_succ]
+      rw [ih (seedC ⨾ g m) (Com.useq seedB (cell m)) (by
+        show (match seedC.toBaseCom aenv dim env off, (g m).toBaseCom aenv dim env off with
+              | some x, some y => some (Com.useq x y)
+              | _, _ => none) = _
+        rw [hs, hg m])]
+      congr 1
+      rw [List.range_succ, List.reverse_append]
+      simp
+
+/-- ★ …and from the `skip` seed, which is what `elab_forRangeDown` actually produces. -/
+theorem toBaseCom_unrollDown {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat)
+    (g : Nat → Circ) (cell : Nat → BaseCom dim)
+    (hg : ∀ k, (g k).toBaseCom aenv dim env off = some (cell k)) (n : Nat) :
+    (FormalRV.QParam.unrollDown g n).toBaseCom aenv dim env off
+      = some (((List.range n).reverse).foldl
+          (fun acc k => Com.useq acc (cell k)) (Com.cskip : BaseCom dim)) :=
+  toBaseCom_downFrom aenv env off g cell hg n Circ.skip Com.cskip rfl
+
+/-- ★★★★★★ **THE DESCENDING LOOP ROW'S ONE RULE**, the exact twin of §10's
+    `c_eval_forRange_basis`.  ⚠ The cell hypothesis is bounded by MEMBERSHIP in
+    `(List.range n).reverse` — same list, same elements, so `List.mem_reverse` + `List.mem_range`
+    is the one step a use site pays. -/
+theorem c_eval_forRangeDown_basis {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat)
+    (g : Nat → Circ) (cell : Nat → BaseCom dim) (act : Nat → BasisFn → BasisFn)
+    (hg : ∀ k, (g k).toBaseCom aenv dim env off = some (cell k))
+    (n : Nat)
+    (hcell : ∀ k, k < n → ∀ f, c_eval (cell k) (pureOf dim f) = pureOf dim (act k f))
+    (f : BasisFn) (C : BaseCom dim)
+    (hC : (FormalRV.QParam.unrollDown g n).toBaseCom aenv dim env off = some C) :
+    c_eval C (pureOf dim f)
+      = pureOf dim (((List.range n).reverse).foldl (fun h k => act k h) f) := by
+  rw [toBaseCom_unrollDown aenv env off g cell hg n] at hC
+  cases hC
+  exact c_eval_foldl_basis cell act ((List.range n).reverse)
+    (fun k hk => hcell k (List.mem_range.mp (List.mem_reverse.mp hk))) Com.cskip f f rfl
+
+/-- ⚠⚠ ANTI-VACUITY for §10b: the descending fold really does run its cells in DESCENDING order,
+    which is the only thing distinguishing it from §10.  Two trips of `X` on wires `0` and `1`
+    produce the fold `[1, 0]`, not `[0, 1]`. -/
+theorem toBaseCom_unrollDown_is_descending (aenv : ArrEnv) (dim : Nat) (env : VarEnv) :
+    (FormalRV.QParam.unrollDown (fun k => Circ.X (.lit k)) 2).toBaseCom aenv dim env 0
+      = some (Com.useq (Com.useq Com.cskip (Com.embedU (BaseUCom.X (0 + 1))))
+                (Com.embedU (BaseUCom.X (0 + 0)))) :=
+  toBaseCom_unrollDown aenv env 0 _ (fun k => Com.embedU (BaseUCom.X (0 + k))) (fun _ => rfl) 2
+
 /-! ## §11 PHASE and Σ — the two arms `specTriple`'s state-equality branch needs -/
 
 /-- ★★★★★ **A SCALAR KET IS THAT SCALAR TIMES THE KET.**  `e * ket` multiplies every amplitude in
