@@ -3847,4 +3847,157 @@ theorem measANDNRelease_output_is_not_pure (dim R T A S : Nat)
   rw [marCell_channel dim R T A S hR hT hRT hA hS hAS f hf]
   exact FormalRV.QParamSpec.MeasAdder.mxInto_output_not_pureOf dim A S hS hAS f hf g
 
+/-! ## §17 ★★★★★★ `vRevSeg` AS A VALUE — the last `define` in this file with no `Nat` model
+
+★ Every other `v*` define here has a `*Nat` companion and a fuel-bounded `ma_*_value` lemma;
+`vRevSeg` and `vAll` were the two that did not, and they are exactly the two the OPEN rows
+(`gidneyMeasReverse`, `gidneyAddMeasured`) name in their `ensures`.  This closes the first.
+
+⚠⚠ **THIS IS THE VALUE CHAIN ONLY — IT DOES NOT CLOSE `gidneyMeasReverse`.**  That row needs the
+three cell rows composed along the body, and they CANNOT be: `specTriple_of_basis_support` (§12b)
+takes its input as `pureOf dim (basisOf …)`, a PURE basis state, while a measuring cell leaves a
+MIXTURE over its record wire.  There is no composition rule in this lane, and the asymmetry is
+structural rather than an oversight — `vIntAct`/`vLastAct`/`vFirstAct` exist for the FORWARD cells
+(unitary, so they compose as basis actions) and there is no `vMIntAct`/`vMLastAct`/`vMFirstAct` for
+the reverse ones.  ⇒ the blocker is the same one `gadgetPaper` has: THE CORPUS CANNOT CARRY A
+STATEMENT THROUGH A MEASUREMENT.  What is owed is a frame rule ("support on the data band survives
+a gadget that does not name it") or `specTriple`'s `none` arm restated as equality on the NAMED
+wires — both changes to `QParamMeaning.lean`, which every lane imports.
+
+★ The chain below is owed regardless of which of those is chosen, which is why it lands now. -/
+
+/-- the Nat reading of the file's `vRevSeg`.  ⚠ `vRevSeg(m+1,j,x) = vMInt(j - m, vRevSeg(m,j,x))`,
+    so the recursion applies `vMInt` at a DESCENDING index and the innermost application is at
+    `j`, not at `j - m`. -/
+def vRevSegNat : Nat → Nat → Nat → Nat
+  | 0,     _, x => x
+  | m + 1, j, x => vMIntNat (j - m) (vRevSegNat m j x)
+
+abbrev vRevSegBody : SExpr :=
+  SExpr.iteCmp CmpOp.eq (.var "m") (.lit 0) (.var "x")
+    (SExpr.app "vMInt"
+      [SExpr.sub (.var "j") (SExpr.sub (.var "m") (.lit 1)),
+       SExpr.app "vRevSeg" [SExpr.sub (.var "m") (.lit 1), .var "j", .var "x"]])
+
+theorem vRevSeg_lookup : maDefs.find? (fun p => p.1 == "vRevSeg")
+    = some ("vRevSeg", { params := ["m","j","x"], body := vRevSegBody }) := rfl
+
+theorem ma_vRevSeg_unfold (F : Nat) (c : Ctx) (M J X : SExpr) :
+    SExpr.evalF maDefs (F+1) c (SExpr.app "vRevSeg" [M, J, X])
+      = SExpr.evalF maDefs F
+          { c with vars := [("m", SExpr.evalF maDefs F c M),
+                            ("j", SExpr.evalF maDefs F c J),
+                            ("x", SExpr.evalF maDefs F c X)] ++ c.vars }
+          vRevSegBody := by
+  conv_lhs => rw [SExpr.evalF]
+  rw [vRevSeg_lookup]
+  rfl
+
+/-- ★★★★★★ **`vRevSeg` AS A VALUE.**
+
+⚠⚠ **THE FUEL GROWS BY TWO PER LEVEL AND THE CONSTANT IS `ma_vMInt_value`'s, NOT MINE.**  That
+lemma puts its call at `F+8` with its arguments at `F+7`; the recursive `vRevSeg` sits in an
+ARGUMENT, so one level costs 1 to enter `vRevSeg` plus the gap `vMInt` opens.  The bound is
+`F + 2*m + 9`, and at level `m+1` the inner call lands at exactly `F + 2*m + 9` — the IH.
+
+⚠ `hmj : m ≤ j` IS LOAD-BEARING, NOT HOUSEKEEPING.  `ma_vMInt_value` demands `1 ≤ I`, and the
+index here is `j - m`; at `m = j` the innermost application is `vMInt 1` and one step further
+would be `vMInt 0`, which that lemma refuses.  The corpus meets it exactly: the row instantiates
+at `m = j = n-2`. -/
+theorem ma_vRevSeg_value (j x : Nat) :
+    ∀ (m F : Nat) (c : Ctx) (Me Je Xe : SExpr), m ≤ j →
+      (∀ f, SExpr.evalF maDefs f c Me = (m : ℂ)) →
+      (∀ f, SExpr.evalF maDefs f c Je = (j : ℂ)) →
+      (∀ f, SExpr.evalF maDefs f c Xe = (x : ℂ)) →
+      SExpr.evalF maDefs (F + 2*m + 9) c (SExpr.app "vRevSeg" [Me, Je, Xe])
+        = ((vRevSegNat m j x : Nat) : ℂ) := by
+  intro m
+  induction m with
+  | zero =>
+      intro F c Me Je Xe _ hM hJ hX
+      have hf : F + 2*0 + 9 = (F+8) + 1 := by omega
+      rw [hf, ma_vRevSeg_unfold (F+8) c Me Je Xe, hM (F+8), hJ (F+8), hX (F+8)]
+      set c' : Ctx := { c with vars := [("m", ((0:Nat):ℂ)), ("j", ((j:Nat):ℂ)),
+                                        ("x", ((x:Nat):ℂ))] ++ c.vars } with hc'
+      refine valN_iteCmp_eq maDefs (F+8) c' _ _ _ _ 0 0 (vRevSegNat 0 j x)
+        (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _) (fun _ => ?_) (fun h => absurd rfl h)
+      show SExpr.evalF maDefs (F+8) c' (SExpr.var "x") = _
+      exact valN_var _ _ _ _ _ rfl
+  | succ M ih =>
+      intro F c Me Je Xe hmj hM hJ hX
+      have hf : F + 2*(M+1) + 9 = (F + 2*M + 10) + 1 := by omega
+      rw [hf, ma_vRevSeg_unfold (F + 2*M + 10) c Me Je Xe,
+          hM (F + 2*M + 10), hJ (F + 2*M + 10), hX (F + 2*M + 10)]
+      set c' : Ctx := { c with vars := [("m", (((M+1):Nat):ℂ)), ("j", ((j:Nat):ℂ)),
+                                        ("x", ((x:Nat):ℂ))] ++ c.vars } with hc'
+      refine valN_iteCmp_eq maDefs (F + 2*M + 10) c' _ _ _ _ (M+1) 0 (vRevSegNat (M+1) j x)
+        (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _) (fun h => absurd h (by omega)) (fun _ => ?_)
+      -- the index `j - (m-1)` and the recursive call, both at `F + 2*M + 9`
+      have hidx : ∀ f, SExpr.evalF maDefs f c'
+          (SExpr.sub (.var "j") (SExpr.sub (.var "m") (.lit 1))) = (((j - M : Nat)) : ℂ) := by
+        intro f
+        have h1 : SExpr.evalF maDefs f c' (SExpr.sub (.var "m") (.lit 1))
+            = ((M : Nat) : ℂ) := by
+          have := valN_sub maDefs f c' (.var "m") (.lit 1) (M+1) 1
+            (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _)
+          simpa using this
+        exact valN_sub maDefs f c' (.var "j") (SExpr.sub (.var "m") (.lit 1)) j M
+          (valN_var maDefs f c' "j" j rfl) h1 (by omega)
+      have hrec : SExpr.evalF maDefs (F + 2*M + 9) c'
+          (SExpr.app "vRevSeg" [SExpr.sub (.var "m") (.lit 1), .var "j", .var "x"])
+          = ((vRevSegNat M j x : Nat) : ℂ) := by
+        refine ih F c' (SExpr.sub (.var "m") (.lit 1)) (.var "j") (.var "x") (by omega)
+          (fun f => ?_)
+          (fun f => valN_var maDefs f c' "j" j rfl)
+          (fun f => valN_var maDefs f c' "x" x rfl)
+        have := valN_sub maDefs f c' (.var "m") (.lit 1) (M+1) 1
+          (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _)
+        simpa using this
+      have hfm : F + 2*M + 10 = (F + 2*M + 2) + 8 := by omega
+      rw [hfm]
+      show SExpr.evalF maDefs ((F + 2*M + 2) + 8) c' (SExpr.app "vMInt" [_, _]) = _
+      refine ma_vMInt_value (F + 2*M + 2) c' _ _ (j - M) (vRevSegNat M j x) ?_ ?_ (by omega)
+      · have : F + 2*M + 2 + 7 = F + 2*M + 9 := by omega
+        rw [this]; exact hidx _
+      · have : F + 2*M + 2 + 7 = F + 2*M + 9 := by omega
+        rw [this]; exact hrec
+
+/-- ⚠⚠ ANTI-VACUITY — the chain is reachable over the corpus's own `maDefs` at `m = j = 2`, i.e.
+    two real levels of the `vMInt` nesting, with indices `2` then `1` (the tightest the
+    `1 ≤ I` side condition allows). -/
+theorem ma_vRevSeg_value_is_satisfiable (F : Nat) (c : Ctx) :
+    SExpr.evalF maDefs (F + 2*2 + 9) c
+        (SExpr.app "vRevSeg" [.lit 2, .lit 2, .lit 7])
+      = ((vRevSegNat 2 2 7 : Nat) : ℂ) :=
+  ma_vRevSeg_value 2 7 2 F c _ _ _ (by omega)
+    (fun _ => valN_lit _ _ _ _) (fun _ => valN_lit _ _ _ _) (fun _ => valN_lit _ _ _ _)
+
+/-! ### the LOOP ⟷ DEFINE bridge
+
+★ The gadget body is `for 0 ≤ k < n-2: gidneyMeasInteriorRev(n-2-k, …)`, i.e. a `foldl` applying
+`vMInt` at a DESCENDING index; the `define` is a right-nested recursion.  This says they are the
+same function — the same shape `majWordN_foldl` and `bandWordN_foldl` carry for their words.
+
+⚠ THE DIRECTIONS AGREE, AND THAT IS CHECKED HERE RATHER THAN ASSUMED.  `(List.range m).foldl`
+applies `k = 0` FIRST, and `vRevSegNat (m+1)` applies `vMIntNat (j-m)` OUTERMOST — i.e. LAST.  So
+the loop's first trip is the recursion's innermost application.  Had they disagreed the row would
+need a `List.reverse`, which is what `inverse-folds-peel-opposite-ends` records going wrong. -/
+theorem vRevSegNat_foldl (j x : Nat) : ∀ m : Nat,
+    (List.range m).foldl (fun v k => vMIntNat (j - k) v) x = vRevSegNat m j x := by
+  intro m
+  induction m with
+  | zero => rfl
+  | succ M ih => rw [List.range_succ, List.foldl_append, ih]; rfl
+
+/-- ⚠ and the loop's own index spelling — trip `k` of `for k < n-2` calls `gidneyMeasInteriorRev`
+    at `n-2-k`, which is `j - k` at `j := n-2`.  Stated so the row does not have to re-derive it. -/
+theorem vRevSegNat_foldl_at (n x : Nat) :
+    (List.range (n-2)).foldl (fun v k => vMIntNat ((n-2) - k) v) x
+      = vRevSegNat (n-2) (n-2) x :=
+  vRevSegNat_foldl (n-2) x (n-2)
+
+#print axioms ma_vRevSeg_value
+#print axioms ma_vRevSeg_value_is_satisfiable
+#print axioms vRevSegNat_foldl
+
 end FormalRV.QParamSpec.CorpusMeasAdder
