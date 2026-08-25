@@ -117,8 +117,18 @@ qparmspec_def cxExpMeasureReq from "FormalRV/Audit/CainXu2026/80_CainXu2026.prog
 alternative is a Lean file that keeps compiling while the program it claims to be about has
 changed underneath it. -/
 
-/-- ★ The shape of the file, pinned.  61 gadgets and 32 spec blocks — the 32nd is the PROGRAM's. -/
-theorem cxGadgets_count : cxGadgets.length = 61 := rfl
+/-- ★ The shape of the file, pinned.  63 gadgets and 33 spec blocks — the 33rd is the PROGRAM's.
+
+⚠⚠ **THIS PIN WAS `61` AND HAD GONE FALSE, AND `lake build` COULD NOT SEE IT** (found 2026-08-25
+while opening the SEMANTIC column).  A `.prog` edit does not invalidate this olean, so `61 = 63`
+kept "compiling" as a REPLAY while `80_CainXu2026.prog` had grown two gadgets underneath it.  It
+was caught only because `SemanticProof.lean` — a NEW file, with no olean to replay — stated the
+same `rfl` and the kernel refused it.
+
+★ THE TEST THAT ACTUALLY RUNS THIS LINE is `lake env lean FormalRV/Audit/CainXu2026/ProgramProof.lean`,
+which is exactly what `.github/workflows/lean_action_ci.yml:61` says for the parser lane and for
+exactly this reason.  A `lake build` of this module proves nothing about the current `.prog`. -/
+theorem cxGadgets_count : cxGadgets.length = 63 := rfl
 
 /-- ★★★★ **THE PROGRAM'S OWN OBLIGATION IS A FULL TRIPLE.**
 
