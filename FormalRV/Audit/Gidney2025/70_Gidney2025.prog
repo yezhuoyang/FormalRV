@@ -111,7 +111,13 @@ define cxTable(a, W, tOff)                 = Σ s < 2^a . popCountBelow(W, Tanf[
 define cliffLk(a, W, tOff)                 = cliffPPTotal(a) + cxTable(a, W, tOff)
 define toffVent(n)                         = toffLk(n // 2) + toffLk(n - n // 2)
 define czVent(n, W, tOff)                  = Σ b < W . Σ mL < 2^(n // 2) . popCountBelow(2^(n - n // 2), Tbar[tOff + b*2^(n // 2) + mL])
-define cliffVent(n, W, tOff)               = cliffPPTotal(n // 2) + cliffPPTotal(n - n // 2) + czVent(n, W, tOff)
+# ⚠⚠ `czVent` IS A **CZ COUNT**; A CZ COSTS **THREE** CLIFFORDS.  `256e8a20` corrected six `cliff*`
+# lines that priced a CZ at one (`crzCost 0 = 3`, CZ = H·CX·H, `GateLang.lean:1707`) and this line
+# was the seventh -- it was missed because its CZs come from `maskedPhaseFlips`, not from a
+# measured-AND release, so the "gap = 2 × releases" signature did not point at it.  MEASURED on the
+# elaborate: adding one `maskedPhaseFlips` group of `czVent` gates moves `Circ.cost?`'s `cliff` by
+# EXACTLY `3 × czVent`, at every width and under both a dense and a half-dense table.
+define cliffVent(n, W, tOff)               = cliffPPTotal(n // 2) + cliffPPTotal(n - n // 2) + 3*czVent(n, W, tOff)
 define cliffAdd(n)                         = 14*n - 15
 define cliffAddConst(W, d)                 = 2*popCountBelow(W, d) + 14*W - 6
 define cliffAddConstNC(W, d)               = 2*popCountBelow(W, d) + 14*W - 15
@@ -140,17 +146,29 @@ define cliffL3(wW, WA, WB, ellW, md, tOff) = 4*wW + cliffLk(2*wW, ellW+1, tOff) 
 
 define toffL4Step(wW, fW)                  = 2*toffLk(wW) + 3*fW + 1 + toffVent(wW)
 define measL4Step(wW, fW)                  = 2*toffLk(wW) + 5*fW + 4 + toffVent(wW)
-define cliffL4Step(wW, fW, tr, tOff)       = 2*wW + cliffLk(wW, fW+1, tOff) + cliffAdd(fW+1) + 2*(fW+1) + cliffBack(fW, tr) + cliffLk(wW, fW+1, tOff + 2^wW) + cliffCmp(fW+1) + 2*(fW+1) + cliffVent(wW, fW+1, tOff*4096)
+# ⚠ TWO `czVent` TERMS, ONE `cliffVent`.  `cliffVent` = the power-product bracket + one cube's CZs;
+# the vent resolves BOTH loop4 lookups at the SAME address, so the bracket is paid ONCE (which is
+# what keeps `tbl:subroutine-tallies`' "loop4 Phaseups = 1" true) and only the CZ layer grows.
+define cliffL4Step(wW, fW, tr, tOff)       = 2*wW + cliffLk(wW, fW+1, tOff) + cliffAdd(fW+1) + 2*(fW+1) + cliffBack(fW, tr) + cliffLk(wW, fW+1, tOff + 2^wW) + cliffCmp(fW+1) + 2*(fW+1) + cliffVent(wW, fW+1, tOff*4096) + 3*czVent(wW, fW+1, (tOff + 2^wW)*4096)
 define toffL4(wW, WF, fW)                  = WF*toffL4Step(wW, fW)
 define measL4(wW, WF, fW)                  = WF*measL4Step(wW, fW)
 define cliffL4(wW, WF, fW, tr, tOff)       = Σ j < WF . cliffL4Step(wW, fW, tr, tOff + j*2*2^wW)
 
 define toffU3Step(wW, ellW)                = 2*toffLk(2*wW) + 3*ellW + 1 + toffVent(2*wW)
 define measU3Step(wW, ellW)                = 2*toffLk(2*wW) + 5*ellW + 5 + toffVent(2*wW)
-define cliffU3Step(wW, ellW, md, tOff, vOff) = 4*wW + cliffLk(2*wW, ellW+1, tOff) + cliffAdd(ellW+1) + 2*(ellW+1) + cliffBack(ellW, md) + 3 + cliffLk(2*wW, ellW+1, tOff + 2^(2*wW)) + cliffCmp(ellW+1) + 2*(ellW+1) + cliffVent(2*wW, ellW+1, vOff*4096)
+# ⚠ `vOff` IS GONE.  It named a THIRD cube (loop3's, in `gUnloop3HalfB`) whose outcome word is in
+# ANOTHER UNIT, and it was being read against THIS unit's comparison band -- see `gUnloop3Step`.
+# Both statable contributors are cubes of THIS step: `tOff` and `tOff + 2^(2*wW)`.
+define cliffU3Step(wW, ellW, md, tOff)     = 4*wW + cliffLk(2*wW, ellW+1, tOff) + cliffAdd(ellW+1) + 2*(ellW+1) + cliffBack(ellW, md) + 3 + cliffLk(2*wW, ellW+1, tOff + 2^(2*wW)) + cliffCmp(ellW+1) + 2*(ellW+1) + cliffVent(2*wW, ellW+1, tOff*4096) + 3*czVent(2*wW, ellW+1, (tOff + 2^(2*wW))*4096)
 define toffU3(wW, WA, WB, ellW)            = (WA - 2)*2*WB*toffU3Step(wW, ellW) + toffVent(2*wW)
 define measU3(wW, WA, WB, ellW)            = (WA - 2)*2*WB*measU3Step(wW, ellW) + 2*(ellW+1) + toffVent(2*wW)
-define cliffU3(wW, WA, WB, ellW, md, tOff, vA, vC) = (Σ u < WA - 2 . Σ k < WB . cliffU3Step(wW, ellW, md, tOff + 2*((u+2)*(2*WB) + k)*2^(2*wW), tOff + 2*((u+2)*(2*WB) + k)*2^(2*wW))) + (Σ u < WA - 2 . Σ k < WB . cliffU3Step(wW, ellW, md, tOff + 2*((u+2)*(2*WB) + WB + k)*2^(2*wW), vA + 2^(2*wW) + ((u+2)*WB + k)*2^(2*wW))) + (WA - 2)*4*(ellW+1) + 3*(ellW+1) + 4*wW + cliffVent(2*wW, ellW+1, vC*4096)
+# ⚠ `vA` IS NOW UNUSED and is kept only so `cliffOnePrime` and `spec gUnloop3` do not move.  It
+# named loop3's `lookup3a` cube -- the paper's THIRD contributor to `gUnloop3HalfB`'s vent
+# (`py:305 pop_uncompute_info`), whose outcome word `gLoop3Step` owns.  Clause (1b) cannot read a
+# band from another unit, so that contributor is UNSTATABLE here and is now simply absent, exactly
+# as `gUnloop3`'s tail already leaves `py:326`'s popped vent absent.  ★ `vC` IS still live: the
+# tail vent's cube is `lookup3c`, whose outcome word IS local (the inlined `mxDescending`).
+define cliffU3(wW, WA, WB, ellW, md, tOff, vA, vC) = (Σ u < WA - 2 . Σ k < WB . cliffU3Step(wW, ellW, md, tOff + 2*((u+2)*(2*WB) + k)*2^(2*wW))) + (Σ u < WA - 2 . Σ k < WB . cliffU3Step(wW, ellW, md, tOff + 2*((u+2)*(2*WB) + WB + k)*2^(2*wW))) + (WA - 2)*4*(ellW+1) + 3*(ellW+1) + 4*wW + cliffVent(2*wW, ellW+1, vC*4096)
 
 define toffOnePrime(i)                     = toffL1(W1, w1, D) + toffL2(D, cl) + toffL3(w3, W3a, W3b, ell) + toffL4(w4, W4, f) + toffU3(w3, W3a, W3b, ell) + toffU2(D, cl)
 define measOnePrime(i)                     = measL1(W1, w1, D) + toffL2(D, cl) + measL3(w3, W3a, W3b, ell) + measL4(w4, W4, f) + measU3(w3, W3a, W3b, ell) + toffU2(D, cl)
@@ -738,10 +756,19 @@ spec gLoop3:
 # `gidneyModAddSub` `f`, `mxDescending` `f+1`, `gidneyModAddBack` `f+1`, the conditional
 # `lookupPP` `2^w4 - w4 - 1`, `gidneyCompare` `f+1`, `mxDescending` `f+1`, `ventPhaseup`
 # `toffVent(w4)`.  Total `measL4Step(w4, f)`.  All of them used to open at the bare `cb`.
-# ★ THE VENT READS THE SECOND `mxDescending`'s BAND -- the measurement it is venting.  `cliffL4Step`
-# accounts for exactly ONE `cliffVent(w4, f+1, …)`, and it is the LAST measurement of matching width
-# before the vent runs.  ⚠ When the `when` does not fire that band is all-zero and the vent applies
-# no flips, which is the same channel.
+# ⚠⚠⚠ THE VENT USED TO BE AIMED AT THE WRONG TABLE, AND THE RULE IT USED IS WHY.  It read "the
+# LAST measurement of matching width before the vent runs" -- a POSITIONAL rule.  The vent's rule is
+# SEMANTIC: a released lookup leaves phase `(-1)^popcount(m & T[addr])`, so the outcome word `m` and
+# the table `T` are TWO HALVES OF ONE OBJECT (`main.tex:1289-1291`, `app:phaseup-operation`
+# `main.tex:1441-1473`).  The positional rule paired the SECOND `mxDescending`'s band (the
+# COMPARISON lookup's release, `py:244` `table2`) with the FIRST lookup's cube (`tOff`, `py:239`
+# `table`), so BOTH halves were wrong at once and the first lookup's corrections were never applied
+# at all.  ⇒ ONE loop per contributor, each on its OWN release band and its OWN cube.
+# ★ `py:235-247` MERGES THEM: `table2 = trunc - table` inherits `table`'s vent, and ONE
+# `qpu.z(table.vent[Q_k])` resolves both.  The merge is a classical XOR of two mask-dependent
+# tables at ONE address; per-bit conditional flips are XOR-linear in `m`, so two `when` loops over
+# one power-product bracket are the SAME CHANNEL as one merged phaseup, and
+# `tbl:subroutine-tallies`' "loop4 Phaseups = 1" is preserved -- `toffVent(w4)` is paid ONCE.
 gadget gLoop4Step[q: top,
                   c: cb + 2*(2^w4 - w4) + 5*f + 2^(w4 // 2) + 2^(w4 - w4 // 2) - w4]
                  (w4, f, trunc, resBase, accBase, addrBase, ppBase, j, tOff, cb):
@@ -776,10 +803,21 @@ gadget gLoop4Step[q: top,
     mxDescending(f+1, accBase, 3, cb + 2*(2^w4 - w4) + 4*f + 1) @ id()
   powerProduct(w4 // 2, addrBase, ppBase) @ id()
   powerProduct(w4 - w4 // 2, addrBase + w4 // 2, ppBase + 2^(w4 // 2)) @ id()
+  # ★ CONTRIBUTOR (a) -- `py:239` `Q_acc -= table[Q_k]`.  Its lookup output was released by the
+  # `mxDescending` at `cb + 2^w4 - w4 - 1 + f`, so THAT is the outcome word this cube's corrections
+  # are masked by, and the cube is `tOff` (`logicalAt`'s `blk % 2 == 0` arm = `lookup4`).
+  for 0 ≤ b < f+1:
+    when c[cb + 2^w4 - w4 - 1 + f + b]:
+      maskedPhaseFlips(w4 // 2, w4 - w4 // 2, ppBase, ppBase + 2^(w4 // 2),
+                       tOff*4096 + b*2^(w4 // 2)) @ id()
+  # ★ CONTRIBUTOR (b) -- `py:244` `qpu.z(Q_acc[:-1] >= table2[Q_k])`, the comparison lookup, whose
+  # cube is `tOff + 2^w4` (`blk % 2 == 1` = `lookup4b`) and whose release is the `mxDescending` at
+  # `cb + 2*(2^w4 - w4) + 4*f + 1`.  ⚠ When the `when` above it did not fire, the lookup never ran,
+  # that band is all-zero and this loop applies no flips -- which is the same channel.
   for 0 ≤ b < f+1:
     when c[cb + 2*(2^w4 - w4) + 4*f + 1 + b]:
       maskedPhaseFlips(w4 // 2, w4 - w4 // 2, ppBase, ppBase + 2^(w4 // 2),
-                       tOff*4096 + b*2^(w4 // 2)) @ id()
+                       (tOff + 2^w4)*4096 + b*2^(w4 // 2)) @ id()
   powerProductRelease(w4 // 2, addrBase, ppBase,
                       cb + 2*(2^w4 - w4) + 5*f + 2) @ id()
   powerProductRelease(w4 - w4 // 2, addrBase + w4 // 2, ppBase + 2^(w4 // 2),
@@ -866,10 +904,18 @@ spec gLoop4:
 # `mxDescending` `ell+1`, and the two vent releases `2*(2^w3 - w3 - 1)`.  Total
 # `2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2*(2^w3 - w3 - 1)` is `measU3Step(w3, ell)` written out --
 # this unit's own `meas:` key was already stating the width `c: recTop` refused to declare.
+# ⚠⚠⚠ THE VENT WAS AIMED AT THE WRONG TABLE -- SAME DEFECT, SAME ROOT, AS `gLoop4Step`.  A released
+# lookup leaves phase `(-1)^popcount(m & T[addr])`, so the outcome word `m` and the cube `T` are two
+# halves of ONE object; the old text paired the COMPARISON lookup's release band with a cube that
+# was neither of this step's two, and the SUBTRACT lookup's corrections were never applied at all.
+# ⇒ one loop per contributor, each on its own release band and its own cube.  ★ `py:277-295` and
+# `py:302-321` MERGE both into one `qpu.z(vent[Q_l])`; per-bit conditional flips are XOR-linear in
+# `m`, so two `when` loops over ONE power-product bracket are the same channel, and
+# `tbl:subroutine-tallies`' "unloop3 (body) Phaseups = 1" is preserved -- `toffVent(2*w3)` paid ONCE.
 gadget gUnloop3Step[q: top,
                     c: cb + 2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2*(2^w3 - w3 - 1)]
                    (w3, ell, modulus, dlogBase, resBase, addrBase,
-                    ppBase, helpBase, j, k, tOff, ventOff, rOff, cb):
+                    ppBase, helpBase, j, k, tOff, rOff, cb):
   cxCascade(w3, 3, dlogBase+3*(j*w3)+1, 1, addrBase+w3) @ id()
   cxCascade(w3, 3, resBase+3*(k*w3)+1, 1, addrBase) @ id()
   lookupPP(2*w3, ell+1, addrBase, ppBase, helpBase, 3, tOff, cb) @ id()
@@ -912,9 +958,20 @@ gadget gUnloop3Step[q: top,
 
   powerProduct(w3, addrBase, ppBase) @ id()
   powerProduct(w3, addrBase + w3, ppBase + 2^w3) @ id()
+  # ★ CONTRIBUTOR (a) -- the SUBTRACT operand (`py:284`/`py:310`, `table2 = modulus - table1`),
+  # cube `tOff` (`logicalAt`'s `which = blk % 2 == 0` arm), released by the `mxDescending` at
+  # `cb + 2^(2*w3) - 2*w3 - 1 + ell`.
+  for 0 ≤ b < ell+1:
+    when c[cb + 2^(2*w3) - 2*w3 - 1 + ell + b]:
+      maskedPhaseFlips(w3, w3, ppBase, ppBase + 2^w3, tOff*4096 + b*2^w3) @ id()
+  # ★ CONTRIBUTOR (b) -- the COMPARISON operand (`py:292`/`py:318`, `table1`), cube
+  # `tOff + 2^(2*w3)` (`which = 1`), released by the conditional `mxDescending` at
+  # `cb + 2*(2^(2*w3) - 2*w3 - 1) + 4*ell + 4`.  ⚠ When that `when` did not fire the band is
+  # all-zero and no flips are applied -- the same channel.
   for 0 ≤ b < ell+1:
     when c[cb + 2*(2^(2*w3) - 2*w3 - 1) + 4*ell + 4 + b]:
-      maskedPhaseFlips(w3, w3, ppBase, ppBase + 2^w3, ventOff*4096 + b*2^w3) @ id()
+      maskedPhaseFlips(w3, w3, ppBase, ppBase + 2^w3,
+                       (tOff + 2^(2*w3))*4096 + b*2^w3) @ id()
   powerProductRelease(w3, addrBase, ppBase,
                       cb + 2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5) @ id()
   powerProductRelease(w3, addrBase + w3, ppBase + 2^w3,
@@ -946,7 +1003,7 @@ spec gUnloop3Step:
                    t:        7*toffU3Step(w3, ell),
                    rot:      0,
                    meas:     measU3Step(w3, ell),
-                   clifford: cliffU3Step(w3, ell, modulus, tOff, ventOff) }
+                   clifford: cliffU3Step(w3, ell, modulus, tOff) }
 
 # ★ THE TWO LOOPS RUN ON ASCENDING TRIP COUNTERS AND THE TRIP ORDER IS UNCHANGED.  `for W3a - 2 >
 # u ≥ 0` binds `u` at `hi - 1` on the FIRST trip (`firstOriginsX`, `forRangeDown` arm), so a record
@@ -979,10 +1036,19 @@ gadget gUnloop3HalfA[q: top,
     gUnloop3Step(w3, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase,
                  W3a - 1 - u2, W3b - 1 - k2,
                  tOff + 2*((W3a - 1 - u2)*(2*W3b) + W3b - 1 - k2)*2^(2*w3),
-                 tOff + 2*((W3a - 1 - u2)*(2*W3b) + W3b - 1 - k2)*2^(2*w3),
                  recBase + (W3a-2)*W3b - cb,
                  cb + k2*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2*(2^w3 - w3 - 1))) @ id()
 
+# ⚠⚠ `ventA` IS NOW UNUSED HERE, AND THAT IS THE FINDING, NOT AN OVERSIGHT.  It was handed to
+# `gUnloop3Step` as the vent's cube, and it named loop3's `lookup3a` table -- the paper's THIRD
+# contributor to this vent (`py:305` `phase_wrap, phase_table = qpu.pop_uncompute_info()`, the vent
+# `py:194/202` pushed from inside `loop3`).  Two things were wrong with it at once:
+#   * it was read against THIS unit's COMPARISON band, but its outcome word is the `mx_rz` that
+#     `gLoop3Step` performed -- a band in ANOTHER UNIT, which clause (1b) cannot credit; and
+#   * it was OFF BY ONE CUBE anyway: `gLoop3Step`'s table is `offL3a + (j*W3b+k)*2^(2*w3)`, while
+#     `ventA + 2^(2*w3) + (j*W3b+k)*2^(2*w3)` is `offL3a + (j*W3b+k+1)*2^(2*w3)`.
+# So the third contributor is UNSTATABLE and is now absent -- the same, already-standing convention
+# as `gUnloop3`'s tail, which likewise drops `py:326`'s popped vent and keeps only the local one.
 gadget gUnloop3HalfB[q: top,
                      c: cb + W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2*(2^w3 - w3 - 1))]
                     (w3, W3a, W3b, ell, modulus, dlogBase, resBase,
@@ -991,7 +1057,6 @@ gadget gUnloop3HalfB[q: top,
     gUnloop3Step(w3, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase,
                  W3a - 1 - u2, W3b - 1 - k2,
                  tOff + 2*((W3a - 1 - u2)*(2*W3b) + W3b + W3b - 1 - k2)*2^(2*w3),
-                 ventA + 2^(2*w3) + ((W3a - 1 - u2)*W3b + W3b - 1 - k2)*2^(2*w3),
                  recBase + (W3a - 3 - u2)*W3b + W3b - 1 - k2 - cb,
                  cb + k2*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2*(2^w3 - w3 - 1))) @ id()
 
