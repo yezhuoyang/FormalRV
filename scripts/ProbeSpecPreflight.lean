@@ -298,6 +298,32 @@ def orderedConjuncts (p : SProp') : List SProp' :=
   let cs := conjuncts p
   cs.filter (fun c => !isQuantified c) ++ cs.filter isQuantified
 
+/-- Every name an expression mentions.  ⚠ An OVER-approximation — binders are not subtracted —
+    and that is the safe direction here: its only use is deciding which FILE-LEVEL `params` a
+    block needs bound, and binding one too many is harmless where binding one too few is the
+    `GExpr.eval` reads-an-unbound-name-as-0 defect. -/
+partial def sexprVars : SExpr → List String
+  | .var s => [s]
+  | .lit _ | .pi | .iota => []
+  | .neg a | .sqrt a | .log2 a | .exp a | .sin a | .cos a | .isqrt a | .ilog2 a | .floorE a =>
+      sexprVars a
+  | .add a b | .sub a b | .mul a b | .div a b | .fdiv a b | .mod a b | .pow a b | .shr a b
+  | .max a b | .min a b | .xor a b | .omega a b => sexprVars a ++ sexprVars b
+  | .sum v bd bo | .prod v bd bo => sexprVars bd ++ (sexprVars bo).filter (· != v)
+  | .idx nm i | .amp nm i => nm :: sexprVars i
+  | .app _ as => (as.map sexprVars).flatten
+  | .appFun _ as x => (as.map sexprVars).flatten ++ sexprVars x
+  | .bandRead _ lo hi st => sexprVars lo ++ sexprVars hi ++ sexprVars st
+  | .iteCmp _ l r a b => sexprVars l ++ sexprVars r ++ sexprVars a ++ sexprVars b
+
+partial def spropVars : SProp' → List String
+  | .tt | .ff => []
+  | .cmp _ l r => sexprVars l ++ sexprVars r
+  | .not p => spropVars p
+  | .and l r | .or l r | .imp l r | .iff l r => spropVars l ++ spropVars r
+  | .allLt v bd bo | .exLt v bd bo => sexprVars bd ++ (spropVars bo).filter (· != v)
+  | .allAmp _ bo => spropVars bo
+
 /-- ★ Verdict of the whole `requires` at a point, plus the INDEX of the first conjunct that
     refused (for the diagnostic histogram) — or `none` for "undecidable here". -/
 def requiresVerdict (de : DefEnv) (fuel : Nat) (c : QCtx) (cs : List SProp') :
@@ -381,34 +407,47 @@ inductive PriceResult where
   | ungroun                                   -- no fuel in the ladder peeled every `.call`
   | refused (fuel : Nat)                      -- GROUND, but `cost?` still `none`
   | unstable (f1 f2 : Nat)                    -- the tally moved when fuel grew
-  | envBlind (fuel : Nat)                     -- reads a free name: `cost? []` ≠ `cost? paramEnv`
+  | freeName (fuel : Nat) (names : List String)
 
 /-- ★ Price the elaborate, and DISTINGUISH THE FOUR WAYS IT CAN FAIL.
 
     ⚠ `Circ.cost?` is `none` on any surviving `.call`, so a `none` at low fuel is a FUEL problem and
-    reporting it as a divergence would be a fabricated finding.  ⚠ And `costN?`'s `.ite` arm decides
-    its predicate in `env`, where an unbound name reads as `0` — a PLAUSIBLE wrong number.  Both are
-    detected here rather than assumed away: the price must be GROUND, STABLE as fuel grows, and the
-    SAME whether the parameter environment is supplied or not. -/
-def priceAt (genv : GadgetEnv) (aenv : ArrEnv) (penv : VarEnv) (subject : Circ) :
+    reporting it as a divergence would be a fabricated finding — the two must never print the same.
+
+    ⚠⚠ AND `costN?`'s `.ite` arm decides its predicate with `GExpr.eval`, and every loop bound is
+    an `eval` too — where an UNBOUND name reads as `0`, silently, producing a PLAUSIBLE wrong
+    number.  So the elaborate's OWN `Circ.freeVars` is checked against the environment: this is an
+    exact test, not the heuristic "does the answer move if I supply the environment", which cannot
+    see a name whose true value happens to be 0.
+
+    ⚠⚠⚠ **AND `Circ.hasCall = false` IS NOT A SUFFICIENT GROUNDNESS TEST — MEASURED HERE, NOT
+    ASSUMED.**  `qclaCtrlInPlace(4, 2, …)` elaborates CALL-FREE at fuel 24 and still carries a free
+    loop variable `r`; at fuel 48 it is clean.  So an intermediate fuel can peel every `.call` while
+    leaving a name un-substituted, and `Circ.cost?` would then price that name as `0` — a plausible
+    wrong number from a circuit that passes every `hasCall` guard in the tree.  The ladder therefore
+    climbs past a call-free-but-free-named elaborate instead of pricing it. -/
+def priceAt (genv : GadgetEnv) (aenv : ArrEnv) (env : VarEnv) (subject : Circ) :
     List Nat → PriceResult
   | [] => .ungroun
   | f :: rest =>
-      let el := elabAt genv aenv f [] subject
-      if el.hasCall then priceAt genv aenv penv subject rest
+      let el := elabAt genv aenv f env subject
+      if el.hasCall then priceAt genv aenv env subject rest
       else
-        match Circ.cost? [] aenv el with
+        let free := (el.freeVars (env.map (·.1))).eraseDups
+        if !free.isEmpty then
+          -- ⚠ KEEP CLIMBING.  This is a FUEL state, not a defect in the artifact — reporting it as
+          --   `UNPRICEABLE` at the first rung would have called two PROVED columns unmeasurable.
+          (match priceAt genv aenv env subject rest with
+           | .ungroun => .freeName f free
+           | r => r)
+        else
+        match Circ.cost? env aenv el with
         | none => .refused f
         | some c =>
-            match Circ.cost? penv aenv el with
-            | none => .envBlind f
-            | some cp =>
-                if cp != c then .envBlind f
-                else
-                  let el2 := elabAt genv aenv (f + 16) [] subject
-                  match Circ.cost? [] aenv el2 with
-                  | none => .unstable f (f + 16)
-                  | some c2 => if c2 == c then .ok f c else .unstable f (f + 16)
+            let el2 := elabAt genv aenv (f + 16) env subject
+            match Circ.cost? env aenv el2 with
+            | none => .unstable f (f + 16)
+            | some c2 => if c2 == c then .ok f c else .unstable f (f + 16)
 
 def fiveKeys : List (ResKey × String) :=
   [(.toffoli, "toffoli"), (.t, "t"), (.clifford, "clifford"), (.rot, "rot"), (.meas, "meas")]
@@ -527,6 +566,58 @@ def bumpHist (h : List (Nat × Nat)) (i : Nat) : List (Nat × Nat) :=
   if h.any (fun p => p.1 == i) then h.map (fun p => if p.1 == i then (p.1, p.2 + 1) else p)
   else h ++ [(i, 1)]
 
+/-! ### ★★★ SOLVE, DO NOT GUESS
+
+⚠⚠ A WHOLE-PROGRAM `requires` IS A SYSTEM OF EQUATIONS, NOT A BOX OF INDEPENDENT RANGES.
+`80_CainXu2026`'s program block writes
+
+    tSize = 2^W  ∧  numWinMul = ceilDiv(pieceCount(bits,gSep)*pieceLen, wMul)
+    ∧ recSlots = measLaChain(wExp,wMul,W,numMults,numWinMul) + numMults*wExp + regWidth(…)
+    ∧ nA = ehL + ehM  ∧  numMults*wExp − nA = ehL
+
+`recSlots` is a five-argument `define` of four other parameters.  No grid, of any size, guesses it.
+But every one of those conjuncts has the shape `x = e` with `x` a parameter that does not occur in
+`e` — so `x` is DETERMINED, and the harness computes it instead of sampling it.  ★ This is not a
+weakening of the `requires` filter: the solved point is then checked against the WHOLE `requires`
+exactly like any other, and a bad solve is simply rejected. -/
+
+/-- One pass: rewrite every parameter a conjunct `x = e` determines. -/
+def solvePass (de : DefEnv) (arrs : List (String × (Nat → Rat))) (dim : Nat)
+    (params : List String) (cs : List SProp') (binders : List (String × Nat))
+    (vals : List (String × Nat)) : List (String × Nat) :=
+  cs.foldl (fun acc c =>
+    match c with
+    | .cmp .eq l r =>
+        let try1 : Option (String × SExpr) :=
+          match l with
+          | .var x => if params.contains x && !(sexprVars r).contains x then some (x, r) else none
+          | _ => none
+        let try2 : Option (String × SExpr) :=
+          match r with
+          | .var x => if params.contains x && !(sexprVars l).contains x then some (x, l) else none
+          | _ => none
+        (match (try1.orElse (fun _ => try2)) with
+         | none => acc
+         | some (x, e) =>
+             let ctx := ctxOfPoint arrs dim { vals := acc, binders := binders, wide := false }
+             match evalQ de 48 ctx e with
+             | none => acc
+             | some q =>
+                 let z := qFloor q
+                 -- ⚠ a NEGATIVE solution is discarded, not clamped.  ℕ-monus silently turning a
+                 --   negative into `0` is the exact trap `gLoop2Step` was measured inside of.
+                 if z < 0 then acc
+                 else acc.map (fun p => if p.1 == x then (p.1, z.toNat) else p))
+    | _ => acc) vals
+
+/-- Two passes, so a chain (`numWinMul` then `recSlots`) resolves. -/
+def solveEqs (de : DefEnv) (arrs : List (String × (Nat → Rat))) (dim : Nat)
+    (params : List String) (cs : List SProp') (binders : List (String × Nat))
+    (vals : List (String × Nat)) : List (String × Nat) :=
+  let v1 := solvePass de arrs dim params cs binders vals
+  let v2 := solvePass de arrs dim params cs binders v1
+  solvePass de arrs dim params cs binders v2
+
 /-- Search for ONE admissible point with `primary` pinned to `pv`.  Structural on `budget`. -/
 def searchGo (de : DefEnv) (arrs : List (String × (Nat → Rat))) (dim : Nat)
     (params : List String) (bs : List (String × Option SExpr)) (cs : List SProp')
@@ -534,8 +625,14 @@ def searchGo (de : DefEnv) (arrs : List (String × (Nat → Rat))) (dim : Nat)
     Nat → Nat → Search → Search
   | 0,          _, s => s
   | (budget+1), t, s =>
-      let vals := samplePoint params primary pv t wide
-      let bvs  := sampleBinders bs t
+      -- ⚠ EACH SAMPLE IS TRIED TWICE: once SOLVED and once RAW.  A solve can overshoot (two
+      --   conjuncts may determine each other, e.g. `nA = ehL + ehM` beside
+      --   `numMults*wExp − nA = ehL`), so the raw point must remain reachable.
+      let raw  := samplePoint params primary pv (t / 2) wide
+      let bvs  := sampleBinders bs (t / 2)
+      let solved := (solveEqs de arrs dim params cs bvs raw).map (fun q =>
+        if primary == some q.1 then (q.1, pv) else q)
+      let vals := if t % 2 == 0 then solved else raw
       let pt   : Point := { vals := vals, binders := bvs, wide := wide }
       let c    := ctxOfPoint arrs dim pt
       let s    := { s with tried := s.tried + 1 }
@@ -618,6 +715,8 @@ structure BlockReport where
   rejected : Nat
   undecided : Nat
   usedWide : Bool
+  /-- the parameter the width sweep pinned — what the gap is reported AS A FUNCTION OF -/
+  prim    : Option String := none
 
 def verdictTag : Verdict → String
   | .agrees => "AGREES"
@@ -646,40 +745,60 @@ def gapLine (prim : Option String) (key : String) (rs : List PointRow) : String 
 
 /-! ## §8 THE DRIVER — one `.prog`, every `resource`-carrying block -/
 
-open Exercise.Parser in
+open Exercise.Parser
+
 /-- What a block is ABOUT: a gadget call, or a whole program body. -/
 inductive Subject where
-  | gadget (params : List String) (call : Circ)
-  | program (params : List String) (body : Circ)
+  | subj (circ : Circ)
   | absent
 
-open Exercise.Parser in
-def subjectOf (f : ProgFile) (unit : String) (vals : List (String × Nat)) : Subject :=
-  match f.gadgets.find? (fun g => g.name == unit) with
-  | some g =>
-      .gadget g.params
-        (Circ.call unit (g.params.map (fun p =>
-            GExpr.lit (((vals.find? (fun q => q.1 == p)).map (·.2)).getD 0))) MapExpr.idM)
-  | none =>
-      match f.programs.find? (fun p => p.name == unit) with
-      | some p => .program f.params p.body
-      | none   => if unit == f.progName then .program f.params f.prog else .absent
-
-open Exercise.Parser in
-def paramsOfUnit (f : ProgFile) (unit : String) : Option (List String) :=
+/-- ★★ **THE UNIT'S OWN FORMALS — the names that become `Circ.call` ARGUMENTS.**  Empty for a
+    `program` block, whose parameters arrive through the elaboration `VarEnv` instead. -/
+def ownParamsOf (f : ProgFile) (unit : String) : Option (List String) :=
   match f.gadgets.find? (fun g => g.name == unit) with
   | some g => some g.params
   | none =>
-      if (f.programs.any (fun p => p.name == unit)) || unit == f.progName then some f.params
+      if (f.programs.any (fun p => p.name == unit)) || unit == f.progName then some []
       else none
+
+/-- ⚠⚠ **A GADGET MAY READ A FILE-LEVEL `params` ENTRY, AND `scatterBand()` READS ONLY THOSE.**
+    `gadget scatterBand[q: accBase + 3*maskBits + 2]():` takes NO formals: its width, its loop bound
+    and its whole `requires` are file-level parameters.  A harness that bound only the formals gave
+    `maskBits = 0`, so `0 < maskBits` refused every point AND the loop would have costed `0` — a
+    green zero.  `gQftMeasure`'s `base + w ≤ top` is the same shape with `top`.
+
+    ★ So the searchable set is the formals PLUS every file-level `params` entry the block's own
+    `requires`/`resource` mentions, and the latter are supplied as the elaboration `VarEnv`. -/
+
+def extraParamsOf (f : ProgFile) (b : SpecBlock) (own : List String) : List String :=
+  let mentioned := (spropVars b.requires ++ (b.resource.map (fun r => sexprVars r.2)).flatten
+                    ++ (b.binders.map (fun q => (q.2.map sexprVars).getD [])).flatten).eraseDups
+  f.params.filter (fun p => mentioned.contains p && !own.contains p)
+
+
+def paramsOfUnit (f : ProgFile) (b : SpecBlock) : Option (List String) :=
+  (ownParamsOf f b.unit).map (fun own => own ++ extraParamsOf f b own)
+
+
+def subjectOf (f : ProgFile) (unit : String) (own : List String) (vals : List (String × Nat)) :
+    Subject :=
+  match f.gadgets.find? (fun g => g.name == unit) with
+  | some _ =>
+      .subj (Circ.call unit (own.map (fun p =>
+            GExpr.lit (((vals.find? (fun q => q.1 == p)).map (·.2)).getD 0))) MapExpr.idM)
+  | none =>
+      match f.programs.find? (fun p => p.name == unit) with
+      | some p => .subj p.body
+      | none   => if unit == f.progName then .subj f.prog else .absent
 
 structure Opts where
   points : Nat := 3
-  trials : Nat := 400
+  /-- ⚠ each sample is tried TWICE (solved / raw), so this is a budget of `trials/2` samples. -/
+  trials : Nat := 800
   quiet  : Bool := false
   deriving Inhabited
 
-open Exercise.Parser in
+
 /-- ★★★★ MEASURE ONE BLOCK.  `override` lets the NEGATIVE CONTROL feed a PERTURBED copy of the
     parsed block through the very same path — the perturbation is done IN MEMORY, never on the
     corpus, because editing a `.prog` to test it and editing it back is how a corpus acquires an
@@ -688,11 +807,12 @@ def measureBlock (f : ProgFile) (de : DefEnv) (arrNames : List String) (b : Spec
     (o : Opts) : BlockReport :=
   let aenv := mkAenv arrNames
   let arrs := mkArrs arrNames
-  match paramsOfUnit f b.unit with
+  match ownParamsOf f b.unit with
   | none => { unit := b.unit, verdict := .unpriceable "no `gadget`/`program` of this name",
               points := [], missing := [], tried := 0, rejected := 0, undecided := 0,
               usedWide := false }
-  | some params =>
+  | some own =>
+    let params := own ++ extraParamsOf f b own
     let nOff := (params.filter (fun p => roleOf p == Role.offs)).length
     let dim  := (nOff + 2) * zoneW
     let cs   := orderedConjuncts b.requires
@@ -709,38 +829,33 @@ def measureBlock (f : ProgFile) (de : DefEnv) (arrNames : List String) (b : Spec
                       `requires` refused {worst.2} of them"
       { unit := b.unit, verdict := .unpriceable why, points := [], missing := missing,
         tried := srch.tried, rejected := srch.rejected, undecided := srch.undecided,
-        usedWide := false }
+        usedWide := false, prim := primaryOf params }
     else
       let usedWide := srch.found.any (·.wide)
       let priced : List (Except String PointRow) := srch.found.map (fun pt =>
-        match subjectOf f b.unit pt.vals with
+        match subjectOf f b.unit own pt.vals with
         | .absent => .error "no subject"
-        | .gadget _ call =>
-            (match priceAt f.env aenv (pt.vals) call fuelLadder with
+        | .subj circ =>
+            -- ★ the unit's OWN formals ride in the call arguments; everything else — the
+            --   file-level `params` the block mentions — is the elaboration environment.
+            let penv : VarEnv := pt.vals.filter (fun q => !own.contains q.1)
+            (match priceAt f.env aenv penv circ fuelLadder with
              | .ok fu c => .ok { pt := pt, fuel := fu, rows := rowsAt de b (ctxOfPoint arrs dim pt) c }
              | .ungroun => .error "the elaborate never went GROUND (`hasCall` true at fuel 240) \
-                                   — a FUEL problem, not a divergence"
+— a FUEL problem, not a divergence"
              | .refused fu => .error s!"GROUND at fuel {fu} but `cost?` = none — a `prim`, or a \
-                                        `measure` under a control, refuses to price"
+`measure` under a control, refuses to price"
              | .unstable a bb => .error s!"the tally MOVED between fuel {a} and {bb} — the \
-                                            elaborate is not settled"
-             | .envBlind fu => .error s!"at fuel {fu} the price CHANGES when the parameter \
-                                          environment is supplied — an `ite`/loop bound is reading \
-                                          a FREE NAME as 0")
-        | .program _ body =>
-            let penv : VarEnv := pt.vals
-            (match priceAt f.env aenv penv body fuelLadder with
-             | .ok fu c => .ok { pt := pt, fuel := fu, rows := rowsAt de b (ctxOfPoint arrs dim pt) c }
-             | .ungroun => .error "the program never elaborated GROUND at fuel 240"
-             | .refused fu => .error s!"GROUND at fuel {fu} but `cost?` = none"
-             | .unstable a bb => .error s!"the tally MOVED between fuel {a} and {bb}"
-             | .envBlind fu => .error s!"free-name read at fuel {fu}"))
+elaborate is not settled"
+             | .freeName fu ns => .error s!"at fuel {fu} the GROUND elaborate still reads UNBOUND \
+name(s) {ns} — `GExpr.eval` would price them as 0, which is a plausible wrong number, so no \
+comparison is made"))
       let oks := priced.filterMap (fun e => match e with | .ok r => some r | .error _ => none)
       let errs := priced.filterMap (fun e => match e with | .error m => some m | .ok _ => none)
       if oks.isEmpty then
         { unit := b.unit, verdict := .unpriceable (errs.headD "unknown"), points := [],
           missing := missing, tried := srch.tried, rejected := srch.rejected,
-          undecided := srch.undecided, usedWide := usedWide }
+          undecided := srch.undecided, usedWide := usedWide, prim := primaryOf params }
       else
         let bad := fiveKeys.filterMap (fun q =>
           if oks.any (fun pr => match pr.rows.find? (fun r => r.key == q.2) with
@@ -757,11 +872,10 @@ def measureBlock (f : ProgFile) (de : DefEnv) (arrNames : List String) (b : Spec
                  else Verdict.agrees
         { unit := b.unit, verdict := v, points := oks, missing := missing,
           tried := srch.tried, rejected := srch.rejected, undecided := srch.undecided,
-          usedWide := usedWide }
+          usedWide := usedWide, prim := primaryOf params }
 
-open Exercise.Parser in
-def printReport (f : ProgFile) (r : BlockReport) : IO Unit := do
-  let prim := (paramsOfUnit f r.unit).bind primaryOf
+def printReport (r : BlockReport) : IO Unit := do
+  let prim := r.prim
   let wideNote := if r.usedWide then "  ⚠ needed the ROLE-FLIP fallback" else ""
   IO.println s!"── {r.unit}   {verdictTag r.verdict}"
   IO.println s!"   grid: {r.tried} tried, {r.rejected} DISCARDED for failing `requires`, \
@@ -784,14 +898,14 @@ absent key, so that is a silent claim of nothing"
 
 /-! ## §9 LOADING A FILE, AND THE TWO CONTROLS -/
 
-open Exercise.Parser in
+
 structure Loaded where
   file : ProgFile
   de   : DefEnv
   arrs : List String
   blocks : List SpecBlock          -- ONLY those carrying a `resource` line
 
-open Exercise.Parser in
+
 def load (path : String) : IO (Except String Loaded) := do
   let src ← try FormalRV.QParamSpec.Core.SourceLoad.loadProg path
             catch e => pure s!"\x00{e}"
@@ -843,7 +957,7 @@ that is a failure of the control, not a pass"
       | .diverges ks =>
           if ks == ["clifford"] then do
             IO.println s!"  ✔ DIVERGES on exactly [clifford] — and on no other key"
-            IO.println (gapLine ((paramsOfUnit l.file b.unit).bind primaryOf) "clifford" r'.points)
+            IO.println (gapLine r'.prim "clifford" r'.points)
             -- and the gap must be exactly −1 at every width (we added 1 to the SPEC side)
             let allMinusOne := r'.points.all (fun pr =>
               match pr.rows.find? (fun x => x.key == "clifford") with
@@ -924,7 +1038,7 @@ def runFile (path : String) (only : List String) (o : Opts) : IO (Tally × List 
       let mut rs : List (SpecBlock × BlockReport) := []
       for b in sel do
         let r := measureBlock l.file l.de l.arrs b o
-        printReport l.file r
+        printReport r
         rs := rs ++ [(b, r)]
         match r.verdict with
         | .agrees => t := { t with agree := t.agree + 1 }
