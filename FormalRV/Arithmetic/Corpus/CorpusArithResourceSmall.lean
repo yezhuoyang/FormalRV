@@ -710,39 +710,41 @@ abbrev ccTriple (B : Nat) : List GExpr :=
    GExpr.add (GExpr.add (GExpr.lit B) (GExpr.mul (GExpr.lit 2) (GExpr.var "k"))) (GExpr.lit 2)]
 
 /-- ★ the HEAD-FIRST chain, priced.  `n` Toffolis, `7n` T, `2n` Clifford — at abstract `n`. -/
-theorem ccMajChain_cost (N B F : Nat) (eenv lenv : List (String × Nat)) :
-    Circ.cost? lenv [] (FormalRV.QParam.elabAt orwG [] (F+8) eenv
+theorem ccMajChain_cost (N B F : Nat) (eenv lenv : List (String × Nat)) (aenv : ArrEnv) :
+    Circ.cost? lenv aenv (FormalRV.QParam.elabAt orwG aenv (F+8) eenv
         (Circ.call "ccMajChain" [GExpr.lit N, GExpr.lit B] MapExpr.idM))
       = some { t := 7*N, toff := N, cliff := 2*N, rot := 0, meas := 0 } := by
   show (FormalRV.QParam.unrollHead
-          (fun k => FormalRV.QParam.elabAt orwG [] (F+6) (("k", 0+k) :: eenv)
-            (Circ.call "ccMAJ" (ccTriple B) MapExpr.idM)) N).costN? 0 lenv [] = _
-  rw [cost_unrollHead_const lenv [] 0 ({ t := 7, toff := 1, cliff := 2 } : Cost) (fun _ => rfl) N]
+          (fun k => FormalRV.QParam.elabAt orwG aenv (F+6) (("k", 0+k) :: eenv)
+            (Circ.call "ccMAJ" (ccTriple B) MapExpr.idM)) N).costN? 0 lenv aenv = _
+  rw [cost_unrollHead_const lenv aenv 0 ({ t := 7, toff := 1, cliff := 2 } : Cost)
+    (fun _ => rfl) N]
   simp [Nat.mul_comm]
 
 /-- ★ the DESCENDING chain, priced. -/
-theorem ccUmaChainRev_cost (N B F : Nat) (eenv lenv : List (String × Nat)) :
-    Circ.cost? lenv [] (FormalRV.QParam.elabAt orwG [] (F+8) eenv
+theorem ccUmaChainRev_cost (N B F : Nat) (eenv lenv : List (String × Nat)) (aenv : ArrEnv) :
+    Circ.cost? lenv aenv (FormalRV.QParam.elabAt orwG aenv (F+8) eenv
         (Circ.call "ccUmaChainRev" [GExpr.lit N, GExpr.lit B] MapExpr.idM))
       = some { t := 7*N, toff := N, cliff := 2*N, rot := 0, meas := 0 } := by
   show (FormalRV.QParam.unrollDown
-          (fun k => FormalRV.QParam.elabAt orwG [] (F+6) (("k", k) :: eenv)
-            (Circ.call "ccUMA" (ccTriple B) MapExpr.idM)) N).costN? 0 lenv [] = _
-  rw [cost_unrollDown_const lenv [] 0 ({ t := 7, toff := 1, cliff := 2 } : Cost) (fun _ => rfl) N]
+          (fun k => FormalRV.QParam.elabAt orwG aenv (F+6) (("k", k) :: eenv)
+            (Circ.call "ccUMA" (ccTriple B) MapExpr.idM)) N).costN? 0 lenv aenv = _
+  rw [cost_unrollDown_const lenv aenv 0 ({ t := 7, toff := 1, cliff := 2 } : Cost)
+    (fun _ => rfl) N]
   simp [Nat.mul_comm]
 
 /-- ★★★★★ **CUCCARO'S `n`-BIT ADDER COSTS `2n` TOFFOLI / `14n` T / `4n` CLIFFORD**, at abstract
     `n` and abstract base.  One `cost_seq` over the two chains. -/
-theorem ccAdder_cost (N B F : Nat) (eenv lenv : List (String × Nat)) :
-    Circ.cost? lenv [] (FormalRV.QParam.elabAt orwG [] (F+9) eenv
+theorem ccAdder_cost (N B F : Nat) (eenv lenv : List (String × Nat)) (aenv : ArrEnv) :
+    Circ.cost? lenv aenv (FormalRV.QParam.elabAt orwG aenv (F+9) eenv
         (Circ.call "ccAdder" [GExpr.lit N, GExpr.lit B] MapExpr.idM))
       = some { t := 14*N, toff := 2*N, cliff := 4*N, rot := 0, meas := 0 } := by
-  show (Circ.seq (FormalRV.QParam.elabAt orwG [] (F+8) eenv
+  show (Circ.seq (FormalRV.QParam.elabAt orwG aenv (F+8) eenv
             (Circ.call "ccMajChain" [GExpr.lit N, GExpr.lit B] MapExpr.idM))
-          (FormalRV.QParam.elabAt orwG [] (F+8) eenv
-            (Circ.call "ccUmaChainRev" [GExpr.lit N, GExpr.lit B] MapExpr.idM))).costN? 0 lenv []
+          (FormalRV.QParam.elabAt orwG aenv (F+8) eenv
+            (Circ.call "ccUmaChainRev" [GExpr.lit N, GExpr.lit B] MapExpr.idM))).costN? 0 lenv aenv
         = _
-  rw [cost_seq (ccMajChain_cost N B F eenv lenv) (ccUmaChainRev_cost N B F eenv lenv)]
+  rw [cost_seq (ccMajChain_cost N B F eenv lenv aenv) (ccUmaChainRev_cost N B F eenv lenv aenv)]
   simp [cost_add_eq]
   omega
 
@@ -783,7 +785,7 @@ theorem orwSeg_cost (G J F : Nat) (eenv lenv : List (String × Nat)) :
       = some { t := 14*(G+1), toff := 2*(G+1), cliff := 4*(G+1), rot := 0, meas := 0 } := by
   show Circ.cost? lenv [] (FormalRV.QParam.elabAt orwG [] (F+9) eenv
       (Circ.call "ccAdder" [GExpr.lit (G+1), GExpr.lit (J*((2*G)+3))] MapExpr.idM)) = _
-  exact ccAdder_cost (G+1) (J*((2*G)+3)) F eenv lenv
+  exact ccAdder_cost (G+1) (J*((2*G)+3)) F eenv lenv []
 
 theorem orwSeg_specCostOK (F : Nat) (c : Ctx) (G : Nat)
     (hgs : c.lookupVar "gSep" = ((G : ℕ) : ℂ)) :
@@ -841,7 +843,7 @@ theorem orwLow_cost (G F : Nat) (eenv lenv : List (String × Nat)) :
       = some { t := 14*(G+1), toff := 2*(G+1), cliff := 4*(G+1), rot := 0, meas := 0 } := by
   show Circ.cost? lenv [] (FormalRV.QParam.elabAt orwG [] (F+9) eenv
       (Circ.call "ccAdder" [GExpr.lit (G+1), GExpr.lit 0] MapExpr.idM)) = _
-  exact ccAdder_cost (G+1) 0 F eenv lenv
+  exact ccAdder_cost (G+1) 0 F eenv lenv []
 
 theorem orwLow_specCostOK (F : Nat) (c : Ctx) (G : Nat)
     (hgs : c.lookupVar "gSep" = ((G : ℕ) : ℂ)) :
@@ -897,7 +899,7 @@ theorem orwHigh_cost (G F : Nat) (eenv lenv : List (String × Nat)) :
       = some { t := 14*G, toff := 2*G, cliff := 4*G, rot := 0, meas := 0 } := by
   show Circ.cost? lenv [] (FormalRV.QParam.elabAt orwG [] (F+9) eenv
       (Circ.call "ccAdder" [GExpr.lit G, GExpr.lit ((2*G)+3)] MapExpr.idM)) = _
-  exact ccAdder_cost G ((2*G)+3) F eenv lenv
+  exact ccAdder_cost G ((2*G)+3) F eenv lenv []
 
 theorem orwHigh_specCostOK (F : Nat) (c : Ctx) (G : Nat)
     (hgs : c.lookupVar "gSep" = ((G : ℕ) : ℂ)) :

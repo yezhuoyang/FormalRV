@@ -190,15 +190,29 @@ theorem ulAddrFlips_cost (F W V : Nat) (env : VarEnv) (aenv : ArrEnv) :
   ulAddrFlips_cost_G F env aenv (GExpr.lit W) (GExpr.lit V)
 
 /-- ★ the `clifford` line as a VALUE.  ⚠ `popcN_le` is what lets `valN_sub` fire — see §1. -/
+theorem v_af_gen (de : DefEnv)
+    (hlkP : de.find? (fun q => q.1 == "popc")
+      = some ("popc", { params := ["n","x"], body := popcBody }))
+    (hlkB : de.find? (fun q => q.1 == "bit")
+      = some ("bit", { params := ["e","k"],
+                       body := SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2) }))
+    (F : Nat) (c : Ctx) (W V : Nat)
+    (hw : c.lookupVar "w" = ((W : ℕ) : ℂ)) (hv : c.lookupVar "v" = ((V : ℕ) : ℂ)) :
+    SExpr.evalF de (F+2) c
+        (SExpr.sub (SExpr.var "w") (SExpr.app "popc" [SExpr.var "w", SExpr.var "v"]))
+      = ((W - popcN V W : Nat) : ℂ) :=
+  valN_sub de (F+2) c _ _ W (popcN V W) (valN_var _ _ _ _ _ hw)
+    (popc_value_gen de hlkP hlkB F c _ _ W V
+      (valN_var _ _ _ _ _ hw) (valN_var _ _ _ _ _ hv))
+    (popcN_le V W)
+
+/-- the `ulD` instance, so §3's column and control read unchanged. -/
 theorem v_af (F : Nat) (c : Ctx) (W V : Nat)
     (hw : c.lookupVar "w" = ((W : ℕ) : ℂ)) (hv : c.lookupVar "v" = ((V : ℕ) : ℂ)) :
     SExpr.evalF ulD (F+2) c
         (SExpr.sub (SExpr.var "w") (SExpr.app "popc" [SExpr.var "w", SExpr.var "v"]))
       = ((W - popcN V W : Nat) : ℂ) :=
-  valN_sub ulD (F+2) c _ _ W (popcN V W) (valN_var _ _ _ _ _ hw)
-    (popc_value_gen ulD ul_popc_lookup ul_bit_lookup F c _ _ W V
-      (valN_var _ _ _ _ _ hw) (valN_var _ _ _ _ _ hv))
-    (popcN_le V W)
+  v_af_gen ulD ul_popc_lookup ul_bit_lookup F c W V hw hv
 
 theorem ulAddrFlips_specCostOK (F : Nat) (c : Ctx) (W V : Nat)
     (hw : c.lookupVar "w" = ((W : ℕ) : ℂ)) (hv : c.lookupVar "v" = ((V : ℕ) : ℂ)) :
@@ -342,6 +356,27 @@ theorem ulWordCnots_cost_G (F : Nat) (env : VarEnv) (aenv : ArrEnv)
 /-- ★ the `clifford` line as a VALUE.  ⚠ `hTc` is the SPEC-side table read and it is a SEPARATE
     hypothesis from `hTa`: one is `ArrEnv`, the other is `Ctx.lookupArr`.  A row that assumed they
     agreed would be assuming exactly what the obligation is supposed to check. -/
+theorem v_wc_gen (de : DefEnv)
+    (hlkP : de.find? (fun q => q.1 == "popc")
+      = some ("popc", { params := ["n","x"], body := popcBody }))
+    (hlkB : de.find? (fun q => q.1 == "bit")
+      = some ("bit", { params := ["e","k"],
+                       body := SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2) }))
+    (F : Nat) (c : Ctx) (WD TO V TV : Nat)
+    (hwd : c.lookupVar "W" = ((WD : ℕ) : ℂ)) (hto : c.lookupVar "tOff" = ((TO : ℕ) : ℂ))
+    (hv : c.lookupVar "v" = ((V : ℕ) : ℂ))
+    (hTc : c.lookupArr "T" (TO + V) = ((TV : ℕ) : ℂ)) :
+    SExpr.evalF de (F+2) c
+        (SExpr.app "popc" [SExpr.var "W",
+          SExpr.idx "T" (SExpr.add (SExpr.var "tOff") (SExpr.var "v"))])
+      = ((popcN TV WD : Nat) : ℂ) := by
+  refine popc_value_gen de hlkP hlkB F c _ _ WD TV
+    (valN_var _ _ _ _ _ hwd) ?_
+  rw [evalF_idx_any,
+    valN_toN (valN_add de (F+1) c _ _ TO V (valN_var _ _ _ _ _ hto) (valN_var _ _ _ _ _ hv))]
+  exact hTc
+
+/-- the `ulD` instance. -/
 theorem v_wc (F : Nat) (c : Ctx) (WD TO V TV : Nat)
     (hwd : c.lookupVar "W" = ((WD : ℕ) : ℂ)) (hto : c.lookupVar "tOff" = ((TO : ℕ) : ℂ))
     (hv : c.lookupVar "v" = ((V : ℕ) : ℂ))
@@ -349,12 +384,8 @@ theorem v_wc (F : Nat) (c : Ctx) (WD TO V TV : Nat)
     SExpr.evalF ulD (F+2) c
         (SExpr.app "popc" [SExpr.var "W",
           SExpr.idx "T" (SExpr.add (SExpr.var "tOff") (SExpr.var "v"))])
-      = ((popcN TV WD : Nat) : ℂ) := by
-  refine popc_value_gen ulD ul_popc_lookup ul_bit_lookup F c _ _ WD TV
-    (valN_var _ _ _ _ _ hwd) ?_
-  rw [evalF_idx_any,
-    valN_toN (valN_add ulD (F+1) c _ _ TO V (valN_var _ _ _ _ _ hto) (valN_var _ _ _ _ _ hv))]
-  exact hTc
+      = ((popcN TV WD : Nat) : ℂ) :=
+  v_wc_gen ulD ul_popc_lookup ul_bit_lookup F c WD TO V TV hwd hto hv hTc
 
 theorem ulWordCnots_specCostOK (F : Nat) (c : Ctx) (WD TO V TV : Nat)
     (hwd : c.lookupVar "W" = ((WD : ℕ) : ℂ)) (hto : c.lookupVar "tOff" = ((TO : ℕ) : ℂ))
@@ -498,6 +529,29 @@ theorem ulIteration_cost (F W WD PB PS TO V TV : Nat) (env : VarEnv) (aenv : Arr
 
 /-- ★ the `clifford` line as a VALUE — `2·(w − popc(w,v)) + popc(W, T[tOff+v])`, i.e. §3's and
     §4's values combined and nothing new. -/
+theorem v_it_gen (de : DefEnv)
+    (hlkP : de.find? (fun q => q.1 == "popc")
+      = some ("popc", { params := ["n","x"], body := popcBody }))
+    (hlkB : de.find? (fun q => q.1 == "bit")
+      = some ("bit", { params := ["e","k"],
+                       body := SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2) }))
+    (F : Nat) (c : Ctx) (W WD TO V TV : Nat)
+    (hw : c.lookupVar "w" = ((W : ℕ) : ℂ)) (hwd : c.lookupVar "W" = ((WD : ℕ) : ℂ))
+    (hto : c.lookupVar "tOff" = ((TO : ℕ) : ℂ)) (hv : c.lookupVar "v" = ((V : ℕ) : ℂ))
+    (hTc : c.lookupArr "T" (TO + V) = ((TV : ℕ) : ℂ)) :
+    SExpr.evalF de (F+2) c
+        (SExpr.add
+          (SExpr.mul (SExpr.lit 2)
+            (SExpr.sub (SExpr.var "w") (SExpr.app "popc" [SExpr.var "w", SExpr.var "v"])))
+          (SExpr.app "popc" [SExpr.var "W",
+            SExpr.idx "T" (SExpr.add (SExpr.var "tOff") (SExpr.var "v"))]))
+      = ((2 * (W - popcN V W) + popcN TV WD : Nat) : ℂ) :=
+  valN_add de (F+2) c _ _ (2 * (W - popcN V W)) (popcN TV WD)
+    (valN_mul de (F+2) c _ _ 2 (W - popcN V W) (valN_lit _ _ _ _)
+      (v_af_gen de hlkP hlkB F c W V hw hv))
+    (v_wc_gen de hlkP hlkB F c WD TO V TV hwd hto hv hTc)
+
+/-- the `ulD` instance. -/
 theorem v_it (F : Nat) (c : Ctx) (W WD TO V TV : Nat)
     (hw : c.lookupVar "w" = ((W : ℕ) : ℂ)) (hwd : c.lookupVar "W" = ((WD : ℕ) : ℂ))
     (hto : c.lookupVar "tOff" = ((TO : ℕ) : ℂ)) (hv : c.lookupVar "v" = ((V : ℕ) : ℂ))
@@ -509,9 +563,7 @@ theorem v_it (F : Nat) (c : Ctx) (W WD TO V TV : Nat)
           (SExpr.app "popc" [SExpr.var "W",
             SExpr.idx "T" (SExpr.add (SExpr.var "tOff") (SExpr.var "v"))]))
       = ((2 * (W - popcN V W) + popcN TV WD : Nat) : ℂ) :=
-  valN_add ulD (F+2) c _ _ (2 * (W - popcN V W)) (popcN TV WD)
-    (valN_mul ulD (F+2) c _ _ 2 (W - popcN V W) (valN_lit _ _ _ _) (v_af F c W V hw hv))
-    (v_wc F c WD TO V TV hwd hto hv hTc)
+  v_it_gen ulD ul_popc_lookup ul_bit_lookup F c W WD TO V TV hw hwd hto hv hTc
 
 theorem ulIteration_specCostOK (F : Nat) (c : Ctx) (W WD TO V TV : Nat)
     (hw : c.lookupVar "w" = ((W : ℕ) : ℂ)) (hwd : c.lookupVar "W" = ((WD : ℕ) : ℂ))
@@ -700,11 +752,17 @@ theorem ulMultiIteration_cost (F W WD PB PS TO : Nat) (env : VarEnv) (aenv : Arr
     made this row look harder than it is.  Neither needs anything new: `popcN_le` discharges the
     `sub` (§1) and `evalF_idx_any` the `idx` (§4), both at the EXTENDED context — and `withVar "v"`
     shadows nothing the summand reads except `v` itself. -/
-theorem v_mi (F : Nat) (c : Ctx) (W WD TO : Nat) (TV : Nat → Nat)
+theorem v_mi_gen (de : DefEnv)
+    (hlkP : de.find? (fun q => q.1 == "popc")
+      = some ("popc", { params := ["n","x"], body := popcBody }))
+    (hlkB : de.find? (fun q => q.1 == "bit")
+      = some ("bit", { params := ["e","k"],
+                       body := SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2) }))
+    (F : Nat) (c : Ctx) (W WD TO : Nat) (TV : Nat → Nat)
     (hw : c.lookupVar "w" = ((W : ℕ) : ℂ)) (hwd : c.lookupVar "W" = ((WD : ℕ) : ℂ))
     (hto : c.lookupVar "tOff" = ((TO : ℕ) : ℂ))
     (hTc : ∀ j, c.lookupArr "T" (TO + j) = ((TV j : ℕ) : ℂ)) :
-    SExpr.evalF ulD (F+2) c
+    SExpr.evalF de (F+2) c
         (SExpr.sum "v" (SExpr.pow (SExpr.lit 2) (SExpr.var "w"))
           (SExpr.add
             (SExpr.mul (SExpr.lit 2)
@@ -712,10 +770,10 @@ theorem v_mi (F : Nat) (c : Ctx) (W WD TO : Nat) (TV : Nat → Nat)
             (SExpr.app "popc" [SExpr.var "W",
               SExpr.idx "T" (SExpr.add (SExpr.var "tOff") (SExpr.var "v"))])))
       = (((∑ v ∈ Finset.range (2^W), (2*(W - popcN v W) + popcN (TV v) WD)) : Nat) : ℂ) := by
-  have hbd : toN (SExpr.evalF ulD (F+2) c (SExpr.pow (SExpr.lit 2) (SExpr.var "w"))) = 2^W :=
-    valN_toN (valN_pow ulD (F+2) c _ _ 2 W (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw))
+  have hbd : toN (SExpr.evalF de (F+2) c (SExpr.pow (SExpr.lit 2) (SExpr.var "w"))) = 2^W :=
+    valN_toN (valN_pow de (F+2) c _ _ 2 W (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw))
   have hpt : ∀ j, j < 2^W →
-      SExpr.evalF ulD (F+2) (c.withVar "v" ((j : ℕ) : ℂ))
+      SExpr.evalF de (F+2) (c.withVar "v" ((j : ℕ) : ℂ))
           (SExpr.add
             (SExpr.mul (SExpr.lit 2)
               (SExpr.sub (SExpr.var "w") (SExpr.app "popc" [SExpr.var "w", SExpr.var "v"])))
@@ -733,10 +791,26 @@ theorem v_mi (F : Nat) (c : Ctx) (W WD TO : Nat) (TV : Nat → Nat)
       simp [Ctx.withVar, Ctx.lookupVar]
     have hTc2 : (c.withVar "v" ((j : ℕ) : ℂ)).lookupArr "T" (TO + j) = ((TV j : ℕ) : ℂ) := by
       simpa [Ctx.withVar] using hTc j
-    exact v_it F (c.withVar "v" ((j : ℕ) : ℂ)) W WD TO j (TV j) hw2 hwd2 hto2 hv2 hTc2
-  rw [evalF_sum_nat ulD (F+2) c "v" _ _ (2^W)
+    exact v_it_gen de hlkP hlkB F (c.withVar "v" ((j : ℕ) : ℂ)) W WD TO j (TV j)
+      hw2 hwd2 hto2 hv2 hTc2
+  rw [evalF_sum_nat de (F+2) c "v" _ _ (2^W)
         (fun j => 2*(W - popcN j W) + popcN (TV j) WD) hbd hpt,
       list_range_map_sum]
+
+/-- the `ulD` instance — `ulMultiIteration`'s own column reads unchanged. -/
+theorem v_mi (F : Nat) (c : Ctx) (W WD TO : Nat) (TV : Nat → Nat)
+    (hw : c.lookupVar "w" = ((W : ℕ) : ℂ)) (hwd : c.lookupVar "W" = ((WD : ℕ) : ℂ))
+    (hto : c.lookupVar "tOff" = ((TO : ℕ) : ℂ))
+    (hTc : ∀ j, c.lookupArr "T" (TO + j) = ((TV j : ℕ) : ℂ)) :
+    SExpr.evalF ulD (F+2) c
+        (SExpr.sum "v" (SExpr.pow (SExpr.lit 2) (SExpr.var "w"))
+          (SExpr.add
+            (SExpr.mul (SExpr.lit 2)
+              (SExpr.sub (SExpr.var "w") (SExpr.app "popc" [SExpr.var "w", SExpr.var "v"])))
+            (SExpr.app "popc" [SExpr.var "W",
+              SExpr.idx "T" (SExpr.add (SExpr.var "tOff") (SExpr.var "v"))])))
+      = (((∑ v ∈ Finset.range (2^W), (2*(W - popcN v W) + popcN (TV v) WD)) : Nat) : ℂ) :=
+  v_mi_gen ulD ul_popc_lookup ul_bit_lookup F c W WD TO TV hw hwd hto hTc
 
 theorem ulMultiIteration_specCostOK (F : Nat) (c : Ctx) (W WD TO : Nat) (TV : Nat → Nat)
     (hw : c.lookupVar "w" = ((W : ℕ) : ℂ)) (hwd : c.lookupVar "W" = ((WD : ℕ) : ℂ))

@@ -238,6 +238,7 @@ import FormalRV.Arithmetic.Corpus.CorpusArithResourceBabbushQROM
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceCuccaro
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceCuccaroChain
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceSmall
+import FormalRV.Arithmetic.Corpus.CorpusArithResourceWindowed
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceMeas
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceMeasParam
 import FormalRV.Arithmetic.Corpus.CorpusArithModMult

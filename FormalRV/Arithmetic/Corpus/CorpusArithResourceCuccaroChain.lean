@@ -106,14 +106,14 @@ theorem ccMajChain_cost (N B F : Nat) (eenv lenv : VarEnv) :
     Circ.cost? lenv [] (elabAt cucG [] (F+8) eenv
         (Circ.call "ccMajChain" [GExpr.lit N, GExpr.lit B] MapExpr.idM))
       = some { t := 7*N, toff := N, cliff := 2*N, rot := 0, meas := 0 } :=
-  FormalRV.QParamSpec.CorpusArithResourceSmall.ccMajChain_cost N B F eenv lenv
+  FormalRV.QParamSpec.CorpusArithResourceSmall.ccMajChain_cost N B F eenv lenv []
 
 /-- ★★★★★ `ccAdder` COSTS `2n` / `14n` / `4n`, over `cuccaro.prog`'s own env. -/
 theorem ccAdder_cost (N B F : Nat) (eenv lenv : VarEnv) :
     Circ.cost? lenv [] (elabAt cucG [] (F+9) eenv
         (Circ.call "ccAdder" [GExpr.lit N, GExpr.lit B] MapExpr.idM))
       = some { t := 14*N, toff := 2*N, cliff := 4*N, rot := 0, meas := 0 } :=
-  FormalRV.QParamSpec.CorpusArithResourceSmall.ccAdder_cost N B F eenv lenv
+  FormalRV.QParamSpec.CorpusArithResourceSmall.ccAdder_cost N B F eenv lenv []
 
 /-! ## §2 ★★★★★ THE SIX `clifford` SHAPES, AS VALUES
 
