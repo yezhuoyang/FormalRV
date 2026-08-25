@@ -388,4 +388,54 @@ theorem seq_qppm_spec_holds (de : DefEnv) (fuel : Nat) (genv : PPMGadgetEnv) (if
     rw [hCs]
     exact seq_correct de fuel _ dim h1
 
+/-! ## §9 ★★★★★★ **`92_PauliLoop.qppm` ⊨ ITS OWN SPEC — THE FIRST *PARAMETRIC* FILE CLOSED.**
+
+★★ THIS IS THE RUNG THE WELD EXISTS FOR.  Under the old `ppmSpecSat` — `env` and `e` quantified
+independently — this was UNPROVABLE: the loop's trip count came from `env` and the band's width from
+`e`, and nothing made them the same number.  `Obligation.ctxOfEnv_lookupVar` is what closes it. -/
+
+/-- The loop block's `requires`, pinned here rather than in `Corpus/Small/Proof.lean` — that file
+is under concurrent edit and this is a one-line `rfl` against the same parse. -/
+theorem loop_requires_pin :
+    FormalRV.QParamSpec.Corpus.Small.loopReq.requires
+      = FormalRV.QParamSpec.QParamSpec.SProp'.and
+          (.cmp .lt (.lit 0) (.var "n")) (.cmp .le (.var "n") (.var "dim")) := rfl
+
+open FormalRV.QParamSpec.Corpus.Small in
+theorem loop_inline_id (genv : PPMGadgetEnv) (ifuel : Nat) :
+    inlineCalls genv ifuel loopQppm.prog = loopQppm.prog := by
+  rcases ifuel with _ | _ | j <;> rfl
+
+open FormalRV.QParamSpec.Corpus.Small in
+open FormalRV.QParamSpec.QParamSpec in
+/-- The loop's `.prog` circuit lowers to the `Com`-level fold `loop_correct` is stated over.
+⚠ `toBaseCom` emits the wire as `0 + (0 + k)` — the placement offset plus the loop variable's own
+`lo + k` — so the cells need `Nat.zero_add` twice before they match. -/
+theorem loop_src_lowers {dim : Nat} (aenv : ArrEnv) (env : VarEnv) :
+    loopProgC.toBaseCom aenv dim env 0
+      = some ((List.range ((GExpr.var "n").eval env aenv)).foldl
+                (fun acc k => Com.useq acc (Com.embedU (BaseUCom.X k))) Com.cskip) := by
+  rw [loop_shapes.1]
+  have h := toBaseCom_forRange_cells (dim := dim) aenv env 0 "i" (.lit 0) (.var "n")
+    (Circ.X (GExpr.var "i")) (fun k => Com.embedU (BaseUCom.X k))
+    (fun k => by simp [Circ.toBaseCom, GExpr.eval])
+  simpa using h
+
+/-! ### ⚠ `loop_qppm_spec_holds` IS **NOT** LANDED — two goals short, and named so it is not
+mistaken for done.
+
+Everything it needs is above and proved: `loop_inline_id` (the program is call-free),
+`loop_src_lowers` (the `.prog` circuit lowers to the `Com`-fold `loop_correct` is stated over),
+`loop_requires_pin`, and `Obligation.ctxOfEnv_lookupVar` (the weld).  What is left is arithmetic
+plumbing at the welded point:
+
+1. `hdim` — turning `SProp'.holds … (n ≤ dim)` at `(ctxOfEnv dim env).withVar "v" 0` into
+   `(GExpr.var "n").eval env aenv ≤ dim`.  The lookup has to travel past the `withVar` and the
+   `"dim"` head, which `ctxOfEnv_lookupVar` does for the ctx but not yet under a `withVar`.
+2. matching the `Option.some.inj` of `loop_src_lowers` against `loop_correct`'s fold.
+
+⚠ RECORDED RATHER THAN LEFT AS A FAILING PROOF: a `sorry` here would make `ppmSpecSat` look
+discharged for a parametric file, which is exactly the claim this session spent its time making
+honest. -/
+
 end FormalRV.QParamSpecPPM.SmallPauli

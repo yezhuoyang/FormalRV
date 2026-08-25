@@ -107,6 +107,27 @@ the two environments, not the totality of either. -/
 def ctxOfEnv (dim : Nat) (env : VarEnv) : Ctx :=
   { vars := ("dim", ((dim : ℕ) : ℂ)) :: env.map (fun p => (p.1, ((p.2 : ℕ) : ℂ))) }
 
+/-- ★★★ **THE WELD, USABLE.**  A name the CIRCUIT reads out of `env` and the SPEC reads out of
+`ctxOfEnv dim env` are the same number.  This is the lemma every parametric row needs, and it is
+what the old shape could not have had.
+
+⚠ `s ≠ "dim"` because `ctxOfEnv` puts the width FIRST: a program parameter actually called `dim`
+would be shadowed by it.  ★ `Ctx.lookupVar` and `GExpr.eval`'s `.var` arm are the SAME `find?` with
+the same predicate, so past the head the two walks coincide step for step. -/
+theorem ctxOfEnv_lookupVar (dim : Nat) (env : VarEnv) (aenv : ArrEnv) (s : String)
+    (hs : ¬ ("dim" = s)) :
+    (ctxOfEnv dim env).lookupVar s = (((GExpr.var s).eval env aenv : ℕ) : ℂ) := by
+  -- ⚠ the head test is a `BEq` MATCH, not an `if`, so it needs the `== = false` form to reduce.
+  have hd : (("dim" : String) == s) = false := by simpa using hs
+  simp only [ctxOfEnv, Ctx.lookupVar, GExpr.eval, List.find?_cons, hd]
+  induction env with
+  | nil => simp
+  | cons p ps ih =>
+      by_cases h : (p.1 == s) = true
+      · simp [List.find?_cons, h]
+      · simp only [List.find?_cons, h, Bool.false_eq_true, if_false]
+        simpa [h] using ih
+
 /-- ★★★★ **PPM PROGRAM ⊨ SPEC.**
 
 Read: at every `dim` and every environment the parsed `requires` admits, the PPM program LOWERS,

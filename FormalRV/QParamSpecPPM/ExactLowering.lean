@@ -261,6 +261,36 @@ theorem circAgree_forRange {aenv : ArrEnv} {dim : Nat} {env : VarEnv} {off : Nat
   foldl_useq_CEq (List.range (hi.eval env aenv - lo.eval env aenv)) _ _
     Com.cskip Com.cskip (fun k => h k) (CEq.refl _)
 
+/-! ## §4e ★★★★ `Circ.forRange`'s OWN LOWERING, AS A `some` OF A FOLD
+
+⚠ `Rail.toBaseCom_unrollAsc` proves this for `FormalRV.QParam.unrollAsc g n` — the ELABORATED form.
+`Circ.forRange` is a DIFFERENT term with its own `toBaseCom` arm (`GateLangLower.lean:189`), an
+`Option`-monad `foldl` that binds the loop variable in the ENVIRONMENT rather than substituting it.
+A row stated about the loop SYNTAX therefore cannot cite the `unrollAsc` lemma, and this is the
+missing counterpart. -/
+theorem toBaseCom_forRange_cells {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat)
+    (v : String) (lo hi : GExpr) (b : Circ) (cell : Nat → BaseCom dim)
+    (hc : ∀ k, b.toBaseCom aenv dim ((v, lo.eval env aenv + k) :: env) off = some (cell k)) :
+    (Circ.forRange v lo hi b).toBaseCom aenv dim env off
+      = some ((List.range (hi.eval env aenv - lo.eval env aenv)).foldl
+                (fun acc k => Com.useq acc (cell k)) Com.cskip) := by
+  show (List.range (hi.eval env aenv - lo.eval env aenv)).foldl
+        (fun acc k =>
+          match acc, b.toBaseCom aenv dim ((v, lo.eval env aenv + k) :: env) off with
+          | some x, some y => some (Com.useq x y)
+          | _, _ => none) (some Com.cskip) = _
+  -- the accumulator must generalise, so the induction is over an arbitrary list and seed
+  suffices h : ∀ (l : List Nat) (A : BaseCom dim),
+      l.foldl (fun acc k =>
+        match acc, b.toBaseCom aenv dim ((v, lo.eval env aenv + k) :: env) off with
+        | some x, some y => some (Com.useq x y)
+        | _, _ => none) (some A)
+        = some (l.foldl (fun acc k => Com.useq acc (cell k)) A) from h _ _
+  intro l
+  induction l with
+  | nil => intro A; rfl
+  | cons k ks ih => intro A; simpa [hc k] using ih (Com.useq A (cell k))
+
 /-! ## §5 ⚠ WHAT THIS FILE DOES **NOT** DO
 
 It gives the structural arms — unit, sequence, loop — at `ε = 0`.  It does NOT discharge any leaf:
