@@ -541,4 +541,28 @@ theorem dj_mz_qppm_spec_holds (de : DefEnv) (F : Nat) (genv : PPMGadgetEnv) (ifu
 #print axioms dj_shares_the_primer_library
 #print axioms dj_mz_qppm_spec_holds
 
+
+/-! ## §10 ⚠⚠⚠ **WHICH COLUMNS OF THE SPEC ARE ACTUALLY PROVED — AS THEOREMS, NOT PROSE**
+
+A `SpecBlock` carries FOUR content columns: `requires`, `assumes`/`ensures`, `outcomes`, `resource`.
+`Obligation.ppmSpecSat` checks `requires → (denote ∧ specTriple)`, and `specTriple` covers
+`assumes`/`ensures` ONLY.  **`outcomes` and `resource` are not checked at all.**
+
+★ FOR RUNGS 1–5 THAT COSTS NOTHING ON THE `outcomes` COLUMN — they are all `outcomes none`, so
+there is no claim to discharge.  For `mz` it costs something REAL, and §10 says so in a form a
+future reader cannot skim past. -/
+
+open FormalRV.QParamSpec.QParamSpec in
+open FormalRV.QParamSpec.CorpusPrimer (mzReq) in
+/-- ⚠⚠ **`mz`'s `outcomes` COLUMN IS A REAL CLAIM AND `ppmSpecSat` DOES NOT COVER IT.**
+
+`01_primer.prog` writes `Pr[c[cb]=0] = cos(theta)^2 ∧ Pr[c[cb]=1] = sin(theta)^2`.  That is a
+two-claim Born distribution; `mz_qppm_spec_holds` proves the STATE half of the spec and nothing
+about it.  ◻ OWED: the Born read-off (`CircBornRail.outcomeProb`) against a `c`-band decode.
+⚠ `QParamSpec`'s own `specSat` docstring leaves the same hole DELIBERATELY — "stating it wrongly
+is worse than leaving the hole visible" — so this theorem makes the hole visible rather than
+guessing at the statement. -/
+theorem mz_outcomes_is_unproved_content : mzReq.outcomes ≠ Outcomes.none :=
+  fun h => Outcomes.noConfusion h
+
 end FormalRV.PPM.Proofs.PrimerMz

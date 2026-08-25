@@ -675,4 +675,36 @@ theorem call_control_does_not_resolve_to_cond :
 #print axioms call_qppm_spec_holds
 #print axioms call_control_does_not_resolve_to_cond
 
+
+/-! ## §12 ⚠⚠ **WHICH COLUMNS THESE ROWS ACTUALLY COVER — AS THEOREMS**
+
+`Obligation.ppmSpecSat` checks `requires → (denote ∧ specTriple)`, and `specTriple` covers
+`assumes`/`ensures` only.  A `SpecBlock` also carries `outcomes` and `resource`, and NEITHER is
+checked.  For these five rungs the `outcomes` column costs nothing — every one of them is
+`outcomes none`, so there is no claim to discharge — and §12 makes that a theorem instead of a
+sentence a reader has to trust.
+
+⚠ THE `resource` COLUMN IS STILL UNCOVERED FOR ALL FIVE.  `specCostOK` exists at the `.prog`
+layer; nothing folds it into `ppmSpecSat`.  ◻ OWED. -/
+
+open FormalRV.QParamSpec.QParamSpec in
+open FormalRV.QParamSpec.Corpus.Small in
+theorem pauli_outcomes_none : pauliReq.outcomes = Outcomes.none := rfl
+
+open FormalRV.QParamSpec.QParamSpec in
+open FormalRV.QParamSpec.Corpus.Small in
+theorem seq_outcomes_none : seqReq.outcomes = Outcomes.none := rfl
+
+open FormalRV.QParamSpec.QParamSpec in
+open FormalRV.QParamSpec.Corpus.Small in
+theorem loop_outcomes_none : loopReq.outcomes = Outcomes.none := rfl
+
+open FormalRV.QParamSpec.QParamSpec in
+open FormalRV.QParamSpec.Corpus.Small in
+theorem cond_outcomes_none : condReq.outcomes = Outcomes.none := rfl
+
+open FormalRV.QParamSpec.QParamSpec in
+open FormalRV.QParamSpec.Corpus.Small in
+theorem callProg_outcomes_none : callProgReq.outcomes = Outcomes.none := rfl
+
 end FormalRV.PPM.Proofs.SmallPauli
