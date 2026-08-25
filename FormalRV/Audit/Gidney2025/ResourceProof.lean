@@ -6,26 +6,40 @@
   dependency, and `touch` does not help either (lake hashes content).  After editing
   `70_Gidney2025.prog`, change THIS file or the constants below silently keep the OLD parse.
 
-  ⚠⚠⚠ **2026-08-24 18:08 — THIS FILE IS CURRENTLY BLOCKED, AND NOT BY ANYTHING IN IT.**
+  ✅ **2026-08-24 21:5x — UNBLOCKED, AND THE PREDICTION IN THIS HEADER HELD EXACTLY.**
 
-  It was written against, and **BUILT GREEN AT 18:14 AGAINST**, a working-tree
-  `70_Gidney2025.prog` of **1631 lines / 53 gadgets** that `parseChecked` ACCEPTED.  At 18:08 a
-  concurrent session reverted the working tree; `70_Gidney2025.prog` (and `60_GE2021.prog`) are now
-  back at HEAD — **1140 lines**, and both are **REFUSED**:
+  This file used to open with "CURRENTLY BLOCKED, AND NOT BY ANYTHING IN IT": it had been written
+  against a working-tree `.prog` that `parseChecked` ACCEPTED, a concurrent session reverted that
+  tree, and `70_Gidney2025.prog` went back to REFUSED (`gOnePrime`: two record origins both open at
+  `c[cb]`).  Every constant below was unresolvable.  That header then claimed:
 
-      70_Gidney2025: REFUSED — `gOnePrime`: two record origins both open at c[cb]
-      60_GE2021    : REFUSED — `gModExpRwLoaded`: the record origin c[cb] sits inside the loop
-                     over `m` but does not mention `m`
+      "★ RESTORE THE `.prog` AND THIS FILE BUILDS AS IT STANDS — no edit to it is needed."
 
-  ⇒ `prog_env` (which goes through `parseChecked`) now fails at §1 and every constant below is
-  unresolvable.  **Nothing in this file is wrong; its INPUT was destroyed.**  The ~490 lines of
-  record-band repairs that made the artifact parse were never committed and are not in any stash
-  (`git log -- <file>` reaches only `0c2df8aa`; `git stash list` is empty).
+  **It does, and none was.**  `EXIT 0`, five welded columns, axioms `propext / Classical.choice /
+  Quot.sound` only.  Kept here because the claim was falsifiable, was left in place to be tested,
+  and passed — that is the standard a header note has to meet to be worth reading.
 
-  ★ RESTORE THE `.prog` AND THIS FILE BUILDS AS IT STANDS — no edit to it is needed.  The five
-  `*_resource_is_the_parse` and five `*_defines` pins were `#eval`'d off that parse
-  (`scripts/ProbeGidneyResource.lean`), which is exactly why they are `rfl`: they will fail LOUDLY
-  against any other version rather than quietly certify a stale circuit.
+  ⚠⚠ **AND THE FIX WAS NOT A CIRCUIT CHANGE — IT WAS THE CHECKER.**  The refusal was
+  `recWrites`/`firstUnwrittenRead`/`slotsInOrder` having no `.call` arm, so a record band written
+  through a callee was invisible and the read that followed looked like a read-before-write.  The
+  BAND ALGEBRA (`Parser.lean`, `d9d4ff5e`) gave all three a shared notion of what band a call
+  writes.  `70_Gidney2025.prog` is now ACCEPTED at **53 gadgets / 25 specs** with **not one line of
+  the artifact touched**.  ★ The lesson is worth more than the unblock: the shape this file was
+  refused for — a record band written inside `when c[wrapflag]:` and read outside — was CORRECT ALL
+  ALONG.  Records start at 0, so on the non-wrap branch the band is unwritten, every vent `when` is
+  false, and the correction does not fire.  A conditionally-computed, unconditionally-read
+  correction.  **Do not "fix" a circuit to satisfy a checker before asking which one is wrong.**
+
+  ⚠ SEPARATELY, AND STILL OPEN: the vents are AIMED wrong — the mask and the band are read from
+  different tables (`main.tex:1304-1313`; adjudicated CONFIRMED).  That is a real defect, it is
+  PHASE-ONLY (`maskedPhaseFlips` emits only CZ; a value-level check cannot see it, measured
+  0/3000), and it costs **zero Toffolis** to fix.  It does not affect any column below, and our
+  `spec` blocks cannot currently see it at all — they are stated per basis with product-state
+  writers, and `specTriple` is phase-blind.  Tracked, not folded in.
+
+  ★ The five `*_resource_is_the_parse` and five `*_defines` pins were `#eval`'d off the parse
+  (`scripts/ProbeGidneyResource.lean`), which is why they are `rfl`: they fail LOUDLY against any
+  other version rather than quietly certify a stale circuit.
 
   ⚠ It is also OUTSIDE THE DEFAULT BUILD GRAPH — `FormalRV.lean` → `FormalRV.Audit` does not
   reach it — so being red here does not turn CI red.  That is convenient today and is the same
@@ -668,30 +682,48 @@ theorem mx_and_mz_do_not_cost_the_same :
 
 /-! ## §7 ⚠⚠⚠ **THE TWENTY COLUMNS THIS FILE DOES NOT PROVE, AND WHAT EACH IS BLOCKED ON**
 
-★ This is the deliverable, not the residue.  Every one of the twenty is blocked on a MISSING COST
-RULE, and the rules are only three distinct things.  Naming them is what turns "20 columns to go"
-into a task list.
+⚠⚠ **2026-08-24 — THIS SECTION WAS WRITTEN WHEN ALL THREE BLOCKERS WERE OPEN.  TWO ARE NOW SHUT,
+AND ITS FRAMING SENTENCE IS RETRACTED.**  It read:
 
-**BLOCKER A — an `unrollAsc` rule for a cell whose cost VARIES with the trip index.**
-`Grover.cost_unrollAsc_const` needs a constant cell; `MeasAdderResource.cost_unrollAsc_head_rest`
-handles a first cell that differs from a constant rest.  Neither sees a cell whose cost is a
-function of `k`.  ⇒ `gLoop2` (trip `u` runs `gLoop2Step` at width `D−1−u`), `gUnloop2` (at
-`cl+u`), `gGradientPrep` (trip `i` emits `Rz` at INDEX `g−i−1`, and `rzCost` is a four-way split
-on that index: `Z`,`S`,`T`,`rot`), `powerProductRelease`'s two nested loops inside `lookupPP`.
+    "Every one of the twenty is blocked on a MISSING COST RULE."
 
-**BLOCKER B — a rule for a loop whose body is a `Circ.cif` guarding a COMPOUND block.**
-`gLoop4Step`'s 50 % branch (`.prog:751-756`) and `gUnloop3Step`'s two (`:862`, `:864`) put a whole
-`lookupPP` + `gidneyCompare` + `mxDescending` under one `when`.  `Circ.costN?` charges a `cif` by
-its body — so the STATIC count is the branch-taken count, which is exactly the model difference
-§8 reports.  No rule is missing for the arithmetic; what is missing is a decision about what the
-column should SAY.
+That is no longer true, and one third of it was never true.  The failure mode is the one
+`GidneyEkera2021/ResourceProof.lean` §10.3 was retracted for a few hours earlier: **a blocker list
+grouped by SYMPTOM rather than by CAUSE**, which survives the arrival of its own fix because
+nobody re-reads it.  Corrected per blocker below.  ★ Keep naming blockers — but date them, and
+re-measure before quoting one as current.
 
-**BLOCKER C — `Σ`-shaped `resource` lines whose spec-rail evaluation needs `SExpr.evalF` of a
-`.sum`.** `toffL2`, `cliffL2`, `toffU2`, `cliffU2`, `cliffL1`, `cliffL3`, `cliffL4`, `cliffU3`,
-`cxTable`, `czVent` are all `Σ`-folds.  `SExpr.evalF` lands in ℂ and `toN` is `noncomputable`
-(`QParamExpr.lean:113`), so these cannot be `#eval`'d and must be discharged symbolically — which
-needs a `Σ`-fold lemma matching `CostExpr.sum`.  ⇒ `gLoop1`, `gLoop2`, `gUnloop2`, `gLoop3`,
-`gLoop4`, `gUnloop3`, `gOnePrime`, `gApproxModexp`, `tailAfterPrimes`, `gidney2025`.
+**BLOCKER A — ✅ SHUT.  THE RULE EXISTS: `Grover.cost_unrollAsc_sum`.**
+The claim was that `cost_unrollAsc_const` needs a constant cell, `cost_unrollAsc_head_rest` handles
+one odd head, and nothing sees a cell whose cost is a function of `k`.  A varying-cell rule was
+derived 2026-08-24 and is DEMONSTRATED, not just stated: `GidneyEkera2021` §12 closes
+`powerProduct`, whose trip `i` runs `2^i − 1` Toffolis, on exactly it (`37e193fa`).
+⇒ `gLoop2`, `gUnloop2`, `gGradientPrep`, `powerProductRelease` are unblocked and are now ordinary
+work.  ⚠ `gGradientPrep` keeps a real difficulty that is NOT the missing rule: `rzCost` is a
+four-way split (`Z`/`S`/`T`/`rot`) on the index `g−i−1`, so its cell is piecewise, not just varying.
+
+**BLOCKER B — ✅ SHUT BY A RULING, AND IT WAS NEVER A MISSING RULE.**  The section said so itself
+("No rule is missing for the arithmetic; what is missing is a decision about what the column should
+SAY") — so listing it under "missing cost rule" was wrong when written.  The decision has been
+made by the owner: **prove the worst case.**  And our lines ALREADY ARE the worst case:
+`gLoop4Step` declares its `c:` band counting the conditional block's slots UNCONDITIONALLY, and
+`Circ.costN?` charges a `cif` by its body, so the static count IS branch-taken.  ⇒ nothing to
+change; `gLoop4Step` and `gUnloop3Step` are ordinary work.
+★ AND THE ≈1.082× AGAINST GIDNEY'S PUBLISHED COLUMN IS NOT A GAP: a `resource` line is a WORST-CASE
+BOUND, his column is an EXPECTATION over 50 % measurement branches (`detailed:242-244`,
+`:290-292`, `:316-318`).  Two different quantities, both correct.  Against his WORST case our
+per-shot ratio is 1.0070 → 1.0026 across the seven cost-table widths — flat, so no wrong exponent.
+**Do not "fix" this by halving our lines**: that trades a provable bound for an unprovable average.
+
+**BLOCKER C — ⚠ STILL OPEN, and it is the real one.**  `Σ`-shaped `resource` lines whose spec-rail
+evaluation needs `SExpr.evalF` of a `.sum`: `toffL2`, `cliffL2`, `toffU2`, `cliffU2`, `cliffL1`,
+`cliffL3`, `cliffL4`, `cliffU3`, `cxTable`, `czVent`.  `SExpr.evalF` lands in ℂ and `toN` is
+`noncomputable` (`QParamExpr.lean:113`), so these cannot be `#eval`'d and must be discharged
+symbolically.  ⇒ `gLoop1`, `gLoop2`, `gUnloop2`, `gLoop3`, `gLoop4`, `gUnloop3`, `gOnePrime`,
+`gApproxModexp`, `tailAfterPrimes`, `gidney2025`.
+★ START FROM `ResourceSumOver` / `resourceSumOver_of_scale` and `SpecCost.unrollAscSum` rather than
+from scratch — they are the `Σ` machinery this tree grew for the same problem on the CainXu rail.
+Whether they match `CostExpr.sum` exactly is UNMEASURED; measure before declaring a new rule needed.
 
 **THE TWENTY, ONE LINE EACH**
 
