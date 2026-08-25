@@ -501,6 +501,86 @@ theorem ladder2_branch_proj (dim Q A M : Nat) (hQ : Q < dim) (hA : A < dim) (hM 
 
 #print axioms ladder2_branch_proj
 
+
+/-! ## §12 ★★★★★★ **THE TWO-SIDED BRANCH — conjugation, not just left action**
+
+⚠ §11 collapses the projector on the LEFT.  `c_eval`'s measurement arm is a CONJUGATION, so the
+right factor needs the mirror — and `CleanAt` carries it: its second component is `ρ · P₀ = ρ`,
+which is exactly the `Z_M` fact on the right.  ★ That is why `MeasBridge.CleanAt` was defined
+TWO-SIDED; §12 is where the second half is spent. -/
+
+theorem padZ_fixes_of_cleanAt_right (dim M : Nat) (hM : M < dim) (ρ : DensityMat dim)
+    (h : MeasBridge.CleanAt dim M ρ) : ρ * pad_u dim M σz = ρ := by
+  have h0 : ρ * (padZ dim M hM).proj false = ρ := by
+    rw [proj_padZ_eq dim M hM false]; exact h.2
+  have hexp : ρ * (padZ dim M hM).proj false = (1 / 2 : ℂ) • (ρ + ρ * pad_u dim M σz) := by
+    show ρ * ((1 / 2 : ℂ) • (1 + _)) = _
+    rw [Matrix.mul_smul, Matrix.mul_add, Matrix.mul_one]
+    rfl
+  rw [hexp] at h0
+  have h2 : ρ + ρ * pad_u dim M σz = (2 : ℂ) • ρ := by
+    have := congrArg (fun X => (2 : ℂ) • X) h0
+    simpa [smul_smul] using this
+  rw [two_smul] at h2
+  exact (add_left_cancel h2)
+
+theorem proj_collapse_of_fixed_right {dim : Nat} (P R : SAInv dim)
+    (hc : P.op * R.op = R.op * P.op) (ρ : DensityMat dim) (h : ρ * R.op = ρ) (b : Bool) :
+    ρ * (SAInv.mulComm P R hc).proj b = ρ * P.proj b := by
+  -- ⚠ THE RIGHT VERSION NEEDS `hc`, THE LEFT ONE DOES NOT.  On the left,
+  --   `(P·R)ρ = P(Rρ) = Pρ` is pure associativity; on the right `ρ(P·R)` has `R` on the FAR
+  --   side and must be commuted past `P` before `h` applies.
+  have key : ρ * (P.op * R.op) = ρ * P.op := by
+    rw [hc, ← Matrix.mul_assoc, h]
+  cases b
+  · show ρ * ((1 / 2 : ℂ) • (1 + P.op * R.op)) = ρ * ((1 / 2 : ℂ) • (1 + P.op))
+    rw [Matrix.mul_smul, Matrix.mul_smul, Matrix.mul_add, Matrix.mul_add, key]
+  · show ρ * ((1 / 2 : ℂ) • (1 + -(P.op * R.op))) = ρ * ((1 / 2 : ℂ) • (1 + -P.op))
+    rw [Matrix.mul_smul, Matrix.mul_smul, Matrix.mul_add, Matrix.mul_add,
+        Matrix.mul_neg, Matrix.mul_neg, key]
+
+/-- ★★★★★★ **THE BRANCH, CONJUGATED.**  Both sides of the sandwich collapse, so the emitted
+ladder's branch acts exactly as the gadget's own axis does. -/
+theorem ladder2_branch_conj (dim Q A M : Nat) (hQ : Q < dim) (hA : A < dim) (hM : M < dim)
+    (hQM : Q ≠ M) (hAM : A ≠ M) (hQA : Q ≠ A) (b : Bool)
+    (ρ : DensityMat dim) (hρ : MeasBridge.CleanAt dim M ρ)
+    (hL : (ueval_cnot dim Q M * ueval_cnot dim A M)
+            * (ueval_cnot dim A M * ueval_cnot dim Q M) = 1)
+    (hR : (ueval_cnot dim A M * ueval_cnot dim Q M)
+            * (ueval_cnot dim Q M * ueval_cnot dim A M) = 1)
+    (hH : (ueval_cnot dim A M * ueval_cnot dim Q M).conjTranspose
+            = ueval_cnot dim Q M * ueval_cnot dim A M) :
+    ((ueval_cnot dim A M * ueval_cnot dim Q M) * BaseUCom.proj M dim b
+        * (ueval_cnot dim Q M * ueval_cnot dim A M)) * ρ
+      * ((ueval_cnot dim A M * ueval_cnot dim Q M) * BaseUCom.proj M dim b
+        * (ueval_cnot dim Q M * ueval_cnot dim A M))
+      = (padZZ dim Q A hQ hA hQA).proj b * ρ * (padZZ dim Q A hQ hA hQA).proj b := by
+  rw [ladder2_branch_proj dim Q A M hQ hA hM hQM hAM hQA b ρ hρ hL hR hH]
+  -- the right factor: same conjugation, collapsed on the other side
+  have hconj : (ueval_cnot dim A M * ueval_cnot dim Q M) * BaseUCom.proj M dim b
+        * (ueval_cnot dim Q M * ueval_cnot dim A M)
+      = (SAInv.mulComm (padZZ dim Q A hQ hA hQA) (padZ dim M hM)
+          (by
+            show (pad_u dim Q σz * pad_u dim A σz) * pad_u dim M σz
+                = pad_u dim M σz * (pad_u dim Q σz * pad_u dim A σz)
+            rw [Matrix.mul_assoc, pad_u_disjoint_comm dim A M σz σz hA hM hAM,
+                ← Matrix.mul_assoc, pad_u_disjoint_comm dim Q M σz σz hQ hM hQM,
+                Matrix.mul_assoc])).proj b := by
+    have hc := SAInv.proj_conj (padZ dim M hM) (ueval_cnot dim A M * ueval_cnot dim Q M)
+      (by rw [hH]; exact hL) (by rw [hH]; exact hR) b
+    rw [← proj_padZ_eq dim M hM b, ← hH, hc]
+    refine proj_congr _ _ ?_ b
+    show (ueval_cnot dim A M * ueval_cnot dim Q M) * pad_u dim M σz
+        * (ueval_cnot dim A M * ueval_cnot dim Q M).conjTranspose = _
+    rw [hH, ladder2_conj_padZ dim Q A M hQ hA hM hQM hAM hQA]
+    show _ = pad_u dim Q σz * pad_u dim A σz * pad_u dim M σz
+    simp only [Matrix.mul_assoc]
+  rw [Matrix.mul_assoc, hconj,
+      proj_collapse_of_fixed_right _ _ _ ρ (padZ_fixes_of_cleanAt_right dim M hM ρ hρ) b,
+      ← Matrix.mul_assoc]
+
+#print axioms ladder2_branch_conj
+
 #print axioms SAInv.proj_idem
 #print axioms SAInv.proj_resolution
 #print axioms proj_padZ_eq
