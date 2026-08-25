@@ -3496,4 +3496,148 @@ theorem gr_l1Update_value (F : Nat) (c : Ctx) (n sv j : Nat)
 #print axioms gr_grvMark_value_gen
 #print axioms gr_l1Update_value
 
+/-! ## §16c ★★★★★★ THE STEP ROW — `groverOracle ⨾ groverDiffusion`, AND BOTH ROWS WITH IT
+
+★ §16a already said the route: the `none` arm is an EQUALITY and an equality composes by
+transitivity.  Both neighbours go through `specTriple_of_conjugation`, so the composition happens
+at the MATRIX level — `M_step = gdMat ∘ (maskMat·mczMat·maskMat)`, with `conjBy_useq` supplying the
+`ConjBy` for the sequence.  Nothing is added to the rail.
+
+★ THE ONE THING THAT WAS MISSING WAS §L's `l1Update` VALUE CHAIN, and with it the branch algebra is
+the diffusion driver's, instantiated at the MARKED amplitudes instead of at `α`: `oracle_branch`
+turns `α j` into `grvMark`'s value, `hact` applies the reflection, and `gd_sum_identity` collects
+the sum.  `gr_l1Update_value` is what makes the right-hand side meet it.
+
+★★ THE MATHS WAS SETTLED NUMERICALLY BEFORE ANY OF IT WAS WRITTEN — `l1Update ≡ negDiffuse ∘ mark`
+to 0.000e+00 over 109200 points, one iteration reproducing `l1Update` to 1.6e-15, and a `+diffusion`
+control breaking by 3.0.  That is why the driver landed on the first compile.
+
+⚠ FUEL: the row sits at `F+3` because `l1Update` needs three levels; `oracle_branch` is
+instantiated at `F+1` so its own `F'+2` lands on the same `F+3`.  One off and the `l1Update` call
+bottoms out at `0` and the row would be a well-typed false claim. -/
+
+theorem grStep_assumes : grStepReq.assumes
+    = some { ket := mczKet (SExpr.amp "α" (SExpr.var "x")) } := rfl
+
+theorem grStep_ensures : grStepReq.ensures
+    = some { ket := mczKet (SExpr.appFun "l1Update"
+        [SExpr.var "n", SExpr.var "s", SExpr.var "α"] (SExpr.var "x")) } := rfl
+
+set_option maxHeartbeats 4000000 in
+/-- ★★★★★★ **ONE GROVER ITERATION MEETS ITS SPEC** — `groverOracle ⨾ groverDiffusion`. -/
+theorem groverStep_row_of_matrices (F : Nat) (c : Ctx) (dim n s anc : Nat)
+    (CO CD : FormalRV.Framework.BaseCom dim)
+    (MK MD : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ)
+    (hO : ConjBy CO ((maskMat dim s n * MK) * maskMat dim s n))
+    (hD : ConjBy CD MD)
+    (hsign : ∀ (h : BasisFn) (b : Bool), (∀ p, p < n-2 → h (anc+p) = false) →
+        (b = true ↔ ∀ i, i < n → h i = true) →
+        MK * f_to_vec dim h = (if b then (-1:ℂ) else 1) • f_to_vec dim h)
+    (hact : ∀ j, j < 2 ^ n →
+      MD * f_to_vec dim (FormalRV.QParam.Ex1.bandAssign 0 n j)
+        = f_to_vec dim (FormalRV.QParam.Ex1.bandAssign 0 n j)
+          - ((2 : ℂ) / ((2 : ℂ) ^ n)) •
+              ∑ y ∈ Finset.range (2 ^ n), f_to_vec dim (FormalRV.QParam.Ex1.bandAssign 0 n y))
+    (hn : 2 ≤ n) (hanc : n ≤ anc) (hdim : anc + n ≤ dim) (hslt : s < 2 ^ n)
+    (hnc : c.lookupVar "n" = ((n : Nat) : ℂ)) (hsc : c.lookupVar "s" = ((s : Nat) : ℂ))
+    (hac : c.lookupVar "anc" = ((anc : Nat) : ℂ)) :
+    specTriple grStepReq grDefs (F+3) c dim (FormalRV.Framework.Com.useq CO CD) := by
+  refine specTriple_of_conjugation grStepReq grDefs (F+3) c dim _
+    (MD * ((maskMat dim s n * MK) * maskMat dim s n)) (conjBy_useq hO hD)
+    _ _ grStep_assumes grStep_ensures rfl ?_
+  rw [grStep_binders]
+  intro α
+  set cA : Ctx := { c with amps := ("α", α) :: c.amps } with hcA
+  have hbound : toN (SExpr.evalF grDefs (F+3) cA (SExpr.pow (SExpr.lit 2) (SExpr.var "n")))
+      = 2 ^ n :=
+    valN_toN (valN_pow grDefs (F+3) _ _ _ 2 n (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hnc))
+  show (MD * ((maskMat dim s n * MK) * maskMat dim s n))
+      * Ket.toVec grDefs (F+3) cA dim (mczKet (SExpr.amp "α" (SExpr.var "x"))) = _
+  rw [toVec_sumN, toVec_sumN, hbound, mul_list_sum,
+      ← finset_range_sum_eq_list, ← finset_range_sum_eq_list]
+  -- per-branch context facts
+  have hn' : ∀ j : Nat, (cA.withVar "x" ((j:Nat):ℂ)).lookupVar "n" = ((n:Nat):ℂ) := fun _ => by
+    simpa [hcA, Ctx.withVar, Ctx.lookupVar] using hnc
+  have hs' : ∀ j : Nat, (cA.withVar "x" ((j:Nat):ℂ)).lookupVar "s" = ((s:Nat):ℂ) := fun _ => by
+    simpa [hcA, Ctx.withVar, Ctx.lookupVar] using hsc
+  have ha' : ∀ j : Nat, (cA.withVar "x" ((j:Nat):ℂ)).lookupVar "anc" = ((anc:Nat):ℂ) := fun _ => by
+    simpa [hcA, Ctx.withVar, Ctx.lookupVar] using hac
+  have hx' : ∀ j : Nat, (cA.withVar "x" ((j:Nat):ℂ)).lookupVar "x" = ((j:Nat):ℂ) := fun _ => by
+    simp [Ctx.withVar, Ctx.lookupVar]
+  have hamp : ∀ j : Nat, (cA.withVar "x" ((j:Nat):ℂ)).lookupAmp "α" = α := fun _ => rfl
+  -- the marked amplitude at branch `j`
+  set mk : Nat → ℂ := fun j => α j - 2 * ((if j = s then 1 else 0 : Nat) : ℂ) * α s with hmk
+  -- LHS branch: oracle then diffusion
+  have hL : ∀ j ∈ Finset.range (2 ^ n),
+      (MD * ((maskMat dim s n * MK) * maskMat dim s n))
+        * Ket.toVec grDefs (F+3) (cA.withVar "x" ((j:Nat):ℂ)) dim
+            (Ket.smul (SExpr.amp "α" (SExpr.var "x")) (Ket.w mczW))
+        = mk j • (f_to_vec dim (FormalRV.QParam.Ex1.bandAssign 0 n j)
+            - ((2:ℂ)/((2:ℂ)^n)) •
+                ∑ y ∈ Finset.range (2^n), f_to_vec dim (FormalRV.QParam.Ex1.bandAssign 0 n y)) := by
+    intro j hj
+    have hjlt := Finset.mem_range.mp hj
+    rw [Matrix.mul_assoc,
+        oracle_branch (F+1) dim n s anc j _ MK hsign (hn' j) (hs' j) (ha' j) (hx' j)
+          hn hanc hdim hjlt hslt,
+        gd_toVec_branch (F+3) dim n anc j _ _ (hn' j) (ha' j) (hx' j) hn hanc,
+        Matrix.mul_smul, hact j hjlt]
+    congr 1
+    have := gr_grvMark_value_gen (F+1) (cA.withVar "x" ((j:Nat):ℂ)) (SExpr.var "x") s j
+      (hs' j) (valN_var grDefs (F+2) _ "x" j (hx' j))
+    simpa [hmk, hamp j] using this
+  -- RHS branch: the `l1Update` value
+  have hR : ∀ j ∈ Finset.range (2 ^ n),
+      Ket.toVec grDefs (F+3) (cA.withVar "x" ((j:Nat):ℂ)) dim
+          (Ket.smul (SExpr.appFun "l1Update"
+            [SExpr.var "n", SExpr.var "s", SExpr.var "α"] (SExpr.var "x")) (Ket.w mczW))
+        = (mk j - (∑ i ∈ Finset.range (2^n), mk i) * ((2:ℂ)/((2:ℂ)^n)))
+          • f_to_vec dim (FormalRV.QParam.Ex1.bandAssign 0 n j) := by
+    intro j _
+    rw [gd_toVec_branch (F+3) dim n anc j _ _ (hn' j) (ha' j) (hx' j) hn hanc,
+        gr_l1Update_value F _ n s j (hn' j) (hs' j) (hx' j)]
+    congr 1
+    simp only [markSum, hamp j, hmk, foldl_add_eq_sum]
+    have h2 : ((2 ^ n : Nat) : ℂ) = (2:ℂ) ^ n := by push_cast; ring
+    rw [h2]
+    ring
+  rw [Finset.sum_congr rfl hL, Finset.sum_congr rfl hR]
+  exact gd_sum_identity (2 ^ n) mk _ _
+
+/-- ★★★★★★ **`groverStep` MEETS ITS SPEC** at `n ≥ 3`. -/
+theorem groverStep_correct (F : Nat) (c : Ctx) (dim m0 s anc : Nat)
+    (hnc : c.lookupVar "n" = ((m0+3 : Nat) : ℂ)) (hsc : c.lookupVar "s" = ((s : Nat) : ℂ))
+    (hac : c.lookupVar "anc" = ((anc : Nat) : ℂ))
+    (hslt : s < 2^(m0+3)) (hanc : m0+3 ≤ anc) (hdim : anc + (m0+3) ≤ dim) :
+    specTriple grStepReq grDefs (F+3) c dim
+      (Com.useq
+        (Com.useq (maskCom dim s (m0+3))
+          (Com.useq (mczFullCom dim m0 anc) (maskCom dim s (m0+3))))
+        (gdCom dim (m0+3) (mczCom dim m0 anc))) :=
+  groverStep_row_of_matrices F c dim (m0+3) s anc _ _
+    (mczMat dim m0 anc) (gdMat dim (m0+3) m0 anc)
+    (conjBy_useq (maskCom_conj dim s (m0+3))
+      (conjBy_useq (mcz_conj dim m0 anc) (maskCom_conj dim s (m0+3))))
+    (gd_conj dim m0 anc)
+    (fun h b hy hb => mczMat_sign_bits dim m0 anc hanc hdim h (fun p hp => hy p (by omega)) b hb)
+    (fun j hj => gdMat_on_input_band dim m0 anc j hanc hdim hj)
+    (by omega) hanc hdim hslt hnc hsc hac
+
+/-- ★★★★★★ **AND `groverIterate` — the SAME obligation, so one proof closes both.** -/
+theorem groverIterate_correct (F : Nat) (c : Ctx) (dim m0 s anc : Nat)
+    (hnc : c.lookupVar "n" = ((m0+3 : Nat) : ℂ)) (hsc : c.lookupVar "s" = ((s : Nat) : ℂ))
+    (hac : c.lookupVar "anc" = ((anc : Nat) : ℂ))
+    (hslt : s < 2^(m0+3)) (hanc : m0+3 ≤ anc) (hdim : anc + (m0+3) ≤ dim) :
+    specTriple grIterReq grDefs (F+3) c dim
+      (Com.useq
+        (Com.useq (maskCom dim s (m0+3))
+          (Com.useq (mczFullCom dim m0 anc) (maskCom dim s (m0+3))))
+        (gdCom dim (m0+3) (mczCom dim m0 anc))) := by
+  rw [← specTriple_grStep_eq_grIter]
+  exact groverStep_correct F c dim m0 s anc hnc hsc hac hslt hanc hdim
+
+#print axioms groverStep_row_of_matrices
+#print axioms groverStep_correct
+#print axioms groverIterate_correct
+
 end FormalRV.QParamSpec.CorpusGrover
