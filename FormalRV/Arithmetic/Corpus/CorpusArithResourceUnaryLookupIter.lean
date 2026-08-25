@@ -444,6 +444,46 @@ theorem ulIteration_resource_is_the_parse :
 theorem ulIteration_resource_is_not_empty : rIT.resource ≠ [] := by
   rw [ulIteration_resource_is_the_parse]; simp
 
+theorem ulIteration_cost_G (F W WD PB PS TO TV : Nat) (vE : GExpr)
+    (env : VarEnv) (aenv : ArrEnv)
+    (hTa : ∀ e : VarEnv,
+      GExpr.eval e aenv
+        (GExpr.idx "T" (GExpr.add (GExpr.lit TO) (GExpr.lit (vE.eval env aenv)))) = TV) :
+    Circ.cost? env aenv (elabAt ulG aenv (F+9) env
+        (Circ.call "ulIteration"
+          [GExpr.lit W, GExpr.lit WD, GExpr.lit PB, GExpr.lit PS, GExpr.lit TO, vE]
+          MapExpr.idM))
+      = some { t := W*7 + W*7, toff := W*1 + W*1,
+               cliff := (W - popcN (vE.eval env aenv) W)
+                          + ((W - popcN (vE.eval env aenv) W) + popcN TV WD),
+               rot := 0, meas := 0 } := by
+  show (Circ.seq
+      (elabAt ulG aenv (F+7) env (Circ.call "ulAddrFlips"
+        [GExpr.lit W, GExpr.lit (vE.eval env aenv)] MapExpr.idM))
+      (Circ.seq
+        (elabAt ulG aenv (F+6) env (Circ.call "ulPrefixCascade"
+          [GExpr.lit W] MapExpr.idM))
+        (Circ.seq
+          (elabAt ulG aenv (F+5) env (Circ.call "ulWordCnots"
+            [GExpr.lit W, GExpr.lit WD, GExpr.lit PB, GExpr.lit PS, GExpr.lit TO,
+             GExpr.lit (vE.eval env aenv)]
+            MapExpr.idM))
+          (Circ.seq
+            (elabAt ulG aenv (F+4) env (Circ.call "ulPrefixUncompute"
+              [GExpr.lit W] MapExpr.idM))
+            (elabAt ulG aenv (F+4) env (Circ.call "ulAddrFlips"
+              [GExpr.lit W, GExpr.lit (vE.eval env aenv)] MapExpr.idM)))))).costN? 0 env aenv = _
+  refine Eq.trans (cost_seq (ulAddrFlips_cost (F+3) W (vE.eval env aenv) env aenv)
+    (cost_seq (ulCasc_cost (F+2) W (GExpr.lit W) env aenv rfl)
+      (cost_seq (ulWordCnots_cost_G (F+1) env aenv (GExpr.lit W) (GExpr.lit WD) (GExpr.lit PB)
+          (GExpr.lit PS) (GExpr.lit TO) (GExpr.lit (vE.eval env aenv)) TV hTa)
+        (cost_seq (ulUnc_cost F W (GExpr.lit W) env aenv rfl)
+          (ulAddrFlips_cost F W (vE.eval env aenv) env aenv))))) ?_
+  simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq, GExpr.eval]
+  and_intros <;> first | trivial | omega
+
+/-- ★ the literal instance — `elabAt` literalises its arguments, so this is the `_G` form at
+    `vE := GExpr.lit V` and nothing more. -/
 theorem ulIteration_cost (F W WD PB PS TO V TV : Nat) (env : VarEnv) (aenv : ArrEnv)
     (hTa : ∀ e : VarEnv,
       GExpr.eval e aenv (GExpr.idx "T" (GExpr.add (GExpr.lit TO) (GExpr.lit V))) = TV) :
@@ -453,30 +493,8 @@ theorem ulIteration_cost (F W WD PB PS TO V TV : Nat) (env : VarEnv) (aenv : Arr
           MapExpr.idM))
       = some { t := W*7 + W*7, toff := W*1 + W*1,
                cliff := (W - popcN V W) + ((W - popcN V W) + popcN TV WD),
-               rot := 0, meas := 0 } := by
-  show (Circ.seq
-      (elabAt ulG aenv (F+7) env (Circ.call "ulAddrFlips"
-        [GExpr.lit W, GExpr.lit V] MapExpr.idM))
-      (Circ.seq
-        (elabAt ulG aenv (F+6) env (Circ.call "ulPrefixCascade"
-          [GExpr.lit W] MapExpr.idM))
-        (Circ.seq
-          (elabAt ulG aenv (F+5) env (Circ.call "ulWordCnots"
-            [GExpr.lit W, GExpr.lit WD, GExpr.lit PB, GExpr.lit PS, GExpr.lit TO, GExpr.lit V]
-            MapExpr.idM))
-          (Circ.seq
-            (elabAt ulG aenv (F+4) env (Circ.call "ulPrefixUncompute"
-              [GExpr.lit W] MapExpr.idM))
-            (elabAt ulG aenv (F+4) env (Circ.call "ulAddrFlips"
-              [GExpr.lit W, GExpr.lit V] MapExpr.idM)))))).costN? 0 env aenv = _
-  refine Eq.trans (cost_seq (ulAddrFlips_cost (F+3) W V env aenv)
-    (cost_seq (ulCasc_cost (F+2) W (GExpr.lit W) env aenv rfl)
-      (cost_seq (ulWordCnots_cost_G (F+1) env aenv (GExpr.lit W) (GExpr.lit WD) (GExpr.lit PB)
-          (GExpr.lit PS) (GExpr.lit TO) (GExpr.lit V) TV hTa)
-        (cost_seq (ulUnc_cost F W (GExpr.lit W) env aenv rfl)
-          (ulAddrFlips_cost F W V env aenv))))) ?_
-  simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq, GExpr.eval]
-  and_intros <;> first | trivial | omega
+               rot := 0, meas := 0 } :=
+  ulIteration_cost_G F W WD PB PS TO TV (GExpr.lit V) env aenv hTa
 
 /-- ★ the `clifford` line as a VALUE — `2·(w − popc(w,v)) + popc(W, T[tOff+v])`, i.e. §3's and
     §4's values combined and nothing new. -/
@@ -554,6 +572,249 @@ theorem ulIteration_refutes_five_at_the_measured_point (F : Nat) (c : Ctx) (TO :
 #print axioms ulIteration_cost
 #print axioms ulIteration_specCostOK
 #print axioms ulIteration_refutes_a_wrong_clifford
+
+
+/-! ## §5b ★★★★★★ `ulMultiIteration` — THE Σ ROW, AND IT IS THE ONE WINDOWED DEPENDS ON
+
+★ `for 0 ≤ k < 2^w: ulIteration(…, (2^w − 1) − k)`.  The cell is a CALL whose cost VARIES with `k`
+(through both `popc(w, v)` and the table entry `T[tOff+v]`), so this is
+`CostCallLoop.cost_call_forRange_sum_env` — the Σ form — and NOT the constant-cell one the ladder
+rows use.  `Finset.sum_range_reflect` then turns the reversed index back into the `.prog`'s own
+`Σ v < 2^w`.
+
+⚠⚠ **THE FUEL IS FORCED BY `hga`, NOT BY THE COST CHAIN.**  `groundAfter` recurses on fuel and its
+certificate must be a NUMERAL, so `fc` has to exceed the CELL'S CALL DEPTH — through `ulIteration`,
+into each of its five callees, down to the primitive.  `fc = 12` does it, and `hfc : 12 ≤ F + 12`
+is `omega`; the row therefore states at `F + 14`, not the `F + 11` the cost chain alone would want.
+★ `hga` itself is `rfl`: the certificate never evaluates an index or a bound, so it closes through
+the call at symbolic `w`/`W`/`posBase`/`posStride`/`tOff`.
+
+⚠ THE TABLE IS A FUNCTION NOW.  Each trip reads a DIFFERENT row (`T[tOff + (2^w−1−k)]`), so the
+hypothesis is `TV : Nat → Nat` rather than one value — which is exactly why the Σ cannot collapse
+to a constant-cell rule. -/
+
+/-- ★ `ulIteration`'s cost, NORMALISED.  Same theorem, arithmetic tidied, so the Σ below sums a
+    readable summand rather than `W*7 + W*7`. -/
+theorem ulIteration_cost2 (F W WD PB PS TO TV : Nat) (vE : GExpr)
+    (env : VarEnv) (aenv : ArrEnv)
+    (hTa : ∀ e : VarEnv,
+      GExpr.eval e aenv
+        (GExpr.idx "T" (GExpr.add (GExpr.lit TO) (GExpr.lit (vE.eval env aenv)))) = TV) :
+    Circ.cost? env aenv (elabAt ulG aenv (F+9) env
+        (Circ.call "ulIteration"
+          [GExpr.lit W, GExpr.lit WD, GExpr.lit PB, GExpr.lit PS, GExpr.lit TO, vE]
+          MapExpr.idM))
+      = some { t := 14*W, toff := 2*W,
+               cliff := 2*(W - popcN (vE.eval env aenv) W) + popcN TV WD,
+               rot := 0, meas := 0 } := by
+  refine Eq.trans (ulIteration_cost_G F W WD PB PS TO TV vE env aenv hTa) ?_
+  simp only [Option.some.injEq, Cost.mk.injEq]
+  and_intros <;> first | trivial | omega
+
+/-- ★ the `List`-sum `evalF_sum_nat` answers with IS the `Finset`-sum the cost rail produces.
+    ⚠ A fold reconciliation, nothing arithmetic — but without it the two halves of the row would
+    be about two different sums. -/
+theorem list_range_map_sum (g : Nat → Nat) :
+    ∀ m, ((List.range m).map g).sum = ∑ k ∈ Finset.range m, g k := by
+  intro m
+  induction m with
+  | zero => rfl
+  | succ t ih =>
+      rw [List.range_succ, List.map_append, List.sum_append, ih, Finset.sum_range_succ]
+      simp
+
+qparmspec_def rMI from "FormalRV/Arithmetic/UnaryLookup/unarylookup.prog" for "ulMultiIteration"
+
+theorem ulMultiIteration_resource_is_the_parse :
+    rMI.resource
+      = [(ResKey.toffoli,
+           SExpr.mul (SExpr.mul (SExpr.lit 2) (SExpr.var "w"))
+             (SExpr.pow (SExpr.lit 2) (SExpr.var "w"))),
+         (ResKey.t,
+           SExpr.mul (SExpr.mul (SExpr.lit 14) (SExpr.var "w"))
+             (SExpr.pow (SExpr.lit 2) (SExpr.var "w"))),
+         (ResKey.clifford,
+           SExpr.sum "v" (SExpr.pow (SExpr.lit 2) (SExpr.var "w"))
+             (SExpr.add
+               (SExpr.mul (SExpr.lit 2)
+                 (SExpr.sub (SExpr.var "w") (SExpr.app "popc" [SExpr.var "w", SExpr.var "v"])))
+               (SExpr.app "popc" [SExpr.var "W",
+                 SExpr.idx "T" (SExpr.add (SExpr.var "tOff") (SExpr.var "v"))]))),
+         (ResKey.rot, SExpr.lit 0), (ResKey.meas, SExpr.lit 0),
+         (ResKey.ops,
+           SExpr.add
+             (SExpr.mul (SExpr.mul (SExpr.lit 2) (SExpr.var "w"))
+               (SExpr.pow (SExpr.lit 2) (SExpr.var "w")))
+             (SExpr.sum "v" (SExpr.pow (SExpr.lit 2) (SExpr.var "w"))
+               (SExpr.add
+                 (SExpr.mul (SExpr.lit 2)
+                   (SExpr.sub (SExpr.var "w") (SExpr.app "popc" [SExpr.var "w", SExpr.var "v"])))
+                 (SExpr.app "popc" [SExpr.var "W",
+                   SExpr.idx "T" (SExpr.add (SExpr.var "tOff") (SExpr.var "v"))]))))] := rfl
+
+theorem ulMultiIteration_resource_is_not_empty : rMI.resource ≠ [] := by
+  rw [ulMultiIteration_resource_is_the_parse]; simp
+
+/-- ★★★★★★ **THE PRICED PARSE.**  ⚠ `TV` is a FUNCTION — every trip reads a different table row. -/
+theorem ulMultiIteration_cost (F W WD PB PS TO : Nat) (env : VarEnv) (aenv : ArrEnv)
+    (TV : Nat → Nat)
+    (hTa : ∀ (v : Nat) (e : VarEnv),
+      GExpr.eval e aenv (GExpr.idx "T" (GExpr.add (GExpr.lit TO) (GExpr.lit v))) = TV v) :
+    Circ.cost? env aenv (elabAt ulG aenv (F+14) env
+        (Circ.call "ulMultiIteration"
+          [GExpr.lit W, GExpr.lit WD, GExpr.lit PB, GExpr.lit PS, GExpr.lit TO] MapExpr.idM))
+      = some { t := ∑ _k ∈ Finset.range (2^W), 14*W,
+               toff := ∑ _k ∈ Finset.range (2^W), 2*W,
+               cliff := ∑ v ∈ Finset.range (2^W),
+                          (2*(W - popcN v W) + popcN (TV v) WD),
+               rot := 0, meas := 0 } := by
+  have hstep := FormalRV.QParamSpec.CostCallLoop.cost_call_forRange_sum_env
+    (genv := ulG) (aenv := aenv) env env (F+12) 12
+    (name := "ulMultiIteration") rfl
+    [GExpr.lit W, GExpr.lit WD, GExpr.lit PB, GExpr.lit PS, GExpr.lit TO]
+    (m := MapExpr.idM) rfl rfl
+    (v := "k") (lo := GExpr.lit 0) (hi := GExpr.pow (GExpr.lit 2) (GExpr.lit W))
+    (cell := Circ.call "ulIteration"
+      [GExpr.lit W, GExpr.lit WD, GExpr.lit PB, GExpr.lit PS, GExpr.lit TO,
+       GExpr.sub (GExpr.sub (GExpr.pow (GExpr.lit 2) (GExpr.lit W)) (GExpr.lit 1))
+         (GExpr.var "k")] MapExpr.idM)
+    rfl (by omega) rfl
+    (fun k => ({ t := 14*W, toff := 2*W,
+                 cliff := 2*(W - popcN (2^W - 1 - (0+k)) W) + popcN (TV (2^W - 1 - (0+k))) WD,
+                 rot := 0, meas := 0 } : Cost))
+    (fun k => ulIteration_cost2 (F+3) W WD PB PS TO (TV (2^W - 1 - (0+k)))
+      (GExpr.sub (GExpr.sub (GExpr.pow (GExpr.lit 2) (GExpr.lit W)) (GExpr.lit 1))
+        (GExpr.var "k"))
+      (("k", 0 + k) :: env) aenv (fun e => hTa (2^W - 1 - (0+k)) e))
+  refine Eq.trans hstep ?_
+  simp only [GExpr.eval, Nat.sub_zero, Nat.zero_add, Option.some.injEq, Cost.mk.injEq]
+  -- ⚠ the `t`/`toff`/`rot`/`meas` conjuncts are `True` after `simp only`, not equations — `rfl`
+  --   does not inhabit `True`.  Same trap as the `and_intros <;> omega` one, one layer out.
+  refine ⟨trivial, trivial, ?_, by simp, by simp⟩
+  exact Finset.sum_range_reflect
+    (fun v => 2*(W - popcN v W) + popcN (TV v) WD) (2^W)
+
+/-- ★ the `clifford` line as a VALUE — the `.prog`'s own `Σ v < 2^w`, through `evalF_sum_nat`.
+
+    ⚠⚠ THE SUMMAND CARRIES BOTH A `SExpr.sub` AND A `SExpr.idx` UNDER THE BINDER, which is what
+    made this row look harder than it is.  Neither needs anything new: `popcN_le` discharges the
+    `sub` (§1) and `evalF_idx_any` the `idx` (§4), both at the EXTENDED context — and `withVar "v"`
+    shadows nothing the summand reads except `v` itself. -/
+theorem v_mi (F : Nat) (c : Ctx) (W WD TO : Nat) (TV : Nat → Nat)
+    (hw : c.lookupVar "w" = ((W : ℕ) : ℂ)) (hwd : c.lookupVar "W" = ((WD : ℕ) : ℂ))
+    (hto : c.lookupVar "tOff" = ((TO : ℕ) : ℂ))
+    (hTc : ∀ j, c.lookupArr "T" (TO + j) = ((TV j : ℕ) : ℂ)) :
+    SExpr.evalF ulD (F+2) c
+        (SExpr.sum "v" (SExpr.pow (SExpr.lit 2) (SExpr.var "w"))
+          (SExpr.add
+            (SExpr.mul (SExpr.lit 2)
+              (SExpr.sub (SExpr.var "w") (SExpr.app "popc" [SExpr.var "w", SExpr.var "v"])))
+            (SExpr.app "popc" [SExpr.var "W",
+              SExpr.idx "T" (SExpr.add (SExpr.var "tOff") (SExpr.var "v"))])))
+      = (((∑ v ∈ Finset.range (2^W), (2*(W - popcN v W) + popcN (TV v) WD)) : Nat) : ℂ) := by
+  have hbd : toN (SExpr.evalF ulD (F+2) c (SExpr.pow (SExpr.lit 2) (SExpr.var "w"))) = 2^W :=
+    valN_toN (valN_pow ulD (F+2) c _ _ 2 W (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw))
+  have hpt : ∀ j, j < 2^W →
+      SExpr.evalF ulD (F+2) (c.withVar "v" ((j : ℕ) : ℂ))
+          (SExpr.add
+            (SExpr.mul (SExpr.lit 2)
+              (SExpr.sub (SExpr.var "w") (SExpr.app "popc" [SExpr.var "w", SExpr.var "v"])))
+            (SExpr.app "popc" [SExpr.var "W",
+              SExpr.idx "T" (SExpr.add (SExpr.var "tOff") (SExpr.var "v"))]))
+        = (((2*(W - popcN j W) + popcN (TV j) WD : Nat)) : ℂ) := by
+    intro j _
+    have hw2 : (c.withVar "v" ((j : ℕ) : ℂ)).lookupVar "w" = ((W : ℕ) : ℂ) := by
+      simpa [Ctx.withVar, Ctx.lookupVar] using hw
+    have hwd2 : (c.withVar "v" ((j : ℕ) : ℂ)).lookupVar "W" = ((WD : ℕ) : ℂ) := by
+      simpa [Ctx.withVar, Ctx.lookupVar] using hwd
+    have hto2 : (c.withVar "v" ((j : ℕ) : ℂ)).lookupVar "tOff" = ((TO : ℕ) : ℂ) := by
+      simpa [Ctx.withVar, Ctx.lookupVar] using hto
+    have hv2 : (c.withVar "v" ((j : ℕ) : ℂ)).lookupVar "v" = ((j : ℕ) : ℂ) := by
+      simp [Ctx.withVar, Ctx.lookupVar]
+    have hTc2 : (c.withVar "v" ((j : ℕ) : ℂ)).lookupArr "T" (TO + j) = ((TV j : ℕ) : ℂ) := by
+      simpa [Ctx.withVar] using hTc j
+    exact v_it F (c.withVar "v" ((j : ℕ) : ℂ)) W WD TO j (TV j) hw2 hwd2 hto2 hv2 hTc2
+  rw [evalF_sum_nat ulD (F+2) c "v" _ _ (2^W)
+        (fun j => 2*(W - popcN j W) + popcN (TV j) WD) hbd hpt,
+      list_range_map_sum]
+
+theorem ulMultiIteration_specCostOK (F : Nat) (c : Ctx) (W WD TO : Nat) (TV : Nat → Nat)
+    (hw : c.lookupVar "w" = ((W : ℕ) : ℂ)) (hwd : c.lookupVar "W" = ((WD : ℕ) : ℂ))
+    (hto : c.lookupVar "tOff" = ((TO : ℕ) : ℂ))
+    (hTc : ∀ j, c.lookupArr "T" (TO + j) = ((TV j : ℕ) : ℂ)) :
+    specCostOK rMI ulD (F+2) c
+      { t := 14*W*2^W, toff := 2*W*2^W,
+        cliff := ∑ v ∈ Finset.range (2^W), (2*(W - popcN v W) + popcN (TV v) WD),
+        rot := 0, meas := 0 } := by
+  have hpow : SExpr.evalF ulD (F+2) c (SExpr.pow (SExpr.lit 2) (SExpr.var "w"))
+      = ((2^W : Nat) : ℂ) :=
+    valN_pow ulD (F+2) c _ _ 2 W (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw)
+  intro key val hmem
+  rw [ulMultiIteration_resource_is_the_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
+  · exact toI_of_natCast_eq (m := 2*W*2^W)
+      (valN_mul ulD (F+2) c _ _ (2*W) (2^W)
+        (valN_mul ulD (F+2) c _ _ 2 W (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw)) hpow)
+  · exact toI_of_natCast_eq (m := 14*W*2^W)
+      (valN_mul ulD (F+2) c _ _ (14*W) (2^W)
+        (valN_mul ulD (F+2) c _ _ 14 W (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw)) hpow)
+  · exact toI_of_natCast_eq
+      (m := ∑ v ∈ Finset.range (2^W), (2*(W - popcN v W) + popcN (TV v) WD))
+      (v_mi F c W WD TO TV hw hwd hto hTc)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+  · trivial   -- ⚠ `ops` is NOT a `specCostOK` key
+
+theorem ulMultiIteration_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (W WD TO : Nat)
+    (TV : Nat → Nat)
+    (hw : c.lookupVar "w" = ((W : ℕ) : ℂ)) (hwd : c.lookupVar "W" = ((WD : ℕ) : ℂ))
+    (hto : c.lookupVar "tOff" = ((TO : ℕ) : ℂ))
+    (hTc : ∀ j, c.lookupArr "T" (TO + j) = ((TV j : ℕ) : ℂ))
+    (k : Cost)
+    (hk : k.cliff ≠ ∑ v ∈ Finset.range (2^W), (2*(W - popcN v W) + popcN (TV v) WD)) :
+    ¬ specCostOK rMI ulD (F+2) c k := by
+  intro h
+  have hmem : (ResKey.clifford,
+      SExpr.sum "v" (SExpr.pow (SExpr.lit 2) (SExpr.var "w"))
+        (SExpr.add
+          (SExpr.mul (SExpr.lit 2)
+            (SExpr.sub (SExpr.var "w") (SExpr.app "popc" [SExpr.var "w", SExpr.var "v"])))
+          (SExpr.app "popc" [SExpr.var "W",
+            SExpr.idx "T" (SExpr.add (SExpr.var "tOff") (SExpr.var "v"))]))) ∈ rMI.resource := by
+    rw [ulMultiIteration_resource_is_the_parse]; simp
+  have h2 : ((k.cliff : ℕ) : ℤ) = toI (SExpr.evalF ulD (F+2) c
+      (SExpr.sum "v" (SExpr.pow (SExpr.lit 2) (SExpr.var "w"))
+        (SExpr.add
+          (SExpr.mul (SExpr.lit 2)
+            (SExpr.sub (SExpr.var "w") (SExpr.app "popc" [SExpr.var "w", SExpr.var "v"])))
+          (SExpr.app "popc" [SExpr.var "W",
+            SExpr.idx "T" (SExpr.add (SExpr.var "tOff") (SExpr.var "v"))])))) := h _ _ hmem
+  rw [← toI_of_natCast_eq
+        (m := ∑ v ∈ Finset.range (2^W), (2*(W - popcN v W) + popcN (TV v) WD))
+        (v_mi F c W WD TO TV hw hwd hto hTc)] at h2
+  exact hk (by exact_mod_cast h2)
+
+/-- ⚠ INHABITED at `w = 2`, `W = 4`, table `[5,3,9,14]`: the Σ is `6+4+4+3 = 17`, which is exactly
+    what `Circ.cost?` reports for the whole loop.  A claimed `5` really is refused. -/
+theorem ulMultiIteration_refutes_five_at_the_measured_point (F : Nat) (c : Ctx) (TO : Nat)
+    (hw : c.lookupVar "w" = ((2 : ℕ) : ℂ)) (hwd : c.lookupVar "W" = ((4 : ℕ) : ℂ))
+    (hto : c.lookupVar "tOff" = ((TO : ℕ) : ℂ))
+    (hTc : ∀ j, c.lookupArr "T" (TO + j) = ((([5,3,9,14].getD j 0) : ℕ) : ℂ)) :
+    ¬ specCostOK rMI ulD (F+2) c { cliff := 5 } :=
+  ulMultiIteration_refutes_a_wrong_clifford F c 2 4 TO (fun j => [5,3,9,14].getD j 0)
+    hw hwd hto hTc { cliff := 5 } (by decide)
+
+/-- ⚠⚠ AND THE Σ REALLY IS `17` AT THAT POINT — the number `Circ.cost?` printed, pinned as a
+    theorem so the refutation above is about a MEASURED value and not a placeholder. -/
+theorem the_measured_multi_iteration_sum :
+    (∑ v ∈ Finset.range (2^2),
+      (2*(2 - popcN v 2) + popcN ([5,3,9,14].getD v 0) 4)) = 17 := by decide
+
+#print axioms ulMultiIteration_cost
+#print axioms ulMultiIteration_specCostOK
+#print axioms ulMultiIteration_refutes_a_wrong_clifford
+
 
 
 /-! ## §6 ⚠⚠ ANTI-VACUITY — THE PARAMETRIC THEOREMS REPRODUCE THE MEASURED WALK
