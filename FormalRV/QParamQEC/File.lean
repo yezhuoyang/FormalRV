@@ -101,6 +101,158 @@ dropped.  This is what every `splitOn " "` in this file used to be. -/
 def wsTop (s : String) : List String :=
   (splitTop ' ' s.trim).filter (fun x => !x.trim.isEmpty)
 
+/-! ## §0c. ★★★ THE STABILIZER GROUP AND LOGICAL BASIS, WRITTEN DOWN.
+
+**Owner, 2026-08-25:** *"design a syntax that allows the user to specify the Stabilizer group and
+Logical basis of the code.  The syntax should be very basic Stabilizer with index, e.g. `X[1]Z[2]`."*
+
+    codes:
+      Surface [[9,1,3]]:
+        stab    X[0]X[1]X[3]X[4]
+        stab    Z[0]Z[1]Z[3]Z[4]
+        logX[0] X[0]X[3]X[6]
+        logZ[0] Z[0]Z[1]Z[2]
+
+★ THE INDEX IS A **PHYSICAL QUBIT**, not `family[block][logical]`.  A stabilizer lives inside ONE
+code block, so the two-level address the program surface uses has nothing to address here.
+
+## ⚠⚠ WHY THIS IS NOT `CSSCode`
+
+`CSSCode` is `n`, `hx`, `hz` — its generators are matrix ROWS, so each is pure-X or pure-Z.  The
+owner's own example `X[1]Z[2]` is MIXED and no row can hold it.  A declared group is therefore its
+own object, and CSS is the CHECKABLE SPECIAL CASE: when every generator is homogeneous, the
+declaration can be compared against the registry's matrices.
+
+## ★★ WHAT MAKES THIS A CLAIM RATHER THAN A COMMENT
+
+A stabilizer group nobody checks is decoration, and this file has paid for decoration repeatedly.
+`stabOK` refuses a declaration that is not a stabilizer group:
+
+  · every index is `< n`;
+  · generators COMMUTE pairwise — mixed factors make this a real symplectic test, not a formality;
+  · every logical COMMUTES with every generator;
+  · `logX[j]` ANTICOMMUTES with `logZ[j]`, and COMMUTES with `logZ[i]` for `i ≠ j` — this is what
+    makes the pair a BASIS rather than two arbitrary operators;
+  · exactly `k` of each logical are declared, and `n - k` generators.
+
+⚠ INDEPENDENCE IS **NOT** CHECKED.  `n - k` generators that are not independent generate a smaller
+group, and deciding that needs GF(2) rank over a symplectic representation this section does not
+build.  The count is checked, the independence is not, and that is stated rather than implied. -/
+
+/-- One Pauli factor on a PHYSICAL qubit — `X[1]`. -/
+abbrev PFac := PKind × Nat
+
+/-- A Pauli operator as written: `X[1]Z[2]`.  ⚠ NO SIGN.  `LTarget` has no sign either
+(`PPM_TO_SURGERY.md` §4), so admitting one here would let a file state a phase nothing downstream
+can carry. -/
+abbrev PauliW := List PFac
+
+/-- `X[1]Z[2]` → `[(x,1), (z,2)]`.  ⚠ TOTAL: a trailing or malformed factor is `none`, never a
+silently shorter operator — a stabilizer missing a factor still commutes with plenty. -/
+def parsePauliW (s : String) : Option PauliW :=
+  let t := s.trim
+  if t.isEmpty then none else
+  -- ⚠ FUEL, and it is the STRING'S LENGTH — every factor consumes at least `P[` `]`, so the list
+  --   cannot be longer than the input.  A structural recursion is not available here because the
+  --   tail comes from `dropWhile`, which Lean cannot see as a subterm.
+  let rec go : Nat → List Char → Option PauliW
+    | 0, _ => none
+    | _, [] => some []
+    | f + 1, c :: rest =>
+        let k : Option PKind :=
+          if c == 'X' then some PKind.x else if c == 'Z' then some PKind.z
+          else if c == 'Y' then some PKind.y else none
+        match k with
+        | none => none
+        | some kind =>
+          match rest with
+          | '[' :: more =>
+              let idxS := String.ofList (more.takeWhile (fun d => d != ']'))
+              let after := more.dropWhile (fun d => d != ']')
+              match idxS.toNat?, after with
+              | some i, _ :: tl => (go f tl).map (fun r => (kind, i) :: r)
+              | _, _ => none
+          | _ => none
+  go (t.length + 1) t.toList
+
+/-- Do two Pauli operators commute?  ★ Count the positions where BOTH act and their kinds DIFFER;
+they commute iff that count is even.  This is the symplectic form, and it is why a mixed generator
+needs a real test rather than "same axis, therefore fine". -/
+def commutes (a b : PauliW) : Bool :=
+  ((a.filter (fun f => b.any (fun g => g.2 == f.2 && g.1 != f.1))).length) % 2 == 0
+
+/-- One line of a `stab` block: `stab X[0]X[1]`, `logX[0] X[…]`, `logZ[0] Z[…]`. -/
+inductive StabLine where
+  | gen  (p : PauliW)
+  | lx   (j : Nat) (p : PauliW)
+  | lz   (j : Nat) (p : PauliW)
+
+def parseStabLine (l : String) : Option StabLine :=
+  let t := l.trim
+  if t.startsWith "stab " then (parsePauliW ((t.drop 5).toString)).map StabLine.gen
+  else
+    let idxOf (kw : String) : Option (Nat × String) :=
+      if !t.startsWith (kw ++ "[") then none else
+      -- ⚠⚠ UP TO THE **FIRST** `]`, NOT `splitOn "]"`.  The body is a Pauli operator and is FULL of
+      --   brackets — `logX[0] X[0]X[1]X[2]` splits into FIVE pieces, so the two-piece match failed
+      --   and the whole block was refused with a message about its shape.  Fourth instance of this
+      --   exact defect in this file (`parseRegDecl`, `splitProgHeader`, `parseRangeE`'s siblings).
+      let rest := ((t.drop (kw.length + 1)).toString).toList
+      let jS := String.ofList (rest.takeWhile (fun d => d != ']'))
+      match jS.trim.toNat?, rest.dropWhile (fun d => d != ']') with
+      | some j, _ :: tl => some (j, String.ofList tl)
+      | _, _ => none
+    match idxOf "logX" with
+    | some (j, b) => (parsePauliW b).map (StabLine.lx j)
+    | none =>
+      match idxOf "logZ" with
+      | some (j, b) => (parsePauliW b).map (StabLine.lz j)
+      | none => none
+
+/-- A code's declared group and logical basis. -/
+structure StabDecl where
+  stabs : List PauliW := []
+  logX  : List (Nat × PauliW) := []
+  logZ  : List (Nat × PauliW) := []
+
+/-- **A DECLARED GROUP AS A `CSSCode`, when every generator is homogeneous.**
+
+★ This is what makes the syntax USEFUL rather than documentary: a type the registry does not build
+becomes usable the moment the file says what it IS.  `Repetition [[3,1,1]]` with `Z[0]Z[1]`,
+`Z[1]Z[2]` is a real code and can now back a register.
+
+⚠ `none` for a MIXED generator, and that is not a gap to paper over: `CSSCode`'s generators are
+matrix ROWS, so a row is pure-X or pure-Z by construction.  A mixed group is still CHECKED by
+`stabOK` and still carried; what it cannot do is become a `CSSCode`.  Refusing is the honest answer
+— inventing an `hx`/`hz` pair for `X[1]Z[2]` would put a DIFFERENT code into the file. -/
+def cssOfDecl (n : Nat) (d : StabDecl) : Option CSSCode :=
+  let row (p : PauliW) : List Bool := (List.range n).map (fun i => p.any (fun f => f.2 == i))
+  let homo (k : PKind) (p : PauliW) : Bool := p.all (fun f => f.1 == k)
+  if d.stabs.any (fun p => !(homo PKind.x p) && !(homo PKind.z p)) then none
+  else some ⟨n, (d.stabs.filter (homo PKind.x)).map row, (d.stabs.filter (homo PKind.z)).map row⟩
+
+/-- **THE CHECK.**  `none` is acceptance. -/
+def stabOK (ty : String) (n k : Nat) (d : StabDecl) : Option String :=
+  let allOps := d.stabs ++ d.logX.map Prod.snd ++ d.logZ.map Prod.snd
+  if allOps.any (fun o => o.any (fun f => f.2 ≥ n)) then
+    some s!"`{ty}`: a stabilizer or logical names a qubit ≥ n = {n}"
+  else if d.stabs.length != n - k then
+    some s!"`{ty}`: declared {d.stabs.length} generators but [[{n},{k},…]] needs n - k = {n - k}"
+  else if d.logX.length != k || d.logZ.length != k then
+    some s!"`{ty}`: declared {d.logX.length} logX and {d.logZ.length} logZ but k = {k}"
+  else if !(d.stabs.all (fun a => d.stabs.all (fun b => commutes a b))) then
+    some s!"`{ty}`: two generators ANTICOMMUTE — that is not a stabilizer group"
+  else if !(allOps.all (fun o => d.stabs.all (fun g => commutes o g))) then
+    some s!"`{ty}`: a logical operator does not commute with every generator"
+  else
+    -- ★ THE BASIS CONDITION.  `X̄ⱼ` must anticommute with `Z̄ⱼ` and commute with every other `Z̄ᵢ`;
+    --   without this the two lists are merely operators that happen to commute with the group.
+    match d.logX.find? (fun px =>
+            d.logZ.any (fun pz =>
+              if px.1 == pz.1 then commutes px.2 pz.2 else !commutes px.2 pz.2)) with
+    | some px => some s!"`{ty}`: logX[{px.1}] and the logZ basis do not pair — X̄ⱼ must ANTICOMMUTE with Z̄ⱼ and COMMUTE with every other Z̄ᵢ"
+    | none => none
+
 /-! ## §0b. ★★★ TYPED REGISTERS — `codes:` LISTS TYPES, AND EVERY UNIT DECLARES ITS OWN BLOCKS.
 
 **Owner, 2026-08-24:** *"Gadget shouldn't be able to call the global logical qubit block. In Code,
@@ -142,6 +294,10 @@ structure CodeType where
   /-- The distance EXACTLY as written — `3`, or `?` where the code has none to state.  Kept as
   text so the `codes:` line round-trips; nothing computes with it. -/
   dStr   : String
+  /-- ★★ THE DECLARED STABILIZER GROUP AND LOGICAL BASIS (§0c), when the file writes one.
+  `none` = not declared, which is legal and is NOT the same as an empty group: an empty `StabDecl`
+  would claim a code with no stabilizers, and `stabOK` would refuse it. -/
+  stab   : Option StabDecl := none
   /-- ★★ `some` ⇒ CONSTRUCTIBLE: the registry builds it and `[[n,k,d]]` was CHECKED against it.
   `none` ⇒ **DECLARED ONLY**.
 
@@ -174,11 +330,11 @@ the unit that owns them, as `Surface[count] Name` in its signature."
                     if c.n != n then .error s!"declared [[{n},…]] but `{nm}` has n = {c.n}"
                     else if FormalRV.QEC.derivedK c != k then
                       .error s!"declared [[{n},{k},…]] but `{nm}` has k = {FormalRV.QEC.derivedK c}"
-                    else .ok ⟨nm, n, k, d, some c⟩
+                    else .ok ⟨nm, n, k, d, none, some c⟩
                 -- ★ DECLARED ONLY.  Legal, and usable ONLY as a merge binding; `resolveRegs`
                 --   refuses it for a register, which is what keeps an unknown construction from
                 --   becoming a block of real patches.
-                | none => .ok ⟨nm, n, k, d, none⟩
+                | none => .ok ⟨nm, n, k, d, none, none⟩
             | _, _ => .error s!"expected [[n,k,d]] with numeric n and k in `{t}`"
         | _ => .error s!"expected [[n,k,d]] in `{t}`"
     | _ => .error s!"expected `Name [[n,k,d]]` in `{t}`"
@@ -566,10 +722,14 @@ def resolveRegs (tys : List CodeType) (rs : List RegDecl) : Except String (List 
         | some t =>
             if fs.any (fun g => g.name == r.name) then
               .error s!"register `{r.name}` is declared twice in one signature"
-            else match t.code with
-            | none =>
-                .error s!"register `{r.name}` has code type `{r.tyName}`, which `codes:` DECLARES but cannot CONSTRUCT — a declared-only type (a merged block) may be bound by a `merge`, never held by a register"
-            | some c => .ok (fs ++ [⟨r.name, r.count, c, t.k⟩]))
+            else
+              -- ★ A type the registry does not build is usable IF THE FILE DECLARED ITS GROUP —
+              --   that is the whole point of §0c.  Only a type that is neither constructible nor
+              --   declared is refused.
+              match t.code <|> (t.stab.bind (cssOfDecl t.n)) with
+              | none =>
+                  .error s!"register `{r.name}` has code type `{r.tyName}`, which `codes:` neither CONSTRUCTS nor DECLARES a stabilizer group for — give it a `stab`/`logX`/`logZ` block, or use a type the registry builds"
+              | some c => .ok (fs ++ [⟨r.name, r.count, c, t.k⟩]))
     (.ok [])
 
 /-- Register name → its patch base, for one unit. -/
@@ -1704,19 +1864,47 @@ def readTop : Nat → FState → Lines → Except String FState
       else
         -- ★★ §0b.  `codes:` LISTS TYPES.  A line naming a register is REFUSED by
         --    `parseCodeType`, because that named block is exactly what a gadget must not reach.
+        -- ★★ A TYPE LINE MAY OPEN A `stab` BLOCK (§0c): `Surface [[9,1,3]]:` followed by INDENTED
+        --    `stab` / `logX[j]` / `logZ[j]` lines.  The block is folded into the type and CHECKED
+        --    by `stabOK` right here — a group carried and not checked is decoration.
+        let minInd := (body.map (fun e => e.2.1)).foldl Nat.min 1000
         let step : Except String (List CodeType) :=
           body.foldl
             (fun acc (e : Nat × Nat × String) =>
               match acc with
               | .error x => .error x
               | .ok ts =>
-                match parseCodeType e.2.2 with
-                | .error x => .error s!"line {e.1}: {x}"
-                | .ok ty =>
-                  if ts.any (fun g => g.tyName == ty.tyName) then
-                    .error s!"line {e.1}: code type `{ty.tyName}` is listed twice"
-                  else .ok (ts ++ [ty]))
+                if e.2.1 > minInd then
+                  -- a `stab`/`logX`/`logZ` line: attach it to the type most recently declared
+                  match ts.getLast?, parseStabLine e.2.2 with
+                  | none, _ => .error s!"line {e.1}: `{e.2.2}` before any code type"
+                  | _, none => .error s!"line {e.1}: expected `stab P`, `logX[j] P` or `logZ[j] P`"
+                  | some ty, some sl =>
+                      let d : StabDecl := ty.stab.getD {}
+                      let d' := match sl with
+                                | .gen p => { d with stabs := d.stabs ++ [p] }
+                                | .lx j p => { d with logX := d.logX ++ [(j, p)] }
+                                | .lz j p => { d with logZ := d.logZ ++ [(j, p)] }
+                      .ok (ts.dropLast ++ [{ ty with stab := some d' }])
+                else
+                  -- a type line; a trailing `:` merely opens its block
+                  let raw := e.2.2.trim
+                  let line := if raw.endsWith ":" then raw.dropRight 1 else raw
+                  match parseCodeType line with
+                  | .error x => .error s!"line {e.1}: {x}"
+                  | .ok ty =>
+                    if ts.any (fun g => g.tyName == ty.tyName) then
+                      .error s!"line {e.1}: code type `{ty.tyName}` is listed twice"
+                    else .ok (ts ++ [ty]))
             (.ok S.types)
+        -- ★ every DECLARED group is held to `stabOK`; a type with no block is untouched.
+        let step : Except String (List CodeType) := step.bind (fun (ts : List CodeType) =>
+          match ts.findSome? (fun (t : CodeType) =>
+                  match t.stab with
+                  | none => none
+                  | some d => stabOK t.tyName t.n t.k d) with
+          | some e => .error s!"`codes:` — {e}"
+          | none => .ok ts)
         match step with
         | .error e => .error e
         | .ok ts => readTop f { S with types := ts } after
@@ -2116,7 +2304,7 @@ at the merge site by `obMergedN` against the operands' data qubits. -/
 /-! ⚠ …and the distance is kept AS WRITTEN, so `lp39 [[39,7,?]]` round-trips its `?`. -/
 #guard ((parseCodeType "lp39 [[39,7,?]]").toOption.map CodeType.dStr) == some "?"
 /-! ⚠⚠ A DECLARED-ONLY TYPE IS REFUSED FOR A REGISTER — this is where `madeUpCode` still dies. -/
-#guard (resolveRegs [⟨"NotACode", 9, 1, "3", none⟩] [⟨"NotACode", .lit 1, "P"⟩]).toOption.isNone
+#guard (resolveRegs [⟨"NotACode", 9, 1, "3", none, none⟩] [⟨"NotACode", .lit 1, "P"⟩]).toOption.isNone
 #guard (resolveRegs ((parseCodeType "Surface [[9,1,3]]").toOption.toList)
           [⟨"Surface", .lit 1, "P"⟩]).toOption.isSome
 
@@ -2155,5 +2343,52 @@ exercised, and saying so is better than a guard that pretends otherwise. -/
 #guard ((parseParams "a, b").toOption.map (fun p => p.2.length)) == some 0
 
 end TypedRegisterPins
+
+/-! ## §17. PINS FOR THE STABILIZER DECLARATION (§0c). -/
+
+section StabPins
+
+/-! The operator parser: `X[1]Z[2]` is the owner's own example, and it is MIXED. -/
+#guard (parsePauliW "X[1]Z[2]") == some [(PKind.x, 1), (PKind.z, 2)]
+#guard (parsePauliW "X[0]X[1]X[3]X[4]").map List.length == some 4
+#guard (parsePauliW "Y[7]") == some [(PKind.y, 7)]
+/-! ⚠ MALFORMED IS `none`, NEVER A SHORTER OPERATOR — a stabilizer missing a factor still commutes
+with plenty, so a truncating parse would produce a group that passes every test below. -/
+#guard (parsePauliW "X[1]Z").isNone
+#guard (parsePauliW "X[1]Z[").isNone
+#guard (parsePauliW "X[]").isNone
+#guard (parsePauliW "W[1]").isNone
+#guard (parsePauliW "").isNone
+
+/-! ★ COMMUTATION IS THE SYMPLECTIC FORM, so a MIXED pair is a real test and not a formality. -/
+#guard commutes [(PKind.x, 0)] [(PKind.z, 1)]            -- disjoint support
+#guard commutes [(PKind.x, 0)] [(PKind.x, 0)]            -- same kind, same qubit
+#guard !commutes [(PKind.x, 0)] [(PKind.z, 0)]           -- X and Z on ONE qubit anticommute
+#guard commutes [(PKind.x, 0), (PKind.x, 1)] [(PKind.z, 0), (PKind.z, 1)]  -- two overlaps: EVEN
+
+/-! **THE CHECK ACCEPTS A REAL CODE.**  Steane-like shape: [[3,1,1]] with two generators. -/
+private def good : StabDecl :=
+  { stabs := [[(PKind.z, 0), (PKind.z, 1)], [(PKind.z, 1), (PKind.z, 2)]],
+    logX  := [(0, [(PKind.x, 0), (PKind.x, 1), (PKind.x, 2)])],
+    logZ  := [(0, [(PKind.z, 0)])] }
+#guard (stabOK "T" 3 1 good).isNone
+
+/-! ⚠⚠ AND IT REFUSES, ONE FAILURE MODE AT A TIME. -/
+/-! an index past the end -/
+#guard (stabOK "T" 2 1 good).isSome
+/-! generators that ANTICOMMUTE are not a group -/
+#guard (stabOK "T" 3 1 { good with
+          stabs := [[(PKind.x, 0)], [(PKind.z, 0)]] }).isSome
+/-! a logical that does not commute with a generator -/
+#guard (stabOK "T" 3 1 { good with logX := [(0, [(PKind.x, 0)])] }).isSome
+/-! ★ THE BASIS CONDITION: `X̄₀` must ANTICOMMUTE with `Z̄₀`.  Here it commutes, so the two are
+merely operators in the normaliser — not a basis. -/
+#guard (stabOK "T" 3 1 { good with logZ := [(0, [(PKind.z, 1), (PKind.z, 2)])] }).isSome
+/-! the wrong NUMBER of generators -/
+#guard (stabOK "T" 3 1 { good with stabs := [[(PKind.z, 0), (PKind.z, 1)]] }).isSome
+/-! the wrong number of logicals -/
+#guard (stabOK "T" 3 1 { good with logZ := [] }).isSome
+
+end StabPins
 
 end FormalRV.QParamQEC.File

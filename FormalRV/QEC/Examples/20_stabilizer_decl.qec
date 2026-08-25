@@ -1,0 +1,31 @@
+# 20 - THE STABILIZER GROUP AND LOGICAL BASIS, WRITTEN DOWN.
+#
+# ** A code type may carry its GROUP.  `codes:` names a construction; this block says what that
+#    construction IS, in the plainest notation there is - a Pauli per line, one `P[i]` per
+#    physical qubit.  The owner's example is `X[1]Z[2]`, and MIXED generators are the reason this
+#    is not a `CSSCode`: that structure's generators are matrix ROWS, so each is pure-X or pure-Z.
+#
+# ** THE INDEX IS A PHYSICAL QUBIT.  A stabilizer lives inside ONE block, so the `family[block]
+#    [logical]` address the program surface uses has nothing to address here.
+#
+# ** AND IT IS CHECKED, not carried.  `stabOK` refuses a declaration that is not a stabilizer
+#    group: indices in range, generators commuting PAIRWISE, logicals commuting with every
+#    generator, and - the condition that makes it a BASIS rather than two arbitrary operators -
+#    `logX[j]` ANTICOMMUTING with `logZ[j]` and COMMUTING with every other `logZ[i]`.
+#
+# ** WHAT IS NOT CHECKED: INDEPENDENCE.  `n - k` generators that are not independent generate a
+#    smaller group, and deciding that needs GF(2) rank over a symplectic representation this
+#    section does not build.  The COUNT is checked; the independence is not.  Stated, not implied.
+
+codes:
+  Repetition [[3,1,1]]:
+    stab    Z[0]Z[1]
+    stab    Z[1]Z[2]
+    logX[0] X[0]X[1]X[2]
+    logZ[0] Z[0]
+
+program[q: 3, c: 6, anc: 0] (Repetition[3] R):
+  extract R[0][0] rounds=3 -> c[0, 6)
+  decode rounds=3 c[0, 6)
+
+resource { merges: 0, extracts: 1, decodes: 1, allocs: 0, magic: 0 }
