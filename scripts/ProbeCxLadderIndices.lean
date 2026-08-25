@@ -16,6 +16,39 @@
 
   ⚠ FUEL.  An under-fuelled `elabAt` prices a plausible WRONG number and `hasCall = false` does not
   detect it, so every row is priced at THREE fuels and the invariance is printed.
+
+  ## THE VERDICT — THE LINE WAS WRONG, TWICE, AND THE CIRCUIT NEITHER TIME
+
+  The trip count was never the disagreement: `ladderLen` is transcribed from the body's own loop
+  bounds and BOTH rails use it, so §20's `//`-valued flag was a red herring.  The disagreement is
+  entirely the PER-TRIP PRICE, which is why `rot` moved 4.5x while `t` moved by 2.
+
+    (a) `3*` where `crzCost` charges `2` — `00_GRAMMAR.md` §9.4's three-rotation ruling
+        transcribed into a line that is compared against `Circ.cost?`.  The shortfall is the
+        FROZEN, FILED `crzCost-undercounts-by-one-rotation` (`QParam/GateLang.lean` §9a).
+    (b) `rot: 3*(Σ L)` billed the `d = 1` site as a rotation when `rzCost 2 = { t := 1 }` files it
+        under `t` — a gate `tIdealRead` ALSO charged.  ★ (b) is wrong under BOTH cost models.
+
+  ## AND THE WHOLE-PROGRAM COLUMN CLOSES — §21j's REFUTATION IS RETRACTED
+
+  With AXIS 1 (here) and AXIS 2 (`74624d5b`, the CZ leaf price) both corrected, at §21j's own
+  admissible point:
+
+      lake env lean --run scripts/ProbeSpecPreflight.lean \
+        FormalRV/Audit/CainXu2026/80_CainXu2026.prog --only cainxu2026 --points 1 [--zerotables] \
+        --pin bits=4,cm=2,N=9,Ninv=9,gSep=4,pieceLen=4,lgPiece=2,wExp=1,wMul=2,W=1,numMults=3,\
+              numWinMul=2,tSize=2,nA=3,pBase=0,wBase=22,accBase=300,addBase=310,ancZone=44,\
+              addrZone=200,expWire=320,recBase=330,ctrlWire=340,dim=4096,recSlots=120,\
+              ehM=3,ehL=0,ehD=6
+
+      cainxu2026  AGREES   1 kept, 0 discarded   (fuel 48, GROUND, fuel-stable)
+        --zerotables  toffoli 328 ‖ t 2300 ‖ clifford 1389 ‖ rot 2 ‖ meas 120   spec = circuit
+        default       toffoli 328 ‖ t 2300 ‖ clifford 1545 ‖ rot 2 ‖ meas 120   spec = circuit
+
+  ⚠ Run it BOTH ways.  `czUnlookup` counts set `Tbar` bits, so AXIS 2's half of the Clifford column
+  is INVISIBLE at `Tbar ≡ 0` — the zero-table row is the one comparable with §21j's recorded
+  `{t := 2300, toff := 328, cliff := 1389, rot := 2, meas := 120}`, and the default row is the one
+  that actually exercises the gate AXIS 2 re-priced.
 -/
 import FormalRV.QParam.Elab
 import FormalRV.QParamSpec.FromProg
