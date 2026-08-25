@@ -268,11 +268,15 @@ qparmspec_def rWC from "FormalRV/Arithmetic/UnaryLookup/unarylookup.prog" for "u
 /-- ⚠⚠ THE MASK STAYS AN EXPRESSION.  The obvious move — rewrite the array read to
     `GExpr.lit TV` and reuse §3's shape — is IMPOSSIBLE: `GExpr.idx` and `GExpr.lit` are different
     constructors and no `rfl` relates them, only their VALUES agree.  So the cell is parameterised
-    by the mask `GExpr` and the value arrives as a hypothesis. -/
-abbrev wcCell (WW WD PB PS : Nat) (mask : GExpr) : Circ :=
+    by the mask `GExpr` and the value arrives as a hypothesis.
+
+    ⚠ AND GENERAL IN THE CONTROL.  A cell's cost is one Clifford whatever the control wire is, so
+    pinning it at `2·w` was an unneeded specialisation — and `ulGrayWalk`'s LEAF is this very cell
+    with `parent` as control.  Generalising removes a specialisation rather than adding a rail. -/
+abbrev wcCell (ctrl : GExpr) (WD PB PS : Nat) (mask : GExpr) : Circ :=
   Circ.ite (GPred.testBit mask
       (GExpr.sub (GExpr.sub (GExpr.lit WD) (GExpr.lit 1)) (GExpr.var "k")))
-    (Circ.CX (GExpr.mul (GExpr.lit 2) (GExpr.lit WW))
+    (Circ.CX ctrl
       (GExpr.add (GExpr.lit PB)
         (GExpr.mul (GExpr.lit PS)
           (GExpr.sub (GExpr.sub (GExpr.lit WD) (GExpr.lit 1)) (GExpr.var "k")))))
@@ -282,9 +286,10 @@ abbrev wcCell (WW WD PB PS : Nat) (mask : GExpr) : Circ :=
     That is not a strengthening in practice: the mask this row is used at is
     `T[tOff + v]` with both indices already literalised, so its value never reads a `VarEnv` and
     a caller discharges `∀ e` by handing over the same proof. -/
-theorem wcCell_cost (F WW WD PB PS TV : Nat) (env : VarEnv) (aenv : ArrEnv) (mask : GExpr)
+theorem wcCell_cost (F : Nat) (ctrl : GExpr) (WD PB PS TV : Nat)
+    (env : VarEnv) (aenv : ArrEnv) (mask : GExpr)
     (hm : ∀ e : VarEnv, GExpr.eval e aenv mask = TV) : ∀ k,
-    Circ.cost? env aenv (elabAt ulG aenv (F+2) (("k", 0+k) :: env) (wcCell WW WD PB PS mask))
+    Circ.cost? env aenv (elabAt ulG aenv (F+2) (("k", 0+k) :: env) (wcCell ctrl WD PB PS mask))
       = some ({ cliff := if Nat.testBit TV (WD - 1 - k) then 1 else 0 } : Cost) := by
   intro k
   rw [Nat.zero_add]
@@ -338,14 +343,16 @@ theorem ulWordCnots_cost_G (F : Nat) (env : VarEnv) (aenv : ArrEnv)
       = some { t := 0, toff := 0, cliff := popcN TV (wdE.eval env aenv), rot := 0, meas := 0 } := by
   show (FormalRV.QParam.unrollAsc
       (fun k => elabAt ulG aenv (F+2) (("k", 0+k) :: env)
-        (wcCell (wE.eval env aenv) (wdE.eval env aenv) (pbE.eval env aenv) (psE.eval env aenv)
+        (wcCell (GExpr.mul (GExpr.lit 2) (GExpr.lit (wE.eval env aenv)))
+          (wdE.eval env aenv) (pbE.eval env aenv) (psE.eval env aenv)
           (GExpr.idx "T" (GExpr.add (GExpr.lit (toE.eval env aenv))
             (GExpr.lit (vE.eval env aenv))))))
       (wdE.eval env aenv)).costN? 0 env aenv = _
   rw [cost_unrollAsc_sum env aenv 0
         (fun k => ({ cliff := if Nat.testBit TV ((wdE.eval env aenv) - 1 - k)
                       then 1 else 0 } : Cost))
-        (wcCell_cost F (wE.eval env aenv) (wdE.eval env aenv) (pbE.eval env aenv)
+        (wcCell_cost F (GExpr.mul (GExpr.lit 2) (GExpr.lit (wE.eval env aenv)))
+          (wdE.eval env aenv) (pbE.eval env aenv)
           (psE.eval env aenv) TV env aenv _ hTa) (wdE.eval env aenv)]
   simp only [Option.some.injEq, Cost.mk.injEq]
   refine ⟨by simp, by simp, ?_, by simp, by simp⟩
