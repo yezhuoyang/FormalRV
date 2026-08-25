@@ -419,8 +419,16 @@ def callBlock (bs : List (String × IdxExpr)) (body : List Item) : List Item :=
 and its arguments as written in the CALLER's scope — no body, no binders, nothing whose size
 depends on a parameter.  The `call(p = e, …)` block below is the LEGACY shape: what `callProg`'s
 one-trip binders print back as when a call was still represented by inlining. -/
-def callLeaf (nm : String) (args : List IdxExpr) : Item :=
-  .leaf (nm ++ "(" ++ String.intercalate ", " (args.map IdxExpr.pretty) ++ ")")
+def callLeaf (regs : List String) (nm : String) (args : List IdxExpr) : Item :=
+  -- ★★ A REGISTER IS PASSED BY NAME.  The callee's signature ends in `Type[N] R`, which the reader
+  --   turns into the synthesised index formal `Rbase`; the ARGUMENT that fills it is the caller's
+  --   register, written as its name.  Printing only the index arguments left every call one short
+  --   and the re-read refused it for arity.
+  -- ⚠⚠ THE TRAILING ARGS **ARE** THE REGISTER BASES — drop them and print the NAMES.  The reader
+  --   turns `…, P)` into a `Pbase` argument, so appending the names to the full list printed the
+  --   register TWICE and the next read refused the call for arity.  One register, one argument.
+  .leaf (nm ++ "(" ++ String.intercalate ", "
+           ((args.take (args.length - regs.length)).map IdxExpr.pretty ++ regs) ++ ")")
 
 private def gPrefix : String := "#g"
 private def ePrefix : String := "#e"
@@ -451,57 +459,57 @@ with a `Prod.Lex` goal at every call site. -/
 mutual
 
 /-- **THE WALK.**  One item stream for a whole program. -/
-def itemsOf (D : QecDecl) : QECProg → List Item
+def itemsOf (R : List String) (D : QecDecl) : QECProg → List Item
   | .skip => []
   | .stmt s => stmtItems D s
-  | .forRange v lo hi b => loopItems D v lo hi b
-  | .call nm args => [callLeaf nm args]
+  | .forRange v lo hi b => loopItems R D v lo hi b
+  | .call nm args => [callLeaf R nm args]
   -- ★ AN `if/else` IS TWO SIBLINGS, so the pair is recognised HERE and not at either loop.  Both
   --   associations are matched: `seqAll` nests to the right, `iteProg` builds its own pair to the
   --   left, and a printer that knew only one of them would silently print half the corpus as loops.
   | .seq (.forRange vg lo1 g thn) (.forRange ve lo2 ge els) =>
       match iteHdr vg ve lo1 lo2 g ge with
-      | some gs => blockOf ("if " ++ gs) (itemsOf D thn) ++ blockOf "else" (itemsOf D els)
-      | none => loopItems D vg lo1 g thn ++ loopItems D ve lo2 ge els
+      | some gs => blockOf ("if " ++ gs) (itemsOf R D thn) ++ blockOf "else" (itemsOf R D els)
+      | none => loopItems R D vg lo1 g thn ++ loopItems R D ve lo2 ge els
   | .seq (.forRange vg lo1 g thn) (.seq (.forRange ve lo2 ge els) rest) =>
       match iteHdr vg ve lo1 lo2 g ge with
       | some gs =>
-          blockOf ("if " ++ gs) (itemsOf D thn) ++ blockOf "else" (itemsOf D els) ++ itemsOf D rest
-      | none => loopItems D vg lo1 g thn ++ (loopItems D ve lo2 ge els ++ itemsOf D rest)
-  | .seq a b => itemsOf D a ++ itemsOf D b
+          blockOf ("if " ++ gs) (itemsOf R D thn) ++ blockOf "else" (itemsOf R D els) ++ itemsOf R D rest
+      | none => loopItems R D vg lo1 g thn ++ (loopItems R D ve lo2 ge els ++ itemsOf R D rest)
+  | .seq a b => itemsOf R D a ++ itemsOf R D b
   termination_by p => 2 * QECProg.nodes p
   decreasing_by
     all_goals (try simp [QECProg.nodes])
     all_goals omega
 
 /-- A loop node: the head of a call, a lone `if` arm, or an ordinary `for`. -/
-def loopItems (D : QecDecl) (v : String) (lo hi : IdxExpr) (b : QECProg) : List Item :=
-  if v.startsWith aPrefix then peelSnaps D [(v, lo, hi)] b
+def loopItems (R : List String) (D : QecDecl) (v : String) (lo hi : IdxExpr) (b : QECProg) : List Item :=
+  if v.startsWith aPrefix then peelSnaps R D [(v, lo, hi)] b
   else
     match armHdr v lo hi with
-    | some gs => blockOf ("if " ++ gs) (itemsOf D b)
-    | none => blockOf (loopHdr v lo hi) (itemsOf D b)
+    | some gs => blockOf ("if " ++ gs) (itemsOf R D b)
+    | none => blockOf (loopHdr v lo hi) (itemsOf R D b)
   termination_by 2 * QECProg.nodes b + 1
   decreasing_by all_goals omega
 
 /-- Peel a call's argument SNAPSHOTS — the outer `#a<ln>$k` binders, whose `lo` IS the argument as
 written in the caller's scope. -/
-def peelSnaps (D : QecDecl) (acc : List (String × IdxExpr × IdxExpr)) : QECProg → List Item
+def peelSnaps (R : List String) (D : QecDecl) (acc : List (String × IdxExpr × IdxExpr)) : QECProg → List Item
   | .forRange v lo hi b =>
-      if v.startsWith aPrefix then peelSnaps D (acc ++ [(v, lo, hi)]) b
+      if v.startsWith aPrefix then peelSnaps R D (acc ++ [(v, lo, hi)]) b
       else
         -- `v` must now be the FIRST formal, bound from the first snapshot.
         match acc[0]?, lo with
         | some (s, arg, _), .var w =>
             if w == s then
-              (if acc.length == 1 then callBlock [(v, arg)] (itemsOf D b)
-               else peelBinds D acc [(v, lo, hi)] [(v, arg)] b)
-            else honestLoops acc (loopItems D v lo hi b)
-        | _, _ => honestLoops acc (loopItems D v lo hi b)
+              (if acc.length == 1 then callBlock [(v, arg)] (itemsOf R D b)
+               else peelBinds R D acc [(v, lo, hi)] [(v, arg)] b)
+            else honestLoops acc (loopItems R D v lo hi b)
+        | _, _ => honestLoops acc (loopItems R D v lo hi b)
   | .skip => honestLoops acc []
   | .stmt s => honestLoops acc (stmtItems D s)
-  | .call nm args => honestLoops acc [callLeaf nm args]
-  | .seq a b => honestLoops acc (itemsOf D a ++ itemsOf D b)
+  | .call nm args => honestLoops acc [callLeaf R nm args]
+  | .seq a b => honestLoops acc (itemsOf R D a ++ itemsOf R D b)
   termination_by p => 2 * QECProg.nodes p
   decreasing_by
     all_goals (try simp [QECProg.nodes])
@@ -509,20 +517,20 @@ def peelSnaps (D : QecDecl) (acc : List (String × IdxExpr × IdxExpr)) : QECPro
 
 /-- Peel the FORMAL binders, one per snapshot and in the same order, then emit the call block.
 `done` is what has already been consumed, kept so a failure can print it back honestly. -/
-def peelBinds (D : QecDecl) (snaps done : List (String × IdxExpr × IdxExpr))
+def peelBinds (R : List String) (D : QecDecl) (snaps done : List (String × IdxExpr × IdxExpr))
     (bound : List (String × IdxExpr)) : QECProg → List Item
   | .forRange v lo hi b =>
       match snaps[done.length]?, lo with
       | some (s, arg, _), .var w =>
           if w == s then
-            (if done.length + 1 == snaps.length then callBlock (bound ++ [(v, arg)]) (itemsOf D b)
-             else peelBinds D snaps (done ++ [(v, lo, hi)]) (bound ++ [(v, arg)]) b)
-          else honestLoops (snaps ++ done) (loopItems D v lo hi b)
-      | _, _ => honestLoops (snaps ++ done) (loopItems D v lo hi b)
+            (if done.length + 1 == snaps.length then callBlock (bound ++ [(v, arg)]) (itemsOf R D b)
+             else peelBinds R D snaps (done ++ [(v, lo, hi)]) (bound ++ [(v, arg)]) b)
+          else honestLoops (snaps ++ done) (loopItems R D v lo hi b)
+      | _, _ => honestLoops (snaps ++ done) (loopItems R D v lo hi b)
   | .skip => honestLoops (snaps ++ done) []
   | .stmt s => honestLoops (snaps ++ done) (stmtItems D s)
-  | .call nm args => honestLoops (snaps ++ done) [callLeaf nm args]
-  | .seq a b => honestLoops (snaps ++ done) (itemsOf D a ++ itemsOf D b)
+  | .call nm args => honestLoops (snaps ++ done) [callLeaf R nm args]
+  | .seq a b => honestLoops (snaps ++ done) (itemsOf R D a ++ itemsOf R D b)
   termination_by p => 2 * QECProg.nodes p
   decreasing_by
     all_goals (try simp [QECProg.nodes])
@@ -627,7 +635,7 @@ def gadgetBlock (D : QecDecl) (nm : String) (formals : List String) (body : QECP
   let ps := formals.filter (fun f => !synth.contains f)
               ++ regs.map (fun r => r.tyName ++ "[" ++ r.count.pretty ++ "] " ++ r.name)
   ("gadget " ++ nm ++ "(" ++ String.intercalate ", " ps ++ "):")
-    :: emit 2 (itemsOf D body)
+    :: emit 2 (itemsOf (regs.map (fun r => r.name)) D body)
 
 /-- **THE ARTIFACT.**  ⚠ No comments: these are read as PROGRAMS.
 
@@ -650,7 +658,7 @@ def renderFile (f : QecFile) : String :=
   --   reader's C8, and the same order `resolveEnv` relies on to terminate without a fuel.
   let gads := f.gadgets.flatMap (fun g =>
     gadgetBlock f.decl g.name g.formals g.body g.regs ++ [""])
-  let body := emit 2 (itemsOf f.decl f.prog)
+  let body := emit 2 (itemsOf (f.regs.map (fun r => r.name)) f.decl f.prog)
   let prog :=
     ("program[q: " ++ f.qubits.pretty ++ ", c: " ++ f.cbits.pretty
        ++ ", anc: " ++ f.anc.pretty ++ "]"

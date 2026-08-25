@@ -33,6 +33,7 @@
 import FormalRV.QParamQEC.Lower
 import FormalRV.QParamQEC.Render
 import FormalRV.QParamQEC.AncBand
+import FormalRV.QParamQEC.SurfaceFill
 import FormalRV.QParamPPM.File
 import FormalRV.QParamSpec.Core.SourceLoad
 
@@ -86,7 +87,14 @@ def main : IO Unit := do
         let width := Nat.max (qE.eval env) 1
         let fam : BlockFamily := ⟨"Q", width, Codes.Surface.rotatedSurface 3, 1⟩
         let base : File.QecFile :=
-          { params := f.params, points := [pt], decl := ⟨[fam]⟩
+          -- ⚠ ONLY THE PARAMETERS THE WITNESS BINDS.  A `.qppm` declares rotation parameters
+          --   (`theta`, `phaseNum`, `phaseDen`) that this lowering never reaches — every rotation
+          --   is REFUSED — so the point has no value for them, and the reader rightly refuses a
+          --   `params` line naming something no `witness` binds ("an unbound parameter reads 0").
+          --   Filtering is honest here precisely BECAUSE the program cannot mention them; adding a
+          --   value would be inventing one.
+          { params := f.params.filter (fun v => pt.any (fun b => b.1 == v)),
+            points := [pt], decl := ⟨[fam]⟩
           , qubits := qE, cbits := cE, anc := .lit 0, prog := .skip, claims := [] }
         if f.prog matches .nop then
           -- ── LIBRARY ────────────────────────────────────────────────────────────────────────
@@ -99,9 +107,16 @@ def main : IO Unit := do
               lg.map (fun e => { name := e.1, formals := e.2.1, body := e.2.2.1, regs := [qreg] })
             -- ★ A library's ancilla is per-GADGET: each body is rebased against its own `abase`
             --   formal, so the CALLER supplies the address.  There is no program to accumulate in.
-            let (_, gs1) := AncBand.rebaseGadgets gs0
+            let (_, gsA) := AncBand.rebaseGadgets gs0
+            let D : QecDecl := ⟨[fam]⟩
+            let gs1 := gsA.map (fun g => { g with body := SurfaceFill.addRegArg (.lit 0) (SurfaceFill.prune (SurfaceFill.fill D [] {} g.body).1) })
             let gs := gs1.map (fun g => (g.name, g.formals, g.body, g.regs))
-            let out := renderLibrary base gs
+            let mts := (gs1.flatMap (fun g => SurfaceFill.mergedTypes D g.body)).foldl
+                         (fun acc t => if acc.any (fun u => u.1 == t.1) then acc else acc ++ [t]) []
+            let tys : List File.CodeType :=
+              ⟨"Surface", 9, 1, "3", some (Codes.Surface.rotatedSurface 3)⟩
+                :: mts.map (fun t => ⟨t.1, t.2, 1, "3", none⟩)
+            let out := renderLibrary { base with types := tys } gs
             IO.FS.writeFile s!"FormalRV/QEC/Exercises/{nm}.qec" out
             let ns := gs.foldl (fun a g => a + QECProg.nodes g.2.2.1) 0
             IO.println s!"{nm}: LIBRARY  {gs.length} gadget blocks, nodes={ns}  {verdictOf out}"
@@ -127,8 +142,25 @@ def main : IO Unit := do
             --    gadgets gain their `abase` formal and every call site gains the matching
             --    argument, and `ancE` is what the `anc:` header must declare — computed by the
             --    SAME walk that hands out the addresses, so the header cannot drift from the body.
-            let (gs, p, ancE) := AncBand.rebaseFile gs0 p
-            let out := renderFile { base with prog := p, gadgets := gs, anc := ancE }
+            let (gs1, p1, ancE) := AncBand.rebaseFile gs0 p
+            -- ★★ §1b.  FILL THE SURFACE FIELDS, after `AncBand` so the ancilla bands are known:
+            --    the merge's `with anc[…)` is the enclosing alloc, the extract's `T0[0][0]` is the
+            --    open seam, and the syndrome band is ASSIGNED by the same `rounds × checkCount`
+            --    product `File.obExtract` checks.
+            let D : QecDecl := ⟨[fam]⟩
+            let gs := gs1.map (fun g =>
+              { g with body := SurfaceFill.addRegArg (.lit 0) (SurfaceFill.prune (SurfaceFill.fill D [] {} g.body).1) })
+            let p := SurfaceFill.addRegArg (.lit 0) (SurfaceFill.prune (SurfaceFill.fill D [] {} p1).1)
+            -- ★ and DECLARE every merged type the file binds — a merge names a type `codes:` lists.
+            let mts := (gs.flatMap (fun g => SurfaceFill.mergedTypes D g.body)
+                          ++ SurfaceFill.mergedTypes D p).foldl
+                         (fun acc t => if acc.any (fun u => u.1 == t.1) then acc else acc ++ [t]) []
+            let tys : List File.CodeType :=
+              ⟨"Surface", 9, 1, "3", some (Codes.Surface.rotatedSurface 3)⟩
+                :: mts.map (fun t => ⟨t.1, t.2, 1, "3", none⟩)
+            let qregs : List File.RegDecl := [⟨"Surface", FormalRV.QEC.Parametric.IdxExpr.lit width, "Q"⟩]
+            let out := renderFile
+              { base with prog := p, gadgets := gs, anc := ancE, types := tys, regs := qregs }
             IO.FS.writeFile s!"FormalRV/QEC/Exercises/{nm}.qec" out
             let gn := gs.foldl (fun a g => a + QECProg.nodes g.body) 0
             IO.println s!"{nm}: PROGRAM  nodes={QECProg.nodes p}, {gs.length} gadgets(nodes={gn})  {verdictOf out}"

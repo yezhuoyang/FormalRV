@@ -1,0 +1,208 @@
+/-
+  FormalRV.QParamQEC.SurfaceFill
+  ──────────────────────────────
+  **THE §1b SURFACE FIELDS, FILLED — which classical bits, which ancillas, which block.**
+
+  **Owner, 2026-08-24:** *"there exist `extract rounds=3 / decode rounds=3` without specifying the
+  set of classical bits storing the syndrome data.  Also `merge Z[Q[0][0]] X[Q[1][0]] …` is
+  outdated, please use `mergedSurface T = merge … with anc[abase, abase+5)`."*
+
+  `Kernel/Syntax.lean` §1b gave `mergeOp`/`extract`/`decode`/`magic` their surface fields, and the
+  READER fills them from a parsed file.  The LOWERING did not — it emits `none` — so the compiler's
+  output still printed the short forms, which the reader refuses.  This pass fills them.
+
+  ## ★★ NOTHING HERE IS INVENTED — three of the four are RECOVERED, one is ASSIGNED
+
+  | field | where it comes from |
+  |---|---|
+  | the merge's `anc[lo,hi)` | the ENCLOSING `alloc`, a sibling earlier in the same `seq` spine |
+  | the extract's `T0[0][0]` | the seam that is OPEN at that point |
+  | the merged block's `n` | Σ `CSSCode.n` over the operands — the same sum `obMergedN` CHECKS |
+  | the syndrome band `c[lo,hi)` | **ASSIGNED**, by a counter, exactly as `AncBand` assigns ancilla |
+
+  The block NAME (`T0`, `T1`, …) is a binding, and a binding's name is arbitrary by construction.
+
+  ## The width is the reader's own formula, not a second one
+
+  `File.obExtract` refuses unless `hi - lo = rounds × Σ checkCount`.  `cUsed` computes that same
+  product from the same `checkCount`, so the band this pass assigns is the band the reader demands.
+  A second formula here would be a number that agrees by luck.
+
+  ## ⚠ `cUsed` MULTIPLIES over a loop, and `#` BINDERS RUN ONCE
+
+  Identical to `AncBand`, for the identical reason: syndrome bits are single-assignment
+  (`classical-bits-are-single-assignment`), so trip `i` writes bits earlier trips do not share; and
+  `iteProg`/`callProg` build `forRange`s that run AT MOST ONCE, so multiplying by their bound would
+  drag the GUARD into the total and leak a loop variable into a top-level header.
+
+  No `sorry`, no `axiom`.
+-/
+import FormalRV.QParamQEC.AncBand
+import FormalRV.QParamQEC.ResourceModel
+
+namespace FormalRV.QParamQEC.SurfaceFill
+
+open FormalRV.QEC FormalRV.QEC.Parametric FormalRV.QEC.Kernel FormalRV.QParamQEC
+open FormalRV.QParamQEC.AncBand
+
+/-! ## §1. How many syndrome bits a program writes. -/
+
+/-- Checks on the patches a merge touches — `Σ checkCount`, the sum `File.obExtract` computes.
+⚠ A patch whose family cannot be resolved contributes NOTHING and the caller must treat that as a
+refusal, not as zero: a silently short band is a band the reader rejects for the wrong reason. -/
+def mergeChecks (D : QecDecl) (t : LTarget) : Nat :=
+  (t.map (fun f =>
+    match D.families.head? with
+    -- ★ ONE family is the emitter's layout (the naive sequential map), so a patch's code is that
+    --   family's.  A multi-family file needs the patch index grounded, which is why this is stated
+    --   rather than generalised on a guess.
+    | some fam => FormalRV.QParamQEC.checkCount fam.code
+    | none => 0)).foldl (· + ·) 0
+
+/-- Syndrome bits one statement writes. -/
+def cOfStmt (D : QecDecl) (openChecks : Nat) : QECStmt → IdxExpr
+  | .extract r _ => mulN r (.lit openChecks)
+  | _ => .lit 0
+
+/-- One patch's checks — a single-patch read, not a merged block. -/
+def oneChecks (D : QecDecl) : Nat :=
+  match D.families.head? with
+  | some fam => FormalRV.QParamQEC.checkCount fam.code
+  | none => 0
+
+/-- Bits a whole program writes.  ★ Loop-aware exactly as `AncBand.ancUsed` is. -/
+def cUsed (D : QecDecl) (A : Appetite) : Nat → QECProg → IdxExpr
+  | oc, .skip => .lit 0
+  | oc, .stmt s => cOfStmt D oc s
+  | oc, .seq a b => addN (cUsed D A oc a) (cUsed D A oc b)
+  | oc, .forRange v lo hi b =>
+      if v.startsWith "#" then cUsed D A oc b else mulN (subN hi lo) (cUsed D A oc b)
+  | _, .call nm args =>
+      match A.find? (fun g => g.1 == nm) with
+      | none => .lit 0
+      | some (_, formals, use) => subst (formals.zip args) use
+
+/-! ## §2. The fill. -/
+
+/-- What is in scope at a point in the `seq` spine. -/
+structure St where
+  /-- The band the enclosing `alloc` opened. -/
+  anc   : Band := ⟨.lit 0, .lit 0⟩
+  /-- The seam currently open: its type, its binding, and its check count. -/
+  seam  : Option (String × String × Nat) := none
+  /-- Next free syndrome bit. -/
+  cbase : IdxExpr := .lit 0
+  /-- Bands the last `extract` wrote — what `decode` must name. -/
+  lastC : Band := ⟨.lit 0, .lit 0⟩
+  /-- Counter for `T0`, `T1`, … -/
+  n     : Nat := 0
+
+/-- The merged type a `k`-operand merge binds, as the emitter names it in `codes:`. -/
+def mergedTyName (k : Nat) : String := "merged" ++ toString k
+
+/-- A band from a rebased ancilla region (`AncBand` has already made it `.rect 1 lo w`). -/
+def bandOfRegion : RegionE → Band
+  | .rect _ lo w => ⟨lo, addN lo w⟩
+  | .cells cs => ⟨.lit 0, .lit cs.length⟩
+
+/-- **FILL.**  Walks the spine left to right, which is execution order, threading `St`. -/
+def fill (D : QecDecl) (A : Appetite) : St → QECProg → QECProg × St
+  | st, .skip => (.skip, st)
+  | st, .seq a b =>
+      let (a', st1) := fill D A st a
+      let (b', st2) := fill D A st1 b
+      (.seq a' b', st2)
+  | st, .forRange v lo hi b =>
+      -- ★ Trip `v` starts `(v - lo)` bodies in — the same shape `AncBand.rebase` uses, and `#`
+      --   binders run once so they do not advance.
+      let base := if v.startsWith "#" then st.cbase
+                  else addN st.cbase (mulN (subN (.var v) lo) (cUsed D A 0 b))
+      let (b', st') := fill D A { st with cbase := base } b
+      (.forRange v lo hi b', { st' with cbase := st.cbase })
+  | st, .call nm args => (.call nm args, st)
+  | st, .stmt s =>
+      match s with
+      | .alloc r => (.stmt (.alloc r), { st with anc := bandOfRegion r })
+      | .mergeOp t none =>
+          let k := t.length
+          let ck := mergeChecks D t
+          let nm := "T" ++ toString st.n
+          let ty := mergedTyName k
+          let dataN := (t.map (fun _ =>
+                         match D.families.head? with
+                         | some fam => fam.code.n
+                         | none => 0)).foldl (· + ·) 0
+          (.stmt (.mergeOp t (some ⟨ty, nm, dataN, 1, st.anc⟩)),
+           { st with seam := some (ty, nm, ck), n := st.n + 1 })
+      -- ★ INSIDE A SEAM: the address is the block the merge bound.
+      | .extract r none =>
+          match st.seam with
+          | none => (.stmt (.extract r none), st)
+          | some (_, nm, ck) =>
+              let hi := addN st.cbase (mulN r (.lit ck))
+              let b : Band := ⟨st.cbase, hi⟩
+              (.stmt (.extract r (some ⟨⟨nm, .lit 0, .lit 0⟩, b⟩)),
+               { st with cbase := hi, lastC := b })
+      -- ★★ A SINGLE-PATCH READ arrives already ADDRESSED (`Lower.readBlock`) with a placeholder
+      --    band, because only a whole-program walk knows which bits are still free.  Its check
+      --    count is ONE patch's, not a merged block's.
+      | .extract r (some site) =>
+          let ck := match D.families.head? with
+                    | some fam => FormalRV.QParamQEC.checkCount fam.code
+                    | none => 0
+          let hi := addN st.cbase (mulN r (.lit ck))
+          let b : Band := ⟨st.cbase, hi⟩
+          (.stmt (.extract r (some ⟨site.blk, b⟩)), { st with cbase := hi, lastC := b })
+      | .decode r none => (.stmt (.decode r (some st.lastC)), st)
+      | .magic k c none => (.stmt (.magic k c (some st.anc)), st)
+      | .split => (.stmt .split, { st with seam := none })
+      | _ => (.stmt s, st)
+
+/-- **PRUNE A LOOP OVER NOTHING.**
+
+⚠ The lowering erases frame updates to `.skip`, so a `.qppm` loop whose body was entirely frames
+becomes `forRange v lo hi .skip` — a loop that does nothing, which is a real program and NOT
+writable: the surface has no empty block, and `for … :` with no body is a line the reader refuses
+(`a scope holding nothing`).  Collapsing it is EXACT, not an approximation — zero repetitions of
+nothing is nothing — and it is done here rather than in `Lower` so the drop ledger still sees the
+frames it erased. -/
+def prune : QECProg → QECProg
+  | .skip => .skip
+  | .stmt s => .stmt s
+  | .seq a b =>
+      match prune a, prune b with
+      | .skip, y => y
+      | x, .skip => x
+      | x, y => .seq x y
+  | .forRange v lo hi b =>
+      match prune b with
+      | .skip => .skip
+      | b' => .forRange v lo hi b'
+  | .call nm args => .call nm args
+
+/-- **APPEND THE REGISTER BASE TO EVERY CALL.**
+
+The reader's convention: a `Type[N] R` in a callee's signature becomes a synthesised index formal
+`Rbase`, and the call site supplies its value.  A call the LOWERING built has only index arguments,
+so it must be brought to the same shape or the printer and the reader disagree about arity.
+⚠ `.lit 0` is the emitter's layout, not a guess: its single register starts at patch 0. -/
+def addRegArg (base : IdxExpr) : QECProg → QECProg
+  | .skip => .skip
+  | .stmt s => .stmt s
+  | .seq a b => .seq (addRegArg base a) (addRegArg base b)
+  | .forRange v lo hi b => .forRange v lo hi (addRegArg base b)
+  | .call nm args => .call nm (args ++ [base])
+
+/-- The distinct merged types a program binds — what the emitter must put in `codes:`. -/
+def mergedTypes (D : QecDecl) : QECProg → List (String × Nat)
+  | .skip => []
+  | .stmt (.mergeOp t _) =>
+      let k := t.length
+      [(mergedTyName k,
+        (t.map (fun _ => match D.families.head? with | some f => f.code.n | none => 0)).foldl (· + ·) 0)]
+  | .stmt _ => []
+  | .seq a b => mergedTypes D a ++ mergedTypes D b
+  | .forRange _ _ _ b => mergedTypes D b
+  | .call _ _ => []
+
+end FormalRV.QParamQEC.SurfaceFill

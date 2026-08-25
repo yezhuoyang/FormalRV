@@ -573,10 +573,16 @@ def measBlock (C : LowerCtx) (t : LTarget) (k : Nat) (sel : Option IdxExpr) : QE
       ++ (if C.emitCorridor then [QECProg.stmt .release] else [])
       ++ [ QECProg.stmt .free ] )
 
-/-- **A SINGLE-PATCH DESTRUCTIVE READ.**  §E: no merge, no ancilla, no corridor — and no address
-and no axis either, because `QECStmt.extract` holds only `rounds`. -/
-def readBlock (C : LowerCtx) : QECProg :=
-  mkSeq (QECProg.stmt (.extract (.lit C.d))) (QECProg.stmt (.decode (.lit C.d)))
+/-- **A SINGLE-PATCH DESTRUCTIVE READ.**  §E: no merge, no ancilla, no corridor.
+
+★ THE ADDRESS IS CARRIED NOW.  `QECStmt.extract` used to hold only `rounds`, so this arm dropped
+the one thing it knew — WHICH patch is being read — and the emitted `extract rounds=3` was a line
+the surface cannot express.  §1b gave the node an `ExtractSite`; the band is left at `0` for
+`SurfaceFill` to assign, because only a whole-program walk knows what came before. -/
+def readBlock (C : LowerCtx) (f : LFactor) : QECProg :=
+  mkSeq (QECProg.stmt (.extract (.lit C.d)
+           (some ⟨⟨C.qBand.family, f.patch, f.logical⟩, ⟨.lit 0, .lit 0⟩⟩)))
+        (QECProg.stmt (.decode (.lit C.d)))
 
 /-- Lower a Pauli-product measurement.  Shared by `measP` and by §F case 1, which differ only in
 whether a selector is present. -/
@@ -591,10 +597,10 @@ def lowerMeasP (C : LowerCtx) (P : List PFactorS) (dst : CSite) (sel : Option Id
 the .qec emitter's habit of defaulting an empty product to `Q[0][0]` is a fabricated address"
   | [f] =>
       -- §E: one factor is not a merge.  `canMerge` (ResourceKernel.lean:263) needs 2 ≤ ps.length.
-      let _ ← ofFactor C f
+      let lf ← ofFactor C f
       match sel with
       | none =>
-          return (readBlock C, { Drops.zero with axisErased := 1, outcomeSlot := 1 })
+          return (readBlock C lf, { Drops.zero with axisErased := 1, outcomeSlot := 1 })
       -- ⚠ NOT REACHABLE FROM `lowerIn`: its `.cond` arm gates case 1 on `2 ≤ P.length` and sends a
       --   guarded one-factor read to the conservative case 3 instead.  Kept because `lowerMeasP` is
       --   callable directly, and a selector on a non-merge must not quietly become a merge.
@@ -739,9 +745,11 @@ that costs NOTHING.  A .qec file has a declaration section, so it can know bette
   -- A single-wire Z measurement (`Circ.measure`'s image).  One patch: §E's read block.
   | .meas q dst => do
       let e ← ofGExpr q
-      let _ ← C.qBand.resolve "q" e
+      let a ← C.qBand.resolve "q" e
       let _ ← ofGExpr dst
-      return (readBlock C, { Drops.zero with axisErased := 1, outcomeSlot := 1 }, n)
+      -- ★ The resolved address is CARRIED into the read block now rather than discarded.
+      return (readBlock C ⟨a.1, a.2, PKind.z⟩,
+              { Drops.zero with axisErased := 1, outcomeSlot := 1 }, n)
   -- ── resource ───────────────────────────────────────────────────────────────────────────────
   | .prepMagic sp dst => do
       -- Translated so a bad index is still an error; then discarded — `magic` names no site (§H).
