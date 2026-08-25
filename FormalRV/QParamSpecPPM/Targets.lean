@@ -127,11 +127,11 @@ obligation does not mention. -/
 
 /-- `nparH`'s `requires 0 < n ∧ base + n ≤ dim` is satisfiable: `n = 1`, `base = 0`, `dim = 4`. -/
 theorem nparH_is_satisfiable : ppmSpecSat_nonvacuous nparH nparH_defs 64 := by
-  refine ⟨4, [("n", ((1 : ℕ) : ℂ)), ("base", ((0 : ℕ) : ℂ))], ?_, ?_⟩
+  refine ⟨4, [("n", 1), ("base", 0)], ?_, ?_⟩
   · have hn : Ctx.lookupVar
         { vars := [("dim", ((4:ℕ):ℂ)), ("n", ((1:ℕ):ℂ)), ("base", ((0:ℕ):ℂ))] } "n"
         = ((1:ℕ):ℂ) := rfl
-    simp only [SProp'.holds, CmpOp.rel, SExpr.evalF, hn, toI_natCast]
+    simp only [Obligation.ctxOfEnv, List.map, SProp'.holds, CmpOp.rel, SExpr.evalF, hn, toI_natCast]
     norm_num
   · have hb : Ctx.lookupVar
         { vars := [("dim", ((4:ℕ):ℂ)), ("n", ((1:ℕ):ℂ)), ("base", ((0:ℕ):ℂ))] } "base"
@@ -142,7 +142,7 @@ theorem nparH_is_satisfiable : ppmSpecSat_nonvacuous nparH nparH_defs 64 := by
     have hd : Ctx.lookupVar
         { vars := [("dim", ((4:ℕ):ℂ)), ("n", ((1:ℕ):ℂ)), ("base", ((0:ℕ):ℂ))] } "dim"
         = ((4:ℕ):ℂ) := rfl
-    simp only [SProp'.holds, CmpOp.rel, SExpr.evalF, hb, hn, hd]
+    simp only [Obligation.ctxOfEnv, List.map, SProp'.holds, CmpOp.rel, SExpr.evalF, hb, hn, hd]
     norm_num [toI]
 
 /-- `hLayerCollapsed`'s `requires 0 < n ∧ base < dim`, satisfiable at the same point.
@@ -154,13 +154,13 @@ which is the whole reason `specTriple` was changed to apply the prefix too: read
 its `v = 0` instance. -/
 theorem hLayerCollapsed_is_satisfiable :
     ppmSpecSat_nonvacuous hLayerCollapsed hLayerCollapsed_defs 64 := by
-  refine ⟨4, [("n", ((1 : ℕ) : ℂ)), ("base", ((0 : ℕ) : ℂ))], ?_⟩
+  refine ⟨4, [("n", 1), ("base", 0)], ?_⟩
   intro j _hj
   refine ⟨?_, ?_⟩
   · have hn : Ctx.lookupVar
         (Ctx.withVar { vars := [("dim", ((4:ℕ):ℂ)), ("n", ((1:ℕ):ℂ)), ("base", ((0:ℕ):ℂ))] }
           "v" (j : ℂ)) "n" = ((1:ℕ):ℂ) := rfl
-    simp only [SProp'.holds, CmpOp.rel, SExpr.evalF, hn, toI_natCast]
+    simp only [Obligation.ctxOfEnv, List.map, SProp'.holds, CmpOp.rel, SExpr.evalF, hn, toI_natCast]
     norm_num
   · have hb : Ctx.lookupVar
         (Ctx.withVar { vars := [("dim", ((4:ℕ):ℂ)), ("n", ((1:ℕ):ℂ)), ("base", ((0:ℕ):ℂ))] }
@@ -168,7 +168,7 @@ theorem hLayerCollapsed_is_satisfiable :
     have hd : Ctx.lookupVar
         (Ctx.withVar { vars := [("dim", ((4:ℕ):ℂ)), ("n", ((1:ℕ):ℂ)), ("base", ((0:ℕ):ℂ))] }
           "v" (j : ℂ)) "dim" = ((4:ℕ):ℂ) := rfl
-    simp only [SProp'.holds, CmpOp.rel, SExpr.evalF, hb, hd, toI_natCast]
+    simp only [Obligation.ctxOfEnv, List.map, SProp'.holds, CmpOp.rel, SExpr.evalF, hb, hd, toI_natCast]
     norm_num
 
 /-- `mz`'s `requires q0 < dim ∧ 0 < phaseDen ∧ cb + 1 ≤ dim ∧ q0 + 1 ≤ cb`, at
@@ -179,7 +179,7 @@ theorem hLayerCollapsed_is_satisfiable :
 satisfying a different, weaker spec — which is the shape of the four measuring blocks that are
 false as written elsewhere in this corpus. -/
 theorem mz_is_satisfiable : ppmSpecSat_nonvacuous mz mz_defs 64 := by
-  refine ⟨4, [("q0", ((0 : ℕ) : ℂ)), ("cb", ((1 : ℕ) : ℂ)), ("phaseDen", ((2 : ℕ) : ℂ))],
+  refine ⟨4, [("q0", 0), ("cb", 1), ("phaseDen", 2)],
     ?_, ?_, ?_, ?_⟩ <;>
   · have hq : Ctx.lookupVar
         { vars := [("dim", ((4:ℕ):ℂ)), ("q0", ((0:ℕ):ℂ)), ("cb", ((1:ℕ):ℂ)),
@@ -193,7 +193,7 @@ theorem mz_is_satisfiable : ppmSpecSat_nonvacuous mz mz_defs 64 := by
     have hd : Ctx.lookupVar
         { vars := [("dim", ((4:ℕ):ℂ)), ("q0", ((0:ℕ):ℂ)), ("cb", ((1:ℕ):ℂ)),
                    ("phaseDen", ((2:ℕ):ℂ))] } "dim" = ((4:ℕ):ℂ) := rfl
-    simp only [SProp'.holds, CmpOp.rel, SExpr.evalF, hq, hc, hp, hd, toI_natCast]
+    simp only [Obligation.ctxOfEnv, List.map, SProp'.holds, CmpOp.rel, SExpr.evalF, hq, hc, hp, hd, toI_natCast]
     norm_num [toI]
 
 end FormalRV.QParamSpecPPM.Targets

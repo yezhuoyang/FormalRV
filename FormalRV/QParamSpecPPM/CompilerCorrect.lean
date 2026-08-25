@@ -198,16 +198,19 @@ theorem ppmSpecSat_of_channel_eq
           ppmDenote genv ifuel aenv dim ancBase mBase measAnc env p = some Cp
           ∧ src.toBaseCom aenv dim env 0 = some Cs
           ∧ ∀ ρ, c_eval Cp ρ = c_eval Cs ρ)
-    (hSrc : ∀ (dim : Nat) (e : List (String × ℂ)),
-        b.pre de fuel { vars := ("dim", ((dim : ℕ) : ℂ)) :: e } →
-          ∀ (env : VarEnv), ∀ Cs : BaseCom dim,
+    -- ⚠ THE SOURCE TRIPLE AT **THE SAME PARAMETER POINT THE CIRCUIT IS BUILT AT**.  Before the
+    --   weld this read a FREE `e`, which made the conclusion unprovable for any parametric program
+    --   — see `Obligation.ctxOfEnv`.
+    (hSrc : ∀ (dim : Nat) (env : VarEnv),
+        b.pre de fuel (ctxOfEnv dim env) →
+          ∀ Cs : BaseCom dim,
             src.toBaseCom aenv dim env 0 = some Cs →
-            specTriple b de fuel { vars := ("dim", ((dim : ℕ) : ℂ)) :: e } dim Cs) :
+            specTriple b de fuel (ctxOfEnv dim env) dim Cs) :
     ppmSpecSat b de fuel genv ifuel aenv ancBase mBase measAnc p := by
-  intro dim e hpre env
+  intro dim env hpre
   obtain ⟨Cp, Cs, hp, hs, heq⟩ := hLower dim env
   refine ⟨Cp, hp, ?_⟩
-  have := hSrc dim e hpre env Cs hs
+  have := hSrc dim env hpre Cs hs
   -- ⚠ `specTriple` is stated over `c_eval C`, so equal channels give the same triple.
   -- ⚠ `specTriple` mentions `C` ONLY through `c_eval C`, so equal channels give the same Prop.
   --   `funext` turns the pointwise hypothesis into the function equality `simp` can rewrite with,
@@ -333,16 +336,19 @@ theorem ppmSpecSat_of_resourceLocal
     -- (3) the block's `ensures` names a BAND (see the ⚠⚠ above)
     (hW : ∀ post, b.ensures = some post → (Assertion.asWriter post).isSome)
     -- (4) THE SOURCE TRIPLE — assumed, per the framing
-    (hSrc : ∀ (dim : Nat) (e : List (String × ℂ)),
-        b.pre de fuel { vars := ("dim", ((dim : ℕ) : ℂ)) :: e } →
-          ∀ (env : VarEnv), ∀ Cs : BaseCom dim,
+    -- ⚠ THE SOURCE TRIPLE AT **THE SAME PARAMETER POINT THE CIRCUIT IS BUILT AT**.  Before the
+    --   weld this read a FREE `e`, which made the conclusion unprovable for any parametric program
+    --   — see `Obligation.ctxOfEnv`.
+    (hSrc : ∀ (dim : Nat) (env : VarEnv),
+        b.pre de fuel (ctxOfEnv dim env) →
+          ∀ Cs : BaseCom dim,
             src.toBaseCom aenv dim env 0 = some Cs →
-            specTriple b de fuel { vars := ("dim", ((dim : ℕ) : ℂ)) :: e } dim Cs) :
+            specTriple b de fuel (ctxOfEnv dim env) dim Cs) :
     ppmSpecSat b de fuel genv ifuel aenv ancBase mBase measAnc p := by
-  intro dim e hpre env
+  intro dim env hpre
   obtain ⟨Cp, Cs, hp, hs, heq⟩ := hLower dim env
   refine ⟨Cp, hp, ?_⟩
-  have hsrc := hSrc dim e hpre env Cs hs
+  have hsrc := hSrc dim env hpre Cs hs
   -- ★ THE BLOCK'S `∀` PREFIX IS CARRIED, NOT UNFOLDED.  `underBinders_mp1` is pointwise
   --   implication under the prefix, which is all that is needed and is already proved.
   unfold specTriple at hsrc ⊢

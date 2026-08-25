@@ -331,7 +331,7 @@ theorem pauli_qppm_spec_holds (de : DefEnv) (fuel : Nat) (genv : PPMGadgetEnv) (
       pauliQppm.prog := by
   refine CompilerCorrect.ppmSpecSat_of_resourceLocal (src := pauliProgC) (fun _ => id)
     (fun dim env => ?_) (fun dim c w => CompilerCorrect.resourceLocal_id _) (fun post hE => ?_)
-    (fun dim e hpre env Cs hs => ?_)
+    (fun dim env hpre Cs hs => ?_)
   · -- (1) both sides lower, and the channels agree — §3, with inlining shown to be the identity
     obtain ⟨Cp, Cs, hp, hs, hEq⟩ := pauli_channels_agree (dim := dim) aenv env 0
     refine ⟨Cp, Cs, ?_, hs, hEq⟩
@@ -343,7 +343,7 @@ theorem pauli_qppm_spec_holds (de : DefEnv) (fuel : Nat) (genv : PPMGadgetEnv) (
     cases hE
     rfl
   · -- (4) THE SOURCE TRIPLE — proved, not assumed
-    have h0 : 0 < dim := pauli_pre_gives_dim_pos de fuel dim e hpre
+    have h0 : 0 < dim := pauli_pre_gives_dim_pos de fuel dim _ hpre
     have hCs : Cs = Com.embedU (BaseUCom.X 0) := by
       rw [← pauli_shapes.1] at hs
       exact (Option.some.inj hs).symm
@@ -372,7 +372,7 @@ theorem seq_qppm_spec_holds (de : DefEnv) (fuel : Nat) (genv : PPMGadgetEnv) (if
       seqQppm.prog := by
   refine CompilerCorrect.ppmSpecSat_of_resourceLocal (src := seqProgC) (fun _ => id)
     (fun dim env => ?_) (fun dim c w => CompilerCorrect.resourceLocal_id _) (fun post hE => ?_)
-    (fun dim e hpre env Cs hs => ?_)
+    (fun dim env hpre Cs hs => ?_)
   · obtain ⟨Cp, Cs, hp, hs, hEq⟩ := seq_channels_agree (dim := dim) aenv env 0
     refine ⟨Cp, Cs, ?_, hs, hEq⟩
     show (toCircFreshInlined genv ifuel (.lit 0) (.lit 0) (.lit 0) seqQppm.prog).bind _ = _
@@ -381,7 +381,7 @@ theorem seq_qppm_spec_holds (de : DefEnv) (fuel : Nat) (genv : PPMGadgetEnv) (if
   · rw [seq_ensures] at hE
     cases hE
     rfl
-  · have h1 : 1 < dim := seq_pre_gives_dim_gt_one de fuel dim e hpre
+  · have h1 : 1 < dim := seq_pre_gives_dim_gt_one de fuel dim _ hpre
     have hCs : Cs = Com.useq (Com.embedU (BaseUCom.X 0)) (Com.embedU (BaseUCom.X 1)) := by
       rw [seq_shapes.1] at hs
       exact (Option.some.inj hs).symm

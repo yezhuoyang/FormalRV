@@ -84,6 +84,29 @@ noncomputable def ppmDenote (genv : PPMGadgetEnv) (ifuel : Nat) (aenv : ArrEnv) 
 
 /-! ## §2 ★★★★ THE OBLIGATION -/
 
+/-- ★★★★★ **THE PARAMETER POINT — ONE, DERIVED FROM THE CIRCUIT'S OWN ENVIRONMENT.**
+
+⚠⚠⚠ **THIS FIXES A DEFECT THAT MADE `ppmSpecSat` UNPROVABLE FOR EVERY PARAMETRIC PROGRAM.**  The
+previous shape quantified the two environments INDEPENDENTLY:
+
+    ∀ dim (e : List (String × ℂ)), b.pre … {vars := ("dim",dim) :: e} →
+      ∀ (env : VarEnv), ∃ C, ppmDenote … env p = some C ∧ specTriple b … {vars := … e} dim C
+
+`env` (ℕ-valued) builds the CIRCUIT; `e` (ℂ-valued) reads the SPEC; nothing tied them.  So the
+obligation demanded the triple even when `env` says `n = 5` and `e` says `n = 3` — at which point
+the loop's trip count and the band's width disagree and the triple is FALSE.
+
+★★ IT WAS INVISIBLE ON THE ONLY UNITS THAT HAD BEEN CLOSED.  `90_Pauli`'s program is
+`frame X q[0]` and `91_PauliSeq`'s is `frame X q[0]; frame X q[1]` — LITERAL wires, so `ppmDenote`
+does not depend on `env` at all and the free quantifier was harmless.  Every one of the twelve real
+`PPM/Examples` artifacts IS parametric, so all of them were unprovable and nothing said so.
+
+⇒ the spec now reads the SAME point the circuit is built at.  ⚠ A name the spec mentions and the
+environment does not still evaluates to `0`, exactly as before — this weld fixes the AGREEMENT of
+the two environments, not the totality of either. -/
+def ctxOfEnv (dim : Nat) (env : VarEnv) : Ctx :=
+  { vars := ("dim", ((dim : ℕ) : ℂ)) :: env.map (fun p => (p.1, ((p.2 : ℕ) : ℂ))) }
+
 /-- ★★★★ **PPM PROGRAM ⊨ SPEC.**
 
 Read: at every `dim` and every environment the parsed `requires` admits, the PPM program LOWERS,
@@ -104,12 +127,11 @@ be reported as proved without it. -/
 noncomputable def ppmSpecSat (b : SpecBlock) (de : DefEnv) (fuel : Nat)
     (genv : PPMGadgetEnv) (ifuel : Nat) (aenv : ArrEnv)
     (ancBase mBase measAnc : GExpr) (p : PPMSymN) : Prop :=
-  ∀ (dim : Nat) (e : List (String × ℂ)),
-    b.pre de fuel { vars := ("dim", ((dim : ℕ) : ℂ)) :: e } →
-      ∀ (env : VarEnv),
-        ∃ C : BaseCom dim,
-          ppmDenote genv ifuel aenv dim ancBase mBase measAnc env p = some C
-          ∧ specTriple b de fuel { vars := ("dim", ((dim : ℕ) : ℂ)) :: e } dim C
+  ∀ (dim : Nat) (env : VarEnv),
+    b.pre de fuel (ctxOfEnv dim env) →
+      ∃ C : BaseCom dim,
+        ppmDenote genv ifuel aenv dim ancBase mBase measAnc env p = some C
+        ∧ specTriple b de fuel (ctxOfEnv dim env) dim C
 
 /-- ★★ **THE COMPANION THAT KEEPS `ppmSpecSat` FROM BEING FREE.**
 
@@ -118,9 +140,11 @@ a `∀ k` cell hypothesis that no `k` satisfied, and a `requires` whose bound na
 read as `0 = 0`.  A unit is only proved when BOTH this and `ppmSpecSat` are.
 
 Read: there is at least one `dim` and one environment the precondition admits. -/
+-- ⚠ AT `ctxOfEnv` TOO, for the same reason `ppmSpecSat` is: a witness at some FREE `e` would not
+--   show the obligation is inhabited, because the obligation only ever visits points a real
+--   environment produces.
 def ppmSpecSat_nonvacuous (b : SpecBlock) (de : DefEnv) (fuel : Nat) : Prop :=
-  ∃ (dim : Nat) (e : List (String × ℂ)),
-    b.pre de fuel { vars := ("dim", ((dim : ℕ) : ℂ)) :: e }
+  ∃ (dim : Nat) (env : VarEnv), b.pre de fuel (ctxOfEnv dim env)
 
 /-! ## §3 THE TRANSPORT, STATED
 
@@ -153,14 +177,14 @@ theorem ppmSpecSat_of_denote_eq
         ppmDenote genv ifuel aenv dim ancBase mBase measAnc env p
           = src.toBaseCom aenv dim env 0)
     -- and the SOURCE circuit satisfies the block
-    (hSrc : ∀ (dim : Nat) (e : List (String × ℂ)),
-        b.pre de fuel { vars := ("dim", ((dim : ℕ) : ℂ)) :: e } →
-          ∀ (env : VarEnv), ∃ C : BaseCom dim,
+    (hSrc : ∀ (dim : Nat) (env : VarEnv),
+        b.pre de fuel (ctxOfEnv dim env) →
+          ∃ C : BaseCom dim,
             src.toBaseCom aenv dim env 0 = some C
-            ∧ specTriple b de fuel { vars := ("dim", ((dim : ℕ) : ℂ)) :: e } dim C) :
+            ∧ specTriple b de fuel (ctxOfEnv dim env) dim C) :
     ppmSpecSat b de fuel genv ifuel aenv ancBase mBase measAnc p := by
-  intro dim e hpre env
-  obtain ⟨C, hC, hspec⟩ := hSrc dim e hpre env
+  intro dim env hpre
+  obtain ⟨C, hC, hspec⟩ := hSrc dim env hpre
   exact ⟨C, by rw [hAgree dim env]; exact hC, hspec⟩
 
 /-! ## §4 ⚠ THE ANTI-VACUITY CONTROLS
@@ -174,12 +198,12 @@ keeps `ppmRot`'s 13 corpus sites from silently counting as proved. -/
 theorem ppmSpecSat_false_of_denote_none
     {b : SpecBlock} {de : DefEnv} {fuel : Nat} {genv : PPMGadgetEnv} {ifuel : Nat}
     {aenv : ArrEnv} {ancBase mBase measAnc : GExpr} {p : PPMSymN}
-    (dim : Nat) (e : List (String × ℂ)) (env : VarEnv)
-    (hpre : b.pre de fuel { vars := ("dim", ((dim : ℕ) : ℂ)) :: e })
+    (dim : Nat) (env : VarEnv)
+    (hpre : b.pre de fuel (ctxOfEnv dim env))
     (hnone : ppmDenote genv ifuel aenv dim ancBase mBase measAnc env p = none) :
     ¬ ppmSpecSat b de fuel genv ifuel aenv ancBase mBase measAnc p := by
   intro h
-  obtain ⟨_, hC, _⟩ := h dim e hpre env
+  obtain ⟨_, hC, _⟩ := h dim env hpre
   rw [hnone] at hC
   simp at hC
 

@@ -62,7 +62,16 @@ def emit (nm : String) : IO Unit := do
     return
   match Exercise.Parser.parseFile src with
   | .error e => IO.println s!"{nm}: .prog REFUSED — {e.take 90}"
-  | .ok pf =>
+  | .ok pf0 =>
+    -- ★★★★ **§9.6 SURFACE → PHYSICAL.**  `parseChecked` — the ONLY documented door into this tree —
+    --   is `parseFile` PLUS `resolveRecArgs`.  Skipping it compiles a DIFFERENT circuit than
+    --   `prog_def` binds for every program whose top-level call passes a RECORD BASE:
+    --     30_MeasAdder  `gidneyAddMeasured` arg `cb`:  0  should be  3*n
+    --     40_Lookup     `unaryQROMCoh`      arg `cb`:  0  should be  ctlW + 1
+    --   ⚠ NOT `parseChecked` itself: that also runs `checkFile`, whose refusals would newly gate
+    --     emission for unrelated reasons.  ⚠ `resolveRecArgs` is NOT idempotent — exactly one
+    --     application per pipeline, and this is it.
+    let pf := Exercise.Parser.resolveRecArgs pf0
     -- every gadget body, lowered LOCALLY; nothing inlined
     -- ★★ `compileGates` IS THE "TO PPM" STEP.  `toPPMSymN` keeps the structure and lowers the
     --   leaves to `gate`/`rot`; a `gate CX q[a], q[b]` is still an UNCOMPILED GATE sitting in a PPM
@@ -155,8 +164,14 @@ def emit (nm : String) : IO Unit := do
           else inherited ++ ["  ensures    unspecified" ++ bnd]
       -- the source `.prog`'s own spec blocks, by unit, kept as text
       let srcSpecs := specBlocksOf src
+      -- ★★★★ THE `amps` LINE AND THE `define` TABLE, CARRIED INTO THE ARTIFACT.
+      -- ⚠⚠ WITHOUT THEM EVERY SPEC CITING A DECLARED NAME DENOTES THE ZERO VECTOR, silently:
+      --   `SExpr.evalF`'s `.app` arm is `| none => 0`.  `SpecParse.blockOf` now REFUSES such a
+      --   block, so the omission is a hard error rather than a vacuous "proof".
+      let (ampsL, defsL) := headerTablesOf src
       let file : QppmFile :=
         { params := pf.params, qubits := pf.qubits, cwidth := pf.records,
+          amps := ampsL, defines := defsL,
           gadgets := gs, prog := prog, resource? := some resource,
           specs :=
             -- ★ one block per GADGET, then the program's
@@ -247,14 +262,29 @@ def selfTest : IO Bool := do
 and the pass clears all four: {v2}"
   pure (ok && sees && clears)
 
-def main : IO Unit := do
+/-- ★ TARGETED RE-EMISSION.  `… --run scripts/EmitQppmExamples.lean 92_PauliLoop` emits ONE
+artifact; with no argument it emits all of them.
+
+⚠⚠ NOT A CONVENIENCE.  A whole-corpus run compiles from whatever every `.prog` happens to contain
+AT THAT MOMENT, so on a tree where other sessions edit `.prog` files it silently bakes somebody
+else's half-finished state into an artifact — and no gate can see it, because the checker compares
+the artifact to the CURRENT source, which by then agrees.  Target the file you actually changed. -/
+def main (args : List String) : IO Unit := do
   unless ← selfTest do
     IO.println "⚠ detector self-test FAILED — refusing to emit"
     return
   -- ★★ EVERY `.prog` IN THE TREE, not the six this script was originally handed.  A hand-written
   --   list cannot answer "do all the Examples compile?" -- the ones it omits are the ones that fail.
-  for nm in [ "01_primer", "10_DJ", "20_Grover", "30_MeasAdder", "40_Lookup", "50_Shor"
-            , "60_GE2021", "70_Gidney2025"
-            , "cuccaro", "gidney", "modmult"
-            , "ex_DJ", "ex_Grover", "ex_Lookup", "ex_MeasAdder", "ex_Shor" ] do
-    emit nm
+  let allUnits : List String :=
+    [ "01_primer", "10_DJ", "20_Grover", "30_MeasAdder", "40_Lookup", "50_Shor"
+    , "60_GE2021", "70_Gidney2025", "80_CainXu2026"
+    , "cuccaro", "gidney", "modmult"
+    , "ex_DJ", "ex_Grover", "ex_Lookup", "ex_MeasAdder", "ex_Shor"
+    -- ★ the small Pauli-only ladder
+    , "90_Pauli", "91_PauliSeq", "92_PauliLoop", "93_PauliCond", "94_PauliCall" ]
+  let targets := if args.isEmpty then allUnits else args
+  -- ⚠ an unknown name is REFUSED rather than silently emitting nothing — a no-op run that prints
+  --   success is how this corpus went stale twice before.
+  match targets.find? (fun a => !allUnits.contains a) with
+  | some bad => IO.println s!"⚠ UNKNOWN UNIT `{bad}` — refusing to emit.  Known: {allUnits}"
+  | none => for nm in targets do emit nm
