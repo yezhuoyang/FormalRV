@@ -914,9 +914,22 @@ therefore cannot serve as the PREcondition of the second triple — `h2` is a st
 specific input density matrix, and a writer does not determine one.  Requiring `B1.ensures` to be a
 ket is what makes the chain sound, and it is a real restriction on which gadget specs compose.
 
+⚠⚠⚠ **AND `hket` IS NO LONGER ENOUGH — THIS RULE USED TO BE STATED WITHOUT `hblind` AND IS
+UNPROVABLE THAT WAY.**  When `specTriple`'s `| none =>` arm was a full `dim`-wide density equality,
+`h1` PINNED the middle state outright and the chain closed by rewriting with it.  The arm is now
+`satisfiesKetStab` — correct, because the old arm was false of every measuring block — so `h1`
+pins the middle state ONLY UP TO the wires the middle assertion never names.  **`h1` itself
+weakened**, and no congruence recovers what a hypothesis no longer says: at a `C₂` that READS a
+forgotten wire the old rule is not merely unprovable but FALSE.
+
+★ So the rule gains an honest hypothesis about `C₂`: it cannot see what the middle assertion
+forgets.  That is `hblind`, and `seqFull` below discharges it for free exactly when the middle
+assertion names every wire — which is precisely what the old rule silently assumed.  The flip
+therefore costs this rule exactly one hypothesis, and makes a hidden assumption visible.
+
 ★ NOTHING HERE IS LANE-SPECIFIC: `C₁`, `C₂`, the blocks, the environment and the context are all
 arbitrary. The lane supplies the two gadget triples and the three block equations, never a rule. -/
-theorem SpecTriple.seq {B1 B2 B : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx}
+theorem SpecTriple.seqBlind {B1 B2 B : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx}
     {dim : Nat} {C1 C2 : BaseCom dim}
     (hbnd1 : B.binders = B1.binders)
     (hbnd2 : B2.binders = B1.binders)
@@ -924,6 +937,10 @@ theorem SpecTriple.seq {B1 B2 B : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx
     (hE   : B.ensures = B2.ensures)
     (hmid : B1.ensures = B2.assumes)
     (hket : ∀ m, B1.ensures = some m → Assertion.asWriter m = none)
+    -- ★ `C₂` re-prepares (or simply ignores) every wire the middle assertion does not name.
+    (hblind : ∀ m, B1.ensures = some m → ∀ (c' : Ctx) (σ : DensityMat dim),
+        c_eval C2 σ
+          = c_eval C2 (forgetRest dim (restWires dim (Ket.wires de fuel c' m.ket)) σ))
     (h1 : specTriple B1 de fuel c dim C1)
     (h2 : specTriple B2 de fuel c dim C2) :
     specTriple B de fuel c dim (Com.useq C1 C2) := by
@@ -941,7 +958,7 @@ theorem SpecTriple.seq {B1 B2 B : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx
     cases hb1e : B1.ensures with
     | none => simp only [hb1a, hb1e] at h1
     | some mid =>
-      -- the middle assertion is a KET, so `h1` is a STATE EQUALITY
+      -- the middle assertion is a KET, so `h1` is a `forgetRest` equation
       have hw : Assertion.asWriter mid = none := hket mid hb1e
       simp only [hb1a, hb1e, hw] at h1
       have hb2a : B2.assumes = some mid := by rw [← hmid]; exact hb1e
@@ -950,13 +967,65 @@ theorem SpecTriple.seq {B1 B2 B : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx
       | some post =>
         simp only [hb2a, hb2e] at h2
         simp only [hb1a, hb2e]
-        -- `c_eval (useq C1 C2) ρ` IS `c_eval C2 (c_eval C1 ρ)` — definitional, so `rfl` pins it,
-        -- and `h1` then rewrites the inner application to the middle state.
-        have hseq : ∀ ρ : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ,
-            c_eval (Com.useq C1 C2) ρ = c_eval C2 (c_eval C1 ρ) := fun _ => rfl
+        -- ★★ THE WHOLE REPAIR.  `h1` equates the two states only AFTER `forgetRest`; `hblind` says
+        --    `C₂` cannot tell those two states apart, which is exactly what turns `h1` back into an
+        --    equation between the states `C₂` is actually applied to.
+        have hkey : c_eval C2 (c_eval C1
+              (Assertion.toVec de fuel c dim pre * (Assertion.toVec de fuel c dim pre)ᴴ))
+            = c_eval C2 (Assertion.toVec de fuel c dim mid
+                * (Assertion.toVec de fuel c dim mid)ᴴ) := by
+          rw [hblind mid hb1e c _]
+          rw [show forgetRest dim (restWires dim (Ket.wires de fuel c mid.ket))
+                  (c_eval C1 (Assertion.toVec de fuel c dim pre
+                    * (Assertion.toVec de fuel c dim pre)ᴴ))
+                = forgetRest dim (restWires dim (Ket.wires de fuel c mid.ket))
+                    (Ket.toVec de fuel c dim mid.ket * (Ket.toVec de fuel c dim mid.ket)ᴴ) from h1]
+          exact (hblind mid hb1e c _).symm
+        -- `c_eval (useq C1 C2) ρ` IS `c_eval C2 (c_eval C1 ρ)` — definitional, so `hkey` retypes.
+        have hseq : c_eval (Com.useq C1 C2)
+              (Assertion.toVec de fuel c dim pre * (Assertion.toVec de fuel c dim pre)ᴴ)
+            = c_eval C2 (Assertion.toVec de fuel c dim mid
+                * (Assertion.toVec de fuel c dim mid)ᴴ) := hkey
         cases hpw : Assertion.asWriter post with
-        | none   => simp only [hpw] at h2 ⊢; simp only [hseq, h1]; exact h2
-        | some w => simp only [hpw] at h2 ⊢; simp only [hseq, h1]; exact h2
+        | none   => simp only [hpw] at h2 ⊢; rw [hseq]; exact h2
+        | some w => simp only [hpw] at h2 ⊢; rw [hseq]; exact h2
+
+/-- ★★★★ **`hblind` IS FREE WHEN THE MIDDLE ASSERTION NAMES EVERY WIRE** — which is precisely what
+    the OLD `SpecTriple.seq` silently assumed.  So the old rule survives verbatim under this side
+    condition, and the correction to the `| none =>` arm costs composition exactly one hypothesis.
+
+    ⚠ This is the theorem to cite when porting a proof that used to cite `SpecTriple.seq`. -/
+theorem SpecTriple.seqFull {B1 B2 B : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx}
+    {dim : Nat} {C1 C2 : BaseCom dim}
+    (hbnd1 : B.binders = B1.binders)
+    (hbnd2 : B2.binders = B1.binders)
+    (hA   : B.assumes = B1.assumes)
+    (hE   : B.ensures = B2.ensures)
+    (hmid : B1.ensures = B2.assumes)
+    (hket : ∀ m, B1.ensures = some m → Assertion.asWriter m = none)
+    -- ★ the OLD rule's hidden assumption, made visible.
+    (hfull : ∀ m, B1.ensures = some m →
+        ∀ c' : Ctx, restWires dim (Ket.wires de fuel c' m.ket) = [])
+    (h1 : specTriple B1 de fuel c dim C1)
+    (h2 : specTriple B2 de fuel c dim C2) :
+    specTriple B de fuel c dim (Com.useq C1 C2) :=
+  SpecTriple.seqBlind hbnd1 hbnd2 hA hE hmid hket
+    (fun m hm c' σ => by rw [hfull m hm c']; rfl) h1 h2
+
+/-- ⚠ **AND `hblind` HAS TEETH — it is not satisfied by everything, nor by nothing.**  A `C₂` that
+    measures a wire the middle assertion forgets is exactly the case the hypothesis must exclude;
+    the identity channel witnesses the other side.  So `seqBlind` is neither vacuous nor unusable —
+    the standing anti-vacuity discipline (`unsatisfiable-hypothesis-passes-every-gate`) applied to
+    the one hypothesis this correction added. -/
+theorem seqBlind_hblind_is_satisfiable (de : DefEnv) (fuel : Nat) (dim : Nat) (m : Assertion)
+    (hfull : ∀ c' : Ctx, restWires dim (Ket.wires de fuel c' m.ket) = []) :
+    ∀ (c' : Ctx) (σ : DensityMat dim),
+      c_eval (Com.cskip : BaseCom dim) σ
+        = c_eval (Com.cskip : BaseCom dim)
+            (forgetRest dim (restWires dim (Ket.wires de fuel c' m.ket)) σ) := by
+  intro c' σ
+  rw [hfull c']
+  rfl
 
 -- ⚠ The `underBinders` layer added to `specTriple` makes the `Ctx` argument appear under a
 --   binder-indexed fold, so `whnf` here does more work than the default budget allows.  The

@@ -1,6 +1,6 @@
 /-
-  agentGEN — **`gadgetPaper` CLOSED AT GENERIC `n`**, and the corrected `| none =>` arm
-  (`specTripleStabilises`) landed as the tree can take it.
+  **`gadgetPaper` CLOSED AT GENERIC `n`**, and the corrected `| none =>` arm LANDED IN
+  `QParamMeaning.specTriple` itself (owner decision, 2026-08-25).
 
   ## WHAT IS PROVED (100 `#print axioms` lines, §L, all ⊆ {propext, Classical.choice, Quot.sound})
 
@@ -11,37 +11,48 @@
   §H     `gp_runN` — ★ THE ROW'S CIRCUIT HALF, ∀ n d a cb dim:
              c_eval (gpChanN dim d a n cb) (v vᴴ) = ½•(v vᴴ) + X_cb·(½•(v vᴴ))·X_cb
          on every `v` whose ancilla and record wires read |0⟩.
-  §I     `specTripleStabilises` — the corrected column, the bridge
-         `specTripleStabilises_of_specTriple`, the general blindness rule `forgetRest_blind_mem`
+  §I     the general blindness rule `forgetRest_blind_mem`
          (the record wire ANYWHERE in the rest-set, not just at its head), the two-branch driver,
          and BOTH controls (it changes something; it still refuses something).
   §I-c   the MEASURED blast radius: the two `none`-arm Rail drivers, corrected, each by ONE
          post-composition with the bridge and NO re-proof.
-  §J     `gadgetPaper_stab_correct` — ★ THE ROW, at generic `n`, `d`, `a`, `cb`, `dim`, through the
+  §J     `gadgetPaper_correct` — ★ THE ROW, at generic `n`, `d`, `a`, `cb`, `dim`, through the
          PARSE (`gadgetPaperReq`, `qparmspec_def`) and against the channel `gp_lower_pin1`/`pin2`
          pin to the corpus lowering by `rfl`.
   §K     `gp_strict_arm_is_false` — ⚠⚠ THE NEGATIVE CONTROL, now a THEOREM and not a numerical
          measurement: `specTriple`'s CURRENT `| none =>` line is FALSE of this channel on every
          non-zero input, at every `n`.  So the corrected arm is the only arm the block can meet.
 
-  ## THE TREE EDIT THIS AUTHORISES  (decision: CHANGE THE ARM — option (a))
+  ## ✅ THE ARM HAS BEEN FLIPPED — WHAT ACTUALLY LANDED (owner decision, 2026-08-25)
 
-  1. `FormalRV/QParamSpec/QParamMeaning.lean` — paste §I (`resetAt` … `satisfiesKetStab`,
-     `satisfiesKetStab_eq_full`) into §1c beside `ketProj`, then change `specTriple`'s last arm to
+  1. `FormalRV/QParamSpec/QParamMeaning.lean` — §I's `resetAt` … `satisfiesKetStab_of_eq` now live
+     there (§1c′, after `restWires`), and `specTriple`'s last arm reads
          | none   => satisfiesKetStab de fuel c dim post.ket (c_eval C ρin)
-     and delete the dangling "`see specTripleStabilises below`" pointer at line 731 — it now
-     points at a real declaration.  Keep the old definition as `specTripleStrict` plus the bridge
-     `specTripleStabilises_of_specTriple` if a strict statement is ever wanted.
-  2. `FormalRV/QParamSpec/Corpus/Rail.lean` — EXACTLY TWO proofs need a line:
-     `specTriple_of_phase_eigen` (:2525) and `specTriple_of_conjugation` (:2562), each finishing
-     with `exact congrArg _ …` instead of the bare equality (see §I-c for both, compiled).
-     `specTriple_of_state_map` (:2582), `specTriple_of_phase_eigen_com` (:2598) and
-     `specTriple_of_hband` (:2892) are corollaries of the second and need NOTHING.
-  3. Nothing else.  Every other `specTriple` producer in the tree is on the WRITER arm
-     (`specTriple_of_basis_relabel` :221, `specTriple_of_range_row` :1359,
-     `specTriple_of_gate_transplant` :2048, MeasAdder's `_basis_support`/`_writer_support`/
-     `_basis_mixture`, and the inline rows Primer probe/qubitSwap/MAJ/mz, DJ:323, Shor:383 shMAJ);
-     `PPM/Proofs/TransportDriver.specTriple_of_agree_on_assumes` is arm-agnostic by construction.
+     The old shape is kept under its honest existing name, `specTripleTooStrong`.
+  2. `FormalRV/QParamSpec/Corpus/Rail.lean` — `specTriple_of_phase_eigen` and
+     `specTriple_of_conjugation` each gained ONE `refine satisfiesKetStab_of_eq …` line.
+     `specTriple_of_state_map`, `_of_phase_eigen_com` and `_of_hband` are corollaries and needed
+     NOTHING (verified, not assumed).
+
+  ⚠⚠⚠ **AND ITEM 3 USED TO READ "Nothing else."  THAT WAS WRONG, TWICE — BOTH MISSES COST HOURS.**
+  A census of *callers* and of *producers* finds neither of these:
+  3. `FormalRV/PPM/Proofs/TransportDriver.lean:59 tripleBody` is a SECOND, HAND-WRITTEN COPY of
+     `specTriple`'s body, pinned by `:73 specTriple_eq … := rfl`.  Flipping without changing it
+     breaks that `rfl` and takes down the whole `.prog → .qppm` transport lane and every paper
+     artifact's semantic column.  ⇒ **GREP FOR `:= rfl` TWINS BEFORE CHANGING ANY DEFINITION.**
+     (The other twin, `Corpus/Grover/Proof.lean:3318`, SURVIVES: both its sides go through the same
+     arm and `binders`/`assumes`/`ensures` are `rfl`-equal, which is all `specTriple` reads.)
+  4. `FormalRV/QParamSpec/QParamCompose.lean:919 SpecTriple.seq` becomes UNPROVABLE as written, and
+     at a `C₂` that reads a forgotten wire it is FALSE.  Not a `simp` problem: `h1` ITSELF weakens,
+     because the middle assertion now pins its state only up to the wires it NAMES.  It is replaced
+     by `SpecTriple.seqBlind` (+ `hblind`) with `SpecTriple.seqFull` recovering the old rule
+     verbatim when `restWires = []` — which is precisely what the old rule silently assumed.
+
+  Every OTHER `specTriple` producer is on the WRITER arm and is untouched
+  (`specTriple_of_basis_relabel`, `_of_range_row`, `_of_gate_transplant`, MeasAdder's
+  `_basis_support`/`_writer_support`/`_basis_mixture`, and the inline rows Primer
+  probe/qubitSwap/MAJ/mz, DJ:323, Shor:383 shMAJ);
+  `PPM/Proofs/TransportDriver.specTriple_of_agree_on_assumes` is arm-agnostic by construction.
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
@@ -497,33 +508,17 @@ theorem gp_runN (dim d a n cb : Nat) (ha : a < dim) (hcb : cb < dim) (hacb : a �
   rw [Matrix.mul_smul, Matrix.smul_mul, add_comm]
 
 
-/-! ## §I ★★★★★★ THE CORRECTED `| none =>` ARM — `specTripleStabilises`, THE NAME
-    `QParamMeaning.lean` ALREADY POINTS AT.
+/-! ## §I ★★★★★★ THE BLINDNESS LEMMAS THE CORRECTED `| none =>` ARM NEEDS
 
-`FormalRV/QParamSpec/QParamMeaning.lean:731` says *"see `specTripleStabilises` below for the shape
-that is actually owed"* and no such declaration exists.  §I is that declaration, with the machinery
-it needs, in the form that can be pasted into `QParamMeaning.lean` §1c/§2.
+✅ The arm itself is no longer here: `resetAt` / `resetChain` / `forgetRest` / `satisfiesKetStab`
+and its two congruences now live in `QParamMeaning.lean` §1c′, and `specTriple`'s `| none =>` line
+IS `satisfiesKetStab`.  What this section keeps is the part `QParamMeaning` does not need in order
+to STATE the obligation but a measuring lane needs in order to DISCHARGE it: that `forgetRest` is
+blind to an `X` on a wire it forgets, wherever that wire sits in the rest-set.
 
 ★ THE NOTION IS THE PARTIAL TRACE, and it needs no partial-trace theory: RESETTING the wires the
 `ensures` never names IS `Tr_rest(ρ) ⊗ |0…0⟩⟨0…0|`, and it is built from `Com.meas` — semantics
 already in the tree. -/
-
-/-- reset ONE wire, out of the semantics that is already there. -/
-noncomputable def resetAt (dim w : Nat) : BaseCom dim :=
-  Com.meas w (Com.embedU (BaseUCom.X w)) Com.cskip
-
-noncomputable def resetChain (dim : Nat) : List Nat → BaseCom dim
-  | []     => Com.cskip
-  | w :: t => Com.useq (resetAt dim w) (resetChain dim t)
-
-/-- ★★★★★ **FORGET A SET OF WIRES.**  `Tr_rs(ρ) ⊗ |0…0⟩⟨0…0|`, written as a `BaseCom`. -/
-noncomputable def forgetRest (dim : Nat) (rs : List Nat) (ρ : DensityMat dim) : DensityMat dim :=
-  c_eval (resetChain dim rs) ρ
-
-theorem forgetRest_nil (dim : Nat) (ρ : DensityMat dim) : forgetRest dim [] ρ = ρ := rfl
-
-theorem forgetRest_cons (dim w : Nat) (t : List Nat) (ρ : DensityMat dim) :
-    forgetRest dim (w :: t) ρ = forgetRest dim t (c_eval (resetAt dim w) ρ) := rfl
 
 theorem σx_proj1_σx : σx * BaseUCom.bool_to_matrix true * σx
     = BaseUCom.bool_to_matrix false := by
@@ -644,39 +639,6 @@ theorem forgetRest_blind_mem (dim w : Nat) :
 
 /-! ### §I-b THE OBLIGATION -/
 
-/-- ★★★★★★ **`{{ ket }}` MEANS: equal AFTER FORGETTING the wires the `ensures` never names.**
-
-This is the `| none =>` arm `QParamMeaning.lean:731` promises and never wrote.  ⚠ It is a
-GENERALISATION, not a different obligation: when the `ensures` names every wire, `rs = []` and
-`forgetRest` is the identity, so it IS the old density equality (`satisfiesKetStab_eq_full`). -/
-noncomputable def satisfiesKetStab (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
-    (kt : Ket) (ρ : DensityMat dim) : Prop :=
-  let rs := restWires dim (Ket.wires de fuel c kt)
-  forgetRest dim rs ρ
-    = forgetRest dim rs (Ket.toVec de fuel c dim kt * (Ket.toVec de fuel c dim kt)ᴴ)
-
-theorem satisfiesKetStab_eq_full (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
-    (kt : Ket) (ρ : DensityMat dim) (h : restWires dim (Ket.wires de fuel c kt) = []) :
-    satisfiesKetStab de fuel c dim kt ρ
-      ↔ ρ = Ket.toVec de fuel c dim kt * (Ket.toVec de fuel c dim kt)ᴴ := by
-  show forgetRest dim (restWires dim (Ket.wires de fuel c kt)) ρ
-      = forgetRest dim (restWires dim (Ket.wires de fuel c kt)) _ ↔ _
-  rw [h]
-  exact Iff.rfl
-
-/-- ★★★★★★ **THE COLUMN, WITH THE CORRECTED ARM.**  Character-for-character `specTriple` except in
-    the `| none =>` line — this is exactly the edit `QParamMeaning.lean` needs. -/
-noncomputable def specTripleStabilises (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx)
-    (dim : Nat) (C : BaseCom dim) : Prop :=
-  underBinders de fuel b.binders c (fun c =>
-  match b.assumes, b.ensures with
-  | some pre, some post =>
-      let ρin := Assertion.toVec de fuel c dim pre * (Assertion.toVec de fuel c dim pre)ᴴ
-      match Assertion.asWriter post with
-      | some w => satisfiesWriter de fuel c dim w (c_eval C ρin)
-      | none   => satisfiesKetStab de fuel c dim post.ket (c_eval C ρin)
-  | _, _ => False)
-
 theorem underBinders_mono (de : DefEnv) (fuel : Nat) :
     ∀ (bs : List (String × Option SExpr)) (c : Ctx) (P Q : Ctx → Prop),
       (∀ c', P c' → Q c') → underBinders de fuel bs c P → underBinders de fuel bs c Q
@@ -686,104 +648,20 @@ theorem underBinders_mono (de : DefEnv) (fuel : Nat) :
   | (_, none) :: bs,    _, P, Q, h, hp =>
       fun g => underBinders_mono de fuel bs _ P Q h (hp g)
 
-/-- ★★★★★★ **THE BRIDGE — AND THE WHOLE BLAST-RADIUS ARGUMENT.**
+/-! ### §I-c ✅ THE ARM IS FLIPPED — THIS SECTION'S CONTENT MOVED INTO THE TREE
 
-Every currently-proved `none`-arm row establishes the density EQUALITY; `congrArg` on that very
-equality gives the corrected arm.  ⇒ adopting the fix in the tree is: change the `| none =>` line,
-and append this bridge to the TWO Rail theorems that land in the arm.  Nothing else moves. -/
-theorem specTripleStabilises_of_specTriple (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx)
-    (dim : Nat) (C : BaseCom dim) (h : specTriple b de fuel c dim C) :
-    specTripleStabilises b de fuel c dim C := by
-  refine underBinders_mono de fuel b.binders c
-    (fun c' =>
-      match b.assumes, b.ensures with
-      | some pre, some post =>
-          let ρin := Assertion.toVec de fuel c' dim pre * (Assertion.toVec de fuel c' dim pre)ᴴ
-          match Assertion.asWriter post with
-          | some w => satisfiesWriter de fuel c' dim w (c_eval C ρin)
-          | none   => c_eval C ρin
-                        = Assertion.toVec de fuel c' dim post
-                          * (Assertion.toVec de fuel c' dim post)ᴴ
-      | _, _ => False)
-    (fun c' =>
-      match b.assumes, b.ensures with
-      | some pre, some post =>
-          let ρin := Assertion.toVec de fuel c' dim pre * (Assertion.toVec de fuel c' dim pre)ᴴ
-          match Assertion.asWriter post with
-          | some w => satisfiesWriter de fuel c' dim w (c_eval C ρin)
-          | none   => satisfiesKetStab de fuel c' dim post.ket (c_eval C ρin)
-      | _, _ => False)
-    (fun c' hc' => ?_) h
-  cases hA : b.assumes with
-  | none => simp only [hA] at hc'
-  | some pre =>
-    cases hE : b.ensures with
-    | none => simp only [hA, hE] at hc'
-    | some post =>
-      simp only [hA, hE] at hc' ⊢
-      cases hW : Assertion.asWriter post with
-      | some w => simp only [hW] at hc' ⊢; exact hc'
-      | none => simp only [hW] at hc' ⊢; exact congrArg _ hc'
+`specTripleStabilises`, the bridge `specTripleStabilises_of_specTriple`, the two corrected Rail
+wrappers and the `nparH` carry-across all lived here while the corrected arm was a PROPOSAL.  The
+arm is now `QParamMeaning.specTriple`'s own `| none =>` line, so every one of them had become a
+synonym for something the tree already proves, and they are deleted rather than kept as a second
+vocabulary for one notion.  The repaired drivers are `CorpusRail.specTriple_of_phase_eigen` and
+`CorpusRail.specTriple_of_conjugation`; `resetAt` / `resetChain` / `forgetRest` /
+`satisfiesKetStab` / `satisfiesKetStab_eq_full` / `satisfiesKetStab_of_eq` are in
+`QParamMeaning.lean` §1c′.  What REMAINS here is what the tree does not have elsewhere: the
+blindness lemmas above and the two-branch driver below.
 
-/-- ⚠⚠ **THE CORRECTED COLUMN INHERITS THE `False` DEFAULT** — the generalisation did not smuggle
-    in a vacuous default. -/
-theorem triple_stab_fails_without_assumes
-    (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim)
-    (hb : b.binders = []) (h : b.assumes = none) : ¬ specTripleStabilises b de fuel c dim C := by
-  unfold specTripleStabilises
-  rw [hb, h]
-  cases b.ensures.bind Assertion.asWriter <;> exact id
-
-/-! ### §I-c ★★★★★★ THE MEASURED BLAST RADIUS — THE TWO `none`-ARM RAIL DRIVERS, CORRECTED
-
-Measured, not guessed.  Of the nine `specTriple` producers in `Rail.lean` plus MeasAdder's three
-plus the six inline `unfold specTriple` rows, EXACTLY TWO land in the `| none =>` arm:
-`specTriple_of_phase_eigen` (Rail:2525) and `specTriple_of_conjugation` (Rail:2562).
-`specTriple_of_state_map` (2582), `specTriple_of_phase_eigen_com` (2598) and `specTriple_of_hband`
-(2892) are corollaries of the second and carry no arm reasoning of their own; every other producer
-(`specTriple_of_basis_relabel` 221, `specTriple_of_range_row` 1359, `specTriple_of_gate_transplant`
-2048, MeasAdder's `_basis_support` / `_writer_support` / `_basis_mixture`, and the inline rows
-Primer probe/qubitSwap/MAJ/mz, DJ:323, Shor:383) is on the WRITER arm and is untouched.
-`TransportDriver.specTriple_of_agree_on_assumes` is arm-agnostic by construction.
-
-⇒ HERE ARE BOTH, IN CORRECTED FORM, AND NEITHER RE-PROVES ANYTHING. -/
-
-theorem specTripleStab_of_conjugation
-    (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
-    (C : BaseCom dim) (M : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ)
-    (hC : ∀ ρ, c_eval C ρ = M * ρ * Mᴴ)
-    (pre post : Ket)
-    (hA : b.assumes = some { ket := pre })
-    (hE : b.ensures = some { ket := post })
-    (hpost : Assertion.asWriter { ket := post } = none)
-    (hrun : underBinders de fuel b.binders c (fun c' =>
-        M * Ket.toVec de fuel c' dim pre = Ket.toVec de fuel c' dim post)) :
-    specTripleStabilises b de fuel c dim C :=
-  specTripleStabilises_of_specTriple _ _ _ _ _ _
-    (FormalRV.QParamSpec.CorpusRail.specTriple_of_conjugation
-      b de fuel c dim C M hC pre post hA hE hpost hrun)
-
-theorem specTripleStab_of_phase_eigen
-    (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (U : BaseUCom dim)
-    (pre : Ket) (e : SExpr)
-    (hA : b.assumes = some { ket := pre })
-    (hE : b.ensures = some { ket := .smul e pre })
-    (hrun : underBinders de fuel b.binders c (fun c' =>
-        uc_eval U * Ket.toVec de fuel c' dim pre
-          = (SExpr.evalF de fuel c' e) • Ket.toVec de fuel c' dim pre)) :
-    specTripleStabilises b de fuel c dim (Com.embedU U) :=
-  specTripleStabilises_of_specTriple _ _ _ _ _ _
-    (FormalRV.QParamSpec.CorpusRail.specTriple_of_phase_eigen
-      b de fuel c dim U pre e hA hE hrun)
-
-/-- ★★★★★★ **A REAL CORPUS `none`-ARM ROW, CARRIED ACROSS.**  `nparH` is one of the thirteen; it
-    keeps its meaning and gains the corrected one, with NO change to its own proof. -/
-theorem nparH_stab_row (de : DefEnv) (F : Nat) :
-    specTripleStabilises FormalRV.QParamSpec.CorpusPrimer.nparHReq de F
-      { vars := [("base", ((0 : Nat) : ℂ)), ("n", ((1 : Nat) : ℂ))] } 1
-      (FormalRV.QParam.Ex1.hBandCom 1 0 1) :=
-  specTripleStabilises_of_specTriple _ _ _ _ _ _
-    (FormalRV.QParamSpec.CorpusPrimer.nparH_row_is_satisfiable de F)
+⚠ The blast-radius note this section used to carry said "EXACTLY TWO producers, nothing else."
+That was wrong twice over — see the file header for the two sites a producer census cannot find. -/
 
 /-! ### §I-d ★★★★★★ THE DRIVER A ONE-BIT-RECORD MEASURING LANE OWES -/
 
@@ -1102,21 +980,34 @@ theorem gp_restWires_mem (g : ℕ → ℂ)
 
 end Row
 
-/-- ★★★★★★ **`gadgetPaper` MEETS THE CORRECTED `| none =>` ARM, AT EVERY `n`.**
+/-- ★★★★★★ **THE `gadgetPaper` ROW — CLOSED, at GENERIC `n`, `d`, `a`, `cb` and `dim`.**
 
-The row the full `dim`-wide equality made FALSE — measured off by `9.36e-01` on the record wire —
-is TRUE as a marginal, and this is its proof, at GENERIC `n`, `d`, `a`, `cb` and `dim`.
+The row the full `dim`-wide equality made FALSE — measured off by `9.36e-01` on the record wire,
+and REFUTED in terms by `gp_strict_arm_is_false` below at every `n` on every non-zero input — is
+TRUE as a marginal, and this is its proof.
+
+⚠ **THIS ROW COULD NOT HAVE BEEN CLOSED ANY OTHER WAY, AND NO `.prog` EDIT REACHES IT.**  The
+`ensures` already names exactly the wires it means (data band ⊗ ancilla) and no others; the falsity
+came entirely from `Assertion.toVec` PADDING the unnamed record wire with `|0⟩` while the old arm
+demanded full-`dim` equality.  A `Writer` cannot express this block's superposition, so the sound
+writer arm was unreachable by construction too.  Correcting the semantics was forced, not chosen.
+
+★ **THE NAME MATTERS.**  This was `gadgetPaper_correct` while it was stated against the
+stop-gap `specTripleStabilises`; `survey_basis_rows.py` keys rows on the stem `<block>_correct` and
+does NOT check that the conclusion is a `specTriple`, so carrying the `_correct` name against a
+synonym is exactly how `c8f7ddb1`'s false green happened.  It is `_correct` now because the
+conclusion below really is `specTriple gadgetPaperReq …`.
 
 ★ NOTHING HERE EVALUATES AN AMPLITUDE.  `gp_runN` is stated at an arbitrary vector in the ancilla-
 and-record-zero subspace, and the parsed `Σ x < 2^n . α(x) · …` lands in it whatever `α` is —
 which is why the `∀α` binder costs one `intro`. -/
-theorem gadgetPaper_stab_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim d a n cb : Nat)
+theorem gadgetPaper_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim d a n cb : Nat)
     (hd : c.lookupVar "d" = (d : ℂ)) (ha : c.lookupVar "a" = (a : ℂ))
     (hn : c.lookupVar "n" = (n : ℂ))
     (hadim : a < dim) (hcbdim : cb < dim) (hacb : a ≠ cb)
     (hne : ∀ i, i < n → d + i ≠ a) (hnc : ∀ i, i < n → d + i ≠ cb)
     (hlt : ∀ i, i < n → d + i < dim) :
-    specTripleStabilises gadgetPaperReq de F c dim (gpChanN dim d a n cb) := by
+    specTriple gadgetPaperReq de F c dim (gpChanN dim d a n cb) := by
   show ∀ g : ℕ → ℂ,
     satisfiesKetStab de F (gpAmpCtx c g) dim gpKet
       (c_eval (gpChanN dim d a n cb)
@@ -1146,16 +1037,16 @@ theorem gadgetPaper_stab_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim d a n cb
   · rw [gp_runN dim d a n cb hadim hcbdim hacb hne hnc hlt _ hPv hQv]
   · rw [← add_smul, show ((2:ℂ)⁻¹ + (2:ℂ)⁻¹) = 1 by norm_num, one_smul]
 
-/-- ⚠⚠ **THE ANTI-VACUITY WITNESS.**  `gadgetPaper_stab_correct` carries nine hypotheses and an
+/-- ⚠⚠ **THE ANTI-VACUITY WITNESS.**  `gadgetPaper_correct` carries nine hypotheses and an
     unsatisfiable set would make it prove nothing while going green.  At `d = 0, a = 1, n = 1,
     cb = 2, dim = 3` — the smallest instantiation the block's own `requires` admits — all nine
     are discharged, and the channel is the one `gp_lower_pin1` pins to the corpus by `rfl`. -/
 theorem gadgetPaper_row_is_satisfiable (de : DefEnv) (F : Nat) :
-    specTripleStabilises gadgetPaperReq de F
+    specTriple gadgetPaperReq de F
       { vars := [("d", ((0 : Nat) : ℂ)), ("a", ((1 : Nat) : ℂ)),
                  ("n", ((1 : Nat) : ℂ)), ("cb", ((2 : Nat) : ℂ))] } 3
       (gpChanN 3 0 1 1 2) :=
-  gadgetPaper_stab_correct de F _ 3 0 1 1 2 rfl rfl rfl
+  gadgetPaper_correct de F _ 3 0 1 1 2 rfl rfl rfl
     (by omega) (by omega) (by omega)
     (fun i hi => by omega) (fun i hi => by omega) (fun i hi => by omega)
 
@@ -1170,7 +1061,7 @@ theorem gadgetPaper_row_is_about_the_corpus_circuit :
           FormalRV.Shor.Program.GateLang.MapExpr.idM)).toBaseCom
           [] 3 [("d",0),("a",1),("n",1),("cb",2)] 0
       = some (gpChanN 3 0 1 1 2)
-    ∧ ∀ de F, specTripleStabilises gadgetPaperReq de F
+    ∧ ∀ de F, specTriple gadgetPaperReq de F
         { vars := [("d", ((0 : Nat) : ℂ)), ("a", ((1 : Nat) : ℂ)),
                    ("n", ((1 : Nat) : ℂ)), ("cb", ((2 : Nat) : ℂ))] } 3 (gpChanN 3 0 1 1 2) :=
   ⟨gp_lower_pin1, gadgetPaper_row_is_satisfiable⟩
@@ -1294,11 +1185,11 @@ end FormalRV.QParamSpec.StabArm
 #print axioms FormalRV.QParamSpec.StabArm.c_eval_meas_pure2
 #print axioms FormalRV.QParamSpec.StabArm.gpChanN
 #print axioms FormalRV.QParamSpec.StabArm.gp_runN
-#print axioms FormalRV.QParamSpec.StabArm.resetAt
-#print axioms FormalRV.QParamSpec.StabArm.resetChain
-#print axioms FormalRV.QParamSpec.StabArm.forgetRest
-#print axioms FormalRV.QParamSpec.StabArm.forgetRest_nil
-#print axioms FormalRV.QParamSpec.StabArm.forgetRest_cons
+#print axioms FormalRV.QParamSpec.QParamSpec.Meaning.resetAt
+#print axioms FormalRV.QParamSpec.QParamSpec.Meaning.resetChain
+#print axioms FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest
+#print axioms FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest_nil
+#print axioms FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest_cons
 #print axioms FormalRV.QParamSpec.StabArm.σx_proj1_σx
 #print axioms FormalRV.QParamSpec.StabArm.proj0_σx_eq
 #print axioms FormalRV.QParamSpec.StabArm.σx_proj0_eq
@@ -1311,15 +1202,9 @@ end FormalRV.QParamSpec.StabArm
 #print axioms FormalRV.QParamSpec.StabArm.pure_flip
 #print axioms FormalRV.QParamSpec.StabArm.resetAt_comm_X
 #print axioms FormalRV.QParamSpec.StabArm.forgetRest_blind_mem
-#print axioms FormalRV.QParamSpec.StabArm.satisfiesKetStab
-#print axioms FormalRV.QParamSpec.StabArm.satisfiesKetStab_eq_full
-#print axioms FormalRV.QParamSpec.StabArm.specTripleStabilises
+#print axioms FormalRV.QParamSpec.QParamSpec.Meaning.satisfiesKetStab
+#print axioms FormalRV.QParamSpec.QParamSpec.Meaning.satisfiesKetStab_eq_full
 #print axioms FormalRV.QParamSpec.StabArm.underBinders_mono
-#print axioms FormalRV.QParamSpec.StabArm.specTripleStabilises_of_specTriple
-#print axioms FormalRV.QParamSpec.StabArm.triple_stab_fails_without_assumes
-#print axioms FormalRV.QParamSpec.StabArm.specTripleStab_of_conjugation
-#print axioms FormalRV.QParamSpec.StabArm.specTripleStab_of_phase_eigen
-#print axioms FormalRV.QParamSpec.StabArm.nparH_stab_row
 #print axioms FormalRV.QParamSpec.StabArm.satisfiesKetStab_of_two_branches
 #print axioms FormalRV.QParamSpec.StabArm.pure_diag_one
 #print axioms FormalRV.QParamSpec.StabArm.pure_ne_zero
@@ -1348,7 +1233,7 @@ end FormalRV.QParamSpec.StabArm
 #print axioms FormalRV.QParamSpec.StabArm.gp_denote_mem
 #print axioms FormalRV.QParamSpec.StabArm.gp_wires_mem
 #print axioms FormalRV.QParamSpec.StabArm.gp_restWires_mem
-#print axioms FormalRV.QParamSpec.StabArm.gadgetPaper_stab_correct
+#print axioms FormalRV.QParamSpec.StabArm.gadgetPaper_correct
 #print axioms FormalRV.QParamSpec.StabArm.gadgetPaper_row_is_satisfiable
 #print axioms FormalRV.QParamSpec.StabArm.gadgetPaper_row_is_about_the_corpus_circuit
 #print axioms FormalRV.QParamSpec.StabArm.uc_eval_X_sq

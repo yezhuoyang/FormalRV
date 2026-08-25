@@ -64,9 +64,14 @@ noncomputable def tripleBody (b : SpecBlock) (de : DefEnv) (F : Nat) (dim : Nat)
       | some w =>
           satisfiesWriter de F c dim w
             (c_eval C (Assertion.toVec de F c dim pre * (Assertion.toVec de F c dim pre)ᴴ))
+      -- ⚠⚠ **THIS ARM IS A HAND-WRITTEN COPY OF `specTriple`'s, PINNED BY `specTriple_eq := rfl`
+      --   BELOW.**  It used to be a full `dim`-wide density equality; when that arm was corrected
+      --   to `satisfiesKetStab` this line had to move with it or the `rfl` at :73 fails and takes
+      --   down the entire `.prog → .qppm` transport lane.  ⇒ if `specTriple`'s arms ever change
+      --   again, CHANGE THEM HERE TOO — a census of *callers* does not find a `:= rfl` twin.
       | none =>
-          c_eval C (Assertion.toVec de F c dim pre * (Assertion.toVec de F c dim pre)ᴴ)
-            = Assertion.toVec de F c dim post * (Assertion.toVec de F c dim post)ᴴ
+          satisfiesKetStab de F c dim post.ket
+            (c_eval C (Assertion.toVec de F c dim pre * (Assertion.toVec de F c dim pre)ᴴ))
   | _, _ => False
 
 /-- ★ `specTriple` IS `underBinders` over `tripleBody` — by `rfl`, but stated so `rw` can use it. -/

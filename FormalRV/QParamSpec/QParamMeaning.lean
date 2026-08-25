@@ -668,6 +668,72 @@ the `some w` arm has always worked for measuring blocks like `mz`. -/
 noncomputable def restWires (dim : Nat) (ws : List Nat) : List Nat :=
   (List.range dim).filter (fun w => decide (w ∉ ws))
 
+/-! ### §1c′ FORGETTING THE UNNAMED WIRES — the machinery the `| none =>` arm actually needs.
+
+★★★★★★ **THIS IS THE FIX `specTripleTooStrong`'s DOCSTRING HAS NAMED FOR MONTHS.**  It pointed at a
+`specTripleStabilises` "below" that did not exist; `grep` found no such definition anywhere in the
+tree.  The corrected notion is built here and the `| none =>` arm of `specTriple` now uses it.
+
+★ **NO PARTIAL-TRACE THEORY ENTERS THE TREE.**  "Forget a wire" is written as `Com.meas w X cskip`
+— measure, and flip on the `1` outcome — which is exactly `Tr_w(ρ) ⊗ |0⟩⟨0|` re-prepared at `|0⟩`,
+and is already in the measurement semantics.  So the whole construction is four `Com`s deep and
+needs no new import, no matrix helper, and no reordering of this file.
+
+⚠ **WHY THIS LIVES HERE AND NOT IN `Corpus/Primer/StabArm.lean`.**  StabArm is DOWNSTREAM of
+`Rail.lean`, and Rail contains two `| none =>`-arm producers that must be repaired IN PLACE.  The
+earlier bridge route (`specTripleStabilises_of_specTriple`, which takes the OLD `specTriple` as a
+hypothesis) cannot survive the flip: after it there is no old `specTriple` to bridge FROM. -/
+
+/-- reset ONE wire, out of the measurement semantics that is already there. -/
+noncomputable def resetAt (dim w : Nat) : BaseCom dim :=
+  Com.meas w (Com.embedU (BaseUCom.X w)) Com.cskip
+
+/-- reset a LIST of wires, left to right. -/
+noncomputable def resetChain (dim : Nat) : List Nat → BaseCom dim
+  | []     => Com.cskip
+  | w :: t => Com.useq (resetAt dim w) (resetChain dim t)
+
+/-- ★★★★★ **FORGET A SET OF WIRES.**  `Tr_rs(ρ) ⊗ |0…0⟩⟨0…0|`, written as a `BaseCom`. -/
+noncomputable def forgetRest (dim : Nat) (rs : List Nat) (ρ : DensityMat dim) : DensityMat dim :=
+  c_eval (resetChain dim rs) ρ
+
+theorem forgetRest_nil (dim : Nat) (ρ : DensityMat dim) : forgetRest dim [] ρ = ρ := rfl
+
+theorem forgetRest_cons (dim w : Nat) (t : List Nat) (ρ : DensityMat dim) :
+    forgetRest dim (w :: t) ρ = forgetRest dim t (c_eval (resetAt dim w) ρ) := rfl
+
+/-- ★★★★★★ **`{{ ket }}` MEANS: equal AFTER FORGETTING the wires the `ensures` never names.**
+
+    This is the shape §6 always described — "a ket names a band, and a ket assertion constrains only
+    that band" — and the shape `dj_A`, MeasAdder's `A2` and Grover's `A` are all already written in.
+    ⚠ It is strictly WEAKER than the density equality it replaces (see `satisfiesKetStab_of_eq`), so
+    flipping the arm cannot make any already-proved row false. -/
+noncomputable def satisfiesKetStab (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
+    (kt : Ket) (ρ : DensityMat dim) : Prop :=
+  let rs := restWires dim (Ket.wires de fuel c kt)
+  forgetRest dim rs ρ
+    = forgetRest dim rs (Ket.toVec de fuel c dim kt * (Ket.toVec de fuel c dim kt)ᴴ)
+
+/-- ★ when the `ensures` names EVERY wire the arm IS the old density equality — so nothing is lost
+    on a block whose assertion is genuinely total. -/
+theorem satisfiesKetStab_eq_full (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
+    (kt : Ket) (ρ : DensityMat dim) (h : restWires dim (Ket.wires de fuel c kt) = []) :
+    satisfiesKetStab de fuel c dim kt ρ
+      ↔ ρ = Ket.toVec de fuel c dim kt * (Ket.toVec de fuel c dim kt)ᴴ := by
+  show forgetRest dim (restWires dim (Ket.wires de fuel c kt)) ρ
+      = forgetRest dim (restWires dim (Ket.wires de fuel c kt)) _ ↔ _
+  rw [h]
+  exact Iff.rfl
+
+/-- ★★★★★ **THE CONGRUENCE EVERY OLD `none`-ARM PRODUCER CITES.**  A proof that produced the OLD
+    arm's density equality produces the new arm by `congrArg` — one `refine` line per producer.
+    This is the whole of the repair to `Rail.lean`, and the reason the flip is a WEAKENING. -/
+theorem satisfiesKetStab_of_eq (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
+    (kt : Ket) (ρ : DensityMat dim)
+    (h : ρ = Ket.toVec de fuel c dim kt * (Ket.toVec de fuel c dim kt)ᴴ) :
+    satisfiesKetStab de fuel c dim kt ρ :=
+  congrArg _ h
+
 /-- the X-mask flipping exactly the rest-wires selected by the bits of `k`. -/
 noncomputable def xMask (dim : Nat) (rs : List Nat) (k : Nat) : Square dim :=
   padBand dim rs (fun j => if Nat.testBit k j then σx else 1)
@@ -792,14 +858,20 @@ noncomputable def specTriple (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx
       match Assertion.asWriter post with
       -- ★ a bare WRITER names a BAND, so it constrains that band and nothing else.
       | some w => satisfiesWriter de fuel c dim w (c_eval C ρin)
-      -- ★ a general KET is a COMPLETE state description, so it is an EQUALITY.  That is not a
-      -- weaker fallback: `measAdder_S` (`= bandMix …`) and `lookupS_recorded`
-      -- (`= ∑ r . … • pureVec …`) are BOTH already stated as density equalities, over a mixture
-      -- and over a superposition respectively.  The dispatch is §6's own layering — `writer`
-      -- writes a band, `ket` IS a state — and it is what makes both halves match proofs that
-      -- already exist.
-      | none   => c_eval C ρin
-                    = Assertion.toVec de fuel c dim post * (Assertion.toVec de fuel c dim post)ᴴ
+      -- ★ a general KET names a BAND too, so it constrains that band AFTER FORGETTING the rest.
+      -- ⚠⚠ **THIS LINE USED TO BE A FULL `dim`-WIDE DENSITY EQUALITY, AND THAT WAS WRONG.**
+      --   `Assertion.toVec` pads every wire the assertion does NOT name with `|0⟩` — including the
+      --   RECORD band — so for any block that MEASURES the equality is false: the record wires end
+      --   in a MIXTURE.  Measured on `gadgetPaper` (2026-08-24): the DATA marginal matches the
+      --   target exactly at `n = 1,2,3`, real and complex `α`, while the record wire comes back
+      --   `diag = [0.5, 0.5]`.  `StabArm.gp_strict_arm_is_false` is the COMPILED refutation, at
+      --   every `n`, on every non-zero input.  The circuits were right; the obligation was not.
+      -- ★ THE OLD SHAPE IS NOT LOST — it is kept, under its honest name, as
+      --   `specTripleTooStrong` above, whose docstring has carried "DO NOT BUILD ON IT" and named
+      --   this replacement for months.
+      -- ★ THE CHANGE IS A WEAKENING (`satisfiesKetStab_of_eq`), so no already-proved row becomes
+      --   false; the eleven proved rows that sat on this arm re-route by one `refine` line each.
+      | none   => satisfiesKetStab de fuel c dim post.ket (c_eval C ρin)
   | _, _ => False)
 
 /-- The `R` column: the parsed `resource` keys against the walk that prices the ground circuit.
