@@ -1577,6 +1577,19 @@ gadget gGradientPrep[q: gradBase + 3*g](g, gradBase):
   for 0 ≤ i < g:
     Rz(gradBase + 3*i + 1, g - i - 1)
 
+# ⚠⚠ **`rot:` WAS `max(0, g - 2)` AND THAT DOUBLE-COUNTED THE T (2026-08-24).**  The rotation
+# indices this body emits are `g-i-1` for `0 ≤ i < g`, i.e. EXACTLY `{0, …, g-1}` — one of each.
+# `rzCost` splits them four ways: `0 ↦ Z`, `1 ↦ S` (both Clifford), `2 ↦ T`, `≥3 ↦ rot`.  So the
+# genuine rotations are `{3, …, g-1}`, which is `g - 3`, not `g - 2`.  Writing `g - 2` counts
+# index `2` as a rotation while the `t:` line ALSO charges it — the same gate, twice.
+# ★ THREE INDEPENDENT WITNESSES, and they agree:
+#   * MEASURED on the elaborated call: `rot = 0,0,0,0,1,2,3,4` at `g = 0…7`, i.e. `max(0, g-3)`;
+#   * THIS FILE'S OWN TOP-LEVEL BLOCK already writes `max(0, gradBits - 3)` (`spec gidney2025`),
+#     so the artifact was internally inconsistent and the top-level line was the right one;
+#   * THE PAPER: "a $g$ qubit state where qubit $k$ is in the state $Z^{2^{-k}}|+\rangle$"
+#     (2505.15917 `main.tex:1601`) — qubits 0/1/2 are Z/S/T by construction.
+# ⚠ NOTE THE `clifford:` LINE GOT ITS HALF OF THE SAME SPLIT RIGHT (`g + min(g, 2)` excludes
+# indices 0 and 1 from `rot` correctly).  A line can be half-right; check every arm of a split.
 spec gGradientPrep:
   requires       0 < g ∧ gradBase = 0 ∧ (∀ k < g . gradBase + 3*k + 1 < dim)
   assumes        {{ |0⟩_q[gradBase+1, gradBase + 3*g + 1 : 3) }}
@@ -1585,7 +1598,7 @@ spec gGradientPrep:
   outcomes       none
   resource       { toffoli:  0,
                    t:        (if 3 ≤ g then 1 else 0),
-                   rot:      max(0, g - 2),
+                   rot:      max(0, g - 3),
                    meas:     0,
                    clifford: g + min(g, 2),
                    depth:    2,
