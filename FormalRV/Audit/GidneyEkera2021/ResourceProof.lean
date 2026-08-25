@@ -78,6 +78,7 @@ qparmspec_def geExpMeasReq from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog" 
 qparmspec_def geRunwayAddReq from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog" for "gRunwayAdd"
 qparmspec_def geReadoutReq from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog" for "readout"
 qparmspec_def gePPReq from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog" for "powerProduct"
+qparmspec_def geMPFReq from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog" for "maskedPhaseFlips"
 
 /-- ★ The shape of the file, pinned, so a drifting `.prog` moves this line rather than leaving the
 constants above silently rebound. -/
@@ -1684,11 +1685,337 @@ theorem powerProduct_circuit_costs_eleven_toffoli :
         (Circ.call "powerProduct" [.lit 4, .lit 0, .lit 10] MapExpr.idM))
       = some { t := 77, toff := 11, cliff := 5 } := rfl
 
+/-! ## §13 ★★★★★★ `maskedPhaseFlips` — THE FIRST **ARRAY**-Σ COLUMN IN THIS LANE
+
+⚠⚠ §10.4 RECORDS THIS UNIT AS BLOCKED: *"`ge2021Unlookup`, `maskedPhaseFlips` and `cliffQROM`'s
+entries evaluate a `Σ` over an ARRAY read (`T`/`Tbar`), which needs the `.idx` arm of
+`evalF_sum_nat` bridged to `GPred.testBit` on the circuit side — a real gap, not effort."*
+**THE BRIDGE IS TWO EXISTING LEMMAS AND A CONTEXT THAT CARRIES `arrs`** — `evalF_idx_any` on the
+spec side, `GExpr.eval`'s own `.idx` arm on the circuit side — and the lane that already spends it
+is `FormalRV/QParamSpec/LookupParsed.lean` §1/§3, whose shape this section copies. No new rule.
+
+## ⚠⚠ THE CONTEXT IS **NOT** `ctxOf` ALONE, AND THAT IS THE WHOLE DEFECT THIS SECTION AVOIDS
+
+`Binding.ctxOf` builds `vars` only, so `Ctx.arrs` is `[]` and `Ctx.lookupArr` returns the constant
+`0` function. A column proved in that context would read every `Tbar[…]` as `0`, collapse the `Σ`,
+and assert `clifford = 0` — a SMALLER, FALSE number that no build would flag. `geCtxT` therefore
+carries the table, and `maskedPhaseFlips_refutes_a_table_blind_cost` is the check that the `Σ` is
+doing work: at any table with a set bit, the all-zero cost is REFUSED by this very column.
+
+## ★★ THE TWO SIDES MEET ON A TABLE THEY READ DIFFERENTLY, WHICH IS THE POINT
+
+The CIRCUIT reads `Tbar` through `ArrEnv = List (String × (ℕ → ℕ))` and branches on
+`GPred.testBit`; the SPEC reads it through `Ctx.arrs = List (String × (ℕ → ℂ))` and sums
+`bit(e,k) = (e >> k) % 2` in ℂ. The column is exactly the claim that the same table gives the same
+number on both rails, and `hT`/`geCtxT_lookupTbar` are the two places the SAME `tb : ℕ → ℕ` enters.
+
+## ⚠ THE FUEL, MEASURED PEEL BY PEEL
+
+`call` (1) + outer `forRange` (1) + inner `forRange` (1) + `ite` (1) + `ctrl` (1) + `Rz` (1) = **6**.
+`elab_Rz` needs a successor fuel of its own — at `f + 5` the `Rz` under the `ctrl` is left at a
+SYMBOLIC fuel and the per-trip `rfl` does not close. Measured, not assumed.
+
+## ★ THE LEAF COST IS QUOTED
+
+`CZ a b` IS `.ctrl a (.Rz b (.lit 0))` (`QParam/GateLang.lean:483`), and `Circ.costN?` sends a
+`.ctrl` to its body at one more control, so the price is `crzCost 0 = { cliff := 3 }`. That is why
+the parsed line reads `3*czMasked(…)` and not `czMasked(…)`. ⚠ `GateLang.lean:1722` files a
+SEPARATE pre-existing defect against that very constant (`crzCost` charges two rotations for a term
+that emits three, so a `CZ` is arguably `{ cliff := 5 }`); this column proves our two halves agree
+on `3`, and inherits that filed deviation rather than repairing it. -/
+
+
+noncomputable def geCtxT (dim kL kH tOff : Nat) (tb : Nat → Nat) : Ctx :=
+  { ctxOf geTopReq dim [("kL", kL), ("kH", kH), ("tOff", tOff)] with
+    arrs := [("Tbar", fun j => ((tb j : ℕ) : ℂ))] }
+
+theorem geCtxT_vars (dim kL kH tOff : Nat) (tb : Nat → Nat) :
+    (geCtxT dim kL kH tOff tb).vars =
+      [("dim", ((dim : ℕ) : ℂ)), ("kL", ((kL : ℕ) : ℂ)), ("kH", ((kH : ℕ) : ℂ)),
+       ("tOff", ((tOff : ℕ) : ℂ))] := rfl
+
+theorem look_kL (dim kL kH tOff : Nat) (tb : Nat → Nat) :
+    (geCtxT dim kL kH tOff tb).lookupVar "kL" = ((kL : ℕ) : ℂ) := by
+  simp [Ctx.lookupVar, geCtxT_vars]
+
+theorem look_kH (dim kL kH tOff : Nat) (tb : Nat → Nat) :
+    (geCtxT dim kL kH tOff tb).lookupVar "kH" = ((kH : ℕ) : ℂ) := by
+  simp [Ctx.lookupVar, geCtxT_vars]
+
+theorem look_tOff (dim kL kH tOff : Nat) (tb : Nat → Nat) :
+    (geCtxT dim kL kH tOff tb).lookupVar "tOff" = ((tOff : ℕ) : ℂ) := by
+  simp [Ctx.lookupVar, geCtxT_vars]
+
+theorem geCtxT_lookupTbar (dim kL kH tOff : Nat) (tb : Nat → Nat) (j : Nat) :
+    (geCtxT dim kL kH tOff tb).lookupArr "Tbar" j = ((tb j : ℕ) : ℂ) := by
+  simp [Ctx.lookupArr, geCtxT]
+
+/-- ℕ-level bridge: the list sum `evalF_sum_nat` returns is the `Finset` sum the cost walk builds. -/
+theorem list_map_sum_range (n : Nat) (g : Nat → Nat) :
+    ((List.range n).map g).sum = ∑ k ∈ Finset.range n, g k := by
+  induction n with
+  | zero => simp
+  | succ t ih =>
+      rw [List.range_succ, List.map_append, List.sum_append, ih, Finset.sum_range_succ]
+      simp
+
+def mpfRow (tb : Nat → Nat) (tOff kH mL : Nat) : Nat :=
+  ∑ mH ∈ Finset.range (2 ^ kH), (if (tb (tOff + mL)).testBit mH then 1 else 0)
+
+def czMaskedN (kL kH tOff : Nat) (tb : Nat → Nat) : Nat :=
+  ∑ mL ∈ Finset.range (2 ^ kL), mpfRow tb tOff kH mL
+
+def maskedPhaseFlipsCost (kL kH tOff : Nat) (tb : Nat → Nat) : Cost :=
+  { cliff := 3 * czMaskedN kL kH tOff tb }
+
+theorem maskedPhaseFlips_defines :
+    ∃ d : GadgetDef, GadgetEnv.find geGadgets "maskedPhaseFlips" = some d
+      ∧ d.params = ["kL", "kH", "ppLow", "ppHigh", "tOff"]
+      ∧ d.body =
+          Circ.forRange "mL" (.lit 0) (GExpr.pow (.lit 2) (.var "kL"))
+            (Circ.forRange "mH" (.lit 0) (GExpr.pow (.lit 2) (.var "kH"))
+              (Circ.ite
+                (GPred.testBit
+                  (GExpr.idx "Tbar" (GExpr.add (.var "tOff") (.var "mL"))) (.var "mH"))
+                (Circ.ctrl (GExpr.add (.var "ppLow") (.var "mL"))
+                  (Circ.Rz (GExpr.add (.var "ppHigh") (.var "mH")) (.lit 0)))
+                Circ.skip)) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+theorem maskedPhaseFlips_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    (kLE kHE ppLowE ppHighE tOffE : GExpr) (m : MapExpr) (hm : m.isId = true)
+    (tb : Nat → Nat) (hT : aenv.find? (fun p => p.1 == "Tbar") = some ("Tbar", tb))
+    (kL kH tOff : Nat)
+    (hkL : kLE.eval eenv aenv = kL) (hkH : kHE.eval eenv aenv = kH)
+    (htOff : tOffE.eval eenv aenv = tOff) :
+    (elabAt geGadgets aenv (f + 6) eenv
+        (Circ.call "maskedPhaseFlips" [kLE, kHE, ppLowE, ppHighE, tOffE] m)).costN? 0 lenv aenv
+      = some (maskedPhaseFlipsCost kL kH tOff tb) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := maskedPhaseFlips_defines
+  have hsub : d.body.substE (d.params.zip
+      ([kLE, kHE, ppLowE, ppHighE, tOffE].map (fun e => GExpr.lit (e.eval eenv aenv))))
+      = Circ.forRange "mL" (.lit 0) (GExpr.pow (.lit 2) (.lit (kLE.eval eenv aenv)))
+          (Circ.forRange "mH" (.lit 0) (GExpr.pow (.lit 2) (.lit (kHE.eval eenv aenv)))
+            (Circ.ite
+              (GPred.testBit
+                (GExpr.idx "Tbar" (GExpr.add (.lit (tOffE.eval eenv aenv)) (.var "mL")))
+                (.var "mH"))
+              (Circ.ctrl (GExpr.add (.lit (ppLowE.eval eenv aenv)) (.var "mL"))
+                (Circ.Rz (GExpr.add (.lit (ppHighE.eval eenv aenv)) (.var "mH")) (.lit 0)))
+              Circ.skip)) := by
+    rw [hparams, hbody]; rfl
+  show (elabAt geGadgets aenv (f + 4 + 2) eenv
+    (Circ.call "maskedPhaseFlips" [kLE, kHE, ppLowE, ppHighE, tOffE] m)).costN? 0 lenv aenv = _
+  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_call_forRange_sum
+    (genv := geGadgets) (aenv := aenv) eenv lenv (f + 4) hfind
+    [kLE, kHE, ppLowE, ppHighE, tOffE] hm rfl hsub
+    (fun mL => ({ cliff := 3 * mpfRow tb tOff kH mL } : Cost)) ?cell) ?_
+  case cell =>
+    intro mL
+    rw [show f + 4 = f + 3 + 1 from rfl, FormalRV.QParam.elab_forRange]
+    refine Eq.trans (FormalRV.QParamSpec.Grover.cost_unrollAsc_sum lenv aenv 0
+      (fun mH => ({ cliff := if (tb (tOff + mL)).testBit mH then 3 else 0 } : Cost)) ?_ _) ?_
+    · intro mH
+      rw [show f + 3 = f + 2 + 1 from rfl, FormalRV.QParam.elab_ite]
+      have hp : (GPred.testBit
+            (GExpr.idx "Tbar" (GExpr.add (.lit (tOffE.eval eenv aenv)) (.var "mL")))
+            (.var "mH")).eval
+          (("mH", (GExpr.lit 0).eval (("mL", (GExpr.lit 0).eval eenv aenv + mL) :: eenv) aenv + mH)
+            :: ("mL", (GExpr.lit 0).eval eenv aenv + mL) :: eenv) aenv
+          = (tb (tOff + mL)).testBit mH := by
+        simp [GPred.eval, GExpr.eval, hT, htOff]
+      rw [hp]
+      by_cases hb : (tb (tOff + mL)).testBit mH = true
+      · rw [if_pos hb, show f + 2 = f + 1 + 1 from rfl, FormalRV.QParam.elab_ctrl,
+            FormalRV.QParam.elab_Rz]
+        simp only [hb, if_true]
+        rfl
+      · rw [if_neg hb]
+        simp only [hb, Bool.false_eq_true, if_false]
+        rfl
+    · simp only [GExpr.eval, hkH, Nat.sub_zero, Option.some_inj, Cost.mk.injEq, mpfRow]
+      refine ⟨by simp, by simp, ?_, by simp, by simp⟩
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl ?_
+      intro mH _
+      by_cases hb : (tb (tOff + mL)).testBit mH = true <;> simp [hb]
+  · simp only [GExpr.eval, hkL, Nat.sub_zero, Option.some_inj, maskedPhaseFlipsCost, czMaskedN,
+      Cost.mk.injEq]
+    refine ⟨by simp, by simp, ?_, by simp, by simp⟩
+    rw [Finset.mul_sum]
+
+/-! ### spec half -/
+
+theorem czMasked_lookup :
+    geDefs.find? (fun p => p.1 == "czMasked")
+      = some ("czMasked",
+              { params := ["kL", "kH", "tOff"],
+                body := SExpr.sum "mL" (.pow (.lit 2) (.var "kL"))
+                          (.sum "mH" (.pow (.lit 2) (.var "kH"))
+                            (.app "bit"
+                              [.idx "Tbar" (.add (.var "tOff") (.var "mL")), .var "mH"])) }) := rfl
+
+theorem bit_lookup :
+    geDefs.find? (fun p => p.1 == "bit")
+      = some ("bit",
+              { params := ["e", "k"],
+                body := SExpr.mod (.shr (.var "e") (.var "k")) (.lit 2) }) := rfl
+
+/-- `bit(e, k)` at the fuel the inner `Σ` hands it. -/
+theorem evalF_bit_call (F : Nat) (c : Ctx) (A B : SExpr) (ev bv : Nat)
+    (hA : SExpr.evalF geDefs F c A = ((ev : ℕ) : ℂ))
+    (hB : SExpr.evalF geDefs F c B = ((bv : ℕ) : ℂ)) :
+    SExpr.evalF geDefs (F + 1) c (SExpr.app "bit" [A, B])
+      = ((if ev.testBit bv then 1 else 0 : ℕ) : ℂ) := by
+  rw [evalF_app_any geDefs F c "bit" "bit" _ _ bit_lookup]
+  refine evalF_bit_any geDefs F _ "e" "k" ev bv ?_ ?_
+  · show SExpr.evalF geDefs F c A = _; exact hA
+  · show SExpr.evalF geDefs F c B = _; exact hB
+
+theorem czMasked_value (dim kL kH tOff : Nat) (tb : Nat → Nat) :
+    SExpr.evalF geDefs 64 (geCtxT dim kL kH tOff tb)
+        (SExpr.app "czMasked" [.var "kL", .var "kH", .var "tOff"])
+      = ((czMaskedN kL kH tOff tb : ℕ) : ℂ) := by
+  rw [show (64 : Nat) = 63 + 1 from rfl,
+      evalF_app3_unfold "czMasked" "kL" "kH" "tOff" _ czMasked_lookup 63
+        (geCtxT dim kL kH tOff tb) (.var "kL") (.var "kH") (.var "tOff")]
+  rw [evalF_var_any, evalF_var_any, evalF_var_any, look_kL, look_kH, look_tOff]
+  set c1 : Ctx :=
+    { geCtxT dim kL kH tOff tb with
+      vars := ("kL", ((kL : ℕ) : ℂ)) :: ("kH", ((kH : ℕ) : ℂ))
+                :: ("tOff", ((tOff : ℕ) : ℂ)) :: (geCtxT dim kL kH tOff tb).vars } with hc1
+  have l1 : c1.lookupVar "kL" = ((kL : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have l2 : c1.lookupVar "kH" = ((kH : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have l3 : c1.lookupVar "tOff" = ((tOff : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have larr : ∀ j, c1.lookupArr "Tbar" j = ((tb j : ℕ) : ℂ) := by
+    intro j; rw [hc1]; exact geCtxT_lookupTbar dim kL kH tOff tb j
+  refine (evalF_sum_nat geDefs 63 c1 "mL" (.pow (.lit 2) (.var "kL")) _ (2 ^ kL)
+      (fun mL => mpfRow tb tOff kH mL) ?_ ?_).trans ?_
+  · rw [evalF_pow_two_var geDefs 63 c1 "kL" kL l1]
+    simp only [toN, toI_natCast, Int.toNat_natCast]
+  · intro j _
+    set c2 : Ctx := c1.withVar "mL" ((j : ℕ) : ℂ) with hc2
+    have m2 : c2.lookupVar "kH" = ((kH : ℕ) : ℂ) := by
+      have h : c2.lookupVar "kH" = c1.lookupVar "kH" := by
+        rw [hc2]; simp [Ctx.withVar, Ctx.lookupVar]
+      rw [h, l2]
+    have m3 : c2.lookupVar "tOff" = ((tOff : ℕ) : ℂ) := by
+      have h : c2.lookupVar "tOff" = c1.lookupVar "tOff" := by
+        rw [hc2]; simp [Ctx.withVar, Ctx.lookupVar]
+      rw [h, l3]
+    have mL2 : c2.lookupVar "mL" = ((j : ℕ) : ℂ) := by
+      rw [hc2]; simp [Ctx.withVar, Ctx.lookupVar]
+    have marr : ∀ i, c2.lookupArr "Tbar" i = ((tb i : ℕ) : ℂ) := by
+      intro i; rw [hc2]; show c1.lookupArr "Tbar" i = _; exact larr i
+    refine (evalF_sum_nat geDefs 63 c2 "mH" (.pow (.lit 2) (.var "kH")) _ (2 ^ kH)
+        (fun mH => if (tb (tOff + j)).testBit mH then 1 else 0) ?_ ?_).trans ?_
+    · rw [evalF_pow_two_var geDefs 63 c2 "kH" kH m2]
+      simp only [toN, toI_natCast, Int.toNat_natCast]
+    · intro i _
+      set c3 : Ctx := c2.withVar "mH" ((i : ℕ) : ℂ) with hc3
+      have n3 : c3.lookupVar "mH" = ((i : ℕ) : ℂ) := by
+        rw [hc3]; simp [Ctx.withVar, Ctx.lookupVar]
+      have nT : c3.lookupVar "tOff" = ((tOff : ℕ) : ℂ) := by
+        have h : c3.lookupVar "tOff" = c2.lookupVar "tOff" := by
+          rw [hc3]; simp [Ctx.withVar, Ctx.lookupVar]
+        rw [h, m3]
+      have nL : c3.lookupVar "mL" = ((j : ℕ) : ℂ) := by
+        have h : c3.lookupVar "mL" = c2.lookupVar "mL" := by
+          rw [hc3]; simp [Ctx.withVar, Ctx.lookupVar]
+        rw [h, mL2]
+      have narr : ∀ u, c3.lookupArr "Tbar" u = ((tb u : ℕ) : ℂ) := by
+        intro u; rw [hc3]; show c2.lookupArr "Tbar" u = _; exact marr u
+      refine evalF_bit_call 62 c3 _ _ (tb (tOff + j)) i ?_ ?_
+      · rw [evalF_idx_any]
+        have hidx : SExpr.evalF geDefs 62 c3 (.add (.var "tOff") (.var "mL"))
+            = ((tOff + j : ℕ) : ℂ) :=
+          evalF_add_nat geDefs 62 c3 _ _ tOff j
+            (by rw [evalF_var_any]; exact nT) (by rw [evalF_var_any]; exact nL)
+        rw [hidx]
+        simp only [toN, toI_natCast, Int.toNat_natCast]
+        exact narr (tOff + j)
+      · rw [evalF_var_any]; exact n3
+    · rw [list_map_sum_range]; rfl
+  · rw [list_map_sum_range]; rfl
+
+theorem maskedPhaseFlips_resource_is_the_parse :
+    geMPFReq.resource =
+      [ (ResKey.toffoli, .lit 0), (ResKey.t, .lit 0)
+      , (ResKey.clifford, .mul (.lit 3) (.app "czMasked" [.var "kL", .var "kH", .var "tOff"]))
+      , (ResKey.rot, .lit 0), (ResKey.meas, .lit 0) ] := rfl
+
+theorem maskedPhaseFlips_R_count_parsed (dim kL kH tOff : Nat) (tb : Nat → Nat) :
+    specCostOK geMPFReq geDefs 64 (geCtxT dim kL kH tOff tb)
+      (maskedPhaseFlipsCost kL kH tOff tb) := by
+  intro key val hmem
+  rw [maskedPhaseFlips_resource_is_the_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · refine toI_of_natCast_eq (m := 3 * czMaskedN kL kH tOff tb) ?_
+    rw [evalF_mul', evalF_lit', czMasked_value dim kL kH tOff tb]
+    show _ = ((3 * czMaskedN kL kH tOff tb : ℕ) : ℂ)
+    push_cast; ring
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+
+theorem maskedPhaseFlips_R_count_parsed_holds (dim kL kH tOff : Nat) (tb : Nat → Nat)
+    (env : VarEnv) (off : Nat)
+    (kLE kHE ppLowE ppHighE tOffE : GExpr) (m : MapExpr) (hm : m.isId = true)
+    (hkL : kLE.eval env [("Tbar", tb)] = kL) (hkH : kHE.eval env [("Tbar", tb)] = kH)
+    (htOff : tOffE.eval env [("Tbar", tb)] = tOff) :
+    SpecCost env [("Tbar", tb)]
+      (elabAt geGadgets [("Tbar", tb)] (off + 6) env
+        (Circ.call "maskedPhaseFlips" [kLE, kHE, ppLowE, ppHighE, tOffE] m))
+      geMPFReq geDefs 64 (geCtxT dim kL kH tOff tb) :=
+  Meaning.SpecCost.intro
+    (maskedPhaseFlips_elab_cost env env off kLE kHE ppLowE ppHighE tOffE m hm tb rfl
+      kL kH tOff hkL hkH htOff)
+    (maskedPhaseFlips_R_count_parsed dim kL kH tOff tb)
+
+theorem maskedPhaseFlips_column_is_satisfiable :
+    SpecCost [] [("Tbar", fun _ => 5)]
+      (elabAt geGadgets [("Tbar", fun _ => 5)] (0 + 6) []
+        (Circ.call "maskedPhaseFlips" [.lit 2, .lit 2, .lit 0, .lit 4, .lit 0] MapExpr.idM))
+      geMPFReq geDefs 64 (geCtxT 64 2 2 0 (fun _ => 5)) :=
+  maskedPhaseFlips_R_count_parsed_holds 64 2 2 0 (fun _ => 5) [] 0
+    (.lit 2) (.lit 2) (.lit 0) (.lit 4) (.lit 0) MapExpr.idM rfl rfl rfl rfl
+
+theorem maskedPhaseFlips_circuit_costs_twentyfour_clifford :
+    Circ.cost? [] [("Tbar", fun _ => 5)]
+      (elabAt geGadgets [("Tbar", fun _ => 5)] 20 []
+        (Circ.call "maskedPhaseFlips" [.lit 2, .lit 2, .lit 0, .lit 4, .lit 0] MapExpr.idM))
+      = some { cliff := 24 } := rfl
+
+theorem maskedPhaseFlips_unelaborated_call_refuses_to_price (env : VarEnv) :
+    Circ.cost? env [("Tbar", fun _ => 5)]
+      (elabAt geGadgets [("Tbar", fun _ => 5)] 0 env
+        (Circ.call "maskedPhaseFlips" [.lit 2, .lit 2, .lit 0, .lit 4, .lit 0] MapExpr.idM))
+      = none := rfl
+
+theorem maskedPhaseFlips_refutes_a_table_blind_cost (dim kL kH tOff : Nat) (tb : Nat → Nat)
+    (hnz : czMaskedN kL kH tOff tb ≠ 0) :
+    ¬ specCostOK geMPFReq geDefs 64 (geCtxT dim kL kH tOff tb) ({} : Cost) := by
+  intro h
+  have hgood := maskedPhaseFlips_R_count_parsed dim kL kH tOff tb
+  have hmem : (ResKey.clifford,
+      (SExpr.mul (.lit 3) (.app "czMasked" [.var "kL", .var "kH", .var "tOff"])))
+        ∈ geMPFReq.resource := by
+    rw [maskedPhaseFlips_resource_is_the_parse]; simp
+  have h1 := h _ _ hmem
+  have h2 := hgood _ _ hmem
+  dsimp only at h1 h2
+  rw [← h1] at h2
+  simp only [maskedPhaseFlipsCost] at h2
+  omega
+
+
 /-! ## §10 ⚠⚠ WHAT IS **NOT** DONE, SAID PLAINLY
 
-1. **SEVEN COLUMNS ARE WELDED; ELEVEN OF THE EIGHTEEN `resource` BLOCKS ARE NOT.**  The seven are
-   `hadamards`, `holdCtrl`, `copyWindowTo`, `gExpAllMeasure`, `readout` (§9), `gRunwayAdd` (§11) and
-   `powerProduct` (§12).  ⚠ The eleven remaining are named in (3) and (5).
+1. **EIGHT COLUMNS ARE WELDED; TEN OF THE EIGHTEEN `resource` BLOCKS ARE NOT.**  The eight are
+   `hadamards`, `holdCtrl`, `copyWindowTo`, `gExpAllMeasure`, `readout` (§9), `gRunwayAdd` (§11),
+   `powerProduct` (§12) and `maskedPhaseFlips` (§13).  ⚠ The ten remaining are named in (5).
 2. **THE DIVISION RAIL HOLE IS CLOSED, AND IT WAS THE ONE NAMED.**  The previous pass recorded
    `readout` as blocked because its `meas` entry unfolds through `pieceCount` to `ceilDiv`, i.e. to
    `//` inside `SExpr.evalF`, with no ℂ→ℕ bridge for integer division.  `QParamEval.lean` §5 now
@@ -1702,14 +2029,29 @@ theorem powerProduct_circuit_costs_eleven_toffoli :
    rule; §12 is this lane's first use.  ⚠ AND `gRunwayAdd` NEVER NEEDED IT — its cell is a constant
    `relocAdder` call and the real blocker was the four-level call descent (§11).  A blocker list
    that groups by SYMPTOM rather than by cause mis-attributes.
-4. ⚠⚠ **STILL BLOCKED, AND FOR A REASON THAT IS NOT A MISSING RULE.**  `unaryQROMSegCoh` is
-   genuinely RECURSIVE, so it is fuel-bounded: a `∀ d` claim about it is FALSE past the fuel, and no
-   loop rule applies because there is no loop.  `ge2021Unlookup`, `maskedPhaseFlips` and
-   `cliffQROM`'s entries evaluate a `Σ` over an ARRAY read (`T`/`Tbar`), which needs the `.idx`
-   arm of `evalF_sum_nat` bridged to `GPred.testBit` on the circuit side — a real gap, not effort.
-5. **THE REMAINING ELEVEN.**  Composite: `cosetPrepFromZero`, `mulInPlaceConst`, `gLaRwAtLoaded`,
+4. ✅ **THE ARRAY-Σ HOLE IS CLOSED, AND THIS ITEM USED TO SAY IT WAS "A REAL GAP, NOT EFFORT".**
+   It read: *"`ge2021Unlookup`, `maskedPhaseFlips` and `cliffQROM`'s entries evaluate a `Σ` over an
+   ARRAY read (`T`/`Tbar`), which needs the `.idx` arm of `evalF_sum_nat` bridged to
+   `GPred.testBit` on the circuit side — a real gap, not effort."*  **THERE WAS NO MISSING RULE.**
+   `evalF_idx_any` and `GExpr.eval`'s `.idx` arm both already existed, `FormalRV/QParamSpec/LookupParsed.lean`
+   already spends exactly this bridge, and what was actually missing was a CONTEXT carrying `arrs`
+   — one `def`.  §13 closes `maskedPhaseFlips` through it.  ⚠ RETRACTED, and the lesson is the one
+   `a-tally-is-not-a-text` records: a blocker asserted by name is not a blocker measured.
+   ⚠⚠ **WHAT IS STILL BLOCKED IS `unaryQROMSegCoh`, AND FOR A DIFFERENT REASON.**  It is genuinely
+   RECURSIVE, so it is fuel-bounded: a `∀ d` claim at a FIXED fuel is FALSE past that fuel, and no
+   loop rule applies because there is no loop.  Its `toffoli`/`t`/`meas` keys are array-free
+   (`2^d − 1`); only `clifford` (`cliffQROM`) reads `T`, and §13's bridge is what that key needs
+   once the recursion is stated at a fuel that is a FUNCTION of `d`.
+5. **THE REMAINING TEN.**  Composite: `cosetPrepFromZero`, `mulInPlaceConst`, `gLaRwAtLoaded`,
    `gLaRunwayAt`, `gIdealIQFT`, `gModExpIdealLoaded`, `gMultiplyAddRwLoaded`, `ge2021Ideal`.
-   Array-Σ (see (4)): `unaryQROMSegCoh`, `ge2021Unlookup`, `maskedPhaseFlips`.
+   Recursion-bounded (see (4)): `unaryQROMSegCoh`.  Array-Σ over a `define` chain that goes through
+   `unaryQROMSegCoh`'s own keys: `ge2021Unlookup`.
+   ⚠ **AND SEVEN OF THOSE TEN ARE BLOCKED ON EACH OTHER, NOT ON A RULE.**  `ge2021Ideal` →
+   `gModExpIdealLoaded` → `gMultiplyAddRwLoaded` → `gLaRwAtLoaded` → `gLaRunwayAt` →
+   {`unaryQROMSegCoh`, `gRunwayAdd` ✅, `ge2021Unlookup`} is ONE chain: every composite in it prices
+   as a loop over the next, so the whole spine falls the moment `unaryQROMSegCoh` and
+   `ge2021Unlookup` do.  `mulInPlaceConst`/`cosetPrepFromZero` and `gIdealIQFT` are the two
+   INDEPENDENT remainders — see (8).
 6. **`depth` / `width` / `ops` / `qubits` ARE NOT PROVED BY ANY OF IT** — `specCostOK` reads them as
    `True`.  §11's `gRunwayAdd` declares a `qubits` key and it is a `trivial`.
 7. **THE IMPLEMENTATION DEFECTS FOUND ARE RECORDED, NOT FIXED.**  Three, all at the `.prog`, and
@@ -1796,5 +2138,17 @@ theorem powerProduct_circuit_costs_eleven_toffoli :
 #print axioms powerProduct_R_count_parsed_holds
 #print axioms powerProduct_column_is_satisfiable
 #print axioms powerProduct_circuit_costs_eleven_toffoli
+-- §13 — the array-Σ cell
+#print axioms czMasked_lookup
+#print axioms bit_lookup
+#print axioms maskedPhaseFlips_defines
+#print axioms maskedPhaseFlips_elab_cost
+#print axioms czMasked_value
+#print axioms maskedPhaseFlips_R_count_parsed
+#print axioms maskedPhaseFlips_R_count_parsed_holds
+#print axioms maskedPhaseFlips_column_is_satisfiable
+#print axioms maskedPhaseFlips_circuit_costs_twentyfour_clifford
+#print axioms maskedPhaseFlips_unelaborated_call_refuses_to_price
+#print axioms maskedPhaseFlips_refutes_a_table_blind_cost
 
 end FormalRV.Audit.GidneyEkera2021.ResourceProof
