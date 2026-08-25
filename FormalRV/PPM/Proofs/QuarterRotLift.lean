@@ -258,6 +258,45 @@ theorem ZXZ_is_H (ψ : StateVec 1) :
 #print axioms ZXZ_explicit
 #print axioms ZXZ_is_H
 
+
+/-! ## §7 ★★★★★★ **THE `yState` PREP REALLY PRODUCES `|Y+⟩`**
+
+★★ EVERY `quarterRot` GADGET STARTS HERE AND NOTHING PROVED IT.  `ToCirc.prepCirc` lowers
+`prepMagic .yState a` to `H ; S` from `|0⟩`, and §3's four branch identities all take the ancilla
+to BE `yKet`.  Those are two different objects until this theorem connects them: without it every
+branch identity is about a state the compiler might not actually prepare.
+
+⚠ AND IT IS WHY "MAGIC-STATE INJECTION" IS NOT A BLOCKER FOR `ex_DJ`.  `S·H|0⟩` is a CLIFFORD
+preparation of a STABILISER state — `yKet`'s own docstring says so — and `ex_DJ` uses `yState`
+exclusively (0 `tState`, 0 `ppmRot`, measured).  The `.tState` arm is `H ; T`, also concrete; only
+`.cczState` is refused, and no corpus artifact prepares one. -/
+
+/-- `S` as a 2×2 matrix — the second half of the `yState` preparation. -/
+noncomputable def sMatrix2 : Matrix (Fin 2) (Fin 2) ℂ := !![1, 0; 0, I]
+
+/-- `|0⟩`. -/
+noncomputable def zeroKet : StateVec 1 := !![1; 0]
+
+/-- `√2 / 2 = 1 / √2` — the two spellings the corpus uses for the same amplitude.  `hMatrix`
+writes `√2/2`; `yKet` writes `1/√2`. -/
+theorem sqrt2_half_eq : ((Real.sqrt 2 : ℂ)) / 2 = 1 / (Real.sqrt 2 : ℂ) := by
+  have hne : ((Real.sqrt 2 : ℂ)) ≠ 0 := by
+    have : (0 : ℝ) < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
+    exact_mod_cast ne_of_gt this
+  field_simp
+  linear_combination sqrt2_mul_self
+
+/-- ★★★★★★ **`S·H|0⟩ = |Y+⟩`.** -/
+theorem prep_yState_is_yKet : sMatrix2 * (hMatrix * zeroKet) = yKet := by
+  have h := sqrt2_half_eq
+  ext i j
+  rw [Matrix.mul_apply, Fin.sum_univ_two]
+  fin_cases i <;> fin_cases j <;>
+    simp [sMatrix2, hMatrix, zeroKet, yKet, Matrix.mul_apply, Fin.sum_univ_two] <;>
+    rw [h] <;> ring
+
+#print axioms prep_yState_is_yKet
+
 /-- ⚠⚠ **ANTI-VACUITY: the two axes are DIFFERENT operators.**  Without this, §2 could be four
 equations about one projector wearing two names, and §3 would collapse.  `Z⊗Z` and `I⊗X` disagree
 already at entry `(0,1)`: the first is diagonal, the second is not. -/
