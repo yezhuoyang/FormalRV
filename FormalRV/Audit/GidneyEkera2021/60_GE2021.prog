@@ -331,7 +331,8 @@ gadget gModExpIdealLoaded[q: dim, c: dim](wExp, wMul, W, bits, gSep, pieceLen, p
   for 0 ≤ m < numMults:
     gMultiplicationRwLoaded(wExp, wMul, W, bits, gSep, pieceLen, pBase, wBase,
                             addrZone, expWire, m, m, numWin, numWinMul,
-                            tSize, ctrl, cb) @ id()
+                            tSize, ctrl,
+                            cb + m*(2*numWinMul*(2^(wExp + wMul) - 1))) @ id()
 
 spec gModExpIdealLoaded:
   requires  0 < numMults  ∧  0 < numWinMul  ∧  0 < wExp  ∧  0 < wMul
@@ -360,7 +361,8 @@ gadget gMultiplicationRwLoaded[q: dim, c: dim](wExp, wMul, W, bits, gSep, pieceL
   gMultiplyAddRwLoaded(wExp, wMul, W, bits, gSep, pieceLen, pBase, wBase, addrZone,
                        eBase, eWin, m, 0, numWin, numWinMul, tSize, ctrl, cb) @ id()
   gMultiplyAddRwLoaded(wExp, wMul, W, bits, gSep, pieceLen, pBase, wBase, addrZone,
-                       eBase, eWin, m, 1, numWin, numWinMul, tSize, ctrl, cb) @ id()
+                       eBase, eWin, m, 1, numWin, numWinMul, tSize, ctrl,
+                       cb + numWinMul*(2^(wExp + wMul) - 1)) @ id()
 
 gadget gMultiplyAddRwLoaded[q: dim, c: dim](wExp, wMul, W, bits, gSep, pieceLen, pBase,
                                             wBase, addrZone, eBase, eWin, m, pass, numWin,
@@ -371,7 +373,7 @@ gadget gMultiplyAddRwLoaded[q: dim, c: dim](wExp, wMul, W, bits, gSep, pieceLen,
                   pBase + ((m + pass + 1)%2)*(wBase - pBase),
                   addrZone, eBase, eWin, m, k, ctrl,
                   ((2*m + pass)*numWinMul + k)*tSize,
-                  cb) @ id()
+                  cb + k*(2^(wExp + wMul) - 1)) @ id()
 
 spec gMultiplyAddRwLoaded:
   requires  0 < numWinMul  ∧  0 < wMul  ∧  0 < wExp  ∧  pass < 2
