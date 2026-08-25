@@ -12,10 +12,11 @@
 
 codes:
   LP39 [[39,7,?]]
+  lp39 [[39,7,?]]
 
 program[q: 7, c: 108, anc: 13] (LP39[1] M):
   alloc anc[0,13)
-  lp39[[39,7,?]] T0 = merge Z[M[0][1]] Z[M[0][6]] with anc[0,13)
+  lp39 T0 = merge Z[M[0][1]] Z[M[0][6]] with anc[0,13)
   extract T0[0][0] rounds=3 -> c[0,108)
   Z[M[0][1]] Z[M[0][6]] = split T0
   decode rounds=3 c[0,108)

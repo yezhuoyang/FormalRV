@@ -20,11 +20,12 @@ witness n=5
 
 codes:
   Surface [[9,1,3]]
+  mergedSurface [[18,1,3]]
 
 program[q: 2*n, c: 48*n, anc: 5*n] (Surface[2*n] P):
   for 0 <= i < n:
     alloc anc[5*i, 5*i+5):
-      mergedSurface[[18,1,3]] T = merge Z[P[i][0]] Z[P[n+i][0]] with anc[5*i, 5*i+5):
+      mergedSurface T = merge Z[P[i][0]] Z[P[n+i][0]] with anc[5*i, 5*i+5):
         extract T[0][0] rounds=3 -> c[48*i, 48*i+48)
         decode  rounds=3         c[48*i, 48*i+48)
 

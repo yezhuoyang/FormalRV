@@ -57,11 +57,32 @@ the FIRST, so a register whose type `codes:` does not list is refused. -/
 
 /-- `Surface [[9,1,3]]` — a `codes:` TYPE line.  ⚠ A line naming a register is refused: that named
 global block is what a gadget must not be able to reach. -/
-def parseCodeTypeP (l : String) : Except String (String × CSSCode × Nat) :=
+def parseCodeTypeP (l : String) : Except String (String × CSSCode × Nat × Nat) :=
   let t := l.trim
   if (t.splitOn ":").length != 1 then
     .error s!"`codes:` entry `{t}` names a register — `codes:` lists TYPES only"
-  else (parseCode t).map (fun ck => (((t.splitOn "[[").headD t).trim, ck.1, ck.2))
+  else
+    match t.splitOn "[[" with
+    | [nm, rest] =>
+        match (rest.trim.dropRight 2).splitOn "," with
+        | [nS, kS, dS] =>
+            match nS.trim.toNat?, kS.trim.toNat? with
+            | some dn, some dk =>
+                let nm := nm.trim
+                match codeOfName nm ((dS.trim.toNat?).getD 0) with
+                -- ★ CONSTRUCTIBLE — `[[n,k,d]]` is checked against the registry.
+                | some c =>
+                    if c.n != dn then .error s!"declared [[{dn},…]] but `{nm}` has n = {c.n}"
+                    else if FormalRV.QEC.derivedK c != dk then
+                      .error s!"declared [[{dn},{dk},…]] but `{nm}` has k = {FormalRV.QEC.derivedK c}"
+                    else .ok (nm, c, dk, dn)
+                -- ★ DECLARED ONLY — a merged block cannot be constructed.  `default` is never used
+                --   as a code: `parseRegDeclP`'s caller refuses a declared-only type for a REGISTER,
+                --   and a merge binding reads only `n`/`k`.
+                | none => .ok (nm, default, dk, dn)
+            | _, _ => .error s!"expected [[n,k,d]] with numeric n and k in `{t}`"
+        | _ => .error s!"expected [[n,k,d]] in `{t}`"
+    | _ => .error s!"expected `Name [[n,k,d]]` in `{t}`"
 
 /-- `Surface[2] P` — one register a unit declares.  The count is a NUMERAL here: this reader is the
 ground rail (`Header` is all `Nat`), which is why the parametric files live on the other one. -/
@@ -78,6 +99,17 @@ def parseRegDeclP (l : String) : Except String (String × Nat × String) :=
               else .ok (ty.trim, c, nm.trim)
       | _ => .error s!"expected `Type[count] Name` in `{t}`"
   | _ => .error s!"expected `Type[count] Name` in `{t}`"
+
+/-- ★★ A MERGE BINDING NAMES A TYPE `codes:` DECLARES.  Owner: *"you should declare code type
+`mergedSurface[[18,1,3]]` in the code declaration"*.  This reader gets the same rule as
+`File.lean`'s, or the two rails disagree about what a merge line means.
+★ `n` is still verified against the operands by `mergeAt`; the DECLARATION moved, the obligation
+did not. -/
+def mergedTyP (tys : List (String × CSSCode × Nat × Nat)) (nm : String) :
+    Except String (String × Nat × Nat) :=
+  match tys.find? (fun t => t.1 == nm.trim) with
+  | some (n', _, dk, dn) => .ok (n', dn, dk)
+  | none => .error s!"merge binds code type `{nm.trim}`, which the `codes:` section does not declare"
 
 /-- The register list of a `program[…] (regs):` header, unparsed; `""` when there is none. -/
 def headerRegs (l : String) : String :=
@@ -137,7 +169,7 @@ def parseProgram (src : String) :
   let ls := logicalLines src
   let mut fams : List BlockFamily := []
   -- ★ `codes:` fills THIS; the program header's register list turns it into `fams`.
-  let mut tys : List (String × CSSCode × Nat) := []
+  let mut tys : List (String × CSSCode × Nat × Nat) := []
   let mut stmts : List QECStmt := []
   let mut rngs : List CRange := []
   let mut allocd : List CRange := []
@@ -165,7 +197,7 @@ def parseProgram (src : String) :
           | .ok (ty, cnt, nm) =>
             match tys.find? (fun t => t.1 == ty) with
             | none => throw s!"line {ln}: register `{nm}` has code type `{ty}`, which `codes:` does not list"
-            | some (_, cd, k) =>
+            | some (_, cd, k, _) =>
               if fams.any (fun f => f.name == nm) then
                 throw s!"line {ln}: register `{nm}` is declared twice"
               else fams := fams ++ [⟨nm, cnt, cd, k⟩]
@@ -269,7 +301,7 @@ def parseProgram (src : String) :
                   throw s!"line {ln}: `merge` needs TWO OR MORE logical qubits; got {as.length}"
                 else if !(allocd.contains ar) then
                   throw s!"line {ln}: `with anc[{ar.lo},{ar.hi})` names ancillas that were never `alloc`ed"
-                else match parseDeclaredParams ty, mergeAt D ax as with
+                else match mergedTyP tys ty, mergeAt D ax as with
                   | .error e, _ => throw s!"line {ln}: {e}"
                   | _, none => throw s!"line {ln}: address out of range"
                   | .ok (_, mn, _), some st =>

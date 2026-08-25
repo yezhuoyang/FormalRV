@@ -196,6 +196,11 @@ structure SAddr where
 /-- The block a merge BINDS: `mergedSurface[[18,1,3]] T0 = … with anc[0,5)`.
 ★ `n` is checked against the operands — a merge preserves data — so it is a claim, not a label. -/
 structure MergedBlk where
+  /-- The code TYPE this block has, as `codes:` declares it — `mergedSurface`, `bridged`, `lp39`.
+  ★ The parameters live in `codes:`, not here: repeating `[[n,k,d]]` at every merge site stated the
+  same thing many times and let the statements disagree. -/
+  ty   : String
+  /-- The block this merge BINDS — the `T0` an `extract` then names. -/
   name : String
   n    : Nat
   k    : Nat

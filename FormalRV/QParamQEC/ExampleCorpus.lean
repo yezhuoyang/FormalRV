@@ -90,3 +90,5 @@ theorem two_block_merge_shape :
       = some (QECStmt.mergeOp [⟨.lit 0, .lit 0, PKind.z⟩, ⟨.lit 1, .lit 0, PKind.z⟩]) := rfl
 
 end FormalRV.QParamQEC
+
+-- ⚠ touched: `.qec` edits are invisible to Lake, so a green build of this file can be a REPLAY.

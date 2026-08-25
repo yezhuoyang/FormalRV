@@ -135,9 +135,22 @@ is checked is a gate; redundancy that is not is how two numbers drift apart. -/
 structure CodeType where
   /-- The construction's name as written, e.g. `Surface`. -/
   tyName : String
-  code   : CSSCode
+  /-- Data qubits, as declared. -/
+  n      : Nat
   /-- Logical qubits per block. -/
   k      : Nat
+  /-- The distance EXACTLY as written — `3`, or `?` where the code has none to state.  Kept as
+  text so the `codes:` line round-trips; nothing computes with it. -/
+  dStr   : String
+  /-- ★★ `some` ⇒ CONSTRUCTIBLE: the registry builds it and `[[n,k,d]]` was CHECKED against it.
+  `none` ⇒ **DECLARED ONLY**.
+
+  A MERGED block cannot be constructed — `ParserProgram`'s own header says so: its parameters need
+  the merged stabilizer group, which this surface does not build.  So `mergedSurface [[18,1,3]]`
+  and `bridged [[48,1,3]]` are declarations, and their `n` is checked where it CAN be: at the merge
+  site, by `obMergedN`, against the operands' data qubits.  ⚠ A declared-only type may NOT back a
+  REGISTER — a register holds real patches — which is what keeps `madeUpCode` refused. -/
+  code   : Option CSSCode
 
 /-- `Surface [[9,1,3]]` — a `codes:` line.  ⚠ NO `name :` and NO `count x`: a `codes:` line that
 declared either would be the global block this grammar exists to remove. -/
@@ -147,7 +160,28 @@ def parseCodeType (l : String) : Except String CodeType :=
     .error s!"`codes:` entry `{t}` names a register — `codes:` lists TYPES only. Declare blocks in \
 the unit that owns them, as `Surface[count] Name` in its signature."
   else
-    (parseCode t).map (fun ck => ⟨((t.splitOn "[[").headD t).trim, ck.1, ck.2⟩)
+    match t.splitOn "[[" with
+    | [nm, rest] =>
+        match (rest.trim.dropRight 2).splitOn "," with
+        | [nS, kS, dS] =>
+            match nS.trim.toNat?, kS.trim.toNat? with
+            | some n, some k =>
+                let nm := nm.trim
+                let d  := dS.trim
+                match codeOfName nm ((d.toNat?).getD 0) with
+                -- ★ CONSTRUCTIBLE: `[[n,k,d]]` is a claim the registry is held to.
+                | some c =>
+                    if c.n != n then .error s!"declared [[{n},…]] but `{nm}` has n = {c.n}"
+                    else if FormalRV.QEC.derivedK c != k then
+                      .error s!"declared [[{n},{k},…]] but `{nm}` has k = {FormalRV.QEC.derivedK c}"
+                    else .ok ⟨nm, n, k, d, some c⟩
+                -- ★ DECLARED ONLY.  Legal, and usable ONLY as a merge binding; `resolveRegs`
+                --   refuses it for a register, which is what keeps an unknown construction from
+                --   becoming a block of real patches.
+                | none => .ok ⟨nm, n, k, d, none⟩
+            | _, _ => .error s!"expected [[n,k,d]] with numeric n and k in `{t}`"
+        | _ => .error s!"expected [[n,k,d]] in `{t}`"
+    | _ => .error s!"expected `Name [[n,k,d]]` in `{t}`"
 
 /-- A register declared by a unit: `Surface[2*n] P`. -/
 structure RegDecl where
@@ -349,6 +383,15 @@ structure QecFile where
   `merges: n`, so the value is an `IdxExpr` and the check is an EVALUATION at the witness points,
   exactly as §9's arithmetic checks are. -/
   claims : List (String × IdxExpr) := []
+  /-- ★★ THE PROGRAM'S REGISTERS, WITH **SYMBOLIC** COUNTS.  `decl.families` grounds every count
+  at the FIRST witness point (`BlockFamily.count : Nat`), so rendering from it turned
+  `Surface[2*n] P` into `Surface[4] P` and the file then went out of range at its own SECOND
+  witness — a file refusing itself one round trip later. -/
+  regs   : List RegDecl := []
+  /-- ★★ THE `codes:` TYPE REGISTRY.  Includes DECLARED-ONLY types (`mergedSurface`, `bridged`),
+  which back no register and so appear nowhere in `decl.families` — without this field a rendered
+  file's `codes:` lost exactly the types its merges bind, and the re-read refused every merge. -/
+  types  : List CodeType := []
   /-- ★★ THE GADGET TABLE — the file's `gadget nm(formals):` blocks, in DECLARATION ORDER.
 
   Without this field a `QECProg.call` could not be given a meaning by anything holding a `QecFile`,
@@ -523,7 +566,10 @@ def resolveRegs (tys : List CodeType) (rs : List RegDecl) : Except String (List 
         | some t =>
             if fs.any (fun g => g.name == r.name) then
               .error s!"register `{r.name}` is declared twice in one signature"
-            else .ok (fs ++ [⟨r.name, r.count, t.code, t.k⟩]))
+            else match t.code with
+            | none =>
+                .error s!"register `{r.name}` has code type `{r.tyName}`, which `codes:` DECLARES but cannot CONSTRUCT — a declared-only type (a merged block) may be bound by a `merge`, never held by a register"
+            | some c => .ok (fs ++ [⟨r.name, r.count, c, t.k⟩]))
     (.ok [])
 
 /-- Register name → its patch base, for one unit. -/
@@ -927,6 +973,16 @@ def callBinders (ln : Nat) (formals : List String) (args : List IdxExpr) :
       let s : IdxExpr := .var (snap k)
       (formals.getD k "_", s, IdxExpr.add s (.lit 1)))
 
+/-- ★★ A MERGE BINDING NAMES A **DECLARED** TYPE.  Owner: *"you should declare code type
+`mergedSurface[[18,1,3]]` in the code declaration"*.  Repeating `[[n,k,d]]` at every merge site
+stated the same parameters many times, so they could disagree; `codes:` states them once and a type
+it does not list is REFUSED.  ★ `n` is still checked against the operands by `obMergedN` — the
+declaration moved, the obligation did not. -/
+def mergedTy (tys : List CodeType) (nm : String) : Except String (String × Nat × Nat) :=
+  match tys.find? (fun t => t.tyName == nm.trim) with
+  | some t => .ok (t.tyName, t.n, t.k)
+  | none => .error s!"merge binds code type `{nm.trim}`, which the `codes:` section does not declare"
+
 /-! ## §11. ★ THE READER'S STATE.
 
 `live`, `merges` and `binders` flow DOWN into a nested block and are RESTORED on the way out.
@@ -966,6 +1022,10 @@ structure GadgetR where
 ★ **C8 is structural**: the table holds only gadgets already read, so a call can never name a
 gadget declared later and expansion terminates. -/
 structure ReadCtx where
+  /-- ★★ The file's `codes:` type registry — a merge BINDING names a type declared there rather
+  than repeating `[[n,k,d]]` inline.  Owner: *"you should declare code type mergedSurface[[18,1,3]]
+  in the code declaration"*. -/
+  types   : List CodeType := []
   /-- The registers THIS UNIT declares — the program's, or one gadget's.  ★ Not the file's: that is
   the whole point of §0b. -/
   fams    : List FamilyE
@@ -1339,7 +1399,7 @@ def readBlockAt : Nat → Nat → ReadCtx → RState → Lines → List QECProg 
                   match ((splitTop ',' ((selS.trim.drop 7).toString)).filter
                             (fun x => !x.isEmpty)).mapM parseCSlot,
                         parseFactorsE tS, parseFactorsE eS,
-                        parseRangeE "anc" ancS, parseDeclaredParams tyS with
+                        parseRangeE "anc" ancS, mergedTy C.types tyS with
                   | some sel, some fT, some fE, some ar, .ok dp =>
                     if fT.isEmpty || fE.isEmpty then
                       .error s!"line {ln}: a `when … merge` branch measures nothing"
@@ -1378,7 +1438,7 @@ def readBlockAt : Nat → Nat → ReadCtx → RState → Lines → List QECProg 
             match wsTop decl with
             | [tyS, nmS] =>
               match (tgtsS.splitOn " & ").mapM parseFactorsE,
-                    parseRangeE "anc" ancS, parseDeclaredParams tyS with
+                    parseRangeE "anc" ancS, mergedTy C.types tyS with
               | some tgts, some ar, .ok dp =>
                 if tgts.any List.isEmpty || tgts.isEmpty then
                   .error s!"line {ln}: a `mergeBatch` target measures nothing"
@@ -1413,7 +1473,7 @@ def readBlockAt : Nat → Nat → ReadCtx → RState → Lines → List QECProg 
           | [decl, facS] =>
             match wsTop decl with
             | [tyS, nmS] =>
-              match parseFactorsE facS, parseRangeE "anc" ancS, parseDeclaredParams tyS with
+              match parseFactorsE facS, parseRangeE "anc" ancS, mergedTy C.types tyS with
               | some fac, some ar, .ok dp =>
                 if fac.isEmpty then .error s!"line {ln}: `merge` measures nothing"
                 -- ⚠⚠ §0b ENFORCEMENT: a unit addresses ONLY the registers its signature declares.
@@ -1438,7 +1498,7 @@ def readBlockAt : Nat → Nat → ReadCtx → RState → Lines → List QECProg 
                   if body.isEmpty then .error s!"line {ln}: `{nmS.trim}` has an empty body" else
                   readBlockAt f ind C { st' with merges := st.merges } rest'
                     (seqAll ([QECProg.stmt (QECStmt.mergeOp (targetAt C.bases fac)
-                                 (some ⟨nmS.trim, dp.2.1, dp.2.2, ⟨ar.lo, ar.hi⟩⟩))]
+                                 (some ⟨dp.1, nmS.trim, dp.2.1, dp.2.2, ⟨ar.lo, ar.hi⟩⟩))]
                               ++ body ++ [QECProg.stmt QECStmt.split]) :: acc)
               | _, _, _ =>
                 .error s!"line {ln}: expected `<code>[[n,k,d]] T = merge <factors> with anc[lo,hi):`"
@@ -1519,6 +1579,8 @@ structure FState where
   fams    : List FamilyE := []
   /-- ★ `codes:` — the file's registry of code TYPES.  Names no register and allocates no patch. -/
   types   : List CodeType := []
+  /-- The program's register declarations, kept SYMBOLICALLY for the printer. -/
+  progRegs : List RegDecl := []
   /-- Each gadget's declared registers, for the call-site compatibility check. -/
   regs    : List (String × List FamilyE) := []
   gads    : List GadgetR := []
@@ -1595,7 +1657,7 @@ def readTop : Nat → FState → Lines → Except String FState
           .error s!"line {ln}: `gadget {nm.trim}` has an empty body"
         else
           match readBlockAt (rest.length + 1) (nextInd rest)
-                  ⟨regs, gadgetBases regs, S.gads⟩ {} rest [] with
+                  ⟨S.types, regs, gadgetBases regs, S.gads⟩ {} rest [] with
           | .error e => .error e
           | .ok (body, st', rest') =>
             if body.isEmpty then .error s!"line {ln}: `gadget {nm.trim}` has an empty body"
@@ -1627,12 +1689,12 @@ def readTop : Nat → FState → Lines → Except String FState
         else
         if nextInd rest == 0 then .error s!"line {ln}: `program` has an empty body" else
         match readBlockAt (rest.length + 1) (nextInd rest)
-                ⟨regs, progBases regs, S.gads⟩ {} rest [] with
+                ⟨S.types, regs, progBases regs, S.gads⟩ {} rest [] with
         | .error e => .error e
         | .ok (body, st', rest') =>
           if body.isEmpty then .error s!"line {ln}: `program` has an empty body" else
           readTop f { S with hasProg := true, qubits := q, cbits := c, anc := a,
-                             fams := regs,
+                             fams := regs, progRegs := rds,
                              prog := seqAll body,
                              obs := S.obs ++ st'.obs,
                              cExt := S.cExt ++ st'.cExt,
@@ -1876,7 +1938,7 @@ def parseQecSource (src : String) : Except String QecSource :=
                                 points := pts.map WPoint.vars,
                                 decl := declAt S.fams p0.env p0.aenv,
                                 qubits := S.qubits, cbits := S.cbits, anc := S.anc,
-                                prog := S.prog, claims := S.claims,
+                                prog := S.prog, claims := S.claims, types := S.types, regs := S.progRegs,
                                 gadgets := S.gads.map GadgetR.gad },
                       arrays := S.arrays, points := pts, fams := S.fams,
                       gadgets := S.gads.map GadgetR.gad }
@@ -1904,7 +1966,20 @@ REFUSED, not silently reinterpreted. -/
 #guard (parseCodeType "P : 2*n x rotatedSurface[[9,1,3]]").toOption.isNone
 -- ⚠ …and a mis-stated [[n,k,d]] still is, so the type check did not get weaker.
 #guard (parseCodeType "Surface [[8,1,3]]").toOption.isNone
-#guard (parseCodeType "NotACode [[9,1,3]]").toOption.isNone
+/-! ★★ AN UNKNOWN NAME IS A **DECLARED-ONLY** TYPE, NOT A REFUSAL — a merged block cannot be
+constructed, so `mergedSurface [[18,1,3]]` has to be sayable.  What keeps that from becoming a hole
+is that a declared-only type may NOT back a REGISTER (`resolveRegs`), and that its `n` IS checked
+at the merge site by `obMergedN` against the operands' data qubits. -/
+#guard (parseCodeType "NotACode [[9,1,3]]").toOption.isSome
+#guard ((parseCodeType "NotACode [[9,1,3]]").toOption.bind (fun t => t.code)).isNone
+#guard ((parseCodeType "Surface [[9,1,3]]").toOption.bind (fun t => t.code)).isSome
+#guard ((parseCodeType "mergedSurface [[18,1,3]]").toOption.map CodeType.n) == some 18
+/-! ⚠ …and the distance is kept AS WRITTEN, so `lp39 [[39,7,?]]` round-trips its `?`. -/
+#guard ((parseCodeType "lp39 [[39,7,?]]").toOption.map CodeType.dStr) == some "?"
+/-! ⚠⚠ A DECLARED-ONLY TYPE IS REFUSED FOR A REGISTER — this is where `madeUpCode` still dies. -/
+#guard (resolveRegs [⟨"NotACode", 9, 1, "3", none⟩] [⟨"NotACode", .lit 1, "P"⟩]).toOption.isNone
+#guard (resolveRegs ((parseCodeType "Surface [[9,1,3]]").toOption.toList)
+          [⟨"Surface", .lit 1, "P"⟩]).toOption.isSome
 
 /-! A register declaration is `Type[count] Name`, and the count is SYMBOLIC. -/
 #guard ((parseRegDecl "Surface[9] Q").toOption.map RegDecl.name) == some "Q"

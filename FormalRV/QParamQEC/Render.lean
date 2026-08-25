@@ -299,6 +299,14 @@ def condLine (D : QecDecl) (sel : List IdxExpr) (tT tE : LTarget) : String :=
   "when parity[" ++ String.intercalate ", " (sel.map cslotOf) ++ "] merge "
     ++ targetOf D tT ++ " : " ++ targetOf D tE
 
+/-- `c[lo,hi)` / `anc[lo,hi)` — a §1b band, as the surface writes it. -/
+def bandOf (tag : String) (b : Band) : String :=
+  tag ++ "[" ++ b.lo.pretty ++ "," ++ b.hi.pretty ++ ")"
+
+/-- `T0[0][0]` — a §1b symbolic address. -/
+def saddrOf (a : SAddr) : String :=
+  a.family ++ "[" ++ a.block.pretty ++ "][" ++ a.logical.pretty ++ "]"
+
 /-- One `QECStmt`, as items.
 
 ⚠ TOTAL, WITH NO FALLBACK CASE — deliberately, and it is the `.qppm` printer's rule: a new
@@ -309,15 +317,25 @@ def stmtItems (D : QecDecl) : QECStmt → List Item
   | .free => [.closes .alc "free"]
   | .request g => [.leaf ("request " ++ routeRegionOf g)]
   | .release => [.leaf "release"]
-  | .mergeOp t _ => [.opens .mrg ("merge " ++ targetOf D t)]
+  -- ★★ §1b.  With the binding STATED the surface form is writable; without it the short form is
+  --   printed and the reader refuses it, which is the honest outcome for a term that never said.
+  | .mergeOp t (some b) =>
+      [.opens .mrg (b.ty ++ " " ++ b.name ++ " = merge " ++ targetOf D t
+                      ++ " with " ++ bandOf "anc" b.anc)]
+  | .mergeOp t none => [.opens .mrg ("merge " ++ targetOf D t)]
   | .condMerge sel tT tE => [.opens .mrg (condLine D sel tT tE)]
   | .mergeBatch ts => [.opens .mrg ("mergeBatch " ++ String.intercalate " & " (ts.map (targetOf D)))]
   | .split => [.closes .mrg "split"]
   -- ⚠ SHORTER THAN THE GRAMMAR: `.extract` holds rounds and NOTHING ELSE — no address, no `c[…)`.
-  | .extract r _ => [.leaf ("extract rounds=" ++ r.pretty)]
-  | .decode r _ => [.leaf ("decode rounds=" ++ r.pretty)]
+  | .extract r (some st) =>
+      [.leaf ("extract " ++ saddrOf st.blk ++ " rounds=" ++ r.pretty ++ " -> " ++ bandOf "c" st.dst)]
+  | .extract r none => [.leaf ("extract rounds=" ++ r.pretty)]
+  | .decode r (some b) => [.leaf ("decode rounds=" ++ r.pretty ++ " " ++ bandOf "c" b)]
+  | .decode r none => [.leaf ("decode rounds=" ++ r.pretty)]
   -- ⚠ `-> anc[lo,hi)` IS NOT PRINTED BECAUSE IT IS NOT CARRIED: `.magic` takes a COUNT, no site.
-  | .magic k c _ => [.leaf ("magic " ++ speciesOf k ++ " x" ++ atomOf c)]
+  | .magic k c (some b) =>
+      [.leaf ("magic " ++ speciesOf k ++ " x" ++ atomOf c ++ " -> " ++ bandOf "anc" b)]
+  | .magic k c none => [.leaf ("magic " ++ speciesOf k ++ " x" ++ atomOf c)]
 
 /-! ## §6. ★★ THE GUARD, READ BACK OUT OF ITS IVERSON BRACKET.
 
@@ -557,13 +575,14 @@ def typeCode (f : BlockFamily) : String :=
 /-- The type NAME alone — `Surface`. -/
 def typeName (f : BlockFamily) : String := ((typeCode f).splitOn "[[").headD (typeCode f)
 
-/-- `codes:` — one line per DISTINCT type, in first-use order, naming nothing. -/
-def codeTypeLines (D : QecDecl) : List String :=
-  (D.families.foldl
-    (fun (acc : List String) f =>
-      let l := "  " ++ typeName f ++ " " ++ ("[[" ++ ((typeCode f).splitOn "[[").getLastD "")
-      if acc.contains l then acc else acc ++ [l])
-    [])
+/-- `codes:` — one line per DISTINCT type, in declaration order, naming nothing.
+
+★ Driven by the file's TYPE REGISTRY, not by its families: a DECLARED-ONLY type (`mergedSurface`,
+`bridged`) backs no register, so a `codes:` reconstructed from `decl.families` dropped precisely
+the types the merges bind and every merge was refused on re-read. -/
+def codeTypeLines (f : QecFile) : List String :=
+  f.types.map (fun t =>
+    "  " ++ t.tyName ++ " [[" ++ toString t.n ++ "," ++ toString t.k ++ "," ++ t.dStr ++ "]]")
 
 /-- `Surface[2*n] P` — one register, as its owning unit declares it. -/
 def regDeclOf (f : BlockFamily) : String :=
@@ -599,7 +618,14 @@ def gadgetBlock (D : QecDecl) (nm : String) (formals : List String) (body : QECP
     (regs : List File.RegDecl := []) : List String :=
   -- ★★ §0b: the signature carries the INDEX formals AND the registers this gadget declares, so a
   --   reader can see which blocks the body is entitled to address.
-  let ps := formals ++ regs.map (fun r => r.tyName ++ "[" ++ r.count.pretty ++ "] " ++ r.name)
+  -- ⚠⚠ THE SYNTHESISED REGISTER-BASE FORMALS ARE **NOT** PRINTED.  The reader turns
+  --   `Surface[N] P` into an extra index formal `Pbase`; printing BOTH the formal and the
+  --   declaration made the signature grow by one parameter on every round trip, and the second
+  --   read then refused the call for arity.  The declaration is the source form; `Pbase` is its
+  --   image, and only one of them belongs in the text.
+  let synth := regs.map (fun r => File.regBaseName r.name)
+  let ps := formals.filter (fun f => !synth.contains f)
+              ++ regs.map (fun r => r.tyName ++ "[" ++ r.count.pretty ++ "] " ++ r.name)
   ("gadget " ++ nm ++ "(" ++ String.intercalate ", " ps ++ "):")
     :: emit 2 (itemsOf D body)
 
@@ -619,7 +645,7 @@ def renderFile (f : QecFile) : String :=
   let hdr := if hdr.isEmpty then [] else hdr ++ [""]
   let codes :=
     if f.decl.families.isEmpty then []
-    else ("codes:" :: codeTypeLines f.decl) ++ [""]
+    else ("codes:" :: codeTypeLines f) ++ [""]
   -- ★★★ GADGET BLOCKS COME FIRST, because a call may only name a gadget declared EARLIER — the
   --   reader's C8, and the same order `resolveEnv` relies on to terminate without a fuel.
   let gads := f.gadgets.flatMap (fun g =>
@@ -627,7 +653,11 @@ def renderFile (f : QecFile) : String :=
   let body := emit 2 (itemsOf f.decl f.prog)
   let prog :=
     ("program[q: " ++ f.qubits.pretty ++ ", c: " ++ f.cbits.pretty
-       ++ ", anc: " ++ f.anc.pretty ++ "]" ++ regListOf f.decl.families ++ ":") :: body
+       ++ ", anc: " ++ f.anc.pretty ++ "]"
+       ++ (if f.regs.isEmpty then regListOf f.decl.families
+           else " (" ++ String.intercalate ", "
+                  (f.regs.map (fun r => r.tyName ++ "[" ++ r.count.pretty ++ "] " ++ r.name)) ++ ")")
+       ++ ":") :: body
   let res := if f.claims.isEmpty then [] else ["", resourceLine f.claims]
   String.intercalate "\n" (hdr ++ codes ++ gads ++ prog ++ res) ++ "\n"
 
@@ -647,7 +677,7 @@ def renderLibrary (f : QecFile)
   let hdr := if hdr.isEmpty then [] else hdr ++ [""]
   let codes :=
     if f.decl.families.isEmpty then []
-    else ("codes:" :: codeTypeLines f.decl) ++ [""]
+    else ("codes:" :: codeTypeLines f) ++ [""]
   let blocks := gs.flatMap (fun g => gadgetBlock f.decl g.1 g.2.1 g.2.2.1 g.2.2.2 ++ [""])
   let res := if f.claims.isEmpty then [] else [resourceLine f.claims]
   String.intercalate "\n" (hdr ++ codes ++ blocks ++ res) ++ "\n"
