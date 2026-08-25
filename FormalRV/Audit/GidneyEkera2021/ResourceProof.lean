@@ -1712,18 +1712,32 @@ theorem powerProduct_circuit_costs_eleven_toffoli :
    Array-Σ (see (4)): `unaryQROMSegCoh`, `ge2021Unlookup`, `maskedPhaseFlips`.
 6. **`depth` / `width` / `ops` / `qubits` ARE NOT PROVED BY ANY OF IT** — `specCostOK` reads them as
    `True`.  §11's `gRunwayAdd` declares a `qubits` key and it is a `trivial`.
-7. **THE IMPLEMENTATION DEFECTS FOUND ARE RECORDED, NOT FIXED.**  Three, all at the `.prog`: the
-   `+1 per piece` adder Toffoli (§8, and §8c says exactly why the faithful edit is not made here),
-   the `53×` coset-prep control loop (`toffMulAccConst` charges `bits` controlled adders where only
-   the low `cm` wires are non-|0⟩; NOT fixable in a resource pass because `toffMulAccConst` is
-   SHARED with `mulInPlaceConst`, where the full-width loop is correct — it needs a second `cm`-wide
-   gadget and a re-derived `ensures`), and the drifting lookup-addition count (`toffLaChain`: ours
-   windows the full piece-padded register, `estimate_costs.py:168-170` merges runways and windows
-   `mul_in_bits = n + g_pad + 2` ONCE; ratio 1.0181 at `pieceCount = 2`, 1.0540 at `4`, and 6e−4 at
-   `pieceCount = 1` — the positive control that isolates the cause).  ⚠ The `toffLaChain` gap must
-   NOT be "fixed" by rewriting `requires`: a previous lane established that this makes the `ensures`
-   FALSE and contradicts a sibling conjunct, i.e. an UNSATISFIABLE `requires`, which passes every
-   gate while proving nothing. -/
+7. **THE IMPLEMENTATION DEFECTS FOUND ARE RECORDED, NOT FIXED.**  Three, all at the `.prog`, and
+   all RE-MEASURED against `Library/1905.09749/source/anc/estimate_costs.py` on 2026-08-24 at
+   `ec.eh_rsa(2048, 1e-3)` (`n = 2048`, `runway_sep = 1024`, `deviation_padding = 38`,
+   `exp_window = mul_window = 5`, `n_e = 3029`, `toffoli_count = 2,698,295,529.73`) rather than
+   quoted from a previous lane:
+   * **the `+1 per piece` adder Toffoli** (§8/§8c).  `adder_depth = 2·1062 − 1 = 2123`, ours `2124`;
+     per runway addition `4246` vs `4248`.  FLAT: `+pieceCount`.
+   * **the `53×` coset-prep control loop.**  `mulAccConst` runs `for 0 ≤ i < bits`, charging `bits`
+     controlled adders when only the low `cm` wires are non-|0⟩ — the factor is exactly
+     `bits/cm = 2048/38 = 53.89`.  ⚠ NOT fixable in a resource pass: `toffMulAccConst` is SHARED
+     with `spec mulInPlaceConst`, where the full-width loop is REQUIRED and correct.  It needs a
+     second `cm`-wide gadget and a re-derived `ensures`.  ⚠⚠ AND BOTH SIDES ARE WRONG HERE: the
+     paper EXCLUDES coset preparation as negligible (`main.tex:1008`), but at RSA-2048
+     `2 · toffCosetPrep(2048) = 2 · (4·2048² + 2·2048) = 33,570,816` is **1.24 %** of the paper's own
+     total — LARGER than the unlookup term the same script keeps.
+   * **the drifting lookup-addition COUNT** (`toffLaChain`).  Ours is
+     `2·⌈n_e/wExp⌉·⌈reg_len/wMul⌉` with `reg_len = n + pad·pieceCount`; the script merges runways and
+     windows `mul_in_bits = n + pad + 2` ONCE (`:168-170`), giving
+     `⌈n_e·2·mul_in_bits/(wExp·wMul)⌉`.  Measured: `515,100` vs `505,965`, **ratio 1.01805** at
+     `pieceCount = 2`; `1.05399` at `pieceCount = 4`; **`1.00129` at `pieceCount = 1`** — the
+     positive control, which isolates the cause as the PER-PIECE padding rather than the nested
+     ceiling.  ⚠ A previous lane recorded that control as `6e−4`; the measured residual is `1.3e−3`,
+     twice that, and the remainder is the double-ceiling plus the script's `+2`.
+   ⚠⚠ The `toffLaChain` gap must NOT be "fixed" by rewriting `requires`: a previous lane established
+   that this makes the `ensures` FALSE and contradicts a sibling conjunct, i.e. produces an
+   UNSATISFIABLE `requires`, which passes every gate while proving nothing. -/
 
 #print axioms geGadgets_count
 #print axioms hadamards_defines
