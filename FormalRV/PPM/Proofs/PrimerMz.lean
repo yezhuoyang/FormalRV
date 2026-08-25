@@ -28,6 +28,7 @@
 import FormalRV.PPM.Proofs.MeasBridge
 import FormalRV.QParamSpecPPM.FromQppm
 import FormalRV.QParamSpec.Corpus.Primer.Proof
+import FormalRV.PPM.Proofs.TransportDriver
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -46,6 +47,7 @@ open FormalRV.QParamPPM.ToCirc
 open FormalRV.QParamSpecPPM
 open FormalRV.PPM.Proofs.ExactLowering
 open FormalRV.PPM.Proofs.MeasBridge
+open FormalRV.PPM.Proofs.TransportDriver
 
 /-! ## §1 THE ARTIFACT -/
 
@@ -315,32 +317,20 @@ theorem mz_requires_pin :
               (.cmp .le ((SExpr.var "q0").add (.lit 1)) (.var "cb")))) := rfl
 
 open FormalRV.QParamSpec.QParamSpec in
-open FormalRV.QParamSpec.QParamSpec.Meaning in
 open FormalRV.QParamSpec.CorpusPrimer (mzReq mz_binders) in
 open FormalRV.QParamSpec.CorpusRail in
-/-- ★★★★★★ **`01_primer.qppm`'s `mz` SATISFIES ITS SOURCE SPEC.**
+/-- ★★★★ **THE WIRE FACTS, ONCE.**  Everything `mz`'s rows need out of the block's own `requires`,
+extracted so §7 and §9 share it instead of each re-deriving four `simp`-and-cast arguments.
 
-⚠⚠⚠ `hplace` IS NOT BOOKKEEPING — IT IS THE GAP §5 NAMES, MADE INTO A HYPOTHESIS.  The block's
-`requires` constrains `q0`, `cb` and `dim`; it cannot constrain `anc`, because the ancilla base is
-a COMPILER input and no `.prog` author writes it.  Without `hplace` the statement is FALSE (place
-the ancilla on `q0` and the compiled circuit measures the wrong wire), so a caller must supply the
-freshening discipline until `toCircFresh` carries a theorem that it holds.
-
-◻ OWED, AND STATED PLAINLY: no anti-vacuity witness for `hplace` is shipped.  It CANNOT be
-discharged from `requires` alone at any fixed `anc` — `requires` gives `cb + 1 ≤ dim`, not
-`< dim`, so there is no room provably left over — which is the gap restated, not a proof gap here.
-A caller establishes it by CONSTRUCTION (choose `dim` with ancilla room, place `anc` above the
-program band).  Until `toCircFresh` carries that theorem, read this row as conditional. -/
-theorem mz_qppm_spec_holds (de : DefEnv) (F : Nat) (genv : PPMGadgetEnv) (ifuel : Nat)
-    (aenv : ArrEnv) (ab mb anc : GExpr)
-    (hplace : ∀ (dim : Nat) (env : VarEnv),
-        mzReq.pre de F (Obligation.ctxOfEnv dim env) →
-          anc.eval env aenv < dim
-          ∧ (GExpr.var "q0").eval env aenv ≠ anc.eval env aenv
-          ∧ (GExpr.var "cb").eval env aenv ≠ anc.eval env aenv) :
-    Obligation.ppmSpecSat mzReq de F genv ifuel aenv ab mb anc mzP := by
-  intro dim env hpre
-  -- ★ the three value facts, from the parameter weld
+⚠ `mzReq` IS A PARSE — reach its fields through `mz_binders`/`mz_requires_pin`, never by defeq;
+`have h := hpre` at the wrong type unfolds the whole file parse and blows the elaboration stack. -/
+theorem mz_wire_facts (de : DefEnv) (F : Nat) (aenv : ArrEnv) (dim : Nat) (env : VarEnv)
+    (hpre : mzReq.pre de F (Obligation.ctxOfEnv dim env)) :
+    (GExpr.var "q0").eval env aenv < dim
+    ∧ (GExpr.var "cb").eval env aenv < dim
+    ∧ (GExpr.var "q0").eval env aenv < (GExpr.var "cb").eval env aenv
+    ∧ SExpr.evalF de F (Obligation.ctxOfEnv dim env) (SExpr.var "q0")
+        = (((GExpr.var "q0").eval env aenv : ℕ) : ℂ) := by
   have hlkQ : (Obligation.ctxOfEnv dim env).lookupVar "q0" = (((GExpr.var "q0").eval env aenv : ℕ) : ℂ) :=
     Obligation.ctxOfEnv_lookupVar dim env aenv "q0" (by decide)
   have hlkR : (Obligation.ctxOfEnv dim env).lookupVar "cb" = (((GExpr.var "cb").eval env aenv : ℕ) : ℂ) :=
@@ -378,6 +368,36 @@ theorem mz_qppm_spec_holds (de : DefEnv) (F : Nat) (genv : PPMGadgetEnv) (ifuel 
       rw [Nat.cast_add]; exact hQR
     rw [toI_natCast, toI_natCast] at h1
     omega
+  exact ⟨hQdim, hRdim, hQlt, hqv⟩
+
+open FormalRV.QParamSpec.QParamSpec in
+open FormalRV.QParamSpec.QParamSpec.Meaning in
+open FormalRV.QParamSpec.CorpusPrimer (mzReq mz_binders) in
+open FormalRV.QParamSpec.CorpusRail in
+/-- ★★★★★★ **`01_primer.qppm`'s `mz` SATISFIES ITS SOURCE SPEC.**
+
+⚠⚠⚠ `hplace` IS NOT BOOKKEEPING — IT IS THE GAP §5 NAMES, MADE INTO A HYPOTHESIS.  The block's
+`requires` constrains `q0`, `cb` and `dim`; it cannot constrain `anc`, because the ancilla base is
+a COMPILER input and no `.prog` author writes it.  Without `hplace` the statement is FALSE (place
+the ancilla on `q0` and the compiled circuit measures the wrong wire), so a caller must supply the
+freshening discipline until `toCircFresh` carries a theorem that it holds.
+
+◻ OWED, AND STATED PLAINLY: no anti-vacuity witness for `hplace` is shipped.  It CANNOT be
+discharged from `requires` alone at any fixed `anc` — `requires` gives `cb + 1 ≤ dim`, not
+`< dim`, so there is no room provably left over — which is the gap restated, not a proof gap here.
+A caller establishes it by CONSTRUCTION (choose `dim` with ancilla room, place `anc` above the
+program band).  Until `toCircFresh` carries that theorem, read this row as conditional. -/
+theorem mz_qppm_spec_holds (de : DefEnv) (F : Nat) (genv : PPMGadgetEnv) (ifuel : Nat)
+    (aenv : ArrEnv) (ab mb anc : GExpr)
+    (hplace : ∀ (dim : Nat) (env : VarEnv),
+        mzReq.pre de F (Obligation.ctxOfEnv dim env) →
+          anc.eval env aenv < dim
+          ∧ (GExpr.var "q0").eval env aenv ≠ anc.eval env aenv
+          ∧ (GExpr.var "cb").eval env aenv ≠ anc.eval env aenv) :
+    Obligation.ppmSpecSat mzReq de F genv ifuel aenv ab mb anc mzP := by
+  intro dim env hpre
+  -- ★ the three value facts, from the parameter weld
+  obtain ⟨hQdim, hRdim, hQlt, hqv⟩ := mz_wire_facts de F aenv dim env hpre
   obtain ⟨hAd, hQA, hRA⟩ := hplace dim env hpre
   refine ⟨mzCom dim (0 + (0 + (GExpr.var "q0").eval env aenv)) (0 + anc.eval env aenv)
             ((GExpr.var "cb").eval env aenv), ?_, ?_⟩
@@ -392,6 +412,25 @@ theorem mz_qppm_spec_holds (de : DefEnv) (F : Nat) (genv : PPMGadgetEnv) (ifuel 
 
 #print axioms mz_qppm_spec_holds
 
+
+
+/-! ## §9 ◻ **THE DRIVER-BASED VERSION OF THIS ROW IS OWED, AND THE OBSTACLE IS NAMED**
+
+`TransportDriver.ppmSpecSat_of_progSpec_nil` is built and proved, and §7's four ingredients are
+exactly its four hypotheses.  Routing this row through it nonetheless does NOT go through yet, for
+one measured reason worth recording:
+
+⚠⚠ **THE TWO LOWERINGS DISAGREE SYNTACTICALLY ON THE WIRE EXPRESSION.**  The COMPILED side reaches
+`toBaseCom` as `CX (add (lit 0) (var "q0")) …`, so at offset `0` its wire is `0 + (0 + q0v)`.  The
+SOURCE side (`Circ.mzInto (.var "q0") _`) gives `0 + q0v`.  They are propositionally equal and NOT
+defeq — `Nat.add` recurses on its second argument, so `0 + x` does not reduce to `x`.  The driver
+takes ONE wire for both sides, so a caller must normalise first.
+
+◻ OWED: a wire-normalisation step in the driver (or a `toBaseCom` congruence along
+`Nat.zero_add`).  Attempting it inline hit a `whnf` timeout, which is the third distinct symptom of
+the same underlying hazard — forcing the elaborator to compute through a FILE PARSE.  ★ That is the
+real lesson of this file and it is now recorded three times over: reach a parsed block's fields
+through PROVED equations, never through defeq. -/
 
 /-! ## §8 ★★★★★ **`10_DJ.qppm` SHARES THE PRIMER'S GADGET LIBRARY — SO THIS ROW IS A *DJ* ROW**
 

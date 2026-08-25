@@ -1,0 +1,227 @@
+/-
+  FormalRV.PPM.Proofs.TransportDriver
+  ───────────────────────────────────
+  **THE PIPELINE: A `.prog` SPEC PROOF + A COMPILATION FACT ⇒ THE `.qppm` OBLIGATION.**
+
+  ★★★★★★ THIS FILE EXISTS SO THE NEXT UNIT IS CHEAP.  Rungs 1–5 close through
+  `ExactLowering.ppmSpecSat_of_circAgree`, which demands UNCONDITIONAL channel equality — fine for
+  pure-frame gadgets, useless the moment a gadget measures.  `01_primer`'s `mz` was therefore closed
+  by hand: transport the triple, then assemble `ppmSpecSat`, ~40 lines of bespoke proof.  Doing that
+  once per gadget does not scale to a corpus with 285 units.
+
+  This file factors that bespoke proof into two reusable pieces:
+
+    §1  `specTriple_of_agree_on_assumes` — a `.prog` triple transports to ANY channel agreeing with
+        it **on the assumes state alone**.  Not on all states: on the ones the block talks about.
+    §2  `ppmSpecSat_of_progSpec`         — the whole pipeline, with the per-unit obligations reduced
+        to (i) the shape pins, (ii) agreement at the assumes state, (iii) the `.prog` triple.
+
+  ## ★★★★ WHY "AGREEMENT ON THE ASSUMES STATE" IS THE RIGHT HYPOTHESIS
+
+  It is strictly weaker than `CEq` and strictly weaker than `CEqOn` at any fixed predicate, and it
+  is *exactly* what `specTriple` consumes: the obligation only ever evaluates the channel at
+  `ρin = v·vᴴ` built from the block's own `assumes`.  Everything a compiler does to junk wires,
+  ancillas, or unreferenced bands is invisible to it — which is the whole reason a compiled circuit
+  can satisfy a source spec without being the same channel.
+
+  ⚠ THE HYPOTHESIS IS QUANTIFIED OVER `c'`, NOT STATED AT ONE `Ctx`.  A block with binders
+  (`∀ v < 2^n .`) evaluates its `assumes` at each instantiation, so agreement must hold at all of
+  them.  Stating it at the caller's `Ctx` only would be unsound for every block with a `∀` prefix —
+  60 of the design corpus's 75.
+-/
+import FormalRV.PPM.Proofs.ExactLowering
+import FormalRV.QParamSpec.QParamCompose
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+set_option maxRecDepth 100000
+
+namespace FormalRV.PPM.Proofs.TransportDriver
+
+open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpecPPM
+open FormalRV.Framework
+open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.Shor.Program.GateLang
+open FormalRV.Descent.CoherentPPM
+open FormalRV.QParamPPM.ToCirc
+open Matrix
+
+/-! ## §1 ★★★★★★ **A `.prog` TRIPLE TRANSPORTS ALONG AGREEMENT AT THE ASSUMES STATE** -/
+
+/-- The states a block's obligation actually evaluates its channel at: the rank-one state built
+from `assumes`, at every binder instantiation. -/
+def AgreeOnAssumes (b : SpecBlock) (de : DefEnv) (F : Nat) (dim : Nat)
+    (C C' : BaseCom dim) : Prop :=
+  ∀ (c' : Ctx) (pre : Assertion), b.assumes = some pre →
+    c_eval C (Assertion.toVec de F c' dim pre * (Assertion.toVec de F c' dim pre)ᴴ)
+      = c_eval C' (Assertion.toVec de F c' dim pre * (Assertion.toVec de F c' dim pre)ᴴ)
+
+/-- ★★★★★★ **THE TRANSPORT.**  Both arms of `specTriple` — the writer arm and the state-equality
+arm — evaluate the channel at the same `ρin`, so ONE rewrite discharges both.  ⚠ That is why this
+is a theorem about `specTriple` and not two theorems about its arms. -/
+theorem specTriple_of_agree_on_assumes (b : SpecBlock) (de : DefEnv) (F : Nat) (c : Ctx)
+    (dim : Nat) (C C' : BaseCom dim)
+    (hagree : AgreeOnAssumes b de F dim C C')
+    (h : specTriple b de F c dim C') :
+    specTriple b de F c dim C := by
+  refine underBinders_mp1 de F b.binders c _ _ (fun c' hc' => ?_) h
+  revert hc'
+  cases hA : b.assumes with
+  | none => simp only [specTriple, hA]; exact id
+  | some pre =>
+    cases hE : b.ensures with
+    | none => simp only [hA, hE]; exact id
+    | some post =>
+      simp only [hA, hE]
+      cases hW : Assertion.asWriter post with
+      | some w => simp only [hW]; rw [hagree c' pre hA]; exact id
+      | none => simp only [hW]; rw [hagree c' pre hA]; exact id
+
+/-! ## §2 ★★★★★★ **THE PIPELINE** -/
+
+/-- ★★★★★★ **GIVEN A `.prog` SPEC PROOF AND A COMPILATION FACT, THE `.qppm` OBLIGATION FOLLOWS.**
+
+The three per-unit obligations, and nothing else:
+
+  * `hInline` / `hShape` — the artifact's own lowering, through the real compiler.  A `.call` is
+    resolved by `ExactLowering` §4h, so `p'` need not be `p`.
+  * `hAgree` — at each `(dim, env)` the block's `requires` admits, both sides lower and the two
+    channels agree AT THE ASSUMES STATE.  This is where a measurement bridge is cited.
+  * `hSrc` — the `.prog` triple.  Already proved for the whole design corpus.
+
+⚠ `hAgree` IS ALLOWED TO USE `hpre`.  A wire-disjointness fact needed by a measurement bridge is
+usually derivable from the block's own `requires`, and a driver that did not pass `hpre` in would
+force every caller to re-derive it outside. -/
+theorem ppmSpecSat_of_progSpec
+    {b : SpecBlock} {de : DefEnv} {F : Nat} {genv : PPMGadgetEnv} {ifuel : Nat} {aenv : ArrEnv}
+    {ancBase mBase measAnc : GExpr} {p p' : PPMSymN} {src compiled : Circ}
+    (hInline : inlineCalls genv ifuel p = p')
+    (hShape : toCircFresh ancBase mBase measAnc p' = some compiled)
+    (hAgree : ∀ (dim : Nat) (env : VarEnv), b.pre de F (Obligation.ctxOfEnv dim env) →
+        ∃ Cp Cs : BaseCom dim,
+          compiled.toBaseCom aenv dim env 0 = some Cp
+          ∧ src.toBaseCom aenv dim env 0 = some Cs
+          ∧ AgreeOnAssumes b de F dim Cp Cs)
+    (hSrc : ∀ (dim : Nat) (env : VarEnv), b.pre de F (Obligation.ctxOfEnv dim env) →
+        ∀ Cs : BaseCom dim, src.toBaseCom aenv dim env 0 = some Cs →
+          specTriple b de F (Obligation.ctxOfEnv dim env) dim Cs) :
+    Obligation.ppmSpecSat b de F genv ifuel aenv ancBase mBase measAnc p := by
+  intro dim env hpre
+  obtain ⟨Cp, Cs, hCp, hCs, hag⟩ := hAgree dim env hpre
+  refine ⟨Cp, ?_, ?_⟩
+  · show (toCircFreshInlined genv ifuel ancBase mBase measAnc p).bind _ = _
+    rw [toCircFreshInlined, hInline, hShape]
+    exact hCp
+  · exact specTriple_of_agree_on_assumes b de F _ dim Cp Cs hag (hSrc dim env hpre Cs hCs)
+
+
+/-! ## §2b ★★★★★★ **THE NO-BINDER SPECIALISATION — AND WHY IT IS NEEDED**
+
+⚠⚠ `AgreeOnAssumes` QUANTIFIES OVER *EVERY* `Ctx`, AND THAT IS OFTEN TOO STRONG.  A measurement
+bridge is conditioned on facts about the WIRES — "the ancilla is not the data qubit" — and the wire
+values are read out of the obligation's own `env`.  At an arbitrary `c'` they are unknown, so the
+caller cannot discharge the hypothesis even though the row is true.
+
+★ FOR A BLOCK WITH NO `∀` PREFIX the difficulty is illusory: `underBinders … [] c P` IS `P c`, so
+only the base context is ever used.  This specialisation says so, and it is what every gadget-level
+row in the corpus needs — `mz`, `qclaNotB`, and the whole primer library have `binders = []`.
+
+◻ OWED FOR BLOCKS *WITH* BINDERS (60 of the design corpus's 75): the agreement must be shown at
+each instantiation.  When it comes from a state predicate that holds at every assumes state
+(`agreeOnAssumes_of_cEqOn`) that is automatic; when it comes from wire facts it is not, and the
+honest driver for that case quantifies `c'` over the binder image rather than over all of `Ctx`.
+Nothing here pretends otherwise. -/
+
+/-- `underBinders` at the empty binder list IS the body — `rfl`, but `rw` cannot see through it, so
+it is stated. -/
+theorem underBinders_nil (de : DefEnv) (F : Nat) (c : Ctx) (P : Ctx → Prop) :
+    underBinders de F [] c P = P c := rfl
+
+/-- ★★★★ **TRANSPORT FOR A BLOCK WITH NO BINDERS** — agreement at the ONE context that matters. -/
+theorem specTriple_of_agree_nil (b : SpecBlock) (de : DefEnv) (F : Nat) (c : Ctx)
+    (dim : Nat) (C C' : BaseCom dim) (hb : b.binders = [])
+    (hagree : ∀ pre : Assertion, b.assumes = some pre →
+        c_eval C (Assertion.toVec de F c dim pre * (Assertion.toVec de F c dim pre)ᴴ)
+          = c_eval C' (Assertion.toVec de F c dim pre * (Assertion.toVec de F c dim pre)ᴴ))
+    (h : specTriple b de F c dim C') :
+    specTriple b de F c dim C := by
+  rw [specTriple, hb, underBinders_nil] at h
+  rw [specTriple, hb, underBinders_nil]
+  revert h
+  cases hA : b.assumes with
+  | none => simp only [hA]; exact id
+  | some pre =>
+    cases hE : b.ensures with
+    | none => simp only [hA, hE]; exact id
+    | some post =>
+      simp only [hA, hE]
+      cases hW : Assertion.asWriter post with
+      | some w => simp only [hW]; rw [hagree pre hA]; exact id
+      | none => simp only [hW]; rw [hagree pre hA]; exact id
+
+/-- ★★★★★★ **THE PIPELINE FOR A NO-BINDER BLOCK.**  This is the one a gadget row calls. -/
+theorem ppmSpecSat_of_progSpec_nil
+    {b : SpecBlock} {de : DefEnv} {F : Nat} {genv : PPMGadgetEnv} {ifuel : Nat} {aenv : ArrEnv}
+    {ancBase mBase measAnc : GExpr} {p p' : PPMSymN} {src compiled : Circ}
+    (hb : b.binders = [])
+    (hInline : inlineCalls genv ifuel p = p')
+    (hShape : toCircFresh ancBase mBase measAnc p' = some compiled)
+    (hAgree : ∀ (dim : Nat) (env : VarEnv), b.pre de F (Obligation.ctxOfEnv dim env) →
+        ∃ Cp Cs : BaseCom dim,
+          compiled.toBaseCom aenv dim env 0 = some Cp
+          ∧ src.toBaseCom aenv dim env 0 = some Cs
+          ∧ ∀ pre : Assertion, b.assumes = some pre →
+              c_eval Cp (Assertion.toVec de F (Obligation.ctxOfEnv dim env) dim pre
+                          * (Assertion.toVec de F (Obligation.ctxOfEnv dim env) dim pre)ᴴ)
+                = c_eval Cs (Assertion.toVec de F (Obligation.ctxOfEnv dim env) dim pre
+                          * (Assertion.toVec de F (Obligation.ctxOfEnv dim env) dim pre)ᴴ))
+    (hSrc : ∀ (dim : Nat) (env : VarEnv), b.pre de F (Obligation.ctxOfEnv dim env) →
+        ∀ Cs : BaseCom dim, src.toBaseCom aenv dim env 0 = some Cs →
+          specTriple b de F (Obligation.ctxOfEnv dim env) dim Cs) :
+    Obligation.ppmSpecSat b de F genv ifuel aenv ancBase mBase measAnc p := by
+  intro dim env hpre
+  obtain ⟨Cp, Cs, hCp, hCs, hag⟩ := hAgree dim env hpre
+  refine ⟨Cp, ?_, ?_⟩
+  · show (toCircFreshInlined genv ifuel ancBase mBase measAnc p).bind _ = _
+    rw [toCircFreshInlined, hInline, hShape]
+    exact hCp
+  · exact specTriple_of_agree_nil b de F _ dim Cp Cs hb hag (hSrc dim env hpre Cs hCs)
+
+/-! ## §3 ★ THE UNCONDITIONAL CASE, AS A COROLLARY
+
+★ A pure-frame gadget agrees on EVERY state, so it agrees on the assumes states.  This keeps
+rungs 1–5's hypothesis usable through the new driver without restating anything. -/
+
+theorem agreeOnAssumes_of_cEq {b : SpecBlock} {de : DefEnv} {F : Nat} {dim : Nat}
+    {C C' : BaseCom dim} (h : ExactLowering.CEq C C') : AgreeOnAssumes b de F dim C C' :=
+  fun _ _ _ => h _
+
+/-- ★★ And the `CEqOn` case: agreement on any predicate the assumes states satisfy. -/
+theorem agreeOnAssumes_of_cEqOn {b : SpecBlock} {de : DefEnv} {F : Nat} {dim : Nat}
+    {S : DensityMat dim → Prop} {C C' : BaseCom dim}
+    (h : ExactLowering.CEqOn S C C')
+    (hS : ∀ (c' : Ctx) (pre : Assertion), b.assumes = some pre →
+        S (Assertion.toVec de F c' dim pre * (Assertion.toVec de F c' dim pre)ᴴ)) :
+    AgreeOnAssumes b de F dim C C' :=
+  fun c' pre hpre => h _ (hS c' pre hpre)
+
+/-! ## §4 ⚠ THE ANTI-VACUITY END
+
+`AgreeOnAssumes` is trivially true for a block with NO `assumes` — the hypothesis is vacuous there.
+That is not a hole in §1: `specTriple` sends a missing `assumes` to `False` (`QParamMeaning`'s
+`| _, _ => False`), so such a block has no provable triple to transport in the first place.  The
+lemma below records that, so a reader does not have to reconstruct the argument. -/
+
+theorem agreeOnAssumes_vacuous_without_assumes (b : SpecBlock) (de : DefEnv) (F : Nat) (dim : Nat)
+    (C C' : BaseCom dim) (h : b.assumes = none) : AgreeOnAssumes b de F dim C C' := by
+  intro _ pre hpre
+  rw [h] at hpre
+  exact absurd hpre (by simp)
+
+#print axioms specTriple_of_agree_on_assumes
+#print axioms ppmSpecSat_of_progSpec
+#print axioms ppmSpecSat_of_progSpec_nil
+
+end FormalRV.PPM.Proofs.TransportDriver
