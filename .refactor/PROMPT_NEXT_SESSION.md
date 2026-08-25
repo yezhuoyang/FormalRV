@@ -1,186 +1,171 @@
-# CLOSE THE LAST FIVE ROWS OF THE 69-BLOCK CORPUS
+# CLOSE THE LAST FOUR ROWS OF THE 69-BLOCK CORPUS
 
 You are continuing formal verification of the **QParam** (circuits) / **QParamSpec** (specs) corpus
 at `c:\Users\yezhu\Documents\FormalRV`.
 
 ## THE GOAL
 
-The design corpus is **64 of 69 proved**. Close the remaining **five**:
+The design corpus is **65 of 69 proved**. Close the remaining **four**:
 
 | row | file | what it actually needs |
 |---|---|---|
-| `gadgetPaper` | `01_primer.prog` | **the `none`-arm flip, and nothing else** — the proof is DONE |
-| `lookup` | `40_Lookup.prog` | the flip + circuit work |
-| `unaryQROMSegCoh` | `40_Lookup.prog` | the flip + circuit work |
-| `unaryQROMCoh` | `40_Lookup.prog` | the flip + the `2^d−1`-fold record-band driver |
-| `shor` | `50_Shor.prog` | Goal 2 only — **real mathematics, see §5** |
+| `lookup` | `40_Lookup.prog` | circuit work — the driver exists |
+| `unaryQROMSegCoh` | `40_Lookup.prog` | ONE equation on the channel at `d = 2`; then generalise in `d` |
+| `unaryQROMCoh` | `40_Lookup.prog` | the same, over the full `2^d − 1` record band |
+| `shor` | `50_Shor.prog` | Goal 2 — and its diagnosis has CHANGED, see §5 |
 
-⚠ **THE LEDGER'S DENOMINATOR IS NO LONGER 69.** Another session added three PAPER lanes
-(`80_CainXu2026` 33 blocks, `70_Gidney2025` 25, `60_GE2021` 19), so
-`python scripts/survey_basis_rows.py` now reports **`69 of 146`**. Those 77 extra blocks are NOT
-your task unless the owner says so. Your five are the ones listed above.
+⚠ **THE LEDGER'S DENOMINATOR IS NOT 69.** The three PAPER lanes (`80_CainXu2026` 33,
+`70_Gidney2025` 25, `60_GE2021` 19) make `survey_basis_rows.py` report out of **146**. Those 77 are
+not your task unless the owner says so.
 
-## §0 FIRST FIVE MINUTES — DO THESE BEFORE ANYTHING ELSE
+## §0 FIRST FIVE MINUTES
 
-1. **`git log -5`** — other sessions commit on top of you constantly (107 commits landed during the
-   previous session). Never blame your own change before checking.
-2. `python scripts/survey_basis_rows.py` — read the COUNTS, and read the "claimed by NO block"
-   column too (see §1's false-green warning).
+1. **`git log -10`** — other sessions commit on top of you constantly. **20+ commits landed during
+   the previous session, and one of them swept two of my edits into someone else's commit.** Never
+   blame your own change before checking. Put rationale in the DOCSTRING, not only the commit
+   message — a docstring travels with the code no matter whose commit carries it.
+2. `python scripts/survey_basis_rows.py` — read the counts, **and attribute any delta** (§1).
 3. `lake build FormalRV.QParamSpec.Corpus.Rail` — confirm you start green.
-   ⚠ `FormalRV/QParam/Ex5_CallCapture.lean` is **committed-broken by another session** (41 errors)
-   and has been for the whole previous session. It imports only `FormalRV.QParam.Elab`, so it
-   cannot be caused by corpus work. A tree-wide `lake build` will fail because of it. Do not chase it.
-4. Read these memories in full — they are the compressed cost of the previous session:
-   `correcting-the-none-arm-weakens-the-sequence-rule` ← **the critical one, read first**
-   `four-remaining-rows-are-false-on-the-none-arm`, `measadder-is-a-program-block-so-its-row-is-unstatable`,
-   `groverprogram-blocker-is-reassociation-not-a-missing-proof`, `a-tally-is-not-a-text-and-a-selftest-can-test-a-fiction`
+4. Read these memories in full: `spectriple-none-arm-is-known-wrong-and-never-fixed`,
+   `shor-goal2-zeroat-is-one-sided-not-a-sigma-gap`, `the-ledger-counts-text-not-builds`,
+   `a-definition-can-have-a-rfl-twin-that-no-census-finds`,
+   `prog-edit-does-not-invalidate-the-olean`.
 
-## §1 ⚠ HOW THE LEDGER LIES, AND HOW I MADE IT LIE
+## §1 ⚠⚠ THE LEDGER COUNTS **TEXT**, NOT BUILDS — AND NEVER READS HYPOTHESES
 
-`survey_basis_rows.py` decides a row is proved by matching the NAME STEM `<block>_correct`. It does
-**not** check that the theorem's conclusion is a `specTriple`. I proved `gadgetPaper` against the
-CORRECTED arm (`specTripleStabilises`) and named it `gadgetPaper_correct`; the ledger counted the
-row as closed when it was not. Renamed to `gadgetPaper_stab_correct` in `c8f7ddb1`.
-⇒ **when you close a row, verify the theorem's CONCLUSION is `specTriple <Req> …`, not just that
-the survey number moved.**
+Two independent leaks, both of which fired on 2026-08-25:
 
-## §2 ★★★ THE ONE THING THAT UNBLOCKS FOUR OF THE FIVE — THE `none`-ARM FLIP
+1. **It counts theorems in files that do not compile.** Mid-session the total jumped 71 → 77 while I
+   had closed exactly ONE row. The other +5 was a concurrent session's uncommitted `qclaFanout`
+   block in `Audit/CainXu2026/SemanticProof.lean` — **4 errors, does not build.** Counted anyway.
+   ⇒ never quote a ledger delta without attributing it.
+2. **It never inspects hypotheses.** It matches the stem `<block>_correct` and checks the statement
+   applies `specTriple` to the `Req`. A theorem that assumes the hard half still reads as CLOSED.
+   The previous session's draft `shor_correct` did exactly that; I renamed it
+   `shor_row_given_all_bands` before landing.
 
-`specTriple` dispatches on `Assertion.asWriter ensures`:
-* `some w` → band stabilisation (`satisfiesWriter`) — **sound, has drivers, 57 rows use it**
-* `none` → full `dim`-wide DENSITY EQUALITY — **KNOWN-WRONG**, and `QParamMeaning.lean`'s own
-  `specTripleTooStrong` docstring has carried "DO NOT BUILD ON IT" for months while pointing at a
-  `specTripleStabilises` that did not exist.
+⇒ **Naming a theorem `<block>_correct` is an assertion to the ledger. Earn it.** `_of_run`,
+`_given_all_bands`, `_row_one_goal` are all fine and are used deliberately in the tree.
 
-It does now: **`FormalRV/QParamSpec/Corpus/Primer/StabArm.lean`** (committed, builds clean, 100
-`#print axioms` lines, all `[propext, Classical.choice, Quot.sound]`) contains
-`resetAt`/`resetChain`/`forgetRest` (the partial trace re-prepared at |0⟩, built from `Com.meas` —
-no partial-trace theory enters the tree), `satisfiesKetStab`, `specTripleStabilises`, the bridge,
-both Rail drivers re-derived, and `gadgetPaper_stab_correct` **at generic `n, d, a, cb, dim`**.
+## §2 ✅ THE `none`-ARM FLIP IS DONE — DO NOT REDO IT
 
-**`gadgetPaper` closes the instant the arm flips, and cannot close any other way** —
-`gp_strict_arm_is_false` PROVES the current arm is false of its channel at every `n` on every
-non-zero input, and a `Writer` cannot express a superposition so the sound arm is unreachable by
-construction. No `.prog` edit reaches it.
+`specTriple`'s `| none =>` arm is `satisfiesKetStab de fuel c dim post.ket (c_eval C ρin)` —
+equality **after forgetting the wires the `ensures` never names**. Landed `2b46b4df` on the owner's
+decision. `forgetRest` is built from `Com.meas`, so no partial-trace theory entered the tree. The
+old shape is kept under its honest existing name `specTripleTooStrong`.
 
-### ⚠⚠⚠ THE FLIP IS NOT FREE — READ `correcting-the-none-arm-weakens-the-sequence-rule` FIRST
+`gadgetPaper` **CLOSED** by it (`StabArm.gadgetPaper_correct`, generic `n d a cb dim`, axiom-clean).
 
-Two things a census of *callers* will not find, both discovered the hard way:
+**What the flip cost, measured — because three sessions of notes priced it wrong:**
+* "~11 proved rows re-route" → **ZERO did.** They reach the arm through `specTriple_of_phase_eigen`
+  / `_of_conjugation`; repairing those two producers carried every consumer.
+  ★ **COUNT PRODUCERS, NOT ROWS.**
+* "`SpecTriple.seq` becomes unprovable — a real cost" → true, it gained `hblind` (with `seqFull`
+  recovering the old rule when `restWires = []`), but it had **ZERO callers** outside its own file.
+  ★ **`grep` the caller count before pricing a rule change.**
+* The two things that WERE expensive are the two a caller census cannot find:
+  `PPM/Proofs/TransportDriver.lean:59 tripleBody` (a hand-written copy pinned by `:73 := rfl`), and
+  StabArm's duplicate `resetAt`/`forgetRest`/`satisfiesKetStab` constants — same bodies, different
+  constants, so `isDefEq` gave up until they were deleted. ★ **ONE VOCABULARY PER NOTION.**
 
-1. **`QParamCompose.lean:919 SpecTriple.seq` becomes UNPROVABLE as written.** Not a `simp` problem
-   (that was my wrong first diagnosis): the middle assertion now pins its state only up to the wires
-   it NAMES, so `h1` itself weakens and no congruence recovers it. At a `C₂` that reads a forgotten
-   wire the old rule is **false**. It gains a blindness hypothesis (`seqBlind`), with `seqFull`
-   recovering the old rule when `restWires = []`. **This is a real semantic cost — get the owner's
-   agreement before landing it.**
-2. **`FormalRV/PPM/Proofs/TransportDriver.lean:59 tripleBody` is a SECOND HAND-WRITTEN COPY** of
-   `specTriple`'s body, pinned by `:73 specTriple_eq := rfl`. Flipping without changing it takes down
-   the entire `.prog → .qppm` transport lane. ⇒ **grep for `:= rfl` twins before changing any def.**
+## §3 THE LOOKUP LANE (3 rows) — the driver is built; what is left is the channel
 
-### THE VERIFIED EDIT ORDER (dry runs exist and compile — 23 declarations, all kernel-clean)
+`FormalRV/QParamSpec/Corpus/Lookup/ListDriver.lean` (landed `8fbd9fff`) ships, axiom-clean:
+* `satisfiesKetStab_of_branches` / `_of_full_band` — the `2^d − 1`-fold driver. §2c derives the
+  one-wire `_of_two_branches` as the `|rs| = 1` case, so it SUBSUMES the StabArm version.
+* blindness of `forgetRest` at an **arbitrary** member of the rest-band. The head-only lemma is
+  never applicable: `restWires` returns ascending order, so the wire the top-level `measure` writes
+  is the LAST one.
+* BOTH controls — it accepts what full equality refused, and still refuses a real named-wire error.
+* `lkSeg_row_at_d2_of_run` — `unaryQROMSegCoh` at `d = 2` from ONE hypothesis, an equation on `C`.
+  ★ Both sides measured off the parse at one point: the wires the `ensures` does not name and the
+  record slots the ELABORATED CIRCUIT writes are BOTH `[7,8,9]`.
 
-Scratchpad: `agentARM_qparammeaning_insert.lean`, `agentARM_dryrun_none_arm_flip.lean`,
-`agentARM_rfl_pins_check.lean` (previous session's scratch dir; regenerate if pruned).
-
-1. `QParamMeaning.lean` — insert `σx_conjTranspose`/`uc_eval_X_eq`/`Xw_conjTranspose`/
-   `proj_conjTranspose` + `resetAt`…`satisfiesKetStab_eq_full` + `satisfiesKetStab_of_eq`
-   (needs NO new import), then change the `| none =>` line to
-   `satisfiesKetStab de fuel c dim post.ket (c_eval C ρin)`.
-   ⚠ Insert **before** the docstring, never between a `/-- … -/` and its `def`, and trim the block's
-   tail — both ends orphan a docstring and orphaned docstrings are PARSE ERRORS. I hit both.
-   ⚠ It must live in `QParamMeaning.lean`, not StabArm: after the flip there is no old `specTriple`
-   to bridge from, so Rail must be repaired IN PLACE and Rail imports QParamMeaning.
-2. `Rail.lean` — `specTriple_of_conjugation` (~:2725) and `_of_phase_eigen` (~:2688): one
-   `refine satisfiesKetStab_of_eq` line each. `_of_state_map`, `_of_phase_eigen_com`, `_of_hband`
-   need NOTHING (verified, not assumed).
-3. `TransportDriver.lean:59` — same one-line arm change in `tripleBody`; `:73`'s `rfl` then holds and
-   `tripleBody_transport` carries verbatim.
-4. `QParamCompose.lean:919` — `seq` → `seqBlind` + `seqFull`; `:986 seqWriter` restates verbatim.
-   `CompilerCorrect.lean:219/:354` were re-verified and survive.
-5. Then delete the now-redundant `specTripleStabilises` from StabArm, rename
-   `gadgetPaper_stab_correct` → `gadgetPaper_correct`, and confirm the survey moves 64 → 65.
-
-## §3 THE LOOKUP LANE (3 rows)
-
-`FormalRV/QParamSpec/Corpus/Lookup/Proof.lean` was created last session and binds everything
-(`lkGadgets`, `lkProgC`, `lkDefs`, `lkLookupReq`, `lkCohReq`, `lkSegReq`).
+**What is left:** prove that hypothesis. ⚠ **TEST IT NUMERICALLY FIRST** (§6). Then generalise in `d`.
 ⚠ `lkProgC_pin`: the `.prog` TEXT writes `cb` as `0` but the PARSE carries `ctlW + 1` — the reader
 injects the unit's `q:` width into the record-base argument. **Read `cb` off the pin, never off the
 source line.**
 
-Two of the three had FALSE specs, repaired in `da4f6f63` (record-band defects — see §4):
-`lookup` gained `∧ ctlW + 2^d ≤ dim`; `unaryQROMSegCoh` gained `∧ ctlW < cb`.
-After the flip they need CIRCUIT work. The highest-value single artefact is the **list-level driver**
-— the `2^d − 1`-fold analogue of `satisfiesKetStab_of_two_branches`, provable from
-`forgetRest_blind_mem` + `forgetRest_add` by induction on the record band. A previous agent built a
-version of it: `scratchpad/lookuplist_agentLIST_deliverable.lean` (compiles, axiom-clean) — start there.
-`unaryQROMCoh` has NO known false point; at a separated witness its named-band marginal matches to
-3.4e-16 while the full-dim equality is off by 2.5e-01.
+## §4 ⚠ SPECS THAT DO NOT SAY WHERE THEIR RECORD BAND IS — and one now REPAIRED
 
-## §4 ⚠⚠ THE RECURRING DEFECT CLASS: SPECS THAT DO NOT SAY WHERE THEIR RECORD BAND IS
+Whenever you touch a measuring block, CHECK THE RECORD BAND FIRST. Six were found in one session.
+✅ **`shor`'s `requires` was UNSATISFIABLE and is now FIXED** (`6092f1ae`): `∀ r < N` distributed
+over a `requires` asserting `0 < r` (via `Order`), so `specSat shShorReq` was vacuously true. The
+order condition is a HYPOTHESIS about `r`, so it is now the ANTECEDENT of an implication — which is
+what the block meant ("if `r` is the order of `a` mod `N`, then …"), i.e. Shor's theorem. No
+language change was needed: the grammar already had `→` (`Parser.lean:902`) and `Order` already
+used it. Binder scoping was deliberately NOT touched — 60 of 75 design blocks open with a binder.
+Anti-vacuity witnesses shipped: `sh_pre_is_satisfiable` and `sh_antecedent_is_met_at_r_eq_2` (the
+second matters — without it, satisfiability could hold only because `BasicSetting` is unmeetable,
+which MOVES the vacuity rather than removing it).
 
-**Six found in one session.** Whenever you touch a measuring block, CHECK THE RECORD BAND FIRST:
-* `groverProgram` `requires` missing `rec+n+n ≤ dim` — row FALSE without it (fixed)
-* `shor` `ensures` ran to `dim`, **swallowing** the record band `[rec+m, rec+2m)` (fixed)
-* `lookup` dropped the `cb` both callees carry; record wire could equal `dim` ⇒ zero channel (fixed)
-* `unaryQROMSegCoh` bounded records only from above; `cb=0` collided with `addrBase` (fixed)
-* the four `measuring-specs-omit-their-wire-separation-precondition` blocks (older)
-* ⚠ **`shor`'s `requires` is UNSATISFIABLE as parsed** — `sh_pre_is_unsatisfiable` PROVES it. `∀ r < N`
-  distributes over a `requires` containing `Order(a,r,N)` whose first conjunct is `0 < r`, so `pre`
-  says "for EVERY r < N, 0 < r", false at `r = 0` ⇒ `specSat shShorReq` is VACUOUSLY TRUE.
-  **NOT FIXED — this is a binder-scope language question, owner's call.** State the row as
-  `specTriple` (which does not consume `pre`), which is what `shor_row_one_goal` does.
+## §5 `shor` — GOAL 2, AND THE OLD DIAGNOSIS WAS WRONG
 
-The owner's standing instruction: **if a spec or program is buggy, fix it** — but ship a COMPILED
-counterexample first, the way `lkLookup_record_wire_is_dim` and `gp_strict_arm_is_false` do.
+`FormalRV/QParamSpec/Corpus/Shor/ProgramRow.lean` (landed `23a3a8ee`) has the `prog_def shProgC`,
+the obligation, bands 1 and 3, `kf_of_straightLine`, **Goal 1 CLOSED** (`shorLoopClean`), and
+`shor_row_one_goal` deriving the row from exactly ONE hypothesis, `ShorWorkClean`.
 
-## §5 `shor` — ONE GOAL LEFT, AND IT IS REAL MATHEMATICS
+### ✅ `ShorWorkClean` IS **TRUE** — measured, residual EXACTLY 0
+Simulated at two independent `requires`-legal settings on the spec's own input. All 16 `nparH`
+branches leave all twelve work wires at `|0⟩`; `⟨1|ρ_q|1⟩ = 0/16` exactly (the loop is a basis
+permutation, so residuals are rationals, not `1e-16`). The `u < N` obstruction is real and sharp
+(`≥ N` → 12–15 of 16 branches dirty, up to `8.75e-01`) but **never reached on the spec's own
+input**: `assumes` writes `rev(bits,1)`, so `u₀ = 1` and every cell output is `(a'·u) % N < N`.
 
-`scratchpad/shorclose_agentSHOR_deliverable.lean` + `shorloop_agentLOOP_deliverable.lean` (both
-compile, axiom-clean) supply: the missing `prog_def shProgC` (the lane has `prog_env` but no
-`prog_def` — `shor` is the LAST program block missing one), the obligation `rfl`, bands 1 and 3 of 3,
-a reusable release calculus over `shGadgets`, `kf_of_straightLine`, and **Goal 1 CLOSED**
-(`shorLoopClean`). `shor_row_one_goal` derives the row from exactly ONE hypothesis:
+### ★★★ THE "NOTHING COMPOSES IT OVER A SUPERPOSITION" BLOCKER DOES NOT EXIST
+`Corpus/Shor/WorkBandLinearity.lean` (landed `20972372`) refutes it. **`ShorWorkClean` is a `ZeroAt`
+claim, and `ZeroAt dim q ρ` is `proj q dim false * ρ = ρ` — one-sided, hence linear.** The
+superposition never has to be reassembled. `zeroAt_outer` needs `u q = false` about the LEFT label
+of `|u⟩⟨v|` and nothing about `v`, so the `2^m × 2^m` cross terms cost ZERO hypotheses.
+⇒ "carry `u < N` across the superposition" collapses to "∀ x in the support, `g (F x) q = false`" —
+a per-BASIS-STATE obligation, the shape `modmult_MCP_gate_apply_encode` already speaks in.
+The `nparH` half is DISCHARGED (`bandMat_on_bg` + `nparH_call_lowers`); ⚠ `Ex1.hLayer_lowers` does
+NOT apply to a CALL — `elab_call_idM` substitutes arguments as `GExpr.lit`s.
 
-```
-ShorWorkClean dim m bits R C :=
-  ∀ q, m + bits ≤ q → q < m + 4*bits + 3 →
-    ZeroAt dim q (c_eval C (pureOf dim (Ex1.bandAssign m bits R)))
-```
+### WHAT IS ACTUALLY LEFT — plumbing, and it is named
+Everything reduces to `OuterRelabel dim C_loop g` for the controlled-modmult loop:
+* **(G2-1)** `Com.control?` has no adequacy theorem. The LEAF is done —
+  `QPE/ControlCompileAdequacy.lean:73 control_compile_adequate` gives
+  `uc_eval (control q u) = pad_u q proj0 + pad_u q proj1 * uc_eval u`. What is missing is the
+  `useq` lift. ★ `OuterRelabel` is the right target because it is CLOSED UNDER `useq`
+  (`outerRelabel_useq`), so the lift is done ONCE, at the leaf.
+  The sketch: with `M = P₀ + P₁·U` and `q ∉ u.support`, `M·|f⟩ = |if f q then g f else f⟩` — the
+  `f q = false` branch dies under `P₁` because `u` cannot move `q`. The `useq` step needs
+  `∀ f, g f q = f q` carried through the induction, or the composition is FALSE.
+  `GroverAncilla.lean:364 freshC_control?` is the same four-arm induction with another conclusion.
+* **(G2-2)** `.embed`'s transport is `pureOf → pureOf`; it needs upgrading to `OuterRelabel`.
+  Claimed to be `conj_outer_product₂` for `conj_outer_product` and nothing else — TEST THAT.
+* **(R2)** only then the per-`x` modexp induction, carrying `u_j = a^(x mod 2^(j+1)) mod N < N`.
 
-⚠ **Band 2 is UNCOMPUTED, not untouched.** `cAddModN`'s flag ends holding
-`cmpGE(u,N) ⊕ d·cmpGE(u,cst) ⊕ d`, which cancels ONLY when the accumulator is `< N`. So a per-wire
-`∀ρ` claim is **FALSE** there. It needs the modular-exponentiation `< N` invariant carried across the
-whole `nparH` superposition — `modMulMCP_channel` is `pureOf → pureOf` only and nothing composes it
-over a superposition. Existing pieces: `modmult_MCP_gate_apply_encode`, `modMulMCP_correct`,
-`mcpEnc_at`/`mcpEnc_off`. Missing: linearity of the loop's channel over `Σ_x`, plus induction on `j`
-carrying `u_j = a^(x mod 2^(j+1)) mod N < N`. **This will not fall out of an agent round.**
+⚠ Two other named blockers were REFUTED with compiling Lean: the outer `@shift(m)` transport EXISTS
+(`CircTwoRailBridge.embed_c_eval_pureOf`, ∀-offset, already consumed by `modMulMCP_channel`), and
+the `!rev!`/`Circ.inv` uncompute route is DEAD — `50_Shor.prog` has no `!rev!` and `Circ.toBaseCom`
+REFUSES `.inv` outright.
 
-## §6 METHOD — WHAT ACTUALLY WORKED LAST SESSION
+## §6 METHOD — WHAT ACTUALLY WORKS HERE
 
 * **NUMERICALLY TEST A SPEC BEFORE PROVING IT.** Every construction built after a numerical test
-  compiled first try; every one reasoned into without testing failed. If a spec is FALSE, saying so
-  with numbers is worth more than a proof.
-* **`#eval` THE ARM BEFORE FILING A ROW UNDER A BLOCKER.** `(Req.ensures.bind Assertion.asWriter).isSome`.
-  I filed three MeasAdder rows under the `none`-arm hole; all three were on the sound writer arm and
-  closed the same day. `asWriter` returns `none` iff the ket is a **Σ-SUM**, not because a block measures.
-* **GREP THE LANE FOR `*_lower_G` BEFORE transporting a shipped lemma.** `groverProgram` looked
-  blocked on a seq re-association; the corpus lane already had every lowering it needed.
-* **A "STRUCTURAL BLOCKER" IN A DOCSTRING IS A HYPOTHESIS.** Three were refuted by testing them
-  (`qftInv`, `groverStep`/`groverIterate`, the MeasAdder §17 paragraph). Two of those docstrings were
-  retracted in place.
-* **VERIFY AGAINST THE BUILT OLEAN**, not a scratch run — `lean_verify`/scratch files report stale
-  `sorryAx`. And `sorry` is a WARNING, not an error: grep the SOURCE for `sorry`/`native_decide`/
-  `axiom `, and the OUTPUT for `sorryAx`.
-* **`lake build … | tail` REPORTS TAIL'S EXIT CODE.** A trailing `grep` does the same — I nearly
-  reported a red tree as green because `$?` came from the last pipe stage.
-* Ultracode/workflows: fan out READ-ONLY agents that must return COMPILING Lean plus their
-  `#print axioms` lines; land and re-verify their work yourself before believing it.
+  compiled first try. `sh_pre_is_satisfiable` was hand-written and compiled first try because the
+  witness had been arithmetically checked first. If a spec is FALSE, saying so with numbers is worth
+  more than a proof.
+* **`#eval` THE ARM BEFORE FILING A ROW UNDER A BLOCKER.** `asWriter` returns `none` iff the ket is
+  a **Σ-SUM**, not because the block measures.
+* **A "STRUCTURAL BLOCKER" IN A DOCSTRING IS A HYPOTHESIS.** Five have now been refuted by testing
+  them, including this file's own §5.
+* **VERIFY AGAINST THE BUILT OLEAN.** ⚠⚠ And `lake env lean <F>` is **NOT** sufficient: it re-reads
+  only the `prog_def`/`qparmspec_def` lines written in `F` itself. After editing `50_Shor.prog`,
+  `lake env lean` on `ProgramRow.lean` reported 0 errors *including on a theorem the edit was
+  designed to falsify*, because `shShorReq` came from `Shor/Proof.olean`. **Delete the olean of the
+  module that owns the `qparmspec_def`** — often not the file with your theorem in it.
+* **`lake build … | tail` REPORTS TAIL'S EXIT CODE.** A trailing `grep` does the same.
+* **COMMIT THE MOMENT A STEP VERIFIES**, by explicit path, never `-a` (the index is shared).
+  Untracked files are the highest risk — this tree has lost hours to one.
+* Agents: fan out READ-ONLY, forbid `lake build` (it takes a global lock others share), require
+  COMPILING Lean plus `#print axioms`, and **re-verify their work yourself before believing it**.
 
-## §7 WHAT LANDED LAST SESSION (all committed, verified against built oleans)
+## §7 WHAT LANDED LAST SESSION
 
-`groverProgram`, `qftInv`, `gidneyMeasReverse`, `gidneyAddMeasured`, `measAdder` — 59 → 64.
-Plus: the Lookup lane binder (3 rows went from unstatable to statable), `gadgetPaper` bound (every
-corpus row is now statable — the survey's "CANNOT BE STATED" reached 0), `specTripleStabilises` +
-bridge + `gadgetPaper` proved at generic `n`, `shor` Goal 1, four `.prog` spec repairs, two false
-blocker paragraphs retracted, and one false green of my own removed.
+`2b46b4df` the `none`-arm flip + `gadgetPaper` (64 → 65) · `23a3a8ee` the `shor` program row, Goal 1
+closed · `6092f1ae` `shor`'s unsatisfiable `requires`, repaired with witnesses · `8fbd9fff` the
+Lookup list driver against the corrected arm · `20972372` the work-band linearity result that
+dissolved Goal 2's superposition blocker.
