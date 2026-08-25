@@ -236,6 +236,12 @@ import FormalRV.Arithmetic.Corpus.CorpusArithResourceSmall
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceMeas
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceMeasParam
 import FormalRV.Arithmetic.Corpus.CorpusArithModMult
+-- ★★★★★★ ADDED 2026-08-25.  THE CALL-CELL LOOP RAIL AND THE TWO ROWS IT UNBLOCKS.
+-- `CostCallLoop` re-states `Grover.cost_call_forRange_sum` with `hcell` at the cell's OWN
+-- environment, which is the shape every `<g>_cost` lemma in this tree has; `ModMultFold` is the
+-- first lane to spend it (`maModMultConst`, `maModMultInPlace`, `maMultTargetSwap`).
+import FormalRV.QParamSpec.CostCallLoop
+import FormalRV.Arithmetic.Corpus.CorpusArithResourceModMultFold
 import FormalRV.QParamSpec.Corpus.Grover.Proof
 import FormalRV.QParamSpec.MeasAdderGadgets
 -- ★★★★★★ ADDED 2026-08-21.  LOOKUP'S `resource` COLUMN, AS A PARSE.  The lane's `.prog` carried
