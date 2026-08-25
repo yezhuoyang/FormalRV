@@ -313,19 +313,31 @@ def saddrOf (a : SAddr) : String :=
 constructor must be a COMPILE ERROR at the one place that has to decide how it reads, never a
 silently dropped line. -/
 def stmtItems (D : QecDecl) : QECStmt → List Item
-  | .alloc r => [.opens .alc ("alloc " ++ ancRegionOf r)]
-  | .free => [.closes .alc "free"]
-  | .request g => [.leaf ("request " ++ routeRegionOf g)]
-  | .release => [.leaf "release"]
+  -- ★★ AN `alloc` IS A FLAT STATEMENT.  Owner, 2026-08-24: *"I don't think we need indentation and
+  --    `:` when we allocate ancilla qubits."*  It was a scoped block whose closer `free` was
+  --    EMITTED rather than written, which bought balance-by-construction — but at the cost of a
+  --    block whose body is everything that follows, indenting the whole program under its own
+  --    ancilla.  The band `anc[lo,hi)` already SAYS what is allocated and for how long; the nesting
+  --    added no information.
+  | .alloc r => [.leaf ("alloc " ++ ancRegionOf r)]
+  | .free => [.leaf "free"]
+  -- ⚠ ROUTING IS NOT IN THIS LANGUAGE (owner).  These constructors remain in the KERNEL — the
+  --   reference monitor still models grants — but a `.qec` file may not contain them, so they
+  --   print as a marker the reader refuses rather than as text that looks legal.
+  | .request _ => [.leaf "?routing-not-expressible"]
+  | .release => [.leaf "?routing-not-expressible"]
   -- ★★ §1b.  With the binding STATED the surface form is writable; without it the short form is
   --   printed and the reader refuses it, which is the honest outcome for a term that never said.
+  -- ★★ A MERGE IS A FLAT STATEMENT TOO (owner).  It was a block whose closer `split` was emitted
+  --    rather than written; the seam's extent is already stated by the `split` line that names the
+  --    block, so the nesting added nothing and indented the whole body under it.
   | .mergeOp t (some b) =>
-      [.opens .mrg (b.ty ++ " " ++ b.name ++ " = merge " ++ targetOf D t
-                      ++ " with " ++ bandOf "anc" b.anc)]
-  | .mergeOp t none => [.opens .mrg ("merge " ++ targetOf D t)]
+      [.leaf (b.ty ++ " " ++ b.name ++ " = merge " ++ targetOf D t
+                ++ " with " ++ bandOf "anc" b.anc)]
+  | .mergeOp t none => [.leaf ("merge " ++ targetOf D t)]
   | .condMerge sel tT tE => [.opens .mrg (condLine D sel tT tE)]
   | .mergeBatch ts => [.opens .mrg ("mergeBatch " ++ String.intercalate " & " (ts.map (targetOf D)))]
-  | .split => [.closes .mrg "split"]
+  | .split => [.leaf "split"]
   -- ⚠ SHORTER THAN THE GRAMMAR: `.extract` holds rounds and NOTHING ELSE — no address, no `c[…)`.
   | .extract r (some st) =>
       [.leaf ("extract " ++ saddrOf st.blk ++ " rounds=" ++ r.pretty ++ " -> " ++ bandOf "c" st.dst)]

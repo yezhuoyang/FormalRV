@@ -9,954 +9,954 @@ codes:
 
 gadget andChain(n, anc, abase, Surface[5] Q):
   alloc anc[abase,abase + 1)
-  alloc anc[abase + 1,abase + 1 + 5):
-    request route[1,0,2)
-    merged2 T0 = merge Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + 1,abase + 1 + 5):
-      extract T0[0][0] rounds=3 -> c[0,48)
-      decode rounds=3 c[0,48)
-    release
+  alloc anc[abase + 1,abase + 1 + 5)
+  merged2 T0 = merge Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + 1,abase + 6)
+  extract T0[0][0] rounds=3 -> c[0,48)
+  decode rounds=3 c[0,48)
+  split
+  free
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[48,72)
   decode rounds=3 c[48,72)
-  alloc anc[abase + 1 + 5,abase + 1 + 5 + 1)
-  alloc anc[abase + 1 + 5 + 1,abase + 1 + 5 + 1 + 5):
-    request route[1,0,2)
-    merged2 T1 = merge X[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + 1 + 5 + 1,abase + 1 + 5 + 1 + 5):
-      extract T1[0][0] rounds=3 -> c[72,120)
-      decode rounds=3 c[72,120)
-    release
+  alloc anc[abase + 6,abase + 6 + 1)
+  alloc anc[abase + 7,abase + 7 + 5)
+  merged2 T1 = merge X[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + 7,abase + 12)
+  extract T1[0][0] rounds=3 -> c[72,120)
+  decode rounds=3 c[72,120)
+  split
+  free
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[120,144)
   decode rounds=3 c[120,144)
-  alloc anc[abase + 1 + 5 + 1 + 5,abase + 1 + 5 + 1 + 5 + 1)
-  alloc anc[abase + 1 + 5 + 1 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5):
-    request route[1,0,2)
-    merged2 T2 = merge Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + 1 + 5 + 1 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5):
-      extract T2[0][0] rounds=3 -> c[144,192)
-      decode rounds=3 c[144,192)
-    release
+  alloc anc[abase + 12,abase + 12 + 1)
+  alloc anc[abase + 13,abase + 13 + 5)
+  merged2 T2 = merge Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + 13,abase + 18)
+  extract T2[0][0] rounds=3 -> c[144,192)
+  decode rounds=3 c[144,192)
+  split
+  free
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[192,216)
   decode rounds=3 c[192,216)
-  magic |T> x1 -> anc[abase + 1 + 5 + 1 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5)
-  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5):
-    request route[1,0,2)
-    merged2 T3 = merge Z[Q[0][0]] Z[Q[ancPatch0][0]] with anc[abase + 1 + 5 + 1 + 5 + 1 + 5,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5):
-      extract T3[0][0] rounds=3 -> c[216,264)
-      decode rounds=3 c[216,264)
-    release
+  magic |T> x1 -> anc[abase + 13,abase + 18)
+  alloc anc[abase + 18,abase + 18 + 5)
+  merged2 T3 = merge Z[Q[0][0]] Z[Q[ancPatch0][0]] with anc[abase + 18,abase + 23)
+  extract T3[0][0] rounds=3 -> c[216,264)
+  decode rounds=3 c[216,264)
+  split
+  free
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[264,288)
   decode rounds=3 c[264,288)
-  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 1)
-  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 1 + 5):
-    request route[1,0,2)
-    merged2 T4 = merge Z[Q[0][0]] Z[Q[ancPatch0][0]] with anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 1 + 5):
-      extract T4[0][0] rounds=3 -> c[288,336)
-      decode rounds=3 c[288,336)
-    release
+  alloc anc[abase + 23,abase + 23 + 1)
+  alloc anc[abase + 24,abase + 24 + 5)
+  merged2 T4 = merge Z[Q[0][0]] Z[Q[ancPatch0][0]] with anc[abase + 24,abase + 29)
+  extract T4[0][0] rounds=3 -> c[288,336)
+  decode rounds=3 c[288,336)
+  split
+  free
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[336,360)
   decode rounds=3 c[336,360)
-  magic |T> x1 -> anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 1 + 5)
-  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5):
-    request route[1,0,2)
-    merged2 T5 = merge Z[Q[1][0]] Z[Q[ancPatch0][0]] with anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5):
-      extract T5[0][0] rounds=3 -> c[360,408)
-      decode rounds=3 c[360,408)
-    release
+  magic |T> x1 -> anc[abase + 24,abase + 29)
+  alloc anc[abase + 29,abase + 29 + 5)
+  merged2 T5 = merge Z[Q[1][0]] Z[Q[ancPatch0][0]] with anc[abase + 29,abase + 34)
+  extract T5[0][0] rounds=3 -> c[360,408)
+  decode rounds=3 c[360,408)
+  split
+  free
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[408,432)
   decode rounds=3 c[408,432)
-  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 1)
-  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 1 + 5):
-    request route[1,0,2)
-    merged2 T6 = merge Z[Q[1][0]] Z[Q[ancPatch0][0]] with anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 1 + 5):
-      extract T6[0][0] rounds=3 -> c[432,480)
-      decode rounds=3 c[432,480)
-    release
+  alloc anc[abase + 34,abase + 34 + 1)
+  alloc anc[abase + 35,abase + 35 + 5)
+  merged2 T6 = merge Z[Q[1][0]] Z[Q[ancPatch0][0]] with anc[abase + 35,abase + 40)
+  extract T6[0][0] rounds=3 -> c[432,480)
+  decode rounds=3 c[432,480)
+  split
+  free
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[480,504)
   decode rounds=3 c[480,504)
-  magic |T> x1 -> anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 1 + 5)
-  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5):
-    request route[1,0,2)
-    merged2 T7 = merge Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5):
-      extract T7[0][0] rounds=3 -> c[504,552)
-      decode rounds=3 c[504,552)
-    release
+  magic |T> x1 -> anc[abase + 35,abase + 40)
+  alloc anc[abase + 40,abase + 40 + 5)
+  merged2 T7 = merge Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + 40,abase + 45)
+  extract T7[0][0] rounds=3 -> c[504,552)
+  decode rounds=3 c[504,552)
+  split
+  free
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[552,576)
   decode rounds=3 c[552,576)
-  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 1)
-  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 1 + 5):
-    request route[1,0,2)
-    merged2 T8 = merge Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 1 + 5):
-      extract T8[0][0] rounds=3 -> c[576,624)
-      decode rounds=3 c[576,624)
-    release
+  alloc anc[abase + 45,abase + 45 + 1)
+  alloc anc[abase + 46,abase + 46 + 5)
+  merged2 T8 = merge Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + 46,abase + 51)
+  extract T8[0][0] rounds=3 -> c[576,624)
+  decode rounds=3 c[576,624)
+  split
+  free
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[624,648)
   decode rounds=3 c[624,648)
-  magic |T> x1 -> anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 1 + 5)
-  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8):
-    request route[1,0,3)
-    merged3 T9 = merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[ancPatch0][0]] with anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8):
-      extract T9[0][0] rounds=3 -> c[648,720)
-      decode rounds=3 c[648,720)
-    release
+  magic |T> x1 -> anc[abase + 46,abase + 51)
+  alloc anc[abase + 51,abase + 51 + 8)
+  merged3 T9 = merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[ancPatch0][0]] with anc[abase + 51,abase + 59)
+  extract T9[0][0] rounds=3 -> c[648,720)
+  decode rounds=3 c[648,720)
+  split
+  free
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[720,744)
   decode rounds=3 c[720,744)
-  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 1)
-  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 1 + 8):
-    request route[1,0,3)
-    merged3 T10 = merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[ancPatch0][0]] with anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 1 + 8):
-      extract T10[0][0] rounds=3 -> c[744,816)
-      decode rounds=3 c[744,816)
-    release
+  alloc anc[abase + 59,abase + 59 + 1)
+  alloc anc[abase + 60,abase + 60 + 8)
+  merged3 T10 = merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[ancPatch0][0]] with anc[abase + 60,abase + 68)
+  extract T10[0][0] rounds=3 -> c[744,816)
+  decode rounds=3 c[744,816)
+  split
+  free
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[816,840)
   decode rounds=3 c[816,840)
-  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1)
-  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8):
-    request route[1,0,3)
-    merged3 T11 = merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[ancPatch0][0]] with anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8):
-      extract T11[0][0] rounds=3 -> c[840,912)
-      decode rounds=3 c[840,912)
-    release
+  alloc anc[abase + 68,abase + 68 + 1)
+  alloc anc[abase + 69,abase + 69 + 8)
+  merged3 T11 = merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[ancPatch0][0]] with anc[abase + 69,abase + 77)
+  extract T11[0][0] rounds=3 -> c[840,912)
+  decode rounds=3 c[840,912)
+  split
+  free
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[912,936)
   decode rounds=3 c[912,936)
-  magic |T> x1 -> anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8)
-  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8):
-    request route[1,0,3)
-    merged3 T12 = merge Z[Q[0][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8):
-      extract T12[0][0] rounds=3 -> c[936,1008)
-      decode rounds=3 c[936,1008)
-    release
+  magic |T> x1 -> anc[abase + 69,abase + 77)
+  alloc anc[abase + 77,abase + 77 + 8)
+  merged3 T12 = merge Z[Q[0][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + 77,abase + 85)
+  extract T12[0][0] rounds=3 -> c[936,1008)
+  decode rounds=3 c[936,1008)
+  split
+  free
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1008,1032)
   decode rounds=3 c[1008,1032)
-  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 1)
-  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 1 + 8):
-    request route[1,0,3)
-    merged3 T13 = merge Z[Q[0][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 1 + 8):
-      extract T13[0][0] rounds=3 -> c[1032,1104)
-      decode rounds=3 c[1032,1104)
-    release
+  alloc anc[abase + 85,abase + 85 + 1)
+  alloc anc[abase + 86,abase + 86 + 8)
+  merged3 T13 = merge Z[Q[0][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + 86,abase + 94)
+  extract T13[0][0] rounds=3 -> c[1032,1104)
+  decode rounds=3 c[1032,1104)
+  split
+  free
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1104,1128)
   decode rounds=3 c[1104,1128)
-  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1)
-  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8):
-    request route[1,0,3)
-    merged3 T14 = merge Z[Q[0][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8):
-      extract T14[0][0] rounds=3 -> c[1128,1200)
-      decode rounds=3 c[1128,1200)
-    release
+  alloc anc[abase + 94,abase + 94 + 1)
+  alloc anc[abase + 95,abase + 95 + 8)
+  merged3 T14 = merge Z[Q[0][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + 95,abase + 103)
+  extract T14[0][0] rounds=3 -> c[1128,1200)
+  decode rounds=3 c[1128,1200)
+  split
+  free
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1200,1224)
   decode rounds=3 c[1200,1224)
-  magic |T> x1 -> anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8)
-  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8):
-    request route[1,0,3)
-    merged3 T15 = merge Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8):
-      extract T15[0][0] rounds=3 -> c[1224,1296)
-      decode rounds=3 c[1224,1296)
-    release
+  magic |T> x1 -> anc[abase + 95,abase + 103)
+  alloc anc[abase + 103,abase + 103 + 8)
+  merged3 T15 = merge Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + 103,abase + 111)
+  extract T15[0][0] rounds=3 -> c[1224,1296)
+  decode rounds=3 c[1224,1296)
+  split
+  free
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1296,1320)
   decode rounds=3 c[1296,1320)
-  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 1)
-  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 1 + 8):
-    request route[1,0,3)
-    merged3 T16 = merge Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 1 + 8):
-      extract T16[0][0] rounds=3 -> c[1320,1392)
-      decode rounds=3 c[1320,1392)
-    release
+  alloc anc[abase + 111,abase + 111 + 1)
+  alloc anc[abase + 112,abase + 112 + 8)
+  merged3 T16 = merge Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + 112,abase + 120)
+  extract T16[0][0] rounds=3 -> c[1320,1392)
+  decode rounds=3 c[1320,1392)
+  split
+  free
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1392,1416)
   decode rounds=3 c[1392,1416)
-  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1)
-  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8):
-    request route[1,0,3)
-    merged3 T17 = merge Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8):
-      extract T17[0][0] rounds=3 -> c[1416,1488)
-      decode rounds=3 c[1416,1488)
-    release
+  alloc anc[abase + 120,abase + 120 + 1)
+  alloc anc[abase + 121,abase + 121 + 8)
+  merged3 T17 = merge Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + 121,abase + 129)
+  extract T17[0][0] rounds=3 -> c[1416,1488)
+  decode rounds=3 c[1416,1488)
+  split
+  free
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1488,1512)
   decode rounds=3 c[1488,1512)
-  magic |T> x1 -> anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8)
-  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11):
-    request route[1,0,4)
-    merged4 T18 = merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11):
-      extract T18[0][0] rounds=3 -> c[1512,1608)
-      decode rounds=3 c[1512,1608)
-    release
+  magic |T> x1 -> anc[abase + 121,abase + 129)
+  alloc anc[abase + 129,abase + 129 + 11)
+  merged4 T18 = merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + 129,abase + 140)
+  extract T18[0][0] rounds=3 -> c[1512,1608)
+  decode rounds=3 c[1512,1608)
+  split
+  free
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1608,1632)
   decode rounds=3 c[1608,1632)
-  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 1)
-  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 1 + 11):
-    request route[1,0,4)
-    merged4 T19 = merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 1 + 11):
-      extract T19[0][0] rounds=3 -> c[1632,1728)
-      decode rounds=3 c[1632,1728)
-    release
+  alloc anc[abase + 140,abase + 140 + 1)
+  alloc anc[abase + 141,abase + 141 + 11)
+  merged4 T19 = merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + 141,abase + 152)
+  extract T19[0][0] rounds=3 -> c[1632,1728)
+  decode rounds=3 c[1632,1728)
+  split
+  free
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1728,1752)
   decode rounds=3 c[1728,1752)
-  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1)
-  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5):
-    request route[1,0,2)
-    merged2 T20 = merge Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5):
-      extract T20[0][0] rounds=3 -> c[1752,1800)
-      decode rounds=3 c[1752,1800)
-    release
+  alloc anc[abase + 152,abase + 152 + 1)
+  alloc anc[abase + 153,abase + 153 + 5)
+  merged2 T20 = merge Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + 153,abase + 158)
+  extract T20[0][0] rounds=3 -> c[1752,1800)
+  decode rounds=3 c[1752,1800)
+  split
+  free
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1800,1824)
   decode rounds=3 c[1800,1824)
-  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1)
-  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5):
-    request route[1,0,2)
-    merged2 T21 = merge X[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5):
-      extract T21[0][0] rounds=3 -> c[1824,1872)
-      decode rounds=3 c[1824,1872)
-    release
+  alloc anc[abase + 158,abase + 158 + 1)
+  alloc anc[abase + 159,abase + 159 + 5)
+  merged2 T21 = merge X[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + 159,abase + 164)
+  extract T21[0][0] rounds=3 -> c[1824,1872)
+  decode rounds=3 c[1824,1872)
+  split
+  free
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1872,1896)
   decode rounds=3 c[1872,1896)
-  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1)
-  alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5):
-    request route[1,0,2)
-    merged2 T22 = merge Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5):
-      extract T22[0][0] rounds=3 -> c[1896,1944)
-      decode rounds=3 c[1896,1944)
-    release
+  alloc anc[abase + 164,abase + 164 + 1)
+  alloc anc[abase + 165,abase + 165 + 5)
+  merged2 T22 = merge Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + 165,abase + 170)
+  extract T22[0][0] rounds=3 -> c[1896,1944)
+  decode rounds=3 c[1896,1944)
+  split
+  free
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1944,1968)
   decode rounds=3 c[1944,1968)
   for 1 <= j < n - 2:
-    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1)
-    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5):
-      request route[1,0,2)
-      merged2 T23 = merge Z[Q[anc + j][0]] Z[Q[ancPatch0][0]] with anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5):
-        extract T23[0][0] rounds=3 -> c[1968,2016)
-        decode rounds=3 c[1968,2016)
-      release
+    alloc anc[abase + (j - 1)*170 + 170,abase + (j - 1)*170 + 170 + 1)
+    alloc anc[abase + (j - 1)*170 + 171,abase + (j - 1)*170 + 171 + 5)
+    merged2 T23 = merge Z[Q[anc + j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 171,abase + (j - 1)*170 + 176)
+    extract T23[0][0] rounds=3 -> c[1968,2016)
+    decode rounds=3 c[1968,2016)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[2016,2040)
     decode rounds=3 c[2016,2040)
-    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1)
-    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5):
-      request route[1,0,2)
-      merged2 T24 = merge X[Q[anc + j][0]] Z[Q[ancPatch0][0]] with anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5):
-        extract T24[0][0] rounds=3 -> c[2040,2088)
-        decode rounds=3 c[2040,2088)
-      release
+    alloc anc[abase + (j - 1)*170 + 176,abase + (j - 1)*170 + 176 + 1)
+    alloc anc[abase + (j - 1)*170 + 177,abase + (j - 1)*170 + 177 + 5)
+    merged2 T24 = merge X[Q[anc + j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 177,abase + (j - 1)*170 + 182)
+    extract T24[0][0] rounds=3 -> c[2040,2088)
+    decode rounds=3 c[2040,2088)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[2088,2112)
     decode rounds=3 c[2088,2112)
-    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1)
-    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5):
-      request route[1,0,2)
-      merged2 T25 = merge Z[Q[anc + j][0]] Z[Q[ancPatch0][0]] with anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5):
-        extract T25[0][0] rounds=3 -> c[2112,2160)
-        decode rounds=3 c[2112,2160)
-      release
+    alloc anc[abase + (j - 1)*170 + 182,abase + (j - 1)*170 + 182 + 1)
+    alloc anc[abase + (j - 1)*170 + 183,abase + (j - 1)*170 + 183 + 5)
+    merged2 T25 = merge Z[Q[anc + j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 183,abase + (j - 1)*170 + 188)
+    extract T25[0][0] rounds=3 -> c[2112,2160)
+    decode rounds=3 c[2112,2160)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[2160,2184)
     decode rounds=3 c[2160,2184)
-    magic |T> x1 -> anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5)
-    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5):
-      request route[1,0,2)
-      merged2 T26 = merge Z[Q[j + 1][0]] Z[Q[ancPatch0][0]] with anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5):
-        extract T26[0][0] rounds=3 -> c[2184,2232)
-        decode rounds=3 c[2184,2232)
-      release
+    magic |T> x1 -> anc[abase + (j - 1)*170 + 183,abase + (j - 1)*170 + 188)
+    alloc anc[abase + (j - 1)*170 + 188,abase + (j - 1)*170 + 188 + 5)
+    merged2 T26 = merge Z[Q[j + 1][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 188,abase + (j - 1)*170 + 193)
+    extract T26[0][0] rounds=3 -> c[2184,2232)
+    decode rounds=3 c[2184,2232)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[2232,2256)
     decode rounds=3 c[2232,2256)
-    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 1)
-    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 1 + 5):
-      request route[1,0,2)
-      merged2 T27 = merge Z[Q[j + 1][0]] Z[Q[ancPatch0][0]] with anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 1 + 5):
-        extract T27[0][0] rounds=3 -> c[2256,2304)
-        decode rounds=3 c[2256,2304)
-      release
+    alloc anc[abase + (j - 1)*170 + 193,abase + (j - 1)*170 + 193 + 1)
+    alloc anc[abase + (j - 1)*170 + 194,abase + (j - 1)*170 + 194 + 5)
+    merged2 T27 = merge Z[Q[j + 1][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 194,abase + (j - 1)*170 + 199)
+    extract T27[0][0] rounds=3 -> c[2256,2304)
+    decode rounds=3 c[2256,2304)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[2304,2328)
     decode rounds=3 c[2304,2328)
-    magic |T> x1 -> anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 1 + 5)
-    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5):
-      request route[1,0,2)
-      merged2 T28 = merge Z[Q[anc + j - 1][0]] Z[Q[ancPatch0][0]] with anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5):
-        extract T28[0][0] rounds=3 -> c[2328,2376)
-        decode rounds=3 c[2328,2376)
-      release
+    magic |T> x1 -> anc[abase + (j - 1)*170 + 194,abase + (j - 1)*170 + 199)
+    alloc anc[abase + (j - 1)*170 + 199,abase + (j - 1)*170 + 199 + 5)
+    merged2 T28 = merge Z[Q[anc + j - 1][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 199,abase + (j - 1)*170 + 204)
+    extract T28[0][0] rounds=3 -> c[2328,2376)
+    decode rounds=3 c[2328,2376)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[2376,2400)
     decode rounds=3 c[2376,2400)
-    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 1)
-    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 1 + 5):
-      request route[1,0,2)
-      merged2 T29 = merge Z[Q[anc + j - 1][0]] Z[Q[ancPatch0][0]] with anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 1 + 5):
-        extract T29[0][0] rounds=3 -> c[2400,2448)
-        decode rounds=3 c[2400,2448)
-      release
+    alloc anc[abase + (j - 1)*170 + 204,abase + (j - 1)*170 + 204 + 1)
+    alloc anc[abase + (j - 1)*170 + 205,abase + (j - 1)*170 + 205 + 5)
+    merged2 T29 = merge Z[Q[anc + j - 1][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 205,abase + (j - 1)*170 + 210)
+    extract T29[0][0] rounds=3 -> c[2400,2448)
+    decode rounds=3 c[2400,2448)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[2448,2472)
     decode rounds=3 c[2448,2472)
-    magic |T> x1 -> anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 1 + 5)
-    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5):
-      request route[1,0,2)
-      merged2 T30 = merge Z[Q[anc + j][0]] Z[Q[ancPatch0][0]] with anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5):
-        extract T30[0][0] rounds=3 -> c[2472,2520)
-        decode rounds=3 c[2472,2520)
-      release
+    magic |T> x1 -> anc[abase + (j - 1)*170 + 205,abase + (j - 1)*170 + 210)
+    alloc anc[abase + (j - 1)*170 + 210,abase + (j - 1)*170 + 210 + 5)
+    merged2 T30 = merge Z[Q[anc + j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 210,abase + (j - 1)*170 + 215)
+    extract T30[0][0] rounds=3 -> c[2472,2520)
+    decode rounds=3 c[2472,2520)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[2520,2544)
     decode rounds=3 c[2520,2544)
-    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 1)
-    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 1 + 5):
-      request route[1,0,2)
-      merged2 T31 = merge Z[Q[anc + j][0]] Z[Q[ancPatch0][0]] with anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 1 + 5):
-        extract T31[0][0] rounds=3 -> c[2544,2592)
-        decode rounds=3 c[2544,2592)
-      release
+    alloc anc[abase + (j - 1)*170 + 215,abase + (j - 1)*170 + 215 + 1)
+    alloc anc[abase + (j - 1)*170 + 216,abase + (j - 1)*170 + 216 + 5)
+    merged2 T31 = merge Z[Q[anc + j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 216,abase + (j - 1)*170 + 221)
+    extract T31[0][0] rounds=3 -> c[2544,2592)
+    decode rounds=3 c[2544,2592)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[2592,2616)
     decode rounds=3 c[2592,2616)
-    magic |T> x1 -> anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 1 + 5)
-    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8):
-      request route[1,0,3)
-      merged3 T32 = merge Z[Q[j + 1][0]] Z[Q[anc + j - 1][0]] Z[Q[ancPatch0][0]] with anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8):
-        extract T32[0][0] rounds=3 -> c[2616,2688)
-        decode rounds=3 c[2616,2688)
-      release
+    magic |T> x1 -> anc[abase + (j - 1)*170 + 216,abase + (j - 1)*170 + 221)
+    alloc anc[abase + (j - 1)*170 + 221,abase + (j - 1)*170 + 221 + 8)
+    merged3 T32 = merge Z[Q[j + 1][0]] Z[Q[anc + j - 1][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 221,abase + (j - 1)*170 + 229)
+    extract T32[0][0] rounds=3 -> c[2616,2688)
+    decode rounds=3 c[2616,2688)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[2688,2712)
     decode rounds=3 c[2688,2712)
-    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 1)
-    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 1 + 8):
-      request route[1,0,3)
-      merged3 T33 = merge Z[Q[j + 1][0]] Z[Q[anc + j - 1][0]] Z[Q[ancPatch0][0]] with anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 1 + 8):
-        extract T33[0][0] rounds=3 -> c[2712,2784)
-        decode rounds=3 c[2712,2784)
-      release
+    alloc anc[abase + (j - 1)*170 + 229,abase + (j - 1)*170 + 229 + 1)
+    alloc anc[abase + (j - 1)*170 + 230,abase + (j - 1)*170 + 230 + 8)
+    merged3 T33 = merge Z[Q[j + 1][0]] Z[Q[anc + j - 1][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 230,abase + (j - 1)*170 + 238)
+    extract T33[0][0] rounds=3 -> c[2712,2784)
+    decode rounds=3 c[2712,2784)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[2784,2808)
     decode rounds=3 c[2784,2808)
-    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1)
-    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8):
-      request route[1,0,3)
-      merged3 T34 = merge Z[Q[j + 1][0]] Z[Q[anc + j - 1][0]] Z[Q[ancPatch0][0]] with anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8):
-        extract T34[0][0] rounds=3 -> c[2808,2880)
-        decode rounds=3 c[2808,2880)
-      release
+    alloc anc[abase + (j - 1)*170 + 238,abase + (j - 1)*170 + 238 + 1)
+    alloc anc[abase + (j - 1)*170 + 239,abase + (j - 1)*170 + 239 + 8)
+    merged3 T34 = merge Z[Q[j + 1][0]] Z[Q[anc + j - 1][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 239,abase + (j - 1)*170 + 247)
+    extract T34[0][0] rounds=3 -> c[2808,2880)
+    decode rounds=3 c[2808,2880)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[2880,2904)
     decode rounds=3 c[2880,2904)
-    magic |T> x1 -> anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8)
-    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8):
-      request route[1,0,3)
-      merged3 T35 = merge Z[Q[j + 1][0]] Z[Q[anc + j][0]] Z[Q[ancPatch0][0]] with anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8):
-        extract T35[0][0] rounds=3 -> c[2904,2976)
-        decode rounds=3 c[2904,2976)
-      release
+    magic |T> x1 -> anc[abase + (j - 1)*170 + 239,abase + (j - 1)*170 + 247)
+    alloc anc[abase + (j - 1)*170 + 247,abase + (j - 1)*170 + 247 + 8)
+    merged3 T35 = merge Z[Q[j + 1][0]] Z[Q[anc + j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 247,abase + (j - 1)*170 + 255)
+    extract T35[0][0] rounds=3 -> c[2904,2976)
+    decode rounds=3 c[2904,2976)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[2976,3000)
     decode rounds=3 c[2976,3000)
-    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 1)
-    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 1 + 8):
-      request route[1,0,3)
-      merged3 T36 = merge Z[Q[j + 1][0]] Z[Q[anc + j][0]] Z[Q[ancPatch0][0]] with anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 1 + 8):
-        extract T36[0][0] rounds=3 -> c[3000,3072)
-        decode rounds=3 c[3000,3072)
-      release
+    alloc anc[abase + (j - 1)*170 + 255,abase + (j - 1)*170 + 255 + 1)
+    alloc anc[abase + (j - 1)*170 + 256,abase + (j - 1)*170 + 256 + 8)
+    merged3 T36 = merge Z[Q[j + 1][0]] Z[Q[anc + j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 256,abase + (j - 1)*170 + 264)
+    extract T36[0][0] rounds=3 -> c[3000,3072)
+    decode rounds=3 c[3000,3072)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[3072,3096)
     decode rounds=3 c[3072,3096)
-    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1)
-    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8):
-      request route[1,0,3)
-      merged3 T37 = merge Z[Q[j + 1][0]] Z[Q[anc + j][0]] Z[Q[ancPatch0][0]] with anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8):
-        extract T37[0][0] rounds=3 -> c[3096,3168)
-        decode rounds=3 c[3096,3168)
-      release
+    alloc anc[abase + (j - 1)*170 + 264,abase + (j - 1)*170 + 264 + 1)
+    alloc anc[abase + (j - 1)*170 + 265,abase + (j - 1)*170 + 265 + 8)
+    merged3 T37 = merge Z[Q[j + 1][0]] Z[Q[anc + j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 265,abase + (j - 1)*170 + 273)
+    extract T37[0][0] rounds=3 -> c[3096,3168)
+    decode rounds=3 c[3096,3168)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[3168,3192)
     decode rounds=3 c[3168,3192)
-    magic |T> x1 -> anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8)
-    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8):
-      request route[1,0,3)
-      merged3 T38 = merge Z[Q[anc + j - 1][0]] Z[Q[anc + j][0]] Z[Q[ancPatch0][0]] with anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8):
-        extract T38[0][0] rounds=3 -> c[3192,3264)
-        decode rounds=3 c[3192,3264)
-      release
+    magic |T> x1 -> anc[abase + (j - 1)*170 + 265,abase + (j - 1)*170 + 273)
+    alloc anc[abase + (j - 1)*170 + 273,abase + (j - 1)*170 + 273 + 8)
+    merged3 T38 = merge Z[Q[anc + j - 1][0]] Z[Q[anc + j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 273,abase + (j - 1)*170 + 281)
+    extract T38[0][0] rounds=3 -> c[3192,3264)
+    decode rounds=3 c[3192,3264)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[3264,3288)
     decode rounds=3 c[3264,3288)
-    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 1)
-    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 1 + 8):
-      request route[1,0,3)
-      merged3 T39 = merge Z[Q[anc + j - 1][0]] Z[Q[anc + j][0]] Z[Q[ancPatch0][0]] with anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 1 + 8):
-        extract T39[0][0] rounds=3 -> c[3288,3360)
-        decode rounds=3 c[3288,3360)
-      release
+    alloc anc[abase + (j - 1)*170 + 281,abase + (j - 1)*170 + 281 + 1)
+    alloc anc[abase + (j - 1)*170 + 282,abase + (j - 1)*170 + 282 + 8)
+    merged3 T39 = merge Z[Q[anc + j - 1][0]] Z[Q[anc + j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 282,abase + (j - 1)*170 + 290)
+    extract T39[0][0] rounds=3 -> c[3288,3360)
+    decode rounds=3 c[3288,3360)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[3360,3384)
     decode rounds=3 c[3360,3384)
-    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1)
-    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8):
-      request route[1,0,3)
-      merged3 T40 = merge Z[Q[anc + j - 1][0]] Z[Q[anc + j][0]] Z[Q[ancPatch0][0]] with anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8):
-        extract T40[0][0] rounds=3 -> c[3384,3456)
-        decode rounds=3 c[3384,3456)
-      release
+    alloc anc[abase + (j - 1)*170 + 290,abase + (j - 1)*170 + 290 + 1)
+    alloc anc[abase + (j - 1)*170 + 291,abase + (j - 1)*170 + 291 + 8)
+    merged3 T40 = merge Z[Q[anc + j - 1][0]] Z[Q[anc + j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 291,abase + (j - 1)*170 + 299)
+    extract T40[0][0] rounds=3 -> c[3384,3456)
+    decode rounds=3 c[3384,3456)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[3456,3480)
     decode rounds=3 c[3456,3480)
-    magic |T> x1 -> anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8)
-    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11):
-      request route[1,0,4)
-      merged4 T41 = merge Z[Q[j + 1][0]] Z[Q[anc + j - 1][0]] Z[Q[anc + j][0]] Z[Q[ancPatch0][0]] with anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11):
-        extract T41[0][0] rounds=3 -> c[3480,3576)
-        decode rounds=3 c[3480,3576)
-      release
+    magic |T> x1 -> anc[abase + (j - 1)*170 + 291,abase + (j - 1)*170 + 299)
+    alloc anc[abase + (j - 1)*170 + 299,abase + (j - 1)*170 + 299 + 11)
+    merged4 T41 = merge Z[Q[j + 1][0]] Z[Q[anc + j - 1][0]] Z[Q[anc + j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 299,abase + (j - 1)*170 + 310)
+    extract T41[0][0] rounds=3 -> c[3480,3576)
+    decode rounds=3 c[3480,3576)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[3576,3600)
     decode rounds=3 c[3576,3600)
-    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 1)
-    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 1 + 11):
-      request route[1,0,4)
-      merged4 T42 = merge Z[Q[j + 1][0]] Z[Q[anc + j - 1][0]] Z[Q[anc + j][0]] Z[Q[ancPatch0][0]] with anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 1 + 11):
-        extract T42[0][0] rounds=3 -> c[3600,3696)
-        decode rounds=3 c[3600,3696)
-      release
+    alloc anc[abase + (j - 1)*170 + 310,abase + (j - 1)*170 + 310 + 1)
+    alloc anc[abase + (j - 1)*170 + 311,abase + (j - 1)*170 + 311 + 11)
+    merged4 T42 = merge Z[Q[j + 1][0]] Z[Q[anc + j - 1][0]] Z[Q[anc + j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 311,abase + (j - 1)*170 + 322)
+    extract T42[0][0] rounds=3 -> c[3600,3696)
+    decode rounds=3 c[3600,3696)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[3696,3720)
     decode rounds=3 c[3696,3720)
-    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1)
-    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5):
-      request route[1,0,2)
-      merged2 T43 = merge Z[Q[anc + j][0]] Z[Q[ancPatch0][0]] with anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5):
-        extract T43[0][0] rounds=3 -> c[3720,3768)
-        decode rounds=3 c[3720,3768)
-      release
+    alloc anc[abase + (j - 1)*170 + 322,abase + (j - 1)*170 + 322 + 1)
+    alloc anc[abase + (j - 1)*170 + 323,abase + (j - 1)*170 + 323 + 5)
+    merged2 T43 = merge Z[Q[anc + j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 323,abase + (j - 1)*170 + 328)
+    extract T43[0][0] rounds=3 -> c[3720,3768)
+    decode rounds=3 c[3720,3768)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[3768,3792)
     decode rounds=3 c[3768,3792)
-    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1)
-    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5):
-      request route[1,0,2)
-      merged2 T44 = merge X[Q[anc + j][0]] Z[Q[ancPatch0][0]] with anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5):
-        extract T44[0][0] rounds=3 -> c[3792,3840)
-        decode rounds=3 c[3792,3840)
-      release
+    alloc anc[abase + (j - 1)*170 + 328,abase + (j - 1)*170 + 328 + 1)
+    alloc anc[abase + (j - 1)*170 + 329,abase + (j - 1)*170 + 329 + 5)
+    merged2 T44 = merge X[Q[anc + j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 329,abase + (j - 1)*170 + 334)
+    extract T44[0][0] rounds=3 -> c[3792,3840)
+    decode rounds=3 c[3792,3840)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[3840,3864)
     decode rounds=3 c[3840,3864)
-    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1)
-    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5):
-      request route[1,0,2)
-      merged2 T45 = merge Z[Q[anc + j][0]] Z[Q[ancPatch0][0]] with anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5):
-        extract T45[0][0] rounds=3 -> c[3864,3912)
-        decode rounds=3 c[3864,3912)
-      release
+    alloc anc[abase + (j - 1)*170 + 334,abase + (j - 1)*170 + 334 + 1)
+    alloc anc[abase + (j - 1)*170 + 335,abase + (j - 1)*170 + 335 + 5)
+    merged2 T45 = merge Z[Q[anc + j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 335,abase + (j - 1)*170 + 340)
+    extract T45[0][0] rounds=3 -> c[3864,3912)
+    decode rounds=3 c[3864,3912)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[3912,3936)
     decode rounds=3 c[3912,3936)
 
 gadget andChainRev(n, anc, abase, Surface[5] Q):
   for 1 <= j < n - 2:
     alloc anc[abase + (j - 1)*170,abase + (j - 1)*170 + 1)
-    alloc anc[abase + (j - 1)*170 + 1,abase + (j - 1)*170 + 1 + 5):
-      request route[1,0,2)
-      merged2 T0 = merge Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 1,abase + (j - 1)*170 + 1 + 5):
-        extract T0[0][0] rounds=3 -> c[0,48)
-        decode rounds=3 c[0,48)
-      release
+    alloc anc[abase + (j - 1)*170 + 1,abase + (j - 1)*170 + 1 + 5)
+    merged2 T0 = merge Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 1,abase + (j - 1)*170 + 6)
+    extract T0[0][0] rounds=3 -> c[0,48)
+    decode rounds=3 c[0,48)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[48,72)
     decode rounds=3 c[48,72)
-    alloc anc[abase + (j - 1)*170 + 1 + 5,abase + (j - 1)*170 + 1 + 5 + 1)
-    alloc anc[abase + (j - 1)*170 + 1 + 5 + 1,abase + (j - 1)*170 + 1 + 5 + 1 + 5):
-      request route[1,0,2)
-      merged2 T1 = merge X[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 1 + 5 + 1,abase + (j - 1)*170 + 1 + 5 + 1 + 5):
-        extract T1[0][0] rounds=3 -> c[72,120)
-        decode rounds=3 c[72,120)
-      release
+    alloc anc[abase + (j - 1)*170 + 6,abase + (j - 1)*170 + 6 + 1)
+    alloc anc[abase + (j - 1)*170 + 7,abase + (j - 1)*170 + 7 + 5)
+    merged2 T1 = merge X[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 7,abase + (j - 1)*170 + 12)
+    extract T1[0][0] rounds=3 -> c[72,120)
+    decode rounds=3 c[72,120)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[120,144)
     decode rounds=3 c[120,144)
-    alloc anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1)
-    alloc anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5):
-      request route[1,0,2)
-      merged2 T2 = merge Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5):
-        extract T2[0][0] rounds=3 -> c[144,192)
-        decode rounds=3 c[144,192)
-      release
+    alloc anc[abase + (j - 1)*170 + 12,abase + (j - 1)*170 + 12 + 1)
+    alloc anc[abase + (j - 1)*170 + 13,abase + (j - 1)*170 + 13 + 5)
+    merged2 T2 = merge Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 13,abase + (j - 1)*170 + 18)
+    extract T2[0][0] rounds=3 -> c[144,192)
+    decode rounds=3 c[144,192)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[192,216)
     decode rounds=3 c[192,216)
-    magic |T> x1 -> anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5)
-    alloc anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5):
-      request route[1,0,2)
-      merged2 T3 = merge Z[Q[n - 1 - j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5):
-        extract T3[0][0] rounds=3 -> c[216,264)
-        decode rounds=3 c[216,264)
-      release
+    magic |T> x1 -> anc[abase + (j - 1)*170 + 13,abase + (j - 1)*170 + 18)
+    alloc anc[abase + (j - 1)*170 + 18,abase + (j - 1)*170 + 18 + 5)
+    merged2 T3 = merge Z[Q[n - 1 - j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 18,abase + (j - 1)*170 + 23)
+    extract T3[0][0] rounds=3 -> c[216,264)
+    decode rounds=3 c[216,264)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[264,288)
     decode rounds=3 c[264,288)
-    alloc anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 1)
-    alloc anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 1,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 1 + 5):
-      request route[1,0,2)
-      merged2 T4 = merge Z[Q[n - 1 - j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 1,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 1 + 5):
-        extract T4[0][0] rounds=3 -> c[288,336)
-        decode rounds=3 c[288,336)
-      release
+    alloc anc[abase + (j - 1)*170 + 23,abase + (j - 1)*170 + 23 + 1)
+    alloc anc[abase + (j - 1)*170 + 24,abase + (j - 1)*170 + 24 + 5)
+    merged2 T4 = merge Z[Q[n - 1 - j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 24,abase + (j - 1)*170 + 29)
+    extract T4[0][0] rounds=3 -> c[288,336)
+    decode rounds=3 c[288,336)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[336,360)
     decode rounds=3 c[336,360)
-    magic |T> x1 -> anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 1,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 1 + 5)
-    alloc anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5):
-      request route[1,0,2)
-      merged2 T5 = merge Z[Q[anc + n - 3 - j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5):
-        extract T5[0][0] rounds=3 -> c[360,408)
-        decode rounds=3 c[360,408)
-      release
+    magic |T> x1 -> anc[abase + (j - 1)*170 + 24,abase + (j - 1)*170 + 29)
+    alloc anc[abase + (j - 1)*170 + 29,abase + (j - 1)*170 + 29 + 5)
+    merged2 T5 = merge Z[Q[anc + n - 3 - j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 29,abase + (j - 1)*170 + 34)
+    extract T5[0][0] rounds=3 -> c[360,408)
+    decode rounds=3 c[360,408)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[408,432)
     decode rounds=3 c[408,432)
-    alloc anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 1)
-    alloc anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 1,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 1 + 5):
-      request route[1,0,2)
-      merged2 T6 = merge Z[Q[anc + n - 3 - j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 1,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 1 + 5):
-        extract T6[0][0] rounds=3 -> c[432,480)
-        decode rounds=3 c[432,480)
-      release
+    alloc anc[abase + (j - 1)*170 + 34,abase + (j - 1)*170 + 34 + 1)
+    alloc anc[abase + (j - 1)*170 + 35,abase + (j - 1)*170 + 35 + 5)
+    merged2 T6 = merge Z[Q[anc + n - 3 - j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 35,abase + (j - 1)*170 + 40)
+    extract T6[0][0] rounds=3 -> c[432,480)
+    decode rounds=3 c[432,480)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[480,504)
     decode rounds=3 c[480,504)
-    magic |T> x1 -> anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 1,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 1 + 5)
-    alloc anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5):
-      request route[1,0,2)
-      merged2 T7 = merge Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5):
-        extract T7[0][0] rounds=3 -> c[504,552)
-        decode rounds=3 c[504,552)
-      release
+    magic |T> x1 -> anc[abase + (j - 1)*170 + 35,abase + (j - 1)*170 + 40)
+    alloc anc[abase + (j - 1)*170 + 40,abase + (j - 1)*170 + 40 + 5)
+    merged2 T7 = merge Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 40,abase + (j - 1)*170 + 45)
+    extract T7[0][0] rounds=3 -> c[504,552)
+    decode rounds=3 c[504,552)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[552,576)
     decode rounds=3 c[552,576)
-    alloc anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 1)
-    alloc anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 1,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 1 + 5):
-      request route[1,0,2)
-      merged2 T8 = merge Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 1,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 1 + 5):
-        extract T8[0][0] rounds=3 -> c[576,624)
-        decode rounds=3 c[576,624)
-      release
+    alloc anc[abase + (j - 1)*170 + 45,abase + (j - 1)*170 + 45 + 1)
+    alloc anc[abase + (j - 1)*170 + 46,abase + (j - 1)*170 + 46 + 5)
+    merged2 T8 = merge Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 46,abase + (j - 1)*170 + 51)
+    extract T8[0][0] rounds=3 -> c[576,624)
+    decode rounds=3 c[576,624)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[624,648)
     decode rounds=3 c[624,648)
-    magic |T> x1 -> anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 1,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 1 + 5)
-    alloc anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8):
-      request route[1,0,3)
-      merged3 T9 = merge Z[Q[n - 1 - j][0]] Z[Q[anc + n - 3 - j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8):
-        extract T9[0][0] rounds=3 -> c[648,720)
-        decode rounds=3 c[648,720)
-      release
+    magic |T> x1 -> anc[abase + (j - 1)*170 + 46,abase + (j - 1)*170 + 51)
+    alloc anc[abase + (j - 1)*170 + 51,abase + (j - 1)*170 + 51 + 8)
+    merged3 T9 = merge Z[Q[n - 1 - j][0]] Z[Q[anc + n - 3 - j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 51,abase + (j - 1)*170 + 59)
+    extract T9[0][0] rounds=3 -> c[648,720)
+    decode rounds=3 c[648,720)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[720,744)
     decode rounds=3 c[720,744)
-    alloc anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 1)
-    alloc anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 1,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 1 + 8):
-      request route[1,0,3)
-      merged3 T10 = merge Z[Q[n - 1 - j][0]] Z[Q[anc + n - 3 - j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 1,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 1 + 8):
-        extract T10[0][0] rounds=3 -> c[744,816)
-        decode rounds=3 c[744,816)
-      release
+    alloc anc[abase + (j - 1)*170 + 59,abase + (j - 1)*170 + 59 + 1)
+    alloc anc[abase + (j - 1)*170 + 60,abase + (j - 1)*170 + 60 + 8)
+    merged3 T10 = merge Z[Q[n - 1 - j][0]] Z[Q[anc + n - 3 - j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 60,abase + (j - 1)*170 + 68)
+    extract T10[0][0] rounds=3 -> c[744,816)
+    decode rounds=3 c[744,816)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[816,840)
     decode rounds=3 c[816,840)
-    alloc anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1)
-    alloc anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8):
-      request route[1,0,3)
-      merged3 T11 = merge Z[Q[n - 1 - j][0]] Z[Q[anc + n - 3 - j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8):
-        extract T11[0][0] rounds=3 -> c[840,912)
-        decode rounds=3 c[840,912)
-      release
+    alloc anc[abase + (j - 1)*170 + 68,abase + (j - 1)*170 + 68 + 1)
+    alloc anc[abase + (j - 1)*170 + 69,abase + (j - 1)*170 + 69 + 8)
+    merged3 T11 = merge Z[Q[n - 1 - j][0]] Z[Q[anc + n - 3 - j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 69,abase + (j - 1)*170 + 77)
+    extract T11[0][0] rounds=3 -> c[840,912)
+    decode rounds=3 c[840,912)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[912,936)
     decode rounds=3 c[912,936)
-    magic |T> x1 -> anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8)
-    alloc anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8):
-      request route[1,0,3)
-      merged3 T12 = merge Z[Q[n - 1 - j][0]] Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8):
-        extract T12[0][0] rounds=3 -> c[936,1008)
-        decode rounds=3 c[936,1008)
-      release
+    magic |T> x1 -> anc[abase + (j - 1)*170 + 69,abase + (j - 1)*170 + 77)
+    alloc anc[abase + (j - 1)*170 + 77,abase + (j - 1)*170 + 77 + 8)
+    merged3 T12 = merge Z[Q[n - 1 - j][0]] Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 77,abase + (j - 1)*170 + 85)
+    extract T12[0][0] rounds=3 -> c[936,1008)
+    decode rounds=3 c[936,1008)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[1008,1032)
     decode rounds=3 c[1008,1032)
-    alloc anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 1)
-    alloc anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 1,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 1 + 8):
-      request route[1,0,3)
-      merged3 T13 = merge Z[Q[n - 1 - j][0]] Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 1,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 1 + 8):
-        extract T13[0][0] rounds=3 -> c[1032,1104)
-        decode rounds=3 c[1032,1104)
-      release
+    alloc anc[abase + (j - 1)*170 + 85,abase + (j - 1)*170 + 85 + 1)
+    alloc anc[abase + (j - 1)*170 + 86,abase + (j - 1)*170 + 86 + 8)
+    merged3 T13 = merge Z[Q[n - 1 - j][0]] Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 86,abase + (j - 1)*170 + 94)
+    extract T13[0][0] rounds=3 -> c[1032,1104)
+    decode rounds=3 c[1032,1104)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[1104,1128)
     decode rounds=3 c[1104,1128)
-    alloc anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1)
-    alloc anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8):
-      request route[1,0,3)
-      merged3 T14 = merge Z[Q[n - 1 - j][0]] Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8):
-        extract T14[0][0] rounds=3 -> c[1128,1200)
-        decode rounds=3 c[1128,1200)
-      release
+    alloc anc[abase + (j - 1)*170 + 94,abase + (j - 1)*170 + 94 + 1)
+    alloc anc[abase + (j - 1)*170 + 95,abase + (j - 1)*170 + 95 + 8)
+    merged3 T14 = merge Z[Q[n - 1 - j][0]] Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 95,abase + (j - 1)*170 + 103)
+    extract T14[0][0] rounds=3 -> c[1128,1200)
+    decode rounds=3 c[1128,1200)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[1200,1224)
     decode rounds=3 c[1200,1224)
-    magic |T> x1 -> anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8)
-    alloc anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8):
-      request route[1,0,3)
-      merged3 T15 = merge Z[Q[anc + n - 3 - j][0]] Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8):
-        extract T15[0][0] rounds=3 -> c[1224,1296)
-        decode rounds=3 c[1224,1296)
-      release
+    magic |T> x1 -> anc[abase + (j - 1)*170 + 95,abase + (j - 1)*170 + 103)
+    alloc anc[abase + (j - 1)*170 + 103,abase + (j - 1)*170 + 103 + 8)
+    merged3 T15 = merge Z[Q[anc + n - 3 - j][0]] Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 103,abase + (j - 1)*170 + 111)
+    extract T15[0][0] rounds=3 -> c[1224,1296)
+    decode rounds=3 c[1224,1296)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[1296,1320)
     decode rounds=3 c[1296,1320)
-    alloc anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 1)
-    alloc anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 1,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 1 + 8):
-      request route[1,0,3)
-      merged3 T16 = merge Z[Q[anc + n - 3 - j][0]] Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 1,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 1 + 8):
-        extract T16[0][0] rounds=3 -> c[1320,1392)
-        decode rounds=3 c[1320,1392)
-      release
+    alloc anc[abase + (j - 1)*170 + 111,abase + (j - 1)*170 + 111 + 1)
+    alloc anc[abase + (j - 1)*170 + 112,abase + (j - 1)*170 + 112 + 8)
+    merged3 T16 = merge Z[Q[anc + n - 3 - j][0]] Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 112,abase + (j - 1)*170 + 120)
+    extract T16[0][0] rounds=3 -> c[1320,1392)
+    decode rounds=3 c[1320,1392)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[1392,1416)
     decode rounds=3 c[1392,1416)
-    alloc anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1)
-    alloc anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8):
-      request route[1,0,3)
-      merged3 T17 = merge Z[Q[anc + n - 3 - j][0]] Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8):
-        extract T17[0][0] rounds=3 -> c[1416,1488)
-        decode rounds=3 c[1416,1488)
-      release
+    alloc anc[abase + (j - 1)*170 + 120,abase + (j - 1)*170 + 120 + 1)
+    alloc anc[abase + (j - 1)*170 + 121,abase + (j - 1)*170 + 121 + 8)
+    merged3 T17 = merge Z[Q[anc + n - 3 - j][0]] Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 121,abase + (j - 1)*170 + 129)
+    extract T17[0][0] rounds=3 -> c[1416,1488)
+    decode rounds=3 c[1416,1488)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[1488,1512)
     decode rounds=3 c[1488,1512)
-    magic |T> x1 -> anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8)
-    alloc anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11):
-      request route[1,0,4)
-      merged4 T18 = merge Z[Q[n - 1 - j][0]] Z[Q[anc + n - 3 - j][0]] Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11):
-        extract T18[0][0] rounds=3 -> c[1512,1608)
-        decode rounds=3 c[1512,1608)
-      release
+    magic |T> x1 -> anc[abase + (j - 1)*170 + 121,abase + (j - 1)*170 + 129)
+    alloc anc[abase + (j - 1)*170 + 129,abase + (j - 1)*170 + 129 + 11)
+    merged4 T18 = merge Z[Q[n - 1 - j][0]] Z[Q[anc + n - 3 - j][0]] Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 129,abase + (j - 1)*170 + 140)
+    extract T18[0][0] rounds=3 -> c[1512,1608)
+    decode rounds=3 c[1512,1608)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[1608,1632)
     decode rounds=3 c[1608,1632)
-    alloc anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 1)
-    alloc anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 1,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 1 + 11):
-      request route[1,0,4)
-      merged4 T19 = merge Z[Q[n - 1 - j][0]] Z[Q[anc + n - 3 - j][0]] Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 1,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 1 + 11):
-        extract T19[0][0] rounds=3 -> c[1632,1728)
-        decode rounds=3 c[1632,1728)
-      release
+    alloc anc[abase + (j - 1)*170 + 140,abase + (j - 1)*170 + 140 + 1)
+    alloc anc[abase + (j - 1)*170 + 141,abase + (j - 1)*170 + 141 + 11)
+    merged4 T19 = merge Z[Q[n - 1 - j][0]] Z[Q[anc + n - 3 - j][0]] Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 141,abase + (j - 1)*170 + 152)
+    extract T19[0][0] rounds=3 -> c[1632,1728)
+    decode rounds=3 c[1632,1728)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[1728,1752)
     decode rounds=3 c[1728,1752)
-    alloc anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1)
-    alloc anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5):
-      request route[1,0,2)
-      merged2 T20 = merge Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5):
-        extract T20[0][0] rounds=3 -> c[1752,1800)
-        decode rounds=3 c[1752,1800)
-      release
+    alloc anc[abase + (j - 1)*170 + 152,abase + (j - 1)*170 + 152 + 1)
+    alloc anc[abase + (j - 1)*170 + 153,abase + (j - 1)*170 + 153 + 5)
+    merged2 T20 = merge Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 153,abase + (j - 1)*170 + 158)
+    extract T20[0][0] rounds=3 -> c[1752,1800)
+    decode rounds=3 c[1752,1800)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[1800,1824)
     decode rounds=3 c[1800,1824)
-    alloc anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1)
-    alloc anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5):
-      request route[1,0,2)
-      merged2 T21 = merge X[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5):
-        extract T21[0][0] rounds=3 -> c[1824,1872)
-        decode rounds=3 c[1824,1872)
-      release
+    alloc anc[abase + (j - 1)*170 + 158,abase + (j - 1)*170 + 158 + 1)
+    alloc anc[abase + (j - 1)*170 + 159,abase + (j - 1)*170 + 159 + 5)
+    merged2 T21 = merge X[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 159,abase + (j - 1)*170 + 164)
+    extract T21[0][0] rounds=3 -> c[1824,1872)
+    decode rounds=3 c[1824,1872)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[1872,1896)
     decode rounds=3 c[1872,1896)
-    alloc anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1)
-    alloc anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5):
-      request route[1,0,2)
-      merged2 T22 = merge Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1,abase + (j - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5):
-        extract T22[0][0] rounds=3 -> c[1896,1944)
-        decode rounds=3 c[1896,1944)
-      release
+    alloc anc[abase + (j - 1)*170 + 164,abase + (j - 1)*170 + 164 + 1)
+    alloc anc[abase + (j - 1)*170 + 165,abase + (j - 1)*170 + 165 + 5)
+    merged2 T22 = merge Z[Q[anc + n - 2 - j][0]] Z[Q[ancPatch0][0]] with anc[abase + (j - 1)*170 + 165,abase + (j - 1)*170 + 170)
+    extract T22[0][0] rounds=3 -> c[1896,1944)
+    decode rounds=3 c[1896,1944)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[1944,1968)
     decode rounds=3 c[1944,1968)
   alloc anc[abase + (n - 2 - 1)*170,abase + (n - 2 - 1)*170 + 1)
-  alloc anc[abase + (n - 2 - 1)*170 + 1,abase + (n - 2 - 1)*170 + 1 + 5):
-    request route[1,0,2)
-    merged2 T23 = merge Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + (n - 2 - 1)*170 + 1,abase + (n - 2 - 1)*170 + 1 + 5):
-      extract T23[0][0] rounds=3 -> c[0,48)
-      decode rounds=3 c[0,48)
-    release
+  alloc anc[abase + (n - 2 - 1)*170 + 1,abase + (n - 2 - 1)*170 + 1 + 5)
+  merged2 T23 = merge Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + (n - 2 - 1)*170 + 1,abase + (n - 2 - 1)*170 + 6)
+  extract T23[0][0] rounds=3 -> c[0,48)
+  decode rounds=3 c[0,48)
+  split
+  free
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[48,72)
   decode rounds=3 c[48,72)
-  alloc anc[abase + (n - 2 - 1)*170 + 1 + 5,abase + (n - 2 - 1)*170 + 1 + 5 + 1)
-  alloc anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5):
-    request route[1,0,2)
-    merged2 T24 = merge X[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5):
-      extract T24[0][0] rounds=3 -> c[72,120)
-      decode rounds=3 c[72,120)
-    release
+  alloc anc[abase + (n - 2 - 1)*170 + 6,abase + (n - 2 - 1)*170 + 6 + 1)
+  alloc anc[abase + (n - 2 - 1)*170 + 7,abase + (n - 2 - 1)*170 + 7 + 5)
+  merged2 T24 = merge X[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + (n - 2 - 1)*170 + 7,abase + (n - 2 - 1)*170 + 12)
+  extract T24[0][0] rounds=3 -> c[72,120)
+  decode rounds=3 c[72,120)
+  split
+  free
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[120,144)
   decode rounds=3 c[120,144)
-  alloc anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1)
-  alloc anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5):
-    request route[1,0,2)
-    merged2 T25 = merge Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5):
-      extract T25[0][0] rounds=3 -> c[144,192)
-      decode rounds=3 c[144,192)
-    release
+  alloc anc[abase + (n - 2 - 1)*170 + 12,abase + (n - 2 - 1)*170 + 12 + 1)
+  alloc anc[abase + (n - 2 - 1)*170 + 13,abase + (n - 2 - 1)*170 + 13 + 5)
+  merged2 T25 = merge Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + (n - 2 - 1)*170 + 13,abase + (n - 2 - 1)*170 + 18)
+  extract T25[0][0] rounds=3 -> c[144,192)
+  decode rounds=3 c[144,192)
+  split
+  free
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[192,216)
   decode rounds=3 c[192,216)
-  magic |T> x1 -> anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5)
-  alloc anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5):
-    request route[1,0,2)
-    merged2 T26 = merge Z[Q[0][0]] Z[Q[ancPatch0][0]] with anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5):
-      extract T26[0][0] rounds=3 -> c[216,264)
-      decode rounds=3 c[216,264)
-    release
+  magic |T> x1 -> anc[abase + (n - 2 - 1)*170 + 13,abase + (n - 2 - 1)*170 + 18)
+  alloc anc[abase + (n - 2 - 1)*170 + 18,abase + (n - 2 - 1)*170 + 18 + 5)
+  merged2 T26 = merge Z[Q[0][0]] Z[Q[ancPatch0][0]] with anc[abase + (n - 2 - 1)*170 + 18,abase + (n - 2 - 1)*170 + 23)
+  extract T26[0][0] rounds=3 -> c[216,264)
+  decode rounds=3 c[216,264)
+  split
+  free
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[264,288)
   decode rounds=3 c[264,288)
-  alloc anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 1)
-  alloc anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 1,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 1 + 5):
-    request route[1,0,2)
-    merged2 T27 = merge Z[Q[0][0]] Z[Q[ancPatch0][0]] with anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 1,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 1 + 5):
-      extract T27[0][0] rounds=3 -> c[288,336)
-      decode rounds=3 c[288,336)
-    release
+  alloc anc[abase + (n - 2 - 1)*170 + 23,abase + (n - 2 - 1)*170 + 23 + 1)
+  alloc anc[abase + (n - 2 - 1)*170 + 24,abase + (n - 2 - 1)*170 + 24 + 5)
+  merged2 T27 = merge Z[Q[0][0]] Z[Q[ancPatch0][0]] with anc[abase + (n - 2 - 1)*170 + 24,abase + (n - 2 - 1)*170 + 29)
+  extract T27[0][0] rounds=3 -> c[288,336)
+  decode rounds=3 c[288,336)
+  split
+  free
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[336,360)
   decode rounds=3 c[336,360)
-  magic |T> x1 -> anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 1,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 1 + 5)
-  alloc anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5):
-    request route[1,0,2)
-    merged2 T28 = merge Z[Q[1][0]] Z[Q[ancPatch0][0]] with anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5):
-      extract T28[0][0] rounds=3 -> c[360,408)
-      decode rounds=3 c[360,408)
-    release
+  magic |T> x1 -> anc[abase + (n - 2 - 1)*170 + 24,abase + (n - 2 - 1)*170 + 29)
+  alloc anc[abase + (n - 2 - 1)*170 + 29,abase + (n - 2 - 1)*170 + 29 + 5)
+  merged2 T28 = merge Z[Q[1][0]] Z[Q[ancPatch0][0]] with anc[abase + (n - 2 - 1)*170 + 29,abase + (n - 2 - 1)*170 + 34)
+  extract T28[0][0] rounds=3 -> c[360,408)
+  decode rounds=3 c[360,408)
+  split
+  free
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[408,432)
   decode rounds=3 c[408,432)
-  alloc anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 1)
-  alloc anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 1,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 1 + 5):
-    request route[1,0,2)
-    merged2 T29 = merge Z[Q[1][0]] Z[Q[ancPatch0][0]] with anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 1,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 1 + 5):
-      extract T29[0][0] rounds=3 -> c[432,480)
-      decode rounds=3 c[432,480)
-    release
+  alloc anc[abase + (n - 2 - 1)*170 + 34,abase + (n - 2 - 1)*170 + 34 + 1)
+  alloc anc[abase + (n - 2 - 1)*170 + 35,abase + (n - 2 - 1)*170 + 35 + 5)
+  merged2 T29 = merge Z[Q[1][0]] Z[Q[ancPatch0][0]] with anc[abase + (n - 2 - 1)*170 + 35,abase + (n - 2 - 1)*170 + 40)
+  extract T29[0][0] rounds=3 -> c[432,480)
+  decode rounds=3 c[432,480)
+  split
+  free
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[480,504)
   decode rounds=3 c[480,504)
-  magic |T> x1 -> anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 1,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 1 + 5)
-  alloc anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5):
-    request route[1,0,2)
-    merged2 T30 = merge Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5):
-      extract T30[0][0] rounds=3 -> c[504,552)
-      decode rounds=3 c[504,552)
-    release
+  magic |T> x1 -> anc[abase + (n - 2 - 1)*170 + 35,abase + (n - 2 - 1)*170 + 40)
+  alloc anc[abase + (n - 2 - 1)*170 + 40,abase + (n - 2 - 1)*170 + 40 + 5)
+  merged2 T30 = merge Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + (n - 2 - 1)*170 + 40,abase + (n - 2 - 1)*170 + 45)
+  extract T30[0][0] rounds=3 -> c[504,552)
+  decode rounds=3 c[504,552)
+  split
+  free
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[552,576)
   decode rounds=3 c[552,576)
-  alloc anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 1)
-  alloc anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 1,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 1 + 5):
-    request route[1,0,2)
-    merged2 T31 = merge Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 1,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 1 + 5):
-      extract T31[0][0] rounds=3 -> c[576,624)
-      decode rounds=3 c[576,624)
-    release
+  alloc anc[abase + (n - 2 - 1)*170 + 45,abase + (n - 2 - 1)*170 + 45 + 1)
+  alloc anc[abase + (n - 2 - 1)*170 + 46,abase + (n - 2 - 1)*170 + 46 + 5)
+  merged2 T31 = merge Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + (n - 2 - 1)*170 + 46,abase + (n - 2 - 1)*170 + 51)
+  extract T31[0][0] rounds=3 -> c[576,624)
+  decode rounds=3 c[576,624)
+  split
+  free
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[624,648)
   decode rounds=3 c[624,648)
-  magic |T> x1 -> anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 1,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 1 + 5)
-  alloc anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8):
-    request route[1,0,3)
-    merged3 T32 = merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[ancPatch0][0]] with anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8):
-      extract T32[0][0] rounds=3 -> c[648,720)
-      decode rounds=3 c[648,720)
-    release
+  magic |T> x1 -> anc[abase + (n - 2 - 1)*170 + 46,abase + (n - 2 - 1)*170 + 51)
+  alloc anc[abase + (n - 2 - 1)*170 + 51,abase + (n - 2 - 1)*170 + 51 + 8)
+  merged3 T32 = merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[ancPatch0][0]] with anc[abase + (n - 2 - 1)*170 + 51,abase + (n - 2 - 1)*170 + 59)
+  extract T32[0][0] rounds=3 -> c[648,720)
+  decode rounds=3 c[648,720)
+  split
+  free
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[720,744)
   decode rounds=3 c[720,744)
-  alloc anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 1)
-  alloc anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 1,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 1 + 8):
-    request route[1,0,3)
-    merged3 T33 = merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[ancPatch0][0]] with anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 1,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 1 + 8):
-      extract T33[0][0] rounds=3 -> c[744,816)
-      decode rounds=3 c[744,816)
-    release
+  alloc anc[abase + (n - 2 - 1)*170 + 59,abase + (n - 2 - 1)*170 + 59 + 1)
+  alloc anc[abase + (n - 2 - 1)*170 + 60,abase + (n - 2 - 1)*170 + 60 + 8)
+  merged3 T33 = merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[ancPatch0][0]] with anc[abase + (n - 2 - 1)*170 + 60,abase + (n - 2 - 1)*170 + 68)
+  extract T33[0][0] rounds=3 -> c[744,816)
+  decode rounds=3 c[744,816)
+  split
+  free
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[816,840)
   decode rounds=3 c[816,840)
-  alloc anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1)
-  alloc anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8):
-    request route[1,0,3)
-    merged3 T34 = merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[ancPatch0][0]] with anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8):
-      extract T34[0][0] rounds=3 -> c[840,912)
-      decode rounds=3 c[840,912)
-    release
+  alloc anc[abase + (n - 2 - 1)*170 + 68,abase + (n - 2 - 1)*170 + 68 + 1)
+  alloc anc[abase + (n - 2 - 1)*170 + 69,abase + (n - 2 - 1)*170 + 69 + 8)
+  merged3 T34 = merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[ancPatch0][0]] with anc[abase + (n - 2 - 1)*170 + 69,abase + (n - 2 - 1)*170 + 77)
+  extract T34[0][0] rounds=3 -> c[840,912)
+  decode rounds=3 c[840,912)
+  split
+  free
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[912,936)
   decode rounds=3 c[912,936)
-  magic |T> x1 -> anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8)
-  alloc anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8):
-    request route[1,0,3)
-    merged3 T35 = merge Z[Q[0][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8):
-      extract T35[0][0] rounds=3 -> c[936,1008)
-      decode rounds=3 c[936,1008)
-    release
+  magic |T> x1 -> anc[abase + (n - 2 - 1)*170 + 69,abase + (n - 2 - 1)*170 + 77)
+  alloc anc[abase + (n - 2 - 1)*170 + 77,abase + (n - 2 - 1)*170 + 77 + 8)
+  merged3 T35 = merge Z[Q[0][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + (n - 2 - 1)*170 + 77,abase + (n - 2 - 1)*170 + 85)
+  extract T35[0][0] rounds=3 -> c[936,1008)
+  decode rounds=3 c[936,1008)
+  split
+  free
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1008,1032)
   decode rounds=3 c[1008,1032)
-  alloc anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 1)
-  alloc anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 1,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 1 + 8):
-    request route[1,0,3)
-    merged3 T36 = merge Z[Q[0][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 1,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 1 + 8):
-      extract T36[0][0] rounds=3 -> c[1032,1104)
-      decode rounds=3 c[1032,1104)
-    release
+  alloc anc[abase + (n - 2 - 1)*170 + 85,abase + (n - 2 - 1)*170 + 85 + 1)
+  alloc anc[abase + (n - 2 - 1)*170 + 86,abase + (n - 2 - 1)*170 + 86 + 8)
+  merged3 T36 = merge Z[Q[0][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + (n - 2 - 1)*170 + 86,abase + (n - 2 - 1)*170 + 94)
+  extract T36[0][0] rounds=3 -> c[1032,1104)
+  decode rounds=3 c[1032,1104)
+  split
+  free
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1104,1128)
   decode rounds=3 c[1104,1128)
-  alloc anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1)
-  alloc anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8):
-    request route[1,0,3)
-    merged3 T37 = merge Z[Q[0][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8):
-      extract T37[0][0] rounds=3 -> c[1128,1200)
-      decode rounds=3 c[1128,1200)
-    release
+  alloc anc[abase + (n - 2 - 1)*170 + 94,abase + (n - 2 - 1)*170 + 94 + 1)
+  alloc anc[abase + (n - 2 - 1)*170 + 95,abase + (n - 2 - 1)*170 + 95 + 8)
+  merged3 T37 = merge Z[Q[0][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + (n - 2 - 1)*170 + 95,abase + (n - 2 - 1)*170 + 103)
+  extract T37[0][0] rounds=3 -> c[1128,1200)
+  decode rounds=3 c[1128,1200)
+  split
+  free
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1200,1224)
   decode rounds=3 c[1200,1224)
-  magic |T> x1 -> anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8)
-  alloc anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8):
-    request route[1,0,3)
-    merged3 T38 = merge Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8):
-      extract T38[0][0] rounds=3 -> c[1224,1296)
-      decode rounds=3 c[1224,1296)
-    release
+  magic |T> x1 -> anc[abase + (n - 2 - 1)*170 + 95,abase + (n - 2 - 1)*170 + 103)
+  alloc anc[abase + (n - 2 - 1)*170 + 103,abase + (n - 2 - 1)*170 + 103 + 8)
+  merged3 T38 = merge Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + (n - 2 - 1)*170 + 103,abase + (n - 2 - 1)*170 + 111)
+  extract T38[0][0] rounds=3 -> c[1224,1296)
+  decode rounds=3 c[1224,1296)
+  split
+  free
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1296,1320)
   decode rounds=3 c[1296,1320)
-  alloc anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 1)
-  alloc anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 1,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 1 + 8):
-    request route[1,0,3)
-    merged3 T39 = merge Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 1,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 1 + 8):
-      extract T39[0][0] rounds=3 -> c[1320,1392)
-      decode rounds=3 c[1320,1392)
-    release
+  alloc anc[abase + (n - 2 - 1)*170 + 111,abase + (n - 2 - 1)*170 + 111 + 1)
+  alloc anc[abase + (n - 2 - 1)*170 + 112,abase + (n - 2 - 1)*170 + 112 + 8)
+  merged3 T39 = merge Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + (n - 2 - 1)*170 + 112,abase + (n - 2 - 1)*170 + 120)
+  extract T39[0][0] rounds=3 -> c[1320,1392)
+  decode rounds=3 c[1320,1392)
+  split
+  free
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1392,1416)
   decode rounds=3 c[1392,1416)
-  alloc anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1)
-  alloc anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8):
-    request route[1,0,3)
-    merged3 T40 = merge Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8):
-      extract T40[0][0] rounds=3 -> c[1416,1488)
-      decode rounds=3 c[1416,1488)
-    release
+  alloc anc[abase + (n - 2 - 1)*170 + 120,abase + (n - 2 - 1)*170 + 120 + 1)
+  alloc anc[abase + (n - 2 - 1)*170 + 121,abase + (n - 2 - 1)*170 + 121 + 8)
+  merged3 T40 = merge Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + (n - 2 - 1)*170 + 121,abase + (n - 2 - 1)*170 + 129)
+  extract T40[0][0] rounds=3 -> c[1416,1488)
+  decode rounds=3 c[1416,1488)
+  split
+  free
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1488,1512)
   decode rounds=3 c[1488,1512)
-  magic |T> x1 -> anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8)
-  alloc anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11):
-    request route[1,0,4)
-    merged4 T41 = merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11):
-      extract T41[0][0] rounds=3 -> c[1512,1608)
-      decode rounds=3 c[1512,1608)
-    release
+  magic |T> x1 -> anc[abase + (n - 2 - 1)*170 + 121,abase + (n - 2 - 1)*170 + 129)
+  alloc anc[abase + (n - 2 - 1)*170 + 129,abase + (n - 2 - 1)*170 + 129 + 11)
+  merged4 T41 = merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + (n - 2 - 1)*170 + 129,abase + (n - 2 - 1)*170 + 140)
+  extract T41[0][0] rounds=3 -> c[1512,1608)
+  decode rounds=3 c[1512,1608)
+  split
+  free
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1608,1632)
   decode rounds=3 c[1608,1632)
-  alloc anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 1)
-  alloc anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 1,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 1 + 11):
-    request route[1,0,4)
-    merged4 T42 = merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 1,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 1 + 11):
-      extract T42[0][0] rounds=3 -> c[1632,1728)
-      decode rounds=3 c[1632,1728)
-    release
+  alloc anc[abase + (n - 2 - 1)*170 + 140,abase + (n - 2 - 1)*170 + 140 + 1)
+  alloc anc[abase + (n - 2 - 1)*170 + 141,abase + (n - 2 - 1)*170 + 141 + 11)
+  merged4 T42 = merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + (n - 2 - 1)*170 + 141,abase + (n - 2 - 1)*170 + 152)
+  extract T42[0][0] rounds=3 -> c[1632,1728)
+  decode rounds=3 c[1632,1728)
+  split
+  free
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1728,1752)
   decode rounds=3 c[1728,1752)
-  alloc anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1)
-  alloc anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5):
-    request route[1,0,2)
-    merged2 T43 = merge Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5):
-      extract T43[0][0] rounds=3 -> c[1752,1800)
-      decode rounds=3 c[1752,1800)
-    release
+  alloc anc[abase + (n - 2 - 1)*170 + 152,abase + (n - 2 - 1)*170 + 152 + 1)
+  alloc anc[abase + (n - 2 - 1)*170 + 153,abase + (n - 2 - 1)*170 + 153 + 5)
+  merged2 T43 = merge Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + (n - 2 - 1)*170 + 153,abase + (n - 2 - 1)*170 + 158)
+  extract T43[0][0] rounds=3 -> c[1752,1800)
+  decode rounds=3 c[1752,1800)
+  split
+  free
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1800,1824)
   decode rounds=3 c[1800,1824)
-  alloc anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1)
-  alloc anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5):
-    request route[1,0,2)
-    merged2 T44 = merge X[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5):
-      extract T44[0][0] rounds=3 -> c[1824,1872)
-      decode rounds=3 c[1824,1872)
-    release
+  alloc anc[abase + (n - 2 - 1)*170 + 158,abase + (n - 2 - 1)*170 + 158 + 1)
+  alloc anc[abase + (n - 2 - 1)*170 + 159,abase + (n - 2 - 1)*170 + 159 + 5)
+  merged2 T44 = merge X[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + (n - 2 - 1)*170 + 159,abase + (n - 2 - 1)*170 + 164)
+  extract T44[0][0] rounds=3 -> c[1824,1872)
+  decode rounds=3 c[1824,1872)
+  split
+  free
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1872,1896)
   decode rounds=3 c[1872,1896)
-  alloc anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1)
-  alloc anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5):
-    request route[1,0,2)
-    merged2 T45 = merge Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1,abase + (n - 2 - 1)*170 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5):
-      extract T45[0][0] rounds=3 -> c[1896,1944)
-      decode rounds=3 c[1896,1944)
-    release
+  alloc anc[abase + (n - 2 - 1)*170 + 164,abase + (n - 2 - 1)*170 + 164 + 1)
+  alloc anc[abase + (n - 2 - 1)*170 + 165,abase + (n - 2 - 1)*170 + 165 + 5)
+  merged2 T45 = merge Z[Q[anc][0]] Z[Q[ancPatch0][0]] with anc[abase + (n - 2 - 1)*170 + 165,abase + (n - 2 - 1)*170 + 170)
+  extract T45[0][0] rounds=3 -> c[1896,1944)
+  decode rounds=3 c[1896,1944)
+  split
+  free
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1944,1968)
   decode rounds=3 c[1944,1968)
 
 gadget mcz(n, anc, abase, Surface[5] Q):
   if 0 < n - 2:
     andChain(n, anc, abase, Q)
-    alloc anc[abase + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170)))))))))))))))))))))))))))))))),abase + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170)))))))))))))))))))))))))))))))) + 1)
-    alloc anc[abase + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170)))))))))))))))))))))))))))))))) + 1,abase + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170)))))))))))))))))))))))))))))))) + 1 + 5):
-      request route[1,0,2)
-      merged2 T0 = merge Z[Q[anc + n - 3][0]] Z[Q[ancPatch0][0]] with anc[abase + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170)))))))))))))))))))))))))))))))) + 1,abase + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170)))))))))))))))))))))))))))))))) + 1 + 5):
-        extract T0[0][0] rounds=3 -> c[0,48)
-        decode rounds=3 c[0,48)
-      release
+    alloc anc[abase + (n - 2 - 1)*170 + 170,abase + (n - 2 - 1)*170 + 170 + 1)
+    alloc anc[abase + (n - 2 - 1)*170 + 171,abase + (n - 2 - 1)*170 + 171 + 5)
+    merged2 T0 = merge Z[Q[anc + n - 3][0]] Z[Q[ancPatch0][0]] with anc[abase + (n - 2 - 1)*170 + 171,abase + (n - 2 - 1)*170 + 176)
+    extract T0[0][0] rounds=3 -> c[0,48)
+    decode rounds=3 c[0,48)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[48,72)
     decode rounds=3 c[48,72)
-    alloc anc[abase + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170)))))))))))))))))))))))))))))))) + 1 + 5,abase + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170)))))))))))))))))))))))))))))))) + 1 + 5 + 1)
-    alloc anc[abase + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170)))))))))))))))))))))))))))))))) + 1 + 5 + 1,abase + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170)))))))))))))))))))))))))))))))) + 1 + 5 + 1 + 5):
-      request route[1,0,2)
-      merged2 T1 = merge Z[Q[n - 1][0]] Z[Q[ancPatch0][0]] with anc[abase + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170)))))))))))))))))))))))))))))))) + 1 + 5 + 1,abase + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170)))))))))))))))))))))))))))))))) + 1 + 5 + 1 + 5):
-        extract T1[0][0] rounds=3 -> c[72,120)
-        decode rounds=3 c[72,120)
-      release
+    alloc anc[abase + (n - 2 - 1)*170 + 176,abase + (n - 2 - 1)*170 + 176 + 1)
+    alloc anc[abase + (n - 2 - 1)*170 + 177,abase + (n - 2 - 1)*170 + 177 + 5)
+    merged2 T1 = merge Z[Q[n - 1][0]] Z[Q[ancPatch0][0]] with anc[abase + (n - 2 - 1)*170 + 177,abase + (n - 2 - 1)*170 + 182)
+    extract T1[0][0] rounds=3 -> c[72,120)
+    decode rounds=3 c[72,120)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[120,144)
     decode rounds=3 c[120,144)
-    alloc anc[abase + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170)))))))))))))))))))))))))))))))) + 1 + 5 + 1 + 5,abase + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170)))))))))))))))))))))))))))))))) + 1 + 5 + 1 + 5 + 1)
-    alloc anc[abase + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170)))))))))))))))))))))))))))))))) + 1 + 5 + 1 + 5 + 1,abase + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170)))))))))))))))))))))))))))))))) + 1 + 5 + 1 + 5 + 1 + 8):
-      request route[1,0,3)
-      merged3 T2 = merge Z[Q[anc + n - 3][0]] Z[Q[n - 1][0]] Z[Q[ancPatch0][0]] with anc[abase + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170)))))))))))))))))))))))))))))))) + 1 + 5 + 1 + 5 + 1,abase + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170)))))))))))))))))))))))))))))))) + 1 + 5 + 1 + 5 + 1 + 8):
-        extract T2[0][0] rounds=3 -> c[144,216)
-        decode rounds=3 c[144,216)
-      release
+    alloc anc[abase + (n - 2 - 1)*170 + 182,abase + (n - 2 - 1)*170 + 182 + 1)
+    alloc anc[abase + (n - 2 - 1)*170 + 183,abase + (n - 2 - 1)*170 + 183 + 8)
+    merged3 T2 = merge Z[Q[anc + n - 3][0]] Z[Q[n - 1][0]] Z[Q[ancPatch0][0]] with anc[abase + (n - 2 - 1)*170 + 183,abase + (n - 2 - 1)*170 + 191)
+    extract T2[0][0] rounds=3 -> c[144,216)
+    decode rounds=3 c[144,216)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[216,240)
     decode rounds=3 c[216,240)
-    andChainRev(n, anc, abase + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170)))))))))))))))))))))))))))))))) + 1 + 5 + 1 + 5 + 1 + 8, Q)
+    andChainRev(n, anc, abase + (n - 2 - 1)*170 + 191, Q)
   else:
-    alloc anc[abase + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170))))))))))))))))))))))))))))))) + (1 + (5 + (1 + (5 + (1 + (8 + ((n - 2 - 1)*170 + 170)))))))),abase + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170))))))))))))))))))))))))))))))) + (1 + (5 + (1 + (5 + (1 + (8 + ((n - 2 - 1)*170 + 170)))))))) + 1)
-    alloc anc[abase + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170))))))))))))))))))))))))))))))) + (1 + (5 + (1 + (5 + (1 + (8 + ((n - 2 - 1)*170 + 170)))))))) + 1,abase + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170))))))))))))))))))))))))))))))) + (1 + (5 + (1 + (5 + (1 + (8 + ((n - 2 - 1)*170 + 170)))))))) + 1 + 5):
-      request route[1,0,2)
-      merged2 T3 = merge Z[Q[0][0]] Z[Q[ancPatch0][0]] with anc[abase + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170))))))))))))))))))))))))))))))) + (1 + (5 + (1 + (5 + (1 + (8 + ((n - 2 - 1)*170 + 170)))))))) + 1,abase + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170))))))))))))))))))))))))))))))) + (1 + (5 + (1 + (5 + (1 + (8 + ((n - 2 - 1)*170 + 170)))))))) + 1 + 5):
-        extract T3[0][0] rounds=3 -> c[0,48)
-        decode rounds=3 c[0,48)
-      release
+    alloc anc[abase + (n - 2 - 1)*170 + (n - 2 - 1)*170 + 361,abase + (n - 2 - 1)*170 + (n - 2 - 1)*170 + 361 + 1)
+    alloc anc[abase + (n - 2 - 1)*170 + (n - 2 - 1)*170 + 362,abase + (n - 2 - 1)*170 + (n - 2 - 1)*170 + 362 + 5)
+    merged2 T3 = merge Z[Q[0][0]] Z[Q[ancPatch0][0]] with anc[abase + (n - 2 - 1)*170 + (n - 2 - 1)*170 + 362,abase + (n - 2 - 1)*170 + (n - 2 - 1)*170 + 367)
+    extract T3[0][0] rounds=3 -> c[0,48)
+    decode rounds=3 c[0,48)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[48,72)
     decode rounds=3 c[48,72)
-    alloc anc[abase + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170))))))))))))))))))))))))))))))) + (1 + (5 + (1 + (5 + (1 + (8 + ((n - 2 - 1)*170 + 170)))))))) + 1 + 5,abase + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170))))))))))))))))))))))))))))))) + (1 + (5 + (1 + (5 + (1 + (8 + ((n - 2 - 1)*170 + 170)))))))) + 1 + 5 + 1)
-    alloc anc[abase + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170))))))))))))))))))))))))))))))) + (1 + (5 + (1 + (5 + (1 + (8 + ((n - 2 - 1)*170 + 170)))))))) + 1 + 5 + 1,abase + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170))))))))))))))))))))))))))))))) + (1 + (5 + (1 + (5 + (1 + (8 + ((n - 2 - 1)*170 + 170)))))))) + 1 + 5 + 1 + 5):
-      request route[1,0,2)
-      merged2 T4 = merge Z[Q[1][0]] Z[Q[ancPatch0][0]] with anc[abase + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170))))))))))))))))))))))))))))))) + (1 + (5 + (1 + (5 + (1 + (8 + ((n - 2 - 1)*170 + 170)))))))) + 1 + 5 + 1,abase + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170))))))))))))))))))))))))))))))) + (1 + (5 + (1 + (5 + (1 + (8 + ((n - 2 - 1)*170 + 170)))))))) + 1 + 5 + 1 + 5):
-        extract T4[0][0] rounds=3 -> c[72,120)
-        decode rounds=3 c[72,120)
-      release
+    alloc anc[abase + (n - 2 - 1)*170 + (n - 2 - 1)*170 + 367,abase + (n - 2 - 1)*170 + (n - 2 - 1)*170 + 367 + 1)
+    alloc anc[abase + (n - 2 - 1)*170 + (n - 2 - 1)*170 + 368,abase + (n - 2 - 1)*170 + (n - 2 - 1)*170 + 368 + 5)
+    merged2 T4 = merge Z[Q[1][0]] Z[Q[ancPatch0][0]] with anc[abase + (n - 2 - 1)*170 + (n - 2 - 1)*170 + 368,abase + (n - 2 - 1)*170 + (n - 2 - 1)*170 + 373)
+    extract T4[0][0] rounds=3 -> c[72,120)
+    decode rounds=3 c[72,120)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[120,144)
     decode rounds=3 c[120,144)
-    alloc anc[abase + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170))))))))))))))))))))))))))))))) + (1 + (5 + (1 + (5 + (1 + (8 + ((n - 2 - 1)*170 + 170)))))))) + 1 + 5 + 1 + 5,abase + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170))))))))))))))))))))))))))))))) + (1 + (5 + (1 + (5 + (1 + (8 + ((n - 2 - 1)*170 + 170)))))))) + 1 + 5 + 1 + 5 + 1)
-    alloc anc[abase + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170))))))))))))))))))))))))))))))) + (1 + (5 + (1 + (5 + (1 + (8 + ((n - 2 - 1)*170 + 170)))))))) + 1 + 5 + 1 + 5 + 1,abase + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170))))))))))))))))))))))))))))))) + (1 + (5 + (1 + (5 + (1 + (8 + ((n - 2 - 1)*170 + 170)))))))) + 1 + 5 + 1 + 5 + 1 + 8):
-      request route[1,0,3)
-      merged3 T5 = merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[ancPatch0][0]] with anc[abase + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170))))))))))))))))))))))))))))))) + (1 + (5 + (1 + (5 + (1 + (8 + ((n - 2 - 1)*170 + 170)))))))) + 1 + 5 + 1 + 5 + 1,abase + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170))))))))))))))))))))))))))))))) + (1 + (5 + (1 + (5 + (1 + (8 + ((n - 2 - 1)*170 + 170)))))))) + 1 + 5 + 1 + 5 + 1 + 8):
-        extract T5[0][0] rounds=3 -> c[144,216)
-        decode rounds=3 c[144,216)
-      release
+    alloc anc[abase + (n - 2 - 1)*170 + (n - 2 - 1)*170 + 373,abase + (n - 2 - 1)*170 + (n - 2 - 1)*170 + 373 + 1)
+    alloc anc[abase + (n - 2 - 1)*170 + (n - 2 - 1)*170 + 374,abase + (n - 2 - 1)*170 + (n - 2 - 1)*170 + 374 + 8)
+    merged3 T5 = merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[ancPatch0][0]] with anc[abase + (n - 2 - 1)*170 + (n - 2 - 1)*170 + 374,abase + (n - 2 - 1)*170 + (n - 2 - 1)*170 + 382)
+    extract T5[0][0] rounds=3 -> c[144,216)
+    decode rounds=3 c[144,216)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[216,240)
     decode rounds=3 c[216,240)
 
 gadget groverDiffusion(n, anc, abase, Surface[5] Q):
   for 0 <= i < n:
     alloc anc[abase + i*18,abase + i*18 + 1)
-    alloc anc[abase + i*18 + 1,abase + i*18 + 1 + 5):
-      request route[1,0,2)
-      merged2 T0 = merge Z[Q[i][0]] Z[Q[ancPatch0][0]] with anc[abase + i*18 + 1,abase + i*18 + 1 + 5):
-        extract T0[0][0] rounds=3 -> c[0,48)
-        decode rounds=3 c[0,48)
-      release
+    alloc anc[abase + i*18 + 1,abase + i*18 + 1 + 5)
+    merged2 T0 = merge Z[Q[i][0]] Z[Q[ancPatch0][0]] with anc[abase + i*18 + 1,abase + i*18 + 6)
+    extract T0[0][0] rounds=3 -> c[0,48)
+    decode rounds=3 c[0,48)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[48,72)
     decode rounds=3 c[48,72)
-    alloc anc[abase + i*18 + 1 + 5,abase + i*18 + 1 + 5 + 1)
-    alloc anc[abase + i*18 + 1 + 5 + 1,abase + i*18 + 1 + 5 + 1 + 5):
-      request route[1,0,2)
-      merged2 T1 = merge X[Q[i][0]] Z[Q[ancPatch0][0]] with anc[abase + i*18 + 1 + 5 + 1,abase + i*18 + 1 + 5 + 1 + 5):
-        extract T1[0][0] rounds=3 -> c[72,120)
-        decode rounds=3 c[72,120)
-      release
+    alloc anc[abase + i*18 + 6,abase + i*18 + 6 + 1)
+    alloc anc[abase + i*18 + 7,abase + i*18 + 7 + 5)
+    merged2 T1 = merge X[Q[i][0]] Z[Q[ancPatch0][0]] with anc[abase + i*18 + 7,abase + i*18 + 12)
+    extract T1[0][0] rounds=3 -> c[72,120)
+    decode rounds=3 c[72,120)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[120,144)
     decode rounds=3 c[120,144)
-    alloc anc[abase + i*18 + 1 + 5 + 1 + 5,abase + i*18 + 1 + 5 + 1 + 5 + 1)
-    alloc anc[abase + i*18 + 1 + 5 + 1 + 5 + 1,abase + i*18 + 1 + 5 + 1 + 5 + 1 + 5):
-      request route[1,0,2)
-      merged2 T2 = merge Z[Q[i][0]] Z[Q[ancPatch0][0]] with anc[abase + i*18 + 1 + 5 + 1 + 5 + 1,abase + i*18 + 1 + 5 + 1 + 5 + 1 + 5):
-        extract T2[0][0] rounds=3 -> c[144,192)
-        decode rounds=3 c[144,192)
-      release
+    alloc anc[abase + i*18 + 12,abase + i*18 + 12 + 1)
+    alloc anc[abase + i*18 + 13,abase + i*18 + 13 + 5)
+    merged2 T2 = merge Z[Q[i][0]] Z[Q[ancPatch0][0]] with anc[abase + i*18 + 13,abase + i*18 + 18)
+    extract T2[0][0] rounds=3 -> c[144,192)
+    decode rounds=3 c[144,192)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[192,216)
     decode rounds=3 c[192,216)
   mcz(n, anc, abase + n*18, Q)
   for 0 <= i < n:
-    alloc anc[abase + n*18 + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170))))))))))))))))))))))))))))))) + (1 + (5 + (1 + (5 + (1 + (8 + ((n - 2 - 1)*170 + 170))))))) + 21) + i*18,abase + n*18 + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170))))))))))))))))))))))))))))))) + (1 + (5 + (1 + (5 + (1 + (8 + ((n - 2 - 1)*170 + 170))))))) + 21) + i*18 + 1)
-    alloc anc[abase + n*18 + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170))))))))))))))))))))))))))))))) + (1 + (5 + (1 + (5 + (1 + (8 + ((n - 2 - 1)*170 + 170))))))) + 21) + i*18 + 1,abase + n*18 + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170))))))))))))))))))))))))))))))) + (1 + (5 + (1 + (5 + (1 + (8 + ((n - 2 - 1)*170 + 170))))))) + 21) + i*18 + 1 + 5):
-      request route[1,0,2)
-      merged2 T3 = merge Z[Q[i][0]] Z[Q[ancPatch0][0]] with anc[abase + n*18 + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170))))))))))))))))))))))))))))))) + (1 + (5 + (1 + (5 + (1 + (8 + ((n - 2 - 1)*170 + 170))))))) + 21) + i*18 + 1,abase + n*18 + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170))))))))))))))))))))))))))))))) + (1 + (5 + (1 + (5 + (1 + (8 + ((n - 2 - 1)*170 + 170))))))) + 21) + i*18 + 1 + 5):
-        extract T3[0][0] rounds=3 -> c[0,48)
-        decode rounds=3 c[0,48)
-      release
+    alloc anc[abase + n*18 + (n - 2 - 1)*170 + (n - 2 - 1)*170 + i*18 + 382,abase + n*18 + (n - 2 - 1)*170 + (n - 2 - 1)*170 + i*18 + 382 + 1)
+    alloc anc[abase + n*18 + (n - 2 - 1)*170 + (n - 2 - 1)*170 + i*18 + 383,abase + n*18 + (n - 2 - 1)*170 + (n - 2 - 1)*170 + i*18 + 383 + 5)
+    merged2 T3 = merge Z[Q[i][0]] Z[Q[ancPatch0][0]] with anc[abase + n*18 + (n - 2 - 1)*170 + (n - 2 - 1)*170 + i*18 + 383,abase + n*18 + (n - 2 - 1)*170 + (n - 2 - 1)*170 + i*18 + 388)
+    extract T3[0][0] rounds=3 -> c[0,48)
+    decode rounds=3 c[0,48)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[48,72)
     decode rounds=3 c[48,72)
-    alloc anc[abase + n*18 + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170))))))))))))))))))))))))))))))) + (1 + (5 + (1 + (5 + (1 + (8 + ((n - 2 - 1)*170 + 170))))))) + 21) + i*18 + 1 + 5,abase + n*18 + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170))))))))))))))))))))))))))))))) + (1 + (5 + (1 + (5 + (1 + (8 + ((n - 2 - 1)*170 + 170))))))) + 21) + i*18 + 1 + 5 + 1)
-    alloc anc[abase + n*18 + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170))))))))))))))))))))))))))))))) + (1 + (5 + (1 + (5 + (1 + (8 + ((n - 2 - 1)*170 + 170))))))) + 21) + i*18 + 1 + 5 + 1,abase + n*18 + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170))))))))))))))))))))))))))))))) + (1 + (5 + (1 + (5 + (1 + (8 + ((n - 2 - 1)*170 + 170))))))) + 21) + i*18 + 1 + 5 + 1 + 5):
-      request route[1,0,2)
-      merged2 T4 = merge X[Q[i][0]] Z[Q[ancPatch0][0]] with anc[abase + n*18 + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170))))))))))))))))))))))))))))))) + (1 + (5 + (1 + (5 + (1 + (8 + ((n - 2 - 1)*170 + 170))))))) + 21) + i*18 + 1 + 5 + 1,abase + n*18 + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170))))))))))))))))))))))))))))))) + (1 + (5 + (1 + (5 + (1 + (8 + ((n - 2 - 1)*170 + 170))))))) + 21) + i*18 + 1 + 5 + 1 + 5):
-        extract T4[0][0] rounds=3 -> c[72,120)
-        decode rounds=3 c[72,120)
-      release
+    alloc anc[abase + n*18 + (n - 2 - 1)*170 + (n - 2 - 1)*170 + i*18 + 388,abase + n*18 + (n - 2 - 1)*170 + (n - 2 - 1)*170 + i*18 + 388 + 1)
+    alloc anc[abase + n*18 + (n - 2 - 1)*170 + (n - 2 - 1)*170 + i*18 + 389,abase + n*18 + (n - 2 - 1)*170 + (n - 2 - 1)*170 + i*18 + 389 + 5)
+    merged2 T4 = merge X[Q[i][0]] Z[Q[ancPatch0][0]] with anc[abase + n*18 + (n - 2 - 1)*170 + (n - 2 - 1)*170 + i*18 + 389,abase + n*18 + (n - 2 - 1)*170 + (n - 2 - 1)*170 + i*18 + 394)
+    extract T4[0][0] rounds=3 -> c[72,120)
+    decode rounds=3 c[72,120)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[120,144)
     decode rounds=3 c[120,144)
-    alloc anc[abase + n*18 + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170))))))))))))))))))))))))))))))) + (1 + (5 + (1 + (5 + (1 + (8 + ((n - 2 - 1)*170 + 170))))))) + 21) + i*18 + 1 + 5 + 1 + 5,abase + n*18 + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170))))))))))))))))))))))))))))))) + (1 + (5 + (1 + (5 + (1 + (8 + ((n - 2 - 1)*170 + 170))))))) + 21) + i*18 + 1 + 5 + 1 + 5 + 1)
-    alloc anc[abase + n*18 + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170))))))))))))))))))))))))))))))) + (1 + (5 + (1 + (5 + (1 + (8 + ((n - 2 - 1)*170 + 170))))))) + 21) + i*18 + 1 + 5 + 1 + 5 + 1,abase + n*18 + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170))))))))))))))))))))))))))))))) + (1 + (5 + (1 + (5 + (1 + (8 + ((n - 2 - 1)*170 + 170))))))) + 21) + i*18 + 1 + 5 + 1 + 5 + 1 + 5):
-      request route[1,0,2)
-      merged2 T5 = merge Z[Q[i][0]] Z[Q[ancPatch0][0]] with anc[abase + n*18 + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170))))))))))))))))))))))))))))))) + (1 + (5 + (1 + (5 + (1 + (8 + ((n - 2 - 1)*170 + 170))))))) + 21) + i*18 + 1 + 5 + 1 + 5 + 1,abase + n*18 + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170))))))))))))))))))))))))))))))) + (1 + (5 + (1 + (5 + (1 + (8 + ((n - 2 - 1)*170 + 170))))))) + 21) + i*18 + 1 + 5 + 1 + 5 + 1 + 5):
-        extract T5[0][0] rounds=3 -> c[144,192)
-        decode rounds=3 c[144,192)
-      release
+    alloc anc[abase + n*18 + (n - 2 - 1)*170 + (n - 2 - 1)*170 + i*18 + 394,abase + n*18 + (n - 2 - 1)*170 + (n - 2 - 1)*170 + i*18 + 394 + 1)
+    alloc anc[abase + n*18 + (n - 2 - 1)*170 + (n - 2 - 1)*170 + i*18 + 395,abase + n*18 + (n - 2 - 1)*170 + (n - 2 - 1)*170 + i*18 + 395 + 5)
+    merged2 T5 = merge Z[Q[i][0]] Z[Q[ancPatch0][0]] with anc[abase + n*18 + (n - 2 - 1)*170 + (n - 2 - 1)*170 + i*18 + 395,abase + n*18 + (n - 2 - 1)*170 + (n - 2 - 1)*170 + i*18 + 400)
+    extract T5[0][0] rounds=3 -> c[144,192)
+    decode rounds=3 c[144,192)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[192,216)
     decode rounds=3 c[192,216)
 
@@ -965,43 +965,43 @@ gadget groverOracle(n, s, anc, abase, Surface[5] Q):
 
 gadget groverStep(n, s, anc, abase, Surface[5] Q):
   groverOracle(n, s, anc, abase, Q)
-  groverDiffusion(n, anc, abase + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170))))))))))))))))))))))))))))))) + (1 + (5 + (1 + (5 + (1 + (8 + ((n - 2 - 1)*170 + 170))))))) + 21), Q)
+  groverDiffusion(n, anc, abase + (n - 2 - 1)*170 + (n - 2 - 1)*170 + 382, Q)
 
 gadget groverIterate(n, s, anc, abase, Surface[5] Q):
   groverOracle(n, s, anc, abase, Q)
-  groverDiffusion(n, anc, abase + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170))))))))))))))))))))))))))))))) + (1 + (5 + (1 + (5 + (1 + (8 + ((n - 2 - 1)*170 + 170))))))) + 21), Q)
+  groverDiffusion(n, anc, abase + (n - 2 - 1)*170 + (n - 2 - 1)*170 + 382, Q)
 
-program[q: rec + n, c: rec + n + n, anc: n*18 + k*(1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170))))))))))))))))))))))))))))))) + (1 + (5 + (1 + (5 + (1 + (8 + ((n - 2 - 1)*170 + 170))))))) + 21 + (n*18 + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170))))))))))))))))))))))))))))))) + (1 + (5 + (1 + (5 + (1 + (8 + ((n - 2 - 1)*170 + 170))))))) + 21 + n*18)))] (Surface[5] Q):
+program[q: rec + n, c: rec + n + n, anc: n*18 + k*((n - 2 - 1)*170 + (n - 2 - 1)*170 + n*18 + (n - 2 - 1)*170 + (n - 2 - 1)*170 + n*18 + 764)] (Surface[5] Q):
   for 0 <= i < n:
     alloc anc[i*18,i*18 + 1)
-    alloc anc[i*18 + 1,i*18 + 1 + 5):
-      request route[1,0,2)
-      merged2 T0 = merge Z[Q[i][0]] Z[Q[ancPatch0][0]] with anc[i*18 + 1,i*18 + 1 + 5):
-        extract T0[0][0] rounds=3 -> c[0,48)
-        decode rounds=3 c[0,48)
-      release
+    alloc anc[i*18 + 1,i*18 + 1 + 5)
+    merged2 T0 = merge Z[Q[i][0]] Z[Q[ancPatch0][0]] with anc[i*18 + 1,i*18 + 6)
+    extract T0[0][0] rounds=3 -> c[0,48)
+    decode rounds=3 c[0,48)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[48,72)
     decode rounds=3 c[48,72)
-    alloc anc[i*18 + 1 + 5,i*18 + 1 + 5 + 1)
-    alloc anc[i*18 + 1 + 5 + 1,i*18 + 1 + 5 + 1 + 5):
-      request route[1,0,2)
-      merged2 T1 = merge X[Q[i][0]] Z[Q[ancPatch0][0]] with anc[i*18 + 1 + 5 + 1,i*18 + 1 + 5 + 1 + 5):
-        extract T1[0][0] rounds=3 -> c[72,120)
-        decode rounds=3 c[72,120)
-      release
+    alloc anc[i*18 + 6,i*18 + 6 + 1)
+    alloc anc[i*18 + 7,i*18 + 7 + 5)
+    merged2 T1 = merge X[Q[i][0]] Z[Q[ancPatch0][0]] with anc[i*18 + 7,i*18 + 12)
+    extract T1[0][0] rounds=3 -> c[72,120)
+    decode rounds=3 c[72,120)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[120,144)
     decode rounds=3 c[120,144)
-    alloc anc[i*18 + 1 + 5 + 1 + 5,i*18 + 1 + 5 + 1 + 5 + 1)
-    alloc anc[i*18 + 1 + 5 + 1 + 5 + 1,i*18 + 1 + 5 + 1 + 5 + 1 + 5):
-      request route[1,0,2)
-      merged2 T2 = merge Z[Q[i][0]] Z[Q[ancPatch0][0]] with anc[i*18 + 1 + 5 + 1 + 5 + 1,i*18 + 1 + 5 + 1 + 5 + 1 + 5):
-        extract T2[0][0] rounds=3 -> c[144,192)
-        decode rounds=3 c[144,192)
-      release
+    alloc anc[i*18 + 12,i*18 + 12 + 1)
+    alloc anc[i*18 + 13,i*18 + 13 + 5)
+    merged2 T2 = merge Z[Q[i][0]] Z[Q[ancPatch0][0]] with anc[i*18 + 13,i*18 + 18)
+    extract T2[0][0] rounds=3 -> c[144,192)
+    decode rounds=3 c[144,192)
+    split
+    free
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[192,216)
     decode rounds=3 c[192,216)
   for 0 <= r < k:
-    groverIterate(n, s, anc, n*18 + r*(1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170))))))))))))))))))))))))))))))) + (1 + (5 + (1 + (5 + (1 + (8 + ((n - 2 - 1)*170 + 170))))))) + 21 + (n*18 + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (n - 2 - 1)*170))))))))))))))))))))))))))))))) + (1 + (5 + (1 + (5 + (1 + (8 + ((n - 2 - 1)*170 + 170))))))) + 21 + n*18))), Q)
+    groverIterate(n, s, anc, n*18 + r*((n - 2 - 1)*170 + (n - 2 - 1)*170 + n*18 + (n - 2 - 1)*170 + (n - 2 - 1)*170 + n*18 + 764), Q)
   for 0 <= i < n:
     extract Q[0 + i][0] rounds=3 -> c[0,24)
     decode rounds=3 c[0,24)

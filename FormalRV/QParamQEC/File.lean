@@ -1192,12 +1192,16 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
   --   request an arbitrary distance down the `seq` spine, exactly as `free` is for `alloc`.  The
   --   scoped `request …:` form covers the case where it happens to nest; this covers the case the
   --   lowering actually produces, and `Render.stmtItems` already prints both as leaves.
-  else if l.startsWith "request " then
-    match parseRouteE ((l.drop 8).toString) with
-    | none => .error s!"line {ln}: expected `request route[r,c0,w)` or `request anc[lo,hi)`"
-    | some g => .ok (QECProg.stmt (QECStmt.request g), st)
-  else if l == "release" then
-    .ok (QECProg.stmt QECStmt.release, st)
+  -- ⚠⚠ **ROUTING IS NOT PART OF THIS LANGUAGE.**  Owner, 2026-08-24: *"There is no need to
+  --    consider routing at QEC layer, please delete all `request route[…)` and `release`.  They
+  --    are illegal."*  A corridor is a FLOORPLAN concern; a `.qec` says which logical operators are
+  --    measured and on which blocks, and the router that realises them is the system VM's problem
+  --    — the same division `magic |T> xN` already draws (where the state came from is not stated
+  --    here either).  ⚠ `QECStmt.request`/`.release` remain KERNEL constructors: the reference
+  --    monitor still models grants, and `ResourceKernel.canMerge` still demands one.  What is
+  --    refused is a `.qec` FILE containing them.
+  else if l.startsWith "request " || l == "release" then
+    .error s!"line {ln}: `{l}` — routing is not expressible in a `.qec` file. A corridor is a floorplan concern; this layer states which logical operators are measured, and the router is the system VM's problem."
   -- ★★ AN **UNSCOPED** `alloc anc[lo,hi)` — allocated, and NOT freed.
   --
   -- ⚠⚠ THIS IS NOT A CONVENIENCE, AND IT IS NOT A SECOND SPELLING OF THE SCOPED FORM.  A `|Y+⟩`
@@ -1212,13 +1216,55 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
   -- ★ The obligations are the SCOPED form's, minus the scope: the range is still checked and still
   --   contributes to `aExt`, so the `anc:` header still has to account for it.  What is absent is
   --   `st.live`, and that is the truth — nothing closes over this patch.
+  -- ★★ A FLAT `split` — the closer of a flat merge (owner: no indentation, no `:`).  Both the bare
+  --   form and the corpus's `Z[…] Z[…] = split T0`, which names what the seam yields.
+  else if l == "split" || (l.splitOn " = split ").length == 2 then
+    .ok (QECProg.stmt QECStmt.split, { st with merges := st.merges.dropLast })
+  -- ★★ A FLAT MERGE: `<Type> T0 = merge <factors> with anc[lo,hi)` — no trailing `:`.
+  else if (l.splitOn " = merge ").length == 2 then
+    match (l.splitOn " with ") with
+    | [lhs, ancS] =>
+      match lhs.splitOn " = merge " with
+      | [decl, facS] =>
+        match wsTop decl with
+        | [tyS, nmS] =>
+          match parseFactorsE facS, parseRangeE "anc" ancS, mergedTy C.types tyS with
+          | some fac, some ar, .ok dp =>
+            if fac.isEmpty then .error s!"line {ln}: `merge` measures nothing"
+            else match unknownReg C.bases "`merge`" fac with
+            | some e => .error s!"line {ln}: {e}"
+            | none =>
+              let addrs := fac.map Prod.snd
+              .ok (QECProg.stmt (QECStmt.mergeOp (targetAt C.bases fac)
+                     (some ⟨dp.1, nmS.trim, dp.2.1, dp.2.2, ⟨ar.lo, ar.hi⟩⟩)),
+                   noteTabs ln ([ar.lo, ar.hi] ++ addrs.flatMap (fun a => [a.block, a.logical]))
+                     { st with
+                       merges := st.merges ++ [⟨nmS.trim, addrs⟩],
+                       obs := st.obs ++ [obRange ln st.binders "anc" ar,
+                                         obCovered ln st.binders st.live "`merge`" ar,
+                                         obMergedN ln st.binders dp.2.1 addrs]
+                               ++ addrs.map (fun a => obAddr ln st.binders "`merge`" a) })
+          | _, _, _ => .error s!"line {ln}: expected `<Type> T = merge <factors> with anc[lo,hi)`"
+        | _ => .error s!"line {ln}: expected `<Type> <name> = merge …`"
+      | _ => .error s!"line {ln}: expected `<Type> <name> = merge …`"
+    | _ => .error s!"line {ln}: expected `… with anc[lo,hi)`"
+  else if l == "free" then
+    -- ★ The closer of a FLAT `alloc`.  It used to be emitted by the scoped form and never written;
+    --   with `alloc` flat (owner's ruling) it is an ordinary statement like every other.
+    -- ⚠⚠ IT POPS `st.live`.  Liveness used to be maintained by the BLOCK — a band was live for the
+    --   body and restored on the way out — and flattening the syntax must not silently delete the
+    --   obligation: `obCovered` still refuses a `merge`/`magic` naming a band no `alloc` holds.
+    --   The scope is now the alloc/free INTERVAL rather than an indented block; same property,
+    --   stated by the text instead of by the nesting.
+    .ok (QECProg.stmt QECStmt.free, { st with live := st.live.dropLast })
   else if l.startsWith "alloc " then
     match parseRangeE "anc" ((l.drop 6).toString) with
     | none => .error s!"line {ln}: expected `alloc anc[lo,hi)` or `alloc anc[lo,hi):`"
     | some r =>
         .ok (QECProg.stmt (QECStmt.alloc (ancRegionE r)),
              noteTabs ln [r.lo, r.hi]
-               { st with obs  := st.obs ++ [obRange ln st.binders "anc" r],
+               { st with live := st.live ++ [r],
+                         obs  := st.obs ++ [obRange ln st.binders "anc" r],
                          aExt := st.aExt ++ [⟨ln, st.binders, r.hi⟩] })
   -- ★ THE CALL, LAST — everything ending in `)` reaches here.
   else if l.endsWith ")" && (l.splitOn "(").length ≥ 2 then

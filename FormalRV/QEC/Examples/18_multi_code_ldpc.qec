@@ -23,9 +23,9 @@ codes:
   bridged [[48,1,3]]
 
 program[q: 8, c: 150, anc: 13] (LP39[1] B, Surface[1] P):
-  alloc anc[0, 13):
-    bridged T = merge Z[B[0][6]] X[P[0][0]] with anc[0, 13):
-      extract T[0][0] rounds=3 -> c[0, 150)
-      decode  rounds=3         c[0, 150)
+  alloc anc[0, 13)
+  bridged T = merge Z[B[0][6]] X[P[0][0]] with anc[0, 13)
+  extract T[0][0] rounds=3 -> c[0, 150)
+  decode  rounds=3         c[0, 150)
 
 resource { merges: 1, extracts: 1, decodes: 1, allocs: 1 }

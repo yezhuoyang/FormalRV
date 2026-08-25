@@ -57,12 +57,33 @@ open FormalRV.QEC FormalRV.QEC.Parametric FormalRV.QEC.Kernel FormalRV.QParamQEC
 These are the only simplifications made, and each is an identity over `Nat` INCLUDING monus —
 nothing here relies on `IdxExpr` being a ring, which it is not (`sub` is truncated). -/
 
-/-- `a + b`, with `0` absorbed. -/
-def addN : IdxExpr → IdxExpr → IdxExpr
-  | .lit 0, b => b
-  | a, .lit 0 => a
-  | .lit m, .lit n => .lit (m + n)
-  | a, b => .add a b
+/-- The `+`-leaves of an expression — `((a + 1) + (5 + b))` becomes `[a, 1, 5, b]`. -/
+def addLeaves : IdxExpr → List IdxExpr
+  | .add a b => addLeaves a ++ addLeaves b
+  | e => [e]
+
+/-- `a + b`, with EVERY constant in the sum collected into one.
+
+⚠⚠ **PAIRWISE FOLDING FOLDS ALMOST NOTHING, AND TWO ATTEMPTS AT IT FAILED HERE.**  Bases are built
+by repeated `addN`, and the resulting tree is neither reliably left- nor right-nested — `abase + (1
++ (5 + (1 + …)))` in `20_Grover` — so cases keyed on `.add x (.lit m)` never fire.  The artifact
+came out with a band whose endpoint read
+
+    abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + … + (j - 1)*170 + … + 9 + 1
+
+forty-odd terms, twice, on one line.  The VALUE is right and the file is unreadable, which in an
+artifact whose whole purpose is to be audited is a defect, not a cosmetic complaint.
+
+★ So the sum is FLATTENED, its literals are added up, and it is rebuilt as `symbolic… + constant`.
+Sound because this is `Nat` ADDITION — associative and commutative — and `addN` never sees a
+subtraction: `subN` is separate, and monus is exactly why the two are not merged. -/
+def addN (a b : IdxExpr) : IdxExpr :=
+  let ls := addLeaves a ++ addLeaves b
+  let c := (ls.filterMap (fun e => match e with | .lit n => some n | _ => none)).foldl (· + ·) 0
+  let syms := ls.filter (fun e => match e with | .lit _ => false | _ => true)
+  match syms with
+  | [] => .lit c
+  | s :: ss => if c == 0 then ss.foldl .add s else .add (ss.foldl .add s) (.lit c)
 
 /-- `a * b`, with `0` and `1` absorbed. -/
 def mulN : IdxExpr → IdxExpr → IdxExpr

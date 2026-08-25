@@ -56,6 +56,18 @@ def jobs : List (String × String × List (String × Nat)) :=
   , ("FormalRV/Audit/GidneyEkera2021/60_GE2021.qppm",  "60_GE2021",     [("n", 4)])
   , ("FormalRV/Audit/Gidney2025/70_Gidney2025.qppm",   "70_Gidney2025", [("n", 4)]) ]
 
+/-- **THE LOWERING CONTEXT — WITHOUT ROUTING.**
+
+**Owner, 2026-08-24:** *"There is no need to consider routing at QEC layer, please delete all
+`request route[1,0,3)` and `release`.  They are illegal."*
+
+`LowerCtx.emitCorridor` already existed for exactly this, defaulting TRUE, and `Lower.lean` §E
+records why: `ResourceKernel.canMerge` demands `s.grant.isSome`, so a corridor-free program is one
+`Kern.step` REFUSES at the merge.  That consequence is unchanged and is not hidden — it is now the
+consequence of a ruling rather than of a default nobody chose.  ★ The flag existing is why this is
+a one-line change and not a rewrite: the decision was always meant to be somebody's. -/
+def corridorFree : LowerCtx := { LowerCtx.ofDistance 3 with emitCorridor := false }
+
 /-- **★★ THE COMPILER READS BACK WHAT IT JUST WROTE.**
 
 ⚠⚠ "It was written" is not "it is an artifact".  Nine `.qec` files were being produced, counted and
@@ -98,7 +110,7 @@ def main : IO Unit := do
           , qubits := qE, cbits := cE, anc := .lit 0, prog := .skip, claims := [] }
         if f.prog matches .nop then
           -- ── LIBRARY ────────────────────────────────────────────────────────────────────────
-          match lowerEnvOf (LowerCtx.ofDistance 3) f.gadgets with
+          match lowerEnvOf (corridorFree) f.gadgets with
           | .error e => IO.println s!"{nm}: LIBRARY, gadgets REFUSED: {e.take 120}"
                         refused := refused + 1
           | .ok lg =>
@@ -127,7 +139,11 @@ def main : IO Unit := do
           --   `lowerBody` no longer inlines, so the program holds `.call` nodes and the file must
           --   DECLARE what they name.  Emitting only the program would produce calls to gadgets
           --   the file does not define — which the reader now refuses, correctly.
-          match lowerEnvOf (LowerCtx.ofDistance 3) f.gadgets, lowerBody f.gadgets 3 f.prog with
+          -- ⚠ `lowerBody` builds its OWN `LowerCtx.ofDistance` internally, so it never saw the flag —
+          --   the gadgets came out corridor-free and the PROGRAM body did not.  `lowerWith` takes
+          --   the context explicitly, which is the whole reason it exists beside `lowerBody`.
+          match lowerEnvOf corridorFree f.gadgets,
+                (lowerWith corridorFree f.gadgets f.prog).map Prod.fst with
           | .error e, _ => IO.println s!"{nm}: REFUSED: {e.take 200}"; refused := refused + 1
           | _, .error e => IO.println s!"{nm}: REFUSED: {e.take 200}"; refused := refused + 1
           | .ok lg, .ok p =>
