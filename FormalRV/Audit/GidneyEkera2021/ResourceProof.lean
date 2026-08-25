@@ -2,7 +2,7 @@
   FormalRV.Audit.GidneyEkera2021.ResourceProof — ★★★★★ **GE2021's `resource` COLUMN, GADGET BY
   GADGET, AND THE PAPER'S OWN ESTIMATOR AS THE OBLIGATION.**
 
-  ⚠ REBUILD MARKER 2026-08-24/b: a `.prog` edit does NOT invalidate this olean (lake does not track
+  ⚠ REBUILD MARKER 2026-08-24/c: a `.prog` edit does NOT invalidate this olean (lake does not track
   `.prog`, and `touch` does not help — it hashes content).  After editing `60_GE2021.prog`, change
   THIS file or every constant below silently keeps the OLD parse.
 
@@ -639,17 +639,270 @@ theorem gRunwayAdd_resource_toffoli_is_the_parse :
     geRunwayAddReq.resource.lookup ResKey.toffoli =
       some (.app "toffRunwayAdd" [.var "bits", .var "gSep", .var "pieceLen"]) := rfl
 
-/-! ## §9 ⚠⚠ WHAT IS **NOT** DONE, SAID PLAINLY
+/-! ## §9 ★★★★★ `readout` — THE COLUMN THE MISSING DIVISION BRIDGE USED TO BLOCK
 
-1. **FOUR COLUMNS ARE WELDED; FOURTEEN OF THE EIGHTEEN `resource` BLOCKS ARE NOT.**  The four are
-   `hadamards`, `holdCtrl`, `copyWindowTo`, `gExpAllMeasure`.
-2. **`readout`'s COLUMN IS BLOCKED ON A MISSING RAIL LEMMA, NOT ON EFFORT.**  Its `meas` entry is
-   `.app "regWidth" [bits, gSep, pieceLen]`, which unfolds through `pieceCount` to `ceilDiv`, i.e.
-   to `//` inside `SExpr.evalF`.  `evalF_app_any` handles the calls, but there is no ℂ→ℕ bridge for
-   integer division in `QParamEval.lean` — only `evalF_shr_nat`, the `2^i` special case.  Every
-   composite GE2021 column (`gLaRunwayAt`, `gModExpIdealLoaded`, `ge2021Ideal`, …) hits the same
-   wall, because `pieceCount(bits, gSep)` is in all of them.  **That is the single rail hole that
-   gates this lane, and naming it is more useful than nine more leaf columns.**
+⚠ The previous pass recorded `readout` as *"blocked on a missing rail lemma, not on effort"*: its
+`meas` entry is `.app "regWidth" [bits, gSep, pieceLen]`, which unfolds through `pieceCount` to
+`ceilDiv`, i.e. to `//` inside `SExpr.evalF` — and `QParamEval.lean` had no ℂ→ℕ bridge for integer
+division, only `evalF_shr_nat`'s `2^i` special case.  It has one now (`evalF_fdiv_nat`), and this
+is the first column through it.
+
+★★ THE TWO SIDES MEET ON A DIVISION THEY COMPUTE DIFFERENTLY, WHICH IS THE POINT.  The CIRCUIT's
+loop bound is a `GExpr` and divides in ℕ outright; the SPEC's `meas` entry is an `SExpr` and
+divides through `Int.fdiv` in ℂ.  The column is exactly the claim that the two agree, and before
+`evalF_fdiv_nat` there was no term in the tree that could say so. -/
+
+/-! ### §9a THE `define` LOOKUPS — `rfl` against `geDefs`, and the unfold rules -/
+
+theorem ceilDiv_lookup :
+    geDefs.find? (fun p => p.1 == "ceilDiv")
+      = some ("ceilDiv",
+              { params := ["x", "y"],
+                body := SExpr.fdiv (.sub (.add (.var "x") (.var "y")) (.lit 1)) (.var "y") }) := rfl
+
+theorem pieceCount_lookup :
+    geDefs.find? (fun p => p.1 == "pieceCount")
+      = some ("pieceCount",
+              { params := ["bits", "gSep"],
+                body := SExpr.app "ceilDiv" [.var "bits", .var "gSep"] }) := rfl
+
+theorem regWidth_lookup :
+    geDefs.find? (fun p => p.1 == "regWidth")
+      = some ("regWidth",
+              { params := ["bits", "gSep", "pieceLen"],
+                body := SExpr.mul (.app "pieceCount" [.var "bits", .var "gSep"])
+                                  (.add (.mul (.lit 2) (.var "pieceLen")) (.lit 1)) }) := rfl
+
+/-- The `.app` arm at a TWO-parameter `define`.  ⚠ `conv_lhs`: a bare `rw` matches the RIGHT-hand
+side first (`Corpus/Rail.lean` §3, trap 3). -/
+theorem evalF_app2_unfold (nm p1 p2 : String) (bd : SExpr)
+    (hlk : geDefs.find? (fun q => q.1 == nm) = some (nm, { params := [p1, p2], body := bd }))
+    (F : Nat) (c : Ctx) (A B : SExpr) :
+    SExpr.evalF geDefs (F + 1) c (SExpr.app nm [A, B])
+      = SExpr.evalF geDefs F
+          { c with vars := (p1, SExpr.evalF geDefs F c A)
+                            :: (p2, SExpr.evalF geDefs F c B) :: c.vars } bd := by
+  conv_lhs => rw [SExpr.evalF]
+  rw [hlk]; rfl
+
+/-- …and at a THREE-parameter one. -/
+theorem evalF_app3_unfold (nm p1 p2 p3 : String) (bd : SExpr)
+    (hlk : geDefs.find? (fun q => q.1 == nm) = some (nm, { params := [p1, p2, p3], body := bd }))
+    (F : Nat) (c : Ctx) (A B C : SExpr) :
+    SExpr.evalF geDefs (F + 1) c (SExpr.app nm [A, B, C])
+      = SExpr.evalF geDefs F
+          { c with vars := (p1, SExpr.evalF geDefs F c A)
+                            :: (p2, SExpr.evalF geDefs F c B)
+                            :: (p3, SExpr.evalF geDefs F c C) :: c.vars } bd := by
+  conv_lhs => rw [SExpr.evalF]
+  rw [hlk]; rfl
+
+/-! ### §9b `regWidth` READS AS `⌈bits/gSep⌉·(2·pieceLen + 1)`
+
+⚠ `hbg : 1 ≤ b + g` IS LOAD-BEARING and cannot be dropped.  `ceilDiv`'s body subtracts `1`, the
+evaluator subtracts in ℂ, and `evalF_sub_nat` needs the ℕ subtraction to be exact.  At `b = g = 0`
+the two genuinely differ — and `readout`'s own `requires` (`0 < regWidth(…)`) excludes that point,
+so this is the precondition being carried, not a new assumption. -/
+theorem regWidth_value (dim b g p : Nat) (hbg : 1 ≤ b + g) :
+    SExpr.evalF geDefs 64 (geCtxR dim b g p)
+        (SExpr.app "regWidth" [.var "bits", .var "gSep", .var "pieceLen"])
+      = ((((b + g - 1) / g) * (2 * p + 1) : ℕ) : ℂ) := by
+  rw [show (64 : Nat) = 63 + 1 from rfl,
+      evalF_app3_unfold "regWidth" "bits" "gSep" "pieceLen" _ regWidth_lookup 63
+        (geCtxR dim b g p) (.var "bits") (.var "gSep") (.var "pieceLen")]
+  rw [evalF_var_any, evalF_var_any, evalF_var_any, look_bits, look_gSep, look_pieceLen]
+  -- the substituted context, with the three parameters bound to literal ℕ values
+  set c1 : Ctx :=
+    { geCtxR dim b g p with
+      vars := ("bits", ((b : ℕ) : ℂ)) :: ("gSep", ((g : ℕ) : ℂ))
+                :: ("pieceLen", ((p : ℕ) : ℂ)) :: (geCtxR dim b g p).vars } with hc1
+  have l1 : c1.lookupVar "bits" = ((b : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have l2 : c1.lookupVar "gSep" = ((g : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have l3 : c1.lookupVar "pieceLen" = ((p : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  -- the right factor is ordinary arithmetic
+  have hright : SExpr.evalF geDefs 63 c1 (.add (.mul (.lit 2) (.var "pieceLen")) (.lit 1))
+      = ((2 * p + 1 : ℕ) : ℂ) :=
+    evalF_add_nat geDefs 63 c1 _ _ (2 * p) 1
+      (evalF_mul_nat geDefs 63 c1 _ _ 2 p (evalF_lit_any geDefs 63 c1 2)
+        (by rw [evalF_var_any]; exact l3))
+      (evalF_lit_any geDefs 63 c1 1)
+  -- the left factor is the one that needed a division bridge
+  have hpc : SExpr.evalF geDefs 63 c1 (.app "pieceCount" [.var "bits", .var "gSep"])
+      = (((b + g - 1) / g : ℕ) : ℂ) := by
+    rw [show (63 : Nat) = 62 + 1 from rfl,
+        evalF_app2_unfold "pieceCount" "bits" "gSep" _ pieceCount_lookup 62 c1
+          (.var "bits") (.var "gSep")]
+    rw [evalF_var_any, evalF_var_any, l1, l2]
+    set c2 : Ctx :=
+      { c1 with vars := ("bits", ((b : ℕ) : ℂ)) :: ("gSep", ((g : ℕ) : ℂ)) :: c1.vars } with hc2
+    have m1 : c2.lookupVar "bits" = ((b : ℕ) : ℂ) := by simp [hc2, Ctx.lookupVar]
+    have m2 : c2.lookupVar "gSep" = ((g : ℕ) : ℂ) := by simp [hc2, Ctx.lookupVar]
+    rw [show (62 : Nat) = 61 + 1 from rfl,
+        evalF_app2_unfold "ceilDiv" "x" "y" _ ceilDiv_lookup 61 c2 (.var "bits") (.var "gSep")]
+    rw [evalF_var_any, evalF_var_any, m1, m2]
+    set c3 : Ctx :=
+      { c2 with vars := ("x", ((b : ℕ) : ℂ)) :: ("y", ((g : ℕ) : ℂ)) :: c2.vars } with hc3
+    have n1 : c3.lookupVar "x" = ((b : ℕ) : ℂ) := by simp [hc3, Ctx.lookupVar]
+    have n2 : c3.lookupVar "y" = ((g : ℕ) : ℂ) := by simp [hc3, Ctx.lookupVar]
+    exact evalF_fdiv_nat geDefs 61 c3 _ _ (b + g - 1) g
+      (evalF_sub_nat geDefs 61 c3 _ _ (b + g) 1 hbg
+        (evalF_add_nat geDefs 61 c3 _ _ b g
+          (by rw [evalF_var_any]; exact n1) (by rw [evalF_var_any]; exact n2))
+        (evalF_lit_any geDefs 61 c3 1))
+      (by rw [evalF_var_any]; exact n2)
+  exact evalF_mul_nat geDefs 63 c1 _ _ ((b + g - 1) / g) (2 * p + 1) hpc hright
+
+/-! ### §9c THE PARSE PIN, THE COST, AND THE WELD -/
+
+/-- ⚠ NINE entries, and `regWidth` appears in FOUR of them.  `specCostOK` reads only the fifth
+(`meas`); `width`, `ops` and `qubits` carry the same expression and are NOT proved by anything
+below. -/
+theorem readout_resource_is_the_parse :
+    geReadoutReq.resource =
+      [ (ResKey.toffoli, .lit 0), (ResKey.t, .lit 0), (ResKey.clifford, .lit 0)
+      , (ResKey.rot, .lit 0)
+      , (ResKey.meas, .app "regWidth" [.var "bits", .var "gSep", .var "pieceLen"])
+      , (ResKey.depth, .lit 1)
+      , (ResKey.width, .app "regWidth" [.var "bits", .var "gSep", .var "pieceLen"])
+      , (ResKey.ops, .app "regWidth" [.var "bits", .var "gSep", .var "pieceLen"])
+      , (ResKey.qubits, .app "regWidth" [.var "bits", .var "gSep", .var "pieceLen"]) ] := rfl
+
+/-- `R` trips of a bare `measure`.  `Circ.costN? 0 … (.measure _ _) = some { meas := 1 }`, and
+nothing else is emitted — `readout` is the one gadget in this file whose cost is PURELY
+measurement. -/
+def readoutCost (R : Nat) : Cost := { meas := R }
+
+/-- ★★★★ **`readout`'s `resource` COLUMN HOLDS.**  The `meas` entry is the first in this tree to
+be evaluated through an integer division. -/
+theorem readout_R_count_parsed (dim b g p : Nat) (hbg : 1 ≤ b + g) :
+    specCostOK geReadoutReq geDefs 64 (geCtxR dim b g p)
+      (readoutCost ((b + g - 1) / g * (2 * p + 1))) := by
+  intro key val hmem
+  rw [readout_resource_is_the_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := (b + g - 1) / g * (2 * p + 1)) (regWidth_value dim b g p hbg)
+  · trivial   -- depth  : not constrained by `specCostOK`
+  · trivial   -- width  : ditto
+  · trivial   -- ops    : ditto
+  · trivial   -- qubits : ditto
+
+/-- ⚠ The loop BOUND is a `GExpr` and divides in ℕ; the `resource` entry is an `SExpr` and divides
+through `Int.fdiv` in ℂ.  This pin is the circuit half. -/
+theorem readout_defines :
+    ∃ d : GadgetDef, GadgetEnv.find geGadgets "readout" = some d
+      ∧ d.params = ["bits", "gSep", "pieceLen", "pBase", "wBase", "numMults", "cb"]
+      ∧ d.body =
+          Circ.forRange "i" (.lit 0)
+            (GExpr.mul
+              (GExpr.div (GExpr.sub (GExpr.add (.var "bits") (.var "gSep")) (.lit 1))
+                         (.var "gSep"))
+              (GExpr.add (GExpr.mul (.lit 2) (.var "pieceLen")) (.lit 1)))
+            (Circ.measure
+              (GExpr.add
+                (GExpr.add (.var "pBase")
+                           (GExpr.mul (GExpr.mod (.var "numMults") (.lit 2))
+                                      (GExpr.sub (.var "wBase") (.var "pBase"))))
+                (.var "i"))
+              (GExpr.add (.var "cb") (.var "i"))) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+/-- ★★ `call` (1) + `forRange` (1) + a bare `measure` (1) — the same three-level shape as
+`hadamards`, so `f + 3`. -/
+theorem readout_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    (bitsE gSepE pieceLenE pBaseE wBaseE numMultsE cbE : GExpr) (m : MapExpr) (hm : m.isId = true)
+    (b g p : Nat) (hb : bitsE.eval eenv aenv = b) (hg : gSepE.eval eenv aenv = g)
+    (hp : pieceLenE.eval eenv aenv = p) :
+    (elabAt geGadgets aenv (f + 3) eenv
+        (Circ.call "readout" [bitsE, gSepE, pieceLenE, pBaseE, wBaseE, numMultsE, cbE] m)).costN? 0
+        lenv aenv
+      = some (readoutCost ((b + g - 1) / g * (2 * p + 1))) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := readout_defines
+  show (elabAt geGadgets aenv (f + 2 + 1) eenv
+    (Circ.call "readout" [bitsE, gSepE, pieceLenE, pBaseE, wBaseE, numMultsE, cbE] m)).costN? 0
+      lenv aenv = _
+  rw [FormalRV.QParam.elab_call_idM geGadgets aenv (f + 2) eenv hfind
+        [bitsE, gSepE, pieceLenE, pBaseE, wBaseE, numMultsE, cbE] hm, hparams, hbody,
+      show f + 2 = f + 1 + 1 from rfl]
+  simp only [Circ.substE, List.map_cons, List.map_nil, FormalRV.QParam.elab_forRange]
+  -- ⚠ THE `show` IS NOT DECORATION.  `Circ.substE` leaves the loop BOUND as a `GExpr.subst`
+  --   application, and no `simp` set in this file computes it; the `show` discharges it by DEFEQ,
+  --   which is also what pins the ℕ division on the circuit side.
+  show (FormalRV.QParam.unrollAsc
+      (fun k => elabAt geGadgets aenv (f + 1) (("i", (0 : Nat) + k) :: eenv)
+        (Circ.measure
+          (GExpr.add
+            (GExpr.add (.lit (pBaseE.eval eenv aenv))
+                       (GExpr.mul (GExpr.mod (.lit (numMultsE.eval eenv aenv)) (.lit 2))
+                                  (GExpr.sub (.lit (wBaseE.eval eenv aenv))
+                                             (.lit (pBaseE.eval eenv aenv)))))
+            (.var "i"))
+          (GExpr.add (.lit (cbE.eval eenv aenv)) (.var "i"))))
+      ((bitsE.eval eenv aenv + gSepE.eval eenv aenv - 1) / gSepE.eval eenv aenv
+        * (2 * pieceLenE.eval eenv aenv + 1))).costN? 0 lenv aenv = _
+  rw [hb, hg, hp]
+  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_unrollAsc_const lenv aenv 0
+    { meas := 1 } (fun k => rfl) _) ?_
+  simp only [Option.some_inj, readoutCost, Cost.mk.injEq]
+  and_intros <;> omega
+
+/-- ★★★★ **THE COLUMN, WELDED.** -/
+theorem readout_R_count_parsed_holds (dim b g p : Nat) (hbg : 1 ≤ b + g) (env : VarEnv)
+    (off : Nat) (bitsE gSepE pieceLenE pBaseE wBaseE numMultsE cbE : GExpr) (m : MapExpr)
+    (hm : m.isId = true) (hb : bitsE.eval env [] = b) (hg : gSepE.eval env [] = g)
+    (hp : pieceLenE.eval env [] = p) :
+    SpecCost env []
+      (elabAt geGadgets [] (off + 3) env
+        (Circ.call "readout" [bitsE, gSepE, pieceLenE, pBaseE, wBaseE, numMultsE, cbE] m))
+      geReadoutReq geDefs 64 (geCtxR dim b g p) :=
+  Meaning.SpecCost.intro
+    (readout_elab_cost env env off bitsE gSepE pieceLenE pBaseE wBaseE numMultsE cbE m hm
+      b g p hb hg hp)
+    (readout_R_count_parsed dim b g p hbg)
+
+/-- ⚠ ANTI-VACUITY, at a point where the ceiling is a REAL ceiling: `⌈8/4⌉` would be `2` either
+way, so `bits = 11, gSep = 4` is used instead — `(11 + 4 − 1)/4 = 3` and `11/4 = 2`, so an
+implementation that dropped the `+gSep−1` would give a different number here.  `regWidth = 3·7 =
+21`. -/
+theorem readout_column_is_satisfiable :
+    SpecCost [] []
+      (elabAt geGadgets [] (0 + 3) []
+        (Circ.call "readout" [.lit 11, .lit 4, .lit 3, .lit 0, .lit 40, .lit 2, .lit 0]
+          MapExpr.idM))
+      geReadoutReq geDefs 64 (geCtxR 200 11 4 3) :=
+  readout_R_count_parsed_holds 200 11 4 3 (by omega) [] 0 (.lit 11) (.lit 4) (.lit 3) (.lit 0)
+    (.lit 40) (.lit 2) (.lit 0) MapExpr.idM rfl rfl rfl rfl
+
+/-- ★ …and the value that column asserts, computed on the circuit rail alone. -/
+theorem readout_circuit_costs_twenty_one_measurements :
+    Circ.cost? [] []
+      (elabAt geGadgets [] 20 []
+        (Circ.call "readout" [.lit 11, .lit 4, .lit 3, .lit 0, .lit 40, .lit 2, .lit 0]
+          MapExpr.idM))
+      = some { meas := 21 } := rfl
+
+theorem readout_unelaborated_call_refuses_to_price (env : VarEnv) :
+    Circ.cost? env []
+      (elabAt geGadgets [] 0 env
+        (Circ.call "readout" [.lit 11, .lit 4, .lit 3, .lit 0, .lit 40, .lit 2, .lit 0]
+          MapExpr.idM))
+      = none := rfl
+
+/-! ## §10 ⚠⚠ WHAT IS **NOT** DONE, SAID PLAINLY
+
+1. **FIVE COLUMNS ARE WELDED; THIRTEEN OF THE EIGHTEEN `resource` BLOCKS ARE NOT.**  The five are
+   `hadamards`, `holdCtrl`, `copyWindowTo`, `gExpAllMeasure`, `readout`.
+2. **THE DIVISION RAIL HOLE IS CLOSED, AND IT WAS THE ONE NAMED.**  The previous pass recorded
+   `readout` as blocked because its `meas` entry unfolds through `pieceCount` to `ceilDiv`, i.e. to
+   `//` inside `SExpr.evalF`, with no ℂ→ℕ bridge for integer division.  `QParamEval.lean` §5 now
+   ships `evalF_fdiv_nat` (plus `add`/`sub`/`mul`/`mod`), §9 above is the first column through it,
+   and the same lemmas are what the composite columns (`gLaRunwayAt`, `gModExpIdealLoaded`,
+   `ge2021Ideal`) will need.  ⚠ Those are still NOT proved — they are blocked on (3), a
+   non-constant loop cell, which is a different and larger hole.
 3. **`gRunwayAdd`, `unaryQROMSegCoh`, `ge2021Unlookup`, `powerProduct` need a NON-CONSTANT cell
    rule.**  `Grover.cost_unrollAsc_const` requires the loop body to price the same at every index;
    `powerProduct`'s inner bound is `2^i` and `unaryQROMSegCoh` is genuinely RECURSIVE (hence
@@ -685,5 +938,13 @@ theorem gRunwayAdd_resource_toffoli_is_the_parse :
 #print axioms gRunwayAdd_circuit_costs_two_pieceLen_per_piece
 #print axioms relocAdder_circuit_costs_two_n
 #print axioms gRunwayAdd_resource_toffoli_is_the_parse
+#print axioms regWidth_value
+#print axioms readout_defines
+#print axioms readout_elab_cost
+#print axioms readout_R_count_parsed
+#print axioms readout_R_count_parsed_holds
+#print axioms readout_column_is_satisfiable
+#print axioms readout_circuit_costs_twenty_one_measurements
+#print axioms readout_unelaborated_call_refuses_to_price
 
 end FormalRV.Audit.GidneyEkera2021.ResourceProof
