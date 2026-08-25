@@ -54,10 +54,22 @@ def jobs : List (String × String × List (String × Nat)) :=
   , ("FormalRV/Audit/GidneyEkera2021/60_GE2021.qppm",  "60_GE2021",     [("n", 4)])
   , ("FormalRV/Audit/Gidney2025/70_Gidney2025.qppm",   "70_Gidney2025", [("n", 4)]) ]
 
+/-- **★★ THE COMPILER READS BACK WHAT IT JUST WROTE.**
+
+⚠⚠ "It was written" is not "it is an artifact".  Nine `.qec` files were being produced, counted and
+reported as compiled while the READER refused every one of them — text shaped like the language
+rather than text IN it.  A compiler that cannot read back its own output has not compiled anything,
+and the only way that fact travels is to print it on the SAME line as the write. -/
+def verdictOf (out : String) : String :=
+  match FormalRV.QParamQEC.File.parseQecFile out with
+  | .ok _    => "✔ parses"
+  | .error e => s!"✗ NOT IN THE LANGUAGE — {e.take 88}"
+
 def main : IO Unit := do
   let mut prog := 0
   let mut lib := 0
   let mut refused := 0
+  let mut okp := 0
   for (src, nm, pt) in jobs do
     let txt ← FormalRV.QParamSpec.Core.SourceLoad.loadProg src
     match Parser.parseFile txt with
@@ -85,8 +97,9 @@ def main : IO Unit := do
             let out := renderLibrary base gs
             IO.FS.writeFile s!"FormalRV/QEC/Exercises/{nm}.qec" out
             let ns := gs.foldl (fun a g => a + QECProg.nodes g.2.2) 0
-            IO.println s!"{nm}: LIBRARY  {gs.length} gadget blocks, nodes={ns}, q-width={width}"
+            IO.println s!"{nm}: LIBRARY  {gs.length} gadget blocks, nodes={ns}  {verdictOf out}"
             lib := lib + 1
+            if (File.parseQecFile out).toOption.isSome then okp := okp + 1
         else
           -- ★★★ THE GADGET TABLE IS LOWERED SEPARATELY AND CARRIED, NOT SPLICED.
           --   `lowerBody` no longer inlines, so the program holds `.call` nodes and the file must
@@ -101,8 +114,11 @@ def main : IO Unit := do
             let out := renderFile { base with prog := p, gadgets := gs }
             IO.FS.writeFile s!"FormalRV/QEC/Exercises/{nm}.qec" out
             let gn := gs.foldl (fun a g => a + QECProg.nodes g.body) 0
-            IO.println s!"{nm}: PROGRAM  nodes={QECProg.nodes p}, {gs.length} gadget blocks (nodes={gn}), q-width={width}"
+            IO.println s!"{nm}: PROGRAM  nodes={QECProg.nodes p}, {gs.length} gadgets(nodes={gn})  {verdictOf out}"
             prog := prog + 1
+            if (File.parseQecFile out).toOption.isSome then okp := okp + 1
   IO.println ""
   IO.println s!"--- {prog} programs | {lib} libraries | {refused} refused  =  \
-{prog + lib + refused} / {jobs.length} ---"
+{prog + lib + refused} / {jobs.length} written ---"
+  IO.println s!"--- ★ OF THOSE, {okp} / {prog + lib} PARSE BACK.  A file the reader refuses is \
+NOT an artifact, however many of them there are. ---"
