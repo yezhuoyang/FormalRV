@@ -61,7 +61,16 @@ open FormalRV.QParamSpec.Grover (popcN sum_bitmask cost_seq cost_add_eq cost_unr
 ★ `σ = Nat × Nat × Nat` is `(i, parent, vPrefix)`.  `W`, `posBase`, `posStride`, `tOff` are fixed
 across the whole recursion, so they are parameters of the lane rather than of the site. -/
 
-variable (WD PB PS TO : Nat) (TVa : Nat → Nat) (G : GadgetEnv) (aenv : ArrEnv) (env : VarEnv)
+variable (WD PB PS TO : Nat) (TVa : Nat → Nat) (G : GadgetEnv) (aenv : ArrEnv)
+  (env lenv : VarEnv)
+
+/-! ⚠⚠⚠ **`lenv` IS NOT DECORATION.**  A `for` loop elaborates its cell under `("j", k) :: env` and
+the loop rule asks for the cell's price AT THE CALLER'S env.  `cost_call_forRange_sum_env` bridges
+that with `groundAfter`, which **can never be true above a self-recursion**: it bottoms out at
+`isGround`, `isGround (.call …) = false` unconditionally, and it takes BOTH branches of an `ite`
+without evaluating the predicate — so a `d != 0` recursion never terminates syntactically.
+So the price is stated at a cost env `lenv` DECOUPLED from the elaboration env `env`, which costs
+nothing: a primitive's price does not read the env, so every `rfl` below is unchanged. -/
 
 /-- ⚠⚠⚠ **THE ONE FACT ABOUT THE ENVIRONMENT THIS LANE NEEDS — AND `rfl` TRANSPORT IS A MYTH.**
     A cost lemma stated at `ulG` does NOT transport to a file that `use`s `unarylookup.prog` by
@@ -199,7 +208,7 @@ theorem gw_h0 (hG : gwHas G) (TVa : Nat → Nat)
     (hTa : ∀ (a b : Nat) (e : VarEnv),
       GExpr.eval e aenv (GExpr.idx "T" (GExpr.add (GExpr.lit a) (GExpr.lit b))) = TVa (a + b)) :
     ∀ f x, gwThr 0 ≤ f →
-      (gwC WD PB PS TO G aenv env 0 f x).costN? 0 env aenv
+      (gwC WD PB PS TO G aenv env 0 f x).costN? 0 lenv aenv
         = some (gwS WD TO TVa 0 x) := by
   intro f x hf
   obtain ⟨i, pa, v⟩ := x
@@ -216,10 +225,10 @@ theorem gw_h0 (hG : gwHas G) (TVa : Nat → Nat)
           (n := "ulGrayWalk") (hG.trans rfl) _ rfl]
     rfl
   rw [hpeel]
-  rw [cost_unrollAsc_sum env aenv 0
+  rw [cost_unrollAsc_sum lenv aenv 0
         (fun k => ({ cliff := if Nat.testBit (TVa (TO + v)) (WD - 1 - k)
                       then 1 else 0 } : Cost))
-        (wcCell_cost g (GExpr.lit pa) WD PB PS (TVa (TO + v)) env aenv _
+        (wcCell_cost g (GExpr.lit pa) WD PB PS (TVa (TO + v)) env lenv aenv _
           (fun e => hTa TO v e)) WD]
   simp only [gwS, Option.some.injEq, Cost.mk.injEq]
   refine ⟨by simp, by simp, ?_, by simp, by simp⟩
@@ -231,31 +240,31 @@ theorem gw_h0 (hG : gwHas G) (TVa : Nat → Nat)
     the substituted `d + 1 − 1` can no longer be normalised to `d`.  Recorded at
     `CorpusArithResourcePhaseup` §3.2 and it cost a build to find there. -/
 theorem gw_hs (hG : gwHas G) (TVa : Nat → Nat) : ∀ d f x (a b : Cost), gwThr (d+1) ≤ f →
-    (gwC WD PB PS TO G aenv env d (f - 6) (gwKidL d x)).costN? 0 env aenv = some a →
-    (gwC WD PB PS TO G aenv env d (f - 8) (gwKidR d x)).costN? 0 env aenv = some b →
-    (gwC WD PB PS TO G aenv env (d+1) f x).costN? 0 env aenv = some (gwP + (a + b)) := by
+    (gwC WD PB PS TO G aenv env d (f - 6) (gwKidL d x)).costN? 0 lenv aenv = some a →
+    (gwC WD PB PS TO G aenv env d (f - 8) (gwKidR d x)).costN? 0 lenv aenv = some b →
+    (gwC WD PB PS TO G aenv env (d+1) f x).costN? 0 lenv aenv = some (gwP + (a + b)) := by
   intro d f x a b hf ha hb
   obtain ⟨i, pa, v⟩ := x
   obtain ⟨g, rfl⟩ : ∃ g, f = g + 9 := ⟨f - 9, by simp only [gwThr] at hf; omega⟩
-  have hA : Circ.cost? env aenv (elabAt G aenv (g+3) env (gRecL WD PB PS TO d i v))
+  have hA : Circ.cost? lenv aenv (elabAt G aenv (g+3) env (gRecL WD PB PS TO d i v))
       = some a := by
     rw [gwL_norm WD PB PS TO G aenv env hG (g+2) d i v]
     have h6 : g + 9 - 6 = g + 3 := by omega
     rw [h6] at ha; exact ha
-  have hB : Circ.cost? env aenv (elabAt G aenv (g+1) env (gRecR WD PB PS TO d i v))
+  have hB : Circ.cost? lenv aenv (elabAt G aenv (g+1) env (gRecR WD PB PS TO d i v))
       = some b := by
     rw [gwR_norm WD PB PS TO G aenv env hG g d i v]
     have h8 : g + 9 - 8 = g + 1 := by omega
     rw [h8] at hb; exact hb
-  have hx1 : Circ.cost? env aenv (elabAt G aenv (g+6) env (gX i))
+  have hx1 : Circ.cost? lenv aenv (elabAt G aenv (g+6) env (gX i))
       = some ({ cliff := 1 } : Cost) := rfl
-  have hc1 : Circ.cost? env aenv (elabAt G aenv (g+5) env (gCCX i pa))
+  have hc1 : Circ.cost? lenv aenv (elabAt G aenv (g+5) env (gCCX i pa))
       = some ({ t := 7, toff := 1 } : Cost) := rfl
-  have hx2 : Circ.cost? env aenv (elabAt G aenv (g+4) env (gX i))
+  have hx2 : Circ.cost? lenv aenv (elabAt G aenv (g+4) env (gX i))
       = some ({ cliff := 1 } : Cost) := rfl
-  have hcx : Circ.cost? env aenv (elabAt G aenv (g+2) env (gCX i pa))
+  have hcx : Circ.cost? lenv aenv (elabAt G aenv (g+2) env (gCX i pa))
       = some ({ cliff := 1 } : Cost) := rfl
-  have hc2 : Circ.cost? env aenv (elabAt G aenv (g+1) env (gCCX i pa))
+  have hc2 : Circ.cost? lenv aenv (elabAt G aenv (g+1) env (gCCX i pa))
       = some ({ t := 7, toff := 1 } : Cost) := rfl
   have hpeel : gwC WD PB PS TO G aenv env (d+1) (g+9) (i, pa, v)
       = Circ.seq (elabAt G aenv (g+6) env (gX i))
@@ -283,14 +292,14 @@ theorem ulGrayWalk_cost (hG : gwHas G) (TVa : Nat → Nat)
     (hTa : ∀ (a b : Nat) (e : VarEnv),
       GExpr.eval e aenv (GExpr.idx "T" (GExpr.add (GExpr.lit a) (GExpr.lit b))) = TVa (a + b))
     (d f i pa v : Nat) (hf : 8 * d + 5 ≤ f) :
-    Circ.cost? env aenv (elabAt G aenv f env
+    Circ.cost? lenv aenv (elabAt G aenv f env
         (Circ.call "ulGrayWalk"
           [GExpr.lit d, GExpr.lit i, GExpr.lit pa, GExpr.lit v,
            GExpr.lit WD, GExpr.lit PB, GExpr.lit PS, GExpr.lit TO] MapExpr.idM))
       = some (scale (2^d - 1) gwP + gwS WD TO TVa d (i, pa, v)) :=
   cost_selfrec_binary_leafsum_fueled (gwC WD PB PS TO G aenv env) gwP (gwS WD TO TVa)
-    gwKidL gwKidR 6 8 gwThr (gw_h0 WD PB PS TO G aenv env hG TVa hTa) (gw_hS WD TO TVa)
-    (gw_hs WD PB PS TO G aenv env hG TVa)
+    gwKidL gwKidR 6 8 gwThr (gw_h0 WD PB PS TO G aenv env lenv hG TVa hTa) (gw_hS WD TO TVa)
+    (gw_hs WD PB PS TO G aenv env lenv hG TVa)
     (fun _ _ h => by simp only [gwThr] at h ⊢; omega) d f (i, pa, v) hf
 
 #print axioms gw_h0
@@ -487,7 +496,7 @@ theorem ulGrayRead_cost (hG : gwHas G) (hR : grHas G) (TVa : Nat → Nat)
     (hTa : ∀ (a b : Nat) (e : VarEnv),
       GExpr.eval e aenv (GExpr.idx "T" (GExpr.add (GExpr.lit a) (GExpr.lit b))) = TVa (a + b))
     (Wv f : Nat) (hf : 8 * Wv + 6 ≤ f) :
-    Circ.cost? env aenv (elabAt G aenv f env
+    Circ.cost? lenv aenv (elabAt G aenv f env
         (Circ.call "ulGrayRead"
           [GExpr.lit Wv, GExpr.lit WD, GExpr.lit PB, GExpr.lit PS, GExpr.lit TO] MapExpr.idM))
       = some (scale (2^Wv - 1) gwP + gwS WD TO TVa Wv (0, 0, 0)) := by
@@ -499,7 +508,7 @@ theorem ulGrayRead_cost (hG : gwHas G) (hR : grHas G) (TVa : Nat → Nat)
       = Circ.call "ulGrayWalk"
           [GExpr.lit Wv, GExpr.lit 0, GExpr.lit 0, GExpr.lit 0,
            GExpr.lit WD, GExpr.lit PB, GExpr.lit PS, GExpr.lit TO] MapExpr.idM from rfl]
-  exact ulGrayWalk_cost WD PB PS TO G aenv env hG TVa hTa Wv g 0 0 0 (by omega)
+  exact ulGrayWalk_cost WD PB PS TO G aenv env lenv hG TVa hTa Wv g 0 0 0 (by omega)
 
 /-- §6.2 ⚠ THE ROOT'S LEAF INDEX, NORMALISED.  `tOff + 0 + k·2^0` is the walk's spelling and
     `tOff + v` is the block's; they are equal but NOT definitionally, because `0 + k` is stuck. -/

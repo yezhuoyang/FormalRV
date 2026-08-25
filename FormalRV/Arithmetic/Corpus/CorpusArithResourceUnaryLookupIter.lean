@@ -287,9 +287,9 @@ abbrev wcCell (ctrl : GExpr) (WD PB PS : Nat) (mask : GExpr) : Circ :=
     `T[tOff + v]` with both indices already literalised, so its value never reads a `VarEnv` and
     a caller discharges `∀ e` by handing over the same proof. -/
 theorem wcCell_cost {genv : GadgetEnv} (F : Nat) (ctrl : GExpr) (WD PB PS TV : Nat)
-    (env : VarEnv) (aenv : ArrEnv) (mask : GExpr)
+    (env lenv : VarEnv) (aenv : ArrEnv) (mask : GExpr)
     (hm : ∀ e : VarEnv, GExpr.eval e aenv mask = TV) : ∀ k,
-    Circ.cost? env aenv (elabAt genv aenv (F+2) (("k", 0+k) :: env) (wcCell ctrl WD PB PS mask))
+    Circ.cost? lenv aenv (elabAt genv aenv (F+2) (("k", 0+k) :: env) (wcCell ctrl WD PB PS mask))
       = some ({ cliff := if Nat.testBit TV (WD - 1 - k) then 1 else 0 } : Cost) := by
   intro k
   rw [Nat.zero_add]
@@ -353,7 +353,7 @@ theorem ulWordCnots_cost_G (F : Nat) (env : VarEnv) (aenv : ArrEnv)
                       then 1 else 0 } : Cost))
         (wcCell_cost F (GExpr.mul (GExpr.lit 2) (GExpr.lit (wE.eval env aenv)))
           (wdE.eval env aenv) (pbE.eval env aenv)
-          (psE.eval env aenv) TV env aenv _ hTa) (wdE.eval env aenv)]
+          (psE.eval env aenv) TV env env aenv _ hTa) (wdE.eval env aenv)]
   simp only [Option.some.injEq, Cost.mk.injEq]
   refine ⟨by simp, by simp, ?_, by simp, by simp⟩
   rw [Finset.sum_range_reflect

@@ -445,7 +445,7 @@ theorem phOneHotRead_cost (aenv : ArrEnv) (env : VarEnv) (TVa : Nat → Nat)
            GExpr.pow (GExpr.lit 2) (GExpr.lit w1), GExpr.lit base, GExpr.lit 1,
            GExpr.lit tOff] MapExpr.idM from rfl]
   rw [oh_args_norm aenv env g w1 w2 base tOff]
-  exact ulGrayWalk_cost (2^w1) base 1 tOff phG aenv env phG_has_gw TVa hTa w1 (g+1) w2 0 0
+  exact ulGrayWalk_cost (2^w1) base 1 tOff phG aenv env env phG_has_gw TVa hTa w1 (g+1) w2 0 0
     (by omega)
 
 /-- §6.3 the site's leaf-sum, with the walk's `vPrefix = 0` discharged.  ⚠ `TO + 0 + k·2^i` is the
