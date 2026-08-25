@@ -1791,6 +1791,7 @@ import FormalRV.QParamPPM.QuarterRotGeneralAxis
 --   performed over `toBaseCom`'s actual `List.foldl` rather than assumed.
 import FormalRV.PPM.Proofs.ExactLowering
 import FormalRV.PPM.Proofs.MeasBridge
+import FormalRV.PPM.Proofs.PrimerMz
 -- ★★★★ THE FIRST UNIT WHOSE `hLower` IS DISCHARGED rather than assumed: the compiled `qclaNotB`
 --   and the source `qclaNotB` are proved to have the SAME CHANNEL, both sides being parses of
 --   files on disk.  ⚠ It is a PURE-FRAME unit (`J = id`); a unit that MEASURES still needs the
