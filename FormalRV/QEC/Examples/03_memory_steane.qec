@@ -8,8 +8,8 @@
 # this pair, not a law.
 
 codes:
-  M : 1 x steane[[7,1,3]]
+  Steane [[7,1,3]]
 
-program[q: 1, c: 18, anc: 0]:
+program[q: 1, c: 18, anc: 0] (Steane[1] M):
   extract M[0][0] rounds=3 -> c[0,18)
   decode rounds=3 c[0,18)

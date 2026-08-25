@@ -7,8 +7,8 @@
 # d=3 and reused at d=5 would silently truncate 96 bits - which the header check now catches.
 
 codes:
-  M : 1 x rotatedSurface[[25,1,5]]
+  Surface [[25,1,5]]
 
-program[q: 1, c: 120, anc: 0]:
+program[q: 1, c: 120, anc: 0] (Surface[1] M):
   extract M[0][0] rounds=5 -> c[0,120)
   decode rounds=5 c[0,120)

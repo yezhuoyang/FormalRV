@@ -61,8 +61,8 @@ theorem cnotQec_is_not_empty : cnotQec ≠ [] := by simp [cnotQec_shape]
 /-- The accepted baseline these controls are measured against. -/
 def okSrc : String :=
   "codes:
-  P : 2 x rotatedSurface[[9,1,3]]
-program[q: 2, c: 24, anc: 5]:
+  Surface [[9,1,3]]
+program[q: 2, c: 24, anc: 5] (Surface[2] P):
   alloc anc[0,5)
   extract P[0][0] rounds=3 -> c[0,24)
   decode rounds=3 c[0,24)
@@ -72,32 +72,32 @@ program[q: 2, c: 24, anc: 5]:
 
 /-! **An unknown code construction is REFUSED.** -/
 #guard (Parser.parseProgram "codes:
-  P : 1 x madeUpCode[[9,1,3]]
-program[q: 1, c: 24, anc: 0]:
+  madeUpCode [[9,1,3]]
+program[q: 1, c: 24, anc: 0] (madeUpCode[1] P):
   extract P[0][0] rounds=3 -> c[0,24)
 ").isOk == false
 /-! **⚠ `[[n,k,d]]` IS CHECKED: a misstated `n` is refused.** -/
 #guard (Parser.parseProgram "codes:
-  P : 1 x rotatedSurface[[10,1,3]]
-program[q: 1, c: 24, anc: 0]:
+  Surface [[10,1,3]]
+program[q: 1, c: 24, anc: 0] (Surface[1] P):
   extract P[0][0] rounds=3 -> c[0,24)
 ").isOk == false
 /-! **A misstated `k` is refused** — `lp39` has k = 7, computed by `derivedK`. -/
 #guard (Parser.parseProgram "codes:
-  M : 1 x lp39[[39,6,?]]
-program[q: 7, c: 108, anc: 0]:
+  LP39 [[39,6,?]]
+program[q: 7, c: 108, anc: 0] (LP39[1] M):
   extract M[0][0] rounds=3 -> c[0,108)
 ").isOk == false
 /-! **A logical index past `k` is REFUSED.** -/
 #guard (Parser.parseProgram "codes:
-  P : 1 x rotatedSurface[[9,1,3]]
-program[q: 1, c: 24, anc: 0]:
+  Surface [[9,1,3]]
+program[q: 1, c: 24, anc: 0] (Surface[1] P):
   extract P[0][1] rounds=3 -> c[0,24)
 ").isOk == false
 /-! **An undeclared family is REFUSED.** -/
 #guard (Parser.parseProgram "codes:
-  P : 1 x rotatedSurface[[9,1,3]]
-program[q: 1, c: 24, anc: 0]:
+  Surface [[9,1,3]]
+program[q: 1, c: 24, anc: 0] (Surface[1] P):
   extract Q[0][0] rounds=3 -> c[0,24)
 ").isOk == false
 
@@ -106,29 +106,29 @@ program[q: 1, c: 24, anc: 0]:
 /-! ⚠ **Ancillas must be `alloc`ed before a merge names them** — the silent free lunch this
 language exists to prevent. -/
 #guard (Parser.parseProgram "codes:
-  P : 2 x rotatedSurface[[9,1,3]]
-program[q: 2, c: 48, anc: 0]:
+  Surface [[9,1,3]]
+program[q: 2, c: 48, anc: 0] (Surface[2] P):
   mergedSurface[[18,1,3]] T0 = merge Z[P[0][0]] Z[P[1][0]] with anc[0,5)
 ").isOk == false
 /-! ⚠ **A merge PRESERVES DATA**: the merged block's `n` must be its operands' sum. -/
 #guard (Parser.parseProgram "codes:
-  P : 2 x rotatedSurface[[9,1,3]]
-program[q: 2, c: 48, anc: 5]:
+  Surface [[9,1,3]]
+program[q: 2, c: 48, anc: 5] (Surface[2] P):
   alloc anc[0,5)
   mergedSurface[[20,1,3]] T0 = merge Z[P[0][0]] Z[P[1][0]] with anc[0,5)
 ").isOk == false
 /-! ⚠ **A split must yield exactly what was merged.** -/
 #guard (Parser.parseProgram "codes:
-  P : 2 x rotatedSurface[[9,1,3]]
-program[q: 2, c: 48, anc: 5]:
+  Surface [[9,1,3]]
+program[q: 2, c: 48, anc: 5] (Surface[2] P):
   alloc anc[0,5)
   mergedSurface[[18,1,3]] T0 = merge Z[P[0][0]] Z[P[1][0]] with anc[0,5)
   Z[P[0][0]] = split T0
 ").isOk == false
 /-! ⚠ **A one-operand merge is not a surgery.** -/
 #guard (Parser.parseProgram "codes:
-  P : 2 x rotatedSurface[[9,1,3]]
-program[q: 2, c: 48, anc: 5]:
+  Surface [[9,1,3]]
+program[q: 2, c: 48, anc: 5] (Surface[2] P):
   alloc anc[0,5)
   mergedSurface[[9,1,3]] T0 = merge Z[P[0][0]] with anc[0,5)
 ").isOk == false
@@ -137,20 +137,20 @@ program[q: 2, c: 48, anc: 5]:
 
 /-! ⚠ wrong logical-qubit total -/
 #guard (Parser.parseProgram "codes:
-  P : 2 x rotatedSurface[[9,1,3]]
-program[q: 5, c: 24, anc: 0]:
+  Surface [[9,1,3]]
+program[q: 5, c: 24, anc: 0] (Surface[2] P):
   extract P[0][0] rounds=3 -> c[0,24)
 ").isOk == false
 /-! ⚠ wrong syndrome-bit total -/
 #guard (Parser.parseProgram "codes:
-  P : 2 x rotatedSurface[[9,1,3]]
-program[q: 2, c: 99, anc: 0]:
+  Surface [[9,1,3]]
+program[q: 2, c: 99, anc: 0] (Surface[2] P):
   extract P[0][0] rounds=3 -> c[0,24)
 ").isOk == false
 /-! ⚠ wrong ancilla total -/
 #guard (Parser.parseProgram "codes:
-  P : 2 x rotatedSurface[[9,1,3]]
-program[q: 2, c: 24, anc: 7]:
+  Surface [[9,1,3]]
+program[q: 2, c: 24, anc: 7] (Surface[2] P):
   alloc anc[0,5)
   extract P[0][0] rounds=3 -> c[0,24)
 ").isOk == false
@@ -159,21 +159,21 @@ program[q: 2, c: 24, anc: 7]:
 
 /-! ⚠ TOO NARROW: c[0,9) holds 9 bits; 3 rounds x 8 checks needs 24. -/
 #guard (Parser.parseProgram "codes:
-  P : 1 x rotatedSurface[[9,1,3]]
-program[q: 1, c: 9, anc: 0]:
+  Surface [[9,1,3]]
+program[q: 1, c: 9, anc: 0] (Surface[1] P):
   extract P[0][0] rounds=3 -> c[0,9)
 ").isOk == false
 /-! ⚠ DECODE MUST READ WHAT EXTRACT WROTE. -/
 #guard (Parser.parseProgram "codes:
-  P : 1 x rotatedSurface[[9,1,3]]
-program[q: 1, c: 48, anc: 0]:
+  Surface [[9,1,3]]
+program[q: 1, c: 48, anc: 0] (Surface[1] P):
   extract P[0][0] rounds=3 -> c[0,24)
   decode rounds=3 c[24,48)
 ").isOk == false
 /-! ⚠ `extract` must name WHICH patch it extracts. -/
 #guard (Parser.parseProgram "codes:
-  P : 1 x rotatedSurface[[9,1,3]]
-program[q: 1, c: 24, anc: 0]:
+  Surface [[9,1,3]]
+program[q: 1, c: 24, anc: 0] (Surface[1] P):
   extract rounds=3 -> c[0,24)
 ").isOk == false
 
@@ -186,8 +186,8 @@ Spelled as `QECStmt.pretty` prints it, so the printed form reads back. -/
 
 /-! **A magic draw PARSES.** -/
 #guard (Parser.parseProgram "codes:
-  P : 1 x rotatedSurface[[9,1,3]]
-program[q: 1, c: 24, anc: 0]:
+  Surface [[9,1,3]]
+program[q: 1, c: 24, anc: 0] (Surface[1] P):
   syscall magic |T> x3
   extract P[0][0] rounds=3 -> c[0,24)
   decode rounds=3 c[0,24)
@@ -196,8 +196,8 @@ program[q: 1, c: 24, anc: 0]:
 /-! **…AND IT REALLY BECOMES A `QECStmt.magic`** — parsing without producing the node would satisfy
 the line above and still leave the column dead. -/
 #guard (match Parser.parseProgram "codes:
-  P : 1 x rotatedSurface[[9,1,3]]
-program[q: 1, c: 24, anc: 0]:
+  Surface [[9,1,3]]
+program[q: 1, c: 24, anc: 0] (Surface[1] P):
   syscall magic |T> x3
   syscall magic |CCZ> x2
   extract P[0][0] rounds=3 -> c[0,24)
@@ -210,30 +210,30 @@ program[q: 1, c: 24, anc: 0]:
 
 /-! **An unknown species is REFUSED** — the bank stocks `|T>` and `|CCZ>`, not whatever was typed. -/
 #guard (Parser.parseProgram "codes:
-  P : 1 x rotatedSurface[[9,1,3]]
-program[q: 1, c: 24, anc: 0]:
+  Surface [[9,1,3]]
+program[q: 1, c: 24, anc: 0] (Surface[1] P):
   syscall magic |Y> x3
   extract P[0][0] rounds=3 -> c[0,24)
 ").isOk == false
 /-! **A missing count is REFUSED.** -/
 #guard (Parser.parseProgram "codes:
-  P : 1 x rotatedSurface[[9,1,3]]
-program[q: 1, c: 24, anc: 0]:
+  Surface [[9,1,3]]
+program[q: 1, c: 24, anc: 0] (Surface[1] P):
   syscall magic |T>
   extract P[0][0] rounds=3 -> c[0,24)
 ").isOk == false
 /-! **A count without its `x` is REFUSED** — `x3` is the syntax, `3` is not. -/
 #guard (Parser.parseProgram "codes:
-  P : 1 x rotatedSurface[[9,1,3]]
-program[q: 1, c: 24, anc: 0]:
+  Surface [[9,1,3]]
+program[q: 1, c: 24, anc: 0] (Surface[1] P):
   syscall magic |T> 3
   extract P[0][0] rounds=3 -> c[0,24)
 ").isOk == false
 /-! **⚠ A DRAW OF ZERO IS REFUSED.**  `x0` would parse, cost nothing, and read as a scheduled
 injection — the same shape of lie the whole column had before it existed. -/
 #guard (Parser.parseProgram "codes:
-  P : 1 x rotatedSurface[[9,1,3]]
-program[q: 1, c: 24, anc: 0]:
+  Surface [[9,1,3]]
+program[q: 1, c: 24, anc: 0] (Surface[1] P):
   syscall magic |T> x0
   extract P[0][0] rounds=3 -> c[0,24)
 ").isOk == false

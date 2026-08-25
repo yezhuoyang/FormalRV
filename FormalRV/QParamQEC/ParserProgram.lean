@@ -47,10 +47,55 @@ structure Header where
   anc     : Nat
   deriving DecidableEq, Repr
 
-/-- Parse `program[q: 2, c: 24, anc: 10]:`. -/
+/-! ## ★★ TYPED REGISTERS REACH THIS READER TOO (`File.lean` §0b).
+
+`qec_def` binds `01`–`09` through `parseProgram`, so if only the newer reader learned the grammar
+the corpus would be split across two spellings of the same thing — which is exactly how two rails
+start disagreeing about what a file means.  `codes:` here lists TYPES; the program header's
+`(Surface[2] P, …)` list declares the blocks; and the family table is the SECOND resolved against
+the FIRST, so a register whose type `codes:` does not list is refused. -/
+
+/-- `Surface [[9,1,3]]` — a `codes:` TYPE line.  ⚠ A line naming a register is refused: that named
+global block is what a gadget must not be able to reach. -/
+def parseCodeTypeP (l : String) : Except String (String × CSSCode × Nat) :=
+  let t := l.trim
+  if (t.splitOn ":").length != 1 then
+    .error s!"`codes:` entry `{t}` names a register — `codes:` lists TYPES only"
+  else (parseCode t).map (fun ck => (((t.splitOn "[[").headD t).trim, ck.1, ck.2))
+
+/-- `Surface[2] P` — one register a unit declares.  The count is a NUMERAL here: this reader is the
+ground rail (`Header` is all `Nat`), which is why the parametric files live on the other one. -/
+def parseRegDeclP (l : String) : Except String (String × Nat × String) :=
+  let t := l.trim
+  match t.splitOn "]" with
+  | [lhs, nm] =>
+      match lhs.splitOn "[" with
+      | [ty, cnt] =>
+          match cnt.trim.toNat? with
+          | none => .error s!"bad block count in register declaration `{t}`"
+          | some c =>
+              if nm.trim.isEmpty then .error s!"register declaration `{t}` has no NAME"
+              else .ok (ty.trim, c, nm.trim)
+      | _ => .error s!"expected `Type[count] Name` in `{t}`"
+  | _ => .error s!"expected `Type[count] Name` in `{t}`"
+
+/-- The register list of a `program[…] (regs):` header, unparsed; `""` when there is none. -/
+def headerRegs (l : String) : String :=
+  let t := (l.dropRight 1).trim
+  match t.splitOn "]" with
+  | _ :: rest =>
+      let tail := (String.intercalate "]" rest).trim
+      if tail.startsWith "(" && tail.endsWith ")" then (tail.drop 1).toString.dropRight 1 else ""
+  | _ => ""
+
+/-- Parse `program[q: 2, c: 24, anc: 10] (Surface[2] P):`.
+★ The bracketed fields end at the FIRST `]`; the register list follows it. -/
 def parseHeader (l : String) : Option Header :=
-  if !(l.startsWith "program[" && l.endsWith "]:") then none else
-  let inner := (l.drop 8).toString.dropRight 2
+  if !(l.startsWith "program[" && l.endsWith ":") then none else
+  let t := (l.dropRight 1).trim
+  let inner := match t.splitOn "]" with
+               | fieldsPart :: _ => (fieldsPart.drop 8).toString
+               | _ => ""
   let fields := (inner.splitOn ",").map String.trim
   let get (k : String) : Option Nat :=
     (fields.find? (fun f => f.startsWith (k ++ ":"))).bind
@@ -91,6 +136,8 @@ def parseProgram (src : String) :
     Except String (QecDecl × List QECStmt × List CRange × Header) := do
   let ls := logicalLines src
   let mut fams : List BlockFamily := []
+  -- ★ `codes:` fills THIS; the program header's register list turns it into `fams`.
+  let mut tys : List (String × CSSCode × Nat) := []
   let mut stmts : List QECStmt := []
   let mut rngs : List CRange := []
   let mut allocd : List CRange := []
@@ -104,11 +151,31 @@ def parseProgram (src : String) :
     if l == "codes:" then sect := "codes"
     else if l.startsWith "program[" then
       match parseHeader l with
-      | some h => hdr := some h; sect := "program"
-      | none   => throw s!"line {ln}: expected `program[q: n, c: n, anc: n]:`"
+      | none   => throw s!"line {ln}: expected `program[q: n, c: n, anc: n] (Type[N] Name, …):`"
+      | some h =>
+        -- ★★ THE REGISTERS ARE THE FILE'S BLOCKS.  Resolved against `codes:`, in declaration
+        --    order, so the flat patch layout is the order the header writes.
+        let rs := ((headerRegs l).splitOn ",").map String.trim
+                    |>.filter (fun x => !x.isEmpty)
+        if rs.isEmpty then
+          throw s!"line {ln}: `program` declares no registers — `codes:` lists TYPES, so the program header is what brings blocks into existence"
+        for r in rs do
+          match parseRegDeclP r with
+          | .error e => throw s!"line {ln}: {e}"
+          | .ok (ty, cnt, nm) =>
+            match tys.find? (fun t => t.1 == ty) with
+            | none => throw s!"line {ln}: register `{nm}` has code type `{ty}`, which `codes:` does not list"
+            | some (_, cd, k) =>
+              if fams.any (fun f => f.name == nm) then
+                throw s!"line {ln}: register `{nm}` is declared twice"
+              else fams := fams ++ [⟨nm, cnt, cd, k⟩]
+        hdr := some h; sect := "program"
     else if sect == "codes" then
-      match parseFamily l with
-      | .ok f => fams := fams ++ [f]
+      match parseCodeTypeP l with
+      | .ok t =>
+          if tys.any (fun u => u.1 == t.1) then
+            throw s!"line {ln}: code type `{t.1}` is listed twice"
+          else tys := tys ++ [t]
       | .error e => throw s!"line {ln}: {e}"
     else if sect == "program" then
       let D : QecDecl := ⟨fams⟩

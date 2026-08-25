@@ -11,8 +11,8 @@
 # you hold; 05 and 06 are where the logical index starts to matter.
 
 codes:
-  M : 1 x lp39[[39,7,?]]
+  LP39 [[39,7,?]]
 
-program[q: 7, c: 108, anc: 0]:
+program[q: 7, c: 108, anc: 0] (LP39[1] M):
   extract M[0][0] rounds=3 -> c[0,108)
   decode rounds=3 c[0,108)

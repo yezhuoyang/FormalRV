@@ -8,9 +8,9 @@
 # 78 for both (proved: LPSurgeryCostModel.T5e_lp39_identical_footprints).
 
 codes:
-  M : 1 x lp39[[39,7,?]]
+  LP39 [[39,7,?]]
 
-program[q: 7, c: 108, anc: 7]:
+program[q: 7, c: 108, anc: 7] (LP39[1] M):
   alloc anc[0,7)
   lp39[[39,7,?]] T0 = merge Z[M[0][1]] Z[M[0][2]] with anc[0,7)
   extract T0[0][0] rounds=3 -> c[0,108)
