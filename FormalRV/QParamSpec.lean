@@ -265,6 +265,11 @@ import FormalRV.QParamSpec.Corpus.Grover.Proof
 -- STATED — `specTriple <Req> …` needs a `Req` and no `qparmspec_def` named one.  §3–§5 of it then
 -- MEASURE what stands between the parse and a proof, which is NOT effort: see the file.
 import FormalRV.QParamSpec.Corpus.Lookup.Proof
+-- ★★★★★★ ADDED 2026-08-25.  THE CORRECTED `| none =>` ARM (`specTripleStabilises`) — the name
+-- `QParamMeaning.lean`'s own docstring has pointed at for months without it existing — plus its
+-- bridge from `specTriple`, both none-arm Rail drivers re-derived through it, and `gadgetPaper`
+-- PROVED at generic n/d/a/cb/dim against it.  ADDITIVE: `specTriple` is untouched.
+import FormalRV.QParamSpec.Corpus.Primer.StabArm
 import FormalRV.QParamSpec.MeasAdderGadgets
 -- ★★★★★★ ADDED 2026-08-21.  LOOKUP'S `resource` COLUMN, AS A PARSE.  The lane's `.prog` carried
 -- ONE spec line (`requires`) until today; the corpus's nine `define`s and its `resource` are
