@@ -2009,8 +2009,11 @@ def parseQecSource (src : String) : Except String QecSource :=
   match readTop (ls.length + 1) {} ls with
   | .error e => .error e
   | .ok S =>
-    if S.fams.isEmpty then
-      .error "no `codes:` section — a .qec file must declare its code blocks"
+    -- ⚠ THE CHECK IS ON `codes:` (TYPES), NOT ON REGISTERS.  `fams` comes from the PROGRAM's
+    --   register list, so a LIBRARY — no program by definition — had none and was refused for
+    --   "no `codes:` section" while having one right there.
+    if S.types.isEmpty then
+      .error "no `codes:` section — a .qec file must declare its code types"
     -- ★★ A FILE WITH NO `program` BLOCK IS A **LIBRARY**, legal exactly when it defines gadgets.
     -- This is `QParamPPM/File.lean:404`'s rule, and it is the same rule because it is about the
     -- same four files: `01_primer`, `cuccaro`, `gidney` and `modmult` have no top-level program in

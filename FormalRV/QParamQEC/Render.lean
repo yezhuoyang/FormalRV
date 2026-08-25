@@ -143,21 +143,28 @@ produced. -/
 def addrOf (D : QecDecl) (patch logical : IdxExpr) : String :=
   let sfx := "[" ++ logical.pretty ++ "]"
   let bad := "?patch(" ++ patch.pretty ++ ")" ++ sfx
-  let offAt (off : Nat) (b : IdxExpr) : String :=
-    match (patchBands D).find? (fun x => x.2.1 == off) with
-    | some x => x.1 ++ "[" ++ b.pretty ++ "]" ++ sfx
-    | none => bad
+  -- ⚠⚠ THE FAMILY-OFFSET READING MUST FALL THROUGH, NOT COMMIT.  `j + 1` is `.add (.var j)
+  --   (.lit 1)`, which matched the offset arm, looked for a family BASED at 1, found none, and
+  --   printed the poison marker — so `20_Grover` emitted `Z[?patch(j + 1)[0]]` for an ordinary
+  --   loop-indexed patch.  A `+ k` is only a family offset if `k` really is a declared family's
+  --   base; otherwise it is arithmetic, and the one-family rule applies.
+  let offAt? (off : Nat) (b : IdxExpr) : Option String :=
+    ((patchBands D).find? (fun x => x.2.1 == off)).map
+      (fun x => x.1 ++ "[" ++ b.pretty ++ "]" ++ sfx)
+  -- The single exception the header describes: ONE declared family, so the offset is 0 by
+  -- construction and any expression addresses it.
+  let solo (e : IdxExpr) : String :=
+    match D.families with
+    | [f] => f.name ++ "[" ++ e.pretty ++ "]" ++ sfx
+    | _   => bad
   match patch with
   | .lit n =>
       match familyOfPatch D n with
       | some (fam, b) => fam ++ "[" ++ toString b ++ "]" ++ sfx
       | none => bad
-  | .add (.lit off) b => offAt off b
-  | .add b (.lit off) => offAt off b
-  | e =>
-      match D.families with
-      | [f] => f.name ++ "[" ++ e.pretty ++ "]" ++ sfx
-      | _   => bad
+  | .add (.lit off) b => (offAt? off b).getD (solo patch)
+  | .add b (.lit off) => (offAt? off b).getD (solo patch)
+  | e => solo e
 
 def factorOf (D : QecDecl) (f : LFactor) : String :=
   kindLetter f.kind ++ "[" ++ addrOf D f.patch f.logical ++ "]"

@@ -106,6 +106,49 @@ def bandOfRegion : RegionE → Band
   | .rect _ lo w => ⟨lo, addN lo w⟩
   | .cells cs => ⟨.lit 0, .lit cs.length⟩
 
+/-- **HOW MANY SYNDROME BITS, AND THE SEAM AT THE END** — the same walk as `fill`, without
+rebuilding the program.
+
+⚠⚠ **`fill` CALLING ITSELF FOR THE PER-TRIP WIDTH WAS EXPONENTIAL.**  Its loop arm filled the body
+ONCE at base 0 to measure it and again at the real base to emit it — so nesting depth `d` cost
+`2^d` walks, and `30_MeasAdder` (2,143 gadget nodes, nested loops) stopped finishing at all.
+★ This twin threads the identical state and returns only the count, so a loop costs ONE extra
+linear pass instead of doubling.  It is not a second formula: every arm mirrors `fill`'s. -/
+def usedOf (D : QecDecl) (A : Appetite) : St → QECProg → IdxExpr × St
+  | st, .skip => (st.cbase, st)
+  | st, .seq a b =>
+      let (_, st1) := usedOf D A st a
+      usedOf D A st1 b
+  | st, .forRange v lo hi b =>
+      let (_, st0) := usedOf D A { st with cbase := .lit 0 } b
+      let u := st0.cbase
+      let (_, st') := usedOf D A { st with cbase := addN st.cbase (mulN (subN (.var v) lo) u) } b
+      let fin := if v.startsWith "#" then st'.cbase else addN st.cbase (mulN (subN hi lo) u)
+      (fin, { st' with cbase := fin })
+  | st, .call nm args =>
+      let u := match A.find? (fun g => g.1 == nm) with
+               | none => .lit 0
+               | some (_, formals, use) => subst (formals.zip args) use
+      let fin := addN st.cbase u
+      (fin, { st with cbase := fin })
+  | st, .stmt s =>
+      match s with
+      | .alloc r => (st.cbase, { st with anc := bandOfRegion r })
+      | .mergeOp t none =>
+          let ck := mergeChecks D t
+          (st.cbase, { st with seam := some ("", "", ck, t), n := st.n + 1 })
+      | .extract r none =>
+          match st.seam with
+          | none => (st.cbase, st)
+          | some (_, _, ck, _) =>
+              let hi := addN st.cbase (mulN r (.lit ck))
+              (hi, { st with cbase := hi })
+      | .extract r (some _) =>
+          let hi := addN st.cbase (mulN r (.lit (oneChecks D)))
+          (hi, { st with cbase := hi })
+      | .split _ => (st.cbase, { st with seam := none })
+      | _ => (st.cbase, st)
+
 /-- **FILL.**  Walks the spine left to right, which is execution order, threading `St`. -/
 def fill (D : QecDecl) (A : Appetite) : St → QECProg → QECProg × St
   | st, .skip => (.skip, st)
@@ -123,7 +166,7 @@ def fill (D : QecDecl) (A : Appetite) : St → QECProg → QECProg × St
       --   loops advanced by 0, and `10_DJ` declared `c: 216` while its own bands reached 456.
       --   ★ Filling the body at base 0 gives the exact per-trip width from the walk that DOES
       --     track the seam — one definition, not a second formula that could disagree.
-      let u := (fill D A { st with cbase := .lit 0 } b).2.cbase
+      let u := (usedOf D A { st with cbase := .lit 0 } b).1
       let base := if v.startsWith "#" then st.cbase
                   else addN st.cbase (mulN (subN (.var v) lo) u)
       let (b', st') := fill D A { st with cbase := base } b
@@ -244,7 +287,7 @@ def fillGadgets (D : QecDecl) (gs : List File.Gadget) : Appetite × List File.Ga
   gs.foldl
     (fun (acc : Appetite × List File.Gadget) g =>
       let A := acc.1
-      let use := (fill D A { cbase := .lit 0 } g.body).2.cbase
+      let use := (usedOf D A { cbase := .lit 0 } g.body).1
       let body' := (fill D A { cbase := .var cbaseName } g.body).1
       (A ++ [(g.name, g.formals ++ [cbaseName], use)],
        acc.2 ++ [{ g with formals := g.formals ++ [cbaseName], body := body' }]))
