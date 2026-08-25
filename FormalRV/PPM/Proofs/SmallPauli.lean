@@ -334,15 +334,13 @@ theorem pauli_qppm_spec_holds (de : DefEnv) (fuel : Nat) (genv : PPMGadgetEnv) (
     (aenv : ArrEnv) :
     Obligation.ppmSpecSat pauliReq de fuel genv ifuel aenv (.lit 0) (.lit 0) (.lit 0)
       pauliQppm.prog := by
-  refine CompilerCorrect.ppmSpecSat_of_resourceLocal (src := pauliProgC) (fun _ => id)
-    (fun dim env => ?_) (fun dim c w => CompilerCorrect.resourceLocal_id _) (fun post hE => ?_)
-    (fun dim env hpre Cs hs => ?_)
-  · -- (1) both sides lower, and the channels agree — §3, with inlining shown to be the identity
-    obtain ⟨Cp, Cs, hp, hs, hEq⟩ := pauli_channels_agree (dim := dim) aenv env 0
-    refine ⟨Cp, Cs, ?_, hs, hEq⟩
-    show (toCircFreshInlined genv ifuel (.lit 0) (.lit 0) (.lit 0) pauliQppm.prog).bind _ = _
-    rw [toCircFreshInlined, pauli_inline_id]
-    exact hp
+  -- ★ THROUGH §4g's DRIVER — same route as the other three rungs.
+  -- ⚠ `pauli_shapes.2` is stated `some … = toCircFresh …` (it predates the driver), so `.symm`.
+  refine ppmSpecSat_of_circAgree (src := pauliProgC) (compiled := _)
+    (pauli_inline_id genv ifuel) pauli_shapes.2.symm
+    (fun dim env => by
+      rw [← pauli_shapes.1]; exact cEq_frameX_cell aenv env 0 (GExpr.lit 0))
+    (fun post hE => ?_) (fun dim env hpre Cs hs => ?_)
   · -- (3) the `ensures` names a BAND
     rw [pauli_ensures] at hE
     cases hE
@@ -375,14 +373,11 @@ theorem seq_qppm_spec_holds (de : DefEnv) (fuel : Nat) (genv : PPMGadgetEnv) (if
     (aenv : ArrEnv) :
     Obligation.ppmSpecSat seqReq de fuel genv ifuel aenv (.lit 0) (.lit 0) (.lit 0)
       seqQppm.prog := by
-  refine CompilerCorrect.ppmSpecSat_of_resourceLocal (src := seqProgC) (fun _ => id)
-    (fun dim env => ?_) (fun dim c w => CompilerCorrect.resourceLocal_id _) (fun post hE => ?_)
-    (fun dim env hpre Cs hs => ?_)
-  · obtain ⟨Cp, Cs, hp, hs, hEq⟩ := seq_channels_agree (dim := dim) aenv env 0
-    refine ⟨Cp, Cs, ?_, hs, hEq⟩
-    show (toCircFreshInlined genv ifuel (.lit 0) (.lit 0) (.lit 0) seqQppm.prog).bind _ = _
-    rw [toCircFreshInlined, seq_inline_id, seq_shapes.2]
-    exact hp
+  -- ★ THROUGH §4g's DRIVER — same route as the other three rungs.
+  refine ppmSpecSat_of_circAgree (src := seqProgC) (compiled := _)
+    (seq_inline_id genv ifuel) seq_shapes.2
+    (fun dim env => seq_channels_agree (dim := dim) aenv env 0)
+    (fun post hE => ?_) (fun dim env hpre Cs hs => ?_)
   · rw [seq_ensures] at hE
     cases hE
     rfl
@@ -437,14 +432,11 @@ theorem loop_qppm_spec_holds (de : DefEnv) (F : Nat) (genv : PPMGadgetEnv) (ifue
     (aenv : ArrEnv) :
     Obligation.ppmSpecSat loopReq de F genv ifuel aenv (.lit 0) (.lit 0) (.lit 0)
       loopQppm.prog := by
-  refine CompilerCorrect.ppmSpecSat_of_resourceLocal (src := loopProgC) (fun _ => id)
-    (fun dim env => ?_) (fun dim c w => CompilerCorrect.resourceLocal_id _) (fun post hE => ?_)
-    (fun dim env hpre Cs hs => ?_)
-  · obtain ⟨Cp, Cs, hp, hsrc, hEq⟩ := loop_channels_agree (dim := dim) aenv env 0
-    refine ⟨Cp, Cs, ?_, hsrc, hEq⟩
-    show (toCircFreshInlined genv ifuel (.lit 0) (.lit 0) (.lit 0) loopQppm.prog).bind _ = _
-    rw [toCircFreshInlined, loop_inline_id, loop_shapes.2]
-    exact hp
+  -- ★ THROUGH §4g's DRIVER: `hInline`/`hShape`/`hAgree` are absorbed, and what is written
+  --   below is the CONTENT — the `ensures` arm and the `.prog` triple at the welded point.
+  refine ppmSpecSat_of_circAgree (src := loopProgC) (compiled := _)
+    (loop_inline_id genv ifuel) loop_shapes.2 (fun dim env => loop_channels_agree (dim := dim) aenv env 0)
+    (fun post hE => ?_) (fun dim env hpre Cs hs => ?_)
   · rw [loop_ensures] at hE
     cases hE
     rfl
@@ -535,14 +527,11 @@ theorem cond_qppm_spec_holds (de : DefEnv) (F : Nat) (genv : PPMGadgetEnv) (ifue
     (aenv : ArrEnv) :
     Obligation.ppmSpecSat condReq de F genv ifuel aenv (.lit 0) (.lit 0) (.lit 0)
       condQppm.prog := by
-  refine CompilerCorrect.ppmSpecSat_of_resourceLocal (src := condProgC) (fun _ => id)
-    (fun dim env => ?_) (fun dim c w => CompilerCorrect.resourceLocal_id _) (fun post hE => ?_)
-    (fun dim env hpre Cs hs => ?_)
-  · obtain ⟨Cp, Cs, hp, hsrc, hEq⟩ := cond_channels_agree (dim := dim) aenv env 0
-    refine ⟨Cp, Cs, ?_, hsrc, hEq⟩
-    show (toCircFreshInlined genv ifuel (.lit 0) (.lit 0) (.lit 0) condQppm.prog).bind _ = _
-    rw [toCircFreshInlined, cond_inline_id, cond_shapes.2]
-    exact hp
+  -- ★ THROUGH §4g's DRIVER: `hInline`/`hShape`/`hAgree` are absorbed, and what is written
+  --   below is the CONTENT — the `ensures` arm and the `.prog` triple at the welded point.
+  refine ppmSpecSat_of_circAgree (src := condProgC) (compiled := _)
+    (cond_inline_id genv ifuel) cond_shapes.2 (fun dim env => cond_channels_agree (dim := dim) aenv env 0)
+    (fun post hE => ?_) (fun dim env hpre Cs hs => ?_)
   · rw [cond_ensures] at hE
     cases hE
     rfl

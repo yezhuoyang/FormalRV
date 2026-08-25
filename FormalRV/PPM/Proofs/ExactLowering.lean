@@ -49,6 +49,10 @@ open FormalRV.QParamSpecPPM
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.Shor.Program.GateLang
+-- ★ §4g's driver needs the PPM leaves, the lowering, and the spec meaning.
+open FormalRV.Descent.CoherentPPM
+open FormalRV.QParamPPM.ToCirc
+open FormalRV.QParamSpec.QParamSpec.Meaning
 
 /-! ## §1 THE RELATION -/
 
@@ -309,6 +313,42 @@ theorem withVar_lookupVar_ne (c : Ctx) (v s : String) (x : ℂ) (h : ¬ (v = s))
     (c.withVar v x).lookupVar s = c.lookupVar s := by
   simp [Ctx.withVar, Ctx.lookupVar, List.find?_cons,
         show (v == s) = false by simpa using h]
+
+/-! ## §4g ★★★★★★ **THE DRIVER — ONE ROUTE FROM A PURE-FRAME ARTIFACT TO `ppmSpecSat`**
+
+★★ THE FOUR CLOSED RUNGS HAD THE SAME 35-LINE ASSEMBLY FOUR TIMES.  That is the duplication this
+repo forbids, and it is also the thing that would have to be written twelve more times for the real
+corpus.  Everything mechanical is absorbed here; what a caller still owes is exactly the content:
+
+  * `hInline` — the program is call-free (or its calls resolve at this fuel);
+  * `hShape`  — what `toCircFresh` makes of it, DECIDED against the artifact;
+  * `hAgree`  — the compiled circuit and the source have the same channel (§4d's arms);
+  * `hW`      — the `ensures` names a BAND;
+  * `hSrc`    — the `.prog` triple at the WELDED parameter point.
+
+⚠ `J = id` IS BUILT IN, so this driver is for the PURE-FRAME fragment only — a unit that MEASURES
+consumes a resource wire and needs `ppmSpecSat_of_resourceLocal` with a real junk channel.  Stated
+as a separate driver rather than a special case so that nobody reaches for it on a measuring unit
+and gets a green theorem about the wrong relation. -/
+theorem ppmSpecSat_of_circAgree
+    {b : SpecBlock} {de : DefEnv} {F : Nat} {genv : PPMGadgetEnv} {ifuel : Nat} {aenv : ArrEnv}
+    {p : PPMSymN} {src compiled : Circ}
+    (hInline : inlineCalls genv ifuel p = p)
+    (hShape : toCircFresh (.lit 0) (.lit 0) (.lit 0) p = some compiled)
+    (hAgree : ∀ (dim : Nat) (env : VarEnv), CircAgree aenv dim env 0 compiled src)
+    (hW : ∀ post, b.ensures = some post → (Assertion.asWriter post).isSome)
+    (hSrc : ∀ (dim : Nat) (env : VarEnv),
+        b.pre de F (Obligation.ctxOfEnv dim env) →
+          ∀ Cs : BaseCom dim, src.toBaseCom aenv dim env 0 = some Cs →
+            specTriple b de F (Obligation.ctxOfEnv dim env) dim Cs) :
+    Obligation.ppmSpecSat b de F genv ifuel aenv (.lit 0) (.lit 0) (.lit 0) p := by
+  refine CompilerCorrect.ppmSpecSat_of_resourceLocal (src := src) (fun _ => id)
+    (fun dim env => ?_) (fun dim c w => CompilerCorrect.resourceLocal_id _) hW hSrc
+  obtain ⟨Cp, Cs, hp, hsrc, hEq⟩ := hAgree dim env
+  refine ⟨Cp, Cs, ?_, hsrc, hEq⟩
+  show (toCircFreshInlined genv ifuel (.lit 0) (.lit 0) (.lit 0) p).bind _ = _
+  rw [toCircFreshInlined, hInline, hShape]
+  exact hp
 
 /-! ## §5 ⚠ WHAT THIS FILE DOES **NOT** DO
 
