@@ -14,6 +14,19 @@ open FormalRV.QParamSpec.Core (normE)
 
 namespace CensusZY
 
+/-- `firstUnwrittenRead` reports ONE read per unit, so a fix reveals the next one only on the next
+    run.  This mirrors its walk EXACTLY (same arms, same scoping) but COLLECTS, so one run gives
+    the whole work list.  ⚠ scratch — the authority is `firstUnwrittenRead`. -/
+partial def allUnwrittenReads (wr : List GExpr) : Circ → List GExpr
+  | .measure _ _ => []
+  | .cif c b => if wr.contains c then allUnwrittenReads wr b else c :: allUnwrittenReads (c :: wr) b
+  | .seq a b => allUnwrittenReads wr a ++ allUnwrittenReads (wr ++ recWrites a) b
+  | .ite _ a b => allUnwrittenReads wr a ++ allUnwrittenReads wr b
+  | .ctrl _ b | .embed _ b => allUnwrittenReads wr b
+  | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b =>
+      allUnwrittenReads (wr ++ recWrites b) b
+  | _ => []
+
 def unitReport (rb : String → Option Nat)
     (_nm : String) (cw : GExpr) (body : Circ) (ownBase : RecBase)
     : List String := Id.run do
@@ -23,9 +36,8 @@ def unitReport (rb : String → Option Nat)
   for k in wrs do
     if (wrs.filter (fun e => e == k)).length > 1 then
       out := out ++ [s!"    slotWrittenTwice c[{k.pretty}]"]
-  match firstUnwrittenRead [] body with
-  | some k => out := out ++ [s!"    slotReadBeforeWrite c[{k.pretty}]"]
-  | none   => pure ()
+  for k in allUnwrittenReads [] body do
+    out := out ++ [s!"    slotReadBeforeWrite c[{k.pretty}]"]
   -- (1c)
   let ordered := slotsInOrder body
   match ordered.head? with

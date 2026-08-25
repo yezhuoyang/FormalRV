@@ -745,8 +745,23 @@ gadget gLoop4Step[q: top,
   @ shift(accBase):
     gidneyModAddSub(f, cb + 2^w4 - w4 - 1) @ id()
   mxDescending(f+1, accBase, 3, cb + 2^w4 - w4 - 1 + f) @ id()
+  # ★ `gidneyModAddBack` IS INLINED HERE, AND THAT IS WHAT MAKES THE `when` BELOW LEGAL.
+  # Clause (1b) is `firstUnwrittenRead`, which has NO `.call` ARM and compares slot expressions
+  # STRUCTURALLY (`wr.contains`), so a `when c[k]:` may only read a slot its OWN unit measured --
+  # the rule `80_CainXu2026.prog:1177` already writes down.  The fixup outcome lives at
+  # `gidneyModAddBack`'s `c[cb+bits]`, i.e. at THIS unit's `cb + 2^w4 - w4 + 2*f` PLUS `f`; the
+  # read below is spelled on exactly that `+` spine, so inlining the callee's `measure` makes the
+  # two expressions identical and the branch reachable.
+  # ⚠ NOT A CIRCUIT CHANGE: a call at `@ id()` inlines to the callee's body, so the elaborated
+  # term is unchanged, and the callee's own `when c[cb+bits]: X(...)` reset is reproduced verbatim
+  # ahead of the conditional block, in its original position.
   @ shift(accBase):
-    gidneyModAddBack(f, trunc, cb + 2^w4 - w4 + 2*f) @ id()
+    CX(3*f+1, 3*(f+1)+2)
+    conditionalAddPNC(f+1, 3*(f+1)+2, trunc, cb + 2^w4 - w4 + 2*f) @ id()
+    H(3*(f+1)+2)
+    measure (3*(f+1)+2) ↦ c[cb + 2^w4 - w4 + 2*f + f]
+    when c[cb + 2^w4 - w4 + 2*f + f]:
+      X(3*(f+1)+2)
 
   when c[cb + 2^w4 - w4 + 2*f + f]:
     lookupPP(w4, f+1, addrBase, ppBase, accBase, 3, tOff + 2^w4,
