@@ -5197,9 +5197,16 @@ that the two sums be shown to have THE SAME SUMMAND — the cell's constant is
 `(cst·2^i) mod 2^bits` on BOTH rails, and §19d is where they are matched pointwise.
 
 ★ THE CHAIN.  `mulInPlaceConst → mulAccConst → ctrlAddConst → {cPrepMasked, relocAdder}` and
-`accYSwapG → cxCascade`; then `cosetPrepFromZero → {hadamards, mulInPlaceConst, addConstInto}` and
+`accYSwapG → cxCascade`; then `cosetPrepFromZero → {hadamards, mulFromLowConst, addConstInto}`,
+`mulFromLowConst → {mulAccConstLow, accYSwapG, mulAccConst}` and
 `addConstInto → {cPrepConst, relocAdder}`.  Every leaf already has a pricing lemma (§6b, §12e,
-§13f), so the five new `*_elab_cost`s below are composition only.
+§13f), so the seven `*_elab_cost`s below are composition only.
+
+⚠⚠ **§19 WAS RE-MEASURED, NOT REPLAYED.**  `00143407` replaced `mulInPlaceConst` by
+`mulFromLowConst` inside `cosetPrepFromZero`, so the subject CIRCUIT of the coset column ceased to
+exist and five `rfl` pins failed.  Everything marked `′` below is the narrow-loop family that fix
+introduced; every `mulInPlaceConst_*` theorem is UNCHANGED — that column was never about the
+gadget that moved.
 
 ⚠ `mulAccConst`, `ctrlAddConst`, `addConstInto`, `cxCascade` and `accYSwapG` ship with **NO `spec`
 by design** — they are internal, exactly like §15's nine carry-tree gadgets.  They get pricing
@@ -5301,6 +5308,55 @@ theorem mulInPlaceConst_defines :
                 (MapExpr.gen (.var "#i")))) :=
   ⟨_, rfl, rfl, rfl⟩
 
+/-! #### §19a′ ★★★★ **THE `low`-WIDE FAMILY** (`00143407`, the coset-prep overcharge fix)
+
+★ `mulAccConstLow` / `mulFromLowConst` are a SECOND family, not an edit to the first: `mulAccConst`
+and `mulInPlaceConst` keep their full-width loops and every `mulInPlaceConst_*` theorem below is
+untouched.  `cosetPrepFromZero` is the only caller that moved.
+
+⚠⚠ **ONLY THE FIRST OF THE TWO MULTIPLY-ACCUMULATES NARROWS**, and the artifact says so twice: the
+circuit's third statement is still `mulAccConst(bits, …)` and the `define` `cliffMulFromLow` still
+ends in `cliffMulAccConst(b, …)`.  A witness that narrowed both would be a DIFFERENT circuit; these
+`rfl` pins are where that is recorded. -/
+
+theorem mulAccConstLow_defines :
+    ∃ d : GadgetDef, GadgetEnv.find cxGadgets "mulAccConstLow" = some d
+      ∧ d.params = ["bits", "low", "cst", "srcBase", "accBase", "addBase"]
+      ∧ d.body =
+          Circ.forRange "i" (.lit 0) (.var "low")
+            (Circ.call "ctrlAddConst"
+              [.var "bits",
+               GExpr.mod (GExpr.mul (.var "cst") (GExpr.pow (.lit 2) (.var "i")))
+                 (GExpr.pow (.lit 2) (.var "bits")),
+               GExpr.add (.var "srcBase") (.var "i"), .var "accBase", .var "addBase"]
+              (MapExpr.gen (.var "#i"))) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+/-- ⚠ THE SECOND CALL IS `mulAccConst`, NOT `mulAccConstLow` — the narrowing is ONE-SIDED. -/
+theorem mulFromLowConst_defines :
+    ∃ d : GadgetDef, GadgetEnv.find cxGadgets "mulFromLowConst" = some d
+      ∧ d.params = ["bits", "low", "cst", "cstInv", "regBase", "accBase", "addBase"]
+      ∧ d.body =
+          Circ.seq
+            (Circ.call "mulAccConstLow"
+              [.var "bits", .var "low", .var "cst", .var "regBase", .var "accBase",
+               .var "addBase"]
+              (MapExpr.gen (.var "#i")))
+            (Circ.seq
+              (Circ.call "accYSwapG"
+                [.var "bits", .var "regBase", .lit 1, .var "accBase", .lit 1]
+                (MapExpr.gen (.var "#i")))
+              (Circ.call "mulAccConst"
+                [.var "bits",
+                 GExpr.mod (GExpr.sub (GExpr.pow (.lit 2) (.var "bits")) (.var "cstInv"))
+                   (GExpr.pow (.lit 2) (.var "bits")),
+                 .var "regBase", .var "accBase", .var "addBase"]
+                (MapExpr.gen (.var "#i")))) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+/-- ⚠⚠ **THE SECOND STATEMENT IS `mulFromLowConst` NOW, AND `low` IS BOUND TO `cm`.**  Before
+`00143407` it was `mulInPlaceConst` and this pin read six arguments; the pin is what forced the
+whole of §19 to be re-measured rather than replayed. -/
 theorem cosetPrepFromZero_defines :
     ∃ d : GadgetDef, GadgetEnv.find cxGadgets "cosetPrepFromZero" = some d
       ∧ d.params = ["bits", "cm", "N", "Ninv", "kOff", "regBase", "accBase", "addBase"]
@@ -5308,8 +5364,8 @@ theorem cosetPrepFromZero_defines :
           Circ.seq
             (Circ.call "hadamards" [.var "regBase", .var "cm"] (MapExpr.gen (.var "#i")))
             (Circ.seq
-              (Circ.call "mulInPlaceConst"
-                [.var "bits", .var "N", .var "Ninv", .var "regBase", .var "accBase",
+              (Circ.call "mulFromLowConst"
+                [.var "bits", .var "cm", .var "N", .var "Ninv", .var "regBase", .var "accBase",
                  .var "addBase"] (MapExpr.gen (.var "#i")))
               (Circ.call "addConstInto"
                 [.var "bits", .var "kOff", .var "regBase", .var "addBase"]
@@ -5374,18 +5430,81 @@ theorem mulInPlace_toff (b cst cstInv : Nat) :
     (mulInPlaceCost b cst cstInv).toff = 2 * (b * (2 * b)) := by
   simp only [mulInPlaceCost, mulAcc_toff]; ring
 
+/-! #### §19b′ THE `low`-WIDE COST WITNESSES
+
+⚠ Note the `b` in `popCount _ b` does NOT narrow — only the RANGE does.  That is exactly what
+`cliffMulAccConstLow`'s `Σ i < low` says, and getting the pair the wrong way round is precisely the
+transcription error the circuit and spec halves would never catch separately. -/
+
+/-- The `low`-wide twin of `mulAccConstCost`: the SAME cell (`mulAccCell`), a SHORTER range. -/
+def mulAccConstLowCost (b cst low : Nat) : Cost :=
+  { t     := ∑ i ∈ Finset.range low, (mulAccCell b cst i).t
+  , toff  := ∑ i ∈ Finset.range low, (mulAccCell b cst i).toff
+  , cliff := ∑ i ∈ Finset.range low, (mulAccCell b cst i).cliff
+  , rot   := ∑ i ∈ Finset.range low, (mulAccCell b cst i).rot
+  , meas  := ∑ i ∈ Finset.range low, (mulAccCell b cst i).meas }
+
+theorem mulAccLow_t (b cst low : Nat) :
+    (mulAccConstLowCost b cst low).t = 7 * (low * (2 * b)) := by
+  simp only [mulAccConstLowCost, mulAccCell, ctrlAddConstCost, Finset.sum_const,
+    Finset.card_range, smul_eq_mul]
+  ring
+
+theorem mulAccLow_toff (b cst low : Nat) :
+    (mulAccConstLowCost b cst low).toff = low * (2 * b) := by
+  simp only [mulAccConstLowCost, mulAccCell, ctrlAddConstCost, Finset.sum_const,
+    Finset.card_range, smul_eq_mul]
+
+theorem mulAccLow_rot (b cst low : Nat) : (mulAccConstLowCost b cst low).rot = 0 := by
+  simp [mulAccConstLowCost, mulAccCell, ctrlAddConstCost]
+
+theorem mulAccLow_meas (b cst low : Nat) : (mulAccConstLowCost b cst low).meas = 0 := by
+  simp [mulAccConstLowCost, mulAccCell, ctrlAddConstCost]
+
+theorem mulAccLow_cliff (b cst low : Nat) :
+    (mulAccConstLowCost b cst low).cliff
+      = ∑ i ∈ Finset.range low, (2 * popCount ((cst * 2 ^ i) % 2 ^ b) b + 4 * b) := rfl
+
+/-- ⚠ THE SECOND SUMMAND IS `mulAccConstCost`, AT THE FULL WIDTH `b`.  After `accYSwapG` the source
+    register holds `cst·x mod 2^b`, which is full width; only the FIRST loop may narrow. -/
+def mulFromLowCost (b low cst cstInv : Nat) : Cost :=
+  { t     := (mulAccConstLowCost b cst low).t + (mulAccConstCost b ((2 ^ b - cstInv) % 2 ^ b)).t
+  , toff  := (mulAccConstLowCost b cst low).toff
+             + (mulAccConstCost b ((2 ^ b - cstInv) % 2 ^ b)).toff
+  , cliff := ((mulAccConstLowCost b cst low).cliff + 3 * b)
+             + (mulAccConstCost b ((2 ^ b - cstInv) % 2 ^ b)).cliff }
+
+theorem mulFromLow_t (b low cst cstInv : Nat) :
+    (mulFromLowCost b low cst cstInv).t = 7 * (low * (2 * b) + b * (2 * b)) := by
+  simp only [mulFromLowCost, mulAccLow_t, mulAcc_t]; ring
+
+theorem mulFromLow_toff (b low cst cstInv : Nat) :
+    (mulFromLowCost b low cst cstInv).toff = low * (2 * b) + b * (2 * b) := by
+  simp only [mulFromLowCost, mulAccLow_toff, mulAcc_toff]
+
+/-- ⚠⚠ **AND `low` IS REALLY BOUND.**  At `low = bits` the narrow family recovers the full one
+    EXACTLY — which is the sense in which `mulFromLowConst`'s `∀ x < 2^low` is a RE-DERIVATION of
+    `mulInPlaceConst`'s statement and not a `requires` weakened to dodge a disagreement. -/
+theorem mulFromLow_at_full_width_is_mulInPlace (b cst cstInv : Nat) :
+    mulFromLowCost b b cst cstInv = mulInPlaceCost b cst cstInv := by
+  first
+    | rfl
+    | simp [mulFromLowCost, mulInPlaceCost, mulAccConstLowCost, mulAccConstCost]
+
+/-- ⚠ `cosetPrepFromZero` now runs `mulFromLowConst` at `low = cm`, so `cm` enters the Toffoli
+    column as well as the Clifford one.  Before `00143407` it read `2·(b·2b) + 2b`. -/
 def cosetPrepCost (b cm nn ninv k : Nat) : Cost :=
-  { t     := (mulInPlaceCost b nn ninv).t + (ctrlAddConstCost b k).t
-  , toff  := (mulInPlaceCost b nn ninv).toff + (ctrlAddConstCost b k).toff
-  , cliff := (cm + (mulInPlaceCost b nn ninv).cliff) + (ctrlAddConstCost b k).cliff }
+  { t     := (mulFromLowCost b cm nn ninv).t + (ctrlAddConstCost b k).t
+  , toff  := (mulFromLowCost b cm nn ninv).toff + (ctrlAddConstCost b k).toff
+  , cliff := (cm + (mulFromLowCost b cm nn ninv).cliff) + (ctrlAddConstCost b k).cliff }
 
 theorem cosetPrep_t (b cm nn ninv k : Nat) :
-    (cosetPrepCost b cm nn ninv k).t = 7 * (2 * (b * (2 * b)) + 2 * b) := by
-  simp only [cosetPrepCost, mulInPlace_t, ctrlAddConstCost]; ring
+    (cosetPrepCost b cm nn ninv k).t = 7 * ((cm * (2 * b) + b * (2 * b)) + 2 * b) := by
+  simp only [cosetPrepCost, mulFromLow_t, ctrlAddConstCost]; ring
 
 theorem cosetPrep_toff (b cm nn ninv k : Nat) :
-    (cosetPrepCost b cm nn ninv k).toff = 2 * (b * (2 * b)) + 2 * b := by
-  simp only [cosetPrepCost, mulInPlace_toff, ctrlAddConstCost]
+    (cosetPrepCost b cm nn ninv k).toff = (cm * (2 * b) + b * (2 * b)) + 2 * b := by
+  simp only [cosetPrepCost, mulFromLow_toff, ctrlAddConstCost]
 
 /-! ### §19c THE PRICING LEMMAS -/
 
@@ -5631,6 +5750,109 @@ theorem mulInPlaceConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     FormalRV.QParamSpec.Grover.cost_add_eq, Cost.mk.injEq]
   and_intros <;> first | trivial | omega
 
+/-! #### §19c′ THE `low`-WIDE PRICING LEMMAS — **NO NEW RULE**
+
+The bound expression is `low` rather than `bits`; the CELL is the same `ctrlAddConst` at the same
+moving constant, which is why the two families share `mulAccCell`.  The fuel is `f + 14` / `f + 17`,
+identical to the full-width pair, because the descent has the same depth. -/
+
+theorem mulAccConstLow_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    (bitsE lowE cstE srcE accE addE : GExpr) (m : MapExpr) (hm : m.isId = true) (bv lv cv : Nat)
+    (hbE : bitsE.eval eenv aenv = bv) (hlE : lowE.eval eenv aenv = lv)
+    (hcE : cstE.eval eenv aenv = cv) :
+    (elabAt cxGadgets aenv (f + 14) eenv
+        (Circ.call "mulAccConstLow" [bitsE, lowE, cstE, srcE, accE, addE] m)).costN? 0 lenv aenv
+      = some (mulAccConstLowCost bv cv lv) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := mulAccConstLow_defines
+  have hsub : d.body.substE (d.params.zip
+      ([bitsE, lowE, cstE, srcE, accE, addE].map (fun e => GExpr.lit (e.eval eenv aenv))))
+      = Circ.forRange "i" (.lit 0) (.lit (lowE.eval eenv aenv))
+          (Circ.call "ctrlAddConst"
+            [.lit (bitsE.eval eenv aenv),
+             GExpr.mod (GExpr.mul (.lit (cstE.eval eenv aenv))
+                 (GExpr.pow (.lit 2) (.var "i")))
+               (GExpr.pow (.lit 2) (.lit (bitsE.eval eenv aenv))),
+             GExpr.add (.lit (srcE.eval eenv aenv)) (.var "i"),
+             .lit (accE.eval eenv aenv), .lit (addE.eval eenv aenv)]
+            (MapExpr.gen (.var "#i"))) := by
+    rw [hparams, hbody]; rfl
+  have hcell : ∀ k : Nat,
+      (elabAt cxGadgets aenv (f + 12) (("i", (GExpr.lit 0).eval eenv aenv + k) :: eenv)
+        (Circ.call "ctrlAddConst"
+          [.lit (bitsE.eval eenv aenv),
+           GExpr.mod (GExpr.mul (.lit (cstE.eval eenv aenv)) (GExpr.pow (.lit 2) (.var "i")))
+             (GExpr.pow (.lit 2) (.lit (bitsE.eval eenv aenv))),
+           GExpr.add (.lit (srcE.eval eenv aenv)) (.var "i"),
+           .lit (accE.eval eenv aenv), .lit (addE.eval eenv aenv)]
+          (MapExpr.gen (.var "#i")))).costN? 0 lenv aenv
+        = some (mulAccCell bv cv k) := by
+    intro k
+    exact ctrlAddConst_elab_cost (aenv := aenv) _ lenv f _ _ _ _ _
+      (MapExpr.gen (.var "#i")) rfl bv ((cv * 2 ^ k) % 2 ^ bv)
+      (by simpa using hbE) (by simp [GExpr.eval, hbE, hcE])
+  have hloop := FormalRV.QParamSpec.Grover.cost_call_forRange_sum
+    (genv := cxGadgets) (aenv := aenv) eenv lenv (f + 12) hfind
+    [bitsE, lowE, cstE, srcE, accE, addE] hm rfl hsub (mulAccCell bv cv) hcell
+  rw [show ((GExpr.lit (lowE.eval eenv aenv)).eval eenv aenv
+              - (GExpr.lit 0).eval eenv aenv) = lv from by simpa using hlE] at hloop
+  show (elabAt cxGadgets aenv (f + 12 + 2) eenv
+    (Circ.call "mulAccConstLow" [bitsE, lowE, cstE, srcE, accE, addE] m)).costN? 0 lenv aenv = _
+  rw [hloop]
+  rfl
+
+set_option maxHeartbeats 1000000 in
+theorem mulFromLowConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    (bitsE lowE cstE cstInvE regE accE addE : GExpr) (m : MapExpr) (hm : m.isId = true)
+    (bv lv cv civ : Nat)
+    (hbE : bitsE.eval eenv aenv = bv) (hlE : lowE.eval eenv aenv = lv)
+    (hcE : cstE.eval eenv aenv = cv) (hiE : cstInvE.eval eenv aenv = civ) :
+    (elabAt cxGadgets aenv (f + 17) eenv
+        (Circ.call "mulFromLowConst" [bitsE, lowE, cstE, cstInvE, regE, accE, addE] m)).costN?
+          0 lenv aenv
+      = some (mulFromLowCost bv lv cv civ) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := mulFromLowConst_defines
+  have hsub : d.body.substE (d.params.zip
+      ([bitsE, lowE, cstE, cstInvE, regE, accE, addE].map
+        (fun e => GExpr.lit (e.eval eenv aenv))))
+      = Circ.seq
+          (Circ.call "mulAccConstLow"
+            [.lit (bitsE.eval eenv aenv), .lit (lowE.eval eenv aenv),
+             .lit (cstE.eval eenv aenv), .lit (regE.eval eenv aenv),
+             .lit (accE.eval eenv aenv), .lit (addE.eval eenv aenv)]
+            (MapExpr.gen (.var "#i")))
+          (Circ.seq
+            (Circ.call "accYSwapG"
+              [.lit (bitsE.eval eenv aenv), .lit (regE.eval eenv aenv), .lit 1,
+               .lit (accE.eval eenv aenv), .lit 1] (MapExpr.gen (.var "#i")))
+            (Circ.call "mulAccConst"
+              [.lit (bitsE.eval eenv aenv),
+               GExpr.mod (GExpr.sub (GExpr.pow (.lit 2) (.lit (bitsE.eval eenv aenv)))
+                   (.lit (cstInvE.eval eenv aenv)))
+                 (GExpr.pow (.lit 2) (.lit (bitsE.eval eenv aenv))),
+               .lit (regE.eval eenv aenv), .lit (accE.eval eenv aenv),
+               .lit (addE.eval eenv aenv)] (MapExpr.gen (.var "#i")))) := by
+    rw [hparams, hbody]; rfl
+  show (elabAt cxGadgets aenv (f + 16 + 1) eenv
+    (Circ.call "mulFromLowConst" [bitsE, lowE, cstE, cstInvE, regE, accE, addE] m)).costN?
+      0 lenv aenv = _
+  rw [FormalRV.QParam.elab_call_idM cxGadgets aenv (f + 16) eenv hfind
+        [bitsE, lowE, cstE, cstInvE, regE, accE, addE] hm, hsub,
+      show f + 16 = f + 15 + 1 from rfl, FormalRV.QParam.elab_seq,
+      show f + 15 = f + 14 + 1 from rfl, FormalRV.QParam.elab_seq]
+  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq
+    (mulAccConstLow_elab_cost (aenv := aenv) eenv lenv (f + 1) _ _ _ _ _ _
+      (MapExpr.gen (.var "#i")) rfl bv lv cv
+      (by simpa using hbE) (by simpa using hlE) (by simpa using hcE))
+    (FormalRV.QParamSpec.Grover.cost_seq
+      (accYSwapG_elab_cost (aenv := aenv) eenv lenv (f + 8) _ _ _ _ _
+        (MapExpr.gen (.var "#i")) rfl bv (by simpa using hbE))
+      (mulAccConst_elab_cost (aenv := aenv) eenv lenv f _ _ _ _ _
+        (MapExpr.gen (.var "#i")) rfl bv ((2 ^ bv - civ) % 2 ^ bv)
+        (by simpa using hbE) (by simp [GExpr.eval, hbE, hiE])))) ?_
+  simp only [Option.some_inj, mulFromLowCost, accSwapCost, mulAccLow_rot, mulAccLow_meas,
+    mulAcc_rot, mulAcc_meas, FormalRV.QParamSpec.Grover.cost_add_eq, Cost.mk.injEq]
+  and_intros <;> first | trivial | omega
+
 set_option maxHeartbeats 1000000 in
 theorem cosetPrepFromZero_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (bitsE cmE nnE ninvE kE regE accE addE : GExpr) (m : MapExpr) (hm : m.isId = true)
@@ -5651,8 +5873,9 @@ theorem cosetPrepFromZero_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Na
             [.lit (regE.eval eenv aenv), .lit (cmE.eval eenv aenv)]
             (MapExpr.gen (.var "#i")))
           (Circ.seq
-            (Circ.call "mulInPlaceConst"
-              [.lit (bitsE.eval eenv aenv), .lit (nnE.eval eenv aenv),
+            (Circ.call "mulFromLowConst"
+              [.lit (bitsE.eval eenv aenv), .lit (cmE.eval eenv aenv),
+               .lit (nnE.eval eenv aenv),
                .lit (ninvE.eval eenv aenv), .lit (regE.eval eenv aenv),
                .lit (accE.eval eenv aenv), .lit (addE.eval eenv aenv)]
               (MapExpr.gen (.var "#i")))
@@ -5672,12 +5895,12 @@ theorem cosetPrepFromZero_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Na
     (hadamards_elab_cost (aenv := aenv) eenv lenv (f + 15) _ _
       (MapExpr.gen (.var "#i")) rfl cmv (by simpa using hcmE))
     (FormalRV.QParamSpec.Grover.cost_seq
-      (mulInPlaceConst_elab_cost (aenv := aenv) eenv lenv f _ _ _ _ _ _
-        (MapExpr.gen (.var "#i")) rfl bv nv niv
-        (by simpa using hbE) (by simpa using hnE) (by simpa using hiE))
+      (mulFromLowConst_elab_cost (aenv := aenv) eenv lenv f _ _ _ _ _ _ _
+        (MapExpr.gen (.var "#i")) rfl bv cmv nv niv
+        (by simpa using hbE) (by simpa using hcmE) (by simpa using hnE) (by simpa using hiE))
       (addConstInto_elab_cost (aenv := aenv) eenv lenv (f + 5) _ _ _ _
         (MapExpr.gen (.var "#i")) rfl bv kv (by simpa using hbE) (by simpa using hkE)))) ?_
-  simp only [Option.some_inj, cosetPrepCost, hadamardsCost, mulInPlaceCost, ctrlAddConstCost,
+  simp only [Option.some_inj, cosetPrepCost, hadamardsCost, mulFromLowCost, ctrlAddConstCost,
     FormalRV.QParamSpec.Grover.cost_add_eq, Cost.mk.injEq]
   and_intros <;> first | trivial | omega
 
@@ -5693,10 +5916,29 @@ theorem toffMulInPlace_lookup :
       = some ("toffMulInPlace", ⟨["b"], [],
           SExpr.mul (.lit 2) (.app "toffMulAccConst" [.var "b"])⟩) := rfl
 
+/-- ★ THE `low`-WIDE `define`s.  ⚠ `toffMulAccConstLow` multiplies `toffRelocAdder(b)` by `low`, NOT
+by `b`: the loop narrows, the ADDER does not. -/
+theorem toffMulAccConstLow_lookup :
+    cxDefs.find? (fun p => p.1 == "toffMulAccConstLow")
+      = some ("toffMulAccConstLow", ⟨["b", "low"], [],
+          SExpr.mul (.var "low") (.app "toffRelocAdder" [.var "b"])⟩) := rfl
+
+/-- ⚠⚠ THE SECOND SUMMAND IS `toffMulAccConst(b)` — full width.  A `define` that narrowed both
+would be a different line, and this `rfl` is where the artifact says which one it is. -/
+theorem toffMulFromLow_lookup :
+    cxDefs.find? (fun p => p.1 == "toffMulFromLow")
+      = some ("toffMulFromLow", ⟨["b", "low"], [],
+          SExpr.add (.app "toffMulAccConstLow" [.var "b", .var "low"])
+                    (.app "toffMulAccConst" [.var "b"])⟩) := rfl
+
+/-- ⚠⚠ **TWO PARAMETERS NOW.**  `00143407` turned `toffCosetPrep(b) = 4b² + 2b` into
+`toffCosetPrep(b, cmm) = 2·b·(cmm + b + 1)`; this pin is the one that failed and forced §19 to be
+re-measured.  Measured on the CIRCUIT at `(bits, cm) = (3,2)/(4,2)/(5,2)/(6,3)`:
+`42→36`, `72→56`, `110→80`, `156→120`. -/
 theorem toffCosetPrep_lookup :
     cxDefs.find? (fun p => p.1 == "toffCosetPrep")
-      = some ("toffCosetPrep", ⟨["b"], [],
-          SExpr.add (.app "toffMulInPlace" [.var "b"])
+      = some ("toffCosetPrep", ⟨["b", "cmm"], [],
+          SExpr.add (.app "toffMulFromLow" [.var "b", .var "cmm"])
                     (.app "toffRelocAdder" [.var "b"])⟩) := rfl
 
 theorem cliffCtrlAddConst_lookup :
@@ -5731,12 +5973,36 @@ theorem cliffMulInPlace_lookup :
                SExpr.mod (.sub (.pow (.lit 2) (.var "b")) (.var "cstInv"))
                  (.pow (.lit 2) (.var "b"))])⟩) := rfl
 
+/-- ⚠ The `Σ`'s bound is `low` and the popcount's WIDTH is still `b`. -/
+theorem cliffMulAccConstLow_lookup :
+    cxDefs.find? (fun p => p.1 == "cliffMulAccConstLow")
+      = some ("cliffMulAccConstLow", ⟨["b", "cst", "low"], [],
+          SExpr.sum "i" (.var "low")
+            (.app "cliffCtrlAddConst"
+              [.var "b",
+               SExpr.mod (.mul (.var "cst") (.pow (.lit 2) (.var "i")))
+                 (.pow (.lit 2) (.var "b"))])⟩) := rfl
+
+/-- ⚠⚠ …and the Clifford arm narrows on the SAME loop and only that one: the `3*b` swap cascade and
+the second `cliffMulAccConst(b, …)` are unchanged. -/
+theorem cliffMulFromLow_lookup :
+    cxDefs.find? (fun p => p.1 == "cliffMulFromLow")
+      = some ("cliffMulFromLow", ⟨["b", "cst", "cstInv", "low"], [],
+          SExpr.add
+            (SExpr.add (.app "cliffMulAccConstLow" [.var "b", .var "cst", .var "low"])
+                       (.mul (.lit 3) (.var "b")))
+            (.app "cliffMulAccConst"
+              [.var "b",
+               SExpr.mod (.sub (.pow (.lit 2) (.var "b")) (.var "cstInv"))
+                 (.pow (.lit 2) (.var "b"))])⟩) := rfl
+
+/-- ⚠⚠ THE MIDDLE TERM IS `cliffMulFromLow`, AND ITS `low` ARGUMENT IS `cmm`. -/
 theorem cliffCosetPrep_lookup :
     cxDefs.find? (fun p => p.1 == "cliffCosetPrep")
       = some ("cliffCosetPrep", ⟨["b", "cmm", "nn", "ninv", "k"], [],
           SExpr.add
             (SExpr.add (.var "cmm")
-              (.app "cliffMulInPlace" [.var "b", .var "nn", .var "ninv"]))
+              (.app "cliffMulFromLow" [.var "b", .var "nn", .var "ninv", .var "cmm"]))
             (.app "cliffAddConstInto" [.var "b", .var "k"])⟩) := rfl
 
 /-- The `.app` arm at a FIVE-parameter `define`. -/
@@ -5800,16 +6066,55 @@ theorem toffMulInPlace_value_at (F : Nat) (c : Ctx) (A : SExpr) (bv : Nat)
     (evalF_lit_any cxDefs (F + 2) c1 2)
     (toffMulAccConst_value_at F c1 (.var "b") bv (by rw [evalF_var_any]; exact l1))
 
-theorem toffCosetPrep_value_at (F : Nat) (c : Ctx) (A : SExpr) (bv : Nat)
-    (hA : SExpr.evalF cxDefs (F + 3) c A = ((bv : ℕ) : ℂ)) :
-    SExpr.evalF cxDefs (F + 4) c (SExpr.app "toffCosetPrep" [A])
-      = ((2 * (bv * (2 * bv)) + 2 * bv : ℕ) : ℂ) := by
-  rw [show F + 4 = (F + 3) + 1 from rfl,
-      evalF_app1_unfold "toffCosetPrep" "b" _ toffCosetPrep_lookup (F + 3) c A, hA]
-  set c1 : Ctx := { c with vars := ("b", ((bv : ℕ) : ℂ)) :: c.vars } with hc1
+theorem toffMulAccConstLow_value_at (F : Nat) (c : Ctx) (A L : SExpr) (bv lv : Nat)
+    (hA : SExpr.evalF cxDefs (F + 1) c A = ((bv : ℕ) : ℂ))
+    (hL : SExpr.evalF cxDefs (F + 1) c L = ((lv : ℕ) : ℂ)) :
+    SExpr.evalF cxDefs (F + 2) c (SExpr.app "toffMulAccConstLow" [A, L])
+      = ((lv * (2 * bv) : ℕ) : ℂ) := by
+  rw [show F + 2 = (F + 1) + 1 from rfl,
+      evalF_app2_unfold "toffMulAccConstLow" "b" "low" _ toffMulAccConstLow_lookup (F + 1) c A L,
+      hA, hL]
+  set c1 : Ctx :=
+    { c with vars := ("b", ((bv : ℕ) : ℂ)) :: ("low", ((lv : ℕ) : ℂ)) :: c.vars } with hc1
   have l1 : c1.lookupVar "b" = ((bv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
-  exact evalF_add_nat cxDefs (F + 3) c1 _ _ (2 * (bv * (2 * bv))) (2 * bv)
-    (toffMulInPlace_value_at F c1 (.var "b") bv (by rw [evalF_var_any]; exact l1))
+  have l2 : c1.lookupVar "low" = ((lv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  exact evalF_mul_nat cxDefs (F + 1) c1 _ _ lv (2 * bv)
+    (by rw [evalF_var_any]; exact l2)
+    (relocLike_value_at "toffRelocAdder" 2 F c1 (.var "b") bv toffRelocAdder_lookup
+      (by rw [evalF_var_any]; exact l1))
+
+theorem toffMulFromLow_value_at (F : Nat) (c : Ctx) (A L : SExpr) (bv lv : Nat)
+    (hA : SExpr.evalF cxDefs (F + 2) c A = ((bv : ℕ) : ℂ))
+    (hL : SExpr.evalF cxDefs (F + 2) c L = ((lv : ℕ) : ℂ)) :
+    SExpr.evalF cxDefs (F + 3) c (SExpr.app "toffMulFromLow" [A, L])
+      = ((lv * (2 * bv) + bv * (2 * bv) : ℕ) : ℂ) := by
+  rw [show F + 3 = (F + 2) + 1 from rfl,
+      evalF_app2_unfold "toffMulFromLow" "b" "low" _ toffMulFromLow_lookup (F + 2) c A L, hA, hL]
+  set c1 : Ctx :=
+    { c with vars := ("b", ((bv : ℕ) : ℂ)) :: ("low", ((lv : ℕ) : ℂ)) :: c.vars } with hc1
+  have l1 : c1.lookupVar "b" = ((bv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have l2 : c1.lookupVar "low" = ((lv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  exact evalF_add_nat cxDefs (F + 2) c1 _ _ (lv * (2 * bv)) (bv * (2 * bv))
+    (toffMulAccConstLow_value_at F c1 (.var "b") (.var "low") bv lv
+      (by rw [evalF_var_any]; exact l1) (by rw [evalF_var_any]; exact l2))
+    (toffMulAccConst_value_at F c1 (.var "b") bv (by rw [evalF_var_any]; exact l1))
+
+/-- ⚠ **TWO ARGUMENTS NOW**, and `cmm` is load-bearing: a caller that left it off would be reading
+`toffCosetPrep(b, 0)` — `specFreeName` vacuity, a smaller and FALSE number. -/
+theorem toffCosetPrep_value_at (F : Nat) (c : Ctx) (A Cm : SExpr) (bv cmv : Nat)
+    (hA : SExpr.evalF cxDefs (F + 3) c A = ((bv : ℕ) : ℂ))
+    (hCm : SExpr.evalF cxDefs (F + 3) c Cm = ((cmv : ℕ) : ℂ)) :
+    SExpr.evalF cxDefs (F + 4) c (SExpr.app "toffCosetPrep" [A, Cm])
+      = (((cmv * (2 * bv) + bv * (2 * bv)) + 2 * bv : ℕ) : ℂ) := by
+  rw [show F + 4 = (F + 3) + 1 from rfl,
+      evalF_app2_unfold "toffCosetPrep" "b" "cmm" _ toffCosetPrep_lookup (F + 3) c A Cm, hA, hCm]
+  set c1 : Ctx :=
+    { c with vars := ("b", ((bv : ℕ) : ℂ)) :: ("cmm", ((cmv : ℕ) : ℂ)) :: c.vars } with hc1
+  have l1 : c1.lookupVar "b" = ((bv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have l2 : c1.lookupVar "cmm" = ((cmv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  exact evalF_add_nat cxDefs (F + 3) c1 _ _ (cmv * (2 * bv) + bv * (2 * bv)) (2 * bv)
+    (toffMulFromLow_value_at F c1 (.var "b") (.var "cmm") bv cmv
+      (by rw [evalF_var_any]; exact l1) (by rw [evalF_var_any]; exact l2))
     (relocLike_value_at "toffRelocAdder" 2 (F + 2) c1 (.var "b") bv toffRelocAdder_lookup
       (by rw [evalF_var_any]; exact l1))
 
@@ -5916,6 +6221,93 @@ theorem cliffMulInPlace_value_at (F : Nat) (c : Ctx) (A B C : SExpr) (bv cv civ 
         (by rw [evalF_var_any]; exact l3)
     · exact evalF_pow_two_var cxDefs (F + 3) c1 "b" bv l1
 
+/-- ★★★★★ **THE NARROWED `Σ` OVER A MOVING CONSTANT** — the spec-side twin of
+    `mulAccConstLow_elab_cost`.  ⚠ The `Σ`'s bound is `low` and the popcount's WIDTH is still `bv`;
+    getting that pair the wrong way round is exactly the transcription error the two halves would
+    never catch separately. -/
+theorem cliffMulAccConstLow_value_at (F : Nat) (c : Ctx) (A B L : SExpr) (bv cv lv : Nat)
+    (hA : SExpr.evalF cxDefs (F + 3) c A = ((bv : ℕ) : ℂ))
+    (hB : SExpr.evalF cxDefs (F + 3) c B = ((cv : ℕ) : ℂ))
+    (hL : SExpr.evalF cxDefs (F + 3) c L = ((lv : ℕ) : ℂ)) :
+    SExpr.evalF cxDefs (F + 4) c (SExpr.app "cliffMulAccConstLow" [A, B, L])
+      = ((∑ i ∈ Finset.range lv, (2 * popCount ((cv * 2 ^ i) % 2 ^ bv) bv + 4 * bv) : ℕ) : ℂ) := by
+  rw [show F + 4 = (F + 3) + 1 from rfl,
+      evalF_app3_unfold "cliffMulAccConstLow" "b" "cst" "low" _ cliffMulAccConstLow_lookup
+        (F + 3) c A B L, hA, hB, hL]
+  set c1 : Ctx :=
+    { c with vars := ("b", ((bv : ℕ) : ℂ)) :: ("cst", ((cv : ℕ) : ℂ))
+                      :: ("low", ((lv : ℕ) : ℂ)) :: c.vars } with hc1
+  have l1 : c1.lookupVar "b" = ((bv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have l2 : c1.lookupVar "cst" = ((cv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have l3 : c1.lookupVar "low" = ((lv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have hshadow : ∀ (s : String) (z : ℂ), ¬ s = "i" → c1.lookupVar s = z →
+      ∀ j : Nat, (c1.withVar "i" ((j : ℕ) : ℂ)).lookupVar s = z := by
+    intro s z hs hz j
+    have hne : ("i" == s) = false := by
+      rw [beq_eq_false_iff_ne]; exact fun h => hs h.symm
+    simp only [Ctx.withVar, Ctx.lookupVar, List.find?_cons, hne]
+    exact hz
+  rw [evalF_sum_nat cxDefs (F + 3) c1 "i" (.var "low")
+      (SExpr.app "cliffCtrlAddConst"
+        [.var "b", SExpr.mod (.mul (.var "cst") (.pow (.lit 2) (.var "i")))
+          (.pow (.lit 2) (.var "b"))])
+      lv (fun j => 2 * popCount ((cv * 2 ^ j) % 2 ^ bv) bv + 4 * bv)
+      (by rw [evalF_var_any, l3]; simp [toN, toI_natCast])
+      (fun j _ => by
+        refine cliffAddLike_value_at "cliffCtrlAddConst" F (c1.withVar "i" ((j : ℕ) : ℂ))
+          (.var "b") _ bv ((cv * 2 ^ j) % 2 ^ bv) cliffCtrlAddConst_lookup
+          (by rw [evalF_var_any]; exact hshadow "b" _ (by decide) l1 j) ?_
+        refine evalF_mod_nat cxDefs (F + 2) _ _ _ (cv * 2 ^ j) (2 ^ bv) (by positivity) ?_ ?_
+        · exact evalF_mul_nat cxDefs (F + 2) _ _ _ cv (2 ^ j)
+            (by rw [evalF_var_any]; exact hshadow "cst" _ (by decide) l2 j)
+            (evalF_pow_two_var cxDefs (F + 2) _ "i" j
+              (by simp [Ctx.withVar, Ctx.lookupVar]))
+        · exact evalF_pow_two_var cxDefs (F + 2) _ "b" bv (hshadow "b" _ (by decide) l1 j)),
+      list_map_sum_eq_finset_sum]
+
+/-- ⚠ `hle : cstInv ≤ 2^b` IS THE BLOCK'S OWN `requires cstInv < 2^bits`, for the reason
+    `cliffMulInPlace_value_at` records: `SExpr.evalF` subtracts in ℂ, the circuit in ℕ (truncating).
+    ⚠⚠ The SECOND summand is `cliffMulAccConst` at the FULL width `bv` — the narrowing is
+    one-sided on this rail too. -/
+theorem cliffMulFromLow_value_at (F : Nat) (c : Ctx) (A B C L : SExpr) (bv cv civ lv : Nat)
+    (hA : SExpr.evalF cxDefs (F + 4) c A = ((bv : ℕ) : ℂ))
+    (hB : SExpr.evalF cxDefs (F + 4) c B = ((cv : ℕ) : ℂ))
+    (hC : SExpr.evalF cxDefs (F + 4) c C = ((civ : ℕ) : ℂ))
+    (hL : SExpr.evalF cxDefs (F + 4) c L = ((lv : ℕ) : ℂ))
+    (hle : civ ≤ 2 ^ bv) :
+    SExpr.evalF cxDefs (F + 5) c (SExpr.app "cliffMulFromLow" [A, B, C, L])
+      = ((((mulAccConstLowCost bv cv lv).cliff + 3 * bv)
+          + (mulAccConstCost bv ((2 ^ bv - civ) % 2 ^ bv)).cliff : ℕ) : ℂ) := by
+  rw [show F + 5 = (F + 4) + 1 from rfl,
+      evalF_app4_unfold "cliffMulFromLow" "b" "cst" "cstInv" "low" _ cliffMulFromLow_lookup
+        (F + 4) c A B C L, hA, hB, hC, hL]
+  set c1 : Ctx :=
+    { c with vars := ("b", ((bv : ℕ) : ℂ)) :: ("cst", ((cv : ℕ) : ℂ))
+                      :: ("cstInv", ((civ : ℕ) : ℂ)) :: ("low", ((lv : ℕ) : ℂ))
+                      :: c.vars } with hc1
+  have l1 : c1.lookupVar "b" = ((bv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have l2 : c1.lookupVar "cst" = ((cv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have l3 : c1.lookupVar "cstInv" = ((civ : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have l4 : c1.lookupVar "low" = ((lv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  simp only [mulAccLow_cliff, mulAcc_cliff]
+  refine evalF_add_nat cxDefs (F + 4) c1 _ _
+    ((∑ i ∈ Finset.range lv, (2 * popCount ((cv * 2 ^ i) % 2 ^ bv) bv + 4 * bv)) + 3 * bv)
+    (∑ i ∈ Finset.range bv,
+      (2 * popCount ((((2 ^ bv - civ) % 2 ^ bv) * 2 ^ i) % 2 ^ bv) bv + 4 * bv)) ?_ ?_
+  · refine evalF_add_nat cxDefs (F + 4) c1 _ _ _ (3 * bv)
+      (cliffMulAccConstLow_value_at F c1 (.var "b") (.var "cst") (.var "low") bv cv lv
+        (by rw [evalF_var_any]; exact l1) (by rw [evalF_var_any]; exact l2)
+        (by rw [evalF_var_any]; exact l4)) ?_
+    exact evalF_mul_nat cxDefs (F + 4) c1 _ _ 3 bv (evalF_lit_any cxDefs (F + 4) c1 3)
+      (by rw [evalF_var_any]; exact l1)
+  · refine cliffMulAccConst_value_at F c1 (.var "b") _ bv ((2 ^ bv - civ) % 2 ^ bv)
+      (by rw [evalF_var_any]; exact l1) ?_
+    refine evalF_mod_nat cxDefs (F + 3) c1 _ _ (2 ^ bv - civ) (2 ^ bv) (by positivity) ?_ ?_
+    · exact evalF_sub_nat cxDefs (F + 3) c1 _ _ (2 ^ bv) civ hle
+        (evalF_pow_two_var cxDefs (F + 3) c1 "b" bv l1)
+        (by rw [evalF_var_any]; exact l3)
+    · exact evalF_pow_two_var cxDefs (F + 3) c1 "b" bv l1
+
 theorem cliffCosetPrep_value_at (F : Nat) (c : Ctx) (A B C D E : SExpr)
     (bv cmv nv niv kv : Nat)
     (hA : SExpr.evalF cxDefs (F + 5) c A = ((bv : ℕ) : ℂ))
@@ -5925,7 +6317,8 @@ theorem cliffCosetPrep_value_at (F : Nat) (c : Ctx) (A B C D E : SExpr)
     (hE : SExpr.evalF cxDefs (F + 5) c E = ((kv : ℕ) : ℂ))
     (hle : niv ≤ 2 ^ bv) :
     SExpr.evalF cxDefs (F + 6) c (SExpr.app "cliffCosetPrep" [A, B, C, D, E])
-      = (((cmv + (mulInPlaceCost bv nv niv).cliff) + (2 * popCount kv bv + 4 * bv) : ℕ) : ℂ) := by
+      = (((cmv + (mulFromLowCost bv cmv nv niv).cliff)
+          + (2 * popCount kv bv + 4 * bv) : ℕ) : ℂ) := by
   rw [show F + 6 = (F + 5) + 1 from rfl,
       evalF_app5_unfold "cliffCosetPrep" "b" "cmm" "nn" "ninv" "k" _ cliffCosetPrep_lookup
         (F + 5) c A B C D E, hA, hB, hC, hD, hE]
@@ -5938,12 +6331,13 @@ theorem cliffCosetPrep_value_at (F : Nat) (c : Ctx) (A B C D E : SExpr)
   have l4 : c1.lookupVar "ninv" = ((niv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
   have l5 : c1.lookupVar "k" = ((kv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
   refine evalF_add_nat cxDefs (F + 5) c1 _ _
-    (cmv + (mulInPlaceCost bv nv niv).cliff) (2 * popCount kv bv + 4 * bv) ?_ ?_
-  · refine evalF_add_nat cxDefs (F + 5) c1 _ _ cmv ((mulInPlaceCost bv nv niv).cliff)
+    (cmv + (mulFromLowCost bv cmv nv niv).cliff) (2 * popCount kv bv + 4 * bv) ?_ ?_
+  · refine evalF_add_nat cxDefs (F + 5) c1 _ _ cmv ((mulFromLowCost bv cmv nv niv).cliff)
       (by rw [evalF_var_any]; exact l2) ?_
-    exact cliffMulInPlace_value_at F c1 (.var "b") (.var "nn") (.var "ninv") bv nv niv
+    exact cliffMulFromLow_value_at F c1 (.var "b") (.var "nn") (.var "ninv") (.var "cmm")
+      bv nv niv cmv
       (by rw [evalF_var_any]; exact l1) (by rw [evalF_var_any]; exact l3)
-      (by rw [evalF_var_any]; exact l4) hle
+      (by rw [evalF_var_any]; exact l4) (by rw [evalF_var_any]; exact l2) hle
   · exact cliffAddLike_value_at "cliffAddConstInto" (F + 2) c1 (.var "b") (.var "k") bv kv
       cliffAddConstInto_lookup (by rw [evalF_var_any]; exact l1)
       (by rw [evalF_var_any]; exact l5)
@@ -5969,6 +6363,35 @@ theorem look_cstM (dim b cst cstInv : Nat) :
 theorem look_cstInvM (dim b cst cstInv : Nat) :
     (cxCtxM dim b cst cstInv).lookupVar "cstInv" = ((cstInv : ℕ) : ℂ) := by
   simp [Ctx.lookupVar, cxCtxM_vars]
+
+/-- ⚠⚠ **`low` IS ONE OF THE FOUR NAMES `mulFromLowConst`'s `resource` LINE READS.**  Re-using
+`cxCtxM` would have evaluated `low` to `0` (`specFreeName` vacuity) and proved a column about an
+EMPTY first loop — a smaller, FALSE number that no build would have flagged.
+`mulFromLowConst_refutes_the_full_width_clifford` is the negative control that `low` is not
+decorative. -/
+noncomputable def cxCtxML (dim b low cst cstInv : Nat) : Ctx :=
+  ctxOf cxTopReq dim [("bits", b), ("low", low), ("cst", cst), ("cstInv", cstInv)]
+
+theorem cxCtxML_vars (dim b low cst cstInv : Nat) :
+    (cxCtxML dim b low cst cstInv).vars =
+      [ ("dim", ((dim : ℕ) : ℂ)), ("bits", ((b : ℕ) : ℂ)), ("low", ((low : ℕ) : ℂ))
+      , ("cst", ((cst : ℕ) : ℂ)), ("cstInv", ((cstInv : ℕ) : ℂ)) ] := rfl
+
+theorem look_bitsML (dim b low cst cstInv : Nat) :
+    (cxCtxML dim b low cst cstInv).lookupVar "bits" = ((b : ℕ) : ℂ) := by
+  simp [Ctx.lookupVar, cxCtxML_vars]
+
+theorem look_lowML (dim b low cst cstInv : Nat) :
+    (cxCtxML dim b low cst cstInv).lookupVar "low" = ((low : ℕ) : ℂ) := by
+  simp [Ctx.lookupVar, cxCtxML_vars]
+
+theorem look_cstML (dim b low cst cstInv : Nat) :
+    (cxCtxML dim b low cst cstInv).lookupVar "cst" = ((cst : ℕ) : ℂ) := by
+  simp [Ctx.lookupVar, cxCtxML_vars]
+
+theorem look_cstInvML (dim b low cst cstInv : Nat) :
+    (cxCtxML dim b low cst cstInv).lookupVar "cstInv" = ((cstInv : ℕ) : ℂ) := by
+  simp [Ctx.lookupVar, cxCtxML_vars]
 
 noncomputable def cxCtxCP (dim b cm nn ninv k : Nat) : Ctx :=
   ctxOf cxTopReq dim [("bits", b), ("cm", cm), ("N", nn), ("Ninv", ninv), ("kOff", k)]
@@ -6009,14 +6432,33 @@ theorem mulInPlaceConst_resource_is_the_parse :
           (.app "cliffMulInPlace" [.var "bits", .var "cst", .var "cstInv"]))
       , (ResKey.qubits, .add (.mul (.lit 3) (.var "bits")) (.lit 1)) ] := rfl
 
+/-! ⚠ The obligation is read off disk by `qparmspec_def`, exactly as `ProgramProof.lean` does for
+the other 32.  `mulFromLowConst` is the 33rd `spec` in the artifact and had no binding until now. -/
+qparmspec_def cxMulFromLowReq from "FormalRV/Audit/CainXu2026/80_CainXu2026.prog"
+  for "mulFromLowConst"
+
+/-- ⚠ SEVEN keys, and FOUR of them mention `low`. -/
+theorem mulFromLowConst_resource_is_the_parse :
+    cxMulFromLowReq.resource =
+      [ (ResKey.toffoli, .app "toffMulFromLow" [.var "bits", .var "low"])
+      , (ResKey.t, .mul (.lit 7) (.app "toffMulFromLow" [.var "bits", .var "low"]))
+      , (ResKey.clifford,
+         .app "cliffMulFromLow" [.var "bits", .var "cst", .var "cstInv", .var "low"])
+      , (ResKey.rot, .lit 0), (ResKey.meas, .lit 0)
+      , (ResKey.ops, .add (.app "toffMulFromLow" [.var "bits", .var "low"])
+          (.app "cliffMulFromLow" [.var "bits", .var "cst", .var "cstInv", .var "low"]))
+      , (ResKey.qubits, .add (.mul (.lit 3) (.var "bits")) (.lit 1)) ] := rfl
+
+/-- ⚠⚠ **TWO ARGUMENTS TO `toffCosetPrep` NOW.**  `00143407` moved this line; the `rfl` is what
+    stops the column silently keeping the old parse. -/
 theorem cosetPrepFromZero_resource_is_the_parse :
     cxCosetPrepReq.resource =
-      [ (ResKey.toffoli, .app "toffCosetPrep" [.var "bits"])
-      , (ResKey.t, .mul (.lit 7) (.app "toffCosetPrep" [.var "bits"]))
+      [ (ResKey.toffoli, .app "toffCosetPrep" [.var "bits", .var "cm"])
+      , (ResKey.t, .mul (.lit 7) (.app "toffCosetPrep" [.var "bits", .var "cm"]))
       , (ResKey.clifford, .app "cliffCosetPrep"
           [.var "bits", .var "cm", .var "N", .var "Ninv", .var "kOff"])
       , (ResKey.rot, .lit 0), (ResKey.meas, .lit 0)
-      , (ResKey.ops, .add (.app "toffCosetPrep" [.var "bits"])
+      , (ResKey.ops, .add (.app "toffCosetPrep" [.var "bits", .var "cm"])
           (.app "cliffCosetPrep"
             [.var "bits", .var "cm", .var "N", .var "Ninv", .var "kOff"]))
       , (ResKey.qubits, .add (.mul (.lit 3) (.var "bits")) (.lit 1)) ] := rfl
@@ -6056,6 +6498,44 @@ theorem mulInPlaceConst_R_count_parsed (dim b cst cstInv : Nat) (hle : cstInv �
   · trivial
   · trivial
 
+/-- ★★★★★ **`mulFromLowConst`'s `resource` COLUMN HOLDS.**  ⚠ FIVE of the seven declared keys are
+    the five `specCostOK` constrains (`toffoli`, `t`, `clifford`, `rot`, `meas`); `ops` and `qubits`
+    read as `True` and are the two closing `trivial`s.  ⚠ `hle : cstInv ≤ 2^b` is the block's own
+    `requires cstInv < 2^bits` CARRIED, for the ℕ-vs-ℂ subtraction reason §19d records. -/
+theorem mulFromLowConst_R_count_parsed (dim b low cst cstInv : Nat) (hle : cstInv ≤ 2 ^ b) :
+    specCostOK cxMulFromLowReq cxDefs 64 (cxCtxML dim b low cst cstInv)
+      (mulFromLowCost b low cst cstInv) := by
+  intro key val hmem
+  rw [mulFromLowConst_resource_is_the_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  have htoff : SExpr.evalF cxDefs 64 (cxCtxML dim b low cst cstInv)
+      (SExpr.app "toffMulFromLow" [.var "bits", .var "low"])
+        = (((mulFromLowCost b low cst cstInv).toff : ℕ) : ℂ) := by
+    rw [mulFromLow_toff, show (64 : Nat) = 61 + 3 from rfl]
+    exact toffMulFromLow_value_at 61 _ (.var "bits") (.var "low") b low
+      (by rw [evalF_var_any]; exact look_bitsML dim b low cst cstInv)
+      (by rw [evalF_var_any]; exact look_lowML dim b low cst cstInv)
+  have hcliff : SExpr.evalF cxDefs 64 (cxCtxML dim b low cst cstInv)
+      (SExpr.app "cliffMulFromLow" [.var "bits", .var "cst", .var "cstInv", .var "low"])
+        = (((mulFromLowCost b low cst cstInv).cliff : ℕ) : ℂ) := by
+    rw [show (64 : Nat) = 59 + 5 from rfl]
+    exact cliffMulFromLow_value_at 59 _ (.var "bits") (.var "cst") (.var "cstInv") (.var "low")
+      b cst cstInv low
+      (by rw [evalF_var_any]; exact look_bitsML dim b low cst cstInv)
+      (by rw [evalF_var_any]; exact look_cstML dim b low cst cstInv)
+      (by rw [evalF_var_any]; exact look_cstInvML dim b low cst cstInv)
+      (by rw [evalF_var_any]; exact look_lowML dim b low cst cstInv) hle
+  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
+  · exact toI_of_natCast_eq (m := (mulFromLowCost b low cst cstInv).toff) htoff
+  · refine toI_of_natCast_eq (m := (mulFromLowCost b low cst cstInv).t) ?_
+    rw [evalF_mul_any, evalF_lit_any, htoff, mulFromLow_t, mulFromLow_toff]
+    push_cast; ring
+  · exact toI_of_natCast_eq (m := (mulFromLowCost b low cst cstInv).cliff) hcliff
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · trivial
+  · trivial
+
 theorem cosetPrepFromZero_R_count_parsed (dim b cm nn ninv k : Nat) (hle : ninv ≤ 2 ^ b) :
     specCostOK cxCosetPrepReq cxDefs 64 (cxCtxCP dim b cm nn ninv k)
       (cosetPrepCost b cm nn ninv k) := by
@@ -6063,11 +6543,12 @@ theorem cosetPrepFromZero_R_count_parsed (dim b cm nn ninv k : Nat) (hle : ninv 
   rw [cosetPrepFromZero_resource_is_the_parse] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
   have htoff : SExpr.evalF cxDefs 64 (cxCtxCP dim b cm nn ninv k)
-      (SExpr.app "toffCosetPrep" [.var "bits"])
+      (SExpr.app "toffCosetPrep" [.var "bits", .var "cm"])
         = (((cosetPrepCost b cm nn ninv k).toff : ℕ) : ℂ) := by
     rw [cosetPrep_toff, show (64 : Nat) = 60 + 4 from rfl]
-    exact toffCosetPrep_value_at 60 _ (.var "bits") b
+    exact toffCosetPrep_value_at 60 _ (.var "bits") (.var "cm") b cm
       (by rw [evalF_var_any]; exact look_bitsCP dim b cm nn ninv k)
+      (by rw [evalF_var_any]; exact look_cmCP dim b cm nn ninv k)
   have hcliff : SExpr.evalF cxDefs 64 (cxCtxCP dim b cm nn ninv k)
       (SExpr.app "cliffCosetPrep" [.var "bits", .var "cm", .var "N", .var "Ninv", .var "kOff"])
         = (((cosetPrepCost b cm nn ninv k).cliff : ℕ) : ℂ) := by
@@ -6104,6 +6585,23 @@ theorem mulInPlaceConst_R_count_parsed_holds (dim b cst cstInv : Nat) (env : Var
     (mulInPlaceConst_elab_cost env env off bitsE cstE cstInvE regE accE addE m hm b cst cstInv
       hbE hcE hiE)
     (mulInPlaceConst_R_count_parsed dim b cst cstInv hle)
+
+/-- ★★★★★★ **`mulFromLowConst`'s COLUMN, WELDED.**  The subject is the ELABORATED CALL at
+    polymorphic fuel `off + 17`, and the obligation is the artifact's own line. -/
+theorem mulFromLowConst_R_count_parsed_holds (dim b low cst cstInv : Nat) (env : VarEnv)
+    (off : Nat) (bitsE lowE cstE cstInvE regE accE addE : GExpr) (m : MapExpr)
+    (hm : m.isId = true)
+    (hbE : bitsE.eval env [] = b) (hlE : lowE.eval env [] = low)
+    (hcE : cstE.eval env [] = cst) (hiE : cstInvE.eval env [] = cstInv)
+    (hle : cstInv ≤ 2 ^ b) :
+    SpecCost env []
+      (elabAt cxGadgets [] (off + 17) env
+        (Circ.call "mulFromLowConst" [bitsE, lowE, cstE, cstInvE, regE, accE, addE] m))
+      cxMulFromLowReq cxDefs 64 (cxCtxML dim b low cst cstInv) :=
+  Meaning.SpecCost.intro
+    (mulFromLowConst_elab_cost env env off bitsE lowE cstE cstInvE regE accE addE m hm
+      b low cst cstInv hbE hlE hcE hiE)
+    (mulFromLowConst_R_count_parsed dim b low cst cstInv hle)
 
 theorem cosetPrepFromZero_R_count_parsed_holds (dim b cm nn ninv k : Nat) (env : VarEnv)
     (off : Nat) (bitsE cmE nnE ninvE kE regE accE addE : GExpr) (m : MapExpr)
@@ -6152,6 +6650,101 @@ theorem cosetPrepFromZero_column_is_satisfiable :
     (.var "bits") (.var "cm") (.var "N") (.var "Ninv") (.var "kOff") (.lit 0) (.lit 4) (.lit 8)
     MapExpr.idM rfl rfl rfl rfl rfl rfl (by norm_num)
 
+/-- ⚠ **EVERY `requires` CONJUNCT OF `mulFromLowConst`, CHECKED NUMERICALLY.**  At `bits = 3,
+    low = 2, cst = 3, cstInv = 3, regBase = 0, accBase = 4, addBase = 8`, `dim = 64`:
+    `0 < 3` ✓; `0 < 2` ✓; `2 ≤ 3` ✓; `3·3 % 8 = 9 % 8 = 1` ✓ (a GENUINE inverse pair, not `1·1`);
+    `3 < 8` ✓; `3 < 8` ✓; `0 + 3 = 3 ≤ 4` ✓; `4 + 3 = 7 ≤ 8` ✓; `8 + 3 + 1 = 12 ≤ 64` ✓.
+    ★ AND THE `∀ x < 2^low` BINDER IS INHABITED — `2^2 = 4 > 0`, so `x = 0` is admissible. -/
+theorem mulFromLowConst_column_is_satisfiable :
+    SpecCost [("bits", 3), ("low", 2), ("cst", 3), ("cstInv", 3)] []
+      (elabAt cxGadgets [] (0 + 17) [("bits", 3), ("low", 2), ("cst", 3), ("cstInv", 3)]
+        (Circ.call "mulFromLowConst"
+          [.var "bits", .var "low", .var "cst", .var "cstInv", .lit 0, .lit 4, .lit 8]
+          MapExpr.idM))
+      cxMulFromLowReq cxDefs 64 (cxCtxML 64 3 2 3 3) :=
+  mulFromLowConst_R_count_parsed_holds 64 3 2 3 3
+    [("bits", 3), ("low", 2), ("cst", 3), ("cstInv", 3)] 0
+    (.var "bits") (.var "low") (.var "cst") (.var "cstInv") (.lit 0) (.lit 4) (.lit 8)
+    MapExpr.idM rfl rfl rfl rfl rfl (by norm_num)
+
+/-- ⚠ …and the `requires` conjuncts themselves, as a decidable proposition rather than a comment. -/
+theorem mulFromLowConst_requires_holds_at_the_witness :
+    0 < 3 ∧ 0 < 2 ∧ 2 ≤ 3 ∧ (3 * 3) % 2 ^ 3 = 1 ∧ 3 < 2 ^ 3 ∧ 3 < 2 ^ 3
+      ∧ 0 + 3 ≤ 4 ∧ 4 + 3 ≤ 8 ∧ 8 + 3 + 1 ≤ 64 ∧ 0 < 2 ^ 2 := by decide
+
+/-- ⚠⚠ AND THE NUMBER IS NOT `0`, and it is SMALLER than `mulInPlaceConst`'s at the same width —
+    `30` Toffoli against `36`, which is the whole content of the narrowing.  ★ Byte-for-byte the
+    same vector `Audit/GidneyEkera2021/ResourceProof.lean` §16 measures for its twin. -/
+theorem mulFromLowConst_circuit_costs_thirty_toffoli :
+    Circ.cost? [] []
+      (elabAt cxGadgets [] 17 []
+        (Circ.call "mulFromLowConst"
+          [.lit 3, .lit 2, .lit 3, .lit 3, .lit 0, .lit 4, .lit 8] MapExpr.idM))
+      = some { t := 210, toff := 30, cliff := 85 } := rfl
+
+theorem mulFromLowConst_unelaborated_call_refuses_to_price (env : VarEnv) :
+    Circ.cost? env []
+      (elabAt cxGadgets [] 0 env
+        (Circ.call "mulFromLowConst"
+          [.lit 3, .lit 2, .lit 3, .lit 3, .lit 0, .lit 4, .lit 8] MapExpr.idM))
+      = none := rfl
+
+/-- ⚠⚠ **THE COLUMN CAN REFUSE, AND `low` IS ONE OF THE THINGS IT REFUSES ON.**  Stated at an
+    ARBITRARY `Cost`, so it is about the column and not one unlucky number. -/
+theorem mulFromLowConst_refutes_a_wrong_clifford (dim b low cst cstInv : Nat)
+    (hle : cstInv ≤ 2 ^ b) (kc : Cost)
+    (hk : kc.cliff ≠ (mulFromLowCost b low cst cstInv).cliff) :
+    ¬ specCostOK cxMulFromLowReq cxDefs 64 (cxCtxML dim b low cst cstInv) kc := by
+  intro h
+  have hcliff : SExpr.evalF cxDefs 64 (cxCtxML dim b low cst cstInv)
+      (SExpr.app "cliffMulFromLow" [.var "bits", .var "cst", .var "cstInv", .var "low"])
+        = (((mulFromLowCost b low cst cstInv).cliff : ℕ) : ℂ) := by
+    rw [show (64 : Nat) = 59 + 5 from rfl]
+    exact cliffMulFromLow_value_at 59 _ (.var "bits") (.var "cst") (.var "cstInv") (.var "low")
+      b cst cstInv low
+      (by rw [evalF_var_any]; exact look_bitsML dim b low cst cstInv)
+      (by rw [evalF_var_any]; exact look_cstML dim b low cst cstInv)
+      (by rw [evalF_var_any]; exact look_cstInvML dim b low cst cstInv)
+      (by rw [evalF_var_any]; exact look_lowML dim b low cst cstInv) hle
+  have hmem : (ResKey.clifford,
+      SExpr.app "cliffMulFromLow"
+        [SExpr.var "bits", SExpr.var "cst", SExpr.var "cstInv", SExpr.var "low"])
+      ∈ cxMulFromLowReq.resource := by
+    rw [mulFromLowConst_resource_is_the_parse]; simp
+  have h2 : ((kc.cliff : ℕ) : ℤ) = toI (SExpr.evalF cxDefs 64
+      (cxCtxML dim b low cst cstInv)
+      (SExpr.app "cliffMulFromLow"
+        [SExpr.var "bits", SExpr.var "cst", SExpr.var "cstInv", SExpr.var "low"])) :=
+    h _ _ hmem
+  rw [← toI_of_natCast_eq (m := (mulFromLowCost b low cst cstInv).cliff) hcliff] at h2
+  exact hk (by exact_mod_cast h2)
+
+/-- ⚠ AND THE CONTROL IS INHABITED — at `(3,2,3,3)` the true value is `85`, so `84` is REJECTED. -/
+theorem mulFromLowConst_refutes_eightyfour :
+    ¬ specCostOK cxMulFromLowReq cxDefs 64 (cxCtxML 64 3 2 3 3) { cliff := 84 } :=
+  mulFromLowConst_refutes_a_wrong_clifford 64 3 2 3 3 (by norm_num) { cliff := 84 } (by decide)
+
+/-- ⚠⚠⚠ **AND THE NARROWING IS LOAD-BEARING, PROVED AS A `¬`.**  `mulInPlaceConst`'s Clifford count
+    at the same `(bits, cst, cstInv)` is `99`, `mulFromLowConst`'s at `low = 2` is `85`: a column
+    that re-used the FULL-width `define` for the narrow gadget would be FALSE.  This is the negative
+    control that the `low` in the `Σ` bound is not decorative — and, equivalently, that `low` really
+    is BOUND in `cxCtxML` (a free `low` reads as `0` and would give `44`, not `85`). -/
+theorem mulFromLowConst_refutes_the_full_width_clifford :
+    ¬ specCostOK cxMulFromLowReq cxDefs 64 (cxCtxML 64 3 2 3 3)
+        { cliff := (mulInPlaceCost 3 3 3).cliff } :=
+  mulFromLowConst_refutes_a_wrong_clifford 64 3 2 3 3 (by norm_num)
+    { cliff := (mulInPlaceCost 3 3 3).cliff } (by decide)
+
+/-- …and the three numbers that verdict rests on, so they are not hearsay: the narrow Clifford
+    count, the full-width one, and the `low = 0` reading a free name would have produced. -/
+theorem mulFromLow_cliffords_at_three :
+    (mulFromLowCost 3 2 3 3).cliff = 85 ∧ (mulInPlaceCost 3 3 3).cliff = 99
+      ∧ (mulFromLowCost 3 0 3 3).cliff = 53
+      ∧ (mulFromLowCost 3 2 3 3).toff = 30 ∧ (mulInPlaceCost 3 3 3).toff = 36 := by
+  refine ⟨by decide, by decide, by decide, ?_, ?_⟩
+  · rw [mulFromLow_toff]
+  · rw [mulInPlace_toff]
+
 theorem mulInPlaceConst_unelaborated_call_refuses_to_price (env : VarEnv) :
     Circ.cost? env []
       (elabAt cxGadgets [] 0 env
@@ -6190,12 +6783,23 @@ theorem mulInPlaceConst_at_seventeen_peels_reads_the_vector :
           [.lit 3, .lit 3, .lit 3, .lit 0, .lit 4, .lit 8] MapExpr.idM))
       = some { t := 252, toff := 36, cliff := 99 } := rfl
 
+/-- ⚠⚠ **THE NUMBER MOVED WITH THE CIRCUIT.**  Before `00143407` this read
+    `{ t := 294, toff := 42, cliff := 115 }`; the narrow first loop takes it to
+    `{ t := 252, toff := 36, cliff := 101 }`.  `42 → 36` at `(bits, cm) = (3, 2)` is the first of
+    the four widths that commit measured (`72→56`, `110→80`, `156→120` at `(4,2)/(5,2)/(6,3)`), and
+    `2·b·(cm+b+1) = 2·3·6 = 36` is the new `toffCosetPrep`. -/
 theorem cosetPrepFromZero_at_twenty_peels_reads_the_vector :
     Circ.cost? [] []
       (elabAt cxGadgets [] 20 []
         (Circ.call "cosetPrepFromZero"
           [.lit 3, .lit 2, .lit 3, .lit 3, .lit 1, .lit 0, .lit 4, .lit 8] MapExpr.idM))
-      = some { t := 294, toff := 42, cliff := 115 } := rfl
+      = some { t := 252, toff := 36, cliff := 101 } := rfl
+
+/-- ★ …and the new closed form checked at a SECOND width, so the `cm` in the Toffoli column is a
+    two-parameter fact and not one lucky point. -/
+theorem cosetPrep_toff_at_two_widths :
+    (cosetPrepCost 3 2 3 3 1).toff = 36 ∧ (cosetPrepCost 4 2 3 3 1).toff = 56 := by
+  refine ⟨?_, ?_⟩ <;> rw [cosetPrep_toff]
 
 
 /-! ## §20 ⚠⚠ **THE WHOLE-PROGRAM COLUMN `cainxu2026` — WHAT IT IS BLOCKED ON, MEASURED**
@@ -6210,11 +6814,16 @@ agent must NOT reach for the `.call` shape: there is nothing to find.
 
 ★★★ AND THE CIRCUIT PRICES.  At `bits=3, cm=2, N=Ninv=3, gSep=4, pieceLen=5, lgPiece=2,
 wExp=wMul=W=numMults=numWinMul=1, tSize=2, nA=1` and `aenv = []`, the whole program refuses at
-30 peels and reads `{ t := 910, toff := 130, cliff := 349, rot := 0, meas := 20 }` at 40.
+30 peels and reads `{ t := 826, toff := 118, cliff := 321, rot := 0, meas := 20 }` at 40.
 That is `§20a` below, and it is the machine-checked half.
 
-⚠⚠⚠ **AND THE `resource` LINE READS THE SAME FIVE NUMBERS AT THAT POINT** — `t = 910`,
-`toffoli = 130`, `clifford = 349`, `rot = 0`, `meas = 20`, computed key by key from
+⚠ THOSE NUMBERS MOVED at `00143407`: they were `910 / 130 / 349` before the coset-prep narrowing.
+The program runs `cosetPrepFromZero` TWICE, each `−6` Toffoli and `−14` Clifford, so
+`130 − 12 = 118` and `349 − 28 = 321`; `t` is `7·toffoli` here because the `Σ tIdealRead` term is
+`0` at this point.
+
+⚠⚠⚠ **AND THE `resource` LINE READS THE SAME FIVE NUMBERS AT THAT POINT** — `t = 826`,
+`toffoli = 118`, `clifford = 321`, `rot = 0`, `meas = 20`, computed key by key from
 `toffCosetPrep` / `toffLaChain` / `cliffCosetPrep` / `cliffLaChain` / `measLaChain` /
 `tIdealRead` / `rotIdealRead` / `cliffIdealRead`.  ⚠ **THAT HALF IS A HAND COMPUTATION, NOT A
 THEOREM** — `SExpr.evalF` is ℂ-valued and therefore `noncomputable`, so the line cannot be `#eval`'d
@@ -6271,7 +6880,7 @@ set_option maxHeartbeats 4000000 in
 theorem cainxu2026_program_prices_at_forty_peels :
     Circ.cost? cxProgEnv []
       (elabAt cxGadgets [] 40 cxProgEnv cxProgC)
-      = some { t := 910, toff := 130, cliff := 349, rot := 0, meas := 20 } := rfl
+      = some { t := 826, toff := 118, cliff := 321, rot := 0, meas := 20 } := rfl
 
 set_option maxHeartbeats 4000000 in
 /-- ⚠ …AND THE FUEL IS REAL: at 30 peels a `.call` still survives and the walk REFUSES.  A
@@ -7544,13 +8153,13 @@ theorem cxCtxTop_Tbar (dim bits cm nn ninv gSep pieceLen lgPiece wExp wMul W
 theorem cainxu2026_resource_is_the_parse :
     cxTopReq.resource =
       [ (ResKey.toffoli,
-          .add (.mul (.lit 2) (.app "toffCosetPrep" [.var "bits"]))
+          .add (.mul (.lit 2) (.app "toffCosetPrep" [.var "bits", .var "cm"]))
                (.app "toffLaChain"
                  [.var "wExp", .var "wMul", .var "bits", .var "gSep", .var "pieceLen",
                   .var "lgPiece", .var "numMults", .var "numWinMul"]))
       , (ResKey.t,
           .add (.mul (.lit 7)
-                 (.add (.mul (.lit 2) (.app "toffCosetPrep" [.var "bits"]))
+                 (.add (.mul (.lit 2) (.app "toffCosetPrep" [.var "bits", .var "cm"]))
                        (.app "toffLaChain"
                          [.var "wExp", .var "wMul", .var "bits", .var "gSep", .var "pieceLen",
                           .var "lgPiece", .var "numMults", .var "numWinMul"])))
@@ -7580,21 +8189,22 @@ theorem cainxu2026_resource_is_the_parse :
                (.app "regWidth" [.var "bits", .var "gSep", .var "pieceLen"])) ] := rfl
 
 /-- The Toffoli column, which the `t` column repeats verbatim under a `7·`. -/
-def cxTopToffN (bits gSep pieceLen lgPiece wExp wMul numMults numWinMul : Nat) : Nat :=
-  2 * (2 * (bits * (2 * bits)) + 2 * bits)
+def cxTopToffN (bits cm gSep pieceLen lgPiece wExp wMul numMults numWinMul : Nat) : Nat :=
+  2 * ((cm * (2 * bits) + bits * (2 * bits)) + 2 * bits)
     + toffLaChainN wExp wMul bits gSep pieceLen lgPiece numMults numWinMul
 
-/-- The Clifford cost of one `cosetPrepFromZero` at offset `k`, as §19d's chain reads it. -/
+/-- The Clifford cost of one `cosetPrepFromZero` at offset `k`, as §19d's chain reads it.
+    ⚠ `mulFromLowCost` at `low = cm`, NOT `mulInPlaceCost` — `00143407`. -/
 def cxCosetCliffN (bits cm nn ninv k : Nat) : Nat :=
-  (cm + (mulInPlaceCost bits nn ninv).cliff) + (2 * popCount k bits + 4 * bits)
+  (cm + (mulFromLowCost bits cm nn ninv).cliff) + (2 * popCount k bits + 4 * bits)
 
 /-- ★★★★★ **THE WHOLE PROGRAM'S COST VECTOR, AS THE PARSED LINE READS IT.**  Every summand is a
     §21d/§21e closed form; nothing is a numeral, so this is the line at ARBITRARY parameters. -/
 def cxTopCost (tf tbf : ℕ → ℕ)
     (bits cm nn ninv gSep pieceLen lgPiece wExp wMul W numMults numWinMul tSize nA : Nat) :
     Cost :=
-  { toff := cxTopToffN bits gSep pieceLen lgPiece wExp wMul numMults numWinMul
-  , t := 7 * cxTopToffN bits gSep pieceLen lgPiece wExp wMul numMults numWinMul
+  { toff := cxTopToffN bits cm gSep pieceLen lgPiece wExp wMul numMults numWinMul
+  , t := 7 * cxTopToffN bits cm gSep pieceLen lgPiece wExp wMul numMults numWinMul
            + ∑ m ∈ Finset.range numMults, tIdealReadN wExp nA m
   , cliff :=
       (((((cxCosetCliffN bits cm nn ninv 1 + cxCosetCliffN bits cm nn ninv 0)
@@ -7645,19 +8255,21 @@ theorem cainxu2026_R_count_at (C : Ctx) (tf tbf : ℕ → ℕ)
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
   -- ── the Toffoli column, which the `t` column repeats under a `7·`
   have htoff : SExpr.evalF cxDefs 64 C
-      (.add (.mul (.lit 2) (.app "toffCosetPrep" [.var "bits"]))
+      (.add (.mul (.lit 2) (.app "toffCosetPrep" [.var "bits", .var "cm"]))
             (.app "toffLaChain"
               [.var "wExp", .var "wMul", .var "bits", .var "gSep", .var "pieceLen",
                .var "lgPiece", .var "numMults", .var "numWinMul"]))
-      = ((cxTopToffN bits gSep pieceLen lgPiece wExp wMul numMults numWinMul : ℕ) : ℂ) := by
+      = ((cxTopToffN bits cm gSep pieceLen lgPiece wExp wMul numMults numWinMul : ℕ) : ℂ) := by
     simp only [cxTopToffN]
-    refine evalF_add_nat cxDefs 64 C _ _ (2 * (2 * (bits * (2 * bits)) + 2 * bits))
+    refine evalF_add_nat cxDefs 64 C _ _
+      (2 * ((cm * (2 * bits) + bits * (2 * bits)) + 2 * bits))
       (toffLaChainN wExp wMul bits gSep pieceLen lgPiece numMults numWinMul) ?_ ?_
-    · refine evalF_mul_nat cxDefs 64 C _ _ 2 (2 * (bits * (2 * bits)) + 2 * bits)
+    · refine evalF_mul_nat cxDefs 64 C _ _ 2
+        ((cm * (2 * bits) + bits * (2 * bits)) + 2 * bits)
         (evalF_lit_any cxDefs 64 C 2) ?_
       rw [show (64 : Nat) = 60 + 4 from rfl]
-      exact toffCosetPrep_value_at 60 C (.var "bits") bits
-        (by rw [evalF_var_any]; exact Lbits)
+      exact toffCosetPrep_value_at 60 C (.var "bits") (.var "cm") bits cm
+        (by rw [evalF_var_any]; exact Lbits) (by rw [evalF_var_any]; exact Lcm)
     · rw [show (64 : Nat) = 56 + 8 from rfl]
       exact toffLaChain_value_at 56 C (.var "wExp") (.var "wMul") (.var "bits") (.var "gSep")
         (.var "pieceLen") (.var "lgPiece") (.var "numMults") (.var "numWinMul")
@@ -7766,7 +8378,7 @@ theorem cainxu2026_R_count_at (C : Ctx) (tf tbf : ℕ → ℕ)
         (by rw [evalF_var_any]; exact LgSep) (by rw [evalF_var_any]; exact LpieceLen) hbs
   rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
   · exact toI_of_natCast_eq htoff
-  · refine toI_of_natCast_eq (m := 7 * cxTopToffN bits gSep pieceLen lgPiece wExp wMul
+  · refine toI_of_natCast_eq (m := 7 * cxTopToffN bits cm gSep pieceLen lgPiece wExp wMul
       numMults numWinMul + ∑ m ∈ Finset.range numMults, tIdealReadN wExp nA m) ?_
     exact evalF_add_nat cxDefs 64 C _ _ _ _
       (evalF_mul_nat cxDefs 64 C _ _ 7 _ (evalF_lit_any cxDefs 64 C 7) htoff) hsumT
@@ -7824,7 +8436,7 @@ program that refuses to price. -/
     `rfl`: `binWeight` is `(Nat.digits 2 ·).sum` and the three `Σ`s are `Finset.range` folds. -/
 theorem cxTopCost_at_the_point :
     cxTopCost (fun _ => 0) (fun _ => 0) 3 2 3 3 4 5 2 1 1 1 1 1 2 1
-      = { t := 910, toff := 130, cliff := 349, rot := 0, meas := 20 } := by decide
+      = { t := 826, toff := 118, cliff := 321, rot := 0, meas := 20 } := by decide
 
 set_option maxHeartbeats 4000000 in
 /-- ★★★★★★ **THE `cainxu2026` COLUMN, WELDED.**  The subject is `prog_def cxProgC` — the whole
@@ -7851,17 +8463,18 @@ theorem cainxu2026_R_count_parsed_holds :
 third RETRACTS any reading of §21h as an anti-vacuity certificate. -/
 
 /-- ⚠ THE LOOKUP TABLE IS LOAD-BEARING.  A `T ≡ 1` table adds one Clifford per address per output
-    bit — `2^d · ww` of them — so the QROM column is genuinely a function of the data. -/
+    bit — `2^d · ww` of them — so the QROM column is genuinely a function of the data.
+    ⚠ The `+8` is the invariant here; the BASE moved from `349` to `321` at `00143407`. -/
 theorem cliffQROM_sees_the_table :
     cliffQROMN (fun _ => 0) 2 1 0 0 = 21 ∧ cliffQROMN (fun _ => 1) 2 1 0 0 = 25 :=
   ⟨by decide, by decide⟩
 
 /-- …and it moves the WHOLE-PROGRAM Clifford column: the chain runs two lookup-additions at this
-    point, so a `T ≡ 1` table costs `2 · 4 = 8` Cliffords more.  ⚠ §20 reported `349` at
+    point, so a `T ≡ 1` table costs `2 · 4 = 8` Cliffords more.  ⚠ §20 reported `321` at
     `aenv = []` and warned the reading was DEGENERATE; this is the measurement that says how. -/
 theorem cxTopCost_sees_the_table :
-    (cxTopCost (fun _ => 0) (fun _ => 0) 3 2 3 3 4 5 2 1 1 1 1 1 2 1).cliff = 349
-      ∧ (cxTopCost (fun _ => 1) (fun _ => 0) 3 2 3 3 4 5 2 1 1 1 1 1 2 1).cliff = 357 :=
+    (cxTopCost (fun _ => 0) (fun _ => 0) 3 2 3 3 4 5 2 1 1 1 1 1 2 1).cliff = 321
+      ∧ (cxTopCost (fun _ => 1) (fun _ => 0) 3 2 3 3 4 5 2 1 1 1 1 1 2 1).cliff = 329 :=
   ⟨by decide, by decide⟩
 
 /-- ⚠⚠⚠ **THE POINT §21h WELDS AT DOES NOT SATISFY `cainxu2026`'s OWN `requires`.**  Three
@@ -7888,13 +8501,13 @@ theorem cainxu2026_point_violates_its_own_requires :
 /-- ★ …and the three sub-counts that verdict rests on, so the numbers above are not hearsay. -/
 theorem cainxu2026_point_subcounts :
     pieceCountN 3 4 = 1 ∧ measLaChainN 1 1 1 1 1 = 8 ∧ regWidthN 3 4 5 = 11
-      ∧ cxTopToffN 3 4 5 2 1 1 1 1 = 130 :=
+      ∧ cxTopToffN 3 2 4 5 2 1 1 1 1 = 118 :=
   ⟨by decide, by decide, by decide, by decide⟩
 
 
 /-! ## §10 ⚠ WHAT REMAINS, AND WHY — THE COLUMN-BY-COLUMN LEDGER
 
-**PROVED (32 of 32) — but the last one AT ONE POINT, see the ⚠ below.**
+**PROVED (33 of 33) — but the last one AT ONE POINT, see the ⚠ below.**
 
 `qclaInitG`, `qclaInitP`, `hadamards` (§6); `qclaSumOut`, `qclaSumIn`,
 `qclaNotB`, `qclaMask` (§7); `cuccaroMAJ`, `cuccaroUMA`, `qclaFanout` (§9); `cxExpMeasure` (§11);
@@ -7902,9 +8515,23 @@ theorem cainxu2026_point_subcounts :
 `qclaCarryInv` (§15); `qclaCompute`, `qclaComputeInv`, `qclaOutOfPlace`, `qclaOutOfPlaceStd`
 (§16); `qclaInPlace`, `qclaInPlaceStd`, `qclaPieceAdd`, `qclaPieceAddC`, `qclaCtrlInPlace`,
 `qclaCtrlInPlaceStd` (§17); **`qclaRunwayAdd`, `qclaRunwayAddC` (§18); `mulInPlaceConst`,
-`cosetPrepFromZero` (§19)**.  Every one is WELDED: the
+`mulFromLowConst`, `cosetPrepFromZero` (§19)**.  Every one is WELDED: the
 subject is `elabAt cxGadgets` of the gadget's own CALL at polymorphic fuel, and the obligation is the
 artifact's own `resource` line read off disk by `qparmspec_def`.
+
+**⚠⚠⚠ AND THIS PASS DID NOT ONLY ADD A COLUMN — IT RE-CLOSED §19 AND §21.**  `00143407` narrowed
+`cosetPrepFromZero`'s first multiply-accumulate loop and `cc420f0f` (§21) was written on TOP of a
+STALE `ProgramProof` olean, so seven `rfl` pins in this file were about a `.prog` that no longer
+exists: `cosetPrepFromZero_defines`, `toffCosetPrep_lookup`, `cliffCosetPrep_lookup`,
+`cosetPrepFromZero_resource_is_the_parse`, `cosetPrepFromZero_at_twenty_peels_reads_the_vector`,
+`cainxu2026_program_prices_at_forty_peels` and `cainxu2026_resource_is_the_parse`.  The FILE WAS
+RED, not green-and-hollow, and every one of the seven has been re-measured against the artifact on
+disk.  ★ `a-prog-edit-does-not-invalidate-the-olean` is the memory hook, and this is its third
+instance: **a `.prog` edit does not rebuild the module that parses it**, so §21's numbers replayed
+for hours against a parse that had been superseded.  The numbers that moved:
+`toffCosetPrep(b) = 4b² + 2b` → `toffCosetPrep(b, cmm) = 2b(cmm + b + 1)`;
+`cosetPrepFromZero` at `(3,2)` `42 → 36` Toffoli and `115 → 101` Clifford; the whole program
+`910/130/349` → `826/118/321`.
 
 **`cainxu2026` (§21) — CLOSED AT ONE POINT.**  `cainxu2026_R_count_parsed_holds` is the weld:
 `Circ.cost? cxProgEnv [] (elabAt cxGadgets [] 40 cxProgEnv cxProgC)` returns a vector and the
@@ -7919,8 +8546,8 @@ artifact's own five-key `resource` block reads to it.  ⚠⚠ THREE THINGS MUST 
    names, at ARBITRARY lookup tables `T`/`Tbar`, under five side conditions all implied by the
    program's own `requires`.  §20's warning that the numbers were taken at a DEGENERATE `aenv = []`
    is therefore discharged on the spec side and only on the spec side;
-   `cxTopCost_sees_the_table` shows the Clifford column really does move with the data (`349` at
-   `T ≡ 0`, `357` at `T ≡ 1`).
+   `cxTopCost_sees_the_table` shows the Clifford column really does move with the data (`321` at
+   `T ≡ 0`, `329` at `T ≡ 1`).
 3. **⚠⚠⚠ THE POINT IS NOT ADMISSIBLE** — `cainxu2026_point_violates_its_own_requires` proves three
    conjuncts of the program's `requires` FALSE there.  `specCostOK` is not conditioned on
    `requires`, so §21h is true and non-trivial, but it is NOT an anti-vacuity certificate.  Making
@@ -8232,5 +8859,32 @@ UNPROVED: `specCostOK` reads them as `True`.  `depth` has a checker (`specLayeri
 #print axioms cxTopCost_sees_the_table
 #print axioms cainxu2026_point_violates_its_own_requires
 #print axioms cainxu2026_point_subcounts
+
+-- §19a′–§19g — the `low`-wide family, and the re-closed coset preparation (2026-08-25)
+#print axioms mulAccConstLow_defines
+#print axioms mulFromLowConst_defines
+#print axioms mulAccConstLow_elab_cost
+#print axioms mulFromLowConst_elab_cost
+#print axioms toffMulAccConstLow_lookup
+#print axioms toffMulFromLow_lookup
+#print axioms cliffMulAccConstLow_lookup
+#print axioms cliffMulFromLow_lookup
+#print axioms toffMulAccConstLow_value_at
+#print axioms toffMulFromLow_value_at
+#print axioms cliffMulAccConstLow_value_at
+#print axioms cliffMulFromLow_value_at
+#print axioms mulFromLowConst_resource_is_the_parse
+#print axioms mulFromLowConst_R_count_parsed
+#print axioms mulFromLowConst_R_count_parsed_holds
+#print axioms mulFromLowConst_column_is_satisfiable
+#print axioms mulFromLowConst_requires_holds_at_the_witness
+#print axioms mulFromLowConst_circuit_costs_thirty_toffoli
+#print axioms mulFromLowConst_unelaborated_call_refuses_to_price
+#print axioms mulFromLowConst_refutes_a_wrong_clifford
+#print axioms mulFromLowConst_refutes_eightyfour
+#print axioms mulFromLowConst_refutes_the_full_width_clifford
+#print axioms mulFromLow_cliffords_at_three
+#print axioms mulFromLow_at_full_width_is_mulInPlace
+#print axioms cosetPrep_toff_at_two_widths
 
 end FormalRV.Audit.CainXu2026.ResourceProof
