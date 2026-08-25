@@ -459,6 +459,59 @@ theorem padS_pauli (dim Q : Nat) (hQ : Q < dim) :
 #print axioms sMatrix2_pauli
 #print axioms padS_pauli
 
+
+/-! ## §12 ★★★★★★ **THE TWO ANCILLA SCALARS — the last computation of the assembly**
+
+★★ §11 left exactly this.  Conjugating by `P^{ZZ}_b = ½(1 ± Z_Q Z_A)` splits a branch into an
+`I_Q` part and a `Z_Q` part; on the ancilla those parts are `P^X_b · Π^Y_+` and
+`P^X_b · Z_A · Π^Y_+`.  Because `Π^Y_+` is RANK ONE, the second is a SCALAR multiple of the
+first, and §12 computes the scalar: `∓i`.
+
+★ THAT SCALAR IS WHY THE GADGET IMPLEMENTS `S`.  Pairing `1` and `∓i` against the `I_Q`/`Z_Q`
+coefficients gives `1 ∓ i·Z = (1 ∓ i)·S` — the data action, up to a branch phase.  ⚠ The two
+branches carry DIFFERENT scalars (`−i` and `+i`); a proof that computed only one would be sound
+exactly on half the outcomes, which is the `±i` trap `QuarterRotChannel`'s header already warns
+about in the amplitude form. -/
+
+/-- `Π^Y_+` — the `+1` eigenprojector of `Y`, at one wire. -/
+noncomputable def projYplus : Matrix (Fin 2) (Fin 2) ℂ := (1 / 2 : ℂ) • (1 + σy)
+
+/-- `P^X_b` — the `X` eigenprojectors, at one wire. -/
+noncomputable def projXb (b : Bool) : Matrix (Fin 2) (Fin 2) ℂ :=
+  (1 / 2 : ℂ) • (1 + (if b then -σx else σx))
+
+/-- ★★★★★★ **THE SCALAR.**  `P^X_b · Z · Π^Y_+ = ∓i · (P^X_b · Π^Y_+)`. -/
+theorem projX_z_projY (b : Bool) :
+    projXb b * σz * projYplus = (if b then I else -I) • (projXb b * projYplus) := by
+  cases b <;>
+    (ext i j
+     fin_cases i <;> fin_cases j <;>
+       simp [projXb, projYplus, σx, σy, σz, Matrix.mul_apply, Fin.sum_univ_two,
+             Matrix.smul_apply, Matrix.add_apply, Matrix.one_apply] <;>
+       ring_nf <;> simp [Complex.I_sq] <;> ring)
+
+/-- ★★★★★★ **AND THE PAIRING GIVES `S`** — the `b = false` branch, scalar `−i`. -/
+theorem pair_neg_I_is_S :
+    (1 : Matrix (Fin 2) (Fin 2) ℂ) + (-I) • σz = ((1 - I) : ℂ) • sMatrix2 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [σz, sMatrix2, Matrix.one_apply, Matrix.smul_apply, Matrix.add_apply] <;>
+    ring_nf <;> simp [Complex.I_sq] <;> ring
+
+/-- ★★★ **AND THE OTHER BRANCH GIVES `Sᴴ`**, scalar `+i`.  ⚠ THE TWO BRANCHES DO NOT AGREE — one
+implements `S`, the other its adjoint, and the outcome-dependent CORRECTION is what reconciles
+them.  A development that proved only one branch would be sound on exactly half the outcomes. -/
+theorem pair_pos_I_is_Sdag :
+    (1 : Matrix (Fin 2) (Fin 2) ℂ) + I • σz = ((1 + I) : ℂ) • sMatrix2.conjTranspose := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [σz, sMatrix2, Matrix.one_apply, Matrix.smul_apply, Matrix.add_apply,
+          Matrix.conjTranspose_apply] <;> ring_nf <;> simp [Complex.I_sq] <;> ring
+
+#print axioms projX_z_projY
+#print axioms pair_neg_I_is_S
+#print axioms pair_pos_I_is_Sdag
+
 /-- ⚠⚠ **ANTI-VACUITY: the two axes are DIFFERENT operators.**  Without this, §2 could be four
 equations about one projector wearing two names, and §3 would collapse.  `Z⊗Z` and `I⊗X` disagree
 already at entry `(0,1)`: the first is diagonal, the second is not. -/
