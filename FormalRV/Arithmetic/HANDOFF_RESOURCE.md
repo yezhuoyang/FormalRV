@@ -4,18 +4,26 @@
 Resource first, semantics second. Consolidate the unique proof path as you go — that is not a
 side quest, it is the thing that makes the campaign finite.
 
-Session of 2026-08-24 took the resource column from **0 proved to 53**. This is what it learned.
+Session of 2026-08-24 took the resource column from **0 proved to 53**; the session after it took
+**53 → 62** and found that most of §3 below was already stale. This is what both learned.
 
 ---
 
 ## 0. RUN THESE FIRST — do not trust any number below
 
 ```
-grep -rn "theorem.*_specCostOK" --include=*.lean FormalRV/Arithmetic/ | wc -l   # expect 53
-grep -rn "theorem.*refutes"     --include=*.lean FormalRV/Arithmetic/ | wc -l   # expect 91
+grep -rn "theorem.*_specCostOK" --include=*.lean FormalRV/Arithmetic/ | wc -l   # expect 62
+grep -rn "theorem.*refutes"     --include=*.lean FormalRV/Arithmetic/ | wc -l   # expect 111
 PYTHONIOENCODING=utf-8 python scripts/check_arith_progs.py                      # expect 16/16
 python scripts/check_orphan_docstring.py                                        # expect 0
 ```
+
+⚠⚠⚠ **AND THEN RE-TEST EVERY REFUSAL YOU ARE ABOUT TO INHERIT.** A sweep of all ten deferred
+clusters found that **six of ten labels were wrong** — three blockers had already been fixed, three
+rows filed as DEFERRED ("number right, shape wrong") were never measured and the number is simply
+WRONG, and three `.prog` files recorded as *"NO FILE EXISTS"* exist and parse. The single highest-
+value habit on this task is: **`grep` for the missing lemma's STATEMENT, and re-price the row,
+before quoting a refusal.**
 
 ⚠ **`FormalRV.QParamSpec` IS RED AT HEAD AND IT IS NOT YOURS.**
 `ParserCheck.lean:613` — *clause-(1b) control (read a slot the CALLEE wrote): expected accepted,
@@ -29,13 +37,13 @@ is a weaker signal than usual — build your module by name.
 
 | column | definition | proved rows |
 |---|---|---|
-| `specCostOK` (resource) | `QParamMeaning.lean:728` — an **equality** against `Circ.cost?` | **53** |
+| `specCostOK` (resource) | `QParamMeaning.lean:728` — an **equality** against `Circ.cost?` | **62** |
 | `specTriple` (state) | `QParamMeaning.lean:~690` | 6 |
 | `specSat` (state ∧ cost) | `QParamMeaning.lean:746` | **0 — zero uses repo-wide** |
 | `outcomes` | not inside `specSat` at all | 0 |
 
 ⚠⚠ **`specCostOK` CONSTRAINS FIVE KEYS** — `toffoli`, `t`, `clifford`, `rot`, `meas`. `ops`,
-`qubits`, `depth`, `toffdepth`, `width` dispatch to `True`. Every `trivial` in the 53 columns is a
+`qubits`, `depth`, `toffdepth`, `width` dispatch to `True`. Every `trivial` in the 62 columns is a
 key that is **decoration, not a claim**. "The resource column is closed" means five keys. Closing
 the rest is a change to `QParamSpec` itself and it is a real, scoped piece of work.
 
@@ -55,7 +63,7 @@ g_refutes_a_wrong_clifford -- ⚠⚠ at an ARBITRARY `Cost`. Everything else sho
 ```
 
 ★ **The resource column is INDEPENDENT of the state column.** `Circ.cost?` walks the elaborated
-`Circ` directly — no `toBaseCom`, no `Gate`, no basis action. That is why 53 rows were reachable
+`Circ` directly — no `toBaseCom`, no `Gate`, no basis action. That is why 62 rows were reachable
 while only 6 state rows exist.
 
 ### The rules — USE THEM, NEVER WRITE A LOOP INDUCTION
@@ -104,50 +112,102 @@ Each of the six `CorpusArithResource*.lean` files carries its own refusals secti
 means the declared number is WRONG. **DEFERRED** means the number is right and the statement shape
 is wrong. Collapsing them loses exactly what you need.
 
-### REFUTED — fix these first, the arithmetic is already established
+### ✅ CLOSED THIS SESSION — was REFUTED, now repaired AND proved
 
 * **`cmaGidneyBackend`** (`ControlledModAdd/ctrlmodadd.prog`) and **`mrGidneyBackend`**
-  (`ModAddReg/modaddreg.prog`) — declare `toffoli: 10*(bits+1)`; measured `10*bits+12` at
-  bits=3,4,5,6,7. That is `10*(bits+1) + 2`: **the two unpriced `CCX`s already corrected in
-  `maCtrlModAddConst` this session.** Both alias that gadget and were missed. Two-number fix plus
-  re-proof.
+  (`ModAddReg/modaddreg.prog`). ⚠⚠ **THIS WAS NOT A "TWO-NUMBER FIX" — IT WAS A FOUR-KEY FIX**, and
+  the earlier entry here said otherwise. `toffoli`/`t` were short by the callee's two `CCX`s, yes;
+  but `clifford`/`ops` **were not functions of `bits` at all** — at `bits = 6` the one declared
+  expression had to equal BOTH `293` (`N=63, cst=31`) and `275` (`N=32, cst=1`), because five
+  `maCondAdd`s each cost `addCliff(n,c) = (8n-6) + 2·popc(n,c)`. No numeral edit could have fixed
+  that. Both aliases now carry the callee's own cell `ctrlCliff(bits+1, N, cst)`, which is what
+  their margins always mandated (*"the alias carries the callee's contract VERBATIM"*), and both
+  columns are proved in `Corpus/CorpusArithResourceModAddChain.lean` §9 with regression guards that
+  re-refuse the old `283` at BOTH points — an undercount at one and an overcount at the other.
+
+* **The nine `gidney_modadd.prog` rows.** Seven are closed (`maAddConst`, `maSubConst`,
+  `maCondAdd`, `maModAddDirty`, `maFlagUncompute`, `maModAddConst`, `maCtrlModAddConst`).
+  ⚠⚠ **THE BLOCKER NEVER EXISTED.** `CorpusArithResourceModAdd` §7 asked for *"a shape bridge
+  `unrollDown g n = unrollAsc (fun k => g (n-1-k)) n`"*; that is
+  `ExE.unrollDown_eq_unrollAsc_rev` (`ExE_Loops.lean:163`) in those characters, and
+  `CorpusArithResourceB.gadder_cost` (`:581`) had already used it to price the whole adder at all
+  `n ≥ 2`. The rows fell out as `cost_seq` compositions, exactly as §7 predicted they would.
+  ★ **The consolidation that made it finite**: `gadder_cost` is stated over `gidney.prog`'s env and
+  the rows live in `gidney_modadd.prog`'s. Re-proving the adder there would have been ~400
+  duplicated lines. It is unnecessary — `use` splices textually, so `elabAt` on the `gidAdder`
+  subtree is DEFEQ across the envs and `gadder_cost` transports by `rfl`, at symbolic width AND
+  symbolic fuel. Same trick reaches both alias files.
+
+### REFUTED — still open, numbers established
+
+* **`mxModMultShor` / `mxModMultFamily`** (`ModExp/modexp.prog`) — ⚠ FILED AS DEFERRED, ACTUALLY
+  REFUTED: they agree at **zero** points. The file carries `20 * multBits * (bits + 1)`, i.e.
+  `2*multBits ×` the pre-correction `10*(bits+1)`, so it inherited the two unpriced `CCX`s
+  `2*multBits` times over. `(2,3,2,2,2)` → measured `128/896/450` vs declared `120/840/510`.
+  ⚠⚠ AND `mxModMultFamily`'s `clifford` moves with `i` — the §4a defect one level out.
+
+* **`mmInPlace`** (`ModMult/modmult.prog`) — ⚠ ALSO FILED AS DEFERRED, ACTUALLY REFUTED.
+  `toffoli`/`t` match; `clifford` is short by `90/134/232/330` at `bits = 3/4/5/6`. Gap localised:
+  `cliff = cliff(mmConstGate(bits,N,a)) + cliff(mmConstGate(bits,N,(N-ainv)%N)) + 3*bits`, and the
+  two halves use different constants, so one shared popcount term cannot serve both.
+  ★ `mmStep` and `mmConstGate` agree at four points each and are provable today.
+
 * **`gidneyMeasReverse`** (`30_MeasAdder.prog`) — declares `clifford: 8*n − 3`, priced `10*n − 3`.
   Short by exactly `2n`. A **parametric** refutation proof is already written in
   `CorpusArithResourceMeas.lean`. **`gidneyAddMeasured`** inherits it (`12*n−6` vs `14*n−6`);
   **`measAdder`** carries it and is currently unstatable.
-* **`mcz`** in `FormalRV/QParamSpec/Corpus/Grover/20_Grover.prog` — same defect class, OUTSIDE the
-  Arithmetic corpus. The `CZ` mispricing is not local to `FormalRV/Arithmetic/`.
+
+* **`mcz`** in `FormalRV/QParamSpec/Corpus/Grover/20_Grover.prog` — CONFIRMED, and the corrected
+  expression is now known: **`clifford: 3`, a constant**, not `1`. `toffoli`/`t`/`rot`/`meas` agree
+  exactly at seven points; the body executes exactly ONE controlled-Z in either arm and the pricer
+  charges `crzCost 0 = 3`. Nothing blocks this row but the wrong numeral.
 
 ★ **THE CAUSE OF THE `CZ` FAMILY, ALREADY DIAGNOSED.** Blocks counted `CZ` as ONE gate; the
 canonical pricer charges THREE (`crzCost 0`, `QParam/GateLang.lean:1726`). Four rows were fixed
-and re-proved this session (`c9448205`, `f802e3e2`). ⚠ **The pricer ITSELF has a filed defect** —
+and re-proved (`c9448205`, `f802e3e2`). ⚠ **The pricer ITSELF has a filed defect** —
 `crzCost-undercounts-by-one-rotation` (2026-08-20, NOT FIXED): the emission is 3 S-class rotations
 + 2 CNOT, so the honest charge is **5**, not 3. Repairing it moves every `Circ.CZ`, `cphase` and
 QFT ladder in GE2021/Gidney/Shor. **When it is repaired the four fixed rows move again to
 11 / 10 / 12 / 9.** Decide deliberately whether to repair the model before or after finishing the
 column; doing it after means touching every `CZ`-bearing row twice.
 
-### DEFERRED — the numbers are confirmed, the statement shape is not
+### DEFERRED — re-measured, blocker confirmed REAL
 
-* `maAddConst`, `maSubConst`, `maCondAdd`, `maModAddDirty`, `maFlagUncompute`, `maModAddConst`,
-  `maCtrlModAddConst`, `maModMultConst`, `maModMultInPlace` — all blocked on **`gidAdder`'s
-  parametric cost**, which descends into a DESCENDING loop. `ExE.unrollDown_eq_unrollAsc_rev` is
-  the intended route and is unused so far. Close `gidAdder` and nine rows fall out.
-* `phPhaseWalkSkeleton`, `phPhaseupFullSkeleton`, `phOneHotRead`, `phPhaseupSkeleton`,
-  `msuMeas*`, `mmStep`, `mmConstGate`, `mmInPlace`, `mxModMult*`, `adGidneyAt` — numbers
-  CONFIRMED at 3–5 points each; blocked on self-recursive `ulGrayWalk`/`bqTree` (**fuel-bounded**:
-  a `∀ n` claim is FALSE past the fuel, so scope the statement).
-* `UnaryLookup`, `Windowed`, `BabbushQROM` — **NO FILE EXISTS**; that cluster died on an API error.
-  ~26 rows, untouched.
+* `phPhaseWalkSkeleton`, `phPhaseupFullSkeleton`, `phOneHotRead`, `phPhaseupSkeleton`, and all
+  three `msuMeas*` rows — numbers confirmed at 6–18 points each. The blocker is exactly one thing:
+  **these gadgets call THEMSELVES** and there is no loop constructor anywhere in them, so no rule
+  on the `unrollAsc`/`unrollDown` rail applies. Writing a self-recursion cost rule (a gadget whose
+  body is `if d ≠ 0 then … rec(d−1) … rec(d−1)` prices as `(2^d − 1)·cell`) belongs next to
+  `Ledger.unrollAsc`. ⚠ **The second, "independent" blocker is DEAD** — the `SExpr.sub` /
+  `Nat.cast_sub` need is discharged by `CorpusRail.valN_sub`, and `phPhaseWalkSkeleton`'s spec
+  column is provable parametrically in `d` today. ★ Concrete-depth rows for both files close by
+  plain `rfl` right now.
 
-⚠⚠ **A RECORDED REFUSAL IS A HYPOTHESIS — THREE WERE OVERTURNED TODAY, ONE OF THEM MINE.**
-I filed `gidLast`/`gidLastRev` as needing `elab_ite_true` by hand. They do not: at `GExpr.lit (m+1)`
-the elaborator's `GPred.eval` sees `Nat.beq (Nat.succ m) 0`, which reduces to `false`
-**structurally**, so the branch is taken during elaboration and the cost is plain `rfl`. **Check
-every DEFERRED label above before inheriting it.** And the guard IS load-bearing: the same gadget
-at `i = 0` prices at `clifford 0`, not the declared `1` — a symbolic-`i` row would be FALSE.
+* `maModMultConst`, `maModMultInPlace` — the last two of the nine. Their `clifford`/`ops` are
+  `Σ k < multBits . ctrlCliff(bits+1, N, (a·2^k) % N)`: a `Σ` over a `define` whose argument moves
+  with `k`. Spec side is reachable (`evalF_sum_nat` is binder-general; the summand is
+  `ctrlCliff_at_bits_succ`); the cost side needs `cost_unrollAsc_sum` at a cell that is itself a
+  `maCtrlModAddConst` call. One step, not a rail hole.
 
----
+* `adGidneyAt` (`Adder/transport.prog`) — declared forms match at seven widths, and BOTH recorded
+  blockers are dead. ⚠ **The real blocker was never named**: the body is `gidAdder(bits) @ shift(base)`,
+  whose `MapExpr.isId` is `false`, so `elabAt` takes `elab_call_placed` (`Elab.lean:296`) — and
+  every cost lemma in this tree is stated on the `idM` branch. That is an honest rail gap.
+
+### ✅ OVERTURNED — the files exist
+
+* `UnaryLookup/unarylookup.prog` (33 gadgets), `Windowed/windowed.prog` (42),
+  `BabbushQROM/babbushqrom.prog` (30). ⚠⚠ The previous entry read *"NO FILE EXISTS; that cluster
+  died on an API error. ~26 rows, untouched."* **All three exist, parse, and are among
+  `check_arith_progs.py`'s 16.** Every row surveyed AGREES with its declared block. They are
+  ordinary work, not a hole.
+
+⚠⚠ **A RECORDED REFUSAL IS A HYPOTHESIS.** Three were overturned on 2026-08-24 and six more on the
+day after. I filed `gidLast`/`gidLastRev` as needing `elab_ite_true` by hand. They do not: at
+`GExpr.lit (m+1)` the elaborator's `GPred.eval` sees `Nat.beq (Nat.succ m) 0`, which reduces to
+`false` **structurally**, so the branch is taken during elaboration and the cost is plain `rfl`.
+And the guard IS load-bearing: the same gadget at `i = 0` prices at `clifford 0`, not the declared
+`1` — a symbolic-`i` row would be FALSE.
 
 ## 4. THEN THE SEMANTIC COLUMN — AND IT IS WEAKER THAN IT READS
 

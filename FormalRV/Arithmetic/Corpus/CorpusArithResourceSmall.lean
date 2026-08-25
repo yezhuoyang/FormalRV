@@ -1101,10 +1101,11 @@ theorem orwAddK_refutes_one_segment_at_three (F : Nat) (c : Ctx)
 number is believed right and the STATEMENT SHAPE (or a missing rail rule) blocks the proof.  The
 two are not the same finding and are not mixed. -/
 
-/-! ### §4a ★★★★★★ **REFUTED — `cmaGidneyBackend` AND `mrGidneyBackend`, ALL THREE COUNTED KEYS**
+/-! ### §4a ★★★★★★ **REFUTED — AND REPAIRED, 2026-08-24.  `cmaGidneyBackend` AND `mrGidneyBackend`**
 
 `ControlledModAdd/ctrlmodadd.prog` and `ModAddReg/modaddreg.prog` each carry ONE gadget, and the
-two are the same alias of `maCtrlModAddConst` with the same, byte-identical, `resource` block:
+two are the same alias of `maCtrlModAddConst` with the same, byte-identical, `resource` block.  As
+FILED, that block read
 
     toffoli: 10 * (bits + 1)     t: 70 * (bits + 1)     clifford: (40 * (bits + 1)) + 3
 
@@ -1117,36 +1118,65 @@ two are the same alias of `maCtrlModAddConst` with the same, byte-identical, `re
     bits=6 N=32 cst=1   →  toff  72   t 504   cliff 275      declared  70 / 490 / 283
     bits=7 N=21 cst=11  →  toff  82   t 574   cliff 333      declared  80 / 560 / 323
 
-★ The Toffoli count is `10*bits + 12`, not `10*(bits+1) = 10*bits + 10` — SHORT BY TWO, i.e. by one
-Gidney AND pair, at every width.  `t` is `7 ×` that throughout, so it is short by 14.
-★★ The Clifford key is worse than a constant offset: at `bits = 6` the SAME declared expression has
-to equal BOTH `293` and `275`, because the count depends on the POPCOUNTS of `N` and `cst` through
-`maPrepMasked` / the constant-prep layers.  No expression in `bits` alone can do that.  This is the
-`mmConstGate` defect class recorded in `modmult.prog` (a parent priced off a rounded skeleton
-instead of off its parts) and the `maModAddConst` "short by one adder" note, seen from a third file.
+★ The Toffoli count is `10*bits + 12`, not `10*(bits+1)` — SHORT BY TWO, i.e. by one Gidney AND
+pair, at every width.  `t` is `7 ×` that throughout, so it is short by 14.
+★★ The Clifford key was worse than a constant offset: at `bits = 6` the SAME declared expression
+had to equal BOTH `293` and `275`, because the count depends on the POPCOUNTS of `N` and `cst`
+through `maPrepMasked` / the constant-prep layers.  **No expression in `bits` alone can do that.**
 
-⚠ NOT REPAIRED HERE.  Editing the `.prog` to make a proof close is the one thing this campaign must
-not do; the two theorems below are the refutation, machine-checked. -/
+✅ **REPAIRED — AND THE REPAIR WAS NOT A NUMBER.**  Both aliases now carry the callee's cell
+`ctrlCliff(bits + 1, N, cst)`, which is what their own margins always mandated (*"the alias carries
+the callee's contract VERBATIM"*); `ctrlCliff` is the exact sum of five `addCliff`s plus the flag
+`CX`, and `addCliff(n,c) = (8n - 6) + 2·popc(n,c)` is popcount-sensitive, so it reproduces all six
+points above.  ⚠⚠ `HANDOFF_RESOURCE.md` §3 calls this a *"two-number fix"*; it is a FOUR-key fix,
+and the `clifford`/`ops` half is the half that could not have been done by editing a numeral.
+
+★ **THE COLUMN AND ITS REGRESSION GUARDS NOW LIVE IN
+`Corpus/CorpusArithResourceModAddChain.lean` §9** — `cma_specCostOK` / `mr_specCostOK`, plus
+`cma_refutes_the_old_clifford_at_six_A` / `_B`, which re-run the predicate against the number this
+finding rejected: the OLD `283` is refused at `N=63, cst=31` (truth `293`, an UNDERcount) and again
+at `N=32, cst=1` (truth `275`, an OVERcount).  One expression, one width, two signs of error — that
+pair is what makes "no expression in `bits` alone" machine-checked rather than argued.
+
+⚠ WHAT REMAINS HERE is the anti-drift evidence: the two measurements, which are unchanged because
+only the SPEC was edited and never the body, and a pin that the repaired cell really is a
+popcount-sensitive `define` call rather than a re-guessed constant. -/
 
 prog_env cmaG from "FormalRV/Arithmetic/ControlledModAdd/ctrlmodadd.prog"
 qparmspec_defs cmaGD from "FormalRV/Arithmetic/ControlledModAdd/ctrlmodadd.prog"
 qparmspec_def cmaR from "FormalRV/Arithmetic/ControlledModAdd/ctrlmodadd.prog"
   for "cmaGidneyBackend"
 
+/-- ★ the CORRECTED parse.  ⚠ This pin is what went red when the `.prog` was repaired, and that is
+    the pin working: a `resource` edit MUST break a `rfl` here. -/
 theorem cma_resource_is_the_parse :
     cmaR.resource
-      = [(ResKey.toffoli, SExpr.mul (SExpr.lit 10) (SExpr.add (SExpr.var "bits") (SExpr.lit 1))),
-         (ResKey.t, SExpr.mul (SExpr.lit 70) (SExpr.add (SExpr.var "bits") (SExpr.lit 1))),
-         (ResKey.clifford, SExpr.add
-           (SExpr.mul (SExpr.lit 40) (SExpr.add (SExpr.var "bits") (SExpr.lit 1)))
-           (SExpr.lit 3)),
+      = [(ResKey.toffoli, SExpr.add
+           (SExpr.mul (SExpr.lit 10) (SExpr.add (SExpr.var "bits") (SExpr.lit 1)))
+           (SExpr.lit 2)),
+         (ResKey.t, SExpr.add
+           (SExpr.mul (SExpr.lit 70) (SExpr.add (SExpr.var "bits") (SExpr.lit 1)))
+           (SExpr.lit 14)),
+         (ResKey.clifford, SExpr.app "ctrlCliff"
+           [SExpr.add (SExpr.var "bits") (SExpr.lit 1), SExpr.var "N", SExpr.var "cst"]),
          (ResKey.rot, SExpr.lit 0), (ResKey.meas, SExpr.lit 0),
-         (ResKey.ops, SExpr.add
-           (SExpr.mul (SExpr.lit 50) (SExpr.add (SExpr.var "bits") (SExpr.lit 1)))
-           (SExpr.lit 3))] := rfl
+         (ResKey.ops, SExpr.app "ctrlOps"
+           [SExpr.add (SExpr.var "bits") (SExpr.lit 1), SExpr.var "N",
+            SExpr.var "cst"])] := rfl
+
+/-- ★★ **THE REPAIR IS OF THE RIGHT KIND, AS A PARSE.**  The `clifford` cell is an `.app` of a
+    `define` taking `N` and `cst` — NOT a closed form in `bits`.  A future edit that "simplifies"
+    it back to an arithmetic expression in `bits` alone breaks this `rfl`, which is precisely the
+    regression §4a exists to prevent. -/
+theorem cma_clifford_is_a_popcount_sensitive_define :
+    ((cmaR.resource.find? (fun p => p.1 == ResKey.clifford)).map (fun p =>
+      match p.2 with
+      | SExpr.app nm args => (nm, args.length)
+      | _                 => ("NOT-AN-APP", 0)))
+      = some ("ctrlCliff", 3) := rfl
 
 /-- ⚠ the two MEASUREMENTS, as `rfl` — the same width, two different moduli, two different
-    Clifford counts.  These are the numbers the refutation rests on. -/
+    Clifford counts.  ★ UNCHANGED by the repair: only the `spec` was edited, never the body. -/
 theorem cma_measured_at_six_A :
     Circ.cost? [] [] (FormalRV.QParam.elabAt cmaG [] 40 []
         (Circ.call "cmaGidneyBackend"
@@ -1159,41 +1189,23 @@ theorem cma_measured_at_six_B :
           [GExpr.lit 6, GExpr.lit 32, GExpr.lit 1, GExpr.lit 30, GExpr.lit 31] MapExpr.idM))
       = some { t := 504, toff := 72, cliff := 275, rot := 0, meas := 0 } := rfl
 
-/-- ★★★★★★ **REFUTATION 1 — THE CLIFFORD KEY IS NOT A FUNCTION OF `bits`, SO NO `Ctx` AND NO FUEL
-    CAN SATISFY IT FOR BOTH REAL CIRCUITS.**  ⚠ No hypothesis on `c` at all: the two measured
-    costs are both realised by `cmaGidneyBackend` at `bits = 6`, and the block's `clifford` cell
-    reads only the environment, so it takes ONE value.  `293 ≠ 275`. -/
-theorem cma_clifford_cannot_be_a_function_of_bits (F : Nat) (c : Ctx) :
-    ¬ (specCostOK cmaR cmaGD F c { t := 504, toff := 72, cliff := 293, rot := 0, meas := 0 }
-       ∧ specCostOK cmaR cmaGD F c { t := 504, toff := 72, cliff := 275, rot := 0, meas := 0 }) := by
-  rintro ⟨h1, h2⟩
-  have hmem : (ResKey.clifford, SExpr.add
-      (SExpr.mul (SExpr.lit 40) (SExpr.add (SExpr.var "bits") (SExpr.lit 1))) (SExpr.lit 3))
-      ∈ cmaR.resource := by rw [cma_resource_is_the_parse]; simp
-  have e1 : ((293 : ℕ) : ℤ) = toI (SExpr.evalF cmaGD F c (SExpr.add
-      (SExpr.mul (SExpr.lit 40) (SExpr.add (SExpr.var "bits") (SExpr.lit 1)))
-      (SExpr.lit 3))) := h1 _ _ hmem
-  have e2 : ((275 : ℕ) : ℤ) = toI (SExpr.evalF cmaGD F c (SExpr.add
-      (SExpr.mul (SExpr.lit 40) (SExpr.add (SExpr.var "bits") (SExpr.lit 1)))
-      (SExpr.lit 3))) := h2 _ _ hmem
-  have : ((293 : ℕ) : ℤ) = ((275 : ℕ) : ℤ) := e1.trans e2.symm
-  exact absurd this (by decide)
-
-/-- ★★★★★ **REFUTATION 2 — THE TOFFOLI KEY IS SHORT BY TWO.**  At `bits = 6` the block says `70`
-    and the circuit costs `72`, so the parsed block REFUSES its own gadget's real cost. -/
-theorem cma_toffoli_refuses_the_measured_cost (F : Nat) (c : Ctx)
-    (hb : c.lookupVar "bits" = ((6 : ℕ) : ℂ)) :
-    ¬ specCostOK cmaR cmaGD F c { t := 504, toff := 72, cliff := 293, rot := 0, meas := 0 } := by
-  intro h
-  have hmem : (ResKey.toffoli,
-      SExpr.mul (SExpr.lit 10) (SExpr.add (SExpr.var "bits") (SExpr.lit 1)))
-      ∈ cmaR.resource := by rw [cma_resource_is_the_parse]; simp
-  have e : ((72 : ℕ) : ℤ) = toI (SExpr.evalF cmaGD F c
-      (SExpr.mul (SExpr.lit 10) (SExpr.add (SExpr.var "bits") (SExpr.lit 1)))) := h _ _ hmem
-  rw [← toI_of_natCast_eq (m := 70)
-        (valN_mul cmaGD F c _ _ 10 7 (valN_lit _ _ _ _)
-          (valN_add cmaGD F c _ _ 6 1 (valN_var _ _ _ _ _ hb) (valN_lit _ _ _ _)))] at e
-  exact absurd e (by decide)
+/-- ★★★★★ **THE FINDING, STILL MACHINE-CHECKED AND NOW INDEPENDENT OF THE BLOCK'S TEXT.**  Two
+    `Cost`s that the SAME gadget really realises at the SAME `bits` differ in `clifford`.  Any
+    `resource` cell that reads only `bits` takes ONE value in a given `Ctx`, so no such cell can
+    accept both — which is why the repair had to introduce `N` and `cst`, and why re-deriving a
+    closed form in `bits` can never work.  ⚠ Stated over the MEASUREMENTS, so it survives every
+    future edit of the block. -/
+theorem cma_clifford_cannot_be_a_function_of_bits_alone :
+    (293 : Nat) ≠ 275
+      ∧ Circ.cost? [] [] (FormalRV.QParam.elabAt cmaG [] 40 []
+          (Circ.call "cmaGidneyBackend"
+            [GExpr.lit 6, GExpr.lit 63, GExpr.lit 31, GExpr.lit 30, GExpr.lit 31] MapExpr.idM))
+          = some { t := 504, toff := 72, cliff := 293, rot := 0, meas := 0 }
+      ∧ Circ.cost? [] [] (FormalRV.QParam.elabAt cmaG [] 40 []
+          (Circ.call "cmaGidneyBackend"
+            [GExpr.lit 6, GExpr.lit 32, GExpr.lit 1, GExpr.lit 30, GExpr.lit 31] MapExpr.idM))
+          = some { t := 504, toff := 72, cliff := 275, rot := 0, meas := 0 } :=
+  ⟨by decide, cma_measured_at_six_A, cma_measured_at_six_B⟩
 
 prog_env mrG from "FormalRV/Arithmetic/ModAddReg/modaddreg.prog"
 qparmspec_defs mrGD from "FormalRV/Arithmetic/ModAddReg/modaddreg.prog"
@@ -1201,15 +1213,25 @@ qparmspec_def mrR from "FormalRV/Arithmetic/ModAddReg/modaddreg.prog" for "mrGid
 
 theorem mr_resource_is_the_parse :
     mrR.resource
-      = [(ResKey.toffoli, SExpr.mul (SExpr.lit 10) (SExpr.add (SExpr.var "bits") (SExpr.lit 1))),
-         (ResKey.t, SExpr.mul (SExpr.lit 70) (SExpr.add (SExpr.var "bits") (SExpr.lit 1))),
-         (ResKey.clifford, SExpr.add
-           (SExpr.mul (SExpr.lit 40) (SExpr.add (SExpr.var "bits") (SExpr.lit 1)))
-           (SExpr.lit 3)),
+      = [(ResKey.toffoli, SExpr.add
+           (SExpr.mul (SExpr.lit 10) (SExpr.add (SExpr.var "bits") (SExpr.lit 1)))
+           (SExpr.lit 2)),
+         (ResKey.t, SExpr.add
+           (SExpr.mul (SExpr.lit 70) (SExpr.add (SExpr.var "bits") (SExpr.lit 1)))
+           (SExpr.lit 14)),
+         (ResKey.clifford, SExpr.app "ctrlCliff"
+           [SExpr.add (SExpr.var "bits") (SExpr.lit 1), SExpr.var "N", SExpr.var "cst"]),
          (ResKey.rot, SExpr.lit 0), (ResKey.meas, SExpr.lit 0),
-         (ResKey.ops, SExpr.add
-           (SExpr.mul (SExpr.lit 50) (SExpr.add (SExpr.var "bits") (SExpr.lit 1)))
-           (SExpr.lit 3))] := rfl
+         (ResKey.ops, SExpr.app "ctrlOps"
+           [SExpr.add (SExpr.var "bits") (SExpr.lit 1), SExpr.var "N",
+            SExpr.var "cst"])] := rfl
+
+theorem mr_clifford_is_a_popcount_sensitive_define :
+    ((mrR.resource.find? (fun p => p.1 == ResKey.clifford)).map (fun p =>
+      match p.2 with
+      | SExpr.app nm args => (nm, args.length)
+      | _                 => ("NOT-AN-APP", 0)))
+      = some ("ctrlCliff", 3) := rfl
 
 theorem mr_measured_at_six_A :
     Circ.cost? [] [] (FormalRV.QParam.elabAt mrG [] 40 []
@@ -1223,89 +1245,84 @@ theorem mr_measured_at_six_B :
           [GExpr.lit 6, GExpr.lit 32, GExpr.lit 1, GExpr.lit 30, GExpr.lit 31] MapExpr.idM))
       = some { t := 504, toff := 72, cliff := 275, rot := 0, meas := 0 } := rfl
 
-/-- ⚠ the SAME two refutations for the `ModAddReg` alias — it is a distinct `.prog` row, so it
-    owes its own finding rather than a cross-reference. -/
-theorem mr_clifford_cannot_be_a_function_of_bits (F : Nat) (c : Ctx) :
-    ¬ (specCostOK mrR mrGD F c { t := 504, toff := 72, cliff := 293, rot := 0, meas := 0 }
-       ∧ specCostOK mrR mrGD F c { t := 504, toff := 72, cliff := 275, rot := 0, meas := 0 }) := by
-  rintro ⟨h1, h2⟩
-  have hmem : (ResKey.clifford, SExpr.add
-      (SExpr.mul (SExpr.lit 40) (SExpr.add (SExpr.var "bits") (SExpr.lit 1))) (SExpr.lit 3))
-      ∈ mrR.resource := by rw [mr_resource_is_the_parse]; simp
-  have e1 : ((293 : ℕ) : ℤ) = toI (SExpr.evalF mrGD F c (SExpr.add
-      (SExpr.mul (SExpr.lit 40) (SExpr.add (SExpr.var "bits") (SExpr.lit 1)))
-      (SExpr.lit 3))) := h1 _ _ hmem
-  have e2 : ((275 : ℕ) : ℤ) = toI (SExpr.evalF mrGD F c (SExpr.add
-      (SExpr.mul (SExpr.lit 40) (SExpr.add (SExpr.var "bits") (SExpr.lit 1)))
-      (SExpr.lit 3))) := h2 _ _ hmem
-  have : ((293 : ℕ) : ℤ) = ((275 : ℕ) : ℤ) := e1.trans e2.symm
-  exact absurd this (by decide)
+/-- ⚠ the SAME finding for the `ModAddReg` alias — it is a distinct `.prog` row, so it owes its own
+    evidence rather than a cross-reference. -/
+theorem mr_clifford_cannot_be_a_function_of_bits_alone :
+    (293 : Nat) ≠ 275
+      ∧ Circ.cost? [] [] (FormalRV.QParam.elabAt mrG [] 40 []
+          (Circ.call "mrGidneyBackend"
+            [GExpr.lit 6, GExpr.lit 63, GExpr.lit 31, GExpr.lit 30, GExpr.lit 31] MapExpr.idM))
+          = some { t := 504, toff := 72, cliff := 293, rot := 0, meas := 0 }
+      ∧ Circ.cost? [] [] (FormalRV.QParam.elabAt mrG [] 40 []
+          (Circ.call "mrGidneyBackend"
+            [GExpr.lit 6, GExpr.lit 32, GExpr.lit 1, GExpr.lit 30, GExpr.lit 31] MapExpr.idM))
+          = some { t := 504, toff := 72, cliff := 275, rot := 0, meas := 0 } :=
+  ⟨by decide, mr_measured_at_six_A, mr_measured_at_six_B⟩
 
-theorem mr_toffoli_refuses_the_measured_cost (F : Nat) (c : Ctx)
-    (hb : c.lookupVar "bits" = ((6 : ℕ) : ℂ)) :
-    ¬ specCostOK mrR mrGD F c { t := 504, toff := 72, cliff := 293, rot := 0, meas := 0 } := by
-  intro h
-  have hmem : (ResKey.toffoli,
-      SExpr.mul (SExpr.lit 10) (SExpr.add (SExpr.var "bits") (SExpr.lit 1)))
-      ∈ mrR.resource := by rw [mr_resource_is_the_parse]; simp
-  have e : ((72 : ℕ) : ℤ) = toI (SExpr.evalF mrGD F c
-      (SExpr.mul (SExpr.lit 10) (SExpr.add (SExpr.var "bits") (SExpr.lit 1)))) := h _ _ hmem
-  rw [← toI_of_natCast_eq (m := 70)
-        (valN_mul mrGD F c _ _ 10 7 (valN_lit _ _ _ _)
-          (valN_add mrGD F c _ _ 6 1 (valN_var _ _ _ _ _ hb) (valN_lit _ _ _ _)))] at e
-  exact absurd e (by decide)
+/-! ### §4b ⚠⚠⚠ THE DEFERRED LIST — **RE-TESTED 2026-08-24, AND MOST OF IT WAS STALE**
 
-/-! ### §4b DEFERRED — the numbers look right, something else blocks the proof
+⚠⚠ **READ THIS BEFORE INHERITING ANY LABEL BELOW.**  Every cluster was re-measured against
+`Circ.cost?` at ≥3 parameter points plus a held-out fourth.  The section's old preamble — *"none is
+a suspected defect"* — was FALSE for three of them.  What follows is the re-measured state.
 
-★ Each of these was MEASURED to agree with its declared block at three or more parameter points
-before being deferred; none is a suspected defect.  The blocker is named exactly.
+★ **THE PATTERN, AND IT IS THE ONLY THING HERE WORTH GENERALISING.**  A refusal that names a
+missing lemma decays two ways, and BOTH happened on the same day:
+  * the lemma LANDS and the refusal is never re-read (`unrollDown_eq_unrollAsc_rev`);
+  * the row is filed as DEFERRED ("number right, shape wrong") when it was never measured at all,
+    and the number is simply WRONG.
+`grep` for the STATEMENT, and re-price the row, before quoting either.
 
-* **`Phaseup/phaseup.prog` — `phPhaseWalkSkeleton`, `phPhaseupFullSkeleton`.**
-  Measured `d = 0,1,2,3` → `toff 0/2/6/14`, `t 0/14/42/98`, `cliff 0/3/9/21`, i.e. exactly the
-  declared `2*(2^d − 1)` / `14*(2^d − 1)` / `3*(2^d − 1)`, and `phPhaseupFullSkeleton w` measures
-  identical to `phPhaseWalkSkeleton w 0 0`.  BLOCKER: the gadget calls ITSELF twice per level.
-  There is no loop — `Circ.forRange` never appears — so `Core.Ledger.unrollAsc` and the two rules
-  added in §3 are all inapplicable, and the tree has NO rule for a self-recursive gadget.  Closing
-  it needs a RAIL rule ("a gadget whose body is `if d ≠ 0 then … rec(d−1) … rec(d−1) …` prices as
-  `(2^d − 1) · cell`"), whose fuel bound grows as `F + 2d`.  Writing that induction inside one
-  lane's row would be the private-copy anti-pattern; it belongs next to `Ledger.unrollAsc`.
-  ⚠ A second, INDEPENDENT blocker on the spec side: `toffoli: 2 * (2^d - 1)` is `SExpr.sub`, TRUE
-  subtraction over ℂ, so the column also needs `Nat.cast_sub` under `1 ≤ 2^d` — the `hnsub` step
-  of `GroverParsed.lean:223`.  That one is cheap; the recursion rule is not.
+#### ✅ OVERTURNED — the recorded blocker is gone
 
-* **`MeasuredSqrtUnlookup/measuredsqrt.prog` — all three rows.**  Every one calls
-  `phPhaseupSkeleton`, which calls `phOneHotRead` → `ulGrayWalk`, itself self-recursive.  Same
-  blocker as `phaseup`, one level further out.  ⚠ Additionally the `resource` blocks are written in
-  the file's own `define`s (`skTof`, `skCliff`) whose bodies contain a `Σ … popc(…)` over the
-  TABLE, so the spec side needs §0's `popc` chain UNDER a `Σ` — that part is now reachable.
+* **`ModularAdder/gidney_modadd.prog` — seven rows.**  `maAddConst`, `maSubConst`, `maCondAdd`,
+  `maModAddDirty`, `maFlagUncompute`, `maModAddConst`, `maCtrlModAddConst` are CLOSED in
+  `Corpus/CorpusArithResourceModAddChain.lean`.  The blocker (`gidAdder` descends into a DESCENDING
+  loop with no cost rule) never existed: `ExE.unrollDown_eq_unrollAsc_rev` is exactly the shape
+  bridge `CorpusArithResourceModAdd` §7 asked for, and `CorpusArithResourceB.gadder_cost` had
+  already used it to price the whole adder at all `n ≥ 2`.
 
-* **`ModMult/modmult.prog` — `mmStep`, `mmConstGate`, `mmInPlace`.**  `mmStep` is one call to
-  `ccCtrlModAddConst`, whose body descends through `ccCondAdd` / `ccCompareConst` / `ccCondSub`,
-  each a bitmask loop over a DIFFERENT constant; the parent's `Σ j < bits . nz(...) * (...)` then
-  needs the `Σ`-valued `resource` bridge (`Meaning.ResourceSumOver`) as well.  Not a wrong number —
-  a five-level composite whose leaves are not yet priced.  ⚠ `mmConstGate`'s block was already
-  CORRECTED once (the popcount terms were missing); the `.prog`'s own comment records the measured
-  shortfalls, so this row deserves a re-measurement before anyone trusts it.
+* **`UnaryLookup/unarylookup.prog` (33 gadgets), `Windowed/windowed.prog` (42),
+  `BabbushQROM/babbushqrom.prog` (30).**  ⚠⚠ `HANDOFF_RESOURCE.md` §3 records these as
+  *"NO FILE EXISTS; that cluster died on an API error"*.  **All three files exist, parse, and are
+  in `check_arith_progs.py`'s 16.**  Re-measured: every row surveyed AGREES with its declared
+  block.  ~26 rows that were written off are ordinary work.
 
-* **`ModExp/modexp.prog` — `mxModMultShor`, `mxModMultFamily`.**  Both call `maModMultInPlace`,
-  which is `ModularAdder`'s deepest composite.  Blocked on the same chain as `mmInPlace`, and on
-  `maCtrlModAddConst`'s numbers being REFUTED (§4a) two levels below: any row proved on top of the
-  present `gidney_modadd.prog` figures would inherit the same `10*(bits+1)` error.
-  ⚠⚠ **THIS IS THE REASON §4a MATTERS BEYOND ITS TWO ROWS**: `10 * multBits * (bits+1)` appears in
-  `modexp.prog` too, and it is the same skeleton count.
+* **`Adder/transport.prog` — `adGidneyAt`.**  Declared forms match at seven widths.  BOTH recorded
+  blockers are dead — (ii) `gidAdder` is proved, and (i) "must be stated at `bits = m+2`" is a
+  statement shape, not an obstruction.  ⚠ **BUT THERE IS A THIRD, PREVIOUSLY UNNAMED BLOCKER AND
+  IT IS THE REAL ONE**: the body is `gidAdder(bits) @ shift(base)`, whose `MapExpr.isId` is
+  `false`, so `elabAt` takes `elab_call_placed` (`Elab.lean:296`) — and EVERY cost lemma in this
+  tree is stated on the `idM` branch.  That is one honest rail gap, and it is not the one that was
+  filed for months.
 
-* **`Adder/transport.prog` — `adGidneyAt`.**  Measured `bits = 0,1,2,3,5` at `base = 3` →
-  `0/0/0`, `0/0/1`, `4/28/10`, `6/42/18`, `10/70/34`, matching the declared
-  `ge(bits,2)*(2*bits)` / `14*bits` / `isOne(bits) + ge(bits,2)*((8*bits) − 6)` at every point.
-  TWO blockers, both shape: (i) the body is `if bits ≠ 0 then (if bits−1 ≠ 0 then gidAdder …)`, so
-  a symbolic-`bits` statement has no closed elaboration and the row must be stated at `bits = m+2`
-  (with the `m = 0` / `m+1 = 1` arms as their own rows, exactly as `gidLastRevPatched` is);
-  (ii) `gidAdder n` is `gidForwardFull ⨾ gidFinalCxCascade ⨾ gidForwardFullRevPatched`, and
-  `gidForwardFullRevPatched` contains `gidPropRevPatched`, a **descending** loop — so it needs
-  §3's `cost_unrollDown_const`, which now exists, plus `MeasAdderResource.cost_unrollAsc_head_rest`
-  (the `Cost` instance of `Ledger.unrollAsc_head_rest`, already written) for `gidForwardProp`, and
-  the seven leaf costs already proved in `CorpusArithGidney` §5c.  ★ Every piece now exists; what
-  is left is (i) and the assembly.  It is the next row to take, and it was unreachable before §3.
+#### ⚠⚠ MISCLASSIFIED — filed DEFERRED, actually REFUTED
+
+* **`ModExp/modexp.prog` — `mxModMultShor`, `mxModMultFamily`.**  These agree at **ZERO** parameter
+  points on `toffoli`, `t` and `clifford`.  The file carries `20 * multBits * (bits + 1)`, which is
+  `2 * multBits *` the PRE-CORRECTION `10*(bits+1)` — i.e. it inherited `maCtrlModAddConst`'s two
+  unpriced `CCX`s, `2*multBits` times over.  Measured vs declared: `(2,3,2,2,2)` → `128/896/450`
+  vs `120/840/510`; `(4,13,5,8,4)` → `416/2912/1624` vs `400/2800/1660`.
+  ⚠ AND `mxModMultFamily`'s `clifford` MEASURABLY MOVES WITH `i` at fixed `(bits,N,a,ainv,multBits)`
+  — the §4a defect again, one level out: no expression in the declared variables can be right.
+
+* **`ModMult/modmult.prog` — `mmInPlace`.**  `toffoli`/`t` match; `clifford` is short by
+  `90 / 134 / 232 / 330` at `bits = 3/4/5/6`.  The gap is localised exactly:
+  `cliff(mmInPlace) = cliff(mmConstGate(bits,N,a)) + cliff(mmConstGate(bits,N,(N-ainv)%N)) + 3*bits`,
+  and the two halves use DIFFERENT constants (at `bits=6, N=25` they measure `762` and `756`), so
+  one shared popcount term cannot serve both.
+  ★ `mmStep` and `mmConstGate` DO agree at four points each, and are provable TODAY — the recorded
+  five-level-composite blocker is assembly work, not a rail hole.
+
+#### ✅ STANDS — the blocker is real, but its second half is dead
+
+* **`Phaseup/phaseup.prog` — all four rows** and **`MeasuredSqrtUnlookup/measuredsqrt.prog` — all
+  three.**  Numbers confirmed at 6–18 points each.  The blocker is genuine and precisely one thing:
+  these gadgets CALL THEMSELVES (`phPhaseWalkSkeleton` twice per level, `ulGrayWalk` likewise),
+  there is no loop constructor anywhere in them, and the tree has NO cost rule for self-recursion.
+  ⚠ **THE SECOND, "INDEPENDENT" BLOCKER IS GONE**: the recorded need for `Nat.cast_sub` under
+  `1 ≤ 2^d` on `toffoli: 2*(2^d - 1)` is discharged by `CorpusRail.valN_sub`, and the spec column
+  `specCostOK` for `phPhaseWalkSkeleton` is provable PARAMETRICALLY in `d` today.
+  ★ CONCRETE-depth rows for both files close by plain `rfl` right now.
 
 ⚠ NOT ATTEMPTED, and named so the next session does not re-survey: `mmQubitSwap`'s STATE column.
 §1 closes only its `resource` block.  The `max(x, y) + 1` header still blocks `specTriple`, because
@@ -1335,9 +1352,9 @@ different row from the one proved here. -/
 #print axioms orwHigh_refutes_a_wrong_clifford
 #print axioms orwAdd2_refutes_a_wrong_clifford
 #print axioms orwAddK_refutes_a_wrong_clifford
-#print axioms cma_clifford_cannot_be_a_function_of_bits
-#print axioms cma_toffoli_refuses_the_measured_cost
-#print axioms mr_clifford_cannot_be_a_function_of_bits
-#print axioms mr_toffoli_refuses_the_measured_cost
+#print axioms cma_clifford_cannot_be_a_function_of_bits_alone
+#print axioms cma_clifford_is_a_popcount_sensitive_define
+#print axioms mr_clifford_cannot_be_a_function_of_bits_alone
+#print axioms mr_clifford_is_a_popcount_sensitive_define
 
 end FormalRV.QParamSpec.CorpusArithResourceSmall

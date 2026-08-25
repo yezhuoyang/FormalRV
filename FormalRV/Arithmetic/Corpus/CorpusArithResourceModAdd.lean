@@ -401,20 +401,27 @@ theorem maPrepConst_resource_is_the_parse :
 theorem maPrepConst_resource_is_not_empty : maPrepConstR.resource ≠ [] := by
   rw [maPrepConst_resource_is_the_parse]; simp
 
-theorem maPrepConst_cost (bits cst : Nat) (env : List (String × Nat)) :
-    Circ.cost? env [] (FormalRV.QParam.elabAt maG [] 16 env
+/-- ⚠ **STATED AT `F + 16`, NOT AT THE LITERAL `16`.**  A caller's parse puts this callee at
+    whatever fuel the CALLER had minus one, and `maAddConst` / `maCondAdd` sit above it at
+    `F + 19` — so a pin at the numeral `16` cannot be composed.  Groundness saturation
+    (`Elab.elab_lower_ge`) does NOT rescue a numeral pin here: §7b′ records that the witness
+    `isGround (elabAt … f env c) = true` is not computable at a SYMBOLIC `bits`, because `elabAt`
+    produces `unrollAsc … (bits - 0)`.  The fuel variable is the honest form and the proof is
+    unchanged — `14` becomes `F + 14`. -/
+theorem maPrepConst_cost (F bits cst : Nat) (env : List (String × Nat)) :
+    Circ.cost? env [] (FormalRV.QParam.elabAt maG [] (F + 16) env
         (Circ.call "maPrepConst" [GExpr.lit bits, GExpr.lit cst] MapExpr.idM))
       = some { t := 0, toff := 0, cliff := popcN cst bits, rot := 0, meas := 0 } := by
-  show (FormalRV.QParam.elabAt maG [] (14 + 2) env
+  show (FormalRV.QParam.elabAt maG [] ((F + 14) + 2) env
       (Circ.call "maPrepConst" [GExpr.lit bits, GExpr.lit cst] MapExpr.idM)).costN? 0 env [] = _
-  rw [cost_call_forRange_sum env env 14 (genv := maG) (aenv := [])
+  rw [cost_call_forRange_sum env env (F + 14) (genv := maG) (aenv := [])
         (name := "maPrepConst") rfl [GExpr.lit bits, GExpr.lit cst] rfl rfl
         (v := "k") (lo := GExpr.lit 0) (hi := GExpr.lit bits)
         (cell := Circ.ite (GPred.testBit (GExpr.lit cst) (GExpr.var "k"))
                    (Circ.X ((GExpr.lit 3).mul (GExpr.var "k"))) Circ.skip) rfl
         (fun k => ({ cliff := if Nat.testBit cst k then 1 else 0 } : Cost))
         (fun k => by
-          show (FormalRV.QParam.elabAt maG [] (13 + 1) (("k", 0 + k) :: env)
+          show (FormalRV.QParam.elabAt maG [] ((F + 13) + 1) (("k", 0 + k) :: env)
               (Circ.ite (GPred.testBit (GExpr.lit cst) (GExpr.var "k"))
                 (Circ.X ((GExpr.lit 3).mul (GExpr.var "k"))) Circ.skip)).costN? 0 env [] = _
           rw [FormalRV.QParam.elab_ite]
@@ -489,21 +496,22 @@ theorem maPrepMasked_resource_is_the_parse :
 theorem maPrepMasked_resource_is_not_empty : maPrepMaskedR.resource ≠ [] := by
   rw [maPrepMasked_resource_is_the_parse]; simp
 
-theorem maPrepMasked_cost (bits N flag : Nat) (env : List (String × Nat)) :
-    Circ.cost? env [] (FormalRV.QParam.elabAt maG [] 16 env
+/-- ⚠ FUEL-GENERAL for the same reason as `maPrepConst_cost` above — `maCondAdd` composes it. -/
+theorem maPrepMasked_cost (F bits N flag : Nat) (env : List (String × Nat)) :
+    Circ.cost? env [] (FormalRV.QParam.elabAt maG [] (F + 16) env
         (Circ.call "maPrepMasked" [GExpr.lit bits, GExpr.lit N, GExpr.lit flag] MapExpr.idM))
       = some { t := 0, toff := 0, cliff := popcN N bits, rot := 0, meas := 0 } := by
-  show (FormalRV.QParam.elabAt maG [] (14 + 2) env
+  show (FormalRV.QParam.elabAt maG [] ((F + 14) + 2) env
       (Circ.call "maPrepMasked" [GExpr.lit bits, GExpr.lit N, GExpr.lit flag]
         MapExpr.idM)).costN? 0 env [] = _
-  rw [cost_call_forRange_sum env env 14 (genv := maG) (aenv := [])
+  rw [cost_call_forRange_sum env env (F + 14) (genv := maG) (aenv := [])
         (name := "maPrepMasked") rfl [GExpr.lit bits, GExpr.lit N, GExpr.lit flag] rfl rfl
         (v := "k") (lo := GExpr.lit 0) (hi := GExpr.lit bits)
         (cell := Circ.ite (GPred.testBit (GExpr.lit N) (GExpr.var "k"))
                    (Circ.CX (GExpr.lit flag) ((GExpr.lit 3).mul (GExpr.var "k"))) Circ.skip) rfl
         (fun k => ({ cliff := if Nat.testBit N k then 1 else 0 } : Cost))
         (fun k => by
-          show (FormalRV.QParam.elabAt maG [] (13 + 1) (("k", 0 + k) :: env)
+          show (FormalRV.QParam.elabAt maG [] ((F + 13) + 1) (("k", 0 + k) :: env)
               (Circ.ite (GPred.testBit (GExpr.lit N) (GExpr.var "k"))
                 (Circ.CX (GExpr.lit flag) ((GExpr.lit 3).mul (GExpr.var "k")))
                 Circ.skip)).costN? 0 env [] = _
@@ -557,32 +565,40 @@ theorem maPrepMasked_refutes_five_at_five_twentyone (F : Nat) (c : Ctx)
   maPrepMasked_refutes_a_wrong_clifford F c 5 21 hb hN { cliff := 5 } (by decide)
 
 
-/-! ## §7 ⚠⚠ REFUSALS — THE NINE ROWS THIS FILE DOES **NOT** CLOSE, AND WHY
+/-! ## §7 ⚠⚠ THE NINE ROWS THIS FILE DOES NOT CLOSE — ✅ **SEVEN OF THEM ARE NOW CLOSED
+    ELSEWHERE**, AND THE BLOCKER BELOW WAS ALREADY DEAD WHEN IT WAS WRITTEN
 
 ★ NOTHING BELOW IS REFUTED.  Every one of the nine declared blocks was re-measured against
 `Circ.cost?` on the elaborated call at the parameter points listed, and every one AGREES.  The
 obstruction is a STATEMENT-SHAPE / RAIL problem, not a number problem, so each is DEFERRED.
 
-⚠⚠ **THE ONE BLOCKER, NAMED ONCE.**  All nine reach `gidAdder` (through `maAddConst` or
-`maCondAdd`), and
+⚠⚠⚠ **UPDATE 2026-08-24 — THE BLOCKER STATED BELOW DOES NOT EXIST, AND THE FIX IT ASKS FOR WAS
+ALREADY IN THE TREE.**  The paragraph asks for *"a shape bridge
+`unrollDown g n = unrollAsc (fun k => g (n-1-k)) n`"*.  That is
+`FormalRV.QParam.ExE.unrollDown_eq_unrollAsc_rev` (`ExE_Loops.lean:163`), in those characters,
+and it predates this refusal.  `CorpusArithResourceB` §7–§9 had ALREADY used it to price
+`gidPropRevPatched`, `gidForwardFullRevPatched` and `gidAdder` parametrically at all `n ≥ 2`
+(`gadder_cost`, `:581`).  ⇒ Seven of the nine rows — `maAddConst`, `maSubConst`, `maCondAdd`,
+`maModAddDirty`, `maFlagUncompute`, `maModAddConst`, `maCtrlModAddConst` — are closed in
+`Corpus/CorpusArithResourceModAddChain.lean`, exactly as the last line of this section predicted
+(`cost_seq` compositions over §5/§6).  Only `maModMultConst` and `maModMultInPlace` remain, on the
+`Σ`-bridge noted below.
+
+★★ **THE LESSON, AND IT IS THE ONE WORTH KEEPING.**  This refusal was accurate about the SHAPE it
+needed and wrong about whether the tree had it.  A refusal that names a missing lemma must be
+re-tested against the tree before it is inherited — `grep` for the statement, not for the prose.
+Two other refusals in this campaign were stale in the same way on the same day.
+
+⚠ HISTORICAL, kept because §7b pins it: the chain is
 
     gidAdder(n)                  = gidForwardFull(n) ⨾ gidFinalCxCascade(n)
                                      ⨾ gidForwardFullRevPatched(n)
     gidForwardFullRevPatched(n)  = gidLastRevPatched(n-1) ⨾ gidPropRevPatched(n-1)
     gidPropRevPatched(n)         = `for n > j ≥ 0:` …                   ← DESCENDING
 
-`elabAt` compiles a descending loop to `FormalRV.QParam.unrollDown` = `downFrom … Circ.skip`
-(`Elab.lean:356,379`), and THE TREE HAS NO COST RULE FOR THAT SHAPE.  The three loop rules on this
-rail — `Core.Ledger.unrollAsc`, `Core.Ledger.unrollAsc_head_rest`, `Grover.cost_unrollAsc_sum` —
-all walk `unrollAsc`, whose peel is at the TAIL; `Elab.downFrom_succ` proves the descending shape
-peels at the SEED instead, so no instance of the ascending ledger applies.  Writing one here would
-be a SECOND loop induction on a rail that was deliberately consolidated to one, so it was not
-written.  ⚠ `Audit/CainXu2026/ResourceProof.lean:1229` records the same hole independently.
-
-⇒ **the unblocking work is ONE rail lemma** (a `Ledger`-derived walk for `downFrom`, or a shape
-bridge `unrollDown g n = unrollAsc (fun k => g (n-1-k)) n`), in `Core/Ledger.lean` or
-`Grover.lean` — NOT nine row-level proofs.  After it lands, the nine rows are `cost_seq`
-compositions over §5/§6 and the seven §5c leaves of `CorpusArithGidney`.
+and `elabAt` does compile a descending loop to `FormalRV.QParam.unrollDown` (`Elab.lean:356,379`).
+What was false is the next clause — that no rule walks it.  ⚠ `Audit/CainXu2026/ResourceProof.lean:1229`
+records the same hole independently and is stale for the same reason.
 
 ★ THE MEASUREMENTS, so the next agent does not re-derive them.  `Circ.cost? [] [] (elabAt maG []
 <fuel> [] (Circ.call n <args> MapExpr.idM))`, and `gidAdder(n)` itself for reference:
