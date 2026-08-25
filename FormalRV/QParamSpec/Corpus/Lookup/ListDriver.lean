@@ -2,10 +2,10 @@
   **THE LIST-LEVEL RECORD-BAND DRIVER** — the `2^d - 1`-fold analogue of the one-wire
   `satisfiesKetStab_of_two_branches`, and the artifact the three `40_Lookup.prog` rows need.
 
-  ⚠⚠ **THESE ARE REDUCTIONS, NOT CLOSED ROWS.**  `lkSeg_row_at_d2_of_run` states
-  `unaryQROMSegCoh` at `d = 2` from ONE hypothesis `h`, an equation on the channel `C`, and nothing
-  here proves `h`.  Deliberately named `_of_run`, never `_correct`, so `survey_basis_rows.py`
-  does not key a row on it — it keys on the stem `<block>_correct` and never inspects hypotheses.
+  ⚠⚠ **NOTHING HERE CLOSES A ROW**, and no name ends in `_correct` — `survey_basis_rows.py` keys
+  rows on that stem and never inspects hypotheses.  ⚠ The `d = 2` reduction that used to live in
+  §5 was DELETED on 2026-08-25: it was VACUOUS (unbounded binders). Its corrected, bounded
+  replacement is in `Corpus/Lookup/SegCohD2.lean`.
 
   ✅ The `| none =>` arm was CORRECTED in `QParamMeaning.lean` (2026-08-25), so these rows are
   stated against the REAL `specTriple`, not a local copy of a proposed obligation. Before that flip
@@ -22,7 +22,8 @@
   * §3  BOTH controls: `branch_mixture_accepted_and_full_equality_refuses` (it accepts what the old
         arm refused) and `list_driver_still_refutes_a_named_wire_error` (it still refuses a real
         error). A driver that only ever accepts would be worthless.
-  * §5  the `unaryQROMSegCoh` lane at `d = 2`. ★ BOTH SIDES MEASURED OFF THE PARSE AT ONE POINT:
+  * §5  the `unaryQROMSegCoh` lane at `d = 2`. ⚠ its two REDUCTION theorems were DELETED as VACUOUS
+        — see the §5 note and `Corpus/Lookup/SegCohD2.lean`. ★ BOTH SIDES MEASURED OFF THE PARSE:
         the wires the `ensures` does not name, and the record slots the ELABORATED CIRCUIT writes,
         are BOTH `[7, 8, 9]`. Plus `lkSeg_branch_core_always_exists`, which shows the reduction's
         second conjunct hides no unsatisfiable side condition.
@@ -791,20 +792,27 @@ noncomputable def inVec (jy ju : Nat) (g : ℕ → ℂ) : Matrix (Fin (2 ^ 10)) 
 noncomputable def outVec (jy ju : Nat) (g : ℕ → ℂ) : Matrix (Fin (2 ^ 10)) (Fin 1) ℂ :=
   Ket.toVec lkDefs 64 (ctxAt jy ju g) 10 lkSegKet
 
-theorem lkSeg_row_at_d2_of_branches (C : BaseCom 10)
-    (h : ∀ (jy ju : Nat) (g : ℕ → ℂ), ∃ A : DensityMat 10,
-      c_eval C (inVec jy ju g * (inVec jy ju g)ᴴ) = branchSum 10 (allMasks [7, 8, 9]) A
-      ∧ (8 : Nat) • A = outVec jy ju g * (outVec jy ju g)ᴴ) :
-    specTriple lkSegReq lkDefs 64 ctx2 10 C := by
-  intro jy _ ju _ g
-  obtain ⟨A, hrun, htgt⟩ := h jy ju g
-  refine satisfiesKetStab_of_branches lkDefs 64 (ctxAt jy ju g) 10 lkSegKet
-    (allMasks [7, 8, 9]) A _ ?_ hrun ?_
-  · rw [lkSeg_restWires_at_d2 jy ju g]; exact allMasks_sub [7, 8, 9]
-  · rw [allMasks_length]
-    show (2 ^ 3 : Nat) • A = _
-    rw [show (2 ^ 3 : Nat) = 8 from rfl]
-    exact htgt
+/-! ⚠⚠⚠ **TWO THEOREMS WERE DELETED FROM HERE ON 2026-08-25: THEY WERE VACUOUS.**
+
+`lkSeg_row_at_d2_of_branches` and `lkSeg_row_at_d2_of_run` reduced the `unaryQROMSegCoh` row at
+`d = 2` to a hypothesis quantified `∀ (jy ju : Nat)` — **UNBOUNDED**, because their proofs opened
+`specTriple`'s prefix with `intro jy _ ju _ g` and THREW THE BOUNDS AWAY. `specTriple`'s prefix is
+`∀ y < 2^W . ∀ u < 2 . ∀α`.
+
+That is not a cosmetic slip. The `assumes` writes `|u⟩_q[ctlW]` — ONE wire — so it only ever sees
+`Nat.testBit u 0`, while the `ensures` writes `|xorLow(W, y, u*T[…])⟩`, which reads bit 1 of `u`
+too. So `inVec jy 0 g = inVec jy 2 g` EXACTLY, while the two targets differ by `1.25e-01`:
+the hypothesis pinned one channel output against two different targets and **no `C` satisfied it**.
+`SegCohD2.lkSeg_run_hypothesis_is_unsatisfiable` PROVES `∀ C, ¬ h`, axiom-clean.
+
+✅ The replacement is `SegCohD2.lkSeg_row_at_d2_of_run_bounded` — identical conclusion, hypothesis
+restricted to `∀ jy < 4, ∀ ju < 2`. It costs exactly two arithmetic facts (`lkSeg_ybound`,
+`lkSeg_ubound`), and on that range the equation is TRUE against the REAL lowering: worst residual
+`1.8e-16` over 40 points and `3.1e-15` over 240 random-complex-α points, with eleven controls.
+
+★ THE LESSON, AND IT COST A COMMIT: this file shipped `lkSeg_branch_core_always_exists` as its
+anti-vacuity check — but that only witnessed the SECOND CONJUNCT of the hypothesis, not that the
+hypothesis as a whole had a MODEL. **An anti-vacuity witness must be about the WHOLE hypothesis.** -/
 
 /-- ⚠ **THE SECOND CONJUNCT CARRIES NO CONTENT ON ITS OWN** — `A := ¼·2⁻¹ · target` solves it for
     any target whatsoever.  So `h` above is an equation on `C` ALONE, and the reduction has not
@@ -814,21 +822,9 @@ theorem lkSeg_branch_core_always_exists (M : DensityMat 10) :
   rw [← Nat.cast_smul_eq_nsmul ℂ, smul_smul]
   norm_num
 
-/-- ★★★★★★★ **THE SAME REDUCTION WITH THE EXISTENTIAL ELIMINATED — ONE EQUATION.**  This is the
-    exact statement the Lookup lane now owes for `unaryQROMSegCoh` at `d = 2`. -/
-theorem lkSeg_row_at_d2_of_run (C : BaseCom 10)
-    (h : ∀ (jy ju : Nat) (g : ℕ → ℂ),
-      c_eval C (inVec jy ju g * (inVec jy ju g)ᴴ)
-        = branchSum 10 (allMasks [7, 8, 9])
-            ((8 : ℂ)⁻¹ • (outVec jy ju g * (outVec jy ju g)ᴴ))) :
-    specTriple lkSegReq lkDefs 64 ctx2 10 C :=
-  lkSeg_row_at_d2_of_branches C
-    (fun jy ju g => ⟨_, h jy ju g, lkSeg_branch_core_always_exists _⟩)
-
 #print axioms lkSegKet_is_the_parse
 #print axioms lkSegPre_is_the_parse
 #print axioms lkSeg_branch_core_always_exists
-#print axioms lkSeg_row_at_d2_of_run
 #print axioms lkSeg_wires_at_d2
 #print axioms lkSeg_restWires_at_d2
 #print axioms lkSeg_comReady_is_not_ground
@@ -839,7 +835,6 @@ theorem lkSeg_row_at_d2_of_run (C : BaseCom 10)
 #print axioms lkSeg_cifLits_at_d2
 #print axioms lkSeg_comReady_fuel_loses_a_record_wire
 #print axioms lkSeg_recLits_grows
-#print axioms lkSeg_row_at_d2_of_branches
 
 end FormalRV.QParamSpec.CorpusLookup.ListDriverLane
 
