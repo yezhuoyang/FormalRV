@@ -93,6 +93,7 @@ import FormalRV.QParamSpec.LoweringDomain
 import FormalRV.QParamSpec.Norm
 import FormalRV.QParamSpec.DJ
 import FormalRV.QParamSpec.CostEnvCongr
+import FormalRV.QParamSpec.Corpus.CorpusResDJ
 import FormalRV.QParamSpec.Corpus.CorpusResPauliSmall
 -- ⚠⚠⚠ ADDED 2026-08-25.  `20_Grover.prog` COUNTED ITS `CZ` AS ONE GATE AND SIX ROWS CARRIED IT.
 -- The parse pins in here are the anti-drift guard: if anyone puts `clifford: 1` back, they go RED.

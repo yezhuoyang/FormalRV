@@ -87,28 +87,44 @@ theorem toN_natCast (m : Nat) : toN ((m : ℕ) : ℂ) = m := by simp [toN]
 /-- ★★★★★ **`popCountBelow(A, B)` IS `popcN`.**  Stated at ABSTRACT argument expressions, so the
     three `djOracle` keys that mention it are all instances.
     ⚠ Fuel `F + 2`: one `.app` for `popCountBelow`, one for the `bit` it calls. -/
+theorem popCountBelow_app_eval_gen (de : DefEnv)
+    (hlkP : de.find? (fun q => q.1 == "popCountBelow")
+      = some ("popCountBelow", { params := ["n","a"],
+                                 body := SExpr.sum "i" (SExpr.var "n")
+                                   (SExpr.app "bit" [SExpr.var "a", SExpr.var "i"]) }))
+    (hlkB : de.find? (fun q => q.1 == "bit")
+      = some ("bit", { params := ["e","k"],
+                       body := SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2) }))
+    (F : Nat) (c : Ctx) (A B : SExpr) (nv xv : Nat)
+    (hA : SExpr.evalF de (F + 1) c A = ((nv : ℕ) : ℂ))
+    (hB : SExpr.evalF de (F + 1) c B = ((xv : ℕ) : ℂ)) :
+    SExpr.evalF de (F + 2) c (SExpr.app "popCountBelow" [A, B])
+      = ((popcN xv nv : ℕ) : ℂ) := by
+  rw [evalF_app_any de (F + 1) c "popCountBelow" "popCountBelow" [A, B] _ hlkP]
+  rw [evalF_sum_nat de (F + 1) _ "i" (SExpr.var "n")
+        (SExpr.app "bit" [SExpr.var "a", SExpr.var "i"]) nv
+        (fun j => if xv.testBit j then 1 else 0)
+        (by rw [evalF_var_any]
+            show toN (SExpr.evalF de (F + 1) c A) = nv
+            rw [hA]; exact toN_natCast nv)
+        (by intro j _
+            rw [evalF_app_any de F _ "bit" "bit" [SExpr.var "a", SExpr.var "i"] _ hlkB]
+            -- ⚠ `SExpr.evalF` is a WF recursion, so the callee `Ctx` is NOT defeq-transparent
+            --   until the two argument evaluations are rewritten by their own arm.
+            simp only [List.map_cons, List.map_nil, evalF_var_any]
+            refine evalF_bit_any de F _ "e" "k" xv j ?_ ?_
+            · show SExpr.evalF de (F + 1) c B = ((xv : ℕ) : ℂ)
+              exact hB
+            · rfl)]
+  rw [popcN_eq_list_sum]
+
+/-- the `pGD` instance — this file's own `djOracle` column reads unchanged. -/
 theorem popCountBelow_app_eval (F : Nat) (c : Ctx) (A B : SExpr) (nv xv : Nat)
     (hA : SExpr.evalF pGD (F + 1) c A = ((nv : ℕ) : ℂ))
     (hB : SExpr.evalF pGD (F + 1) c B = ((xv : ℕ) : ℂ)) :
     SExpr.evalF pGD (F + 2) c (SExpr.app "popCountBelow" [A, B])
-      = ((popcN xv nv : ℕ) : ℂ) := by
-  rw [evalF_app_any pGD (F + 1) c "popCountBelow" "popCountBelow" [A, B] _ rfl]
-  rw [evalF_sum_nat pGD (F + 1) _ "i" (SExpr.var "n")
-        (SExpr.app "bit" [SExpr.var "a", SExpr.var "i"]) nv
-        (fun j => if xv.testBit j then 1 else 0)
-        (by rw [evalF_var_any]
-            show toN (SExpr.evalF pGD (F + 1) c A) = nv
-            rw [hA]; exact toN_natCast nv)
-        (by intro j _
-            rw [evalF_app_any pGD F _ "bit" "bit" [SExpr.var "a", SExpr.var "i"] _ rfl]
-            -- ⚠ `SExpr.evalF` is a WF recursion, so the callee `Ctx` is NOT defeq-transparent
-            --   until the two argument evaluations are rewritten by their own arm.
-            simp only [List.map_cons, List.map_nil, evalF_var_any]
-            refine evalF_bit_any pGD F _ "e" "k" xv j ?_ ?_
-            · show SExpr.evalF pGD (F + 1) c B = ((xv : ℕ) : ℂ)
-              exact hB
-            · rfl)]
-  rw [popcN_eq_list_sum]
+      = ((popcN xv nv : ℕ) : ℂ) :=
+  popCountBelow_app_eval_gen pGD rfl rfl F c A B nv xv hA hB
 
 /-- the `if l = r then a else b` arm at ANY fuel — `.iteCmp` does not consume fuel
     (`QParamExpr.lean:438`), so `evalF_iteCmp'`'s `64` was never load-bearing. -/
@@ -735,16 +751,36 @@ theorem djOracle_resource_is_the_parse :
 theorem djOracle_resource_is_not_empty : djOracleR.resource ≠ [] := by
   rw [djOracle_resource_is_the_parse]; simp
 
-/-- ★★★★★ **THE ORACLE'S PRICE.**  ⚠ Fuel `F + 4`, not `F + 3`: the cell is itself an `ite`, and a
-    branch at a symbolic `F` is STUCK — the failure reads as a `rfl` mismatch on `Circ.skip`. -/
-theorem djOracle_cost (F N A : Nat) (env : VarEnv) :
-    Circ.cost? env [] (FormalRV.QParam.elabAt pG [] (F + 4) env
+/-- the ONE name `djOracle`'s price depends on — and it is `rfl` in every file that `use`s the
+    primer. -/
+abbrev djOracleHas (E : GadgetEnv) : Prop :=
+  GadgetEnv.find E "djOracle" = GadgetEnv.find pG "djOracle"
+
+theorem pG_has_djOracle : djOracleHas pG := rfl
+
+/-- ★★★★★ **THE ORACLE'S PRICE, AT AN ARBITRARY ENVIRONMENT.**
+    ⚠ Fuel `F + 4`, not `F + 3`: the cell is itself an `ite`, and a branch at a symbolic `F` is
+    STUCK — the failure reads as a `rfl` mismatch on `Circ.skip`.
+    ⚠⚠ AND IT IS STATED AT AN ARBITRARY `G`.  `10_DJ.prog` `use`s this file, so `dj`'s row needs
+    this lemma at ITS env, and `rfl` transport does NOT work at a symbolic fuel — `elabAt` matches
+    fuel first, so both sides are stuck before `GadgetEnv.find` is consulted.  What transports is
+    the LOOKUP, and `djOracle`'s body calls nothing, so ONE name is the whole dependency. -/
+theorem djOracle_cost_at (G : GadgetEnv) (hG : djOracleHas G) (F N A : Nat) (env : VarEnv) :
+    Circ.cost? env [] (FormalRV.QParam.elabAt G [] (F + 4) env
         (Circ.call "djOracle" [GExpr.lit N, GExpr.lit A] MapExpr.idM))
       = some { t := 0, toff := 0, cliff := popcN A N, rot := 0, meas := 0 } := by
-  show (FormalRV.QParam.unrollAsc
-          (fun k => FormalRV.QParam.elabAt pG [] (F+2) (("i", 0+k) :: env)
+  have hpeel : FormalRV.QParam.elabAt G [] (F + 4) env
+      (Circ.call "djOracle" [GExpr.lit N, GExpr.lit A] MapExpr.idM)
+      = FormalRV.QParam.unrollAsc
+          (fun k => FormalRV.QParam.elabAt G [] (F+2) (("i", 0+k) :: env)
             (Circ.ite (GPred.testBit (GExpr.lit A) (GExpr.var "i"))
-              (Circ.CX (GExpr.var "i") (GExpr.lit N)) Circ.skip)) (N - 0)).costN? 0 env [] = _
+              (Circ.CX (GExpr.var "i") (GExpr.lit N)) Circ.skip)) (N - 0) := by
+    rw [FormalRV.QParam.elab_call_idM (genv := G) (aenv := ([] : ArrEnv)) (f := F+3) (env := env)
+          (n := "djOracle") (hG.trans rfl) _ rfl]
+    rfl
+  show (FormalRV.QParam.elabAt G [] (F + 4) env
+      (Circ.call "djOracle" [GExpr.lit N, GExpr.lit A] MapExpr.idM)).costN? 0 env [] = _
+  rw [hpeel]
   rw [cost_unrollAsc_sum env [] 0
         (fun k => ({ cliff := if Nat.testBit A k then 1 else 0 } : Cost))
         (fun k => by
@@ -753,6 +789,13 @@ theorem djOracle_cost (F N A : Nat) (env : VarEnv) :
   simp only [Nat.sub_zero, Finset.sum_const_zero]
   rw [sum_bitmask A 1 N]
   simp
+
+/-- the `pG` instance — this file's own column reads unchanged. -/
+theorem djOracle_cost (F N A : Nat) (env : VarEnv) :
+    Circ.cost? env [] (FormalRV.QParam.elabAt pG [] (F + 4) env
+        (Circ.call "djOracle" [GExpr.lit N, GExpr.lit A] MapExpr.idM))
+      = some { t := 0, toff := 0, cliff := popcN A N, rot := 0, meas := 0 } :=
+  djOracle_cost_at pG pG_has_djOracle F N A env
 
 theorem djOracle_specCostOK (F : Nat) (c : Ctx) (N A : Nat)
     (hn : c.lookupVar "n" = ((N : ℕ) : ℂ)) (ha : c.lookupVar "a" = ((A : ℕ) : ℂ)) :
