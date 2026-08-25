@@ -109,7 +109,148 @@ theorem gw_hS : ∀ d x, gwS WD TO TVa (d+1) x
   · exact Finset.sum_congr rfl (fun m _ => by rw [hL m])
   · exact Finset.sum_congr rfl (fun m _ => by rw [hR m])
 
-/-! ## §3 ⚠⚠⚠ WHAT THIS FILE DOES **NOT** YET PROVE — NAMED AS STATEMENTS, NOT AS PROSE
+
+/-! ## §4 ★★★★★★ THE TWO CIRCUIT OBLIGATIONS — and `ulGrayWalk` CLOSES
+
+★ §2 discharged the only `Finset` obligation the rule leaves a lane.  What remained were the two
+circuit facts, and neither needed a new rule: the LEAF is `ulWordCnots`'s column at a different
+control, and the NODE is `phPhaseWalkSkeleton`'s seven-statement chain with eight arguments instead
+of three. -/
+
+open FormalRV.QParamSpec.CorpusArithResourceUnaryLookupIter (wcCell wcCell_cost)
+
+/-- the eight arguments, at a site — written once because the node names them three times. -/
+abbrev gwArgs (d : Nat) (x : Nat × Nat × Nat) : List GExpr :=
+  [GExpr.lit d, GExpr.lit x.1, GExpr.lit x.2.1, GExpr.lit x.2.2,
+   GExpr.lit WD, GExpr.lit PB, GExpr.lit PS, GExpr.lit TO]
+
+/-- the node's five primitives. -/
+abbrev gX (i : Nat) : Circ :=
+  Circ.X (GExpr.add (GExpr.lit 1) (GExpr.mul (GExpr.lit 2) (GExpr.lit i)))
+
+abbrev gCCX (i pa : Nat) : Circ :=
+  Circ.CCX (GExpr.lit pa) (GExpr.add (GExpr.lit 1) (GExpr.mul (GExpr.lit 2) (GExpr.lit i)))
+    (GExpr.add (GExpr.mul (GExpr.lit 2) (GExpr.lit i)) (GExpr.lit 2))
+
+abbrev gCX (i pa : Nat) : Circ :=
+  Circ.CX (GExpr.lit pa) (GExpr.add (GExpr.mul (GExpr.lit 2) (GExpr.lit i)) (GExpr.lit 2))
+
+/-- the LEFT recursive call AS THE BODY WRITES IT — `vPrefix` unchanged. -/
+abbrev gRecL (d i v : Nat) : Circ :=
+  Circ.call "ulGrayWalk"
+    [GExpr.sub (GExpr.lit (d+1)) (GExpr.lit 1), GExpr.add (GExpr.lit i) (GExpr.lit 1),
+     GExpr.add (GExpr.mul (GExpr.lit 2) (GExpr.lit i)) (GExpr.lit 2), GExpr.lit v,
+     GExpr.lit WD, GExpr.lit PB, GExpr.lit PS, GExpr.lit TO] MapExpr.idM
+
+/-- the RIGHT recursive call — `vPrefix + 2^i`.  ⚠ THIS is the Gray walk. -/
+abbrev gRecR (d i v : Nat) : Circ :=
+  Circ.call "ulGrayWalk"
+    [GExpr.sub (GExpr.lit (d+1)) (GExpr.lit 1), GExpr.add (GExpr.lit i) (GExpr.lit 1),
+     GExpr.add (GExpr.mul (GExpr.lit 2) (GExpr.lit i)) (GExpr.lit 2),
+     GExpr.add (GExpr.lit v) (GExpr.pow (GExpr.lit 2) (GExpr.lit i)),
+     GExpr.lit WD, GExpr.lit PB, GExpr.lit PS, GExpr.lit TO] MapExpr.idM
+
+/-- ★ the argument normalisation, once per child. -/
+theorem gwL_norm (g d i v : Nat) :
+    elabAt ulG aenv (g+1) env (gRecL WD PB PS TO d i v)
+      = elabAt ulG aenv (g+1) env
+          (Circ.call "ulGrayWalk" (gwArgs WD PB PS TO d (i+1, 2*i+2, v)) MapExpr.idM) := rfl
+
+theorem gwR_norm (g d i v : Nat) :
+    elabAt ulG aenv (g+1) env (gRecR WD PB PS TO d i v)
+      = elabAt ulG aenv (g+1) env
+          (Circ.call "ulGrayWalk" (gwArgs WD PB PS TO d (i+1, 2*i+2, v + 2^i)) MapExpr.idM) := rfl
+
+/-- §4.1 ★★★★★ THE LEAF — a bitmask loop over `T[tOff + vPrefix]`, at `parent` as control.
+    ⚠ `gwThr 0 = 5`: call, `ite`, `forRange`, and then the cell's OWN `ite` needs its `_ + 1`. -/
+theorem gw_h0 (TVa : Nat → Nat)
+    (hTa : ∀ (a b : Nat) (e : VarEnv),
+      GExpr.eval e aenv (GExpr.idx "T" (GExpr.add (GExpr.lit a) (GExpr.lit b))) = TVa (a + b)) :
+    ∀ f x, gwThr 0 ≤ f →
+      (gwC WD PB PS TO aenv env 0 f x).costN? 0 env aenv
+        = some (gwS WD TO TVa 0 x) := by
+  intro f x hf
+  obtain ⟨i, pa, v⟩ := x
+  obtain ⟨g, rfl⟩ : ∃ g, f = g + 5 := ⟨f - 5, by simp only [gwThr] at hf; omega⟩
+  show (FormalRV.QParam.unrollAsc
+      (fun k => elabAt ulG aenv (g+2) (("k", 0+k) :: env)
+        (wcCell (GExpr.lit pa) WD PB PS
+          (GExpr.idx "T" (GExpr.add (GExpr.lit TO) (GExpr.lit v))))) WD).costN? 0 env aenv = _
+  rw [cost_unrollAsc_sum env aenv 0
+        (fun k => ({ cliff := if Nat.testBit (TVa (TO + v)) (WD - 1 - k)
+                      then 1 else 0 } : Cost))
+        (wcCell_cost g (GExpr.lit pa) WD PB PS (TVa (TO + v)) env aenv _
+          (fun e => hTa TO v e)) WD]
+  simp only [gwS, Option.some.injEq, Cost.mk.injEq]
+  refine ⟨by simp, by simp, ?_, by simp, by simp⟩
+  rw [Finset.sum_range_reflect (fun j => if Nat.testBit (TVa (TO + v)) j then 1 else 0) WD]
+  simp [popcN]
+
+/-- §4.2 ★★★★★★ ONE UNFOLDING — the node, its five primitives, and its two children.
+    ⚠ `g + 9`, NOT `g + 8`: at `g + 8` the right child lands at `g`, where `elabAt` is stuck and
+    the substituted `d + 1 − 1` can no longer be normalised to `d`.  Recorded at
+    `CorpusArithResourcePhaseup` §3.2 and it cost a build to find there. -/
+theorem gw_hs (TVa : Nat → Nat) : ∀ d f x (a b : Cost), gwThr (d+1) ≤ f →
+    (gwC WD PB PS TO aenv env d (f - 6) (gwKidL d x)).costN? 0 env aenv = some a →
+    (gwC WD PB PS TO aenv env d (f - 8) (gwKidR d x)).costN? 0 env aenv = some b →
+    (gwC WD PB PS TO aenv env (d+1) f x).costN? 0 env aenv = some (gwP + (a + b)) := by
+  intro d f x a b hf ha hb
+  obtain ⟨i, pa, v⟩ := x
+  obtain ⟨g, rfl⟩ : ∃ g, f = g + 9 := ⟨f - 9, by simp only [gwThr] at hf; omega⟩
+  have hA : Circ.cost? env aenv (elabAt ulG aenv (g+3) env (gRecL WD PB PS TO d i v))
+      = some a := by
+    rw [gwL_norm WD PB PS TO aenv env (g+2) d i v]
+    have h6 : g + 9 - 6 = g + 3 := by omega
+    rw [h6] at ha; exact ha
+  have hB : Circ.cost? env aenv (elabAt ulG aenv (g+1) env (gRecR WD PB PS TO d i v))
+      = some b := by
+    rw [gwR_norm WD PB PS TO aenv env g d i v]
+    have h8 : g + 9 - 8 = g + 1 := by omega
+    rw [h8] at hb; exact hb
+  have hx1 : Circ.cost? env aenv (elabAt ulG aenv (g+6) env (gX i))
+      = some ({ cliff := 1 } : Cost) := rfl
+  have hc1 : Circ.cost? env aenv (elabAt ulG aenv (g+5) env (gCCX i pa))
+      = some ({ t := 7, toff := 1 } : Cost) := rfl
+  have hx2 : Circ.cost? env aenv (elabAt ulG aenv (g+4) env (gX i))
+      = some ({ cliff := 1 } : Cost) := rfl
+  have hcx : Circ.cost? env aenv (elabAt ulG aenv (g+2) env (gCX i pa))
+      = some ({ cliff := 1 } : Cost) := rfl
+  have hc2 : Circ.cost? env aenv (elabAt ulG aenv (g+1) env (gCCX i pa))
+      = some ({ t := 7, toff := 1 } : Cost) := rfl
+  show (Circ.seq (elabAt ulG aenv (g+6) env (gX i))
+        (Circ.seq (elabAt ulG aenv (g+5) env (gCCX i pa))
+          (Circ.seq (elabAt ulG aenv (g+4) env (gX i))
+            (Circ.seq (elabAt ulG aenv (g+3) env (gRecL WD PB PS TO d i v))
+              (Circ.seq (elabAt ulG aenv (g+2) env (gCX i pa))
+                (Circ.seq (elabAt ulG aenv (g+1) env (gRecR WD PB PS TO d i v))
+                  (elabAt ulG aenv (g+1) env (gCCX i pa)))))))).costN? 0 env aenv = _
+  refine Eq.trans (cost_seq hx1 (cost_seq hc1 (cost_seq hx2
+    (cost_seq hA (cost_seq hcx (cost_seq hB hc2)))))) ?_
+  simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq, gwP]
+  and_intros <;> first | trivial | omega
+
+/-- §4.3 ★★★★★★ **`ulGrayWalk`, PRICED AT EVERY DEPTH AND EVERY ADEQUATE FUEL.**
+    THE FIRST Σ-LEAF SELF-RECURSION IN THIS TREE. -/
+theorem ulGrayWalk_cost (TVa : Nat → Nat)
+    (hTa : ∀ (a b : Nat) (e : VarEnv),
+      GExpr.eval e aenv (GExpr.idx "T" (GExpr.add (GExpr.lit a) (GExpr.lit b))) = TVa (a + b))
+    (d f i pa v : Nat) (hf : 8 * d + 5 ≤ f) :
+    Circ.cost? env aenv (elabAt ulG aenv f env
+        (Circ.call "ulGrayWalk"
+          [GExpr.lit d, GExpr.lit i, GExpr.lit pa, GExpr.lit v,
+           GExpr.lit WD, GExpr.lit PB, GExpr.lit PS, GExpr.lit TO] MapExpr.idM))
+      = some (scale (2^d - 1) gwP + gwS WD TO TVa d (i, pa, v)) :=
+  cost_selfrec_binary_leafsum_fueled (gwC WD PB PS TO aenv env) gwP (gwS WD TO TVa)
+    gwKidL gwKidR 6 8 gwThr (gw_h0 WD PB PS TO aenv env TVa hTa) (gw_hS WD TO TVa)
+    (gw_hs WD PB PS TO aenv env TVa)
+    (fun _ _ h => by simp only [gwThr] at h ⊢; omega) d f (i, pa, v) hf
+
+#print axioms gw_h0
+#print axioms gw_hs
+#print axioms ulGrayWalk_cost
+
+
+/-! ## §5 ⚠ WHAT THIS FILE DOES **NOT** YET PROVE — NAMED AS STATEMENTS, NOT AS PROSE
 
 ★ §2 is the piece that was genuinely missing and it is DONE: `gw_hS` discharges
 `CostSelfRec.cost_selfrec_binary_leafsum_fueled`'s `hS` for a Gray walk, which is the only
