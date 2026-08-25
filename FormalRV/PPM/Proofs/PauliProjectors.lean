@@ -1,0 +1,268 @@
+/-
+  FormalRV.PPM.Proofs.PauliProjectors
+  ───────────────────────────────────
+  **PAULI MEASUREMENT PROJECTORS AT `Fin (2^dim)` — THE LIFTING `QuarterRotChannel` NEEDS.**
+
+  ## WHY THIS FILE EXISTS
+
+  `QuarterRotChannel` proves the four-branch identities on **concrete `Fin 4` matrices acting on
+  state vectors** (`quarterRot_00/01/10/11`, `quarterRotX_*`).  That is enough to validate the
+  gadget and not enough to USE it: a `.qppm` gadget measures a Pauli on named wires of a `dim`-qubit
+  register, and its meaning is a `BaseCom dim` channel, not a `Fin 4` vector map.
+
+  Three things are missing, and this file is the first:
+
+    (a) the projectors at ARBITRARY WIRES in `Fin (2^dim)`   ← here
+    (b) vectors → the `c_eval` density channel
+    (c) composition along the three-gadget chain
+
+  ## ★★★★ THE ABSTRACTION IS "SELF-ADJOINT INVOLUTION", NOT "PAULI"
+
+  Every Pauli product `P` satisfies exactly two facts — `Pᴴ = P` and `P·P = 1` — and the entire
+  projector calculus follows from those two alone.  Taking that as the interface rather than an
+  inductive `Pauli` type buys three things:
+
+  * **single-qubit and PRODUCT axes are the same theorem.**  `Z` on a wire, `X` on a wire, and
+    `Z⊗X` across two wires are all `SAInv dim`, so nothing has to be re-proved for the product case
+    — which is precisely the case `QuarterRotChannel` records as still numeric-only.
+  * closure under multiplication of COMMUTING factors (`mulComm`) is where products come from, and
+    commutation on disjoint wires is `pad_u_disjoint_comm`.
+  * the bridge to the existing rail is an equation, not a reimplementation: `proj_padZ_eq` says the
+    `Z`-axis projector IS `BaseUCom.proj`, so every lemma already proved about `BaseUCom.proj`
+    (`MeasBridge`, the release calculus, `Grover`) keeps applying unchanged.
+
+  ⚠ SIGN CONVENTION: `b = false` is the **+1** eigenspace, matching `BaseUCom.proj q dim false`
+  being the `|0⟩` projector and `Com.meas`'s `false` branch.  Getting this backwards would flip
+  every measurement outcome in the corpus, so `proj_padZ_eq` pins it against the shipped definition.
+-/
+import FormalRV.PPM.Proofs.MeasBridge
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+set_option maxRecDepth 100000
+
+namespace FormalRV.PPM.Proofs.PauliProjectors
+
+open FormalRV.Framework
+open FormalRV.BQAlgo
+open Matrix
+
+/-! ## §1 THE INTERFACE -/
+
+/-- ★★★★ **A SELF-ADJOINT INVOLUTION** — the only two facts about a Pauli product the projector
+calculus uses.  Bundling them makes the single-qubit and product cases literally the same theorem. -/
+structure SAInv (dim : Nat) where
+  op : Square dim
+  herm : op.conjTranspose = op
+  invol : op * op = 1
+
+namespace SAInv
+
+variable {dim : Nat}
+
+/-- The signed operator: `+P` on the `false` branch, `−P` on the `true` branch. -/
+def signed (P : SAInv dim) (b : Bool) : Square dim :=
+  if b then -P.op else P.op
+
+@[simp] theorem signed_false (P : SAInv dim) : P.signed false = P.op := rfl
+@[simp] theorem signed_true (P : SAInv dim) : P.signed true = -P.op := rfl
+
+theorem signed_herm (P : SAInv dim) (b : Bool) : (P.signed b).conjTranspose = P.signed b := by
+  cases b <;> simp [P.herm]
+
+theorem signed_invol (P : SAInv dim) (b : Bool) : P.signed b * P.signed b = 1 := by
+  cases b
+  · simpa using P.invol
+  · rw [signed_true, Matrix.neg_mul, Matrix.mul_neg, P.invol]
+    exact neg_neg 1
+
+/-- ★★★ **THE EIGENPROJECTOR.**  `b = false` ↦ the `+1` eigenspace. -/
+noncomputable def proj (P : SAInv dim) (b : Bool) : Square dim :=
+  (1 / 2 : ℂ) • (1 + P.signed b)
+
+/-! ## §2 THE FOUR PVM LAWS — all from `Pᴴ = P` and `P·P = 1`, nothing else -/
+
+theorem proj_herm (P : SAInv dim) (b : Bool) : (P.proj b).conjTranspose = P.proj b := by
+  simp [proj, Matrix.conjTranspose_smul, Matrix.conjTranspose_add, signed_herm]
+
+theorem proj_idem (P : SAInv dim) (b : Bool) : P.proj b * P.proj b = P.proj b := by
+  have hq := P.signed_invol b
+  simp only [proj, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
+  rw [Matrix.add_mul, Matrix.mul_add, Matrix.mul_add, Matrix.one_mul, Matrix.mul_one,
+      Matrix.one_mul, hq]
+  rw [show (1 : Square dim) + P.signed b + (P.signed b + 1)
+        = (2 : ℂ) • ((1 : Square dim) + P.signed b) from by
+      rw [two_smul]; abel]
+  rw [smul_smul]
+  norm_num
+
+/-- ★★ **RESOLUTION OF THE IDENTITY** — the two outcomes exhaust.  ⚠ This is the anti-vacuity end
+of the calculus: without it a "projector" pair that annihilated everything would satisfy the other
+three laws. -/
+theorem proj_resolution (P : SAInv dim) : P.proj false + P.proj true = 1 := by
+  simp only [proj, signed_true, signed_false]
+  rw [← smul_add]
+  rw [show (1 : Square dim) + P.op + (1 + -P.op) = (2 : ℂ) • (1 : Square dim) from by
+    rw [two_smul]; abel]
+  rw [smul_smul]
+  norm_num
+
+/-- ★★ **ORTHOGONALITY** — the two outcomes exclude each other.  This is the step that kills a
+summand in every branch argument.
+
+★ PROVED FROM RESOLUTION AND IDEMPOTENCY, NOT BY EXPANDING.  `Π₁ = 1 - Π₀`, so
+`Π₁Π₀ = Π₀ - Π₀² = 0`.  ⚠ Expanding `(1-P)(1+P)` by hand works too but the rewrite chain breaks on
+whichever association `simp` picks — measured, twice. -/
+theorem proj_orth (P : SAInv dim) : P.proj true * P.proj false = 0 := by
+  have hres : P.proj true = 1 - P.proj false := by
+    rw [← P.proj_resolution]; abel
+  rw [hres, Matrix.sub_mul, Matrix.one_mul, P.proj_idem false, sub_self]
+
+theorem proj_orth' (P : SAInv dim) : P.proj false * P.proj true = 0 := by
+  have hres : P.proj true = 1 - P.proj false := by
+    rw [← P.proj_resolution]; abel
+  rw [hres, Matrix.mul_sub, Matrix.mul_one, P.proj_idem false, sub_self]
+
+/-! ## §3 CLOSURE — where PRODUCT axes come from -/
+
+/-- ★★★★ **A PRODUCT OF *COMMUTING* SELF-ADJOINT INVOLUTIONS IS ONE.**  ⚠ Commutation is not
+decoration: without it `(PQ)ᴴ = QP ≠ PQ` and the product is not even self-adjoint.  For Paulis on
+DISJOINT wires it is `pad_u_disjoint_comm`, which is how `Z⊗X` is built. -/
+noncomputable def mulComm (P Q : SAInv dim) (hc : P.op * Q.op = Q.op * P.op) : SAInv dim where
+  op := P.op * Q.op
+  herm := by rw [Matrix.conjTranspose_mul, P.herm, Q.herm, ← hc]
+  invol := by
+    rw [Matrix.mul_assoc, ← Matrix.mul_assoc Q.op, ← hc, Matrix.mul_assoc,
+        Q.invol, Matrix.mul_one, P.invol]
+
+end SAInv
+
+/-! ## §4 THE PAULI AXES, AS `SAInv` -/
+
+/-- The `Z` axis at wire `q`. -/
+noncomputable def padZ (dim q : Nat) (h : q < dim) : SAInv dim where
+  op := pad_u dim q σz
+  herm := by
+    rw [pad_u_conjTranspose]
+    congr 1
+    ext i j; fin_cases i <;> fin_cases j <;> simp [σz, Matrix.conjTranspose_apply]
+  invol := by rw [pad_u_mul_pad_u, σz_mul_σz, pad_u_id h]
+
+/-- The `X` axis at wire `q`. -/
+noncomputable def padX (dim q : Nat) (h : q < dim) : SAInv dim where
+  op := pad_u dim q σx
+  herm := by
+    rw [pad_u_conjTranspose]
+    congr 1
+    ext i j; fin_cases i <;> fin_cases j <;> simp [σx, Matrix.conjTranspose_apply]
+  invol := by rw [pad_u_mul_pad_u, σx_mul_σx, pad_u_id h]
+
+/-- ★★★ **THE PRODUCT AXIS `Z_a ⊗ Z_b` ON DISTINCT WIRES** — what `quarterRot`'s first measurement
+actually is, and the case `QuarterRotChannel` could not reach. -/
+noncomputable def padZZ (dim a b : Nat) (ha : a < dim) (hb : b < dim) (hab : a ≠ b) : SAInv dim :=
+  SAInv.mulComm (padZ dim a ha) (padZ dim b hb) (pad_u_disjoint_comm dim a b σz σz ha hb hab)
+
+/-- ★★★ **THE PRODUCT AXIS `Z_a ⊗ X_b`** — what `cxRotsSym` emits. -/
+noncomputable def padZX (dim a b : Nat) (ha : a < dim) (hb : b < dim) (hab : a ≠ b) : SAInv dim :=
+  SAInv.mulComm (padZ dim a ha) (padX dim b hb) (pad_u_disjoint_comm dim a b σz σx ha hb hab)
+
+/-! ## §5 ★★★★★★ **THE BRIDGE — THE `Z`-AXIS PROJECTOR *IS* `BaseUCom.proj`**
+
+⚠⚠ THIS IS THE LOAD-BEARING EQUATION OF THE FILE.  Without it §1–§4 would be a parallel calculus
+that nothing already proved could talk to.  With it, every lemma about `BaseUCom.proj` — the whole
+release calculus, `MeasBridge`, `Grover`'s projector algebra — applies verbatim to `SAInv.proj` at
+the `Z` axis, and the new machinery is only doing work on the axes that had none. -/
+
+theorem proj0_eq : (proj0 : Matrix (Fin 2) (Fin 2) ℂ) = (1 / 2 : ℂ) • (σi + σz) := by
+  ext i j; fin_cases i <;> fin_cases j <;> simp [proj0, σi, σz, Matrix.smul_apply] <;> norm_num
+
+theorem proj1_eq : (proj1 : Matrix (Fin 2) (Fin 2) ℂ) = (1 / 2 : ℂ) • (σi + -σz) := by
+  ext i j; fin_cases i <;> fin_cases j <;> simp [proj1, σi, σz, Matrix.smul_apply] <;> norm_num
+
+/-- `pad_u` commutes with negation — via `pad_u_smul` at `-1`, since there is no `pad_u_neg`. -/
+theorem pad_u_neg' (dim q : Nat) (M : Matrix (Fin 2) (Fin 2) ℂ) :
+    pad_u dim q (-M) = -pad_u dim q M := by
+  rw [← neg_one_smul ℂ M, pad_u_smul, neg_one_smul]
+
+/-- ★★★★★★ **THE `Z`-AXIS EIGENPROJECTOR IS THE COMPUTATIONAL-BASIS PROJECTOR.**  Both outcomes,
+and it PINS THE SIGN CONVENTION against the shipped definition — `false` is `|0⟩`. -/
+theorem proj_padZ_eq (dim q : Nat) (h : q < dim) (b : Bool) :
+    (padZ dim q h).proj b = BaseUCom.proj q dim b := by
+  cases b
+  · show (1 / 2 : ℂ) • ((1 : Square dim) + pad_u dim q σz)
+        = pad_u dim q (BaseUCom.bool_to_matrix false)
+    rw [BaseUCom.bool_to_matrix_false, proj0_eq, pad_u_smul, pad_u_add, pad_u_id h]
+  · show (1 / 2 : ℂ) • ((1 : Square dim) + -pad_u dim q σz)
+        = pad_u dim q (BaseUCom.bool_to_matrix true)
+    rw [BaseUCom.bool_to_matrix_true, proj1_eq, pad_u_smul, pad_u_add, pad_u_id h, pad_u_neg']
+
+
+/-! ## §6 ★★★★ **CONJUGATION — MOVING AN AXIS BY A UNITARY**
+
+★★ THIS IS WHAT STEP (c) NEEDS.  A quarter-rotation chain conjugates its axis at each step, and a
+Pauli-product measurement is USUALLY IMPLEMENTED by conjugating the axis to a single-wire `Z` and
+measuring there — which is exactly what `toCircFresh` does with its CNOT-to-ancilla.  Both are this
+one law: **conjugating the axis conjugates the projector, with the outcome label untouched.**
+
+⚠ THE OUTCOME LABEL MUST NOT MOVE.  `U Π_b Uᴴ = Π'_b` — same `b`.  A version that flipped `b`
+would still typecheck and would silently invert every measurement record downstream. -/
+
+namespace SAInv
+
+variable {dim : Nat}
+
+/-- The conjugated axis `U P Uᴴ`.  ⚠ BOTH unitarity equations are needed: `UᴴU = 1` collapses the
+inner pair and `UUᴴ = 1` the outer one. -/
+noncomputable def conj (P : SAInv dim) (U : Square dim)
+    (hL : U.conjTranspose * U = 1) (hR : U * U.conjTranspose = 1) : SAInv dim where
+  op := U * P.op * U.conjTranspose
+  herm := by
+    rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
+        P.herm, Matrix.mul_assoc]
+  invol := by
+    simp only [Matrix.mul_assoc]
+    rw [← Matrix.mul_assoc U.conjTranspose U, hL, Matrix.one_mul,
+        ← Matrix.mul_assoc P.op P.op, P.invol, Matrix.one_mul, hR]
+
+/-- ★★★★ **CONJUGATING THE AXIS CONJUGATES THE PROJECTOR** — same outcome label. -/
+theorem proj_conj (P : SAInv dim) (U : Square dim)
+    (hL : U.conjTranspose * U = 1) (hR : U * U.conjTranspose = 1) (b : Bool) :
+    U * P.proj b * U.conjTranspose = (P.conj U hL hR).proj b := by
+  cases b
+  · show U * ((1 / 2 : ℂ) • ((1 : Square dim) + P.op)) * U.conjTranspose
+        = (1 / 2 : ℂ) • ((1 : Square dim) + U * P.op * U.conjTranspose)
+    rw [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_add, Matrix.add_mul, Matrix.mul_one, hR]
+  · show U * ((1 / 2 : ℂ) • ((1 : Square dim) + -P.op)) * U.conjTranspose
+        = (1 / 2 : ℂ) • ((1 : Square dim) + -(U * P.op * U.conjTranspose))
+    rw [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_add, Matrix.add_mul, Matrix.mul_one, hR,
+        Matrix.mul_neg, Matrix.neg_mul]
+
+end SAInv
+
+#print axioms SAInv.proj_conj
+
+
+/-- `σx σz σx = -σz` — the 2×2 fact behind §6's anti-vacuity. -/
+theorem σx_σz_σx : (σx * σz * σx : Matrix (Fin 2) (Fin 2) ℂ) = -σz := by
+  ext i j; fin_cases i <;> fin_cases j <;>
+    simp [σx, σz, Matrix.mul_apply, Fin.sum_univ_two]
+
+/-- ⚠⚠ **ANTI-VACUITY FOR §6, AS AN EQUATION RATHER THAN AN INEQUALITY.**  Conjugating the `Z`
+axis by `X` NEGATES it.  That is sharper than "≠": it says the OPERATOR flips sign while
+`proj_conj` keeps the outcome LABEL fixed — so the two really are independent, and a version of
+`proj_conj` that also flipped `b` would be wrong rather than merely redundant. -/
+theorem conj_padZ_by_X (dim q : Nat) (h : q < dim)
+    (hL : (pad_u dim q σx).conjTranspose * pad_u dim q σx = 1)
+    (hR : pad_u dim q σx * (pad_u dim q σx).conjTranspose = 1) :
+    ((padZ dim q h).conj (pad_u dim q σx) hL hR).op = -(padZ dim q h).op := by
+  have hx : (σx : Matrix (Fin 2) (Fin 2) ℂ).conjTranspose = σx := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp [σx, Matrix.conjTranspose_apply]
+  show pad_u dim q σx * pad_u dim q σz * (pad_u dim q σx).conjTranspose = -pad_u dim q σz
+  rw [pad_u_conjTranspose, hx, pad_u_mul_pad_u, pad_u_mul_pad_u, σx_σz_σx, pad_u_neg']
+
+#print axioms SAInv.proj_idem
+#print axioms SAInv.proj_resolution
+#print axioms proj_padZ_eq
+#print axioms conj_padZ_by_X
+
+end FormalRV.PPM.Proofs.PauliProjectors
