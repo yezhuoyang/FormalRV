@@ -139,16 +139,31 @@ program ge2021Ideal[q: dim, c: dim]:
 
   X(ctrl)
 
+  # ★★★ THE RECORD BASES BELOW ARE **SURFACE** OFFSETS, 0-BASED (§9.6): the elaborator adds this
+  #   program's own `q:` width.  The three bands are laid out consecutively and exactly:
+  #     [0, measLaChain)                         the modular exponentiation
+  #     [measLaChain, +numMults*wExp)            the exponent readout
+  #     [measLaChain + numMults*wExp, +regWidth) the residue readout
+  #   ⚠ `measLaChain(wExp, wMul, W, numMults, numWinMul)` is spelled INLINE — a `define` may not
+  #   appear in a program body (§9.3) — and equals `2*numMults*numWinMul*measLookupAdd(wExp+wMul, W)`.
   gModExpIdealLoaded(wExp, wMul, W, bits, gSep, pieceLen, pBase, wBase, addrZone,
                      expWire, recBase, numMults, numWin, numWinMul,
-                     tSize, ctrl, cb, nA) @ id()
+                     tSize, ctrl, 0, nA) @ id()
 
   gIdealIQFT(wExp, expWire, numMults, nA) @ id()
 
-  gExpAllMeasure(wExp, expWire, recBase, numMults) @ id()
+  gExpAllMeasure(wExp, expWire, recBase, numMults,
+                 2*numMults*numWinMul*((2^(wExp + wMul) - 1) + W
+                   + (2^((wExp + wMul)//2) - (wExp + wMul)//2 - 1)
+                   + (2^((wExp + wMul) - (wExp + wMul)//2)
+                      - ((wExp + wMul) - (wExp + wMul)//2) - 1))) @ id()
 
-  for 0 ≤ i < ((((bits + gSep - 1)//gSep))*(2*pieceLen + 1)):
-    measure pBase + (numMults%2)*(wBase - pBase) + i ↦ c[i]
+  readout(bits, gSep, pieceLen, pBase, wBase, numMults,
+          2*numMults*numWinMul*((2^(wExp + wMul) - 1) + W
+            + (2^((wExp + wMul)//2) - (wExp + wMul)//2 - 1)
+            + (2^((wExp + wMul) - (wExp + wMul)//2)
+               - ((wExp + wMul) - (wExp + wMul)//2) - 1))
+          + numMults*wExp) @ id()
 
 spec ge2021Ideal:
   requires  0 < wExp  ∧  0 < numMults  ∧  0 < nA  ∧  nA%wExp = 0
@@ -171,8 +186,11 @@ spec ge2021Ideal:
                ⊗ |0⟩_q[accBase, accBase + bits)
                ⊗ |0⟩_q[addBase, addBase + bits + 1) }}
   outcomes  Pr[ ehGoodPair(ehM, ehL, ehD,
-                           c[expWire, expWire + nA),
-                           c[expWire + nA, expWire + numMults*wExp)) ]  ≥  1/8
+                           c[measLaChain(wExp, wMul, W, numMults, numWinMul),
+                             measLaChain(wExp, wMul, W, numMults, numWinMul) + nA),
+                           c[measLaChain(wExp, wMul, W, numMults, numWinMul) + nA,
+                             measLaChain(wExp, wMul, W, numMults, numWinMul)
+                               + numMults*wExp)) ]  ≥  1/8
   resource  { toffoli: 2*toffCosetPrep(bits)
                        + toffLaChain(wExp, wMul, bits, gSep, pieceLen, numMults, numWinMul),
               t: 7*(2*toffCosetPrep(bits)
@@ -328,11 +346,19 @@ spec holdCtrl:
 gadget gModExpIdealLoaded[q: dim, c: dim](wExp, wMul, W, bits, gSep, pieceLen, pBase, wBase,
                                           addrZone, expWire, recBase, numMults, numWin,
                                           numWinMul, tSize, ctrl, cb, nA):
+  # ⚠ THE STRIDE IS `measLookupAdd(wExp + wMul, W)`, NOT `measQROM(wExp + wMul)`.  It was the
+  #   latter (`2^(wExp+wMul) - 1`) while `ge2021Unlookup` indexed its slots BY WIRE and so spent
+  #   nothing from the `cb` band; now that it spends `W + measPPRelease(halfLo) +
+  #   measPPRelease(halfHi)`, every stride at every level of multiplicity has to widen by that
+  #   much or the trips overlap again.  ⚠ `define`s may not appear in a body (§9.3) — INLINE.
   for 0 ≤ m < numMults:
     gMultiplicationRwLoaded(wExp, wMul, W, bits, gSep, pieceLen, pBase, wBase,
                             addrZone, expWire, m, m, numWin, numWinMul,
                             tSize, ctrl,
-                            cb + m*(2*numWinMul*(2^(wExp + wMul) - 1))) @ id()
+                            cb + m*(2*numWinMul*((2^(wExp + wMul) - 1) + W
+                                     + (2^((wExp + wMul)//2) - (wExp + wMul)//2 - 1)
+                                     + (2^((wExp + wMul) - (wExp + wMul)//2)
+                                        - ((wExp + wMul) - (wExp + wMul)//2) - 1)))) @ id()
 
 spec gModExpIdealLoaded:
   requires  0 < numMults  ∧  0 < numWinMul  ∧  0 < wExp  ∧  0 < wMul
@@ -362,7 +388,10 @@ gadget gMultiplicationRwLoaded[q: dim, c: dim](wExp, wMul, W, bits, gSep, pieceL
                        eBase, eWin, m, 0, numWin, numWinMul, tSize, ctrl, cb) @ id()
   gMultiplyAddRwLoaded(wExp, wMul, W, bits, gSep, pieceLen, pBase, wBase, addrZone,
                        eBase, eWin, m, 1, numWin, numWinMul, tSize, ctrl,
-                       cb + numWinMul*(2^(wExp + wMul) - 1)) @ id()
+                       cb + numWinMul*((2^(wExp + wMul) - 1) + W
+                              + (2^((wExp + wMul)//2) - (wExp + wMul)//2 - 1)
+                              + (2^((wExp + wMul) - (wExp + wMul)//2)
+                                 - ((wExp + wMul) - (wExp + wMul)//2) - 1))) @ id()
 
 gadget gMultiplyAddRwLoaded[q: dim, c: dim](wExp, wMul, W, bits, gSep, pieceLen, pBase,
                                             wBase, addrZone, eBase, eWin, m, pass, numWin,
@@ -373,7 +402,10 @@ gadget gMultiplyAddRwLoaded[q: dim, c: dim](wExp, wMul, W, bits, gSep, pieceLen,
                   pBase + ((m + pass + 1)%2)*(wBase - pBase),
                   addrZone, eBase, eWin, m, k, ctrl,
                   ((2*m + pass)*numWinMul + k)*tSize,
-                  cb + k*(2^(wExp + wMul) - 1)) @ id()
+                  cb + k*((2^(wExp + wMul) - 1) + W
+                          + (2^((wExp + wMul)//2) - (wExp + wMul)//2 - 1)
+                          + (2^((wExp + wMul) - (wExp + wMul)//2)
+                             - ((wExp + wMul) - (wExp + wMul)//2) - 1))) @ id()
 
 spec gMultiplyAddRwLoaded:
   requires  0 < numWinMul  ∧  0 < wMul  ∧  0 < wExp  ∧  pass < 2
@@ -460,8 +492,10 @@ gadget gLaRunwayAt[q: dim, c: dim](w, W, bits, gSep, pieceLen, addrBase, ancBase
                   runBase + (((bits + gSep - 1)//gSep))*pieceLen, 1, gSep, pieceLen + 1,
                   ctrl, 0, tOff, cb) @ id()
   gRunwayAdd(bits, gSep, pieceLen, runBase) @ id()
+  # ⚠ `cb + 2^w - 1` = `cb + measQROM(w)`: the sibling above spent exactly that many slots, and a
+  #   `define` may not appear in a body (§9.3), so the stride is written INLINE.
   ge2021Unlookup(W, runBase + (((bits + gSep - 1)//gSep))*pieceLen, 1, gSep, pieceLen + 1,
-                 w, addrBase, ppLow, ppHigh, tOff) @ id()
+                 w, addrBase, ppLow, ppHigh, tOff, cb + 2^w - 1) @ id()
 
 spec gLaRunwayAt:
   ∀ a < 2^w .
@@ -563,27 +597,47 @@ spec unaryQROMSegCoh:
                 rot: 0,
                 meas: measQROM(d) }
 
-gadget ge2021Unlookup[q: dim, c: dim](W, posBase, posStride, segLen, segStride,
-                                      w, addrBase, ppLow, ppHigh, tOff):
-
+# ★★★★★ THE MEASURE / PHASE / RESET LOOP, ONE UNIT — and it has to be ONE unit.
+#
+# ⚠⚠ WHY THIS IS A GADGET AND NOT THREE LOOPS IN `ge2021Unlookup`.  `firstOriginsX`'s `.seq` arm
+# stops at the first sub-term that SURELY produces a record origin, and `surelyOrigin` is FALSE on
+# every `for` (a loop may run zero trips).  So a record-writing LOOP followed by a record-carrying
+# CALL makes BOTH their opening slots candidates for "first in time", and the checker demands both
+# equal the unit's base — which two disjoint bands cannot.  Measured on a two-line probe:
+# loop-then-call REFUSED, call-then-loop ACCEPTED.  Hoisting the loop into a call is therefore the
+# repair, and the `when c[...]` READS have to come WITH it: `firstUnwrittenRead` has no `.call`
+# arm, so a read left behind in the caller would be `slotReadBeforeWrite` (which is exactly how
+# `70_Gidney2025`'s `gLoop4Step` is refused today).
+#
+# ★ The three loops fuse without changing the circuit: `maskedPhaseFlips` touches only
+# `ppLow`/`ppHigh`, `X` only the position wire it just measured, and `spec ge2021Unlookup`'s
+# `requires` already asserts those bands are disjoint from each other and from `addrBase`.  The
+# gate multiset is identical, so no `resource` line moves.
+gadget ge2021UnlookPhaseup[q: dim, c: cb + W](W, posBase, posStride, segLen, segStride,
+                                              kL, kH, ppLow, ppHigh, tOff, cb):
   for 0 ≤ i < W:
     H((posBase + segStride*(i//segLen) + posStride*(i%segLen)))
-    measure (posBase + segStride*(i//segLen) + posStride*(i%segLen)) ↦ c[(posBase + segStride*(i//segLen) + posStride*(i%segLen))]
+    measure (posBase + segStride*(i//segLen) + posStride*(i%segLen)) ↦ c[cb + i]
+    when c[cb + i]:
+      maskedPhaseFlips(kL, kH, ppLow, ppHigh, tOff*(W*2^kL) + i*2^kL) @ id()
+      X((posBase + segStride*(i//segLen) + posStride*(i%segLen)))
+
+# ⚠ THE TWO `powerProduct` CALLS MOVE AHEAD OF THE MEASUREMENT.  They write `ppLow`/`ppHigh` from
+# `addrBase` and touch no position wire, so this is the same circuit; it is done because the FIRST
+# statement of a unit that delegates all its records must be the call that opens the band.
+gadget ge2021Unlookup[q: dim, c: cb + W + (2^(w//2) - w//2 - 1) + (2^(w - w//2) - (w - w//2) - 1)]
+                     (W, posBase, posStride, segLen, segStride,
+                      w, addrBase, ppLow, ppHigh, tOff, cb):
 
   powerProduct((w//2), addrBase,             ppLow) @ id()
   powerProduct((w - w//2), addrBase + (w//2), ppHigh) @ id()
 
-  for 0 ≤ i < W:
-    when c[(posBase + segStride*(i//segLen) + posStride*(i%segLen))]:
-      maskedPhaseFlips((w//2), (w - w//2), ppLow, ppHigh,
-                       tOff*(W*2^(w//2)) + i*2^(w//2)) @ id()
+  ge2021UnlookPhaseup(W, posBase, posStride, segLen, segStride,
+                      (w//2), (w - w//2), ppLow, ppHigh, tOff, cb) @ id()
 
-  powerProductRelease((w//2), addrBase,             ppLow) @ id()
-  powerProductRelease((w - w//2), addrBase + (w//2), ppHigh) @ id()
-
-  for 0 ≤ i < W:
-    when c[(posBase + segStride*(i//segLen) + posStride*(i%segLen))]:
-      X((posBase + segStride*(i//segLen) + posStride*(i%segLen)))
+  powerProductRelease((w//2), addrBase, ppLow, cb + W) @ id()
+  powerProductRelease((w - w//2), addrBase + (w//2), ppHigh,
+                      cb + W + (2^(w//2) - w//2 - 1)) @ id()
 
 gadget powerProduct[q: ppBase + 2^k](k, addrBase, ppBase):
   X(ppBase)
@@ -593,12 +647,24 @@ gadget powerProduct[q: ppBase + 2^k](k, addrBase, ppBase):
     for 1 ≤ S < 2^i:
       CCX(ppBase + S, addrBase + i, ppBase + S + 2^i)
 
-gadget powerProductRelease[q: ppBase + 2^k](k, addrBase, ppBase):
+# ★★★★★ THE RECORD SLOT IS A COUNTER, NOT A WIRE INDEX.  This gadget used to write
+# `c[ppBase + S + 2^(k-1-i)]` — the WIRE it just measured — which made its record band start at
+# `ppBase` while its caller's started somewhere else, and the checker's one-band-per-unit rule
+# (`Err.recBaseAmbiguous`) refused the whole file at `ge2021Unlookup`.  Slots are handed out
+# first-come-first-serve FROM THE UNIT'S OWN BASE, so the slot has to be the NUMBER OF
+# MEASUREMENTS THAT PRECEDE IT.  Trip `(i, S)` is preceded by the whole of outer trips `< i`,
+# i.e. `Σ_{j<i} (2^(k-1-j) - 1) = 2^k - 2^(k-i) - i`, plus `S - 1` inside its own.
+#
+# ⚠ THE SPELLING IS LOAD-BEARING AND ℕ-SUBTRACTION-HOSTILE.  `2^k - 2^(k-i) - i + S - 1` is the
+# SAME number and is REFUSED: at the first trip `i=0, S=1` it normalises to `cb+2^k-2^k+1-1`,
+# which `normE` does not fold to `cb`.  Written as `(2^i - 1)*2^(k - i)`, `normE` folds `2^0 - 1`
+# to `0` and then `mul _ 0` to `0`, so the first trip is EXACTLY `cb` — measured, not argued.
+gadget powerProductRelease[q: ppBase + 2^k, c: cb + 2^k - k - 1](k, addrBase, ppBase, cb):
   for 0 ≤ i < k:
     for 1 ≤ S < 2^(k - 1 - i):
       H(ppBase + S + 2^(k - 1 - i))
-      measure ppBase + S + 2^(k - 1 - i) ↦ c[ppBase + S + 2^(k - 1 - i)]
-      when c[ppBase + S + 2^(k - 1 - i)]:
+      measure ppBase + S + 2^(k - 1 - i) ↦ c[cb + (2^i - 1)*2^(k - i) - i + (S - 1)]
+      when c[cb + (2^i - 1)*2^(k - i) - i + (S - 1)]:
         CZ(ppBase + S, addrBase + k - 1 - i)
         X(ppBase + S + 2^(k - 1 - i))
   for 0 ≤ i < k:
@@ -695,11 +761,15 @@ spec gIdealIQFT:
                 meas: 0,
                 qubits: numMults*wExp }
 
-gadget gExpAllMeasure[q: recBase + numMults*wExp, c: expWire + numMults*wExp]
-                     (wExp, expWire, recBase, numMults):
+# ⚠ `c[cb + g]`, NOT `c[expWire + g]`.  The slot index was the WIRE index, which put this unit's
+# record band at `expWire` — a second base variable in a file whose bands are threaded through
+# `cb`, and an overlap with the modular-exponentiation band that the checker's collision test
+# (exact `normE` equality only) could never have seen.
+gadget gExpAllMeasure[q: recBase + numMults*wExp, c: cb + numMults*wExp]
+                     (wExp, expWire, recBase, numMults, cb):
   for 0 ≤ g < numMults*wExp:
-    measure expWire + g ↦ c[expWire + g]
-    when c[expWire + g]:
+    measure expWire + g ↦ c[cb + g]
+    when c[cb + g]:
       CX(expWire + g, recBase + g)
       X(expWire + g)
 
@@ -712,17 +782,21 @@ spec gExpAllMeasure:
                  ⊗ |0⟩_q[recBase, recBase + numMults*wExp) }}
     ensures   {{ |0⟩_q[expWire, expWire + numMults*wExp)
                  ⊗ |e⟩_q[recBase, recBase + numMults*wExp) }}
-    outcomes  Pr[ c[expWire, expWire + numMults*wExp) = e ]  =  1
+    outcomes  Pr[ c[cb, cb + numMults*wExp) = e ]  =  1
     resource  { toffoli: 0, t: 0,
                 clifford: 2*numMults*wExp,
                 rot: 0,
                 meas: numMults*wExp,
                 ops: 3*numMults*wExp }
 
+# ⚠ `readout` HAD NO RECORD-BASE PARAMETER, and that was not a harmless omission: with no `cb` in
+# its parameter list `recBaseTable` maps it to `none`, so a CALL to it contributes NO record origin
+# at all and its band is invisible to every clause of the checker.  It also had zero call sites —
+# `ge2021Ideal` spelled the same loop inline.  One copy, with a base.
 gadget readout[q: wBase + ((((bits + gSep - 1)//gSep))*(2*pieceLen + 1)),
-               c: ((((bits + gSep - 1)//gSep))*(2*pieceLen + 1))](bits, gSep, pieceLen, pBase, wBase, numMults):
+               c: cb + ((((bits + gSep - 1)//gSep))*(2*pieceLen + 1))](bits, gSep, pieceLen, pBase, wBase, numMults, cb):
   for 0 ≤ i < ((((bits + gSep - 1)//gSep))*(2*pieceLen + 1)):
-    measure pBase + (numMults%2)*(wBase - pBase) + i ↦ c[i]
+    measure pBase + (numMults%2)*(wBase - pBase) + i ↦ c[cb + i]
 
 spec readout:
   ∀ u < 2^regWidth(bits, gSep, pieceLen) .
@@ -735,7 +809,7 @@ spec readout:
     ensures   {{ |u⟩_q[pBase + (numMults%2)*(wBase - pBase),
                        pBase + (numMults%2)*(wBase - pBase)
                          + regWidth(bits, gSep, pieceLen)) }}
-    outcomes  Pr[ c[0, regWidth(bits, gSep, pieceLen)) = u ]  =  1
+    outcomes  Pr[ c[cb, cb + regWidth(bits, gSep, pieceLen)) = u ]  =  1
     resource  { toffoli: 0, t: 0, clifford: 0, rot: 0,
                 meas: regWidth(bits, gSep, pieceLen),
                 depth: 1,
