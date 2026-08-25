@@ -757,7 +757,261 @@ BODIES are not identical across the two files (`70_Gidney2025.prog`'s `gidneyMea
 its interior loop with `max(0, n−2)` and its `gidneyAddNoCarry` folds the first-segment reversal
 INTO the loop), so that is a re-derivation, not a copy. -/
 
+/-! ## §8 ★★★★★ `gGradientPrep` — THE SIXTH COLUMN, AND THE FIRST WITH A **PIECEWISE** CELL
+
+★ This is the column §7 listed as blocked on "A (the `Rz`-index split)".  Blocker A is shut
+(`Grover.cost_unrollAsc_sum`), and the split is handled where it belongs: not by a new loop rule,
+but by evaluating the ONE sum `Σ_{j<g} rzCost j` in closed form.  `rzCost` is a FOUR-WAY match on
+the index (`0 ↦ Z`, `1 ↦ S`, `2 ↦ T`, `≥3 ↦ rot`), so the cell cost is not merely varying — but the
+loop rule does not care, and the arithmetic is ordinary ℕ induction on `g`.
+
+⚠ THE LOOP RUNS THE INDICES BACKWARDS.  Trip `k` emits `Rz(_, g − k − 1)`, so the sum is over
+`rzCost (g − 1 − k)`; `Finset.sum_range_reflect` is the whole of that step, and it is why the
+answer is symmetric in the four cases even though the circuit is not.
+
+★★ AND THIS IS THE COLUMN WHOSE `rot:` LINE WAS WRONG AND WAS FIXED (`cbb0902d`, `max(0, g−3)`).
+The proof below is the third independent witness the artifact's own note asks for: the previous two
+were a `#eval` of the elaborate and the top-level program block's agreeing line, and neither was a
+theorem at abstract `g`.  ⇒ if `rot:` ever goes back to `max(0, g−2)`, `gGradientPrep_R_count_parsed`
+stops closing. -/
+
+qparmspec_def gGradPrepReq from "FormalRV/Audit/Gidney2025/70_Gidney2025.prog" for "gGradientPrep"
+
+/-- ⚠ A SECOND CONTEXT, AND IT HAD TO BE ONE.  `g` is a GADGET parameter, not a file-level `params`
+    name, so it is not among the five `gCtx` binds — extending `gCtx` would have moved five `rfl`
+    pins for one gadget's benefit.  Same `ctxOf gTopReq` door, same `rbase` argument as §2. -/
+noncomputable def gCtxG (dim g : Nat) : Ctx := ctxOf gTopReq dim [("g", g)]
+
+theorem gCtxG_vars (dim g : Nat) :
+    (gCtxG dim g).vars = [ ("dim", ((dim : ℕ) : ℂ)), ("g", ((g : ℕ) : ℂ)) ] := rfl
+
+theorem look_g (dim g : Nat) : (gCtxG dim g).lookupVar "g" = ((g : ℕ) : ℂ) := by
+  simp [Ctx.lookupVar, gCtxG_vars]
+
+/-- ★ NINE keys — the widest block in this file, and the `t:`/`rot:`/`clifford:` arms are the
+    three shapes (`iteCmp`, `max`, `min`) none of the five columns above exercised. -/
+theorem gGradientPrep_resource_is_the_parse :
+    gGradPrepReq.resource =
+      [ (ResKey.toffoli, .lit 0)
+      , (ResKey.t, .iteCmp CmpOp.le (.lit 3) (.var "g") (.lit 1) (.lit 0))
+      , (ResKey.rot, .max (.lit 0) (.sub (.var "g") (.lit 3)))
+      , (ResKey.meas, .lit 0)
+      , (ResKey.clifford, .add (.var "g") (.min (.var "g") (.lit 2)))
+      , (ResKey.depth, .lit 2)
+      , (ResKey.width, .var "g")
+      , (ResKey.ops, .mul (.lit 2) (.var "g"))
+      , (ResKey.qubits, .var "g") ] := rfl
+
+/-- `g` Hadamards, then one `Rz` at each index `0 … g−1`: two Cliffords (`Z`,`S`) where they
+    exist, one `T` from index `2`, and `g − 3` genuine rotations. -/
+def gradPrepCost (g : Nat) : Cost :=
+  { t := if 3 ≤ g then 1 else 0, cliff := g + min g 2, rot := g - 3 }
+
+/-! ### §8a THE CLOSED FORM OF `Σ_{j<g} rzCost j`
+
+⚠ Ordinary ℕ induction, NOT a new cost rule: the loop rule (`cost_unrollAsc_sum`) has already run
+by the time these are used, and what is left is a fold over `Finset.range`. -/
+
+private theorem rzSum_cliff : ∀ g : Nat, ∑ j ∈ Finset.range g, (rzCost j).cliff = min g 2
+  | 0 => rfl
+  | n + 1 => by
+      rw [Finset.sum_range_succ, rzSum_cliff n]
+      match n with
+      | 0 => rfl
+      | 1 => rfl
+      | 2 => rfl
+      | _ + 3 => simp [rzCost]
+
+private theorem rzSum_t : ∀ g : Nat, ∑ j ∈ Finset.range g, (rzCost j).t = if 3 ≤ g then 1 else 0
+  | 0 => rfl
+  | n + 1 => by
+      rw [Finset.sum_range_succ, rzSum_t n]
+      match n with
+      | 0 => rfl
+      | 1 => rfl
+      | 2 => rfl
+      | _ + 3 => simp [rzCost]
+
+private theorem rzSum_rot : ∀ g : Nat, ∑ j ∈ Finset.range g, (rzCost j).rot = g - 3
+  | 0 => rfl
+  | n + 1 => by
+      rw [Finset.sum_range_succ, rzSum_rot n]
+      match n with
+      | 0 => rfl
+      | 1 => rfl
+      | 2 => rfl
+      | k + 3 => simp [rzCost]
+
+private theorem rzSum_toff : ∀ g : Nat, ∑ j ∈ Finset.range g, (rzCost j).toff = 0
+  | 0 => rfl
+  | n + 1 => by
+      rw [Finset.sum_range_succ, rzSum_toff n]
+      match n with
+      | 0 => rfl
+      | 1 => rfl
+      | 2 => rfl
+      | _ + 3 => simp [rzCost]
+
+private theorem rzSum_meas : ∀ g : Nat, ∑ j ∈ Finset.range g, (rzCost j).meas = 0
+  | 0 => rfl
+  | n + 1 => by
+      rw [Finset.sum_range_succ, rzSum_meas n]
+      match n with
+      | 0 => rfl
+      | 1 => rfl
+      | 2 => rfl
+      | _ + 3 => simp [rzCost]
+
+/-- ★ THE REFLECTION.  The loop emits index `g − k − 1` on trip `k`, so every componentwise sum
+    below is the same sum read the other way round. -/
+private theorem rz_reflect (F : Cost → Nat) (g : Nat) :
+    ∑ k ∈ Finset.range g, F (rzCost (g - k - 1)) = ∑ j ∈ Finset.range g, F (rzCost j) := by
+  have h := Finset.sum_range_reflect (fun j => F (rzCost j)) g
+  simpa [Nat.sub_sub, Nat.add_comm] using h
+
+/-! ### §8b THE SPEC HALF -/
+
+/-- ★★★★ **`gGradientPrep`'s `resource` COLUMN HOLDS** — nine keys, five constrained, and all
+    three of `iteCmp`/`max`/`min` carry content rather than being waved through as `lit 0`. -/
+theorem gGradientPrep_R_count_parsed (dim g : Nat) :
+    specCostOK gGradPrepReq gDefs 64 (gCtxG dim g) (gradPrepCost g) := by
+  intro key val hmem
+  rw [gGradientPrep_resource_is_the_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|
+    ⟨rfl, rfl⟩|⟨rfl, rfl⟩
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · -- t : the `if 3 ≤ g` split
+    refine toI_of_natCast_eq (m := if 3 ≤ g then 1 else 0) ?_
+    rw [evalF_iteCmp', evalF_lit', evalF_var', look_g, evalF_lit', evalF_lit']
+    by_cases h : 3 ≤ g <;> simp [cmpHolds, h]
+  · -- rot : `max(0, g − 3)`, evaluated in ℂ and read back through `toI`
+    refine toI_of_natCast_eq (m := g - 3) ?_
+    rw [evalF_max_any, evalF_lit_any, evalF_sub_any, evalF_var_any, evalF_lit_any, look_g]
+    by_cases h : 3 ≤ g
+    · have hre : ((0 : ℕ) : ℂ).re ≤ (((g : ℕ) : ℂ) - ((3 : ℕ) : ℂ)).re := by
+        simp only [Complex.sub_re, Complex.natCast_re, Nat.cast_zero, Complex.zero_re]
+        have h3 : ((3 : ℕ) : ℝ) ≤ ((g : ℕ) : ℝ) := by exact_mod_cast h
+        push_cast at h3 ⊢
+        linarith
+      rw [if_pos hre, show ((g : ℕ) : ℂ) = (((g - 3 : ℕ) : ℕ) : ℂ) + ((3 : ℕ) : ℂ) by
+            rw [← Nat.cast_add]; congr 1; omega]
+      ring
+    · have hre : ¬ ((0 : ℕ) : ℂ).re ≤ (((g : ℕ) : ℂ) - ((3 : ℕ) : ℂ)).re := by
+        simp only [Complex.sub_re, Complex.natCast_re, Nat.cast_zero, Complex.zero_re, not_le]
+        have h3 : ((g : ℕ) : ℝ) < ((3 : ℕ) : ℝ) := by exact_mod_cast (by omega : g < 3)
+        push_cast at h3 ⊢
+        linarith
+      rw [if_neg hre, show (g - 3 : ℕ) = 0 from by omega]
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · -- clifford : `g + min(g, 2)`
+    refine toI_of_natCast_eq (m := g + min g 2) ?_
+    rw [evalF_add', evalF_min_any, evalF_var_any, evalF_lit_any, look_g]
+    by_cases h : g ≤ 2
+    · have hre : ((g : ℕ) : ℂ).re ≤ ((2 : ℕ) : ℂ).re := by
+        simp only [Complex.natCast_re]; exact_mod_cast h
+      rw [if_pos hre, Nat.min_eq_left h]
+      push_cast; ring
+    · have hre : ¬ ((g : ℕ) : ℂ).re ≤ ((2 : ℕ) : ℂ).re := by
+        simp only [Complex.natCast_re, not_le]
+        exact_mod_cast (by omega : 2 < g)
+      rw [if_neg hre, Nat.min_eq_right (by omega : 2 ≤ g)]
+      push_cast; ring
+  · trivial   -- depth
+  · trivial   -- width
+  · trivial   -- ops
+  · trivial   -- qubits
+
+/-! ### §8c THE CIRCUIT HALF -/
+
+theorem gGradientPrep_defines :
+    ∃ d : GadgetDef, GadgetEnv.find gGadgets "gGradientPrep" = some d
+      ∧ d.params = ["g", "gradBase"]
+      ∧ d.body =
+          (Circ.forRange "i" (.lit 0) (.var "g")
+             (Circ.H (GExpr.add (GExpr.add (.var "gradBase")
+                                           (GExpr.mul (.lit 3) (.var "i"))) (.lit 1)))
+            ⨾ Circ.forRange "i" (.lit 0) (.var "g")
+                (Circ.Rz (GExpr.add (GExpr.add (.var "gradBase")
+                                               (GExpr.mul (.lit 3) (.var "i"))) (.lit 1))
+                         (GExpr.sub (GExpr.sub (.var "g") (.var "i")) (.lit 1)))) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+set_option maxHeartbeats 1000000 in
+/-- ★★★★ **THE GRADIENT STATE COSTS `{ cliff := g + min(g,2), t := [3 ≤ g], rot := g − 3 }`.**
+    ⚠ Only the `g` argument is constrained; `gradBase` cannot move the vector because `Circ.costN?`
+    prices by CONSTRUCTOR and never by wire — the same measured fact §6b records. -/
+theorem gGradientPrep_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    (gE gradBaseE : GExpr) (m : MapExpr) (hm : m.isId = true) (gv : Nat)
+    (hgE : gE.eval eenv aenv = gv) :
+    (elabAt gGadgets aenv (f + 4) eenv
+        (Circ.call "gGradientPrep" [gE, gradBaseE] m)).costN? 0 lenv aenv
+      = some (gradPrepCost gv) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := gGradientPrep_defines
+  rw [show f + 4 = f + 1 + 1 + 1 + 1 from rfl,
+      FormalRV.QParam.elab_call_idM gGadgets aenv (f + 1 + 1 + 1) eenv hfind
+        [gE, gradBaseE] hm, hparams, hbody]
+  simp only [Circ.substE, List.map_cons, List.map_nil, FormalRV.QParam.elab_seq,
+    FormalRV.QParam.elab_forRange, hgE]
+  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq
+    (FormalRV.QParamSpec.Grover.cost_unrollAsc_const lenv aenv 0 ({ cliff := 1 } : Cost)
+      (fun k => rfl) gv)
+    (FormalRV.QParamSpec.Grover.cost_unrollAsc_sum lenv aenv 0
+      (fun k => rzCost (gv - k - 1)) (fun k => ?_) gv)) ?_
+  · rw [FormalRV.QParam.elab_Rz]
+    show some (rzCost _) = some (rzCost (gv - k - 1))
+    congr 2
+    simp [GExpr.subst, GExpr.eval]
+  · simp only [Option.some_inj, FormalRV.QParamSpec.Grover.cost_add_eq, gradPrepCost,
+      Cost.mk.injEq]
+    refine ⟨?_, ?_, ?_, ?_, ?_⟩
+    · rw [rz_reflect (fun c => c.t) gv, rzSum_t gv]; simp
+    · rw [rz_reflect (fun c => c.toff) gv, rzSum_toff gv]; simp
+    · rw [rz_reflect (fun c => c.cliff) gv, rzSum_cliff gv]; simp
+    · rw [rz_reflect (fun c => c.rot) gv, rzSum_rot gv]; simp
+    · rw [rz_reflect (fun c => c.meas) gv, rzSum_meas gv]; simp
+
+/-! ### §8d THE COLUMN, WELDED -/
+
+theorem gGradientPrep_R_count_parsed_holds (dim g : Nat) (env : VarEnv) (off : Nat)
+    (gE gradBaseE : GExpr) (m : MapExpr) (hm : m.isId = true) (hgE : gE.eval env [] = g) :
+    SpecCost env []
+      (elabAt gGadgets [] (off + 4) env (Circ.call "gGradientPrep" [gE, gradBaseE] m))
+      gGradPrepReq gDefs 64 (gCtxG dim g) :=
+  Meaning.SpecCost.intro
+    (gGradientPrep_elab_cost env env off gE gradBaseE m hm g hgE)
+    (gGradientPrep_R_count_parsed dim g)
+
+/-- ⚠ ANTI-VACUITY at a NONZERO `g` past the piecewise boundary (`g = 5`: two Cliffords, one `T`,
+    two genuine rotations — every one of the four `rzCost` arms is live). -/
+theorem gGradientPrep_column_is_satisfiable :
+    SpecCost [("g", 5)] []
+      (elabAt gGadgets [] (0 + 4) [("g", 5)]
+        (Circ.call "gGradientPrep" [.var "g", .lit 0] MapExpr.idM))
+      gGradPrepReq gDefs 64 (gCtxG 128 5) :=
+  gGradientPrep_R_count_parsed_holds 128 5 [("g", 5)] 0 (.var "g") (.lit 0) MapExpr.idM rfl rfl
+
+theorem gGradientPrep_unelaborated_call_refuses_to_price (env : VarEnv) :
+    Circ.cost? env []
+      (elabAt gGadgets [] 0 env (Circ.call "gGradientPrep" [.var "g", .lit 0] MapExpr.idM))
+      = none := rfl
+
+/-- ⚠⚠ THE FOUR-WAY SPLIT IS REAL, MEASURED ON THE ELABORATE.  At `g = 2` there is no `T` and no
+    rotation; at `g = 5` there are both.  A cost walk that filed every `Rz` under one key would
+    make these two vectors proportional, and every line above would still be green. -/
+theorem gradPrep_split_is_visible :
+    Circ.cost? [] []
+        (elabAt gGadgets [] 4 [] (Circ.call "gGradientPrep" [.lit 2, .lit 0] MapExpr.idM))
+      = some { cliff := 4 }
+    ∧ Circ.cost? [] []
+        (elabAt gGadgets [] 4 [] (Circ.call "gGradientPrep" [.lit 5, .lit 0] MapExpr.idM))
+      = some { t := 1, cliff := 7, rot := 2 } := by
+  constructor <;> rfl
+
 #print axioms gGadgets_count
+#print axioms gGradientPrep_R_count_parsed_holds
+#print axioms gGradientPrep_column_is_satisfiable
+#print axioms gradPrep_split_is_visible
 #print axioms cxCascade_R_count_parsed_holds
 #print axioms scatterBand_R_count_parsed_holds
 #print axioms mxDescending_R_count_parsed_holds
