@@ -2037,4 +2037,38 @@ theorem mz_row_is_satisfiable (de : DefEnv) (fuel : Nat) :
   rw [valN_var _ _ _ _ (1 : Nat) (by simp [Ctx.lookupVar])]
   simp [toN, toI]
 
+
+/-! ## §Z  `gadgetPaper` — THE LAST CORPUS BLOCK THAT COULD NOT BE *STATED*.
+
+`specTriple <Req> …` needs a `Req`, and this block had no `qparmspec_def`.  It does now, so the
+row is STATABLE.  ⚠ It is not yet PROVABLE: `gp_none_arm` records that its `ensures` is a genuine
+superposition (`Σ x < 2^n . α(x) · (…)`), so `Assertion.asWriter` is `none` and `specTriple`
+dispatches to the FULL-`dim` density equality — which is false for this block, because it MEASURES
+and leaves its record wire in a `[0.5, 0.5]` mixture while the data marginal is exact.
+★ A `Writer` cannot express a superposition, so the sound `some w` arm is unreachable for this
+block BY CONSTRUCTION and no `.prog` rewrite can move it there — unlike `groverProgram`/`shor`,
+whose `ensures` could be (and were) repaired as writers.  The `none` arm itself has to be
+corrected; that is what `QParamMeaning.lean`'s own §1c docstring prescribes and what its dangling
+pointer to the never-written `specTripleStabilises` was for. -/
+
+qparmspec_def gadgetPaperReq from "FormalRV/QParamSpec/Corpus/Primer/01_primer.prog" for "gadgetPaper"
+
+/-- ★ the `∀α` binder, and nothing else. -/
+theorem gadgetPaper_binders : gadgetPaperReq.binders.map Prod.fst = ["α"] := rfl
+
+/-- ⚠ THE ARM.  `false` = the known-wrong full-`dim` density equality. -/
+theorem gadgetPaper_is_on_the_none_arm :
+    (gadgetPaperReq.ensures.bind Assertion.asWriter).isSome = false := rfl
+
+/-- ★★ **THE BLOCK CLAIMS TO RESTORE ITS INPUT EXACTLY** — `assumes` IS `ensures`, by `rfl`.
+    That is what makes it a measurement-based kickback CANCELLATION and not a state map. -/
+theorem gadgetPaper_assumes_eq_ensures : gadgetPaperReq.assumes = gadgetPaperReq.ensures := rfl
+
+theorem gadgetPaper_present :
+    (gadgetPaperReq.assumes.isSome && gadgetPaperReq.ensures.isSome) = true := rfl
+
+#print axioms gadgetPaper_binders
+#print axioms gadgetPaper_is_on_the_none_arm
+#print axioms gadgetPaper_assumes_eq_ensures
+
 end FormalRV.QParamSpec.CorpusPrimer
