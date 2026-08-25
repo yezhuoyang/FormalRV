@@ -55,7 +55,31 @@
   constant fuel). Keeping `fu` out of the rule is what lets one rule serve lanes whose nodes have
   different call depths.
 
-  ★ Reaches, measured 2026-08-25: `Phaseup` (4 rows), `MeasuredSqrtUnlookup` (3),
+  ## ⚠⚠⚠ WHAT THIS RULE DOES NOT YET DO — MEASURED, NOT GUESSED
+
+  **No corpus row consumes it yet, and the obstruction is precise: the two children do not land at
+  the same fuel.**  Unfolding `phPhaseWalkSkeleton` one level (done, 2026-08-25, against the real
+  `prog_env`) gives the node
+
+      X ⨾ (CCX ⨾ (X ⨾ (REC₁ ⨾ (CX ⨾ (REC₂ ⨾ CCX)))))
+
+  and because `elab_seq` spends one fuel per nesting level of a RIGHT-NESTED chain, the two
+  recursive calls come out at **`f − 6` and `f − 8`** — two apart, not equal.  `cost_selfrec_binary`
+  asks for both children as `C d (kid_ d x)`, i.e. at ONE depth index and therefore one fuel, so it
+  cannot be instantiated as written.
+
+  ★ Two ways out, both real work and neither guessed at here:
+  1. quantify the lane lemma over fuel with an adequacy bound (`∀ f, 6·d + 2 ≤ f → …`) and induct;
+  2. carry groundness alongside the cost in a JOINT induction, then close the gap with
+     `elab_ge_of_ground`.  ⚠ Note this is exactly the "groundness chain mirroring the cost chain"
+     that `CostCallLoop` did NOT need — `groundAfter` cannot substitute for it here (§ above), so
+     the shape that was wrong for call-cell loops is the right one for self-recursion.
+
+  What IS established: the recurrence's closed form (`scale_step`), the rule modulo that fuel
+  mismatch, a satisfiable instance on a real circuit family, and arithmetic agreement with
+  `phPhaseWalkSkeleton`'s declared block.  What is owed is the fuel-indexed statement.
+
+  ★ Would reach, once the fuel gap above is closed (measured 2026-08-25): `Phaseup` (4 rows), `MeasuredSqrtUnlookup` (3),
   `ulGrayWalk`/`ulGrayRead` (2), `Windowed`'s three Gray rows, and five of `BabbushQROM`'s seven.
   ⚠ For `bqTree`'s `clifford` and `ulGrayWalk`'s the leaf is NOT constant — it is
   `popc(nWord, T[tOff + v + k])`, a different table row per leaf — so those keys need the Σ-leaf

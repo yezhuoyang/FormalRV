@@ -270,9 +270,21 @@ column; doing it after means touching every `CZ`-bearing row twice.
   | Windowed (9) | 6 | the 3 Gray rows, via `ulGrayRead` |
   | BabbushQROM (7) | 2 (`bqLeafCopy`, `bqLeafCopyRev`) | `bqTree`/`bqTreeRev` call themselves; `bqRead`/`bqReadRev`/`bqLookupAdd` wrap them |
 
-  **SEVENTEEN rows sit behind ONE rule.** That makes the self-recursion cost rule — a gadget whose
-  body is `if d ≠ 0 then … rec(d−1) … rec(d−1)` prices as `(2^d − 1)·cell` — **the highest-leverage
-  item left on this campaign**, ahead of any breadth. ★ Concrete-depth instances price fine today
+  **SEVENTEEN rows sit behind ONE rule.** That makes the self-recursion cost rule **the
+  highest-leverage item left on this campaign**, ahead of any breadth.
+
+  ✅ **`QParamSpec/CostSelfRec.lean` EXISTS NOW** — `T 0 = l`, `T (d+1) = p + (T d + T d)` ⟹
+  `T d = (2^d − 1)·p + 2^d·l`, one induction, axiom-clean, with a satisfiability witness on a real
+  circuit family. ⚠ **IT IS NOT YET INSTANTIABLE AND THE OBSTRUCTION IS MEASURED, NOT GUESSED.**
+  Unfolding `phPhaseWalkSkeleton` one level against the real `prog_env` gives
+  `X ⨾ (CCX ⨾ (X ⨾ (REC₁ ⨾ (CX ⨾ (REC₂ ⨾ CCX)))))`, and since `elab_seq` spends one fuel per
+  nesting level of a right-nested chain the two recursive calls land at **`f − 6` and `f − 8`** —
+  two apart. The rule asks for both children at one depth index, hence one fuel. **The next step is
+  the fuel-indexed statement** (`∀ f, 6·d + 2 ≤ f → …`, induct), or a JOINT groundness+cost
+  induction closed with `elab_ge_of_ground`. ⚠ Note the irony worth remembering: that joint chain
+  is exactly the shape the `CostCallLoop` refusal wrongly demanded — `groundAfter` made it
+  unnecessary THERE, and cannot help HERE (it is substitution-blind, so it cannot see `d` decrease
+  and returns `false` at every numeral fuel). ★ Concrete-depth instances price fine today
   (`ulGrayWalk(1,0,1,0)` measures `toff=2, cliff=3`; `bqTree`'s declared `toffoli: 2^d − 1` is
   exactly the closed form), so the gap is precisely the parametric step.
   ⚠ `groundAfter` CANNOT help here and it is worth knowing why: it is substitution-blind, so it
