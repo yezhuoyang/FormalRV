@@ -1,0 +1,31 @@
+# 93_PauliCond.prog — RUNG 4: **A PARAMETRIC LOOP WITH A COMPILE-TIME CONDITIONAL**.
+#
+# ★★ THE SHAPE THE REAL CORPUS USES.  `cuccaro`'s `ccPrepareConstRead`, `70_Gidney2025`'s
+# `prepConst` and `80_CainXu2026`'s `cPrepConst` are all exactly this: load a CONSTANT into a
+# register by flipping the wires whose bit is set.  So this rung is not a toy — it is the general
+# form of the four pure-frame gadgets already in the corpus, with everything else stripped away.
+#
+# ⚠ THE `if` IS EVALUATED AT ELABORATION, NOT ON THE DEVICE.  `Circ.ite`'s predicate is a `GPred`
+# over the environment, so `toBaseCom` SELECTS a branch — it is not a quantum control.  That is why
+# `ExactLowering.circAgree_ite` is a case split and why BOTH branches must be discharged: proving
+# only the `then` branch would be sound exactly when `cst` has every bit set.
+
+params  n, cst
+
+define bit(e, k)       = (e >> k) % 2
+define xorN(0, x, y)   = 0
+define xorN(k+1, x, y) = xorN(k, x, y) + ((bit(x, k) ⊕ bit(y, k)) * 2^k)
+
+program[q: n]:
+  for 0 ≤ i < n:
+    if (cst >> i) % 2 = 1:
+      X(i)
+
+spec program:
+  ∀ v < 2^n .
+    requires   0 < n  ∧  n ≤ dim  ∧  cst < 2^n
+    assumes    {{ |v⟩_q[0, n) }}
+    ensures    {{ |xorN(n, v, cst)⟩_q[0, n) }}
+    outcomes   none
+    resource   { toffoli: 0, t: 0, clifford: n, rot: 0, meas: 0,
+                 depth: 1, width: n, ops: n, qubits: n }

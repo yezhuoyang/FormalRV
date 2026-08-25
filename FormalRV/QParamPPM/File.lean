@@ -336,6 +336,23 @@ def parseFile (src : String) : Except String QppmFile := do
     if l.startsWith "params" then
       out := { out with params := ((l.drop 6).toString.splitOn ",").map String.trim }
       i := i + 1
+    -- ★★★★ THE `amps` LINE AND THE `define` TABLE.  ⚠⚠ WITHOUT THESE TWO BRANCHES THE READER
+    --   DROPS BOTH — they fall through to the final `else i := i + 1` — and then every spec citing
+    --   a declared name denotes the ZERO VECTOR while the text gates stay green.  See
+    --   `QppmFile.amps`/`.defines`.
+    else if l.startsWith "amps" then
+      out := { out with amps := (((l.drop 4).toString.splitOn ",").map String.trim).filter
+                                  (fun x => !x.isEmpty) }
+      i := i + 1
+    else if l.startsWith "define" then
+      -- ⚠ A `define` BODY MAY WRAP.  Continuations are every strictly-deeper line, and they are
+      --   taken from `raw` so the INDENT survives — the printer emits these verbatim, so a trimmed
+      --   continuation would round-trip to a different file.
+      let cont := (ls.drop (i + 1)).takeWhile (fun (_, j, _) => j > ind)
+      let head := if h : ln - 1 < raw.size then raw[ln - 1] else l
+      let tail := cont.map (fun (n, _, t) => if h : n - 1 < raw.size then raw[n - 1] else t)
+      out := { out with defines := out.defines ++ (head :: tail) }
+      i := i + 1 + cont.length
     else if l.startsWith "program[" then
       let (q, c) ← parseProgHeader l
       let after := (ls.drop (i + 1)).dropWhile (fun (_, j, _) => j > ind)

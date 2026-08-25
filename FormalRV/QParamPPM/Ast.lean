@@ -53,6 +53,21 @@ moving between the layers meets the same record. -/
 structure QppmFile where
   /-- `params n, a, rec` — the symbolic parameters. -/
   params  : List String := []
+  /-- ★★★★ **THE `amps` NAMES THE ARTIFACT DECLARES** — e.g. `amps α`.
+  ⚠⚠ **WITHOUT THIS FIELD EVERY SPEC CITING AN AMPLITUDE IS VACUOUS, AND SILENTLY SO.**
+  `SExpr.evalF`'s `.app` arm is `| none => 0`, so `ensures {{ Σ x . α(x) * … }}` over an artifact
+  that cannot resolve `α` denotes the **ZERO VECTOR** — no error, no warning, and every TEXT gate
+  still byte-green.  Measured before the table was carried: 65 of 126 transferred triples had an
+  unresolved name, including all 8 of `20_Grover`'s. -/
+  amps    : List String := []
+  /-- ★★★★ **THE `define` TABLE, AS THE RAW LINES ON DISK** — the other half of what a spec MEANS.
+  Kept as TEXT for the same reason `specs` is: folding it and re-printing would need a `Defn`
+  printer agreeing with the reader exactly, a round-trip this corpus has been bitten by nine times.
+  `QParamSpecPPM.SpecParse.envOf` folds them; this only carries.
+  ⚠ CONTINUATIONS INCLUDED — a `define` body may wrap onto an indented next line (`20_Grover`'s
+  `grvAmp` does), and taking only the `define` line would truncate the body into a DIFFERENT,
+  well-formed expression. -/
+  defines : List String := []
   /-- `program[q: …, c: …]` — declared qubit and classical widths. -/
   qubits  : GExpr := .lit 0
   cwidth  : GExpr := .lit 0

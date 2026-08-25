@@ -1,0 +1,29 @@
+params  n, cst
+
+define bit(e, k)       = (e >> k) % 2
+define xorN(0, x, y)   = 0
+define xorN(k+1, x, y) = xorN(k, x, y) + ((bit(x, k) ⊕ bit(y, k)) * 2^k)
+
+gadget loadConst(w, k):
+  for 0 <= i < w:
+    if (k >> i) % 2 = 1:
+      frame X q[i]
+
+program[q: n, c: 0]:
+  loadConst(n, cst) @ id()
+
+spec loadConst:
+  ∀ v < 2^w .
+  requires   0 < w  ∧  w ≤ dim  ∧  k < 2^w
+  assumes    {{ |v⟩_q[0, w) }}
+  ensures    {{ |xorN(w, v, k)⟩_q[0, w) }}
+  outcomes   none
+  resource   { meas: 0, frame: w, magicT: 0, synthEps: 0 }
+
+spec program:
+  ∀ v < 2^n .
+  requires   0 < n  ∧  n ≤ dim  ∧  cst < 2^n
+  assumes    {{ |v⟩_q[0, n) }}
+  ensures    {{ |xorN(n, v, cst)⟩_q[0, n) }}
+  outcomes   none
+  resource   { meas: 0, frame: n, magicT: 0, synthEps: 0, bound: exact }

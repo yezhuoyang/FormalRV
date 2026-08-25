@@ -178,8 +178,19 @@ sixteen programs in the tree could not be written down.  The reader has always t
 ⚠ The widths go with the block, and that is correct: a library has no width.  Its gadgets are
 parametric and take their placement from whoever calls them. -/
 def renderFile (f : QppmFile) : String :=
-  let hdr := if f.params.isEmpty then [] else
-    ["params  " ++ String.intercalate ", " f.params, ""]
+  -- ★★★★ THE HEADER CARRIES `amps` AND THE `define` TABLE.  ⚠⚠ A PRINTER THAT DROPS THEM MAKES
+  --   THE ARTIFACT UNABLE TO RESOLVE ITS OWN SPECS — and the round-trip gate catches it only
+  --   because the READER keeps them, so the two must be restored together.
+  -- ★ Layout is the corpus's: `params`, then `amps` on the next line, then a blank, then the
+  --   `define` block, then a blank.  `40_Lookup.qppm` has both; `92_PauliLoop.qppm` has defines
+  --   and no amps; `90_Pauli.qppm` has neither.
+  let hdrParams := if f.params.isEmpty then [] else
+    ["params  " ++ String.intercalate ", " f.params]
+  let hdrAmps := if f.amps.isEmpty then [] else
+    ["amps    " ++ String.intercalate ", " f.amps]
+  let hdrDefs := if f.defines.isEmpty then [] else f.defines ++ [""]
+  let hdr := if hdrParams.isEmpty && hdrAmps.isEmpty then hdrDefs
+             else hdrParams ++ hdrAmps ++ [""] ++ hdrDefs
   let gs := f.gadgets.flatMap renderGadget
   let body := renderBody 2 f.prog
   let prog := if body.isEmpty then [] else

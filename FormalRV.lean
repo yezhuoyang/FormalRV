@@ -621,6 +621,23 @@ import FormalRV.Shor.ProgramAdapters.SignedDoubleMeas
 -- turns it into a transfer rule: anything proved of the one-measurement channel holds of the frozen
 -- cell's.  ⚠ TERM ≠ CHANNEL — §3 keeps both facts side by side so neither reading can collapse.
 import FormalRV.Shor.ProgramAdapters.SignedMxRzChannel
+-- ★★★★★★ THE RECORDED X-BASIS RELEASE — the cell an earlier round called "unrepresentable".
+-- `gLoop3Step` limb 6 ends `H q ⨾ measure q s ⨾ cif s (X q)` with the SLOT `s` different from the
+-- WIRE `q`, and the whole density column for the step was RETRACTED on that basis.  The retraction
+-- was wrong twice over: the slot/wire divergence is an artefact of `Circ.toBaseCom` (which discards
+-- the slot), not of the physics; and the program never DISCARDS the record — `gUnloop3Step` reads
+-- slot `s` to form the paper's pass-2 XOR guard.  On `toBaseComFF` the cell is an ordinary
+-- classical-quantum step: `pureOf f ↦ ½ • pureOf g + ½ • pureOf (g with the record bit set)`, with
+-- `g = update f (off+q) false` THE SAME in both summands — two pure, half-weight branches that
+-- differ only in the record wire.  ★ And `mxAt_named_sign` writes the coherence factor down:
+-- the record-1 branch amplitude is exactly `(−1)^{f q}` times the record-0 branch's, at the VECTOR
+-- level, where a density statement cannot see it.
+import FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.RecordedRelease
+import FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.RecordFragment
+-- ★★★★★★ THE RETRACTION UNDONE AT THE STEP LEVEL: `dFragR (gLoop3StepOn …) = true` and
+-- `dFragR (gUnloop3StepOn …) = true`, ∀ argument expressions, on the record-aware FF rail.
+import FormalRV.Shor.ProgramAdapters.Gidney2025.Program.RecordedStepFragment
+import FormalRV.Shor.ProgramAdapters.Gidney2025.Program.PerPrimeRecordChannel
 -- ★★★★★★ `hP` DISCHARGED — the step `Unlookup/MeasuredRelease.lean:159-161` names as outstanding:
 -- "the remaining hypothesis of those theorems is `hP` … For `powerProductRelease` that correction is
 -- a `CZ`, and discharging `hP` is the next step."  `measBitUncompute_perfect`
@@ -1697,6 +1714,14 @@ import FormalRV.Audit.Gidney2025.FrozenSeedLoader
 -- it by `rfl` and both sides move together under an edit. So `G25ProgramSpec` pins STRUCTURAL
 -- invariants (head/tail factorisation, fragment boundary), each with a FAILING witness (§3).
 import FormalRV.Audit.Gidney2025.ProgramCarryingSpec
+-- ⚠★★★★★★ THE §5.2 COMPRESSION LIMB, RE-GRADED — both backbone ledger cells were wrong, in
+-- OPPOSITE directions. §1: arrow (1) is not "undischargeable at the shipped configuration", it is
+-- VACUOUS there — `hm0 : (var "modulus").eval env = mm` with `hmm : 0 < mm` is contradictory at
+-- `smallD` and `rsaD`, neither of which binds "modulus" (an unbound `.var` evaluates to 0). The
+-- defect was INTRODUCED by StepAtBinder §7's repair (2), and nothing recorded it. §3: arrow (2) is
+-- not ⬜ — it is closable with no circuit plumbing, and is closed here on the program's own model
+-- function at its own modulus `pAt i - 1`, with every number-theoretic hypothesis discharged.
+import FormalRV.Audit.Gidney2025.CompressionShippedGap
 import FormalRV.Audit.Gidney2025.CostArgumentAudit
 import FormalRV.Shor.ProgramAdapters.Gidney2025.Program.LoopLiftKit
 import FormalRV.Shor.ProgramAdapters.Gidney2025.Program.Loop2.CircuitBridge
@@ -1704,6 +1729,11 @@ import FormalRV.Shor.ProgramAdapters.Gidney2025.Program.Loop2.StepAtBinder
 import FormalRV.Shor.ProgramAdapters.Semantics.Core.DenoteCongruence
 import FormalRV.Shor.ProgramAdapters.Gidney2025.Program.Loop2.BodyCongruence
 import FormalRV.Shor.ProgramAdapters.Gidney2025.Program.Loop2.ShippedCallSite
+-- ⚠ the §5.2 arrow whose hypothesis set is SATISFIABLE at a shipped configuration: the
+-- `var "modulus"` waypoint of `Loop2/ShippedCallSite.lean` is unbound in every shipped `VarEnv`
+-- (`Audit/Gidney2025/CompressionShippedGap.lean`), and `GExpr.lit` is the `ArrEnv`-free
+-- alternative that needs no binding.  Ends in an UNCONDITIONAL theorem at `smallD`.
+import FormalRV.Shor.ProgramAdapters.Gidney2025.Program.Loop2.LitCallSite
 import FormalRV.Shor.ProgramAdapters.Gidney2025.Program.Unloop2.ShippedCallSite
 import FormalRV.Shor.ProgramAdapters.Gidney2025.Program.Unloop2.StepShape
 import FormalRV.Shor.ProgramAdapters.Gidney2025.Program.Unloop2.CircuitBridge
@@ -1717,3 +1747,89 @@ import FormalRV.Descent.PPMNonVacuous
 import FormalRV.Descent.ParametricDenote
 import FormalRV.Audit.GidneyEkera2021.ParametricPPMSurgery
 import FormalRV.Audit.GidneyEkera2021.FullSyscallListing
+-- ⚠★★★★★★ GAP M10 — THE CANONICAL CIRCUIT-LANGUAGE SUITE WAS OUTSIDE THE BUILD CLOSURE.
+-- `FormalRV/QParam/` (the elaborator, the unitary extractor, 16 worked exercises, 915
+-- `#verify_clean` gates) was imported by NOTHING outside its own directory, so `lake build`
+-- never compiled it and CI never ran a single one of its gates. Certified-but-unbuildable
+-- licenses nothing — break the canonical path and no build goes red. Same defect as the
+-- `ControlledModAdd` block above; same fix.
+import FormalRV.QParam
+-- ⚠ SAME DEFECT, ONE DIRECTORY OVER. `Shor/Program/Elaborate.lean` had ZERO importers repo-wide,
+-- so its 12 `#guard`s — including the POSITIVE and NEGATIVE controls for `Circ.cifSlotSafe`, the
+-- guard that no `cif` re-cohères its own condition slot — had never been run by any build. It is
+-- also the file the `Circ.elab` rail was deleted from (2026-08-13), and an edit to a module no
+-- target builds is an edit CI cannot check.
+import FormalRV.Shor.Program.Elaborate
+
+-- ⚠★★★★★★ 2026-08-21 — THE EXERCISE SUITE MOVED IN.  `Exercise.lean` became `FormalRV/QParamSpec.lean`
+-- and its 67 modules are now `FormalRV.QParamSpec.*`.  Imported here because the `Exercise` lean_lib was
+-- retired, so this root is the only thing that keeps them in a build target — and an unbuilt suite
+-- protects nothing (the M10 lesson the retired stanza recorded).
+import FormalRV.QParamSpec
+
+-- ⚠⚠★★★ 2026-08-24 — **THE PPM SPEC LAYER WAS OUTSIDE EVERY BUILD TARGET.**  Nothing in the tree
+-- imported `FormalRV.QParamSpecPPM.*` or `FormalRV.QParamPPM.*`, so `lake build` never touched
+-- them and CI could not have caught a break in any of it.  That is the same defect recorded three
+-- stanzas up for `Shor/Program/Elaborate.lean`, and it matters more here: `QParamSpecPPM.Targets`
+-- carries the `.qppm` proof obligations themselves, plus the `rfl`/`decide` pins that hold each
+-- parsed block to what its artifact actually says and the `_is_satisfiable` witnesses that keep
+-- those obligations from being claims about the empty set.  An unrun pin protects nothing.
+--
+-- ★ `Targets` transitively pulls in `SpecParse` (the parse + the scope check), `Obligation`
+-- (`ppmSpecSat` over `toCircFresh ; Circ.toBaseCom`), `QParamPPM.File`/`ToCirc` and
+-- `QParamSpec.QParamMeaning`, so this one import is the whole rail.
+import FormalRV.QParamSpecPPM.Targets
+-- ★★ THE COMPILER-CORRECTNESS LAYER.  The PPM spec obligation is not a from-scratch proof: the
+-- `.prog` triple is ASSUMED and what remains is (1) local compilation correctness per source gate
+-- and (2) error control.  `CompilerCorrect` states that decomposition and proves its compositional
+-- half; `QuarterRotGeneralAxis` proves the axis-independent core of (1).
+import FormalRV.QParamSpecPPM.CompilerCorrect
+import FormalRV.QParamPPM.QuarterRotGeneralAxis
+-- ★★ THE STRUCTURAL ARMS OF `hLower`, AT `ε = 0` — the unit, `useq`, and the LOOP.
+-- ⚠ `CompilerCorrect` §6 records that `eq_seq` covers `useq` ONLY and that "`forRange` and `cond`
+--   are not corollaries of it"; `ExactLowering.foldl_useq_CEq` is that missing loop induction,
+--   performed over `toBaseCom`'s actual `List.foldl` rather than assumed.
+import FormalRV.QParamSpecPPM.ExactLowering
+-- ★★★★ THE FIRST UNIT WHOSE `hLower` IS DISCHARGED rather than assumed: the compiled `qclaNotB`
+--   and the source `qclaNotB` are proved to have the SAME CHANNEL, both sides being parses of
+--   files on disk.  ⚠ It is a PURE-FRAME unit (`J = id`); a unit that MEASURES still needs the
+--   quarter-rotation channel identity at arbitrary wires, which does not exist yet.
+import FormalRV.Audit.CainXu2026.QclaNotBExact
+-- ★★★★ THE SMALLEST COMPLETE TEST OF THE PROOF PATH, **WITH ITS NEGATIVE CONTROLS.**  `90_Pauli`
+--   is one `X` on one wire: small enough that the EXACT theory carries it end to end, which no
+--   `PPM/Examples` unit is (they all compile to measurement gadgets).  ⚠ It ships with TWO
+--   deliberately WRONG artifacts — wrong Pauli, wrong wire — that parse and carry the same spec,
+--   and `decide` refutes both.  A gate that cannot fail is not a gate.
+import FormalRV.QParamSpecPPM.SmallPauli
+-- ★★★★★ AND THE `.prog` SIDE OF THE SMALL LADDER, **PROVED** — `pauli_correct`.  The meta theorem
+--   is entitled to ASSUME the source triple; for a one-`X` program it need not, so `90_Pauli`'s
+--   chain rests on nothing assumed.  ⚠ The proof is `Corpus/Primer/Proof.lean`'s `probe_correct`
+--   arm for arm — a second idiom for the same obligation would be duplication.
+import FormalRV.QParamSpec.Corpus.Small.Proof
+
+-- ★ 2026-08-24 — **THE TWO PAPER ARTIFACTS, BOUND.**  `Targets` covers the SIMPLE exercises;
+-- `60_GE2021.qppm` (1764 lines, 35 gadgets) and `70_Gidney2025.qppm` (2351 lines, 50 gadgets)
+-- appeared in no Lean source at all until now — three scripts read them as TEXT at runtime, so
+-- nothing about them was ever kernel-checked.  These two modules bind each artifact whole and
+-- carry its measured census, and they pull in `QParamSpecPPM.Census`, the one home for the five
+-- AST walks `DJTransport` had grown locally.
+--
+-- ⚠ Listed here rather than left to `Targets` because neither is a target: they are what makes a
+-- target about the PAPER rather than about DJ, and an unbuilt census protects nothing.
+import FormalRV.Audit.GidneyEkera2021.PPMTransport
+import FormalRV.Audit.Gidney2025.PPMTransport
+
+-- ★★★★★★ 2026-08-24 — **THE THIRD PAPER'S PROGRAM, BOUND, AND IT LIVES BESIDE ITS AUDIT.**
+-- On the owner's instruction the paper artifacts moved out of `QParamSpec/Corpus/` and into
+-- `FormalRV/Audit/<Paper>/`, so `80_CainXu2026.prog` and the module that binds it are now one
+-- folder: `FormalRV/Audit/CainXu2026/{80_CainXu2026.prog, ProgramProof.lean}`.
+-- 61 gadgets, 32 spec blocks, through `prog_def` (hence through `parseChecked`) — the first of the
+-- three papers to reach the rail.
+-- ⚠ Without this import the module is GREEN AND DEAD: nothing else references it.
+import FormalRV.Audit.CainXu2026.ProgramProof
+-- ★ …and its PPM half, beside it.  CainXu is the one paper whose BOTH layers are bound today.
+import FormalRV.Audit.CainXu2026.PPMTransport
+-- ★ …and its RESOURCE column, gadget by gadget: `specCostOK` against the artifact's own parsed
+--   `resource` lines, through `QParamCompose`'s calculus.  ⚠ Five of nine keys are constrained;
+--   `depth`/`width`/`ops`/`qubits` read as `True` and are NOT proved — the file says so in §5.
+import FormalRV.Audit.CainXu2026.ResourceProof

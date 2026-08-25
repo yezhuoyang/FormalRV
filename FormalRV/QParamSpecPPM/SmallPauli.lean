@@ -1,0 +1,300 @@
+/-
+  FormalRV.QParamSpecPPM.SmallPauli
+  ─────────────────────────────────
+  **THE SMALLEST COMPLETE TEST OF THE PROOF PATH — WITH ITS NEGATIVE CONTROLS.**
+
+  `PPM/Examples`' twelve artifacts all compile to MEASUREMENT gadgets, so none of them can be
+  discharged until the quarter-rotation channel identity exists at arbitrary wires.  That makes
+  them a bad first test of the machinery: a failure there is indistinguishable from the missing
+  physics.  `90_Pauli` is the smallest program the EXACT theory can carry end to end —
+
+      program[q: n]:  X(0)        ⟶        program[q: n, c: 0]:  frame X q[0]
+
+  — one Pauli, one wire, no loop, no call, no measurement.
+
+  ## ★★★ WHAT IS PROVED HERE
+
+  | § | claim |
+  |---|---|
+  | §2 | the artifact **IS** the compilation of the `.prog` (`decide`, both sides parses of files) |
+  | §3 | the compiled channel **IS** the source channel (`hLower` at `J = id`) |
+  | §4 | ⚠ THE NEGATIVE CONTROLS — two artifacts that are WRONG, and the gates REFUTE them |
+
+  ## ⚠⚠ WHY §4 IS NOT OPTIONAL
+
+  §2 and §3 are both existence/equality statements, and this tree has shipped several that were
+  green because nothing could fail them.  So two artifacts are shipped ALONGSIDE the good one,
+  hand-written to be wrong in the two ways that matter and **still parse**:
+
+  | file | defect |
+  |---|---|
+  | `Adversarial/90_PauliBadAxis.qppm` | `frame Z q[0]` — right wire, WRONG PAULI |
+  | `Adversarial/90_PauliBadWire.qppm` | `frame X q[1]` — right Pauli, WRONG WIRE |
+
+  Each carries the SAME spec block as the good artifact, so each CLAIMS to implement `X` on wire 0.
+  §4 shows `decide` refutes both.  A gate that cannot fail is not a gate.
+-/
+import FormalRV.QParamSpecPPM.ExactLowering
+import FormalRV.QParamSpecPPM.DJTransport
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+set_option maxRecDepth 100000
+
+namespace FormalRV.QParamSpecPPM.SmallPauli
+
+open FormalRV.Shor.Program.GateLang
+open FormalRV.Descent.CoherentPPM
+open FormalRV.QParamPPM
+open FormalRV.QParamPPM.ToCirc
+open FormalRV.Framework
+open FormalRV.QParamSpecPPM.ExactLowering
+open FormalRV.QParamSpecPPM.DJTransport (compilePPM railNorm)
+
+/-! ## §1 THE BINDINGS — every one a parse of a file on disk -/
+
+prog_def      pauliProgC from "FormalRV/QParamSpec/Corpus/Small/90_Pauli.prog"
+qppm_file_def pauliQppm  from "FormalRV/PPM/Examples/90_Pauli.qppm"
+
+-- ⚠ THE TWO WRONG ONES.  Bound the SAME way as the good one, so nothing about the binding
+--   distinguishes them — only the theorems do.
+qppm_file_def badAxisQppm from "FormalRV/PPM/Examples/Adversarial/90_PauliBadAxis.qppm"
+qppm_file_def badWireQppm from "FormalRV/PPM/Examples/Adversarial/90_PauliBadWire.qppm"
+
+/-! ## §2 ★★★★ THE ARTIFACT IS THE COMPILATION -/
+
+theorem pauli_artifact_is_the_compilation :
+    (compilePPM pauliProgC).map railNorm = some pauliQppm.prog := by decide
+
+/-! ## §3 ★★★★★ THE CHANNELS AGREE — `hLower` AT `J = id`
+
+★ `X(0)` compiles to `frame X q[0]`, which `toCircFresh` lowers to
+`Circ.seq Circ.skip (Circ.X (add (lit 0) (lit 0)))` — the `skip` is `frameCirc`'s `foldl` seed and
+the `add (lit 0)` is the placement offset.  Neither is in the source, and `ExactLowering` §4b
+discharges both. -/
+
+/-- Both sides, pinned to the shape `ExactLowering.cEq_frameX_cell` is about — by `decide`, so §3
+is about the FILES and not about a shape that might occur nowhere. -/
+theorem pauli_shapes :
+    (Circ.X (GExpr.lit 0)) = pauliProgC
+  ∧ (some (Circ.seq Circ.skip (Circ.X (GExpr.add (GExpr.lit 0) (GExpr.lit 0)))))
+      = toCircFresh (.lit 0) (.lit 0) (.lit 0) pauliQppm.prog := by
+  constructor <;> decide
+
+/-- ★★★★★ **THE COMPILED PROGRAM AND THE SOURCE PROGRAM HAVE THE SAME CHANNEL.** -/
+theorem pauli_channels_agree {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat) :
+    ∃ Cp Cs : BaseCom dim,
+      (toCircFresh (.lit 0) (.lit 0) (.lit 0) pauliQppm.prog).bind
+          (fun c => c.toBaseCom aenv dim env off) = some Cp
+      ∧ pauliProgC.toBaseCom aenv dim env off = some Cs
+      ∧ CEq Cp Cs := by
+  obtain ⟨X, Y, hX, hY, hXY⟩ := cEq_frameX_cell (dim := dim) aenv env off (GExpr.lit 0)
+  refine ⟨X, Y, ?_, ?_, hXY⟩
+  · rw [← pauli_shapes.2]; exact hX
+  · rw [← pauli_shapes.1]; exact hY
+
+/-! ## §4 ⚠⚠⚠ THE NEGATIVE CONTROLS — THE GATE IS SHOWN FAILING
+
+★ Both wrong artifacts PARSE (they are bound in §1 exactly like the good one) and both carry the
+same `spec program` block, so nothing short of the actual obligation separates them from the
+truth.  `decide` REFUTES each. -/
+
+/-- ⚠ WRONG PAULI — `frame Z q[0]` where the source is `X(0)`. -/
+theorem badAxis_is_not_the_compilation :
+    (compilePPM pauliProgC).map railNorm ≠ some badAxisQppm.prog := by decide
+
+/-- ⚠ WRONG WIRE — `frame X q[1]` where the source acts on wire 0. -/
+theorem badWire_is_not_the_compilation :
+    (compilePPM pauliProgC).map railNorm ≠ some badWireQppm.prog := by decide
+
+/-- ⚠⚠ **AND THE TWO WRONG ARTIFACTS ARE NOT WRONG *BY BEING UNPARSEABLE*.**  Each has a program
+body, so the refutations above are about CONTENT.  Without this a reader could suspect the negative
+controls fail for a boring reason — a missing file reads as an empty program, and an empty program
+would be refuted too. -/
+theorem bad_artifacts_are_real_programs :
+    badAxisQppm.prog ≠ PPMSymN.nop ∧ badWireQppm.prog ≠ PPMSymN.nop := by
+  constructor <;> decide
+
+/-- ⚠⚠⚠ **AND THE THREE ARTIFACTS ARE PAIRWISE DIFFERENT PROGRAMS**, so §4's two refutations are
+not one fact counted twice, and neither wrong file is accidentally equal to the good one. -/
+theorem the_three_artifacts_differ :
+    pauliQppm.prog ≠ badAxisQppm.prog
+  ∧ pauliQppm.prog ≠ badWireQppm.prog
+  ∧ badAxisQppm.prog ≠ badWireQppm.prog := by
+  refine ⟨by decide, by decide, by decide⟩
+
+/-! ## §5 ★★★★★ THE LADDER — SEQUENCE, PARAMETRIC LOOP, PARAMETRIC CONDITIONAL
+
+★★ EACH RUNG ADDS EXACTLY ONE CONSTRUCTOR, so a failure names the arm that failed.  §3 exercised
+the LEAF alone; these exercise `seq`, `forRange` and `ite` on top of it.
+
+| rung | program | the arm it forces |
+|---|---|---|
+| `90_Pauli` | `X(0)` | the leaf |
+| `91_PauliSeq` | `X(0); X(1)` | `circAgree_seq` |
+| `92_PauliLoop` | `for 0≤i<n: X(i)` | `circAgree_forRange` — **the first PARAMETRIC rung** |
+| `93_PauliCond` | `for 0≤i<n: if bit(cst,i): X(i)` | `circAgree_ite` |
+
+★ `92` and `93` are families indexed by `n` (and `cst`), so no finite computation discharges them —
+they are exactly what the loop induction exists for.  `93` is the general form of the four
+pure-frame gadgets already in the corpus (`ccPrepareConstRead`, `prepConst`, `cPrepConst`). -/
+
+prog_def      seqProgC  from "FormalRV/QParamSpec/Corpus/Small/91_PauliSeq.prog"
+prog_def      loopProgC from "FormalRV/QParamSpec/Corpus/Small/92_PauliLoop.prog"
+prog_def      condProgC from "FormalRV/QParamSpec/Corpus/Small/93_PauliCond.prog"
+qppm_file_def seqQppm   from "FormalRV/PPM/Examples/91_PauliSeq.qppm"
+qppm_file_def loopQppm  from "FormalRV/PPM/Examples/92_PauliLoop.qppm"
+qppm_file_def condQppm  from "FormalRV/PPM/Examples/93_PauliCond.qppm"
+
+qppm_file_def loopBadQppm from "FormalRV/PPM/Examples/Adversarial/92_PauliLoopBadBound.qppm"
+qppm_file_def condBadQppm from "FormalRV/PPM/Examples/Adversarial/93_PauliCondBadPolarity.qppm"
+
+/-! ### §5a EACH ARTIFACT IS THE COMPILATION OF ITS `.prog` -/
+
+theorem seq_artifact_is_the_compilation :
+    (compilePPM seqProgC).map railNorm = some seqQppm.prog := by decide
+
+theorem loop_artifact_is_the_compilation :
+    (compilePPM loopProgC).map railNorm = some loopQppm.prog := by decide
+
+theorem cond_artifact_is_the_compilation :
+    (compilePPM condProgC).map railNorm = some condQppm.prog := by decide
+
+/-! ### §5b THE SHAPES, TRANSCRIBED FROM `scripts/ProbeSmallShapes.lean` AND DECIDED -/
+
+theorem seq_shapes :
+    seqProgC = Circ.seq (Circ.X (.lit 0)) (Circ.X (.lit 1))
+  ∧ toCircFresh (.lit 0) (.lit 0) (.lit 0) seqQppm.prog
+      = some (Circ.seq (Circ.seq Circ.skip (Circ.X (.add (.lit 0) (.lit 0))))
+                       (Circ.seq Circ.skip (Circ.X (.add (.lit 0) (.lit 1))))) := by
+  constructor <;> decide
+
+theorem loop_shapes :
+    loopProgC = Circ.forRange "i" (.lit 0) (.var "n") (Circ.X (.var "i"))
+  ∧ toCircFresh (.lit 0) (.lit 0) (.lit 0) loopQppm.prog
+      = some (Circ.forRange "i" (.lit 0) (.var "n")
+                (Circ.seq Circ.skip (Circ.X (.add (.lit 0) (.var "i"))))) := by
+  constructor <;> decide
+
+theorem cond_shapes :
+    condProgC = Circ.forRange "i" (.lit 0) (.var "n")
+        (Circ.ite (GPred.testBit (.var "cst") (.var "i")) (Circ.X (.var "i")) Circ.skip)
+  ∧ toCircFresh (.lit 0) (.lit 0) (.lit 0) condQppm.prog
+      = some (Circ.forRange "i" (.lit 0) (.var "n")
+                (Circ.ite (GPred.testBit (.var "cst") (.var "i"))
+                  (Circ.seq Circ.skip (Circ.X (.add (.lit 0) (.var "i")))) Circ.skip)) := by
+  constructor <;> decide
+
+/-! ### §5c ★★★★★ THE CHANNELS AGREE, ON EVERY RUNG -/
+
+theorem seq_channels_agree {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat) :
+    CircAgree aenv dim env off
+      (Circ.seq (Circ.seq Circ.skip (Circ.X (.add (.lit 0) (.lit 0))))
+                (Circ.seq Circ.skip (Circ.X (.add (.lit 0) (.lit 1)))))
+      seqProgC := by
+  rw [seq_shapes.1]
+  exact circAgree_seq (circAgree_frameX _) (circAgree_frameX _)
+
+/-- ★★★★★ **THE FIRST PARAMETRIC RUNG** — one theorem for every `n` at once. -/
+theorem loop_channels_agree {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat) :
+    CircAgree aenv dim env off
+      (Circ.forRange "i" (.lit 0) (.var "n")
+        (Circ.seq Circ.skip (Circ.X (.add (.lit 0) (.var "i")))))
+      loopProgC := by
+  rw [loop_shapes.1]
+  exact circAgree_forRange (fun _ => circAgree_frameX _)
+
+/-- ★★★★★ **LOOP + COMPILE-TIME CONDITIONAL** — the shape the real corpus's constant-loaders use.
+★ BOTH branches are discharged: the `then` by the leaf, the `else` by `circAgree_skip`. -/
+theorem cond_channels_agree {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat) :
+    CircAgree aenv dim env off
+      (Circ.forRange "i" (.lit 0) (.var "n")
+        (Circ.ite (GPred.testBit (.var "cst") (.var "i"))
+          (Circ.seq Circ.skip (Circ.X (.add (.lit 0) (.var "i")))) Circ.skip))
+      condProgC := by
+  rw [cond_shapes.1]
+  exact circAgree_forRange (fun _ => circAgree_ite (circAgree_frameX _) circAgree_skip)
+
+/-! ### §5d ⚠⚠⚠ THE NEGATIVE CONTROLS FOR THE PARAMETRIC RUNGS
+
+★ THESE ARE THE ONES THAT MATTER MOST.  A wrong FIXED circuit is caught by almost anything; a wrong
+LOOP BOUND or a flipped CONDITIONAL POLARITY produces a program that is right at some parameter
+points and wrong at others, which is exactly the failure a finite check cannot see.
+
+| file | defect | why it is nasty |
+|---|---|---|
+| `92_PauliLoopBadBound` | `for 0 ≤ i < n-1` | agrees with the truth at **no** `n`, but its RESOURCE line still says `frame: n` |
+| `93_PauliCondBadPolarity` | `if bit(cst,i) = 0` | flips the COMPLEMENT — correct exactly when `cst` has every bit set | -/
+
+theorem loopBad_is_not_the_compilation :
+    (compilePPM loopProgC).map railNorm ≠ some loopBadQppm.prog := by decide
+
+theorem condBad_is_not_the_compilation :
+    (compilePPM condProgC).map railNorm ≠ some condBadQppm.prog := by decide
+
+/-- ⚠⚠ AND AGAIN, NEITHER IS WRONG *BY BEING EMPTY* — both are real loops. -/
+theorem parametric_bad_artifacts_are_real_programs :
+    loopBadQppm.prog ≠ PPMSymN.nop ∧ condBadQppm.prog ≠ PPMSymN.nop := by
+  constructor <;> decide
+
+/-- ⚠⚠⚠ **AND THE POLARITY CONTROL IS NOT CAUGHT BY A COUNT.**  `93_PauliCondBadPolarity` emits a
+`frame` on the complement of the right wires, so at `cst` with half its bits set it emits the SAME
+NUMBER of instructions as the truth.  Its `resource` line is byte-identical to the good artifact's.
+⇒ the refutation above is a statement about the PROGRAM, and no resource gate could have made it. -/
+theorem polarity_control_has_the_same_spec_text :
+    (condQppm.specs.find? (fun s => s.1 == "program")).map Prod.snd
+      = (condBadQppm.specs.find? (fun s => s.1 == "program")).map Prod.snd := by decide
+
+/-! ## §6 ★★★★ RUNG 5 — **A GADGET CALL**, AND WHAT IT REVEALED
+
+`94_PauliCall` is `93_PauliCond`'s body moved behind a gadget boundary, so anything that changes is
+attributable to the CALL and not to the content.
+
+⚠⚠⚠ **AND SOMETHING DOES CHANGE: THE TWO RAILS INLINE DIFFERENTLY.**  A `.call` is refused by both
+`Circ.toBaseCom` and `toCircFresh`, so each rail inlines first — with a DIFFERENT function.
+Measured by `scripts/ProbeCallInlining.lean` at `n = 3, cst = 5`:
+
+    .prog, after `elabAt`:              seq (seq (seq skip (X 0)) skip) (X 2)
+    .qppm, after `toCircFreshInlined`:  forRange "i" 0 n (ite (testBit cst i) (seq skip (X (0+i))) skip)
+
+★ **`elabAt` UNROLLS AND RESOLVES; `toCircFreshInlined` KEEPS THE PROGRAM PARAMETRIC.**  Both are
+correct — at `cst = 5 = 0b101` the unrolled form really is `X(0)` and `X(2)` — but they are not the
+same TERM, and no shape pin can relate them: one is a family, the other is one member of it.
+
+⇒ **THIS IS WHY RUNGS 90–93 COULD NOT HAVE FOUND IT.**  None of them has a call, so both rails
+agreed structurally and `CircAgree` could be established by transcribing shapes.  Here it cannot.
+
+⇒ WHAT IT COSTS: `hLower` for a call-carrying unit needs a lemma that `elabAt` PRESERVES THE
+CHANNEL — `toBaseCom (elabAt genv aenv f env c) env ≐ toBaseCom c env` — because `toBaseCom` does
+its own unrolling of `forRange` (the `List.foldl` §4 is about) and would otherwise be unrolling a
+circuit `elabAt` has already unrolled.  That lemma does not exist and is now the named next step.
+**So rung 5's channel agreement is NOT proved here, and this section says so rather than
+substituting a weaker statement that would look like it.** -/
+
+prog_def      callProgC from "FormalRV/QParamSpec/Corpus/Small/94_PauliCall.prog"
+qppm_file_def callQppm  from "FormalRV/PPM/Examples/94_PauliCall.qppm"
+qppm_file_def callBadQppm from "FormalRV/PPM/Examples/Adversarial/94_PauliCallBadArg.qppm"
+
+/-- ★★★ **THE CALL SURVIVES COMPILATION AS A CALL** — `Circ.toPPMSymN` is structure-preserving, so
+the artifact still names `loadConst` rather than a flattened trace of it.  ⚠ That is the property
+the ORIGINAL emitter lacked: it went through `eventsIn`, which inlines, and `20_Grover`'s seven
+gadgets came out as zero. -/
+theorem call_artifact_is_the_compilation :
+    (compilePPM callProgC).map railNorm = some callQppm.prog := by decide
+
+/-- ⚠ THE NEGATIVE CONTROL FOR THE CALL RUNG — the constant is dropped to `0` at the CALL SITE, so
+the gadget is right and the program is wrong.  ★ This is the defect class the record-base bug
+actually was (`emitter-read-the-prog-through-the-wrong-door`): one argument, everything else
+identical. -/
+theorem callBad_is_not_the_compilation :
+    (compilePPM callProgC).map railNorm ≠ some callBadQppm.prog := by decide
+
+/-- ⚠⚠ AND THE TWO CALL ARTIFACTS SHARE THEIR GADGET — so the refutation above is about the CALL
+SITE, not about the gadget body.  Without this the control could be passing for the wrong reason. -/
+theorem call_control_differs_only_at_the_call_site :
+    (callQppm.gadgets.map (fun g => (g.name, g.body)))
+        = (callBadQppm.gadgets.map (fun g => (g.name, g.body)))
+  ∧ callQppm.prog ≠ callBadQppm.prog := by
+  constructor <;> decide
+
+end FormalRV.QParamSpecPPM.SmallPauli

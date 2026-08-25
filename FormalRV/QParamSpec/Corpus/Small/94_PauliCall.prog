@@ -1,0 +1,49 @@
+# 94_PauliCall.prog — RUNG 5: **A GADGET CALL**.
+#
+# ★★★ THIS RUNG TESTS A DIFFERENT PIPELINE, NOT JUST A BIGGER PROGRAM.  `Circ.toBaseCom` REFUSES a
+# `.call` outright, and so does `toCircFresh`.  Both sides must therefore INLINE first, and they do
+# it with two different functions:
+#
+#     .prog  side:  `FormalRV.QParam.elabAt genv aenv fuel env prog`   (the spec rail's own door)
+#     .qppm  side:  `ToCirc.toCircFreshInlined genv fuel …`            (what `ppmDenote` calls)
+#
+# ⚠⚠ SO THIS IS THE FIRST RUNG WHERE THE TWO RAILS COULD DISAGREE FOR A REASON THAT HAS NOTHING TO
+# DO WITH THE LEAVES — a fuel difference, a substitution difference, or a different unrolling order
+# would all show up here and NOWHERE in rungs 90–93.  That is the point of it.
+#
+# ★ The body is `93_PauliCond`'s, moved behind a gadget boundary, so anything that changes is
+# attributable to the CALL and not to the content.
+
+params  n, cst
+
+map id()(i) = i
+
+define bit(e, k)       = (e >> k) % 2
+define xorN(0, x, y)   = 0
+define xorN(k+1, x, y) = xorN(k, x, y) + ((bit(x, k) ⊕ bit(y, k)) * 2^k)
+
+gadget loadConst[q: w](w, k):
+  for 0 ≤ i < w:
+    if (k >> i) % 2 = 1:
+      X(i)
+
+spec loadConst:
+  ∀ v < 2^w .
+    requires   0 < w  ∧  w ≤ dim  ∧  k < 2^w
+    assumes    {{ |v⟩_q[0, w) }}
+    ensures    {{ |xorN(w, v, k)⟩_q[0, w) }}
+    outcomes   none
+    resource   { toffoli: 0, t: 0, clifford: w, rot: 0, meas: 0,
+                 depth: 1, width: w, ops: w, qubits: w }
+
+program[q: n]:
+  loadConst(n, cst) @ id()
+
+spec program:
+  ∀ v < 2^n .
+    requires   0 < n  ∧  n ≤ dim  ∧  cst < 2^n
+    assumes    {{ |v⟩_q[0, n) }}
+    ensures    {{ |xorN(n, v, cst)⟩_q[0, n) }}
+    outcomes   none
+    resource   { toffoli: 0, t: 0, clifford: n, rot: 0, meas: 0,
+                 depth: 1, width: n, ops: n, qubits: n }

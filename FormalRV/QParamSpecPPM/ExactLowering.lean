@@ -1,0 +1,274 @@
+/-
+  FormalRV.QParamSpecPPM.ExactLowering
+  ────────────────────────────────────
+  **THE `hLower` MACHINERY — CHANNEL AGREEMENT, AND IT COMPOSES.**
+
+  `CompilerCorrect.ppmSpecSat_of_resourceLocal` needs, per unit,
+
+      ∀ ρ, c_eval Cp ρ = J dim (c_eval Cs ρ)
+
+  and for a unit that touches no resource wire `J` is the identity, so the obligation is plain
+  channel agreement between the compilation of the `.qppm` body and the `.prog` body.
+
+  ★★★ THE TWO CIRCUITS ARE NOT EQUAL AS TERMS, AND THAT IS NOT A DEFECT — MEASURED, then handled.
+  `scripts/ProbeOneGadgetEndToEnd.lean` diffs them; the whole divergence is two things the COMPILER
+  introduces and the source does not have:
+
+  | | |
+  |---|---|
+  | `toCircFresh` | `Circ.seq Circ.skip (Circ.X (GExpr.add (GExpr.lit 0) w))` |
+  | the `.prog` | `Circ.X w` |
+
+  1. `frameCirc` is a `List.foldl` SEEDED WITH `Circ.skip`, so every Pauli frame carries a leading
+     unit.  `Circ.skip` lowers to `Com.cskip` and `c_eval Com.cskip = id`, so this is `§1`.
+  2. every wire is emitted as `add off w` with `off = 0`.  Wires are EVALUATED (`GExpr.eval`) on the
+     way into `Com`, so this is `0 + n = n` — ⚠ `Nat.zero_add`, NOT `rfl`, because `Nat.add`
+     recurses on its SECOND argument.
+
+  ⇒ neither is physics, and neither may be waved away: both are proved denotation-preserving here,
+  exactly as `railNorm`'s two normalisations were on the PPM side.
+
+  ## §0 ⚠ WHY A `CEq` RELATION AND NOT PLAIN EQUALITY OF `BaseCom`
+
+  The two lowerings are genuinely different `Com` TERMS (`Com.useq Com.cskip C` versus `C`), so no
+  amount of normalising the `GExpr`s makes them equal.  What is true — and what the spec layer
+  observes — is that they are equal AS CHANNELS.  `CEq` is that, and §2/§3 are the two closure
+  properties every structural arm of the compiler needs.
+-/
+import FormalRV.QParamSpecPPM.CompilerCorrect
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+
+namespace FormalRV.QParamSpecPPM.ExactLowering
+
+open FormalRV.Framework
+open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.Shor.Program.GateLang
+
+/-! ## §1 THE RELATION -/
+
+/-- ★★★ **TWO LOWERINGS AGREE AS CHANNELS.**  This is `hLower`'s third conjunct at `J = id`. -/
+def CEq {dim : Nat} (C₁ C₂ : BaseCom dim) : Prop := ∀ ρ, c_eval C₁ ρ = c_eval C₂ ρ
+
+theorem CEq.refl {dim : Nat} (C : BaseCom dim) : CEq C C := fun _ => rfl
+
+theorem CEq.symm {dim : Nat} {C₁ C₂ : BaseCom dim} (h : CEq C₁ C₂) : CEq C₂ C₁ :=
+  fun ρ => (h ρ).symm
+
+theorem CEq.trans {dim : Nat} {A B C : BaseCom dim} (h₁ : CEq A B) (h₂ : CEq B C) : CEq A C :=
+  fun ρ => (h₁ ρ).trans (h₂ ρ)
+
+/-! ## §2 THE UNIT — `Circ.skip`'s residue
+
+★ `c_eval Com.cskip = fun ρ => ρ` (`Core/DensitySem.lean`), so both laws are `rfl`.  They are stated
+anyway rather than inlined: `frameCirc` seeds EVERY Pauli frame with this unit, so it is the single
+most-used step of the whole discharge, and naming it is what keeps the per-gadget proofs one line. -/
+
+/-- ★★ **A LEADING `cskip` IS INVISIBLE** — the `foldl` seed `frameCirc` leaves behind. -/
+theorem cEq_cskip_left {dim : Nat} (C : BaseCom dim) : CEq (Com.useq Com.cskip C) C :=
+  fun _ => rfl
+
+/-- ★ …and a trailing one, which `forRange`'s own `foldl` seed produces. -/
+theorem cEq_cskip_right {dim : Nat} (C : BaseCom dim) : CEq (Com.useq C Com.cskip) C :=
+  fun _ => rfl
+
+/-! ## §3 COMPOSITIONALITY -/
+
+/-- ★★★★ **`useq` IS A CONGRUENCE FOR `CEq`.**  `c_eval` is functorial over `useq`, so agreement on
+the parts is agreement on the sequence.  This is `lowering_seq` at `ε = 0`. -/
+theorem cEq_useq {dim : Nat} {a₁ a₂ b₁ b₂ : BaseCom dim}
+    (ha : CEq a₁ a₂) (hb : CEq b₁ b₂) : CEq (Com.useq a₁ b₁) (Com.useq a₂ b₂) := by
+  intro ρ
+  show c_eval b₁ (c_eval a₁ ρ) = c_eval b₂ (c_eval a₂ ρ)
+  rw [ha ρ]
+  exact hb (c_eval a₂ ρ)
+
+/-! ## §4 ★★★★ THE LOOP ARM — `lowering_loop` AT `ε = 0`
+
+⚠⚠ **`forRange` IS NOT A COROLLARY OF `useq`, AND SAYING SO WOULD BE CLAIMING AN INDUCTION NOT
+PERFORMED.**  `Circ.toBaseCom`'s `forRange` arm (`GateLangLower.lean:189`) is a `List.foldl` over
+`List.range (hi - lo)` in the `Option` monad, seeded with `some Com.cskip`.  So the loop obligation
+is a statement about that fold, and it is proved here by induction on the list.
+
+★ STATED OVER AN ARBITRARY LIST AND ARBITRARY SEEDS, not over `List.range` and `cskip`, because the
+induction has to generalise the accumulator — and in that form it also covers `forRangeDown`
+(`.reverse`) with no second proof. -/
+theorem foldl_useq_CEq {dim : Nat} :
+    ∀ (l : List Nat) (f g : Nat → Option (BaseCom dim)) (A B : BaseCom dim),
+      (∀ k, ∃ x y, f k = some x ∧ g k = some y ∧ CEq x y) →
+      CEq A B →
+      ∃ X Y,
+        l.foldl (fun acc k =>
+          match acc, f k with
+          | some x, some y => some (Com.useq x y)
+          | _, _ => none) (some A) = some X
+        ∧ l.foldl (fun acc k =>
+          match acc, g k with
+          | some x, some y => some (Com.useq x y)
+          | _, _ => none) (some B) = some Y
+        ∧ CEq X Y := by
+  intro l
+  induction l with
+  | nil => intro f g A B _ hAB; exact ⟨A, B, rfl, rfl, hAB⟩
+  | cons k ks ih =>
+      intro f g A B hcell hAB
+      obtain ⟨x, y, hx, hy, hxy⟩ := hcell k
+      -- one trip: the accumulator advances to `useq A x` / `useq B y`, still related
+      have hstep : CEq (Com.useq A x) (Com.useq B y) := cEq_useq hAB hxy
+      have := ih f g (Com.useq A x) (Com.useq B y) hcell hstep
+      simpa [hx, hy] using this
+
+/-- ⚠⚠ **AND §4 IS SHOWN FIRING ON THE SHAPE IT EXISTS FOR.**  A congruence lemma nobody can
+instantiate is worth no more than no lemma at all, and this tree has shipped that before.  Here the
+cells are exactly `frameCirc`'s output shape — a body seeded with the `cskip` unit — against the
+bare body, over a real `List.range`, and the conclusion comes out of §4 with no extra work. -/
+theorem foldl_useq_CEq_fires {dim : Nat} (n : Nat) (C : BaseCom dim) :
+    ∃ X Y,
+      (List.range n).foldl (fun acc k =>
+        match acc, (fun _ => some (Com.useq Com.cskip C)) k with
+        | some x, some y => some (Com.useq x y)
+        | _, _ => none) (some Com.cskip) = some X
+      ∧ (List.range n).foldl (fun acc k =>
+        match acc, (fun _ => some C) k with
+        | some x, some y => some (Com.useq x y)
+        | _, _ => none) (some Com.cskip) = some Y
+      ∧ CEq X Y :=
+  foldl_useq_CEq (List.range n) _ _ Com.cskip Com.cskip
+    (fun _ => ⟨Com.useq Com.cskip C, C, rfl, rfl, cEq_cskip_left C⟩)
+    (CEq.refl Com.cskip)
+
+/-! ## §4a ★★★★ `CircAgree` — THE PER-CONSTRUCTOR SHAPE, SO THE ARMS COMPOSE
+
+★ Every arm below has the same statement: *both circuits lower, and their channels agree*.  Naming
+it once turns the ladder of examples into one lemma per `Circ` constructor instead of a bespoke
+`∃ X Y, …` at every site. -/
+def CircAgree (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (off : Nat) (c₁ c₂ : Circ) : Prop :=
+  ∃ X Y : BaseCom dim,
+    c₁.toBaseCom aenv dim env off = some X
+    ∧ c₂.toBaseCom aenv dim env off = some Y
+    ∧ CEq X Y
+
+/-- ★★★ **SEQUENCE.**  `toBaseCom`'s `.seq` arm is a two-way `match` returning `Com.useq`, so this
+is `cEq_useq` plus the bookkeeping — and it is what lets a straight-line program of any length be
+discharged one instruction at a time. -/
+theorem circAgree_seq {aenv : ArrEnv} {dim : Nat} {env : VarEnv} {off : Nat}
+    {a₁ a₂ b₁ b₂ : Circ}
+    (ha : CircAgree aenv dim env off a₁ a₂) (hb : CircAgree aenv dim env off b₁ b₂) :
+    CircAgree aenv dim env off (Circ.seq a₁ b₁) (Circ.seq a₂ b₂) := by
+  obtain ⟨xa, ya, hxa, hya, hab⟩ := ha
+  obtain ⟨xb, yb, hxb, hyb, hbb⟩ := hb
+  exact ⟨_, _, by simp [Circ.toBaseCom, hxa, hxb], by simp [Circ.toBaseCom, hya, hyb],
+         cEq_useq hab hbb⟩
+
+/-- ★★★ **THE COMPILE-TIME CONDITIONAL.**  ⚠ `Circ.ite`'s predicate is evaluated in the ENVIRONMENT
+(`toBaseCom`: `if p.eval env aenv then … else …`), so it is not a quantum control — it selects a
+branch at elaboration.  The congruence is therefore a case split, and BOTH branches must agree:
+taking only the `then` branch would be sound exactly when the predicate is constantly true, which
+is the vacuity this arm exists to avoid.
+
+⚠ The two circuits must share the PREDICATE.  A compiler that changed it would select a different
+branch, and no per-branch agreement could repair that — so `p` is one variable here, not two. -/
+theorem circAgree_ite {aenv : ArrEnv} {dim : Nat} {env : VarEnv} {off : Nat}
+    {p : GPred} {a₁ a₂ b₁ b₂ : Circ}
+    (ha : CircAgree aenv dim env off a₁ a₂) (hb : CircAgree aenv dim env off b₁ b₂) :
+    CircAgree aenv dim env off (Circ.ite p a₁ b₁) (Circ.ite p a₂ b₂) := by
+  by_cases h : p.eval env aenv
+  · obtain ⟨x, y, hx, hy, hxy⟩ := ha
+    exact ⟨x, y, by simp [Circ.toBaseCom, h, hx], by simp [Circ.toBaseCom, h, hy], hxy⟩
+  · obtain ⟨x, y, hx, hy, hxy⟩ := hb
+    exact ⟨x, y, by simp [Circ.toBaseCom, h, hx], by simp [Circ.toBaseCom, h, hy], hxy⟩
+
+/-- ★ A circuit agrees with itself — the arm for any fragment the compiler leaves alone. -/
+theorem circAgree_refl {aenv : ArrEnv} {dim : Nat} {env : VarEnv} {off : Nat} {c : Circ}
+    {X : BaseCom dim} (h : c.toBaseCom aenv dim env off = some X) :
+    CircAgree aenv dim env off c c := ⟨X, X, h, h, CEq.refl X⟩
+
+/-! ## §4b ★★★★ THE LEAF — A PAULI-`X` FRAME CELL, AND IT IS THE COMPILER'S ACTUAL OUTPUT
+
+`frameCirc` (`QParamPPM/ToCirc.lean`) emits `P.foldl (fun acc f => .seq acc (pauliGate …)) .skip`,
+and `wireOf ancBase off f = .add off f.qubit` with `off = .lit 0` at the top of `toCircFresh`.  So a
+one-factor `X` frame compiles to EXACTLY
+
+    Circ.seq Circ.skip (Circ.X (GExpr.add (GExpr.lit 0) w))
+
+against the source's `Circ.X w`.  §4b proves those two lower to channel-equal `Com`s.
+
+⚠ THE TWO RESIDUES ARE DIFFERENT IN KIND, and both are discharged here rather than assumed:
+the `skip` is a `Com` the source does not build (§2), while the `add (lit 0)` disappears only after
+the wire is EVALUATED — `Nat.zero_add`, and NOT by `rfl`, since `Nat.add` recurses on its second
+argument. -/
+theorem cEq_frameX_cell {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat) (w : GExpr) :
+    ∃ X Y : BaseCom dim,
+      (Circ.seq Circ.skip (Circ.X (GExpr.add (GExpr.lit 0) w))).toBaseCom aenv dim env off = some X
+      ∧ (Circ.X w).toBaseCom aenv dim env off = some Y
+      ∧ CEq X Y := by
+  refine ⟨_, _, rfl, rfl, ?_⟩
+  have hw : (GExpr.add (GExpr.lit 0) w).eval env aenv = w.eval env aenv := by
+    simp [GExpr.eval]
+  rw [hw]
+  exact cEq_cskip_left _
+
+/-! ## §4c ★★★★★ **A WHOLE `for … : frame X q[w]` GADGET, DISCHARGED.**
+
+★ STATED FOR AN ARBITRARY LOOP VARIABLE, BOUNDS AND WIRE EXPRESSION, so it is not a theorem about
+one gadget: every pure-frame unit of this shape is covered at once.  `80_CainXu2026`'s `qclaNotB`
+(`for 0 <= k < n: frame X q[qb+st·k]`) is the instance.
+
+⚠ THE WIRE MAY DEPEND ON THE LOOP VARIABLE, which is why §4's cell hypothesis is `∀ k` over the
+per-trip environment rather than a single fixed cell — the bounded-cell discipline this tree
+already records for loop rules. -/
+theorem cEq_forRange_frameX {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat)
+    (v : String) (lo hi w : GExpr) :
+    ∃ X Y : BaseCom dim,
+      (Circ.forRange v lo hi
+          (Circ.seq Circ.skip (Circ.X (GExpr.add (GExpr.lit 0) w)))).toBaseCom aenv dim env off
+        = some X
+      ∧ (Circ.forRange v lo hi (Circ.X w)).toBaseCom aenv dim env off = some Y
+      ∧ CEq X Y := by
+  -- `toBaseCom`'s `forRange` arm IS the fold §4 is about, so this is §4 applied to §4b.
+  refine foldl_useq_CEq (List.range (hi.eval env aenv - lo.eval env aenv)) _ _
+    Com.cskip Com.cskip (fun k => ?_) (CEq.refl _)
+  exact cEq_frameX_cell aenv ((v, lo.eval env aenv + k) :: env) off w
+
+/-! ## §4d ★★★★ THE ARMS IN `CircAgree` FORM — five lemmas, and every pure-frame program is a
+corollary
+
+★ With these, a Pauli-only program of ANY shape is discharged by structural recursion on its own
+syntax: leaf, `skip`, `seq`, `ite`, `forRange`.  `QParamSpecPPM/SmallPauli.lean`'s four rungs are
+each one line. -/
+
+/-- The leaf, as a `CircAgree`. -/
+theorem circAgree_frameX {aenv : ArrEnv} {dim : Nat} {env : VarEnv} {off : Nat} (w : GExpr) :
+    CircAgree aenv dim env off
+      (Circ.seq Circ.skip (Circ.X (GExpr.add (GExpr.lit 0) w))) (Circ.X w) :=
+  cEq_frameX_cell aenv env off w
+
+/-- ★ `Circ.skip` — the `else` branch of a written `if` with no alternative.  ⚠ It is NOT vacuous
+filler: `93_PauliCond`'s conditional has exactly this on both sides, and `circAgree_ite` demands
+BOTH branches. -/
+theorem circAgree_skip {aenv : ArrEnv} {dim : Nat} {env : VarEnv} {off : Nat} :
+    CircAgree aenv dim env off Circ.skip Circ.skip :=
+  circAgree_refl (X := Com.cskip) rfl
+
+/-- ★★★★ **THE LOOP, IN `CircAgree` FORM.**  ⚠ The cell hypothesis is `∀ k` over the PER-TRIP
+environment — the loop variable is bound to `lo + k`, so a body mentioning it is covered.  A cell
+hypothesis stated over the OUTER environment would be about a different circuit. -/
+theorem circAgree_forRange {aenv : ArrEnv} {dim : Nat} {env : VarEnv} {off : Nat}
+    {v : String} {lo hi : GExpr} {b₁ b₂ : Circ}
+    (h : ∀ k, CircAgree aenv dim ((v, lo.eval env aenv + k) :: env) off b₁ b₂) :
+    CircAgree aenv dim env off (Circ.forRange v lo hi b₁) (Circ.forRange v lo hi b₂) :=
+  foldl_useq_CEq (List.range (hi.eval env aenv - lo.eval env aenv)) _ _
+    Com.cskip Com.cskip (fun k => h k) (CEq.refl _)
+
+/-! ## §5 ⚠ WHAT THIS FILE DOES **NOT** DO
+
+It gives the structural arms — unit, sequence, loop — at `ε = 0`.  It does NOT discharge any leaf:
+the per-gadget obligation `∀ k, ∃ x y, f k = some x ∧ g k = some y ∧ CEq x y` is exactly the LEAF
+physics, and for a gadget that MEASURES it needs the quarter-rotation channel identity at arbitrary
+wires, which does not exist yet (`QuarterRotChannel` is concrete only at 4×4, `Z` and `X`).
+
+⇒ so what §4 unlocks today is the PURE-FRAME fragment, where each cell is a Pauli and the leaf
+obligation is §2 plus `Nat.zero_add`. -/
+
+end FormalRV.QParamSpecPPM.ExactLowering

@@ -1,0 +1,24 @@
+# 91_PauliSeq.prog — RUNG 2 OF THE LADDER: **SEQUENCING**.
+#
+# `90_Pauli` is one instruction, so it exercises the LEAF and nothing else.  This one is two
+# instructions on two different wires, so it is the smallest program whose discharge needs
+# `ExactLowering.circAgree_seq` — i.e. the arm that says a straight-line program can be proved one
+# instruction at a time.
+#
+# ⚠ TWO DIFFERENT WIRES ON PURPOSE.  `X(0); X(0)` would be the IDENTITY, and a spec for it would be
+# satisfied by a compiler that emitted nothing at all.
+
+params  n
+
+program[q: n]:
+  X(0)
+  X(1)
+
+spec program:
+  ∀ v < 2 . ∀ w < 2 .
+    requires   1 < n  ∧  n ≤ dim
+    assumes    {{ |v⟩_q[0] ⊗ |w⟩_q[1] }}
+    ensures    {{ |1 ⊕ v⟩_q[0] ⊗ |1 ⊕ w⟩_q[1] }}
+    outcomes   none
+    resource   { toffoli: 0, t: 0, clifford: 2, rot: 0, meas: 0,
+                 depth: 1, width: 2, ops: 2, qubits: 2 }
