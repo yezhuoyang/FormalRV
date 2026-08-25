@@ -126,16 +126,52 @@ spec mmInPlace:
                     ⊗ |0⟩_q[3, (2 * bits) + 2 : 2) ⊗ |0⟩_q[4, (2 * bits) + 3 : 2)
                     ⊗ |(a * x) % N⟩_q[(2 * bits) + 3, (3 * bits) + 3) }}
     outcomes   none
+# ⚠⚠⚠ `clifford` AND `ops` WERE REFUTED AND ARE REPAIRED HERE (2026-08-25).  They read
+# `Σ j < bits . ((nz(a…) + nz(b…)) * ((16 * bits) + 3))` — ONE sum over a COMBINED `nz`, with the
+# per-window factor rounded to the skeleton and ALL FOUR popcount layers dropped.  `mmConstGate`'s
+# own line (proved, `CorpusArithResourceModMultStep` §4) says a window costs
+# `(16*bits) + 3 + 2*popc(cst) + 4*popc(2^bits - N) + 2*popc(2^bits - cst)`.
+#
+# ★ THE COMBINED SUM IS WHY THE DEFECT SURVIVED: while the factor was constant it could be pulled
+# out of both halves, so `nz(a…) + nz(b…)` looked like a saving.  It is not — the two halves run at
+# DIFFERENT constants (`a` and `(N - ainv) % N`), so their popcounts differ and one shared term
+# cannot serve both.  The repair is TWO sums, each carrying its callee's contract verbatim.
+#
+# ★ MEASURED at five points before the edit; the old line is wrong at all five and the new one is
+# right at all five:
+#   (bits,N,a,ainv) = (3,3,2,2)  old 315  measured/new 405
+#                     (4,5,2,3)  old 548  measured/new 712
+#                     (4,7,3,5)  old 548  measured/new 682
+#                     (5,13,2,7) old 845  measured/new 1065
+#                     (6,25,3,17) old 1206 measured/new 1536
+# ⚠⚠ THE DECISIVE PAIR IS (4,5,2,3) AND (4,7,3,5): the OLD expression gives `548` at BOTH, while
+# the circuit costs `712` and `682`.  No numeral edit could have fixed that — the old line is not a
+# function of the right things.  Same defect class as `cmaGidneyBackend`, and the same cure.
+#
+# ★ `toffoli` and `t` are UNCHANGED and were always correct: their per-window factor really is
+# constant (`8*bits`, `56*bits`), so the combined `nz` sum is honest there.
     resource   { toffoli: Σ j < bits . ((nz((a * 2^j) % N) + nz((((N - ainv) % N) * 2^j) % N))
                                           * (8 * bits)),
                  t:        Σ j < bits . ((nz((a * 2^j) % N) + nz((((N - ainv) % N) * 2^j) % N))
                                           * (56 * bits)),
                  clifford: (3 * bits)
-                             + (Σ j < bits . ((nz((a * 2^j) % N)
-                                                + nz((((N - ainv) % N) * 2^j) % N))
-                                                * ((16 * bits) + 3))),
+                             + (Σ j < bits . (nz((a * 2^j) % N) * ((16 * bits) + 3
+                                  + (2 * popc(bits, (a * 2^j) % N))
+                                  + (4 * popc(bits, (2^bits) - N))
+                                  + (2 * popc(bits, (2^bits) - ((a * 2^j) % N))))))
+                             + (Σ j < bits . (nz((((N - ainv) % N) * 2^j) % N)
+                                  * ((16 * bits) + 3
+                                  + (2 * popc(bits, (((N - ainv) % N) * 2^j) % N))
+                                  + (4 * popc(bits, (2^bits) - N))
+                                  + (2 * popc(bits, (2^bits) - ((((N - ainv) % N) * 2^j) % N)))))),
                  rot: 0, meas: 0,
                  ops:      (3 * bits)
-                             + (Σ j < bits . ((nz((a * 2^j) % N)
-                                                + nz((((N - ainv) % N) * 2^j) % N))
-                                                * ((24 * bits) + 3))) }
+                             + (Σ j < bits . (nz((a * 2^j) % N) * ((24 * bits) + 3
+                                  + (2 * popc(bits, (a * 2^j) % N))
+                                  + (4 * popc(bits, (2^bits) - N))
+                                  + (2 * popc(bits, (2^bits) - ((a * 2^j) % N))))))
+                             + (Σ j < bits . (nz((((N - ainv) % N) * 2^j) % N)
+                                  * ((24 * bits) + 3
+                                  + (2 * popc(bits, (((N - ainv) % N) * 2^j) % N))
+                                  + (4 * popc(bits, (2^bits) - N))
+                                  + (2 * popc(bits, (2^bits) - ((((N - ainv) % N) * 2^j) % N)))))) }
