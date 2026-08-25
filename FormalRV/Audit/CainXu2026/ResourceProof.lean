@@ -1214,10 +1214,190 @@ theorem qclaFanout_at_zero_costs_one_not_zero :
       (elabAt cxGadgets [] 8 [] (Circ.call "qclaFanout" [.lit 0, .lit 0, .lit 7] MapExpr.idM))
       = some { cliff := 1 } := rfl
 
+/-! ## §11 ★★★★ **THE FIRST MEASURING COLUMN — `cxExpMeasure`**
+
+⚠⚠ **THE CONTEXT CHANGES HERE, AND IT HAS TO.**  Every column in §4–§9 reads a `resource` line
+written in `n` alone, so `cxCtx dim n` sufficed.  `cxExpMeasure`'s line is written in `numMults`
+and `wExp` — the gadget's OWN parameters — and `ctxOf`'s environment argument is exactly where a
+lane supplies them.  A column stated in `cxCtx dim n` would evaluate both to `0` (an unbound name
+reads as `0`, `QParamExpr.lean:92`) and would then be a true statement about `2·0·0 = 0`.  ⇒ the
+new context below is not cosmetic; it is what stops the column being vacuous.
+
+⚠ AND THIS IS THE ONE GADGET IN THE FILE THAT OWNS RECORDS (`c: cb + numMults*wExp`), so §1's
+caveat about `ctxOf`'s `rbase` finally has a subject.  It STILL does not bite: `specCostOK` reads
+only the `resource` list, `cxExpMeasure`'s `resource` contains no `c[…]` band, and the `Space.c`
+band is never touched.  The `outcomes` column — which DOES read `c[cb, cb + numMults*wExp)` — is
+**not proved here**, and `gadget-slot-base-is-added-twice-by-the-spec-reader` must be re-read before
+anyone states it.
+
+★ NOTHING NEW IS DERIVED.  `Grover.cost_call_forRange_const` again; the only difference from §7 is
+that the CELL is four constructors deep (`seq → {measure, cif → seq → {CX, X}}`) rather than a
+single leaf, so the cell fuel is `f + 4` and the peel is spelled out with `elab_seq` /
+`elab_measure` / `elab_cif` / `elab_CX` / `elab_X` instead of `fun k => rfl`. -/
+
+/-- The `resource` context for a block written in `numMults` and `wExp`.  ⚠ Same `cxTopReq` as
+    `cxCtx`, for the same reason: `ctxOf` reads `rbase` off the block it is given, and `rbase` is
+    not read by `specCostOK`. -/
+noncomputable def cxCtxEM (dim numMults wExp : Nat) : Ctx :=
+  ctxOf cxTopReq dim [("numMults", numMults), ("wExp", wExp)]
+
+theorem cxCtxEM_vars (dim numMults wExp : Nat) :
+    (cxCtxEM dim numMults wExp).vars =
+      [ ("dim", ((dim : ℕ) : ℂ)), ("numMults", ((numMults : ℕ) : ℂ))
+      , ("wExp", ((wExp : ℕ) : ℂ)) ] := rfl
+
+theorem look_numMults (dim numMults wExp : Nat) :
+    (cxCtxEM dim numMults wExp).lookupVar "numMults" = ((numMults : ℕ) : ℂ) := by
+  simp [Ctx.lookupVar, cxCtxEM_vars]
+
+theorem look_wExp (dim numMults wExp : Nat) :
+    (cxCtxEM dim numMults wExp).lookupVar "wExp" = ((wExp : ℕ) : ℂ) := by
+  simp [Ctx.lookupVar, cxCtxEM_vars]
+
+/-! ### §11a THE PARSE PIN — SEVEN keys (no `depth`, no `toffdepth`, no `width`) -/
+
+theorem cxExpMeasure_resource_is_the_parse :
+    cxExpMeasureReq.resource =
+      [ (ResKey.toffoli, .lit 0), (ResKey.t, .lit 0)
+      , (ResKey.clifford, .mul (.mul (.lit 2) (.var "numMults")) (.var "wExp"))
+      , (ResKey.rot, .lit 0)
+      , (ResKey.meas, .mul (.var "numMults") (.var "wExp"))
+      , (ResKey.ops, .mul (.mul (.lit 3) (.var "numMults")) (.var "wExp"))
+      , (ResKey.qubits, .mul (.mul (.lit 2) (.var "numMults")) (.var "wExp")) ] := rfl
+
+/-- One trip is `measure` (`{ meas := 1 }`, `GateLang.lean:2007`) then a `cif` whose body is
+    `CX ⨾ X` (`{ cliff := 2 }`; the `cif` arm costs its BODY at zero accumulated controls). -/
+def expMeasureCost (numMults wExp : Nat) : Cost :=
+  { cliff := 2 * (numMults * wExp), meas := numMults * wExp }
+
+/-! ### §11b THE SPEC HALF -/
+
+theorem cxExpMeasure_R_count_parsed (dim numMults wExp : Nat) :
+    specCostOK cxExpMeasureReq cxDefs 64 (cxCtxEM dim numMults wExp)
+      (expMeasureCost numMults wExp) := by
+  intro key val hmem
+  rw [cxExpMeasure_resource_is_the_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', expMeasureCost])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', expMeasureCost])
+  · refine toI_of_natCast_eq (m := 2 * (numMults * wExp)) ?_
+    simp only [evalF_mul', evalF_var', evalF_lit', look_numMults, look_wExp, expMeasureCost]
+    push_cast; ring
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', expMeasureCost])
+  · refine toI_of_natCast_eq (m := numMults * wExp) ?_
+    simp only [evalF_mul', evalF_var', look_numMults, look_wExp, expMeasureCost]
+    push_cast; ring
+  · trivial   -- ops    : not constrained by `specCostOK`
+  · trivial   -- qubits : ditto
+
+/-! ### §11c THE `*_defines` PIN — `rfl` against `cxGadgets`
+(`scripts/ProbeCainXuLeaves.lean`; ⚠ the `when c[cb + g]:` block parses to `Circ.cif`, and the
+loop bound `numMults*wExp` keeps that ORDER — `wExp*numMults` would not close by `rfl`.) -/
+
+theorem cxExpMeasure_defines :
+    ∃ d : GadgetDef, GadgetEnv.find cxGadgets "cxExpMeasure" = some d
+      ∧ d.params = ["wExp", "expWire", "recBase", "numMults", "cb"]
+      ∧ d.body =
+          Circ.forRange "g" (.lit 0) (GExpr.mul (.var "numMults") (.var "wExp"))
+            (Circ.seq
+              (Circ.measure (GExpr.add (.var "expWire") (.var "g"))
+                            (GExpr.add (.var "cb") (.var "g")))
+              (Circ.cif (GExpr.add (.var "cb") (.var "g"))
+                (Circ.seq
+                  (Circ.CX (GExpr.add (.var "expWire") (.var "g"))
+                           (GExpr.add (.var "recBase") (.var "g")))
+                  (Circ.X (GExpr.add (.var "expWire") (.var "g")))))) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+/-! ### §11d THE PRICING LEMMA — fuel `f + 6`, because the CELL is four constructors deep -/
+
+/-- ★★★★ **`cxExpMeasure`'s ELABORATED CALL COSTS `{ cliff := 2·numMults·wExp,
+    meas := numMults·wExp }`.**  ⚠ TWO argument evaluations are constrained, not one: the trip
+    count is a PRODUCT of two parameters, which is the first time in this file a column's number
+    depends on more than one of the gadget's own arguments. -/
+theorem cxExpMeasure_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    (wExpE expWireE recBaseE numMultsE cbE : GExpr) (m : MapExpr) (hm : m.isId = true)
+    (wv nv : Nat)
+    (hwE : wExpE.eval eenv aenv = wv) (hnE : numMultsE.eval eenv aenv = nv) :
+    (elabAt cxGadgets aenv (f + 6) eenv
+        (Circ.call "cxExpMeasure" [wExpE, expWireE, recBaseE, numMultsE, cbE] m)).costN? 0 lenv aenv
+      = some (expMeasureCost nv wv) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := cxExpMeasure_defines
+  have hsub : d.body.substE (d.params.zip
+      ([wExpE, expWireE, recBaseE, numMultsE, cbE].map
+        (fun e => GExpr.lit (e.eval eenv aenv))))
+      = Circ.forRange "g" (.lit 0)
+          (GExpr.mul (.lit (numMultsE.eval eenv aenv)) (.lit (wExpE.eval eenv aenv)))
+          (Circ.seq
+            (Circ.measure (GExpr.add (.lit (expWireE.eval eenv aenv)) (.var "g"))
+                          (GExpr.add (.lit (cbE.eval eenv aenv)) (.var "g")))
+            (Circ.cif (GExpr.add (.lit (cbE.eval eenv aenv)) (.var "g"))
+              (Circ.seq
+                (Circ.CX (GExpr.add (.lit (expWireE.eval eenv aenv)) (.var "g"))
+                         (GExpr.add (.lit (recBaseE.eval eenv aenv)) (.var "g")))
+                (Circ.X (GExpr.add (.lit (expWireE.eval eenv aenv)) (.var "g")))))) := by
+    rw [hparams, hbody]; rfl
+  show (elabAt cxGadgets aenv (f + 4 + 2) eenv
+    (Circ.call "cxExpMeasure" [wExpE, expWireE, recBaseE, numMultsE, cbE] m)).costN? 0 lenv aenv = _
+  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_call_forRange_const
+    (genv := cxGadgets) (aenv := aenv) eenv lenv (f + 4) hfind
+    [wExpE, expWireE, recBaseE, numMultsE, cbE] hm rfl hsub
+    { cliff := 2, meas := 1 } (nv * wv)
+    (by simp [GExpr.eval, hwE, hnE])
+    (fun k => by
+      rw [show f + 4 = f + 3 + 1 from rfl, FormalRV.QParam.elab_seq,
+          show f + 3 = f + 2 + 1 from rfl, FormalRV.QParam.elab_measure,
+          FormalRV.QParam.elab_cif, show f + 2 = f + 1 + 1 from rfl,
+          FormalRV.QParam.elab_seq, FormalRV.QParam.elab_CX, FormalRV.QParam.elab_X]
+      rfl)) ?_
+  simp only [Option.some_inj, expMeasureCost, Cost.mk.injEq]
+  and_intros <;> omega
+
+/-! ### §11e THE COLUMN, WELDED -/
+
+theorem cxExpMeasure_R_count_parsed_holds (dim numMults wExp : Nat) (env : VarEnv) (off : Nat)
+    (wExpE expWireE recBaseE numMultsE cbE : GExpr) (m : MapExpr) (hm : m.isId = true)
+    (hwE : wExpE.eval env [] = wExp) (hnE : numMultsE.eval env [] = numMults) :
+    SpecCost env []
+      (elabAt cxGadgets [] (off + 6) env
+        (Circ.call "cxExpMeasure" [wExpE, expWireE, recBaseE, numMultsE, cbE] m))
+      cxExpMeasureReq cxDefs 64 (cxCtxEM dim numMults wExp) :=
+  Meaning.SpecCost.intro
+    (cxExpMeasure_elab_cost env env off wExpE expWireE recBaseE numMultsE cbE m hm wExp numMults
+      hwE hnE)
+    (cxExpMeasure_R_count_parsed dim numMults wExp)
+
+/-! ### §11f ⚠ ANTI-VACUITY — at a point `cxExpMeasure`'s OWN `requires` admits
+
+`requires 0 < numMults*wExp ∧ expWire + numMults*wExp ≤ recBase ∧ recBase + numMults*wExp ≤ dim`.
+At `wExp = 2`, `numMults = 3`, `expWire = 0`, `recBase = 8`, `dim = 64`: `0 < 6` ✓,
+`0 + 6 = 6 ≤ 8` ✓, `8 + 6 = 14 ≤ 64` ✓.  Every conjunct checked numerically, which is the
+discipline `unsatisfiable-hypothesis-passes-every-gate` asks for. -/
+
+theorem cxExpMeasure_column_is_satisfiable :
+    SpecCost [("wExp", 2), ("numMults", 3)] []
+      (elabAt cxGadgets [] (0 + 6) [("wExp", 2), ("numMults", 3)]
+        (Circ.call "cxExpMeasure"
+          [.var "wExp", .lit 0, .lit 8, .var "numMults", .lit 0] MapExpr.idM))
+      cxExpMeasureReq cxDefs 64 (cxCtxEM 64 3 2) :=
+  cxExpMeasure_R_count_parsed_holds 64 3 2 [("wExp", 2), ("numMults", 3)] 0
+    (.var "wExp") (.lit 0) (.lit 8) (.var "numMults") (.lit 0) MapExpr.idM rfl rfl rfl
+
+/-- ⚠⚠ THE NEGATIVE CONTROL — the un-elaborated call refuses to price, so §11e's `∃` is evidence
+    that no `.call` survived. -/
+theorem cxExpMeasure_unelaborated_call_refuses_to_price (env : VarEnv) :
+    Circ.cost? env []
+      (elabAt cxGadgets [] 0 env
+        (Circ.call "cxExpMeasure" [.lit 2, .lit 0, .lit 8, .lit 3, .lit 0] MapExpr.idM))
+      = none := rfl
+
 /-! ## §10 ⚠ WHAT REMAINS, AND WHY — THE COLUMN-BY-COLUMN LEDGER
 
-**PROVED (10 of 32):** `qclaInitG`, `qclaInitP`, `hadamards` (§6); `qclaSumOut`, `qclaSumIn`,
-`qclaNotB`, `qclaMask` (§7); `cuccaroMAJ`, `cuccaroUMA`, `qclaFanout` (§9).  Every one is WELDED: the
+**PROVED (11 of 32):** `qclaInitG`, `qclaInitP`, `hadamards` (§6); `qclaSumOut`, `qclaSumIn`,
+`qclaNotB`, `qclaMask` (§7); `cuccaroMAJ`, `cuccaroUMA`, `qclaFanout` (§9); `cxExpMeasure` (§11,
+the first MEASURING column and the first whose context binds the gadget's OWN parameters rather
+than `n`).  Every one is WELDED: the
 subject is `elabAt cxGadgets` of the gadget's own CALL at polymorphic fuel, and the obligation is the
 artifact's own `resource` line read off disk by `qparmspec_def`.
 
@@ -1284,5 +1464,11 @@ UNPROVED: `specCostOK` reads them as `True`.  `depth` has a checker (`specLayeri
 #print axioms qclaFanout_column_is_satisfiable
 #print axioms qclaFanout_at_zero_costs_one_not_zero
 #print axioms qclaFanout_unelaborated_call_refuses_to_price
+#print axioms cxExpMeasure_defines
+#print axioms cxExpMeasure_elab_cost
+#print axioms cxExpMeasure_R_count_parsed
+#print axioms cxExpMeasure_R_count_parsed_holds
+#print axioms cxExpMeasure_column_is_satisfiable
+#print axioms cxExpMeasure_unelaborated_call_refuses_to_price
 
 end FormalRV.Audit.CainXu2026.ResourceProof
