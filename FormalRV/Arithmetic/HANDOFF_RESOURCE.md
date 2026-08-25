@@ -15,33 +15,57 @@ across two sessions. Each session found most of §3 stale. This is what all four
 ## 0. RUN THESE FIRST — do not trust any number below
 
 ```
-PYTHONIOENCODING=utf-8 python scripts/census_resource_columns.py  # 549 OPEN tree-wide, 33 Arithmetic
-grep -rn "theorem.*_specCostOK" --include=*.lean FormalRV/Arithmetic/ | wc -l   # expect 87
-grep -rn "theorem.*_specCostOK" --include=*.lean FormalRV/ | wc -l              # expect 99
+PYTHONIOENCODING=utf-8 python scripts/census_resource_columns.py  # 23 Arithmetic OPEN
+grep -rn "theorem.*_specCostOK" --include=*.lean FormalRV/Arithmetic/ | wc -l   # expect 97
+grep -rn "theorem.*_specCostOK" --include=*.lean FormalRV/ | wc -l              # expect 109
 PYTHONIOENCODING=utf-8 python scripts/check_arith_progs.py                      # expect 16/16
 python scripts/check_orphan_docstring.py                                        # expect 0
 ```
 
-### ⚠⚠ THE ARITHMETIC WORK LIST, MEASURED 2026-08-25 (second pass) — 33 rows, only 11 ordinary
+### ⚠⚠⚠ THE ARITHMETIC WORK LIST, MEASURED 2026-08-25 (third pass) — 23 rows, **ONE** ordinary
+
+**`FormalRV/Arithmetic/` IS EFFECTIVELY DONE FOR THE RESOURCE COLUMN.** Of the 23 rows left,
+**22 are genuinely blocked or refuted** and exactly ONE is ordinary work.
 
 | file | open | shape |
 |---|---|---|
-| `Windowed/windowed.prog` | 9 | 6 reachable; 3 Gray rows ⛔ · **no `prog_env` in Lean yet** |
-| `BabbushQROM/babbushqrom.prog` | 7 | 2 leaf rows reachable; 5 ⛔ · **no `prog_env` in Lean yet** |
-| `Phaseup/phaseup.prog` | 4 | all ⛔ self-recursion |
-| `MeasuredSqrtUnlookup/measuredsqrt.prog` | 3 | all ⛔ self-recursion |
-| `ModMult/modmult.prog` | 3 | `mmStep`/`mmConstGate` reachable; `mmInPlace` REFUTED |
-| `UnaryLookup/unarylookup.prog` | 3 | `ulMultiIteration` reachable; `ulGrayWalk`/`ulGrayRead` ⛔ |
-| `ModExp/modexp.prog` | 2 | both REFUTED |
+| `BabbushQROM/babbushqrom.prog` | 5 | ⛔ `bqTree`/`bqTreeRev` self-recurse; 3 wrap them |
+| `Phaseup/phaseup.prog` | 4 | ⛔ all self-recurse |
+| `MeasuredSqrtUnlookup/measuredsqrt.prog` | 3 | ⛔ all self-recurse |
+| `Windowed/windowed.prog` | 3 | ⛔ the Gray rows, via `ulGrayRead` |
+| `UnaryLookup/unarylookup.prog` | 2 | ⛔ `ulGrayWalk` self-recurses, `ulGrayRead` wraps it |
+| `ModExp/modexp.prog` | 2 | ✗ REFUTED (agree at ZERO points) |
+| `ModMult/modmult.prog` | 2 | ✗ `mmInPlace` REFUTED · ★ **`mmConstGate` is the ONE ordinary row** |
 | `Adder/transport.prog` | 1 | `adGidneyAt` — `@ shift(base)` rail gap |
 | `MeasuredAdder/30_MeasAdder.prog` | 1 | `measAdder` — a `program` block, unstatable |
 
-**11 ordinary work · 17 behind self-recursion · 3 refuted · 2 rail-gap.**
-`Cuccaro/cuccaro.prog` and `ModularAdder/gidney_modadd.prog` are now **0 open**.
+**1 ordinary · 17 behind self-recursion · 3 refuted · 1 rail-gap · 1 unstatable.**
+`cuccaro.prog` (23/23) and `gidney_modadd.prog` are complete; `unarylookup.prog` is 8/10,
+`windowed.prog` 6/9, `babbushqrom.prog` 2/7 — the remainders in all three are the ⛔ rows.
 
-★ NEXT, in order: the 6 non-Gray Windowed rows, BabbushQROM's 2 leaf rows, `mmStep`/`mmConstGate`,
-`ulMultiIteration`. ⚠ Windowed and BabbushQROM need a `prog_env` FIRST — nothing has ever priced a
-row of either through `Circ.cost?`, and **a survey is not a pricing**.
+### ★★★★★★ THE ONE ORDINARY ROW LEFT, AND EXACTLY WHAT IT NEEDS
+
+**`mmConstGate`** (`modmult.prog`). Body is `for 0 ≤ j < bits: mmStep(bits, N, a, j)`, so the COST
+side is `CostCallLoop.cost_call_forRange_sum_env` at `CorpusArithResourceModMultStep.mmStep_cost`
+— the same shape `ulMultiIteration` already uses, with the same `hga`-forces-the-fuel caveat.
+
+⚠ **THE SPEC SIDE IS THE WHOLE COST OF THE ROW.** The declared block multiplies each window by
+`nz((a·2^j) % N)`, where `nz(x) = if x = 0 then 0 else 1` is a `.prog` `define` carrying a
+CONDITIONAL, and **no `valN_*` rule for that arm exists yet.** Writing one is the work.
+★ Under the row's own `requires (∀ w < bits . 0 < (a·2^w) % N)` every factor is `1`, so the answer
+is the plain Σ — the `nz` exists to keep the line true when a window's constant vanishes, which is
+the same reason `ccModAddCleanGate` states its firing arm.
+
+⚠ MEASURED, so nobody needs to re-derive it: at `(bits, N, a) = (4, 5, 3)` the four windows carry
+constants `3, 1, 2, 4` and cost `89 + 89 + 87 + 85 = 350`; `Circ.cost?` reports `(896, 128, 350)`.
+**It AGREES.**
+
+### ★★★★★★ AFTER THAT, THE CAMPAIGN IS ONE RULE — THE SELF-RECURSION COST RULE
+
+**SEVENTEEN of the remaining 23 rows sit behind it**, across FIVE files. That makes it the
+highest-leverage item left by a wide margin, ahead of any breadth anywhere in the tree.
+`QParamSpec/CostSelfRec.lean` proves the recurrence (`T d = (2^d − 1)·p + 2^d·l`, axiom-clean);
+what is missing is the INSTANTIATION, and the obstruction is measured (see below).
 
 ⚠⚠ **THE CENSUS IS THE DENOMINATOR; A `specCostOK` COUNT IS NOT.** The census's *discharged* number
 is a heuristic that **over-counts** — `maMultTargetSwap` was credited because
@@ -142,6 +166,22 @@ Each of the six `CorpusArithResource*.lean` files carries its own refusals secti
 means the declared number is WRONG. **DEFERRED** means the number is right and the statement shape
 is wrong. Collapsing them loses exactly what you need.
 
+### ✅ CLOSED 2026-08-25 (THIRD PASS) — 28 ROWS, AND TWO FILES BOUND FOR THE FIRST TIME
+
+* **`windowed.prog` (42 gadgets) and `babbushqrom.prog` (30) HAD NO `prog_env` ANYWHERE.** Both
+  had been recorded once as *"NO FILE EXISTS"* and once as *"every row surveyed AGREES"*; both
+  readings were wrong, because **a survey is not a pricing** and nothing had ever gone through
+  `Circ.cost?`. Both are bound now. All six non-Gray Windowed rows and both BabbushQROM leaf rows
+  are closed.
+* **`ulMultiIteration`** — the Σ row, and it unblocked five Windowed rows.
+* **`mmStep`** — `ccCtrlModAddConst` at `modmult.prog`'s fixed layout.
+* ⚠⚠⚠ **`if not cst = 0` DOES NOT PARSE TO `GPred.nonzero`.** It emits `GPred.isZero` with the
+  BRANCHES SWAPPED (`ite (isZero cst) skip <body>`), exactly like `ulAddrFlips`'s `% 2 = 0`.
+  `CorpusArithResourceCuccaroChain.ccCtrlModAddConst_cost` names `nonzero` in its `show` and is
+  still SOUND — both whnf to the same branch at a literal argument — but the intermediate it names
+  is not the parse. ★ **A `show` that whnfs BOTH sides will silently accept a term that is merely
+  defeq to the parse.** It bites the moment `rfl` must prove a SYNTACTIC `substE` equality.
+
 ### ✅ CLOSED 2026-08-25 (SECOND PASS) — ALL OF `cuccaro.prog`, AND THREE `unarylookup.prog` ROWS
 
 * ⚠⚠⚠ **THE "FOURTEEN CUCCARO ROWS BLOCKED ON `unrollHead`" REFUSAL WAS FALSE IN EVERY CLAUSE, AND
@@ -179,6 +219,30 @@ is wrong. Collapsing them loses exactly what you need.
   unneeded specialisation; proofs unchanged.
 * **`Finset.sum_range_reflect`** handles a REVERSED loop index (`bit (w−1)−k`) — no descending
   rule is needed, exactly as `ExE.unrollDown_eq_unrollAsc_rev` handles a descending loop.
+* **`v_af_gen`/`v_wc_gen`/`v_it_gen`/`v_mi_gen`** (UnaryLookup lane) are general in the `DefEnv`.
+  ★ `v_mi_gen` IS `windowed.prog`'s `readCliff` define, character for character, so the Windowed
+  lane CITES it rather than re-deriving a Σ.
+* **`ccMajChain_cost`/`ccUmaChainRev_cost`/`ccAdder_cost`** and the four `unarylookup` ladder
+  lemmas are general in `aenv`. They were pinned at `[]`, which no TABLE-READING caller can cite;
+  none of them reads an array, so `[]` was an unneeded specialisation. **Both generalisations
+  removed a specialisation rather than adding a rail** — that is the shape to prefer.
+* **`ccCtrlModAddConst_cost_G`** — the five-call composite at an arbitrary constant EXPRESSION,
+  with the guard discharged from a hypothesis instead of by reduction.
+
+### ⚠ FOUR MORE TRAPS PAID FOR IN THE THIRD PASS
+
+* ⚠⚠ **`Circ.substE` SUBSTITUTES, IT DOES NOT EVALUATE.** `wdWindowedMulCircuit`'s body passes
+  `1 + 2*w` for `qStart`, so after substitution the inner call carries
+  `add (lit 1) (mul (lit 2) (lit W))` — an EXPRESSION, not `lit (1+2*W)`. Every downstream lemma
+  had to be general in those positions. **Guessing the literal form fails with a `rfl` mismatch
+  that prints the whole gadget body.**
+* **`ring`, NOT `omega`, once `2^W` appears.** The `t`/`toff` keys carry `2^W * (14*W)` on one side
+  and `28*W*2^W` on the other; omega cannot multiply two variables and returns a SPURIOUS
+  COUNTEREXAMPLE rather than failing on the shape.
+* **A LEFT-NESTED `A + 3 + B + C` IS FIVE `add`s IN A CHAIN, not two balanced halves.** I grouped
+  `mmStep`'s `clifford` by eye; the `_resource_is_the_parse` `rfl` caught it. Read the parse.
+* **An opaque argument defeats the `show`-through-`Circ.cost?` idiom** — peel the call with
+  `elab_call_idM` (a rewrite, no defeq search) and name the body at `Circ` level.
 
 ### ⚠ THREE TRAPS PAID FOR IN THE SECOND PASS
 
