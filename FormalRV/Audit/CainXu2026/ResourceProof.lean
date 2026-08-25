@@ -6198,16 +6198,102 @@ theorem cosetPrepFromZero_at_twenty_peels_reads_the_vector :
       = some { t := 294, toff := 42, cliff := 115 } := rfl
 
 
+/-! ## §20 ⚠⚠ **THE WHOLE-PROGRAM COLUMN `cainxu2026` — WHAT IT IS BLOCKED ON, MEASURED**
+
+★★ THE SUBJECT IS NOT A `Circ.call`.  `cainxu2026` is a `program` block, so it is **ABSENT from
+`cxGadgets`** (`scripts/ProbeCxProgramReach.lean`: 61 gadgets, and the program is not one of them).
+`prog_env` binds GADGETS only — the memory hook is
+`measadder-is-a-program-block-so-its-row-is-unstatable`.  ★ Here that does NOT block the row,
+because `ProgramProof.lean` ALSO ships `prog_def cxProgC`, so the subject is
+`elabAt cxGadgets aenv F env cxProgC` rather than `elabAt … (Circ.call "cainxu2026" …)`.  A future
+agent must NOT reach for the `.call` shape: there is nothing to find.
+
+★★★ AND THE CIRCUIT PRICES.  At `bits=3, cm=2, N=Ninv=3, gSep=4, pieceLen=5, lgPiece=2,
+wExp=wMul=W=numMults=numWinMul=1, tSize=2, nA=1` and `aenv = []`, the whole program refuses at
+30 peels and reads `{ t := 910, toff := 130, cliff := 349, rot := 0, meas := 20 }` at 40.
+That is `§20a` below, and it is the machine-checked half.
+
+⚠⚠⚠ **AND THE `resource` LINE READS THE SAME FIVE NUMBERS AT THAT POINT** — `t = 910`,
+`toffoli = 130`, `clifford = 349`, `rot = 0`, `meas = 20`, computed key by key from
+`toffCosetPrep` / `toffLaChain` / `cliffCosetPrep` / `cliffLaChain` / `measLaChain` /
+`tIdealRead` / `rotIdealRead` / `cliffIdealRead`.  ⚠ **THAT HALF IS A HAND COMPUTATION, NOT A
+THEOREM** — `SExpr.evalF` is ℂ-valued and therefore `noncomputable`, so the line cannot be `#eval`'d
+and `decide` cannot see it; it was reproduced independently outside Lean and is recorded here as a
+SIGNAL, not as evidence.  `a-tally-is-not-a-text` applies: do not cite it as a proof.
+
+⇒ **THE VERDICT FOR THE NEXT AGENT: `cainxu2026` IS BLOCKED ON BOOKKEEPING, NOT ON A DIVERGENCE.**
+The line and the circuit agree on all five constrained keys at the point tested, so the remaining
+work is symbolic pricing lemmas for the fourteen gadgets between `cxProgC` and the priced leaves,
+NONE of which exists today at `cxGadgets`:
+
+    cxModExp · cxMultiplication · cxMultiplyAdd · cxLaAt · cxLaRunwayAt · cxUnlookup ·
+    cxPhaseFixup · unaryQROMSegCoh · powerProduct · powerProductRelease · maskedPhaseFlips ·
+    copyWindowTo · cxIQFT · cxIQFTRead
+
+⚠ THREE OF THOSE ARE PRICED IN `Audit/GidneyEkera2021/ResourceProof.lean` (`copyWindowTo`,
+`powerProduct`, `maskedPhaseFlips`) — **but against `geGadgets`, a DIFFERENT `GadgetEnv`**, so they
+are TEMPLATES and not lemmas that can be applied here.  Restating them at `cxGadgets` is three of
+the fourteen.
+
+⚠ TWO OF THE FOURTEEN ARE NOT MERE COMPOSITION AND SHOULD BE COSTED FIRST:
+* `maskedPhaseFlips` / `cxPhaseFixup` — the cell's cost reads `Tbar[tOff + mL]`, an **`ArrEnv`**
+  entry, so the `clifford` column is DATA-DEPENDENT and the column can only be stated at an `aenv`
+  that binds `Tbar` (the `.prog` line agrees — `czMasked` is a `Σ` over `bit(Tbar[…], mH)`).  The
+  numbers above are at `aenv = []`, where BOTH rails read the array as `0`; that is a consistent
+  point but a DEGENERATE one, and a future column must not be validated only there.
+* `cxIQFTRead` — the inner ladder runs `(m·wExp // nA)·nA ≤ u < m·wExp + i`, so the `rot` trip count
+  is `ladderLen(wExp, nA, m, i)`, a `//`-valued bound.  At the point tested it is `0` for every
+  `(m, i)`, which is why `rot = 0` above; that too is degenerate and the symbolic column needs
+  `evalF_fdiv_nat` at the ladder, not the numeral. -/
+
+/-! ### §20a THE MACHINE-CHECKED HALF — the program's own circuit, priced -/
+
+/-- The point every number in §20 is measured at.  ⚠ It binds `dim` and `recSlots` as well: the
+    program's own `for … measure` tail reads `recSlots`-many record slots. -/
+def cxProgEnv : VarEnv :=
+  [ ("bits", 3), ("cm", 2), ("N", 3), ("Ninv", 3), ("gSep", 4), ("pieceLen", 5)
+  , ("lgPiece", 2), ("wExp", 1), ("wMul", 1), ("W", 1), ("numMults", 1), ("numWinMul", 1)
+  , ("tSize", 2), ("nA", 1), ("pBase", 0), ("wBase", 22), ("accBase", 100), ("addBase", 110)
+  , ("ancZone", 44), ("addrZone", 200), ("expWire", 300), ("recBase", 310), ("ctrlWire", 320)
+  , ("dim", 4096), ("recSlots", 64) ]
+
+/-- ⚠⚠ THE PROGRAM IS NOT A GADGET.  This is the control that stops a future agent spending a
+    session looking for `Circ.call "cainxu2026"`: `cxGadgets` does not contain it, and
+    `prog_def cxProgC` is the only handle on the program's circuit. -/
+theorem cainxu2026_is_not_a_gadget :
+    GadgetEnv.find cxGadgets "cainxu2026" = none := rfl
+
+set_option maxHeartbeats 4000000 in
+/-- ★★★★★ **THE WHOLE PROGRAM PRICES.**  Every `.call` in `cxProgC` — through `cxModExp`, the QROM,
+    the unlookup and the inverse QFT — inlines at 40 peels and the cost walk returns a vector.  This
+    is the evidence that the `cainxu2026` row is REACHABLE; what it is missing is the fourteen
+    SYMBOLIC pricing lemmas §20 names, not a rule and not a circuit. -/
+theorem cainxu2026_program_prices_at_forty_peels :
+    Circ.cost? cxProgEnv []
+      (elabAt cxGadgets [] 40 cxProgEnv cxProgC)
+      = some { t := 910, toff := 130, cliff := 349, rot := 0, meas := 20 } := rfl
+
+set_option maxHeartbeats 4000000 in
+/-- ⚠ …AND THE FUEL IS REAL: at 30 peels a `.call` still survives and the walk REFUSES.  A
+    `∀`-shaped whole-program claim would have been satisfied by this `none`. -/
+theorem cainxu2026_program_at_thirty_peels_refuses :
+    Circ.cost? cxProgEnv []
+      (elabAt cxGadgets [] 30 cxProgEnv cxProgC) = none := rfl
+
+
 /-! ## §10 ⚠ WHAT REMAINS, AND WHY — THE COLUMN-BY-COLUMN LEDGER
 
-**PROVED (27 of 32):** `qclaInitG`, `qclaInitP`, `hadamards` (§6); `qclaSumOut`, `qclaSumIn`,
+**PROVED (31 of 32):** `qclaInitG`, `qclaInitP`, `hadamards` (§6); `qclaSumOut`, `qclaSumIn`,
 `qclaNotB`, `qclaMask` (§7); `cuccaroMAJ`, `cuccaroUMA`, `qclaFanout` (§9); `cxExpMeasure` (§11);
-`relocAdder` (§12); `cPrepConst`, `cPrepMasked` (§13); `qclaFanoutInv` (§14); **`qclaCarry`,
+`relocAdder` (§12); `cPrepConst`, `cPrepMasked` (§13); `qclaFanoutInv` (§14); `qclaCarry`,
 `qclaCarryInv` (§15); `qclaCompute`, `qclaComputeInv`, `qclaOutOfPlace`, `qclaOutOfPlaceStd`
 (§16); `qclaInPlace`, `qclaInPlaceStd`, `qclaPieceAdd`, `qclaPieceAddC`, `qclaCtrlInPlace`,
-`qclaCtrlInPlaceStd` (§17)**.  Every one is WELDED: the
+`qclaCtrlInPlaceStd` (§17); **`qclaRunwayAdd`, `qclaRunwayAddC` (§18); `mulInPlaceConst`,
+`cosetPrepFromZero` (§19)**.  Every one is WELDED: the
 subject is `elabAt cxGadgets` of the gadget's own CALL at polymorphic fuel, and the obligation is the
 artifact's own `resource` line read off disk by `qparmspec_def`.
+
+**OPEN (1 of 32): the whole-program column `cainxu2026` — see §20, which MEASURES the blocker.**
 
 ★ THE THREE NEW SHAPES, so the next agent knows what is already walked:
 * §11 `cxExpMeasure` — a MEASURING cell (`measure ⨾ cif (CX ⨾ X)`), and the first context bound to
@@ -6243,15 +6329,27 @@ artifact's own `resource` line read off disk by `qparmspec_def`.
    `qclaCtrlInPlaceStd` — **CLOSED, §17**, including the `lgM1` side condition the earlier note in
    this list called "a real side condition with two cases".  It was, and both cases are discharged.
 
-2d. STILL OPEN — `qclaRunwayAdd` and `qclaRunwayAddC`.  Every one of them is a `⨾` of calls over
-   `qclaCarry`, `qclaInitG`, `qclaInitP`, `qclaSumIn`, `qclaNotB` — all of which now have pricing
-   lemmas — so the remaining work is (i) the `define` chain for `oopToff` / `ipToff` / `ctrlToff` /
-   `oopCliffD` / `ipCliffD` / `ctrlCliffD` / `toffRunwayQ` / `cliffRunwayQ` through `evalF`, the
-   same shape as §15f, and (ii) for `qclaInPlace` specifically, the `lgM1` argument
-   `lg - 1 + ((n - 2^lg) - (n - 2^lg - 1))`, which is `⌊log(n−1)⌋` written as a monus and must be
-   shown to satisfy the carry tree's own `2^lgM1 ≤ n−1 < 2·2^lgM1` before §15's lemmas apply at
-   width `n−1`.  ⚠ (ii) is a real side condition and NOT bookkeeping: at `n = 2^lg` it reads
-   `lg − 1` and elsewhere `lg`, and the two cases must both be discharged.
+2d. ✅ `qclaRunwayAdd` / `qclaRunwayAddC` — **CLOSED, §18.**  The predicted work was right in shape
+   and smaller than predicted in size: both are a `for` over `pieceCount(bits, gSep)` trips of a
+   CONSTANT cell, so `Grover.cost_call_forRange_const` at a cell that is itself a CALL WITH A
+   PROVED COST LEMMA does the whole circuit half.  The `define` chain (i) was
+   `toffRunwayQ`/`cliffRunwayQ` only — `ipToff`/`ipCliffD` were already §17e's, needing only to be
+   GENERALISED from `.var "n"` to an arbitrary argument (`ipToff_value_at`), because the runway line
+   calls them at `plen`.
+   ★ AND THE `costN?_env_congr` WARNING DID NOT BITE.  `CostCallLoop.lean` bills that lemma as "the
+   hole under every loop whose cell is a call"; it is — for a `<g>_cost` lemma stated with ONE
+   environment in both positions.  **Every `*_elab_cost` in THIS file takes `(eenv lenv : VarEnv)`
+   separately**, so `hcell` instantiates verbatim.  ⚠ A consolidation that collapses `eenv`/`lenv`
+   into one would BREAK §18; that asymmetry is load-bearing and must not be "simplified".
+
+2f. ✅ `mulInPlaceConst` / `cosetPrepFromZero` — **CLOSED, §19**, and item 3's diagnosis below was
+   right about the shape and wrong about the rule.  It said they were "blocked on `ResourceSumOver`
+   at a per-trip context" and named `SpecCost.unrollAscSum` / `resourceSumOver_of_sum_line` as what
+   to consume.  **NEITHER WAS NEEDED.**  `Grover.cost_call_forRange_sum` prices the loop and
+   `QParamEval.evalF_sum_nat` evaluates the line's `Σ`; what was actually missing was that the two
+   sums be shown to have the SAME SUMMAND, which is `evalF_mod_nat` applied pointwise at
+   `(cst·2^i) mod 2^bits` (§19d).  ⚠ RETRACTED: the "blocked on a per-trip `ResourceSumOver`"
+   reading in item 3.
 
 2e. ⚠ ON THE COLUMNS A PREVIOUS LANE FLAGGED AS DIVERGENT (`qclaInPlace`'s Toffoli column,
    `qclaOutOfPlace`'s and `qclaInPlace`'s flat Clifford gaps): the `.prog` records that THE CIRCUIT
@@ -6420,5 +6518,51 @@ UNPROVED: `specCostOK` reads them as `True`.  `depth` has a checker (`specLayeri
 #print axioms qclaInPlaceStd_column_is_satisfiable
 #print axioms qclaCtrlInPlaceStd_column_is_satisfiable
 #print axioms qclaInPlaceStd_at_twentytwo_peels_reads_the_vector
+-- §18 — the runway adders
+#print axioms qclaRunwayAdd_defines
+#print axioms qclaRunwayAddC_defines
+#print axioms qclaRunwayAdd_elab_cost
+#print axioms qclaRunwayAddC_elab_cost
+#print axioms pieceCount_value_at
+#print axioms toffRunwayQ_at_ctx
+#print axioms cliffRunwayQ_at_ctx
+#print axioms runway_spec_half
+#print axioms qclaRunwayAdd_R_count_parsed_holds
+#print axioms qclaRunwayAddC_R_count_parsed_holds
+#print axioms qclaRunwayAdd_column_is_satisfiable
+#print axioms qclaRunwayAddC_column_is_satisfiable
+#print axioms qclaRunwayAdd_at_twenty_peels_refuses
+#print axioms qclaRunwayAdd_at_twentyone_peels_reads_two_pieces
+-- §19 — the multiplier and the coset preparation
+#print axioms ctrlAddConst_defines
+#print axioms mulAccConst_defines
+#print axioms mulInPlaceConst_defines
+#print axioms cosetPrepFromZero_defines
+#print axioms ctrlAddConst_elab_cost
+#print axioms addConstInto_elab_cost
+#print axioms mulAccConst_elab_cost
+#print axioms cxCascade_elab_cost
+#print axioms accYSwapG_elab_cost
+#print axioms mulInPlaceConst_elab_cost
+#print axioms cosetPrepFromZero_elab_cost
+#print axioms toffMulInPlace_value_at
+#print axioms toffCosetPrep_value_at
+#print axioms cliffAddLike_value_at
+#print axioms cliffMulAccConst_value_at
+#print axioms cliffMulInPlace_value_at
+#print axioms cliffCosetPrep_value_at
+#print axioms mulInPlaceConst_R_count_parsed
+#print axioms cosetPrepFromZero_R_count_parsed
+#print axioms mulInPlaceConst_R_count_parsed_holds
+#print axioms cosetPrepFromZero_R_count_parsed_holds
+#print axioms mulInPlaceConst_column_is_satisfiable
+#print axioms cosetPrepFromZero_column_is_satisfiable
+#print axioms the_moving_constant_moves
+#print axioms mulInPlaceConst_at_seventeen_peels_reads_the_vector
+#print axioms cosetPrepFromZero_at_twenty_peels_reads_the_vector
+-- §20 — the whole-program row's MEASURED blocker
+#print axioms cainxu2026_is_not_a_gadget
+#print axioms cainxu2026_program_prices_at_forty_peels
+#print axioms cainxu2026_program_at_thirty_peels_refuses
 
 end FormalRV.Audit.CainXu2026.ResourceProof
