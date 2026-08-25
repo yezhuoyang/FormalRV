@@ -2,7 +2,7 @@
   FormalRV.Audit.GidneyEkera2021.ResourceProof — ★★★★★ **GE2021's `resource` COLUMN, GADGET BY
   GADGET, AND THE PAPER'S OWN ESTIMATOR AS THE OBLIGATION.**
 
-  ⚠ REBUILD MARKER 2026-08-24/a: a `.prog` edit does NOT invalidate this olean (lake does not track
+  ⚠ REBUILD MARKER 2026-08-24/b: a `.prog` edit does NOT invalidate this olean (lake does not track
   `.prog`, and `touch` does not help — it hashes content).  After editing `60_GE2021.prog`, change
   THIS file or every constant below silently keeps the OLD parse.
 
@@ -276,9 +276,15 @@ stale circuit.
 
 ## ★ THE FUEL
 
-`elabAt` spends one unit per peel.  `hadamards` / `copyWindowTo` / `gExpAllMeasure` are two-level
+`elabAt` spends one unit per peel.  `hadamards` / `copyWindowTo` are two-level
 (`call` → `forRange` → leaf), so `off + 3`; `holdCtrl` is one-level (`call` → `X`), so `off + 2`.
-`off` stays free, which is what lets these feed `SpecCost.seq` at whatever a caller's peels leave. -/
+`off` stays free, which is what lets these feed `SpecCost.seq` at whatever a caller's peels leave.
+
+⚠ `gExpAllMeasure` needs `off + 6`, and the number is MEASURED, not assumed.  Its loop CELL is
+`seq (measure …) (cif … (seq CX X))` — four constructors deep — and `elab_seq`/`elab_cif` are
+homomorphisms from fuel `f+1` to fuel `f`, so a cell reached at fuel `f+1` leaves `elabAt f` stuck
+at a SYMBOLIC `f` and the per-trip `rfl` does not close.  `call` (1) + `forRange` (1) + cell (4) = 6.
+This is `elabat-fuel-must-be-a-numeral` in its composite form. -/
 
 /-! ### §6a THE `*_defines` PINS — `rfl` AGAINST `geGadgets` -/
 
@@ -400,20 +406,20 @@ it is the reason a per-trip record allocator cannot be checked by a cost column.
 theorem gExpAllMeasure_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (wExpE expWireE recBaseE numMultsE cbE : GExpr) (m : MapExpr) (hm : m.isId = true) (M : Nat)
     (hM : numMultsE.eval eenv aenv * wExpE.eval eenv aenv = M) :
-    (elabAt geGadgets aenv (f + 3) eenv
+    (elabAt geGadgets aenv (f + 6) eenv
         (Circ.call "gExpAllMeasure" [wExpE, expWireE, recBaseE, numMultsE, cbE] m)).costN? 0
         lenv aenv
       = some (expMeasCost M) := by
   obtain ⟨d, hfind, hparams, hbody⟩ := gExpAllMeasure_defines
-  show (elabAt geGadgets aenv (f + 2 + 1) eenv
+  show (elabAt geGadgets aenv (f + 5 + 1) eenv
     (Circ.call "gExpAllMeasure" [wExpE, expWireE, recBaseE, numMultsE, cbE] m)).costN? 0
       lenv aenv = _
-  rw [FormalRV.QParam.elab_call_idM geGadgets aenv (f + 2) eenv hfind
+  rw [FormalRV.QParam.elab_call_idM geGadgets aenv (f + 5) eenv hfind
         [wExpE, expWireE, recBaseE, numMultsE, cbE] hm, hparams, hbody,
-      show f + 2 = f + 1 + 1 from rfl]
+      show f + 5 = f + 4 + 1 from rfl]
   simp only [Circ.substE, List.map_cons, List.map_nil, FormalRV.QParam.elab_forRange]
   show (FormalRV.QParam.unrollAsc
-      (fun k => elabAt geGadgets aenv (f + 1) (("g", (0 : Nat) + k) :: eenv)
+      (fun k => elabAt geGadgets aenv (f + 4) (("g", (0 : Nat) + k) :: eenv)
         (Circ.seq
           (Circ.measure (GExpr.add (.lit (expWireE.eval eenv aenv)) (.var "g"))
                         (GExpr.add (.lit (cbE.eval eenv aenv)) (.var "g")))
@@ -473,7 +479,7 @@ theorem gExpAllMeasure_R_count_parsed_holds (dim nm we : Nat) (env : VarEnv) (of
     (wExpE expWireE recBaseE numMultsE cbE : GExpr) (m : MapExpr) (hm : m.isId = true)
     (hM : numMultsE.eval env [] * wExpE.eval env [] = nm * we) :
     SpecCost env []
-      (elabAt geGadgets [] (off + 3) env
+      (elabAt geGadgets [] (off + 6) env
         (Circ.call "gExpAllMeasure" [wExpE, expWireE, recBaseE, numMultsE, cbE] m))
       geExpMeasReq geDefs 64 (geCtx2 dim nm we) :=
   Meaning.SpecCost.intro
@@ -515,7 +521,7 @@ theorem copyWindowTo_column_is_satisfiable :
 
 theorem gExpAllMeasure_column_is_satisfiable :
     SpecCost [] []
-      (elabAt geGadgets [] (0 + 3) []
+      (elabAt geGadgets [] (0 + 6) []
         (Circ.call "gExpAllMeasure" [.lit 3, .lit 0, .lit 50, .lit 4, .lit 0] MapExpr.idM))
       geExpMeasReq geDefs 64 (geCtx2 64 4 3) :=
   gExpAllMeasure_R_count_parsed_holds 64 4 3 [] 0 (.lit 3) (.lit 0) (.lit 50) (.lit 4) (.lit 0)
