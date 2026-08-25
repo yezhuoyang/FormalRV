@@ -2106,20 +2106,33 @@ theorem cPrepMasked_unelaborated_call_refuses_to_price (env : VarEnv) :
 
 /-! ## §10 ⚠ WHAT REMAINS, AND WHY — THE COLUMN-BY-COLUMN LEDGER
 
-**PROVED (11 of 32):** `qclaInitG`, `qclaInitP`, `hadamards` (§6); `qclaSumOut`, `qclaSumIn`,
-`qclaNotB`, `qclaMask` (§7); `cuccaroMAJ`, `cuccaroUMA`, `qclaFanout` (§9); `cxExpMeasure` (§11,
-the first MEASURING column and the first whose context binds the gadget's OWN parameters rather
-than `n`).  Every one is WELDED: the
+**PROVED (14 of 32):** `qclaInitG`, `qclaInitP`, `hadamards` (§6); `qclaSumOut`, `qclaSumIn`,
+`qclaNotB`, `qclaMask` (§7); `cuccaroMAJ`, `cuccaroUMA`, `qclaFanout` (§9); `cxExpMeasure` (§11);
+`relocAdder` (§12); `cPrepConst`, `cPrepMasked` (§13).  Every one is WELDED: the
 subject is `elabAt cxGadgets` of the gadget's own CALL at polymorphic fuel, and the obligation is the
 artifact's own `resource` line read off disk by `qparmspec_def`.
 
+★ THE THREE NEW SHAPES, so the next agent knows what is already walked:
+* §11 `cxExpMeasure` — a MEASURING cell (`measure ⨾ cif (CX ⨾ X)`), and the first context bound to
+  the gadget's own parameters (`numMults`, `wExp`) rather than to `n`.
+* §12 `relocAdder` — the first `⨾` of two gadget CALLS (`Grover.cost_seq`), the first `ite` cell
+  whose two arms are DIFFERENT circuits with the same cost (`Core.Ledger.elab_ite_any`), and the
+  first obligation written in `define`s (`toffRelocAdder(n)`, through `QParamEval.evalF_app_any`).
+* §13 `cPrepConst` / `cPrepMasked` — the first DATA-DEPENDENT columns: the cell's cost is a bit of
+  a compile-time constant, so this is the file's first consumer of
+  `Grover.cost_call_forRange_sum`, and the parsed line is `popCount(cst, n)` — two `define`s deep.
+
 **BLOCKED — and the blockers are NAMED, none of them is effort:**
 
-1. `qclaFanoutInv` — its body is `forRangeDown` over the cell `ite (k ≠ 0) CX skip`.  TWO independent
-   blockers, and only the first is the one people expect: (a) the cell's cost is NOT constant in the
-   index (`0` at `k = 0`, `1` elsewhere), so `Grover.cost_unrollAsc_const` does not apply; (b) the
-   descending unroller is `unrollDown`, for which this tree has NO cost rule at all —
-   `cost_unrollAsc_sum` is ASCENDING.
+1. `qclaFanoutInv` — its body is `forRangeDown` over the cell `ite (k ≠ 0) CX skip`.  ★ The FIRST
+   of its two blockers is now GONE: §13 shows a varying cell is handled by
+   `Grover.cost_call_forRange_sum` and `Core.Ledger.elab_ite_*`.  ⚠ THE SECOND STANDS, and it is the
+   whole blocker: the descending unroller is `FormalRV.QParam.unrollDown`, for which this tree has NO
+   cost rule — `cost_unrollAsc_sum` is ASCENDING and `unrollDown_succ` changes the SEED rather than
+   the tail (`Elab.lean:404`, *"the descending shape has NO seed-independent peel rule"*), so the
+   induction has to generalise the accumulator.  That rule belongs next to `cost_unrollAsc_sum` in
+   `Grover.lean`, NOT here.  ★ Measured meanwhile: at `n = 5` the elaborated call costs
+   `{ cliff := 5 }` at fuel 4 and `{ cliff := 1 }` at fuel 3 — the column is TRUE and unproved.
 2. `qclaCarry` / `qclaCarryInv`, and everything above them — `qclaCompute`, `qclaComputeInv`,
    `qclaOutOfPlace`, `qclaInPlace`, `qclaCtrlInPlace`, the three `Std` placements, `qclaPieceAdd`,
    `qclaRunwayAdd`, `qclaPieceAddC`, `qclaRunwayAddC`.  These need Draper's weight identity
@@ -2128,16 +2141,19 @@ artifact's own `resource` line read off disk by `qparmspec_def`.
    `w(n)`.  ⚠ That identity is not in the tree, and it is not a lane-local fact — it belongs next to
    `popCount`, not in an audit file.  **This single blocker gates 12 of the 22 remaining columns**,
    and §8's measurements are what say those columns are TRUE while unproved.
-3. `relocAdder`, `cPrepMasked`, `cPrepConst`, `mulInPlaceConst`, `cosetPrepFromZero`, `cxExpMeasure`
-   and the PROGRAM column `cainxu2026` — composites over `Σ`-shaped lines (`cliffMulAccConst`,
-   `cliffLaChain`, `czUnlookup`, …).  These need a `SpecCost` rule for a loop whose CELL COST VARIES
-   with the index.  ★ `SpecCost.unrollAscSum` landed in `QParamCompose.lean` WHILE THIS LANE WAS
-   RUNNING and is the right next step, but consuming it is a lane of its own.
+3. `mulInPlaceConst`, `cosetPrepFromZero` and the PROGRAM column `cainxu2026` — composites over
+   `Σ`-shaped lines (`cliffMulAccConst`, `cliffLaChain`, `czUnlookup`, …) whose SUMMAND is itself a
+   `define` call over a constant that CHANGES with the index (`(cst*2^i)%2^b`).  ⚠ These are NOT
+   blocked on the loop rule any more — §13 spends `Grover.cost_call_forRange_sum` and
+   `QParamEval.evalF_sum_nat` on exactly that shape — they are blocked on `relocAdder` being
+   reachable at a MOVING constant, i.e. on `ResourceSumOver` at a per-trip context.
+   `SpecCost.unrollAscSum` (`QParamCompose.lean` §3) is the rule; `Corpus/Rail.lean`'s
+   `resourceSumOver_of_sum_line` is the side condition.  Both exist; consuming them is a lane.
 4. The nine carry-tree internals (`qclaPLevel`/`GLevel`/`CLevel` and the six round families) ship with
    **NO `spec` by design** (`ProgramProof.lean` header) — they have no column to prove and are OUT OF
    SCOPE rather than blocked.  Do not invent specs for them.
 
-⚠ AND ACROSS ALL TEN PROVED COLUMNS, `depth` / `toffdepth` / `width` / `ops` / `qubits` REMAIN
+⚠ AND ACROSS ALL FOURTEEN PROVED COLUMNS, `depth` / `toffdepth` / `width` / `ops` / `qubits` REMAIN
 UNPROVED: `specCostOK` reads them as `True`.  `depth` has a checker (`specLayeringOK`,
 `MeasAdderParsed.ma_R_depth_parsed_holds` is the worked example); the other four have none today. -/
 
@@ -2182,5 +2198,28 @@ UNPROVED: `specCostOK` reads them as `True`.  `depth` has a checker (`specLayeri
 #print axioms cxExpMeasure_R_count_parsed_holds
 #print axioms cxExpMeasure_column_is_satisfiable
 #print axioms cxExpMeasure_unelaborated_call_refuses_to_price
+#print axioms relocAdder_defines
+#print axioms toffRelocAdder_value
+#print axioms cliffRelocAdder_value
+#print axioms relocMajChain_elab_cost
+#print axioms relocUmaChainRev_elab_cost
+#print axioms relocAdder_elab_cost
+#print axioms relocAdder_R_count_parsed
+#print axioms relocAdder_R_count_parsed_holds
+#print axioms relocAdder_column_is_satisfiable
+#print axioms toffRelocAdder_at_empty_defenv_reads_zero
+#print axioms popCount_app_value
+#print axioms cPrepConst_defines
+#print axioms cPrepMasked_defines
+#print axioms cPrepConst_elab_cost
+#print axioms cPrepMasked_elab_cost
+#print axioms cPrepConst_R_count_parsed
+#print axioms cPrepMasked_R_count_parsed
+#print axioms cPrepConst_R_count_parsed_holds
+#print axioms cPrepMasked_R_count_parsed_holds
+#print axioms cPrepConst_column_is_satisfiable
+#print axioms cPrepMasked_column_is_satisfiable
+#print axioms cPrepConst_at_two_peels_reads_five_not_three
+#print axioms cPrepConst_at_four_peels_reads_three
 
 end FormalRV.Audit.CainXu2026.ResourceProof
