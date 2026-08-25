@@ -663,10 +663,28 @@ theorem xorN_unfold_gen (de : DefEnv)
   rw [hlk]
   rfl
 
+/-! ### ★★★★★★ **`_at` vs `_gen` — WHY THE WEAKER HYPOTHESIS EXISTS** (2026-08-25)
+
+⚠⚠ **A `∀ f` ARGUMENT HYPOTHESIS CANNOT BE MET BY A *NESTED* `define`, EVER.**  `xorN_value_gen`
+demanded `∀ f, SExpr.evalF de f c Ye = y` — true of a VARIABLE (a lookup ignores fuel) and of a
+literal, and FALSE of `andN(n, u, v)`, which evaluates to `0` at small fuel because `.app` is the
+one fuel-consuming arm (§3).  So a block whose `ensures` is `xorN(n, t, andN(n, a, b))` — Cain–Xu's
+`qclaInitG` and `qclaMask`, i.e. **every CCX row** — could not use the chain at all.
+
+★ THE PROOF NEVER NEEDED `∀ f`.  It consumes each argument at exactly ONE fuel, `F + k`, and the
+recursive call re-supplies its own hypotheses as VARIABLE lookups (which are `∀ f`).  So the
+`_at` form below is the same proof with the honest hypothesis, and `_gen` is a one-line corollary
+that instantiates it — every existing caller keeps working unchanged.
+
+⇒ **When an `ensures` nests one `define` inside another, use `_at` and count the fuel: the OUTER
+call needs its argument at `F + k`, and the INNER chain delivers at `F' + (k+1)`, so the outer fuel
+is one higher than it looks.**
+-/
 /-- ★★★★★ `xorN` AS A VALUE.  Fuel `F + (k+1)`: entering costs 1 and the recursive call sits at
     the SAME depth as the two `bit` calls, so the bound grows by ONE per level (unlike `vCas`, whose
     nested `cxV` cost 2). -/
-theorem xorN_value_gen (de : DefEnv)
+
+theorem xorN_value_at (de : DefEnv)
     (hlkX : de.find? (fun p => p.1 == "xorN")
       = some ("xorN", { params := ["k","x","y"], body := xorNBody }))
     (hlkB : de.find? (fun p => p.1 == "bit")
@@ -674,17 +692,18 @@ theorem xorN_value_gen (de : DefEnv)
                        body := SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2) }))
     (x y : Nat) :
     ∀ (k F : Nat) (c : Ctx) (Ke Xe Ye : SExpr),
-      (∀ f, SExpr.evalF de f c Ke = (k : ℂ)) →
-      (∀ f, SExpr.evalF de f c Xe = (x : ℂ)) →
-      (∀ f, SExpr.evalF de f c Ye = (y : ℂ)) →
+      SExpr.evalF de (F + k) c Ke = (k : ℂ) →
+      SExpr.evalF de (F + k) c Xe = (x : ℂ) →
+      SExpr.evalF de (F + k) c Ye = (y : ℂ) →
       SExpr.evalF de (F + (k+1)) c (SExpr.app "xorN" [Ke, Xe, Ye])
         = ((xorNN k x y : Nat) : ℂ) := by
   intro k
   induction k with
   | zero =>
       intro F c Ke Xe Ye hK _ _
+      simp only [Nat.add_zero] at hK
       have hf : F + (0+1) = F + 1 := by omega
-      rw [hf, xorN_unfold_gen de hlkX F c Ke Xe Ye, hK F]
+      rw [hf, xorN_unfold_gen de hlkX F c Ke Xe Ye, hK]
       set c' : Ctx := { c with vars := [("k", ((0:Nat):ℂ)),
                                         ("x", SExpr.evalF de F c Xe),
                                         ("y", SExpr.evalF de F c Ye)] ++ c.vars } with hc'
@@ -695,7 +714,7 @@ theorem xorN_value_gen (de : DefEnv)
   | succ K ih =>
       intro F c Ke Xe Ye hK hX hY
       have hf : F + (K+1+1) = (F + (K+1)) + 1 := by omega
-      rw [hf, xorN_unfold_gen de hlkX (F + (K+1)) c Ke Xe Ye, hK (F+(K+1)), hX (F+(K+1)), hY (F+(K+1))]
+      rw [hf, xorN_unfold_gen de hlkX (F + (K+1)) c Ke Xe Ye, hK, hX, hY]
       set c' : Ctx := { c with vars := [("k", ((K+1:Nat):ℂ)), ("x", (x:ℂ)), ("y", (y:ℂ))]
                               ++ c.vars } with hc'
       have hvk : ∀ f, SExpr.evalF de f c' (SExpr.var "k") = ((K+1:Nat):ℂ) :=
@@ -711,7 +730,7 @@ theorem xorN_value_gen (de : DefEnv)
         simpa using h
       have hrec : SExpr.evalF de (F + (K+1)) c'
           (SExpr.app "xorN" [SExpr.sub (.var "k") (.lit 1), .var "x", .var "y"])
-          = ((xorNN K x y : Nat) : ℂ) := ih F c' _ _ _ hpred hvx hvy
+          = ((xorNN K x y : Nat) : ℂ) := ih F c' _ _ _ (hpred _) (hvx _) (hvy _)
       have hbx : SExpr.evalF de (F + (K+1)) c'
           (SExpr.app "bit" [.var "x", SExpr.sub (.var "k") (.lit 1)])
           = ((bitN x K : Nat) : ℂ) := by
@@ -729,6 +748,26 @@ theorem xorN_value_gen (de : DefEnv)
         exact valN_add _ _ _ _ _ (xorNN K x y) ((Nat.xor (bitN x K) (bitN y K)) * 2^K) hrec
           (valN_mul _ _ _ _ _ _ _ (valN_xor _ _ _ _ _ _ _ hbx hby)
             (valN_pow _ _ _ _ _ 2 K (valN_lit _ _ _ _) (hpred _)))
+
+
+/-- ★ the `∀ f` form, kept so every existing caller (`CorpusShor`, `CorpusArithCuccaro`,
+`CorpusArithGidney`, …) is unchanged.  It is `xorN_value_at` with each hypothesis instantiated at
+the one fuel the proof uses. -/
+theorem xorN_value_gen (de : DefEnv)
+    (hlkX : de.find? (fun p => p.1 == "xorN")
+      = some ("xorN", { params := ["k","x","y"], body := xorNBody }))
+    (hlkB : de.find? (fun p => p.1 == "bit")
+      = some ("bit", { params := ["e","k"],
+                       body := SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2) }))
+    (x y : Nat) :
+    ∀ (k F : Nat) (c : Ctx) (Ke Xe Ye : SExpr),
+      (∀ f, SExpr.evalF de f c Ke = (k : ℂ)) →
+      (∀ f, SExpr.evalF de f c Xe = (x : ℂ)) →
+      (∀ f, SExpr.evalF de f c Ye = (y : ℂ)) →
+      SExpr.evalF de (F + (k+1)) c (SExpr.app "xorN" [Ke, Xe, Ye])
+        = ((xorNN k x y : Nat) : ℂ) :=
+  fun k F c Ke Xe Ye hK hX hY =>
+    xorN_value_at de hlkX hlkB x y k F c Ke Xe Ye (hK _) (hX _) (hY _)
 
 /-! ## the BIT characterisation — what a row actually reads -/
 
@@ -824,7 +863,7 @@ theorem andN_unfold_gen (de : DefEnv)
 /-- ★★★★★ `andN` AS A VALUE.  ⚠ Fuel `F + (k+1)` — the same accounting §8a′ pays: entering costs
     one and the recursive call sits at the SAME depth as the two `bit` calls, so the bound grows by
     ONE per level. -/
-theorem andN_value_gen (de : DefEnv)
+theorem andN_value_at (de : DefEnv)
     (hlkA : de.find? (fun p => p.1 == "andN")
       = some ("andN", { params := ["k","x","y"], body := andNBody }))
     (hlkB : de.find? (fun p => p.1 == "bit")
@@ -832,17 +871,18 @@ theorem andN_value_gen (de : DefEnv)
                        body := SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2) }))
     (x y : Nat) :
     ∀ (k F : Nat) (c : Ctx) (Ke Xe Ye : SExpr),
-      (∀ f, SExpr.evalF de f c Ke = (k : ℂ)) →
-      (∀ f, SExpr.evalF de f c Xe = (x : ℂ)) →
-      (∀ f, SExpr.evalF de f c Ye = (y : ℂ)) →
+      SExpr.evalF de (F + k) c Ke = (k : ℂ) →
+      SExpr.evalF de (F + k) c Xe = (x : ℂ) →
+      SExpr.evalF de (F + k) c Ye = (y : ℂ) →
       SExpr.evalF de (F + (k+1)) c (SExpr.app "andN" [Ke, Xe, Ye])
         = ((andNN k x y : Nat) : ℂ) := by
   intro k
   induction k with
   | zero =>
       intro F c Ke Xe Ye hK _ _
+      simp only [Nat.add_zero] at hK
       have hf : F + (0+1) = F + 1 := by omega
-      rw [hf, andN_unfold_gen de hlkA F c Ke Xe Ye, hK F]
+      rw [hf, andN_unfold_gen de hlkA F c Ke Xe Ye, hK]
       set c' : Ctx := { c with vars := [("k", ((0:Nat):ℂ)),
                                         ("x", SExpr.evalF de F c Xe),
                                         ("y", SExpr.evalF de F c Ye)] ++ c.vars } with hc'
@@ -853,8 +893,7 @@ theorem andN_value_gen (de : DefEnv)
   | succ K ih =>
       intro F c Ke Xe Ye hK hX hY
       have hf : F + (K+1+1) = (F + (K+1)) + 1 := by omega
-      rw [hf, andN_unfold_gen de hlkA (F + (K+1)) c Ke Xe Ye, hK (F+(K+1)), hX (F+(K+1)),
-          hY (F+(K+1))]
+      rw [hf, andN_unfold_gen de hlkA (F + (K+1)) c Ke Xe Ye, hK, hX, hY]
       set c' : Ctx := { c with vars := [("k", ((K+1:Nat):ℂ)), ("x", (x:ℂ)), ("y", (y:ℂ))]
                               ++ c.vars } with hc'
       have hvk : ∀ f, SExpr.evalF de f c' (SExpr.var "k") = ((K+1:Nat):ℂ) :=
@@ -870,7 +909,7 @@ theorem andN_value_gen (de : DefEnv)
         simpa using h
       have hrec : SExpr.evalF de (F + (K+1)) c'
           (SExpr.app "andN" [SExpr.sub (.var "k") (.lit 1), .var "x", .var "y"])
-          = ((andNN K x y : Nat) : ℂ) := ih F c' _ _ _ hpred hvx hvy
+          = ((andNN K x y : Nat) : ℂ) := ih F c' _ _ _ (hpred _) (hvx _) (hvy _)
       have hbx : SExpr.evalF de (F + (K+1)) c'
           (SExpr.app "bit" [.var "x", SExpr.sub (.var "k") (.lit 1)])
           = ((bitN x K : Nat) : ℂ) := by
@@ -888,6 +927,24 @@ theorem andN_value_gen (de : DefEnv)
         exact valN_add _ _ _ _ _ (andNN K x y) ((bitN x K * bitN y K) * 2^K) hrec
           (valN_mul _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ hbx hby)
             (valN_pow _ _ _ _ _ 2 K (valN_lit _ _ _ _) (hpred _)))
+
+
+/-- ★ the `∀ f` form of §8a″, for symmetry with `xorN_value_gen`. -/
+theorem andN_value_gen (de : DefEnv)
+    (hlkA : de.find? (fun p => p.1 == "andN")
+      = some ("andN", { params := ["k","x","y"], body := andNBody }))
+    (hlkB : de.find? (fun p => p.1 == "bit")
+      = some ("bit", { params := ["e","k"],
+                       body := SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2) }))
+    (x y : Nat) :
+    ∀ (k F : Nat) (c : Ctx) (Ke Xe Ye : SExpr),
+      (∀ f, SExpr.evalF de f c Ke = (k : ℂ)) →
+      (∀ f, SExpr.evalF de f c Xe = (x : ℂ)) →
+      (∀ f, SExpr.evalF de f c Ye = (y : ℂ)) →
+      SExpr.evalF de (F + (k+1)) c (SExpr.app "andN" [Ke, Xe, Ye])
+        = ((andNN k x y : Nat) : ℂ) :=
+  fun k F c Ke Xe Ye hK hX hY =>
+    andN_value_at de hlkA hlkB x y k F c Ke Xe Ye (hK _) (hX _) (hY _)
 
 theorem andNN_lt (k x y : Nat) : andNN k x y < 2^k := by
   induction k with
