@@ -77,11 +77,28 @@ old shape is kept under its honest existing name `specTripleTooStrong`.
   never applicable: `restWires` returns ascending order, so the wire the top-level `measure` writes
   is the LAST one.
 * BOTH controls — it accepts what full equality refused, and still refuses a real named-wire error.
-* `lkSeg_row_at_d2_of_run` — `unaryQROMSegCoh` at `d = 2` from ONE hypothesis, an equation on `C`.
-  ★ Both sides measured off the parse at one point: the wires the `ensures` does not name and the
+★ Both sides measured off the parse at one point: the wires the `ensures` does not name and the
   record slots the ELABORATED CIRCUIT writes are BOTH `[7,8,9]`.
 
-**What is left:** prove that hypothesis. ⚠ **TEST IT NUMERICALLY FIRST** (§6). Then generalise in `d`.
+⚠⚠⚠ **AND ITS `d = 2` REDUCTION SHIPPED VACUOUS AND WAS DELETED (`6ac4e0cd`) — READ THIS.**
+`lkSeg_row_at_d2_of_run`/`_of_branches` quantified their hypothesis `∀ (jy ju : Nat)` **UNBOUNDED**,
+because the proof opened `specTriple`'s prefix with `intro jy _ ju _ g` and threw the bounds away.
+`specTriple`'s prefix is `∀ y < 2^W . ∀ u < 2 . ∀α`. The `assumes` writes `|u⟩_q[ctlW]` — ONE wire —
+so it only sees `Nat.testBit u 0`, while the `ensures` reads bit 1 of `u`: hence
+`inVec jy 0 g = inVec jy 2 g` exactly while the targets differ by `1.25e-01`. No `C` satisfied it.
+`SegCohD2.lkSeg_run_hypothesis_is_unsatisfiable` proves `∀ C, ¬h`.
+★ **WHEN YOU `intro` A BINDER PREFIX, THE BOUNDS ARE PART OF THE CLAIM.**
+★★ And the anti-vacuity witness I shipped with it covered only ONE CONJUNCT of the hypothesis, not
+that the hypothesis had a MODEL. **An anti-vacuity witness must be about the WHOLE hypothesis** —
+exhibit a concrete object satisfying all of it (the corrected `SegCohD2` supplies the real
+`elabAt … |>.toBaseCom` channel, not a `∀ C`).
+
+**What is left:** `Corpus/Lookup/SegCohD2.lean` states the whole remaining goal as ONE compiling
+`def`, `lkSegResidual`, with `lkSeg_row_at_d2_of_residual` deriving the row from it and
+`lkSegC_is_the_lowering` pinning the channel to the REAL lowering. On the correct binder range the
+equation is TRUE against that lowering: worst residual `1.8e-16` over 40 points, `3.1e-15` over 240
+random-complex-α points, with **eleven controls** (only the band `[7,8,9]` passes). Prove
+`lkSegResidual`, then generalise in `d`.
 ⚠ `lkProgC_pin`: the `.prog` TEXT writes `cb` as `0` but the PARSE carries `ctlW + 1` — the reader
 injects the unit's `q:` width into the record-base argument. **Read `cb` off the pin, never off the
 source line.**
@@ -122,19 +139,33 @@ a per-BASIS-STATE obligation, the shape `modmult_MCP_gate_apply_encode` already 
 The `nparH` half is DISCHARGED (`bandMat_on_bg` + `nparH_call_lowers`); ⚠ `Ex1.hLayer_lowers` does
 NOT apply to a CALL — `elab_call_idM` substitutes arguments as `GExpr.lit`s.
 
-### WHAT IS ACTUALLY LEFT — plumbing, and it is named
-Everything reduces to `OuterRelabel dim C_loop g` for the controlled-modmult loop:
-* **(G2-1)** `Com.control?` has no adequacy theorem. The LEAF is done —
-  `QPE/ControlCompileAdequacy.lean:73 control_compile_adequate` gives
-  `uc_eval (control q u) = pad_u q proj0 + pad_u q proj1 * uc_eval u`. What is missing is the
-  `useq` lift. ★ `OuterRelabel` is the right target because it is CLOSED UNDER `useq`
-  (`outerRelabel_useq`), so the lift is done ONCE, at the leaf.
-  The sketch: with `M = P₀ + P₁·U` and `q ∉ u.support`, `M·|f⟩ = |if f q then g f else f⟩` — the
-  `f q = false` branch dies under `P₁` because `u` cannot move `q`. The `useq` step needs
-  `∀ f, g f q = f q` carried through the induction, or the composition is FALSE.
-  `GroverAncilla.lean:364 freshC_control?` is the same four-arm induction with another conclusion.
-* **(G2-2)** `.embed`'s transport is `pureOf → pureOf`; it needs upgrading to `OuterRelabel`.
-  Claimed to be `conj_outer_product₂` for `conj_outer_product` and nothing else — TEST THAT.
+### WHAT IS ACTUALLY LEFT — plumbing, and its REACH IS NOW PROVED IN TERMS
+Everything reduces to `OuterRelabel dim C_loop g` for the controlled-modmult loop. Two modules
+landed against this (`bd1bd035`, corrected `1f1065ad`) — **neither closes its hole, and each now
+carries a THEOREM saying exactly what it does not reach.** Read those before starting.
+
+* **(G2-1)** `Corpus/Shor/ControlLift.lean`. Gives `Com.control?` a semantics **on the phase-free
+  basis-permutation fragment** carved out by a new vector-level predicate `Relabels`, with
+  `outerRelabel_of_relabels` as the arrow back down to what consumers want.
+  ⚠ The MATRIX `useq` lift `(P₀+P₁A)(P₀+P₁B) = P₀+P₁(AB)` — §13c's named missing step — is still
+  NOT proved. `control_compile_adequate` is used only at leaves.
+  ⚠⚠ **`negI_not_relabels_any` proves the fragment is strictly narrower than `Com.control?`'s
+  DOMAIN**: no `g` satisfies `Relabels (embedU negI) g`, yet `negI_in_domain` shows `control?`
+  accepts that term. A Hadamard body too (`h_in_domain`). For a `Gate` tree the `hrel` slot is free
+  (`relabels_gateCom`); **for any other body shape the obligation got HARDER**, since `Relabels` is
+  strictly stronger than `OuterRelabel`.
+  ★ Do NOT try the obvious signature — `outerRelabel_is_NOT_enough` REFUTES it. A conjugation
+  predicate is phase-blind; a control makes a global phase RELATIVE. Witness `negI = Z;X;Z;X`.
+* **(G2-2)** `Corpus/Shor/EmbedOuterRelabel.lean`. The `pureOf → OuterRelabel` upgrade, ∀-offset,
+  and it is one identifier: `straightLine_collapses` concludes `c_equiv`, which is FUNCTION
+  equality, so `congrFun` fires at any density matrix — the `pureOf` restriction was only ever in
+  the leaf lemma cited afterwards. Nothing traded away (`*_pureOf_recovered`), and the upgrade is
+  STRICT (`outerRelabel_strictly_stronger_than_pureOf`, via the full-dephasing channel).
+  ⚠⚠ **BUT IT DOES NOT REACH `modMulMCP`, AND THAT IS PROVED.**
+  `modMulMCP_shape_is_never_straightLine` : `straightLine (seq A (seq (embed o B) C)) = false` at
+  ALL `A B C o` — which IS modMulMCP's elaboration (`Proof.lean:7733`). So its `hfrag` slot there
+  is a proof of `false = true`. **(G2-2) asked for a fragment CLOSED UNDER `.embed`; that closure
+  is the residual.** `fragment_is_broad_except_for_embed` shows the limit is `.embed` specifically.
 * **(R2)** only then the per-`x` modexp induction, carrying `u_j = a^(x mod 2^(j+1)) mod N < N`.
 
 ⚠ Two other named blockers were REFUTED with compiling Lean: the outer `@shift(m)` transport EXISTS
