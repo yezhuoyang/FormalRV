@@ -21,6 +21,7 @@ Lean `def`; the obligation IS the parse.
 ## What is closed here
 
   `mzDescending`  §2 — the measure-and-release band, AT A STRIDE.
+  `mxDescending`  §4 — the SAME band with an `H` before every measurement (X-basis release).
 
 ## What this file deliberately does NOT claim
 
@@ -58,7 +59,7 @@ open FormalRV.QParamSpec.CorpusRail
 open FormalRV.QParam (elabAt)
 open FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.Grover (ZeroAt)
-open FormalRV.QParamSpec.GroverReadout (ez_recordBandAtWires)
+open FormalRV.QParamSpec.GroverReadout (ez_recordBandAtWires ez_recordBandAtWiresH)
 open Matrix
 
 /-! ## §0 THE BINDING — the `.prog` file, read by the elaborator -/
@@ -68,6 +69,8 @@ qparmspec_defs gDefs from "FormalRV/Audit/Gidney2025/70_Gidney2025.prog"
 
 qparmspec_def gMzDescendingReq from "FormalRV/Audit/Gidney2025/70_Gidney2025.prog"
   for "mzDescending"
+qparmspec_def gMxDescendingReq from "FormalRV/Audit/Gidney2025/70_Gidney2025.prog"
+  for "mxDescending"
 
 /-- ⚠ THE CENSUS, PINNED.  A `.prog` edit that adds or drops a gadget breaks HERE, loudly, rather
 than silently re-pointing every theorem below at a different circuit.  ⚠⚠ And this line is only a
@@ -259,6 +262,148 @@ theorem mzDescending_is_satisfiable (de : DefEnv) (F : Nat) :
           [("W", 2), ("base", 1), ("stride", 3), ("cb", 8)] mzLoop).toBaseCom
           [] 12 [("W", 2), ("base", 1), ("stride", 3), ("cb", 8)] 0 = some C := ⟨_, rfl⟩
   refine ⟨C, hC, mzDescending_correct de F _ 12 2 1 3 8 0 ?_ ?_ ?_ ?_ (by omega)
+    (by intro k hk; omega) (by omega) (by intro a b ha hb; omega) C hC⟩
+  · intro z
+    refine valN_var _ _ _ _ _ ?_; simp [Ctx.withVar, Ctx.lookupVar]
+  · intro z
+    refine valN_add _ _ _ _ _ 1 6 ?_ ?_
+    · refine valN_var _ _ _ _ _ ?_; simp [Ctx.withVar, Ctx.lookupVar]
+    · refine valN_mul _ _ _ _ _ 3 2 ?_ ?_ <;>
+        (refine valN_var _ _ _ _ _ ?_; simp [Ctx.withVar, Ctx.lookupVar])
+  · intro z
+    refine valN_var _ _ _ _ _ ?_; simp [Ctx.withVar, Ctx.lookupVar]
+  · intro j
+    refine valN_toN ?_
+    refine valN_var _ _ _ _ _ ?_; simp [Ctx.withVar, Ctx.lookupVar]
+
+/-! ## §4 ★★★★★★ `mxDescending` — THE X-BASIS RELEASE, AND IT COSTS ONE WRAPPER
+
+The gadget is `mzDescending` with `H(base + stride*k)` in front of each cell.  The `ensures` is the
+same bare writer `|0⟩_band`, and it is still TRUE for the same reason: measure-then-conditionally-X
+drives the measured wire to `|0⟩` whatever basis it was measured in.
+
+★ THE ONLY NEW FACT is that the `H` cannot spoil the argument — it acts on the wire being released,
+never on that wire's RECORD slot.  `GroverAncilla.ez_seq_left` is exactly that statement, and
+`GroverReadout.ez_recordBandAtWiresH` is this cell shape's instantiation of the SAME loop rule
+(`ez_unrollAsc_release`) the `mz` band uses.  No second induction exists.
+
+⚠ NOTE `mxDescending`'s `outcomes` is `none`, unlike `mzDescending`'s.  So for THIS block the row
+below is the whole obligation minus `resource` — there is no uncovered Born column. -/
+
+theorem mx_is_the_parse :
+    (GadgetEnv.find gGadgets "mxDescending").map (·.body)
+      = some (Circ.forRange "k" (.lit 0) (.var "W")
+          (Circ.seq (Circ.H ((GExpr.var "base").add ((GExpr.var "stride").mul (.var "k"))))
+            (Circ.mzInto ((GExpr.var "base").add ((GExpr.var "stride").mul (.var "k")))
+              ((GExpr.var "cb").add (.var "k"))))) := rfl
+
+/-- the parsed body of `mxDescending`, verbatim. -/
+def mxLoop : Circ :=
+  Circ.forRange "k" (.lit 0) (.var "W")
+    (Circ.seq (Circ.H ((GExpr.var "base").add ((GExpr.var "stride").mul (.var "k"))))
+      (Circ.mzInto ((GExpr.var "base").add ((GExpr.var "stride").mul (.var "k")))
+        ((GExpr.var "cb").add (.var "k"))))
+
+theorem mx_binders : gMxDescendingReq.binders
+    = [("x", some ((SExpr.lit 2).pow (SExpr.var "W")))] := rfl
+
+/-- ★★ THE TWO BLOCKS SHARE THEIR BAND **AS A TERM** — this `rfl` is why `mzBand` is reused below
+rather than a second copy being written.  If either `.prog` band ever drifts, this breaks first. -/
+theorem mx_assumes : gMxDescendingReq.assumes
+    = some { ket := .w (.ketE (.var "x") mzBand) } := rfl
+
+theorem mx_ensures : gMxDescendingReq.ensures
+    = some { ket := .w (.ketConst false mzBand) } := rfl
+
+theorem mx_obligation (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim) :
+    specTriple gMxDescendingReq de F c dim C
+      = ∀ j : Nat, j < toN (SExpr.evalF de F c ((SExpr.lit 2).pow (SExpr.var "W"))) →
+          satisfiesWriter de F (c.withVar "x" ((j : Nat) : ℂ)) dim
+            (Writer.ketConst false mzBand)
+            (c_eval C
+              (Ket.toVec de F (c.withVar "x" ((j : Nat) : ℂ)) dim
+                  (.w (.ketE (.var "x") mzBand))
+                * (Ket.toVec de F (c.withVar "x" ((j : Nat) : ℂ)) dim
+                  (.w (.ketE (.var "x") mzBand)))ᴴ)) := rfl
+
+/-- ★★★★★★ **`70_Gidney2025`'s `mxDescending` MEETS ITS SPEC.**  Hypotheses identical to
+`mzDescending_correct`'s — the two blocks have the same `requires` and the same bands. -/
+theorem mxDescending_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim W base stride cb g : Nat)
+    (hB : ∀ z : ℂ, SExpr.evalF de F (c.withVar "x" z) (SExpr.var "base") = (base : ℂ))
+    (hHi : ∀ z : ℂ, SExpr.evalF de F (c.withVar "x" z)
+            ((SExpr.var "base").add ((SExpr.var "stride").mul (SExpr.var "W")))
+              = ((base + stride * W : Nat) : ℂ))
+    (hSt : ∀ z : ℂ, SExpr.evalF de F (c.withVar "x" z) (SExpr.var "stride") = (stride : ℂ))
+    (hX : ∀ j : Nat, toN (SExpr.evalF de F (c.withVar "x" (j : ℂ)) (SExpr.var "x")) = j)
+    (hst : 0 < stride)
+    (hwd : ∀ k : Nat, k < W → base + stride * k < dim)
+    (hcd : cb + W ≤ dim)
+    (hsep : ∀ a b : Nat, a < W → b < W → base + stride * a ≠ cb + b)
+    (C : BaseCom dim)
+    (hC : (elabAt gGadgets [] (g + 5)
+              [("W", W), ("base", base), ("stride", stride), ("cb", cb)] mxLoop).toBaseCom
+            [] dim [("W", W), ("base", base), ("stride", stride), ("cb", cb)] 0 = some C) :
+    specTriple gMxDescendingReq de F c dim C := by
+  rw [mx_obligation]
+  intro j _hj
+  set cx : Ctx := c.withVar "x" ((j : Nat) : ℂ) with hcx
+  set gA : BasisFn := mzEnc base stride W j with hgA
+  have hwires : Band.wires de F cx mzBand = strideWires base stride W := by
+    rw [mzBand,
+      wires_strided_q de F cx _ _ _ base (base + stride * W) stride (hB _) (hHi _) (hSt _) hst,
+      Nat.add_sub_cancel_left, stride_cells W stride hst]
+  have hXc : toN (SExpr.evalF de F cx (SExpr.var "x")) = j := by rw [hcx]; exact hX j
+  have hvec : Ket.toVec de F cx dim (.w (.ketE (.var "x") mzBand)) = f_to_vec dim gA := by
+    rw [toVec_of_isBasis _ _ _ _ _ rfl]
+    congr 1
+    simp only [basisOf, hwires, hgA, hXc, mzEnc]
+  have hzin : ∀ i : Nat, i < W →
+      ZeroAt dim (cb + i) (f_to_vec dim gA * (f_to_vec dim gA)ᴴ) := by
+    intro i hi
+    have hv : BaseUCom.proj (cb + i) dim false * f_to_vec dim gA = f_to_vec dim gA := by
+      rw [proj_false_on_f_to_vec dim (cb + i) (by omega) _,
+        hgA, mzEnc_offBand base stride W j cb i hi hsep]
+      simp
+    show BaseUCom.proj (cb + i) dim false * _ = _
+    rw [← Matrix.mul_assoc, hv]
+  rw [hvec]
+  refine satisfiesWriter_ketConst_of_support de F cx dim mzBand false C _
+    (outer_conjTranspose _) (fun q hq => ?_)
+  rw [hwires] at hq
+  simp only [strideWires, List.mem_map, List.mem_range] at hq
+  obtain ⟨i, hi, hqi⟩ := hq
+  have hq0 : q = 0 + (base + stride * i) := by omega
+  subst hq0
+  exact ez_recordBandAtWiresH (genv := gGadgets) (dim := dim) []
+    [("W", W), ("base", base), ("stride", stride), ("cb", cb)]
+    [("W", W), ("base", base), ("stride", stride), ("cb", cb)] g 0
+    "k" (.var "W") ((GExpr.var "base").add ((GExpr.var "stride").mul (.var "k")))
+    ((GExpr.var "cb").add (.var "k")) (fun k => base + stride * k) cb
+    (fun x => by simp [GExpr.eval])
+    (fun x => by simp [GExpr.eval])
+    (fun _ _ _ _ hne hh =>
+      hne (Nat.eq_of_mul_eq_mul_left hst (Nat.add_left_cancel hh)))
+    (fun a b ha hb => by
+      have ha' : a < W := by simpa [GExpr.eval] using ha
+      have hb' : b < W := by simpa [GExpr.eval] using hb
+      simpa using hsep a b ha' hb')
+    i (by simpa [GExpr.eval] using hi) C hC _ (hzin i hi)
+
+/-- ⚠⚠ ANTI-VACUITY at the same non-degenerate point as `mzDescending_is_satisfiable`; see that
+docstring for why each coordinate is chosen. -/
+theorem mxDescending_is_satisfiable (de : DefEnv) (F : Nat) :
+    ∃ C : BaseCom 12,
+      (elabAt gGadgets [] (0 + 5)
+          [("W", 2), ("base", 1), ("stride", 3), ("cb", 8)] mxLoop).toBaseCom
+          [] 12 [("W", 2), ("base", 1), ("stride", 3), ("cb", 8)] 0 = some C
+      ∧ specTriple gMxDescendingReq de F
+          { vars := [("base", ((1 : Nat) : ℂ)), ("stride", ((3 : Nat) : ℂ)),
+                     ("W", ((2 : Nat) : ℂ))] } 12 C := by
+  obtain ⟨C, hC⟩ : ∃ C : BaseCom 12,
+      (elabAt gGadgets [] (0 + 5)
+          [("W", 2), ("base", 1), ("stride", 3), ("cb", 8)] mxLoop).toBaseCom
+          [] 12 [("W", 2), ("base", 1), ("stride", 3), ("cb", 8)] 0 = some C := ⟨_, rfl⟩
+  refine ⟨C, hC, mxDescending_correct de F _ 12 2 1 3 8 0 ?_ ?_ ?_ ?_ (by omega)
     (by intro k hk; omega) (by omega) (by intro a b ha hb; omega) C hC⟩
   · intro z
     refine valN_var _ _ _ _ _ ?_; simp [Ctx.withVar, Ctx.lookupVar]

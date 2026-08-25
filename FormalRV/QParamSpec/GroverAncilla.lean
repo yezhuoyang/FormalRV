@@ -239,6 +239,24 @@ def EZ (dim q sl : Nat) (aenv : ArrEnv) (envL : VarEnv) (off : Nat) (c : Circ) :
   ∀ C : BaseCom dim, c.toBaseCom aenv dim envL off = some C →
     ∀ ρ : DensityMat dim, ZeroAt dim sl ρ → ZeroAt dim q (c_eval C ρ)
 
+/-- ★★★★★★ **A RELEASE SURVIVES A PREFIX THAT LEAVES THE SLOT ALONE.**
+
+`EZ` is *drives wire `q` to `|0⟩` from any input clean at slot `sl`*.  If a circuit `a` merely
+PRESERVES cleanliness at `sl` (`KZ`), then `a ⨾ b` releases exactly when `b` does — `a` cannot
+spoil the only thing `b` depends on.
+
+★ WHY IT IS NEEDED: `70_Gidney2025.prog`'s `mxDescending` is `mzDescending` with an `H` in front of
+every measurement (an X-basis release).  The `H` acts on the wire being released, NOT on its record
+slot, so it is exactly a `KZ`-at-`sl` prefix and the release argument is untouched. -/
+theorem ez_seq_left {dim q sl : Nat} {aenv : ArrEnv} {envL : VarEnv} {off : Nat} {a b : Circ}
+    (ha : KZ dim sl aenv envL off a) (hb : EZ dim q sl aenv envL off b) :
+    EZ dim q sl aenv envL off (a ⨾ b) := by
+  intro C hC ρ hρ
+  obtain ⟨Ca, Cb, hA, hB, rfl⟩ := lower_seq_inv aenv hC
+  -- ⚠ no `rw [c_eval_useq]`: that lemma is not in scope in this module, and it is `rfl` anyway
+  --   (`Core/DensitySem.lean`), so `exact` closes the goal up to defeq.
+  exact hb Cb hB _ (ha Ca hA ρ hρ)
+
 /-- ★★★★★★ **THE RULE.**  In a loop of `m` cells, if
 
   * cell `i` releases wire `q` given a clean slot `sl`  (`hEst`),
