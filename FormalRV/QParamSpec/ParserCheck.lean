@@ -584,22 +584,36 @@ to `recOriginsX` on 2026-08-19 under *"A CALL IS A RECORD ORIGIN"*; this is the 
 read side, and `Parser.lean` §7b states the two mechanisms and their cost.
 
 ⚠⚠ **THE POINT OF THIS BLOCK IS THAT THE CLAUSE STILL FIRES.**  A detector that stops firing is
-worse than no detector, and mechanism (a) genuinely WEAKENS the membership test (a read is now
-covered by being `basedAt` an opened BAND, because the callee's slot COUNT is not knowable here).
-So each capability below is paired with the refusal that survives it, and the one case the
-weakening really does give up is PINNED as an accept rather than left to be discovered.
+worse than no detector.  Each capability below is paired with the refusal that survives it, and the
+WIDTH is what makes both possible: a call opens `[base, base + width)` where `width` is the callee's
+own `c:` with its record-base parameter set to `0`, so a read is tested against a REGION and not
+merely against a shared `+` spine.
 
   (A) A CALL OPENS A BAND.  (A1) is the feed-forward that used to be impossible; (A2) shows a read
       outside every opened band is still refused; (A3) shows the walk is still in EXECUTION ORDER —
-      the band test did not become order-blind; (A4) is the documented hole, pinned.
+      the band test did not become order-blind; (A4) is a read PAST THE END of a band it shares a
+      base with, which a spine-only test could not refuse and a WIDTH can; (A5)/(A6) are the
+      off-by-one pair INSIDE and just outside a four-slot band; (A7) is a callee based at a
+      DIFFERENT formal; (A8) pins that a doubly-written slot is still `slotWrittenTwice`.
   (B) A CONSUMER.  A gadget whose record band is based at a formal it never writes is handed that
       band by its CALLER.  (B1) is `ventCorrectAt`'s exact shape; (B2)/(B3) are the two ways the
       seed is withheld — no caller (a `program`), and no formal to inherit (a literal base).
   (C) THE DUAL.  A call to a consumer is itself a READ, at the call site, so the obligation moves
-      up one frame instead of being dropped. -/
+      up one frame instead of being dropped.
+
+⚠⚠ **EVERY FIXTURE HERE IS A GADGET, NOT A `program`, AND THAT IS FORCED.**  `verdictOf` runs
+`parseFile` then `checkFile` with NO `resolveRecArgs` (its own docstring says why).  In a PROGRAM
+body `#rec` is SUBSTITUTED — `when c[4]` under `q: 4` parses as `c[4+4]` — while the call ARGUMENT
+stays the surface index it was written as.  A program-shaped fixture therefore compares a PHYSICAL
+read against a SURFACE band base and is refused for a reason that has nothing to do with the clause
+under test.  In a GADGET body `#rec` is STRIPPED, so `cb` means `cb` on both sides. -/
 
 private def wrSrc : String :=
   "gadget wr[q: 3, c: cb+1](cb):\n  measure 0 -> c[cb]\n\n"
+/-- A callee that owns FOUR slots, so its band has an inside and an outside.  ⚠ `c: cb+4` is what
+    `bandWidthOf` reads as the width — the declared top of range with `cb := 0`. -/
+private def wideSrc : String :=
+  "gadget wide[q: 8, c: cb+4](cb):\n  for 0 <= k < 4:\n    measure k -> c[cb+k]\n\n"
 /-- `ventCorrectAt`'s shape, minimised: a band it only ever READS. -/
 private def consSrc : String :=
   "gadget cons[q: tb+3*wd, c: mb+st*wd](mb, st, wd, tb):\n  for 0 <= b < wd:\n    \
@@ -617,29 +631,51 @@ private def prodSrc : String :=
       throw <| IO.userError s!"clause-(1b) control ({why}): expected {verdict}, got {got}"
     IO.println s!"  ✓ {why} → {got}"
 
-  -- ── (A) A CALL OPENS A BAND ────────────────────────────────────────────────────────────────
+  -- ── (A) A CALL OPENS A BAND ──────────────────────────────────────────────
   -- (A1) ★ THE CAPABILITY.  Under the old clause this file was refused: `recWrites (call …) = []`.
   expect "read a slot the CALLEE wrote"
-    (hd ++ wrSrc ++ "program[q: 4, c: 5]:\n  wr(4) @ id()\n  when c[4]:\n    X(1)\n")
+    (hd ++ wrSrc ++ "gadget top[q: 4, c: cb+1](cb):\n  wr(cb) @ id()\n  when c[cb]:\n    X(1)\n")
     "accepted"
   -- (A2) ★★ THE DETECTOR, STILL FIRING.  One token — the slot — moves outside every opened band.
   expect "read a slot NO call and NO measure opened"
-    (hd ++ wrSrc ++ "program[q: 4, c: 10]:\n  wr(4) @ id()\n  when c[9]:\n    X(1)\n")
+    (hd ++ wrSrc ++ "gadget top[q: 4, c: cb+10](cb):\n  wr(cb) @ id()\n  when c[cb+9]:\n    X(1)\n")
     "slotReadBeforeWrite"
-  -- (A3) ★★ EXECUTION ORDER SURVIVED THE WEAKENING.  (A1)'s two statements, swapped.
+  -- (A3) ★★ EXECUTION ORDER SURVIVED THE REPAIR.  (A1)'s two statements, swapped.
   expect "read BEFORE the call that opens the band"
-    (hd ++ wrSrc ++ "program[q: 4, c: 5]:\n  when c[4]:\n    X(1)\n  wr(4) @ id()\n")
+    (hd ++ wrSrc ++ "gadget top[q: 4, c: cb+1](cb):\n  when c[cb]:\n    X(1)\n  wr(cb) @ id()\n")
     "slotReadBeforeWrite"
-  -- (A4) ⚠⚠ THE HOLE, PINNED AS AN ACCEPT SO IT CANNOT BE FORGOTTEN.  At a SYMBOLIC base
-  --      `basedAt` walks the `+` spine and cannot see the offset, so a read 500 slots past a band
-  --      that opens 1 slot is admitted.  Refusing it needs the per-callee symbolic slot COUNT that
-  --      `Err.recOriginsCollide` already records as out of reach — see `Parser.lean` §7b (a).
-  --      ★ Note (A2) proves this is NOT vacuous permissiveness: at a CLOSED base the same test is
-  --      exact, because a `.lit` has no spine to walk.
-  expect "read 500 slots past a 1-slot band at a SYMBOLIC base (KNOWN HOLE)"
+  -- (A4) ★★★★ **A READ PAST THE END OF A BAND IT SHARES A BASE WITH.**  This was a PINNED HOLE
+  --      while membership was a spine test: `basedAt` sees `cb` on both sides and cannot see the
+  --      offset, so `wr(cb)` (ONE slot) followed by `when c[cb+500]` was ADMITTED.  The band now
+  --      carries the callee's WIDTH, so `500 < 1` is decided and FALSE.  ★ This refusal is what
+  --      makes (A1) mean anything: without it "covered" would mean no more than "same base".
+  expect "read 500 slots past a 1-slot band at a SYMBOLIC base"
     (hd ++ wrSrc ++ "gadget far[q: 3, c: cb+600](cb):\n  wr(cb) @ id()\n  when c[cb+500]:\n    \
      X(1)\n")
+    "slotReadBeforeWrite"
+  -- (A5) ★★★ **THE BAND IS A REGION, NOT A POINT** — a read STRICTLY INSIDE a wide callee's band,
+  --      which no point-wise `wr.contains` could admit however it was spelled.  `wide` owns
+  --      `[cb, cb+4)`; the read is at `cb+3`.  This is `gLoop4Step`'s shape, minimised.
+  expect "read INSIDE a 4-slot band the callee opened"
+    (hd ++ wideSrc ++ "gadget top[q: 8, c: cb+4](cb):\n  wide(cb) @ id()\n  when c[cb+3]:\n    \
+     X(1)\n")
     "accepted"
+  -- (A6) ★★ ATTRIBUTABLE: the SAME caller, one slot further out — `cb+4` is the first slot PAST
+  --      the band's end.  Off-by-one is exactly what a width buys and a spine does not.
+  expect "the same read ONE slot past that band"
+    (hd ++ wideSrc ++ "gadget top[q: 8, c: cb+5](cb):\n  wide(cb) @ id()\n  when c[cb+4]:\n    \
+     X(1)\n")
+    "slotReadBeforeWrite"
+  -- (A7) ★★★ **A CALLEE'S BASE AT A DIFFERENT VARIABLE.**  `wr(db)` opens `[db, db+1)` and the
+  --      read is at `cb` — a different formal, so no band shares its spine at all.
+  expect "read at `cb` while the callee's band is based at `db`"
+    (hd ++ wrSrc ++ "gadget two[q: 4, c: cb+db+2](cb, db):\n  wr(db) @ id()\n  when c[cb]:\n    \
+     X(1)\n")
+    "slotReadBeforeWrite"
+  -- (A8) ★★ A SLOT WRITTEN TWICE still belongs to `slotWrittenTwice`, not to any band clause.
+  expect "the same slot measured twice in one unit"
+    (hd ++ "gadget dup[q: 4, c: cb+2](cb):\n  measure 0 -> c[cb]\n  measure 1 -> c[cb]\n")
+    "slotWrittenTwice"
 
   -- ── (B) THE CONSUMER ───────────────────────────────────────────────────────────────────────
   -- (B1) ★ THE CAPABILITY.  `ventCorrectAt`'s shape: reads `c[mb + st*b]`, writes nothing, ever.
@@ -658,15 +694,17 @@ private def prodSrc : String :=
   -- ⚠ WITHOUT THIS ARM, (B) WOULD BE A TRANSFER TO NOBODY.  The consumer's reads become the
   --   caller's obligation, so the caller must have opened the band it hands over.
   expect "caller hands a consumer a band it never opened"
-    (hd ++ consSrc ++ "gadget use[q: 3, c: cb+9](cb):\n  cons(cb, 1, 3, 0) @ id()\n")
+    (hd ++ consSrc ++ "gadget use[q: 9, c: cb+9](cb):\n  cons(cb, 1, 3, 0) @ id()\n")
     "slotReadBeforeWrite"
   -- (C2) ★ ATTRIBUTABLE: the identical caller, over a callee that differs by ONE line — its own
   --      `measure`.  That makes it a PRODUCER, not a consumer, so the call reads nothing.
+  --      ⚠ `q: 9` on BOTH callers, not `q: 3`: `prod` touches `tb + 3*b` for `b < 3`, so a `q: 3`
+  --      caller is refused by the WIRE clause and (C2) would pass for the wrong reason.
   expect "the identical caller, over a callee that writes its own band"
-    (hd ++ prodSrc ++ "gadget use[q: 3, c: cb+9](cb):\n  prod(cb, 1, 3, 0) @ id()\n")
+    (hd ++ prodSrc ++ "gadget use[q: 9, c: cb+9](cb):\n  prod(cb, 1, 3, 0) @ id()\n")
     "accepted"
 
-  IO.println "═══ clause (1b) across calls: 5 refusals + 4 accepts (1 a pinned hole) ═══"
+  IO.println "═══ clause (1b) across calls: 9 refusals + 4 accepts ═══"
 
 /-! ## §12. ★★★★ THE DESCENDING-LOOP ARM — HOLE (b), AND WHAT IT IS AND IS NOT
 

@@ -2376,7 +2376,13 @@ def bandOf (bt : BandTbl) (nm : String) : Option (Nat × List String × GExpr) :
     READ of the callee's whole band at the call site, checked against the CALLER's write bands.
     Dropping that half would let any dead read be laundered through a one-line wrapper. -/
 def isConsumerBody (bt : BandTbl) (d : GadgetDecl) : Bool :=
-  (recWrites d.body).isEmpty && !(recReads d.body).isEmpty
+  -- ★★ **"BASED AT A FORMAL" IS A CONJUNCT, NOT A DESCRIPTION.**  A caller can only thread a band
+  --    into a unit that has a record-base PARAMETER to receive it, and `bandOf` isSome is exactly
+  --    that (`recBaseTable` resolves the parameter INDEX or nothing).  Without this, a gadget
+  --    reading a LITERAL `c[0]` — nothing to inherit, no caller could ever supply it — would be
+  --    exempted as a consumer, which is `ParserCheck` §11b (B3) and a straight vacuity.
+  (bandOf bt d.name).isSome
+    && (recWrites d.body).isEmpty && !(recReads d.body).isEmpty
     && (callArgSites d.body).all (fun q => (bandOf bt (if isRev q.1 then dropRev q.1 else q.1)).isNone)
 
 /-- The names of the file's CONSUMER gadgets.  ⚠ Computed against the FULL band table: a consumer
@@ -2511,8 +2517,20 @@ def coverOf (bs : List (String × GExpr)) (bd : RecBand) (r : GExpr) : Cover :=
   match offsetOver bd.base core with
   | none   => .no
   | some d =>
-      if !(dischargeSlotR bs d bd.width) then .unknown
-      else match ys with
+      -- ★★ A CLOSED OFFSET AGAINST A CLOSED WIDTH IS **DECIDED**, in BOTH directions.  This is
+      --    what keeps the repair from being a weakening: `wr(cb)` opens one slot and `c[cb+500]`
+      --    is 500 past its end, so the band REFUTES the read rather than merely failing to
+      --    support it.  A `basedAt`-style spine test could only say "same base" and had to admit
+      --    it — that was a documented hole (`ParserCheck` §11b (A4)) and it is closed here.
+      let inRange : Cover :=
+        if closedE d && closedE bd.width then
+          (if d.eval [] [] < bd.width.eval [] [] then .yes else .no)
+        else if (dischargeWire (expandMinBinders bs) d bd.width).isSome then .yes
+        else .unknown
+      match inRange with
+      | .no      => .no
+      | .unknown => .unknown
+      | .yes     => match ys with
         | []  => .yes
         | [y] => if dischargeSlotR bs y (normE (.add d (.lit 1))) then .yes else .unknown
         | _   => .unknown
@@ -2782,7 +2800,14 @@ def checkFile (f : ProgFile) : Except Err CheckReport := do
     let regions := recBandsHere bandTbl consumers body
     for (a, b) in regions.zip (regions.drop 1) do
       let want := normE (.add a.base a.width)
-      if normE b.base != want then
+      -- ⚠ AN EXACT COLLISION IS NOT AN ORDERING FAULT, AND (1d-ii) OWNS IT.  `rel(4); rel(4)`
+      --   now has two REGIONS at the same base, which this clause would report as
+      --   `slotOutOfOrder` — a true but WRONGLY-ATTRIBUTED refusal, and `ParserCheck` §11's
+      --   control demands `recOriginsCollide`.  Skipping identical bases here leaves the
+      --   diagnosis to the clause that names it.  ★ Nothing escapes: a duplicated `measure` is
+      --   `slotWrittenTwice` (above) and a duplicated CALL is `recOriginsCollide` (below).
+      if normE b.base == a.base then pure ()
+      else if normE b.base != want then
         -- ⚠ REFUSE ONLY WHAT IS DECIDED.  Both endpoints closed ⟹ arithmetic, and every refusal
         --   the point-wise rule used to make is one of these (a literal `measure` chain has
         --   `width = 1` throughout).  A symbolic straddle is left alone rather than refused,
