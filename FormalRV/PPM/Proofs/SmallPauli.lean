@@ -1,5 +1,5 @@
 /-
-  FormalRV.QParamSpecPPM.SmallPauli
+  FormalRV.PPM.Proofs.SmallPauli
   ─────────────────────────────────
   **THE SMALLEST COMPLETE TEST OF THE PROOF PATH — WITH ITS NEGATIVE CONTROLS.**
 
@@ -34,23 +34,28 @@
   Each carries the SAME spec block as the good artifact, so each CLAIMS to implement `X` on wire 0.
   §4 shows `decide` refutes both.  A gate that cannot fail is not a gate.
 -/
-import FormalRV.QParamSpecPPM.ExactLowering
+import FormalRV.PPM.Proofs.ExactLowering
 import FormalRV.QParamSpecPPM.DJTransport
 -- ★ THE `.prog` TRIPLE, PROVED — so §7's assembly assumes nothing.
-import FormalRV.QParamSpec.Corpus.Small.Proof
+import FormalRV.PPM.Proofs.SmallProgSpecs
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 set_option maxRecDepth 100000
 
-namespace FormalRV.QParamSpecPPM.SmallPauli
+namespace FormalRV.PPM.Proofs.SmallPauli
 
+-- ⚠ AFTER THE MOVE UNDER `PPM/`, `Obligation.…` / `CompilerCorrect.…` no longer resolve
+--   relatively — this file used to sit in `FormalRV.QParamSpecPPM.*`.
+open FormalRV.QParamSpecPPM
+-- ★ for `valN_pow` / `valN_lit` / `valN_toN` — the binder bound `2^n` must be EVALUATED.
+open FormalRV.QParamSpec.CorpusRail
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Descent.CoherentPPM
 open FormalRV.QParamPPM
 open FormalRV.QParamPPM.ToCirc
 open FormalRV.Framework
-open FormalRV.QParamSpecPPM.ExactLowering
+open FormalRV.PPM.Proofs.ExactLowering
 open FormalRV.QParamSpecPPM.DJTransport (compilePPM railNorm)
 
 /-! ## §1 THE BINDINGS — every one a parse of a file on disk -/
@@ -421,21 +426,58 @@ theorem loop_src_lowers {dim : Nat} (aenv : ArrEnv) (env : VarEnv) :
     (fun k => by simp [Circ.toBaseCom, GExpr.eval])
   simpa using h
 
-/-! ### ⚠ `loop_qppm_spec_holds` IS **NOT** LANDED — two goals short, and named so it is not
-mistaken for done.
+open FormalRV.QParamSpec.Corpus.Small in
+open FormalRV.QParamSpec.QParamSpec in
+/-- ★★★★★★ **`92_PauliLoop.qppm` SATISFIES THE SPEC IT SHIPS WITH — AT EVERY `n`.**
 
-Everything it needs is above and proved: `loop_inline_id` (the program is call-free),
-`loop_src_lowers` (the `.prog` circuit lowers to the `Com`-fold `loop_correct` is stated over),
-`loop_requires_pin`, and `Obligation.ctxOfEnv_lookupVar` (the weld).  What is left is arithmetic
-plumbing at the welded point:
+★★ THE FIRST *PARAMETRIC* `.qppm` CLOSED.  Under the old `ppmSpecSat` this was UNPROVABLE: the
+loop's trip count came from `env`, the band's width from a free `e`, and nothing made them the same
+number.  `Obligation.ctxOfEnv_lookupVar` is what closes it. -/
+theorem loop_qppm_spec_holds (de : DefEnv) (F : Nat) (genv : PPMGadgetEnv) (ifuel : Nat)
+    (aenv : ArrEnv) :
+    Obligation.ppmSpecSat loopReq de F genv ifuel aenv (.lit 0) (.lit 0) (.lit 0)
+      loopQppm.prog := by
+  refine CompilerCorrect.ppmSpecSat_of_resourceLocal (src := loopProgC) (fun _ => id)
+    (fun dim env => ?_) (fun dim c w => CompilerCorrect.resourceLocal_id _) (fun post hE => ?_)
+    (fun dim env hpre Cs hs => ?_)
+  · obtain ⟨Cp, Cs, hp, hsrc, hEq⟩ := loop_channels_agree (dim := dim) aenv env 0
+    refine ⟨Cp, Cs, ?_, hsrc, hEq⟩
+    show (toCircFreshInlined genv ifuel (.lit 0) (.lit 0) (.lit 0) loopQppm.prog).bind _ = _
+    rw [toCircFreshInlined, loop_inline_id, loop_shapes.2]
+    exact hp
+  · rw [loop_ensures] at hE
+    cases hE
+    rfl
+  · -- ★ THE WELD IN USE: the band's `n` and the loop's `n` are the SAME lookup.
+    have hlk : (Obligation.ctxOfEnv dim env).lookupVar "n"
+        = (((GExpr.var "n").eval env aenv : ℕ) : ℂ) :=
+      Obligation.ctxOfEnv_lookupVar dim env aenv "n" (by decide)
+    have hdim : (GExpr.var "n").eval env aenv ≤ dim := by
+      -- ⚠ THE BINDER'S BOUND IS `2^n`, A ℂ-VALUED POWER.  `simp` will not show it POSITIVE, so
+      --   the witness `v = 0` needs the bound EVALUATED first — same `pow` obstacle rung 4's
+      --   satisfiability hit.
+      have hb : SExpr.evalF de F (Obligation.ctxOfEnv dim env)
+          ((SExpr.lit 2).pow (SExpr.var "n"))
+          = ((2 ^ ((GExpr.var "n").eval env aenv) : ℕ) : ℂ) :=
+        valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hlk)
+      have hpos : 0 < toN (SExpr.evalF de F (Obligation.ctxOfEnv dim env)
+          ((SExpr.lit 2).pow (SExpr.var "n"))) := by
+        rw [valN_toN hb]; exact Nat.two_pow_pos _
+      have h1 : SProp'.holds de F
+          ((Obligation.ctxOfEnv dim env).withVar "v" ((0 : ℕ) : ℂ))
+          loopReq.requires := hpre 0 hpos
+      rw [loop_requires_pin] at h1
+      obtain ⟨_, hnd⟩ := h1
+      simp only [SProp'.holds, SExpr.evalF, CmpOp.rel,
+                 withVar_lookupVar_ne _ _ _ _ (by decide : ¬ ("v" = "n")),
+                 withVar_lookupVar_ne _ _ _ _ (by decide : ¬ ("v" = "dim")),
+                 hlk, ctxOfEnv_lookupVar_dim] at hnd
+      simpa [toI_natCast] using hnd
+    have hCs : Cs = (List.range ((GExpr.var "n").eval env aenv)).foldl
+        (fun acc k => Com.useq acc (Com.embedU (BaseUCom.X k))) Com.cskip := by
+      rw [loop_src_lowers aenv env] at hs
+      exact (Option.some.inj hs).symm
+    rw [hCs]
+    exact loop_correct de F _ dim _ hlk hdim
 
-1. `hdim` — turning `SProp'.holds … (n ≤ dim)` at `(ctxOfEnv dim env).withVar "v" 0` into
-   `(GExpr.var "n").eval env aenv ≤ dim`.  The lookup has to travel past the `withVar` and the
-   `"dim"` head, which `ctxOfEnv_lookupVar` does for the ctx but not yet under a `withVar`.
-2. matching the `Option.some.inj` of `loop_src_lowers` against `loop_correct`'s fold.
-
-⚠ RECORDED RATHER THAN LEFT AS A FAILING PROOF: a `sorry` here would make `ppmSpecSat` look
-discharged for a parametric file, which is exactly the claim this session spent its time making
-honest. -/
-
-end FormalRV.QParamSpecPPM.SmallPauli
+end FormalRV.PPM.Proofs.SmallPauli

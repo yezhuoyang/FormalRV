@@ -1,6 +1,6 @@
 /-
   scripts/ProbeSmallShapes.lean — print the two `Circ` terms for a small unit, so the shape pins in
-  `QParamSpecPPM/SmallPauli.lean` are TRANSCRIBED rather than guessed.
+  `PPM/Proofs/SmallPauli.lean` are TRANSCRIBED rather than guessed.
 
       LEAN_NUM_THREADS=4 lake env lean --run scripts/ProbeSmallShapes.lean 92_PauliLoop
 -/

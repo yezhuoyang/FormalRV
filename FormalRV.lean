@@ -1789,7 +1789,7 @@ import FormalRV.QParamPPM.QuarterRotGeneralAxis
 -- ⚠ `CompilerCorrect` §6 records that `eq_seq` covers `useq` ONLY and that "`forRange` and `cond`
 --   are not corollaries of it"; `ExactLowering.foldl_useq_CEq` is that missing loop induction,
 --   performed over `toBaseCom`'s actual `List.foldl` rather than assumed.
-import FormalRV.QParamSpecPPM.ExactLowering
+import FormalRV.PPM.Proofs.ExactLowering
 -- ★★★★ THE FIRST UNIT WHOSE `hLower` IS DISCHARGED rather than assumed: the compiled `qclaNotB`
 --   and the source `qclaNotB` are proved to have the SAME CHANNEL, both sides being parses of
 --   files on disk.  ⚠ It is a PURE-FRAME unit (`J = id`); a unit that MEASURES still needs the
@@ -1800,12 +1800,12 @@ import FormalRV.Audit.CainXu2026.QclaNotBExact
 --   `PPM/Examples` unit is (they all compile to measurement gadgets).  ⚠ It ships with TWO
 --   deliberately WRONG artifacts — wrong Pauli, wrong wire — that parse and carry the same spec,
 --   and `decide` refutes both.  A gate that cannot fail is not a gate.
-import FormalRV.QParamSpecPPM.SmallPauli
+import FormalRV.PPM.Proofs.SmallPauli
 -- ★★★★★ AND THE `.prog` SIDE OF THE SMALL LADDER, **PROVED** — `pauli_correct`.  The meta theorem
 --   is entitled to ASSUME the source triple; for a one-`X` program it need not, so `90_Pauli`'s
 --   chain rests on nothing assumed.  ⚠ The proof is `Corpus/Primer/Proof.lean`'s `probe_correct`
 --   arm for arm — a second idiom for the same obligation would be duplication.
-import FormalRV.QParamSpec.Corpus.Small.Proof
+import FormalRV.PPM.Proofs.SmallProgSpecs
 
 -- ★ 2026-08-24 — **THE TWO PAPER ARTIFACTS, BOUND.**  `Targets` covers the SIMPLE exercises;
 -- `60_GE2021.qppm` (1764 lines, 35 gadgets) and `70_Gidney2025.qppm` (2351 lines, 50 gadgets)

@@ -1,5 +1,5 @@
 /-
-  FormalRV.QParamSpec.Corpus.Small.Proof
+  FormalRV.PPM.Proofs.SmallProgSpecs
   ──────────────────────────────────────
   **`90_Pauli`'s `.prog` SPEC, PROVED — the `hSrc` the meta theorem assumes.**
 

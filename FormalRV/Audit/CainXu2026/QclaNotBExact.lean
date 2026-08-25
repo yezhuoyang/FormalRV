@@ -38,7 +38,7 @@
 -/
 import FormalRV.Audit.CainXu2026.ProgramProof
 import FormalRV.Audit.CainXu2026.PPMTransport
-import FormalRV.QParamSpecPPM.ExactLowering
+import FormalRV.PPM.Proofs.ExactLowering
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -51,7 +51,7 @@ open FormalRV.Descent.CoherentPPM
 open FormalRV.QParamPPM
 open FormalRV.QParamPPM.ToCirc
 open FormalRV.Framework
-open FormalRV.QParamSpecPPM.ExactLowering
+open FormalRV.PPM.Proofs.ExactLowering
 
 /-! ## §1 THE TWO BODIES, LIFTED OUT OF THE TWO PARSES -/
 

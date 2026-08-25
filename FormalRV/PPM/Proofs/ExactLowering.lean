@@ -1,5 +1,5 @@
 /-
-  FormalRV.QParamSpecPPM.ExactLowering
+  FormalRV.PPM.Proofs.ExactLowering
   ────────────────────────────────────
   **THE `hLower` MACHINERY — CHANNEL AGREEMENT, AND IT COMPOSES.**
 
@@ -40,8 +40,12 @@ import FormalRV.QParamSpecPPM.CompilerCorrect
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.QParamSpecPPM.ExactLowering
+namespace FormalRV.PPM.Proofs.ExactLowering
 
+open FormalRV.QParamSpec.QParamSpec
+-- ⚠ AFTER THE MOVE UNDER `PPM/`, `Obligation.…` no longer resolves relatively: this file used to
+--   sit in `FormalRV.QParamSpecPPM.*`.  Opened rather than fully qualified at every use.
+open FormalRV.QParamSpecPPM
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.Shor.Program.GateLang
@@ -235,7 +239,7 @@ theorem cEq_forRange_frameX {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Na
 corollary
 
 ★ With these, a Pauli-only program of ANY shape is discharged by structural recursion on its own
-syntax: leaf, `skip`, `seq`, `ite`, `forRange`.  `QParamSpecPPM/SmallPauli.lean`'s four rungs are
+syntax: leaf, `skip`, `seq`, `ite`, `forRange`.  `PPM/Proofs/SmallPauli.lean`'s four rungs are
 each one line. -/
 
 /-- The leaf, as a `CircAgree`. -/
@@ -291,6 +295,21 @@ theorem toBaseCom_forRange_cells {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off
   | nil => intro A; rfl
   | cons k ks ih => intro A; simpa [hc k] using ih (Com.useq A (cell k))
 
+/-! ## §4f ★★ READING A `requires` AT THE WELDED POINT
+
+Two one-liners every parametric row needs, because `SpecBlock.pre` wraps `requires` in
+`underBinders` — so a parameter lookup inside a `requires` always happens one `withVar` deep. -/
+
+/-- ★ The width is the HEAD of `ctxOfEnv`, so it reads back directly. -/
+theorem ctxOfEnv_lookupVar_dim (dim : Nat) (env : VarEnv) :
+    (Obligation.ctxOfEnv dim env).lookupVar "dim" = ((dim : ℕ) : ℂ) := rfl
+
+/-- ★ A spec BINDER does not shadow a program PARAMETER — this steps the lookup past it. -/
+theorem withVar_lookupVar_ne (c : Ctx) (v s : String) (x : ℂ) (h : ¬ (v = s)) :
+    (c.withVar v x).lookupVar s = c.lookupVar s := by
+  simp [Ctx.withVar, Ctx.lookupVar, List.find?_cons,
+        show (v == s) = false by simpa using h]
+
 /-! ## §5 ⚠ WHAT THIS FILE DOES **NOT** DO
 
 It gives the structural arms — unit, sequence, loop — at `ε = 0`.  It does NOT discharge any leaf:
@@ -301,4 +320,4 @@ wires, which does not exist yet (`QuarterRotChannel` is concrete only at 4×4, `
 ⇒ so what §4 unlocks today is the PURE-FRAME fragment, where each cell is a Pauli and the leaf
 obligation is §2 plus `Nat.zero_add`. -/
 
-end FormalRV.QParamSpecPPM.ExactLowering
+end FormalRV.PPM.Proofs.ExactLowering
