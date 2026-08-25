@@ -222,6 +222,10 @@ import FormalRV.Arithmetic.Corpus.CorpusArithGidney
 -- lowered.  Both legacy families have the UNIFORM ascending recursion, so each bridge to
 -- `CorpusRail` §12b′'s `ascGate` is an induction whose step is `rfl`.
 import FormalRV.Arithmetic.Corpus.CorpusArithModularAdder
+-- ★ ADDED 2026-08-24.  THE RESOURCE COLUMN.  ⚠ WITHOUT THIS IMPORT THE FILE IS OUTSIDE THE
+-- BUILD GRAPH: `lake build` never reaches a module nothing imports, so every `specCostOK` in it
+-- would go green only when someone named it explicitly, and would rot on the first `.prog` edit.
+import FormalRV.Arithmetic.Corpus.CorpusArithResource
 import FormalRV.Arithmetic.Corpus.CorpusArithModMult
 import FormalRV.QParamSpec.Corpus.Grover.Proof
 import FormalRV.QParamSpec.MeasAdderGadgets
