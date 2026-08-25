@@ -615,6 +615,24 @@ the .qec emitter's habit of defaulting an empty product to `Q[0][0]` is a fabric
 chooses between two MERGE targets, and a one-factor product is not a merge (canMerge, \
 ResourceKernel.lean:263).  There is no conditional single-patch readout in QECStmt."
   | _ =>
+      -- ⚠⚠ **A `Y` FACTOR IS REFUSED, BECAUSE A PLAIN MERGE CANNOT MEASURE ONE.**
+      --   `Y = iXZ`, so a `Y_j` needs SIMULTANEOUS access to patch j's logical X and logical Z
+      --   representatives.  The literature gives two routes and this module implements NEITHER:
+      --     · a TWIST where the X- and Z-seam sections meet (Litinski–von Oppen; Chamberland–
+      --       Campbell) — a weight-5 stabilizer and a twist-aware schedule and decoder;
+      --     · the TWIST-FREE reduction — two lattice-surgery intervals against a |0> ancilla
+      --       (and a reusable |Y> ancilla when the Y-count is odd), with a known phase correction.
+      --   Emitting ONE `mergeOp` over a target containing `Y` would produce a seam whose check
+      --   product is NOT the requested operator, and nothing downstream would say so.
+      --   ★ MEASURED: the corpus contains ZERO Y factors today, so this refuses nothing that
+      --     currently compiles — it closes the hole before something walks into it.
+      --   ★ The repo already has the route: `QEC/Gidney21/YByEdgeTracking.lean` lowers a single
+      --     logical Y with no twist and no |Y> by tracking a Clifford, and
+      --     `QEC/LatticeSurgery/{MixedMergeCSS,FaithfulMixedMerge}.lean` handle the mixed-axis
+      --     case this arm DOES accept.  Connecting them is the work; guessing is not.
+      if P.any (fun f => f.kind matches PKind.y) then
+        .error "PPMSymN.measP with a `Y` factor.  A plain merge measures the product of its seam checks, and a Y needs both the X and Z logical representatives of the same patch — which requires a TWIST (weight-5 stabilizer, twist-aware decoder) or the TWIST-FREE two-interval reduction. Neither is implemented here.  See QEC/Gidney21/YByEdgeTracking.lean for the intended route."
+      else do
       let t ← P.mapM (ofFactor C)
       let dr : Drops :=
         { Drops.zero with
