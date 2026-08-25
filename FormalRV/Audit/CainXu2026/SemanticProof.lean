@@ -3423,4 +3423,94 @@ theorem relocMajChain_lower (dim n accBase addBase F : Nat) (env venv : List (St
     simp only [Nat.zero_add]
     rfl
 
+/-- ★ the UMA half.  ⚠ Its predicate is `n - 1 - k = 0`, not `k = 0` — the `.prog` fires the
+BOUNDARY cell on the LAST trip, because the reversed chain's index is `n-1-k`. -/
+theorem relocUmaChainRev_lower (dim n accBase addBase F : Nat) (env venv : List (String × Nat)) :
+    (elabAt cxGadgets [] (F+7) env
+        (Circ.call "relocUmaChainRev" [GExpr.lit n, GExpr.lit accBase, GExpr.lit addBase]
+          MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (gateCom dim (ascGate (relocUmaGt n accBase addBase) n)) := by
+  show (FormalRV.QParam.unrollAsc
+          (fun k => elabAt cxGadgets [] (F+5) (("k", 0 + k) :: env)
+            (Circ.ite (GPred.isZero
+                (GExpr.sub (GExpr.sub (GExpr.lit n) (GExpr.lit 1)) (GExpr.var "k")))
+              (Circ.call "cuccaroUMA"
+                [GExpr.add (GExpr.lit addBase) (GExpr.lit n), GExpr.lit accBase,
+                 GExpr.lit addBase] MapExpr.idM)
+              (Circ.call "cuccaroUMA"
+                [GExpr.sub (GExpr.sub (GExpr.add (GExpr.lit addBase) (GExpr.lit n)) (GExpr.lit 2))
+                   (GExpr.var "k"),
+                 GExpr.sub (GExpr.sub (GExpr.add (GExpr.lit accBase) (GExpr.lit n)) (GExpr.lit 1))
+                   (GExpr.var "k"),
+                 GExpr.sub (GExpr.sub (GExpr.add (GExpr.lit addBase) (GExpr.lit n)) (GExpr.lit 1))
+                   (GExpr.var "k")] MapExpr.idM)))
+          (n - 0)).toBaseCom [] dim venv 0 = _
+  rw [Nat.sub_zero]
+  refine toBaseCom_unrollAsc_gate [] venv 0 _ (relocUmaGt n accBase addBase) ?_ n
+  intro k
+  unfold relocUmaGt
+  by_cases hk : n - 1 - k = 0
+  · rw [if_pos hk]
+    have hp : (GPred.isZero
+        (GExpr.sub (GExpr.sub (GExpr.lit n) (GExpr.lit 1)) (GExpr.var "k"))).eval
+        (("k", 0 + k) :: env) [] = true := by
+      simp [GPred.eval, GExpr.eval, hk]
+    rw [FormalRV.QParam.elab_ite, hp, if_pos rfl]
+    have h : (elabAt cxGadgets [] (F+4) (("k", 0 + k) :: env)
+        (Circ.call "cuccaroUMA"
+          [GExpr.add (GExpr.lit addBase) (GExpr.lit n), GExpr.lit accBase, GExpr.lit addBase]
+          MapExpr.idM)).toBaseCom [] dim venv 0
+        = some (Com.useq
+            (Com.embedU (BaseUCom.CCX (0 + (addBase + n)) (0 + accBase) (0 + addBase)))
+            (Com.useq (Com.embedU (BaseUCom.CNOT (0 + addBase) (0 + (addBase + n))))
+              (Com.embedU (BaseUCom.CNOT (0 + (addBase + n)) (0 + accBase))))) := rfl
+    rw [h]
+    simp only [Nat.zero_add]
+    rfl
+  · rw [if_neg hk]
+    have hp : (GPred.isZero
+        (GExpr.sub (GExpr.sub (GExpr.lit n) (GExpr.lit 1)) (GExpr.var "k"))).eval
+        (("k", 0 + k) :: env) [] = false := by
+      simp [GPred.eval, GExpr.eval, hk]
+    rw [FormalRV.QParam.elab_ite, hp, if_neg (by decide)]
+    have h : (elabAt cxGadgets [] (F+4) (("k", 0 + k) :: env)
+        (Circ.call "cuccaroUMA"
+          [GExpr.sub (GExpr.sub (GExpr.add (GExpr.lit addBase) (GExpr.lit n)) (GExpr.lit 2))
+             (GExpr.var "k"),
+           GExpr.sub (GExpr.sub (GExpr.add (GExpr.lit accBase) (GExpr.lit n)) (GExpr.lit 1))
+             (GExpr.var "k"),
+           GExpr.sub (GExpr.sub (GExpr.add (GExpr.lit addBase) (GExpr.lit n)) (GExpr.lit 1))
+             (GExpr.var "k")] MapExpr.idM)).toBaseCom [] dim venv 0
+        = some (Com.useq
+            (Com.embedU (BaseUCom.CCX (0 + (addBase + n - 2 - (0 + k)))
+              (0 + (accBase + n - 1 - (0 + k))) (0 + (addBase + n - 1 - (0 + k)))))
+            (Com.useq
+              (Com.embedU (BaseUCom.CNOT (0 + (addBase + n - 1 - (0 + k)))
+                (0 + (addBase + n - 2 - (0 + k)))))
+              (Com.embedU (BaseUCom.CNOT (0 + (addBase + n - 2 - (0 + k)))
+                (0 + (accBase + n - 1 - (0 + k))))))) := rfl
+    rw [h]
+    simp only [Nat.zero_add]
+    rfl
+
+/-- ★★★★★★ **THE WHOLE `relocAdder`, LOWERED** — obligation 1 of `TRANSPLANT.md`, both halves.
+`gateCom` distributes over `seq` definitionally, so the two folds compose into ONE `Gate`. -/
+theorem relocAdder_lower (dim n accBase addBase F : Nat) (env venv : List (String × Nat)) :
+    (elabAt cxGadgets [] (F+9) env
+        (Circ.call "relocAdder" [GExpr.lit n, GExpr.lit accBase, GExpr.lit addBase]
+          MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (gateCom dim (FormalRV.Framework.Gate.seq
+                (ascGate (relocMajGt n accBase addBase) n)
+                (ascGate (relocUmaGt n accBase addBase) n))) := by
+  show (Circ.seq
+          (elabAt cxGadgets [] (F+7) env
+            (Circ.call "relocMajChain" [GExpr.lit n, GExpr.lit accBase, GExpr.lit addBase]
+              MapExpr.idM))
+          (elabAt cxGadgets [] (F+7) env
+            (Circ.call "relocUmaChainRev" [GExpr.lit n, GExpr.lit accBase, GExpr.lit addBase]
+              MapExpr.idM))).toBaseCom [] dim venv 0 = _
+  exact toBaseCom_seq [] venv 0 _ _ _ _
+    (relocMajChain_lower dim n accBase addBase F env venv)
+    (relocUmaChainRev_lower dim n accBase addBase F env venv)
+
 end FormalRV.Audit.CainXu2026.SemanticProof
