@@ -34,7 +34,7 @@ spec lookup:
           ∧ ancBase + d ≤ posBase
           ∧ posBase + posStride * W ≤ ctlW
           ∧ ctlW < dim
-          ∧ 2^d - 1 ≤ dim
+          ∧ ctlW + 2^d ≤ dim
 
     assumes   {{ Σ k < 2^d . α(k) * ( |k⟩_q[addrBase, addrBase + d)
                                       ⊗ |y⟩_q[posBase, posBase + posStride * W : posStride)
@@ -123,6 +123,7 @@ spec unaryQROMSegCoh:
           ∧ (∀ m < W . ctlW ≠ posAt(posBase, posStride, m))
           ∧ posBase + posStride * W ≤ dim
           ∧ ctlW < dim
+          ∧ ctlW < cb
           ∧ cb + 2^d - 1 ≤ dim
 
     assumes   {{ Σ k < 2^d . α(k) * ( |k⟩_q[addrBase, addrBase + d)

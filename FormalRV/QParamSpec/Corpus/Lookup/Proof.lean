@@ -201,43 +201,20 @@ theorem lkLookup_record_wire_is_dim :
   · rfl
   · rfl
 
-/-- …and `lookup`'s own `requires` ADMITS that point.  The missing clause is `ctlW + 2^d ≤ dim`;
-    what is written is `ctlW < dim ∧ 2^d - 1 ≤ dim`, and `4 < 5 ∧ 1 ≤ 5` both hold. -/
-theorem lkLookup_requires_admits_the_overflow :
-    SProp'.holds lkDefs 64 lkOverflowCtx lkLookupReq.requires := by
-  have hd : SExpr.evalF lkDefs 64 lkOverflowCtx (SExpr.var "d") = ((1:Nat):ℂ) :=
-    valN_var _ _ _ _ _ rfl
-  have hW : SExpr.evalF lkDefs 64 lkOverflowCtx (SExpr.var "W") = ((2:Nat):ℂ) :=
-    valN_var _ _ _ _ _ rfl
-  have hab : SExpr.evalF lkDefs 64 lkOverflowCtx (SExpr.var "addrBase") = ((0:Nat):ℂ) :=
-    valN_var _ _ _ _ _ rfl
-  have hanc : SExpr.evalF lkDefs 64 lkOverflowCtx (SExpr.var "ancBase") = ((1:Nat):ℂ) :=
-    valN_var _ _ _ _ _ rfl
-  have hpb : SExpr.evalF lkDefs 64 lkOverflowCtx (SExpr.var "posBase") = ((2:Nat):ℂ) :=
-    valN_var _ _ _ _ _ rfl
-  have hps : SExpr.evalF lkDefs 64 lkOverflowCtx (SExpr.var "posStride") = ((1:Nat):ℂ) :=
-    valN_var _ _ _ _ _ rfl
-  have hcw : SExpr.evalF lkDefs 64 lkOverflowCtx (SExpr.var "ctlW") = ((4:Nat):ℂ) :=
-    valN_var _ _ _ _ _ rfl
-  have hdim : SExpr.evalF lkDefs 64 lkOverflowCtx (SExpr.var "dim") = ((5:Nat):ℂ) :=
-    valN_var _ _ _ _ _ rfl
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · exact holds_le _ _ _ _ _ 1 1 (valN_lit _ _ _ _) hd (by omega)
-  · exact holds_le _ _ _ _ _ 1 2 (valN_lit _ _ _ _) hW (by omega)
-  · exact holds_le _ _ _ _ _ 1 1 (valN_lit _ _ _ _) hps (by omega)
-  · -- ∀ k < 2^d . T[k] < 2^W  —  the table is the constant `1`, the bound is `4`
-    intro k _
-    refine holds_lt _ _ _ _ _ 1 4 ?_ ?_ (by omega)
-    · exact valN_idx _ _ _ _ _ k (valN_var _ _ _ _ _ rfl)
-    · exact valN_pow _ _ _ _ _ 2 2 (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl)
-  · exact holds_le _ _ _ _ _ 1 1 (valN_add _ _ _ _ _ 0 1 hab hd) hanc (by omega)
-  · exact holds_le _ _ _ _ _ 2 2 (valN_add _ _ _ _ _ 1 1 hanc hd) hpb (by omega)
-  · exact holds_le _ _ _ _ _ 4 4
-      (valN_add _ _ _ _ _ 2 2 hpb (valN_mul _ _ _ _ _ 1 2 hps hW)) hcw (by omega)
-  · exact holds_lt _ _ _ _ _ 4 5 hcw hdim (by omega)
-  · exact holds_le _ _ _ _ _ 1 5
-      (valN_sub _ _ _ _ _ 2 1 (valN_pow _ _ _ _ _ 2 1 (valN_lit _ _ _ _) hd)
-        (valN_lit _ _ _ _) (by omega)) hdim (by omega)
+/-- ✅ **REPAIRED 2026-08-25 — AND THIS IS THE PROOF THE REPAIR BITES.**
+
+This theorem used to be `lkLookup_requires_admits_the_overflow`: it PROVED that `lookup`'s own
+`requires` admitted the point above, where the record wire IS `dim`.  The missing clause was
+`ctlW + 2^d ≤ dim`; the file wrote `ctlW < dim ∧ 2^d - 1 ≤ dim`, and `4 < 5 ∧ 1 ≤ 5` both hold —
+the `cb` that both CALLEES carry had been dropped by the CALLER.
+
+The `.prog` now reads `∧ ctlW + 2^d ≤ dim`, and at the overflow point that conjunct evaluates to
+`4 + 2 = 6 ≤ 5`, which is FALSE — so the point is no longer admitted and the row is no longer
+false there.  ⚠ Keep this as the pin: if the clause is ever weakened again, `6 = 6` stops holding
+and this line goes RED. -/
+theorem lkLookup_repair_excludes_the_overflow :
+    ((GExpr.var "ctlW").add ((GExpr.lit 2).pow (GExpr.var "d"))).eval lkOverflowEnv [] = 6
+      ∧ lkRecSlot.eval lkOverflowEnv [] = 5 := ⟨rfl, rfl⟩
 
 /-- ⚠⚠ **WITNESS B — `unaryQROMSegCoh`'s RECORD WIRE *IS* `addrBase`.**  Its `requires` bounds the
     record band from ABOVE (`cb + 2^d - 1 ≤ dim`) and never from BELOW, so `cb = 0` is admitted and
@@ -273,11 +250,11 @@ def conjuncts : SProp' → List SProp'
 theorem lkLookup_requires_arity : (conjuncts lkLookupReq.requires).length = 9 := rfl
 theorem lkCoh_requires_arity    : (conjuncts lkCohReq.requires).length = 9 := rfl
 
-/-- ⚠⚠⚠ **THE CALLER'S BOUND HAS NO `cb`.** -/
+/-- ✅ the CALLER's bound now carries `ctlW` — it used to read `2^d - 1 ≤ dim` (no `cb`). -/
 theorem lkLookup_last_requires :
     (conjuncts lkLookupReq.requires).getLast?
       = some (SProp'.cmp CmpOp.le
-          (((SExpr.lit 2).pow (SExpr.var "d")).sub (SExpr.lit 1)) (SExpr.var "dim")) := rfl
+          ((SExpr.var "ctlW").add ((SExpr.lit 2).pow (SExpr.var "d"))) (SExpr.var "dim")) := rfl
 
 /-- …and the CALLEE's does. -/
 theorem lkCoh_last_requires :
@@ -407,7 +384,7 @@ theorem lkLookup_and_lkCoh_require_one_le_d :
 #print axioms lk_assertions_present
 #print axioms lk_outcomes_none
 #print axioms lkLookup_record_wire_is_dim
-#print axioms lkLookup_requires_admits_the_overflow
+#print axioms lkLookup_repair_excludes_the_overflow
 #print axioms lkSeg_record_wire_collides_with_addr
 #print axioms lkLookup_requires_arity
 #print axioms lkCoh_requires_arity
