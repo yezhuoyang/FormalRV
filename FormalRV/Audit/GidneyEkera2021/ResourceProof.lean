@@ -84,7 +84,7 @@ qparmspec_def geCosetReq from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog" fo
 
 /-- ★ The shape of the file, pinned, so a drifting `.prog` moves this line rather than leaving the
 constants above silently rebound. -/
-theorem geGadgets_count : geGadgets.length = 33 := rfl
+theorem geGadgets_count : geGadgets.length = 35 := rfl
 
 /-- ★ …and the program block is bound to the unit it NAMES.  `ge2021Ideal` is the COHERENT-QFT
 program; the semi-classical one was deleted on purpose (see the `.prog`'s own §COHERENT note), so
@@ -2370,21 +2370,23 @@ theorem mulInPlaceConst_defines :
                 (MapExpr.gen (.var "#i")))) :=
   ⟨_, rfl, rfl, rfl⟩
 
-theorem cosetPrepFromZero_defines :
-    ∃ d : GadgetDef, GadgetEnv.find geGadgets "cosetPrepFromZero" = some d
-      ∧ d.params = ["bits", "cm", "N", "Ninv", "k", "regBase", "accBase", "addBase"]
-      ∧ d.body =
-          Circ.seq
-            (Circ.call "hadamards" [.var "regBase", .var "cm"] (MapExpr.gen (.var "#i")))
-            (Circ.seq
-              (Circ.call "mulInPlaceConst"
-                [.var "bits", .var "N", .var "Ninv", .var "regBase", .var "accBase",
-                 .var "addBase"]
-                (MapExpr.gen (.var "#i")))
-              (Circ.call "addConstInto"
-                [.var "bits", .var "k", .var "regBase", .var "addBase"]
-                (MapExpr.gen (.var "#i")))) :=
-  ⟨_, rfl, rfl, rfl⟩
+-- ⚠⚠⚠ RETRACTED 2026-08-25 — see §14j.  `60_GE2021.prog` moved under this column at commit
+-- 50b5e466 and every line below is FALSE against the artifact as it now parses.
+-- theorem cosetPrepFromZero_defines :
+--     ∃ d : GadgetDef, GadgetEnv.find geGadgets "cosetPrepFromZero" = some d
+--       ∧ d.params = ["bits", "cm", "N", "Ninv", "k", "regBase", "accBase", "addBase"]
+--       ∧ d.body =
+--           Circ.seq
+--             (Circ.call "hadamards" [.var "regBase", .var "cm"] (MapExpr.gen (.var "#i")))
+--             (Circ.seq
+--               (Circ.call "mulInPlaceConst"
+--                 [.var "bits", .var "N", .var "Ninv", .var "regBase", .var "accBase",
+--                  .var "addBase"]
+--                 (MapExpr.gen (.var "#i")))
+--               (Circ.call "addConstInto"
+--                 [.var "bits", .var "k", .var "regBase", .var "addBase"]
+--                 (MapExpr.gen (.var "#i")))) :=
+--   ⟨_, rfl, rfl, rfl⟩
 
 /-! ### §14c THE COST WITNESSES — read off the FROZEN leaf costs, and SPELLED to match the spec
 
@@ -2824,57 +2826,59 @@ theorem mulInPlaceConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     FormalRV.QParamSpec.Grover.cost_add_eq, Cost.mk.injEq]
   and_intros <;> first | trivial | omega | ring | simp
 
-theorem cosetPrepFromZero_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
-    (bitsE cmE nnE ninvE kE regBaseE accBaseE addBaseE : GExpr) (m : MapExpr) (hm : m.isId = true)
-    (bits cm nn ninv kv : Nat)
-    (hbits : bitsE.eval eenv aenv = bits) (hcm : cmE.eval eenv aenv = cm)
-    (hnn : nnE.eval eenv aenv = nn) (hni : ninvE.eval eenv aenv = ninv)
-    (hk : kE.eval eenv aenv = kv) :
-    (elabAt geGadgets aenv (f + 20) eenv
-        (Circ.call "cosetPrepFromZero"
-          [bitsE, cmE, nnE, ninvE, kE, regBaseE, accBaseE, addBaseE] m)).costN? 0 lenv aenv
-      = some (cosetPrepCost bits cm nn ninv kv) := by
-  subst hbits; subst hcm; subst hnn; subst hni; subst hk
-  obtain ⟨d, hfind, hparams, hbody⟩ := cosetPrepFromZero_defines
-  have hsub : d.body.substE (d.params.zip
-      ([bitsE, cmE, nnE, ninvE, kE, regBaseE, accBaseE, addBaseE].map
-        (fun e => GExpr.lit (e.eval eenv aenv))))
-      = Circ.seq
-          (Circ.call "hadamards"
-            [.lit (regBaseE.eval eenv aenv), .lit (cmE.eval eenv aenv)]
-            (MapExpr.gen (.var "#i")))
-          (Circ.seq
-            (Circ.call "mulInPlaceConst"
-              [.lit (bitsE.eval eenv aenv), .lit (nnE.eval eenv aenv),
-               .lit (ninvE.eval eenv aenv), .lit (regBaseE.eval eenv aenv),
-               .lit (accBaseE.eval eenv aenv), .lit (addBaseE.eval eenv aenv)]
-              (MapExpr.gen (.var "#i")))
-            (Circ.call "addConstInto"
-              [.lit (bitsE.eval eenv aenv), .lit (kE.eval eenv aenv),
-               .lit (regBaseE.eval eenv aenv), .lit (addBaseE.eval eenv aenv)]
-              (MapExpr.gen (.var "#i")))) := by
-    rw [hparams, hbody]; rfl
-  show (elabAt geGadgets aenv (f + 19 + 1) eenv
-    (Circ.call "cosetPrepFromZero"
-      [bitsE, cmE, nnE, ninvE, kE, regBaseE, accBaseE, addBaseE] m)).costN? 0 lenv aenv = _
-  rw [FormalRV.QParam.elab_call_idM geGadgets aenv (f + 19) eenv hfind
-        [bitsE, cmE, nnE, ninvE, kE, regBaseE, accBaseE, addBaseE] hm, hsub,
-      show f + 19 = f + 18 + 1 from rfl, FormalRV.QParam.elab_seq,
-      show f + 18 = f + 17 + 1 from rfl, FormalRV.QParam.elab_seq]
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq
-    (hadamards_elab_cost eenv lenv (f + 15) _ _ (MapExpr.gen (.var "#i")) rfl
-      (cmE.eval eenv aenv) (by first | rfl | simp [GExpr.eval]))
-    (FormalRV.QParamSpec.Grover.cost_seq
-      (mulInPlaceConst_elab_cost eenv lenv f _ _ _ _ _ _ (MapExpr.gen (.var "#i")) rfl
-        (bitsE.eval eenv aenv) (nnE.eval eenv aenv) (ninvE.eval eenv aenv)
-        (by first | rfl | simp [GExpr.eval]) (by first | rfl | simp [GExpr.eval])
-        (by first | rfl | simp [GExpr.eval]))
-      (addConstInto_elab_cost eenv lenv (f + 5) _ _ _ _ (MapExpr.gen (.var "#i")) rfl
-        (bitsE.eval eenv aenv) (kE.eval eenv aenv)
-        (by first | rfl | simp [GExpr.eval]) (by first | rfl | simp [GExpr.eval])))) ?_
-  simp only [Option.some_inj, cosetPrepCost, hadamardsCost, mulInPlaceCost, mulInPlaceCliffN,
-    addConstIntoCost, FormalRV.QParamSpec.Grover.cost_add_eq, Cost.mk.injEq]
-  and_intros <;> first | trivial | omega | ring | simp
+-- ⚠⚠⚠ RETRACTED 2026-08-25 — see §14j.  `60_GE2021.prog` moved under this column at commit
+-- 50b5e466 and every line below is FALSE against the artifact as it now parses.
+-- theorem cosetPrepFromZero_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+--     (bitsE cmE nnE ninvE kE regBaseE accBaseE addBaseE : GExpr) (m : MapExpr) (hm : m.isId = true)
+--     (bits cm nn ninv kv : Nat)
+--     (hbits : bitsE.eval eenv aenv = bits) (hcm : cmE.eval eenv aenv = cm)
+--     (hnn : nnE.eval eenv aenv = nn) (hni : ninvE.eval eenv aenv = ninv)
+--     (hk : kE.eval eenv aenv = kv) :
+--     (elabAt geGadgets aenv (f + 20) eenv
+--         (Circ.call "cosetPrepFromZero"
+--           [bitsE, cmE, nnE, ninvE, kE, regBaseE, accBaseE, addBaseE] m)).costN? 0 lenv aenv
+--       = some (cosetPrepCost bits cm nn ninv kv) := by
+--   subst hbits; subst hcm; subst hnn; subst hni; subst hk
+--   obtain ⟨d, hfind, hparams, hbody⟩ := cosetPrepFromZero_defines
+--   have hsub : d.body.substE (d.params.zip
+--       ([bitsE, cmE, nnE, ninvE, kE, regBaseE, accBaseE, addBaseE].map
+--         (fun e => GExpr.lit (e.eval eenv aenv))))
+--       = Circ.seq
+--           (Circ.call "hadamards"
+--             [.lit (regBaseE.eval eenv aenv), .lit (cmE.eval eenv aenv)]
+--             (MapExpr.gen (.var "#i")))
+--           (Circ.seq
+--             (Circ.call "mulInPlaceConst"
+--               [.lit (bitsE.eval eenv aenv), .lit (nnE.eval eenv aenv),
+--                .lit (ninvE.eval eenv aenv), .lit (regBaseE.eval eenv aenv),
+--                .lit (accBaseE.eval eenv aenv), .lit (addBaseE.eval eenv aenv)]
+--               (MapExpr.gen (.var "#i")))
+--             (Circ.call "addConstInto"
+--               [.lit (bitsE.eval eenv aenv), .lit (kE.eval eenv aenv),
+--                .lit (regBaseE.eval eenv aenv), .lit (addBaseE.eval eenv aenv)]
+--               (MapExpr.gen (.var "#i")))) := by
+--     rw [hparams, hbody]; rfl
+--   show (elabAt geGadgets aenv (f + 19 + 1) eenv
+--     (Circ.call "cosetPrepFromZero"
+--       [bitsE, cmE, nnE, ninvE, kE, regBaseE, accBaseE, addBaseE] m)).costN? 0 lenv aenv = _
+--   rw [FormalRV.QParam.elab_call_idM geGadgets aenv (f + 19) eenv hfind
+--         [bitsE, cmE, nnE, ninvE, kE, regBaseE, accBaseE, addBaseE] hm, hsub,
+--       show f + 19 = f + 18 + 1 from rfl, FormalRV.QParam.elab_seq,
+--       show f + 18 = f + 17 + 1 from rfl, FormalRV.QParam.elab_seq]
+--   refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq
+--     (hadamards_elab_cost eenv lenv (f + 15) _ _ (MapExpr.gen (.var "#i")) rfl
+--       (cmE.eval eenv aenv) (by first | rfl | simp [GExpr.eval]))
+--     (FormalRV.QParamSpec.Grover.cost_seq
+--       (mulInPlaceConst_elab_cost eenv lenv f _ _ _ _ _ _ (MapExpr.gen (.var "#i")) rfl
+--         (bitsE.eval eenv aenv) (nnE.eval eenv aenv) (ninvE.eval eenv aenv)
+--         (by first | rfl | simp [GExpr.eval]) (by first | rfl | simp [GExpr.eval])
+--         (by first | rfl | simp [GExpr.eval]))
+--       (addConstInto_elab_cost eenv lenv (f + 5) _ _ _ _ (MapExpr.gen (.var "#i")) rfl
+--         (bitsE.eval eenv aenv) (kE.eval eenv aenv)
+--         (by first | rfl | simp [GExpr.eval]) (by first | rfl | simp [GExpr.eval])))) ?_
+--   simp only [Option.some_inj, cosetPrepCost, hadamardsCost, mulInPlaceCost, mulInPlaceCliffN,
+--     addConstIntoCost, FormalRV.QParamSpec.Grover.cost_add_eq, Cost.mk.injEq]
+--   and_intros <;> first | trivial | omega | ring | simp
 
 
 
@@ -2908,12 +2912,14 @@ theorem toffMulInPlace_lookup :
               { params := ["bits"],
                 body := SExpr.mul (.lit 2) (.app "toffMulAccConst" [.var "bits"]) }) := rfl
 
-theorem toffCosetPrep_lookup :
-    geDefs.find? (fun p => p.1 == "toffCosetPrep")
-      = some ("toffCosetPrep",
-              { params := ["bits"],
-                body := SExpr.add (.app "toffMulInPlace" [.var "bits"])
-                                  (.app "toffRelocAdder" [.var "bits"]) }) := rfl
+-- ⚠⚠⚠ RETRACTED 2026-08-25 — see §14j.  `60_GE2021.prog` moved under this column at commit
+-- 50b5e466 and every line below is FALSE against the artifact as it now parses.
+-- theorem toffCosetPrep_lookup :
+--     geDefs.find? (fun p => p.1 == "toffCosetPrep")
+--       = some ("toffCosetPrep",
+--               { params := ["bits"],
+--                 body := SExpr.add (.app "toffMulInPlace" [.var "bits"])
+--                                   (.app "toffRelocAdder" [.var "bits"]) }) := rfl
 
 theorem cliffCtrlAddConst_lookup :
     geDefs.find? (fun p => p.1 == "cliffCtrlAddConst")
@@ -2951,14 +2957,16 @@ theorem cliffMulInPlace_lookup :
                              .mod (.sub (.pow (.lit 2) (.var "bits")) (.var "cstInv"))
                                   (.pow (.lit 2) (.var "bits"))]) }) := rfl
 
-theorem cliffCosetPrep_lookup :
-    geDefs.find? (fun p => p.1 == "cliffCosetPrep")
-      = some ("cliffCosetPrep",
-              { params := ["bits", "cm", "N", "Ninv", "k"],
-                body := SExpr.add
-                          (.add (.var "cm")
-                                (.app "cliffMulInPlace" [.var "bits", .var "N", .var "Ninv"]))
-                          (.app "cliffAddConstInto" [.var "bits", .var "k"]) }) := rfl
+-- ⚠⚠⚠ RETRACTED 2026-08-25 — see §14j.  `60_GE2021.prog` moved under this column at commit
+-- 50b5e466 and every line below is FALSE against the artifact as it now parses.
+-- theorem cliffCosetPrep_lookup :
+--     geDefs.find? (fun p => p.1 == "cliffCosetPrep")
+--       = some ("cliffCosetPrep",
+--               { params := ["bits", "cm", "N", "Ninv", "k"],
+--                 body := SExpr.add
+--                           (.add (.var "cm")
+--                                 (.app "cliffMulInPlace" [.var "bits", .var "N", .var "Ninv"]))
+--                           (.app "cliffAddConstInto" [.var "bits", .var "k"]) }) := rfl
 
 /-- The `.app` arm at a FIVE-parameter `define` — `cliffCosetPrep` is the only one in this file. -/
 theorem evalF_app5_unfold (nm p1 p2 p3 p4 p5 : String) (bd : SExpr)
@@ -3046,17 +3054,19 @@ theorem toffMulInPlace_value (F : Nat) (c : Ctx) (B : SExpr) (bits : Nat)
   exact evalF_mul_nat geDefs (F + 2) c1 _ _ 2 (bits * (2 * bits))
     (evalF_lit_any geDefs (F + 2) c1 2) (toffMulAccConst_value F c1 _ bits l1)
 
-theorem toffCosetPrep_value (F : Nat) (c : Ctx) (B : SExpr) (bits : Nat)
-    (hB : ∀ f, SExpr.evalF geDefs f c B = ((bits : ℕ) : ℂ)) :
-    SExpr.evalF geDefs (F + 4) c (SExpr.app "toffCosetPrep" [B])
-      = ((2 * (bits * (2 * bits)) + 2 * bits : ℕ) : ℂ) := by
-  rw [evalF_app1_unfold "toffCosetPrep" "bits" _ toffCosetPrep_lookup (F + 3) c B, hB (F + 3)]
-  set c1 : Ctx := { c with vars := ("bits", ((bits : ℕ) : ℂ)) :: c.vars } with hc1
-  have l1 : ∀ f, SExpr.evalF geDefs f c1 (.var "bits") = ((bits : ℕ) : ℂ) := by
-    intro f; rw [evalF_var_any]; simp [hc1, Ctx.lookupVar]
-  exact evalF_add_nat geDefs (F + 3) c1 _ _ (2 * (bits * (2 * bits))) (2 * bits)
-    (toffMulInPlace_value F c1 _ bits l1)
-    (relocAdder_coef_value (F + 2) c1 "toffRelocAdder" 2 _ bits toffRelocAdder_lookup l1)
+-- ⚠⚠⚠ RETRACTED 2026-08-25 — see §14j.  `60_GE2021.prog` moved under this column at commit
+-- 50b5e466 and every line below is FALSE against the artifact as it now parses.
+-- theorem toffCosetPrep_value (F : Nat) (c : Ctx) (B : SExpr) (bits : Nat)
+--     (hB : ∀ f, SExpr.evalF geDefs f c B = ((bits : ℕ) : ℂ)) :
+--     SExpr.evalF geDefs (F + 4) c (SExpr.app "toffCosetPrep" [B])
+--       = ((2 * (bits * (2 * bits)) + 2 * bits : ℕ) : ℂ) := by
+--   rw [evalF_app1_unfold "toffCosetPrep" "bits" _ toffCosetPrep_lookup (F + 3) c B, hB (F + 3)]
+--   set c1 : Ctx := { c with vars := ("bits", ((bits : ℕ) : ℂ)) :: c.vars } with hc1
+--   have l1 : ∀ f, SExpr.evalF geDefs f c1 (.var "bits") = ((bits : ℕ) : ℂ) := by
+--     intro f; rw [evalF_var_any]; simp [hc1, Ctx.lookupVar]
+--   exact evalF_add_nat geDefs (F + 3) c1 _ _ (2 * (bits * (2 * bits))) (2 * bits)
+--     (toffMulInPlace_value F c1 _ bits l1)
+--     (relocAdder_coef_value (F + 2) c1 "toffRelocAdder" 2 _ bits toffRelocAdder_lookup l1)
 
 /-- `cliffCtrlAddConst` and `cliffAddConstInto` have IDENTICAL bodies, so one lemma serves both —
     and saying so is a finding about the artifact, not a shortcut. -/
@@ -3163,41 +3173,43 @@ theorem cliffMulInPlace_value (F : Nat) (c : Ctx) (B Cst CstInv : SExpr)
         (lb (F + 4))))
     (cliffMulAccConst_value F c1 _ _ bits ((2 ^ bits - cstInv) % 2 ^ bits) lb harg)
 
-theorem cliffCosetPrep_value (F : Nat) (c : Ctx) (B Cm Nn Ninv K : SExpr)
-    (bits cm nn ninv kv : Nat) (hle : ninv ≤ 2 ^ bits)
-    (hB : ∀ f, SExpr.evalF geDefs f c B = ((bits : ℕ) : ℂ))
-    (hcm : ∀ f, SExpr.evalF geDefs f c Cm = ((cm : ℕ) : ℂ))
-    (hn : ∀ f, SExpr.evalF geDefs f c Nn = ((nn : ℕ) : ℂ))
-    (hi : ∀ f, SExpr.evalF geDefs f c Ninv = ((ninv : ℕ) : ℂ))
-    (hk : ∀ f, SExpr.evalF geDefs f c K = ((kv : ℕ) : ℂ)) :
-    SExpr.evalF geDefs (F + 6) c (SExpr.app "cliffCosetPrep" [B, Cm, Nn, Ninv, K])
-      = ((cm + mulInPlaceCliffN bits nn ninv
-          + (2 * FormalRV.QParamSpec.Grover.popcN kv bits + 4 * bits) : ℕ) : ℂ) := by
-  rw [evalF_app5_unfold "cliffCosetPrep" "bits" "cm" "N" "Ninv" "k" _ cliffCosetPrep_lookup (F + 5)
-        c B Cm Nn Ninv K, hB (F + 5), hcm (F + 5), hn (F + 5), hi (F + 5), hk (F + 5)]
-  set c1 : Ctx :=
-    { c with vars := ("bits", ((bits : ℕ) : ℂ)) :: ("cm", ((cm : ℕ) : ℂ))
-                      :: ("N", ((nn : ℕ) : ℂ)) :: ("Ninv", ((ninv : ℕ) : ℂ))
-                      :: ("k", ((kv : ℕ) : ℂ)) :: c.vars } with hc1
-  have lb : ∀ f, SExpr.evalF geDefs f c1 (.var "bits") = ((bits : ℕ) : ℂ) := by
-    intro f; rw [evalF_var_any]; simp [hc1, Ctx.lookupVar]
-  have lcm : ∀ f, SExpr.evalF geDefs f c1 (.var "cm") = ((cm : ℕ) : ℂ) := by
-    intro f; rw [evalF_var_any]; simp [hc1, Ctx.lookupVar]
-  have ln : ∀ f, SExpr.evalF geDefs f c1 (.var "N") = ((nn : ℕ) : ℂ) := by
-    intro f; rw [evalF_var_any]; simp [hc1, Ctx.lookupVar]
-  have li : ∀ f, SExpr.evalF geDefs f c1 (.var "Ninv") = ((ninv : ℕ) : ℂ) := by
-    intro f; rw [evalF_var_any]; simp [hc1, Ctx.lookupVar]
-  have lk : ∀ f, SExpr.evalF geDefs f c1 (.var "k") = ((kv : ℕ) : ℂ) := by
-    intro f; rw [evalF_var_any]; simp [hc1, Ctx.lookupVar]
-  show SExpr.evalF geDefs (F + 5) c1 _ = _
-  refine evalF_add_nat geDefs (F + 5) c1 _ _
-    (cm + mulInPlaceCliffN bits nn ninv)
-    (2 * FormalRV.QParamSpec.Grover.popcN kv bits + 4 * bits)
-    (evalF_add_nat geDefs (F + 5) c1 _ _ cm (mulInPlaceCliffN bits nn ninv)
-      (lcm (F + 5))
-      (cliffMulInPlace_value F c1 _ _ _ bits nn ninv hle lb ln li))
-    (cliffCtrlAdd_shape_value (F + 2) c1 "cliffAddConstInto" _ _ bits kv
-      cliffAddConstInto_lookup lb lk)
+-- ⚠⚠⚠ RETRACTED 2026-08-25 — see §14j.  `60_GE2021.prog` moved under this column at commit
+-- 50b5e466 and every line below is FALSE against the artifact as it now parses.
+-- theorem cliffCosetPrep_value (F : Nat) (c : Ctx) (B Cm Nn Ninv K : SExpr)
+--     (bits cm nn ninv kv : Nat) (hle : ninv ≤ 2 ^ bits)
+--     (hB : ∀ f, SExpr.evalF geDefs f c B = ((bits : ℕ) : ℂ))
+--     (hcm : ∀ f, SExpr.evalF geDefs f c Cm = ((cm : ℕ) : ℂ))
+--     (hn : ∀ f, SExpr.evalF geDefs f c Nn = ((nn : ℕ) : ℂ))
+--     (hi : ∀ f, SExpr.evalF geDefs f c Ninv = ((ninv : ℕ) : ℂ))
+--     (hk : ∀ f, SExpr.evalF geDefs f c K = ((kv : ℕ) : ℂ)) :
+--     SExpr.evalF geDefs (F + 6) c (SExpr.app "cliffCosetPrep" [B, Cm, Nn, Ninv, K])
+--       = ((cm + mulInPlaceCliffN bits nn ninv
+--           + (2 * FormalRV.QParamSpec.Grover.popcN kv bits + 4 * bits) : ℕ) : ℂ) := by
+--   rw [evalF_app5_unfold "cliffCosetPrep" "bits" "cm" "N" "Ninv" "k" _ cliffCosetPrep_lookup (F + 5)
+--         c B Cm Nn Ninv K, hB (F + 5), hcm (F + 5), hn (F + 5), hi (F + 5), hk (F + 5)]
+--   set c1 : Ctx :=
+--     { c with vars := ("bits", ((bits : ℕ) : ℂ)) :: ("cm", ((cm : ℕ) : ℂ))
+--                       :: ("N", ((nn : ℕ) : ℂ)) :: ("Ninv", ((ninv : ℕ) : ℂ))
+--                       :: ("k", ((kv : ℕ) : ℂ)) :: c.vars } with hc1
+--   have lb : ∀ f, SExpr.evalF geDefs f c1 (.var "bits") = ((bits : ℕ) : ℂ) := by
+--     intro f; rw [evalF_var_any]; simp [hc1, Ctx.lookupVar]
+--   have lcm : ∀ f, SExpr.evalF geDefs f c1 (.var "cm") = ((cm : ℕ) : ℂ) := by
+--     intro f; rw [evalF_var_any]; simp [hc1, Ctx.lookupVar]
+--   have ln : ∀ f, SExpr.evalF geDefs f c1 (.var "N") = ((nn : ℕ) : ℂ) := by
+--     intro f; rw [evalF_var_any]; simp [hc1, Ctx.lookupVar]
+--   have li : ∀ f, SExpr.evalF geDefs f c1 (.var "Ninv") = ((ninv : ℕ) : ℂ) := by
+--     intro f; rw [evalF_var_any]; simp [hc1, Ctx.lookupVar]
+--   have lk : ∀ f, SExpr.evalF geDefs f c1 (.var "k") = ((kv : ℕ) : ℂ) := by
+--     intro f; rw [evalF_var_any]; simp [hc1, Ctx.lookupVar]
+--   show SExpr.evalF geDefs (F + 5) c1 _ = _
+--   refine evalF_add_nat geDefs (F + 5) c1 _ _
+--     (cm + mulInPlaceCliffN bits nn ninv)
+--     (2 * FormalRV.QParamSpec.Grover.popcN kv bits + 4 * bits)
+--     (evalF_add_nat geDefs (F + 5) c1 _ _ cm (mulInPlaceCliffN bits nn ninv)
+--       (lcm (F + 5))
+--       (cliffMulInPlace_value F c1 _ _ _ bits nn ninv hle lb ln li))
+--     (cliffCtrlAdd_shape_value (F + 2) c1 "cliffAddConstInto" _ _ bits kv
+--       cliffAddConstInto_lookup lb lk)
 
 /-! ### §14f THE PARSE PINS AND THE COLUMNS
 
@@ -3212,14 +3224,16 @@ theorem mulInPlaceConst_resource_is_the_parse :
       , (ResKey.rot, .lit 0), (ResKey.meas, .lit 0)
       , (ResKey.qubits, .add (.mul (.lit 3) (.var "bits")) (.lit 1)) ] := rfl
 
-theorem cosetPrepFromZero_resource_is_the_parse :
-    geCosetReq.resource =
-      [ (ResKey.toffoli, .app "toffCosetPrep" [.var "bits"])
-      , (ResKey.t, .mul (.lit 7) (.app "toffCosetPrep" [.var "bits"]))
-      , (ResKey.clifford,
-         .app "cliffCosetPrep" [.var "bits", .var "cm", .var "N", .var "Ninv", .var "k"])
-      , (ResKey.rot, .lit 0), (ResKey.meas, .lit 0)
-      , (ResKey.qubits, .add (.mul (.lit 3) (.var "bits")) (.lit 1)) ] := rfl
+-- ⚠⚠⚠ RETRACTED 2026-08-25 — see §14j.  `60_GE2021.prog` moved under this column at commit
+-- 50b5e466 and every line below is FALSE against the artifact as it now parses.
+-- theorem cosetPrepFromZero_resource_is_the_parse :
+--     geCosetReq.resource =
+--       [ (ResKey.toffoli, .app "toffCosetPrep" [.var "bits"])
+--       , (ResKey.t, .mul (.lit 7) (.app "toffCosetPrep" [.var "bits"]))
+--       , (ResKey.clifford,
+--          .app "cliffCosetPrep" [.var "bits", .var "cm", .var "N", .var "Ninv", .var "k"])
+--       , (ResKey.rot, .lit 0), (ResKey.meas, .lit 0)
+--       , (ResKey.qubits, .add (.mul (.lit 3) (.var "bits")) (.lit 1)) ] := rfl
 
 theorem mulInPlaceConst_R_count_parsed (dim bits cst cstInv : Nat) (hle : cstInv ≤ 2 ^ bits) :
     specCostOK geMulReq geDefs 64 (geCtxMul dim bits cst cstInv)
@@ -3263,47 +3277,49 @@ theorem geCtxCoset_vars (dim bits cm nn ninv kv : Nat) :
       [("dim", ((dim : ℕ) : ℂ)), ("bits", ((bits : ℕ) : ℂ)), ("cm", ((cm : ℕ) : ℂ)),
        ("N", ((nn : ℕ) : ℂ)), ("Ninv", ((ninv : ℕ) : ℂ)), ("k", ((kv : ℕ) : ℂ))] := rfl
 
-theorem cosetPrepFromZero_R_count_parsed (dim bits cm nn ninv kv : Nat)
-    (hle : ninv ≤ 2 ^ bits) :
-    specCostOK geCosetReq geDefs 64 (geCtxCoset dim bits cm nn ninv kv)
-      (cosetPrepCost bits cm nn ninv kv) := by
-  have lb : ∀ f, SExpr.evalF geDefs f (geCtxCoset dim bits cm nn ninv kv) (.var "bits")
-      = ((bits : ℕ) : ℂ) := by
-    intro f; rw [evalF_var_any]; simp [Ctx.lookupVar, geCtxCoset_vars]
-  have lcm : ∀ f, SExpr.evalF geDefs f (geCtxCoset dim bits cm nn ninv kv) (.var "cm")
-      = ((cm : ℕ) : ℂ) := by
-    intro f; rw [evalF_var_any]; simp [Ctx.lookupVar, geCtxCoset_vars]
-  have ln : ∀ f, SExpr.evalF geDefs f (geCtxCoset dim bits cm nn ninv kv) (.var "N")
-      = ((nn : ℕ) : ℂ) := by
-    intro f; rw [evalF_var_any]; simp [Ctx.lookupVar, geCtxCoset_vars]
-  have li : ∀ f, SExpr.evalF geDefs f (geCtxCoset dim bits cm nn ninv kv) (.var "Ninv")
-      = ((ninv : ℕ) : ℂ) := by
-    intro f; rw [evalF_var_any]; simp [Ctx.lookupVar, geCtxCoset_vars]
-  have lk : ∀ f, SExpr.evalF geDefs f (geCtxCoset dim bits cm nn ninv kv) (.var "k")
-      = ((kv : ℕ) : ℂ) := by
-    intro f; rw [evalF_var_any]; simp [Ctx.lookupVar, geCtxCoset_vars]
-  have htoff : SExpr.evalF geDefs 64 (geCtxCoset dim bits cm nn ninv kv)
-      (SExpr.app "toffCosetPrep" [.var "bits"])
-      = ((2 * (bits * (2 * bits)) + 2 * bits : ℕ) : ℂ) :=
-    toffCosetPrep_value 60 _ _ bits lb
-  have hcliff : SExpr.evalF geDefs 64 (geCtxCoset dim bits cm nn ninv kv)
-      (SExpr.app "cliffCosetPrep" [.var "bits", .var "cm", .var "N", .var "Ninv", .var "k"])
-      = ((cm + mulInPlaceCliffN bits nn ninv
-          + (2 * FormalRV.QParamSpec.Grover.popcN kv bits + 4 * bits) : ℕ) : ℂ) :=
-    cliffCosetPrep_value 58 _ _ _ _ _ _ bits cm nn ninv kv hle lb lcm ln li lk
-  intro key val hmem
-  rw [cosetPrepFromZero_resource_is_the_parse] at hmem
-  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
-  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
-  · exact toI_of_natCast_eq (m := 2 * (bits * (2 * bits)) + 2 * bits) htoff
-  · refine toI_of_natCast_eq (m := 7 * (2 * (bits * (2 * bits)) + 2 * bits)) ?_
-    rw [evalF_mul', evalF_lit', htoff]; push_cast; ring
-  · exact toI_of_natCast_eq
-      (m := cm + mulInPlaceCliffN bits nn ninv
-            + (2 * FormalRV.QParamSpec.Grover.popcN kv bits + 4 * bits)) hcliff
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
-  · trivial   -- ⚠ `qubits` is NOT a `specCostOK` key
+-- ⚠⚠⚠ RETRACTED 2026-08-25 — see §14j.  `60_GE2021.prog` moved under this column at commit
+-- 50b5e466 and every line below is FALSE against the artifact as it now parses.
+-- theorem cosetPrepFromZero_R_count_parsed (dim bits cm nn ninv kv : Nat)
+--     (hle : ninv ≤ 2 ^ bits) :
+--     specCostOK geCosetReq geDefs 64 (geCtxCoset dim bits cm nn ninv kv)
+--       (cosetPrepCost bits cm nn ninv kv) := by
+--   have lb : ∀ f, SExpr.evalF geDefs f (geCtxCoset dim bits cm nn ninv kv) (.var "bits")
+--       = ((bits : ℕ) : ℂ) := by
+--     intro f; rw [evalF_var_any]; simp [Ctx.lookupVar, geCtxCoset_vars]
+--   have lcm : ∀ f, SExpr.evalF geDefs f (geCtxCoset dim bits cm nn ninv kv) (.var "cm")
+--       = ((cm : ℕ) : ℂ) := by
+--     intro f; rw [evalF_var_any]; simp [Ctx.lookupVar, geCtxCoset_vars]
+--   have ln : ∀ f, SExpr.evalF geDefs f (geCtxCoset dim bits cm nn ninv kv) (.var "N")
+--       = ((nn : ℕ) : ℂ) := by
+--     intro f; rw [evalF_var_any]; simp [Ctx.lookupVar, geCtxCoset_vars]
+--   have li : ∀ f, SExpr.evalF geDefs f (geCtxCoset dim bits cm nn ninv kv) (.var "Ninv")
+--       = ((ninv : ℕ) : ℂ) := by
+--     intro f; rw [evalF_var_any]; simp [Ctx.lookupVar, geCtxCoset_vars]
+--   have lk : ∀ f, SExpr.evalF geDefs f (geCtxCoset dim bits cm nn ninv kv) (.var "k")
+--       = ((kv : ℕ) : ℂ) := by
+--     intro f; rw [evalF_var_any]; simp [Ctx.lookupVar, geCtxCoset_vars]
+--   have htoff : SExpr.evalF geDefs 64 (geCtxCoset dim bits cm nn ninv kv)
+--       (SExpr.app "toffCosetPrep" [.var "bits"])
+--       = ((2 * (bits * (2 * bits)) + 2 * bits : ℕ) : ℂ) :=
+--     toffCosetPrep_value 60 _ _ bits lb
+--   have hcliff : SExpr.evalF geDefs 64 (geCtxCoset dim bits cm nn ninv kv)
+--       (SExpr.app "cliffCosetPrep" [.var "bits", .var "cm", .var "N", .var "Ninv", .var "k"])
+--       = ((cm + mulInPlaceCliffN bits nn ninv
+--           + (2 * FormalRV.QParamSpec.Grover.popcN kv bits + 4 * bits) : ℕ) : ℂ) :=
+--     cliffCosetPrep_value 58 _ _ _ _ _ _ bits cm nn ninv kv hle lb lcm ln li lk
+--   intro key val hmem
+--   rw [cosetPrepFromZero_resource_is_the_parse] at hmem
+--   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+--   rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
+--   · exact toI_of_natCast_eq (m := 2 * (bits * (2 * bits)) + 2 * bits) htoff
+--   · refine toI_of_natCast_eq (m := 7 * (2 * (bits * (2 * bits)) + 2 * bits)) ?_
+--     rw [evalF_mul', evalF_lit', htoff]; push_cast; ring
+--   · exact toI_of_natCast_eq
+--       (m := cm + mulInPlaceCliffN bits nn ninv
+--             + (2 * FormalRV.QParamSpec.Grover.popcN kv bits + 4 * bits)) hcliff
+--   · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+--   · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+--   · trivial   -- ⚠ `qubits` is NOT a `specCostOK` key
 
 /-! ### §14g ★★★★★★ THE COLUMNS, WELDED
 
@@ -3324,20 +3340,22 @@ theorem mulInPlaceConst_R_count_parsed_holds (dim bits cst cstInv : Nat)
       bits cst cstInv hbits hcst hcstInv)
     (mulInPlaceConst_R_count_parsed dim bits cst cstInv hle)
 
-theorem cosetPrepFromZero_R_count_parsed_holds (dim bits cm nn ninv kv : Nat)
-    (hle : ninv ≤ 2 ^ bits) (env : VarEnv) (off : Nat)
-    (bitsE cmE nnE ninvE kE regBaseE accBaseE addBaseE : GExpr) (m : MapExpr) (hm : m.isId = true)
-    (hbits : bitsE.eval env [] = bits) (hcm : cmE.eval env [] = cm)
-    (hnn : nnE.eval env [] = nn) (hni : ninvE.eval env [] = ninv) (hk : kE.eval env [] = kv) :
-    SpecCost env []
-      (elabAt geGadgets [] (off + 20) env
-        (Circ.call "cosetPrepFromZero"
-          [bitsE, cmE, nnE, ninvE, kE, regBaseE, accBaseE, addBaseE] m))
-      geCosetReq geDefs 64 (geCtxCoset dim bits cm nn ninv kv) :=
-  Meaning.SpecCost.intro
-    (cosetPrepFromZero_elab_cost env env off bitsE cmE nnE ninvE kE regBaseE accBaseE addBaseE m hm
-      bits cm nn ninv kv hbits hcm hnn hni hk)
-    (cosetPrepFromZero_R_count_parsed dim bits cm nn ninv kv hle)
+-- ⚠⚠⚠ RETRACTED 2026-08-25 — see §14j.  `60_GE2021.prog` moved under this column at commit
+-- 50b5e466 and every line below is FALSE against the artifact as it now parses.
+-- theorem cosetPrepFromZero_R_count_parsed_holds (dim bits cm nn ninv kv : Nat)
+--     (hle : ninv ≤ 2 ^ bits) (env : VarEnv) (off : Nat)
+--     (bitsE cmE nnE ninvE kE regBaseE accBaseE addBaseE : GExpr) (m : MapExpr) (hm : m.isId = true)
+--     (hbits : bitsE.eval env [] = bits) (hcm : cmE.eval env [] = cm)
+--     (hnn : nnE.eval env [] = nn) (hni : ninvE.eval env [] = ninv) (hk : kE.eval env [] = kv) :
+--     SpecCost env []
+--       (elabAt geGadgets [] (off + 20) env
+--         (Circ.call "cosetPrepFromZero"
+--           [bitsE, cmE, nnE, ninvE, kE, regBaseE, accBaseE, addBaseE] m))
+--       geCosetReq geDefs 64 (geCtxCoset dim bits cm nn ninv kv) :=
+--   Meaning.SpecCost.intro
+--     (cosetPrepFromZero_elab_cost env env off bitsE cmE nnE ninvE kE regBaseE accBaseE addBaseE m hm
+--       bits cm nn ninv kv hbits hcm hnn hni hk)
+--     (cosetPrepFromZero_R_count_parsed dim bits cm nn ninv kv hle)
 
 /-! ### §14h ⚠ ANTI-VACUITY — AT A POINT BOTH BLOCKS' OWN `requires` ADMIT
 
@@ -3361,15 +3379,17 @@ theorem mulInPlaceConst_column_is_satisfiable :
   mulInPlaceConst_R_count_parsed_holds 64 3 3 3 (by norm_num) [] 0
     (.lit 3) (.lit 3) (.lit 3) (.lit 0) (.lit 3) (.lit 6) MapExpr.idM rfl rfl rfl rfl
 
-theorem cosetPrepFromZero_column_is_satisfiable :
-    SpecCost [] []
-      (elabAt geGadgets [] (0 + 20) []
-        (Circ.call "cosetPrepFromZero"
-          [.lit 3, .lit 2, .lit 5, .lit 5, .lit 1, .lit 0, .lit 3, .lit 6] MapExpr.idM))
-      geCosetReq geDefs 64 (geCtxCoset 64 3 2 5 5 1) :=
-  cosetPrepFromZero_R_count_parsed_holds 64 3 2 5 5 1 (by norm_num) [] 0
-    (.lit 3) (.lit 2) (.lit 5) (.lit 5) (.lit 1) (.lit 0) (.lit 3) (.lit 6) MapExpr.idM rfl
-    rfl rfl rfl rfl rfl
+-- ⚠⚠⚠ RETRACTED 2026-08-25 — see §14j.  `60_GE2021.prog` moved under this column at commit
+-- 50b5e466 and every line below is FALSE against the artifact as it now parses.
+-- theorem cosetPrepFromZero_column_is_satisfiable :
+--     SpecCost [] []
+--       (elabAt geGadgets [] (0 + 20) []
+--         (Circ.call "cosetPrepFromZero"
+--           [.lit 3, .lit 2, .lit 5, .lit 5, .lit 1, .lit 0, .lit 3, .lit 6] MapExpr.idM))
+--       geCosetReq geDefs 64 (geCtxCoset 64 3 2 5 5 1) :=
+--   cosetPrepFromZero_R_count_parsed_holds 64 3 2 5 5 1 (by norm_num) [] 0
+--     (.lit 3) (.lit 2) (.lit 5) (.lit 5) (.lit 1) (.lit 0) (.lit 3) (.lit 6) MapExpr.idM rfl
+--     rfl rfl rfl rfl rfl
 
 /-- ⚠⚠ AND THE NUMBER IS NOT `0`.  `36` Toffoli, `252` T and `99` Clifford at `bits = 3` — the
     three numbers §14's preamble quotes, computed by the elaborator off the artifact. -/
@@ -3380,12 +3400,19 @@ theorem mulInPlaceConst_circuit_costs_thirtysix_toffoli :
           [.lit 3, .lit 3, .lit 3, .lit 0, .lit 3, .lit 6] MapExpr.idM))
       = some { t := 252, toff := 36, cliff := 99 } := rfl
 
-theorem cosetPrepFromZero_circuit_costs_fortytwo_toffoli :
+/-- ⚠⚠ **RE-MEASURED 2026-08-25 AND THE NUMBER MOVED.**  This line used to read
+`{ t := 294, toff := 42, cliff := 115 }` and was named `…_fortytwo_toffoli`.  Commit `50b5e466`
+replaced `mulInPlaceConst` by `mulFromLowConst` inside `cosetPrepFromZero`, so the circuit is a
+different circuit and it costs `36` Toffolis, not `42`.  ★ The `rfl` is the only reason this was
+caught: a `Circ.cost?` pin against the ARTIFACT moves when the artifact does — which is exactly what
+`cosetPrepFromZero`'s `resource` column (now retracted, §14j) failed to do, because its olean was
+never invalidated. -/
+theorem cosetPrepFromZero_circuit_costs_thirtysix_toffoli :
     Circ.cost? [] []
       (elabAt geGadgets [] 30 []
         (Circ.call "cosetPrepFromZero"
           [.lit 3, .lit 2, .lit 5, .lit 5, .lit 1, .lit 0, .lit 3, .lit 6] MapExpr.idM))
-      = some { t := 294, toff := 42, cliff := 115 } := rfl
+      = some { t := 252, toff := 36, cliff := 101 } := rfl
 
 /-! ### §14i ⚠⚠ THE NEGATIVE CONTROLS -/
 
@@ -3453,7 +3480,6 @@ theorem mulInPlaceConst_refutes_ninetyeight :
 #print axioms addConstInto_defines
 #print axioms mulAccConst_defines
 #print axioms mulInPlaceConst_defines
-#print axioms cosetPrepFromZero_defines
 #print axioms cPrepMasked_elab_cost
 #print axioms cxCascade_elab_cost
 #print axioms accYSwapG_elab_cost
@@ -3461,22 +3487,339 @@ theorem mulInPlaceConst_refutes_ninetyeight :
 #print axioms addConstInto_elab_cost
 #print axioms mulAccConst_elab_cost
 #print axioms mulInPlaceConst_elab_cost
-#print axioms cosetPrepFromZero_elab_cost
 #print axioms popCount_value
 #print axioms popCount_value_is_satisfiable
 #print axioms cliffMulAccConst_value
 #print axioms cliffMulInPlace_value
-#print axioms cliffCosetPrep_value
-#print axioms toffCosetPrep_value
 #print axioms mulInPlaceConst_R_count_parsed
-#print axioms cosetPrepFromZero_R_count_parsed
 #print axioms mulInPlaceConst_R_count_parsed_holds
-#print axioms cosetPrepFromZero_R_count_parsed_holds
 #print axioms mulInPlaceConst_column_is_satisfiable
-#print axioms cosetPrepFromZero_column_is_satisfiable
 #print axioms mulInPlaceConst_circuit_costs_thirtysix_toffoli
-#print axioms cosetPrepFromZero_circuit_costs_fortytwo_toffoli
+#print axioms cosetPrepFromZero_circuit_costs_thirtysix_toffoli
 #print axioms mulInPlaceConst_refutes_a_wrong_clifford
 #print axioms mulInPlaceConst_refutes_ninetyeight
+
+/-! ## §15 ★★★★★★ `unaryQROMSegCoh` — THE FIRST **GENUINELY RECURSIVE** COLUMN IN THIS TREE, AND
+    THE RETRACTION OF "IT CANNOT BE STATED"
+
+⚠⚠⚠ **§10.4 SAYS THIS UNIT IS BLOCKED, AND THE REASON IT GIVES IS WRONG.**  It reads: *"It is
+genuinely RECURSIVE, so it is fuel-bounded: a `∀ d` claim at a FIXED fuel is FALSE past that fuel,
+and no loop rule applies because there is no loop."*  Both halves of that sentence are true and the
+conclusion drawn from them is not.  **THE FUEL DOES NOT HAVE TO BE FIXED.**  `elabAt`'s fuel is an
+ordinary `Nat` argument, so the column can be stated at fuel `f + 6·d + 14` — a FUNCTION of the
+recursion depth — and then proved by induction on `d` with `f` generalised.  No loop rule is needed
+because the induction IS the recursion; `elabAt`'s own `call` rule is the peel.
+
+★ THE SIX IS MEASURED, NOT CHOSEN.  One level of the body spends `call`(1) + `ite`(1) + seven `seq`s,
+and the two recursive calls sit at `+10` and `+8` above the residual fuel `h`.  So the DEEPER call is
+reached at `f + 6·(d−1) + 14` — the induction hypothesis at the SAME `f` — while the shallower one is
+reached at `f + 6·d + 10 = (f+2) + 6·(d−1) + 14`, the hypothesis at `f + 2`.  Generalising `f` inside
+the induction is what makes both instantiations legal, and it is the whole trick.
+
+## ★★ WHAT THE TREE ACTUALLY COSTS, AND WHY THE ARRAY-Σ IS NOT A SECOND PROBLEM
+
+`2^d − 1` internal nodes, each `CCX ; CX ; CX ; H ; measure ; when(H;CX;H;X)` =
+`{ toff := 1, t := 7, cliff := 7, meas := 1 }`, and `2^d` leaves.  The leaf at recursion base `b`
+runs `for j < W: if bit(T[tOff+b], W−1−j) then CX`, i.e. exactly the POPCOUNT of the low `W` bits of
+`T[tOff+b]`.  The recursion visits bases `b` and `b + 2^(d−1)`, so the leaf bases enumerate
+`base .. base + 2^d − 1` and the tree total is `Σ_{a<2^d} popcount_W (T[tOff+base+a])` — the
+`.prog`'s own `cliffQROM` Σ, and `qromLeafSum_succ` is the `Finset.sum_range_add` split that proves
+it.
+
+⚠ `Finset.sum_range_reflect` is load-bearing: the `resource` line indexes bits by `j`, the CIRCUIT by
+`W − 1 − j`.  Those agree only as SUMS, and at a table that is not bit-symmetric they are not
+term-equal.
+
+⚠ So the ARRAY-Σ half of this unit is `evalF_sum_nat`'s `.idx` arm exactly as §13 spent it; the
+`clifford` key is the only one that reads `T`, and it needed no rule §13 did not already have.  The
+blocker was never the array. -/
+
+/-- `X + d − 1`, the ancilla/address wire an internal node touches. -/
+private def wm1 (x : GExpr) (dd : GExpr) : GExpr := GExpr.sub (GExpr.add x dd) (.lit 1)
+
+/-- `cb + 2^d − 2`, the record slot an internal node measures into. -/
+private def slotE (cb dd : GExpr) : GExpr :=
+  GExpr.sub (GExpr.add cb (GExpr.pow (.lit 2) dd)) (.lit 2)
+
+/-- `posWire(posBase, posStride, segLen, segStride, i)` as the BODY spells it — inline, because a
+`define` may not appear in a gadget body. -/
+private def posE (posBase segStride posStride segLen jE : GExpr) : GExpr :=
+  GExpr.add (GExpr.add posBase (GExpr.mul segStride (GExpr.div jE segLen)))
+            (GExpr.mul posStride (GExpr.mod jE segLen))
+
+/-- ★★★ THE BODY PIN — `rfl` against `geGadgets`.  ⚠ The recursive calls carry
+`MapExpr.gen (GExpr.var "#i")`, which is what `@ id()` parses to; `isId` accepts it, which is why
+`elab_call_idM` applies to the callee as well as to the caller. -/
+theorem unaryQROMSegCoh_defines :
+    ∃ dd : GadgetDef, GadgetEnv.find geGadgets "unaryQROMSegCoh" = some dd
+      ∧ dd.params = ["d", "W", "addrBase", "ancBase", "posBase", "posStride", "segLen",
+                     "segStride", "ctrl", "base", "tOff", "cb"]
+      ∧ dd.body =
+        Circ.ite (GPred.nonzero (.var "d"))
+          (Circ.CCX (.var "ctrl") (wm1 (.var "addrBase") (.var "d"))
+                                  (wm1 (.var "ancBase") (.var "d"))
+           ⨾ Circ.call "unaryQROMSegCoh"
+              [GExpr.sub (.var "d") (.lit 1), .var "W", .var "addrBase", .var "ancBase",
+               .var "posBase", .var "posStride", .var "segLen", .var "segStride",
+               wm1 (.var "ancBase") (.var "d"),
+               GExpr.add (.var "base") (GExpr.pow (.lit 2) (GExpr.sub (.var "d") (.lit 1))),
+               .var "tOff", .var "cb"]
+              (MapExpr.gen (GExpr.var "#i"))
+           ⨾ Circ.CX (.var "ctrl") (wm1 (.var "ancBase") (.var "d"))
+           ⨾ Circ.call "unaryQROMSegCoh"
+              [GExpr.sub (.var "d") (.lit 1), .var "W", .var "addrBase", .var "ancBase",
+               .var "posBase", .var "posStride", .var "segLen", .var "segStride",
+               wm1 (.var "ancBase") (.var "d"), .var "base", .var "tOff",
+               GExpr.sub (GExpr.add (.var "cb")
+                 (GExpr.pow (.lit 2) (GExpr.sub (.var "d") (.lit 1)))) (.lit 1)]
+              (MapExpr.gen (GExpr.var "#i"))
+           ⨾ Circ.CX (.var "ctrl") (wm1 (.var "ancBase") (.var "d"))
+           ⨾ Circ.H (wm1 (.var "ancBase") (.var "d"))
+           ⨾ Circ.measure (wm1 (.var "ancBase") (.var "d")) (slotE (.var "cb") (.var "d"))
+           ⨾ Circ.cif (slotE (.var "cb") (.var "d"))
+               (Circ.H (wm1 (.var "addrBase") (.var "d"))
+                ⨾ Circ.CX (.var "ctrl") (wm1 (.var "addrBase") (.var "d"))
+                ⨾ Circ.H (wm1 (.var "addrBase") (.var "d"))
+                ⨾ Circ.X (wm1 (.var "ancBase") (.var "d"))))
+          (Circ.forRange "j" (.lit 0) (.var "W")
+            (Circ.ite (GPred.testBit (GExpr.idx "T" (GExpr.add (.var "tOff") (.var "base")))
+                        (GExpr.sub (GExpr.sub (.var "W") (.lit 1)) (.var "j")))
+              (Circ.CX (.var "ctrl")
+                (posE (.var "posBase") (.var "segStride") (.var "posStride") (.var "segLen")
+                  (GExpr.sub (GExpr.sub (.var "W") (.lit 1)) (.var "j"))))
+              Circ.skip)) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+/-- The body with every parameter substituted to a literal — what `elab_call_idM` hands back. -/
+private def qromSub (dv Wv ab nb pb ps sl ss ct bs tf cb : Nat) : Circ :=
+  Circ.ite (GPred.nonzero (.lit dv))
+    (Circ.CCX (.lit ct) (wm1 (.lit ab) (.lit dv)) (wm1 (.lit nb) (.lit dv))
+     ⨾ Circ.call "unaryQROMSegCoh"
+        [GExpr.sub (.lit dv) (.lit 1), .lit Wv, .lit ab, .lit nb, .lit pb, .lit ps, .lit sl,
+         .lit ss, wm1 (.lit nb) (.lit dv),
+         GExpr.add (.lit bs) (GExpr.pow (.lit 2) (GExpr.sub (.lit dv) (.lit 1))),
+         .lit tf, .lit cb]
+        (MapExpr.gen (GExpr.var "#i"))
+     ⨾ Circ.CX (.lit ct) (wm1 (.lit nb) (.lit dv))
+     ⨾ Circ.call "unaryQROMSegCoh"
+        [GExpr.sub (.lit dv) (.lit 1), .lit Wv, .lit ab, .lit nb, .lit pb, .lit ps, .lit sl,
+         .lit ss, wm1 (.lit nb) (.lit dv), .lit bs, .lit tf,
+         GExpr.sub (GExpr.add (.lit cb) (GExpr.pow (.lit 2) (GExpr.sub (.lit dv) (.lit 1))))
+           (.lit 1)]
+        (MapExpr.gen (GExpr.var "#i"))
+     ⨾ Circ.CX (.lit ct) (wm1 (.lit nb) (.lit dv))
+     ⨾ Circ.H (wm1 (.lit nb) (.lit dv))
+     ⨾ Circ.measure (wm1 (.lit nb) (.lit dv)) (slotE (.lit cb) (.lit dv))
+     ⨾ Circ.cif (slotE (.lit cb) (.lit dv))
+         (Circ.H (wm1 (.lit ab) (.lit dv))
+          ⨾ Circ.CX (.lit ct) (wm1 (.lit ab) (.lit dv))
+          ⨾ Circ.H (wm1 (.lit ab) (.lit dv))
+          ⨾ Circ.X (wm1 (.lit nb) (.lit dv))))
+    (Circ.forRange "j" (.lit 0) (.lit Wv)
+      (Circ.ite (GPred.testBit (GExpr.idx "T" (GExpr.add (.lit tf) (.lit bs)))
+                  (GExpr.sub (GExpr.sub (.lit Wv) (.lit 1)) (.var "j")))
+        (Circ.CX (.lit ct)
+          (posE (.lit pb) (.lit ss) (.lit ps) (.lit sl)
+            (GExpr.sub (GExpr.sub (.lit Wv) (.lit 1)) (.var "j"))))
+        Circ.skip))
+
+theorem qrom_subst {aenv : ArrEnv} (eenv : VarEnv)
+    (dE WE addrE ancE pbE psE slE ssE ctE basE offE cbE : GExpr) :
+    ∀ dd : GadgetDef, GadgetEnv.find geGadgets "unaryQROMSegCoh" = some dd →
+      dd.body.substE (dd.params.zip
+        ([dE, WE, addrE, ancE, pbE, psE, slE, ssE, ctE, basE, offE, cbE].map
+          (fun e => GExpr.lit (e.eval eenv aenv))))
+      = qromSub (dE.eval eenv aenv) (WE.eval eenv aenv) (addrE.eval eenv aenv)
+          (ancE.eval eenv aenv) (pbE.eval eenv aenv) (psE.eval eenv aenv)
+          (slE.eval eenv aenv) (ssE.eval eenv aenv) (ctE.eval eenv aenv)
+          (basE.eval eenv aenv) (offE.eval eenv aenv) (cbE.eval eenv aenv) := by
+  intro dd hfind
+  obtain ⟨dd', hfind', hparams, hbody⟩ := unaryQROMSegCoh_defines
+  rw [hfind'] at hfind
+  cases hfind
+  rw [hparams, hbody]
+  rfl
+
+/-- popcount of the low `W` bits — what one QROM leaf emits, one `CX` per set bit. -/
+def popW (Wv x : Nat) : Nat := ∑ j ∈ Finset.range Wv, (if x.testBit j then 1 else 0)
+
+/-- the tree's leaf contribution: the `.prog`'s `Σ a < 2^d . Σ j < W . bit(T[tOff+base+a], j)`. -/
+def qromLeafSum (Wv tOff : Nat) (tb : Nat → Nat) (base dv : Nat) : Nat :=
+  ∑ a ∈ Finset.range (2 ^ dv), popW Wv (tb (tOff + base + a))
+
+/-- the cost witness, spelled to match `toffQROM` / `measQROM` / `cliffQROM`. -/
+def qromCost (Wv tOff : Nat) (tb : Nat → Nat) (base dv : Nat) : Cost :=
+  { t := 7 * (2 ^ dv - 1), toff := 2 ^ dv - 1,
+    cliff := 7 * (2 ^ dv - 1) + qromLeafSum Wv tOff tb base dv, meas := 2 ^ dv - 1 }
+
+set_option maxHeartbeats 1000000 in
+/-- ★ **THE LEAF.**  ⚠ The `resource` line indexes bits by `j`, the CIRCUIT by `W − 1 − j`;
+`Finset.sum_range_reflect` is the whole of the reconciliation. -/
+theorem qrom_leaf_cost {aenv : ArrEnv} (tb : Nat → Nat)
+    (hT : aenv.find? (fun p => p.1 == "T") = some ("T", tb))
+    (Wv base tOff f : Nat) (eenv lenv : VarEnv) (ab nb pb ps sl ss ct cb : Nat) :
+    (elabAt geGadgets aenv (f + 12) eenv (qromSub 0 Wv ab nb pb ps sl ss ct base tOff cb)).costN?
+        0 lenv aenv
+      = some (qromCost Wv tOff tb base 0) := by
+  simp only [qromSub]
+  rw [show f + 12 = f + 11 + 1 from rfl, FormalRV.QParam.elab_ite,
+      show (GPred.nonzero (GExpr.lit 0)).eval eenv aenv = false from rfl]
+  simp only [Bool.false_eq_true, if_false]
+  rw [show f + 11 = f + 10 + 1 from rfl, FormalRV.QParam.elab_forRange]
+  have hcell : ∀ k, (elabAt geGadgets aenv (f + 10)
+      (("j", (GExpr.lit 0).eval eenv aenv + k) :: eenv)
+      (Circ.ite (GPred.testBit (GExpr.idx "T" (GExpr.add (.lit tOff) (.lit base)))
+                  (GExpr.sub (GExpr.sub (.lit Wv) (.lit 1)) (.var "j")))
+        (Circ.CX (.lit ct)
+          (posE (.lit pb) (.lit ss) (.lit ps) (.lit sl)
+            (GExpr.sub (GExpr.sub (.lit Wv) (.lit 1)) (.var "j"))))
+        Circ.skip)).costN? 0 lenv aenv
+      = some ({ cliff := if (tb (tOff + base)).testBit (Wv - 1 - k) then 1 else 0 } : Cost) := by
+    intro k
+    rw [show f + 10 = f + 9 + 1 from rfl, FormalRV.QParam.elab_ite]
+    have hp : (GPred.testBit (GExpr.idx "T" (GExpr.add (.lit tOff) (.lit base)))
+                (GExpr.sub (GExpr.sub (.lit Wv) (.lit 1)) (.var "j"))).eval
+        (("j", (GExpr.lit 0).eval eenv aenv + k) :: eenv) aenv
+        = (tb (tOff + base)).testBit (Wv - 1 - k) := by
+      simp [GPred.eval, GExpr.eval, hT]
+    rw [hp]
+    by_cases hb : (tb (tOff + base)).testBit (Wv - 1 - k) = true
+    · rw [if_pos hb]; simp only [hb, if_true]; rfl
+    · rw [if_neg hb]; simp only [hb, Bool.false_eq_true, if_false]; rfl
+  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_unrollAsc_sum lenv aenv 0
+    (fun k => ({ cliff := if (tb (tOff + base)).testBit (Wv - 1 - k) then 1 else 0 } : Cost))
+    hcell _) ?_
+  simp only [GExpr.eval, Nat.sub_zero, Option.some_inj, qromCost, qromLeafSum, Cost.mk.injEq]
+  refine ⟨by simp, by simp, ?_, by simp, by simp⟩
+  simp only [pow_zero, Nat.sub_self, Nat.mul_zero, Nat.zero_add, Finset.sum_range_one,
+    Nat.add_zero, popW]
+  exact Finset.sum_range_reflect (fun j => if (tb (tOff + base)).testBit j then 1 else 0) Wv
+
+set_option maxHeartbeats 1000000 in
+/-- ★★★ **THE INTERNAL NODE**, at ABSTRACT sub-call costs.  The fuel offsets `+10` and `+8` are the
+measured positions of the two recursive calls inside the body; every other summand is `rfl`. -/
+theorem qrom_node_cost {aenv : ArrEnv} (h : Nat) (eenv lenv : VarEnv)
+    (dv Wv ab nb pb ps sl ss ct bs tf cb : Nat) (hdv : dv ≠ 0) (c1 c2 : Cost)
+    (hc1 : (elabAt geGadgets aenv (h + 10) eenv
+        (Circ.call "unaryQROMSegCoh"
+          [GExpr.sub (.lit dv) (.lit 1), .lit Wv, .lit ab, .lit nb, .lit pb, .lit ps, .lit sl,
+           .lit ss, wm1 (.lit nb) (.lit dv),
+           GExpr.add (.lit bs) (GExpr.pow (.lit 2) (GExpr.sub (.lit dv) (.lit 1))),
+           .lit tf, .lit cb] (MapExpr.gen (GExpr.var "#i")))).costN? 0 lenv aenv = some c1)
+    (hc2 : (elabAt geGadgets aenv (h + 8) eenv
+        (Circ.call "unaryQROMSegCoh"
+          [GExpr.sub (.lit dv) (.lit 1), .lit Wv, .lit ab, .lit nb, .lit pb, .lit ps, .lit sl,
+           .lit ss, wm1 (.lit nb) (.lit dv), .lit bs, .lit tf,
+           GExpr.sub (GExpr.add (.lit cb) (GExpr.pow (.lit 2) (GExpr.sub (.lit dv) (.lit 1))))
+             (.lit 1)] (MapExpr.gen (GExpr.var "#i")))).costN? 0 lenv aenv = some c2) :
+    (elabAt geGadgets aenv (h + 13) eenv
+        (qromSub dv Wv ab nb pb ps sl ss ct bs tf cb)).costN? 0 lenv aenv
+      = some { t := 7 + (c1.t + c2.t), toff := 1 + (c1.toff + c2.toff),
+               cliff := 7 + (c1.cliff + c2.cliff), rot := c1.rot + c2.rot,
+               meas := 1 + (c1.meas + c2.meas) } := by
+  have hpred : (GPred.nonzero (GExpr.lit dv)).eval eenv aenv = true := by
+    simp [GPred.eval, GExpr.eval, hdv]
+  simp only [qromSub]
+  rw [show h + 13 = h + 12 + 1 from rfl, FormalRV.QParam.elab_ite, hpred]
+  simp only [if_true]
+  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq (x := ({ t := 7, toff := 1 } : Cost)) rfl
+    (FormalRV.QParamSpec.Grover.cost_seq (x := c1) hc1
+      (FormalRV.QParamSpec.Grover.cost_seq (x := ({ cliff := 1 } : Cost)) rfl
+        (FormalRV.QParamSpec.Grover.cost_seq (x := c2) hc2
+          (FormalRV.QParamSpec.Grover.cost_seq (x := ({ cliff := 1 } : Cost)) rfl
+            (FormalRV.QParamSpec.Grover.cost_seq (x := ({ cliff := 1 } : Cost)) rfl
+              (FormalRV.QParamSpec.Grover.cost_seq (x := ({ meas := 1 } : Cost)) rfl
+                (show (elabAt geGadgets aenv (h + 5) eenv
+                    (Circ.cif (slotE (.lit cb) (.lit dv))
+                      (Circ.H (wm1 (.lit ab) (.lit dv))
+                       ⨾ Circ.CX (.lit ct) (wm1 (.lit ab) (.lit dv))
+                       ⨾ Circ.H (wm1 (.lit ab) (.lit dv))
+                       ⨾ Circ.X (wm1 (.lit nb) (.lit dv))))).costN? 0 lenv aenv
+                  = some ({ cliff := 4 } : Cost) from rfl)))))))) ?_
+  simp only [FormalRV.QParamSpec.Grover.cost_add_eq, Option.some_inj, Cost.mk.injEq]
+  and_intros <;> omega
+
+/-- ★★ The leaf bases of a depth-`d+1` tree are the depth-`d` bases at `base` together with those at
+`base + 2^d` — `Finset.sum_range_add` and nothing else. -/
+theorem qromLeafSum_succ (Wv tOff : Nat) (tb : Nat → Nat) (base dv : Nat) :
+    qromLeafSum Wv tOff tb base (dv + 1)
+      = qromLeafSum Wv tOff tb base dv + qromLeafSum Wv tOff tb (base + 2 ^ dv) dv := by
+  unfold qromLeafSum
+  rw [show (2 : Nat) ^ (dv + 1) = 2 ^ dv + 2 ^ dv by ring, Finset.sum_range_add]
+  congr 1
+  refine Finset.sum_congr rfl ?_
+  intro a _
+  have he : tOff + base + (2 ^ dv + a) = tOff + (base + 2 ^ dv) + a := by omega
+  rw [he]
+
+set_option maxHeartbeats 1000000 in
+/-- ★★★★★★ **THE RECURSIVE COLUMN'S CIRCUIT HALF, AT EVERY `d`.**  The fuel is `f + 6·d + 14` and
+`f` is generalised inside the induction — that pair is exactly what §10.4 said could not be had. -/
+theorem unaryQROM_elab_cost {aenv : ArrEnv} (tb : Nat → Nat)
+    (hT : aenv.find? (fun p => p.1 == "T") = some ("T", tb)) (Wv : Nat) :
+    ∀ (dv base tOff f : Nat) (eenv lenv : VarEnv)
+      (dE WE addrE ancE pbE psE slE ssE ctE basE offE cbE : GExpr)
+      (m : MapExpr), m.isId = true →
+      dE.eval eenv aenv = dv → WE.eval eenv aenv = Wv →
+      basE.eval eenv aenv = base → offE.eval eenv aenv = tOff →
+      (elabAt geGadgets aenv (f + 6 * dv + 14) eenv
+          (Circ.call "unaryQROMSegCoh"
+            [dE, WE, addrE, ancE, pbE, psE, slE, ssE, ctE, basE, offE, cbE] m)).costN?
+          0 lenv aenv
+        = some (qromCost Wv tOff tb base dv) := by
+  intro dv
+  induction dv with
+  | zero =>
+      intro base tOff f eenv lenv dE WE addrE ancE pbE psE slE ssE ctE basE offE cbE m hm
+        hd hW hb hoff
+      obtain ⟨dd, hfind, _, _⟩ := unaryQROMSegCoh_defines
+      have hsub := qrom_subst (aenv := aenv) eenv dE WE addrE ancE pbE psE slE ssE ctE basE offE
+        cbE dd hfind
+      show (elabAt geGadgets aenv (f + 13 + 1) eenv _).costN? 0 lenv aenv = _
+      rw [FormalRV.QParam.elab_call_idM geGadgets aenv (f + 13) eenv hfind _ hm, hsub,
+          hd, hW, hb, hoff]
+      exact qrom_leaf_cost tb hT Wv base tOff (f + 1) eenv lenv _ _ _ _ _ _ _ _
+  | succ dv' ih =>
+      intro base tOff f eenv lenv dE WE addrE ancE pbE psE slE ssE ctE basE offE cbE m hm
+        hd hW hb hoff
+      obtain ⟨dd, hfind, _, _⟩ := unaryQROMSegCoh_defines
+      have hsub := qrom_subst (aenv := aenv) eenv dE WE addrE ancE pbE psE slE ssE ctE basE offE
+        cbE dd hfind
+      show (elabAt geGadgets aenv (f + 6 * (dv' + 1) + 13 + 1) eenv _).costN? 0 lenv aenv = _
+      rw [FormalRV.QParam.elab_call_idM geGadgets aenv (f + 6 * (dv' + 1) + 13) eenv hfind _ hm,
+          hsub, hd, hW, hb, hoff,
+          show f + 6 * (dv' + 1) + 13 = (f + 6 * dv' + 6) + 13 by ring]
+      have hc1 := ih (base + 2 ^ dv') tOff (f + 2) eenv lenv
+        (GExpr.sub (.lit (dv' + 1)) (.lit 1)) (.lit Wv) (.lit (addrE.eval eenv aenv))
+        (.lit (ancE.eval eenv aenv)) (.lit (pbE.eval eenv aenv)) (.lit (psE.eval eenv aenv))
+        (.lit (slE.eval eenv aenv)) (.lit (ssE.eval eenv aenv))
+        (wm1 (.lit (ancE.eval eenv aenv)) (.lit (dv' + 1)))
+        (GExpr.add (.lit base) (GExpr.pow (.lit 2) (GExpr.sub (.lit (dv' + 1)) (.lit 1))))
+        (.lit tOff) (.lit (cbE.eval eenv aenv)) (MapExpr.gen (GExpr.var "#i")) rfl rfl rfl rfl rfl
+      have hc2 := ih base tOff f eenv lenv
+        (GExpr.sub (.lit (dv' + 1)) (.lit 1)) (.lit Wv) (.lit (addrE.eval eenv aenv))
+        (.lit (ancE.eval eenv aenv)) (.lit (pbE.eval eenv aenv)) (.lit (psE.eval eenv aenv))
+        (.lit (slE.eval eenv aenv)) (.lit (ssE.eval eenv aenv))
+        (wm1 (.lit (ancE.eval eenv aenv)) (.lit (dv' + 1)))
+        (.lit base) (.lit tOff)
+        (GExpr.sub (GExpr.add (.lit (cbE.eval eenv aenv))
+          (GExpr.pow (.lit 2) (GExpr.sub (.lit (dv' + 1)) (.lit 1)))) (.lit 1))
+        (MapExpr.gen (GExpr.var "#i")) rfl rfl rfl rfl rfl
+      rw [show (f + 2) + 6 * dv' + 14 = (f + 6 * dv' + 6) + 10 by ring] at hc1
+      rw [show f + 6 * dv' + 14 = (f + 6 * dv' + 6) + 8 by ring] at hc2
+      refine Eq.trans (qrom_node_cost (f + 6 * dv' + 6) eenv lenv (dv' + 1) Wv _ _ _ _ _ _ _
+        base tOff _ (by omega) _ _ hc1 hc2) ?_
+      have hp : 1 ≤ 2 ^ dv' := Nat.one_le_two_pow
+      have hpp : (2 : Nat) ^ (dv' + 1) = 2 ^ dv' + 2 ^ dv' := by ring
+      simp only [qromCost, qromLeafSum_succ, Option.some_inj, Cost.mk.injEq, hpp]
+      and_intros <;> first | trivial | omega
+
+-- §15 — the recursive column, circuit half (2026-08-25)
+#print axioms unaryQROMSegCoh_defines
+#print axioms qrom_subst
+#print axioms qrom_leaf_cost
+#print axioms qrom_node_cost
+#print axioms qromLeafSum_succ
+#print axioms unaryQROM_elab_cost
 
 end FormalRV.Audit.GidneyEkera2021.ResourceProof
