@@ -80,7 +80,7 @@ spec shor:
                ∧  a % N ≠ 1
     assumes    {{ |0⟩_q[0, m) ⊗ |rev(bits, 1)⟩_q[m, m+bits) ⊗ |0⟩_q[m+bits, dim) }}
     ensures    {{ |0⟩_q[0, m) ⊗ |0⟩_q[m+bits, m + (4 * bits) + 3)
-                    ⊗ |0⟩_q[m + (4 * bits) + 3, dim) }}
+                    ⊗ |0⟩_q[m + (4 * bits) + 3, rec + m) }}
     outcomes   Pr[ rFound(c[0, m), m, r, a, N) ]
                  ≥ (4 * exp(-2)) / (pi^2 * (ilog2 N)^4)
     resource   { toffoli:  shorTof(m, bits, N, a, ainv),
