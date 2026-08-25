@@ -392,4 +392,46 @@ theorem mz_qppm_spec_holds (de : DefEnv) (F : Nat) (genv : PPMGadgetEnv) (ifuel 
 
 #print axioms mz_qppm_spec_holds
 
+
+/-! ## §8 ★★★★★ **`10_DJ.qppm` SHARES THE PRIMER'S GADGET LIBRARY — SO THIS ROW IS A *DJ* ROW**
+
+★★ MEASURED, THEN PROVED.  All twelve gadgets of `10_DJ.qppm` are byte-identical to
+`01_primer.qppm`'s — DJ adds a `program` and no gadget.  So `mz` in DJ is not "the same kind of
+gadget", it is THE SAME TERM, and §7 closes one of DJ's thirteen specs with nothing re-proved.
+
+★ THE USEFUL CONSEQUENCE IS FORWARD-LOOKING: every gadget proof against the primer library is
+automatically a DJ proof.  The library is where the leverage is, not the individual file. -/
+
+qppm_file_def djQppm from "FormalRV/PPM/Examples/10_DJ.qppm"
+
+/-- ★★★ **DJ'S GADGET LIBRARY *IS* THE PRIMER'S**, term for term. -/
+theorem dj_shares_the_primer_library : djQppm.gadgets = primerQppm.gadgets := rfl
+
+/-- ★ And in particular DJ's `mz` is the term §7 is about. -/
+theorem dj_mz_is_mzP :
+    (djQppm.gadgets.find? (fun g => g.name == "mz")).map (fun g => g.body) = some mzP := by
+  rw [dj_shares_the_primer_library]
+  exact mzBody_is_mzP
+
+open FormalRV.QParamSpec.QParamSpec in
+open FormalRV.QParamSpec.CorpusPrimer (mzReq) in
+/-- ★★★★★★ **ONE OF `10_DJ.qppm`'s THIRTEEN SPECS, CLOSED.**  Stated at DJ's OWN gadget — the
+`Option.some` peeled off `dj_mz_is_mzP` — so it is a theorem about that file, not a corollary a
+reader has to transport by hand. -/
+theorem dj_mz_qppm_spec_holds (de : DefEnv) (F : Nat) (genv : PPMGadgetEnv) (ifuel : Nat)
+    (aenv : ArrEnv) (ab mb anc : GExpr)
+    (hplace : ∀ (dim : Nat) (env : VarEnv),
+        mzReq.pre de F (Obligation.ctxOfEnv dim env) →
+          anc.eval env aenv < dim
+          ∧ (GExpr.var "q0").eval env aenv ≠ anc.eval env aenv
+          ∧ (GExpr.var "cb").eval env aenv ≠ anc.eval env aenv)
+    (g : PPMGadget) (hg : djQppm.gadgets.find? (fun g => g.name == "mz") = some g) :
+    Obligation.ppmSpecSat mzReq de F genv ifuel aenv ab mb anc g.body := by
+  have h : some g.body = some mzP := by rw [← dj_mz_is_mzP, hg]; rfl
+  rw [Option.some.inj h]
+  exact mz_qppm_spec_holds de F genv ifuel aenv ab mb anc hplace
+
+#print axioms dj_shares_the_primer_library
+#print axioms dj_mz_qppm_spec_holds
+
 end FormalRV.PPM.Proofs.PrimerMz
