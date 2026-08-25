@@ -158,6 +158,17 @@ noncomputable def padX (dim q : Nat) (h : q < dim) : SAInv dim where
     ext i j; fin_cases i <;> fin_cases j <;> simp [σx, Matrix.conjTranspose_apply]
   invol := by rw [pad_u_mul_pad_u, σx_mul_σx, pad_u_id h]
 
+
+/-- The `Y` axis at wire `q` — completes the family, and it is the axis the `quarterRot` ancilla
+LIVES on: `yKet` is `Y`'s `+1` eigenvector, which is what makes the gadget work at all. -/
+noncomputable def padY (dim q : Nat) (h : q < dim) : SAInv dim where
+  op := pad_u dim q σy
+  herm := by
+    rw [pad_u_conjTranspose]
+    congr 1
+    ext i j; fin_cases i <;> fin_cases j <;> simp [σy, Matrix.conjTranspose_apply]
+  invol := by rw [pad_u_mul_pad_u, σy_mul_σy, pad_u_id h]
+
 /-- ★★★ **THE PRODUCT AXIS `Z_a ⊗ Z_b` ON DISTINCT WIRES** — what `quarterRot`'s first measurement
 actually is, and the case `QuarterRotChannel` could not reach. -/
 noncomputable def padZZ (dim a b : Nat) (ha : a < dim) (hb : b < dim) (hab : a ≠ b) : SAInv dim :=

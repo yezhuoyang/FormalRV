@@ -385,6 +385,49 @@ theorem quarterRot_is_mixOn_of_S (ψ : StateVec 1) :
 
 #print axioms quarterRot_is_mixOn_of_S
 
+
+/-! ## §10 ★★★★★★ **THE PREP ESTABLISHES A `Y`-AXIS INVARIANT — AND IT LIFTS TO ANY WIRE**
+
+★★ THIS IS THE GENERAL-`dim` INGREDIENT, AND IT IS A ONE-WIRE FACT.  §9's discharge is stated at
+`dim = 2` because it is written with `⊗ᵥ`.  The way OFF that is to stop describing the ancilla by a
+VECTOR and describe it by an INVARIANT: after `prepMagic .yState`, wire `A` satisfies `Y_A = +1`.
+That is an operator identity on ONE wire, so `pad_u` lifts it to arbitrary `A` at arbitrary `dim`
+with no two-wire padding abstraction — which is what made the general lift look hard.
+
+⚠ `σy · (S·H) ≠ S·H` — the identity is only valid ON THE `|0⟩` COLUMN, which is why `proj0`
+appears.  That is exactly `prepCirc`'s own stated `PrepFromZero` precondition, in operator form. -/
+
+/-- ★★★ **`|Y+⟩` IS `Y`'s `+1` EIGENVECTOR** — the fact the whole `quarterRot` gadget rests on,
+and it was proved nowhere. -/
+theorem sigmaY_yKet : σy * yKet = yKet := by
+  ext i j
+  rw [Matrix.mul_apply, Fin.sum_univ_two]
+  fin_cases i <;> fin_cases j <;>
+    simp [σy, yKet] <;> ring_nf <;> simp [Complex.I_sq] <;> ring
+
+/-- ★★★★★★ **THE PREP, AS AN OPERATOR IDENTITY ON ONE WIRE.**  `σy` fixes `S·H` restricted to the
+`|0⟩` column — i.e. preparing from `|0⟩` lands in the `Y = +1` eigenspace. -/
+theorem sigmaY_fixes_prep : σy * (sMatrix2 * hMatrix) * proj0 = (sMatrix2 * hMatrix) * proj0 := by
+  have h := sqrt2_half_eq
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [σy, sMatrix2, hMatrix, proj0, Matrix.mul_apply, Fin.sum_univ_two] <;>
+    ring_nf <;> simp [Complex.I_sq] <;> ring
+
+/-- ★★★★★★ **AND IT LIFTS TO ANY WIRE AT ANY `dim`** — by `pad_u`, because it is a one-wire
+identity.  This is the statement a general-`dim` quarterRot proof consumes in place of
+"the ancilla is `yKet`". -/
+theorem padY_fixes_prep (dim A : Nat) (hA : A < dim) :
+    pad_u dim A σy * pad_u dim A (sMatrix2 * hMatrix) * BaseUCom.proj A dim false
+      = pad_u dim A (sMatrix2 * hMatrix) * BaseUCom.proj A dim false := by
+  show _ * _ * pad_u dim A (BaseUCom.bool_to_matrix false) = _ * pad_u dim A _
+  rw [pad_u_mul_pad_u, pad_u_mul_pad_u, pad_u_mul_pad_u]
+  congr 1
+  simpa using sigmaY_fixes_prep
+
+#print axioms sigmaY_yKet
+#print axioms padY_fixes_prep
+
 /-- ⚠⚠ **ANTI-VACUITY: the two axes are DIFFERENT operators.**  Without this, §2 could be four
 equations about one projector wearing two names, and §3 would collapse.  `Z⊗Z` and `I⊗X` disagree
 already at entry `(0,1)`: the first is diagonal, the second is not. -/
