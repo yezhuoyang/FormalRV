@@ -361,7 +361,13 @@ def Band.resolve (b : Band) (reg : String) (e : IdxExpr) : Except String (IdxExp
 a band with no logical qubits can address nothing"
   else if b.k == 1 then
     -- ★ THE LOGICAL INDEX IS WRITTEN, NOT OMITTED, even though it can only be 0.
-    .ok (.add b.patch0 e, .lit 0)
+    -- ⚠ A CLOSED SUM IS FOLDED.  `Render.familyOfPatch` needs a GROUND index to name the family,
+    --   and `.add (.lit 5) (.lit 0)` is not one — the ancilla patch printed as `?patch(5 + 0)`,
+    --   a marker the reader refuses, purely because the two literals were never added.
+    .ok (match b.patch0, e with
+         | .lit m, .lit n => .lit (m + n)
+         | p, e => .add p e,
+         .lit 0)
   else
     match e with
     | .lit v => .ok (.add b.patch0 (.lit (v / b.k)), .lit (v % b.k))

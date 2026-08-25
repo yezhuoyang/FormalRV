@@ -45,7 +45,6 @@ def jobs : List (String × String × List (String × Nat)) :=
   , ("FormalRV/PPM/Examples/10_DJ.qppm",        "10_DJ",        [("n", 4), ("a", 5), ("rec", 1)])
   , ("FormalRV/PPM/Examples/20_Grover.qppm",    "20_Grover",    [("n", 4), ("k", 2), ("s", 1), ("anc", 1), ("rec", 1)])
   , ("FormalRV/PPM/Examples/30_MeasAdder.qppm", "30_MeasAdder", [("n", 2)])
-  , ("FormalRV/PPM/Examples/40_Lookup.qppm",    "40_Lookup",    [("n", 4), ("d", 2)])
   , ("FormalRV/PPM/Examples/ex_DJ.qppm",        "ex_DJ",        [("n", 4), ("a", 5), ("rec", 1)])
   , ("FormalRV/PPM/Examples/ex_Grover.qppm",    "ex_Grover",    [("n", 4), ("k", 2), ("s", 1), ("anc", 1), ("rec", 1)])
   , ("FormalRV/PPM/Examples/ex_Lookup.qppm",    "ex_Lookup",    [("n", 4), ("d", 2)])
@@ -53,6 +52,7 @@ def jobs : List (String × String × List (String × Nat)) :=
   , ("FormalRV/PPM/Examples/cuccaro.qppm",      "cuccaro",      [("n", 3)])
   , ("FormalRV/PPM/Examples/gidney.qppm",       "gidney",       [("n", 3)])
   , ("FormalRV/PPM/Examples/modmult.qppm",      "modmult",      [("n", 3)])
+  , ("FormalRV/PPM/Examples/40_Lookup.qppm",    "40_Lookup",    [("n", 4), ("d", 2)])
   , ("FormalRV/Audit/GidneyEkera2021/60_GE2021.qppm",  "60_GE2021",     [("n", 4)])
   , ("FormalRV/Audit/Gidney2025/70_Gidney2025.qppm",   "70_Gidney2025", [("n", 4)]) ]
 
@@ -67,6 +67,22 @@ records why: `ResourceKernel.canMerge` demands `s.grant.isSome`, so a corridor-f
 consequence of a ruling rather than of a default nobody chose.  ★ The flag existing is why this is
 a one-line change and not a rewrite: the decision was always meant to be somebody's. -/
 def corridorFree : LowerCtx := { LowerCtx.ofDistance 3 with emitCorridor := false }
+
+/-- **THE LOWERING CONTEXT WITH A REAL ANCILLA PATCH.**
+
+⚠⚠ `LowerCtx.ofDistance` sets `ancBand := ⟨"A", .var "ancPatch0", 1⟩` — a FREE IDENTIFIER.  Every
+merge therefore named `Q[ancPatch0][0]`, which grounds to patch **0**, colliding with the first data
+patch; `obMergedN` then saw ONE distinct operand where two were declared and reported *"declared
+n = 18 but its operands hold 9"*.  That single defect is what kept every emitted artifact from
+parsing, and it was an ancilla-INDEXING bug wearing an arithmetic contradiction's clothes.
+
+★ The ancilla patch sits JUST PAST THE DATA — patch `width` in the one register the emitter lays
+out — so it is distinct from every data patch by construction.
+★ MEASURED: the whole corpus uses exactly ONE ancilla slot (`ancPatch0` and `ancPatch0 + 0` are the
+only offsets that appear), which is `Lower.lean` §H's *"an implicitly-recycled single slot"*.  So
+one extra patch is enough, and `q:` grows by exactly one. -/
+def ctxFor (width : Nat) : LowerCtx :=
+  { corridorFree with ancBand := ⟨"Q", .lit width, 1⟩ }
 
 /-- **★★ THE COMPILER READS BACK WHAT IT JUST WROTE.**
 
@@ -97,7 +113,8 @@ def main : IO Unit := do
         -- ★ A library declares no program, so its qubit width is whatever its gadgets address.
         --   `max 1` keeps the `codes:` line from declaring ZERO patches, which the reader refuses.
         let width := Nat.max (qE.eval env) 1
-        let fam : BlockFamily := ⟨"Q", width, Codes.Surface.rotatedSurface 3, 1⟩
+        -- ★ width data patches + ONE ancilla patch, at index `width`.
+        let fam : BlockFamily := ⟨"Q", width + 1, Codes.Surface.rotatedSurface 3, 1⟩
         let base : File.QecFile :=
           -- ⚠ ONLY THE PARAMETERS THE WITNESS BINDS.  A `.qppm` declares rotation parameters
           --   (`theta`, `phaseNum`, `phaseDen`) that this lowering never reaches — every rotation
@@ -107,14 +124,14 @@ def main : IO Unit := do
           --   value would be inventing one.
           { params := f.params.filter (fun v => pt.any (fun b => b.1 == v)),
             points := [pt], decl := ⟨[fam]⟩
-          , qubits := qE, cbits := cE, anc := .lit 0, prog := .skip, claims := [] }
+          , qubits := AncBand.addN qE (.lit 1), cbits := cE, anc := .lit 0, prog := .skip, claims := [] }
         if f.prog matches .nop then
           -- ── LIBRARY ────────────────────────────────────────────────────────────────────────
-          match lowerEnvOf (corridorFree) f.gadgets with
+          match lowerEnvOf (ctxFor width) f.gadgets with
           | .error e => IO.println s!"{nm}: LIBRARY, gadgets REFUSED: {e.take 120}"
                         refused := refused + 1
           | .ok lg =>
-            let qreg : File.RegDecl := ⟨"Surface", .lit width, "Q"⟩
+            let qreg : File.RegDecl := ⟨"Surface", .lit (width + 1), "Q"⟩
             let gs0 : List File.Gadget :=
               lg.map (fun e => { name := e.1, formals := e.2.1, body := e.2.2.1, regs := [qreg] })
             -- ★ A library's ancilla is per-GADGET: each body is rebased against its own `abase`
@@ -142,8 +159,8 @@ def main : IO Unit := do
           -- ⚠ `lowerBody` builds its OWN `LowerCtx.ofDistance` internally, so it never saw the flag —
           --   the gadgets came out corridor-free and the PROGRAM body did not.  `lowerWith` takes
           --   the context explicitly, which is the whole reason it exists beside `lowerBody`.
-          match lowerEnvOf corridorFree f.gadgets,
-                (lowerWith corridorFree f.gadgets f.prog).map Prod.fst with
+          match lowerEnvOf (ctxFor width) f.gadgets,
+                (lowerWith (ctxFor width) f.gadgets f.prog).map Prod.fst with
           | .error e, _ => IO.println s!"{nm}: REFUSED: {e.take 200}"; refused := refused + 1
           | _, .error e => IO.println s!"{nm}: REFUSED: {e.take 200}"; refused := refused + 1
           | .ok lg, .ok p =>
@@ -151,7 +168,7 @@ def main : IO Unit := do
             --    emits `Q[...]` throughout and `Q` is the program's register; a gadget that
             --    named it without declaring it is exactly the violation the grammar refuses,
             --    and it was sitting in the compiler's own output.
-            let qreg : File.RegDecl := ⟨"Surface", .lit width, "Q"⟩
+            let qreg : File.RegDecl := ⟨"Surface", .lit (width + 1), "Q"⟩
             let gs0 : List File.Gadget :=
               lg.map (fun e => { name := e.1, formals := e.2.1, body := e.2.2.1, regs := [qreg] })
             -- ★★ THE ANCILLA ALLOCATOR.  Placeholder floorplan rows become 1-D `anc[lo,hi)` bands,
@@ -164,9 +181,20 @@ def main : IO Unit := do
             --    open seam, and the syndrome band is ASSIGNED by the same `rounds × checkCount`
             --    product `File.obExtract` checks.
             let D : QecDecl := ⟨[fam]⟩
-            let gs := gs1.map (fun g =>
-              { g with body := SurfaceFill.addRegArg (.lit 0) (SurfaceFill.prune (SurfaceFill.fill D [] {} g.body).1) })
-            let p := SurfaceFill.addRegArg (.lit 0) (SurfaceFill.prune (SurfaceFill.fill D [] {} p1).1)
+            -- ★ gadgets FIRST, in declaration order, so the program's walk can price every call.
+            let (cApp, gsF) := SurfaceFill.fillGadgets D gs1
+            let gs := gsF.map (fun g =>
+              { g with body := SurfaceFill.addRegArg (.lit 0) (SurfaceFill.prune g.body) })
+            -- ★★ `c:` IS THE SYNDROME WIDTH, NOT THE `.qppm`'s `c:`.  They are DIFFERENT REGISTERS:
+            --    the `.qppm`'s `c` is the PPM OUTCOME register (one bit per measurement), while a
+            --    `.qec`'s `c` is the SYNDROME band an `extract` writes — `rounds × checkCount` per
+            --    extraction.  Carrying the `.qppm` width over gave `c: 9` against a body writing
+            --    432 bits.  ★ The total comes from the SAME walk that handed out the bands, so the
+            --    header cannot drift from the body.
+            let (pFilled, stEnd) := SurfaceFill.fill D cApp {} p1
+            -- ★ `fill` already appended each call's `cbase`; only the register base is left.
+            let p := SurfaceFill.addRegArg (.lit 0) (SurfaceFill.prune pFilled)
+            let cE := stEnd.cbase
             -- ★ and DECLARE every merged type the file binds — a merge names a type `codes:` lists.
             let mts := (gs.flatMap (fun g => SurfaceFill.mergedTypes D g.body)
                           ++ SurfaceFill.mergedTypes D p).foldl
@@ -174,9 +202,10 @@ def main : IO Unit := do
             let tys : List File.CodeType :=
               ⟨"Surface", 9, 1, "3", some (Codes.Surface.rotatedSurface 3)⟩
                 :: mts.map (fun t => ⟨t.1, t.2, 1, "3", none⟩)
-            let qregs : List File.RegDecl := [⟨"Surface", FormalRV.QEC.Parametric.IdxExpr.lit width, "Q"⟩]
+            let qregs : List File.RegDecl := [⟨"Surface", FormalRV.QEC.Parametric.IdxExpr.lit (width + 1), "Q"⟩]
             let out := renderFile
-              { base with prog := p, gadgets := gs, anc := ancE, types := tys, regs := qregs }
+              { base with prog := p, gadgets := gs, anc := ancE, cbits := cE,
+                          types := tys, regs := qregs }
             IO.FS.writeFile s!"FormalRV/QEC/Exercises/{nm}.qec" out
             let gn := gs.foldl (fun a g => a + QECProg.nodes g.body) 0
             IO.println s!"{nm}: PROGRAM  nodes={QECProg.nodes p}, {gs.length} gadgets(nodes={gn})  {verdictOf out}"

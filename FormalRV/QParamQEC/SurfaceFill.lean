@@ -120,7 +120,14 @@ def fill (D : QecDecl) (A : Appetite) : St → QECProg → QECProg × St
                   else addN st.cbase (mulN (subN (.var v) lo) (cUsed D A 0 b))
       let (b', st') := fill D A { st with cbase := base } b
       (.forRange v lo hi b', { st' with cbase := st.cbase })
-  | st, .call nm args => (.call nm args, st)
+  -- ★★ A CALL IS PASSED THE CALLER'S CURRENT POSITION, AND ADVANCES BY WHAT THE CALLEE WRITES.
+  --   Passing a constant `0` (which is what a blanket append did) made every callee start its
+  --   syndrome bands at bit 0, colliding with its caller's — the reader then measured the UNION at
+  --   432 where this counter said 216, an exact factor of two that looked like double-counting and
+  --   was actually an overlap.  Same shape as `AncBand.rebase`'s call arm.
+  | st, .call nm args =>
+      (.call nm (args ++ [st.cbase]),
+       { st with cbase := addN st.cbase (cUsed D A 0 (.call nm args)) })
   | st, .stmt s =>
       match s with
       | .alloc r => (.stmt (.alloc r), { st with anc := bandOfRegion r })
@@ -189,6 +196,35 @@ def prune : QECProg → QECProg
       | .skip => .skip
       | b' => .forRange v lo hi b'
   | .call nm args => .call nm args
+
+/-- The synthesised syndrome-base formal — the twin of `AncBand.abaseName`, and the `cbase` that
+`13_gadget_call.qec` writes by hand. -/
+def cbaseName : String := "cbase"
+
+/-- Append the syndrome base to every call, mirroring `AncBand`'s ancilla base. -/
+def addCArg (base : IdxExpr) : QECProg → QECProg
+  | .skip => .skip
+  | .stmt s => .stmt s
+  | .seq a b => .seq (addCArg base a) (addCArg base b)
+  | .forRange v lo hi b => .forRange v lo hi (addCArg base b)
+  | .call nm args => .call nm (args ++ [base])
+
+/-- **THE GADGET TABLE, FILLED AND REBASED IN DECLARATION ORDER.**
+
+⚠⚠ WITHOUT THIS THE PROGRAM'S `c:` TOTAL IS SHORT BY EVERYTHING ITS GADGETS WRITE.  `cUsed`'s
+`.call` arm reads an APPETITE table; handed an empty one it charges every call ZERO, so `10_DJ`
+declared `c: 216` against a body the reader measured at 432 — exactly the gadget half, missing.
+★ Declaration order is what makes one pass enough, the same C8 argument `AncBand.rebaseGadgets` and
+`File.resolveEnv` both run on. -/
+def fillGadgets (D : QecDecl) (gs : List File.Gadget) : Appetite × List File.Gadget :=
+  gs.foldl
+    (fun (acc : Appetite × List File.Gadget) g =>
+      let A := acc.1
+      let use := cUsed D A 0 g.body
+      let body' := (fill D A { cbase := .var cbaseName } g.body).1
+      (A ++ [(g.name, g.formals ++ [cbaseName], use)],
+       acc.2 ++ [{ g with formals := g.formals ++ [cbaseName], body := body' }]))
+    ([], [])
 
 /-- **APPEND THE REGISTER BASE TO EVERY CALL.**
 
