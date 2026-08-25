@@ -389,4 +389,709 @@ theorem the_measured_lookupAddAt_clifford :
 #print axioms wdLookupAddAt_specCostOK
 #print axioms wdLookupAddAt_refutes_a_wrong_clifford
 
+
+/-! ## §5 `wdWindowStep` — copy the window in, read-and-add, copy it back out
+
+⚠ STATED IN GENERAL `jE` AND `toE`.  `wdWindowedMul` passes the loop binder for `j` and
+`tOff + j·2^w` for the offset, both EXPRESSIONS; a literal-only lemma could not be cited at the
+cell without forcing the `isDefEq` expansion. -/
+
+qparmspec_def rWS from "FormalRV/Arithmetic/Windowed/windowed.prog" for "wdWindowStep"
+
+theorem wdWindowStep_resource_is_the_parse :
+    rWS.resource
+      = [(ResKey.toffoli,
+           SExpr.add (SExpr.mul (SExpr.mul (SExpr.lit 4) (SExpr.var "w"))
+             (SExpr.pow (SExpr.lit 2) (SExpr.var "w"))) (SExpr.mul (SExpr.lit 2) (SExpr.var "bits"))),
+         (ResKey.t,
+           SExpr.add (SExpr.mul (SExpr.mul (SExpr.lit 28) (SExpr.var "w"))
+             (SExpr.pow (SExpr.lit 2) (SExpr.var "w"))) (SExpr.mul (SExpr.lit 14) (SExpr.var "bits"))),
+         (ResKey.clifford,
+           SExpr.add
+             (SExpr.add
+               (SExpr.mul (SExpr.lit 2)
+                 (SExpr.app "readCliff" [SExpr.var "w", SExpr.var "W", SExpr.var "tOff"]))
+               (SExpr.mul (SExpr.lit 4) (SExpr.var "bits")))
+             (SExpr.mul (SExpr.lit 2) (SExpr.var "w"))),
+         (ResKey.rot, SExpr.lit 0), (ResKey.meas, SExpr.lit 0)] := rfl
+
+theorem wdWindowStep_resource_is_not_empty : rWS.resource ≠ [] := by
+  rw [wdWindowStep_resource_is_the_parse]; simp
+
+/-- ★ the priced parse, at a general window index and a general table offset. -/
+theorem wdWindowStep_cost_G (F W WD BITS : Nat) (qsE ybE jE toE : GExpr) (TVa : Nat → Nat)
+    (env : VarEnv) (aenv : ArrEnv)
+    (hTa : ∀ (a b : Nat) (e : VarEnv),
+      GExpr.eval e aenv (GExpr.idx "T" (GExpr.add (GExpr.lit a) (GExpr.lit b))) = TVa (a + b)) :
+    Circ.cost? env aenv (elabAt wdG aenv (F+20) env
+        (Circ.call "wdWindowStep"
+          [GExpr.lit W, GExpr.lit WD, GExpr.lit BITS, qsE, ybE, jE, toE]
+          MapExpr.idM))
+      = some { t := 28*W*2^W + 14*BITS, toff := 4*W*2^W + 2*BITS,
+               cliff := 2 * (∑ v ∈ Finset.range (2^W),
+                          (2*(W - popcN v W) + popcN (TVa ((toE.eval env aenv) + v)) WD))
+                        + 4*BITS + 2*W,
+               rot := 0, meas := 0 } := by
+  show (Circ.seq
+      (elabAt wdG aenv (F+18) env (Circ.call "wdCopyWindow"
+        [GExpr.lit W, GExpr.lit (ybE.eval env aenv), GExpr.lit (jE.eval env aenv)] MapExpr.idM))
+      (Circ.seq
+        (elabAt wdG aenv (F+17) env (Circ.call "wdLookupAddAt"
+          [GExpr.lit W, GExpr.lit WD, GExpr.lit BITS, GExpr.lit (qsE.eval env aenv),
+           GExpr.lit (toE.eval env aenv)] MapExpr.idM))
+        (elabAt wdG aenv (F+17) env (Circ.call "wdCopyWindow"
+          [GExpr.lit W, GExpr.lit (ybE.eval env aenv), GExpr.lit (jE.eval env aenv)]
+          MapExpr.idM)))).costN? 0 env aenv = _
+  refine Eq.trans (cost_seq
+    (wdCopyWindow_cost (F+14) W (ybE.eval env aenv) (jE.eval env aenv) env aenv)
+    (cost_seq
+      (wdLookupAddAt_cost_G F W WD BITS (qsE.eval env aenv) (GExpr.lit (toE.eval env aenv))
+        TVa env aenv hTa)
+      (wdCopyWindow_cost (F+13) W (ybE.eval env aenv) (jE.eval env aenv) env aenv))) ?_
+  -- ⚠ `ring`, NOT `omega`: the `t`/`toff` keys carry `2^W * (14*W)` on one side and `28*W*2^W`
+  --   on the other, and omega cannot multiply two variables — it returns a spurious
+  --   counterexample rather than failing on the shape.
+  simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq, GExpr.eval,
+    Finset.sum_const, Finset.card_range, smul_eq_mul]
+  and_intros <;> first | trivial | ring | omega
+
+/-- ★ the `clifford` line as a VALUE. -/
+theorem v_ws (F : Nat) (c : Ctx) (W WD BITS TO : Nat) (TVa : Nat → Nat)
+    (hw : c.lookupVar "w" = ((W : ℕ) : ℂ)) (hwd : c.lookupVar "W" = ((WD : ℕ) : ℂ))
+    (hb : c.lookupVar "bits" = ((BITS : ℕ) : ℂ)) (hto : c.lookupVar "tOff" = ((TO : ℕ) : ℂ))
+    (hTc : ∀ i, c.lookupArr "T" i = ((TVa i : ℕ) : ℂ)) :
+    SExpr.evalF wdD (F+3) c
+        (SExpr.add
+          (SExpr.add
+            (SExpr.mul (SExpr.lit 2)
+              (SExpr.app "readCliff" [SExpr.var "w", SExpr.var "W", SExpr.var "tOff"]))
+            (SExpr.mul (SExpr.lit 4) (SExpr.var "bits")))
+          (SExpr.mul (SExpr.lit 2) (SExpr.var "w")))
+      = (((2 * (∑ v ∈ Finset.range (2^W),
+             (2*(W - popcN v W) + popcN (TVa (TO + v)) WD)) + 4*BITS + 2*W : Nat)) : ℂ) :=
+  valN_add wdD (F+3) c _ _
+    (2 * (∑ v ∈ Finset.range (2^W), (2*(W - popcN v W) + popcN (TVa (TO + v)) WD)) + 4*BITS)
+    (2*W)
+    (v_la F c W WD BITS TO TVa hw hwd hb hto hTc)
+    (valN_mul wdD (F+3) c _ _ 2 W (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw))
+
+theorem wdWindowStep_specCostOK (F : Nat) (c : Ctx) (W WD BITS TO : Nat) (TVa : Nat → Nat)
+    (hw : c.lookupVar "w" = ((W : ℕ) : ℂ)) (hwd : c.lookupVar "W" = ((WD : ℕ) : ℂ))
+    (hb : c.lookupVar "bits" = ((BITS : ℕ) : ℂ)) (hto : c.lookupVar "tOff" = ((TO : ℕ) : ℂ))
+    (hTc : ∀ i, c.lookupArr "T" i = ((TVa i : ℕ) : ℂ)) :
+    specCostOK rWS wdD (F+3) c
+      { t := 28*W*2^W + 14*BITS, toff := 4*W*2^W + 2*BITS,
+        cliff := 2 * (∑ v ∈ Finset.range (2^W),
+                   (2*(W - popcN v W) + popcN (TVa (TO + v)) WD)) + 4*BITS + 2*W,
+        rot := 0, meas := 0 } := by
+  intro key val hmem
+  rw [wdWindowStep_resource_is_the_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
+  · exact toI_of_natCast_eq (m := 4*W*2^W + 2*BITS) (v_wpow (F+3) c W BITS 4 2 hw hb)
+  · exact toI_of_natCast_eq (m := 28*W*2^W + 14*BITS) (v_wpow (F+3) c W BITS 28 14 hw hb)
+  · exact toI_of_natCast_eq
+      (m := 2 * (∑ v ∈ Finset.range (2^W),
+              (2*(W - popcN v W) + popcN (TVa (TO + v)) WD)) + 4*BITS + 2*W)
+      (v_ws F c W WD BITS TO TVa hw hwd hb hto hTc)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+
+theorem wdWindowStep_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (W WD BITS TO : Nat)
+    (TVa : Nat → Nat)
+    (hw : c.lookupVar "w" = ((W : ℕ) : ℂ)) (hwd : c.lookupVar "W" = ((WD : ℕ) : ℂ))
+    (hb : c.lookupVar "bits" = ((BITS : ℕ) : ℂ)) (hto : c.lookupVar "tOff" = ((TO : ℕ) : ℂ))
+    (hTc : ∀ i, c.lookupArr "T" i = ((TVa i : ℕ) : ℂ))
+    (k : Cost)
+    (hk : k.cliff ≠ 2 * (∑ v ∈ Finset.range (2^W),
+             (2*(W - popcN v W) + popcN (TVa (TO + v)) WD)) + 4*BITS + 2*W) :
+    ¬ specCostOK rWS wdD (F+3) c k := by
+  intro h
+  have hmem : (ResKey.clifford,
+      SExpr.add
+        (SExpr.add
+          (SExpr.mul (SExpr.lit 2)
+            (SExpr.app "readCliff" [SExpr.var "w", SExpr.var "W", SExpr.var "tOff"]))
+          (SExpr.mul (SExpr.lit 4) (SExpr.var "bits")))
+        (SExpr.mul (SExpr.lit 2) (SExpr.var "w"))) ∈ rWS.resource := by
+    rw [wdWindowStep_resource_is_the_parse]; simp
+  have h2 : ((k.cliff : ℕ) : ℤ) = toI (SExpr.evalF wdD (F+3) c
+      (SExpr.add
+        (SExpr.add
+          (SExpr.mul (SExpr.lit 2)
+            (SExpr.app "readCliff" [SExpr.var "w", SExpr.var "W", SExpr.var "tOff"]))
+          (SExpr.mul (SExpr.lit 4) (SExpr.var "bits")))
+        (SExpr.mul (SExpr.lit 2) (SExpr.var "w")))) := h _ _ hmem
+  rw [← toI_of_natCast_eq
+        (m := 2 * (∑ v ∈ Finset.range (2^W),
+                (2*(W - popcN v W) + popcN (TVa (TO + v)) WD)) + 4*BITS + 2*W)
+        (v_ws F c W WD BITS TO TVa hw hwd hb hto hTc)] at h2
+  exact hk (by exact_mod_cast h2)
+
+/-- ⚠ INHABITED at the MEASURED point: `2·17 + 12 + 4 = 50`, which is what `Circ.cost?` printed. -/
+theorem wdWindowStep_refutes_five_at_the_measured_point (F : Nat) (c : Ctx)
+    (hw : c.lookupVar "w" = ((2 : ℕ) : ℂ)) (hwd : c.lookupVar "W" = ((4 : ℕ) : ℂ))
+    (hb : c.lookupVar "bits" = ((3 : ℕ) : ℂ)) (hto : c.lookupVar "tOff" = ((0 : ℕ) : ℂ))
+    (hTc : ∀ i, c.lookupArr "T" i = ((([5,3,9,14].getD i 0) : ℕ) : ℂ)) :
+    ¬ specCostOK rWS wdD (F+3) c { cliff := 5 } :=
+  wdWindowStep_refutes_a_wrong_clifford F c 2 4 3 0 (fun i => [5,3,9,14].getD i 0)
+    hw hwd hb hto hTc { cliff := 5 } (by decide)
+
+theorem the_measured_windowStep_clifford :
+    2 * (∑ v ∈ Finset.range (2^2),
+      (2*(2 - popcN v 2) + popcN ([5,3,9,14].getD (0 + v) 0) 4)) + 4*3 + 2*2 = 50 := by decide
+
+#print axioms wdWindowStep_cost_G
+#print axioms wdWindowStep_specCostOK
+#print axioms wdWindowStep_refutes_a_wrong_clifford
+
+
+/-! ## §6 ★★★★★★ `wdWindowedMul` — THE OUTER Σ, over windows
+
+★ `for 0 ≤ j < numWin: wdWindowStep(…, tOff + j·2^w)`.  The cell's cost VARIES with `j` — through
+the table offset, and only through it — so this is `cost_call_forRange_sum_env` again.
+
+⚠⚠ THIS IS A Σ OF Σs.  Each window's `clifford` is itself `2·readCliff(…) + 4·bits + 2·w`, and
+`readCliff` is a Σ over table rows.  The two layers never interact: the outer one is the loop rule,
+the inner one is `v_readCliff`, and `evalF_sum_nat` composes them.
+
+⚠ `fc = 24` — `groundAfter` must descend `wdWindowStep → wdLookupAddAt → ulMultiIteration →
+ulIteration → …` to a primitive, and its fuel must be a NUMERAL. -/
+
+qparmspec_def rWM from "FormalRV/Arithmetic/Windowed/windowed.prog" for "wdWindowedMul"
+
+theorem wdWindowedMul_resource_is_the_parse :
+    rWM.resource
+      = [(ResKey.toffoli,
+           SExpr.mul (SExpr.var "numWin")
+             (SExpr.add (SExpr.mul (SExpr.mul (SExpr.lit 4) (SExpr.var "w"))
+               (SExpr.pow (SExpr.lit 2) (SExpr.var "w")))
+               (SExpr.mul (SExpr.lit 2) (SExpr.var "bits")))),
+         (ResKey.t,
+           SExpr.mul (SExpr.var "numWin")
+             (SExpr.add (SExpr.mul (SExpr.mul (SExpr.lit 28) (SExpr.var "w"))
+               (SExpr.pow (SExpr.lit 2) (SExpr.var "w")))
+               (SExpr.mul (SExpr.lit 14) (SExpr.var "bits")))),
+         (ResKey.clifford,
+           SExpr.sum "j" (SExpr.var "numWin")
+             (SExpr.add
+               (SExpr.add
+                 (SExpr.mul (SExpr.lit 2)
+                   (SExpr.app "readCliff" [SExpr.var "w", SExpr.var "W",
+                     SExpr.add (SExpr.var "tOff")
+                       (SExpr.mul (SExpr.var "j") (SExpr.pow (SExpr.lit 2) (SExpr.var "w")))]))
+                 (SExpr.mul (SExpr.lit 4) (SExpr.var "bits")))
+               (SExpr.mul (SExpr.lit 2) (SExpr.var "w")))),
+         (ResKey.rot, SExpr.lit 0), (ResKey.meas, SExpr.lit 0)] := rfl
+
+theorem wdWindowedMul_resource_is_not_empty : rWM.resource ≠ [] := by
+  rw [wdWindowedMul_resource_is_the_parse]; simp
+
+/-- one window's clifford, as a function of the window index — the summand of both halves. -/
+abbrev winCliff (W WD BITS : Nat) (TVa : Nat → Nat) (TO : Nat) (j : Nat) : Nat :=
+  2 * (∑ v ∈ Finset.range (2^W),
+    (2*(W - popcN v W) + popcN (TVa (TO + j * 2^W + v)) WD)) + 4*BITS + 2*W
+
+theorem wdWindowedMul_cost (F W WD BITS NW TO : Nat) (qsE ybE : GExpr) (TVa : Nat → Nat)
+    (env : VarEnv) (aenv : ArrEnv)
+    (hTa : ∀ (a b : Nat) (e : VarEnv),
+      GExpr.eval e aenv (GExpr.idx "T" (GExpr.add (GExpr.lit a) (GExpr.lit b))) = TVa (a + b)) :
+    Circ.cost? env aenv (elabAt wdG aenv (F+26) env
+        (Circ.call "wdWindowedMul"
+          [GExpr.lit W, GExpr.lit WD, GExpr.lit BITS, qsE, ybE,
+           GExpr.lit NW, GExpr.lit TO] MapExpr.idM))
+      = some { t := ∑ _j ∈ Finset.range NW, (28*W*2^W + 14*BITS),
+               toff := ∑ _j ∈ Finset.range NW, (4*W*2^W + 2*BITS),
+               cliff := ∑ j ∈ Finset.range NW, winCliff W WD BITS TVa TO j,
+               rot := 0, meas := 0 } := by
+  have hstep := FormalRV.QParamSpec.CostCallLoop.cost_call_forRange_sum_env
+    (genv := wdG) (aenv := aenv) env env (F+24) 24
+    (name := "wdWindowedMul") rfl
+    [GExpr.lit W, GExpr.lit WD, GExpr.lit BITS, qsE, ybE,
+     GExpr.lit NW, GExpr.lit TO]
+    (m := MapExpr.idM) rfl rfl
+    (v := "j") (lo := GExpr.lit 0) (hi := GExpr.lit NW)
+    (cell := Circ.call "wdWindowStep"
+      [GExpr.lit W, GExpr.lit WD, GExpr.lit BITS, GExpr.lit (qsE.eval env aenv),
+       GExpr.lit (ybE.eval env aenv), GExpr.var "j",
+       GExpr.add (GExpr.lit TO)
+         (GExpr.mul (GExpr.var "j") (GExpr.pow (GExpr.lit 2) (GExpr.lit W)))] MapExpr.idM)
+    rfl (by omega) rfl
+    (fun j => ({ t := 28*W*2^W + 14*BITS, toff := 4*W*2^W + 2*BITS,
+                 cliff := 2 * (∑ v ∈ Finset.range (2^W),
+                            (2*(W - popcN v W) + popcN (TVa (TO + (0+j) * 2^W + v)) WD))
+                          + 4*BITS + 2*W,
+                 rot := 0, meas := 0 } : Cost))
+    (fun j => wdWindowStep_cost_G (F+4) W WD BITS
+      (GExpr.lit (qsE.eval env aenv)) (GExpr.lit (ybE.eval env aenv)) (GExpr.var "j")
+      (GExpr.add (GExpr.lit TO)
+        (GExpr.mul (GExpr.var "j") (GExpr.pow (GExpr.lit 2) (GExpr.lit W))))
+      TVa (("j", 0 + j) :: env) aenv hTa)
+  refine Eq.trans hstep ?_
+  simp [GExpr.eval, winCliff]
+
+/-- ★ ONE WINDOW'S `clifford`, AS A VALUE, at an arbitrary binder value for `j`.
+    ⚠ `WWe` is the `readCliff` WIDTH ARGUMENT and it is a PARAMETER here on purpose:
+    `wdWindowedMul` passes `W` and `wdWindowedMulCircuit` passes `bits`.  Writing the lemma twice
+    would have made that substitution invisible. -/
+theorem v_winSummand (F : Nat) (c : Ctx) (W WD BITS TO : Nat) (TVa : Nat → Nat) (WWe : SExpr)
+    (j : Nat)
+    (hw : c.lookupVar "w" = ((W : ℕ) : ℂ)) (hb : c.lookupVar "bits" = ((BITS : ℕ) : ℂ))
+    (hto : c.lookupVar "tOff" = ((TO : ℕ) : ℂ))
+    (hWWe : ∀ x : ℂ, SExpr.evalF wdD (F+2) (c.withVar "j" x) WWe = ((WD : ℕ) : ℂ))
+    (hTc : ∀ i, c.lookupArr "T" i = ((TVa i : ℕ) : ℂ)) :
+    SExpr.evalF wdD (F+3) (c.withVar "j" ((j : ℕ) : ℂ))
+        (SExpr.add
+          (SExpr.add
+            (SExpr.mul (SExpr.lit 2)
+              (SExpr.app "readCliff" [SExpr.var "w", WWe,
+                SExpr.add (SExpr.var "tOff")
+                  (SExpr.mul (SExpr.var "j") (SExpr.pow (SExpr.lit 2) (SExpr.var "w")))]))
+            (SExpr.mul (SExpr.lit 4) (SExpr.var "bits")))
+          (SExpr.mul (SExpr.lit 2) (SExpr.var "w")))
+      = ((winCliff W WD BITS TVa TO j : Nat) : ℂ) := by
+  have hw' : (c.withVar "j" ((j : ℕ) : ℂ)).lookupVar "w" = ((W : ℕ) : ℂ) := by
+    simpa [Ctx.withVar, Ctx.lookupVar] using hw
+  have hb' : (c.withVar "j" ((j : ℕ) : ℂ)).lookupVar "bits" = ((BITS : ℕ) : ℂ) := by
+    simpa [Ctx.withVar, Ctx.lookupVar] using hb
+  have hto' : (c.withVar "j" ((j : ℕ) : ℂ)).lookupVar "tOff" = ((TO : ℕ) : ℂ) := by
+    simpa [Ctx.withVar, Ctx.lookupVar] using hto
+  have hj' : (c.withVar "j" ((j : ℕ) : ℂ)).lookupVar "j" = ((j : ℕ) : ℂ) := by
+    simp [Ctx.withVar, Ctx.lookupVar]
+  have hTc' : ∀ i, (c.withVar "j" ((j : ℕ) : ℂ)).lookupArr "T" i = ((TVa i : ℕ) : ℂ) := by
+    intro i; simpa [Ctx.withVar] using hTc i
+  have hoff : SExpr.evalF wdD (F+2) (c.withVar "j" ((j : ℕ) : ℂ))
+      (SExpr.add (SExpr.var "tOff")
+        (SExpr.mul (SExpr.var "j") (SExpr.pow (SExpr.lit 2) (SExpr.var "w"))))
+      = (((TO + j * 2^W : Nat)) : ℂ) :=
+    valN_add wdD (F+2) _ _ _ TO (j * 2^W) (valN_var _ _ _ _ _ hto')
+      (valN_mul wdD (F+2) _ _ _ j (2^W) (valN_var _ _ _ _ _ hj')
+        (valN_pow wdD (F+2) _ _ _ 2 W (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw')))
+  refine valN_add wdD (F+3) _ _ _ _ (2*W) ?_
+    (valN_mul wdD (F+3) _ _ _ 2 W (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw'))
+  refine valN_add wdD (F+3) _ _ _ _ (4*BITS) ?_
+    (valN_mul wdD (F+3) _ _ _ 4 BITS (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hb'))
+  refine valN_mul wdD (F+3) _ _ _ 2 _ (valN_lit _ _ _ _) ?_
+  refine Eq.trans (v_readCliff F (c.withVar "j" ((j : ℕ) : ℂ)) W WD (TO + j * 2^W) TVa
+    _ _ _ (valN_var _ _ _ _ _ hw') (hWWe _) hoff hTc') ?_
+  norm_num [Nat.add_assoc]
+
+theorem wdWindowedMul_specCostOK (F : Nat) (c : Ctx) (W WD BITS TO NW : Nat) (TVa : Nat → Nat)
+    (hw : c.lookupVar "w" = ((W : ℕ) : ℂ)) (hwd : c.lookupVar "W" = ((WD : ℕ) : ℂ))
+    (hb : c.lookupVar "bits" = ((BITS : ℕ) : ℂ)) (hto : c.lookupVar "tOff" = ((TO : ℕ) : ℂ))
+    (hnw : c.lookupVar "numWin" = ((NW : ℕ) : ℂ))
+    (hTc : ∀ i, c.lookupArr "T" i = ((TVa i : ℕ) : ℂ)) :
+    specCostOK rWM wdD (F+3) c
+      { t := NW * (28*W*2^W + 14*BITS), toff := NW * (4*W*2^W + 2*BITS),
+        cliff := ∑ j ∈ Finset.range NW, winCliff W WD BITS TVa TO j,
+        rot := 0, meas := 0 } := by
+  have hsum : SExpr.evalF wdD (F+3) c
+      (SExpr.sum "j" (SExpr.var "numWin")
+        (SExpr.add
+          (SExpr.add
+            (SExpr.mul (SExpr.lit 2)
+              (SExpr.app "readCliff" [SExpr.var "w", SExpr.var "W",
+                SExpr.add (SExpr.var "tOff")
+                  (SExpr.mul (SExpr.var "j") (SExpr.pow (SExpr.lit 2) (SExpr.var "w")))]))
+            (SExpr.mul (SExpr.lit 4) (SExpr.var "bits")))
+          (SExpr.mul (SExpr.lit 2) (SExpr.var "w"))))
+      = (((∑ j ∈ Finset.range NW, winCliff W WD BITS TVa TO j : Nat)) : ℂ) := by
+    rw [evalF_sum_nat wdD (F+3) c "j" _ _ NW (fun j => winCliff W WD BITS TVa TO j)
+      (valN_toN (valN_var _ _ _ _ _ hnw))
+      (fun j _ => v_winSummand F c W WD BITS TO TVa (SExpr.var "W") j hw hb hto
+        (fun x => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hwd)) hTc),
+      list_range_map_sum]
+  intro key val hmem
+  rw [wdWindowedMul_resource_is_the_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
+  · exact toI_of_natCast_eq (m := NW * (4*W*2^W + 2*BITS))
+      (valN_mul wdD (F+3) c _ _ NW _ (valN_var _ _ _ _ _ hnw) (v_wpow (F+3) c W BITS 4 2 hw hb))
+  · exact toI_of_natCast_eq (m := NW * (28*W*2^W + 14*BITS))
+      (valN_mul wdD (F+3) c _ _ NW _ (valN_var _ _ _ _ _ hnw) (v_wpow (F+3) c W BITS 28 14 hw hb))
+  · exact toI_of_natCast_eq (m := ∑ j ∈ Finset.range NW, winCliff W WD BITS TVa TO j) hsum
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+
+theorem wdWindowedMul_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (W WD BITS TO NW : Nat)
+    (TVa : Nat → Nat)
+    (hw : c.lookupVar "w" = ((W : ℕ) : ℂ)) (hwd : c.lookupVar "W" = ((WD : ℕ) : ℂ))
+    (hb : c.lookupVar "bits" = ((BITS : ℕ) : ℂ)) (hto : c.lookupVar "tOff" = ((TO : ℕ) : ℂ))
+    (hnw : c.lookupVar "numWin" = ((NW : ℕ) : ℂ))
+    (hTc : ∀ i, c.lookupArr "T" i = ((TVa i : ℕ) : ℂ))
+    (k : Cost) (hk : k.cliff ≠ ∑ j ∈ Finset.range NW, winCliff W WD BITS TVa TO j) :
+    ¬ specCostOK rWM wdD (F+3) c k := by
+  intro h
+  have hsum : SExpr.evalF wdD (F+3) c
+      (SExpr.sum "j" (SExpr.var "numWin")
+        (SExpr.add
+          (SExpr.add
+            (SExpr.mul (SExpr.lit 2)
+              (SExpr.app "readCliff" [SExpr.var "w", SExpr.var "W",
+                SExpr.add (SExpr.var "tOff")
+                  (SExpr.mul (SExpr.var "j") (SExpr.pow (SExpr.lit 2) (SExpr.var "w")))]))
+            (SExpr.mul (SExpr.lit 4) (SExpr.var "bits")))
+          (SExpr.mul (SExpr.lit 2) (SExpr.var "w"))))
+      = (((∑ j ∈ Finset.range NW, winCliff W WD BITS TVa TO j : Nat)) : ℂ) := by
+    rw [evalF_sum_nat wdD (F+3) c "j" _ _ NW (fun j => winCliff W WD BITS TVa TO j)
+      (valN_toN (valN_var _ _ _ _ _ hnw))
+      (fun j _ => v_winSummand F c W WD BITS TO TVa (SExpr.var "W") j hw hb hto
+        (fun x => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hwd)) hTc),
+      list_range_map_sum]
+  have hmem : (ResKey.clifford,
+      SExpr.sum "j" (SExpr.var "numWin")
+        (SExpr.add
+          (SExpr.add
+            (SExpr.mul (SExpr.lit 2)
+              (SExpr.app "readCliff" [SExpr.var "w", SExpr.var "W",
+                SExpr.add (SExpr.var "tOff")
+                  (SExpr.mul (SExpr.var "j") (SExpr.pow (SExpr.lit 2) (SExpr.var "w")))]))
+            (SExpr.mul (SExpr.lit 4) (SExpr.var "bits")))
+          (SExpr.mul (SExpr.lit 2) (SExpr.var "w")))) ∈ rWM.resource := by
+    rw [wdWindowedMul_resource_is_the_parse]; simp
+  have h2 := h _ _ hmem
+  rw [← toI_of_natCast_eq (m := ∑ j ∈ Finset.range NW, winCliff W WD BITS TVa TO j) hsum] at h2
+  exact hk (by exact_mod_cast h2)
+
+/-- ⚠ INHABITED at the MEASURED point `(w,W,bits,numWin) = (2,4,3,2)` over `[5,3,9,14,6,1,12,7]`:
+    window 0 costs `2·17+12+4 = 50`, window 1 costs `2·16+12+4 = 48`, total `98` — the number
+    `Circ.cost?` printed. -/
+theorem the_measured_windowedMul_clifford :
+    (∑ j ∈ Finset.range 2,
+      winCliff 2 4 3 (fun i => [5,3,9,14,6,1,12,7].getD i 0) 0 j) = 98 := by decide
+
+#print axioms wdWindowedMul_cost
+#print axioms wdWindowedMul_specCostOK
+#print axioms wdWindowedMul_refutes_a_wrong_clifford
+
+
+/-! ## §7 `wdWindowedMulCircuit` — the same loop at a FIXED wire layout, and `W := bits`
+
+⚠⚠ THE WIDTH ARGUMENT CHANGES.  The body calls `wdWindowedMul(w, bits, bits, …)`, so the table's
+word width is `bits`, not a free `W` — and the `resource` line says `readCliff(w, bits, …)`
+accordingly.  §6's `v_winSummand` is parameterised by that argument for exactly this reason; a
+copied lemma would have hidden the substitution.
+
+⚠ The step is `elab_call_idM` and NOT a `show` through `Circ.cost?`: a body that is itself a CALL
+makes `isDefEq` walk the whole callee expansion (the trap recorded at `ccSubConst_cost`). -/
+
+qparmspec_def rWMC from "FormalRV/Arithmetic/Windowed/windowed.prog"
+  for "wdWindowedMulCircuit"
+
+theorem wdWindowedMulCircuit_resource_is_the_parse :
+    rWMC.resource
+      = [(ResKey.toffoli,
+           SExpr.mul (SExpr.var "numWin")
+             (SExpr.add (SExpr.mul (SExpr.mul (SExpr.lit 4) (SExpr.var "w"))
+               (SExpr.pow (SExpr.lit 2) (SExpr.var "w")))
+               (SExpr.mul (SExpr.lit 2) (SExpr.var "bits")))),
+         (ResKey.t,
+           SExpr.mul (SExpr.var "numWin")
+             (SExpr.add (SExpr.mul (SExpr.mul (SExpr.lit 28) (SExpr.var "w"))
+               (SExpr.pow (SExpr.lit 2) (SExpr.var "w")))
+               (SExpr.mul (SExpr.lit 14) (SExpr.var "bits")))),
+         (ResKey.clifford,
+           SExpr.sum "j" (SExpr.var "numWin")
+             (SExpr.add
+               (SExpr.add
+                 (SExpr.mul (SExpr.lit 2)
+                   (SExpr.app "readCliff" [SExpr.var "w", SExpr.var "bits",
+                     SExpr.add (SExpr.var "tOff")
+                       (SExpr.mul (SExpr.var "j") (SExpr.pow (SExpr.lit 2) (SExpr.var "w")))]))
+                 (SExpr.mul (SExpr.lit 4) (SExpr.var "bits")))
+               (SExpr.mul (SExpr.lit 2) (SExpr.var "w")))),
+         (ResKey.rot, SExpr.lit 0), (ResKey.meas, SExpr.lit 0)] := rfl
+
+theorem wdWindowedMulCircuit_resource_is_not_empty : rWMC.resource ≠ [] := by
+  rw [wdWindowedMulCircuit_resource_is_the_parse]; simp
+
+theorem wdWindowedMulCircuit_cost (F W BITS NW TO : Nat) (TVa : Nat → Nat)
+    (env : VarEnv) (aenv : ArrEnv)
+    (hTa : ∀ (a b : Nat) (e : VarEnv),
+      GExpr.eval e aenv (GExpr.idx "T" (GExpr.add (GExpr.lit a) (GExpr.lit b))) = TVa (a + b)) :
+    Circ.cost? env aenv (elabAt wdG aenv (F+27) env
+        (Circ.call "wdWindowedMulCircuit"
+          [GExpr.lit W, GExpr.lit BITS, GExpr.lit NW, GExpr.lit TO] MapExpr.idM))
+      = some { t := ∑ _j ∈ Finset.range NW, (28*W*2^W + 14*BITS),
+               toff := ∑ _j ∈ Finset.range NW, (4*W*2^W + 2*BITS),
+               cliff := ∑ j ∈ Finset.range NW, winCliff W BITS BITS TVa TO j,
+               rot := 0, meas := 0 } := by
+  rw [FormalRV.QParam.elab_call_idM (genv := wdG) (aenv := aenv) (f := F+26) (env := env)
+        (n := "wdWindowedMulCircuit") rfl
+        [GExpr.lit W, GExpr.lit BITS, GExpr.lit NW, GExpr.lit TO] rfl]
+  rw [show (Circ.substE _ _ : Circ)
+        = Circ.call "wdWindowedMul"
+            [GExpr.lit W, GExpr.lit BITS, GExpr.lit BITS,
+             GExpr.add (GExpr.lit 1) (GExpr.mul (GExpr.lit 2) (GExpr.lit W)),
+             GExpr.add (GExpr.add (GExpr.add (GExpr.lit 1)
+               (GExpr.mul (GExpr.lit 2) (GExpr.lit W)))
+               (GExpr.mul (GExpr.lit 2) (GExpr.lit BITS))) (GExpr.lit 1),
+             GExpr.lit NW, GExpr.lit TO] MapExpr.idM from rfl]
+  exact wdWindowedMul_cost F W BITS BITS NW TO
+    (GExpr.add (GExpr.lit 1) (GExpr.mul (GExpr.lit 2) (GExpr.lit W)))
+    (GExpr.add (GExpr.add (GExpr.add (GExpr.lit 1) (GExpr.mul (GExpr.lit 2) (GExpr.lit W)))
+      (GExpr.mul (GExpr.lit 2) (GExpr.lit BITS))) (GExpr.lit 1))
+    TVa env aenv hTa
+
+theorem wdWindowedMulCircuit_specCostOK (F : Nat) (c : Ctx) (W BITS TO NW : Nat)
+    (TVa : Nat → Nat)
+    (hw : c.lookupVar "w" = ((W : ℕ) : ℂ)) (hb : c.lookupVar "bits" = ((BITS : ℕ) : ℂ))
+    (hto : c.lookupVar "tOff" = ((TO : ℕ) : ℂ))
+    (hnw : c.lookupVar "numWin" = ((NW : ℕ) : ℂ))
+    (hTc : ∀ i, c.lookupArr "T" i = ((TVa i : ℕ) : ℂ)) :
+    specCostOK rWMC wdD (F+3) c
+      { t := NW * (28*W*2^W + 14*BITS), toff := NW * (4*W*2^W + 2*BITS),
+        cliff := ∑ j ∈ Finset.range NW, winCliff W BITS BITS TVa TO j,
+        rot := 0, meas := 0 } := by
+  have hsum : SExpr.evalF wdD (F+3) c
+      (SExpr.sum "j" (SExpr.var "numWin")
+        (SExpr.add
+          (SExpr.add
+            (SExpr.mul (SExpr.lit 2)
+              (SExpr.app "readCliff" [SExpr.var "w", SExpr.var "bits",
+                SExpr.add (SExpr.var "tOff")
+                  (SExpr.mul (SExpr.var "j") (SExpr.pow (SExpr.lit 2) (SExpr.var "w")))]))
+            (SExpr.mul (SExpr.lit 4) (SExpr.var "bits")))
+          (SExpr.mul (SExpr.lit 2) (SExpr.var "w"))))
+      = (((∑ j ∈ Finset.range NW, winCliff W BITS BITS TVa TO j : Nat)) : ℂ) := by
+    rw [evalF_sum_nat wdD (F+3) c "j" _ _ NW (fun j => winCliff W BITS BITS TVa TO j)
+      (valN_toN (valN_var _ _ _ _ _ hnw))
+      (fun j _ => v_winSummand F c W BITS BITS TO TVa (SExpr.var "bits") j hw hb hto
+        (fun x => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hb)) hTc),
+      list_range_map_sum]
+  intro key val hmem
+  rw [wdWindowedMulCircuit_resource_is_the_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
+  · exact toI_of_natCast_eq (m := NW * (4*W*2^W + 2*BITS))
+      (valN_mul wdD (F+3) c _ _ NW _ (valN_var _ _ _ _ _ hnw) (v_wpow (F+3) c W BITS 4 2 hw hb))
+  · exact toI_of_natCast_eq (m := NW * (28*W*2^W + 14*BITS))
+      (valN_mul wdD (F+3) c _ _ NW _ (valN_var _ _ _ _ _ hnw) (v_wpow (F+3) c W BITS 28 14 hw hb))
+  · exact toI_of_natCast_eq (m := ∑ j ∈ Finset.range NW, winCliff W BITS BITS TVa TO j) hsum
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+
+theorem wdWindowedMulCircuit_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (W BITS TO NW : Nat)
+    (TVa : Nat → Nat)
+    (hw : c.lookupVar "w" = ((W : ℕ) : ℂ)) (hb : c.lookupVar "bits" = ((BITS : ℕ) : ℂ))
+    (hto : c.lookupVar "tOff" = ((TO : ℕ) : ℂ))
+    (hnw : c.lookupVar "numWin" = ((NW : ℕ) : ℂ))
+    (hTc : ∀ i, c.lookupArr "T" i = ((TVa i : ℕ) : ℂ))
+    (k : Cost) (hk : k.cliff ≠ ∑ j ∈ Finset.range NW, winCliff W BITS BITS TVa TO j) :
+    ¬ specCostOK rWMC wdD (F+3) c k := by
+  intro h
+  have hsum : SExpr.evalF wdD (F+3) c
+      (SExpr.sum "j" (SExpr.var "numWin")
+        (SExpr.add
+          (SExpr.add
+            (SExpr.mul (SExpr.lit 2)
+              (SExpr.app "readCliff" [SExpr.var "w", SExpr.var "bits",
+                SExpr.add (SExpr.var "tOff")
+                  (SExpr.mul (SExpr.var "j") (SExpr.pow (SExpr.lit 2) (SExpr.var "w")))]))
+            (SExpr.mul (SExpr.lit 4) (SExpr.var "bits")))
+          (SExpr.mul (SExpr.lit 2) (SExpr.var "w"))))
+      = (((∑ j ∈ Finset.range NW, winCliff W BITS BITS TVa TO j : Nat)) : ℂ) := by
+    rw [evalF_sum_nat wdD (F+3) c "j" _ _ NW (fun j => winCliff W BITS BITS TVa TO j)
+      (valN_toN (valN_var _ _ _ _ _ hnw))
+      (fun j _ => v_winSummand F c W BITS BITS TO TVa (SExpr.var "bits") j hw hb hto
+        (fun x => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hb)) hTc),
+      list_range_map_sum]
+  have hmem : (ResKey.clifford,
+      SExpr.sum "j" (SExpr.var "numWin")
+        (SExpr.add
+          (SExpr.add
+            (SExpr.mul (SExpr.lit 2)
+              (SExpr.app "readCliff" [SExpr.var "w", SExpr.var "bits",
+                SExpr.add (SExpr.var "tOff")
+                  (SExpr.mul (SExpr.var "j") (SExpr.pow (SExpr.lit 2) (SExpr.var "w")))]))
+            (SExpr.mul (SExpr.lit 4) (SExpr.var "bits")))
+          (SExpr.mul (SExpr.lit 2) (SExpr.var "w")))) ∈ rWMC.resource := by
+    rw [wdWindowedMulCircuit_resource_is_the_parse]; simp
+  have h2 := h _ _ hmem
+  rw [← toI_of_natCast_eq
+    (m := ∑ j ∈ Finset.range NW, winCliff W BITS BITS TVa TO j) hsum] at h2
+  exact hk (by exact_mod_cast h2)
+
+/-- ⚠ INHABITED, and at `W := bits = 3` the number MOVES: `readCliff(2,3,·)` is `15` at both
+    window offsets, so the total is `2·(2·15+12+4) = 92`, not the `98` of §6.  That the two rows
+    disagree is the whole point of the `W := bits` substitution being visible. -/
+theorem the_measured_windowedMulCircuit_clifford :
+    (∑ j ∈ Finset.range 2,
+      winCliff 2 3 3 (fun i => [5,3,9,14,6,1,12,7].getD i 0) 0 j) = 92 := by decide
+
+#print axioms wdWindowedMulCircuit_cost
+#print axioms wdWindowedMulCircuit_specCostOK
+#print axioms wdWindowedMulCircuit_refutes_a_wrong_clifford
+
+
+/-! ## §8 `wdComposedModExp` — `numMults` copies of the same circuit
+
+★ The cell does NOT depend on the loop index (`wdWindowedMulCircuit(w, bits, numWin, tOff)` has no
+`k` in it), so this is the CONSTANT-cell rule and the answer is a product, not a Σ. -/
+
+qparmspec_def rCME from "FormalRV/Arithmetic/Windowed/windowed.prog" for "wdComposedModExp"
+
+theorem wdComposedModExp_resource_is_the_parse :
+    rCME.resource
+      = [(ResKey.toffoli,
+           SExpr.mul (SExpr.var "numMults")
+             (SExpr.mul (SExpr.var "numWin")
+               (SExpr.add (SExpr.mul (SExpr.mul (SExpr.lit 4) (SExpr.var "w"))
+                 (SExpr.pow (SExpr.lit 2) (SExpr.var "w")))
+                 (SExpr.mul (SExpr.lit 2) (SExpr.var "bits"))))),
+         (ResKey.t,
+           SExpr.mul (SExpr.var "numMults")
+             (SExpr.mul (SExpr.var "numWin")
+               (SExpr.add (SExpr.mul (SExpr.mul (SExpr.lit 28) (SExpr.var "w"))
+                 (SExpr.pow (SExpr.lit 2) (SExpr.var "w")))
+                 (SExpr.mul (SExpr.lit 14) (SExpr.var "bits"))))),
+         (ResKey.clifford,
+           SExpr.mul (SExpr.var "numMults")
+             (SExpr.sum "j" (SExpr.var "numWin")
+               (SExpr.add
+                 (SExpr.add
+                   (SExpr.mul (SExpr.lit 2)
+                     (SExpr.app "readCliff" [SExpr.var "w", SExpr.var "bits",
+                       SExpr.add (SExpr.var "tOff")
+                         (SExpr.mul (SExpr.var "j") (SExpr.pow (SExpr.lit 2) (SExpr.var "w")))]))
+                   (SExpr.mul (SExpr.lit 4) (SExpr.var "bits")))
+                 (SExpr.mul (SExpr.lit 2) (SExpr.var "w"))))),
+         (ResKey.rot, SExpr.lit 0), (ResKey.meas, SExpr.lit 0)] := rfl
+
+theorem wdComposedModExp_resource_is_not_empty : rCME.resource ≠ [] := by
+  rw [wdComposedModExp_resource_is_the_parse]; simp
+
+theorem wdComposedModExp_cost (F NM W BITS NW TO : Nat) (TVa : Nat → Nat)
+    (env : VarEnv) (aenv : ArrEnv)
+    (hTa : ∀ (a b : Nat) (e : VarEnv),
+      GExpr.eval e aenv (GExpr.idx "T" (GExpr.add (GExpr.lit a) (GExpr.lit b))) = TVa (a + b)) :
+    Circ.cost? env aenv (elabAt wdG aenv (F+31) env
+        (Circ.call "wdComposedModExp"
+          [GExpr.lit NM, GExpr.lit W, GExpr.lit BITS, GExpr.lit NW, GExpr.lit TO] MapExpr.idM))
+      = some { t := NM * (∑ _j ∈ Finset.range NW, (28*W*2^W + 14*BITS)),
+               toff := NM * (∑ _j ∈ Finset.range NW, (4*W*2^W + 2*BITS)),
+               cliff := NM * (∑ j ∈ Finset.range NW, winCliff W BITS BITS TVa TO j),
+               rot := 0, meas := 0 } := by
+  have hstep := FormalRV.QParamSpec.CostCallLoop.cost_call_forRange_const_env
+    (genv := wdG) (aenv := aenv) env env (F+29) 28
+    (name := "wdComposedModExp") rfl
+    [GExpr.lit NM, GExpr.lit W, GExpr.lit BITS, GExpr.lit NW, GExpr.lit TO]
+    (m := MapExpr.idM) rfl rfl
+    (v := "k") (lo := GExpr.lit 0) (hi := GExpr.lit NM)
+    (cell := Circ.call "wdWindowedMulCircuit"
+      [GExpr.lit W, GExpr.lit BITS, GExpr.lit NW, GExpr.lit TO] MapExpr.idM)
+    rfl (by omega) rfl
+    ({ t := ∑ _j ∈ Finset.range NW, (28*W*2^W + 14*BITS),
+       toff := ∑ _j ∈ Finset.range NW, (4*W*2^W + 2*BITS),
+       cliff := ∑ j ∈ Finset.range NW, winCliff W BITS BITS TVa TO j,
+       rot := 0, meas := 0 } : Cost) NM rfl
+    (fun k => wdWindowedMulCircuit_cost (F+2) W BITS NW TO TVa
+      (("k", 0 + k) :: env) aenv hTa)
+  exact hstep
+
+theorem wdComposedModExp_specCostOK (F : Nat) (c : Ctx) (NM W BITS TO NW : Nat)
+    (TVa : Nat → Nat)
+    (hnm : c.lookupVar "numMults" = ((NM : ℕ) : ℂ))
+    (hw : c.lookupVar "w" = ((W : ℕ) : ℂ)) (hb : c.lookupVar "bits" = ((BITS : ℕ) : ℂ))
+    (hto : c.lookupVar "tOff" = ((TO : ℕ) : ℂ))
+    (hnw : c.lookupVar "numWin" = ((NW : ℕ) : ℂ))
+    (hTc : ∀ i, c.lookupArr "T" i = ((TVa i : ℕ) : ℂ)) :
+    specCostOK rCME wdD (F+3) c
+      { t := NM * (NW * (28*W*2^W + 14*BITS)), toff := NM * (NW * (4*W*2^W + 2*BITS)),
+        cliff := NM * (∑ j ∈ Finset.range NW, winCliff W BITS BITS TVa TO j),
+        rot := 0, meas := 0 } := by
+  have hsum : SExpr.evalF wdD (F+3) c
+      (SExpr.sum "j" (SExpr.var "numWin")
+        (SExpr.add
+          (SExpr.add
+            (SExpr.mul (SExpr.lit 2)
+              (SExpr.app "readCliff" [SExpr.var "w", SExpr.var "bits",
+                SExpr.add (SExpr.var "tOff")
+                  (SExpr.mul (SExpr.var "j") (SExpr.pow (SExpr.lit 2) (SExpr.var "w")))]))
+            (SExpr.mul (SExpr.lit 4) (SExpr.var "bits")))
+          (SExpr.mul (SExpr.lit 2) (SExpr.var "w"))))
+      = (((∑ j ∈ Finset.range NW, winCliff W BITS BITS TVa TO j : Nat)) : ℂ) := by
+    rw [evalF_sum_nat wdD (F+3) c "j" _ _ NW (fun j => winCliff W BITS BITS TVa TO j)
+      (valN_toN (valN_var _ _ _ _ _ hnw))
+      (fun j _ => v_winSummand F c W BITS BITS TO TVa (SExpr.var "bits") j hw hb hto
+        (fun x => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hb)) hTc),
+      list_range_map_sum]
+  intro key val hmem
+  rw [wdComposedModExp_resource_is_the_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
+  · exact toI_of_natCast_eq (m := NM * (NW * (4*W*2^W + 2*BITS)))
+      (valN_mul wdD (F+3) c _ _ NM _ (valN_var _ _ _ _ _ hnm)
+        (valN_mul wdD (F+3) c _ _ NW _ (valN_var _ _ _ _ _ hnw)
+          (v_wpow (F+3) c W BITS 4 2 hw hb)))
+  · exact toI_of_natCast_eq (m := NM * (NW * (28*W*2^W + 14*BITS)))
+      (valN_mul wdD (F+3) c _ _ NM _ (valN_var _ _ _ _ _ hnm)
+        (valN_mul wdD (F+3) c _ _ NW _ (valN_var _ _ _ _ _ hnw)
+          (v_wpow (F+3) c W BITS 28 14 hw hb)))
+  · exact toI_of_natCast_eq (m := NM * (∑ j ∈ Finset.range NW, winCliff W BITS BITS TVa TO j))
+      (valN_mul wdD (F+3) c _ _ NM _ (valN_var _ _ _ _ _ hnm) hsum)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+
+theorem wdComposedModExp_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (NM W BITS TO NW : Nat)
+    (TVa : Nat → Nat)
+    (hnm : c.lookupVar "numMults" = ((NM : ℕ) : ℂ))
+    (hw : c.lookupVar "w" = ((W : ℕ) : ℂ)) (hb : c.lookupVar "bits" = ((BITS : ℕ) : ℂ))
+    (hto : c.lookupVar "tOff" = ((TO : ℕ) : ℂ))
+    (hnw : c.lookupVar "numWin" = ((NW : ℕ) : ℂ))
+    (hTc : ∀ i, c.lookupArr "T" i = ((TVa i : ℕ) : ℂ))
+    (k : Cost)
+    (hk : k.cliff ≠ NM * (∑ j ∈ Finset.range NW, winCliff W BITS BITS TVa TO j)) :
+    ¬ specCostOK rCME wdD (F+3) c k := by
+  intro h
+  have hsum : SExpr.evalF wdD (F+3) c
+      (SExpr.sum "j" (SExpr.var "numWin")
+        (SExpr.add
+          (SExpr.add
+            (SExpr.mul (SExpr.lit 2)
+              (SExpr.app "readCliff" [SExpr.var "w", SExpr.var "bits",
+                SExpr.add (SExpr.var "tOff")
+                  (SExpr.mul (SExpr.var "j") (SExpr.pow (SExpr.lit 2) (SExpr.var "w")))]))
+            (SExpr.mul (SExpr.lit 4) (SExpr.var "bits")))
+          (SExpr.mul (SExpr.lit 2) (SExpr.var "w"))))
+      = (((∑ j ∈ Finset.range NW, winCliff W BITS BITS TVa TO j : Nat)) : ℂ) := by
+    rw [evalF_sum_nat wdD (F+3) c "j" _ _ NW (fun j => winCliff W BITS BITS TVa TO j)
+      (valN_toN (valN_var _ _ _ _ _ hnw))
+      (fun j _ => v_winSummand F c W BITS BITS TO TVa (SExpr.var "bits") j hw hb hto
+        (fun x => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hb)) hTc),
+      list_range_map_sum]
+  have hmem : (ResKey.clifford,
+      SExpr.mul (SExpr.var "numMults")
+        (SExpr.sum "j" (SExpr.var "numWin")
+          (SExpr.add
+            (SExpr.add
+              (SExpr.mul (SExpr.lit 2)
+                (SExpr.app "readCliff" [SExpr.var "w", SExpr.var "bits",
+                  SExpr.add (SExpr.var "tOff")
+                    (SExpr.mul (SExpr.var "j") (SExpr.pow (SExpr.lit 2) (SExpr.var "w")))]))
+              (SExpr.mul (SExpr.lit 4) (SExpr.var "bits")))
+            (SExpr.mul (SExpr.lit 2) (SExpr.var "w"))))) ∈ rCME.resource := by
+    rw [wdComposedModExp_resource_is_the_parse]; simp
+  have h2 := h _ _ hmem
+  rw [← toI_of_natCast_eq (m := NM * (∑ j ∈ Finset.range NW, winCliff W BITS BITS TVa TO j))
+    (valN_mul wdD (F+3) c _ _ NM _ (valN_var _ _ _ _ _ hnm) hsum)] at h2
+  exact hk (by exact_mod_cast h2)
+
+/-- ⚠ INHABITED at `numMults = 2`: `2 · 92 = 184`, the number `Circ.cost?` printed. -/
+theorem the_measured_composedModExp_clifford :
+    2 * (∑ j ∈ Finset.range 2,
+      winCliff 2 3 3 (fun i => [5,3,9,14,6,1,12,7].getD i 0) 0 j) = 184 := by decide
+
+#print axioms wdComposedModExp_cost
+#print axioms wdComposedModExp_specCostOK
+#print axioms wdComposedModExp_refutes_a_wrong_clifford
+
+
+/-! ## §9 ⚠ WHAT THIS FILE DOES **NOT** CLOSE
+
+Three rows remain, and all three are behind the ONE structural hole this campaign has left:
+`wdGrayLookupAddAt`, `wdGrayWindowStep`, `wdGrayWindowedMul` all reach `ulGrayRead`, which reaches
+`ulGrayWalk`, which **CALLS ITSELF**.  See `CorpusArithResourceBabbushQROM` §5 for the measured
+obstruction and why `groundAfter` cannot help there.  ⚠ DO NOT RE-SURVEY THEM. -/
+
 end FormalRV.QParamSpec.CorpusArithResourceWindowed
