@@ -265,9 +265,100 @@ theorem phPhaseWalkSkeleton_refutes_five_at_three (F : Nat) (c : Ctx)
 #print axioms phPhaseWalkSkeleton_specCostOK
 #print axioms phPhaseWalkSkeleton_refutes_a_wrong_clifford
 
+/-! ## §5b ★★★★★ `phPhaseupFullSkeleton` — ONE CALL, AND THE SECOND SELF-RECURSIVE ROW
+
+★ `phaseup.prog:41` is `phPhaseWalkSkeleton(w, 0, 0)` and nothing else, so this row is a CITATION
+of §4 at the top site.  It is the cheapest possible demonstration that the fuel-indexed rule
+composes upward the way an ordinary `<g>_cost` does.
+
+⚠ The step is `elab_call_idM`, not a `show` through `Circ.cost?`: a body that is itself a CALL
+makes `isDefEq` walk the callee's whole expansion (the trap recorded at `ccSubConst_cost`), and
+here that expansion is a self-recursion. -/
+
+qparmspec_def rPF from "FormalRV/Arithmetic/Phaseup/phaseup.prog" for "phPhaseupFullSkeleton"
+
+/-- `2^w − 1`, this row's spelling of the same quantity §5 writes over `d`. -/
+abbrev pw1w : SExpr := SExpr.sub (SExpr.pow (SExpr.lit 2) (SExpr.var "w")) (SExpr.lit 1)
+
+theorem phPhaseupFullSkeleton_resource_is_the_parse :
+    rPF.resource
+      = [(ResKey.toffoli, SExpr.mul (SExpr.lit 2) pw1w),
+         (ResKey.t, SExpr.mul (SExpr.lit 14) pw1w),
+         (ResKey.clifford, SExpr.mul (SExpr.lit 3) pw1w),
+         (ResKey.rot, SExpr.lit 0), (ResKey.meas, SExpr.lit 0),
+         (ResKey.ops, SExpr.mul (SExpr.lit 5) pw1w)] := rfl
+
+theorem phPhaseupFullSkeleton_resource_is_not_empty : rPF.resource ≠ [] := by
+  rw [phPhaseupFullSkeleton_resource_is_the_parse]; simp
+
+theorem phPhaseupFullSkeleton_cost (env : VarEnv) (W f : Nat) (hf : 8*W + 4 ≤ f) :
+    Circ.cost? env [] (elabAt phG [] f env
+        (Circ.call "phPhaseupFullSkeleton" [GExpr.lit W] MapExpr.idM))
+      = some { t := 14*(2^W - 1), toff := 2*(2^W - 1), cliff := 3*(2^W - 1),
+               rot := 0, meas := 0 } := by
+  obtain ⟨g, rfl⟩ : ∃ g, f = g + 1 := ⟨f - 1, by omega⟩
+  rw [FormalRV.QParam.elab_call_idM (genv := phG) (aenv := ([] : ArrEnv)) (f := g) (env := env)
+        (n := "phPhaseupFullSkeleton") rfl [GExpr.lit W] rfl]
+  rw [show (Circ.substE _ _ : Circ)
+      = Circ.call "phPhaseWalkSkeleton"
+          [GExpr.lit W, GExpr.lit 0, GExpr.lit 0] MapExpr.idM from rfl]
+  exact phPhaseWalkSkeleton_cost env W g 0 0 (by omega)
+
+theorem v_pww (F : Nat) (c : Ctx) (W m : Nat) (hw : c.lookupVar "w" = ((W : ℕ) : ℂ)) :
+    SExpr.evalF phD F c (SExpr.mul (SExpr.lit m) pw1w) = (((m * (2^W - 1) : Nat)) : ℂ) :=
+  valN_mul phD F c _ _ m (2^W - 1) (valN_lit _ _ _ _)
+    (valN_sub phD F c _ _ (2^W) 1
+      (valN_pow phD F c _ _ 2 W (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw))
+      (valN_lit _ _ _ _) Nat.one_le_two_pow)
+
+theorem phPhaseupFullSkeleton_specCostOK (F : Nat) (c : Ctx) (W : Nat)
+    (hw : c.lookupVar "w" = ((W : ℕ) : ℂ)) :
+    specCostOK rPF phD F c
+      { t := 14*(2^W - 1), toff := 2*(2^W - 1), cliff := 3*(2^W - 1),
+        rot := 0, meas := 0 } := by
+  intro key val hmem
+  rw [phPhaseupFullSkeleton_resource_is_the_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
+  · exact toI_of_natCast_eq (m := 2 * (2^W - 1)) (v_pww F c W 2 hw)
+  · exact toI_of_natCast_eq (m := 14 * (2^W - 1)) (v_pww F c W 14 hw)
+  · exact toI_of_natCast_eq (m := 3 * (2^W - 1)) (v_pww F c W 3 hw)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+  · trivial   -- ⚠ `ops` is NOT a `specCostOK` key
+
+theorem phPhaseupFullSkeleton_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (W : Nat)
+    (hw : c.lookupVar "w" = ((W : ℕ) : ℂ)) (k : Cost) (hk : k.cliff ≠ 3 * (2^W - 1)) :
+    ¬ specCostOK rPF phD F c k := by
+  intro h
+  have hmem : (ResKey.clifford, SExpr.mul (SExpr.lit 3) pw1w) ∈ rPF.resource := by
+    rw [phPhaseupFullSkeleton_resource_is_the_parse]; simp
+  have h2 := h _ _ hmem
+  rw [← toI_of_natCast_eq (m := 3 * (2^W - 1)) (v_pww F c W 3 hw)] at h2
+  exact hk (by exact_mod_cast h2)
+
+theorem phPhaseupFullSkeleton_refutes_five_at_three (F : Nat) (c : Ctx)
+    (hw : c.lookupVar "w" = ((3 : ℕ) : ℂ)) :
+    ¬ specCostOK rPF phD F c { cliff := 5 } :=
+  phPhaseupFullSkeleton_refutes_a_wrong_clifford F c 3 hw { cliff := 5 } (by decide)
+
+#print axioms phPhaseupFullSkeleton_cost
+#print axioms phPhaseupFullSkeleton_specCostOK
+#print axioms phPhaseupFullSkeleton_refutes_a_wrong_clifford
+
 /-! ## §6 ★ WHAT THIS UNLOCKS
 
-The rule is INSTANTIATED now, and the three other `phaseup.prog` rows plus `msuMeas*`,
+✅ `phPhaseWalkSkeleton` (§4/§5) and `phPhaseupFullSkeleton` (§5b) are CLOSED.
+
+⚠ THE OTHER TWO `phaseup.prog` ROWS ARE NOT REACHABLE BY THIS RULE ALONE, AND THE REASON IS
+PRECISE.  `phOneHotRead` is a call to `ulGrayWalk`, whose `clifford` LEAF IS NOT CONSTANT — each
+leaf reads a different table row (`popc(2^w1, T[tOff + k·2^w2])`, and the declared block says so in
+those characters).  That wants the Σ-leaf form `T d = (2^d − 1)·p + Σ_{k < 2^d} l k`, recorded in
+`CostSelfRec` §4 as `selfrec_sum_leaf_is_the_next_step`.  `phPhaseupSkeleton` wraps
+`phOneHotRead`, so it waits on the same thing.  ★ Their `toffoli`/`t` keys ARE constant-leaf and
+would go through today — but a row is five keys, so neither is closed.
+
+The rule composes upward the ordinary way, and the remaining `msuMeas*`,
 `ulGrayWalk`/`ulGrayRead`, `Windowed`'s Gray rows and five of `BabbushQROM`'s follow the same
 pattern: read the node's fuel drops off its own right-nested chain, pick `thr` so both children
 survive, decompose the fuel at a numeral large enough that BOTH children sit at `_ + 1`, and hand
