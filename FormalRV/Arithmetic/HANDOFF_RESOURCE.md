@@ -22,27 +22,60 @@ PYTHONIOENCODING=utf-8 python scripts/check_arith_progs.py                      
 python scripts/check_orphan_docstring.py                                        # expect 0
 ```
 
-### ⚠⚠⚠ THE ARITHMETIC WORK LIST, MEASURED 2026-08-25 (FIFTH PASS) — 5 rows
+### ⚠⚠⚠ THE ARITHMETIC WORK LIST, MEASURED 2026-08-25 (FIFTH PASS) — **ONE ROW**
 
 Regenerate before trusting it: `python scripts/census_resource_columns.py`.
 
 | file | open | shape |
 |---|---|---|
-| `MeasuredSqrtUnlookup/measuredsqrt.prog` | 3 | ⛔ **A** for all three; **B** for two of them |
-| `Windowed/windowed.prog` | 1 | ⛔ **B** — `wdGrayWindowedMul` only |
-| `Adder/transport.prog` | 1 | ⛔ **C** — `adGidneyAt`, `@ shift(base)` |
+| `Adder/transport.prog` | 1 | `adGidneyAt` — `@ shift(base)`, and see below |
 
-`cuccaro.prog` (23/23), `gidney_modadd.prog`, **`unarylookup.prog` (10/10)**,
-**`phaseup.prog` (5/5)**, **`babbushqrom.prog` (7/7)**, `modmult.prog`, `modexp.prog` and
-`30_MeasAdder.prog` are COMPLETE. `windowed.prog` is 8/9.
+**EVERY OTHER `.prog` UNDER `FormalRV/Arithmetic/` IS COMPLETE**: `cuccaro.prog` (23/23),
+`gidney_modadd.prog`, `unarylookup.prog` (10/10), `phaseup.prog` (5/5), `babbushqrom.prog` (7/7),
+`windowed.prog` (9/9), `measuredsqrt.prog` (3/3), `modmult.prog`, `modexp.prog`,
+`30_MeasAdder.prog`, `runway.prog`, `Arithmetic/`'s remaining leaves.
 
-**THERE ARE EXACTLY THREE REMAINING OBSTRUCTIONS, AND THEY ARE NAMED.** Nothing else is left.
+#### ⛔ THE ONE REMAINING ROW — `adGidneyAt`, AND THE GAP IS ONE LEMMA
 
-#### ⛔ A — a callee's `_cost` lemma pinned to ONE `prog_env`
+`adGidneyAt`'s `bits ≥ 2` arm is `gidAdder(bits) @ shift(base)`, so the peel is `elab_call_placed`,
+not `elab_call_idM`, and no cost lemma in the tree is on that branch.
 
-`phPhaseupSkeleton_cost` is stated at `phG`; `measuredsqrt.prog` elaborates at its own env.
-**The fix is NOT to re-prove it** — see `CorpusArithResourceGrayWalk` §1, where `ulGrayWalk` was
-generalised to an arbitrary `G` with ONE hypothesis:
+★★ **FOUR THINGS WERE MEASURED THIS PASS — DO NOT RE-SURVEY THEM:**
+
+1. `Circ.place` does **NOT** refuse a `.call` — it COMPOSES the maps (`GateLang.lean:736`). This is
+   NOT the silent-refusal case.
+2. `Circ.place (MapExpr.shift (GExpr.lit 5)) <gidAdder's body>` **SUCCEEDS** — `#eval … .isSome`
+   returns `true`.
+3. `EmbedIsAMap.place_costN` — **"PLACEMENT IS COST-TRANSPARENT"** — is proved for every `Circ`.
+4. The row's number is **RIGHT**. At `(bits, base) = (3, 5)`, `Circ.cost?` gives
+   `{t := 42, toff := 6, cliff := 18}` for `adGidneyAt` and the IDENTICAL cost for the unplaced
+   `gidAdder(3)`; the declared line evaluates to `2·3 = 6`, `14·3 = 42`, `0 + (8·3 − 6) = 18`.
+   So this is a DEFERRAL on statement shape, not a refuted number.
+
+⚠ **THE MISSING PIECE IS THE COMMUTATION**, and it is the only rail lemma this campaign still owes:
+
+```lean
+elabAt genv aenv f env (Circ.place m c)   -- vs --   Circ.place m (elabAt genv aenv f env c)
+```
+
+Without it `place_costN` cannot be applied to the ELABORATED term. ★ The induction is supported:
+`EmbedIsAMap.lean:674` already proves **renaming composes** (`place (m.comp p) X = place m (place p X)`),
+which is exactly the `.call` case — `elabAt` inlines with the composed map while `place ∘ elabAt`
+places twice. Expect `Option` plumbing (`.prim` places to `none`) and an induction mirroring
+`elabAt`'s own recursion.
+⚠ The row also has three arms (`bits = 0`, `bits = 1`, `bits ≥ 2`) — that is what `ge(bits,2)` and
+`isOne(bits)` in its `resource` line encode. The arms are `elab_ite_*`, not a difficulty.
+
+### ✅ THE TWO OBSTRUCTIONS THAT DISSOLVED — read this before believing any "⛔" label
+
+Both were recorded across three passes as structural. Both were SPECIALISATIONS in our own lemmas.
+
+**A. A CALLEE'S `_cost` PINNED TO ONE `prog_env`.** ⚠⚠⚠ And the recorded fix — "`use` is file
+inclusion, so `elabAt` is defeq across `prog_env`s by `rfl`" — is FALSE at symbolic fuel. `elabAt`
+matches FUEL first, so both sides are stuck before `GadgetEnv.find` is ever consulted and the goal
+needs the two environments to be DEFEQ. MEASURED as an `example … := rfl`; it fails.
+
+★ What transports is the LOOKUP, and one hypothesis per reachable name is enough:
 
 ```lean
 abbrev gwHas (E : GadgetEnv) : Prop :=
@@ -50,91 +83,60 @@ abbrev gwHas (E : GadgetEnv) : Prop :=
 theorem phG_has_gw : gwHas phG := rfl          -- the whole crossing, in every using file
 ```
 
-⚠⚠⚠ **DO NOT REACH FOR `rfl` TRANSPORT — IT DOES NOT WORK AND THE MEMORY THAT SAID IT DOES IS NOW
-CORRECTED.** `elabAt` matches FUEL first, so at symbolic fuel both sides are stuck before
-`GadgetEnv.find` is consulted and the goal needs `phG ≡ ulG` — false, 37 gadgets against 10.
-MEASURED as an `example … := rfl`; it fails.
+A self-recursive gadget calls only itself, so ONE name is its whole environment dependency. Cost of
+the generalisation: every `rfl`/`show` that CROSSES A CALL becomes
+`rw [elab_call_idM (hG.trans rfl) _ rfl]` + `rfl` — about 15 lines per lane. It bought 10 rows
+across `phG`, `wdG` and `msG` with no copied proof.
+⚠ `E.find` does NOT resolve by dot-notation (`GadgetEnv` is `abbrev … := List GadgetDef`) — write
+`GadgetEnv.find E n`.
 
-Cost of the generalisation, measured on `ulGrayWalk` (commit `2bf47506`): every `rfl`/`show` that
-CROSSES A CALL becomes `rw [elab_call_idM (hG.trans rfl) _ rfl]` + `rfl`. ~15 lines. Everything
-else is unchanged, because `elabAt` needs no lookup for `ite`/`seq`/primitives.
-⚠ `E.find` does NOT resolve by dot-notation (`GadgetEnv` is `abbrev … := List GadgetDef`, so Lean
-looks for `List.find`) — write `GadgetEnv.find E n`.
+**B. A `for` LOOP WHOSE CELL REACHES A SELF-RECURSION.** `cost_call_forRange_sum_env` needs
+`groundAfter genv fc cell = true` at a NUMERAL `fc`, and that can NEVER hold above a recursion:
+`groundAfter` bottoms out at `isGround`, `isGround (.call _) = false` UNCONDITIONALLY
+(`Elab.lean:470`), and it takes BOTH branches of an `ite` without evaluating the predicate. Read
+from the definition, not sampled.
 
-Phaseup needs three such names: `phPhaseWalkSkeleton`, `phOneHotRead`, `phPhaseupSkeleton`.
-
-#### ⛔ B — a `for` LOOP whose CELL REACHES A SELF-RECURSION
-
-`cost_call_forRange_sum_env` needs `hga : groundAfter genv fc cell = true` at a NUMERAL `fc`.
-**`groundAfter` can never be true here, and that is structural, not a tuning problem:** it bottoms
-out at `isGround`, `isGround (.call …) = false` unconditionally (`Elab.lean:470`), and it takes
-BOTH branches of an `ite` without evaluating the predicate — so a `d != 0` recursion never
-terminates syntactically. VERIFIED by reading the definition, not by trying numbers.
-
-★ **THE ROUTE THAT IS OPEN**: `groundAfter` is used ONLY by `cost_cell_transport`, and ONLY to move
-the cell's price from the cell's own `VarEnv` to the caller's. The raw rule
-`Grover.cost_call_forRange_sum` needs
+★ But `groundAfter` is used ONLY inside `cost_cell_transport`, and ONLY to move the cell's price
+from the cell's `VarEnv` to the caller's. The raw `Grover.cost_call_forRange_sum` asks for it at the
+caller's env directly. So the fix is to stop writing the same env twice:
 
 ```lean
-hcell : ∀ k, (elabAt genv aenv f (("j", lo+k) :: eenv) cell).costN? 0 lenv aenv = some (x k)
+theorem <g>_cost … (env lenv : VarEnv) … : Circ.cost? lenv aenv (elabAt genv aenv f env …) = …
 ```
 
-— cost env `lenv` DECOUPLED from elaboration env. Every `_cost` lemma in this tree writes the same
-env twice. Decoupling them is mechanical (`Circ.cost? env aenv` → `Circ.cost? lenv aenv`, `lenv` a
-fresh variable) and every `rfl` survives, because a primitive's cost does not read the env.
-⚠ `CorpusArithResourceWindowed.ccAdder_cost` is ALREADY decoupled — copy its shape.
-The gray chain needs it at: `wcCell_cost`, `gw_h0`, `gw_hs`, `ulGrayWalk_cost`, `ulGrayRead_cost`,
-`wdGrayLookupAddAt_cost_G`, `wdGrayWindowStep_cost_G`, `wdCopyWindow_cost_G`.
+EVERY `rfl` SURVIVES — a primitive's price does not read the env — so the whole cascade
+(`wcCell_cost → gw_h0/gw_hs → ulGrayWalk_cost → ulGrayRead_cost → wdGrayLookupAddAt_cost_G →
+wdGrayWindowStep_cost_G`, plus `wdCopyWindow_cost_G` and the Phaseup chain) cost one build.
+⚠ `CorpusArithResourceWindowed.ccAdder_cost` was ALREADY in that shape; it is the model.
 
-#### ⛔ C — `@ shift(base)` — a PLACED call, and no cost lemma is on that branch
-
-`adGidneyAt`'s `bits ≥ 2` arm is `gidAdder(bits) @ shift(base)`, so the peel is
-`elab_call_placed`, not `elab_call_idM`.
-
-★ Two of the three pieces EXIST and were checked this pass:
-* `Circ.place` does NOT refuse a `.call` — it COMPOSES the maps (`GateLang.lean:736`), so the
-  placement propagates and every primitive is eventually placed. This is NOT the silent-refusal
-  case.
-* `EmbedIsAMap.place_costN` — **"PLACEMENT IS COST-TRANSPARENT"** — is proved for every `Circ`.
-
-⚠ THE MISSING PIECE IS THE COMMUTATION: `elabAt genv aenv f env (Circ.place m c)` against
-`Circ.place m (elabAt genv aenv f env c)`. Without it `place_costN` cannot be applied to the
-ELABORATED term. That is a genuine new rail lemma (an induction mirroring `elabAt`), and it is the
-only one this campaign still owes.
-⚠ The row also needs three arms (`bits = 0`, `bits = 1`, `bits ≥ 2`) — that is what `ge(bits,2)`
-and `isOne(bits)` in its `resource` line encode. The arms are `elab_ite_*`, not a difficulty.
-
-### ✅ CLOSED 2026-08-25 (FIFTH PASS) — 15 ROWS, AND THE `rfl`-TRANSPORT MYTH
+### ✅ CLOSED 2026-08-25 (FIFTH PASS) — 19 ROWS
 
 * **`unarylookup.prog` 10/10** — `ulGrayRead`. ⚠ At the root the walk's leaf index is
-  `tOff + 0 + k·2^0` and the block writes `tOff + v`; EQUAL but not definitionally, because
-  `k * 2^0` is `k * 1` and `0 + k` is stuck at symbolic `k`. One `Finset.sum_congr`.
-* **`phaseup.prog` 5/5** — `phOneHotRead`, `phPhaseupSkeleton`, via **A**'s fix.
-  ⚠ `Nat.add_zero` is LOAD-BEARING in the composition: `omega` abstracts atoms SYNTACTICALLY and
-  read `Σ f(tOff + 0 + k·2^w2)` and `Σ f(tOff + k·2^w2)` as two unrelated unknowns.
-* **`windowed.prog` 8/9** — both composable Gray rows. ★ The anti-vacuity control shows the Gray
-  row is **NOT cheaper on every key**: 48 Clifford against the unary twin's 46, 18 Toffoli against
-  38. A control asserting "gray ≤ unary" key by key would be FALSE.
-* **`babbushqrom.prog` 7/7** — `bqTree`, `bqTreeRev`, `bqRead`, `bqReadRev`, `bqLookupAdd`, all
-  five in one pass, with NO new rail: the QROM tree is `ulGrayWalk`'s shape at a different node.
-  ⚠⚠ `i` is NOT a free index — the declared Σ is a CONTIGUOUS block only when `i = d − 1`, which is
-  the row's own `requires d = i + 1`. The family carries `i = d − 1` in its ARGUMENTS so there is
-  no `i` left to get wrong; a family indexed by `d` and `i` independently has a FALSE `hS`.
-  ⚠ `bqTree`'s two children land at the SAME fuel (`f−6`, `f−6`) — the node is FIVE statements, not
-  seven. `bqTreeRev`, same three primitives reversed, lands its children at `f−3` and `f−4`.
-* **`30_MeasAdder.prog` — `measAdder`, the `program` row.** ⚠⚠⚠ TWO recorded claims were checked
-  and BOTH are wrong: `prog_def` binds a `program` block's circuit (the row was always statable),
-  and the recorded "`measAdder` passes `cb = 0`, so `3*n ≤ cb` is unsatisfiable" is an artefact of
-  reading the TEXT: the PARSE carries `3*n` (the classical-slot base is added by the loader).
-  ⚠ The circuit still MISSES the declared `clifford` by `2*n`, one per `CZ` — REFUTED, not repaired.
+  `tOff + 0 + k·2^0` and the block writes `tOff + v`; EQUAL but not definitionally (`k * 2^0` is
+  `k * 1`; `0 + k` is stuck at symbolic `k`). One `Finset.sum_congr`.
+* **`phaseup.prog` 5/5**, **`windowed.prog` 9/9**, **`babbushqrom.prog` 7/7**,
+  **`measuredsqrt.prog` 3/3**, **`30_MeasAdder.prog`** (the `program` row).
+* ⚠⚠ `bqTree`'s `i` is NOT a free index — the declared Σ is a CONTIGUOUS block only when
+  `i = d − 1`, which is the row's own `requires d = i + 1`. The family carries `i = d − 1` in its
+  ARGUMENTS so there is no `i` left to get wrong; indexed by `d` and `i` independently, `hS` is
+  FALSE.
+* ⚠⚠⚠ `measAdder`: BOTH recorded claims about it were wrong. `prog_def` binds a `program` block's
+  circuit (it was always statable), and the recorded "passes `cb = 0`, so `3*n ≤ cb` is
+  unsatisfiable" is an artefact of reading the TEXT — the PARSE carries `3*n`. ⚠ Its circuit still
+  misses the declared `clifford` by `2*n`, one per `CZ`: REFUTED, not repaired.
+* ⚠ `Circ.cif` is priced as its BODY (`costN? 0 (.cif _ b) = b.costN? 0`) — the WORST-CASE branch,
+  which is what a `resource` line means. `msuMeasBitUncompute` is the first row in this tree priced
+  through a measurement-conditioned branch.
 
 ### ★★ RAIL ADDED THIS PASS — spend it, do not rewrite it
 
-* `CorpusArithResourceGrayWalk.gwHas` / `grHas` — the genv-crossing hypothesis, and `scale_gwP`.
-* `CorpusArithResourceGrayWalk.v_grSum_gen` — DefEnv-general; `windowed.prog`'s `grayCliff` define
-  has `ulGrayRead`'s clifford line as its body CHARACTER FOR CHARACTER, so it is ONE theorem.
+* `CorpusArithResourceGrayWalk` — `gwHas`/`grHas` (the crossing), `scale_gwP`, `v_grSum_gen`
+  (DefEnv-general: `windowed.prog`'s `grayCliff` define has `ulGrayRead`'s clifford line as its
+  body CHARACTER FOR CHARACTER, and `measuredsqrt.prog`'s `skCliff` has `phPhaseupSkeleton`'s).
+* `CorpusArithResourcePhaseup` — `pwHas`/`ohHas`/`psHas`/`pfHas`, and `v_oh1_gen`/`v_ps2_gen`/
+  `v_ohSum_gen` over the `DefEnv`.
 * `CorpusArithResourceBabbushQROM.sum_range_split` — `∑_{k<m+n} = ∑_{k<m} + ∑_{k<n} f(m+·)`.
-* `CorpusArithResourceUnaryLookupIter.wcCell_cost` — its genv is IMPLICIT now, so it transports.
+* `wcCell_cost`'s genv is IMPLICIT and its cost env is DECOUPLED, so it transports untouched.
 
 
 ### ✗→✅ THE REFUTED ROWS — ONE DONE, TWO MEASURED AND READY
@@ -271,7 +273,7 @@ is a weaker signal than usual — build your module by name.
 
 | column | definition | proved rows |
 |---|---|---|
-| `specCostOK` (resource) | `QParamMeaning.lean:728` — an **equality** against `Circ.cost?` | **115** Arithmetic / **127** tree-wide (2026-08-25, fifth pass — `grep -c "^theorem .*specCostOK"`) |
+| `specCostOK` (resource) | `QParamMeaning.lean:728` — an **equality** against `Circ.cost?` | **119** Arithmetic / **131** tree-wide (2026-08-25, fifth pass — `grep -c "^theorem .*specCostOK"`) |
 | `specTriple` (state) | `QParamMeaning.lean:~690` | 6 |
 | `specSat` (state ∧ cost) | `QParamMeaning.lean:746` | **0 — zero uses repo-wide** |
 | `outcomes` | not inside `specSat` at all | 0 |
