@@ -2087,15 +2087,32 @@ theorem maskedPhaseFlips_refutes_a_table_blind_cost (dim kL kH tOff : Nat) (tb :
      with `spec mulInPlaceConst`, where the full-width loop is REQUIRED and correct.  It needs a
      second `cm`-wide gadget and a re-derived `ensures`.  ⚠⚠ AND BOTH SIDES ARE WRONG HERE: the
      paper EXCLUDES coset preparation as negligible (`main.tex:1008`), but at RSA-2048
-     `2 · toffCosetPrep(2048) = 2 · (4·2048² + 2·2048) = 33,570,816` is **1.24 %** of the paper's own
-     total — LARGER than the unlookup term the same script keeps.
+     `2 · toffCosetPrep(2048) = 2 · (4·2048² + 2·2048) = 33,562,624` is **1.244 %** of the paper's
+     own total — LARGER than the unlookup term the same script keeps.
+     ⚠ **RETRACTED DIGITS, 2026-08-25.**  This line read `33,570,816`, which is not what its own
+     expression evaluates to: `2·(4·2048² + 2·2048) = 2·16,781,312 = 33,562,624`, an excess of
+     exactly `8,192 = 4·2048`.  The CONCLUSION is unchanged — `1.244 %` against `1.24 %` to three
+     significant figures — which is precisely why a mistyped absolute is the kind of thing that
+     survives a review: the sentence around it stayed true.  Re-derived from `cosetPrepCost`, which
+     §14 now proves IS the circuit's cost, rather than re-quoted.
    * **the drifting lookup-addition COUNT** (`toffLaChain`).  Ours is
      `2·⌈n_e/wExp⌉·⌈reg_len/wMul⌉` with `reg_len = n + pad·pieceCount`; the script merges runways and
      windows `mul_in_bits = n + pad + 2` ONCE (`:168-170`), giving
-     `⌈n_e·2·mul_in_bits/(wExp·wMul)⌉`.  Measured: `515,100` vs `505,965`, **ratio 1.01805** at
-     `pieceCount = 2`; `1.05399` at `pieceCount = 4`; **`1.00129` at `pieceCount = 1`** — the
+     `⌈n_e·2·mul_in_bits/(wExp·wMul)⌉`.  Measured: `515,100` vs `505,965`, **ratio 1.018055** at
+     `pieceCount = 2`; `1.053986` at `pieceCount = 4`; **`1.001287` at `pieceCount = 1`** — the
      positive control, which isolates the cause as the PER-PIECE padding rather than the nested
-     ceiling.  ⚠ A previous lane recorded that control as `6e−4`; the measured residual is `1.3e−3`,
+     ceiling.  Re-measured 2026-08-25 against the script itself; all three reproduce, and
+     `pieceCount = 8` extends the family to **`1.128244`**.
+     ✅ **AND THE WIDTH SWEEP THE PREVIOUS PASS NEVER RAN SETTLES WHICH KIND OF DEFECT THIS IS.**
+     The house rule is *FLAT across widths = agreement, DRIFTING = OUR exponent is wrong*, and this
+     gap DRIFTS across `pieceCount`, which is what made it look like an exponent error.  Holding
+     `pieceCount = 2` and sweeping `n` instead (with `n_e ≈ 1.479·n`, `runway_sep = n/2`):
+     `n = 1024 → 1.034515`, `2048 → 1.018055`, `3072 → 1.012656`, `4096 → 1.009762`,
+     `8192 → 1.004948`.  It CONVERGES TO 1.  **Our exponent is RIGHT.**  The entire residual is the
+     ADDITIVE `pad·pieceCount` against the script's `pad + 2` merged once — an `O(1/n)` term — so
+     rung 4 (our transcription) and rung 3 (a different cost MODEL) are both excluded and the
+     divergence is rung 2, the wrong VARIANT: we pad every piece, the script MERGES RUNWAYS.
+     ⚠ That is a claim about which quantity is being counted, not about how it scales.  ⚠ A previous lane recorded that control as `6e−4`; the measured residual is `1.3e−3`,
      twice that, and the remainder is the double-ceiling plus the script's `+2`.
    ⚠⚠ The `toffLaChain` gap must NOT be "fixed" by rewriting `requires`: a previous lane established
    that this makes the `ensures` FALSE and contradicts a sibling conjunct, i.e. produces an
