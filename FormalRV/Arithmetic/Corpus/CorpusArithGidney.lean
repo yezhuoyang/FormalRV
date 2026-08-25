@@ -93,19 +93,206 @@ theorem gid_defs_carry_the_carry_chain :
     (gidDefs.map Prod.fst) = ["bit", "xorN", "andN", "maj3", "gCarry",
                               "gAWord", "gBWord", "gCWord", "gRevC"] := rfl
 
-theorem gidGadgets_count : gidGadgets.length = 15 := rfl
-
-theorem gidFinalCxReq_present :
-    (gidFinalCxReq.assumes.isSome && gidFinalCxReq.ensures.isSome) = true := rfl
-
 /-- the file declares the SAME `define bit` / `define xorN` as `50_Shor.prog`, so the generalised
-    value chain serves it unchanged — no `gidDefs` copy is written. -/
+    value chain serves it unchanged — no `gidDefs` copy is written.
+    ⚠ MOVED ABOVE §1c on 2026-08-24: `gCarry_value_is_satisfiable` instantiates the `bit` lookup,
+    so it has to be in scope before the carry chain, not after it. -/
 theorem gid_bit_lookup : gidDefs.find? (fun p => p.1 == "bit")
     = some ("bit", { params := ["e","k"],
                      body := SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2) }) := rfl
 
 theorem gid_xorN_lookup : gidDefs.find? (fun p => p.1 == "xorN")
     = some ("xorN", { params := ["k","x","y"], body := xorNBody }) := rfl
+
+/-! ## §1c ★★★★★★ THE CARRY CHAIN AS A VALUE — `gCarry` ⟶ the legacy `Adder.carry`
+
+★★ **THIS IS THE ONE PIECE THE FOUR CASCADE ROWS COULD NOT PROCEED WITHOUT.**  Their `ensures`
+name `gCarry`/`gAWord`/`gBWord`/`gCWord`, which are `.prog` `define`s; every legacy invariant
+(`Gidney.post_last_bit_invariant`, `Gidney.propagation_step_invariant`) is stated in
+`Adder.carry false j a.testBit b.testBit`.  Without a bridge the two halves of a row are about
+different functions and no assembly is possible.
+
+★ **STATED `DefEnv`-GENERAL, IN THE SHAPE `Rail.lean` §8a′ USES FOR `xorN`.**  It is housed here
+rather than on the Rail because `gCarry`/`maj3` are declared by `gidney.prog` alone; the moment a
+SECOND corpus row wants them, move this section to `Corpus/Rail.lean` unchanged — the hypotheses
+are already the two `find?` lookups, so nothing about it is gidney-specific. -/
+
+/-- the `.prog`'s `maj3(u,v,w) = w ⊕ ((u ⊕ w) * (v ⊕ w))`, on 0/1 naturals. -/
+def maj3N (u v w : Nat) : Nat := Nat.xor w ((Nat.xor u w) * (Nat.xor v w))
+
+/-- the `.prog`'s `gCarry`, on 0/1 naturals.  `carryN k` is the carry INTO position `k`. -/
+def carryN : Nat → Nat → Nat → Nat
+  | 0,     _, _ => 0
+  | k + 1, a, b => maj3N (carryN k a b) (bitN b k) (bitN a k)
+
+/-- ★ `maj3N` on 0/1 encodings IS the legacy majority `(a∧b) ⊕ (b∧c) ⊕ (a∧c)`.  Eight cases. -/
+theorem maj3N_of_bool (u v w : Bool) :
+    maj3N (if u then 1 else 0) (if v then 1 else 0) (if w then 1 else 0)
+      = if (xor (xor (w && v) (v && u)) (w && u)) then 1 else 0 := by
+  cases u <;> cases v <;> cases w <;> rfl
+
+/-- ★★★★★★ **THE `.prog`'s CARRY CHAIN IS THE LEGACY ONE.**  `carryN k a b` is the 0/1 encoding of
+    `Adder.carry false k a.testBit b.testBit` — the function every `Gidney.*_invariant` is written
+    in.  ⚠ This is what lets a cascade row be an ASSEMBLY rather than new arithmetic. -/
+theorem carryN_eq_adder_carry (a b : Nat) : ∀ k : Nat,
+    carryN k a b = if Adder.carry false k (Nat.testBit a) (Nat.testBit b) then 1 else 0 := by
+  intro k
+  induction k with
+  | zero => rfl
+  | succ m ih =>
+      show maj3N (carryN m a b) (bitN b m) (bitN a m) = _
+      rw [ih]
+      show maj3N (if Adder.carry false m (Nat.testBit a) (Nat.testBit b) then 1 else 0)
+             (if Nat.testBit b m then 1 else 0) (if Nat.testBit a m then 1 else 0) = _
+      rw [maj3N_of_bool]
+      rfl
+
+abbrev maj3Body : SExpr :=
+  SExpr.xor (.var "w")
+    (SExpr.mul (SExpr.xor (.var "u") (.var "w")) (SExpr.xor (.var "v") (.var "w")))
+
+abbrev gCarryBody : SExpr :=
+  SExpr.iteCmp CmpOp.eq (.var "k") (.lit 0) (.lit 0)
+    (SExpr.app "maj3"
+      [SExpr.app "gCarry" [SExpr.sub (.var "k") (.lit 1), .var "a", .var "b"],
+       SExpr.app "bit" [.var "b", SExpr.sub (.var "k") (.lit 1)],
+       SExpr.app "bit" [.var "a", SExpr.sub (.var "k") (.lit 1)]])
+
+/-- ★ the two `define`s ARE these, in the corpus's own `DefEnv`.  `rfl`, so it is the parse. -/
+theorem gid_maj3_lookup : gidDefs.find? (fun p => p.1 == "maj3")
+    = some ("maj3", { params := ["u","v","w"], body := maj3Body }) := rfl
+
+theorem gid_gCarry_lookup : gidDefs.find? (fun p => p.1 == "gCarry")
+    = some ("gCarry", { params := ["k","a","b"], body := gCarryBody }) := rfl
+
+theorem maj3_unfold_gen (de : DefEnv)
+    (hlk : de.find? (fun p => p.1 == "maj3")
+      = some ("maj3", { params := ["u","v","w"], body := maj3Body }))
+    (F : Nat) (c : Ctx) (U V W : SExpr) :
+    SExpr.evalF de (F+1) c (SExpr.app "maj3" [U, V, W])
+      = SExpr.evalF de F
+          { c with vars := [("u", SExpr.evalF de F c U), ("v", SExpr.evalF de F c V),
+                            ("w", SExpr.evalF de F c W)] ++ c.vars } maj3Body := by
+  conv_lhs => rw [SExpr.evalF]
+  rw [hlk]; rfl
+
+theorem gCarry_unfold_gen (de : DefEnv)
+    (hlk : de.find? (fun p => p.1 == "gCarry")
+      = some ("gCarry", { params := ["k","a","b"], body := gCarryBody }))
+    (F : Nat) (c : Ctx) (K A B : SExpr) :
+    SExpr.evalF de (F+1) c (SExpr.app "gCarry" [K, A, B])
+      = SExpr.evalF de F
+          { c with vars := [("k", SExpr.evalF de F c K), ("a", SExpr.evalF de F c A),
+                            ("b", SExpr.evalF de F c B)] ++ c.vars } gCarryBody := by
+  conv_lhs => rw [SExpr.evalF]
+  rw [hlk]; rfl
+
+theorem maj3_value_gen (de : DefEnv)
+    (hlk : de.find? (fun p => p.1 == "maj3")
+      = some ("maj3", { params := ["u","v","w"], body := maj3Body }))
+    (u v w : Nat) (F : Nat) (c : Ctx) (U V W : SExpr)
+    (hU : SExpr.evalF de F c U = (u : ℂ))
+    (hV : SExpr.evalF de F c V = (v : ℂ))
+    (hW : SExpr.evalF de F c W = (w : ℂ)) :
+    SExpr.evalF de (F+1) c (SExpr.app "maj3" [U, V, W]) = ((maj3N u v w : Nat) : ℂ) := by
+  rw [maj3_unfold_gen de hlk F c U V W, hU, hV, hW]
+  set c' : Ctx := { c with vars := [("u", (u:ℂ)), ("v", (v:ℂ)), ("w", (w:ℂ))] ++ c.vars } with hc'
+  show SExpr.evalF de F c' (SExpr.xor _ _) = _
+  refine valN_xor de F c' _ _ w ((Nat.xor u w) * (Nat.xor v w))
+    (valN_var _ _ _ _ _ rfl) ?_
+  exact valN_mul de F c' _ _ (Nat.xor u w) (Nat.xor v w)
+    (valN_xor de F c' _ _ u w (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
+    (valN_xor de F c' _ _ v w (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
+
+/-- ★★★★★★ **`gCarry` AS A VALUE — the fuel-bounded chain.**
+
+⚠⚠ **THE FUEL GROWS BY *TWO* PER LEVEL, NOT ONE.**  `xorN`'s recursive call sits directly in its
+body, so entering costs 1 and its bound is `F + (k+1)`.  `gCarry`'s recursive call sits INSIDE A
+`maj3` ARGUMENT, so a level costs one unit to enter `gCarry` and a second to enter `maj3` before
+the recursion is reached — the shape `vCas` pays.  The bound is `F + 2*k + 1`, and at level `k`
+the inner call lands at exactly `F + 2*(k-1) + 1`, which IS the induction hypothesis.
+⚠ Getting this wrong is silent: one unit short and the recursion bottoms out at the `k = 0` arm,
+so the whole chain would read `0` and every row built on it would be a well-typed false claim. -/
+theorem gCarry_value_gen (de : DefEnv)
+    (hlkG : de.find? (fun p => p.1 == "gCarry")
+      = some ("gCarry", { params := ["k","a","b"], body := gCarryBody }))
+    (hlkM : de.find? (fun p => p.1 == "maj3")
+      = some ("maj3", { params := ["u","v","w"], body := maj3Body }))
+    (hlkB : de.find? (fun p => p.1 == "bit")
+      = some ("bit", { params := ["e","k"],
+                       body := SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2) }))
+    (a b : Nat) :
+    ∀ (k F : Nat) (c : Ctx) (Ke Ae Be : SExpr),
+      (∀ f, SExpr.evalF de f c Ke = (k : ℂ)) →
+      (∀ f, SExpr.evalF de f c Ae = (a : ℂ)) →
+      (∀ f, SExpr.evalF de f c Be = (b : ℂ)) →
+      SExpr.evalF de (F + 2*k + 1) c (SExpr.app "gCarry" [Ke, Ae, Be])
+        = ((carryN k a b : Nat) : ℂ) := by
+  intro k
+  induction k with
+  | zero =>
+      intro F c Ke Ae Be hK hA hB
+      have hf : F + 2*0 + 1 = F + 1 := by omega
+      rw [hf, gCarry_unfold_gen de hlkG F c Ke Ae Be, hK F, hA F, hB F]
+      set c' : Ctx := { c with vars := [("k", ((0:Nat):ℂ)), ("a", ((a:Nat):ℂ)),
+                                        ("b", ((b:Nat):ℂ))] ++ c.vars } with hc'
+      refine valN_iteCmp_eq de F c' _ _ _ _ 0 0 (carryN 0 a b)
+        (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _) (fun _ => ?_) (fun h => absurd rfl h)
+      show SExpr.evalF de F c' (SExpr.lit 0) = _
+      rw [valN_lit]; rfl
+  | succ m ih =>
+      intro F c Ke Ae Be hK hA hB
+      have hf : F + 2*(m+1) + 1 = (F + 2*m + 2) + 1 := by omega
+      rw [hf, gCarry_unfold_gen de hlkG (F + 2*m + 2) c Ke Ae Be,
+          hK (F + 2*m + 2), hA (F + 2*m + 2), hB (F + 2*m + 2)]
+      set c' : Ctx := { c with vars := [("k", (((m+1):Nat):ℂ)), ("a", ((a:Nat):ℂ)),
+                                        ("b", ((b:Nat):ℂ))] ++ c.vars } with hc'
+      refine valN_iteCmp_eq de (F + 2*m + 2) c' _ _ _ _ (m+1) 0 (carryN (m+1) a b)
+        (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _) (fun h => absurd h (by omega)) (fun _ => ?_)
+      have hfm : F + 2*m + 2 = (F + 2*m + 1) + 1 := by omega
+      rw [hfm]
+      show SExpr.evalF de ((F + 2*m + 1) + 1) c' (SExpr.app "maj3" [_, _, _]) = _
+      have hsub : ∀ f, SExpr.evalF de f c' (SExpr.sub (.var "k") (.lit 1)) = ((m : Nat) : ℂ) := by
+        intro f
+        have := valN_sub de f c' (.var "k") (.lit 1) (m+1) 1
+          (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _)
+        simpa using this
+      refine maj3_value_gen de hlkM (carryN m a b) (bitN b m) (bitN a m)
+        (F + 2*m + 1) c' _ _ _ ?_ ?_ ?_
+      · exact ih F c' (SExpr.sub (.var "k") (.lit 1)) (.var "a") (.var "b")
+          hsub (fun f => valN_var _ _ _ _ _ rfl) (fun f => valN_var _ _ _ _ _ rfl)
+      · have h1 : F + 2*m + 1 = (F + 2*m) + 1 := by omega
+        rw [h1]
+        exact bit_value_gen de hlkB (F + 2*m) c' (.var "b") _ b m
+          (valN_var _ _ _ _ _ rfl) (hsub _)
+      · have h1 : F + 2*m + 1 = (F + 2*m) + 1 := by omega
+        rw [h1]
+        exact bit_value_gen de hlkB (F + 2*m) c' (.var "a") _ a m
+          (valN_var _ _ _ _ _ rfl) (hsub _)
+
+/-- ⚠⚠ **ANTI-VACUITY — the chain is REACHABLE over the corpus's own `DefEnv`.**  All three
+    lookups instantiate at `gidDefs`, and `k = 3` really enters the `maj3` nesting three times.
+    A value lemma whose hypotheses no instance can meet proves nothing. -/
+theorem gCarry_value_is_satisfiable (F : Nat) (c : Ctx) :
+    SExpr.evalF gidDefs (F + 2*3 + 1) c (SExpr.app "gCarry" [.lit 3, .lit 5, .lit 3])
+      = ((carryN 3 5 3 : Nat) : ℂ) :=
+  gCarry_value_gen gidDefs gid_gCarry_lookup gid_maj3_lookup gid_bit_lookup 5 3
+    3 F c _ _ _ (fun _ => valN_lit _ _ _ _) (fun _ => valN_lit _ _ _ _)
+    (fun _ => valN_lit _ _ _ _)
+
+/-- ★ and the value it lands on is the LEGACY carry, not a number of my own devising. -/
+theorem carryN_matches_legacy_at_3 :
+    carryN 3 5 3 = (if Adder.carry false 3 (Nat.testBit 5) (Nat.testBit 3) then 1 else 0) :=
+  carryN_eq_adder_carry 5 3 3
+
+#print axioms carryN_eq_adder_carry
+#print axioms gCarry_value_gen
+#print axioms gCarry_value_is_satisfiable
+
+theorem gidGadgets_count : gidGadgets.length = 15 := rfl
+
+theorem gidFinalCxReq_present :
+    (gidFinalCxReq.assumes.isSome && gidFinalCxReq.ensures.isSome) = true := rfl
 
 /-! ## §2 THE STRIDE-3 BANDS
 
