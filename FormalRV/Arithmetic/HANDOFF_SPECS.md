@@ -1,4 +1,33 @@
-# NEXT SESSION — FINISH THE SPEC COLUMN (11 LEFT), THEN FIX ONE PROVED ROW THAT IS WRONG
+# ✅ THE SPEC COLUMN IS CLOSED — 0 GAPS (2026-08-24). WHAT IS OWED NOW IS §1'S SUCCESSOR: PROOF.
+
+**Every gadget under `FormalRV/Arithmetic/` carries a `spec`, across all 16 `.prog` files.**
+The counter reads `0`; `check_arith_progs`, `check_gadget_body_scope`, `check_prog_no_dup_gadget`,
+`check_orphan_docstring` and `check_specs_parsed` are all `rc=0`.
+
+★ **NONE OF THE 11 WAS BLOCKED ON MATHEMATICS.** Every one closed by being willing to name
+something the previous framing treated as unnameable:
+  * `ccBoundedReduce` — "a spec here would be FALSE" meant *write a different spec*: the flag is
+    provably dirty, so the row states `cmpGE(x, M)` instead of `|0⟩`.
+  * the four `gid*` cascades — "a statement about the whole adder" meant *name the carry chain*;
+    five `define`s (`gCarry`/`gAWord`/`gBWord`/`gCWord`/`gRevC`) turned all four into ordinary rows.
+  * `ccCtrlModAddConst`/`mmStep` — the plumbing gap was a wire-separation question, and at
+    `mmStep`'s fixed layout the separations discharge to arithmetic on literals.
+
+⚠⚠ **AND CLOSING THEM FOUND TWO MORE FALSE COST CLAIMS IN ALREADY-SPECCED ROWS**, both the same
+shape as §1: a parent priced off a rounded skeleton instead of off its parts.
+`maModAddConst` was short one adder in ALL FOUR non-zero keys (`cc29cbc7`), and `mmConstGate`
+dropped every popcount term from `clifford`/`ops` (`93ca1ee8`) — 16–30 clifford per window.
+★ **The lesson for whoever writes the next parent: sum the components, do not round them.**
+Writing a child exactly is what exposes a parent that was not.
+
+⚠ Three GUARD defects also surfaced, all with one root cause — `a3728a1f`, `18d54e3b`, `a3c79a64`.
+**A guard that walks a tree other sessions write into will eventually report their scratch as your
+defect.** `check_arith_progs` and `check_prog_no_dup_gadget` now skip `_scratch_*`; the former also
+no longer prints the TOTAL file count as its failure count.
+
+---
+
+<details><summary>The original brief (11 left), kept for its reasoning</summary>
 
 **Your job in one line: every gadget under `FormalRV/Arithmetic/` carries a `spec`, and no spec is
 a conjecture.** 53 of 64 do today. The 11 that remain are listed in §2 with the reason each one is
@@ -102,7 +131,7 @@ confirm the log says `Built`, then `#eval` the parsed constant.
 
 ---
 
-## 2. THE REMAINING — **6 now, was 11** (`cuccaro 1 · gidney 4 · modmult 1`)
+## 2. ~~THE REMAINING~~ — **0 now, was 11.** All struck through; kept for what each one taught.
 
 ✅ DONE this session: the four `ccModAdd*` rows (`f1861dc5`) and `ccBoundedReduce` (`34b3367b`).
 Their rows below are struck through and carry what the route did not say. Re-run the counter, do
@@ -132,6 +161,10 @@ copies under `FormalRV/Arithmetic/`, and the one-liner in §0 walks the whole tr
 | `mmStep` | `modmult` | Same plumbing gap, one layer up (it delegates to `ccCtrlModAddConst`). ⚠ `modmult.prog` is **CUCCARO layout, stride-2** — reading a band against `3*k` would silently be about different wires. |
 | ~~`ccModAddClean`, `ccModAddCleanGate`, `ccModAddDirty`, `ccModAddSkeleton`~~ | `cuccaro` | ✅ **DONE 2026-08-24 (`f1861dc5`)** — the route was right. skeleton `x+cst` / flag `cmpGE(x+cst,N)`; dirty `(x+cst)%N` / same flag; clean `(x+cst)%N` / flag `0`. ⚠⚠ **`2*N ≤ 2^bits` IS REQUIRED AND WAS NOT IN THE ROUTE**: the register is `bits` wide with no spare bit, so `x+cst` must not wrap before the comparison sees it — at `bits=2, N=3, x=cst=2` the sum wraps to `0`, no subtraction fires, and the row would claim `0` where `(2+2)%3 = 1`. Brute-forced against the component specs: 102615 cases clean **with** it, 202437/707259 failures **without**. ⚠ `ccModAddCleanGate` requires `0 < cst` deliberately — the state columns hold at `cst=0` too, but `resource` cannot (an unfired body costs nothing) and a conditional cost is unwritable here (`if` parses at the wrong precedence). |
 | `gidForwardProp`, `gidForwardFull`, `gidPropRevPatched`, `gidForwardFullRevPatched` | `gidney` | ⚠ PROGS.md says a cascade's contract is the carry **CHAIN INVARIANT**, a statement about the whole adder. That is a reason it is hard, **not** a proof it is unstatable — the same was said of `ulGrayWalk`/`bqTree` and both turned out to be statable relative to their own formals (§4). State the mid-state: which carries are computed after a prefix of the sweep. |
+
+---
+
+</details>
 
 ---
 
