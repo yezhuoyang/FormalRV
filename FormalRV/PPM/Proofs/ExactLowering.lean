@@ -355,6 +355,137 @@ theorem ppmSpecSat_of_circAgree
   rw [toCircFreshInlined, hInline, hShape]
   exact hp
 
+
+/-! ## §6 ★★★★★★ **AGREEMENT ON A SET OF STATES — THE GENERALITY EVERY MEASURING GADGET NEEDS**
+
+★★ `CEq` (§1) is UNCONDITIONAL channel equality, and it is the right notion for a pure-frame
+gadget: rungs 1–5 all close with it.  **It is too strong the moment a gadget touches an ancilla.**
+The PPM compiler lowers `measure Z q -> c` to
+
+    CNOT q a ⨾ meas a (X c) cskip ⨾ CNOT q a
+
+which equals a direct `meas q (X c) cskip` **only when `a` starts in `|0⟩`** — on an `a` in `|1⟩`
+the recorded bit is complemented.  So the honest statement is agreement RELATIVE TO A PRECONDITION
+on the state, and that is what this section adds.
+
+⚠⚠ **THE INVARIANT HAS TO TRAVEL ACROSS `useq`, AND THAT IS THE WHOLE DIFFICULTY.**  `cEq_useq`
+composes with no side conditions because `CEq` holds at every `ρ`.  `cEqOn_useq` cannot: to use the
+second agreement at `c_eval a₁ ρ` one must KNOW that state is still in the set.  That obligation is
+`hstep`, and it is exactly the "ancilla returns to `|0⟩`" discipline the release calculus
+(`MeasAdderAncilla`) already proves cell by cell — `zeroAt_mzInto_cell` is one such step.  Writing
+`cEqOn_useq` without `hstep` would be unsound, not merely weaker. -/
+
+/-- ★★★ **CHANNEL AGREEMENT ON THE STATES SATISFYING `S`.**  `CEq` is the case `S = fun _ => True`
+(`cEq_iff_cEqOn_top`), so nothing already proved is weakened by moving to this notion. -/
+def CEqOn {dim : Nat} (S : DensityMat dim → Prop) (C₁ C₂ : BaseCom dim) : Prop :=
+  ∀ ρ, S ρ → c_eval C₁ ρ = c_eval C₂ ρ
+
+theorem cEqOn_of_cEq {dim : Nat} {S : DensityMat dim → Prop} {C₁ C₂ : BaseCom dim}
+    (h : CEq C₁ C₂) : CEqOn S C₁ C₂ := fun ρ _ => h ρ
+
+/-- ★ **THE TWO NOTIONS COINCIDE AT THE TOP SET** — so §6 is a strict generalisation of §1 and the
+five closed rungs are unaffected. -/
+theorem cEq_iff_cEqOn_top {dim : Nat} {C₁ C₂ : BaseCom dim} :
+    CEq C₁ C₂ ↔ CEqOn (fun _ => True) C₁ C₂ :=
+  ⟨fun h ρ _ => h ρ, fun h ρ => h ρ trivial⟩
+
+theorem CEqOn.refl {dim : Nat} (S : DensityMat dim → Prop) (C : BaseCom dim) : CEqOn S C C :=
+  fun _ _ => rfl
+
+theorem CEqOn.symm {dim : Nat} {S : DensityMat dim → Prop} {C₁ C₂ : BaseCom dim}
+    (h : CEqOn S C₁ C₂) : CEqOn S C₂ C₁ := fun ρ hρ => (h ρ hρ).symm
+
+theorem CEqOn.trans {dim : Nat} {S : DensityMat dim → Prop} {A B C : BaseCom dim}
+    (h₁ : CEqOn S A B) (h₂ : CEqOn S B C) : CEqOn S A C :=
+  fun ρ hρ => (h₁ ρ hρ).trans (h₂ ρ hρ)
+
+/-- ★ **WEAKENING THE PRECONDITION.**  A smaller set of states is easier to agree on; this is the
+direction a caller needs when it knows MORE than the lemma assumed. -/
+theorem CEqOn.mono {dim : Nat} {S T : DensityMat dim → Prop} {C₁ C₂ : BaseCom dim}
+    (hST : ∀ ρ, T ρ → S ρ) (h : CEqOn S C₁ C₂) : CEqOn T C₁ C₂ :=
+  fun ρ hρ => h ρ (hST ρ hρ)
+
+theorem cEqOn_cskip_left {dim : Nat} (S : DensityMat dim → Prop) (C : BaseCom dim) :
+    CEqOn S (Com.useq Com.cskip C) C := fun _ _ => rfl
+
+theorem cEqOn_cskip_right {dim : Nat} (S : DensityMat dim → Prop) (C : BaseCom dim) :
+    CEqOn S (Com.useq C Com.cskip) C := fun _ _ => rfl
+
+/-- ★★★★ **SEQUENCE, WITH THE INVARIANT CARRIED.**  `hstep` is the real content: the state after
+`a₁` must land in the set `b₁`/`b₂` were compared on.  ⚠ It is stated about `a₁` (the COMPILED
+side) because that is the channel actually run; `ha` then transports it to `a₂`. -/
+theorem cEqOn_useq {dim : Nat} {S T : DensityMat dim → Prop} {a₁ a₂ b₁ b₂ : BaseCom dim}
+    (ha : CEqOn S a₁ a₂) (hstep : ∀ ρ, S ρ → T (c_eval a₁ ρ)) (hb : CEqOn T b₁ b₂) :
+    CEqOn S (Com.useq a₁ b₁) (Com.useq a₂ b₂) := by
+  intro ρ hρ
+  show c_eval b₁ (c_eval a₁ ρ) = c_eval b₂ (c_eval a₂ ρ)
+  rw [← ha ρ hρ]
+  exact hb _ (hstep ρ hρ)
+
+/-- ★★★ **THE COMMON SPECIAL CASE — THE PREFIX IS THE *SAME* CHANNEL ON BOTH SIDES.**  Then no
+agreement is needed for it and the invariant obligation is the only side condition.  This is the
+shape a `frame` prefix in front of a measurement takes. -/
+theorem cEqOn_useq_same {dim : Nat} {S T : DensityMat dim → Prop} {a b₁ b₂ : BaseCom dim}
+    (hstep : ∀ ρ, S ρ → T (c_eval a ρ)) (hb : CEqOn T b₁ b₂) :
+    CEqOn S (Com.useq a b₁) (Com.useq a b₂) :=
+  cEqOn_useq (CEqOn.refl S a) hstep hb
+
+/-- ★★ **THE SUFFIX CASE** — agreement on the head, identical tail.  ⚠ The tail must then be
+compared on the IMAGE of `S`, which is what `T` names; taking `T = fun _ => True` recovers the
+unconditional reading. -/
+theorem cEqOn_useq_tail {dim : Nat} {S : DensityMat dim → Prop} {a₁ a₂ b : BaseCom dim}
+    (ha : CEqOn S a₁ a₂) : CEqOn S (Com.useq a₁ b) (Com.useq a₂ b) :=
+  cEqOn_useq ha (fun _ _ => trivial) (CEqOn.refl (fun _ => True) b)
+
+/-- ★★★ **MEASUREMENT IS A CONGRUENCE — BUT EACH BRANCH GETS ITS OWN PRECONDITION.**  The two
+arms run on the two PROJECTED states, and those are what `hT`/`hF` must be about.  Stating one
+shared set for both arms would be strictly weaker and would not fit the ancilla-release pattern,
+where the `|1⟩` branch is the one that needs the correction. -/
+theorem cEqOn_meas {dim : Nat} {S T F : DensityMat dim → Prop} {n : Nat} {t₁ t₂ f₁ f₂ : BaseCom dim}
+    (hT : CEqOn T t₁ t₂) (hF : CEqOn F f₁ f₂)
+    (hTs : ∀ ρ, S ρ → T (BaseUCom.proj n dim true * ρ * (BaseUCom.proj n dim true).conjTranspose))
+    (hFs : ∀ ρ, S ρ → F (BaseUCom.proj n dim false * ρ * (BaseUCom.proj n dim false).conjTranspose)) :
+    CEqOn S (Com.meas n t₁ f₁) (Com.meas n t₂ f₂) := by
+  intro ρ hρ
+  show c_eval t₁ _ + c_eval f₁ _ = c_eval t₂ _ + c_eval f₂ _
+  rw [hT _ (hTs ρ hρ), hF _ (hFs ρ hρ)]
+
+/-! ### §6b THE SURFACE-SYNTAX ARM
+
+`CircAgreeOn` is to `CEqOn` what `CircAgree` is to `CEq`: it pins BOTH lowerings to a `some`, so a
+gadget that fails to lower makes the statement UNPROVABLE rather than vacuously true. -/
+
+/-- ★★★ Two `Circ`s lower, and their channels agree on the states satisfying `S`. -/
+def CircAgreeOn {dim : Nat} (S : DensityMat dim → Prop) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
+    (c₁ c₂ : Circ) : Prop :=
+  ∃ X Y : BaseCom dim,
+    c₁.toBaseCom aenv dim env off = some X
+    ∧ c₂.toBaseCom aenv dim env off = some Y
+    ∧ CEqOn S X Y
+
+/-- ★ Every unconditional agreement is an agreement on any `S` — so §4's congruences feed §6b
+directly and nothing has to be re-proved for the pure-frame fragment. -/
+theorem circAgreeOn_of_circAgree {dim : Nat} {S : DensityMat dim → Prop} {aenv : ArrEnv}
+    {env : VarEnv} {off : Nat} {c₁ c₂ : Circ}
+    (h : CircAgree aenv dim env off c₁ c₂) : CircAgreeOn S aenv env off c₁ c₂ := by
+  obtain ⟨X, Y, hX, hY, hXY⟩ := h
+  exact ⟨X, Y, hX, hY, cEqOn_of_cEq hXY⟩
+
+/-- ★★★ **SEQUENCE AT THE SURFACE**, with the invariant obligation stated about the COMPILED
+side's lowering — the channel that is actually run. -/
+theorem circAgreeOn_seq {dim : Nat} {S T : DensityMat dim → Prop} {aenv : ArrEnv} {env : VarEnv}
+    {off : Nat} {a₁ a₂ b₁ b₂ : Circ}
+    (ha : CircAgreeOn S aenv env off a₁ a₂)
+    (hstep : ∀ A : BaseCom dim, a₁.toBaseCom aenv dim env off = some A →
+        ∀ ρ, S ρ → T (c_eval A ρ))
+    (hb : CircAgreeOn T aenv env off b₁ b₂) :
+    CircAgreeOn S aenv env off (Circ.seq a₁ b₁) (Circ.seq a₂ b₂) := by
+  obtain ⟨xa, ya, hxa, hya, hab⟩ := ha
+  obtain ⟨xb, yb, hxb, hyb, hbb⟩ := hb
+  refine ⟨Com.useq xa xb, Com.useq ya yb, ?_, ?_, cEqOn_useq hab (hstep xa hxa) hbb⟩
+  · simp [Circ.toBaseCom, hxa, hxb]
+  · simp [Circ.toBaseCom, hya, hyb]
+
 /-! ## §4h ★★★★★★ **A CALL RESOLVES TO ITS CALLEE'S BODY — ONE STEP, NO DEEPER**
 
 ★★ OWNER'S POINT, MADE INTO A RULE.  `.prog` and `.qppm` are the same language at the logical
