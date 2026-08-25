@@ -270,9 +270,8 @@ def mzP : PPMSymN :=
 
 theorem mzBody_is_mzP : mzBody = some mzP := by decide
 
-theorem mzP_toCirc (ab mb anc : GExpr) :
-    toCircFresh ab mb anc mzP
-      = some
+/-- The `Circ` the compiler emits for `mz`, named so §9's lowering lemma has a subject. -/
+def mzCirc (anc : GExpr) : Circ :=
         (Circ.seq
           (Circ.seq (Circ.seq Circ.skip Circ.skip)
             (Circ.seq
@@ -282,7 +281,10 @@ theorem mzP_toCirc (ab mb anc : GExpr) :
                   (Circ.seq Circ.skip (Circ.CX (.add (.lit 0) (.var "q0")) anc))
                   (Circ.seq Circ.skip Circ.skip)))))
           (Circ.cif (.var "cb")
-            (Circ.seq Circ.skip (Circ.X (.add (.lit 0) (.var "q0")))))) := rfl
+            (Circ.seq Circ.skip (Circ.X (.add (.lit 0) (.var "q0"))))))
+
+theorem mzP_toCirc (ab mb anc : GExpr) :
+    toCircFresh ab mb anc mzP = some (mzCirc anc) := rfl
 
 /-- `mz` contains no gadget call, so inlining is the identity at every fuel. -/
 theorem mzP_inline_id (genv : PPMGadgetEnv) (ifuel : Nat) :
@@ -414,23 +416,89 @@ theorem mz_qppm_spec_holds (de : DefEnv) (F : Nat) (genv : PPMGadgetEnv) (ifuel 
 
 
 
-/-! ## §9 ◻ **THE DRIVER-BASED VERSION OF THIS ROW IS OWED, AND THE OBSTACLE IS NAMED**
+/-! ## §9 ★★★★★★ **THE SAME ROW, THROUGH THE GENERAL DRIVER**
 
-`TransportDriver.ppmSpecSat_of_progSpec_nil` is built and proved, and §7's four ingredients are
-exactly its four hypotheses.  Routing this row through it nonetheless does NOT go through yet, for
-one measured reason worth recording:
+★★ THIS IS WHAT THE INFRASTRUCTURE IS FOR.  §7 assembles `ppmSpecSat` by hand; here the driver
+does the assembly and the row supplies only its four facts.  Both are kept: if the driver is ever
+weakened, §7 still stands and the divergence is visible rather than silent.
 
-⚠⚠ **THE TWO LOWERINGS DISAGREE SYNTACTICALLY ON THE WIRE EXPRESSION.**  The COMPILED side reaches
-`toBaseCom` as `CX (add (lit 0) (var "q0")) …`, so at offset `0` its wire is `0 + (0 + q0v)`.  The
-SOURCE side (`Circ.mzInto (.var "q0") _`) gives `0 + q0v`.  They are propositionally equal and NOT
-defeq — `Nat.add` recurses on its second argument, so `0 + x` does not reduce to `x`.  The driver
-takes ONE wire for both sides, so a caller must normalise first.
+⚠⚠ **THE TWO LOWERINGS DISAGREE SYNTACTICALLY ON THE WIRE, AND THAT IS WHY §9a EXISTS.**  The
+COMPILED side reaches `toBaseCom` as `CX (add (lit 0) (var "q0")) …`, so at offset `0` its wire is
+`0 + (0 + q0v)`; the SOURCE side gives `0 + q0v`.  Propositionally equal, NOT defeq — `Nat.add`
+recurses on its second argument, so `0 + x` does not reduce to `x`.  The driver takes ONE wire for
+both sides, so both lowerings are normalised FIRST, by `Nat.zero_add`, and only then handed over.
+★ Normalising at the lowering lemmas rather than inside the row is what keeps the row readable.
 
-◻ OWED: a wire-normalisation step in the driver (or a `toBaseCom` congruence along
-`Nat.zero_add`).  Attempting it inline hit a `whnf` timeout, which is the third distinct symptom of
-the same underlying hazard — forcing the elaborator to compute through a FILE PARSE.  ★ That is the
-real lesson of this file and it is now recorded three times over: reach a parsed block's fields
-through PROVED equations, never through defeq. -/
+⚠⚠ **MEASURED, AND IT IS NOT A LINE-COUNT WIN.**  §9b is 27 lines against §7's 24.  The gain is in
+WHAT KIND of reasoning a row needs, not how much: §7 must know how `ppmSpecSat` unfolds, build the
+∃-witness itself, and transport the triple by hand — which is exactly where the three elaboration
+blowups happened.  §9b touches none of that.  Claiming a size win here would be false; the claim is
+that the next unit needs no NEW ideas, only its own four facts. -/
+
+/-! ### §9a THE TWO LOWERINGS, WIRE-NORMALISED -/
+
+/-- The `.prog` side of `mz`, as the surface language writes it (`GateLang.lean:522`). -/
+def mzSrc : Circ := Circ.mzInto (.var "q0") (.var "cb")
+
+theorem mz_compiled_lower (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (anc : GExpr) :
+    (mzCirc anc).toBaseCom aenv dim env 0
+      = some (mzCom dim ((GExpr.var "q0").eval env aenv) (anc.eval env aenv)
+                ((GExpr.var "cb").eval env aenv)) := by
+  show some (mzCom dim (0 + (0 + (GExpr.var "q0").eval env aenv)) (0 + anc.eval env aenv)
+              ((GExpr.var "cb").eval env aenv)) = _
+  simp only [Nat.zero_add]
+
+theorem mz_src_lower (aenv : ArrEnv) (dim : Nat) (env : VarEnv) :
+    mzSrc.toBaseCom aenv dim env 0
+      = some (Com.useq
+                (Com.meas ((GExpr.var "q0").eval env aenv)
+                  (Com.embedU (BaseUCom.X ((GExpr.var "cb").eval env aenv))) Com.cskip)
+                (Com.meas ((GExpr.var "cb").eval env aenv)
+                  (Com.embedU (BaseUCom.X ((GExpr.var "q0").eval env aenv))) Com.cskip)) := by
+  show some (Com.useq
+              (Com.meas (0 + (GExpr.var "q0").eval env aenv)
+                (Com.embedU (BaseUCom.X ((GExpr.var "cb").eval env aenv))) Com.cskip)
+              (Com.meas ((GExpr.var "cb").eval env aenv)
+                (Com.embedU (BaseUCom.X (0 + (GExpr.var "q0").eval env aenv))) Com.cskip)) = _
+  simp only [Nat.zero_add]
+
+/-! ### §9b THE ROW -/
+
+open FormalRV.QParamSpec.QParamSpec in
+open FormalRV.QParamSpec.CorpusPrimer (mzReq mz_binders mz_correct) in
+open FormalRV.QParamSpec.CorpusRail in
+/-- ★★★★★★ **`mz` ⊨ ITS SOURCE SPEC — ASSEMBLED BY THE GENERAL DRIVER.**
+
+★ EVERYTHING BELOW THE `refine` IS UNIT-SPECIFIC CONTENT AND NOTHING ELSE: the wire facts, the
+placement discipline, the channel bridge, and the `.prog` triple.  No `ppmDenote`, no
+`underBinders`, no `specTriple` arms — which is the property that makes the NEXT unit mechanical. -/
+theorem mz_qppm_spec_holds' (de : DefEnv) (F : Nat) (genv : PPMGadgetEnv) (ifuel : Nat)
+    (aenv : ArrEnv) (ab mb anc : GExpr)
+    (hplace : ∀ (dim : Nat) (env : VarEnv),
+        mzReq.pre de F (Obligation.ctxOfEnv dim env) →
+          anc.eval env aenv < dim
+          ∧ (GExpr.var "q0").eval env aenv ≠ anc.eval env aenv
+          ∧ (GExpr.var "cb").eval env aenv ≠ anc.eval env aenv) :
+    Obligation.ppmSpecSat mzReq de F genv ifuel aenv ab mb anc mzP := by
+  refine ppmSpecSat_of_progSpec_nil (src := mzSrc) mz_binders (mzP_inline_id genv ifuel)
+    (mzP_toCirc ab mb anc) (fun dim env hpre => ?_) (fun dim env hpre Cs hCs => ?_)
+  · obtain ⟨hQdim, hRdim, hQlt, hqv⟩ := mz_wire_facts de F aenv dim env hpre
+    obtain ⟨hAd, hQA, hRA⟩ := hplace dim env hpre
+    refine ⟨_, _, mz_compiled_lower aenv dim env anc, mz_src_lower aenv dim env,
+            fun pre hpre' => ?_⟩
+    rw [show pre = { ket := mzKA } from
+          Option.some.inj (hpre'.symm.trans mzKA_is_the_assumes)]
+    exact mz_channels_agree dim ((GExpr.var "q0").eval env aenv) (anc.eval env aenv)
+      ((GExpr.var "cb").eval env aenv) hQdim hAd hRdim hQA (by omega) hRA _
+      (mz_cleanAt de F (Obligation.ctxOfEnv dim env) dim ((GExpr.var "q0").eval env aenv)
+        (anc.eval env aenv) (valN_toN hqv) hAd hQA)
+  · obtain ⟨hQdim, hRdim, hQlt, hqv⟩ := mz_wire_facts de F aenv dim env hpre
+    rw [mz_src_lower aenv dim env] at hCs
+    rw [← Option.some.inj hCs]
+    exact mz_correct de F (Obligation.ctxOfEnv dim env) dim ((GExpr.var "q0").eval env aenv)
+      ((GExpr.var "cb").eval env aenv) (valN_toN hqv) (by omega) (by omega)
+
+#print axioms mz_qppm_spec_holds'
 
 /-! ## §8 ★★★★★ **`10_DJ.qppm` SHARES THE PRIMER'S GADGET LIBRARY — SO THIS ROW IS A *DJ* ROW**
 
