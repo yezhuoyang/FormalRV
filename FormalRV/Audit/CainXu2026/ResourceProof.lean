@@ -8488,10 +8488,11 @@ theorem cxTopCost_sees_the_table :
 
 `specCostOK` is not conditioned on `requires`, so §21h is a true and non-trivial claim; but it is
 NOT the `*_column_is_satisfiable` certificate the other 31 columns ship, and it must not be read as
-one.  ⚠ Making the point admissible needs `wMul ≥ pieceCount·pieceLen` — at `bits = 3, gSep = 4,
-pieceLen = 5` that is `wMul ≥ 5`, hence a `2^(wExp+wMul) ≥ 64`-address QROM, hence a circuit whose
-FULL elaboration is out of reach of `Circ.cost?`-by-`rfl`.  That is the real obstruction, and it is
-the same one §20 named: the whole-program column wants SYMBOLIC pricing, not a bigger numeral. -/
+one.  ⚠⚠⚠ **THE SENTENCE THAT USED TO STAND HERE — "making the point admissible needs `wMul ≥ 5`,
+hence a `2^6`-address QROM, hence out of reach of `rfl`" — IS RETRACTED.  §21j measures it and it is
+false in both halves: the count of failing conjuncts (five, not three) and the obstruction (none —
+an admissible point exists at a `2^3`-address QROM and prices by `rfl` in ninety seconds).**  Read
+§21j before citing anything in this docstring. -/
 theorem cainxu2026_point_violates_its_own_requires :
     (1 : Nat) * 1 < pieceCountN 3 4 * 5
       ∧ (1 : Nat) ≠ (pieceCountN 3 4 * 5 + 1 - 1) / 1
@@ -8503,6 +8504,219 @@ theorem cainxu2026_point_subcounts :
     pieceCountN 3 4 = 1 ∧ measLaChainN 1 1 1 1 1 = 8 ∧ regWidthN 3 4 5 = 11
       ∧ cxTopToffN 3 2 4 5 2 1 1 1 1 = 118 :=
   ⟨by decide, by decide, by decide, by decide⟩
+
+
+/-! ### §21j ⚠⚠⚠ **THE ADMISSIBILITY QUESTION, MEASURED — §21i RETRACTED TWICE, AND TWO REAL
+DIVERGENCES FOUND BY STEPPING OFF THE DEGENERATE POINT** (2026-08-25)
+
+★ §21i asserted two things about `cxProgEnv`: that THREE `requires` conjuncts are false there, and
+that making the point admissible "forces `wMul ≥ 5`, hence a `2^6`-address QROM, hence a circuit out
+of reach of `rfl`".  **Both are wrong.**  Both were settled by MEASUREMENT
+(`scripts/ProbeCxAdmissiblePoint.lean`, `scripts/ProbeCxLayoutFail.lean`,
+`scripts/ProbeCxTopDivergence.lean`), not by argument — and the measurement then found something
+neither §20 nor §21 had: the whole-program column's agreement at §21h's point is an ARTIFACT OF
+THAT POINT.
+
+## ⚠⚠⚠ RETRACTION 1 — FIVE CONJUNCTS FAIL AT `cxProgEnv`, NOT THREE
+
+The two `cainxu2026_point_violates_its_own_requires` does not name:
+
+* **`1 < ehFactorLow(ehD, N)`.**  `ehRootEq(p, d, nn)` is `p·p + nn = d·p`, i.e. `p·(d − p) = nn`,
+  so `ehFactorLow`/`ehFactorHigh` are the two factors of `N` summing to `ehD`, and `1 < ehFactorLow`
+  says BOTH are non-trivial: **`N` must be an odd COMPOSITE.**  `N = 3` is PRIME.  Swept over every
+  `d < 64`, the set `{d | 4N ≤ d² ∧ ehRootEq(ehFactorLow(d,N), d, N) ∧ 1 < ehFactorLow(d,N)}` is
+  **`∅` at `N = 3`**, `{6}` at `N = 9`, `{8}` at `N = 15`.  ⇒ the `eh` block ALONE forces `N ≥ 9`
+  and hence `bits ≥ 4`, INDEPENDENTLY of the window parameters §21i blamed.
+* **`cxLayout`'s fourth conjunct, `addrZone + numWinMul·zoneStride(wExp, wMul) ≤ accBase`.**  At
+  `cxProgEnv` that reads `200 + 1·8 = 208 ≤ 100` — FALSE.  The other eight layout conjuncts hold;
+  `scripts/ProbeCxLayoutFail.lean` prints all nine one by one.
+
+## ⚠⚠⚠ RETRACTION 2 — `wMul ≥ 5` IS NOT FORCED, AND THE ADMISSIBLE POINT IS *IN* `rfl` REACH
+
+§21i's arithmetic held `(gSep, pieceLen) = (4, 5)` fixed; nothing requires that.  At `bits = 4`,
+`gSep = pieceLen = 4` the demand is `numWinMul·wMul ≥ pieceCount(4,4)·4 = 4` with
+`numWinMul = ceilDiv(4, wMul)`, met by `wMul = 2, numWinMul = 2` — a `2^(wExp+wMul) = 8`-address
+QROM, not `2^6 = 64`.  The point
+
+    bits=4, cm=2, N=Ninv=9, gSep=4, pieceLen=4, lgPiece=2, wExp=1, wMul=2, W=1,
+    numMults=3, numWinMul=2, tSize=2, nA=3   (ehM=3, ehL=0, ehD=6),  recSlots=120,
+    pBase=0 wBase=22 ancZone=44 addrZone=200 accBase=300 addBase=310 expWire=320
+    recBase=330 ctrlWire=340 dim=4096
+
+satisfies **every** conjunct of `spec cainxu2026`'s `requires` (arithmetic AND layout), and the
+whole program still inlines at 40 peels and prices — `rfl`, ninety seconds, no `native_decide`.
+
+## ⚠⚠⚠ AND THE COLUMN DOES **NOT** HOLD THERE — TWO DIVERGENCES, SEPARATED BY A SWEEP
+
+At the admissible point the CIRCUIT reads `{t := 2300, toff := 328, cliff := 1389, rot := 2}` and
+the LINE reads `{t := 2302, toff := 328, cliff := 1365, rot := 9}`.  `toffoli` and `meas` agree;
+`t`, `clifford` and `rot` do not.  A one-parameter-at-a-time sweep separates them into **two
+independent defects**:
+
+**AXIS `nA` — the readout ladder (`tIdealRead` / `rotIdealRead`), the LINE OVER-COUNTS.**
+At `bits=3, wMul=1, numWinMul=1, numMults=3` (circuit ‖ line):
+
+| `nA` | `t` | `rot` | `clifford` |
+|---|---|---|---|
+| 1 | 1470 ‖ 1470 | 0 ‖ 0 | 561 ‖ 561 |
+| 2 | 1472 ‖ 1473 | 0 ‖ **3** | 563 ‖ 563 |
+| 3 | 1474 ‖ 1476 | 2 ‖ **9** | 567 ‖ 567 |
+
+The gap opens at `nA = 2` and is ZERO at `nA = 1` **whatever `numMults` is** — so the driver is
+`nA`, not the window count.  This is exactly the `cxIQFTRead` hazard §20 named: the inner ladder
+runs `(m·wExp // nA)·nA ≤ u < m·wExp + i`, a `//`-valued bound, and `rotIdealRead(1,3,m)` reads
+`0, 3, 6` where the circuit lays down `0, ?, ?` summing to 2.
+
+**AXIS `wMul` — the lookup-addition chain (`cliffLaChain`), the LINE UNDER-COUNTS.**
+At `bits=4, numMults=1, numWinMul=2`, changing ONLY `wMul`:
+
+| `wMul` | `clifford` circuit ‖ line |
+|---|---|
+| 1 | 515 ‖ 515 |
+| 2 | 663 ‖ **655** |
+
+`−8` per multiplication window at `wMul = 2`, `0` at `wMul = 1`; at `numMults = 3` that is the
+`−24` seen above.  ⇒ the two axes are ORTHOGONAL and their gaps ADD.
+
+## ⇒ WHAT THIS MEANS FOR §21h
+
+`cainxu2026_R_count_parsed_holds` is still TRUE — but it holds at a point where **both** defects
+vanish (`nA = 1` kills the ladder gap, `wMul = 1` kills the chain gap), and that point is also
+INADMISSIBLE.  §20 wrote that `rot = 0` there was "degenerate" and that a future column "must not be
+validated only there".  That warning was right and this section is the number that proves it.
+**The honest verdict for `cainxu2026` is now: the row is REACHED and its whole-program column is
+REFUTED at the first admissible point.**  The residue is no longer only the fourteen symbolic
+pricing lemmas — it is two named, reproducible arithmetic disagreements between the `.prog`'s
+`resource` line and its own circuit.  ⚠ Which side is wrong is NOT settled here; both are ours
+(rung 4), the paper publishes neither a `rot` nor a `clifford` column at this granularity, and
+`NEVER narrow a requires to dodge a gap` cuts both ways: the artifact line is what moves, and I do
+not own `80_CainXu2026.prog`. -/
+
+/-- The ADMISSIBLE point.  Every `requires` conjunct holds here — see §21j's header and
+    `scripts/ProbeCxAdmissiblePoint.lean`, which prints the arithmetic and layout halves. -/
+def cxProgEnvAdm : VarEnv :=
+  [ ("bits", 4), ("cm", 2), ("N", 9), ("Ninv", 9), ("gSep", 4), ("pieceLen", 4)
+  , ("lgPiece", 2), ("wExp", 1), ("wMul", 2), ("W", 1), ("numMults", 3), ("numWinMul", 2)
+  , ("tSize", 2), ("nA", 3), ("pBase", 0), ("wBase", 22), ("accBase", 300), ("addBase", 310)
+  , ("ancZone", 44), ("addrZone", 200), ("expWire", 320), ("recBase", 330), ("ctrlWire", 340)
+  , ("dim", 4096), ("recSlots", 120) ]
+
+set_option maxHeartbeats 8000000 in
+/-- ★★★★★ **THE ADMISSIBLE POINT PRICES.**  This alone refutes §21i's "out of reach of `rfl`". -/
+theorem cainxu2026_prices_at_the_admissible_point :
+    Circ.cost? cxProgEnvAdm [] (elabAt cxGadgets [] 40 cxProgEnvAdm cxProgC)
+      = some { t := 2300, toff := 328, cliff := 1389, rot := 2, meas := 120 } := rfl
+
+/-- …and the LINE reads a DIFFERENT vector there. -/
+theorem cxTopCost_at_the_admissible_point :
+    cxTopCost (fun _ => 0) (fun _ => 0) 4 2 9 9 4 4 2 1 2 1 3 2 2 3
+      = { t := 2302, toff := 328, cliff := 1365, rot := 9, meas := 120 } := by decide
+
+/-- ⚠⚠⚠ **THE REFUTATION, AS A `≠`.**  `toffoli` and `meas` agree; `t`, `clifford` and `rot` do
+    not.  Stated key by key so the three deltas are not hearsay. -/
+theorem cainxu2026_line_and_circuit_disagree_at_the_admissible_point :
+    (cxTopCost (fun _ => 0) (fun _ => 0) 4 2 9 9 4 4 2 1 2 1 3 2 2 3).toff = 328
+      ∧ (cxTopCost (fun _ => 0) (fun _ => 0) 4 2 9 9 4 4 2 1 2 1 3 2 2 3).meas = 120
+      ∧ (cxTopCost (fun _ => 0) (fun _ => 0) 4 2 9 9 4 4 2 1 2 1 3 2 2 3).t = 2300 + 2
+      ∧ (cxTopCost (fun _ => 0) (fun _ => 0) 4 2 9 9 4 4 2 1 2 1 3 2 2 3).cliff + 24 = 1389
+      ∧ (cxTopCost (fun _ => 0) (fun _ => 0) 4 2 9 9 4 4 2 1 2 1 3 2 2 3).rot = 2 + 7
+      ∧ cxTopCost (fun _ => 0) (fun _ => 0) 4 2 9 9 4 4 2 1 2 1 3 2 2 3
+          ≠ { t := 2300, toff := 328, cliff := 1389, rot := 2, meas := 120 } := by
+  refine ⟨by decide, by decide, by decide, by decide, by decide, by decide⟩
+
+/-! #### §21j′ THE `nA` AXIS — the readout ladder, isolated
+
+⚠ `numMults = 3` in BOTH rows; only `nA` moves.  At `nA = 1` the two rails AGREE exactly; at
+`nA = 3` the line's `rot` is `9` where the circuit lays down `2`, and its `t` is `+2`.  A column
+validated only at `nA = 1` would never have seen it. -/
+
+def cxProgEnvNAone : VarEnv :=
+  [ ("bits", 3), ("cm", 2), ("N", 3), ("Ninv", 3), ("gSep", 4), ("pieceLen", 5)
+  , ("lgPiece", 2), ("wExp", 1), ("wMul", 1), ("W", 1), ("numMults", 3), ("numWinMul", 1)
+  , ("tSize", 2), ("nA", 1), ("pBase", 0), ("wBase", 22), ("accBase", 300), ("addBase", 310)
+  , ("ancZone", 44), ("addrZone", 200), ("expWire", 320), ("recBase", 330), ("ctrlWire", 340)
+  , ("dim", 4096), ("recSlots", 64) ]
+
+def cxProgEnvNAthree : VarEnv :=
+  [ ("bits", 3), ("cm", 2), ("N", 3), ("Ninv", 3), ("gSep", 4), ("pieceLen", 5)
+  , ("lgPiece", 2), ("wExp", 1), ("wMul", 1), ("W", 1), ("numMults", 3), ("numWinMul", 1)
+  , ("tSize", 2), ("nA", 3), ("pBase", 0), ("wBase", 22), ("accBase", 300), ("addBase", 310)
+  , ("ancZone", 44), ("addrZone", 200), ("expWire", 320), ("recBase", 330), ("ctrlWire", 340)
+  , ("dim", 4096), ("recSlots", 64) ]
+
+set_option maxHeartbeats 8000000 in
+theorem cainxu2026_prices_at_nA_one :
+    Circ.cost? cxProgEnvNAone [] (elabAt cxGadgets [] 40 cxProgEnvNAone cxProgC)
+      = some { t := 1470, toff := 210, cliff := 561, rot := 0, meas := 38 } := rfl
+
+set_option maxHeartbeats 8000000 in
+theorem cainxu2026_prices_at_nA_three :
+    Circ.cost? cxProgEnvNAthree [] (elabAt cxGadgets [] 40 cxProgEnvNAthree cxProgC)
+      = some { t := 1474, toff := 210, cliff := 567, rot := 2, meas := 38 } := rfl
+
+/-- ★★★★ **THE LADDER GAP IS A FUNCTION OF `nA` ALONE.**  Same `numMults`, same widths: the line
+    matches the circuit at `nA = 1` and misses it at `nA = 3`. -/
+theorem cainxu2026_ladder_gap_opens_with_nA :
+    cxTopCost (fun _ => 0) (fun _ => 0) 3 2 3 3 4 5 2 1 1 1 3 1 2 1
+        = { t := 1470, toff := 210, cliff := 561, rot := 0, meas := 38 }
+      ∧ cxTopCost (fun _ => 0) (fun _ => 0) 3 2 3 3 4 5 2 1 1 1 3 1 2 3
+        = { t := 1476, toff := 210, cliff := 567, rot := 9, meas := 38 } :=
+  ⟨by decide, by decide⟩
+
+/-! #### §21j″ THE `wMul` AXIS — the lookup-addition chain, isolated
+
+⚠ ONE parameter moves (`wMul : 1 → 2`); `numMults = 1` throughout, so the readout ladder is
+silent (`rot = 0` on both rails, both rows).  The Clifford column agrees at `wMul = 1` and the line
+is `8` SHORT at `wMul = 2`. -/
+
+def cxProgEnvWMone : VarEnv :=
+  [ ("bits", 4), ("cm", 2), ("N", 9), ("Ninv", 9), ("gSep", 4), ("pieceLen", 4)
+  , ("lgPiece", 2), ("wExp", 1), ("wMul", 1), ("W", 1), ("numMults", 1), ("numWinMul", 2)
+  , ("tSize", 2), ("nA", 1), ("pBase", 0), ("wBase", 22), ("accBase", 300), ("addBase", 310)
+  , ("ancZone", 44), ("addrZone", 200), ("expWire", 320), ("recBase", 330), ("ctrlWire", 340)
+  , ("dim", 4096), ("recSlots", 64) ]
+
+def cxProgEnvWMtwo : VarEnv :=
+  [ ("bits", 4), ("cm", 2), ("N", 9), ("Ninv", 9), ("gSep", 4), ("pieceLen", 4)
+  , ("lgPiece", 2), ("wExp", 1), ("wMul", 2), ("W", 1), ("numMults", 1), ("numWinMul", 2)
+  , ("tSize", 2), ("nA", 1), ("pBase", 0), ("wBase", 22), ("accBase", 300), ("addBase", 310)
+  , ("ancZone", 44), ("addrZone", 200), ("expWire", 320), ("recBase", 330), ("ctrlWire", 340)
+  , ("dim", 4096), ("recSlots", 64) ]
+
+set_option maxHeartbeats 8000000 in
+theorem cainxu2026_prices_at_wMul_one :
+    Circ.cost? cxProgEnvWMone [] (elabAt cxGadgets [] 40 cxProgEnvWMone cxProgC)
+      = some { t := 1148, toff := 164, cliff := 515, rot := 0, meas := 26 } := rfl
+
+set_option maxHeartbeats 8000000 in
+theorem cainxu2026_prices_at_wMul_two :
+    Circ.cost? cxProgEnvWMtwo [] (elabAt cxGadgets [] 40 cxProgEnvWMtwo cxProgC)
+      = some { t := 1288, toff := 184, cliff := 663, rot := 0, meas := 46 } := rfl
+
+/-- ★★★★ **THE CHAIN GAP IS A FUNCTION OF `wMul` ALONE.**  `515 = 515` at `wMul = 1`;
+    `655 + 8 = 663` at `wMul = 2`. -/
+theorem cainxu2026_chain_gap_opens_with_wMul :
+    (cxTopCost (fun _ => 0) (fun _ => 0) 4 2 9 9 4 4 2 1 1 1 1 2 2 1).cliff = 515
+      ∧ (cxTopCost (fun _ => 0) (fun _ => 0) 4 2 9 9 4 4 2 1 2 1 1 2 2 1).cliff + 8 = 663
+      ∧ (cxTopCost (fun _ => 0) (fun _ => 0) 4 2 9 9 4 4 2 1 1 1 1 2 2 1).rot = 0
+      ∧ (cxTopCost (fun _ => 0) (fun _ => 0) 4 2 9 9 4 4 2 1 2 1 1 2 2 1).rot = 0 :=
+  ⟨by decide, by decide, by decide, by decide⟩
+
+/-- ⚠ AND THE TWO GAPS ADD: `3 × 8 = 24` is exactly the Clifford delta at the admissible point,
+    where `numMults = 3` and `wMul = 2`. -/
+theorem cainxu2026_the_two_gaps_add : (3 : Nat) * 8 = 24 := by decide
+
+/-- ⚠⚠ `N = 3` CANNOT BE MADE ADMISSIBLE.  `ehRootEq(p,d,N) ∧ 1 < ehFactorLow(d,N)` says `N` has
+    two factors both `> 1`; `3` has none.  ★ The sqrt-valued `ehFactorLow` is NOT reduced here —
+    `decide` gets stuck on `Nat.sqrt` — so this states the arithmetic core, and the sweep over
+    `d < 64` that closes the gap lives in `scripts/ProbeCxAdmissiblePoint.lean`.  ⚠ That sweep is a
+    MEASUREMENT, not a proof: `a-tally-is-not-a-text` applies to it exactly as §20 said of its own
+    hand computation. -/
+theorem three_has_no_nontrivial_factor_pair :
+    ∀ p ∈ Finset.range 4, ∀ q ∈ Finset.range 4, p * q = 3 → p ≤ 1 ∨ q ≤ 1 := by decide
+
+/-- …and `9` does, which is why the admissible point uses `N = 9` and `ehD = 3 + 3 = 6`. -/
+theorem nine_has_a_nontrivial_factor_pair : (3 : Nat) * 3 = 9 ∧ (3 : Nat) + 3 = 6 := by decide
 
 
 /-! ## §10 ⚠ WHAT REMAINS, AND WHY — THE COLUMN-BY-COLUMN LEDGER
@@ -8548,10 +8762,20 @@ artifact's own five-key `resource` block reads to it.  ⚠⚠ THREE THINGS MUST 
    is therefore discharged on the spec side and only on the spec side;
    `cxTopCost_sees_the_table` shows the Clifford column really does move with the data (`321` at
    `T ≡ 0`, `329` at `T ≡ 1`).
-3. **⚠⚠⚠ THE POINT IS NOT ADMISSIBLE** — `cainxu2026_point_violates_its_own_requires` proves three
-   conjuncts of the program's `requires` FALSE there.  `specCostOK` is not conditioned on
-   `requires`, so §21h is true and non-trivial, but it is NOT an anti-vacuity certificate.  Making
-   the point admissible forces `wMul ≥ 5`, hence a `2^6`-address QROM, hence a circuit out of reach
+3. **⚠⚠⚠ THE POINT IS NOT ADMISSIBLE — AND §21j NOW SHOWS THE COLUMN IS *REFUTED* WHERE IT IS.**
+   `cainxu2026_point_violates_its_own_requires` proves three conjuncts FALSE there; §21j finds
+   **two more** (`1 < ehFactorLow(ehD, N)`, which forces `N` to be an odd COMPOSITE, and
+   `cxLayout`'s `addrZone + numWinMul·zoneStride ≤ accBase`, which reads `208 ≤ 100`).  At the
+   first ADMISSIBLE point — `bits=4, N=Ninv=9, gSep=pieceLen=4, wExp=1, wMul=2, numMults=3,
+   numWinMul=2, nA=3` — the whole program STILL PRICES by `rfl` (so the old "out of reach"
+   verdict is retracted) but the line and the circuit **DISAGREE** on three of the five constrained
+   keys: `t` `2302` vs `2300`, `clifford` `1365` vs `1389`, `rot` `9` vs `2`.  A one-parameter
+   sweep separates that into TWO orthogonal defects — the readout ladder on the `nA` axis (zero at
+   `nA = 1`, `+7` rot at `nA = 3`) and the lookup-addition chain on the `wMul` axis (zero at
+   `wMul = 1`, `−8` clifford per window at `wMul = 2`).  §21h's agreement is therefore an
+   ARTIFACT of a point where BOTH defects vanish.  ⇒ **the whole-program row is REACHED and
+   REFUTED, not finished.**  The stale text below is kept only so the retraction is legible:
+   "Making the point admissible forces `wMul ≥ 5`, hence a `2^6`-address QROM, hence out of reach
    of `rfl`.  ⇒ **The honest verdict is that the whole-program row is REACHED, not FINISHED.**
 
 ★ THE THREE NEW SHAPES, so the next agent knows what is already walked:
@@ -8859,6 +9083,18 @@ UNPROVED: `specCostOK` reads them as `True`.  `depth` has a checker (`specLayeri
 #print axioms cxTopCost_sees_the_table
 #print axioms cainxu2026_point_violates_its_own_requires
 #print axioms cainxu2026_point_subcounts
+
+-- §21j — the admissibility question and the two divergences it exposes (2026-08-25)
+#print axioms cainxu2026_prices_at_the_admissible_point
+#print axioms cxTopCost_at_the_admissible_point
+#print axioms cainxu2026_line_and_circuit_disagree_at_the_admissible_point
+#print axioms cainxu2026_prices_at_nA_one
+#print axioms cainxu2026_prices_at_nA_three
+#print axioms cainxu2026_ladder_gap_opens_with_nA
+#print axioms cainxu2026_prices_at_wMul_one
+#print axioms cainxu2026_prices_at_wMul_two
+#print axioms cainxu2026_chain_gap_opens_with_wMul
+#print axioms three_has_no_nontrivial_factor_pair
 
 -- §19a′–§19g — the `low`-wide family, and the re-closed coset preparation (2026-08-25)
 #print axioms mulAccConstLow_defines
