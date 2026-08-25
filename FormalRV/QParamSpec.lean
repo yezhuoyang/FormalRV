@@ -244,6 +244,7 @@ import FormalRV.Arithmetic.Corpus.CorpusArithResourcePhaseup
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceSmall
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceMeasProgram
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceMeasSqrt
+import FormalRV.Arithmetic.Corpus.CorpusArithResourceTransport
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceWindowed
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceMeas
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceMeasParam
