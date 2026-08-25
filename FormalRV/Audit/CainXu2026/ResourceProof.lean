@@ -2104,11 +2104,202 @@ theorem cPrepMasked_unelaborated_call_refuses_to_price (env : VarEnv) :
       (elabAt cxGadgets [] 0 env
         (Circ.call "cPrepMasked" [.lit 0, .lit 8, .lit 13, .lit 5] MapExpr.idM)) = none := rfl
 
+/-! ## §14 ★★★★★ **`qclaFanoutInv` — THE DESCENDING LOOP, AND BOTH ITS BLOCKERS DISCHARGED**
+
+§10 of this file named TWO independent blockers on this column, and it was right about both:
+
+1. **the cell's cost is not constant in the index** — `ite (k ≠ 0) CX skip` costs nothing on trip
+   `0` and one Clifford elsewhere.  §13 already spends the rule for that
+   (`Grover.cost_call_forRange_sum` / `Core.Ledger.elab_ite_*`); here it is
+   `Grover.cost_unrollDown_sum` at the same varying family.
+2. **the descending unroller had NO cost rule at all.**  That one needed building, and it was built
+   where it belongs: `Grover.lean` §13.2a′, next to `cost_unrollAsc_sum`, NOT in this audit file.
+   ⚠ It is a genuinely different induction and not a reversal — `unrollDown g (m+1)
+   = downFrom g (skip ⨾ g m) m` moves the **SEED**, so `Ledger.unrollAsc` (which keeps the
+   accumulator fixed and appends at the tail) cannot be instantiated at it.  `cost_downFrom_sum`
+   generalises the seed inside the induction; `cost_unrollDown_sum` is its `seed := skip` instance.
+
+⚠ THE COLUMN NEEDS `0 < n`, FOR THE SAME REASON `qclaFanout`'s DOES AND NOT A DIFFERENT ONE: the
+seed `CX(qc, qcat)` sits OUTSIDE the loop, so the circuit costs `(n − 1) + 1` and that is `n` only
+when `n ≥ 1`.  §9h already MEASURES the `n = 0` failure for the forward gadget; the inverse fails at
+the same point, and the gadget's own `requires 0 < n` excludes it.
+
+★ THE ORDER IS THE OTHER WAY ROUND FROM `qclaFanout` — loop first, seed `CX` last — which is what
+makes it the inverse.  The COST is the same vector, and `Grover.cost_seq` is applied with the
+arguments swapped.  That the two columns are not interchangeable is `cxFanoutInvReq` vs
+`cxFanoutReq`: different parsed blocks, proved separately. -/
+
+/-! ### §14a THE PARSE PIN, THE COST WITNESS, AND THE `Σ` IT NEEDS -/
+
+theorem qclaFanoutInv_resource_is_the_parse :
+    cxFanoutInvReq.resource =
+      [ (ResKey.toffoli, .lit 0), (ResKey.t, .lit 0)
+      , (ResKey.clifford, .var "n"), (ResKey.rot, .lit 0), (ResKey.meas, .lit 0)
+      , (ResKey.ops, .var "n"), (ResKey.qubits, .add (.var "n") (.lit 1)) ] := rfl
+
+/-- `n − 1` cascade `CX`s plus one seed `CX`.  ⚠ `= n` only for `n ≥ 1`. -/
+def fanoutInvCost (n : Nat) : Cost := { cliff := n }
+
+/-- The descending cascade's cell family: FREE at `k = 0`, one Clifford elsewhere. -/
+def fanoutInvCell (k : Nat) : Cost := if k = 0 then {} else { cliff := 1 }
+
+/-- ★ `p + 1` trips of which the FIRST is free cost `p`.  `Finset.sum_range_succ'` peels at the
+    FRONT, which is the peel this cell family wants — the tail peel would leave `k = 0` inside. -/
+theorem sum_range_fanoutInv : ∀ p : Nat,
+    (∑ k ∈ Finset.range (p + 1), (if k = 0 then 0 else 1)) = p := by
+  intro p
+  rw [Finset.sum_range_succ']
+  simp
+
+/-! ### §14b THE SPEC HALF -/
+
+theorem qclaFanoutInv_R_count_parsed (dim n : Nat) :
+    specCostOK cxFanoutInvReq cxDefs 64 (cxCtx dim n) (fanoutInvCost n) := by
+  intro key val hmem
+  rw [qclaFanoutInv_resource_is_the_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := n) (by simp only [evalF_var', look_n, fanoutInvCost])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · trivial   -- ops    : not constrained by `specCostOK`
+  · trivial   -- qubits : ditto
+
+/-! ### §14c THE `*_defines` PIN
+
+⚠ `for n > k ≥ 0` parses to `Circ.forRangeDown` with NO lower bound — `elab_forRangeDown` binds
+`(v, k)` and not `(v, lo + k)`, which is one fewer `Nat.add` than every ascending lemma above.
+⚠ The cascade control is `qcat + (k−1)/2` — a binary fan-out TREE (§9d's warning, on the inverse). -/
+
+theorem qclaFanoutInv_defines :
+    ∃ d : GadgetDef, GadgetEnv.find cxGadgets "qclaFanoutInv" = some d
+      ∧ d.params = ["n", "qc", "qcat"]
+      ∧ d.body =
+          Circ.seq
+            (Circ.forRangeDown "k" (.var "n")
+              (Circ.ite (GPred.nonzero (.var "k"))
+                (Circ.CX (GExpr.add (.var "qcat")
+                            (GExpr.div (GExpr.sub (.var "k") (.lit 1)) (.lit 2)))
+                         (GExpr.add (.var "qcat") (.var "k")))
+                Circ.skip))
+            (Circ.CX (.var "qc") (.var "qcat")) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+/-! ### §14d THE PRICING LEMMA — the first consumer of `Grover.cost_unrollDown_sum` -/
+
+theorem qclaFanoutInv_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    (nE qcE qcatE : GExpr) (m : MapExpr) (hm : m.isId = true) (nv : Nat)
+    (hnE : nE.eval eenv aenv = nv) (hn : 0 < nv) :
+    (elabAt cxGadgets aenv (f + 5) eenv
+        (Circ.call "qclaFanoutInv" [nE, qcE, qcatE] m)).costN? 0 lenv aenv
+      = some (fanoutInvCost nv) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := qclaFanoutInv_defines
+  have hsub : d.body.substE (d.params.zip
+      ([nE, qcE, qcatE].map (fun e => GExpr.lit (e.eval eenv aenv))))
+      = Circ.seq
+          (Circ.forRangeDown "k" (.lit (nE.eval eenv aenv))
+            (Circ.ite (GPred.nonzero (.var "k"))
+              (Circ.CX (GExpr.add (.lit (qcatE.eval eenv aenv))
+                          (GExpr.div (GExpr.sub (.var "k") (.lit 1)) (.lit 2)))
+                       (GExpr.add (.lit (qcatE.eval eenv aenv)) (.var "k")))
+              Circ.skip))
+          (Circ.CX (.lit (qcE.eval eenv aenv)) (.lit (qcatE.eval eenv aenv))) := by
+    rw [hparams, hbody]; rfl
+  have hcell : ∀ k : Nat,
+      (elabAt cxGadgets aenv (f + 2) (("k", k) :: eenv)
+        (Circ.ite (GPred.nonzero (.var "k"))
+          (Circ.CX (GExpr.add (.lit (qcatE.eval eenv aenv))
+                      (GExpr.div (GExpr.sub (.var "k") (.lit 1)) (.lit 2)))
+                   (GExpr.add (.lit (qcatE.eval eenv aenv)) (.var "k")))
+          Circ.skip)).costN? 0 lenv aenv
+        = some (fanoutInvCell k) := by
+    intro k
+    by_cases hk : k = 0
+    · subst hk
+      have hp : (GPred.nonzero (GExpr.var "k")).eval (("k", (0 : Nat)) :: eenv) aenv = false := by
+        simp [GPred.eval, GExpr.eval]
+      rw [show f + 2 = f + 1 + 1 from rfl,
+          FormalRV.QParam.elab_ite_false cxGadgets aenv (f + 1) _ hp,
+          FormalRV.QParam.elab_skip, fanoutInvCell, if_pos rfl]
+      rfl
+    · have hp : (GPred.nonzero (GExpr.var "k")).eval (("k", k) :: eenv) aenv = true := by
+        simp [GPred.eval, GExpr.eval, hk]
+      rw [show f + 2 = f + 1 + 1 from rfl,
+          FormalRV.QParam.elab_ite_true cxGadgets aenv (f + 1) _ hp,
+          FormalRV.QParam.elab_CX, fanoutInvCell, if_neg hk]
+      rfl
+  show (elabAt cxGadgets aenv (f + 4 + 1) eenv
+    (Circ.call "qclaFanoutInv" [nE, qcE, qcatE] m)).costN? 0 lenv aenv = _
+  rw [FormalRV.QParam.elab_call_idM cxGadgets aenv (f + 4) eenv hfind [nE, qcE, qcatE] hm, hsub,
+      show f + 4 = f + 3 + 1 from rfl, FormalRV.QParam.elab_seq,
+      show f + 3 = f + 2 + 1 from rfl, FormalRV.QParam.elab_forRangeDown,
+      FormalRV.QParam.elab_CX,
+      show (GExpr.lit (nE.eval eenv aenv)).eval eenv aenv = nv from by simpa using hnE]
+  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq
+    (FormalRV.QParamSpec.Grover.cost_unrollDown_sum lenv aenv 0 fanoutInvCell hcell nv)
+    (show (Circ.CX (GExpr.lit (qcE.eval eenv aenv)) (GExpr.lit (qcatE.eval eenv aenv))).costN?
+        0 lenv aenv = some { cliff := 1 } from rfl)) ?_
+  obtain ⟨p, rfl⟩ : ∃ p, nv = p + 1 := ⟨nv - 1, by omega⟩
+  simp only [Option.some_inj, fanoutInvCost, fanoutInvCell,
+    FormalRV.QParamSpec.Grover.cost_add_eq, Cost.mk.injEq,
+    apply_ite Cost.t, apply_ite Cost.toff, apply_ite Cost.cliff, apply_ite Cost.rot,
+    apply_ite Cost.meas]
+  refine ⟨by simp, by simp, ?_, by simp, by simp⟩
+  simpa using sum_range_fanoutInv p
+
+/-! ### §14e THE COLUMN, WELDED -/
+
+theorem qclaFanoutInv_R_count_parsed_holds (dim n : Nat) (env : VarEnv) (off : Nat)
+    (nE qcE qcatE : GExpr) (m : MapExpr) (hm : m.isId = true)
+    (hnE : nE.eval env [] = n) (hn : 0 < n) :
+    SpecCost env []
+      (elabAt cxGadgets [] (off + 5) env (Circ.call "qclaFanoutInv" [nE, qcE, qcatE] m))
+      cxFanoutInvReq cxDefs 64 (cxCtx dim n) :=
+  Meaning.SpecCost.intro
+    (qclaFanoutInv_elab_cost env env off nE qcE qcatE m hm n hnE hn)
+    (qclaFanoutInv_R_count_parsed dim n)
+
+/-! ### §14f ⚠ ANTI-VACUITY AND THE CONTROLS
+
+`requires 0 < n ∧ (∀ i < n . qc ≠ qcat + i) ∧ qc < dim ∧ qcat + n ≤ dim`.  At `n = 5`, `qc = 0`,
+`qcat = 7`, `dim = 64`: `0 < 5` ✓, `0 ∉ {7,…,11}` ✓, `0 < 64` ✓, `7 + 5 = 12 ≤ 64` ✓. -/
+
+theorem qclaFanoutInv_column_is_satisfiable :
+    SpecCost [("n", 5)] []
+      (elabAt cxGadgets [] (0 + 5) [("n", 5)]
+        (Circ.call "qclaFanoutInv" [.var "n", .lit 0, .lit 7] MapExpr.idM))
+      cxFanoutInvReq cxDefs 64 (cxCtx 64 5) :=
+  qclaFanoutInv_R_count_parsed_holds 64 5 [("n", 5)] 0 (.var "n") (.lit 0) (.lit 7)
+    MapExpr.idM rfl rfl (by norm_num)
+
+theorem qclaFanoutInv_unelaborated_call_refuses_to_price (env : VarEnv) :
+    Circ.cost? env []
+      (elabAt cxGadgets [] 0 env
+        (Circ.call "qclaFanoutInv" [.var "n", .lit 0, .lit 7] MapExpr.idM)) = none := rfl
+
+/-- ⚠⚠ **THE FUEL CONTROL, AND IT FAILS THE OTHER WAY FROM §13's.**  At THREE peels the descending
+    loop IS unrolled but the cells are not elaborated, so `Circ.costN?` decides the surviving
+    `ite` in the cost walk's environment where `k` is unbound and reads `0` — `nonzero 0` is FALSE,
+    so EVERY trip takes the `skip` arm and the walk returns just the seed, `{ cliff := 1 }`, where
+    the truth is `5`.  ★ §13's trap over-counts and this one UNDER-counts, from the same cause:
+    a predicate read in the wrong environment.  `f + 5` is load-bearing. -/
+theorem qclaFanoutInv_at_three_peels_reads_one_not_five :
+    Circ.cost? [] []
+      (elabAt cxGadgets [] 3 [] (Circ.call "qclaFanoutInv" [.lit 5, .lit 0, .lit 7] MapExpr.idM))
+      = some { cliff := 1 } := rfl
+
+theorem qclaFanoutInv_at_five_peels_reads_five :
+    Circ.cost? [] []
+      (elabAt cxGadgets [] 5 [] (Circ.call "qclaFanoutInv" [.lit 5, .lit 0, .lit 7] MapExpr.idM))
+      = some { cliff := 5 } := rfl
+
 /-! ## §10 ⚠ WHAT REMAINS, AND WHY — THE COLUMN-BY-COLUMN LEDGER
 
-**PROVED (14 of 32):** `qclaInitG`, `qclaInitP`, `hadamards` (§6); `qclaSumOut`, `qclaSumIn`,
+**PROVED (15 of 32):** `qclaInitG`, `qclaInitP`, `hadamards` (§6); `qclaSumOut`, `qclaSumIn`,
 `qclaNotB`, `qclaMask` (§7); `cuccaroMAJ`, `cuccaroUMA`, `qclaFanout` (§9); `cxExpMeasure` (§11);
-`relocAdder` (§12); `cPrepConst`, `cPrepMasked` (§13).  Every one is WELDED: the
+`relocAdder` (§12); `cPrepConst`, `cPrepMasked` (§13); `qclaFanoutInv` (§14).  Every one is WELDED: the
 subject is `elabAt cxGadgets` of the gadget's own CALL at polymorphic fuel, and the obligation is the
 artifact's own `resource` line read off disk by `qparmspec_def`.
 
@@ -2124,15 +2315,10 @@ artifact's own `resource` line read off disk by `qparmspec_def`.
 
 **BLOCKED — and the blockers are NAMED, none of them is effort:**
 
-1. `qclaFanoutInv` — its body is `forRangeDown` over the cell `ite (k ≠ 0) CX skip`.  ★ The FIRST
-   of its two blockers is now GONE: §13 shows a varying cell is handled by
-   `Grover.cost_call_forRange_sum` and `Core.Ledger.elab_ite_*`.  ⚠ THE SECOND STANDS, and it is the
-   whole blocker: the descending unroller is `FormalRV.QParam.unrollDown`, for which this tree has NO
-   cost rule — `cost_unrollAsc_sum` is ASCENDING and `unrollDown_succ` changes the SEED rather than
-   the tail (`Elab.lean:404`, *"the descending shape has NO seed-independent peel rule"*), so the
-   induction has to generalise the accumulator.  That rule belongs next to `cost_unrollAsc_sum` in
-   `Grover.lean`, NOT here.  ★ Measured meanwhile: at `n = 5` the elaborated call costs
-   `{ cliff := 5 }` at fuel 4 and `{ cliff := 1 }` at fuel 3 — the column is TRUE and unproved.
+1. ✅ `qclaFanoutInv` — **CLOSED, §14.**  Both blockers this list named were real and both are
+   discharged: the varying cell by `Grover.cost_call_forRange_sum`'s machinery, the descending
+   unroller by `Grover.cost_unrollDown_sum` — BUILT for it, in `Grover.lean` §13.2a′ next to the
+   ascending rule and NOT in this audit file.
 2. `qclaCarry` / `qclaCarryInv`, and everything above them — `qclaCompute`, `qclaComputeInv`,
    `qclaOutOfPlace`, `qclaInPlace`, `qclaCtrlInPlace`, the three `Std` placements, `qclaPieceAdd`,
    `qclaRunwayAdd`, `qclaPieceAddC`, `qclaRunwayAddC`.  These need Draper's weight identity
@@ -2153,7 +2339,7 @@ artifact's own `resource` line read off disk by `qparmspec_def`.
    **NO `spec` by design** (`ProgramProof.lean` header) — they have no column to prove and are OUT OF
    SCOPE rather than blocked.  Do not invent specs for them.
 
-⚠ AND ACROSS ALL FOURTEEN PROVED COLUMNS, `depth` / `toffdepth` / `width` / `ops` / `qubits` REMAIN
+⚠ AND ACROSS ALL FIFTEEN PROVED COLUMNS, `depth` / `toffdepth` / `width` / `ops` / `qubits` REMAIN
 UNPROVED: `specCostOK` reads them as `True`.  `depth` has a checker (`specLayeringOK`,
 `MeasAdderParsed.ma_R_depth_parsed_holds` is the worked example); the other four have none today. -/
 
@@ -2221,5 +2407,12 @@ UNPROVED: `specCostOK` reads them as `True`.  `depth` has a checker (`specLayeri
 #print axioms cPrepMasked_column_is_satisfiable
 #print axioms cPrepConst_at_two_peels_reads_five_not_three
 #print axioms cPrepConst_at_four_peels_reads_three
+#print axioms qclaFanoutInv_defines
+#print axioms qclaFanoutInv_elab_cost
+#print axioms qclaFanoutInv_R_count_parsed
+#print axioms qclaFanoutInv_R_count_parsed_holds
+#print axioms qclaFanoutInv_column_is_satisfiable
+#print axioms qclaFanoutInv_at_three_peels_reads_one_not_five
+#print axioms qclaFanoutInv_at_five_peels_reads_five
 
 end FormalRV.Audit.CainXu2026.ResourceProof
