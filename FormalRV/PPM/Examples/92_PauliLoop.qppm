@@ -12,6 +12,6 @@ spec program:
   ∀ v < 2^n .
   requires   0 < n  ∧  n ≤ dim
   assumes    {{ |v⟩_q[0, n) }}
-  ensures    {{ |xorN(n, v, 2^n - 1)⟩_q[0, n) }}
+  ensures    {{ |Σ i < n . 2^i * (1 - bit(v, i))⟩_q[0, n) }}
   outcomes   none
   resource   { meas: 0, frame: n, magicT: 0, synthEps: 0, bound: exact }
