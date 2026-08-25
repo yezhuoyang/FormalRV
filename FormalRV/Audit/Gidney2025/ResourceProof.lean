@@ -4128,6 +4128,144 @@ theorem gQftMeasure_min_guard_is_live :
         (Circ.call "gQftMeasure" [.lit 16, .lit 4, .lit 0, .lit 3, .lit 64] MapExpr.idM)) := by
   decide
 
+/-! ## §19 ⚠⚠⚠ **`lookupPP` — THE COST MODEL IS MEASURED AND EXACT.  THE BLOCKER IS THE ARRAY
+CHANNEL, AND IT WOULD MAKE THE COLUMN *HOLLOW*, NOT FALSE.**
+
+**DATED 2026-08-25.  RE-MEASURE BEFORE QUOTING.**
+
+`lookupPP` is the gate for seven of the twelve columns still open (`gLoop1`, `gLoop3Step`,
+`gLoop4Step`, `gUnloop3Step` and the three loops over them), so it is the next one to close and
+this section is what the next agent should start from.  ★ **The obstacle is NOT a missing loop
+rule and NOT the arithmetic.**  Both are measured below and both come out exact:
+
+    powerProduct(k)         cliff = k + 1                 toff = 2^k − k − 1 = toffLk(k)
+    powerProductRelease(k)  cliff = 5·(2^k − k − 1) + k+1 meas = 2^k − k − 1
+    ⇒ lookupPP(a) cliff    = cliffPPTotal(a) + cxTable(a, W, tOff)   = cliffLk(a, W, tOff)
+
+with `cliffPPTotal(k) = 5·(2^k − k − 1) + 2k + 2` — the artifact's own `define`, matched at four
+widths in `lookupPP_cliffPPTotal_at_four_widths` below with **no table**, and at three widths WITH
+a table in `lookupPP_cxTable_is_the_only_table_term`.
+
+⚠⚠ **WHAT ACTUALLY BLOCKS IT: `ctxOf` HAS NO ARRAY CHANNEL.**  `cxTable(a, W, tOff)` is
+`Σ s < 2^a . popCountBelow(W, Tanf[tOff + s])` — the ONLY `resource` term in this file that reads
+an ARRAY.  The spec side reads it through `Ctx.lookupArr`, the circuit side through the
+elaborator's `ArrEnv`, and `ctxOf` (`QParamBinding.lean:140`) builds a `Ctx` with
+`arrs := []` — there is no argument by which a table can enter.  `ctxOf_has_no_array_channel`
+below is that, as a theorem.
+
+★★ **AND THAT IS WHY A COLUMN PROVED AT A `ctxOf` CONTEXT WOULD BE GREEN AND WORTHLESS.**  With
+`arrs = []` the spec's `Tanf[·]` reads `0`, so `cxTable` reads `0`; with `aenv = []` the circuit's
+`GExpr.idx "Tanf" _` also reads `0`, so `Nat.testBit 0 j` is false and **not one CX of the table
+fires**.  Both sides agree — on the empty table.  `lookupPP_table_is_load_bearing` measures the
+gap that agreement hides: at `a = 3, W = 5, tOff = 0` a real table costs **40** Cliffords where the
+empty one costs **28**, and `Σ_{s<8} popCount(s,5) = 12` is exactly the difference.
+
+⇒ THE NEXT AGENT SHOULD NOT PROVE `lookupPP` AT `ctxOf`.  Either extend `ctxOf` with an array
+argument (rail work, `QParamBinding.lean`, not this file's to edit), or state the column at
+`{ ctxOf … with arrs := [("Tanf", …)] }` **paired with the matching `ArrEnv`**, and ship a control
+that the two channels carry the same table.  A column that does neither is the
+`green-and-dead` pattern with extra steps. -/
+
+/-- ★ `powerProduct`'s cliffords are `k+1` and its Toffolis are `toffLk(k) = 2^k − k − 1`, at four
+    widths.  ⚠ MEASURED ON THE ELABORATE, not asserted from the `.prog` text. -/
+theorem powerProduct_cost_at_four_widths :
+    Circ.cost? [] [] (elabAt gGadgets [] 60 []
+        (Circ.call "powerProduct" [.lit 1, .lit 0, .lit 100] MapExpr.idM))
+      = some { cliff := 2 }
+  ∧ Circ.cost? [] [] (elabAt gGadgets [] 60 []
+        (Circ.call "powerProduct" [.lit 2, .lit 0, .lit 100] MapExpr.idM))
+      = some { t := 7, toff := 1, cliff := 3 }
+  ∧ Circ.cost? [] [] (elabAt gGadgets [] 60 []
+        (Circ.call "powerProduct" [.lit 3, .lit 0, .lit 100] MapExpr.idM))
+      = some { t := 28, toff := 4, cliff := 4 }
+  ∧ Circ.cost? [] [] (elabAt gGadgets [] 60 []
+        (Circ.call "powerProduct" [.lit 4, .lit 0, .lit 100] MapExpr.idM))
+      = some { t := 77, toff := 11, cliff := 5 } :=
+  ⟨rfl, rfl, rfl, rfl⟩
+
+/-- ★ `powerProductRelease`'s cell is `H ⨾ measure ⨾ when c[…]: (ctrl Rz(_,0) ⨾ X)` — `1 + 3 + 1`
+    Cliffords, the `3` being `crzCost 0`, the frozen leaf price `256e8a20` corrected.  So the
+    release is `5·(2^k − k − 1) + k + 1` Cliffords and `2^k − k − 1` measurements. -/
+theorem powerProductRelease_cost_at_four_widths :
+    Circ.cost? [] [] (elabAt gGadgets [] 60 []
+        (Circ.call "powerProductRelease" [.lit 1, .lit 0, .lit 100, .lit 0] MapExpr.idM))
+      = some { cliff := 2 }
+  ∧ Circ.cost? [] [] (elabAt gGadgets [] 60 []
+        (Circ.call "powerProductRelease" [.lit 2, .lit 0, .lit 100, .lit 0] MapExpr.idM))
+      = some { cliff := 8, meas := 1 }
+  ∧ Circ.cost? [] [] (elabAt gGadgets [] 60 []
+        (Circ.call "powerProductRelease" [.lit 3, .lit 0, .lit 100, .lit 0] MapExpr.idM))
+      = some { cliff := 24, meas := 4 }
+  ∧ Circ.cost? [] [] (elabAt gGadgets [] 60 []
+        (Circ.call "powerProductRelease" [.lit 4, .lit 0, .lit 100, .lit 0] MapExpr.idM))
+      = some { cliff := 60, meas := 11 } :=
+  ⟨rfl, rfl, rfl, rfl⟩
+
+/-- ★★ **`lookupPP` MINUS ITS TABLE IS `cliffPPTotal`, EXACTLY, AT FOUR WIDTHS**:
+    `4, 11, 28, 65` against `5·(2^k−k−1) + 2k + 2 = 4, 11, 28, 65`.  ⚠ THIS IS THE MEASUREMENT
+    THAT SAYS THE ARITHMETIC IS NOT THE BLOCKER. -/
+theorem lookupPP_cliffPPTotal_at_four_widths :
+    (Circ.cost? [] [] (elabAt gGadgets [] 60 []
+        (Circ.call "lookupPP" [.lit 1, .lit 5, .lit 0, .lit 100, .lit 200, .lit 1, .lit 0]
+          MapExpr.idM)) = some { cliff := 4 })
+  ∧ (Circ.cost? [] [] (elabAt gGadgets [] 60 []
+        (Circ.call "lookupPP" [.lit 2, .lit 5, .lit 0, .lit 100, .lit 200, .lit 1, .lit 0]
+          MapExpr.idM)) = some { t := 7, toff := 1, cliff := 11, meas := 1 })
+  ∧ (Circ.cost? [] [] (elabAt gGadgets [] 60 []
+        (Circ.call "lookupPP" [.lit 3, .lit 5, .lit 0, .lit 100, .lit 200, .lit 1, .lit 0]
+          MapExpr.idM)) = some { t := 28, toff := 4, cliff := 28, meas := 4 })
+  ∧ (Circ.cost? [] [] (elabAt gGadgets [] 60 []
+        (Circ.call "lookupPP" [.lit 4, .lit 5, .lit 0, .lit 100, .lit 200, .lit 1, .lit 0]
+          MapExpr.idM)) = some { t := 77, toff := 11, cliff := 65, meas := 11 })
+  ∧ (∀ k ∈ [1, 2, 3, 4], 5 * (2 ^ k - k - 1) + 2 * k + 2
+        = [4, 11, 28, 65][[1, 2, 3, 4].idxOf k]!) :=
+  ⟨rfl, rfl, rfl, rfl, by decide⟩
+
+/-- ⚠⚠⚠ **`ctxOf` CANNOT CARRY A TABLE.**  Every `Ctx` this file builds has `arrs = []`, so every
+    array read in a `resource` line reads `0`.  Stated at two of this file's own contexts so a
+    change to `ctxOf` moves this line. -/
+theorem ctxOf_has_no_array_channel (dim D cl md w g : Nat) :
+    (gCtxD dim D cl md).arrs = [] ∧ (gCtxQ dim w g).arrs = []
+  ∧ (gCtxD dim D cl md).lookupArr "Tanf" 7 = 0
+  ∧ (gCtxQ dim w g).lookupArr "Tanf" 7 = 0 :=
+  ⟨rfl, rfl, rfl, rfl⟩
+
+/-- ⚠⚠ **THE TABLE IS LOAD-BEARING, AND THE EMPTY ONE HIDES IT.**  At `a = 3, W = 5, tOff = 0`
+    with `Tanf i = i`, `lookupPP` costs `40` Cliffords; with no table at all it costs `28`.  The
+    `12` between them is `Σ_{s<8} popCount(s, 5)` — `cxTable(3, 5, 0)`, to the unit.  ⇒ a column
+    proved with `aenv = []` and `arrs = []` would be TRUE and would test NOTHING. -/
+theorem lookupPP_table_is_load_bearing :
+    Circ.cost? [] [("Tanf", fun i => i)] (elabAt gGadgets [("Tanf", fun i => i)] 60 []
+        (Circ.call "lookupPP" [.lit 3, .lit 5, .lit 0, .lit 100, .lit 200, .lit 1, .lit 0]
+          MapExpr.idM))
+      = some { t := 28, toff := 4, cliff := 40, meas := 4 }
+  ∧ Circ.cost? [] [] (elabAt gGadgets [] 60 []
+        (Circ.call "lookupPP" [.lit 3, .lit 5, .lit 0, .lit 100, .lit 200, .lit 1, .lit 0]
+          MapExpr.idM))
+      = some { t := 28, toff := 4, cliff := 28, meas := 4 }
+  ∧ (∑ s ∈ Finset.range 8, popCount s 5) = 12
+  ∧ 28 + (∑ s ∈ Finset.range 8, popCount s 5) = 40 :=
+  ⟨rfl, rfl, by decide, by decide⟩
+
+/-- ⚠ …and the same at two more widths, so the `12` is not a coincidence of one table:
+    `Σ_{s<2} popCount(s,5) = 1` and `Σ_{s<4} popCount(s,5) = 4`, against `5 − 4` and `15 − 11`. -/
+theorem lookupPP_cxTable_is_the_only_table_term :
+    Circ.cost? [] [("Tanf", fun i => i)] (elabAt gGadgets [("Tanf", fun i => i)] 60 []
+        (Circ.call "lookupPP" [.lit 1, .lit 5, .lit 0, .lit 100, .lit 200, .lit 1, .lit 0]
+          MapExpr.idM)) = some { cliff := 5 }
+  ∧ Circ.cost? [] [("Tanf", fun i => i)] (elabAt gGadgets [("Tanf", fun i => i)] 60 []
+        (Circ.call "lookupPP" [.lit 2, .lit 5, .lit 0, .lit 100, .lit 200, .lit 1, .lit 0]
+          MapExpr.idM)) = some { t := 7, toff := 1, cliff := 15, meas := 1 }
+  ∧ (∑ s ∈ Finset.range 2, popCount s 5) = 1
+  ∧ (∑ s ∈ Finset.range 4, popCount s 5) = 4 :=
+  ⟨rfl, rfl, by decide, by decide⟩
+
+#print axioms powerProduct_cost_at_four_widths
+#print axioms powerProductRelease_cost_at_four_widths
+#print axioms lookupPP_cliffPPTotal_at_four_widths
+#print axioms ctxOf_has_no_array_channel
+#print axioms lookupPP_table_is_load_bearing
+#print axioms lookupPP_cxTable_is_the_only_table_term
 #print axioms cost_unrollAsc_sum_bdd
 #print axioms cost_call_forRange_sum_bdd
 #print axioms cost_call_head_forRange_sum_bdd
