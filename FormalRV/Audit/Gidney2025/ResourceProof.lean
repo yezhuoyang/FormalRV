@@ -1034,10 +1034,18 @@ at every width, with no drift — so it is a per-release CONSTANT, not a wrong e
 | `conditionalAddPNC(W,p)` | `W−1` | `+2(W−1)` | `cliffCondAdd = 2·pc+12W−13` | `2(W−1)` |
 | `powerProductRelease(k)` | `2^k−k−1` | `5·rel+k+1` | `cliffPPTotal`'s `3·rel` | `2·rel` |
 
-★★ **AND IT IS RUNG 4, NOT RUNG 1–3 — THIS IS OUR TRANSCRIPTION, NOT GIDNEY'S NUMBER.**  Gidney
-2025 publishes Toffoli and measurement counts, not a per-gadget Clifford count; the `cliff*`
-`define`s are ours.  Every OTHER key agrees exactly at every width measured — `toffoli`, `t`,
-`rot` and `meas` are right on all six units above.  The divergence is confined to `clifford`.
+★★ **AND IT IS RUNG 4, NOT RUNG 1–3 — THIS IS OUR TRANSCRIPTION, AND THE PAPER PUBLISHES NO SUCH
+NUMBER AT ALL.**  Checked, not assumed.  `main.tex:989` — *"Essentially all work performed by the
+algorithm is addition, lookup, and 'phaseup' operations"* — and the three bullets that follow
+(`:993`, `:996`, `:998`) give each one a **Toffoli cost and an ancilla cost, and nothing else**.
+The paper's own cost table (`tbl:logical-costs`, `main.tex:1051`) has columns
+*Additions | Lookups | Phaseups | Toffolis*: **there is no Clifford column in Gidney 2025.**
+⇒ the `cliff*` `define`s have no counterpart to be faithful to; they are ours end to end.  And the
+keys that DO transcribe a published number — `toffoli`, `t`, `meas` (and `rot`, which is `0`) —
+agree EXACTLY at every width on all six units above.  **The divergence is confined to the one key
+the paper never states.**  That is the cleanest possible reading of rung 4: not a wrong section,
+not a wrong variant, not the author's different cost model — our own arithmetic, in a column we
+added.
 ★ AND THE TREE HAS ALREADY RULED ON THIS EXACT QUESTION IN ITS OTHER LANE: `MeasAdder.lean` §4
 records the `8n−6 → 14n−6` correction, whose whole content is the same `+6` per release
 (`MeasAdderResource.release_elab_cost` = `{ cliff := 7, meas := 1 }`).  `70_Gidney2025.prog` is on
