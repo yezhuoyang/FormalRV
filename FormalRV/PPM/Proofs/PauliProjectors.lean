@@ -451,6 +451,56 @@ theorem padZ_fixes_of_cleanAt (dim M : Nat) (hM : M < dim) (ρ : DensityMat dim)
 #print axioms proj_collapse_of_fixed
 #print axioms padZ_fixes_of_cleanAt
 
+
+/-! ## §11 ★★★★★★ **THE LADDER'S BRANCH PROJECTOR — conjugation and collapse, in one step**
+
+⚠ THIS IS THE `Com`-LAYER LANE.  `QParamPPM/QuarterRotGeneralAxis.lean` (another session) proves
+the PARITY RULE at an abstract axis over `[Ring A] [Algebra ℂ A]` — zero references to `c_eval`,
+`Com` or `toCircFresh`.  §11 is the complementary half: what the EMITTED LADDER does to the
+measured PROJECTOR, at `Fin (2^dim)`.  The two meet at the gadget, not before. -/
+
+/-- Two `SAInv`s with the same operator have the same projectors — `proj` reads only `op`. -/
+theorem proj_congr {dim : Nat} (P R : SAInv dim) (h : P.op = R.op) (b : Bool) :
+    P.proj b = R.proj b := by
+  simp only [SAInv.proj, SAInv.signed, h]
+
+/-- ★★★★★★ **THE LADDER CONJUGATES `measAnc`'s PROJECTOR ONTO THE GADGET'S AXIS.**
+
+Conjugation (§6) sends `P^M_b` to the projector of `Z_Q·Z_A·Z_M` (§9); the collapse (§10) then drops
+the `Z_M` factor on a clean `measAnc`.  What is left is exactly the two-wire axis the gadget names. -/
+theorem ladder2_branch_proj (dim Q A M : Nat) (hQ : Q < dim) (hA : A < dim) (hM : M < dim)
+    (hQM : Q ≠ M) (hAM : A ≠ M) (hQA : Q ≠ A) (b : Bool)
+    (ρ : DensityMat dim) (hρ : MeasBridge.CleanAt dim M ρ)
+    (hL : (ueval_cnot dim Q M * ueval_cnot dim A M)
+            * (ueval_cnot dim A M * ueval_cnot dim Q M) = 1)
+    (hR : (ueval_cnot dim A M * ueval_cnot dim Q M)
+            * (ueval_cnot dim Q M * ueval_cnot dim A M) = 1)
+    (hH : (ueval_cnot dim A M * ueval_cnot dim Q M).conjTranspose
+            = ueval_cnot dim Q M * ueval_cnot dim A M) :
+    ((ueval_cnot dim A M * ueval_cnot dim Q M) * BaseUCom.proj M dim b
+        * (ueval_cnot dim Q M * ueval_cnot dim A M)) * ρ
+      = (padZZ dim Q A hQ hA hQA).proj b * ρ := by
+  set U := ueval_cnot dim A M * ueval_cnot dim Q M with hU
+  have hconj : U * (padZ dim M hM).proj b * U.conjTranspose
+      = ((padZ dim M hM).conj U (by rw [hH]; exact hL) (by rw [hH]; exact hR)).proj b :=
+    SAInv.proj_conj _ _ _ _ b
+  have hop : ((padZ dim M hM).conj U (by rw [hH]; exact hL) (by rw [hH]; exact hR)).op
+      = (SAInv.mulComm (padZZ dim Q A hQ hA hQA) (padZ dim M hM)
+          (by
+            show (pad_u dim Q σz * pad_u dim A σz) * pad_u dim M σz
+                = pad_u dim M σz * (pad_u dim Q σz * pad_u dim A σz)
+            rw [Matrix.mul_assoc, pad_u_disjoint_comm dim A M σz σz hA hM hAM,
+                ← Matrix.mul_assoc, pad_u_disjoint_comm dim Q M σz σz hQ hM hQM,
+                Matrix.mul_assoc])).op := by
+    show U * pad_u dim M σz * U.conjTranspose = _
+    rw [hU, hH, ladder2_conj_padZ dim Q A M hQ hA hM hQM hAM hQA]
+    show _ = pad_u dim Q σz * pad_u dim A σz * pad_u dim M σz
+    simp only [Matrix.mul_assoc]
+  rw [← proj_padZ_eq dim M hM b, ← hH, hconj, proj_congr _ _ hop b]
+  exact proj_collapse_of_fixed _ _ _ ρ (padZ_fixes_of_cleanAt dim M hM ρ hρ) b
+
+#print axioms ladder2_branch_proj
+
 #print axioms SAInv.proj_idem
 #print axioms SAInv.proj_resolution
 #print axioms proj_padZ_eq
