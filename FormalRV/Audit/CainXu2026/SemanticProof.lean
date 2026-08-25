@@ -3341,4 +3341,86 @@ theorem relabel_chain_hyps_are_satisfiable (q : Nat) :
   ⟨relabel_majChain_eq_headGate id 2 q _ (fun _ _ => rfl),
    relabel_umaChainRev_eq_ascGate id 2 q _ (fun _ _ => rfl)⟩
 
+/-! ### §12c THE CIRCUIT — the parse IS the two ascending folds
+
+★ `gateCom` distributes over `seq` DEFINITIONALLY, so all of `relocAdder` lowers to ONE `Gate`:
+`Gate.seq (ascGate majGt n) (ascGate umaGt n)` — the term §12d's transplant is handed.
+
+⚠⚠ **`elab_call` SUBSTITUTES THE PARAMETERS INTO THE BODY; IT DOES NOT EXTEND THE ENVIRONMENT.**
+`Elab.lean:221` is `d.body.substE (d.params.zip (args.map …))` elaborated in the SAME `env`.  So the
+cell's environment is just `("k", lo + k) :: env` — the loop binder and nothing else — and the
+gadget's own `n`/`accBase`/`addBase` appear as LITERALS inside the substituted body, not as
+bindings.  Guessing an extended environment here is the natural mistake and it costs a build.
+
+⚠ FUEL `F+9`, a chain of nine consumers with none skippable: `.call relocAdder`, the body's `.seq`,
+`.call relocMajChain`, `elab_forRange`, the cell's `.ite`, `.call cuccaroMAJ`, then the callee's two
+`.seq`s and its leaves. -/
+
+/-- the MAJ cell family the `.prog` writes, as a `Gate` — §12a's right-hand side. -/
+def relocMajGt (n accBase addBase : Nat) (k : Nat) : FormalRV.Framework.Gate :=
+  if k = 0 then FormalRV.BQAlgo.cuccaro_MAJ (addBase + n) accBase addBase
+  else FormalRV.BQAlgo.cuccaro_MAJ (addBase + k - 1) (accBase + k) (addBase + k)
+
+/-- the UMA cell family, at the `.prog`'s REVERSED index. -/
+def relocUmaGt (n accBase addBase : Nat) (k : Nat) : FormalRV.Framework.Gate :=
+  if n - 1 - k = 0 then FormalRV.BQAlgo.cuccaro_UMA (addBase + n) accBase addBase
+  else FormalRV.BQAlgo.cuccaro_UMA (addBase + n - 2 - k) (accBase + n - 1 - k)
+         (addBase + n - 1 - k)
+
+theorem relocMajChain_lower (dim n accBase addBase F : Nat) (env venv : List (String × Nat)) :
+    (elabAt cxGadgets [] (F+7) env
+        (Circ.call "relocMajChain" [GExpr.lit n, GExpr.lit accBase, GExpr.lit addBase]
+          MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (gateCom dim (ascGate (relocMajGt n accBase addBase) n)) := by
+  show (FormalRV.QParam.unrollAsc
+          (fun k => elabAt cxGadgets [] (F+5) (("k", 0 + k) :: env)
+            (Circ.ite (GPred.isZero (GExpr.var "k"))
+              (Circ.call "cuccaroMAJ"
+                [GExpr.add (GExpr.lit addBase) (GExpr.lit n), GExpr.lit accBase,
+                 GExpr.lit addBase] MapExpr.idM)
+              (Circ.call "cuccaroMAJ"
+                [GExpr.sub (GExpr.add (GExpr.lit addBase) (GExpr.var "k")) (GExpr.lit 1),
+                 GExpr.add (GExpr.lit accBase) (GExpr.var "k"),
+                 GExpr.add (GExpr.lit addBase) (GExpr.var "k")] MapExpr.idM)))
+          (n - 0)).toBaseCom [] dim venv 0 = _
+  rw [Nat.sub_zero]
+  refine toBaseCom_unrollAsc_gate [] venv 0 _ (relocMajGt n accBase addBase) ?_ n
+  intro k
+  unfold relocMajGt
+  by_cases hk : k = 0
+  · subst hk
+    rw [if_pos rfl]
+    have hp : (GPred.isZero (GExpr.var "k")).eval (("k", 0 + 0) :: env) [] = true := by
+      simp [GPred.eval, GExpr.eval]
+    -- ⚠ `hp` rewrites the PREDICATE; the `if … = true` it sits in still has to be reduced.
+    rw [FormalRV.QParam.elab_ite, hp, if_pos rfl]
+    have h : (elabAt cxGadgets [] (F+4) (("k", 0 + 0) :: env)
+        (Circ.call "cuccaroMAJ"
+          [GExpr.add (GExpr.lit addBase) (GExpr.lit n), GExpr.lit accBase, GExpr.lit addBase]
+          MapExpr.idM)).toBaseCom [] dim venv 0
+        = some (Com.useq (Com.embedU (BaseUCom.CNOT (0 + addBase) (0 + accBase)))
+            (Com.useq (Com.embedU (BaseUCom.CNOT (0 + addBase) (0 + (addBase + n))))
+              (Com.embedU (BaseUCom.CCX (0 + (addBase + n)) (0 + accBase) (0 + addBase))))) := rfl
+    rw [h]
+    simp only [Nat.zero_add]
+    rfl
+  · rw [if_neg hk]
+    have hp : (GPred.isZero (GExpr.var "k")).eval (("k", 0 + k) :: env) [] = false := by
+      simp [GPred.eval, GExpr.eval, hk]
+    rw [FormalRV.QParam.elab_ite, hp, if_neg (by decide)]
+    have h : (elabAt cxGadgets [] (F+4) (("k", 0 + k) :: env)
+        (Circ.call "cuccaroMAJ"
+          [GExpr.sub (GExpr.add (GExpr.lit addBase) (GExpr.var "k")) (GExpr.lit 1),
+           GExpr.add (GExpr.lit accBase) (GExpr.var "k"),
+           GExpr.add (GExpr.lit addBase) (GExpr.var "k")] MapExpr.idM)).toBaseCom [] dim venv 0
+        = some (Com.useq
+            (Com.embedU (BaseUCom.CNOT (0 + (addBase + (0 + k))) (0 + (accBase + (0 + k)))))
+            (Com.useq
+              (Com.embedU (BaseUCom.CNOT (0 + (addBase + (0 + k))) (0 + (addBase + (0 + k) - 1))))
+              (Com.embedU (BaseUCom.CCX (0 + (addBase + (0 + k) - 1)) (0 + (accBase + (0 + k)))
+                (0 + (addBase + (0 + k))))))) := rfl
+    rw [h]
+    simp only [Nat.zero_add]
+    rfl
+
 end FormalRV.Audit.CainXu2026.SemanticProof
