@@ -308,7 +308,7 @@ theorem gCarry_value_is_satisfiable (F : Nat) (c : Ctx) :
     (fun _ => valN_lit _ _ _ _)
 
 /-- ★ and the value it lands on is the LEGACY carry, not a number of my own devising. -/
-theorem carryN_matches_legacy_at_3 :
+theorem carryAtN_matches_gidney_legacy_at_3 :
     carryAtN 3 5 3 0 = (if Adder.carry false 3 (Nat.testBit 5) (Nat.testBit 3) then 1 else 0) :=
   carryAtN_eq_adder_carry 5 3 3
 
