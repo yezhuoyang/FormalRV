@@ -7581,4 +7581,349 @@ theorem gLaRunwayAt_refutes_an_unlookup_table_blind_cost (dim wv Wv b g p tOffv 
 #print axioms gLaRunwayAt_refutes_a_qrom_table_blind_cost
 #print axioms gLaRunwayAt_refutes_an_unlookup_table_blind_cost
 
+/-! ## §21 ★★★★★ `gLaRwAtLoaded` — **PURE COMPOSITION, AND THE `2·wExp + 2·wMul` IS THE FOUR COPIES**
+
+Five-way `.seq`: `copyWindowTo` ✅ ×2, `gLaRunwayAt` (§20), `copyWindowTo` ✅ ×2.  The
+`2·wExp + 2·wMul` in the `clifford` line is EXACTLY those four calls (`wExp + wMul + wMul + wExp`)
+— it is not a fudge term, and the census reading that made it visible was `cliff = 77` here against
+`gLaRunwayAt`'s `73`, difference `4 = 2·1 + 2·1`.
+
+⚠ THE SPEC HALF NEEDS NO NEW VALUE LEMMA.  §20b's three are stated at an ARBITRARY argument
+`SExpr`, so they apply at `wExp + wMul` unchanged — which is the whole point of having written them
+`Ctx`-generally rather than pinned.
+
+⚠ FUEL `f + 6·(wExp+wMul) + 24`: the four copies at `f + 6w + 19`, `f + 6w + 18`, `f + 6w + 16`,
+`f + 6w + 16` and `gLaRunwayAt` at `f`.  Measured floor `6·w + 10`; margin 14. -/
+
+noncomputable def geCtxLd (dim weV wmV Wv b g p tOffv : Nat) (tT tB : Nat → Nat) : Ctx :=
+  { ctxOf geTopReq dim [("wExp", weV), ("wMul", wmV), ("W", Wv), ("bits", b), ("gSep", g),
+                        ("pieceLen", p), ("tOff", tOffv)] with
+    arrs := [("T", fun j => ((tT j : ℕ) : ℂ)), ("Tbar", fun j => ((tB j : ℕ) : ℂ))] }
+
+theorem geCtxLd_vars (dim weV wmV Wv b g p tOffv : Nat) (tT tB : Nat → Nat) :
+    (geCtxLd dim weV wmV Wv b g p tOffv tT tB).vars =
+      [("dim", ((dim : ℕ) : ℂ)), ("wExp", ((weV : ℕ) : ℂ)), ("wMul", ((wmV : ℕ) : ℂ)),
+       ("W", ((Wv : ℕ) : ℂ)), ("bits", ((b : ℕ) : ℂ)), ("gSep", ((g : ℕ) : ℂ)),
+       ("pieceLen", ((p : ℕ) : ℂ)), ("tOff", ((tOffv : ℕ) : ℂ))] := rfl
+
+theorem geCtxLd_lookupT (dim weV wmV Wv b g p tOffv : Nat) (tT tB : Nat → Nat) (j : Nat) :
+    (geCtxLd dim weV wmV Wv b g p tOffv tT tB).lookupArr "T" j = ((tT j : ℕ) : ℂ) := by
+  simp [Ctx.lookupArr, geCtxLd]
+
+theorem geCtxLd_lookupTbar (dim weV wmV Wv b g p tOffv : Nat) (tT tB : Nat → Nat) (j : Nat) :
+    (geCtxLd dim weV wmV Wv b g p tOffv tT tB).lookupArr "Tbar" j = ((tB j : ℕ) : ℂ) := by
+  simp [Ctx.lookupArr, geCtxLd]
+
+/-- `zoneBase(addrZone, wExp, wMul, k)`, spelled INLINE as a `.prog` body must (§9.3). -/
+abbrev ldZone (AZ WE WM K : GExpr) : GExpr :=
+  .add AZ (.mul K (.add (.add (.mul (.lit 2) (.add WE WM))
+                              (.pow (.lit 2) (.div (.add WE WM) (.lit 2))))
+                        (.pow (.lit 2) (.sub (.add WE WM) (.div (.add WE WM) (.lit 2))))))
+
+/-- ⚠ the `m` parameter does NOT occur in the body — it is carried for the `spec` block's `tOff`
+    arithmetic only, so this takes fifteen `GExpr`s, not sixteen. -/
+abbrev laRwAtBody (WE WM WW BITS GS PL SB TB AZ EB EW K CT TO CB : GExpr) : Circ :=
+  Circ.seq
+    (Circ.call "copyWindowTo" [WE, EB, EW, ldZone AZ WE WM K] (MapExpr.gen (.var "#i")))
+    (Circ.seq
+      (Circ.call "copyWindowTo" [WM, SB, K, .add (ldZone AZ WE WM K) WE]
+        (MapExpr.gen (.var "#i")))
+      (Circ.seq
+        (Circ.call "gLaRunwayAt"
+          [.add WE WM, WW, BITS, GS, PL,
+           ldZone AZ WE WM K,
+           .add (ldZone AZ WE WM K) (.add WE WM),
+           .add (ldZone AZ WE WM K) (.mul (.lit 2) (.add WE WM)),
+           .add (.add (ldZone AZ WE WM K) (.mul (.lit 2) (.add WE WM)))
+                (.pow (.lit 2) (.div (.add WE WM) (.lit 2))),
+           TB, CT, TO, CB] (MapExpr.gen (.var "#i")))
+        (Circ.seq
+          (Circ.call "copyWindowTo" [WM, SB, K, .add (ldZone AZ WE WM K) WE]
+            (MapExpr.gen (.var "#i")))
+          (Circ.call "copyWindowTo" [WE, EB, EW, ldZone AZ WE WM K]
+            (MapExpr.gen (.var "#i"))))))
+
+theorem gLaRwAtLoaded_defines :
+    ∃ d : GadgetDef, GadgetEnv.find geGadgets "gLaRwAtLoaded" = some d
+      ∧ d.params = ["wExp", "wMul", "W", "bits", "gSep", "pieceLen", "srcBase", "tgtBase",
+                    "addrZone", "eBase", "eWin", "m", "k", "ctrl", "tOff", "cb"]
+      ∧ d.body = laRwAtBody (.var "wExp") (.var "wMul") (.var "W") (.var "bits") (.var "gSep")
+                   (.var "pieceLen") (.var "srcBase") (.var "tgtBase") (.var "addrZone")
+                   (.var "eBase") (.var "eWin") (.var "k") (.var "ctrl") (.var "tOff")
+                   (.var "cb") :=
+  ⟨_, rfl, rfl, rfl⟩
+
+def laRwAtCost (weV wmV Wv b g p tOffv : Nat) (tT tB : Nat → Nat) : Cost :=
+  { t := 7 * toffLookupAddN (weV + wmV) b g p,
+    toff := toffLookupAddN (weV + wmV) b g p,
+    cliff := 2 * weV + 2 * wmV + cliffLookupAddN (weV + wmV) Wv b g p tOffv tT tB,
+    meas := measLookupAddN (weV + wmV) Wv }
+
+set_option maxHeartbeats 1000000 in
+theorem gLaRwAtLoaded_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    (weE wmE WE bE gE pE sbE tbE azE ebE ewE mE kE ctE toE cbE : GExpr)
+    (m : MapExpr) (hm : m.isId = true)
+    (tT tB : Nat → Nat)
+    (hTT : aenv.find? (fun q => q.1 == "T") = some ("T", tT))
+    (hTB : aenv.find? (fun q => q.1 == "Tbar") = some ("Tbar", tB))
+    (weV wmV Wv b g p tOffv : Nat)
+    (hwe : weE.eval eenv aenv = weV) (hwm : wmE.eval eenv aenv = wmV)
+    (hW : WE.eval eenv aenv = Wv) (hb : bE.eval eenv aenv = b) (hg : gE.eval eenv aenv = g)
+    (hp : pE.eval eenv aenv = p) (hto : toE.eval eenv aenv = tOffv)
+    (hw2 : 2 ≤ weV + wmV) :
+    (elabAt geGadgets aenv (f + 6 * (weV + wmV) + 24) eenv
+        (Circ.call "gLaRwAtLoaded"
+          [weE, wmE, WE, bE, gE, pE, sbE, tbE, azE, ebE, ewE, mE, kE, ctE, toE, cbE] m)).costN?
+          0 lenv aenv
+      = some (laRwAtCost weV wmV Wv b g p tOffv tT tB) := by
+  subst hwe; subst hwm; subst hW; subst hb; subst hg; subst hp; subst hto
+  obtain ⟨d, hfind, hparams, hbody⟩ := gLaRwAtLoaded_defines
+  have hsub : d.body.substE (d.params.zip
+      ([weE, wmE, WE, bE, gE, pE, sbE, tbE, azE, ebE, ewE, mE, kE, ctE, toE, cbE].map
+        (fun e => GExpr.lit (e.eval eenv aenv))))
+      = laRwAtBody (.lit (weE.eval eenv aenv)) (.lit (wmE.eval eenv aenv))
+          (.lit (WE.eval eenv aenv)) (.lit (bE.eval eenv aenv)) (.lit (gE.eval eenv aenv))
+          (.lit (pE.eval eenv aenv)) (.lit (sbE.eval eenv aenv)) (.lit (tbE.eval eenv aenv))
+          (.lit (azE.eval eenv aenv)) (.lit (ebE.eval eenv aenv)) (.lit (ewE.eval eenv aenv))
+          (.lit (kE.eval eenv aenv)) (.lit (ctE.eval eenv aenv)) (.lit (toE.eval eenv aenv))
+          (.lit (cbE.eval eenv aenv)) := by
+    rw [hparams, hbody]; rfl
+  set W6 : Nat := 6 * (weE.eval eenv aenv + wmE.eval eenv aenv) with hW6
+  show (elabAt geGadgets aenv (f + W6 + 23 + 1) eenv
+    (Circ.call "gLaRwAtLoaded"
+      [weE, wmE, WE, bE, gE, pE, sbE, tbE, azE, ebE, ewE, mE, kE, ctE, toE, cbE] m)).costN?
+      0 lenv aenv = _
+  rw [FormalRV.QParam.elab_call_idM geGadgets aenv (f + W6 + 23) eenv hfind
+        [weE, wmE, WE, bE, gE, pE, sbE, tbE, azE, ebE, ewE, mE, kE, ctE, toE, cbE] hm, hsub,
+      show f + W6 + 23 = f + W6 + 22 + 1 from rfl, FormalRV.QParam.elab_seq,
+      show f + W6 + 22 = f + W6 + 21 + 1 from rfl, FormalRV.QParam.elab_seq,
+      show f + W6 + 21 = f + W6 + 20 + 1 from rfl, FormalRV.QParam.elab_seq,
+      show f + W6 + 20 = f + W6 + 19 + 1 from rfl, FormalRV.QParam.elab_seq]
+  have hla := gLaRunwayAt_elab_cost (aenv := aenv) eenv lenv f
+    (.add (.lit (weE.eval eenv aenv)) (.lit (wmE.eval eenv aenv)))
+    (.lit (WE.eval eenv aenv)) (.lit (bE.eval eenv aenv)) (.lit (gE.eval eenv aenv))
+    (.lit (pE.eval eenv aenv))
+    (ldZone (.lit (azE.eval eenv aenv)) (.lit (weE.eval eenv aenv))
+      (.lit (wmE.eval eenv aenv)) (.lit (kE.eval eenv aenv)))
+    (.add (ldZone (.lit (azE.eval eenv aenv)) (.lit (weE.eval eenv aenv))
+      (.lit (wmE.eval eenv aenv)) (.lit (kE.eval eenv aenv)))
+      (.add (.lit (weE.eval eenv aenv)) (.lit (wmE.eval eenv aenv))))
+    (.add (ldZone (.lit (azE.eval eenv aenv)) (.lit (weE.eval eenv aenv))
+      (.lit (wmE.eval eenv aenv)) (.lit (kE.eval eenv aenv)))
+      (.mul (.lit 2) (.add (.lit (weE.eval eenv aenv)) (.lit (wmE.eval eenv aenv)))))
+    (.add (.add (ldZone (.lit (azE.eval eenv aenv)) (.lit (weE.eval eenv aenv))
+      (.lit (wmE.eval eenv aenv)) (.lit (kE.eval eenv aenv)))
+      (.mul (.lit 2) (.add (.lit (weE.eval eenv aenv)) (.lit (wmE.eval eenv aenv)))))
+      (.pow (.lit 2) (.div (.add (.lit (weE.eval eenv aenv)) (.lit (wmE.eval eenv aenv)))
+        (.lit 2))))
+    (.lit (tbE.eval eenv aenv)) (.lit (ctE.eval eenv aenv)) (.lit (toE.eval eenv aenv))
+    (.lit (cbE.eval eenv aenv)) (MapExpr.gen (.var "#i")) rfl tT tB hTT hTB
+    (weE.eval eenv aenv + wmE.eval eenv aenv) (WE.eval eenv aenv) (bE.eval eenv aenv)
+    (gE.eval eenv aenv) (pE.eval eenv aenv) (toE.eval eenv aenv) rfl rfl rfl rfl rfl rfl hw2
+  rw [show f + 6 * (weE.eval eenv aenv + wmE.eval eenv aenv) + 20 = f + W6 + 20 from by
+        rw [hW6]] at hla
+  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq
+    (copyWindowTo_elab_cost eenv lenv (f + W6 + 19) _ _ _ _ (MapExpr.gen (.var "#i")) rfl
+      (weE.eval eenv aenv) rfl)
+    (FormalRV.QParamSpec.Grover.cost_seq
+      (copyWindowTo_elab_cost eenv lenv (f + W6 + 18) _ _ _ _ (MapExpr.gen (.var "#i")) rfl
+        (wmE.eval eenv aenv) rfl)
+      (FormalRV.QParamSpec.Grover.cost_seq hla
+        (FormalRV.QParamSpec.Grover.cost_seq
+          (copyWindowTo_elab_cost eenv lenv (f + W6 + 16) _ _ _ _ (MapExpr.gen (.var "#i")) rfl
+            (wmE.eval eenv aenv) rfl)
+          (copyWindowTo_elab_cost eenv lenv (f + W6 + 16) _ _ _ _ (MapExpr.gen (.var "#i")) rfl
+            (weE.eval eenv aenv) rfl))))) ?_
+  simp only [Option.some_inj, laRwAtCost, laRunwayCost, copyWindowCost,
+    FormalRV.QParamSpec.Grover.cost_add_eq, Cost.mk.injEq]
+  all_goals (and_intros <;> first | trivial | omega)
+
+theorem gLaRwAtLoaded_resource_is_the_parse :
+    geLaRwAtReq.resource =
+      [ (ResKey.toffoli,
+         .app "toffLookupAdd"
+           [.add (.var "wExp") (.var "wMul"), .var "bits", .var "gSep", .var "pieceLen"])
+      , (ResKey.t, .mul (.lit 7)
+          (.app "toffLookupAdd"
+            [.add (.var "wExp") (.var "wMul"), .var "bits", .var "gSep", .var "pieceLen"]))
+      , (ResKey.clifford,
+         .add (.add (.mul (.lit 2) (.var "wExp")) (.mul (.lit 2) (.var "wMul")))
+           (.app "cliffLookupAdd"
+             [.add (.var "wExp") (.var "wMul"), .var "W", .var "bits", .var "gSep",
+              .var "pieceLen", .var "tOff"]))
+      , (ResKey.rot, .lit 0)
+      , (ResKey.meas,
+         .app "measLookupAdd" [.add (.var "wExp") (.var "wMul"), .var "W"]) ] := rfl
+
+set_option maxHeartbeats 1000000 in
+theorem gLaRwAtLoaded_R_count_parsed (dim weV wmV Wv b g p tOffv : Nat) (tT tB : Nat → Nat)
+    (hbg : 1 ≤ b + g) :
+    specCostOK geLaRwAtReq geDefs 64 (geCtxLd dim weV wmV Wv b g p tOffv tT tB)
+      (laRwAtCost weV wmV Wv b g p tOffv tT tB) := by
+  have lwe : ∀ f, SExpr.evalF geDefs f (geCtxLd dim weV wmV Wv b g p tOffv tT tB) (.var "wExp")
+      = ((weV : ℕ) : ℂ) := by
+    intro f; rw [evalF_var_any]; simp [Ctx.lookupVar, geCtxLd_vars]
+  have lwm : ∀ f, SExpr.evalF geDefs f (geCtxLd dim weV wmV Wv b g p tOffv tT tB) (.var "wMul")
+      = ((wmV : ℕ) : ℂ) := by
+    intro f; rw [evalF_var_any]; simp [Ctx.lookupVar, geCtxLd_vars]
+  have lW : ∀ f, SExpr.evalF geDefs f (geCtxLd dim weV wmV Wv b g p tOffv tT tB) (.var "W")
+      = ((Wv : ℕ) : ℂ) := by
+    intro f; rw [evalF_var_any]; simp [Ctx.lookupVar, geCtxLd_vars]
+  have lb : ∀ f, SExpr.evalF geDefs f (geCtxLd dim weV wmV Wv b g p tOffv tT tB) (.var "bits")
+      = ((b : ℕ) : ℂ) := by
+    intro f; rw [evalF_var_any]; simp [Ctx.lookupVar, geCtxLd_vars]
+  have lg : ∀ f, SExpr.evalF geDefs f (geCtxLd dim weV wmV Wv b g p tOffv tT tB) (.var "gSep")
+      = ((g : ℕ) : ℂ) := by
+    intro f; rw [evalF_var_any]; simp [Ctx.lookupVar, geCtxLd_vars]
+  have lp : ∀ f, SExpr.evalF geDefs f (geCtxLd dim weV wmV Wv b g p tOffv tT tB)
+      (.var "pieceLen") = ((p : ℕ) : ℂ) := by
+    intro f; rw [evalF_var_any]; simp [Ctx.lookupVar, geCtxLd_vars]
+  have lt : ∀ f, SExpr.evalF geDefs f (geCtxLd dim weV wmV Wv b g p tOffv tT tB) (.var "tOff")
+      = ((tOffv : ℕ) : ℂ) := by
+    intro f; rw [evalF_var_any]; simp [Ctx.lookupVar, geCtxLd_vars]
+  have lws : ∀ f, SExpr.evalF geDefs f (geCtxLd dim weV wmV Wv b g p tOffv tT tB)
+      (.add (.var "wExp") (.var "wMul")) = ((weV + wmV : ℕ) : ℂ) := by
+    intro f
+    exact evalF_add_nat geDefs f _ _ _ weV wmV (lwe f) (lwm f)
+  have htoff : SExpr.evalF geDefs 64 (geCtxLd dim weV wmV Wv b g p tOffv tT tB)
+      (SExpr.app "toffLookupAdd"
+        [.add (.var "wExp") (.var "wMul"), .var "bits", .var "gSep", .var "pieceLen"])
+      = ((toffLookupAddN (weV + wmV) b g p : ℕ) : ℂ) :=
+    toffLookupAdd_value 60 _ _ _ _ _ (weV + wmV) b g p hbg lws lb lg lp
+  have hcliff : SExpr.evalF geDefs 64 (geCtxLd dim weV wmV Wv b g p tOffv tT tB)
+      (SExpr.app "cliffLookupAdd"
+        [.add (.var "wExp") (.var "wMul"), .var "W", .var "bits", .var "gSep", .var "pieceLen",
+         .var "tOff"])
+      = ((cliffLookupAddN (weV + wmV) Wv b g p tOffv tT tB : ℕ) : ℂ) :=
+    cliffLookupAdd_value 58 _ _ _ _ _ _ _ (weV + wmV) Wv b g p tOffv tT tB hbg lws lW lb lg lp lt
+      (geCtxLd_lookupT dim weV wmV Wv b g p tOffv tT tB)
+      (geCtxLd_lookupTbar dim weV wmV Wv b g p tOffv tT tB)
+  have hmeas : SExpr.evalF geDefs 64 (geCtxLd dim weV wmV Wv b g p tOffv tT tB)
+      (SExpr.app "measLookupAdd" [.add (.var "wExp") (.var "wMul"), .var "W"])
+      = ((measLookupAddN (weV + wmV) Wv : ℕ) : ℂ) :=
+    measLookupAdd_value 60 _ _ _ (weV + wmV) Wv lws lW
+  intro key val hmem
+  rw [gLaRwAtLoaded_resource_is_the_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
+  · exact toI_of_natCast_eq (m := toffLookupAddN (weV + wmV) b g p) htoff
+  · refine toI_of_natCast_eq (m := 7 * toffLookupAddN (weV + wmV) b g p) ?_
+    rw [evalF_mul', evalF_lit', htoff]
+    show _ = ((7 * toffLookupAddN (weV + wmV) b g p : ℕ) : ℂ)
+    push_cast; ring
+  · refine toI_of_natCast_eq
+      (m := 2 * weV + 2 * wmV + cliffLookupAddN (weV + wmV) Wv b g p tOffv tT tB) ?_
+    exact evalF_add_nat geDefs 64 _ _ _ (2 * weV + 2 * wmV)
+      (cliffLookupAddN (weV + wmV) Wv b g p tOffv tT tB)
+      (evalF_add_nat geDefs 64 _ _ _ (2 * weV) (2 * wmV)
+        (evalF_mul_nat geDefs 64 _ _ _ 2 weV (evalF_lit_any geDefs 64 _ 2) (lwe 64))
+        (evalF_mul_nat geDefs 64 _ _ _ 2 wmV (evalF_lit_any geDefs 64 _ 2) (lwm 64)))
+      hcliff
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := measLookupAddN (weV + wmV) Wv) hmeas
+
+theorem gLaRwAtLoaded_R_count_parsed_holds (dim weV wmV Wv b g p tOffv : Nat) (tT tB : Nat → Nat)
+    (hbg : 1 ≤ b + g) (hw2 : 2 ≤ weV + wmV) (env : VarEnv) (off : Nat)
+    (weE wmE WE bE gE pE sbE tbE azE ebE ewE mE kE ctE toE cbE : GExpr)
+    (m : MapExpr) (hm : m.isId = true)
+    (hwe : weE.eval env [("T", tT), ("Tbar", tB)] = weV)
+    (hwm : wmE.eval env [("T", tT), ("Tbar", tB)] = wmV)
+    (hW : WE.eval env [("T", tT), ("Tbar", tB)] = Wv)
+    (hb : bE.eval env [("T", tT), ("Tbar", tB)] = b)
+    (hg : gE.eval env [("T", tT), ("Tbar", tB)] = g)
+    (hp : pE.eval env [("T", tT), ("Tbar", tB)] = p)
+    (hto : toE.eval env [("T", tT), ("Tbar", tB)] = tOffv) :
+    SpecCost env [("T", tT), ("Tbar", tB)]
+      (elabAt geGadgets [("T", tT), ("Tbar", tB)] (off + 6 * (weV + wmV) + 24) env
+        (Circ.call "gLaRwAtLoaded"
+          [weE, wmE, WE, bE, gE, pE, sbE, tbE, azE, ebE, ewE, mE, kE, ctE, toE, cbE] m))
+      geLaRwAtReq geDefs 64 (geCtxLd dim weV wmV Wv b g p tOffv tT tB) :=
+  Meaning.SpecCost.intro
+    (gLaRwAtLoaded_elab_cost env env off weE wmE WE bE gE pE sbE tbE azE ebE ewE mE kE ctE toE
+      cbE m hm tT tB rfl rfl weV wmV Wv b g p tOffv hwe hwm hW hb hg hp hto hw2)
+    (gLaRwAtLoaded_R_count_parsed dim weV wmV Wv b g p tOffv tT tB hbg)
+
+/-! ### §21a ⚠ ANTI-VACUITY — EVERY `requires` CONJUNCT CHECKED NUMERICALLY
+
+`gLaRwAtLoaded` at `wExp = 1, wMul = 1, W = 3, bits = 4, gSep = 2, pieceLen = 2, srcBase = 0,
+tgtBase = 10, addrZone = 20, eBase = 28, eWin = 0, m = 0, k = 0, ctrl = 29, tOff = 0, cb = 0`,
+`dim = 64`.  `regWidth(4,2,2) = 10`, `zoneStride(1,1) = 2·2 + 2^1 + 2^1 = 8`,
+`zoneBase(20,1,1,0) = 20`:
+
+* `0 < wExp` — `0 < 1` ✓ · `0 < wMul` — `0 < 1` ✓;
+* `srcBase + k·wMul + i ≠ zoneBase + wExp + j` for `i, j < 1` — `0 ≠ 21` ✓;
+* `zoneBase + zoneStride ≤ eBase + eWin·wExp` — `20 + 8 = 28 ≤ 28` ✓;
+* `eBase + (eWin+1)·wExp ≤ ctrl` — `28 + 1 = 29 ≤ 29` ✓;
+* `tgtBase + regWidth ≤ addrZone` — `10 + 10 ≤ 20` ✓;
+* `srcBase + regWidth ≤ addrZone` — `0 + 10 ≤ 20` ✓;
+* `zoneBase + zoneStride ≤ ctrl` — `28 ≤ 29` ✓;
+* `ctrl < dim` — `29 < 64` ✓.
+
+★ `2 ≤ wExp + wMul` (inherited from §19) and `1 ≤ bits + gSep` hold too. -/
+
+theorem gLaRwAtLoaded_circuit_costs_eleven_toffoli :
+    Circ.cost? [] [("T", fun j => (7 * j + 3) % 8), ("Tbar", fun j => (5 * j + 1) % 8)]
+      (elabAt geGadgets [("T", fun j => (7 * j + 3) % 8), ("Tbar", fun j => (5 * j + 1) % 8)] 80 []
+        (Circ.call "gLaRwAtLoaded"
+          [.lit 1, .lit 1, .lit 3, .lit 4, .lit 2, .lit 2, .lit 0, .lit 10, .lit 20, .lit 28,
+           .lit 0, .lit 0, .lit 0, .lit 29, .lit 0, .lit 0] MapExpr.idM))
+      = some { t := 77, toff := 11, cliff := 77, meas := 6 } := rfl
+
+theorem gLaRwAtLoaded_column_is_satisfiable :
+    SpecCost [] [("T", fun j => (7 * j + 3) % 8), ("Tbar", fun j => (5 * j + 1) % 8)]
+      (elabAt geGadgets [("T", fun j => (7 * j + 3) % 8), ("Tbar", fun j => (5 * j + 1) % 8)]
+        (0 + 6 * (1 + 1) + 24) []
+        (Circ.call "gLaRwAtLoaded"
+          [.lit 1, .lit 1, .lit 3, .lit 4, .lit 2, .lit 2, .lit 0, .lit 10, .lit 20, .lit 28,
+           .lit 0, .lit 0, .lit 0, .lit 29, .lit 0, .lit 0] MapExpr.idM))
+      geLaRwAtReq geDefs 64
+      (geCtxLd 64 1 1 3 4 2 2 0 (fun j => (7 * j + 3) % 8) (fun j => (5 * j + 1) % 8)) :=
+  gLaRwAtLoaded_R_count_parsed_holds 64 1 1 3 4 2 2 0
+    (fun j => (7 * j + 3) % 8) (fun j => (5 * j + 1) % 8) (by omega) (by omega) [] 0
+    (.lit 1) (.lit 1) (.lit 3) (.lit 4) (.lit 2) (.lit 2) (.lit 0) (.lit 10) (.lit 20) (.lit 28)
+    (.lit 0) (.lit 0) (.lit 0) (.lit 29) (.lit 0) (.lit 0) MapExpr.idM rfl rfl rfl rfl rfl rfl
+    rfl rfl
+
+theorem gLaRwAtLoaded_unelaborated_call_refuses_to_price (env : VarEnv) :
+    Circ.cost? env [("T", fun j => (7 * j + 3) % 8), ("Tbar", fun j => (5 * j + 1) % 8)]
+      (elabAt geGadgets [("T", fun j => (7 * j + 3) % 8), ("Tbar", fun j => (5 * j + 1) % 8)] 0 env
+        (Circ.call "gLaRwAtLoaded"
+          [.lit 1, .lit 1, .lit 3, .lit 4, .lit 2, .lit 2, .lit 0, .lit 10, .lit 20, .lit 28,
+           .lit 0, .lit 0, .lit 0, .lit 29, .lit 0, .lit 0] MapExpr.idM))
+      = none := rfl
+
+/-- ⚠⚠ **A COST THAT FORGETS THE FOUR `copyWindowTo` CALLS IS REFUTED.**  That is the `2·wExp +
+2·wMul` term, and this is the check that it is load-bearing rather than decorative. -/
+theorem gLaRwAtLoaded_refutes_a_copy_blind_cost (dim weV wmV Wv b g p tOffv : Nat)
+    (tT tB : Nat → Nat) (hbg : 1 ≤ b + g) (hnz : 0 < weV + wmV) :
+    ¬ specCostOK geLaRwAtReq geDefs 64 (geCtxLd dim weV wmV Wv b g p tOffv tT tB)
+        { laRwAtCost weV wmV Wv b g p tOffv tT tB with
+          cliff := cliffLookupAddN (weV + wmV) Wv b g p tOffv tT tB } := by
+  intro h
+  have hgood := gLaRwAtLoaded_R_count_parsed dim weV wmV Wv b g p tOffv tT tB hbg
+  have hmem : (ResKey.clifford,
+      (SExpr.add (.add (.mul (.lit 2) (.var "wExp")) (.mul (.lit 2) (.var "wMul")))
+        (.app "cliffLookupAdd"
+          [.add (.var "wExp") (.var "wMul"), .var "W", .var "bits", .var "gSep",
+           .var "pieceLen", .var "tOff"])))
+        ∈ geLaRwAtReq.resource := by
+    rw [gLaRwAtLoaded_resource_is_the_parse]; simp
+  have h1 := h _ _ hmem
+  have h2 := hgood _ _ hmem
+  dsimp only at h1 h2
+  rw [← h1] at h2
+  simp only [laRwAtCost] at h2
+  omega
+
+-- §21 — the loaded lookup addition (2026-08-25)
+#print axioms gLaRwAtLoaded_defines
+#print axioms gLaRwAtLoaded_elab_cost
+#print axioms gLaRwAtLoaded_resource_is_the_parse
+#print axioms gLaRwAtLoaded_R_count_parsed
+#print axioms gLaRwAtLoaded_R_count_parsed_holds
+#print axioms gLaRwAtLoaded_circuit_costs_eleven_toffoli
+#print axioms gLaRwAtLoaded_column_is_satisfiable
+#print axioms gLaRwAtLoaded_unelaborated_call_refuses_to_price
+#print axioms gLaRwAtLoaded_refutes_a_copy_blind_cost
+
 end FormalRV.Audit.GidneyEkera2021.ResourceProof
