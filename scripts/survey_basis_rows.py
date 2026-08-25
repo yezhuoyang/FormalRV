@@ -56,8 +56,54 @@ def _glob(root, pred):
 
 
 _QS = os.path.join(ROOT, "FormalRV", "QParamSpec")
-CORPUS_LEAN = _glob(_QS, lambda f: f == 'Proof.lean' or
-                    (f.startswith('Corpus') and f.endswith('.lean') and f != 'CorpusRail.lean'))
+
+# the DIRECTORY reading — kept only so the two can be compared and a move REPORTED.
+_CORPUS_LEAN_BYDIR = _glob(_QS, lambda f: f == 'Proof.lean' or
+                           (f.startswith('Corpus') and f.endswith('.lean') and f != 'CorpusRail.lean'))
+
+_QPDEF_SRC = re.compile(r'qparmspec_defs?\s+\w+\s+from\s+"([^"]+)"')
+
+
+def _lean_binding_a_corpus_prog():
+    """★★★ EVERY `.lean` ANYWHERE IN THE TREE THAT BINDS A `Corpus/` `.prog`.
+
+    ⚠⚠ **FOURTH INSTANCE OF THE SAME DEFECT, 2026-08-24.**  `CORPUS_LEAN` was a glob rooted at
+    `FormalRV/QParamSpec`.  Another session moved `Corpus/Small/Proof.lean` to
+    `FormalRV/PPM/Proofs/SmallProgSpecs.lean` — in a commit whose subject is about GE2021 and
+    mentions neither file — and the survey stopped seeing its six `_correct` theorems:
+        TOTAL proved 57 -> 51,  basis 35/35 -> 34/35,  and the script still EXITED 0.
+    The rows were never unproved; they were UNSCANNED.  The `.prog` half already followed the
+    binder rail and was unaffected, which is why only the PROVED column moved — the most
+    misleading possible shape, since it reads as a regression in the proofs.
+
+    ★ THE RULE THIS ENCODES: a lane is WHATEVER BINDS IT, not whatever directory it sits in.
+    Scanning for the binding cannot be broken by a move, because the binding is what the
+    elaborator checks — a lane that moves without updating its `from "…"` breaks the BUILD."""
+    out = []
+    for dp, dirs, fs in os.walk(os.path.join(ROOT, "FormalRV")):
+        dirs[:] = [d for d in dirs if d != '.lake']
+        for f in sorted(fs):
+            if not f.endswith('.lean'):
+                continue
+            p = os.path.join(dp, f)
+            try:
+                t = io.open(p, encoding='utf-8').read()
+            except OSError:
+                continue
+            if 'qparmspec_def' not in t:
+                continue
+            for rel in _QPDEF_SRC.findall(t):
+                if '/Corpus/' in rel.replace(os.sep, '/'):
+                    out.append(p)
+                    break
+    return sorted(set(out))
+
+
+CORPUS_LEAN = sorted(set(_CORPUS_LEAN_BYDIR) | set(_lean_binding_a_corpus_prog()))
+
+# ⚠ a lane that has LEFT the directory is reported, not silently absorbed — the whole point is
+#   that the next reader sees the move rather than a phantom regression.
+_MOVED_OUT = sorted(set(_lean_binding_a_corpus_prog()) - set(_CORPUS_LEAN_BYDIR))
 
 
 # ═══════════════════════════════════════════════════════════════════════════════════════════════
@@ -445,6 +491,20 @@ def main():
     print("  CORPUS TOTAL  : %d of %d blocks proved" % (tp + tphp, tb))
     print("  keyed on      : %d row(s) by qparmspec_def, %d by ALIAS/stem fallback only"
           % (tp + tphp - len(alias_only), len(alias_only)))
+
+    # ⚠⚠ A LANE THAT HAS LEFT `FormalRV/QParamSpec/` IS REPORTED, NOT SILENTLY ABSORBED.
+    #   Four times now a lane has moved and the ledger has quietly lost its rows.  The scan
+    #   follows the BINDING so a move no longer costs anything — but a reader comparing today's
+    #   number to yesterday's still deserves to be told the shape changed under them.
+    if _MOVED_OUT:
+        print()
+        print("  i %d Lean file(s) BIND a Corpus `.prog` from OUTSIDE `FormalRV/QParamSpec/`."
+              % len(_MOVED_OUT))
+        print("    Their rows ARE counted — the scan follows the `qparmspec_def`, not the path."
+              )
+        print("    Listed because a lane move is worth seeing, not because anything is wrong:")
+        for p in _MOVED_OUT:
+            print("      %s" % os.path.relpath(p, ROOT).replace(os.sep, '/'))
 
     # ─── (1b) THE OPEN ROWS, BY NAME — AND WHICH OF THEM CANNOT EVEN BE STATED ───────────────
     # ⚠⚠ A ROW WITH NO `qparmspec_def` IS NOT "UNPROVED", IT IS UNSTATABLE.  `specTriple <Req> …`
