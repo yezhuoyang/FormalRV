@@ -2287,6 +2287,328 @@ def recBaseOf (rb : String → Option Nat) (d : GadgetDecl) : RecBase :=
                | []       => .literal
                | v0 :: vs => if vs.all (fun x => x == v0) then .literal else .ambiguous)
 
+/-! ## §7c. THE RECORD BAND ACROSS CALLS — **FINISHING A REPAIR THE SIBLING CLAUSE ALREADY HAS**
+
+★★★★★ **A CALL IS A RECORD ORIGIN** — `recOriginsX` (`:2028` above) has said so since 2026-08-19,
+and clause (1d) has decided the BASE of a delegated band ever since.  Clauses (1b)
+(`firstUnwrittenRead`) and (1c) (`slotsInOrder`) never got the same arm, and the consequence was
+not a missing feature but a pair of **jointly unsatisfiable** requirements:
+
+* **(1b)** tested membership with `wr.contains`, i.e. RAW STRUCTURAL EQUALITY against the list of
+  slot expressions this unit's own literal `measure`s wrote.  A `when c[k]:` could therefore read
+  only a slot its OWN unit measured, spelled CHARACTER-IDENTICALLY.
+* **(1c)** flattened calls away entirely, so a callee-owned band was an invisible GAP and
+  consecutive literal `measure`s had to satisfy `normE (a+1) == normE b` ACROSS it.
+
+⇒ A unit could DELEGATE its band (and then never `when`-read it) or OWN it literally (and then
+every literal `measure` had to form one unbroken `+1` run).  **A unit that delegates a band to a
+callee AND reads it could not be expressed.**  `70_Gidney2025.prog` is written in exactly that
+shape: `gLoop4Step` reads `c[cb+2·(2^w4−w4)+4·f+1+b]` for `b < f+1`, which is precisely the band
+`mxDescending(f+1, accBase, 3, cb+2·(2^w4−w4)+4·f+1)` opens.  Fixing that read by INLINING the
+callee's `measure` (the only move (1b) admitted) makes (1c) fire on the same unit, because the
+conditional `lookupPP` + `gidneyCompare` own `(2^w4−w4)+f+1` slots BETWEEN the two literal
+regions — no spelling makes that gap `+1`.
+
+★ **WHY THIS IS A NEW SIBLING RATHER THAN A MUTATION OF `recWrites`.**  `recWrites` returns a list
+of POINTS and its one other consumer is `slotWrittenTwice`, which compares those points with raw
+`==`.  Crediting a callee's band BASE there as if it were a written point would (i) claim one slot
+where the callee owns many, and (ii) manufacture false `slotWrittenTwice` refusals on the `.ite`
+ALTERNATIVES that (1d-ii) deliberately exempts via `sameBranch`.  So the `.call` arm lives here, on
+a type that can carry a WIDTH, and `recWrites` keeps its narrow meaning.  Its docstring is amended
+to point here.
+
+⚠ **WHAT THIS LAYER DOES NOT DO, SAID PLAINLY.**  `normE` COLLECTS NO LINEAR COMBINATION — it is a
+constant-folder with unit/zero laws and a proved `normE_eval`, and `…+2·ell+1+ell+1` and the
+arithmetically identical `…+3·ell+2` are DIFFERENT EXPRESSIONS to it.  It is NOT fixed here and
+deliberately so: it is the load-bearing lemma of `Core/PlacementLimit.lean` and the elaborator
+normalises placed wires with it, so a rewrite would need `normE_eval` re-proved and would move
+every elaborated `Circ` in the corpus.  Instead the band algebra below works on the `+` SPINE —
+which is how every `.prog` in the tree actually spells a running record base — and defers what it
+cannot align, exactly as `checkFile`'s wire clause defers `wire < W`. -/
+
+/-- A record REGION: `[base, base + width)`.  A literal `measure` is a region of width `1`; a CALL
+    is a region of the callee's own declared width.  `via` names the callee (`""` for a `measure`)
+    and exists only so a refusal can say whose band it was. -/
+structure RecBand where
+  base  : GExpr
+  width : GExpr
+  via   : String
+  deriving Repr, DecidableEq
+
+instance : Inhabited RecBand := ⟨⟨.lit 0, .lit 0, ""⟩⟩
+
+/-- ★ THE WIDTH OF A GADGET'S OWN BAND: its declared `c:` with the record-base PARAMETER set to
+    `0`.  `c: K` is a base-relative TOP OF RANGE (§9.6), so `K[cb := 0]` is the COUNT.
+    `mxDescending[c: cb + W](W, base, stride, cb)` ⟶ `W`; `lookupPP[c: cb + 2^a - a - 1]` ⟶
+    `2^a - a - 1`.  A unit with no record-base parameter has an absolute `c:` and is not
+    delegable, so its width is its `c:` outright. -/
+def bandWidthOf (rb : String → Option Nat) (d : GadgetDecl) : GExpr :=
+  match rb d.name with
+  | some p => (match d.params[p]? with
+               | some v => normE (d.cwidth.subst [(v, .lit 0)])
+               | none   => normE d.cwidth)
+  | none   => normE d.cwidth
+
+/-- ⚠⚠★★★ **DATA, NOT A CLOSURE — AND THAT IS THE WHOLE POINT, FOR THE SECOND TIME IN THIS FILE.**
+    `recBaseRoundL`'s docstring records the first: a `let tbl := …; fun nm => …` is free to float
+    the table INSIDE the lambda, so every lookup recomputes it.  Written as a closure, this table
+    made `80_CainXu2026.prog` (62 gadgets, several calls per body) stop terminating — measured,
+    >200 s against 1 s — because `callBand` looks the callee up once per CALL SITE.  A `List`
+    cannot be re-derived by anyone. -/
+abbrev BandTbl := List (String × Nat × List String × GExpr)
+
+/-- Callee ⟶ (record-base parameter index, formals, band width). -/
+def bandTableOf (gs : List GadgetDecl) (rb : String → Option Nat) : BandTbl :=
+  gs.filterMap (fun d => (rb d.name).map (fun p => (d.name, p, d.params, bandWidthOf rb d)))
+
+def bandOf (bt : BandTbl) (nm : String) : Option (Nat × List String × GExpr) :=
+  (bt.find? (fun q => q.1 == nm)).map (fun q => q.2)
+
+/-- ★★★ **THE CONSUMER RULE.**  A unit whose record band is based at a FORMAL it never writes —
+    no literal `measure`, no record-bearing call, and at least one `when` — is a CONSUMER: it does
+    not own its band, it READS one its caller already filled.  `70_Gidney2025.prog`'s
+    `ventCorrectAt[c: mBase + stride*width](mBase, stride, width, tgtBase, tgtStride)` is the
+    shape, and its own comment says so ("it writes nothing, so it is a CONSUMER and owns no
+    slots").
+
+    ⚠⚠ **THE DUAL IS WHAT KEEPS THIS FROM BEING A HOLE.**  Exempting a consumer's reads only moves
+    the obligation; it does not discharge it.  So `uncoveredReads` treats a CALL TO A CONSUMER as a
+    READ of the callee's whole band at the call site, checked against the CALLER's write bands.
+    Dropping that half would let any dead read be laundered through a one-line wrapper. -/
+def isConsumerBody (bt : BandTbl) (d : GadgetDecl) : Bool :=
+  (recWrites d.body).isEmpty && !(recReads d.body).isEmpty
+    && (callArgSites d.body).all (fun q => (bandOf bt (if isRev q.1 then dropRev q.1 else q.1)).isNone)
+
+/-- The names of the file's CONSUMER gadgets.  ⚠ Computed against the FULL band table: a consumer
+    by definition makes no record-bearing call, so this is a single pass, not a fixpoint. -/
+def consumerNames (gs : List GadgetDecl) (bt : BandTbl) : List String :=
+  gs.filterMap (fun d => if isConsumerBody bt d then some d.name else none)
+
+/-- The band a CALL opens, with the callee's formals substituted by the call's arguments.
+    ⚠ Returns `none` for a CONSUMER: a consumer writes nothing, so crediting its band as WRITTEN
+    would be the exact vacuity this layer exists to close. -/
+def callBand (bt : BandTbl) (cons : List String)
+    (n : String) (args : List GExpr) : Option RecBand :=
+  let key := if isRev n then dropRev n else n
+  if cons.contains key then none else
+  match bandOf bt key with
+  | none => none
+  | some (p, ps, wdt) =>
+      match args[p]? with
+      -- ⚠ BOTH FIELDS ARE STORED ALREADY NORMALISED.  `coverOf` compares a normalised read
+      --   against them with RAW `==`; re-normalising a band base once per (band, read) pair is
+      --   what made `80_CainXu2026.prog` — 61 gadgets with slot expressions hundreds of nodes
+      --   deep — stop terminating.  Measured: >120 s, against 1 s before and after.
+      | some a => some ⟨normE a, normE (wdt.subst (ps.zip args)), key⟩
+      | none   => none
+
+/-- ★★ **A LOOP'S BANDS, SWEPT.**  Trip `v` of `for lo ≤ v < hi` opens `[B(v), B(v)+W)`.  When
+    `B` is affine in `v` with coefficient `c ≥ 1` and the width is exactly `c`, the trips TILE and
+    the union is `[B(lo), B(lo) + c·(hi−lo))` — the shape `for 0 ≤ k < W: measure … ↦ c[cb+k]`
+    satisfies, and `mxDescending`'s body is literally that.
+
+    ⚠ `c = 0` means every trip opens the SAME band, so the union IS that band (and clause (1d-i)
+    refuses the shape anyway).  Anything else returns `none` — claiming NOTHING is the safe
+    direction for a WRITE set. -/
+def sweepBand (v : String) (lo hi : GExpr) (bd : RecBand) : Option RecBand :=
+  match affineIn v bd.base with
+  | none        => none
+  | some (c, k) =>
+      if c == 0 then some bd
+      else if normE bd.width == GExpr.lit c then
+        -- ★ `k` FIRST: every `.prog` spells a running base `cb + …`, and `1 + cb` would not match
+        --   it structurally.  `normE` has no commutativity.
+        some ⟨normE (.add k (.mul (.lit c) lo)), normE (.mul (.lit c) (.sub hi lo)), bd.via⟩
+      else none
+
+/-- ★★★ **EVERY RECORD REGION A TERM OPENS — `measure` AND `.call` ALIKE.**  This is the `.call`
+    arm clause (1b) and clause (1c) were missing, credited through the argument sitting at the
+    callee's record-base parameter — exactly as `recOriginsX` (`:2028`) has done since
+    2026-08-19.  Loops are SWEPT (`sweepBand`), so a band opened per trip becomes one region. -/
+partial def recWriteBands (bt : BandTbl) (cons : List String) :
+    Circ → List RecBand
+  | .measure _ c => [⟨normE c, .lit 1, ""⟩]
+  | .call n args _ => (callBand bt cons n args).toList
+  | .cif _ b | .ctrl _ b | .embed _ b => recWriteBands bt cons b
+  | .seq a b | .ite _ a b => recWriteBands bt cons a ++ recWriteBands bt cons b
+  | .forRange v lo hi b | .forRangeH v lo hi b =>
+      (recWriteBands bt cons b).filterMap (sweepBand v lo hi)
+  | .forRangeDown v hi b => (recWriteBands bt cons b).filterMap (sweepBand v (.lit 0) hi)
+  | _ => []
+
+/-- The same regions with the loop binders still IN SCOPE — no sweep.  Used only to seed a loop
+    body with its own writes, which is how `firstUnwrittenRead` has always let trip `i` read what
+    trip `i-1` wrote. -/
+partial def recBandsHere (bt : BandTbl) (cons : List String) :
+    Circ → List RecBand
+  | .measure _ c => [⟨normE c, .lit 1, ""⟩]
+  | .call n args _ => (callBand bt cons n args).toList
+  | .cif _ b | .ctrl _ b | .embed _ b => recBandsHere bt cons b
+  | .seq a b | .ite _ a b => recBandsHere bt cons a ++ recBandsHere bt cons b
+  | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => recBandsHere bt cons b
+  | _ => []
+
+/-- Peel the trailing ℕ-subtractions off a read: `((b + δ) − y₁) − y₂` ⟶ core `b + δ`, subs
+    `[y₁, y₂]`.  ⚠ NOT a rewrite: nothing is claimed about `b + (δ − y)`, which is FALSE in ℕ
+    when `y > δ`.  The two halves are discharged separately below. -/
+partial def peelSubs : GExpr → GExpr × List GExpr
+  | .sub a b => let (c, ys) := peelSubs a; (c, ys ++ [b])
+  | e        => (e, [])
+
+/-- The offset of `e` over the base `b`, along the `+` SPINE — the same walk `basedAt` does, but
+    returning the offset instead of a Bool.
+
+    ⚠⚠ **BOTH ARGUMENTS MUST ALREADY BE `normE`-NORMALISED, AND THAT IS A PERFORMANCE CONTRACT,
+    NOT A STYLE NOTE.**  The obvious spelling normalises each PREFIX of the spine as it walks,
+    which is `O(size²)` on a left-nested `+` chain — and every running record base in the corpus
+    is exactly such a chain.  `80_CainXu2026.prog` stopped terminating on it (>120 s, from 1 s).
+    Normalising ONCE at the top is equivalent: `normE` maps `.add a b` to `.add (normE a)
+    (normE b)` except when a side folds to `.lit 0`, and that only SHORTENS the spine. -/
+partial def offsetOver (b : GExpr) (e : GExpr) : Option GExpr :=
+  if e == b then some (.lit 0)
+  else match e with
+       | .add x y => (offsetOver b x).map (fun d => if d == GExpr.lit 0 then y else .add d y)
+       | _        => none
+
+/-- ★ `v < min(x, y)` GIVES BOTH `v < x` AND `v < y`.  `min(a,b)` desugars to `.ifLt a b a b`
+    (`parseIndexExpr`, `:763`), so this is a syntactic and ℕ-sound WIDENING of the binder table.
+    ⚠ Applied only by the record clauses (`dischargeSlotR`), never by the wire clause: widening
+    there would change `decided`/`obls` counts that other files pin. -/
+def expandMinBinders (bs : List (String × GExpr)) : List (String × GExpr) :=
+  bs.flatMap (fun (v, b) =>
+    match b with
+    | .ifLt x y a c => if a == x && c == y then [(v, b), (v, x), (v, y)] else [(v, b)]
+    | _             => [(v, b)])
+
+/-- Decide `d < W` for the record clauses: closed arithmetic first, then the affine discharger
+    over the min-widened binder table. -/
+def dischargeSlotR (bs : List (String × GExpr)) (d W : GExpr) : Bool :=
+  if closedE d && closedE W then d.eval [] [] < W.eval [] []
+  else (dischargeWire (expandMinBinders bs) d W).isSome
+
+/-- Three-valued, because a read that cannot be PLACED and a read that cannot be DECIDED are
+    different findings: the first is the dead branch clause (1b) exists to catch, the second is an
+    obligation of the same kind the wire clause already returns. -/
+inductive Cover where
+  | yes
+  | no
+  | unknown
+  deriving Repr, DecidableEq
+
+/-- ★★★ **IS `r` IN `[base, base + width)`?**  Two shapes, and each half is ℕ-sound on its own:
+
+    * `r = base + δ` on the `+` spine ⟹ need `δ < width`.
+    * `r = (base + δ) − y` ⟹ **upper** `r ≤ base + δ < base + width` needs only `δ < width`, and
+      **lower** `r ≥ base` needs `y ≤ δ`, discharged as `y < δ + 1`.  This is what admits
+      `gQftMeasure`'s `c[cb + u − d]` under `1 ≤ d < min(g, u+1)` without any ℕ-subtraction rule.
+
+    ⚠ More than one subtrahend returns `unknown`: the sum would have to be bounded and `normE`
+    cannot form it.
+
+    ⚠ `r` MUST ARRIVE `normE`-NORMALISED (`coverBy` does it once) — see `offsetOver`. -/
+def coverOf (bs : List (String × GExpr)) (bd : RecBand) (r : GExpr) : Cover :=
+  let (core, ys) := peelSubs r
+  match offsetOver bd.base core with
+  | none   => .no
+  | some d =>
+      if !(dischargeSlotR bs d bd.width) then .unknown
+      else match ys with
+        | []  => .yes
+        | [y] => if dischargeSlotR bs y (normE (.add d (.lit 1))) then .yes else .unknown
+        | _   => .unknown
+
+/-- The verdict of the whole write set on one read: `yes` if ANY band covers it, `unknown` if any
+    band could and none does, `no` only when NO band even shares its spine.  Short-circuits on
+    the first `yes` — the write set grows with the term and `coverOf` is not free. -/
+def coverBy (bs : List (String × GExpr)) (wr : List RecBand) (r0 : GExpr) : Cover :=
+  let r := normE r0
+  let rec go : List RecBand → Bool → Cover
+    | [],       su => if su then .unknown else .no
+    | bd :: bs', su =>
+        match coverOf bs bd r with
+        | .yes     => .yes
+        | .unknown => go bs' true
+        | .no      => go bs' su
+  go wr false
+
+/-- ★★★★★ **THE CONSUMER DUAL, AT ONE CALL SITE.**  Exempting a CONSUMER's reads only MOVES the
+    obligation — so a call to a consumer is itself a READ here, of the callee's whole band
+    `[a, a + w)` with the callee's formals substituted by this call's arguments.  Both endpoints
+    are checked against the CALLER's write set; a symbolic containment becomes an obligation, the
+    same as any other undecided offset.
+
+    ⚠ Without this, any dead read could be laundered through a one-line wrapper gadget.  A call to
+    a NON-consumer reads nothing (its band is a WRITE, credited by `callBand`). -/
+def uncoveredCallReads (bt : BandTbl)
+    (cons : List String) (bs : List (String × GExpr)) (wr : List RecBand)
+    (n : String) (args : List GExpr) : List (GExpr × Bool) :=
+  let key := if isRev n then dropRev n else n
+  if !(cons.contains key) then [] else
+  match bandOf bt key with
+  | none => []
+  | some (p, ps, wdt) =>
+      match args[p]? with
+      | none   => []
+      | some a =>
+          let w  := normE (wdt.subst (ps.zip args))
+          -- the band's LAST slot is `a + w - 1`; covering both endpoints covers the run between
+          let hi := normE (.sub (.add a w) (.lit 1))
+          (match coverBy bs wr a with
+           | .yes => [] | .unknown => [(a, true)] | .no => [(a, false)])
+          ++ (match coverBy bs wr hi with
+              | .yes => [] | .unknown => [(hi, true)] | .no => [(hi, false)])
+
+/-- ★★★ **CLAUSE (1b), WITH THE `.call` ARM.**  Walks the term in EXECUTION ORDER carrying the
+    regions opened so far and returns every `when c[k]:` the write set does not cover, tagged with
+    WHY: `false` = no band shares its spine (a genuinely dead branch — the finding clause (1b) has
+    always made), `true` = a band could cover it but the offset is symbolic and undischarged (an
+    obligation, reported as such).
+
+    ★ THE CONSUMER DUAL lives on the `.call` arm: a call to a CONSUMER is a READ of the callee's
+    whole band, checked against THIS unit's write set, so the obligation is TRANSFERRED and never
+    dropped.
+
+    ⚠ **RETURNS THE REGIONS IT OPENED ALONGSIDE THE READS, AND THAT IS WHY.**  The obvious
+    spelling calls `recWriteBands` on the left half at every `.seq` node, which re-walks the whole
+    prefix once per statement — `O(n²)` traversals, each substituting and normalising expressions
+    hundreds of nodes deep.  Threading the regions out of the SAME traversal makes it one pass. -/
+partial def uncoveredReadsB (bt : BandTbl) (cons : List String)
+    (bs : List (String × GExpr)) (wr : List RecBand) : Circ → List (GExpr × Bool) × List RecBand
+  | .measure _ c => ([], [⟨normE c, .lit 1, ""⟩])
+  | .cif c b =>
+      let here := match coverBy bs wr c with
+        | .yes => [] | .unknown => [(c, true)] | .no => [(c, false)]
+      let (rs, bds) := uncoveredReadsB bt cons bs wr b
+      (here ++ rs, bds)
+  | .seq a b =>
+      let (ra, ba) := uncoveredReadsB bt cons bs wr a
+      let (rb, bb) := uncoveredReadsB bt cons bs (wr ++ ba) b
+      (ra ++ rb, ba ++ bb)
+  | .ite _ a b =>
+      let (ra, ba) := uncoveredReadsB bt cons bs wr a
+      let (rb, bb) := uncoveredReadsB bt cons bs wr b
+      (ra ++ rb, ba ++ bb)
+  | .ctrl _ b | .embed _ b => uncoveredReadsB bt cons bs wr b
+  -- a loop's body may read what an EARLIER TRIP wrote, so its own regions are in scope with the
+  -- binder still bound; what leaves the loop is the SWEPT union.
+  | .forRange v lo hi b | .forRangeH v lo hi b =>
+      let bh := recBandsHere bt cons b
+      let (rs, _) := uncoveredReadsB bt cons ((v, hi) :: bs) (wr ++ bh) b
+      (rs, bh.filterMap (sweepBand v lo hi))
+  | .forRangeDown v hi b =>
+      let bh := recBandsHere bt cons b
+      let (rs, _) := uncoveredReadsB bt cons ((v, hi) :: bs) (wr ++ bh) b
+      (rs, bh.filterMap (sweepBand v (.lit 0) hi))
+  | .call n args _ =>
+      (uncoveredCallReads bt cons bs wr n args, (callBand bt cons n args).toList)
+  | _ => ([], [])
+
+/-- ★★★ **CLAUSE (1b) AT A UNIT.**  The uncovered reads of a body, under no binders and an empty
+    write set.  ★ THE OBLIGATION IS THE PARSE: this is what `checkFile` calls. -/
+def uncoveredReads (bt : BandTbl) (cons : List String)
+    (body : Circ) : List (GExpr × Bool) :=
+  (uncoveredReadsB bt cons [] [] body).1
+
 /-- ★ THE CHECK.  Returns the residual report, or the first refusal.
 
     Three things are decided here and nothing is assumed:
@@ -2382,6 +2704,9 @@ def checkFile (f : ProgFile) : Except Err CheckReport := do
   let mut blocks := 0
   -- the program is checked too, under its own `qubits` / `records`
   let recBase := recBaseTable f.gadgets
+  -- §7c: the record-band table and the CONSUMER set, built once for the whole file.
+  let bandTbl := bandTableOf f.gadgets recBase
+  let consumers := consumerNames f.gadgets bandTbl
   let units : List (String × GExpr × GExpr × Circ × RecBase) :=
     (f.gadgets.map (fun d => (d.name, d.width, d.cwidth, d.body, recBaseOf recBase d)))
       -- ★ the program is listed under ITS OWN NAME, so a width/slot refusal names the unit the
@@ -2413,9 +2738,25 @@ def checkFile (f : ProgFile) : Except Err CheckReport := do
     let wrs := recWrites body
     for k in wrs do
       if (wrs.filter (fun e => e == k)).length > 1 then throw (.slotWrittenTwice nm k)
-    match firstUnwrittenRead [] body with
-    | some k => throw (.slotReadBeforeWrite nm k)
-    | none   => pure ()
+    -- ★★★★★ **THE `.call` ARM — §7c.**  `firstUnwrittenRead` compared a read with `wr.contains`,
+    --      raw structural equality against this unit's OWN literal `measure` slots, so a `when`
+    --      on a DELEGATED band was refused however it was spelled.  `uncoveredReads` credits the
+    --      callee's region through the argument at its record-base parameter, exactly as
+    --      `recOriginsX` (`:2028`) has since 2026-08-19, and returns a VERDICT per read:
+    --        `false` — no write band even shares the read's `+` spine.  That is the dead branch
+    --                  clause (1b) has always caught, and it still refuses it.
+    --        `true`  — a band could cover it but the offset is symbolic and undischarged.  Filed
+    --                  as an obligation, the same treatment the wire clause gives `wire < W`.
+    --      ⚠ NOT A WEAKENING OF THE CLOSED CASE: `dischargeSlotR` decides closed offsets against
+    --      closed widths numerically, so every refusal that was decidable before is decidable now.
+    -- ★★★★★ THE CONSUMER RULE.  A unit that writes NOTHING and reads a band based at one of its
+    --      own formals does not own that band — its caller does.  Its reads are therefore not
+    --      checked HERE; they are checked at every CALL SITE by `uncoveredCallReads`, which is
+    --      the DUAL and is what makes this a TRANSFER rather than an exemption.
+    unless consumers.contains nm do
+      for (k, sym) in uncoveredReads bandTbl consumers body do
+        if !sym then throw (.slotReadBeforeWrite nm k)
+        else obls := obls ++ [{ gadget := nm, wire := k, width := cw, binders := [] }]
     -- (1c) ★★★ FIRST COME, FIRST SERVE.  Consecutive slots differ by exactly one.  Compared
     --      through `normE`, so `cb+i+1` and `cb+(i+1)` are the same slot and a genuine gap is not
     --      hidden by a spelling.
@@ -2430,9 +2771,26 @@ def checkFile (f : ProgFile) : Except Err CheckReport := do
           | _, _ => first
         if closedE f0 && f0.eval [] [] != 0 then throw (.slotsDoNotStartAtZero nm f0)
     | none => pure ()
-    for (a, b) in ordered.zip (ordered.drop 1) do
-      let want := normE (.add a (.lit 1))
-      if normE b != want then throw (.slotOutOfOrder nm want b)
+    -- ★★★★★ **(1c) NOW RUNS OVER REGIONS, NOT POINTS — §7c.**  `slotsInOrder` had no `.call` arm,
+    --      so a callee-owned band was an invisible GAP and two literal `measure`s straddling one
+    --      were required to differ by `+1`.  That is the half of the joint unsatisfiability
+    --      (1b)'s repair does NOT cover, and `gLoop4Step` is the witness: `lookupPP` +
+    --      `gidneyCompare` own `(2^w4−w4)+f+1` slots between its two literal regions.
+    --      A region's successor must start where it ENDS (`base + width`), and a `measure` is a
+    --      region of width `1` — so on a unit that delegates nothing this is the OLD rule,
+    --      character for character.
+    let regions := recBandsHere bandTbl consumers body
+    for (a, b) in regions.zip (regions.drop 1) do
+      let want := normE (.add a.base a.width)
+      if normE b.base != want then
+        -- ⚠ REFUSE ONLY WHAT IS DECIDED.  Both endpoints closed ⟹ arithmetic, and every refusal
+        --   the point-wise rule used to make is one of these (a literal `measure` chain has
+        --   `width = 1` throughout).  A symbolic straddle is left alone rather than refused,
+        --   because `normE` COLLECTS NO LINEAR COMBINATION: `…+2·ell+1+ell+1` and `…+3·ell+2`
+        --   denote the same slot and it cannot see it.  ★ That is strictly MORE detection than
+        --   before, where a call contributed nothing at all — never a false refusal.
+        if closedE want && closedE b.base then throw (.slotOutOfOrder nm want b.base)
+        else if a.via.isEmpty && b.via.isEmpty then throw (.slotOutOfOrder nm want b.base)
     -- (1d) ★★★ THE RECORD BASE IS ANCHORED, ACROSS CALLS -- which (1c) structurally COULD NOT
     --      do, because `slotsInOrder` has no `.call` arm.  Ordered AFTER (1c) so that §9's
     --      control stays attributable to `slotsDoNotStartAtZero`: on an input both clauses can
