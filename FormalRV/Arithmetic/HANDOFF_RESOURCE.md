@@ -64,13 +64,26 @@ and every adequate fuel — see `Corpus/CorpusArithResourcePhaseup.lean`.
 ⚠ **AND THE SPLIT THAT DECIDES THE REST.** Of the 15 self-recursive rows:
 * **CONSTANT-LEAF, reachable with the rule as it stands** — the `msuMeas*` rows and
   `bqTree`/`bqTreeRev`'s `toffoli`/`t` keys.
-* **Σ-LEAF, needs one more variant** — `ulGrayWalk`'s and `bqTree`'s `clifford`, because each leaf
-  reads a DIFFERENT table row (`popc(nWord, T[tOff + v + k])`). That is
-  `T d = (2^d − 1)·p + Σ_{k < 2^d} l k`, already named in `CostSelfRec` §4 as
-  `selfrec_sum_leaf_is_the_next_step`. ★ **Writing that ONE variant reaches `ulGrayWalk`,
-  `ulGrayRead`, Windowed's three Gray rows, `phOneHotRead`, `phPhaseupSkeleton` and the five
-  BabbushQROM rows — TWELVE of the remaining 20.** It is the highest-leverage item left, exactly
-  as the fuel index was.
+* ✅ **Σ-LEAF — THE VARIANT IS BUILT.** `CostSelfRec.cost_selfrec_binary_leafsum_fueled` (§2c)
+  takes a LEAF-SUM `S : Nat → σ → Cost` and one law, `S (d+1) x = S d (kidL d x) + S d (kidR d x)`,
+  so the rule stays free of `Finset` reasoning and the lane owns its own Σ. It ships
+  `sum_range_two_mul_split` — the even/odd split every lane's `hS` reduces to.
+  ⚠⚠ **AND ALL FIFTEEN SELF-RECURSIVE ROWS GATE ON IT, INCLUDING THE `msu*` ONES.** An earlier
+  note in this file called those constant-leaf and reachable without it; reading the call chain
+  refutes that — `msuMeasBitUncompute → phPhaseupSkeleton → phOneHotRead → ulGrayWalk`.
+
+### ★★ `ulGrayWalk` IS THE KEYSTONE, AND ITS HARD HALF IS DONE
+
+`Corpus/CorpusArithResourceGrayWalk.lean` carries the family, the site, the leaf total (the
+`.prog`'s own `Σ k < 2^d . popc(W, T[tOff + vPrefix + k·2^i])`) and **`gw_hS` PROVED** — the index
+split, which is the part that is not obvious and which TYPE-CHECKS IF YOU GET IT BACKWARDS. A
+subtree's `2^(d+1)` leaves are its children's `2^d` each enumerated EVEN/ODD IN THE LOW BIT,
+because the walk adds `2^i` at level `i`.
+
+⚠ Its §3 names the TWO remaining obligations as STATEMENTS, with shapes and fuels:
+`gw_h0` (the leaf — `ulWordCnots`'s column verbatim, at `f = g+5`) and `gw_hs` (the same
+seven-statement chain as `phPhaseWalkSkeleton`'s, at `f = g+9` **not** `g+8`). Neither is a
+missing rule. **With those two, `ulGrayWalk` closes and so do eleven more.**
 ⚠ A row is FIVE keys, so a gadget whose `toffoli` is constant-leaf and whose `clifford` is Σ-leaf
 counts as CLOSED only when both go through. Do not report half a row.
 
