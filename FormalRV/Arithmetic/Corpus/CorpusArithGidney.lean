@@ -633,6 +633,302 @@ theorem gidFinalCx_refutes_five_at_two (F : Nat) (c : Ctx)
   gidFinalCx_resource_refutes_a_wrong_clifford F c 2 hn { cliff := 5 } (by decide)
 
 
+
+/-! ## §5c ★★★★★ **THE LEAF RESOURCE COLUMNS** — seven rows, the same six pieces
+
+★ A LEAF's cost is `rfl`.  Its body is a fixed list of primitives, so `elabAt` produces a closed
+term and `Circ.cost?` folds it to a numeral — no loop rule, no `cost_seq`, nothing to compose.
+
+⚠ THE FUEL MUST BE A NUMERAL.  `elabAt … (F+4) …` does NOT reduce (`F+4` is not a literal), so
+the `rfl` fails with a bare metavariable mismatch that reads like a wrong cost.  Every statement
+below uses a literal fuel and quantifies `env` instead — which is the stronger claim anyway.
+
+⚠ `gidLastRevPatched` IS STATED AT `i = m+1`, NOT AT SYMBOLIC `i`.  It calls `gidLastRev`, whose
+body is guarded by `if i ≠ 0`, so its cost genuinely DIFFERS at `i = 0` — the guard drops a CX.
+Its `spec` says `requires 1 ≤ i`, and this is that hypothesis in the only form `elabAt` can act
+on.  A symbolic-`i` statement here would be FALSE, not merely unprovable. -/
+
+qparmspec_def rFirst from "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog" for "gidFirst"
+
+theorem gfirst_resource_is_the_parse :
+    rFirst.resource
+      = [(ResKey.toffoli, SExpr.lit 1), (ResKey.t, SExpr.lit 7),
+         (ResKey.clifford, SExpr.lit 2), (ResKey.rot, SExpr.lit 0),
+         (ResKey.meas, SExpr.lit 0), (ResKey.ops, SExpr.lit 3),
+         (ResKey.qubits, SExpr.lit 5)] := rfl
+
+theorem gfirst_resource_is_not_empty : rFirst.resource ≠ [] := by
+  rw [gfirst_resource_is_the_parse]; simp
+
+theorem gfirst_cost (env : List (String × Nat)) :
+    Circ.cost? env [] (FormalRV.QParam.elabAt gidGadgets [] 12 env
+        (Circ.call "gidFirst" [] MapExpr.idM)) = some { t := 7, toff := 1, cliff := 2, rot := 0, meas := 0 } := rfl
+
+theorem gfirst_specCostOK (F : Nat) (c : Ctx) :
+    specCostOK rFirst gidDefs F c { t := 7, toff := 1, cliff := 2, rot := 0, meas := 0 } := by
+  intro key val hmem
+  rw [gfirst_resource_is_the_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
+  · exact toI_of_natCast_eq (m := 1) (evalF_lit_any _ _ _ 1)
+  · exact toI_of_natCast_eq (m := 7) (evalF_lit_any _ _ _ 7)
+  · exact toI_of_natCast_eq (m := 2) (evalF_lit_any _ _ _ 2)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+  · trivial   -- ⚠ `ops` is NOT a `specCostOK` key
+  · trivial   -- ⚠ `qubits` is NOT a `specCostOK` key
+
+/-- ⚠⚠ NEGATIVE CONTROL — the column can REFUSE a wrong `clifford`. -/
+theorem gfirst_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk : k.cliff ≠ 2) :
+    ¬ specCostOK rFirst gidDefs F c k := by
+  intro h
+  have hmem : (ResKey.clifford, SExpr.lit 2) ∈ rFirst.resource := by
+    rw [gfirst_resource_is_the_parse]; simp
+  have h2 : ((k.cliff : ℕ) : ℤ) = toI (SExpr.evalF gidDefs F c (SExpr.lit 2)) := h _ _ hmem
+  rw [← toI_of_natCast_eq (m := 2) (evalF_lit_any _ _ _ 2)] at h2
+  exact hk (by exact_mod_cast h2)
+
+qparmspec_def rFirstRev from "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog" for "gidFirstRev"
+
+theorem gfrev_resource_is_the_parse :
+    rFirstRev.resource
+      = [(ResKey.toffoli, SExpr.lit 1), (ResKey.t, SExpr.lit 7),
+         (ResKey.clifford, SExpr.lit 2), (ResKey.rot, SExpr.lit 0),
+         (ResKey.meas, SExpr.lit 0), (ResKey.ops, SExpr.lit 3),
+         (ResKey.qubits, SExpr.lit 5)] := rfl
+
+theorem gfrev_resource_is_not_empty : rFirstRev.resource ≠ [] := by
+  rw [gfrev_resource_is_the_parse]; simp
+
+theorem gfrev_cost (env : List (String × Nat)) :
+    Circ.cost? env [] (FormalRV.QParam.elabAt gidGadgets [] 12 env
+        (Circ.call "gidFirstRev" [] MapExpr.idM)) = some { t := 7, toff := 1, cliff := 2, rot := 0, meas := 0 } := rfl
+
+theorem gfrev_specCostOK (F : Nat) (c : Ctx) :
+    specCostOK rFirstRev gidDefs F c { t := 7, toff := 1, cliff := 2, rot := 0, meas := 0 } := by
+  intro key val hmem
+  rw [gfrev_resource_is_the_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
+  · exact toI_of_natCast_eq (m := 1) (evalF_lit_any _ _ _ 1)
+  · exact toI_of_natCast_eq (m := 7) (evalF_lit_any _ _ _ 7)
+  · exact toI_of_natCast_eq (m := 2) (evalF_lit_any _ _ _ 2)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+  · trivial   -- ⚠ `ops` is NOT a `specCostOK` key
+  · trivial   -- ⚠ `qubits` is NOT a `specCostOK` key
+
+/-- ⚠⚠ NEGATIVE CONTROL — the column can REFUSE a wrong `clifford`. -/
+theorem gfrev_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk : k.cliff ≠ 2) :
+    ¬ specCostOK rFirstRev gidDefs F c k := by
+  intro h
+  have hmem : (ResKey.clifford, SExpr.lit 2) ∈ rFirstRev.resource := by
+    rw [gfrev_resource_is_the_parse]; simp
+  have h2 : ((k.cliff : ℕ) : ℤ) = toI (SExpr.evalF gidDefs F c (SExpr.lit 2)) := h _ _ hmem
+  rw [← toI_of_natCast_eq (m := 2) (evalF_lit_any _ _ _ 2)] at h2
+  exact hk (by exact_mod_cast h2)
+
+qparmspec_def rInt from "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog" for "gidInterior"
+
+theorem gint_resource_is_the_parse :
+    rInt.resource
+      = [(ResKey.toffoli, SExpr.lit 1), (ResKey.t, SExpr.lit 7),
+         (ResKey.clifford, SExpr.lit 3), (ResKey.rot, SExpr.lit 0),
+         (ResKey.meas, SExpr.lit 0), (ResKey.ops, SExpr.lit 4),
+         (ResKey.qubits, SExpr.lit 6)] := rfl
+
+theorem gint_resource_is_not_empty : rInt.resource ≠ [] := by
+  rw [gint_resource_is_the_parse]; simp
+
+theorem gint_cost (i : Nat) (env : List (String × Nat)) :
+    Circ.cost? env [] (FormalRV.QParam.elabAt gidGadgets [] 12 env
+        (Circ.call "gidInterior" [GExpr.lit i] MapExpr.idM)) = some { t := 7, toff := 1, cliff := 3, rot := 0, meas := 0 } := rfl
+
+theorem gint_specCostOK (F : Nat) (c : Ctx) :
+    specCostOK rInt gidDefs F c { t := 7, toff := 1, cliff := 3, rot := 0, meas := 0 } := by
+  intro key val hmem
+  rw [gint_resource_is_the_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
+  · exact toI_of_natCast_eq (m := 1) (evalF_lit_any _ _ _ 1)
+  · exact toI_of_natCast_eq (m := 7) (evalF_lit_any _ _ _ 7)
+  · exact toI_of_natCast_eq (m := 3) (evalF_lit_any _ _ _ 3)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+  · trivial   -- ⚠ `ops` is NOT a `specCostOK` key
+  · trivial   -- ⚠ `qubits` is NOT a `specCostOK` key
+
+/-- ⚠⚠ NEGATIVE CONTROL — the column can REFUSE a wrong `clifford`. -/
+theorem gint_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk : k.cliff ≠ 3) :
+    ¬ specCostOK rInt gidDefs F c k := by
+  intro h
+  have hmem : (ResKey.clifford, SExpr.lit 3) ∈ rInt.resource := by
+    rw [gint_resource_is_the_parse]; simp
+  have h2 : ((k.cliff : ℕ) : ℤ) = toI (SExpr.evalF gidDefs F c (SExpr.lit 3)) := h _ _ hmem
+  rw [← toI_of_natCast_eq (m := 3) (evalF_lit_any _ _ _ 3)] at h2
+  exact hk (by exact_mod_cast h2)
+
+qparmspec_def rIntRev from "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog" for "gidInteriorRev"
+
+theorem gintrev_resource_is_the_parse :
+    rIntRev.resource
+      = [(ResKey.toffoli, SExpr.lit 1), (ResKey.t, SExpr.lit 7),
+         (ResKey.clifford, SExpr.lit 3), (ResKey.rot, SExpr.lit 0),
+         (ResKey.meas, SExpr.lit 0), (ResKey.ops, SExpr.lit 4),
+         (ResKey.qubits, SExpr.lit 6)] := rfl
+
+theorem gintrev_resource_is_not_empty : rIntRev.resource ≠ [] := by
+  rw [gintrev_resource_is_the_parse]; simp
+
+theorem gintrev_cost (i : Nat) (env : List (String × Nat)) :
+    Circ.cost? env [] (FormalRV.QParam.elabAt gidGadgets [] 12 env
+        (Circ.call "gidInteriorRev" [GExpr.lit i] MapExpr.idM)) = some { t := 7, toff := 1, cliff := 3, rot := 0, meas := 0 } := rfl
+
+theorem gintrev_specCostOK (F : Nat) (c : Ctx) :
+    specCostOK rIntRev gidDefs F c { t := 7, toff := 1, cliff := 3, rot := 0, meas := 0 } := by
+  intro key val hmem
+  rw [gintrev_resource_is_the_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
+  · exact toI_of_natCast_eq (m := 1) (evalF_lit_any _ _ _ 1)
+  · exact toI_of_natCast_eq (m := 7) (evalF_lit_any _ _ _ 7)
+  · exact toI_of_natCast_eq (m := 3) (evalF_lit_any _ _ _ 3)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+  · trivial   -- ⚠ `ops` is NOT a `specCostOK` key
+  · trivial   -- ⚠ `qubits` is NOT a `specCostOK` key
+
+/-- ⚠⚠ NEGATIVE CONTROL — the column can REFUSE a wrong `clifford`. -/
+theorem gintrev_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk : k.cliff ≠ 3) :
+    ¬ specCostOK rIntRev gidDefs F c k := by
+  intro h
+  have hmem : (ResKey.clifford, SExpr.lit 3) ∈ rIntRev.resource := by
+    rw [gintrev_resource_is_the_parse]; simp
+  have h2 : ((k.cliff : ℕ) : ℤ) = toI (SExpr.evalF gidDefs F c (SExpr.lit 3)) := h _ _ hmem
+  rw [← toI_of_natCast_eq (m := 3) (evalF_lit_any _ _ _ 3)] at h2
+  exact hk (by exact_mod_cast h2)
+
+qparmspec_def rFirstRevP from "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog" for "gidFirstRevPatched"
+
+theorem gfrevp_resource_is_the_parse :
+    rFirstRevP.resource
+      = [(ResKey.toffoli, SExpr.lit 1), (ResKey.t, SExpr.lit 7),
+         (ResKey.clifford, SExpr.lit 3), (ResKey.rot, SExpr.lit 0),
+         (ResKey.meas, SExpr.lit 0), (ResKey.ops, SExpr.lit 4),
+         (ResKey.qubits, SExpr.lit 5)] := rfl
+
+theorem gfrevp_resource_is_not_empty : rFirstRevP.resource ≠ [] := by
+  rw [gfrevp_resource_is_the_parse]; simp
+
+theorem gfrevp_cost (env : List (String × Nat)) :
+    Circ.cost? env [] (FormalRV.QParam.elabAt gidGadgets [] 12 env
+        (Circ.call "gidFirstRevPatched" [] MapExpr.idM)) = some { t := 7, toff := 1, cliff := 3, rot := 0, meas := 0 } := rfl
+
+theorem gfrevp_specCostOK (F : Nat) (c : Ctx) :
+    specCostOK rFirstRevP gidDefs F c { t := 7, toff := 1, cliff := 3, rot := 0, meas := 0 } := by
+  intro key val hmem
+  rw [gfrevp_resource_is_the_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
+  · exact toI_of_natCast_eq (m := 1) (evalF_lit_any _ _ _ 1)
+  · exact toI_of_natCast_eq (m := 7) (evalF_lit_any _ _ _ 7)
+  · exact toI_of_natCast_eq (m := 3) (evalF_lit_any _ _ _ 3)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+  · trivial   -- ⚠ `ops` is NOT a `specCostOK` key
+  · trivial   -- ⚠ `qubits` is NOT a `specCostOK` key
+
+/-- ⚠⚠ NEGATIVE CONTROL — the column can REFUSE a wrong `clifford`. -/
+theorem gfrevp_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk : k.cliff ≠ 3) :
+    ¬ specCostOK rFirstRevP gidDefs F c k := by
+  intro h
+  have hmem : (ResKey.clifford, SExpr.lit 3) ∈ rFirstRevP.resource := by
+    rw [gfrevp_resource_is_the_parse]; simp
+  have h2 : ((k.cliff : ℕ) : ℤ) = toI (SExpr.evalF gidDefs F c (SExpr.lit 3)) := h _ _ hmem
+  rw [← toI_of_natCast_eq (m := 3) (evalF_lit_any _ _ _ 3)] at h2
+  exact hk (by exact_mod_cast h2)
+
+qparmspec_def rIntRevP from "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog" for "gidInteriorRevPatched"
+
+theorem gintrevp_resource_is_the_parse :
+    rIntRevP.resource
+      = [(ResKey.toffoli, SExpr.lit 1), (ResKey.t, SExpr.lit 7),
+         (ResKey.clifford, SExpr.lit 4), (ResKey.rot, SExpr.lit 0),
+         (ResKey.meas, SExpr.lit 0), (ResKey.ops, SExpr.lit 5),
+         (ResKey.qubits, SExpr.lit 6)] := rfl
+
+theorem gintrevp_resource_is_not_empty : rIntRevP.resource ≠ [] := by
+  rw [gintrevp_resource_is_the_parse]; simp
+
+theorem gintrevp_cost (i : Nat) (env : List (String × Nat)) :
+    Circ.cost? env [] (FormalRV.QParam.elabAt gidGadgets [] 12 env
+        (Circ.call "gidInteriorRevPatched" [GExpr.lit i] MapExpr.idM)) = some { t := 7, toff := 1, cliff := 4, rot := 0, meas := 0 } := rfl
+
+theorem gintrevp_specCostOK (F : Nat) (c : Ctx) :
+    specCostOK rIntRevP gidDefs F c { t := 7, toff := 1, cliff := 4, rot := 0, meas := 0 } := by
+  intro key val hmem
+  rw [gintrevp_resource_is_the_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
+  · exact toI_of_natCast_eq (m := 1) (evalF_lit_any _ _ _ 1)
+  · exact toI_of_natCast_eq (m := 7) (evalF_lit_any _ _ _ 7)
+  · exact toI_of_natCast_eq (m := 4) (evalF_lit_any _ _ _ 4)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+  · trivial   -- ⚠ `ops` is NOT a `specCostOK` key
+  · trivial   -- ⚠ `qubits` is NOT a `specCostOK` key
+
+/-- ⚠⚠ NEGATIVE CONTROL — the column can REFUSE a wrong `clifford`. -/
+theorem gintrevp_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk : k.cliff ≠ 4) :
+    ¬ specCostOK rIntRevP gidDefs F c k := by
+  intro h
+  have hmem : (ResKey.clifford, SExpr.lit 4) ∈ rIntRevP.resource := by
+    rw [gintrevp_resource_is_the_parse]; simp
+  have h2 : ((k.cliff : ℕ) : ℤ) = toI (SExpr.evalF gidDefs F c (SExpr.lit 4)) := h _ _ hmem
+  rw [← toI_of_natCast_eq (m := 4) (evalF_lit_any _ _ _ 4)] at h2
+  exact hk (by exact_mod_cast h2)
+
+qparmspec_def rLastRevP from "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog" for "gidLastRevPatched"
+
+theorem glastrevp_resource_is_the_parse :
+    rLastRevP.resource
+      = [(ResKey.toffoli, SExpr.lit 1), (ResKey.t, SExpr.lit 7),
+         (ResKey.clifford, SExpr.lit 2), (ResKey.rot, SExpr.lit 0),
+         (ResKey.meas, SExpr.lit 0), (ResKey.ops, SExpr.lit 3),
+         (ResKey.qubits, SExpr.lit 4)] := rfl
+
+theorem glastrevp_resource_is_not_empty : rLastRevP.resource ≠ [] := by
+  rw [glastrevp_resource_is_the_parse]; simp
+
+theorem glastrevp_cost (m : Nat) (env : List (String × Nat)) :
+    Circ.cost? env [] (FormalRV.QParam.elabAt gidGadgets [] 12 env
+        (Circ.call "gidLastRevPatched" [GExpr.lit (m+1)] MapExpr.idM)) = some { t := 7, toff := 1, cliff := 2, rot := 0, meas := 0 } := rfl
+
+theorem glastrevp_specCostOK (F : Nat) (c : Ctx) :
+    specCostOK rLastRevP gidDefs F c { t := 7, toff := 1, cliff := 2, rot := 0, meas := 0 } := by
+  intro key val hmem
+  rw [glastrevp_resource_is_the_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
+  · exact toI_of_natCast_eq (m := 1) (evalF_lit_any _ _ _ 1)
+  · exact toI_of_natCast_eq (m := 7) (evalF_lit_any _ _ _ 7)
+  · exact toI_of_natCast_eq (m := 2) (evalF_lit_any _ _ _ 2)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+  · trivial   -- ⚠ `ops` is NOT a `specCostOK` key
+  · trivial   -- ⚠ `qubits` is NOT a `specCostOK` key
+
+/-- ⚠⚠ NEGATIVE CONTROL — the column can REFUSE a wrong `clifford`. -/
+theorem glastrevp_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk : k.cliff ≠ 2) :
+    ¬ specCostOK rLastRevP gidDefs F c k := by
+  intro h
+  have hmem : (ResKey.clifford, SExpr.lit 2) ∈ rLastRevP.resource := by
+    rw [glastrevp_resource_is_the_parse]; simp
+  have h2 : ((k.cliff : ℕ) : ℤ) = toI (SExpr.evalF gidDefs F c (SExpr.lit 2)) := h _ _ hmem
+  rw [← toI_of_natCast_eq (m := 2) (evalF_lit_any _ _ _ 2)] at h2
+  exact hk (by exact_mod_cast h2)
+
+
 /-! ## §6 ★★★★★★ THE PER-BIT CELLS, AS `Gate`s THAT MATCH THE PARSE
 
 ★ Each cell below is the RIGHT-nested gate the `.prog` body parses to.  The legacy
