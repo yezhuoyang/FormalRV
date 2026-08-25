@@ -18,10 +18,10 @@
 #    weight.  Do not quote a total from this file.
 
 codes:
-  B : 1 x lp39[[39,7,?]]
-  P : 1 x rotatedSurface[[9,1,3]]
+  LP39 [[39,7,?]]
+  Surface [[9,1,3]]
 
-program[q: 8, c: 150, anc: 13]:
+program[q: 8, c: 150, anc: 13] (LP39[1] B, Surface[1] P):
   alloc anc[0, 13):
     bridged[[48,1,3]] T = merge Z[B[0][6]] X[P[0][0]] with anc[0, 13):
       extract T[0][0] rounds=3 -> c[0, 150)

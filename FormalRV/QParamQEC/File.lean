@@ -491,6 +491,74 @@ any file declaring more than one family. -/
 def patchE (fs : List FamilyE) (a : AddrE) : IdxExpr :=
   .add (famPatchOffsetE fs a.family) a.block
 
+/-! ### ★★ ADDRESSING AGAINST A UNIT'S OWN REGISTERS (§0b)
+
+A unit — the program, or one gadget — addresses only the registers ITS OWN signature declares.  The
+flat patch index of `P[b][l]` is therefore `base(P) + b`, where `base` is:
+
+* for the PROGRAM, the prefix sum over its register declarations — the program is the root, so its
+  registers ARE the file's patches and the layout is theirs;
+* for a GADGET, the SYMBOLIC formal `Pbase`, supplied by the caller.  A gadget body is compiled
+  once and called from several sites, so its addresses cannot be a fixed prefix sum. -/
+
+/-- Resolve a unit's register declarations against the file's `codes:` type registry.
+
+⚠ A type the registry does not list is REFUSED — that is what makes `codes:` load-bearing rather
+than documentation.  A duplicate register name is refused too: `QecDecl.find?` takes the FIRST
+match, so a shadowed register would silently address the wrong patches. -/
+def resolveRegs (tys : List CodeType) (rs : List RegDecl) : Except String (List FamilyE) :=
+  rs.foldl
+    (fun acc r =>
+      match acc with
+      | .error e => .error e
+      | .ok fs =>
+        match tys.find? (fun t => t.tyName == r.tyName) with
+        | none =>
+            .error s!"register `{r.name}` is declared with code type `{r.tyName}`, which the `codes:` section does not list"
+        | some t =>
+            if fs.any (fun g => g.name == r.name) then
+              .error s!"register `{r.name}` is declared twice in one signature"
+            else .ok (fs ++ [⟨r.name, r.count, t.code, t.k⟩]))
+    (.ok [])
+
+/-- Register name → its patch base, for one unit. -/
+abbrev RegBases := List (String × IdxExpr)
+
+/-- The synthesised index formal carrying a register's base into a gadget.
+★ A plain readable name, like `abase` — it is part of the gadget's compiled signature. -/
+def regBaseName (r : String) : String := r ++ "base"
+
+/-- Prefix sums — the PROGRAM's layout. -/
+def progBases (fs : List FamilyE) : RegBases :=
+  (fs.foldl (fun (acc : RegBases × IdxExpr) f => (acc.1 ++ [(f.name, acc.2)], addE acc.2 f.count))
+    ([], .lit 0)).1
+
+/-- Symbolic bases — a GADGET's registers, each carried by its own formal. -/
+def gadgetBases (fs : List FamilyE) : RegBases :=
+  fs.map (fun f => (f.name, .var (regBaseName f.name)))
+
+/-- `P[b][l]` → its flat patch index, against the unit's bases. -/
+def patchAt (bs : RegBases) (a : AddrE) : IdxExpr :=
+  .add (((bs.find? (fun p => p.1 == a.family)).map Prod.snd).getD (.lit 0)) a.block
+
+/-- ⚠⚠ **THE ENFORCEMENT.**  A unit may name only the registers it DECLARES.
+
+This is the owner's rule made mechanical: before typed registers, a gadget body wrote `P[a][0]`
+naming a block declared globally in `codes:`, so it could not be handed a different one and was not
+parametric in its qubits at all.  `patchAt` would default an unknown register to base `0` — a
+plausible patch index, silently wrong — so the refusal has to happen HERE, before an address is
+ever built. -/
+def unknownReg (bs : RegBases) (what : String) (fac : List (PKind × AddrE)) : Option String :=
+  (fac.find? (fun ka => !(bs.any (fun p => p.1 == ka.2.family)))).map (fun ka =>
+    s!"{what} names register `{ka.2.family}`, which this unit does not declare — a gadget may \
+address only the registers in its own signature, and the program only its own")
+
+/-- One factor, addressed against the unit's registers. -/
+def factorAt (bs : RegBases) (ka : PKind × AddrE) : LFactor :=
+  ⟨patchAt bs ka.2, ka.2.logical, ka.1⟩
+
+def targetAt (bs : RegBases) (fac : List (PKind × AddrE)) : LTarget := fac.map (factorAt bs)
+
 /-- **ONE FACTOR, WITH ITS OWN AXIS.**
 
 ⚠⚠ `commonAxisE` (§1) IS NOT USED HERE, AND ITS DOCSTRING IS WRONG.  `LFactor` carries `kind` PER
@@ -718,11 +786,40 @@ def parseFamilyE (l : String) : Except String FamilyE :=
       | _ => .error s!"expected `count x construction[[n,k,d]]` in `{l}`"
   | _ => .error s!"expected `name : count x construction[[n,k,d]]` in `{l}`"
 
-/-- `program[q: E, c: E, anc: E]:` — the widths as `IdxExpr`s.  `Parser.parseHeader` reads the same
-line with `toNat?` and so cannot see `q: 3*n`. -/
+/-- Split a `program[…] (regs):` header into its bracketed fields and its register list.
+★ The register list is optional in the SYNTAX and required by `checkHeader`, so a file that omits
+it is refused with a message about registers rather than about brackets. -/
+def splitProgHeader (l : String) : Option (String × String) :=
+  if !(l.startsWith "program[" && l.endsWith ":") then none else
+  let t := (l.dropRight 1).trim          -- drop the trailing `:`
+  let cs := t.toList
+  -- ⚠⚠ THE HEADER'S `]` IS FOUND BY DEPTH.  `17_ppmrot.qec` writes
+  --   `program[q: 1, c: synthBits[j+1], anc: synthAnc[j+1]]:` — the fields THEMSELVES contain
+  --   brackets, so `splitOn "]"` truncates them after the first table read and `anc:` disappears
+  --   without an error.  Same hazard as `parseRegDecl`; same fix.
+  let rec close : List Char -> Nat -> Nat -> Option Nat
+    | [], _, _ => none
+    | c :: rest, d, j =>
+        if c == '[' then close rest (d + 1) (j + 1)
+        else if c == ']' then (if d == 0 then some j else close rest (d - 1) (j + 1))
+        else close rest d (j + 1)
+  match close (cs.drop 8) 0 0 with
+  | none => none
+  | some off =>
+      let fields := String.ofList ((cs.drop 8).take off)
+      let tail := (String.ofList (cs.drop (8 + off + 1))).trim
+      let regs :=
+        if tail.startsWith "(" && tail.endsWith ")" then (tail.drop 1).toString.dropRight 1
+        else ""
+      some (fields, regs)
+
+/-- `program[q: E, c: E, anc: E] (Surface[N] P):` — the widths as `IdxExpr`s.
+`Parser.parseHeader` reads the same line with `toNat?` and so cannot see `q: 3*n`. -/
+
 def parseHeaderE (l : String) : Option (IdxExpr × IdxExpr × IdxExpr) :=
-  if !(l.startsWith "program[" && l.endsWith "]:") then none else
-  let inner := (l.drop 8).toString.dropRight 2
+  match splitProgHeader l with
+  | none => none
+  | some (inner, _) =>
   let fields := splitTop ',' inner
   let get (k : String) : Option IdxExpr :=
     (fields.find? (fun f => f.startsWith (k ++ ":"))).bind
@@ -864,7 +961,12 @@ structure GadgetR where
 ★ **C8 is structural**: the table holds only gadgets already read, so a call can never name a
 gadget declared later and expansion terminates. -/
 structure ReadCtx where
+  /-- The registers THIS UNIT declares — the program's, or one gadget's.  ★ Not the file's: that is
+  the whole point of §0b. -/
   fams    : List FamilyE
+  /-- Each declared register's patch base: a prefix sum for the program, a `Pbase` formal for a
+  gadget. -/
+  bases   : RegBases
   gadgets : List GadgetR
 
 def noteTabs (ln : Nat) (es : List IdxExpr) (st : RState) : RState :=
@@ -970,7 +1072,7 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
                 let scopes := st.live ++ [ar]
                 let inner : QECProg :=
                   seqAll [ .stmt (QECStmt.magic .tState (.lit 1)),
-                           .stmt (QECStmt.mergeOp (targetE C.fams fac)),
+                           .stmt (QECStmt.mergeOp (targetAt C.bases fac)),
                            .stmt (QECStmt.extract (.lit 1)),
                            .stmt (QECStmt.decode (.lit 1)),
                            .stmt QECStmt.split ]
@@ -1059,7 +1161,15 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
     | nm :: tl@(_ :: _) =>
       let argsS := String.intercalate "(" tl
       let args0 := (splitTop ',' (argsS.dropRight 1)).filter (fun x => !x.isEmpty)
-      match args0.mapM parseIdx with
+      -- ★★ §0b.  AN ARGUMENT IS AN INDEX EXPRESSION **OR A REGISTER NAME**.  A register is passed
+      --    BY NAME and resolves to ITS BASE in the CALLER's scope — which is exactly what the
+      --    callee's synthesised `<Name>base` formal expects.  The register table is consulted
+      --    FIRST: a bare identifier that names a register in scope is that register, not a
+      --    variable that happens to share its spelling.
+      match args0.mapM (fun a =>
+              match C.bases.find? (fun p => p.1 == a.trim) with
+              | some (_, base) => some base
+              | none => parseIdx a) with
       | none => .error s!"line {ln}: bad argument list in `{l}`"
       | some args =>
         match C.gadgets.find? (fun g => g.gad.name == nm.trim) with
@@ -1242,7 +1352,7 @@ def readBlockAt : Nat → Nat → ReadCtx → RState → Lines → List QECProg 
                       if body.isEmpty then .error s!"line {ln}: `{nmS.trim}` has an empty body" else
                       readBlockAt f ind C { st' with merges := st.merges } rest'
                         (seqAll ([QECProg.stmt
-                                    (QECStmt.condMerge sel (targetE C.fams fT) (targetE C.fams fE))]
+                                    (QECStmt.condMerge sel (targetAt C.bases fT) (targetAt C.bases fE))]
                                   ++ body ++ [QECProg.stmt QECStmt.split]) :: acc)
                   | _, _, _, _, _ =>
                     .error s!"line {ln}: expected `<code>[[n,k,d]] T = when parity[c[e]] merge <F> : <F> with anc[lo,hi):`"
@@ -1280,7 +1390,7 @@ def readBlockAt : Nat → Nat → ReadCtx → RState → Lines → List QECProg 
                 | .ok (body, st', rest') =>
                   if body.isEmpty then .error s!"line {ln}: `{nmS.trim}` has an empty body" else
                   readBlockAt f ind C { st' with merges := st.merges } rest'
-                    (seqAll ([QECProg.stmt (QECStmt.mergeBatch (tgts.map (targetE C.fams)))]
+                    (seqAll ([QECProg.stmt (QECStmt.mergeBatch (tgts.map (targetAt C.bases)))]
                               ++ body ++ [QECProg.stmt QECStmt.split]) :: acc)
               | _, _, _ =>
                 .error s!"line {ln}: expected `<code>[[n,k,d]] T = mergeBatch <F> & <F> with anc[lo,hi):`"
@@ -1297,7 +1407,11 @@ def readBlockAt : Nat → Nat → ReadCtx → RState → Lines → List QECProg 
               match parseFactorsE facS, parseRangeE "anc" ancS, parseDeclaredParams tyS with
               | some fac, some ar, .ok dp =>
                 if fac.isEmpty then .error s!"line {ln}: `merge` measures nothing"
-                else if !deeper then
+                -- ⚠⚠ §0b ENFORCEMENT: a unit addresses ONLY the registers its signature declares.
+                else match unknownReg C.bases "`merge`" fac with
+                | some e => .error s!"line {ln}: {e}"
+                | none =>
+                if !deeper then
                   .error s!"line {ln}: `{nmS.trim}` has an empty body — a seam that closes immediately measures nothing"
                 else
                 let addrs := fac.map Prod.snd
@@ -1314,7 +1428,7 @@ def readBlockAt : Nat → Nat → ReadCtx → RState → Lines → List QECProg 
                 | .ok (body, st', rest') =>
                   if body.isEmpty then .error s!"line {ln}: `{nmS.trim}` has an empty body" else
                   readBlockAt f ind C { st' with merges := st.merges } rest'
-                    (seqAll ([QECProg.stmt (QECStmt.mergeOp (targetE C.fams fac))]
+                    (seqAll ([QECProg.stmt (QECStmt.mergeOp (targetAt C.bases fac))]
                               ++ body ++ [QECProg.stmt QECStmt.split]) :: acc)
               | _, _, _ =>
                 .error s!"line {ln}: expected `<code>[[n,k,d]] T = merge <factors> with anc[lo,hi):`"
@@ -1393,6 +1507,10 @@ structure FState where
   arrays  : List String := []
   pts     : List WPoint := []
   fams    : List FamilyE := []
+  /-- ★ `codes:` — the file's registry of code TYPES.  Names no register and allocates no patch. -/
+  types   : List CodeType := []
+  /-- Each gadget's declared registers, for the call-site compatibility check. -/
+  regs    : List (String × List FamilyE) := []
   gads    : List GadgetR := []
   qubits  : IdxExpr := .lit 0
   cbits   : IdxExpr := .lit 0
@@ -1429,56 +1547,82 @@ def readTop : Nat → FState → Lines → Except String FState
       let after := rest.drop body.length
       if body.isEmpty then .error s!"line {ln}: `codes:` declares nothing"
       else
-        let step : Except String (List FamilyE) :=
+        -- ★★ §0b.  `codes:` LISTS TYPES.  A line naming a register is REFUSED by
+        --    `parseCodeType`, because that named block is exactly what a gadget must not reach.
+        let step : Except String (List CodeType) :=
           body.foldl
             (fun acc (e : Nat × Nat × String) =>
               match acc with
               | .error x => .error x
-              | .ok fs =>
-                match parseFamilyE e.2.2 with
+              | .ok ts =>
+                match parseCodeType e.2.2 with
                 | .error x => .error s!"line {e.1}: {x}"
-                | .ok fam =>
-                  -- ⚠ `QecDecl.find?` takes the FIRST match, so a duplicate name would silently
-                  --   shadow — and `famPatchOffset` would then stop at the wrong family.
-                  if fs.any (fun g => g.name == fam.name) then
-                    .error s!"line {e.1}: family `{fam.name}` is declared twice"
-                  else .ok (fs ++ [fam]))
-            (.ok S.fams)
+                | .ok ty =>
+                  if ts.any (fun g => g.tyName == ty.tyName) then
+                    .error s!"line {e.1}: code type `{ty.tyName}` is listed twice"
+                  else .ok (ts ++ [ty]))
+            (.ok S.types)
         match step with
         | .error e => .error e
-        | .ok fs =>
-          let ts := (fs.flatMap (fun x => arrNamesOf x.count)).map (fun nm => (ln, nm))
-          readTop f { S with fams := fs, tabs := S.tabs ++ ts } after
+        | .ok ts => readTop f { S with types := ts } after
     else if l.startsWith "gadget " && l.endsWith ":" then
       match (((l.drop 7).toString.trim).dropRight 1).splitOn "(" with
       | [nm, ps] =>
-        let formals := (((ps.dropRight 1).splitOn ",").map String.trim).filter
-                         (fun x => !x.isEmpty)
+        -- ★★ §0b.  The signature carries INDEX formals and REGISTER declarations.  The gadget
+        --    addresses ONLY the registers named here — `unknownReg` refuses anything else — and
+        --    each register contributes a synthesised `<Name>base` formal, because the body is
+        --    compiled once and the caller supplies the offset.
+        match parseParams (ps.dropRight 1) with
+        | .error e => .error s!"line {ln}: {e}"
+        | .ok (ixs, rds) =>
+        match resolveRegs S.types rds with
+        | .error e => .error s!"line {ln}: {e}"
+        | .ok regs =>
+        let formals := ixs ++ regs.map (fun r => regBaseName r.name)
         if S.gads.any (fun g => g.gad.name == nm.trim) then
           .error s!"line {ln}: gadget `{nm.trim}` is declared twice"
         else if nextInd rest == 0 then
           .error s!"line {ln}: `gadget {nm.trim}` has an empty body"
         else
-          match readBlockAt (rest.length + 1) (nextInd rest) ⟨S.fams, S.gads⟩ {} rest [] with
+          match readBlockAt (rest.length + 1) (nextInd rest)
+                  ⟨regs, gadgetBases regs, S.gads⟩ {} rest [] with
           | .error e => .error e
           | .ok (body, st', rest') =>
             if body.isEmpty then .error s!"line {ln}: `gadget {nm.trim}` has an empty body"
             else
               readTop f { S with gads := S.gads
                             ++ [⟨⟨nm.trim, formals, seqAll body⟩,
-                                 st'.obs, st'.cExt, st'.aExt, st'.tabs⟩] } rest'
+                                 st'.obs, st'.cExt, st'.aExt, st'.tabs⟩],
+                                 regs := S.regs ++ [(nm.trim, regs)] } rest'
       | _ => .error s!"line {ln}: expected `gadget name(formals):`"
     else if l.startsWith "program[" then
       if S.hasProg then .error s!"line {ln}: a second `program[…]:` header" else
-      match parseHeaderE l with
-      | none => .error s!"line {ln}: expected `program[q: E, c: E, anc: E]:`"
-      | some (q, c, a) =>
+      match parseHeaderE l, splitProgHeader l with
+      | none, _ => .error s!"line {ln}: expected `program[q: E, c: E, anc: E] (Type[N] Name, …):`"
+      | _, none => .error s!"line {ln}: expected `program[q: E, c: E, anc: E] (Type[N] Name, …):`"
+      | some (q, c, a), some (_, regsS) =>
+        -- ★★ §0b.  THE PROGRAM IS THE ROOT: its registers ARE the file's patches, laid out by
+        --    prefix sum.  `codes:` supplied the types; this line supplies the blocks.
+        match parseParams regsS with
+        | .error e => .error s!"line {ln}: {e}"
+        | .ok (stray, rds) =>
+        if !stray.isEmpty then
+          .error s!"line {ln}: `program` takes REGISTER declarations only, but got `{stray.headD ""}` — a program has no index parameters, it is the root"
+        else
+        match resolveRegs S.types rds with
+        | .error e => .error s!"line {ln}: {e}"
+        | .ok regs =>
+        if regs.isEmpty then
+          .error s!"line {ln}: `program` declares no registers — after `codes:` was reduced to a type registry, the program is what brings blocks into existence"
+        else
         if nextInd rest == 0 then .error s!"line {ln}: `program` has an empty body" else
-        match readBlockAt (rest.length + 1) (nextInd rest) ⟨S.fams, S.gads⟩ {} rest [] with
+        match readBlockAt (rest.length + 1) (nextInd rest)
+                ⟨regs, progBases regs, S.gads⟩ {} rest [] with
         | .error e => .error e
         | .ok (body, st', rest') =>
           if body.isEmpty then .error s!"line {ln}: `program` has an empty body" else
           readTop f { S with hasProg := true, qubits := q, cbits := c, anc := a,
+                             fams := regs,
                              prog := seqAll body,
                              obs := S.obs ++ st'.obs,
                              cExt := S.cExt ++ st'.cExt,

@@ -2,7 +2,7 @@ params  n
 witness n=3
 
 codes:
-  Q : 1 x rotatedSurface[[9,1,3]]
+  Surface [[9,1,3]]
 
 gadget gidFinalCxCascade(n, abase):
   for 0 <= i < n:

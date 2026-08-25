@@ -533,9 +533,46 @@ def familyCode (f : BlockFamily) : String :=
     "rotatedSurface[[" ++ toString n ++ ",1," ++ toString d ++ "]]"
   else "?unregistered[[" ++ toString n ++ "," ++ toString f.k ++ ",?]]"
 
-/-- `P : 2 x rotatedSurface[[9,1,3]]` — ⚠ the split is on `" x "`, so the count stays a numeral. -/
+/-- `P : 2 x rotatedSurface[[9,1,3]]` — ⚠ the split is on `" x "`, so the count stays a numeral.
+★ LEGACY: kept for the pins that still exercise the pre-typed-register grammar. -/
 def familyLine (f : BlockFamily) : String :=
   f.name ++ " : " ++ toString f.count ++ " x " ++ familyCode f
+
+/-! ## §8b. ★★ TYPED REGISTERS (`File.lean` §0b) — `codes:` LISTS TYPES, THE PROGRAM DECLARES BLOCKS.
+
+`BlockFamily` is (name, count, code, k), which is exactly a REGISTER.  So the split is purely in
+the printing: the code half goes to `codes:` once per distinct type, and the name-and-count half
+goes to the declaring unit's signature. -/
+
+/-- The register-grammar spelling of a code — `Surface[[9,1,3]]` rather than
+`rotatedSurface[[9,1,3]]`.  ⚠ Both are the SAME entry in the one registry (`Parser.codeOfName`), so
+this is a spelling and not a second code. -/
+def typeCode (f : BlockFamily) : String :=
+  let c := familyCode f
+  if c.startsWith "rotatedSurface" then "Surface" ++ (c.drop 14).toString
+  else if c.startsWith "lp39" then "LP39" ++ (c.drop 4).toString
+  else if c.startsWith "steane" then "Steane" ++ (c.drop 6).toString
+  else c
+
+/-- The type NAME alone — `Surface`. -/
+def typeName (f : BlockFamily) : String := ((typeCode f).splitOn "[[").headD (typeCode f)
+
+/-- `codes:` — one line per DISTINCT type, in first-use order, naming nothing. -/
+def codeTypeLines (D : QecDecl) : List String :=
+  (D.families.foldl
+    (fun (acc : List String) f =>
+      let l := "  " ++ typeName f ++ " " ++ ("[[" ++ ((typeCode f).splitOn "[[").getLastD "")
+      if acc.contains l then acc else acc ++ [l])
+    [])
+
+/-- `Surface[2*n] P` — one register, as its owning unit declares it. -/
+def regDeclOf (f : BlockFamily) : String :=
+  typeName f ++ "[" ++ toString f.count ++ "] " ++ f.name
+
+/-- `(Surface[2*n] P, LP39[1] B)` — a unit's register list, or `""` when it declares none. -/
+def regListOf (fs : List BlockFamily) : String :=
+  if fs.isEmpty then "" else
+    " (" ++ String.intercalate ", " (fs.map regDeclOf) ++ ")"
 
 /-- `witness n=2, r=3` — ★ ONE LINE PER DECLARED POINT, and the points are the whole reason the
 arithmetic checks under a loop mean anything: `IdxExpr.sub` is monus, so `IdxExpr` is not a ring and
@@ -578,14 +615,14 @@ def renderFile (f : QecFile) : String :=
   let hdr := if hdr.isEmpty then [] else hdr ++ [""]
   let codes :=
     if f.decl.families.isEmpty then []
-    else ("codes:" :: f.decl.families.map (fun fam => "  " ++ familyLine fam)) ++ [""]
+    else ("codes:" :: codeTypeLines f.decl) ++ [""]
   -- ★★★ GADGET BLOCKS COME FIRST, because a call may only name a gadget declared EARLIER — the
   --   reader's C8, and the same order `resolveEnv` relies on to terminate without a fuel.
   let gads := f.gadgets.flatMap (fun g => gadgetBlock f.decl g.name g.formals g.body ++ [""])
   let body := emit 2 (itemsOf f.decl f.prog)
   let prog :=
     ("program[q: " ++ f.qubits.pretty ++ ", c: " ++ f.cbits.pretty
-       ++ ", anc: " ++ f.anc.pretty ++ "]:") :: body
+       ++ ", anc: " ++ f.anc.pretty ++ "]" ++ regListOf f.decl.families ++ ":") :: body
   let res := if f.claims.isEmpty then [] else ["", resourceLine f.claims]
   String.intercalate "\n" (hdr ++ codes ++ gads ++ prog ++ res) ++ "\n"
 
@@ -604,7 +641,7 @@ def renderLibrary (f : QecFile) (gs : List (String × List String × QECProg)) :
   let hdr := if hdr.isEmpty then [] else hdr ++ [""]
   let codes :=
     if f.decl.families.isEmpty then []
-    else ("codes:" :: f.decl.families.map (fun fam => "  " ++ familyLine fam)) ++ [""]
+    else ("codes:" :: codeTypeLines f.decl) ++ [""]
   let blocks := gs.flatMap (fun g => gadgetBlock f.decl g.1 g.2.1 g.2.2 ++ [""])
   let res := if f.claims.isEmpty then [] else [resourceLine f.claims]
   String.intercalate "\n" (hdr ++ codes ++ blocks ++ res) ++ "\n"

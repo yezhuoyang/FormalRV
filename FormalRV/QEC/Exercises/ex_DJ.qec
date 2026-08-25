@@ -2,7 +2,7 @@ params  n, a, rec
 witness n=4, a=5, rec=1
 
 codes:
-  Q : 5 x rotatedSurface[[9,1,3]]
+  Surface [[9,1,3]]
 
 gadget djOracle(n, a, abase):
   for 0 <= i < n:
@@ -35,7 +35,7 @@ gadget djOracle(n, a, abase):
       extract rounds=3
       decode rounds=3
 
-program[q: rec + n, c: rec + n + n, anc: n*18 + (1 + (5 + (1 + (5 + (1 + (5 + (n*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + n*18)))))))]:
+program[q: rec + n, c: rec + n + n, anc: n*18 + (1 + (5 + (1 + (5 + (1 + (5 + (n*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + n*18)))))))] (Surface[5] Q):
   for 0 <= i < n:
     alloc anc[i*18,i*18 + 1)
     alloc anc[i*18 + 1,i*18 + 1 + 5):
