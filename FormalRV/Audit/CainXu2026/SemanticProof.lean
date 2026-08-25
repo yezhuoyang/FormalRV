@@ -3513,4 +3513,75 @@ theorem relocAdder_lower (dim n accBase addBase F : Nat) (env venv : List (Strin
     (relocMajChain_lower dim n accBase addBase F env venv)
     (relocUmaChainRev_lower dim n accBase addBase F env venv)
 
+/-! ### §12d ★★★★★★ THE ACTION BRIDGE — the parse's `Gate` and the legacy `Gate` are the SAME MAP
+
+⚠⚠ THEY ARE **NOT** THE SAME TERM, and this is the whole reason §12b⁷ exists.  The parse gives
+`Gate.seq (ascGate majGt n) (ascGate umaGt n)`; the legacy is
+`relabelGate σ (cuccaro_n_bit_adder_full n accBase)`, whose MAJ half is RIGHT-nested.  As `Gate`s
+they differ (checked below).  As `BasisFn → BasisFn` they agree, because `applyNat (seq a b) f` is
+`applyNat b (applyNat a f)` and composition is associative.
+
+⚠ THE CELL FAMILIES NEED A SHAPE STEP FIRST.  `relocMajGt` puts its `if` OUTSIDE `cuccaro_MAJ`
+(choosing between two whole gates, which is how the `.prog` reads); §12a's cell lemma puts it INSIDE
+the first argument (which is how `relocate` produces it).  Those are equal but not syntactically —
+at `k = 0` one says `accBase` where the other says `accBase + 0`. -/
+
+/-- ★ `relocMajGt`, with the `if` pushed INSIDE — §12a's shape. -/
+theorem relocMajGt_eq (n accBase addBase k : Nat) :
+    relocMajGt n accBase addBase k
+      = FormalRV.BQAlgo.cuccaro_MAJ (if k = 0 then addBase + n else addBase + (k - 1))
+          (accBase + k) (addBase + k) := by
+  unfold relocMajGt
+  by_cases h : k = 0
+  · subst h; simp
+  · rw [if_neg h, if_neg h, show addBase + k - 1 = addBase + (k - 1) from by omega]
+
+/-- ★ the same for `relocUmaGt`, at the REVERSED index `n-1-k`. -/
+theorem relocUmaGt_eq (n accBase addBase k : Nat) :
+    relocUmaGt n accBase addBase k
+      = FormalRV.BQAlgo.cuccaro_UMA
+          (if n - 1 - k = 0 then addBase + n else addBase + (n - 1 - k - 1))
+          (accBase + (n - 1 - k)) (addBase + (n - 1 - k)) := by
+  unfold relocUmaGt
+  by_cases h : n - 1 - k = 0
+  · rw [if_pos h, if_pos h, h]; simp
+  · rw [if_neg h, if_neg h,
+        show addBase + n - 2 - k = addBase + (n - 1 - k - 1) from by omega,
+        show accBase + n - 1 - k = accBase + (n - 1 - k) from by omega,
+        show addBase + n - 1 - k = addBase + (n - 1 - k) from by omega]
+
+/-- ★★★★★★ **THE BRIDGE.**  Everything in it is assembly of pieces already proved:
+§12a the cell tidy, §12b the two chain folds, §12b⁷ the nesting bridge, and `relabelGate`
+distributing over `seq` (definitional). -/
+theorem relocAdder_applyNat (accBase addBase n : Nat) (hv : accBase + n ≤ addBase)
+    (f : Nat → Bool) :
+    FormalRV.BQAlgo.Gate.applyNat
+        (FormalRV.Framework.Gate.seq (ascGate (relocMajGt n accBase addBase) n)
+          (ascGate (relocUmaGt n accBase addBase) n)) f
+      = FormalRV.BQAlgo.Gate.applyNat
+          (FormalRV.BQAlgo.relocatedAdderCircuit accBase addBase n) f := by
+  have hmaj : FormalRV.BQAlgo.relabelGate (FormalRV.BQAlgo.relocate accBase addBase n)
+      (FormalRV.BQAlgo.cuccaro_maj_chain n accBase)
+      = headGate (relocMajGt n accBase addBase) n := by
+    refine relabel_majChain_eq_headGate _ n accBase _ (fun k hk => ?_)
+    rw [relocMajGt_eq]
+    exact (relocMajCell_eq accBase addBase n k hk hv).symm
+  have huma : FormalRV.BQAlgo.relabelGate (FormalRV.BQAlgo.relocate accBase addBase n)
+      (FormalRV.BQAlgo.cuccaro_uma_chain_reverse n accBase)
+      = ascGate (relocUmaGt n accBase addBase) n := by
+    refine relabel_umaChainRev_eq_ascGate _ n accBase _ (fun k hk => ?_)
+    rw [relocUmaGt_eq]
+    exact (relocUmaCell_eq accBase addBase n (n - 1 - k) (by omega) hv).symm
+  show FormalRV.BQAlgo.Gate.applyNat (ascGate (relocUmaGt n accBase addBase) n)
+        (FormalRV.BQAlgo.Gate.applyNat (ascGate (relocMajGt n accBase addBase) n) f) = _
+  rw [← huma, applyNat_ascGate_eq_headGate (relocMajGt n accBase addBase) n f, ← hmaj]
+  rfl
+
+/-- ⚠⚠ ANTI-VACUITY for §12d: the two `Gate`s really ARE different terms, so the bridge is not a
+restatement of `rfl`.  At `n = 2, accBase = 0, addBase = 4` — the smallest width where the MAJ
+chain has two cells and its nesting can differ — they are checked unequal. -/
+theorem relocAdder_gate_ne_legacy_as_terms :
+    FormalRV.Framework.Gate.seq (ascGate (relocMajGt 2 0 4) 2) (ascGate (relocUmaGt 2 0 4) 2)
+      ≠ FormalRV.BQAlgo.relocatedAdderCircuit 0 4 2 := by decide
+
 end FormalRV.Audit.CainXu2026.SemanticProof
