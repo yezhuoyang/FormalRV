@@ -549,6 +549,89 @@ theorem gidFinalCx_row_is_satisfiable (F : Nat) (c : Ctx)
       (gateCom 8 (gidney_final_cx_cascade 2)) :=
   gidFinalCx_meets_its_spec F c 8 2 hnc (by omega) _ (gidFinalCx_lower 8 2)
 
+/-! ## §5b ★★★★★★ **THE RESOURCE COLUMN** — the corpus's FIRST, and the template for the rest
+
+⚠⚠ **EVERY PROVED ROW IN `FormalRV/Arithmetic/` UNTIL NOW DISCHARGED `specTriple` ONLY.**  That is
+the STATE half.  The `resource` block sitting three lines below the `ensures` in every one of the
+115 `.prog` gadgets was an unproved CLAIM, and `specSat` — the definition that conjoins state and
+cost — has zero theorem uses repo-wide.  This section closes the cost half for one row.
+
+★ WHY THIS IS CHEAP, AND WHY IT GENERALISES.  `Circ.cost?` walks the elaborated `Circ` directly:
+no `toBaseCom`, no `Gate`, no basis action, no transplant.  The resource column is therefore
+INDEPENDENT of the state column and reachable for every gadget in the corpus, including the ones
+whose state column is still open.
+
+⚠ AND WHAT IT DOES **NOT** COVER.  `specCostOK` matches five keys — `toffoli`, `t`, `clifford`,
+`rot`, `meas`.  `ops` and `qubits` fall to `True` (see the two `trivial`s below).  They are
+DECORATION in every row of this corpus, not claims.  "The resource column is discharged" means
+five keys, and the arms are written out one per line so that is visible rather than buried. -/
+
+/-- §5b.1 the parsed block, pinned.  ⚠ ANTI-DRIFT: edit the `.prog` and this `rfl` breaks. -/
+theorem gidFinalCx_resource_is_the_parse :
+    gidFinalCxReq.resource
+      = [(ResKey.toffoli, SExpr.lit 0), (ResKey.t, SExpr.lit 0),
+         (ResKey.clifford, SExpr.var "n"), (ResKey.rot, SExpr.lit 0),
+         (ResKey.meas, SExpr.lit 0), (ResKey.ops, SExpr.var "n"),
+         (ResKey.qubits, SExpr.mul (SExpr.lit 2) (SExpr.var "n"))] := rfl
+
+/-- §5b.2 ⚠⚠ THE ANTI-VACUITY PIN.  `specCostOK` is `∀ (k,v) ∈ b.resource, …`, so an EMPTY
+    `resource` list holds of EVERY cost — including a wrong one.  Without this the column below
+    would be green and dead. -/
+theorem gidFinalCx_resource_is_not_empty : gidFinalCxReq.resource ≠ [] := by
+  rw [gidFinalCx_resource_is_the_parse]; simp
+
+/-- §5b.3 ★★★★★ **THE PRICED PARSE.**  One `cost_unrollAsc_const` at the CX cell — no induction
+    here; the loop walk is `Core.Ledger.unrollAsc`, derived once. -/
+theorem gidFinalCx_cost (N F : Nat) (env : List (String × Nat)) :
+    Circ.cost? env [] (FormalRV.QParam.elabAt gidGadgets [] (F+8) env
+        (Circ.call "gidFinalCxCascade" [GExpr.lit N] MapExpr.idM))
+      = some { t := 0, toff := 0, cliff := N, rot := 0, meas := 0 } := by
+  show (FormalRV.QParam.unrollAsc
+          (fun k => FormalRV.QParam.elabAt gidGadgets [] (F+6) (("i", 0+k) :: env)
+            fcBody) N).costN? 0 env [] = _
+  rw [FormalRV.QParamSpec.Grover.cost_unrollAsc_const env [] 0 { cliff := 1 } (fun _ => rfl) N]
+  simp
+
+/-- §5b.4 ★★★★★★ **THE COLUMN.**  The parsed `resource` block, met by the priced parse. -/
+theorem gidFinalCx_specCostOK (F : Nat) (c : Ctx) (N : Nat)
+    (hn : c.lookupVar "n" = ((N : ℕ) : ℂ)) :
+    specCostOK gidFinalCxReq gidDefs F c { t := 0, toff := 0, cliff := N, rot := 0, meas := 0 } := by
+  intro key val hmem
+  rw [gidFinalCx_resource_is_the_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+  · exact toI_of_natCast_eq (m := N) (by rw [evalF_var_any]; exact hn)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+  · trivial   -- ⚠ `ops`    is NOT a `specCostOK` key — it dispatches to `True`.
+  · trivial   -- ⚠ `qubits` is NOT a `specCostOK` key — it dispatches to `True`.
+
+/-- §5b.5 ⚠⚠ **THE NEGATIVE CONTROL — the column can REFUSE.**
+    Everything above shows the parsed block is SATISFIED by the priced cost; none of it shows the
+    block is capable of REJECTING one.  With an empty `resource` list it would not have been.
+    Stated at an ARBITRARY `Cost` whose `cliff` differs, so it is about the COLUMN and not about
+    one unlucky number. -/
+theorem gidFinalCx_resource_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (N : Nat)
+    (hn : c.lookupVar "n" = ((N : ℕ) : ℂ)) (k : Cost) (hk : k.cliff ≠ N) :
+    ¬ specCostOK gidFinalCxReq gidDefs F c k := by
+  intro h
+  have hmem : (ResKey.clifford, SExpr.var "n") ∈ gidFinalCxReq.resource := by
+    rw [gidFinalCx_resource_is_the_parse]; simp
+  -- ⚠ the type ascription is what REDUCES `specCostOK`'s `match` on the literal `ResKey.clifford`;
+  -- without it the hypothesis stays a stuck `match` and no cast lemma applies.
+  have h2 : ((k.cliff : ℕ) : ℤ) = toI (SExpr.evalF gidDefs F c (SExpr.var "n")) := h _ _ hmem
+  rw [evalF_var_any, hn, ← toI_of_natCast_eq (m := N) rfl] at h2
+  exact hk (by exact_mod_cast h2)
+
+/-- §5b.6 ⚠ AND THE CONTROL IS INHABITED: at `N = 2` the cost `{cliff := 5}` really is refused,
+    so §5b.5 is not a statement about an empty family. -/
+theorem gidFinalCx_refutes_five_at_two (F : Nat) (c : Ctx)
+    (hn : c.lookupVar "n" = ((2 : ℕ) : ℂ)) :
+    ¬ specCostOK gidFinalCxReq gidDefs F c { cliff := 5 } :=
+  gidFinalCx_resource_refutes_a_wrong_clifford F c 2 hn { cliff := 5 } (by decide)
+
 
 /-! ## §6 ★★★★★★ THE PER-BIT CELLS, AS `Gate`s THAT MATCH THE PARSE
 
