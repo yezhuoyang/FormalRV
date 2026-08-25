@@ -3908,7 +3908,12 @@ theorem ma_vRevSeg_value (j x : Nat) :
     ∀ (m F : Nat) (c : Ctx) (Me Je Xe : SExpr), m ≤ j →
       (∀ f, SExpr.evalF maDefs f c Me = (m : ℂ)) →
       (∀ f, SExpr.evalF maDefs f c Je = (j : ℂ)) →
-      (∀ f, SExpr.evalF maDefs f c Xe = (x : ℂ)) →
+      -- ⚠⚠ ONE FUEL, NOT `∀ f`, AND THE DIFFERENCE IS THE WHOLE LEMMA'S REACHABILITY.
+      --   `SExpr.evalF`'s zero-fuel arm is `| 0, _, .app _ _ => 0` (QParamExpr.lean:443), so a
+      --   `∀ f` hypothesis on `Xe` FORCES `x = 0` the moment `Xe` is an application — and the row
+      --   this lemma exists for puts `vMLast[n-1, x]` in exactly that slot.  Stated with `∀ f`
+      --   the lemma is UNSATISFIABLE at its own use site: green, clean, and unusable.
+      SExpr.evalF maDefs (F + 2*m + 8) c Xe = (x : ℂ) →
       SExpr.evalF maDefs (F + 2*m + 9) c (SExpr.app "vRevSeg" [Me, Je, Xe])
         = ((vRevSegNat m j x : Nat) : ℂ) := by
   intro m
@@ -3916,7 +3921,8 @@ theorem ma_vRevSeg_value (j x : Nat) :
   | zero =>
       intro F c Me Je Xe _ hM hJ hX
       have hf : F + 2*0 + 9 = (F+8) + 1 := by omega
-      rw [hf, ma_vRevSeg_unfold (F+8) c Me Je Xe, hM (F+8), hJ (F+8), hX (F+8)]
+      rw [hf, ma_vRevSeg_unfold (F+8) c Me Je Xe, hM (F+8), hJ (F+8),
+          show SExpr.evalF maDefs (F+8) c Xe = ((x : Nat) : ℂ) by simpa using hX]
       set c' : Ctx := { c with vars := [("m", ((0:Nat):ℂ)), ("j", ((j:Nat):ℂ)),
                                         ("x", ((x:Nat):ℂ))] ++ c.vars } with hc'
       refine valN_iteCmp_eq maDefs (F+8) c' _ _ _ _ 0 0 (vRevSegNat 0 j x)
@@ -3927,7 +3933,8 @@ theorem ma_vRevSeg_value (j x : Nat) :
       intro F c Me Je Xe hmj hM hJ hX
       have hf : F + 2*(M+1) + 9 = (F + 2*M + 10) + 1 := by omega
       rw [hf, ma_vRevSeg_unfold (F + 2*M + 10) c Me Je Xe,
-          hM (F + 2*M + 10), hJ (F + 2*M + 10), hX (F + 2*M + 10)]
+          hM (F + 2*M + 10), hJ (F + 2*M + 10),
+          show SExpr.evalF maDefs (F + 2*M + 10) c Xe = ((x : Nat) : ℂ) by simpa using hX]
       set c' : Ctx := { c with vars := [("m", (((M+1):Nat):ℂ)), ("j", ((j:Nat):ℂ)),
                                         ("x", ((x:Nat):ℂ))] ++ c.vars } with hc'
       refine valN_iteCmp_eq maDefs (F + 2*M + 10) c' _ _ _ _ (M+1) 0 (vRevSegNat (M+1) j x)
@@ -3949,7 +3956,7 @@ theorem ma_vRevSeg_value (j x : Nat) :
         refine ih F c' (SExpr.sub (.var "m") (.lit 1)) (.var "j") (.var "x") (by omega)
           (fun f => ?_)
           (fun f => valN_var maDefs f c' "j" j rfl)
-          (fun f => valN_var maDefs f c' "x" x rfl)
+          (valN_var maDefs _ c' "x" x rfl)
         have := valN_sub maDefs f c' (.var "m") (.lit 1) (M+1) 1
           (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _)
         simpa using this
@@ -3962,15 +3969,22 @@ theorem ma_vRevSeg_value (j x : Nat) :
       · have : F + 2*M + 2 + 7 = F + 2*M + 9 := by omega
         rw [this]; exact hrec
 
-/-- ⚠⚠ ANTI-VACUITY — the chain is reachable over the corpus's own `maDefs` at `m = j = 2`, i.e.
-    two real levels of the `vMInt` nesting, with indices `2` then `1` (the tightest the
-    `1 ≤ I` side condition allows). -/
+/-- ⚠⚠ ANTI-VACUITY — reachable over the corpus's own `maDefs` at `m = j = 2`: two real levels of
+the `vMInt` nesting, indices `2` then `1` (the tightest `1 ≤ I` allows), AT A VALUE THAT MOVES.
+
+⚠⚠ **THE FIRST VERSION OF THIS WITNESS WAS ITSELF VACUOUS, TWICE OVER.**  It used `x = 7`, and
+`vRevSegNat 2 2 7 = 7` — the IDENTITY, so the lemma would have stayed green if `vRevSeg` were
+`fun _ _ x => x`.  `x = 292 ↦ 1732` is a genuine three-stage move; 3072 of the first 4096 inputs
+move, so hitting a fixed point was luck, not scarcity. -/
 theorem ma_vRevSeg_value_is_satisfiable (F : Nat) (c : Ctx) :
     SExpr.evalF maDefs (F + 2*2 + 9) c
-        (SExpr.app "vRevSeg" [.lit 2, .lit 2, .lit 7])
-      = ((vRevSegNat 2 2 7 : Nat) : ℂ) :=
-  ma_vRevSeg_value 2 7 2 F c _ _ _ (by omega)
-    (fun _ => valN_lit _ _ _ _) (fun _ => valN_lit _ _ _ _) (fun _ => valN_lit _ _ _ _)
+        (SExpr.app "vRevSeg" [.lit 2, .lit 2, .lit 292])
+      = ((vRevSegNat 2 2 292 : Nat) : ℂ) :=
+  ma_vRevSeg_value 2 292 2 F c _ _ _ (by omega)
+    (fun _ => valN_lit _ _ _ _) (fun _ => valN_lit _ _ _ _) (valN_lit _ _ _ _)
+
+/-- ★ and the witness really is non-degenerate — the value MOVES. -/
+theorem ma_vRevSeg_witness_is_not_the_identity : vRevSegNat 2 2 292 ≠ 292 := by decide
 
 /-! ### the LOOP ⟷ DEFINE bridge
 
