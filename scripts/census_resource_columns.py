@@ -6,11 +6,17 @@ theorems did we write"; it cannot answer "how many CLAIMS are outstanding".  Thi
 `.prog`/`.qppm` under `FormalRV/`, finds each `spec <name>:` block that carries a `resource` key,
 and reports whether any Lean file proves a `specCostOK` for it.
 
-⚠⚠ THE MATCH IS BY GADGET NAME, WHICH IS A HEURISTIC.  A row is called DISCHARGED when some Lean
-file mentions BOTH a `_specCostOK` theorem and a `qparmspec_def … for "<name>"`.  That can only
-OVER-count (a `specCostOK` about a different row in the same file), so treat the OPEN list as the
-trustworthy half — it is the work list.  Never quote the discharged number as a proof count; that
-is what `#print axioms` is for.
+⚠⚠ THE MATCH IS BY (FILE, GADGET NAME), AND IT IS STILL A HEURISTIC.  A row is called DISCHARGED
+when some Lean file mentions BOTH a `_specCostOK` theorem and a `qparmspec_def … from "<file>" for
+"<name>"`.  That can only OVER-count (the column in that file may be about a different row), so
+treat the OPEN list as the trustworthy half — it is the work list.  Never quote the discharged
+number as a proof count; that is what `#print axioms` is for.
+
+⚠⚠⚠ THE FIRST REVISION KEYED ON THE NAME ALONE AND WAS WRONG BY 58 ROWS.  `program` is a spec name
+that 30+ corpus files share, so the moment one lane bound `for "program"` every `program` row in
+the tree was credited.  The OPEN count fell from 506 to 448 for THREE actual rows — a check whose
+number moves for the wrong reason is worse than no check.  Fixed; the honest figures at the time of
+writing are 643 blocks, 68 discharged, 575 open (179 `.prog` + 396 `.qppm`).
 """
 import os, re, sys, json, collections
 
@@ -67,10 +73,16 @@ def main():
                 src = open(p, encoding="utf-8").read()
             except Exception:
                 continue
-            names = set(re.findall(r'qparmspec_def\s+\w+\s+from\s+"[^"]+"\s*\n?\s*for\s+"([^"]+)"', src))
-            bound_any |= names
+            # ⚠⚠ MATCH ON (FILE, NAME), NOT ON NAME.  The first revision keyed on the gadget name
+            #   alone; the moment one lane bound `for "program"` — a name 30+ corpus files share —
+            #   every `program` row in the repo was credited as discharged, and the OPEN count fell
+            #   by 58 for three actual rows.  A census that over-counts on a shared name is exactly
+            #   the "green and dead" signal this file exists to avoid.
+            pairs = set((p, n) for p, n in re.findall(
+                r'qparmspec_def\s+\w+\s+from\s+"([^"]+)"\s*\n?\s*for\s+"([^"]+)"', src))
+            bound_any |= pairs
             if re.search(r"theorem\s+\w*_specCostOK", src):
-                bound_with_column |= names
+                bound_with_column |= pairs
 
     total = 0
     with_res = 0
@@ -83,7 +95,7 @@ def main():
             if not has_res:
                 continue
             with_res += 1
-            if name in bound_with_column:
+            if (rel, name) in bound_with_column:
                 done_rows[rel].append(name)
             else:
                 open_rows[rel].append(name)
