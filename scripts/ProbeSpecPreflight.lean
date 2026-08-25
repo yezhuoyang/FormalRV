@@ -379,7 +379,10 @@ def roleOf (nm : String) : Role :=
     offsets the prior happened to give the same role. -/
 def pool (r : Role) (k : Nat) : List Nat :=
   match r with
-  | .offs  => (List.range 8).map (fun i => ((k + i) % 8) * zoneW)
+  -- ⚠ 24 ZONES, NOT 8.  `cainxu2026` lays out NINE base parameters, and a modulus of 8 wrapped the
+  --   ninth back onto the first — two registers at the same address, and the layout predicate
+  --   refused every point for a reason that was the harness's, not the artifact's.
+  | .offs  => (List.range 24).map (fun i => ((k + i) % 24) * zoneW)
   | .strd  => [1, 2, 3]
   -- ⚠ BOUNDED BY 6.  Several sizes are EXPONENTS (`2^n`, `2^d`, `2^kL`); a pool reaching 33 would
   --   ask `cost?` to fold a loop of 8·10⁹ cells and the harness would simply never return.
@@ -489,14 +492,20 @@ def showPoint (p : Point) : String :=
     ++ (p.binders.map (fun q => s!"∀{q.1}={q.2}")))
 
 /-- The array witnesses.  ⚠ DELIBERATELY NOT EQUAL to each other: two tables that agree cannot
-    reveal a `resource` line that reads the wrong one. -/
-def arrFn (k : Nat) : Nat → Nat := fun j => (7 * j + 3 + 5 * k) % 8
+    reveal a `resource` line that reads the wrong one.
 
-def mkAenv (names : List String) : ArrEnv :=
-  names.zipIdx.map (fun p => (p.1, arrFn p.2))
+    ★ `--zerotables` is a CONTROL, not a default.  Several columns are welded against `fun _ => 0`,
+    and a `resource` line can be right at the all-zero table and wrong at a real one — so when a
+    gap appears, re-running with `--zerotables` says whether the gap is about the TABLE or about
+    the CIRCUIT. -/
+def arrFn (zero : Bool) (k : Nat) : Nat → Nat :=
+  if zero then (fun _ => 0) else (fun j => (7 * j + 3 + 5 * k) % 8)
 
-def mkArrs (names : List String) : List (String × (Nat → Rat)) :=
-  names.zipIdx.map (fun p => (p.1, fun j => ((arrFn p.2 j : Nat) : Rat)))
+def mkAenv (zero : Bool) (names : List String) : ArrEnv :=
+  names.zipIdx.map (fun p => (p.1, arrFn zero p.2))
+
+def mkArrs (zero : Bool) (names : List String) : List (String × (Nat → Rat)) :=
+  names.zipIdx.map (fun p => (p.1, fun j => ((arrFn zero p.2 j : Nat) : Rat)))
 
 /-- Build the ℚ context for a point: the unit's own parameters, `dim`, and the block's binders. -/
 def ctxOfPoint (arrs : List (String × (Nat → Rat))) (dim : Nat) (p : Point) : QCtx :=
@@ -505,15 +514,122 @@ def ctxOfPoint (arrs : List (String × (Nat → Rat))) (dim : Nat) (p : Point) :
               ++ [("dim", ((dim : Nat) : Rat))]
   , arrs := arrs }
 
+/-! ### The rejecting conjunct, in the corpus's own notation
+
+⚠ "conjunct #5 refused 5480 points" sends the reader counting `∧`s down a twenty-line `requires`.
+The conjunct itself says which equation is unsatisfiable, and derived `Repr` prints
+`SProp'.cmp (CmpOp.lt) (SExpr.lit 2) (SExpr.var "pieceLen")` for `2 < pieceLen` — technically the
+parse, practically unreadable.  ★ This renders the PARSED node, so it cannot drift from what was
+actually evaluated; it is a printer, not a second reading. -/
+
+def ppCmp : CmpOp → String
+  | .eq => "=" | .ne => "≠" | .lt => "<" | .le => "≤" | .gt => ">" | .ge => "≥"
+
+partial def ppS : SExpr → String
+  | .var s => s
+  | .lit n => toString n
+  | .neg a => s!"-{ppS a}"
+  | .add a b => s!"({ppS a} + {ppS b})"
+  | .sub a b => s!"({ppS a} - {ppS b})"
+  | .mul a b => s!"({ppS a}*{ppS b})"
+  | .div a b => s!"({ppS a}/{ppS b})"
+  | .fdiv a b => s!"({ppS a}//{ppS b})"
+  | .mod a b => s!"({ppS a}%{ppS b})"
+  | .pow a b => s!"{ppS a}^{ppS b}"
+  | .shr a b => s!"({ppS a} >> {ppS b})"
+  | .max a b => s!"max({ppS a}, {ppS b})"
+  | .min a b => s!"min({ppS a}, {ppS b})"
+  | .xor a b => s!"({ppS a} ⊕ {ppS b})"
+  | .sum v bd bo => s!"Σ {v} < {ppS bd} . {ppS bo}"
+  | .prod v bd bo => s!"Π {v} < {ppS bd} . {ppS bo}"
+  | .sqrt a => s!"sqrt({ppS a})"   | .log2 a => s!"log2({ppS a})"
+  | .exp a => s!"exp({ppS a})"     | .sin a => s!"sin({ppS a})"
+  | .cos a => s!"cos({ppS a})"     | .pi => "pi"   | .iota => "ι"
+  | .isqrt a => s!"isqrt({ppS a})" | .ilog2 a => s!"ilog2({ppS a})"
+  | .floorE a => s!"floor({ppS a})"
+  | .omega k n => s!"ω({ppS k}, {ppS n})"
+  | .idx nm i => s!"{nm}[{ppS i}]"
+  | .amp nm i => s!"{nm}({ppS i})"
+  | .app f as => s!"{f}({String.intercalate ", " (as.map ppS)})"
+  | .appFun f as x => s!"{f}({String.intercalate ", " (as.map ppS)})({ppS x})"
+  | .bandRead sp lo hi st =>
+      s!"{if sp == Space.q then "q" else "c"}[{ppS lo}, {ppS hi} : {ppS st})"
+  | .iteCmp op l r a b => s!"(if {ppS l} {ppCmp op} {ppS r} then {ppS a} else {ppS b})"
+
+partial def ppP : SProp' → String
+  | .tt => "true" | .ff => "false"
+  | .cmp op l r => s!"{ppS l} {ppCmp op} {ppS r}"
+  | .not p => s!"¬({ppP p})"
+  | .and l r => s!"({ppP l} ∧ {ppP r})"
+  | .or l r => s!"({ppP l} ∨ {ppP r})"
+  | .imp l r => s!"({ppP l} → {ppP r})"
+  | .iff l r => s!"({ppP l} ↔ {ppP r})"
+  | .allLt v bd bo => s!"∀ {v} < {ppS bd} . {ppP bo}"
+  | .exLt v bd bo => s!"∃ {v} < {ppS bd} . {ppP bo}"
+  | .allAmp a bo => s!"∀{a} . {ppP bo}"
+
+def showConjunct (p : SProp') : String := ppP p
+
+/-- Values pinned on the command line (`--pin N=9,ehD=6`).  ★ THE HOOK FOR A BLOCK NO SEARCH CAN
+    REACH: a whole-program `requires` with `ehRootEq`/`cxLayout` predicates over 26 parameters is a
+    constraint system, and a lane that knows the paper's configuration can hand it over.  ⚠ A pin
+    does NOT bypass the filter — the pinned point is still checked against the whole `requires`, and
+    a pin that makes it false is reported as a rejection like any other. -/
+abbrev Pins := List (String × Nat)
+
+/-! ### ★★★ THE ZONE ORDER IS READ OFF THE `requires`, NOT OFF THE DECLARATION LINE
+
+⚠⚠ **MEASURED, AFTER A DECLARATION-ORDER LAYOUT REFUSED 18 000 POINTS IN A ROW.**  `cainxu2026`
+declares `params … pBase, wBase, accBase, addBase … addrZone, ancZone, expWire, recBase …` but its
+`cxLayout` predicate demands
+
+    pBase < wBase < ancZone < addrZone < accBase < addBase < expWire < recBase < ctrlWire
+
+— `ancZone` before `addrZone`, and both before `accBase`.  Numbering the zones by DECLARATION order
+therefore violated the layout at two edges, and no amount of random perturbation recovers a nine-way
+ordering (9! = 362 880).  ★ So the order is DERIVED: every conjunct `A + … ≤ B` whose two sides
+mention exactly one offset parameter each is an EDGE, and the zones are assigned along the longest
+path.  A cycle or a missing edge degrades to declaration order, which is what every gadget in the
+three papers already satisfies. -/
+
+def offsetEdges (params : List String) (cs : List SProp') : List (String × String) :=
+  cs.filterMap (fun c =>
+    match c with
+    | .cmp .le l r | .cmp .lt l r =>
+        let pick := fun (e : SExpr) =>
+          ((sexprVars e).eraseDups).filter (fun v => params.contains v && roleOf v == Role.offs)
+        (match pick l, pick r with
+         | [x], [y] => if x != y then some (x, y) else none
+         | _, _ => none)
+    | _ => none)
+
+/-- Longest-path relaxation; `n` rounds settle any acyclic graph on `n` nodes. -/
+def relaxRanks (edges : List (String × String)) : Nat → List (String × Nat) → List (String × Nat)
+  | 0, r => r
+  | (n+1), r =>
+      let r' := edges.foldl (fun (acc : List (String × Nat)) e =>
+        let rx := ((acc.find? (fun p => p.1 == e.1)).map (·.2)).getD 0
+        let ry := ((acc.find? (fun p => p.1 == e.2)).map (·.2)).getD 0
+        if ry ≤ rx then acc.map (fun p => if p.1 == e.2 then (p.1, rx + 1) else p) else acc) r
+      relaxRanks edges n r'
+
+/-- name ↦ zone slot, distinct for every offset parameter. -/
+def zoneSlots (params : List String) (cs : List SProp') : List (String × Nat) :=
+  let offs := params.filter (fun p => roleOf p == Role.offs)
+  let ranks := relaxRanks (offsetEdges params cs) offs.length (offs.map (fun o => (o, 0)))
+  -- ⚠ TIE-BROKEN BY DECLARATION INDEX, so two unordered offsets still get DIFFERENT zones — a
+  --   shared zone is two registers at one address and every disjointness conjunct refuses.
+  let keyed := offs.zipIdx.map (fun q =>
+    (q.1, (((ranks.find? (fun p => p.1 == q.1)).map (·.2)).getD 0, q.2)))
+  let sorted := (keyed.toArray.qsort (fun a b =>
+    a.2.1 < b.2.1 || (a.2.1 == b.2.1 && a.2.2 < b.2.2))).toList
+  sorted.zipIdx.map (fun q => (q.1.1, q.2))
+
 /-- Choose the parameter values at trial `t`, with `primary` pinned to `pv` when it is named. -/
-def samplePoint (params : List String) (primary : Option String) (pv : Nat) (t : Nat)
-    (wide : Bool) : List (String × Nat) :=
-  -- offset parameters are numbered in declaration order so each gets its OWN zone
+def samplePoint (zs : List (String × Nat)) (params : List String) (primary : Option String)
+    (pv : Nat) (t : Nat) (wide : Bool) : List (String × Nat) :=
   let roles := params.map roleOf
-  let offIdx : List Nat :=
-    (roles.foldl (fun (acc : List Nat × Nat) r =>
-        if r == Role.offs then (acc.1 ++ [acc.2], acc.2 + 1) else (acc.1 ++ [0], acc.2))
-      ([], 0)).1
+  let offIdx : List Nat := params.map (fun p => ((zs.find? (fun q => q.1 == p)).map (·.2)).getD 0)
   (params.zipIdx.map (fun (q : String × Nat) =>
     let nm := q.1
     let i  := q.2
@@ -610,6 +726,20 @@ def solvePass (de : DefEnv) (arrs : List (String × (Nat → Rat))) (dim : Nat)
                  else acc.map (fun p => if p.1 == x then (p.1, z.toNat) else p))
     | _ => acc) vals
 
+/-- ★★ The parameters some conjunct DETERMINES.  ⚠⚠ THIS IS NOT DECORATION — IT IS THE FIX FOR A
+    DEFECT THAT COST AN AFTERNOON.  The width sweep pins its primary parameter to a LADDER of
+    values, and it did so AFTER the solver ran — so when the primary happened to be a determined
+    parameter (`numWinMul`, `recSlots`), the sweep OVERWROTE the solution with `2, 3, 4` and the
+    block's own `numWinMul = ceilDiv(…)` then refused every point.  The symptom pointed at the
+    artifact; the cause was here.  A determined parameter is not a free width and must never be
+    swept. -/
+def determinedIn (params : List String) (cs : List SProp') : List String :=
+  cs.filterMap (fun c =>
+    match c with
+    | .cmp .eq (.var x) r => if params.contains x && !(sexprVars r).contains x then some x else none
+    | .cmp .eq l (.var x) => if params.contains x && !(sexprVars l).contains x then some x else none
+    | _ => none)
+
 /-- Two passes, so a chain (`numWinMul` then `recSlots`) resolves. -/
 def solveEqs (de : DefEnv) (arrs : List (String × (Nat → Rat))) (dim : Nat)
     (params : List String) (cs : List SProp') (binders : List (String × Nat))
@@ -621,39 +751,42 @@ def solveEqs (de : DefEnv) (arrs : List (String × (Nat → Rat))) (dim : Nat)
 /-- Search for ONE admissible point with `primary` pinned to `pv`.  Structural on `budget`. -/
 def searchGo (de : DefEnv) (arrs : List (String × (Nat → Rat))) (dim : Nat)
     (params : List String) (bs : List (String × Option SExpr)) (cs : List SProp')
-    (primary : Option String) (pv : Nat) (wide : Bool) :
+    (primary : Option String) (pv : Nat) (wide : Bool) (pins : Pins) :
     Nat → Nat → Search → Search
   | 0,          _, s => s
   | (budget+1), t, s =>
       -- ⚠ EACH SAMPLE IS TRIED TWICE: once SOLVED and once RAW.  A solve can overshoot (two
       --   conjuncts may determine each other, e.g. `nA = ehL + ehM` beside
       --   `numMults*wExp − nA = ehL`), so the raw point must remain reachable.
-      let raw  := samplePoint params primary pv (t / 2) wide
+      let applyPins := fun (v : List (String × Nat)) =>
+        v.map (fun q => match pins.find? (fun p => p.1 == q.1) with
+                        | some p => (q.1, p.2) | none => q)
+      let raw  := applyPins (samplePoint (zoneSlots params cs) params primary pv (t / 2) wide)
       let bvs  := sampleBinders bs (t / 2)
-      let solved := (solveEqs de arrs dim params cs bvs raw).map (fun q =>
-        if primary == some q.1 then (q.1, pv) else q)
+      let solved := applyPins ((solveEqs de arrs dim params cs bvs raw).map (fun q =>
+        if primary == some q.1 then (q.1, pv) else q))
       let vals := if t % 2 == 0 then solved else raw
       let pt   : Point := { vals := vals, binders := bvs, wide := wide }
       let c    := ctxOfPoint arrs dim pt
       let s    := { s with tried := s.tried + 1 }
       match bindersInRange de 48 c bs bvs with
       | some false =>
-          searchGo de arrs dim params bs cs primary pv wide budget (t+1)
+          searchGo de arrs dim params bs cs primary pv wide pins budget (t+1)
             { s with rejected := s.rejected + 1 }
       | bOK =>
         match requiresVerdict de 48 c cs with
         | (some true, _) =>
             if bOK == some true then { s with found := s.found ++ [pt] }
-            else searchGo de arrs dim params bs cs primary pv wide budget (t+1)
+            else searchGo de arrs dim params bs cs primary pv wide pins budget (t+1)
                    { s with undecided := s.undecided + 1 }
         | (some false, some i) =>
-            searchGo de arrs dim params bs cs primary pv wide budget (t+1)
+            searchGo de arrs dim params bs cs primary pv wide pins budget (t+1)
               { s with rejected := s.rejected + 1, hist := bumpHist s.hist i }
         | (some false, none) =>
-            searchGo de arrs dim params bs cs primary pv wide budget (t+1)
+            searchGo de arrs dim params bs cs primary pv wide pins budget (t+1)
               { s with rejected := s.rejected + 1 }
         | (none, _) =>
-            searchGo de arrs dim params bs cs primary pv wide budget (t+1)
+            searchGo de arrs dim params bs cs primary pv wide pins budget (t+1)
               { s with undecided := s.undecided + 1 }
 
 /-- ★ THE WIDTH SWEEP.  ⚠⚠ ONE POINT CANNOT TELL A CONSTANT OFFSET FROM A WRONG COEFFICIENT FROM A
@@ -665,20 +798,25 @@ def widthLadder : List Nat := [2, 3, 4, 5, 6, 1]
 
 /-- The first genuinely size-like parameter — the one the sweep pins.  `konst` is excluded: a
     modulus is not a width, and sweeping it produces three points of the same size. -/
-def primaryOf (params : List String) : Option String :=
-  (params.find? (fun p => roleOf p == Role.size))
+def primaryOf (pins : Pins) (cs : List SProp') (params : List String) : Option String :=
+  -- ⚠ a PINNED parameter cannot also be the swept one — pinning it would collapse the ladder to
+  --   one width, and one point cannot tell a constant offset from a wrong exponent.
+  -- ⚠⚠ nor can a DETERMINED one — see `determinedIn`.
+  let det := determinedIn params cs
+  (params.find? (fun p => roleOf p == Role.size && !pins.any (fun q => q.1 == p)
+                          && !det.contains p))
 
 def collectPoints (de : DefEnv) (arrs : List (String × (Nat → Rat))) (dim : Nat)
     (params : List String) (bs : List (String × Option SExpr)) (cs : List SProp')
-    (want : Nat) (trials : Nat) : Search :=
-  let prim := primaryOf params
+    (want : Nat) (trials : Nat) (pins : Pins) : Search :=
+  let prim := primaryOf pins cs params
   let rungs := match prim with
                | none   => [0]                     -- no size parameter: the cost is a constant
                | some _ => widthLadder.take (want + 2)
   let s0 : Search := { found := [], tried := 0, rejected := 0, undecided := 0, hist := [] }
   let narrow := rungs.foldl (fun s pv =>
       if s.found.length ≥ want then s
-      else searchGo de arrs dim params bs cs prim pv false trials 0 s) s0
+      else searchGo de arrs dim params bs cs prim pv false pins trials 0 s) s0
   if narrow.found.length ≥ 1 then narrow
   else
     -- ⚠ THE ROLE-FLIP FALLBACK.  The name prior is a prior; when it is wrong for this gadget the
@@ -687,7 +825,7 @@ def collectPoints (de : DefEnv) (arrs : List (String × (Nat → Rat))) (dim : N
     --   is printed, because it means the prior misread this signature.
     rungs.foldl (fun s pv =>
       if s.found.length ≥ want then s
-      else searchGo de arrs dim params bs cs prim pv true (trials * 2) 0 s) narrow
+      else searchGo de arrs dim params bs cs prim pv true pins (trials * 2) 0 s) narrow
 
 /-! ## §7 THE REPORT -/
 
@@ -795,7 +933,9 @@ structure Opts where
   points : Nat := 3
   /-- ⚠ each sample is tried TWICE (solved / raw), so this is a budget of `trials/2` samples. -/
   trials : Nat := 800
-  quiet  : Bool := false
+  pins   : Pins := []
+  /-- ⚠ a CONTROL: several columns are welded at un _ => 0. -/
+  zeroTables : Bool := false
   deriving Inhabited
 
 
@@ -805,8 +945,8 @@ structure Opts where
     edit nobody meant to keep. -/
 def measureBlock (f : ProgFile) (de : DefEnv) (arrNames : List String) (b : SpecBlock)
     (o : Opts) : BlockReport :=
-  let aenv := mkAenv arrNames
-  let arrs := mkArrs arrNames
+  let aenv := mkAenv o.zeroTables arrNames
+  let arrs := mkArrs o.zeroTables arrNames
   match ownParamsOf f b.unit with
   | none => { unit := b.unit, verdict := .unpriceable "no `gadget`/`program` of this name",
               points := [], missing := [], tried := 0, rejected := 0, undecided := 0,
@@ -816,20 +956,29 @@ def measureBlock (f : ProgFile) (de : DefEnv) (arrNames : List String) (b : Spec
     let nOff := (params.filter (fun p => roleOf p == Role.offs)).length
     let dim  := (nOff + 2) * zoneW
     let cs   := orderedConjuncts b.requires
-    let srch := collectPoints de arrs dim params b.binders cs o.points o.trials
+    let srch := collectPoints de arrs dim params b.binders cs o.points o.trials o.pins
     let missing := fiveKeys.filterMap (fun q =>
       if (b.resource.any (fun r => r.1 == q.1)) then none else some q.2)
     if srch.found.isEmpty then
       let worst := (srch.hist.foldl (fun acc p => if p.2 > acc.2 then p else acc) (0, 0))
+      -- ★ THE TOP THREE, not just the worst.  Half the trials are the un-solved fallback, so a
+      --   single winner is usually the conjunct the SOLVER already handles — reporting one would
+      --   send the reader to pin something that is already determined.
+      let top := ((srch.hist.toArray.qsort (fun a b => a.2 > b.2)).toList.take 3).map (fun p =>
+        let txt := match cs[p.1]? with | some c => showConjunct c | none => "?"
+        s!"{p.2}× [{txt}]")
+      let _ := worst
       let why := if srch.undecided > srch.rejected then
                    "no admissible point — the `requires` is UNDECIDABLE in ℚ here (an analytic \
-                    leaf, `∀α`, or a classical band read)"
+leaf, `∀α`, or a classical band read)"
                  else
-                   s!"no admissible point in {srch.tried} tries — conjunct #{worst.1} of \
-                      `requires` refused {worst.2} of them"
+                   -- ★ the CONJUNCTS, not their indices.  "conjunct #5" sends the reader counting
+                   --   `∧`s down a twenty-line precondition.
+                   s!"no admissible point in {srch.tried} tries; refused most often by \
+{String.intercalate " ; " top} — seed it with --pin"
       { unit := b.unit, verdict := .unpriceable why, points := [], missing := missing,
         tried := srch.tried, rejected := srch.rejected, undecided := srch.undecided,
-        usedWide := false, prim := primaryOf params }
+        usedWide := false, prim := primaryOf o.pins cs params }
     else
       let usedWide := srch.found.any (·.wide)
       let priced : List (Except String PointRow) := srch.found.map (fun pt =>
@@ -855,7 +1004,7 @@ comparison is made"))
       if oks.isEmpty then
         { unit := b.unit, verdict := .unpriceable (errs.headD "unknown"), points := [],
           missing := missing, tried := srch.tried, rejected := srch.rejected,
-          undecided := srch.undecided, usedWide := usedWide, prim := primaryOf params }
+          undecided := srch.undecided, usedWide := usedWide, prim := primaryOf o.pins cs params }
       else
         let bad := fiveKeys.filterMap (fun q =>
           if oks.any (fun pr => match pr.rows.find? (fun r => r.key == q.2) with
@@ -872,7 +1021,7 @@ comparison is made"))
                  else Verdict.agrees
         { unit := b.unit, verdict := v, points := oks, missing := missing,
           tried := srch.tried, rejected := srch.rejected, undecided := srch.undecided,
-          usedWide := usedWide, prim := primaryOf params }
+          usedWide := usedWide, prim := primaryOf o.pins cs params }
 
 def printReport (r : BlockReport) : IO Unit := do
   let prim := r.prim
@@ -1053,7 +1202,11 @@ def runFile (path : String) (only : List String) (o : Opts) : IO (Tally × List 
 def usage : IO Unit := do
   IO.println "usage:"
   IO.println "  lake env lean --run scripts/ProbeSpecPreflight.lean --controls"
-  IO.println "  lake env lean --run scripts/ProbeSpecPreflight.lean <file.prog> [--only a,b] [--points N] [--trials N]"
+  IO.println "  lake env lean --run scripts/ProbeSpecPreflight.lean <file.prog> [--only a,b] [--points N] [--trials N] [--pin k=v,k=v]"
+  IO.println ""
+  IO.println "  --pin seeds parameters the grid cannot reach (a whole-program `requires` is a"
+  IO.println "  constraint system).  ⚠ A pin does NOT bypass the `requires` filter: the pinned"
+  IO.println "  point is still checked, and a pin that makes it false is rejected like any other."
 
 def main (args : List String) : IO Unit := do
   let mut only : List String := []
@@ -1071,7 +1224,14 @@ def main (args : List String) : IO Unit := do
     else if a == "--points" then
       o := { o with points := ((arr[i+1]?).bind (·.toNat?)).getD 3 }; i := i + 2
     else if a == "--trials" then
-      o := { o with trials := ((arr[i+1]?).bind (·.toNat?)).getD 400 }; i := i + 2
+      o := { o with trials := ((arr[i+1]?).bind (·.toNat?)).getD 800 }; i := i + 2
+    else if a == "--zerotables" then o := { o with zeroTables := true }; i := i + 1
+    else if a == "--pin" then
+      let ps := ((arr[i+1]?).getD "").splitOn "," |>.filterMap (fun kv =>
+        match kv.splitOn "=" with
+        | [k, v] => (v.toNat?).map (fun n => (k, n))
+        | _ => none)
+      o := { o with pins := o.pins ++ ps }; i := i + 2
     else if a == "--help" then usage; i := i + 1
     else files := files ++ [a]; i := i + 1
 
