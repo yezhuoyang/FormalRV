@@ -1,5 +1,13 @@
 /-
-  **(G2-1) THE CONTROL LIFT — `Com.control?` GETS ITS SEMANTICS.**
+  **(G2-1), PARTLY — `Com.control?` GETS A SEMANTICS ON THE PHASE-FREE PERMUTATION FRAGMENT.**
+
+  ⚠⚠⚠ **THIS DOES NOT CLOSE (G2-1) AS THE TREE RECORDS IT, AND §Z BELOW PROVES THE GAP.**
+  `ProgramRow.lean` §13c defines (G2-1) as "`Com.control?` has no semantics", with the named
+  missing step being the MATRIX `useq` lift `(P0+P1A)(P0+P1B) = P0+P1(AB)`.  That identity is NOT
+  proved here; `control_compile_adequate` is used only at `embedU` LEAVES.  What is proved is a
+  semantics for the fragment carved out by `Relabels` — basis permutations, no phases.
+  ⚠ `Core/ControlCompile.lean:249` and `ProgramRow.lean` §13c remain literally true.  Do not read
+  this file as retiring them.
 
   The single bottleneck for `shor` Goal 2: `WorkBandLinearity.shorWorkClean_wire_of_R2` needs
   `OuterRelabel dim C_loop g` for the controlled-modmult loop, and `Com.control?` had no adequacy
@@ -542,6 +550,55 @@ theorem witness_cCNOT_nonvacuous :
   · intro h
     have h1 := congrFun h 1
     simp [wOff, Gate.applyNat, update] at h1
+
+/-! # §Z ⚠⚠⚠ **THE COVERAGE LIMIT, PROVED — `Relabels` IS NARROWER THAN `Com.control?`'s DOMAIN**
+
+An adversarial re-check of this file produced the theorems below, and they are the honest boundary
+of everything above: **there are terms the control compiler ACCEPTS about which this file says
+nothing at all.**  `negI` is one, for the same phase-blindness reason that made
+`outerRelabel_is_NOT_enough` true — `Relabels` is a VECTOR-level statement, so a global phase makes
+it FAIL where `OuterRelabel` merely could not be lifted.  A Hadamard leaf is another: not a basis
+permutation at all.
+
+⇒ for a body that is a `Gate` tree, `relabels_gateCom` + `leafWT_gateCom` fill the `hrel` slot for
+free.  **For every other body shape the downstream obligation is now STRICTLY HARDER than the
+`OuterRelabel` hypothesis it replaced**, because `Relabels` is strictly stronger
+(`negI_outerRelabel` + `negI_not_relabels` pin the strict containment).  That is the real price of
+soundness here, and it is not hidden. -/
+
+/-- ★ `Relabels` fails for `negI` at EVERY relabel, not just at `id`. -/
+theorem negI_not_relabels_any :
+    ∀ g : (Nat → Bool) → (Nat → Bool), ¬ Relabels (Com.embedU negI) g := by
+  intro g h
+  set f0 : Nat → Bool := fun _ => false with hf0
+  have hact := (relabels_embedU_iff negI g).mp h f0
+  rw [negI_action] at hact
+  set i : Fin (2 ^ 2) := ⟨funbool_to_nat 2 f0, funbool_to_nat_lt 2 f0⟩ with hi
+  have hentry := congrArg (fun M : Matrix (Fin (2 ^ 2)) (Fin 1) ℂ => M i 0) hact
+  simp only [Matrix.neg_apply] at hentry
+  rw [f_to_vec_apply 2 f0 i 0, f_to_vec_apply 2 (g f0) i 0] at hentry
+  have hL : (i : Fin (2 ^ 2)).val = funbool_to_nat 2 f0 := rfl
+  rw [if_pos hL] at hentry
+  by_cases hc : (i : Fin (2 ^ 2)).val = funbool_to_nat 2 (g f0)
+  · rw [if_pos hc] at hentry; norm_num at hentry
+  · rw [if_neg hc] at hentry; norm_num at hentry
+
+/-- …and `Com.control?` genuinely ACCEPTS that same term — it is in the compiler's domain. -/
+theorem negI_in_domain :
+    Com.control? 1 (Com.embedU negI) = some (Com.embedU (control 1 negI))
+      ∧ Com.LeafWT (Com.embedU negI) :=
+  ⟨negI_control?, negI_wt⟩
+
+/-- ★ a HADAMARD body is also in `Com.control?`'s domain and is not a basis permutation either —
+    so the gap is not a curiosity about one hand-built phase circuit. -/
+theorem h_in_domain :
+    Com.control? 1 (Com.embedU (BaseUCom.H 0 : BaseUCom 2))
+      = some (Com.embedU (control 1 (BaseUCom.H 0))) :=
+  Com.control?_embedU_of_not_mem 1 _ (by simp [BaseUCom.H])
+
+#print axioms negI_not_relabels_any
+#print axioms negI_in_domain
+#print axioms h_in_domain
 
 end FormalRV.QParamSpec.CorpusShorRow.ControlLift
 

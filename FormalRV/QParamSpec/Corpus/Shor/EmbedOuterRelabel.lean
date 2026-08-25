@@ -1,5 +1,14 @@
 /-
-  **(G2-2) THE `.embed` / STRAIGHT-LINE TRANSPORT, UPGRADED FROM `pureOf` TO `OuterRelabel`.**
+  **THE `.embed` / STRAIGHT-LINE TRANSPORT, UPGRADED FROM `pureOf` TO `OuterRelabel`.**
+
+  ⚠⚠⚠ **THIS DOES NOT CLOSE (G2-2), AND §Z BELOW PROVES IT DOES NOT REACH `modMulMCP`.**
+  `ProgramRow.lean:1223` names (G2-2) as "generalise to a fragment CLOSED UNDER `.embed`".  Every
+  theorem here still carries `hfrag : straightLine b = true`, and `straightLine` REJECTS `.embed`.
+  `modMulMCP`'s elaboration is `Circ.seq _ (Circ.seq (Circ.embed _ _) _)` (`Proof.lean:7733`), so
+  §Z's `modMulMCP_shape_is_never_straightLine` shows the `hfrag` slot at that body is a proof of
+  `false = true` — **unsatisfiable at exactly the circuit (G2-2) is about.**  The fragment-closure
+  repair IS the residual.  What is genuinely delivered below is the diagonal->pair upgrade, which
+  is real and reusable but is a different, smaller result.
 
   `CircTwoRailBridge`'s `straightLine_c_eval_pureOf` / `embed_c_eval_pureOf` are DIAGONAL — they
   speak only about `pureOf dim f`. The Σ lift in `WorkBandLinearity` needs the off-diagonal PAIRS.
@@ -318,6 +327,47 @@ theorem outerRelabel_strictly_stronger_than_pureOf :
     ∃ (dim : Nat) (C : BaseCom dim),
       (∀ f, c_eval C (pureOf dim f) = pureOf dim (id f)) ∧ ¬ OuterRelabel dim C id :=
   ⟨4, dephase 4 0, dephase_pureOf 4 0 (by omega), dephase_not_outerRelabel 4 0 (by omega)⟩
+
+/-! # §Z ⚠⚠⚠ **REACH — WHAT THIS FILE DOES *NOT* COVER, PROVED**
+
+An adversarial re-check produced these.  They are kept because a transport lemma whose hypothesis
+cannot be discharged at the circuit it exists for is the vacuity class this tree keeps paying for,
+and the only defence is to state the reach in terms.  `modMulMCP`'s elaboration is spelled out at
+`Corpus/Shor/Proof.lean:7733` as
+`Circ.seq encodeAdapter (Circ.seq (Circ.embed (lit bits) modMulInPlace) encodeAdapter)`. -/
+
+/-- ⚠ `straightLine` rejects `.embed` through its catch-all, so a `seq` CONTAINING an `embed` is
+    never straight-line — at ANY `A B C o`. -/
+theorem modMulMCP_shape_is_never_straightLine (A B C : Circ) (o : GExpr) :
+    straightLine (Circ.seq A (Circ.seq (Circ.embed o B) C)) = false := by
+  show (straightLine A && (straightLine (Circ.embed o B) && straightLine C)) = false
+  show (straightLine A && (false && straightLine C)) = false
+  simp
+
+/-- ⚠⚠ ⇒ `embed_c_eval_outerRelabel`'s `hfrag` slot at `modMulMCP`'s body is a proof of
+    `false = true`.  The lemma is TRUE and UNUSABLE THERE. -/
+theorem hfrag_is_false_at_the_modMulMCP_body (A B C : Circ) (o : GExpr) :
+    ¬ (straightLine (Circ.seq A (Circ.seq (Circ.embed o B) C)) = true) := by
+  rw [modMulMCP_shape_is_never_straightLine A B C o]
+  exact Bool.false_ne_true
+
+/-- ⚠ and the NESTED lemma does not match it either — distinct constructors. -/
+theorem body_is_a_seq_not_an_embed (A B C : Circ) (o o2 : GExpr) (b : Circ) :
+    Circ.seq A (Circ.seq (Circ.embed o B) C) ≠ Circ.embed o2 b := by
+  intro h
+  exact Circ.noConfusion h
+
+/-- ★ CONTRAST, so the reach limit is attributed to `.embed` and not to a generally narrow
+    fragment: `straightLine` DOES accept `seq` and `forRange`. -/
+theorem fragment_is_broad_except_for_embed :
+    straightLine (Circ.seq (Circ.X (GExpr.lit 0)) (Circ.CX (GExpr.lit 0) (GExpr.lit 1))) = true
+    ∧ straightLine (Circ.forRange "i" (GExpr.lit 0) (GExpr.lit 3) (Circ.X (GExpr.var "i"))) = true
+    ∧ straightLine (Circ.embed (GExpr.lit 1) (Circ.X (GExpr.lit 0))) = false := ⟨rfl, rfl, rfl⟩
+
+#print axioms modMulMCP_shape_is_never_straightLine
+#print axioms hfrag_is_false_at_the_modMulMCP_body
+#print axioms body_is_a_seq_not_an_embed
+#print axioms fragment_is_broad_except_for_embed
 
 end FormalRV.QParamSpec.CorpusShorRow.EmbedOuter
 
