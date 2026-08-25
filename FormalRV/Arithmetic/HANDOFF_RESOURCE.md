@@ -4,8 +4,9 @@
 Resource first, semantics second. Consolidate the unique proof path as you go — that is not a
 side quest, it is the thing that makes the campaign finite.
 
-Session of 2026-08-24 took the resource column from **0 proved to 53**; the session after it took
-**53 → 62** and found that most of §3 below was already stale. This is what both learned.
+Session of 2026-08-24 took the resource column from **0 proved to 53**; the next took **53 → 62**;
+2026-08-25 took **62 → 65** by closing the call-cell rail hole, and found six MORE rows carrying a
+wrong number. Each session found most of §3 stale. This is what all three learned.
 
 ---
 
@@ -43,13 +44,13 @@ is a weaker signal than usual — build your module by name.
 
 | column | definition | proved rows |
 |---|---|---|
-| `specCostOK` (resource) | `QParamMeaning.lean:728` — an **equality** against `Circ.cost?` | **62** |
+| `specCostOK` (resource) | `QParamMeaning.lean:728` — an **equality** against `Circ.cost?` | **65** Arithmetic / **77** tree-wide |
 | `specTriple` (state) | `QParamMeaning.lean:~690` | 6 |
 | `specSat` (state ∧ cost) | `QParamMeaning.lean:746` | **0 — zero uses repo-wide** |
 | `outcomes` | not inside `specSat` at all | 0 |
 
 ⚠⚠ **`specCostOK` CONSTRAINS FIVE KEYS** — `toffoli`, `t`, `clifford`, `rot`, `meas`. `ops`,
-`qubits`, `depth`, `toffdepth`, `width` dispatch to `True`. Every `trivial` in the 62 columns is a
+`qubits`, `depth`, `toffdepth`, `width` dispatch to `True`. Every `trivial` in those columns is a
 key that is **decoration, not a claim**. "The resource column is closed" means five keys. Closing
 the rest is a change to `QParamSpec` itself and it is a real, scoped piece of work.
 
@@ -69,7 +70,7 @@ g_refutes_a_wrong_clifford -- ⚠⚠ at an ARBITRARY `Cost`. Everything else sho
 ```
 
 ★ **The resource column is INDEPENDENT of the state column.** `Circ.cost?` walks the elaborated
-`Circ` directly — no `toBaseCom`, no `Gate`, no basis action. That is why 62 rows were reachable
+`Circ` directly — no `toBaseCom`, no `Gate`, no basis action. That is why 65 rows were reachable
 while only 6 state rows exist.
 
 ### The rules — USE THEM, NEVER WRITE A LOOP INDUCTION
