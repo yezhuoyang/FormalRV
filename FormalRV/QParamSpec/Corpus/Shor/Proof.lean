@@ -8283,4 +8283,871 @@ theorem measurePhase_row_is_satisfiable (de : DefEnv) (F : Nat) :
 
 end MeasurePhase
 
+
+/-! # §Q  `qftInv` — the corpus circuit meets its OWN `ensures`, directly.
+
+⚠ A previous session recorded this row as STRUCTURALLY BLOCKED on the claim that the corpus term
+is the wire-MIRROR of `ExH.iqftLadder` and nothing proves relabelling preserves semantics.  That
+is a fact about ONE PROOF ROUTE, not about the row: the relabel congruence is never used below.
+
+These `open`s are placed HERE so the 8000 lines above are unaffected. -/
+
+open Matrix FormalRV.BQAlgo
+
+namespace QftInv
+
+/-! ## §Q.1 THE LOWERED CIRCUIT — an ASCENDING fold, the shape `toBaseCom_unrollAsc` emits -/
+
+/-- The ascending `useq`-fold over `List.range n`, i.e. what a `for` lowers to. -/
+noncomputable def ascCom {dim : Nat} (cell : Nat → BaseCom dim) (n : Nat) : BaseCom dim :=
+  (List.range n).foldl (fun acc k => Com.useq acc (cell k)) Com.cskip
+
+theorem ascCom_zero {dim : Nat} (cell : Nat → BaseCom dim) : ascCom cell 0 = Com.cskip := rfl
+
+theorem ascCom_succ {dim : Nat} (cell : Nat → BaseCom dim) (m : Nat) :
+    ascCom cell (m + 1) = Com.useq (ascCom cell m) (cell m) := by
+  simp only [ascCom, List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
+
+/-- one rung: `ctrl base+s : Rz(base+i, i-s)`. -/
+noncomputable def rungCell (dim base i : Nat) (s : Nat) : BaseCom dim :=
+  Com.embedU (BaseUCom.controlled_Rz (base + s) (base + i) (-(Real.pi / (2 : ℝ) ^ (i - s))))
+
+/-- stage `i`: the rung chain then `H (base+i)`. -/
+noncomputable def stageCom (dim base i : Nat) : BaseCom dim :=
+  Com.useq (ascCom (rungCell dim base i) i) (Com.embedU (BaseUCom.H (base + i)))
+
+/-- the three-CNOT swap cell, as the corpus already names it. -/
+noncomputable def swp (dim A B : Nat) : BaseCom dim :=
+  Com.useq (Com.embedU (BaseUCom.CNOT A B))
+    (Com.useq (Com.embedU (BaseUCom.CNOT B A)) (Com.embedU (BaseUCom.CNOT A B)))
+
+/-- the whole gadget: the ladder, then the reversing swap layer. -/
+noncomputable def qftInvCom (dim base n : Nat) : BaseCom dim :=
+  Com.useq (ascCom (stageCom dim base) n)
+    (ascCom (fun k => swp dim (base + k) (base + n - 1 - k)) (n / 2))
+
+/-! ### the lowering, piece by piece -/
+
+theorem rung_lower (dim base i : Nat) (venv : VarEnv) (m : Nat) :
+    Circ.toBaseCom [] dim
+        (FormalRV.QParam.unrollAsc
+          (fun j => Circ.ctrl (.lit (base + j)) (Circ.Rz (.lit (base + i)) (.lit (i - j)))) m)
+        venv 0
+      = some (ascCom (rungCell dim base i) m) := by
+  refine toBaseCom_unrollAsc [] dim venv 0
+    (fun j => Circ.ctrl (.lit (base + j)) (Circ.Rz (.lit (base + i)) (.lit (i - j))))
+    (rungCell dim base i) (fun k => ?_) m
+  rw [show Circ.toBaseCom [] dim
+        (Circ.ctrl (.lit (base + k)) (Circ.Rz (.lit (base + i)) (.lit (i - k)))) venv 0
+      = some (Com.embedU (BaseUCom.controlled_Rz (0 + (base + k)) (0 + (base + i))
+          (-(Real.pi / (2 : ℝ) ^ (i - k))))) from rfl]
+  simp only [Nat.zero_add, rungCell]
+
+/-- ★ THE PARSED BODY, WRITTEN OUT — `#eval`'d off `shGadgets`, not guessed. -/
+def qftInvBody : Circ :=
+  Circ.seq
+    (Circ.forRange "i" (.lit 0) (.var "n")
+      (Circ.seq
+        (Circ.forRange "s" (.lit 0) (.var "i")
+          (Circ.ctrl (.add (.var "base") (.var "s"))
+            (Circ.Rz (.add (.var "base") (.var "i")) (.sub (.var "i") (.var "s")))))
+        (Circ.H (.add (.var "base") (.var "i")))))
+    (Circ.forRange "i" (.lit 0) (.div (.var "n") (.lit 2))
+      (Circ.call "swapW"
+        [.add (.var "base") (.var "i"),
+         .sub (.sub (.add (.var "base") (.var "n")) (.lit 1)) (.var "i")]
+        (MapExpr.gen (.var "#i"))))
+
+theorem shQftInv_body :
+    (shGadgets.find? (fun d => d.name == "qftInv")).map GadgetDef.body = some qftInvBody := rfl
+
+theorem shQftInv_params :
+    (shGadgets.find? (fun d => d.name == "qftInv")).map GadgetDef.params = some ["n", "base"] := rfl
+
+theorem stage_lower (dim base n k F : Nat) (venv : VarEnv) :
+    Circ.toBaseCom [] dim
+        (FormalRV.QParam.elabAt shGadgets [] (F + 6) (("i", k) :: [("n", n), ("base", base)])
+          (Circ.seq
+            (Circ.forRange "s" (.lit 0) (.var "i")
+              (Circ.ctrl (.add (.var "base") (.var "s"))
+                (Circ.Rz (.add (.var "base") (.var "i")) (.sub (.var "i") (.var "s")))))
+            (Circ.H (.add (.var "base") (.var "i")))))
+        venv 0
+      = some (stageCom dim base k) := by
+  show Circ.toBaseCom [] dim
+      (Circ.seq
+        (FormalRV.QParam.unrollAsc
+          (fun j => Circ.ctrl (.lit (base + (0 + j)))
+            (Circ.Rz (.lit (base + k)) (.lit (k - (0 + j))))) k)
+        (Circ.H (.lit (base + k)))) venv 0 = _
+  simp only [Nat.zero_add]
+  show (match Circ.toBaseCom [] dim _ venv 0, Circ.toBaseCom [] dim _ venv 0 with
+        | some x, some y => some (Com.useq x y) | _, _ => none) = _
+  rw [rung_lower dim base k venv k]
+  show (match (some (Com.embedU (BaseUCom.H (0 + (base + k)))) : Option (BaseCom dim)) with
+        | some y => some (Com.useq (ascCom (rungCell dim base k) k) y) | _ => none) = _
+  simp only [Nat.zero_add, stageCom]
+
+theorem swapcell_lower (dim base n k F : Nat) (venv : VarEnv) :
+    Circ.toBaseCom [] dim
+        (FormalRV.QParam.elabAt shGadgets [] (F + 6) (("i", k) :: [("n", n), ("base", base)])
+          (Circ.call "swapW"
+            [.add (.var "base") (.var "i"),
+             .sub (.sub (.add (.var "base") (.var "n")) (.lit 1)) (.var "i")]
+            (MapExpr.gen (.var "#i"))))
+        venv 0
+      = some (swp dim (base + k) (base + n - 1 - k)) := by
+  show some (Com.useq (Com.embedU (BaseUCom.CNOT (0 + (base + k)) (0 + (base + n - 1 - k))))
+             (Com.useq (Com.embedU (BaseUCom.CNOT (0 + (base + n - 1 - k)) (0 + (base + k))))
+               (Com.embedU (BaseUCom.CNOT (0 + (base + k)) (0 + (base + n - 1 - k)))))) = _
+  simp only [Nat.zero_add, swp]
+
+theorem qftInv_lower (dim base n F : Nat) (venv : VarEnv) :
+    Circ.toBaseCom [] dim
+        (FormalRV.QParam.elabAt shGadgets [] (F + 8) [("n", n), ("base", base)] qftInvBody)
+        venv 0
+      = some (qftInvCom dim base n) := by
+  show (match Circ.toBaseCom [] dim
+            (FormalRV.QParam.unrollAsc
+              (fun k => FormalRV.QParam.elabAt shGadgets [] (F + 6)
+                (("i", 0 + k) :: [("n", n), ("base", base)])
+                (Circ.seq
+                  (Circ.forRange "s" (.lit 0) (.var "i")
+                    (Circ.ctrl (.add (.var "base") (.var "s"))
+                      (Circ.Rz (.add (.var "base") (.var "i")) (.sub (.var "i") (.var "s")))))
+                  (Circ.H (.add (.var "base") (.var "i"))))) n) venv 0,
+          Circ.toBaseCom [] dim
+            (FormalRV.QParam.unrollAsc
+              (fun k => FormalRV.QParam.elabAt shGadgets [] (F + 6)
+                (("i", 0 + k) :: [("n", n), ("base", base)])
+                (Circ.call "swapW"
+                  [.add (.var "base") (.var "i"),
+                   .sub (.sub (.add (.var "base") (.var "n")) (.lit 1)) (.var "i")]
+                  (MapExpr.gen (.var "#i")))) (n / 2)) venv 0 with
+        | some x, some y => some (Com.useq x y) | _, _ => none) = _
+  rw [toBaseCom_unrollAsc [] dim venv 0 _ (stageCom dim base)
+        (fun k => by simpa using stage_lower dim base n (0 + k) F venv) n,
+      toBaseCom_unrollAsc [] dim venv 0 _ (fun k => swp dim (base + k) (base + n - 1 - k))
+        (fun k => by simpa using swapcell_lower dim base n (0 + k) F venv) (n / 2)]
+  rfl
+
+/-! ## §Q.2 THE PHASE PRIMITIVE — `ph a m = e^{-2πi·a/2^m}` -/
+
+noncomputable def ph (a m : Nat) : ℂ :=
+  Complex.exp (-(2 * (Real.pi : ℂ) * Complex.I) * (a : ℂ) / ((2 : ℂ) ^ m))
+
+theorem ph_zero (m : Nat) : ph 0 m = 1 := by
+  simp [ph]
+
+theorem ph_add (a b m : Nat) : ph (a + b) m = ph a m * ph b m := by
+  rw [ph, ph, ph, ← Complex.exp_add]
+  congr 1
+  push_cast
+  ring
+
+/-- `e^{-2πi·c} = 1`: a whole number of turns. -/
+theorem ph_turn (c m : Nat) : ph (2 ^ m * c) m = 1 := by
+  have h2 : ((2 : ℂ) ^ m) ≠ 0 := pow_ne_zero _ two_ne_zero
+  rw [ph]
+  have : -(2 * (Real.pi : ℂ) * Complex.I) * ((2 ^ m * c : Nat) : ℂ) / ((2 : ℂ) ^ m)
+      = ((-(c : ℤ) : ℤ) : ℂ) * (2 * (Real.pi : ℂ) * Complex.I) := by
+    push_cast
+    field_simp
+  rw [this, Complex.exp_int_mul_two_pi_mul_I]
+
+theorem ph_shift (a c m : Nat) : ph (a + 2 ^ m * c) m = ph a m := by
+  rw [ph_add, ph_turn, mul_one]
+
+/-- one level down: `e^{-2πi·2a/2^{m+1}} = e^{-2πi·a/2^m}`. -/
+theorem ph_double (a m : Nat) : ph (2 * a) (m + 1) = ph a m := by
+  rw [ph, ph]
+  congr 1
+  have h2 : ((2 : ℂ) ^ m) ≠ 0 := pow_ne_zero _ two_ne_zero
+  push_cast
+  field_simp
+  ring
+
+/-! ## §Q.3 THE MATRICES, AND `c_eval` AS A CONJUGATION -/
+
+noncomputable def ascMat {dim : Nat} (cell : Nat → Square dim) : Nat → Square dim
+  | 0 => 1
+  | m + 1 => cell m * ascMat cell m
+
+theorem ascMat_zero {dim : Nat} (cell : Nat → Square dim) : ascMat cell 0 = 1 := rfl
+
+theorem ascMat_succ {dim : Nat} (cell : Nat → Square dim) (m : Nat) :
+    ascMat cell (m + 1) = cell m * ascMat cell m := rfl
+
+theorem c_eval_ascCom {dim : Nat} (com : Nat → BaseCom dim) (mat : Nat → Square dim)
+    (h : ∀ (k : Nat) (ρ : DensityMat dim), c_eval (com k) ρ = mat k * ρ * (mat k)ᴴ) :
+    ∀ (m : Nat) (ρ : DensityMat dim),
+      c_eval (ascCom com m) ρ = ascMat mat m * ρ * (ascMat mat m)ᴴ := by
+  intro m
+  induction m with
+  | zero =>
+      intro ρ
+      show ρ = (1 : Square dim) * ρ * (1 : Square dim)ᴴ
+      rw [Matrix.conjTranspose_one, Matrix.mul_one, Matrix.one_mul]
+  | succ k ih =>
+      intro ρ
+      rw [ascCom_succ]
+      show c_eval (com k) (c_eval (ascCom com k) ρ) = _
+      rw [h, ih, ascMat_succ, Matrix.conjTranspose_mul]
+      simp only [Matrix.mul_assoc]
+
+/-- the matrix of a `Com.embedU` cell. -/
+theorem c_eval_embedU_conj {dim : Nat} (U : BaseUCom dim) (ρ : DensityMat dim) :
+    c_eval (Com.embedU U) ρ = uc_eval U * ρ * (uc_eval U)ᴴ := c_eval_embedU U ρ
+
+noncomputable def rungMat (dim base i : Nat) (s : Nat) : Square dim :=
+  uc_eval (BaseUCom.controlled_Rz (base + s) (base + i) (-(Real.pi / (2 : ℝ) ^ (i - s))))
+
+noncomputable def stageMat (dim base i : Nat) : Square dim :=
+  uc_eval (BaseUCom.H (base + i) : BaseUCom dim) * ascMat (rungMat dim base i) i
+
+noncomputable def swpMat (dim A B : Nat) : Square dim :=
+  uc_eval (BaseUCom.CNOT A B : BaseUCom dim)
+    * (uc_eval (BaseUCom.CNOT B A : BaseUCom dim) * uc_eval (BaseUCom.CNOT A B : BaseUCom dim))
+
+noncomputable def qftInvMat (dim base n : Nat) : Square dim :=
+  ascMat (fun k => swpMat dim (base + k) (base + n - 1 - k)) (n / 2)
+    * ascMat (stageMat dim base) n
+
+theorem c_eval_stageCom (dim base i : Nat) (ρ : DensityMat dim) :
+    c_eval (stageCom dim base i) ρ = stageMat dim base i * ρ * (stageMat dim base i)ᴴ := by
+  show c_eval (Com.embedU (BaseUCom.H (base + i)))
+      (c_eval (ascCom (rungCell dim base i) i) ρ) = _
+  rw [c_eval_embedU_conj,
+      c_eval_ascCom (rungCell dim base i) (rungMat dim base i)
+        (fun k σ => c_eval_embedU_conj _ σ) i ρ,
+      stageMat, Matrix.conjTranspose_mul]
+  simp only [Matrix.mul_assoc]
+
+theorem c_eval_swp (dim A B : Nat) (ρ : DensityMat dim) :
+    c_eval (swp dim A B) ρ = swpMat dim A B * ρ * (swpMat dim A B)ᴴ := by
+  show c_eval (Com.useq (Com.embedU (BaseUCom.CNOT B A)) (Com.embedU (BaseUCom.CNOT A B)))
+      (c_eval (Com.embedU (BaseUCom.CNOT A B)) ρ) = _
+  show c_eval (Com.embedU (BaseUCom.CNOT A B))
+      (c_eval (Com.embedU (BaseUCom.CNOT B A))
+        (c_eval (Com.embedU (BaseUCom.CNOT A B)) ρ)) = _
+  rw [c_eval_embedU_conj, c_eval_embedU_conj, c_eval_embedU_conj, swpMat,
+      Matrix.conjTranspose_mul, Matrix.conjTranspose_mul]
+  simp only [Matrix.mul_assoc]
+
+theorem c_eval_qftInvCom (dim base n : Nat) (ρ : DensityMat dim) :
+    c_eval (qftInvCom dim base n) ρ
+      = qftInvMat dim base n * ρ * (qftInvMat dim base n)ᴴ := by
+  show c_eval (ascCom (fun k => swp dim (base + k) (base + n - 1 - k)) (n / 2))
+      (c_eval (ascCom (stageCom dim base) n) ρ) = _
+  rw [c_eval_ascCom (stageCom dim base) (stageMat dim base) (c_eval_stageCom dim base) n ρ,
+      c_eval_ascCom (fun k => swp dim (base + k) (base + n - 1 - k))
+        (fun k => swpMat dim (base + k) (base + n - 1 - k))
+        (fun k σ => c_eval_swp dim _ _ σ) (n / 2),
+      qftInvMat, Matrix.conjTranspose_mul]
+  simp only [Matrix.mul_assoc]
+
+/-! ## §Q.4 THE BIT CALCULUS OF A BAND VALUE `y + 2^i * W` -/
+
+theorem tb_lo (y W i t : Nat) (h : t < i) :
+    Nat.testBit (y + 2 ^ i * W) t = Nat.testBit y t := by
+  have hpow : (2 : Nat) ^ i * W = 2 ^ t * (2 ^ (i - t) * W) := by
+    rw [← Nat.mul_assoc, ← pow_add]
+    congr 2
+    omega
+  obtain ⟨d, hd⟩ : ∃ d, i - t = d + 1 := ⟨i - t - 1, by omega⟩
+  have h2 : (2 : Nat) ^ (i - t) * W = 2 * (2 ^ d * W) := by
+    rw [hd, pow_succ]
+    ring
+  have key : (y + 2 ^ i * W) / 2 ^ t % 2 = y / 2 ^ t % 2 := by
+    rw [hpow, Nat.add_mul_div_left _ _ (show 0 < (2:Nat) ^ t by positivity), h2,
+        Nat.add_mul_mod_self_left]
+  rw [Nat.testBit_eq_decide_div_mod_eq, Nat.testBit_eq_decide_div_mod_eq, key]
+
+theorem tb_hi (y W i u : Nat) (hy : y < 2 ^ i) :
+    Nat.testBit (y + 2 ^ i * W) (i + u) = Nat.testBit W u := by
+  have key : (y + 2 ^ i * W) / 2 ^ (i + u) % 2 = W / 2 ^ u % 2 := by
+    rw [pow_add, ← Nat.div_div_eq_div_mul,
+        Nat.add_mul_div_left _ _ (show 0 < (2:Nat) ^ i by positivity),
+        Nat.div_eq_of_lt hy, Nat.zero_add]
+  rw [Nat.testBit_eq_decide_div_mod_eq, Nat.testBit_eq_decide_div_mod_eq, key]
+
+theorem mod_two_pow_succ (V m : Nat) :
+    V % 2 ^ (m + 1) = V % 2 ^ m + (if Nat.testBit V m then 2 ^ m else 0) := by
+  have hp : 0 < 2 ^ m := by positivity
+  have hrlt : V % 2 ^ m < 2 ^ m := Nat.mod_lt _ hp
+  have hq2 : V / 2 ^ m = 2 * (V / 2 ^ m / 2) + V / 2 ^ m % 2 :=
+    (Nat.div_add_mod (V / 2 ^ m) 2).symm
+  have hbit : Nat.testBit V m = decide (V / 2 ^ m % 2 = 1) :=
+    Nat.testBit_eq_decide_div_mod_eq
+  have hmm : V / 2 ^ m % 2 = 0 ∨ V / 2 ^ m % 2 = 1 := by omega
+  have hA : 2 ^ m * (V / 2 ^ m % 2) + V % 2 ^ m < 2 ^ (m + 1) := by
+    have h2 : (2 : Nat) ^ (m + 1) = 2 ^ m * 2 := by ring
+    rcases hmm with h | h <;> rw [h, h2] <;> omega
+  have hsplit : V = (2 ^ m * (V / 2 ^ m % 2) + V % 2 ^ m) + 2 ^ (m + 1) * (V / 2 ^ m / 2) := by
+    conv_lhs => rw [← Nat.div_add_mod V (2 ^ m)]
+    conv_lhs => rw [hq2]
+    ring
+  conv_lhs => rw [hsplit]
+  rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hA, hbit]
+  rcases hmm with h | h
+  · rw [h]; simp
+  · rw [h]; simp; omega
+
+/-- the band assignment reads bit `j` of its value on wire `base + j`. -/
+theorem bandAssign_at (base n v j : Nat) (hj : j < n) :
+    FormalRV.QParam.Ex1.bandAssign base n v (base + j) = Nat.testBit v j := by
+  simp only [FormalRV.QParam.Ex1.bandAssign]
+  rw [if_pos (by omega), show base + j - base = j from by omega]
+
+theorem bandAssign_off (base n v w : Nat) (hw : ¬ (base ≤ w ∧ w < base + n)) :
+    FormalRV.QParam.Ex1.bandAssign base n v w = false := by
+  simp only [FormalRV.QParam.Ex1.bandAssign]
+  rw [if_neg hw]
+
+/-- writing one wire of a band IS writing one bit of its value. -/
+theorem update_bandAssign (base n i : Nat) (hin : i < n) (b : Bool) (u v : Nat)
+    (h : ∀ t, t < n → Nat.testBit v t = if t = i then b else Nat.testBit u t) :
+    update (FormalRV.QParam.Ex1.bandAssign base n u) (base + i) b
+      = FormalRV.QParam.Ex1.bandAssign base n v := by
+  funext w
+  by_cases hw : base ≤ w ∧ w < base + n
+  · obtain ⟨h1, h2⟩ := hw
+    have hj : w = base + (w - base) := by omega
+    have hjn : w - base < n := by omega
+    rw [hj, bandAssign_at base n v _ hjn, h _ hjn]
+    by_cases he : w - base = i
+    · rw [if_pos he, he, update_eq]
+    · rw [if_neg he, update_neq _ _ _ _ (by omega), bandAssign_at base n u _ hjn]
+  · rw [update_neq _ _ _ _ (by omega), bandAssign_off base n u w hw,
+        bandAssign_off base n v w hw]
+
+/-! ## §Q.5 THE RUNG CHAIN IS ONE PHASE -/
+
+noncomputable def bket (dim base n v : Nat) : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ :=
+  f_to_vec dim (FormalRV.QParam.Ex1.bandAssign base n v)
+
+/-- `0`/`1` as a natural number. -/
+def bnat (b : Bool) : Nat := if b then 1 else 0
+
+/-- the rung angle IS `ph (2^s) (i+1)`. -/
+theorem exp_rung (i s : Nat) (h : s ≤ i) :
+    Complex.exp (((-(Real.pi / (2 : ℝ) ^ (i - s)) : ℝ) : ℂ) * Complex.I) = ph (2 ^ s) (i + 1) := by
+  rw [ph]
+  congr 1
+  have hi : i + 1 - s = (i - s) + 1 := by omega
+  have h2 : ((2 : ℂ) ^ i * 2) ≠ 0 := by
+    exact mul_ne_zero (pow_ne_zero _ two_ne_zero) two_ne_zero
+  have hs : ((2 : ℂ) ^ s) ≠ 0 := pow_ne_zero _ two_ne_zero
+  have hsplit : ((2 : ℂ) ^ i) = 2 ^ s * 2 ^ (i - s) := by
+    rw [← pow_add]
+    congr 1
+    omega
+  push_cast
+  rw [pow_succ, hsplit]
+  have hd : ((2 : ℂ) ^ (i - s)) ≠ 0 := pow_ne_zero _ two_ne_zero
+  field_simp
+
+theorem rung_acts (dim base n i : Nat) (hbn : base + n ≤ dim) (hin : i < n) (V : Nat) :
+    ∀ m, m ≤ i →
+      ascMat (rungMat dim base i) m * bket dim base n V
+        = ph (bnat (Nat.testBit V i) * (V % 2 ^ m)) (i + 1) • bket dim base n V := by
+  intro m
+  induction m with
+  | zero =>
+      intro _
+      rw [ascMat_zero, Matrix.one_mul, pow_zero, Nat.mod_one, Nat.mul_zero, ph_zero, one_smul]
+  | succ k ih =>
+      intro hk
+      rw [ascMat_succ, Matrix.mul_assoc, ih (by omega), Matrix.mul_smul]
+      have hmd : base + k < dim := by omega
+      have hid : base + i < dim := by omega
+      have hne : base + k ≠ base + i := by omega
+      have hcell : rungMat dim base i k * bket dim base n V
+          = (if FormalRV.QParam.Ex1.bandAssign base n V (base + k) = true
+                ∧ FormalRV.QParam.Ex1.bandAssign base n V (base + i) = true
+              then ph (2 ^ k) (i + 1) else 1) • bket dim base n V := by
+        show uc_eval (FormalRV.SQIRPort.controlled_Rz (base + k) (base + i)
+              (-(Real.pi / (2 : ℝ) ^ (i - k))) : BaseUCom dim) * bket dim base n V = _
+        rw [bket, FormalRV.SQIRPort.controlled_Rz_acts_on_basis_correct dim (base + k) (base + i)
+              hmd hid hne _ _, exp_rung i k (by omega)]
+      rw [hcell, smul_smul,
+          bandAssign_at base n V k (by omega), bandAssign_at base n V i (by omega),
+          mod_two_pow_succ V k]
+      congr 1
+      cases hbi : Nat.testBit V i <;> cases hbk : Nat.testBit V k <;>
+        simp [bnat, ph_zero, ph_add]
+
+/-! ## §Q.6 ONE STAGE — the rung phase, then the Hadamard split -/
+
+theorem tb_div_two (W u : Nat) : Nat.testBit (W / 2) u = Nat.testBit W (u + 1) := by
+  rw [Nat.testBit_eq_decide_div_mod_eq, Nat.testBit_eq_decide_div_mod_eq,
+      Nat.div_div_eq_div_mul, show (2 : Nat) * 2 ^ u = 2 ^ (u + 1) from by ring]
+
+theorem tb_band (y W i t : Nat) (hy : y < 2 ^ i) :
+    Nat.testBit (y + 2 ^ i * W) t
+      = if t < i then Nat.testBit y t else Nat.testBit W (t - i) := by
+  by_cases h : t < i
+  · rw [if_pos h, tb_lo y W i t h]
+  · rw [if_neg h, show t = i + (t - i) from by omega, tb_hi y W i _ hy]
+    congr 1
+    omega
+
+theorem ph_half (i : Nat) : ph (2 ^ i) (i + 1) = -1 := by
+  rw [ph]
+  have hpi : -(2 * (Real.pi : ℂ) * Complex.I) * ((2 ^ i : Nat) : ℂ) / ((2 : ℂ) ^ (i + 1))
+      = -((Real.pi : ℂ) * Complex.I) := by
+    have h2 : ((2 : ℂ) ^ i) ≠ 0 := pow_ne_zero _ two_ne_zero
+    push_cast
+    rw [pow_succ]
+    field_simp
+  rw [hpi, Complex.exp_neg, Complex.exp_pi_mul_I]
+  norm_num
+
+theorem sign_ph (b : Bool) (i : Nat) : (if b then (-1 : ℂ) else 1) = ph (bnat b * 2 ^ i) (i + 1) := by
+  cases b
+  · simp [bnat, ph_zero]
+  · simp [bnat, ph_half]
+
+theorem stage_step (dim base n i : Nat) (hbn : base + n ≤ dim) (hin : i < n)
+    (y W : Nat) (hy : y < 2 ^ i) :
+    stageMat dim base i * bket dim base n (y + 2 ^ i * W)
+      = ((Real.sqrt 2 / 2 : ℂ) * ph (bnat (Nat.testBit W 0) * y) (i + 1))
+          • bket dim base n (y + 2 ^ (i + 1) * (W / 2))
+        + ((Real.sqrt 2 / 2 : ℂ) * ph (bnat (Nat.testBit W 0) * y) (i + 1)
+            * ph (bnat (Nat.testBit W 0) * 2 ^ i) (i + 1))
+          • bket dim base n ((2 ^ i + y) + 2 ^ (i + 1) * (W / 2)) := by
+  have hylt : y < 2 ^ (i + 1) := by
+    have : (2 : Nat) ^ i ≤ 2 ^ (i + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
+    omega
+  have hylt2 : 2 ^ i + y < 2 ^ (i + 1) := by
+    have : (2 : Nat) ^ (i + 1) = 2 ^ i + 2 ^ i := by ring
+    omega
+  have hbi : Nat.testBit (y + 2 ^ i * W) i = Nat.testBit W 0 := by
+    rw [tb_band y W i i hy, if_neg (by omega), Nat.sub_self]
+  have hmod : (y + 2 ^ i * W) % 2 ^ i = y := by
+    rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hy]
+  -- the FALSE branch of the Hadamard
+  have hfalse : update (FormalRV.QParam.Ex1.bandAssign base n (y + 2 ^ i * W)) (base + i) false
+      = FormalRV.QParam.Ex1.bandAssign base n (y + 2 ^ (i + 1) * (W / 2)) := by
+    refine update_bandAssign base n i hin false _ _ (fun t _ => ?_)
+    rw [tb_band y (W / 2) (i + 1) t hylt, tb_band y W i t hy]
+    by_cases h1 : t < i
+    · rw [if_pos (show t < i + 1 from by omega), if_neg (show ¬ (t = i) from by omega),
+          if_pos h1]
+    · by_cases h2 : t = i
+      · rw [if_pos (show t < i + 1 from by omega), if_pos h2, h2]
+        exact Nat.testBit_lt_two_pow hy
+      · rw [if_neg (show ¬ (t < i + 1) from by omega), if_neg h2, if_neg h1, tb_div_two,
+            show t - (i + 1) + 1 = t - i from by omega]
+  -- the TRUE branch
+  have htrue : update (FormalRV.QParam.Ex1.bandAssign base n (y + 2 ^ i * W)) (base + i) true
+      = FormalRV.QParam.Ex1.bandAssign base n ((2 ^ i + y) + 2 ^ (i + 1) * (W / 2)) := by
+    refine update_bandAssign base n i hin true _ _ (fun t _ => ?_)
+    rw [tb_band (2 ^ i + y) (W / 2) (i + 1) t hylt2, tb_band y W i t hy,
+        show (2 : Nat) ^ i + y = y + 2 ^ i * 1 from by ring]
+    by_cases h1 : t < i
+    · rw [if_pos (show t < i + 1 from by omega), tb_band y 1 i t hy, if_pos h1,
+          if_neg (show ¬ (t = i) from by omega), if_pos h1]
+    · by_cases h2 : t = i
+      · rw [if_pos (show t < i + 1 from by omega), tb_band y 1 i t hy,
+            if_neg (show ¬ (t < i) from by omega), if_pos h2, h2, Nat.sub_self]
+        rfl
+      · rw [if_neg (show ¬ (t < i + 1) from by omega), if_neg h2, if_neg h1, tb_div_two,
+            show t - (i + 1) + 1 = t - i from by omega]
+  have hH : uc_eval (BaseUCom.H (base + i) : BaseUCom dim) * bket dim base n (y + 2 ^ i * W)
+      = (Real.sqrt 2 / 2 : ℂ) • bket dim base n (y + 2 ^ (i + 1) * (W / 2))
+        + (ph (bnat (Nat.testBit W 0) * 2 ^ i) (i + 1) * (Real.sqrt 2 / 2 : ℂ))
+            • bket dim base n ((2 ^ i + y) + 2 ^ (i + 1) * (W / 2)) := by
+    rw [FormalRV.QParam.Ex1.uc_eval_H_eq_pad, bket,
+        f_to_vec_H_proved dim (base + i) (by omega), hfalse, htrue,
+        bandAssign_at base n (y + 2 ^ i * W) i (by omega), hbi, sign_ph]
+    rfl
+  rw [stageMat, Matrix.mul_assoc,
+      rung_acts dim base n i hbn hin (y + 2 ^ i * W) i (le_refl i), hmod, hbi,
+      Matrix.mul_smul, hH, smul_add, smul_smul, smul_smul]
+  rw [show ph (bnat (Nat.testBit W 0) * y) (i + 1)
+          * (ph (bnat (Nat.testBit W 0) * 2 ^ i) (i + 1) * (Real.sqrt 2 / 2 : ℂ))
+        = (Real.sqrt 2 / 2 : ℂ) * ph (bnat (Nat.testBit W 0) * y) (i + 1)
+            * ph (bnat (Nat.testBit W 0) * 2 ^ i) (i + 1) from by ring,
+      show ph (bnat (Nat.testBit W 0) * y) (i + 1) * (Real.sqrt 2 / 2 : ℂ)
+        = (Real.sqrt 2 / 2 : ℂ) * ph (bnat (Nat.testBit W 0) * y) (i + 1) from by ring]
+
+/-! ## §Q.7 THE LADDER — the invariant, and its induction -/
+
+/-- the state after `i` stages: a uniform superposition over the low `i` wires, each branch
+    carrying the phase `e^{-2πi·y·rev(i,v₀)/2^i}`, with the high wires still holding `v₀`. -/
+noncomputable def psi (dim base n i v0 : Nat) : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ :=
+  ∑ y ∈ Finset.range (2 ^ i),
+    ((Real.sqrt 2 / 2 : ℂ) ^ i * ph (y * revN i v0) i) • bket dim base n (y + 2 ^ i * (v0 / 2 ^ i))
+
+/-- `rev` at width `i+1` is `2·rev(i) + bitᵢ` — the corpus's own `revBits` recursion, read off
+    `revBitsN_eq_fb`. -/
+theorem revN_succ (i v : Nat) : revN (i + 1) v = 2 * revN i v + bnat (Nat.testBit v i) := by
+  have h1 : revBitsN (i + 1) (i + 1) v
+      = revBitsN i (i + 1) v + bitN v i * 2 ^ (i + 1 - 1 - i) := rfl
+  have h2 : revBitsN i (i + 1) v = 2 ^ (i + 1 - i) * funbool_to_nat i (fun j => Nat.testBit v j) :=
+    revBitsN_eq_fb (i + 1) v i (by omega)
+  have h3 : revBitsN i i v = 2 ^ (i - i) * funbool_to_nat i (fun j => Nat.testBit v j) :=
+    revBitsN_eq_fb i v i (le_refl i)
+  have hbit : bitN v i = bnat (Nat.testBit v i) := by
+    unfold bitN bnat
+    rw [Nat.testBit_eq_decide_div_mod_eq]
+  show revBitsN (i + 1) (i + 1) v = 2 * revBitsN i i v + bnat (Nat.testBit v i)
+  have e1 : i + 1 - 1 - i = 0 := by omega
+  have e2 : i + 1 - i = 1 := by omega
+  have e3 : i - i = 0 := by omega
+  rw [h1, h2, h3, hbit, e1, e2, e3]
+  ring
+
+theorem ladder_acts (dim base n : Nat) (hbn : base + n ≤ dim) (v0 : Nat) :
+    ∀ i, i ≤ n → ascMat (stageMat dim base) i * bket dim base n v0 = psi dim base n i v0 := by
+  intro i
+  induction i with
+  | zero =>
+      intro _
+      rw [ascMat_zero, Matrix.one_mul, psi]
+      simp [ph_zero]
+  | succ i ih =>
+      intro hi1
+      have hin : i < n := by omega
+      have hW : v0 / 2 ^ (i + 1) = (v0 / 2 ^ i) / 2 := by
+        rw [Nat.div_div_eq_div_mul, show (2 : Nat) ^ i * 2 = 2 ^ (i + 1) from by ring]
+      have hbit : Nat.testBit (v0 / 2 ^ i) 0 = Nat.testBit v0 i := by
+        rw [Nat.testBit_eq_decide_div_mod_eq, Nat.testBit_eq_decide_div_mod_eq]
+        simp
+      rw [ascMat_succ, Matrix.mul_assoc, ih (by omega), psi, Matrix.mul_sum]
+      have hterm : ∀ y ∈ Finset.range (2 ^ i),
+          stageMat dim base i
+              * (((Real.sqrt 2 / 2 : ℂ) ^ i * ph (y * revN i v0) i)
+                  • bket dim base n (y + 2 ^ i * (v0 / 2 ^ i)))
+            = (((Real.sqrt 2 / 2 : ℂ) ^ i * ph (y * revN i v0) i)
+                  * ((Real.sqrt 2 / 2 : ℂ) * ph (bnat (Nat.testBit v0 i) * y) (i + 1)))
+                • bket dim base n (y + 2 ^ (i + 1) * (v0 / 2 ^ (i + 1)))
+              + (((Real.sqrt 2 / 2 : ℂ) ^ i * ph (y * revN i v0) i)
+                  * ((Real.sqrt 2 / 2 : ℂ) * ph (bnat (Nat.testBit v0 i) * y) (i + 1)
+                      * ph (bnat (Nat.testBit v0 i) * 2 ^ i) (i + 1)))
+                • bket dim base n ((2 ^ i + y) + 2 ^ (i + 1) * (v0 / 2 ^ (i + 1))) := by
+        intro y hy
+        rw [Finset.mem_range] at hy
+        rw [Matrix.mul_smul,
+            stage_step dim base n i hbn hin y (v0 / 2 ^ i) hy, hbit, hW, smul_add,
+            smul_smul, smul_smul]
+      rw [Finset.sum_congr rfl hterm, Finset.sum_add_distrib, psi,
+          show (2 : Nat) ^ (i + 1) = 2 ^ i + 2 ^ i from by ring, Finset.sum_range_add]
+      have hpow : (2 : Nat) ^ i + 2 ^ i = 2 ^ (i + 1) := by ring
+      refine congrArg₂ (· + ·) (Finset.sum_congr rfl (fun y hy => ?_))
+        (Finset.sum_congr rfl (fun y hy => ?_))
+      · rw [Finset.mem_range] at hy
+        rw [hpow, hW]
+        congr 1
+        rw [revN_succ i v0, pow_succ]
+        rw [show y * (2 * revN i v0 + bnat (Nat.testBit v0 i))
+              = 2 * (y * revN i v0) + bnat (Nat.testBit v0 i) * y from by ring,
+            ph_add, ph_double]
+        ring
+      · rw [Finset.mem_range] at hy
+        rw [hpow, hW]
+        congr 1
+        rw [revN_succ i v0, pow_succ]
+        rw [show (2 ^ i + y) * (2 * revN i v0 + bnat (Nat.testBit v0 i))
+              = (2 * (y * revN i v0) + (bnat (Nat.testBit v0 i) * y
+                  + bnat (Nat.testBit v0 i) * 2 ^ i)) + 2 ^ (i + 1) * revN i v0 from by ring,
+            ph_shift, ph_add, ph_add, ph_double]
+        ring
+
+/-! ## §Q.8 THE REVERSING SWAP LAYER -/
+
+theorem swpMat_basis (dim A B : Nat) (hA : A < dim) (hB : B < dim) (hne : A ≠ B) (f : BasisFn) :
+    swpMat dim A B * f_to_vec dim f = f_to_vec dim (swapAct A B f) := by
+  rw [swpMat, Matrix.mul_assoc, Matrix.mul_assoc,
+      f_to_vec_CNOT_proved dim A B f hA hB hne,
+      f_to_vec_CNOT_proved dim B A _ hB hA (Ne.symm hne),
+      f_to_vec_CNOT_proved dim A B _ hA hB hne]
+  congr 1
+  funext k
+  simp only [swapAct, update]
+  by_cases h0 : k = A <;> by_cases h1 : k = B <;>
+    simp [h0, h1, hne, Ne.symm hne] <;> cases f A <;> cases f B <;> simp
+
+theorem swapFoldMat_acts (dim : Nat) (wa wb : Nat → Nat) :
+    ∀ (m : Nat), (∀ k, k < m → wa k < dim ∧ wb k < dim ∧ wa k ≠ wb k) → ∀ f : BasisFn,
+      ascMat (fun k => swpMat dim (wa k) (wb k)) m * f_to_vec dim f
+        = f_to_vec dim (swapFold wa wb m f) := by
+  intro m
+  induction m with
+  | zero => intro _ f; rw [ascMat_zero, Matrix.one_mul]; rfl
+  | succ k ih =>
+      intro hd f
+      obtain ⟨h1, h2, h3⟩ := hd k (by omega)
+      rw [ascMat_succ, Matrix.mul_assoc, ih (fun j hj => hd j (by omega)) f,
+          swpMat_basis dim (wa k) (wb k) h1 h2 h3, swapFold_succ]
+
+theorem swapFold_band (base n w : Nat) :
+    swapFold (fun k => base + k) (fun k => base + n - 1 - k) (n / 2)
+        (FormalRV.QParam.Ex1.bandAssign base n w)
+      = FormalRV.QParam.Ex1.bandAssign base n (revN n w) := by
+  have hwa : ∀ a b, a < n / 2 → b < n / 2 → base + a = base + b → a = b := by
+    intro a b _ _ h; omega
+  have hwb : ∀ a b, a < n / 2 → b < n / 2 → base + n - 1 - a = base + n - 1 - b → a = b := by
+    intro a b ha hb h; omega
+  have hab : ∀ a b, a < n / 2 → b < n / 2 → base + a ≠ base + n - 1 - b := by
+    intro a b ha hb; omega
+  funext j
+  by_cases hj : base ≤ j ∧ j < base + n
+  · obtain ⟨hj1, hj2⟩ := hj
+    have hjt : j = base + (j - base) := by omega
+    have htn : j - base < n := by omega
+    rw [hjt, bandAssign_at base n (revN n w) _ htn, testBit_revN n w _ htn]
+    by_cases hc1 : j - base < n / 2
+    · rw [(swapFold_at (fun k => base + k) (fun k => base + n - 1 - k)
+            (FormalRV.QParam.Ex1.bandAssign base n w) (n / 2) hwa hwb hab
+            (n / 2) (le_refl _) (j - base) hc1).1,
+          show base + n - 1 - (j - base) = base + (n - 1 - (j - base)) from by omega,
+          bandAssign_at base n w _ (by omega)]
+    · by_cases hc2 : n - 1 - (j - base) < n / 2
+      · have hh := (swapFold_at (fun k => base + k) (fun k => base + n - 1 - k)
+            (FormalRV.QParam.Ex1.bandAssign base n w) (n / 2)
+            hwa hwb hab (n / 2) (le_refl _) (n - 1 - (j - base)) hc2).2
+        rw [show base + n - 1 - (n - 1 - (j - base)) = base + (j - base) from by omega] at hh
+        rw [hh, bandAssign_at base n w _ (by omega)]
+      · rw [swapFold_off (fun k => base + k) (fun k => base + n - 1 - k)
+              (FormalRV.QParam.Ex1.bandAssign base n w) (base + (j - base)) (n / 2)
+              (fun i hi => ⟨show base + (j - base) ≠ base + i from by omega,
+                            show base + (j - base) ≠ base + n - 1 - i from by omega⟩),
+            bandAssign_at base n w _ htn]
+        congr 1
+        omega
+  · have hj' : j < base ∨ base + n ≤ j := by omega
+    rw [swapFold_off (fun k => base + k) (fun k => base + n - 1 - k)
+          (FormalRV.QParam.Ex1.bandAssign base n w) j (n / 2)
+          (fun i hi => ⟨show j ≠ base + i from by omega,
+                        show j ≠ base + n - 1 - i from by omega⟩),
+        bandAssign_off base n w j hj, bandAssign_off base n (revN n w) j hj]
+
+theorem swapLayer_acts (dim base n : Nat) (hbn : base + n ≤ dim) (w : Nat) :
+    ascMat (fun k => swpMat dim (base + k) (base + n - 1 - k)) (n / 2) * bket dim base n w
+      = bket dim base n (revN n w) := by
+  rw [bket, swapFoldMat_acts dim (fun k => base + k) (fun k => base + n - 1 - k) (n / 2)
+        (fun k hk => ⟨show base + k < dim from by omega,
+                      show base + n - 1 - k < dim from by omega,
+                      show base + k ≠ base + n - 1 - k from by omega⟩) _,
+      swapFold_band base n w, bket]
+
+/-! ## §Q.8b `rev` IS AN INVOLUTION ON `[0, 2ⁿ)` -/
+
+theorem revN_lt (n v : Nat) : revN n v < 2 ^ n := by
+  have h : revN n v = funbool_to_nat n (fun j => Nat.testBit v j) := by
+    rw [show revN n v = revBitsN n n v from rfl, revBitsN_eq_fb n v n (le_refl n)]
+    simp
+  rw [h]
+  exact funbool_to_nat_lt n _
+
+theorem revN_revN (n x : Nat) (hx : x < 2 ^ n) : revN n (revN n x) = x := by
+  refine Nat.eq_of_testBit_eq (fun t => ?_)
+  by_cases ht : t < n
+  · rw [testBit_revN n (revN n x) t ht, testBit_revN n x _ (by omega),
+        show n - 1 - (n - 1 - t) = t from by omega]
+  · rw [Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le (revN_lt n (revN n x))
+          (Nat.pow_le_pow_right (by norm_num) (by omega))),
+        Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hx
+          (Nat.pow_le_pow_right (by norm_num) (by omega)))]
+
+/-! ## §Q.8c THE WHOLE GADGET, AS A STATE MAP -/
+
+theorem qftInvMat_acts (dim base n : Nat) (hbn : base + n ≤ dim) (x : Nat) (hx : x < 2 ^ n) :
+    qftInvMat dim base n * bket dim base n (revN n x)
+      = ∑ y ∈ Finset.range (2 ^ n),
+          ((Real.sqrt 2 / 2 : ℂ) ^ n * ph (y * x) n) • bket dim base n (revN n y) := by
+  rw [qftInvMat, Matrix.mul_assoc,
+      ladder_acts dim base n hbn (revN n x) n (le_refl n), psi,
+      revN_revN n x hx, Nat.div_eq_of_lt (revN_lt n x), Matrix.mul_sum]
+  refine Finset.sum_congr rfl (fun y hy => ?_)
+  rw [Matrix.mul_smul, Nat.mul_zero, Nat.add_zero,
+      swapLayer_acts dim base n hbn y]
+
+/-! ## §Q.9 THE PARSE, AND THE ROW -/
+
+theorem shQftInv_binders :
+    shQftInvReq.binders = [("x", some ((SExpr.lit 2).pow (SExpr.var "n")))] := rfl
+
+/-- the band both assertions name. -/
+def qBand : Band := .range .q (.var "base") ((SExpr.var "base").add (SExpr.var "n"))
+
+/-- the parsed `ensures` coefficient `ω(-(x·y), 2ⁿ) / √(2ⁿ)`. -/
+def qCoeff : SExpr :=
+  (SExpr.omega (SExpr.neg ((SExpr.var "x").mul (SExpr.var "y")))
+      ((SExpr.lit 2).pow (SExpr.var "n"))).div ((SExpr.lit 2).pow (SExpr.var "n")).sqrt
+
+theorem shQftInv_assumes : shQftInvReq.assumes
+    = some { ket := .w (.ketE (.app "rev" [.var "n", .var "x"]) qBand) } := rfl
+
+theorem shQftInv_ensures : shQftInvReq.ensures
+    = some { ket := Ket.sum "y" ((SExpr.lit 2).pow (SExpr.var "n"))
+                      (.smul qCoeff
+                        (.w (.ketE (.app "rev" [.var "n", .var "y"]) qBand))) } := rfl
+
+/-- ★ the parsed coefficient IS `2^{-n/2}·e^{-2πi·y·x/2ⁿ}` — the `ω` arm read off the interpreter,
+    not assumed. -/
+theorem qftInv_coeff (F : Nat) (c : Ctx) (n j k : Nat)
+    (hpow : SExpr.evalF shDefs F c ((SExpr.lit 2).pow (SExpr.var "n")) = ((2 ^ n : Nat) : ℂ))
+    (hx : SExpr.evalF shDefs F c (SExpr.var "x") = (j : ℂ))
+    (hy : SExpr.evalF shDefs F c (SExpr.var "y") = (k : ℂ)) :
+    SExpr.evalF shDefs F c qCoeff = (Real.sqrt 2 / 2 : ℂ) ^ n * ph (k * j) n := by
+  have hcast : ((2 ^ n : Nat) : ℂ) = (2 : ℂ) ^ n := by push_cast; ring
+  have hre : (((2 ^ n : Nat) : ℂ)).re = (2 : ℝ) ^ n := by
+    rw [Complex.natCast_re]
+    push_cast
+    ring
+  have hne : ((2 ^ n : Nat) : ℂ) ≠ 0 := by
+    rw [hcast]; exact pow_ne_zero _ two_ne_zero
+  have hneg : SExpr.evalF shDefs F c (SExpr.neg ((SExpr.var "x").mul (SExpr.var "y")))
+      = -((j : ℂ) * (k : ℂ)) := by
+    conv_lhs => rw [SExpr.evalF]
+    congr 1
+    conv_lhs => rw [SExpr.evalF]
+    rw [hx, hy]
+  have hom : SExpr.evalF shDefs F c
+        (SExpr.omega (SExpr.neg ((SExpr.var "x").mul (SExpr.var "y")))
+          ((SExpr.lit 2).pow (SExpr.var "n")))
+      = Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (-((j : ℂ) * (k : ℂ)))
+          / ((2 ^ n : Nat) : ℂ)) := by
+    conv_lhs => rw [SExpr.evalF]
+    simp only [hneg, hpow]
+    rw [if_neg hne]
+  have hsq : SExpr.evalF shDefs F c ((SExpr.lit 2).pow (SExpr.var "n")).sqrt
+      = ((Real.sqrt ((2 : ℝ) ^ n) : ℝ) : ℂ) := by
+    conv_lhs => rw [SExpr.evalF]
+    rw [hpow, hre]
+  have hdiv : SExpr.evalF shDefs F c qCoeff
+      = SExpr.evalF shDefs F c
+          (SExpr.omega (SExpr.neg ((SExpr.var "x").mul (SExpr.var "y")))
+            ((SExpr.lit 2).pow (SExpr.var "n")))
+        / SExpr.evalF shDefs F c ((SExpr.lit 2).pow (SExpr.var "n")).sqrt := by
+    conv_lhs => rw [qCoeff, SExpr.evalF]
+  rw [hdiv, hom, hsq, FormalRV.QParam.Ex1.sqrt2_half_pow, ph]
+  rw [show 2 * (Real.pi : ℂ) * Complex.I * (-((j : ℂ) * (k : ℂ))) / ((2 ^ n : Nat) : ℂ)
+        = -(2 * (Real.pi : ℂ) * Complex.I) * ((k * j : Nat) : ℂ) / ((2 : ℂ) ^ n) from by
+      push_cast
+      ring]
+  ring
+
+theorem shQftInv_correct (F : Nat) (c : Ctx) (dim base n : Nat)
+    (hbn : base + n ≤ dim)
+    (hbnd : toN (SExpr.evalF shDefs F c ((SExpr.lit 2).pow (SExpr.var "n"))) = 2 ^ n)
+    (hB : ∀ z : ℂ, SExpr.evalF shDefs F (c.withVar "x" z) (SExpr.var "base") = (base : ℂ))
+    (hH : ∀ z : ℂ, SExpr.evalF shDefs F (c.withVar "x" z)
+            ((SExpr.var "base").add (SExpr.var "n")) = ((base + n : Nat) : ℂ))
+    (hB2 : ∀ z w : ℂ, SExpr.evalF shDefs F ((c.withVar "x" z).withVar "y" w)
+            (SExpr.var "base") = (base : ℂ))
+    (hH2 : ∀ z w : ℂ, SExpr.evalF shDefs F ((c.withVar "x" z).withVar "y" w)
+            ((SExpr.var "base").add (SExpr.var "n")) = ((base + n : Nat) : ℂ))
+    (hbnd2 : ∀ z : ℂ, toN (SExpr.evalF shDefs F (c.withVar "x" z)
+            ((SExpr.lit 2).pow (SExpr.var "n"))) = 2 ^ n)
+    (hpow2 : ∀ z w : ℂ, SExpr.evalF shDefs F ((c.withVar "x" z).withVar "y" w)
+            ((SExpr.lit 2).pow (SExpr.var "n")) = ((2 ^ n : Nat) : ℂ))
+    (hrevPre : ∀ j : Nat, toN (SExpr.evalF shDefs F (c.withVar "x" (j : ℂ))
+            (SExpr.app "rev" [.var "n", .var "x"])) = revN n j)
+    (hrevPost : ∀ j k : Nat, toN (SExpr.evalF shDefs F
+            ((c.withVar "x" (j : ℂ)).withVar "y" (k : ℂ))
+            (SExpr.app "rev" [.var "n", .var "y"])) = revN n k) :
+    specTriple shQftInvReq shDefs F c dim (qftInvCom dim base n) := by
+  have hxv : ∀ (z w : ℂ),
+      SExpr.evalF shDefs F ((c.withVar "x" z).withVar "y" w) (SExpr.var "x") = z := by
+    intro z w
+    simp [SExpr.evalF, Ctx.withVar, Ctx.lookupVar]
+  have hyv : ∀ (z w : ℂ),
+      SExpr.evalF shDefs F ((c.withVar "x" z).withVar "y" w) (SExpr.var "y") = w := by
+    intro z w
+    simp [SExpr.evalF, Ctx.withVar, Ctx.lookupVar]
+  refine specTriple_of_conjugation shQftInvReq shDefs F c dim _ (qftInvMat dim base n)
+    (c_eval_qftInvCom dim base n) _ _ shQftInv_assumes shQftInv_ensures rfl ?_
+  rw [shQftInv_binders]
+  intro j hj
+  rw [hbnd] at hj
+  -- the `assumes` state
+  have hpre : Ket.toVec shDefs F (c.withVar "x" (j : ℂ)) dim
+        (.w (.ketE (.app "rev" [.var "n", .var "x"]) qBand))
+      = bket dim base n (revN n j) := by
+    rw [toVec_of_isBasis _ _ _ _ _ rfl, bket]
+    congr 1
+    simp only [basisOf, qBand,
+      wires_range2 shDefs F _ (SExpr.var "base") ((SExpr.var "base").add (SExpr.var "n"))
+        base n (hB _) (hH _), hrevPre j]
+    exact writeBits_range_base base n (revN n j)
+  -- the `ensures` state
+  have hbr : ∀ k : Nat,
+      Ket.toVec shDefs F ((c.withVar "x" (j : ℂ)).withVar "y" ((k : Nat) : ℂ)) dim
+          (.smul qCoeff (.w (.ketE (.app "rev" [.var "n", .var "y"]) qBand)))
+        = ((Real.sqrt 2 / 2 : ℂ) ^ n * ph (k * j) n) • bket dim base n (revN n k) := by
+    intro k
+    rw [toVec_smul, qftInv_coeff F _ n j k (hpow2 _ _) (hxv _ _) (hyv _ _),
+        toVec_of_isBasis _ _ _ _ _ rfl, bket]
+    congr 2
+    simp only [basisOf, qBand,
+      wires_range2 shDefs F _ (SExpr.var "base") ((SExpr.var "base").add (SExpr.var "n"))
+        base n (hB2 _ _) (hH2 _ _), hrevPost j k]
+    exact writeBits_range_base base n (revN n k)
+  have hpost : Ket.toVec shDefs F (c.withVar "x" (j : ℂ)) dim
+        (Ket.sum "y" ((SExpr.lit 2).pow (SExpr.var "n"))
+          (.smul qCoeff (.w (.ketE (.app "rev" [.var "n", .var "y"]) qBand))))
+      = ∑ y ∈ Finset.range (2 ^ n),
+          ((Real.sqrt 2 / 2 : ℂ) ^ n * ph (y * j) n) • bket dim base n (revN n y) := by
+    rw [toVec_sum, hbnd2]
+    simp [hbr, finset_range_sum_eq_list, map_flatMap_singleton]
+  show qftInvMat dim base n * Ket.toVec shDefs F (c.withVar "x" (j : ℂ)) dim _ = _
+  rw [hpre, hpost, qftInvMat_acts dim base n hbn j hj]
+
+/-- ⚠⚠ **THE ANTI-VACUITY WITNESS.**  Every hypothesis of `shQftInv_correct` is an evaluation
+    fact about the PARSE, and an unsatisfiable one would make the row prove nothing while going
+    green.  They are inhabited: at `n = 2`, `base = 0`, `dim = 2` — a width that really runs the
+    ladder AND the reversing swap layer (`n / 2 = 1`, so the swap is not a zero-trip loop). -/
+theorem shQftInv_row_is_satisfiable (F : Nat) :
+    specTriple shQftInvReq shDefs (F + 4)
+      { vars := [("n", ((2 : Nat) : ℂ)), ("base", ((0 : Nat) : ℂ))] } 2
+      (qftInvCom 2 0 2) := by
+  refine shQftInv_correct (F + 4) _ 2 0 2 (by omega) ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
+  · refine valN_toN ?_
+    refine valN_pow _ _ _ _ _ 2 2 (valN_lit _ _ _ _) ?_
+    refine valN_var _ _ _ _ _ ?_
+    simp [Ctx.lookupVar]
+  · intro z
+    refine valN_var _ _ _ _ _ ?_
+    simp [Ctx.withVar, Ctx.lookupVar]
+  · intro z
+    refine valN_add _ _ _ _ _ 0 2 ?_ ?_ <;>
+      (refine valN_var _ _ _ _ _ ?_; simp [Ctx.withVar, Ctx.lookupVar])
+  · intro z w
+    refine valN_var _ _ _ _ _ ?_
+    simp [Ctx.withVar, Ctx.lookupVar]
+  · intro z w
+    refine valN_add _ _ _ _ _ 0 2 ?_ ?_ <;>
+      (refine valN_var _ _ _ _ _ ?_; simp [Ctx.withVar, Ctx.lookupVar])
+  · intro z
+    refine valN_toN ?_
+    refine valN_pow _ _ _ _ _ 2 2 (valN_lit _ _ _ _) ?_
+    refine valN_var _ _ _ _ _ ?_
+    simp [Ctx.withVar, Ctx.lookupVar]
+  · intro z w
+    refine valN_pow _ _ _ _ _ 2 2 (valN_lit _ _ _ _) ?_
+    refine valN_var _ _ _ _ _ ?_
+    simp [Ctx.withVar, Ctx.lookupVar]
+  · intro j
+    refine valN_toN ?_
+    exact sh_rev_value F _ (SExpr.var "n") (SExpr.var "x") 2 j
+      (by refine valN_var _ _ _ _ _ ?_; simp [Ctx.withVar, Ctx.lookupVar])
+      (by refine valN_var _ _ _ _ _ ?_; simp [Ctx.withVar, Ctx.lookupVar])
+  · intro j k
+    refine valN_toN ?_
+    exact sh_rev_value F _ (SExpr.var "n") (SExpr.var "y") 2 k
+      (by refine valN_var _ _ _ _ _ ?_; simp [Ctx.withVar, Ctx.lookupVar])
+      (by refine valN_var _ _ _ _ _ ?_; simp [Ctx.withVar, Ctx.lookupVar])
+
+/-- ⚠ ANTI-VACUITY, second half: the CIRCUIT the row is about is the one the `.prog` lowers to,
+    and it is not `cskip` — at `n = 2` it carries a rung, two Hadamards and a swap. -/
+theorem qftInvCom_is_not_skip : qftInvCom 2 0 2 ≠ Com.cskip := by
+  intro h
+  exact absurd h (by simp [qftInvCom, ascCom, stageCom, swp])
+
+end QftInv
+
 end FormalRV.QParamSpec.CorpusShor
