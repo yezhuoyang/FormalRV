@@ -388,7 +388,7 @@ this file INSTANTIATES it.  `phG_has_gw` below is the whole cost of the crossing
 WITHOUT EVALUATING, so the inner call arrives carrying `pow (lit 2) (lit w1)` — not `lit (2^w1)`,
 which is the shape `ulGrayWalk_cost` is stated at.  `oh_args_norm` is that one step. -/
 
-open FormalRV.QParamSpec.CorpusArithResourceGrayWalk (gwHas gwP gwS ulGrayWalk_cost)
+open FormalRV.QParamSpec.CorpusArithResourceGrayWalk (gwHas gwP gwS ulGrayWalk_cost scale_gwP)
 open FormalRV.QParamSpec.CorpusArithResourceUnaryLookupIter (list_range_map_sum)
 open FormalRV.QParamSpec.CorpusArithResourceCuccaro (popc_value_gen popcBody)
 open FormalRV.QParamSpec.Grover (popcN)
@@ -579,12 +579,6 @@ spent the effort on the walk.
 `rfl` pin below is what catches it. -/
 
 qparmspec_def rPS from "FormalRV/Arithmetic/Phaseup/phaseup.prog" for "phPhaseupSkeleton"
-
-/-- ★ `scale n gwP` with the five keys exposed — `specCostOK` projects, and `scale` does not
-    reduce far enough on its own. -/
-theorem scale_gwP (n : Nat) :
-    scale n gwP = { t := 14*n, toff := 2*n, cliff := 3*n, rot := 0, meas := 0 } := by
-  simp [scale, Nat.mul_comm]
 
 /-- §7.1 ★★★★★★ **THE PRICED PARSE** — two reads and a walk, summed by `cost_seq`. -/
 theorem phPhaseupSkeleton_cost (aenv : ArrEnv) (env : VarEnv) (TVa : Nat → Nat)

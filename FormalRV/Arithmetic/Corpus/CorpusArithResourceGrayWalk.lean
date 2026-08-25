@@ -103,6 +103,13 @@ abbrev gwS (d : Nat) (x : Nat × Nat × Nat) : Cost :=
 
 abbrev gwThr (d : Nat) : Nat := 8 * d + 5
 
+/-- ★ `scale n gwP` with the five keys EXPOSED.  `specCostOK` projects on a key and `scale` does
+    not reduce that far on its own, so every caller of the walk needs this bridge — it lives here
+    so that `phaseup` and `windowed` cite one copy. -/
+theorem scale_gwP (n : Nat) :
+    scale n gwP = { t := 14*n, toff := 2*n, cliff := 3*n, rot := 0, meas := 0 } := by
+  simp [scale, Nat.mul_comm]
+
 /-! ## §2 ★★★★★ `hS` — THE INDEX SPLIT, AND IT IS THE ONLY `Finset` REASONING HERE -/
 
 theorem gw_hS : ∀ d x, gwS WD TO TVa (d+1) x
@@ -442,6 +449,7 @@ pointwise `Finset.sum_congr`, which is `omega` per term — the same `0 + k` tra
 cells earlier in this campaign, one level up. -/
 
 open FormalRV.QParamSpec.CorpusArithResourceUnaryLookupIter (v_wc_gen)
+open FormalRV.QParamSpec.CorpusArithResourceCuccaro (popcBody)
 
 qparmspec_def rGR from "FormalRV/Arithmetic/UnaryLookup/unarylookup.prog" for "ulGrayRead"
 
@@ -501,28 +509,47 @@ theorem gwS_root (TVa : Nat → Nat) (Wv : Nat) :
   simp only [gwS]
   exact Finset.sum_congr rfl (fun j _ => by congr 2; omega)
 
-/-- §6.3 the block's own Σ as a value — `v_wc_gen` under `evalF_sum_nat`. -/
+/-- §6.3 the block's own Σ as a value — `v_wc_gen` under `evalF_sum_nat`.
+    ⚠⚠ STATED AT AN ARBITRARY `DefEnv`, not at `ulD`.  `windowed.prog`'s `grayCliff` define has
+    THIS EXPRESSION as its body, character for character, so a version pinned to `ulD` would have
+    forced a second copy one lane over — the same specialisation the genv fix removed above. -/
+theorem v_grSum_gen (de : DefEnv)
+    (hlkP : de.find? (fun q => q.1 == "popc")
+      = some ("popc", { params := ["n","x"], body := popcBody }))
+    (hlkB : de.find? (fun q => q.1 == "bit")
+      = some ("bit", { params := ["e","k"],
+                       body := SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2) }))
+    (F : Nat) (c : Ctx) (Wv WDv TOv : Nat) (TVa : Nat → Nat)
+    (hw : c.lookupVar "w" = ((Wv : ℕ) : ℂ)) (hwd : c.lookupVar "W" = ((WDv : ℕ) : ℂ))
+    (hto : c.lookupVar "tOff" = ((TOv : ℕ) : ℂ))
+    (hTc : ∀ n, c.lookupArr "T" n = ((TVa n : ℕ) : ℂ)) :
+    SExpr.evalF de (F+2) c
+        (SExpr.sum "v" (SExpr.pow (SExpr.lit 2) (SExpr.var "w")) grLeafE)
+      = (((∑ v ∈ Finset.range (2^Wv), popcN (TVa (TOv + v)) WDv : Nat)) : ℂ) := by
+  have hbd : toN (SExpr.evalF de (F+2) c (SExpr.pow (SExpr.lit 2) (SExpr.var "w"))) = 2^Wv :=
+    valN_toN (valN_pow de (F+2) c _ _ 2 Wv (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw))
+  have hpt : ∀ j, j < 2^Wv →
+      SExpr.evalF de (F+2) (c.withVar "v" ((j : ℕ) : ℂ)) grLeafE
+        = (((popcN (TVa (TOv + j)) WDv : Nat)) : ℂ) := by
+    intro j _
+    exact v_wc_gen de hlkP hlkB F (c.withVar "v" ((j : ℕ) : ℂ))
+      WDv TOv j (TVa (TOv + j))
+      (by simpa [Ctx.withVar, Ctx.lookupVar] using hwd)
+      (by simpa [Ctx.withVar, Ctx.lookupVar] using hto)
+      (by simp [Ctx.withVar, Ctx.lookupVar])
+      (by simpa [Ctx.withVar] using hTc (TOv + j))
+  rw [evalF_sum_nat de (F+2) c "v" _ _ (2^Wv)
+        (fun j => popcN (TVa (TOv + j)) WDv) hbd hpt, list_range_map_sum]
+
+/-- the `ulD` instance — this row's own column reads unchanged. -/
 theorem v_grSum (F : Nat) (c : Ctx) (Wv WDv TOv : Nat) (TVa : Nat → Nat)
     (hw : c.lookupVar "w" = ((Wv : ℕ) : ℂ)) (hwd : c.lookupVar "W" = ((WDv : ℕ) : ℂ))
     (hto : c.lookupVar "tOff" = ((TOv : ℕ) : ℂ))
     (hTc : ∀ n, c.lookupArr "T" n = ((TVa n : ℕ) : ℂ)) :
     SExpr.evalF ulD (F+2) c
         (SExpr.sum "v" (SExpr.pow (SExpr.lit 2) (SExpr.var "w")) grLeafE)
-      = (((∑ v ∈ Finset.range (2^Wv), popcN (TVa (TOv + v)) WDv : Nat)) : ℂ) := by
-  have hbd : toN (SExpr.evalF ulD (F+2) c (SExpr.pow (SExpr.lit 2) (SExpr.var "w"))) = 2^Wv :=
-    valN_toN (valN_pow ulD (F+2) c _ _ 2 Wv (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw))
-  have hpt : ∀ j, j < 2^Wv →
-      SExpr.evalF ulD (F+2) (c.withVar "v" ((j : ℕ) : ℂ)) grLeafE
-        = (((popcN (TVa (TOv + j)) WDv : Nat)) : ℂ) := by
-    intro j _
-    exact v_wc_gen ulD ul_popc_lookup ul_bit_lookup F (c.withVar "v" ((j : ℕ) : ℂ))
-      WDv TOv j (TVa (TOv + j))
-      (by simpa [Ctx.withVar, Ctx.lookupVar] using hwd)
-      (by simpa [Ctx.withVar, Ctx.lookupVar] using hto)
-      (by simp [Ctx.withVar, Ctx.lookupVar])
-      (by simpa [Ctx.withVar] using hTc (TOv + j))
-  rw [evalF_sum_nat ulD (F+2) c "v" _ _ (2^Wv)
-        (fun j => popcN (TVa (TOv + j)) WDv) hbd hpt, list_range_map_sum]
+      = (((∑ v ∈ Finset.range (2^Wv), popcN (TVa (TOv + v)) WDv : Nat)) : ℂ) :=
+  v_grSum_gen ulD ul_popc_lookup ul_bit_lookup F c Wv WDv TOv TVa hw hwd hto hTc
 
 /-- §6.4 ★★★★★★ **THE COLUMN.** -/
 theorem ulGrayRead_specCostOK (F : Nat) (c : Ctx) (Wv WDv TOv : Nat) (TVa : Nat → Nat)
