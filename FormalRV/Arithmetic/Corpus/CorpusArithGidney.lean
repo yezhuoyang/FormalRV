@@ -117,34 +117,61 @@ rather than on the Rail because `gCarry`/`maj3` are declared by `gidney.prog` al
 SECOND corpus row wants them, move this section to `Corpus/Rail.lean` unchanged — the hypotheses
 are already the two `find?` lookups, so nothing about it is gidney-specific. -/
 
-/-- the `.prog`'s `maj3(u,v,w) = w ⊕ ((u ⊕ w) * (v ⊕ w))`, on 0/1 naturals. -/
-def maj3N (u v w : Nat) : Nat := Nat.xor w ((Nat.xor u w) * (Nat.xor v w))
+/-! ### ⚠⚠ NO NEW NAT MODEL IS DEFINED HERE, AND THE FIRST DRAFT OF THIS SECTION DEFINED THREE.
 
-/-- the `.prog`'s `gCarry`, on 0/1 naturals.  `carryN k` is the carry INTO position `k`. -/
-def carryN : Nat → Nat → Nat → Nat
-  | 0,     _, _ => 0
-  | k + 1, a, b => maj3N (carryN k a b) (bitN b k) (bitN a k)
+I wrote `maj3N`, a Bool-case lemma and a `carryN` before checking, and all three already existed
+in `Corpus/Shor/Proof.lean` §N.5:
+  * `maj3N` (:1411) — CHARACTER-IDENTICAL to what I had written;
+  * `maj3N_eq_majority` (:1445) — the same eight-case Bool lemma;
+  * `carryAtN` (:1453) — and `carryAtN k a b 0` IS the `.prog`'s `gCarry k a b`, because
+    `carryAt(k+1,u,v,cin) = maj3(carryAt(k,…), bit(v,k), bit(u,k))` is `gCarry`'s recursion with
+    `cin` threaded instead of pinned to `0`.
+A second `maj3N` in the tree is a second rail for one function.  This section now DEFINES NOTHING
+at the `Nat` level and reuses those three.
 
-/-- ★ `maj3N` on 0/1 encodings IS the legacy majority `(a∧b) ⊕ (b∧c) ⊕ (a∧c)`.  Eight cases. -/
-theorem maj3N_of_bool (u v w : Bool) :
-    maj3N (if u then 1 else 0) (if v then 1 else 0) (if w then 1 else 0)
-      = if (xor (xor (w && v) (v && u)) (w && u)) then 1 else 0 := by
-  cases u <;> cases v <;> cases w <;> rfl
+★ `gCarry` STILL NEEDS ITS OWN PARSE-SIDE CHAIN — the `.prog` define is 3-ary where cuccaro's
+`carryAt` is 4-ary, so the body, lookup, unfold and value lemma below are genuinely new.  What is
+shared is the MEANING they land on, which is the point.
 
-/-- ★★★★★★ **THE `.prog`'s CARRY CHAIN IS THE LEGACY ONE.**  `carryN k a b` is the 0/1 encoding of
-    `Adder.carry false k a.testBit b.testBit` — the function every `Gidney.*_invariant` is written
-    in.  ⚠ This is what lets a cascade row be an ASSEMBLY rather than new arithmetic. -/
-theorem carryN_eq_adder_carry (a b : Nat) : ∀ k : Nat,
-    carryN k a b = if Adder.carry false k (Nat.testBit a) (Nat.testBit b) then 1 else 0 := by
+⚠ RAIL MATERIAL, AND THE SECOND CONSUMER HAS NOW ARRIVED.  `maj3N`/`carryAtN`/`maj3N_eq_majority`
+are `Nat`-level and `DefEnv`-free — general meta-theory sitting in one lane's proof file, which is
+exactly what §8a/§8a′ of `Corpus/Rail.lean` say should move to the Rail once a second corpus wants
+it.  This file is that second corpus.  The move is OWED; it is deferred only because `Rail.lean` is
+imported by every lane and the rebuild cascades.  Nothing below depends on where they live. -/
+
+/-! ★★★★★★ **THE `.prog`'s CARRY CHAIN IS GIDNEY'S LEGACY CARRY.**  `carryAtN k a b 0` — which is
+what `gCarry` evaluates to — is the 0/1 encoding of `Adder.carry false k a.testBit b.testBit`, the
+function every `Gidney.*_invariant` is written in.
+
+⚠ THIS IS THE NEW BRIDGE, AND IT IS NOT THE EXISTING ONE.  `carryAtN_eq_cuccaro_carry`
+(`Shor/Proof.lean` §N.5) sends the same `carryAtN` to **`cuccaro_carry`**; the Gidney cascades are
+stated in **`Adder.carry`**.  Two legacy adders, two carry functions, one shared `Nat` model — so
+the corpus owes one bridge per legacy layer and this is the second.
+★ It is exactly the reason a cascade row can be an ASSEMBLY rather than new arithmetic. -/
+/-- ★ `Boolean.majority` (an `||` of three conjunctions) and `Adder.carry`'s step (an `xor` of
+    three conjunctions) are the same function on `Bool`.  Eight cases; `decide`.
+    ⚠ NOT `rfl` — the corpus's majority reaches the shared `Nat` model through
+    `maj3N_eq_majority`, and Gidney's legacy carry is written in the `xor` form, so SOME step has
+    to reconcile the two spellings.  Naming it keeps that visible instead of burying it. -/
+theorem gid_majority_is_the_carry_step (aa bb cc : Bool) :
+    Boolean.majority cc bb aa = xor (xor (aa && bb) (bb && cc)) (aa && cc) := by
+  cases aa <;> cases bb <;> cases cc <;> rfl
+
+theorem carryAtN_eq_adder_carry (a b : Nat) : ∀ k : Nat,
+    carryAtN k a b 0 = if Adder.carry false k (Nat.testBit a) (Nat.testBit b) then 1 else 0 := by
   intro k
   induction k with
   | zero => rfl
   | succ m ih =>
-      show maj3N (carryN m a b) (bitN b m) (bitN a m) = _
+      show maj3N (carryAtN m a b 0) (bitN b m) (bitN a m) = _
       rw [ih]
       show maj3N (if Adder.carry false m (Nat.testBit a) (Nat.testBit b) then 1 else 0)
              (if Nat.testBit b m then 1 else 0) (if Nat.testBit a m then 1 else 0) = _
-      rw [maj3N_of_bool]
+      -- ⚠ `Boolean.majority` is `(a&&b) || (a&&c) || (b&&c)` while `Adder.carry`'s step is
+      --   `xor (xor (a&&b) (b&&c)) (a&&c)`.  The two are the same FUNCTION and not the same TERM,
+      --   so `rfl` does not close the gap — eight cases do, and stating that as its own step is
+      --   what keeps the induction readable.
+      rw [maj3N_eq_majority, gid_majority_is_the_carry_step]
       rfl
 
 abbrev maj3Body : SExpr :=
@@ -227,7 +254,7 @@ theorem gCarry_value_gen (de : DefEnv)
       (∀ f, SExpr.evalF de f c Ae = (a : ℂ)) →
       (∀ f, SExpr.evalF de f c Be = (b : ℂ)) →
       SExpr.evalF de (F + 2*k + 1) c (SExpr.app "gCarry" [Ke, Ae, Be])
-        = ((carryN k a b : Nat) : ℂ) := by
+        = ((carryAtN k a b 0 : Nat) : ℂ) := by
   intro k
   induction k with
   | zero =>
@@ -236,7 +263,7 @@ theorem gCarry_value_gen (de : DefEnv)
       rw [hf, gCarry_unfold_gen de hlkG F c Ke Ae Be, hK F, hA F, hB F]
       set c' : Ctx := { c with vars := [("k", ((0:Nat):ℂ)), ("a", ((a:Nat):ℂ)),
                                         ("b", ((b:Nat):ℂ))] ++ c.vars } with hc'
-      refine valN_iteCmp_eq de F c' _ _ _ _ 0 0 (carryN 0 a b)
+      refine valN_iteCmp_eq de F c' _ _ _ _ 0 0 (carryAtN 0 a b 0)
         (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _) (fun _ => ?_) (fun h => absurd rfl h)
       show SExpr.evalF de F c' (SExpr.lit 0) = _
       rw [valN_lit]; rfl
@@ -247,7 +274,7 @@ theorem gCarry_value_gen (de : DefEnv)
           hK (F + 2*m + 2), hA (F + 2*m + 2), hB (F + 2*m + 2)]
       set c' : Ctx := { c with vars := [("k", (((m+1):Nat):ℂ)), ("a", ((a:Nat):ℂ)),
                                         ("b", ((b:Nat):ℂ))] ++ c.vars } with hc'
-      refine valN_iteCmp_eq de (F + 2*m + 2) c' _ _ _ _ (m+1) 0 (carryN (m+1) a b)
+      refine valN_iteCmp_eq de (F + 2*m + 2) c' _ _ _ _ (m+1) 0 (carryAtN (m+1) a b 0)
         (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _) (fun h => absurd h (by omega)) (fun _ => ?_)
       have hfm : F + 2*m + 2 = (F + 2*m + 1) + 1 := by omega
       rw [hfm]
@@ -257,7 +284,7 @@ theorem gCarry_value_gen (de : DefEnv)
         have := valN_sub de f c' (.var "k") (.lit 1) (m+1) 1
           (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _)
         simpa using this
-      refine maj3_value_gen de hlkM (carryN m a b) (bitN b m) (bitN a m)
+      refine maj3_value_gen de hlkM (carryAtN m a b 0) (bitN b m) (bitN a m)
         (F + 2*m + 1) c' _ _ _ ?_ ?_ ?_
       · exact ih F c' (SExpr.sub (.var "k") (.lit 1)) (.var "a") (.var "b")
           hsub (fun f => valN_var _ _ _ _ _ rfl) (fun f => valN_var _ _ _ _ _ rfl)
@@ -275,17 +302,17 @@ theorem gCarry_value_gen (de : DefEnv)
     A value lemma whose hypotheses no instance can meet proves nothing. -/
 theorem gCarry_value_is_satisfiable (F : Nat) (c : Ctx) :
     SExpr.evalF gidDefs (F + 2*3 + 1) c (SExpr.app "gCarry" [.lit 3, .lit 5, .lit 3])
-      = ((carryN 3 5 3 : Nat) : ℂ) :=
+      = ((carryAtN 3 5 3 0 : Nat) : ℂ) :=
   gCarry_value_gen gidDefs gid_gCarry_lookup gid_maj3_lookup gid_bit_lookup 5 3
     3 F c _ _ _ (fun _ => valN_lit _ _ _ _) (fun _ => valN_lit _ _ _ _)
     (fun _ => valN_lit _ _ _ _)
 
 /-- ★ and the value it lands on is the LEGACY carry, not a number of my own devising. -/
 theorem carryN_matches_legacy_at_3 :
-    carryN 3 5 3 = (if Adder.carry false 3 (Nat.testBit 5) (Nat.testBit 3) then 1 else 0) :=
-  carryN_eq_adder_carry 5 3 3
+    carryAtN 3 5 3 0 = (if Adder.carry false 3 (Nat.testBit 5) (Nat.testBit 3) then 1 else 0) :=
+  carryAtN_eq_adder_carry 5 3 3
 
-#print axioms carryN_eq_adder_carry
+#print axioms carryAtN_eq_adder_carry
 #print axioms gCarry_value_gen
 #print axioms gCarry_value_is_satisfiable
 
