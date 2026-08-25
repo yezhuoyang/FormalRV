@@ -92,6 +92,7 @@ import FormalRV.QParamSpec.DJDemo
 import FormalRV.QParamSpec.LoweringDomain
 import FormalRV.QParamSpec.Norm
 import FormalRV.QParamSpec.DJ
+import FormalRV.QParamSpec.CostEnvCongr
 import FormalRV.QParamSpec.Grover
 import FormalRV.QParamSpec.GroverDepth
 import FormalRV.QParamSpec.GroverIterate

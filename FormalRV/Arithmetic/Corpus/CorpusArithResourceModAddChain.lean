@@ -1411,12 +1411,41 @@ example : Circ.cost? [] [] (FormalRV.QParam.elabAt mrG [] 29 []
 
 /-! ## §11 ⚠⚠ WHAT THIS FILE DOES **NOT** CLOSE
 
-⚠ **`maModMultConst` AND `maModMultInPlace` ARE STILL OPEN, AND THE REASON IS REAL.**  Their
-`clifford`/`ops` are `Σ k < multBits . ctrlCliff(bits+1, N, (a·2^k) % N)` — a parsed `Σ` over a
-`define` call whose argument MOVES WITH `k`.  The spec side is reachable (`evalF_sum_nat` is
-already fuel- and binder-general, and §8's `ctrlCliff_at_bits_succ` is the summand), but the COST
-side needs `cost_unrollAsc_sum` at a cell that is itself a `maCtrlModAddConst` call — i.e. §7 under
-a loop.  That is one step, not a rail hole, and it is the next row to take.
+⚠⚠ **`maModMultConst` AND `maModMultInPlace` ARE STILL OPEN, AND THE BLOCKER IS A NAMED RAIL HOLE
+— NOT "one more step".**  (An earlier revision of this section said "one step, not a rail hole".
+That was wrong, and it was wrong in exactly the way §7 of `CorpusArithResourceModAdd` was wrong:
+asserted from the shape of the goal instead of measured.  Corrected here.)
+
+The `clifford`/`ops` cells are `Σ k < multBits . ctrlCliff(bits+1, N, (a·2^k) % N)` — a parsed `Σ`
+over a `define` whose argument moves with `k`.  ★ **THE SPEC SIDE IS REACHABLE**: `evalF_sum_nat`
+(`QParamEval.lean:295`) is fuel- and binder-general, §8's `ctrlCliff_at_bits_succ` is the summand,
+and `Meaning.sum_map_range_eq_finset_sum` (`QParamCompose.lean:175`) bridges its `List`-sum answer
+to the `Finset.range` sum the cost rule produces.
+
+⚠⚠⚠ **THE COST SIDE IS BLOCKED ON AN ENV MISMATCH, AND IT BLOCKS EVERY "LOOP WHOSE CELL IS A CALL
+WITH A PROVED COST LEMMA" IN THIS TREE.**  `Grover.cost_call_forRange_sum` takes TWO environments
+and its cell hypothesis is
+
+    hcell : ∀ k, (elabAt genv aenv f ((v, lo.eval eenv aenv + k) :: eenv) cell).costN? 0 lenv aenv
+              = some (x k)
+
+— the cell is ELABORATED under `("k", …) :: eenv` but PRICED under `lenv`.  Every `_cost` lemma in
+this tree, including §7's, is stated with ONE env in both positions
+(`Circ.cost? env [] (elabAt … env …)`), so none of them instantiates `hcell`.  The rows below it —
+`maPrepConst`, `maPrepMasked` — do not hit this because their cells are PRIMITIVES, whose cost is
+`rfl` at any env; the defect only appears once the cell is a call.
+
+⇒ **the missing lemma, as a statement**:
+
+    theorem costN?_env_congr (n : Nat) (aenv : ArrEnv) (e₁ e₂ : VarEnv) (c : Circ)
+        (h : <c contains no env-reading node>) : c.costN? n e₁ aenv = c.costN? n e₂ aenv
+
+`Circ.costN?` reads its `VarEnv` in exactly three arms (`GateLang.lean:1997`): `.Rz` (via
+`k.eval env aenv`), `.ite` (the predicate) and the loop bounds.  ⚠ The hypothesis **cannot** be
+`isGround` — §7b′ records that `isGround (elabAt … f env c)` is not computable at a SYMBOLIC width,
+which is precisely where these rows live.  It has to be structural.  The alternative fix is to give
+`gadder_cost` and the §1–§7 chain a second env parameter throughout; that is a wider edit and it
+touches `CorpusArithResourceB`, another lane's file.
 
 ⚠ **FIVE KEYS OF SIX.**  `ops` is declared by every row here (as `addOps` / `ctrlOps` sums) and
 `specCostOK` dispatches it to `True`.  Not proved, not claimed.
