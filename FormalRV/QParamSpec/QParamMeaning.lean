@@ -637,6 +637,70 @@ theorem satisfiesWriter_ketConst_of_support (de : DefEnv) (fuel : Nat) (c : Ctx)
   have hmap : (band.wires de fuel c).zipIdx.map Prod.fst = band.wires de fuel c := by simp
   exact hcell p.1 (by rw [← hmap]; exact List.mem_map_of_mem hp)
 
+/-! ## §1c ★★★★★★ THE SUBSYSTEM PROJECTOR — what a GENERAL ket means on the wires it names
+
+⚠⚠ **THIS EXISTS BECAUSE `specTriple`'s `| none =>` ARM IS FALSE OF EVERY MEASURING BLOCK.**  That
+arm is a FULL `dim`-wide density equality and `Assertion.toVec` pads every UNNAMED wire with `|0⟩`,
+so a block that measures — leaving a MIXTURE on its record band — cannot satisfy it.
+`specTripleTooStrong` below already records this in terms, with DJ as the evidence, and states the
+intent: *"A KET NAMES A BAND, AND A KET ASSERTION CONSTRAINS ONLY THAT BAND."*  ⚠ The fix it points
+at, `specTripleStabilises`, was never written.
+
+★ **CONFIRMED NUMERICALLY, NOT ARGUED** (2026-08-24).  `01_primer`'s `gadgetPaper`, simulated as a
+density matrix exactly as `toBaseCom` lowers it: at `n = 1,2,3` with real and complex `α` the DATA
+marginal matches the target EXACTLY, while the record wire comes back maximally mixed
+(`diag = [0.5, 0.5]`).  A control reading `Rz(d+i,0)` as the identity instead of `Z` breaks the
+data marginal too — so the block's kickback cancellation is load-bearing, the CIRCUIT is right, and
+it is the OBLIGATION that is wrong.
+
+★ **THE CONSTRUCTION, AND WHY IT NEEDS NO PARTIAL-TRACE THEORY.**  `Assertion.toVec` yields
+`v = ψ ⊗ |0…0⟩` on (named, unnamed).  Flipping the unnamed wires by a mask `k` sends `v` to
+`ψ ⊗ |k⟩`, and those are orthonormal across `k`, so
+
+    Pψ ⊗ I  =  Σ_k  X_k |v⟩⟨v| X_k          (k over assignments to the unnamed wires)
+
+which is built entirely from `padBand`.  ⚠ A naive RANK-ONE projector would NOT do: it cannot
+stabilise a mixture.  It is specifically the `⊗ I` on the unnamed wires that makes the record
+band harmless, which is the same thing `Writer.proj` already achieves for a bare writer — and why
+the `some w` arm has always worked for measuring blocks like `mz`. -/
+
+/-- the wires of `[0,dim)` an assertion does NOT name. -/
+noncomputable def restWires (dim : Nat) (ws : List Nat) : List Nat :=
+  (List.range dim).filter (fun w => decide (w ∉ ws))
+
+/-- the X-mask flipping exactly the rest-wires selected by the bits of `k`. -/
+noncomputable def xMask (dim : Nat) (rs : List Nat) (k : Nat) : Square dim :=
+  padBand dim rs (fun j => if Nat.testBit k j then σx else 1)
+
+/-- ★★★★★★ **THE PROJECTOR A GENERAL KET MEANS** — rank-one on the wires it names, free elsewhere. -/
+noncomputable def ketProj (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (kt : Ket) :
+    Square dim :=
+  let v  := Ket.toVec de fuel c dim kt
+  let rs := restWires dim (Ket.wires de fuel c kt)
+  ∑ k ∈ Finset.range (2 ^ rs.length), xMask dim rs k * (v * vᴴ) * xMask dim rs k
+
+/-- ★★★★★ **`{{ ket }}` MEANS: the state is STABILISED by the ket's projector** — the shape
+`satisfiesWriter` already has for a bare writer, lifted to a general ket.  ⚠ NOT an equality;
+`specTripleTooStrong` records why equality is false of DJ and the numerical test why it is false
+of `gadgetPaper`. -/
+noncomputable def satisfiesKet (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
+    (kt : Ket) (ρ : DensityMat dim) : Prop :=
+  let P := ketProj de fuel c dim kt
+  P * ρ * Pᴴ = ρ
+
+/-- ★★★★★★ **ONE-SIDED SUPPORT ⟹ `satisfiesKet`.**  The SAME argument as
+`satisfiesWriter_of_support`, and it carries for the same reason that one records: the projector's
+SHAPE is irrelevant — `P σ Pᴴ = σ` follows from `P σ = σ` and `σᴴ = σ` for ANY `P` whatsoever. -/
+theorem satisfiesKet_of_support (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
+    (kt : Ket) (σ : DensityMat dim) (hσ : σᴴ = σ)
+    (hone : ketProj de fuel c dim kt * σ = σ) :
+    satisfiesKet de fuel c dim kt σ := by
+  show ketProj de fuel c dim kt * σ * (ketProj de fuel c dim kt)ᴴ = σ
+  have hright : σ * (ketProj de fuel c dim kt)ᴴ = σ := by
+    have := congrArg Matrix.conjTranspose hone
+    rwa [Matrix.conjTranspose_mul, hσ] at this
+  rw [Matrix.mul_assoc, hright, hone]
+
 /-- An assertion whose ket IS a bare writer — the common case, and the only one with a
     projector meaning.  `none` when the ket is a genuine superposition. -/
 def Assertion.asWriter (a : Assertion) : Option Writer :=
