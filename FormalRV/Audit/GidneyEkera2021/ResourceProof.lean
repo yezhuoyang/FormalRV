@@ -2021,7 +2021,117 @@ theorem maskedPhaseFlips_refutes_a_table_blind_cost (dim kL kH tOff : Nat) (tb :
   omega
 
 
-/-! ## §10 ⚠⚠ WHAT IS **NOT** DONE, SAID PLAINLY
+/-! ## §10′ ✅ **STATUS, 2026-08-25/b — §10 BELOW IS SUPERSEDED IN ITS COUNTS**
+
+⚠ READ THIS BEFORE §10.  §10's "ten welded / eight remaining" is the state of the PREVIOUS pass.
+This pass added §16 (`mulFromLowConst`), §17 (`cosetPrepFromZero`, re-closed) and §18
+(`gIdealIQFT`), so the true counts are:
+
+**WELDED — 13 of 19:** `hadamards`, `holdCtrl`, `copyWindowTo`, `gExpAllMeasure`, `readout` (§9),
+`gRunwayAdd` (§11), `powerProduct` (§12), `maskedPhaseFlips` (§13), `mulInPlaceConst` (§14),
+`unaryQROMSegCoh` (§15), `mulFromLowConst` (§16), `cosetPrepFromZero` (§17), `gIdealIQFT` (§18).
+
+**OPEN — 6, AND THEY ARE ONE CHAIN:** `ge2021Unlookup` → `gLaRunwayAt` → `gLaRwAtLoaded` →
+`gMultiplyAddRwLoaded` → `gModExpIdealLoaded` → `ge2021Ideal`.  ★ `gIdealIQFT` was the one
+INDEPENDENT remainder and it is closed, so **every open column now has exactly one open dependency
+below it, and `ge2021Unlookup` is the only open LEAF.**  ⚠ Naming the gadget the top is blocked on,
+as the brief demands: **`ge2021Ideal` is blocked on `gModExpIdealLoaded`, which is blocked on
+`gMultiplyAddRwLoaded`, which is blocked on `gLaRwAtLoaded`, which is blocked on `gLaRunwayAt`,
+which is blocked on `ge2021Unlookup`.**  Nothing in that list is blocked on a RULE.
+
+### ★★ WHAT `ge2021Unlookup` NEEDS — MEASURED OFF THE ARTIFACT ON 2026-08-25, NOT NAMED
+
+Every number below was `#eval`'d off `geGadgets`/`geDefs` this session and is written down so the
+next pass does not have to re-measure.
+
+**The body is five calls, right-nested:** `powerProduct(w//2) ⨾ (powerProduct(w − w//2) ⨾
+(ge2021UnlookPhaseup ⨾ (powerProductRelease(w//2) ⨾ powerProductRelease(w − w//2))))`.
+
+**`powerProductRelease` — the cell and the Σ.**  `CZ(a, b)` PARSES TO `Circ.ctrl a (Circ.Rz b 0)`,
+so its price is `crzCost 0 = { cliff := 3 }` (frozen).  The inner cell is
+`H ⨾ (measure ⨾ cif (ctrl-Rz ⨾ X))` = `{ cliff := 5, meas := 1 }` — CONSTANT, so
+`cost_unrollAsc_const` suffices and no varying-cell rule is wanted.  Inner trips `2^(k−1−i) − 1`,
+outer trips `k`, and `Σ_{i<k} (2^(k−1−i) − 1) = Σ_{j<k}(2^j − 1) = 2^k − k − 1` (reflect, then the
+same induction `sum_two_pow_sub_one` already does).  Adding the trailing `k` `CX`s and one `X`
+gives `{ cliff := 5·(2^k − k − 1) + k + 1, meas := 2^k − k − 1 }` — **exactly `cliffPPRelease(k)`
+and `measPPRelease(k)` as shipped.**
+
+**`ge2021UnlookPhaseup` — the varying cell.**  Cell `H ⨾ (measure ⨾ cif (call maskedPhaseFlips(kL,
+kH, ppLow, ppHigh, tOff·(W·2^kL) + i·2^kL) ⨾ X))` = `{ cliff := 2 + 3·czMaskedN kL kH tOffᵢ tb,
+meas := 1 }`.  §13's `maskedPhaseFlips_elab_cost` is already stated at TWO environments, so
+`cost_call_forRange_sum` instantiates it directly and `costN?_env_congr` is NOT on this path.
+Σ over `i < W` gives `{ cliff := 2·W + 3·czUnlookup(W, w, tOff), meas := W }`.
+
+**THE FUEL, COMPUTED FROM THE PARSED BODIES:**
+  * `powerProductRelease_elab_cost` at `f + 10` (innermost `Rz` at `f + 1`, six `seq`/`cif`/`ctrl`
+    levels, two `forRange`s, one `call`);
+  * `ge2021UnlookPhaseup_elab_cost` at `f + 12` (`maskedPhaseFlips` at `f + 6`, then
+    `seq`/`cif`/`seq`/`seq`, then `cost_call_forRange_sum`'s `+2`);
+  * `ge2021Unlookup_elab_cost` at `f + 16`, with the five sub-calls at
+    `powerProduct(f + 7)`, `powerProduct(f + 6)`, `phaseup(f)`, `release(f + 1)`, `release(f + 1)`.
+
+**⚠⚠ ONE HYPOTHESIS IS NEEDED BY ONE HALF ONLY, AND IT IS NOT THE BLOCK'S `requires`.**
+`powerProduct_elab_cost` carries `1 ≤ k` for a reason §12 already records: at `k = 0` the CIRCUIT
+costs `{ cliff := 2 }` (the seed `X` and `CX`, empty loop) while `cliffPP(0) = 1`.  So
+`ge2021Unlookup`'s CIRCUIT half needs `2 ≤ w` (to give both `w//2 ≥ 1` and `w − w//2 ≥ 1`), while
+`spec ge2021Unlookup` requires only `0 < w` and its SPEC half holds at every `w`.  **State which
+half; do not blur them, and do not narrow the `requires` to match — that would make it
+unsatisfiable at `w = 1` while proving nothing.**
+
+**⚠ THE ONE REAL TRANSCRIPTION COST.**  `toffPP_value` and `cliffPP_value` (§12) are stated at
+`geCtxK`, a ONE-NAME context, rather than at a generic `Ctx` plus a sub-expression with its ℕ value
+as a hypothesis.  `ge2021Unlookup`'s `resource` line reaches them through `toffPhaseup`,
+`cliffUnlookup` and `measUnlookup` at the ARGUMENT `halfLo(w)`, not at a bare `.var "k"`, so the
+`geCtxK` versions are unusable there and `*_gen` re-derivations are required.  That is the ONLY
+reason §19 is not a mechanical copy of §13 + §12, and it is a transcription cost, not a rail hole.
+★ The generic shape already exists twice in this file — `cliffCtrlAdd_shape_value` and
+`relocAdder_coef_value` are exactly it.
+
+### ✅⚠⚠ THE COSET-PREP FACTOR, **RE-DERIVED FROM A PROVED COST** — IT IS `1.96×`, NOT `53×`
+
+§10.7's second bullet quoted `53×` for hours and then said the figure was "not merely stale, it is
+DISPUTED", because the fixing commit's own message said `1.96×` and this lane had derived neither.
+**§16 and §17 make the derivation possible for the first time**: `cosetPrepCost` and
+`cosetPrepLowCost` are now PROVED to be the two circuits' costs, so the ratio is a fact about
+proved quantities rather than about two commit messages.
+
+  * before (`50b5e466`): `2·toffCosetPrep(bits) = 2·(2·(bits·2·bits) + 2·bits) = 4·bits² + 4·bits`
+  * after:  `2·toffCosetPrep(bits, cm) = 2·(cm·2·bits + bits·2·bits + 2·bits)`
+
+At `bits = 2048, cm = 38`: `33,562,624` → `17,096,704`, **ratio `1.963105`**.
+
+**⚠⚠ AND THE TWO-PARAMETER SWEEP SETTLES WHAT KIND OF NUMBER IT IS** — the house rule is FLAT =
+agreement, DRIFTING = our exponent is wrong, and a one-parameter sweep would have made this look
+like neither:
+  * sweeping `n` at `cm = 38`: `1024 → 1.927563`, `2048 → 1.963105`, `3072 → 1.975249`,
+    `4096 → 1.981378`, `8192 → 1.990645` — **CONVERGES TO 2**;
+  * sweeping `cm` at `n = 2048`: `19 → 1.981141`, `38 → 1.963105`, `57 → 1.945394`,
+    `76 → 1.928000` — moves `2.7 %` across a `4×` sweep and stays under 2.
+**The factor is exactly 2 in the leading term and bounded by 2 everywhere.**  ★ WHERE `53` CAME
+FROM: `bits/cm = 2048/38 = 53.89` is the ratio of the two LOOP LENGTHS of the FIRST
+multiply-accumulate.  Only that loop narrows — after the `accYSwapG` the source register holds
+`cst·x mod 2^bits`, which is full width — so the gadget has `2·bits²` of full-width work left and
+the whole-gadget factor can never exceed 2 no matter how small `cm` is.  **A ratio of loop lengths
+was quoted as a ratio of gadget costs; that is the defect, and `mulFromLowConst_defines` is where
+the artifact says only one loop narrows.**
+
+⚠ CONSEQUENCE FOR THE FAITHFULNESS LEDGER: coset preparation is `0.6336 %` of the paper's own
+`ec.eh_rsa(2048, 1e-3)` Toffoli total (`2,698,295,529.73`), down from `1.2438 %`.  The paper
+EXCLUDES it as negligible (`main.tex:1008`), so the divergence SURVIVES the fix — it is halved, not
+removed.  ⚠ §10.7's further claim that this term is "LARGER than the unlookup term the same script
+keeps" is from a previous pass and was **NOT re-measured here**; treat it as unverified.
+
+### ⚠ TWO RAIL BRIDGES ARE MISSING, AND THIS PASS COULD NOT ADD THEM
+
+`evalF_min_nat` and a `max (A − 1) 0` bridge belong in `FormalRV/QParamSpec/QParamEval.lean` §5
+beside `evalF_add_nat`/`evalF_sub_nat`.  Neither mentions any lane.  §18a states both LOCALLY,
+`private`, because this pass owns exactly one file and a sibling agent owns the other paper's
+column; adding them to the shared rail behind that agent's back is what the brief forbids.
+**Reported rather than done.**  ★ The `max` one is not cosmetic: `evalF_sub_nat` genuinely does not
+apply to `max(L − 1, 0)` (at `L = 0` the ℂ side is `−1`), so without it the `rot` key of
+`gIdealIQFT` has no route to ℕ at all. -/
+
+/-! ## §10 ⚠⚠ WHAT IS **NOT** DONE, SAID PLAINLY (⚠ COUNTS SUPERSEDED BY §10′ ABOVE)
 
 1. **TEN COLUMNS ARE WELDED; EIGHT OF THE EIGHTEEN `resource` BLOCKS ARE NOT.**  The ten are
    `hadamards`, `holdCtrl`, `copyWindowTo`, `gExpAllMeasure`, `readout` (§9), `gRunwayAdd` (§11),
