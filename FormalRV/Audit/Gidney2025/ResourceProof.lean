@@ -79,6 +79,7 @@ import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpec.QParamBinding
 import FormalRV.QParamSpec.QParamEval
 import FormalRV.QParamSpec.QParamCompose
+import FormalRV.QParamSpec.MeasAdderResource
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -1084,15 +1085,17 @@ theorem gidneyCompare_resource_is_the_parse :
 theorem cliffCmp_lookup :
     ∃ d : Defn, gDefs.find? (fun p => p.1 == "cliffCmp") = some ("cliffCmp", d)
       ∧ d.params = ["n"]
-      ∧ d.body = SExpr.sub (.mul (.lit 11) (.var "n")) (.lit 3) :=
+      ∧ d.body = SExpr.sub (.mul (.lit 13) (.var "n")) (.lit 3) :=
   ⟨_, rfl, rfl, rfl⟩
 
 /-- ★ The spec side of `gidneyCompare`'s `clifford` key, evaluated through `gDefs` at abstract `n`.
-    ⚠ Stated in ℤ, not ℕ: `toI` lands in ℤ and `11n − 3` is what `specCostOK` compares against, so
-    a ℕ-monus statement would quietly be a different claim at `n = 0`. -/
+    ⚠ Stated in ℤ, not ℕ: `toI` lands in ℤ and `13n − 3` is what `specCostOK` compares against, so
+    a ℕ-monus statement would quietly be a different claim at `n = 0`.
+    ★ **`13`, not `11`, since `2026-08-25` — see the §9c note; this pin MOVED when the artifact was
+    corrected, which is exactly what a `rfl` pin against the real `DefEnv` exists to do.** -/
 theorem cliffCmp_evalF (dim n maskBits W width : Nat) :
     toI (SExpr.evalF gDefs 64 (gCtx dim n maskBits W width) (.app "cliffCmp" [.var "n"]))
-      = 11 * (n : ℤ) - 3 := by
+      = 13 * (n : ℤ) - 3 := by
   obtain ⟨d, hfind, hparams, hbody⟩ := cliffCmp_lookup
   rw [show (64 : Nat) = 63 + 1 from rfl,
       evalF_app_any gDefs 63 (gCtx dim n maskBits W width) "cliffCmp" "cliffCmp"
@@ -1105,7 +1108,7 @@ theorem cliffCmp_evalF (dim n maskBits W width : Nat) :
                   ++ (gCtx dim n maskBits W width).vars } "n")
       = ((n : ℕ) : ℂ) from by
         simp [Ctx.lookupVar, evalF_var_any, gCtx, ctxOf, natEnv]]
-  rw [show ((11 : ℕ) : ℂ) * ((n : ℕ) : ℂ) - ((3 : ℕ) : ℂ) = (((11 * (n : ℤ) - 3 : ℤ)) : ℂ) from by
+  rw [show ((13 : ℕ) : ℂ) * ((n : ℕ) : ℂ) - ((3 : ℕ) : ℂ) = (((13 * (n : ℤ) - 3 : ℤ)) : ℂ) from by
         push_cast; ring]
   exact toI_intCast _
 
@@ -1145,21 +1148,35 @@ theorem gidneyCompare_gap_is_two_per_release :
 `gCmpReq`/`gDefs`/`gCtx` triple `gidneyCompare_R_count_parsed_holds` WOULD have been stated at, so
 it is not a claim about a look-alike. -/
 
-set_option maxHeartbeats 1000000 in
-/-- ⚠⚠⚠ **`gidneyCompare`'s COLUMN IS FALSE AS THE ARTIFACT WRITES IT**, at `n = 4`, ∀ `dim` and
-    ∀ the other four context bindings.  The circuit charges `49` Cliffords; `cliffCmp(4) = 41`. -/
-theorem gidneyCompare_column_is_refuted_at_width_4 (dim maskBits W width : Nat) :
-    ¬ SpecCost [] []
-        (elabAt gGadgets [] 40 [] (Circ.call "gidneyCompare" [.lit 4, .lit 0] MapExpr.idM))
-        gCmpReq gDefs 64 (gCtx dim 4 maskBits W width) := by
-  rintro ⟨cost, hc, hOK⟩
-  rw [gidneyCompare_measured_costs.2.1] at hc
-  cases hc
-  have hmem : (ResKey.clifford, SExpr.app "cliffCmp" [SExpr.var "n"]) ∈ gCmpReq.resource := by
-    rw [gidneyCompare_resource_is_the_parse]; simp
-  have h := hOK ResKey.clifford (SExpr.app "cliffCmp" [SExpr.var "n"]) hmem
-  rw [cliffCmp_evalF dim 4 maskBits W width] at h
-  norm_num at h
+/-! ### §9c ✅ **THE DEFECT WAS FIXED, AND THIS SECTION IS THE BEFORE/AFTER**
+
+**2026-08-25 — the six `cliff*` `define`s named above were corrected in `70_Gidney2025.prog`.**
+§9b used to hold `gidneyCompare_column_is_refuted_at_width_4 : ¬ SpecCost …`, welded at the same
+`gCmpReq`/`gDefs`/`gCtx` triple the real column uses.  **That theorem is now FALSE, which is the
+point** — it was a statement about a defective artifact, and the artifact is no longer defective.
+It has been replaced by the positive fact it predicted, at the same three widths.
+
+★ **THE TRIPWIRE FIRED EXACTLY AS DESIGNED.** Correcting the `.prog` broke `cliffCmp_lookup` — the
+`rfl` pin against the real `DefEnv` — and NOTHING ELSE in the file. That is what a callee pin is
+for: `gidneyCompare_resource_is_the_parse` pins only the `.app "cliffCmp" […]` HEAD and would have
+sailed through the edit unmoved, silently certifying the old number.
+⚠ **AND THE PARSE STILL ACCEPTS** — `70_Gidney2025.prog` is 53 gadgets / 25 specs before and after;
+this was a `define` right-hand side, not a structural change.
+
+★ RETAINED AS HISTORY: `gidneyCompare_gap_is_two_per_release` is stated in bare numerals
+(`23 − (11·2 − 3) = 2·2`, …) so it records what the OLD line said and stays true forever. -/
+
+/-- ✅ **THE KEY THAT WAS REFUTED NOW AGREES**, at the three measured widths, through the real
+    `gDefs`.  Compare `gidneyCompare_measured_costs`: the circuit charges `23 / 49 / 75` Cliffords
+    at `n = 2 / 4 / 6`, and `cliffCmp` now evaluates to exactly those. -/
+theorem gidneyCompare_clifford_key_agrees (dim maskBits W width : Nat) :
+    toI (SExpr.evalF gDefs 64 (gCtx dim 2 maskBits W width) (.app "cliffCmp" [.var "n"])) = 23
+  ∧ toI (SExpr.evalF gDefs 64 (gCtx dim 4 maskBits W width) (.app "cliffCmp" [.var "n"])) = 49
+  ∧ toI (SExpr.evalF gDefs 64 (gCtx dim 6 maskBits W width) (.app "cliffCmp" [.var "n"])) = 75 := by
+  refine ⟨?_, ?_, ?_⟩
+  · rw [cliffCmp_evalF dim 2 maskBits W width]; norm_num
+  · rw [cliffCmp_evalF dim 4 maskBits W width]; norm_num
+  · rw [cliffCmp_evalF dim 6 maskBits W width]; norm_num
 
 /-- ⚠ ANTI-VACUITY FOR THE REFUTATION ITSELF.  A `¬ SpecCost` is worthless if `SpecCost` is
     unsatisfiable at this triple for a boring reason — e.g. the circuit refusing to price.  It does
@@ -1185,12 +1202,291 @@ theorem gidneyCompare_four_of_five_keys_hold (dim maskBits W width : Nat) :
   · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
   · exact toI_of_natCast_eq (m := 4) (by simp only [evalF_var', look_n])
 
+/-! ## §10 ★★★★★ THE ADDER-CHAIN LEDGER, AGAINST `gGadgets`
+
+§7's table says `gLoop2Step`, `gUnloop2Step`, `gidneyCompare` and `gidneyModAddBack` "need no new
+rule, only `MeasAdderResource.lean`'s chain re-stated against `gGadgets` instead of `genv`" — and
+warns that it is a RE-DERIVATION, not a copy.  It was right to warn.  Three differences, each of
+which would have failed a copied `rfl`:
+
+ 1. **`gidneyForwardProp`'s parameter is `nSeg` here and `m` there.**
+ 2. **`gidneyMeasReverse`'s interior loop is guarded by `max(0, n−2)`**, which parses to
+    `GExpr.ifLt 0 (n−2) (n−2) 0` — a node MeasAdder's pin does not contain.
+ 3. **THE `⨾` ASSOCIATIVITY IS THE OTHER WAY.**  `70_Gidney2025.prog` parses `a; b; c` as
+    `a ⨾ (b ⨾ c)`; `MeasAdder.prog`'s pins are `(a ⨾ b) ⨾ c`.  Cost is blind to it
+    (`Grover.cost_seq` composes either), but every `*_defines` pin below had to be transcribed
+    from THIS parse — which is why they were `#eval`'d off `gGadgets` first
+    (`scripts/ProbeG25Adder.lean`) rather than copied from the sibling lane.
+
+★ Every rule used is IMPORTED: `Grover.cost_seq`, `cost_unrollAsc_const`,
+`Core.Ledger.elab_ite_pos`.  No new induction, no new loop walk.
+
+⚠ THE FUEL BUDGETS ARE FORCED BY THE BODIES, not chosen: `1 + depth(body)` for a leaf.  They
+coincide with `MeasAdderResource` §R2's because the two parses have the same DEPTH even where they
+differ in associativity — which is a fact about `⨾` nesting, and is why (3) above costs nothing. -/
+
+/-! ### §10a THE LEAVES -/
+
+theorem gidneyFirst_defines :
+    ∃ d : GadgetDef, GadgetEnv.find gGadgets "gidneyFirst" = some d
+      ∧ d.params = ([] : List String)
+      ∧ d.body =
+          Circ.seq
+            (Circ.CCX (.lit 0) (.lit 1) (.lit 2))
+            (Circ.seq (Circ.CX (.lit 2) (.lit 3)) (Circ.CX (.lit 2) (.lit 4))) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+theorem gidneyInterior_defines :
+    ∃ d : GadgetDef, GadgetEnv.find gGadgets "gidneyInterior" = some d
+      ∧ d.params = ["i"]
+      ∧ d.body =
+          Circ.seq
+            (Circ.CCX (GExpr.mul (.lit 3) (.var "i"))
+                      (GExpr.add (GExpr.mul (.lit 3) (.var "i")) (.lit 1))
+                      (GExpr.add (GExpr.mul (.lit 3) (.var "i")) (.lit 2)))
+            (Circ.seq
+              (Circ.CX (GExpr.add (GExpr.mul (.lit 3) (GExpr.sub (.var "i") (.lit 1))) (.lit 2))
+                       (GExpr.add (GExpr.mul (.lit 3) (.var "i")) (.lit 2)))
+              (Circ.seq
+                (Circ.CX (GExpr.add (GExpr.mul (.lit 3) (.var "i")) (.lit 2))
+                         (GExpr.mul (.lit 3) (GExpr.add (.var "i") (.lit 1))))
+                (Circ.CX (GExpr.add (GExpr.mul (.lit 3) (.var "i")) (.lit 2))
+                         (GExpr.add (GExpr.mul (.lit 3) (GExpr.add (.var "i") (.lit 1)))
+                                    (.lit 1))))) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+theorem gidneyLast_defines :
+    ∃ d : GadgetDef, GadgetEnv.find gGadgets "gidneyLast" = some d
+      ∧ d.params = ["i"]
+      ∧ d.body =
+          Circ.seq
+            (Circ.CCX (GExpr.mul (.lit 3) (.var "i"))
+                      (GExpr.add (GExpr.mul (.lit 3) (.var "i")) (.lit 1))
+                      (GExpr.add (GExpr.mul (.lit 3) (.var "i")) (.lit 2)))
+            (Circ.ite (GPred.nonzero (.var "i"))
+              (Circ.CX (GExpr.add (GExpr.mul (.lit 3) (GExpr.sub (.var "i") (.lit 1))) (.lit 2))
+                       (GExpr.add (GExpr.mul (.lit 3) (.var "i")) (.lit 2)))
+              Circ.skip) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+theorem gFinalCxCascade_defines :
+    ∃ d : GadgetDef, GadgetEnv.find gGadgets "finalCxCascade" = some d
+      ∧ d.params = ["n"]
+      ∧ d.body =
+          Circ.forRange "i" (.lit 0) (.var "n")
+            (Circ.CX (GExpr.mul (.lit 3) (.var "i"))
+                     (GExpr.add (GExpr.mul (.lit 3) (.var "i")) (.lit 1))) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+theorem gidneyFirst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (args : List GExpr)
+    (m : MapExpr) (hm : m.isId = true) :
+    (elabAt gGadgets aenv (f + 4) eenv (Circ.call "gidneyFirst" args m)).costN? 0 lenv aenv
+      = some { t := 7, toff := 1, cliff := 2 } := by
+  obtain ⟨d, hfind, _, hbody⟩ := gidneyFirst_defines
+  rw [show f + 4 = f + 1 + 1 + 1 + 1 from rfl,
+      FormalRV.QParam.elab_call_idM gGadgets aenv (f + 1 + 1 + 1) eenv hfind args hm, hbody]
+  simp only [Circ.substE, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_CCX,
+    FormalRV.QParam.elab_CX]
+  rfl
+
+theorem gidneyInterior_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    (args : List GExpr) (m : MapExpr) (hm : m.isId = true) :
+    (elabAt gGadgets aenv (f + 5) eenv (Circ.call "gidneyInterior" args m)).costN? 0 lenv aenv
+      = some { t := 7, toff := 1, cliff := 3 } := by
+  obtain ⟨d, hfind, _, hbody⟩ := gidneyInterior_defines
+  rw [show f + 5 = f + 1 + 1 + 1 + 1 + 1 from rfl,
+      FormalRV.QParam.elab_call_idM gGadgets aenv (f + 1 + 1 + 1 + 1) eenv hfind args hm, hbody]
+  simp only [Circ.substE, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_CCX,
+    FormalRV.QParam.elab_CX]
+  rfl
+
+/-- ⚠ THE INCOMING-CARRY `CX` SITS BEHIND A TRUNCATION GUARD, so the hypothesis IS the guard —
+    stated, not assumed.  At `i = 0` the cost is `cliff 0`, and that degeneracy is visible here
+    rather than papered over, exactly as `MeasAdderResource` §R2 keeps it. -/
+theorem gidneyLast_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (iE : GExpr)
+    (m : MapExpr) (hm : m.isId = true) (hi : iE.eval eenv aenv ≠ 0) :
+    (elabAt gGadgets aenv (f + 4) eenv (Circ.call "gidneyLast" [iE] m)).costN? 0 lenv aenv
+      = some { t := 7, toff := 1, cliff := 1 } := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := gidneyLast_defines
+  rw [show f + 4 = f + 1 + 1 + 1 + 1 from rfl,
+      FormalRV.QParam.elab_call_idM gGadgets aenv (f + 1 + 1 + 1) eenv hfind [iE] hm,
+      hparams, hbody]
+  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq (x := { t := 7, toff := 1 }) rfl
+    (FormalRV.QParamSpec.Core.Ledger.elab_ite_pos
+      (Q := fun c => Circ.costN? 0 lenv aenv c = some ({ cliff := 1 } : Cost))
+      gGadgets aenv (f + 1) eenv _ _ ?_ rfl)) ?_
+  · show (iE.eval eenv aenv != 0) = true
+    simp [hi]
+  · rfl
+
+theorem gFinalCxCascade_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (nE : GExpr)
+    (m : MapExpr) (hm : m.isId = true) (nv : Nat) (hnE : nE.eval eenv aenv = nv) :
+    (elabAt gGadgets aenv (f + 3) eenv (Circ.call "finalCxCascade" [nE] m)).costN? 0 lenv aenv
+      = some { cliff := nv } := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := gFinalCxCascade_defines
+  rw [show f + 3 = f + 1 + 1 + 1 from rfl,
+      FormalRV.QParam.elab_call_idM gGadgets aenv (f + 1 + 1) eenv hfind [nE] hm, hparams, hbody]
+  simp only [Circ.substE, List.map_cons, List.map_nil, FormalRV.QParam.elab_forRange, hnE]
+  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_unrollAsc_const lenv aenv 0
+    ({ cliff := 1 } : Cost) (fun k => rfl) nv) ?_
+  simp
+
+/-! ### §10b THE RELEASE, AND THE THREE REVERSAL CELLS
+
+★ `{ cliff := 7, meas := 1 }` — `H` 1, `measure` 1 `meas`, and the `cif` body `X`+`CZ`+`X`+`X`
+= 1+3+1+1.  **THE `3` IS §9's WHOLE SUBJECT** (`crzCost 0 = { cliff := 3 }`, `CZ = H·CX·H`): the
+artifact's `cliff*` lines used to be written as though it were `1`, and this lemma is the reason
+the corrected `14n−15` / `13n−3` family is the right one. -/
+
+theorem gRelease_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (r t c s : GExpr) :
+    (elabAt gGadgets aenv (f + 8) eenv
+        (Circ.seq (Circ.H c)
+          (Circ.seq (Circ.measure c s)
+            (Circ.cif s
+              (Circ.seq (Circ.X t)
+                (Circ.seq (Circ.ctrl r (Circ.Rz t (.lit 0)))
+                  (Circ.seq (Circ.X t) (Circ.X c)))))))).costN? 0 lenv aenv
+      = some { cliff := 7, meas := 1 } := by
+  rw [show f + 8 = f + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 from rfl]
+  simp only [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_H, FormalRV.QParam.elab_measure,
+    FormalRV.QParam.elab_cif, FormalRV.QParam.elab_X, FormalRV.QParam.elab_ctrl,
+    FormalRV.QParam.elab_Rz]
+  rfl
+
+theorem gidneyMeasLastRev_defines :
+    ∃ d : GadgetDef, GadgetEnv.find gGadgets "gidneyMeasLastRev" = some d
+      ∧ d.params = ["i", "cb"]
+      ∧ d.body =
+          Circ.seq
+            (Circ.ite (GPred.nonzero (.var "i"))
+              (Circ.CX (GExpr.add (GExpr.mul (.lit 3) (GExpr.sub (.var "i") (.lit 1))) (.lit 2))
+                       (GExpr.add (GExpr.mul (.lit 3) (.var "i")) (.lit 2)))
+              Circ.skip)
+            (Circ.seq (Circ.H (GExpr.add (GExpr.mul (.lit 3) (.var "i")) (.lit 2)))
+              (Circ.seq
+                (Circ.measure (GExpr.add (GExpr.mul (.lit 3) (.var "i")) (.lit 2)) (.var "cb"))
+                (Circ.cif (.var "cb")
+                  (Circ.seq (Circ.X (GExpr.add (GExpr.mul (.lit 3) (.var "i")) (.lit 1)))
+                    (Circ.seq
+                      (Circ.ctrl (GExpr.mul (.lit 3) (.var "i"))
+                        (Circ.Rz (GExpr.add (GExpr.mul (.lit 3) (.var "i")) (.lit 1)) (.lit 0)))
+                      (Circ.seq
+                        (Circ.X (GExpr.add (GExpr.mul (.lit 3) (.var "i")) (.lit 1)))
+                        (Circ.X (GExpr.add (GExpr.mul (.lit 3) (.var "i")) (.lit 2))))))))) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+theorem gidneyMeasInteriorRev_defines :
+    ∃ d : GadgetDef, GadgetEnv.find gGadgets "gidneyMeasInteriorRev" = some d
+      ∧ d.params = ["i", "cb"]
+      ∧ d.body =
+          Circ.seq
+            (Circ.CX (GExpr.add (GExpr.mul (.lit 3) (.var "i")) (.lit 2))
+                     (GExpr.add (GExpr.mul (.lit 3) (GExpr.add (.var "i") (.lit 1))) (.lit 1)))
+            (Circ.seq
+              (Circ.CX (GExpr.add (GExpr.mul (.lit 3) (.var "i")) (.lit 2))
+                       (GExpr.mul (.lit 3) (GExpr.add (.var "i") (.lit 1))))
+              (Circ.seq
+                (Circ.CX (GExpr.add (GExpr.mul (.lit 3) (GExpr.sub (.var "i") (.lit 1))) (.lit 2))
+                         (GExpr.add (GExpr.mul (.lit 3) (.var "i")) (.lit 2)))
+                (Circ.seq (Circ.H (GExpr.add (GExpr.mul (.lit 3) (.var "i")) (.lit 2)))
+                  (Circ.seq
+                    (Circ.measure (GExpr.add (GExpr.mul (.lit 3) (.var "i")) (.lit 2)) (.var "cb"))
+                    (Circ.cif (.var "cb")
+                      (Circ.seq (Circ.X (GExpr.add (GExpr.mul (.lit 3) (.var "i")) (.lit 1)))
+                        (Circ.seq
+                          (Circ.ctrl (GExpr.mul (.lit 3) (.var "i"))
+                            (Circ.Rz (GExpr.add (GExpr.mul (.lit 3) (.var "i")) (.lit 1))
+                                     (.lit 0)))
+                          (Circ.seq
+                            (Circ.X (GExpr.add (GExpr.mul (.lit 3) (.var "i")) (.lit 1)))
+                            (Circ.X (GExpr.add (GExpr.mul (.lit 3) (.var "i"))
+                                               (.lit 2))))))))))) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+theorem gidneyMeasFirstRev_defines :
+    ∃ d : GadgetDef, GadgetEnv.find gGadgets "gidneyMeasFirstRev" = some d
+      ∧ d.params = ["cb"]
+      ∧ d.body =
+          Circ.seq (Circ.CX (.lit 2) (.lit 4))
+            (Circ.seq (Circ.CX (.lit 2) (.lit 3))
+              (Circ.seq (Circ.H (.lit 2))
+                (Circ.seq (Circ.measure (.lit 2) (.var "cb"))
+                  (Circ.cif (.var "cb")
+                    (Circ.seq (Circ.X (.lit 1))
+                      (Circ.seq (Circ.ctrl (.lit 0) (Circ.Rz (.lit 1) (.lit 0)))
+                        (Circ.seq (Circ.X (.lit 1)) (Circ.X (.lit 2))))))))) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+theorem gidneyMeasLastRev_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    (iE cbE : GExpr) (m : MapExpr) (hm : m.isId = true) (hi : iE.eval eenv aenv ≠ 0) :
+    (elabAt gGadgets aenv (f + 10) eenv
+        (Circ.call "gidneyMeasLastRev" [iE, cbE] m)).costN? 0 lenv aenv
+      = some { cliff := 8, meas := 1 } := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := gidneyMeasLastRev_defines
+  rw [show f + 10 = f + 9 + 1 from rfl,
+      FormalRV.QParam.elab_call_idM gGadgets aenv (f + 9) eenv hfind [iE, cbE] hm, hparams, hbody,
+      show f + 9 = f + 8 + 1 from rfl]
+  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq
+    (FormalRV.QParamSpec.Core.Ledger.elab_ite_pos
+      (Q := fun c => Circ.costN? 0 lenv aenv c = some ({ cliff := 1 } : Cost))
+      gGadgets aenv (f + 7) eenv _ _ ?_ rfl)
+    (gRelease_elab_cost eenv lenv f _ _ _ _)) ?_
+  · show (iE.eval eenv aenv != 0) = true
+    simp [hi]
+  · rfl
+
+theorem gidneyMeasInteriorRev_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    (args : List GExpr) (m : MapExpr) (hm : m.isId = true) :
+    (elabAt gGadgets aenv (f + 12) eenv
+        (Circ.call "gidneyMeasInteriorRev" args m)).costN? 0 lenv aenv
+      = some { cliff := 10, meas := 1 } := by
+  obtain ⟨d, hfind, _, hbody⟩ := gidneyMeasInteriorRev_defines
+  rw [show f + 12 = f + 11 + 1 from rfl,
+      FormalRV.QParam.elab_call_idM gGadgets aenv (f + 11) eenv hfind args hm, hbody,
+      show f + 11 = f + 8 + 1 + 1 + 1 from rfl]
+  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq (x := ({ cliff := 1 } : Cost)) rfl
+    (FormalRV.QParamSpec.Grover.cost_seq (x := ({ cliff := 1 } : Cost)) rfl
+      (FormalRV.QParamSpec.Grover.cost_seq (x := ({ cliff := 1 } : Cost)) rfl
+        (gRelease_elab_cost eenv lenv f _ _ _ _)))) ?_
+  rfl
+
+theorem gidneyMeasFirstRev_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    (args : List GExpr) (m : MapExpr) (hm : m.isId = true) :
+    (elabAt gGadgets aenv (f + 11) eenv
+        (Circ.call "gidneyMeasFirstRev" args m)).costN? 0 lenv aenv
+      = some { cliff := 9, meas := 1 } := by
+  obtain ⟨d, hfind, _, hbody⟩ := gidneyMeasFirstRev_defines
+  rw [show f + 11 = f + 10 + 1 from rfl,
+      FormalRV.QParam.elab_call_idM gGadgets aenv (f + 10) eenv hfind args hm, hbody,
+      show f + 10 = f + 8 + 1 + 1 from rfl]
+  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq (x := ({ cliff := 1 } : Cost)) rfl
+    (FormalRV.QParamSpec.Grover.cost_seq (x := ({ cliff := 1 } : Cost)) rfl
+      (gRelease_elab_cost eenv lenv f _ _ _ _))) ?_
+  rfl
+
+/-- ⚠ ANTI-VACUITY FOR §10b, AND IT SEPARATES THE THREE CELLS.  `8`, `10`, `9` — if the walk were
+    charging a release by anything coarser than its constructors these would collapse together and
+    every composite below would still be green.  Measured on the elaborate. -/
+theorem gidney_release_cells_differ :
+    Circ.cost? [] [] (elabAt gGadgets [] 12 []
+        (Circ.call "gidneyMeasLastRev" [.lit 3, .lit 0] MapExpr.idM))
+      = some { cliff := 8, meas := 1 }
+  ∧ Circ.cost? [] [] (elabAt gGadgets [] 12 []
+        (Circ.call "gidneyMeasInteriorRev" [.lit 3, .lit 0] MapExpr.idM))
+      = some { cliff := 10, meas := 1 }
+  ∧ Circ.cost? [] [] (elabAt gGadgets [] 12 []
+        (Circ.call "gidneyMeasFirstRev" [.lit 0] MapExpr.idM))
+      = some { cliff := 9, meas := 1 } :=
+  ⟨rfl, rfl, rfl⟩
+
 #print axioms gGadgets_count
 #print axioms gGradientPrep_R_count_parsed_holds
 #print axioms gGradientPrep_column_is_satisfiable
+#print axioms gRelease_elab_cost
+#print axioms gidneyMeasInteriorRev_elab_cost
 #print axioms cliffCmp_evalF
 #print axioms gidneyCompare_measured_costs
-#print axioms gidneyCompare_column_is_refuted_at_width_4
+#print axioms gidneyCompare_clifford_key_agrees
 #print axioms gidneyCompare_four_of_five_keys_hold
 #print axioms gradPrep_split_is_visible
 #print axioms cxCascade_R_count_parsed_holds
