@@ -43,6 +43,9 @@ import FormalRV.QParamSpec.Corpus.Rail
 import FormalRV.QParamSpec.QParamFromProg
 import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpec.QParamBinding
+-- ⚠ §12 lives on the rail but the Cuccaro IMPORT deliberately does not, so a lane that reuses the
+--   prior design names it here.  `RelocatedTransport` is the SEPARATED-band adder — see §12.
+import FormalRV.Arithmetic.Adder.RelocatedTransport
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -3135,5 +3138,71 @@ theorem qclaFanoutInv_is_satisfiable :
     (by simp [ctxOf, natEnv, Ctx.lookupVar]) (by simp [ctxOf, natEnv, Ctx.lookupVar])
     (by simp [ctxOf, natEnv, Ctx.lookupVar]) (by omega) (by intro i hi; omega)
     (by omega) (by omega) 0 [] []
+
+/-! ## §12 ★★★★★★ `relocAdder` — THE PRIOR DESIGN ALREADY PROVES ITS ARITHMETIC
+
+⚠⚠⚠ **A CORRECTION TO THIS LANE'S OWN RECORD.**  It was written down that `relocAdder` needed the
+Cuccaro correctness RE-DERIVED, because `FormalRV/Arithmetic/Cuccaro/` proves the INTERLEAVED
+layout (`cuccaro_input_F`, wires `base + 2i`) while `relocAdder` uses SEPARATED bands.  **That is
+wrong.**  `FormalRV/Arithmetic/Adder/RelocatedTransport.lean` proves exactly the separated layout:
+
+    relocatedAdderCircuit accBase addBase n
+      = relabelGate (relocate accBase addBase n) (cuccaro_n_bit_adder_full n accBase)
+
+    relocated_sumCorrect      accumulator holds `(x + y) % 2^n`
+    relocated_addendRestored  the addend band is returned unchanged
+    relocated_ancRestored     the carry at `addBase + n` is returned clean
+    relocated_frame           everything outside `[accBase, addBase+n]` is untouched
+    relocated_wellTyped       the `Gate.WellTyped` §12c asks for
+
+Those four are the four conjuncts of `spec relocAdder`'s `ensures`, verbatim.  ⇒ **The arithmetic
+is DONE; what `relocAdder` still owes is the SHAPE bridge** — that the `.prog`'s fold IS that
+`Gate` — which is §12b/§12c's business and not new mathematics.
+
+★★ AND THE `.prog` WAS AUTHORED AGAINST THIS LAYER.  `relocate` sends
+
+    carry-in  `accBase`        ↦ `addBase + n`
+    augend i  `accBase+2i+1`   ↦ `accBase + i`
+    addend i  `accBase+2i+2`   ↦ `addBase + i`
+
+so the relabelled MAJ of trip `k` lands on `(addBase+n, accBase, addBase)` at `k = 0` and on
+`(addBase+k-1, accBase+k, addBase+k)` after — which is CHARACTER FOR CHARACTER what
+`80_CainXu2026.prog` writes:
+
+    if k = 0: cuccaroMAJ(addBase + n, accBase, addBase)
+    else:     cuccaroMAJ(addBase + k - 1, accBase + k, addBase + k)
+
+⚠ THAT CORRESPONDENCE IS DERIVED BY HAND ABOVE AND **KERNEL-CHECKED BELOW**, because a hand
+derivation over a four-branch `if` with `%` and `/` is exactly the kind that is plausible and
+wrong.  `corpus-gates-are-not-term-equal-to-arithmetic-legacy` is this tree's record of a name
+match that was not a term match. -/
+
+/-- ★★★★★★ **THE INDEX CORRESPONDENCE, BY KERNEL.**  `relocate` carries Cuccaro's interleaved trip
+`k` onto exactly the three wires `relocMajChain`/`relocUmaChainRev` name.
+
+⚠ The `k = 0` case is genuinely different — it is the CARRY, not an addend — which is why the
+`.prog` has an `if k = 0` at all.  Both branches are checked. -/
+theorem relocate_cuccaro_trip (accBase addBase n k : Nat)
+    (hk : k < n) (hv : accBase + n ≤ addBase) :
+    FormalRV.BQAlgo.relocate accBase addBase n (accBase + 2*k)
+        = (if k = 0 then addBase + n else addBase + (k - 1))
+      ∧ FormalRV.BQAlgo.relocate accBase addBase n (accBase + 2*k + 1) = accBase + k
+      ∧ FormalRV.BQAlgo.relocate accBase addBase n (accBase + 2*k + 2) = addBase + k := by
+  -- ⚠ `split_ifs <;> omega` throughout: `relocate` is a four-branch `if` over `%` and `/` by the
+  --   LITERAL 2, which `omega` handles natively.  Reducing the modulus by hand first (`simp only`
+  --   on the `% 2 = 0` fact) leaves an `if 0 = 1` that `simp` does not discharge.
+  refine ⟨?_, ?_, ?_⟩
+  · by_cases h0 : k = 0
+    · subst h0
+      simp only [Nat.mul_zero, Nat.add_zero, if_pos rfl]
+      unfold FormalRV.BQAlgo.relocate
+      split_ifs <;> omega
+    · rw [if_neg h0]
+      unfold FormalRV.BQAlgo.relocate
+      split_ifs <;> omega
+  · unfold FormalRV.BQAlgo.relocate
+    split_ifs <;> omega
+  · unfold FormalRV.BQAlgo.relocate
+    split_ifs <;> omega
 
 end FormalRV.Audit.CainXu2026.SemanticProof
