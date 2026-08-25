@@ -15,6 +15,9 @@ params  n, cst
 define bit(e, k)       = (e >> k) % 2
 define xorN(0, x, y)   = 0
 define xorN(k+1, x, y) = xorN(k, x, y) + ((bit(x, k) ⊕ bit(y, k)) * 2^k)
+# ⚠⚠ ADDED 2026-08-25 WITH THE `clifford` CORRECTION BELOW.  The loop emits an `X` only on the
+# wires whose bit is SET, so the gate count is the POPCOUNT of `cst`, never the register width.
+define popc(n, x)      = Σ b < n . bit(x, b)
 
 program[q: n]:
   for 0 ≤ i < n:
@@ -27,5 +30,19 @@ spec program:
     assumes    {{ |v⟩_q[0, n) }}
     ensures    {{ |v ⊕ cst⟩_q[0, n) }}
     outcomes   none
-    resource   { toffoli: 0, t: 0, clifford: n, rot: 0, meas: 0,
-                 depth: 1, width: n, ops: n, qubits: n }
+# ⚠⚠⚠ CORRECTED 2026-08-25 — `clifford` AND `ops` READ `n`, AND THE CIRCUIT COSTS `popc(n, cst)`.
+# The `if` is decided at ELABORATION (this file's own margin says so), so cell `i` is an `X` when
+# bit `i` of `cst` is set and `skip` otherwise.  MEASURED by `Circ.cost?` on the parse:
+#     n=3 cst=5  -> clifford 2   (declared 3)
+#     n=5 cst=21 -> clifford 3   (declared 5)
+#     n=4 cst=0  -> clifford 0   (declared 4)
+#     n=4 cst=15 -> clifford 4   (declared 4)   ⚠ AGREES — and only here
+# ★★ THE COINCIDENCE IS THE LESSON.  The declared `n` is right exactly when `cst = 2^n - 1`, i.e.
+# at the all-bits-set point, which is the FIRST point anyone checking "does the loop run n times?"
+# would pick.  This file's margin already anticipates that trap for the STATE column — *"proving
+# only the `then` branch would be sound exactly when `cst` has every bit set"* — and the RESOURCE
+# column fell into it anyway.  Fit at >=3 points, and never at a symmetric one.
+# ⚠ `depth`, `width`, `qubits` are LEFT ALONE: they are not `specCostOK` keys, they are a different
+# and still-unproved claim, and guessing them here would be the same error in a new place.
+    resource   { toffoli: 0, t: 0, clifford: popc(n, cst), rot: 0, meas: 0,
+                 depth: 1, width: n, ops: popc(n, cst), qubits: n }
