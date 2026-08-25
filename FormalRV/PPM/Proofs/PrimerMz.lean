@@ -27,6 +27,7 @@
 -/
 import FormalRV.PPM.Proofs.MeasBridge
 import FormalRV.QParamSpecPPM.FromQppm
+import FormalRV.QParamSpec.Corpus.Primer.Proof
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -128,5 +129,126 @@ theorem compiled_differs_from_source (dim Q A R : Nat) :
 
 #print axioms mzBody_toCirc
 #print axioms mz_channels_agree
+
+
+/-! ## §4 ★★★★★ **THE ANCILLA IS CLEAN — BECAUSE THE `assumes` KET DOES NOT NAME IT**
+
+★★ `mz_correct` already needs this at the RECORD wire and proves it inline.  The measurement
+bridge needs the SAME fact at the ANCILLA wire, so it is worth stating once, for an arbitrary wire
+off the band.  That is the general shape: **any wire the `assumes` ket does not name is `|0⟩`**,
+because `Ket.toVec`'s ambient assignment is `fun _ => false`. -/
+
+open FormalRV.QParamSpec.QParamSpec in
+open FormalRV.QParamSpec.QParamSpec.Meaning in
+/-- `mz`'s `assumes` ket, as `01_primer.prog` parses it (`CorpusPrimer.mz_assumes`). -/
+def mzKA : Ket :=
+  (Ket.smul (SExpr.cos (SExpr.var "theta"))
+      (.w (.ketConst false (.one .q (.var "q0"))))).add
+  (Ket.smul (SExpr.mul (SExpr.omega (.var "phaseNum") (.var "phaseDen"))
+              (SExpr.sin (.var "theta")))
+      (.w (.ketConst true (.one .q (.var "q0")))))
+
+theorem mzKA_is_the_assumes :
+    FormalRV.QParamSpec.CorpusPrimer.mzReq.assumes = some { ket := mzKA } := rfl
+
+open FormalRV.QParamSpec.QParamSpec in
+open FormalRV.QParamSpec.QParamSpec.Meaning in
+open FormalRV.QParamSpec.CorpusRail in
+/-- ★★★ **EVERY WIRE OFF THE `assumes` BAND READS `|0⟩`.**  Both basis legs of the superposition
+write only the band `q[q0] = [Q]`, so a wire `W ≠ Q` keeps the ambient `false`.  ⚠ The
+`theta`/`phaseNum`/`phaseDen` scalars are never evaluated — they ride through `toVec_smul`
+untouched, exactly as in `mz_correct`. -/
+theorem mz_vec_zero_off_band (de : DefEnv) (fuel : Nat) (c : Ctx) (dim Q W : Nat)
+    (hQ : toN (SExpr.evalF de fuel c (SExpr.var "q0")) = Q)
+    (hWd : W < dim) (hQW : Q ≠ W) :
+    BaseUCom.proj W dim false * Ket.toVec de fuel c dim mzKA
+      = Ket.toVec de fuel c dim mzKA := by
+  have hw : Band.wires de fuel c (Band.one Space.q (SExpr.var "q0")) = [Q] := by
+    simp [Band.wires, hQ]
+  have hb : ∀ bit : Bool,
+      basisOf de fuel c (Writer.ketConst bit (Band.one Space.q (SExpr.var "q0")))
+        (fun _ => false) W = false := by
+    intro bit
+    simp [basisOf, hw, setAt, Ne.symm hQW]
+  rw [mzKA, toVec_add, toVec_smul, toVec_smul,
+    toVec_of_isBasis _ _ _ _ _ rfl, toVec_of_isBasis _ _ _ _ _ rfl,
+    Matrix.mul_add, Matrix.mul_smul, Matrix.mul_smul,
+    proj_false_on_f_to_vec dim W hWd _, proj_false_on_f_to_vec dim W hWd _,
+    hb false, hb true]
+  simp
+
+open FormalRV.QParamSpec.QParamSpec in
+open FormalRV.QParamSpec.QParamSpec.Meaning in
+/-- ★★★★ **`CleanAt` AT THE ANCILLA, FOR FREE.**  `MeasBridge` §4 turns the vector fact into the
+two-sided density fact; nothing about measurement appears. -/
+theorem mz_cleanAt (de : DefEnv) (fuel : Nat) (c : Ctx) (dim Q W : Nat)
+    (hQ : toN (SExpr.evalF de fuel c (SExpr.var "q0")) = Q)
+    (hWd : W < dim) (hQW : Q ≠ W) :
+    CleanAt dim W
+      (Ket.toVec de fuel c dim mzKA * (Ket.toVec de fuel c dim mzKA)ᴴ) :=
+  cleanAt_of_vec dim W _ (mz_vec_zero_off_band de fuel c dim Q W hQ hWd hQW)
+
+#print axioms mz_cleanAt
+
+
+/-! ## §5 ★★★★★★ **`mz`'s `ppmSpecSat` — AND A REAL GAP IN THE OBLIGATION, NAMED**
+
+⚠⚠⚠ **`ppmSpecSat`'s PRECONDITION COVERS THE *PROGRAM* PARAMETERS AND NOT THE *COMPILATION*
+PARAMETERS.**  `mz`'s `requires` is `q0 < dim ∧ 0 < phaseDen ∧ cb + 1 ≤ dim ∧ q0 + 1 ≤ cb` — it
+says nothing about `measAnc`, because the ancilla base is a compiler input, not something a `.prog`
+author writes.  So `ppmSpecSat b … measAnc p` at an ARBITRARY `measAnc` is **FALSE**: place the
+measurement ancilla on `q0` and the compiled circuit measures the wrong wire.
+
+★ THE HONEST STATEMENT CARRIES THE PLACEMENT DISCIPLINE AS A HYPOTHESIS.  `hplace` below is what
+`toCircFresh`'s freshening is supposed to guarantee and what the obligation cannot currently see.
+◻ OWED: either `ppmSpecSat` grows a compilation-parameter side condition, or `toCircFresh` gets a
+theorem saying its `measAnc` avoids every program wire.  Until one exists this hypothesis is the
+place the gap is visible — which is better than it being invisible. -/
+
+open FormalRV.QParamSpec.QParamSpec in
+open FormalRV.QParamSpec.QParamSpec.Meaning in
+open FormalRV.QParamSpec.CorpusPrimer (mzReq mz_binders mz_correct) in
+/-- ★★★★★★ **THE COMPILED `mz` SATISFIES THE SOURCE SPEC**, at every `dim` and every environment
+the block's own `requires` admits, GIVEN the ancilla is placed off the program's wires.
+
+★ THE THREE INGREDIENTS, ALL ALREADY PROVED: `mz_channels_agree` (§3, the compiled channel is the
+source channel on clean-ancilla states), `mz_cleanAt` (§4, the `assumes` ket leaves the ancilla at
+`|0⟩`), and `CorpusPrimer.mz_correct` (the `.prog` triple).  Nothing about what `mz` MEANS is
+re-derived here — which is the whole point of the compiler framing. -/
+theorem mz_triple_transports (de : DefEnv) (F : Nat) (c : Ctx) (dim Q A R : Nat)
+    (hQd : Q < dim) (hAd : A < dim) (hRd : R < dim)
+    (hQA : Q ≠ A) (hRQ : R ≠ Q) (hRA : R ≠ A)
+    (hQ : toN (SExpr.evalF de F c (SExpr.var "q0")) = Q)
+    (hRdim : R + 1 ≤ dim) (hQR : Q + 1 ≤ R) :
+    specTriple mzReq de F c dim
+      (Com.useq
+        (Com.useq (Com.useq Com.cskip Com.cskip)
+          (Com.useq
+            (Com.useq Com.cskip (Com.embedU (BaseUCom.CNOT Q A)))
+            (Com.useq (Com.meas A (Com.embedU (BaseUCom.X R)) Com.cskip)
+              (Com.useq
+                (Com.useq Com.cskip (Com.embedU (BaseUCom.CNOT Q A)))
+                (Com.useq Com.cskip Com.cskip)))))
+        (Com.meas R (Com.useq Com.cskip (Com.embedU (BaseUCom.X Q))) Com.cskip)) := by
+  have hsrc := mz_correct de F c dim Q R hQ hRdim hQR
+  have hclean : CleanAt dim A
+      (Ket.toVec de F c dim mzKA * (Ket.toVec de F c dim mzKA)ᴴ) :=
+    mz_cleanAt de F c dim Q A hQ hAd hQA
+  have hEq := mz_channels_agree dim Q A R hQd hAd hRd hQA hRQ hRA _ hclean
+  -- ★ `mzReq.binders = []`, so both triples ARE the `satisfiesWriter` statement, definitionally.
+  have hsrc' : satisfiesWriter de F c dim
+      (Writer.ketConst false (Band.one Space.q (SExpr.var "q0")))
+      (FormalRV.Framework.BaseCom.c_eval
+        (Com.useq (Com.meas Q (Com.embedU (BaseUCom.X R)) Com.cskip)
+                  (Com.meas R (Com.embedU (BaseUCom.X Q)) Com.cskip))
+        (Ket.toVec de F c dim mzKA * (Ket.toVec de F c dim mzKA)ᴴ)) := hsrc
+  show satisfiesWriter de F c dim
+      (Writer.ketConst false (Band.one Space.q (SExpr.var "q0")))
+      (FormalRV.Framework.BaseCom.c_eval _
+        (Ket.toVec de F c dim mzKA * (Ket.toVec de F c dim mzKA)ᴴ))
+  rw [hEq]
+  exact hsrc'
+
+#print axioms mz_triple_transports
 
 end FormalRV.PPM.Proofs.PrimerMz
