@@ -46,6 +46,7 @@ namespace FormalRV.PPM.Proofs.PauliProjectors
 open FormalRV.Framework
 open FormalRV.BQAlgo
 open Matrix
+open FormalRV.PPM.Proofs.MeasBridge
 
 /-! ## §1 THE INTERFACE -/
 
@@ -259,6 +260,55 @@ theorem conj_padZ_by_X (dim q : Nat) (h : q < dim)
     ext i j; fin_cases i <;> fin_cases j <;> simp [σx, Matrix.conjTranspose_apply]
   show pad_u dim q σx * pad_u dim q σz * (pad_u dim q σx).conjTranspose = -pad_u dim q σz
   rw [pad_u_conjTranspose, hx, pad_u_mul_pad_u, pad_u_mul_pad_u, σx_σz_σx, pad_u_neg']
+
+
+/-! ## §7 ★★★★★★ **THE KEYSTONE: A CX MOVES THE `Z` AXIS ONTO THE CONTROL AS WELL**
+
+★★ THIS IS WHAT GENERALISES THE MEASUREMENT BRIDGE FROM ONE FACTOR TO A PRODUCT, AND IT AVOIDS
+THE `Fin 4` ROUTE ENTIRELY.  Measured in `ToCirc.measPCircAtWire`: a Pauli-product measurement does
+NOT lower to a four-branch `quarterRot` at the `Com` level — it lowers to
+
+    CX qᵢ -> measAnc   (a ladder, one per factor)
+    measure measAnc -> dst
+    CX qᵢ -> measAnc   (reversed, restoring measAnc to |0⟩)
+
+which is exactly `MeasBridge` §2's shape with MORE RUNGS.  So the general bridge is a ladder
+induction over this one conjugation, not a lift of the 4×4 branch theorems.
+
+★ `CNOT(Q→A) · Z_A · CNOT(Q→A) = Z_Q · Z_A`.  Conjugation moves `Z` on the TARGET onto the
+control as well — which is precisely "the ancilla now carries the parity".  Composed along a
+ladder, the ancilla's `Z` becomes the product `Z_A · ∏ Z_qᵢ`, and `SAInv.proj_conj` (§6) turns that
+into the statement about PROJECTORS with the outcome label fixed. -/
+
+theorem σz_eq_sub : (σz : Matrix (Fin 2) (Fin 2) ℂ) = proj0 - proj1 := by
+  ext i j; fin_cases i <;> fin_cases j <;> simp [σz, proj0, proj1]
+
+/-- ★★★★★★ **THE CONJUGATION.**  Same `padQA_mul` normal form as `cnot_conj_projA`; the only new
+2×2 input is `σx σz σx = -σz`, which §6 already needed. -/
+theorem cnot_conj_padZ (dim Q A : Nat) (hQ : Q < dim) (hA : A < dim) (hQA : Q ≠ A) :
+    ueval_cnot dim Q A * pad_u dim A σz * ueval_cnot dim Q A
+      = pad_u dim Q σz * pad_u dim A σz := by
+  have hI : pad_u dim A σi = 1 := pad_u_sigma_i dim A hA
+  have hIQ : pad_u dim Q σi = 1 := pad_u_sigma_i dim Q hQ
+  have hU : ueval_cnot dim Q A
+      = pad_u dim Q proj0 * pad_u dim A σi + pad_u dim Q proj1 * pad_u dim A σx := by
+    simp [ueval_cnot, pad_ctrl, hI]
+  have hM : pad_u dim A σz = pad_u dim Q σi * pad_u dim A σz := by rw [hIQ, Matrix.one_mul]
+  rw [hU, hM]
+  simp only [Matrix.add_mul, Matrix.mul_add, padQA_mul dim Q A hQ hA hQA]
+  simp only [σi_eq_one, Matrix.mul_one, Matrix.one_mul,
+             proj0_mul_proj0, proj1_mul_proj0, proj0_mul_proj1, proj1_mul_proj1,
+             pad_u_zero, Matrix.zero_mul, add_zero, zero_add, σx_σz_σx]
+  -- ⚠ `σz_eq_sub` MUST NOT be rewritten globally — it would split the ANCILLA's `σz` too.
+  --   `hQz` confines it to the control wire, whose statement mentions no other `σz`.
+  have hQ1 : pad_u dim Q (1 : Matrix (Fin 2) (Fin 2) ℂ) = 1 := by
+    rw [← σi_eq_one]; exact hIQ
+  have hQz : pad_u dim Q σz = pad_u dim Q proj0 - pad_u dim Q proj1 := by
+    rw [σz_eq_sub, pad_u_sub]
+  rw [pad_u_neg', Matrix.mul_neg, hQ1, Matrix.one_mul, hQz, Matrix.sub_mul]
+  abel
+
+#print axioms cnot_conj_padZ
 
 #print axioms SAInv.proj_idem
 #print axioms SAInv.proj_resolution
