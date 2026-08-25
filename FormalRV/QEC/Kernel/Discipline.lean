@@ -65,7 +65,7 @@ def stmtScanE (d : IdxExpr) : QECStmt → ExState → Option ExState
   | .condMerge _ _ _, σ => if σ.seam || σ.owed then none else some ⟨true, false, false⟩
   | .mergeBatch _, σ => if σ.seam || σ.owed then none else some ⟨true, false, false⟩
   | .extract r _, σ => if σ.seam then (if r = d then some ⟨true, true, false⟩ else none) else some σ
-  | .split, σ => if σ.seam && σ.extracted then some ⟨false, false, true⟩ else none
+  | .split _, σ => if σ.seam && σ.extracted then some ⟨false, false, true⟩ else none
   | .release, σ => some σ
   | .decode r _, σ =>
       if σ.owed then (if r = d then some ⟨σ.seam, σ.extracted, false⟩ else none) else some σ

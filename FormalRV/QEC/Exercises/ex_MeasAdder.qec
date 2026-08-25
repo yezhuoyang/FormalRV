@@ -13,8 +13,7 @@ gadget gidneyInterior(i, abase, Surface[6] Q):
   merged2 T0 = merge Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 1,abase + 6)
   extract T0[0][0] rounds=3 -> c[0,48)
   decode rounds=3 c[0,48)
-  split
-  free
+  Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] = split T0
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[48,72)
   decode rounds=3 c[48,72)
   alloc anc[abase + 6,abase + 6 + 1)
@@ -22,8 +21,7 @@ gadget gidneyInterior(i, abase, Surface[6] Q):
   merged2 T1 = merge X[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 7,abase + 12)
   extract T1[0][0] rounds=3 -> c[72,120)
   decode rounds=3 c[72,120)
-  split
-  free
+  X[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] = split T1
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[120,144)
   decode rounds=3 c[120,144)
   alloc anc[abase + 12,abase + 12 + 1)
@@ -31,8 +29,7 @@ gadget gidneyInterior(i, abase, Surface[6] Q):
   merged2 T2 = merge Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 13,abase + 18)
   extract T2[0][0] rounds=3 -> c[144,192)
   decode rounds=3 c[144,192)
-  split
-  free
+  Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] = split T2
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[192,216)
   decode rounds=3 c[192,216)
   magic |T> x1 -> anc[abase + 13,abase + 18)
@@ -40,8 +37,7 @@ gadget gidneyInterior(i, abase, Surface[6] Q):
   merged2 T3 = merge Z[Q[3*i][0]] Z[Q[ancPatch0][0]] with anc[abase + 18,abase + 23)
   extract T3[0][0] rounds=3 -> c[216,264)
   decode rounds=3 c[216,264)
-  split
-  free
+  Z[Q[3*i][0]] Z[Q[ancPatch0][0]] = split T3
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[264,288)
   decode rounds=3 c[264,288)
   alloc anc[abase + 23,abase + 23 + 1)
@@ -49,8 +45,7 @@ gadget gidneyInterior(i, abase, Surface[6] Q):
   merged2 T4 = merge Z[Q[3*i][0]] Z[Q[ancPatch0][0]] with anc[abase + 24,abase + 29)
   extract T4[0][0] rounds=3 -> c[288,336)
   decode rounds=3 c[288,336)
-  split
-  free
+  Z[Q[3*i][0]] Z[Q[ancPatch0][0]] = split T4
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[336,360)
   decode rounds=3 c[336,360)
   magic |T> x1 -> anc[abase + 24,abase + 29)
@@ -58,8 +53,7 @@ gadget gidneyInterior(i, abase, Surface[6] Q):
   merged2 T5 = merge Z[Q[3*i + 1][0]] Z[Q[ancPatch0][0]] with anc[abase + 29,abase + 34)
   extract T5[0][0] rounds=3 -> c[360,408)
   decode rounds=3 c[360,408)
-  split
-  free
+  Z[Q[3*i + 1][0]] Z[Q[ancPatch0][0]] = split T5
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[408,432)
   decode rounds=3 c[408,432)
   alloc anc[abase + 34,abase + 34 + 1)
@@ -67,8 +61,7 @@ gadget gidneyInterior(i, abase, Surface[6] Q):
   merged2 T6 = merge Z[Q[3*i + 1][0]] Z[Q[ancPatch0][0]] with anc[abase + 35,abase + 40)
   extract T6[0][0] rounds=3 -> c[432,480)
   decode rounds=3 c[432,480)
-  split
-  free
+  Z[Q[3*i + 1][0]] Z[Q[ancPatch0][0]] = split T6
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[480,504)
   decode rounds=3 c[480,504)
   magic |T> x1 -> anc[abase + 35,abase + 40)
@@ -76,8 +69,7 @@ gadget gidneyInterior(i, abase, Surface[6] Q):
   merged2 T7 = merge Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 40,abase + 45)
   extract T7[0][0] rounds=3 -> c[504,552)
   decode rounds=3 c[504,552)
-  split
-  free
+  Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] = split T7
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[552,576)
   decode rounds=3 c[552,576)
   alloc anc[abase + 45,abase + 45 + 1)
@@ -85,8 +77,7 @@ gadget gidneyInterior(i, abase, Surface[6] Q):
   merged2 T8 = merge Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 46,abase + 51)
   extract T8[0][0] rounds=3 -> c[576,624)
   decode rounds=3 c[576,624)
-  split
-  free
+  Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] = split T8
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[624,648)
   decode rounds=3 c[624,648)
   magic |T> x1 -> anc[abase + 46,abase + 51)
@@ -94,8 +85,7 @@ gadget gidneyInterior(i, abase, Surface[6] Q):
   merged3 T9 = merge Z[Q[3*i][0]] Z[Q[3*i + 1][0]] Z[Q[ancPatch0][0]] with anc[abase + 51,abase + 59)
   extract T9[0][0] rounds=3 -> c[648,720)
   decode rounds=3 c[648,720)
-  split
-  free
+  Z[Q[3*i][0]] Z[Q[3*i + 1][0]] Z[Q[ancPatch0][0]] = split T9
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[720,744)
   decode rounds=3 c[720,744)
   alloc anc[abase + 59,abase + 59 + 1)
@@ -103,8 +93,7 @@ gadget gidneyInterior(i, abase, Surface[6] Q):
   merged3 T10 = merge Z[Q[3*i][0]] Z[Q[3*i + 1][0]] Z[Q[ancPatch0][0]] with anc[abase + 60,abase + 68)
   extract T10[0][0] rounds=3 -> c[744,816)
   decode rounds=3 c[744,816)
-  split
-  free
+  Z[Q[3*i][0]] Z[Q[3*i + 1][0]] Z[Q[ancPatch0][0]] = split T10
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[816,840)
   decode rounds=3 c[816,840)
   alloc anc[abase + 68,abase + 68 + 1)
@@ -112,8 +101,7 @@ gadget gidneyInterior(i, abase, Surface[6] Q):
   merged3 T11 = merge Z[Q[3*i][0]] Z[Q[3*i + 1][0]] Z[Q[ancPatch0][0]] with anc[abase + 69,abase + 77)
   extract T11[0][0] rounds=3 -> c[840,912)
   decode rounds=3 c[840,912)
-  split
-  free
+  Z[Q[3*i][0]] Z[Q[3*i + 1][0]] Z[Q[ancPatch0][0]] = split T11
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[912,936)
   decode rounds=3 c[912,936)
   magic |T> x1 -> anc[abase + 69,abase + 77)
@@ -121,8 +109,7 @@ gadget gidneyInterior(i, abase, Surface[6] Q):
   merged3 T12 = merge Z[Q[3*i][0]] Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 77,abase + 85)
   extract T12[0][0] rounds=3 -> c[936,1008)
   decode rounds=3 c[936,1008)
-  split
-  free
+  Z[Q[3*i][0]] Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] = split T12
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1008,1032)
   decode rounds=3 c[1008,1032)
   alloc anc[abase + 85,abase + 85 + 1)
@@ -130,8 +117,7 @@ gadget gidneyInterior(i, abase, Surface[6] Q):
   merged3 T13 = merge Z[Q[3*i][0]] Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 86,abase + 94)
   extract T13[0][0] rounds=3 -> c[1032,1104)
   decode rounds=3 c[1032,1104)
-  split
-  free
+  Z[Q[3*i][0]] Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] = split T13
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1104,1128)
   decode rounds=3 c[1104,1128)
   alloc anc[abase + 94,abase + 94 + 1)
@@ -139,8 +125,7 @@ gadget gidneyInterior(i, abase, Surface[6] Q):
   merged3 T14 = merge Z[Q[3*i][0]] Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 95,abase + 103)
   extract T14[0][0] rounds=3 -> c[1128,1200)
   decode rounds=3 c[1128,1200)
-  split
-  free
+  Z[Q[3*i][0]] Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] = split T14
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1200,1224)
   decode rounds=3 c[1200,1224)
   magic |T> x1 -> anc[abase + 95,abase + 103)
@@ -148,8 +133,7 @@ gadget gidneyInterior(i, abase, Surface[6] Q):
   merged3 T15 = merge Z[Q[3*i + 1][0]] Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 103,abase + 111)
   extract T15[0][0] rounds=3 -> c[1224,1296)
   decode rounds=3 c[1224,1296)
-  split
-  free
+  Z[Q[3*i + 1][0]] Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] = split T15
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1296,1320)
   decode rounds=3 c[1296,1320)
   alloc anc[abase + 111,abase + 111 + 1)
@@ -157,8 +141,7 @@ gadget gidneyInterior(i, abase, Surface[6] Q):
   merged3 T16 = merge Z[Q[3*i + 1][0]] Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 112,abase + 120)
   extract T16[0][0] rounds=3 -> c[1320,1392)
   decode rounds=3 c[1320,1392)
-  split
-  free
+  Z[Q[3*i + 1][0]] Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] = split T16
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1392,1416)
   decode rounds=3 c[1392,1416)
   alloc anc[abase + 120,abase + 120 + 1)
@@ -166,8 +149,7 @@ gadget gidneyInterior(i, abase, Surface[6] Q):
   merged3 T17 = merge Z[Q[3*i + 1][0]] Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 121,abase + 129)
   extract T17[0][0] rounds=3 -> c[1416,1488)
   decode rounds=3 c[1416,1488)
-  split
-  free
+  Z[Q[3*i + 1][0]] Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] = split T17
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1488,1512)
   decode rounds=3 c[1488,1512)
   magic |T> x1 -> anc[abase + 121,abase + 129)
@@ -175,8 +157,7 @@ gadget gidneyInterior(i, abase, Surface[6] Q):
   merged4 T18 = merge Z[Q[3*i][0]] Z[Q[3*i + 1][0]] Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 129,abase + 140)
   extract T18[0][0] rounds=3 -> c[1512,1608)
   decode rounds=3 c[1512,1608)
-  split
-  free
+  Z[Q[3*i][0]] Z[Q[3*i + 1][0]] Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] = split T18
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1608,1632)
   decode rounds=3 c[1608,1632)
   alloc anc[abase + 140,abase + 140 + 1)
@@ -184,8 +165,7 @@ gadget gidneyInterior(i, abase, Surface[6] Q):
   merged4 T19 = merge Z[Q[3*i][0]] Z[Q[3*i + 1][0]] Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 141,abase + 152)
   extract T19[0][0] rounds=3 -> c[1632,1728)
   decode rounds=3 c[1632,1728)
-  split
-  free
+  Z[Q[3*i][0]] Z[Q[3*i + 1][0]] Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] = split T19
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1728,1752)
   decode rounds=3 c[1728,1752)
   alloc anc[abase + 152,abase + 152 + 1)
@@ -193,8 +173,7 @@ gadget gidneyInterior(i, abase, Surface[6] Q):
   merged2 T20 = merge Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 153,abase + 158)
   extract T20[0][0] rounds=3 -> c[1752,1800)
   decode rounds=3 c[1752,1800)
-  split
-  free
+  Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] = split T20
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1800,1824)
   decode rounds=3 c[1800,1824)
   alloc anc[abase + 158,abase + 158 + 1)
@@ -202,8 +181,7 @@ gadget gidneyInterior(i, abase, Surface[6] Q):
   merged2 T21 = merge X[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 159,abase + 164)
   extract T21[0][0] rounds=3 -> c[1824,1872)
   decode rounds=3 c[1824,1872)
-  split
-  free
+  X[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] = split T21
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1872,1896)
   decode rounds=3 c[1872,1896)
   alloc anc[abase + 164,abase + 164 + 1)
@@ -211,8 +189,7 @@ gadget gidneyInterior(i, abase, Surface[6] Q):
   merged2 T22 = merge Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 165,abase + 170)
   extract T22[0][0] rounds=3 -> c[1896,1944)
   decode rounds=3 c[1896,1944)
-  split
-  free
+  Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] = split T22
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1944,1968)
   decode rounds=3 c[1944,1968)
   alloc anc[abase + 170,abase + 170 + 1)
@@ -220,8 +197,7 @@ gadget gidneyInterior(i, abase, Surface[6] Q):
   merged3 T23 = merge Z[Q[3*(i - 1) + 2][0]] X[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 171,abase + 179)
   extract T23[0][0] rounds=3 -> c[1968,2040)
   decode rounds=3 c[1968,2040)
-  split
-  free
+  Z[Q[3*(i - 1) + 2][0]] X[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] = split T23
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[2040,2064)
   decode rounds=3 c[2040,2064)
   alloc anc[abase + 179,abase + 179 + 1)
@@ -229,8 +205,7 @@ gadget gidneyInterior(i, abase, Surface[6] Q):
   merged2 T24 = merge Z[Q[3*(i - 1) + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 180,abase + 185)
   extract T24[0][0] rounds=3 -> c[2064,2112)
   decode rounds=3 c[2064,2112)
-  split
-  free
+  Z[Q[3*(i - 1) + 2][0]] Z[Q[ancPatch0][0]] = split T24
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[2112,2136)
   decode rounds=3 c[2112,2136)
   alloc anc[abase + 185,abase + 185 + 1)
@@ -238,8 +213,7 @@ gadget gidneyInterior(i, abase, Surface[6] Q):
   merged2 T25 = merge X[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 186,abase + 191)
   extract T25[0][0] rounds=3 -> c[2136,2184)
   decode rounds=3 c[2136,2184)
-  split
-  free
+  X[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] = split T25
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[2184,2208)
   decode rounds=3 c[2184,2208)
   alloc anc[abase + 191,abase + 191 + 1)
@@ -247,8 +221,7 @@ gadget gidneyInterior(i, abase, Surface[6] Q):
   merged3 T26 = merge Z[Q[3*i + 2][0]] X[Q[3*(i + 1)][0]] Z[Q[ancPatch0][0]] with anc[abase + 192,abase + 200)
   extract T26[0][0] rounds=3 -> c[2208,2280)
   decode rounds=3 c[2208,2280)
-  split
-  free
+  Z[Q[3*i + 2][0]] X[Q[3*(i + 1)][0]] Z[Q[ancPatch0][0]] = split T26
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[2280,2304)
   decode rounds=3 c[2280,2304)
   alloc anc[abase + 200,abase + 200 + 1)
@@ -256,8 +229,7 @@ gadget gidneyInterior(i, abase, Surface[6] Q):
   merged2 T27 = merge Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 201,abase + 206)
   extract T27[0][0] rounds=3 -> c[2304,2352)
   decode rounds=3 c[2304,2352)
-  split
-  free
+  Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] = split T27
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[2352,2376)
   decode rounds=3 c[2352,2376)
   alloc anc[abase + 206,abase + 206 + 1)
@@ -265,8 +237,7 @@ gadget gidneyInterior(i, abase, Surface[6] Q):
   merged2 T28 = merge X[Q[3*(i + 1)][0]] Z[Q[ancPatch0][0]] with anc[abase + 207,abase + 212)
   extract T28[0][0] rounds=3 -> c[2376,2424)
   decode rounds=3 c[2376,2424)
-  split
-  free
+  X[Q[3*(i + 1)][0]] Z[Q[ancPatch0][0]] = split T28
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[2424,2448)
   decode rounds=3 c[2424,2448)
   alloc anc[abase + 212,abase + 212 + 1)
@@ -274,8 +245,7 @@ gadget gidneyInterior(i, abase, Surface[6] Q):
   merged3 T29 = merge Z[Q[3*i + 2][0]] X[Q[3*(i + 1) + 1][0]] Z[Q[ancPatch0][0]] with anc[abase + 213,abase + 221)
   extract T29[0][0] rounds=3 -> c[2448,2520)
   decode rounds=3 c[2448,2520)
-  split
-  free
+  Z[Q[3*i + 2][0]] X[Q[3*(i + 1) + 1][0]] Z[Q[ancPatch0][0]] = split T29
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[2520,2544)
   decode rounds=3 c[2520,2544)
   alloc anc[abase + 221,abase + 221 + 1)
@@ -283,8 +253,7 @@ gadget gidneyInterior(i, abase, Surface[6] Q):
   merged2 T30 = merge Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 222,abase + 227)
   extract T30[0][0] rounds=3 -> c[2544,2592)
   decode rounds=3 c[2544,2592)
-  split
-  free
+  Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] = split T30
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[2592,2616)
   decode rounds=3 c[2592,2616)
   alloc anc[abase + 227,abase + 227 + 1)
@@ -292,8 +261,7 @@ gadget gidneyInterior(i, abase, Surface[6] Q):
   merged2 T31 = merge X[Q[3*(i + 1) + 1][0]] Z[Q[ancPatch0][0]] with anc[abase + 228,abase + 233)
   extract T31[0][0] rounds=3 -> c[2616,2664)
   decode rounds=3 c[2616,2664)
-  split
-  free
+  X[Q[3*(i + 1) + 1][0]] Z[Q[ancPatch0][0]] = split T31
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[2664,2688)
   decode rounds=3 c[2664,2688)
 
@@ -303,8 +271,7 @@ gadget gidneyFirst(abase, Surface[6] Q):
   merged2 T0 = merge Z[Q[2][0]] Z[Q[ancPatch0][0]] with anc[abase + 1,abase + 6)
   extract T0[0][0] rounds=3 -> c[0,48)
   decode rounds=3 c[0,48)
-  split
-  free
+  Z[Q[2][0]] Z[Q[ancPatch0][0]] = split T0
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[48,72)
   decode rounds=3 c[48,72)
   alloc anc[abase + 6,abase + 6 + 1)
@@ -312,8 +279,7 @@ gadget gidneyFirst(abase, Surface[6] Q):
   merged2 T1 = merge X[Q[2][0]] Z[Q[ancPatch0][0]] with anc[abase + 7,abase + 12)
   extract T1[0][0] rounds=3 -> c[72,120)
   decode rounds=3 c[72,120)
-  split
-  free
+  X[Q[2][0]] Z[Q[ancPatch0][0]] = split T1
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[120,144)
   decode rounds=3 c[120,144)
   alloc anc[abase + 12,abase + 12 + 1)
@@ -321,8 +287,7 @@ gadget gidneyFirst(abase, Surface[6] Q):
   merged2 T2 = merge Z[Q[2][0]] Z[Q[ancPatch0][0]] with anc[abase + 13,abase + 18)
   extract T2[0][0] rounds=3 -> c[144,192)
   decode rounds=3 c[144,192)
-  split
-  free
+  Z[Q[2][0]] Z[Q[ancPatch0][0]] = split T2
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[192,216)
   decode rounds=3 c[192,216)
   magic |T> x1 -> anc[abase + 13,abase + 18)
@@ -330,8 +295,7 @@ gadget gidneyFirst(abase, Surface[6] Q):
   merged2 T3 = merge Z[Q[0][0]] Z[Q[ancPatch0][0]] with anc[abase + 18,abase + 23)
   extract T3[0][0] rounds=3 -> c[216,264)
   decode rounds=3 c[216,264)
-  split
-  free
+  Z[Q[0][0]] Z[Q[ancPatch0][0]] = split T3
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[264,288)
   decode rounds=3 c[264,288)
   alloc anc[abase + 23,abase + 23 + 1)
@@ -339,8 +303,7 @@ gadget gidneyFirst(abase, Surface[6] Q):
   merged2 T4 = merge Z[Q[0][0]] Z[Q[ancPatch0][0]] with anc[abase + 24,abase + 29)
   extract T4[0][0] rounds=3 -> c[288,336)
   decode rounds=3 c[288,336)
-  split
-  free
+  Z[Q[0][0]] Z[Q[ancPatch0][0]] = split T4
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[336,360)
   decode rounds=3 c[336,360)
   magic |T> x1 -> anc[abase + 24,abase + 29)
@@ -348,8 +311,7 @@ gadget gidneyFirst(abase, Surface[6] Q):
   merged2 T5 = merge Z[Q[1][0]] Z[Q[ancPatch0][0]] with anc[abase + 29,abase + 34)
   extract T5[0][0] rounds=3 -> c[360,408)
   decode rounds=3 c[360,408)
-  split
-  free
+  Z[Q[1][0]] Z[Q[ancPatch0][0]] = split T5
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[408,432)
   decode rounds=3 c[408,432)
   alloc anc[abase + 34,abase + 34 + 1)
@@ -357,8 +319,7 @@ gadget gidneyFirst(abase, Surface[6] Q):
   merged2 T6 = merge Z[Q[1][0]] Z[Q[ancPatch0][0]] with anc[abase + 35,abase + 40)
   extract T6[0][0] rounds=3 -> c[432,480)
   decode rounds=3 c[432,480)
-  split
-  free
+  Z[Q[1][0]] Z[Q[ancPatch0][0]] = split T6
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[480,504)
   decode rounds=3 c[480,504)
   magic |T> x1 -> anc[abase + 35,abase + 40)
@@ -366,8 +327,7 @@ gadget gidneyFirst(abase, Surface[6] Q):
   merged2 T7 = merge Z[Q[2][0]] Z[Q[ancPatch0][0]] with anc[abase + 40,abase + 45)
   extract T7[0][0] rounds=3 -> c[504,552)
   decode rounds=3 c[504,552)
-  split
-  free
+  Z[Q[2][0]] Z[Q[ancPatch0][0]] = split T7
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[552,576)
   decode rounds=3 c[552,576)
   alloc anc[abase + 45,abase + 45 + 1)
@@ -375,8 +335,7 @@ gadget gidneyFirst(abase, Surface[6] Q):
   merged2 T8 = merge Z[Q[2][0]] Z[Q[ancPatch0][0]] with anc[abase + 46,abase + 51)
   extract T8[0][0] rounds=3 -> c[576,624)
   decode rounds=3 c[576,624)
-  split
-  free
+  Z[Q[2][0]] Z[Q[ancPatch0][0]] = split T8
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[624,648)
   decode rounds=3 c[624,648)
   magic |T> x1 -> anc[abase + 46,abase + 51)
@@ -384,8 +343,7 @@ gadget gidneyFirst(abase, Surface[6] Q):
   merged3 T9 = merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[ancPatch0][0]] with anc[abase + 51,abase + 59)
   extract T9[0][0] rounds=3 -> c[648,720)
   decode rounds=3 c[648,720)
-  split
-  free
+  Z[Q[0][0]] Z[Q[1][0]] Z[Q[ancPatch0][0]] = split T9
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[720,744)
   decode rounds=3 c[720,744)
   alloc anc[abase + 59,abase + 59 + 1)
@@ -393,8 +351,7 @@ gadget gidneyFirst(abase, Surface[6] Q):
   merged3 T10 = merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[ancPatch0][0]] with anc[abase + 60,abase + 68)
   extract T10[0][0] rounds=3 -> c[744,816)
   decode rounds=3 c[744,816)
-  split
-  free
+  Z[Q[0][0]] Z[Q[1][0]] Z[Q[ancPatch0][0]] = split T10
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[816,840)
   decode rounds=3 c[816,840)
   alloc anc[abase + 68,abase + 68 + 1)
@@ -402,8 +359,7 @@ gadget gidneyFirst(abase, Surface[6] Q):
   merged3 T11 = merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[ancPatch0][0]] with anc[abase + 69,abase + 77)
   extract T11[0][0] rounds=3 -> c[840,912)
   decode rounds=3 c[840,912)
-  split
-  free
+  Z[Q[0][0]] Z[Q[1][0]] Z[Q[ancPatch0][0]] = split T11
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[912,936)
   decode rounds=3 c[912,936)
   magic |T> x1 -> anc[abase + 69,abase + 77)
@@ -411,8 +367,7 @@ gadget gidneyFirst(abase, Surface[6] Q):
   merged3 T12 = merge Z[Q[0][0]] Z[Q[2][0]] Z[Q[ancPatch0][0]] with anc[abase + 77,abase + 85)
   extract T12[0][0] rounds=3 -> c[936,1008)
   decode rounds=3 c[936,1008)
-  split
-  free
+  Z[Q[0][0]] Z[Q[2][0]] Z[Q[ancPatch0][0]] = split T12
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1008,1032)
   decode rounds=3 c[1008,1032)
   alloc anc[abase + 85,abase + 85 + 1)
@@ -420,8 +375,7 @@ gadget gidneyFirst(abase, Surface[6] Q):
   merged3 T13 = merge Z[Q[0][0]] Z[Q[2][0]] Z[Q[ancPatch0][0]] with anc[abase + 86,abase + 94)
   extract T13[0][0] rounds=3 -> c[1032,1104)
   decode rounds=3 c[1032,1104)
-  split
-  free
+  Z[Q[0][0]] Z[Q[2][0]] Z[Q[ancPatch0][0]] = split T13
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1104,1128)
   decode rounds=3 c[1104,1128)
   alloc anc[abase + 94,abase + 94 + 1)
@@ -429,8 +383,7 @@ gadget gidneyFirst(abase, Surface[6] Q):
   merged3 T14 = merge Z[Q[0][0]] Z[Q[2][0]] Z[Q[ancPatch0][0]] with anc[abase + 95,abase + 103)
   extract T14[0][0] rounds=3 -> c[1128,1200)
   decode rounds=3 c[1128,1200)
-  split
-  free
+  Z[Q[0][0]] Z[Q[2][0]] Z[Q[ancPatch0][0]] = split T14
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1200,1224)
   decode rounds=3 c[1200,1224)
   magic |T> x1 -> anc[abase + 95,abase + 103)
@@ -438,8 +391,7 @@ gadget gidneyFirst(abase, Surface[6] Q):
   merged3 T15 = merge Z[Q[1][0]] Z[Q[2][0]] Z[Q[ancPatch0][0]] with anc[abase + 103,abase + 111)
   extract T15[0][0] rounds=3 -> c[1224,1296)
   decode rounds=3 c[1224,1296)
-  split
-  free
+  Z[Q[1][0]] Z[Q[2][0]] Z[Q[ancPatch0][0]] = split T15
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1296,1320)
   decode rounds=3 c[1296,1320)
   alloc anc[abase + 111,abase + 111 + 1)
@@ -447,8 +399,7 @@ gadget gidneyFirst(abase, Surface[6] Q):
   merged3 T16 = merge Z[Q[1][0]] Z[Q[2][0]] Z[Q[ancPatch0][0]] with anc[abase + 112,abase + 120)
   extract T16[0][0] rounds=3 -> c[1320,1392)
   decode rounds=3 c[1320,1392)
-  split
-  free
+  Z[Q[1][0]] Z[Q[2][0]] Z[Q[ancPatch0][0]] = split T16
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1392,1416)
   decode rounds=3 c[1392,1416)
   alloc anc[abase + 120,abase + 120 + 1)
@@ -456,8 +407,7 @@ gadget gidneyFirst(abase, Surface[6] Q):
   merged3 T17 = merge Z[Q[1][0]] Z[Q[2][0]] Z[Q[ancPatch0][0]] with anc[abase + 121,abase + 129)
   extract T17[0][0] rounds=3 -> c[1416,1488)
   decode rounds=3 c[1416,1488)
-  split
-  free
+  Z[Q[1][0]] Z[Q[2][0]] Z[Q[ancPatch0][0]] = split T17
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1488,1512)
   decode rounds=3 c[1488,1512)
   magic |T> x1 -> anc[abase + 121,abase + 129)
@@ -465,8 +415,7 @@ gadget gidneyFirst(abase, Surface[6] Q):
   merged4 T18 = merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[2][0]] Z[Q[ancPatch0][0]] with anc[abase + 129,abase + 140)
   extract T18[0][0] rounds=3 -> c[1512,1608)
   decode rounds=3 c[1512,1608)
-  split
-  free
+  Z[Q[0][0]] Z[Q[1][0]] Z[Q[2][0]] Z[Q[ancPatch0][0]] = split T18
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1608,1632)
   decode rounds=3 c[1608,1632)
   alloc anc[abase + 140,abase + 140 + 1)
@@ -474,8 +423,7 @@ gadget gidneyFirst(abase, Surface[6] Q):
   merged4 T19 = merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[2][0]] Z[Q[ancPatch0][0]] with anc[abase + 141,abase + 152)
   extract T19[0][0] rounds=3 -> c[1632,1728)
   decode rounds=3 c[1632,1728)
-  split
-  free
+  Z[Q[0][0]] Z[Q[1][0]] Z[Q[2][0]] Z[Q[ancPatch0][0]] = split T19
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1728,1752)
   decode rounds=3 c[1728,1752)
   alloc anc[abase + 152,abase + 152 + 1)
@@ -483,8 +431,7 @@ gadget gidneyFirst(abase, Surface[6] Q):
   merged2 T20 = merge Z[Q[2][0]] Z[Q[ancPatch0][0]] with anc[abase + 153,abase + 158)
   extract T20[0][0] rounds=3 -> c[1752,1800)
   decode rounds=3 c[1752,1800)
-  split
-  free
+  Z[Q[2][0]] Z[Q[ancPatch0][0]] = split T20
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1800,1824)
   decode rounds=3 c[1800,1824)
   alloc anc[abase + 158,abase + 158 + 1)
@@ -492,8 +439,7 @@ gadget gidneyFirst(abase, Surface[6] Q):
   merged2 T21 = merge X[Q[2][0]] Z[Q[ancPatch0][0]] with anc[abase + 159,abase + 164)
   extract T21[0][0] rounds=3 -> c[1824,1872)
   decode rounds=3 c[1824,1872)
-  split
-  free
+  X[Q[2][0]] Z[Q[ancPatch0][0]] = split T21
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1872,1896)
   decode rounds=3 c[1872,1896)
   alloc anc[abase + 164,abase + 164 + 1)
@@ -501,8 +447,7 @@ gadget gidneyFirst(abase, Surface[6] Q):
   merged2 T22 = merge Z[Q[2][0]] Z[Q[ancPatch0][0]] with anc[abase + 165,abase + 170)
   extract T22[0][0] rounds=3 -> c[1896,1944)
   decode rounds=3 c[1896,1944)
-  split
-  free
+  Z[Q[2][0]] Z[Q[ancPatch0][0]] = split T22
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1944,1968)
   decode rounds=3 c[1944,1968)
   alloc anc[abase + 170,abase + 170 + 1)
@@ -510,8 +455,7 @@ gadget gidneyFirst(abase, Surface[6] Q):
   merged3 T23 = merge Z[Q[2][0]] X[Q[3][0]] Z[Q[ancPatch0][0]] with anc[abase + 171,abase + 179)
   extract T23[0][0] rounds=3 -> c[1968,2040)
   decode rounds=3 c[1968,2040)
-  split
-  free
+  Z[Q[2][0]] X[Q[3][0]] Z[Q[ancPatch0][0]] = split T23
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[2040,2064)
   decode rounds=3 c[2040,2064)
   alloc anc[abase + 179,abase + 179 + 1)
@@ -519,8 +463,7 @@ gadget gidneyFirst(abase, Surface[6] Q):
   merged2 T24 = merge Z[Q[2][0]] Z[Q[ancPatch0][0]] with anc[abase + 180,abase + 185)
   extract T24[0][0] rounds=3 -> c[2064,2112)
   decode rounds=3 c[2064,2112)
-  split
-  free
+  Z[Q[2][0]] Z[Q[ancPatch0][0]] = split T24
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[2112,2136)
   decode rounds=3 c[2112,2136)
   alloc anc[abase + 185,abase + 185 + 1)
@@ -528,8 +471,7 @@ gadget gidneyFirst(abase, Surface[6] Q):
   merged2 T25 = merge X[Q[3][0]] Z[Q[ancPatch0][0]] with anc[abase + 186,abase + 191)
   extract T25[0][0] rounds=3 -> c[2136,2184)
   decode rounds=3 c[2136,2184)
-  split
-  free
+  X[Q[3][0]] Z[Q[ancPatch0][0]] = split T25
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[2184,2208)
   decode rounds=3 c[2184,2208)
   alloc anc[abase + 191,abase + 191 + 1)
@@ -537,8 +479,7 @@ gadget gidneyFirst(abase, Surface[6] Q):
   merged3 T26 = merge Z[Q[2][0]] X[Q[4][0]] Z[Q[ancPatch0][0]] with anc[abase + 192,abase + 200)
   extract T26[0][0] rounds=3 -> c[2208,2280)
   decode rounds=3 c[2208,2280)
-  split
-  free
+  Z[Q[2][0]] X[Q[4][0]] Z[Q[ancPatch0][0]] = split T26
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[2280,2304)
   decode rounds=3 c[2280,2304)
   alloc anc[abase + 200,abase + 200 + 1)
@@ -546,8 +487,7 @@ gadget gidneyFirst(abase, Surface[6] Q):
   merged2 T27 = merge Z[Q[2][0]] Z[Q[ancPatch0][0]] with anc[abase + 201,abase + 206)
   extract T27[0][0] rounds=3 -> c[2304,2352)
   decode rounds=3 c[2304,2352)
-  split
-  free
+  Z[Q[2][0]] Z[Q[ancPatch0][0]] = split T27
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[2352,2376)
   decode rounds=3 c[2352,2376)
   alloc anc[abase + 206,abase + 206 + 1)
@@ -555,8 +495,7 @@ gadget gidneyFirst(abase, Surface[6] Q):
   merged2 T28 = merge X[Q[4][0]] Z[Q[ancPatch0][0]] with anc[abase + 207,abase + 212)
   extract T28[0][0] rounds=3 -> c[2376,2424)
   decode rounds=3 c[2376,2424)
-  split
-  free
+  X[Q[4][0]] Z[Q[ancPatch0][0]] = split T28
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[2424,2448)
   decode rounds=3 c[2424,2448)
 
@@ -566,8 +505,7 @@ gadget gidneyLast(i, abase, Surface[6] Q):
   merged2 T0 = merge Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 1,abase + 6)
   extract T0[0][0] rounds=3 -> c[0,48)
   decode rounds=3 c[0,48)
-  split
-  free
+  Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] = split T0
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[48,72)
   decode rounds=3 c[48,72)
   alloc anc[abase + 6,abase + 6 + 1)
@@ -575,8 +513,7 @@ gadget gidneyLast(i, abase, Surface[6] Q):
   merged2 T1 = merge X[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 7,abase + 12)
   extract T1[0][0] rounds=3 -> c[72,120)
   decode rounds=3 c[72,120)
-  split
-  free
+  X[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] = split T1
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[120,144)
   decode rounds=3 c[120,144)
   alloc anc[abase + 12,abase + 12 + 1)
@@ -584,8 +521,7 @@ gadget gidneyLast(i, abase, Surface[6] Q):
   merged2 T2 = merge Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 13,abase + 18)
   extract T2[0][0] rounds=3 -> c[144,192)
   decode rounds=3 c[144,192)
-  split
-  free
+  Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] = split T2
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[192,216)
   decode rounds=3 c[192,216)
   magic |T> x1 -> anc[abase + 13,abase + 18)
@@ -593,8 +529,7 @@ gadget gidneyLast(i, abase, Surface[6] Q):
   merged2 T3 = merge Z[Q[3*i][0]] Z[Q[ancPatch0][0]] with anc[abase + 18,abase + 23)
   extract T3[0][0] rounds=3 -> c[216,264)
   decode rounds=3 c[216,264)
-  split
-  free
+  Z[Q[3*i][0]] Z[Q[ancPatch0][0]] = split T3
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[264,288)
   decode rounds=3 c[264,288)
   alloc anc[abase + 23,abase + 23 + 1)
@@ -602,8 +537,7 @@ gadget gidneyLast(i, abase, Surface[6] Q):
   merged2 T4 = merge Z[Q[3*i][0]] Z[Q[ancPatch0][0]] with anc[abase + 24,abase + 29)
   extract T4[0][0] rounds=3 -> c[288,336)
   decode rounds=3 c[288,336)
-  split
-  free
+  Z[Q[3*i][0]] Z[Q[ancPatch0][0]] = split T4
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[336,360)
   decode rounds=3 c[336,360)
   magic |T> x1 -> anc[abase + 24,abase + 29)
@@ -611,8 +545,7 @@ gadget gidneyLast(i, abase, Surface[6] Q):
   merged2 T5 = merge Z[Q[3*i + 1][0]] Z[Q[ancPatch0][0]] with anc[abase + 29,abase + 34)
   extract T5[0][0] rounds=3 -> c[360,408)
   decode rounds=3 c[360,408)
-  split
-  free
+  Z[Q[3*i + 1][0]] Z[Q[ancPatch0][0]] = split T5
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[408,432)
   decode rounds=3 c[408,432)
   alloc anc[abase + 34,abase + 34 + 1)
@@ -620,8 +553,7 @@ gadget gidneyLast(i, abase, Surface[6] Q):
   merged2 T6 = merge Z[Q[3*i + 1][0]] Z[Q[ancPatch0][0]] with anc[abase + 35,abase + 40)
   extract T6[0][0] rounds=3 -> c[432,480)
   decode rounds=3 c[432,480)
-  split
-  free
+  Z[Q[3*i + 1][0]] Z[Q[ancPatch0][0]] = split T6
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[480,504)
   decode rounds=3 c[480,504)
   magic |T> x1 -> anc[abase + 35,abase + 40)
@@ -629,8 +561,7 @@ gadget gidneyLast(i, abase, Surface[6] Q):
   merged2 T7 = merge Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 40,abase + 45)
   extract T7[0][0] rounds=3 -> c[504,552)
   decode rounds=3 c[504,552)
-  split
-  free
+  Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] = split T7
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[552,576)
   decode rounds=3 c[552,576)
   alloc anc[abase + 45,abase + 45 + 1)
@@ -638,8 +569,7 @@ gadget gidneyLast(i, abase, Surface[6] Q):
   merged2 T8 = merge Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 46,abase + 51)
   extract T8[0][0] rounds=3 -> c[576,624)
   decode rounds=3 c[576,624)
-  split
-  free
+  Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] = split T8
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[624,648)
   decode rounds=3 c[624,648)
   magic |T> x1 -> anc[abase + 46,abase + 51)
@@ -647,8 +577,7 @@ gadget gidneyLast(i, abase, Surface[6] Q):
   merged3 T9 = merge Z[Q[3*i][0]] Z[Q[3*i + 1][0]] Z[Q[ancPatch0][0]] with anc[abase + 51,abase + 59)
   extract T9[0][0] rounds=3 -> c[648,720)
   decode rounds=3 c[648,720)
-  split
-  free
+  Z[Q[3*i][0]] Z[Q[3*i + 1][0]] Z[Q[ancPatch0][0]] = split T9
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[720,744)
   decode rounds=3 c[720,744)
   alloc anc[abase + 59,abase + 59 + 1)
@@ -656,8 +585,7 @@ gadget gidneyLast(i, abase, Surface[6] Q):
   merged3 T10 = merge Z[Q[3*i][0]] Z[Q[3*i + 1][0]] Z[Q[ancPatch0][0]] with anc[abase + 60,abase + 68)
   extract T10[0][0] rounds=3 -> c[744,816)
   decode rounds=3 c[744,816)
-  split
-  free
+  Z[Q[3*i][0]] Z[Q[3*i + 1][0]] Z[Q[ancPatch0][0]] = split T10
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[816,840)
   decode rounds=3 c[816,840)
   alloc anc[abase + 68,abase + 68 + 1)
@@ -665,8 +593,7 @@ gadget gidneyLast(i, abase, Surface[6] Q):
   merged3 T11 = merge Z[Q[3*i][0]] Z[Q[3*i + 1][0]] Z[Q[ancPatch0][0]] with anc[abase + 69,abase + 77)
   extract T11[0][0] rounds=3 -> c[840,912)
   decode rounds=3 c[840,912)
-  split
-  free
+  Z[Q[3*i][0]] Z[Q[3*i + 1][0]] Z[Q[ancPatch0][0]] = split T11
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[912,936)
   decode rounds=3 c[912,936)
   magic |T> x1 -> anc[abase + 69,abase + 77)
@@ -674,8 +601,7 @@ gadget gidneyLast(i, abase, Surface[6] Q):
   merged3 T12 = merge Z[Q[3*i][0]] Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 77,abase + 85)
   extract T12[0][0] rounds=3 -> c[936,1008)
   decode rounds=3 c[936,1008)
-  split
-  free
+  Z[Q[3*i][0]] Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] = split T12
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1008,1032)
   decode rounds=3 c[1008,1032)
   alloc anc[abase + 85,abase + 85 + 1)
@@ -683,8 +609,7 @@ gadget gidneyLast(i, abase, Surface[6] Q):
   merged3 T13 = merge Z[Q[3*i][0]] Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 86,abase + 94)
   extract T13[0][0] rounds=3 -> c[1032,1104)
   decode rounds=3 c[1032,1104)
-  split
-  free
+  Z[Q[3*i][0]] Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] = split T13
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1104,1128)
   decode rounds=3 c[1104,1128)
   alloc anc[abase + 94,abase + 94 + 1)
@@ -692,8 +617,7 @@ gadget gidneyLast(i, abase, Surface[6] Q):
   merged3 T14 = merge Z[Q[3*i][0]] Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 95,abase + 103)
   extract T14[0][0] rounds=3 -> c[1128,1200)
   decode rounds=3 c[1128,1200)
-  split
-  free
+  Z[Q[3*i][0]] Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] = split T14
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1200,1224)
   decode rounds=3 c[1200,1224)
   magic |T> x1 -> anc[abase + 95,abase + 103)
@@ -701,8 +625,7 @@ gadget gidneyLast(i, abase, Surface[6] Q):
   merged3 T15 = merge Z[Q[3*i + 1][0]] Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 103,abase + 111)
   extract T15[0][0] rounds=3 -> c[1224,1296)
   decode rounds=3 c[1224,1296)
-  split
-  free
+  Z[Q[3*i + 1][0]] Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] = split T15
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1296,1320)
   decode rounds=3 c[1296,1320)
   alloc anc[abase + 111,abase + 111 + 1)
@@ -710,8 +633,7 @@ gadget gidneyLast(i, abase, Surface[6] Q):
   merged3 T16 = merge Z[Q[3*i + 1][0]] Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 112,abase + 120)
   extract T16[0][0] rounds=3 -> c[1320,1392)
   decode rounds=3 c[1320,1392)
-  split
-  free
+  Z[Q[3*i + 1][0]] Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] = split T16
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1392,1416)
   decode rounds=3 c[1392,1416)
   alloc anc[abase + 120,abase + 120 + 1)
@@ -719,8 +641,7 @@ gadget gidneyLast(i, abase, Surface[6] Q):
   merged3 T17 = merge Z[Q[3*i + 1][0]] Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 121,abase + 129)
   extract T17[0][0] rounds=3 -> c[1416,1488)
   decode rounds=3 c[1416,1488)
-  split
-  free
+  Z[Q[3*i + 1][0]] Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] = split T17
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1488,1512)
   decode rounds=3 c[1488,1512)
   magic |T> x1 -> anc[abase + 121,abase + 129)
@@ -728,8 +649,7 @@ gadget gidneyLast(i, abase, Surface[6] Q):
   merged4 T18 = merge Z[Q[3*i][0]] Z[Q[3*i + 1][0]] Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 129,abase + 140)
   extract T18[0][0] rounds=3 -> c[1512,1608)
   decode rounds=3 c[1512,1608)
-  split
-  free
+  Z[Q[3*i][0]] Z[Q[3*i + 1][0]] Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] = split T18
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1608,1632)
   decode rounds=3 c[1608,1632)
   alloc anc[abase + 140,abase + 140 + 1)
@@ -737,8 +657,7 @@ gadget gidneyLast(i, abase, Surface[6] Q):
   merged4 T19 = merge Z[Q[3*i][0]] Z[Q[3*i + 1][0]] Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 141,abase + 152)
   extract T19[0][0] rounds=3 -> c[1632,1728)
   decode rounds=3 c[1632,1728)
-  split
-  free
+  Z[Q[3*i][0]] Z[Q[3*i + 1][0]] Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] = split T19
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1728,1752)
   decode rounds=3 c[1728,1752)
   alloc anc[abase + 152,abase + 152 + 1)
@@ -746,8 +665,7 @@ gadget gidneyLast(i, abase, Surface[6] Q):
   merged2 T20 = merge Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 153,abase + 158)
   extract T20[0][0] rounds=3 -> c[1752,1800)
   decode rounds=3 c[1752,1800)
-  split
-  free
+  Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] = split T20
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1800,1824)
   decode rounds=3 c[1800,1824)
   alloc anc[abase + 158,abase + 158 + 1)
@@ -755,8 +673,7 @@ gadget gidneyLast(i, abase, Surface[6] Q):
   merged2 T21 = merge X[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 159,abase + 164)
   extract T21[0][0] rounds=3 -> c[1824,1872)
   decode rounds=3 c[1824,1872)
-  split
-  free
+  X[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] = split T21
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1872,1896)
   decode rounds=3 c[1872,1896)
   alloc anc[abase + 164,abase + 164 + 1)
@@ -764,8 +681,7 @@ gadget gidneyLast(i, abase, Surface[6] Q):
   merged2 T22 = merge Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 165,abase + 170)
   extract T22[0][0] rounds=3 -> c[1896,1944)
   decode rounds=3 c[1896,1944)
-  split
-  free
+  Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] = split T22
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1944,1968)
   decode rounds=3 c[1944,1968)
   if 0 < i:
@@ -774,8 +690,7 @@ gadget gidneyLast(i, abase, Surface[6] Q):
     merged3 T23 = merge Z[Q[3*(i - 1) + 2][0]] X[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 171,abase + 179)
     extract T23[0][0] rounds=3 -> c[1968,2040)
     decode rounds=3 c[1968,2040)
-    split
-    free
+    Z[Q[3*(i - 1) + 2][0]] X[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] = split T23
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[2040,2064)
     decode rounds=3 c[2040,2064)
     alloc anc[abase + 179,abase + 179 + 1)
@@ -783,8 +698,7 @@ gadget gidneyLast(i, abase, Surface[6] Q):
     merged2 T24 = merge Z[Q[3*(i - 1) + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 180,abase + 185)
     extract T24[0][0] rounds=3 -> c[2064,2112)
     decode rounds=3 c[2064,2112)
-    split
-    free
+    Z[Q[3*(i - 1) + 2][0]] Z[Q[ancPatch0][0]] = split T24
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[2112,2136)
     decode rounds=3 c[2112,2136)
     alloc anc[abase + 185,abase + 185 + 1)
@@ -792,8 +706,7 @@ gadget gidneyLast(i, abase, Surface[6] Q):
     merged2 T25 = merge X[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 186,abase + 191)
     extract T25[0][0] rounds=3 -> c[2136,2184)
     decode rounds=3 c[2136,2184)
-    split
-    free
+    X[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] = split T25
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[2184,2208)
     decode rounds=3 c[2184,2208)
 
@@ -804,8 +717,7 @@ gadget finalCxCascade(n, abase, Surface[6] Q):
     merged3 T0 = merge Z[Q[3*i][0]] X[Q[3*i + 1][0]] Z[Q[ancPatch0][0]] with anc[abase + i*21 + 1,abase + i*21 + 9)
     extract T0[0][0] rounds=3 -> c[0,72)
     decode rounds=3 c[0,72)
-    split
-    free
+    Z[Q[3*i][0]] X[Q[3*i + 1][0]] Z[Q[ancPatch0][0]] = split T0
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[72,96)
     decode rounds=3 c[72,96)
     alloc anc[abase + i*21 + 9,abase + i*21 + 9 + 1)
@@ -813,8 +725,7 @@ gadget finalCxCascade(n, abase, Surface[6] Q):
     merged2 T1 = merge Z[Q[3*i][0]] Z[Q[ancPatch0][0]] with anc[abase + i*21 + 10,abase + i*21 + 15)
     extract T1[0][0] rounds=3 -> c[96,144)
     decode rounds=3 c[96,144)
-    split
-    free
+    Z[Q[3*i][0]] Z[Q[ancPatch0][0]] = split T1
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[144,168)
     decode rounds=3 c[144,168)
     alloc anc[abase + i*21 + 15,abase + i*21 + 15 + 1)
@@ -822,8 +733,7 @@ gadget finalCxCascade(n, abase, Surface[6] Q):
     merged2 T2 = merge X[Q[3*i + 1][0]] Z[Q[ancPatch0][0]] with anc[abase + i*21 + 16,abase + i*21 + 21)
     extract T2[0][0] rounds=3 -> c[168,216)
     decode rounds=3 c[168,216)
-    split
-    free
+    X[Q[3*i + 1][0]] Z[Q[ancPatch0][0]] = split T2
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[216,240)
     decode rounds=3 c[216,240)
 
@@ -834,8 +744,7 @@ gadget gidneyMeasLastRev(i, cb, abase, Surface[6] Q):
     merged3 T0 = merge Z[Q[3*(i - 1) + 2][0]] X[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 1,abase + 9)
     extract T0[0][0] rounds=3 -> c[0,72)
     decode rounds=3 c[0,72)
-    split
-    free
+    Z[Q[3*(i - 1) + 2][0]] X[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] = split T0
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[72,96)
     decode rounds=3 c[72,96)
     alloc anc[abase + 9,abase + 9 + 1)
@@ -843,8 +752,7 @@ gadget gidneyMeasLastRev(i, cb, abase, Surface[6] Q):
     merged2 T1 = merge Z[Q[3*(i - 1) + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 10,abase + 15)
     extract T1[0][0] rounds=3 -> c[96,144)
     decode rounds=3 c[96,144)
-    split
-    free
+    Z[Q[3*(i - 1) + 2][0]] Z[Q[ancPatch0][0]] = split T1
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[144,168)
     decode rounds=3 c[144,168)
     alloc anc[abase + 15,abase + 15 + 1)
@@ -852,8 +760,7 @@ gadget gidneyMeasLastRev(i, cb, abase, Surface[6] Q):
     merged2 T2 = merge X[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 16,abase + 21)
     extract T2[0][0] rounds=3 -> c[168,216)
     decode rounds=3 c[168,216)
-    split
-    free
+    X[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] = split T2
     extract Q[ancPatch0 + 0][0] rounds=3 -> c[216,240)
     decode rounds=3 c[216,240)
   alloc anc[abase + 21,abase + 21 + 1)
@@ -861,8 +768,7 @@ gadget gidneyMeasLastRev(i, cb, abase, Surface[6] Q):
   merged2 T3 = merge Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 22,abase + 27)
   extract T3[0][0] rounds=3 -> c[0,48)
   decode rounds=3 c[0,48)
-  split
-  free
+  Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] = split T3
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[48,72)
   decode rounds=3 c[48,72)
   alloc anc[abase + 27,abase + 27 + 1)
@@ -870,8 +776,7 @@ gadget gidneyMeasLastRev(i, cb, abase, Surface[6] Q):
   merged2 T4 = merge X[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 28,abase + 33)
   extract T4[0][0] rounds=3 -> c[72,120)
   decode rounds=3 c[72,120)
-  split
-  free
+  X[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] = split T4
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[120,144)
   decode rounds=3 c[120,144)
   alloc anc[abase + 33,abase + 33 + 1)
@@ -879,8 +784,7 @@ gadget gidneyMeasLastRev(i, cb, abase, Surface[6] Q):
   merged2 T5 = merge Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 34,abase + 39)
   extract T5[0][0] rounds=3 -> c[144,192)
   decode rounds=3 c[144,192)
-  split
-  free
+  Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] = split T5
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[192,216)
   decode rounds=3 c[192,216)
   extract Q[0 + (3*i + 2)][0] rounds=3 -> c[216,240)
@@ -890,8 +794,7 @@ gadget gidneyMeasLastRev(i, cb, abase, Surface[6] Q):
   merged2 T6 = merge Z[Q[3*i][0]] Z[Q[ancPatch0][0]] with anc[abase + 40,abase + 45)
   extract T6[0][0] rounds=3 -> c[240,288)
   decode rounds=3 c[240,288)
-  split
-  free
+  Z[Q[3*i][0]] Z[Q[ancPatch0][0]] = split T6
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[288,312)
   decode rounds=3 c[288,312)
   alloc anc[abase + 45,abase + 45 + 1)
@@ -899,8 +802,7 @@ gadget gidneyMeasLastRev(i, cb, abase, Surface[6] Q):
   merged2 T7 = merge Z[Q[3*i + 1][0]] Z[Q[ancPatch0][0]] with anc[abase + 46,abase + 51)
   extract T7[0][0] rounds=3 -> c[312,360)
   decode rounds=3 c[312,360)
-  split
-  free
+  Z[Q[3*i + 1][0]] Z[Q[ancPatch0][0]] = split T7
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[360,384)
   decode rounds=3 c[360,384)
   alloc anc[abase + 51,abase + 51 + 1)
@@ -908,8 +810,7 @@ gadget gidneyMeasLastRev(i, cb, abase, Surface[6] Q):
   merged3 T8 = merge Z[Q[3*i][0]] Z[Q[3*i + 1][0]] Z[Q[ancPatch0][0]] with anc[abase + 52,abase + 60)
   extract T8[0][0] rounds=3 -> c[384,456)
   decode rounds=3 c[384,456)
-  split
-  free
+  Z[Q[3*i][0]] Z[Q[3*i + 1][0]] Z[Q[ancPatch0][0]] = split T8
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[456,480)
   decode rounds=3 c[456,480)
 
@@ -919,8 +820,7 @@ gadget gidneyMeasInteriorRev(i, cb, abase, Surface[6] Q):
   merged3 T0 = merge Z[Q[3*i + 2][0]] X[Q[3*(i + 1) + 1][0]] Z[Q[ancPatch0][0]] with anc[abase + 1,abase + 9)
   extract T0[0][0] rounds=3 -> c[0,72)
   decode rounds=3 c[0,72)
-  split
-  free
+  Z[Q[3*i + 2][0]] X[Q[3*(i + 1) + 1][0]] Z[Q[ancPatch0][0]] = split T0
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[72,96)
   decode rounds=3 c[72,96)
   alloc anc[abase + 9,abase + 9 + 1)
@@ -928,8 +828,7 @@ gadget gidneyMeasInteriorRev(i, cb, abase, Surface[6] Q):
   merged2 T1 = merge Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 10,abase + 15)
   extract T1[0][0] rounds=3 -> c[96,144)
   decode rounds=3 c[96,144)
-  split
-  free
+  Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] = split T1
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[144,168)
   decode rounds=3 c[144,168)
   alloc anc[abase + 15,abase + 15 + 1)
@@ -937,8 +836,7 @@ gadget gidneyMeasInteriorRev(i, cb, abase, Surface[6] Q):
   merged2 T2 = merge X[Q[3*(i + 1) + 1][0]] Z[Q[ancPatch0][0]] with anc[abase + 16,abase + 21)
   extract T2[0][0] rounds=3 -> c[168,216)
   decode rounds=3 c[168,216)
-  split
-  free
+  X[Q[3*(i + 1) + 1][0]] Z[Q[ancPatch0][0]] = split T2
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[216,240)
   decode rounds=3 c[216,240)
   alloc anc[abase + 21,abase + 21 + 1)
@@ -946,8 +844,7 @@ gadget gidneyMeasInteriorRev(i, cb, abase, Surface[6] Q):
   merged3 T3 = merge Z[Q[3*i + 2][0]] X[Q[3*(i + 1)][0]] Z[Q[ancPatch0][0]] with anc[abase + 22,abase + 30)
   extract T3[0][0] rounds=3 -> c[240,312)
   decode rounds=3 c[240,312)
-  split
-  free
+  Z[Q[3*i + 2][0]] X[Q[3*(i + 1)][0]] Z[Q[ancPatch0][0]] = split T3
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[312,336)
   decode rounds=3 c[312,336)
   alloc anc[abase + 30,abase + 30 + 1)
@@ -955,8 +852,7 @@ gadget gidneyMeasInteriorRev(i, cb, abase, Surface[6] Q):
   merged2 T4 = merge Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 31,abase + 36)
   extract T4[0][0] rounds=3 -> c[336,384)
   decode rounds=3 c[336,384)
-  split
-  free
+  Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] = split T4
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[384,408)
   decode rounds=3 c[384,408)
   alloc anc[abase + 36,abase + 36 + 1)
@@ -964,8 +860,7 @@ gadget gidneyMeasInteriorRev(i, cb, abase, Surface[6] Q):
   merged2 T5 = merge X[Q[3*(i + 1)][0]] Z[Q[ancPatch0][0]] with anc[abase + 37,abase + 42)
   extract T5[0][0] rounds=3 -> c[408,456)
   decode rounds=3 c[408,456)
-  split
-  free
+  X[Q[3*(i + 1)][0]] Z[Q[ancPatch0][0]] = split T5
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[456,480)
   decode rounds=3 c[456,480)
   alloc anc[abase + 42,abase + 42 + 1)
@@ -973,8 +868,7 @@ gadget gidneyMeasInteriorRev(i, cb, abase, Surface[6] Q):
   merged3 T6 = merge Z[Q[3*(i - 1) + 2][0]] X[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 43,abase + 51)
   extract T6[0][0] rounds=3 -> c[480,552)
   decode rounds=3 c[480,552)
-  split
-  free
+  Z[Q[3*(i - 1) + 2][0]] X[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] = split T6
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[552,576)
   decode rounds=3 c[552,576)
   alloc anc[abase + 51,abase + 51 + 1)
@@ -982,8 +876,7 @@ gadget gidneyMeasInteriorRev(i, cb, abase, Surface[6] Q):
   merged2 T7 = merge Z[Q[3*(i - 1) + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 52,abase + 57)
   extract T7[0][0] rounds=3 -> c[576,624)
   decode rounds=3 c[576,624)
-  split
-  free
+  Z[Q[3*(i - 1) + 2][0]] Z[Q[ancPatch0][0]] = split T7
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[624,648)
   decode rounds=3 c[624,648)
   alloc anc[abase + 57,abase + 57 + 1)
@@ -991,8 +884,7 @@ gadget gidneyMeasInteriorRev(i, cb, abase, Surface[6] Q):
   merged2 T8 = merge X[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 58,abase + 63)
   extract T8[0][0] rounds=3 -> c[648,696)
   decode rounds=3 c[648,696)
-  split
-  free
+  X[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] = split T8
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[696,720)
   decode rounds=3 c[696,720)
   alloc anc[abase + 63,abase + 63 + 1)
@@ -1000,8 +892,7 @@ gadget gidneyMeasInteriorRev(i, cb, abase, Surface[6] Q):
   merged2 T9 = merge Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 64,abase + 69)
   extract T9[0][0] rounds=3 -> c[720,768)
   decode rounds=3 c[720,768)
-  split
-  free
+  Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] = split T9
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[768,792)
   decode rounds=3 c[768,792)
   alloc anc[abase + 69,abase + 69 + 1)
@@ -1009,8 +900,7 @@ gadget gidneyMeasInteriorRev(i, cb, abase, Surface[6] Q):
   merged2 T10 = merge X[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 70,abase + 75)
   extract T10[0][0] rounds=3 -> c[792,840)
   decode rounds=3 c[792,840)
-  split
-  free
+  X[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] = split T10
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[840,864)
   decode rounds=3 c[840,864)
   alloc anc[abase + 75,abase + 75 + 1)
@@ -1018,8 +908,7 @@ gadget gidneyMeasInteriorRev(i, cb, abase, Surface[6] Q):
   merged2 T11 = merge Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] with anc[abase + 76,abase + 81)
   extract T11[0][0] rounds=3 -> c[864,912)
   decode rounds=3 c[864,912)
-  split
-  free
+  Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]] = split T11
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[912,936)
   decode rounds=3 c[912,936)
   extract Q[0 + (3*i + 2)][0] rounds=3 -> c[936,960)
@@ -1029,8 +918,7 @@ gadget gidneyMeasInteriorRev(i, cb, abase, Surface[6] Q):
   merged2 T12 = merge Z[Q[3*i][0]] Z[Q[ancPatch0][0]] with anc[abase + 82,abase + 87)
   extract T12[0][0] rounds=3 -> c[960,1008)
   decode rounds=3 c[960,1008)
-  split
-  free
+  Z[Q[3*i][0]] Z[Q[ancPatch0][0]] = split T12
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1008,1032)
   decode rounds=3 c[1008,1032)
   alloc anc[abase + 87,abase + 87 + 1)
@@ -1038,8 +926,7 @@ gadget gidneyMeasInteriorRev(i, cb, abase, Surface[6] Q):
   merged2 T13 = merge Z[Q[3*i + 1][0]] Z[Q[ancPatch0][0]] with anc[abase + 88,abase + 93)
   extract T13[0][0] rounds=3 -> c[1032,1080)
   decode rounds=3 c[1032,1080)
-  split
-  free
+  Z[Q[3*i + 1][0]] Z[Q[ancPatch0][0]] = split T13
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1080,1104)
   decode rounds=3 c[1080,1104)
   alloc anc[abase + 93,abase + 93 + 1)
@@ -1047,8 +934,7 @@ gadget gidneyMeasInteriorRev(i, cb, abase, Surface[6] Q):
   merged3 T14 = merge Z[Q[3*i][0]] Z[Q[3*i + 1][0]] Z[Q[ancPatch0][0]] with anc[abase + 94,abase + 102)
   extract T14[0][0] rounds=3 -> c[1104,1176)
   decode rounds=3 c[1104,1176)
-  split
-  free
+  Z[Q[3*i][0]] Z[Q[3*i + 1][0]] Z[Q[ancPatch0][0]] = split T14
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[1176,1200)
   decode rounds=3 c[1176,1200)
 
@@ -1058,8 +944,7 @@ gadget gidneyMeasFirstRev(cb, abase, Surface[6] Q):
   merged3 T0 = merge Z[Q[2][0]] X[Q[4][0]] Z[Q[ancPatch0][0]] with anc[abase + 1,abase + 9)
   extract T0[0][0] rounds=3 -> c[0,72)
   decode rounds=3 c[0,72)
-  split
-  free
+  Z[Q[2][0]] X[Q[4][0]] Z[Q[ancPatch0][0]] = split T0
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[72,96)
   decode rounds=3 c[72,96)
   alloc anc[abase + 9,abase + 9 + 1)
@@ -1067,8 +952,7 @@ gadget gidneyMeasFirstRev(cb, abase, Surface[6] Q):
   merged2 T1 = merge Z[Q[2][0]] Z[Q[ancPatch0][0]] with anc[abase + 10,abase + 15)
   extract T1[0][0] rounds=3 -> c[96,144)
   decode rounds=3 c[96,144)
-  split
-  free
+  Z[Q[2][0]] Z[Q[ancPatch0][0]] = split T1
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[144,168)
   decode rounds=3 c[144,168)
   alloc anc[abase + 15,abase + 15 + 1)
@@ -1076,8 +960,7 @@ gadget gidneyMeasFirstRev(cb, abase, Surface[6] Q):
   merged2 T2 = merge X[Q[4][0]] Z[Q[ancPatch0][0]] with anc[abase + 16,abase + 21)
   extract T2[0][0] rounds=3 -> c[168,216)
   decode rounds=3 c[168,216)
-  split
-  free
+  X[Q[4][0]] Z[Q[ancPatch0][0]] = split T2
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[216,240)
   decode rounds=3 c[216,240)
   alloc anc[abase + 21,abase + 21 + 1)
@@ -1085,8 +968,7 @@ gadget gidneyMeasFirstRev(cb, abase, Surface[6] Q):
   merged3 T3 = merge Z[Q[2][0]] X[Q[3][0]] Z[Q[ancPatch0][0]] with anc[abase + 22,abase + 30)
   extract T3[0][0] rounds=3 -> c[240,312)
   decode rounds=3 c[240,312)
-  split
-  free
+  Z[Q[2][0]] X[Q[3][0]] Z[Q[ancPatch0][0]] = split T3
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[312,336)
   decode rounds=3 c[312,336)
   alloc anc[abase + 30,abase + 30 + 1)
@@ -1094,8 +976,7 @@ gadget gidneyMeasFirstRev(cb, abase, Surface[6] Q):
   merged2 T4 = merge Z[Q[2][0]] Z[Q[ancPatch0][0]] with anc[abase + 31,abase + 36)
   extract T4[0][0] rounds=3 -> c[336,384)
   decode rounds=3 c[336,384)
-  split
-  free
+  Z[Q[2][0]] Z[Q[ancPatch0][0]] = split T4
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[384,408)
   decode rounds=3 c[384,408)
   alloc anc[abase + 36,abase + 36 + 1)
@@ -1103,8 +984,7 @@ gadget gidneyMeasFirstRev(cb, abase, Surface[6] Q):
   merged2 T5 = merge X[Q[3][0]] Z[Q[ancPatch0][0]] with anc[abase + 37,abase + 42)
   extract T5[0][0] rounds=3 -> c[408,456)
   decode rounds=3 c[408,456)
-  split
-  free
+  X[Q[3][0]] Z[Q[ancPatch0][0]] = split T5
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[456,480)
   decode rounds=3 c[456,480)
   alloc anc[abase + 42,abase + 42 + 1)
@@ -1112,8 +992,7 @@ gadget gidneyMeasFirstRev(cb, abase, Surface[6] Q):
   merged2 T6 = merge Z[Q[2][0]] Z[Q[ancPatch0][0]] with anc[abase + 43,abase + 48)
   extract T6[0][0] rounds=3 -> c[480,528)
   decode rounds=3 c[480,528)
-  split
-  free
+  Z[Q[2][0]] Z[Q[ancPatch0][0]] = split T6
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[528,552)
   decode rounds=3 c[528,552)
   alloc anc[abase + 48,abase + 48 + 1)
@@ -1121,8 +1000,7 @@ gadget gidneyMeasFirstRev(cb, abase, Surface[6] Q):
   merged2 T7 = merge X[Q[2][0]] Z[Q[ancPatch0][0]] with anc[abase + 49,abase + 54)
   extract T7[0][0] rounds=3 -> c[552,600)
   decode rounds=3 c[552,600)
-  split
-  free
+  X[Q[2][0]] Z[Q[ancPatch0][0]] = split T7
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[600,624)
   decode rounds=3 c[600,624)
   alloc anc[abase + 54,abase + 54 + 1)
@@ -1130,8 +1008,7 @@ gadget gidneyMeasFirstRev(cb, abase, Surface[6] Q):
   merged2 T8 = merge Z[Q[2][0]] Z[Q[ancPatch0][0]] with anc[abase + 55,abase + 60)
   extract T8[0][0] rounds=3 -> c[624,672)
   decode rounds=3 c[624,672)
-  split
-  free
+  Z[Q[2][0]] Z[Q[ancPatch0][0]] = split T8
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[672,696)
   decode rounds=3 c[672,696)
   extract Q[0 + 2][0] rounds=3 -> c[696,720)
@@ -1141,8 +1018,7 @@ gadget gidneyMeasFirstRev(cb, abase, Surface[6] Q):
   merged2 T9 = merge Z[Q[0][0]] Z[Q[ancPatch0][0]] with anc[abase + 61,abase + 66)
   extract T9[0][0] rounds=3 -> c[720,768)
   decode rounds=3 c[720,768)
-  split
-  free
+  Z[Q[0][0]] Z[Q[ancPatch0][0]] = split T9
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[768,792)
   decode rounds=3 c[768,792)
   alloc anc[abase + 66,abase + 66 + 1)
@@ -1150,8 +1026,7 @@ gadget gidneyMeasFirstRev(cb, abase, Surface[6] Q):
   merged2 T10 = merge Z[Q[1][0]] Z[Q[ancPatch0][0]] with anc[abase + 67,abase + 72)
   extract T10[0][0] rounds=3 -> c[792,840)
   decode rounds=3 c[792,840)
-  split
-  free
+  Z[Q[1][0]] Z[Q[ancPatch0][0]] = split T10
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[840,864)
   decode rounds=3 c[840,864)
   alloc anc[abase + 72,abase + 72 + 1)
@@ -1159,8 +1034,7 @@ gadget gidneyMeasFirstRev(cb, abase, Surface[6] Q):
   merged3 T11 = merge Z[Q[0][0]] Z[Q[1][0]] Z[Q[ancPatch0][0]] with anc[abase + 73,abase + 81)
   extract T11[0][0] rounds=3 -> c[864,936)
   decode rounds=3 c[864,936)
-  split
-  free
+  Z[Q[0][0]] Z[Q[1][0]] Z[Q[ancPatch0][0]] = split T11
   extract Q[ancPatch0 + 0][0] rounds=3 -> c[936,960)
   decode rounds=3 c[936,960)
 
@@ -1186,5 +1060,5 @@ gadget gidneyAddMeasured(n, cb, abase, Surface[6] Q):
   finalCxCascade(n, abase + (n - 1)*445 + 191, Q)
   gidneyMeasReverse(n, cb, abase + (n - 1)*445 + n*21 + 191, Q)
 
-program[q: 3*n, c: 3*n + n, anc: (n - 1)*445 + (n*21 + (n - 2)*102) + 332] (Surface[6] Q):
+program[q: 3*n, c: 3*n + n, anc: (n - 1)*445 + n*21 + (n - 2)*102 + 332] (Surface[6] Q):
   gidneyAddMeasured(n, 3*n, 0, Q)

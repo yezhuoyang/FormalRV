@@ -88,8 +88,9 @@ def cUsed (D : QecDecl) (A : Appetite) : Nat → QECProg → IdxExpr
 structure St where
   /-- The band the enclosing `alloc` opened. -/
   anc   : Band := ⟨.lit 0, .lit 0⟩
-  /-- The seam currently open: its type, its binding, and its check count. -/
-  seam  : Option (String × String × Nat) := none
+  /-- The seam currently open: type, binding, check count, and the operators it merged — which are
+  exactly what its `split` yields, the symmetry the owner asked for. -/
+  seam  : Option (String × String × Nat × LTarget) := none
   /-- Next free syndrome bit. -/
   cbase : IdxExpr := .lit 0
   /-- Bands the last `extract` wrote — what `decode` must name. -/
@@ -133,12 +134,12 @@ def fill (D : QecDecl) (A : Appetite) : St → QECProg → QECProg × St
                          | some fam => fam.code.n
                          | none => 0)).foldl (· + ·) 0
           (.stmt (.mergeOp t (some ⟨ty, nm, dataN, 1, st.anc⟩)),
-           { st with seam := some (ty, nm, ck), n := st.n + 1 })
+           { st with seam := some (ty, nm, ck, t), n := st.n + 1 })
       -- ★ INSIDE A SEAM: the address is the block the merge bound.
       | .extract r none =>
           match st.seam with
           | none => (.stmt (.extract r none), st)
-          | some (_, nm, ck) =>
+          | some (_, nm, ck, _) =>
               let hi := addN st.cbase (mulN r (.lit ck))
               let b : Band := ⟨st.cbase, hi⟩
               (.stmt (.extract r (some ⟨⟨nm, .lit 0, .lit 0⟩, b⟩)),
@@ -155,7 +156,13 @@ def fill (D : QecDecl) (A : Appetite) : St → QECProg → QECProg × St
           (.stmt (.extract r (some ⟨site.blk, b⟩)), { st with cbase := hi, lastC := b })
       | .decode r none => (.stmt (.decode r (some st.lastC)), st)
       | .magic k c none => (.stmt (.magic k c (some st.anc)), st)
-      | .split => (.stmt .split, { st with seam := none })
+      -- ★★ THE SPLIT YIELDS WHAT THE MERGE TOOK.  Not a guess: `st.seam` carries the very
+      --   `LTarget` the merge was built from, so "a split yields exactly what was merged" is a
+      --   fact about this walk rather than a property someone has to check afterwards.
+      | .split _ =>
+          match st.seam with
+          | none => (.stmt (.split none), st)
+          | some (_, nm, _, t) => (.stmt (.split (some ⟨nm, t⟩)), { st with seam := none })
       | _ => (.stmt s, st)
 
 /-- **PRUNE A LOOP OVER NOTHING.**
@@ -168,6 +175,9 @@ nothing is nothing — and it is done here rather than in `Lower` so the drop le
 frames it erased. -/
 def prune : QECProg → QECProg
   | .skip => .skip
+  -- ⚠ `free` is no longer in the language (owner).  Dropping it HERE rather than in `Render` means
+  --   the text and the term agree; a printer that silently omitted a node would not.
+  | .stmt .free => .skip
   | .stmt s => .stmt s
   | .seq a b =>
       match prune a, prune b with

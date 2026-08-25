@@ -47,6 +47,7 @@ deriving instance Lean.ToExpr for Band
 deriving instance Lean.ToExpr for SAddr
 deriving instance Lean.ToExpr for MergedBlk
 deriving instance Lean.ToExpr for ExtractSite
+deriving instance Lean.ToExpr for SplitSite
 deriving instance Lean.ToExpr for MagicKind
 deriving instance Lean.ToExpr for QECStmt
 

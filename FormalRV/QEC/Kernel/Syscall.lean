@@ -69,7 +69,7 @@ def stmtScan : QECStmt → SysState → Option SysState
   | .condMerge _ _ _, σ => if σ.held && !σ.merging then some ⟨σ.held, true⟩ else none
   | .mergeBatch _, σ => if σ.held && !σ.merging then some ⟨σ.held, true⟩ else none
   | .extract _ _, σ => if σ.merging then some σ else none
-  | .split, σ => if σ.merging then some ⟨σ.held, false⟩ else none
+  | .split _, σ => if σ.merging then some ⟨σ.held, false⟩ else none
   | .release, σ => if σ.held && !σ.merging then some ⟨false, σ.merging⟩ else none
   | .decode _ _, σ => some σ
   | .magic _ _ _, σ => some σ

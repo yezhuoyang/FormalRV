@@ -207,6 +207,20 @@ structure MergedBlk where
   anc  : Band
   deriving Repr, Inhabited
 
+/-- What a `split` YIELDS: the block being split, and the logical operators it comes apart into.
+
+★★ SYMMETRIC TO THE MERGE, deliberately.  A merge reads `<Type> T0 = merge Z[…] X[…] with anc[…)`;
+a split reads `Z[…] X[…] = split T0`.  Owner, 2026-08-24: *"You split which logical qubit into what
+set of logical qubits?"*  A bare `split` named neither, so the text said a seam closed without
+saying what came out of it — and "a split must yield exactly what was merged" was a property no
+reader could even state, let alone check. -/
+structure SplitSite where
+  /-- The block being split — the `T0` a merge bound. -/
+  blk    : String
+  /-- The logical operators it yields. -/
+  yields : LTarget
+  deriving Repr, Inhabited
+
 /-- Where an extraction's syndrome goes: the block it reads and the bits it writes. -/
 structure ExtractSite where
   blk : SAddr
@@ -253,8 +267,8 @@ inductive QECStmt where
   /-- Run syndrome extraction for a symbolic number of rounds.
   ★ `site` is §1b: the block read and the bits written.  `none` = not stated at this layer. -/
   | extract (rounds : IdxExpr) (site : Option ExtractSite := none)
-  /-- Close the seam. -/
-  | split
+  /-- Close the seam.  ★ `site` names the block and what it yields — §1b. -/
+  | split (site : Option SplitSite := none)
   /-- SYSCALL: hand the corridor back. -/
   | release
   /-- SYSCALL: submit `rounds` of syndrome to the decoder.
@@ -388,7 +402,7 @@ def evalStmt (env : String → Nat) : QECStmt → QECOp
       .merge ((LTarget.patches tT ++ LTarget.patches tE).map (fun e => e.eval env))
   | .mergeBatch ts => .merge ((ts.flatMap LTarget.patches).map (fun e => e.eval env))
   | .extract r _ => .extract (r.eval env)
-  | .split => .split
+  | .split _ => .split
   | .release => .release
   | .decode r _ => .decode (r.eval env)
   | .magic k c _ => .magic k (c.eval env)
@@ -423,7 +437,7 @@ def QECStmt.pretty : QECStmt → String
   | .mergeBatch ts =>
       "mergeBatch " ++ String.intercalate " & " (ts.map fmtTarget)
   | .extract r _ => "extract " ++ r.pretty
-  | .split => "split"
+  | .split _ => "split"
   | .release => "syscall release"
   | .decode r _ => "syscall decode " ++ r.pretty
   | .magic k c _ =>

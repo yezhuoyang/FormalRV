@@ -571,7 +571,13 @@ def measBlock (C : LowerCtx) (t : LTarget) (k : Nat) (sel : Option IdxExpr) : QE
          , QECProg.stmt (.decode (.lit C.d))
          , QECProg.stmt .split ]
       ++ (if C.emitCorridor then [QECProg.stmt .release] else [])
-      ++ [ QECProg.stmt .free ] )
+      -- ⚠ NO `free`.  Owner, 2026-08-24: *"`free` looks unnecessary, please remove it."*  With
+      --   `alloc` a flat declaration rather than a block, there is no scope for it to close, and
+      --   the `anc:` header already states the total the program reaches.
+      --   ⚠⚠ CONSEQUENCE, STATED: `Resource.progFrees` now reads 0 for every emitted program and
+      --   the alloc/free balance the reference monitor tracks is gone.  That is a real loss of a
+      --   modelled quantity, not a tidy-up, and it is the ruling's cost. )
+      )
 
 /-- **A SINGLE-PATCH DESTRUCTIVE READ.**  §E: no merge, no ancilla, no corridor.
 

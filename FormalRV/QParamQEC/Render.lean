@@ -328,7 +328,11 @@ def stmtItems (D : QecDecl) : QECStmt → List Item
   --    ancilla.  The band `anc[lo,hi)` already SAYS what is allocated and for how long; the nesting
   --    added no information.
   | .alloc r => [.leaf ("alloc " ++ ancRegionOf r)]
-  | .free => [.leaf "free"]
+  -- ⚠ `free` IS NOT PART OF THIS LANGUAGE (owner: *"`free` looks unnecessary, please remove it"*).
+  --   With `alloc` flat there is no block for it to close, and the `anc:` header already states the
+  --   total.  The KERNEL constructor stays — the reference monitor still models retirement — so a
+  --   term carrying one prints a marker the reader refuses rather than vanishing silently.
+  | .free => [.leaf "?free-not-expressible"]
   -- ⚠ ROUTING IS NOT IN THIS LANGUAGE (owner).  These constructors remain in the KERNEL — the
   --   reference monitor still models grants — but a `.qec` file may not contain them, so they
   --   print as a marker the reader refuses rather than as text that looks legal.
@@ -345,7 +349,10 @@ def stmtItems (D : QecDecl) : QECStmt → List Item
   | .mergeOp t none => [.leaf ("merge " ++ targetOf D t)]
   | .condMerge sel tT tE => [.opens .mrg (condLine D sel tT tE)]
   | .mergeBatch ts => [.opens .mrg ("mergeBatch " ++ String.intercalate " & " (ts.map (targetOf D)))]
-  | .split => [.leaf "split"]
+  -- ★★ SYMMETRIC TO THE MERGE (owner).  `Z[…] X[…] = split T0` names WHAT comes apart and WHAT it
+  --   yields; a bare `split` said a seam closed without saying either.
+  | .split (some sp) => [.leaf (targetOf D sp.yields ++ " = split " ++ sp.blk)]
+  | .split none => [.leaf "split"]
   -- ⚠ SHORTER THAN THE GRAMMAR: `.extract` holds rounds and NOTHING ELSE — no address, no `c[…)`.
   | .extract r (some st) =>
       [.leaf ("extract " ++ saddrOf st.blk ++ " rounds=" ++ r.pretty ++ " -> " ++ bandOf "c" st.dst)]

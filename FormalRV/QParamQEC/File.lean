@@ -1249,6 +1249,8 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
       | _ => .error s!"line {ln}: expected `<Type> <name> = merge …`"
     | _ => .error s!"line {ln}: expected `… with anc[lo,hi)`"
   else if l == "free" then
+    .error s!"line {ln}: `free` is not part of this language — `alloc` is a flat declaration and the `anc:` header states the total.  Remove it."
+  else if False then
     -- ★ The closer of a FLAT `alloc`.  It used to be emitted by the scoped form and never written;
     --   with `alloc` flat (owner's ruling) it is an ordinary statement like every other.
     -- ⚠⚠ IT POPS `st.live`.  Liveness used to be maintained by the BLOCK — a band was live for the

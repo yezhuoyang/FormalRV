@@ -155,7 +155,7 @@ def stmtLedger : QECStmt → Ledger
   | .condMerge _ _ _ => Ledger.id
   | .mergeBatch _    => Ledger.id
   | .extract _ _       => Ledger.id
-  | .split           => Ledger.id
+  | .split _           => Ledger.id
   | .release         => Ledger.id
   | .decode _ _        => Ledger.id
   | .magic _ _ _       => Ledger.id
