@@ -45,3 +45,22 @@ the coset-prep fix (`00143407`) as of 05:26 and is red.  **Add it the moment it 
 it out is a temporary hole in exactly the coverage this section exists to provide. -/
 import FormalRV.Audit.GidneyEkera2021.ResourceProof
 import FormalRV.Audit.Gidney2025.ResourceProof
+
+/-! ## ★★★ THE SEMANTIC COLUMNS — WIRED IN THE SAME DAY THEY OPENED, 2026-08-25
+
+★ The `assumes ⟹ ensures` half of the same audit, beside the `resource` half above.  On the
+default target from the first row rather than after the fact — the section above records what
+being off it cost.
+
+⚠ SCOPE, said before any coverage number is quoted anywhere: `specTriple` is the state column
+ONLY, and it is PHASE-BLIND.  `outcomes` (the Born read-off) is a separate obligation and is
+proved for nothing in either module.
+
+★ WHERE THE WORK IS, measured by `scripts/survey_basis_rows.py` (which was extended the same day
+to follow `qparmspec_def` bindings into `FormalRV/Audit/` — before that the paper lanes had NO
+ledger at all): `80_CainXu2026.prog` 29 of 33 blocks basis-reachable, `60_GE2021.prog` 6 of 19,
+and **`70_Gidney2025.prog` 0 of 25** — every one of its blocks reaches `measure`/`CZ`/`H`
+transitively, which have no `gate_*_acts_on_basis`.  That lane is blocked on the measurement/phase
+layer, not on effort, and it has no `SemanticProof.lean` for that reason rather than by oversight. -/
+import FormalRV.Audit.GidneyEkera2021.SemanticProof
+import FormalRV.Audit.CainXu2026.SemanticProof

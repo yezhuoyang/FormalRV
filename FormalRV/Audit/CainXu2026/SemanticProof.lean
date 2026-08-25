@@ -65,6 +65,7 @@ qparmspec_defs cxDefs from "FormalRV/Audit/CainXu2026/80_CainXu2026.prog"
 
 qparmspec_def cxMAJReq from "FormalRV/Audit/CainXu2026/80_CainXu2026.prog" for "cuccaroMAJ"
 qparmspec_def cxUMAReq from "FormalRV/Audit/CainXu2026/80_CainXu2026.prog" for "cuccaroUMA"
+qparmspec_def cxNotBReq from "FormalRV/Audit/CainXu2026/80_CainXu2026.prog" for "qclaNotB"
 
 /-- ★ ANTI-DRIFT: the file's shape, pinned.  Same number `ProgramProof.lean` pins, deliberately —
 the two readers must not come to be about different files. -/
@@ -518,5 +519,269 @@ theorem cuccaro_cells_are_satisfiable :
       (by simp [ctxOf, natEnv, Ctx.lookupVar]) (by simp [ctxOf, natEnv, Ctx.lookupVar])
       (by simp [ctxOf, natEnv, Ctx.lookupVar])
       (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) [] []⟩
+
+/-! ## §4 THE FIRST **LOOP** ROW — `qclaNotB`
+
+    gadget qclaNotB[q: qb + st*n](n, qb, st):
+      for 0 ≤ k < n:
+        X(qb + st*k)
+
+    spec qclaNotB:
+      ∀ v < 2^n .
+        requires  0 < n  ∧  0 < st  ∧  qb + st*n ≤ dim
+        assumes   {{ |v⟩_q[qb, qb + st*n : st) }}
+        ensures   {{ |xorN(n, v, 2^n - 1)⟩_q[qb, qb + st*n : st) }}
+
+★★ THIS IS THE ROW THAT UNLOCKS THE OTHER SEVEN.  `qclaInitP` / `qclaSumOut` / `qclaSumIn` /
+`qclaFanout` / `qclaInitG` / `qclaMask` are the SAME three parts with a different cell: a `for` at
+a SYMBOLIC trip count (Rail §10), a STRIDED band (Rail §9e), and an `xorN` `ensures` (Rail §8a′).
+
+⚠ THE STRIDED BAND IS WHY §9d's `specTriple_of_range_row` DOES NOT APPLY — that driver is scoped
+to `q[0, E)`, a CONTIGUOUS band at base ZERO.  Every QCLA band is `q[qb, qb + st*n : st)`.  So
+these rows go through §4's `specTriple_of_basis_relabel` directly, with §9e reading the band. -/
+
+/-! ### §4a TWO BAND FACTS §9e did not have — both about the STRIDED band, both one `funext` -/
+
+/-- ★★★★ **A BAND WRITE ONLY READS THE BITS IT HAS CELLS FOR.**  Two values agreeing below `n`
+    give the SAME band write.  ⚠ This is what lets a row quote `Nat.xor` (which `omega` and
+    `Nat.testBit_xor` understand) while its `ensures` says `xorN` (which is a `define`): the two
+    are equal on bits `< n` and the band never looks higher. -/
+theorem writeBits_stride_congr (a st n : Nat) (hst : 0 < st) (V W : Nat) (f : BasisFn)
+    (h : ∀ j, j < n → Nat.testBit V j = Nat.testBit W j) :
+    writeBits (strideWires a st n) V f = writeBits (strideWires a st n) W f := by
+  funext x
+  by_cases hx : ∃ i, i < n ∧ x = a + st * i
+  · obtain ⟨i, hi, rfl⟩ := hx
+    rw [writeBits_stride_at a st V hst n f i hi, writeBits_stride_at a st W hst n f i hi]
+    exact h i hi
+  · push_neg at hx
+    rw [writeBits_stride_off a st V n f x (fun i hi he => absurd he (hx i hi)),
+        writeBits_stride_off a st W n f x (fun i hi he => absurd he (hx i hi))]
+
+/-- ★★★★ the CELL COUNT of `q[qb, qb + st*n : st)` is `n`.  ⚠ `Band.wires` computes
+    `⌈(hi-lo)/st⌉` as `(b - a + st - 1) / st`, and a row must not re-derive it — but it does have
+    to be SHOWN equal to `n`, and that needs `0 < st` (at `st = 0` the band is empty). -/
+theorem stride_cells (n st : Nat) (hst : 0 < st) : (st * n + st - 1) / st = n := by
+  have he : st * n + st - 1 = (st - 1) + st * n := by omega
+  rw [he, Nat.add_mul_div_left _ _ hst, Nat.div_eq_of_lt (by omega), Nat.zero_add]
+
+/-! ### §4b THE CIRCUIT — a `for` at a SYMBOLIC trip count
+
+⚠ FUEL `F+3`: `.call` (1) + `elab_forRange` (1) + the leaf (1).  The `for` itself does NOT unroll
+at a numeral — `elab_forRange` is a `rfl` producing `unrollAsc`, and §10's `toBaseCom_unrollAsc`
+lowers that fold whole.  Nothing here is instantiated at a concrete `n`. -/
+
+theorem qclaNotB_lower (dim n qb st F : Nat) (env venv : List (String × Nat)) :
+    (elabAt cxGadgets [] (F+3) env
+        (Circ.call "qclaNotB" [GExpr.lit n, GExpr.lit qb, GExpr.lit st]
+          MapExpr.idM)).toBaseCom [] dim venv 0
+      = some ((List.range n).foldl
+                (fun acc k => Com.useq acc (Com.embedU (BaseUCom.X (qb + st * k)))) Com.cskip) := by
+  show (FormalRV.QParam.unrollAsc
+          (fun k => Circ.X (GExpr.lit (qb + st * (0 + k)))) (n - 0)).toBaseCom [] dim venv 0 = _
+  rw [Nat.sub_zero]
+  refine toBaseCom_unrollAsc [] dim venv 0 _ _ ?_ n
+  intro k
+  show some (Com.embedU (BaseUCom.X (0 + (qb + st * (0 + k))))) = _
+  simp only [Nat.zero_add]
+
+/-! ### §4c THE LOOP'S BASIS FOLD — `m` trips flip the low `m` bits
+
+★ Stated at a GENERAL `m ≤ n`, exactly as `CorpusMeasAdder.vCas_fold_eq` is: the induction cannot
+run at `m = n` alone, and `m ≤ n` is load-bearing — trip `k` writes wire `qb + st*k`, which is a
+cell of the band only while `k < n`.  Past that the cell would write OUTSIDE the band and the two
+sides would differ on a wire the band pins to `false`. -/
+/-- ⚠ **`Nat.xor` AND `^^^` ARE THE SAME FUNCTION AND `rw` STILL WILL NOT CROSS THE GAP.**
+Rail's `valN_xor` concludes at `Nat.xor x y` (it is stated over `Nat`), while core's bit lemmas
+(`Nat.testBit_xor`, `Nat.xor_zero`) are stated at the `^^^` notation.  The two are `rfl`, but
+`rw` matches syntactically and reports "did not find an occurrence" — which reads like a wrong
+lemma rather than a spelling.  One `rfl` bridge, used everywhere below. -/
+theorem nat_xor_eq (x y : Nat) : Nat.xor x y = x ^^^ y := rfl
+
+theorem notB_fold_eq (qb st n : Nat) (hst : 0 < st) (v : Nat) :
+    ∀ m, m ≤ n →
+      (List.range m).foldl (fun g k => update g (qb + st * k) (!g (qb + st * k)))
+          (writeBits (strideWires qb st n) v (fun _ => false))
+        = writeBits (strideWires qb st n) (Nat.xor v (2^m - 1)) (fun _ => false) := by
+  intro m
+  induction m with
+  | zero => intro _; simp only [List.range_zero, List.foldl_nil, pow_zero, Nat.sub_self,
+                                nat_xor_eq, Nat.xor_zero]
+  | succ M ih =>
+      intro hM
+      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih (by omega)]
+      -- ⚠ the cells are DISTINCT only because `0 < st`; at `st = 0` every trip writes one wire.
+      have hcell : ∀ i, i < n → i ≠ M → qb + st * i ≠ qb + st * M := by
+        intro i _ hiM he; exact hiM (Nat.eq_of_mul_eq_mul_left hst (by omega))
+      funext x
+      by_cases hx : ∃ i, i < n ∧ x = qb + st * i
+      · obtain ⟨i, hi, rfl⟩ := hx
+        rw [writeBits_stride_at qb st _ hst n _ i hi]
+        by_cases hiM : i = M
+        · subst hiM
+          rw [update_eq, writeBits_stride_at qb st _ hst n _ i hi]
+          -- the MASK bit is the whole content: `2^i-1` has bit `i` CLEAR, `2^(i+1)-1` has it SET,
+          -- so one more trip is exactly one more flip at cell `i`.
+          have h1 : Nat.testBit (2^i - 1) i = false := by
+            simp [Nat.testBit_two_pow_sub_one]
+          have h2 : Nat.testBit (2^(i+1) - 1) i = true := by
+            simp [Nat.testBit_two_pow_sub_one]
+          have hL : Nat.testBit (Nat.xor v (2^i - 1)) i = Nat.testBit v i := by
+            rw [nat_xor_eq, Nat.testBit_xor, h1]; simp
+          have hR : Nat.testBit (Nat.xor v (2^(i+1) - 1)) i = !Nat.testBit v i := by
+            rw [nat_xor_eq, Nat.testBit_xor, h2]; simp
+          rw [hL, hR]
+        · rw [update_neq _ _ _ _ (hcell i hi hiM), writeBits_stride_at qb st _ hst n _ i hi]
+          -- off the flipped cell the two masks agree: bit `i` of `2^M-1` and of `2^(M+1)-1` are
+          -- both `decide (i < M)` / `decide (i < M+1)`, which differ ONLY at `i = M`.
+          have hb : Nat.testBit (2^(M+1) - 1) i = Nat.testBit (2^M - 1) i := by
+            simp only [Nat.testBit_two_pow_sub_one, decide_eq_decide]
+            omega
+          rw [nat_xor_eq, nat_xor_eq, Nat.testBit_xor, Nat.testBit_xor, hb]
+      · simp only [not_exists, not_and] at hx
+        rw [update_neq _ _ _ _ (fun he => absurd he (hx M (by omega))),
+            writeBits_stride_off qb st _ n _ x (fun i hi he => absurd he (hx i hi)),
+            writeBits_stride_off qb st _ n _ x (fun i hi he => absurd he (hx i hi))]
+
+/-- ★ every cell the loop RUNS is inside `dim`.  ⚠ This is exactly why Rail §5's cell hypothesis
+is BOUNDED: at an arbitrary `k` no `dim` bounds `qb + st*k`, and `c_eval` of an out-of-range
+`embedU` is not a relabelling. -/
+theorem stride_lt_dim (qb st n k dim : Nat) (hst : 0 < st) (hk : k < n)
+    (hdim : qb + st * n ≤ dim) : qb + st * k < dim := by
+  have h2 : st * (k+1) ≤ st * n := Nat.mul_le_mul_left st (by omega)
+  have h3 : st * (k+1) = st * k + st := by ring
+  omega
+
+/-! ### §4d READING `xorN` — Rail §8a′, INSTANTIATED, NOT COPIED
+
+★★ `xorN_value_gen` is stated over an ARBITRARY `DefEnv` precisely so a second `.prog` over the
+same `define` is nearly free.  These two `rfl` pins are the whole cost of using it here, and they
+also PROVE the claim that would otherwise be a comment: **Cain–Xu's `xorN`/`bit` lines are the
+same terms `50_Shor.prog` and `20_Grover.prog` declare.**  If either ever drifts, this breaks. -/
+
+theorem cx_xorN_lookup : cxDefs.find? (fun p => p.1 == "xorN")
+    = some ("xorN", { params := ["k","x","y"], body := xorNBody }) := rfl
+
+theorem cx_bit_lookup : cxDefs.find? (fun p => p.1 == "bit")
+    = some ("bit", { params := ["e","k"],
+                     body := SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2) }) := rfl
+
+/-! ### §4e THE ROW -/
+
+/-- ★★★★★★ **`qclaNotB` MEETS ITS PARSED `assumes`/`ensures`.**
+
+⚠ FUEL `F + (n+1)`, and it is not slack: `xorN` is a RECURSIVE `define` and Rail §8a′ costs ONE
+level per bit.  At any smaller fuel the `ensures` cell evaluates to `0` and the row would be a
+green claim about the constant zero (`recursive-defines-are-fuel-bounded`).
+
+★ The content is one line of bit arithmetic — `xorN(n, v, 2^n-1)` has bit `j < n` equal to
+`!v_j` — and everything else is Rail: §10 lowers the `for` at a SYMBOLIC trip count, §5 folds the
+cell actions, §9e reads the strided band, §8a′ evaluates the `define`. -/
+theorem qclaNotB_correct (F dim n qb st : Nat) (c : Ctx)
+    (hn : c.lookupVar "n" = ((n : ℕ) : ℂ)) (hqb : c.lookupVar "qb" = ((qb : ℕ) : ℂ))
+    (hsv : c.lookupVar "st" = ((st : ℕ) : ℂ))
+    (hst : 0 < st) (hdim : qb + st * n ≤ dim) :
+    specTriple cxNotBReq cxDefs (F + (n+1)) c dim
+      ((List.range n).foldl
+        (fun acc k => Com.useq acc (Com.embedU (BaseUCom.X (qb + st * k)))) Com.cskip) := by
+  refine specTriple_of_basis_relabel cxNotBReq cxDefs (F + (n+1)) c dim _ _ _
+    (fun c' => writeBits (strideWires qb st n)
+      (Nat.xor (toN (SExpr.evalF cxDefs (F + (n+1)) c' (SExpr.var "v"))) (2^n - 1))
+      (fun _ => false))
+    rfl rfl rfl rfl ?_
+  show underBinders cxDefs (F + (n+1))
+    [("v", some (SExpr.pow (SExpr.lit 2) (SExpr.var "n")))] c _
+  intro jv hjv
+  dsimp only
+  set cc : Ctx := c.withVar "v" ((jv : ℕ) : ℂ) with hcc
+  -- the gadget's own parameters survive the binder: `withVar` shadows by name and `v` is none of
+  -- `n`/`qb`/`st`.
+  have hnn : cc.lookupVar "n" = ((n : ℕ) : ℂ) := by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar]
+  have hqq : cc.lookupVar "qb" = ((qb : ℕ) : ℂ) := by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar]
+  have hss : cc.lookupVar "st" = ((st : ℕ) : ℂ) := by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar]
+  have hvv : cc.lookupVar "v" = ((jv : ℕ) : ℂ) := by rw [hcc]; simp [Ctx.withVar, Ctx.lookupVar]
+  have hEn : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "n") = ((n : ℕ) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ hnn
+  have hEv : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "v") = ((jv : ℕ) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ hvv
+  have hEs : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "st") = ((st : ℕ) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ hss
+  have hEq : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "qb") = ((qb : ℕ) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ hqq
+  -- ★ THE BAND, off the parse: `q[qb, qb + st*n : st)` names exactly `strideWires qb st n`.
+  have hwires : Band.wires cxDefs (F + (n+1)) cc
+      (Band.strided Space.q (.var "qb") (.add (.var "qb") (.mul (.var "st") (.var "n")))
+        (.var "st")) = strideWires qb st n := by
+    rw [wires_strided_q cxDefs (F + (n+1)) cc _ _ _ qb (qb + st * n) st (hEq _)
+          (valN_add _ _ _ _ _ qb (st * n) (hEq _) (valN_mul _ _ _ _ _ _ _ (hEs _) (hEn _))) (hEs _)
+          hst,
+        show qb + st * n - qb + st - 1 = st * n + st - 1 by omega, stride_cells n st hst]
+  -- ★ the `ensures` value, off the parse: Rail §8a′ at THIS file's `DefEnv`.
+  have hmask : ∀ f, SExpr.evalF cxDefs f cc
+      (SExpr.sub (SExpr.pow (SExpr.lit 2) (SExpr.var "n")) (SExpr.lit 1))
+        = (((2^n - 1 : Nat)) : ℂ) := fun f =>
+    valN_sub _ _ _ _ _ (2^n) 1
+      (valN_pow _ _ _ _ _ 2 n (valN_lit _ _ _ _) (hEn _)) (valN_lit _ _ _ _)
+      (Nat.one_le_two_pow)
+  have hxorN : toN (SExpr.evalF cxDefs (F + (n+1)) cc
+      (SExpr.app "xorN" [.var "n", .var "v",
+                         SExpr.sub (SExpr.pow (SExpr.lit 2) (SExpr.var "n")) (SExpr.lit 1)]))
+        = xorNN n jv (2^n - 1) :=
+    valN_toN (xorN_value_gen cxDefs cx_xorN_lookup cx_bit_lookup jv (2^n - 1) n F cc _ _ _
+      hEn hEv hmask)
+  refine ⟨?_, ?_⟩
+  · -- THE CELLS.  ⚠ `xorN(n, v, 2^n-1)` and `Nat.xor v (2^n-1)` agree on every bit `< n` — the
+    --   first by Rail's `testBit_xorNN`, the second by `Nat.testBit_xor` — and the band reads no
+    --   higher bit, so the two band writes are the SAME function.
+    intro p hp
+    simp only [writerCells, hwires, hxorN] at hp
+    obtain ⟨q, hq, hqe⟩ := List.mem_map.mp hp
+    obtain ⟨hlt, hval⟩ := stride_zipIdx_mem qb st n q hq
+    subst hqe
+    refine ⟨by rw [hval]; exact stride_lt_dim qb st n q.2 dim hst hlt hdim, ?_⟩
+    show writeBits (strideWires qb st n)
+        (Nat.xor (toN (SExpr.evalF cxDefs (F + (n+1)) cc (SExpr.var "v"))) (2^n - 1))
+        (fun _ => false) q.1 = _
+    rw [hval, valN_toN (hEv (F + (n+1))), writeBits_stride_at qb st _ hst n _ q.2 hlt,
+        testBit_xorNN jv (2^n - 1) n q.2 hlt, nat_xor_eq, Nat.testBit_xor]
+  · -- THE CHANNEL.  §5's loop rule, then §4c's fold identity.
+    have hbasis : basisOf cxDefs (F + (n+1)) cc
+        (.ketE (.var "v") (Band.strided Space.q (.var "qb")
+          (.add (.var "qb") (.mul (.var "st") (.var "n"))) (.var "st"))) (fun _ => false)
+        = writeBits (strideWires qb st n) jv (fun _ => false) := by
+      simp only [basisOf, hwires, valN_toN (hEv (F + (n+1)))]
+    rw [hbasis, valN_toN (hEv (F + (n+1)))]
+    rw [c_eval_loop_basis _ (fun k g => update g (qb + st * k) (!g (qb + st * k)))
+      (List.range n)
+      (fun k hk g => c_eval_x_basis dim (qb + st * k)
+        (stride_lt_dim qb st n k dim hst (List.mem_range.mp hk) hdim) g) _]
+    rw [notB_fold_eq qb st n hst jv n (le_refl n)]
+
+/-! ### §4f THE WELD -/
+
+theorem qclaNotB_spec_is_about_the_parsed_call (F dim n qb st : Nat) (c : Ctx)
+    (hn : c.lookupVar "n" = ((n : ℕ) : ℂ)) (hqb : c.lookupVar "qb" = ((qb : ℕ) : ℂ))
+    (hsv : c.lookupVar "st" = ((st : ℕ) : ℂ))
+    (hst : 0 < st) (hdim : qb + st * n ≤ dim)
+    (G : Nat) (env venv : List (String × Nat)) :
+    ∃ C : BaseCom dim,
+      (elabAt cxGadgets [] (G+3) env
+          (Circ.call "qclaNotB" [GExpr.lit n, GExpr.lit qb, GExpr.lit st]
+            MapExpr.idM)).toBaseCom [] dim venv 0 = some C
+      ∧ specTriple cxNotBReq cxDefs (F + (n+1)) c dim C :=
+  ⟨_, qclaNotB_lower dim n qb st G env venv,
+     qclaNotB_correct F dim n qb st c hn hqb hsv hst hdim⟩
+
+/-- ⚠⚠ ANTI-VACUITY, at a width where the band is genuinely strided (`st = 2`) and genuinely
+non-trivial (`n = 3`, so three cells at wires 1, 3, 5). -/
+theorem qclaNotB_is_satisfiable :
+    ∃ C : BaseCom 8,
+      (elabAt cxGadgets [] 3 [] (Circ.call "qclaNotB"
+          [GExpr.lit 3, GExpr.lit 1, GExpr.lit 2] MapExpr.idM)).toBaseCom [] 8 [] 0 = some C
+      ∧ specTriple cxNotBReq cxDefs (0 + (3+1))
+          (ctxOf cxNotBReq 8 [("n",3),("qb",1),("st",2)]) 8 C :=
+  qclaNotB_spec_is_about_the_parsed_call 0 8 3 1 2 _
+    (by simp [ctxOf, natEnv, Ctx.lookupVar]) (by simp [ctxOf, natEnv, Ctx.lookupVar])
+    (by simp [ctxOf, natEnv, Ctx.lookupVar]) (by omega) (by omega) 0 [] []
 
 end FormalRV.Audit.CainXu2026.SemanticProof

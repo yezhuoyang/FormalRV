@@ -41,8 +41,20 @@ LEAN  = os.path.join(ROOT, "FormalRV", "QParamSpec")
 # 2026-08-23 restructure to `Corpus/<Name>/{<file>.prog,Proof.lean}` made every one of them
 # resolve to nothing: the survey reported 0 blocks and 0 proved rows while printing four
 # "does not exist" warnings.  The warnings were the only thing that stopped it reading as a pass.
-# ⚠ `60_GE2021` / `70_Gidney2025` stay OUT of the proof pass, so they are filtered by name.
-SKIP = ("60_GE2021", "70_Gidney2025")
+# ⚠⚠ **`SKIP` IS NOW EMPTY, AND THAT IS THE POINT (2026-08-25).**  It used to hold
+# `("60_GE2021", "70_Gidney2025")` with the comment *"stay OUT of the proof pass"* — true when the
+# three paper `.prog`s had no `specTriple` at all.  On 2026-08-25 the SEMANTIC column opened
+# (`FormalRV/Audit/{GidneyEkera2021,CainXu2026}/SemanticProof.lean`) and those rows became real
+# work with real proofs — and this survey, THE ONLY LEDGER IN THE TREE, could not see any of them.
+#
+# ★ A name-based filter is a hardcoded path with extra steps, exactly as the four glob defects
+# above record.  A lane is WHATEVER BINDS IT.  `80_CainXu2026.prog` was never even listed here, so
+# it was excluded by an accident of spelling rather than by a decision.
+#
+# ⚠ The consequence, stated so nobody reads a regression into it: the TOTAL grows by the three
+# papers' blocks (77 of them).  The design corpus's own numbers are unchanged — compare per FILE,
+# not against a remembered TOTAL.
+SKIP = ()
 
 
 def _glob(root, pred):
@@ -93,7 +105,12 @@ def _lean_binding_a_corpus_prog():
             if 'qparmspec_def' not in t:
                 continue
             for rel in _QPDEF_SRC.findall(t):
-                if '/Corpus/' in rel.replace(os.sep, '/'):
+                r = rel.replace(os.sep, '/')
+                # ⚠ `/Audit/` ADDED 2026-08-25.  The scan was restricted to `/Corpus/`, so the
+                # three PAPER lanes — which bind their `.prog` exactly the same way, from
+                # `FormalRV/Audit/<Paper>/` — were invisible to the ledger no matter how many
+                # rows they proved.  Same defect class as the four globs above, one directory over.
+                if '/Corpus/' in r or '/Audit/' in r:
                     out.append(p)
                     break
     return sorted(set(out))
@@ -152,8 +169,13 @@ def _bound_progs():
     return out
 
 
-_CORPUS_DIR_PROGS = {os.path.abspath(p)
-                     for p in _glob(os.path.join(_QS, "Corpus"), lambda f: f.endswith('.prog'))}
+# ⚠ UNION over BOTH homes: a `.prog` with no binder at all must still be counted, or its rows
+#   vanish from the denominator instead of being reported as open.
+_CORPUS_DIR_PROGS = ({os.path.abspath(p)
+                      for p in _glob(os.path.join(_QS, "Corpus"), lambda f: f.endswith('.prog'))}
+                     | {os.path.abspath(p)
+                        for p in _glob(os.path.join(ROOT, "FormalRV", "Audit"),
+                                       lambda f: f.endswith('.prog'))})
 FILES = sorted(p for p in (_bound_progs() | _CORPUS_DIR_PROGS)
                if not any(k in os.path.basename(p) for k in SKIP))
 
