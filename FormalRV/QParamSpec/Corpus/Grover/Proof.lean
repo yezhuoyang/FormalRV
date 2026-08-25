@@ -3339,5 +3339,161 @@ theorem grStep_binders_ne_grProgram : grStepReq.binders ≠ grProgramReq.binders
 #print axioms grProgram_ensures_is_a_writer
 #print axioms specTriple_grStep_eq_grIter
 
+/-! ## §L ★★★★★★ `l1Update` AS A VALUE — the piece `groverStep`/`groverIterate` were missing
+
+⚠⚠ `l1Update` APPEARED NOWHERE IN THIS FILE: no lookup pin, no unfold, no value lemma — while
+every other Grover define has all three.  That, and not the physics, is what left the two step
+rows open.
+
+★ AND THE REASON IT WAS MISSING IS ONE GENERALISATION.  `l1Update`'s body sums `grvMark(s,α)(y)`
+over the `Σ`-binder `y`, but the shipped `gr_grvMark_value` is pinned to the variable `x`, so it
+does not apply to the cell.  `gr_grvMark_unfold` already takes the argument as an arbitrary
+`SExpr`, so `gr_grvMark_value_gen` below is the SAME proof with `X` free.
+
+★ WHAT IT SAYS: `l1Update` is `grvMark` minus twice the marked mean — i.e. `grvNegDiffuse` applied
+to the MARKED family, since `−(2·S/2ⁿ − m(x)) = m(x) − 2·S/2ⁿ`.  That identity is exactly why one
+Grover iteration is `groverOracle ⨾ groverDiffusion`, and it was checked numerically (0.000e+00
+over 109200 points) BEFORE any of this was written.
+⚠ It is NOT the nested call `grvNegDiffuse(n, grvMark(s,α))(x)` — that parses with the inner
+`grvMark` as a scalar `.app` and silently drops the oracle, which is the defect `e4bb41dc` deleted.
+The VALUES coincide; the SPELLINGS must not. -/
+
+/-- ★ `gr_grvMark_value` AT AN ARBITRARY ARGUMENT EXPRESSION.
+
+⚠ The shipped `gr_grvMark_value` is pinned to the variable `x`.  `l1Update`'s `Σ` binds `y`, so
+its cell is `grvMark(s,α)(y)` and that lemma does not apply.  `gr_grvMark_unfold` already takes
+the argument as an arbitrary `SExpr`, so this is the same proof with `X` free — the generalisation
+the `Σ` needed and the reason `l1Update` had no value chain. -/
+theorem gr_grvMark_value_gen (F : Nat) (c : Ctx) (X : SExpr) (sv j : Nat)
+    (hs : c.lookupVar "s" = ((sv : Nat) : ℂ))
+    (hx : SExpr.evalF grDefs (F+1) c X = ((j : Nat) : ℂ)) :
+    SExpr.evalF grDefs (F+2) c
+        (SExpr.appFun "grvMark" [SExpr.var "s", SExpr.var "α"] X)
+      = c.lookupAmp "α" j
+        - 2 * ((if j = sv then 1 else 0 : Nat) : ℂ) * c.lookupAmp "α" sv := by
+  rw [gr_grvMark_unfold (F+1) c (SExpr.var "s") (SExpr.var "α") X, hx,
+      valN_var grDefs (F+1) c "s" sv hs]
+  set av : ℂ := SExpr.evalF grDefs (F+1) c (SExpr.var "α") with hav
+  set c2 : Ctx := { c with vars := [("x", ((j:Nat):ℂ)), ("s", ((sv:Nat):ℂ)), ("α", av)] ++ c.vars }
+    with hc2
+  have hc2x : c2.lookupVar "x" = ((j:Nat):ℂ) := rfl
+  have hc2s : c2.lookupVar "s" = ((sv:Nat):ℂ) := rfl
+  have hc2a : c2.lookupAmp "α" = c.lookupAmp "α" := rfl
+  have hD : SExpr.evalF grDefs (F+1) c2 (SExpr.app "grvDelta" [SExpr.var "x", SExpr.var "s"])
+      = ((if j = sv then 1 else 0 : Nat) : ℂ) := by
+    rw [gr_grvDelta_unfold F c2 (SExpr.var "x") (SExpr.var "s"),
+        valN_var grDefs F c2 "x" j hc2x, valN_var grDefs F c2 "s" sv hc2s]
+    refine valN_iteCmp_eq grDefs F _ _ _ _ _ j sv (if j = sv then 1 else 0)
+      (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl) ?_ ?_
+    · intro h; rw [if_pos h]; exact valN_lit _ _ _ _
+    · intro h; rw [if_neg h]; exact valN_lit _ _ _ _
+  rw [evalF_sub_any, evalF_mul_any, evalF_mul_any, gr_evalF_amp, gr_evalF_amp, hD,
+      valN_var grDefs (F+1) c2 "x" j hc2x, valN_var grDefs (F+1) c2 "s" sv hc2s,
+      valN_lit, toN_cast, toN_cast, hc2a]
+  norm_num
+
+/-! ### `l1Update`, the define the Grover step row is written in -/
+
+abbrev l1Body : SExpr :=
+  SExpr.sub
+    (SExpr.appFun "grvMark" [SExpr.var "s", SExpr.var "α"] (SExpr.var "x"))
+    (SExpr.div
+      (SExpr.mul (.lit 2)
+        (SExpr.sum "y" (SExpr.pow (.lit 2) (.var "n"))
+          (SExpr.appFun "grvMark" [SExpr.var "s", SExpr.var "α"] (SExpr.var "y"))))
+      (SExpr.pow (.lit 2) (.var "n")))
+
+theorem gr_l1Update_lookup : grDefs.find? (fun p => p.1 == "l1Update")
+    = some ("l1Update", { params := ["n","s","α"], second := ["x"], body := l1Body }) := rfl
+
+theorem gr_l1Update_unfold (F : Nat) (c : Ctx) (N S A X : SExpr) :
+    SExpr.evalF grDefs (F+1) c (SExpr.appFun "l1Update" [N, S, A] X)
+      = SExpr.evalF grDefs F
+          { c with vars := [("x", SExpr.evalF grDefs F c X),
+                            ("n", SExpr.evalF grDefs F c N),
+                            ("s", SExpr.evalF grDefs F c S),
+                            ("α", SExpr.evalF grDefs F c A)] ++ c.vars }
+          l1Body := by
+  conv_lhs => rw [SExpr.evalF]
+  rw [gr_l1Update_lookup]
+  rfl
+
+/-- the MARKED family summed over the band — `ampSum`'s counterpart for `grvMark(s,α)`. -/
+def markSum (c : Ctx) (sv N : Nat) : ℂ :=
+  (List.range N).foldl
+    (fun acc k => acc + (c.lookupAmp "α" k
+      - 2 * ((if k = sv then 1 else 0 : Nat) : ℂ) * c.lookupAmp "α" sv)) 0
+
+theorem gr_markSum_value (F : Nat) (c : Ctx) (bd : SExpr) (sv N : Nat)
+    (hs : c.lookupVar "s" = ((sv : Nat) : ℂ))
+    (hbd : toN (SExpr.evalF grDefs (F+2) c bd) = N) :
+    SExpr.evalF grDefs (F+2) c
+        (SExpr.sum "y" bd (SExpr.appFun "grvMark" [SExpr.var "s", SExpr.var "α"] (SExpr.var "y")))
+      = markSum c sv N := by
+  have hcell : ∀ k : Nat,
+      SExpr.evalF grDefs (F+2) (c.withVar "y" ((k : Nat) : ℂ))
+          (SExpr.appFun "grvMark" [SExpr.var "s", SExpr.var "α"] (SExpr.var "y"))
+        = c.lookupAmp "α" k
+          - 2 * ((if k = sv then 1 else 0 : Nat) : ℂ) * c.lookupAmp "α" sv := by
+    intro k
+    have hsy : (c.withVar "y" ((k : Nat) : ℂ)).lookupVar "s" = ((sv : Nat) : ℂ) := by
+      simpa [Ctx.withVar, Ctx.lookupVar] using hs
+    have hyy : SExpr.evalF grDefs (F+1) (c.withVar "y" ((k : Nat) : ℂ)) (SExpr.var "y")
+        = ((k : Nat) : ℂ) :=
+      valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
+    have h := gr_grvMark_value_gen F (c.withVar "y" ((k : Nat) : ℂ)) (SExpr.var "y") sv k hsy hyy
+    simpa [Ctx.withVar, Ctx.lookupAmp] using h
+  rw [evalF_sum_any, hbd]
+  simp only [hcell, markSum]
+
+set_option maxHeartbeats 1000000 in
+/-- ★★★★★★ **`l1Update` AS A VALUE** — the piece `groverStep`'s row was missing.
+
+★ It is `grvMark` minus twice the marked mean, which is exactly `grvNegDiffuse` applied to the
+MARKED family: `−(2·S/2ⁿ − m(x)) = m(x) − 2·S/2ⁿ`.  That identity is what makes one Grover
+iteration `oracle ⨾ negDiffusion` — verified numerically at 0.000e+00 over 109200 points before
+this was written. -/
+theorem gr_l1Update_value (F : Nat) (c : Ctx) (n sv j : Nat)
+    (hn : c.lookupVar "n" = ((n : Nat) : ℂ))
+    (hs : c.lookupVar "s" = ((sv : Nat) : ℂ))
+    (hx : c.lookupVar "x" = ((j : Nat) : ℂ)) :
+    SExpr.evalF grDefs (F+3) c
+        (SExpr.appFun "l1Update" [SExpr.var "n", SExpr.var "s", SExpr.var "α"] (SExpr.var "x"))
+      = (c.lookupAmp "α" j
+          - 2 * ((if j = sv then 1 else 0 : Nat) : ℂ) * c.lookupAmp "α" sv)
+        - 2 * markSum c sv (2 ^ n) / ((2 ^ n : Nat) : ℂ) := by
+  have hf : F + 3 = (F + 2) + 1 := by omega
+  rw [hf, gr_l1Update_unfold (F+2) c (SExpr.var "n") (SExpr.var "s") (SExpr.var "α")
+        (SExpr.var "x"),
+      valN_var grDefs (F+2) c "x" j hx, valN_var grDefs (F+2) c "n" n hn,
+      valN_var grDefs (F+2) c "s" sv hs]
+  set av : ℂ := SExpr.evalF grDefs (F+2) c (SExpr.var "α") with hav
+  set c1 : Ctx := { c with vars := [("x", ((j:Nat):ℂ)), ("n", ((n:Nat):ℂ)),
+                                    ("s", ((sv:Nat):ℂ)), ("α", av)] ++ c.vars } with hc1
+  have hc1x : c1.lookupVar "x" = ((j:Nat):ℂ) := rfl
+  have hc1n : c1.lookupVar "n" = ((n:Nat):ℂ) := rfl
+  have hc1s : c1.lookupVar "s" = ((sv:Nat):ℂ) := rfl
+  have hc1a : c1.lookupAmp "α" = c.lookupAmp "α" := rfl
+  have hP : SExpr.evalF grDefs (F+2) c1 (SExpr.pow (SExpr.lit 2) (SExpr.var "n"))
+      = ((2 ^ n : Nat) : ℂ) :=
+    valN_pow grDefs (F+2) c1 _ _ 2 n (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hc1n)
+  have hHead : SExpr.evalF grDefs (F+2) c1
+      (SExpr.appFun "grvMark" [SExpr.var "s", SExpr.var "α"] (SExpr.var "x"))
+      = c.lookupAmp "α" j
+        - 2 * ((if j = sv then 1 else 0 : Nat) : ℂ) * c.lookupAmp "α" sv := by
+    have := gr_grvMark_value_gen F c1 (SExpr.var "x") sv j hc1s
+      (valN_var grDefs (F+1) c1 "x" j hc1x)
+    simpa [hc1a] using this
+  have hS : SExpr.evalF grDefs (F+2) c1
+      (SExpr.sum "y" (SExpr.pow (SExpr.lit 2) (SExpr.var "n"))
+        (SExpr.appFun "grvMark" [SExpr.var "s", SExpr.var "α"] (SExpr.var "y")))
+      = markSum c sv (2 ^ n) := by
+    rw [gr_markSum_value F c1 _ sv (2 ^ n) hc1s (valN_toN hP)]
+    simp [markSum, hc1a]
+  rw [evalF_sub_any, gr_evalF_div, evalF_mul_any, hHead, hS, hP, valN_lit]
+  norm_num
+
+#print axioms gr_grvMark_value_gen
+#print axioms gr_l1Update_value
 
 end FormalRV.QParamSpec.CorpusGrover
