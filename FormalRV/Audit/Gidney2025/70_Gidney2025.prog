@@ -1012,9 +1012,19 @@ gadget gUnloop3[q: top,
                cb + (W3a-2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5
                                     + 2*(2^w3 - w3 - 1)))) @ id()
 
-  mxDescending(ell+1, resBase+1, 3,
-               cb + (W3a-2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5
-                                    + 2*(2^w3 - w3 - 1))) + ell + 1) @ id()
+  # ★ THE `mxDescending` OF THE RESULT REGISTER IS INLINED -- same reason, same shape as the
+  # `mzDescending` in `tailAfterPrimes`: the vent loop below reads THIS band, and clause (1b)
+  # credits a read only against a `measure` in the SAME unit, spelled identically.  ⚠ Only the
+  # `mxDescending` is inlined; the `mzDescending` above it stays a call BECAUSE ITS BAND IS NEVER
+  # READ, and a second literal `measure` region in this unit would have to be `+1`-consecutive
+  # with this one across the callee-owned gap, which clause (1c) cannot see.
+  for 0 ≤ b < ell+1:
+    H(resBase + 1 + 3*b)
+    measure (resBase + 1 + 3*b) ↦ c[cb + (W3a-2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5
+                                                        + 2*(2^w3 - w3 - 1))) + ell + 1 + b]
+    when c[cb + (W3a-2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5
+                                + 2*(2^w3 - w3 - 1))) + ell + 1 + b]:
+      X(resBase + 1 + 3*b)
 
   cxCascade(2*w3, 3, dlogBase+1, 1, addrBase) @ id()
   powerProduct(w3, addrBase, ppBase) @ id()
@@ -1467,7 +1477,17 @@ gadget tailAfterPrimes[q: top,
                        c: cb + W1*(2^w1 - w1 + 2*D - 2) + D
                              + W1*(2^(w1 // 2) + 2^(w1 - w1 // 2) - w1 - 2)](cb):
   gLoop1(W1, w1, m, D, expBase, dlogBase, addrBase, ppBase, P*primeStride, cb) @ id()
-  mzDescending(D, dlogBase+1, 3, cb + W1*(2^w1 - w1 + 2*D - 2)) @ id()
+  # ★ THE `mzDescending` OF THE DLOG REGISTER IS INLINED, for the reason spelled out at
+  # `gLoop4Step`: clause (1b) has no `.call` arm, so the vent loop below could not read a band a
+  # SIBLING CALL opened -- the comment above claiming (1b) "credits" it was describing §7b, which
+  # is clause (1d) and about BASES, not about reads.  Inlined with the binder named `b` so the
+  # `measure` slot and the `when` slot are the SAME EXPRESSION, which is what `wr.contains` needs.
+  # ⚠ NOT A CIRCUIT CHANGE: `@ id()` inlines, and this is `mzDescending`'s body verbatim at
+  # `W = D`, `base = dlogBase+1`, `stride = 3`.
+  for 0 ≤ b < D:
+    measure (dlogBase + 1 + 3*b) ↦ c[cb + W1*(2^w1 - w1 + 2*D - 2) + b]
+    when c[cb + W1*(2^w1 - w1 + 2*D - 2) + b]:
+      X(dlogBase + 1 + 3*b)
   for 0 ≤ j < W1:
     cxCascade(w1, 1, expBase+j*w1, 1, addrBase) @ id()
     powerProduct(w1 // 2, addrBase, ppBase) @ id()
