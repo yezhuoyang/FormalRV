@@ -295,4 +295,70 @@ theorem cleanAt_proj_false (dim A : Nat) : CleanAt dim A (BaseUCom.proj A dim fa
 #print axioms cnot_conj_projA
 #print axioms cEqOn_meas_through_ancilla
 
+
+/-! ## §3 ★★★★★ **DISCHARGING `hFU` FOR THE CORRECTION THE COMPILER ACTUALLY EMITS**
+
+§2 keeps the correction abstract behind `hFU`.  That is the right modularity, but a theorem whose
+hypothesis is never discharged proves nothing about the artifact.  The compiler's correction is the
+record write `X R`, on a wire disjoint from both the data qubit and the ancilla — and for THAT the
+hypothesis is a pure commutation fact. -/
+
+/-- `uc_eval (BaseUCom.X R)` is the padded `σx`.  ⚠ `BaseUCom.X` is `UCom.app1 U_X` with
+`U_X = R π 0 π`, so this needs `rotation_X`; it is NOT `rfl`. -/
+theorem uc_eval_X_pad (dim R : Nat) :
+    uc_eval (BaseUCom.X R : BaseUCom dim) = pad_u dim R σx := by
+  show ueval_r dim R BaseUCom.U_X = _
+  simp only [BaseUCom.U_X, ueval_r, rotation_X]
+
+/-- ★★★ **A GATE ON A THIRD WIRE COMMUTES WITH THE COPY GATE.**  Both summands of the copy gate
+live on `Q` and `A`, so `R ∉ {Q, A}` moves `σx` past each. -/
+theorem padX_comm_cnot (dim Q A R : Nat) (hQ : Q < dim) (hA : A < dim) (hR : R < dim)
+    (hRQ : R ≠ Q) (hRA : R ≠ A) :
+    pad_u dim R σx * ueval_cnot dim Q A = ueval_cnot dim Q A * pad_u dim R σx := by
+  unfold ueval_cnot pad_ctrl
+  rw [Matrix.mul_add, Matrix.add_mul,
+      pad_u_disjoint_comm dim R Q σx proj0 hR hQ hRQ,
+      ← Matrix.mul_assoc, pad_u_disjoint_comm dim R Q σx proj1 hR hQ hRQ,
+      Matrix.mul_assoc, pad_u_disjoint_comm dim R A σx σx hR hA hRA, ← Matrix.mul_assoc]
+
+/-- ★★★★ **`hFU` FOR THE RECORD WRITE.**  Conjugation by a disjoint-wire `X` and conjugation by
+the copy gate commute as OPERATIONS — which is precisely what §2 asks of its correction. -/
+theorem hFU_embedX (dim Q A R : Nat) (hQ : Q < dim) (hA : A < dim) (hR : R < dim)
+    (hRQ : R ≠ Q) (hRA : R ≠ A) (σ : DensityMat dim) :
+    c_eval (Com.embedU (BaseUCom.X R) : BaseCom dim)
+        (ueval_cnot dim Q A * σ * ueval_cnot dim Q A)
+      = ueval_cnot dim Q A
+          * c_eval (Com.embedU (BaseUCom.X R) : BaseCom dim) σ * ueval_cnot dim Q A := by
+  have hcomm := padX_comm_cnot dim Q A R hQ hA hR hRQ hRA
+  have hXh : (pad_u dim R σx)ᴴ = pad_u dim R σx := by
+    rw [pad_u_conjTranspose]
+    congr 1
+    ext i j; fin_cases i <;> fin_cases j <;> simp [σx, Matrix.conjTranspose_apply]
+  simp only [c_eval, uc_eval_X_pad, hXh]
+  calc pad_u dim R σx * (ueval_cnot dim Q A * σ * ueval_cnot dim Q A) * pad_u dim R σx
+      = ((pad_u dim R σx * ueval_cnot dim Q A) * σ) * (ueval_cnot dim Q A * pad_u dim R σx) := by
+        simp only [Matrix.mul_assoc]
+    _ = ((ueval_cnot dim Q A * pad_u dim R σx) * σ) * (ueval_cnot dim Q A * pad_u dim R σx) := by
+        rw [hcomm]
+    _ = ((ueval_cnot dim Q A * pad_u dim R σx) * σ) * (pad_u dim R σx * ueval_cnot dim Q A) := by
+        congr 1
+        exact hcomm.symm
+    _ = ueval_cnot dim Q A * (pad_u dim R σx * σ * pad_u dim R σx) * ueval_cnot dim Q A := by
+        simp only [Matrix.mul_assoc]
+
+/-- ★★★★★★ **THE COMPILER'S MEASUREMENT ARM, WITH NOTHING LEFT ASSUMED.**
+
+§2 at the concrete correction.  Every hypothesis is a wire-distinctness side condition of the kind
+the parser's own `checkFile` enforces — there is no residual `hFU` for a caller to discharge. -/
+theorem cEqOn_meas_through_ancilla_X (dim Q A R : Nat) (hQ : Q < dim) (hA : A < dim) (hR : R < dim)
+    (hQA : Q ≠ A) (hRQ : R ≠ Q) (hRA : R ≠ A) :
+    CEqOn (CleanAt dim A)
+      (Com.useq (Com.embedU (BaseUCom.CNOT Q A))
+        (Com.useq (Com.meas A (Com.embedU (BaseUCom.X R)) Com.cskip)
+                  (Com.embedU (BaseUCom.CNOT Q A))))
+      (Com.meas Q (Com.embedU (BaseUCom.X R)) Com.cskip) :=
+  cEqOn_meas_through_ancilla dim Q A hQ hA hQA _ (hFU_embedX dim Q A R hQ hA hR hRQ hRA)
+
+#print axioms cEqOn_meas_through_ancilla_X
+
 end FormalRV.PPM.Proofs.MeasBridge
