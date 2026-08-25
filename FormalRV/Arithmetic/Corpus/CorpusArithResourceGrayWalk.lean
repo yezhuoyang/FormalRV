@@ -250,7 +250,145 @@ theorem ulGrayWalk_cost (TVa : Nat → Nat)
 #print axioms ulGrayWalk_cost
 
 
-/-! ## §5 ⚠ WHAT THIS FILE DOES **NOT** YET PROVE — NAMED AS STATEMENTS, NOT AS PROSE
+
+/-! ## §5 ★★★★★★ THE COLUMN — `ulGrayWalk`'s `resource` line, DISCHARGED
+
+★ Five keys, all constrained: `rot`/`meas` are `0` and there is no `ops`/`qubits` line at all, so
+unlike most rows in this campaign NOTHING here dispatches to `True`. -/
+
+open FormalRV.QParamSpec.CorpusArithResourceUnaryLookupIter (list_range_map_sum)
+open FormalRV.QParamSpec.CorpusArithResourceCuccaro (popc_value_gen)
+
+qparmspec_def rGW from "FormalRV/Arithmetic/UnaryLookup/unarylookup.prog" for "ulGrayWalk"
+
+/-- `2^d − 1`, as the `.prog` writes it. -/
+abbrev gw1 : SExpr := SExpr.sub (SExpr.pow (SExpr.lit 2) (SExpr.var "d")) (SExpr.lit 1)
+
+/-- the leaf-sum summand — `popc(W, T[tOff + vPrefix + k·2^i])`. -/
+abbrev gwLeafE : SExpr :=
+  SExpr.app "popc" [SExpr.var "W",
+    SExpr.idx "T" (SExpr.add (SExpr.add (SExpr.var "tOff") (SExpr.var "vPrefix"))
+      (SExpr.mul (SExpr.var "k") (SExpr.pow (SExpr.lit 2) (SExpr.var "i"))))]
+
+theorem ulGrayWalk_resource_is_the_parse :
+    rGW.resource
+      = [(ResKey.toffoli, SExpr.mul (SExpr.lit 2) gw1),
+         (ResKey.t, SExpr.mul (SExpr.lit 14) gw1),
+         (ResKey.clifford,
+           SExpr.add (SExpr.mul (SExpr.lit 3) gw1)
+             (SExpr.sum "k" (SExpr.pow (SExpr.lit 2) (SExpr.var "d")) gwLeafE)),
+         (ResKey.rot, SExpr.lit 0), (ResKey.meas, SExpr.lit 0)] := rfl
+
+theorem ulGrayWalk_resource_is_not_empty : rGW.resource ≠ [] := by
+  rw [ulGrayWalk_resource_is_the_parse]; simp
+
+/-- ⚠ `2^d − 1` is ℕ MONUS on the cost side and TRUE subtraction on the spec side; they agree
+    because `1 ≤ 2^d`, which is `Nat.one_le_two_pow` and not an assumption of the row. -/
+theorem v_gw1 (F : Nat) (c : Ctx) (D mlt : Nat) (hd : c.lookupVar "d" = ((D : ℕ) : ℂ)) :
+    SExpr.evalF ulD F c (SExpr.mul (SExpr.lit mlt) gw1) = (((mlt * (2^D - 1) : Nat)) : ℂ) :=
+  valN_mul ulD F c _ _ mlt (2^D - 1) (valN_lit _ _ _ _)
+    (valN_sub ulD F c _ _ (2^D) 1
+      (valN_pow ulD F c _ _ 2 D (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hd))
+      (valN_lit _ _ _ _) Nat.one_le_two_pow)
+
+/-- ★ the leaf Σ as a value.  ⚠ The index is `tOff + vPrefix + k·2^i` — THREE variables and the
+    binder — so this is where the row's `i` and `vPrefix` actually enter the number. -/
+theorem v_gwSum (F : Nat) (c : Ctx) (D WDv TOv Vv Iv : Nat) (TVa : Nat → Nat)
+    (hd : c.lookupVar "d" = ((D : ℕ) : ℂ)) (hw : c.lookupVar "W" = ((WDv : ℕ) : ℂ))
+    (hto : c.lookupVar "tOff" = ((TOv : ℕ) : ℂ)) (hv : c.lookupVar "vPrefix" = ((Vv : ℕ) : ℂ))
+    (hi : c.lookupVar "i" = ((Iv : ℕ) : ℂ))
+    (hTc : ∀ n, c.lookupArr "T" n = ((TVa n : ℕ) : ℂ)) :
+    SExpr.evalF ulD (F+2) c
+        (SExpr.sum "k" (SExpr.pow (SExpr.lit 2) (SExpr.var "d")) gwLeafE)
+      = (((∑ k ∈ Finset.range (2^D), popcN (TVa (TOv + Vv + k * 2^Iv)) WDv : Nat)) : ℂ) := by
+  have hbd : toN (SExpr.evalF ulD (F+2) c (SExpr.pow (SExpr.lit 2) (SExpr.var "d"))) = 2^D :=
+    valN_toN (valN_pow ulD (F+2) c _ _ 2 D (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hd))
+  have hpt : ∀ j, j < 2^D →
+      SExpr.evalF ulD (F+2) (c.withVar "k" ((j : ℕ) : ℂ)) gwLeafE
+        = (((popcN (TVa (TOv + Vv + j * 2^Iv)) WDv : Nat)) : ℂ) := by
+    intro j _
+    have hw' : (c.withVar "k" ((j : ℕ) : ℂ)).lookupVar "W" = ((WDv : ℕ) : ℂ) := by
+      simpa [Ctx.withVar, Ctx.lookupVar] using hw
+    have hto' : (c.withVar "k" ((j : ℕ) : ℂ)).lookupVar "tOff" = ((TOv : ℕ) : ℂ) := by
+      simpa [Ctx.withVar, Ctx.lookupVar] using hto
+    have hv' : (c.withVar "k" ((j : ℕ) : ℂ)).lookupVar "vPrefix" = ((Vv : ℕ) : ℂ) := by
+      simpa [Ctx.withVar, Ctx.lookupVar] using hv
+    have hi' : (c.withVar "k" ((j : ℕ) : ℂ)).lookupVar "i" = ((Iv : ℕ) : ℂ) := by
+      simpa [Ctx.withVar, Ctx.lookupVar] using hi
+    have hk' : (c.withVar "k" ((j : ℕ) : ℂ)).lookupVar "k" = ((j : ℕ) : ℂ) := by
+      simp [Ctx.withVar, Ctx.lookupVar]
+    have hidx : SExpr.evalF ulD (F+1) (c.withVar "k" ((j : ℕ) : ℂ))
+        (SExpr.idx "T" (SExpr.add (SExpr.add (SExpr.var "tOff") (SExpr.var "vPrefix"))
+          (SExpr.mul (SExpr.var "k") (SExpr.pow (SExpr.lit 2) (SExpr.var "i")))))
+        = (((TVa (TOv + Vv + j * 2^Iv) : Nat)) : ℂ) := by
+      rw [evalF_idx_any,
+        valN_toN (valN_add ulD (F+1) _ _ _ (TOv + Vv) (j * 2^Iv)
+          (valN_add ulD (F+1) _ _ _ TOv Vv (valN_var _ _ _ _ _ hto') (valN_var _ _ _ _ _ hv'))
+          (valN_mul ulD (F+1) _ _ _ j (2^Iv) (valN_var _ _ _ _ _ hk')
+            (valN_pow ulD (F+1) _ _ _ 2 Iv (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hi'))))]
+      simpa [Ctx.withVar] using hTc (TOv + Vv + j * 2^Iv)
+    exact popc_value_gen ulD ul_popc_lookup ul_bit_lookup F _ _ _ WDv _
+      (valN_var _ _ _ _ _ hw') hidx
+  rw [evalF_sum_nat ulD (F+2) c "k" _ _ (2^D)
+        (fun j => popcN (TVa (TOv + Vv + j * 2^Iv)) WDv) hbd hpt, list_range_map_sum]
+
+/-- ★★★★★★ **THE COLUMN.** -/
+theorem ulGrayWalk_specCostOK (F : Nat) (c : Ctx) (D WDv TOv Vv Iv : Nat) (TVa : Nat → Nat)
+    (hd : c.lookupVar "d" = ((D : ℕ) : ℂ)) (hw : c.lookupVar "W" = ((WDv : ℕ) : ℂ))
+    (hto : c.lookupVar "tOff" = ((TOv : ℕ) : ℂ)) (hv : c.lookupVar "vPrefix" = ((Vv : ℕ) : ℂ))
+    (hi : c.lookupVar "i" = ((Iv : ℕ) : ℂ))
+    (hTc : ∀ n, c.lookupArr "T" n = ((TVa n : ℕ) : ℂ)) :
+    specCostOK rGW ulD (F+2) c
+      { t := 14 * (2^D - 1), toff := 2 * (2^D - 1),
+        cliff := 3 * (2^D - 1)
+                   + (∑ k ∈ Finset.range (2^D), popcN (TVa (TOv + Vv + k * 2^Iv)) WDv),
+        rot := 0, meas := 0 } := by
+  intro key val hmem
+  rw [ulGrayWalk_resource_is_the_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
+  · exact toI_of_natCast_eq (m := 2 * (2^D - 1)) (v_gw1 (F+2) c D 2 hd)
+  · exact toI_of_natCast_eq (m := 14 * (2^D - 1)) (v_gw1 (F+2) c D 14 hd)
+  · exact toI_of_natCast_eq
+      (m := 3 * (2^D - 1)
+              + (∑ k ∈ Finset.range (2^D), popcN (TVa (TOv + Vv + k * 2^Iv)) WDv))
+      (valN_add ulD (F+2) c _ _ (3 * (2^D - 1)) _ (v_gw1 (F+2) c D 3 hd)
+        (v_gwSum F c D WDv TOv Vv Iv TVa hd hw hto hv hi hTc))
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+
+/-- ⚠⚠ THE NEGATIVE CONTROL, at an ARBITRARY `Cost`. -/
+theorem ulGrayWalk_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (D WDv TOv Vv Iv : Nat)
+    (TVa : Nat → Nat)
+    (hd : c.lookupVar "d" = ((D : ℕ) : ℂ)) (hw : c.lookupVar "W" = ((WDv : ℕ) : ℂ))
+    (hto : c.lookupVar "tOff" = ((TOv : ℕ) : ℂ)) (hv : c.lookupVar "vPrefix" = ((Vv : ℕ) : ℂ))
+    (hi : c.lookupVar "i" = ((Iv : ℕ) : ℂ))
+    (hTc : ∀ n, c.lookupArr "T" n = ((TVa n : ℕ) : ℂ))
+    (k : Cost)
+    (hk : k.cliff ≠ 3 * (2^D - 1)
+            + (∑ kk ∈ Finset.range (2^D), popcN (TVa (TOv + Vv + kk * 2^Iv)) WDv)) :
+    ¬ specCostOK rGW ulD (F+2) c k := by
+  intro h
+  have hc := ulGrayWalk_specCostOK F c D WDv TOv Vv Iv TVa hd hw hto hv hi hTc
+  have hmem : (ResKey.clifford,
+      SExpr.add (SExpr.mul (SExpr.lit 3) gw1)
+        (SExpr.sum "k" (SExpr.pow (SExpr.lit 2) (SExpr.var "d")) gwLeafE)) ∈ rGW.resource := by
+    rw [ulGrayWalk_resource_is_the_parse]; simp
+  have h1 := h _ _ hmem
+  have h2 := hc _ _ hmem
+  exact hk (by exact_mod_cast h1.trans h2.symm)
+
+/-- ⚠ INHABITED at the MEASURED point `(d,W,tOff,vPrefix,i) = (2,4,0,0,0)` over `[5,3,9,14]`:
+    `3·3 + (2+2+2+3) = 18`, which is what `Circ.cost?` printed. -/
+theorem the_measured_grayWalk :
+    3 * (2^2 - 1) + (∑ k ∈ Finset.range (2^2),
+      popcN ([5,3,9,14].getD (0 + 0 + k * 2^0) 0) 4) = 18 := by decide
+
+#print axioms ulGrayWalk_specCostOK
+#print axioms ulGrayWalk_refutes_a_wrong_clifford
+
+
+/-! ## §6 ⚠ WHAT THIS FILE DOES **NOT** YET PROVE — NAMED AS STATEMENTS, NOT AS PROSE
 
 ★ §2 is the piece that was genuinely missing and it is DONE: `gw_hS` discharges
 `CostSelfRec.cost_selfrec_binary_leafsum_fueled`'s `hS` for a Gray walk, which is the only
