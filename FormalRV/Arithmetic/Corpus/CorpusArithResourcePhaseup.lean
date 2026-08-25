@@ -44,6 +44,7 @@
 -/
 import FormalRV.QParamSpec.CostSelfRec
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceCuccaro
+import FormalRV.Arithmetic.Corpus.CorpusArithResourceGrayWalk
 
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
@@ -68,8 +69,8 @@ theorem phG_is_the_file : phG.length = 37 := rfl
 ★ `σ = Nat × Nat` is `(i, parent)`: the two formals that move with the recursion and do NOT move
 the cost.  The DEPTH and the FUEL are both indices, which is the whole point of §2b. -/
 
-abbrev walkC (env : VarEnv) (d f : Nat) (x : Nat × Nat) : Circ :=
-  elabAt phG [] f env
+abbrev walkC (aenv : ArrEnv) (env : VarEnv) (d f : Nat) (x : Nat × Nat) : Circ :=
+  elabAt phG aenv f env
     (Circ.call "phPhaseWalkSkeleton"
       [GExpr.lit d, GExpr.lit x.1, GExpr.lit x.2] MapExpr.idM)
 
@@ -109,9 +110,9 @@ abbrev nREC (d i : Nat) : Circ :=
     the body's spelling and the family's spelling become the same term.
     ⚠ THIS IS WHY `hs` DECOMPOSES AT `g + 9` AND NOT `g + 8`: at `g` the elaborator is stuck and
     `d + 1 − 1` can no longer be normalised to `d`. -/
-theorem walk_args_norm (env : VarEnv) (g d i : Nat) :
-    elabAt phG [] (g+1) env (nREC d i)
-      = elabAt phG [] (g+1) env (Circ.call "phPhaseWalkSkeleton"
+theorem walk_args_norm (aenv : ArrEnv) (env : VarEnv) (g d i : Nat) :
+    elabAt phG aenv (g+1) env (nREC d i)
+      = elabAt phG aenv (g+1) env (Circ.call "phPhaseWalkSkeleton"
         [GExpr.lit d, GExpr.lit (i+1), GExpr.lit (2*i+2)] MapExpr.idM) := rfl
 
 /-! ## §3 THE TWO LANE OBLIGATIONS -/
@@ -119,49 +120,49 @@ theorem walk_args_norm (env : VarEnv) (g d i : Nat) :
 /-- §3.1 the LEAF — at `d = 0` the guard is false and the body is `skip`.
     ⚠ `walkThr 0 = 3`, not `2`: the `else` branch is reached through `elab_skip`, which needs its
     own `_ + 1`, and at a symbolic fuel `elabAt g env Circ.skip` is STUCK. -/
-theorem walk_h0 (env : VarEnv) : ∀ f x, walkThr 0 ≤ f →
-    (walkC env 0 f x).costN? 0 env [] = some ({} : Cost) := by
+theorem walk_h0 (aenv : ArrEnv) (env : VarEnv) : ∀ f x, walkThr 0 ≤ f →
+    (walkC aenv env 0 f x).costN? 0 env aenv = some ({} : Cost) := by
   intro f x hf
   obtain ⟨g, rfl⟩ : ∃ g, f = g + 3 := ⟨f - 3, by simp only [walkThr] at hf; omega⟩
-  show Circ.cost? env [] (elabAt phG [] (g+1) env Circ.skip) = _
+  show Circ.cost? env aenv (elabAt phG aenv (g+1) env Circ.skip) = _
   rfl
 
 /-- §3.2 ★★★★★★ ONE UNFOLDING — the node, its five primitives, and its two children.
     ⚠ The five primitive prices are `have`s, never inline `(rfl : _)` arguments to `cost_seq`: an
     inline ascription inside `refine` lets `refine` solve the implicit from the GOAL, and a
     defeq-but-unreduced term then reaches the arithmetic. -/
-theorem walk_hs (env : VarEnv) : ∀ d f x (a b : Cost), walkThr (d+1) ≤ f →
-    (walkC env d (f - 6) (walkKid d x)).costN? 0 env [] = some a →
-    (walkC env d (f - 8) (walkKid d x)).costN? 0 env [] = some b →
-    (walkC env (d+1) f x).costN? 0 env [] = some (walkP + (a + b)) := by
+theorem walk_hs (aenv : ArrEnv) (env : VarEnv) : ∀ d f x (a b : Cost), walkThr (d+1) ≤ f →
+    (walkC aenv env d (f - 6) (walkKid d x)).costN? 0 env aenv = some a →
+    (walkC aenv env d (f - 8) (walkKid d x)).costN? 0 env aenv = some b →
+    (walkC aenv env (d+1) f x).costN? 0 env aenv = some (walkP + (a + b)) := by
   intro d f x a b hf ha hb
   obtain ⟨i, pa⟩ := x
   obtain ⟨g, rfl⟩ : ∃ g, f = g + 9 := ⟨f - 9, by simp only [walkThr] at hf; omega⟩
-  have hA : Circ.cost? env [] (elabAt phG [] (g+3) env (nREC d i)) = some a := by
-    rw [walk_args_norm env (g+2) d i]
+  have hA : Circ.cost? env aenv (elabAt phG aenv (g+3) env (nREC d i)) = some a := by
+    rw [walk_args_norm aenv env (g+2) d i]
     have h6 : g + 9 - 6 = g + 3 := by omega
     rw [h6] at ha; exact ha
-  have hB : Circ.cost? env [] (elabAt phG [] (g+1) env (nREC d i)) = some b := by
-    rw [walk_args_norm env g d i]
+  have hB : Circ.cost? env aenv (elabAt phG aenv (g+1) env (nREC d i)) = some b := by
+    rw [walk_args_norm aenv env g d i]
     have h8 : g + 9 - 8 = g + 1 := by omega
     rw [h8] at hb; exact hb
-  have hx1 : Circ.cost? env [] (elabAt phG [] (g+6) env (nX i))
+  have hx1 : Circ.cost? env aenv (elabAt phG aenv (g+6) env (nX i))
       = some ({ cliff := 1 } : Cost) := rfl
-  have hc1 : Circ.cost? env [] (elabAt phG [] (g+5) env (nCCX i pa))
+  have hc1 : Circ.cost? env aenv (elabAt phG aenv (g+5) env (nCCX i pa))
       = some ({ t := 7, toff := 1 } : Cost) := rfl
-  have hx2 : Circ.cost? env [] (elabAt phG [] (g+4) env (nX i))
+  have hx2 : Circ.cost? env aenv (elabAt phG aenv (g+4) env (nX i))
       = some ({ cliff := 1 } : Cost) := rfl
-  have hcx : Circ.cost? env [] (elabAt phG [] (g+2) env (nCX i pa))
+  have hcx : Circ.cost? env aenv (elabAt phG aenv (g+2) env (nCX i pa))
       = some ({ cliff := 1 } : Cost) := rfl
-  have hc2 : Circ.cost? env [] (elabAt phG [] (g+1) env (nCCX i pa))
+  have hc2 : Circ.cost? env aenv (elabAt phG aenv (g+1) env (nCCX i pa))
       = some ({ t := 7, toff := 1 } : Cost) := rfl
-  show (Circ.seq (elabAt phG [] (g+6) env (nX i))
-        (Circ.seq (elabAt phG [] (g+5) env (nCCX i pa))
-          (Circ.seq (elabAt phG [] (g+4) env (nX i))
-            (Circ.seq (elabAt phG [] (g+3) env (nREC d i))
-              (Circ.seq (elabAt phG [] (g+2) env (nCX i pa))
-                (Circ.seq (elabAt phG [] (g+1) env (nREC d i))
-                  (elabAt phG [] (g+1) env (nCCX i pa)))))))).costN? 0 env [] = _
+  show (Circ.seq (elabAt phG aenv (g+6) env (nX i))
+        (Circ.seq (elabAt phG aenv (g+5) env (nCCX i pa))
+          (Circ.seq (elabAt phG aenv (g+4) env (nX i))
+            (Circ.seq (elabAt phG aenv (g+3) env (nREC d i))
+              (Circ.seq (elabAt phG aenv (g+2) env (nCX i pa))
+                (Circ.seq (elabAt phG aenv (g+1) env (nREC d i))
+                  (elabAt phG aenv (g+1) env (nCCX i pa)))))))).costN? 0 env aenv = _
   refine Eq.trans (cost_seq hx1 (cost_seq hc1 (cost_seq hx2
     (cost_seq hA (cost_seq hcx (cost_seq hB hc2)))))) ?_
   simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq, walkP]
@@ -175,14 +176,14 @@ theorem scale_walkP (n : Nat) :
 
 /-! ## §4 ★★★★★★ THE CLOSED FORM — the first row in this tree priced through `CostSelfRec` -/
 
-theorem phPhaseWalkSkeleton_cost (env : VarEnv) (d f i pa : Nat) (hf : 8 * d + 3 ≤ f) :
-    Circ.cost? env [] (elabAt phG [] f env
+theorem phPhaseWalkSkeleton_cost (aenv : ArrEnv) (env : VarEnv) (d f i pa : Nat) (hf : 8 * d + 3 ≤ f) :
+    Circ.cost? env aenv (elabAt phG aenv f env
         (Circ.call "phPhaseWalkSkeleton"
           [GExpr.lit d, GExpr.lit i, GExpr.lit pa] MapExpr.idM))
       = some { t := 14*(2^d - 1), toff := 2*(2^d - 1), cliff := 3*(2^d - 1),
                rot := 0, meas := 0 } := by
-  refine Eq.trans (cost_selfrec_binary_skip_fueled (walkC env) walkP walkKid walkKid 6 8 walkThr
-    (walk_h0 env) (walk_hs env)
+  refine Eq.trans (cost_selfrec_binary_skip_fueled (walkC aenv env) walkP walkKid walkKid 6 8 walkThr
+    (walk_h0 aenv env) (walk_hs aenv env)
     (fun _ _ h => by simp only [walkThr] at h ⊢; omega) d f (i, pa) hf) ?_
   rw [scale_walkP]
 
@@ -198,7 +199,7 @@ theorem the_measured_walk :
 example : Circ.cost? [] [] (elabAt phG [] 27 []
     (Circ.call "phPhaseWalkSkeleton" [GExpr.lit 3, GExpr.lit 0, GExpr.lit 0] MapExpr.idM))
       = some { t := 98, toff := 14, cliff := 21, rot := 0, meas := 0 } := by
-  refine Eq.trans (phPhaseWalkSkeleton_cost [] 3 27 0 0 (by omega)) ?_
+  refine Eq.trans (phPhaseWalkSkeleton_cost [] [] 3 27 0 0 (by omega)) ?_
   norm_num
 
 /-! ## §5 THE COLUMN -/
@@ -291,18 +292,18 @@ theorem phPhaseupFullSkeleton_resource_is_the_parse :
 theorem phPhaseupFullSkeleton_resource_is_not_empty : rPF.resource ≠ [] := by
   rw [phPhaseupFullSkeleton_resource_is_the_parse]; simp
 
-theorem phPhaseupFullSkeleton_cost (env : VarEnv) (W f : Nat) (hf : 8*W + 4 ≤ f) :
-    Circ.cost? env [] (elabAt phG [] f env
+theorem phPhaseupFullSkeleton_cost (aenv : ArrEnv) (env : VarEnv) (W f : Nat) (hf : 8*W + 4 ≤ f) :
+    Circ.cost? env aenv (elabAt phG aenv f env
         (Circ.call "phPhaseupFullSkeleton" [GExpr.lit W] MapExpr.idM))
       = some { t := 14*(2^W - 1), toff := 2*(2^W - 1), cliff := 3*(2^W - 1),
                rot := 0, meas := 0 } := by
   obtain ⟨g, rfl⟩ : ∃ g, f = g + 1 := ⟨f - 1, by omega⟩
-  rw [FormalRV.QParam.elab_call_idM (genv := phG) (aenv := ([] : ArrEnv)) (f := g) (env := env)
+  rw [FormalRV.QParam.elab_call_idM (genv := phG) (aenv := aenv) (f := g) (env := env)
         (n := "phPhaseupFullSkeleton") rfl [GExpr.lit W] rfl]
   rw [show (Circ.substE _ _ : Circ)
       = Circ.call "phPhaseWalkSkeleton"
           [GExpr.lit W, GExpr.lit 0, GExpr.lit 0] MapExpr.idM from rfl]
-  exact phPhaseWalkSkeleton_cost env W g 0 0 (by omega)
+  exact phPhaseWalkSkeleton_cost aenv env W g 0 0 (by omega)
 
 theorem v_pww (F : Nat) (c : Ctx) (W m : Nat) (hw : c.lookupVar "w" = ((W : ℕ) : ℂ)) :
     SExpr.evalF phD F c (SExpr.mul (SExpr.lit m) pw1w) = (((m * (2^W - 1) : Nat)) : ℂ) :=
@@ -369,5 +370,373 @@ discovered late: `bqTree`'s and `ulGrayWalk`'s `clifford` leaves are NOT constan
 a different table row (`popc(nWord, T[tOff + v + k])`) — so those two keys want the Σ-leaf form
 `T d = (2^d − 1)·p + Σ_{k < 2^d} l k`. Their `toffoli`/`t` keys are constant-leaf and reachable
 today. -/
+
+
+/-! ## §6 ★★★★★★ `phOneHotRead` — THE GRAY WALK, CITED ACROSS A `use` EDGE
+
+★ `phaseup.prog:33` is `ulGrayWalk(w1, w2, 0, 0, 2^w1, base, 1, tOff)` and nothing else.  The row
+is therefore `CorpusArithResourceGrayWalk`'s §4 at `d = w1`, `i = w2`, `parent = vPrefix = 0` —
+but the walk's lemma was proved over `ulG` and this file elaborates at `phG`.
+
+⚠⚠⚠ THAT TRANSPORT IS **NOT** `rfl`, AND THE RECORDED RULE SAYING IT IS, IS WRONG.  `elabAt`
+matches FUEL first, so at a symbolic fuel both sides are stuck before `GadgetEnv.find` is ever
+consulted and the goal would need `phG ≡ ulG` — 37 gadgets against 10.  What IS `rfl` is the
+LOOKUP, and `gwHas` is exactly that hypothesis; the walk is now stated at an arbitrary `G` and
+this file INSTANTIATES it.  `phG_has_gw` below is the whole cost of the crossing.
+
+⚠ ONE MORE TRAP, AND IT IS `Circ.substE`'s: the body passes `2^w1`, and `substE` SUBSTITUTES
+WITHOUT EVALUATING, so the inner call arrives carrying `pow (lit 2) (lit w1)` — not `lit (2^w1)`,
+which is the shape `ulGrayWalk_cost` is stated at.  `oh_args_norm` is that one step. -/
+
+open FormalRV.QParamSpec.CorpusArithResourceGrayWalk (gwHas gwP gwS ulGrayWalk_cost)
+open FormalRV.QParamSpec.CorpusArithResourceUnaryLookupIter (list_range_map_sum)
+open FormalRV.QParamSpec.CorpusArithResourceCuccaro (popc_value_gen popcBody)
+open FormalRV.QParamSpec.Grover (popcN)
+
+qparmspec_def rOH from "FormalRV/Arithmetic/Phaseup/phaseup.prog" for "phOneHotRead"
+
+/-- ★★★★★★ **THE CROSSING, AND IT IS ONE `rfl`.**  `use` spliced `unarylookup.prog` in, so `phG`
+    and `ulG` return the SAME `GadgetDef` for this name — and that is all the walk's proof ever
+    asked of its environment. -/
+theorem phG_has_gw : gwHas phG := rfl
+
+/-- `popc` and `bit` reach `phD` through the same `use` chain — these two `rfl`s instantiate the
+    `DefEnv`-general value rail, and a `.prog` that lost the edge would break here, loudly. -/
+theorem ph_popc_lookup : phD.find? (fun p => p.1 == "popc")
+    = some ("popc", { params := ["n","x"], body := popcBody }) := rfl
+
+theorem ph_bit_lookup : phD.find? (fun p => p.1 == "bit")
+    = some ("bit", { params := ["e","k"],
+                     body := SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2) }) := rfl
+
+/-- §6.1 ⚠ `substE` LEAVES `2^w1` UNEVALUATED — one peel on each side normalises it. -/
+theorem oh_args_norm (aenv : ArrEnv) (env : VarEnv) (g w1 w2 base tOff : Nat) :
+    elabAt phG aenv (g+1) env
+        (Circ.call "ulGrayWalk"
+          [GExpr.lit w1, GExpr.lit w2, GExpr.lit 0, GExpr.lit 0,
+           GExpr.pow (GExpr.lit 2) (GExpr.lit w1), GExpr.lit base, GExpr.lit 1,
+           GExpr.lit tOff] MapExpr.idM)
+      = elabAt phG aenv (g+1) env
+        (Circ.call "ulGrayWalk"
+          [GExpr.lit w1, GExpr.lit w2, GExpr.lit 0, GExpr.lit 0,
+           GExpr.lit (2^w1), GExpr.lit base, GExpr.lit 1, GExpr.lit tOff] MapExpr.idM) := by
+  rw [FormalRV.QParam.elab_call_idM (genv := phG) (aenv := aenv) (f := g) (env := env)
+        (n := "ulGrayWalk") (phG_has_gw.trans rfl) _ rfl,
+      FormalRV.QParam.elab_call_idM (genv := phG) (aenv := aenv) (f := g) (env := env)
+        (n := "ulGrayWalk") (phG_has_gw.trans rfl) _ rfl]
+  rfl
+
+/-- §6.2 ★★★★★★ **THE PRICED PARSE** — the walk's closed form, at this row's site. -/
+theorem phOneHotRead_cost (aenv : ArrEnv) (env : VarEnv) (TVa : Nat → Nat)
+    (hTa : ∀ (a b : Nat) (e : VarEnv),
+      GExpr.eval e aenv (GExpr.idx "T" (GExpr.add (GExpr.lit a) (GExpr.lit b))) = TVa (a + b))
+    (w1 w2 base tOff f : Nat) (hf : 8 * w1 + 7 ≤ f) :
+    Circ.cost? env aenv (elabAt phG aenv f env
+        (Circ.call "phOneHotRead"
+          [GExpr.lit w1, GExpr.lit w2, GExpr.lit base, GExpr.lit tOff] MapExpr.idM))
+      = some (scale (2^w1 - 1) gwP + gwS (2^w1) tOff TVa w1 (w2, 0, 0)) := by
+  obtain ⟨g, rfl⟩ : ∃ g, f = g + 2 := ⟨f - 2, by omega⟩
+  rw [FormalRV.QParam.elab_call_idM (genv := phG) (aenv := aenv) (f := g+1) (env := env)
+        (n := "phOneHotRead") rfl
+        [GExpr.lit w1, GExpr.lit w2, GExpr.lit base, GExpr.lit tOff] rfl]
+  rw [show (Circ.substE _ _ : Circ)
+      = Circ.call "ulGrayWalk"
+          [GExpr.lit w1, GExpr.lit w2, GExpr.lit 0, GExpr.lit 0,
+           GExpr.pow (GExpr.lit 2) (GExpr.lit w1), GExpr.lit base, GExpr.lit 1,
+           GExpr.lit tOff] MapExpr.idM from rfl]
+  rw [oh_args_norm aenv env g w1 w2 base tOff]
+  exact ulGrayWalk_cost (2^w1) base 1 tOff phG aenv env phG_has_gw TVa hTa w1 (g+1) w2 0 0
+    (by omega)
+
+/-- §6.3 the site's leaf-sum, with the walk's `vPrefix = 0` discharged.  ⚠ `TO + 0 + k·2^i` is the
+    walk's spelling and `tOff + k·2^w2` is the block's; here `+ 0` really is definitional (`Nat.add`
+    recurses on its SECOND argument), unlike the `0 + k` that needed a `sum_congr` at `ulGrayRead`. -/
+theorem gwS_oh (TVa : Nat → Nat) (W1v W2v TOv : Nat) :
+    (gwS (2^W1v) TOv TVa W1v (W2v, 0, 0)).cliff
+      = ∑ k ∈ Finset.range (2^W1v), popcN (TVa (TOv + k * 2^W2v)) (2^W1v) := rfl
+
+abbrev oh1 : SExpr := SExpr.sub (SExpr.pow (SExpr.lit 2) (SExpr.var "w1")) (SExpr.lit 1)
+
+abbrev ohW : SExpr := SExpr.pow (SExpr.lit 2) (SExpr.var "w1")
+
+/-- the leaf summand — `popc(2^w1, T[tOff + k·2^w2])`.  ⚠ the WIDTH is an expression here, not a
+    variable: this row's word is `2^w1` wide because the band is ONE-HOT. -/
+abbrev ohLeafE : SExpr :=
+  SExpr.app "popc" [ohW,
+    SExpr.idx "T" (SExpr.add (SExpr.var "tOff")
+      (SExpr.mul (SExpr.var "k") (SExpr.pow (SExpr.lit 2) (SExpr.var "w2"))))]
+
+abbrev ohSum : SExpr := SExpr.sum "k" ohW ohLeafE
+
+theorem phOneHotRead_resource_is_the_parse :
+    rOH.resource
+      = [(ResKey.toffoli, SExpr.mul (SExpr.lit 2) oh1),
+         (ResKey.t, SExpr.mul (SExpr.lit 14) oh1),
+         (ResKey.clifford, SExpr.add (SExpr.mul (SExpr.lit 3) oh1) ohSum),
+         (ResKey.rot, SExpr.lit 0), (ResKey.meas, SExpr.lit 0)] := rfl
+
+theorem phOneHotRead_resource_is_not_empty : rOH.resource ≠ [] := by
+  rw [phOneHotRead_resource_is_the_parse]; simp
+
+theorem v_oh1 (F : Nat) (c : Ctx) (W1v m : Nat) (hw1 : c.lookupVar "w1" = ((W1v : ℕ) : ℂ)) :
+    SExpr.evalF phD F c (SExpr.mul (SExpr.lit m) oh1) = (((m * (2^W1v - 1) : Nat)) : ℂ) :=
+  valN_mul phD F c _ _ m (2^W1v - 1) (valN_lit _ _ _ _)
+    (valN_sub phD F c _ _ (2^W1v) 1
+      (valN_pow phD F c _ _ 2 W1v (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw1))
+      (valN_lit _ _ _ _) Nat.one_le_two_pow)
+
+/-- §6.4 ★ the leaf Σ as a value.  ⚠ THREE variables enter the index — `tOff`, the binder `k`, and
+    `w2` through the STRIDE — so this is where the row's `w2` reaches the number. -/
+theorem v_ohSum (F : Nat) (c : Ctx) (W1v W2v TOv : Nat) (TVa : Nat → Nat)
+    (hw1 : c.lookupVar "w1" = ((W1v : ℕ) : ℂ)) (hw2 : c.lookupVar "w2" = ((W2v : ℕ) : ℂ))
+    (hto : c.lookupVar "tOff" = ((TOv : ℕ) : ℂ))
+    (hTc : ∀ n, c.lookupArr "T" n = ((TVa n : ℕ) : ℂ)) :
+    SExpr.evalF phD (F+2) c ohSum
+      = (((∑ k ∈ Finset.range (2^W1v),
+            popcN (TVa (TOv + k * 2^W2v)) (2^W1v) : Nat)) : ℂ) := by
+  have hbd : toN (SExpr.evalF phD (F+2) c ohW) = 2^W1v :=
+    valN_toN (valN_pow phD (F+2) c _ _ 2 W1v (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw1))
+  have hpt : ∀ j, j < 2^W1v →
+      SExpr.evalF phD (F+2) (c.withVar "k" ((j : ℕ) : ℂ)) ohLeafE
+        = (((popcN (TVa (TOv + j * 2^W2v)) (2^W1v) : Nat)) : ℂ) := by
+    intro j _
+    have hw1' : (c.withVar "k" ((j : ℕ) : ℂ)).lookupVar "w1" = ((W1v : ℕ) : ℂ) := by
+      simpa [Ctx.withVar, Ctx.lookupVar] using hw1
+    have hw2' : (c.withVar "k" ((j : ℕ) : ℂ)).lookupVar "w2" = ((W2v : ℕ) : ℂ) := by
+      simpa [Ctx.withVar, Ctx.lookupVar] using hw2
+    have hto' : (c.withVar "k" ((j : ℕ) : ℂ)).lookupVar "tOff" = ((TOv : ℕ) : ℂ) := by
+      simpa [Ctx.withVar, Ctx.lookupVar] using hto
+    have hk' : (c.withVar "k" ((j : ℕ) : ℂ)).lookupVar "k" = ((j : ℕ) : ℂ) := by
+      simp [Ctx.withVar, Ctx.lookupVar]
+    have hidx : SExpr.evalF phD (F+1) (c.withVar "k" ((j : ℕ) : ℂ))
+        (SExpr.idx "T" (SExpr.add (SExpr.var "tOff")
+          (SExpr.mul (SExpr.var "k") (SExpr.pow (SExpr.lit 2) (SExpr.var "w2")))))
+        = (((TVa (TOv + j * 2^W2v) : Nat)) : ℂ) := by
+      rw [evalF_idx_any,
+        valN_toN (valN_add phD (F+1) _ _ _ TOv (j * 2^W2v) (valN_var _ _ _ _ _ hto')
+          (valN_mul phD (F+1) _ _ _ j (2^W2v) (valN_var _ _ _ _ _ hk')
+            (valN_pow phD (F+1) _ _ _ 2 W2v (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw2'))))]
+      simpa [Ctx.withVar] using hTc (TOv + j * 2^W2v)
+    exact popc_value_gen phD ph_popc_lookup ph_bit_lookup F _ _ _ (2^W1v) _
+      (valN_pow phD (F+1) _ _ _ 2 W1v (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw1')) hidx
+  rw [evalF_sum_nat phD (F+2) c "k" _ _ (2^W1v)
+        (fun j => popcN (TVa (TOv + j * 2^W2v)) (2^W1v)) hbd hpt, list_range_map_sum]
+
+/-- §6.5 ★★★★★★ **THE COLUMN.** -/
+theorem phOneHotRead_specCostOK (F : Nat) (c : Ctx) (W1v W2v TOv : Nat) (TVa : Nat → Nat)
+    (hw1 : c.lookupVar "w1" = ((W1v : ℕ) : ℂ)) (hw2 : c.lookupVar "w2" = ((W2v : ℕ) : ℂ))
+    (hto : c.lookupVar "tOff" = ((TOv : ℕ) : ℂ))
+    (hTc : ∀ n, c.lookupArr "T" n = ((TVa n : ℕ) : ℂ)) :
+    specCostOK rOH phD (F+2) c
+      { t := 14 * (2^W1v - 1), toff := 2 * (2^W1v - 1),
+        cliff := 3 * (2^W1v - 1)
+                   + (∑ k ∈ Finset.range (2^W1v), popcN (TVa (TOv + k * 2^W2v)) (2^W1v)),
+        rot := 0, meas := 0 } := by
+  intro key val hmem
+  rw [phOneHotRead_resource_is_the_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
+  · exact toI_of_natCast_eq (m := 2 * (2^W1v - 1)) (v_oh1 (F+2) c W1v 2 hw1)
+  · exact toI_of_natCast_eq (m := 14 * (2^W1v - 1)) (v_oh1 (F+2) c W1v 14 hw1)
+  · exact toI_of_natCast_eq
+      (m := 3 * (2^W1v - 1)
+              + (∑ k ∈ Finset.range (2^W1v), popcN (TVa (TOv + k * 2^W2v)) (2^W1v)))
+      (valN_add phD (F+2) c _ _ (3 * (2^W1v - 1)) _ (v_oh1 (F+2) c W1v 3 hw1)
+        (v_ohSum F c W1v W2v TOv TVa hw1 hw2 hto hTc))
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+
+/-- ⚠⚠ THE NEGATIVE CONTROL, at an ARBITRARY `Cost`. -/
+theorem phOneHotRead_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (W1v W2v TOv : Nat)
+    (TVa : Nat → Nat)
+    (hw1 : c.lookupVar "w1" = ((W1v : ℕ) : ℂ)) (hw2 : c.lookupVar "w2" = ((W2v : ℕ) : ℂ))
+    (hto : c.lookupVar "tOff" = ((TOv : ℕ) : ℂ))
+    (hTc : ∀ n, c.lookupArr "T" n = ((TVa n : ℕ) : ℂ)) (k : Cost)
+    (hk : k.cliff ≠ 3 * (2^W1v - 1)
+            + (∑ j ∈ Finset.range (2^W1v), popcN (TVa (TOv + j * 2^W2v)) (2^W1v))) :
+    ¬ specCostOK rOH phD (F+2) c k := by
+  intro h
+  have hc := phOneHotRead_specCostOK F c W1v W2v TOv TVa hw1 hw2 hto hTc
+  have hmem : (ResKey.clifford, SExpr.add (SExpr.mul (SExpr.lit 3) oh1) ohSum) ∈ rOH.resource := by
+    rw [phOneHotRead_resource_is_the_parse]; simp
+  have h1 := h _ _ hmem
+  have h2 := hc _ _ hmem
+  exact hk (by exact_mod_cast h1.trans h2.symm)
+
+#print axioms phG_has_gw
+#print axioms phOneHotRead_cost
+#print axioms phOneHotRead_specCostOK
+#print axioms phOneHotRead_refutes_a_wrong_clifford
+
+/-! ## §7 ★★★★★★ `phPhaseupSkeleton` — READ · WALK · UN-READ, AND THE Σ APPEARS TWICE
+
+★ `phaseup.prog:36-38` is three statements, and every one of them is already priced: §6 twice and
+§4 once.  So this row is `cost_seq` twice over lemmas that exist — which is the point of having
+spent the effort on the walk.
+
+⚠ The `clifford` line is `6·(2^w1−1) + 3·(2^w2−1) + 2·Σ` and the `.prog` writes it LEFT-nested:
+`add (add A B) (mul 2 Σ)`.  A row grouped by eye as `A + (B + 2Σ)` is a DIFFERENT `SExpr` and the
+`rfl` pin below is what catches it. -/
+
+qparmspec_def rPS from "FormalRV/Arithmetic/Phaseup/phaseup.prog" for "phPhaseupSkeleton"
+
+/-- ★ `scale n gwP` with the five keys exposed — `specCostOK` projects, and `scale` does not
+    reduce far enough on its own. -/
+theorem scale_gwP (n : Nat) :
+    scale n gwP = { t := 14*n, toff := 2*n, cliff := 3*n, rot := 0, meas := 0 } := by
+  simp [scale, Nat.mul_comm]
+
+/-- §7.1 ★★★★★★ **THE PRICED PARSE** — two reads and a walk, summed by `cost_seq`. -/
+theorem phPhaseupSkeleton_cost (aenv : ArrEnv) (env : VarEnv) (TVa : Nat → Nat)
+    (hTa : ∀ (a b : Nat) (e : VarEnv),
+      GExpr.eval e aenv (GExpr.idx "T" (GExpr.add (GExpr.lit a) (GExpr.lit b))) = TVa (a + b))
+    (w1 w2 base tOff f : Nat) (hf : 8 * w1 + 8 * w2 + 12 ≤ f) :
+    Circ.cost? env aenv (elabAt phG aenv f env
+        (Circ.call "phPhaseupSkeleton"
+          [GExpr.lit w1, GExpr.lit w2, GExpr.lit base, GExpr.lit tOff] MapExpr.idM))
+      = some { t := 28*(2^w1 - 1) + 14*(2^w2 - 1),
+               toff := 4*(2^w1 - 1) + 2*(2^w2 - 1),
+               cliff := 6*(2^w1 - 1) + 3*(2^w2 - 1)
+                          + 2 * (∑ k ∈ Finset.range (2^w1),
+                                   popcN (TVa (tOff + k * 2^w2)) (2^w1)),
+               rot := 0, meas := 0 } := by
+  obtain ⟨g, rfl⟩ : ∃ g, f = g + 3 := ⟨f - 3, by omega⟩
+  have hR1 : Circ.cost? env aenv (elabAt phG aenv (g+1) env
+      (Circ.call "phOneHotRead"
+        [GExpr.lit w1, GExpr.lit w2, GExpr.lit base, GExpr.lit tOff] MapExpr.idM))
+      = some (scale (2^w1 - 1) gwP + gwS (2^w1) tOff TVa w1 (w2, 0, 0)) :=
+    phOneHotRead_cost aenv env TVa hTa w1 w2 base tOff (g+1) (by omega)
+  have hR2 : Circ.cost? env aenv (elabAt phG aenv g env
+      (Circ.call "phOneHotRead"
+        [GExpr.lit w1, GExpr.lit w2, GExpr.lit base, GExpr.lit tOff] MapExpr.idM))
+      = some (scale (2^w1 - 1) gwP + gwS (2^w1) tOff TVa w1 (w2, 0, 0)) :=
+    phOneHotRead_cost aenv env TVa hTa w1 w2 base tOff g (by omega)
+  have hW : Circ.cost? env aenv (elabAt phG aenv g env
+      (Circ.call "phPhaseWalkSkeleton" [GExpr.lit w2, GExpr.lit 0, GExpr.lit 0] MapExpr.idM))
+      = some { t := 14*(2^w2 - 1), toff := 2*(2^w2 - 1), cliff := 3*(2^w2 - 1),
+               rot := 0, meas := 0 } :=
+    phPhaseWalkSkeleton_cost aenv env w2 g 0 0 (by omega)
+  have hpeel : elabAt phG aenv (g+3) env
+      (Circ.call "phPhaseupSkeleton"
+        [GExpr.lit w1, GExpr.lit w2, GExpr.lit base, GExpr.lit tOff] MapExpr.idM)
+      = Circ.seq (elabAt phG aenv (g+1) env
+          (Circ.call "phOneHotRead"
+            [GExpr.lit w1, GExpr.lit w2, GExpr.lit base, GExpr.lit tOff] MapExpr.idM))
+        (Circ.seq (elabAt phG aenv g env
+            (Circ.call "phPhaseWalkSkeleton"
+              [GExpr.lit w2, GExpr.lit 0, GExpr.lit 0] MapExpr.idM))
+          (elabAt phG aenv g env
+            (Circ.call "phOneHotRead"
+              [GExpr.lit w1, GExpr.lit w2, GExpr.lit base, GExpr.lit tOff] MapExpr.idM))) := by
+    rw [FormalRV.QParam.elab_call_idM (genv := phG) (aenv := aenv) (f := g+2) (env := env)
+          (n := "phPhaseupSkeleton") rfl
+          [GExpr.lit w1, GExpr.lit w2, GExpr.lit base, GExpr.lit tOff] rfl]
+    rfl
+  rw [hpeel]
+  refine Eq.trans (cost_seq hR1 (cost_seq hW hR2)) ?_
+  -- ⚠ `Nat.add_zero` is LOAD-BEARING: the walk writes the leaf index as `tOff + 0 + k·2^w2`
+  -- and the block writes `tOff + k·2^w2`.  They are DEFEQ, but `omega` matches atoms
+  -- SYNTACTICALLY and reads the two sums as two unrelated unknowns.
+  simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq, scale_gwP, gwS, Nat.add_zero]
+  and_intros <;> first | trivial | omega
+
+abbrev ps1 : SExpr := SExpr.sub (SExpr.pow (SExpr.lit 2) (SExpr.var "w1")) (SExpr.lit 1)
+
+abbrev ps2 : SExpr := SExpr.sub (SExpr.pow (SExpr.lit 2) (SExpr.var "w2")) (SExpr.lit 1)
+
+theorem phPhaseupSkeleton_resource_is_the_parse :
+    rPS.resource
+      = [(ResKey.toffoli,
+          SExpr.add (SExpr.mul (SExpr.lit 4) ps1) (SExpr.mul (SExpr.lit 2) ps2)),
+         (ResKey.t,
+          SExpr.add (SExpr.mul (SExpr.lit 28) ps1) (SExpr.mul (SExpr.lit 14) ps2)),
+         (ResKey.clifford,
+          SExpr.add (SExpr.add (SExpr.mul (SExpr.lit 6) ps1) (SExpr.mul (SExpr.lit 3) ps2))
+            (SExpr.mul (SExpr.lit 2) ohSum)),
+         (ResKey.rot, SExpr.lit 0), (ResKey.meas, SExpr.lit 0)] := rfl
+
+theorem phPhaseupSkeleton_resource_is_not_empty : rPS.resource ≠ [] := by
+  rw [phPhaseupSkeleton_resource_is_the_parse]; simp
+
+theorem v_ps2 (F : Nat) (c : Ctx) (W2v m : Nat) (hw2 : c.lookupVar "w2" = ((W2v : ℕ) : ℂ)) :
+    SExpr.evalF phD F c (SExpr.mul (SExpr.lit m) ps2) = (((m * (2^W2v - 1) : Nat)) : ℂ) :=
+  valN_mul phD F c _ _ m (2^W2v - 1) (valN_lit _ _ _ _)
+    (valN_sub phD F c _ _ (2^W2v) 1
+      (valN_pow phD F c _ _ 2 W2v (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw2))
+      (valN_lit _ _ _ _) Nat.one_le_two_pow)
+
+/-- §7.2 ★★★★★★ **THE COLUMN.** -/
+theorem phPhaseupSkeleton_specCostOK (F : Nat) (c : Ctx) (W1v W2v TOv : Nat) (TVa : Nat → Nat)
+    (hw1 : c.lookupVar "w1" = ((W1v : ℕ) : ℂ)) (hw2 : c.lookupVar "w2" = ((W2v : ℕ) : ℂ))
+    (hto : c.lookupVar "tOff" = ((TOv : ℕ) : ℂ))
+    (hTc : ∀ n, c.lookupArr "T" n = ((TVa n : ℕ) : ℂ)) :
+    specCostOK rPS phD (F+2) c
+      { t := 28*(2^W1v - 1) + 14*(2^W2v - 1),
+        toff := 4*(2^W1v - 1) + 2*(2^W2v - 1),
+        cliff := 6*(2^W1v - 1) + 3*(2^W2v - 1)
+                   + 2 * (∑ k ∈ Finset.range (2^W1v),
+                            popcN (TVa (TOv + k * 2^W2v)) (2^W1v)),
+        rot := 0, meas := 0 } := by
+  intro key val hmem
+  rw [phPhaseupSkeleton_resource_is_the_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
+  · exact toI_of_natCast_eq (m := 4*(2^W1v - 1) + 2*(2^W2v - 1))
+      (valN_add phD (F+2) c _ _ _ _ (v_oh1 (F+2) c W1v 4 hw1) (v_ps2 (F+2) c W2v 2 hw2))
+  · exact toI_of_natCast_eq (m := 28*(2^W1v - 1) + 14*(2^W2v - 1))
+      (valN_add phD (F+2) c _ _ _ _ (v_oh1 (F+2) c W1v 28 hw1) (v_ps2 (F+2) c W2v 14 hw2))
+  · exact toI_of_natCast_eq
+      (m := 6*(2^W1v - 1) + 3*(2^W2v - 1)
+              + 2 * (∑ k ∈ Finset.range (2^W1v), popcN (TVa (TOv + k * 2^W2v)) (2^W1v)))
+      (valN_add phD (F+2) c _ _ _ _
+        (valN_add phD (F+2) c _ _ _ _ (v_oh1 (F+2) c W1v 6 hw1) (v_ps2 (F+2) c W2v 3 hw2))
+        (valN_mul phD (F+2) c _ _ 2 _ (valN_lit _ _ _ _)
+          (v_ohSum F c W1v W2v TOv TVa hw1 hw2 hto hTc)))
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+
+/-- ⚠⚠ THE NEGATIVE CONTROL, at an ARBITRARY `Cost`. -/
+theorem phPhaseupSkeleton_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (W1v W2v TOv : Nat)
+    (TVa : Nat → Nat)
+    (hw1 : c.lookupVar "w1" = ((W1v : ℕ) : ℂ)) (hw2 : c.lookupVar "w2" = ((W2v : ℕ) : ℂ))
+    (hto : c.lookupVar "tOff" = ((TOv : ℕ) : ℂ))
+    (hTc : ∀ n, c.lookupArr "T" n = ((TVa n : ℕ) : ℂ)) (k : Cost)
+    (hk : k.cliff ≠ 6*(2^W1v - 1) + 3*(2^W2v - 1)
+            + 2 * (∑ j ∈ Finset.range (2^W1v), popcN (TVa (TOv + j * 2^W2v)) (2^W1v))) :
+    ¬ specCostOK rPS phD (F+2) c k := by
+  intro h
+  have hc := phPhaseupSkeleton_specCostOK F c W1v W2v TOv TVa hw1 hw2 hto hTc
+  have hmem : (ResKey.clifford,
+      SExpr.add (SExpr.add (SExpr.mul (SExpr.lit 6) ps1) (SExpr.mul (SExpr.lit 3) ps2))
+        (SExpr.mul (SExpr.lit 2) ohSum)) ∈ rPS.resource := by
+    rw [phPhaseupSkeleton_resource_is_the_parse]; simp
+  have h1 := h _ _ hmem
+  have h2 := hc _ _ hmem
+  exact hk (by exact_mod_cast h1.trans h2.symm)
+
+/-- ⚠⚠ INHABITED at `(w1,w2,tOff) = (2,1,0)` over `[5,3,9,14,7,1,2,15]`: the Σ reads `T[0], T[2],
+    T[4], T[6]` — `5,9,7,2`, popcounts `2,2,3,1` — so the total is `18 + 3 + 2·8 = 37`.
+    ⚠ THE STRIDE IS WHAT THIS PINS.  A row that had read at stride 1 would take `5,3,9,14`,
+    popcounts `2,2,2,3`, and land on `39`.  My first attempt at this control asserted `39` over a
+    FOUR-entry table, where two of the four strided reads fall off the end and `getD` silently
+    returns `0` — `decide` refuted it.  A too-short table is a real way to make an anti-vacuity
+    control test the padding instead of the row. -/
+theorem the_measured_phaseup :
+    6*(2^2 - 1) + 3*(2^1 - 1)
+      + 2 * (∑ k ∈ Finset.range (2^2),
+               popcN ([5,3,9,14,7,1,2,15].getD (0 + k * 2^1) 0) (2^2)) = 37 := by
+  decide
+
+/-- ⚠ and the CONTRAST, at stride 1 over the same table — a DIFFERENT number, so the control above
+    is not passing on an accident of the data. -/
+theorem the_measured_phaseup_at_stride_one :
+    6*(2^2 - 1) + 3*(2^0 - 1)
+      + 2 * (∑ k ∈ Finset.range (2^2),
+               popcN ([5,3,9,14,7,1,2,15].getD (0 + k * 2^0) 0) (2^2)) = 36 := by
+  decide
+
+#print axioms phPhaseupSkeleton_cost
+#print axioms phPhaseupSkeleton_specCostOK
+#print axioms phPhaseupSkeleton_refutes_a_wrong_clifford
 
 end FormalRV.QParamSpec.CorpusArithResourcePhaseup
