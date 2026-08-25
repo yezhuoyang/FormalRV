@@ -27,9 +27,10 @@
   modular-exponentiation `< N` invariant carried across the whole `nparH` superposition;
   `modMulMCP_channel` is `pureOf → pureOf` only and nothing composes it over a superposition.
 
-  ⚠ `sh_pre_is_unsatisfiable` PROVES this block's `requires` was unsatisfiable as parsed.  See the
-  companion repair to `50_Shor.prog`; the row is stated as `specTriple`, which does not consume
-  `pre`, so the row itself is sound either way.
+  ✅ §11 — this block's `requires` WAS unsatisfiable as parsed (`∀ r < N` distributed over a
+  `requires` asserting `0 < r`). REPAIRED in `50_Shor.prog` by making `BasicSetting` the ANTECEDENT
+  of an implication, which is what the block meant. `sh_pre_is_satisfiable` +
+  `sh_antecedent_is_met_at_r_eq_2` are the anti-vacuity witnesses.
 -/
 import FormalRV.QParamSpec.Corpus.Shor.Proof
 import FormalRV.QParamSpec.GroverReadout
@@ -628,39 +629,118 @@ theorem sh_lowers_at_the_smallest_legal_setting :
       ∧ 0 < FormalRV.QParamSpec.comOps C :=
   ⟨_, rfl, by decide⟩
 
-/-! # §11 ⚠⚠⚠ **A VACUITY FINDING: `shor`'s `requires` IS UNSATISFIABLE AS PARSED**
+/-! # §11 ✅ **A VACUITY DEFECT, FOUND AND REPAIRED — `shor`'s `requires` USED TO BE UNSATISFIABLE**
 
-The block opens `∀ r < N .` and its `requires` then contains `Order(a, r, N)`, whose first conjunct
-is `0 < r`.  `SpecBlock.pre` applies the binder prefix to the WHOLE `requires`, so `pre` reads
-"for EVERY `r < N`: `0 < r` and …" — FALSE at `r = 0`, at every `N > 0`, and `N > 0` is forced by
-the same line (`0 < a ∧ a < N`).
+⚠⚠⚠ **THE DEFECT.**  The block opens `∀ r < N .` and its `requires` USED TO READ
+`0 < m ∧ BasicSetting(a, r, N, m, bits) ∧ …`.  `BasicSetting` expands through `Order(a, r, N)`
+whose first conjunct is `0 < r`, and `SpecBlock.pre` applies the binder prefix to the WHOLE
+`requires` — so `pre` read *"for EVERY `r < N`: `0 < r` and …"*, which is FALSE at `r = 0`, at
+every `N > 0`, and `N > 0` is forced by the same line (`0 < a ∧ a < N`).
+⇒ `specSat shShorReq …`, whose shape is `∀ dim e, b.pre … → …`, was **VACUOUSLY TRUE**, and no
+proof of it said anything about the program.  A theorem `sh_pre_is_unsatisfiable` used to stand
+here and PROVED that.
 
-⇒ **`specSat shShorReq …` — whose shape is `∀ dim e, b.pre … → …` — is VACUOUSLY TRUE**, and no
-proof of it says anything about the program.  That is why the row below is stated as `specTriple`,
-which does NOT consume `pre`.  ⚠ `shor` is the ONLY block in `50_Shor.prog` whose `requires`
-constrains its own binder variable; every other block's binder (`u`, `v`, `x`, `f`, `d`) is
-unmentioned by its `requires`, so this is not a general defect of the language.
+✅ **THE REPAIR (owner decision, 2026-08-25): fix the `.prog` text, not the language.**  The order
+condition is a HYPOTHESIS about `r`, not an assertion true of every `r`, so it is now the
+ANTECEDENT of an implication:
 
+    requires   BasicSetting(a, r, N, m, bits)
+               →  0 < m  ∧  CircuitSizing(N, bits)  ∧  …
+
+which is also what the block MEANT: *"if `r` is the order of `a` mod `N`, then …"* — Shor's theorem.
+The language already had `→` (`Parser.lean:902` parses it to `SProp'.imp`, `QParamExpr.lean:496`
+gives it implication semantics) and `Order` itself already used it, so this needed no language
+change and no new syntax.  ⚠ Binder-scope was NOT changed: 60 of the design corpus's 75 blocks open
+with a binder and a `requires`-scoping change would silently reinterpret every one of them.
+
+★ **AND THE REPAIR IS WHY THE WITNESS BELOW IS CHEAP.**  The consequent mentions `m`, `bits`, `N`,
+`a`, `ainv`, `rec`, `dim` — and **no `r`**.  So `pre` (a `∀ r < N` of an implication) follows from
+the consequent alone, at every `r`, whether or not the antecedent holds.  The old shape could not
+be discharged this way at any `r`, which is exactly what made it unsatisfiable.
+
+★ `shor` is the ONLY block in `50_Shor.prog` whose `requires` constrained its own binder variable;
+every other block's binder (`u`, `v`, `x`, `f`, `d`) is unmentioned by its `requires`.
 ★ The `define`s are MACRO-EXPANDED by the reader, not stored: `shDefs.find? "Order"` and
 `shDefs.find? "BasicSetting"` are both `none`, and the parsed `requires` carries
-`SProp'.cmp .lt (.lit 0) (.var "r")` inline. -/
+`SProp'.imp (SProp'.and …) …` with `SProp'.cmp .lt (.lit 0) (.var "r")` inline in the antecedent. -/
 
-theorem sh_pre_is_unsatisfiable (de : DefEnv) (F : Nat) (c : Ctx)
-    (hN : 0 < toN (SExpr.evalF de F c (SExpr.var "N"))) :
-    ¬ shShorReq.pre de F c := by
-  intro h
-  have h0 := h 0 hN
-  have hr : SProp'.holds de F (c.withVar "r" ((0 : Nat) : ℂ))
-      (SProp'.cmp CmpOp.lt (SExpr.lit 0) (SExpr.var "r")) := h0.2.1.2.2.1.1
-  have hz : SExpr.evalF de F (c.withVar "r" ((0 : Nat) : ℂ)) (SExpr.var "r") = ((0 : Nat) : ℂ) :=
-    valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
-  have hl : SExpr.evalF de F (c.withVar "r" ((0 : Nat) : ℂ)) (SExpr.lit 0) = ((0 : Nat) : ℂ) :=
-    valN_lit _ _ _ _
-  show False
-  have hlt : toI (SExpr.evalF de F (c.withVar "r" ((0 : Nat) : ℂ)) (SExpr.lit 0))
-       < toI (SExpr.evalF de F (c.withVar "r" ((0 : Nat) : ℂ)) (SExpr.var "r")) := hr
-  rw [hz, hl] at hlt
-  omega
+theorem holds_le (de : DefEnv) (f : Nat) (c : Ctx) (l r : SExpr) (a b : Nat)
+    (hl : SExpr.evalF de f c l = ((a : Nat) : ℂ)) (hr : SExpr.evalF de f c r = ((b : Nat) : ℂ))
+    (hab : a ≤ b) : SProp'.holds de f c (SProp'.cmp CmpOp.le l r) := by
+  simp only [SProp'.holds, hl, hr, toI_cast]
+  show ((a : Nat) : ℤ) ≤ ((b : Nat) : ℤ)
+  exact_mod_cast hab
+
+theorem holds_lt (de : DefEnv) (f : Nat) (c : Ctx) (l r : SExpr) (a b : Nat)
+    (hl : SExpr.evalF de f c l = ((a : Nat) : ℂ)) (hr : SExpr.evalF de f c r = ((b : Nat) : ℂ))
+    (hab : a < b) : SProp'.holds de f c (SProp'.cmp CmpOp.lt l r) := by
+  simp only [SProp'.holds, hl, hr, toI_cast]
+  show ((a : Nat) : ℤ) < ((b : Nat) : ℤ)
+  exact_mod_cast hab
+
+theorem holds_eq (de : DefEnv) (f : Nat) (c : Ctx) (l r : SExpr) (a b : Nat)
+    (hl : SExpr.evalF de f c l = ((a : Nat) : ℂ)) (hr : SExpr.evalF de f c r = ((b : Nat) : ℂ))
+    (hab : a = b) : SProp'.holds de f c (SProp'.cmp CmpOp.eq l r) := by
+  simp only [SProp'.holds, hl, hr, toI_cast]
+  show ((a : Nat) : ℤ) = ((b : Nat) : ℤ)
+  exact_mod_cast hab
+
+theorem holds_ne (de : DefEnv) (f : Nat) (c : Ctx) (l r : SExpr) (a b : Nat)
+    (hl : SExpr.evalF de f c l = ((a : Nat) : ℂ)) (hr : SExpr.evalF de f c r = ((b : Nat) : ℂ))
+    (hab : a ≠ b) : SProp'.holds de f c (SProp'.cmp CmpOp.ne l r) := by
+  simp only [SProp'.holds, hl, hr, toI_cast]
+  show ((a : Nat) : ℤ) ≠ ((b : Nat) : ℤ)
+  exact_mod_cast hab
+
+/-- The witness setting: `N = 3`, `a = ainv = 2` (`2·2 = 4 ≡ 1 mod 3`), `m = 4` (`9 < 16 ≤ 18`),
+    `bits = 3` (`3 < 8` and `6 ≤ 8`), `rec = 19` (`4 + 12 + 3`), `dim = 27` (`19 + 4 + 4`).
+    ⚠ This is the SAME setting `sh_lowers_at_the_smallest_legal_setting` lowers the program at, so
+    the precondition and the lowering are witnessed at ONE point, not at two convenient ones. -/
+abbrev shPreWitCtx : Ctx :=
+  { vars := [("m", ((4:Nat):ℂ)), ("bits", ((3:Nat):ℂ)), ("N", ((3:Nat):ℂ)),
+             ("a", ((2:Nat):ℂ)), ("ainv", ((2:Nat):ℂ)), ("rec", ((19:Nat):ℂ)),
+             ("dim", ((27:Nat):ℂ))] }
+
+/-- ★★★★★★ **THE REPAIRED `requires` IS SATISFIABLE — the anti-vacuity witness the old shape could
+    not have.**  ⚠ This is the theorem that must exist for `specSat shShorReq` to mean anything:
+    an unsatisfiable hypothesis passes every gate.  Note it holds for EVERY `de` and `F`, because
+    the consequent contains no `define` call — only the antecedent did. -/
+theorem sh_pre_is_satisfiable (de : DefEnv) (F : Nat) :
+    shShorReq.pre de F shPreWitCtx := by
+  intro j _hj _hant
+  refine ⟨holds_lt _ _ _ _ _ 0 4 (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl) (by omega),
+          ⟨holds_le _ _ _ _ _ 1 3 (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl) (by omega),
+           holds_le _ _ _ _ _ 6 8
+             (valN_mul _ _ _ _ _ 2 3 (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl))
+             (valN_pow _ _ _ _ _ 2 3 (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl)) (by omega)⟩,
+          holds_eq _ _ _ _ _ 1 1
+            (valN_mod _ _ _ _ _ 4 3
+              (valN_mul _ _ _ _ _ 2 2 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
+              (valN_var _ _ _ _ _ rfl) (by omega))
+            (valN_lit _ _ _ _) rfl,
+          holds_le _ _ _ _ _ 19 19
+            (valN_add _ _ _ _ _ 16 3
+              (valN_add _ _ _ _ _ 4 12 (valN_var _ _ _ _ _ rfl)
+                (valN_mul _ _ _ _ _ 4 3 (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl)))
+              (valN_lit _ _ _ _))
+            (valN_var _ _ _ _ _ rfl) (by omega),
+          holds_le _ _ _ _ _ 27 27
+            (valN_add _ _ _ _ _ 23 4
+              (valN_add _ _ _ _ _ 19 4 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
+              (valN_var _ _ _ _ _ rfl))
+            (valN_var _ _ _ _ _ rfl) (by omega),
+          holds_ne _ _ _ _ _ 2 1
+            (valN_mod _ _ _ _ _ 2 3 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl) (by omega))
+            (valN_lit _ _ _ _) (by omega)⟩
+
+/-- ⚠⚠ **AND THE ANTECEDENT IS NOT VACUOUS EITHER — `r = 2` REALLY IS THE ORDER OF `2` MOD `3`.**
+    Without this, `sh_pre_is_satisfiable` could be true only because `BasicSetting` is unmeetable,
+    which would move the vacuity rather than remove it.  `2^2 = 4 ≡ 1 (mod 3)` and `2^1 = 2 ≢ 1`. -/
+theorem sh_antecedent_is_met_at_r_eq_2 :
+    0 < 2 ∧ (2:Nat) ^ 2 % 3 = 1 ∧ ∀ s < 2, 0 < s → (2:Nat) ^ s % 3 ≠ 1 := by
+  refine ⟨by omega, by norm_num, ?_⟩
+  intro s hs hs0
+  interval_cases s <;> norm_num
 
 /-! # §12 ★★★★★★ **GOAL 1, DISCHARGED — THE `ShorLoopClean` FRESHNESS CALCULUS**
 
@@ -1199,7 +1279,8 @@ control compiler, and then on two pieces of channel plumbing.  Anyone picking it
 #print axioms cz_shProgC
 #print axioms shor_row_reduced
 #print axioms sh_lowers_at_the_smallest_legal_setting
-#print axioms sh_pre_is_unsatisfiable
+#print axioms sh_pre_is_satisfiable
+#print axioms sh_antecedent_is_met_at_r_eq_2
 #print axioms wellTyped_foldl_seq
 #print axioms wellTyped_foldr_seq
 #print axioms freshC_foldl_useq

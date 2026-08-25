@@ -71,13 +71,13 @@ program shor[q: rec + m, c: m]:
   measurePhase(m, 0, rec, 0) @ id()
 spec shor:
   ∀ r < N .
-    requires   0 < m
-               ∧  BasicSetting(a, r, N, m, bits)
-               ∧  CircuitSizing(N, bits)
-               ∧  (a * ainv) % N = 1
-               ∧  m + (4 * bits) + 3 ≤ rec
-               ∧  rec + m + m ≤ dim
-               ∧  a % N ≠ 1
+    requires   BasicSetting(a, r, N, m, bits)
+               →  0 < m
+                  ∧  CircuitSizing(N, bits)
+                  ∧  (a * ainv) % N = 1
+                  ∧  m + (4 * bits) + 3 ≤ rec
+                  ∧  rec + m + m ≤ dim
+                  ∧  a % N ≠ 1
     assumes    {{ |0⟩_q[0, m) ⊗ |rev(bits, 1)⟩_q[m, m+bits) ⊗ |0⟩_q[m+bits, dim) }}
     ensures    {{ |0⟩_q[0, m) ⊗ |0⟩_q[m+bits, m + (4 * bits) + 3)
                     ⊗ |0⟩_q[m + (4 * bits) + 3, rec + m) }}
