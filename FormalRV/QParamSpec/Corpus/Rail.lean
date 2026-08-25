@@ -1059,6 +1059,68 @@ theorem valN_sum_is_satisfiable (de : DefEnv) (fuel : Nat) (c : Ctx) :
         (fun k _ => valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar]))]
   congr 1
 
+/-! ### §8b′ ★★★★★ THE **Π** ARM — the twin `SExpr.prod` never had
+
+⚠⚠ **`SExpr.prod` HAS EXISTED SINCE THE GRAMMAR WAS WRITTEN AND HAD NO VALUE LEMMA.**
+`QParamExpr.lean:202` declares it, `evalF` folds it at `:412` — and §8b shipped `valN_sum` alone,
+so every `Π`-`define` in the corpus was unreadable.  There are two, one per paper, and they are the
+SAME formula: `60_GE2021.prog:ppSpec` and `70_Gidney2025.prog`'s power-product spec
+
+    define ppSpec(k, a, S) = Π j < k . (1 - bit(S, j) + bit(S, j)*bit(a, j))
+
+⇒ `powerProduct`'s `ensures` evaluated to whatever the missing arm left it as, and no row could
+touch it.  Same defect class as `andN` having no chain (§8a″), one constructor over.
+
+★ The proof is `valN_sum`'s with `+ ↦ *` and `0 ↦ 1`; the two folds differ only in their monoid,
+which is why this is a copy of the STRUCTURE and not of an argument.
+
+⚠ `hbo` IS BOUNDED BY `k < n` for the reason §8b records at length: an unbounded `hbo` is unmeetable
+by any fuel-bounded body, i.e. by every recursive `define` in the corpus. -/
+
+/-- the ℂ product-fold of a ℕ-valued body IS the ℕ fold, cast. -/
+theorem foldl_mul_castC (bo : ℂ → ℂ) (g : Nat → Nat) :
+    ∀ (L : List Nat), (∀ k ∈ L, bo ((k : Nat) : ℂ) = ((g k : Nat) : ℂ)) → ∀ (a : Nat),
+      (L.map (fun x : Nat => ((x : Nat) : ℂ))).foldl (fun acc k => acc * bo k) ((a : Nat) : ℂ)
+        = ((L.foldl (fun acc k => acc * g k) a : Nat) : ℂ) := by
+  intro L
+  induction L with
+  | nil => intro _ a; rfl
+  | cons k ks ih =>
+      intro hg a
+      show (ks.map _).foldl _ (((a : Nat) : ℂ) * bo ((k : Nat) : ℂ)) = _
+      rw [hg k (by simp), ← Nat.cast_mul]
+      exact ih (fun j hj => hg j (List.mem_cons_of_mem _ hj)) (a * g k)
+
+/-- ★★★★★ **THE Π ARM.**  A `Π v < bd . bo` whose body means a natural number means the ℕ fold. -/
+theorem valN_prod (de : DefEnv) (fuel : Nat) (c : Ctx) (v : String) (bd bo : SExpr)
+    (n : Nat) (g : Nat → Nat)
+    (hbd : SExpr.evalF de fuel c bd = (n : ℂ))
+    (hbo : ∀ k : Nat, k < n →
+      SExpr.evalF de fuel (c.withVar v ((k : Nat) : ℂ)) bo = ((g k : Nat) : ℂ)) :
+    SExpr.evalF de fuel c (SExpr.prod v bd bo)
+      = (((List.range n).foldl (fun acc k => acc * g k) 1 : Nat) : ℂ) := by
+  have hstep : SExpr.evalF de fuel c (SExpr.prod v bd bo)
+      = ((List.range (toN (SExpr.evalF de fuel c bd))).map (fun x : Nat => ((x : Nat) : ℂ))).foldl
+          (fun acc (k : ℂ) => acc * SExpr.evalF de fuel (c.withVar v k) bo) 1 := by
+    conv_lhs => rw [SExpr.evalF]
+    simp [List.map_eq_flatMap]
+  rw [hstep, valN_toN hbd]
+  have h := foldl_mul_castC (fun z => SExpr.evalF de fuel (c.withVar v z) bo) g
+    (List.range n) (fun k hk => hbo k (List.mem_range.mp hk)) 1
+  simpa using h
+
+/-- ⚠⚠ ANTI-VACUITY for §8b′: it COMPUTES, and at a body that is not constant — `Π j < 3 . (j+1)`
+    is `6`.  A witness at `Π j < n . 1` would pass with the fold's monoid wrong. -/
+theorem valN_prod_is_satisfiable (de : DefEnv) (fuel : Nat) (c : Ctx) :
+    SExpr.evalF de fuel c
+        (SExpr.prod "i" (SExpr.lit 3) (SExpr.add (SExpr.var "i") (SExpr.lit 1)))
+      = ((6 : Nat) : ℂ) := by
+  rw [valN_prod de fuel c "i" (SExpr.lit 3) (SExpr.add (SExpr.var "i") (SExpr.lit 1)) 3
+        (fun k => k + 1) (valN_lit _ _ _ _)
+        (fun k _ => valN_add _ _ _ _ _ k 1
+          (valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])) (valN_lit _ _ _ _))]
+  congr 1
+
 /-- ★ **THE `List.foldl` `valN_sum` HANDS BACK IS A `Finset.range` SUM.**
 
 ⚠ Needed because the two halves of the resource rail speak different dialects: `SExpr.evalF`'s
