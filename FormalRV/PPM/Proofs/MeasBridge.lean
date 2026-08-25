@@ -411,4 +411,90 @@ theorem meas_through_ancilla_on_assumes (dim Q A R : Nat) (hQ : Q < dim) (hA : A
 #print axioms cleanAt_of_vec
 #print axioms meas_through_ancilla_on_assumes
 
+
+/-! ## §5 ★★★★★★ **`CleanAt` IS AN INVARIANT, NOT JUST A PRECONDITION**
+
+★★ MEASURED IN `ToCirc`: `measAnc` is threaded UNCHANGED through every constructor of `toCircAt`.
+It is not a counter — it is ONE wire that every measurement in the program borrows, and the unlatch
+ladder returns it to `|0⟩`.  So a gadget with 58 measurements uses the same ancilla 58 times.
+
+⚠⚠ THAT MAKES PRESERVATION LOAD-BEARING.  §2–§4 give the identity for ONE measurement on a clean
+ancilla.  Chaining them needs to know the ancilla is STILL clean afterwards — which is exactly
+`ExactLowering.cEqOn_useq`'s `hstep`.  Without §5 the bridge composes zero times.
+
+★ THE ARGUMENT IS MODULAR AND SAYS NOTHING ABOUT MEASUREMENT: conjugation by anything commuting
+with the ancilla projector preserves `CleanAt`, and `CleanAt` is closed under sums.  A measurement
+is then just "two conjugations, added". -/
+
+/-- ★★★ **CONJUGATION BY A COMMUTING OPERATOR PRESERVES `CleanAt`.** -/
+theorem cleanAt_conj (dim A : Nat) (U : Square dim)
+    (hU : BaseUCom.proj A dim false * U = U * BaseUCom.proj A dim false)
+    (ρ : DensityMat dim) (h : CleanAt dim A ρ) :
+    CleanAt dim A (U * ρ * U.conjTranspose) := by
+  have hPh : (BaseUCom.proj A dim false).conjTranspose = BaseUCom.proj A dim false := by
+    have hp0 : (proj0 : Matrix (Fin 2) (Fin 2) ℂ).conjTranspose = proj0 := by
+      ext i j; fin_cases i <;> fin_cases j <;> simp [proj0, Matrix.conjTranspose_apply]
+    simp [BaseUCom.proj, pad_u_conjTranspose, hp0]
+  have hU' : U.conjTranspose * BaseUCom.proj A dim false
+      = BaseUCom.proj A dim false * U.conjTranspose := by
+    have := congrArg Matrix.conjTranspose hU
+    rwa [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, hPh] at this
+  refine ⟨?_, ?_⟩
+  · rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hU,
+        Matrix.mul_assoc U (BaseUCom.proj A dim false) ρ, h.1]
+  · rw [Matrix.mul_assoc, hU', ← Matrix.mul_assoc, Matrix.mul_assoc U ρ, h.2]
+
+/-- `CleanAt` is closed under sums — the two measurement branches recombine. -/
+theorem cleanAt_add (dim A : Nat) (ρ σ : DensityMat dim)
+    (hρ : CleanAt dim A ρ) (hσ : CleanAt dim A σ) : CleanAt dim A (ρ + σ) :=
+  ⟨by rw [Matrix.mul_add, hρ.1, hσ.1], by rw [Matrix.add_mul, hρ.2, hσ.2]⟩
+
+/-- The ancilla projector commutes with any padded operator on a DIFFERENT wire. -/
+theorem projA_comm_pad (dim A W : Nat) (hA : A < dim) (hW : W < dim) (hAW : A ≠ W)
+    (M : Matrix (Fin 2) (Fin 2) ℂ) :
+    BaseUCom.proj A dim false * pad_u dim W M = pad_u dim W M * BaseUCom.proj A dim false := by
+  show pad_u dim A (BaseUCom.bool_to_matrix false) * _ = _
+  exact pad_u_disjoint_comm dim A W _ M hA hW hAW
+
+/-- ★★★★★★ **A MEASUREMENT ON OTHER WIRES LEAVES THE ANCILLA CLEAN.**  This is `cEqOn_useq`'s
+`hstep` for the measurement bridge, and therefore what lets a chain of measurements compose. -/
+theorem cleanAt_meas_preserved (dim Q A R : Nat) (hQ : Q < dim) (hA : A < dim) (hR : R < dim)
+    (hAQ : A ≠ Q) (hAR : A ≠ R) (ρ : DensityMat dim) (h : CleanAt dim A ρ) :
+    CleanAt dim A (c_eval (Com.meas Q (Com.embedU (BaseUCom.X R)) Com.cskip) ρ) := by
+  have hcQ : ∀ b : Bool, BaseUCom.proj A dim false * BaseUCom.proj Q dim b
+      = BaseUCom.proj Q dim b * BaseUCom.proj A dim false := by
+    intro b
+    show _ * pad_u dim Q (BaseUCom.bool_to_matrix b) = _
+    exact projA_comm_pad dim A Q hA hQ hAQ _
+  have hcR : BaseUCom.proj A dim false * uc_eval (BaseUCom.X R : BaseUCom dim)
+      = uc_eval (BaseUCom.X R : BaseUCom dim) * BaseUCom.proj A dim false := by
+    rw [uc_eval_X_pad]
+    exact projA_comm_pad dim A R hA hR hAR _
+  show CleanAt dim A (c_eval (Com.embedU (BaseUCom.X R) : BaseCom dim) _ + c_eval Com.cskip _)
+  refine cleanAt_add dim A _ _ ?_ ?_
+  · exact cleanAt_conj dim A _ hcR _ (cleanAt_conj dim A _ (hcQ true) ρ h)
+  · exact cleanAt_conj dim A _ (hcQ false) ρ h
+
+#print axioms cleanAt_meas_preserved
+
+
+/-- ★★★★★★ **AND THE COMPILED FORM PRESERVES IT TOO** — which is the statement
+`ExactLowering.cEqOn_useq` consumes as `hstep`.
+
+★ THE PROOF IS ONE REWRITE: §3 says the compiled head IS the direct measurement on clean states,
+and §5 says the direct measurement leaves the ancilla clean.  Nothing new is computed — which is
+the point of having stated the bridge as an equality of channels. -/
+theorem cleanAt_compiled_meas_preserved (dim Q A R : Nat) (hQ : Q < dim) (hA : A < dim)
+    (hR : R < dim) (hQA : Q ≠ A) (hRQ : R ≠ Q) (hRA : R ≠ A)
+    (ρ : DensityMat dim) (h : CleanAt dim A ρ) :
+    CleanAt dim A
+      (c_eval
+        (Com.useq (Com.embedU (BaseUCom.CNOT Q A))
+          (Com.useq (Com.meas A (Com.embedU (BaseUCom.X R)) Com.cskip)
+                    (Com.embedU (BaseUCom.CNOT Q A)))) ρ) := by
+  rw [cEqOn_meas_through_ancilla_X dim Q A R hQ hA hR hQA hRQ hRA ρ h]
+  exact cleanAt_meas_preserved dim Q A R hQ hA hR (Ne.symm hQA) (Ne.symm hRA) ρ h
+
+#print axioms cleanAt_compiled_meas_preserved
+
 end FormalRV.PPM.Proofs.MeasBridge
