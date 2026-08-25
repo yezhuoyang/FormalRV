@@ -150,6 +150,61 @@ OWED: convert §3's four VECTOR identities into a statement about `c_eval` (a de
 lift the wires.  `PauliProjectors` §7–§8 (`cnot_conj_padZ`, `cnot_comm_padZ`) do the wire-lifting
 half; the vector→channel half does not exist and is not implied by anything here. -/
 
+
+/-! ## §5 ★★★★★★ **VECTOR → CHANNEL — THE HALF THAT DID NOT EXIST**
+
+§4 records that lifting the wires is only half the gap: the four identities are about VECTORS,
+while an obligation is about `c_eval`, a density channel.  This section closes that half at
+`dim = 2`.
+
+★ THE WHOLE CONVERSION IS ONE OBSERVATION: a projector acting on a RANK-ONE state keeps it
+rank-one, `P (v vᴴ) Pᴴ = (Pv)(Pv)ᴴ`, so a branch's density is the outer product of its branch
+VECTOR — which is exactly what §3 computes.  Summing the four gives the channel.
+
+★★ AND THE ANSWER IS NOT A PURE STATE.  The four branches leave the ancilla in `|+⟩` twice and
+`|−⟩` twice, each with weight `1/4`, so the output is `Sψ ⊗ (mixed ancilla)`.  That is the honest
+shape of a measurement-based rotation and it is why the meta theorem needs a JUNK channel
+(`CompilerCorrect.ResourceLocal`) rather than plain channel equality — the `1/2`s below are that
+junk, made explicit. -/
+
+/-- `(c • v)(c • v)ᴴ = ‖c‖² • (v vᴴ)` — a scalar on a branch vector becomes its Born weight. -/
+theorem smul_outer {n : Nat} (c : ℂ) (v : Matrix (Fin n) (Fin 1) ℂ) :
+    (c • v) * (c • v).conjTranspose = (c * (starRingEnd ℂ) c) • (v * v.conjTranspose) := by
+  rw [Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
+  rfl
+
+/-- ★★★★★★ **THE FOUR BRANCHES AS ONE DENSITY.**  Every amplitude has modulus `1/2`, so each
+branch contributes weight `1/4` and the two ancilla outcomes pair up into `1/2` each.
+
+⚠ THE `±i` BRANCHES ARE WHY THIS IS NOT OBVIOUS: branches `10` and `11` carry `i/2` and `−i/2`,
+and an "up to phase" reading would have smeared them.  Their Born weights are equal to the real
+branches' — `Complex.normSq` of each is `1/4` — which is what makes the pairing exact. -/
+theorem quarterRot_density (ψ : StateVec 1) :
+    (XA.proj false * (ZZ.proj false * (ψ ⊗ᵥ yKet)))
+        * (XA.proj false * (ZZ.proj false * (ψ ⊗ᵥ yKet))).conjTranspose
+      + (pad_u 2 0 σz * (XA.proj true * (ZZ.proj false * (ψ ⊗ᵥ yKet))))
+        * (pad_u 2 0 σz * (XA.proj true * (ZZ.proj false * (ψ ⊗ᵥ yKet)))).conjTranspose
+      + (pad_u 2 0 σz * (XA.proj false * (ZZ.proj true * (ψ ⊗ᵥ yKet))))
+        * (pad_u 2 0 σz * (XA.proj false * (ZZ.proj true * (ψ ⊗ᵥ yKet)))).conjTranspose
+      + (XA.proj true * (ZZ.proj true * (ψ ⊗ᵥ yKet)))
+        * (XA.proj true * (ZZ.proj true * (ψ ⊗ᵥ yKet))).conjTranspose
+      = (1/2 : ℂ) • ((Sdata ψ ⊗ᵥ plusKet) * (Sdata ψ ⊗ᵥ plusKet).conjTranspose)
+        + (1/2 : ℂ) • ((Sdata ψ ⊗ᵥ minusKet) * (Sdata ψ ⊗ᵥ minusKet).conjTranspose) := by
+  rw [quarterRot_00_gen, quarterRot_01_gen, quarterRot_10_gen, quarterRot_11_gen,
+      smul_outer, smul_outer, smul_outer, smul_outer]
+  have e1 : ((1/2 : ℂ) * (starRingEnd ℂ) (1/2 : ℂ)) = (1/4 : ℂ) := by
+    simp [Complex.ext_iff]; norm_num
+  have e2 : ((I/2 : ℂ) * (starRingEnd ℂ) (I/2 : ℂ)) = (1/4 : ℂ) := by
+    simp [Complex.ext_iff, Complex.div_re, Complex.div_im, Complex.normSq]; norm_num
+  have e3 : ((-(I/2) : ℂ) * (starRingEnd ℂ) (-(I/2) : ℂ)) = (1/4 : ℂ) := by
+    simp [Complex.ext_iff, Complex.div_re, Complex.div_im, Complex.normSq]; norm_num
+  -- ⚠ ONE `e1` ONLY: `rw` rewrites EVERY occurrence, so a second use finds nothing and errors.
+  rw [e1, e2, e3]
+  module
+
+#print axioms smul_outer
+#print axioms quarterRot_density
+
 /-- ⚠⚠ **ANTI-VACUITY: the two axes are DIFFERENT operators.**  Without this, §2 could be four
 equations about one projector wearing two names, and §3 would collapse.  `Z⊗Z` and `I⊗X` disagree
 already at entry `(0,1)`: the first is diagonal, the second is not. -/
