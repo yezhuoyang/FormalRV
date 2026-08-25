@@ -82,6 +82,21 @@ MEASURED at three points and confirmed at a HELD-OUT FOURTH (`(bits,N,a,ainv,mul
 ⚠ The held-out point is only `6` away on `clifford` — a near-miss that a coarser check would have
 called agreement. It is still wrong.
 
+⚠⚠ **AND HERE IS THE ONE THING THAT IS NOT MECHANICAL, DIAGNOSED SO NOBODY RE-INVESTIGATES.**
+The COST side transports for free — `CorpusArithResourceModMultFold.mmip_cost` is already general
+in its argument expressions, and `modexp.prog` opens `use ../ModularAdder/gidney_modadd.prog`, so
+`elabAt` over the two gadget envs is defeq. The SPEC side does NOT: `ctrlCliff_fold_eval` (the Σ
+bridge, `:260`) is stated at `maGD`, and **`modexp.prog` declares one `define` of its own**
+(`revN`, `:12`), so `mxGD ≠ maGD` as a LIST and the `rfl` transport that works everywhere else in
+this campaign fails here.
+★ THE FIX IS THE PATTERN THIS SESSION USED FOUR TIMES: generalise `ctrlCliff_fold_eval` (and
+`ctrlOps_fold_eval`) over the `DefEnv`, taking the `ctrlCliff`/`ctrlOps`/`addCliff`/`popc`/`bit`
+lookups as hypotheses, exactly as `v_af`→`v_af_gen` and `popc_value_gen` are done. Then the two
+`modexp` rows are `mmip_specCostOK`'s proof with `3*multBits` replaced by `9*multBits`.
+⚠ `maRevRegSwap` also has no cost lemma anywhere — it is a constant-cell loop (three `CX` per
+trip, `cliff = 3n`), so it is `cost_unrollAsc_const`, ~10 lines, at fuel `F+5` (the cell's own
+three statements need their own `_ + 1`).
+
 `mxModMultFamily` is `mxModMultShor` at the SQUARED constants `(a^(2^i)) % N`, `(ainv^(2^i)) % N`,
 so its line is the above with those substituted — **and it therefore depends on `i`, which the
 declared line does not.** ⚠⚠ MEASURED, and this is the decisive control: at
