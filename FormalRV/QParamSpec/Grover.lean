@@ -1845,26 +1845,178 @@ def costLedger (n : Nat) (env : VarEnv) (aenv : ArrEnv) : FormalRV.QParamSpec.Co
   seq := fun ha hb => cost_seq ha hb
   one_mul := cost_zero_add
 
+/-- ★★★★★★ **THE LOOP RULE — `m` CELLS WHOSE COST MOVES WITH THE TRIP INDEX.**
+
+⚠⚠ **THIS IS THE GENERAL FORM, AND `cost_unrollAsc_const` BELOW IS ITS CONSTANT INSTANCE — NOT A
+SECOND RAIL.**  `cost_unrollAsc_const` demands `∀ k, (g k).costN? … = some c`: ONE cost for every
+trip.  A Draper carry-tree round (`⌊n/2ⁱ⌋` Toffolis at round `i`) and `Gidney2025`'s
+`gLoop2`/`gUnloop2` (whose step runs at `n = D−1−u`) both have a cell whose cost DEPENDS ON THE
+INDEX, and the constant rule cannot see them.  A per-paper agent proving Cain–Xu's QCLA columns
+named the absence of this rule as one of exactly two blockers.
+
+★ NOT A NEW INDUCTION.  It is `FormalRV.QParamSpec.Core.Ledger.unrollAsc` at `F := x` and the
+componentwise partial sum for `G` — exactly what the constant rule already was, with `F` no longer
+forced to ignore its argument.  The `skip`/`⨾`/`unrollAsc` walk is derived ONCE, in `Core/Ledger`. -/
+theorem cost_unrollAsc_sum (env : VarEnv) (aenv : ArrEnv) (n : Nat) (x : Nat → Cost)
+    {g : Nat → Circ} (hg : ∀ k, (g k).costN? n env aenv = some (x k)) :
+    ∀ m, (FormalRV.QParam.unrollAsc g m).costN? n env aenv
+      = some { t     := ∑ k ∈ Finset.range m, (x k).t
+             , toff  := ∑ k ∈ Finset.range m, (x k).toff
+             , cliff := ∑ k ∈ Finset.range m, (x k).cliff
+             , rot   := ∑ k ∈ Finset.range m, (x k).rot
+             , meas  := ∑ k ∈ Finset.range m, (x k).meas } :=
+  fun m => (costLedger n env aenv).unrollAsc x
+    (fun m => { t     := ∑ k ∈ Finset.range m, (x k).t
+              , toff  := ∑ k ∈ Finset.range m, (x k).toff
+              , cliff := ∑ k ∈ Finset.range m, (x k).cliff
+              , rot   := ∑ k ∈ Finset.range m, (x k).rot
+              , meas  := ∑ k ∈ Finset.range m, (x k).meas })
+    (by
+      show ({ t     := ∑ k ∈ Finset.range 0, (x k).t
+            , toff  := ∑ k ∈ Finset.range 0, (x k).toff
+            , cliff := ∑ k ∈ Finset.range 0, (x k).cliff
+            , rot   := ∑ k ∈ Finset.range 0, (x k).rot
+            , meas  := ∑ k ∈ Finset.range 0, (x k).meas } : Cost) = {}
+      simp)
+    (fun m => by
+      show ({ t     := ∑ k ∈ Finset.range (m+1), (x k).t
+            , toff  := ∑ k ∈ Finset.range (m+1), (x k).toff
+            , cliff := ∑ k ∈ Finset.range (m+1), (x k).cliff
+            , rot   := ∑ k ∈ Finset.range (m+1), (x k).rot
+            , meas  := ∑ k ∈ Finset.range (m+1), (x k).meas } : Cost)
+        = { t     := ∑ k ∈ Finset.range m, (x k).t
+          , toff  := ∑ k ∈ Finset.range m, (x k).toff
+          , cliff := ∑ k ∈ Finset.range m, (x k).cliff
+          , rot   := ∑ k ∈ Finset.range m, (x k).rot
+          , meas  := ∑ k ∈ Finset.range m, (x k).meas } + x m
+      simp [cost_add_eq, Finset.sum_range_succ])
+    m (fun k _ => hg k)
+
 /-- ★ The cost of an unrolled loop whose every cell costs the SAME — the `unrollAsc` form, which
-    is what `elabAt` produces (going through the raw `List.range` fold is unnecessary). -/
+    is what `elabAt` produces (going through the raw `List.range` fold is unnecessary).
+
+    ⚠ **RE-DERIVED 2026-08-24 AS THE CONSTANT INSTANCE OF `cost_unrollAsc_sum`.**  The STATEMENT
+    is byte-identical to what it always was — every consumer (`andChain_cost`,
+    `MeasAdderResource`, all seven `*_elab_cost` lemmas in `Audit/CainXu2026/ResourceProof.lean`)
+    is untouched — but there is now ONE loop induction on this rail instead of two. -/
 theorem cost_unrollAsc_const (env : VarEnv) (aenv : ArrEnv) (n : Nat) (c : Cost)
     {g : Nat → Circ} (hg : ∀ k, (g k).costN? n env aenv = some c) :
     ∀ m, (FormalRV.QParam.unrollAsc g m).costN? n env aenv
       = some { t := m * c.t, toff := m * c.toff, cliff := m * c.cliff, rot := m * c.rot,
-               meas := m * c.meas } :=
-  fun m => (costLedger n env aenv).unrollAsc (fun _ => c)
-    (fun m => { t := m * c.t, toff := m * c.toff, cliff := m * c.cliff, rot := m * c.rot,
-                meas := m * c.meas })
-    (by show ({ t := 0 * c.t, toff := 0 * c.toff, cliff := 0 * c.cliff, rot := 0 * c.rot,
-                meas := 0 * c.meas } : Cost) = {}; simp)
-    (fun m => by
-      show ({ t := (m+1) * c.t, toff := (m+1) * c.toff, cliff := (m+1) * c.cliff,
-              rot := (m+1) * c.rot, meas := (m+1) * c.meas } : Cost)
-        = { t := m * c.t, toff := m * c.toff, cliff := m * c.cliff, rot := m * c.rot,
-            meas := m * c.meas } + c
-      cases c
-      simp [cost_add_eq, Nat.succ_mul])
-    m (fun k _ => hg k)
+               meas := m * c.meas } := by
+  intro m
+  rw [cost_unrollAsc_sum env aenv n (fun _ => c) hg m]
+  simp [Finset.sum_const, Finset.card_range, smul_eq_mul]
+
+/-! #### §13.2b ★★★★ THE BITMASK CELL — `popc`, AND **NO THIRD INDUCTION**
+
+⚠ 14 of the 115 `FormalRV/Arithmetic/` gadgets are a loop whose cell is a BIT TEST ON A CONSTANT
+(`maPrepMasked`: `if (N >> k) % 2 = 1: CX(flag, 3*k)`).  `elabAt` decides that `if` at ELABORATION
+time (`elab_ite_true`/`elab_ite_false`), so cell `k` is EITHER the body OR `skip` — a VARYING cell,
+which is exactly what `cost_unrollAsc_sum` above already walks.
+
+★ SO NOTHING BELOW IS A LOOP RULE.  The first draft of this section proved
+`cost_unrollAsc_bitmask` by its own `Ledger.unrollAsc` instance and it type-checked — and it was a
+THIRD induction on a rail that had just been consolidated from two to one.  It was deleted.  What
+remains is the ARITHMETIC IDENTITY that turns `cost_unrollAsc_sum`'s componentwise answer at a
+bitmask cell into the `popc(n, x)` the `.prog` declares, which is the only part that was missing. -/
+
+/-- the `.prog`'s `popc(n, x) = Σ b < n . bit(x, b)`, at the Nat level. -/
+def popcN (C n : Nat) : Nat := ∑ k ∈ Finset.range n, (if Nat.testBit C k then 1 else 0)
+
+theorem popcN_succ (C j : Nat) :
+    popcN C (j + 1) = popcN C j + (if Nat.testBit C j then 1 else 0) :=
+  Finset.sum_range_succ _ _
+
+/-- ★★★★ **THE BRIDGE.**  A bitmask cell's componentwise partial sum IS `popcN * cellCost`.
+    Stated per-component because `Cost` has five independent fields and `cost_unrollAsc_sum`
+    answers componentwise, so each of the five keys lands on this one lemma. -/
+theorem sum_bitmask (C : Nat) (w : Nat) :
+    ∀ m, (∑ k ∈ Finset.range m, (if Nat.testBit C k then w else 0)) = popcN C m * w := by
+  intro m
+  induction m with
+  | zero => simp [popcN]
+  | succ j ih =>
+      rw [Finset.sum_range_succ, ih, popcN_succ, Nat.add_mul]
+      by_cases hb : Nat.testBit C j
+      · rw [if_pos hb, if_pos hb, Nat.one_mul]
+      · rw [if_neg hb, if_neg hb, Nat.zero_mul]
+
+/-- ⚠⚠ ANTI-VACUITY: the bridge really counts bits — `5 = 0b101` over 3 bits is 2, not 3 and not
+    0 — and it saturates past the top set bit rather than growing with the trip count. -/
+example : popcN 5 3 = 2 := by decide
+example : popcN 5 4 = 2 := by decide
+example : popcN 0 8 = 0 := by decide
+
+/-- ⚠ AND THE CONSTANT RULE GENUINELY DOES NOT APPLY: at `C = 5` cell 0 costs `w` and cell 1
+    costs `0`, so `cost_unrollAsc_const`'s hypothesis `∀ k, … = some c` is unsatisfiable here. -/
+example (w : Nat) (hw : w ≠ 0) :
+    (if Nat.testBit 5 0 then w else 0) ≠ (if Nat.testBit 5 1 then w else 0) := by
+  rw [show Nat.testBit 5 0 = true from by decide, show Nat.testBit 5 1 = false from by decide]
+  simpa using hw
+
+/-! #### §13.3a ★★★★★★ THE `call → forRange → leaf` DESCENT, ONCE
+
+⚠⚠ **THE EVIDENCE.**  `FormalRV/Audit/CainXu2026/ResourceProof.lean` carries SEVEN pricing lemmas
+(`qclaInitG_elab_cost`, `qclaInitP_`, `hadamards_`, `qclaSumOut_`, `qclaSumIn_`, `qclaNotB_`,
+`qclaMask_`) whose proof scripts are IDENTICAL modulo the gadget name, the argument list and the
+leaf: `obtain … := *_defines` → `show` at `f + 2 + 1` → `rw [elab_call_idM, hparams, hbody]` →
+`simp only [Circ.substE, …, elab_forRange]` → a second `show` transcribing the substituted cell →
+`rw [Nat.sub_zero, hnE]` → `cost_unrollAsc_const … (fun k => rfl)` → `and_intros <;> omega`.
+About twenty lines, seven times, for one descent.  `MeasAdderResource.lean`'s `*_elab_cost` family
+walks the same path.
+
+★ THE RULE BELOW IS THAT DESCENT.  The only lane-specific input left is `hbody` — the SUBSTITUTED
+body, which the lane already writes down in its `show` — and `hcell`, which every one of the seven
+discharges with `fun k => rfl`.  Nothing is re-derived: the loop step is `cost_unrollAsc_sum`. -/
+
+/-- ★★★★★★ **A GADGET WHOSE BODY IS ONE `for` LOOP PRICES AS THE SUM OF ITS CELLS.**
+
+`hbody` is the gadget's body AFTER parameter substitution — the term `elab_call_idM` hands back —
+so it is `rfl` at any literal gadget, and it is the only place a lane transcribes its own circuit.
+
+⚠ `lo`/`hi` are arbitrary `GExpr`s: the trip count is `hi.eval − lo.eval`, ℕ-monus and all, exactly
+as `elab_forRange` produces it.  ⚠ `hrev` is explicit because `name` is a VARIABLE here; at a
+literal name it is `rfl`. -/
+theorem cost_call_forRange_sum {genv : GadgetEnv} {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    {name : String} {d : GadgetDef} (hfind : GadgetEnv.find genv name = some d)
+    (args : List GExpr) {m : MapExpr} (hm : m.isId = true)
+    (hrev : FormalRV.Shor.Program.GateLang.isRev name = false)
+    {v : String} {lo hi : GExpr} {cell : Circ}
+    (hbody : d.body.substE (d.params.zip (args.map (fun e => GExpr.lit (e.eval eenv aenv))))
+      = Circ.forRange v lo hi cell)
+    (x : Nat → Cost)
+    (hcell : ∀ k, (elabAt genv aenv f ((v, lo.eval eenv aenv + k) :: eenv) cell).costN? 0 lenv aenv
+      = some (x k)) :
+    (elabAt genv aenv (f + 2) eenv (Circ.call name args m)).costN? 0 lenv aenv
+      = some { t     := ∑ k ∈ Finset.range (hi.eval eenv aenv - lo.eval eenv aenv), (x k).t
+             , toff  := ∑ k ∈ Finset.range (hi.eval eenv aenv - lo.eval eenv aenv), (x k).toff
+             , cliff := ∑ k ∈ Finset.range (hi.eval eenv aenv - lo.eval eenv aenv), (x k).cliff
+             , rot   := ∑ k ∈ Finset.range (hi.eval eenv aenv - lo.eval eenv aenv), (x k).rot
+             , meas  := ∑ k ∈ Finset.range (hi.eval eenv aenv - lo.eval eenv aenv), (x k).meas } := by
+  show (elabAt genv aenv (f + 1 + 1) eenv (Circ.call name args m)).costN? 0 lenv aenv = _
+  rw [FormalRV.QParam.elab_call_idM genv aenv (f + 1) eenv hfind args hm hrev, hbody,
+      FormalRV.QParam.elab_forRange genv aenv f eenv v lo hi cell]
+  exact cost_unrollAsc_sum lenv aenv 0 x hcell _
+
+/-- ★★★★★ **THE CONSTANT-CELL INSTANCE** — the shape all seven Cain–Xu pricing lemmas have.
+    `hn` names the trip count so the caller never touches `Nat.sub_zero` or the argument's
+    evaluation by hand. -/
+theorem cost_call_forRange_const {genv : GadgetEnv} {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    {name : String} {d : GadgetDef} (hfind : GadgetEnv.find genv name = some d)
+    (args : List GExpr) {m : MapExpr} (hm : m.isId = true)
+    (hrev : FormalRV.Shor.Program.GateLang.isRev name = false)
+    {v : String} {lo hi : GExpr} {cell : Circ}
+    (hbody : d.body.substE (d.params.zip (args.map (fun e => GExpr.lit (e.eval eenv aenv))))
+      = Circ.forRange v lo hi cell)
+    (c : Cost) (nv : Nat) (hn : hi.eval eenv aenv - lo.eval eenv aenv = nv)
+    (hcell : ∀ k, (elabAt genv aenv f ((v, lo.eval eenv aenv + k) :: eenv) cell).costN? 0 lenv aenv
+      = some c) :
+    (elabAt genv aenv (f + 2) eenv (Circ.call name args m)).costN? 0 lenv aenv
+      = some { t := nv * c.t, toff := nv * c.toff, cliff := nv * c.cliff, rot := nv * c.rot,
+               meas := nv * c.meas } := by
+  rw [cost_call_forRange_sum eenv lenv f hfind args hm hrev hbody (fun _ => c) hcell, hn]
+  simp [Finset.sum_const, Finset.card_range, smul_eq_mul]
 
 /-- ★★ **THE AND CHAIN COSTS `n − 2` TOFFOLI**, at abstract `n` — one `CCX` seed plus `n − 3` loop
     cells.  ⚠ ℕ-truncation is load-bearing: at `n = 3` the loop is empty and `1 + 0 = n − 2`; the
