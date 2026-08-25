@@ -297,6 +297,39 @@ theorem prep_yState_is_yKet : sMatrix2 * (hMatrix * zeroKet) = yKet := by
 
 #print axioms prep_yState_is_yKet
 
+
+/-! ## §8 ★★★★ **THE ANCILLA'S TWO OUTCOMES RESOLVE THE IDENTITY — THE JUNK, AS ALGEBRA**
+
+★ §5 leaves the output as `½·(Sψ⊗|+⟩)(⋯)ᴴ + ½·(Sψ⊗|−⟩)(⋯)ᴴ`.  The reason that is "S on the
+data and JUNK on the ancilla" — rather than an entangled mess — is exactly this: `|+⟩⟨+| + |−⟩⟨−|`
+is the IDENTITY, so the ancilla factor carries no dependence on `ψ` at all.
+
+⚠ THIS IS THE FACT A `ResourceLocal` JUNK CHANNEL NEEDS, and it is worth isolating: the full
+statement "output = Sψ ⊗ (I/2)" additionally needs a `kron` reindex between `Fin 2 × Fin 2` and
+`Fin 4`, which is bookkeeping this theorem does not depend on.  ◻ That reindex is the remaining
+step to the tensor form. -/
+
+theorem plus_minus_resolve :
+    plusKet * plusKet.conjTranspose + minusKet * minusKet.conjTranspose
+      = (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
+  have hne : ((Real.sqrt 2 : ℂ)) ≠ 0 := by
+    have : (0 : ℝ) < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
+    exact_mod_cast ne_of_gt this
+  have hhalf : ((Real.sqrt 2 : ℂ))⁻¹ ^ 2 = 1 / 2 := by
+    rw [inv_pow, sqrt2_sq]
+    norm_num
+  ext i j
+  -- ⚠ `rw` BEFORE `simp`, for the third time in this file: simp turns an outer product into
+  --   a `vecMul` that will not expand again.
+  rw [Matrix.add_apply, Matrix.mul_apply, Matrix.mul_apply, Fin.sum_univ_one,
+      Fin.sum_univ_one]
+  fin_cases i <;> fin_cases j <;>
+    simp [plusKet, minusKet, Matrix.one_apply, Matrix.conjTranspose_apply,
+          Complex.conj_ofReal] <;>
+    field_simp <;> rw [sqrt2_sq] <;> norm_num
+
+#print axioms plus_minus_resolve
+
 /-- ⚠⚠ **ANTI-VACUITY: the two axes are DIFFERENT operators.**  Without this, §2 could be four
 equations about one projector wearing two names, and §3 would collapse.  `Z⊗Z` and `I⊗X` disagree
 already at entry `(0,1)`: the first is diagonal, the second is not. -/
