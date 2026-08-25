@@ -63,26 +63,95 @@ def specBlocksOf (src : String) : List (String × List String) := Id.run do
   if let some u := cur then out := out ++ [(u, acc)]
   return out
 
+/-- ★★★ **THE `amps` LINE AND THE `define` TABLE, AS TEXT — the other half of what a spec MEANS.**
+
+⚠⚠ WITHOUT THESE THE TRANSFERRED CLAUSES ARE VACUOUS, AND SILENTLY SO.  `specBlocksOf` moves the
+clause TEXT across unchanged, which is necessary and is not sufficient: a clause is a term over a
+`define` table, and `SExpr.evalF`'s `.app` arm is `| none => 0` while `parseAtom` emits `.app f ps`
+for ANY name, declared or not.  So a `.qppm` carrying `ensures {{ Σ x . l1Update(…)(x) * … }}` and
+no table for `l1Update` states that the gadget produces the ZERO VECTOR — with no error, no warning,
+and every TEXT gate still byte-green.
+
+★ Measured before the table was carried: 65 of 126 transferred triples had at least one unresolved
+name, including all 8 of `20_Grover`'s.
+
+⚠ VERBATIM TEXT, for `specBlocksOf`'s own reason: folding the table here and re-printing it would
+need a `Defn` printer agreeing with the reader exactly — the round-trip this corpus has been bitten
+by nine times.  Lines out, same lines in.  The READER folds them.
+
+⚠ A `define` BODY MAY WRAP.  `20_Grover.prog`'s `grvAmp` and five lines of `30_MeasAdder.prog`
+continue onto an indented next line; taking only the `define` line would truncate the body into a
+DIFFERENT, well-formed expression.  Continuations are collected until the first unindented line.
+
+⚠ RESTORED 2026-08-24 — a git operation reverted it along with `QppmFile.amps`/`.defines`. -/
+def headerTablesOf (src : String) : List String × List String := Id.run do
+  let ls := (src.splitOn "\n").map (fun l => l.replace "\r" "")
+  let mut amps : List String := []
+  let mut defs : List String := []
+  let mut inDef := false
+  for l in ls do
+    -- ⚠ A `#` COMMENT MUST NOT RIDE INTO THE ARTIFACT — `Render.lean`'s directive is that a `.qppm`
+    --   carries none, and the reader enforces it by stripping `#` to end of line.
+    let noc := (l.splitOn "#").headD l
+    let tl := noc.trim
+    if noc.startsWith "amps" then
+      inDef := false
+      amps := amps ++ (((noc.drop 4).toString.splitOn ",").map String.trim).filter
+                        (fun x => !x.isEmpty)
+    else if noc.startsWith "define" then
+      inDef := true
+      defs := defs ++ [tl]
+    else if inDef && noc.startsWith " " && !tl.isEmpty then
+      defs := defs ++ ["  " ++ tl]
+    else if !tl.isEmpty then
+      inDef := false
+  return (amps.eraseDups, defs)
+
 /-- ★ WHERE EACH PROGRAM LIVES.  The corpus is NOT one directory: the arithmetic libraries sit
 beside the code they belong to, and `Exercise/` is a separate lineage.
 
 ⚠ THE CORPUS MOVED.  `FormalRV/QParamSpec/QParam/*.prog` became
 `FormalRV/QParamSpec/Corpus/<Subject>/*.prog`.  The emitter kept pointing at the old directory and
 wrote NOTHING — no error, just an empty run, because a missing source reads as empty text. -/
+-- ⚠⚠⚠ **THE THREE PAPERS LEFT THE CORPUS — AND THIS ROUTING HAS NOW BEEN REVERTED THREE TIMES.**
+--   On the owner's instruction the paper artifacts live beside the proofs that audit them:
+--       FormalRV/Audit/GidneyEkera2021/60_GE2021.{prog,qppm}
+--       FormalRV/Audit/Gidney2025/70_Gidney2025.{prog,qppm}
+--       FormalRV/Audit/CainXu2026/80_CainXu2026.{prog,qppm}
+--   The EXERCISES stay under `QParamSpec/Corpus/<Subject>/`.  ⚠ `srcOf` and `dstOf` are DUALS and
+--   must be edited TOGETHER: restoring only `dstOf` (as happened at 19:54) leaves the emitter able
+--   to WRITE to the right place but unable to READ, and it refuses every paper with
+--   "no such `.prog` file".  Measured immediately after that partial restore.
+-- ⚠⚠ **THE CORPUS HAS MOVED THREE TIMES AND THIS TABLE IS THE ONLY PLACE THAT KNOWS WHERE.**
+--   `Arithmetic/Adder/` no longer exists (`371e7814` split it); `30_MeasAdder` left
+--   `Corpus/MeasAdder/` (`eb23a442`); and the three PAPERS left the corpus entirely for
+--   `Audit/<Paper>/`.  A stale entry here does not fail loudly — it reads as a missing source,
+--   which the emitter reports and SKIPS, so the artifact silently keeps its old contents.
 def srcOf (nm : String) : String :=
-  if nm == "cuccaro" || nm == "gidney" then s!"FormalRV/Arithmetic/Adder/{nm}.prog"
+  if nm == "cuccaro" then "FormalRV/Arithmetic/Cuccaro/cuccaro.prog"
+  else if nm == "gidney" then "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog"
+  else if nm == "30_MeasAdder" then "FormalRV/Arithmetic/MeasuredAdder/30_MeasAdder.prog"
+  else if nm == "60_GE2021" then "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog"
+  else if nm == "70_Gidney2025" then "FormalRV/Audit/Gidney2025/70_Gidney2025.prog"
+  else if nm == "80_CainXu2026" then "FormalRV/Audit/CainXu2026/80_CainXu2026.prog"
   else if nm == "modmult" then "FormalRV/Arithmetic/ModMult/modmult.prog"
   else if nm.startsWith "ex_" then s!"Exercise/programs/{nm.drop 3}.prog"
+  -- ★ THE THREE PAPERS — under `Audit/<Paper>/`, not under the corpus.
+  else if nm == "60_GE2021" then "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog"
+  else if nm == "70_Gidney2025" then "FormalRV/Audit/Gidney2025/70_Gidney2025.prog"
+  else if nm == "80_CainXu2026" then "FormalRV/Audit/CainXu2026/80_CainXu2026.prog"
   else
     let subject :=
-      if nm == "01_primer" then "Primer"
+      -- ★ the small Pauli-only test pairs — the fragment the EXACT meta theory carries end to end
+      if nm.startsWith "90_" || nm.startsWith "91_" || nm.startsWith "92_"
+         || nm.startsWith "93_" || nm.startsWith "94_" then "Small"
+      else if nm == "01_primer" then "Primer"
       else if nm == "10_DJ" then "DJ"
       else if nm == "20_Grover" then "Grover"
       else if nm == "30_MeasAdder" then "MeasAdder"
       else if nm == "40_Lookup" then "Lookup"
       else if nm == "50_Shor" then "Shor"
-      else if nm == "60_GE2021" then "GE2021"
-      else "Gidney2025"
+      else "Lookup"
     s!"FormalRV/QParamSpec/Corpus/{subject}/{nm}.prog"
 
 /-- ★★★ **WHERE EACH ARTIFACT IS WRITTEN — the dual of the source lookup, and it must stay its dual.**

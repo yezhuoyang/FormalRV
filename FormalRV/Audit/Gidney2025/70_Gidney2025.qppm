@@ -1,190 +1,445 @@
 params  P, m, mx, my, D, cl, ell, f, w1, W1, w3, W3a, W3b, w4, W4, trunc, maskBits, gradBits, top, recTop, ehLogD, expBase, dlogBase, accBase, resBase, helpBase, addrBase, ppBase, recBase, gradBase, cb, primeStride, offL1, offL3a, offL3b, offL3c, offL4
+amps    α
+
+define bit(e, k)           = (e >> k) % 2
+define wordRev(n, x)       = Σ i < n . bit(x, i) * 2^(n - 1 - i)
+define popCountBelow(n, a)                 = Σ i < n . bit(a, i)
+define powMod(b, ex, md)                   = if md ≤ 1 then 0 else b^ex % md
+define modInv(a, p)                        = powMod(a, p - 2, p)
+define Mtrunc(nMod, tSh)                   = nMod // 2^tSh
+define contribOf(LL, p)                    = (LL // p) * modInv(LL // p, p)
+define bitXor(0, x, y)                     = 0
+define bitXor(n+1, x, y)                   = bitXor(n, x, y) + (bit(x, n) ⊕ bit(y, n)) * 2^n
+define bitAnd(0, x, y)                     = 0
+define bitAnd(n+1, x, y)                   = bitAnd(n, x, y) + bit(x, n) * bit(y, n) * 2^n
+define isSubmask(0, s, a)                  = 1
+define isSubmask(n+1, s, a)                = isSubmask(n, s, a) * (1 - bit(s, n) * (1 - bit(a, n)))
+define pAt(i)  = if i % 6 = 0 then 35597 else if i % 6 = 1 then 44071 else if i % 6 = 2 then 46103 else if i % 6 = 3 then 53719 else if i % 6 = 4 then 55819 else 65171
+define gpAt(i) = if i % 6 = 0 then 2 else if i % 6 = 1 then 3 else if i % 6 = 2 then 10 else if i % 6 = 3 then 6 else if i % 6 = 4 then 2 else 2
+define dgRow0(k) = if k = 0 then 1 else if k = 1 then 2 else if k = 2 then 4 else if k = 3 then 8 else if k = 4 then 16 else if k = 5 then 32 else if k = 6 then 6526 else if k = 7 then 16634 else if k = 8 then 16503 else if k = 9 then 8236 else if k = 10 then 2336 else if k = 11 then 24933 else if k = 12 then 14014 else if k = 13 then 6521 else if k = 14 then 16776 else if k = 15 then 8871 else 0
+define dgRow1(k) = if k = 0 then 12540 else if k = 1 then 25080 else if k = 2 then 6090 else if k = 3 then 12180 else if k = 4 then 24360 else if k = 5 then 4650 else if k = 6 then 39813 else if k = 7 then 3956 else if k = 8 then 16469 else if k = 9 then 30375 else if k = 10 then 28968 else if k = 11 then 37573 else if k = 12 then 36482 else if k = 13 then 15035 else if k = 14 then 23288 else if k = 15 then 13524 else 0
+define dgRow2(k) = if k = 0 then 36 else if k = 1 then 72 else if k = 2 then 144 else if k = 3 then 288 else if k = 4 then 576 else if k = 5 then 1152 else if k = 6 then 20244 else if k = 7 then 29674 else if k = 8 then 28447 else if k = 9 then 28001 else if k = 10 then 11214 else if k = 11 then 6004 else if k = 12 then 2192 else if k = 13 then 23948 else if k = 14 then 41472 else if k = 15 then 40676 else 0
+define dgRow3(k) = if k = 0 then 20686 else if k = 1 then 41372 else if k = 2 then 29026 else if k = 3 then 4334 else if k = 4 then 8668 else if k = 5 then 17336 else if k = 6 then 28659 else if k = 7 then 10794 else if k = 8 then 17253 else if k = 9 then 34780 else if k = 10 then 11392 else if k = 11 then 32503 else if k = 12 then 4629 else if k = 13 then 20775 else if k = 14 then 31396 else if k = 15 then 25159 else 0
+define dgRow4(k) = if k = 0 then 1 else if k = 1 then 2 else if k = 2 then 4 else if k = 3 then 8 else if k = 4 then 16 else if k = 5 then 32 else if k = 6 then 11330 else if k = 7 then 53823 else if k = 8 then 34025 else if k = 9 then 9651 else if k = 10 then 31304 else if k = 11 then 31248 else if k = 12 then 35012 else if k = 13 then 23304 else if k = 14 then 13787 else if k = 15 then 11345 else 0
+define dgRow5(k) = if k = 0 then 1 else if k = 1 then 2 else if k = 2 then 4 else if k = 3 then 8 else if k = 4 then 16 else if k = 5 then 32 else if k = 6 then 27410 else if k = 7 then 51226 else if k = 8 then 36629 else if k = 9 then 47022 else if k = 10 then 37553 else if k = 11 then 55595 else if k = 12 then 872 else if k = 13 then 62788 else if k = 14 then 49147 else if k = 15 then 45892 else 0
+define dhRow0(k) = if k = 0 then 1526 else if k = 1 then 26869 else if k = 2 then 31459 else if k = 3 then 21744 else if k = 4 then 2563 else if k = 5 then 5768 else if k = 6 then 29677 else if k = 7 then 32655 else if k = 8 then 23678 else if k = 9 then 6820 else if k = 10 then 14568 else if k = 11 then 23929 else if k = 12 then 10678 else if k = 13 then 10255 else if k = 14 then 6277 else if k = 15 then 10013 else 0
+define dhRow1(k) = if k = 0 then 15482 else if k = 1 then 43760 else if k = 2 then 22092 else if k = 3 then 41266 else if k = 4 then 22859 else if k = 5 then 39467 else if k = 6 then 3020 else if k = 7 then 4447 else if k = 8 then 34966 else if k = 9 then 40492 else if k = 10 then 44008 else if k = 11 then 4805 else if k = 12 then 20741 else if k = 13 then 28859 else if k = 14 then 29826 else if k = 15 then 3267 else 0
+define dhRow2(k) = if k = 0 then 2915 else if k = 1 then 11821 else if k = 2 then 34153 else if k = 3 then 6473 else if k = 4 then 3875 else if k = 5 then 14442 else if k = 6 then 3233 else if k = 7 then 22953 else if k = 8 then 10139 else if k = 9 then 7155 else if k = 10 then 8790 else if k = 11 then 28826 else if k = 12 then 34042 else if k = 13 then 17565 else if k = 14 then 41066 else if k = 15 then 14412 else 0
+define dhRow3(k) = if k = 0 then 6016 else if k = 1 then 4113 else if k = 2 then 34503 else if k = 3 then 31843 else if k = 4 then 39655 else if k = 5 then 23380 else if k = 6 then 15878 else if k = 7 then 53359 else if k = 8 then 52344 else if k = 9 then 12261 else if k = 10 then 15349 else if k = 11 then 6296 else if k = 12 then 37512 else if k = 13 then 11638 else if k = 14 then 20350 else if k = 15 then 698 else 0
+define dhRow4(k) = if k = 0 then 1742 else if k = 1 then 12391 else if k = 2 then 26103 else if k = 3 then 54684 else if k = 4 then 44721 else if k = 5 then 26825 else if k = 6 then 17500 else if k = 7 then 48959 else if k = 8 then 11319 else if k = 9 then 21138 else if k = 10 then 11855 else if k = 11 then 16103 else if k = 12 then 38173 else if k = 13 then 7872 else if k = 14 then 28974 else if k = 15 then 36656 else 0
+define dhRow5(k) = if k = 0 then 22181 else if k = 1 then 22809 else if k = 2 then 56698 else if k = 3 then 2669 else if k = 4 then 6712 else if k = 5 then 43733 else if k = 6 then 60562 else if k = 7 then 20168 else if k = 8 then 39255 else if k = 9 then 47781 else if k = 10 then 5840 else if k = 11 then 27706 else if k = 12 then 41033 else if k = 13 then 39201 else if k = 14 then 15517 else if k = 15 then 5738 else 0
+define dgAt(i, k) = if i % 6 = 0 then dgRow0(k) else if i % 6 = 1 then dgRow1(k) else if i % 6 = 2 then dgRow2(k) else if i % 6 = 3 then dgRow3(k) else if i % 6 = 4 then dgRow4(k) else dgRow5(k)
+define dhAt(i, k) = if i % 6 = 0 then dhRow0(k) else if i % 6 = 1 then dhRow1(k) else if i % 6 = 2 then dhRow2(k) else if i % 6 = 3 then dhRow3(k) else if i % 6 = 4 then dhRow4(k) else dhRow5(k)
+define dAtD(nP, i, k)                      = if nP ≤ i then 0 else dgAt(i, k)
+define dAtH(nP, i, k)                      = if nP ≤ i then 0 else dhAt(i, k)
+define dAtEH(nP, mxW, i, k)                = if k < mxW then dAtD(nP, i, k) else dAtH(nP, i, k - mxW)
+define dPrevEH(nP, mxW, i, k)              = if i = 0 then 0 else dAtEH(nP, mxW, i - 1, k)
+define lk1(0, nP, mxW, DW, wW, i, j, addr)   = 0
+define lk1(b+1, nP, mxW, DW, wW, i, j, addr) = if bit(addr, b) = 1 then (lk1(b, nP, mxW, DW, wW, i, j, addr) + (dAtEH(nP, mxW, i, j*wW + b) + 2^DW - dPrevEH(nP, mxW, i, j*wW + b) % 2^DW)) % 2^DW else lk1(b, nP, mxW, DW, wW, i, j, addr)
+define lookup1(nP, mxW, DW, wW, i, j, addr)  = lk1(wW, nP, mxW, DW, wW, i, j, addr)
+define pyLoop1At(0, nP, mxW, DW, wW, i, x0, y)   = x0
+define pyLoop1At(j+1, nP, mxW, DW, wW, i, x0, y) = (pyLoop1At(j, nP, mxW, DW, wW, i, x0, y) + lookup1(nP, mxW, DW, wW, i, j, (y >> j*wW) % 2^wW)) % 2^DW
+define pyLoop1(nP, mxW, DW, wW, WW, i, x0, y)    = pyLoop1At(WW, nP, mxW, DW, wW, i, x0, y)
+define l2thr(clW, md, n)                   = md * 2^(n - clW)
+define l2sub(clW, md, x, n)                = (x - x % 2^(n+1)) + (x % 2^(n+1) + 2^(n+1) - l2thr(clW, md, n) % 2^(n+1)) % 2^(n+1)
+define l2fix(clW, md, y, n)                = if bit(y, n) = 1 then (y - y % 2^n) + (y % 2^n + l2thr(clW, md, n)) % 2^n else y
+define loop2Step(clW, md, x, n)            = l2fix(clW, md, l2sub(clW, md, x, n), n)
+define pyLoop2At(0, DW, clW, md, x0)       = x0
+define pyLoop2At(k+1, DW, clW, md, x0)     = loop2Step(clW, md, pyLoop2At(k, DW, clW, md, x0), DW - 1 - k)
+define pyLoop2(DW, clW, md, x0)            = pyLoop2At(DW - clW, DW, clW, md, x0)
+define u2borrow(clW, md, x, n)             = if bit(x, n) = 1 then (x - x % 2^n) + (x % 2^n + 2^n - l2thr(clW, md, n) % 2^n) % 2^n else x
+define u2add(clW, md, y, n)                = (y - y % 2^(n+1)) + (y % 2^(n+1) + l2thr(clW, md, n)) % 2^(n+1)
+define unloop2Step(clW, md, x, n)          = u2add(clW, md, u2borrow(clW, md, x, n), n)
+define pyUnloop2At(0, DW, clW, md, x0)     = x0
+define pyUnloop2At(k+1, DW, clW, md, x0)   = unloop2Step(clW, md, pyUnloop2At(k, DW, clW, md, x0), clW + k)
+define pyUnloop2(DW, clW, md, x0)          = pyUnloop2At(DW - clW, DW, clW, md, x0)
+define lookup3cVal(i, addr)                = powMod(gpAt(i), addr, pAt(i))
+define lookup3aVal(wW, i, j, k, addr)      = ((addr % 2^wW * 2^(k*wW)) % pAt(i) * powMod(gpAt(i), (addr >> wW) * 2^(j*wW), pAt(i))) % pAt(i)
+define l3Round(0, wW, i, j, lHi, res)      = 0
+define l3Round(k+1, wW, i, j, lHi, res)    = (l3Round(k, wW, i, j, lHi, res) + lookup3aVal(wW, i, j, k, lHi * 2^wW + (res >> k*wW) % 2^wW)) % pAt(i)
+define l3Outer(0, wW, WB, i, dlog, res)    = res
+define l3Outer(u+1, wW, WB, i, dlog, res)  = l3Round(WB, wW, i, u + 2, (dlog >> (u+2)*wW) % 2^wW, l3Outer(u, wW, WB, i, dlog, res))
+define pyLoop3(wW, WA, WB, i, dlog)        = l3Outer(WA - 2, wW, WB, i, dlog, lookup3cVal(i, dlog % 2^(2*wW)))
+define lk4(0, wW, i, j, addr, LL, NN, tSh)   = 0
+define lk4(b+1, wW, i, j, addr, LL, NN, tSh) = if bit(addr, b) = 1 then (lk4(b, wW, i, j, addr, LL, NN, tSh) + ((contribOf(LL, pAt(i)) * 2^(j*wW + b) % LL % NN) >> tSh) % Mtrunc(NN, tSh)) % Mtrunc(NN, tSh) else lk4(b, wW, i, j, addr, LL, NN, tSh)
+define lookup4Val(wW, i, j, addr)          = lk4(wW, wW, i, j, addr, 14133829451403530443738076891, 765770679491, 20)
+define anfFold(0, a, W, tOff, addr)        = 0
+define anfFold(s+1, a, W, tOff, addr)      = bitXor(W, anfFold(s, a, W, tOff, addr), isSubmask(a, s, addr) * Tanf[tOff + s])
+define lookupVal(a, W, tOff, addr)         = anfFold(2^a, a, W, tOff, addr)
+define modAddBackVal(bits, p, b)           = (b + bit(b, bits) * p) % 2^(bits+1)
+define cmpCarry(n, a, b)                   = if 2^n ≤ a + b then 1 else 0
+define rzIndex(g, i)                       = g - i - 1
+define gnConst(g, w, j, mrec)              = Σ d < min(g, w - j) . (if d = 0 then 0 else bit(mrec, j + d) * 2^(g - d - 1))
+define ehSum(d)                            = d + 2
+define ehDisc(d, nMod)                     = ehSum(d) * ehSum(d) - 4*nMod
+define ehFactor(d, nMod)                   = (ehSum(d) - sqrt(ehDisc(d, nMod))) / 2
+define ekeraBalancedFactor(Delta, tB, tau) = if 2^(Delta+2) < 2^(2*tB) * 2^tau then 1 - 2^(Delta+2) / (2^(2*tB) * 2^tau) else 0
+define bmodAbs(u, nMod)                    = if u % nMod < (nMod + 1) // 2 then u % nMod else nMod - u % nMod
+define ehGoodPair(mW, lW, d, j, k)         = bmodAbs(d*j + 2^mW*k, 2^(lW + mW)) ≤ 2^(mW - 2)
+define toffLk(a)                           = 2^a - a - 1
+define cliffPPTotal(k)                     = 3*(2^k - k - 1) + 2*k + 2
+define cxTable(a, W, tOff)                 = Σ s < 2^a . popCountBelow(W, Tanf[tOff + s])
+define cliffLk(a, W, tOff)                 = cliffPPTotal(a) + cxTable(a, W, tOff)
+define toffVent(n)                         = toffLk(n // 2) + toffLk(n - n // 2)
+define czVent(n, W, tOff)                  = Σ b < W . Σ mL < 2^(n // 2) . popCountBelow(2^(n - n // 2), Tbar[tOff + b*2^(n // 2) + mL])
+define cliffVent(n, W, tOff)               = cliffPPTotal(n // 2) + cliffPPTotal(n - n // 2) + czVent(n, W, tOff)
+define cliffAdd(n)                         = 12*n - 13
+define cliffAddConst(W, d)                 = 2*popCountBelow(W, d) + 12*W - 6
+define cliffAddConstNC(W, d)               = 2*popCountBelow(W, d) + 12*W - 13
+define cliffCondAdd(W, p)                  = 2*popCountBelow(W, p) + 12*W - 13
+define cliffCmp(n)                         = 11*n - 3
+define cliffBack(bits, p)                  = 2*popCountBelow(bits+1, p) + 12*bits + 2
+define cliffGrad(g, w, j)                  = 2*max(0, min(g, w - j) - 1) + cliffAdd(g)
+define toffL1(WW, wW, DW)                  = WW*(toffLk(wW) + DW - 1)
+define measL1(WW, wW, DW)                  = WW*(toffLk(wW) + 2*DW - 1)
+define cliffL1(WW, wW, mW, DW, tOff)       = Σ j < WW . (2*min(wW, mW - j*wW) + cliffLk(wW, DW, tOff + j*2^wW) + cliffAdd(DW) + 2*DW)
+define cliffL2Step(n, clW, md)             = cliffAddConstNC(n+1, 2^(n+1) - md*2^(n - clW)) + cliffCondAdd(n, md*2^(n - clW))
+define cliffU2Step(n, clW, md)             = cliffCondAdd(n, 2^n - md*2^(n - clW)) + cliffAddConstNC(n+1, md*2^(n - clW))
+define toffL2(DW, clW)                     = Σ u < DW - clW . (2*(DW - 1 - u) - 1)
+define cliffL2(DW, clW, md)                = Σ u < DW - clW . cliffL2Step(DW - 1 - u, clW, md)
+define toffU2(DW, clW)                     = Σ u < DW - clW . (2*(clW + u) - 1)
+define cliffU2(DW, clW, md)                = Σ u < DW - clW . cliffU2Step(clW + u, clW, md)
+define toffL3Step(wW, ellW)                = toffLk(2*wW) + 2*ellW
+define measL3Step(wW, ellW)                = toffLk(2*wW) + 3*ellW + 2
+define cliffL3Step(wW, ellW, md, tOff)     = 4*wW + cliffLk(2*wW, ellW+1, tOff) + cliffAdd(ellW+1) + 2*(ellW+1) + cliffBack(ellW, md)
+define toffL3(wW, WA, WB, ellW)            = toffLk(2*wW) + (WA - 2)*WB*toffL3Step(wW, ellW)
+define measL3(wW, WA, WB, ellW)            = toffLk(2*wW) + (WA - 2)*(WB*measL3Step(wW, ellW) + ellW + 1) + ellW + 1
+define cliffL3(wW, WA, WB, ellW, md, tOff) = 4*wW + cliffLk(2*wW, ellW+1, tOff) + (Σ j < WA - 2 . Σ k < WB . cliffL3Step(wW, ellW, md, tOff + 2^(2*wW) + ((j+2)*WB + k)*2^(2*wW))) + (WA - 2)*5*(ellW+1) + ellW + 1
+define toffL4Step(wW, fW)                  = 2*toffLk(wW) + 3*fW + 1 + toffVent(wW)
+define measL4Step(wW, fW)                  = 2*toffLk(wW) + 5*fW + 4 + toffVent(wW)
+define cliffL4Step(wW, fW, tr, tOff)       = 2*wW + cliffLk(wW, fW+1, tOff) + cliffAdd(fW+1) + 2*(fW+1) + cliffBack(fW, tr) + cliffLk(wW, fW+1, tOff + 2^wW) + cliffCmp(fW+1) + 2*(fW+1) + cliffVent(wW, fW+1, tOff*4096)
+define toffL4(wW, WF, fW)                  = WF*toffL4Step(wW, fW)
+define measL4(wW, WF, fW)                  = WF*measL4Step(wW, fW)
+define cliffL4(wW, WF, fW, tr, tOff)       = Σ j < WF . cliffL4Step(wW, fW, tr, tOff + j*2*2^wW)
+define toffU3Step(wW, ellW)                = 2*toffLk(2*wW) + 3*ellW + 1 + toffVent(2*wW)
+define measU3Step(wW, ellW)                = 2*toffLk(2*wW) + 5*ellW + 5 + toffVent(2*wW)
+define cliffU3Step(wW, ellW, md, tOff, vOff) = 4*wW + cliffLk(2*wW, ellW+1, tOff) + cliffAdd(ellW+1) + 2*(ellW+1) + cliffBack(ellW, md) + 3 + cliffLk(2*wW, ellW+1, tOff + 2^(2*wW)) + cliffCmp(ellW+1) + 2*(ellW+1) + cliffVent(2*wW, ellW+1, vOff*4096)
+define toffU3(wW, WA, WB, ellW)            = (WA - 2)*2*WB*toffU3Step(wW, ellW) + toffVent(2*wW)
+define measU3(wW, WA, WB, ellW)            = (WA - 2)*2*WB*measU3Step(wW, ellW) + 2*(ellW+1) + toffVent(2*wW)
+define cliffU3(wW, WA, WB, ellW, md, tOff, vA, vC) = (Σ u < WA - 2 . Σ k < WB . cliffU3Step(wW, ellW, md, tOff + 2*((u+2)*(2*WB) + k)*2^(2*wW), tOff + 2*((u+2)*(2*WB) + k)*2^(2*wW))) + (Σ u < WA - 2 . Σ k < WB . cliffU3Step(wW, ellW, md, tOff + 2*((u+2)*(2*WB) + WB + k)*2^(2*wW), vA + 2^(2*wW) + ((u+2)*WB + k)*2^(2*wW))) + (WA - 2)*4*(ellW+1) + 3*(ellW+1) + 4*wW + cliffVent(2*wW, ellW+1, vC*4096)
+define toffOnePrime(i)                     = toffL1(W1, w1, D) + toffL2(D, cl) + toffL3(w3, W3a, W3b, ell) + toffL4(w4, W4, f) + toffU3(w3, W3a, W3b, ell) + toffU2(D, cl)
+define measOnePrime(i)                     = measL1(W1, w1, D) + toffL2(D, cl) + measL3(w3, W3a, W3b, ell) + measL4(w4, W4, f) + measU3(w3, W3a, W3b, ell) + toffU2(D, cl)
+define cliffOnePrime(i)                    = cliffL1(W1, w1, m, D, i*primeStride + offL1) + cliffL2(D, cl, pAt(i) - 1) + cliffL3(w3, W3a, W3b, ell, pAt(i), i*primeStride + offL3c) + cliffL4(w4, W4, f, trunc, i*primeStride + offL4) + cliffU3(w3, W3a, W3b, ell, pAt(i), i*primeStride + offL3b, i*primeStride + offL3a, i*primeStride + offL3c) + cliffU2(D, cl, pAt(i) - 1)
+define toffTail(tOff)                      = toffL1(W1, w1, D) + W1*toffVent(w1)
+define measTail(tOff)                      = measL1(W1, w1, D) + D + W1*toffVent(w1)
+define cliffTail(tOff)                     = cliffL1(W1, w1, m, D, tOff) + D + (Σ j < W1 . (2*w1 + cliffVent(w1, D, j*2^w1*4096)))
+define toffApprox(nP)                      = (Σ i < nP . toffOnePrime(i)) + toffTail(nP*primeStride)
+define measApprox(nP)                      = (Σ i < nP . measOnePrime(i)) + measTail(nP*primeStride)
+define cliffApprox(nP)                     = maskBits + (Σ i < nP . cliffOnePrime(i)) + cliffTail(nP*primeStride)
+define toffQft(w, g)                       = (w - 1)*(g - 1)
+define measQft(w, g)                       = w + (w - 1)*(g - 1)
+define cliffQft(w, g)                      = w + (Σ k < w - 1 . cliffGrad(g, w, k))
+
+gadget gPrimes(cb):
+  for 0 <= i < P:
+    gOnePrime(i, cb+i·(W1·(2^(w1)-w1+2·D-2)+(D-cl)·(D+cl-2)+(2^(2·w3)-2·w3-1+(W3a-2)·(W3b·(2^(2·w3)-2·w3+3·ell)+ell+1)+ell+1)+W4·(2·(2^(w4)-w4)+5·f+2^(w4/2)+2^(w4-w4/2)-w4)+((W3a-2)·((2·W3b)·(2·(2^(2·w3)-2·w3-1)+5·ell+5+2·(2^(w3)-w3-1)))+2·ell+2+2·(2^(w3)-w3-1))+(D-cl)·(D+cl-2))) @ id()
 
 gadget gApproxModexp(cb):
-  for 0 <= b < maskBits:
-    prepare |Y+> -> anc[0]
-    measure Z q[accBase+3·b+1] Z anc[0] -> m[0]
-    measure X anc[0] -> m[1]
-    when m[0]:
-      frame Z q[accBase+3·b+1]
-    when m[1]:
-      frame Z q[accBase+3·b+1]
-    prepare |Y+> -> anc[0]
-    measure X q[accBase+3·b+1] Z anc[0] -> m[0]
-    measure X anc[0] -> m[1]
-    when m[0]:
-      frame X q[accBase+3·b+1]
-    when m[1]:
-      frame X q[accBase+3·b+1]
-    prepare |Y+> -> anc[0]
-    measure Z q[accBase+3·b+1] Z anc[0] -> m[0]
-    measure X anc[0] -> m[1]
-    when m[0]:
-      frame Z q[accBase+3·b+1]
-    when m[1]:
-      frame Z q[accBase+3·b+1]
-  for 0 <= i < P:
-    gOnePrime(i) @ id()
-  gLoop1(W1, w1, m, D, expBase, dlogBase, addrBase, ppBase, P·primeStride, cb) @ id()
-  mzDescending(D, dlogBase+1, 3, cb) @ id()
-  for 0 <= j < W1:
-    cxCascade(w1, 1, expBase+j·w1, 1, addrBase) @ id()
-    ventPhaseup(w1, D, addrBase, ppBase, ppBase+2^(w1/2), (j·2^(w1))·4096, cb, 1) @ id()
-    cxCascade(w1, 1, expBase+j·w1, 1, addrBase) @ id()
+  scatterBand() @ id()
+  gPrimes(cb) @ id()
+  tailAfterPrimes(cb+P·(W1·(2^(w1)-w1+2·D-2)+(D-cl)·(D+cl-2)+(2^(2·w3)-2·w3-1+(W3a-2)·(W3b·(2^(2·w3)-2·w3+3·ell)+ell+1)+ell+1)+W4·(2·(2^(w4)-w4)+5·f+2^(w4/2)+2^(w4-w4/2)-w4)+((W3a-2)·((2·W3b)·(2·(2^(2·w3)-2·w3-1)+5·ell+5+2·(2^(w3)-w3-1)))+2·ell+2+2·(2^(w3)-w3-1))+(D-cl)·(D+cl-2))) @ id()
 
-gadget gOnePrime(i):
+gadget gOnePrime(i, cb):
   gLoop1(W1, w1, m, D, expBase, dlogBase, addrBase, ppBase, i·primeStride+offL1, cb) @ id()
-  gLoop2(D, cl, Pm1[i], dlogBase, cb) @ id()
-  gLoop3(w3, W3a, W3b, ell, Pmod[i], dlogBase, resBase, addrBase, ppBase, helpBase, i·primeStride+offL3c, recBase, cb) @ id()
-  gLoop4(w4, W4, f, trunc, resBase, accBase, addrBase, ppBase, i·primeStride+offL4, cb) @ id()
-  gUnloop3(w3, W3a, W3b, ell, Pmod[i], dlogBase, resBase, addrBase, ppBase, helpBase, i·primeStride+offL3b, i·primeStride+offL3c, i·primeStride+offL3a, recBase, cb) @ id()
-  gUnloop2(D, cl, Pm1[i], dlogBase, cb) @ id()
+  gLoop2(D, cl, Pm1[i], dlogBase, cb+W1·(2^(w1)-w1+2·D-2)) @ id()
+  gLoop3(w3, W3a, W3b, ell, Pmod[i], dlogBase, resBase, addrBase, ppBase, helpBase, i·primeStride+offL3c, recBase, cb+W1·(2^(w1)-w1+2·D-2)+(D-cl)·(D+cl-2)) @ id()
+  gLoop4(w4, W4, f, trunc, resBase, accBase, addrBase, ppBase, i·primeStride+offL4, cb+W1·(2^(w1)-w1+2·D-2)+(D-cl)·(D+cl-2)+(2^(2·w3)-2·w3-1+(W3a-2)·(W3b·(2^(2·w3)-2·w3+3·ell)+ell+1)+ell+1)) @ id()
+  gUnloop3(w3, W3a, W3b, ell, Pmod[i], dlogBase, resBase, addrBase, ppBase, helpBase, i·primeStride+offL3b, i·primeStride+offL3c, i·primeStride+offL3a, recBase, cb+W1·(2^(w1)-w1+2·D-2)+(D-cl)·(D+cl-2)+(2^(2·w3)-2·w3-1+(W3a-2)·(W3b·(2^(2·w3)-2·w3+3·ell)+ell+1)+ell+1)+W4·(2·(2^(w4)-w4)+5·f+2^(w4/2)+2^(w4-w4/2)-w4)) @ id()
+  gUnloop2(D, cl, Pm1[i], dlogBase, cb+W1·(2^(w1)-w1+2·D-2)+(D-cl)·(D+cl-2)+(2^(2·w3)-2·w3-1+(W3a-2)·(W3b·(2^(2·w3)-2·w3+3·ell)+ell+1)+ell+1)+W4·(2·(2^(w4)-w4)+5·f+2^(w4/2)+2^(w4-w4/2)-w4)+((W3a-2)·((2·W3b)·(2·(2^(2·w3)-2·w3-1)+5·ell+5+2·(2^(w3)-w3-1)))+2·ell+2+2·(2^(w3)-w3-1))) @ id()
 
 gadget gLoop1(W1, w1, m, D, expBase, dlogBase, addrBase, ppBase, tOff, cb):
   for 0 <= j < W1:
     cxCascade((if w1 < m-j·w1 then w1 else m-j·w1), 1, expBase+j·w1, 1, addrBase) @ id()
-    lookupPP(w1, D, addrBase, ppBase, dlogBase, 3, tOff+j·2^(w1)) @ id()
+    lookupPP(w1, D, addrBase, ppBase, dlogBase, 3, tOff+j·2^(w1), cb+j·(2^(w1)-w1+2·D-2)) @ id()
     @ shift(dlogBase):
-      gidneyAddNoCarry(D, cb) @ id()
-    mxDescending(D, dlogBase, 3, cb) @ id()
+      gidneyAddNoCarry(D, cb+j·(2^(w1)-w1+2·D-2)+2^(w1)-w1-1) @ id()
+    mxDescending(D, dlogBase, 3, cb+j·(2^(w1)-w1+2·D-2)+2^(w1)-w1-1+D-1) @ id()
     cxCascade((if w1 < m-j·w1 then w1 else m-j·w1), 1, expBase+j·w1, 1, addrBase) @ id()
 
 gadget gLoop2Step(n, cl, modulus, dlogBase, cb):
   @ shift(dlogBase):
-    addConstMeasured(n+1, 2^(n+1)-modulus·2^(n-cl), cb) @ id()
+    addConstNoCarry(n+1, 2^(n+1)-modulus·2^(n-cl), cb) @ id()
   @ shift(dlogBase):
-    conditionalAddPNC(n, 3·n+1, modulus·2^(n-cl), cb) @ id()
+    conditionalAddPNC(n, 3·n+1, modulus·2^(n-cl), cb+n) @ id()
 
 gadget gLoop2(D, cl, modulus, dlogBase, cb):
   for 0 <= u < D-cl:
-    gLoop2Step(D-1-u, cl, modulus, dlogBase, cb) @ id()
+    gLoop2Step(D-1-u, cl, modulus, dlogBase, cb+u·(2·D-2-u)) @ id()
 
 gadget gUnloop2Step(n, cl, modulus, dlogBase, cb):
   @ shift(dlogBase):
     conditionalAddPNC(n, 3·n+1, 2^(n)-modulus·2^(n-cl), cb) @ id()
   @ shift(dlogBase):
-    addConstMeasured(n+1, modulus·2^(n-cl), cb) @ id()
+    addConstNoCarry(n+1, modulus·2^(n-cl), cb+(n-1)) @ id()
 
 gadget gUnloop2(D, cl, modulus, dlogBase, cb):
   for 0 <= u < D-cl:
-    gUnloop2Step(cl+u, cl, modulus, dlogBase, cb) @ id()
+    gUnloop2Step(cl+u, cl, modulus, dlogBase, cb+u·(2·cl+u-2)) @ id()
 
 gadget gLoop3Step(w3, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, j, k, tOff, rslot, cb):
   cxCascade(w3, 3, dlogBase+3·(j·w3)+1, 1, addrBase+w3) @ id()
   cxCascade(w3, 3, resBase+3·(k·w3)+1, 1, addrBase) @ id()
-  lookupPP(2·w3, ell+1, addrBase, ppBase, helpBase, 3, tOff) @ id()
+  lookupPP(2·w3, ell+1, addrBase, ppBase, helpBase, 3, tOff, cb) @ id()
   @ shift(helpBase):
-    gidneyModAddSub(ell, cb) @ id()
-  mxDescending(ell+1, helpBase, 3, cb) @ id()
+    gidneyModAddSub(ell, cb+2^(2·w3)-2·w3-1) @ id()
+  mxDescending(ell+1, helpBase, 3, cb+2^(2·w3)-2·w3-1+ell) @ id()
   @ shift(helpBase):
-    gidneyModAddBackRec(ell, modulus, rslot, cb) @ id()
+    gidneyModAddBackRec(ell, modulus, rslot-(cb+2^(2·w3)-2·w3+2·ell), cb+2^(2·w3)-2·w3+2·ell) @ id()
   cxCascade(w3, 3, resBase+3·(k·w3)+1, 1, addrBase) @ id()
   cxCascade(w3, 3, dlogBase+3·(j·w3)+1, 1, addrBase+w3) @ id()
 
 gadget gLoop3(w3, W3a, W3b, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, tOff, recBase, cb):
   cxCascade(2·w3, 3, dlogBase+1, 1, addrBase) @ id()
-  lookupPP(2·w3, ell+1, addrBase, ppBase, resBase+1, 3, tOff) @ id()
+  lookupPP(2·w3, ell+1, addrBase, ppBase, resBase+1, 3, tOff, cb) @ id()
   cxCascade(2·w3, 3, dlogBase+1, 1, addrBase) @ id()
   for 2 <= j < W3a:
     for 0 <= k < W3b:
-      gLoop3Step(w3, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, j, k, tOff+2^(2·w3)+(j·W3b+k)·2^(2·w3), recBase+(j-2)·W3b+k, cb) @ id()
+      gLoop3Step(w3, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, j, k, tOff+2^(2·w3)+(j·W3b+k)·2^(2·w3), recBase+(j-2)·W3b+k, cb+2^(2·w3)-2·w3-1+(j-2)·(W3b·(2^(2·w3)-2·w3+3·ell)+ell+1)+k·(2^(2·w3)-2·w3+3·ell)) @ id()
     accYSwapG(ell+1, resBase+1, 3, helpBase+1, 3) @ id()
-    mxDescending(ell+1, helpBase+1, 3, cb) @ id()
-  mzDescending(ell+1, helpBase+1, 3, cb) @ id()
+    mxDescending(ell+1, helpBase+1, 3, cb+2^(2·w3)-2·w3-1+(j-2)·(W3b·(2^(2·w3)-2·w3+3·ell)+ell+1)+W3b·(2^(2·w3)-2·w3+3·ell)) @ id()
+  mzDescending(ell+1, helpBase+1, 3, cb+2^(2·w3)-2·w3-1+(W3a-2)·(W3b·(2^(2·w3)-2·w3+3·ell)+ell+1)) @ id()
 
 gadget gLoop4Step(w4, f, trunc, resBase, accBase, addrBase, ppBase, j, tOff, cb):
   cxCascade(w4, 3, resBase+3·(j·w4)+1, 1, addrBase) @ id()
-  lookupPP(w4, f+1, addrBase, ppBase, accBase, 3, tOff) @ id()
+  lookupPP(w4, f+1, addrBase, ppBase, accBase, 3, tOff, cb) @ id()
   @ shift(accBase):
-    gidneyModAddSub(f, cb) @ id()
-  mxDescending(f+1, accBase, 3, cb) @ id()
+    gidneyModAddSub(f, cb+2^(w4)-w4-1) @ id()
+  mxDescending(f+1, accBase, 3, cb+2^(w4)-w4-1+f) @ id()
   @ shift(accBase):
-    gidneyModAddBack(f, trunc, cb) @ id()
-  when c[3·(f+1)+2]:
-    lookupPP(w4, f+1, addrBase, ppBase, accBase, 3, tOff+2^(w4)) @ id()
+    prepare |Y+> -> anc[0]
+    measure Z q[3·f+1] X q[3·(f+1)+2] Z anc[0] -> m[0]
+    measure X anc[0] -> m[1]
+    when m[0]:
+      frame Z q[3·f+1] X q[3·(f+1)+2]
+    when m[1]:
+      frame Z q[3·f+1] X q[3·(f+1)+2]
+    prepare |Y+> -> anc[0]
+    measure Z q[3·f+1] Z anc[0] -> m[0]
+    measure X anc[0] -> m[1]
+    when m[0]:
+      frame Z q[3·f+1]
+    when m[1]:
+      frame Z q[3·f+1]
+    frame Z q[3·f+1]
+    prepare |Y+> -> anc[0]
+    measure X q[3·(f+1)+2] Z anc[0] -> m[0]
+    measure X anc[0] -> m[1]
+    when m[0]:
+      frame X q[3·(f+1)+2]
+    when m[1]:
+      frame X q[3·(f+1)+2]
+    frame X q[3·(f+1)+2]
+    conditionalAddPNC(f+1, 3·(f+1)+2, trunc, cb+2^(w4)-w4+2·f) @ id()
+    prepare |Y+> -> anc[0]
+    measure Z q[3·(f+1)+2] Z anc[0] -> m[0]
+    measure X anc[0] -> m[1]
+    when m[0]:
+      frame Z q[3·(f+1)+2]
+    when m[1]:
+      frame Z q[3·(f+1)+2]
+    prepare |Y+> -> anc[0]
+    measure X q[3·(f+1)+2] Z anc[0] -> m[0]
+    measure X anc[0] -> m[1]
+    when m[0]:
+      frame X q[3·(f+1)+2]
+    when m[1]:
+      frame X q[3·(f+1)+2]
+    prepare |Y+> -> anc[0]
+    measure Z q[3·(f+1)+2] Z anc[0] -> m[0]
+    measure X anc[0] -> m[1]
+    when m[0]:
+      frame Z q[3·(f+1)+2]
+    when m[1]:
+      frame Z q[3·(f+1)+2]
+    measure Z q[3·(f+1)+2] -> c[cb+2^(w4)-w4+2·f+f]
+    when c[cb+2^(w4)-w4+2·f+f]:
+      frame X q[3·(f+1)+2]
+  when c[cb+2^(w4)-w4+2·f+f]:
+    lookupPP(w4, f+1, addrBase, ppBase, accBase, 3, tOff+2^(w4), cb+2^(w4)-w4+3·f+1) @ id()
     @ shift(accBase):
-      gidneyCompare(f+1, cb) @ id()
-    mxDescending(f+1, accBase, 3, cb) @ id()
-  ventPhaseup(w4, f+1, addrBase, ppBase, ppBase+2^(w4/2), tOff·4096, cb, 1) @ id()
+      gidneyCompare(f+1, cb+2·(2^(w4)-w4)+3·f) @ id()
+    mxDescending(f+1, accBase, 3, cb+2·(2^(w4)-w4)+4·f+1) @ id()
+  powerProduct(w4/2, addrBase, ppBase) @ id()
+  powerProduct(w4-w4/2, addrBase+w4/2, ppBase+2^(w4/2)) @ id()
+  for 0 <= b < f+1:
+    when c[cb+2·(2^(w4)-w4)+4·f+1+b]:
+      maskedPhaseFlips(w4/2, w4-w4/2, ppBase, ppBase+2^(w4/2), tOff·4096+b·2^(w4/2)) @ id()
+  powerProductRelease(w4/2, addrBase, ppBase, cb+2·(2^(w4)-w4)+5·f+2) @ id()
+  powerProductRelease(w4-w4/2, addrBase+w4/2, ppBase+2^(w4/2), cb+2·(2^(w4)-w4)+5·f+2+2^(w4/2)-w4/2-1) @ id()
   cxCascade(w4, 3, resBase+3·(j·w4)+1, 1, addrBase) @ id()
 
 gadget gLoop4(w4, W4, f, trunc, resBase, accBase, addrBase, ppBase, tOff, cb):
   for 0 <= j < W4:
-    gLoop4Step(w4, f, trunc, resBase, accBase, addrBase, ppBase, j, tOff+(j·2)·2^(w4), cb) @ id()
+    gLoop4Step(w4, f, trunc, resBase, accBase, addrBase, ppBase, j, tOff+(j·2)·2^(w4), cb+j·(2·(2^(w4)-w4)+5·f+2^(w4/2)+2^(w4-w4/2)-w4)) @ id()
 
-gadget gUnloop3Step(w3, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, j, k, tOff, ventOff, rslot, xslot, cb):
+gadget gUnloop3Step(w3, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, j, k, tOff, ventOff, rOff, cb):
   cxCascade(w3, 3, dlogBase+3·(j·w3)+1, 1, addrBase+w3) @ id()
   cxCascade(w3, 3, resBase+3·(k·w3)+1, 1, addrBase) @ id()
-  lookupPP(2·w3, ell+1, addrBase, ppBase, helpBase, 3, tOff) @ id()
+  lookupPP(2·w3, ell+1, addrBase, ppBase, helpBase, 3, tOff, cb) @ id()
   @ shift(helpBase):
-    gidneyModAddSub(ell, cb) @ id()
-  mxDescending(ell+1, helpBase, 3, cb) @ id()
+    gidneyModAddSub(ell, cb+2^(2·w3)-2·w3-1) @ id()
+  mxDescending(ell+1, helpBase, 3, cb+2^(2·w3)-2·w3-1+ell) @ id()
   @ shift(helpBase):
-    gidneyModAddBack(ell, modulus, cb) @ id()
-  when c[3·(ell+1)+2]:
+    prepare |Y+> -> anc[0]
+    measure Z q[3·ell+1] X q[3·(ell+1)+2] Z anc[0] -> m[0]
+    measure X anc[0] -> m[1]
+    when m[0]:
+      frame Z q[3·ell+1] X q[3·(ell+1)+2]
+    when m[1]:
+      frame Z q[3·ell+1] X q[3·(ell+1)+2]
+    prepare |Y+> -> anc[0]
+    measure Z q[3·ell+1] Z anc[0] -> m[0]
+    measure X anc[0] -> m[1]
+    when m[0]:
+      frame Z q[3·ell+1]
+    when m[1]:
+      frame Z q[3·ell+1]
+    frame Z q[3·ell+1]
+    prepare |Y+> -> anc[0]
+    measure X q[3·(ell+1)+2] Z anc[0] -> m[0]
+    measure X anc[0] -> m[1]
+    when m[0]:
+      frame X q[3·(ell+1)+2]
+    when m[1]:
+      frame X q[3·(ell+1)+2]
+    frame X q[3·(ell+1)+2]
+    conditionalAddPNC(ell+1, 3·(ell+1)+2, modulus, cb+2^(2·w3)-2·w3-1+2·ell+1) @ id()
+    prepare |Y+> -> anc[0]
+    measure Z q[3·(ell+1)+2] Z anc[0] -> m[0]
+    measure X anc[0] -> m[1]
+    when m[0]:
+      frame Z q[3·(ell+1)+2]
+    when m[1]:
+      frame Z q[3·(ell+1)+2]
+    prepare |Y+> -> anc[0]
+    measure X q[3·(ell+1)+2] Z anc[0] -> m[0]
+    measure X anc[0] -> m[1]
+    when m[0]:
+      frame X q[3·(ell+1)+2]
+    when m[1]:
+      frame X q[3·(ell+1)+2]
+    prepare |Y+> -> anc[0]
+    measure Z q[3·(ell+1)+2] Z anc[0] -> m[0]
+    measure X anc[0] -> m[1]
+    when m[0]:
+      frame Z q[3·(ell+1)+2]
+    when m[1]:
+      frame Z q[3·(ell+1)+2]
+    measure Z q[3·(ell+1)+2] -> c[cb+2^(2·w3)-2·w3-1+2·ell+1+ell]
+    when c[cb+2^(2·w3)-2·w3-1+2·ell+1+ell]:
+      frame X q[3·(ell+1)+2]
+  when c[cb+2^(2·w3)-2·w3-1+2·ell+1+ell]:
     frame X q[helpBase+3·(ell+1)+2]
-  when c[rslot]:
+  when c[cb+rOff]:
     frame X q[helpBase+3·(ell+1)+2]
-  measure Z q[helpBase+3·(ell+1)+2] -> c[xslot]
-  when c[xslot]:
+  measure Z q[helpBase+3·(ell+1)+2] -> c[cb+2^(2·w3)-2·w3-1+2·ell+1+ell+1]
+  when c[cb+2^(2·w3)-2·w3-1+2·ell+1+ell+1]:
     frame X q[helpBase+3·(ell+1)+2]
-  when c[xslot]:
-    lookupPP(2·w3, ell+1, addrBase, ppBase, helpBase, 3, tOff+2^(2·w3)) @ id()
+  when c[cb+2^(2·w3)-2·w3-1+2·ell+1+ell+1]:
+    lookupPP(2·w3, ell+1, addrBase, ppBase, helpBase, 3, tOff+2^(2·w3), cb+2^(2·w3)-2·w3-1+3·ell+3) @ id()
     @ shift(helpBase):
-      gidneyCompare(ell+1, cb) @ id()
-    mxDescending(ell+1, helpBase, 3, cb) @ id()
-  ventPhaseup(2·w3, ell+1, addrBase, ppBase, ppBase+2^(w3), ventOff·4096, cb, 1) @ id()
+      gidneyCompare(ell+1, cb+2·(2^(2·w3)-2·w3-1)+3·ell+3) @ id()
+    mxDescending(ell+1, helpBase, 3, cb+2·(2^(2·w3)-2·w3-1)+4·ell+4) @ id()
+  powerProduct(w3, addrBase, ppBase) @ id()
+  powerProduct(w3, addrBase+w3, ppBase+2^(w3)) @ id()
+  for 0 <= b < ell+1:
+    when c[cb+2·(2^(2·w3)-2·w3-1)+4·ell+4+b]:
+      maskedPhaseFlips(w3, w3, ppBase, ppBase+2^(w3), ventOff·4096+b·2^(w3)) @ id()
+  powerProductRelease(w3, addrBase, ppBase, cb+2·(2^(2·w3)-2·w3-1)+5·ell+5) @ id()
+  powerProductRelease(w3, addrBase+w3, ppBase+2^(w3), cb+2·(2^(2·w3)-2·w3-1)+5·ell+5+2^(w3)-w3-1) @ id()
   cxCascade(w3, 3, resBase+3·(k·w3)+1, 1, addrBase) @ id()
   cxCascade(w3, 3, dlogBase+3·(j·w3)+1, 1, addrBase+w3) @ id()
+
+gadget gUnloop3HalfA(w3, W3a, W3b, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, u2, tOff, recBase, cb):
+  for 0 <= k2 < W3b:
+    gUnloop3Step(w3, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, W3a-1-u2, W3b-1-k2, tOff+(2·((W3a-1-u2)·(2·W3b)+W3b-1-k2))·2^(2·w3), tOff+(2·((W3a-1-u2)·(2·W3b)+W3b-1-k2))·2^(2·w3), recBase+(W3a-2)·W3b-cb, cb+k2·(2·(2^(2·w3)-2·w3-1)+5·ell+5+2·(2^(w3)-w3-1))) @ id()
+
+gadget gUnloop3HalfB(w3, W3a, W3b, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, u2, tOff, ventA, recBase, cb):
+  for 0 <= k2 < W3b:
+    gUnloop3Step(w3, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, W3a-1-u2, W3b-1-k2, tOff+(2·((W3a-1-u2)·(2·W3b)+W3b+W3b-1-k2))·2^(2·w3), ventA+2^(2·w3)+((W3a-1-u2)·W3b+W3b-1-k2)·2^(2·w3), recBase+(W3a-3-u2)·W3b+W3b-1-k2-cb, cb+k2·(2·(2^(2·w3)-2·w3-1)+5·ell+5+2·(2^(w3)-w3-1))) @ id()
+
+gadget gUnloop3Round(w3, W3a, W3b, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, u2, tOff, ventA, recBase, cb):
+  gUnloop3HalfA(w3, W3a, W3b, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, u2, tOff, recBase, cb) @ id()
+  ventCorrectAt(cb+(W3b-1)·(2·(2^(2·w3)-2·w3-1)+5·ell+5+2·(2^(w3)-w3-1))+2·(2^(2·w3)-2·w3-1)+4·ell+4, 1, ell+1, helpBase+1, 3) @ id()
+  accYSwapG(ell+1, resBase+1, 3, helpBase+1, 3) @ id()
+  gUnloop3HalfB(w3, W3a, W3b, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, u2, tOff, ventA, recBase, cb+W3b·(2·(2^(2·w3)-2·w3-1)+5·ell+5+2·(2^(w3)-w3-1))) @ id()
+
+gadget gUnloop3Rounds(w3, W3a, W3b, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, tOff, ventA, recBase, cb):
+  for 0 <= u2 < W3a-2:
+    gUnloop3Round(w3, W3a, W3b, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, u2, tOff, ventA, recBase, cb+u2·((2·W3b)·(2·(2^(2·w3)-2·w3-1)+5·ell+5+2·(2^(w3)-w3-1)))) @ id()
 
 gadget gUnloop3(w3, W3a, W3b, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, tOff, ventC, ventA, recBase, cb):
-  for W3a-2 > u >= 0:
-    for W3b > k >= 0:
-      gUnloop3Step(w3, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, u+2, k, tOff+(2·((u+2)·(2·W3b)+k))·2^(2·w3), tOff+(2·((u+2)·(2·W3b)+k))·2^(2·w3), recBase+(W3a-2)·W3b, recBase+(W3a-2)·W3b+1, cb) @ id()
-    ventCorrectAt(cb, 1, ell+1, helpBase+1, 3) @ id()
-    accYSwapG(ell+1, resBase+1, 3, helpBase+1, 3) @ id()
-    for W3b > k >= 0:
-      gUnloop3Step(w3, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, u+2, k, tOff+(2·((u+2)·(2·W3b)+W3b+k))·2^(2·w3), ventA+2^(2·w3)+((u+2)·W3b+k)·2^(2·w3), recBase+u·W3b+k, recBase+(W3a-2)·W3b+1, cb) @ id()
-  mzDescending(ell+1, helpBase+1, 3, cb) @ id()
-  mxDescending(ell+1, resBase+1, 3, cb) @ id()
+  gUnloop3Rounds(w3, W3a, W3b, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, tOff, ventA, recBase, cb) @ id()
+  mzDescending(ell+1, helpBase+1, 3, cb+(W3a-2)·((2·W3b)·(2·(2^(2·w3)-2·w3-1)+5·ell+5+2·(2^(w3)-w3-1)))) @ id()
+  for 0 <= b < ell+1:
+    prepare |Y+> -> anc[0]
+    measure Z q[resBase+1+3·b] Z anc[0] -> m[0]
+    measure X anc[0] -> m[1]
+    when m[0]:
+      frame Z q[resBase+1+3·b]
+    when m[1]:
+      frame Z q[resBase+1+3·b]
+    prepare |Y+> -> anc[0]
+    measure X q[resBase+1+3·b] Z anc[0] -> m[0]
+    measure X anc[0] -> m[1]
+    when m[0]:
+      frame X q[resBase+1+3·b]
+    when m[1]:
+      frame X q[resBase+1+3·b]
+    prepare |Y+> -> anc[0]
+    measure Z q[resBase+1+3·b] Z anc[0] -> m[0]
+    measure X anc[0] -> m[1]
+    when m[0]:
+      frame Z q[resBase+1+3·b]
+    when m[1]:
+      frame Z q[resBase+1+3·b]
+    measure Z q[resBase+1+3·b] -> c[cb+(W3a-2)·((2·W3b)·(2·(2^(2·w3)-2·w3-1)+5·ell+5+2·(2^(w3)-w3-1)))+ell+1+b]
+    when c[cb+(W3a-2)·((2·W3b)·(2·(2^(2·w3)-2·w3-1)+5·ell+5+2·(2^(w3)-w3-1)))+ell+1+b]:
+      frame X q[resBase+1+3·b]
   cxCascade(2·w3, 3, dlogBase+1, 1, addrBase) @ id()
-  ventPhaseup(2·w3, ell+1, addrBase, ppBase, ppBase+2^(w3), ventC·4096, cb, 1) @ id()
+  powerProduct(w3, addrBase, ppBase) @ id()
+  powerProduct(w3, addrBase+w3, ppBase+2^(w3)) @ id()
+  for 0 <= b < ell+1:
+    when c[cb+(W3a-2)·((2·W3b)·(2·(2^(2·w3)-2·w3-1)+5·ell+5+2·(2^(w3)-w3-1)))+ell+1+b]:
+      maskedPhaseFlips(w3, w3, ppBase, ppBase+2^(w3), ventC·4096+b·2^(w3)) @ id()
+  powerProductRelease(w3, addrBase, ppBase, cb+(W3a-2)·((2·W3b)·(2·(2^(2·w3)-2·w3-1)+5·ell+5+2·(2^(w3)-w3-1)))+2·ell+2) @ id()
+  powerProductRelease(w3, addrBase+w3, ppBase+2^(w3), cb+(W3a-2)·((2·W3b)·(2·(2^(2·w3)-2·w3-1)+5·ell+5+2·(2^(w3)-w3-1)))+2·ell+2+2^(w3)-w3-1) @ id()
   cxCascade(2·w3, 3, dlogBase+1, 1, addrBase) @ id()
 
 gadget mxDescending(W, base, stride, cb):
   for 0 <= k < W:
     prepare |Y+> -> anc[0]
-    measure Z q[base+stride·(W-1-k)] Z anc[0] -> m[0]
+    measure Z q[base+stride·k] Z anc[0] -> m[0]
     measure X anc[0] -> m[1]
     when m[0]:
-      frame Z q[base+stride·(W-1-k)]
+      frame Z q[base+stride·k]
     when m[1]:
-      frame Z q[base+stride·(W-1-k)]
+      frame Z q[base+stride·k]
     prepare |Y+> -> anc[0]
-    measure X q[base+stride·(W-1-k)] Z anc[0] -> m[0]
+    measure X q[base+stride·k] Z anc[0] -> m[0]
     measure X anc[0] -> m[1]
     when m[0]:
-      frame X q[base+stride·(W-1-k)]
+      frame X q[base+stride·k]
     when m[1]:
-      frame X q[base+stride·(W-1-k)]
+      frame X q[base+stride·k]
     prepare |Y+> -> anc[0]
-    measure Z q[base+stride·(W-1-k)] Z anc[0] -> m[0]
+    measure Z q[base+stride·k] Z anc[0] -> m[0]
     measure X anc[0] -> m[1]
     when m[0]:
-      frame Z q[base+stride·(W-1-k)]
+      frame Z q[base+stride·k]
     when m[1]:
-      frame Z q[base+stride·(W-1-k)]
-    measure Z q[base+stride·(W-1-k)] -> c[cb+(W-1-k)]
-    when c[cb+(W-1-k)]:
-      frame X q[base+stride·(W-1-k)]
+      frame Z q[base+stride·k]
+    measure Z q[base+stride·k] -> c[cb+k]
+    when c[cb+k]:
+      frame X q[base+stride·k]
 
 gadget mzDescending(W, base, stride, cb):
   for 0 <= k < W:
-    measure Z q[base+stride·(W-1-k)] -> c[cb+(W-1-k)]
-    when c[cb+(W-1-k)]:
-      frame X q[base+stride·(W-1-k)]
+    measure Z q[base+stride·k] -> c[cb+k]
+    when c[cb+k]:
+      frame X q[base+stride·k]
 
-gadget lookupPP(a, W, addrBase, ppBase, posBase, posStride, tOff):
+gadget lookupPP(a, W, addrBase, ppBase, posBase, posStride, tOff, cb):
   powerProduct(a, addrBase, ppBase) @ id()
   for 0 <= S < 2^(a):
     for 0 <= jOut < W:
@@ -212,16 +467,7 @@ gadget lookupPP(a, W, addrBase, ppBase, posBase, posStride, tOff):
         when m[1]:
           frame X q[posBase+posStride·jOut]
         frame X q[posBase+posStride·jOut]
-  powerProductRelease(a, addrBase, ppBase) @ id()
-
-gadget ventPhaseup(n, W, addrBase, ppLow, ppHigh, tOff, mBase, mStride):
-  powerProduct(n/2, addrBase, ppLow) @ id()
-  powerProduct(n-n/2, addrBase+n/2, ppHigh) @ id()
-  for 0 <= b < W:
-    when c[mBase+mStride·b]:
-      maskedPhaseFlips(n/2, n-n/2, ppLow, ppHigh, tOff+b·2^(n/2)) @ id()
-  powerProductRelease(n/2, addrBase, ppLow) @ id()
-  powerProductRelease(n-n/2, addrBase+n/2, ppHigh) @ id()
+  powerProductRelease(a, addrBase, ppBase, cb) @ id()
 
 gadget maskedPhaseFlips(kL, kH, ppLow, ppHigh, tOff):
   for 0 <= mL < 2^(kL):
@@ -305,11 +551,11 @@ gadget gidneyModAddBack(bits, p, cb):
     frame Z q[3·(bits+1)+2]
   when m[1]:
     frame Z q[3·(bits+1)+2]
-  measure Z q[3·(bits+1)+2] -> c[3·(bits+1)+2]
-  when c[3·(bits+1)+2]:
+  measure Z q[3·(bits+1)+2] -> c[cb+bits]
+  when c[cb+bits]:
     frame X q[3·(bits+1)+2]
 
-gadget gidneyModAddBackRec(bits, p, rslot, cb):
+gadget gidneyModAddBackRec(bits, p, rOff, cb):
   prepare |Y+> -> anc[0]
   measure Z q[3·bits+1] X q[3·(bits+1)+2] Z anc[0] -> m[0]
   measure X anc[0] -> m[1]
@@ -355,16 +601,18 @@ gadget gidneyModAddBackRec(bits, p, rslot, cb):
     frame Z q[3·(bits+1)+2]
   when m[1]:
     frame Z q[3·(bits+1)+2]
-  measure Z q[3·(bits+1)+2] -> c[rslot]
-  when c[rslot]:
+  measure Z q[3·(bits+1)+2] -> c[cb+rOff]
+  when c[cb+rOff]:
     frame X q[3·(bits+1)+2]
 
 gadget gidneyAddNoCarry(n, cb):
   gidneyForwardProp(n-1) @ id()
   finalCxCascade(n) @ id()
-  for 0 <= k < (if 0 < n-2 then n-2 else 0):
-    gidneyMeasInteriorRev(n-2-k, cb) @ id()
-  gidneyMeasFirstRev(cb) @ id()
+  for 0 <= k < n-1:
+    if n-2-k != 0:
+      gidneyMeasInteriorRev(n-2-k, cb+k) @ id()
+    else:
+      gidneyMeasFirstRev(cb+k) @ id()
 
 gadget gidneyAddMeasured(n, cb):
   gidneyForward(n) @ id()
@@ -1364,6 +1612,11 @@ gadget addConstMeasured(W, d, cb):
   gidneyAddMeasured(W, cb) @ id()
   prepConst(W, d) @ id()
 
+gadget addConstNoCarry(W, d, cb):
+  prepConst(W, d) @ id()
+  gidneyAddNoCarry(W, cb) @ id()
+  prepConst(W, d) @ id()
+
 gadget gidneyCompare(n, cb):
   gidneyForward(n) @ id()
   prepare |Y+> -> anc[0]
@@ -1441,12 +1694,21 @@ gadget cxCascade(n, cStride, cBase, tStride, tBase):
       frame X q[tBase+tStride·i]
     frame X q[tBase+tStride·i]
 
-gadget tailAfterPrimes():
+gadget tailAfterPrimes(cb):
   gLoop1(W1, w1, m, D, expBase, dlogBase, addrBase, ppBase, P·primeStride, cb) @ id()
-  mzDescending(D, dlogBase+1, 3, cb) @ id()
+  for 0 <= b < D:
+    measure Z q[dlogBase+1+3·b] -> c[cb+W1·(2^(w1)-w1+2·D-2)+b]
+    when c[cb+W1·(2^(w1)-w1+2·D-2)+b]:
+      frame X q[dlogBase+1+3·b]
   for 0 <= j < W1:
     cxCascade(w1, 1, expBase+j·w1, 1, addrBase) @ id()
-    ventPhaseup(w1, D, addrBase, ppBase, ppBase+2^(w1/2), (j·2^(w1))·4096, cb, 1) @ id()
+    powerProduct(w1/2, addrBase, ppBase) @ id()
+    powerProduct(w1-w1/2, addrBase+w1/2, ppBase+2^(w1/2)) @ id()
+    for 0 <= b < D:
+      when c[cb+W1·(2^(w1)-w1+2·D-2)+b]:
+        maskedPhaseFlips(w1/2, w1-w1/2, ppBase, ppBase+2^(w1/2), (j·2^(w1))·4096+b·2^(w1/2)) @ id()
+    powerProductRelease(w1/2, addrBase, ppBase, cb+W1·(2^(w1)-w1+2·D-2)+D+j·(2^(w1/2)+2^(w1-w1/2)-w1-2)) @ id()
+    powerProductRelease(w1-w1/2, addrBase+w1/2, ppBase+2^(w1/2), cb+W1·(2^(w1)-w1+2·D-2)+D+j·(2^(w1/2)+2^(w1-w1/2)-w1-2)+2^(w1/2)-w1/2-1) @ id()
     cxCascade(w1, 1, expBase+j·w1, 1, addrBase) @ id()
 
 gadget scatterBand():
@@ -1499,42 +1761,7 @@ gadget gGradientPrep(g, gradBase):
   for 0 <= i < g:
     ppmrot(pi/2^(g-i-1+1)) Z q[gradBase+3·i+1] with tSynth[g-i-1+1] magic states anc[0,synthAnc[g-i-1+1]) c[0,synthBits[g-i-1+1])
 
-gadget gradLoadC(g, gradBase, flag, base, j, w):
-  for 1 <= d < (if g < w-j then g else w-j):
-    when c[base+j+d]:
-      prepare |Y+> -> anc[0]
-      measure Z q[flag] X q[gradBase+3·(g-d-1)] Z anc[0] -> m[0]
-      measure X anc[0] -> m[1]
-      when m[0]:
-        frame Z q[flag] X q[gradBase+3·(g-d-1)]
-      when m[1]:
-        frame Z q[flag] X q[gradBase+3·(g-d-1)]
-      prepare |Y+> -> anc[0]
-      measure Z q[flag] Z anc[0] -> m[0]
-      measure X anc[0] -> m[1]
-      when m[0]:
-        frame Z q[flag]
-      when m[1]:
-        frame Z q[flag]
-      frame Z q[flag]
-      prepare |Y+> -> anc[0]
-      measure X q[gradBase+3·(g-d-1)] Z anc[0] -> m[0]
-      measure X anc[0] -> m[1]
-      when m[0]:
-        frame X q[gradBase+3·(g-d-1)]
-      when m[1]:
-        frame X q[gradBase+3·(g-d-1)]
-      frame X q[gradBase+3·(g-d-1)]
-
-gadget gradKickbackC(g, gradBase, flag, base, j, w, cb):
-  gradLoadC(g, gradBase, flag, base, j, w) @ id()
-  @ shift(gradBase):
-    gidneyAddNoCarry(g, cb) @ id()
-  gradLoadC(g, gradBase, flag, base, j, w) @ id()
-
-gadget gQftStage(base, k, w, gradBase, g, cb):
-  if w-1-k != 0:
-    gradKickbackC(g, gradBase, base+k, base, k, w, cb) @ id()
+gadget gQftStage(base, k, mb):
   prepare |Y+> -> anc[0]
   measure Z q[base+k] Z anc[0] -> m[0]
   measure X anc[0] -> m[1]
@@ -1556,11 +1783,64 @@ gadget gQftStage(base, k, w, gradBase, g, cb):
     frame Z q[base+k]
   when m[1]:
     frame Z q[base+k]
-  measure Z q[base+k] -> c[base+k]
+  measure Z q[base+k] -> c[mb]
 
 gadget gQftMeasure(base, w, gradBase, g, cb):
-  for w > k >= 0:
-    gQftStage(base, k, w, gradBase, g, cb) @ id()
+  gQftStage(base, w-1, cb) @ id()
+  for 1 <= u < w:
+    for 1 <= d < (if g < u+1 then g else u+1):
+      when c[cb+u-d]:
+        prepare |Y+> -> anc[0]
+        measure Z q[base+w-1-u] X q[gradBase+3·(g-d-1)] Z anc[0] -> m[0]
+        measure X anc[0] -> m[1]
+        when m[0]:
+          frame Z q[base+w-1-u] X q[gradBase+3·(g-d-1)]
+        when m[1]:
+          frame Z q[base+w-1-u] X q[gradBase+3·(g-d-1)]
+        prepare |Y+> -> anc[0]
+        measure Z q[base+w-1-u] Z anc[0] -> m[0]
+        measure X anc[0] -> m[1]
+        when m[0]:
+          frame Z q[base+w-1-u]
+        when m[1]:
+          frame Z q[base+w-1-u]
+        frame Z q[base+w-1-u]
+        prepare |Y+> -> anc[0]
+        measure X q[gradBase+3·(g-d-1)] Z anc[0] -> m[0]
+        measure X anc[0] -> m[1]
+        when m[0]:
+          frame X q[gradBase+3·(g-d-1)]
+        when m[1]:
+          frame X q[gradBase+3·(g-d-1)]
+        frame X q[gradBase+3·(g-d-1)]
+    @ shift(gradBase):
+      gidneyAddNoCarry(g, cb+w+(u-1)·(g-1)) @ id()
+    for 1 <= d < (if g < u+1 then g else u+1):
+      when c[cb+u-d]:
+        prepare |Y+> -> anc[0]
+        measure Z q[base+w-1-u] X q[gradBase+3·(g-d-1)] Z anc[0] -> m[0]
+        measure X anc[0] -> m[1]
+        when m[0]:
+          frame Z q[base+w-1-u] X q[gradBase+3·(g-d-1)]
+        when m[1]:
+          frame Z q[base+w-1-u] X q[gradBase+3·(g-d-1)]
+        prepare |Y+> -> anc[0]
+        measure Z q[base+w-1-u] Z anc[0] -> m[0]
+        measure X anc[0] -> m[1]
+        when m[0]:
+          frame Z q[base+w-1-u]
+        when m[1]:
+          frame Z q[base+w-1-u]
+        frame Z q[base+w-1-u]
+        prepare |Y+> -> anc[0]
+        measure X q[gradBase+3·(g-d-1)] Z anc[0] -> m[0]
+        measure X anc[0] -> m[1]
+        when m[0]:
+          frame X q[gradBase+3·(g-d-1)]
+        when m[1]:
+          frame X q[gradBase+3·(g-d-1)]
+        frame X q[gradBase+3·(g-d-1)]
+    gQftStage(base, w-1-u, cb+u) @ id()
 
 gadget powerProduct(k, addrBase, ppBase):
   frame X q[ppBase]
@@ -1770,7 +2050,7 @@ gadget powerProduct(k, addrBase, ppBase):
       when m[1]:
         frame Z q[ppBase+S+2^(i)]
 
-gadget powerProductRelease(k, addrBase, ppBase):
+gadget powerProductRelease(k, addrBase, ppBase, cb):
   for 0 <= i < k:
     for 1 <= S < 2^(k-1-i):
       prepare |Y+> -> anc[0]
@@ -1794,8 +2074,8 @@ gadget powerProductRelease(k, addrBase, ppBase):
         frame Z q[ppBase+S+2^(k-1-i)]
       when m[1]:
         frame Z q[ppBase+S+2^(k-1-i)]
-      measure Z q[ppBase+S+2^(k-1-i)] -> c[ppBase+S+2^(k-1-i)]
-      when c[ppBase+S+2^(k-1-i)]:
+      measure Z q[ppBase+S+2^(k-1-i)] -> c[cb+(2^(i)-1)·2^(k-i)-i+(S-1)]
+      when c[cb+(2^(i)-1)·2^(k-i)-i+(S-1)]:
         prepare |Y+> -> anc[0]
         measure Z q[ppBase+S] Z anc[0] -> m[0]
         measure X anc[0] -> m[1]
@@ -1874,11 +2154,14 @@ program[q: top, c: top+recTop]:
       frame Z q[expBase+b]
     when m[1]:
       frame Z q[expBase+b]
-  gApproxModexp(cb) @ id()
-  mzDescending(f+1, accBase+1, 3, cb) @ id()
+  gApproxModexp(top) @ id()
+  mzDescending(f+1, accBase+1, 3, top+(P·(W1·(2^(w1)-w1+2·D-2)+(D-cl)·(D+cl-2)+(2^(2·w3)-2·w3-1+(W3a-2)·(W3b·(2^(2·w3)-2·w3+3·ell)+ell+1)+ell+1)+W4·(2·(2^(w4)-w4)+5·f+2^(w4/2)+2^(w4-w4/2)-w4)+((W3a-2)·((2·W3b)·(2·(2^(2·w3)-2·w3-1)+5·ell+5+2·(2^(w3)-w3-1)))+2·ell+2+2·(2^(w3)-w3-1))+(D-cl)·(D+cl-2))+W1·(2^(w1)-w1+2·D-2)+D+W1·(2^(w1/2)+2^(w1-w1/2)-w1-2))) @ id()
   gGradientPrep(gradBits, gradBase) @ id()
-  gQftMeasure(expBase, mx, gradBase, gradBits, cb) @ id()
-  gQftMeasure(expBase+mx, my, gradBase, gradBits, cb) @ id()
+  gQftMeasure(expBase, mx, gradBase, gradBits, top+(P·(W1·(2^(w1)-w1+2·D-2)+(D-cl)·(D+cl-2)+(2^(2·w3)-2·w3-1+(W3a-2)·(W3b·(2^(2·w3)-2·w3+3·ell)+ell+1)+ell+1)+W4·(2·(2^(w4)-w4)+5·f+2^(w4/2)+2^(w4-w4/2)-w4)+((W3a-2)·((2·W3b)·(2·(2^(2·w3)-2·w3-1)+5·ell+5+2·(2^(w3)-w3-1)))+2·ell+2+2·(2^(w3)-w3-1))+(D-cl)·(D+cl-2))+W1·(2^(w1)-w1+2·D-2)+D+W1·(2^(w1/2)+2^(w1-w1/2)-w1-2)+f+1)) @ id()
+  gQftMeasure(expBase+mx, my, gradBase, gradBits, top+(P·(W1·(2^(w1)-w1+2·D-2)+(D-cl)·(D+cl-2)+(2^(2·w3)-2·w3-1+(W3a-2)·(W3b·(2^(2·w3)-2·w3+3·ell)+ell+1)+ell+1)+W4·(2·(2^(w4)-w4)+5·f+2^(w4/2)+2^(w4-w4/2)-w4)+((W3a-2)·((2·W3b)·(2·(2^(2·w3)-2·w3-1)+5·ell+5+2·(2^(w3)-w3-1)))+2·ell+2+2·(2^(w3)-w3-1))+(D-cl)·(D+cl-2))+W1·(2^(w1)-w1+2·D-2)+D+W1·(2^(w1/2)+2^(w1-w1/2)-w1-2)+f+1+mx+(mx-1)·(gradBits-1))) @ id()
+
+spec gPrimes:
+  resource   { meas: P·(W1·((if w1 < m-j·w1 then w1 else m-j·w1)·6+(6+(w1-1)·(6+(2^(i)-1)·46)+(2^(w1)·(D·6)+(w1·((2^(w1-1-i)-1)·13)+w1·6))+((D-1)·122+(D·6+(D-1)·56)+(D·7+(if w1 < m-j·w1 then w1 else m-j·w1)·6))))+((D-cl)·((D-1-u+1-1)·122+((D-1-u+1)·6+(D-1-u+1-1)·56)+((D-1-u)·6+((D-1-u-1)·122+((D-1-u)·6+(D-1-u-1)·56)+(D-1-u)·6)))+((2·w3)·6+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((2·w3)·6+((W3a-2)·(W3b·(w3·6+(w3·6+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+((ell+1)·6+(ell+1-1)·56)+((ell+1)·7+(6+((ell+1)·6+((ell+1-1)·122+((ell+1)·6+(ell+1-1)·56)+(ell+1)·6)+7)+(w3·6+w3·6)))))))+((ell+1)·6+((ell+1)·6+(ell+1)·6)+(ell+1)·7))+(ell+1))))+(W4·(w4·6+(6+(w4-1)·(6+(2^(i)-1)·46)+(2^(w4)·((f+1)·6)+(w4·((2^(w4-1-i)-1)·13)+w4·6))+((f+1-1)·122+((f+1)·6+(f+1-1)·56)+((f+1)·7+(6+((f+1)·6+((f+1-1)·122+((f+1)·6+(f+1-1)·56)+(f+1)·6)+7)+(6+(w4-1)·(6+(2^(i)-1)·46)+(2^(w4)·((f+1)·6)+(w4·((2^(w4-1-i)-1)·13)+w4·6))+((f+1-1)·122+52+(6+(6+(19+((if 0 < f+1-2 then f+1-2 else 0)·31+25))))+(f+1)·7)+(6+(w4/2-1)·(6+(2^(i)-1)·46)+(6+(w4-w4/2-1)·(6+(2^(i)-1)·46)+((f+1)·(2^(w4/2)·(2^(w4-w4/2)·6))+((w4/2)·((2^(w4/2-1-i)-1)·13)+(w4/2)·6+((w4-w4/2)·((2^(w4-w4/2-1-i)-1)·13)+(w4-w4/2)·6+w4·6)))))))))))+((W3a-2)·(W3b·(w3·6+(w3·6+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+((ell+1)·6+(ell+1-1)·56)+((ell+1)·7+(6+((ell+1)·6+((ell+1-1)·122+((ell+1)·6+(ell+1-1)·56)+(ell+1)·6)+7)+(1+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+52+(6+(6+(19+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))))+(ell+1)·7)+(6+(w3-1)·(6+(2^(i)-1)·46)+(6+(w3-1)·(6+(2^(i)-1)·46)+((ell+1)·(2^(w3)·(2^(w3)·6))+(w3·((2^(w3-1-i)-1)·13)+w3·6+(w3·((2^(w3-1-i)-1)·13)+w3·6+(w3·6+w3·6))))))))))))))+((ell+1)·6+((ell+1)·6+(ell+1)·6)+W3b·(w3·6+(w3·6+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+((ell+1)·6+(ell+1-1)·56)+((ell+1)·7+(6+((ell+1)·6+((ell+1-1)·122+((ell+1)·6+(ell+1-1)·56)+(ell+1)·6)+7)+(1+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+52+(6+(6+(19+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))))+(ell+1)·7)+(6+(w3-1)·(6+(2^(i)-1)·46)+(6+(w3-1)·(6+(2^(i)-1)·46)+((ell+1)·(2^(w3)·(2^(w3)·6))+(w3·((2^(w3-1-i)-1)·13)+w3·6+(w3·((2^(w3-1-i)-1)·13)+w3·6+(w3·6+w3·6))))))))))))))))+(ell+1+((ell+1)·7+((2·w3)·6+(6+(w3-1)·(6+(2^(i)-1)·46)+(6+(w3-1)·(6+(2^(i)-1)·46)+((ell+1)·(2^(w3)·(2^(w3)·6))+(w3·((2^(w3-1-i)-1)·13)+w3·6+(w3·((2^(w3-1-i)-1)·13)+w3·6+(2·w3)·6))))))))+(D-cl)·((cl+u)·6+((cl+u-1)·122+((cl+u)·6+(cl+u-1)·56)+(cl+u)·6)+((cl+u+1-1)·122+((cl+u+1)·6+(cl+u+1-1)·56)))))))), frame: P·(W1·((if w1 < m-j·w1 then w1 else m-j·w1)·8+(1+(8+(w1-1)·(8+(2^(i)-1)·42))+(2^(w1)·(D·8)+(w1·((2^(w1-1-i)-1)·15)+(w1·8+1)))+((D-1)·124+(D·8+(D-1)·74)+(D·7+(if w1 < m-j·w1 then w1 else m-j·w1)·8))))+((D-cl)·(D-1-u+1+((D-1-u+1-1)·124+((D-1-u+1)·8+(D-1-u+1-1)·74)+(D-1-u+1))+((D-1-u)·8+((D-1-u-1)·124+((D-1-u)·8+(D-1-u-1)·74)+(D-1-u)·8)))+((2·w3)·8+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((2·w3)·8+((W3a-2)·(W3b·(w3·8+(w3·8+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+((ell+1)·8+(ell+1-1)·74)+((ell+1)·7+(8+((ell+1)·8+((ell+1-1)·124+((ell+1)·8+(ell+1-1)·74)+(ell+1)·8)+7)+(w3·8+w3·8)))))))+((ell+1)·8+((ell+1)·8+(ell+1)·8)+(ell+1)·7))+(ell+1))))+(W4·(w4·8+(1+(8+(w4-1)·(8+(2^(i)-1)·42))+(2^(w4)·((f+1)·8)+(w4·((2^(w4-1-i)-1)·15)+(w4·8+1)))+((f+1-1)·124+((f+1)·8+(f+1-1)·74)+((f+1)·7+(8+((f+1)·8+((f+1-1)·124+((f+1)·8+(f+1-1)·74)+(f+1)·8)+7)+(1+(8+(w4-1)·(8+(2^(i)-1)·42))+(2^(w4)·((f+1)·8)+(w4·((2^(w4-1-i)-1)·15)+(w4·8+1)))+((f+1-1)·124+50+(8+(1+(8+(25+((if 0 < f+1-2 then f+1-2 else 0)·41+33)))))+(f+1)·7)+(1+(8+(w4/2-1)·(8+(2^(i)-1)·42))+(1+(8+(w4-w4/2-1)·(8+(2^(i)-1)·42))+((f+1)·(2^(w4/2)·(2^(w4-w4/2)·8))+((w4/2)·((2^(w4/2-1-i)-1)·15)+((w4/2)·8+1)+((w4-w4/2)·((2^(w4-w4/2-1-i)-1)·15)+((w4-w4/2)·8+1)+w4·8)))))))))))+((W3a-2)·(W3b·(w3·8+(w3·8+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+((ell+1)·8+(ell+1-1)·74)+((ell+1)·7+(8+((ell+1)·8+((ell+1-1)·124+((ell+1)·8+(ell+1-1)·74)+(ell+1)·8)+7)+(1+(1+(1+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+50+(8+(1+(8+(25+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33)))))+(ell+1)·7)+(1+(8+(w3-1)·(8+(2^(i)-1)·42))+(1+(8+(w3-1)·(8+(2^(i)-1)·42))+((ell+1)·(2^(w3)·(2^(w3)·8))+(w3·((2^(w3-1-i)-1)·15)+(w3·8+1)+(w3·((2^(w3-1-i)-1)·15)+(w3·8+1)+(w3·8+w3·8))))))))))))))))+(ell+1+((ell+1)·8+((ell+1)·8+(ell+1)·8)+W3b·(w3·8+(w3·8+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+((ell+1)·8+(ell+1-1)·74)+((ell+1)·7+(8+((ell+1)·8+((ell+1-1)·124+((ell+1)·8+(ell+1-1)·74)+(ell+1)·8)+7)+(1+(1+(1+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+50+(8+(1+(8+(25+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33)))))+(ell+1)·7)+(1+(8+(w3-1)·(8+(2^(i)-1)·42))+(1+(8+(w3-1)·(8+(2^(i)-1)·42))+((ell+1)·(2^(w3)·(2^(w3)·8))+(w3·((2^(w3-1-i)-1)·15)+(w3·8+1)+(w3·((2^(w3-1-i)-1)·15)+(w3·8+1)+(w3·8+w3·8)))))))))))))))))))+(ell+1+((ell+1)·7+((2·w3)·8+(1+(8+(w3-1)·(8+(2^(i)-1)·42))+(1+(8+(w3-1)·(8+(2^(i)-1)·42))+((ell+1)·(2^(w3)·(2^(w3)·8))+(w3·((2^(w3-1-i)-1)·15)+(w3·8+1)+(w3·((2^(w3-1-i)-1)·15)+(w3·8+1)+(2·w3)·8))))))))+(D-cl)·((cl+u)·8+((cl+u-1)·124+((cl+u)·8+(cl+u-1)·74)+(cl+u)·8)+(cl+u+1+((cl+u+1-1)·124+((cl+u+1)·8+(cl+u+1-1)·74)+(cl+u+1))))))))), magicT: P·(W1·((w1-1)·((2^(i)-1)·7)+(D-1)·14)+((D-cl)·((D-1-u+1-1)·14+(D-1-u-1)·14)+((2·w3-1)·((2^(i)-1)·7)+(W3a-2)·(W3b·((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+(ell+1-1)·14)))+(W4·((w4-1)·((2^(i)-1)·7)+((f+1-1)·14+((f+1-1)·14+((w4-1)·((2^(i)-1)·7)+((f+1-1)·14+7)+((w4/2-1)·((2^(i)-1)·7)+(w4-w4/2-1)·((2^(i)-1)·7))))))+((W3a-2)·(W3b·((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+((ell+1-1)·14+((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+7)+((w3-1)·((2^(i)-1)·7)+(w3-1)·((2^(i)-1)·7))))))+W3b·((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+((ell+1-1)·14+((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+7)+((w3-1)·((2^(i)-1)·7)+(w3-1)·((2^(i)-1)·7)))))))+((w3-1)·((2^(i)-1)·7)+(w3-1)·((2^(i)-1)·7))+(D-cl)·((cl+u-1)·14+(cl+u+1-1)·14)))))), synthEps: 0 }
 
 spec gApproxModexp:
   requires       0 < maskBits ∧ maskBits ≤ f + 1 ∧ 0 < W1 ∧ 2 ≤ w1 ∧ 2 ≤ D ∧ 0 < P
@@ -1889,8 +2172,18 @@ spec gApproxModexp:
   ∧ addrBase + w1 ≤ ppBase ∧ addrBase + w4 ≤ ppBase
   ∧ ppBase + 2^w1 ≤ top ∧ ppBase + 2^(2*w3) ≤ top ∧ ppBase + 2^w4 ≤ top
   ∧ top ≤ dim
-  ∧ cb + D + 1 ≤ recBase ∧ cb + ell + 1 ≤ recBase
-  ∧ cb + f + 1 ≤ recBase ∧ recBase + (W3a-2)*W3b + 2 ≤ recTop
+  ∧ cb + P*(W1*(2^w1 - w1 + 2*D - 2)
+  + (D-cl)*(D+cl-2)
+  + (2^(2*w3) - 2*w3 - 1
+  + (W3a-2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1) + ell + 1)
+  + W4*(2*(2^w4 - w4) + 5*f + 2^(w4 // 2) + 2^(w4 - w4 // 2) - w4)
+  + ((W3a-2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5
+  + 2*(2^w3 - w3 - 1)))
+  + 2*ell + 2 + 2*(2^w3 - w3 - 1))
+  + (D-cl)*(D+cl-2))
+  + W1*(2^w1 - w1 + 2*D - 2) + D
+  + W1*(2^(w1 // 2) + 2^(w1 - w1 // 2) - w1 - 2) ≤ recBase
+  ∧ recBase + (W3a-2)*W3b + 2 ≤ recTop
   ∧ recTop ≤ dim
   assumes        {{ |0⟩_q[accBase+1, accBase+3*(f+1)+1 : 3)
   ⊗ |0⟩_q[dlogBase+1, dlogBase+3*D+1 : 3)
@@ -1900,7 +2193,7 @@ spec gApproxModexp:
   ⊗ |0⟩_q[addrBase, addrBase+w1)
   ⊗ |0⟩_q[ppBase, ppBase+2^w1) }}
   outcomes       none
-  resource   { meas: maskBits·6+(P·(W1·((if w1 < m-j·w1 then w1 else m-j·w1)·6+(6+(w1-1)·(6+(2^(i)-1)·46)+(2^(w1)·(D·6)+(w1·((2^(w1-1-i)-1)·13)+w1·6))+((D-1)·122+(D·6+((if 0 < D-2 then D-2 else 0)·31+25))+(D·7+(if w1 < m-j·w1 then w1 else m-j·w1)·6))))+((D-cl)·((D-1-u+1-1)·122+52+((D-1-u+1)·6+(19+((if 0 < D-1-u+1-2 then D-1-u+1-2 else 0)·31+25)))+((D-1-u)·6+((D-1-u-1)·122+((D-1-u)·6+((if 0 < D-1-u-2 then D-1-u-2 else 0)·31+25))+(D-1-u)·6)))+((2·w3)·6+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((2·w3)·6+((W3a-2)·(W3b·(w3·6+(w3·6+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+((ell+1)·6+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))+((ell+1)·7+(6+((ell+1)·6+((ell+1-1)·122+((ell+1)·6+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))+(ell+1)·6)+7)+(w3·6+w3·6)))))))+((ell+1)·6+((ell+1)·6+(ell+1)·6)+(ell+1)·7))+(ell+1))))+(W4·(w4·6+(6+(w4-1)·(6+(2^(i)-1)·46)+(2^(w4)·((f+1)·6)+(w4·((2^(w4-1-i)-1)·13)+w4·6))+((f+1-1)·122+((f+1)·6+((if 0 < f+1-2 then f+1-2 else 0)·31+25))+((f+1)·7+(6+((f+1)·6+((f+1-1)·122+((f+1)·6+((if 0 < f+1-2 then f+1-2 else 0)·31+25))+(f+1)·6)+7)+(6+(w4-1)·(6+(2^(i)-1)·46)+(2^(w4)·((f+1)·6)+(w4·((2^(w4-1-i)-1)·13)+w4·6))+((f+1-1)·122+52+(6+(6+(19+((if 0 < f+1-2 then f+1-2 else 0)·31+25))))+(f+1)·7)+(6+(w4/2-1)·(6+(2^(i)-1)·46)+(6+(w4-w4/2-1)·(6+(2^(i)-1)·46)+((f+1)·(2^(w4/2)·(2^(w4-w4/2)·6))+((w4/2)·((2^(w4/2-1-i)-1)·13)+(w4/2)·6+((w4-w4/2)·((2^(w4-w4/2-1-i)-1)·13)+(w4-w4/2)·6))))+w4·6)))))))+((W3a-2)·(W3b·(w3·6+(w3·6+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+((ell+1)·6+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))+((ell+1)·7+(6+((ell+1)·6+((ell+1-1)·122+((ell+1)·6+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))+(ell+1)·6)+7)+(1+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+52+(6+(6+(19+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))))+(ell+1)·7)+(6+((2·w3)/2-1)·(6+(2^(i)-1)·46)+(6+(2·w3-(2·w3)/2-1)·(6+(2^(i)-1)·46)+((ell+1)·(2^((2·w3)/2)·(2^(2·w3-(2·w3)/2)·6))+(((2·w3)/2)·((2^((2·w3)/2-1-i)-1)·13)+((2·w3)/2)·6+((2·w3-(2·w3)/2)·((2^(2·w3-(2·w3)/2-1-i)-1)·13)+(2·w3-(2·w3)/2)·6))))+(w3·6+w3·6))))))))))+((ell+1)·6+((ell+1)·6+(ell+1)·6)+W3b·(w3·6+(w3·6+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+((ell+1)·6+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))+((ell+1)·7+(6+((ell+1)·6+((ell+1-1)·122+((ell+1)·6+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))+(ell+1)·6)+7)+(1+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+52+(6+(6+(19+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))))+(ell+1)·7)+(6+((2·w3)/2-1)·(6+(2^(i)-1)·46)+(6+(2·w3-(2·w3)/2-1)·(6+(2^(i)-1)·46)+((ell+1)·(2^((2·w3)/2)·(2^(2·w3-(2·w3)/2)·6))+(((2·w3)/2)·((2^((2·w3)/2-1-i)-1)·13)+((2·w3)/2)·6+((2·w3-(2·w3)/2)·((2^(2·w3-(2·w3)/2-1-i)-1)·13)+(2·w3-(2·w3)/2)·6))))+(w3·6+w3·6))))))))))))+(ell+1+((ell+1)·7+((2·w3)·6+(6+((2·w3)/2-1)·(6+(2^(i)-1)·46)+(6+(2·w3-(2·w3)/2-1)·(6+(2^(i)-1)·46)+((ell+1)·(2^((2·w3)/2)·(2^(2·w3-(2·w3)/2)·6))+(((2·w3)/2)·((2^((2·w3)/2-1-i)-1)·13)+((2·w3)/2)·6+((2·w3-(2·w3)/2)·((2^(2·w3-(2·w3)/2-1-i)-1)·13)+(2·w3-(2·w3)/2)·6))))+(2·w3)·6))))+(D-cl)·((cl+u)·6+((cl+u-1)·122+((cl+u)·6+((if 0 < cl+u-2 then cl+u-2 else 0)·31+25))+(cl+u)·6)+((cl+u+1-1)·122+52+((cl+u+1)·6+(19+((if 0 < cl+u+1-2 then cl+u+1-2 else 0)·31+25))))))))))+(W1·((if w1 < m-j·w1 then w1 else m-j·w1)·6+(6+(w1-1)·(6+(2^(i)-1)·46)+(2^(w1)·(D·6)+(w1·((2^(w1-1-i)-1)·13)+w1·6))+((D-1)·122+(D·6+((if 0 < D-2 then D-2 else 0)·31+25))+(D·7+(if w1 < m-j·w1 then w1 else m-j·w1)·6))))+(D+W1·(w1·6+(6+(w1/2-1)·(6+(2^(i)-1)·46)+(6+(w1-w1/2-1)·(6+(2^(i)-1)·46)+(D·(2^(w1/2)·(2^(w1-w1/2)·6))+((w1/2)·((2^(w1/2-1-i)-1)·13)+(w1/2)·6+((w1-w1/2)·((2^(w1-w1/2-1-i)-1)·13)+(w1-w1/2)·6))))+w1·6))))), frame: maskBits·6+(P·(W1·((if w1 < m-j·w1 then w1 else m-j·w1)·8+(1+(8+(w1-1)·(8+(2^(i)-1)·42))+(2^(w1)·(D·8)+(w1·((2^(w1-1-i)-1)·15)+(w1·8+1)))+((D-1)·124+(D·8+((if 0 < D-2 then D-2 else 0)·41+33))+(D·7+(if w1 < m-j·w1 then w1 else m-j·w1)·8))))+((D-cl)·(D-1-u+1+((D-1-u+1-1)·124+50+((D-1-u+1)·8+(25+((if 0 < D-1-u+1-2 then D-1-u+1-2 else 0)·41+33)))+(D-1-u+1))+((D-1-u)·8+((D-1-u-1)·124+((D-1-u)·8+((if 0 < D-1-u-2 then D-1-u-2 else 0)·41+33))+(D-1-u)·8)))+((2·w3)·8+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((2·w3)·8+((W3a-2)·(W3b·(w3·8+(w3·8+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+((ell+1)·8+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33))+((ell+1)·7+(8+((ell+1)·8+((ell+1-1)·124+((ell+1)·8+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33))+(ell+1)·8)+7)+(w3·8+w3·8)))))))+((ell+1)·8+((ell+1)·8+(ell+1)·8)+(ell+1)·7))+(ell+1))))+(W4·(w4·8+(1+(8+(w4-1)·(8+(2^(i)-1)·42))+(2^(w4)·((f+1)·8)+(w4·((2^(w4-1-i)-1)·15)+(w4·8+1)))+((f+1-1)·124+((f+1)·8+((if 0 < f+1-2 then f+1-2 else 0)·41+33))+((f+1)·7+(8+((f+1)·8+((f+1-1)·124+((f+1)·8+((if 0 < f+1-2 then f+1-2 else 0)·41+33))+(f+1)·8)+7)+(1+(8+(w4-1)·(8+(2^(i)-1)·42))+(2^(w4)·((f+1)·8)+(w4·((2^(w4-1-i)-1)·15)+(w4·8+1)))+((f+1-1)·124+50+(8+(1+(8+(25+((if 0 < f+1-2 then f+1-2 else 0)·41+33)))))+(f+1)·7)+(1+(8+(w4/2-1)·(8+(2^(i)-1)·42))+(1+(8+(w4-w4/2-1)·(8+(2^(i)-1)·42))+((f+1)·(2^(w4/2)·(2^(w4-w4/2)·8))+((w4/2)·((2^(w4/2-1-i)-1)·15)+((w4/2)·8+1)+((w4-w4/2)·((2^(w4-w4/2-1-i)-1)·15)+((w4-w4/2)·8+1)))))+w4·8)))))))+((W3a-2)·(W3b·(w3·8+(w3·8+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+((ell+1)·8+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33))+((ell+1)·7+(8+((ell+1)·8+((ell+1-1)·124+((ell+1)·8+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33))+(ell+1)·8)+7)+(1+(1+(1+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+50+(8+(1+(8+(25+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33)))))+(ell+1)·7)+(1+(8+((2·w3)/2-1)·(8+(2^(i)-1)·42))+(1+(8+(2·w3-(2·w3)/2-1)·(8+(2^(i)-1)·42))+((ell+1)·(2^((2·w3)/2)·(2^(2·w3-(2·w3)/2)·8))+(((2·w3)/2)·((2^((2·w3)/2-1-i)-1)·15)+(((2·w3)/2)·8+1)+((2·w3-(2·w3)/2)·((2^(2·w3-(2·w3)/2-1-i)-1)·15)+((2·w3-(2·w3)/2)·8+1)))))+(w3·8+w3·8))))))))))))+(ell+1+((ell+1)·8+((ell+1)·8+(ell+1)·8)+W3b·(w3·8+(w3·8+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+((ell+1)·8+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33))+((ell+1)·7+(8+((ell+1)·8+((ell+1-1)·124+((ell+1)·8+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33))+(ell+1)·8)+7)+(1+(1+(1+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+50+(8+(1+(8+(25+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33)))))+(ell+1)·7)+(1+(8+((2·w3)/2-1)·(8+(2^(i)-1)·42))+(1+(8+(2·w3-(2·w3)/2-1)·(8+(2^(i)-1)·42))+((ell+1)·(2^((2·w3)/2)·(2^(2·w3-(2·w3)/2)·8))+(((2·w3)/2)·((2^((2·w3)/2-1-i)-1)·15)+(((2·w3)/2)·8+1)+((2·w3-(2·w3)/2)·((2^(2·w3-(2·w3)/2-1-i)-1)·15)+((2·w3-(2·w3)/2)·8+1)))))+(w3·8+w3·8)))))))))))))))+(ell+1+((ell+1)·7+((2·w3)·8+(1+(8+((2·w3)/2-1)·(8+(2^(i)-1)·42))+(1+(8+(2·w3-(2·w3)/2-1)·(8+(2^(i)-1)·42))+((ell+1)·(2^((2·w3)/2)·(2^(2·w3-(2·w3)/2)·8))+(((2·w3)/2)·((2^((2·w3)/2-1-i)-1)·15)+(((2·w3)/2)·8+1)+((2·w3-(2·w3)/2)·((2^(2·w3-(2·w3)/2-1-i)-1)·15)+((2·w3-(2·w3)/2)·8+1)))))+(2·w3)·8))))+(D-cl)·((cl+u)·8+((cl+u-1)·124+((cl+u)·8+((if 0 < cl+u-2 then cl+u-2 else 0)·41+33))+(cl+u)·8)+(cl+u+1+((cl+u+1-1)·124+50+((cl+u+1)·8+(25+((if 0 < cl+u+1-2 then cl+u+1-2 else 0)·41+33)))+(cl+u+1)))))))))+(W1·((if w1 < m-j·w1 then w1 else m-j·w1)·8+(1+(8+(w1-1)·(8+(2^(i)-1)·42))+(2^(w1)·(D·8)+(w1·((2^(w1-1-i)-1)·15)+(w1·8+1)))+((D-1)·124+(D·8+((if 0 < D-2 then D-2 else 0)·41+33))+(D·7+(if w1 < m-j·w1 then w1 else m-j·w1)·8))))+(D+W1·(w1·8+(1+(8+(w1/2-1)·(8+(2^(i)-1)·42))+(1+(8+(w1-w1/2-1)·(8+(2^(i)-1)·42))+(D·(2^(w1/2)·(2^(w1-w1/2)·8))+((w1/2)·((2^(w1/2-1-i)-1)·15)+((w1/2)·8+1)+((w1-w1/2)·((2^(w1-w1/2-1-i)-1)·15)+((w1-w1/2)·8+1)))))+w1·8))))), magicT: P·(W1·((w1-1)·((2^(i)-1)·7)+(D-1)·14)+((D-cl)·((D-1-u+1-1)·14+7+(D-1-u-1)·14)+((2·w3-1)·((2^(i)-1)·7)+(W3a-2)·(W3b·((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+(ell+1-1)·14)))+(W4·((w4-1)·((2^(i)-1)·7)+((f+1-1)·14+((f+1-1)·14+((w4-1)·((2^(i)-1)·7)+((f+1-1)·14+7)+((w4/2-1)·((2^(i)-1)·7)+(w4-w4/2-1)·((2^(i)-1)·7))))))+((W3a-2)·(W3b·((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+((ell+1-1)·14+((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+7)+(((2·w3)/2-1)·((2^(i)-1)·7)+(2·w3-(2·w3)/2-1)·((2^(i)-1)·7))))))+W3b·((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+((ell+1-1)·14+((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+7)+(((2·w3)/2-1)·((2^(i)-1)·7)+(2·w3-(2·w3)/2-1)·((2^(i)-1)·7)))))))+(((2·w3)/2-1)·((2^(i)-1)·7)+(2·w3-(2·w3)/2-1)·((2^(i)-1)·7))+(D-cl)·((cl+u-1)·14+((cl+u+1-1)·14+7)))))))+(W1·((w1-1)·((2^(i)-1)·7)+(D-1)·14)+W1·((w1/2-1)·((2^(i)-1)·7)+(w1-w1/2-1)·((2^(i)-1)·7))), synthEps: 0 }
+  resource   { meas: maskBits·6+(P·(W1·((if w1 < m-j·w1 then w1 else m-j·w1)·6+(6+(w1-1)·(6+(2^(i)-1)·46)+(2^(w1)·(D·6)+(w1·((2^(w1-1-i)-1)·13)+w1·6))+((D-1)·122+(D·6+(D-1)·56)+(D·7+(if w1 < m-j·w1 then w1 else m-j·w1)·6))))+((D-cl)·((D-1-u+1-1)·122+((D-1-u+1)·6+(D-1-u+1-1)·56)+((D-1-u)·6+((D-1-u-1)·122+((D-1-u)·6+(D-1-u-1)·56)+(D-1-u)·6)))+((2·w3)·6+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((2·w3)·6+((W3a-2)·(W3b·(w3·6+(w3·6+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+((ell+1)·6+(ell+1-1)·56)+((ell+1)·7+(6+((ell+1)·6+((ell+1-1)·122+((ell+1)·6+(ell+1-1)·56)+(ell+1)·6)+7)+(w3·6+w3·6)))))))+((ell+1)·6+((ell+1)·6+(ell+1)·6)+(ell+1)·7))+(ell+1))))+(W4·(w4·6+(6+(w4-1)·(6+(2^(i)-1)·46)+(2^(w4)·((f+1)·6)+(w4·((2^(w4-1-i)-1)·13)+w4·6))+((f+1-1)·122+((f+1)·6+(f+1-1)·56)+((f+1)·7+(6+((f+1)·6+((f+1-1)·122+((f+1)·6+(f+1-1)·56)+(f+1)·6)+7)+(6+(w4-1)·(6+(2^(i)-1)·46)+(2^(w4)·((f+1)·6)+(w4·((2^(w4-1-i)-1)·13)+w4·6))+((f+1-1)·122+52+(6+(6+(19+((if 0 < f+1-2 then f+1-2 else 0)·31+25))))+(f+1)·7)+(6+(w4/2-1)·(6+(2^(i)-1)·46)+(6+(w4-w4/2-1)·(6+(2^(i)-1)·46)+((f+1)·(2^(w4/2)·(2^(w4-w4/2)·6))+((w4/2)·((2^(w4/2-1-i)-1)·13)+(w4/2)·6+((w4-w4/2)·((2^(w4-w4/2-1-i)-1)·13)+(w4-w4/2)·6+w4·6)))))))))))+((W3a-2)·(W3b·(w3·6+(w3·6+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+((ell+1)·6+(ell+1-1)·56)+((ell+1)·7+(6+((ell+1)·6+((ell+1-1)·122+((ell+1)·6+(ell+1-1)·56)+(ell+1)·6)+7)+(1+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+52+(6+(6+(19+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))))+(ell+1)·7)+(6+(w3-1)·(6+(2^(i)-1)·46)+(6+(w3-1)·(6+(2^(i)-1)·46)+((ell+1)·(2^(w3)·(2^(w3)·6))+(w3·((2^(w3-1-i)-1)·13)+w3·6+(w3·((2^(w3-1-i)-1)·13)+w3·6+(w3·6+w3·6))))))))))))))+((ell+1)·6+((ell+1)·6+(ell+1)·6)+W3b·(w3·6+(w3·6+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+((ell+1)·6+(ell+1-1)·56)+((ell+1)·7+(6+((ell+1)·6+((ell+1-1)·122+((ell+1)·6+(ell+1-1)·56)+(ell+1)·6)+7)+(1+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+52+(6+(6+(19+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))))+(ell+1)·7)+(6+(w3-1)·(6+(2^(i)-1)·46)+(6+(w3-1)·(6+(2^(i)-1)·46)+((ell+1)·(2^(w3)·(2^(w3)·6))+(w3·((2^(w3-1-i)-1)·13)+w3·6+(w3·((2^(w3-1-i)-1)·13)+w3·6+(w3·6+w3·6))))))))))))))))+(ell+1+((ell+1)·7+((2·w3)·6+(6+(w3-1)·(6+(2^(i)-1)·46)+(6+(w3-1)·(6+(2^(i)-1)·46)+((ell+1)·(2^(w3)·(2^(w3)·6))+(w3·((2^(w3-1-i)-1)·13)+w3·6+(w3·((2^(w3-1-i)-1)·13)+w3·6+(2·w3)·6))))))))+(D-cl)·((cl+u)·6+((cl+u-1)·122+((cl+u)·6+(cl+u-1)·56)+(cl+u)·6)+((cl+u+1-1)·122+((cl+u+1)·6+(cl+u+1-1)·56))))))))+(W1·((if w1 < m-j·w1 then w1 else m-j·w1)·6+(6+(w1-1)·(6+(2^(i)-1)·46)+(2^(w1)·(D·6)+(w1·((2^(w1-1-i)-1)·13)+w1·6))+((D-1)·122+(D·6+(D-1)·56)+(D·7+(if w1 < m-j·w1 then w1 else m-j·w1)·6))))+(D+W1·(w1·6+(6+(w1/2-1)·(6+(2^(i)-1)·46)+(6+(w1-w1/2-1)·(6+(2^(i)-1)·46)+(D·(2^(w1/2)·(2^(w1-w1/2)·6))+((w1/2)·((2^(w1/2-1-i)-1)·13)+(w1/2)·6+((w1-w1/2)·((2^(w1-w1/2-1-i)-1)·13)+(w1-w1/2)·6+w1·6))))))))), frame: maskBits·6+(P·(W1·((if w1 < m-j·w1 then w1 else m-j·w1)·8+(1+(8+(w1-1)·(8+(2^(i)-1)·42))+(2^(w1)·(D·8)+(w1·((2^(w1-1-i)-1)·15)+(w1·8+1)))+((D-1)·124+(D·8+(D-1)·74)+(D·7+(if w1 < m-j·w1 then w1 else m-j·w1)·8))))+((D-cl)·(D-1-u+1+((D-1-u+1-1)·124+((D-1-u+1)·8+(D-1-u+1-1)·74)+(D-1-u+1))+((D-1-u)·8+((D-1-u-1)·124+((D-1-u)·8+(D-1-u-1)·74)+(D-1-u)·8)))+((2·w3)·8+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((2·w3)·8+((W3a-2)·(W3b·(w3·8+(w3·8+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+((ell+1)·8+(ell+1-1)·74)+((ell+1)·7+(8+((ell+1)·8+((ell+1-1)·124+((ell+1)·8+(ell+1-1)·74)+(ell+1)·8)+7)+(w3·8+w3·8)))))))+((ell+1)·8+((ell+1)·8+(ell+1)·8)+(ell+1)·7))+(ell+1))))+(W4·(w4·8+(1+(8+(w4-1)·(8+(2^(i)-1)·42))+(2^(w4)·((f+1)·8)+(w4·((2^(w4-1-i)-1)·15)+(w4·8+1)))+((f+1-1)·124+((f+1)·8+(f+1-1)·74)+((f+1)·7+(8+((f+1)·8+((f+1-1)·124+((f+1)·8+(f+1-1)·74)+(f+1)·8)+7)+(1+(8+(w4-1)·(8+(2^(i)-1)·42))+(2^(w4)·((f+1)·8)+(w4·((2^(w4-1-i)-1)·15)+(w4·8+1)))+((f+1-1)·124+50+(8+(1+(8+(25+((if 0 < f+1-2 then f+1-2 else 0)·41+33)))))+(f+1)·7)+(1+(8+(w4/2-1)·(8+(2^(i)-1)·42))+(1+(8+(w4-w4/2-1)·(8+(2^(i)-1)·42))+((f+1)·(2^(w4/2)·(2^(w4-w4/2)·8))+((w4/2)·((2^(w4/2-1-i)-1)·15)+((w4/2)·8+1)+((w4-w4/2)·((2^(w4-w4/2-1-i)-1)·15)+((w4-w4/2)·8+1)+w4·8)))))))))))+((W3a-2)·(W3b·(w3·8+(w3·8+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+((ell+1)·8+(ell+1-1)·74)+((ell+1)·7+(8+((ell+1)·8+((ell+1-1)·124+((ell+1)·8+(ell+1-1)·74)+(ell+1)·8)+7)+(1+(1+(1+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+50+(8+(1+(8+(25+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33)))))+(ell+1)·7)+(1+(8+(w3-1)·(8+(2^(i)-1)·42))+(1+(8+(w3-1)·(8+(2^(i)-1)·42))+((ell+1)·(2^(w3)·(2^(w3)·8))+(w3·((2^(w3-1-i)-1)·15)+(w3·8+1)+(w3·((2^(w3-1-i)-1)·15)+(w3·8+1)+(w3·8+w3·8))))))))))))))))+(ell+1+((ell+1)·8+((ell+1)·8+(ell+1)·8)+W3b·(w3·8+(w3·8+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+((ell+1)·8+(ell+1-1)·74)+((ell+1)·7+(8+((ell+1)·8+((ell+1-1)·124+((ell+1)·8+(ell+1-1)·74)+(ell+1)·8)+7)+(1+(1+(1+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+50+(8+(1+(8+(25+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33)))))+(ell+1)·7)+(1+(8+(w3-1)·(8+(2^(i)-1)·42))+(1+(8+(w3-1)·(8+(2^(i)-1)·42))+((ell+1)·(2^(w3)·(2^(w3)·8))+(w3·((2^(w3-1-i)-1)·15)+(w3·8+1)+(w3·((2^(w3-1-i)-1)·15)+(w3·8+1)+(w3·8+w3·8)))))))))))))))))))+(ell+1+((ell+1)·7+((2·w3)·8+(1+(8+(w3-1)·(8+(2^(i)-1)·42))+(1+(8+(w3-1)·(8+(2^(i)-1)·42))+((ell+1)·(2^(w3)·(2^(w3)·8))+(w3·((2^(w3-1-i)-1)·15)+(w3·8+1)+(w3·((2^(w3-1-i)-1)·15)+(w3·8+1)+(2·w3)·8))))))))+(D-cl)·((cl+u)·8+((cl+u-1)·124+((cl+u)·8+(cl+u-1)·74)+(cl+u)·8)+(cl+u+1+((cl+u+1-1)·124+((cl+u+1)·8+(cl+u+1-1)·74)+(cl+u+1)))))))))+(W1·((if w1 < m-j·w1 then w1 else m-j·w1)·8+(1+(8+(w1-1)·(8+(2^(i)-1)·42))+(2^(w1)·(D·8)+(w1·((2^(w1-1-i)-1)·15)+(w1·8+1)))+((D-1)·124+(D·8+(D-1)·74)+(D·7+(if w1 < m-j·w1 then w1 else m-j·w1)·8))))+(D+W1·(w1·8+(1+(8+(w1/2-1)·(8+(2^(i)-1)·42))+(1+(8+(w1-w1/2-1)·(8+(2^(i)-1)·42))+(D·(2^(w1/2)·(2^(w1-w1/2)·8))+((w1/2)·((2^(w1/2-1-i)-1)·15)+((w1/2)·8+1)+((w1-w1/2)·((2^(w1-w1/2-1-i)-1)·15)+((w1-w1/2)·8+1)+w1·8))))))))), magicT: P·(W1·((w1-1)·((2^(i)-1)·7)+(D-1)·14)+((D-cl)·((D-1-u+1-1)·14+(D-1-u-1)·14)+((2·w3-1)·((2^(i)-1)·7)+(W3a-2)·(W3b·((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+(ell+1-1)·14)))+(W4·((w4-1)·((2^(i)-1)·7)+((f+1-1)·14+((f+1-1)·14+((w4-1)·((2^(i)-1)·7)+((f+1-1)·14+7)+((w4/2-1)·((2^(i)-1)·7)+(w4-w4/2-1)·((2^(i)-1)·7))))))+((W3a-2)·(W3b·((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+((ell+1-1)·14+((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+7)+((w3-1)·((2^(i)-1)·7)+(w3-1)·((2^(i)-1)·7))))))+W3b·((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+((ell+1-1)·14+((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+7)+((w3-1)·((2^(i)-1)·7)+(w3-1)·((2^(i)-1)·7)))))))+((w3-1)·((2^(i)-1)·7)+(w3-1)·((2^(i)-1)·7))+(D-cl)·((cl+u-1)·14+(cl+u+1-1)·14))))))+(W1·((w1-1)·((2^(i)-1)·7)+(D-1)·14)+W1·((w1/2-1)·((2^(i)-1)·7)+(w1-w1/2-1)·((2^(i)-1)·7))), synthEps: 0 }
 
 spec gOnePrime:
   requires       2 ≤ pAt(i) ∧ pAt(i) - 1 < 2^cl ∧ pAt(i) ≤ 2^ell
@@ -1916,7 +2209,16 @@ spec gOnePrime:
   ∧ accBase + 3*(f+2) ≤ resBase ∧ resBase + 3*(ell+2) ≤ helpBase
   ∧ helpBase + 3*(ell+2) ≤ addrBase ∧ addrBase + 2*w3 ≤ ppBase
   ∧ ppBase + 2^(2*w3) ≤ top ∧ top ≤ dim
-  ∧ cb + D + 1 ≤ recBase ∧ recBase + (W3a-2)*W3b + 2 ≤ recTop
+  ∧ cb + W1*(2^w1 - w1 + 2*D - 2)
+  + (D-cl)*(D+cl-2)
+  + (2^(2*w3) - 2*w3 - 1
+  + (W3a-2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1) + ell + 1)
+  + W4*(2*(2^w4 - w4) + 5*f + 2^(w4 // 2) + 2^(w4 - w4 // 2) - w4)
+  + ((W3a-2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5
+  + 2*(2^w3 - w3 - 1)))
+  + 2*ell + 2 + 2*(2^w3 - w3 - 1))
+  + (D-cl)*(D+cl-2) ≤ recBase
+  ∧ recBase + (W3a-2)*W3b + 2 ≤ recTop
   ∧ recTop ≤ dim
   assumes        {{ |0⟩_q[resBase+1, resBase+3*(ell+1)+1 : 3)
   ⊗ |0⟩_q[helpBase+1, helpBase+3*(ell+1)+1 : 3)
@@ -1926,7 +2228,7 @@ spec gOnePrime:
   ⊗ |0⟩_q[helpBase+1, helpBase+3*(ell+1)+1 : 3)
   ⊗ |0⟩_q[addrBase, addrBase+2*w3) }}
   outcomes       none
-  resource   { meas: W1·((if w1 < m-j·w1 then w1 else m-j·w1)·6+(6+(w1-1)·(6+(2^(i)-1)·46)+(2^(w1)·(D·6)+(w1·((2^(w1-1-i)-1)·13)+w1·6))+((D-1)·122+(D·6+((if 0 < D-2 then D-2 else 0)·31+25))+(D·7+(if w1 < m-j·w1 then w1 else m-j·w1)·6))))+((D-cl)·((D-1-u+1-1)·122+52+((D-1-u+1)·6+(19+((if 0 < D-1-u+1-2 then D-1-u+1-2 else 0)·31+25)))+((D-1-u)·6+((D-1-u-1)·122+((D-1-u)·6+((if 0 < D-1-u-2 then D-1-u-2 else 0)·31+25))+(D-1-u)·6)))+((2·w3)·6+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((2·w3)·6+((W3a-2)·(W3b·(w3·6+(w3·6+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+((ell+1)·6+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))+((ell+1)·7+(6+((ell+1)·6+((ell+1-1)·122+((ell+1)·6+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))+(ell+1)·6)+7)+(w3·6+w3·6)))))))+((ell+1)·6+((ell+1)·6+(ell+1)·6)+(ell+1)·7))+(ell+1))))+(W4·(w4·6+(6+(w4-1)·(6+(2^(i)-1)·46)+(2^(w4)·((f+1)·6)+(w4·((2^(w4-1-i)-1)·13)+w4·6))+((f+1-1)·122+((f+1)·6+((if 0 < f+1-2 then f+1-2 else 0)·31+25))+((f+1)·7+(6+((f+1)·6+((f+1-1)·122+((f+1)·6+((if 0 < f+1-2 then f+1-2 else 0)·31+25))+(f+1)·6)+7)+(6+(w4-1)·(6+(2^(i)-1)·46)+(2^(w4)·((f+1)·6)+(w4·((2^(w4-1-i)-1)·13)+w4·6))+((f+1-1)·122+52+(6+(6+(19+((if 0 < f+1-2 then f+1-2 else 0)·31+25))))+(f+1)·7)+(6+(w4/2-1)·(6+(2^(i)-1)·46)+(6+(w4-w4/2-1)·(6+(2^(i)-1)·46)+((f+1)·(2^(w4/2)·(2^(w4-w4/2)·6))+((w4/2)·((2^(w4/2-1-i)-1)·13)+(w4/2)·6+((w4-w4/2)·((2^(w4-w4/2-1-i)-1)·13)+(w4-w4/2)·6))))+w4·6)))))))+((W3a-2)·(W3b·(w3·6+(w3·6+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+((ell+1)·6+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))+((ell+1)·7+(6+((ell+1)·6+((ell+1-1)·122+((ell+1)·6+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))+(ell+1)·6)+7)+(1+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+52+(6+(6+(19+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))))+(ell+1)·7)+(6+((2·w3)/2-1)·(6+(2^(i)-1)·46)+(6+(2·w3-(2·w3)/2-1)·(6+(2^(i)-1)·46)+((ell+1)·(2^((2·w3)/2)·(2^(2·w3-(2·w3)/2)·6))+(((2·w3)/2)·((2^((2·w3)/2-1-i)-1)·13)+((2·w3)/2)·6+((2·w3-(2·w3)/2)·((2^(2·w3-(2·w3)/2-1-i)-1)·13)+(2·w3-(2·w3)/2)·6))))+(w3·6+w3·6))))))))))+((ell+1)·6+((ell+1)·6+(ell+1)·6)+W3b·(w3·6+(w3·6+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+((ell+1)·6+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))+((ell+1)·7+(6+((ell+1)·6+((ell+1-1)·122+((ell+1)·6+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))+(ell+1)·6)+7)+(1+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+52+(6+(6+(19+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))))+(ell+1)·7)+(6+((2·w3)/2-1)·(6+(2^(i)-1)·46)+(6+(2·w3-(2·w3)/2-1)·(6+(2^(i)-1)·46)+((ell+1)·(2^((2·w3)/2)·(2^(2·w3-(2·w3)/2)·6))+(((2·w3)/2)·((2^((2·w3)/2-1-i)-1)·13)+((2·w3)/2)·6+((2·w3-(2·w3)/2)·((2^(2·w3-(2·w3)/2-1-i)-1)·13)+(2·w3-(2·w3)/2)·6))))+(w3·6+w3·6))))))))))))+(ell+1+((ell+1)·7+((2·w3)·6+(6+((2·w3)/2-1)·(6+(2^(i)-1)·46)+(6+(2·w3-(2·w3)/2-1)·(6+(2^(i)-1)·46)+((ell+1)·(2^((2·w3)/2)·(2^(2·w3-(2·w3)/2)·6))+(((2·w3)/2)·((2^((2·w3)/2-1-i)-1)·13)+((2·w3)/2)·6+((2·w3-(2·w3)/2)·((2^(2·w3-(2·w3)/2-1-i)-1)·13)+(2·w3-(2·w3)/2)·6))))+(2·w3)·6))))+(D-cl)·((cl+u)·6+((cl+u-1)·122+((cl+u)·6+((if 0 < cl+u-2 then cl+u-2 else 0)·31+25))+(cl+u)·6)+((cl+u+1-1)·122+52+((cl+u+1)·6+(19+((if 0 < cl+u+1-2 then cl+u+1-2 else 0)·31+25))))))))), frame: W1·((if w1 < m-j·w1 then w1 else m-j·w1)·8+(1+(8+(w1-1)·(8+(2^(i)-1)·42))+(2^(w1)·(D·8)+(w1·((2^(w1-1-i)-1)·15)+(w1·8+1)))+((D-1)·124+(D·8+((if 0 < D-2 then D-2 else 0)·41+33))+(D·7+(if w1 < m-j·w1 then w1 else m-j·w1)·8))))+((D-cl)·(D-1-u+1+((D-1-u+1-1)·124+50+((D-1-u+1)·8+(25+((if 0 < D-1-u+1-2 then D-1-u+1-2 else 0)·41+33)))+(D-1-u+1))+((D-1-u)·8+((D-1-u-1)·124+((D-1-u)·8+((if 0 < D-1-u-2 then D-1-u-2 else 0)·41+33))+(D-1-u)·8)))+((2·w3)·8+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((2·w3)·8+((W3a-2)·(W3b·(w3·8+(w3·8+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+((ell+1)·8+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33))+((ell+1)·7+(8+((ell+1)·8+((ell+1-1)·124+((ell+1)·8+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33))+(ell+1)·8)+7)+(w3·8+w3·8)))))))+((ell+1)·8+((ell+1)·8+(ell+1)·8)+(ell+1)·7))+(ell+1))))+(W4·(w4·8+(1+(8+(w4-1)·(8+(2^(i)-1)·42))+(2^(w4)·((f+1)·8)+(w4·((2^(w4-1-i)-1)·15)+(w4·8+1)))+((f+1-1)·124+((f+1)·8+((if 0 < f+1-2 then f+1-2 else 0)·41+33))+((f+1)·7+(8+((f+1)·8+((f+1-1)·124+((f+1)·8+((if 0 < f+1-2 then f+1-2 else 0)·41+33))+(f+1)·8)+7)+(1+(8+(w4-1)·(8+(2^(i)-1)·42))+(2^(w4)·((f+1)·8)+(w4·((2^(w4-1-i)-1)·15)+(w4·8+1)))+((f+1-1)·124+50+(8+(1+(8+(25+((if 0 < f+1-2 then f+1-2 else 0)·41+33)))))+(f+1)·7)+(1+(8+(w4/2-1)·(8+(2^(i)-1)·42))+(1+(8+(w4-w4/2-1)·(8+(2^(i)-1)·42))+((f+1)·(2^(w4/2)·(2^(w4-w4/2)·8))+((w4/2)·((2^(w4/2-1-i)-1)·15)+((w4/2)·8+1)+((w4-w4/2)·((2^(w4-w4/2-1-i)-1)·15)+((w4-w4/2)·8+1)))))+w4·8)))))))+((W3a-2)·(W3b·(w3·8+(w3·8+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+((ell+1)·8+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33))+((ell+1)·7+(8+((ell+1)·8+((ell+1-1)·124+((ell+1)·8+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33))+(ell+1)·8)+7)+(1+(1+(1+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+50+(8+(1+(8+(25+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33)))))+(ell+1)·7)+(1+(8+((2·w3)/2-1)·(8+(2^(i)-1)·42))+(1+(8+(2·w3-(2·w3)/2-1)·(8+(2^(i)-1)·42))+((ell+1)·(2^((2·w3)/2)·(2^(2·w3-(2·w3)/2)·8))+(((2·w3)/2)·((2^((2·w3)/2-1-i)-1)·15)+(((2·w3)/2)·8+1)+((2·w3-(2·w3)/2)·((2^(2·w3-(2·w3)/2-1-i)-1)·15)+((2·w3-(2·w3)/2)·8+1)))))+(w3·8+w3·8))))))))))))+(ell+1+((ell+1)·8+((ell+1)·8+(ell+1)·8)+W3b·(w3·8+(w3·8+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+((ell+1)·8+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33))+((ell+1)·7+(8+((ell+1)·8+((ell+1-1)·124+((ell+1)·8+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33))+(ell+1)·8)+7)+(1+(1+(1+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+50+(8+(1+(8+(25+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33)))))+(ell+1)·7)+(1+(8+((2·w3)/2-1)·(8+(2^(i)-1)·42))+(1+(8+(2·w3-(2·w3)/2-1)·(8+(2^(i)-1)·42))+((ell+1)·(2^((2·w3)/2)·(2^(2·w3-(2·w3)/2)·8))+(((2·w3)/2)·((2^((2·w3)/2-1-i)-1)·15)+(((2·w3)/2)·8+1)+((2·w3-(2·w3)/2)·((2^(2·w3-(2·w3)/2-1-i)-1)·15)+((2·w3-(2·w3)/2)·8+1)))))+(w3·8+w3·8)))))))))))))))+(ell+1+((ell+1)·7+((2·w3)·8+(1+(8+((2·w3)/2-1)·(8+(2^(i)-1)·42))+(1+(8+(2·w3-(2·w3)/2-1)·(8+(2^(i)-1)·42))+((ell+1)·(2^((2·w3)/2)·(2^(2·w3-(2·w3)/2)·8))+(((2·w3)/2)·((2^((2·w3)/2-1-i)-1)·15)+(((2·w3)/2)·8+1)+((2·w3-(2·w3)/2)·((2^(2·w3-(2·w3)/2-1-i)-1)·15)+((2·w3-(2·w3)/2)·8+1)))))+(2·w3)·8))))+(D-cl)·((cl+u)·8+((cl+u-1)·124+((cl+u)·8+((if 0 < cl+u-2 then cl+u-2 else 0)·41+33))+(cl+u)·8)+(cl+u+1+((cl+u+1-1)·124+50+((cl+u+1)·8+(25+((if 0 < cl+u+1-2 then cl+u+1-2 else 0)·41+33)))+(cl+u+1)))))))), magicT: W1·((w1-1)·((2^(i)-1)·7)+(D-1)·14)+((D-cl)·((D-1-u+1-1)·14+7+(D-1-u-1)·14)+((2·w3-1)·((2^(i)-1)·7)+(W3a-2)·(W3b·((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+(ell+1-1)·14)))+(W4·((w4-1)·((2^(i)-1)·7)+((f+1-1)·14+((f+1-1)·14+((w4-1)·((2^(i)-1)·7)+((f+1-1)·14+7)+((w4/2-1)·((2^(i)-1)·7)+(w4-w4/2-1)·((2^(i)-1)·7))))))+((W3a-2)·(W3b·((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+((ell+1-1)·14+((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+7)+(((2·w3)/2-1)·((2^(i)-1)·7)+(2·w3-(2·w3)/2-1)·((2^(i)-1)·7))))))+W3b·((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+((ell+1-1)·14+((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+7)+(((2·w3)/2-1)·((2^(i)-1)·7)+(2·w3-(2·w3)/2-1)·((2^(i)-1)·7)))))))+(((2·w3)/2-1)·((2^(i)-1)·7)+(2·w3-(2·w3)/2-1)·((2^(i)-1)·7))+(D-cl)·((cl+u-1)·14+((cl+u+1-1)·14+7)))))), synthEps: 0 }
+  resource   { meas: W1·((if w1 < m-j·w1 then w1 else m-j·w1)·6+(6+(w1-1)·(6+(2^(i)-1)·46)+(2^(w1)·(D·6)+(w1·((2^(w1-1-i)-1)·13)+w1·6))+((D-1)·122+(D·6+(D-1)·56)+(D·7+(if w1 < m-j·w1 then w1 else m-j·w1)·6))))+((D-cl)·((D-1-u+1-1)·122+((D-1-u+1)·6+(D-1-u+1-1)·56)+((D-1-u)·6+((D-1-u-1)·122+((D-1-u)·6+(D-1-u-1)·56)+(D-1-u)·6)))+((2·w3)·6+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((2·w3)·6+((W3a-2)·(W3b·(w3·6+(w3·6+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+((ell+1)·6+(ell+1-1)·56)+((ell+1)·7+(6+((ell+1)·6+((ell+1-1)·122+((ell+1)·6+(ell+1-1)·56)+(ell+1)·6)+7)+(w3·6+w3·6)))))))+((ell+1)·6+((ell+1)·6+(ell+1)·6)+(ell+1)·7))+(ell+1))))+(W4·(w4·6+(6+(w4-1)·(6+(2^(i)-1)·46)+(2^(w4)·((f+1)·6)+(w4·((2^(w4-1-i)-1)·13)+w4·6))+((f+1-1)·122+((f+1)·6+(f+1-1)·56)+((f+1)·7+(6+((f+1)·6+((f+1-1)·122+((f+1)·6+(f+1-1)·56)+(f+1)·6)+7)+(6+(w4-1)·(6+(2^(i)-1)·46)+(2^(w4)·((f+1)·6)+(w4·((2^(w4-1-i)-1)·13)+w4·6))+((f+1-1)·122+52+(6+(6+(19+((if 0 < f+1-2 then f+1-2 else 0)·31+25))))+(f+1)·7)+(6+(w4/2-1)·(6+(2^(i)-1)·46)+(6+(w4-w4/2-1)·(6+(2^(i)-1)·46)+((f+1)·(2^(w4/2)·(2^(w4-w4/2)·6))+((w4/2)·((2^(w4/2-1-i)-1)·13)+(w4/2)·6+((w4-w4/2)·((2^(w4-w4/2-1-i)-1)·13)+(w4-w4/2)·6+w4·6)))))))))))+((W3a-2)·(W3b·(w3·6+(w3·6+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+((ell+1)·6+(ell+1-1)·56)+((ell+1)·7+(6+((ell+1)·6+((ell+1-1)·122+((ell+1)·6+(ell+1-1)·56)+(ell+1)·6)+7)+(1+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+52+(6+(6+(19+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))))+(ell+1)·7)+(6+(w3-1)·(6+(2^(i)-1)·46)+(6+(w3-1)·(6+(2^(i)-1)·46)+((ell+1)·(2^(w3)·(2^(w3)·6))+(w3·((2^(w3-1-i)-1)·13)+w3·6+(w3·((2^(w3-1-i)-1)·13)+w3·6+(w3·6+w3·6))))))))))))))+((ell+1)·6+((ell+1)·6+(ell+1)·6)+W3b·(w3·6+(w3·6+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+((ell+1)·6+(ell+1-1)·56)+((ell+1)·7+(6+((ell+1)·6+((ell+1-1)·122+((ell+1)·6+(ell+1-1)·56)+(ell+1)·6)+7)+(1+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+52+(6+(6+(19+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))))+(ell+1)·7)+(6+(w3-1)·(6+(2^(i)-1)·46)+(6+(w3-1)·(6+(2^(i)-1)·46)+((ell+1)·(2^(w3)·(2^(w3)·6))+(w3·((2^(w3-1-i)-1)·13)+w3·6+(w3·((2^(w3-1-i)-1)·13)+w3·6+(w3·6+w3·6))))))))))))))))+(ell+1+((ell+1)·7+((2·w3)·6+(6+(w3-1)·(6+(2^(i)-1)·46)+(6+(w3-1)·(6+(2^(i)-1)·46)+((ell+1)·(2^(w3)·(2^(w3)·6))+(w3·((2^(w3-1-i)-1)·13)+w3·6+(w3·((2^(w3-1-i)-1)·13)+w3·6+(2·w3)·6))))))))+(D-cl)·((cl+u)·6+((cl+u-1)·122+((cl+u)·6+(cl+u-1)·56)+(cl+u)·6)+((cl+u+1-1)·122+((cl+u+1)·6+(cl+u+1-1)·56))))))), frame: W1·((if w1 < m-j·w1 then w1 else m-j·w1)·8+(1+(8+(w1-1)·(8+(2^(i)-1)·42))+(2^(w1)·(D·8)+(w1·((2^(w1-1-i)-1)·15)+(w1·8+1)))+((D-1)·124+(D·8+(D-1)·74)+(D·7+(if w1 < m-j·w1 then w1 else m-j·w1)·8))))+((D-cl)·(D-1-u+1+((D-1-u+1-1)·124+((D-1-u+1)·8+(D-1-u+1-1)·74)+(D-1-u+1))+((D-1-u)·8+((D-1-u-1)·124+((D-1-u)·8+(D-1-u-1)·74)+(D-1-u)·8)))+((2·w3)·8+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((2·w3)·8+((W3a-2)·(W3b·(w3·8+(w3·8+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+((ell+1)·8+(ell+1-1)·74)+((ell+1)·7+(8+((ell+1)·8+((ell+1-1)·124+((ell+1)·8+(ell+1-1)·74)+(ell+1)·8)+7)+(w3·8+w3·8)))))))+((ell+1)·8+((ell+1)·8+(ell+1)·8)+(ell+1)·7))+(ell+1))))+(W4·(w4·8+(1+(8+(w4-1)·(8+(2^(i)-1)·42))+(2^(w4)·((f+1)·8)+(w4·((2^(w4-1-i)-1)·15)+(w4·8+1)))+((f+1-1)·124+((f+1)·8+(f+1-1)·74)+((f+1)·7+(8+((f+1)·8+((f+1-1)·124+((f+1)·8+(f+1-1)·74)+(f+1)·8)+7)+(1+(8+(w4-1)·(8+(2^(i)-1)·42))+(2^(w4)·((f+1)·8)+(w4·((2^(w4-1-i)-1)·15)+(w4·8+1)))+((f+1-1)·124+50+(8+(1+(8+(25+((if 0 < f+1-2 then f+1-2 else 0)·41+33)))))+(f+1)·7)+(1+(8+(w4/2-1)·(8+(2^(i)-1)·42))+(1+(8+(w4-w4/2-1)·(8+(2^(i)-1)·42))+((f+1)·(2^(w4/2)·(2^(w4-w4/2)·8))+((w4/2)·((2^(w4/2-1-i)-1)·15)+((w4/2)·8+1)+((w4-w4/2)·((2^(w4-w4/2-1-i)-1)·15)+((w4-w4/2)·8+1)+w4·8)))))))))))+((W3a-2)·(W3b·(w3·8+(w3·8+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+((ell+1)·8+(ell+1-1)·74)+((ell+1)·7+(8+((ell+1)·8+((ell+1-1)·124+((ell+1)·8+(ell+1-1)·74)+(ell+1)·8)+7)+(1+(1+(1+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+50+(8+(1+(8+(25+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33)))))+(ell+1)·7)+(1+(8+(w3-1)·(8+(2^(i)-1)·42))+(1+(8+(w3-1)·(8+(2^(i)-1)·42))+((ell+1)·(2^(w3)·(2^(w3)·8))+(w3·((2^(w3-1-i)-1)·15)+(w3·8+1)+(w3·((2^(w3-1-i)-1)·15)+(w3·8+1)+(w3·8+w3·8))))))))))))))))+(ell+1+((ell+1)·8+((ell+1)·8+(ell+1)·8)+W3b·(w3·8+(w3·8+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+((ell+1)·8+(ell+1-1)·74)+((ell+1)·7+(8+((ell+1)·8+((ell+1-1)·124+((ell+1)·8+(ell+1-1)·74)+(ell+1)·8)+7)+(1+(1+(1+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+50+(8+(1+(8+(25+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33)))))+(ell+1)·7)+(1+(8+(w3-1)·(8+(2^(i)-1)·42))+(1+(8+(w3-1)·(8+(2^(i)-1)·42))+((ell+1)·(2^(w3)·(2^(w3)·8))+(w3·((2^(w3-1-i)-1)·15)+(w3·8+1)+(w3·((2^(w3-1-i)-1)·15)+(w3·8+1)+(w3·8+w3·8)))))))))))))))))))+(ell+1+((ell+1)·7+((2·w3)·8+(1+(8+(w3-1)·(8+(2^(i)-1)·42))+(1+(8+(w3-1)·(8+(2^(i)-1)·42))+((ell+1)·(2^(w3)·(2^(w3)·8))+(w3·((2^(w3-1-i)-1)·15)+(w3·8+1)+(w3·((2^(w3-1-i)-1)·15)+(w3·8+1)+(2·w3)·8))))))))+(D-cl)·((cl+u)·8+((cl+u-1)·124+((cl+u)·8+(cl+u-1)·74)+(cl+u)·8)+(cl+u+1+((cl+u+1-1)·124+((cl+u+1)·8+(cl+u+1-1)·74)+(cl+u+1)))))))), magicT: W1·((w1-1)·((2^(i)-1)·7)+(D-1)·14)+((D-cl)·((D-1-u+1-1)·14+(D-1-u-1)·14)+((2·w3-1)·((2^(i)-1)·7)+(W3a-2)·(W3b·((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+(ell+1-1)·14)))+(W4·((w4-1)·((2^(i)-1)·7)+((f+1-1)·14+((f+1-1)·14+((w4-1)·((2^(i)-1)·7)+((f+1-1)·14+7)+((w4/2-1)·((2^(i)-1)·7)+(w4-w4/2-1)·((2^(i)-1)·7))))))+((W3a-2)·(W3b·((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+((ell+1-1)·14+((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+7)+((w3-1)·((2^(i)-1)·7)+(w3-1)·((2^(i)-1)·7))))))+W3b·((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+((ell+1-1)·14+((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+7)+((w3-1)·((2^(i)-1)·7)+(w3-1)·((2^(i)-1)·7)))))))+((w3-1)·((2^(i)-1)·7)+(w3-1)·((2^(i)-1)·7))+(D-cl)·((cl+u-1)·14+(cl+u+1-1)·14))))), synthEps: 0 }
 
 spec gLoop1:
   ∀ i < P + 1 . ∀ y < 2^m . ∀ x0 < 2^D .
@@ -1934,7 +2236,7 @@ spec gLoop1:
   ∧ tOff = i*primeStride + offL1
   ∧ expBase + m ≤ dlogBase ∧ dlogBase + 3*D ≤ addrBase
   ∧ addrBase + w1 ≤ ppBase ∧ ppBase + 2^w1 ≤ dim
-  ∧ cb + D ≤ dim
+  ∧ cb + W1*(2^w1 - w1 + 2*D - 2) ≤ dim
   assumes      {{ |0⟩_q[addrBase, addrBase+w1) ⊗ |0⟩_q[ppBase, ppBase+2^w1)
   ⊗ |y⟩_q[expBase, expBase+m)
   ⊗ |x0⟩_q[dlogBase+1, dlogBase+3*D+1 : 3) }}
@@ -1944,21 +2246,21 @@ spec gLoop1:
   ⊗ |0⟩_q[addrBase, addrBase+w1)
   ⊗ |0⟩_q[ppBase, ppBase+2^w1) }}
   outcomes     none
-  resource   { meas: W1·((if w1 < m-j·w1 then w1 else m-j·w1)·6+(6+(w1-1)·(6+(2^(i)-1)·46)+(2^(w1)·(D·6)+(w1·((2^(w1-1-i)-1)·13)+w1·6))+((D-1)·122+(D·6+((if 0 < D-2 then D-2 else 0)·31+25))+(D·7+(if w1 < m-j·w1 then w1 else m-j·w1)·6)))), frame: W1·((if w1 < m-j·w1 then w1 else m-j·w1)·8+(1+(8+(w1-1)·(8+(2^(i)-1)·42))+(2^(w1)·(D·8)+(w1·((2^(w1-1-i)-1)·15)+(w1·8+1)))+((D-1)·124+(D·8+((if 0 < D-2 then D-2 else 0)·41+33))+(D·7+(if w1 < m-j·w1 then w1 else m-j·w1)·8)))), magicT: W1·((w1-1)·((2^(i)-1)·7)+(D-1)·14), synthEps: 0 }
+  resource   { meas: W1·((if w1 < m-j·w1 then w1 else m-j·w1)·6+(6+(w1-1)·(6+(2^(i)-1)·46)+(2^(w1)·(D·6)+(w1·((2^(w1-1-i)-1)·13)+w1·6))+((D-1)·122+(D·6+(D-1)·56)+(D·7+(if w1 < m-j·w1 then w1 else m-j·w1)·6)))), frame: W1·((if w1 < m-j·w1 then w1 else m-j·w1)·8+(1+(8+(w1-1)·(8+(2^(i)-1)·42))+(2^(w1)·(D·8)+(w1·((2^(w1-1-i)-1)·15)+(w1·8+1)))+((D-1)·124+(D·8+(D-1)·74)+(D·7+(if w1 < m-j·w1 then w1 else m-j·w1)·8)))), magicT: W1·((w1-1)·((2^(i)-1)·7)+(D-1)·14), synthEps: 0 }
 
 spec gLoop2Step:
   ∀ x < 2^(n+2) .
   requires     2 ≤ n ∧ cl ≤ n ∧ modulus < 2^cl ∧ modulus * 2^(n-cl) < 2^n
-  ∧ cb + n + 1 ≤ dim
+  ∧ cb + 2*n - 1 ≤ dim
   assumes      {{ |x⟩_q[dlogBase+1, dlogBase+3*(n+2)+1 : 3) }}
   ensures      {{ |loop2Step(cl, modulus, x, n)⟩_q[dlogBase+1, dlogBase+3*(n+2)+1 : 3) }}
   outcomes     none
-  resource   { meas: (n+1-1)·122+52+((n+1)·6+(19+((if 0 < n+1-2 then n+1-2 else 0)·31+25)))+(n·6+((n-1)·122+(n·6+((if 0 < n-2 then n-2 else 0)·31+25))+n·6)), frame: n+1+((n+1-1)·124+50+((n+1)·8+(25+((if 0 < n+1-2 then n+1-2 else 0)·41+33)))+(n+1))+(n·8+((n-1)·124+(n·8+((if 0 < n-2 then n-2 else 0)·41+33))+n·8)), magicT: (n+1-1)·14+7+(n-1)·14, synthEps: 0 }
+  resource   { meas: (n+1-1)·122+((n+1)·6+(n+1-1)·56)+(n·6+((n-1)·122+(n·6+(n-1)·56)+n·6)), frame: n+1+((n+1-1)·124+((n+1)·8+(n+1-1)·74)+(n+1))+(n·8+((n-1)·124+(n·8+(n-1)·74)+n·8)), magicT: (n+1-1)·14+(n-1)·14, synthEps: 0 }
 
 spec gLoop2:
   ∀ x0 < modulus * 2^(D-cl) .
   requires     2 ≤ cl ∧ cl ≤ D ∧ 0 < modulus ∧ modulus < 2^cl
-  ∧ cb + D + 1 ≤ dim
+  ∧ cb + (D-cl)*(D+cl-2) ≤ dim
   assumes      {{ |0⟩_q[dlogBase, dlogBase+3*D : 3)
   ⊗ |x0⟩_q[dlogBase+1, dlogBase+3*D+1 : 3)
   ⊗ |0⟩_q[dlogBase+2, dlogBase+3*D+2 : 3) }}
@@ -1966,35 +2268,35 @@ spec gLoop2:
   ⊗ |pyLoop2(D, cl, modulus, x0)⟩_q[dlogBase+1, dlogBase+3*D+1 : 3)
   ⊗ |0⟩_q[dlogBase+2, dlogBase+3*D+2 : 3) }}
   outcomes     none
-  resource   { meas: (D-cl)·((D-1-u+1-1)·122+52+((D-1-u+1)·6+(19+((if 0 < D-1-u+1-2 then D-1-u+1-2 else 0)·31+25)))+((D-1-u)·6+((D-1-u-1)·122+((D-1-u)·6+((if 0 < D-1-u-2 then D-1-u-2 else 0)·31+25))+(D-1-u)·6))), frame: (D-cl)·(D-1-u+1+((D-1-u+1-1)·124+50+((D-1-u+1)·8+(25+((if 0 < D-1-u+1-2 then D-1-u+1-2 else 0)·41+33)))+(D-1-u+1))+((D-1-u)·8+((D-1-u-1)·124+((D-1-u)·8+((if 0 < D-1-u-2 then D-1-u-2 else 0)·41+33))+(D-1-u)·8))), magicT: (D-cl)·((D-1-u+1-1)·14+7+(D-1-u-1)·14), synthEps: 0 }
+  resource   { meas: (D-cl)·((D-1-u+1-1)·122+((D-1-u+1)·6+(D-1-u+1-1)·56)+((D-1-u)·6+((D-1-u-1)·122+((D-1-u)·6+(D-1-u-1)·56)+(D-1-u)·6))), frame: (D-cl)·(D-1-u+1+((D-1-u+1-1)·124+((D-1-u+1)·8+(D-1-u+1-1)·74)+(D-1-u+1))+((D-1-u)·8+((D-1-u-1)·124+((D-1-u)·8+(D-1-u-1)·74)+(D-1-u)·8))), magicT: (D-cl)·((D-1-u+1-1)·14+(D-1-u-1)·14), synthEps: 0 }
 
 spec gUnloop2Step:
   ∀ x < 2^(n+2) .
   requires     2 ≤ n ∧ cl ≤ n ∧ modulus < 2^cl
-  ∧ cb + n + 1 ≤ dim
+  ∧ cb + 2*n - 1 ≤ dim
   assumes      {{ |x⟩_q[dlogBase+1, dlogBase+3*(n+2)+1 : 3) }}
   ensures      {{ |unloop2Step(cl, modulus, x, n)⟩_q[dlogBase+1, dlogBase+3*(n+2)+1 : 3) }}
   outcomes     none
-  resource   { meas: n·6+((n-1)·122+(n·6+((if 0 < n-2 then n-2 else 0)·31+25))+n·6)+((n+1-1)·122+52+((n+1)·6+(19+((if 0 < n+1-2 then n+1-2 else 0)·31+25)))), frame: n·8+((n-1)·124+(n·8+((if 0 < n-2 then n-2 else 0)·41+33))+n·8)+(n+1+((n+1-1)·124+50+((n+1)·8+(25+((if 0 < n+1-2 then n+1-2 else 0)·41+33)))+(n+1))), magicT: (n-1)·14+((n+1-1)·14+7), synthEps: 0 }
+  resource   { meas: n·6+((n-1)·122+(n·6+(n-1)·56)+n·6)+((n+1-1)·122+((n+1)·6+(n+1-1)·56)), frame: n·8+((n-1)·124+(n·8+(n-1)·74)+n·8)+(n+1+((n+1-1)·124+((n+1)·8+(n+1-1)·74)+(n+1))), magicT: (n-1)·14+(n+1-1)·14, synthEps: 0 }
 
 spec gUnloop2:
   ∀ x0 < 2^D .
   requires     2 ≤ cl ∧ cl ≤ D ∧ modulus < 2^cl
-  ∧ cb + D + 1 ≤ dim
+  ∧ cb + (D-cl)*(D+cl-2) ≤ dim
   assumes      {{ |pyLoop2(D, cl, modulus, x0)⟩_q[dlogBase+1, dlogBase+3*D+1 : 3) }}
   ensures      {{ |x0⟩_q[dlogBase+1, dlogBase+3*D+1 : 3)
   ⊗ |0⟩_q[dlogBase + 3*(D-1)] }}
   outcomes     none
-  resource   { meas: (D-cl)·((cl+u)·6+((cl+u-1)·122+((cl+u)·6+((if 0 < cl+u-2 then cl+u-2 else 0)·31+25))+(cl+u)·6)+((cl+u+1-1)·122+52+((cl+u+1)·6+(19+((if 0 < cl+u+1-2 then cl+u+1-2 else 0)·31+25))))), frame: (D-cl)·((cl+u)·8+((cl+u-1)·124+((cl+u)·8+((if 0 < cl+u-2 then cl+u-2 else 0)·41+33))+(cl+u)·8)+(cl+u+1+((cl+u+1-1)·124+50+((cl+u+1)·8+(25+((if 0 < cl+u+1-2 then cl+u+1-2 else 0)·41+33)))+(cl+u+1)))), magicT: (D-cl)·((cl+u-1)·14+((cl+u+1-1)·14+7)), synthEps: 0 }
+  resource   { meas: (D-cl)·((cl+u)·6+((cl+u-1)·122+((cl+u)·6+(cl+u-1)·56)+(cl+u)·6)+((cl+u+1-1)·122+((cl+u+1)·6+(cl+u+1-1)·56))), frame: (D-cl)·((cl+u)·8+((cl+u-1)·124+((cl+u)·8+(cl+u-1)·74)+(cl+u)·8)+(cl+u+1+((cl+u+1-1)·124+((cl+u+1)·8+(cl+u+1-1)·74)+(cl+u+1)))), magicT: (D-cl)·((cl+u-1)·14+(cl+u+1-1)·14), synthEps: 0 }
 
 spec gLoop3Step:
   ∀ addr < 2^(2*w3) .
   requires     2 ≤ ell ∧ 0 < w3 ∧ 2 ≤ modulus ∧ 2 ≤ j ∧ j < W3a ∧ k < W3b
-  ∧ rslot ≠ 3*(ell+1)+2
+  ∧ cb + 2^(2*w3) - 2*w3 + 3*ell ≤ rslot
   ∧ dlogBase ≤ helpBase ∧ helpBase + 3*(ell+2) ≤ addrBase
   ∧ addrBase + 2*w3 ≤ ppBase
   ∧ ppBase + 2^(2*w3) ≤ dim
-  ∧ cb + ell + 1 ≤ recTop ∧ rslot < recTop ∧ recTop ≤ dim
+  ∧ cb + 2^(2*w3) - 2*w3 + 3*ell ≤ recTop ∧ rslot < recTop ∧ recTop ≤ dim
   assumes      {{ |addr⟩_q[addrBase, addrBase+2*w3)
   ⊗ |0⟩_q[ppBase, ppBase+2^(2*w3)) }}
   ensures      {{ |addr⟩_q[addrBase, addrBase+2*w3)
@@ -2002,7 +2304,7 @@ spec gLoop3Step:
   ⊗ |0⟩_q[helpBase, helpBase+3*(ell+1) : 3)
   ⊗ |0⟩_q[helpBase + 3*(ell+1) + 2] }}
   outcomes     none
-  resource   { meas: w3·6+(w3·6+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+((ell+1)·6+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))+((ell+1)·7+(6+((ell+1)·6+((ell+1-1)·122+((ell+1)·6+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))+(ell+1)·6)+7)+(w3·6+w3·6)))))), frame: w3·8+(w3·8+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+((ell+1)·8+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33))+((ell+1)·7+(8+((ell+1)·8+((ell+1-1)·124+((ell+1)·8+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33))+(ell+1)·8)+7)+(w3·8+w3·8)))))), magicT: (2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+(ell+1-1)·14), synthEps: 0 }
+  resource   { meas: w3·6+(w3·6+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+((ell+1)·6+(ell+1-1)·56)+((ell+1)·7+(6+((ell+1)·6+((ell+1-1)·122+((ell+1)·6+(ell+1-1)·56)+(ell+1)·6)+7)+(w3·6+w3·6)))))), frame: w3·8+(w3·8+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+((ell+1)·8+(ell+1-1)·74)+((ell+1)·7+(8+((ell+1)·8+((ell+1-1)·124+((ell+1)·8+(ell+1-1)·74)+(ell+1)·8)+7)+(w3·8+w3·8)))))), magicT: (2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+(ell+1-1)·14), synthEps: 0 }
 
 spec gLoop3:
   ∀ i < P . ∀ dlog < 2^(W3a*w3) .
@@ -2011,7 +2313,8 @@ spec gLoop3:
   ∧ dlogBase + 3*(D+2) ≤ resBase ∧ resBase + 3*(ell+2) ≤ helpBase
   ∧ helpBase + 3*(ell+2) ≤ addrBase ∧ addrBase + 2*w3 ≤ ppBase
   ∧ ppBase + 2^(2*w3) ≤ dim
-  ∧ cb + ell + 1 ≤ recTop
+  ∧ cb + 2^(2*w3) - 2*w3 - 1
+  + (W3a-2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1) + ell + 1 ≤ recTop
   ∧ recBase + (W3a-2)*W3b ≤ recTop ∧ recTop ≤ dim
   assumes      {{ |0⟩_q[resBase+1, resBase+3*(ell+1)+1 : 3)
   ⊗ |0⟩_q[addrBase, addrBase+2*w3)
@@ -2023,7 +2326,7 @@ spec gLoop3:
   ⊗ |0⟩_q[addrBase, addrBase+2*w3)
   ⊗ |0⟩_q[ppBase, ppBase+2^(2*w3)) }}
   outcomes     none
-  resource   { meas: (2·w3)·6+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((2·w3)·6+((W3a-2)·(W3b·(w3·6+(w3·6+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+((ell+1)·6+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))+((ell+1)·7+(6+((ell+1)·6+((ell+1-1)·122+((ell+1)·6+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))+(ell+1)·6)+7)+(w3·6+w3·6)))))))+((ell+1)·6+((ell+1)·6+(ell+1)·6)+(ell+1)·7))+(ell+1)))), frame: (2·w3)·8+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((2·w3)·8+((W3a-2)·(W3b·(w3·8+(w3·8+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+((ell+1)·8+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33))+((ell+1)·7+(8+((ell+1)·8+((ell+1-1)·124+((ell+1)·8+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33))+(ell+1)·8)+7)+(w3·8+w3·8)))))))+((ell+1)·8+((ell+1)·8+(ell+1)·8)+(ell+1)·7))+(ell+1)))), magicT: (2·w3-1)·((2^(i)-1)·7)+(W3a-2)·(W3b·((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+(ell+1-1)·14))), synthEps: 0 }
+  resource   { meas: (2·w3)·6+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((2·w3)·6+((W3a-2)·(W3b·(w3·6+(w3·6+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+((ell+1)·6+(ell+1-1)·56)+((ell+1)·7+(6+((ell+1)·6+((ell+1-1)·122+((ell+1)·6+(ell+1-1)·56)+(ell+1)·6)+7)+(w3·6+w3·6)))))))+((ell+1)·6+((ell+1)·6+(ell+1)·6)+(ell+1)·7))+(ell+1)))), frame: (2·w3)·8+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((2·w3)·8+((W3a-2)·(W3b·(w3·8+(w3·8+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+((ell+1)·8+(ell+1-1)·74)+((ell+1)·7+(8+((ell+1)·8+((ell+1-1)·124+((ell+1)·8+(ell+1-1)·74)+(ell+1)·8)+7)+(w3·8+w3·8)))))))+((ell+1)·8+((ell+1)·8+(ell+1)·8)+(ell+1)·7))+(ell+1)))), magicT: (2·w3-1)·((2^(i)-1)·7)+(W3a-2)·(W3b·((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+(ell+1-1)·14))), synthEps: 0 }
 
 spec gLoop4Step:
   ∀ i < P . ∀ acc < 2^(f+1) . ∀ res < 2^(ell+1) .
@@ -2032,7 +2335,8 @@ spec gLoop4Step:
   ∧ acc + W4*(Mtrunc(765770679491, 20) - 1) < trunc
   ∧ resBase ≤ accBase ∧ accBase + 3*(f+2) ≤ addrBase
   ∧ addrBase + w4 ≤ ppBase ∧ ppBase + 2^w4 ≤ dim
-  ∧ 3*(f+2) ≤ recTop ∧ cb + f + 1 ≤ recTop ∧ recTop ≤ dim
+  ∧ cb + 2*(2^w4 - w4) + 5*f + 2^(w4 // 2) + 2^(w4 - w4 // 2) - w4 ≤ recTop
+  ∧ recTop ≤ dim
   assumes      {{ |0⟩_q[addrBase, addrBase+w4) ⊗ |0⟩_q[ppBase, ppBase+2^w4)
   ⊗ |acc⟩_q[accBase+1, accBase+3*(f+1)+1 : 3)
   ⊗ |res⟩_q[resBase+1, resBase+3*(ell+1)+1 : 3) }}
@@ -2042,7 +2346,7 @@ spec gLoop4Step:
   ⊗ |0⟩_q[addrBase, addrBase+w4)
   ⊗ |0⟩_q[ppBase, ppBase+2^w4) }}
   outcomes     none
-  resource   { meas: w4·6+(6+(w4-1)·(6+(2^(i)-1)·46)+(2^(w4)·((f+1)·6)+(w4·((2^(w4-1-i)-1)·13)+w4·6))+((f+1-1)·122+((f+1)·6+((if 0 < f+1-2 then f+1-2 else 0)·31+25))+((f+1)·7+(6+((f+1)·6+((f+1-1)·122+((f+1)·6+((if 0 < f+1-2 then f+1-2 else 0)·31+25))+(f+1)·6)+7)+(6+(w4-1)·(6+(2^(i)-1)·46)+(2^(w4)·((f+1)·6)+(w4·((2^(w4-1-i)-1)·13)+w4·6))+((f+1-1)·122+52+(6+(6+(19+((if 0 < f+1-2 then f+1-2 else 0)·31+25))))+(f+1)·7)+(6+(w4/2-1)·(6+(2^(i)-1)·46)+(6+(w4-w4/2-1)·(6+(2^(i)-1)·46)+((f+1)·(2^(w4/2)·(2^(w4-w4/2)·6))+((w4/2)·((2^(w4/2-1-i)-1)·13)+(w4/2)·6+((w4-w4/2)·((2^(w4-w4/2-1-i)-1)·13)+(w4-w4/2)·6))))+w4·6)))))), frame: w4·8+(1+(8+(w4-1)·(8+(2^(i)-1)·42))+(2^(w4)·((f+1)·8)+(w4·((2^(w4-1-i)-1)·15)+(w4·8+1)))+((f+1-1)·124+((f+1)·8+((if 0 < f+1-2 then f+1-2 else 0)·41+33))+((f+1)·7+(8+((f+1)·8+((f+1-1)·124+((f+1)·8+((if 0 < f+1-2 then f+1-2 else 0)·41+33))+(f+1)·8)+7)+(1+(8+(w4-1)·(8+(2^(i)-1)·42))+(2^(w4)·((f+1)·8)+(w4·((2^(w4-1-i)-1)·15)+(w4·8+1)))+((f+1-1)·124+50+(8+(1+(8+(25+((if 0 < f+1-2 then f+1-2 else 0)·41+33)))))+(f+1)·7)+(1+(8+(w4/2-1)·(8+(2^(i)-1)·42))+(1+(8+(w4-w4/2-1)·(8+(2^(i)-1)·42))+((f+1)·(2^(w4/2)·(2^(w4-w4/2)·8))+((w4/2)·((2^(w4/2-1-i)-1)·15)+((w4/2)·8+1)+((w4-w4/2)·((2^(w4-w4/2-1-i)-1)·15)+((w4-w4/2)·8+1)))))+w4·8)))))), magicT: (w4-1)·((2^(i)-1)·7)+((f+1-1)·14+((f+1-1)·14+((w4-1)·((2^(i)-1)·7)+((f+1-1)·14+7)+((w4/2-1)·((2^(i)-1)·7)+(w4-w4/2-1)·((2^(i)-1)·7))))), synthEps: 0 }
+  resource   { meas: w4·6+(6+(w4-1)·(6+(2^(i)-1)·46)+(2^(w4)·((f+1)·6)+(w4·((2^(w4-1-i)-1)·13)+w4·6))+((f+1-1)·122+((f+1)·6+(f+1-1)·56)+((f+1)·7+(6+((f+1)·6+((f+1-1)·122+((f+1)·6+(f+1-1)·56)+(f+1)·6)+7)+(6+(w4-1)·(6+(2^(i)-1)·46)+(2^(w4)·((f+1)·6)+(w4·((2^(w4-1-i)-1)·13)+w4·6))+((f+1-1)·122+52+(6+(6+(19+((if 0 < f+1-2 then f+1-2 else 0)·31+25))))+(f+1)·7)+(6+(w4/2-1)·(6+(2^(i)-1)·46)+(6+(w4-w4/2-1)·(6+(2^(i)-1)·46)+((f+1)·(2^(w4/2)·(2^(w4-w4/2)·6))+((w4/2)·((2^(w4/2-1-i)-1)·13)+(w4/2)·6+((w4-w4/2)·((2^(w4-w4/2-1-i)-1)·13)+(w4-w4/2)·6+w4·6)))))))))), frame: w4·8+(1+(8+(w4-1)·(8+(2^(i)-1)·42))+(2^(w4)·((f+1)·8)+(w4·((2^(w4-1-i)-1)·15)+(w4·8+1)))+((f+1-1)·124+((f+1)·8+(f+1-1)·74)+((f+1)·7+(8+((f+1)·8+((f+1-1)·124+((f+1)·8+(f+1-1)·74)+(f+1)·8)+7)+(1+(8+(w4-1)·(8+(2^(i)-1)·42))+(2^(w4)·((f+1)·8)+(w4·((2^(w4-1-i)-1)·15)+(w4·8+1)))+((f+1-1)·124+50+(8+(1+(8+(25+((if 0 < f+1-2 then f+1-2 else 0)·41+33)))))+(f+1)·7)+(1+(8+(w4/2-1)·(8+(2^(i)-1)·42))+(1+(8+(w4-w4/2-1)·(8+(2^(i)-1)·42))+((f+1)·(2^(w4/2)·(2^(w4-w4/2)·8))+((w4/2)·((2^(w4/2-1-i)-1)·15)+((w4/2)·8+1)+((w4-w4/2)·((2^(w4-w4/2-1-i)-1)·15)+((w4-w4/2)·8+1)+w4·8)))))))))), magicT: (w4-1)·((2^(i)-1)·7)+((f+1-1)·14+((f+1-1)·14+((w4-1)·((2^(i)-1)·7)+((f+1-1)·14+7)+((w4/2-1)·((2^(i)-1)·7)+(w4-w4/2-1)·((2^(i)-1)·7))))), synthEps: 0 }
 
 spec gLoop4:
   ∀ i < P . ∀ acc0 < 2^(f+1) . ∀ res < 2^(ell+1) .
@@ -2052,7 +2356,8 @@ spec gLoop4:
   ∧ acc0 + W4*(Mtrunc(765770679491, 20) - 1) < trunc
   ∧ resBase ≤ accBase ∧ accBase + 3*(f+2) ≤ addrBase
   ∧ addrBase + w4 ≤ ppBase ∧ ppBase + 2^w4 ≤ dim
-  ∧ 3*(f+2) ≤ recTop ∧ cb + f + 1 ≤ recTop ∧ recTop ≤ dim
+  ∧ cb + W4*(2*(2^w4 - w4) + 5*f + 2^(w4 // 2) + 2^(w4 - w4 // 2) - w4) ≤ recTop
+  ∧ recTop ≤ dim
   assumes      {{ |0⟩_q[addrBase, addrBase+w4) ⊗ |0⟩_q[ppBase, ppBase+2^w4)
   ⊗ |acc0⟩_q[accBase+1, accBase+3*(f+1)+1 : 3)
   ⊗ |res⟩_q[resBase+1, resBase+3*(ell+1)+1 : 3) }}
@@ -2061,16 +2366,16 @@ spec gLoop4:
   ⊗ |0⟩_q[addrBase, addrBase+w4)
   ⊗ |0⟩_q[ppBase, ppBase+2^w4) }}
   outcomes     none
-  resource   { meas: W4·(w4·6+(6+(w4-1)·(6+(2^(i)-1)·46)+(2^(w4)·((f+1)·6)+(w4·((2^(w4-1-i)-1)·13)+w4·6))+((f+1-1)·122+((f+1)·6+((if 0 < f+1-2 then f+1-2 else 0)·31+25))+((f+1)·7+(6+((f+1)·6+((f+1-1)·122+((f+1)·6+((if 0 < f+1-2 then f+1-2 else 0)·31+25))+(f+1)·6)+7)+(6+(w4-1)·(6+(2^(i)-1)·46)+(2^(w4)·((f+1)·6)+(w4·((2^(w4-1-i)-1)·13)+w4·6))+((f+1-1)·122+52+(6+(6+(19+((if 0 < f+1-2 then f+1-2 else 0)·31+25))))+(f+1)·7)+(6+(w4/2-1)·(6+(2^(i)-1)·46)+(6+(w4-w4/2-1)·(6+(2^(i)-1)·46)+((f+1)·(2^(w4/2)·(2^(w4-w4/2)·6))+((w4/2)·((2^(w4/2-1-i)-1)·13)+(w4/2)·6+((w4-w4/2)·((2^(w4-w4/2-1-i)-1)·13)+(w4-w4/2)·6))))+w4·6))))))), frame: W4·(w4·8+(1+(8+(w4-1)·(8+(2^(i)-1)·42))+(2^(w4)·((f+1)·8)+(w4·((2^(w4-1-i)-1)·15)+(w4·8+1)))+((f+1-1)·124+((f+1)·8+((if 0 < f+1-2 then f+1-2 else 0)·41+33))+((f+1)·7+(8+((f+1)·8+((f+1-1)·124+((f+1)·8+((if 0 < f+1-2 then f+1-2 else 0)·41+33))+(f+1)·8)+7)+(1+(8+(w4-1)·(8+(2^(i)-1)·42))+(2^(w4)·((f+1)·8)+(w4·((2^(w4-1-i)-1)·15)+(w4·8+1)))+((f+1-1)·124+50+(8+(1+(8+(25+((if 0 < f+1-2 then f+1-2 else 0)·41+33)))))+(f+1)·7)+(1+(8+(w4/2-1)·(8+(2^(i)-1)·42))+(1+(8+(w4-w4/2-1)·(8+(2^(i)-1)·42))+((f+1)·(2^(w4/2)·(2^(w4-w4/2)·8))+((w4/2)·((2^(w4/2-1-i)-1)·15)+((w4/2)·8+1)+((w4-w4/2)·((2^(w4-w4/2-1-i)-1)·15)+((w4-w4/2)·8+1)))))+w4·8))))))), magicT: W4·((w4-1)·((2^(i)-1)·7)+((f+1-1)·14+((f+1-1)·14+((w4-1)·((2^(i)-1)·7)+((f+1-1)·14+7)+((w4/2-1)·((2^(i)-1)·7)+(w4-w4/2-1)·((2^(i)-1)·7)))))), synthEps: 0 }
+  resource   { meas: W4·(w4·6+(6+(w4-1)·(6+(2^(i)-1)·46)+(2^(w4)·((f+1)·6)+(w4·((2^(w4-1-i)-1)·13)+w4·6))+((f+1-1)·122+((f+1)·6+(f+1-1)·56)+((f+1)·7+(6+((f+1)·6+((f+1-1)·122+((f+1)·6+(f+1-1)·56)+(f+1)·6)+7)+(6+(w4-1)·(6+(2^(i)-1)·46)+(2^(w4)·((f+1)·6)+(w4·((2^(w4-1-i)-1)·13)+w4·6))+((f+1-1)·122+52+(6+(6+(19+((if 0 < f+1-2 then f+1-2 else 0)·31+25))))+(f+1)·7)+(6+(w4/2-1)·(6+(2^(i)-1)·46)+(6+(w4-w4/2-1)·(6+(2^(i)-1)·46)+((f+1)·(2^(w4/2)·(2^(w4-w4/2)·6))+((w4/2)·((2^(w4/2-1-i)-1)·13)+(w4/2)·6+((w4-w4/2)·((2^(w4-w4/2-1-i)-1)·13)+(w4-w4/2)·6+w4·6))))))))))), frame: W4·(w4·8+(1+(8+(w4-1)·(8+(2^(i)-1)·42))+(2^(w4)·((f+1)·8)+(w4·((2^(w4-1-i)-1)·15)+(w4·8+1)))+((f+1-1)·124+((f+1)·8+(f+1-1)·74)+((f+1)·7+(8+((f+1)·8+((f+1-1)·124+((f+1)·8+(f+1-1)·74)+(f+1)·8)+7)+(1+(8+(w4-1)·(8+(2^(i)-1)·42))+(2^(w4)·((f+1)·8)+(w4·((2^(w4-1-i)-1)·15)+(w4·8+1)))+((f+1-1)·124+50+(8+(1+(8+(25+((if 0 < f+1-2 then f+1-2 else 0)·41+33)))))+(f+1)·7)+(1+(8+(w4/2-1)·(8+(2^(i)-1)·42))+(1+(8+(w4-w4/2-1)·(8+(2^(i)-1)·42))+((f+1)·(2^(w4/2)·(2^(w4-w4/2)·8))+((w4/2)·((2^(w4/2-1-i)-1)·15)+((w4/2)·8+1)+((w4-w4/2)·((2^(w4-w4/2-1-i)-1)·15)+((w4-w4/2)·8+1)+w4·8))))))))))), magicT: W4·((w4-1)·((2^(i)-1)·7)+((f+1-1)·14+((f+1-1)·14+((w4-1)·((2^(i)-1)·7)+((f+1-1)·14+7)+((w4/2-1)·((2^(i)-1)·7)+(w4-w4/2-1)·((2^(i)-1)·7)))))), synthEps: 0 }
 
 spec gUnloop3Step:
   ∀ addr < 2^(2*w3) .
   requires     2 ≤ ell ∧ 0 < w3 ∧ 2 ≤ modulus ∧ 2 ≤ j ∧ k < W3b
-  ∧ rslot ≠ 3*(ell+1)+2 ∧ xslot ≠ rslot
+  ∧ 2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2*(2^w3 - w3 - 1) ≤ rOff
   ∧ dlogBase ≤ helpBase ∧ helpBase + 3*(ell+2) ≤ addrBase
   ∧ addrBase + 2*w3 ≤ ppBase ∧ ppBase + 2^(2*w3) ≤ dim
-  ∧ 3*(ell+2) ≤ recTop
-  ∧ cb + ell + 1 ≤ recTop ∧ rslot < recTop ∧ xslot < recTop
+  ∧ cb + 2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2*(2^w3 - w3 - 1) ≤ recTop
+  ∧ cb + rOff < recTop
   ∧ recTop ≤ dim
   assumes      {{ |addr⟩_q[addrBase, addrBase+2*w3)
   ⊗ |0⟩_q[ppBase, ppBase+2^(2*w3)) }}
@@ -2078,7 +2383,19 @@ spec gUnloop3Step:
   ⊗ |0⟩_q[ppBase, ppBase+2^(2*w3))
   ⊗ |0⟩_q[helpBase + 3*(ell+1) + 2] }}
   outcomes     none
-  resource   { meas: w3·6+(w3·6+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+((ell+1)·6+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))+((ell+1)·7+(6+((ell+1)·6+((ell+1-1)·122+((ell+1)·6+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))+(ell+1)·6)+7)+(1+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+52+(6+(6+(19+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))))+(ell+1)·7)+(6+((2·w3)/2-1)·(6+(2^(i)-1)·46)+(6+(2·w3-(2·w3)/2-1)·(6+(2^(i)-1)·46)+((ell+1)·(2^((2·w3)/2)·(2^(2·w3-(2·w3)/2)·6))+(((2·w3)/2)·((2^((2·w3)/2-1-i)-1)·13)+((2·w3)/2)·6+((2·w3-(2·w3)/2)·((2^(2·w3-(2·w3)/2-1-i)-1)·13)+(2·w3-(2·w3)/2)·6))))+(w3·6+w3·6))))))))), frame: w3·8+(w3·8+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+((ell+1)·8+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33))+((ell+1)·7+(8+((ell+1)·8+((ell+1-1)·124+((ell+1)·8+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33))+(ell+1)·8)+7)+(1+(1+(1+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+50+(8+(1+(8+(25+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33)))))+(ell+1)·7)+(1+(8+((2·w3)/2-1)·(8+(2^(i)-1)·42))+(1+(8+(2·w3-(2·w3)/2-1)·(8+(2^(i)-1)·42))+((ell+1)·(2^((2·w3)/2)·(2^(2·w3-(2·w3)/2)·8))+(((2·w3)/2)·((2^((2·w3)/2-1-i)-1)·15)+(((2·w3)/2)·8+1)+((2·w3-(2·w3)/2)·((2^(2·w3-(2·w3)/2-1-i)-1)·15)+((2·w3-(2·w3)/2)·8+1)))))+(w3·8+w3·8))))))))))), magicT: (2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+((ell+1-1)·14+((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+7)+(((2·w3)/2-1)·((2^(i)-1)·7)+(2·w3-(2·w3)/2-1)·((2^(i)-1)·7))))), synthEps: 0 }
+  resource   { meas: w3·6+(w3·6+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+((ell+1)·6+(ell+1-1)·56)+((ell+1)·7+(6+((ell+1)·6+((ell+1-1)·122+((ell+1)·6+(ell+1-1)·56)+(ell+1)·6)+7)+(1+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+52+(6+(6+(19+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))))+(ell+1)·7)+(6+(w3-1)·(6+(2^(i)-1)·46)+(6+(w3-1)·(6+(2^(i)-1)·46)+((ell+1)·(2^(w3)·(2^(w3)·6))+(w3·((2^(w3-1-i)-1)·13)+w3·6+(w3·((2^(w3-1-i)-1)·13)+w3·6+(w3·6+w3·6))))))))))))), frame: w3·8+(w3·8+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+((ell+1)·8+(ell+1-1)·74)+((ell+1)·7+(8+((ell+1)·8+((ell+1-1)·124+((ell+1)·8+(ell+1-1)·74)+(ell+1)·8)+7)+(1+(1+(1+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+50+(8+(1+(8+(25+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33)))))+(ell+1)·7)+(1+(8+(w3-1)·(8+(2^(i)-1)·42))+(1+(8+(w3-1)·(8+(2^(i)-1)·42))+((ell+1)·(2^(w3)·(2^(w3)·8))+(w3·((2^(w3-1-i)-1)·15)+(w3·8+1)+(w3·((2^(w3-1-i)-1)·15)+(w3·8+1)+(w3·8+w3·8))))))))))))))), magicT: (2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+((ell+1-1)·14+((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+7)+((w3-1)·((2^(i)-1)·7)+(w3-1)·((2^(i)-1)·7))))), synthEps: 0 }
+
+spec gUnloop3HalfA:
+  resource   { meas: W3b·(w3·6+(w3·6+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+((ell+1)·6+(ell+1-1)·56)+((ell+1)·7+(6+((ell+1)·6+((ell+1-1)·122+((ell+1)·6+(ell+1-1)·56)+(ell+1)·6)+7)+(1+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+52+(6+(6+(19+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))))+(ell+1)·7)+(6+(w3-1)·(6+(2^(i)-1)·46)+(6+(w3-1)·(6+(2^(i)-1)·46)+((ell+1)·(2^(w3)·(2^(w3)·6))+(w3·((2^(w3-1-i)-1)·13)+w3·6+(w3·((2^(w3-1-i)-1)·13)+w3·6+(w3·6+w3·6)))))))))))))), frame: W3b·(w3·8+(w3·8+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+((ell+1)·8+(ell+1-1)·74)+((ell+1)·7+(8+((ell+1)·8+((ell+1-1)·124+((ell+1)·8+(ell+1-1)·74)+(ell+1)·8)+7)+(1+(1+(1+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+50+(8+(1+(8+(25+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33)))))+(ell+1)·7)+(1+(8+(w3-1)·(8+(2^(i)-1)·42))+(1+(8+(w3-1)·(8+(2^(i)-1)·42))+((ell+1)·(2^(w3)·(2^(w3)·8))+(w3·((2^(w3-1-i)-1)·15)+(w3·8+1)+(w3·((2^(w3-1-i)-1)·15)+(w3·8+1)+(w3·8+w3·8)))))))))))))))), magicT: W3b·((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+((ell+1-1)·14+((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+7)+((w3-1)·((2^(i)-1)·7)+(w3-1)·((2^(i)-1)·7)))))), synthEps: 0 }
+
+spec gUnloop3HalfB:
+  resource   { meas: W3b·(w3·6+(w3·6+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+((ell+1)·6+(ell+1-1)·56)+((ell+1)·7+(6+((ell+1)·6+((ell+1-1)·122+((ell+1)·6+(ell+1-1)·56)+(ell+1)·6)+7)+(1+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+52+(6+(6+(19+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))))+(ell+1)·7)+(6+(w3-1)·(6+(2^(i)-1)·46)+(6+(w3-1)·(6+(2^(i)-1)·46)+((ell+1)·(2^(w3)·(2^(w3)·6))+(w3·((2^(w3-1-i)-1)·13)+w3·6+(w3·((2^(w3-1-i)-1)·13)+w3·6+(w3·6+w3·6)))))))))))))), frame: W3b·(w3·8+(w3·8+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+((ell+1)·8+(ell+1-1)·74)+((ell+1)·7+(8+((ell+1)·8+((ell+1-1)·124+((ell+1)·8+(ell+1-1)·74)+(ell+1)·8)+7)+(1+(1+(1+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+50+(8+(1+(8+(25+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33)))))+(ell+1)·7)+(1+(8+(w3-1)·(8+(2^(i)-1)·42))+(1+(8+(w3-1)·(8+(2^(i)-1)·42))+((ell+1)·(2^(w3)·(2^(w3)·8))+(w3·((2^(w3-1-i)-1)·15)+(w3·8+1)+(w3·((2^(w3-1-i)-1)·15)+(w3·8+1)+(w3·8+w3·8)))))))))))))))), magicT: W3b·((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+((ell+1-1)·14+((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+7)+((w3-1)·((2^(i)-1)·7)+(w3-1)·((2^(i)-1)·7)))))), synthEps: 0 }
+
+spec gUnloop3Round:
+  resource   { meas: W3b·(w3·6+(w3·6+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+((ell+1)·6+(ell+1-1)·56)+((ell+1)·7+(6+((ell+1)·6+((ell+1-1)·122+((ell+1)·6+(ell+1-1)·56)+(ell+1)·6)+7)+(1+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+52+(6+(6+(19+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))))+(ell+1)·7)+(6+(w3-1)·(6+(2^(i)-1)·46)+(6+(w3-1)·(6+(2^(i)-1)·46)+((ell+1)·(2^(w3)·(2^(w3)·6))+(w3·((2^(w3-1-i)-1)·13)+w3·6+(w3·((2^(w3-1-i)-1)·13)+w3·6+(w3·6+w3·6))))))))))))))+((ell+1)·6+((ell+1)·6+(ell+1)·6)+W3b·(w3·6+(w3·6+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+((ell+1)·6+(ell+1-1)·56)+((ell+1)·7+(6+((ell+1)·6+((ell+1-1)·122+((ell+1)·6+(ell+1-1)·56)+(ell+1)·6)+7)+(1+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+52+(6+(6+(19+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))))+(ell+1)·7)+(6+(w3-1)·(6+(2^(i)-1)·46)+(6+(w3-1)·(6+(2^(i)-1)·46)+((ell+1)·(2^(w3)·(2^(w3)·6))+(w3·((2^(w3-1-i)-1)·13)+w3·6+(w3·((2^(w3-1-i)-1)·13)+w3·6+(w3·6+w3·6))))))))))))))), frame: W3b·(w3·8+(w3·8+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+((ell+1)·8+(ell+1-1)·74)+((ell+1)·7+(8+((ell+1)·8+((ell+1-1)·124+((ell+1)·8+(ell+1-1)·74)+(ell+1)·8)+7)+(1+(1+(1+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+50+(8+(1+(8+(25+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33)))))+(ell+1)·7)+(1+(8+(w3-1)·(8+(2^(i)-1)·42))+(1+(8+(w3-1)·(8+(2^(i)-1)·42))+((ell+1)·(2^(w3)·(2^(w3)·8))+(w3·((2^(w3-1-i)-1)·15)+(w3·8+1)+(w3·((2^(w3-1-i)-1)·15)+(w3·8+1)+(w3·8+w3·8))))))))))))))))+(ell+1+((ell+1)·8+((ell+1)·8+(ell+1)·8)+W3b·(w3·8+(w3·8+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+((ell+1)·8+(ell+1-1)·74)+((ell+1)·7+(8+((ell+1)·8+((ell+1-1)·124+((ell+1)·8+(ell+1-1)·74)+(ell+1)·8)+7)+(1+(1+(1+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+50+(8+(1+(8+(25+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33)))))+(ell+1)·7)+(1+(8+(w3-1)·(8+(2^(i)-1)·42))+(1+(8+(w3-1)·(8+(2^(i)-1)·42))+((ell+1)·(2^(w3)·(2^(w3)·8))+(w3·((2^(w3-1-i)-1)·15)+(w3·8+1)+(w3·((2^(w3-1-i)-1)·15)+(w3·8+1)+(w3·8+w3·8)))))))))))))))))), magicT: W3b·((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+((ell+1-1)·14+((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+7)+((w3-1)·((2^(i)-1)·7)+(w3-1)·((2^(i)-1)·7))))))+W3b·((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+((ell+1-1)·14+((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+7)+((w3-1)·((2^(i)-1)·7)+(w3-1)·((2^(i)-1)·7)))))), synthEps: 0 }
+
+spec gUnloop3Rounds:
+  resource   { meas: (W3a-2)·(W3b·(w3·6+(w3·6+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+((ell+1)·6+(ell+1-1)·56)+((ell+1)·7+(6+((ell+1)·6+((ell+1-1)·122+((ell+1)·6+(ell+1-1)·56)+(ell+1)·6)+7)+(1+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+52+(6+(6+(19+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))))+(ell+1)·7)+(6+(w3-1)·(6+(2^(i)-1)·46)+(6+(w3-1)·(6+(2^(i)-1)·46)+((ell+1)·(2^(w3)·(2^(w3)·6))+(w3·((2^(w3-1-i)-1)·13)+w3·6+(w3·((2^(w3-1-i)-1)·13)+w3·6+(w3·6+w3·6))))))))))))))+((ell+1)·6+((ell+1)·6+(ell+1)·6)+W3b·(w3·6+(w3·6+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+((ell+1)·6+(ell+1-1)·56)+((ell+1)·7+(6+((ell+1)·6+((ell+1-1)·122+((ell+1)·6+(ell+1-1)·56)+(ell+1)·6)+7)+(1+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+52+(6+(6+(19+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))))+(ell+1)·7)+(6+(w3-1)·(6+(2^(i)-1)·46)+(6+(w3-1)·(6+(2^(i)-1)·46)+((ell+1)·(2^(w3)·(2^(w3)·6))+(w3·((2^(w3-1-i)-1)·13)+w3·6+(w3·((2^(w3-1-i)-1)·13)+w3·6+(w3·6+w3·6)))))))))))))))), frame: (W3a-2)·(W3b·(w3·8+(w3·8+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+((ell+1)·8+(ell+1-1)·74)+((ell+1)·7+(8+((ell+1)·8+((ell+1-1)·124+((ell+1)·8+(ell+1-1)·74)+(ell+1)·8)+7)+(1+(1+(1+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+50+(8+(1+(8+(25+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33)))))+(ell+1)·7)+(1+(8+(w3-1)·(8+(2^(i)-1)·42))+(1+(8+(w3-1)·(8+(2^(i)-1)·42))+((ell+1)·(2^(w3)·(2^(w3)·8))+(w3·((2^(w3-1-i)-1)·15)+(w3·8+1)+(w3·((2^(w3-1-i)-1)·15)+(w3·8+1)+(w3·8+w3·8))))))))))))))))+(ell+1+((ell+1)·8+((ell+1)·8+(ell+1)·8)+W3b·(w3·8+(w3·8+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+((ell+1)·8+(ell+1-1)·74)+((ell+1)·7+(8+((ell+1)·8+((ell+1-1)·124+((ell+1)·8+(ell+1-1)·74)+(ell+1)·8)+7)+(1+(1+(1+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+50+(8+(1+(8+(25+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33)))))+(ell+1)·7)+(1+(8+(w3-1)·(8+(2^(i)-1)·42))+(1+(8+(w3-1)·(8+(2^(i)-1)·42))+((ell+1)·(2^(w3)·(2^(w3)·8))+(w3·((2^(w3-1-i)-1)·15)+(w3·8+1)+(w3·((2^(w3-1-i)-1)·15)+(w3·8+1)+(w3·8+w3·8))))))))))))))))))), magicT: (W3a-2)·(W3b·((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+((ell+1-1)·14+((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+7)+((w3-1)·((2^(i)-1)·7)+(w3-1)·((2^(i)-1)·7))))))+W3b·((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+((ell+1-1)·14+((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+7)+((w3-1)·((2^(i)-1)·7)+(w3-1)·((2^(i)-1)·7))))))), synthEps: 0 }
 
 spec gUnloop3:
   ∀ res < 2^(ell+1) . ∀ dlog < 2^(W3a*w3) .
@@ -2086,7 +2403,9 @@ spec gUnloop3:
   ∧ dlogBase + 3*(D+2) ≤ resBase ∧ resBase + 3*(ell+2) ≤ helpBase
   ∧ helpBase + 3*(ell+2) ≤ addrBase ∧ addrBase + 2*w3 ≤ ppBase
   ∧ ppBase + 2^(2*w3) ≤ dim
-  ∧ cb + ell + 1 ≤ recTop
+  ∧ cb + (W3a-2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5
+  + 2*(2^w3 - w3 - 1)))
+  + 2*ell + 2 + 2*(2^w3 - w3 - 1) ≤ recBase
   ∧ recBase + (W3a-2)*W3b + 2 ≤ recTop ∧ recTop ≤ dim
   assumes      {{ |0⟩_q[addrBase, addrBase+2*w3)
   ⊗ |0⟩_q[ppBase, ppBase+2^(2*w3))
@@ -2098,7 +2417,7 @@ spec gUnloop3:
   ⊗ |0⟩_q[addrBase, addrBase+2*w3)
   ⊗ |0⟩_q[ppBase, ppBase+2^(2*w3)) }}
   outcomes     none
-  resource   { meas: (W3a-2)·(W3b·(w3·6+(w3·6+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+((ell+1)·6+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))+((ell+1)·7+(6+((ell+1)·6+((ell+1-1)·122+((ell+1)·6+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))+(ell+1)·6)+7)+(1+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+52+(6+(6+(19+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))))+(ell+1)·7)+(6+((2·w3)/2-1)·(6+(2^(i)-1)·46)+(6+(2·w3-(2·w3)/2-1)·(6+(2^(i)-1)·46)+((ell+1)·(2^((2·w3)/2)·(2^(2·w3-(2·w3)/2)·6))+(((2·w3)/2)·((2^((2·w3)/2-1-i)-1)·13)+((2·w3)/2)·6+((2·w3-(2·w3)/2)·((2^(2·w3-(2·w3)/2-1-i)-1)·13)+(2·w3-(2·w3)/2)·6))))+(w3·6+w3·6))))))))))+((ell+1)·6+((ell+1)·6+(ell+1)·6)+W3b·(w3·6+(w3·6+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+((ell+1)·6+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))+((ell+1)·7+(6+((ell+1)·6+((ell+1-1)·122+((ell+1)·6+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))+(ell+1)·6)+7)+(1+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+52+(6+(6+(19+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))))+(ell+1)·7)+(6+((2·w3)/2-1)·(6+(2^(i)-1)·46)+(6+(2·w3-(2·w3)/2-1)·(6+(2^(i)-1)·46)+((ell+1)·(2^((2·w3)/2)·(2^(2·w3-(2·w3)/2)·6))+(((2·w3)/2)·((2^((2·w3)/2-1-i)-1)·13)+((2·w3)/2)·6+((2·w3-(2·w3)/2)·((2^(2·w3-(2·w3)/2-1-i)-1)·13)+(2·w3-(2·w3)/2)·6))))+(w3·6+w3·6))))))))))))+(ell+1+((ell+1)·7+((2·w3)·6+(6+((2·w3)/2-1)·(6+(2^(i)-1)·46)+(6+(2·w3-(2·w3)/2-1)·(6+(2^(i)-1)·46)+((ell+1)·(2^((2·w3)/2)·(2^(2·w3-(2·w3)/2)·6))+(((2·w3)/2)·((2^((2·w3)/2-1-i)-1)·13)+((2·w3)/2)·6+((2·w3-(2·w3)/2)·((2^(2·w3-(2·w3)/2-1-i)-1)·13)+(2·w3-(2·w3)/2)·6))))+(2·w3)·6)))), frame: (W3a-2)·(W3b·(w3·8+(w3·8+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+((ell+1)·8+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33))+((ell+1)·7+(8+((ell+1)·8+((ell+1-1)·124+((ell+1)·8+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33))+(ell+1)·8)+7)+(1+(1+(1+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+50+(8+(1+(8+(25+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33)))))+(ell+1)·7)+(1+(8+((2·w3)/2-1)·(8+(2^(i)-1)·42))+(1+(8+(2·w3-(2·w3)/2-1)·(8+(2^(i)-1)·42))+((ell+1)·(2^((2·w3)/2)·(2^(2·w3-(2·w3)/2)·8))+(((2·w3)/2)·((2^((2·w3)/2-1-i)-1)·15)+(((2·w3)/2)·8+1)+((2·w3-(2·w3)/2)·((2^(2·w3-(2·w3)/2-1-i)-1)·15)+((2·w3-(2·w3)/2)·8+1)))))+(w3·8+w3·8))))))))))))+(ell+1+((ell+1)·8+((ell+1)·8+(ell+1)·8)+W3b·(w3·8+(w3·8+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+((ell+1)·8+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33))+((ell+1)·7+(8+((ell+1)·8+((ell+1-1)·124+((ell+1)·8+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33))+(ell+1)·8)+7)+(1+(1+(1+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+50+(8+(1+(8+(25+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33)))))+(ell+1)·7)+(1+(8+((2·w3)/2-1)·(8+(2^(i)-1)·42))+(1+(8+(2·w3-(2·w3)/2-1)·(8+(2^(i)-1)·42))+((ell+1)·(2^((2·w3)/2)·(2^(2·w3-(2·w3)/2)·8))+(((2·w3)/2)·((2^((2·w3)/2-1-i)-1)·15)+(((2·w3)/2)·8+1)+((2·w3-(2·w3)/2)·((2^(2·w3-(2·w3)/2-1-i)-1)·15)+((2·w3-(2·w3)/2)·8+1)))))+(w3·8+w3·8)))))))))))))))+(ell+1+((ell+1)·7+((2·w3)·8+(1+(8+((2·w3)/2-1)·(8+(2^(i)-1)·42))+(1+(8+(2·w3-(2·w3)/2-1)·(8+(2^(i)-1)·42))+((ell+1)·(2^((2·w3)/2)·(2^(2·w3-(2·w3)/2)·8))+(((2·w3)/2)·((2^((2·w3)/2-1-i)-1)·15)+(((2·w3)/2)·8+1)+((2·w3-(2·w3)/2)·((2^(2·w3-(2·w3)/2-1-i)-1)·15)+((2·w3-(2·w3)/2)·8+1)))))+(2·w3)·8)))), magicT: (W3a-2)·(W3b·((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+((ell+1-1)·14+((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+7)+(((2·w3)/2-1)·((2^(i)-1)·7)+(2·w3-(2·w3)/2-1)·((2^(i)-1)·7))))))+W3b·((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+((ell+1-1)·14+((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+7)+(((2·w3)/2-1)·((2^(i)-1)·7)+(2·w3-(2·w3)/2-1)·((2^(i)-1)·7)))))))+(((2·w3)/2-1)·((2^(i)-1)·7)+(2·w3-(2·w3)/2-1)·((2^(i)-1)·7)), synthEps: 0 }
+  resource   { meas: (W3a-2)·(W3b·(w3·6+(w3·6+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+((ell+1)·6+(ell+1-1)·56)+((ell+1)·7+(6+((ell+1)·6+((ell+1-1)·122+((ell+1)·6+(ell+1-1)·56)+(ell+1)·6)+7)+(1+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+52+(6+(6+(19+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))))+(ell+1)·7)+(6+(w3-1)·(6+(2^(i)-1)·46)+(6+(w3-1)·(6+(2^(i)-1)·46)+((ell+1)·(2^(w3)·(2^(w3)·6))+(w3·((2^(w3-1-i)-1)·13)+w3·6+(w3·((2^(w3-1-i)-1)·13)+w3·6+(w3·6+w3·6))))))))))))))+((ell+1)·6+((ell+1)·6+(ell+1)·6)+W3b·(w3·6+(w3·6+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+((ell+1)·6+(ell+1-1)·56)+((ell+1)·7+(6+((ell+1)·6+((ell+1-1)·122+((ell+1)·6+(ell+1-1)·56)+(ell+1)·6)+7)+(1+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+52+(6+(6+(19+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))))+(ell+1)·7)+(6+(w3-1)·(6+(2^(i)-1)·46)+(6+(w3-1)·(6+(2^(i)-1)·46)+((ell+1)·(2^(w3)·(2^(w3)·6))+(w3·((2^(w3-1-i)-1)·13)+w3·6+(w3·((2^(w3-1-i)-1)·13)+w3·6+(w3·6+w3·6))))))))))))))))+(ell+1+((ell+1)·7+((2·w3)·6+(6+(w3-1)·(6+(2^(i)-1)·46)+(6+(w3-1)·(6+(2^(i)-1)·46)+((ell+1)·(2^(w3)·(2^(w3)·6))+(w3·((2^(w3-1-i)-1)·13)+w3·6+(w3·((2^(w3-1-i)-1)·13)+w3·6+(2·w3)·6)))))))), frame: (W3a-2)·(W3b·(w3·8+(w3·8+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+((ell+1)·8+(ell+1-1)·74)+((ell+1)·7+(8+((ell+1)·8+((ell+1-1)·124+((ell+1)·8+(ell+1-1)·74)+(ell+1)·8)+7)+(1+(1+(1+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+50+(8+(1+(8+(25+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33)))))+(ell+1)·7)+(1+(8+(w3-1)·(8+(2^(i)-1)·42))+(1+(8+(w3-1)·(8+(2^(i)-1)·42))+((ell+1)·(2^(w3)·(2^(w3)·8))+(w3·((2^(w3-1-i)-1)·15)+(w3·8+1)+(w3·((2^(w3-1-i)-1)·15)+(w3·8+1)+(w3·8+w3·8))))))))))))))))+(ell+1+((ell+1)·8+((ell+1)·8+(ell+1)·8)+W3b·(w3·8+(w3·8+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+((ell+1)·8+(ell+1-1)·74)+((ell+1)·7+(8+((ell+1)·8+((ell+1-1)·124+((ell+1)·8+(ell+1-1)·74)+(ell+1)·8)+7)+(1+(1+(1+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+50+(8+(1+(8+(25+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33)))))+(ell+1)·7)+(1+(8+(w3-1)·(8+(2^(i)-1)·42))+(1+(8+(w3-1)·(8+(2^(i)-1)·42))+((ell+1)·(2^(w3)·(2^(w3)·8))+(w3·((2^(w3-1-i)-1)·15)+(w3·8+1)+(w3·((2^(w3-1-i)-1)·15)+(w3·8+1)+(w3·8+w3·8)))))))))))))))))))+(ell+1+((ell+1)·7+((2·w3)·8+(1+(8+(w3-1)·(8+(2^(i)-1)·42))+(1+(8+(w3-1)·(8+(2^(i)-1)·42))+((ell+1)·(2^(w3)·(2^(w3)·8))+(w3·((2^(w3-1-i)-1)·15)+(w3·8+1)+(w3·((2^(w3-1-i)-1)·15)+(w3·8+1)+(2·w3)·8)))))))), magicT: (W3a-2)·(W3b·((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+((ell+1-1)·14+((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+7)+((w3-1)·((2^(i)-1)·7)+(w3-1)·((2^(i)-1)·7))))))+W3b·((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+((ell+1-1)·14+((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+7)+((w3-1)·((2^(i)-1)·7)+(w3-1)·((2^(i)-1)·7)))))))+((w3-1)·((2^(i)-1)·7)+(w3-1)·((2^(i)-1)·7)), synthEps: 0 }
 
 spec mxDescending:
   ∀ x < 2^W .
@@ -2122,7 +2441,7 @@ spec lookupPP:
   ∀ addr < 2^a . ∀ y < 2^W .
   requires     0 < a ∧ 0 < W ∧ 0 < posStride
   ∧ posBase + posStride*W ≤ addrBase ∧ addrBase + a ≤ ppBase
-  ∧ ppBase + 2^a ≤ dim ∧ ppBase + 2^a ≤ dim
+  ∧ ppBase + 2^a ≤ dim ∧ cb + 2^a - a - 1 ≤ dim
   assumes      {{ |addr⟩_q[addrBase, addrBase+a)
   ⊗ |y⟩_q[posBase, posBase + posStride*W : posStride)
   ⊗ |0⟩_q[ppBase, ppBase+2^a) }}
@@ -2131,20 +2450,6 @@ spec lookupPP:
   ⊗ |0⟩_q[ppBase, ppBase+2^a) }}
   outcomes     none
   resource   { meas: 6+(a-1)·(6+(2^(i)-1)·46)+(2^(a)·(W·6)+(a·((2^(a-1-i)-1)·13)+a·6)), frame: 1+(8+(a-1)·(8+(2^(i)-1)·42))+(2^(a)·(W·8)+(a·((2^(a-1-i)-1)·15)+(a·8+1))), magicT: (a-1)·((2^(i)-1)·7), synthEps: 0 }
-
-spec ventPhaseup:
-  ∀ addr < 2^n .
-  requires     0 < n // 2 ∧ 0 < n - n // 2 ∧ 0 < mStride
-  ∧ addrBase + n ≤ ppLow ∧ ppLow + 2^(n // 2) ≤ ppHigh
-  ∧ (∀ b < W . mBase + mStride*b < dim)
-  assumes      {{ |addr⟩_q[addrBase, addrBase+n)
-  ⊗ |0⟩_q[ppLow, ppLow+2^(n // 2))
-  ⊗ |0⟩_q[ppHigh, ppHigh+2^(n - n // 2)) }}
-  ensures      {{ |addr⟩_q[addrBase, addrBase+n)
-  ⊗ |0⟩_q[ppLow, ppLow+2^(n // 2))
-  ⊗ |0⟩_q[ppHigh, ppHigh+2^(n - n // 2)) }}
-  outcomes     none
-  resource   { meas: 6+(n/2-1)·(6+(2^(i)-1)·46)+(6+(n-n/2-1)·(6+(2^(i)-1)·46)+(W·(2^(n/2)·(2^(n-n/2)·6))+((n/2)·((2^(n/2-1-i)-1)·13)+(n/2)·6+((n-n/2)·((2^(n-n/2-1-i)-1)·13)+(n-n/2)·6)))), frame: 1+(8+(n/2-1)·(8+(2^(i)-1)·42))+(1+(8+(n-n/2-1)·(8+(2^(i)-1)·42))+(W·(2^(n/2)·(2^(n-n/2)·8))+((n/2)·((2^(n/2-1-i)-1)·15)+((n/2)·8+1)+((n-n/2)·((2^(n-n/2-1-i)-1)·15)+((n-n/2)·8+1))))), magicT: (n/2-1)·((2^(i)-1)·7)+(n-n/2-1)·((2^(i)-1)·7), synthEps: 0 }
 
 spec maskedPhaseFlips:
   resource   { meas: 2^(kL)·(2^(kH)·6), frame: 2^(kL)·(2^(kH)·8), magicT: 0, synthEps: 0 }
@@ -2161,22 +2466,22 @@ spec ventCorrectAt:
   resource   { meas: 0, frame: width, magicT: 0, synthEps: 0 }
 
 spec gidneyModAddSub:
-  resource   { meas: (bits+1-1)·122+((bits+1)·6+((if 0 < bits+1-2 then bits+1-2 else 0)·31+25)), frame: (bits+1-1)·124+((bits+1)·8+((if 0 < bits+1-2 then bits+1-2 else 0)·41+33)), magicT: (bits+1-1)·14, synthEps: 0 }
+  resource   { meas: (bits+1-1)·122+((bits+1)·6+(bits+1-1)·56), frame: (bits+1-1)·124+((bits+1)·8+(bits+1-1)·74), magicT: (bits+1-1)·14, synthEps: 0 }
 
 spec gidneyModAddBack:
   ∀ b < 2^(bits+1) .
-  requires     1 ≤ bits ∧ 0 < p ∧ p < 2^(bits+1) ∧ 3*(bits+2) ≤ cb ∧ cb < dim
+  requires     1 ≤ bits ∧ 0 < p ∧ p < 2^(bits+1) ∧ cb + bits + 1 ≤ dim
   assumes      {{ |b⟩_q[1, 3*(bits+1)+1 : 3) ⊗ |0⟩_q[3*(bits+1)+2] }}
   ensures      {{ |modAddBackVal(bits, p, b)⟩_q[1, 3*(bits+1)+1 : 3)
   ⊗ |0⟩_q[3*(bits+1)+2] }}
   outcomes     none
-  resource   { meas: 6+((bits+1)·6+((bits+1-1)·122+((bits+1)·6+((if 0 < bits+1-2 then bits+1-2 else 0)·31+25))+(bits+1)·6)+7), frame: 8+((bits+1)·8+((bits+1-1)·124+((bits+1)·8+((if 0 < bits+1-2 then bits+1-2 else 0)·41+33))+(bits+1)·8)+7), magicT: (bits+1-1)·14, synthEps: 0 }
+  resource   { meas: 6+((bits+1)·6+((bits+1-1)·122+((bits+1)·6+(bits+1-1)·56)+(bits+1)·6)+7), frame: 8+((bits+1)·8+((bits+1-1)·124+((bits+1)·8+(bits+1-1)·74)+(bits+1)·8)+7), magicT: (bits+1-1)·14, synthEps: 0 }
 
 spec gidneyModAddBackRec:
-  resource   { meas: 6+((bits+1)·6+((bits+1-1)·122+((bits+1)·6+((if 0 < bits+1-2 then bits+1-2 else 0)·31+25))+(bits+1)·6)+7), frame: 8+((bits+1)·8+((bits+1-1)·124+((bits+1)·8+((if 0 < bits+1-2 then bits+1-2 else 0)·41+33))+(bits+1)·8)+7), magicT: (bits+1-1)·14, synthEps: 0 }
+  resource   { meas: 6+((bits+1)·6+((bits+1-1)·122+((bits+1)·6+(bits+1-1)·56)+(bits+1)·6)+7), frame: 8+((bits+1)·8+((bits+1-1)·124+((bits+1)·8+(bits+1-1)·74)+(bits+1)·8)+7), magicT: (bits+1-1)·14, synthEps: 0 }
 
 spec gidneyAddNoCarry:
-  resource   { meas: (n-1)·122+(n·6+((if 0 < n-2 then n-2 else 0)·31+25)), frame: (n-1)·124+(n·8+((if 0 < n-2 then n-2 else 0)·41+33)), magicT: (n-1)·14, synthEps: 0 }
+  resource   { meas: (n-1)·122+(n·6+(n-1)·56), frame: (n-1)·124+(n·8+(n-1)·74), magicT: (n-1)·14, synthEps: 0 }
 
 spec gidneyAddMeasured:
   resource   { meas: (n-1)·122+52+(n·6+(19+((if 0 < n-2 then n-2 else 0)·31+25))), frame: (n-1)·124+50+(n·8+(25+((if 0 < n-2 then n-2 else 0)·41+33))), magicT: (n-1)·14+7, synthEps: 0 }
@@ -2218,10 +2523,13 @@ spec prepConst:
   resource   { meas: 0, frame: W, magicT: 0, synthEps: 0 }
 
 spec conditionalAddPNC:
-  resource   { meas: W·6+((W-1)·122+(W·6+((if 0 < W-2 then W-2 else 0)·31+25))+W·6), frame: W·8+((W-1)·124+(W·8+((if 0 < W-2 then W-2 else 0)·41+33))+W·8), magicT: (W-1)·14, synthEps: 0 }
+  resource   { meas: W·6+((W-1)·122+(W·6+(W-1)·56)+W·6), frame: W·8+((W-1)·124+(W·8+(W-1)·74)+W·8), magicT: (W-1)·14, synthEps: 0 }
 
 spec addConstMeasured:
   resource   { meas: (W-1)·122+52+(W·6+(19+((if 0 < W-2 then W-2 else 0)·31+25))), frame: W+((W-1)·124+50+(W·8+(25+((if 0 < W-2 then W-2 else 0)·41+33)))+W), magicT: (W-1)·14+7, synthEps: 0 }
+
+spec addConstNoCarry:
+  resource   { meas: (W-1)·122+(W·6+(W-1)·56), frame: W+((W-1)·124+(W·8+(W-1)·74)+W), magicT: (W-1)·14, synthEps: 0 }
 
 spec gidneyCompare:
   ∀ a < 2^n . ∀ b < 2^n .
@@ -2255,7 +2563,9 @@ spec tailAfterPrimes:
   ∧ m ≤ W1*w1 ∧ W1*w1 < m + w1
   ∧ expBase + m ≤ dlogBase ∧ dlogBase + 3*D ≤ addrBase
   ∧ addrBase + w1 ≤ ppBase ∧ ppBase + 2^w1 ≤ dim
-  ∧ cb + D + 1 ≤ recTop ∧ recTop ≤ dim
+  ∧ cb + W1*(2^w1 - w1 + 2*D - 2) + D
+  + W1*(2^(w1 // 2) + 2^(w1 - w1 // 2) - w1 - 2) ≤ recTop
+  ∧ recTop ≤ dim
   assumes      {{ |0⟩_q[addrBase, addrBase+w1) ⊗ |0⟩_q[ppBase, ppBase+2^w1)
   ⊗ |y⟩_q[expBase, expBase+m)
   ⊗ |x0⟩_q[dlogBase+1, dlogBase+3*D+1 : 3) }}
@@ -2264,7 +2574,7 @@ spec tailAfterPrimes:
   ⊗ |0⟩_q[addrBase, addrBase+w1)
   ⊗ |0⟩_q[ppBase, ppBase+2^w1) }}
   outcomes     none
-  resource   { meas: W1·((if w1 < m-j·w1 then w1 else m-j·w1)·6+(6+(w1-1)·(6+(2^(i)-1)·46)+(2^(w1)·(D·6)+(w1·((2^(w1-1-i)-1)·13)+w1·6))+((D-1)·122+(D·6+((if 0 < D-2 then D-2 else 0)·31+25))+(D·7+(if w1 < m-j·w1 then w1 else m-j·w1)·6))))+(D+W1·(w1·6+(6+(w1/2-1)·(6+(2^(i)-1)·46)+(6+(w1-w1/2-1)·(6+(2^(i)-1)·46)+(D·(2^(w1/2)·(2^(w1-w1/2)·6))+((w1/2)·((2^(w1/2-1-i)-1)·13)+(w1/2)·6+((w1-w1/2)·((2^(w1-w1/2-1-i)-1)·13)+(w1-w1/2)·6))))+w1·6))), frame: W1·((if w1 < m-j·w1 then w1 else m-j·w1)·8+(1+(8+(w1-1)·(8+(2^(i)-1)·42))+(2^(w1)·(D·8)+(w1·((2^(w1-1-i)-1)·15)+(w1·8+1)))+((D-1)·124+(D·8+((if 0 < D-2 then D-2 else 0)·41+33))+(D·7+(if w1 < m-j·w1 then w1 else m-j·w1)·8))))+(D+W1·(w1·8+(1+(8+(w1/2-1)·(8+(2^(i)-1)·42))+(1+(8+(w1-w1/2-1)·(8+(2^(i)-1)·42))+(D·(2^(w1/2)·(2^(w1-w1/2)·8))+((w1/2)·((2^(w1/2-1-i)-1)·15)+((w1/2)·8+1)+((w1-w1/2)·((2^(w1-w1/2-1-i)-1)·15)+((w1-w1/2)·8+1)))))+w1·8))), magicT: W1·((w1-1)·((2^(i)-1)·7)+(D-1)·14)+W1·((w1/2-1)·((2^(i)-1)·7)+(w1-w1/2-1)·((2^(i)-1)·7)), synthEps: 0 }
+  resource   { meas: W1·((if w1 < m-j·w1 then w1 else m-j·w1)·6+(6+(w1-1)·(6+(2^(i)-1)·46)+(2^(w1)·(D·6)+(w1·((2^(w1-1-i)-1)·13)+w1·6))+((D-1)·122+(D·6+(D-1)·56)+(D·7+(if w1 < m-j·w1 then w1 else m-j·w1)·6))))+(D+W1·(w1·6+(6+(w1/2-1)·(6+(2^(i)-1)·46)+(6+(w1-w1/2-1)·(6+(2^(i)-1)·46)+(D·(2^(w1/2)·(2^(w1-w1/2)·6))+((w1/2)·((2^(w1/2-1-i)-1)·13)+(w1/2)·6+((w1-w1/2)·((2^(w1-w1/2-1-i)-1)·13)+(w1-w1/2)·6+w1·6))))))), frame: W1·((if w1 < m-j·w1 then w1 else m-j·w1)·8+(1+(8+(w1-1)·(8+(2^(i)-1)·42))+(2^(w1)·(D·8)+(w1·((2^(w1-1-i)-1)·15)+(w1·8+1)))+((D-1)·124+(D·8+(D-1)·74)+(D·7+(if w1 < m-j·w1 then w1 else m-j·w1)·8))))+(D+W1·(w1·8+(1+(8+(w1/2-1)·(8+(2^(i)-1)·42))+(1+(8+(w1-w1/2-1)·(8+(2^(i)-1)·42))+(D·(2^(w1/2)·(2^(w1-w1/2)·8))+((w1/2)·((2^(w1/2-1-i)-1)·15)+((w1/2)·8+1)+((w1-w1/2)·((2^(w1-w1/2-1-i)-1)·15)+((w1-w1/2)·8+1)+w1·8))))))), magicT: W1·((w1-1)·((2^(i)-1)·7)+(D-1)·14)+W1·((w1/2-1)·((2^(i)-1)·7)+(w1-w1/2-1)·((2^(i)-1)·7)), synthEps: 0 }
 
 spec scatterBand:
   requires       0 < maskBits
@@ -2283,38 +2593,18 @@ spec gGradientPrep:
   outcomes       none
   resource   { meas: g·6, frame: g·6, magicT: g·tSynth[g-i-1+1], synthEps: g·synthEps[g-i-1+1] }
 
-spec gradLoadC:
-  resource   { meas: ((if g < w-j then g else w-j)-1)·6, frame: ((if g < w-j then g else w-j)-1)·8, magicT: 0, synthEps: 0 }
-
-spec gradKickbackC:
-  ∀ mrec < 2^w .
-  requires     2 ≤ g ∧ j < w ∧ gradBase = 0
-  ∧ gradBase + 3*g ≤ flag ∧ flag < dim
-  ∧ base + w ≤ cb ∧ cb < dim
-  assumes      {{ Σ k < 2^g . (1/sqrt(2^g)) * ω(-k, 2^g)
-  * ( |mrec⟩_c[base, base+w)
-  ⊗ |1⟩_q[flag]
-  ⊗ |0⟩_q[gradBase, gradBase + 3*g : 3)
-  ⊗ |k⟩_q[gradBase+1, gradBase + 3*g + 1 : 3) ) }}
-  ensures      {{ Σ k < 2^g . (1/sqrt(2^g)) * ω(gnConst(g, w, j, mrec) - k, 2^g)
-  * ( |1⟩_q[flag]
-  ⊗ |0⟩_q[gradBase, gradBase + 3*g : 3)
-  ⊗ |k⟩_q[gradBase+1, gradBase + 3*g + 1 : 3) ) }}
-  outcomes     none
-  resource   { meas: ((if g < w-j then g else w-j)-1)·6+((g-1)·122+(g·6+((if 0 < g-2 then g-2 else 0)·31+25))+((if g < w-j then g else w-j)-1)·6), frame: ((if g < w-j then g else w-j)-1)·8+((g-1)·124+(g·8+((if 0 < g-2 then g-2 else 0)·41+33))+((if g < w-j then g else w-j)-1)·8), magicT: (g-1)·14, synthEps: 0 }
-
 spec gQftStage:
-  resource   { meas: ((if g < w-k then g else w-k)-1)·6+((g-1)·122+(g·6+((if 0 < g-2 then g-2 else 0)·31+25))+((if g < w-k then g else w-k)-1)·6)+7, frame: ((if g < w-k then g else w-k)-1)·8+((g-1)·124+(g·8+((if 0 < g-2 then g-2 else 0)·41+33))+((if g < w-k then g else w-k)-1)·8)+6, magicT: (g-1)·14, synthEps: 0 }
+  resource   { meas: 7, frame: 6, magicT: 0, synthEps: 0 }
 
 spec gQftMeasure:
   ∀ x < 2^w . ∀ r < 2^w .
   requires     0 < w ∧ 2 ≤ g ∧ gradBase = 0 ∧ gradBase + 3*g ≤ base
   ∧ base + w ≤ top ∧ top ≤ dim
-  ∧ base + w ≤ cb ∧ cb < dim
+  ∧ cb + w + (w-1)*(g-1) ≤ dim
   assumes      {{ |x⟩_q[base, base+w) }}
   ensures      {{ |r⟩_q[base, base+w) }}
-  outcomes     Pr[ c[base, base+w) = r ] = 1/2^w
-  resource   { meas: w·(((if g < w-k then g else w-k)-1)·6+((g-1)·122+(g·6+((if 0 < g-2 then g-2 else 0)·31+25))+((if g < w-k then g else w-k)-1)·6)+7), frame: w·(((if g < w-k then g else w-k)-1)·8+((g-1)·124+(g·8+((if 0 < g-2 then g-2 else 0)·41+33))+((if g < w-k then g else w-k)-1)·8)+6), magicT: w·((g-1)·14), synthEps: 0 }
+  outcomes     Pr[ c[cb, cb+w) = r ] = 1/2^w
+  resource   { meas: 7+(w-1)·(((if g < u+1 then g else u+1)-1)·6+((g-1)·122+(g·6+(g-1)·56)+(((if g < u+1 then g else u+1)-1)·6+7))), frame: 6+(w-1)·(((if g < u+1 then g else u+1)-1)·8+((g-1)·124+(g·8+(g-1)·74)+(((if g < u+1 then g else u+1)-1)·8+6))), magicT: (w-1)·((g-1)·14), synthEps: 0 }
 
 spec powerProduct:
   resource   { meas: 6+(k-1)·(6+(2^(i)-1)·46), frame: 1+(8+(k-1)·(8+(2^(i)-1)·42)), magicT: (k-1)·((2^(i)-1)·7), synthEps: 0 }
@@ -2339,13 +2629,27 @@ spec program:
   ∧ resBase + 3*(ell+2) ≤ helpBase ∧ helpBase + 3*(ell+2) ≤ addrBase
   ∧ addrBase + w1 ≤ ppBase ∧ addrBase + 2*w3 ≤ ppBase ∧ addrBase + w4 ≤ ppBase
   ∧ ppBase + 2^w1 ≤ top ∧ ppBase + 2^(2*w3) ≤ top ∧ ppBase + 2^w4 ≤ top
-  ∧ expBase + m ≤ cb ∧ cb + D + 1 ≤ recBase ∧ cb + ell + 1 ≤ recBase
-  ∧ cb + f + 1 ≤ recBase ∧ recBase + (W3a-2)*W3b + 2 ≤ recTop
+  ∧ cb = top
+  + P*(W1*(2^w1 - w1 + 2*D - 2)
+  + (D-cl)*(D+cl-2)
+  + (2^(2*w3) - 2*w3 - 1
+  + (W3a-2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1) + ell + 1)
+  + W4*(2*(2^w4 - w4) + 5*f + 2^(w4 // 2) + 2^(w4 - w4 // 2) - w4)
+  + ((W3a-2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5
+  + 2*(2^w3 - w3 - 1)))
+  + 2*ell + 2 + 2*(2^w3 - w3 - 1))
+  + (D-cl)*(D+cl-2))
+  + W1*(2^w1 - w1 + 2*D - 2) + D
+  + W1*(2^(w1 // 2) + 2^(w1 - w1 // 2) - w1 - 2)
+  + f + 1
+  ∧ cb + mx + (mx-1)*(gradBits-1) + my + (my-1)*(gradBits-1) ≤ recBase
+  ∧ recBase + (W3a-2)*W3b + 2 ≤ recTop
   ∧ recTop ≤ dim
   assumes        {{ |0⟩_q[0, top) }}
   ensures        {{ |0⟩_q[dlogBase+1, dlogBase+3*D+1 : 3)  within ||.|| <= (gradBits·synthEps[gradBits-i-1+1])
   ⊗ |0⟩_q[accBase+1, accBase+3*(f+1)+1 : 3) }}
   outcomes       Pr[ ehGoodPair(mx - my, my, ehLogD,
-  c[expBase, expBase + mx),
-  c[expBase + mx, expBase + m)) ] ≥ 1/8
-  resource   { meas: m·6+(maskBits·6+(P·(W1·((if w1 < m-j·w1 then w1 else m-j·w1)·6+(6+(w1-1)·(6+(2^(i)-1)·46)+(2^(w1)·(D·6)+(w1·((2^(w1-1-i)-1)·13)+w1·6))+((D-1)·122+(D·6+((if 0 < D-2 then D-2 else 0)·31+25))+(D·7+(if w1 < m-j·w1 then w1 else m-j·w1)·6))))+((D-cl)·((D-1-u+1-1)·122+52+((D-1-u+1)·6+(19+((if 0 < D-1-u+1-2 then D-1-u+1-2 else 0)·31+25)))+((D-1-u)·6+((D-1-u-1)·122+((D-1-u)·6+((if 0 < D-1-u-2 then D-1-u-2 else 0)·31+25))+(D-1-u)·6)))+((2·w3)·6+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((2·w3)·6+((W3a-2)·(W3b·(w3·6+(w3·6+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+((ell+1)·6+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))+((ell+1)·7+(6+((ell+1)·6+((ell+1-1)·122+((ell+1)·6+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))+(ell+1)·6)+7)+(w3·6+w3·6)))))))+((ell+1)·6+((ell+1)·6+(ell+1)·6)+(ell+1)·7))+(ell+1))))+(W4·(w4·6+(6+(w4-1)·(6+(2^(i)-1)·46)+(2^(w4)·((f+1)·6)+(w4·((2^(w4-1-i)-1)·13)+w4·6))+((f+1-1)·122+((f+1)·6+((if 0 < f+1-2 then f+1-2 else 0)·31+25))+((f+1)·7+(6+((f+1)·6+((f+1-1)·122+((f+1)·6+((if 0 < f+1-2 then f+1-2 else 0)·31+25))+(f+1)·6)+7)+(6+(w4-1)·(6+(2^(i)-1)·46)+(2^(w4)·((f+1)·6)+(w4·((2^(w4-1-i)-1)·13)+w4·6))+((f+1-1)·122+52+(6+(6+(19+((if 0 < f+1-2 then f+1-2 else 0)·31+25))))+(f+1)·7)+(6+(w4/2-1)·(6+(2^(i)-1)·46)+(6+(w4-w4/2-1)·(6+(2^(i)-1)·46)+((f+1)·(2^(w4/2)·(2^(w4-w4/2)·6))+((w4/2)·((2^(w4/2-1-i)-1)·13)+(w4/2)·6+((w4-w4/2)·((2^(w4-w4/2-1-i)-1)·13)+(w4-w4/2)·6))))+w4·6)))))))+((W3a-2)·(W3b·(w3·6+(w3·6+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+((ell+1)·6+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))+((ell+1)·7+(6+((ell+1)·6+((ell+1-1)·122+((ell+1)·6+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))+(ell+1)·6)+7)+(1+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+52+(6+(6+(19+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))))+(ell+1)·7)+(6+((2·w3)/2-1)·(6+(2^(i)-1)·46)+(6+(2·w3-(2·w3)/2-1)·(6+(2^(i)-1)·46)+((ell+1)·(2^((2·w3)/2)·(2^(2·w3-(2·w3)/2)·6))+(((2·w3)/2)·((2^((2·w3)/2-1-i)-1)·13)+((2·w3)/2)·6+((2·w3-(2·w3)/2)·((2^(2·w3-(2·w3)/2-1-i)-1)·13)+(2·w3-(2·w3)/2)·6))))+(w3·6+w3·6))))))))))+((ell+1)·6+((ell+1)·6+(ell+1)·6)+W3b·(w3·6+(w3·6+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+((ell+1)·6+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))+((ell+1)·7+(6+((ell+1)·6+((ell+1-1)·122+((ell+1)·6+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))+(ell+1)·6)+7)+(1+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+52+(6+(6+(19+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))))+(ell+1)·7)+(6+((2·w3)/2-1)·(6+(2^(i)-1)·46)+(6+(2·w3-(2·w3)/2-1)·(6+(2^(i)-1)·46)+((ell+1)·(2^((2·w3)/2)·(2^(2·w3-(2·w3)/2)·6))+(((2·w3)/2)·((2^((2·w3)/2-1-i)-1)·13)+((2·w3)/2)·6+((2·w3-(2·w3)/2)·((2^(2·w3-(2·w3)/2-1-i)-1)·13)+(2·w3-(2·w3)/2)·6))))+(w3·6+w3·6))))))))))))+(ell+1+((ell+1)·7+((2·w3)·6+(6+((2·w3)/2-1)·(6+(2^(i)-1)·46)+(6+(2·w3-(2·w3)/2-1)·(6+(2^(i)-1)·46)+((ell+1)·(2^((2·w3)/2)·(2^(2·w3-(2·w3)/2)·6))+(((2·w3)/2)·((2^((2·w3)/2-1-i)-1)·13)+((2·w3)/2)·6+((2·w3-(2·w3)/2)·((2^(2·w3-(2·w3)/2-1-i)-1)·13)+(2·w3-(2·w3)/2)·6))))+(2·w3)·6))))+(D-cl)·((cl+u)·6+((cl+u-1)·122+((cl+u)·6+((if 0 < cl+u-2 then cl+u-2 else 0)·31+25))+(cl+u)·6)+((cl+u+1-1)·122+52+((cl+u+1)·6+(19+((if 0 < cl+u+1-2 then cl+u+1-2 else 0)·31+25))))))))))+(W1·((if w1 < m-j·w1 then w1 else m-j·w1)·6+(6+(w1-1)·(6+(2^(i)-1)·46)+(2^(w1)·(D·6)+(w1·((2^(w1-1-i)-1)·13)+w1·6))+((D-1)·122+(D·6+((if 0 < D-2 then D-2 else 0)·31+25))+(D·7+(if w1 < m-j·w1 then w1 else m-j·w1)·6))))+(D+W1·(w1·6+(6+(w1/2-1)·(6+(2^(i)-1)·46)+(6+(w1-w1/2-1)·(6+(2^(i)-1)·46)+(D·(2^(w1/2)·(2^(w1-w1/2)·6))+((w1/2)·((2^(w1/2-1-i)-1)·13)+(w1/2)·6+((w1-w1/2)·((2^(w1-w1/2-1-i)-1)·13)+(w1-w1/2)·6))))+w1·6)))))+(f+1+(gradBits·6+(mx·(((if gradBits < mx-k then gradBits else mx-k)-1)·6+((gradBits-1)·122+(gradBits·6+((if 0 < gradBits-2 then gradBits-2 else 0)·31+25))+((if gradBits < mx-k then gradBits else mx-k)-1)·6)+7)+my·(((if gradBits < my-k then gradBits else my-k)-1)·6+((gradBits-1)·122+(gradBits·6+((if 0 < gradBits-2 then gradBits-2 else 0)·31+25))+((if gradBits < my-k then gradBits else my-k)-1)·6)+7))))), frame: m·6+(maskBits·6+(P·(W1·((if w1 < m-j·w1 then w1 else m-j·w1)·8+(1+(8+(w1-1)·(8+(2^(i)-1)·42))+(2^(w1)·(D·8)+(w1·((2^(w1-1-i)-1)·15)+(w1·8+1)))+((D-1)·124+(D·8+((if 0 < D-2 then D-2 else 0)·41+33))+(D·7+(if w1 < m-j·w1 then w1 else m-j·w1)·8))))+((D-cl)·(D-1-u+1+((D-1-u+1-1)·124+50+((D-1-u+1)·8+(25+((if 0 < D-1-u+1-2 then D-1-u+1-2 else 0)·41+33)))+(D-1-u+1))+((D-1-u)·8+((D-1-u-1)·124+((D-1-u)·8+((if 0 < D-1-u-2 then D-1-u-2 else 0)·41+33))+(D-1-u)·8)))+((2·w3)·8+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((2·w3)·8+((W3a-2)·(W3b·(w3·8+(w3·8+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+((ell+1)·8+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33))+((ell+1)·7+(8+((ell+1)·8+((ell+1-1)·124+((ell+1)·8+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33))+(ell+1)·8)+7)+(w3·8+w3·8)))))))+((ell+1)·8+((ell+1)·8+(ell+1)·8)+(ell+1)·7))+(ell+1))))+(W4·(w4·8+(1+(8+(w4-1)·(8+(2^(i)-1)·42))+(2^(w4)·((f+1)·8)+(w4·((2^(w4-1-i)-1)·15)+(w4·8+1)))+((f+1-1)·124+((f+1)·8+((if 0 < f+1-2 then f+1-2 else 0)·41+33))+((f+1)·7+(8+((f+1)·8+((f+1-1)·124+((f+1)·8+((if 0 < f+1-2 then f+1-2 else 0)·41+33))+(f+1)·8)+7)+(1+(8+(w4-1)·(8+(2^(i)-1)·42))+(2^(w4)·((f+1)·8)+(w4·((2^(w4-1-i)-1)·15)+(w4·8+1)))+((f+1-1)·124+50+(8+(1+(8+(25+((if 0 < f+1-2 then f+1-2 else 0)·41+33)))))+(f+1)·7)+(1+(8+(w4/2-1)·(8+(2^(i)-1)·42))+(1+(8+(w4-w4/2-1)·(8+(2^(i)-1)·42))+((f+1)·(2^(w4/2)·(2^(w4-w4/2)·8))+((w4/2)·((2^(w4/2-1-i)-1)·15)+((w4/2)·8+1)+((w4-w4/2)·((2^(w4-w4/2-1-i)-1)·15)+((w4-w4/2)·8+1)))))+w4·8)))))))+((W3a-2)·(W3b·(w3·8+(w3·8+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+((ell+1)·8+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33))+((ell+1)·7+(8+((ell+1)·8+((ell+1-1)·124+((ell+1)·8+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33))+(ell+1)·8)+7)+(1+(1+(1+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+50+(8+(1+(8+(25+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33)))))+(ell+1)·7)+(1+(8+((2·w3)/2-1)·(8+(2^(i)-1)·42))+(1+(8+(2·w3-(2·w3)/2-1)·(8+(2^(i)-1)·42))+((ell+1)·(2^((2·w3)/2)·(2^(2·w3-(2·w3)/2)·8))+(((2·w3)/2)·((2^((2·w3)/2-1-i)-1)·15)+(((2·w3)/2)·8+1)+((2·w3-(2·w3)/2)·((2^(2·w3-(2·w3)/2-1-i)-1)·15)+((2·w3-(2·w3)/2)·8+1)))))+(w3·8+w3·8))))))))))))+(ell+1+((ell+1)·8+((ell+1)·8+(ell+1)·8)+W3b·(w3·8+(w3·8+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+((ell+1)·8+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33))+((ell+1)·7+(8+((ell+1)·8+((ell+1-1)·124+((ell+1)·8+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33))+(ell+1)·8)+7)+(1+(1+(1+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+50+(8+(1+(8+(25+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33)))))+(ell+1)·7)+(1+(8+((2·w3)/2-1)·(8+(2^(i)-1)·42))+(1+(8+(2·w3-(2·w3)/2-1)·(8+(2^(i)-1)·42))+((ell+1)·(2^((2·w3)/2)·(2^(2·w3-(2·w3)/2)·8))+(((2·w3)/2)·((2^((2·w3)/2-1-i)-1)·15)+(((2·w3)/2)·8+1)+((2·w3-(2·w3)/2)·((2^(2·w3-(2·w3)/2-1-i)-1)·15)+((2·w3-(2·w3)/2)·8+1)))))+(w3·8+w3·8)))))))))))))))+(ell+1+((ell+1)·7+((2·w3)·8+(1+(8+((2·w3)/2-1)·(8+(2^(i)-1)·42))+(1+(8+(2·w3-(2·w3)/2-1)·(8+(2^(i)-1)·42))+((ell+1)·(2^((2·w3)/2)·(2^(2·w3-(2·w3)/2)·8))+(((2·w3)/2)·((2^((2·w3)/2-1-i)-1)·15)+(((2·w3)/2)·8+1)+((2·w3-(2·w3)/2)·((2^(2·w3-(2·w3)/2-1-i)-1)·15)+((2·w3-(2·w3)/2)·8+1)))))+(2·w3)·8))))+(D-cl)·((cl+u)·8+((cl+u-1)·124+((cl+u)·8+((if 0 < cl+u-2 then cl+u-2 else 0)·41+33))+(cl+u)·8)+(cl+u+1+((cl+u+1-1)·124+50+((cl+u+1)·8+(25+((if 0 < cl+u+1-2 then cl+u+1-2 else 0)·41+33)))+(cl+u+1)))))))))+(W1·((if w1 < m-j·w1 then w1 else m-j·w1)·8+(1+(8+(w1-1)·(8+(2^(i)-1)·42))+(2^(w1)·(D·8)+(w1·((2^(w1-1-i)-1)·15)+(w1·8+1)))+((D-1)·124+(D·8+((if 0 < D-2 then D-2 else 0)·41+33))+(D·7+(if w1 < m-j·w1 then w1 else m-j·w1)·8))))+(D+W1·(w1·8+(1+(8+(w1/2-1)·(8+(2^(i)-1)·42))+(1+(8+(w1-w1/2-1)·(8+(2^(i)-1)·42))+(D·(2^(w1/2)·(2^(w1-w1/2)·8))+((w1/2)·((2^(w1/2-1-i)-1)·15)+((w1/2)·8+1)+((w1-w1/2)·((2^(w1-w1/2-1-i)-1)·15)+((w1-w1/2)·8+1)))))+w1·8)))))+(f+1+(gradBits·6+(mx·(((if gradBits < mx-k then gradBits else mx-k)-1)·8+((gradBits-1)·124+(gradBits·8+((if 0 < gradBits-2 then gradBits-2 else 0)·41+33))+((if gradBits < mx-k then gradBits else mx-k)-1)·8)+6)+my·(((if gradBits < my-k then gradBits else my-k)-1)·8+((gradBits-1)·124+(gradBits·8+((if 0 < gradBits-2 then gradBits-2 else 0)·41+33))+((if gradBits < my-k then gradBits else my-k)-1)·8)+6))))), magicT: P·(W1·((w1-1)·((2^(i)-1)·7)+(D-1)·14)+((D-cl)·((D-1-u+1-1)·14+7+(D-1-u-1)·14)+((2·w3-1)·((2^(i)-1)·7)+(W3a-2)·(W3b·((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+(ell+1-1)·14)))+(W4·((w4-1)·((2^(i)-1)·7)+((f+1-1)·14+((f+1-1)·14+((w4-1)·((2^(i)-1)·7)+((f+1-1)·14+7)+((w4/2-1)·((2^(i)-1)·7)+(w4-w4/2-1)·((2^(i)-1)·7))))))+((W3a-2)·(W3b·((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+((ell+1-1)·14+((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+7)+(((2·w3)/2-1)·((2^(i)-1)·7)+(2·w3-(2·w3)/2-1)·((2^(i)-1)·7))))))+W3b·((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+((ell+1-1)·14+((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+7)+(((2·w3)/2-1)·((2^(i)-1)·7)+(2·w3-(2·w3)/2-1)·((2^(i)-1)·7)))))))+(((2·w3)/2-1)·((2^(i)-1)·7)+(2·w3-(2·w3)/2-1)·((2^(i)-1)·7))+(D-cl)·((cl+u-1)·14+((cl+u+1-1)·14+7)))))))+(W1·((w1-1)·((2^(i)-1)·7)+(D-1)·14)+W1·((w1/2-1)·((2^(i)-1)·7)+(w1-w1/2-1)·((2^(i)-1)·7)))+(gradBits·tSynth[gradBits-i-1+1]+(mx·((gradBits-1)·14)+my·((gradBits-1)·14))), synthEps: gradBits·synthEps[gradBits-i-1+1], bound: exact }
+  wordRev(mx, c[cb, cb + mx)),
+  wordRev(my, c[cb + mx + (mx-1)*(gradBits-1),
+  cb + mx + (mx-1)*(gradBits-1) + my))) ] ≥ 1/8
+  resource   { meas: m·6+(maskBits·6+(P·(W1·((if w1 < m-j·w1 then w1 else m-j·w1)·6+(6+(w1-1)·(6+(2^(i)-1)·46)+(2^(w1)·(D·6)+(w1·((2^(w1-1-i)-1)·13)+w1·6))+((D-1)·122+(D·6+(D-1)·56)+(D·7+(if w1 < m-j·w1 then w1 else m-j·w1)·6))))+((D-cl)·((D-1-u+1-1)·122+((D-1-u+1)·6+(D-1-u+1-1)·56)+((D-1-u)·6+((D-1-u-1)·122+((D-1-u)·6+(D-1-u-1)·56)+(D-1-u)·6)))+((2·w3)·6+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((2·w3)·6+((W3a-2)·(W3b·(w3·6+(w3·6+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+((ell+1)·6+(ell+1-1)·56)+((ell+1)·7+(6+((ell+1)·6+((ell+1-1)·122+((ell+1)·6+(ell+1-1)·56)+(ell+1)·6)+7)+(w3·6+w3·6)))))))+((ell+1)·6+((ell+1)·6+(ell+1)·6)+(ell+1)·7))+(ell+1))))+(W4·(w4·6+(6+(w4-1)·(6+(2^(i)-1)·46)+(2^(w4)·((f+1)·6)+(w4·((2^(w4-1-i)-1)·13)+w4·6))+((f+1-1)·122+((f+1)·6+(f+1-1)·56)+((f+1)·7+(6+((f+1)·6+((f+1-1)·122+((f+1)·6+(f+1-1)·56)+(f+1)·6)+7)+(6+(w4-1)·(6+(2^(i)-1)·46)+(2^(w4)·((f+1)·6)+(w4·((2^(w4-1-i)-1)·13)+w4·6))+((f+1-1)·122+52+(6+(6+(19+((if 0 < f+1-2 then f+1-2 else 0)·31+25))))+(f+1)·7)+(6+(w4/2-1)·(6+(2^(i)-1)·46)+(6+(w4-w4/2-1)·(6+(2^(i)-1)·46)+((f+1)·(2^(w4/2)·(2^(w4-w4/2)·6))+((w4/2)·((2^(w4/2-1-i)-1)·13)+(w4/2)·6+((w4-w4/2)·((2^(w4-w4/2-1-i)-1)·13)+(w4-w4/2)·6+w4·6)))))))))))+((W3a-2)·(W3b·(w3·6+(w3·6+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+((ell+1)·6+(ell+1-1)·56)+((ell+1)·7+(6+((ell+1)·6+((ell+1-1)·122+((ell+1)·6+(ell+1-1)·56)+(ell+1)·6)+7)+(1+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+52+(6+(6+(19+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))))+(ell+1)·7)+(6+(w3-1)·(6+(2^(i)-1)·46)+(6+(w3-1)·(6+(2^(i)-1)·46)+((ell+1)·(2^(w3)·(2^(w3)·6))+(w3·((2^(w3-1-i)-1)·13)+w3·6+(w3·((2^(w3-1-i)-1)·13)+w3·6+(w3·6+w3·6))))))))))))))+((ell+1)·6+((ell+1)·6+(ell+1)·6)+W3b·(w3·6+(w3·6+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+((ell+1)·6+(ell+1-1)·56)+((ell+1)·7+(6+((ell+1)·6+((ell+1-1)·122+((ell+1)·6+(ell+1-1)·56)+(ell+1)·6)+7)+(1+(6+(2·w3-1)·(6+(2^(i)-1)·46)+(2^(2·w3)·((ell+1)·6)+((2·w3)·((2^(2·w3-1-i)-1)·13)+(2·w3)·6))+((ell+1-1)·122+52+(6+(6+(19+((if 0 < ell+1-2 then ell+1-2 else 0)·31+25))))+(ell+1)·7)+(6+(w3-1)·(6+(2^(i)-1)·46)+(6+(w3-1)·(6+(2^(i)-1)·46)+((ell+1)·(2^(w3)·(2^(w3)·6))+(w3·((2^(w3-1-i)-1)·13)+w3·6+(w3·((2^(w3-1-i)-1)·13)+w3·6+(w3·6+w3·6))))))))))))))))+(ell+1+((ell+1)·7+((2·w3)·6+(6+(w3-1)·(6+(2^(i)-1)·46)+(6+(w3-1)·(6+(2^(i)-1)·46)+((ell+1)·(2^(w3)·(2^(w3)·6))+(w3·((2^(w3-1-i)-1)·13)+w3·6+(w3·((2^(w3-1-i)-1)·13)+w3·6+(2·w3)·6))))))))+(D-cl)·((cl+u)·6+((cl+u-1)·122+((cl+u)·6+(cl+u-1)·56)+(cl+u)·6)+((cl+u+1-1)·122+((cl+u+1)·6+(cl+u+1-1)·56))))))))+(W1·((if w1 < m-j·w1 then w1 else m-j·w1)·6+(6+(w1-1)·(6+(2^(i)-1)·46)+(2^(w1)·(D·6)+(w1·((2^(w1-1-i)-1)·13)+w1·6))+((D-1)·122+(D·6+(D-1)·56)+(D·7+(if w1 < m-j·w1 then w1 else m-j·w1)·6))))+(D+W1·(w1·6+(6+(w1/2-1)·(6+(2^(i)-1)·46)+(6+(w1-w1/2-1)·(6+(2^(i)-1)·46)+(D·(2^(w1/2)·(2^(w1-w1/2)·6))+((w1/2)·((2^(w1/2-1-i)-1)·13)+(w1/2)·6+((w1-w1/2)·((2^(w1-w1/2-1-i)-1)·13)+(w1-w1/2)·6+w1·6)))))))))+(f+1+(gradBits·6+(7+(mx-1)·(((if gradBits < u+1 then gradBits else u+1)-1)·6+((gradBits-1)·122+(gradBits·6+(gradBits-1)·56)+(((if gradBits < u+1 then gradBits else u+1)-1)·6+7)))+(7+(my-1)·(((if gradBits < u+1 then gradBits else u+1)-1)·6+((gradBits-1)·122+(gradBits·6+(gradBits-1)·56)+(((if gradBits < u+1 then gradBits else u+1)-1)·6+7)))))))), frame: m·6+(maskBits·6+(P·(W1·((if w1 < m-j·w1 then w1 else m-j·w1)·8+(1+(8+(w1-1)·(8+(2^(i)-1)·42))+(2^(w1)·(D·8)+(w1·((2^(w1-1-i)-1)·15)+(w1·8+1)))+((D-1)·124+(D·8+(D-1)·74)+(D·7+(if w1 < m-j·w1 then w1 else m-j·w1)·8))))+((D-cl)·(D-1-u+1+((D-1-u+1-1)·124+((D-1-u+1)·8+(D-1-u+1-1)·74)+(D-1-u+1))+((D-1-u)·8+((D-1-u-1)·124+((D-1-u)·8+(D-1-u-1)·74)+(D-1-u)·8)))+((2·w3)·8+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((2·w3)·8+((W3a-2)·(W3b·(w3·8+(w3·8+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+((ell+1)·8+(ell+1-1)·74)+((ell+1)·7+(8+((ell+1)·8+((ell+1-1)·124+((ell+1)·8+(ell+1-1)·74)+(ell+1)·8)+7)+(w3·8+w3·8)))))))+((ell+1)·8+((ell+1)·8+(ell+1)·8)+(ell+1)·7))+(ell+1))))+(W4·(w4·8+(1+(8+(w4-1)·(8+(2^(i)-1)·42))+(2^(w4)·((f+1)·8)+(w4·((2^(w4-1-i)-1)·15)+(w4·8+1)))+((f+1-1)·124+((f+1)·8+(f+1-1)·74)+((f+1)·7+(8+((f+1)·8+((f+1-1)·124+((f+1)·8+(f+1-1)·74)+(f+1)·8)+7)+(1+(8+(w4-1)·(8+(2^(i)-1)·42))+(2^(w4)·((f+1)·8)+(w4·((2^(w4-1-i)-1)·15)+(w4·8+1)))+((f+1-1)·124+50+(8+(1+(8+(25+((if 0 < f+1-2 then f+1-2 else 0)·41+33)))))+(f+1)·7)+(1+(8+(w4/2-1)·(8+(2^(i)-1)·42))+(1+(8+(w4-w4/2-1)·(8+(2^(i)-1)·42))+((f+1)·(2^(w4/2)·(2^(w4-w4/2)·8))+((w4/2)·((2^(w4/2-1-i)-1)·15)+((w4/2)·8+1)+((w4-w4/2)·((2^(w4-w4/2-1-i)-1)·15)+((w4-w4/2)·8+1)+w4·8)))))))))))+((W3a-2)·(W3b·(w3·8+(w3·8+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+((ell+1)·8+(ell+1-1)·74)+((ell+1)·7+(8+((ell+1)·8+((ell+1-1)·124+((ell+1)·8+(ell+1-1)·74)+(ell+1)·8)+7)+(1+(1+(1+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+50+(8+(1+(8+(25+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33)))))+(ell+1)·7)+(1+(8+(w3-1)·(8+(2^(i)-1)·42))+(1+(8+(w3-1)·(8+(2^(i)-1)·42))+((ell+1)·(2^(w3)·(2^(w3)·8))+(w3·((2^(w3-1-i)-1)·15)+(w3·8+1)+(w3·((2^(w3-1-i)-1)·15)+(w3·8+1)+(w3·8+w3·8))))))))))))))))+(ell+1+((ell+1)·8+((ell+1)·8+(ell+1)·8)+W3b·(w3·8+(w3·8+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+((ell+1)·8+(ell+1-1)·74)+((ell+1)·7+(8+((ell+1)·8+((ell+1-1)·124+((ell+1)·8+(ell+1-1)·74)+(ell+1)·8)+7)+(1+(1+(1+(1+(8+(2·w3-1)·(8+(2^(i)-1)·42))+(2^(2·w3)·((ell+1)·8)+((2·w3)·((2^(2·w3-1-i)-1)·15)+((2·w3)·8+1)))+((ell+1-1)·124+50+(8+(1+(8+(25+((if 0 < ell+1-2 then ell+1-2 else 0)·41+33)))))+(ell+1)·7)+(1+(8+(w3-1)·(8+(2^(i)-1)·42))+(1+(8+(w3-1)·(8+(2^(i)-1)·42))+((ell+1)·(2^(w3)·(2^(w3)·8))+(w3·((2^(w3-1-i)-1)·15)+(w3·8+1)+(w3·((2^(w3-1-i)-1)·15)+(w3·8+1)+(w3·8+w3·8)))))))))))))))))))+(ell+1+((ell+1)·7+((2·w3)·8+(1+(8+(w3-1)·(8+(2^(i)-1)·42))+(1+(8+(w3-1)·(8+(2^(i)-1)·42))+((ell+1)·(2^(w3)·(2^(w3)·8))+(w3·((2^(w3-1-i)-1)·15)+(w3·8+1)+(w3·((2^(w3-1-i)-1)·15)+(w3·8+1)+(2·w3)·8))))))))+(D-cl)·((cl+u)·8+((cl+u-1)·124+((cl+u)·8+(cl+u-1)·74)+(cl+u)·8)+(cl+u+1+((cl+u+1-1)·124+((cl+u+1)·8+(cl+u+1-1)·74)+(cl+u+1)))))))))+(W1·((if w1 < m-j·w1 then w1 else m-j·w1)·8+(1+(8+(w1-1)·(8+(2^(i)-1)·42))+(2^(w1)·(D·8)+(w1·((2^(w1-1-i)-1)·15)+(w1·8+1)))+((D-1)·124+(D·8+(D-1)·74)+(D·7+(if w1 < m-j·w1 then w1 else m-j·w1)·8))))+(D+W1·(w1·8+(1+(8+(w1/2-1)·(8+(2^(i)-1)·42))+(1+(8+(w1-w1/2-1)·(8+(2^(i)-1)·42))+(D·(2^(w1/2)·(2^(w1-w1/2)·8))+((w1/2)·((2^(w1/2-1-i)-1)·15)+((w1/2)·8+1)+((w1-w1/2)·((2^(w1-w1/2-1-i)-1)·15)+((w1-w1/2)·8+1)+w1·8)))))))))+(f+1+(gradBits·6+(6+(mx-1)·(((if gradBits < u+1 then gradBits else u+1)-1)·8+((gradBits-1)·124+(gradBits·8+(gradBits-1)·74)+(((if gradBits < u+1 then gradBits else u+1)-1)·8+6)))+(6+(my-1)·(((if gradBits < u+1 then gradBits else u+1)-1)·8+((gradBits-1)·124+(gradBits·8+(gradBits-1)·74)+(((if gradBits < u+1 then gradBits else u+1)-1)·8+6)))))))), magicT: P·(W1·((w1-1)·((2^(i)-1)·7)+(D-1)·14)+((D-cl)·((D-1-u+1-1)·14+(D-1-u-1)·14)+((2·w3-1)·((2^(i)-1)·7)+(W3a-2)·(W3b·((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+(ell+1-1)·14)))+(W4·((w4-1)·((2^(i)-1)·7)+((f+1-1)·14+((f+1-1)·14+((w4-1)·((2^(i)-1)·7)+((f+1-1)·14+7)+((w4/2-1)·((2^(i)-1)·7)+(w4-w4/2-1)·((2^(i)-1)·7))))))+((W3a-2)·(W3b·((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+((ell+1-1)·14+((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+7)+((w3-1)·((2^(i)-1)·7)+(w3-1)·((2^(i)-1)·7))))))+W3b·((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+((ell+1-1)·14+((2·w3-1)·((2^(i)-1)·7)+((ell+1-1)·14+7)+((w3-1)·((2^(i)-1)·7)+(w3-1)·((2^(i)-1)·7)))))))+((w3-1)·((2^(i)-1)·7)+(w3-1)·((2^(i)-1)·7))+(D-cl)·((cl+u-1)·14+(cl+u+1-1)·14))))))+(W1·((w1-1)·((2^(i)-1)·7)+(D-1)·14)+W1·((w1/2-1)·((2^(i)-1)·7)+(w1-w1/2-1)·((2^(i)-1)·7)))+(gradBits·tSynth[gradBits-i-1+1]+((mx-1)·((gradBits-1)·14)+(my-1)·((gradBits-1)·14))), synthEps: gradBits·synthEps[gradBits-i-1+1], bound: exact }
