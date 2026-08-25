@@ -17,7 +17,7 @@
          and BOTH controls (it changes something; it still refuses something).
   §I-c   the MEASURED blast radius: the two `none`-arm Rail drivers, corrected, each by ONE
          post-composition with the bridge and NO re-proof.
-  §J     `gadgetPaper_correct` — ★ THE ROW, at generic `n`, `d`, `a`, `cb`, `dim`, through the
+  §J     `gadgetPaper_stab_correct` — ★ THE ROW, at generic `n`, `d`, `a`, `cb`, `dim`, through the
          PARSE (`gadgetPaperReq`, `qparmspec_def`) and against the channel `gp_lower_pin1`/`pin2`
          pin to the corpus lowering by `rfl`.
   §K     `gp_strict_arm_is_false` — ⚠⚠ THE NEGATIVE CONTROL, now a THEOREM and not a numerical
@@ -1110,7 +1110,7 @@ is TRUE as a marginal, and this is its proof, at GENERIC `n`, `d`, `a`, `cb` and
 ★ NOTHING HERE EVALUATES AN AMPLITUDE.  `gp_runN` is stated at an arbitrary vector in the ancilla-
 and-record-zero subspace, and the parsed `Σ x < 2^n . α(x) · …` lands in it whatever `α` is —
 which is why the `∀α` binder costs one `intro`. -/
-theorem gadgetPaper_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim d a n cb : Nat)
+theorem gadgetPaper_stab_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim d a n cb : Nat)
     (hd : c.lookupVar "d" = (d : ℂ)) (ha : c.lookupVar "a" = (a : ℂ))
     (hn : c.lookupVar "n" = (n : ℂ))
     (hadim : a < dim) (hcbdim : cb < dim) (hacb : a ≠ cb)
@@ -1146,7 +1146,7 @@ theorem gadgetPaper_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim d a n cb : Na
   · rw [gp_runN dim d a n cb hadim hcbdim hacb hne hnc hlt _ hPv hQv]
   · rw [← add_smul, show ((2:ℂ)⁻¹ + (2:ℂ)⁻¹) = 1 by norm_num, one_smul]
 
-/-- ⚠⚠ **THE ANTI-VACUITY WITNESS.**  `gadgetPaper_correct` carries nine hypotheses and an
+/-- ⚠⚠ **THE ANTI-VACUITY WITNESS.**  `gadgetPaper_stab_correct` carries nine hypotheses and an
     unsatisfiable set would make it prove nothing while going green.  At `d = 0, a = 1, n = 1,
     cb = 2, dim = 3` — the smallest instantiation the block's own `requires` admits — all nine
     are discharged, and the channel is the one `gp_lower_pin1` pins to the corpus by `rfl`. -/
@@ -1155,7 +1155,7 @@ theorem gadgetPaper_row_is_satisfiable (de : DefEnv) (F : Nat) :
       { vars := [("d", ((0 : Nat) : ℂ)), ("a", ((1 : Nat) : ℂ)),
                  ("n", ((1 : Nat) : ℂ)), ("cb", ((2 : Nat) : ℂ))] } 3
       (gpChanN 3 0 1 1 2) :=
-  gadgetPaper_correct de F _ 3 0 1 1 2 rfl rfl rfl
+  gadgetPaper_stab_correct de F _ 3 0 1 1 2 rfl rfl rfl
     (by omega) (by omega) (by omega)
     (fun i hi => by omega) (fun i hi => by omega) (fun i hi => by omega)
 
@@ -1348,7 +1348,7 @@ end FormalRV.QParamSpec.StabArm
 #print axioms FormalRV.QParamSpec.StabArm.gp_denote_mem
 #print axioms FormalRV.QParamSpec.StabArm.gp_wires_mem
 #print axioms FormalRV.QParamSpec.StabArm.gp_restWires_mem
-#print axioms FormalRV.QParamSpec.StabArm.gadgetPaper_correct
+#print axioms FormalRV.QParamSpec.StabArm.gadgetPaper_stab_correct
 #print axioms FormalRV.QParamSpec.StabArm.gadgetPaper_row_is_satisfiable
 #print axioms FormalRV.QParamSpec.StabArm.gadgetPaper_row_is_about_the_corpus_circuit
 #print axioms FormalRV.QParamSpec.StabArm.uc_eval_X_sq
