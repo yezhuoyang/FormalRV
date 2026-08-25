@@ -77,6 +77,7 @@ qparmspec_def geCopyWindowReq from "FormalRV/Audit/GidneyEkera2021/60_GE2021.pro
 qparmspec_def geExpMeasReq from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog" for "gExpAllMeasure"
 qparmspec_def geRunwayAddReq from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog" for "gRunwayAdd"
 qparmspec_def geReadoutReq from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog" for "readout"
+qparmspec_def gePPReq from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog" for "powerProduct"
 
 /-- ★ The shape of the file, pinned, so a drifting `.prog` moves this line rather than leaving the
 constants above silently rebound. -/
@@ -154,6 +155,18 @@ theorem look_gSep (dim b g p : Nat) :
 theorem look_pieceLen (dim b g p : Nat) :
     (geCtxR dim b g p).lookupVar "pieceLen" = ((p : ℕ) : ℂ) := by
   simp [Ctx.lookupVar, geCtxR_vars]
+
+/-- The one-name context `powerProduct` needs.  ⚠ Its size name is `k`, and §12 is a reminder of why
+each block gets its own: `hadamards` calls the same quantity `n`, and a shared context would have
+evaluated `k` to `0` (`specFreeName` vacuity) and proved a column about the constant `0`. -/
+noncomputable def geCtxK (dim k : Nat) : Ctx :=
+  ctxOf geTopReq dim [("k", k)]
+
+theorem geCtxK_vars (dim k : Nat) :
+    (geCtxK dim k).vars = [("dim", ((dim : ℕ) : ℂ)), ("k", ((k : ℕ) : ℂ))] := rfl
+
+theorem look_k (dim k : Nat) : (geCtxK dim k).lookupVar "k" = ((k : ℕ) : ℂ) := by
+  simp [Ctx.lookupVar, geCtxK_vars]
 
 /-! ## §3 ★★★ THE PARSE PINS
 
@@ -1437,28 +1450,280 @@ theorem gRunwayAdd_unelaborated_call_refuses_to_price (env : VarEnv) :
         (Circ.call "gRunwayAdd" [.lit 11, .lit 4, .lit 3, .lit 0] MapExpr.idM))
       = none := rfl
 
+/-! ## §12 ★★★★★★ `powerProduct` — THE FIRST **NON-CONSTANT CELL** COLUMN IN THIS FILE
+
+⚠⚠ §10.3 RECORDS THIS UNIT AS BLOCKED: *"`powerProduct`'s inner bound is `2^i` … No such rule
+exists in the tree."*  **THE RULE EXISTS NOW** — `Grover.cost_unrollAsc_sum` (and its spec-side
+twin `SpecCost.unrollAscSum`) were re-derived on 2026-08-24 as the GENERAL form of which
+`cost_unrollAsc_const` is the constant instance.  §12 is this lane's first use of it, and it
+contributes no induction of its own.
+
+## ★ WHY THE CELL IS NOT CONSTANT, CONCRETELY
+
+    for 1 ≤ i < k:  CX(addrBase+i, ppBase+2^i) ; for 1 ≤ S < 2^i:  CCX(…)
+
+trip `i` runs `2^i − 1` Toffolis, so the cell costs `{ t := 7·(2^i−1), toff := 2^i−1, cliff := 1 }`
+— a different vector at every trip.  `cost_unrollAsc_const` demands one vector for all of them and
+simply cannot be applied.
+
+## ★★ AND THE ARITHMETIC IS A GEOMETRIC SUM, NOT A MULTIPLICATION
+
+`Σ_{j<k−1} (2^{1+j} − 1) = 2^k − k − 1`, which is exactly `toffPP(k)` as the `.prog` defines it.
+`sum_two_pow_sub_one` is the one new arithmetic fact, proved by induction on the range with
+`Nat.lt_two_pow_self` supplying the ℕ-subtraction bound — ℕ monus is load-bearing in both
+directions here and `omega` needs `k + 1 ≤ 2^k` handed to it.
+
+## ⚠ `1 ≤ k` IS NEEDED BY THE CIRCUIT HALF AND **NOT** BY THE SPEC HALF — MEASURED, NOT ASSUMED
+
+`toffPP_value` below carries NO hypothesis on `k`: `k + 1 ≤ 2^k` holds at `k = 0` too, so the spec
+line reads `2^0 − 0 − 1 = 0` there.  The CIRCUIT at `k = 0` costs `{ cliff := 2 }` (the seed `X` and
+`CX`, empty loop) while the line says `cliffPP(0) = 1`, so `powerProduct_elab_cost` genuinely needs
+`1 ≤ k` — which is `powerProduct`'s own `requires 0 < k`.  The asymmetry is stated because it is the
+kind of thing a uniformly-hypothesised pair of lemmas would hide. -/
+
+/-- Σ_{j<m} (2^{1+j} − 1) = 2^{m+1} − m − 2. -/
+theorem sum_two_pow_sub_one (m : Nat) :
+    ∑ j ∈ Finset.range m, (2 ^ (1 + j) - 1) = 2 ^ (m + 1) - m - 2 := by
+  induction m with
+  | zero => rfl
+  | succ p ih =>
+      have hp : p + 2 ≤ 2 ^ (p + 1) := Nat.succ_le_of_lt Nat.lt_two_pow_self
+      have h2 : 2 ^ (p + 1 + 1) = 2 * 2 ^ (p + 1) := by ring
+      have h3 : 2 ^ (1 + p) = 2 ^ (p + 1) := by rw [Nat.add_comm]
+      rw [Finset.sum_range_succ, ih, h2, h3]
+      omega
+
+theorem powerProduct_defines :
+    ∃ d : GadgetDef, GadgetEnv.find geGadgets "powerProduct" = some d
+      ∧ d.params = ["k", "addrBase", "ppBase"]
+      ∧ d.body =
+          Circ.seq (Circ.X (.var "ppBase"))
+            (Circ.seq (Circ.CX (.var "addrBase") (GExpr.add (.var "ppBase") (.lit 1)))
+              (Circ.forRange "i" (.lit 1) (.var "k")
+                (Circ.seq
+                  (Circ.CX (GExpr.add (.var "addrBase") (.var "i"))
+                           (GExpr.add (.var "ppBase")
+                             (GExpr.pow (.lit 2) (.var "i"))))
+                  (Circ.forRange "S" (.lit 1) (GExpr.pow (.lit 2) (.var "i"))
+                    (Circ.CCX (GExpr.add (.var "ppBase") (.var "S"))
+                              (GExpr.add (.var "addrBase") (.var "i"))
+                              (GExpr.add (GExpr.add (.var "ppBase") (.var "S"))
+                                         (GExpr.pow (.lit 2) (.var "i")))))))) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+def ppCellCost (j : Nat) : Cost :=
+  { t := 7 * (2 ^ (1 + j) - 1), toff := 2 ^ (1 + j) - 1, cliff := 1 }
+
+def powerProductCost (k : Nat) : Cost :=
+  { t := 7 * (2 ^ k - k - 1), toff := 2 ^ k - k - 1, cliff := k + 1 }
+
+theorem powerProduct_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    (kE addrBaseE ppBaseE : GExpr) (m : MapExpr) (hm : m.isId = true) (kv : Nat)
+    (hkE : kE.eval eenv aenv = kv) (hk : 1 ≤ kv) :
+    (elabAt geGadgets aenv (f + 7) eenv
+        (Circ.call "powerProduct" [kE, addrBaseE, ppBaseE] m)).costN? 0 lenv aenv
+      = some (powerProductCost kv) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := powerProduct_defines
+  have hsub : d.body.substE (d.params.zip
+      ([kE, addrBaseE, ppBaseE].map (fun e => GExpr.lit (e.eval eenv aenv))))
+      = Circ.seq (Circ.X (.lit (ppBaseE.eval eenv aenv)))
+          (Circ.seq (Circ.CX (.lit (addrBaseE.eval eenv aenv))
+                             (GExpr.add (.lit (ppBaseE.eval eenv aenv)) (.lit 1)))
+            (Circ.forRange "i" (.lit 1) (.lit (kE.eval eenv aenv))
+              (Circ.seq
+                (Circ.CX (GExpr.add (.lit (addrBaseE.eval eenv aenv)) (.var "i"))
+                         (GExpr.add (.lit (ppBaseE.eval eenv aenv))
+                           (GExpr.pow (.lit 2) (.var "i"))))
+                (Circ.forRange "S" (.lit 1) (GExpr.pow (.lit 2) (.var "i"))
+                  (Circ.CCX (GExpr.add (.lit (ppBaseE.eval eenv aenv)) (.var "S"))
+                            (GExpr.add (.lit (addrBaseE.eval eenv aenv)) (.var "i"))
+                            (GExpr.add (GExpr.add (.lit (ppBaseE.eval eenv aenv)) (.var "S"))
+                                       (GExpr.pow (.lit 2) (.var "i")))))))) := by
+    rw [hparams, hbody]; rfl
+  show (elabAt geGadgets aenv (f + 6 + 1) eenv
+    (Circ.call "powerProduct" [kE, addrBaseE, ppBaseE] m)).costN? 0 lenv aenv = _
+  rw [FormalRV.QParam.elab_call_idM geGadgets aenv (f + 6) eenv hfind
+        [kE, addrBaseE, ppBaseE] hm, hsub,
+      show f + 6 = f + 5 + 1 from rfl, FormalRV.QParam.elab_seq,
+      show f + 5 = f + 4 + 1 from rfl, FormalRV.QParam.elab_seq,
+      FormalRV.QParam.elab_forRange]
+  have hcell : ∀ j, (elabAt geGadgets aenv (f + 3)
+      (("i", (GExpr.lit 1).eval eenv aenv + j) :: eenv)
+      (Circ.seq
+        (Circ.CX (GExpr.add (.lit (addrBaseE.eval eenv aenv)) (.var "i"))
+                 (GExpr.add (.lit (ppBaseE.eval eenv aenv)) (GExpr.pow (.lit 2) (.var "i"))))
+        (Circ.forRange "S" (.lit 1) (GExpr.pow (.lit 2) (.var "i"))
+          (Circ.CCX (GExpr.add (.lit (ppBaseE.eval eenv aenv)) (.var "S"))
+                    (GExpr.add (.lit (addrBaseE.eval eenv aenv)) (.var "i"))
+                    (GExpr.add (GExpr.add (.lit (ppBaseE.eval eenv aenv)) (.var "S"))
+                               (GExpr.pow (.lit 2) (.var "i"))))))).costN? 0 lenv aenv
+      = some (ppCellCost j) := by
+    intro j
+    rw [show f + 3 = f + 2 + 1 from rfl, FormalRV.QParam.elab_seq,
+        FormalRV.QParam.elab_forRange]
+    have hpow : GExpr.eval (("i", GExpr.eval eenv aenv (GExpr.lit 1) + j) :: eenv) aenv
+        ((GExpr.lit 2).pow (GExpr.var "i")) = 2 ^ (1 + j) := rfl
+    have hone : GExpr.eval (("i", GExpr.eval eenv aenv (GExpr.lit 1) + j) :: eenv) aenv
+        (GExpr.lit 1) = 1 := rfl
+    rw [hpow, hone]
+    refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq (x := { cliff := 1 })
+      rfl
+      (FormalRV.QParamSpec.Grover.cost_unrollAsc_const lenv aenv 0 ({ t := 7, toff := 1 } : Cost)
+        (fun s => rfl) _)) ?_
+    simp only [Option.some_inj, ppCellCost, FormalRV.QParamSpec.Grover.cost_add_eq, Cost.mk.injEq]
+    and_intros <;> omega
+  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq (x := { cliff := 1 }) rfl
+    (FormalRV.QParamSpec.Grover.cost_seq (x := { cliff := 1 }) rfl
+      (FormalRV.QParamSpec.Grover.cost_unrollAsc_sum lenv aenv 0 ppCellCost hcell _))) ?_
+  have hn : GExpr.eval eenv aenv (GExpr.lit (kE.eval eenv aenv))
+      - GExpr.eval eenv aenv (GExpr.lit 1) = kv - 1 := by
+    show kE.eval eenv aenv - 1 = kv - 1
+    rw [hkE]
+  rw [hn]
+  have hk1 : kv - 1 + 1 = kv := by omega
+  have hA : kv + 1 ≤ 2 ^ kv := Nat.succ_le_of_lt Nat.lt_two_pow_self
+  have hsum : ∑ j ∈ Finset.range (kv - 1), (2 ^ (1 + j) - 1) = 2 ^ kv - kv - 1 := by
+    rw [sum_two_pow_sub_one, hk1]; omega
+  have htoff : ∑ j ∈ Finset.range (kv - 1), (ppCellCost j).toff = 2 ^ kv - kv - 1 := hsum
+  have ht : ∑ j ∈ Finset.range (kv - 1), (ppCellCost j).t = 7 * (2 ^ kv - kv - 1) := by
+    show ∑ j ∈ Finset.range (kv - 1), 7 * (2 ^ (1 + j) - 1) = _
+    rw [← Finset.mul_sum, hsum]
+  have hcl : ∑ j ∈ Finset.range (kv - 1), (ppCellCost j).cliff = kv - 1 := by
+    show ∑ _j ∈ Finset.range (kv - 1), 1 = _
+    simp
+  have hrot : ∑ j ∈ Finset.range (kv - 1), (ppCellCost j).rot = 0 := by
+    show ∑ _j ∈ Finset.range (kv - 1), 0 = _
+    simp
+  have hme : ∑ j ∈ Finset.range (kv - 1), (ppCellCost j).meas = 0 := by
+    show ∑ _j ∈ Finset.range (kv - 1), 0 = _
+    simp
+  simp only [Option.some_inj, powerProductCost,
+    FormalRV.QParamSpec.Grover.cost_add_eq, Cost.mk.injEq, ht, htoff, hcl, hrot, hme]
+  and_intros <;> first | trivial | omega
+
+theorem toffPP_lookup :
+    geDefs.find? (fun p => p.1 == "toffPP")
+      = some ("toffPP",
+              { params := ["k"],
+                body := SExpr.sub (.sub (.pow (.lit 2) (.var "k")) (.var "k")) (.lit 1) }) := rfl
+
+theorem cliffPP_lookup :
+    geDefs.find? (fun p => p.1 == "cliffPP")
+      = some ("cliffPP", { params := ["k"], body := SExpr.add (.var "k") (.lit 1) }) := rfl
+
+theorem toffPP_value (dim k : Nat) :
+    SExpr.evalF geDefs 64 (geCtxK dim k) (SExpr.app "toffPP" [.var "k"])
+      = (((2 ^ k - k - 1 : Nat)) : ℂ) := by
+  rw [show (64 : Nat) = 63 + 1 from rfl,
+      evalF_app1_unfold "toffPP" "k" _ toffPP_lookup 63 (geCtxK dim k) (.var "k")]
+  rw [evalF_var_any, look_k]
+  set c1 : Ctx := { geCtxK dim k with vars := ("k", ((k : Nat) : ℂ)) :: (geCtxK dim k).vars } with hc1
+  have l1 : c1.lookupVar "k" = ((k : Nat) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have hA : k + 1 ≤ 2 ^ k := Nat.succ_le_of_lt Nat.lt_two_pow_self
+  have hpow : SExpr.evalF geDefs 63 c1 (.pow (.lit 2) (.var "k")) = ((2 ^ k : Nat) : ℂ) :=
+    evalF_pow_two_var geDefs 63 c1 "k" k l1
+  have h1 : SExpr.evalF geDefs 63 c1 (.sub (.pow (.lit 2) (.var "k")) (.var "k"))
+      = ((2 ^ k - k : Nat) : ℂ) :=
+    evalF_sub_nat geDefs 63 c1 _ _ (2 ^ k) k (by omega) hpow (by rw [evalF_var_any]; exact l1)
+  exact evalF_sub_nat geDefs 63 c1 _ _ (2 ^ k - k) 1 (by omega) h1
+    (evalF_lit_any geDefs 63 c1 1)
+
+theorem cliffPP_value (dim k : Nat) :
+    SExpr.evalF geDefs 64 (geCtxK dim k) (SExpr.app "cliffPP" [.var "k"])
+      = (((k + 1 : Nat)) : ℂ) := by
+  rw [show (64 : Nat) = 63 + 1 from rfl,
+      evalF_app1_unfold "cliffPP" "k" _ cliffPP_lookup 63 (geCtxK dim k) (.var "k")]
+  rw [evalF_var_any, look_k]
+  set c1 : Ctx := { geCtxK dim k with vars := ("k", ((k : Nat) : ℂ)) :: (geCtxK dim k).vars } with hc1
+  have l1 : c1.lookupVar "k" = ((k : Nat) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  exact evalF_add_nat geDefs 63 c1 _ _ k 1 (by rw [evalF_var_any]; exact l1)
+    (evalF_lit_any geDefs 63 c1 1)
+
+theorem powerProduct_resource_is_the_parse :
+    gePPReq.resource =
+      [ (ResKey.toffoli, .app "toffPP" [.var "k"])
+      , (ResKey.t, .mul (.lit 7) (.app "toffPP" [.var "k"]))
+      , (ResKey.clifford, .app "cliffPP" [.var "k"])
+      , (ResKey.rot, .lit 0), (ResKey.meas, .lit 0) ] := rfl
+
+theorem powerProduct_R_count_parsed (dim k : Nat) (hk : 1 ≤ k) :
+    specCostOK gePPReq geDefs 64 (geCtxK dim k) (powerProductCost k) := by
+  intro key val hmem
+  rw [powerProduct_resource_is_the_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
+  · exact toI_of_natCast_eq (m := 2 ^ k - k - 1) (toffPP_value dim k)
+  · refine toI_of_natCast_eq (m := 7 * (2 ^ k - k - 1)) ?_
+    rw [evalF_mul', evalF_lit', toffPP_value dim k]
+    push_cast; ring
+  · exact toI_of_natCast_eq (m := k + 1) (cliffPP_value dim k)
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+
+theorem powerProduct_R_count_parsed_holds (dim k : Nat) (hk : 1 ≤ k) (env : VarEnv) (off : Nat)
+    (kE addrBaseE ppBaseE : GExpr) (m : MapExpr) (hm : m.isId = true)
+    (hkE : kE.eval env [] = k) :
+    SpecCost env []
+      (elabAt geGadgets [] (off + 7) env (Circ.call "powerProduct" [kE, addrBaseE, ppBaseE] m))
+      gePPReq geDefs 64 (geCtxK dim k) :=
+  Meaning.SpecCost.intro
+    (powerProduct_elab_cost env env off kE addrBaseE ppBaseE m hm k hkE hk)
+    (powerProduct_R_count_parsed dim k hk)
+
+theorem powerProduct_column_is_satisfiable :
+    SpecCost [] []
+      (elabAt geGadgets [] (0 + 7) []
+        (Circ.call "powerProduct" [.lit 4, .lit 0, .lit 10] MapExpr.idM))
+      gePPReq geDefs 64 (geCtxK 64 4) :=
+  powerProduct_R_count_parsed_holds 64 4 (by omega) [] 0 (.lit 4) (.lit 0) (.lit 10)
+    MapExpr.idM rfl rfl
+
+theorem powerProduct_circuit_costs_eleven_toffoli :
+    Circ.cost? [] []
+      (elabAt geGadgets [] 20 []
+        (Circ.call "powerProduct" [.lit 4, .lit 0, .lit 10] MapExpr.idM))
+      = some { t := 77, toff := 11, cliff := 5 } := rfl
+
 /-! ## §10 ⚠⚠ WHAT IS **NOT** DONE, SAID PLAINLY
 
-1. **FIVE COLUMNS ARE WELDED; THIRTEEN OF THE EIGHTEEN `resource` BLOCKS ARE NOT.**  The five are
-   `hadamards`, `holdCtrl`, `copyWindowTo`, `gExpAllMeasure`, `readout`.
+1. **SEVEN COLUMNS ARE WELDED; ELEVEN OF THE EIGHTEEN `resource` BLOCKS ARE NOT.**  The seven are
+   `hadamards`, `holdCtrl`, `copyWindowTo`, `gExpAllMeasure`, `readout` (§9), `gRunwayAdd` (§11) and
+   `powerProduct` (§12).  ⚠ The eleven remaining are named in (3) and (5).
 2. **THE DIVISION RAIL HOLE IS CLOSED, AND IT WAS THE ONE NAMED.**  The previous pass recorded
    `readout` as blocked because its `meas` entry unfolds through `pieceCount` to `ceilDiv`, i.e. to
    `//` inside `SExpr.evalF`, with no ℂ→ℕ bridge for integer division.  `QParamEval.lean` §5 now
-   ships `evalF_fdiv_nat` (plus `add`/`sub`/`mul`/`mod`), §9 above is the first column through it,
-   and the same lemmas are what the composite columns (`gLaRunwayAt`, `gModExpIdealLoaded`,
-   `ge2021Ideal`) will need.  ⚠ Those are still NOT proved — they are blocked on (3), a
-   non-constant loop cell, which is a different and larger hole.
-3. **`gRunwayAdd`, `unaryQROMSegCoh`, `ge2021Unlookup`, `powerProduct` need a NON-CONSTANT cell
-   rule.**  `Grover.cost_unrollAsc_const` requires the loop body to price the same at every index;
-   `powerProduct`'s inner bound is `2^i` and `unaryQROMSegCoh` is genuinely RECURSIVE (hence
-   fuel-bounded — a `∀ d` claim about it would be false past the fuel).  No such rule exists in the
-   tree.
-4. **`depth` / `width` / `ops` / `qubits` ARE NOT PROVED BY ANY OF IT** — `specCostOK` reads them as
-   `True`.
-5. **THE IMPLEMENTATION DEFECTS FOUND ARE RECORDED, NOT FIXED.**  Three, all at the `.prog`: the
-   `+1 per piece` adder Toffoli (§8), the `53×` coset-prep control loop (`toffMulAccConst`), and the
-   drifting lookup-addition count (`toffLaChain`).  Each is a circuit change with a state-proof
-   consequence, which is out of scope for a resource pass; none was absorbed by relaxing a line. -/
+   ships `evalF_fdiv_nat` (plus `add`/`sub`/`mul`/`mod`), §9 is the first column through it and §11
+   the second (through TWO `.app` levels).  The same lemmas are what `gLaRunwayAt`,
+   `gModExpIdealLoaded` and `ge2021Ideal` will need.
+3. ✅ **THE NON-CONSTANT-CELL HOLE IS CLOSED TOO, AND THIS SECTION USED TO SAY OTHERWISE.**  It read
+   *"`gRunwayAdd`, `unaryQROMSegCoh`, `ge2021Unlookup`, `powerProduct` need a NON-CONSTANT cell
+   rule … No such rule exists in the tree."*  `Grover.cost_unrollAsc_sum` and
+   `Meaning.SpecCost.unrollAscSum` were re-derived on 2026-08-24 as the general form of the constant
+   rule; §12 is this lane's first use.  ⚠ AND `gRunwayAdd` NEVER NEEDED IT — its cell is a constant
+   `relocAdder` call and the real blocker was the four-level call descent (§11).  A blocker list
+   that groups by SYMPTOM rather than by cause mis-attributes.
+4. ⚠⚠ **STILL BLOCKED, AND FOR A REASON THAT IS NOT A MISSING RULE.**  `unaryQROMSegCoh` is
+   genuinely RECURSIVE, so it is fuel-bounded: a `∀ d` claim about it is FALSE past the fuel, and no
+   loop rule applies because there is no loop.  `ge2021Unlookup`, `maskedPhaseFlips` and
+   `cliffQROM`'s entries evaluate a `Σ` over an ARRAY read (`T`/`Tbar`), which needs the `.idx`
+   arm of `evalF_sum_nat` bridged to `GPred.testBit` on the circuit side — a real gap, not effort.
+5. **THE REMAINING ELEVEN.**  Composite: `cosetPrepFromZero`, `mulInPlaceConst`, `gLaRwAtLoaded`,
+   `gLaRunwayAt`, `gIdealIQFT`, `gModExpIdealLoaded`, `gMultiplyAddRwLoaded`, `ge2021Ideal`.
+   Array-Σ (see (4)): `unaryQROMSegCoh`, `ge2021Unlookup`, `maskedPhaseFlips`.
+6. **`depth` / `width` / `ops` / `qubits` ARE NOT PROVED BY ANY OF IT** — `specCostOK` reads them as
+   `True`.  §11's `gRunwayAdd` declares a `qubits` key and it is a `trivial`.
+7. **THE IMPLEMENTATION DEFECTS FOUND ARE RECORDED, NOT FIXED.**  Three, all at the `.prog`: the
+   `+1 per piece` adder Toffoli (§8, and §8c says exactly why the faithful edit is not made here),
+   the `53×` coset-prep control loop (`toffMulAccConst` charges `bits` controlled adders where only
+   the low `cm` wires are non-|0⟩; NOT fixable in a resource pass because `toffMulAccConst` is
+   SHARED with `mulInPlaceConst`, where the full-width loop is correct — it needs a second `cm`-wide
+   gadget and a re-derived `ensures`), and the drifting lookup-addition count (`toffLaChain`: ours
+   windows the full piece-padded register, `estimate_costs.py:168-170` merges runways and windows
+   `mul_in_bits = n + g_pad + 2` ONCE; ratio 1.0181 at `pieceCount = 2`, 1.0540 at `4`, and 6e−4 at
+   `pieceCount = 1` — the positive control that isolates the cause).  ⚠ The `toffLaChain` gap must
+   NOT be "fixed" by rewriting `requires`: a previous lane established that this makes the `ensures`
+   FALSE and contradicts a sibling conjunct, i.e. an UNSATISFIABLE `requires`, which passes every
+   gate while proving nothing. -/
 
 #print axioms geGadgets_count
 #print axioms hadamards_defines
@@ -1491,5 +1756,31 @@ theorem gRunwayAdd_unelaborated_call_refuses_to_price (env : VarEnv) :
 #print axioms readout_column_is_satisfiable
 #print axioms readout_circuit_costs_twenty_one_measurements
 #print axioms readout_unelaborated_call_refuses_to_price
+-- §11 — the four-level composite
+#print axioms toffRelocAdder_lookup
+#print axioms cliffRelocAdder_lookup
+#print axioms cuccaroMAJ_defines
+#print axioms relocMajChain_defines
+#print axioms relocUmaChainRev_defines
+#print axioms relocAdder_defines
+#print axioms gRunwayAdd_defines
+#print axioms relocAdder_elab_cost
+#print axioms gRunwayAdd_elab_cost
+#print axioms runwayAdd_value
+#print axioms gRunwayAdd_R_count_parsed
+#print axioms gRunwayAdd_R_count_parsed_holds
+#print axioms gRunwayAdd_column_is_satisfiable
+#print axioms gRunwayAdd_circuit_costs_eighteen_toffoli
+#print axioms gRunwayAdd_unelaborated_call_refuses_to_price
+-- §12 — the non-constant cell
+#print axioms sum_two_pow_sub_one
+#print axioms powerProduct_defines
+#print axioms powerProduct_elab_cost
+#print axioms toffPP_value
+#print axioms cliffPP_value
+#print axioms powerProduct_R_count_parsed
+#print axioms powerProduct_R_count_parsed_holds
+#print axioms powerProduct_column_is_satisfiable
+#print axioms powerProduct_circuit_costs_eleven_toffoli
 
 end FormalRV.Audit.GidneyEkera2021.ResourceProof
