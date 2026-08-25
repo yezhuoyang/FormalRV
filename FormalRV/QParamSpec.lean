@@ -226,6 +226,12 @@ import FormalRV.Arithmetic.Corpus.CorpusArithModularAdder
 -- BUILD GRAPH: `lake build` never reaches a module nothing imports, so every `specCostOK` in it
 -- would go green only when someone named it explicitly, and would rot on the first `.prog` edit.
 import FormalRV.Arithmetic.Corpus.CorpusArithResource
+import FormalRV.Arithmetic.Corpus.CorpusArithResourceB
+import FormalRV.Arithmetic.Corpus.CorpusArithResourceModAdd
+import FormalRV.Arithmetic.Corpus.CorpusArithResourceCuccaro
+import FormalRV.Arithmetic.Corpus.CorpusArithResourceSmall
+import FormalRV.Arithmetic.Corpus.CorpusArithResourceMeas
+import FormalRV.Arithmetic.Corpus.CorpusArithResourceMeasParam
 import FormalRV.Arithmetic.Corpus.CorpusArithModMult
 import FormalRV.QParamSpec.Corpus.Grover.Proof
 import FormalRV.QParamSpec.MeasAdderGadgets
