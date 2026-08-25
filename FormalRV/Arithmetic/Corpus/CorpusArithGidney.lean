@@ -61,6 +61,38 @@ qparmspec_defs gidDefs from "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog"
 qparmspec_def gidFinalCxReq from "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog" for "gidFinalCxCascade"
 qparmspec_def gidAdderReq from "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog" for "gidAdder"
 
+/-! ### §1b THE FOUR CASCADE ROWS, BOUND (2026-08-24)
+
+★ These four gadgets carried a `spec` but no binding, so their obligations could not be STATED —
+the survey counts a spec, the ledger counts a `qparmspec_def`, and only the second is an
+obligation.  Binding them first turns "text that parses" into "a `Prop` a proof can target".
+
+★★ THE LOWERINGS FOR ALL FOUR ALREADY EXIST in §6–§9 (`gidForwardProp_lower_G`,
+`gidForwardFull_lower_G`, `gidPropRevPatched_lower_G`, `gidForwardFullRevPatched_lower_G`), as do
+their `applyNat` bridges to the legacy cascades and their `WellTyped` facts.  So the CIRCUIT half
+of every one of these rows is already discharged; what each still owes is the SPEC half. -/
+
+qparmspec_def gidFwdPropReq from "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog" for "gidForwardProp"
+qparmspec_def gidFwdFullReq from "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog" for "gidForwardFull"
+qparmspec_def gidPropRevPReq from "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog" for "gidPropRevPatched"
+qparmspec_def gidFullRevPReq from "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog" for "gidForwardFullRevPatched"
+
+theorem gidFwdPropReq_present :
+    (gidFwdPropReq.assumes.isSome && gidFwdPropReq.ensures.isSome) = true := rfl
+theorem gidFwdFullReq_present :
+    (gidFwdFullReq.assumes.isSome && gidFwdFullReq.ensures.isSome) = true := rfl
+theorem gidPropRevPReq_present :
+    (gidPropRevPReq.assumes.isSome && gidPropRevPReq.ensures.isSome) = true := rfl
+theorem gidFullRevPReq_present :
+    (gidFullRevPReq.assumes.isSome && gidFullRevPReq.ensures.isSome) = true := rfl
+
+/-- ★ the five new `define`s reached Lean.  ⚠ Without this the `ensures` would name functions the
+    `DefEnv` does not carry, and every value lemma below would be about `0` — the same vacuity the
+    `prog-defines-never-reach-lean` note records. -/
+theorem gid_defs_carry_the_carry_chain :
+    (gidDefs.map Prod.fst) = ["bit", "xorN", "andN", "maj3", "gCarry",
+                              "gAWord", "gBWord", "gCWord", "gRevC"] := rfl
+
 theorem gidGadgets_count : gidGadgets.length = 15 := rfl
 
 theorem gidFinalCxReq_present :
