@@ -35,6 +35,10 @@
       assumes   {{ |x⟩_q[base, base+w) }}          -- a COMPUTATIONAL BASIS state
       outcomes  Pr[ c[cb, cb+w) = r ] = 1/2^w      -- exactly uniform
 
+  ⚠ ITS `ensures` WAS SEPARATELY UNSATISFIABLE AND WAS REMOVED 2026-08-25 — a different defect,
+  found by `check_free_ensures_binder.py`; see that script.  This triage now reports the block as
+  `NO ENSURES`.  The `outcomes` insensitivity described here is NOT repaired and is the point:
+
   The body is the semiclassical QFT and it TRUNCATES its phase kickback at `d < min(g, u+1)` —
   that truncation IS Gidney's approximate QFT.  But on a BASIS input every phase correction acts
   diagonally and the following `H` maps each wire to an equal superposition, so each outcome is

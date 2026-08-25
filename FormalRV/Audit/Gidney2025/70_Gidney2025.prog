@@ -1835,13 +1835,50 @@ gadget gQftMeasure[q: top, c: cb + w + (w-1)*(g-1)](base, w, gradBase, g, cb):
         CX(base + w - 1 - u, gradBase + 3*(g - d - 1))
     gQftStage(base, w - 1 - u, cb + u) @ id()
 
+# ⚠⚠⚠ **THE `ensures` LINE WAS `{{ |r⟩_q[base, base+w) }}` AND IT IS FALSE — OF EVERY CIRCUIT,
+#   NOT JUST OF THIS ONE.  REMOVED 2026-08-25; DO NOT PUT IT BACK.**
+#
+#   `r` was a `∀`-BOUND BINDER THAT THE `assumes` NEVER CONSTRAINS.  The `assumes` is `|x⟩`, so the
+#   output state `ρ` does not depend on `r` — yet the line demanded that the SAME `ρ` be stabilised
+#   by the `|r⟩` projector for EVERY `r < 2^w`.  `specTriple`'s writer arm is `P ρ Pᴴ = ρ`, and the
+#   projectors for `r = 0` and `r = 1` are ORTHOGONAL (`P₀ P₁ = 0`), so
+#
+#         ρ = P₁ ρ P₁ = P₁ (P₀ ρ P₀) P₁ = (P₁ P₀) ρ (P₀ P₁) = 0
+#
+#   — the line held only of the ZERO operator, while `c_eval` of a channel on a unit-trace state
+#   has trace 1.  **It was unsatisfiable by construction, and no proof effort could ever have
+#   closed it.**  `scripts/check_free_ensures_binder.py` now finds this shape mechanically; it is
+#   the ONLY instance in the tree's 249 spec blocks.
+#   ⚠ THE SAME BINDER IS FINE — AND NECESSARY — IN `outcomes`: `Pr[…] = 1/2^w` under `∀ r` is an
+#   honest statement about a DISTRIBUTION.  The repair is to stop the `ensures` naming `r`, NOT to
+#   drop the binder.  ⚠ Contrast `60_GE2021.prog`'s `powerProduct`, whose `∀ S` IS free in its
+#   `ensures` but ALSO selects the WIRE (`q[ppBase + S]`): there each `S` constrains a DIFFERENT
+#   wire, the projectors commute, and the block is correct.  Band-dependence is the whole difference.
+#
+# ⚠⚠ WHY NO REPLACEMENT `ensures` IS SUPPLIED, rather than a weaker one:
+#   `gQftStage` is `H` then `measure` with NO reset (`mzDescending` resets explicitly, this does
+#   not), so after this unit the data band is a UNIFORM MIXTURE over the `2^w` outcomes.  No
+#   `Writer` denotes a mixture and no `ket` denotes one either (`toVec` builds a vector and the
+#   `none` arm compares `v vᴴ`, a PURE state), so **the grammar cannot state this unit's state
+#   column today**.  An omitted `ensures` reads as `False` (§7's inverted default), which leaves
+#   the block an HONEST open obligation instead of a plausible-looking impossible one.
+#   ⇒ Do not "fix" this by inventing a writer.  It needs a mixture assertion; that is a language
+#   question, and `never-add-spec-syntax-and-fix-defective-specs` says which door that goes through.
+#
+# ⚠ AND THE `outcomes` LINE IS TRUE BUT INSENSITIVE TO THE PAPER'S APPROXIMATION, which is a
+#   SEPARATE gap and is NOT repaired here.  The body truncates its phase kickback at
+#   `for 1 ≤ d < min(g, u+1)` — that truncation IS Gidney's approximate QFT — but the `assumes` is
+#   `|x⟩`, a COMPUTATIONAL BASIS state.  On a basis input every phase correction acts diagonally
+#   and the following `H` makes each wire 50/50 whatever the corrections are: truncated, exact, or
+#   ABSENT.  So `Pr[…] = 1/2^w` holds of the paper's circuit, of the ideal circuit, and of
+#   `H`-then-measure with no QFT at all.  The approximation only shows up on a SUPERPOSITION input,
+#   which is how the QFT is actually used; constraining it needs a different `assumes`.
 spec gQftMeasure:
   ∀ x < 2^w . ∀ r < 2^w .
     requires     0 < w ∧ 2 ≤ g ∧ gradBase = 0 ∧ gradBase + 3*g ≤ base
                  ∧ base + w ≤ top ∧ top ≤ dim
                  ∧ cb + w + (w-1)*(g-1) ≤ dim
     assumes      {{ |x⟩_q[base, base+w) }}
-    ensures      {{ |r⟩_q[base, base+w) }}
     outcomes     Pr[ c[cb, cb+w) = r ] = 1/2^w
     resource     { toffoli:  toffQft(w, g),
                    t:        7*toffQft(w, g),
