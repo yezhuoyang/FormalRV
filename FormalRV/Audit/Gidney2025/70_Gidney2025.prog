@@ -1015,11 +1015,31 @@ spec gUnloop3Step:
 # + 5 + 2*(2^w3 - w3 - 1)` slots (its own declared `c:`), an outer trip runs `2*W3b` of them, and
 # the tail takes `2*(ell+1)` for its two descending measurements plus `2*(2^w3 - w3 - 1)` for the
 # closing vent.  Total is `measU3(w3, W3a, W3b, ell)` written out -- this unit's own `meas:` key.
-# ⚠ `ventCorrectAt` reads the LAST MEASUREMENT OF MATCHING WIDTH before it, which is the final
-# inner step's second `mxDescending` (the same rule the `gLoop4Step` note states for its vent);
-# it writes nothing, so it is a CONSUMER and owns no slots.  ⚠⚠ WHICH band it reads was NOT
-# recoverable from the pre-repair text -- every callee was handed the bare `cb` -- so this is a
-# JUDGEMENT and it needs the owner's eye.
+# ⚠⚠⚠ OPEN FINDING -- `ventCorrectAt` IS AIMED AT THE WRONG BAND, AND THE ARBITER SETTLES WHICH.
+# The old note said it "reads the LAST MEASUREMENT OF MATCHING WIDTH before it" -- the SAME
+# positional rule that misaimed the two vents, and it is wrong for the same reason.
+# ★ `ventCorrectAt` IS NOT A VENT.  It is `py:297-298`
+#       phase_mask_from_helper_during_compute = qpu.pop_uncompute_info()
+#       qpu.cz(Q_helper, phase_mask_from_helper_during_compute)
+# -- the deferred correction of a WHOLE-REGISTER `mx_rz`, pushed at `py:207`
+# `qpu.push_uncompute_info(Q_helper.mx_rz())` at the end of loop3's outer trip.  Its mask is
+# therefore `gLoop3`'s per-outer-trip `mxDescending(ell+1, helpBase+1, 3, …)`, for the MATCHING
+# outer trip -- NOT the final inner step's comparison release, which is what `mBase` names today.
+# ★ THE CORRECT `mBase`, DERIVED (not applied -- see below).  With
+#     L3W = 2^(2*w3) - 2*w3 - 1 + (W3a-2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1) + ell + 1
+#     L4W = W4*(2*(2^w4 - w4) + 5*f + 2^(w4 // 2) + 2^(w4 - w4 // 2) - w4)
+#     S   = 2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2*(2^w3 - w3 - 1)
+# `gOnePrime` gives `gLoop3`'s base as `gUnloop3`'s `cb` minus `L3W + L4W`, and this unit's `cb` is
+# `gUnloop3`'s plus `u2*(2*W3b*S)`, so the trip-`u2` band (`j = W3a - 1 - u2`) is
+#     cb - u2*(2*W3b*S) - L3W - L4W
+#       + 2^(2*w3) - 2*w3 - 1
+#       + (W3a - 3 - u2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1)
+#       + W3b*(2^(2*w3) - 2*w3 + 3*ell)
+# ⚠ NOT APPLIED HERE, DELIBERATELY.  It is a long absolute slot expression at a base BELOW this
+# unit's own, and `parseChecked` cannot tell a right one from a wrong one -- which is precisely the
+# class of defect this pass exists to remove.  Applying it needs the owner's eye and a read-back
+# check, not a green parse.  ★ `ventCorrectAt` writes nothing, so it stays a CONSUMER either way
+# (§7b mechanism (b)) and owns no slots; the record partition below does not move.
 # ★ AND THE THREE LOOP LEVELS ARE THREE UNITS, FOR THE REASON `60_GE2021.prog` WRITES DOWN AT
 # `ge2021UnlookupMeas`: `firstOriginsX` walks the `.seq` spine collecting every origin that could
 # be FIRST IN TIME and stops only at a `surelyOrigin`, and a `for` LOOP IS NEVER ONE ("a loop may
@@ -1637,6 +1657,30 @@ spec cxCascade:
 # the SIBLING `mzDescending` opened, spelled on that band's own `+` spine, which is what clause
 # (1b) credits.  It could not stay a call: the base does not mention `j`, so a call inside this
 # loop is `recOriginLoopInvariant`.
+#
+# ⚠⚠⚠ OPEN FINDING -- THIS VENT IS MISAIMED ON **BOTH** HALVES, AND IT IS THE THIRD SITE.  It
+# transcribes `py:94-96`
+#       for j in range(conf.num_windows1):
+#           Q_k = Q_exponent[j*w1:][:w1]
+#           qpu.z(loop1_vent[j, Q_k])
+# -- the ONE phaseup per `j` that resolves `loop1_vent[j]`, which `py:29/38/87/124` accumulate over
+# ALL `|P| + 1` calls of `loop1` (`tbl:subroutine-tallies`: loop1 iterations `(|P|+1)·W1`, Phaseups
+# `0` -- loop1 itself vents nothing, this tail resolves it).  Two independent errors:
+#   * THE MASK IS A Z-BASIS BAND.  It reads `mzDescending`'s band, and `mzDescending` has NO `H`
+#     (`:1671-1674` is its body verbatim): a Z-basis measure-and-reset produces NO phase kickback,
+#     so those bits are the VALUE of `Q_dlog` (which `py:91 del_by_equal_to(0)` has just forced to
+#     zero), not a phase mask.  The masks the vent owes are the `(|P|+1)·W1` X-basis lookup
+#     releases INSIDE `gLoop1`.
+#   * THE CUBE IS ONE PRIME'S.  `j*2^w1*4096` is `i*primeStride + offL1 + j*2^w1` at `i = 0`
+#     (`offL1 = 0`, `Gidney2025Direct:400`) -- prime ZERO's `lookup1[0, j]`.  The vent owes the XOR
+#     over ALL `|P|+1` passes' `lookup1[i, j]`, which is `|P|+1` cubes, not one.
+# ⚠ NOT FIXED: both halves are cross-unit.  The masks live in `gLoop1`'s record band, and clause
+# (1b) has no `.call` arm; and `gLoop1` is called `|P|+1` times from two DIFFERENT units
+# (`gOnePrime` and this one), so no single `when` in this unit can range over them.  This needs a
+# feed-forward across units -- the same rail hole `recWrites`' `.call` arm opened for values -- and
+# it is NOT a count question: `toffVent(w1)` per `j` and `cliffTail`'s `Σ j` are already the
+# paper's ONE phaseup per `j`.  ⚠ `cliffTail`'s `cliffVent(w1, D, j*2^w1*4096)` inherits the wrong
+# cube; when the aim is fixed the cube expression moves with it.
 gadget tailAfterPrimes[q: top,
                        c: cb + W1*(2^w1 - w1 + 2*D - 2) + D
                              + W1*(2^(w1 // 2) + 2^(w1 - w1 // 2) - w1 - 2)](cb):
