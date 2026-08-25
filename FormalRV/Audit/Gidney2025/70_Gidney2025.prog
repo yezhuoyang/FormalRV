@@ -871,17 +871,34 @@ gadget gUnloop3Step[q: top,
   @ shift(helpBase):
     gidneyModAddSub(ell, cb + 2^(2*w3) - 2*w3 - 1) @ id()
   mxDescending(ell+1, helpBase, 3, cb + 2^(2*w3) - 2*w3 - 1 + ell) @ id()
+  # ★ `gidneyModAddBack` IS INLINED, same reason as at `gLoop4Step`: clause (1b) has no `.call`
+  # arm, so the wrap read below could not see the callee's `measure`.
+  # ⚠⚠ AND THE SLOT AFTER IT HAD TO BE RE-SPELLED, WHICH IS THE SECOND HALF OF THE RULE.  Once
+  # this unit owns TWO literal `measure`s, clause (1c) demands the second be `normE(first + 1)`
+  # -- and `normE` COLLECTS NO LINEAR COMBINATION, so `…+2*ell+1+ell+1` and the arithmetically
+  # identical `…+3*ell+2` are DIFFERENT EXPRESSIONS to it and the run is refused.  The successor
+  # measurement and both of its readers are therefore spelled `+ 2*ell + 1 + ell + 1`, on the
+  # predecessor's own `+` spine.  Same slot, same circuit, different text.
+  # ⚠ This works ONLY because the two literal regions are ADJACENT.  Where a callee-owned band
+  # sits BETWEEN them -- `gLoop4Step`, and the vent band below -- no spelling can make the gap
+  # `+1`, and (1b) and (1c) become jointly unsatisfiable.  See the report.
   @ shift(helpBase):
-    gidneyModAddBack(ell, modulus, cb + 2^(2*w3) - 2*w3 - 1 + 2*ell + 1) @ id()
+    CX(3*ell+1, 3*(ell+1)+2)
+    conditionalAddPNC(ell+1, 3*(ell+1)+2, modulus,
+                      cb + 2^(2*w3) - 2*w3 - 1 + 2*ell + 1) @ id()
+    H(3*(ell+1)+2)
+    measure (3*(ell+1)+2) ↦ c[cb + 2^(2*w3) - 2*w3 - 1 + 2*ell + 1 + ell]
+    when c[cb + 2^(2*w3) - 2*w3 - 1 + 2*ell + 1 + ell]:
+      X(3*(ell+1)+2)
 
   when c[cb + 2^(2*w3) - 2*w3 - 1 + 2*ell + 1 + ell]:
     X(helpBase + 3*(ell+1) + 2)
   when c[cb + rOff]:
     X(helpBase + 3*(ell+1) + 2)
-  measure (helpBase + 3*(ell+1) + 2) ↦ c[cb + 2^(2*w3) - 2*w3 - 1 + 3*ell + 2]
-  when c[cb + 2^(2*w3) - 2*w3 - 1 + 3*ell + 2]:
+  measure (helpBase + 3*(ell+1) + 2) ↦ c[cb + 2^(2*w3) - 2*w3 - 1 + 2*ell + 1 + ell + 1]
+  when c[cb + 2^(2*w3) - 2*w3 - 1 + 2*ell + 1 + ell + 1]:
     X(helpBase + 3*(ell+1) + 2)
-  when c[cb + 2^(2*w3) - 2*w3 - 1 + 3*ell + 2]:
+  when c[cb + 2^(2*w3) - 2*w3 - 1 + 2*ell + 1 + ell + 1]:
     lookupPP(2*w3, ell+1, addrBase, ppBase, helpBase, 3, tOff + 2^(2*w3),
              cb + 2^(2*w3) - 2*w3 - 1 + 3*ell + 3) @ id()
     @ shift(helpBase):
