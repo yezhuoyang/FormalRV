@@ -1,0 +1,717 @@
+/-
+  FormalRV.Audit.Gidney2025.ResourceProof — ★★★★★ **GIDNEY 2025's `resource` COLUMN, GADGET BY
+  GADGET.**  The first resource proof for this paper's `.prog`.
+
+  ⚠ REBUILD MARKER: a `.prog` edit does NOT invalidate this olean — the file is not a Lean
+  dependency, and `touch` does not help either (lake hashes content).  After editing
+  `70_Gidney2025.prog`, change THIS file or the constants below silently keep the OLD parse.
+
+  ## ★★★ THE CANONICAL PATH, AND NOTHING ELSE
+
+  Modelled on `FormalRV/Audit/CainXu2026/ResourceProof.lean`.  Every theorem is one of two shapes:
+
+    `specCostOK <parsedReq> gDefs 64 <ctx> <cost>`            -- the parsed block holds of a cost
+    `SpecCost env aenv <the ELABORATED CALL> <parsedReq> …`   -- …AND the circuit prices to it
+
+  ⚠⚠ THE `∃` IN `SpecCost` IS LOAD-BEARING: `Circ.cost?` is `none` on any surviving `.call`, so a
+  `∀`-shaped wrapper would be satisfied by a program that REFUSES TO PRICE.  §6d checks that on
+  this file's own subject terms rather than asserting it.
+
+  ## ⚠⚠ WHAT IS **NOT** HERE — said before anything else, because the number matters
+
+  `70_Gidney2025.prog` carries **25** `resource` blocks.  This file proves **five**, welded.  The
+  twenty it does not prove are not an oversight and they are not "more of the same": every one of
+  them needs a cost rule this tree does not have.  §7 names each of the twenty and which rule it
+  is blocked on.  ★ Five welded columns that are true beat twenty that are asserted.
+
+  ## ⚠⚠ AND `specCostOK` CONSTRAINS FIVE KEYS OF THE NINE
+
+  `toffoli`/`t`/`clifford`/`rot`/`meas` are checked; `depth`/`width`/`ops`/`qubits` read as `True`
+  (`speccostok-checks-five-of-ten-reskeys`).  Gidney's blocks are ragged — `cxCascade` writes six
+  keys, `scatterBand` nine, `mxDescending`/`mzDescending`/`ventCorrectAt` seven — so the `rcases`
+  chains below differ in LENGTH per gadget.  **This file does NOT prove the depth, width, ops or
+  qubit columns of any gadget.**
+
+  No `sorry`, no `axiom`, no `native_decide`.
+-/
+import FormalRV.QParamSpec.QParamFromProg
+import FormalRV.QParamSpec.FromProg
+import FormalRV.QParamSpec.QParamBinding
+import FormalRV.QParamSpec.QParamEval
+import FormalRV.QParamSpec.QParamCompose
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+set_option maxRecDepth 8000
+
+namespace FormalRV.Audit.Gidney2025.ResourceProof
+
+open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.QParamSpec.Binding
+open FormalRV.Shor.Program.GateLang
+open FormalRV.Framework
+
+/-! ## §1 THE PROGRAM AND SPEC HALVES, FROM THE FILE
+
+Nothing below is hand-written: every constant is the elaborator reading `70_Gidney2025.prog` off
+disk through `parseChecked`, the door `prog_def` uses. -/
+
+prog_env gGadgets from "FormalRV/Audit/Gidney2025/70_Gidney2025.prog"
+qparmspec_defs gDefs from "FormalRV/Audit/Gidney2025/70_Gidney2025.prog"
+
+qparmspec_def gTopReq from "FormalRV/Audit/Gidney2025/70_Gidney2025.prog" for "gidney2025"
+qparmspec_def gCxCascadeReq from "FormalRV/Audit/Gidney2025/70_Gidney2025.prog" for "cxCascade"
+qparmspec_def gScatterBandReq from "FormalRV/Audit/Gidney2025/70_Gidney2025.prog" for "scatterBand"
+qparmspec_def gMxDescReq from "FormalRV/Audit/Gidney2025/70_Gidney2025.prog" for "mxDescending"
+qparmspec_def gMzDescReq from "FormalRV/Audit/Gidney2025/70_Gidney2025.prog" for "mzDescending"
+qparmspec_def gVentCorrectReq from "FormalRV/Audit/Gidney2025/70_Gidney2025.prog" for "ventCorrectAt"
+
+/-- ★ The shape of the file, pinned, so a drifting `.prog` moves this line. -/
+theorem gGadgets_count : gGadgets.length = 53 := rfl
+
+/-- ★ …and the program block is bound to the unit it NAMES. -/
+theorem gTopReq_names_its_unit : gTopReq.unit = "gidney2025" := rfl
+
+/-! ## §2 THE CONTEXT
+
+⚠ Built from the PROGRAM's block (`gTopReq`), as every lane does, because `ctxOf` reads the `q:`
+width off the block it is given.
+
+⚠⚠ **AND HERE THAT CHOICE HAD TO BE JUSTIFIED, NOT COPIED.**  `gadget-slot-base-is-added-twice-by-
+the-spec-reader` records that `ctxOf`'s `rbase` is WRONG for a gadget that owns records — and three
+of the five gadgets below (`mxDescending`, `mzDescending`, `ventCorrectAt`) DO touch the classical
+register.  It is still sound HERE for a reason that is specific and checkable: `specCostOK` reads
+only `b.resource`, a list of `SExpr`s, and evaluates them with `SExpr.evalF`, which never consults
+`Ctx.rbase`.  ⇒ the `rbase` field cannot move any theorem in this file.  **It would move a
+`specTriple`, and this file proves none.** -/
+noncomputable def gCtx (dim n maskBits W width : Nat) : Ctx :=
+  ctxOf gTopReq dim [("n", n), ("maskBits", maskBits), ("W", W), ("width", width)]
+
+theorem gCtx_vars (dim n maskBits W width : Nat) :
+    (gCtx dim n maskBits W width).vars =
+      [ ("dim", ((dim : ℕ) : ℂ)), ("n", ((n : ℕ) : ℂ)), ("maskBits", ((maskBits : ℕ) : ℂ))
+      , ("W", ((W : ℕ) : ℂ)), ("width", ((width : ℕ) : ℂ)) ] := rfl
+
+theorem look_n (dim n maskBits W width : Nat) :
+    (gCtx dim n maskBits W width).lookupVar "n" = ((n : ℕ) : ℂ) := by
+  simp [Ctx.lookupVar, gCtx_vars]
+
+theorem look_maskBits (dim n maskBits W width : Nat) :
+    (gCtx dim n maskBits W width).lookupVar "maskBits" = ((maskBits : ℕ) : ℂ) := by
+  simp [Ctx.lookupVar, gCtx_vars]
+
+theorem look_W (dim n maskBits W width : Nat) :
+    (gCtx dim n maskBits W width).lookupVar "W" = ((W : ℕ) : ℂ) := by
+  simp [Ctx.lookupVar, gCtx_vars]
+
+theorem look_width (dim n maskBits W width : Nat) :
+    (gCtx dim n maskBits W width).lookupVar "width" = ((width : ℕ) : ℂ) := by
+  simp [Ctx.lookupVar, gCtx_vars]
+
+/-! ## §3 ★★★ THE PARSE PINS
+
+⚠ `rfl` against the PARSE.  Every list here was `#eval`'d off the artifact
+(`scripts/ProbeGidneyResource.lean`) before it was written down — an obligation's shape is the
+parse, and a hand-written list that merely looks right will not close by `rfl`.
+
+★ NOTE THE RAGGED KEY COUNTS.  `cxCascade` ships SIX keys, `scatterBand` NINE, the other three
+SEVEN.  A single nine-long `rcases` chain copied from the Cain–Xu lane would not have matched any
+of them; measuring first is what caught that. -/
+
+theorem cxCascade_resource_is_the_parse :
+    gCxCascadeReq.resource =
+      [ (ResKey.toffoli, .lit 0), (ResKey.t, .lit 0), (ResKey.rot, .lit 0)
+      , (ResKey.meas, .lit 0), (ResKey.clifford, .var "n"), (ResKey.ops, .var "n") ] := rfl
+
+theorem scatterBand_resource_is_the_parse :
+    gScatterBandReq.resource =
+      [ (ResKey.toffoli, .lit 0), (ResKey.t, .lit 0), (ResKey.rot, .lit 0)
+      , (ResKey.meas, .lit 0), (ResKey.clifford, .var "maskBits"), (ResKey.depth, .lit 1)
+      , (ResKey.width, .var "maskBits"), (ResKey.ops, .var "maskBits")
+      , (ResKey.qubits, .var "maskBits") ] := rfl
+
+theorem mxDescending_resource_is_the_parse :
+    gMxDescReq.resource =
+      [ (ResKey.toffoli, .lit 0), (ResKey.t, .lit 0), (ResKey.rot, .lit 0)
+      , (ResKey.meas, .var "W"), (ResKey.clifford, .mul (.lit 2) (.var "W"))
+      , (ResKey.ops, .mul (.lit 3) (.var "W")), (ResKey.qubits, .var "W") ] := rfl
+
+theorem mzDescending_resource_is_the_parse :
+    gMzDescReq.resource =
+      [ (ResKey.toffoli, .lit 0), (ResKey.t, .lit 0), (ResKey.rot, .lit 0)
+      , (ResKey.meas, .var "W"), (ResKey.clifford, .var "W")
+      , (ResKey.ops, .mul (.lit 2) (.var "W")), (ResKey.qubits, .var "W") ] := rfl
+
+theorem ventCorrectAt_resource_is_the_parse :
+    gVentCorrectReq.resource =
+      [ (ResKey.toffoli, .lit 0), (ResKey.t, .lit 0), (ResKey.rot, .lit 0)
+      , (ResKey.meas, .lit 0), (ResKey.clifford, .var "width"), (ResKey.ops, .var "width")
+      , (ResKey.qubits, .var "width") ] := rfl
+
+/-! ## §4 THE COST WITNESSES — read off the FROZEN leaf costs, not invented
+
+`xCtrlCost 0 = xCtrlCost 1 = hCtrlCost 0 = some { cliff := 1 }` and `rzCost 0 = { cliff := 1 }`
+(`FormalRV/QParam/GateLang.lean` §8a, FROZEN).  `Circ.measure` charges `{ meas := 1 }` and
+`Circ.cif` is TRANSPARENT — it charges its body — which is why `mxDescending`'s trip is `2` Clifford
+and `mzDescending`'s is `1`. -/
+
+/-- `n` CNOTs. -/
+def cxCascadeCost (n : Nat) : Cost := { cliff := n }
+/-- `maskBits` Hadamards. -/
+def scatterBandCost (maskBits : Nat) : Cost := { cliff := maskBits }
+/-- `W` trips of `H` + `measure` + `cif (X)`. -/
+def mxDescCost (W : Nat) : Cost := { cliff := 2 * W, meas := W }
+/-- `W` trips of `measure` + `cif (X)`. -/
+def mzDescCost (W : Nat) : Cost := { cliff := W, meas := W }
+/-- `width` trips of `cif (Z)` — the vent's phase correction. -/
+def ventCorrectCost (width : Nat) : Cost := { cliff := width }
+
+/-! ## §5 ★★★★★ THE SPEC HALF — the parsed `resource` block HOLDS of the cost -/
+
+/-- ★★★★ **`cxCascade`'s `resource` COLUMN HOLDS.**  Six keys; `ops` is `specCostOK`-`True`. -/
+theorem cxCascade_R_count_parsed (dim n maskBits W width : Nat) :
+    specCostOK gCxCascadeReq gDefs 64 (gCtx dim n maskBits W width) (cxCascadeCost n) := by
+  intro key val hmem
+  rw [cxCascade_resource_is_the_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', cxCascadeCost])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', cxCascadeCost])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', cxCascadeCost])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', cxCascadeCost])
+  · exact toI_of_natCast_eq (m := n) (by simp only [evalF_var', look_n, cxCascadeCost])
+  · trivial   -- ops : not constrained by `specCostOK`
+
+/-- ★★★★ **`scatterBand`'s `resource` COLUMN HOLDS.**  Nine keys; four are `True`. -/
+theorem scatterBand_R_count_parsed (dim n maskBits W width : Nat) :
+    specCostOK gScatterBandReq gDefs 64 (gCtx dim n maskBits W width)
+      (scatterBandCost maskBits) := by
+  intro key val hmem
+  rw [scatterBand_resource_is_the_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|
+    ⟨rfl, rfl⟩|⟨rfl, rfl⟩
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', scatterBandCost])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', scatterBandCost])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', scatterBandCost])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', scatterBandCost])
+  · exact toI_of_natCast_eq (m := maskBits)
+      (by simp only [evalF_var', look_maskBits, scatterBandCost])
+  · trivial   -- depth
+  · trivial   -- width
+  · trivial   -- ops
+  · trivial   -- qubits
+
+/-- ★★★★ **`mxDescending`'s `resource` COLUMN HOLDS** — the first MEASURING column in this lane,
+    so `meas` carries content rather than being a `lit 0` waved through. -/
+theorem mxDescending_R_count_parsed (dim n maskBits W width : Nat) :
+    specCostOK gMxDescReq gDefs 64 (gCtx dim n maskBits W width) (mxDescCost W) := by
+  intro key val hmem
+  rw [mxDescending_resource_is_the_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', mxDescCost])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', mxDescCost])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', mxDescCost])
+  · exact toI_of_natCast_eq (m := W) (by simp only [evalF_var', look_W, mxDescCost])
+  · refine toI_of_natCast_eq (m := 2 * W) ?_
+    simp only [evalF_mul', evalF_var', evalF_lit', look_W, mxDescCost]; push_cast; ring
+  · trivial   -- ops
+  · trivial   -- qubits
+
+/-- ★★★★ **`mzDescending`'s `resource` COLUMN HOLDS.**  ⚠ Same SHAPE as `mxDescending` and a
+    DIFFERENT number — `clifford` is `W` here and `2W` there, because this unit has no `H`.  That
+    the two are not interchangeable is what stops this section reading as one theorem twice. -/
+theorem mzDescending_R_count_parsed (dim n maskBits W width : Nat) :
+    specCostOK gMzDescReq gDefs 64 (gCtx dim n maskBits W width) (mzDescCost W) := by
+  intro key val hmem
+  rw [mzDescending_resource_is_the_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', mzDescCost])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', mzDescCost])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', mzDescCost])
+  · exact toI_of_natCast_eq (m := W) (by simp only [evalF_var', look_W, mzDescCost])
+  · exact toI_of_natCast_eq (m := W) (by simp only [evalF_var', look_W, mzDescCost])
+  · trivial   -- ops
+  · trivial   -- qubits
+
+/-- ★★★★ **`ventCorrectAt`'s `resource` COLUMN HOLDS.**  The deferred-phase vent's correction
+    pass: `width` classically-conditioned `Z`s, `rzCost 0 = { cliff := 1 }`. -/
+theorem ventCorrectAt_R_count_parsed (dim n maskBits W width : Nat) :
+    specCostOK gVentCorrectReq gDefs 64 (gCtx dim n maskBits W width)
+      (ventCorrectCost width) := by
+  intro key val hmem
+  rw [ventCorrectAt_resource_is_the_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', ventCorrectCost])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', ventCorrectCost])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', ventCorrectCost])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', ventCorrectCost])
+  · exact toI_of_natCast_eq (m := width)
+      (by simp only [evalF_var', look_width, ventCorrectCost])
+  · trivial   -- ops
+  · trivial   -- qubits
+
+/-! ## §6 ★★★★★★ THE WELD — THE SUBJECT IS THE ELABORATED CALL, NOT A LOOK-ALIKE
+
+⚠⚠⚠ `MeasAdderGadgets.lean` §7 is a RETRACTION of a weld whose subject was a HAND-BUILT `⨾`
+composite; the refutation turned on FUEL.  So the subject of every `SpecCost` below is literally
+
+    `elabAt gGadgets [] (off + k) env (Circ.call "<name>" [args] m)`
+
+— the parse `gGadgets` (from `70_Gidney2025.prog`), the gadget's own NAME, and `elabAt`'s own call
+rule.  The body is reached by `FormalRV.QParam.elab_call_idM` applied to a `*_defines` pin that is
+`rfl` against the parse, so a `.prog` edit that changes a loop moves these lines instead of leaving
+them true about a stale circuit.
+
+★ THE FUEL IS POLYMORPHIC IN `off` — which is what lets these lemmas be fed to `SpecCost.seq` at
+whatever a composing caller's own peels leave.  The budget per gadget is FORCED by the body depth:
+`call`(1) → `forRange`(1) → the cell.  `cxCascade`/`scatterBand` have a one-node cell (`+3`);
+`mzDescending`/`ventCorrectAt` need `seq`/`cif` peels, `mxDescending` one more. -/
+
+open FormalRV.QParam (elabAt)
+
+/-! ### §6a THE `*_defines` PINS — `rfl` AGAINST `gGadgets`
+
+⚠ Each body was `#eval`'d off the parse (`scripts/ProbeGidneyResource.lean`) before it was written
+down.  ★ **`scatterBand` TAKES NO PARAMETERS** — `maskBits` and `accBase` are FILE-LEVEL params,
+free in the body, so they are resolved against the ELABORATION environment, not by substitution.
+That is why its pricing lemma below is hypothesised on `(GExpr.var "maskBits").eval eenv aenv` and
+not on an argument.  ⚠ `gadget-body-free-names-are-silently-wrong-circuits` is the memory that says
+a free name can also elaborate to `0`; here the caller (`gApproxModexp`) is in scope of the same
+file-level params, so the name is bound — but the hypothesis makes that a stated fact, not an
+assumption. -/
+
+theorem cxCascade_defines :
+    ∃ d : GadgetDef, GadgetEnv.find gGadgets "cxCascade" = some d
+      ∧ d.params = ["n", "cStride", "cBase", "tStride", "tBase"]
+      ∧ d.body =
+          Circ.forRange "i" (.lit 0) (.var "n")
+            (Circ.CX (GExpr.add (.var "cBase") (GExpr.mul (.var "cStride") (.var "i")))
+                     (GExpr.add (.var "tBase") (GExpr.mul (.var "tStride") (.var "i")))) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+theorem scatterBand_defines :
+    ∃ d : GadgetDef, GadgetEnv.find gGadgets "scatterBand" = some d
+      ∧ d.params = []
+      ∧ d.body =
+          Circ.forRange "b" (.lit 0) (.var "maskBits")
+            (Circ.H (GExpr.add (GExpr.add (.var "accBase")
+                                          (GExpr.mul (.lit 3) (.var "b"))) (.lit 1))) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+theorem mxDescending_defines :
+    ∃ d : GadgetDef, GadgetEnv.find gGadgets "mxDescending" = some d
+      ∧ d.params = ["W", "base", "stride", "cb"]
+      ∧ d.body =
+          Circ.forRange "k" (.lit 0) (.var "W")
+            (Circ.seq
+              (Circ.H (GExpr.add (.var "base") (GExpr.mul (.var "stride") (.var "k"))))
+              (Circ.seq
+                (Circ.measure
+                  (GExpr.add (.var "base") (GExpr.mul (.var "stride") (.var "k")))
+                  (GExpr.add (.var "cb") (.var "k")))
+                (Circ.cif (GExpr.add (.var "cb") (.var "k"))
+                  (Circ.X (GExpr.add (.var "base")
+                            (GExpr.mul (.var "stride") (.var "k"))))))) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+theorem mzDescending_defines :
+    ∃ d : GadgetDef, GadgetEnv.find gGadgets "mzDescending" = some d
+      ∧ d.params = ["W", "base", "stride", "cb"]
+      ∧ d.body =
+          Circ.forRange "k" (.lit 0) (.var "W")
+            (Circ.seq
+              (Circ.measure
+                (GExpr.add (.var "base") (GExpr.mul (.var "stride") (.var "k")))
+                (GExpr.add (.var "cb") (.var "k")))
+              (Circ.cif (GExpr.add (.var "cb") (.var "k"))
+                (Circ.X (GExpr.add (.var "base")
+                          (GExpr.mul (.var "stride") (.var "k")))))) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+theorem ventCorrectAt_defines :
+    ∃ d : GadgetDef, GadgetEnv.find gGadgets "ventCorrectAt" = some d
+      ∧ d.params = ["mBase", "stride", "width", "tgtBase", "tgtStride"]
+      ∧ d.body =
+          Circ.forRange "b" (.lit 0) (.var "width")
+            (Circ.cif (GExpr.add (.var "mBase") (GExpr.mul (.var "stride") (.var "b")))
+              (Circ.Rz (GExpr.add (.var "tgtBase") (GExpr.mul (.var "tgtStride") (.var "b")))
+                       (.lit 0))) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+/-! ### §6b THE PRICING LEMMAS — on the ELABORATED CALL
+
+⚠ `eenv` is the ELABORATION environment and `lenv` the one the cost walk reads; they are kept
+independent for the same reason `MeasAdderResource.lean` §R2 keeps them so.
+
+★ Only the TRIP-COUNT argument is constrained.  That is measured content, not laxity:
+`Circ.costN?` prices by CONSTRUCTOR and never by wire or slot index, so the placement arguments
+cannot move the vector.  A hypothesis pinning them would have hidden that. -/
+
+theorem cxCascade_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    (nE cStrideE cBaseE tStrideE tBaseE : GExpr) (m : MapExpr) (hm : m.isId = true) (nv : Nat)
+    (hnE : nE.eval eenv aenv = nv) :
+    (elabAt gGadgets aenv (f + 3) eenv
+        (Circ.call "cxCascade" [nE, cStrideE, cBaseE, tStrideE, tBaseE] m)).costN? 0 lenv aenv
+      = some (cxCascadeCost nv) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := cxCascade_defines
+  show (elabAt gGadgets aenv (f + 2 + 1) eenv
+    (Circ.call "cxCascade" [nE, cStrideE, cBaseE, tStrideE, tBaseE] m)).costN? 0 lenv aenv = _
+  rw [FormalRV.QParam.elab_call_idM gGadgets aenv (f + 2) eenv hfind
+        [nE, cStrideE, cBaseE, tStrideE, tBaseE] hm, hparams, hbody,
+      show f + 2 = f + 1 + 1 from rfl]
+  simp only [Circ.substE, List.map_cons, List.map_nil, FormalRV.QParam.elab_forRange]
+  show (FormalRV.QParam.unrollAsc
+      (fun k => elabAt gGadgets aenv (f + 1) (("i", (0 : Nat) + k) :: eenv)
+        (Circ.CX (GExpr.add (.lit (cBaseE.eval eenv aenv))
+                            (GExpr.mul (.lit (cStrideE.eval eenv aenv)) (.var "i")))
+                 (GExpr.add (.lit (tBaseE.eval eenv aenv))
+                            (GExpr.mul (.lit (tStrideE.eval eenv aenv)) (.var "i")))))
+      (nE.eval eenv aenv - 0)).costN? 0 lenv aenv = _
+  rw [Nat.sub_zero, hnE]
+  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_unrollAsc_const lenv aenv 0
+    { cliff := 1 } (fun k => rfl) _) ?_
+  simp only [Option.some_inj, cxCascadeCost, Cost.mk.injEq]
+  and_intros <;> omega
+
+/-- ⚠ **NO ARGUMENTS AT ALL.**  `scatterBand` is nullary; its trip count is the FILE-LEVEL param
+    `maskBits`, read out of the elaboration environment. -/
+theorem scatterBand_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    (m : MapExpr) (hm : m.isId = true) (nv : Nat)
+    (hnE : (GExpr.var "maskBits").eval eenv aenv = nv) :
+    (elabAt gGadgets aenv (f + 3) eenv (Circ.call "scatterBand" [] m)).costN? 0 lenv aenv
+      = some (scatterBandCost nv) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := scatterBand_defines
+  show (elabAt gGadgets aenv (f + 2 + 1) eenv
+    (Circ.call "scatterBand" [] m)).costN? 0 lenv aenv = _
+  rw [FormalRV.QParam.elab_call_idM gGadgets aenv (f + 2) eenv hfind [] hm, hparams, hbody,
+      show f + 2 = f + 1 + 1 from rfl]
+  simp only [Circ.substE, List.map_cons, List.map_nil, FormalRV.QParam.elab_forRange]
+  show (FormalRV.QParam.unrollAsc
+      (fun k => elabAt gGadgets aenv (f + 1) (("b", (0 : Nat) + k) :: eenv)
+        (Circ.H (GExpr.add (GExpr.add (.var "accBase") (GExpr.mul (.lit 3) (.var "b")))
+                           (.lit 1))))
+      ((GExpr.var "maskBits").eval eenv aenv - 0)).costN? 0 lenv aenv = _
+  rw [Nat.sub_zero, hnE]
+  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_unrollAsc_const lenv aenv 0
+    { cliff := 1 } (fun k => rfl) _) ?_
+  simp only [Option.some_inj, scatterBandCost, Cost.mk.injEq]
+  and_intros <;> omega
+
+/-- ★★★ **THE Z-BASIS DESCENDING RELEASE COSTS `{ cliff := W, meas := W }`.**  Per trip:
+    `Circ.measure` `{ meas := 1 }` and `Circ.cif` charging its `X` body `{ cliff := 1 }`. -/
+theorem mzDescending_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    (WE baseE strideE cbE : GExpr) (m : MapExpr) (hm : m.isId = true) (nv : Nat)
+    (hWE : WE.eval eenv aenv = nv) :
+    (elabAt gGadgets aenv (f + 6) eenv
+        (Circ.call "mzDescending" [WE, baseE, strideE, cbE] m)).costN? 0 lenv aenv
+      = some (mzDescCost nv) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := mzDescending_defines
+  show (elabAt gGadgets aenv (f + 5 + 1) eenv
+    (Circ.call "mzDescending" [WE, baseE, strideE, cbE] m)).costN? 0 lenv aenv = _
+  rw [FormalRV.QParam.elab_call_idM gGadgets aenv (f + 5) eenv hfind
+        [WE, baseE, strideE, cbE] hm, hparams, hbody, show f + 5 = f + 4 + 1 from rfl]
+  simp only [Circ.substE, List.map_cons, List.map_nil, FormalRV.QParam.elab_forRange]
+  show (FormalRV.QParam.unrollAsc
+      (fun k => elabAt gGadgets aenv (f + 4) (("k", (0 : Nat) + k) :: eenv) _)
+      (WE.eval eenv aenv - 0)).costN? 0 lenv aenv = _
+  rw [Nat.sub_zero, hWE]
+  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_unrollAsc_const lenv aenv 0
+    { cliff := 1, meas := 1 } (fun k => ?_) _) ?_
+  · rw [show f + 4 = f + 1 + 1 + 1 + 1 from rfl]
+    simp only [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_measure, FormalRV.QParam.elab_cif,
+      FormalRV.QParam.elab_X]
+    rfl
+  · simp only [Option.some_inj, mzDescCost, Cost.mk.injEq]
+    and_intros <;> omega
+
+/-- ★★★ **THE X-BASIS DESCENDING RELEASE COSTS `{ cliff := 2W, meas := W }`** — one more Clifford
+    per trip than `mzDescending`, and that one gate is the `H` that makes it an X-basis read. -/
+theorem mxDescending_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    (WE baseE strideE cbE : GExpr) (m : MapExpr) (hm : m.isId = true) (nv : Nat)
+    (hWE : WE.eval eenv aenv = nv) :
+    (elabAt gGadgets aenv (f + 7) eenv
+        (Circ.call "mxDescending" [WE, baseE, strideE, cbE] m)).costN? 0 lenv aenv
+      = some (mxDescCost nv) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := mxDescending_defines
+  show (elabAt gGadgets aenv (f + 6 + 1) eenv
+    (Circ.call "mxDescending" [WE, baseE, strideE, cbE] m)).costN? 0 lenv aenv = _
+  rw [FormalRV.QParam.elab_call_idM gGadgets aenv (f + 6) eenv hfind
+        [WE, baseE, strideE, cbE] hm, hparams, hbody, show f + 6 = f + 5 + 1 from rfl]
+  simp only [Circ.substE, List.map_cons, List.map_nil, FormalRV.QParam.elab_forRange]
+  show (FormalRV.QParam.unrollAsc
+      (fun k => elabAt gGadgets aenv (f + 5) (("k", (0 : Nat) + k) :: eenv) _)
+      (WE.eval eenv aenv - 0)).costN? 0 lenv aenv = _
+  rw [Nat.sub_zero, hWE]
+  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_unrollAsc_const lenv aenv 0
+    { cliff := 2, meas := 1 } (fun k => ?_) _) ?_
+  · rw [show f + 5 = f + 1 + 1 + 1 + 1 + 1 from rfl]
+    simp only [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_H, FormalRV.QParam.elab_measure,
+      FormalRV.QParam.elab_cif, FormalRV.QParam.elab_X]
+    rfl
+  · simp only [Option.some_inj, mxDescCost, Cost.mk.injEq]
+    and_intros <;> omega
+
+/-- ★★★ **THE VENT'S PHASE CORRECTION COSTS `{ cliff := width }`.**  `Circ.Rz _ (.lit 0)` is a `Z`
+    — `rzCost 0 = { cliff := 1 }` — under a CLASSICAL `cif`, which adds nothing of its own. -/
+theorem ventCorrectAt_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    (mBaseE strideE widthE tgtBaseE tgtStrideE : GExpr) (m : MapExpr) (hm : m.isId = true)
+    (nv : Nat) (hwE : widthE.eval eenv aenv = nv) :
+    (elabAt gGadgets aenv (f + 5) eenv
+        (Circ.call "ventCorrectAt" [mBaseE, strideE, widthE, tgtBaseE, tgtStrideE] m)).costN?
+          0 lenv aenv
+      = some (ventCorrectCost nv) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := ventCorrectAt_defines
+  show (elabAt gGadgets aenv (f + 4 + 1) eenv
+    (Circ.call "ventCorrectAt" [mBaseE, strideE, widthE, tgtBaseE, tgtStrideE] m)).costN?
+      0 lenv aenv = _
+  rw [FormalRV.QParam.elab_call_idM gGadgets aenv (f + 4) eenv hfind
+        [mBaseE, strideE, widthE, tgtBaseE, tgtStrideE] hm, hparams, hbody,
+      show f + 4 = f + 3 + 1 from rfl]
+  simp only [Circ.substE, List.map_cons, List.map_nil, FormalRV.QParam.elab_forRange]
+  show (FormalRV.QParam.unrollAsc
+      (fun k => elabAt gGadgets aenv (f + 3) (("b", (0 : Nat) + k) :: eenv) _)
+      (widthE.eval eenv aenv - 0)).costN? 0 lenv aenv = _
+  rw [Nat.sub_zero, hwE]
+  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_unrollAsc_const lenv aenv 0
+    { cliff := 1 } (fun k => ?_) _) ?_
+  · rw [show f + 3 = f + 1 + 1 + 1 from rfl]
+    simp only [FormalRV.QParam.elab_cif, FormalRV.QParam.elab_Rz]
+    rfl
+  · simp only [Option.some_inj, ventCorrectCost, Cost.mk.injEq]
+    and_intros <;> omega
+
+/-! ### §6c ★★★★★★ THE COLUMNS, WELDED
+
+`SpecCost.intro (hprice) (hblock)` — §6b supplies `hprice` about the ELABORATED CALL, §5 supplies
+`hblock` about the PARSED BLOCK, and neither is restated. -/
+
+theorem cxCascade_R_count_parsed_holds (dim n maskBits W width : Nat) (env : VarEnv) (off : Nat)
+    (nE cStrideE cBaseE tStrideE tBaseE : GExpr) (m : MapExpr) (hm : m.isId = true)
+    (hnE : nE.eval env [] = n) :
+    SpecCost env []
+      (elabAt gGadgets [] (off + 3) env
+        (Circ.call "cxCascade" [nE, cStrideE, cBaseE, tStrideE, tBaseE] m))
+      gCxCascadeReq gDefs 64 (gCtx dim n maskBits W width) :=
+  Meaning.SpecCost.intro
+    (cxCascade_elab_cost env env off nE cStrideE cBaseE tStrideE tBaseE m hm n hnE)
+    (cxCascade_R_count_parsed dim n maskBits W width)
+
+theorem scatterBand_R_count_parsed_holds (dim n maskBits W width : Nat) (env : VarEnv) (off : Nat)
+    (m : MapExpr) (hm : m.isId = true)
+    (hnE : (GExpr.var "maskBits").eval env [] = maskBits) :
+    SpecCost env []
+      (elabAt gGadgets [] (off + 3) env (Circ.call "scatterBand" [] m))
+      gScatterBandReq gDefs 64 (gCtx dim n maskBits W width) :=
+  Meaning.SpecCost.intro
+    (scatterBand_elab_cost env env off m hm maskBits hnE)
+    (scatterBand_R_count_parsed dim n maskBits W width)
+
+theorem mxDescending_R_count_parsed_holds (dim n maskBits W width : Nat) (env : VarEnv) (off : Nat)
+    (WE baseE strideE cbE : GExpr) (m : MapExpr) (hm : m.isId = true)
+    (hWE : WE.eval env [] = W) :
+    SpecCost env []
+      (elabAt gGadgets [] (off + 7) env (Circ.call "mxDescending" [WE, baseE, strideE, cbE] m))
+      gMxDescReq gDefs 64 (gCtx dim n maskBits W width) :=
+  Meaning.SpecCost.intro
+    (mxDescending_elab_cost env env off WE baseE strideE cbE m hm W hWE)
+    (mxDescending_R_count_parsed dim n maskBits W width)
+
+theorem mzDescending_R_count_parsed_holds (dim n maskBits W width : Nat) (env : VarEnv) (off : Nat)
+    (WE baseE strideE cbE : GExpr) (m : MapExpr) (hm : m.isId = true)
+    (hWE : WE.eval env [] = W) :
+    SpecCost env []
+      (elabAt gGadgets [] (off + 6) env (Circ.call "mzDescending" [WE, baseE, strideE, cbE] m))
+      gMzDescReq gDefs 64 (gCtx dim n maskBits W width) :=
+  Meaning.SpecCost.intro
+    (mzDescending_elab_cost env env off WE baseE strideE cbE m hm W hWE)
+    (mzDescending_R_count_parsed dim n maskBits W width)
+
+theorem ventCorrectAt_R_count_parsed_holds (dim n maskBits W width : Nat) (env : VarEnv)
+    (off : Nat) (mBaseE strideE widthE tgtBaseE tgtStrideE : GExpr) (m : MapExpr)
+    (hm : m.isId = true) (hwE : widthE.eval env [] = width) :
+    SpecCost env []
+      (elabAt gGadgets [] (off + 5) env
+        (Circ.call "ventCorrectAt" [mBaseE, strideE, widthE, tgtBaseE, tgtStrideE] m))
+      gVentCorrectReq gDefs 64 (gCtx dim n maskBits W width) :=
+  Meaning.SpecCost.intro
+    (ventCorrectAt_elab_cost env env off mBaseE strideE widthE tgtBaseE tgtStrideE m hm width hwE)
+    (ventCorrectAt_R_count_parsed dim n maskBits W width)
+
+/-! ### §6d ⚠ ANTI-VACUITY: THE HYPOTHESES ARE SATISFIABLE AT A NONZERO POINT
+
+Every theorem in §6c is hypothesised on `hm : m.isId = true` and a trip-count equation.  Had either
+been unsatisfiable the five columns would be vacuous with the build green
+(`unsatisfiable-hypothesis-passes-every-gate`).  The lines below instantiate them at concrete
+NONZERO points, so the welds are known to have an inhabitant and not merely a type. -/
+
+theorem cxCascade_column_is_satisfiable :
+    SpecCost [("n", 5)] []
+      (elabAt gGadgets [] (0 + 3) [("n", 5)]
+        (Circ.call "cxCascade" [.var "n", .lit 1, .lit 0, .lit 1, .lit 40] MapExpr.idM))
+      gCxCascadeReq gDefs 64 (gCtx 128 5 4 6 7) :=
+  cxCascade_R_count_parsed_holds 128 5 4 6 7 [("n", 5)] 0 (.var "n") (.lit 1) (.lit 0)
+    (.lit 1) (.lit 40) MapExpr.idM rfl rfl
+
+theorem scatterBand_column_is_satisfiable :
+    SpecCost [("maskBits", 4), ("accBase", 32)] []
+      (elabAt gGadgets [] (0 + 3) [("maskBits", 4), ("accBase", 32)]
+        (Circ.call "scatterBand" [] MapExpr.idM))
+      gScatterBandReq gDefs 64 (gCtx 128 5 4 6 7) :=
+  scatterBand_R_count_parsed_holds 128 5 4 6 7 [("maskBits", 4), ("accBase", 32)] 0
+    MapExpr.idM rfl rfl
+
+theorem mxDescending_column_is_satisfiable :
+    SpecCost [("W", 6)] []
+      (elabAt gGadgets [] (0 + 7) [("W", 6)]
+        (Circ.call "mxDescending" [.var "W", .lit 1, .lit 3, .lit 0] MapExpr.idM))
+      gMxDescReq gDefs 64 (gCtx 128 5 4 6 7) :=
+  mxDescending_R_count_parsed_holds 128 5 4 6 7 [("W", 6)] 0 (.var "W") (.lit 1) (.lit 3)
+    (.lit 0) MapExpr.idM rfl rfl
+
+theorem mzDescending_column_is_satisfiable :
+    SpecCost [("W", 6)] []
+      (elabAt gGadgets [] (0 + 6) [("W", 6)]
+        (Circ.call "mzDescending" [.var "W", .lit 1, .lit 3, .lit 0] MapExpr.idM))
+      gMzDescReq gDefs 64 (gCtx 128 5 4 6 7) :=
+  mzDescending_R_count_parsed_holds 128 5 4 6 7 [("W", 6)] 0 (.var "W") (.lit 1) (.lit 3)
+    (.lit 0) MapExpr.idM rfl rfl
+
+theorem ventCorrectAt_column_is_satisfiable :
+    SpecCost [("width", 7)] []
+      (elabAt gGadgets [] (0 + 5) [("width", 7)]
+        (Circ.call "ventCorrectAt" [.lit 0, .lit 1, .var "width", .lit 64, .lit 1] MapExpr.idM))
+      gVentCorrectReq gDefs 64 (gCtx 128 5 4 6 7) :=
+  ventCorrectAt_R_count_parsed_holds 128 5 4 6 7 [("width", 7)] 0 (.lit 0) (.lit 1)
+    (.var "width") (.lit 64) (.lit 1) MapExpr.idM rfl rfl
+
+/-! ### §6e ⚠⚠ THE NEGATIVE CONTROL — `Circ.cost?` REALLY DOES REFUSE AN UN-INLINED CALL
+
+The header says the `∃` in `SpecCost` is load-bearing because `Circ.cost?` is `none` on a surviving
+`.call`.  Here it is CHECKED, on this file's own subject terms.  At fuel `0` the elaborator leaves
+the call standing and the cost walk refuses — so §6c's five theorems are evidence that **no `.call`
+survives**, not a consequence of the definition being easy to satisfy. -/
+
+theorem cxCascade_unelaborated_call_refuses_to_price (env : VarEnv) :
+    Circ.cost? env []
+      (elabAt gGadgets [] 0 env
+        (Circ.call "cxCascade" [.var "n", .lit 1, .lit 0, .lit 1, .lit 40] MapExpr.idM))
+      = none := rfl
+
+theorem scatterBand_unelaborated_call_refuses_to_price (env : VarEnv) :
+    Circ.cost? env [] (elabAt gGadgets [] 0 env (Circ.call "scatterBand" [] MapExpr.idM))
+      = none := rfl
+
+theorem mxDescending_unelaborated_call_refuses_to_price (env : VarEnv) :
+    Circ.cost? env []
+      (elabAt gGadgets [] 0 env
+        (Circ.call "mxDescending" [.var "W", .lit 1, .lit 3, .lit 0] MapExpr.idM))
+      = none := rfl
+
+theorem mzDescending_unelaborated_call_refuses_to_price (env : VarEnv) :
+    Circ.cost? env []
+      (elabAt gGadgets [] 0 env
+        (Circ.call "mzDescending" [.var "W", .lit 1, .lit 3, .lit 0] MapExpr.idM))
+      = none := rfl
+
+theorem ventCorrectAt_unelaborated_call_refuses_to_price (env : VarEnv) :
+    Circ.cost? env []
+      (elabAt gGadgets [] 0 env
+        (Circ.call "ventCorrectAt" [.lit 0, .lit 1, .var "width", .lit 64, .lit 1] MapExpr.idM))
+      = none := rfl
+
+/-! ### §6f ⚠⚠ THE SECOND NEGATIVE CONTROL — THE FIVE COSTS ARE NOT THE SAME NUMBER
+
+★ `mxDescending` and `mzDescending` differ by exactly the `H`, and `cxCascade`/`scatterBand`
+differ from both by having no `meas`.  If the walk were charging by something coarser than the
+constructor these would collapse together and every column above would still be green.  Measured,
+at `W = 6`, on the elaborated calls themselves. -/
+
+theorem mx_and_mz_do_not_cost_the_same :
+    Circ.cost? [("W", 6)] []
+        (elabAt gGadgets [] 7 [("W", 6)]
+          (Circ.call "mxDescending" [.var "W", .lit 1, .lit 3, .lit 0] MapExpr.idM))
+      ≠ Circ.cost? [("W", 6)] []
+        (elabAt gGadgets [] 7 [("W", 6)]
+          (Circ.call "mzDescending" [.var "W", .lit 1, .lit 3, .lit 0] MapExpr.idM)) := by
+  decide
+
+/-! ## §7 ⚠⚠⚠ **THE TWENTY COLUMNS THIS FILE DOES NOT PROVE, AND WHAT EACH IS BLOCKED ON**
+
+★ This is the deliverable, not the residue.  Every one of the twenty is blocked on a MISSING COST
+RULE, and the rules are only three distinct things.  Naming them is what turns "20 columns to go"
+into a task list.
+
+**BLOCKER A — an `unrollAsc` rule for a cell whose cost VARIES with the trip index.**
+`Grover.cost_unrollAsc_const` needs a constant cell; `MeasAdderResource.cost_unrollAsc_head_rest`
+handles a first cell that differs from a constant rest.  Neither sees a cell whose cost is a
+function of `k`.  ⇒ `gLoop2` (trip `u` runs `gLoop2Step` at width `D−1−u`), `gUnloop2` (at
+`cl+u`), `gGradientPrep` (trip `i` emits `Rz` at INDEX `g−i−1`, and `rzCost` is a four-way split
+on that index: `Z`,`S`,`T`,`rot`), `powerProductRelease`'s two nested loops inside `lookupPP`.
+
+**BLOCKER B — a rule for a loop whose body is a `Circ.cif` guarding a COMPOUND block.**
+`gLoop4Step`'s 50 % branch (`.prog:751-756`) and `gUnloop3Step`'s two (`:862`, `:864`) put a whole
+`lookupPP` + `gidneyCompare` + `mxDescending` under one `when`.  `Circ.costN?` charges a `cif` by
+its body — so the STATIC count is the branch-taken count, which is exactly the model difference
+§8 reports.  No rule is missing for the arithmetic; what is missing is a decision about what the
+column should SAY.
+
+**BLOCKER C — `Σ`-shaped `resource` lines whose spec-rail evaluation needs `SExpr.evalF` of a
+`.sum`.** `toffL2`, `cliffL2`, `toffU2`, `cliffU2`, `cliffL1`, `cliffL3`, `cliffL4`, `cliffU3`,
+`cxTable`, `czVent` are all `Σ`-folds.  `SExpr.evalF` lands in ℂ and `toN` is `noncomputable`
+(`QParamExpr.lean:113`), so these cannot be `#eval`'d and must be discharged symbolically — which
+needs a `Σ`-fold lemma matching `CostExpr.sum`.  ⇒ `gLoop1`, `gLoop2`, `gUnloop2`, `gLoop3`,
+`gLoop4`, `gUnloop3`, `gOnePrime`, `gApproxModexp`, `tailAfterPrimes`, `gidney2025`.
+
+**THE TWENTY, ONE LINE EACH**
+
+| unit | blocked on |
+|---|---|
+| `gidney2025` | C (`toffApprox`/`measApprox`/`cliffApprox` are nested `Σ`) + B |
+| `gApproxModexp` | C + B |
+| `gOnePrime` | C |
+| `gLoop1` | A (per-`j` lookup width) + C |
+| `gLoop2Step` | — composable from `addConstNoCarry` + `conditionalAddPNC`, both of which reduce to `gidneyAddNoCarry`; blocked only on porting `MeasAdderResource`'s adder chain to `gGadgets` |
+| `gLoop2` | A + C |
+| `gUnloop2Step` | as `gLoop2Step` |
+| `gUnloop2` | A + C |
+| `gLoop3Step` | A (via `lookupPP`) |
+| `gLoop3` | A + C |
+| `gLoop4Step` | A + B |
+| `gLoop4` | A + B + C |
+| `gUnloop3Step` | A + B |
+| `gUnloop3` | A + B + C |
+| `lookupPP` | A (`powerProduct`'s inner `for 1 ≤ S < 2^i` and `powerProductRelease`'s `for 1 ≤ S < 2^(k−1−i)`) |
+| `gidneyModAddBack` | port of the adder chain, **and see §8** |
+| `gidneyCompare` | port of the adder chain |
+| `tailAfterPrimes` | A + C |
+| `gGradientPrep` | A (the `Rz`-index split) |
+| `gQftMeasure` | A + the nested `for 1 ≤ d < min(g, u+1)` |
+
+⚠ **`gLoop2Step`, `gUnloop2Step`, `gidneyCompare` AND `gidneyModAddBack` ARE THE CHEAPEST FOUR** —
+they need no new rule, only `MeasAdderResource.lean`'s `gidneyFirst`/`Interior`/`Last`/
+`ForwardProp`/`Forward`/`MeasReverse` chain re-stated against `gGadgets` instead of `genv`.  ⚠ The
+BODIES are not identical across the two files (`70_Gidney2025.prog`'s `gidneyMeasReverse` guards
+its interior loop with `max(0, n−2)` and its `gidneyAddNoCarry` folds the first-segment reversal
+INTO the loop), so that is a re-derivation, not a copy. -/
+
+#print axioms gGadgets_count
+#print axioms cxCascade_R_count_parsed_holds
+#print axioms scatterBand_R_count_parsed_holds
+#print axioms mxDescending_R_count_parsed_holds
+#print axioms mzDescending_R_count_parsed_holds
+#print axioms ventCorrectAt_R_count_parsed_holds
+#print axioms cxCascade_column_is_satisfiable
+#print axioms scatterBand_column_is_satisfiable
+#print axioms mxDescending_column_is_satisfiable
+#print axioms mzDescending_column_is_satisfiable
+#print axioms ventCorrectAt_column_is_satisfiable
+#print axioms cxCascade_unelaborated_call_refuses_to_price
+#print axioms mxDescending_unelaborated_call_refuses_to_price
+#print axioms mx_and_mz_do_not_cost_the_same
+
+end FormalRV.Audit.Gidney2025.ResourceProof
