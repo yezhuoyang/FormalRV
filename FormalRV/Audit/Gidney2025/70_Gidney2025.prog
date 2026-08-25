@@ -106,18 +106,18 @@ define bmodAbs(u, nMod)                    = if u % nMod < (nMod + 1) // 2 then 
 define ehGoodPair(mW, lW, d, j, k)         = bmodAbs(d*j + 2^mW*k, 2^(lW + mW)) ≤ 2^(mW - 2)
 
 define toffLk(a)                           = 2^a - a - 1
-define cliffPPTotal(k)                     = 3*(2^k - k - 1) + 2*k + 2
+define cliffPPTotal(k)                     = 5*(2^k - k - 1) + 2*k + 2
 define cxTable(a, W, tOff)                 = Σ s < 2^a . popCountBelow(W, Tanf[tOff + s])
 define cliffLk(a, W, tOff)                 = cliffPPTotal(a) + cxTable(a, W, tOff)
 define toffVent(n)                         = toffLk(n // 2) + toffLk(n - n // 2)
 define czVent(n, W, tOff)                  = Σ b < W . Σ mL < 2^(n // 2) . popCountBelow(2^(n - n // 2), Tbar[tOff + b*2^(n // 2) + mL])
 define cliffVent(n, W, tOff)               = cliffPPTotal(n // 2) + cliffPPTotal(n - n // 2) + czVent(n, W, tOff)
-define cliffAdd(n)                         = 12*n - 13
-define cliffAddConst(W, d)                 = 2*popCountBelow(W, d) + 12*W - 6
-define cliffAddConstNC(W, d)               = 2*popCountBelow(W, d) + 12*W - 13
-define cliffCondAdd(W, p)                  = 2*popCountBelow(W, p) + 12*W - 13
-define cliffCmp(n)                         = 11*n - 3
-define cliffBack(bits, p)                  = 2*popCountBelow(bits+1, p) + 12*bits + 2
+define cliffAdd(n)                         = 14*n - 15
+define cliffAddConst(W, d)                 = 2*popCountBelow(W, d) + 14*W - 6
+define cliffAddConstNC(W, d)               = 2*popCountBelow(W, d) + 14*W - 15
+define cliffCondAdd(W, p)                  = 2*popCountBelow(W, p) + 14*W - 15
+define cliffCmp(n)                         = 13*n - 3
+define cliffBack(bits, p)                  = 2*popCountBelow(bits+1, p) + 14*bits + 2
 define cliffGrad(g, w, j)                  = 2*max(0, min(g, w - j) - 1) + cliffAdd(g)
 
 define toffL1(WW, wW, DW)                  = WW*(toffLk(wW) + DW - 1)
