@@ -2021,7 +2021,38 @@ theorem maskedPhaseFlips_refutes_a_table_blind_cost (dim kL kH tOff : Nat) (tb :
   omega
 
 
+/-! ## §10″ ✅✅ **STATUS, 2026-08-25/c — 19 OF 19.  §10′ AND §10 BELOW ARE SUPERSEDED IN THEIR
+COUNTS AND IN EVERY "OPEN"/"BLOCKED" SENTENCE THEY CONTAIN.**
+
+⚠ READ THIS FIRST.  §10′ (below) says "13 of 19 welded, 6 open, and they are one chain"; §10 (below
+that) says "ten welded / eight remaining".  **Both are the state of an earlier pass.**  The chain
+§10′ names — `ge2021Unlookup` → `gLaRunwayAt` → `gLaRwAtLoaded` → `gMultiplyAddRwLoaded` →
+`gModExpIdealLoaded` → `ge2021Ideal` — is CLOSED end to end:
+
+**WELDED — 19 of 19:** `hadamards`, `holdCtrl`, `copyWindowTo`, `gExpAllMeasure`, `readout` (§9),
+`gRunwayAdd` (§11), `powerProduct` (§12), `maskedPhaseFlips` (§13), `mulInPlaceConst` (§14),
+`unaryQROMSegCoh` (§15), `mulFromLowConst` (§16), `cosetPrepFromZero` (§17), `gIdealIQFT` (§18),
+`ge2021Unlookup` (§19), `gLaRunwayAt` (§20), `gLaRwAtLoaded` (§21), `gMultiplyAddRwLoaded` (§22),
+`gModExpIdealLoaded` (§23), `ge2021Ideal` (§24).
+
+**OPEN — none.**  ⚠⚠ But read what "welded" means before quoting the count:
+
+* `specCostOK` constrains **5 of 9** keys.  `toffoli t clifford rot meas` are proved; `depth`,
+  `width`, `ops` and `qubits` read as `True` and **nothing in this file proves them** — including
+  `ge2021Ideal`'s own `qubits` line.
+* Eighteen of the nineteen columns are `∀`-quantified in their gadget's arguments.  §24's SPEC half
+  is `∀` in all fourteen parameters and both tables, but its CIRCUIT half is **at one point**
+  (`ge2021Ideal_program_prices_at_fortytwo_peels`), because a `program` block has no
+  `elab_call_idM` to peel symbolically.  That point is ADMISSIBLE — §24e — which is the property
+  CainXu's whole-program weld lacked.
+* This file proves the RESOURCE column only.  The `assumes`/`ensures`/`outcomes` halves are
+  `SemanticProof.lean`'s business and are NOT touched here. -/
+
 /-! ## §10′ ✅ **STATUS, 2026-08-25/b — §10 BELOW IS SUPERSEDED IN ITS COUNTS**
+
+⚠⚠ AND §10′ IS ITSELF SUPERSEDED BY §10″ ABOVE (2026-08-25/c): the six columns it calls OPEN are
+§§19–24 and all six are closed.  Kept for its MEASUREMENTS, which are still accurate; do not quote
+its counts.
 
 ⚠ READ THIS BEFORE §10.  §10's "ten welded / eight remaining" is the state of the PREVIOUS pass.
 This pass added §16 (`mulFromLowConst`), §17 (`cosetPrepFromZero`, re-closed) and §18
