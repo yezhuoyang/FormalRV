@@ -126,9 +126,29 @@ theorem quarterRot_11_gen (ψ : StateVec 1) :
 `mulComm` — the same constructor that builds `Z⊗X` for `CX`.
 
 ⚠ IT DOES NOT BUY the general-`dim` statement.  These are still at `dim = 2` with the data at wire
-`0` and the ancilla at wire `1`.  Generalising means replacing `ψ ⊗ᵥ yKet` — a two-qubit tensor —
-with "the ancilla wire carries `|Y+⟩` and the rest is arbitrary", which is a statement about
-`Ket.toVec`-style padding, not about projectors.  ◻ THAT is the remaining half of step (b). -/
+`0` and the ancilla at wire `1`.
+
+## ⚠⚠ A CORRECTION TO THE PLAN, MEASURED 2026-08-25
+
+An earlier reading of this file's §4 said the remaining work was "restate `ψ ⊗ᵥ yKet` as *the
+ancilla wire carries `|Y+⟩`, the rest arbitrary*".  That is necessary but it is NOT the whole gap,
+and the reason is a fact about `Com`:
+
+★★ **`Com.meas` TAKES ONE WIRE INDEX** (`Core/QuantumGate.lean:241`).  There is NO product
+measurement in `Com` at all.  So a Pauli-product measurement has no direct `Com` form, and the
+`MeasBridge` pattern — *compiled channel = source channel, both measurements* — does not apply to
+these gadgets.  `mz` fitted that pattern only because its `.prog` side is ALSO a measurement
+(`Circ.mzInto`).
+
+⚠ AND THE `.prog` SIDE OF THE ROTATION GADGETS IS A UNITARY.  `01_primer.prog` writes
+`gadget nparH: for 0 ≤ i < n: H(base+i)`.  So the obligation for `nparH` is
+
+    a chain of MEASUREMENTS and corrections  ≡  a UNITARY channel
+
+which is `quarterRot_realises_S`'s content, not a channel-to-channel bridge.  ◻ WHAT IS THEREFORE
+OWED: convert §3's four VECTOR identities into a statement about `c_eval` (a density channel), then
+lift the wires.  `PauliProjectors` §7–§8 (`cnot_conj_padZ`, `cnot_comm_padZ`) do the wire-lifting
+half; the vector→channel half does not exist and is not implied by anything here. -/
 
 /-- ⚠⚠ **ANTI-VACUITY: the two axes are DIFFERENT operators.**  Without this, §2 could be four
 equations about one projector wearing two names, and §3 would collapse.  `Z⊗Z` and `I⊗X` disagree

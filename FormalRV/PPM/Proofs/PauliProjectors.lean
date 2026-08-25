@@ -310,6 +310,41 @@ theorem cnot_conj_padZ (dim Q A : Nat) (hQ : Q < dim) (hA : A < dim) (hQA : Q �
 
 #print axioms cnot_conj_padZ
 
+
+/-! ## §8 ★★★★ **THE LADDER'S INDUCTIVE STEP — A CX COMMUTES WITH `Z` OFF ITS TARGET**
+
+★ §7 conjugates ONE rung.  A ladder needs the accumulated axis to survive the NEXT rung, and it
+does: `CNOT(Q→A)` commutes with `Z_w` for every `w ≠ A`.  ⚠ Note `w = Q` IS allowed — `Z` on the
+CONTROL commutes with the gate, which is why the accumulated product keeps growing instead of
+interfering. -/
+
+theorem cnot_comm_padZ (dim Q A W : Nat) (hQ : Q < dim) (hA : A < dim) (hW : W < dim)
+    (hQA : Q ≠ A) (hWA : W ≠ A) :
+    ueval_cnot dim Q A * pad_u dim W σz = pad_u dim W σz * ueval_cnot dim Q A := by
+  by_cases hWQ : W = Q
+  · subst hWQ
+    -- ★ `Z` on the CONTROL: commutes with both summands — with the projectors because they are
+    --   diagonal on the same wire, with `X_A` because the wires are disjoint.
+    unfold ueval_cnot pad_ctrl
+    rw [Matrix.add_mul, Matrix.mul_add, pad_u_mul_pad_u, pad_u_mul_pad_u,
+        show proj0 * σz = σz * proj0 from by
+          ext i j; fin_cases i <;> fin_cases j <;> simp [proj0, σz, Matrix.mul_apply,
+            Fin.sum_univ_two],
+        Matrix.mul_assoc, pad_u_disjoint_comm dim A W σx σz hA hW (Ne.symm hWA),
+        ← Matrix.mul_assoc, pad_u_mul_pad_u,
+        show proj1 * σz = σz * proj1 from by
+          ext i j; fin_cases i <;> fin_cases j <;> simp [proj1, σz, Matrix.mul_apply,
+            Fin.sum_univ_two],
+        ← pad_u_mul_pad_u, ← pad_u_mul_pad_u, Matrix.mul_assoc]
+  · -- ★ a third wire: disjoint from both summands
+    unfold ueval_cnot pad_ctrl
+    rw [Matrix.add_mul, Matrix.mul_add,
+        pad_u_disjoint_comm dim Q W proj0 σz hQ hW (Ne.symm hWQ),
+        Matrix.mul_assoc, pad_u_disjoint_comm dim A W σx σz hA hW (Ne.symm hWA),
+        ← Matrix.mul_assoc, pad_u_disjoint_comm dim Q W proj1 σz hQ hW (Ne.symm hWQ),
+        Matrix.mul_assoc]
+
+#print axioms cnot_comm_padZ
 #print axioms SAInv.proj_idem
 #print axioms SAInv.proj_resolution
 #print axioms proj_padZ_eq
