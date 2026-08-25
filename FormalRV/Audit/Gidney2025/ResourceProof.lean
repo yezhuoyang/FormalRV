@@ -2372,6 +2372,528 @@ theorem gidneyModAddBack_unelaborated_call_refuses_to_price (env : VarEnv) :
 theorem backCost_moves_with_p :
     (backCost 3 5).cliff = 48 ∧ (backCost 3 7).cliff = 50 := ⟨rfl, rfl⟩
 
+/-! ## §14 ★★★★★★ `gLoop2Step` AND `gUnloop2Step` — THE NINTH AND TENTH COLUMNS
+
+★ §11 names two remaining pieces for these: §12's popcount chain (done) plus `Circ.embed`, since
+both bodies are `@ shift(dlogBase)` blocks.  `Circ.costN?`'s `.embed` arm IS transparent
+(`GateLang.lean:2019`, `.embed _ b => b.costN? n env aenv`) and `cost_embed` below says so as a
+theorem rather than leaving it assumed.
+
+⚠⚠ **AND THE SPEC HALF NEEDED AN `evalF` ARM THAT DOES NOT EXIST.**  `QParamEval` ships
+`evalF_add_nat` / `_mul_nat` / `_sub_nat` / `_fdiv_nat` / `_mod_nat` but NO general `evalF_pow_nat`
+— only `evalF_pow_two_var`, which matches `2^v` at a bare VARIABLE exponent.  Both step lines are
+`2^(n+1)` and `2^(n−cl)`, i.e. `.pow` at a COMPOUND exponent, so neither matched.  §14a supplies it
+in three lines off `evalF_pow_any`; it is rail material and belongs upstream, not here.
+
+⚠ THE ℕ-MONUS IS REAL AND IS DISCHARGED, NOT ASSUMED: `2^(n+1) − modulus·2^(n−cl)` is honest only
+because `modulus·2^(n−cl) < 2^n`, which is the block's own `requires` for `gLoop2Step` and is
+DERIVED from `modulus < 2^cl ∧ cl ≤ n` for `gUnloop2Step` (`g_d2_lt`).  Without it `evalF`'s ℂ
+subtraction and the circuit's ℕ subtraction disagree on exactly the inputs the `requires` excludes,
+and §11 records that this is not hypothetical — the FIRST measurement of these two units was taken
+at `cl = 2, modulus = 7`, outside the `requires`, and disagreed by 2 for that reason alone. -/
+
+qparmspec_def gL2StepReq from "FormalRV/Audit/Gidney2025/70_Gidney2025.prog" for "gLoop2Step"
+qparmspec_def gU2StepReq from "FormalRV/Audit/Gidney2025/70_Gidney2025.prog" for "gUnloop2Step"
+
+/-! ### §14a THE MISSING `.pow` ARM, AND THE MONUS SIDE CONDITION -/
+
+/-- ★ RAIL MATERIAL — the ℕ bridge for `.pow`, the one arm `QParamEval` §5 does not carry. -/
+theorem evalF_pow_nat (de : DefEnv) (f : Nat) (c : Ctx) (a b : SExpr) (av bv : Nat)
+    (ha : SExpr.evalF de f c a = ((av : ℕ) : ℂ)) (hb : SExpr.evalF de f c b = ((bv : ℕ) : ℂ)) :
+    SExpr.evalF de f c (.pow a b) = ((av ^ bv : ℕ) : ℂ) := by
+  rw [evalF_pow_any, ha, hb, toI_natCast, zpow_natCast]
+  push_cast; ring
+
+/-- ★ `modulus·2^(n−cl) < 2^n` from `modulus < 2^cl ∧ cl ≤ n` — `gUnloop2Step`'s `requires` does
+    not state the product bound, and this is why it does not have to. -/
+theorem g_d2_lt (md cl n : Nat) (hmd : md < 2 ^ cl) (hcl : cl ≤ n) : md * 2 ^ (n - cl) < 2 ^ n := by
+  have hp : 0 < 2 ^ (n - cl) := by positivity
+  have hstep : (md + 1) * 2 ^ (n - cl) ≤ 2 ^ cl * 2 ^ (n - cl) := Nat.mul_le_mul hmd (le_refl _)
+  have hexp : (md + 1) * 2 ^ (n - cl) = md * 2 ^ (n - cl) + 2 ^ (n - cl) := by ring
+  have h2 : (2 : Nat) ^ cl * 2 ^ (n - cl) = 2 ^ n := by
+    rw [← pow_add, show cl + (n - cl) = n from by omega]
+  omega
+
+/-! ### §14b THE TWO `cliff*` LEAVES AND THE TWO STEP LINES -/
+
+theorem gCliffAddConstNC_lookup :
+    ∃ d : Defn, gDefs.find? (fun p => p.1 == "cliffAddConstNC") = some ("cliffAddConstNC", d)
+      ∧ d.params = ["W", "d"]
+      ∧ d.body =
+          SExpr.sub
+            (SExpr.add (SExpr.mul (.lit 2) (SExpr.app "popCountBelow" [.var "W", .var "d"]))
+                       (SExpr.mul (.lit 14) (.var "W")))
+            (.lit 15) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+theorem gCliffCondAdd_lookup :
+    ∃ d : Defn, gDefs.find? (fun p => p.1 == "cliffCondAdd") = some ("cliffCondAdd", d)
+      ∧ d.params = ["W", "p"]
+      ∧ d.body =
+          SExpr.sub
+            (SExpr.add (SExpr.mul (.lit 2) (SExpr.app "popCountBelow" [.var "W", .var "p"]))
+                       (SExpr.mul (.lit 14) (.var "W")))
+            (.lit 15) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+/-- the shared shape of both leaves: `2·popCountBelow(W, x) + 14·W − 15`. -/
+private theorem gAddLeaf_app_value (nm : String) (par : String)
+    (hlk : ∃ d : Defn, gDefs.find? (fun p => p.1 == nm) = some (nm, d)
+      ∧ d.params = ["W", par]
+      ∧ d.body =
+          SExpr.sub
+            (SExpr.add (SExpr.mul (.lit 2) (SExpr.app "popCountBelow" [.var "W", .var par]))
+                       (SExpr.mul (.lit 14) (.var "W")))
+            (.lit 15))
+    (hpar : ¬ par = "W")
+    (F : Nat) (c : Ctx) (WE dE : SExpr) (Wv dv : Nat)
+    (hW : SExpr.evalF gDefs (F + 2) c WE = ((Wv : ℕ) : ℂ))
+    (hd : SExpr.evalF gDefs (F + 2) c dE = ((dv : ℕ) : ℂ))
+    (h15 : 15 ≤ 2 * popCount dv Wv + 14 * Wv) :
+    SExpr.evalF gDefs (F + 3) c (SExpr.app nm [WE, dE])
+      = (((2 * popCount dv Wv + 14 * Wv - 15 : ℕ)) : ℂ) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := hlk
+  rw [show F + 3 = (F + 2) + 1 from rfl,
+      evalF_app_any gDefs (F + 2) c nm nm [WE, dE] d hfind, hparams, hbody]
+  set c1 : Ctx := { c with vars :=
+      (["W", par].zip ([WE, dE].map (fun a => SExpr.evalF gDefs (F + 2) c a))) ++ c.vars } with hc1
+  have hW1 : c1.lookupVar "W" = ((Wv : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hW]
+  have hd1 : c1.lookupVar par = ((dv : ℕ) : ℂ) := by
+    have hne : ("W" == par) = false := by
+      rw [beq_eq_false_iff_ne]; exact fun h => hpar h.symm
+    rw [hc1]
+    simp [Ctx.lookupVar, hne, hd]
+  exact evalF_sub_nat gDefs (F + 2) c1 _ _ _ 15 h15
+    (evalF_add_nat gDefs (F + 2) c1 _ _ _ _
+      (evalF_mul_nat gDefs (F + 2) c1 _ _ 2 _ (evalF_lit_any _ _ _ _)
+        (gPopCountBelow_app_value F c1 (.var "W") (.var par) Wv dv
+          (by rw [evalF_var_any, hW1]) (by rw [evalF_var_any, hd1])))
+      (evalF_mul_nat gDefs (F + 2) c1 _ _ 14 _ (evalF_lit_any _ _ _ _)
+        (by rw [evalF_var_any, hW1])))
+    (evalF_lit_any _ _ _ _)
+
+theorem cliffAddConstNC_app_value (F : Nat) (c : Ctx) (WE dE : SExpr) (Wv dv : Nat)
+    (hW : SExpr.evalF gDefs (F + 2) c WE = ((Wv : ℕ) : ℂ))
+    (hd : SExpr.evalF gDefs (F + 2) c dE = ((dv : ℕ) : ℂ))
+    (h15 : 15 ≤ 2 * popCount dv Wv + 14 * Wv) :
+    SExpr.evalF gDefs (F + 3) c (SExpr.app "cliffAddConstNC" [WE, dE])
+      = (((2 * popCount dv Wv + 14 * Wv - 15 : ℕ)) : ℂ) :=
+  gAddLeaf_app_value "cliffAddConstNC" "d" gCliffAddConstNC_lookup (by decide) F c WE dE Wv dv
+    hW hd h15
+
+theorem cliffCondAdd_app_value (F : Nat) (c : Ctx) (WE dE : SExpr) (Wv dv : Nat)
+    (hW : SExpr.evalF gDefs (F + 2) c WE = ((Wv : ℕ) : ℂ))
+    (hd : SExpr.evalF gDefs (F + 2) c dE = ((dv : ℕ) : ℂ))
+    (h15 : 15 ≤ 2 * popCount dv Wv + 14 * Wv) :
+    SExpr.evalF gDefs (F + 3) c (SExpr.app "cliffCondAdd" [WE, dE])
+      = (((2 * popCount dv Wv + 14 * Wv - 15 : ℕ)) : ℂ) :=
+  gAddLeaf_app_value "cliffCondAdd" "p" gCliffCondAdd_lookup (by decide) F c WE dE Wv dv
+    hW hd h15
+
+theorem gCliffL2Step_lookup :
+    ∃ d : Defn, gDefs.find? (fun p => p.1 == "cliffL2Step") = some ("cliffL2Step", d)
+      ∧ d.params = ["n", "clW", "md"]
+      ∧ d.body =
+          SExpr.add
+            (SExpr.app "cliffAddConstNC"
+              [SExpr.add (.var "n") (.lit 1),
+               SExpr.sub (SExpr.pow (.lit 2) (SExpr.add (.var "n") (.lit 1)))
+                         (SExpr.mul (.var "md")
+                           (SExpr.pow (.lit 2) (SExpr.sub (.var "n") (.var "clW"))))])
+            (SExpr.app "cliffCondAdd"
+              [.var "n",
+               SExpr.mul (.var "md")
+                 (SExpr.pow (.lit 2) (SExpr.sub (.var "n") (.var "clW")))]) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+theorem gCliffU2Step_lookup :
+    ∃ d : Defn, gDefs.find? (fun p => p.1 == "cliffU2Step") = some ("cliffU2Step", d)
+      ∧ d.params = ["n", "clW", "md"]
+      ∧ d.body =
+          SExpr.add
+            (SExpr.app "cliffCondAdd"
+              [.var "n",
+               SExpr.sub (SExpr.pow (.lit 2) (.var "n"))
+                         (SExpr.mul (.var "md")
+                           (SExpr.pow (.lit 2) (SExpr.sub (.var "n") (.var "clW"))))])
+            (SExpr.app "cliffAddConstNC"
+              [SExpr.add (.var "n") (.lit 1),
+               SExpr.mul (.var "md")
+                 (SExpr.pow (.lit 2) (SExpr.sub (.var "n") (.var "clW")))]) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+/-! ### §14c THE CONTEXT — `n`, `cl` and `modulus`, the three names both lines mention -/
+
+noncomputable def gCtxL2 (dim n cl md : Nat) : Ctx :=
+  ctxOf gTopReq dim [("n", n), ("cl", cl), ("modulus", md)]
+
+theorem gCtxL2_vars (dim n cl md : Nat) :
+    (gCtxL2 dim n cl md).vars =
+      [ ("dim", ((dim : ℕ) : ℂ)), ("n", ((n : ℕ) : ℂ)), ("cl", ((cl : ℕ) : ℂ))
+      , ("modulus", ((md : ℕ) : ℂ)) ] := rfl
+
+/-- ★★★★★ **`cliffL2Step(n, cl, modulus)` AT ABSTRACT WIDTH.**  ⚠ FOUR `.app`s deep
+    (`cliffL2Step → cliffAddConstNC → popCountBelow → bit`), so `64 = 60 + 4`. -/
+theorem cliffL2Step_evalF (dim n cl md : Nat) (hn : 2 ≤ n) (hcl : cl ≤ n)
+    (hd2 : md * 2 ^ (n - cl) < 2 ^ n) :
+    toI (SExpr.evalF gDefs 64 (gCtxL2 dim n cl md)
+        (.app "cliffL2Step" [.var "n", .var "cl", .var "modulus"]))
+      = ((2 * popCount (2 ^ (n + 1) - md * 2 ^ (n - cl)) (n + 1) + 14 * (n + 1) - 15
+          + (2 * popCount (md * 2 ^ (n - cl)) n + 14 * n - 15) : ℕ) : ℤ) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := gCliffL2Step_lookup
+  rw [show (64 : Nat) = 63 + 1 from rfl,
+      evalF_app_any gDefs 63 (gCtxL2 dim n cl md) "cliffL2Step" "cliffL2Step"
+        [SExpr.var "n", SExpr.var "cl", SExpr.var "modulus"] d hfind, hparams, hbody]
+  set c1 : Ctx := { gCtxL2 dim n cl md with vars :=
+      (["n", "clW", "md"].zip ([SExpr.var "n", SExpr.var "cl", SExpr.var "modulus"].map
+        (fun a => SExpr.evalF gDefs 63 (gCtxL2 dim n cl md) a))) ++ (gCtxL2 dim n cl md).vars }
+    with hc1
+  have hn1 : c1.lookupVar "n" = ((n : ℕ) : ℂ) := by
+    rw [hc1]; simp [Ctx.lookupVar, evalF_var_any, gCtxL2_vars]
+  have hcl1 : c1.lookupVar "clW" = ((cl : ℕ) : ℂ) := by
+    rw [hc1]; simp [Ctx.lookupVar, evalF_var_any, gCtxL2_vars]
+  have hmd1 : c1.lookupVar "md" = ((md : ℕ) : ℂ) := by
+    rw [hc1]; simp [Ctx.lookupVar, evalF_var_any, gCtxL2_vars]
+  have hd2E : SExpr.evalF gDefs 62 c1
+      (SExpr.mul (.var "md") (SExpr.pow (.lit 2) (SExpr.sub (.var "n") (.var "clW"))))
+        = ((md * 2 ^ (n - cl) : ℕ) : ℂ) :=
+    evalF_mul_nat gDefs 62 c1 _ _ _ _ (by rw [evalF_var_any, hmd1])
+      (evalF_pow_nat gDefs 62 c1 _ _ 2 _ (evalF_lit_any _ _ _ _)
+        (evalF_sub_nat gDefs 62 c1 _ _ _ _ (by omega)
+          (by rw [evalF_var_any, hn1]) (by rw [evalF_var_any, hcl1])))
+  have hWE : SExpr.evalF gDefs 62 c1 (SExpr.add (.var "n") (.lit 1)) = ((n + 1 : ℕ) : ℂ) :=
+    evalF_add_nat gDefs 62 c1 _ _ _ 1 (by rw [evalF_var_any, hn1]) (evalF_lit_any _ _ _ _)
+  have hpow : SExpr.evalF gDefs 62 c1 (SExpr.pow (.lit 2) (SExpr.add (.var "n") (.lit 1)))
+      = ((2 ^ (n + 1) : ℕ) : ℂ) :=
+    evalF_pow_nat gDefs 62 c1 _ _ 2 _ (evalF_lit_any _ _ _ _) hWE
+  have hlt : md * 2 ^ (n - cl) ≤ 2 ^ (n + 1) := by
+    have : (2 : Nat) ^ n ≤ 2 ^ (n + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
+    omega
+  rw [show (63 : Nat) = 60 + 3 from rfl, evalF_add_any,
+      cliffAddConstNC_app_value 60 c1 _ _ (n + 1) (2 ^ (n + 1) - md * 2 ^ (n - cl)) hWE
+        (evalF_sub_nat gDefs 62 c1 _ _ _ _ hlt hpow hd2E) (by omega),
+      cliffCondAdd_app_value 60 c1 _ _ n (md * 2 ^ (n - cl))
+        (by rw [evalF_var_any, hn1]) hd2E (by omega)]
+  rw [show ((((2 * popCount (2 ^ (n + 1) - md * 2 ^ (n - cl)) (n + 1) + 14 * (n + 1) - 15 : ℕ)) : ℂ)
+        + (((2 * popCount (md * 2 ^ (n - cl)) n + 14 * n - 15 : ℕ)) : ℂ))
+      = (((2 * popCount (2 ^ (n + 1) - md * 2 ^ (n - cl)) (n + 1) + 14 * (n + 1) - 15
+          + (2 * popCount (md * 2 ^ (n - cl)) n + 14 * n - 15) : ℕ)) : ℂ) from by push_cast; ring]
+  exact toI_natCast _
+
+/-- ★★★★★ **`cliffU2Step(n, cl, modulus)`** — the mirror, and the two `.app`s are the OTHER way
+    round.  `cliffCondAdd` runs at width `n` on `2^n − md·2^(n−cl)`, `cliffAddConstNC` at `n+1`. -/
+theorem cliffU2Step_evalF (dim n cl md : Nat) (hn : 2 ≤ n) (hcl : cl ≤ n)
+    (hd2 : md * 2 ^ (n - cl) < 2 ^ n) :
+    toI (SExpr.evalF gDefs 64 (gCtxL2 dim n cl md)
+        (.app "cliffU2Step" [.var "n", .var "cl", .var "modulus"]))
+      = ((2 * popCount (2 ^ n - md * 2 ^ (n - cl)) n + 14 * n - 15
+          + (2 * popCount (md * 2 ^ (n - cl)) (n + 1) + 14 * (n + 1) - 15) : ℕ) : ℤ) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := gCliffU2Step_lookup
+  rw [show (64 : Nat) = 63 + 1 from rfl,
+      evalF_app_any gDefs 63 (gCtxL2 dim n cl md) "cliffU2Step" "cliffU2Step"
+        [SExpr.var "n", SExpr.var "cl", SExpr.var "modulus"] d hfind, hparams, hbody]
+  set c1 : Ctx := { gCtxL2 dim n cl md with vars :=
+      (["n", "clW", "md"].zip ([SExpr.var "n", SExpr.var "cl", SExpr.var "modulus"].map
+        (fun a => SExpr.evalF gDefs 63 (gCtxL2 dim n cl md) a))) ++ (gCtxL2 dim n cl md).vars }
+    with hc1
+  have hn1 : c1.lookupVar "n" = ((n : ℕ) : ℂ) := by
+    rw [hc1]; simp [Ctx.lookupVar, evalF_var_any, gCtxL2_vars]
+  have hcl1 : c1.lookupVar "clW" = ((cl : ℕ) : ℂ) := by
+    rw [hc1]; simp [Ctx.lookupVar, evalF_var_any, gCtxL2_vars]
+  have hmd1 : c1.lookupVar "md" = ((md : ℕ) : ℂ) := by
+    rw [hc1]; simp [Ctx.lookupVar, evalF_var_any, gCtxL2_vars]
+  have hd2E : SExpr.evalF gDefs 62 c1
+      (SExpr.mul (.var "md") (SExpr.pow (.lit 2) (SExpr.sub (.var "n") (.var "clW"))))
+        = ((md * 2 ^ (n - cl) : ℕ) : ℂ) :=
+    evalF_mul_nat gDefs 62 c1 _ _ _ _ (by rw [evalF_var_any, hmd1])
+      (evalF_pow_nat gDefs 62 c1 _ _ 2 _ (evalF_lit_any _ _ _ _)
+        (evalF_sub_nat gDefs 62 c1 _ _ _ _ (by omega)
+          (by rw [evalF_var_any, hn1]) (by rw [evalF_var_any, hcl1])))
+  have hWE : SExpr.evalF gDefs 62 c1 (SExpr.add (.var "n") (.lit 1)) = ((n + 1 : ℕ) : ℂ) :=
+    evalF_add_nat gDefs 62 c1 _ _ _ 1 (by rw [evalF_var_any, hn1]) (evalF_lit_any _ _ _ _)
+  have hpow : SExpr.evalF gDefs 62 c1 (SExpr.pow (.lit 2) (.var "n")) = ((2 ^ n : ℕ) : ℂ) :=
+    evalF_pow_nat gDefs 62 c1 _ _ 2 _ (evalF_lit_any _ _ _ _) (by rw [evalF_var_any, hn1])
+  rw [show (63 : Nat) = 60 + 3 from rfl, evalF_add_any,
+      cliffCondAdd_app_value 60 c1 _ _ n (2 ^ n - md * 2 ^ (n - cl))
+        (by rw [evalF_var_any, hn1])
+        (evalF_sub_nat gDefs 62 c1 _ _ _ _ (by omega) hpow hd2E) (by omega),
+      cliffAddConstNC_app_value 60 c1 _ _ (n + 1) (md * 2 ^ (n - cl)) hWE hd2E (by omega)]
+  rw [show ((((2 * popCount (2 ^ n - md * 2 ^ (n - cl)) n + 14 * n - 15 : ℕ)) : ℂ)
+        + (((2 * popCount (md * 2 ^ (n - cl)) (n + 1) + 14 * (n + 1) - 15 : ℕ)) : ℂ))
+      = (((2 * popCount (2 ^ n - md * 2 ^ (n - cl)) n + 14 * n - 15
+          + (2 * popCount (md * 2 ^ (n - cl)) (n + 1) + 14 * (n + 1) - 15) : ℕ)) : ℂ) from by
+        push_cast; ring]
+  exact toI_natCast _
+
+/-! ### §14d THE CIRCUIT HALF — THE `@ shift` BLOCK IS TRANSPARENT TO THE COST WALK -/
+
+/-- ★ `Circ.costN?`'s `.embed` arm, as a theorem on the ELABORATE.  §11 warns "do not assume it";
+    this is the line that makes it not an assumption. -/
+theorem cost_embed {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (o : GExpr) (b : Circ)
+    (c : Cost) (h : (elabAt gGadgets aenv f eenv b).costN? 0 lenv aenv = some c) :
+    (elabAt gGadgets aenv (f + 1) eenv (Circ.embed o b)).costN? 0 lenv aenv = some c := by
+  rw [FormalRV.QParam.elab_embed]; exact h
+
+/-- ⚠ ANTI-VACUITY: an `@ shift` really does keep the tally, and the SHIFT really is applied —
+    the two differ in the elaborate (`.embed (.lit 7) _` vs `.embed (.lit 0) _`) and agree in cost. -/
+theorem embed_is_cost_transparent :
+    Circ.cost? [] [] (elabAt gGadgets [] 9 []
+        (Circ.embed (.lit 7) (Circ.call "prepMaskedP" [.lit 4, .lit 5, .lit 40] MapExpr.idM)))
+      = some { cliff := 2 }
+  ∧ elabAt gGadgets [] 9 []
+        (Circ.embed (.lit 7) (Circ.call "prepMaskedP" [.lit 4, .lit 5, .lit 40] MapExpr.idM))
+      ≠ elabAt gGadgets [] 9 []
+        (Circ.embed (.lit 0) (Circ.call "prepMaskedP" [.lit 4, .lit 5, .lit 40] MapExpr.idM)) :=
+  ⟨rfl, by decide⟩
+
+/-- `14n − 7` T, `2n − 1` Toffoli and measurements, and `2·pc₁ + 2·pc₂ + 28n − 16` Cliffords —
+    written at `n = j + 2` so that every field is additive and no ℕ-monus is hidden in the Cost. -/
+def loop2StepCost (j pc1 pc2 : Nat) : Cost :=
+  { t := 14 * j + 21, toff := 2 * j + 3, cliff := 2 * pc1 + 2 * pc2 + 28 * j + 40,
+    meas := 2 * j + 3 }
+
+theorem gLoop2Step_defines :
+    ∃ d : GadgetDef, GadgetEnv.find gGadgets "gLoop2Step" = some d
+      ∧ d.params = ["n", "cl", "modulus", "dlogBase", "cb"]
+      ∧ d.body =
+          Circ.seq
+            (Circ.embed (.var "dlogBase")
+              (Circ.call "addConstNoCarry"
+                [GExpr.add (.var "n") (.lit 1),
+                 GExpr.sub (GExpr.pow (.lit 2) (GExpr.add (.var "n") (.lit 1)))
+                   (GExpr.mul (.var "modulus")
+                     (GExpr.pow (.lit 2) (GExpr.sub (.var "n") (.var "cl")))),
+                 .var "cb"] MapExpr.idM))
+            (Circ.embed (.var "dlogBase")
+              (Circ.call "conditionalAddPNC"
+                [.var "n", GExpr.add (GExpr.mul (.lit 3) (.var "n")) (.lit 1),
+                 GExpr.mul (.var "modulus")
+                   (GExpr.pow (.lit 2) (GExpr.sub (.var "n") (.var "cl"))),
+                 GExpr.add (.var "cb") (.var "n")] MapExpr.idM)) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+theorem gUnloop2Step_defines :
+    ∃ d : GadgetDef, GadgetEnv.find gGadgets "gUnloop2Step" = some d
+      ∧ d.params = ["n", "cl", "modulus", "dlogBase", "cb"]
+      ∧ d.body =
+          Circ.seq
+            (Circ.embed (.var "dlogBase")
+              (Circ.call "conditionalAddPNC"
+                [.var "n", GExpr.add (GExpr.mul (.lit 3) (.var "n")) (.lit 1),
+                 GExpr.sub (GExpr.pow (.lit 2) (.var "n"))
+                   (GExpr.mul (.var "modulus")
+                     (GExpr.pow (.lit 2) (GExpr.sub (.var "n") (.var "cl")))),
+                 .var "cb"] MapExpr.idM))
+            (Circ.embed (.var "dlogBase")
+              (Circ.call "addConstNoCarry"
+                [GExpr.add (.var "n") (.lit 1),
+                 GExpr.mul (.var "modulus")
+                   (GExpr.pow (.lit 2) (GExpr.sub (.var "n") (.var "cl"))),
+                 GExpr.add (.var "cb") (GExpr.sub (.var "n") (.lit 1))] MapExpr.idM)) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+set_option maxHeartbeats 1000000 in
+theorem gLoop2Step_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    (nE clE mdE dbE cbE : GExpr) (m : MapExpr) (hm : m.isId = true) (j clv mdv : Nat)
+    (hnE : nE.eval eenv aenv = j + 2) (hclE : clE.eval eenv aenv = clv)
+    (hmdE : mdE.eval eenv aenv = mdv) :
+    (elabAt gGadgets aenv (f + 23) eenv
+        (Circ.call "gLoop2Step" [nE, clE, mdE, dbE, cbE] m)).costN? 0 lenv aenv
+      = some (loop2StepCost j
+          (popCount (2 ^ (j + 3) - mdv * 2 ^ (j + 2 - clv)) (j + 3))
+          (popCount (mdv * 2 ^ (j + 2 - clv)) (j + 2))) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := gLoop2Step_defines
+  rw [show f + 23 = f + 22 + 1 from rfl,
+      FormalRV.QParam.elab_call_idM gGadgets aenv (f + 22) eenv hfind [nE, clE, mdE, dbE, cbE] hm,
+      hparams, hbody, show f + 22 = f + 21 + 1 from rfl]
+  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq
+    (cost_embed eenv lenv (f + 20) _ _ _
+      (gAddConstNoCarry_elab_cost eenv lenv f _ _ _ _ rfl (j + 1)
+        (2 ^ (j + 3) - mdv * 2 ^ (j + 2 - clv)) ?_ ?_))
+    (cost_embed eenv lenv (f + 20) _ _ _
+      (gConditionalAddPNC_elab_cost eenv lenv f _ _ _ _ _ rfl j
+        (mdv * 2 ^ (j + 2 - clv)) ?_ ?_))) ?_
+  · show nE.eval eenv aenv + 1 = j + 1 + 2
+    rw [hnE]
+  · show 2 ^ (nE.eval eenv aenv + 1) - mdE.eval eenv aenv * 2 ^ (nE.eval eenv aenv
+        - clE.eval eenv aenv) = 2 ^ (j + 3) - mdv * 2 ^ (j + 2 - clv)
+    rw [hnE, hclE, hmdE]
+  · show nE.eval eenv aenv = j + 2
+    exact hnE
+  · show mdE.eval eenv aenv * 2 ^ (nE.eval eenv aenv - clE.eval eenv aenv)
+      = mdv * 2 ^ (j + 2 - clv)
+    rw [hnE, hclE, hmdE]
+  · simp only [Option.some_inj, FormalRV.QParamSpec.Grover.cost_add_eq, loop2StepCost, condAddCost,
+      Cost.mk.injEq, show j + 1 + 2 = j + 3 from rfl]
+    and_intros <;> first | omega | trivial
+
+set_option maxHeartbeats 1000000 in
+theorem gUnloop2Step_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    (nE clE mdE dbE cbE : GExpr) (m : MapExpr) (hm : m.isId = true) (j clv mdv : Nat)
+    (hnE : nE.eval eenv aenv = j + 2) (hclE : clE.eval eenv aenv = clv)
+    (hmdE : mdE.eval eenv aenv = mdv) :
+    (elabAt gGadgets aenv (f + 23) eenv
+        (Circ.call "gUnloop2Step" [nE, clE, mdE, dbE, cbE] m)).costN? 0 lenv aenv
+      = some (loop2StepCost j
+          (popCount (2 ^ (j + 2) - mdv * 2 ^ (j + 2 - clv)) (j + 2))
+          (popCount (mdv * 2 ^ (j + 2 - clv)) (j + 3))) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := gUnloop2Step_defines
+  rw [show f + 23 = f + 22 + 1 from rfl,
+      FormalRV.QParam.elab_call_idM gGadgets aenv (f + 22) eenv hfind [nE, clE, mdE, dbE, cbE] hm,
+      hparams, hbody, show f + 22 = f + 21 + 1 from rfl]
+  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq
+    (cost_embed eenv lenv (f + 20) _ _ _
+      (gConditionalAddPNC_elab_cost eenv lenv f _ _ _ _ _ rfl j
+        (2 ^ (j + 2) - mdv * 2 ^ (j + 2 - clv)) ?_ ?_))
+    (cost_embed eenv lenv (f + 20) _ _ _
+      (gAddConstNoCarry_elab_cost eenv lenv f _ _ _ _ rfl (j + 1)
+        (mdv * 2 ^ (j + 2 - clv)) ?_ ?_))) ?_
+  · show nE.eval eenv aenv = j + 2
+    exact hnE
+  · show 2 ^ (nE.eval eenv aenv) - mdE.eval eenv aenv * 2 ^ (nE.eval eenv aenv
+        - clE.eval eenv aenv) = 2 ^ (j + 2) - mdv * 2 ^ (j + 2 - clv)
+    rw [hnE, hclE, hmdE]
+  · show nE.eval eenv aenv + 1 = j + 1 + 2
+    rw [hnE]
+  · show mdE.eval eenv aenv * 2 ^ (nE.eval eenv aenv - clE.eval eenv aenv)
+      = mdv * 2 ^ (j + 2 - clv)
+    rw [hnE, hclE, hmdE]
+  · simp only [Option.some_inj, FormalRV.QParamSpec.Grover.cost_add_eq, loop2StepCost, condAddCost,
+      Cost.mk.injEq, show j + 1 + 2 = j + 3 from rfl]
+    and_intros <;> first | omega | trivial
+
+/-! ### §14e ★★★★★★ **THE NINTH AND TENTH COLUMNS, WELDED** -/
+
+theorem gLoop2Step_resource_is_the_parse :
+    gL2StepReq.resource =
+      [ (ResKey.toffoli, .sub (.mul (.lit 2) (.var "n")) (.lit 1))
+      , (ResKey.t, .sub (.mul (.lit 14) (.var "n")) (.lit 7))
+      , (ResKey.rot, .lit 0)
+      , (ResKey.meas, .sub (.mul (.lit 2) (.var "n")) (.lit 1))
+      , (ResKey.clifford,
+          .app "cliffL2Step" [.var "n", .var "cl", .var "modulus"]) ] := rfl
+
+theorem gUnloop2Step_resource_is_the_parse :
+    gU2StepReq.resource =
+      [ (ResKey.toffoli, .sub (.mul (.lit 2) (.var "n")) (.lit 1))
+      , (ResKey.t, .sub (.mul (.lit 14) (.var "n")) (.lit 7))
+      , (ResKey.rot, .lit 0)
+      , (ResKey.meas, .sub (.mul (.lit 2) (.var "n")) (.lit 1))
+      , (ResKey.clifford,
+          .app "cliffU2Step" [.var "n", .var "cl", .var "modulus"]) ] := rfl
+
+theorem gLoop2Step_R_count_parsed (dim j clv mdv : Nat) (hcl : clv ≤ j + 2)
+    (hd2 : mdv * 2 ^ (j + 2 - clv) < 2 ^ (j + 2)) :
+    specCostOK gL2StepReq gDefs 64 (gCtxL2 dim (j + 2) clv mdv)
+      (loop2StepCost j (popCount (2 ^ (j + 3) - mdv * 2 ^ (j + 2 - clv)) (j + 3))
+        (popCount (mdv * 2 ^ (j + 2 - clv)) (j + 2))) := by
+  have hlook : (gCtxL2 dim (j + 2) clv mdv).lookupVar "n" = (((j + 2 : ℕ)) : ℂ) := by
+    simp [Ctx.lookupVar, gCtxL2_vars]
+  intro key val hmem
+  rw [gLoop2Step_resource_is_the_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
+  · refine toI_of_natCast_eq (m := 2 * j + 3) ?_
+    simp only [evalF_sub', evalF_mul', evalF_lit', evalF_var', hlook]; push_cast; ring
+  · refine toI_of_natCast_eq (m := 14 * j + 21) ?_
+    simp only [evalF_sub', evalF_mul', evalF_lit', evalF_var', hlook]; push_cast; ring
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · refine toI_of_natCast_eq (m := 2 * j + 3) ?_
+    simp only [evalF_sub', evalF_mul', evalF_lit', evalF_var', hlook]; push_cast; ring
+  · rw [cliffL2Step_evalF dim (j + 2) clv mdv (by omega) hcl hd2]
+    simp only [loop2StepCost, show j + 2 + 1 = j + 3 from rfl]
+    omega
+
+theorem gUnloop2Step_R_count_parsed (dim j clv mdv : Nat) (hcl : clv ≤ j + 2)
+    (hd2 : mdv * 2 ^ (j + 2 - clv) < 2 ^ (j + 2)) :
+    specCostOK gU2StepReq gDefs 64 (gCtxL2 dim (j + 2) clv mdv)
+      (loop2StepCost j (popCount (2 ^ (j + 2) - mdv * 2 ^ (j + 2 - clv)) (j + 2))
+        (popCount (mdv * 2 ^ (j + 2 - clv)) (j + 3))) := by
+  have hlook : (gCtxL2 dim (j + 2) clv mdv).lookupVar "n" = (((j + 2 : ℕ)) : ℂ) := by
+    simp [Ctx.lookupVar, gCtxL2_vars]
+  intro key val hmem
+  rw [gUnloop2Step_resource_is_the_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
+  · refine toI_of_natCast_eq (m := 2 * j + 3) ?_
+    simp only [evalF_sub', evalF_mul', evalF_lit', evalF_var', hlook]; push_cast; ring
+  · refine toI_of_natCast_eq (m := 14 * j + 21) ?_
+    simp only [evalF_sub', evalF_mul', evalF_lit', evalF_var', hlook]; push_cast; ring
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · refine toI_of_natCast_eq (m := 2 * j + 3) ?_
+    simp only [evalF_sub', evalF_mul', evalF_lit', evalF_var', hlook]; push_cast; ring
+  · rw [cliffU2Step_evalF dim (j + 2) clv mdv (by omega) hcl hd2]
+    simp only [loop2StepCost, show j + 2 + 1 = j + 3 from rfl]
+    omega
+
+/-- ★★★★★★ **`gLoop2Step`'s COLUMN HOLDS** — five keys, all five constrained. -/
+theorem gLoop2Step_R_count_parsed_holds (dim clv mdv : Nat) (env : VarEnv) (off j : Nat)
+    (nE clE mdE dbE cbE : GExpr) (m : MapExpr) (hm : m.isId = true)
+    (hnE : nE.eval env [] = j + 2) (hclE : clE.eval env [] = clv) (hmdE : mdE.eval env [] = mdv)
+    (hcl : clv ≤ j + 2) (hd2 : mdv * 2 ^ (j + 2 - clv) < 2 ^ (j + 2)) :
+    SpecCost env []
+      (elabAt gGadgets [] (off + 23) env (Circ.call "gLoop2Step" [nE, clE, mdE, dbE, cbE] m))
+      gL2StepReq gDefs 64 (gCtxL2 dim (j + 2) clv mdv) :=
+  Meaning.SpecCost.intro
+    (gLoop2Step_elab_cost env env off nE clE mdE dbE cbE m hm j clv mdv hnE hclE hmdE)
+    (gLoop2Step_R_count_parsed dim j clv mdv hcl hd2)
+
+/-- ★★★★★★ **`gUnloop2Step`'s COLUMN HOLDS.** -/
+theorem gUnloop2Step_R_count_parsed_holds (dim clv mdv : Nat) (env : VarEnv) (off j : Nat)
+    (nE clE mdE dbE cbE : GExpr) (m : MapExpr) (hm : m.isId = true)
+    (hnE : nE.eval env [] = j + 2) (hclE : clE.eval env [] = clv) (hmdE : mdE.eval env [] = mdv)
+    (hcl : clv ≤ j + 2) (hd2 : mdv * 2 ^ (j + 2 - clv) < 2 ^ (j + 2)) :
+    SpecCost env []
+      (elabAt gGadgets [] (off + 23) env (Circ.call "gUnloop2Step" [nE, clE, mdE, dbE, cbE] m))
+      gU2StepReq gDefs 64 (gCtxL2 dim (j + 2) clv mdv) :=
+  Meaning.SpecCost.intro
+    (gUnloop2Step_elab_cost env env off nE clE mdE dbE cbE m hm j clv mdv hnE hclE hmdE)
+    (gUnloop2Step_R_count_parsed dim j clv mdv hcl hd2)
+
+/-- ⚠ ANTI-VACUITY, **INSIDE THE BLOCK'S OWN `requires`** — §11 records that the first measurement
+    of these two units was taken OUTSIDE it (`cl = 2, modulus = 7`, so `modulus < 2^cl` fails) and
+    disagreed by 2 for that reason alone.  `n = 4, cl = 3, modulus = 5`: `5 < 2^3`, `3 ≤ 4`, and
+    `5·2^1 = 10 < 16`.  `g_d2_lt` is what discharges the side condition, so this is also the
+    witness that `g_d2_lt` is not vacuous. -/
+theorem gLoop2Step_column_is_satisfiable :
+    SpecCost [("n", 4)] []
+      (elabAt gGadgets [] (0 + 23) [("n", 4)]
+        (Circ.call "gLoop2Step" [.var "n", .lit 3, .lit 5, .lit 0, .lit 0] MapExpr.idM))
+      gL2StepReq gDefs 64 (gCtxL2 128 4 3 5) :=
+  gLoop2Step_R_count_parsed_holds 128 3 5 [("n", 4)] 0 2
+    (.var "n") (.lit 3) (.lit 5) (.lit 0) (.lit 0) MapExpr.idM rfl rfl rfl rfl (by norm_num)
+    (g_d2_lt 5 3 4 (by norm_num) (by norm_num))
+
+theorem gUnloop2Step_column_is_satisfiable :
+    SpecCost [("n", 4)] []
+      (elabAt gGadgets [] (0 + 23) [("n", 4)]
+        (Circ.call "gUnloop2Step" [.var "n", .lit 3, .lit 5, .lit 0, .lit 0] MapExpr.idM))
+      gU2StepReq gDefs 64 (gCtxL2 128 4 3 5) :=
+  gUnloop2Step_R_count_parsed_holds 128 3 5 [("n", 4)] 0 2
+    (.var "n") (.lit 3) (.lit 5) (.lit 0) (.lit 0) MapExpr.idM rfl rfl rfl rfl (by norm_num)
+    (g_d2_lt 5 3 4 (by norm_num) (by norm_num))
+
+/-- ⚠⚠ THE NEGATIVE CONTROL — **THE TWO STEPS ARE NOT THE SAME NUMBER.**  At `n = 4, cl = 3,
+    md = 5` the forward step costs `106` Cliffords and the reverse `104`; they share `t`, `toff`
+    and `meas` exactly, so a `clifford` key that read the wrong `cliff*Step` would be caught HERE
+    and nowhere else. -/
+theorem gLoop2Step_and_gUnloop2Step_differ :
+    Circ.cost? [] [] (elabAt gGadgets [] 40 []
+        (Circ.call "gLoop2Step" [.lit 4, .lit 3, .lit 5, .lit 0, .lit 0] MapExpr.idM))
+      = some { t := 49, toff := 7, cliff := 106, meas := 7 }
+  ∧ Circ.cost? [] [] (elabAt gGadgets [] 40 []
+        (Circ.call "gUnloop2Step" [.lit 4, .lit 3, .lit 5, .lit 0, .lit 0] MapExpr.idM))
+      = some { t := 49, toff := 7, cliff := 104, meas := 7 } :=
+  ⟨rfl, rfl⟩
+
+#print axioms gLoop2Step_R_count_parsed_holds
+#print axioms gUnloop2Step_R_count_parsed_holds
+#print axioms gLoop2Step_column_is_satisfiable
+#print axioms gUnloop2Step_column_is_satisfiable
+#print axioms cliffL2Step_evalF
+#print axioms cliffU2Step_evalF
+#print axioms gLoop2Step_and_gUnloop2Step_differ
+#print axioms embed_is_cost_transparent
 #print axioms gidneyModAddBack_R_count_parsed_holds
 #print axioms gidneyModAddBack_column_is_satisfiable
 #print axioms gidneyModAddBack_elab_cost
