@@ -127,7 +127,15 @@ def ancUsed (A : Appetite) : QECProg → IdxExpr
   | .stmt (.alloc r) => widthOf r
   | .stmt _ => .lit 0
   | .seq a b => addN (ancUsed A a) (ancUsed A b)
-  | .forRange _ lo hi b => mulN (subN hi lo) (ancUsed A b)
+  -- ⚠⚠ A `#`-PREFIXED BINDER IS NOT A LOOP.  `iteProg` encodes `if g:` as `forRange "#g<ln>" 0 g`
+  --   and `callProg` encodes an argument snapshot the same way; both run AT MOST ONCE.  Multiplying
+  --   by the GUARD put the guard expression into the total — and `10_DJ`'s guard is `a/2^i%2`, so
+  --   the file's `anc:` header came out mentioning `i`, a loop variable that is UNBOUND at top
+  --   level and therefore reads as **0**.  A header that silently evaluates to zero is exactly the
+  --   plausible-number defect.  One trip is also the honest UPPER bound for addressing: a branch
+  --   that is not taken leaves a gap, never an overlap.
+  | .forRange v lo hi b =>
+      if v.startsWith "#" then ancUsed A b else mulN (subN hi lo) (ancUsed A b)
   | .call nm args =>
       match A.find? (fun g => g.1 == nm) with
       | none => .lit 0
@@ -155,7 +163,10 @@ def rebase (A : Appetite) (base : IdxExpr) : QECProg → QECProg
   | .stmt s => .stmt s
   | .seq a b => .seq (rebase A base a) (rebase A (addN base (ancUsed A a)) b)
   | .forRange v lo hi b =>
-      .forRange v lo hi (rebase A (addN base (mulN (subN (.var v) lo) (ancUsed A b))) b)
+      -- ★ Same rule as `ancUsed`: a `#` binder runs once, so its body starts where the enclosing
+      --   scope did rather than advancing by a trip index that does not exist.
+      if v.startsWith "#" then .forRange v lo hi (rebase A base b)
+      else .forRange v lo hi (rebase A (addN base (mulN (subN (.var v) lo) (ancUsed A b))) b)
   | .call nm args => .call nm (args ++ [base])
 
 /-- **THE GADGET TABLE, REBASED IN DECLARATION ORDER.**

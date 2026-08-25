@@ -4,7 +4,7 @@ witness n=3
 codes:
   Surface [[9,1,3]]
 
-gadget gidFinalCxCascade(n, abase):
+gadget gidFinalCxCascade(n, abase, Surface[1] Q):
   for 0 <= i < n:
     alloc anc[abase + i*21,abase + i*21 + 1)
     alloc anc[abase + i*21 + 1,abase + i*21 + 1 + 8):
@@ -34,7 +34,7 @@ gadget gidFinalCxCascade(n, abase):
     extract rounds=3
     decode rounds=3
 
-gadget gidFirst(abase):
+gadget gidFirst(abase, Surface[1] Q):
   alloc anc[abase,abase + 1)
   alloc anc[abase + 1,abase + 1 + 5):
     request route[1,0,2)
@@ -297,7 +297,7 @@ gadget gidFirst(abase):
   extract rounds=3
   decode rounds=3
 
-gadget gidFirstRev(abase):
+gadget gidFirstRev(abase, Surface[1] Q):
   alloc anc[abase,abase + 1)
   alloc anc[abase + 1,abase + 1 + 8):
     request route[1,0,3)
@@ -560,7 +560,7 @@ gadget gidFirstRev(abase):
   extract rounds=3
   decode rounds=3
 
-gadget gidInterior(i, abase):
+gadget gidInterior(i, abase, Surface[1] Q):
   alloc anc[abase,abase + 1)
   alloc anc[abase + 1,abase + 1 + 5):
     request route[1,0,2)
@@ -850,7 +850,7 @@ gadget gidInterior(i, abase):
   extract rounds=3
   decode rounds=3
 
-gadget gidInteriorRev(i, abase):
+gadget gidInteriorRev(i, abase, Surface[1] Q):
   alloc anc[abase,abase + 1)
   alloc anc[abase + 1,abase + 1 + 8):
     request route[1,0,3)
@@ -1140,7 +1140,7 @@ gadget gidInteriorRev(i, abase):
   extract rounds=3
   decode rounds=3
 
-gadget gidLast(i, abase):
+gadget gidLast(i, abase, Surface[1] Q):
   alloc anc[abase,abase + 1)
   alloc anc[abase + 1,abase + 1 + 5):
     request route[1,0,2)
@@ -1349,8 +1349,8 @@ gadget gidLast(i, abase):
   extract rounds=3
   decode rounds=3
   if 0 < i:
-    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + #g0*21,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + #g0*21 + 1)
-    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + #g0*21 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + #g0*21 + 1 + 8):
+    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1)
+    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8):
       request route[1,0,3)
       merge Z[Q[3*i - 1][0]] X[Q[3*i + 2][0]] Z[Q[ancPatch0][0]]:
         extract rounds=3
@@ -1358,8 +1358,8 @@ gadget gidLast(i, abase):
       release
     extract rounds=3
     decode rounds=3
-    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + #g0*21 + 1 + 8,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + #g0*21 + 1 + 8 + 1)
-    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + #g0*21 + 1 + 8 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + #g0*21 + 1 + 8 + 1 + 5):
+    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8 + 1)
+    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5):
       request route[1,0,2)
       merge Z[Q[3*i - 1][0]] Z[Q[ancPatch0][0]]:
         extract rounds=3
@@ -1367,8 +1367,8 @@ gadget gidLast(i, abase):
       release
     extract rounds=3
     decode rounds=3
-    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + #g0*21 + 1 + 8 + 1 + 5,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + #g0*21 + 1 + 8 + 1 + 5 + 1)
-    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + #g0*21 + 1 + 8 + 1 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + #g0*21 + 1 + 8 + 1 + 5 + 1 + 5):
+    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1)
+    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5):
       request route[1,0,2)
       merge X[Q[3*i + 2][0]] Z[Q[ancPatch0][0]]:
         extract rounds=3
@@ -1377,10 +1377,10 @@ gadget gidLast(i, abase):
     extract rounds=3
     decode rounds=3
 
-gadget gidLastRev(i, abase):
+gadget gidLastRev(i, abase, Surface[1] Q):
   if 0 < i:
-    alloc anc[abase + #g0*21,abase + #g0*21 + 1)
-    alloc anc[abase + #g0*21 + 1,abase + #g0*21 + 1 + 8):
+    alloc anc[abase,abase + 1)
+    alloc anc[abase + 1,abase + 1 + 8):
       request route[1,0,3)
       merge Z[Q[3*i - 1][0]] X[Q[3*i + 2][0]] Z[Q[ancPatch0][0]]:
         extract rounds=3
@@ -1388,8 +1388,8 @@ gadget gidLastRev(i, abase):
       release
     extract rounds=3
     decode rounds=3
-    alloc anc[abase + #g0*21 + 1 + 8,abase + #g0*21 + 1 + 8 + 1)
-    alloc anc[abase + #g0*21 + 1 + 8 + 1,abase + #g0*21 + 1 + 8 + 1 + 5):
+    alloc anc[abase + 1 + 8,abase + 1 + 8 + 1)
+    alloc anc[abase + 1 + 8 + 1,abase + 1 + 8 + 1 + 5):
       request route[1,0,2)
       merge Z[Q[3*i - 1][0]] Z[Q[ancPatch0][0]]:
         extract rounds=3
@@ -1397,8 +1397,8 @@ gadget gidLastRev(i, abase):
       release
     extract rounds=3
     decode rounds=3
-    alloc anc[abase + #g0*21 + 1 + 8 + 1 + 5,abase + #g0*21 + 1 + 8 + 1 + 5 + 1)
-    alloc anc[abase + #g0*21 + 1 + 8 + 1 + 5 + 1,abase + #g0*21 + 1 + 8 + 1 + 5 + 1 + 5):
+    alloc anc[abase + 1 + 8 + 1 + 5,abase + 1 + 8 + 1 + 5 + 1)
+    alloc anc[abase + 1 + 8 + 1 + 5 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5):
       request route[1,0,2)
       merge X[Q[3*i + 2][0]] Z[Q[ancPatch0][0]]:
         extract rounds=3
@@ -1406,8 +1406,8 @@ gadget gidLastRev(i, abase):
       release
     extract rounds=3
     decode rounds=3
-  alloc anc[abase + (1 - (1 - (i - 0)))*21,abase + (1 - (1 - (i - 0)))*21 + 1)
-  alloc anc[abase + (1 - (1 - (i - 0)))*21 + 1,abase + (1 - (1 - (i - 0)))*21 + 1 + 5):
+  alloc anc[abase + 21,abase + 21 + 1)
+  alloc anc[abase + 21 + 1,abase + 21 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -1415,8 +1415,8 @@ gadget gidLastRev(i, abase):
     release
   extract rounds=3
   decode rounds=3
-  alloc anc[abase + (1 - (1 - (i - 0)))*21 + 1 + 5,abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1)
-  alloc anc[abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1,abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5):
+  alloc anc[abase + 21 + 1 + 5,abase + 21 + 1 + 5 + 1)
+  alloc anc[abase + 21 + 1 + 5 + 1,abase + 21 + 1 + 5 + 1 + 5):
     request route[1,0,2)
     merge X[Q[3*i + 2][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -1424,8 +1424,8 @@ gadget gidLastRev(i, abase):
     release
   extract rounds=3
   decode rounds=3
-  alloc anc[abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5,abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1)
-  alloc anc[abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1,abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5):
+  alloc anc[abase + 21 + 1 + 5 + 1 + 5,abase + 21 + 1 + 5 + 1 + 5 + 1)
+  alloc anc[abase + 21 + 1 + 5 + 1 + 5 + 1,abase + 21 + 1 + 5 + 1 + 5 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -1434,7 +1434,7 @@ gadget gidLastRev(i, abase):
   extract rounds=3
   decode rounds=3
   magic |T> x1
-  alloc anc[abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5,abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5):
+  alloc anc[abase + 21 + 1 + 5 + 1 + 5 + 1 + 5,abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5):
     request route[1,0,2)
     merge Z[Q[3*i][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -1442,8 +1442,8 @@ gadget gidLastRev(i, abase):
     release
   extract rounds=3
   decode rounds=3
-  alloc anc[abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5,abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 1)
-  alloc anc[abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 1,abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 1 + 5):
+  alloc anc[abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5,abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 1)
+  alloc anc[abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 1,abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[3*i][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -1452,7 +1452,7 @@ gadget gidLastRev(i, abase):
   extract rounds=3
   decode rounds=3
   magic |T> x1
-  alloc anc[abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6,abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5):
+  alloc anc[abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6,abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5):
     request route[1,0,2)
     merge Z[Q[3*i + 1][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -1460,8 +1460,8 @@ gadget gidLastRev(i, abase):
     release
   extract rounds=3
   decode rounds=3
-  alloc anc[abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5,abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 1)
-  alloc anc[abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 1,abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 1 + 5):
+  alloc anc[abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5,abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 1)
+  alloc anc[abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 1,abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[3*i + 1][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -1470,7 +1470,7 @@ gadget gidLastRev(i, abase):
   extract rounds=3
   decode rounds=3
   magic |T> x1
-  alloc anc[abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6,abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5):
+  alloc anc[abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6,abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5):
     request route[1,0,2)
     merge Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -1478,8 +1478,8 @@ gadget gidLastRev(i, abase):
     release
   extract rounds=3
   decode rounds=3
-  alloc anc[abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5,abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 1)
-  alloc anc[abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 1,abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 1 + 5):
+  alloc anc[abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5,abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 1)
+  alloc anc[abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 1,abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -1488,7 +1488,7 @@ gadget gidLastRev(i, abase):
   extract rounds=3
   decode rounds=3
   magic |T> x1
-  alloc anc[abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6,abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8):
+  alloc anc[abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6,abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8):
     request route[1,0,3)
     merge Z[Q[3*i][0]] Z[Q[3*i + 1][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -1496,8 +1496,8 @@ gadget gidLastRev(i, abase):
     release
   extract rounds=3
   decode rounds=3
-  alloc anc[abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8,abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 1)
-  alloc anc[abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 1,abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 1 + 8):
+  alloc anc[abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8,abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 1)
+  alloc anc[abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 1,abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 1 + 8):
     request route[1,0,3)
     merge Z[Q[3*i][0]] Z[Q[3*i + 1][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -1505,8 +1505,8 @@ gadget gidLastRev(i, abase):
     release
   extract rounds=3
   decode rounds=3
-  alloc anc[abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9,abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1)
-  alloc anc[abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1,abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8):
+  alloc anc[abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9,abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1)
+  alloc anc[abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1,abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8):
     request route[1,0,3)
     merge Z[Q[3*i][0]] Z[Q[3*i + 1][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -1515,7 +1515,7 @@ gadget gidLastRev(i, abase):
   extract rounds=3
   decode rounds=3
   magic |T> x1
-  alloc anc[abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8,abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8):
+  alloc anc[abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8,abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8):
     request route[1,0,3)
     merge Z[Q[3*i][0]] Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -1523,8 +1523,8 @@ gadget gidLastRev(i, abase):
     release
   extract rounds=3
   decode rounds=3
-  alloc anc[abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8,abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 1)
-  alloc anc[abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 1,abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 1 + 8):
+  alloc anc[abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8,abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 1)
+  alloc anc[abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 1,abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 1 + 8):
     request route[1,0,3)
     merge Z[Q[3*i][0]] Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -1532,8 +1532,8 @@ gadget gidLastRev(i, abase):
     release
   extract rounds=3
   decode rounds=3
-  alloc anc[abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9,abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1)
-  alloc anc[abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1,abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8):
+  alloc anc[abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9,abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1)
+  alloc anc[abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1,abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8):
     request route[1,0,3)
     merge Z[Q[3*i][0]] Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -1542,7 +1542,7 @@ gadget gidLastRev(i, abase):
   extract rounds=3
   decode rounds=3
   magic |T> x1
-  alloc anc[abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8,abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8):
+  alloc anc[abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8,abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8):
     request route[1,0,3)
     merge Z[Q[3*i + 1][0]] Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -1550,8 +1550,8 @@ gadget gidLastRev(i, abase):
     release
   extract rounds=3
   decode rounds=3
-  alloc anc[abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8,abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 1)
-  alloc anc[abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 1,abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 1 + 8):
+  alloc anc[abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8,abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 1)
+  alloc anc[abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 1,abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 1 + 8):
     request route[1,0,3)
     merge Z[Q[3*i + 1][0]] Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -1559,8 +1559,8 @@ gadget gidLastRev(i, abase):
     release
   extract rounds=3
   decode rounds=3
-  alloc anc[abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9,abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1)
-  alloc anc[abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1,abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8):
+  alloc anc[abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9,abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1)
+  alloc anc[abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1,abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8):
     request route[1,0,3)
     merge Z[Q[3*i + 1][0]] Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -1569,7 +1569,7 @@ gadget gidLastRev(i, abase):
   extract rounds=3
   decode rounds=3
   magic |T> x1
-  alloc anc[abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8,abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11):
+  alloc anc[abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8,abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11):
     request route[1,0,4)
     merge Z[Q[3*i][0]] Z[Q[3*i + 1][0]] Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -1577,8 +1577,8 @@ gadget gidLastRev(i, abase):
     release
   extract rounds=3
   decode rounds=3
-  alloc anc[abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11,abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 1)
-  alloc anc[abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 1,abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 1 + 11):
+  alloc anc[abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11,abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 1)
+  alloc anc[abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 1,abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 1 + 11):
     request route[1,0,4)
     merge Z[Q[3*i][0]] Z[Q[3*i + 1][0]] Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -1586,8 +1586,8 @@ gadget gidLastRev(i, abase):
     release
   extract rounds=3
   decode rounds=3
-  alloc anc[abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12,abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1)
-  alloc anc[abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1,abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5):
+  alloc anc[abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12,abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1)
+  alloc anc[abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1,abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -1595,8 +1595,8 @@ gadget gidLastRev(i, abase):
     release
   extract rounds=3
   decode rounds=3
-  alloc anc[abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5,abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1)
-  alloc anc[abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1,abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5):
+  alloc anc[abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5,abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1)
+  alloc anc[abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1,abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5):
     request route[1,0,2)
     merge X[Q[3*i + 2][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -1604,8 +1604,8 @@ gadget gidLastRev(i, abase):
     release
   extract rounds=3
   decode rounds=3
-  alloc anc[abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5,abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1)
-  alloc anc[abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1,abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5):
+  alloc anc[abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5,abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1)
+  alloc anc[abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1,abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -1614,7 +1614,7 @@ gadget gidLastRev(i, abase):
   extract rounds=3
   decode rounds=3
 
-gadget gidFirstRevPatched(abase):
+gadget gidFirstRevPatched(abase, Surface[1] Q):
   gidFirstRev(abase)
   alloc anc[abase + 212,abase + 212 + 1)
   alloc anc[abase + 212 + 1,abase + 212 + 1 + 8):
@@ -1644,7 +1644,7 @@ gadget gidFirstRevPatched(abase):
   extract rounds=3
   decode rounds=3
 
-gadget gidInteriorRevPatched(i, abase):
+gadget gidInteriorRevPatched(i, abase, Surface[1] Q):
   gidInteriorRev(i, abase)
   alloc anc[abase + 233,abase + 233 + 1)
   alloc anc[abase + 233 + 1,abase + 233 + 1 + 8):
@@ -1674,10 +1674,10 @@ gadget gidInteriorRevPatched(i, abase):
   extract rounds=3
   decode rounds=3
 
-gadget gidLastRevPatched(i, abase):
+gadget gidLastRevPatched(i, abase, Surface[1] Q):
   gidLastRev(i, abase)
-  alloc anc[abase + ((1 - (1 - i))*21 + 170),abase + ((1 - (1 - i))*21 + 170) + 1)
-  alloc anc[abase + ((1 - (1 - i))*21 + 170) + 1,abase + ((1 - (1 - i))*21 + 170) + 1 + 8):
+  alloc anc[abase + 191,abase + 191 + 1)
+  alloc anc[abase + 191 + 1,abase + 191 + 1 + 8):
     request route[1,0,3)
     merge Z[Q[3*i][0]] X[Q[3*i + 2][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -1685,8 +1685,8 @@ gadget gidLastRevPatched(i, abase):
     release
   extract rounds=3
   decode rounds=3
-  alloc anc[abase + ((1 - (1 - i))*21 + 170) + 1 + 8,abase + ((1 - (1 - i))*21 + 170) + 1 + 8 + 1)
-  alloc anc[abase + ((1 - (1 - i))*21 + 170) + 1 + 8 + 1,abase + ((1 - (1 - i))*21 + 170) + 1 + 8 + 1 + 5):
+  alloc anc[abase + 191 + 1 + 8,abase + 191 + 1 + 8 + 1)
+  alloc anc[abase + 191 + 1 + 8 + 1,abase + 191 + 1 + 8 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[3*i][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -1694,8 +1694,8 @@ gadget gidLastRevPatched(i, abase):
     release
   extract rounds=3
   decode rounds=3
-  alloc anc[abase + ((1 - (1 - i))*21 + 170) + 1 + 8 + 1 + 5,abase + ((1 - (1 - i))*21 + 170) + 1 + 8 + 1 + 5 + 1)
-  alloc anc[abase + ((1 - (1 - i))*21 + 170) + 1 + 8 + 1 + 5 + 1,abase + ((1 - (1 - i))*21 + 170) + 1 + 8 + 1 + 5 + 1 + 5):
+  alloc anc[abase + 191 + 1 + 8 + 1 + 5,abase + 191 + 1 + 8 + 1 + 5 + 1)
+  alloc anc[abase + 191 + 1 + 8 + 1 + 5 + 1,abase + 191 + 1 + 8 + 1 + 5 + 1 + 5):
     request route[1,0,2)
     merge X[Q[3*i + 2][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -1704,31 +1704,31 @@ gadget gidLastRevPatched(i, abase):
   extract rounds=3
   decode rounds=3
 
-gadget gidForwardProp(n, abase):
+gadget gidForwardProp(n, abase, Surface[1] Q):
   for 0 <= i < n:
     if 0 < i:
-      gidInterior(i, abase + i*((1 - (1 - (i - 0)))*233 + (1 - (1 - (1 - (i - 0))))*212) + #g0*233)
+      gidInterior(i, abase + i*445)
     else:
-      gidFirst(abase + i*((1 - (1 - (i - 0)))*233 + (1 - (1 - (1 - (i - 0))))*212) + (1 - (1 - (i - 0)))*233 + #e0*212)
+      gidFirst(abase + i*445 + 233)
 
-gadget gidForwardFull(n, abase):
+gadget gidForwardFull(n, abase, Surface[1] Q):
   gidForwardProp(n - 1, abase)
-  gidLast(n - 1, abase + (n - 1)*((1 - (1 - i))*233 + (1 - (1 - (1 - i)))*212))
+  gidLast(n - 1, abase + (n - 1)*445)
 
-gadget gidPropRevPatched(n, abase):
+gadget gidPropRevPatched(n, abase, Surface[1] Q):
   for 0 <= #d0 < n:
     for n - 1 - #d0 <= j < n - 1 - #d0 + 1:
       if 0 < j:
-        gidInteriorRevPatched(j, abase + #d0*((n - 1 - #d0 + 1 - (n - 1 - #d0))*((1 - (1 - (j - 0)))*254 + (1 - (1 - (1 - (j - 0))))*233)) + (j - (n - 1 - #d0))*((1 - (1 - (j - 0)))*254 + (1 - (1 - (1 - (j - 0))))*233) + #g1*254)
+        gidInteriorRevPatched(j, abase + (j - (n - 1 - #d0))*487)
       else:
-        gidFirstRevPatched(abase + #d0*((n - 1 - #d0 + 1 - (n - 1 - #d0))*((1 - (1 - (j - 0)))*254 + (1 - (1 - (1 - (j - 0))))*233)) + (j - (n - 1 - #d0))*((1 - (1 - (j - 0)))*254 + (1 - (1 - (1 - (j - 0))))*233) + (1 - (1 - (j - 0)))*254 + #e1*233)
+        gidFirstRevPatched(abase + (j - (n - 1 - #d0))*487 + 254)
 
-gadget gidForwardFullRevPatched(n, abase):
+gadget gidForwardFullRevPatched(n, abase, Surface[1] Q):
   gidLastRevPatched(n - 1, abase)
-  gidPropRevPatched(n - 1, abase + ((1 - (1 - (n - 1)))*21 + 170 + 21))
+  gidPropRevPatched(n - 1, abase + 212)
 
-gadget gidAdder(n, abase):
+gadget gidAdder(n, abase, Surface[1] Q):
   gidForwardFull(n, abase)
-  gidFinalCxCascade(n, abase + ((n - 1)*((1 - (1 - i))*233 + (1 - (1 - (1 - i)))*212) + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (1 - (1 - (n - 1)))*21))))))))))))))))))))))))))))))))))
-  gidForwardFullRevPatched(n, abase + ((n - 1)*((1 - (1 - i))*233 + (1 - (1 - (1 - i)))*212) + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (1 - (1 - (n - 1)))*21))))))))))))))))))))))))))))))))) + n*21)
+  gidFinalCxCascade(n, abase + ((n - 1)*445 + 191))
+  gidForwardFullRevPatched(n, abase + ((n - 1)*445 + 191) + n*21)
 

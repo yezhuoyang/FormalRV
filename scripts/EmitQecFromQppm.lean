@@ -94,15 +94,16 @@ def main : IO Unit := do
           | .error e => IO.println s!"{nm}: LIBRARY, gadgets REFUSED: {e.take 120}"
                         refused := refused + 1
           | .ok lg =>
+            let qreg : File.RegDecl := ⟨"Surface", .lit width, "Q"⟩
             let gs0 : List File.Gadget :=
-              lg.map (fun e => { name := e.1, formals := e.2.1, body := e.2.2.1 })
+              lg.map (fun e => { name := e.1, formals := e.2.1, body := e.2.2.1, regs := [qreg] })
             -- ★ A library's ancilla is per-GADGET: each body is rebased against its own `abase`
             --   formal, so the CALLER supplies the address.  There is no program to accumulate in.
             let (_, gs1) := AncBand.rebaseGadgets gs0
-            let gs := gs1.map (fun g => (g.name, g.formals, g.body))
+            let gs := gs1.map (fun g => (g.name, g.formals, g.body, g.regs))
             let out := renderLibrary base gs
             IO.FS.writeFile s!"FormalRV/QEC/Exercises/{nm}.qec" out
-            let ns := gs.foldl (fun a g => a + QECProg.nodes g.2.2) 0
+            let ns := gs.foldl (fun a g => a + QECProg.nodes g.2.2.1) 0
             IO.println s!"{nm}: LIBRARY  {gs.length} gadget blocks, nodes={ns}  {verdictOf out}"
             lib := lib + 1
             if (File.parseQecFile out).toOption.isSome then okp := okp + 1
@@ -115,8 +116,13 @@ def main : IO Unit := do
           | .error e, _ => IO.println s!"{nm}: REFUSED: {e.take 200}"; refused := refused + 1
           | _, .error e => IO.println s!"{nm}: REFUSED: {e.take 200}"; refused := refused + 1
           | .ok lg, .ok p =>
+            -- ★★ §0b.  EVERY GADGET DECLARES THE REGISTER ITS BODY ADDRESSES.  The lowering
+            --    emits `Q[...]` throughout and `Q` is the program's register; a gadget that
+            --    named it without declaring it is exactly the violation the grammar refuses,
+            --    and it was sitting in the compiler's own output.
+            let qreg : File.RegDecl := ⟨"Surface", .lit width, "Q"⟩
             let gs0 : List File.Gadget :=
-              lg.map (fun e => { name := e.1, formals := e.2.1, body := e.2.2.1 })
+              lg.map (fun e => { name := e.1, formals := e.2.1, body := e.2.2.1, regs := [qreg] })
             -- ★★ THE ANCILLA ALLOCATOR.  Placeholder floorplan rows become 1-D `anc[lo,hi)` bands,
             --    gadgets gain their `abase` formal and every call site gains the matching
             --    argument, and `ancE` is what the `anc:` header must declare — computed by the

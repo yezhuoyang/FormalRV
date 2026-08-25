@@ -328,6 +328,11 @@ structure Gadget where
   name    : String
   formals : List String
   body    : QECProg
+  /-- ★★ THE REGISTERS THIS GADGET DECLARES (§0b).  Without this field a gadget's signature could
+  not say which blocks it addresses, so the compiler emitted `gadget probe(abase):` over a body
+  full of `Q[...]` — a unit reaching into a register it never declared, which is precisely what
+  the typed-register grammar exists to refuse.  The emitter had nowhere to put them. -/
+  regs    : List RegDecl := []
 
 /-- A parsed `.qec` file.  Mirrors `QParamPPM.QppmFile` field for field where the two languages
 agree, so a reader moving between the layers meets the same record. -/
@@ -1596,7 +1601,7 @@ def readTop : Nat → FState → Lines → Except String FState
             if body.isEmpty then .error s!"line {ln}: `gadget {nm.trim}` has an empty body"
             else
               readTop f { S with gads := S.gads
-                            ++ [⟨⟨nm.trim, formals, seqAll body⟩,
+                            ++ [⟨⟨nm.trim, formals, seqAll body, rds⟩,
                                  st'.obs, st'.cExt, st'.aExt, st'.tabs⟩],
                                  regs := S.regs ++ [(nm.trim, regs)] } rest'
       | _ => .error s!"line {ln}: expected `gadget name(formals):`"

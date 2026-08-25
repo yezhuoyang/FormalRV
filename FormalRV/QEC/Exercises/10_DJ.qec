@@ -4,7 +4,7 @@ witness n=4, a=5, rec=1
 codes:
   Surface [[9,1,3]]
 
-gadget probe(abase):
+gadget probe(abase, Surface[5] Q):
   alloc anc[abase,abase + 1)
   alloc anc[abase + 1,abase + 1 + 8):
     request route[1,0,3)
@@ -33,7 +33,7 @@ gadget probe(abase):
   extract rounds=3
   decode rounds=3
 
-gadget kickbackCX(ctl, tgt, abase):
+gadget kickbackCX(ctl, tgt, abase, Surface[5] Q):
   alloc anc[abase,abase + 1)
   alloc anc[abase + 1,abase + 1 + 8):
     request route[1,0,3)
@@ -62,7 +62,7 @@ gadget kickbackCX(ctl, tgt, abase):
   extract rounds=3
   decode rounds=3
 
-gadget qubitSwap(a, b, abase):
+gadget qubitSwap(a, b, abase, Surface[5] Q):
   alloc anc[abase,abase + 1)
   alloc anc[abase + 1,abase + 1 + 8):
     request route[1,0,3)
@@ -145,7 +145,7 @@ gadget qubitSwap(a, b, abase):
   extract rounds=3
   decode rounds=3
 
-gadget nparH(n, base, abase):
+gadget nparH(n, base, abase, Surface[5] Q):
   for 0 <= i < n:
     alloc anc[abase + i*18,abase + i*18 + 1)
     alloc anc[abase + i*18 + 1,abase + i*18 + 1 + 5):
@@ -175,7 +175,7 @@ gadget nparH(n, base, abase):
     extract rounds=3
     decode rounds=3
 
-gadget hLayerCollapsed(n, base, abase):
+gadget hLayerCollapsed(n, base, abase, Surface[5] Q):
   for 0 <= i < n:
     alloc anc[abase + i*18,abase + i*18 + 1)
     alloc anc[abase + i*18 + 1,abase + i*18 + 1 + 5):
@@ -205,12 +205,12 @@ gadget hLayerCollapsed(n, base, abase):
     extract rounds=3
     decode rounds=3
 
-gadget rzLadder(n, q0, j, abase):
+gadget rzLadder(n, q0, j, abase, Surface[5] Q):
   for 0 <= i < n:
     alloc anc[abase + i*(synthAnc[j + 1] - 0),abase + i*(synthAnc[j + 1] - 0) + (synthAnc[j + 1] - 0)):
       magic |T> x(tSynth[j + 1])
 
-gadget rungCell(base, k, abase):
+gadget rungCell(base, k, abase, Surface[5] Q):
   alloc anc[abase,abase + (synthAnc[k + 1 + 2] - 0)):
     magic |T> x(tSynth[k + 1 + 2])
   alloc anc[abase + (synthAnc[k + 1 + 2] - 0),abase + (synthAnc[k + 1 + 2] - 0) + (synthAnc[k + 1 + 2] - 0)):
@@ -218,7 +218,7 @@ gadget rungCell(base, k, abase):
   alloc anc[abase + (synthAnc[k + 1 + 2] - 0) + (synthAnc[k + 1 + 2] - 0),abase + (synthAnc[k + 1 + 2] - 0) + (synthAnc[k + 1 + 2] - 0) + (synthAnc[k + 1 + 2] - 0)):
     magic |T> x(tSynth[k + 1 + 2])
 
-gadget MAJ(a, b, cin, abase):
+gadget MAJ(a, b, cin, abase, Surface[5] Q):
   alloc anc[abase,abase + 1)
   alloc anc[abase + 1,abase + 1 + 8):
     request route[1,0,3)
@@ -481,7 +481,7 @@ gadget MAJ(a, b, cin, abase):
   extract rounds=3
   decode rounds=3
 
-gadget deferMz(a, w, abase):
+gadget deferMz(a, w, abase, Surface[5] Q):
   alloc anc[abase,abase + 1)
   alloc anc[abase + 1,abase + 1 + 8):
     request route[1,0,3)
@@ -537,11 +537,11 @@ gadget deferMz(a, w, abase):
   extract rounds=3
   decode rounds=3
 
-gadget mz(q0, cb, abase):
+gadget mz(q0, cb, abase, Surface[5] Q):
   extract rounds=3
   decode rounds=3
 
-gadget gadgetPaper(d, a, n, cb, abase):
+gadget gadgetPaper(d, a, n, cb, abase, Surface[5] Q):
   for 0 <= i < n:
     alloc anc[abase + i*21,abase + i*21 + 1)
     alloc anc[abase + i*21 + 1,abase + i*21 + 1 + 8):
@@ -601,11 +601,11 @@ gadget gadgetPaper(d, a, n, cb, abase):
   decode rounds=3
   for 0 <= i < n:
 
-gadget djOracle(n, a, abase):
+gadget djOracle(n, a, abase, Surface[5] Q):
   for 0 <= i < n:
     if a/2^i%2 = 1:
-      alloc anc[abase + i*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + #g0*21,abase + i*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + #g0*21 + 1)
-      alloc anc[abase + i*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + #g0*21 + 1,abase + i*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + #g0*21 + 1 + 8):
+      alloc anc[abase + i*21,abase + i*21 + 1)
+      alloc anc[abase + i*21 + 1,abase + i*21 + 1 + 8):
         request route[1,0,3)
         merge Z[Q[i][0]] X[Q[n][0]] Z[Q[ancPatch0][0]]:
           extract rounds=3
@@ -613,8 +613,8 @@ gadget djOracle(n, a, abase):
         release
       extract rounds=3
       decode rounds=3
-      alloc anc[abase + i*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + #g0*21 + 1 + 8,abase + i*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + #g0*21 + 1 + 8 + 1)
-      alloc anc[abase + i*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + #g0*21 + 1 + 8 + 1,abase + i*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + #g0*21 + 1 + 8 + 1 + 5):
+      alloc anc[abase + i*21 + 1 + 8,abase + i*21 + 1 + 8 + 1)
+      alloc anc[abase + i*21 + 1 + 8 + 1,abase + i*21 + 1 + 8 + 1 + 5):
         request route[1,0,2)
         merge Z[Q[i][0]] Z[Q[ancPatch0][0]]:
           extract rounds=3
@@ -622,8 +622,8 @@ gadget djOracle(n, a, abase):
         release
       extract rounds=3
       decode rounds=3
-      alloc anc[abase + i*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + #g0*21 + 1 + 8 + 1 + 5,abase + i*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + #g0*21 + 1 + 8 + 1 + 5 + 1)
-      alloc anc[abase + i*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + #g0*21 + 1 + 8 + 1 + 5 + 1,abase + i*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + #g0*21 + 1 + 8 + 1 + 5 + 1 + 5):
+      alloc anc[abase + i*21 + 1 + 8 + 1 + 5,abase + i*21 + 1 + 8 + 1 + 5 + 1)
+      alloc anc[abase + i*21 + 1 + 8 + 1 + 5 + 1,abase + i*21 + 1 + 8 + 1 + 5 + 1 + 5):
         request route[1,0,2)
         merge X[Q[n][0]] Z[Q[ancPatch0][0]]:
           extract rounds=3
@@ -632,7 +632,7 @@ gadget djOracle(n, a, abase):
       extract rounds=3
       decode rounds=3
 
-program[q: n + 1, c: n + 1 + n, anc: n*18 + (1 + (5 + (1 + (5 + (1 + (5 + (n*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + n*18)))))))] (Surface[5] Q):
+program[q: n + 1, c: n + 1 + n, anc: n*18 + (1 + (5 + (1 + (5 + (1 + (5 + (n*21 + n*18)))))))] (Surface[5] Q):
   for 0 <= i < n:
     alloc anc[i*18,i*18 + 1)
     alloc anc[i*18 + 1,i*18 + 1 + 5):
@@ -690,8 +690,8 @@ program[q: n + 1, c: n + 1 + n, anc: n*18 + (1 + (5 + (1 + (5 + (1 + (5 + (n*((1
   decode rounds=3
   djOracle(n, a, n*18 + 1 + 5 + 1 + 5 + 1 + 5)
   for 0 <= i < n:
-    alloc anc[n*18 + 1 + 5 + 1 + 5 + 1 + 5 + n*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + i*18,n*18 + 1 + 5 + 1 + 5 + 1 + 5 + n*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + i*18 + 1)
-    alloc anc[n*18 + 1 + 5 + 1 + 5 + 1 + 5 + n*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + i*18 + 1,n*18 + 1 + 5 + 1 + 5 + 1 + 5 + n*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + i*18 + 1 + 5):
+    alloc anc[n*18 + 1 + 5 + 1 + 5 + 1 + 5 + n*21 + i*18,n*18 + 1 + 5 + 1 + 5 + 1 + 5 + n*21 + i*18 + 1)
+    alloc anc[n*18 + 1 + 5 + 1 + 5 + 1 + 5 + n*21 + i*18 + 1,n*18 + 1 + 5 + 1 + 5 + 1 + 5 + n*21 + i*18 + 1 + 5):
       request route[1,0,2)
       merge Z[Q[i][0]] Z[Q[ancPatch0][0]]:
         extract rounds=3
@@ -699,8 +699,8 @@ program[q: n + 1, c: n + 1 + n, anc: n*18 + (1 + (5 + (1 + (5 + (1 + (5 + (n*((1
       release
     extract rounds=3
     decode rounds=3
-    alloc anc[n*18 + 1 + 5 + 1 + 5 + 1 + 5 + n*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + i*18 + 1 + 5,n*18 + 1 + 5 + 1 + 5 + 1 + 5 + n*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + i*18 + 1 + 5 + 1)
-    alloc anc[n*18 + 1 + 5 + 1 + 5 + 1 + 5 + n*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + i*18 + 1 + 5 + 1,n*18 + 1 + 5 + 1 + 5 + 1 + 5 + n*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + i*18 + 1 + 5 + 1 + 5):
+    alloc anc[n*18 + 1 + 5 + 1 + 5 + 1 + 5 + n*21 + i*18 + 1 + 5,n*18 + 1 + 5 + 1 + 5 + 1 + 5 + n*21 + i*18 + 1 + 5 + 1)
+    alloc anc[n*18 + 1 + 5 + 1 + 5 + 1 + 5 + n*21 + i*18 + 1 + 5 + 1,n*18 + 1 + 5 + 1 + 5 + 1 + 5 + n*21 + i*18 + 1 + 5 + 1 + 5):
       request route[1,0,2)
       merge X[Q[i][0]] Z[Q[ancPatch0][0]]:
         extract rounds=3
@@ -708,8 +708,8 @@ program[q: n + 1, c: n + 1 + n, anc: n*18 + (1 + (5 + (1 + (5 + (1 + (5 + (n*((1
       release
     extract rounds=3
     decode rounds=3
-    alloc anc[n*18 + 1 + 5 + 1 + 5 + 1 + 5 + n*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + i*18 + 1 + 5 + 1 + 5,n*18 + 1 + 5 + 1 + 5 + 1 + 5 + n*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + i*18 + 1 + 5 + 1 + 5 + 1)
-    alloc anc[n*18 + 1 + 5 + 1 + 5 + 1 + 5 + n*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + i*18 + 1 + 5 + 1 + 5 + 1,n*18 + 1 + 5 + 1 + 5 + 1 + 5 + n*((1 - (a/2^i%2 - 1 + (1 - a/2^i%2)))*21) + i*18 + 1 + 5 + 1 + 5 + 1 + 5):
+    alloc anc[n*18 + 1 + 5 + 1 + 5 + 1 + 5 + n*21 + i*18 + 1 + 5 + 1 + 5,n*18 + 1 + 5 + 1 + 5 + 1 + 5 + n*21 + i*18 + 1 + 5 + 1 + 5 + 1)
+    alloc anc[n*18 + 1 + 5 + 1 + 5 + 1 + 5 + n*21 + i*18 + 1 + 5 + 1 + 5 + 1,n*18 + 1 + 5 + 1 + 5 + 1 + 5 + n*21 + i*18 + 1 + 5 + 1 + 5 + 1 + 5):
       request route[1,0,2)
       merge Z[Q[i][0]] Z[Q[ancPatch0][0]]:
         extract rounds=3

@@ -4,7 +4,7 @@ witness n=3
 codes:
   Surface [[9,1,3]]
 
-gadget ccMAJ(a, b, cw, abase):
+gadget ccMAJ(a, b, cw, abase, Surface[1] Q):
   alloc anc[abase,abase + 1)
   alloc anc[abase + 1,abase + 1 + 8):
     request route[1,0,3)
@@ -267,7 +267,7 @@ gadget ccMAJ(a, b, cw, abase):
   extract rounds=3
   decode rounds=3
 
-gadget ccUMA(a, b, cw, abase):
+gadget ccUMA(a, b, cw, abase, Surface[1] Q):
   alloc anc[abase,abase + 1)
   alloc anc[abase + 1,abase + 1 + 5):
     request route[1,0,2)
@@ -530,7 +530,7 @@ gadget ccUMA(a, b, cw, abase):
   extract rounds=3
   decode rounds=3
 
-gadget ccMAJinv(a, b, cw, abase):
+gadget ccMAJinv(a, b, cw, abase, Surface[1] Q):
   alloc anc[abase,abase + 1)
   alloc anc[abase + 1,abase + 1 + 5):
     request route[1,0,2)
@@ -793,45 +793,45 @@ gadget ccMAJinv(a, b, cw, abase):
   extract rounds=3
   decode rounds=3
 
-gadget ccMajChain(n, base, abase):
+gadget ccMajChain(n, base, abase, Surface[1] Q):
   for 0 <= k < n:
     ccMAJ(base + 2*k, base + 2*k + 1, base + 2*k + 2, abase + k*212)
 
-gadget ccUmaChainRev(n, base, abase):
+gadget ccUmaChainRev(n, base, abase, Surface[1] Q):
   for 0 <= #d0 < n:
     for n - 1 - #d0 <= k < n - 1 - #d0 + 1:
-      ccUMA(base + 2*k, base + 2*k + 1, base + 2*k + 2, abase + #d0*((n - 1 - #d0 + 1 - (n - 1 - #d0))*212) + (k - (n - 1 - #d0))*212)
+      ccUMA(base + 2*k, base + 2*k + 1, base + 2*k + 2, abase + (k - (n - 1 - #d0))*212)
 
-gadget ccMajChainInv(n, base, abase):
+gadget ccMajChainInv(n, base, abase, Surface[1] Q):
   for 0 <= #d0 < n:
     for n - 1 - #d0 <= k < n - 1 - #d0 + 1:
-      ccMAJinv(base + 2*k, base + 2*k + 1, base + 2*k + 2, abase + #d0*((n - 1 - #d0 + 1 - (n - 1 - #d0))*212) + (k - (n - 1 - #d0))*212)
+      ccMAJinv(base + 2*k, base + 2*k + 1, base + 2*k + 2, abase + (k - (n - 1 - #d0))*212)
 
-gadget ccAdder(n, base, abase):
+gadget ccAdder(n, base, abase, Surface[1] Q):
   ccMajChain(n, base, abase)
   ccUmaChainRev(n, base, abase + n*212)
 
-gadget ccPrepareConstRead(bits, base, cst, abase):
+gadget ccPrepareConstRead(bits, base, cst, abase, Surface[1] Q):
   for 0 <= b < bits:
     if cst/2^b%2 = 1:
 
-gadget ccAddConst(bits, base, cst, abase):
+gadget ccAddConst(bits, base, cst, abase, Surface[1] Q):
   ccPrepareConstRead(bits, base, cst, abase)
   ccAdder(bits, base, abase)
-  ccPrepareConstRead(bits, base, cst, abase + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212)))
+  ccPrepareConstRead(bits, base, cst, abase + (bits*212 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))
 
-gadget ccSubConst(bits, base, N, abase):
+gadget ccSubConst(bits, base, N, abase, Surface[1] Q):
   ccAddConst(bits, base, 2^bits - N, abase)
 
-gadget ccCompareConstForward(bits, base, N, abase):
+gadget ccCompareConstForward(bits, base, N, abase, Surface[1] Q):
   ccPrepareConstRead(bits, base, 2^bits - N, abase)
   ccMajChain(bits, base, abase)
 
-gadget ccSubConstReverseOnly(bits, base, N, abase):
+gadget ccSubConstReverseOnly(bits, base, N, abase, Surface[1] Q):
   ccUmaChainRev(bits, base, abase)
-  ccPrepareConstRead(bits, base, 2^bits - N, abase + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))
+  ccPrepareConstRead(bits, base, 2^bits - N, abase + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212)
 
-gadget ccCompareConst(bits, base, N, flag, abase):
+gadget ccCompareConst(bits, base, N, flag, abase, Surface[1] Q):
   ccCompareConstForward(bits, base, N, abase)
   alloc anc[abase + bits*212,abase + bits*212 + 1)
   alloc anc[abase + bits*212 + 1,abase + bits*212 + 1 + 8):
@@ -861,13 +861,13 @@ gadget ccCompareConst(bits, base, N, flag, abase):
   extract rounds=3
   decode rounds=3
   ccMajChainInv(bits, base, abase + bits*212 + 1 + 8 + 1 + 5 + 1 + 5)
-  ccPrepareConstRead(bits, base, 2^bits - N, abase + bits*212 + 1 + 8 + 1 + 5 + 1 + 5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))
+  ccPrepareConstRead(bits, base, 2^bits - N, abase + bits*212 + 1 + 8 + 1 + 5 + 1 + 5 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212)
 
-gadget ccPrepareMaskedConstRead(bits, base, cst, ctl, abase):
+gadget ccPrepareMaskedConstRead(bits, base, cst, ctl, abase, Surface[1] Q):
   for 0 <= b < bits:
     if cst/2^b%2 = 1:
-      alloc anc[abase + b*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + #g0*21,abase + b*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + #g0*21 + 1)
-      alloc anc[abase + b*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + #g0*21 + 1,abase + b*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + #g0*21 + 1 + 8):
+      alloc anc[abase + b*21,abase + b*21 + 1)
+      alloc anc[abase + b*21 + 1,abase + b*21 + 1 + 8):
         request route[1,0,3)
         merge Z[Q[ctl][0]] X[Q[base + 2*b + 2][0]] Z[Q[ancPatch0][0]]:
           extract rounds=3
@@ -875,8 +875,8 @@ gadget ccPrepareMaskedConstRead(bits, base, cst, ctl, abase):
         release
       extract rounds=3
       decode rounds=3
-      alloc anc[abase + b*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + #g0*21 + 1 + 8,abase + b*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + #g0*21 + 1 + 8 + 1)
-      alloc anc[abase + b*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + #g0*21 + 1 + 8 + 1,abase + b*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + #g0*21 + 1 + 8 + 1 + 5):
+      alloc anc[abase + b*21 + 1 + 8,abase + b*21 + 1 + 8 + 1)
+      alloc anc[abase + b*21 + 1 + 8 + 1,abase + b*21 + 1 + 8 + 1 + 5):
         request route[1,0,2)
         merge Z[Q[ctl][0]] Z[Q[ancPatch0][0]]:
           extract rounds=3
@@ -884,8 +884,8 @@ gadget ccPrepareMaskedConstRead(bits, base, cst, ctl, abase):
         release
       extract rounds=3
       decode rounds=3
-      alloc anc[abase + b*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + #g0*21 + 1 + 8 + 1 + 5,abase + b*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + #g0*21 + 1 + 8 + 1 + 5 + 1)
-      alloc anc[abase + b*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + #g0*21 + 1 + 8 + 1 + 5 + 1,abase + b*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + #g0*21 + 1 + 8 + 1 + 5 + 1 + 5):
+      alloc anc[abase + b*21 + 1 + 8 + 1 + 5,abase + b*21 + 1 + 8 + 1 + 5 + 1)
+      alloc anc[abase + b*21 + 1 + 8 + 1 + 5 + 1,abase + b*21 + 1 + 8 + 1 + 5 + 1 + 5):
         request route[1,0,2)
         merge X[Q[base + 2*b + 2][0]] Z[Q[ancPatch0][0]]:
           extract rounds=3
@@ -894,19 +894,19 @@ gadget ccPrepareMaskedConstRead(bits, base, cst, ctl, abase):
       extract rounds=3
       decode rounds=3
 
-gadget ccCondAdd(bits, base, cst, ctl, abase):
+gadget ccCondAdd(bits, base, cst, ctl, abase, Surface[1] Q):
   ccPrepareMaskedConstRead(bits, base, cst, ctl, abase)
-  ccAdder(bits, base, abase + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21))
-  ccPrepareMaskedConstRead(bits, base, cst, ctl, abase + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212)))
+  ccAdder(bits, base, abase + bits*21)
+  ccPrepareMaskedConstRead(bits, base, cst, ctl, abase + bits*21 + (bits*212 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))
 
-gadget ccCondSub(bits, base, N, ctl, abase):
+gadget ccCondSub(bits, base, N, ctl, abase, Surface[1] Q):
   ccCondAdd(bits, base, 2^bits - N, ctl, abase)
 
-gadget ccCtrlCompareConst(bits, base, cst, ctl, flag, abase):
+gadget ccCtrlCompareConst(bits, base, cst, ctl, flag, abase, Surface[1] Q):
   ccPrepareMaskedConstRead(bits, base, 2^bits - cst, ctl, abase)
-  ccMajChain(bits, base, abase + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21))
-  alloc anc[abase + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + bits*212,abase + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + bits*212 + 1)
-  alloc anc[abase + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + bits*212 + 1,abase + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + bits*212 + 1 + 8):
+  ccMajChain(bits, base, abase + bits*21)
+  alloc anc[abase + bits*21 + bits*212,abase + bits*21 + bits*212 + 1)
+  alloc anc[abase + bits*21 + bits*212 + 1,abase + bits*21 + bits*212 + 1 + 8):
     request route[1,0,3)
     merge Z[Q[base + 2*bits][0]] X[Q[flag][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -914,8 +914,8 @@ gadget ccCtrlCompareConst(bits, base, cst, ctl, flag, abase):
     release
   extract rounds=3
   decode rounds=3
-  alloc anc[abase + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + bits*212 + 1 + 8,abase + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + bits*212 + 1 + 8 + 1)
-  alloc anc[abase + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + bits*212 + 1 + 8 + 1,abase + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + bits*212 + 1 + 8 + 1 + 5):
+  alloc anc[abase + bits*21 + bits*212 + 1 + 8,abase + bits*21 + bits*212 + 1 + 8 + 1)
+  alloc anc[abase + bits*21 + bits*212 + 1 + 8 + 1,abase + bits*21 + bits*212 + 1 + 8 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[base + 2*bits][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -923,8 +923,8 @@ gadget ccCtrlCompareConst(bits, base, cst, ctl, flag, abase):
     release
   extract rounds=3
   decode rounds=3
-  alloc anc[abase + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + bits*212 + 1 + 8 + 1 + 5,abase + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + bits*212 + 1 + 8 + 1 + 5 + 1)
-  alloc anc[abase + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + bits*212 + 1 + 8 + 1 + 5 + 1,abase + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + bits*212 + 1 + 8 + 1 + 5 + 1 + 5):
+  alloc anc[abase + bits*21 + bits*212 + 1 + 8 + 1 + 5,abase + bits*21 + bits*212 + 1 + 8 + 1 + 5 + 1)
+  alloc anc[abase + bits*21 + bits*212 + 1 + 8 + 1 + 5 + 1,abase + bits*21 + bits*212 + 1 + 8 + 1 + 5 + 1 + 5):
     request route[1,0,2)
     merge X[Q[flag][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -932,18 +932,18 @@ gadget ccCtrlCompareConst(bits, base, cst, ctl, flag, abase):
     release
   extract rounds=3
   decode rounds=3
-  ccMajChainInv(bits, base, abase + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + bits*212 + 1 + 8 + 1 + 5 + 1 + 5)
-  ccPrepareMaskedConstRead(bits, base, 2^bits - cst, ctl, abase + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + bits*212 + 1 + 8 + 1 + 5 + 1 + 5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))
+  ccMajChainInv(bits, base, abase + bits*21 + bits*212 + 1 + 8 + 1 + 5 + 1 + 5)
+  ccPrepareMaskedConstRead(bits, base, 2^bits - cst, ctl, abase + bits*21 + bits*212 + 1 + 8 + 1 + 5 + 1 + 5 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212)
 
-gadget ccCtrlModAddConst(bits, base, N, cst, ctl, flag, abase):
+gadget ccCtrlModAddConst(bits, base, N, cst, ctl, flag, abase, Surface[1] Q):
   if cst = 0:
   else:
-    ccCondAdd(bits, base, cst, ctl, abase + #e0*(bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21)) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21)) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21))))))))) + 21)))))
-    ccCompareConst(bits, base, N, flag, abase + #e0*(bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21)) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21)) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21))))))))) + 21)))) + (bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21))))
-    ccCondSub(bits, base, N, flag, abase + #e0*(bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21)) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21)) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21))))))))) + 21)))) + (bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21))) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212)))))))))
-    ccCtrlCompareConst(bits, base, cst, ctl, flag, abase + #e0*(bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21)) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21)) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21))))))))) + 21)))) + (bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21))) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212)))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21))))
-    alloc anc[abase + #e0*(bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21)) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21)) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21))))))))) + 21)))) + (bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21))) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212)))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21))) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21)))))))))),abase + #e0*(bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21)) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21)) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21))))))))) + 21)))) + (bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21))) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212)))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21))) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21)))))))))) + 1)
-    alloc anc[abase + #e0*(bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21)) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21)) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21))))))))) + 21)))) + (bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21))) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212)))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21))) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21)))))))))) + 1,abase + #e0*(bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21)) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21)) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21))))))))) + 21)))) + (bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21))) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212)))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21))) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21)))))))))) + 1 + 8):
+    ccCondAdd(bits, base, cst, ctl, abase)
+    ccCompareConst(bits, base, N, flag, abase + (bits*21 + (bits*212 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212 + bits*21)))
+    ccCondSub(bits, base, N, flag, abase + (bits*21 + (bits*212 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212 + bits*21)) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))))
+    ccCtrlCompareConst(bits, base, cst, ctl, flag, abase + (bits*21 + (bits*212 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212 + bits*21)) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))) + (bits*21 + (bits*212 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212 + bits*21)))
+    alloc anc[abase + (bits*21 + (bits*212 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212 + bits*21)) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))) + (bits*21 + (bits*212 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212 + bits*21)) + (bits*21 + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + ((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212 + bits*21))))))))),abase + (bits*21 + (bits*212 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212 + bits*21)) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))) + (bits*21 + (bits*212 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212 + bits*21)) + (bits*21 + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + ((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212 + bits*21))))))))) + 1)
+    alloc anc[abase + (bits*21 + (bits*212 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212 + bits*21)) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))) + (bits*21 + (bits*212 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212 + bits*21)) + (bits*21 + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + ((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212 + bits*21))))))))) + 1,abase + (bits*21 + (bits*212 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212 + bits*21)) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))) + (bits*21 + (bits*212 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212 + bits*21)) + (bits*21 + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + ((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212 + bits*21))))))))) + 1 + 8):
       request route[1,0,3)
       merge Z[Q[ctl][0]] X[Q[flag][0]] Z[Q[ancPatch0][0]]:
         extract rounds=3
@@ -951,8 +951,8 @@ gadget ccCtrlModAddConst(bits, base, N, cst, ctl, flag, abase):
       release
     extract rounds=3
     decode rounds=3
-    alloc anc[abase + #e0*(bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21)) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21)) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21))))))))) + 21)))) + (bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21))) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212)))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21))) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21)))))))))) + 1 + 8,abase + #e0*(bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21)) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21)) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21))))))))) + 21)))) + (bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21))) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212)))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21))) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21)))))))))) + 1 + 8 + 1)
-    alloc anc[abase + #e0*(bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21)) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21)) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21))))))))) + 21)))) + (bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21))) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212)))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21))) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21)))))))))) + 1 + 8 + 1,abase + #e0*(bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21)) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21)) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21))))))))) + 21)))) + (bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21))) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212)))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21))) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21)))))))))) + 1 + 8 + 1 + 5):
+    alloc anc[abase + (bits*21 + (bits*212 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212 + bits*21)) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))) + (bits*21 + (bits*212 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212 + bits*21)) + (bits*21 + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + ((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212 + bits*21))))))))) + 1 + 8,abase + (bits*21 + (bits*212 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212 + bits*21)) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))) + (bits*21 + (bits*212 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212 + bits*21)) + (bits*21 + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + ((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212 + bits*21))))))))) + 1 + 8 + 1)
+    alloc anc[abase + (bits*21 + (bits*212 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212 + bits*21)) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))) + (bits*21 + (bits*212 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212 + bits*21)) + (bits*21 + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + ((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212 + bits*21))))))))) + 1 + 8 + 1,abase + (bits*21 + (bits*212 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212 + bits*21)) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))) + (bits*21 + (bits*212 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212 + bits*21)) + (bits*21 + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + ((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212 + bits*21))))))))) + 1 + 8 + 1 + 5):
       request route[1,0,2)
       merge Z[Q[ctl][0]] Z[Q[ancPatch0][0]]:
         extract rounds=3
@@ -960,8 +960,8 @@ gadget ccCtrlModAddConst(bits, base, N, cst, ctl, flag, abase):
       release
     extract rounds=3
     decode rounds=3
-    alloc anc[abase + #e0*(bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21)) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21)) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21))))))))) + 21)))) + (bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21))) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212)))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21))) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21)))))))))) + 1 + 8 + 1 + 5,abase + #e0*(bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21)) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21)) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21))))))))) + 21)))) + (bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21))) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212)))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21))) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21)))))))))) + 1 + 8 + 1 + 5 + 1)
-    alloc anc[abase + #e0*(bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21)) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21)) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21))))))))) + 21)))) + (bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21))) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212)))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21))) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21)))))))))) + 1 + 8 + 1 + 5 + 1,abase + #e0*(bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21)) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21)) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21))))))))) + 21)))) + (bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - (cst/2^b%2 - 1 + (1 - cst/2^b%2)))*21))) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212)))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21))) + (bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - cst)/2^b%2 - 1 + (1 - (2^bits - cst)/2^b%2)))*21)))))))))) + 1 + 8 + 1 + 5 + 1 + 5):
+    alloc anc[abase + (bits*21 + (bits*212 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212 + bits*21)) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))) + (bits*21 + (bits*212 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212 + bits*21)) + (bits*21 + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + ((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212 + bits*21))))))))) + 1 + 8 + 1 + 5,abase + (bits*21 + (bits*212 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212 + bits*21)) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))) + (bits*21 + (bits*212 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212 + bits*21)) + (bits*21 + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + ((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212 + bits*21))))))))) + 1 + 8 + 1 + 5 + 1)
+    alloc anc[abase + (bits*21 + (bits*212 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212 + bits*21)) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))) + (bits*21 + (bits*212 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212 + bits*21)) + (bits*21 + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + ((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212 + bits*21))))))))) + 1 + 8 + 1 + 5 + 1,abase + (bits*21 + (bits*212 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212 + bits*21)) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))) + (bits*21 + (bits*212 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212 + bits*21)) + (bits*21 + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + ((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212 + bits*21))))))))) + 1 + 8 + 1 + 5 + 1 + 5):
       request route[1,0,2)
       merge X[Q[flag][0]] Z[Q[ancPatch0][0]]:
         extract rounds=3
@@ -970,26 +970,26 @@ gadget ccCtrlModAddConst(bits, base, N, cst, ctl, flag, abase):
     extract rounds=3
     decode rounds=3
 
-gadget ccBoundedReduce(bits, base, M, flag, abase):
+gadget ccBoundedReduce(bits, base, M, flag, abase, Surface[1] Q):
   ccCompareConst(bits, base, M, flag, abase)
-  ccCondSub(bits, base, M, flag, abase + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212)))))))))
-  ccCompareConst(bits, base, M, flag, abase + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212)))))))) + (bits*((1 - ((2^bits - M)/2^b%2 - 1 + (1 - (2^bits - M)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - M)/2^b%2 - 1 + (1 - (2^bits - M)/2^b%2)))*21))))
+  ccCondSub(bits, base, M, flag, abase + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))))
+  ccCompareConst(bits, base, M, flag, abase + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))) + (bits*21 + (bits*212 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212 + bits*21)))
 
-gadget ccModAddSkeleton(bits, base, N, cst, flag, abase):
+gadget ccModAddSkeleton(bits, base, N, cst, flag, abase, Surface[1] Q):
   ccAddConst(bits, base, cst, abase)
-  ccCompareConst(bits, base, N, flag, abase + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212)))
+  ccCompareConst(bits, base, N, flag, abase + (bits*212 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))
 
-gadget ccModAddDirty(bits, base, N, cst, flag, abase):
+gadget ccModAddDirty(bits, base, N, cst, flag, abase, Surface[1] Q):
   ccAddConst(bits, base, cst, abase)
-  ccCompareConst(bits, base, N, flag, abase + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212)))
-  ccCondSub(bits, base, N, flag, abase + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212)) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212)))))))))
+  ccCompareConst(bits, base, N, flag, abase + (bits*212 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))
+  ccCondSub(bits, base, N, flag, abase + (bits*212 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))))
 
-gadget ccModAddClean(bits, base, N, cst, flag, abase):
+gadget ccModAddClean(bits, base, N, cst, flag, abase, Surface[1] Q):
   ccModAddDirty(bits, base, N, cst, flag, abase)
-  ccCompareConst(bits, base, cst, flag, abase + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21))))))
+  ccCompareConst(bits, base, cst, flag, abase + (bits*212 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212 + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212)))))) + (bits*21 + (bits*212 + (bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212 + bits*21)))))
 
-gadget ccModAddCleanGate(bits, N, cst, abase):
+gadget ccModAddCleanGate(bits, N, cst, abase, Surface[1] Q):
   if cst = 0:
   else:
-    ccModAddClean(bits, 2, N, cst, 1, abase + #e0*(bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))) + (bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21) + (bits*212 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212) + bits*((1 - ((2^bits - N)/2^b%2 - 1 + (1 - (2^bits - N)/2^b%2)))*21)))) + (bits*212 + (1 + (8 + (1 + (5 + (1 + (5 + bits*((bits - 1 - #d0 + 1 - (bits - 1 - #d0))*212))))))))))
+    ccModAddClean(bits, 2, N, cst, 1, abase)
 

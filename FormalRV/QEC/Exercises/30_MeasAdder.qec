@@ -4,7 +4,7 @@ witness n=2
 codes:
   Surface [[9,1,3]]
 
-gadget gidneyInterior(i, abase):
+gadget gidneyInterior(i, abase, Surface[6] Q):
   alloc anc[abase,abase + 1)
   alloc anc[abase + 1,abase + 1 + 5):
     request route[1,0,2)
@@ -294,7 +294,7 @@ gadget gidneyInterior(i, abase):
   extract rounds=3
   decode rounds=3
 
-gadget gidneyFirst(abase):
+gadget gidneyFirst(abase, Surface[6] Q):
   alloc anc[abase,abase + 1)
   alloc anc[abase + 1,abase + 1 + 5):
     request route[1,0,2)
@@ -557,7 +557,7 @@ gadget gidneyFirst(abase):
   extract rounds=3
   decode rounds=3
 
-gadget gidneyLast(i, abase):
+gadget gidneyLast(i, abase, Surface[6] Q):
   alloc anc[abase,abase + 1)
   alloc anc[abase + 1,abase + 1 + 5):
     request route[1,0,2)
@@ -766,8 +766,8 @@ gadget gidneyLast(i, abase):
   extract rounds=3
   decode rounds=3
   if 0 < i:
-    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + #g0*21,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + #g0*21 + 1)
-    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + #g0*21 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + #g0*21 + 1 + 8):
+    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1)
+    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8):
       request route[1,0,3)
       merge Z[Q[3*(i - 1) + 2][0]] X[Q[3*i + 2][0]] Z[Q[ancPatch0][0]]:
         extract rounds=3
@@ -775,8 +775,8 @@ gadget gidneyLast(i, abase):
       release
     extract rounds=3
     decode rounds=3
-    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + #g0*21 + 1 + 8,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + #g0*21 + 1 + 8 + 1)
-    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + #g0*21 + 1 + 8 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + #g0*21 + 1 + 8 + 1 + 5):
+    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8 + 1)
+    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5):
       request route[1,0,2)
       merge Z[Q[3*(i - 1) + 2][0]] Z[Q[ancPatch0][0]]:
         extract rounds=3
@@ -784,8 +784,8 @@ gadget gidneyLast(i, abase):
       release
     extract rounds=3
     decode rounds=3
-    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + #g0*21 + 1 + 8 + 1 + 5,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + #g0*21 + 1 + 8 + 1 + 5 + 1)
-    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + #g0*21 + 1 + 8 + 1 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + #g0*21 + 1 + 8 + 1 + 5 + 1 + 5):
+    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1)
+    alloc anc[abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1,abase + 1 + 5 + 1 + 5 + 1 + 5 + 5 + 6 + 5 + 6 + 5 + 6 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 8 + 9 + 1 + 8 + 11 + 12 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8 + 1 + 5 + 1 + 5):
       request route[1,0,2)
       merge X[Q[3*i + 2][0]] Z[Q[ancPatch0][0]]:
         extract rounds=3
@@ -794,7 +794,7 @@ gadget gidneyLast(i, abase):
     extract rounds=3
     decode rounds=3
 
-gadget finalCxCascade(n, abase):
+gadget finalCxCascade(n, abase, Surface[6] Q):
   for 0 <= i < n:
     alloc anc[abase + i*21,abase + i*21 + 1)
     alloc anc[abase + i*21 + 1,abase + i*21 + 1 + 8):
@@ -824,10 +824,10 @@ gadget finalCxCascade(n, abase):
     extract rounds=3
     decode rounds=3
 
-gadget gidneyMeasLastRev(i, cb, abase):
+gadget gidneyMeasLastRev(i, cb, abase, Surface[6] Q):
   if 0 < i:
-    alloc anc[abase + #g0*21,abase + #g0*21 + 1)
-    alloc anc[abase + #g0*21 + 1,abase + #g0*21 + 1 + 8):
+    alloc anc[abase,abase + 1)
+    alloc anc[abase + 1,abase + 1 + 8):
       request route[1,0,3)
       merge Z[Q[3*(i - 1) + 2][0]] X[Q[3*i + 2][0]] Z[Q[ancPatch0][0]]:
         extract rounds=3
@@ -835,8 +835,8 @@ gadget gidneyMeasLastRev(i, cb, abase):
       release
     extract rounds=3
     decode rounds=3
-    alloc anc[abase + #g0*21 + 1 + 8,abase + #g0*21 + 1 + 8 + 1)
-    alloc anc[abase + #g0*21 + 1 + 8 + 1,abase + #g0*21 + 1 + 8 + 1 + 5):
+    alloc anc[abase + 1 + 8,abase + 1 + 8 + 1)
+    alloc anc[abase + 1 + 8 + 1,abase + 1 + 8 + 1 + 5):
       request route[1,0,2)
       merge Z[Q[3*(i - 1) + 2][0]] Z[Q[ancPatch0][0]]:
         extract rounds=3
@@ -844,8 +844,8 @@ gadget gidneyMeasLastRev(i, cb, abase):
       release
     extract rounds=3
     decode rounds=3
-    alloc anc[abase + #g0*21 + 1 + 8 + 1 + 5,abase + #g0*21 + 1 + 8 + 1 + 5 + 1)
-    alloc anc[abase + #g0*21 + 1 + 8 + 1 + 5 + 1,abase + #g0*21 + 1 + 8 + 1 + 5 + 1 + 5):
+    alloc anc[abase + 1 + 8 + 1 + 5,abase + 1 + 8 + 1 + 5 + 1)
+    alloc anc[abase + 1 + 8 + 1 + 5 + 1,abase + 1 + 8 + 1 + 5 + 1 + 5):
       request route[1,0,2)
       merge X[Q[3*i + 2][0]] Z[Q[ancPatch0][0]]:
         extract rounds=3
@@ -853,8 +853,8 @@ gadget gidneyMeasLastRev(i, cb, abase):
       release
     extract rounds=3
     decode rounds=3
-  alloc anc[abase + (1 - (1 - (i - 0)))*21,abase + (1 - (1 - (i - 0)))*21 + 1)
-  alloc anc[abase + (1 - (1 - (i - 0)))*21 + 1,abase + (1 - (1 - (i - 0)))*21 + 1 + 5):
+  alloc anc[abase + 21,abase + 21 + 1)
+  alloc anc[abase + 21 + 1,abase + 21 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -862,8 +862,8 @@ gadget gidneyMeasLastRev(i, cb, abase):
     release
   extract rounds=3
   decode rounds=3
-  alloc anc[abase + (1 - (1 - (i - 0)))*21 + 1 + 5,abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1)
-  alloc anc[abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1,abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5):
+  alloc anc[abase + 21 + 1 + 5,abase + 21 + 1 + 5 + 1)
+  alloc anc[abase + 21 + 1 + 5 + 1,abase + 21 + 1 + 5 + 1 + 5):
     request route[1,0,2)
     merge X[Q[3*i + 2][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -871,8 +871,8 @@ gadget gidneyMeasLastRev(i, cb, abase):
     release
   extract rounds=3
   decode rounds=3
-  alloc anc[abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5,abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1)
-  alloc anc[abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1,abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5):
+  alloc anc[abase + 21 + 1 + 5 + 1 + 5,abase + 21 + 1 + 5 + 1 + 5 + 1)
+  alloc anc[abase + 21 + 1 + 5 + 1 + 5 + 1,abase + 21 + 1 + 5 + 1 + 5 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[3*i + 2][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -882,8 +882,8 @@ gadget gidneyMeasLastRev(i, cb, abase):
   decode rounds=3
   extract rounds=3
   decode rounds=3
-  alloc anc[abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5,abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 1)
-  alloc anc[abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 1,abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5):
+  alloc anc[abase + 21 + 1 + 5 + 1 + 5 + 1 + 5,abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 1)
+  alloc anc[abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 1,abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[3*i][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -891,8 +891,8 @@ gadget gidneyMeasLastRev(i, cb, abase):
     release
   extract rounds=3
   decode rounds=3
-  alloc anc[abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5,abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1)
-  alloc anc[abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1,abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5):
+  alloc anc[abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5,abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1)
+  alloc anc[abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1,abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5):
     request route[1,0,2)
     merge Z[Q[3*i + 1][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -900,8 +900,8 @@ gadget gidneyMeasLastRev(i, cb, abase):
     release
   extract rounds=3
   decode rounds=3
-  alloc anc[abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5,abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1)
-  alloc anc[abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1,abase + (1 - (1 - (i - 0)))*21 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8):
+  alloc anc[abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5,abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1)
+  alloc anc[abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1,abase + 21 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + 8):
     request route[1,0,3)
     merge Z[Q[3*i][0]] Z[Q[3*i + 1][0]] Z[Q[ancPatch0][0]]:
       extract rounds=3
@@ -910,7 +910,7 @@ gadget gidneyMeasLastRev(i, cb, abase):
   extract rounds=3
   decode rounds=3
 
-gadget gidneyMeasInteriorRev(i, cb, abase):
+gadget gidneyMeasInteriorRev(i, cb, abase, Surface[6] Q):
   alloc anc[abase,abase + 1)
   alloc anc[abase + 1,abase + 1 + 8):
     request route[1,0,3)
@@ -1049,7 +1049,7 @@ gadget gidneyMeasInteriorRev(i, cb, abase):
   extract rounds=3
   decode rounds=3
 
-gadget gidneyMeasFirstRev(cb, abase):
+gadget gidneyMeasFirstRev(cb, abase, Surface[6] Q):
   alloc anc[abase,abase + 1)
   alloc anc[abase + 1,abase + 1 + 8):
     request route[1,0,3)
@@ -1161,7 +1161,7 @@ gadget gidneyMeasFirstRev(cb, abase):
   extract rounds=3
   decode rounds=3
 
-gadget measANDNRelease(r, tgt, anc, s, abase):
+gadget measANDNRelease(r, tgt, anc, s, abase, Surface[6] Q):
   alloc anc[abase,abase + 1)
   alloc anc[abase + 1,abase + 1 + 5):
     request route[1,0,2)
@@ -1219,27 +1219,27 @@ gadget measANDNRelease(r, tgt, anc, s, abase):
   extract rounds=3
   decode rounds=3
 
-gadget gidneyForwardProp(m, abase):
+gadget gidneyForwardProp(m, abase, Surface[6] Q):
   for 0 <= i < m:
     if 0 < i:
-      gidneyInterior(i, abase + i*((1 - (1 - (i - 0)))*233 + (1 - (1 - (1 - (i - 0))))*212) + #g0*233)
+      gidneyInterior(i, abase + i*445)
     else:
-      gidneyFirst(abase + i*((1 - (1 - (i - 0)))*233 + (1 - (1 - (1 - (i - 0))))*212) + (1 - (1 - (i - 0)))*233 + #e0*212)
+      gidneyFirst(abase + i*445 + 233)
 
-gadget gidneyMeasReverse(n, cb, abase):
+gadget gidneyMeasReverse(n, cb, abase, Surface[6] Q):
   gidneyMeasLastRev(n - 1, cb, abase)
   for 0 <= k < n - 2:
-    gidneyMeasInteriorRev(n - 2 - k, cb + 1 + k, abase + ((1 - (1 - (n - 1)))*21 + 39) + k*102)
-  gidneyMeasFirstRev(cb + n - 1, abase + ((1 - (1 - (n - 1)))*21 + 39) + (n - 2)*102)
+    gidneyMeasInteriorRev(n - 2 - k, cb + 1 + k, abase + 60 + k*102)
+  gidneyMeasFirstRev(cb + n - 1, abase + 60 + (n - 2)*102)
 
-gadget gidneyForward(n, abase):
+gadget gidneyForward(n, abase, Surface[6] Q):
   gidneyForwardProp(n - 1, abase)
-  gidneyLast(n - 1, abase + (n - 1)*((1 - (1 - i))*233 + (1 - (1 - (1 - i)))*212))
+  gidneyLast(n - 1, abase + (n - 1)*445)
 
-gadget gidneyAddMeasured(n, cb, abase):
+gadget gidneyAddMeasured(n, cb, abase, Surface[6] Q):
   gidneyForward(n, abase)
-  finalCxCascade(n, abase + ((n - 1)*((1 - (1 - i))*233 + (1 - (1 - (1 - i)))*212) + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (1 - (1 - (n - 1)))*21))))))))))))))))))))))))))))))))))
-  gidneyMeasReverse(n, cb, abase + ((n - 1)*((1 - (1 - i))*233 + (1 - (1 - (1 - i)))*212) + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (1 - (1 - (n - 1)))*21))))))))))))))))))))))))))))))))) + n*21)
+  finalCxCascade(n, abase + ((n - 1)*445 + 191))
+  gidneyMeasReverse(n, cb, abase + ((n - 1)*445 + 191) + n*21)
 
-program[q: 3*n, c: 3*n + n, anc: (n - 1)*((1 - (1 - i))*233 + (1 - (1 - (1 - i)))*212) + (1 + (5 + (1 + (5 + (1 + (5 + (5 + (6 + (5 + (6 + (5 + (6 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (8 + (9 + (1 + (8 + (11 + (12 + (1 + (5 + (1 + (5 + (1 + (5 + (1 - (1 - (n - 1)))*21)))))))))))))))))))))))))))))))) + (n*21 + ((1 - (1 - (n - 1)))*21 + 39 + ((n - 2)*102 + 81)))] (Surface[6] Q):
+program[q: 3*n, c: 3*n + n, anc: (n - 1)*445 + 191 + (n*21 + (60 + ((n - 2)*102 + 81)))] (Surface[6] Q):
   gidneyAddMeasured(n, 0, 0)

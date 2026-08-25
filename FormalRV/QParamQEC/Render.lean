@@ -595,8 +595,12 @@ would leave four of the fourteen with nothing to compile TO — which is how the
 as `OK nodes=1` for a program that does not exist. -/
 
 /-- `gadget nm(a, b):` followed by its body, indented. -/
-def gadgetBlock (D : QecDecl) (nm : String) (formals : List String) (body : QECProg) : List String :=
-  ("gadget " ++ nm ++ "(" ++ String.intercalate ", " formals ++ "):")
+def gadgetBlock (D : QecDecl) (nm : String) (formals : List String) (body : QECProg)
+    (regs : List File.RegDecl := []) : List String :=
+  -- ★★ §0b: the signature carries the INDEX formals AND the registers this gadget declares, so a
+  --   reader can see which blocks the body is entitled to address.
+  let ps := formals ++ regs.map (fun r => r.tyName ++ "[" ++ r.count.pretty ++ "] " ++ r.name)
+  ("gadget " ++ nm ++ "(" ++ String.intercalate ", " ps ++ "):")
     :: emit 2 (itemsOf D body)
 
 /-- **THE ARTIFACT.**  ⚠ No comments: these are read as PROGRAMS.
@@ -618,7 +622,8 @@ def renderFile (f : QecFile) : String :=
     else ("codes:" :: codeTypeLines f.decl) ++ [""]
   -- ★★★ GADGET BLOCKS COME FIRST, because a call may only name a gadget declared EARLIER — the
   --   reader's C8, and the same order `resolveEnv` relies on to terminate without a fuel.
-  let gads := f.gadgets.flatMap (fun g => gadgetBlock f.decl g.name g.formals g.body ++ [""])
+  let gads := f.gadgets.flatMap (fun g =>
+    gadgetBlock f.decl g.name g.formals g.body g.regs ++ [""])
   let body := emit 2 (itemsOf f.decl f.prog)
   let prog :=
     ("program[q: " ++ f.qubits.pretty ++ ", c: " ++ f.cbits.pretty
@@ -634,7 +639,8 @@ that calls another gadget has the callee's body spliced in under one-trip binder
 The NAMED blocks are real and the file is a library; what is not yet true is that a call INSIDE one
 survives as a call.  That is owner ruling 1b and it is open — see `.refactor/PROMPT_QEC_LANGUAGE.md`
 §2.  Recorded here rather than left for a reader to discover from the line count. -/
-def renderLibrary (f : QecFile) (gs : List (String × List String × QECProg)) : String :=
+def renderLibrary (f : QecFile)
+    (gs : List (String × List String × QECProg × List File.RegDecl)) : String :=
   let hdr :=
     (if f.params.isEmpty then [] else ["params  " ++ String.intercalate ", " f.params])
       ++ f.points.map witnessLine
@@ -642,7 +648,7 @@ def renderLibrary (f : QecFile) (gs : List (String × List String × QECProg)) :
   let codes :=
     if f.decl.families.isEmpty then []
     else ("codes:" :: codeTypeLines f.decl) ++ [""]
-  let blocks := gs.flatMap (fun g => gadgetBlock f.decl g.1 g.2.1 g.2.2 ++ [""])
+  let blocks := gs.flatMap (fun g => gadgetBlock f.decl g.1 g.2.1 g.2.2.1 g.2.2.2 ++ [""])
   let res := if f.claims.isEmpty then [] else [resourceLine f.claims]
   String.intercalate "\n" (hdr ++ codes ++ blocks ++ res) ++ "\n"
 
