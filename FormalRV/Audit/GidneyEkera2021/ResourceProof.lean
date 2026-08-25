@@ -7926,4 +7926,449 @@ theorem gLaRwAtLoaded_refutes_a_copy_blind_cost (dim weV wmV Wv b g p tOffv : Na
 #print axioms gLaRwAtLoaded_unelaborated_call_refuses_to_price
 #print axioms gLaRwAtLoaded_refutes_a_copy_blind_cost
 
+/-! ## §22 ★★★★★★ `gMultiplyAddRwLoaded` — **THE Σ-FOLD: A LOOP WHOSE CELL IS A CALL WITH A MOVING
+    ARGUMENT**
+
+Body is `for 0 ≤ k < numWinMul: gLaRwAtLoaded(…, tOff := ((2·m + pass)·numWinMul + k)·tSize, …)`.
+The `clifford` line is literally a `.sum`, so the two halves meet as **`Grover.cost_call_forRange_sum`
+on the circuit and `evalF_sum_nat` on the spec** — the SAME shape as §19's `czUnlookup`, and the
+third and last application of the one technique §10′ named.
+
+★ THE OTHER FOUR KEYS ARE CONSTANT CELLS and fold by `Finset.sum_const`.  ⚠ `costN?_env_congr` is
+NOT on this path: `gLaRwAtLoaded_elab_cost` is already stated at an arbitrary `eenv`, so the loop's
+cell environment is just another instance.
+
+⚠ **THE `t` KEY IS NONLINEAR AGAIN.**  The circuit folds to `numWinMul · (7 · X)` and the artifact
+writes `(7 · numWinMul) · X`; `omega` refuses that, so the identity is `ring`-proved and rewritten
+at the ℕ level inside the cast rather than left to the arithmetic tactic.
+
+⚠⚠ **MEASURED INSIDE THE `requires`, AND THE FIRST POINT WAS OUTSIDE IT.**  This block requires
+`numWinMul = ceilDiv(pieceCount(bits,gSep)·pieceLen, wMul)`, which at `bits=4, gSep=2, pieceLen=2,
+wMul=1` is `ceilDiv(4,1) = 4` — the probe's first reading used `numWinMul = 1` and was therefore a
+confident number about a point the block excludes.  ℕ-monus clamps silently; the witness below is
+the repaired one. -/
+
+noncomputable def geCtxMA (dim weV wmV Wv b g p mv passv nwm tsz : Nat) (tT tB : Nat → Nat) :
+    Ctx :=
+  { ctxOf geTopReq dim [("wExp", weV), ("wMul", wmV), ("W", Wv), ("bits", b), ("gSep", g),
+                        ("pieceLen", p), ("m", mv), ("pass", passv), ("numWinMul", nwm),
+                        ("tSize", tsz)] with
+    arrs := [("T", fun j => ((tT j : ℕ) : ℂ)), ("Tbar", fun j => ((tB j : ℕ) : ℂ))] }
+
+theorem geCtxMA_vars (dim weV wmV Wv b g p mv passv nwm tsz : Nat) (tT tB : Nat → Nat) :
+    (geCtxMA dim weV wmV Wv b g p mv passv nwm tsz tT tB).vars =
+      [("dim", ((dim : ℕ) : ℂ)), ("wExp", ((weV : ℕ) : ℂ)), ("wMul", ((wmV : ℕ) : ℂ)),
+       ("W", ((Wv : ℕ) : ℂ)), ("bits", ((b : ℕ) : ℂ)), ("gSep", ((g : ℕ) : ℂ)),
+       ("pieceLen", ((p : ℕ) : ℂ)), ("m", ((mv : ℕ) : ℂ)), ("pass", ((passv : ℕ) : ℂ)),
+       ("numWinMul", ((nwm : ℕ) : ℂ)), ("tSize", ((tsz : ℕ) : ℂ))] := rfl
+
+theorem geCtxMA_lookupT (dim weV wmV Wv b g p mv passv nwm tsz : Nat) (tT tB : Nat → Nat)
+    (j : Nat) :
+    (geCtxMA dim weV wmV Wv b g p mv passv nwm tsz tT tB).lookupArr "T" j
+      = ((tT j : ℕ) : ℂ) := by
+  simp [Ctx.lookupArr, geCtxMA]
+
+theorem geCtxMA_lookupTbar (dim weV wmV Wv b g p mv passv nwm tsz : Nat) (tT tB : Nat → Nat)
+    (j : Nat) :
+    (geCtxMA dim weV wmV Wv b g p mv passv nwm tsz tT tB).lookupArr "Tbar" j
+      = ((tB j : ℕ) : ℂ) := by
+  simp [Ctx.lookupArr, geCtxMA]
+
+/-- the per-trip record stride, spelled INLINE as a `.prog` body must (§9.3): it is
+`measLookupAdd(wExp+wMul, W)` written out. -/
+abbrev maStride (WE WM WW : GExpr) : GExpr :=
+  .add (.add (.add (.sub (.pow (.lit 2) (.add WE WM)) (.lit 1)) WW)
+             (.sub (.sub (.pow (.lit 2) (.div (.add WE WM) (.lit 2)))
+                         (.div (.add WE WM) (.lit 2))) (.lit 1)))
+       (.sub (.sub (.pow (.lit 2) (.sub (.add WE WM) (.div (.add WE WM) (.lit 2))))
+                   (.sub (.add WE WM) (.div (.add WE WM) (.lit 2)))) (.lit 1))
+
+abbrev maBody (WE WM WW BITS GS PL PB WB AZ EB EW M PASS NWM TSZ CT CB : GExpr) : Circ :=
+  Circ.forRange "k" (.lit 0) NWM
+    (Circ.call "gLaRwAtLoaded"
+      [WE, WM, WW, BITS, GS, PL,
+       .add PB (.mul (.mod (.add M PASS) (.lit 2)) (.sub WB PB)),
+       .add PB (.mul (.mod (.add (.add M PASS) (.lit 1)) (.lit 2)) (.sub WB PB)),
+       AZ, EB, EW, M, .var "k", CT,
+       .mul (.add (.mul (.add (.mul (.lit 2) M) PASS) NWM) (.var "k")) TSZ,
+       .add CB (.mul (.var "k") (maStride WE WM WW))]
+      (MapExpr.gen (.var "#i")))
+
+theorem gMultiplyAddRwLoaded_defines :
+    ∃ d : GadgetDef, GadgetEnv.find geGadgets "gMultiplyAddRwLoaded" = some d
+      ∧ d.params = ["wExp", "wMul", "W", "bits", "gSep", "pieceLen", "pBase", "wBase",
+                    "addrZone", "eBase", "eWin", "m", "pass", "numWin", "numWinMul", "tSize",
+                    "ctrl", "cb"]
+      ∧ d.body = maBody (.var "wExp") (.var "wMul") (.var "W") (.var "bits") (.var "gSep")
+                   (.var "pieceLen") (.var "pBase") (.var "wBase") (.var "addrZone")
+                   (.var "eBase") (.var "eWin") (.var "m") (.var "pass") (.var "numWinMul")
+                   (.var "tSize") (.var "ctrl") (.var "cb") :=
+  ⟨_, rfl, rfl, rfl⟩
+
+def mulAddCliffN (weV wmV Wv b g p mv passv nwm tsz : Nat) (tT tB : Nat → Nat) : Nat :=
+  ∑ k ∈ Finset.range nwm,
+    (2 * weV + 2 * wmV
+      + cliffLookupAddN (weV + wmV) Wv b g p (((2 * mv + passv) * nwm + k) * tsz) tT tB)
+
+def mulAddCost (weV wmV Wv b g p mv passv nwm tsz : Nat) (tT tB : Nat → Nat) : Cost :=
+  { t := nwm * (7 * toffLookupAddN (weV + wmV) b g p),
+    toff := nwm * toffLookupAddN (weV + wmV) b g p,
+    cliff := mulAddCliffN weV wmV Wv b g p mv passv nwm tsz tT tB,
+    meas := nwm * measLookupAddN (weV + wmV) Wv }
+
+set_option maxHeartbeats 1000000 in
+/-- ★★★★★★ **THE LOOP, PRICED — `cost_call_forRange_sum` AT A CELL WHOSE `tOff` MOVES.** -/
+theorem gMultiplyAddRwLoaded_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    (weE wmE WE bE gE pE pbE wbE azE ebE ewE mE passE nwE nwmE tszE ctE cbE : GExpr)
+    (m : MapExpr) (hm : m.isId = true)
+    (tT tB : Nat → Nat)
+    (hTT : aenv.find? (fun q => q.1 == "T") = some ("T", tT))
+    (hTB : aenv.find? (fun q => q.1 == "Tbar") = some ("Tbar", tB))
+    (weV wmV Wv b g p mv passv nwm tsz : Nat)
+    (hwe : weE.eval eenv aenv = weV) (hwm : wmE.eval eenv aenv = wmV)
+    (hW : WE.eval eenv aenv = Wv) (hb : bE.eval eenv aenv = b) (hg : gE.eval eenv aenv = g)
+    (hp : pE.eval eenv aenv = p) (hmv : mE.eval eenv aenv = mv)
+    (hpass : passE.eval eenv aenv = passv) (hnwm : nwmE.eval eenv aenv = nwm)
+    (htsz : tszE.eval eenv aenv = tsz) (hw2 : 2 ≤ weV + wmV) :
+    (elabAt geGadgets aenv (f + 6 * (weV + wmV) + 26) eenv
+        (Circ.call "gMultiplyAddRwLoaded"
+          [weE, wmE, WE, bE, gE, pE, pbE, wbE, azE, ebE, ewE, mE, passE, nwE, nwmE, tszE, ctE,
+           cbE] m)).costN? 0 lenv aenv
+      = some (mulAddCost weV wmV Wv b g p mv passv nwm tsz tT tB) := by
+  subst hwe; subst hwm; subst hW; subst hb; subst hg; subst hp; subst hmv; subst hpass
+  subst hnwm; subst htsz
+  obtain ⟨d, hfind, hparams, hbody⟩ := gMultiplyAddRwLoaded_defines
+  have hsub : d.body.substE (d.params.zip
+      ([weE, wmE, WE, bE, gE, pE, pbE, wbE, azE, ebE, ewE, mE, passE, nwE, nwmE, tszE, ctE, cbE].map
+        (fun e => GExpr.lit (e.eval eenv aenv))))
+      = maBody (.lit (weE.eval eenv aenv)) (.lit (wmE.eval eenv aenv)) (.lit (WE.eval eenv aenv))
+          (.lit (bE.eval eenv aenv)) (.lit (gE.eval eenv aenv)) (.lit (pE.eval eenv aenv))
+          (.lit (pbE.eval eenv aenv)) (.lit (wbE.eval eenv aenv)) (.lit (azE.eval eenv aenv))
+          (.lit (ebE.eval eenv aenv)) (.lit (ewE.eval eenv aenv)) (.lit (mE.eval eenv aenv))
+          (.lit (passE.eval eenv aenv)) (.lit (nwmE.eval eenv aenv))
+          (.lit (tszE.eval eenv aenv)) (.lit (ctE.eval eenv aenv))
+          (.lit (cbE.eval eenv aenv)) := by
+    rw [hparams, hbody]; rfl
+  set W6 : Nat := 6 * (weE.eval eenv aenv + wmE.eval eenv aenv) with hW6
+  show (elabAt geGadgets aenv ((f + W6 + 24) + 2) eenv
+    (Circ.call "gMultiplyAddRwLoaded"
+      [weE, wmE, WE, bE, gE, pE, pbE, wbE, azE, ebE, ewE, mE, passE, nwE, nwmE, tszE, ctE,
+       cbE] m)).costN? 0 lenv aenv = _
+  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_call_forRange_sum
+    (genv := geGadgets) (aenv := aenv) eenv lenv (f + W6 + 24) hfind
+    [weE, wmE, WE, bE, gE, pE, pbE, wbE, azE, ebE, ewE, mE, passE, nwE, nwmE, tszE, ctE, cbE]
+    hm rfl hsub
+    (fun k => laRwAtCost (weE.eval eenv aenv) (wmE.eval eenv aenv) (WE.eval eenv aenv)
+      (bE.eval eenv aenv) (gE.eval eenv aenv) (pE.eval eenv aenv)
+      (((2 * mE.eval eenv aenv + passE.eval eenv aenv) * nwmE.eval eenv aenv + k)
+        * tszE.eval eenv aenv) tT tB) ?cell) ?_
+  case cell =>
+    intro k
+    have h := gLaRwAtLoaded_elab_cost (aenv := aenv)
+      (("k", (GExpr.lit 0).eval eenv aenv + k) :: eenv) lenv f
+      (.lit (weE.eval eenv aenv)) (.lit (wmE.eval eenv aenv)) (.lit (WE.eval eenv aenv))
+      (.lit (bE.eval eenv aenv)) (.lit (gE.eval eenv aenv)) (.lit (pE.eval eenv aenv))
+      (.add (.lit (pbE.eval eenv aenv))
+        (.mul (.mod (.add (.lit (mE.eval eenv aenv)) (.lit (passE.eval eenv aenv))) (.lit 2))
+          (.sub (.lit (wbE.eval eenv aenv)) (.lit (pbE.eval eenv aenv)))))
+      (.add (.lit (pbE.eval eenv aenv))
+        (.mul (.mod (.add (.add (.lit (mE.eval eenv aenv)) (.lit (passE.eval eenv aenv)))
+          (.lit 1)) (.lit 2))
+          (.sub (.lit (wbE.eval eenv aenv)) (.lit (pbE.eval eenv aenv)))))
+      (.lit (azE.eval eenv aenv)) (.lit (ebE.eval eenv aenv)) (.lit (ewE.eval eenv aenv))
+      (.lit (mE.eval eenv aenv)) (.var "k") (.lit (ctE.eval eenv aenv))
+      (.mul (.add (.mul (.add (.mul (.lit 2) (.lit (mE.eval eenv aenv)))
+        (.lit (passE.eval eenv aenv))) (.lit (nwmE.eval eenv aenv))) (.var "k"))
+        (.lit (tszE.eval eenv aenv)))
+      (.add (.lit (cbE.eval eenv aenv))
+        (.mul (.var "k") (maStride (.lit (weE.eval eenv aenv)) (.lit (wmE.eval eenv aenv))
+          (.lit (WE.eval eenv aenv)))))
+      (MapExpr.gen (.var "#i")) rfl tT tB hTT hTB
+      (weE.eval eenv aenv) (wmE.eval eenv aenv) (WE.eval eenv aenv) (bE.eval eenv aenv)
+      (gE.eval eenv aenv) (pE.eval eenv aenv)
+      (((2 * mE.eval eenv aenv + passE.eval eenv aenv) * nwmE.eval eenv aenv + k)
+        * tszE.eval eenv aenv)
+      rfl rfl rfl rfl rfl rfl (by simp [GExpr.eval]) hw2
+    rw [show f + 6 * (weE.eval eenv aenv + wmE.eval eenv aenv) + 24 = f + W6 + 24 from by
+          rw [hW6]] at h
+    exact h
+  · have hn : (GExpr.lit (nwmE.eval eenv aenv)).eval eenv aenv
+        - (GExpr.lit 0).eval eenv aenv = nwmE.eval eenv aenv := by simp [GExpr.eval]
+    rw [hn]
+    simp only [Option.some_inj, mulAddCost, mulAddCliffN, laRwAtCost, Cost.mk.injEq]
+    all_goals (and_intros <;> first | trivial | simp)
+
+theorem gMultiplyAddRwLoaded_resource_is_the_parse :
+    geMulAddReq.resource =
+      [ (ResKey.toffoli,
+         .mul (.var "numWinMul")
+           (.app "toffLookupAdd"
+             [.add (.var "wExp") (.var "wMul"), .var "bits", .var "gSep", .var "pieceLen"]))
+      , (ResKey.t,
+         .mul (.mul (.lit 7) (.var "numWinMul"))
+           (.app "toffLookupAdd"
+             [.add (.var "wExp") (.var "wMul"), .var "bits", .var "gSep", .var "pieceLen"]))
+      , (ResKey.clifford,
+         .sum "k" (.var "numWinMul")
+           (.add (.add (.mul (.lit 2) (.var "wExp")) (.mul (.lit 2) (.var "wMul")))
+             (.app "cliffLookupAdd"
+               [.add (.var "wExp") (.var "wMul"), .var "W", .var "bits", .var "gSep",
+                .var "pieceLen",
+                .mul (.add (.mul (.add (.mul (.lit 2) (.var "m")) (.var "pass"))
+                       (.var "numWinMul")) (.var "k")) (.var "tSize")])))
+      , (ResKey.rot, .lit 0)
+      , (ResKey.meas,
+         .mul (.var "numWinMul")
+           (.app "measLookupAdd" [.add (.var "wExp") (.var "wMul"), .var "W"])) ] := rfl
+
+set_option maxHeartbeats 1000000 in
+/-- ★★★★★★ **THE SPEC HALF — `evalF_sum_nat` WITH `cliffLookupAdd_value` AS THE CELL.**  The
+`Ctx`-general statement of §20b is what lets it be spent under the `Σ`'s binder at a MOVING `tOff`;
+a pinned version could not go there.  Third and last use of the technique. -/
+theorem gMultiplyAddRwLoaded_R_count_parsed (dim weV wmV Wv b g p mv passv nwm tsz : Nat)
+    (tT tB : Nat → Nat) (hbg : 1 ≤ b + g) :
+    specCostOK geMulAddReq geDefs 64 (geCtxMA dim weV wmV Wv b g p mv passv nwm tsz tT tB)
+      (mulAddCost weV wmV Wv b g p mv passv nwm tsz tT tB) := by
+  set c : Ctx := geCtxMA dim weV wmV Wv b g p mv passv nwm tsz tT tB with hc
+  have lwe : ∀ f, SExpr.evalF geDefs f c (.var "wExp") = ((weV : ℕ) : ℂ) := by
+    intro f; rw [evalF_var_any, hc]; simp [Ctx.lookupVar, geCtxMA_vars]
+  have lwm : ∀ f, SExpr.evalF geDefs f c (.var "wMul") = ((wmV : ℕ) : ℂ) := by
+    intro f; rw [evalF_var_any, hc]; simp [Ctx.lookupVar, geCtxMA_vars]
+  have lW : ∀ f, SExpr.evalF geDefs f c (.var "W") = ((Wv : ℕ) : ℂ) := by
+    intro f; rw [evalF_var_any, hc]; simp [Ctx.lookupVar, geCtxMA_vars]
+  have lb : ∀ f, SExpr.evalF geDefs f c (.var "bits") = ((b : ℕ) : ℂ) := by
+    intro f; rw [evalF_var_any, hc]; simp [Ctx.lookupVar, geCtxMA_vars]
+  have lg : ∀ f, SExpr.evalF geDefs f c (.var "gSep") = ((g : ℕ) : ℂ) := by
+    intro f; rw [evalF_var_any, hc]; simp [Ctx.lookupVar, geCtxMA_vars]
+  have lp : ∀ f, SExpr.evalF geDefs f c (.var "pieceLen") = ((p : ℕ) : ℂ) := by
+    intro f; rw [evalF_var_any, hc]; simp [Ctx.lookupVar, geCtxMA_vars]
+  have lm : ∀ f, SExpr.evalF geDefs f c (.var "m") = ((mv : ℕ) : ℂ) := by
+    intro f; rw [evalF_var_any, hc]; simp [Ctx.lookupVar, geCtxMA_vars]
+  have lpa : ∀ f, SExpr.evalF geDefs f c (.var "pass") = ((passv : ℕ) : ℂ) := by
+    intro f; rw [evalF_var_any, hc]; simp [Ctx.lookupVar, geCtxMA_vars]
+  have lnw : ∀ f, SExpr.evalF geDefs f c (.var "numWinMul") = ((nwm : ℕ) : ℂ) := by
+    intro f; rw [evalF_var_any, hc]; simp [Ctx.lookupVar, geCtxMA_vars]
+  have lts : ∀ f, SExpr.evalF geDefs f c (.var "tSize") = ((tsz : ℕ) : ℂ) := by
+    intro f; rw [evalF_var_any, hc]; simp [Ctx.lookupVar, geCtxMA_vars]
+  have lws : ∀ f, SExpr.evalF geDefs f c (.add (.var "wExp") (.var "wMul"))
+      = ((weV + wmV : ℕ) : ℂ) := fun f => evalF_add_nat geDefs f c _ _ weV wmV (lwe f) (lwm f)
+  have htoff : SExpr.evalF geDefs 64 c
+      (SExpr.app "toffLookupAdd"
+        [.add (.var "wExp") (.var "wMul"), .var "bits", .var "gSep", .var "pieceLen"])
+      = ((toffLookupAddN (weV + wmV) b g p : ℕ) : ℂ) :=
+    toffLookupAdd_value 60 c _ _ _ _ (weV + wmV) b g p hbg lws lb lg lp
+  have hmeas : SExpr.evalF geDefs 64 c
+      (SExpr.app "measLookupAdd" [.add (.var "wExp") (.var "wMul"), .var "W"])
+      = ((measLookupAddN (weV + wmV) Wv : ℕ) : ℂ) :=
+    measLookupAdd_value 60 c _ _ (weV + wmV) Wv lws lW
+  have hcliff : SExpr.evalF geDefs 64 c
+      (SExpr.sum "k" (.var "numWinMul")
+        (.add (.add (.mul (.lit 2) (.var "wExp")) (.mul (.lit 2) (.var "wMul")))
+          (.app "cliffLookupAdd"
+            [.add (.var "wExp") (.var "wMul"), .var "W", .var "bits", .var "gSep",
+             .var "pieceLen",
+             .mul (.add (.mul (.add (.mul (.lit 2) (.var "m")) (.var "pass"))
+                    (.var "numWinMul")) (.var "k")) (.var "tSize")])))
+      = ((mulAddCliffN weV wmV Wv b g p mv passv nwm tsz tT tB : ℕ) : ℂ) := by
+    refine (evalF_sum_nat geDefs 64 c "k" (.var "numWinMul") _ nwm
+        (fun k => 2 * weV + 2 * wmV
+          + cliffLookupAddN (weV + wmV) Wv b g p (((2 * mv + passv) * nwm + k) * tsz) tT tB)
+        ?_ ?_).trans ?_
+    · rw [lnw 64]; simp only [toN, toI_natCast, Int.toNat_natCast]
+    · intro k _
+      set c2 : Ctx := c.withVar "k" ((k : ℕ) : ℂ) with hc2
+      -- ⚠ NONE of the ten names is `"k"`, so `withVar` leaves every lookup alone.
+      have step : ∀ (v : String) (x : Nat), (("k" == v) = false) →
+          (∀ f, SExpr.evalF geDefs f c (.var v) = ((x : ℕ) : ℂ)) →
+          ∀ f, SExpr.evalF geDefs f c2 (.var v) = ((x : ℕ) : ℂ) := by
+        intro v x hvk hv f
+        rw [evalF_var_any]
+        have h : c2.lookupVar v = c.lookupVar v := by
+          rw [hc2]; simp [Ctx.withVar, Ctx.lookupVar, hvk]
+        rw [h]
+        have := hv f; rw [evalF_var_any] at this; exact this
+      have mwe := step "wExp" weV rfl lwe
+      have mwm := step "wMul" wmV rfl lwm
+      have mW := step "W" Wv rfl lW
+      have mb := step "bits" b rfl lb
+      have mg := step "gSep" g rfl lg
+      have mp := step "pieceLen" p rfl lp
+      have mm := step "m" mv rfl lm
+      have mpa := step "pass" passv rfl lpa
+      have mnw := step "numWinMul" nwm rfl lnw
+      have mts := step "tSize" tsz rfl lts
+      have mk : ∀ f, SExpr.evalF geDefs f c2 (.var "k") = ((k : ℕ) : ℂ) := by
+        intro f; rw [evalF_var_any, hc2]; simp [Ctx.withVar, Ctx.lookupVar]
+      have mws : ∀ f, SExpr.evalF geDefs f c2 (.add (.var "wExp") (.var "wMul"))
+          = ((weV + wmV : ℕ) : ℂ) :=
+        fun f => evalF_add_nat geDefs f c2 _ _ weV wmV (mwe f) (mwm f)
+      have mto : ∀ f, SExpr.evalF geDefs f c2
+          (.mul (.add (.mul (.add (.mul (.lit 2) (.var "m")) (.var "pass")) (.var "numWinMul"))
+            (.var "k")) (.var "tSize"))
+          = ((((2 * mv + passv) * nwm + k) * tsz : ℕ) : ℂ) := by
+        intro f
+        exact evalF_mul_nat geDefs f c2 _ _ ((2 * mv + passv) * nwm + k) tsz
+          (evalF_add_nat geDefs f c2 _ _ ((2 * mv + passv) * nwm) k
+            (evalF_mul_nat geDefs f c2 _ _ (2 * mv + passv) nwm
+              (evalF_add_nat geDefs f c2 _ _ (2 * mv) passv
+                (evalF_mul_nat geDefs f c2 _ _ 2 mv (evalF_lit_any geDefs f c2 2) (mm f))
+                (mpa f))
+              (mnw f))
+            (mk f))
+          (mts f)
+      have marrT : ∀ j, c2.lookupArr "T" j = ((tT j : ℕ) : ℂ) := by
+        intro j; rw [hc2]; show c.lookupArr "T" j = _
+        rw [hc]; exact geCtxMA_lookupT dim weV wmV Wv b g p mv passv nwm tsz tT tB j
+      have marrB : ∀ j, c2.lookupArr "Tbar" j = ((tB j : ℕ) : ℂ) := by
+        intro j; rw [hc2]; show c.lookupArr "Tbar" j = _
+        rw [hc]; exact geCtxMA_lookupTbar dim weV wmV Wv b g p mv passv nwm tsz tT tB j
+      exact evalF_add_nat geDefs 64 c2 _ _ (2 * weV + 2 * wmV)
+        (cliffLookupAddN (weV + wmV) Wv b g p (((2 * mv + passv) * nwm + k) * tsz) tT tB)
+        (evalF_add_nat geDefs 64 c2 _ _ (2 * weV) (2 * wmV)
+          (evalF_mul_nat geDefs 64 c2 _ _ 2 weV (evalF_lit_any geDefs 64 c2 2) (mwe 64))
+          (evalF_mul_nat geDefs 64 c2 _ _ 2 wmV (evalF_lit_any geDefs 64 c2 2) (mwm 64)))
+        (cliffLookupAdd_value 58 c2 _ _ _ _ _ _ (weV + wmV) Wv b g p
+          (((2 * mv + passv) * nwm + k) * tsz) tT tB hbg mws mW mb mg mp mto marrT marrB)
+    · rw [list_map_sum_range]; rfl
+  intro key val hmem
+  rw [gMultiplyAddRwLoaded_resource_is_the_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
+  · exact toI_of_natCast_eq (m := nwm * toffLookupAddN (weV + wmV) b g p)
+      (evalF_mul_nat geDefs 64 c _ _ nwm (toffLookupAddN (weV + wmV) b g p) (lnw 64) htoff)
+  · refine toI_of_natCast_eq (m := nwm * (7 * toffLookupAddN (weV + wmV) b g p)) ?_
+    have he := evalF_mul_nat geDefs 64 c
+      (.mul (.lit 7) (.var "numWinMul"))
+      (SExpr.app "toffLookupAdd"
+        [.add (.var "wExp") (.var "wMul"), .var "bits", .var "gSep", .var "pieceLen"])
+      (7 * nwm) (toffLookupAddN (weV + wmV) b g p)
+      (evalF_mul_nat geDefs 64 c _ _ 7 nwm (evalF_lit_any geDefs 64 c 7) (lnw 64)) htoff
+    rw [he, show 7 * nwm * toffLookupAddN (weV + wmV) b g p
+          = nwm * (7 * toffLookupAddN (weV + wmV) b g p) from by ring]
+  · exact toI_of_natCast_eq (m := mulAddCliffN weV wmV Wv b g p mv passv nwm tsz tT tB) hcliff
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := nwm * measLookupAddN (weV + wmV) Wv)
+      (evalF_mul_nat geDefs 64 c _ _ nwm (measLookupAddN (weV + wmV) Wv) (lnw 64) hmeas)
+
+theorem gMultiplyAddRwLoaded_R_count_parsed_holds
+    (dim weV wmV Wv b g p mv passv nwm tsz : Nat) (tT tB : Nat → Nat)
+    (hbg : 1 ≤ b + g) (hw2 : 2 ≤ weV + wmV) (env : VarEnv) (off : Nat)
+    (weE wmE WE bE gE pE pbE wbE azE ebE ewE mE passE nwE nwmE tszE ctE cbE : GExpr)
+    (m : MapExpr) (hm : m.isId = true)
+    (hwe : weE.eval env [("T", tT), ("Tbar", tB)] = weV)
+    (hwm : wmE.eval env [("T", tT), ("Tbar", tB)] = wmV)
+    (hW : WE.eval env [("T", tT), ("Tbar", tB)] = Wv)
+    (hb : bE.eval env [("T", tT), ("Tbar", tB)] = b)
+    (hg : gE.eval env [("T", tT), ("Tbar", tB)] = g)
+    (hp : pE.eval env [("T", tT), ("Tbar", tB)] = p)
+    (hmv : mE.eval env [("T", tT), ("Tbar", tB)] = mv)
+    (hpass : passE.eval env [("T", tT), ("Tbar", tB)] = passv)
+    (hnwm : nwmE.eval env [("T", tT), ("Tbar", tB)] = nwm)
+    (htsz : tszE.eval env [("T", tT), ("Tbar", tB)] = tsz) :
+    SpecCost env [("T", tT), ("Tbar", tB)]
+      (elabAt geGadgets [("T", tT), ("Tbar", tB)] (off + 6 * (weV + wmV) + 26) env
+        (Circ.call "gMultiplyAddRwLoaded"
+          [weE, wmE, WE, bE, gE, pE, pbE, wbE, azE, ebE, ewE, mE, passE, nwE, nwmE, tszE, ctE,
+           cbE] m))
+      geMulAddReq geDefs 64 (geCtxMA dim weV wmV Wv b g p mv passv nwm tsz tT tB) :=
+  Meaning.SpecCost.intro
+    (gMultiplyAddRwLoaded_elab_cost env env off weE wmE WE bE gE pE pbE wbE azE ebE ewE mE passE
+      nwE nwmE tszE ctE cbE m hm tT tB rfl rfl weV wmV Wv b g p mv passv nwm tsz
+      hwe hwm hW hb hg hp hmv hpass hnwm htsz hw2)
+    (gMultiplyAddRwLoaded_R_count_parsed dim weV wmV Wv b g p mv passv nwm tsz tT tB hbg)
+
+/-! ### §22a ⚠ ANTI-VACUITY — EVERY `requires` CONJUNCT CHECKED NUMERICALLY
+
+`gMultiplyAddRwLoaded` at `wExp = 1, wMul = 1, W = 3, bits = 4, gSep = 2, pieceLen = 2,
+pBase = 0, wBase = 10, addrZone = 20, eBase = 52, eWin = 0, m = 0, pass = 0, numWin = 1,
+numWinMul = 4, tSize = 8, ctrl = 53, cb = 0`, `dim = 64`.  `regWidth(4,2,2) = 10`,
+`pieceCount(4,2) = 2`, `zoneStride(1,1) = 8`:
+
+* `0 < numWinMul` — `0 < 4` ✓ · `0 < wMul` ✓ · `0 < wExp` ✓ · `pass < 2` — `0 < 2` ✓;
+* **`numWinMul = ceilDiv(pieceCount·pieceLen, wMul)`** — `⌈(2·2)/1⌉ = 4 = numWinMul` ✓
+  ★ THIS IS THE CONJUNCT THE FIRST PROBE VIOLATED (`numWinMul = 1`);
+* `pBase + regWidth ≤ wBase` — `0 + 10 ≤ 10` ✓;
+* `wBase + regWidth ≤ addrZone` — `10 + 10 ≤ 20` ✓;
+* `addrZone + numWinMul·zoneStride ≤ eBase` — `20 + 4·8 = 52 ≤ 52` ✓;
+* `eBase + (eWin+1)·wExp ≤ ctrl` — `52 + 1 = 53 ≤ 53` ✓;
+* `ctrl < dim` — `53 < 64` ✓. -/
+
+theorem gMultiplyAddRwLoaded_circuit_costs_fortyfour_toffoli :
+    Circ.cost? [] [("T", fun j => (7 * j + 3) % 8), ("Tbar", fun j => (5 * j + 1) % 8)]
+      (elabAt geGadgets [("T", fun j => (7 * j + 3) % 8), ("Tbar", fun j => (5 * j + 1) % 8)] 90 []
+        (Circ.call "gMultiplyAddRwLoaded"
+          [.lit 1, .lit 1, .lit 3, .lit 4, .lit 2, .lit 2, .lit 0, .lit 10, .lit 20, .lit 52,
+           .lit 0, .lit 0, .lit 0, .lit 1, .lit 4, .lit 8, .lit 53, .lit 0] MapExpr.idM))
+      = some { t := 308, toff := 44, cliff := 308, meas := 24 } := rfl
+
+theorem gMultiplyAddRwLoaded_column_is_satisfiable :
+    SpecCost [] [("T", fun j => (7 * j + 3) % 8), ("Tbar", fun j => (5 * j + 1) % 8)]
+      (elabAt geGadgets [("T", fun j => (7 * j + 3) % 8), ("Tbar", fun j => (5 * j + 1) % 8)]
+        (0 + 6 * (1 + 1) + 26) []
+        (Circ.call "gMultiplyAddRwLoaded"
+          [.lit 1, .lit 1, .lit 3, .lit 4, .lit 2, .lit 2, .lit 0, .lit 10, .lit 20, .lit 52,
+           .lit 0, .lit 0, .lit 0, .lit 1, .lit 4, .lit 8, .lit 53, .lit 0] MapExpr.idM))
+      geMulAddReq geDefs 64
+      (geCtxMA 64 1 1 3 4 2 2 0 0 4 8 (fun j => (7 * j + 3) % 8) (fun j => (5 * j + 1) % 8)) :=
+  gMultiplyAddRwLoaded_R_count_parsed_holds 64 1 1 3 4 2 2 0 0 4 8
+    (fun j => (7 * j + 3) % 8) (fun j => (5 * j + 1) % 8) (by omega) (by omega) [] 0
+    (.lit 1) (.lit 1) (.lit 3) (.lit 4) (.lit 2) (.lit 2) (.lit 0) (.lit 10) (.lit 20) (.lit 52)
+    (.lit 0) (.lit 0) (.lit 0) (.lit 1) (.lit 4) (.lit 8) (.lit 53) (.lit 0) MapExpr.idM rfl
+    rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl
+
+theorem gMultiplyAddRwLoaded_unelaborated_call_refuses_to_price (env : VarEnv) :
+    Circ.cost? env [("T", fun j => (7 * j + 3) % 8), ("Tbar", fun j => (5 * j + 1) % 8)]
+      (elabAt geGadgets [("T", fun j => (7 * j + 3) % 8), ("Tbar", fun j => (5 * j + 1) % 8)] 0 env
+        (Circ.call "gMultiplyAddRwLoaded"
+          [.lit 1, .lit 1, .lit 3, .lit 4, .lit 2, .lit 2, .lit 0, .lit 10, .lit 20, .lit 52,
+           .lit 0, .lit 0, .lit 0, .lit 1, .lit 4, .lit 8, .lit 53, .lit 0] MapExpr.idM))
+      = none := rfl
+
+/-- ⚠⚠ **A COST THAT DROPS THE PER-TRIP `2·wExp + 2·wMul` IS REFUTED.**  Inside the `Σ` the four
+`copyWindowTo` calls are paid ONCE PER TRIP, so forgetting them costs `numWinMul·(2·wExp + 2·wMul)`
+— which `Finset.sum_add_distrib` makes an equation `omega` can refute. -/
+theorem gMultiplyAddRwLoaded_refutes_a_per_trip_copy_blind_cost
+    (dim weV wmV Wv b g p mv passv nwm tsz : Nat) (tT tB : Nat → Nat) (hbg : 1 ≤ b + g)
+    (hnz : nwm * (2 * weV + 2 * wmV) ≠ 0) :
+    ¬ specCostOK geMulAddReq geDefs 64 (geCtxMA dim weV wmV Wv b g p mv passv nwm tsz tT tB)
+        { mulAddCost weV wmV Wv b g p mv passv nwm tsz tT tB with
+          cliff := ∑ k ∈ Finset.range nwm,
+            cliffLookupAddN (weV + wmV) Wv b g p (((2 * mv + passv) * nwm + k) * tsz) tT tB } := by
+  intro h
+  have hgood := gMultiplyAddRwLoaded_R_count_parsed dim weV wmV Wv b g p mv passv nwm tsz tT tB hbg
+  have hmem : (ResKey.clifford,
+      (SExpr.sum "k" (.var "numWinMul")
+        (.add (.add (.mul (.lit 2) (.var "wExp")) (.mul (.lit 2) (.var "wMul")))
+          (.app "cliffLookupAdd"
+            [.add (.var "wExp") (.var "wMul"), .var "W", .var "bits", .var "gSep",
+             .var "pieceLen",
+             .mul (.add (.mul (.add (.mul (.lit 2) (.var "m")) (.var "pass"))
+                    (.var "numWinMul")) (.var "k")) (.var "tSize")]))))
+        ∈ geMulAddReq.resource := by
+    rw [gMultiplyAddRwLoaded_resource_is_the_parse]; simp
+  have h1 := h _ _ hmem
+  have h2 := hgood _ _ hmem
+  dsimp only at h1 h2
+  rw [← h1] at h2
+  have key : ∑ k ∈ Finset.range nwm,
+      (2 * weV + 2 * wmV
+        + cliffLookupAddN (weV + wmV) Wv b g p (((2 * mv + passv) * nwm + k) * tsz) tT tB)
+      = nwm * (2 * weV + 2 * wmV)
+        + ∑ k ∈ Finset.range nwm,
+            cliffLookupAddN (weV + wmV) Wv b g p (((2 * mv + passv) * nwm + k) * tsz) tT tB := by
+    rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, smul_eq_mul]
+  simp only [mulAddCost, mulAddCliffN, key] at h2
+  omega
+
+-- §22 — the Σ-fold (2026-08-25)
+#print axioms gMultiplyAddRwLoaded_defines
+#print axioms gMultiplyAddRwLoaded_elab_cost
+#print axioms gMultiplyAddRwLoaded_resource_is_the_parse
+#print axioms gMultiplyAddRwLoaded_R_count_parsed
+#print axioms gMultiplyAddRwLoaded_R_count_parsed_holds
+#print axioms gMultiplyAddRwLoaded_circuit_costs_fortyfour_toffoli
+#print axioms gMultiplyAddRwLoaded_column_is_satisfiable
+#print axioms gMultiplyAddRwLoaded_unelaborated_call_refuses_to_price
+#print axioms gMultiplyAddRwLoaded_refutes_a_per_trip_copy_blind_cost
+
 end FormalRV.Audit.GidneyEkera2021.ResourceProof

@@ -1,5 +1,10 @@
 /-
   scripts/ge_probe_larwat.lean — ⚠ PROBE.  Concrete costs for §21/§22/§23's anti-vacuity pins.
+
+  ⚠⚠ MEASURED **INSIDE** EACH BLOCK'S OWN `requires`.  The first version of this probe used
+  `numWinMul = 1`, which VIOLATES `numWinMul = ceilDiv(pieceCount(bits,gSep)*pieceLen, wMul)`
+  (`= ceilDiv(2*2, 1) = 4` at these widths).  ℕ-monus clamps silently, so a spec read outside its
+  own precondition yields a confident wrong number; the points below are the repaired ones.
 -/
 import FormalRV.QParamSpec.Corpus.Rail
 import FormalRV.QParamSpec.QParamFromProg
@@ -30,20 +35,20 @@ def aE : ArrEnv := [("T", tT), ("Tbar", tB)]
       (fun c => (c.t, c.toff, c.cliff, c.rot, c.meas))
 
 -- gMultiplyAddRwLoaded(wExp=1, wMul=1, W=3, bits=4, gSep=2, pieceLen=2, pBase=0, wBase=10,
---   addrZone=20, eBase=36, eWin=0, m=0, pass=0, numWin=1, numWinMul=1, tSize=8, ctrl=37, cb=0)
+--   addrZone=20, eBase=52, eWin=0, m=0, pass=0, numWin=1, numWinMul=4, tSize=8, ctrl=53, cb=0)
 #eval (Circ.cost? [] aE (elabAt pG aE 90 []
   (Circ.call "gMultiplyAddRwLoaded"
-    [.lit 1, .lit 1, .lit 3, .lit 4, .lit 2, .lit 2, .lit 0, .lit 10, .lit 20, .lit 36,
-     .lit 0, .lit 0, .lit 0, .lit 1, .lit 1, .lit 8, .lit 37, .lit 0] MapExpr.idM))).map
+    [.lit 1, .lit 1, .lit 3, .lit 4, .lit 2, .lit 2, .lit 0, .lit 10, .lit 20, .lit 52,
+     .lit 0, .lit 0, .lit 0, .lit 1, .lit 4, .lit 8, .lit 53, .lit 0] MapExpr.idM))).map
       (fun c => (c.t, c.toff, c.cliff, c.rot, c.meas))
 
 -- gModExpIdealLoaded(wExp=1, wMul=1, W=3, bits=4, gSep=2, pieceLen=2, pBase=0, wBase=10,
---   addrZone=20, expWire=36, recBase=38, numMults=1, numWin=1, numWinMul=1, tSize=8,
---   ctrl=39, cb=0, nA=1)
+--   addrZone=20, expWire=52, recBase=53, numMults=1, numWin=1, numWinMul=4, tSize=8,
+--   ctrl=54, cb=0, nA=1)
 #eval (Circ.cost? [] aE (elabAt pG aE 100 []
   (Circ.call "gModExpIdealLoaded"
-    [.lit 1, .lit 1, .lit 3, .lit 4, .lit 2, .lit 2, .lit 0, .lit 10, .lit 20, .lit 36,
-     .lit 38, .lit 1, .lit 1, .lit 1, .lit 8, .lit 39, .lit 0, .lit 1] MapExpr.idM))).map
+    [.lit 1, .lit 1, .lit 3, .lit 4, .lit 2, .lit 2, .lit 0, .lit 10, .lit 20, .lit 52,
+     .lit 53, .lit 1, .lit 1, .lit 4, .lit 8, .lit 54, .lit 0, .lit 1] MapExpr.idM))).map
       (fun c => (c.t, c.toff, c.cliff, c.rot, c.meas))
 
 end GeProbeLaRwAt
