@@ -284,13 +284,13 @@ spec gidneyMeasLastRev:
 
     resource   { toffoli:   0,
                  t:         0,
-                 clifford:  6,
+                 clifford: 8,
                  rot:       0,
                  meas:      1,
                  depth:     6,
                  toffdepth: 0,
                  width:     2,
-                 ops:       7,
+                 ops: 9,
                  qubits:    4 }
 
 gadget gidneyMeasInteriorRev[q: 3*i+5, c: cb+1](i, cb):
@@ -316,13 +316,13 @@ spec gidneyMeasInteriorRev:
 
     resource   { toffoli:   0,
                  t:         0,
-                 clifford:  8,
+                 clifford: 10,
                  rot:       0,
                  meas:      1,
                  depth:     8,
                  toffdepth: 0,
                  width:     2,
-                 ops:       9,
+                 ops: 11,
                  qubits:    6 }
 
 gadget gidneyMeasFirstRev[q: 5, c: cb+1](cb):
@@ -335,6 +335,22 @@ gadget gidneyMeasFirstRev[q: 5, c: cb+1](cb):
     CZ(0, 1)
     X(1)
     X(2)
+# ⚠⚠⚠ CLIFFORD/OPS CORRECTED 2026-08-24 — THESE FOUR ROWS WERE REFUTED BY `Circ.cost?`.
+# Each was SHORT BY EXACTLY 2 CLIFFORDS, and the cause is the same in all four: `CZ`.
+# The blocks counted `CZ` as ONE gate.  The canonical pricer charges THREE — `Circ.CZ` goes
+# through `crzCost 0 = { cliff := 3 }` (`QParam/GateLang.lean:1726`).  These are the only four
+# gadgets in `FormalRV/Arithmetic/` carrying a `CZ`, which is why nothing else moved.
+#     gidneyMeasFirstRev    7 -> 9      gidneyMeasLastRev       6 -> 8
+#     gidneyMeasInteriorRev 8 -> 10     measANDNRelease         5 -> 7
+# ★ THE SPEC MOVED, NOT THE MODEL, and that is forced: `specCostOK` IS an equality against
+# `Circ.cost?`, so the pricer defines the obligation.  `ops` moves with it under ruling 6
+# (`ops = toffoli + clifford + rot + meas`).
+# ⚠ AND THE PRICER ITSELF HAS A FILED DEFECT — `crzCost-undercounts-by-one-rotation`
+# (GateLang.lean:1726, 2026-08-20, NOT FIXED): the emission is 3 S-class rotations + 2 CNOT, so
+# the honest charge is 5, not 3.  Repairing it MOVES every `Circ.CZ`, `cphase` and QFT ladder in
+# GE2021/Gidney/Shor, so it is filed rather than repaired — and when it IS repaired these four
+# numbers move again, to 11 / 10 / 12 / 9.  ⚠ `depth` is NOT updated here: it is not a
+# `specCostOK` key, so no proof constrains it and I have not measured it.
 spec gidneyMeasFirstRev:
   ∀ x < 2^5 .
     requires   5 ≤ dim  ∧  cb + 1 ≤ dim  ∧  5 ≤ cb
@@ -347,13 +363,13 @@ spec gidneyMeasFirstRev:
 
     resource   { toffoli:   0,
                  t:         0,
-                 clifford:  7,
+                 clifford: 9,
                  rot:       0,
                  meas:      1,
                  depth:     7,
                  toffdepth: 0,
                  width:     2,
-                 ops:       8,
+                 ops: 10,
                  qubits:    5 }
 
 gadget measANDNRelease[q: anc+1, c: s+1](r, tgt, anc, s):
@@ -377,11 +393,11 @@ spec measANDNRelease:
 
     resource   { toffoli:   0,
                  t:         0,
-                 clifford:  5,
+                 clifford: 7,
                  rot:       0,
                  meas:      1,
                  depth:     5,
                  toffdepth: 0,
                  width:     2,
-                 ops:       6,
+                 ops: 8,
                  qubits:    3 }
