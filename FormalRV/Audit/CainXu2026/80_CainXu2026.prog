@@ -201,7 +201,17 @@ define toffPP(k) = 2^k - k - 1
 
 define cliffPP(k) = k + 1
 
-define cliffPPRelease(k) = 3*toffPP(k) + k + 1
+# ⚠⚠ **A `CZ` COSTS THREE CLIFFORDS, NOT ONE** — `CZ(a, b)` parses to `Circ.ctrl a (Circ.Rz b 0)`
+#   and the frozen leaf price is `crzCost 0 = { cliff := 3 }` (`CZ = H·CX·H`).  The inner cell of
+#   `powerProductRelease` is `H ⨾ measure ⨾ when(CZ ⨾ X)` = `1 + 3 + 1 = 5` Cliffords, over
+#   `toffPP(k)` trips, plus the trailing `k` `CX`s and one `X`.
+#   ✅ THIS LINE READ `3*toffPP(k)` UNTIL 2026-08-25 AND WAS REFUTED BY ITS OWN CIRCUIT: the CZ was
+#   priced at ONE.  Measured `powerProductRelease` at `k = 0..4` — circuit `1, 2, 8, 24, 60`
+#   against the old line's `1, 2, 6, 16, 38`; `5*toffPP(k) + k + 1` is exact at all five.
+#   ★ The GE2021 lane — which is the SAME gadget body, Cain–Xu changing only the adder — has
+#   carried `5*toffPP(k) + k + 1` all along (`60_GE2021.prog:81`), derived there from the measured
+#   cell `{ cliff := 5, meas := 1 }`.  The two lanes DISAGREED and this one was wrong.
+define cliffPPRelease(k) = 5*toffPP(k) + k + 1
 
 define measPPRelease(k) = toffPP(k)
 
@@ -211,7 +221,14 @@ define czMasked(kL, kH, tOff) = Σ mL < 2^kL . (Σ mH < 2^kH . bit(Tbar[tOff + m
 
 define czUnlookup(ww, w, tOff) = Σ i < ww . czMasked(halfLo(w), halfHi(w), tOff*(ww*2^halfLo(w)) + i*2^halfLo(w))
 
-define cliffUnlookup(ww, w, tOff) = 2*ww + cliffPP(halfLo(w)) + cliffPP(halfHi(w)) + cliffPPRelease(halfLo(w)) + cliffPPRelease(halfHi(w)) + czUnlookup(ww, w, tOff)
+# ⚠⚠ THE SAME `crzCost 0 = 3` APPLIES TO `maskedPhaseFlips`, and the `3*` here is the SECOND half
+#   of the 2026-08-25 correction.  `czUnlookup` counts CZ GATES (one per set `Tbar` bit); the
+#   Clifford column must therefore charge `3*czUnlookup`, exactly as `60_GE2021.prog:91` does.
+#   ⚠ This half is INVISIBLE at `Tbar ≡ 0`, which is where the whole-program divergence was first
+#   measured — hence it had to be exercised on purpose.  Measured `cxUnlookup` at `(ww, w) = (1,3)`:
+#   circuit `17 / 23 / 29` at `Tbar ≡ 0 / 1 / 3` against the old line's `15 / 17 / 19`; and at
+#   `(2,4), Tbar ≡ 3`, circuit `74` against `38`.  The corrected line is exact at all four.
+define cliffUnlookup(ww, w, tOff) = 2*ww + cliffPP(halfLo(w)) + cliffPP(halfHi(w)) + cliffPPRelease(halfLo(w)) + cliffPPRelease(halfHi(w)) + 3*czUnlookup(ww, w, tOff)
 
 define measUnlookup(ww, w) = ww + measPPRelease(halfLo(w)) + measPPRelease(halfHi(w))
 
@@ -229,13 +246,33 @@ define measLaChain(we, wm, ww, nm, nwm) = 2*nm*nwm*measLookupAdd(we + wm, ww)
 define cliffLaChain(we, wm, ww, b, sep, plen, nm, nwm, ts) = Σ m < nm . (Σ p < 2 . (Σ k < nwm . (2*we + 2*wm + cliffLookupAdd(we + wm, ww, b, sep, plen, ((2*m + p)*nwm + k)*ts))))
 
 # ── the coherent exponent read-out (an ideal inverse QFT over the whole exponent register) ──
-# ⚠ `ctrl` over one `Rz(q,j)` is FIVE applications: two `CX` and THREE rotations at index `j+1`
-#   (`00_GRAMMAR.md` §9.4).  These three lines charge three, not two.
+# ★ `cxIQFTRead`'s inner trip `k` sits at `u = lo + k`, so its `Rz` index is `d = (m·we + i) − u
+#   = L − k` with `L = ladderLen(we, na, m, i)`: the indices enumerate `L, L−1, …, 1` and NEVER `0`.
+#   `crzCost` — the cost model these lines are compared against — splits them in exactly one place:
+#       crzCost 1     = rzCost 2 + rzCost 2 + {cliff:=2} = { t := 2, cliff := 2 }   (T-class)
+#       crzCost (j+2) = rzCost (j+3) + rzCost (j+3) + {cliff:=2} = { rot := 2, cliff := 2 }
+#   ⇒ per inner loop `t = 2·min(L,1)`, `rot = 2·max(L−1,0)`, `cliff = 2·L`, plus the outer trip's
+#   own `H` at `{cliff := 1}` — which is the `we` in the `clifford` line.  Identical, define for
+#   define, to `60_GE2021.prog`, whose column `gIdealIQFT_R_count_parsed` PROVES at every width.
+# ⚠ These lines used to read `3*…` and `rot: 3*(Σ L)`.  TWO independent errors, both refuted by
+#   measurement (`scripts/ProbeCxLadderIndices.lean`, `we ∈ {1,2} × nA ∈ {1,2,3,4}`):
+#     (a) `00_GRAMMAR.md` §9.4 rules that a `ctrl Rz` is FIVE applications with THREE rotations at
+#         index `j+1`, and the `3*` transcribed that ruling.  But `crzCost` charges TWO, and that
+#         under-count is the FROZEN, FILED defect `crzCost-undercounts-by-one-rotation`
+#         (`QParam/GateLang.lean` §9a) — "no currently-`some` value moves".  A `resource` line is an
+#         obligation ABOUT `Circ.cost?`, so it must price what the cost model charges; compensating
+#         for a filed leaf-price defect inside one artifact hides it instead.  If `crzCost` is ever
+#         repaired, this file and `60_GE2021.prog` move TOGETHER, `2 ↦ 3`, and nothing else changes.
+#     (b) `rot: 3*(Σ L)` billed the `d = 1` site as a rotation when `rzCost 2 = { t := 1 }` files it
+#         under `t` — a gate the `tIdealRead` line ALSO charged.  ★ (b) is WRONG UNDER BOTH COST
+#         MODELS: under §9.4's three-rotation reading the right line is still `3*(Σ max(L−1,0))`.
+#   ⚠ `max(…, 0)` is NOT decoration: the spec side subtracts in ℂ, so a bare `L − 1` is `−1` at
+#   `L = 0`, which genuinely happens (at `i = 0` with `m·we % na = 0`).
 define ladderLen(we, na, m, i) = m*we + i - (m*we//na)*na
 
-define tIdealRead(we, na, m) = 3*(Σ i < we . min(ladderLen(we, na, m, i), 1))
+define tIdealRead(we, na, m) = 2*(Σ i < we . min(ladderLen(we, na, m, i), 1))
 
-define rotIdealRead(we, na, m) = 3*(Σ i < we . ladderLen(we, na, m, i))
+define rotIdealRead(we, na, m) = 2*(Σ i < we . max(ladderLen(we, na, m, i) - 1, 0))
 
 define cliffIdealRead(we, na, m) = we + 2*(Σ i < we . ladderLen(we, na, m, i))
 
