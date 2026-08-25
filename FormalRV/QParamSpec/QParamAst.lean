@@ -260,4 +260,56 @@ noncomputable def underBinders (de : DefEnv) (fuel : Nat) :
 noncomputable def SpecBlock.pre (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx) : Prop :=
   underBinders de fuel b.binders c (fun c' => SProp'.holds de fuel c' b.requires)
 
+/-! ## §5 ★★★★★★ THE WIRES AN ASSERTION **NAMES** — the primitive the `none` arm was missing
+
+⚠⚠ **WHY THIS EXISTS.**  `specTriple`'s `| none =>` arm is a FULL `dim`-wide density equality, and
+`Assertion.toVec` pads every UNNAMED wire with `|0⟩`.  A MEASURING block leaves a MIXTURE on its
+record band, so that equality is FALSE of it — not hard, false.  Confirmed numerically on
+`01_primer`'s `gadgetPaper` (2026-08-24): the DATA marginal matches the target exactly at
+`n = 1,2,3` for real and complex `α`, while the record wire comes back maximally mixed
+(`diag = [0.5, 0.5]`); a control reading `Rz(d+i,0)` as the identity instead of `Z` breaks the
+data marginal too, so the block's kickback cancellation is sound and it is the OBLIGATION that is
+wrong.  `QParamMeaning.lean` says the same in terms — it keeps `specTripleTooStrong` as a negative
+example, gives DJ as the identical evidence, and states the intent: *"A KET NAMES A BAND, AND A KET
+ASSERTION CONSTRAINS ONLY THAT BAND."*  ⚠ The fix it points at, `specTripleStabilises`, was never
+written.
+
+★ **THE FIRST THING THE FIX NEEDS IS THIS FUNCTION**, under every candidate design: to say
+"stabilised on the wires the assertion names, free elsewhere" you must be able to COMPUTE that set.
+`Band.wires` (§1) gives it for a band; these lift it to a writer and to a general ket.  Nothing
+here changes any existing meaning — it is additive, and `specTriple` is untouched. -/
+
+/-- the wires a WRITER names.  `tensor` is composition on disjoint bands, so the wires append. -/
+noncomputable def Writer.wires (de : DefEnv) (fuel : Nat) (c : Ctx) : Writer → List Nat
+  | .ketE _ b     => b.wires de fuel c
+  | .ketConst _ b => b.wires de fuel c
+  | .ketPlus b    => b.wires de fuel c
+  | .ketMinus b   => b.wires de fuel c
+  | .tensor l r   => Writer.wires de fuel c l ++ Writer.wires de fuel c r
+
+/-- the wires a KET names.
+
+⚠ THE BINDERS ARE WHY THIS IS NOT A ONE-LINER.  A `Σ v < e . k` (and an indexed `⊗`) may have
+BAND EXPRESSIONS THAT MENTION `v` — `40_Lookup`'s segment bands do — so the named set is the union
+over the binder's whole range, taken in the same `c.withVar` the denotation uses.  Reading the body
+at the outer `c` would name the wrong wires at every `v ≠ 0`, silently.
+
+⚠ `ampAt` NAMES NOTHING.  `α(e)` is a coefficient standing alone; it contributes an amplitude and
+no wire.  Returning `[]` is the honest answer, not a gap. -/
+noncomputable def Ket.wires (de : DefEnv) (fuel : Nat) : Ctx → Ket → List Nat
+  | c, .w x           => Writer.wires de fuel c x
+  | c, .smul _ k      => Ket.wires de fuel c k
+  | c, .add l r       => Ket.wires de fuel c l ++ Ket.wires de fuel c r
+  | _, .ampAt _ _     => []
+  | c, .sum v bd k    =>
+      (List.range (toN (SExpr.evalF de fuel c bd))).flatMap
+        (fun j => Ket.wires de fuel (c.withVar v (j : ℂ)) k)
+  | c, .tensorIx v bd k =>
+      (List.range (toN (SExpr.evalF de fuel c bd))).flatMap
+        (fun j => Ket.wires de fuel (c.withVar v (j : ℂ)) k)
+
+/-- the wires an ASSERTION names. -/
+noncomputable def Assertion.wires (de : DefEnv) (fuel : Nat) (c : Ctx) (a : Assertion) : List Nat :=
+  Ket.wires de fuel c a.ket
+
 end FormalRV.QParamSpec.QParamSpec
