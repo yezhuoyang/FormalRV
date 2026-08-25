@@ -286,16 +286,16 @@ abbrev wcCell (ctrl : GExpr) (WD PB PS : Nat) (mask : GExpr) : Circ :=
     That is not a strengthening in practice: the mask this row is used at is
     `T[tOff + v]` with both indices already literalised, so its value never reads a `VarEnv` and
     a caller discharges `∀ e` by handing over the same proof. -/
-theorem wcCell_cost (F : Nat) (ctrl : GExpr) (WD PB PS TV : Nat)
+theorem wcCell_cost {genv : GadgetEnv} (F : Nat) (ctrl : GExpr) (WD PB PS TV : Nat)
     (env : VarEnv) (aenv : ArrEnv) (mask : GExpr)
     (hm : ∀ e : VarEnv, GExpr.eval e aenv mask = TV) : ∀ k,
-    Circ.cost? env aenv (elabAt ulG aenv (F+2) (("k", 0+k) :: env) (wcCell ctrl WD PB PS mask))
+    Circ.cost? env aenv (elabAt genv aenv (F+2) (("k", 0+k) :: env) (wcCell ctrl WD PB PS mask))
       = some ({ cliff := if Nat.testBit TV (WD - 1 - k) then 1 else 0 } : Cost) := by
   intro k
   rw [Nat.zero_add]
   by_cases h : Nat.testBit TV (WD - 1 - k)
   · rw [if_pos h,
-      FormalRV.QParam.elab_ite_true ulG aenv (F+1) (("k", k) :: env)
+      FormalRV.QParam.elab_ite_true genv aenv (F+1) (("k", k) :: env)
         (show (GPred.testBit mask
             (GExpr.sub (GExpr.sub (GExpr.lit WD) (GExpr.lit 1)) (GExpr.var "k"))).eval
               (("k", k) :: env) aenv = true from by
@@ -303,7 +303,7 @@ theorem wcCell_cost (F : Nat) (ctrl : GExpr) (WD PB PS TV : Nat)
           rw [hm]; exact h) _ _]
     rfl
   · rw [if_neg h,
-      FormalRV.QParam.elab_ite_false ulG aenv (F+1) (("k", k) :: env)
+      FormalRV.QParam.elab_ite_false genv aenv (F+1) (("k", k) :: env)
         (show (GPred.testBit mask
             (GExpr.sub (GExpr.sub (GExpr.lit WD) (GExpr.lit 1)) (GExpr.var "k"))).eval
               (("k", k) :: env) aenv = false from by
