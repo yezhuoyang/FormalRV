@@ -1723,6 +1723,66 @@ theorem gidneyCompare_unelaborated_call_refuses_to_price (env : VarEnv) :
       (elabAt gGadgets [] 0 env (Circ.call "gidneyCompare" [.var "n", .lit 0] MapExpr.idM))
       = none := rfl
 
+/-! ## §11 ⚠ **THE OPEN COLUMNS, RE-MEASURED 2026-08-25 — §7's TABLE IS STALE, THIS ONE IS DATED**
+
+§7 was retracted once for grouping blockers by SYMPTOM and going stale when its own fixes arrived.
+Its own advice is *"date them, and re-measure before quoting one as current"*, so this note does
+that rather than editing it: **§7's table predates §9's finding AND §9's fix, and every "C" entry
+in it now needs re-measuring, not quoting.**
+
+**7 of 25 columns are welded** — `cxCascade`, `scatterBand`, `mxDescending`, `mzDescending`,
+`ventCorrectAt` (§5/§6), `gGradientPrep` (§8), `gidneyCompare` (§10e).
+
+★★ **THREE MORE HAVE NO REMAINING DIVERGENCE — ALL FIVE KEYS AGREE, MEASURED**
+(`scripts/ProbeG25Step2.lean`, inside each block's own `requires`, against the corrected
+`cliff*` defines).  They are ordinary proof work now, not blocked on anything:
+
+| unit | args | circuit `Circ.cost?` | parsed `resource` |
+|---|---|---|---|
+| `gLoop2Step` | `n=4,cl=3,md=5` | `t 49 toff 7 cliff 106 meas 7` | `14n−7 / 2n−1 / cliffL2Step = 106 / 2n−1` |
+| `gLoop2Step` | `n=6` | `t 77 toff 11 cliff 162 meas 11` | `162` |
+| `gUnloop2Step` | `n=4,cl=3,md=5` | `t 49 toff 7 cliff 104 meas 7` | `cliffU2Step = 104` |
+| `gUnloop2Step` | `n=6` | `t 77 toff 11 cliff 160 meas 11` | `160` |
+| `gidneyModAddBack` | `bits=3,p=5` | `t 21 toff 3 cliff 48 meas 4` | `7·bits / bits / cliffBack = 48 / bits+1` |
+| `gidneyModAddBack` | `bits=5,p=21` | `t 35 toff 5 cliff 78 meas 6` | `78` |
+
+⚠⚠ **AND THE FIRST MEASUREMENT OF THESE THREE WAS TAKEN OUTSIDE THEIR OWN `requires` AND WAS
+MISLEADING.**  `cl = 2, modulus = 7` violates `modulus < 2^cl`, and at those parameters
+`2^n − md·2^(n−cl)` goes NEGATIVE, which ℕ-monus silently clamps to `0` — making `cliffU2Step`
+disagree with the circuit by 2 for a reason that has nothing to do with the circuit.
+★ **MEASURE INSIDE THE `requires`.**  A `resource` line is only a claim where the block's own
+precondition holds, and a spec function evaluated outside it is not evidence of anything.
+
+★ WHAT EACH OF THE THREE STILL NEEDS (proof work, named):
+ * `gidneyModAddBack` — the circuit half needs `prepMaskedP`'s loop, whose cell is a BIT TEST on a
+   constant (`GPred.testBit p j`), i.e. a popcount cell: `Grover.cost_unrollAsc_sum` plus the
+   POPCOUNT BRIDGE the rail already carries.  The spec half needs `popCountBelow` through
+   `SExpr.evalF`'s `.sum` arm.  Both halves then compose over §10's leaves.
+ * `gLoop2Step` / `gUnloop2Step` — the same two pieces, plus `Circ.embed` (their bodies are
+   `@ shift(dlogBase)` calls).  ⚠ `Circ.costN?`'s `.embed` arm is TRANSPARENT
+   (`GateLang.lean:2019`), which is why they price at all; do not assume it, it is measured above.
+
+⚠ `gidneyAddNoCarry`'s own loop — which all three go through — is the one shape §10 does NOT
+cover: its LAST cell differs (trip `n−2` is `gidneyMeasFirstRev`, trips below it are
+`gidneyMeasInteriorRev`), and `cost_unrollAsc_head_rest` sees a differing HEAD, not a differing
+tail.  `cost_unrollAsc_sum` at `x k := if n−2−k ≠ 0 then {cliff 10, meas 1} else {cliff 9, meas 1}`
+plus one `Finset.sum_range_succ` peel is the route; **that is arithmetic, not a missing rule.**
+
+⚠ THE REMAINING FIFTEEN (`lookupPP`, `gQftMeasure`, `gLoop1`…`gUnloop3`, `gOnePrime`,
+`gApproxModexp`, `tailAfterPrimes`, `gidney2025`) are UNMEASURED against the corrected defines as
+of this note.  They all run through `cliffLk`/`cliffPPTotal` or `cliffAdd`, all of which moved in
+`256e8a20`, so **§7's "blocked on C" verdict on them is exactly the stale kind of claim this
+section exists to stop being quoted.  Re-measure first.**
+
+⚠ SEPARATELY AND STILL OPEN, none of them touched by any column above:
+ * `70_Gidney2025.prog:996` writes `ell+1` slots no `when` reads, and `measU3` charges for them —
+   dead and over-counted (`mzDescending` has no `H`, so its band being unread is FORCED).
+ * the vents are AIMED wrong (`main.tex:1304-1313`, adjudicated CONFIRMED) — PHASE-ONLY, zero
+   Toffolis, invisible to every column here and to our phase-blind `specTriple`.
+ * `gidneyModAddBack`'s narrowing is an OPEN FINDING, not a fix: exhaustive enumeration shows
+   narrowing `conditionalAddPNC(bits+1, …)` to `bits` changes the wraparound bit `b[bits]` on every
+   wrapping input.  It is a SEMANTIC choice, not a one-Toffoli saving. -/
+
 #print axioms gGadgets_count
 #print axioms gGradientPrep_R_count_parsed_holds
 #print axioms gGradientPrep_column_is_satisfiable
