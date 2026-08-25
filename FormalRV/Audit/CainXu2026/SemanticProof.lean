@@ -3252,4 +3252,93 @@ theorem relocMajCell_matches_the_prog_text :
      FormalRV.BQAlgo.relocate 0 4 3 6) = (4 + 1, 0 + 2, 4 + 2) := by
   refine ⟨?_, ?_, ?_⟩ <;> (unfold FormalRV.BQAlgo.relocate; norm_num)
 
+/-! ### §12b THE TWO CHAIN FOLDS — and they need DIFFERENT nestings, which is the point
+
+★★ MEASURED OFF THE LEGACY DEFINITIONS, not assumed:
+
+    cuccaro_maj_chain (n+1) q         = seq (MAJ q …) (cuccaro_maj_chain n (q+2))
+    cuccaro_uma_chain_reverse (n+1) q = seq (cuccaro_uma_chain_reverse n (q+2)) (UMA q …)
+
+The MAJ chain is RIGHT-nested with the cell FIRST — `headGate`'s shape.  The UMA chain is
+LEFT-nested with the cell LAST and the indices DESCENDING — which is `ascGate`'s shape with the
+cell family REVERSED.  So:
+
+* the MAJ half needs §12b⁗'s nesting bridge (the `.prog` loop is ascending, the legacy is head-first);
+* the UMA half needs NO bridge at all — `ascGate (fun k => cell (n-1-k)) n` IS the legacy term.
+
+⚠ AND THE `.prog` ALREADY REVERSES ITS UMA INDICES: `relocUmaChainRev`'s trip `k` fires at Cuccaro
+index `n-1-k` (`if n - 1 - k = 0` … `addBase + n - 2 - k`, `accBase + n - 1 - k`).  Substituting
+`i := n-1-k` into §12a's cell turns those two branches into §12a's two branches exactly.  That the
+artifact reverses where the legacy reverses is the second independent sign it was authored against
+this layer. -/
+
+/-- ★★★★★★ the MAJ chain, relabelled, IS the head-first tree over §12a's cells.
+⚠ The induction generalises the BASE (`q ↦ q+2`), because the legacy recursion shifts it. -/
+theorem relabel_majChain_eq_headGate (σ : Nat → Nat) :
+    ∀ (n q : Nat) (gt : Nat → FormalRV.Framework.Gate),
+      (∀ k, k < n → gt k = FormalRV.BQAlgo.relabelGate σ
+        (FormalRV.BQAlgo.cuccaro_MAJ (q + 2*k) (q + 2*k + 1) (q + 2*k + 2))) →
+      FormalRV.BQAlgo.relabelGate σ (FormalRV.BQAlgo.cuccaro_maj_chain n q) = headGate gt n := by
+  intro n
+  induction n with
+  | zero => intro q gt _; rfl
+  | succ m ih =>
+      intro q gt h
+      show FormalRV.Framework.Gate.seq
+             (FormalRV.BQAlgo.relabelGate σ
+               (FormalRV.BQAlgo.cuccaro_MAJ q (q+1) (q+2)))
+             (FormalRV.BQAlgo.relabelGate σ (FormalRV.BQAlgo.cuccaro_maj_chain m (q+2)))
+           = FormalRV.Framework.Gate.seq (gt 0) (headGate (fun k => gt (k+1)) m)
+      have h0 : gt 0 = FormalRV.BQAlgo.relabelGate σ
+          (FormalRV.BQAlgo.cuccaro_MAJ q (q+1) (q+2)) := by
+        have := h 0 (by omega); simpa using this
+      -- ⚠ the shifted family arrives as an UNAPPLIED lambda; `show` beta-reduces it, and the
+      --   index identity is rewritten rather than left to `congr`, which does not reach through
+      --   `relabelGate ∘ cuccaro_MAJ` to the three arguments.
+      rw [h0, ih (q+2) (fun k => gt (k+1)) (fun k hk => by
+        show gt (k+1) = _
+        have e : q + 2*(k+1) = q + 2 + 2*k := by omega
+        rw [h (k+1) (by omega), e])]
+
+/-- ★★★★★★ the REVERSED UMA chain, relabelled, IS the ASCENDING tree over the REVERSED cells —
+no nesting bridge needed. -/
+theorem relabel_umaChainRev_eq_ascGate (σ : Nat → Nat) :
+    ∀ (n q : Nat) (gt : Nat → FormalRV.Framework.Gate),
+      (∀ k, k < n → gt k = FormalRV.BQAlgo.relabelGate σ
+        (FormalRV.BQAlgo.cuccaro_UMA (q + 2*(n-1-k)) (q + 2*(n-1-k) + 1) (q + 2*(n-1-k) + 2))) →
+      FormalRV.BQAlgo.relabelGate σ (FormalRV.BQAlgo.cuccaro_uma_chain_reverse n q)
+        = ascGate gt n := by
+  intro n
+  induction n with
+  | zero => intro q gt _; rfl
+  | succ m ih =>
+      intro q gt h
+      show FormalRV.Framework.Gate.seq
+             (FormalRV.BQAlgo.relabelGate σ
+               (FormalRV.BQAlgo.cuccaro_uma_chain_reverse m (q+2)))
+             (FormalRV.BQAlgo.relabelGate σ (FormalRV.BQAlgo.cuccaro_UMA q (q+1) (q+2)))
+           = FormalRV.Framework.Gate.seq (ascGate gt m) (gt m)
+      have hlast : gt m = FormalRV.BQAlgo.relabelGate σ
+          (FormalRV.BQAlgo.cuccaro_UMA q (q+1) (q+2)) := by
+        have e : m + 1 - 1 - m = 0 := by omega
+        rw [h m (by omega), e]
+        norm_num
+      rw [hlast, ih (q+2) gt (fun k hk => by
+        have e : q + 2*(m + 1 - 1 - k) = q + 2 + 2*(m - 1 - k) := by omega
+        rw [h k (by omega), e])]
+
+/-- ⚠⚠ ANTI-VACUITY for §12b: both hypotheses are INHABITED at the real cell family, so neither
+fold lemma is discharging an empty premise.  Instantiated at the identity relabel, where the two
+sides are still genuinely different trees. -/
+theorem relabel_chain_hyps_are_satisfiable (q : Nat) :
+    FormalRV.BQAlgo.relabelGate id (FormalRV.BQAlgo.cuccaro_maj_chain 2 q)
+      = headGate (fun k => FormalRV.BQAlgo.relabelGate id
+          (FormalRV.BQAlgo.cuccaro_MAJ (q + 2*k) (q + 2*k + 1) (q + 2*k + 2))) 2
+  ∧ FormalRV.BQAlgo.relabelGate id (FormalRV.BQAlgo.cuccaro_uma_chain_reverse 2 q)
+      = ascGate (fun k => FormalRV.BQAlgo.relabelGate id
+          (FormalRV.BQAlgo.cuccaro_UMA (q + 2*(2-1-k)) (q + 2*(2-1-k) + 1)
+            (q + 2*(2-1-k) + 2))) 2 :=
+  ⟨relabel_majChain_eq_headGate id 2 q _ (fun _ _ => rfl),
+   relabel_umaChainRev_eq_ascGate id 2 q _ (fun _ _ => rfl)⟩
+
 end FormalRV.Audit.CainXu2026.SemanticProof
