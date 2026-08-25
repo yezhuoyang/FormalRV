@@ -76,6 +76,7 @@ qparmspec_def geHoldCtrlReq from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog"
 qparmspec_def geCopyWindowReq from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog" for "copyWindowTo"
 qparmspec_def geExpMeasReq from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog" for "gExpAllMeasure"
 qparmspec_def geRunwayAddReq from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog" for "gRunwayAdd"
+qparmspec_def geReadoutReq from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog" for "readout"
 
 /-- ★ The shape of the file, pinned, so a drifting `.prog` moves this line rather than leaving the
 constants above silently rebound. -/
@@ -130,6 +131,29 @@ theorem look_numMults (dim nm we : Nat) :
 theorem look_wExp (dim nm we : Nat) :
     (geCtx2 dim nm we).lookupVar "wExp" = ((we : ℕ) : ℂ) := by
   simp [Ctx.lookupVar, geCtx2_vars]
+
+/-- The three-name context `readout` needs.  ⚠ `readout`'s own `resource` line reads `bits`,
+`gSep` and `pieceLen`; a context missing any of them would evaluate that name to `0`
+(`specFreeName` vacuity) and the column would be about a different number. -/
+noncomputable def geCtxR (dim b g p : Nat) : Ctx :=
+  ctxOf geTopReq dim [("bits", b), ("gSep", g), ("pieceLen", p)]
+
+theorem geCtxR_vars (dim b g p : Nat) :
+    (geCtxR dim b g p).vars =
+      [("dim", ((dim : ℕ) : ℂ)), ("bits", ((b : ℕ) : ℂ)), ("gSep", ((g : ℕ) : ℂ)),
+       ("pieceLen", ((p : ℕ) : ℂ))] := rfl
+
+theorem look_bits (dim b g p : Nat) :
+    (geCtxR dim b g p).lookupVar "bits" = ((b : ℕ) : ℂ) := by
+  simp [Ctx.lookupVar, geCtxR_vars]
+
+theorem look_gSep (dim b g p : Nat) :
+    (geCtxR dim b g p).lookupVar "gSep" = ((g : ℕ) : ℂ) := by
+  simp [Ctx.lookupVar, geCtxR_vars]
+
+theorem look_pieceLen (dim b g p : Nat) :
+    (geCtxR dim b g p).lookupVar "pieceLen" = ((p : ℕ) : ℂ) := by
+  simp [Ctx.lookupVar, geCtxR_vars]
 
 /-! ## §3 ★★★ THE PARSE PINS
 
