@@ -43,6 +43,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Descent.CoherentPPM
 open FormalRV.QParamPPM
 open FormalRV.QParamPPM.ToCirc
+open FormalRV.QParamSpecPPM
 open FormalRV.PPM.Proofs.ExactLowering
 open FormalRV.PPM.Proofs.MeasBridge
 
@@ -250,5 +251,145 @@ theorem mz_triple_transports (de : DefEnv) (F : Nat) (c : Ctx) (dim Q A R : Nat)
   exact hsrc'
 
 #print axioms mz_triple_transports
+
+
+/-! ## §6 THE LOWERING, PARAMETRIC IN THE COMPILATION OFFSETS
+
+★ §2's pin is `decide`d at three concrete `GExpr`s.  The obligation quantifies over none of them,
+but a theorem about `ppmSpecSat` must supply whatever the compiler was given — so the pin is
+restated with the offsets ABSTRACT.  ★★ It is `rfl`: `toCircFresh` plugs the offsets in
+structurally and never inspects them, and `ab`/`mb` do not appear in the result at all. -/
+
+def mzP : PPMSymN :=
+  (PPMSymN.measP [{ qubit := .var "q0", kind := FormalRV.PPM.Prog.PKind.z, reg := PReg.q }]
+      { idx := .var "cb", reg := CReg.c }).app
+    (PPMSymN.cond { idx := .var "cb", reg := CReg.c }
+      (PPMSymN.frameP [{ qubit := .var "q0", kind := FormalRV.PPM.Prog.PKind.x, reg := PReg.q }]))
+
+theorem mzBody_is_mzP : mzBody = some mzP := by decide
+
+theorem mzP_toCirc (ab mb anc : GExpr) :
+    toCircFresh ab mb anc mzP
+      = some
+        (Circ.seq
+          (Circ.seq (Circ.seq Circ.skip Circ.skip)
+            (Circ.seq
+              (Circ.seq Circ.skip (Circ.CX (.add (.lit 0) (.var "q0")) anc))
+              (Circ.seq (Circ.measure anc (.var "cb"))
+                (Circ.seq
+                  (Circ.seq Circ.skip (Circ.CX (.add (.lit 0) (.var "q0")) anc))
+                  (Circ.seq Circ.skip Circ.skip)))))
+          (Circ.cif (.var "cb")
+            (Circ.seq Circ.skip (Circ.X (.add (.lit 0) (.var "q0")))))) := rfl
+
+/-- `mz` contains no gadget call, so inlining is the identity at every fuel. -/
+theorem mzP_inline_id (genv : PPMGadgetEnv) (ifuel : Nat) :
+    inlineCalls genv ifuel mzP = mzP := by
+  rcases ifuel with _ | _ | _ | j <;> rfl
+
+
+/-- The `Com` the compiler's `mz` lowers to at offset `0`, named so §7 never hands the elaborator a
+metavariable to unify against it.  ⚠ Doing so blew the elaboration stack — the defeq check on the
+implicit `∃`-witness is not something to leave to unification. -/
+noncomputable def mzCom (dim Q A R : Nat) : BaseCom dim :=
+  Com.useq
+    (Com.useq (Com.useq Com.cskip Com.cskip)
+      (Com.useq
+        (Com.useq Com.cskip (Com.embedU (BaseUCom.CNOT Q A)))
+        (Com.useq (Com.meas A (Com.embedU (BaseUCom.X R)) Com.cskip)
+          (Com.useq
+            (Com.useq Com.cskip (Com.embedU (BaseUCom.CNOT Q A)))
+            (Com.useq Com.cskip Com.cskip)))))
+    (Com.meas R (Com.useq Com.cskip (Com.embedU (BaseUCom.X Q))) Com.cskip)
+
+/-! ## §7 ★★★★★★ **`ppmSpecSat` FOR `mz` — THE FIRST ONE IN THE ORIGINAL TWELVE** -/
+
+open FormalRV.QParamSpec.QParamSpec in
+open FormalRV.QParamSpec.QParamSpec.Meaning in
+open FormalRV.QParamSpec.CorpusPrimer (mzReq mz_binders) in
+theorem mz_requires_pin :
+    mzReq.requires
+      = SProp'.and (.cmp .lt (.var "q0") (.var "dim"))
+          (SProp'.and (.cmp .lt (.lit 0) (.var "phaseDen"))
+            (SProp'.and (.cmp .le ((SExpr.var "cb").add (.lit 1)) (.var "dim"))
+              (.cmp .le ((SExpr.var "q0").add (.lit 1)) (.var "cb")))) := rfl
+
+open FormalRV.QParamSpec.QParamSpec in
+open FormalRV.QParamSpec.QParamSpec.Meaning in
+open FormalRV.QParamSpec.CorpusPrimer (mzReq mz_binders) in
+open FormalRV.QParamSpec.CorpusRail in
+/-- ★★★★★★ **`01_primer.qppm`'s `mz` SATISFIES ITS SOURCE SPEC.**
+
+⚠⚠⚠ `hplace` IS NOT BOOKKEEPING — IT IS THE GAP §5 NAMES, MADE INTO A HYPOTHESIS.  The block's
+`requires` constrains `q0`, `cb` and `dim`; it cannot constrain `anc`, because the ancilla base is
+a COMPILER input and no `.prog` author writes it.  Without `hplace` the statement is FALSE (place
+the ancilla on `q0` and the compiled circuit measures the wrong wire), so a caller must supply the
+freshening discipline until `toCircFresh` carries a theorem that it holds.
+
+◻ OWED, AND STATED PLAINLY: no anti-vacuity witness for `hplace` is shipped.  It CANNOT be
+discharged from `requires` alone at any fixed `anc` — `requires` gives `cb + 1 ≤ dim`, not
+`< dim`, so there is no room provably left over — which is the gap restated, not a proof gap here.
+A caller establishes it by CONSTRUCTION (choose `dim` with ancilla room, place `anc` above the
+program band).  Until `toCircFresh` carries that theorem, read this row as conditional. -/
+theorem mz_qppm_spec_holds (de : DefEnv) (F : Nat) (genv : PPMGadgetEnv) (ifuel : Nat)
+    (aenv : ArrEnv) (ab mb anc : GExpr)
+    (hplace : ∀ (dim : Nat) (env : VarEnv),
+        mzReq.pre de F (Obligation.ctxOfEnv dim env) →
+          anc.eval env aenv < dim
+          ∧ (GExpr.var "q0").eval env aenv ≠ anc.eval env aenv
+          ∧ (GExpr.var "cb").eval env aenv ≠ anc.eval env aenv) :
+    Obligation.ppmSpecSat mzReq de F genv ifuel aenv ab mb anc mzP := by
+  intro dim env hpre
+  -- ★ the three value facts, from the parameter weld
+  have hlkQ : (Obligation.ctxOfEnv dim env).lookupVar "q0" = (((GExpr.var "q0").eval env aenv : ℕ) : ℂ) :=
+    Obligation.ctxOfEnv_lookupVar dim env aenv "q0" (by decide)
+  have hlkR : (Obligation.ctxOfEnv dim env).lookupVar "cb" = (((GExpr.var "cb").eval env aenv : ℕ) : ℂ) :=
+    Obligation.ctxOfEnv_lookupVar dim env aenv "cb" (by decide)
+  have hqv : SExpr.evalF de F (Obligation.ctxOfEnv dim env) (SExpr.var "q0")
+      = (((GExpr.var "q0").eval env aenv : ℕ) : ℂ) := valN_var _ _ _ _ _ hlkQ
+  have hrv : SExpr.evalF de F (Obligation.ctxOfEnv dim env) (SExpr.var "cb")
+      = (((GExpr.var "cb").eval env aenv : ℕ) : ℂ) := valN_var _ _ _ _ _ hlkR
+  -- ★ the block's own `requires`, conjunct for conjunct
+  --   ⚠ `mzReq` IS A PARSE, so reach its fields through the PROVED equations (`mz_binders`,
+  --   `mz_requires_pin`) and never by defeq — `have hh := hpre` forces the elaborator to unfold the
+  --   whole file parse and BLOWS THE STACK.  Measured.
+  have hh : SProp'.holds de F (Obligation.ctxOfEnv dim env) mzReq.requires := by
+    have h0 := hpre
+    unfold SpecBlock.pre at h0
+    rw [mz_binders] at h0
+    exact h0
+  rw [mz_requires_pin] at hh
+  obtain ⟨hQd, -, hRd, hQR⟩ := hh
+  have hQdim : (GExpr.var "q0").eval env aenv < dim := by
+    simp only [SProp'.holds, SExpr.evalF, CmpOp.rel, hqv, ctxOfEnv_lookupVar_dim] at hQd
+    simpa [toI_natCast] using hQd
+  have hRdim : (GExpr.var "cb").eval env aenv < dim := by
+    simp only [SProp'.holds, SExpr.evalF, CmpOp.rel, hrv, ctxOfEnv_lookupVar_dim] at hRd
+    -- ⚠ `← Nat.cast_add_one` AS A SIMP LEMMA LOOPS against simp's own cast set and blows the
+    --   elaboration stack.  Measured.  A targeted `rw` does the same job and terminates.
+    have h1 : toI ((((GExpr.var "cb").eval env aenv + 1 : ℕ) : ℂ)) ≤ toI (((dim : ℕ)) : ℂ) := by
+      rw [Nat.cast_add]; exact hRd
+    rw [toI_natCast, toI_natCast] at h1
+    omega
+  have hQlt : (GExpr.var "q0").eval env aenv < (GExpr.var "cb").eval env aenv := by
+    simp only [SProp'.holds, SExpr.evalF, CmpOp.rel, hqv, hrv] at hQR
+    have h1 : toI ((((GExpr.var "q0").eval env aenv + 1 : ℕ) : ℂ))
+        ≤ toI ((((GExpr.var "cb").eval env aenv : ℕ)) : ℂ) := by
+      rw [Nat.cast_add]; exact hQR
+    rw [toI_natCast, toI_natCast] at h1
+    omega
+  obtain ⟨hAd, hQA, hRA⟩ := hplace dim env hpre
+  refine ⟨mzCom dim (0 + (0 + (GExpr.var "q0").eval env aenv)) (0 + anc.eval env aenv)
+            ((GExpr.var "cb").eval env aenv), ?_, ?_⟩
+  · show (toCircFreshInlined genv ifuel ab mb anc mzP).bind _ = _
+    rw [toCircFreshInlined, mzP_inline_id, mzP_toCirc]
+    rfl
+  · exact mz_triple_transports de F (Obligation.ctxOfEnv dim env) dim
+      (0 + (0 + (GExpr.var "q0").eval env aenv)) (0 + anc.eval env aenv)
+      ((GExpr.var "cb").eval env aenv)
+      (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+      (by simp [valN_toN hqv]) (by omega) (by omega)
+
+#print axioms mz_qppm_spec_holds
 
 end FormalRV.PPM.Proofs.PrimerMz
