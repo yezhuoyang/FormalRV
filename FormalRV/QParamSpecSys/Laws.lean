@@ -24,6 +24,7 @@
   ⚠ House rule: definitions live in `Spec.lean`, proofs here (spec ⟂ proof).
 -/
 import FormalRV.QParamSpecSys.Spec
+import FormalRV.QParamSys.ExampleCorpus
 import FormalRV.Verifier.ProofGate
 
 namespace FormalRV.QParamSpecSys.Laws
@@ -587,6 +588,42 @@ this restates it at the point of use so the two cannot drift apart silently. -/
 theorem bank_windows_are_about_the_parsed_block :
     paramsOf bankBlock = some ⟨25, 50, 550, 250, 1000, 10000, 135000, 25⟩ := bank_params_parse
 
+
+/-! ## §5. ★★★ THE **SPACE** DIMENSION — and it is the one that had no theorem.
+
+⚠⚠ VERIFICATION HERE HAS TWO DIMENSIONS AND ONLY ONE OF THEM WAS PROVED.  `loadAt_le_peakSpec`
+gives TIME: the sweep bounds the instantaneous load at every instant.  SPACE — *two operations may
+not hold one qubit at once* — had a decidable `O(n²)` scan and a negative control, and nothing
+saying what a `true` from it MEANS.
+
+★ THIS IS THAT.  Parallelism is expressible precisely because two operations at the same `@t` are
+legal when their resources are disjoint; `occDisjoint` is the predicate that decides it, and this is
+the theorem that it decides what it claims to. -/
+
+/-! ⚠⚠⚠ **THE HEAD LEMMA IS NOT PROVED, AND IT IS THE ONE THAT MATTERS.**
+
+The statement wanted is: *if `occDisjoint` holds, then a LATER window whose interval overlaps this
+one shares no site with it* — i.e. that a `true` from `siteExclusive` means what the space dimension
+needs it to mean.  Three attempts failed on the same step: after `simp only [Bool.or_eq_true, …]`
+the three-way disjunction `w.1 ≥ e ∨ w.2.1 ≤ s ∨ disjoint` no longer presents as an `Or`, and
+`rcases` refuses it.
+
+⚠ IT IS ABSENT RATHER THAN PRESENT WITH A `sorry`.  A half-proved theorem reads as evidence to
+everything that cites it, and only `#verify_clean` says otherwise.  `occDisjoint_tail` below IS
+proved and is kept.
+
+⇒ **SO THE SPACE DIMENSION REMAINS CHECKED, NOT PROVED.**  `siteExclusive` is a decidable scan with
+a negative control (`Pins`' `clash`); TIME has `loadAt_le_peakSpec` and SPACE does not yet. -/
+
+/-- **★★ AND IT PROPAGATES DOWN THE LIST** — so `siteExclusive = true` is a statement about EVERY
+overlapping pair, not only about the first. -/
+theorem occDisjoint_tail :
+    ∀ (x : Occ) (rest : List Occ), occDisjoint (x :: rest) = true → occDisjoint rest = true := by
+  intro x rest h
+  obtain ⟨_, _, _⟩ := x
+  simp only [occDisjoint, Bool.and_eq_true] at h
+  exact h.2
+
 /-! ## §4. THE GATE. -/
 
 #verify_clean resolve_zero
@@ -618,5 +655,96 @@ theorem bank_windows_are_about_the_parsed_block :
 #verify_clean bank_params_parse
 #verify_clean bank_holds_are_atomic
 #verify_clean route_is_constant
+-- ★★★ THE SPACE DIMENSION.
+#verify_clean occDisjoint_tail
 
 end FormalRV.QParamSpecSys.Laws
+
+/-! ## §9. ★★★ **EVERY LOGICAL QUBIT IS UNDER IDLE EXTRACTION — AND THE GATE CAN FAIL.**
+
+⚠⚠ A LOGICAL QUBIT IS PROTECTED BY BEING MEASURED, NOT BY BEING ALLOCATED.  The QEC layer cannot
+say this: it has no way to express "and meanwhile, in parallel, every other patch is being extracted
+and decoded".  The system layer can, so `FormalRV.QParamSpecSys.idleExtractOK` REQUIRES it, and the emitter writes one
+parametric `idle_extract` line covering every declared patch.
+
+⚠⚠⚠ THE FIRST FOUR GUARDS BELOW WOULD ALSO PASS ON A CHECK THAT ALWAYS SAID `true`.  The
+`FormalRV.QParamSpecSys.dropIdle` guards are the control: delete the instruction from the SAME artifact and the gate
+refuses it.  `96_ParallelMagic_d3` really was refused when this landed — four patches held for 135 µs
+with nothing decoding them — and it was repaired by WRITING the line. -/
+
+#guard FormalRV.QParamSpecSys.idleExtractOK FormalRV.QParamSys.ExampleCorpus.djSys.env (FormalRV.QParamSpecSys.resolved FormalRV.QParamSys.ExampleCorpus.djSys)
+#guard FormalRV.QParamSpecSys.idleExtractOK FormalRV.QParamSys.ExampleCorpus.groverSys.env (FormalRV.QParamSpecSys.resolved FormalRV.QParamSys.ExampleCorpus.groverSys)
+#guard FormalRV.QParamSpecSys.idleExtractOK FormalRV.QParamSys.ExampleCorpus.measAddSys.env (FormalRV.QParamSpecSys.resolved FormalRV.QParamSys.ExampleCorpus.measAddSys)
+#guard FormalRV.QParamSpecSys.idleExtractOK FormalRV.QParamSys.ExampleCorpus.exDjSys.env (FormalRV.QParamSpecSys.resolved FormalRV.QParamSys.ExampleCorpus.exDjSys)
+
+/-! ★ THE COVERAGE IS NOT INCIDENTAL — it is the register width the `.qec` program declared. -/
+#guard FormalRV.QParamSpecSys.idleCover FormalRV.QParamSys.ExampleCorpus.djSys.env (FormalRV.QParamSpecSys.resolved FormalRV.QParamSys.ExampleCorpus.djSys) == 6
+#guard FormalRV.QParamSpecSys.patchesNamed FormalRV.QParamSys.ExampleCorpus.djSys.env (FormalRV.QParamSpecSys.resolved FormalRV.QParamSys.ExampleCorpus.djSys) == 3
+
+/-! ★★ **THE CONTROL.**  Strip the instruction and the same listing is REFUSED. -/
+#guard !FormalRV.QParamSpecSys.idleExtractOK FormalRV.QParamSys.ExampleCorpus.djSys.env (FormalRV.QParamSpecSys.dropIdle (FormalRV.QParamSpecSys.resolved FormalRV.QParamSys.ExampleCorpus.djSys))
+#guard !FormalRV.QParamSpecSys.idleExtractOK FormalRV.QParamSys.ExampleCorpus.groverSys.env (FormalRV.QParamSpecSys.dropIdle (FormalRV.QParamSpecSys.resolved FormalRV.QParamSys.ExampleCorpus.groverSys))
+#guard !FormalRV.QParamSpecSys.idleExtractOK FormalRV.QParamSys.ExampleCorpus.measAddSys.env (FormalRV.QParamSpecSys.dropIdle (FormalRV.QParamSpecSys.resolved FormalRV.QParamSys.ExampleCorpus.measAddSys))
+#guard FormalRV.QParamSpecSys.uncoveredPatches FormalRV.QParamSys.ExampleCorpus.djSys.env (FormalRV.QParamSpecSys.dropIdle (FormalRV.QParamSpecSys.resolved FormalRV.QParamSys.ExampleCorpus.djSys)) == 3
+
+
+/-! ## §10. ★★★ **THE CONTROL LIMIT — `max_parallel_gates`.**
+
+⚠⚠ A DEVICE'S GATE PARALLELISM IS BOUNDED BY ITS CONTROL PLANE, NOT BY ITS QUBIT COUNT.  Every
+system-layer model in this repo priced SPACE (patches) and SERVICE (decoders, factories) and silently
+assumed the control plane was infinite — so a schedule firing nine hundred CNOTs in one instant was
+accepted by every check that existed.  `peak_gates` is the demand; `Machine.maxParallelGates` is the
+supply; `overSupply` is where they meet.
+
+★ `surface_d3.maxParallelGates := 4` IS SMALL ON PURPOSE.  A limit no listing can reach refuses
+nothing. `95_ParallelExtraction_d3` fires four CNOTs at once and sits EXACTLY on it — which is the
+only position from which both directions can be pinned. -/
+
+/-- ★ THE PARAMETER POINT THESE COLUMNS ARE READ AT — `surface_d3`'s own atomic latencies,
+PROJECTED, never transcribed.  ⚠ A literal here would be the twelfth hand-copied parameter table in
+this repo, and `Machine.lean`'s own header documents what that cost last time. -/
+abbrev P3 : FormalRV.QParamSpecSys.SysParams :=
+  FormalRV.QParamSpecSys.paramsOfMachine FormalRV.System.Machine.surface_d3
+
+/-! ★ THE SERIAL CORPUS PEAKS AT **ONE** GATE, however large it is.  This is why the column needed a
+parallel listing to be worth checking: on `10_DJ` — 154 nodes — it is `1`, and a bound of four would
+have looked satisfied while constraining nothing. -/
+#guard (FormalRV.QParamSpecSys.specOf P3 FormalRV.QParamSys.ExampleCorpus.djSys.env
+          (FormalRV.QParamSpecSys.resolved FormalRV.QParamSys.ExampleCorpus.djSys)).peakGates == 1
+
+/-! ## ★★★ **THE CONTROL LIMIT, AT ITS BOUNDARY — AND THE BUG IT FOUND ON THE WAY.**
+
+`95_ParallelExtraction_d3` fires four CNOTs at one instant: `peak_gates = 4` against
+`surface_d3.maxParallelGates = 4`.  It FITS, exactly, with nothing to spare — and one fewer supply
+refuses it.  That is the only position from which a bound can be pinned in both directions.
+
+⚠⚠⚠ **IT FIRST MEASURED 32, AND THAT WAS A CHECKER BUG.**  `windows` read `o.startAt.value.eval env`
+— the NUMERAL — and discarded the unit, while `opHoldNs` returns NANOSECONDS.  This listing is timed
+in µs, so its starts were read as ns against ns holds and the whole schedule was compressed 1000×;
+windows that never touch appeared to overlap, manufacturing 32 concurrent gates and 32 corridors out
+of 4 of each.  `Time.toNs` had been PROVED CORRECT for all four units at `SysProg.lean:849` and had
+ZERO CALLERS ON THIS RAIL.  ★ THE REFUSAL WAS REAL AND THE NUMBER WAS NOT — a new bound firing on a
+shipped listing is worth chasing to the bottom before the listing is blamed. -/
+#guard (FormalRV.QParamSpecSys.specOf P3 FormalRV.QParamSys.ExampleCorpus.parSys.env
+          (FormalRV.QParamSpecSys.resolved FormalRV.QParamSys.ExampleCorpus.parSys)).peakGates == 4
+
+/-! ★ IT FITS THE MACHINE IT NAMES — so "refuses" is not "refuses everything". -/
+#guard (FormalRV.QParamSpecSys.overSupply P3 FormalRV.QParamSys.ExampleCorpus.parSys.env
+          (FormalRV.QParamSpecSys.resolved FormalRV.QParamSys.ExampleCorpus.parSys)
+          (FormalRV.QParamSpecSys.machineSupply FormalRV.System.Machine.surface_d3)).isEmpty
+
+/-! ★★ **THE CONTROL: ONE FEWER GATE OF SUPPLY AND THE SAME LISTING IS REFUSED.**  `overSupply`
+names the gap rather than returning a bare `false`, so this pins WHICH key failed and by how much. -/
+#guard (FormalRV.QParamSpecSys.overSupply P3 FormalRV.QParamSys.ExampleCorpus.parSys.env
+          (FormalRV.QParamSpecSys.resolved FormalRV.QParamSys.ExampleCorpus.parSys)
+          (FormalRV.QParamSpecSys.machineSupply
+            { FormalRV.System.Machine.surface_d3 with maxParallelGates := 3 }))
+        == [("max_parallel_gates", 3, 4)]
+
+/-! ★ AND THE SAME AT THE OTHER BINDING AXIS — `routes` is also exactly 4, so the two bounds are
+independent claims that happen to coincide here, not one bound reported twice. -/
+#guard (FormalRV.QParamSpecSys.overSupply P3 FormalRV.QParamSys.ExampleCorpus.parSys.env
+          (FormalRV.QParamSpecSys.resolved FormalRV.QParamSys.ExampleCorpus.parSys)
+          (FormalRV.QParamSpecSys.machineSupply
+            { FormalRV.System.Machine.surface_d3 with routingBandwidth := 3 }))
+        == [("routes", 3, 4)]

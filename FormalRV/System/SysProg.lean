@@ -182,6 +182,23 @@ inductive SysOpKind where
   | requestMagic (factory : Nat)
   | decodeSyndrome (rounds : IdxExpr)
   | pauliFrameUpdate
+  /-- **★★★ IDLE SYNDROME EXTRACTION — `patches` LOGICAL QUBITS, `rounds` ROUNDS, ONE LINE.**
+
+  ⚠⚠⚠ **EVERY LIVE LOGICAL QUBIT IS EXTRACTED AND DECODED CONTINUOUSLY, NOT ONLY WHERE THE `.qec`
+  SAYS `extract`.**  A patch holding data between operations is still measured every round and still
+  occupies a decoder lane — that is what keeping it alive MEANS.  Without this constructor a
+  listing's decoder demand is the count of its EXPLICIT decodes, which under-reports the real figure
+  by the live-patch count: `20_Grover` holds ~76 patches live and reported `peak_decoders: 1`.
+
+  ★ **IT EXISTS ONLY AT THIS LAYER, AND THAT IS THE DESIGN.**  At the QEC layer an `extract` is
+  inserted deliberately, for a lattice-surgery seam, because that layer cannot express parallelism —
+  idle extraction there would be an unschedulable claim about everything happening at once.  Here it
+  is one instruction with a start time, and the parallelism lives in the schedule.
+
+  ⚠ **`patches` IS AN `IdxExpr`, WHICH IS THE WHOLE POINT.**  One line covers `n` logical qubits at
+  any `n`; unrolling it per patch would make the listing's SIZE depend on the register width, which
+  is exactly what `pretty_is_bounded` exists to prevent. -/
+  | idleExtract (patches : IdxExpr) (rounds : IdxExpr)
   deriving Repr
 
 /-- **A RUN OF CLASSICAL MEASUREMENT RECORDS**, `base ..< base + len`.
@@ -303,6 +320,56 @@ inductive SysProg where
   | seq (a b : SysProg)
   /-- `for v in lo ..< hi every period do body` — the body is ONE block at any trip count. -/
   | forRange (v : String) (lo hi : IdxExpr) (period : Time) (body : SysProg)
+  /-- **`@t  call g(e₁, …, e_k)` — A CALL, BY NAME, AT A TIME.**
+
+  ⚠⚠⚠ **THE BODY IS NOT IN THIS NODE, AND THAT IS THE WHOLE POINT.**
+
+  ★ THE PRECEDENT IS `QECProg.call` ONE LAYER UP, and it is followed deliberately rather than
+  re-argued.  Its docstring carries the owner's ruling — *"Don't inline call!  This makes the proof
+  non-parametricable!"* — and the measurement behind it: with the callee spliced at the call site
+  **the size of the program depends on its parameters**, so there is no finite syntax to induct over
+  and nothing about the program can be stated once and for all.  `modmult`'s twenty-eight gadgets
+  expand to a megabyte at ONE parameter point.
+
+  That failure is not hypothetical at THIS layer — it is the corpus this constructor exists to
+  retire.  `QParamSys/ExampleCorpus.lean` recorded it: *"THE LISTINGS ARE FULLY UNROLLED.
+  `60_GE2021.sysprog` is 9,361 lines"*, which is exactly what `SysProg.pretty` was built to prevent,
+  and `sys_def` could not bind the two largest listings at all because an 18,699-node `seq` spine
+  overflows the elaborator's stack.  A listing that keeps its calls is a few hundred nodes at every
+  scale.
+
+  ⚠ **A CALL CARRIES ITS OWN START TIME, AND THE CALLEE'S TIMES ARE RELATIVE TO IT.**  `forRange`
+  already made that distinction — a body's `startAt` inside a loop is time RELATIVE TO A TRIP, which
+  `QParamSpecSys.windows` handles with a running offset — and getting it wrong there under-reported
+  a looping schedule's makespan by its trip count.  A call is the same shape: one offset, applied to
+  a body compiled once.  The alternative, absolute times inside a gadget, would make the gadget
+  callable from exactly one site.
+
+  ★ THE COST IDENTITY IS `QParamSpecSys.resolve`, which rewrites `.call` against the file's gadget
+  table into the binder encoding the layer above already uses.  `.call` REPRESENTS; `resolve` COSTS.
+  ⚠ Every cost column charges an UNRESOLVED call ZERO — so `hasCall` below is the loud companion,
+  and no number over a `SysProg` may be quoted without it. -/
+  | call (name : String) (args : List IdxExpr) (startAt : Time)
+  deriving Repr
+
+/-- **A GADGET — a name, its formals, its declared SPAN, and its body.**
+
+⚠⚠ **THE SPAN IS DECLARED IN THE TEXT AND CHECKED AGAINST THE BODY**, and it has to be: a caller
+placing two calls back to back needs to know when the first one ENDS, and the callee's body is
+compiled once at time-relative offsets, so nothing at the call site can compute it.  A span the
+author supplies and nobody checks is the free-lunch shape this repo keeps finding
+(`QParamSpecSys.gadgetSpansOK` is the check; `QParamSys/RoundTrip.lean` carries the control that it
+refuses an under-declared span).
+
+⚠ THE FORMALS ARE PLAIN INDEX NAMES.  There is no register formal here as there is at `.qec`, and
+that is not an omission: a `.sysprog` site already carries its register letter (`q`/`d`/`a`), so a
+patch base is an ordinary `IdxExpr` argument like any other base. -/
+structure SysGadget where
+  name    : String
+  formals : List String
+  /-- How long one call occupies, in the caller's clock. -/
+  span    : Time
+  body    : SysProg
   deriving Repr
 
 /-! ## §3. ★★ THE PRINTED FORM — what is audited is what is printed. -/
@@ -348,6 +415,7 @@ def SysOpKind.pretty : SysOpKind → String
   | .requestMagic f => "request_magic  factory=" ++ toString f
   | .decodeSyndrome r => "decode_syndrome  rounds=" ++ r.pretty
   | .pauliFrameUpdate => "pauli_frame_update"
+  | .idleExtract p r => "idle_extract  patches=" ++ p.pretty ++ "  rounds=" ++ r.pretty
 
 def fmtSites (qs : List Site) : String :=
   "[" ++ String.intercalate ", " (qs.map Site.pretty) ++ "]"
@@ -369,6 +437,12 @@ def SysOp.pretty (o : SysOp) : String :=
     ++ (if o.writes.isEmpty then "" else "  -> " ++ fmtBands o.writes)
     ++ (if o.reads.isEmpty then "" else "  <- " ++ fmtBands o.reads)
     ++ (if o.consumes.isEmpty then "" else "  consumes " ++ fmtSites o.consumes)
+
+/-- `(e₁, e₂)` — the argument list of a call.  ⚠ `()` for a nullary gadget rather than nothing at
+all: the parentheses are what make a call a call, and a bare name would be indistinguishable from a
+mis-spelled opcode. -/
+def fmtArgs (args : List IdxExpr) : String :=
+  "(" ++ String.intercalate ", " (args.map IdxExpr.pretty) ++ ")"
 
 /-- `n` spaces. -/
 def indent : Nat → String
@@ -396,9 +470,18 @@ def SysProg.prettyAt (ind : Nat) : SysProg → String
       --   shape this repo keeps finding defects in, so the system layer uses the same one.
       indent ind ++ "for " ++ lo.pretty ++ " ≤ " ++ v ++ " < " ++ hi.pretty
         ++ " every " ++ period.pretty ++ ":\n" ++ prettyAt (ind + 2) body
+  -- ★ A CALL IS AN INSTRUCTION LINE: it begins with `@`, exactly as every other statement does, so
+  --   a reader never has to know whether a name is a gadget before it can find the time.
+  | .call nm args t => indent ind ++ "@" ++ t.pretty ++ "  call " ++ nm ++ fmtArgs args
 
 /-- **THE LISTING.**  Line-oriented, fixed shape, loops printed ONCE with their bounds and period. -/
 def SysProg.pretty (p : SysProg) : String := p.prettyAt 0
+
+/-- **A GADGET BLOCK.**  ★ The header spells the span with the same `Time` grammar every `@` uses,
+so a reader learns one notation for time and a parser has one reader for it. -/
+def SysGadget.pretty (g : SysGadget) : String :=
+  "gadget " ++ g.name ++ "(" ++ String.intercalate ", " g.formals ++ ")"
+    ++ " spans " ++ g.span.pretty ++ ":\n" ++ g.body.prettyAt 2
 
 /-- The period of a top-level `forRange`, if the program is one.  Exists so a theorem can be stated
 about the period the compiler ACTUALLY EMITS rather than about a reconstruction of it. -/
@@ -406,12 +489,51 @@ def SysProg.periodOf : SysProg → Option Time
   | .forRange _ _ _ p _ => some p
   | _ => none
 
-/-- Syntax nodes — the measure the printed size is bounded by. -/
+/-- **THE GADGET BLOCKS A LISTING DECLARES**, in declaration order.
+
+⚠ ORDER IS LOAD-BEARING AND IT IS THE SAME RULE `.qec` USES: a call may name only a gadget declared
+EARLIER in the file.  That is what makes expansion terminate structurally rather than by fuel, and
+`QParamSys.Parser` enforces it by consulting a table that holds only gadgets already read. -/
+abbrev SysGadgetTable := List SysGadget
+
+/-- Syntax nodes — the measure the printed size is bounded by.
+
+★ A `.call` IS ONE NODE WHATEVER THE CALLEE CONTAINS.  That is the parametricity claim stated
+arithmetically: were the body spliced in, this number would depend on the gadget table. -/
 def SysProg.nodes : SysProg → Nat
   | .skip => 1
   | .op _ => 1
   | .seq a b => 1 + a.nodes + b.nodes
   | .forRange _ _ _ _ b => 1 + b.nodes
+  | .call _ _ _ => 1
+
+/-- **★★ THE ANTI-VACUITY COMPANION FOR EVERY COST COLUMN OVER A `SysProg`.**
+
+A cost column walks a `SysProg` and has no gadget table, so it CANNOT price a `.call` — the body is
+deliberately not in the node.  Every column therefore charges an unresolved call **ZERO**, and zero
+is the most dangerous number this repo produces: it is what a dropped gadget, an undeclared callee
+and a silently-skipped constructor all look like.
+
+⇒ **A COST IS ONLY MEANINGFUL ON A PROGRAM WITH `hasCall = false`.**  Resolve first
+(`QParamSpecSys.resolve`) and quote this predicate beside any number reported — exactly as
+`resourceKeysPresent` must be quoted beside any `specSysCostOK`.
+
+★ This is why the call arm may be a plain `0` in a dozen columns without that being a silent
+default: the default is LOUD, because this function exists and the discipline names it. -/
+def SysProg.hasCall : SysProg → Bool
+  | .skip => false
+  | .op _ => false
+  | .seq a b => hasCall a || hasCall b
+  | .forRange _ _ _ _ b => hasCall b
+  | .call _ _ _ => true
+
+/-- The names a program calls, in order — what a listing must declare a `gadget` block for. -/
+def SysProg.callNames : SysProg → List String
+  | .skip => []
+  | .op _ => []
+  | .seq a b => callNames a ++ callNames b
+  | .forRange _ _ _ _ b => callNames b
+  | .call nm _ _ => [nm]
 
 /-- **★★ THE LISTING DOES NOT GROW WITH THE PARAMETERS.**  A loop prints its body once, so the same
 text serves `R = 4` and `R = 4096`.
@@ -427,6 +549,33 @@ theorem nodes_independent_of_bounds (v : String) (lo hi lo' hi' : IdxExpr) (peri
     (b : SysProg) :
     (SysProg.forRange v lo hi period b).nodes
       = (SysProg.forRange v lo' hi' period b).nodes := rfl
+
+/-- **★★ A CALL IS ONE NODE, WHATEVER THE CALLEE IS.**
+
+This is the parametricity claim for gadgets stated arithmetically, and it is the property the shipped
+corpus did not have: `60_GE2021.sysprog` was 9,361 fully-unrolled lines because a call site carried
+its callee's body.  The two sides here name DIFFERENT gadgets with DIFFERENT arities and the count is
+the same, so the size of a listing cannot depend on what its gadgets contain. -/
+theorem call_is_one_node (nm nm' : String) (args args' : List IdxExpr) (t t' : Time) :
+    (SysProg.call nm args t).nodes = (SysProg.call nm' args' t').nodes := rfl
+
+/-- **★★ AND SPLICING THE CALLEE IN WOULD BREAK IT** — the inlined form's size is the body's, so the
+two are equal only for a one-node body.  This is the statement that `.call` is not a notation for
+inlining. -/
+theorem inlining_a_call_is_not_size_preserving (nm : String) (args : List IdxExpr) (t : Time)
+    (b : SysProg) (hb : 1 < b.nodes) : (SysProg.call nm args t).nodes < b.nodes := by
+  simpa [SysProg.nodes] using hb
+
+/-- **★★ `hasCall` IS THE LOUD COMPANION** — it is `true` on exactly the programs whose cost columns
+are unsound, and `false` on every construct that carries its own body. -/
+theorem hasCall_call (nm : String) (args : List IdxExpr) (t : Time) :
+    (SysProg.call nm args t).hasCall = true := rfl
+
+theorem hasCall_seq (a b : SysProg) :
+    (SysProg.seq a b).hasCall = (a.hasCall || b.hasCall) := rfl
+
+theorem hasCall_forRange (v : String) (lo hi : IdxExpr) (p : Time) (b : SysProg) :
+    (SysProg.forRange v lo hi p b).hasCall = b.hasCall := rfl
 
 /-! ### ⚠⚠ THE SAME LISTING, PRINTED WITHOUT RECURSION DEPTH.
 
@@ -461,6 +610,8 @@ where
         go ((ind + 2, body) :: rest)
            ((indent ind ++ "for " ++ lo.pretty ++ " ≤ " ++ v ++ " < " ++ hi.pretty
               ++ " every " ++ period.pretty ++ ":") :: acc)
+    | (ind, .call nm args t) :: rest =>
+        go rest ((indent ind ++ "@" ++ t.pretty ++ "  call " ++ nm ++ fmtArgs args) :: acc)
   termination_by (stack.map (fun q => SysProg.nodes q.2)).sum
   decreasing_by all_goals (simp [SysProg.nodes]; try omega)
 
@@ -485,6 +636,10 @@ def opSyscalls : SysOpKind → Nat
   | .measure _ => 0
   | .transit _ => 0
   | .pauliFrameUpdate => 0
+  -- ★ A DRAW ON THE DECODER SUPPLY, unlike `route`/`allocAncilla` whose cost is a latency.
+  --   ⚠ The patch count is an `IdxExpr` and this column is a `Nat`, so it charges ONE per
+  --   instruction; the per-patch figure is the resource walk's, at a parameter point.
+  | .idleExtract _ _ => 1
 
 /-- Logical patches an operation brings ONLINE.
 
@@ -505,6 +660,14 @@ def opRounds (C : CodeSpec) (env : String → Nat) : SysOpKind → Nat
   | .gate2q _ => C.roundsPerLogicalOp
   | _ => 0
 
+/-! ⚠⚠ **THE THREE WALKS BELOW CHARGE AN UNRESOLVED `.call` ZERO, AND THAT IS NOT A DEFAULT — IT IS
+THE DISCIPLINE `SysProg.hasCall` NAMES.**  None of them takes a gadget table, so none of them CAN
+price a call; the body is deliberately not in the node.  Resolve first
+(`QParamSpecSys.resolve`) and quote `hasCall` beside any figure taken from them.  The arm is written
+out on every walk rather than left to a `| _ => 0` catch-all, because a catch-all answers "costs
+nothing" for constructors that did not exist when it was written — which is exactly how
+`PPMStmt.record` was absorbed in silence one layer up. -/
+
 def progSyscalls (env : String → Nat) : SysProg → Nat
   | .skip => 0
   | .op o => opSyscalls o.kind
@@ -512,6 +675,7 @@ def progSyscalls (env : String → Nat) : SysProg → Nat
   | .forRange v lo hi _ body =>
       Resource.sumOver (lo.eval env) (hi.eval env - lo.eval env)
         (fun i => progSyscalls (upd env v i) body)
+  | .call _ _ _ => 0
 
 def progRounds (C : CodeSpec) (env : String → Nat) : SysProg → Nat
   | .skip => 0
@@ -520,6 +684,7 @@ def progRounds (C : CodeSpec) (env : String → Nat) : SysProg → Nat
   | .forRange v lo hi _ body =>
       Resource.sumOver (lo.eval env) (hi.eval env - lo.eval env)
         (fun i => progRounds C (upd env v i) body)
+  | .call _ _ _ => 0
 
 def progLogicalQubits (env : String → Nat) : SysProg → Nat
   | .skip => 0
@@ -528,6 +693,20 @@ def progLogicalQubits (env : String → Nat) : SysProg → Nat
   | .forRange v lo hi _ body =>
       Resource.sumOver (lo.eval env) (hi.eval env - lo.eval env)
         (fun i => progLogicalQubits (upd env v i) body)
+  | .call _ _ _ => 0
+
+/-- **⚠⚠ WHAT `hasCall` GUARDS, EXHIBITED RATHER THAN ASSERTED.**  A call to a gadget that draws a
+magic state and runs a thousand rounds costs `0` in every column until it is resolved — the same
+number a program containing nothing at all reports.  The two are distinguishable only by `hasCall`,
+which is why no figure from these walks may be quoted without it. -/
+theorem unresolved_call_costs_zero (env : String → Nat) (nm : String) (args : List IdxExpr)
+    (t : Time) (C : CodeSpec) :
+    progSyscalls env (.call nm args t) = 0
+      ∧ progRounds C env (.call nm args t) = 0
+      ∧ progLogicalQubits env (.call nm args t) = 0
+      ∧ (SysProg.call nm args t).hasCall = true
+      ∧ progSyscalls env .skip = 0
+      ∧ SysProg.hasCall .skip = false := ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-- Physical qubits `logical` logical qubits cost, IN WHOLE BLOCKS.
 
@@ -695,6 +874,12 @@ theorem printed_form_shows_units :
 #verify_clean printed_form_shows_units
 #verify_clean pretty_is_bounded
 #verify_clean nodes_independent_of_bounds
+#verify_clean call_is_one_node
+#verify_clean inlining_a_call_is_not_size_preserving
+#verify_clean hasCall_call
+#verify_clean hasCall_seq
+#verify_clean hasCall_forRange
+#verify_clean unresolved_call_costs_zero
 #verify_clean surfaceRotated_ok
 #verify_clean surface27_matches_ge2021
 #verify_clean ldpc_differs_from_surface

@@ -1,0 +1,100 @@
+# 95_ParallelExtraction_d3 — FOUR PATCHES EXTRACTED AT ONCE.  HAND-WRITTEN.
+#
+# ★★★ THIS LISTING EXISTS TO MAKE THREE COLUMNS MEAN SOMETHING.
+#   `peak_decoders`, `peak_factories` and `peak_routes` are peaks over CONCURRENT windows, and every
+#   other listing in this corpus is SERIAL — `overlap: 0` on all seven — so on all seven those three
+#   columns are maxima over ONE instruction and say nothing about a decoder farm or a routing
+#   fabric.  A check that cannot be exercised is a check that has never been seen to work.
+#
+# ⚠⚠ THE CONCURRENCY IS WRITTEN OUT, NOT LOOPED, AND THAT IS FORCED.  `QParamSpecSys.windows` visits
+#   a `forRange` body ONCE, at the last trip's offset — its own docstring pins the limit
+#   (`(windows … looped4).length == 2` for a FOUR-trip loop) — so a loop cannot express "these trips
+#   run together" to this checker.  Four explicit calls at the same start time can.
+#
+# ⚠ SO THIS LISTING VIOLATES `serialFits` AND `startsMonotone`, DELIBERATELY.  Both are SHAPE claims,
+#   not soundness requirements; `serialFits`' own docstring says a genuinely parallel listing SHOULD
+#   violate it.  The listing declares its shape by carrying a non-zero `overlap` in its `spec` block,
+#   and `#sys_resource` enforces the two only on a listing claiming to be serial.
+#
+# ★★ WHAT IS *NOT* RELAXED: `siteExclusive`.  Two operations may not hold one qubit at once at ANY
+#   schedule shape, and on a serial listing that property was implied by `serialFits` and therefore
+#   never independently exercised.  Here it is the only thing standing between this schedule and a
+#   physically impossible one — the four patches are disjoint in `d[..]` AND in `a[..]`, and if they
+#   were not, this listing would be refused.
+#
+# ★ TIMES ARE REAL TIME.  1 cycle = 1 µs (SYSTEM_MODEL_ASSUMPTIONS.md; ftq_vm cycle_ns = 1000).
+# cycle = 1000 ns
+# schedule d=3 react=10 factories=1
+# holds gate1q=1 gate2q=3 measure=3 transit=3 request_ancilla=1 request_magic=5 decode_syndrome=3 pauli_frame_update=1
+resource { ops: 212, measures: 32, decodes: 4, magic: 0, gate1q: 16, gate2q: 96, transits: 0, ancillas: 0, allocs: 32, routes: 32, frame_updates: 0, syscalls: 4, decode_bits: 32, record_bits: 32, bands_declared: 36, logical_ops: 0, physical_ops: 212, gadgets: 1, call_sites: 4, nodes: 112 }
+# ★★★ `peak_gates: 4` SITS EXACTLY ON `surface_d3`'s `max_parallel_gates: 4`, and so does
+#   `peak_routes` on `routes`.  Four CNOTs fire at one instant; a fifth would be refused.
+#   ⚠ THIS FILE ONCE READ **32** ON BOTH, AND THAT WAS A CHECKER BUG, NOT A SCHEDULE.  `windows`
+#   read `startAt`'s numeral and discarded its unit while holds were in ns, compressing this
+#   µs-timed listing 1000× so windows that never touch appeared to overlap.  `Time.toNs` had
+#   been proved correct and had zero callers on this rail.  See `Laws.lean` §10.
+spec { bandwidth_bits_us: 12, runtime_us: 255, peak_qubits: 4, peak_width: 20, peak_decoders: 4, peak_factories: 0, peak_routes: 4, peak_gates: 4, overlap: 212 }
+machine { qubits: 4096, decoders: 8, factories: 1, bandwidth: 1024, routes: 4, max_parallel_gates: 4, gate1q_ns: 25, gate2q_ns: 50, measure_ns: 550, reset_ns: 250, route_latency_ns: 1000, decoder_latency_ns: 10000, magic_state_latency_ns: 135000 }
+
+params  P
+witness P=4
+
+gadget patchRound(dbase, abase, cbase) spans 255 µs:
+  @0 µs  alloc_ancilla  [a[abase]]
+  @4 µs  H  [a[abase]]
+  @5 µs  route  [a[abase], d[dbase + 1], d[dbase + 2]]
+  @17 µs  CNOT  [a[abase], d[dbase + 1]]
+  @20 µs  CNOT  [a[abase], d[dbase + 2]]
+  @23 µs  measure  basis=1  [a[abase]]  -> [s[cbase:1]]  consumes [a[abase]]
+  @26 µs  alloc_ancilla  [a[abase + 1]]
+  @30 µs  H  [a[abase + 1]]
+  @31 µs  route  [a[abase + 1], d[dbase], d[dbase + 1], d[dbase + 3], d[dbase + 4]]
+  @49 µs  CNOT  [a[abase + 1], d[dbase]]
+  @52 µs  CNOT  [a[abase + 1], d[dbase + 1]]
+  @55 µs  CNOT  [a[abase + 1], d[dbase + 3]]
+  @58 µs  CNOT  [a[abase + 1], d[dbase + 4]]
+  @61 µs  measure  basis=1  [a[abase + 1]]  -> [s[cbase + 1:1]]  consumes [a[abase + 1]]
+  @64 µs  alloc_ancilla  [a[abase + 2]]
+  @68 µs  H  [a[abase + 2]]
+  @69 µs  route  [a[abase + 2], d[dbase + 4], d[dbase + 5], d[dbase + 7], d[dbase + 8]]
+  @87 µs  CNOT  [a[abase + 2], d[dbase + 4]]
+  @90 µs  CNOT  [a[abase + 2], d[dbase + 5]]
+  @93 µs  CNOT  [a[abase + 2], d[dbase + 7]]
+  @96 µs  CNOT  [a[abase + 2], d[dbase + 8]]
+  @99 µs  measure  basis=1  [a[abase + 2]]  -> [s[cbase + 2:1]]  consumes [a[abase + 2]]
+  @102 µs  alloc_ancilla  [a[abase + 3]]
+  @106 µs  H  [a[abase + 3]]
+  @107 µs  route  [a[abase + 3], d[dbase + 6], d[dbase + 7]]
+  @119 µs  CNOT  [a[abase + 3], d[dbase + 6]]
+  @122 µs  CNOT  [a[abase + 3], d[dbase + 7]]
+  @125 µs  measure  basis=1  [a[abase + 3]]  -> [s[cbase + 3:1]]  consumes [a[abase + 3]]
+  @128 µs  alloc_ancilla  [a[abase + 4]]
+  @132 µs  route  [a[abase + 4], d[dbase], d[dbase + 3]]
+  @144 µs  CNOT  [d[dbase], a[abase + 4]]
+  @147 µs  CNOT  [d[dbase + 3], a[abase + 4]]
+  @150 µs  measure  basis=0  [a[abase + 4]]  -> [s[cbase + 4:1]]  consumes [a[abase + 4]]
+  @153 µs  alloc_ancilla  [a[abase + 5]]
+  @157 µs  route  [a[abase + 5], d[dbase + 1], d[dbase + 2], d[dbase + 4], d[dbase + 5]]
+  @175 µs  CNOT  [d[dbase + 1], a[abase + 5]]
+  @178 µs  CNOT  [d[dbase + 2], a[abase + 5]]
+  @181 µs  CNOT  [d[dbase + 4], a[abase + 5]]
+  @184 µs  CNOT  [d[dbase + 5], a[abase + 5]]
+  @187 µs  measure  basis=0  [a[abase + 5]]  -> [s[cbase + 5:1]]  consumes [a[abase + 5]]
+  @190 µs  alloc_ancilla  [a[abase + 6]]
+  @194 µs  route  [a[abase + 6], d[dbase + 3], d[dbase + 4], d[dbase + 6], d[dbase + 7]]
+  @212 µs  CNOT  [d[dbase + 3], a[abase + 6]]
+  @215 µs  CNOT  [d[dbase + 4], a[abase + 6]]
+  @218 µs  CNOT  [d[dbase + 6], a[abase + 6]]
+  @221 µs  CNOT  [d[dbase + 7], a[abase + 6]]
+  @224 µs  measure  basis=0  [a[abase + 6]]  -> [s[cbase + 6:1]]  consumes [a[abase + 6]]
+  @227 µs  alloc_ancilla  [a[abase + 7]]
+  @231 µs  route  [a[abase + 7], d[dbase + 5], d[dbase + 8]]
+  @243 µs  CNOT  [d[dbase + 5], a[abase + 7]]
+  @246 µs  CNOT  [d[dbase + 8], a[abase + 7]]
+  @249 µs  measure  basis=0  [a[abase + 7]]  -> [s[cbase + 7:1]]  consumes [a[abase + 7]]
+  @252 µs  decode_syndrome  rounds=3  [a[abase]]  <- [s[cbase:8]]
+
+@0 µs  call patchRound(0, 0, 0)
+@0 µs  call patchRound(9, 8, 8)
+@0 µs  call patchRound(18, 16, 16)
+@0 µs  call patchRound(27, 24, 24)

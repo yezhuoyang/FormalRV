@@ -34,6 +34,12 @@ import FormalRV.QParamSys.FromSys
 namespace FormalRV.QParamSys.RoundTrip
 
 open FormalRV.System.SysProg FormalRV.QParamSys.Parser FormalRV.QEC.Parametric
+-- ⚠ `parseIdx` LIVES IN `QParamQEC` NOW, NOT HERE.  `Parser.lean` §1 records the move ("MOVED, NOT
+--   COPIED … the reader belongs to the LANGUAGE, not to the IR"), and this file's §3 — the pins
+--   holding `IdxExpr.fmt` and its reader to being inverse — was left naming an identifier that had
+--   gone.  It went unnoticed because NOTHING IN THE TREE IMPORTS THIS FILE, so the one place the
+--   printer/reader pair is checked at all was silently not compiling.
+open FormalRV.QParamQEC
 
 /-! ## §0. The two directions. -/
 
@@ -210,6 +216,79 @@ file. -/
 it at the `.prog` layer — "`..<` is gone; BOTH bounds are always written" — so a listing written in
 the abandoned form fails here rather than being accepted by a SECOND grammar for one concept. -/
 #guard refuses "for i in 0 ..< 4 every 27 µs:\n  skip"
+
+/-! ## §5b. ★★ THE NEW PRODUCTIONS — `params`, `witness`, `gadget` AND `call`.
+
+⚠⚠ A PRODUCTION ADDED WITHOUT A CONTROL IS A PRODUCTION NOBODY HAS SEEN REFUSE ANYTHING, and at this
+layer the failure mode is not a parse error but a SILENT ZERO: every cost column charges an
+unresolved call nothing, so a call the reader mis-read would cost exactly as much as a call it read
+correctly — which is to say nothing at all. -/
+
+/-- A minimal well-formed listing with one gadget and one call. -/
+private def oneGadget : String :=
+  "gadget g(a, b) spans 6 µs:\n" ++
+  "  @0 µs  measure  basis=0  [q[a]]\n" ++
+  "  @3 µs  measure  basis=0  [q[b]]\n" ++
+  "@0 µs  call g(1, 2)"
+
+/-- ⚠ `refuses` runs `parseProg`, which returns only the BODY — a listing whose gadget block was
+silently dropped would still parse.  This asks the FILE reader, which carries the table. -/
+private def refusesFile (src : String) : Bool :=
+  match Parser.parseFile src with
+  | .ok _ => false
+  | .error _ => true
+
+#guard !refusesFile oneGadget
+
+/-! ★ AND THE GADGET REALLY ARRIVED — a reader that skipped the block entirely would satisfy the
+line above. -/
+#guard (Parser.parseFile oneGadget).toOption.map (fun f => f.gadgets.length) == some 1
+#guard (Parser.parseFile oneGadget).toOption.map (fun f => Parser.countCallsOf f.body) == some 1
+
+/-! ⚠⚠ **A CALL TO AN UNDECLARED GADGET IS REFUSED**, not costed as zero.  This is the control for
+the sharpest silent-zero on this rail: a typo'd callee would otherwise produce a listing that parses,
+prices at nothing, and states a `resource` line agreeing with its own mistake. -/
+#guard refusesFile "@0 µs  call nosuch(1)"
+/-! ★ AND A CALL MAY NOT NAME A GADGET DECLARED **LATER** — which is what makes expansion terminate
+structurally rather than by fuel.  Same text, blocks in the other order. -/
+#guard refusesFile ("@0 µs  call g(1, 2)\n" ++
+                    "gadget g(a, b) spans 6 µs:\n  @0 µs  measure  basis=0  [q[a]]")
+/-! ⚠ ARITY IS CHECKED.  A call with the wrong number of arguments would bind formals to the wrong
+expressions — the mis-binding a COUNT cannot see, since the instruction total is the same either
+way. -/
+#guard refusesFile "gadget g(a, b) spans 6 µs:\n  @0 µs  measure  basis=0  [q[a]]\n@0 µs  call g(1)"
+#guard refusesFile "gadget g(a) spans 6 µs:\n  @0 µs  measure  basis=0  [q[a]]\n@0 µs  call g(1, 2)"
+
+/-! ⚠ AND THE HEADER ITSELF IS CHECKED: a duplicate gadget, a repeated formal, an empty body, and a
+missing `spans` are all refusals. -/
+#guard refusesFile ("gadget g(a) spans 6 µs:\n  @0 µs  measure  basis=0  [q[a]]\n" ++
+                    "gadget g(b) spans 6 µs:\n  @0 µs  measure  basis=0  [q[b]]")
+#guard refusesFile "gadget g(a, a) spans 6 µs:\n  @0 µs  measure  basis=0  [q[a]]"
+#guard refusesFile "gadget g(a) spans 6 µs:"
+#guard refusesFile "gadget g(a):\n  @0 µs  measure  basis=0  [q[a]]"
+
+/-! ★★★ **AN ARGUMENT MAY CONTAIN PARENTHESES**, and this is a REGRESSION CONTROL rather than a
+hypothetical.  `IdxExpr.fmt` emits them whenever precedence demands — `9*(Qbase + 1)` — and a reader
+that split on EVERY `(` refused every such call as an *unknown opcode*.  `QParamQEC/File.lean`
+records the identical defect one layer up ("`.qppm`'s `parseCall` found this by parsing its own
+printer's output"), and it recurred here anyway. -/
+#guard !refusesFile ("gadget g(a) spans 3 µs:\n  @0 µs  measure  basis=0  [q[a]]\n" ++
+                     "@0 µs  call g(9*(1 + 2))")
+#guard (Parser.parseFile ("gadget g(a) spans 3 µs:\n  @0 µs  measure  basis=0  [q[a]]\n" ++
+                          "@0 µs  call g(9*(1 + 2))")).toOption.map
+         (fun f => (Parser.callsOf f.body).length) == some 1
+
+/-! ⚠ `witness` MUST BIND ONLY DECLARED NAMES — without this a stray binding is ignored and the
+variable it was meant to set silently evaluates to `0`. -/
+#guard refusesFile "params  n\nwitness m=2\nskip"
+#guard !refusesFile "params  n\nwitness n=2\nskip"
+/-! ⚠ AND A LISTING HAS **ONE** PARAMETER POINT: two `witness` lines are two schedules. -/
+#guard refusesFile "params  n\nwitness n=2\nwitness n=3\nskip"
+
+/-! ⚠ A `gadget` BLOCK AFTER THE PROGRAM BODY IS DIAGNOSED, NOT MISREAD.  Falling through to
+`parseOp` would report it as an *unknown opcode*, which points a reader at the wrong thing entirely:
+the file is well-formed, it is ORDERED wrong. -/
+#guard refusesFile "skip\ngadget g(a) spans 6 µs:\n  @0 µs  measure  basis=0  [q[a]]"
 
 /-! ## §6. ⚠ THE FUEL, EXERCISED.
 

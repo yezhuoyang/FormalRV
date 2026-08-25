@@ -40,6 +40,9 @@ deriving instance Lean.ToExpr for Site
 deriving instance Lean.ToExpr for SysOpKind
 deriving instance Lean.ToExpr for SysOp
 deriving instance Lean.ToExpr for SysProg
+-- ⚠ `SysGadget` MENTIONS `SysProg`, so it must be derived AFTER it — `deriving instance` resolves
+--   in declaration order and a gadget table is a `List SysGadget`.
+deriving instance Lean.ToExpr for SysGadget
 deriving instance Lean.ToExpr for SysHeader
 deriving instance Lean.ToExpr for SysFile
 
@@ -52,6 +55,7 @@ deriving instance DecidableEq for RecordBand
 deriving instance DecidableEq for SysOpKind
 deriving instance DecidableEq for SysOp
 deriving instance DecidableEq for SysProg
+deriving instance DecidableEq for SysGadget
 
 /-- `sys_def name from "FormalRV/System/Exercises/10_DJ.sysprog"` — declare `name : SysFile` AS THE
 PARSE of that listing.  A parse error, or a missing file, is an elaboration error. -/
@@ -92,7 +96,13 @@ ever needs to run once, at the moment the file is read. -/
 /-- The lines a listing's program occupies.  ⚠ Uses `Parser.isBodyLine` rather than repeating the
 predicate: a second copy that drifted would make a listing fail to round-trip against itself. -/
 private def bodyLines (src : String) : List String :=
-  (src.splitOn "\n").filter Parser.isBodyLine
+  -- ⚠⚠ `Parser.splitLines`, NOT `splitOn "\n"` — AND THIS EXACT BUG HAD ALREADY HAPPENED ONCE.
+  --   `splitLines` is CRLF-tolerant and its own docstring records why: "a tool that rewrote a
+  --   listing on Windows converted every line ending, and `#sys_roundtrip` then reported that the
+  --   text differed while printing two lines that looked IDENTICAL".  This function bypassed it, so
+  --   the check that exists to catch invisible differences was itself failing on one —
+  --   `90_PhysExtraction_d3.sysprog` carries `\r` in its body and re-printed identically.
+  (Parser.splitLines src).filter Parser.isBodyLine
 
 /-- `#sys_roundtrip "…/f.sysprog"` — parse it, re-print it, and REFUSE unless the text comes back
 character-identical and the re-parse yields the same tree. -/
@@ -108,9 +118,11 @@ def elabSysRoundTrip : CommandElab := fun stx => do
       match Parser.parseFile src with
       | .error e => throwError s!"#sys_roundtrip: {p} REFUSED — {e}"
       | .ok f =>
-        -- ⚠ `prettySafe`, not `pretty`: the latter overflows the stack on 60_GE2021.
-        --   RoundTrip.lean pins the two equal on everything small enough to compare.
-        let printed := Parser.prettySafe f.body
+        -- ⚠⚠ `prettyFile`, NOT `prettySafe f.body`.  The body-only form left the `params`,
+        --   `witness` and `gadget` lines out of BOTH sides of the comparison, so a reader that
+        --   dropped a whole gadget block would still have passed this check — the lines were simply
+        --   not being compared.  ★ `prettySafe` is still what prints each PROGRAM, inside it.
+        let printed := Parser.prettyFile f
         let orig := bodyLines src
         let back := bodyLines printed
         -- (1) THE TEXT.  Line counts first, so a mismatch names a line rather than dumping a file.
@@ -120,9 +132,10 @@ def elabSysRoundTrip : CommandElab := fun stx => do
         | some (a, b) => throwError s!"#sys_roundtrip: {p} text differs\n  source: `{a}`\n  reprint: `{b}`"
         | none =>
           -- (2) THE TREE.  Re-parsing the reprint must give the same program back.
-          match Parser.parseProg printed with
+          match Parser.parseFile printed with
           | .error e => throwError s!"#sys_roundtrip: {p} reprint does NOT parse — {e}"
-          | .ok q =>
+          | .ok f' =>
+            let q := f'.body
             -- ★ COMPARED AGAINST `f.body` DIRECTLY, NOT `seqNorm f.body`, AND THAT IS STRICTER.
             --   `seqNorm` is needed when the program came from somewhere else, because the listing
             --   cannot carry `seq` association.  Here `f.body` IS parser output, and `spine` builds
@@ -132,13 +145,32 @@ def elabSysRoundTrip : CommandElab := fun stx => do
             --   and overflows the stack at 9,728 instructions.  `opsOf` is the shared worklist
             --   flattener; together the two comparisons fix every instruction, in order, and the
             --   loop structure around them.
+            -- ⚠⚠ THE GADGET BODIES ARE COMPARED TOO, NOT JUST THE PROGRAM.  Comparing only `q`
+            --   against `f.body` would leave every gadget body out of the tree check — and since
+            --   `opsOf` yields nothing for a `.call`, a listing whose work is all inside gadgets
+            --   would compare EMPTY LIST against EMPTY LIST and pass. The gadget table is flattened
+            --   the same way, so every instruction in the file is fixed, in order.
+            let gadgetOps : SysFile → List SysOp := fun g =>
+              g.gadgets.flatMap (fun x => Parser.opsOf x.body)
+            let gadgetSig : SysFile → List (String × List String × Time) := fun g =>
+              g.gadgets.map (fun x => (x.name, x.formals, x.span))
             if Parser.opsOf q != Parser.opsOf f.body
-                 || Parser.countLoopsOf q != Parser.countLoopsOf f.body then
+                 || Parser.countLoopsOf q != Parser.countLoopsOf f.body
+                 || Parser.callsOf q != Parser.callsOf f.body
+                 || gadgetOps f' != gadgetOps f
+                 || gadgetSig f' != gadgetSig f
+                 || f'.params != f.params || f'.witness != f.witness then
               throwError s!"#sys_roundtrip: {p} reprint parses to a DIFFERENT program"
             else
               -- ⚠ `opsOf`, not `SysProg.nodes`: `nodes` is itself a per-node recursion and would
               --   overflow on exactly the listing this check exists to cover.
-              logInfo s!"✓ {p} round-trips: {orig.length} lines, \n                {(Parser.opsOf f.body).length} instructions, {Parser.countLoopsOf f.body} loops"
+              -- ⚠⚠ THE INSTRUCTION COUNT IS QUOTED WITH THE CALL AND GADGET COUNTS.  A bare
+              --   "N instructions" over a gadget-structured listing counts only the PROGRAM's, and
+              --   reads as though the gadgets were empty.
+              logInfo s!"✓ {p} round-trips: {orig.length} lines, \n                \
+                {(Parser.opsOf f.body).length} program instructions, \
+                {(gadgetOps f).length} in {f.gadgets.length} gadgets, \
+                {Parser.countCallsOf f.body} call sites, {Parser.countLoopsOf f.body} loops"
   | _ => throwUnsupportedSyntax
 
 end FormalRV.QParamSys

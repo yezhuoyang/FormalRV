@@ -100,6 +100,12 @@ def kindCost (k : SysOpKind) : SysCost :=
   | .allocAncilla     => { base with allocs := 1 }
   | .route            => { base with routes := 1 }
   | .pauliFrameUpdate => { base with frameUpds := 1 }
+  -- ⚠⚠ COUNTED AS **ONE** INSTRUCTION, NOT AS `patches * rounds` DECODES.  `SysCost` is a `Nat`
+  --   record and `patches` is an `IdxExpr`; multiplying here would need a parameter point, which
+  --   `costOf` does not take.  ★ The per-patch figure IS available — `idleDecodes` below, at an
+  --   `env` — and `Pins` must quote that beside `decodes`, or a listing whose whole decoder load is
+  --   idle extraction reports one decode.
+  | .idleExtract _ _ => { base with decodes := 1 }
 
 /-! ### ⚠⚠ THE WALKS ARE STACK-SAFE, AND THAT IS NOT A MICRO-OPTIMISATION.
 
@@ -386,6 +392,10 @@ def opHoldNs (P : SysParams) (k : SysOpKind) : Nat :=
   -- ⚠ A TRANSIT IS A MOVE BETWEEN ZONES and this corpus contains none; priced as a route, which is
   --   the same mechanism-free "bring things together" cost.  Stated rather than defaulted silently.
   | .transit _        => P.routeLatencyNs
+  -- ★ `rounds` ROUNDS OF THE SURFACE CYCLE, and the cycle is DERIVED from the atomic latencies
+  --   (4 CNOT layers + measure + reset) rather than declared.  ⚠ `rounds` is symbolic; a hold is a
+  --   `Nat`, so this arm prices ONE round and `windows` multiplies at the parameter point.
+  | .idleExtract _ _  => 4 * P.gate2qNs + P.measureNs + P.resetNs
 
 
 /-! ## §3. Timing.
@@ -423,7 +433,15 @@ where
     | [] => acc.reverse
     | (_, .skip) :: rest => go rest acc
     | (off, .op o) :: rest =>
-      let s := off + o.startAt.value.eval env
+      -- ⚠⚠⚠ **`Time.toNs`, NOT `.value.eval` — THE UNIT IS PART OF THE NUMBER.**  This walk read
+      --   the numeral and DISCARDED the unit, while `opHoldNs` returns nanoseconds; a listing
+      --   timed in µs therefore had its starts read as ns and its holds in ns, compressing the
+      --   whole schedule by 1000×.  `95_ParallelExtraction_d3` peaked at **32** concurrent gates
+      --   and **32** routing corridors under that reading against a supply of 4 — an entirely
+      --   manufactured over-subscription.  `Time.toNs` had been PROVED CORRECT at `SysProg.lean:849`
+      --   and had ZERO CALLERS ON THIS RAIL, which is the shape this repo keeps finding: the fix
+      --   was written, verified, and never wired in.
+      let s := off + Time.toNs env o.startAt
       -- ★ `opHoldOf`, NOT `opHold`: a `route` costs `base + 3·n` and an `allocAncilla`
       --   `base + n`, so pricing them by opcode alone under-charges every multi-qubit route.
       --   `Compile.opHold`'s own comment demanded this the moment a lowering emits either.
@@ -432,7 +450,9 @@ where
     | (off, .forRange _ lo hi period body) :: rest =>
       let n := hi.eval env - lo.eval env
       if n == 0 then go rest acc
-      else go ((off + (n - 1) * period.value.eval env, body) :: rest) acc
+      -- ⚠ THE PERIOD CARRIES A UNIT TOO, and a loop is where discarding it compounds by the
+      --   trip count.  `01_primer.sysprog` writes `every 47100 µs` over an ns value.
+      else go ((off + (n - 1) * Time.toNs env period, body) :: rest) acc
     -- ⚠⚠ AN UNRESOLVED CALL CONTRIBUTES NO WINDOW, so `makespan` under-reports by the callee's whole
     --   span and `serialFits`/`siteExclusive` see nothing to conflict.  This walk takes no gadget
     --   table by design — `resolve` is the one place the table is consulted, so there is one
@@ -472,20 +492,46 @@ def serialFits (P : SysParams) (env : String → Nat) (p : SysProg) : Bool :=
   let ws := windows P env p
   (ws.zip (ws.drop 1)).all (fun q => q.1.2.1 ≤ q.2.1)
 
-/-- Instructions sharing a named site must not hold it at the same time.
+/-! ### Instructions sharing a named site must not hold it at the same time.
 
 ⚠ O(n²) in the worst case — it compares each instruction against LATER ones sharing a site.  Use
 it on listings of a few thousand instructions; `Pins.lean` records which corpora it was run on. -/
+
+/-- A window reduced to what exclusivity needs: `(start, end, the sites it holds)`.
+★ A site is `(register, index)` — `a[0]` and `d[0]` are DIFFERENT QUBITS, and exclusivity must not
+confuse them. -/
+abbrev Occ := Nat × Nat × List (Reg × Nat)
+
+/-- **THE PAIRWISE CHECK, AS A TOP-LEVEL FUNCTION.**
+
+⚠ EXTRACTED FROM INSIDE `siteExclusive`, WHERE IT WAS A `let rec` AND THEREFORE UNNAMEABLE.  A
+property of it could not be stated at all, so the SPACE dimension had a decidable check and no
+theorem while the TIME dimension had `loadAt_le_peakSpec`.  `Laws.exclusive_sound` is what this
+extraction is for. -/
+def occDisjoint : List Occ → Bool
+  | [] => true
+  | (s, e, qs) :: rest =>
+    rest.all (fun w => w.1 ≥ e || w.2.1 ≤ s || (w.2.2.all (fun q => !qs.contains q)))
+      && occDisjoint rest
+
+/-- The occupancy view of a program.
+
+⚠⚠⚠ **`idleExtract` IS NOT AN EXCLUSIVE OCCUPANCY AND IS EXCLUDED HERE.**  Idle extraction is
+what a patch does when nothing else claims it — it is the BACKGROUND SERVICE, not a claim on the
+site.  Were it an occupancy, a listing that protects `q[0]` for its whole makespan would collide
+with every operation on `q[0]`, and the only way to pass `siteExclusive` would be to leave logical
+qubits unprotected — the exact opposite of the obligation `idleExtractOK` states.
+
+★ IT STILL COSTS: `opHoldNs` gives it a real hold, `wDecodeAt` gives it `patches` decoders, and
+`kindCost` gives it a syndrome round.  It is excluded from EXCLUSION only. -/
+def occsOf (P : SysParams) (env : String → Nat) (p : SysProg) : List Occ :=
+  ((windows P env p).filter (fun w => match w.2.2.kind with
+      | .idleExtract _ _ => false
+      | _ => true)).map (fun w =>
+    (w.1, w.2.1, w.2.2.qubits.map (fun q => (q.reg, q.idx.eval env))))
+
 def siteExclusive (P : SysParams) (env : String → Nat) (p : SysProg) : Bool :=
-  let ws := (windows P env p).map (fun w => (w.1, w.2.1, -- ★ a site is identified by its REGISTER AND index: `a[0]` and `d[0]` are different
-  --   qubits, so exclusivity must not confuse them.
-  w.2.2.qubits.map (fun q => (q.reg, q.idx.eval env))))
-  let rec go : List (Nat × Nat × List (Reg × Nat)) → Bool
-    | [] => true
-    | (s, e, qs) :: rest =>
-      rest.all (fun w => w.1 ≥ e || w.2.1 ≤ s || (w.2.2.all (fun q => !qs.contains q)))
-        && go rest
-  go ws
+  occDisjoint (occsOf P env p)
 
 /-- **MAGIC SUPPLY.**  `F` factories each yield one state every `distillPeriod` cycles, so a
 schedule of makespan `M` may draw at most `F · ⌊M / distillPeriod⌋`.
@@ -686,6 +732,31 @@ def overlapWitness (ws : List Window) : Nat :=
 
 /-! ### The six weights. -/
 
+/-- ⚠⚠ **AN `idle_extract` OCCUPIES ONE DECODER LANE PER PATCH, CONCURRENTLY.**  That is the whole
+reason the instruction exists: `20_Grover` holds ~76 patches live, so its real decoder demand is ~76
+continuous lanes, and the corpus reported `peak_decoders: 1` because only EXPLICIT decodes counted.
+⚠ Needs the parameter point to evaluate `patches`, which is why this weight takes `env`. -/
+def wDecodeAt (env : String → Nat) (o : SysOp) : Nat :=
+  match o.kind with
+  | .decodeSyndrome _ => 1
+  | .idleExtract p _  => p.eval env
+  | _ => 0
+
+/-- **★★★ THE CONTROL-PLANE WEIGHT: one gate occupies one control channel.**
+
+⚠⚠ `Machine.maxParallelGates` bounds this and nothing else.  A device with ten thousand patches may
+still drive only `k` gates in one instant — the waveform generators / AOD channels / control lines are
+finite — and until this column existed a schedule firing 900 CNOTs at once passed every check.
+
+⚠ MEASUREMENT AND RESET ARE NOT COUNTED, and that is a MODELLING CHOICE, not an oversight: they run
+on the readout chain, which `bandwidth` already bounds.  Counting them here would bound one physical
+resource twice and make the two columns disagree about the same instant. -/
+def wGate (o : SysOp) : Nat :=
+  match o.kind with
+  | .gate1q _ => 1
+  | .gate2q _ => 1
+  | _ => 0
+
 def wDecode (o : SysOp) : Nat := match o.kind with | .decodeSyndrome _ => 1 | _ => 0
 def wMagic (o : SysOp) : Nat := match o.kind with | .requestMagic _ => 1 | _ => 0
 def wRoute (o : SysOp) : Nat := match o.kind with | .route => 1 | _ => 0
@@ -766,6 +837,8 @@ structure SysSpec where
   peakMagic   : Nat
   /-- Peak concurrent routing corridors. -/
   peakRoute   : Nat
+  /-- ★ Peak concurrent GATES — the control-plane demand.  Bounded by `max_parallel_gates`. -/
+  peakGates   : Nat
   /-- ⚠⚠ THE COMPANION.  `0` ⇒ the schedule is serial and every peak above is a maximum over ONE
   instruction; the columns are true and they are about nothing interesting. -/
   overlap     : Nat
@@ -777,10 +850,63 @@ def specOf (P : SysParams) (env : String → Nat) (p : SysProg) : SysSpec :=
     runtimeUs  := makespan P env p
     peakQubits := peakLive env ws
     peakWidth  := peakWidth ws
-    peakDecode := peakOf wDecode ws
+    peakDecode := peakOf (wDecodeAt env) ws
     peakMagic  := peakOf wMagic ws
     peakRoute  := peakOf wRoute ws
+    peakGates  := peakOf wGate ws
     overlap    := overlapWitness ws }
+
+/-! ### ★★★ **EVERY LIVE LOGICAL QUBIT MUST BE UNDER IDLE EXTRACTION — ENFORCED.**
+
+⚠⚠⚠ A LOGICAL QUBIT IS NOT PROTECTED BY BEING ALLOCATED; IT IS PROTECTED BY BEING MEASURED.  A patch
+holding data between operations is extracted and decoded every round, and a listing that names a
+patch without covering it is describing a qubit that is decohering.  This is the check that says so.
+
+★ IT IS A COVERAGE CONDITION, NOT A CONVENTION: the patch count an `idle_extract` declares must
+reach every patch the program names.  `idle_extract` being merely PRESENT is not enough. -/
+
+/-- Distinct logical patches the program names — `q[..]` sites only.
+⚠ `d[..]`/`a[..]` are PHYSICAL and are not logical qubits; counting them here would inflate the
+obligation and make it unsatisfiable. -/
+def patchesNamed (env : String → Nat) (p : SysProg) : Nat :=
+  (((opsOf p).flatMap (fun o => o.qubits.filterMap (fun q =>
+      if q.reg == .patch then some (q.idx.eval env) else none))).eraseDups).length
+
+/-- The widest idle-extraction coverage the listing declares. -/
+def idleCover (env : String → Nat) (p : SysProg) : Nat :=
+  (opsOf p).foldl (fun acc o =>
+    match o.kind with
+    | .idleExtract pc _ => max acc (pc.eval env)
+    | _ => acc) 0
+
+/-- **THE OBLIGATION.**  Every named patch is covered by an `idle_extract`.
+
+⚠⚠ REFUSAL-SATISFIABLE WHEN THE PROGRAM NAMES NO PATCH — a purely physical listing has nothing to
+protect and passes trivially.  `patchesNamed` is the companion and must be quoted beside it. -/
+def idleExtractOK (env : String → Nat) (p : SysProg) : Bool :=
+  patchesNamed env p ≤ idleCover env p
+
+/-- ⚠⚠⚠ **THE NEGATIVE CONTROL'S INSTRUMENT.**  The same program with its idle extraction DELETED.
+
+A gate that no listing can fail is not a gate.  `idleExtractOK` is checked on nine shipped listings
+and passes on all nine — which is exactly the shape of a check that cannot fail.  `dropIdle` produces
+the counterexample from the artifact ITSELF rather than from a hand-built term, so the control is
+about the real corpus and not about a fiction.
+
+★ IT IS NOT A REPAIR.  Nothing calls it outside the controls; a listing is fixed by WRITING the
+instruction, never by relaxing the obligation. -/
+def dropIdle : SysProg → SysProg
+  | .skip => .skip
+  | .op o => match o.kind with
+             | .idleExtract _ _ => .skip
+             | _ => .op o
+  | .seq a b => .seq (dropIdle a) (dropIdle b)
+  | .call n args t => .call n args t
+  | .forRange v lo hi pd b => .forRange v lo hi pd (dropIdle b)
+
+/-- ⚠ THE PATCHES LEFT UNPROTECTED — named, minus covered. -/
+def uncoveredPatches (env : String → Nat) (p : SysProg) : Nat :=
+  patchesNamed env p - idleCover env p
 
 /-- ⚠ THE EXERCISE COUNTS.  Every invariant above is returned with the number of instructions that
 could have falsified it; a `true` beside a `0` is a claim about nothing. -/
@@ -870,13 +996,14 @@ def specKeys (P : SysParams) (env : String → Nat) (p : SysProg) : List (String
    ("peak_qubits", s.peakQubits), ("peak_width", s.peakWidth),
    ("peak_decoders", s.peakDecode), ("peak_factories", s.peakMagic),
    ("peak_routes", s.peakRoute),
+   ("peak_gates", s.peakGates),
    -- ★ THE COMPANION TRAVELS IN THE BLOCK, not in a comment.  `overlap: 0` beside
    --   `peak_decoders: 1` is what says the second is a claim about ONE instruction.
    ("overlap", s.overlap)]
 
 def specKeyNames : List String :=
   ["bandwidth_bits_us", "runtime_us", "peak_qubits", "peak_width", "peak_decoders",
-   "peak_factories", "peak_routes", "overlap"]
+   "peak_factories", "peak_routes", "peak_gates", "overlap"]
 
 /-- **EVERY `spec` KEY THE LISTING WRITES MUST EQUAL WHAT THE WALKS COMPUTE.**
 
@@ -910,10 +1037,12 @@ through the checker is how `decoders` comes to be compared against the bandwidth
 def supplyPairs (P : SysParams) (env : String → Nat) (p : SysProg) : List (String × Nat) :=
   let s := specOf P env p
   [("qubits", s.peakQubits), ("decoders", s.peakDecode), ("factories", s.peakMagic),
-   ("bandwidth", s.bandwidth), ("routes", s.peakRoute)]
+   ("bandwidth", s.bandwidth), ("routes", s.peakRoute),
+   -- ★ THE CONTROL LIMIT.  Demand is `peak_gates`; supply is what the hardware can drive at once.
+   ("max_parallel_gates", s.peakGates)]
 
 def machineKeyNames : List String :=
-  ["qubits", "decoders", "factories", "bandwidth", "routes"]
+  ["qubits", "decoders", "factories", "bandwidth", "routes", "max_parallel_gates"]
 
 /-- **THE DEMANDS THAT DO NOT FIT** — key, supplied, demanded.  `[]` is the passing verdict, and a
 failure names the gap rather than reporting a bare `false`. -/
@@ -944,6 +1073,22 @@ forty-seventh.
 ⇒ The block is the PROJECTION OF A `Machine` RECORD, and `Pins` holds the text and the record equal.
 A listing that names a machine is naming one that exists in Lean. -/
 
+/-- **★★★ THE TIMING PARAMETERS OF A `Machine`, TOTAL — NO `Option`, NO DEFAULT.**
+
+⚠⚠ EVERY FIELD IS A PROJECTION, NOT A CHOICE.  `decoderLatencyNs` is the machine's own
+`reactionNs`; `magicLatencyNs` is `factoryPeriodCycles` AT THE MACHINE'S OWN CYCLE, so a preset that
+changes its clock changes its distillation latency and the two cannot drift; `frameUpdateNs` is one
+single-qubit gate, since a Pauli frame update IS a classical bookkeeping step costed at that.
+
+★ THIS IS THE BRIDGE `paramsOf` COULD NOT BE.  `paramsOf` reads a TEXT and must return `Option`
+because a text can under-declare; a `Machine` record cannot, so this one is total. -/
+def paramsOfMachine (M : FormalRV.System.Machine.Machine) : SysParams :=
+  { gate1qNs := M.gate1qNs, gate2qNs := M.gate2qNs, measureNs := M.measureNs,
+    resetNs := M.resetNs, routeLatencyNs := M.routeLatencyNs,
+    decoderLatencyNs := M.reactionNs,
+    magicLatencyNs := M.factoryPeriodCycles * M.cycleTimeNs,
+    frameUpdateNs := M.gate1qNs }
+
 /-- The supply a `Machine` offers, in the `machine { … }` block's own keys.
 
 ⚠ `runtime_us` IS NOT A MACHINE FIELD and is deliberately absent: a machine does not impose a
@@ -952,7 +1097,7 @@ checks whatever is declared. -/
 def machineSupply (M : FormalRV.System.Machine.Machine) : List (String × Nat) :=
   [("qubits", M.maxPatches), ("decoders", M.decoderService),
    ("factories", M.factoryCount), ("bandwidth", M.syndromeBandwidth),
-   ("routes", M.routingBandwidth)]
+   ("routes", M.routingBandwidth), ("max_parallel_gates", M.maxParallelGates)]
 
 /-- **THE MACHINE'S TUNABLES** — the knobs that are not supply BOUNDS but still parameterise every
 check: the code distance, the reaction budget, the clock, and the factory latency.

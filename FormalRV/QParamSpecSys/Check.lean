@@ -142,6 +142,14 @@ def elabSysResource : CommandElab := fun stx => do
           throwError s!"#sys_resource: {p} does not DECLARE its system parameters — missing \
                         {String.intercalate ", " missing}.  Every tunable must be in the file; \
                         the checker must not supply one."
+        -- (1f) ★★★ **EVERY LIVE LOGICAL QUBIT MUST BE UNDER IDLE EXTRACTION.**
+        --      ⚠⚠ A patch is protected by being MEASURED, not by being allocated.  A listing that
+        --      names a logical qubit and does not cover it with an `idle_extract` is describing a
+        --      qubit that is decohering — and its decoder demand is under-reported by the live-patch
+        --      count, which is how `20_Grover` came to claim `peak_decoders: 1` while holding ~76
+        --      patches live.
+        if !idleExtractOK env rp then
+          throwError s!"#sys_resource: {p} leaves {uncoveredPatches env rp} LOGICAL QUBITS WITHOUT                         IDLE EXTRACTION — it names {patchesNamed env rp} patches and covers                         {idleCover env rp}.  Every live logical qubit is extracted and decoded                         every round; add `idle_extract patches=… rounds=…`."
         -- (2) The system invariants.
         --
         -- ⚠⚠⚠ **`monotone` AND `serial` ARE SHAPE CLAIMS, NOT SOUNDNESS REQUIREMENTS, AND THROWING

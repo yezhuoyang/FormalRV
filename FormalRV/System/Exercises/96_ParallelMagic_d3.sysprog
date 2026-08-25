@@ -1,0 +1,52 @@
+# 96_ParallelMagic_d3 — FOUR FACTORY DRAWS AT ONCE.  HAND-WRITTEN.
+#
+# ★★★ THIS LISTING EXISTS FOR ONE COLUMN.  `peak_factories` is a peak over CONCURRENT
+#   `request_magic` windows, and it was vacuous on the ENTIRE corpus: the compiled listings are
+#   serial (so they peak at one draw) and `95_ParallelExtraction_d3`, which is parallel, draws no
+#   magic at all.  A column no artifact exercises is a column nobody has seen work.
+#
+# ⚠⚠ IT TARGETS `Machine.surface_d3_bank`, NOT `surface_d3`.  A device with ONE factory cannot peak
+#   above one draw whatever the schedule does — so the column could not be exercised without a
+#   machine that has a bank.  ★ `surface_d3` was NOT widened to accommodate this: a preset relaxed
+#   to let a test pass is a preset that has stopped refusing anything.  This is a SECOND machine.
+#
+# ⚠ THE FACTORY COUNT APPEARS TWICE — `# schedule factories=4` below and `machine { factories: 4 }`
+#   — and the two are written INDEPENDENTLY, from the header and from the `Machine` record.
+#   `#sys_resource` refuses if they disagree; deriving one from the other would make that check
+#   vacuous, which is why it is not done.
+#
+# ⚠⚠ THE SCHEDULE RUNS 140 µs FOR TWO INSTRUCTIONS, AND THAT IS NOT PADDING — IT IS THE
+#   DISTILLATION PERIOD.  `magicSupplyOK` is `magic ≤ F · ⌊makespan / 135⌋`: a bank whose factories
+#   take 135 cycles to make ONE state cannot deliver four inside an 8 µs schedule however wide it
+#   is.  The first draft of this listing asked for exactly that and was REFUSED — the check doing
+#   its job on an artifact written to exercise a different column.  ★ The four draws are still
+#   CONCURRENT; what changed is that the bank is now given time to have made them.
+#
+# ⚠ SERIAL-SHAPE CLAIMS ARE VIOLATED DELIBERATELY, as in 95: `overlap` is non-zero, so
+#   `serialFits`/`startsMonotone` are reported rather than thrown.  `siteExclusive` still holds —
+#   the four draws land on four DIFFERENT patches.
+#
+# ★ TIMES ARE REAL TIME.  1 cycle = 1 µs.
+# cycle = 1000 ns
+# schedule d=3 react=10 factories=4
+# holds gate1q=1 gate2q=3 measure=3 transit=3 request_ancilla=1 request_magic=5 decode_syndrome=3 pauli_frame_update=1
+resource { ops: 9, measures: 0, decodes: 5, magic: 4, gate1q: 0, gate2q: 0, transits: 0, ancillas: 0, allocs: 0, routes: 0, frame_updates: 0, syscalls: 9, decode_bits: 32, record_bits: 0, bands_declared: 4, logical_ops: 4, physical_ops: 4, gadgets: 1, call_sites: 4, nodes: 17 }
+spec { bandwidth_bits_us: 12, runtime_us: 138, peak_qubits: 0, peak_width: 5, peak_decoders: 4, peak_factories: 4, peak_routes: 0, peak_gates: 0, overlap: 9 }
+machine { qubits: 4096, decoders: 8, factories: 4, bandwidth: 1024, routes: 4, max_parallel_gates: 4, gate1q_ns: 25, gate2q_ns: 50, measure_ns: 550, reset_ns: 250, route_latency_ns: 1000, decoder_latency_ns: 10000, magic_state_latency_ns: 135000 }
+
+params  F
+witness F=4
+
+gadget drawOne(patch, fac, abase, cbase) spans 140 µs:
+  @0 µs  request_magic  factory=0  [q[patch]]
+  @135 µs  decode_syndrome  rounds=1  [a[abase]]  <- [s[cbase:8]]
+
+# ★★★ THE FOUR PATCHES ARE UNDER EXTRACTION FOR THE WHOLE DRAW.  A factory request does not
+#   protect the patch it targets — it OCCUPIES it, for 135 µs, during which the patch is idle
+#   data.  `idleExtractOK` refused this listing until this line was written, and that refusal
+#   was CORRECT: four logical qubits were being held with nothing decoding them.
+@0 µs  idle_extract  patches=4  rounds=140  [q[0]]
+@0 µs  call drawOne(0, 0, 0, 0)
+@0 µs  call drawOne(1, 1, 1, 8)
+@0 µs  call drawOne(2, 2, 2, 16)
+@0 µs  call drawOne(3, 3, 3, 24)

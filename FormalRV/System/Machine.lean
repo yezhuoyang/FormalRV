@@ -80,8 +80,25 @@ structure Machine where
   maxPatches : Nat
   /-- Total tiles: patches plus routing corridors. -/
   maxCells : Nat
-  /-- One surface-code cycle.  GE2021: 1000 ns. -/
+  /-- One surface-code cycle.  GE2021: 1000 ns.
+
+  ⚠⚠ STORED, BUT IT MUST EQUAL `derivedCycleNs` — a cycle is a CONSEQUENCE of the atomic latencies
+  below, not an independent knob.  `cycle_is_derived` pins the two together for every preset; the
+  field survives only because 40+ modules read it. -/
   cycleTimeNs : Nat
+  /-- **ATOMIC HARDWARE LATENCIES, IN NANOSECONDS** — what a device datasheet actually quotes, and
+  what the cycle is built from. -/
+  gate1qNs : Nat := 25
+  gate2qNs : Nat := 50
+  measureNs : Nat := 550
+  resetNs : Nat := 250
+  /-- **ROUTING LATENCY — CONSTANT IN THE OPERAND COUNT.**
+
+  ⚠⚠ THIS CONTRADICTS `Compile.routeHold d n = d + 3*n`, WHICH IS AFFINE IN THE OPERAND COUNT, and
+  the contradiction is deliberate: the model is that bringing a group together costs a fixed average
+  time whatever its size.  `Compile.route_hold_grows_with_arity` pins the affine form and is now a
+  statement about a DIFFERENT model — reconciled where the timing is computed, not here. -/
+  routeLatencyNs : Nat := 1000
   /-- Reaction latency.  GE2021: 10000 ns. -/
   reactionNs : Nat
   /-- Cycles to establish a routing corridor. -/
@@ -103,6 +120,19 @@ structure Machine where
   /-- ⚠ OURS: corridors open at once. -/
   routingBandwidth : Nat
 
+  /-- **★★★ THE CONTROL LIMIT: how many gates the hardware can drive AT ONCE.**
+
+  ⚠⚠ THIS IS NOT A QUBIT COUNT AND NOT A DECODER COUNT.  A device may hold ten thousand patches and
+  still be able to fire only `k` gates in one instant, because the waveform generators, the AOD
+  channels or the control lines are finite — the classical CONTROL PLANE is a resource in its own
+  right.  Every system-layer model in this repo priced SPACE (patches) and SERVICE (decoders,
+  factories) and assumed control was infinite; a schedule firing 900 CNOTs in one instant passed
+  every check.
+
+  ★ IT IS THE CONSTRAINT THAT MAKES A GREEDY SCHEDULE WAIT.  With it unbounded, maximal parallelism
+  is "start everything at once" and the schedule carries no information. -/
+  maxParallelGates : Nat
+
 /-- Anti-degeneracy: a machine with a zero clock makes every runtime zero, and a zero distance makes
 every patch empty. -/
 structure MachineOK (M : Machine) : Prop where
@@ -111,6 +141,8 @@ structure MachineOK (M : Machine) : Prop where
   service_pos : 0 < M.decoderService
   band_pos    : 0 < M.syndromeBandwidth
   routing_pos : 0 < M.routingBandwidth
+  /-- ⚠ A ZERO CONTROL LIMIT ADMITS NO SCHEDULE AT ALL — not even a serial one. -/
+  gates_pos   : 0 < M.maxParallelGates
   factory_pos : 0 < M.factoryTilesEach
 
 /-! ## §2. ★★ THE PROJECTIONS — consistent by construction. -/
@@ -229,10 +261,131 @@ def ge2021_d27 : Machine :=
     factoryPeriodCycles := 135
     syndromeBandwidth := 9309664
     decoderService := 9309664
-    routingBandwidth := 1 }
+    routingBandwidth := 1
+    -- ⚠ GE2021 QUOTES NO CONTROL LIMIT.  `12788` is its own patch count — ONE GATE PER PATCH, the
+    --   weakest bound that is not a fiction.  Deliberately not `0` (infeasible) and deliberately
+    --   not a number chosen to make a listing pass.
+    maxParallelGates := 12788 }
 
 theorem ge2021_d27_ok : MachineOK ge2021_d27 :=
-  ⟨by decide, by decide, by decide, by decide, by decide, by decide⟩
+  ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide⟩
+
+/-! ### ★★★ THE ATOMIC HARDWARE PARAMETERS — and the CYCLE DERIVED FROM THEM.
+
+⚠⚠⚠ **A SURFACE-CODE CYCLE IS NOT A SYSTEM PARAMETER.**  I had `cycle_ns` as a declared tunable, and
+that is backwards: a cycle is one round of syndrome extraction, so its duration is a CONSEQUENCE of
+how long the machine's gates, measurement and reset take.  Declaring it lets a listing assert a cycle
+duration its own gate times contradict, and nothing would catch that.
+
+★ THE DERIVATION ALREADY EXISTED IN THIS TREE AND I DELETED IT.  `System/Decoder/
+SyndromeMeasurementLatency.lean` — retired earlier in this session as a SUPERSEDED module — carried
+
+    surfaceCycleTime tGate tMeasure tReset gateLayers = gateLayers * tGate + tMeasure + tReset
+
+with the note *"One syndrome round = `gateLayers` CNOT layers + a qubit MEASUREMENT + an ancilla
+RESET"*.  That is the right formula and it is restored here, in the record the checker actually
+reads, rather than in a module nothing imported.
+
+⚠ `gateLayers = 4` IS A PROPERTY OF THE CODE, NOT OF THE MACHINE — the standard surface syndrome
+round is four CNOT layers, one per corner of a weight-4 check.  It is therefore a constant here and
+not a declarable knob; a code with a different check weight would need its own. -/
+
+/-- CNOT layers in one surface-code syndrome round.  ★ Four — one per corner of a weight-4 check. -/
+def surfaceGateLayers : Nat := 4
+
+/-- **THE CYCLE, DERIVED.**  `gateLayers × t_2q + t_measure + t_reset`, in nanoseconds. -/
+def Machine.derivedCycleNs (M : Machine) : Nat :=
+  surfaceGateLayers * M.gate2qNs + M.measureNs + M.resetNs
+
+/-- **★★ A SMALL `d = 3` SURFACE DEVICE — the machine the `.qec` EXERCISES target.**
+
+⚠⚠ **ITS NUMBERS ARE NOT DERIVED FROM ANY LISTING, AND THAT IS THE ENTIRE POINT.**  The system-layer
+obligation is `demand ≤ supply`; if the supply were computed from the demand the check would be an
+equality by construction and would refuse nothing.  So this is a DECLARED TARGET, fixed here, and
+the listings are held to it — not the other way round.
+
+★ It is chosen round and generous, so that a listing failing to fit is a real finding rather than an
+artefact of a tight preset.  `20_Grover` at `n=4` holds 1 297 qubits live against 4 096, and needs
+1 206 888 µs against 2 000 000 — both pass with room, and `Pins` carries the boundary at which each
+flips, so "passes" and "cannot fail" are distinguishable.
+
+⚠ `routingBandwidth := 4`, not `1` as GE2021's preset has it: every extraction check opens one
+corridor and the exercises route continuously.  A supply of `1` would be met only by a schedule that
+never routes two checks at once — which is what the SERIAL corpus does, so the check would pass for
+the wrong reason. -/
+def surface_d3 : Machine :=
+  { name := "surface d=3 exercise device"
+    code := surfaceRotated 3
+    d := 3
+    maxPatches := 4096
+    maxCells := 8192
+    cycleTimeNs := 1000
+    reactionNs := 10000
+    requestLatency := 1
+    releaseLatency := 1
+    decodeLatency := 3
+    factoryTilesEach := 91
+    factoryCount := 1
+    factoryPeriodCycles := 135
+    syndromeBandwidth := 1024
+    decoderService := 8
+    routingBandwidth := 4
+    -- ⚠ FOUR, SMALL ON PURPOSE.  A limit no listing can reach refuses nothing;
+    --   `95_ParallelExtraction_d3` fires four CNOTs at once and sits exactly on it.
+    maxParallelGates := 4 }
+
+theorem surface_d3_ok : MachineOK surface_d3 :=
+  ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide⟩
+
+/-- **★ THE SAME DEVICE WITH A FACTORY BANK** — four factories rather than one.
+
+⚠⚠ IT EXISTS BECAUSE ONE SPEC COLUMN COULD NOT OTHERWISE BE EXERCISED.  `peak_factories` is a peak
+over CONCURRENT `request_magic` windows, and on a device with a single factory no schedule can ever
+peak above one — so the column would be vacuous on every listing whatever the schedule did.  A
+second preset is what lets a listing draw four at once and be CHECKED for it.
+
+★ AND IT IS A SECOND MACHINE, NOT A LOOSENED FIRST.  `surface_d3` keeps `factoryCount := 1`, so the
+listings that target it are still held to one — a preset widened to accommodate a test is a preset
+that stops refusing anything. -/
+def surface_d3_bank : Machine :=
+  { surface_d3 with name := "surface d=3 exercise device, 4-factory bank", factoryCount := 4 }
+
+theorem surface_d3_bank_ok : MachineOK surface_d3_bank :=
+  ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide⟩
+
+/-- **★★★ THE STORED CYCLE *IS* THE DERIVED ONE — on every preset.**
+
+⚠⚠ THIS IS THE CHECK THAT MAKES THE ATOMIC PARAMETERS LOAD-BEARING.  Without it `cycleTimeNs` and
+the gate/measure/reset latencies are two independent knobs, and a preset can quote a cycle its own
+hardware contradicts — the same two-rails shape as the factory count declared twice.
+
+★ THE DIRECTION OF FIT MATTERS.  The 1000 ns cycle is SOURCED (GE2021; `ftq_vm cycle_ns = 1000`), so
+the atomic latencies are chosen CONSISTENT WITH IT — `4 × 50 + 550 + 250 = 1000` — rather than the
+cycle being recomputed to match invented gate times.  ⚠ My first defaults gave 910 and would have
+silently re-timed every listing by 9%. -/
+theorem cycle_is_derived :
+    ge2021_d27.cycleTimeNs = ge2021_d27.derivedCycleNs
+      ∧ surface_d3.cycleTimeNs = surface_d3.derivedCycleNs
+      ∧ surface_d3_bank.cycleTimeNs = surface_d3_bank.derivedCycleNs := by
+  -- ⚠ `decide`, not `rfl`: `derivedCycleNs` multiplies through DEFAULT-VALUED record fields, which
+  --   `rfl` will not unfold on its own.
+  refine ⟨by decide, by decide, by decide⟩
+
+/-- ⚠ THE TWO PRESETS DIFFER IN EXACTLY ONE FIELD, pinned — so "the bank preset" cannot quietly
+become a different device in some other respect. -/
+theorem surface_d3_bank_differs_only_in_factories :
+    surface_d3_bank.factoryCount = 4 ∧ surface_d3.factoryCount = 1
+      ∧ surface_d3_bank.maxPatches = surface_d3.maxPatches
+      ∧ surface_d3_bank.decoderService = surface_d3.decoderService
+      ∧ surface_d3_bank.syndromeBandwidth = surface_d3.syndromeBandwidth
+      ∧ surface_d3_bank.routingBandwidth = surface_d3.routingBandwidth := by
+  refine ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
+
+/-- **★ THE PRESET'S DISTANCE AGREES WITH ITS CODE** — the same control `ge2021_d27` carries, so the
+two ways of asking a preset for its distance cannot drift. -/
+theorem surface_d3_distance_agrees :
+    surface_d3.d = surface_d3.code.roundsPerLogicalOp ∧ surface_d3.code.qubitsPerBlock = 32 := by
+  refine ⟨rfl, by decide⟩
 
 /-- **★★ THE PRESET AGREES WITH THE SOURCED FACTORY FIGURES.** -/
 theorem ge2021_d27_matches_paper :

@@ -167,6 +167,11 @@ def vFree (v : String) : IdxExpr → Prop
   | .lit _ => True
   | .var w => w ≠ v
   | .add a b | .sub a b | .mul a b | .pow a b => vFree v a ∧ vFree v b
+  -- ★ `div`/`mod`/`arr` ARRIVED WITH THE `.qec` LOWERING (`IdxExpr`'s own docstring: `testBit c n`
+  --   IS `(c / 2^n) % 2`, so *"without these the entire DJ family is unlowerable"*).  Plain
+  --   congruence here — occurrence is a syntactic question and every subterm is a position.
+  | .div a b | .mod a b => vFree v a ∧ vFree v b
+  | .arr _ i => vFree v i
 
 /-- Every exponent in `t` is free of `v`.
 
@@ -179,6 +184,22 @@ def powOK (v : String) : IdxExpr → Prop
   | .var _ => True
   | .add a b | .sub a b | .mul a b => powOK v a ∧ powOK v b
   | .pow a b => powOK v a ∧ vFree v b
+  -- ⚠⚠ **A DIVISOR IS EXACTLY AS DANGEROUS AS AN EXPONENT, AND FOR THE MIRROR-IMAGE REASON.**
+  --   `pow` is not monotone in its exponent (`0⁰ = 1 > 0 = 0¹`), so `spanCapCore` leaves exponents
+  --   alone.  `div` is ANTI-monotone in its divisor — raising `b` LOWERS `a / b` — so capping a
+  --   divisor would produce a bound that is too SMALL, which is the direction that hides a
+  --   conflict.  The divisor is therefore left alone too, and this predicate is what demands it be
+  --   free of `v` so that leaving it alone is sound.
+  | .div a b => powOK v a ∧ vFree v b
+  -- ★ `mod` NEEDS NO CONDITION ON `b`: `a % b ≤ a` in `Nat` unconditionally (`Nat.mod_le`, and
+  --   `a % 0 = a` is the boundary case that makes it hold everywhere).  So the divisor is DROPPED,
+  --   exactly as `sub`'s subtrahend is.
+  | .mod a b => powOK v a
+  -- ⚠ A TABLE READ CANNOT BE CAPPED AT ALL.  `tSynth[e]` is DATA — `IdxExpr`'s docstring is explicit
+  --   that it is *"a free array parameter … It is DATA, not a formula"* — so nothing syntactic
+  --   bounds it as `e` grows.  `spanCapCore` leaves the whole node alone, which is sound only if its
+  --   subscript cannot move with `v`.
+  | .arr _ i => vFree v i
 
 /-- A syntactic upper bound on `t` as `v` ranges up to `hi`. -/
 def spanCapCore (v : String) (hi : IdxExpr) : IdxExpr → IdxExpr
@@ -188,6 +209,14 @@ def spanCapCore (v : String) (hi : IdxExpr) : IdxExpr → IdxExpr
   | .sub a b => spanCapCore v hi a                 -- ⚠ a - b ≤ a in Nat: drop the subtrahend
   | .mul a b => .mul (spanCapCore v hi a) (spanCapCore v hi b)
   | .pow a b => .pow (spanCapCore v hi a) b
+  -- ⚠ NUMERATOR CAPPED, DIVISOR UNTOUCHED — `a / b` rises with `a` and FALLS with `b`, so capping
+  --   the divisor would lower the bound.  `powOK` demands the divisor be free of `v`.
+  | .div a b => .div (spanCapCore v hi a) b
+  -- ★ `a % b ≤ a` in `Nat`, so the divisor drops entirely — the same move `sub` makes.
+  | .mod a b => spanCapCore v hi a
+  -- ⚠ LEFT WHOLE.  A table entry has no syntactic bound; `powOK` demands its subscript be free
+  --   of `v`, which makes leaving it alone an equality rather than an over-approximation.
+  | .arr nm i => .arr nm i
 
 /-- Cap over a whole context of enclosing loops, outermost last.
 
@@ -211,6 +240,11 @@ theorem eval_vFree (v : String) (i : Nat) (env : String → Nat) :
   | sub a b iha ihb => intro h; simp only [IdxExpr.eval, iha h.1, ihb h.2]
   | mul a b iha ihb => intro h; simp only [IdxExpr.eval, iha h.1, ihb h.2]
   | pow a b iha ihb => intro h; simp only [IdxExpr.eval, iha h.1, ihb h.2]
+  | div a b iha ihb => intro h; simp only [IdxExpr.eval, iha h.1, ihb h.2]
+  | mod a b iha ihb => intro h; simp only [IdxExpr.eval, iha h.1, ihb h.2]
+  -- ★ The table lookup is applied to the SUBSCRIPT, so congruence on the subscript is the whole
+  --   proof — whatever table environment is supplied.
+  | arr nm i ih => intro h; simp only [IdxExpr.eval, ih h]
 
 /-- **★★ THE BOUND IS SOUND** — at every trip value the body's span is at most the period. -/
 theorem spanCapCore_sound (v : String) (hi : IdxExpr) (env : String → Nat) (i : Nat)
@@ -232,6 +266,23 @@ theorem spanCapCore_sound (v : String) (hi : IdxExpr) (env : String → Nat) (i 
       intro h
       simp only [spanCapCore, IdxExpr.eval, eval_vFree v i env b h.2]
       exact Nat.pow_le_pow_left (iha h.1) _
+  -- ★ The divisor is held FIXED by `vFree`, and `a / B` is monotone in `a`.
+  | div a b iha _ =>
+      intro h
+      simp only [spanCapCore, IdxExpr.eval, eval_vFree v i env b h.2]
+      exact Nat.div_le_div_right (iha h.1)
+  -- ★ `a % b ≤ a` unconditionally, then the numerator's own bound.
+  | mod a b iha _ =>
+      intro h
+      simp only [spanCapCore, IdxExpr.eval]
+      exact Nat.le_trans (Nat.mod_le _ _) (iha h)
+  -- ★ Unchanged, and `vFree` on the subscript makes it an EQUALITY.
+  -- ⚠ THE SUBSCRIPT IS NAMED `sub`, NOT `i`: the theorem already binds `i : Nat` as the trip value,
+  --   and reusing the name shadows it so `eval_vFree v i …` silently takes the wrong argument.
+  | arr nm sub _ =>
+      intro h
+      simp only [spanCapCore, IdxExpr.eval, eval_vFree v i env sub h]
+      exact Nat.le_refl _
 
 /-- **Capping `v` ELIMINATES `v`** — given a bound that does not mention it, and `powOK`.
 
@@ -257,6 +308,9 @@ theorem spanCapCore_vFree (v : String) (hi : IdxExpr) (hhi : vFree v hi) :
   | sub a b iha _ => intro hp; exact iha hp.1
   | mul a b iha ihb => intro hp; exact ⟨iha hp.1, ihb hp.2⟩
   | pow a b iha _ => intro hp; exact ⟨iha hp.1, hp.2⟩
+  | div a b iha _ => intro hp; exact ⟨iha hp.1, hp.2⟩
+  | mod a b iha _ => intro hp; exact iha hp
+  | arr nm i _ => intro hp; exact hp
 
 /-- Rebinding a variable to the value it already has changes nothing. -/
 theorem upd_self (env : String → Nat) (v : String) : upd env v (env v) = env := by
@@ -284,6 +338,11 @@ theorem spanCapCore_powOK (v w : String) (hi : IdxExpr) (hhi : powOK w hi) :
       refine ⟨iha hp.1, ?_⟩
       -- the exponent is untouched by `spanCapCore`, so its freshness is unchanged
       exact hp.2
+  -- ★ Same shape as `pow`: the divisor is untouched, so its freshness carries through.
+  | div a b iha _ => intro hp; exact ⟨iha hp.1, hp.2⟩
+  | mod a b iha _ => intro hp; exact iha hp
+  -- ★ The whole node is untouched, so its side condition is literally the hypothesis.
+  | arr nm i _ => intro hp; exact hp
 
 /-- **★★ THE CAP IS SOUND OVER A WHOLE CONTEXT, NOT JUST ONE VARIABLE.**
 
@@ -376,6 +435,11 @@ def shift (t : IdxExpr) : SysProg → SysProg
   | .op o => .op { o with startAt := ⟨.add t o.startAt.value, o.startAt.unit⟩ }
   | .seq a b => .seq (shift t a) (shift t b)
   | .forRange v lo hi p body => .forRange v lo hi p (shift t body)
+  -- ★ A CALL SHIFTS BY ITS START TIME AND ITS BODY IS UNTOUCHED, which is the whole point of a
+  --   gadget: the callee is compiled ONCE at trip-relative offsets, and every call site places it
+  --   by moving one number.  Descending into the body — which this node does not carry — is what
+  --   `.call` exists not to do.
+  | .call nm args at' => .call nm args ⟨.add t at'.value, at'.unit⟩
 
 /-- The eight teleportations a `magicCCZ` becomes, on the SAME wire pairs and in the SAME order as
 `FormalRV.QEC.Kernel.Compile.compileStmt` — `(a,mA) (b,mB) (c,mC) (a,mA) (b,mB) (c,mC) (a,mA) (b,mB)`.  Matching
@@ -506,6 +570,10 @@ def opHold (d : Nat) : SysOpKind → Nat
   -- against the VM's `Machine.durations`, which had 1 all along — seam 2 catching a defect on its
   -- first use, in the LEAN half.
   | .pauliFrameUpdate => 1
+  -- ★ ONE SYNDROME ROUND, in the legacy CYCLE unit this table speaks.
+  -- ⚠ `schedStmt` never emits an `idleExtract` — it is inserted at the SYSTEM layer,
+  --   and `QParamSpecSys.opHoldNs` is what actually prices it, in nanoseconds.
+  | .idleExtract _ _ => d + 1
 
 /-- **THE ARITY-AWARE HOLD.**  `opHold` keyed on the opcode alone, and `Machine.dur_of` prices a
 `route` and an `allocAncilla` as `base + per_qubit × n`.  `opHold`'s own comment records that the
@@ -551,6 +619,12 @@ def lastEndAt (d : Nat) (env : String → Nat) : SysProg → Nat
   | .op o => o.startAt.value.eval env + opHold d o.kind
   | .seq a b => max (lastEndAt d env a) (lastEndAt d env b)
   | .forRange _ _ _ _ _ => 0    -- loops are handled by `sched_forRange_ops_fit` below
+  -- ⚠ ZERO, AND FOR A DIFFERENT REASON THAN THE LOOP ABOVE.  A loop's extent is recoverable here
+  --   and is deliberately deferred; a CALL's is not recoverable at all, because this function has
+  --   no gadget table and `.call` does not carry its body.  `sched` emits no calls, so this arm is
+  --   unreachable from the compiler — the arm that CAN see a callee's extent is
+  --   `QParamSpecSys.windows`, which takes the gadget table as an argument.
+  | .call _ _ _ => 0
 
 /-- **★★ EVERY OP A STATEMENT EMITS RELEASES ITS WIRES WITHIN THAT STATEMENT'S SPAN.**
 
@@ -668,6 +742,12 @@ def toTrace (d : Nat) : SysProg → (String → Nat) → VM.Trace
       ((List.range (hi.eval env - lo.eval env)).map (fun k =>
         VM.shift ((lo.eval env + k) * per.value.eval env)
           (toTrace d body (upd env v (lo.eval env + k))))).flatten
+  -- ⚠⚠ AN UNRESOLVED CALL CONTRIBUTES NO INTERVALS, WHICH IS AN OWNERSHIP CHECK THAT SEES NOTHING.
+  --   `VM.Occ.OK` over a trace containing no interval passes vacuously, so a listing whose work sits
+  --   inside gadgets would be waved through here.  `sched` emits no calls, so this arm is
+  --   unreachable from the compiler; a caller holding a `.call` must `QParamSpecSys.resolve` it
+  --   first, and `SysProg.hasCall` is the predicate that says whether it did.
+  | .call _ _ _, _ => []
 
 /-- **★★ THE COMPILED BODY OF A STATEMENT FITS THE PERIOD `sched` EMITS FOR IT.**
 
@@ -748,6 +828,9 @@ def noCapture (t : IdxExpr) : SysProg → Prop
   | .op _ => True
   | .seq a b => noCapture t a ∧ noCapture t b
   | .forRange v _ _ _ body => vFree v t ∧ noCapture t body
+  -- ★ A CALL BINDS NOTHING AT THE CALL SITE — its formals are bound INSIDE the gadget, which this
+  --   node does not carry — so there is no variable here for `t` to be captured by.
+  | .call _ _ _ => True
 
 /-- `toTrace` commutes with the compiler's `shift`, given no capture. -/
 theorem toTrace_shift (d : Nat) (t : IdxExpr) :
@@ -757,6 +840,10 @@ theorem toTrace_shift (d : Nat) (t : IdxExpr) :
   induction prog with
   | skip => intro env _; simp [shift, toTrace, VM.shift]
   | op o => intro env _; simp [shift, toTrace, VM.shift, IdxExpr.eval, Nat.add_comm]
+  -- ⚠ TRUE BY BOTH SIDES BEING EMPTY, WHICH IS THE VACUITY `toTrace`'s own `.call` arm names.  An
+  --   unresolved call contributes no intervals, so shifting it commutes with `toTrace` for the
+  --   uninteresting reason.  `sched` emits no calls; a caller must `resolve` first.
+  | call nm args at' => intro env _; simp [shift, toTrace, VM.shift]
   | seq a b iha ihb =>
       intro env hc
       simp only [shift, toTrace, iha env hc.1, ihb env hc.2]
@@ -924,6 +1011,9 @@ theorem progSyscalls_shift (t : IdxExpr) :
   | skip => intro _; rfl
   | op o => intro _; rfl
   | seq a b iha ihb => intro env; simp only [shift, SysProg.progSyscalls, iha, ihb]
+  -- ⚠ Both sides are `0` — an unresolved call draws nothing, so shifting one preserves a figure
+  --   that was never about the callee.  `SysProg.hasCall` is what makes that visible.
+  | call nm args at' => intro _; rfl
   | forRange v lo hi per body ih =>
       intro env
       simp only [shift, SysProg.progSyscalls]

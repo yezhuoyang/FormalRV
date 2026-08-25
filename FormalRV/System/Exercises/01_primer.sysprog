@@ -1,0 +1,673 @@
+# 01_primer — THE SYSTEM-LAYER COMPILATION OF FormalRV/QEC/Exercises/01_primer.qec.
+#   GENERATED; regenerate with `python3 scripts/emit_sysprog_from_qec.py 01_primer`.
+# source FormalRV/QEC/Exercises/01_primer.qec sha256=98a6c7b823af5be1
+#
+# ⚠ THE HASH ABOVE IS NOT DECORATION.  The `.qec` corpus is edited by other
+#   sessions; without it a listing that has drifted from its source is
+#   indistinguishable from one that has not.  `--check` re-derives and diffs.
+#
+# ★★ THIS IS THE `.qec` WITH THREE THINGS ADDED, AND NOTHING TAKEN AWAY:
+#   1. REAL SYSTEM CALLS — `alloc_ancilla` resets each ancilla it names, `route`
+#      brings a merge's operands together before any joint operation, and
+#      `decode_syndrome` names the band it ingests instead of leaving the decoder's
+#      input size to be reconstructed from machine parameters.
+#   2. LATTICE SURGERY AND SYNDROME EXTRACTION LOWERED TO CLIFFORD CIRCUITS.  An
+#      `extract … rounds=r` is not an opcode down here: it is r rounds of the
+#      [[9,1,3]] rotated surface patch's 8 checks, each `alloc_ancilla`, (`H`),
+#      `route`, a CNOT ladder and a `measure`.  ⚠ The give-away that a listing has
+#      NOT been lowered is `gate2q: 0`, which every previously shipped listing said.
+#      ★ d = 3 IS THE SOURCE'S OWN, read off its `codes:` line — not this
+#        compiler's constant.  `surfaceRound` below has 8 checks because
+#        `rotatedSurface 3` has d² - 1 = 8 of them.
+#   3. A REAL TIME ON EVERY INSTRUCTION, in ns.
+#
+# ★★ AND THE GADGET AND LOOP STRUCTURE SURVIVES — that is what keeps this file
+#   readable.  Flat, this program is of order 10^5 lines; the extraction circuit is
+#   written ONCE below and every `extract` in the source is a single `call`.
+#   `17` gadgets, `0` program lines, `600` gadget lines.
+#
+# ★ TIMES ARE REAL TIME.  The schedule is computed in surface-code cycles and
+#   converted ONCE, here, at the machine's declared cycle duration: 1 cycle = 1 ns
+#   (SYSTEM_MODEL_ASSUMPTIONS.md; ge2021_cycle_time_us = 1; ftq_vm cycle_ns = 1000),
+#   so a cycle count and its ns figure share a numeral.  ⚠ THE UNIT IS THE CLAIM.
+#
+# ⚠⚠ 5 MAGIC DRAWS HAVE A TABLE-VALUED COUNT (`tSynth[…]`) and are emitted as ONE
+#   draw each.  The T-count of a symbolic-angle rotation is DATA, not a formula,
+#   and no `.sysprog` carries a table — so this listing UNDER-STATES that magic
+#   demand.  Said here rather than left to be discovered in the resource line.
+#
+# ⚠⚠ 2 `extract` STATEMENTS DISAGREE WITH `rounds x 8 checks x patches`:
+#     T0[0][0] declares 72 bits, the circuit writes 48
+#     T2[0][0] declares 48 bits, the circuit writes 24
+# cycle = 1000 ns
+# schedule d=3 react=10 factories=1
+# holds gate1q=25 gate2q=50 measure=550 transit=1000 request_ancilla=250 request_magic=135000 decode_syndrome=10000 pauli_frame_update=25
+# RESOURCE -- DERIVED BY PARSING THIS FILE (QParamSpecSys); a wrong number is a
+#   build error.  ⚠ Every count is over the RESOLVED program — the one with every
+#   `call` expanded — because a gadget-structured listing priced on its program body
+#   alone reads all zeros and satisfies every invariant by having nothing to check.
+#   `gadgets`/`call_sites`/`nodes` are the STRUCTURE keys: `nodes` is the size of
+#   the TEXT and `ops` the size of the COMPUTATION, and a listing whose two figures
+#   are within a constant factor of each other has been inlined.
+resource { }
+
+params  n
+witness n=2
+gadget surfaceRound(dbase, abase, cbase) spans 15700 ns:
+  @0 ns  alloc_ancilla  [a[abase]]
+  @250 ns  H  [a[abase]]
+  @275 ns  route  [a[abase], d[dbase + 1], d[dbase + 2]]
+  @1275 ns  CNOT  [a[abase], d[dbase + 1]]
+  @1325 ns  CNOT  [a[abase], d[dbase + 2]]
+  @1375 ns  measure  basis=1  [a[abase]]  -> [s[cbase:1]]  consumes [a[abase]]
+  @1925 ns  alloc_ancilla  [a[abase + 1]]
+  @2175 ns  H  [a[abase + 1]]
+  @2200 ns  route  [a[abase + 1], d[dbase], d[dbase + 1], d[dbase + 3], d[dbase + 4]]
+  @3200 ns  CNOT  [a[abase + 1], d[dbase]]
+  @3250 ns  CNOT  [a[abase + 1], d[dbase + 1]]
+  @3300 ns  CNOT  [a[abase + 1], d[dbase + 3]]
+  @3350 ns  CNOT  [a[abase + 1], d[dbase + 4]]
+  @3400 ns  measure  basis=1  [a[abase + 1]]  -> [s[cbase + 1:1]]  consumes [a[abase + 1]]
+  @3950 ns  alloc_ancilla  [a[abase + 2]]
+  @4200 ns  H  [a[abase + 2]]
+  @4225 ns  route  [a[abase + 2], d[dbase + 4], d[dbase + 5], d[dbase + 7], d[dbase + 8]]
+  @5225 ns  CNOT  [a[abase + 2], d[dbase + 4]]
+  @5275 ns  CNOT  [a[abase + 2], d[dbase + 5]]
+  @5325 ns  CNOT  [a[abase + 2], d[dbase + 7]]
+  @5375 ns  CNOT  [a[abase + 2], d[dbase + 8]]
+  @5425 ns  measure  basis=1  [a[abase + 2]]  -> [s[cbase + 2:1]]  consumes [a[abase + 2]]
+  @5975 ns  alloc_ancilla  [a[abase + 3]]
+  @6225 ns  H  [a[abase + 3]]
+  @6250 ns  route  [a[abase + 3], d[dbase + 6], d[dbase + 7]]
+  @7250 ns  CNOT  [a[abase + 3], d[dbase + 6]]
+  @7300 ns  CNOT  [a[abase + 3], d[dbase + 7]]
+  @7350 ns  measure  basis=1  [a[abase + 3]]  -> [s[cbase + 3:1]]  consumes [a[abase + 3]]
+  @7900 ns  alloc_ancilla  [a[abase + 4]]
+  @8150 ns  route  [a[abase + 4], d[dbase], d[dbase + 3]]
+  @9150 ns  CNOT  [d[dbase], a[abase + 4]]
+  @9200 ns  CNOT  [d[dbase + 3], a[abase + 4]]
+  @9250 ns  measure  basis=0  [a[abase + 4]]  -> [s[cbase + 4:1]]  consumes [a[abase + 4]]
+  @9800 ns  alloc_ancilla  [a[abase + 5]]
+  @10050 ns  route  [a[abase + 5], d[dbase + 1], d[dbase + 2], d[dbase + 4], d[dbase + 5]]
+  @11050 ns  CNOT  [d[dbase + 1], a[abase + 5]]
+  @11100 ns  CNOT  [d[dbase + 2], a[abase + 5]]
+  @11150 ns  CNOT  [d[dbase + 4], a[abase + 5]]
+  @11200 ns  CNOT  [d[dbase + 5], a[abase + 5]]
+  @11250 ns  measure  basis=0  [a[abase + 5]]  -> [s[cbase + 5:1]]  consumes [a[abase + 5]]
+  @11800 ns  alloc_ancilla  [a[abase + 6]]
+  @12050 ns  route  [a[abase + 6], d[dbase + 3], d[dbase + 4], d[dbase + 6], d[dbase + 7]]
+  @13050 ns  CNOT  [d[dbase + 3], a[abase + 6]]
+  @13100 ns  CNOT  [d[dbase + 4], a[abase + 6]]
+  @13150 ns  CNOT  [d[dbase + 6], a[abase + 6]]
+  @13200 ns  CNOT  [d[dbase + 7], a[abase + 6]]
+  @13250 ns  measure  basis=0  [a[abase + 6]]  -> [s[cbase + 6:1]]  consumes [a[abase + 6]]
+  @13800 ns  alloc_ancilla  [a[abase + 7]]
+  @14050 ns  route  [a[abase + 7], d[dbase + 5], d[dbase + 8]]
+  @15050 ns  CNOT  [d[dbase + 5], a[abase + 7]]
+  @15100 ns  CNOT  [d[dbase + 8], a[abase + 7]]
+  @15150 ns  measure  basis=0  [a[abase + 7]]  -> [s[cbase + 7:1]]  consumes [a[abase + 7]]
+gadget extractP1R3(d0, abase, cbase) spans 47100 ns:
+  for 0 ≤ r < 3 every 15700 ns:
+    @r*15700 ns  call surfaceRound(d0, abase, cbase + r*8)
+gadget extractP2R3(d0, d1, abase, cbase) spans 94200 ns:
+  for 0 ≤ r < 3 every 31400 ns:
+    @r*31400 ns  call surfaceRound(d0, abase, cbase + r*16)
+    @r*31400 + 15700 ns  call surfaceRound(d1, abase + 8, cbase + r*16 + 8)
+gadget extractP3R3(d0, d1, d2, abase, cbase) spans 141300 ns:
+  for 0 ≤ r < 3 every 47100 ns:
+    @r*47100 ns  call surfaceRound(d0, abase, cbase + r*24)
+    @r*47100 + 15700 ns  call surfaceRound(d1, abase + 8, cbase + r*24 + 8)
+    @r*47100 + 31400 ns  call surfaceRound(d2, abase + 16, cbase + r*24 + 16)
+gadget extractP4R3(d0, d1, d2, d3, abase, cbase) spans 188400 ns:
+  for 0 ≤ r < 3 every 62800 ns:
+    @r*62800 ns  call surfaceRound(d0, abase, cbase + r*32)
+    @r*62800 + 15700 ns  call surfaceRound(d1, abase + 8, cbase + r*32 + 8)
+    @r*62800 + 31400 ns  call surfaceRound(d2, abase + 16, cbase + r*32 + 16)
+    @r*62800 + 47100 ns  call surfaceRound(d3, abase + 24, cbase + r*32 + 24)
+gadget probe(abase, Qbase) spans 441375 ns:
+  @0 ns  alloc_ancilla  [a[abase]]
+  @250 ns  alloc_ancilla  [a[abase + 1], a[abase + 2], a[abase + 3], a[abase + 4], a[abase + 5], a[abase + 6], a[abase + 7], a[abase + 8]]
+  @500 ns  route  [q[Qbase], q[Qbase + 1], q[Qbase + 1], a[abase + 1]]
+  @1500 ns  call extractP2R3(9*Qbase, 9*(Qbase + 1), 0, 0)
+  @95700 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[0:72]]
+  @105700 ns  pauli_frame_update  [q[Qbase], q[Qbase + 1], q[Qbase + 1]]
+  @105725 ns  call extractP1R3(9*(Qbase + 1), 0, 72)
+  @152825 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[72:24]]
+  @162825 ns  alloc_ancilla  [a[abase + 9]]
+  @163075 ns  alloc_ancilla  [a[abase + 10], a[abase + 11], a[abase + 12], a[abase + 13], a[abase + 14]]
+  @163325 ns  route  [q[Qbase], q[Qbase + 1], a[abase + 10]]
+  @164325 ns  call extractP2R3(9*Qbase, 9*(Qbase + 1), 0, 96)
+  @258525 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[96:48]]
+  @268525 ns  pauli_frame_update  [q[Qbase], q[Qbase + 1]]
+  @268550 ns  call extractP1R3(9*(Qbase + 1), 0, 144)
+  @315650 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[144:24]]
+  @325650 ns  alloc_ancilla  [a[abase + 15]]
+  @325900 ns  alloc_ancilla  [a[abase + 16], a[abase + 17], a[abase + 18], a[abase + 19], a[abase + 20]]
+  @326150 ns  route  [q[Qbase + 1], q[Qbase + 1], a[abase + 16]]
+  @327150 ns  call extractP1R3(9*(Qbase + 1), 0, 168)
+  @374250 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[168:48]]
+  @384250 ns  pauli_frame_update  [q[Qbase + 1], q[Qbase + 1]]
+  @384275 ns  call extractP1R3(9*(Qbase + 1), 0, 216)
+  @431375 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[216:24]]
+gadget kickbackCX(ctl, tgt, abase, Qbase) spans 535575 ns:
+  @0 ns  alloc_ancilla  [a[abase]]
+  @250 ns  alloc_ancilla  [a[abase + 1], a[abase + 2], a[abase + 3], a[abase + 4], a[abase + 5], a[abase + 6], a[abase + 7], a[abase + 8]]
+  @500 ns  route  [q[Qbase + ctl], q[Qbase + tgt], q[Qbase + 1], a[abase + 1]]
+  @1500 ns  call extractP3R3(9*(Qbase + ctl), 9*(Qbase + tgt), 9*(Qbase + 1), 0, 0)
+  @142800 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[0:72]]
+  @152800 ns  pauli_frame_update  [q[Qbase + ctl], q[Qbase + tgt], q[Qbase + 1]]
+  @152825 ns  call extractP1R3(9*(Qbase + 1), 0, 72)
+  @199925 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[72:24]]
+  @209925 ns  alloc_ancilla  [a[abase + 9]]
+  @210175 ns  alloc_ancilla  [a[abase + 10], a[abase + 11], a[abase + 12], a[abase + 13], a[abase + 14]]
+  @210425 ns  route  [q[Qbase + ctl], q[Qbase + 1], a[abase + 10]]
+  @211425 ns  call extractP2R3(9*(Qbase + ctl), 9*(Qbase + 1), 0, 96)
+  @305625 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[96:48]]
+  @315625 ns  pauli_frame_update  [q[Qbase + ctl], q[Qbase + 1]]
+  @315650 ns  call extractP1R3(9*(Qbase + 1), 0, 144)
+  @362750 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[144:24]]
+  @372750 ns  alloc_ancilla  [a[abase + 15]]
+  @373000 ns  alloc_ancilla  [a[abase + 16], a[abase + 17], a[abase + 18], a[abase + 19], a[abase + 20]]
+  @373250 ns  route  [q[Qbase + tgt], q[Qbase + 1], a[abase + 16]]
+  @374250 ns  call extractP2R3(9*(Qbase + tgt), 9*(Qbase + 1), 0, 168)
+  @468450 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[168:48]]
+  @478450 ns  pauli_frame_update  [q[Qbase + tgt], q[Qbase + 1]]
+  @478475 ns  call extractP1R3(9*(Qbase + 1), 0, 216)
+  @525575 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[216:24]]
+gadget qubitSwap(a, b, abase, Qbase) spans 1606725 ns:
+  @0 ns  alloc_ancilla  [a[abase]]
+  @250 ns  alloc_ancilla  [a[abase + 1], a[abase + 2], a[abase + 3], a[abase + 4], a[abase + 5], a[abase + 6], a[abase + 7], a[abase + 8]]
+  @500 ns  route  [q[Qbase + a], q[Qbase + b], q[Qbase + 1], a[abase + 1]]
+  @1500 ns  call extractP3R3(9*(Qbase + a), 9*(Qbase + b), 9*(Qbase + 1), 0, 0)
+  @142800 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[0:72]]
+  @152800 ns  pauli_frame_update  [q[Qbase + a], q[Qbase + b], q[Qbase + 1]]
+  @152825 ns  call extractP1R3(9*(Qbase + 1), 0, 72)
+  @199925 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[72:24]]
+  @209925 ns  alloc_ancilla  [a[abase + 9]]
+  @210175 ns  alloc_ancilla  [a[abase + 10], a[abase + 11], a[abase + 12], a[abase + 13], a[abase + 14]]
+  @210425 ns  route  [q[Qbase + a], q[Qbase + 1], a[abase + 10]]
+  @211425 ns  call extractP2R3(9*(Qbase + a), 9*(Qbase + 1), 0, 96)
+  @305625 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[96:48]]
+  @315625 ns  pauli_frame_update  [q[Qbase + a], q[Qbase + 1]]
+  @315650 ns  call extractP1R3(9*(Qbase + 1), 0, 144)
+  @362750 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[144:24]]
+  @372750 ns  alloc_ancilla  [a[abase + 15]]
+  @373000 ns  alloc_ancilla  [a[abase + 16], a[abase + 17], a[abase + 18], a[abase + 19], a[abase + 20]]
+  @373250 ns  route  [q[Qbase + b], q[Qbase + 1], a[abase + 16]]
+  @374250 ns  call extractP2R3(9*(Qbase + b), 9*(Qbase + 1), 0, 168)
+  @468450 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[168:48]]
+  @478450 ns  pauli_frame_update  [q[Qbase + b], q[Qbase + 1]]
+  @478475 ns  call extractP1R3(9*(Qbase + 1), 0, 216)
+  @525575 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[216:24]]
+  @535575 ns  alloc_ancilla  [a[abase + 21]]
+  @535825 ns  alloc_ancilla  [a[abase + 22], a[abase + 23], a[abase + 24], a[abase + 25], a[abase + 26], a[abase + 27], a[abase + 28], a[abase + 29]]
+  @536075 ns  route  [q[Qbase + b], q[Qbase + a], q[Qbase + 1], a[abase + 22]]
+  @537075 ns  call extractP3R3(9*(Qbase + b), 9*(Qbase + a), 9*(Qbase + 1), 0, 240)
+  @678375 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[240:72]]
+  @688375 ns  pauli_frame_update  [q[Qbase + b], q[Qbase + a], q[Qbase + 1]]
+  @688400 ns  call extractP1R3(9*(Qbase + 1), 0, 312)
+  @735500 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[312:24]]
+  @745500 ns  alloc_ancilla  [a[abase + 30]]
+  @745750 ns  alloc_ancilla  [a[abase + 31], a[abase + 32], a[abase + 33], a[abase + 34], a[abase + 35]]
+  @746000 ns  route  [q[Qbase + b], q[Qbase + 1], a[abase + 31]]
+  @747000 ns  call extractP2R3(9*(Qbase + b), 9*(Qbase + 1), 0, 336)
+  @841200 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[336:48]]
+  @851200 ns  pauli_frame_update  [q[Qbase + b], q[Qbase + 1]]
+  @851225 ns  call extractP1R3(9*(Qbase + 1), 0, 384)
+  @898325 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[384:24]]
+  @908325 ns  alloc_ancilla  [a[abase + 36]]
+  @908575 ns  alloc_ancilla  [a[abase + 37], a[abase + 38], a[abase + 39], a[abase + 40], a[abase + 41]]
+  @908825 ns  route  [q[Qbase + a], q[Qbase + 1], a[abase + 37]]
+  @909825 ns  call extractP2R3(9*(Qbase + a), 9*(Qbase + 1), 0, 408)
+  @1004025 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[408:48]]
+  @1014025 ns  pauli_frame_update  [q[Qbase + a], q[Qbase + 1]]
+  @1014050 ns  call extractP1R3(9*(Qbase + 1), 0, 456)
+  @1061150 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[456:24]]
+  @1071150 ns  alloc_ancilla  [a[abase + 42]]
+  @1071400 ns  alloc_ancilla  [a[abase + 43], a[abase + 44], a[abase + 45], a[abase + 46], a[abase + 47], a[abase + 48], a[abase + 49], a[abase + 50]]
+  @1071650 ns  route  [q[Qbase + a], q[Qbase + b], q[Qbase + 1], a[abase + 43]]
+  @1072650 ns  call extractP3R3(9*(Qbase + a), 9*(Qbase + b), 9*(Qbase + 1), 0, 480)
+  @1213950 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[480:72]]
+  @1223950 ns  pauli_frame_update  [q[Qbase + a], q[Qbase + b], q[Qbase + 1]]
+  @1223975 ns  call extractP1R3(9*(Qbase + 1), 0, 552)
+  @1271075 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[552:24]]
+  @1281075 ns  alloc_ancilla  [a[abase + 51]]
+  @1281325 ns  alloc_ancilla  [a[abase + 52], a[abase + 53], a[abase + 54], a[abase + 55], a[abase + 56]]
+  @1281575 ns  route  [q[Qbase + a], q[Qbase + 1], a[abase + 52]]
+  @1282575 ns  call extractP2R3(9*(Qbase + a), 9*(Qbase + 1), 0, 576)
+  @1376775 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[576:48]]
+  @1386775 ns  pauli_frame_update  [q[Qbase + a], q[Qbase + 1]]
+  @1386800 ns  call extractP1R3(9*(Qbase + 1), 0, 624)
+  @1433900 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[624:24]]
+  @1443900 ns  alloc_ancilla  [a[abase + 57]]
+  @1444150 ns  alloc_ancilla  [a[abase + 58], a[abase + 59], a[abase + 60], a[abase + 61], a[abase + 62]]
+  @1444400 ns  route  [q[Qbase + b], q[Qbase + 1], a[abase + 58]]
+  @1445400 ns  call extractP2R3(9*(Qbase + b), 9*(Qbase + 1), 0, 648)
+  @1539600 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[648:48]]
+  @1549600 ns  pauli_frame_update  [q[Qbase + b], q[Qbase + 1]]
+  @1549625 ns  call extractP1R3(9*(Qbase + 1), 0, 696)
+  @1596725 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[696:24]]
+gadget nparH(n, base, abase, Qbase) spans 976950 ns:
+  for 0 ≤ i < n every 488475 ns:
+    @i*488475 ns  alloc_ancilla  [a[abase + i*18]]
+    @i*488475 + 250 ns  alloc_ancilla  [a[abase + i*18 + 1], a[abase + i*18 + 2], a[abase + i*18 + 3], a[abase + i*18 + 4], a[abase + i*18 + 5]]
+    @i*488475 + 500 ns  route  [q[Qbase + (base + i)], q[Qbase + 1], a[abase + i*18 + 1]]
+    @i*488475 + 1500 ns  call extractP2R3(9*(Qbase + (base + i)), 9*(Qbase + 1), 0, i*216)
+    @i*488475 + 95700 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[i*216:48]]
+    @i*488475 + 105700 ns  pauli_frame_update  [q[Qbase + (base + i)], q[Qbase + 1]]
+    @i*488475 + 105725 ns  call extractP1R3(9*(Qbase + 1), 0, i*216 + 48)
+    @i*488475 + 152825 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[i*216 + 48:24]]
+    @i*488475 + 162825 ns  alloc_ancilla  [a[abase + i*18 + 6]]
+    @i*488475 + 163075 ns  alloc_ancilla  [a[abase + i*18 + 7], a[abase + i*18 + 8], a[abase + i*18 + 9], a[abase + i*18 + 10], a[abase + i*18 + 11]]
+    @i*488475 + 163325 ns  route  [q[Qbase + (base + i)], q[Qbase + 1], a[abase + i*18 + 7]]
+    @i*488475 + 164325 ns  call extractP2R3(9*(Qbase + (base + i)), 9*(Qbase + 1), 0, i*216 + 72)
+    @i*488475 + 258525 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[i*216 + 72:48]]
+    @i*488475 + 268525 ns  pauli_frame_update  [q[Qbase + (base + i)], q[Qbase + 1]]
+    @i*488475 + 268550 ns  call extractP1R3(9*(Qbase + 1), 0, i*216 + 120)
+    @i*488475 + 315650 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[i*216 + 120:24]]
+    @i*488475 + 325650 ns  alloc_ancilla  [a[abase + i*18 + 12]]
+    @i*488475 + 325900 ns  alloc_ancilla  [a[abase + i*18 + 13], a[abase + i*18 + 14], a[abase + i*18 + 15], a[abase + i*18 + 16], a[abase + i*18 + 17]]
+    @i*488475 + 326150 ns  route  [q[Qbase + (base + i)], q[Qbase + 1], a[abase + i*18 + 13]]
+    @i*488475 + 327150 ns  call extractP2R3(9*(Qbase + (base + i)), 9*(Qbase + 1), 0, i*216 + 144)
+    @i*488475 + 421350 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[i*216 + 144:48]]
+    @i*488475 + 431350 ns  pauli_frame_update  [q[Qbase + (base + i)], q[Qbase + 1]]
+    @i*488475 + 431375 ns  call extractP1R3(9*(Qbase + 1), 0, i*216 + 192)
+    @i*488475 + 478475 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[i*216 + 192:24]]
+gadget hLayerCollapsed(n, base, abase, Qbase) spans 976950 ns:
+  for 0 ≤ i < n every 488475 ns:
+    @i*488475 ns  alloc_ancilla  [a[abase + i*18]]
+    @i*488475 + 250 ns  alloc_ancilla  [a[abase + i*18 + 1], a[abase + i*18 + 2], a[abase + i*18 + 3], a[abase + i*18 + 4], a[abase + i*18 + 5]]
+    @i*488475 + 500 ns  route  [q[Qbase + base], q[Qbase + 1], a[abase + i*18 + 1]]
+    @i*488475 + 1500 ns  call extractP2R3(9*(Qbase + base), 9*(Qbase + 1), 0, i*216)
+    @i*488475 + 95700 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[i*216:48]]
+    @i*488475 + 105700 ns  pauli_frame_update  [q[Qbase + base], q[Qbase + 1]]
+    @i*488475 + 105725 ns  call extractP1R3(9*(Qbase + 1), 0, i*216 + 48)
+    @i*488475 + 152825 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[i*216 + 48:24]]
+    @i*488475 + 162825 ns  alloc_ancilla  [a[abase + i*18 + 6]]
+    @i*488475 + 163075 ns  alloc_ancilla  [a[abase + i*18 + 7], a[abase + i*18 + 8], a[abase + i*18 + 9], a[abase + i*18 + 10], a[abase + i*18 + 11]]
+    @i*488475 + 163325 ns  route  [q[Qbase + base], q[Qbase + 1], a[abase + i*18 + 7]]
+    @i*488475 + 164325 ns  call extractP2R3(9*(Qbase + base), 9*(Qbase + 1), 0, i*216 + 72)
+    @i*488475 + 258525 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[i*216 + 72:48]]
+    @i*488475 + 268525 ns  pauli_frame_update  [q[Qbase + base], q[Qbase + 1]]
+    @i*488475 + 268550 ns  call extractP1R3(9*(Qbase + 1), 0, i*216 + 120)
+    @i*488475 + 315650 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[i*216 + 120:24]]
+    @i*488475 + 325650 ns  alloc_ancilla  [a[abase + i*18 + 12]]
+    @i*488475 + 325900 ns  alloc_ancilla  [a[abase + i*18 + 13], a[abase + i*18 + 14], a[abase + i*18 + 15], a[abase + i*18 + 16], a[abase + i*18 + 17]]
+    @i*488475 + 326150 ns  route  [q[Qbase + base], q[Qbase + 1], a[abase + i*18 + 13]]
+    @i*488475 + 327150 ns  call extractP2R3(9*(Qbase + base), 9*(Qbase + 1), 0, i*216 + 144)
+    @i*488475 + 421350 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[i*216 + 144:48]]
+    @i*488475 + 431350 ns  pauli_frame_update  [q[Qbase + base], q[Qbase + 1]]
+    @i*488475 + 431375 ns  call extractP1R3(9*(Qbase + 1), 0, i*216 + 192)
+    @i*488475 + 478475 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[i*216 + 192:24]]
+gadget rzLadder(n, q0, j, abase, Qbase) spans 270000 ns:
+  for 0 ≤ i < n every 135000 ns:
+    @i*135000 ns  request_magic  factory=0  [a[abase + i*(synthAnc[j + 1] - 0)]]
+gadget rungCell(base, k, abase, Qbase) spans 405000 ns:
+  @0 ns  request_magic  factory=0  [a[abase]]
+  @135000 ns  request_magic  factory=0  [a[abase + (synthAnc[k + 3] - 0)]]
+  @270000 ns  request_magic  factory=0  [a[abase + (synthAnc[k + 3] - 0) + (synthAnc[k + 3] - 0)]]
+gadget MAJ(a, b, cin, abase, Qbase) spans 6371675 ns:
+  @0 ns  alloc_ancilla  [a[abase]]
+  @250 ns  alloc_ancilla  [a[abase + 1], a[abase + 2], a[abase + 3], a[abase + 4], a[abase + 5], a[abase + 6], a[abase + 7], a[abase + 8]]
+  @500 ns  route  [q[Qbase + cin], q[Qbase + b], q[Qbase + 1], a[abase + 1]]
+  @1500 ns  call extractP3R3(9*(Qbase + cin), 9*(Qbase + b), 9*(Qbase + 1), 0, 0)
+  @142800 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[0:72]]
+  @152800 ns  pauli_frame_update  [q[Qbase + cin], q[Qbase + b], q[Qbase + 1]]
+  @152825 ns  call extractP1R3(9*(Qbase + 1), 0, 72)
+  @199925 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[72:24]]
+  @209925 ns  alloc_ancilla  [a[abase + 9]]
+  @210175 ns  alloc_ancilla  [a[abase + 10], a[abase + 11], a[abase + 12], a[abase + 13], a[abase + 14]]
+  @210425 ns  route  [q[Qbase + cin], q[Qbase + 1], a[abase + 10]]
+  @211425 ns  call extractP2R3(9*(Qbase + cin), 9*(Qbase + 1), 0, 96)
+  @305625 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[96:48]]
+  @315625 ns  pauli_frame_update  [q[Qbase + cin], q[Qbase + 1]]
+  @315650 ns  call extractP1R3(9*(Qbase + 1), 0, 144)
+  @362750 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[144:24]]
+  @372750 ns  alloc_ancilla  [a[abase + 15]]
+  @373000 ns  alloc_ancilla  [a[abase + 16], a[abase + 17], a[abase + 18], a[abase + 19], a[abase + 20]]
+  @373250 ns  route  [q[Qbase + b], q[Qbase + 1], a[abase + 16]]
+  @374250 ns  call extractP2R3(9*(Qbase + b), 9*(Qbase + 1), 0, 168)
+  @468450 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[168:48]]
+  @478450 ns  pauli_frame_update  [q[Qbase + b], q[Qbase + 1]]
+  @478475 ns  call extractP1R3(9*(Qbase + 1), 0, 216)
+  @525575 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[216:24]]
+  @535575 ns  alloc_ancilla  [a[abase + 21]]
+  @535825 ns  alloc_ancilla  [a[abase + 22], a[abase + 23], a[abase + 24], a[abase + 25], a[abase + 26], a[abase + 27], a[abase + 28], a[abase + 29]]
+  @536075 ns  route  [q[Qbase + cin], q[Qbase + a], q[Qbase + 1], a[abase + 22]]
+  @537075 ns  call extractP3R3(9*(Qbase + cin), 9*(Qbase + a), 9*(Qbase + 1), 0, 240)
+  @678375 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[240:72]]
+  @688375 ns  pauli_frame_update  [q[Qbase + cin], q[Qbase + a], q[Qbase + 1]]
+  @688400 ns  call extractP1R3(9*(Qbase + 1), 0, 312)
+  @735500 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[312:24]]
+  @745500 ns  alloc_ancilla  [a[abase + 30]]
+  @745750 ns  alloc_ancilla  [a[abase + 31], a[abase + 32], a[abase + 33], a[abase + 34], a[abase + 35]]
+  @746000 ns  route  [q[Qbase + cin], q[Qbase + 1], a[abase + 31]]
+  @747000 ns  call extractP2R3(9*(Qbase + cin), 9*(Qbase + 1), 0, 336)
+  @841200 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[336:48]]
+  @851200 ns  pauli_frame_update  [q[Qbase + cin], q[Qbase + 1]]
+  @851225 ns  call extractP1R3(9*(Qbase + 1), 0, 384)
+  @898325 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[384:24]]
+  @908325 ns  alloc_ancilla  [a[abase + 36]]
+  @908575 ns  alloc_ancilla  [a[abase + 37], a[abase + 38], a[abase + 39], a[abase + 40], a[abase + 41]]
+  @908825 ns  route  [q[Qbase + a], q[Qbase + 1], a[abase + 37]]
+  @909825 ns  call extractP2R3(9*(Qbase + a), 9*(Qbase + 1), 0, 408)
+  @1004025 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[408:48]]
+  @1014025 ns  pauli_frame_update  [q[Qbase + a], q[Qbase + 1]]
+  @1014050 ns  call extractP1R3(9*(Qbase + 1), 0, 456)
+  @1061150 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[456:24]]
+  @1071150 ns  alloc_ancilla  [a[abase + 42]]
+  @1071400 ns  alloc_ancilla  [a[abase + 43], a[abase + 44], a[abase + 45], a[abase + 46], a[abase + 47]]
+  @1071650 ns  route  [q[Qbase + cin], q[Qbase + 1], a[abase + 43]]
+  @1072650 ns  call extractP2R3(9*(Qbase + cin), 9*(Qbase + 1), 0, 480)
+  @1166850 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[480:48]]
+  @1176850 ns  pauli_frame_update  [q[Qbase + cin], q[Qbase + 1]]
+  @1176875 ns  call extractP1R3(9*(Qbase + 1), 0, 528)
+  @1223975 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[528:24]]
+  @1233975 ns  alloc_ancilla  [a[abase + 48]]
+  @1234225 ns  alloc_ancilla  [a[abase + 49], a[abase + 50], a[abase + 51], a[abase + 52], a[abase + 53]]
+  @1234475 ns  route  [q[Qbase + cin], q[Qbase + 1], a[abase + 49]]
+  @1235475 ns  call extractP2R3(9*(Qbase + cin), 9*(Qbase + 1), 0, 552)
+  @1329675 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[552:48]]
+  @1339675 ns  pauli_frame_update  [q[Qbase + cin], q[Qbase + 1]]
+  @1339700 ns  call extractP1R3(9*(Qbase + 1), 0, 600)
+  @1386800 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[600:24]]
+  @1396800 ns  alloc_ancilla  [a[abase + 54]]
+  @1397050 ns  alloc_ancilla  [a[abase + 55], a[abase + 56], a[abase + 57], a[abase + 58], a[abase + 59]]
+  @1397300 ns  route  [q[Qbase + cin], q[Qbase + 1], a[abase + 55]]
+  @1398300 ns  call extractP2R3(9*(Qbase + cin), 9*(Qbase + 1), 0, 624)
+  @1492500 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[624:48]]
+  @1502500 ns  pauli_frame_update  [q[Qbase + cin], q[Qbase + 1]]
+  @1502525 ns  call extractP1R3(9*(Qbase + 1), 0, 672)
+  @1549625 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[672:24]]
+  @1559625 ns  request_magic  factory=0  [a[abase + 55]]
+  @1694625 ns  alloc_ancilla  [a[abase + 60], a[abase + 61], a[abase + 62], a[abase + 63], a[abase + 64]]
+  @1694875 ns  route  [q[Qbase + a], q[Qbase + 1], a[abase + 60]]
+  @1695875 ns  call extractP2R3(9*(Qbase + a), 9*(Qbase + 1), 0, 696)
+  @1790075 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[696:48]]
+  @1800075 ns  pauli_frame_update  [q[Qbase + a], q[Qbase + 1]]
+  @1800100 ns  call extractP1R3(9*(Qbase + 1), 0, 744)
+  @1847200 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[744:24]]
+  @1857200 ns  alloc_ancilla  [a[abase + 65]]
+  @1857450 ns  alloc_ancilla  [a[abase + 66], a[abase + 67], a[abase + 68], a[abase + 69], a[abase + 70]]
+  @1857700 ns  route  [q[Qbase + a], q[Qbase + 1], a[abase + 66]]
+  @1858700 ns  call extractP2R3(9*(Qbase + a), 9*(Qbase + 1), 0, 768)
+  @1952900 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[768:48]]
+  @1962900 ns  pauli_frame_update  [q[Qbase + a], q[Qbase + 1]]
+  @1962925 ns  call extractP1R3(9*(Qbase + 1), 0, 816)
+  @2010025 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[816:24]]
+  @2020025 ns  request_magic  factory=0  [a[abase + 66]]
+  @2155025 ns  alloc_ancilla  [a[abase + 71], a[abase + 72], a[abase + 73], a[abase + 74], a[abase + 75]]
+  @2155275 ns  route  [q[Qbase + b], q[Qbase + 1], a[abase + 71]]
+  @2156275 ns  call extractP2R3(9*(Qbase + b), 9*(Qbase + 1), 0, 840)
+  @2250475 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[840:48]]
+  @2260475 ns  pauli_frame_update  [q[Qbase + b], q[Qbase + 1]]
+  @2260500 ns  call extractP1R3(9*(Qbase + 1), 0, 888)
+  @2307600 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[888:24]]
+  @2317600 ns  alloc_ancilla  [a[abase + 76]]
+  @2317850 ns  alloc_ancilla  [a[abase + 77], a[abase + 78], a[abase + 79], a[abase + 80], a[abase + 81]]
+  @2318100 ns  route  [q[Qbase + b], q[Qbase + 1], a[abase + 77]]
+  @2319100 ns  call extractP2R3(9*(Qbase + b), 9*(Qbase + 1), 0, 912)
+  @2413300 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[912:48]]
+  @2423300 ns  pauli_frame_update  [q[Qbase + b], q[Qbase + 1]]
+  @2423325 ns  call extractP1R3(9*(Qbase + 1), 0, 960)
+  @2470425 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[960:24]]
+  @2480425 ns  request_magic  factory=0  [a[abase + 77]]
+  @2615425 ns  alloc_ancilla  [a[abase + 82], a[abase + 83], a[abase + 84], a[abase + 85], a[abase + 86]]
+  @2615675 ns  route  [q[Qbase + cin], q[Qbase + 1], a[abase + 82]]
+  @2616675 ns  call extractP2R3(9*(Qbase + cin), 9*(Qbase + 1), 0, 984)
+  @2710875 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[984:48]]
+  @2720875 ns  pauli_frame_update  [q[Qbase + cin], q[Qbase + 1]]
+  @2720900 ns  call extractP1R3(9*(Qbase + 1), 0, 1032)
+  @2768000 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[1032:24]]
+  @2778000 ns  alloc_ancilla  [a[abase + 87]]
+  @2778250 ns  alloc_ancilla  [a[abase + 88], a[abase + 89], a[abase + 90], a[abase + 91], a[abase + 92]]
+  @2778500 ns  route  [q[Qbase + cin], q[Qbase + 1], a[abase + 88]]
+  @2779500 ns  call extractP2R3(9*(Qbase + cin), 9*(Qbase + 1), 0, 1056)
+  @2873700 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[1056:48]]
+  @2883700 ns  pauli_frame_update  [q[Qbase + cin], q[Qbase + 1]]
+  @2883725 ns  call extractP1R3(9*(Qbase + 1), 0, 1104)
+  @2930825 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[1104:24]]
+  @2940825 ns  request_magic  factory=0  [a[abase + 88]]
+  @3075825 ns  alloc_ancilla  [a[abase + 93], a[abase + 94], a[abase + 95], a[abase + 96], a[abase + 97], a[abase + 98], a[abase + 99], a[abase + 100]]
+  @3076075 ns  route  [q[Qbase + a], q[Qbase + b], q[Qbase + 1], a[abase + 93]]
+  @3077075 ns  call extractP3R3(9*(Qbase + a), 9*(Qbase + b), 9*(Qbase + 1), 0, 1128)
+  @3218375 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[1128:72]]
+  @3228375 ns  pauli_frame_update  [q[Qbase + a], q[Qbase + b], q[Qbase + 1]]
+  @3228400 ns  call extractP1R3(9*(Qbase + 1), 0, 1200)
+  @3275500 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[1200:24]]
+  @3285500 ns  alloc_ancilla  [a[abase + 101]]
+  @3285750 ns  alloc_ancilla  [a[abase + 102], a[abase + 103], a[abase + 104], a[abase + 105], a[abase + 106], a[abase + 107], a[abase + 108], a[abase + 109]]
+  @3286000 ns  route  [q[Qbase + a], q[Qbase + b], q[Qbase + 1], a[abase + 102]]
+  @3287000 ns  call extractP3R3(9*(Qbase + a), 9*(Qbase + b), 9*(Qbase + 1), 0, 1224)
+  @3428300 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[1224:72]]
+  @3438300 ns  pauli_frame_update  [q[Qbase + a], q[Qbase + b], q[Qbase + 1]]
+  @3438325 ns  call extractP1R3(9*(Qbase + 1), 0, 1296)
+  @3485425 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[1296:24]]
+  @3495425 ns  alloc_ancilla  [a[abase + 110]]
+  @3495675 ns  alloc_ancilla  [a[abase + 111], a[abase + 112], a[abase + 113], a[abase + 114], a[abase + 115], a[abase + 116], a[abase + 117], a[abase + 118]]
+  @3495925 ns  route  [q[Qbase + a], q[Qbase + b], q[Qbase + 1], a[abase + 111]]
+  @3496925 ns  call extractP3R3(9*(Qbase + a), 9*(Qbase + b), 9*(Qbase + 1), 0, 1320)
+  @3638225 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[1320:72]]
+  @3648225 ns  pauli_frame_update  [q[Qbase + a], q[Qbase + b], q[Qbase + 1]]
+  @3648250 ns  call extractP1R3(9*(Qbase + 1), 0, 1392)
+  @3695350 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[1392:24]]
+  @3705350 ns  request_magic  factory=0  [a[abase + 111]]
+  @3840350 ns  alloc_ancilla  [a[abase + 119], a[abase + 120], a[abase + 121], a[abase + 122], a[abase + 123], a[abase + 124], a[abase + 125], a[abase + 126]]
+  @3840600 ns  route  [q[Qbase + a], q[Qbase + cin], q[Qbase + 1], a[abase + 119]]
+  @3841600 ns  call extractP3R3(9*(Qbase + a), 9*(Qbase + cin), 9*(Qbase + 1), 0, 1416)
+  @3982900 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[1416:72]]
+  @3992900 ns  pauli_frame_update  [q[Qbase + a], q[Qbase + cin], q[Qbase + 1]]
+  @3992925 ns  call extractP1R3(9*(Qbase + 1), 0, 1488)
+  @4040025 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[1488:24]]
+  @4050025 ns  alloc_ancilla  [a[abase + 127]]
+  @4050275 ns  alloc_ancilla  [a[abase + 128], a[abase + 129], a[abase + 130], a[abase + 131], a[abase + 132], a[abase + 133], a[abase + 134], a[abase + 135]]
+  @4050525 ns  route  [q[Qbase + a], q[Qbase + cin], q[Qbase + 1], a[abase + 128]]
+  @4051525 ns  call extractP3R3(9*(Qbase + a), 9*(Qbase + cin), 9*(Qbase + 1), 0, 1512)
+  @4192825 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[1512:72]]
+  @4202825 ns  pauli_frame_update  [q[Qbase + a], q[Qbase + cin], q[Qbase + 1]]
+  @4202850 ns  call extractP1R3(9*(Qbase + 1), 0, 1584)
+  @4249950 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[1584:24]]
+  @4259950 ns  alloc_ancilla  [a[abase + 136]]
+  @4260200 ns  alloc_ancilla  [a[abase + 137], a[abase + 138], a[abase + 139], a[abase + 140], a[abase + 141], a[abase + 142], a[abase + 143], a[abase + 144]]
+  @4260450 ns  route  [q[Qbase + a], q[Qbase + cin], q[Qbase + 1], a[abase + 137]]
+  @4261450 ns  call extractP3R3(9*(Qbase + a), 9*(Qbase + cin), 9*(Qbase + 1), 0, 1608)
+  @4402750 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[1608:72]]
+  @4412750 ns  pauli_frame_update  [q[Qbase + a], q[Qbase + cin], q[Qbase + 1]]
+  @4412775 ns  call extractP1R3(9*(Qbase + 1), 0, 1680)
+  @4459875 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[1680:24]]
+  @4469875 ns  request_magic  factory=0  [a[abase + 137]]
+  @4604875 ns  alloc_ancilla  [a[abase + 145], a[abase + 146], a[abase + 147], a[abase + 148], a[abase + 149], a[abase + 150], a[abase + 151], a[abase + 152]]
+  @4605125 ns  route  [q[Qbase + b], q[Qbase + cin], q[Qbase + 1], a[abase + 145]]
+  @4606125 ns  call extractP3R3(9*(Qbase + b), 9*(Qbase + cin), 9*(Qbase + 1), 0, 1704)
+  @4747425 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[1704:72]]
+  @4757425 ns  pauli_frame_update  [q[Qbase + b], q[Qbase + cin], q[Qbase + 1]]
+  @4757450 ns  call extractP1R3(9*(Qbase + 1), 0, 1776)
+  @4804550 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[1776:24]]
+  @4814550 ns  alloc_ancilla  [a[abase + 153]]
+  @4814800 ns  alloc_ancilla  [a[abase + 154], a[abase + 155], a[abase + 156], a[abase + 157], a[abase + 158], a[abase + 159], a[abase + 160], a[abase + 161]]
+  @4815050 ns  route  [q[Qbase + b], q[Qbase + cin], q[Qbase + 1], a[abase + 154]]
+  @4816050 ns  call extractP3R3(9*(Qbase + b), 9*(Qbase + cin), 9*(Qbase + 1), 0, 1800)
+  @4957350 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[1800:72]]
+  @4967350 ns  pauli_frame_update  [q[Qbase + b], q[Qbase + cin], q[Qbase + 1]]
+  @4967375 ns  call extractP1R3(9*(Qbase + 1), 0, 1872)
+  @5014475 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[1872:24]]
+  @5024475 ns  alloc_ancilla  [a[abase + 162]]
+  @5024725 ns  alloc_ancilla  [a[abase + 163], a[abase + 164], a[abase + 165], a[abase + 166], a[abase + 167], a[abase + 168], a[abase + 169], a[abase + 170]]
+  @5024975 ns  route  [q[Qbase + b], q[Qbase + cin], q[Qbase + 1], a[abase + 163]]
+  @5025975 ns  call extractP3R3(9*(Qbase + b), 9*(Qbase + cin), 9*(Qbase + 1), 0, 1896)
+  @5167275 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[1896:72]]
+  @5177275 ns  pauli_frame_update  [q[Qbase + b], q[Qbase + cin], q[Qbase + 1]]
+  @5177300 ns  call extractP1R3(9*(Qbase + 1), 0, 1968)
+  @5224400 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[1968:24]]
+  @5234400 ns  request_magic  factory=0  [a[abase + 163]]
+  @5369400 ns  alloc_ancilla  [a[abase + 171], a[abase + 172], a[abase + 173], a[abase + 174], a[abase + 175], a[abase + 176], a[abase + 177], a[abase + 178], a[abase + 179], a[abase + 180], a[abase + 181]]
+  @5369650 ns  route  [q[Qbase + a], q[Qbase + b], q[Qbase + cin], q[Qbase + 1], a[abase + 171]]
+  @5370650 ns  call extractP4R3(9*(Qbase + a), 9*(Qbase + b), 9*(Qbase + cin), 9*(Qbase + 1), 0, 1992)
+  @5559050 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[1992:96]]
+  @5569050 ns  pauli_frame_update  [q[Qbase + a], q[Qbase + b], q[Qbase + cin], q[Qbase + 1]]
+  @5569075 ns  call extractP1R3(9*(Qbase + 1), 0, 2088)
+  @5616175 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[2088:24]]
+  @5626175 ns  alloc_ancilla  [a[abase + 182]]
+  @5626425 ns  alloc_ancilla  [a[abase + 183], a[abase + 184], a[abase + 185], a[abase + 186], a[abase + 187], a[abase + 188], a[abase + 189], a[abase + 190], a[abase + 191], a[abase + 192], a[abase + 193]]
+  @5626675 ns  route  [q[Qbase + a], q[Qbase + b], q[Qbase + cin], q[Qbase + 1], a[abase + 183]]
+  @5627675 ns  call extractP4R3(9*(Qbase + a), 9*(Qbase + b), 9*(Qbase + cin), 9*(Qbase + 1), 0, 2112)
+  @5816075 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[2112:96]]
+  @5826075 ns  pauli_frame_update  [q[Qbase + a], q[Qbase + b], q[Qbase + cin], q[Qbase + 1]]
+  @5826100 ns  call extractP1R3(9*(Qbase + 1), 0, 2208)
+  @5873200 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[2208:24]]
+  @5883200 ns  alloc_ancilla  [a[abase + 194]]
+  @5883450 ns  alloc_ancilla  [a[abase + 195], a[abase + 196], a[abase + 197], a[abase + 198], a[abase + 199]]
+  @5883700 ns  route  [q[Qbase + cin], q[Qbase + 1], a[abase + 195]]
+  @5884700 ns  call extractP2R3(9*(Qbase + cin), 9*(Qbase + 1), 0, 2232)
+  @5978900 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[2232:48]]
+  @5988900 ns  pauli_frame_update  [q[Qbase + cin], q[Qbase + 1]]
+  @5988925 ns  call extractP1R3(9*(Qbase + 1), 0, 2280)
+  @6036025 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[2280:24]]
+  @6046025 ns  alloc_ancilla  [a[abase + 200]]
+  @6046275 ns  alloc_ancilla  [a[abase + 201], a[abase + 202], a[abase + 203], a[abase + 204], a[abase + 205]]
+  @6046525 ns  route  [q[Qbase + cin], q[Qbase + 1], a[abase + 201]]
+  @6047525 ns  call extractP2R3(9*(Qbase + cin), 9*(Qbase + 1), 0, 2304)
+  @6141725 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[2304:48]]
+  @6151725 ns  pauli_frame_update  [q[Qbase + cin], q[Qbase + 1]]
+  @6151750 ns  call extractP1R3(9*(Qbase + 1), 0, 2352)
+  @6198850 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[2352:24]]
+  @6208850 ns  alloc_ancilla  [a[abase + 206]]
+  @6209100 ns  alloc_ancilla  [a[abase + 207], a[abase + 208], a[abase + 209], a[abase + 210], a[abase + 211]]
+  @6209350 ns  route  [q[Qbase + cin], q[Qbase + 1], a[abase + 207]]
+  @6210350 ns  call extractP2R3(9*(Qbase + cin), 9*(Qbase + 1), 0, 2376)
+  @6304550 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[2376:48]]
+  @6314550 ns  pauli_frame_update  [q[Qbase + cin], q[Qbase + 1]]
+  @6314575 ns  call extractP1R3(9*(Qbase + 1), 0, 2424)
+  @6361675 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[2424:24]]
+gadget deferMz(a, w, abase, Qbase) spans 1071150 ns:
+  @0 ns  alloc_ancilla  [a[abase]]
+  @250 ns  alloc_ancilla  [a[abase + 1], a[abase + 2], a[abase + 3], a[abase + 4], a[abase + 5], a[abase + 6], a[abase + 7], a[abase + 8]]
+  @500 ns  route  [q[Qbase + a], q[Qbase + w], q[Qbase + 1], a[abase + 1]]
+  @1500 ns  call extractP3R3(9*(Qbase + a), 9*(Qbase + w), 9*(Qbase + 1), 0, 0)
+  @142800 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[0:72]]
+  @152800 ns  pauli_frame_update  [q[Qbase + a], q[Qbase + w], q[Qbase + 1]]
+  @152825 ns  call extractP1R3(9*(Qbase + 1), 0, 72)
+  @199925 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[72:24]]
+  @209925 ns  alloc_ancilla  [a[abase + 9]]
+  @210175 ns  alloc_ancilla  [a[abase + 10], a[abase + 11], a[abase + 12], a[abase + 13], a[abase + 14]]
+  @210425 ns  route  [q[Qbase + a], q[Qbase + 1], a[abase + 10]]
+  @211425 ns  call extractP2R3(9*(Qbase + a), 9*(Qbase + 1), 0, 96)
+  @305625 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[96:48]]
+  @315625 ns  pauli_frame_update  [q[Qbase + a], q[Qbase + 1]]
+  @315650 ns  call extractP1R3(9*(Qbase + 1), 0, 144)
+  @362750 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[144:24]]
+  @372750 ns  alloc_ancilla  [a[abase + 15]]
+  @373000 ns  alloc_ancilla  [a[abase + 16], a[abase + 17], a[abase + 18], a[abase + 19], a[abase + 20]]
+  @373250 ns  route  [q[Qbase + w], q[Qbase + 1], a[abase + 16]]
+  @374250 ns  call extractP2R3(9*(Qbase + w), 9*(Qbase + 1), 0, 168)
+  @468450 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[168:48]]
+  @478450 ns  pauli_frame_update  [q[Qbase + w], q[Qbase + 1]]
+  @478475 ns  call extractP1R3(9*(Qbase + 1), 0, 216)
+  @525575 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[216:24]]
+  @535575 ns  alloc_ancilla  [a[abase + 21]]
+  @535825 ns  alloc_ancilla  [a[abase + 22], a[abase + 23], a[abase + 24], a[abase + 25], a[abase + 26], a[abase + 27], a[abase + 28], a[abase + 29]]
+  @536075 ns  route  [q[Qbase + w], q[Qbase + a], q[Qbase + 1], a[abase + 22]]
+  @537075 ns  call extractP3R3(9*(Qbase + w), 9*(Qbase + a), 9*(Qbase + 1), 0, 240)
+  @678375 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[240:72]]
+  @688375 ns  pauli_frame_update  [q[Qbase + w], q[Qbase + a], q[Qbase + 1]]
+  @688400 ns  call extractP1R3(9*(Qbase + 1), 0, 312)
+  @735500 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[312:24]]
+  @745500 ns  alloc_ancilla  [a[abase + 30]]
+  @745750 ns  alloc_ancilla  [a[abase + 31], a[abase + 32], a[abase + 33], a[abase + 34], a[abase + 35]]
+  @746000 ns  route  [q[Qbase + w], q[Qbase + 1], a[abase + 31]]
+  @747000 ns  call extractP2R3(9*(Qbase + w), 9*(Qbase + 1), 0, 336)
+  @841200 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[336:48]]
+  @851200 ns  pauli_frame_update  [q[Qbase + w], q[Qbase + 1]]
+  @851225 ns  call extractP1R3(9*(Qbase + 1), 0, 384)
+  @898325 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[384:24]]
+  @908325 ns  alloc_ancilla  [a[abase + 36]]
+  @908575 ns  alloc_ancilla  [a[abase + 37], a[abase + 38], a[abase + 39], a[abase + 40], a[abase + 41]]
+  @908825 ns  route  [q[Qbase + a], q[Qbase + 1], a[abase + 37]]
+  @909825 ns  call extractP2R3(9*(Qbase + a), 9*(Qbase + 1), 0, 408)
+  @1004025 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[408:48]]
+  @1014025 ns  pauli_frame_update  [q[Qbase + a], q[Qbase + 1]]
+  @1014050 ns  call extractP1R3(9*(Qbase + 1), 0, 456)
+  @1061150 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[456:24]]
+gadget mz(q0, cb, abase, Qbase) spans 57100 ns:
+  @0 ns  call extractP1R3(9*(Qbase + q0), 0, 0)
+  @47100 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[0:24]]
+gadget gadgetPaper(d, a, n, cb, abase, Qbase) spans 1616725 ns:
+  for 0 ≤ i < n every 535575 ns:
+    @i*535575 ns  alloc_ancilla  [a[abase + i*21]]
+    @i*535575 + 250 ns  alloc_ancilla  [a[abase + i*21 + 1], a[abase + i*21 + 2], a[abase + i*21 + 3], a[abase + i*21 + 4], a[abase + i*21 + 5], a[abase + i*21 + 6], a[abase + i*21 + 7], a[abase + i*21 + 8]]
+    @i*535575 + 500 ns  route  [q[Qbase + (d + i)], q[Qbase + a], q[Qbase + 1], a[abase + i*21 + 1]]
+    @i*535575 + 1500 ns  call extractP3R3(9*(Qbase + (d + i)), 9*(Qbase + a), 9*(Qbase + 1), 0, i*240)
+    @i*535575 + 142800 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[i*240:72]]
+    @i*535575 + 152800 ns  pauli_frame_update  [q[Qbase + (d + i)], q[Qbase + a], q[Qbase + 1]]
+    @i*535575 + 152825 ns  call extractP1R3(9*(Qbase + 1), 0, i*240 + 72)
+    @i*535575 + 199925 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[i*240 + 72:24]]
+    @i*535575 + 209925 ns  alloc_ancilla  [a[abase + i*21 + 9]]
+    @i*535575 + 210175 ns  alloc_ancilla  [a[abase + i*21 + 10], a[abase + i*21 + 11], a[abase + i*21 + 12], a[abase + i*21 + 13], a[abase + i*21 + 14]]
+    @i*535575 + 210425 ns  route  [q[Qbase + (d + i)], q[Qbase + 1], a[abase + i*21 + 10]]
+    @i*535575 + 211425 ns  call extractP2R3(9*(Qbase + (d + i)), 9*(Qbase + 1), 0, i*240 + 96)
+    @i*535575 + 305625 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[i*240 + 96:48]]
+    @i*535575 + 315625 ns  pauli_frame_update  [q[Qbase + (d + i)], q[Qbase + 1]]
+    @i*535575 + 315650 ns  call extractP1R3(9*(Qbase + 1), 0, i*240 + 144)
+    @i*535575 + 362750 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[i*240 + 144:24]]
+    @i*535575 + 372750 ns  alloc_ancilla  [a[abase + i*21 + 15]]
+    @i*535575 + 373000 ns  alloc_ancilla  [a[abase + i*21 + 16], a[abase + i*21 + 17], a[abase + i*21 + 18], a[abase + i*21 + 19], a[abase + i*21 + 20]]
+    @i*535575 + 373250 ns  route  [q[Qbase + a], q[Qbase + 1], a[abase + i*21 + 16]]
+    @i*535575 + 374250 ns  call extractP2R3(9*(Qbase + a), 9*(Qbase + 1), 0, i*240 + 168)
+    @i*535575 + 468450 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[i*240 + 168:48]]
+    @i*535575 + 478450 ns  pauli_frame_update  [q[Qbase + a], q[Qbase + 1]]
+    @i*535575 + 478475 ns  call extractP1R3(9*(Qbase + 1), 0, i*240 + 216)
+    @i*535575 + 525575 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[i*240 + 216:24]]
+  @1071150 ns  alloc_ancilla  [a[abase + n*21]]
+  @1071400 ns  alloc_ancilla  [a[abase + n*21 + 1], a[abase + n*21 + 2], a[abase + n*21 + 3], a[abase + n*21 + 4], a[abase + n*21 + 5]]
+  @1071650 ns  route  [q[Qbase + a], q[Qbase + 1], a[abase + n*21 + 1]]
+  @1072650 ns  call extractP2R3(9*(Qbase + a), 9*(Qbase + 1), 0, n*240)
+  @1166850 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[n*240:48]]
+  @1176850 ns  pauli_frame_update  [q[Qbase + a], q[Qbase + 1]]
+  @1176875 ns  call extractP1R3(9*(Qbase + 1), 0, n*240 + 48)
+  @1223975 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[n*240 + 48:24]]
+  @1233975 ns  alloc_ancilla  [a[abase + n*21 + 6]]
+  @1234225 ns  alloc_ancilla  [a[abase + n*21 + 7], a[abase + n*21 + 8], a[abase + n*21 + 9], a[abase + n*21 + 10], a[abase + n*21 + 11]]
+  @1234475 ns  route  [q[Qbase + a], q[Qbase + 1], a[abase + n*21 + 7]]
+  @1235475 ns  call extractP2R3(9*(Qbase + a), 9*(Qbase + 1), 0, n*240 + 72)
+  @1329675 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[n*240 + 72:48]]
+  @1339675 ns  pauli_frame_update  [q[Qbase + a], q[Qbase + 1]]
+  @1339700 ns  call extractP1R3(9*(Qbase + 1), 0, n*240 + 120)
+  @1386800 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[n*240 + 120:24]]
+  @1396800 ns  alloc_ancilla  [a[abase + n*21 + 12]]
+  @1397050 ns  alloc_ancilla  [a[abase + n*21 + 13], a[abase + n*21 + 14], a[abase + n*21 + 15], a[abase + n*21 + 16], a[abase + n*21 + 17]]
+  @1397300 ns  route  [q[Qbase + a], q[Qbase + 1], a[abase + n*21 + 13]]
+  @1398300 ns  call extractP2R3(9*(Qbase + a), 9*(Qbase + 1), 0, n*240 + 144)
+  @1492500 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[n*240 + 144:48]]
+  @1502500 ns  pauli_frame_update  [q[Qbase + a], q[Qbase + 1]]
+  @1502525 ns  call extractP1R3(9*(Qbase + 1), 0, n*240 + 192)
+  @1549625 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[n*240 + 192:24]]
+  @1559625 ns  call extractP1R3(9*(Qbase + a), 0, n*240 + 216)
+  @1606725 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[n*240 + 216:24]]
+gadget djOracle(n, a, abase, Qbase) spans 1071150 ns:
+  for 0 ≤ i < n every 535575 ns:
+    for 0 ≤ _g1 < 1 - (a/2^i%2 - 1 + (1 - a/2^i%2)) every 535575 ns:
+      @i*535575 + _g1*535575 ns  alloc_ancilla  [a[abase + i*21]]
+      @i*535575 + _g1*535575 + 250 ns  alloc_ancilla  [a[abase + i*21 + 1], a[abase + i*21 + 2], a[abase + i*21 + 3], a[abase + i*21 + 4], a[abase + i*21 + 5], a[abase + i*21 + 6], a[abase + i*21 + 7], a[abase + i*21 + 8]]
+      @i*535575 + _g1*535575 + 500 ns  route  [q[Qbase + i], q[Qbase + n], q[Qbase + 1], a[abase + i*21 + 1]]
+      @i*535575 + _g1*535575 + 1500 ns  call extractP3R3(9*(Qbase + i), 9*(Qbase + n), 9*(Qbase + 1), 0, i*240)
+      @i*535575 + _g1*535575 + 142800 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[i*240:72]]
+      @i*535575 + _g1*535575 + 152800 ns  pauli_frame_update  [q[Qbase + i], q[Qbase + n], q[Qbase + 1]]
+      @i*535575 + _g1*535575 + 152825 ns  call extractP1R3(9*(Qbase + 1), 0, i*240 + 72)
+      @i*535575 + _g1*535575 + 199925 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[i*240 + 72:24]]
+      @i*535575 + _g1*535575 + 209925 ns  alloc_ancilla  [a[abase + i*21 + 9]]
+      @i*535575 + _g1*535575 + 210175 ns  alloc_ancilla  [a[abase + i*21 + 10], a[abase + i*21 + 11], a[abase + i*21 + 12], a[abase + i*21 + 13], a[abase + i*21 + 14]]
+      @i*535575 + _g1*535575 + 210425 ns  route  [q[Qbase + i], q[Qbase + 1], a[abase + i*21 + 10]]
+      @i*535575 + _g1*535575 + 211425 ns  call extractP2R3(9*(Qbase + i), 9*(Qbase + 1), 0, i*240 + 96)
+      @i*535575 + _g1*535575 + 305625 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[i*240 + 96:48]]
+      @i*535575 + _g1*535575 + 315625 ns  pauli_frame_update  [q[Qbase + i], q[Qbase + 1]]
+      @i*535575 + _g1*535575 + 315650 ns  call extractP1R3(9*(Qbase + 1), 0, i*240 + 144)
+      @i*535575 + _g1*535575 + 362750 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[i*240 + 144:24]]
+      @i*535575 + _g1*535575 + 372750 ns  alloc_ancilla  [a[abase + i*21 + 15]]
+      @i*535575 + _g1*535575 + 373000 ns  alloc_ancilla  [a[abase + i*21 + 16], a[abase + i*21 + 17], a[abase + i*21 + 18], a[abase + i*21 + 19], a[abase + i*21 + 20]]
+      @i*535575 + _g1*535575 + 373250 ns  route  [q[Qbase + n], q[Qbase + 1], a[abase + i*21 + 16]]
+      @i*535575 + _g1*535575 + 374250 ns  call extractP2R3(9*(Qbase + n), 9*(Qbase + 1), 0, i*240 + 168)
+      @i*535575 + _g1*535575 + 468450 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[i*240 + 168:48]]
+      @i*535575 + _g1*535575 + 478450 ns  pauli_frame_update  [q[Qbase + n], q[Qbase + 1]]
+      @i*535575 + _g1*535575 + 478475 ns  call extractP1R3(9*(Qbase + 1), 0, i*240 + 216)
+      @i*535575 + _g1*535575 + 525575 ns  decode_syndrome  rounds=3  [a[abase]]  <- [s[i*240 + 216:24]]
+skip

@@ -23,7 +23,9 @@
 #   PATCH; d[..] a physical data qubit; a[..] a syndrome ancilla in its OWN 0-based register.
 #   0 instructions name NO site at all (52 = 0 + 52 + siteless) -- see Pins.lean 5d.
 #   Counts are PER TRIP inside a loop: costOf visits a body once, deliberately.
-resource { ops: 52, measures: 8, decodes: 0, magic: 0, gate1q: 4, gate2q: 24, transits: 0, ancillas: 0, allocs: 8, routes: 8, frame_updates: 0, syscalls: 0, decode_bits: 0, record_bits: 0, bands_declared: 0, logical_ops: 0, physical_ops: 52 }
+resource { ops: 52, measures: 8, decodes: 0, magic: 0, gate1q: 4, gate2q: 24, transits: 0, ancillas: 0, allocs: 8, routes: 8, frame_updates: 0, syscalls: 0, decode_bits: 0, record_bits: 0, bands_declared: 0, logical_ops: 0, physical_ops: 52, gadgets: 0, call_sites: 0, nodes: 104 }
+spec { bandwidth_bits_us: 0, runtime_us: 756, peak_qubits: 8, peak_width: 5, peak_decoders: 0, peak_factories: 0, peak_routes: 1, peak_gates: 1, overlap: 0 }
+machine { qubits: 4096, decoders: 8, factories: 1, bandwidth: 1024, routes: 4, max_parallel_gates: 4, gate1q_ns: 25, gate2q_ns: 50, measure_ns: 550, reset_ns: 250, route_latency_ns: 1000, decoder_latency_ns: 10000, magic_state_latency_ns: 135000 }
 
 for 0 ≤ r < R every 252 µs:
   @r*252 µs  alloc_ancilla  [a[0]]

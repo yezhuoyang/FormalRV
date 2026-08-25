@@ -176,6 +176,12 @@ def parseKind : List String → Option (SysOpKind × List String)
   | "transit" :: a :: rest            => (kvNat "channel" a).map (fun c => (.transit c, rest))
   | "request_magic" :: a :: rest      => (kvNat "factory" a).map (fun f => (.requestMagic f, rest))
   | "decode_syndrome" :: a :: rest    => (kvIdx "rounds" a).map (fun r => (.decodeSyndrome r, rest))
+  -- ★ `idle_extract  patches=E  rounds=E` — the SYSTEM layer's own instruction.  `.qec` has no such
+  --   statement by design: there, an `extract` is inserted deliberately for a lattice-surgery seam.
+  | "idle_extract" :: a :: b :: rest  => do
+      let p ← kvIdx "patches" a
+      let r ← kvIdx "rounds" b
+      some (.idleExtract p r, rest)
   | "request_ancilla" :: rest         => some (.requestAncilla, rest)
   | "alloc_ancilla" :: rest           => some (.allocAncilla, rest)
   | "route" :: rest                   => some (.route, rest)
@@ -263,6 +269,84 @@ def parseFor (line : String) : Option (String × IdxExpr × IdxExpr × Time) := 
     | _ => none
   | _ => none
 
+/-! ### §4a. ★★ THE GADGET HEADER AND THE CALL.
+
+These are the two productions that let a `.sysprog` keep the structure its `.qec` source has.  They
+are written against the SAME grammar `QParamQEC/File.lean` reads one layer up — `gadget name(…):`
+and a bare application — with exactly one deliberate difference, stated here rather than left to be
+noticed:
+
+⚠⚠ **THE CALL IS SPELLED `call name(args)`, NOT A BARE `name(args)`.**  The `.qec` reader takes the
+bare form and its own §12 records what that costs: *"DISPATCH ORDER IS THE HAZARD.  A gadget call
+matches anything ending in `)` … Every keyword production is therefore tested BEFORE the call, and
+the call is LAST."*  A grammar whose correctness depends on the ORDER its alternatives are tried in
+is a grammar one new opcode breaks silently — the new opcode would simply be read as a call to an
+undeclared gadget.  At this layer the keyword costs five characters and removes the hazard outright,
+so the two languages differ here on purpose.
+
+★ AND A GADGET HEADER CARRIES A SPAN, WHICH `.qec`'s DOES NOT.  At the QEC layer a gadget is a cost;
+here it is also a DURATION, and a caller placing two calls back to back cannot compute it — the
+callee's body is written once at call-relative offsets.  `QParamSpecSys.gadgetSpansOK` holds the
+declaration to the body rather than trusting it. -/
+
+/-- `gadget NAME(f₁, …, f_k) spans <time>:` — the block header.
+
+⚠ SPLIT ON THE FIRST `(` ONLY, exactly as `parseCall` does.  A formal cannot contain a parenthesis
+today, but a grammar whose correctness depends on that is one the next change breaks silently — and
+this is the second time on this rail that `splitOn "("` cutting at EVERY paren has cost a refusal. -/
+def parseGadgetHeader (l : String) : Option (String × List String × Time) := do
+  let t := tr l
+  if !(t.startsWith "gadget " && t.endsWith ":") then none else
+  -- `NAME(f₁, …) spans 348 µs`
+  let core := tr (dpe 1 (drp 7 t))
+  match core.splitOn " spans " with
+  | [sig, spanS] => do
+    let sp ← parseTime (tr spanS)
+    let s := tr sig
+    if !s.endsWith ")" then none else
+    match s.splitOn "(" with
+    | nm :: tl@(_ :: _) =>
+      let ps := String.intercalate "(" tl
+      let formals := (((dpe 1 ps).splitOn ",").map tr).filter (fun x => !x.isEmpty)
+      if (tr nm).isEmpty then none else
+      -- ⚠ A REPEATED FORMAL IS REFUSED.  `g(a, a)` would bind the second argument over the first
+      --   and read a plausible number from the wrong one — the mis-binding a COUNT cannot see.
+      if formals.eraseDups.length != formals.length then none else
+      some (tr nm, formals, sp)
+    | _ => none
+  | _ => none
+
+/-- `@<time>  call NAME(e₁, …, e_k)` — one call statement.
+
+⚠ THE FIELD SPLIT IS THE SAME ONE EVERY INSTRUCTION USES (a run of two-or-more spaces), and it is
+exact here for the same reason: `IdxExpr.pretty` writes single spaces around `+`/`-` and none around
+`*`/`^`, and the argument separator is `", "`.  So a call line is exactly two fields however
+complicated its arguments are. -/
+def parseCall (l : String) : Option (String × List IdxExpr × Time) := do
+  match fields (tr l) with
+  | [atField, callField] => do
+    if !atField.startsWith "@" then none else
+    if !callField.startsWith "call " then none else
+    let t ← parseTime (drp 1 atField)
+    let s := tr (drp 5 callField)
+    if !s.endsWith ")" then none else
+    -- ⚠⚠ **SPLIT ON THE FIRST `(` ONLY.**  `splitOn "("` cuts at EVERY one, so an argument that
+    --   needs parentheses — `9*(Qbase + 1)`, which `IdxExpr.fmt` emits whenever precedence demands
+    --   — yields three parts and the call is refused as an *unknown opcode*.  `QParamQEC/File.lean`
+    --   records the same defect verbatim ("`.qppm`'s `parseCall` found this by parsing its own
+    --   printer's output"), and it recurred here anyway.  Re-joining the tail is the fix.
+    match s.splitOn "(" with
+    | nm :: tl@(_ :: _) => do
+      let argsS := String.intercalate "(" tl
+      -- ⚠ `IdxExpr` CONTAINS NO COMMA, so splitting on `,` is exact — the same argument
+      --   `parseSites` and `parseBands` make for their separators.
+      let args0 := (((dpe 1 argsS).splitOn ",").map tr).filter (fun x => !x.isEmpty)
+      let args ← args0.mapM parseIdx
+      if (tr nm).isEmpty then none else
+      some (tr nm, args, t)
+    | _ => none
+  | _ => none
+
 /-- Right-nest a list of statements into a `seq` spine.
 
 ⚠ BUILT FROM THE END WITH A `foldl`, NOT BY RECURSING ON THE HEAD.  The obvious
@@ -283,7 +367,7 @@ per LINE, and `60_GE2021` is 9,728 lines.  It overflowed the elaborator's stack 
 listing grew by its 378 `request_magic` calls, taking the whole obligation down on the largest
 listing in the corpus.  With `acc` the sibling call is a tail call, and the only genuine recursion
 left is into a LOOP BODY — whose depth is the nesting depth, not the line count. -/
-private def parseBlockAcc : Nat → Nat → List (Nat × String) → List SysProg →
+private def parseBlockAcc (G : List SysGadget) : Nat → Nat → List (Nat × String) → List SysProg →
     Except String (List SysProg × List (Nat × String))
   | 0, _, ls, acc => .ok (acc.reverse, ls)
   | f + 1, ind, ls, acc =>
@@ -292,23 +376,48 @@ private def parseBlockAcc : Nat → Nat → List (Nat × String) → List SysPro
     | (i, l) :: rest =>
       if i < ind then .ok (acc.reverse, ls)
       else if i > ind then .error s!"unexpected indentation before `{tr l}`"
+      -- ⚠ A `gadget` LINE REACHING A STATEMENT POSITION IS DIAGNOSED, NOT MISREAD.  Without this
+      --   arm it falls through to `parseOp` and is refused as an *unknown opcode*, which points a
+      --   reader at the wrong thing entirely: the file is well-formed, it is ORDERED wrong.
+      else if (tr l).startsWith "gadget " then
+        .error s!"`{tr l}` — every `gadget` block must be declared BEFORE the program body, and a \
+                  call may name only a gadget declared earlier"
       else
         match parseFor l with
         | some (v, lo, hi, per) =>
-          match parseBlockAcc f (ind + 2) rest [] with
+          match parseBlockAcc G f (ind + 2) rest [] with
           | .error e => .error e
           | .ok (body, rest') =>
             if body.isEmpty then .error s!"loop body is empty: `{tr l}`" else
-            parseBlockAcc f ind rest' (.forRange v lo hi per (spine body) :: acc)
+            parseBlockAcc G f ind rest' (.forRange v lo hi per (spine body) :: acc)
         | none =>
           let stmt : Except String SysProg :=
-            if tr l == "skip" then .ok .skip else (parseOp l).map SysProg.op
+            if tr l == "skip" then .ok .skip else
+            -- ★ THE CALL IS TRIED BEFORE `parseOp`, AND IT IS SAFE TO DO SO because `call` is a
+            --   keyword: a line is a call iff its second field starts `call `, which no opcode does.
+            --   That is precisely the property the bare-application form at `.qec` lacks.
+            match parseCall l with
+            | some (nm, args, t) =>
+              -- ⚠⚠ **A CALL TO AN UNDECLARED GADGET IS REFUSED HERE, NOT COSTED AS ZERO.**  Every
+              --   cost column charges an unresolved call nothing, so a typo'd callee would produce
+              --   a listing that parses, prices at zero, and states a resource line that agrees
+              --   with its own mistake.  ★ The table holds only gadgets already read, so this also
+              --   makes expansion terminate STRUCTURALLY — a call can never name a gadget declared
+              --   later, which is `.qec`'s C8 rule, kept.
+              match G.find? (fun g => g.name == nm) with
+              | none =>
+                  .error s!"call to `{nm}`, which no `gadget` declared EARLIER in this listing defines"
+              | some g =>
+                if args.length != g.formals.length then
+                  .error s!"`{nm}` takes {g.formals.length} arguments but {args.length} were given"
+                else .ok (.call nm args t)
+            | none => (parseOp l).map SysProg.op
           match stmt with
           | .error e => .error e
-          | .ok s => parseBlockAcc f ind rest (s :: acc)
+          | .ok s => parseBlockAcc G f ind rest (s :: acc)
 
-private def parseBlock (f ind : Nat) (ls : List (Nat × String)) :
-    Except String (List SysProg × List (Nat × String)) := parseBlockAcc f ind ls []
+private def parseBlock (G : List SysGadget) (f ind : Nat) (ls : List (Nat × String)) :
+    Except String (List SysProg × List (Nat × String)) := parseBlockAcc G f ind ls []
 
 /-! ## §5. The file.
 
@@ -323,6 +432,14 @@ structure SysHeader where
   factories : Option Nat := none
   /-- `opcode ↦ cycles held`, straight from the `# holds` line. -/
   holds     : List (String × Nat) := []
+  /-- **THE CYCLE DURATION, IN NANOSECONDS** — from `# cycle = 1000 ns`.
+
+  ⚠⚠ IT WAS WRITTEN IN EVERY LISTING AND PARSED BY NOTHING.  `makespanTime` hard-coded `.us` and
+  every µs figure in this layer rested on an assumption the artifact stated and no reader checked —
+  which is precisely the failure `SysProg.lean` §1b spends a page on ("a bare number is not a time";
+  two definitions of the magic bank differing by 89× because one was cycles and one was µs).
+  A TUNABLE PARAMETER THE FILE DECLARES MUST BE THE ONE THE CHECK USES. -/
+  cycleNs   : Option Nat := none
   /-- ⚠⚠ **WHAT THE EMITTER SAID THE SOURCE NEEDED**, off the `# Logical measurements: X.  T/CCZ
   magic: Y.` line.  These are NOT counts of this listing — they are claims about the PPM program it
   was compiled from, and they are parsed precisely so the two can be COMPARED.  On the shipped
@@ -331,11 +448,35 @@ structure SysHeader where
   claimedMagic : Option Nat := none
   deriving Repr, DecidableEq
 
-/-- A parsed listing: its machine parameters and its program. -/
+/-- A parsed listing: its machine parameters, its symbolic parameters, its gadgets and its program.
+
+★★ **`params`/`witness` ARE IN THE FILE NOW, AND THAT RETIRES A SECOND RAIL.**  A parametric listing
+cannot be priced without a parameter point, and the only way to supply one used to be the
+`#sys_resource … with R = 3` clause — which binds exactly ONE variable.  The `.qec` sources this
+corpus compiles from carry up to five (`params  n, k, s, anc, rec`), so the command form could not
+express their parameter point at all.  The listing now states it the way every layer above states
+it, and the command clause survives only as an OVERRIDE.
+
+⚠ THE TWO ARE CHECKED AGAINST EACH OTHER: a `witness` binding a name no `params` line declares is
+refused, which is the control that stopped `rec=1` being read as a parameter of `10_DJ` when it is
+not one. -/
 structure SysFile where
   header : SysHeader
+  /-- The symbolic parameter names — `params  n, a`. -/
+  params : List String := []
+  /-- The parameter point — `witness n=4, a=5`.  ⚠ At most one, unlike `.qec`: a listing is a
+  SCHEDULE, and two parameter points are two schedules. -/
+  witness : List (String × Nat) := []
+  /-- The `gadget nm(formals) spans t:` blocks, IN DECLARATION ORDER.
+  ★ Order is load-bearing — see `parseBlockAcc`'s call arm. -/
+  gadgets : List SysGadget := []
   body   : SysProg
   deriving Repr
+
+/-- The parameter point as an environment.  ⚠ A name the witness does not bind goes to `0`, which is
+sound only for a listing with no free index — `QParamSpecSys.hasFreeIndex` is the control. -/
+def SysFile.env (f : SysFile) : String → Nat :=
+  fun s => (f.witness.find? (fun q => q.1 == s)).map Prod.snd |>.getD 0
 
 private def parseHeaderLine (h : SysHeader) (l : String) : SysHeader :=
   let ws := ((tr l).splitOn " ").filter (fun x => !x.isEmpty)
@@ -352,6 +493,23 @@ private def parseHeaderLine (h : SysHeader) (l : String) : SysHeader :=
         match w.splitOn "=" with
         | [k, v] => (v.toNat?).map (fun n => (k, n))
         | _ => none) }
+  -- ★ `# cycle = 1000 ns` — the machine's clock, and the ONLY place cycles become real time.
+  --   ⚠ Read in NANOSECONDS whatever unit is written, so a listing at `# cycle = 1 µs` and one at
+  --   `# cycle = 1000 ns` are the same machine to every check.
+  | "#" :: "cycle" :: rest =>
+    let toks := rest.filter (fun w => w != "=")
+    match toks with
+    | v :: unit :: _ =>
+      match v.toNat? with
+      | none => h
+      | some n =>
+        some ({ h with cycleNs :=
+          if unit == "ns" then some n
+          else if unit == "µs" then some (n * 1000)
+          else if unit == "ms" then some (n * 1000000)
+          else if unit == "s" then some (n * 1000000000)
+          else none }) |>.getD h
+    | _ => h
   -- ⚠ `# Logical measurements: 57.  T/CCZ magic: 0.` — prose to the printer, a CLAIM to this
   --   reader.  Values carry a trailing full stop, which is stripped before conversion.
   | "#" :: "Logical" :: rest =>
@@ -374,7 +532,88 @@ not dropped — a listing that declares a wrong number is refused by the spec re
 drifted would make a listing's own text fail to round-trip. -/
 def isBodyLine (l : String) : Bool :=
   let t := tr l
+  -- ⚠ `spec` AND `machine` JOIN `resource` ON THE SKIP LIST, and for the same reason: they are
+  --   DECLARATIONS, owned by `QParamSpecSys`, not statements.  ★ Skipped is not dropped — the spec
+  --   reader refuses a listing whose declared peak disagrees with its computed one, and whose
+  --   demand exceeds the machine it names.
   !t.isEmpty && !t.startsWith "#" && !t.startsWith "resource"
+    && !t.startsWith "spec" && !t.startsWith "machine"
+
+/-! ## §5b. ★★ THE TOP LEVEL — `params`, `witness`, the gadget blocks, then the program.
+
+⚠ THE ORDER IS FIXED AND IT IS THE ORDER `.qec` USES.  A file free to write its sections in any
+order is a file whose re-print cannot be compared against it character-for-character — and
+`#sys_roundtrip` is the load-bearing check on this rail.  One canonical order means one printed
+form, so the round-trip stays an equality on text rather than on a normalisation of it. -/
+
+/-- `params  n, a` — the declared symbolic parameters. -/
+def parseParamsLine (l : String) : List String :=
+  (((drp 6 (tr l)).splitOn ",").map tr).filter (fun x => !x.isEmpty)
+
+/-- `witness n=4, a=5` — the parameter point.  `none` on a malformed binding, so a typo is a
+refusal rather than a silently missing name that then evaluates to `0`. -/
+def parseWitnessLine (l : String) : Option (List (String × Nat)) :=
+  let fs := (((drp 7 (tr l)).splitOn ",").map tr).filter (fun x => !x.isEmpty)
+  if fs.isEmpty then none else
+  fs.mapM (fun kv =>
+    match kv.splitOn "=" with
+    | [k, v] => ((tr v).toNat?).map (fun n => (tr k, n))
+    | _ => none)
+
+/-- The reader's top-level state. -/
+private structure TopState where
+  params  : List String := []
+  witness : List (String × Nat) := []
+  gadgets : List SysGadget := []
+
+/-- Read the sections that precede the program body, returning the unconsumed remainder.
+
+⚠ FUEL IS THE REMAINING LINE COUNT and running out is an ERROR, not a return — the discipline
+`QParamQEC/File.lean` fixed after noting that a reader answering `ok` on exhaustion is a reader that
+truncates silently the day the bound is wrong. -/
+private def readSections : Nat → List (Nat × String) → TopState →
+    Except String (TopState × List (Nat × String))
+  | 0, _, _ => .error "top-level reader ran out of fuel — this is a reader defect, not a file defect"
+  | _ + 1, [], st => .ok (st, [])
+  | f + 1, ls@((i, l) :: rest), st =>
+    let t := tr l
+    if i != 0 then .error s!"`{t}` is indented but opens no section" else
+    if t.startsWith "params" then
+      if !st.params.isEmpty then .error "a listing declares `params` twice" else
+      let ps := parseParamsLine l
+      if ps.isEmpty then .error "`params` declares no names — an empty parameter list is not a claim"
+      else readSections f rest { st with params := ps }
+    else if t.startsWith "witness" then
+      if !st.witness.isEmpty then
+        -- ⚠ ONE POINT ONLY, and the reason is that a listing is a SCHEDULE: two parameter points
+        --   are two different schedules, with two different makespans and two different resource
+        --   lines.  `.qec` may carry several because it states a COST, which is a function.
+        .error "a listing declares `witness` twice — a schedule has ONE parameter point"
+      else
+        match parseWitnessLine l with
+        | none => .error s!"expected `witness n=4, a=5`: `{t}`"
+        | some w =>
+          -- ⚠⚠ THE CONTROL THAT MAKES `params` MEAN SOMETHING.  A witness binding a name no
+          --   `params` line declares is refused; without it a stray binding is simply ignored and
+          --   the variable it was meant to set silently evaluates to `0`.
+          match w.find? (fun b => !st.params.contains b.1) with
+          | some b => .error s!"`witness` binds `{b.1}`, which no `params` line declares"
+          | none => readSections f rest { st with witness := w }
+    else if t.startsWith "gadget " then
+      match parseGadgetHeader l with
+      | none => .error s!"expected `gadget name(formals) spans <time>:`: `{t}`"
+      | some (nm, formals, span) =>
+        if st.gadgets.any (fun g => g.name == nm) then
+          .error s!"gadget `{nm}` is declared twice" else
+        -- ★ THE BODY IS READ AGAINST THE GADGETS ALREADY DECLARED — never against itself, so a
+        --   gadget cannot call itself and expansion terminates structurally.
+        match parseBlockAcc st.gadgets f 2 rest [] with
+        | .error e => .error e
+        | .ok (body, rest') =>
+          if body.isEmpty then .error s!"gadget `{nm}` has an empty body" else
+          readSections f rest'
+            { st with gadgets := st.gadgets ++ [⟨nm, formals, span, spine body⟩] }
+    else .ok (st, ls)
 
 /-- **THE READER.**  Comments, blanks and the `resource` block are dropped; the two header comments
 are harvested first, so a listing keeps its machine parameters even though they are written as
@@ -384,10 +623,13 @@ def parseFile (src : String) : Except String SysFile :=
   let header := raw.foldl parseHeaderLine {}
   let ls : List (Nat × String) := raw.filterMap (fun l =>
     if !isBodyLine l then none else some (indentOf l, noComment l))
-  match parseBlock (ls.length + 1) 0 ls with
+  match readSections (ls.length + 1) ls {} with
   | .error e => .error e
-  | .ok (stmts, []) => .ok ⟨header, spine stmts⟩
-  | .ok (_, (_, l) :: _) => .error s!"trailing text at `{tr l}`"
+  | .ok (st, rest) =>
+    match parseBlock st.gadgets (rest.length + 1) 0 rest with
+    | .error e => .error e
+    | .ok (stmts, []) => .ok ⟨header, st.params, st.witness, st.gadgets, spine stmts⟩
+    | .ok (_, (_, l) :: _) => .error s!"trailing text at `{tr l}`"
 
 /-- The program only. -/
 def parseProg (src : String) : Except String SysProg := (parseFile src).map SysFile.body
@@ -412,6 +654,13 @@ where
     | .op o :: rest => go rest (o :: acc)
     | .seq a b :: rest => go (a :: b :: rest) acc
     | .forRange _ _ _ _ b :: rest => go (b :: rest) acc
+    -- ⚠⚠ A CALL YIELDS NO INSTRUCTIONS, AND THIS IS THE SHARPEST PLACE THAT MATTERS.  `opsOf` is
+    --   what `costOf`, `volumeOf`, `logicalOps`, `physicalOps` and `#sys_roundtrip`'s tree
+    --   comparison are all built on, so an unresolved call is invisible to every one of them at
+    --   once.  It is NOT a defect here — the body is deliberately not in the node — but it is why
+    --   `QParamSpecSys.resolve` must run first and why `SysProg.hasCall` is quoted beside every
+    --   figure.  `callsOf` below is the companion that makes the omission countable.
+    | .call _ _ _ :: rest => go rest acc
   termination_by (stack.map SysProg.nodes).sum
   decreasing_by all_goals (simp [SysProg.nodes]; try omega)
 
@@ -426,8 +675,32 @@ where
     | .op _ :: rest => go rest n
     | .seq a b :: rest => go (a :: b :: rest) n
     | .forRange _ _ _ _ b :: rest => go (b :: rest) (n + 1)
+    | .call _ _ _ :: rest => go rest n
   termination_by (stack.map SysProg.nodes).sum
   decreasing_by all_goals (simp [SysProg.nodes]; try omega)
+
+/-- **CALL SITES, IN ORDER** — the companion that makes `opsOf`'s blindness countable.
+
+★ THE PRECEDENT IS `QParamPPM`'s `callRefusals`, and the finding behind it: *"`refusals` CANNOT SEE
+A DROPPED GADGET CALL"*.  A listing whose work all sits inside gadgets has `opsOf = []` and a
+resource line of all zeros, and every invariant over it is true by having nothing to check.  This is
+what tells that apart from a listing that genuinely does nothing. -/
+def callsOf (p : SysProg) : List (String × List IdxExpr × Time) := go [p] []
+where
+  go (stack : List SysProg) (acc : List (String × List IdxExpr × Time)) :
+      List (String × List IdxExpr × Time) :=
+    match stack with
+    | [] => acc.reverse
+    | .skip :: rest => go rest acc
+    | .op _ :: rest => go rest acc
+    | .seq a b :: rest => go (a :: b :: rest) acc
+    | .forRange _ _ _ _ b :: rest => go (b :: rest) acc
+    | .call nm args t :: rest => go rest ((nm, args, t) :: acc)
+  termination_by (stack.map SysProg.nodes).sum
+  decreasing_by all_goals (simp [SysProg.nodes]; try omega)
+
+/-- Call sites, counted.  ⚠ Quote it beside any figure taken from `opsOf`. -/
+def countCallsOf (p : SysProg) : Nat := (callsOf p).length
 
 /-! ## §5b. THE STACK-SAFE PRINTER — NOW SHARED, NOT A SECOND COPY.
 
@@ -443,6 +716,31 @@ equal on every program small enough for `prettyAt` to run. -/
 /-- The listing, stack-safely.  ★ Pinned equal to `SysProg.pretty` in `RoundTrip.lean`. -/
 def prettySafe (p : SysProg) : String := p.prettySafe
 
+/-- **THE WHOLE ARTIFACT, RE-PRINTED** — `params`, `witness`, every gadget block, then the program.
+
+⚠⚠ **THIS EXISTS BECAUSE THE ROUND-TRIP USED TO COVER ONLY THE PROGRAM.**  `#sys_roundtrip` compared
+`prettySafe f.body` against the file's body lines, so a reader that dropped a gadget block entirely
+would still have passed: the gadget lines were simply not in either side of the comparison.  That is
+the same shape as the PPM finding where *"every line after a gadget call vanished, all fourteen
+artifacts silently lost lines, and the emitter's gate could not see it"*.  The fidelity check has to
+see every line the file has, so it prints every line the file has.
+
+★ The section order here IS the order `readSections` accepts, and that is not a coincidence — one
+canonical order is what keeps the round-trip an equality on text. -/
+def prettyFile (f : SysFile) : String :=
+  let paramLine :=
+    if f.params.isEmpty then [] else ["params  " ++ String.intercalate ", " f.params]
+  let witnessLine :=
+    if f.witness.isEmpty then [] else
+    ["witness " ++ String.intercalate ", " (f.witness.map (fun b => b.1 ++ "=" ++ toString b.2))]
+  let gadgetBlocks := f.gadgets.map (fun g =>
+    "gadget " ++ g.name ++ "(" ++ String.intercalate ", " g.formals ++ ")"
+      ++ " spans " ++ g.span.pretty ++ ":\n"
+      -- ⚠ `prettySafe` ON THE BODY, THEN RE-INDENTED — not `prettyAt 2`, which is the per-`seq`-node
+      --   recursion that overflows the stack on a large block.  The indent is applied line by line.
+      ++ String.intercalate "\n" (g.body.prettyLines.map (fun l => "  " ++ l)))
+  String.intercalate "\n" (paramLine ++ witnessLine ++ gadgetBlocks ++ [f.body.prettySafe])
+
 /-! ## §6. ⚠ THE ASSOCIATIVITY NORMAL FORM — what the text CANNOT carry.
 
 `pretty` renders `seq` as a line break, so the tree shape of a `seq` spine is not in the listing.
@@ -451,11 +749,19 @@ in `RoundTrip.lean`) is the statement that this loses nothing OBSERVABLE: the tw
 
 mutual
 
-/-- Flatten a `seq` spine, normalising loop bodies too. -/
+/-- Flatten a `seq` spine, normalising loop bodies too.
+
+⚠ THE ARMS ARE WRITTEN OUT, NOT LEFT TO A CATCH-ALL.  This function had `| p => [p]`, which is the
+right ANSWER for a call — a call is a leaf statement, one line, nothing to re-associate — but for the
+wrong REASON: a catch-all absorbs whatever constructor is added next in silence, and at this layer
+that silence is exactly how a listing comes to normalise to something it is not.  Spelled out, the
+next constructor is a compile error. -/
 def flatten : SysProg → List SysProg
   | .seq a b => flatten a ++ flatten b
   | .forRange v lo hi p b => [.forRange v lo hi p (seqNorm b)]
-  | p => [p]
+  | .skip => [.skip]
+  | .op o => [.op o]
+  | .call nm args t => [.call nm args t]
 
 /-- The right-nested representative of a program's `seq` spine. -/
 def seqNorm (p : SysProg) : SysProg := spine (flatten p)
