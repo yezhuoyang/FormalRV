@@ -203,9 +203,39 @@ def main : IO Unit := do
               ⟨"Surface", 9, 1, "3", some (Codes.Surface.rotatedSurface 3)⟩
                 :: mts.map (fun t => ⟨t.1, t.2, 1, "3", none⟩)
             let qregs : List File.RegDecl := [⟨"Surface", FormalRV.QEC.Parametric.IdxExpr.lit (width + 1), "Q"⟩]
+            -- ★★★ THE `resource` LINE — WITHOUT IT THE COST OBLIGATION PASSES VACUOUSLY.
+            --   `claims := []` meant `File.checkClaims` had nothing to compare, so every emitted
+            --   artifact satisfied its resource obligation by claiming NOTHING.  That is the exact
+            --   shape `01`–`09` demonstrate and `resourceKeysPresent` exists to make visible.
+            --
+            --   ⚠ WHAT THIS DOES AND DOES NOT PROVE.  The claim is counted off the LOWERED term;
+            --   the reader re-counts off the RE-PARSED TEXT.  So agreement proves that RENDERING
+            --   AND READING PRESERVE THE PROGRAM — a round trip that broke four separate ways
+            --   today (block structure, register double-passing, gadget arity, syndrome bases).
+            --   It does NOT independently re-derive the cost from the `.qppm`; the columns are the
+            --   same ones on both sides, and saying so is the difference between a check and a
+            --   number that agrees with itself.
+            let env0 : String → Nat := env
+            -- ⚠⚠ NO SILENT FALLBACK.  This was `| .error _ => p`, and resolution WAS failing —
+            --   so the claim was counted off a program whose calls cost ZERO (27 merges where the
+            --   reader counted 33).  A fallback that substitutes a cheaper object is worse than a
+            --   crash: it produces a plausible number.
+            -- ★ The gadget formals must include the REGISTER bases, because that is what the
+            --   reader synthesises from `Type[N] R` and what `addRegArg` appended to every call.
+            let gsR := gs.map (fun g =>
+              { g with formals := g.formals ++ g.regs.map (fun r => File.regBaseName r.name) })
+            match File.resolveProg gsR p with
+            | .error e => IO.println s!"{nm}: INTERNAL — cannot resolve its own output: {e}"
+            | .ok rp =>
+            let claims : List (String × FormalRV.QEC.Parametric.IdxExpr) :=
+              [ ("merges",   .lit (Resource.progMerges env0 rp))
+              , ("extracts", .lit (Decode.progExtracts env0 rp))
+              , ("decodes",  .lit (Decode.progDecodes env0 rp))
+              , ("allocs",   .lit (Resource.progAllocs env0 rp))
+              , ("magic",    .lit (Resource.progMagic env0 rp)) ]
             let out := renderFile
               { base with prog := p, gadgets := gs, anc := ancE, cbits := cE,
-                          types := tys, regs := qregs }
+                          types := tys, regs := qregs, claims := claims }
             IO.FS.writeFile s!"FormalRV/QEC/Exercises/{nm}.qec" out
             let gn := gs.foldl (fun a g => a + QECProg.nodes g.body) 0
             IO.println s!"{nm}: PROGRAM  nodes={QECProg.nodes p}, {gs.length} gadgets(nodes={gn})  {verdictOf out}"

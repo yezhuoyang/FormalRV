@@ -116,10 +116,27 @@ def fill (D : QecDecl) (A : Appetite) : St → QECProg → QECProg × St
   | st, .forRange v lo hi b =>
       -- ★ Trip `v` starts `(v - lo)` bodies in — the same shape `AncBand.rebase` uses, and `#`
       --   binders run once so they do not advance.
+      -- ★★ THE PER-TRIP USAGE IS MEASURED BY FILLING THE BODY, not by `cUsed`.
+      --   ⚠⚠ `cUsed` takes an `openChecks` argument that EVERY caller passed as `0`, because the
+      --   check count of an `extract` depends on the seam OPEN at that point — which is state, and
+      --   a pure function over the subtree cannot see it.  So `cUsed` returned 0 for every extract,
+      --   loops advanced by 0, and `10_DJ` declared `c: 216` while its own bands reached 456.
+      --   ★ Filling the body at base 0 gives the exact per-trip width from the walk that DOES
+      --     track the seam — one definition, not a second formula that could disagree.
+      let u := (fill D A { st with cbase := .lit 0 } b).2.cbase
       let base := if v.startsWith "#" then st.cbase
-                  else addN st.cbase (mulN (subN (.var v) lo) (cUsed D A 0 b))
+                  else addN st.cbase (mulN (subN (.var v) lo) u)
       let (b', st') := fill D A { st with cbase := base } b
-      (.forRange v lo hi b', { st' with cbase := st.cbase })
+      -- ⚠⚠ **ADVANCE PAST THE LOOP, DO NOT RESTORE.**  This arm used to hand back `st.cbase` —
+      --   the base from BEFORE the loop — so every statement after a loop re-used the bits the
+      --   loop had just written, and the running total finished far short of the body: `10_DJ`
+      --   declared `c: 216` while its own emitted bands reached **432**.
+      --   ★ `AncBand.rebase` never had this bug because it is not stateful: it recomputes each
+      --     base from `ancUsed`, so a `seq` after a loop is automatically past it.  Threading a
+      --     counter is what made the restore look like the right move.
+      (.forRange v lo hi b',
+       { st' with cbase := if v.startsWith "#" then st'.cbase
+                           else addN st.cbase (mulN (subN hi lo) u) })
   -- ★★ A CALL IS PASSED THE CALLER'S CURRENT POSITION, AND ADVANCES BY WHAT THE CALLEE WRITES.
   --   Passing a constant `0` (which is what a blanket append did) made every callee start its
   --   syndrome bands at bit 0, colliding with its caller's — the reader then measured the UNION at
@@ -127,7 +144,10 @@ def fill (D : QecDecl) (A : Appetite) : St → QECProg → QECProg × St
   --   was actually an overlap.  Same shape as `AncBand.rebase`'s call arm.
   | st, .call nm args =>
       (.call nm (args ++ [st.cbase]),
-       { st with cbase := addN st.cbase (cUsed D A 0 (.call nm args)) })
+       { st with cbase := addN st.cbase
+                   (match A.find? (fun g => g.1 == nm) with
+                    | none => .lit 0
+                    | some (_, formals, use) => subst (formals.zip args) use) })
   | st, .stmt s =>
       match s with
       | .alloc r => (.stmt (.alloc r), { st with anc := bandOfRegion r })
@@ -220,7 +240,7 @@ def fillGadgets (D : QecDecl) (gs : List File.Gadget) : Appetite × List File.Ga
   gs.foldl
     (fun (acc : Appetite × List File.Gadget) g =>
       let A := acc.1
-      let use := cUsed D A 0 g.body
+      let use := (fill D A { cbase := .lit 0 } g.body).2.cbase
       let body' := (fill D A { cbase := .var cbaseName } g.body).1
       (A ++ [(g.name, g.formals ++ [cbaseName], use)],
        acc.2 ++ [{ g with formals := g.formals ++ [cbaseName], body := body' }]))
