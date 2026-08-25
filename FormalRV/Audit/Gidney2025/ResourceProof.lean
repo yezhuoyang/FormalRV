@@ -6221,7 +6221,259 @@ theorem gLoop3Step_unelaborated_call_refuses_to_price (env : VarEnv) (tb : Nat �
          .lit 0, .lit 18, .lit 0] MapExpr.idM) = none :=
   rfl
 
+/-! ## §23 ★★★★★★ `gLoop3` — THE SEVENTEENTH COLUMN, AND THE FIRST **NESTED** LOOP
 
+★ PRE-FLIGHT FIRST: `--pin ell=16,W3b=8,w3=2` (the block's `pAt(i) ≤ 2^ell` forces `ell ≥ 16`,
+`ell ≤ W3b·w3` then forces `W3b ≥ 8`).  **AGREES on all five keys at `W3a = 2, 3, 4`** —
+toffoli `11 / 355 / 699`, clifford `114 / 4951 / 9788`, meas `28 / 533 / 1038`.  ⚠ `W3a = 2` is the
+DEGENERATE point (both loops run zero trips); `W3a = 3` and `4` are the live ones, and they are what
+makes this measurement worth anything.
+
+★ THE SHAPE IS `head ⨾ head ⨾ head ⨾ (for j) ⨾ tail`, which is why neither §15a's
+`cost_call_forRange_sum_bdd` nor §17a's `cost_call_head_forRange_sum_bdd` fits: there is a TAIL as
+well as a head.  **That is not a missing rule** — `Grover.cost_seq` composes the two `for`s with the
+four straight-line statements directly, and §15a's bounded rule is applied twice, once per loop
+level.  ⚠ The bounded form is REQUIRED at BOTH levels: `gLoop3Step`'s own `requires` is `2 ≤ j`, so
+a `∀ k` cell hypothesis is unsatisfiable at `j < 2` for exactly the reason §15b measures.
+
+⚠⚠ THE OUTER LOOP RUNS `j = 2 … W3a−1`, so trip `u` is `j = 2 + u` on the CIRCUIT side while
+`cliffL3`'s Σ index is `j` with the cube written `(j+2)·WB + k`.  `2 + u` and `u + 2` are the same
+number and DIFFERENT TERMS; `l3InnerT` below fixes ONE spelling so the table argument is one atom on
+both channels.  A `Σ` whose body's table offset differs by an association is a `cxTableN` atom
+mismatch, not an arithmetic one, and `omega` cannot see through it.
+-/
+
+qparmspec_def gL3Req from "FormalRV/Audit/Gidney2025/70_Gidney2025.prog" for "gLoop3"
+
+/-! ### §23a `accYSwapG` — THREE CASCADES, `3·bits` CLIFFORDS -/
+
+theorem accYSwapG_defines :
+    ∃ d : GadgetDef, GadgetEnv.find gGadgets "accYSwapG" = some d
+      ∧ d.params = ["bits", "aBase", "aStride", "yBase", "yStride"]
+      ∧ d.body =
+          Circ.seq
+            (Circ.call "cxCascade"
+              [.var "bits", .var "aStride", .var "aBase", .var "yStride", .var "yBase"]
+              MapExpr.idM)
+            (Circ.seq
+              (Circ.call "cxCascade"
+                [.var "bits", .var "yStride", .var "yBase", .var "aStride", .var "aBase"]
+                MapExpr.idM)
+              (Circ.call "cxCascade"
+                [.var "bits", .var "aStride", .var "aBase", .var "yStride", .var "yBase"]
+                MapExpr.idM)) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+theorem accYSwapG_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    (bE abE asE ybE ysE : GExpr) (m : MapExpr) (hm : m.isId = true) (bv : Nat)
+    (hbE : bE.eval eenv aenv = bv) :
+    (elabAt gGadgets aenv (f + 6) eenv
+        (Circ.call "accYSwapG" [bE, abE, asE, ybE, ysE] m)).costN? 0 lenv aenv
+      = some { cliff := 3 * bv } := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := accYSwapG_defines
+  rw [show f + 6 = f + 5 + 1 from by omega,
+      FormalRV.QParam.elab_call_idM gGadgets aenv (f + 5) eenv hfind [bE, abE, asE, ybE, ysE] hm,
+      hparams, hbody, show f + 5 = f + 3 + 1 + 1 from by omega]
+  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq
+    (cxCascade_elab_cost eenv lenv (f + 1) _ _ _ _ _ MapExpr.idM rfl bv ?_)
+    (FormalRV.QParamSpec.Grover.cost_seq
+      (cxCascade_elab_cost eenv lenv f _ _ _ _ _ MapExpr.idM rfl bv ?_)
+      (cxCascade_elab_cost eenv lenv f _ _ _ _ _ MapExpr.idM rfl bv ?_))) ?_
+  · show (GExpr.lit (bE.eval eenv aenv)).eval _ aenv = bv
+    simpa using hbE
+  · show (GExpr.lit (bE.eval eenv aenv)).eval _ aenv = bv
+    simpa using hbE
+  · show (GExpr.lit (bE.eval eenv aenv)).eval _ aenv = bv
+    simpa using hbE
+  · simp only [Option.some_inj, FormalRV.QParamSpec.Grover.cost_add_eq, cxCascadeCost,
+      Cost.mk.injEq]
+    and_intros <;> first | omega | trivial
+
+/-! ### §23b THE PARSE PIN
+
+⚠ THE FOUR LONG SLOT EXPRESSIONS ARE `∃`-ABSTRACTED, AND THAT IS A CORRECTNESS DEVICE, NOT
+LAZINESS.  `Circ.costN?` prices by CONSTRUCTOR and never by slot, so the record-band arguments of
+`gLoop3Step`, `mxDescending` and `mzDescending` cannot move any number below.  Writing them out
+would put ~80 lines of hand-transcribed `GExpr` between the reader and the four arguments that DO
+matter — `2·w3`, `ell+1`, `modulus` and the table offset — and every one of those 80 lines is a
+place a `rfl` pin can be wrong in a way that still builds.  The `∃` says exactly what is claimed:
+the body has this shape for SOME slot expressions, and the price does not depend on which. -/
+
+theorem gLoop3_defines :
+    ∃ d : GadgetDef, GadgetEnv.find gGadgets "gLoop3" = some d
+      ∧ d.params = ["w3", "W3a", "W3b", "ell", "modulus", "dlogBase", "resBase", "addrBase",
+                    "ppBase", "helpBase", "tOff", "recBase", "cb"]
+      ∧ ∃ rsE csE mxE mzE : GExpr, d.body =
+          Circ.seq
+            (Circ.call "cxCascade"
+              [GExpr.mul (.lit 2) (.var "w3"), .lit 3, GExpr.add (.var "dlogBase") (.lit 1),
+               .lit 1, .var "addrBase"] MapExpr.idM)
+            (Circ.seq
+              (Circ.call "lookupPP"
+                [GExpr.mul (.lit 2) (.var "w3"), GExpr.add (.var "ell") (.lit 1),
+                 .var "addrBase", .var "ppBase", GExpr.add (.var "resBase") (.lit 1), .lit 3,
+                 .var "tOff", .var "cb"] MapExpr.idM)
+              (Circ.seq
+                (Circ.call "cxCascade"
+                  [GExpr.mul (.lit 2) (.var "w3"), .lit 3, GExpr.add (.var "dlogBase") (.lit 1),
+                   .lit 1, .var "addrBase"] MapExpr.idM)
+                (Circ.seq
+                  (Circ.forRange "j" (.lit 2) (.var "W3a")
+                    (Circ.seq
+                      (Circ.forRange "k" (.lit 0) (.var "W3b")
+                        (Circ.call "gLoop3Step"
+                          [.var "w3", .var "ell", .var "modulus", .var "dlogBase", .var "resBase",
+                           .var "addrBase", .var "ppBase", .var "helpBase", .var "j", .var "k",
+                           GExpr.add
+                             (GExpr.add (.var "tOff")
+                               (GExpr.pow (.lit 2) (GExpr.mul (.lit 2) (.var "w3"))))
+                             (GExpr.mul
+                               (GExpr.add (GExpr.mul (.var "j") (.var "W3b")) (.var "k"))
+                               (GExpr.pow (.lit 2) (GExpr.mul (.lit 2) (.var "w3")))),
+                           rsE, csE] MapExpr.idM))
+                      (Circ.seq
+                        (Circ.call "accYSwapG"
+                          [GExpr.add (.var "ell") (.lit 1), GExpr.add (.var "resBase") (.lit 1),
+                           .lit 3, GExpr.add (.var "helpBase") (.lit 1), .lit 3] MapExpr.idM)
+                        (Circ.call "mxDescending"
+                          [GExpr.add (.var "ell") (.lit 1), GExpr.add (.var "helpBase") (.lit 1),
+                           .lit 3, mxE] MapExpr.idM))))
+                  (Circ.call "mzDescending"
+                    [GExpr.add (.var "ell") (.lit 1), GExpr.add (.var "helpBase") (.lit 1),
+                     .lit 3, mzE] MapExpr.idM)))) :=
+  ⟨_, rfl, rfl, _, _, _, _, rfl⟩
+
+/-! ### §23c THE THREE-LEVEL LEDGER -/
+
+/-- ★ the TABLE OFFSET of inner step `(u, v)`, spelled ONCE.  Outer trip `u` is `j = u + 2`. -/
+def l3InnerT (w3 W3b tv u v : Nat) : Nat :=
+  tv + 2 ^ (2 * w3) + ((u + 2) * W3b + v) * 2 ^ (2 * w3)
+
+def l3Inner (w3 e W3b tv md : Nat) (tb : Nat → Nat) (u v : Nat) : Cost :=
+  l3StepCost w3 e (l3InnerT w3 W3b tv u v) md tb
+
+/-- ★ outer trip `u`: `W3b` inner steps, one `accYSwapG(ell+1)` = `3·(ell+1)` Cliffords, and one
+    `mxDescending(ell+1)` = `2·(ell+1)` Cliffords and `ell+1` measurements. -/
+def l3Trip (w3 e W3b tv md : Nat) (tb : Nat → Nat) (u : Nat) : Cost :=
+  { t     := ∑ v ∈ Finset.range W3b, (l3Inner w3 e W3b tv md tb u v).t
+  , toff  := ∑ v ∈ Finset.range W3b, (l3Inner w3 e W3b tv md tb u v).toff
+  , cliff := (∑ v ∈ Finset.range W3b, (l3Inner w3 e W3b tv md tb u v).cliff)
+             + 3 * (e + 2) + 2 * (e + 2)
+  , rot   := ∑ v ∈ Finset.range W3b, (l3Inner w3 e W3b tv md tb u v).rot
+  , meas  := (∑ v ∈ Finset.range W3b, (l3Inner w3 e W3b tv md tb u v).meas) + (e + 2) }
+
+def l3Total (w3 W3a W3b e tv md : Nat) (tb : Nat → Nat) : Cost :=
+  { t     := (lookupPPCost (2 * w3) (e + 2) tv tb).t
+             + ∑ u ∈ Finset.range (W3a - 2), (l3Trip w3 e W3b tv md tb u).t
+  , toff  := (lookupPPCost (2 * w3) (e + 2) tv tb).toff
+             + ∑ u ∈ Finset.range (W3a - 2), (l3Trip w3 e W3b tv md tb u).toff
+  , cliff := 2 * w3 + (lookupPPCost (2 * w3) (e + 2) tv tb).cliff + 2 * w3
+             + (∑ u ∈ Finset.range (W3a - 2), (l3Trip w3 e W3b tv md tb u).cliff) + (e + 2)
+  , rot   := ∑ u ∈ Finset.range (W3a - 2), (l3Trip w3 e W3b tv md tb u).rot
+  , meas  := (lookupPPCost (2 * w3) (e + 2) tv tb).meas
+             + (∑ u ∈ Finset.range (W3a - 2), (l3Trip w3 e W3b tv md tb u).meas) + (e + 2) }
+
+/-! ### §23d THE CIRCUIT HALF
+
+⚠ FIVE DISTINCT FUELS, COMPUTED FROM THE PARSE.  The body is `A ⨾ (B ⨾ (C ⨾ (LOOP ⨾ D)))`, so
+`A` sits at `F₀−1`, `B` at `F₀−2`, `C` at `F₀−3`, and `LOOP` and `D` share `F₀−4`.  The outer
+`for` spends one more, its cell one, the inner `for` one, and `gLoop3Step` demands `32`
+(§22) ⇒ `F₀ − 4 ≥ 35`, i.e. `F₀ = f + 39` and the call `f + 40`. -/
+
+/-- ★ RAIL MATERIAL — `elab_forRange` + §15a, for a `for` that is NOT the whole body of a call.
+    ⚠ IT EXISTS BECAUSE `rw` IS SYNTACTIC AND `Circ.substE` IS NOT.  `elab_call_idM` leaves the body
+    as `Circ.substE σ (Circ.forRange …)`, which `rw [elab_forRange]` cannot see through even though
+    the two are DEFEQ; `refine` against this lemma can, because it unifies up to reduction.  No new
+    induction — `cost_unrollAsc_sum_bdd` does all the work. -/
+theorem cost_forRange_sum_bdd {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    (v : String) (lo hi : GExpr) (cell : Circ) (x : Nat → Cost) (nv : Nat)
+    (hn : hi.eval eenv aenv - lo.eval eenv aenv = nv)
+    (hcell : ∀ k, k < nv →
+      (elabAt gGadgets aenv f ((v, lo.eval eenv aenv + k) :: eenv) cell).costN? 0 lenv aenv
+        = some (x k)) :
+    (elabAt gGadgets aenv (f + 1) eenv (Circ.forRange v lo hi cell)).costN? 0 lenv aenv
+      = some { t     := ∑ k ∈ Finset.range nv, (x k).t
+             , toff  := ∑ k ∈ Finset.range nv, (x k).toff
+             , cliff := ∑ k ∈ Finset.range nv, (x k).cliff
+             , rot   := ∑ k ∈ Finset.range nv, (x k).rot
+             , meas  := ∑ k ∈ Finset.range nv, (x k).meas } := by
+  rw [FormalRV.QParam.elab_forRange gGadgets aenv f eenv v lo hi cell, hn]
+  exact cost_unrollAsc_sum_bdd lenv aenv 0 x nv hcell
+
+/-! ⚠⚠ **THE ARGUMENTS ARE LITERALS HERE, AND THAT IS A DELIBERATE NARROWING.**  §21's `gLoop1`
+column is stated at arbitrary argument `GExpr`s because `gLoop1` is CALLED under a binder (from
+`tailAfterPrimes` and from `gOnePrime`).  `gLoop3`'s own column is not: what a caller needs from it
+is the ledger, and what this file needs from it is a welded column at a point its `requires`
+admits.  Stating it at `.lit` arguments removes ~40 `x.eval eenv aenv = v` side conditions whose
+only content is `rfl`.  ★ The lemma that DOES get spent under a binder — `gLoop3Step_elab_cost`,
+§22 — is fully general, and that is the one the two loop levels below apply. -/
+set_option maxHeartbeats 1000000 in
+theorem gLoop3_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    (mm : MapExpr) (hm : mm.isId = true)
+    (w3v W3av W3bv e mdv dbv rbv abv pbv hbv tv rcv cbv : Nat) (tb : Nat → Nat)
+    (haenv : aenv.find? (fun p => p.1 == "Tanf") = some ("Tanf", tb)) (hw : 1 ≤ w3v) :
+    (elabAt gGadgets aenv (f + 40) eenv
+        (Circ.call "gLoop3"
+          [.lit w3v, .lit W3av, .lit W3bv, .lit (e + 1), .lit mdv, .lit dbv, .lit rbv, .lit abv,
+           .lit pbv, .lit hbv, .lit tv, .lit rcv, .lit cbv] mm)).costN? 0 lenv aenv
+      = some (l3Total w3v W3av W3bv e tv mdv tb) := by
+  obtain ⟨d, hfind, hparams, rsE, csE, mxE, mzE, hbody⟩ := gLoop3_defines
+  rw [show f + 40 = f + 39 + 1 from by omega,
+      FormalRV.QParam.elab_call_idM gGadgets aenv (f + 39) eenv hfind
+        [GExpr.lit w3v, .lit W3av, .lit W3bv, .lit (e + 1), .lit mdv, .lit dbv, .lit rbv,
+         .lit abv, .lit pbv, .lit hbv, .lit tv, .lit rcv, .lit cbv] hm,
+      hparams, hbody]
+  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq
+    (cxCascade_elab_cost eenv lenv (f + 35) _ _ _ _ _ MapExpr.idM rfl (2 * w3v) rfl)
+    (FormalRV.QParamSpec.Grover.cost_seq
+      (gLookupPP_elab_cost eenv lenv (f + 21) _ _ _ _ _ _ _ _ MapExpr.idM rfl
+        (2 * w3v) (e + 2) tv tb haenv rfl rfl rfl (by omega))
+      (FormalRV.QParamSpec.Grover.cost_seq
+        (cxCascade_elab_cost eenv lenv (f + 33) _ _ _ _ _ MapExpr.idM rfl (2 * w3v) rfl)
+        (FormalRV.QParamSpec.Grover.cost_seq
+          (cost_forRange_sum_bdd eenv lenv (f + 34) _ _ _ _
+            (l3Trip w3v e W3bv tv mdv tb) (W3av - 2) rfl ?_)
+          (mzDescending_elab_cost eenv lenv (f + 29) _ _ _ _ MapExpr.idM rfl (e + 2) rfl))))) ?_
+  · -- ★ OUTER TRIP `u`: `j = 2 + u`.  Inner loop, then `accYSwapG`, then `mxDescending`.
+    intro u _
+    refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq
+      (cost_forRange_sum_bdd (("j", (2 : Nat) + u) :: eenv) lenv (f + 32) _ _ _ _
+        (l3Inner w3v e W3bv tv mdv tb u) W3bv rfl ?_)
+      (FormalRV.QParamSpec.Grover.cost_seq
+        (accYSwapG_elab_cost (("j", (2 : Nat) + u) :: eenv) lenv (f + 26) _ _ _ _ _
+          MapExpr.idM rfl (e + 2) rfl)
+        (mxDescending_elab_cost (("j", (2 : Nat) + u) :: eenv) lenv (f + 25) _ _ _ _
+          MapExpr.idM rfl (e + 2) rfl))) ?_
+    · -- ★ INNER TRIP `v`: the table offset is the ONLY argument that moves.
+      intro v _
+      refine gLoop3Step_elab_cost (("k", (0 : Nat) + v) :: ("j", (2 : Nat) + u) :: eenv) lenv f
+        _ _ _ _ _ _ _ _ _ _ _ _ _ MapExpr.idM rfl
+        w3v e mdv (l3InnerT w3v W3bv tv u v) tb haenv rfl rfl rfl ?_ hw
+      show (GExpr.add
+              (GExpr.add (.lit tv) (GExpr.pow (.lit 2) (GExpr.mul (.lit 2) (.lit w3v))))
+              (GExpr.mul (GExpr.add (GExpr.mul (.var "j") (.lit W3bv)) (.var "k"))
+                (GExpr.pow (.lit 2) (GExpr.mul (.lit 2) (.lit w3v))))).eval
+            (("k", (0 : Nat) + v) :: ("j", (2 : Nat) + u) :: eenv) aenv
+          = l3InnerT w3v W3bv tv u v
+      -- ⚠ `"k" == "j"` DOES NOT REDUCE UNDER `simp only` WITHOUT BEING NAMED.  The `.var "j"`
+      -- lookup walks past the `"k"` binding, and the `List.find?` match stays stuck otherwise.
+      have hkj : (("k" : String) == "j") = false := by decide
+      simp only [GExpr.eval, List.find?_cons, beq_self_eq_true, Option.map_some, Option.getD_some,
+        hkj, l3InnerT]
+      ring
+    · simp only [Option.some_inj, FormalRV.QParamSpec.Grover.cost_add_eq, l3Trip, mxDescCost,
+        Cost.mk.injEq]
+      and_intros <;> first | omega | trivial
+  -- ⚠ `lookupPPCost` IS IN THE SIMP SET FOR THE `rot` KEY AND NOTHING ELSE.  `omega` does not
+  -- reduce a structure projection, so `(lookupPPCost …).rot` stays an OPAQUE ATOM and the `rot`
+  -- conjunct — `0 + (atom + (0 + (Σ + 0))) = Σ` — becomes unprovable.  MEASURED.
+  · simp only [Option.some_inj, FormalRV.QParamSpec.Grover.cost_add_eq, l3Total, cxCascadeCost,
+      mzDescCost, lookupPPCost, Cost.mk.injEq]
+    and_intros <;> first | omega | trivial
+
+#print axioms gLoop3_elab_cost
+#print axioms accYSwapG_elab_cost
+#print axioms cost_forRange_sum_bdd
 #print axioms gLoop3Step_R_count_parsed_holds
 #print axioms gLoop3Step_column_is_satisfiable
 #print axioms gLoop3Step_witness_cost_is_nonzero
