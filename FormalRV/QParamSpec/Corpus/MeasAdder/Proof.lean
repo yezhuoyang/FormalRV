@@ -3853,18 +3853,33 @@ theorem measANDNRelease_output_is_not_pure (dim R T A S : Nat)
 `vRevSeg` and `vAll` were the two that did not, and they are exactly the two the OPEN rows
 (`gidneyMeasReverse`, `gidneyAddMeasured`) name in their `ensures`.  This closes the first.
 
-⚠⚠ **THIS IS THE VALUE CHAIN ONLY — IT DOES NOT CLOSE `gidneyMeasReverse`.**  That row needs the
-three cell rows composed along the body, and they CANNOT be: `specTriple_of_basis_support` (§12b)
-takes its input as `pureOf dim (basisOf …)`, a PURE basis state, while a measuring cell leaves a
-MIXTURE over its record wire.  There is no composition rule in this lane, and the asymmetry is
-structural rather than an oversight — `vIntAct`/`vLastAct`/`vFirstAct` exist for the FORWARD cells
-(unitary, so they compose as basis actions) and there is no `vMIntAct`/`vMLastAct`/`vMFirstAct` for
-the reverse ones.  ⇒ the blocker is the same one `gadgetPaper` has: THE CORPUS CANNOT CARRY A
-STATEMENT THROUGH A MEASUREMENT.  What is owed is a frame rule ("support on the data band survives
-a gadget that does not name it") or `specTriple`'s `none` arm restated as equality on the NAMED
-wires — both changes to `QParamMeaning.lean`, which every lane imports.
+⚠⚠⚠ **RETRACTED 2026-08-25 — THE PARAGRAPH THAT STOOD HERE WAS FALSE, AND `gidneyMeasReverse`,
+`gidneyAddMeasured` AND `measAdder` ARE ALL CLOSED IN §18 BELOW.**
 
-★ The chain below is owed regardless of which of those is chosen, which is why it lands now. -/
+It claimed: "There is no composition rule in this lane, and the asymmetry is structural rather than
+an oversight … there is no `vMIntAct`/`vMLastAct`/`vMFirstAct` for the reverse ones … the blocker is
+the same one `gadgetPaper` has: THE CORPUS CANNOT CARRY A STATEMENT THROUGH A MEASUREMENT.  What is
+owed is a frame rule … or `specTriple`'s `none` arm restated … both changes to `QParamMeaning.lean`."
+
+Every clause of that is wrong, and each was refuted by CHECKING rather than reasoning:
+* **These rows never sat on the `none` arm at all.**  `#eval` of
+  `(Req.ensures.bind Assertion.asWriter).isSome` is `true` for all three — they take the SOUND
+  writer/stabilisation arm.  `asWriter` returns `none` iff the ket is a Σ-SUM, NOT because a block
+  measures.  So the shared-blocker-with-`gadgetPaper` claim was a category error.
+* **The composition calculus already EXISTS, is PROVED, is circuit-parametric, and this lane
+  ALREADY IMPORTS IT**: `MeasAdderState.MxL` / `MxL_push'` / `MxL_seq'` / `Frames_*`,
+  `MeasAdder.bandMix` / `bandMix_succ_low`, and `vMLast`/`vMInt`/`vMFirst`/`vRevSeg`/`vAll` as
+  BasisFn actions — i.e. the very `vM*Act`s it says do not exist, under different names.
+* **NOTHING in `QParamMeaning.lean` had to change and no frame rule was needed.**  The writer's
+  projector distributes over the mixture (`bandMix_support`) because every branch differs ONLY on
+  record slots, and those sit above the data band by the block's own `3*n ≤ cb`.
+* And `specTriple_of_basis_mixture` (§16f) was ALREADY built for exactly this — a measuring row
+  whose output is a mixture — with `measANDNRelease_correct` (§16h) as its worked example.
+
+⇒ **A "STRUCTURAL" BLOCKER IN A DOCSTRING IS A HYPOTHESIS.**  Grep the lemma's STATEMENT and `#eval`
+the row's arm before believing one — including one written here.
+
+★ The value chain below is genuine and is consumed by §18. -/
 
 /-- the Nat reading of the file's `vRevSeg`.  ⚠ `vRevSeg(m+1,j,x) = vMInt(j - m, vRevSeg(m,j,x))`,
     so the recursion applies `vMInt` at a DESCENDING index and the innermost application is at
@@ -4018,8 +4033,9 @@ end FormalRV.QParamSpec.CorpusMeasAdder
 
 /-! # §18  THE THREE PROGRAM/COMPOSITE ROWS — `gidneyMeasReverse`, `gidneyAddMeasured`, `measAdder`.
 
-⚠ §17's blocker paragraph above is SUPERSEDED — see `ma_composition_blocker_was_wrong` below.
-The composition calculus it says is missing already EXISTS and this lane already imports it. -/
+⚠ §17's blocker paragraph is RETRACTED IN PLACE (see the ⚠⚠⚠ note there): the composition calculus
+it called missing already EXISTS, this lane already imports it, and these rows were never on the
+`none` arm.  Nothing in `QParamMeaning.lean` changed. -/
 
 
 namespace FormalRV.QParamSpec.CorpusMeasAdder
