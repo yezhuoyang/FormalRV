@@ -61,6 +61,83 @@ theorem ez_mzInto_at {dim : Nat} (aenv : ArrEnv) (envL : VarEnv) (off : Nat) (e 
     EZ dim Q S aenv envL off (Circ.mzInto e c') := by
   subst hQ; subst hS; exact ez_mzInto aenv envL off e c' h
 
+/-- ★★★★★★ **THE READOUT BAND RELEASES WIRE `off + wire i` — AT AN ARBITRARY WIRE FAMILY.**
+
+This is `ez_recordBandAt` with `B + x` replaced by `wire x`, and it is the version the corpus
+actually needs: `70_Gidney2025.prog`'s `mzDescending` measures `base + stride*k`, which is NOT of
+the form `B + k` at any `B` unless `stride = 1`.
+
+⚠⚠ **WHAT `B + x` WAS REALLY DOING WAS INJECTIVITY, AND NOTHING ELSE.**  Read the old proof: `B + x`
+is spent in exactly four `omega`s, and every one of them is discharging `wire i ≠ wire j` for
+`i ≠ j`.  The cross-band facts all route through `hband` already.  So the contiguous form was never
+the mathematical content — it was one family that happens to be injective, and `hinj` below is the
+hypothesis that was hiding inside the arithmetic.
+
+★ `iv` IS A PARAMETER TOO.  Shor's `measurePhase` loops on `i`; Gidney's `mzDescending` loops on
+`k`.  The name reaches the proof only through the environment `elab_forRange` extends, so making it
+a binder costs nothing and stops a second copy of this induction from existing for `k`.
+
+★ `hinj` IS BOUNDED (`a, b < nE.eval env aenv`), for the same reason `hband` is: an unbounded
+version would be unsatisfiable for a family that wraps, and `mzDescending`'s own `requires` only
+separates the wires it actually visits.  See `grover_hband_is_satisfiable` for the sibling trap. -/
+theorem ez_recordBandAtWires {genv : GadgetEnv} {dim : Nat}
+    (aenv : ArrEnv) (env envL : VarEnv) (g off : Nat)
+    (iv : String) (nE qE cE : GExpr) (wire : Nat → Nat) (R : Nat)
+    (hQ : ∀ x : Nat, qE.eval ((iv, x) :: env) aenv = wire x)
+    (hCe : ∀ x : Nat, cE.eval ((iv, x) :: env) aenv = R + x)
+    (hinj : ∀ a b : Nat, a < nE.eval env aenv → b < nE.eval env aenv →
+      a ≠ b → wire a ≠ wire b)
+    (hband : ∀ a b : Nat, a < nE.eval env aenv → b < nE.eval env aenv →
+      off + wire a ≠ R + b)
+    (i : Nat) (hi : i < nE.eval env aenv) :
+    EZ dim (off + wire i) (R + i) aenv envL off
+      (elabAt genv aenv (g + 5) env
+        (Circ.forRange iv (.lit 0) nE (Circ.mzInto qE cE))) := by
+  rw [FormalRV.QParam.elab_forRange]
+  refine ez_unrollAsc_release _ i (by simpa using hi) ?_ ?_ ?_
+  · -- trip `i` RELEASES wire `off + wire i`.
+    rw [Circ.mzInto, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_measure,
+      FormalRV.QParam.elab_cif, FormalRV.QParam.elab_X]
+    show EZ dim (off + wire i) (R + i) aenv envL off (Circ.mzInto _ _)
+    refine ez_mzInto_at aenv envL off _ _ _ _ ?_ ?_ ?_
+    · show off + qE.eval ((iv, 0 + i) :: env) aenv = off + wire i
+      rw [hQ, Nat.zero_add]
+    · show cE.eval ((iv, 0 + i) :: env) aenv = R + i
+      rw [hCe]; omega
+    · exact hband i i hi hi
+  · -- trips ABOVE `i` leave wire `off + wire i` alone — `hinj` at `i ≠ 0 + j`.
+    intro j hij hjm
+    have hjn : 0 + j < nE.eval env aenv := by
+      have : (GExpr.lit 0).eval env aenv = 0 := rfl
+      omega
+    rw [Circ.mzInto, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_measure,
+      FormalRV.QParam.elab_cif, FormalRV.QParam.elab_X]
+    refine kz_seq (kz_measure aenv envL off _ _ ?_ ?_) (kz_cif ?_ (kz_X aenv envL off _ ?_))
+    · show off + wire i ≠ off + qE.eval ((iv, 0 + j) :: env) aenv
+      rw [hQ]
+      exact fun hh => hinj i (0 + j) hi hjn (by omega) (by omega)
+    · show off + wire i ≠ cE.eval ((iv, 0 + j) :: env) aenv
+      rw [hCe]; exact hband i (0 + j) hi hjn
+    · show off + wire i ≠ cE.eval ((iv, 0 + j) :: env) aenv
+      rw [hCe]; exact hband i (0 + j) hi hjn
+    · show off + wire i ≠ off + qE.eval ((iv, 0 + j) :: env) aenv
+      rw [hQ]
+      exact fun hh => hinj i (0 + j) hi hjn (by omega) (by omega)
+  · -- trips BELOW `i` leave the slot `R + i` alone — pure `hband`, as before.
+    intro j hji
+    have hjn : 0 + j < nE.eval env aenv := by omega
+    rw [Circ.mzInto, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_measure,
+      FormalRV.QParam.elab_cif, FormalRV.QParam.elab_X]
+    refine kz_seq (kz_measure aenv envL off _ _ ?_ ?_) (kz_cif ?_ (kz_X aenv envL off _ ?_))
+    · show R + i ≠ off + qE.eval ((iv, 0 + j) :: env) aenv
+      rw [hQ]; exact fun hh => hband (0 + j) i hjn hi hh.symm
+    · show R + i ≠ cE.eval ((iv, 0 + j) :: env) aenv
+      rw [hCe]; omega
+    · show R + i ≠ cE.eval ((iv, 0 + j) :: env) aenv
+      rw [hCe]; omega
+    · show R + i ≠ off + qE.eval ((iv, 0 + j) :: env) aenv
+      rw [hQ]; exact fun hh => hband (0 + j) i hjn hi hh.symm
+
 /-- ★★★★★★ **THE READOUT BAND RELEASES WIRE `off + (B + i)` — THE BASED FORM.**
 
 The loop `for 0 ≤ i < nE: measure qE -> c[cE]; when c[cE]: X(qE)` leaves the measured wire at `|0⟩`,
@@ -89,49 +166,12 @@ theorem ez_recordBandAt {genv : GadgetEnv} {dim : Nat}
     (i : Nat) (hi : i < nE.eval env aenv) :
     EZ dim (off + (B + i)) (R + i) aenv envL off
       (elabAt genv aenv (g + 5) env
-        (Circ.forRange "i" (.lit 0) nE (Circ.mzInto qE cE))) := by
-  rw [FormalRV.QParam.elab_forRange]
-  refine ez_unrollAsc_release _ i (by simpa using hi) ?_ ?_ ?_
-  · -- trip `i` RELEASES wire `off + (B + i)`.
-    rw [Circ.mzInto, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_measure,
-      FormalRV.QParam.elab_cif, FormalRV.QParam.elab_X]
-    show EZ dim (off + (B + i)) (R + i) aenv envL off (Circ.mzInto _ _)
-    refine ez_mzInto_at aenv envL off _ _ _ _ ?_ ?_ ?_
-    · show off + qE.eval (("i", 0 + i) :: env) aenv = off + (B + i)
-      rw [hQ]; omega
-    · show cE.eval (("i", 0 + i) :: env) aenv = R + i
-      rw [hCe]; omega
-    · exact hband i i hi hi
-  · -- trips ABOVE `i` leave wire `off + (B + i)` alone.
-    intro j hij hjm
-    have hjn : 0 + j < nE.eval env aenv := by
-      have : (GExpr.lit 0).eval env aenv = 0 := rfl
-      omega
-    rw [Circ.mzInto, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_measure,
-      FormalRV.QParam.elab_cif, FormalRV.QParam.elab_X]
-    refine kz_seq (kz_measure aenv envL off _ _ ?_ ?_) (kz_cif ?_ (kz_X aenv envL off _ ?_))
-    · show off + (B + i) ≠ off + qE.eval (("i", 0 + j) :: env) aenv
-      rw [hQ]; omega
-    · show off + (B + i) ≠ cE.eval (("i", 0 + j) :: env) aenv
-      rw [hCe]; exact hband i (0 + j) hi hjn
-    · show off + (B + i) ≠ cE.eval (("i", 0 + j) :: env) aenv
-      rw [hCe]; exact hband i (0 + j) hi hjn
-    · show off + (B + i) ≠ off + qE.eval (("i", 0 + j) :: env) aenv
-      rw [hQ]; omega
-  · -- trips BELOW `i` leave the slot `R + i` alone.
-    intro j hji
-    have hjn : 0 + j < nE.eval env aenv := by omega
-    rw [Circ.mzInto, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_measure,
-      FormalRV.QParam.elab_cif, FormalRV.QParam.elab_X]
-    refine kz_seq (kz_measure aenv envL off _ _ ?_ ?_) (kz_cif ?_ (kz_X aenv envL off _ ?_))
-    · show R + i ≠ off + qE.eval (("i", 0 + j) :: env) aenv
-      rw [hQ]; exact fun hh => hband (0 + j) i hjn hi hh.symm
-    · show R + i ≠ cE.eval (("i", 0 + j) :: env) aenv
-      rw [hCe]; omega
-    · show R + i ≠ cE.eval (("i", 0 + j) :: env) aenv
-      rw [hCe]; omega
-    · show R + i ≠ off + qE.eval (("i", 0 + j) :: env) aenv
-      rw [hQ]; exact fun hh => hband (0 + j) i hjn hi hh.symm
+        (Circ.forRange "i" (.lit 0) nE (Circ.mzInto qE cE))) :=
+  ez_recordBandAtWires (genv := genv) (dim := dim) aenv env envL g off "i" nE qE cE
+    -- ⚠ NOT `by omega`: the goal is the BETA-REDEX `(fun x => B + x) a ≠ (fun x => B + x) b`, and
+    --   `omega` does not beta-reduce, so it sees two opaque atoms.  `Nat.add_left_cancel` unifies
+    --   up to defeq and needs no reduction step.
+    (fun x => B + x) R hQ hCe (fun _ _ _ _ hne hh => hne (Nat.add_left_cancel hh)) hband i hi
 
 /-- ★★★★★★ **THE READOUT BAND RELEASES WIRE `off + i`** — Grover's shape, where the band starts
 at `0` and the loop measures the bare index.

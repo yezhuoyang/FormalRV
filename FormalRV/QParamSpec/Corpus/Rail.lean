@@ -1942,6 +1942,13 @@ theorem wires_strided_q (de : DefEnv) (F : Nat) (c : Ctx) (lo hi s : SExpr) (a b
              Bool.false_eq_true, if_false]
   simp [strideWires]
 
+/-- ★★★★ the CELL COUNT of `q[qb, qb + st*n : st)` is `n`.  ⚠ `Band.wires` computes
+    `⌈(hi-lo)/st⌉` as `(b - a + st - 1) / st`, and a row must not re-derive it — but it does have
+    to be SHOWN equal to `n`, and that needs `0 < st` (at `st = 0` the band is empty). -/
+theorem stride_cells (n st : Nat) (hst : 0 < st) : (st * n + st - 1) / st = n := by
+  have he : st * n + st - 1 = (st - 1) + st * n := by omega
+  rw [he, Nat.add_mul_div_left _ _ hst, Nat.div_eq_of_lt (by omega), Nat.zero_add]
+
 /-- a cell of a STRIDED band's `zipIdx`. -/
 theorem stride_zipIdx_mem (a st n : Nat) (q : Nat × Nat)
     (hq : q ∈ (strideWires a st n).zipIdx) : q.2 < n ∧ q.1 = a + st * q.2 := by

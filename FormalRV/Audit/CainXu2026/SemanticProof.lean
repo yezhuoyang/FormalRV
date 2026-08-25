@@ -575,12 +575,9 @@ theorem writeBits_stride_congr (a st n : Nat) (hst : 0 < st) (V W : Nat) (f : Ba
     rw [writeBits_stride_off a st V n f x (fun i hi he => absurd he (hx i hi)),
         writeBits_stride_off a st W n f x (fun i hi he => absurd he (hx i hi))]
 
-/-- ★★★★ the CELL COUNT of `q[qb, qb + st*n : st)` is `n`.  ⚠ `Band.wires` computes
-    `⌈(hi-lo)/st⌉` as `(b - a + st - 1) / st`, and a row must not re-derive it — but it does have
-    to be SHOWN equal to `n`, and that needs `0 < st` (at `st = 0` the band is empty). -/
-theorem stride_cells (n st : Nat) (hst : 0 < st) : (st * n + st - 1) / st = n := by
-  have he : st * n + st - 1 = (st - 1) + st * n := by omega
-  rw [he, Nat.add_mul_div_left _ _ hst, Nat.div_eq_of_lt (by omega), Nat.zero_add]
+-- ★ `stride_cells` MOVED TO `CorpusRail` §9e (2026-08-25): `70_Gidney2025.prog`'s
+--   `mzDescending` needs the same cell count, and a second copy would be a second rail.
+--   Every use below now resolves to Rail's, through this file's `open … CorpusRail`.
 
 /-! ### §4b THE CIRCUIT — a `for` at a SYMBOLIC trip count
 

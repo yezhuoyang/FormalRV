@@ -60,7 +60,22 @@ proved for nothing in either module.
 to follow `qparmspec_def` bindings into `FormalRV/Audit/` — before that the paper lanes had NO
 ledger at all): `80_CainXu2026.prog` 29 of 33 blocks basis-reachable, `60_GE2021.prog` 6 of 19,
 and **`70_Gidney2025.prog` 0 of 25** — every one of its blocks reaches `measure`/`CZ`/`H`
-transitively, which have no `gate_*_acts_on_basis`.  That lane is blocked on the measurement/phase
-layer, not on effort, and it has no `SemanticProof.lean` for that reason rather than by oversight. -/
+transitively, which have no `gate_*_acts_on_basis`.
+
+⚠⚠⚠ **A CORRECTION TO THE PARAGRAPH ABOVE (2026-08-25).**  It used to end: *"that lane … has no
+`SemanticProof.lean` for that reason rather than by oversight."*  **That inference was wrong, and
+it is the more dangerous half of the sentence** — the census number it rests on is right.
+`0 of 25 basis-reachable` means *not reachable by `specTriple_of_basis_relabel`*, the
+`Gate.applyNat` rail.  It does NOT mean *not reachable*.  `specTriple` has a second arm — band
+STABILISATION — which `50_Shor.prog`'s `measurePhase` has used since it was closed, and which is
+indifferent to whether the gadget measures.  What decides reachability is the shape of the
+`ensures`, and `mzDescending`'s is the bare writer `|0⟩_band`.
+
+★ `FormalRV/Audit/Gidney2025/SemanticProof.lean` NOW EXISTS and closes `mzDescending` through that
+arm.  The cost was one rail generalisation, not a new layer: `GroverReadout.ez_recordBandAt` was
+hard-coded to the contiguous wire family `B + x`, and reading its proof showed `B + x` was only
+ever discharging INJECTIVITY.  `ez_recordBandAtWires` takes the family and the loop-variable name
+as parameters; the contiguous form is now DERIVED from it, not a second induction. -/
 import FormalRV.Audit.GidneyEkera2021.SemanticProof
 import FormalRV.Audit.CainXu2026.SemanticProof
+import FormalRV.Audit.Gidney2025.SemanticProof
