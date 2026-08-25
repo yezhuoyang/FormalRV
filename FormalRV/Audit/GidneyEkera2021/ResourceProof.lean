@@ -5919,4 +5919,973 @@ theorem gIdealIQFT_refutes_eleven_rotations :
 #print axioms gIdealIQFT_refutes_a_wrong_rot
 #print axioms gIdealIQFT_refutes_eleven_rotations
 
+/-! ## §19 ★★★★★★ `ge2021Unlookup` — **THE ROOT OF THE REMAINING CHAIN**
+
+§10′ names this the only open LEAF: `gLaRunwayAt` → `gLaRwAtLoaded` → `gMultiplyAddRwLoaded` →
+`gModExpIdealLoaded` → `ge2021Ideal` are all downstream of it.  Nothing here is blocked on a rule.
+
+## ★★ WHAT IS NEW, AND WHAT IS NOT
+
+Two gadgets are priced for the first time — `powerProductRelease` and `ge2021UnlookPhaseup` — and
+**neither has a `spec` block**, because they are internal.  They are priced directly on the circuit;
+there is no column to look for.  Everything else is composition: `Grover.cost_seq` ×4 over §12's
+`powerProduct` (twice), the two new lemmas, and §13's `maskedPhaseFlips` under the phaseup loop.
+
+## ★★★ THE TRANSCRIPTION COST §10′ NAMED, PAID
+
+`toffPP_value` / `cliffPP_value` (§12) are stated at `geCtxK`, a ONE-NAME context, and
+`ge2021Unlookup`'s line reaches them at the ARGUMENT `halfLo(w)` rather than at a bare `.var "k"`.
+So §19b re-derives them `Ctx`-GENERALLY, with the argument an arbitrary `SExpr` carrying a value
+hypothesis — the shape `cliffCtrlAdd_shape_value` and `relocAdder_coef_value` already had.  The same
+generality is what lets `czMasked_value_gen` be spent UNDER `czUnlookup`'s outer `Σ` binder, which
+§13's `geCtxT`-pinned `czMasked_value` cannot be.
+
+## ⚠⚠ ONE HYPOTHESIS IS NEEDED BY ONE HALF ONLY
+
+`powerProduct_elab_cost` carries `1 ≤ k` (§12: at `k = 0` the circuit costs `{cliff := 2}` while
+`cliffPP 0 = 1`).  `ge2021Unlookup` calls it at `w//2` and at `w − w//2`, so its CIRCUIT half needs
+`2 ≤ w`; its SPEC half needs nothing, and the block's own `requires` says only `0 < w`.  **The
+`requires` is NOT narrowed to match** — that would make it unsatisfiable at `w = 1` while proving
+nothing.  `ge2021Unlookup_elab_cost` carries `hw2` and `ge2021Unlookup_R_count_parsed` does not.
+
+## ⚠ THE FUEL, COMPUTED FROM THE PARSED BODIES (not guessed, and not "raised until stable")
+
+  * `powerProductRelease_elab_cost` at `f + 10` — `call`, `seq`, two `forRange`s, `seq`, `seq`,
+    `cif`, `seq`, `ctrl`, `Rz`;
+  * `ge2021UnlookPhaseup_elab_cost` at `f + 12` — `maskedPhaseFlips` at `f + 6`, then
+    `seq`/`cif`/`seq`/`seq`, then `cost_call_forRange_sum`'s own `+2`;
+  * `ge2021Unlookup_elab_cost` at `f + 16`, the five sub-calls at `f + 7`, `f + 6`, `f`, `f + 1`,
+    `f + 1`.
+★ `16` clears the measured floor of `14` (`GE2021FuelLadder.lean`, constant in `w`) with margin 2.
+⚠ And the floor matters only for MEASURING: these lemmas PROVE the cost, so an under-fuelled
+plausible-wrong-number cannot survive them.
+
+## ⚠ THE CONTEXT CARRIES `Tbar`
+
+`geCtxU` is not `ctxOf` alone, for §13's reason: a table-blind context reads every `Tbar[…]` as `0`,
+collapses `czUnlookup` and asserts a SMALLER, FALSE `clifford`.
+`ge2021Unlookup_refutes_a_table_blind_cost` is that defect made numeric. -/
+
+/-! ### §19a THE CONTEXT — `W`, `w`, `tOff`, and the table -/
+
+noncomputable def geCtxU (dim Wv wv tOffv : Nat) (tb : Nat → Nat) : Ctx :=
+  { ctxOf geTopReq dim [("W", Wv), ("w", wv), ("tOff", tOffv)] with
+    arrs := [("Tbar", fun j => ((tb j : ℕ) : ℂ))] }
+
+theorem geCtxU_vars (dim Wv wv tOffv : Nat) (tb : Nat → Nat) :
+    (geCtxU dim Wv wv tOffv tb).vars =
+      [("dim", ((dim : ℕ) : ℂ)), ("W", ((Wv : ℕ) : ℂ)), ("w", ((wv : ℕ) : ℂ)),
+       ("tOff", ((tOffv : ℕ) : ℂ))] := rfl
+
+theorem lookU_W (dim Wv wv tOffv : Nat) (tb : Nat → Nat) :
+    (geCtxU dim Wv wv tOffv tb).lookupVar "W" = ((Wv : ℕ) : ℂ) := by
+  simp [Ctx.lookupVar, geCtxU_vars]
+
+theorem lookU_w (dim Wv wv tOffv : Nat) (tb : Nat → Nat) :
+    (geCtxU dim Wv wv tOffv tb).lookupVar "w" = ((wv : ℕ) : ℂ) := by
+  simp [Ctx.lookupVar, geCtxU_vars]
+
+theorem lookU_tOff (dim Wv wv tOffv : Nat) (tb : Nat → Nat) :
+    (geCtxU dim Wv wv tOffv tb).lookupVar "tOff" = ((tOffv : ℕ) : ℂ) := by
+  simp [Ctx.lookupVar, geCtxU_vars]
+
+theorem geCtxU_lookupTbar (dim Wv wv tOffv : Nat) (tb : Nat → Nat) (j : Nat) :
+    (geCtxU dim Wv wv tOffv tb).lookupArr "Tbar" j = ((tb j : ℕ) : ℂ) := by
+  simp [Ctx.lookupArr, geCtxU]
+
+/-! ### §19b THE `Ctx`-GENERAL VALUE LEMMAS — §12's two, and the four the halves reach -/
+
+theorem halfLo_lookup :
+    geDefs.find? (fun p => p.1 == "halfLo")
+      = some ("halfLo", { params := ["w"], body := SExpr.fdiv (.var "w") (.lit 2) }) := rfl
+
+theorem halfHi_lookup :
+    geDefs.find? (fun p => p.1 == "halfHi")
+      = some ("halfHi",
+              { params := ["w"],
+                body := SExpr.sub (.var "w") (.fdiv (.var "w") (.lit 2)) }) := rfl
+
+theorem cliffPPRelease_lookup :
+    geDefs.find? (fun p => p.1 == "cliffPPRelease")
+      = some ("cliffPPRelease",
+              { params := ["k"],
+                body := SExpr.add (.add (.mul (.lit 5) (.app "toffPP" [.var "k"])) (.var "k"))
+                                  (.lit 1) }) := rfl
+
+theorem measPPRelease_lookup :
+    geDefs.find? (fun p => p.1 == "measPPRelease")
+      = some ("measPPRelease",
+              { params := ["k"], body := SExpr.app "toffPP" [.var "k"] }) := rfl
+
+theorem toffPhaseup_lookup :
+    geDefs.find? (fun p => p.1 == "toffPhaseup")
+      = some ("toffPhaseup",
+              { params := ["w"],
+                body := SExpr.add (.app "toffPP" [.app "halfLo" [.var "w"]])
+                                  (.app "toffPP" [.app "halfHi" [.var "w"]]) }) := rfl
+
+theorem czUnlookup_lookup :
+    geDefs.find? (fun p => p.1 == "czUnlookup")
+      = some ("czUnlookup",
+              { params := ["W", "w", "tOff"],
+                body := SExpr.sum "i" (.var "W")
+                          (.app "czMasked"
+                            [ .app "halfLo" [.var "w"], .app "halfHi" [.var "w"]
+                            , .add (.mul (.var "tOff")
+                                     (.mul (.var "W")
+                                       (.pow (.lit 2) (.app "halfLo" [.var "w"]))))
+                                   (.mul (.var "i")
+                                     (.pow (.lit 2) (.app "halfLo" [.var "w"]))) ]) }) := rfl
+
+theorem cliffUnlookup_lookup :
+    geDefs.find? (fun p => p.1 == "cliffUnlookup")
+      = some ("cliffUnlookup",
+              { params := ["W", "w", "tOff"],
+                body :=
+                  SExpr.add
+                    (.add
+                      (.add
+                        (.add
+                          (.add (.mul (.lit 2) (.var "W"))
+                                (.app "cliffPP" [.app "halfLo" [.var "w"]]))
+                          (.app "cliffPP" [.app "halfHi" [.var "w"]]))
+                        (.app "cliffPPRelease" [.app "halfLo" [.var "w"]]))
+                      (.app "cliffPPRelease" [.app "halfHi" [.var "w"]]))
+                    (.mul (.lit 3)
+                      (.app "czUnlookup" [.var "W", .var "w", .var "tOff"])) }) := rfl
+
+theorem measUnlookup_lookup :
+    geDefs.find? (fun p => p.1 == "measUnlookup")
+      = some ("measUnlookup",
+              { params := ["W", "w"],
+                body := SExpr.add
+                          (.add (.var "W") (.app "measPPRelease" [.app "halfLo" [.var "w"]]))
+                          (.app "measPPRelease" [.app "halfHi" [.var "w"]]) }) := rfl
+
+/-- `2 ^ A` at an ARBITRARY exponent expression — `evalF_pow_two_var` only sees a `.var`, and
+    `czUnlookup`'s offset raises `2` to an `.app`. -/
+private theorem evalF_pow_two_gen (F : Nat) (c : Ctx) (A : SExpr) (e : Nat)
+    (hA : SExpr.evalF geDefs F c A = ((e : ℕ) : ℂ)) :
+    SExpr.evalF geDefs F c (.pow (.lit 2) A) = ((2 ^ e : ℕ) : ℂ) := by
+  rw [evalF_pow_any, evalF_lit_any, hA, toI_natCast, zpow_natCast]
+  push_cast; ring
+
+theorem halfLo_value (F : Nat) (c : Ctx) (A : SExpr) (wv : Nat)
+    (hA : SExpr.evalF geDefs F c A = ((wv : ℕ) : ℂ)) :
+    SExpr.evalF geDefs (F + 1) c (SExpr.app "halfLo" [A]) = ((wv / 2 : ℕ) : ℂ) := by
+  rw [evalF_app1_unfold "halfLo" "w" _ halfLo_lookup F c A, hA]
+  set c1 : Ctx := { c with vars := ("w", ((wv : ℕ) : ℂ)) :: c.vars } with hc1
+  have l1 : c1.lookupVar "w" = ((wv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  exact evalF_fdiv_nat geDefs F c1 _ _ wv 2 (by rw [evalF_var_any]; exact l1)
+    (evalF_lit_any geDefs F c1 2)
+
+theorem halfHi_value (F : Nat) (c : Ctx) (A : SExpr) (wv : Nat)
+    (hA : SExpr.evalF geDefs F c A = ((wv : ℕ) : ℂ)) :
+    SExpr.evalF geDefs (F + 1) c (SExpr.app "halfHi" [A]) = ((wv - wv / 2 : ℕ) : ℂ) := by
+  rw [evalF_app1_unfold "halfHi" "w" _ halfHi_lookup F c A, hA]
+  set c1 : Ctx := { c with vars := ("w", ((wv : ℕ) : ℂ)) :: c.vars } with hc1
+  have l1 : c1.lookupVar "w" = ((wv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  exact evalF_sub_nat geDefs F c1 _ _ wv (wv / 2) (Nat.div_le_self wv 2)
+    (by rw [evalF_var_any]; exact l1)
+    (evalF_fdiv_nat geDefs F c1 _ _ wv 2 (by rw [evalF_var_any]; exact l1)
+      (evalF_lit_any geDefs F c1 2))
+
+/-- ★ §12's `toffPP_value`, `Ctx`-GENERAL and at an arbitrary argument.  ⚠ Carries NO hypothesis on
+`kv`: `kv + 1 ≤ 2 ^ kv` holds at `0` too. -/
+theorem toffPP_value_gen (F : Nat) (c : Ctx) (A : SExpr) (kv : Nat)
+    (hA : SExpr.evalF geDefs F c A = ((kv : ℕ) : ℂ)) :
+    SExpr.evalF geDefs (F + 1) c (SExpr.app "toffPP" [A]) = ((2 ^ kv - kv - 1 : ℕ) : ℂ) := by
+  rw [evalF_app1_unfold "toffPP" "k" _ toffPP_lookup F c A, hA]
+  set c1 : Ctx := { c with vars := ("k", ((kv : ℕ) : ℂ)) :: c.vars } with hc1
+  have l1 : c1.lookupVar "k" = ((kv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have hle : kv + 1 ≤ 2 ^ kv := Nat.succ_le_of_lt Nat.lt_two_pow_self
+  have h1 : SExpr.evalF geDefs F c1 (.sub (.pow (.lit 2) (.var "k")) (.var "k"))
+      = ((2 ^ kv - kv : ℕ) : ℂ) :=
+    evalF_sub_nat geDefs F c1 _ _ (2 ^ kv) kv (by omega)
+      (evalF_pow_two_var geDefs F c1 "k" kv l1) (by rw [evalF_var_any]; exact l1)
+  exact evalF_sub_nat geDefs F c1 _ _ (2 ^ kv - kv) 1 (by omega) h1
+    (evalF_lit_any geDefs F c1 1)
+
+theorem cliffPP_value_gen (F : Nat) (c : Ctx) (A : SExpr) (kv : Nat)
+    (hA : SExpr.evalF geDefs F c A = ((kv : ℕ) : ℂ)) :
+    SExpr.evalF geDefs (F + 1) c (SExpr.app "cliffPP" [A]) = ((kv + 1 : ℕ) : ℂ) := by
+  rw [evalF_app1_unfold "cliffPP" "k" _ cliffPP_lookup F c A, hA]
+  set c1 : Ctx := { c with vars := ("k", ((kv : ℕ) : ℂ)) :: c.vars } with hc1
+  have l1 : c1.lookupVar "k" = ((kv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  exact evalF_add_nat geDefs F c1 _ _ kv 1 (by rw [evalF_var_any]; exact l1)
+    (evalF_lit_any geDefs F c1 1)
+
+theorem cliffPPRelease_value_gen (F : Nat) (c : Ctx) (A : SExpr) (kv : Nat)
+    (hA : SExpr.evalF geDefs (F + 1) c A = ((kv : ℕ) : ℂ)) :
+    SExpr.evalF geDefs (F + 2) c (SExpr.app "cliffPPRelease" [A])
+      = ((5 * (2 ^ kv - kv - 1) + kv + 1 : ℕ) : ℂ) := by
+  rw [evalF_app1_unfold "cliffPPRelease" "k" _ cliffPPRelease_lookup (F + 1) c A, hA]
+  set c1 : Ctx := { c with vars := ("k", ((kv : ℕ) : ℂ)) :: c.vars } with hc1
+  have l1 : c1.lookupVar "k" = ((kv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  refine evalF_add_nat geDefs (F + 1) c1 _ _ (5 * (2 ^ kv - kv - 1) + kv) 1 ?_
+    (evalF_lit_any geDefs (F + 1) c1 1)
+  refine evalF_add_nat geDefs (F + 1) c1 _ _ (5 * (2 ^ kv - kv - 1)) kv ?_
+    (by rw [evalF_var_any]; exact l1)
+  exact evalF_mul_nat geDefs (F + 1) c1 _ _ 5 (2 ^ kv - kv - 1)
+    (evalF_lit_any geDefs (F + 1) c1 5)
+    (toffPP_value_gen F c1 (.var "k") kv (by rw [evalF_var_any]; exact l1))
+
+theorem measPPRelease_value_gen (F : Nat) (c : Ctx) (A : SExpr) (kv : Nat)
+    (hA : SExpr.evalF geDefs (F + 1) c A = ((kv : ℕ) : ℂ)) :
+    SExpr.evalF geDefs (F + 2) c (SExpr.app "measPPRelease" [A])
+      = ((2 ^ kv - kv - 1 : ℕ) : ℂ) := by
+  rw [evalF_app1_unfold "measPPRelease" "k" _ measPPRelease_lookup (F + 1) c A, hA]
+  set c1 : Ctx := { c with vars := ("k", ((kv : ℕ) : ℂ)) :: c.vars } with hc1
+  have l1 : c1.lookupVar "k" = ((kv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  exact toffPP_value_gen F c1 (.var "k") kv (by rw [evalF_var_any]; exact l1)
+
+set_option maxHeartbeats 1000000 in
+/-- ★★★★★ **§13's `czMasked_value`, AT AN ARBITRARY `Ctx` AND ARBITRARY ARGUMENT `SExpr`s.**
+
+⚠ THIS IS THE WHOLE REASON §19 IS NOT A MECHANICAL COPY OF §13.  `czMasked_value` is pinned to
+`geCtxT` and its arguments are the three bare `.var`s, so it CANNOT be spent under `czUnlookup`'s
+outer `Σ` binder, where the third argument MOVES with the trip index. -/
+theorem czMasked_value_gen (F : Nat) (c : Ctx) (KL KH TO : SExpr) (kL kH tOffv : Nat)
+    (tb : Nat → Nat)
+    (hKL : SExpr.evalF geDefs (F + 2) c KL = ((kL : ℕ) : ℂ))
+    (hKH : SExpr.evalF geDefs (F + 2) c KH = ((kH : ℕ) : ℂ))
+    (hTO : SExpr.evalF geDefs (F + 2) c TO = ((tOffv : ℕ) : ℂ))
+    (harr : ∀ j, c.lookupArr "Tbar" j = ((tb j : ℕ) : ℂ)) :
+    SExpr.evalF geDefs (F + 3) c (SExpr.app "czMasked" [KL, KH, TO])
+      = ((czMaskedN kL kH tOffv tb : ℕ) : ℂ) := by
+  rw [evalF_app3_unfold "czMasked" "kL" "kH" "tOff" _ czMasked_lookup (F + 2) c KL KH TO,
+      hKL, hKH, hTO]
+  set c1 : Ctx :=
+    { c with vars := ("kL", ((kL : ℕ) : ℂ)) :: ("kH", ((kH : ℕ) : ℂ))
+                      :: ("tOff", ((tOffv : ℕ) : ℂ)) :: c.vars } with hc1
+  have l1 : c1.lookupVar "kL" = ((kL : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have l2 : c1.lookupVar "kH" = ((kH : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have l3 : c1.lookupVar "tOff" = ((tOffv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have larr : ∀ j, c1.lookupArr "Tbar" j = ((tb j : ℕ) : ℂ) := by
+    intro j; rw [hc1]; exact harr j
+  refine (evalF_sum_nat geDefs (F + 2) c1 "mL" (.pow (.lit 2) (.var "kL")) _ (2 ^ kL)
+      (fun mL => mpfRow tb tOffv kH mL) ?_ ?_).trans ?_
+  · rw [evalF_pow_two_var geDefs (F + 2) c1 "kL" kL l1]
+    simp only [toN, toI_natCast, Int.toNat_natCast]
+  · intro j _
+    set c2 : Ctx := c1.withVar "mL" ((j : ℕ) : ℂ) with hc2
+    have m2 : c2.lookupVar "kH" = ((kH : ℕ) : ℂ) := by
+      have h : c2.lookupVar "kH" = c1.lookupVar "kH" := by
+        rw [hc2]; simp [Ctx.withVar, Ctx.lookupVar]
+      rw [h, l2]
+    have m3 : c2.lookupVar "tOff" = ((tOffv : ℕ) : ℂ) := by
+      have h : c2.lookupVar "tOff" = c1.lookupVar "tOff" := by
+        rw [hc2]; simp [Ctx.withVar, Ctx.lookupVar]
+      rw [h, l3]
+    have mL2 : c2.lookupVar "mL" = ((j : ℕ) : ℂ) := by
+      rw [hc2]; simp [Ctx.withVar, Ctx.lookupVar]
+    have marr : ∀ i, c2.lookupArr "Tbar" i = ((tb i : ℕ) : ℂ) := by
+      intro i; rw [hc2]; show c1.lookupArr "Tbar" i = _; exact larr i
+    refine (evalF_sum_nat geDefs (F + 2) c2 "mH" (.pow (.lit 2) (.var "kH")) _ (2 ^ kH)
+        (fun mH => if (tb (tOffv + j)).testBit mH then 1 else 0) ?_ ?_).trans ?_
+    · rw [evalF_pow_two_var geDefs (F + 2) c2 "kH" kH m2]
+      simp only [toN, toI_natCast, Int.toNat_natCast]
+    · intro i _
+      set c3 : Ctx := c2.withVar "mH" ((i : ℕ) : ℂ) with hc3
+      have n3 : c3.lookupVar "mH" = ((i : ℕ) : ℂ) := by
+        rw [hc3]; simp [Ctx.withVar, Ctx.lookupVar]
+      have nT : c3.lookupVar "tOff" = ((tOffv : ℕ) : ℂ) := by
+        have h : c3.lookupVar "tOff" = c2.lookupVar "tOff" := by
+          rw [hc3]; simp [Ctx.withVar, Ctx.lookupVar]
+        rw [h, m3]
+      have nL : c3.lookupVar "mL" = ((j : ℕ) : ℂ) := by
+        have h : c3.lookupVar "mL" = c2.lookupVar "mL" := by
+          rw [hc3]; simp [Ctx.withVar, Ctx.lookupVar]
+        rw [h, mL2]
+      have narr : ∀ u, c3.lookupArr "Tbar" u = ((tb u : ℕ) : ℂ) := by
+        intro u; rw [hc3]; show c2.lookupArr "Tbar" u = _; exact marr u
+      refine evalF_bit_call (F + 1) c3 _ _ (tb (tOffv + j)) i ?_ ?_
+      · rw [evalF_idx_any]
+        have hidx : SExpr.evalF geDefs (F + 1) c3 (.add (.var "tOff") (.var "mL"))
+            = ((tOffv + j : ℕ) : ℂ) :=
+          evalF_add_nat geDefs (F + 1) c3 _ _ tOffv j
+            (by rw [evalF_var_any]; exact nT) (by rw [evalF_var_any]; exact nL)
+        rw [hidx]
+        simp only [toN, toI_natCast, Int.toNat_natCast]
+        exact narr (tOffv + j)
+      · rw [evalF_var_any]; exact n3
+    · rw [list_map_sum_range]; rfl
+  · rw [list_map_sum_range]; rfl
+
+/-- the outer `Σ` of `czUnlookup`, at the ℕ level. -/
+def czUnlookN (Wv kL kH tOffv : Nat) (tb : Nat → Nat) : Nat :=
+  ∑ i ∈ Finset.range Wv, czMaskedN kL kH (tOffv * (Wv * 2 ^ kL) + i * 2 ^ kL) tb
+
+set_option maxHeartbeats 1000000 in
+/-- ★★★★★★ **THE ARRAY-Σ UNDER A BINDER.**  `evalF_sum_nat` on the outer `Σ`, `czMasked_value_gen`
+as its cell — the technique §10′ says is applied three times in what remains. -/
+theorem czUnlookup_value (F : Nat) (c : Ctx) (WE WW TO : SExpr) (Wv wv tOffv : Nat)
+    (tb : Nat → Nat)
+    (hW : ∀ f, SExpr.evalF geDefs f c WE = ((Wv : ℕ) : ℂ))
+    (hw : ∀ f, SExpr.evalF geDefs f c WW = ((wv : ℕ) : ℂ))
+    (hTO : ∀ f, SExpr.evalF geDefs f c TO = ((tOffv : ℕ) : ℂ))
+    (harr : ∀ j, c.lookupArr "Tbar" j = ((tb j : ℕ) : ℂ)) :
+    SExpr.evalF geDefs (F + 4) c (SExpr.app "czUnlookup" [WE, WW, TO])
+      = ((czUnlookN Wv (wv / 2) (wv - wv / 2) tOffv tb : ℕ) : ℂ) := by
+  rw [evalF_app3_unfold "czUnlookup" "W" "w" "tOff" _ czUnlookup_lookup (F + 3) c WE WW TO,
+      hW (F + 3), hw (F + 3), hTO (F + 3)]
+  set c1 : Ctx :=
+    { c with vars := ("W", ((Wv : ℕ) : ℂ)) :: ("w", ((wv : ℕ) : ℂ))
+                      :: ("tOff", ((tOffv : ℕ) : ℂ)) :: c.vars } with hc1
+  have lW : c1.lookupVar "W" = ((Wv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have lw : c1.lookupVar "w" = ((wv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have lt : c1.lookupVar "tOff" = ((tOffv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have larr : ∀ j, c1.lookupArr "Tbar" j = ((tb j : ℕ) : ℂ) := by
+    intro j; rw [hc1]; exact harr j
+  refine (evalF_sum_nat geDefs (F + 3) c1 "i" (.var "W") _ Wv
+      (fun i => czMaskedN (wv / 2) (wv - wv / 2)
+        (tOffv * (Wv * 2 ^ (wv / 2)) + i * 2 ^ (wv / 2)) tb) ?_ ?_).trans ?_
+  · rw [evalF_var_any, lW]; simp only [toN, toI_natCast, Int.toNat_natCast]
+  · intro i _
+    set c2 : Ctx := c1.withVar "i" ((i : ℕ) : ℂ) with hc2
+    have mW : ∀ f, SExpr.evalF geDefs f c2 (.var "W") = ((Wv : ℕ) : ℂ) := by
+      intro f; rw [evalF_var_any]
+      have h : c2.lookupVar "W" = c1.lookupVar "W" := by
+        rw [hc2]; simp [Ctx.withVar, Ctx.lookupVar]
+      rw [h, lW]
+    have mw : ∀ f, SExpr.evalF geDefs f c2 (.var "w") = ((wv : ℕ) : ℂ) := by
+      intro f; rw [evalF_var_any]
+      have h : c2.lookupVar "w" = c1.lookupVar "w" := by
+        rw [hc2]; simp [Ctx.withVar, Ctx.lookupVar]
+      rw [h, lw]
+    have mt : ∀ f, SExpr.evalF geDefs f c2 (.var "tOff") = ((tOffv : ℕ) : ℂ) := by
+      intro f; rw [evalF_var_any]
+      have h : c2.lookupVar "tOff" = c1.lookupVar "tOff" := by
+        rw [hc2]; simp [Ctx.withVar, Ctx.lookupVar]
+      rw [h, lt]
+    have mi : ∀ f, SExpr.evalF geDefs f c2 (.var "i") = ((i : ℕ) : ℂ) := by
+      intro f; rw [evalF_var_any, hc2]; simp [Ctx.withVar, Ctx.lookupVar]
+    have marr : ∀ j, c2.lookupArr "Tbar" j = ((tb j : ℕ) : ℂ) := by
+      intro j; rw [hc2]; show c1.lookupArr "Tbar" j = _; exact larr j
+    have hlo : SExpr.evalF geDefs (F + 2) c2 (.app "halfLo" [.var "w"]) = ((wv / 2 : ℕ) : ℂ) :=
+      halfLo_value (F + 1) c2 _ wv (mw (F + 1))
+    refine czMasked_value_gen F c2 _ _ _ (wv / 2) (wv - wv / 2)
+      (tOffv * (Wv * 2 ^ (wv / 2)) + i * 2 ^ (wv / 2)) tb hlo
+      (halfHi_value (F + 1) c2 _ wv (mw (F + 1))) ?_ marr
+    refine evalF_add_nat geDefs (F + 2) c2 _ _
+      (tOffv * (Wv * 2 ^ (wv / 2))) (i * 2 ^ (wv / 2)) ?_ ?_
+    · exact evalF_mul_nat geDefs (F + 2) c2 _ _ tOffv (Wv * 2 ^ (wv / 2)) (mt (F + 2))
+        (evalF_mul_nat geDefs (F + 2) c2 _ _ Wv (2 ^ (wv / 2)) (mW (F + 2))
+          (evalF_pow_two_gen (F + 2) c2 _ (wv / 2) hlo))
+    · exact evalF_mul_nat geDefs (F + 2) c2 _ _ i (2 ^ (wv / 2)) (mi (F + 2))
+        (evalF_pow_two_gen (F + 2) c2 _ (wv / 2) hlo)
+  · rw [list_map_sum_range]; rfl
+
+/-- the `clifford` line's ℕ value, SPELLED IN THE `define`'s OWN LEFT-ASSOCIATED ORDER. -/
+def cliffUnlookN (Wv wv tOffv : Nat) (tb : Nat → Nat) : Nat :=
+  2 * Wv + (wv / 2 + 1) + ((wv - wv / 2) + 1)
+    + (5 * (2 ^ (wv / 2) - wv / 2 - 1) + wv / 2 + 1)
+    + (5 * (2 ^ (wv - wv / 2) - (wv - wv / 2) - 1) + (wv - wv / 2) + 1)
+    + 3 * czUnlookN Wv (wv / 2) (wv - wv / 2) tOffv tb
+
+def measUnlookN (Wv wv : Nat) : Nat :=
+  Wv + (2 ^ (wv / 2) - wv / 2 - 1) + (2 ^ (wv - wv / 2) - (wv - wv / 2) - 1)
+
+def toffPhaseupN (wv : Nat) : Nat :=
+  (2 ^ (wv / 2) - wv / 2 - 1) + (2 ^ (wv - wv / 2) - (wv - wv / 2) - 1)
+
+theorem toffPhaseup_value (F : Nat) (c : Ctx) (A : SExpr) (wv : Nat)
+    (hA : ∀ f, SExpr.evalF geDefs f c A = ((wv : ℕ) : ℂ)) :
+    SExpr.evalF geDefs (F + 3) c (SExpr.app "toffPhaseup" [A])
+      = ((toffPhaseupN wv : ℕ) : ℂ) := by
+  rw [evalF_app1_unfold "toffPhaseup" "w" _ toffPhaseup_lookup (F + 2) c A, hA (F + 2)]
+  set c1 : Ctx := { c with vars := ("w", ((wv : ℕ) : ℂ)) :: c.vars } with hc1
+  have l1 : ∀ f, SExpr.evalF geDefs f c1 (.var "w") = ((wv : ℕ) : ℂ) := by
+    intro f; rw [evalF_var_any]; simp [hc1, Ctx.lookupVar]
+  exact evalF_add_nat geDefs (F + 2) c1 _ _ _ _
+    (toffPP_value_gen (F + 1) c1 _ (wv / 2) (halfLo_value F c1 _ wv (l1 F)))
+    (toffPP_value_gen (F + 1) c1 _ (wv - wv / 2) (halfHi_value F c1 _ wv (l1 F)))
+
+theorem measUnlookup_value (F : Nat) (c : Ctx) (WE WW : SExpr) (Wv wv : Nat)
+    (hW : ∀ f, SExpr.evalF geDefs f c WE = ((Wv : ℕ) : ℂ))
+    (hw : ∀ f, SExpr.evalF geDefs f c WW = ((wv : ℕ) : ℂ)) :
+    SExpr.evalF geDefs (F + 3) c (SExpr.app "measUnlookup" [WE, WW])
+      = ((measUnlookN Wv wv : ℕ) : ℂ) := by
+  rw [evalF_app2_unfold "measUnlookup" "W" "w" _ measUnlookup_lookup (F + 2) c WE WW,
+      hW (F + 2), hw (F + 2)]
+  set c1 : Ctx :=
+    { c with vars := ("W", ((Wv : ℕ) : ℂ)) :: ("w", ((wv : ℕ) : ℂ)) :: c.vars } with hc1
+  have lW : ∀ f, SExpr.evalF geDefs f c1 (.var "W") = ((Wv : ℕ) : ℂ) := by
+    intro f; rw [evalF_var_any]; simp [hc1, Ctx.lookupVar]
+  have lw : ∀ f, SExpr.evalF geDefs f c1 (.var "w") = ((wv : ℕ) : ℂ) := by
+    intro f; rw [evalF_var_any]; simp [hc1, Ctx.lookupVar]
+  refine evalF_add_nat geDefs (F + 2) c1 _ _
+    (Wv + (2 ^ (wv / 2) - wv / 2 - 1)) (2 ^ (wv - wv / 2) - (wv - wv / 2) - 1) ?_ ?_
+  · exact evalF_add_nat geDefs (F + 2) c1 _ _ Wv (2 ^ (wv / 2) - wv / 2 - 1) (lW (F + 2))
+      (measPPRelease_value_gen F c1 _ (wv / 2) (halfLo_value F c1 _ wv (lw F)))
+  · exact measPPRelease_value_gen F c1 _ (wv - wv / 2) (halfHi_value F c1 _ wv (lw F))
+
+set_option maxHeartbeats 1000000 in
+theorem cliffUnlookup_value (F : Nat) (c : Ctx) (WE WW TO : SExpr) (Wv wv tOffv : Nat)
+    (tb : Nat → Nat)
+    (hW : ∀ f, SExpr.evalF geDefs f c WE = ((Wv : ℕ) : ℂ))
+    (hw : ∀ f, SExpr.evalF geDefs f c WW = ((wv : ℕ) : ℂ))
+    (hTO : ∀ f, SExpr.evalF geDefs f c TO = ((tOffv : ℕ) : ℂ))
+    (harr : ∀ j, c.lookupArr "Tbar" j = ((tb j : ℕ) : ℂ)) :
+    SExpr.evalF geDefs (F + 5) c (SExpr.app "cliffUnlookup" [WE, WW, TO])
+      = ((cliffUnlookN Wv wv tOffv tb : ℕ) : ℂ) := by
+  rw [evalF_app3_unfold "cliffUnlookup" "W" "w" "tOff" _ cliffUnlookup_lookup (F + 4) c WE WW TO,
+      hW (F + 4), hw (F + 4), hTO (F + 4)]
+  set c1 : Ctx :=
+    { c with vars := ("W", ((Wv : ℕ) : ℂ)) :: ("w", ((wv : ℕ) : ℂ))
+                      :: ("tOff", ((tOffv : ℕ) : ℂ)) :: c.vars } with hc1
+  have lW : ∀ f, SExpr.evalF geDefs f c1 (.var "W") = ((Wv : ℕ) : ℂ) := by
+    intro f; rw [evalF_var_any]; simp [hc1, Ctx.lookupVar]
+  have lw : ∀ f, SExpr.evalF geDefs f c1 (.var "w") = ((wv : ℕ) : ℂ) := by
+    intro f; rw [evalF_var_any]; simp [hc1, Ctx.lookupVar]
+  have lt : ∀ f, SExpr.evalF geDefs f c1 (.var "tOff") = ((tOffv : ℕ) : ℂ) := by
+    intro f; rw [evalF_var_any]; simp [hc1, Ctx.lookupVar]
+  have larr : ∀ j, c1.lookupArr "Tbar" j = ((tb j : ℕ) : ℂ) := by
+    intro j; rw [hc1]; exact harr j
+  refine evalF_add_nat geDefs (F + 4) c1 _ _
+    (2 * Wv + (wv / 2 + 1) + ((wv - wv / 2) + 1)
+      + (5 * (2 ^ (wv / 2) - wv / 2 - 1) + wv / 2 + 1)
+      + (5 * (2 ^ (wv - wv / 2) - (wv - wv / 2) - 1) + (wv - wv / 2) + 1))
+    (3 * czUnlookN Wv (wv / 2) (wv - wv / 2) tOffv tb) ?_ ?_
+  · refine evalF_add_nat geDefs (F + 4) c1 _ _
+      (2 * Wv + (wv / 2 + 1) + ((wv - wv / 2) + 1)
+        + (5 * (2 ^ (wv / 2) - wv / 2 - 1) + wv / 2 + 1))
+      (5 * (2 ^ (wv - wv / 2) - (wv - wv / 2) - 1) + (wv - wv / 2) + 1) ?_
+      (cliffPPRelease_value_gen (F + 2) c1 _ (wv - wv / 2)
+        (halfHi_value (F + 2) c1 _ wv (lw (F + 2))))
+    refine evalF_add_nat geDefs (F + 4) c1 _ _
+      (2 * Wv + (wv / 2 + 1) + ((wv - wv / 2) + 1))
+      (5 * (2 ^ (wv / 2) - wv / 2 - 1) + wv / 2 + 1) ?_
+      (cliffPPRelease_value_gen (F + 2) c1 _ (wv / 2)
+        (halfLo_value (F + 2) c1 _ wv (lw (F + 2))))
+    refine evalF_add_nat geDefs (F + 4) c1 _ _
+      (2 * Wv + (wv / 2 + 1)) ((wv - wv / 2) + 1) ?_
+      (cliffPP_value_gen (F + 3) c1 _ (wv - wv / 2) (halfHi_value (F + 2) c1 _ wv (lw (F + 2))))
+    exact evalF_add_nat geDefs (F + 4) c1 _ _ (2 * Wv) (wv / 2 + 1)
+      (evalF_mul_nat geDefs (F + 4) c1 _ _ 2 Wv (evalF_lit_any geDefs (F + 4) c1 2) (lW (F + 4)))
+      (cliffPP_value_gen (F + 3) c1 _ (wv / 2) (halfLo_value (F + 2) c1 _ wv (lw (F + 2))))
+  · exact evalF_mul_nat geDefs (F + 4) c1 _ _ 3
+      (czUnlookN Wv (wv / 2) (wv - wv / 2) tOffv tb)
+      (evalF_lit_any geDefs (F + 4) c1 3)
+      (czUnlookup_value F c1 _ _ _ Wv wv tOffv tb lW lw lt larr)
+
+/-! ### §19c THE TWO NEW CIRCUITS — `powerProductRelease` and `ge2021UnlookPhaseup`
+
+⚠ NEITHER HAS A `spec` BLOCK.  They are internal to `ge2021Unlookup`; there is no column here and
+none is claimed.  ★ `CZ a b` IS `.ctrl a (.Rz b (.lit 0))` (`QParam/GateLang.lean:484`) and a
+`.ctrl` costs its body at one more control, so the frozen price is `crzCost 0 = { cliff := 3 }` —
+the same leaf §13 spends. -/
+
+/-- the `2^(k−1−i)` half-stride, as the artifact spells it. -/
+abbrev pprStride (K I : GExpr) : GExpr := .pow (.lit 2) (.sub (.sub K (.lit 1)) I)
+
+/-- the wire the trip measures.  ⚠ `.var "S"` is the INNER binder, not a parameter. -/
+abbrev pprWire (P K I : GExpr) : GExpr := .add (.add P (.var "S")) (pprStride K I)
+
+/-- the record slot, in the ℕ-monus-hostile spelling the `.prog` documents. -/
+abbrev pprSlot (CB K I : GExpr) : GExpr :=
+  .add (.sub (.add CB (.mul (.sub (.pow (.lit 2) I) (.lit 1)) (.pow (.lit 2) (.sub K I)))) I)
+       (.sub (.var "S") (.lit 1))
+
+abbrev pprBody (K A P CB : GExpr) : Circ :=
+  Circ.seq
+    (Circ.forRange "i" (.lit 0) K
+      (Circ.forRange "S" (.lit 1) (pprStride K (.var "i"))
+        (Circ.seq (Circ.H (pprWire P K (.var "i")))
+          (Circ.seq (Circ.measure (pprWire P K (.var "i")) (pprSlot CB K (.var "i")))
+            (Circ.cif (pprSlot CB K (.var "i"))
+              (Circ.seq
+                (Circ.ctrl (.add P (.var "S"))
+                  (Circ.Rz (.sub (.sub (.add A K) (.lit 1)) (.var "i")) (.lit 0)))
+                (Circ.X (pprWire P K (.var "i")))))))))
+    (Circ.seq
+      (Circ.forRange "i" (.lit 0) K
+        (Circ.CX (.add A (.var "i")) (.add P (.pow (.lit 2) (.var "i")))))
+      (Circ.X P))
+
+theorem powerProductRelease_defines :
+    ∃ d : GadgetDef, GadgetEnv.find geGadgets "powerProductRelease" = some d
+      ∧ d.params = ["k", "addrBase", "ppBase", "cb"]
+      ∧ d.body = pprBody (.var "k") (.var "addrBase") (.var "ppBase") (.var "cb") :=
+  ⟨_, rfl, rfl, rfl⟩
+
+/-- ★ `Σ_{i<m} (2^i − 1) = 2^m − m − 1` — the reflected companion of §12's `sum_two_pow_sub_one`. -/
+theorem sum_two_pow_sub_one' (m : Nat) :
+    ∑ j ∈ Finset.range m, (2 ^ j - 1) = 2 ^ m - m - 1 := by
+  induction m with
+  | zero => rfl
+  | succ p ih =>
+      have hp : p + 1 ≤ 2 ^ p := Nat.succ_le_of_lt Nat.lt_two_pow_self
+      rw [Finset.sum_range_succ, ih, show (2 : Nat) ^ (p + 1) = 2 * 2 ^ p by ring]
+      omega
+
+/-- ★★ …and the CIRCUIT indexes its inner bound by `k − 1 − i`, so the reconciliation is
+`Finset.sum_range_reflect` and nothing else. -/
+theorem sum_two_pow_rev_sub_one (kv : Nat) :
+    ∑ i ∈ Finset.range kv, (2 ^ (kv - 1 - i) - 1) = 2 ^ kv - kv - 1 := by
+  rw [Finset.sum_range_reflect (fun j => 2 ^ j - 1) kv]
+  exact sum_two_pow_sub_one' kv
+
+def ppReleaseCost (kv : Nat) : Cost :=
+  { cliff := 5 * (2 ^ kv - kv - 1) + kv + 1, meas := 2 ^ kv - kv - 1 }
+
+set_option maxHeartbeats 1000000 in
+/-- ★★★★ **`powerProductRelease` PRICES TO `cliffPPRelease` / `measPPRelease`.**  ⚠ No hypothesis on
+`kv`: at `kv = 0` both loops are empty and the circuit is the single `X`, which is exactly
+`5·(2^0 − 0 − 1) + 0 + 1 = 1`.  (Contrast `powerProduct`, which genuinely needs `1 ≤ k`.) -/
+theorem powerProductRelease_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    (kE aE pE cE : GExpr) (m : MapExpr) (hm : m.isId = true) (kv : Nat)
+    (hkE : kE.eval eenv aenv = kv) :
+    (elabAt geGadgets aenv (f + 10) eenv
+        (Circ.call "powerProductRelease" [kE, aE, pE, cE] m)).costN? 0 lenv aenv
+      = some (ppReleaseCost kv) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := powerProductRelease_defines
+  have hsub : d.body.substE (d.params.zip
+      ([kE, aE, pE, cE].map (fun e => GExpr.lit (e.eval eenv aenv))))
+      = pprBody (.lit (kE.eval eenv aenv)) (.lit (aE.eval eenv aenv))
+          (.lit (pE.eval eenv aenv)) (.lit (cE.eval eenv aenv)) := by
+    rw [hparams, hbody]; rfl
+  show (elabAt geGadgets aenv (f + 9 + 1) eenv
+    (Circ.call "powerProductRelease" [kE, aE, pE, cE] m)).costN? 0 lenv aenv = _
+  rw [FormalRV.QParam.elab_call_idM geGadgets aenv (f + 9) eenv hfind [kE, aE, pE, cE] hm,
+      hsub, hkE, show f + 9 = f + 8 + 1 from rfl, FormalRV.QParam.elab_seq]
+  have hn : (GExpr.lit kv).eval eenv aenv - (GExpr.lit 0).eval eenv aenv = kv := by
+    simp [GExpr.eval]
+  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq
+    (x := ({ cliff := 5 * (2 ^ kv - kv - 1), meas := 2 ^ kv - kv - 1 } : Cost))
+    (y := ({ cliff := kv + 1 } : Cost)) ?hA ?hB) ?_
+  case hA =>
+    -- the RELEASE loop: `Σ_{i<k} (2^(k−1−i) − 1)` trips of `{ cliff := 5, meas := 1 }`
+    rw [show f + 8 = f + 7 + 1 from rfl, FormalRV.QParam.elab_forRange]
+    refine Eq.trans (FormalRV.QParamSpec.Grover.cost_unrollAsc_sum lenv aenv 0
+      (fun i => ({ cliff := 5 * (2 ^ (kv - 1 - i) - 1),
+                   meas := 2 ^ (kv - 1 - i) - 1 } : Cost)) ?cell _) ?_
+    case cell =>
+      intro i
+      rw [show f + 7 = f + 6 + 1 from rfl, FormalRV.QParam.elab_forRange]
+      refine Eq.trans (FormalRV.QParamSpec.Grover.cost_unrollAsc_const lenv aenv 0
+        ({ cliff := 5, meas := 1 } : Cost) (fun s => rfl) _) ?_
+      simp only [pprStride, GExpr.eval, List.find?, Option.some_inj, Cost.mk.injEq]
+      and_intros <;> simp <;> omega
+    rw [hn]
+    have hs : ∑ i ∈ Finset.range kv, (2 ^ (kv - 1 - i) - 1) = 2 ^ kv - kv - 1 :=
+      sum_two_pow_rev_sub_one kv
+    have hs5 : ∑ i ∈ Finset.range kv, 5 * (2 ^ (kv - 1 - i) - 1) = 5 * (2 ^ kv - kv - 1) := by
+      rw [← Finset.mul_sum, hs]
+    simp only [Option.some_inj, Cost.mk.injEq]
+    refine ⟨by simp, by simp, hs5, by simp, hs⟩
+  case hB =>
+    -- the UNCOMPUTE cascade and the seed `X`
+    rw [show f + 8 = f + 7 + 1 from rfl, FormalRV.QParam.elab_seq,
+        show f + 7 = f + 6 + 1 from rfl, FormalRV.QParam.elab_forRange]
+    refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq
+      (x := ({ cliff := kv } : Cost)) (y := ({ cliff := 1 } : Cost)) ?_ rfl) ?_
+    · refine Eq.trans (FormalRV.QParamSpec.Grover.cost_unrollAsc_const lenv aenv 0
+        ({ cliff := 1 } : Cost) (fun i => rfl) _) ?_
+      rw [hn]
+      simp only [Option.some_inj, Cost.mk.injEq]
+      all_goals (and_intros <;> first | trivial | omega)
+    · simp only [Option.some_inj, FormalRV.QParamSpec.Grover.cost_add_eq, Cost.mk.injEq]
+      all_goals (and_intros <;> first | trivial | omega)
+  · simp only [Option.some_inj, ppReleaseCost, FormalRV.QParamSpec.Grover.cost_add_eq,
+      Cost.mk.injEq]
+    all_goals (and_intros <;> first | trivial | omega)
+
+/-- the measured position wire — `posBase + segStride·(i//segLen) + posStride·(i%segLen)`. -/
+abbrev phPos (PB SS SL PS : GExpr) : GExpr :=
+  .add (.add PB (.mul SS (.div (.var "i") SL))) (.mul PS (.mod (.var "i") SL))
+
+abbrev phBody (W PB PS SL SS KL KH PL PH TO CB : GExpr) : Circ :=
+  Circ.forRange "i" (.lit 0) W
+    (Circ.seq (Circ.H (phPos PB SS SL PS))
+      (Circ.seq (Circ.measure (phPos PB SS SL PS) (.add CB (.var "i")))
+        (Circ.cif (.add CB (.var "i"))
+          (Circ.seq
+            (Circ.call "maskedPhaseFlips"
+              [KL, KH, PL, PH,
+               .add (.mul TO (.mul W (.pow (.lit 2) KL))) (.mul (.var "i") (.pow (.lit 2) KL))]
+              (MapExpr.gen (.var "#i")))
+            (Circ.X (phPos PB SS SL PS))))))
+
+theorem ge2021UnlookPhaseup_defines :
+    ∃ d : GadgetDef, GadgetEnv.find geGadgets "ge2021UnlookPhaseup" = some d
+      ∧ d.params = ["W", "posBase", "posStride", "segLen", "segStride", "kL", "kH",
+                    "ppLow", "ppHigh", "tOff", "cb"]
+      ∧ d.body = phBody (.var "W") (.var "posBase") (.var "posStride") (.var "segLen")
+                   (.var "segStride") (.var "kL") (.var "kH") (.var "ppLow") (.var "ppHigh")
+                   (.var "tOff") (.var "cb") :=
+  ⟨_, rfl, rfl, rfl⟩
+
+def phaseupCost (Wv kL kH tOffv : Nat) (tb : Nat → Nat) : Cost :=
+  { cliff := 2 * Wv + 3 * czUnlookN Wv kL kH tOffv tb, meas := Wv }
+
+set_option maxHeartbeats 1000000 in
+/-- ★★★★★ **THE VARYING CELL IS A CALL WHOSE THIRD ARGUMENT MOVES.**  §13's
+`maskedPhaseFlips_elab_cost` is already stated at TWO environments and at arbitrary argument
+`GExpr`s, so `cost_call_forRange_sum` instantiates it directly and `costN?_env_congr` is NOT on this
+path — measured, not assumed. -/
+theorem ge2021UnlookPhaseup_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    (WE pbE psE slE ssE kLE kHE plE phE toE cbE : GExpr) (m : MapExpr) (hm : m.isId = true)
+    (tb : Nat → Nat) (hT : aenv.find? (fun p => p.1 == "Tbar") = some ("Tbar", tb))
+    (Wv kL kH tOffv : Nat)
+    (hW : WE.eval eenv aenv = Wv) (hkL : kLE.eval eenv aenv = kL)
+    (hkH : kHE.eval eenv aenv = kH) (hto : toE.eval eenv aenv = tOffv) :
+    (elabAt geGadgets aenv (f + 12) eenv
+        (Circ.call "ge2021UnlookPhaseup"
+          [WE, pbE, psE, slE, ssE, kLE, kHE, plE, phE, toE, cbE] m)).costN? 0 lenv aenv
+      = some (phaseupCost Wv kL kH tOffv tb) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := ge2021UnlookPhaseup_defines
+  have hsub : d.body.substE (d.params.zip
+      ([WE, pbE, psE, slE, ssE, kLE, kHE, plE, phE, toE, cbE].map
+        (fun e => GExpr.lit (e.eval eenv aenv))))
+      = phBody (.lit (WE.eval eenv aenv)) (.lit (pbE.eval eenv aenv)) (.lit (psE.eval eenv aenv))
+          (.lit (slE.eval eenv aenv)) (.lit (ssE.eval eenv aenv)) (.lit (kLE.eval eenv aenv))
+          (.lit (kHE.eval eenv aenv)) (.lit (plE.eval eenv aenv)) (.lit (phE.eval eenv aenv))
+          (.lit (toE.eval eenv aenv)) (.lit (cbE.eval eenv aenv)) := by
+    rw [hparams, hbody]; rfl
+  show (elabAt geGadgets aenv ((f + 10) + 2) eenv
+    (Circ.call "ge2021UnlookPhaseup"
+      [WE, pbE, psE, slE, ssE, kLE, kHE, plE, phE, toE, cbE] m)).costN? 0 lenv aenv = _
+  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_call_forRange_sum
+    (genv := geGadgets) (aenv := aenv) eenv lenv (f + 10) hfind
+    [WE, pbE, psE, slE, ssE, kLE, kHE, plE, phE, toE, cbE] hm rfl hsub
+    (fun i => ({ cliff := 2 + 3 * czMaskedN kL kH (tOffv * (Wv * 2 ^ kL) + i * 2 ^ kL) tb,
+                 meas := 1 } : Cost)) ?cell) ?_
+  case cell =>
+    intro i
+    rw [show f + 10 = f + 9 + 1 from rfl, FormalRV.QParam.elab_seq,
+        show f + 9 = f + 8 + 1 from rfl, FormalRV.QParam.elab_seq,
+        show f + 8 = f + 7 + 1 from rfl, FormalRV.QParam.elab_cif,
+        show f + 7 = f + 6 + 1 from rfl, FormalRV.QParam.elab_seq]
+    have hmpf := maskedPhaseFlips_elab_cost (aenv := aenv)
+      (("i", (GExpr.lit 0).eval eenv aenv + i) :: eenv) lenv f
+      (.lit (kLE.eval eenv aenv)) (.lit (kHE.eval eenv aenv)) (.lit (plE.eval eenv aenv))
+      (.lit (phE.eval eenv aenv))
+      (.add (.mul (.lit (toE.eval eenv aenv))
+              (.mul (.lit (WE.eval eenv aenv)) (.pow (.lit 2) (.lit (kLE.eval eenv aenv)))))
+            (.mul (.var "i") (.pow (.lit 2) (.lit (kLE.eval eenv aenv)))))
+      (MapExpr.gen (.var "#i")) rfl tb hT kL kH
+      (tOffv * (Wv * 2 ^ kL) + i * 2 ^ kL)
+      (by simpa [GExpr.eval] using hkL) (by simpa [GExpr.eval] using hkH)
+      (by simp [GExpr.eval, hkL, hW, hto])
+    refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq (x := ({ cliff := 1 } : Cost)) rfl
+      (FormalRV.QParamSpec.Grover.cost_seq (x := ({ meas := 1 } : Cost)) rfl
+        (show (Circ.cif _ (Circ.seq
+            (elabAt geGadgets aenv (f + 6)
+              (("i", (GExpr.lit 0).eval eenv aenv + i) :: eenv)
+              (Circ.call "maskedPhaseFlips" _ (MapExpr.gen (.var "#i"))))
+            (elabAt geGadgets aenv (f + 6)
+              (("i", (GExpr.lit 0).eval eenv aenv + i) :: eenv) (Circ.X _)))).costN? 0 lenv aenv
+          = some ({ cliff := 3 * czMaskedN kL kH (tOffv * (Wv * 2 ^ kL) + i * 2 ^ kL) tb + 1 }
+                    : Cost) from ?_))) ?_
+    · show (Circ.seq _ _).costN? 0 lenv aenv = _
+      refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq hmpf
+        (show (elabAt geGadgets aenv (f + 6)
+            (("i", (GExpr.lit 0).eval eenv aenv + i) :: eenv)
+            (Circ.X (phPos (.lit (pbE.eval eenv aenv)) (.lit (ssE.eval eenv aenv))
+              (.lit (slE.eval eenv aenv)) (.lit (psE.eval eenv aenv))))).costN? 0 lenv aenv
+          = some ({ cliff := 1 } : Cost) from rfl)) ?_
+      simp only [Option.some_inj, maskedPhaseFlipsCost,
+        FormalRV.QParamSpec.Grover.cost_add_eq, Cost.mk.injEq]
+      all_goals (and_intros <;> first | trivial | omega)
+    · simp only [Option.some_inj, FormalRV.QParamSpec.Grover.cost_add_eq, Cost.mk.injEq]
+      all_goals (and_intros <;> first | trivial | omega)
+  · have hn : (GExpr.lit (WE.eval eenv aenv)).eval eenv aenv
+        - (GExpr.lit 0).eval eenv aenv = Wv := by simp [GExpr.eval, hW]
+    rw [hn]
+    simp only [Option.some_inj, phaseupCost, czUnlookN, Cost.mk.injEq]
+    refine ⟨by simp, by simp, ?_, by simp, by simp⟩
+    rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, smul_eq_mul,
+        ← Finset.mul_sum]
+    omega
+
+/-! ### §19d THE COMPOSITION — five calls, right-nested -/
+
+abbrev unlookBody (W PB PS SL SS WW AB PL PH TO CB : GExpr) : Circ :=
+  Circ.seq
+    (Circ.call "powerProduct" [.div WW (.lit 2), AB, PL] (MapExpr.gen (.var "#i")))
+    (Circ.seq
+      (Circ.call "powerProduct"
+        [.sub WW (.div WW (.lit 2)), .add AB (.div WW (.lit 2)), PH]
+        (MapExpr.gen (.var "#i")))
+      (Circ.seq
+        (Circ.call "ge2021UnlookPhaseup"
+          [W, PB, PS, SL, SS, .div WW (.lit 2), .sub WW (.div WW (.lit 2)), PL, PH, TO, CB]
+          (MapExpr.gen (.var "#i")))
+        (Circ.seq
+          (Circ.call "powerProductRelease"
+            [.div WW (.lit 2), AB, PL, .add CB W] (MapExpr.gen (.var "#i")))
+          (Circ.call "powerProductRelease"
+            [.sub WW (.div WW (.lit 2)), .add AB (.div WW (.lit 2)), PH,
+             .add (.add CB W)
+               (.sub (.sub (.pow (.lit 2) (.div WW (.lit 2))) (.div WW (.lit 2))) (.lit 1))]
+            (MapExpr.gen (.var "#i"))))))
+
+theorem ge2021Unlookup_defines :
+    ∃ d : GadgetDef, GadgetEnv.find geGadgets "ge2021Unlookup" = some d
+      ∧ d.params = ["W", "posBase", "posStride", "segLen", "segStride", "w", "addrBase",
+                    "ppLow", "ppHigh", "tOff", "cb"]
+      ∧ d.body = unlookBody (.var "W") (.var "posBase") (.var "posStride") (.var "segLen")
+                   (.var "segStride") (.var "w") (.var "addrBase") (.var "ppLow") (.var "ppHigh")
+                   (.var "tOff") (.var "cb") :=
+  ⟨_, rfl, rfl, rfl⟩
+
+def unlookCost (Wv wv tOffv : Nat) (tb : Nat → Nat) : Cost :=
+  { t := 7 * toffPhaseupN wv, toff := toffPhaseupN wv,
+    cliff := cliffUnlookN Wv wv tOffv tb, meas := measUnlookN Wv wv }
+
+set_option maxHeartbeats 1000000 in
+/-- ★★★★★★ **THE FIVE-WAY `.seq`, PRICED.**  ⚠ `hw2 : 2 ≤ wv` is the CIRCUIT half's hypothesis
+only — see §19's header. -/
+theorem ge2021Unlookup_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    (WE pbE psE slE ssE wE abE plE phE toE cbE : GExpr) (m : MapExpr) (hm : m.isId = true)
+    (tb : Nat → Nat) (hT : aenv.find? (fun p => p.1 == "Tbar") = some ("Tbar", tb))
+    (Wv wv tOffv : Nat)
+    (hW : WE.eval eenv aenv = Wv) (hw : wE.eval eenv aenv = wv)
+    (hto : toE.eval eenv aenv = tOffv) (hw2 : 2 ≤ wv) :
+    (elabAt geGadgets aenv (f + 16) eenv
+        (Circ.call "ge2021Unlookup"
+          [WE, pbE, psE, slE, ssE, wE, abE, plE, phE, toE, cbE] m)).costN? 0 lenv aenv
+      = some (unlookCost Wv wv tOffv tb) := by
+  subst hW; subst hw; subst hto
+  obtain ⟨d, hfind, hparams, hbody⟩ := ge2021Unlookup_defines
+  have hsub : d.body.substE (d.params.zip
+      ([WE, pbE, psE, slE, ssE, wE, abE, plE, phE, toE, cbE].map
+        (fun e => GExpr.lit (e.eval eenv aenv))))
+      = unlookBody (.lit (WE.eval eenv aenv)) (.lit (pbE.eval eenv aenv))
+          (.lit (psE.eval eenv aenv)) (.lit (slE.eval eenv aenv)) (.lit (ssE.eval eenv aenv))
+          (.lit (wE.eval eenv aenv)) (.lit (abE.eval eenv aenv)) (.lit (plE.eval eenv aenv))
+          (.lit (phE.eval eenv aenv)) (.lit (toE.eval eenv aenv))
+          (.lit (cbE.eval eenv aenv)) := by
+    rw [hparams, hbody]; rfl
+  show (elabAt geGadgets aenv (f + 15 + 1) eenv
+    (Circ.call "ge2021Unlookup"
+      [WE, pbE, psE, slE, ssE, wE, abE, plE, phE, toE, cbE] m)).costN? 0 lenv aenv = _
+  rw [FormalRV.QParam.elab_call_idM geGadgets aenv (f + 15) eenv hfind
+        [WE, pbE, psE, slE, ssE, wE, abE, plE, phE, toE, cbE] hm, hsub,
+      show f + 15 = f + 14 + 1 from rfl, FormalRV.QParam.elab_seq,
+      show f + 14 = f + 13 + 1 from rfl, FormalRV.QParam.elab_seq,
+      show f + 13 = f + 12 + 1 from rfl, FormalRV.QParam.elab_seq,
+      show f + 12 = f + 11 + 1 from rfl, FormalRV.QParam.elab_seq]
+  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq
+    (powerProduct_elab_cost eenv lenv (f + 7) _ _ _ (MapExpr.gen (.var "#i")) rfl
+      (wE.eval eenv aenv / 2) rfl (by omega))
+    (FormalRV.QParamSpec.Grover.cost_seq
+      (powerProduct_elab_cost eenv lenv (f + 6) _ _ _ (MapExpr.gen (.var "#i")) rfl
+        (wE.eval eenv aenv - wE.eval eenv aenv / 2) rfl (by omega))
+      (FormalRV.QParamSpec.Grover.cost_seq
+        (ge2021UnlookPhaseup_elab_cost eenv lenv f _ _ _ _ _ _ _ _ _ _ _
+          (MapExpr.gen (.var "#i")) rfl tb hT
+          (WE.eval eenv aenv) (wE.eval eenv aenv / 2)
+          (wE.eval eenv aenv - wE.eval eenv aenv / 2) (toE.eval eenv aenv) rfl rfl rfl rfl)
+        (FormalRV.QParamSpec.Grover.cost_seq
+          (powerProductRelease_elab_cost eenv lenv (f + 1) _ _ _ _
+            (MapExpr.gen (.var "#i")) rfl (wE.eval eenv aenv / 2) rfl)
+          (powerProductRelease_elab_cost eenv lenv (f + 1) _ _ _ _
+            (MapExpr.gen (.var "#i")) rfl
+            (wE.eval eenv aenv - wE.eval eenv aenv / 2) rfl))))) ?_
+  simp only [Option.some_inj, unlookCost, toffPhaseupN, cliffUnlookN, measUnlookN,
+    powerProductCost, ppReleaseCost, phaseupCost,
+    FormalRV.QParamSpec.Grover.cost_add_eq, Cost.mk.injEq]
+  all_goals (and_intros <;> first | trivial | omega)
+
+/-! ### §19e THE PARSE PIN AND THE COLUMN -/
+
+theorem ge2021Unlookup_resource_is_the_parse :
+    geUnlookReq.resource =
+      [ (ResKey.toffoli, .app "toffPhaseup" [.var "w"])
+      , (ResKey.t, .mul (.lit 7) (.app "toffPhaseup" [.var "w"]))
+      , (ResKey.clifford, .app "cliffUnlookup" [.var "W", .var "w", .var "tOff"])
+      , (ResKey.rot, .lit 0)
+      , (ResKey.meas, .app "measUnlookup" [.var "W", .var "w"]) ] := rfl
+
+/-- ★★★★ **`ge2021Unlookup`'s `resource` COLUMN HOLDS.**  All FIVE declared keys are `specCostOK`
+keys, so nothing here reads as `True`.  ⚠ NO hypothesis on `wv` — the SPEC half is true at every
+width, including the `wv = 1` the circuit half cannot price. -/
+theorem ge2021Unlookup_R_count_parsed (dim Wv wv tOffv : Nat) (tb : Nat → Nat) :
+    specCostOK geUnlookReq geDefs 64 (geCtxU dim Wv wv tOffv tb)
+      (unlookCost Wv wv tOffv tb) := by
+  have lW : ∀ f, SExpr.evalF geDefs f (geCtxU dim Wv wv tOffv tb) (.var "W")
+      = ((Wv : ℕ) : ℂ) := by
+    intro f; rw [evalF_var_any]; exact lookU_W dim Wv wv tOffv tb
+  have lw : ∀ f, SExpr.evalF geDefs f (geCtxU dim Wv wv tOffv tb) (.var "w")
+      = ((wv : ℕ) : ℂ) := by
+    intro f; rw [evalF_var_any]; exact lookU_w dim Wv wv tOffv tb
+  have lt : ∀ f, SExpr.evalF geDefs f (geCtxU dim Wv wv tOffv tb) (.var "tOff")
+      = ((tOffv : ℕ) : ℂ) := by
+    intro f; rw [evalF_var_any]; exact lookU_tOff dim Wv wv tOffv tb
+  have larr : ∀ j, (geCtxU dim Wv wv tOffv tb).lookupArr "Tbar" j = ((tb j : ℕ) : ℂ) :=
+    geCtxU_lookupTbar dim Wv wv tOffv tb
+  have htoff : SExpr.evalF geDefs 64 (geCtxU dim Wv wv tOffv tb)
+      (SExpr.app "toffPhaseup" [.var "w"]) = ((toffPhaseupN wv : ℕ) : ℂ) :=
+    toffPhaseup_value 61 _ _ wv lw
+  have hcliff : SExpr.evalF geDefs 64 (geCtxU dim Wv wv tOffv tb)
+      (SExpr.app "cliffUnlookup" [.var "W", .var "w", .var "tOff"])
+      = ((cliffUnlookN Wv wv tOffv tb : ℕ) : ℂ) :=
+    cliffUnlookup_value 59 _ _ _ _ Wv wv tOffv tb lW lw lt larr
+  have hmeas : SExpr.evalF geDefs 64 (geCtxU dim Wv wv tOffv tb)
+      (SExpr.app "measUnlookup" [.var "W", .var "w"]) = ((measUnlookN Wv wv : ℕ) : ℂ) :=
+    measUnlookup_value 61 _ _ _ Wv wv lW lw
+  intro key val hmem
+  rw [ge2021Unlookup_resource_is_the_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
+  · exact toI_of_natCast_eq (m := toffPhaseupN wv) htoff
+  · refine toI_of_natCast_eq (m := 7 * toffPhaseupN wv) ?_
+    rw [evalF_mul', evalF_lit', htoff]
+    show _ = ((7 * toffPhaseupN wv : ℕ) : ℂ)
+    push_cast; ring
+  · exact toI_of_natCast_eq (m := cliffUnlookN Wv wv tOffv tb) hcliff
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', unlookCost])
+  · exact toI_of_natCast_eq (m := measUnlookN Wv wv) hmeas
+
+/-- ★★★★★★ **THE COLUMN, WELDED.** -/
+theorem ge2021Unlookup_R_count_parsed_holds (dim Wv wv tOffv : Nat) (tb : Nat → Nat)
+    (hw2 : 2 ≤ wv) (env : VarEnv) (off : Nat)
+    (WE pbE psE slE ssE wE abE plE phE toE cbE : GExpr) (m : MapExpr) (hm : m.isId = true)
+    (hW : WE.eval env [("Tbar", tb)] = Wv) (hw : wE.eval env [("Tbar", tb)] = wv)
+    (hto : toE.eval env [("Tbar", tb)] = tOffv) :
+    SpecCost env [("Tbar", tb)]
+      (elabAt geGadgets [("Tbar", tb)] (off + 16) env
+        (Circ.call "ge2021Unlookup"
+          [WE, pbE, psE, slE, ssE, wE, abE, plE, phE, toE, cbE] m))
+      geUnlookReq geDefs 64 (geCtxU dim Wv wv tOffv tb) :=
+  Meaning.SpecCost.intro
+    (ge2021Unlookup_elab_cost env env off WE pbE psE slE ssE wE abE plE phE toE cbE m hm tb rfl
+      Wv wv tOffv hW hw hto hw2)
+    (ge2021Unlookup_R_count_parsed dim Wv wv tOffv tb)
+
+/-! ### §19f ⚠ ANTI-VACUITY — EVERY `requires` CONJUNCT CHECKED NUMERICALLY
+
+`ge2021Unlookup` at `W = 3, posBase = 20, posStride = 1, segLen = 3, segStride = 3, w = 2,
+addrBase = 0, ppLow = 2, ppHigh = 4, tOff = 0, cb = 0`, `dim = 64`, table `fun j => (7j+3)%8`.
+`halfLo 2 = 1`, `halfHi 2 = 1`, `2^1 = 2`, and `posWire(20,1,3,3,i) = 20 + 3·(i//3) + 1·(i%3)`
+gives `20, 21, 22`:
+
+* `0 < W` — `0 < 3` ✓ · `0 < w` — `0 < 2` ✓ · `0 < segLen` — `0 < 3` ✓ · `0 < posStride` ✓;
+* the position wires are pairwise distinct — `{20,21,22}` ✓;
+* `posWire u ≠ ppLow + S` for `S < 2` — `{20,21,22} ∩ {2,3} = ∅` ✓;
+* `posWire u ≠ ppHigh + S` for `S < 2` — `{20,21,22} ∩ {4,5} = ∅` ✓;
+* `posWire u ≠ addrBase + j` for `j < 2` — `{20,21,22} ∩ {0,1} = ∅` ✓;
+* `posWire u < dim` — `22 < 64` ✓;
+* `addrBase + w ≤ ppLow` — `0 + 2 ≤ 2` ✓;
+* `ppLow + 2^halfLo(w) ≤ ppHigh` — `2 + 2 ≤ 4` ✓;
+* `ppHigh + 2^halfHi(w) ≤ dim` — `4 + 2 = 6 ≤ 64` ✓.
+
+★ And `2 ≤ w` — the CIRCUIT half's extra hypothesis — holds at `w = 2`, so the witness is a point
+BOTH halves admit.  ⚠ The cost is NONZERO on two keys (`cliff := 35`, `meas := 3`), read off the
+elaborator, not asserted. -/
+
+theorem ge2021Unlookup_circuit_costs_thirtyfive_clifford :
+    Circ.cost? [] [("Tbar", fun j => (7 * j + 3) % 8)]
+      (elabAt geGadgets [("Tbar", fun j => (7 * j + 3) % 8)] 40 []
+        (Circ.call "ge2021Unlookup"
+          [.lit 3, .lit 20, .lit 1, .lit 3, .lit 3, .lit 2, .lit 0, .lit 2, .lit 4, .lit 0,
+           .lit 0] MapExpr.idM))
+      = some { cliff := 35, meas := 3 } := rfl
+
+/-- ★ THE SECOND WIDTH — `w = 4, W = 5, tOff = 1`, where the Toffoli and `t` keys are NONZERO too
+(`halfLo 4 = halfHi 4 = 2`, `toffPP 2 = 1`). -/
+theorem ge2021Unlookup_circuit_costs_two_toffoli_at_width_four :
+    Circ.cost? [] [("Tbar", fun j => (7 * j + 3) % 8)]
+      (elabAt geGadgets [("Tbar", fun j => (7 * j + 3) % 8)] 60 []
+        (Circ.call "ge2021Unlookup"
+          [.lit 5, .lit 40, .lit 1, .lit 5, .lit 5, .lit 4, .lit 0, .lit 4, .lit 8, .lit 1,
+           .lit 0] MapExpr.idM))
+      = some { t := 14, toff := 2, cliff := 128, meas := 7 } := rfl
+
+theorem ge2021Unlookup_column_is_satisfiable :
+    SpecCost [] [("Tbar", fun j => (7 * j + 3) % 8)]
+      (elabAt geGadgets [("Tbar", fun j => (7 * j + 3) % 8)] (0 + 16) []
+        (Circ.call "ge2021Unlookup"
+          [.lit 3, .lit 20, .lit 1, .lit 3, .lit 3, .lit 2, .lit 0, .lit 2, .lit 4, .lit 0,
+           .lit 0] MapExpr.idM))
+      geUnlookReq geDefs 64 (geCtxU 64 3 2 0 (fun j => (7 * j + 3) % 8)) :=
+  ge2021Unlookup_R_count_parsed_holds 64 3 2 0 (fun j => (7 * j + 3) % 8) (by omega) [] 0
+    (.lit 3) (.lit 20) (.lit 1) (.lit 3) (.lit 3) (.lit 2) (.lit 0) (.lit 2) (.lit 4) (.lit 0)
+    (.lit 0) MapExpr.idM rfl rfl rfl rfl
+
+/-! ### §19g ⚠⚠ THE NEGATIVE CONTROLS -/
+
+/-- ⚠⚠ **AT ZERO FUEL THE CALL SURVIVES AND `Circ.cost?` REFUSES** — which is what makes the `∃`
+inside `SpecCost` load-bearing on THIS unit's own subject term. -/
+theorem ge2021Unlookup_unelaborated_call_refuses_to_price (env : VarEnv) :
+    Circ.cost? env [("Tbar", fun j => (7 * j + 3) % 8)]
+      (elabAt geGadgets [("Tbar", fun j => (7 * j + 3) % 8)] 0 env
+        (Circ.call "ge2021Unlookup"
+          [.lit 3, .lit 20, .lit 1, .lit 3, .lit 3, .lit 2, .lit 0, .lit 2, .lit 4, .lit 0,
+           .lit 0] MapExpr.idM))
+      = none := rfl
+
+/-- ⚠⚠ **A TABLE-BLIND COST IS REFUTED BY THIS VERY COLUMN.**  Had `geCtxU` been `ctxOf` alone, the
+`Σ` inside `czUnlookup` would have read every `Tbar[…]` as `0` and the `clifford` key would have come
+out `cliffUnlookN` with its `3·czUnlookup` term deleted — which this says is FALSE whenever the
+window has a set bit. -/
+theorem ge2021Unlookup_refutes_a_table_blind_cost (dim Wv wv tOffv : Nat) (tb : Nat → Nat)
+    (hnz : czUnlookN Wv (wv / 2) (wv - wv / 2) tOffv tb ≠ 0) :
+    ¬ specCostOK geUnlookReq geDefs 64 (geCtxU dim Wv wv tOffv tb)
+        { unlookCost Wv wv tOffv tb with
+          cliff := cliffUnlookN Wv wv tOffv tb
+                     - 3 * czUnlookN Wv (wv / 2) (wv - wv / 2) tOffv tb } := by
+  intro h
+  have hgood := ge2021Unlookup_R_count_parsed dim Wv wv tOffv tb
+  have hmem : (ResKey.clifford,
+      (SExpr.app "cliffUnlookup" [.var "W", .var "w", .var "tOff"]))
+        ∈ geUnlookReq.resource := by
+    rw [ge2021Unlookup_resource_is_the_parse]; simp
+  have h1 := h _ _ hmem
+  have h2 := hgood _ _ hmem
+  dsimp only at h1 h2
+  rw [← h1] at h2
+  simp only [unlookCost, cliffUnlookN] at h2
+  omega
+
+/-- ⚠ …and a cost that gets the `meas` key wrong by the two `powerProductRelease` bands is refuted
+too.  ★ `measUnlookup` is `W + measPPRelease(halfLo) + measPPRelease(halfHi)`, and the second and
+third summands are exactly what the `.prog`'s own §RECORD note says had to be added to every
+stride. -/
+theorem ge2021Unlookup_refutes_a_release_blind_meas (dim Wv wv tOffv : Nat) (tb : Nat → Nat)
+    (hnz : (2 ^ (wv / 2) - wv / 2 - 1) + (2 ^ (wv - wv / 2) - (wv - wv / 2) - 1) ≠ 0) :
+    ¬ specCostOK geUnlookReq geDefs 64 (geCtxU dim Wv wv tOffv tb)
+        { unlookCost Wv wv tOffv tb with meas := Wv } := by
+  intro h
+  have hgood := ge2021Unlookup_R_count_parsed dim Wv wv tOffv tb
+  have hmem : (ResKey.meas, (SExpr.app "measUnlookup" [.var "W", .var "w"]))
+      ∈ geUnlookReq.resource := by
+    rw [ge2021Unlookup_resource_is_the_parse]; simp
+  have h1 := h _ _ hmem
+  have h2 := hgood _ _ hmem
+  dsimp only at h1 h2
+  rw [← h1] at h2
+  simp only [unlookCost, measUnlookN] at h2
+  omega
+
+-- §19 — the root of the remaining chain (2026-08-25)
+#print axioms halfLo_value
+#print axioms halfHi_value
+#print axioms toffPP_value_gen
+#print axioms cliffPP_value_gen
+#print axioms cliffPPRelease_value_gen
+#print axioms measPPRelease_value_gen
+#print axioms czMasked_value_gen
+#print axioms czUnlookup_value
+#print axioms cliffUnlookup_value
+#print axioms measUnlookup_value
+#print axioms toffPhaseup_value
+#print axioms powerProductRelease_defines
+#print axioms powerProductRelease_elab_cost
+#print axioms ge2021UnlookPhaseup_defines
+#print axioms ge2021UnlookPhaseup_elab_cost
+#print axioms ge2021Unlookup_defines
+#print axioms ge2021Unlookup_elab_cost
+#print axioms ge2021Unlookup_resource_is_the_parse
+#print axioms ge2021Unlookup_R_count_parsed
+#print axioms ge2021Unlookup_R_count_parsed_holds
+#print axioms ge2021Unlookup_column_is_satisfiable
+#print axioms ge2021Unlookup_circuit_costs_thirtyfive_clifford
+#print axioms ge2021Unlookup_circuit_costs_two_toffoli_at_width_four
+#print axioms ge2021Unlookup_unelaborated_call_refuses_to_price
+#print axioms ge2021Unlookup_refutes_a_table_blind_cost
+#print axioms ge2021Unlookup_refutes_a_release_blind_meas
+
 end FormalRV.Audit.GidneyEkera2021.ResourceProof
