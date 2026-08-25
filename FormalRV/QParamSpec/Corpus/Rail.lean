@@ -1000,6 +1000,207 @@ theorem valN_sum_shr_succ_is_satisfiable (de : DefEnv) (fuel : Nat) :
         (by norm_num)]
   norm_num [binWeight]
 
+/-! ### §8b″ ★★★★★★ **`w(n)` AS THE `.prog` ACTUALLY WRITES IT — AND THE THREE CARRY-TREE SUMS**
+
+⚠⚠ §8b′ names the closed form `binWeight` on the LEAN side and says, correctly, that `w` is not a
+grammar leaf.  What it did not supply is the bridge to the way a `.prog` is FORCED to write the
+weight: `define wgt(n) = popCount(n, n)` over the corpus-wide `popCount` — i.e. `Σ i < n . bit(n,i)`
+— because that is the only popcount the grammar has.  `Audit/CainXu2026/ResourceProof.lean` §13
+already transports `popCount(X,N)` through `evalF`; what was missing, and is supplied here, is that
+**`popCount n n` and `binWeight n` are the same natural number**, so a Draper line written in
+`wgt(n)` and a Σ-of-shifts produced by a loop meet.
+
+★ AND THE THREE SUMS THE CARRY TREE ACTUALLY PRODUCES.  Draper's reversible carry-status circuit
+(`log-adder.tex:370/379/389`) is three round families whose trip counts are
+`⌊n/2ˢ⌋ − 1`, `⌊n/2ˢ⌋` and `⌈⌊n/2ˢ⌋/2⌉ − 1`; the closed forms are `n − w(n) − ⌊log n⌋`,
+`n − w(n)` and `n − ⌊log n⌋ − 1`.  All three are stated ADDITIVELY below — `A + w(n) + lg = n`
+rather than `A = n − w(n) − lg` — because ℕ monus is not what a `resource` line means: the line is
+read through `toI` into ℤ, and the additive form is the one that `push_cast` can move across that
+boundary without a side condition.  ⚠ That choice is load-bearing, not cosmetic.
+
+⚠ THE HYPOTHESIS IS ALWAYS `2^lg ≤ n < 2·2^lg`, which is exactly the `requires` every QCLA gadget
+in `80_CainXu2026.prog` carries, and it PINS `lg = ⌊log₂ n⌋` (`log_eq_of_pow_le` below).  Nothing
+here needs a caller-supplied log to be honest. -/
+
+/-- `Σ_{k<b} [bit k of s] = w(s)` once `b` is past the top set bit.  ⚠ The induction peels at the
+    BOTTOM (`Finset.sum_range_succ'`) because `Nat.digits` recurses on `s / 2`, not on `s`'s top
+    bit; a tail peel cannot take the step. -/
+theorem sumbits_eq_binWeight : ∀ (b s : Nat), s < 2 ^ b →
+    (∑ k ∈ Finset.range b, (if s.testBit k then 1 else 0)) = binWeight s := by
+  intro b
+  induction b with
+  | zero => intro s hs; interval_cases s; simp [binWeight]
+  | succ m ih =>
+      intro s hs
+      rw [Finset.sum_range_succ']
+      have hd : s / 2 < 2 ^ m := by rw [pow_succ] at hs; omega
+      simp only [fun k => Nat.testBit_succ s k]
+      rw [ih (s / 2) hd]
+      rcases Nat.eq_zero_or_pos s with rfl | hs0
+      · simp [binWeight]
+      · have hb0 : (if s.testBit 0 then 1 else 0) = s % 2 := by
+          rcases Nat.even_or_odd s with he | ho
+          · simp [Nat.testBit_zero, Nat.even_iff.mp he]
+          · simp [Nat.testBit_zero, Nat.odd_iff.mp ho]
+        have hbw : binWeight s = s % 2 + binWeight (s / 2) := by
+          conv_lhs => rw [binWeight, Nat.digits_def' (by norm_num : (1 : Nat) < 2) hs0]
+          simp [binWeight]
+        rw [hb0, hbw]; omega
+
+/-- ★ `Σ_{k<m} [bit k of s]` IS the corpus `popCount` — the `Finset` form `evalF` hands back.
+    ⚠ NAMED APART from `ResourceProof.sum_range_testBit_eq_popCount`, which is the same fact in an
+    audit file's own namespace; this is the rail's copy and the audit file may drop its own. -/
+theorem sum_testBit_eq_popCount (s : Nat) : ∀ m,
+    (∑ k ∈ Finset.range m, (if s.testBit k then 1 else 0)) = popCount s m := by
+  intro m
+  induction m with
+  | zero => simp [popCount]
+  | succ p ih => rw [Finset.sum_range_succ, ih, popCount_succ]
+
+/-- ★★★★★★ **THE BRIDGE: the corpus `popCount` IS `binWeight`** whenever the window is past the
+    top set bit. -/
+theorem popCount_eq_binWeight (s b : Nat) (h : s < 2 ^ b) : popCount s b = binWeight s := by
+  rw [← sum_testBit_eq_popCount, sumbits_eq_binWeight b s h]
+
+/-- ★★★★★★ **…AND AT THE `.prog`'s OWN WINDOW.**  `define wgt(n) = popCount(n, n)`: every set bit
+    of `n` sits strictly below index `n`, so the corpus definition is Draper's `w` exactly. -/
+theorem wgt_eq_binWeight (n : Nat) : popCount n n = binWeight n :=
+  popCount_eq_binWeight n n Nat.lt_two_pow_self
+
+/-- ★★★★★ **THE ADDITIVE FORM OF §8b′'s IDENTITY, AT THE BOUND A LOOP ACTUALLY RUNS TO.**
+    `n < 2^(b+1)` — one weaker than `sum_shr_eq_sub_binWeight`'s — because a carry tree over an
+    `n`-bit register runs `⌊log n⌋` rounds, not `⌊log n⌋ + 1`, and the last term is already `0`. -/
+theorem sum_shr_add_binWeight (n b : Nat) (hb : n < 2 ^ (b + 1)) :
+    (∑ i ∈ Finset.range b, n / 2 ^ (i + 1)) + binWeight n = n := by
+  have h := sum_shr_eq_sub_binWeight n (b + 1) hb
+  rw [Finset.sum_range_succ, Nat.div_eq_of_lt hb] at h
+  have := binWeight_le n
+  omega
+
+/-- ⚠ `2^lg ≤ n < 2·2^lg` PINS the log — so a gadget's `lg` parameter is not a second, independent
+    quantity and `ilog2 n` may be rewritten to it. -/
+theorem log_eq_of_pow_le (n lg : Nat) (hlo : 2 ^ lg ≤ n) (hhi : n < 2 * 2 ^ lg) :
+    Nat.log 2 n = lg :=
+  Nat.log_eq_of_pow_le_of_lt_pow hlo (by rw [pow_succ]; omega)
+
+/-- ★ `Σ (f k − 1) + m = Σ f k` on a family with no empty cell — the ℕ-monus-free way to say that
+    a round family's trip count is "one fewer than the shift".  ⚠ Stated additively for the reason
+    §8b″'s header gives. -/
+theorem sum_sub_one (f : Nat → Nat) : ∀ m, (∀ k, k < m → 1 ≤ f k) →
+    (∑ k ∈ Finset.range m, (f k - 1)) + m = ∑ k ∈ Finset.range m, f k := by
+  intro m
+  induction m with
+  | zero => simp
+  | succ p ih =>
+      intro h
+      rw [Finset.sum_range_succ, Finset.sum_range_succ, ← ih (fun k hk => h k (by omega))]
+      have := h p (by omega)
+      omega
+
+/-- ★ `⌈⌊n/2ᵏ⌋/2⌉ = ⌊n/2^(k+1)⌋ + [bit k of n]` — the C-round trip count, split into the part the
+    weight identity eats and the part the popcount does.  ⚠ `(m+1)/2` is a CEILING written the way
+    the `.prog` must write it (the grammar has `//` and no `⌈⌉`). -/
+theorem half_succ_shr (n k : Nat) :
+    (n / 2 ^ k + 1) / 2 = n / 2 ^ (k + 1) + (if n.testBit k then 1 else 0) := by
+  have hdd : n / 2 ^ k / 2 = n / 2 ^ (k + 1) := by rw [Nat.div_div_eq_div_mul, ← pow_succ]
+  have hb : (if n.testBit k then (1 : Nat) else 0) = n / 2 ^ k % 2 := by
+    rw [Nat.testBit_eq_decide_div_mod_eq]
+    by_cases h : n / 2 ^ k % 2 = 1
+    · simp [h]
+    · have h0 : n / 2 ^ k % 2 = 0 := by omega
+      simp [h0]
+  rw [hb, ← hdd]; omega
+
+/-- ★ the popcount BELOW the top bit is `w(n) − 1`: bit `lg` is set and nothing above it is. -/
+theorem popCount_below_top (n lg : Nat) (hlo : 2 ^ lg ≤ n) (hhi : n < 2 * 2 ^ lg) :
+    popCount n lg + 1 = binWeight n := by
+  have h1 : popCount n (lg + 1) = binWeight n :=
+    popCount_eq_binWeight n (lg + 1) (by rw [pow_succ]; omega)
+  have hbit : n.testBit lg = true := by
+    rw [Nat.testBit_eq_decide_div_mod_eq,
+        show n / 2 ^ lg = 1 from Nat.div_eq_of_lt_le (by simpa using hlo) (by omega)]
+    simp
+  rw [popCount_succ, hbit] at h1
+  simpa using h1
+
+/-- ★★★★★★ **DRAPER'S P-ROUNDS SUM** — `log-adder.tex:370`, *"The total number of gates is thus
+    n − w(n) − ⌊log n⌋."*  The circuit runs levels `s = 1 … lg−1`, level `s` contributing
+    `⌊n/2ˢ⌋ − 1` Toffolis. -/
+theorem draperPSum (n lg : Nat) (hlo : 2 ^ lg ≤ n) (hhi : n < 2 * 2 ^ lg) :
+    (∑ k ∈ Finset.range (lg - 1), (n / 2 ^ (k + 1) - 1)) + binWeight n + lg = n := by
+  cases lg with
+  | zero =>
+      simp only [Nat.zero_sub, Finset.range_zero, Finset.sum_empty, Nat.add_zero, Nat.zero_add]
+      simp only [pow_zero] at hlo hhi
+      interval_cases n
+      simp [binWeight]
+  | succ m =>
+      have hcell : ∀ k, k < m → 1 ≤ n / 2 ^ (k + 1) := fun k hk =>
+        (Nat.one_le_div_iff (Nat.two_pow_pos _)).mpr
+          (le_trans (Nat.pow_le_pow_right (by norm_num) (by omega)) hlo)
+      have hs := sum_sub_one (fun k => n / 2 ^ (k + 1)) m hcell
+      simp only [Nat.add_sub_cancel] at hs ⊢
+      have htot := sum_shr_add_binWeight n (m + 1) (by rw [pow_succ]; omega)
+      rw [Finset.sum_range_succ,
+          show n / 2 ^ (m + 1) = 1 from
+            Nat.div_eq_of_lt_le (by simpa using hlo) (by rw [pow_succ] at hhi ⊢; omega)] at htot
+      omega
+
+/-- ★★★★★★ **DRAPER'S G-ROUNDS SUM** — `log-adder.tex:379`, *"The total number of gates is
+    n − w(n)."*  Levels `s = 1 … lg`, level `s` contributing `⌊n/2ˢ⌋`. -/
+theorem draperGSum (n lg : Nat) (hlo : 2 ^ lg ≤ n) (hhi : n < 2 * 2 ^ lg) :
+    (∑ k ∈ Finset.range lg, n / 2 ^ (k + 1)) + binWeight n = n :=
+  sum_shr_add_binWeight n lg (by rw [pow_succ]; omega)
+
+/-- ★★★★★★ **DRAPER'S C-ROUNDS SUM** — `log-adder.tex:389`, *"The total number of gates is
+    n − ⌊log n⌋ − 1."*  ⚠ THE WEIGHT CANCELS: the shift half contributes `n − w(n)` and the
+    ceiling half contributes `w(n) − 1`, so this round family alone is weight-free.  That
+    cancellation is why the composite `4n − 3w(n) − 3⌊log n⌋ − 1` has a `3` and not a `4`. -/
+theorem draperCSum (n lg : Nat) (hlo : 2 ^ lg ≤ n) (hhi : n < 2 * 2 ^ lg) :
+    (∑ k ∈ Finset.range lg, ((n / 2 ^ k + 1) / 2 - 1)) + lg + 1 = n := by
+  have hcell : ∀ k, k < lg → 1 ≤ (n / 2 ^ k + 1) / 2 := by
+    intro k hk
+    have h2 : 2 ≤ n / 2 ^ k :=
+      (Nat.le_div_iff_mul_le (Nat.two_pow_pos k)).mpr
+        (by calc 2 * 2 ^ k = 2 ^ (k + 1) := by rw [pow_succ]; ring
+              _ ≤ 2 ^ lg := Nat.pow_le_pow_right (by norm_num) (by omega)
+              _ ≤ n := hlo)
+    omega
+  have hs := sum_sub_one (fun k => (n / 2 ^ k + 1) / 2) lg hcell
+  simp only at hs
+  have hsplit : (∑ k ∈ Finset.range lg, ((n / 2 ^ k + 1) / 2))
+      = (∑ k ∈ Finset.range lg, n / 2 ^ (k + 1))
+        + (∑ k ∈ Finset.range lg, (if n.testBit k then 1 else 0)) := by
+    rw [← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl (fun k _ => half_succ_shr n k)
+  rw [sum_testBit_eq_popCount] at hsplit
+  have hg := draperGSum n lg hlo hhi
+  have hp := popCount_below_top n lg hlo hhi
+  omega
+
+/-- ⚠⚠ **ANTI-VACUITY FOR §8b″, AT A WIDTH WHERE ALL THREE FAMILIES DIFFER.**  `n = 11`,
+    `lg = 3` (`8 ≤ 11 < 16`): `w = 3`, so P `= 11 − 3 − 3 = 5`, G `= 11 − 3 = 8`,
+    C `= 11 − 3 − 1 = 7`, and the composite `2·5 + 8 + 7 = 25 = 4·11 − 3·3 − 3·3 − 1`.
+    ★ Every one of the three is a different number, and the `wgt`/`binWeight` bridge is exercised
+    on the same width. -/
+theorem draperSums_at_eleven :
+    (∑ k ∈ Finset.range 2, (11 / 2 ^ (k + 1) - 1)) = 5
+    ∧ (∑ k ∈ Finset.range 3, 11 / 2 ^ (k + 1)) = 8
+    ∧ (∑ k ∈ Finset.range 3, ((11 / 2 ^ k + 1) / 2 - 1)) = 7
+    ∧ popCount 11 11 = 3 ∧ binWeight 11 = 3
+    ∧ 2 * 5 + 8 + 7 = 4 * 11 - 3 * 3 - 3 * 3 - 1 :=
+  ⟨by decide, by decide, by decide, by decide, by decide, by decide⟩
+
+/-- ⚠ …and the three closed forms really are what §8b″ claims at that point, THROUGH the additive
+    statements rather than by re-deciding them. -/
+theorem draperSums_at_eleven_via_the_theorems :
+    (∑ k ∈ Finset.range (3 - 1), (11 / 2 ^ (k + 1) - 1)) + binWeight 11 + 3 = 11
+    ∧ (∑ k ∈ Finset.range 3, 11 / 2 ^ (k + 1)) + binWeight 11 = 11
+    ∧ (∑ k ∈ Finset.range 3, ((11 / 2 ^ k + 1) / 2 - 1)) + 3 + 1 = 11 :=
+  ⟨draperPSum 11 3 (by norm_num) (by norm_num),
+   draperGSum 11 3 (by norm_num) (by norm_num),
+   draperCSum 11 3 (by norm_num) (by norm_num)⟩
+
 /-- ⚠⚠ **THE ANTI-VACUITY WITNESS for §8** (`unsatisfiable-hypothesis-passes-every-gate`).
     `valN_iteCmp_eq` is the only rule here with IMPLICATION hypotheses, and a rule whose two branch
     obligations could never both be met would prove nothing and still go green.  This is a real
