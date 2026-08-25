@@ -672,7 +672,24 @@ noncomputable def restWires (dim : Nat) (ws : List Nat) : List Nat :=
 noncomputable def xMask (dim : Nat) (rs : List Nat) (k : Nat) : Square dim :=
   padBand dim rs (fun j => if Nat.testBit k j then σx else 1)
 
-/-- ★★★★★★ **THE PROJECTOR A GENERAL KET MEANS** — rank-one on the wires it names, free elsewhere. -/
+/-- ★★★★ **THE SUBSYSTEM OPERATOR OF A GENERAL KET** — rank-one on the wires it names, free
+elsewhere.
+
+⚠⚠⚠ **IT IS A PROJECTOR ONLY FOR A NORMALISED KET, AND THE CORPUS'S KETS ARE NOT NORMALISED.
+DO NOT BUILD THE `none` ARM ON THIS YET.**  Measured numerically: with `‖v‖ = 1` it is idempotent
+(`|P² − P| ≈ 1e-16`) and fixes `v vᴴ`; with `‖v‖ = 3.71` it is NOT (`|P² − P| ≈ 1.5e+02`, and
+`P ρ = ρ` fails by 23).  A `∀α` block quantifies over an ARBITRARY `g : ℕ → ℂ` — `gadgetPaper`'s
+does — so its `toVec` has no normalisation, and `α = 0` is a legal instantiation which no
+rescaling repairs.
+
+⇒ **THE SCALE-FREE NOTION IS THE PARTIAL TRACE**, which is what the numerical test actually
+confirmed: `gadgetPaper`'s output and its target agree after tracing out the record band, at every
+`α`.  My earlier claim that this construction avoids partial-trace theory was WRONG; it avoids it
+only in the normalised case, which is not the case the corpus needs.
+
+★ KEPT, NOT DELETED, because `satisfiesKet_of_support` below is true of ANY `P` and will carry
+over unchanged once `P` is the right operator — and because the next reader deserves the measured
+reason this route was abandoned rather than a third rediscovery. -/
 noncomputable def ketProj (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (kt : Ket) :
     Square dim :=
   let v  := Ket.toVec de fuel c dim kt
