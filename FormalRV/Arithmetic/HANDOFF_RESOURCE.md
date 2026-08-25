@@ -6,19 +6,42 @@ side quest, it is the thing that makes the campaign finite.
 
 Session of 2026-08-24 took the resource column from **0 proved to 53**; the next took **53 → 62**;
 2026-08-25 took **62 → 65** by closing the call-cell rail hole, and found six MORE rows carrying a
-wrong number. Each session found most of §3 stale. This is what all three learned.
+wrong number. A second pass the same day took **65 → 87** — `cuccaro.prog` CLOSED (23/23) and
+three `unarylookup.prog` rows — by refuting a recorded blocker that had stalled fourteen rows
+across two sessions. Each session found most of §3 stale. This is what all four learned.
 
 ---
 
 ## 0. RUN THESE FIRST — do not trust any number below
 
 ```
-PYTHONIOENCODING=utf-8 python scripts/census_resource_columns.py  # 643 blocks, 72 done, 571 OPEN
-grep -rn "theorem.*_specCostOK" --include=*.lean FormalRV/Arithmetic/ | wc -l   # expect 65
-grep -rn "theorem.*_specCostOK" --include=*.lean FormalRV/ | wc -l              # expect 77
+PYTHONIOENCODING=utf-8 python scripts/census_resource_columns.py  # 549 OPEN tree-wide, 33 Arithmetic
+grep -rn "theorem.*_specCostOK" --include=*.lean FormalRV/Arithmetic/ | wc -l   # expect 87
+grep -rn "theorem.*_specCostOK" --include=*.lean FormalRV/ | wc -l              # expect 99
 PYTHONIOENCODING=utf-8 python scripts/check_arith_progs.py                      # expect 16/16
 python scripts/check_orphan_docstring.py                                        # expect 0
 ```
+
+### ⚠⚠ THE ARITHMETIC WORK LIST, MEASURED 2026-08-25 (second pass) — 33 rows, only 11 ordinary
+
+| file | open | shape |
+|---|---|---|
+| `Windowed/windowed.prog` | 9 | 6 reachable; 3 Gray rows ⛔ · **no `prog_env` in Lean yet** |
+| `BabbushQROM/babbushqrom.prog` | 7 | 2 leaf rows reachable; 5 ⛔ · **no `prog_env` in Lean yet** |
+| `Phaseup/phaseup.prog` | 4 | all ⛔ self-recursion |
+| `MeasuredSqrtUnlookup/measuredsqrt.prog` | 3 | all ⛔ self-recursion |
+| `ModMult/modmult.prog` | 3 | `mmStep`/`mmConstGate` reachable; `mmInPlace` REFUTED |
+| `UnaryLookup/unarylookup.prog` | 3 | `ulMultiIteration` reachable; `ulGrayWalk`/`ulGrayRead` ⛔ |
+| `ModExp/modexp.prog` | 2 | both REFUTED |
+| `Adder/transport.prog` | 1 | `adGidneyAt` — `@ shift(base)` rail gap |
+| `MeasuredAdder/30_MeasAdder.prog` | 1 | `measAdder` — a `program` block, unstatable |
+
+**11 ordinary work · 17 behind self-recursion · 3 refuted · 2 rail-gap.**
+`Cuccaro/cuccaro.prog` and `ModularAdder/gidney_modadd.prog` are now **0 open**.
+
+★ NEXT, in order: the 6 non-Gray Windowed rows, BabbushQROM's 2 leaf rows, `mmStep`/`mmConstGate`,
+`ulMultiIteration`. ⚠ Windowed and BabbushQROM need a `prog_env` FIRST — nothing has ever priced a
+row of either through `Circ.cost?`, and **a survey is not a pricing**.
 
 ⚠⚠ **THE CENSUS IS THE DENOMINATOR; A `specCostOK` COUNT IS NOT.** The census's *discharged* number
 is a heuristic that **over-counts** — `maMultTargetSwap` was credited because
@@ -118,6 +141,62 @@ you a proof is sound; it tells you nothing about whether the lemma should exist.
 Each of the six `CorpusArithResource*.lean` files carries its own refusals section. **REFUTED**
 means the declared number is WRONG. **DEFERRED** means the number is right and the statement shape
 is wrong. Collapsing them loses exactly what you need.
+
+### ✅ CLOSED 2026-08-25 (SECOND PASS) — ALL OF `cuccaro.prog`, AND THREE `unarylookup.prog` ROWS
+
+* ⚠⚠⚠ **THE "FOURTEEN CUCCARO ROWS BLOCKED ON `unrollHead`" REFUSAL WAS FALSE IN EVERY CLAUSE, AND
+  TWO OF THE FOURTEEN WERE ALREADY PROVED WHEN IT WAS WRITTEN.** `CorpusArithResourceCuccaro` §8
+  said the head-first cost rule existed only inside the red `ExI_Adder`. It does not:
+  **`CorpusArithResourceSmall.cost_unrollHead_const` (`:631`)** is derived locally from
+  `ledger_unrollHead_const` (`:596`) and imports nothing red; and **`ccMajChain_cost` (`:713`)** and
+  **`ccAdder_cost` (`:736`)** are finished lemmas at abstract `n`/base/fuel, written for the five
+  `runway.prog` rows. They are stated over `orwG`, and `runway.prog` line 1 is
+  `use ../Cuccaro/cuccaro.prog` — `use` splices textually, so both **transport to `cucG` by `rfl`**
+  at symbolic width, base and fuel. Three lines. Everything above them is `cost_seq`.
+  ★ The habit that found it, in under an hour: **grep for the missing lemma's STATEMENT.**
+  §8 is now corrected in place and kept as the record of how a wrong refusal survives two sessions.
+
+* **`cuccaro.prog` IS CLOSED — 23 gadgets, 23 discharged columns.** The fifteen remaining rows are
+  in `Corpus/CorpusArithResourceCuccaroChain.lean`, six pieces each, 34 axiom prints.
+  ★ Also proved there: `ccModAddCleanGate` and `ccCtrlModAddConst` cost **nothing** at `cst = 0`,
+  so restricting those two rows to `cst = CC+1` is a statement about the circuit — a symbolic-`cst`
+  row would be FALSE, not merely unprovable.
+
+* **THREE `unarylookup.prog` ROWS** — `Corpus/CorpusArithResourceUnaryLookupIter.lean`.
+  `ulAddrFlips`, `ulWordCnots`, `ulIteration`.
+
+### ★★ NEW RAIL AVAILABLE — spend it, do not rewrite it
+
+* **`sum_bitmask_zeros`** (`CorpusArithResourceUnaryLookupIter` §1) — `Grover.sum_bitmask` counts
+  SET bits; this counts CLEAR ones (`Σzeros + popc = m`). **No induction**: it pairs each summand
+  with `sum_bitmask`'s and collapses the pair to `1` via `Finset.sum_add_distrib`.
+* **`popcN_le`** — `popc(m, C) ≤ m`, which nothing in the tree had. ⚠ It is the side condition that
+  makes any `w − popc(w, v)` row TRUE: `SExpr.sub` is ℂ-subtraction, `Cost.cliff` is ℕ-monus.
+* **`refutes_clifford_of_value`** (`CorpusArithResourceCuccaroChain` §3) — ONE negative-control
+  driver over an ARBITRARY `SpecBlock`. Fifteen refutations become fifteen one-liners.
+* **The four `unarylookup` ladder lemmas are now general in `aenv`** (they were pinned at `[]`,
+  which no table-reading caller could cite). The ladder never reads an array, so `[]` was an
+  unneeded specialisation; proofs unchanged.
+* **`Finset.sum_range_reflect`** handles a REVERSED loop index (`bit (w−1)−k`) — no descending
+  rule is needed, exactly as `ExE.unrollDown_eq_unrollAsc_rev` handles a descending loop.
+
+### ⚠ THREE TRAPS PAID FOR IN THE SECOND PASS
+
+* **`omega` CANNOT CLOSE THE TRAILING `True` CONJUNCTS.** After
+  `simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq]`, `rot`/`meas` collapse to `True`
+  (the default simprocs reduce `0 + 0 = 0`), and `omega` fails there with *"No usable constraints"*
+  — which reads like a wrong cost. Use `and_intros <;> first | trivial | omega`. This cost 20 of
+  34 first-build errors.
+* ⚠⚠ **AN INTERMEDIATE STEP THAT LANDS ON ANOTHER `Circ.call` TIMES OUT.** Proving
+  `ccSubConst` by unfolding ONE level to `ccAddConst` and citing its lemma hits *"deterministic
+  timeout at `isDefEq`"*: an `elabAt … (call …)` on the right of the defeq is itself reducible, so
+  the elaborator whnfs it and walks the whole `ccAddConst → ccAdder → ccMajChain` expansion.
+  **Unfold TWO levels so both sides have a `Circ.seq` head** and the match is constructor-wise.
+* **`GExpr.idx` IS NOT DEFEQ TO `GExpr.lit`.** A row whose bitmask is an array read (`T[tOff+v]`)
+  cannot be rewritten to a literal mask — only the VALUES agree. Parameterise the cell by the mask
+  `GExpr` and pass the value as a hypothesis. ⚠ Quantify that hypothesis over the `VarEnv`: the
+  loop binder extends it every trip. (It is free — the mask's indices are already literalised, so
+  its value never reads a `VarEnv` and the caller hands over the same proof.)
 
 ### ✅ CLOSED 2026-08-25 — THE CALL-CELL RAIL HOLE, AND THE `CZ` FAMILY
 
@@ -290,11 +369,23 @@ column; doing it after means touching every `CZ`-bearing row twice.
   ⚠ `groundAfter` CANNOT help here and it is worth knowing why: it is substitution-blind, so it
   cannot see `d` decrease, and it returns `false` for a self-recursive gadget at every numeral fuel.
 
-  **STILL REACHABLE AND UNWRITTEN (12 rows, ordinary work):** `ulAddrFlips`, `ulWordCnots`
-  (bitmask loops — ⚠ `ulAddrFlips` counts ZERO bits, `w − popc(w,v)`, so it needs a complemented
-  `sum_bitmask`), `ulIteration` (`seq` of five calls), `ulMultiIteration` (⚠ a call-cell loop
-  REINDEXED `k ↦ 2^w−1−k`, so the Σ needs `Finset.sum_range_reflect`), the six non-Gray Windowed
-  rows, and BabbushQROM's two leaf rows.
+  **STILL REACHABLE AND UNWRITTEN — 9 rows, all ordinary work.** ✅ `ulAddrFlips`, `ulWordCnots`
+  and `ulIteration` are CLOSED (2026-08-25 second pass); the complemented `sum_bitmask` that
+  `ulAddrFlips` needed exists now and took no induction. What is left:
+
+  * **`ulMultiIteration`** — a call-cell loop REINDEXED `k ↦ 2^w−1−k`. Cost side is
+    `CostCallLoop.cost_call_forRange_sum_env` (the Σ form — the cell VARIES with `k`) then
+    `Finset.sum_range_reflect`; both rails are already spent in the sibling file.
+    ★ MEASURED at `(w,W) = (2,4)` over the table `[5,3,9,14]`: `(t,toff,cliff) = (112,16,17)`, and
+    the `.prog`'s `Σ v < 2^w . (2(w−popc(w,v)) + popc(W, T[tOff+v]))` evaluates to `[6,4,4,3]`
+    summing to **17** — it AGREES. ⚠ What is left is the SPEC side: an `SExpr.sum`, so
+    `QParamEval.evalF_sum_nat` at a summand carrying BOTH a `SExpr.sub` (needing `popcN_le` under
+    the binder) and a `SExpr.idx`. Assembly, not a missing rule. ⚠ `hfc` forces the fuel:
+    `groundAfter` must be certified at a NUMERAL above the cell's call depth, so the row has to be
+    stated at `F + 14`, not `F + 11`.
+  * **the six non-Gray Windowed rows** and **BabbushQROM's two leaf rows** (`bqLeafCopy`,
+    `bqLeafCopyRev`). ⚠⚠ BOTH FILES STILL HAVE NO `prog_env` — binding them is step one, and until
+    that exists **no row of either has ever been priced through `Circ.cost?`**.
 
 ⚠⚠ **A RECORDED REFUSAL IS A HYPOTHESIS.** Three were overturned on 2026-08-24 and six more on the
 day after. I filed `gidLast`/`gidLastRev` as needing `elab_ite_true` by hand. They do not: at
