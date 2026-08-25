@@ -1,0 +1,37 @@
+
+/-! ## §20 ★★★★★★ **`lookupPP` — THE FOURTEENTH COLUMN, AND THE FIRST WITH A REAL TABLE ON BOTH
+CHANNELS.  §19's BLOCKER IS DISSOLVED WITHOUT TOUCHING `ctxOf`.**
+
+**2026-08-25.**  §19 above measured this gadget's cost model exactly and named the obstacle:
+`Binding.ctxOf` builds `arrs := []`, so a column proved at a plain `ctxOf` context reads
+`Tanf[·] = 0` on the SPEC side; with `aenv = []` the CIRCUIT's `GExpr.idx` reads `0` too, and the
+two agree ON THE EMPTY TABLE.  `lookupPP_table_is_load_bearing` measured the `12` Cliffords that
+agreement hides.
+
+★★ **THE ROUTE TAKEN IS THE SECOND ONE §19 NAMES**, and it needs no rail edit: the column is stated
+at `{ ctxOf … with arrs := [("Tanf", …)] }` PAIRED with the matching `ArrEnv`, both generated from
+ONE `tb : ℕ → ℕ`.  `gLookupPP_channels_carry_one_table` is the control that the ℂ-valued spec
+channel and the ℕ-valued circuit channel carry the SAME table — two obligations, deliberately not
+one — and `gLookupPP_column_is_not_table_blind` is the numeric proof that the claim MOVES with the
+table (`40` against `28` at `a = 3, W = 5, tOff = 0`).
+
+⚠⚠ **NOTHING IN §19's MEASUREMENT IS RETRACTED.**  The arithmetic came out exactly as §19 said it
+would; what §19 did not see is that the `arrs` field is writable AT THE LANE, so `ctxOf`'s hole
+never had to be filled to state the column honestly.  ★ A `ctxOf`-only column would still have been
+green and worthless; that verdict stands, and §19's numbers stay as the evidence for it.
+
+★ `powerProduct` and `powerProductRelease` are proved at **ABSTRACT** width here, not at the four
+literal widths §19 pinned — each is a NESTED loop whose INNER bound is `2^i`, priced by §15a's
+BOUNDED rule twice over with the geometric sums `ppGeomFwd` / `ppGeomRev` in between.  **No new
+induction**: `cost_unrollAsc_sum_bdd` carries both levels, and §12b's `gMaskCell` /
+`gSum_testBit_eq_popCount` are the table loop's cell and sum unchanged.
+
+⚠ `specCostOK` constrains FIVE keys and **all five are proved here** (`toffoli` / `t` / `clifford` /
+`rot` / `meas`).  `depth` / `width` / `ops` / `qubits` are not constrained by `specCostOK` at all.
+
+⚠ FAITHFULNESS: `lookupPP`'s `clifford` line is the ONLY `resource` term in `70_Gidney2025.prog`
+that reads an ARRAY.  Gidney 2025 publishes Toffolis and qubits only (`tbl:logical-costs`), so the
+`clifford` agreement here is an INTERNAL-CONSISTENCY theorem — circuit against our own line — and
+must not be described as paper agreement.  The `toffoli` line `toffLk(a) = 2^a − a − 1` IS the
+paper's unary-iteration lookup Toffoli count. -/
+

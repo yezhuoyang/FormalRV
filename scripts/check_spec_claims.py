@@ -8,7 +8,7 @@
   information about the paper — a circuit computing garbage that then clears its scratch satisfies
   it exactly as well.
 
-  ⚠⚠ THIS IS NOT HYPOTHETICAL.  Measured 2026-08-25, the FOUR top-of-stack blocks across the three
+  ⚠⚠ THIS IS NOT HYPOTHETICAL.  Measured 2026-08-25, the SIX top-of-stack blocks across the three
   papers are all CLEAN-ANCILLA ONLY:
 
       70_Gidney2025.prog   gidney2025          the whole program
