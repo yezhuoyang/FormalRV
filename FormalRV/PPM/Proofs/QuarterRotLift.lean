@@ -205,6 +205,59 @@ theorem quarterRot_density (ψ : StateVec 1) :
 #print axioms smul_outer
 #print axioms quarterRot_density
 
+
+/-! ## §6 ★★★★★★ **THE `Z,X,Z` COMPOSITION IS `H`** — step (c)
+
+★ `hRotsSym` emits `Z, X, Z`, and the three quarter-rotations compose to a Hadamard.  On the DATA
+qubit that is a 2×2 identity between the three rotation ACTIONS §3 already establishes:
+
+    Sdata (SXdataU (Sdata ψ))
+      = Sdata (SXdataU (ψ₀, iψ₁))
+      = Sdata (ψ₀ + ψ₁, -iψ₀ + iψ₁)
+      = (ψ₀ + ψ₁, ψ₀ - ψ₁)
+      = √2 · Hψ
+
+⚠ THE `√2` IS NOT SLOP — it is `SXdataU`'s, which `QuarterRotChannel` states UNNORMALISED on
+purpose (its header: a normalised target would put a second `1/√2` against `yKet`'s and `√2·√2 = 2`
+is not something `ring` knows).  Carrying it explicitly keeps every amplitude rational. -/
+
+theorem sqrt2_mul_self : ((Real.sqrt 2 : ℂ)) * (Real.sqrt 2 : ℂ) = 2 := by
+  have h : (Real.sqrt 2 : ℝ) * Real.sqrt 2 = 2 := Real.mul_self_sqrt (by norm_num)
+  exact_mod_cast h
+
+theorem sqrt2_sq : ((Real.sqrt 2 : ℂ)) ^ 2 = 2 := by rw [sq]; exact sqrt2_mul_self
+
+/-- ★★★★★★ **THREE QUARTER-ROTATIONS ARE THE (UNNORMALISED) HADAMARD ACTION.**
+
+★ STATED ENTRYWISE ON PURPOSE.  Writing the target as `hMatrix * ψ` forces the goal through
+`vecMul`, which does not expand under the obvious simp set; the explicit form is the same content
+and the proof is `I² = -1` and nothing else. §6b then connects it to `hMatrix`. -/
+theorem ZXZ_explicit (ψ : StateVec 1) :
+    Sdata (SXdataU (Sdata ψ)) = !![ψ 0 0 + ψ 1 0; ψ 0 0 - ψ 1 0] := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [Sdata, SXdataU] <;> ring_nf <;> simp [Complex.I_sq] <;> ring
+
+/-! ### §6b THE HADAMARD, ENTRYWISE — where the `√2` is spent -/
+
+theorem H_smul_explicit (ψ : StateVec 1) :
+    (Real.sqrt 2 : ℂ) • (hMatrix * ψ) = !![ψ 0 0 + ψ 1 0; ψ 0 0 - ψ 1 0] := by
+  have hs := sqrt2_sq
+  ext i j
+  -- ⚠ `rw` BEFORE `simp`: left to itself `simp` turns `hMatrix * ψ` into a `vecMul`, which
+  --   does not expand again and strands the goal.
+  rw [Matrix.smul_apply, Matrix.mul_apply, Fin.sum_univ_two]
+  fin_cases i <;> fin_cases j <;>
+    simp [hMatrix] <;> ring_nf <;> (try rw [hs]) <;> ring
+
+/-- ★★★★★★ **`Z,X,Z` IS `H`.**  Step (c), at the level of the DATA qubit's action. -/
+theorem ZXZ_is_H (ψ : StateVec 1) :
+    Sdata (SXdataU (Sdata ψ)) = (Real.sqrt 2 : ℂ) • (hMatrix * ψ) := by
+  rw [ZXZ_explicit, H_smul_explicit]
+
+#print axioms ZXZ_explicit
+#print axioms ZXZ_is_H
+
 /-- ⚠⚠ **ANTI-VACUITY: the two axes are DIFFERENT operators.**  Without this, §2 could be four
 equations about one projector wearing two names, and §3 would collapse.  `Z⊗Z` and `I⊗X` disagree
 already at entry `(0,1)`: the first is diagonal, the second is not. -/
