@@ -12,11 +12,17 @@ Session of 2026-08-24 took the resource column from **0 proved to 53**; the sess
 ## 0. RUN THESE FIRST — do not trust any number below
 
 ```
-grep -rn "theorem.*_specCostOK" --include=*.lean FormalRV/Arithmetic/ | wc -l   # expect 62
-grep -rn "theorem.*refutes"     --include=*.lean FormalRV/Arithmetic/ | wc -l   # expect 111
+PYTHONIOENCODING=utf-8 python scripts/census_resource_columns.py  # 643 blocks, 72 done, 571 OPEN
+grep -rn "theorem.*_specCostOK" --include=*.lean FormalRV/Arithmetic/ | wc -l   # expect 65
+grep -rn "theorem.*_specCostOK" --include=*.lean FormalRV/ | wc -l              # expect 77
 PYTHONIOENCODING=utf-8 python scripts/check_arith_progs.py                      # expect 16/16
 python scripts/check_orphan_docstring.py                                        # expect 0
 ```
+
+⚠⚠ **THE CENSUS IS THE DENOMINATOR; A `specCostOK` COUNT IS NOT.** The census's *discharged* number
+is a heuristic that **over-counts** — `maMultTargetSwap` was credited because
+`CorpusArithModularAdder.lean` binds the gadget and states a `Gate`-level term pin, while **no
+`specCostOK` for it existed anywhere in the tree**. The OPEN list is the trustworthy half.
 
 ⚠⚠⚠ **AND THEN RE-TEST EVERY REFUSAL YOU ARE ABOUT TO INHERIT.** A sweep of all ten deferred
 clusters found that **six of ten labels were wrong** — three blockers had already been fixed, three
@@ -112,7 +118,51 @@ Each of the six `CorpusArithResource*.lean` files carries its own refusals secti
 means the declared number is WRONG. **DEFERRED** means the number is right and the statement shape
 is wrong. Collapsing them loses exactly what you need.
 
-### ✅ CLOSED THIS SESSION — was REFUTED, now repaired AND proved
+### ✅ CLOSED 2026-08-25 — THE CALL-CELL RAIL HOLE, AND THE `CZ` FAMILY
+
+* ⚠⚠⚠ **THE GROUNDNESS REFUSAL WAS WRONG, AND THE MACHINE THAT OVERTURNS IT PREDATES THE PROBLEM.**
+  The note inherited by this session said that spending `costN?_env_congr` needs *"a groundness
+  chain mirroring the cost chain, `isGround_unrollAsc` as the loop step — mechanical, not free"*,
+  because `ground_of_elab` demands `hasCall = false` and a call-celled loop is exactly what fails
+  it. **`Elab.lean` §7b′ already ships `groundAfter`** — a DECIDABLE certificate whose `.call` arm
+  looks the callee up and recurses into its body — plus `isGround_of_groundAfter` (soundness) and
+  `elab_ge_of_groundAfter` (saturation). It closes by **`rfl` through the call at symbolic
+  `bits`/`N`/`a`/`multBits`**, because it never evaluates an index, a bound or a predicate.
+  Measured: `groundAfter maG 28 (call "maCtrlModAddConst" …) = true := rfl`. The whole transport is
+  **four lines** (`CostCallLoop.cost_cell_transport`). ⚠ The ONE real constraint: `groundAfter`
+  recurses on FUEL, so its fuel must be a **numeral** — certify at `fc`, saturate up to `F + fc`.
+
+* ★★★★★★ **`FormalRV/QParamSpec/CostCallLoop.lean` IS THE RAIL.**
+  `cost_call_forRange_sum_env` / `cost_call_forRange_const_env` re-state the two loop rules with
+  `hcell` at the cell's **own** environment — the shape every `<g>_cost` lemma in this tree has. A
+  lane now writes `… hfind args rfl rfl hbody (by omega) rfl x (fun k => <callee>_cost …)`. It
+  ships `transport_needs_groundness` (an `Rz` at a variable angle prices differently at two envs)
+  so `hga` cannot be read as bureaucracy and deleted.
+
+* **`maModMultConst`, `maModMultInPlace`, `maMultTargetSwap`** — `Corpus/CorpusArithResourceModMultFold.lean`.
+  The two Σ rows are closed by the rail above; ★ **ONE Σ bridge serves all three folds**
+  (`ctrlCliff_fold_eval` takes the multiplier as an arbitrary `SExpr`), so
+  `maModMultInPlace`'s `(N − ainv) % N` fold is the same lemma at a different argument.
+
+* ⚠⚠⚠ **`20_Grover.prog` COUNTED ITS `CZ` AS ONE GATE AND SIX ROWS CARRIED IT** —
+  `Corpus/CorpusResGroverCZ.lean`. `mcz` `1 → 3`; `groverDiffusion` `4n+1 → 4n+3`; `groverOracle`
+  `+1 → +3`; `groverStep`/`groverIterate`/`groverProgram` `+2 → +6` (TWO `mcz`s — **a `+2 → +4`
+  repair is wrong at every measured point too**, and that is stated as a theorem). Forced three
+  ways: measured at four points per row; `Grover.mcz_cost` (`Grover.lean:2181`) is a **shipped
+  parametric proof of `cliff := 3`** that the `.prog` had been contradicting; and
+  `Exercise/programs/Grover.spec` lines 39–41 **record these exact corrections and already prove
+  them** — the corpus file never got the edit. ⚠ What the row still owes: `Grover.mcz_cost` is over
+  the HAND-BUILT `groverGenv` and was MEASURED not to transport to the parse `grGadgets` by `rfl`,
+  so the circuit link is pinned at four widths, not parametrically.
+
+* ⚠⚠⚠ **`groverGenv` IS HAND-BUILT AND HAS ONLY EIGHT GADGETS** —
+  `swapW, andChain, mcz, djOracle, groverOracle, nparH, qftInv, measurePhase`. It does **not**
+  contain `groverDiffusion`, `groverStep`, `groverIterate` or `andChainRev`, so pricing them
+  against it returns `REFUSED`, not a wrong number — and pricing anything against it is pricing a
+  **fiction**, not the corpus. Use the `prog_env` (`grGadgets`). I hit this and nearly recorded the
+  hand-built env's numbers as the corpus's.
+
+### ✅ CLOSED EARLIER — was REFUTED, now repaired AND proved
 
 * **`cmaGidneyBackend`** (`ControlledModAdd/ctrlmodadd.prog`) and **`mrGidneyBackend`**
   (`ModAddReg/modaddreg.prog`). ⚠⚠ **THIS WAS NOT A "TWO-NUMBER FIX" — IT WAS A FOUR-KEY FIX**, and
@@ -157,10 +207,12 @@ is wrong. Collapsing them loses exactly what you need.
   `CorpusArithResourceMeas.lean`. **`gidneyAddMeasured`** inherits it (`12*n−6` vs `14*n−6`);
   **`measAdder`** carries it and is currently unstatable.
 
-* **`mcz`** in `FormalRV/QParamSpec/Corpus/Grover/20_Grover.prog` — CONFIRMED, and the corrected
-  expression is now known: **`clifford: 3`, a constant**, not `1`. `toffoli`/`t`/`rot`/`meas` agree
-  exactly at seven points; the body executes exactly ONE controlled-Z in either arm and the pricer
-  charges `crzCost 0 = 3`. Nothing blocks this row but the wrong numeral.
+* ~~`mcz`~~ — ✅ **CLOSED 2026-08-25, AND IT WAS NOT ONE ROW BUT SIX.** See the CLOSED section
+  above. The lesson worth keeping: the row was recorded as *"nothing blocks this but the wrong
+  numeral"* and that undersold it — the numeral was wrong in **five callers too**, and two
+  independent artifacts in the tree (a shipped parametric theorem, and a sibling corpus with the
+  correction written in its own margin) already disagreed with the `.prog`. **When a row is refuted,
+  grep its CALLERS for the same constant before calling the repair local.**
 
 ★ **THE CAUSE OF THE `CZ` FAMILY, ALREADY DIAGNOSED.** Blocks counted `CZ` as ONE gate; the
 canonical pricer charges THREE (`crzCost 0`, `QParam/GateLang.lean:1726`). Four rows were fixed
@@ -183,11 +235,11 @@ column; doing it after means touching every `CZ`-bearing row twice.
   column is provable parametrically in `d` today. ★ Concrete-depth rows for both files close by
   plain `rfl` right now.
 
-* `maModMultConst`, `maModMultInPlace` — the last two of the nine. Their `clifford`/`ops` are
-  `Σ k < multBits . ctrlCliff(bits+1, N, (a·2^k) % N)`: a `Σ` over a `define` whose argument moves
-  with `k`. Spec side is reachable (`evalF_sum_nat` is binder-general; the summand is
-  `ctrlCliff_at_bits_succ`); the cost side needs `cost_unrollAsc_sum` at a cell that is itself a
-  `maCtrlModAddConst` call. One step, not a rail hole.
+* ~~`maModMultConst`, `maModMultInPlace`~~ — ✅ **CLOSED 2026-08-25.** ⚠⚠ This entry said the cost
+  side *"needs `cost_unrollAsc_sum` at a cell that is itself a `maCtrlModAddConst` call — one step,
+  not a rail hole."* **It WAS a rail hole** (the two-environment `hcell`), and the groundness note
+  written when that was discovered was ALSO wrong (see the CLOSED section). Two successive
+  hand-authored blockers on the same row, both refuted by measurement. That is the base rate.
 
 * `adGidneyAt` (`Adder/transport.prog`) — declared forms match at seven widths, and BOTH recorded
   blockers are dead. ⚠ **The real blocker was never named**: the body is `gidAdder(bits) @ shift(base)`,
