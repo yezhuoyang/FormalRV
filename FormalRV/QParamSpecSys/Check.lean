@@ -38,32 +38,134 @@ def elabSysResource : CommandElab := fun stx => do
   match stx with
   | `(#sys_resource $path:str $[with $v:ident = $n:num]?) => do
       let p := path.getString
-      -- ★ THE PARAMETER POINT, from the command itself.
+      -- ★ THE PARAMETER POINT, from the command itself — now an OVERRIDE, not the only source.
       let binds : List (String × Nat) :=
         match v, n with
         | some vi, some ni => [(vi.getId.toString, ni.getNat)]
         | _, _ => []
-      let env : String → Nat := fun s => (binds.find? (fun q => q.1 == s)).map Prod.snd |>.getD 0
       let src ← liftM (m := IO) (FormalRV.QParamSpec.Core.SourceLoad.loadProg p)
       match Parser.parseFile src with
       | .error e => throwError s!"#sys_resource: {p} REFUSED — {e}"
       | .ok f =>
-        let v := verdictOf f env
+        -- ★★ THE LISTING'S OWN `witness` LINE IS THE PARAMETER POINT, and the `with` clause
+        --    overrides one name in it.  The clause binds exactly ONE variable and the `.qec` sources
+        --    this corpus compiles carry up to five, so the command form could never state their
+        --    point at all.  ⚠ The override is applied ON TOP of the witness so a command that
+        --    re-prices at a different `n` still gets the file's other bindings.
+        let env : String → Nat := fun s =>
+          match binds.find? (fun q => q.1 == s) with
+          | some q => q.2
+          | none   => f.env s
+        let hasPoint := !binds.isEmpty || !f.witness.isEmpty
+        -- ★★ EVERY FIGURE IS TAKEN ON THE **RESOLVED** PROGRAM.  On `f.body` a gadget-structured
+        --    listing prices at all zeros and satisfies every invariant by having nothing to check.
+        let rp := resolved f
+        -- ⚠ THE DISTANCE COMES FROM THE LISTING'S OWN HEADER, and it is bound ONCE.  A verdict
+        --   computed at a different distance than the one the listing was compiled at is the
+        --   mispricing `system-layer` errata already found (a d=27 schedule priced as d=51);
+        --   re-reading it inline at each use is how two figures in one report come to differ.
+        let ms := parseBlockKV "machine" src
+        -- ★★★ THE TIMING PARAMETERS ARE THE PARSED ONES.  ⚠ `paramsOf` is `none` when the block
+        --    omits an atomic latency, and that is a REFUSAL — the checker must not supply a
+        --    duration the artifact did not declare.
+        match paramsOf ms with
+        | none =>
+          throwError s!"#sys_resource: {p} does not declare its ATOMIC TIMING PARAMETERS —                         gate1q_ns, gate2q_ns, measure_ns, reset_ns, route_latency_ns,                         decoder_latency_ns and magic_state_latency_ns are all required"
+        | some P =>
+        let v := verdictOf f P env
         let rs := parseResource src
         -- ⚠ THE CONTROL FOR `litEnv`.  Every number below is computed with every variable at 0; if
         --   the listing carried a free index that would be silently wrong, so it is checked.
-        if hasFreeIndex f.body && binds.isEmpty then
-          throwError s!"#sys_resource: {p} contains a FREE INDEX — `litEnv` would misprice it"
+        -- ⚠⚠ CHECKED ON THE RESOLVED PROGRAM: a parameter that appears only inside a gadget body is
+        --   invisible in `f.body`, and that is precisely the listing whose numbers would be wrong.
+        if hasFreeIndex rp && !hasPoint then
+          throwError s!"#sys_resource: {p} contains a FREE INDEX and states no `witness` — \
+                        every variable would be sent to 0 and the figures would be silently wrong"
+        -- (0) EVERY CALL MUST HAVE RESOLVED.  The parser refuses an undeclared callee, so this
+        --     should be unreachable — which is exactly why it is checked rather than assumed.
+        if !v.fullyResolved then
+          throwError s!"#sys_resource: {p} has UNRESOLVED CALLS — every column below would be a \
+                        report on a program with a hole in it"
+        -- (0b) A DECLARED GADGET SPAN MUST COVER ITS BODY.  This is the one number a human supplies
+        --      that nothing else derives; under-declaring it mis-prices every call site.
+        if !v.spansOK then
+          let bad := (badSpans P env f.gadgets).map (fun t =>
+            s!"{t.1}: declares {t.2.1}, body needs {t.2.2}")
+          throwError s!"#sys_resource: {p} UNDER-DECLARES a gadget span — \
+                        {String.intercalate "; " bad}"
         -- (1) The declared keys must match the count.
-        if !specSysCostOK f.body rs then
-          let bad := (countedKeys f.body).filterMap (fun kv =>
+        if !specSysFileOK f rs then
+          let bad := (countedKeysOf f).filterMap (fun kv =>
             match declared rs kv.1 with
             | some dv => if dv == kv.2 then none else some s!"{kv.1}: declared {dv}, counted {kv.2}"
             | none => none)
           throwError s!"#sys_resource: {p} MISSTATES its resource — {String.intercalate "; " bad}"
+        -- (1b) ★★ THE SIX SYSTEM PARAMETERS.  A declared peak that disagrees with the computed one
+        --      is refused exactly as a declared count is — same mechanism, different KIND of number.
+        let ss := parseBlockKV "spec" src
+        if !specSpecOK P env rp ss then
+          let bad := (specKeys P env rp).filterMap (fun kv =>
+            match declared ss kv.1 with
+            | some dv => if dv == kv.2 then none else some s!"{kv.1}: declared {dv}, computed {kv.2}"
+            | none => none)
+          throwError s!"#sys_resource: {p} MISSTATES its spec — {String.intercalate "; " bad}"
+        -- (1c) ★★★ **DOES THE DEMAND FIT THE MACHINE?**  This is the only obligation on this rail
+        --      whose right-hand side is an INPUT rather than a derivation — the assumption half.
+        if !machineFits P env rp ms then
+          let bad := (overSupply P env rp ms).map (fun t =>
+            s!"{t.1}: machine supplies {t.2.1}, listing demands {t.2.2}")
+          throwError s!"#sys_resource: {p} DOES NOT FIT its machine — {String.intercalate "; " bad}"
+        -- (1d) ⚠⚠ **THE FACTORY COUNT IS DECLARED TWICE AND NOTHING HELD THE TWO EQUAL.**
+        --      `# schedule … factories=F` drives `magicSupplyOK` (an aggregate rate check) and
+        --      `machine { factories: N }` drives the peak fit — the SAME hardware quantity, on two
+        --      rails, free to drift.  This repo has already paid for that shape once: `Timing`'s
+        --      magic bank quoted `12000` and `FactoryModel`'s `135` for one quantity, and the two
+        --      sat side by side until someone noticed they were in different units.
+        --      ★ They agree at `1` on every shipped listing today, which is exactly when to pin it —
+        --      a check added after a drift is a check that cannot prove the drift never happened.
+        -- ★★★ GENERALISED: EVERY tunable written in both places must agree, not only `factories`.
+        let conflicts := tunableConflicts f ms
+        if !conflicts.isEmpty then
+          let bad := conflicts.map (fun t =>
+            s!"{t.1}: header says {t.2.1}, machine block says {t.2.2}")
+          throwError s!"#sys_resource: {p} declares a tunable TWICE with two values — \
+                        {String.intercalate "; " bad}"
+        -- (1e) ★★★ **EVERY TUNABLE MUST BE DECLARED IN THE FILE.**
+        --      ⚠⚠ THIS RULE WAS BEING BROKEN FOUR WAYS.  `d` had TWO different silent defaults
+        --      (`getD 27` here, `getD 3` in `Pins`); the cycle duration was written in every
+        --      listing and parsed by NOTHING while `makespanTime` hard-coded `.us`; and the
+        --      distillation period was a Lean constant no listing could override.  A knob the
+        --      CHECKER supplies is not a knob the ARTIFACT has, and a figure computed at a
+        --      defaulted distance is a figure about a machine the listing never named.
+        let missing := missingTunables f ms
+        if !missing.isEmpty then
+          throwError s!"#sys_resource: {p} does not DECLARE its system parameters — missing \
+                        {String.intercalate ", " missing}.  Every tunable must be in the file; \
+                        the checker must not supply one."
         -- (2) The system invariants.
-        if !v.monotone then throwError s!"#sys_resource: {p} start times run BACKWARDS"
-        if !v.serial then throwError s!"#sys_resource: {p} has OVERLAPPING consecutive windows"
+        --
+        -- ⚠⚠⚠ **`monotone` AND `serial` ARE SHAPE CLAIMS, NOT SOUNDNESS REQUIREMENTS, AND THROWING
+        --     ON THEM MADE A PARALLEL LISTING UNWRITABLE.**  `serialFits`' own docstring says so —
+        --     *"a genuinely parallel listing SHOULD violate it, and the parallel-PPM work exists to
+        --     produce exactly that"* — and yet both were hard errors, so the corpus could not
+        --     contain the one listing that would make `peak_decoders` mean anything.  That is a
+        --     checker enforcing the very vacuity it reports.
+        --
+        -- ★ SO THE LISTING DECLARES ITS OWN SHAPE, in the `spec` block it already carries:
+        --     `overlap: 0`  ⇒ it claims to be SERIAL   ⇒ both are ENFORCED
+        --     `overlap: N`  ⇒ it claims to be PARALLEL ⇒ both are REPORTED, not thrown
+        --   and the claim is not free: `overlap` is computed, so a serial listing cannot escape the
+        --   check by declaring a number, and a parallel one cannot claim serial.
+        --
+        -- ⚠ `siteExclusive` IS NOT GATED.  It is the SOUNDNESS property — two operations may not
+        --   hold one qubit at once, at any schedule shape — and on a serial listing it was implied
+        --   by `serial` and therefore never independently exercised.  On a parallel listing it is
+        --   the only thing standing between a schedule and a physically impossible one.
+        let claimsSerial := v.spec.overlap == 0
+        if claimsSerial && !v.monotone then
+          throwError s!"#sys_resource: {p} start times run BACKWARDS (and it declares overlap: 0)"
+        if claimsSerial && !v.serial then
+          throwError s!"#sys_resource: {p} has OVERLAPPING windows but declares overlap: 0"
         -- ⚠ ON A SERIAL LISTING THIS IS IMPLIED BY `serial` AND SO IS NOT INDEPENDENTLY EXERCISED:
         --   if no two consecutive windows overlap at all, no two can share a site.  It is checked
         --   anyway because it is the invariant that survives when the listing stops being serial,
@@ -92,16 +194,66 @@ def elabSysResource : CommandElab := fun stx => do
           --   logical is a LATTICE-SURGERY schedule, not a physical one, and saying so on the
           --   build line is the difference between a known gap and a mislabelled artifact.
           let levelNote :=
-            if fullyPhysical f.body then
-              s!"★ LEVEL: physical ({physicalOps f.body} ops)"
-            else if physicalOps f.body == 0 then
-              s!"⚠⚠ LEVEL: LOGICAL — {logicalOps f.body} ops name CODE PATCHES, not physical qubits.                  Lattice surgery and syndrome extraction are NOT lowered; `gate2q: {v.cost.gate2q}`"
+            if fullyPhysical rp then
+              s!"★ LEVEL: physical ({physicalOps rp} ops)"
+            else if physicalOps rp == 0 then
+              s!"⚠⚠ LEVEL: LOGICAL — {logicalOps rp} ops name CODE PATCHES, not physical qubits.                  Lattice surgery and syndrome extraction are NOT lowered; `gate2q: {v.cost.gate2q}`"
             else
-              s!"⚠ LEVEL: MIXED — {logicalOps f.body} logical, {physicalOps f.body} physical"
-          logInfo s!"✓ {p}\n    {renderResource f.body}\n    span={v.span}cy  {declaredNote}\n    \
+              s!"⚠ LEVEL: MIXED — {logicalOps rp} logical, {physicalOps rp} physical"
+          -- ★★ THE STRUCTURE LINE.  `ops` is the size of the COMPUTATION and `nodes` the size of the
+          --    TEXT; a listing whose two are within a constant factor has been inlined, which is the
+          --    state the whole shipped corpus was in.  Printing the ratio makes that visible on
+          --    every build rather than only when someone thinks to look.
+          let nodeCount :=
+            f.body.nodes + (f.gadgets.map (fun g => g.body.nodes)).foldl (· + ·) 0
+          let structNote :=
+            s!"★ STRUCTURE: {f.gadgets.length} gadgets, {v.witness.callSites} call sites, \
+               {v.witness.loops} loops — {nodeCount} text nodes for {v.cost.ops} resolved ops"
+          -- ★★★ THE SIX SYSTEM PARAMETERS, ON EVERY BUILD.
+          -- ⚠⚠ `overlap` IS PRINTED BESIDE THEM AND NOT BELOW THEM.  Three of the six —
+          --    decoders, factories, routes — are peaks over CONCURRENT windows, and on a schedule
+          --    where no two windows overlap they are maxima over ONE instruction.  `peak_qubits` is
+          --    the exception: a qubit stays live across serially-scheduled instructions, so it is a
+          --    real figure even here.  Printing the companion inline is what stops the three being
+          --    read as the fourth.
+          let sp := v.spec
+          let vacuityNote :=
+            if sp.overlap == 0 then
+              "⚠⚠ overlap=0 — SERIAL: decoders/factories/routes are maxima over ONE instruction"
+            else s!"★ overlap={sp.overlap} windows"
+          -- ⚠⚠ **THE SIX FIGURES BELOW ARE COMPUTED, NOT DECLARED, AND UNTIL NOW THE LINE DID NOT
+          --    SAY WHICH.**  `specSpecOK` skips a key the listing omits (`none => true`), so a
+          --    listing with NO `spec` block passed it and still printed this row — the walk's own
+          --    numbers, reported in the position a reader takes for a checked declaration.  The
+          --    resource and machine blocks have carried their presence companions all along; this
+          --    is the third, and it is the one that was missing.
+          let sKeys := specKeysPresent ss
+          let specDeclNote :=
+            if sKeys.isEmpty then
+              "⚠⚠ NO `spec` BLOCK — the six figures above are COMPUTED and DECLARED BY NOTHING; \
+               specSpecOK compared 0 keys"
+            else if sKeys.length < specKeyNames.length then
+              s!"⚠ spec declares {sKeys.length}/{specKeyNames.length} keys — the \
+                 {specKeyNames.length - sKeys.length} it omits were not checked"
+            else s!"★ spec: {sKeys.length}/{specKeyNames.length} keys declared and checked"
+          let specNote :=
+            s!"★★ SPEC: bandwidth={sp.bandwidth} bits/µs  runtime={sp.runtimeUs} µs  \
+               qubits={sp.peakQubits} (width {sp.peakWidth})  decoders={sp.peakDecode}  \
+               factories={sp.peakMagic}  routes={sp.peakRoute}\n    {vacuityNote}\n    \
+               {specDeclNote}"
+          let mKeys := machineKeysPresent ms
+          let fitNote :=
+            if mKeys.isEmpty then
+              "⚠ NO `machine` BLOCK — the demand/supply check compared NOTHING"
+            else s!"★ FITS its machine on {mKeys.length}/{machineKeyNames.length} declared supplies"
+          let pointNote :=
+            if f.witness.isEmpty then "⚠ states no `witness` — figures are at every variable = 0"
+            else s!"point: {String.intercalate ", " (f.witness.map (fun b => s!"{b.1}={b.2}"))}"
+          logInfo s!"✓ {p}\n    {renderResourceOf f}\n    span={v.span}cy  {declaredNote}\n    \
             witnesses: magic={v.witness.magicDraws} adaptive={v.witness.adaptiveOps} \
             bands={v.witness.bandDecls} loops={v.witness.loops}  \
-            (⚠ a 0 here means the matching invariant checked nothing)\n    {magicNote}\n    {levelNote}"
+            (⚠ a 0 here means the matching invariant checked nothing)\n    {magicNote}\n    \
+            {levelNote}\n    {structNote}\n    {specNote}\n    {fitNote}\n    {pointNote}"
   | _ => throwUnsupportedSyntax
 
 end FormalRV.QParamSpecSys
