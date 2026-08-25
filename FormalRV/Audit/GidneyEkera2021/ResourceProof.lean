@@ -6888,4 +6888,697 @@ theorem ge2021Unlookup_refutes_a_release_blind_meas (dim Wv wv tOffv : Nat) (tb 
 #print axioms ge2021Unlookup_refutes_a_table_blind_cost
 #print axioms ge2021Unlookup_refutes_a_release_blind_meas
 
+/-! ## §20 ★★★★★★ `gLaRunwayAt` — **THE LOOKUP-ADDITION, AND THE FIRST COLUMN OVER *TWO* TABLES**
+
+Three-way `.seq` of calls, and after §19 all three sub-columns are proved: `unaryQROMSegCoh` ✅ §15,
+`gRunwayAdd` ✅ §11, `ge2021Unlookup` ✅ §19.
+
+## ⚠⚠ THE CONTEXT CARRIES `T` **AND** `Tbar` — TWO TABLES, READ BY TWO DIFFERENT SUB-UNITS
+
+`cliffQROM` reads `T` (the lookup table) and `cliffUnlookup` reads `Tbar` (the unlookup mask).  A
+context carrying only one of them silently reads the other as the constant `0` — the
+`arrRowPop_is_not_table_blind` defect, now with two ways to happen.  `geCtxL` carries both, the
+circuit's `ArrEnv` carries both, and `gLaRunwayAt_refutes_a_qrom_table_blind_cost` /
+`_refutes_an_unlookup_table_blind_cost` are the two checks that each `Σ` is load-bearing
+SEPARATELY.
+
+## ★★ THE TRANSCRIPTION COST AGAIN — §15's THREE VALUE LEMMAS ARE PINNED TO `geCtxQ`
+
+`toffQROM_value` / `measQROM_value` / `cliffQROM_value` are stated at `geCtxQ`, a four-name context
+whose only array is `T`, and `gLaRunwayAt`'s line reaches `cliffQROM` at the ARGUMENTS
+`(w, W, 0, tOff)` — a literal `0` for `base`, and in a context that also carries `Tbar`.  §20a
+re-derives all three `Ctx`-GENERALLY, exactly as §19b did for §12's and §13's.  Likewise §11's
+`runwayAdd_value` (pinned to `geCtxR`).
+
+## ⚠ ONE NONLINEAR STEP, AND IT IS WHY `runwayAddCost` IS SPELLED THE WAY IT IS
+
+The `t` key needs `pc·(14·pl) = 7·(pc·(2·pl))`, which is NONLINEAR in `pc` and `pl` and which
+`omega` refuses.  §11's docstring already explains that `runwayAddCost` is spelled `pc * (14 * pl)`
+so that ITS last step is structural; here the identity is handed to `omega` as a `ring`-proved
+hypothesis, so `omega` sees two atoms related by a factor of 7 and stays linear.
+
+## ⚠ THE FUEL IS `f + 6·w + 20`, and the sub-calls sit at `f + 4` (QROM, whose own `+6·d+14` is
+the composition slack §15 was stated for), `f + 6·w + 6` (`gRunwayAdd`) and `f + 6·w + 1` (§19).
+That clears the ladder's measured floor of `6·w + 6` with margin 14.
+
+## ⚠ `2 ≤ w` IS INHERITED FROM §19's CIRCUIT HALF, NOT ADDED HERE
+
+`gLaRunwayAt`'s own `requires` says `0 < w`; `ge2021Unlookup_elab_cost` needs `2 ≤ w` because
+`powerProduct` does.  The SPEC half (`gLaRunwayAt_R_count_parsed`) carries no width hypothesis. -/
+
+/-! ### §20a THE `Ctx`-GENERAL VALUE LEMMAS §15 AND §11 COULD NOT SUPPLY -/
+
+/-- …and at a SIX-parameter `define`.  `cliffLookupAdd` is this file's first. -/
+theorem evalF_app6_unfold (nm p1 p2 p3 p4 p5 p6 : String) (bd : SExpr)
+    (hlk : geDefs.find? (fun q => q.1 == nm)
+      = some (nm, { params := [p1, p2, p3, p4, p5, p6], body := bd }))
+    (F : Nat) (c : Ctx) (A B C D E G : SExpr) :
+    SExpr.evalF geDefs (F + 1) c (SExpr.app nm [A, B, C, D, E, G])
+      = SExpr.evalF geDefs F
+          { c with vars := (p1, SExpr.evalF geDefs F c A)
+                            :: (p2, SExpr.evalF geDefs F c B)
+                            :: (p3, SExpr.evalF geDefs F c C)
+                            :: (p4, SExpr.evalF geDefs F c D)
+                            :: (p5, SExpr.evalF geDefs F c E)
+                            :: (p6, SExpr.evalF geDefs F c G) :: c.vars } bd := by
+  conv_lhs => rw [SExpr.evalF]
+  rw [hlk]; rfl
+
+theorem toffQROM_value_gen (F : Nat) (c : Ctx) (D : SExpr) (dv : Nat)
+    (hD : SExpr.evalF geDefs F c D = ((dv : ℕ) : ℂ)) :
+    SExpr.evalF geDefs (F + 1) c (SExpr.app "toffQROM" [D]) = ((2 ^ dv - 1 : ℕ) : ℂ) := by
+  rw [evalF_app1_unfold "toffQROM" "d" _ toffQROM_lookup F c D, hD]
+  set c1 : Ctx := { c with vars := ("d", ((dv : ℕ) : ℂ)) :: c.vars } with hc1
+  have l1 : c1.lookupVar "d" = ((dv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  exact evalF_sub_nat geDefs F c1 _ _ (2 ^ dv) 1 Nat.one_le_two_pow
+    (evalF_pow_two_var geDefs F c1 "d" dv l1) (evalF_lit_any geDefs F c1 1)
+
+theorem measQROM_value_gen (F : Nat) (c : Ctx) (D : SExpr) (dv : Nat)
+    (hD : SExpr.evalF geDefs F c D = ((dv : ℕ) : ℂ)) :
+    SExpr.evalF geDefs (F + 1) c (SExpr.app "measQROM" [D]) = ((2 ^ dv - 1 : ℕ) : ℂ) := by
+  rw [evalF_app1_unfold "measQROM" "d" _ measQROM_lookup F c D, hD]
+  set c1 : Ctx := { c with vars := ("d", ((dv : ℕ) : ℂ)) :: c.vars } with hc1
+  have l1 : c1.lookupVar "d" = ((dv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  exact evalF_sub_nat geDefs F c1 _ _ (2 ^ dv) 1 Nat.one_le_two_pow
+    (evalF_pow_two_var geDefs F c1 "d" dv l1) (evalF_lit_any geDefs F c1 1)
+
+set_option maxHeartbeats 1000000 in
+/-- ★★★★★ **§15's `cliffQROM_value`, AT AN ARBITRARY `Ctx` AND ARBITRARY ARGUMENTS.**  The `base`
+argument is a literal `0` at every call site inside `gLaRunwayAt`, which a `geCtxQ`-pinned lemma
+cannot express. -/
+theorem cliffQROM_value_gen (F : Nat) (c : Ctx) (D WE BE TOE : SExpr)
+    (dv Wv base tOffv : Nat) (tb : Nat → Nat)
+    (hD : SExpr.evalF geDefs (F + 2) c D = ((dv : ℕ) : ℂ))
+    (hW : SExpr.evalF geDefs (F + 2) c WE = ((Wv : ℕ) : ℂ))
+    (hB : SExpr.evalF geDefs (F + 2) c BE = ((base : ℕ) : ℂ))
+    (hTO : SExpr.evalF geDefs (F + 2) c TOE = ((tOffv : ℕ) : ℂ))
+    (harr : ∀ j, c.lookupArr "T" j = ((tb j : ℕ) : ℂ)) :
+    SExpr.evalF geDefs (F + 3) c (SExpr.app "cliffQROM" [D, WE, BE, TOE])
+      = ((7 * (2 ^ dv - 1) + qromLeafSum Wv tOffv tb base dv : ℕ) : ℂ) := by
+  rw [evalF_app4_unfold "cliffQROM" "d" "W" "base" "tOff" _ cliffQROM_lookup (F + 2) c D WE BE TOE,
+      hD, hW, hB, hTO]
+  set c1 : Ctx :=
+    { c with vars := ("d", ((dv : ℕ) : ℂ)) :: ("W", ((Wv : ℕ) : ℂ)) :: ("base", ((base : ℕ) : ℂ))
+                      :: ("tOff", ((tOffv : ℕ) : ℂ)) :: c.vars } with hc1
+  have l1 : c1.lookupVar "d" = ((dv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have l2 : c1.lookupVar "W" = ((Wv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have l3 : c1.lookupVar "base" = ((base : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have l4 : c1.lookupVar "tOff" = ((tOffv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have larr : ∀ j, c1.lookupArr "T" j = ((tb j : ℕ) : ℂ) := by
+    intro j; rw [hc1]; exact harr j
+  have hleft : SExpr.evalF geDefs (F + 2) c1
+      (.mul (.lit 7) (.sub (.pow (.lit 2) (.var "d")) (.lit 1)))
+      = ((7 * (2 ^ dv - 1) : ℕ) : ℂ) :=
+    evalF_mul_nat geDefs (F + 2) c1 _ _ 7 (2 ^ dv - 1) (evalF_lit_any geDefs (F + 2) c1 7)
+      (evalF_sub_nat geDefs (F + 2) c1 _ _ (2 ^ dv) 1 Nat.one_le_two_pow
+        (evalF_pow_two_var geDefs (F + 2) c1 "d" dv l1) (evalF_lit_any geDefs (F + 2) c1 1))
+  have hright : SExpr.evalF geDefs (F + 2) c1
+      (.sum "a" (.pow (.lit 2) (.var "d"))
+        (.sum "j" (.var "W")
+          (.app "bit" [.idx "T" (.add (.add (.var "tOff") (.var "base")) (.var "a")), .var "j"])))
+      = ((qromLeafSum Wv tOffv tb base dv : ℕ) : ℂ) := by
+    refine (evalF_sum_nat geDefs (F + 2) c1 "a" (.pow (.lit 2) (.var "d")) _ (2 ^ dv)
+        (fun a => popW Wv (tb (tOffv + base + a))) ?_ ?_).trans ?_
+    · rw [evalF_pow_two_var geDefs (F + 2) c1 "d" dv l1]
+      simp only [toN, toI_natCast, Int.toNat_natCast]
+    · intro a _
+      set c2 : Ctx := c1.withVar "a" ((a : ℕ) : ℂ) with hc2
+      have m2 : c2.lookupVar "W" = ((Wv : ℕ) : ℂ) := by
+        have h : c2.lookupVar "W" = c1.lookupVar "W" := by
+          rw [hc2]; simp [Ctx.withVar, Ctx.lookupVar]
+        rw [h, l2]
+      have m3 : c2.lookupVar "base" = ((base : ℕ) : ℂ) := by
+        have h : c2.lookupVar "base" = c1.lookupVar "base" := by
+          rw [hc2]; simp [Ctx.withVar, Ctx.lookupVar]
+        rw [h, l3]
+      have m4 : c2.lookupVar "tOff" = ((tOffv : ℕ) : ℂ) := by
+        have h : c2.lookupVar "tOff" = c1.lookupVar "tOff" := by
+          rw [hc2]; simp [Ctx.withVar, Ctx.lookupVar]
+        rw [h, l4]
+      have ma : c2.lookupVar "a" = ((a : ℕ) : ℂ) := by
+        rw [hc2]; simp [Ctx.withVar, Ctx.lookupVar]
+      have marr : ∀ i, c2.lookupArr "T" i = ((tb i : ℕ) : ℂ) := by
+        intro i; rw [hc2]; show c1.lookupArr "T" i = _; exact larr i
+      refine (evalF_sum_nat geDefs (F + 2) c2 "j" (.var "W") _ Wv
+          (fun j => if (tb (tOffv + base + a)).testBit j then 1 else 0) ?_ ?_).trans ?_
+      · rw [evalF_var_any, m2]
+        simp only [toN, toI_natCast, Int.toNat_natCast]
+      · intro i _
+        set c3 : Ctx := c2.withVar "j" ((i : ℕ) : ℂ) with hc3
+        have n3 : c3.lookupVar "j" = ((i : ℕ) : ℂ) := by
+          rw [hc3]; simp [Ctx.withVar, Ctx.lookupVar]
+        have nT : c3.lookupVar "tOff" = ((tOffv : ℕ) : ℂ) := by
+          have h : c3.lookupVar "tOff" = c2.lookupVar "tOff" := by
+            rw [hc3]; simp [Ctx.withVar, Ctx.lookupVar]
+          rw [h, m4]
+        have nB : c3.lookupVar "base" = ((base : ℕ) : ℂ) := by
+          have h : c3.lookupVar "base" = c2.lookupVar "base" := by
+            rw [hc3]; simp [Ctx.withVar, Ctx.lookupVar]
+          rw [h, m3]
+        have nA : c3.lookupVar "a" = ((a : ℕ) : ℂ) := by
+          have h : c3.lookupVar "a" = c2.lookupVar "a" := by
+            rw [hc3]; simp [Ctx.withVar, Ctx.lookupVar]
+          rw [h, ma]
+        have narr : ∀ u, c3.lookupArr "T" u = ((tb u : ℕ) : ℂ) := by
+          intro u; rw [hc3]; show c2.lookupArr "T" u = _; exact marr u
+        refine evalF_bit_call (F + 1) c3 _ _ (tb (tOffv + base + a)) i ?_ ?_
+        · rw [evalF_idx_any]
+          have hidx : SExpr.evalF geDefs (F + 1) c3
+              (.add (.add (.var "tOff") (.var "base")) (.var "a"))
+              = ((tOffv + base + a : ℕ) : ℂ) :=
+            evalF_add_nat geDefs (F + 1) c3 _ _ (tOffv + base) a
+              (evalF_add_nat geDefs (F + 1) c3 _ _ tOffv base
+                (by rw [evalF_var_any]; exact nT) (by rw [evalF_var_any]; exact nB))
+              (by rw [evalF_var_any]; exact nA)
+          rw [hidx]
+          simp only [toN, toI_natCast, Int.toNat_natCast]
+          exact narr (tOffv + base + a)
+        · rw [evalF_var_any]; exact n3
+      · rw [list_map_sum_range]; rfl
+    · rw [list_map_sum_range]; rfl
+  exact evalF_add_nat geDefs (F + 2) c1 _ _ (7 * (2 ^ dv - 1))
+    (qromLeafSum Wv tOffv tb base dv) hleft hright
+
+set_option maxHeartbeats 1000000 in
+/-- ★★★★ **§11's `runwayAdd_value`, `Ctx`-GENERAL.**  Same "one proof, two keys" parametricity in
+`(nm, rn, coef)` — `toffRunwayAdd` at `coef = 2`, `cliffRunwayAdd` at `coef = 4`. -/
+theorem runwayAdd_value_gen (F : Nat) (c : Ctx) (BE GE PE : SExpr) (b g p : Nat)
+    (hbg : 1 ≤ b + g) (nm rn : String) (coef : Nat)
+    (hlk : geDefs.find? (fun q => q.1 == nm)
+      = some (nm, { params := ["bits", "gSep", "pieceLen"],
+                    body := SExpr.mul (.app "pieceCount" [.var "bits", .var "gSep"])
+                                      (.app rn [.var "pieceLen"]) }))
+    (hrn : geDefs.find? (fun q => q.1 == rn)
+      = some (rn, { params := ["n"], body := SExpr.mul (.lit coef) (.var "n") }))
+    (hB : ∀ f, SExpr.evalF geDefs f c BE = ((b : ℕ) : ℂ))
+    (hG : ∀ f, SExpr.evalF geDefs f c GE = ((g : ℕ) : ℂ))
+    (hP : ∀ f, SExpr.evalF geDefs f c PE = ((p : ℕ) : ℂ)) :
+    SExpr.evalF geDefs (F + 3) c (SExpr.app nm [BE, GE, PE])
+      = ((((b + g - 1) / g) * (coef * p) : ℕ) : ℂ) := by
+  rw [evalF_app3_unfold nm "bits" "gSep" "pieceLen" _ hlk (F + 2) c BE GE PE,
+      hB (F + 2), hG (F + 2), hP (F + 2)]
+  set c1 : Ctx :=
+    { c with vars := ("bits", ((b : ℕ) : ℂ)) :: ("gSep", ((g : ℕ) : ℂ))
+                      :: ("pieceLen", ((p : ℕ) : ℂ)) :: c.vars } with hc1
+  have l1 : c1.lookupVar "bits" = ((b : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have l2 : c1.lookupVar "gSep" = ((g : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have l3 : c1.lookupVar "pieceLen" = ((p : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
+  have hpc : SExpr.evalF geDefs (F + 2) c1 (.app "pieceCount" [.var "bits", .var "gSep"])
+      = (((b + g - 1) / g : ℕ) : ℂ) := by
+    rw [evalF_app2_unfold "pieceCount" "bits" "gSep" _ pieceCount_lookup (F + 1) c1
+          (.var "bits") (.var "gSep")]
+    rw [evalF_var_any, evalF_var_any, l1, l2]
+    set c2 : Ctx :=
+      { c1 with vars := ("bits", ((b : ℕ) : ℂ)) :: ("gSep", ((g : ℕ) : ℂ)) :: c1.vars } with hc2
+    have m1 : c2.lookupVar "bits" = ((b : ℕ) : ℂ) := by simp [hc2, Ctx.lookupVar]
+    have m2 : c2.lookupVar "gSep" = ((g : ℕ) : ℂ) := by simp [hc2, Ctx.lookupVar]
+    rw [evalF_app2_unfold "ceilDiv" "x" "y" _ ceilDiv_lookup F c2 (.var "bits") (.var "gSep")]
+    rw [evalF_var_any, evalF_var_any, m1, m2]
+    set c3 : Ctx :=
+      { c2 with vars := ("x", ((b : ℕ) : ℂ)) :: ("y", ((g : ℕ) : ℂ)) :: c2.vars } with hc3
+    have n1 : c3.lookupVar "x" = ((b : ℕ) : ℂ) := by simp [hc3, Ctx.lookupVar]
+    have n2 : c3.lookupVar "y" = ((g : ℕ) : ℂ) := by simp [hc3, Ctx.lookupVar]
+    exact evalF_fdiv_nat geDefs F c3 _ _ (b + g - 1) g
+      (evalF_sub_nat geDefs F c3 _ _ (b + g) 1 hbg
+        (evalF_add_nat geDefs F c3 _ _ b g
+          (by rw [evalF_var_any]; exact n1) (by rw [evalF_var_any]; exact n2))
+        (evalF_lit_any geDefs F c3 1))
+      (by rw [evalF_var_any]; exact n2)
+  have hrel : SExpr.evalF geDefs (F + 2) c1 (.app rn [.var "pieceLen"])
+      = ((coef * p : ℕ) : ℂ) := by
+    rw [evalF_app1_unfold rn "n" _ hrn (F + 1) c1 (.var "pieceLen")]
+    rw [evalF_var_any, l3]
+    set c4 : Ctx := { c1 with vars := ("n", ((p : ℕ) : ℂ)) :: c1.vars } with hc4
+    have k1 : c4.lookupVar "n" = ((p : ℕ) : ℂ) := by simp [hc4, Ctx.lookupVar]
+    exact evalF_mul_nat geDefs (F + 1) c4 _ _ coef p (evalF_lit_any geDefs (F + 1) c4 coef)
+      (by rw [evalF_var_any]; exact k1)
+  exact evalF_mul_nat geDefs (F + 2) c1 _ _ ((b + g - 1) / g) (coef * p) hpc hrel
+
+/-! ### §20b THE THREE `lookupAdd` `define`s -/
+
+theorem toffLookupAdd_lookup :
+    geDefs.find? (fun p => p.1 == "toffLookupAdd")
+      = some ("toffLookupAdd",
+              { params := ["w", "bits", "gSep", "pieceLen"],
+                body := SExpr.add
+                          (.add (.app "toffQROM" [.var "w"])
+                                (.app "toffRunwayAdd"
+                                  [.var "bits", .var "gSep", .var "pieceLen"]))
+                          (.app "toffPhaseup" [.var "w"]) }) := rfl
+
+theorem cliffLookupAdd_lookup :
+    geDefs.find? (fun p => p.1 == "cliffLookupAdd")
+      = some ("cliffLookupAdd",
+              { params := ["w", "W", "bits", "gSep", "pieceLen", "tOff"],
+                body := SExpr.add
+                          (.add (.app "cliffQROM"
+                                  [.var "w", .var "W", .lit 0, .var "tOff"])
+                                (.app "cliffRunwayAdd"
+                                  [.var "bits", .var "gSep", .var "pieceLen"]))
+                          (.app "cliffUnlookup"
+                            [.var "W", .var "w", .var "tOff"]) }) := rfl
+
+theorem measLookupAdd_lookup :
+    geDefs.find? (fun p => p.1 == "measLookupAdd")
+      = some ("measLookupAdd",
+              { params := ["w", "W"],
+                body := SExpr.add (.app "measQROM" [.var "w"])
+                                  (.app "measUnlookup" [.var "W", .var "w"]) }) := rfl
+
+def toffLookupAddN (wv b g p : Nat) : Nat :=
+  (2 ^ wv - 1) + ((b + g - 1) / g) * (2 * p) + toffPhaseupN wv
+
+def cliffLookupAddN (wv Wv b g p tOffv : Nat) (tT tB : Nat → Nat) : Nat :=
+  (7 * (2 ^ wv - 1) + qromLeafSum Wv tOffv tT 0 wv) + ((b + g - 1) / g) * (4 * p)
+    + cliffUnlookN Wv wv tOffv tB
+
+def measLookupAddN (wv Wv : Nat) : Nat := (2 ^ wv - 1) + measUnlookN Wv wv
+
+theorem toffLookupAdd_value (F : Nat) (c : Ctx) (WE BE GE PE : SExpr) (wv b g p : Nat)
+    (hbg : 1 ≤ b + g)
+    (hw : ∀ f, SExpr.evalF geDefs f c WE = ((wv : ℕ) : ℂ))
+    (hB : ∀ f, SExpr.evalF geDefs f c BE = ((b : ℕ) : ℂ))
+    (hG : ∀ f, SExpr.evalF geDefs f c GE = ((g : ℕ) : ℂ))
+    (hP : ∀ f, SExpr.evalF geDefs f c PE = ((p : ℕ) : ℂ)) :
+    SExpr.evalF geDefs (F + 4) c (SExpr.app "toffLookupAdd" [WE, BE, GE, PE])
+      = ((toffLookupAddN wv b g p : ℕ) : ℂ) := by
+  rw [evalF_app4_unfold "toffLookupAdd" "w" "bits" "gSep" "pieceLen" _ toffLookupAdd_lookup
+        (F + 3) c WE BE GE PE, hw (F + 3), hB (F + 3), hG (F + 3), hP (F + 3)]
+  set c1 : Ctx :=
+    { c with vars := ("w", ((wv : ℕ) : ℂ)) :: ("bits", ((b : ℕ) : ℂ)) :: ("gSep", ((g : ℕ) : ℂ))
+                      :: ("pieceLen", ((p : ℕ) : ℂ)) :: c.vars } with hc1
+  have lw : ∀ f, SExpr.evalF geDefs f c1 (.var "w") = ((wv : ℕ) : ℂ) := by
+    intro f; rw [evalF_var_any]; simp [hc1, Ctx.lookupVar]
+  have lb : ∀ f, SExpr.evalF geDefs f c1 (.var "bits") = ((b : ℕ) : ℂ) := by
+    intro f; rw [evalF_var_any]; simp [hc1, Ctx.lookupVar]
+  have lg : ∀ f, SExpr.evalF geDefs f c1 (.var "gSep") = ((g : ℕ) : ℂ) := by
+    intro f; rw [evalF_var_any]; simp [hc1, Ctx.lookupVar]
+  have lp : ∀ f, SExpr.evalF geDefs f c1 (.var "pieceLen") = ((p : ℕ) : ℂ) := by
+    intro f; rw [evalF_var_any]; simp [hc1, Ctx.lookupVar]
+  exact evalF_add_nat geDefs (F + 3) c1 _ _
+    ((2 ^ wv - 1) + ((b + g - 1) / g) * (2 * p)) (toffPhaseupN wv)
+    (evalF_add_nat geDefs (F + 3) c1 _ _ (2 ^ wv - 1) (((b + g - 1) / g) * (2 * p))
+      (toffQROM_value_gen (F + 2) c1 _ wv (lw (F + 2)))
+      (runwayAdd_value_gen F c1 _ _ _ b g p hbg "toffRunwayAdd" "toffRelocAdder" 2
+        toffRunwayAdd_lookup toffRelocAdder_lookup lb lg lp))
+    (toffPhaseup_value F c1 _ wv lw)
+
+set_option maxHeartbeats 1000000 in
+theorem cliffLookupAdd_value (F : Nat) (c : Ctx) (WE WWE BE GE PE TOE : SExpr)
+    (wv Wv b g p tOffv : Nat) (tT tB : Nat → Nat) (hbg : 1 ≤ b + g)
+    (hw : ∀ f, SExpr.evalF geDefs f c WE = ((wv : ℕ) : ℂ))
+    (hWW : ∀ f, SExpr.evalF geDefs f c WWE = ((Wv : ℕ) : ℂ))
+    (hB : ∀ f, SExpr.evalF geDefs f c BE = ((b : ℕ) : ℂ))
+    (hG : ∀ f, SExpr.evalF geDefs f c GE = ((g : ℕ) : ℂ))
+    (hP : ∀ f, SExpr.evalF geDefs f c PE = ((p : ℕ) : ℂ))
+    (hTO : ∀ f, SExpr.evalF geDefs f c TOE = ((tOffv : ℕ) : ℂ))
+    (harrT : ∀ j, c.lookupArr "T" j = ((tT j : ℕ) : ℂ))
+    (harrB : ∀ j, c.lookupArr "Tbar" j = ((tB j : ℕ) : ℂ)) :
+    SExpr.evalF geDefs (F + 6) c (SExpr.app "cliffLookupAdd" [WE, WWE, BE, GE, PE, TOE])
+      = ((cliffLookupAddN wv Wv b g p tOffv tT tB : ℕ) : ℂ) := by
+  rw [evalF_app6_unfold "cliffLookupAdd" "w" "W" "bits" "gSep" "pieceLen" "tOff" _
+        cliffLookupAdd_lookup (F + 5) c WE WWE BE GE PE TOE,
+      hw (F + 5), hWW (F + 5), hB (F + 5), hG (F + 5), hP (F + 5), hTO (F + 5)]
+  set c1 : Ctx :=
+    { c with vars := ("w", ((wv : ℕ) : ℂ)) :: ("W", ((Wv : ℕ) : ℂ)) :: ("bits", ((b : ℕ) : ℂ))
+                      :: ("gSep", ((g : ℕ) : ℂ)) :: ("pieceLen", ((p : ℕ) : ℂ))
+                      :: ("tOff", ((tOffv : ℕ) : ℂ)) :: c.vars } with hc1
+  have lw : ∀ f, SExpr.evalF geDefs f c1 (.var "w") = ((wv : ℕ) : ℂ) := by
+    intro f; rw [evalF_var_any]; simp [hc1, Ctx.lookupVar]
+  have lWW : ∀ f, SExpr.evalF geDefs f c1 (.var "W") = ((Wv : ℕ) : ℂ) := by
+    intro f; rw [evalF_var_any]; simp [hc1, Ctx.lookupVar]
+  have lb : ∀ f, SExpr.evalF geDefs f c1 (.var "bits") = ((b : ℕ) : ℂ) := by
+    intro f; rw [evalF_var_any]; simp [hc1, Ctx.lookupVar]
+  have lg : ∀ f, SExpr.evalF geDefs f c1 (.var "gSep") = ((g : ℕ) : ℂ) := by
+    intro f; rw [evalF_var_any]; simp [hc1, Ctx.lookupVar]
+  have lp : ∀ f, SExpr.evalF geDefs f c1 (.var "pieceLen") = ((p : ℕ) : ℂ) := by
+    intro f; rw [evalF_var_any]; simp [hc1, Ctx.lookupVar]
+  have lt : ∀ f, SExpr.evalF geDefs f c1 (.var "tOff") = ((tOffv : ℕ) : ℂ) := by
+    intro f; rw [evalF_var_any]; simp [hc1, Ctx.lookupVar]
+  have larrT : ∀ j, c1.lookupArr "T" j = ((tT j : ℕ) : ℂ) := by
+    intro j; rw [hc1]; exact harrT j
+  have larrB : ∀ j, c1.lookupArr "Tbar" j = ((tB j : ℕ) : ℂ) := by
+    intro j; rw [hc1]; exact harrB j
+  exact evalF_add_nat geDefs (F + 5) c1 _ _
+    ((7 * (2 ^ wv - 1) + qromLeafSum Wv tOffv tT 0 wv) + ((b + g - 1) / g) * (4 * p))
+    (cliffUnlookN Wv wv tOffv tB)
+    (evalF_add_nat geDefs (F + 5) c1 _ _
+      (7 * (2 ^ wv - 1) + qromLeafSum Wv tOffv tT 0 wv) (((b + g - 1) / g) * (4 * p))
+      (cliffQROM_value_gen (F + 2) c1 _ _ _ _ wv Wv 0 tOffv tT (lw (F + 4)) (lWW (F + 4))
+        (evalF_lit_any geDefs (F + 4) c1 0) (lt (F + 4)) larrT)
+      (runwayAdd_value_gen (F + 2) c1 _ _ _ b g p hbg "cliffRunwayAdd" "cliffRelocAdder" 4
+        cliffRunwayAdd_lookup cliffRelocAdder_lookup lb lg lp))
+    (cliffUnlookup_value F c1 _ _ _ Wv wv tOffv tB lWW lw lt larrB)
+
+theorem measLookupAdd_value (F : Nat) (c : Ctx) (WE WWE : SExpr) (wv Wv : Nat)
+    (hw : ∀ f, SExpr.evalF geDefs f c WE = ((wv : ℕ) : ℂ))
+    (hWW : ∀ f, SExpr.evalF geDefs f c WWE = ((Wv : ℕ) : ℂ)) :
+    SExpr.evalF geDefs (F + 4) c (SExpr.app "measLookupAdd" [WE, WWE])
+      = ((measLookupAddN wv Wv : ℕ) : ℂ) := by
+  rw [evalF_app2_unfold "measLookupAdd" "w" "W" _ measLookupAdd_lookup (F + 3) c WE WWE,
+      hw (F + 3), hWW (F + 3)]
+  set c1 : Ctx :=
+    { c with vars := ("w", ((wv : ℕ) : ℂ)) :: ("W", ((Wv : ℕ) : ℂ)) :: c.vars } with hc1
+  have lw : ∀ f, SExpr.evalF geDefs f c1 (.var "w") = ((wv : ℕ) : ℂ) := by
+    intro f; rw [evalF_var_any]; simp [hc1, Ctx.lookupVar]
+  have lWW : ∀ f, SExpr.evalF geDefs f c1 (.var "W") = ((Wv : ℕ) : ℂ) := by
+    intro f; rw [evalF_var_any]; simp [hc1, Ctx.lookupVar]
+  exact evalF_add_nat geDefs (F + 3) c1 _ _ (2 ^ wv - 1) (measUnlookN Wv wv)
+    (measQROM_value_gen (F + 2) c1 _ wv (lw (F + 2)))
+    (measUnlookup_value F c1 _ _ Wv wv lWW lw)
+
+/-! ### §20c THE CIRCUIT — three calls, right-nested -/
+
+/-- `runBase + pieceCount(bits, gSep)·pieceLen`, spelled INLINE as the `.prog` must. -/
+abbrev laRunPieces (RB BITS GS PL : GExpr) : GExpr :=
+  .add RB (.mul (.div (.sub (.add BITS GS) (.lit 1)) GS) PL)
+
+abbrev laRunwayBody (WE WWE BITS GS PL AB NB PLo PHi RB CT TO CB : GExpr) : Circ :=
+  Circ.seq
+    (Circ.call "unaryQROMSegCoh"
+      [WE, WWE, AB, NB, laRunPieces RB BITS GS PL, .lit 1, GS, .add PL (.lit 1), CT, .lit 0,
+       TO, CB] (MapExpr.gen (.var "#i")))
+    (Circ.seq
+      (Circ.call "gRunwayAdd" [BITS, GS, PL, RB] (MapExpr.gen (.var "#i")))
+      (Circ.call "ge2021Unlookup"
+        [WWE, laRunPieces RB BITS GS PL, .lit 1, GS, .add PL (.lit 1), WE, AB, PLo, PHi, TO,
+         .sub (.add CB (.pow (.lit 2) WE)) (.lit 1)] (MapExpr.gen (.var "#i"))))
+
+theorem gLaRunwayAt_defines :
+    ∃ d : GadgetDef, GadgetEnv.find geGadgets "gLaRunwayAt" = some d
+      ∧ d.params = ["w", "W", "bits", "gSep", "pieceLen", "addrBase", "ancBase", "ppLow",
+                    "ppHigh", "runBase", "ctrl", "tOff", "cb"]
+      ∧ d.body = laRunwayBody (.var "w") (.var "W") (.var "bits") (.var "gSep") (.var "pieceLen")
+                   (.var "addrBase") (.var "ancBase") (.var "ppLow") (.var "ppHigh")
+                   (.var "runBase") (.var "ctrl") (.var "tOff") (.var "cb") :=
+  ⟨_, rfl, rfl, rfl⟩
+
+def laRunwayCost (wv Wv b g p tOffv : Nat) (tT tB : Nat → Nat) : Cost :=
+  { t := 7 * toffLookupAddN wv b g p, toff := toffLookupAddN wv b g p,
+    cliff := cliffLookupAddN wv Wv b g p tOffv tT tB, meas := measLookupAddN wv Wv }
+
+set_option maxHeartbeats 1000000 in
+/-- ★★★★★★ **THE THREE-WAY `.seq`, PRICED.**  ⚠ `hw2 : 2 ≤ wv` is inherited from §19's circuit
+half; the SPEC half below carries no width hypothesis. -/
+theorem gLaRunwayAt_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    (wE WE bE gE pE abE nbE plE phE rbE ctE toE cbE : GExpr)
+    (m : MapExpr) (hm : m.isId = true)
+    (tT tB : Nat → Nat)
+    (hTT : aenv.find? (fun q => q.1 == "T") = some ("T", tT))
+    (hTB : aenv.find? (fun q => q.1 == "Tbar") = some ("Tbar", tB))
+    (wv Wv b g p tOffv : Nat)
+    (hw : wE.eval eenv aenv = wv) (hW : WE.eval eenv aenv = Wv)
+    (hb : bE.eval eenv aenv = b) (hg : gE.eval eenv aenv = g)
+    (hp : pE.eval eenv aenv = p) (hto : toE.eval eenv aenv = tOffv) (hw2 : 2 ≤ wv) :
+    (elabAt geGadgets aenv (f + 6 * wv + 20) eenv
+        (Circ.call "gLaRunwayAt"
+          [wE, WE, bE, gE, pE, abE, nbE, plE, phE, rbE, ctE, toE, cbE] m)).costN? 0 lenv aenv
+      = some (laRunwayCost wv Wv b g p tOffv tT tB) := by
+  subst hw; subst hW; subst hb; subst hg; subst hp; subst hto
+  obtain ⟨d, hfind, hparams, hbody⟩ := gLaRunwayAt_defines
+  have hsub : d.body.substE (d.params.zip
+      ([wE, WE, bE, gE, pE, abE, nbE, plE, phE, rbE, ctE, toE, cbE].map
+        (fun e => GExpr.lit (e.eval eenv aenv))))
+      = laRunwayBody (.lit (wE.eval eenv aenv)) (.lit (WE.eval eenv aenv))
+          (.lit (bE.eval eenv aenv)) (.lit (gE.eval eenv aenv)) (.lit (pE.eval eenv aenv))
+          (.lit (abE.eval eenv aenv)) (.lit (nbE.eval eenv aenv)) (.lit (plE.eval eenv aenv))
+          (.lit (phE.eval eenv aenv)) (.lit (rbE.eval eenv aenv)) (.lit (ctE.eval eenv aenv))
+          (.lit (toE.eval eenv aenv)) (.lit (cbE.eval eenv aenv)) := by
+    rw [hparams, hbody]; rfl
+  show (elabAt geGadgets aenv (f + 6 * (wE.eval eenv aenv) + 19 + 1) eenv
+    (Circ.call "gLaRunwayAt"
+      [wE, WE, bE, gE, pE, abE, nbE, plE, phE, rbE, ctE, toE, cbE] m)).costN? 0 lenv aenv = _
+  rw [FormalRV.QParam.elab_call_idM geGadgets aenv (f + 6 * (wE.eval eenv aenv) + 19) eenv hfind
+        [wE, WE, bE, gE, pE, abE, nbE, plE, phE, rbE, ctE, toE, cbE] hm, hsub,
+      show f + 6 * (wE.eval eenv aenv) + 19 = f + 6 * (wE.eval eenv aenv) + 18 + 1 from rfl,
+      FormalRV.QParam.elab_seq,
+      show f + 6 * (wE.eval eenv aenv) + 18 = f + 6 * (wE.eval eenv aenv) + 17 + 1 from rfl,
+      FormalRV.QParam.elab_seq]
+  have hq := unaryQROM_elab_cost (aenv := aenv) tT hTT (WE.eval eenv aenv)
+    (wE.eval eenv aenv) 0 (toE.eval eenv aenv) (f + 4) eenv lenv
+    (.lit (wE.eval eenv aenv)) (.lit (WE.eval eenv aenv)) (.lit (abE.eval eenv aenv))
+    (.lit (nbE.eval eenv aenv))
+    (laRunPieces (.lit (rbE.eval eenv aenv)) (.lit (bE.eval eenv aenv))
+      (.lit (gE.eval eenv aenv)) (.lit (pE.eval eenv aenv)))
+    (.lit 1) (.lit (gE.eval eenv aenv)) (.add (.lit (pE.eval eenv aenv)) (.lit 1))
+    (.lit (ctE.eval eenv aenv)) (.lit 0) (.lit (toE.eval eenv aenv))
+    (.lit (cbE.eval eenv aenv)) (MapExpr.gen (.var "#i")) rfl rfl rfl rfl rfl
+  rw [show f + 4 + 6 * (wE.eval eenv aenv) + 14 = f + 6 * (wE.eval eenv aenv) + 18 by ring] at hq
+  have hu := ge2021Unlookup_elab_cost (aenv := aenv) eenv lenv
+    (f + 6 * (wE.eval eenv aenv) + 1)
+    (.lit (WE.eval eenv aenv))
+    (laRunPieces (.lit (rbE.eval eenv aenv)) (.lit (bE.eval eenv aenv))
+      (.lit (gE.eval eenv aenv)) (.lit (pE.eval eenv aenv)))
+    (.lit 1) (.lit (gE.eval eenv aenv)) (.add (.lit (pE.eval eenv aenv)) (.lit 1))
+    (.lit (wE.eval eenv aenv)) (.lit (abE.eval eenv aenv)) (.lit (plE.eval eenv aenv))
+    (.lit (phE.eval eenv aenv)) (.lit (toE.eval eenv aenv))
+    (.sub (.add (.lit (cbE.eval eenv aenv)) (.pow (.lit 2) (.lit (wE.eval eenv aenv)))) (.lit 1))
+    (MapExpr.gen (.var "#i")) rfl tB hTB
+    (WE.eval eenv aenv) (wE.eval eenv aenv) (toE.eval eenv aenv) rfl rfl rfl hw2
+  rw [show f + 6 * (wE.eval eenv aenv) + 1 + 16
+        = f + 6 * (wE.eval eenv aenv) + 17 by ring] at hu
+  have hr := gRunwayAdd_elab_cost (aenv := aenv) eenv lenv (f + 6 * (wE.eval eenv aenv) + 6)
+    (.lit (bE.eval eenv aenv)) (.lit (gE.eval eenv aenv)) (.lit (pE.eval eenv aenv))
+    (.lit (rbE.eval eenv aenv)) (MapExpr.gen (.var "#i")) rfl
+    ((bE.eval eenv aenv + gE.eval eenv aenv - 1) / gE.eval eenv aenv) (pE.eval eenv aenv)
+    rfl rfl
+  rw [show f + 6 * (wE.eval eenv aenv) + 6 + 11
+        = f + 6 * (wE.eval eenv aenv) + 17 by ring] at hr
+  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq hq
+    (FormalRV.QParamSpec.Grover.cost_seq hr hu)) ?_
+  -- ⚠ THE ONE NONLINEAR IDENTITY, handed to `omega` as an atom relation rather than left to it.
+  have hmul : (bE.eval eenv aenv + gE.eval eenv aenv - 1) / gE.eval eenv aenv
+        * (14 * pE.eval eenv aenv)
+      = 7 * ((bE.eval eenv aenv + gE.eval eenv aenv - 1) / gE.eval eenv aenv
+              * (2 * pE.eval eenv aenv)) := by ring
+  simp only [Option.some_inj, laRunwayCost, toffLookupAddN, cliffLookupAddN, measLookupAddN,
+    qromCost, runwayAddCost, unlookCost, toffPhaseupN,
+    FormalRV.QParamSpec.Grover.cost_add_eq, Cost.mk.injEq]
+  all_goals (and_intros <;> first | trivial | omega)
+
+/-! ### §20d THE CONTEXT, THE PARSE PIN AND THE COLUMN -/
+
+/-- ⚠ SIX names AND **TWO** tables.  `ctxOf` alone would read both `Σ`s as `0`. -/
+noncomputable def geCtxL (dim wv Wv b g p tOffv : Nat) (tT tB : Nat → Nat) : Ctx :=
+  { ctxOf geTopReq dim [("w", wv), ("W", Wv), ("bits", b), ("gSep", g), ("pieceLen", p),
+                        ("tOff", tOffv)] with
+    arrs := [("T", fun j => ((tT j : ℕ) : ℂ)), ("Tbar", fun j => ((tB j : ℕ) : ℂ))] }
+
+theorem geCtxL_vars (dim wv Wv b g p tOffv : Nat) (tT tB : Nat → Nat) :
+    (geCtxL dim wv Wv b g p tOffv tT tB).vars =
+      [("dim", ((dim : ℕ) : ℂ)), ("w", ((wv : ℕ) : ℂ)), ("W", ((Wv : ℕ) : ℂ)),
+       ("bits", ((b : ℕ) : ℂ)), ("gSep", ((g : ℕ) : ℂ)), ("pieceLen", ((p : ℕ) : ℂ)),
+       ("tOff", ((tOffv : ℕ) : ℂ))] := rfl
+
+theorem geCtxL_lookupT (dim wv Wv b g p tOffv : Nat) (tT tB : Nat → Nat) (j : Nat) :
+    (geCtxL dim wv Wv b g p tOffv tT tB).lookupArr "T" j = ((tT j : ℕ) : ℂ) := by
+  simp [Ctx.lookupArr, geCtxL]
+
+theorem geCtxL_lookupTbar (dim wv Wv b g p tOffv : Nat) (tT tB : Nat → Nat) (j : Nat) :
+    (geCtxL dim wv Wv b g p tOffv tT tB).lookupArr "Tbar" j = ((tB j : ℕ) : ℂ) := by
+  simp [Ctx.lookupArr, geCtxL]
+
+theorem gLaRunwayAt_resource_is_the_parse :
+    geLaRunwayReq.resource =
+      [ (ResKey.toffoli,
+         .app "toffLookupAdd" [.var "w", .var "bits", .var "gSep", .var "pieceLen"])
+      , (ResKey.t, .mul (.lit 7)
+          (.app "toffLookupAdd" [.var "w", .var "bits", .var "gSep", .var "pieceLen"]))
+      , (ResKey.clifford,
+         .app "cliffLookupAdd"
+           [.var "w", .var "W", .var "bits", .var "gSep", .var "pieceLen", .var "tOff"])
+      , (ResKey.rot, .lit 0)
+      , (ResKey.meas, .app "measLookupAdd" [.var "w", .var "W"]) ] := rfl
+
+set_option maxHeartbeats 1000000 in
+/-- ★★★★ **`gLaRunwayAt`'s `resource` COLUMN HOLDS.**  All five declared keys are `specCostOK` keys.
+⚠ `hbg : 1 ≤ bits + gSep` is `ceilDiv`'s ℕ-subtraction precondition, and the block's own
+`requires 0 < gSep` is strictly stronger — it is CARRIED, not added. -/
+theorem gLaRunwayAt_R_count_parsed (dim wv Wv b g p tOffv : Nat) (tT tB : Nat → Nat)
+    (hbg : 1 ≤ b + g) :
+    specCostOK geLaRunwayReq geDefs 64 (geCtxL dim wv Wv b g p tOffv tT tB)
+      (laRunwayCost wv Wv b g p tOffv tT tB) := by
+  have lw : ∀ f, SExpr.evalF geDefs f (geCtxL dim wv Wv b g p tOffv tT tB) (.var "w")
+      = ((wv : ℕ) : ℂ) := by
+    intro f; rw [evalF_var_any]; simp [Ctx.lookupVar, geCtxL_vars]
+  have lW : ∀ f, SExpr.evalF geDefs f (geCtxL dim wv Wv b g p tOffv tT tB) (.var "W")
+      = ((Wv : ℕ) : ℂ) := by
+    intro f; rw [evalF_var_any]; simp [Ctx.lookupVar, geCtxL_vars]
+  have lb : ∀ f, SExpr.evalF geDefs f (geCtxL dim wv Wv b g p tOffv tT tB) (.var "bits")
+      = ((b : ℕ) : ℂ) := by
+    intro f; rw [evalF_var_any]; simp [Ctx.lookupVar, geCtxL_vars]
+  have lg : ∀ f, SExpr.evalF geDefs f (geCtxL dim wv Wv b g p tOffv tT tB) (.var "gSep")
+      = ((g : ℕ) : ℂ) := by
+    intro f; rw [evalF_var_any]; simp [Ctx.lookupVar, geCtxL_vars]
+  have lp : ∀ f, SExpr.evalF geDefs f (geCtxL dim wv Wv b g p tOffv tT tB) (.var "pieceLen")
+      = ((p : ℕ) : ℂ) := by
+    intro f; rw [evalF_var_any]; simp [Ctx.lookupVar, geCtxL_vars]
+  have lt : ∀ f, SExpr.evalF geDefs f (geCtxL dim wv Wv b g p tOffv tT tB) (.var "tOff")
+      = ((tOffv : ℕ) : ℂ) := by
+    intro f; rw [evalF_var_any]; simp [Ctx.lookupVar, geCtxL_vars]
+  have htoff : SExpr.evalF geDefs 64 (geCtxL dim wv Wv b g p tOffv tT tB)
+      (SExpr.app "toffLookupAdd" [.var "w", .var "bits", .var "gSep", .var "pieceLen"])
+      = ((toffLookupAddN wv b g p : ℕ) : ℂ) :=
+    toffLookupAdd_value 60 _ _ _ _ _ wv b g p hbg lw lb lg lp
+  have hcliff : SExpr.evalF geDefs 64 (geCtxL dim wv Wv b g p tOffv tT tB)
+      (SExpr.app "cliffLookupAdd"
+        [.var "w", .var "W", .var "bits", .var "gSep", .var "pieceLen", .var "tOff"])
+      = ((cliffLookupAddN wv Wv b g p tOffv tT tB : ℕ) : ℂ) :=
+    cliffLookupAdd_value 58 _ _ _ _ _ _ _ wv Wv b g p tOffv tT tB hbg lw lW lb lg lp lt
+      (geCtxL_lookupT dim wv Wv b g p tOffv tT tB) (geCtxL_lookupTbar dim wv Wv b g p tOffv tT tB)
+  have hmeas : SExpr.evalF geDefs 64 (geCtxL dim wv Wv b g p tOffv tT tB)
+      (SExpr.app "measLookupAdd" [.var "w", .var "W"])
+      = ((measLookupAddN wv Wv : ℕ) : ℂ) :=
+    measLookupAdd_value 60 _ _ _ wv Wv lw lW
+  intro key val hmem
+  rw [gLaRunwayAt_resource_is_the_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
+  · exact toI_of_natCast_eq (m := toffLookupAddN wv b g p) htoff
+  · refine toI_of_natCast_eq (m := 7 * toffLookupAddN wv b g p) ?_
+    rw [evalF_mul', evalF_lit', htoff]
+    show _ = ((7 * toffLookupAddN wv b g p : ℕ) : ℂ)
+    push_cast; ring
+  · exact toI_of_natCast_eq (m := cliffLookupAddN wv Wv b g p tOffv tT tB) hcliff
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := measLookupAddN wv Wv) hmeas
+
+/-- ★★★★★★ **THE COLUMN, WELDED.** -/
+theorem gLaRunwayAt_R_count_parsed_holds (dim wv Wv b g p tOffv : Nat) (tT tB : Nat → Nat)
+    (hbg : 1 ≤ b + g) (hw2 : 2 ≤ wv) (env : VarEnv) (off : Nat)
+    (wE WE bE gE pE abE nbE plE phE rbE ctE toE cbE : GExpr)
+    (m : MapExpr) (hm : m.isId = true)
+    (hw : wE.eval env [("T", tT), ("Tbar", tB)] = wv)
+    (hW : WE.eval env [("T", tT), ("Tbar", tB)] = Wv)
+    (hb : bE.eval env [("T", tT), ("Tbar", tB)] = b)
+    (hg : gE.eval env [("T", tT), ("Tbar", tB)] = g)
+    (hp : pE.eval env [("T", tT), ("Tbar", tB)] = p)
+    (hto : toE.eval env [("T", tT), ("Tbar", tB)] = tOffv) :
+    SpecCost env [("T", tT), ("Tbar", tB)]
+      (elabAt geGadgets [("T", tT), ("Tbar", tB)] (off + 6 * wv + 20) env
+        (Circ.call "gLaRunwayAt"
+          [wE, WE, bE, gE, pE, abE, nbE, plE, phE, rbE, ctE, toE, cbE] m))
+      geLaRunwayReq geDefs 64 (geCtxL dim wv Wv b g p tOffv tT tB) :=
+  Meaning.SpecCost.intro
+    (gLaRunwayAt_elab_cost env env off wE WE bE gE pE abE nbE plE phE rbE ctE toE cbE m hm
+      tT tB rfl rfl wv Wv b g p tOffv hw hW hb hg hp hto hw2)
+    (gLaRunwayAt_R_count_parsed dim wv Wv b g p tOffv tT tB hbg)
+
+/-! ### §20e ⚠ ANTI-VACUITY — EVERY `requires` CONJUNCT CHECKED NUMERICALLY
+
+`gLaRunwayAt` at `w = 2, W = 3, bits = 4, gSep = 2, pieceLen = 2, addrBase = 10, ancBase = 12,
+ppLow = 14, ppHigh = 16, runBase = 0, ctrl = 18, tOff = 0, cb = 0`, `dim = 64`.
+`pieceCount(4,2) = ⌈4/2⌉ = 2`, `regWidth(4,2,2) = 2·(2·2+1) = 10`, `halfLo 2 = halfHi 2 = 1`,
+`2^1 = 2`:
+
+* `0 < gSep` — `0 < 2` ✓ · `0 < pieceLen` — `0 < 2` ✓ · `0 < w` — `0 < 2` ✓ · `0 < W` — `0 < 3` ✓;
+* `gSep ≤ pieceLen` — `2 ≤ 2` ✓;
+* `W ≤ gSep·pieceCount(bits,gSep)` — `3 ≤ 2·2 = 4` ✓;
+* `runBase + regWidth ≤ addrBase` — `0 + 10 ≤ 10` ✓;
+* `addrBase + w ≤ ancBase` — `10 + 2 ≤ 12` ✓;
+* `ancBase + w ≤ ppLow` — `12 + 2 ≤ 14` ✓;
+* `ppLow + 2^halfLo(w) ≤ ppHigh` — `14 + 2 ≤ 16` ✓;
+* `ppHigh + 2^halfHi(w) ≤ ctrl` — `16 + 2 ≤ 18` ✓;
+* `ctrl < dim` — `18 < 64` ✓.
+
+★ `2 ≤ w` (§19's circuit-half hypothesis) and `1 ≤ bits + gSep` (`ceilDiv`'s) hold too, so the
+witness is a point EVERY hypothesis in the chain admits.  ⚠ The cost is NONZERO on FOUR keys.
+★ The two tables are DIFFERENT and neither is bit-symmetric (`T = (7j+3)%8`, `Tbar = (5j+1)%8`), so
+a proof that confused them would not close. -/
+
+theorem gLaRunwayAt_circuit_costs_eleven_toffoli :
+    Circ.cost? [] [("T", fun j => (7 * j + 3) % 8), ("Tbar", fun j => (5 * j + 1) % 8)]
+      (elabAt geGadgets [("T", fun j => (7 * j + 3) % 8), ("Tbar", fun j => (5 * j + 1) % 8)] 60 []
+        (Circ.call "gLaRunwayAt"
+          [.lit 2, .lit 3, .lit 4, .lit 2, .lit 2, .lit 10, .lit 12, .lit 14, .lit 16, .lit 0,
+           .lit 18, .lit 0, .lit 0] MapExpr.idM))
+      = some { t := 77, toff := 11, cliff := 73, meas := 6 } := rfl
+
+theorem gLaRunwayAt_column_is_satisfiable :
+    SpecCost [] [("T", fun j => (7 * j + 3) % 8), ("Tbar", fun j => (5 * j + 1) % 8)]
+      (elabAt geGadgets [("T", fun j => (7 * j + 3) % 8), ("Tbar", fun j => (5 * j + 1) % 8)]
+        (0 + 6 * 2 + 20) []
+        (Circ.call "gLaRunwayAt"
+          [.lit 2, .lit 3, .lit 4, .lit 2, .lit 2, .lit 10, .lit 12, .lit 14, .lit 16, .lit 0,
+           .lit 18, .lit 0, .lit 0] MapExpr.idM))
+      geLaRunwayReq geDefs 64
+      (geCtxL 64 2 3 4 2 2 0 (fun j => (7 * j + 3) % 8) (fun j => (5 * j + 1) % 8)) :=
+  gLaRunwayAt_R_count_parsed_holds 64 2 3 4 2 2 0
+    (fun j => (7 * j + 3) % 8) (fun j => (5 * j + 1) % 8) (by omega) (by omega) [] 0
+    (.lit 2) (.lit 3) (.lit 4) (.lit 2) (.lit 2) (.lit 10) (.lit 12) (.lit 14) (.lit 16) (.lit 0)
+    (.lit 18) (.lit 0) (.lit 0) MapExpr.idM rfl rfl rfl rfl rfl rfl rfl
+
+/-! ### §20f ⚠⚠ THE NEGATIVE CONTROLS — **ONE PER TABLE** -/
+
+theorem gLaRunwayAt_unelaborated_call_refuses_to_price (env : VarEnv) :
+    Circ.cost? env [("T", fun j => (7 * j + 3) % 8), ("Tbar", fun j => (5 * j + 1) % 8)]
+      (elabAt geGadgets [("T", fun j => (7 * j + 3) % 8), ("Tbar", fun j => (5 * j + 1) % 8)] 0 env
+        (Circ.call "gLaRunwayAt"
+          [.lit 2, .lit 3, .lit 4, .lit 2, .lit 2, .lit 10, .lit 12, .lit 14, .lit 16, .lit 0,
+           .lit 18, .lit 0, .lit 0] MapExpr.idM))
+      = none := rfl
+
+/-- ⚠⚠ **A `T`-BLIND `clifford` IS REFUTED** — the `cliffQROM` half of the key. -/
+theorem gLaRunwayAt_refutes_a_qrom_table_blind_cost (dim wv Wv b g p tOffv : Nat)
+    (tT tB : Nat → Nat) (hbg : 1 ≤ b + g) (hnz : qromLeafSum Wv tOffv tT 0 wv ≠ 0) :
+    ¬ specCostOK geLaRunwayReq geDefs 64 (geCtxL dim wv Wv b g p tOffv tT tB)
+        { laRunwayCost wv Wv b g p tOffv tT tB with
+          cliff := cliffLookupAddN wv Wv b g p tOffv tT tB - qromLeafSum Wv tOffv tT 0 wv } := by
+  intro h
+  have hgood := gLaRunwayAt_R_count_parsed dim wv Wv b g p tOffv tT tB hbg
+  have hmem : (ResKey.clifford,
+      (SExpr.app "cliffLookupAdd"
+        [.var "w", .var "W", .var "bits", .var "gSep", .var "pieceLen", .var "tOff"]))
+        ∈ geLaRunwayReq.resource := by
+    rw [gLaRunwayAt_resource_is_the_parse]; simp
+  have h1 := h _ _ hmem
+  have h2 := hgood _ _ hmem
+  dsimp only at h1 h2
+  rw [← h1] at h2
+  simp only [laRunwayCost, cliffLookupAddN] at h2
+  omega
+
+/-- ⚠⚠ **AND A `Tbar`-BLIND `clifford` IS REFUTED SEPARATELY** — the `cliffUnlookup` half.  Two
+tables, two ways to be blind; one control cannot see both. -/
+theorem gLaRunwayAt_refutes_an_unlookup_table_blind_cost (dim wv Wv b g p tOffv : Nat)
+    (tT tB : Nat → Nat) (hbg : 1 ≤ b + g)
+    (hnz : czUnlookN Wv (wv / 2) (wv - wv / 2) tOffv tB ≠ 0) :
+    ¬ specCostOK geLaRunwayReq geDefs 64 (geCtxL dim wv Wv b g p tOffv tT tB)
+        { laRunwayCost wv Wv b g p tOffv tT tB with
+          cliff := cliffLookupAddN wv Wv b g p tOffv tT tB
+                     - 3 * czUnlookN Wv (wv / 2) (wv - wv / 2) tOffv tB } := by
+  intro h
+  have hgood := gLaRunwayAt_R_count_parsed dim wv Wv b g p tOffv tT tB hbg
+  have hmem : (ResKey.clifford,
+      (SExpr.app "cliffLookupAdd"
+        [.var "w", .var "W", .var "bits", .var "gSep", .var "pieceLen", .var "tOff"]))
+        ∈ geLaRunwayReq.resource := by
+    rw [gLaRunwayAt_resource_is_the_parse]; simp
+  have h1 := h _ _ hmem
+  have h2 := hgood _ _ hmem
+  dsimp only at h1 h2
+  rw [← h1] at h2
+  simp only [laRunwayCost, cliffLookupAddN, cliffUnlookN] at h2
+  omega
+
+-- §20 — the lookup addition, over TWO tables (2026-08-25)
+#print axioms evalF_app6_unfold
+#print axioms toffQROM_value_gen
+#print axioms measQROM_value_gen
+#print axioms cliffQROM_value_gen
+#print axioms runwayAdd_value_gen
+#print axioms toffLookupAdd_value
+#print axioms cliffLookupAdd_value
+#print axioms measLookupAdd_value
+#print axioms gLaRunwayAt_defines
+#print axioms gLaRunwayAt_elab_cost
+#print axioms gLaRunwayAt_resource_is_the_parse
+#print axioms gLaRunwayAt_R_count_parsed
+#print axioms gLaRunwayAt_R_count_parsed_holds
+#print axioms gLaRunwayAt_circuit_costs_eleven_toffoli
+#print axioms gLaRunwayAt_column_is_satisfiable
+#print axioms gLaRunwayAt_unelaborated_call_refuses_to_price
+#print axioms gLaRunwayAt_refutes_a_qrom_table_blind_cost
+#print axioms gLaRunwayAt_refutes_an_unlookup_table_blind_cost
+
 end FormalRV.Audit.GidneyEkera2021.ResourceProof
