@@ -812,7 +812,20 @@ clothes. -/
 `surfaceRound` was 7-of-52 slack under the serial clock and is **0-of-52** now.  The emitter argued
 its output must satisfy `tightAt` "by construction" (its `fitsAt` tests the placed PREFIX, the
 checker tests ALL OTHERS, and `¬fits_prefix ⇒ ¬fits_all`); this is the MEASUREMENT of that argument,
-made by re-deriving the dependence graph and the resource load from the parsed text alone. -/
+made by re-deriving the dependence graph and the resource load from the parsed text alone.
+
+⚠⚠⚠ **AND IT IS TRUE OF THIS REGION, NOT OF THE FILE. DO NOT QUOTE IT AS "THE CORPUS IS TIGHT".**
+Measured whole-file, same corpus, same run (`scripts/_ProbeSchedule.lean`):
+
+    01_primer  600 tasks / 28 regions  — **304 still slack** (was 456);  first: `probe` idx 5, rel 0, start 1250
+    10_DJ      678 tasks / 31 regions  — **350 still slack** (was 523);  first: `probe` idx 4, rel 0, start 1250
+    ex_DJ      165 tasks / 14 regions  —  **61 still slack** (was  94);  first: `<program>` idx 15
+
+So `scheduleTightFile` is **FALSE** on every listing.  Slack fell by about a third; it did not go
+away.  `surfaceRound` is the region the emitter's model and the checker's agree on exactly; the
+gap lives in the OTHER regions — `probe`, and the `<program>` body where calls are placed — and
+that gap is unexplained as of this writing.  It is the next thing to chase, not a rounding error.
+⚠ `feasible=false` on `10_DJ`/`ex_DJ` ALSO PERSISTS after the scheduler landed. -/
 #guard FormalRV.QParamSpecSys.scheduleTight P3 FormalRV.QParamSpecSys.noBackground srCap srTasks
 #guard (FormalRV.QParamSpecSys.slackOps P3 FormalRV.QParamSpecSys.noBackground
           srCap srTasks).length == 0
