@@ -953,4 +953,123 @@ theorem gadget_forgets_to_S_of_distinct (dim Q A R0 R1 : Nat)
 
 #print axioms gadget_forgets_to_S_of_distinct
 
+
+/-! ## §12 ★★★★★★ **THE GADGET INCLUDING ITS OWN OPENING — the boundary drawn where it composes**
+
+⚠⚠ §10 DREW THE ENCAPSULATION BOUNDARY ONE STEP TOO LATE, AND CHAINING IS WHERE THAT SHOWS.
+`gadget_forgets_to_S` starts from an ALREADY-PREPARED `σ` and asks the caller for `hY` — the
+resource ancilla is in the `Y = +1` eigenstate.  Try to chain two of them and that hypothesis cannot
+be met: gadget `k` hands on `dephaseX_A (…)`, whose ancilla is dephased in `X`, i.e. exactly NOT
+`Y`-invariant.  §12 fixes the boundary rather than the proof: the encapsulated unit swallows the
+`reset ; prepare` the compiler already emits, so **each gadget establishes its own precondition**
+and a caller never has to.
+
+★ WHAT A CALLER NOW SUPPLIES: `ρ` Hermitian, and the three record wires clean.  NOTHING about the
+ancilla — which is the point, because the previous gadget left it wrecked.
+
+★ This is what makes the composition mirror the artifact: the `.qppm` writes `prepare |Y+> -> anc[0]`
+at the head of every rotation, and §12 is that instruction doing its job inside the abstraction. -/
+
+/-- Conjugation preserves Hermiticity. -/
+theorem conj_preserves_herm {dim : Nat} (U : Square dim) (ρ : DensityMat dim) (h : ρᴴ = ρ) :
+    (U * ρ * Uᴴ)ᴴ = U * ρ * Uᴴ := by
+  rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, h]
+  simp only [Matrix.mul_assoc]
+
+/-- ★★★★★ **EVERY `Com` PRESERVES HERMITICITY.**  ⚠ No such lemma existed anywhere in the tree; the
+four arms of `c_eval` are conjugations and sums, so it is a four-case induction and it is reusable
+far beyond this file. -/
+theorem c_eval_preserves_herm {dim : Nat} (C : BaseCom dim) :
+    ∀ ρ : DensityMat dim, ρᴴ = ρ → (c_eval C ρ)ᴴ = c_eval C ρ := by
+  induction C with
+  | cskip => intro ρ h; exact h
+  | useq c1 c2 ih1 ih2 => intro ρ h; exact ih2 _ (ih1 ρ h)
+  | embedU u => intro ρ h; exact conj_preserves_herm (uc_eval u) ρ h
+  | meas n c1 c2 ih1 ih2 =>
+      intro ρ h
+      show (c_eval c1 (BaseUCom.proj n dim true * ρ * (BaseUCom.proj n dim true)ᴴ)
+            + c_eval c2 (BaseUCom.proj n dim false * ρ * (BaseUCom.proj n dim false)ᴴ))ᴴ = _
+      rw [Matrix.conjTranspose_add,
+          ih1 _ (conj_preserves_herm (BaseUCom.proj n dim true) ρ h),
+          ih2 _ (conj_preserves_herm (BaseUCom.proj n dim false) ρ h)]
+      rfl
+
+/-- Two record projectors on different wires commute. -/
+theorem projW_comm_projV (dim W V : Nat) (hW : W < dim) (hV : V < dim) (hWV : W ≠ V) (b : Bool) :
+    BaseUCom.proj W dim false * BaseUCom.proj V dim b
+      = BaseUCom.proj V dim b * BaseUCom.proj W dim false := by
+  show _ * pad_u dim V (BaseUCom.bool_to_matrix b) = _
+  exact MeasBridge.projA_comm_pad dim W V hW hV hWV _
+
+theorem projW_comm_X (dim W V : Nat) (hW : W < dim) (hV : V < dim) (hWV : W ≠ V) :
+    BaseUCom.proj W dim false * uc_eval (BaseUCom.X V : BaseUCom dim)
+      = uc_eval (BaseUCom.X V : BaseUCom dim) * BaseUCom.proj W dim false := by
+  rw [uc_eval_X_pad]
+  exact MeasBridge.projA_comm_pad dim W V hW hV hWV σx
+
+/-- The emitted RESET leaves every disjoint wire clean. -/
+theorem cleanAt_resetCom (dim A Rr W : Nat) (hW : W < dim) (hA : A < dim) (hRr : Rr < dim)
+    (hWA : W ≠ A) (hWRr : W ≠ Rr) (ρ : DensityMat dim) (h : CleanAt dim W ρ) :
+    CleanAt dim W (c_eval (resetCom dim A Rr) ρ) := by
+  refine cleanAt_useq dim W _ _ ?_ ?_ ρ h
+  · intro σ hσ
+    refine cleanAt_meas dim W A _ _ (fun b => projW_comm_projV dim W A hW hA hWA b) ?_ ?_ σ hσ
+    · intro τ hτ; exact cleanAt_embedU dim W _ (projW_comm_X dim W Rr hW hRr hWRr) τ hτ
+    · intro τ hτ; exact hτ
+  · intro σ hσ
+    refine cleanAt_meas dim W Rr _ _ (fun b => projW_comm_projV dim W Rr hW hRr hWRr b) ?_ ?_ σ hσ
+    · intro τ hτ; exact cleanAt_embedU dim W _ (projW_comm_X dim W A hW hA hWA) τ hτ
+    · intro τ hτ; exact hτ
+
+/-- The emitted PREPARATION leaves every disjoint wire clean. -/
+theorem cleanAt_prepCom (dim A W : Nat) (hW : W < dim) (hA : A < dim) (hWA : W ≠ A)
+    (ρ : DensityMat dim) (h : CleanAt dim W ρ) :
+    CleanAt dim W (c_eval (prepCom dim A) ρ) := by
+  have hcH : BaseUCom.proj W dim false * uc_eval (BaseUCom.H A : BaseUCom dim)
+      = uc_eval (BaseUCom.H A : BaseUCom dim) * BaseUCom.proj W dim false := by
+    rw [uc_eval_H_pad]
+    exact MeasBridge.projA_comm_pad dim W A hW hA hWA hMatrix
+  have hcR : ∀ lam : ℝ, BaseUCom.proj W dim false * uc_eval (BaseUCom.Rz lam A : BaseUCom dim)
+      = uc_eval (BaseUCom.Rz lam A : BaseUCom dim) * BaseUCom.proj W dim false := by
+    intro lam
+    rw [uc_eval_Rz_pad]
+    exact MeasBridge.projA_comm_pad dim W A hW hA hWA _
+  refine cleanAt_useq dim W _ _ (fun σ hσ => cleanAt_embedU dim W _ hcH σ hσ) ?_ ρ h
+  intro σ hσ
+  exact cleanAt_useq dim W _ _ (fun τ hτ => cleanAt_embedU dim W _ (hcR _) τ hτ)
+    (fun τ hτ => cleanAt_embedU dim W _ (hcR _) τ hτ) σ hσ
+
+/-- ★★★★★★ **THE COMPOSABLE GADGET.**  The caller supplies `ρ` Hermitian and three clean record
+wires — and NOTHING about the resource ancilla, because the gadget resets it itself. -/
+theorem gadget_opened_forgets_to_S (dim Q A Rr R0 R1 : Nat)
+    (hQ : Q < dim) (hA : A < dim) (hRr : Rr < dim) (hR0 : R0 < dim) (hR1 : R1 < dim)
+    (hQA : Q ≠ A) (hQR0 : Q ≠ R0) (hQR1 : Q ≠ R1)
+    (hAR0 : A ≠ R0) (hAR1 : A ≠ R1) (hR10 : R1 ≠ R0)
+    (hARr : A ≠ Rr) (hR0Rr : R0 ≠ Rr) (hR1Rr : R1 ≠ Rr)
+    (T : BaseCom dim) (ρ : DensityMat dim)
+    (hT : ∀ τ : DensityMat dim, c_eval T τ = pad_u dim Q σz * τ * pad_u dim Q σz)
+    (hρh : ρᴴ = ρ)
+    (hρr : CleanAt dim Rr ρ) (hρ0 : CleanAt dim R0 ρ) (hρ1 : CleanAt dim R1 ρ) :
+    forgetRest dim [R0, R1]
+        (c_eval (Com.meas R1 T Com.cskip)
+          (c_eval (Com.meas R0 T Com.cskip)
+            (axisMeasWrite dim R1 (padX dim A hA)
+              (axisMeasWrite dim R0 (padZZ dim Q A hQ hA hQA)
+                (c_eval (prepCom dim A) (c_eval (resetCom dim A Rr) ρ))))))
+      = forgetRest dim [R0, R1]
+          (pad_u dim Q sMatrix2
+            * dephaseX dim A hA (c_eval (prepCom dim A) (c_eval (resetCom dim A Rr) ρ))
+            * (pad_u dim Q sMatrix2)ᴴ) := by
+  refine gadget_forgets_to_S_of_distinct dim Q A R0 R1 hQ hA hR0 hR1 hQA hQR0 hQR1 hAR0 hAR1 hR10
+    T _ hT ?_ ?_ ?_ ?_
+  · exact opening_gives_Yproj dim A Rr hA hRr hARr ρ hρr
+  · exact c_eval_preserves_herm _ _ (c_eval_preserves_herm _ _ hρh)
+  · exact cleanAt_prepCom dim A R0 hR0 hA (Ne.symm hAR0) _
+      (cleanAt_resetCom dim A Rr R0 hR0 hA hRr (Ne.symm hAR0) hR0Rr ρ hρ0)
+  · exact cleanAt_prepCom dim A R1 hR1 hA (Ne.symm hAR1) _
+      (cleanAt_resetCom dim A Rr R1 hR1 hA hRr (Ne.symm hAR1) hR1Rr ρ hρ1)
+
+#print axioms c_eval_preserves_herm
+#print axioms gadget_opened_forgets_to_S
+
 end FormalRV.PPM.Proofs.QuarterRotAssembly
