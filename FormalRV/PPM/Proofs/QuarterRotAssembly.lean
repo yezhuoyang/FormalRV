@@ -39,6 +39,7 @@ open Complex
 open Matrix
 open FormalRV.PPM.Proofs.PauliProjectors
 open FormalRV.PPM.Proofs.MeasPChannel
+open FormalRV.PPM.Proofs.MeasBridge
 open FormalRV.PPM.Proofs.QuarterRotGadget
 open FormalRV.Framework.BaseCom (c_eval)
 
@@ -178,5 +179,108 @@ theorem axisMeasWrite_nested_four (dim R0 R1 : Nat) (P0 P1 : SAInv dim) (σ : De
   abel
 
 #print axioms axisMeasWrite_nested_four
+
+
+/-! ## §4 ★★★★★ **WHICH BRANCH WROTE WHICH RECORD**
+
+★★★ `cond_on_record_four` routes a correction by asking, of each of the four terms, whether its
+record reads `1` (`SetAt`) or `0` (`CleanAt`).  §4 answers that for `nestedTerm`, and the answer is
+the whole point of the `recFlip` indexing: **the `b₀` branch is `SetAt R₀` exactly when `b₀` is
+`true`**, uniformly in `b₁`, because the only thing distinguishing them is `recFlip R₀ b₀`.
+
+⚠ THE OUTER MEASUREMENT'S FLIP MUST BE CARRIED PAST THE INNER ONE.  On the `b₀ = true` branch the
+term reads `(F₁ X_{R₀}) · M · (X_{R₀} F₁)`, and `setAt_of_cleanAt` wants `X_{R₀} · (clean) · X_{R₀}`.
+Getting there needs `F₁` and `X_{R₀}` to commute — a disjointness fact, and the hypothesis is stated
+rather than assumed. -/
+
+/-- The `b₀ = false` branch, with the (identity) inner flip removed. -/
+theorem nestedTerm_false_shape (dim R0 R1 : Nat) (P0 P1 : SAInv dim) (b1 : Bool)
+    (σ : DensityMat dim) :
+    nestedTerm dim R0 R1 P0 P1 false b1 σ
+      = recFlip dim R1 b1
+          * (P1.proj b1 * (P0.proj false * σ * P0.proj false) * P1.proj b1)
+          * recFlip dim R1 b1 := by
+  rw [nestedTerm, recFlip_false, Matrix.mul_one, Matrix.one_mul]
+  simp only [Matrix.mul_assoc]
+
+/-- The `b₀ = true` branch, with `X_{R₀}` pulled to the OUTSIDE — the shape `setAt_of_cleanAt` wants. -/
+theorem nestedTerm_true_shape (dim R0 R1 : Nat) (P0 P1 : SAInv dim) (b1 : Bool)
+    (σ : DensityMat dim)
+    (hF1F0 : pad_u dim R1 σx * pad_u dim R0 σx = pad_u dim R0 σx * pad_u dim R1 σx) :
+    nestedTerm dim R0 R1 P0 P1 true b1 σ
+      = pad_u dim R0 σx
+          * (recFlip dim R1 b1
+              * (P1.proj b1 * (P0.proj true * σ * P0.proj true) * P1.proj b1)
+              * recFlip dim R1 b1)
+          * pad_u dim R0 σx := by
+  have hswap : recFlip dim R1 b1 * pad_u dim R0 σx = pad_u dim R0 σx * recFlip dim R1 b1 := by
+    cases b1
+    · rw [recFlip_false, Matrix.mul_one, Matrix.one_mul]
+    · rw [recFlip_true]; exact hF1F0
+  have hswap' : pad_u dim R0 σx * recFlip dim R1 b1 = recFlip dim R1 b1 * pad_u dim R0 σx :=
+    hswap.symm
+  rw [nestedTerm, recFlip_true]
+  calc (recFlip dim R1 b1 * pad_u dim R0 σx)
+          * (P1.proj b1 * P0.proj true * σ * P0.proj true * P1.proj b1)
+          * (pad_u dim R0 σx * recFlip dim R1 b1)
+      = (pad_u dim R0 σx * recFlip dim R1 b1)
+          * (P1.proj b1 * P0.proj true * σ * P0.proj true * P1.proj b1)
+          * (recFlip dim R1 b1 * pad_u dim R0 σx) := by rw [hswap, hswap']
+    _ = pad_u dim R0 σx
+          * (recFlip dim R1 b1
+              * (P1.proj b1 * (P0.proj true * σ * P0.proj true) * P1.proj b1)
+              * recFlip dim R1 b1)
+          * pad_u dim R0 σx := by simp only [Matrix.mul_assoc]
+
+/-- ★ The common core of both branches: everything except the `R₀` flip preserves `CleanAt R₀`. -/
+theorem nestedCore_cleanAt (dim R0 R1 : Nat) (P0 P1 : SAInv dim) (b0 b1 : Bool)
+    (σ : DensityMat dim) (hσ : CleanAt dim R0 σ)
+    (hP0 : BaseUCom.proj R0 dim false * P0.proj b0 = P0.proj b0 * BaseUCom.proj R0 dim false)
+    (hP1 : BaseUCom.proj R0 dim false * P1.proj b1 = P1.proj b1 * BaseUCom.proj R0 dim false)
+    (hF1 : BaseUCom.proj R0 dim false * pad_u dim R1 σx
+        = pad_u dim R1 σx * BaseUCom.proj R0 dim false) :
+    CleanAt dim R0
+      (recFlip dim R1 b1
+        * (P1.proj b1 * (P0.proj b0 * σ * P0.proj b0) * P1.proj b1)
+        * recFlip dim R1 b1) := by
+  have h1 : CleanAt dim R0 (P0.proj b0 * σ * P0.proj b0) := by
+    have h := MeasBridge.cleanAt_conj dim R0 (P0.proj b0) hP0 σ hσ
+    rwa [SAInv.proj_herm] at h
+  have h2 : CleanAt dim R0
+      (P1.proj b1 * (P0.proj b0 * σ * P0.proj b0) * P1.proj b1) := by
+    have h := MeasBridge.cleanAt_conj dim R0 (P1.proj b1) hP1 _ h1
+    rwa [SAInv.proj_herm] at h
+  cases b1
+  · rw [recFlip_false, Matrix.mul_one, Matrix.one_mul]; exact h2
+  · rw [recFlip_true]
+    have h := MeasBridge.cleanAt_conj dim R0 (pad_u dim R1 σx) hF1 _ h2
+    rwa [padX_op_herm] at h
+
+/-- ★★★★ **THE `b₀ = false` BRANCH DID NOT WRITE `m[0]`.** -/
+theorem nestedTerm_cleanAt_R0 (dim R0 R1 : Nat) (P0 P1 : SAInv dim) (b1 : Bool)
+    (σ : DensityMat dim) (hσ : CleanAt dim R0 σ)
+    (hP0 : BaseUCom.proj R0 dim false * P0.proj false = P0.proj false * BaseUCom.proj R0 dim false)
+    (hP1 : BaseUCom.proj R0 dim false * P1.proj b1 = P1.proj b1 * BaseUCom.proj R0 dim false)
+    (hF1 : BaseUCom.proj R0 dim false * pad_u dim R1 σx
+        = pad_u dim R1 σx * BaseUCom.proj R0 dim false) :
+    CleanAt dim R0 (nestedTerm dim R0 R1 P0 P1 false b1 σ) := by
+  rw [nestedTerm_false_shape]
+  exact nestedCore_cleanAt dim R0 R1 P0 P1 false b1 σ hσ hP0 hP1 hF1
+
+/-- ★★★★ **THE `b₀ = true` BRANCH DID WRITE `m[0]`** — so the `when m[0]` correction selects it. -/
+theorem nestedTerm_setAt_R0 (dim R0 R1 : Nat) (hR0 : R0 < dim) (P0 P1 : SAInv dim) (b1 : Bool)
+    (σ : DensityMat dim) (hσ : CleanAt dim R0 σ)
+    (hP0 : BaseUCom.proj R0 dim false * P0.proj true = P0.proj true * BaseUCom.proj R0 dim false)
+    (hP1 : BaseUCom.proj R0 dim false * P1.proj b1 = P1.proj b1 * BaseUCom.proj R0 dim false)
+    (hF1 : BaseUCom.proj R0 dim false * pad_u dim R1 σx
+        = pad_u dim R1 σx * BaseUCom.proj R0 dim false)
+    (hF1F0 : pad_u dim R1 σx * pad_u dim R0 σx = pad_u dim R0 σx * pad_u dim R1 σx) :
+    SetAt dim R0 (nestedTerm dim R0 R1 P0 P1 true b1 σ) := by
+  rw [nestedTerm_true_shape dim R0 R1 P0 P1 b1 σ hF1F0]
+  exact setAt_of_cleanAt dim R0 hR0 _
+    (nestedCore_cleanAt dim R0 R1 P0 P1 true b1 σ hσ hP0 hP1 hF1)
+
+#print axioms nestedTerm_cleanAt_R0
+#print axioms nestedTerm_setAt_R0
 
 end FormalRV.PPM.Proofs.QuarterRotAssembly
