@@ -8443,4 +8443,568 @@ theorem gLoop4Step_unelaborated_call_refuses_to_price (env : VarEnv) (tanf tbar 
 #print axioms mxDescending_unelaborated_call_refuses_to_price
 #print axioms mx_and_mz_do_not_cost_the_same
 
+
+/-! ## §27 ★★★★★★ `tailAfterPrimes` — THE NINETEENTH COLUMN, AND THE FIRST GADGET WHOSE FREE
+NAMES ARE PROGRAM `param`s
+
+★ **THE PRE-FLIGHT WAS RUN FIRST** (2026-08-25, owner's standing instruction):
+
+  `--only tailAfterPrimes`                → **AGREES**, 813 tried / 810 discarded / **0 undecidable**
+                                             / 3 kept, all five keys, every point GROUND and
+                                             fuel-stable
+  `--only tailAfterPrimes --zerotables`   → **AGREES**, same three points
+
+and the two runs DISAGREE with each other on `clifford` — `120`/`122`/`388` against `88`/`90`/`279`
+— which is the machine-checked form of "this column reads the tables".  A column whose two rails
+printed the same number would be table-blind before a line of Lean was written.
+
+⚠⚠ **THIS GADGET TAKES ONE PARAMETER AND MENTIONS TEN FREE NAMES.**  `tailAfterPrimes(cb)` is the
+only column so far whose body reads `W1`, `w1`, `m`, `D`, `expBase`, `dlogBase`, `addrBase`,
+`ppBase`, `P`, `primeStride` as PROGRAM `param`s rather than as gadget arguments.  `substE` touches
+`cb` and nothing else, and `elab_call_idM` continues in the CALLER's `env` — so those ten resolve
+against `eenv`, and the circuit half below takes their values as hypotheses on `eenv` instead of on
+an argument list.  ★ That is not a weakening: `GExpr.eval` reads `.var` by NAME, so an `eenv`
+missing one of them reads `0` (`GateLang.lean:79`, `.getD 0`) and the column would be quietly about
+a different circuit.  Each of the five that MOVE a key is pinned by its own hypothesis.
+
+★ THE LEDGER IS `gLoop1` + AN INLINED `mzDescending` + A VENT BAND, and every one of those three
+already exists: §21 (`l1Total`), §6b (`mzDescCost`, reproved here as a leaf because the artifact
+INLINES it), §25a (`gVent_band_cost`). -/
+
+/-! ### §27a THE PARSE — the body, off the dump, with its ONE parameter abstracted
+
+⚠ **NOT HAND-TRANSCRIBED.**  `scripts/ProbeG25TailBody.lean` (committed) `repr`-dumps the parsed
+`GadgetDef`; this term is that dump with `GExpr.var "cb"` abstracted to the binder and
+`MapExpr.gen (GExpr.var "#i")` written as its own name `MapExpr.idM`.  `gTailAfterPrimes_defines`
+is the `rfl` that checks it against the parse, so a transcription slip is a BUILD FAILURE. -/
+
+def tailBody (cb : GExpr) : Circ :=
+  Circ.seq
+    (Circ.call
+      "gLoop1"
+      [GExpr.var "W1",
+       GExpr.var "w1",
+       GExpr.var "m",
+       GExpr.var "D",
+       GExpr.var "expBase",
+       GExpr.var "dlogBase",
+       GExpr.var "addrBase",
+       GExpr.var "ppBase",
+       GExpr.mul
+         (GExpr.var "P")
+         (GExpr.var "primeStride"),
+       cb]
+      (MapExpr.idM))
+    (Circ.seq
+      (Circ.forRange
+        "b"
+        (GExpr.lit 0)
+        (GExpr.var "D")
+        (Circ.seq
+          (Circ.measure
+            (GExpr.add
+              (GExpr.add
+                (GExpr.var "dlogBase")
+                (GExpr.lit 1))
+              (GExpr.mul
+                (GExpr.lit 3)
+                (GExpr.var "b")))
+            (GExpr.add
+              (GExpr.add
+                (cb)
+                (GExpr.mul
+                  (GExpr.var "W1")
+                  (GExpr.sub
+                    (GExpr.add
+                      (GExpr.sub
+                        (GExpr.pow
+                          (GExpr.lit 2)
+                          (GExpr.var "w1"))
+                        (GExpr.var "w1"))
+                      (GExpr.mul
+                        (GExpr.lit 2)
+                        (GExpr.var "D")))
+                    (GExpr.lit 2))))
+              (GExpr.var "b")))
+          (Circ.cif
+            (GExpr.add
+              (GExpr.add
+                (cb)
+                (GExpr.mul
+                  (GExpr.var "W1")
+                  (GExpr.sub
+                    (GExpr.add
+                      (GExpr.sub
+                        (GExpr.pow
+                          (GExpr.lit 2)
+                          (GExpr.var "w1"))
+                        (GExpr.var "w1"))
+                      (GExpr.mul
+                        (GExpr.lit 2)
+                        (GExpr.var "D")))
+                    (GExpr.lit 2))))
+              (GExpr.var "b"))
+            (Circ.X
+              (GExpr.add
+                (GExpr.add
+                  (GExpr.var "dlogBase")
+                  (GExpr.lit 1))
+                (GExpr.mul
+                  (GExpr.lit 3)
+                  (GExpr.var "b")))))))
+      (Circ.forRange
+        "j"
+        (GExpr.lit 0)
+        (GExpr.var "W1")
+        (Circ.seq
+          (Circ.call
+            "cxCascade"
+            [GExpr.var "w1",
+             GExpr.lit 1,
+             GExpr.add
+               (GExpr.var "expBase")
+               (GExpr.mul
+                 (GExpr.var "j")
+                 (GExpr.var "w1")),
+             GExpr.lit 1,
+             GExpr.var "addrBase"]
+            (MapExpr.idM))
+          (Circ.seq
+            (Circ.call
+              "powerProduct"
+              [GExpr.div
+                 (GExpr.var "w1")
+                 (GExpr.lit 2),
+               GExpr.var "addrBase",
+               GExpr.var "ppBase"]
+              (MapExpr.idM))
+            (Circ.seq
+              (Circ.call
+                "powerProduct"
+                [GExpr.sub
+                   (GExpr.var "w1")
+                   (GExpr.div
+                     (GExpr.var "w1")
+                     (GExpr.lit 2)),
+                 GExpr.add
+                   (GExpr.var "addrBase")
+                   (GExpr.div
+                     (GExpr.var "w1")
+                     (GExpr.lit 2)),
+                 GExpr.add
+                   (GExpr.var "ppBase")
+                   (GExpr.pow
+                     (GExpr.lit 2)
+                     (GExpr.div
+                       (GExpr.var "w1")
+                       (GExpr.lit 2)))]
+                (MapExpr.idM))
+              (Circ.seq
+                (Circ.forRange
+                  "b"
+                  (GExpr.lit 0)
+                  (GExpr.var "D")
+                  (Circ.cif
+                    (GExpr.add
+                      (GExpr.add
+                        (cb)
+                        (GExpr.mul
+                          (GExpr.var "W1")
+                          (GExpr.sub
+                            (GExpr.add
+                              (GExpr.sub
+                                (GExpr.pow
+                                  (GExpr.lit 2)
+                                  (GExpr.var "w1"))
+                                (GExpr.var "w1"))
+                              (GExpr.mul
+                                (GExpr.lit 2)
+                                (GExpr.var "D")))
+                            (GExpr.lit 2))))
+                      (GExpr.var "b"))
+                    (Circ.call
+                      "maskedPhaseFlips"
+                      [GExpr.div
+                         (GExpr.var "w1")
+                         (GExpr.lit 2),
+                       GExpr.sub
+                         (GExpr.var "w1")
+                         (GExpr.div
+                           (GExpr.var "w1")
+                           (GExpr.lit 2)),
+                       GExpr.var "ppBase",
+                       GExpr.add
+                         (GExpr.var "ppBase")
+                         (GExpr.pow
+                           (GExpr.lit 2)
+                           (GExpr.div
+                             (GExpr.var "w1")
+                             (GExpr.lit 2))),
+                       GExpr.add
+                         (GExpr.mul
+                           (GExpr.mul
+                             (GExpr.var "j")
+                             (GExpr.pow
+                               (GExpr.lit 2)
+                               (GExpr.var "w1")))
+                           (GExpr.lit 4096))
+                         (GExpr.mul
+                           (GExpr.var "b")
+                           (GExpr.pow
+                             (GExpr.lit 2)
+                             (GExpr.div
+                               (GExpr.var "w1")
+                               (GExpr.lit 2))))]
+                      (MapExpr.idM))))
+                (Circ.seq
+                  (Circ.call
+                    "powerProductRelease"
+                    [GExpr.div
+                       (GExpr.var "w1")
+                       (GExpr.lit 2),
+                     GExpr.var "addrBase",
+                     GExpr.var "ppBase",
+                     GExpr.add
+                       (GExpr.add
+                         (GExpr.add
+                           (cb)
+                           (GExpr.mul
+                             (GExpr.var "W1")
+                             (GExpr.sub
+                               (GExpr.add
+                                 (GExpr.sub
+                                   (GExpr.pow
+                                     (GExpr.lit 2)
+                                     (GExpr.var "w1"))
+                                   (GExpr.var "w1"))
+                                 (GExpr.mul
+                                   (GExpr.lit 2)
+                                   (GExpr.var "D")))
+                               (GExpr.lit 2))))
+                         (GExpr.var "D"))
+                       (GExpr.mul
+                         (GExpr.var "j")
+                         (GExpr.sub
+                           (GExpr.sub
+                             (GExpr.add
+                               (GExpr.pow
+                                 (GExpr.lit 2)
+                                 (GExpr.div
+                                   (GExpr.var "w1")
+                                   (GExpr.lit 2)))
+                               (GExpr.pow
+                                 (GExpr.lit 2)
+                                 (GExpr.sub
+                                   (GExpr.var "w1")
+                                   (GExpr.div
+                                     (GExpr.var "w1")
+                                     (GExpr.lit 2)))))
+                             (GExpr.var "w1"))
+                           (GExpr.lit 2)))]
+                    (MapExpr.idM))
+                  (Circ.seq
+                    (Circ.call
+                      "powerProductRelease"
+                      [GExpr.sub
+                         (GExpr.var "w1")
+                         (GExpr.div
+                           (GExpr.var "w1")
+                           (GExpr.lit 2)),
+                       GExpr.add
+                         (GExpr.var "addrBase")
+                         (GExpr.div
+                           (GExpr.var "w1")
+                           (GExpr.lit 2)),
+                       GExpr.add
+                         (GExpr.var "ppBase")
+                         (GExpr.pow
+                           (GExpr.lit 2)
+                           (GExpr.div
+                             (GExpr.var "w1")
+                             (GExpr.lit 2))),
+                       GExpr.sub
+                         (GExpr.sub
+                           (GExpr.add
+                             (GExpr.add
+                               (GExpr.add
+                                 (GExpr.add
+                                   (cb)
+                                   (GExpr.mul
+                                     (GExpr.var "W1")
+                                     (GExpr.sub
+                                       (GExpr.add
+                                         (GExpr.sub
+                                           (GExpr.pow
+                                             (GExpr.lit 2)
+                                             (GExpr.var "w1"))
+                                           (GExpr.var "w1"))
+                                         (GExpr.mul
+                                           (GExpr.lit 2)
+                                           (GExpr.var "D")))
+                                       (GExpr.lit 2))))
+                                 (GExpr.var "D"))
+                               (GExpr.mul
+                                 (GExpr.var "j")
+                                 (GExpr.sub
+                                   (GExpr.sub
+                                     (GExpr.add
+                                       (GExpr.pow
+                                         (GExpr.lit 2)
+                                         (GExpr.div
+                                           (GExpr.var "w1")
+                                           (GExpr.lit 2)))
+                                       (GExpr.pow
+                                         (GExpr.lit 2)
+                                         (GExpr.sub
+                                           (GExpr.var "w1")
+                                           (GExpr.div
+                                             (GExpr.var "w1")
+                                             (GExpr.lit 2)))))
+                                     (GExpr.var "w1"))
+                                   (GExpr.lit 2))))
+                             (GExpr.pow
+                               (GExpr.lit 2)
+                               (GExpr.div
+                                 (GExpr.var "w1")
+                                 (GExpr.lit 2))))
+                           (GExpr.div
+                             (GExpr.var "w1")
+                             (GExpr.lit 2)))
+                         (GExpr.lit 1)]
+                      (MapExpr.idM))
+                    (Circ.call
+                      "cxCascade"
+                      [GExpr.var "w1",
+                       GExpr.lit 1,
+                       GExpr.add
+                         (GExpr.var "expBase")
+                         (GExpr.mul
+                           (GExpr.var "j")
+                           (GExpr.var "w1")),
+                       GExpr.lit 1,
+                       GExpr.var "addrBase"]
+                      (MapExpr.idM))))))))))
+
+theorem gTailAfterPrimes_defines :
+    ∃ d : GadgetDef, GadgetEnv.find gGadgets "tailAfterPrimes" = some d
+      ∧ d.params = ["cb"] ∧ d.body = tailBody (.var "cb") :=
+  ⟨_, rfl, rfl, rfl⟩
+
+/-- ★ the ONE substitution this gadget admits.  ⚠ `rfl` — and that is the point: `substE` reaches
+    every `cb` occurrence (six of them: the `gLoop1` argument, the inlined `measure` slot, the two
+    `when` guards, and the two `powerProductRelease` record bases) and leaves the other ten names
+    alone. -/
+theorem tailBody_substE (x : GExpr) :
+    (tailBody (.var "cb")).substE [("cb", x)] = tailBody x := rfl
+
+
+/-! ### §27b THE LEDGER, AND THE CIRCUIT HALF
+
+★ THREE STATEMENTS, and the artifact's own three `define`s line up with them one for one:
+`toffL1`/`measL1`/`cliffL1` is the `gLoop1` call, the bare `+ D` is the INLINED `mzDescending` of
+the dlog register, and `W1*toffVent(w1)` / the `Σ j < W1` is the vent loop. -/
+
+/-- ★ one trip `j` of the vent loop: two `cxCascade(w1)`, the two half-brackets OPENED, the band of
+    `D` cubes at stride `2^(w1//2)`, and the two half-brackets RELEASED.  ⚠ THE ONLY `j`-DEPENDENCE
+    IS THE `Tbar` CUBE OFFSET `j·2^w1·4096` — every other summand is constant in `j`, which is why
+    `t`, `toff` and `meas` collapse to a product and `cliff` does not. -/
+def tailTrip (w1 D : Nat) (tb : Nat → Nat) (j : Nat) : Cost :=
+  { t     := 7 * toffVentN w1
+  , toff  := toffVentN w1
+  , cliff := 2 * w1 + (cliffPPTotalN (w1 / 2) + cliffPPTotalN (w1 - w1 / 2)
+               + 3 * czVentN (w1 / 2) (w1 - w1 / 2) D (j * 2 ^ w1 * 4096) tb)
+  , rot   := 0
+  , meas  := toffVentN w1 }
+
+def tailToffN (W1 w1 D : Nat) : Nat := W1 * (2 ^ w1 - w1 - 1 + D - 1) + W1 * toffVentN w1
+
+def tailMeasN (W1 w1 D : Nat) : Nat :=
+  W1 * (2 ^ w1 - w1 - 1 + 2 * D - 1) + D + W1 * toffVentN w1
+
+def tailCliffN (W1 w1 m D tv : Nat) (tanf tbar : Nat → Nat) : Nat :=
+  (l1Total W1 w1 m D tv tanf).cliff + D + ∑ j ∈ Finset.range W1, (tailTrip w1 D tbar j).cliff
+
+def tailCost (W1 w1 m D tv : Nat) (tanf tbar : Nat → Nat) : Cost :=
+  { t     := 7 * tailToffN W1 w1 D
+  , toff  := tailToffN W1 w1 D
+  , cliff := tailCliffN W1 w1 m D tv tanf tbar
+  , rot   := 0
+  , meas  := tailMeasN W1 w1 D }
+
+/-! ★ `l1Total`'s four collapsing fields.  `gLoop1`'s trip is constant in `j` on every key but
+`clifford`, so §21's field-wise `Σ` is a PRODUCT there — and that is exactly the shape `toffL1`
+and `measL1` are written in. -/
+
+theorem l1Total_toff_eq (W1 w1 m D tv : Nat) (tb : Nat → Nat) (hD : 1 ≤ D) :
+    (l1Total W1 w1 m D tv tb).toff = W1 * (2 ^ w1 - w1 - 1 + D - 1) := by
+  simp only [l1Total, l1Trip, Finset.sum_const, Finset.card_range, smul_eq_mul]
+  congr 1
+  omega
+
+theorem l1Total_meas_eq (W1 w1 m D tv : Nat) (tb : Nat → Nat) (hD : 1 ≤ D) :
+    (l1Total W1 w1 m D tv tb).meas = W1 * (2 ^ w1 - w1 - 1 + 2 * D - 1) := by
+  simp only [l1Total, l1Trip, Finset.sum_const, Finset.card_range, smul_eq_mul]
+  congr 1
+  omega
+
+/-- ⚠ `omega` DOES NOT PROVE THIS — `W1 * (7 * X)` and `7 * (W1 * X)` are two different ATOMS to
+    it, and it reports the failure as an arithmetic counterexample rather than as a normalisation
+    gap.  `ring` is the right tactic; measured, not guessed. -/
+theorem l1Total_t_eq (W1 w1 m D tv : Nat) (tb : Nat → Nat) :
+    (l1Total W1 w1 m D tv tb).t = 7 * (l1Total W1 w1 m D tv tb).toff := by
+  simp only [l1Total, l1Trip, Finset.sum_const, Finset.card_range, smul_eq_mul]
+  ring
+
+theorem l1Total_rot_eq (W1 w1 m D tv : Nat) (tb : Nat → Nat) :
+    (l1Total W1 w1 m D tv tb).rot = 0 := by
+  simp [l1Total, l1Trip]
+
+/-- ★ a `.var` READ IS BLIND TO A BINDER OF ANOTHER NAME.  Three of this column's five value
+    hypotheses are stated on `eenv` and spent two binders deep (`j`, then `b`); this is the one
+    step that carries them there, and it is why `2 ≤ w4`-style width facts never had to be
+    restated per trip. -/
+theorem eval_var_cons (v w : String) (h : (w == v) = false) (x : Nat) (env : VarEnv)
+    (aenv : ArrEnv) :
+    (GExpr.var v).eval ((w, x) :: env) aenv = (GExpr.var v).eval env aenv := by
+  simp [GExpr.eval, h]
+
+/-- ★ the INLINED `mzDescending` cell — `measure ⨾ when c[…]: X`.  ⚠ This is `mzDescCost`'s per-trip
+    vector reproved as a LEAF: the artifact inlines the callee (for the `firstUnwrittenRead` reason
+    its own comment gives), so §6b's `mzDescending_elab_cost` — which is about a `.call` — cannot be
+    spent here.  Same numbers, different subject. -/
+theorem cost_elab_mz_cell {aenv : ArrEnv} (lenv env : VarEnv) (f : Nat) (e1 e2 e3 e4 : GExpr) :
+    (elabAt gGadgets aenv (f + 3) env
+        (Circ.seq (Circ.measure e1 e2) (Circ.cif e3 (Circ.X e4)))).costN? 0 lenv aenv
+      = some { cliff := 1, meas := 1 } := rfl
+
+set_option maxHeartbeats 1000000 in
+/-- ★★★★★★ **`tailAfterPrimes`'s CIRCUIT HALF, AT ABSTRACT WIDTHS AND TWO REAL TABLES.**
+
+⚠ THE FUEL FLOOR IS COMPUTED FROM THE PARSE, not raised until it stopped moving.  Writing `F₀` for
+the fuel at the call: the call peel puts the body at `F₀−1`; the body is a two-deep `⨾` spine, so
+`gLoop1` sits at `F₀−2` and the two loops at `F₀−3`.  `gLoop1` demands `+23` ⇒ `F₀ ≥ 25`.  The `j`
+loop's cell sits at `F₀−4` and is a SEVEN-statement spine, so its last two statements sit at
+`F₀−10`; `powerProductRelease` demands `+13` ⇒ `F₀ ≥ 23`.  The vent band at `F₀−8` demands `+8` ⇒
+`F₀ ≥ 16`.  **The deepest demand is `gLoop1`'s, not the loop's**, and `F₀ = 25` is that maximum.
+
+⚠⚠ EVERY ARGUMENT EXPRESSION THAT CARRIES A VALUE HYPOTHESIS IS WRITTEN OUT, not left as `_`.
+MEASURED: with `_` the hypothesis goals still contain the metavariable, `simpa … using hw1` reports
+a type mismatch against `?m`, and the reported mismatch names the tactic rather than the cause. -/
+theorem tailAfterPrimes_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    (cbE : GExpr) (mm : MapExpr) (hm : mm.isId = true)
+    (W1v w1v mv Dv tvv : Nat) (tanf tbar : Nat → Nat)
+    (hanf : aenv.find? (fun p => p.1 == "Tanf") = some ("Tanf", tanf))
+    (hbar : aenv.find? (fun p => p.1 == "Tbar") = some ("Tbar", tbar))
+    (hW1 : (GExpr.var "W1").eval eenv aenv = W1v)
+    (hw1 : (GExpr.var "w1").eval eenv aenv = w1v)
+    (hmv : (GExpr.var "m").eval eenv aenv = mv)
+    (hDv : (GExpr.var "D").eval eenv aenv = Dv)
+    (htv : (GExpr.mul (GExpr.var "P") (GExpr.var "primeStride")).eval eenv aenv = tvv)
+    (hkL : 1 ≤ w1v / 2) (hkH : 1 ≤ w1v - w1v / 2) (hD2 : 2 ≤ Dv) :
+    (elabAt gGadgets aenv (f + 25) eenv
+        (Circ.call "tailAfterPrimes" [cbE] mm)).costN? 0 lenv aenv
+      = some (tailCost W1v w1v mv Dv tvv tanf tbar) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := gTailAfterPrimes_defines
+  have hw1pos : 1 ≤ w1v := by omega
+  have hsub : d.body.substE
+      (d.params.zip ([cbE].map (fun e => GExpr.lit (e.eval eenv aenv))))
+      = tailBody (.lit (cbE.eval eenv aenv)) := by
+    rw [hparams, hbody]; exact tailBody_substE _
+  rw [show f + 25 = (f + 24) + 1 from rfl,
+      FormalRV.QParam.elab_call_idM gGadgets aenv (f + 24) eenv hfind [cbE] hm, hsub]
+  simp only [tailBody]
+  have ht1 : (l1Total W1v w1v mv Dv tvv tanf).toff = W1v * (2 ^ w1v - w1v - 1 + Dv - 1) :=
+    l1Total_toff_eq W1v w1v mv Dv tvv tanf (by omega)
+  have ht2 : (l1Total W1v w1v mv Dv tvv tanf).t
+      = 7 * (l1Total W1v w1v mv Dv tvv tanf).toff := l1Total_t_eq W1v w1v mv Dv tvv tanf
+  have ht3 : (l1Total W1v w1v mv Dv tvv tanf).meas
+      = W1v * (2 ^ w1v - w1v - 1 + 2 * Dv - 1) :=
+    l1Total_meas_eq W1v w1v mv Dv tvv tanf (by omega)
+  have ht4 : (l1Total W1v w1v mv Dv tvv tanf).rot = 0 := l1Total_rot_eq W1v w1v mv Dv tvv tanf
+  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq
+    (gLoop1_elab_cost eenv lenv f _ _ _ _ _ _ _ _ _ _ MapExpr.idM rfl
+      W1v w1v mv Dv tvv tanf hanf hW1 hw1 hmv hDv htv hw1pos hD2)
+    (FormalRV.QParamSpec.Grover.cost_seq
+      (cost_forRange_body_sum lenv (f + 21) eenv "b" (.lit 0) (GExpr.var "D") _
+        (fun _ => ({ cliff := 1, meas := 1 } : Cost)) Dv (by simpa [GExpr.eval] using hDv)
+        (fun k _ => cost_elab_mz_cell lenv _ (f + 18) _ _ _ _))
+      (cost_forRange_body_sum lenv (f + 21) eenv "j" (.lit 0) (GExpr.var "W1") _
+        (fun j => tailTrip w1v Dv tbar j) W1v (by simpa [GExpr.eval] using hW1) ?cell))) ?fin
+  case cell =>
+    intro k _
+    -- `w1` and `D` read through the `j` binder, and through the `j`-then-`b` pair
+    have hw1j : (GExpr.var "w1").eval
+        (("j", (GExpr.lit 0).eval eenv aenv + k) :: eenv) aenv = w1v := by
+      rw [eval_var_cons _ _ (by decide)]; exact hw1
+    have hDvj : (GExpr.var "D").eval
+        (("j", (GExpr.lit 0).eval eenv aenv + k) :: eenv) aenv = Dv := by
+      rw [eval_var_cons _ _ (by decide)]; exact hDv
+    have hw1b : ∀ b : Nat, (GExpr.var "w1").eval
+        (("b", (0 : Nat) + b) :: ("j", (GExpr.lit 0).eval eenv aenv + k) :: eenv) aenv = w1v := by
+      intro b; rw [eval_var_cons _ _ (by decide)]; exact hw1j
+    have hjb : ∀ b : Nat, (GExpr.var "j").eval
+        (("b", (0 : Nat) + b) :: ("j", (GExpr.lit 0).eval eenv aenv + k) :: eenv) aenv = k := by
+      intro b; rw [eval_var_cons _ _ (by decide)]; simp [GExpr.eval]
+    have hbb : ∀ b : Nat, (GExpr.var "b").eval
+        (("b", (0 : Nat) + b) :: ("j", (GExpr.lit 0).eval eenv aenv + k) :: eenv) aenv = b := by
+      intro b; simp [GExpr.eval]
+    refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq
+      (cxCascade_elab_cost (("j", (GExpr.lit 0).eval eenv aenv + k) :: eenv) lenv (f + 17)
+        (GExpr.var "w1") _ _ _ _ MapExpr.idM rfl w1v hw1j)
+      (FormalRV.QParamSpec.Grover.cost_seq
+        (gPowerProduct_elab_cost (("j", (GExpr.lit 0).eval eenv aenv + k) :: eenv) lenv (f + 12)
+          (GExpr.div (GExpr.var "w1") (GExpr.lit 2)) _ _ MapExpr.idM rfl (w1v / 2)
+          (by show (GExpr.var "w1").eval _ aenv / 2 = w1v / 2; rw [hw1j]) hkL)
+        (FormalRV.QParamSpec.Grover.cost_seq
+          (gPowerProduct_elab_cost (("j", (GExpr.lit 0).eval eenv aenv + k) :: eenv) lenv (f + 11)
+            (GExpr.sub (GExpr.var "w1") (GExpr.div (GExpr.var "w1") (GExpr.lit 2))) _ _
+            MapExpr.idM rfl (w1v - w1v / 2)
+            (by show (GExpr.var "w1").eval _ aenv - (GExpr.var "w1").eval _ aenv / 2 = _;
+                rw [hw1j]) hkH)
+          (FormalRV.QParamSpec.Grover.cost_seq
+            (gVent_band_cost (("j", (GExpr.lit 0).eval eenv aenv + k) :: eenv) lenv (f + 9)
+              (GExpr.var "D") _
+              (GExpr.div (GExpr.var "w1") (GExpr.lit 2))
+              (GExpr.sub (GExpr.var "w1") (GExpr.div (GExpr.var "w1") (GExpr.lit 2))) _ _
+              (GExpr.add
+                (GExpr.mul (GExpr.mul (GExpr.var "j") (GExpr.pow (GExpr.lit 2) (GExpr.var "w1")))
+                  (GExpr.lit 4096))
+                (GExpr.mul (GExpr.var "b")
+                  (GExpr.pow (GExpr.lit 2) (GExpr.div (GExpr.var "w1") (GExpr.lit 2)))))
+              MapExpr.idM rfl
+              Dv (w1v / 2) (w1v - w1v / 2) (k * 2 ^ w1v * 4096) tbar hbar hDvj
+              (fun b => by
+                show (GExpr.var "w1").eval _ aenv / 2 = w1v / 2
+                rw [hw1b b])
+              (fun b => by
+                show (GExpr.var "w1").eval _ aenv - (GExpr.var "w1").eval _ aenv / 2 = _
+                rw [hw1b b])
+              (fun b => by
+                show (GExpr.var "j").eval _ aenv * 2 ^ ((GExpr.var "w1").eval _ aenv) * 4096
+                    + (GExpr.var "b").eval _ aenv
+                        * 2 ^ ((GExpr.var "w1").eval _ aenv / 2) = _
+                rw [hw1b b, hjb b, hbb b]))
+            (FormalRV.QParamSpec.Grover.cost_seq
+              (gPowerProductRelease_elab_cost
+                (("j", (GExpr.lit 0).eval eenv aenv + k) :: eenv) lenv (f + 3)
+                (GExpr.div (GExpr.var "w1") (GExpr.lit 2)) _ _ _ MapExpr.idM rfl (w1v / 2)
+                (by show (GExpr.var "w1").eval _ aenv / 2 = w1v / 2; rw [hw1j]))
+              (FormalRV.QParamSpec.Grover.cost_seq
+                (gPowerProductRelease_elab_cost
+                  (("j", (GExpr.lit 0).eval eenv aenv + k) :: eenv) lenv (f + 2)
+                  (GExpr.sub (GExpr.var "w1") (GExpr.div (GExpr.var "w1") (GExpr.lit 2))) _ _ _
+                  MapExpr.idM rfl (w1v - w1v / 2)
+                  (by show (GExpr.var "w1").eval _ aenv - (GExpr.var "w1").eval _ aenv / 2 = _;
+                      rw [hw1j]))
+                (cxCascade_elab_cost (("j", (GExpr.lit 0).eval eenv aenv + k) :: eenv) lenv
+                  (f + 12) (GExpr.var "w1") _ _ _ _ MapExpr.idM rfl w1v hw1j))))))) ?_
+    simp only [Option.some_inj, FormalRV.QParamSpec.Grover.cost_add_eq, cxCascadeCost, ppCost,
+      ppRelCost, tailTrip, cliffPPTotalN, toffVentN, Cost.mk.injEq]
+    and_intros <;> first | omega | ring | trivial
+  case fin =>
+    simp only [Option.some_inj, FormalRV.QParamSpec.Grover.cost_add_eq, Cost.mk.injEq,
+      tailCost, tailToffN, tailMeasN, tailCliffN, tailTrip, Finset.sum_const, Finset.card_range,
+      smul_eq_mul, ht1, ht2, ht3, ht4]
+    and_intros <;> first | omega | ring | trivial
+
 end FormalRV.Audit.Gidney2025.ResourceProof
