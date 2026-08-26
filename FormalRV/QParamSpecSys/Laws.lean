@@ -25,6 +25,7 @@
 -/
 import FormalRV.QParamSpecSys.Spec
 import FormalRV.QParamSpecSys.Schedule
+import FormalRV.QParamSpecSys.Bounds
 import FormalRV.QParamSys.ExampleCorpus
 import FormalRV.Verifier.ProofGate
 
@@ -944,3 +945,44 @@ tight, because nothing can block.  ⚠ This is the guard that would have caught 
 
 /-! ⚠ AND THE FACT §11's PIN HIDES: **zero** of `surfaceRound`'s 52 tasks reach the sweep. -/
 #guard (srTasks.filter (fun b => b.start != FormalRV.QParamSpecSys.releaseOf P3 srTasks b)).length == 0
+
+
+/-! ## §12. ★★★ **THE LOWER BOUND — AND THE TWO IMPLEMENTATIONS MUST AGREE.**
+
+`Bounds.criticalPath` is the SPECIFICATION: one clean fuel-indexed recurrence, the shape the
+meta-theorem inducts over.  It is also **EXPONENTIAL** — it recomputes the whole predecessor subtree
+at every level — so nothing above ~50 tasks can be run through it.  `criticalPathFast` is the same
+recurrence with the answers remembered, exploiting that `depBetween` needs `a.idx < b.idx` and a task
+list in emission order is therefore already topologically sorted.
+
+⚠⚠⚠ **A SECOND IMPLEMENTATION IS A SECOND MODEL UNTIL SOMETHING HOLDS THEM EQUAL.**  This layer's
+whole history is rival models of one quantity drifting apart — two device totals, two factory counts,
+two decoder services.  The fast path is what every measurement uses, so if it disagreed with the
+specification every reported bound would be about a function nobody proved anything about. -/
+
+/-! ★ THE PRECONDITION IS STATED, NOT ASSUMED: `chainStartsFast`'s `getD 0` reads a predecessor as
+ZERO if it is not already in the accumulator, and a too-small chain is the one direction a lower
+bound must never fail in. -/
+#guard FormalRV.QParamSpecSys.idxSorted srTasks
+
+/-! ★★ **THEY AGREE**, on the real `surfaceRound` region — 52 tasks, read off the parsed primer. -/
+#guard FormalRV.QParamSpecSys.criticalPathFast P3 srTasks
+       == FormalRV.QParamSpecSys.criticalPath P3 srTasks
+
+/-! ★ AND THE BOUND IS ATTAINED HERE: the greedy schedule MEETS the critical path, so this region is
+**PROVABLY OPTIMAL** — no schedule of it can be shorter.  ⚠ A one-sided certificate: `false` would
+mean nothing either way, since the relaxation is not tight in general. -/
+#guard FormalRV.QParamSpecSys.isProvablyOptimalFast P3 srCap srTasks
+
+/-! ⚠⚠ THE COMPANION THAT STOPS THIS READING AS MORE THAN IT IS.  The area bound is FAR below the
+critical path here (2 000 ns against 6 525), so `lowerBound` is the critical path ALONE on this
+region: `surfaceRound` is DEPENDENCE-BOUND, and its optimality says nothing about whether the
+capacity relaxation is any good. -/
+#guard FormalRV.QParamSpecSys.criticalPathFast P3 srTasks == 6525
+#guard FormalRV.QParamSpecSys.areaBoundAll srCap srTasks == 2000
+#guard FormalRV.QParamSpecSys.achievedMakespan srTasks == 6525
+
+/-! ★★ **AND THE CERTIFICATE CAN FAIL** — delay one instruction and the schedule stops meeting its
+own lower bound.  Without this, `isProvablyOptimalFast` could be a constant. -/
+#guard !FormalRV.QParamSpecSys.isProvablyOptimalFast P3 srCap
+         (FormalRV.QParamSpecSys.delayBy (FormalRV.QParamSpecSys.lastIdx srTasks) 5000 srTasks)
