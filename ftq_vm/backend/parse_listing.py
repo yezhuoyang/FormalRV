@@ -1,3 +1,25 @@
+# ============================================================================
+# ⚠⚠⚠ RETIRED: THIS PARSER SPEAKS A DIALECT THE SYSTEM LANGUAGE NO LONGER HAS.
+#
+# MEASURED, not inferred:
+#   • 0 of the 11 shipped FormalRV/System/Exercises/*.sysprog parse here.
+#   • 0 of the 26 listings this parser was fed contained ANY current construct
+#     (≤, µs, call, gadget, resource {, spec {, machine {, idle_extract, d[, a[).
+#   • its cost model is in CYCLES and disagrees with QParamSpecSys.opHoldNs by up to
+#     60x per opcode (gate2q 3000 vs 50 ns; request_magic 5000 vs 135000 — UNDER by 27x).
+#
+# ⚠⚠ THE 26 LISTINGS ARE **KEPT**, AND DELETING THEM WAS ATTEMPTED AND REVERTED.
+#   `git status` showed THIRTEEN modified files in `ftq_vm/` that belong to another session,
+#   including +148 uncommitted lines in `causality.py`.  Committed work is recoverable from
+#   history; UNCOMMITTED work is not.  Removing the corpus this parser is pinned to would have
+#   destroyed that session's working state, so it was restored.
+#   ★ Retiring this path is correct and still owed — it needs to happen when that tree is
+#     QUIESCENT, and the ns cost model must be ported BEFORE the grammar either way.
+# ★ THE ROUND-TRIP IS CHECKED IN LEAN: `#sys_roundtrip` in QParamSys/ExampleCorpus.lean,
+#   all 11 listings, character-for-character, in CI in the cache-proof spelling.
+# ★ The .dp/YAML engine (loader.py, models.py) is UNAFFECTED and is what ftq_vm keeps.
+# ============================================================================
+
 """Parse the Lean printer's listing back into a runnable parametric program.
 
 This closes the loop:
