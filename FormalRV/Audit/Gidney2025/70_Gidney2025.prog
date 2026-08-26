@@ -824,6 +824,30 @@ gadget gLoop4Step[q: top,
                       cb + 2*(2^w4 - w4) + 5*f + 2 + 2^(w4 // 2) - w4 // 2 - 1) @ id()
   cxCascade(w4, 3, resBase+3*(j*w4)+1, 1, addrBase) @ id()
 
+# ⚠⚠⚠ **`requires` PLACED `cb` NOWHERE RELATIVE TO THE DATA BAND, AND THE BLOCK WAS FALSE AS
+# WRITTEN (2026-08-26).**  A record slot LIVES ON A WIRE: `toBaseCom` lowers `measure q ↦ c[s]` to
+# `Com.meas q (X s) cskip`, and the record index is **not** shifted by `off`
+# (`EmbedIsAMap.lean:15-28`, the canonical-rail table).  The old `requires` bounded the record band
+# only from ABOVE (`cb + … ≤ recTop ≤ dim`), which separates it from NOTHING.
+#
+# ★ THE COUNTEREXAMPLE, at a point the OLD `requires` admits -- and it is **this block's own
+#   anti-vacuity witness**, `gLoop4Step_column_is_satisfiable` (`ResourceProof.lean:8283`):
+#     `w4 = 4, f = 2, trunc = 2000000, resBase = 0, accBase = 0, addrBase = 12, ppBase = 16,
+#      j = 0, tOff = 0, cb = 0`.
+#   The band is `2*(2^4-4) + 5*2 + 2^2 + 2^2 - 4 = 38` slots wide, so the record wires are `0 … 37`
+#   -- which CONTAINS `addrBase = 12 … 15` and `ppBase = 16 … 31`.  The `mxDescending` at
+#   `cb + 2*(2^w4-w4) + 4*f + 1 = 33` lowers to `Com.meas _ (X 33) cskip`, i.e. an X on
+#   `ppBase + 17`, on every outcome-1 branch; `ensures {{ … |0⟩_q[ppBase, ppBase+2^w4) }}` is FALSE.
+#   ⚠ `specCostOK` is NOT conditioned on `requires`, so the resource column is untouched and the
+#   module still built green -- that is exactly why the witness could sit here.
+#
+# ★ THE REPAIR IS THE FILE'S OWN PLUMBING WRITTEN DOWN.  `resolveRecArgs` (`Parser.lean:2264`)
+#   rebases a gadget call's record-base argument by the PROGRAM's `q:` width, and this program is
+#   `gidney2025[q: top, c: recTop]` -- so every physical `cb` this unit is ever handed is `≥ top`.
+#   `top ≤ cb` is that fact, and `… ≤ top` is what `q: top` already means.
+# ⚠ `checkFile` CANNOT CATCH THIS CLASS -- `Parser.lean` has no `Err` comparing a slot expression
+#   against the `q:` band, and `Core/WireCensus.lean` excludes records BY DESIGN.
+#   `scripts/check_record_slot_disjoint.py` can, and did.
 spec gLoop4Step:
   ∀ i < P . ∀ acc < 2^(f+1) . ∀ res < 2^(ell+1) .
     requires     2 ≤ w4 ∧ 1 ≤ f ∧ 0 < trunc ∧ ell + 1 ≤ W4*w4 ∧ j < W4
@@ -832,6 +856,7 @@ spec gLoop4Step:
                  ∧ resBase ≤ accBase ∧ accBase + 3*(f+2) ≤ addrBase
                  ∧ addrBase + w4 ≤ ppBase ∧ ppBase + 2^w4 ≤ dim
                  ∧ cb + 2*(2^w4 - w4) + 5*f + 2^(w4 // 2) + 2^(w4 - w4 // 2) - w4 ≤ recTop
+                 ∧ resBase + 3*(ell+1) + 1 ≤ top ∧ ppBase + 2^w4 ≤ top ∧ top ≤ cb
                  ∧ recTop ≤ dim
     assumes      {{ |0⟩_q[addrBase, addrBase+w4) ⊗ |0⟩_q[ppBase, ppBase+2^w4)
                     ⊗ |acc⟩_q[accBase+1, accBase+3*(f+1)+1 : 3)
@@ -980,6 +1005,19 @@ gadget gUnloop3Step[q: top,
   cxCascade(w3, 3, resBase+3*(k*w3)+1, 1, addrBase) @ id()
   cxCascade(w3, 3, dlogBase+3*(j*w3)+1, 1, addrBase+w3) @ id()
 
+# ⚠⚠⚠ **THE SAME RECORD/DATA COLLISION AS `gLoop4Step`, AND AGAIN THE WITNESS SAT ON IT
+# (2026-08-26).**  Read that block's note for the mechanism.  Here the old `requires` bounded `cb`
+# only by `cb + S ≤ recTop` and `cb + rOff < recTop`, and left `resBase` unmentioned ALTOGETHER.
+# ★ THE COUNTEREXAMPLE is `gUnloop3Step_column_is_satisfiable` (`ResourceProof.lean:10777`) itself:
+#   `w3 = 2, ell = 2, dlogBase = 20480, resBase = 4096, …, cb = 4096` -- **`cb = resBase`**.  Slot
+#   `cb+1` is wire `4097 = resBase + 1`, which the OPENING and CLOSING
+#   `cxCascade(w3, 3, resBase+1, 1, addrBase)` both read; `lookupPP`'s release owns that slot and
+#   X-flips the wire between them, so the closing cascade does not uncompute and
+#   `ensures {{ |addr⟩_q[addrBase, addrBase+2*w3) }}` is FALSE.
+#   ⚠ And `cb + rOff = 20480 = dlogBase`, so `when c[cb+rOff]` MEASURES the dlog register's wire 0.
+# ★ `top ≤ cb` is what `resolveRecArgs` already guarantees at every call site; the two new
+#   `≤ dlogBase` / `≤ helpBase` conjuncts are the extents this body actually touches, which
+#   `dlogBase ≤ helpBase` alone did not bound.
 spec gUnloop3Step:
   ∀ addr < 2^(2*w3) .
     # ⚠ `rslot ≠ 3*(ell+1)+2 ∧ xslot ≠ rslot` said "the two fixup outcomes must not land on the
@@ -992,6 +1030,8 @@ spec gUnloop3Step:
                  ∧ addrBase + 2*w3 ≤ ppBase ∧ ppBase + 2^(2*w3) ≤ dim
                  ∧ cb + 2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2*(2^w3 - w3 - 1) ≤ recTop
                  ∧ cb + rOff < recTop
+                 ∧ resBase + 3*(k+1)*w3 ≤ dlogBase ∧ dlogBase + 3*(j+1)*w3 ≤ helpBase
+                 ∧ ppBase + 2^(2*w3) ≤ top ∧ top ≤ cb
                  ∧ recTop ≤ dim
     assumes      {{ |addr⟩_q[addrBase, addrBase+2*w3)
                     ⊗ |0⟩_q[ppBase, ppBase+2^(2*w3)) }}
@@ -1406,10 +1446,24 @@ gadget ventCorrectAt[q: tgtBase + tgtStride*width, c: mBase + stride*width]
     when c[mBase + stride*b]:
       Z(tgtBase + tgtStride*b)
 
+# ★ THE SEPARATION CONJUNCT IS ADDED HERE FOR A DIFFERENT REASON, AND THE DIFFERENCE IS WORTH
+# STATING: **this unit WRITES NO RECORD.**  Its only record traffic is `when c[mBase + stride*b]`,
+# and its `assumes` pins EVERY wire that read touches -- `|mr⟩_c[mBase, mBase + stride*width :
+# stride)` IS the read set.  So an overlap with the target band cannot make the `ensures` false:
+# the branch reads the value the `assumes` put there and the phase comes out
+# `(-1)^popcount(mr & y)` either way (checked at `mBase = tgtBase, stride = tgtStride`, where both
+# sides degenerate to `(-1)^popcount(y)`).  What an overlap DOES do is pin one wire twice, with
+# `|mr⟩` and with `|y⟩` -- an UNSATISFIABLE `assumes` on every disagreeing pair, which is the
+# `unsatisfiable-hypothesis-passes-every-gate` shape.  The conjunct removes that corner.
+# ⚠ NOT A CLAIM THAT THIS BLOCK WAS FALSE.  It was not; `gLoop4Step` and `gUnloop3Step` were.
+# ★ `ventCorrectAt_column_is_satisfiable` (`ResourceProof.lean:719`) SURVIVES unchanged:
+#   `mBase = 0, stride = 1, width = 7, tgtBase = 64, tgtStride = 1` -- record wires `0…6`, target
+#   wires `64…70`, disjoint.
 spec ventCorrectAt:
   ∀ mr < 2^width . ∀ y < 2^width .
     requires     0 < stride ∧ 0 < tgtStride
                  ∧ (∀ k < width . mBase + stride*k < dim ∧ tgtBase + tgtStride*k < dim)
+                 ∧ (∀ i < width . ∀ j < width . tgtBase + tgtStride*i ≠ mBase + stride*j)
     # ★ THE MEASURED WORD IS STATE, NOT A PRECONDITION.  It read
     #     ∧ c[mBase, mBase + stride*width : stride) = mr
     # in `requires`, using a STRIDED BAND as a TERM.  §6 gives `cband` for STATE ASSERTIONS
@@ -1751,6 +1805,16 @@ gadget tailAfterPrimes[q: top,
                            + 2^(w1 // 2) - w1 // 2 - 1) @ id()
     cxCascade(w1, 1, expBase+j*w1, 1, addrBase) @ id()
 
+# ⚠⚠⚠ **THE `gLoop4Step` COLLISION AGAIN (2026-08-26)** -- `cb` was bounded only from above.
+# The inlined `mzDescending` at `c[cb + W1*(2^w1 - w1 + 2*D - 2) + b]` lowers to
+# `Com.meas _ (X s) cskip`, so at `cb = 0` those slots are low data wires and
+# `ensures {{ |y⟩_q[expBase, expBase+m) … }}` is false on every outcome-1 branch.  `top ≤ cb` is
+# `resolveRecArgs`' own invariant.
+# ★ `tailAfterPrimes_column_is_satisfiable` (`ResourceProof.lean:9540`) -- the ONE witness of the
+#   four whose record band was ALREADY disjoint (`cb = 0 … 9` vs `expBase = 4096`,
+#   `dlogBase = 12288`, `addrBase = 16384`, `ppBase = 20480`) -- nonetheless fails the NEW
+#   conjunct, because `top ≤ cb` demands the band be ABOVE the data, not merely apart from it.
+#   Corrected point: `top = 20484, cb = 20484, recTop = 24576` (`≤ dim = 45056`).
 spec tailAfterPrimes:
   ∀ y < 2^m . ∀ x0 < 2^D .
     requires     0 < w1 // 2 ∧ 0 < w1 - w1 // 2 ∧ 2 ≤ D ∧ 0 < W1
@@ -1759,6 +1823,7 @@ spec tailAfterPrimes:
                  ∧ addrBase + w1 ≤ ppBase ∧ ppBase + 2^w1 ≤ dim
                  ∧ cb + W1*(2^w1 - w1 + 2*D - 2) + D
                       + W1*(2^(w1 // 2) + 2^(w1 - w1 // 2) - w1 - 2) ≤ recTop
+                 ∧ ppBase + 2^w1 ≤ top ∧ top ≤ cb
                  ∧ recTop ≤ dim
     assumes      {{ |0⟩_q[addrBase, addrBase+w1) ⊗ |0⟩_q[ppBase, ppBase+2^w1)
                     ⊗ |y⟩_q[expBase, expBase+m)
@@ -1911,11 +1976,19 @@ gadget gQftMeasure[q: top, c: cb + w + (w-1)*(g-1)](base, w, gradBase, g, cb):
 #   ABSENT.  So `Pr[…] = 1/2^w` holds of the paper's circuit, of the ideal circuit, and of
 #   `H`-then-measure with no QFT at all.  The approximation only shows up on a SUPERPOSITION input,
 #   which is how the QFT is actually used; constraining it needs a different `assumes`.
+# ⚠⚠⚠ **`cb` WAS BOUNDED ONLY BY `cb + w + (w-1)*(g-1) ≤ dim` -- A TOP BOUND THAT SEPARATES
+# NOTHING (2026-08-26).**  `gradBase = 0` is in the same `requires`, so `cb = 0` is admitted and
+# the record band IS the gradient register.  Then `gidneyAddNoCarry(g, cb + w + (u-1)*(g-1))`
+# measures INTO `[0, 3*g)`, and the `CX(base + w-1-u, gradBase + 3*(g-d-1))` layers write ONTO the
+# very outcome slots `c[cb + u - d]` they are guarded by -- so the word read back is not the word
+# that was measured, and `outcomes Pr[ c[cb, cb+w) = r ] = 1/2^w` is false.
+# ★ `gQftMeasure_column_is_satisfiable` (`ResourceProof.lean:4210`) SURVIVES: `top = 20, cb = 64`,
+#   so `top ≤ cb` holds and every other conjunct of that docstring is unchanged.
 spec gQftMeasure:
   ∀ x < 2^w . ∀ r < 2^w .
     requires     0 < w ∧ 2 ≤ g ∧ gradBase = 0 ∧ gradBase + 3*g ≤ base
                  ∧ base + w ≤ top ∧ top ≤ dim
-                 ∧ cb + w + (w-1)*(g-1) ≤ dim
+                 ∧ cb + w + (w-1)*(g-1) ≤ dim ∧ top ≤ cb
     assumes      {{ |x⟩_q[base, base+w) }}
     outcomes     Pr[ c[cb, cb+w) = r ] = 1/2^w
     resource     { toffoli:  toffQft(w, g),
