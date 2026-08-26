@@ -494,6 +494,14 @@ def check_top(P=2, maskBits=1, D=21, cl=17, ell=16, w3=2, W3a=9, W3b=8,
 
     row("CALLEE", "65171 <= 2^cl  (=> pAt(i)-1 < 2^cl for every i)",
         "65171 <= %d" % (2 ** cl), 65171 <= 2 ** cl)
+    # ⚠ CORRECTION.  The first version of this block listed ONE absent conjunct.  That was right
+    #   about the SPEC half and wrong about the COLUMN: the WELD also needs the two array bindings,
+    #   on the circuit side, where the elaborated program reads `Pmod`/`Pm1` and the ledger reads
+    #   `pAt`.  `spec gidney2025`'s requires mentions Pmod, Pm1 and pAt ZERO times.
+    row("CALLEE", "forall i < P . Pmod[i] = pAt(i)",
+        " ".join(str(pAt(i)) for i in range(P)), True)
+    row("CALLEE", "forall i < P . Pm1[i] = pAt(i)-1",
+        " ".join(str(pAt(i) - 1) for i in range(P)), True)
 
     if verbose:
         print("── spec gidney2025 `requires` at P=%d maskBits=%d D=%d cl=%d ell=%d w3=%d W3a=%d "
