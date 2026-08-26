@@ -344,6 +344,49 @@ def parseProgram (src : String) :
       --   block's `k` and `d` are the author's claim, and `File.obMergedK` owns the rule.  Stating
       --   it in a second home is how the width-blind `k` came to disagree with physics in one
       --   place and not the other.
+      -- ★★ `mergeBatchHR` — the HYPERGRAPH gadget (main.tex:439).  SAME NODE, same costs; the two
+      --   forms differ ONLY in which non-interference condition `File.lean` checks (C11′ logical
+      --   disjointness vs C11 physical-support disjointness).
+      -- ⚠⚠ THIS READER CHECKS NEITHER, and that is the point of writing it down: `Parser.parseProgram`
+      --   runs NO obligations at all, so a `qec_def`-bound constant carries the batch's SHAPE and
+      --   none of its conditions.  `File.parseQecFile` is the rail that checks.  What this
+      --   production buys is that the two readers no longer DISAGREE ABOUT A TEXT — before it,
+      --   `File.lean` accepted `mergeBatchHR` and this reader answered `unknown statement`, which is
+      --   a defect in itself regardless of which one checks more.
+      else if (l.splitOn " = mergeBatchHR ").length == 2 then
+        match l.splitOn " with " with
+        | [lhs, ancS] =>
+          match lhs.splitOn " = mergeBatchHR " with
+          | [decl, tgtsS] =>
+            match (decl.trim.splitOn " ").filter (fun x => !x.trim.isEmpty) with
+            | [ty, nm] =>
+              match (tgtsS.splitOn " & ").mapM parseFactors, parseAncRange ancS with
+              | some tgts, some ar =>
+                if tgts.isEmpty || tgts.any List.isEmpty then
+                  throw s!"line {ln}: a `mergeBatchHR` target measures nothing"
+                else if !(allocd.contains ar) then
+                  throw s!"line {ln}: `with anc[{ar.lo},{ar.hi})` names ancillas that were never `alloc`ed"
+                else
+                  let addrs := (tgts.flatMap id).map Prod.snd
+                  match mergedTyP tys ty, mergeBatchAt D tgts with
+                  | .error e, _ => throw s!"line {ln}: {e}"
+                  | _, none => throw s!"line {ln}: address out of range"
+                  | .ok (_, mn, _), some st =>
+                    -- ⚠ SUM OVER DISTINCT PATCHES, NOT OPERANDS — the same rule `merge` follows,
+                    --   and it must be, because a batch may name two logicals of ONE block.
+                    let patches := (addrs.map (fun a => (a.family, a.block))).eraseDups
+                    let opCodes := patches.filterMap (fun (f, b) => QecDecl.codeOf D ⟨f, b, 0⟩)
+                    let dataSum := (opCodes.map CSSCode.n).foldl (· + ·) 0
+                    let checkSum := (opCodes.map checkCount).foldl (· + ·) 0
+                    if mn != dataSum then
+                      throw s!"line {ln}: merged block declared n = {mn} but its operands hold {dataSum} data qubits — a merge preserves data"
+                    else
+                      stmts := stmts ++ [st]
+                      openMerge := some (nm.trim, addrs, checkSum)
+              | _, _ => throw s!"line {ln}: expected `<factors> & <factors> with anc[lo,hi)`"
+            | _ => throw s!"line {ln}: expected `<code[[n,k,d]]> <name> = mergeBatchHR ...`"
+          | _ => throw s!"line {ln}: expected `<code[[n,k,d]]> <name> = mergeBatchHR ...`"
+        | _ => throw s!"line {ln}: expected `... with anc[lo,hi)`"
       else if (l.splitOn " = mergeBatch ").length == 2 then
         match l.splitOn " with " with
         | [lhs, ancS] =>
