@@ -1379,10 +1379,10 @@ theorem cxExpMeasure_column_is_satisfiable :
     SpecCost [("wExp", 2), ("numMults", 3)] []
       (elabAt cxGadgets [] (0 + 6) [("wExp", 2), ("numMults", 3)]
         (Circ.call "cxExpMeasure"
-          [.var "wExp", .lit 0, .lit 8, .var "numMults", .lit 0] MapExpr.idM))
+          [.var "wExp", .lit 0, .lit 8, .var "numMults", .lit 32] MapExpr.idM))
       cxExpMeasureReq cxDefs 64 (cxCtxEM 64 3 2) :=
   cxExpMeasure_R_count_parsed_holds 64 3 2 [("wExp", 2), ("numMults", 3)] 0
-    (.var "wExp") (.lit 0) (.lit 8) (.var "numMults") (.lit 0) MapExpr.idM rfl rfl rfl
+    (.var "wExp") (.lit 0) (.lit 8) (.var "numMults") (.lit 32) MapExpr.idM rfl rfl rfl
 
 /-- ⚠⚠ THE NEGATIVE CONTROL — the un-elaborated call refuses to price, so §11e's `∃` is evidence
     that no `.call` survived. -/

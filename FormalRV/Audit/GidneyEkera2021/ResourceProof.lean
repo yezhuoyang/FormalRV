@@ -570,9 +570,9 @@ theorem copyWindowTo_column_is_satisfiable :
 theorem gExpAllMeasure_column_is_satisfiable :
     SpecCost [] []
       (elabAt geGadgets [] (0 + 6) []
-        (Circ.call "gExpAllMeasure" [.lit 3, .lit 0, .lit 50, .lit 4, .lit 0] MapExpr.idM))
+        (Circ.call "gExpAllMeasure" [.lit 3, .lit 0, .lit 50, .lit 4, .lit 16] MapExpr.idM))
       geExpMeasReq geDefs 64 (geCtx2 64 4 3) :=
-  gExpAllMeasure_R_count_parsed_holds 64 4 3 [] 0 (.lit 3) (.lit 0) (.lit 50) (.lit 4) (.lit 0)
+  gExpAllMeasure_R_count_parsed_holds 64 4 3 [] 0 (.lit 3) (.lit 0) (.lit 50) (.lit 4) (.lit 16)
     MapExpr.idM rfl rfl
 
 /-! ## §7 ⚠⚠ THE NEGATIVE CONTROLS — `Circ.cost?` REALLY DOES REFUSE AN UN-INLINED CALL
@@ -926,11 +926,11 @@ implementation that dropped the `+gSep−1` would give a different number here. 
 theorem readout_column_is_satisfiable :
     SpecCost [] []
       (elabAt geGadgets [] (0 + 3) []
-        (Circ.call "readout" [.lit 11, .lit 4, .lit 3, .lit 0, .lit 40, .lit 2, .lit 0]
+        (Circ.call "readout" [.lit 11, .lit 4, .lit 3, .lit 0, .lit 40, .lit 2, .lit 80]
           MapExpr.idM))
       geReadoutReq geDefs 64 (geCtxR 200 11 4 3) :=
   readout_R_count_parsed_holds 200 11 4 3 (by omega) [] 0 (.lit 11) (.lit 4) (.lit 3) (.lit 0)
-    (.lit 40) (.lit 2) (.lit 0) MapExpr.idM rfl rfl rfl rfl
+    (.lit 40) (.lit 2) (.lit 80) MapExpr.idM rfl rfl rfl rfl
 
 /-- ★ …and the value that column asserts, computed on the circuit rail alone. -/
 theorem readout_circuit_costs_twenty_one_measurements :
