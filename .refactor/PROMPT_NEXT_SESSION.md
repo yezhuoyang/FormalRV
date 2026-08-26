@@ -9,8 +9,8 @@ at `c:\Users\yezhu\Documents\FormalRV`.
 
 | row | what is PROVED today | what stands between it and the ledger |
 |---|---|---|
-| `unaryQROMSegCoh` | `SegCohD2Run.unaryQROMSegCoh_row_at_d2` — **closed Prop, no hypotheses**, against the REAL lowering | **generalise `ctx2` (d=2, dim=10) in `d`**, then rename to `_correct` |
-| `unaryQROMCoh` | `SegCohD2Run.unaryQROMCoh_row_at_d2` — same, and it came FREE from the above | the same generalisation |
+| `unaryQROMSegCoh` | `SegCohD2Run.unaryQROMSegCoh_row_at_d2` — **closed Prop, no hypotheses**, against the REAL lowering | **generalise `ctx2` in `d` AND `T` AND `W`** — ⚠ see §1c, `d` alone is NOT enough |
+| `unaryQROMCoh` | `SegCohD2Run.unaryQROMCoh_row_at_d2` — same, and it came FREE from the above | the same, and it inherits the SAME degeneracy |
 | `lookup` | `LookupD1.lookup_row_of_residual` + `lookupResidual` (d=1, dim=6, a NINE-op circuit, numerics true) | **discharge `lookupResidual`** — strictly easier than the sibling: ONE measurement, not three |
 | `shor` | Goal 1 closed; **(R2) closed at GENERIC `m,bits,N,a,ainv`**; both transports built | **wire them** — `R2_Residual` |
 
@@ -42,6 +42,31 @@ Two further things the ledger cannot see, both of which fired today:
 * it counts theorems in files that **do not compile** — it counted 5 rows from a file with 4 errors;
 * a CONDITIONAL theorem under a `_correct` name reads as closed. A draft `shor_correct` assumed the
   still-open band 2; renamed `shor_row_given_all_bands` before landing.
+
+## §1c ⚠⚠⚠ THE d=2 LOOKUP POINT IS **DEGENERATE** — A SINGLE CNOT SATISFIES THAT ROW
+
+Found by an adversarial re-check of my own landed work, and it is the trap this handoff would
+otherwise have walked into.
+
+`ListDriverLane.ctx2` pins far more than `d = 2, dim = 10`. It pins `W = 2`, the whole wire layout,
+and — the load-bearing one — **the QROM table to a CONSTANT**: `ListDriver.lean:656`
+`arrs := [("T", fun _ => ((1:Nat):ℂ))]`, matched circuit-side by `aenvT := [("T", fun _ => 1)]`.
+
+At a constant table `xorLow(W, y, u*T[tOff+base+k])` **is independent of the address `k`**, so the
+block's data action collapses — `SegCohD2Run.outVec_is_cnot` states exactly that:
+`outVec = uc_eval (CNOT 6 4) * inVec`. Measured: a bare `Com.embedU (BaseUCom.CNOT 6 4)` — one gate,
+no address register, no ancilla, no measurement — satisfies the SAME `specTriple` at every admitted
+`(jy < 4, ju < 2)` and six α, **residual exactly 0.0**.
+
+⇒ **Freeing `d` and renaming to `_correct` would put a row in the ledger that a single CNOT
+satisfies.** The generalisation must also free `T`, or at minimum instantiate a non-constant one.
+★ `LookupD1.lean` (same commit) DID pick `T = [1,2]` and advertises that its two lowered leaves
+differ. Apply that standard to the seg/coh lane too.
+
+⚠ Related gap: no theorem anywhere proves `SProp'.holds lkDefs 64 ctx2 lkSegReq.requires` (13
+conjuncts). `ctx2` does satisfy them, and `CohD2.lkCoh_requires_holds_at_d2` proves the `lkCohReq`
+version (10 conjuncts) — but `ListDriver.lean:647` §5b asserts the seg one in prose. Harmless for
+vacuity (`specTriple` never consumes `requires`) but it is asserted and unproved.
 
 ## §1b HOW TO FINISH EACH ROW, CONCRETELY
 

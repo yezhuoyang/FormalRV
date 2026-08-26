@@ -11,8 +11,35 @@
   universally quantified over `c : Ctx`, `dim` and the block's parameters (`mcz_correct`,
   `gidneyInterior_correct`, `djOracle_correct`, `gadgetPaper_correct`, …). `survey_basis_rows.py`
   keys on the stem and would count a point instance as equal to those, which would overstate the
-  corpus. ⇒ **the row is NOT counted closed until this is generic in `d`.** Renaming this theorem
-  is the only step between here and the ledger moving — do it when, and only when, `d` is free.
+  corpus. ⇒ **the row is NOT counted closed until this is generic.**
+
+  ## ⚠⚠⚠ AND THE DEBT IS `d` **AND `T` AND `W`** — AN EARLIER DRAFT OF THIS HEADER SAID "`d`" ALONE
+
+  An adversarial re-check found what that draft hid, and it is the thing that would have turned a
+  later rename into a false green. **`ctx2` also pins the QROM TABLE TO A CONSTANT**:
+  `ListDriver.lean:656` `arrs := [("T", fun _ => ((1:Nat):ℂ))]`, matched circuit-side by
+  `aenvT := [("T", fun _ => 1)]` — i.e. `T = [1,1,1,1]`. It pins `W = 2` and the whole wire layout
+  (`addrBase 0, ancBase 2, posBase 4, posStride 1, ctlW 6, cb 7`) too.
+
+  At a CONSTANT table the `ensures` value `xorLow(W, y, u*T[tOff+base+k])` **does not depend on the
+  address `k`**, so the block's entire data action collapses — which is exactly what this file's own
+  `outVec_is_cnot` says: `outVec = uc_eval (CNOT 6 4) * inVec`. ⇒ **the row proved here never
+  exercises the address→data dependence that is the whole point of a QROM.** A circuit that ignored
+  the address band satisfies it: measured, a bare `Com.embedU (BaseUCom.CNOT 6 4)` — one gate, no
+  address register, no ancilla, no measurement — meets the same `specTriple` at every admitted
+  `(jy < 4, ju < 2)` and six α, residual EXACTLY `0.0`.
+
+  ⇒ **DO NOT rename to `_correct` on freeing `d` alone.** The generalisation must free `T` (or at
+  minimum instantiate a NON-CONSTANT one) or the ledger gains a row that a single CNOT satisfies.
+  ★ The sibling `LookupD1.lean`, landed in the SAME commit, DID pick a non-constant table
+  (`T = [1,2]`, and its two lowered leaves genuinely differ) and says so in its header. The standard
+  was applied to one file and not the other; this note is the correction.
+
+  ⚠ Also not a theorem anywhere: `SProp'.holds lkDefs 64 ctx2 lkSegReq.requires`. `ctx2` IS admitted
+  by all thirteen of the seg block's conjuncts (checked), and `CohD2.lkCoh_requires_holds_at_d2`
+  proves it for `lkCohReq`'s TEN — but that is a different block. `ListDriver.lean:647` §5b asserts
+  the seg version in prose. It cannot cause vacuity (`specTriple` never consumes `requires`), but it
+  is asserted and unproved.
 
   ★ AND IT CLOSES A SECOND ROW THE SAME WAY: `CohD2.lkCohResidual_of_lkSegResidual` shows
   `unaryQROMCoh`'s residual IS `lkSegResidual` at `ju = 1`, so `unaryQROMCoh_row_at_d2` follows
