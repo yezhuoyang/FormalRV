@@ -1350,4 +1350,258 @@ theorem ge_ppSpec_value (F : Nat) (c : Ctx) (k a S : Nat)
   · refine valN_var _ _ _ _ _ ?_; rw [hc']; simp [Ctx.withVar, Ctx.lookupVar]
   · refine valN_var _ _ _ _ _ ?_; simp [Ctx.withVar, Ctx.lookupVar]
 
+/-! ### §6c THE CIRCUIT'S CLASSICAL ACT, AND ITS FOLD — still no parse
+
+★ The two loops of `powerProduct`, as `BasisFn` maps.  ⚠ Each mirrors its gate exactly:
+`Gate.CX c t` is `update f t (xor (f t) (f c))` and `Gate.CCX a b c` is
+`update f c (xor (f c) (f a && f b))`.
+
+★★ THE ONE STRUCTURAL FACT THAT MAKES THIS TRACTABLE: within an outer trip `i`, every WRITE lands
+in `[ppBase + 2^i, ppBase + 2^(i+1))` and every READ comes from `[ppBase, ppBase + 2^i)` or from
+`addrBase + i`.  So the inner loop never reads what it has written, and each cell may be computed
+from the state the trip STARTED in. -/
+
+/-- inner trip `s` of outer trip `i` — the `CCX`.  ⚠ The loop is written `for 1 ≤ S < 2^i`, and
+`elab_forRange` re-indexes it from `0`, so trip `s` is selector `S = 1 + s`. -/
+noncomputable def ppInnerAct (addrBase ppBase i : Nat) (s : Nat) (g : BasisFn) : BasisFn :=
+  update g (ppBase + (1 + s) + 2 ^ i)
+    (xor (g (ppBase + (1 + s) + 2 ^ i)) (g (ppBase + (1 + s)) && g (addrBase + i)))
+
+/-- the whole of outer trip `t` — the `CX` that seeds `S = 0`, then the inner loop.
+⚠ `i = 1 + t` for the same re-indexing reason. -/
+noncomputable def ppOuterAct (addrBase ppBase : Nat) (t : Nat) (g : BasisFn) : BasisFn :=
+  (List.range (2 ^ (1 + t) - 1)).foldl (fun g s => ppInnerAct addrBase ppBase (1 + t) s g)
+    (update g (ppBase + 2 ^ (1 + t))
+      (xor (g (ppBase + 2 ^ (1 + t))) (g (addrBase + (1 + t)))))
+
+/-- ★★★★★ **THE INNER FOLD, BOTH HALVES AT ONCE.**  A wire the loop never names is untouched; a
+wire it does name is computed from the state the loop STARTED in — which is sound precisely
+because the reads and the writes are disjoint. -/
+theorem ppInner_fold (addrBase ppBase i k : Nat) (hik : i < k) (hsep : addrBase + k ≤ ppBase)
+    (g : BasisFn) :
+    ∀ m : Nat, m < 2 ^ i →
+      (∀ w : Nat, (∀ s : Nat, s < m → w ≠ ppBase + (1 + s) + 2 ^ i) →
+          (List.range m).foldl (fun g s => ppInnerAct addrBase ppBase i s g) g w = g w)
+      ∧ (∀ s : Nat, s < m →
+          (List.range m).foldl (fun g s => ppInnerAct addrBase ppBase i s g) g (ppBase + (1 + s) + 2 ^ i)
+            = xor (g (ppBase + (1 + s) + 2 ^ i))
+                (g (ppBase + (1 + s)) && g (addrBase + i))) := by
+  intro m
+  induction m with
+  | zero => intro _; exact ⟨fun w _ => rfl, fun s hs => absurd hs (by omega)⟩
+  | succ n ih =>
+      intro hn
+      obtain ⟨ihoff, ihat⟩ := ih (by omega)
+      have hstep : (List.range (n + 1)).foldl (fun g s => ppInnerAct addrBase ppBase i s g) g
+          = ppInnerAct addrBase ppBase i n
+              ((List.range n).foldl (fun g s => ppInnerAct addrBase ppBase i s g) g) := by
+        rw [List.range_succ, List.foldl_append]; rfl
+      -- the three wires trip `n` reads, all untouched by trips `< n`
+      have hT : (List.range n).foldl (fun g s => ppInnerAct addrBase ppBase i s g) g
+            (ppBase + (1 + n) + 2 ^ i) = g (ppBase + (1 + n) + 2 ^ i) :=
+        ihoff _ (fun s hs => by omega)
+      have hR : (List.range n).foldl (fun g s => ppInnerAct addrBase ppBase i s g) g (ppBase + (1 + n))
+            = g (ppBase + (1 + n)) :=
+        ihoff _ (fun s hs => by have : (1 : Nat) ≤ 2 ^ i := Nat.one_le_two_pow; omega)
+      have hA : (List.range n).foldl (fun g s => ppInnerAct addrBase ppBase i s g) g (addrBase + i)
+            = g (addrBase + i) :=
+        ihoff _ (fun s hs => by omega)
+      refine ⟨fun w hw => ?_, fun s hs => ?_⟩
+      · rw [hstep]
+        show update _ _ _ w = _
+        rw [update, if_neg (hw n (by omega)), ihoff w (fun s hs => hw s (by omega))]
+      · rw [hstep]
+        by_cases hsn : s = n
+        · subst hsn
+          show update _ _ _ (ppBase + (1 + s) + 2 ^ i) = _
+          rw [update, if_pos rfl, hT, hR, hA]
+        · show update _ _ _ (ppBase + (1 + s) + 2 ^ i) = _
+          rw [update, if_neg (by omega), ihat s (by omega)]
+
+/-- a selector that selects NOTHING is satisfied by every address. -/
+theorem ppUpto_zero (a : Nat) : ∀ m : Nat, ppUpto a 0 m = true := by
+  intro m
+  induction m with
+  | zero => rfl
+  | succ n ih =>
+      show (ppUpto a 0 n && (!Nat.testBit 0 n || Nat.testBit a n)) = true
+      rw [ih]; simp
+
+/-- ★★★★★★ **ONE OUTER TRIP EXTENDS THE TREE BY ONE LEVEL.**
+
+Trip `t` (address index `i = 1 + t`) takes a state in which the wires below `2^i` already hold
+`ppUpto a · i` and everything above is still clean, and leaves the wires below `2^(i+1)` holding
+`ppUpto a · (i+1)`.  ⚠ The three conclusions must be proved TOGETHER: the next trip needs the
+clean-above part and the address band as much as it needs the values. -/
+theorem ppOuter_step (addrBase ppBase k a t : Nat) (hik : 1 + t < k)
+    (hsep : addrBase + k ≤ ppBase) (g : BasisFn)
+    (hlow : ∀ S : Nat, S < 2 ^ (1 + t) → g (ppBase + S) = ppUpto a S (1 + t))
+    (hhigh : ∀ S : Nat, 2 ^ (1 + t) ≤ S → S < 2 ^ k → g (ppBase + S) = false)
+    (haddr : ∀ j : Nat, j < k → g (addrBase + j) = Nat.testBit a j) :
+    (∀ S : Nat, S < 2 ^ (1 + t + 1) →
+        ppOuterAct addrBase ppBase t g (ppBase + S) = ppUpto a S (1 + t + 1))
+    ∧ (∀ S : Nat, 2 ^ (1 + t + 1) ≤ S → S < 2 ^ k →
+        ppOuterAct addrBase ppBase t g (ppBase + S) = false)
+    ∧ (∀ j : Nat, j < k → ppOuterAct addrBase ppBase t g (addrBase + j) = Nat.testBit a j) := by
+  set i : Nat := 1 + t with hi
+  have hp : (2 : Nat) ^ i + 2 ^ i = 2 ^ (i + 1) := by rw [pow_succ]; omega
+  have hik' : 2 ^ (i + 1) ≤ 2 ^ k := Nat.pow_le_pow_right (by omega) (by omega)
+  have h1 : (1 : Nat) ≤ 2 ^ i := Nat.one_le_two_pow
+  -- ★ the `CX` that seeds selector `2^i`
+  set g1 : BasisFn := update g (ppBase + 2 ^ i)
+      (xor (g (ppBase + 2 ^ i)) (g (addrBase + i))) with hg1
+  have hg1top : g1 (ppBase + 2 ^ i) = Nat.testBit a i := by
+    rw [hg1, update, if_pos rfl, hhigh (2 ^ i) (le_refl _) (by omega),
+        haddr i (by omega)]
+    simp
+  have hg1off : ∀ w : Nat, w ≠ ppBase + 2 ^ i → g1 w = g w := by
+    intro w hw; rw [hg1, update, if_neg hw]
+  obtain ⟨hoff, hat⟩ := ppInner_fold addrBase ppBase i k (by omega) hsep g1 (2 ^ i - 1) (by omega)
+  show _ ∧ _ ∧ _
+  refine ⟨?_, ?_, ?_⟩
+  · intro S hS
+    by_cases hlt : S < 2 ^ i
+    · -- BELOW the new level: untouched, and `ppUpto` does not change
+      rw [show ppOuterAct addrBase ppBase t g (ppBase + S)
+            = (List.range (2 ^ i - 1)).foldl
+                (fun h s => ppInnerAct addrBase ppBase i s h) g1 (ppBase + S) from rfl,
+          hoff _ (fun s hs => by omega), hg1off _ (by omega), hlow S hlt,
+          ppUpto_lt a S i hlt]
+    · by_cases heq : S = 2 ^ i
+      · -- the seeded selector
+        subst heq
+        rw [show ppOuterAct addrBase ppBase t g (ppBase + 2 ^ i)
+              = (List.range (2 ^ i - 1)).foldl
+                  (fun h s => ppInnerAct addrBase ppBase i s h) g1 (ppBase + 2 ^ i) from rfl,
+            hoff _ (fun s hs => by omega), hg1top]
+        have := ppUpto_add_two_pow a 0 i (by omega)
+        simp only [Nat.zero_add] at this
+        rw [this, ppUpto_zero a i]
+        simp
+      · -- ABOVE it: written by inner trip `S - 2^i - 1`
+        have hsm : S - 2 ^ i - 1 < 2 ^ i - 1 := by omega
+        -- ⚠ THE WIRE INDEX AND THE VALUE MUST BE REWRITTEN SEPARATELY.  `ppInner_fold` names the
+        --   wire `ppBase + (1+s) + 2^i` (left-nested); rewriting `S` everywhere produces
+        --   `ppBase + (1+s+2^i)` and the `rw` then finds nothing.
+        have hidx : ppBase + S = ppBase + (1 + (S - 2 ^ i - 1)) + 2 ^ i := by omega
+        have hval : S = 1 + (S - 2 ^ i - 1) + 2 ^ i := by omega
+        -- ⚠ EACH READ NAMED EXPLICITLY.  Three `rw [hg1off _ (by omega)]` in a chain let `rw`
+        --   pick the FIRST match for `w` and then hand the wrong side goal to `omega`.
+        have hA1 : ppBase + (1 + (S - 2 ^ i - 1)) + 2 ^ i
+            = ppBase + (1 + (S - 2 ^ i - 1) + 2 ^ i) := by omega
+        have e1 : g1 (ppBase + (1 + (S - 2 ^ i - 1)) + 2 ^ i) = false := by
+          rw [hA1, hg1off _ (by omega)]
+          exact hhigh _ (by omega) (by omega)
+        have e2 : g1 (ppBase + (1 + (S - 2 ^ i - 1)))
+            = ppUpto a (1 + (S - 2 ^ i - 1)) i := by
+          rw [hg1off _ (by omega)]
+          exact hlow _ (by omega)
+        have e3 : g1 (addrBase + i) = Nat.testBit a i := by
+          rw [hg1off _ (by omega)]
+          exact haddr i (by omega)
+        rw [show ppOuterAct addrBase ppBase t g (ppBase + S)
+              = (List.range (2 ^ i - 1)).foldl
+                  (fun h s => ppInnerAct addrBase ppBase i s h) g1 (ppBase + S) from rfl,
+            hidx, hat _ hsm, e1, e2, e3]
+        conv_rhs => rw [hval]
+        rw [ppUpto_add_two_pow a (1 + (S - 2 ^ i - 1)) i (by omega)]
+        simp
+  · intro S hS hSk
+    rw [show ppOuterAct addrBase ppBase t g (ppBase + S)
+          = (List.range (2 ^ i - 1)).foldl
+              (fun h s => ppInnerAct addrBase ppBase i s h) g1 (ppBase + S) from rfl,
+        hoff _ (fun s hs => by omega), hg1off _ (by omega), hhigh S (by omega) hSk]
+  · intro j hj
+    rw [show ppOuterAct addrBase ppBase t g (addrBase + j)
+          = (List.range (2 ^ i - 1)).foldl
+              (fun h s => ppInnerAct addrBase ppBase i s h) g1 (addrBase + j) from rfl,
+        hoff _ (fun s hs => by omega), hg1off _ (by omega), haddr j hj]
+
+/-! ### §6d THE WHOLE ACT — the prefix, then the outer fold -/
+
+noncomputable def ppFold (addrBase ppBase : Nat) (m : Nat) (g : BasisFn) : BasisFn :=
+  (List.range m).foldl (fun h t => ppOuterAct addrBase ppBase t h) g
+
+theorem ppFold_succ (addrBase ppBase m : Nat) (g : BasisFn) :
+    ppFold addrBase ppBase (m + 1) g
+      = ppOuterAct addrBase ppBase m (ppFold addrBase ppBase m g) := by
+  unfold ppFold
+  rw [List.range_succ, List.foldl_append]
+  rfl
+
+/-- ★★★★★★ **THE TREE, AFTER `m` OUTER TRIPS.**  `ppOuter_step`, iterated. -/
+theorem ppFold_bands (addrBase ppBase k a : Nat) (hsep : addrBase + k ≤ ppBase) (g : BasisFn)
+    (hlow : ∀ S : Nat, S < 2 ^ 1 → g (ppBase + S) = ppUpto a S 1)
+    (hhigh : ∀ S : Nat, 2 ^ 1 ≤ S → S < 2 ^ k → g (ppBase + S) = false)
+    (haddr : ∀ j : Nat, j < k → g (addrBase + j) = Nat.testBit a j) :
+    ∀ m : Nat, m + 1 ≤ k →
+      (∀ S : Nat, S < 2 ^ (m + 1) →
+          ppFold addrBase ppBase m g (ppBase + S) = ppUpto a S (m + 1))
+      ∧ (∀ S : Nat, 2 ^ (m + 1) ≤ S → S < 2 ^ k →
+          ppFold addrBase ppBase m g (ppBase + S) = false)
+      ∧ (∀ j : Nat, j < k →
+          ppFold addrBase ppBase m g (addrBase + j) = Nat.testBit a j) := by
+  intro m
+  induction m with
+  | zero => intro _; exact ⟨hlow, hhigh, haddr⟩
+  | succ n ih =>
+      intro hn
+      obtain ⟨il, ih2, ia⟩ := ih (by omega)
+      rw [ppFold_succ]
+      -- ⚠ `ppOuter_step` indexes by `1 + t`; the fold's invariant is at `n + 1`.  They are the
+      --   same number and NOT the same term.
+      have hcomm : 1 + n = n + 1 := by omega
+      have hstep := ppOuter_step addrBase ppBase k a n (by omega) hsep
+        (ppFold addrBase ppBase n g)
+        (by rw [hcomm]; exact il) (by rw [hcomm]; exact ih2) ia
+      obtain ⟨sl, sh, sa⟩ := hstep
+      refine ⟨fun S hS => ?_, fun S hS hSk => ?_, sa⟩
+      · have := sl S (by rw [hcomm] at *; omega)
+        rw [this, hcomm]
+      · exact sh S (by rw [hcomm] at *; omega) hSk
+
+/-! ### §6e THE PREFIX — `X(ppBase)` then `CX(addrBase, ppBase+1)`
+
+★ Two gates, and they establish the fold's base case: selector `0` (the empty product) is `1`,
+selector `1` is address bit `0`. -/
+
+noncomputable def ppPrefixAct (addrBase ppBase : Nat) (g : BasisFn) : BasisFn :=
+  update (update g ppBase (!g ppBase)) (ppBase + 1)
+    (xor ((update g ppBase (!g ppBase)) (ppBase + 1))
+      ((update g ppBase (!g ppBase)) addrBase))
+
+theorem ppPrefix_bands (addrBase ppBase k a : Nat) (hk : 0 < k)
+    (hsep : addrBase + k ≤ ppBase) (g : BasisFn)
+    (hz : ∀ S : Nat, S < 2 ^ k → g (ppBase + S) = false)
+    (haddr : ∀ j : Nat, j < k → g (addrBase + j) = Nat.testBit a j) :
+    (∀ S : Nat, S < 2 ^ 1 → ppPrefixAct addrBase ppBase g (ppBase + S) = ppUpto a S 1)
+    ∧ (∀ S : Nat, 2 ^ 1 ≤ S → S < 2 ^ k →
+        ppPrefixAct addrBase ppBase g (ppBase + S) = false)
+    ∧ (∀ j : Nat, j < k → ppPrefixAct addrBase ppBase g (addrBase + j) = Nat.testBit a j) := by
+  have h2k : (2 : Nat) ^ 1 ≤ 2 ^ k := Nat.pow_le_pow_right (by omega) (by omega)
+  have haddr0 : g addrBase = Nat.testBit a 0 := by
+    have := haddr 0 hk; simpa using this
+  refine ⟨fun S hS => ?_, fun S hS hSk => ?_, fun j hj => ?_⟩
+  · -- S = 0 or S = 1
+    interval_cases S
+    · -- ⚠ `hz 0` reads `g (ppBase + 0)`; the goal has already normalised it to `g ppBase`.
+      have h0 : g ppBase = false := by have := hz 0 (by omega); simpa using this
+      show update (update g ppBase (!g ppBase)) (ppBase + 1) _ (ppBase + 0) = _
+      rw [update, if_neg (by omega), update, if_pos (by omega), h0]
+      show (!false) = ppUpto a 0 1
+      rw [ppUpto_zero]
+      rfl
+    · show update (update g ppBase (!g ppBase)) (ppBase + 1) _ (ppBase + 1) = _
+      rw [update, if_pos rfl, update, if_neg (by omega), update, if_neg (by omega),
+          hz 1 (by omega), haddr0]
+      show (false ^^ Nat.testBit a 0) = ppUpto a 1 1
+      show _ = (ppUpto a 1 0 && (!Nat.testBit 1 0 || Nat.testBit a 0))
+      simp [ppUpto]
+  · show update (update g ppBase (!g ppBase)) (ppBase + 1) _ (ppBase + S) = _
+    rw [update, if_neg (by omega), update, if_neg (by omega)]
+    exact hz S hSk
+  · show update (update g ppBase (!g ppBase)) (ppBase + 1) _ (addrBase + j) = _
+    rw [update, if_neg (by omega), update, if_neg (by omega)]
+    exact haddr j hj
+
 end FormalRV.Audit.GidneyEkera2021.SemanticProof
