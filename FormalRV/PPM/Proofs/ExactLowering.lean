@@ -517,4 +517,68 @@ wires, which does not exist yet (`QuarterRotChannel` is concrete only at 4×4, `
 ⇒ so what §4 unlocks today is the PURE-FRAME fragment, where each cell is a Pauli and the leaf
 obligation is §2 plus `Nat.zero_add`. -/
 
+
+/-! ## §5 ★★★★★★ **THE LOOP INDUCTION A *MEASURING* CELL NEEDS — and the extra hypothesis is the point**
+
+⚠⚠⚠ **`foldl_useq_CEq` (§3) DOES NOT APPLY TO ANY GADGET IN `PPM/Examples`.**  It demands
+UNCONDITIONAL `CEq` of every cell.  A `quarterRot` cell agrees with its source only on states whose
+resource and parity ancillas are clean — `CEqOn`, never `CEq` — so the loop over `nparH`'s `n` trips
+could not be taken at all.
+
+★★ AND THE CONDITIONED VERSION NEEDS STRICTLY MORE THAN "each cell agrees on `S`": it needs **each
+cell to PRESERVE `S`**.  Trip `k+1`'s hypothesis is about the state trip `k` produced, so without
+preservation the induction has nothing to feed the next cell and stops after one.  That is not a
+technicality — it is exactly the discipline the ancilla RESET exists to maintain
+(`MeasPChannel.reset_gives_cleanAt`), and the reason a loop of measuring gadgets is sound at all.
+
+⚠ The invariant is carried through the fold ALONGSIDE the agreement, because the accumulated prefix
+must preserve `S` too — proving agreement alone would leave `S (c_eval acc ρ)` unavailable at the
+next step. -/
+
+theorem foldl_useq_CEqOn {dim : Nat} (S : DensityMat dim → Prop)
+    (f g : Nat → Option (BaseCom dim))
+    (hcell : ∀ k, ∃ x y, f k = some x ∧ g k = some y ∧ CEqOn S x y
+        ∧ ∀ ρ, S ρ → S (c_eval x ρ)) :
+    ∀ (l : List Nat) (A B : BaseCom dim),
+      CEqOn S A B → (∀ ρ, S ρ → S (c_eval A ρ)) →
+      ∃ X Y,
+        l.foldl (fun acc k =>
+          match acc, f k with
+          | some x, some y => some (Com.useq x y)
+          | _, _ => none) (some A) = some X
+        ∧ l.foldl (fun acc k =>
+          match acc, g k with
+          | some x, some y => some (Com.useq x y)
+          | _, _ => none) (some B) = some Y
+        ∧ CEqOn S X Y ∧ (∀ ρ, S ρ → S (c_eval X ρ)) := by
+  intro l
+  induction l with
+  | nil => intro A B hAB hAS; exact ⟨A, B, rfl, rfl, hAB, hAS⟩
+  | cons k t ih =>
+      intro A B hAB hAS
+      obtain ⟨x, y, hfx, hgy, hxy, hxS⟩ := hcell k
+      -- ★ the extended seed still agrees AND still preserves `S`; both are needed, and the second
+      --   is the whole reason a conditioned loop needs more than §3.
+      have hAB' : CEqOn S (Com.useq A x) (Com.useq B y) := by
+        intro ρ hρ
+        show c_eval x (c_eval A ρ) = c_eval y (c_eval B ρ)
+        rw [← hAB ρ hρ]
+        exact hxy _ (hAS ρ hρ)
+      have hAS' : ∀ ρ, S ρ → S (c_eval (Com.useq A x) ρ) := by
+        intro ρ hρ
+        show S (c_eval x (c_eval A ρ))
+        exact hxS _ (hAS ρ hρ)
+      -- ⚠ SAME SHAPE AS §4: apply the IH to the advanced seed, then let `simpa` reduce the
+      --   `foldl_cons` match against `hfx`/`hgy`.  A hand-placed `rw [List.foldl_cons, …]` leaves
+      --   the match unreduced.
+      have hrec := ih (Com.useq A x) (Com.useq B y) hAB' hAS'
+      simpa [hfx, hgy] using hrec
+
+-- ⚠⚠ ANTI-VACUITY NOTE.  At `S = fun _ => True` §5 degenerates to §3, so the lemma is inhabited.
+--   The sharp statement — that PRESERVATION is not implied by AGREEMENT — needs `CleanAt`, which
+--   lives downstream in `MeasBridge`; it is stated there rather than as a `True → True` placeholder
+--   here, which would be a green line asserting nothing.
+
+#print axioms foldl_useq_CEqOn
+
 end FormalRV.PPM.Proofs.ExactLowering
