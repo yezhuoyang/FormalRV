@@ -940,6 +940,141 @@ theorem axisMeasWrite_preserves_setAt (dim R W : Nat) (P : SAInv dim) (σ : Dens
 #print axioms axisMeasWrite_add
 #print axioms axisMeasWrite_preserves_setAt
 
+
+/-! ## §9c ★★★★★★ **"THE ANCILLA IS FRESH EVERY TIME" IS A THEOREM, NOT AN ASSUMPTION**
+
+⚠⚠⚠ **§7 PROVED THE WRONG HALF FOR THE CHAIN.**  `reset_id_on_clean` says the emitted reset is a
+NO-OP on an already-clean wire, and `reset_is_not_globally_identity` says it fires otherwise.
+Neither is what a gadget CHAIN needs.  The second `quarterRot` needs to know the wire is clean
+*going in*, **whatever the first one left behind** — and nothing above says that.
+
+★ THAT IS EXACTLY THE "assume the ancilla is fresh for the next PPM" discipline, and with the reset
+emitted it does not have to be ASSUMED: the reset ESTABLISHES it, unconditionally in the input
+state.  ⇒ `prep_gives_Yproj`'s `CleanAt` hypothesis is discharged at every rotation of a chain, not
+just the first.
+
+⚠ THE ONE REAL HYPOTHESIS IS ON THE RECORD SLOT, not on the ancilla: the reset writes its outcome
+somewhere, and on a dirty slot the conditional would fire the wrong way and the "reset" would SET
+the wire instead.  The allocator gives a fresh slot, so this is discharged by construction. -/
+
+/-- The `b`-projector commutes with anything padded on a different wire. -/
+theorem projb_comm_pad (dim A W : Nat) (hA : A < dim) (hW : W < dim) (hAW : A ≠ W) (b : Bool)
+    (M : Matrix (Fin 2) (Fin 2) ℂ) :
+    BaseUCom.proj A dim b * pad_u dim W M = pad_u dim W M * BaseUCom.proj A dim b := by
+  show pad_u dim A (BaseUCom.bool_to_matrix b) * _ = _ * pad_u dim A _
+  exact pad_u_disjoint_comm dim A W _ M hA hW hAW
+
+/-- ★★★ **`X` ON THE WIRE TURNS "reads 1" INTO "reads 0"** — the mirror of `setAt_of_cleanAt`, and
+what makes the reset's correction actually clear the wire. -/
+theorem cleanAt_of_setAt (dim A : Nat) (hA : A < dim) (ρ : DensityMat dim) (h : SetAt dim A ρ) :
+    CleanAt dim A (pad_u dim A σx * ρ * pad_u dim A σx) := by
+  have hx : BaseUCom.proj A dim false * pad_u dim A σx
+      = pad_u dim A σx * BaseUCom.proj A dim true := by
+    show pad_u dim A (BaseUCom.bool_to_matrix false) * _
+        = _ * pad_u dim A (BaseUCom.bool_to_matrix true)
+    rw [pad_u_mul_pad_u, pad_u_mul_pad_u]
+    congr 1
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [BaseUCom.bool_to_matrix_true, BaseUCom.bool_to_matrix_false, proj0, proj1, σx,
+            Matrix.mul_apply, Fin.sum_univ_two]
+  have hx' : pad_u dim A σx * BaseUCom.proj A dim false
+      = BaseUCom.proj A dim true * pad_u dim A σx := by
+    show _ * pad_u dim A (BaseUCom.bool_to_matrix false)
+        = pad_u dim A (BaseUCom.bool_to_matrix true) * _
+    rw [pad_u_mul_pad_u, pad_u_mul_pad_u]
+    congr 1
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [BaseUCom.bool_to_matrix_true, BaseUCom.bool_to_matrix_false, proj0, proj1, σx,
+            Matrix.mul_apply, Fin.sum_univ_two]
+  refine ⟨?_, ?_⟩
+  · calc BaseUCom.proj A dim false * (pad_u dim A σx * ρ * pad_u dim A σx)
+        = (BaseUCom.proj A dim false * pad_u dim A σx) * ρ * pad_u dim A σx := by
+          simp only [Matrix.mul_assoc]
+      _ = (pad_u dim A σx * BaseUCom.proj A dim true) * ρ * pad_u dim A σx := by rw [hx]
+      _ = pad_u dim A σx * (BaseUCom.proj A dim true * ρ) * pad_u dim A σx := by
+          simp only [Matrix.mul_assoc]
+      _ = _ := by rw [h.1]
+  · calc (pad_u dim A σx * ρ * pad_u dim A σx) * BaseUCom.proj A dim false
+        = pad_u dim A σx * ρ * (pad_u dim A σx * BaseUCom.proj A dim false) := by
+          simp only [Matrix.mul_assoc]
+      _ = pad_u dim A σx * ρ * (BaseUCom.proj A dim true * pad_u dim A σx) := by rw [hx']
+      _ = pad_u dim A σx * (ρ * BaseUCom.proj A dim true) * pad_u dim A σx := by
+          simp only [Matrix.mul_assoc]
+      _ = _ := by rw [h.2]
+
+/-- ★★★★★★ **AFTER THE RESET THE ANCILLA IS CLEAN — WHATEVER IT HELD BEFORE.**
+
+This is what makes a CHAIN of `quarterRot`s work: rotation `k+1`'s `|Y+⟩` preparation gets its
+`|0⟩` precondition from rotation `k`'s reset, with no assumption about what rotation `k` left on the
+wire.  Before the compiler emitted this reset, that precondition was simply FALSE from the second
+rotation on, and `nparH` compiled to a maximally mixed data qubit. -/
+theorem reset_gives_cleanAt (dim A R : Nat) (hA : A < dim) (hR : R < dim) (hAR : A ≠ R)
+    (ρ : DensityMat dim) (hRc : CleanAt dim R ρ) :
+    CleanAt dim A (c_eval (resetCom dim A R) ρ) := by
+  have hPh : ∀ (w : Nat) (b : Bool), (BaseUCom.proj w dim b)ᴴ = BaseUCom.proj w dim b := by
+    have hp0 : (proj0 : Matrix (Fin 2) (Fin 2) ℂ)ᴴ = proj0 := by
+      ext i j; fin_cases i <;> fin_cases j <;> simp [proj0, Matrix.conjTranspose_apply]
+    have hp1 : (proj1 : Matrix (Fin 2) (Fin 2) ℂ)ᴴ = proj1 := by
+      ext i j; fin_cases i <;> fin_cases j <;> simp [proj1, Matrix.conjTranspose_apply]
+    intro w b; cases b <;> simp [BaseUCom.proj, pad_u_conjTranspose, hp0, hp1]
+  have hXhR : (pad_u dim R σx)ᴴ = pad_u dim R σx := by
+    rw [pad_u_conjTranspose]; congr 1
+    ext i j; fin_cases i <;> fin_cases j <;> simp [σx, Matrix.conjTranspose_apply]
+  have hXhA : (pad_u dim A σx)ᴴ = pad_u dim A σx := by
+    rw [pad_u_conjTranspose]; congr 1
+    ext i j; fin_cases i <;> fin_cases j <;> simp [σx, Matrix.conjTranspose_apply]
+  -- the two branches the first measurement produces
+  set τ1 : DensityMat dim :=
+    pad_u dim R σx * (BaseUCom.proj A dim true * ρ * BaseUCom.proj A dim true) * pad_u dim R σx
+    with hτ1
+  set τ0 : DensityMat dim :=
+    BaseUCom.proj A dim false * ρ * BaseUCom.proj A dim false with hτ0
+  have hstep1 : c_eval (Com.meas A (Com.embedU (BaseUCom.X R)) Com.cskip) ρ = τ1 + τ0 := by
+    show c_eval (Com.embedU (BaseUCom.X R) : BaseCom dim)
+          (BaseUCom.proj A dim true * ρ * (BaseUCom.proj A dim true)ᴴ)
+        + (BaseUCom.proj A dim false * ρ * (BaseUCom.proj A dim false)ᴴ) = _
+    rw [hPh A true, hPh A false]
+    show uc_eval (BaseUCom.X R : BaseUCom dim) * _ * (uc_eval (BaseUCom.X R : BaseUCom dim))ᴴ
+        + _ = _
+    rw [MeasBridge.uc_eval_X_pad, hXhR]
+  -- τ₁ : the record was written, the ancilla reads 1
+  have hτ1R : SetAt dim R τ1 :=
+    setAt_of_cleanAt dim R hR _
+      (MeasBridge.cleanAt_conj dim R (BaseUCom.proj A dim true)
+        (projb_comm_pad dim R A hR hA (Ne.symm hAR) false _) ρ hRc
+       |>.imp (fun h => by rwa [hPh A true] at h) (fun h => by rwa [hPh A true] at h))
+  have hτ1A : SetAt dim A τ1 := by
+    refine setAt_conj dim A (pad_u dim R σx) (projb_comm_pad dim A R hA hR hAR true σx) _ ?_
+      |>.imp (fun h => by rwa [hXhR] at h) (fun h => by rwa [hXhR] at h)
+    -- ⚠ NORMALISE THE ASSOCIATION FIRST: a hand-placed `← mul_assoc` exposes `P·(P·ρ)`, not
+    --   `P·P`, and the idempotence rewrite then finds nothing.
+    exact ⟨by simp only [← Matrix.mul_assoc, BaseUCom.proj_mul_proj],
+           by simp only [Matrix.mul_assoc, BaseUCom.proj_mul_proj]⟩
+  -- τ₀ : nothing was written, the ancilla reads 0
+  have hτ0R : CleanAt dim R τ0 :=
+    MeasBridge.cleanAt_conj dim R (BaseUCom.proj A dim false)
+      (projb_comm_pad dim R A hR hA (Ne.symm hAR) false _) ρ hRc
+    |>.imp (fun h => by rwa [hPh A false] at h) (fun h => by rwa [hPh A false] at h)
+  -- ⚠ `set` made `τ0` OPAQUE, so `simp` cannot see the projectors inside it — unfold first.
+  have hτ0A : CleanAt dim A τ0 := by
+    rw [hτ0]
+    exact ⟨by simp only [← Matrix.mul_assoc, BaseUCom.proj_mul_proj],
+           by simp only [Matrix.mul_assoc, BaseUCom.proj_mul_proj]⟩
+  -- the conditional selects τ₁, and `X A` clears it
+  show CleanAt dim A (c_eval (Com.meas R (Com.embedU (BaseUCom.X A)) Com.cskip)
+        (c_eval (Com.meas A (Com.embedU (BaseUCom.X R)) Com.cskip) ρ))
+  rw [hstep1, cond_on_record dim R _ τ0 τ1 hτ0R hτ1R]
+  refine MeasBridge.cleanAt_add dim A _ _ ?_ hτ0A
+  show CleanAt dim A (uc_eval (BaseUCom.X A : BaseUCom dim) * τ1
+      * (uc_eval (BaseUCom.X A : BaseUCom dim))ᴴ)
+  rw [MeasBridge.uc_eval_X_pad, hXhA]
+  exact cleanAt_of_setAt dim A hA τ1 hτ1A
+
+#print axioms cleanAt_of_setAt
+#print axioms reset_gives_cleanAt
+
 /-- ★★★★★★ **THE CORRECTION FIRES ON THE MEASUREMENT'S `1`-BRANCH, AND ONLY THERE.**
 
 ★ This is §6 met with §3/§5: an axis measurement hands over `τ₁ + τ₀` where `τ₁` carries the record
