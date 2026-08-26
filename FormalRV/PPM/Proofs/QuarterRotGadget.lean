@@ -53,6 +53,8 @@ open Matrix
 open FormalRV.PPM.Proofs.PauliProjectors
 open FormalRV.PPM.Proofs.QuarterRotLift
 open FormalRV.PPM.Proofs.MeasBridge
+-- ★ §10 runs the emitted opening as a CHANNEL, so it needs the density semantics by name.
+open FormalRV.Framework.BaseCom (c_eval)
 
 /-! ## §1 THE PROJECTOR DICTIONARY
 
@@ -486,5 +488,60 @@ theorem quarterRot_branch_kraus_of_clean (dim Q A : Nat) (hQ : Q < dim) (hA : A 
 
 #print axioms quarterRot_branch_kraus
 #print axioms quarterRot_branch_kraus_of_clean
+
+
+/-! ## §10 ★★★★★★ **THE GADGET'S OPENING, AS A CHANNEL — reset then prepare, from the real gates**
+
+★★ EVERY PIECE SO FAR HAS BEEN ABOUT AN OPERATOR OR A HYPOTHESIS.  §10 is the first that runs the
+compiler's OWN emitted opening as a channel and shows it establishes what the branches need:
+
+    c_eval (reset ; prepare)  ⟹  the `Y = +1` invariant on the resource ancilla
+
+with no assumption about what the wire held beforehand.  That is the composite of three separately
+proved facts — the reset cleans (`MeasPChannel.reset_gives_cleanAt`), the preparation lands in the
+`Y` eigenspace from a clean wire (§7), and the emitted gates really are `S·H` (§8). -/
+
+/-- `uc_eval` of the `Rz` the lowering emits.  ⚠ NOT `rfl`: `BaseUCom.Rz lam` is
+`UCom.app1 (U_Rz lam)` with `U_Rz lam = R 0 0 lam`. -/
+theorem uc_eval_Rz_pad (dim A : Nat) (lam : ℝ) :
+    uc_eval (BaseUCom.Rz lam A : BaseUCom dim) = pad_u dim A (rotation 0 0 lam) := by
+  show ueval_r dim A (BaseUCom.U_Rz lam) = _
+  simp only [BaseUCom.U_Rz, ueval_r]
+
+/-- The `Com` the compiler emits for `prepMagic .yState` — `H ; Rz(−π/2⁰) ; Rz(−π/2¹)`. -/
+noncomputable def prepCom (dim A : Nat) : BaseCom dim :=
+  Com.useq (Com.embedU (BaseUCom.H A))
+    (Com.useq (Com.embedU (BaseUCom.Rz (-(Real.pi / (2 : ℝ) ^ (0 : Nat))) A))
+              (Com.embedU (BaseUCom.Rz (-(Real.pi / (2 : ℝ) ^ (1 : Nat))) A)))
+
+/-- ★★★★★ **THE EMITTED PREPARATION IS CONJUGATION BY `S·H`.**  ⚠ The three gates are NOT each
+Hermitian — `Rz(−π/2)` is `S†` — so this is a genuine `U ρ Uᴴ` with `U` the reversed product, not a
+symmetric sandwich. -/
+theorem prepCom_channel (dim A : Nat) (ρ : DensityMat dim) :
+    c_eval (prepCom dim A) ρ = pad_u dim A prepY * ρ * (pad_u dim A prepY)ᴴ := by
+  show uc_eval (BaseUCom.Rz (-(Real.pi / (2 : ℝ) ^ (1 : Nat))) A : BaseUCom dim)
+        * (uc_eval (BaseUCom.Rz (-(Real.pi / (2 : ℝ) ^ (0 : Nat))) A : BaseUCom dim)
+            * (uc_eval (BaseUCom.H A : BaseUCom dim) * ρ
+                * (uc_eval (BaseUCom.H A : BaseUCom dim))ᴴ)
+            * (uc_eval (BaseUCom.Rz (-(Real.pi / (2 : ℝ) ^ (0 : Nat))) A : BaseUCom dim))ᴴ)
+        * (uc_eval (BaseUCom.Rz (-(Real.pi / (2 : ℝ) ^ (1 : Nat))) A : BaseUCom dim))ᴴ = _
+  rw [MeasPChannel.uc_eval_H_pad, uc_eval_Rz_pad, uc_eval_Rz_pad]
+  rw [← prep_gates_are_prepY dim A]
+  simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
+
+/-- ★★★★★★ **THE OPENING ESTABLISHES THE INVARIANT — from the emitted gates, with no assumption on
+the ancilla.**  This is the composite the chain rests on: rotation `k+1`'s branches get their
+`Y = +1` hypothesis from rotation `k`'s reset, through the compiler's own opening. -/
+theorem opening_gives_Yproj (dim A R : Nat) (hA : A < dim) (hR : R < dim) (hAR : A ≠ R)
+    (ρ : DensityMat dim) (hRc : CleanAt dim R ρ) :
+    (padY dim A hA).proj false
+        * c_eval (prepCom dim A) (c_eval (MeasPChannel.resetCom dim A R) ρ)
+      = c_eval (prepCom dim A) (c_eval (MeasPChannel.resetCom dim A R) ρ) := by
+  rw [prepCom_channel]
+  exact prep_gives_Yproj dim A hA _
+    (MeasPChannel.reset_gives_cleanAt dim A R hA hR hAR ρ hRc)
+
+#print axioms prepCom_channel
+#print axioms opening_gives_Yproj
 
 end FormalRV.PPM.Proofs.QuarterRotGadget
