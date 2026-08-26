@@ -9323,4 +9323,240 @@ theorem cliffTail_app_value (F : Nat) (c : Ctx) (tE : SExpr) (W1v w1v mv Dv tv :
       (by rw [evalF_var_any, hDD]))
     hsum
 
+
+/-! ### §27e ★★★★★★ **`tailAfterPrimes` — THE NINETEENTH COLUMN, WELDED**
+
+⚠ **THE CONTEXT CARRIES SIX VARIABLES AND TWO ARRAY CHANNELS.**  The six are the ones the three
+`Tail` lines actually name — `W1`, `w1`, `m`, `D`, `P`, `primeStride` — read off
+`70_Gidney2025.prog:177-179` and `:1716-1737`, not guessed.  Both tables are needed for the reason
+§26e gives: `Ctx.lookupArr` is `(arrs.find? …).getD (fun _ => 0)`, so a missing channel reads ZERO
+everywhere and the column would be true and blind. -/
+
+noncomputable def gCtxTail (dim W1 w1 m D P primeStride : Nat) (tanf tbar : Nat → Nat) : Ctx :=
+  { ctxOf gTopReq dim [("W1", W1), ("w1", w1), ("m", m), ("D", D),
+                       ("P", P), ("primeStride", primeStride)] with
+    arrs := [ ("Tanf", fun j => ((tanf j : ℕ) : ℂ))
+            , ("Tbar", fun j => ((tbar j : ℕ) : ℂ)) ] }
+
+theorem gCtxTail_vars (dim W1 w1 m D P ps : Nat) (tanf tbar : Nat → Nat) :
+    (gCtxTail dim W1 w1 m D P ps tanf tbar).vars =
+      [ ("dim", ((dim : ℕ) : ℂ)), ("W1", ((W1 : ℕ) : ℂ)), ("w1", ((w1 : ℕ) : ℂ))
+      , ("m", ((m : ℕ) : ℂ)), ("D", ((D : ℕ) : ℂ)), ("P", ((P : ℕ) : ℂ))
+      , ("primeStride", ((ps : ℕ) : ℂ)) ] := rfl
+
+/-- ★★ BOTH CHANNELS REACHABLE, AS A CONJUNCTION.  The second conjunct is the one that would be
+    false with a single `arrs` entry or a duplicated name. -/
+theorem gCtxTail_arrs (dim W1 w1 m D P ps : Nat) (tanf tbar : Nat → Nat) (j : Nat) :
+    (gCtxTail dim W1 w1 m D P ps tanf tbar).lookupArr "Tanf" j = ((tanf j : ℕ) : ℂ)
+  ∧ (gCtxTail dim W1 w1 m D P ps tanf tbar).lookupArr "Tbar" j = ((tbar j : ℕ) : ℂ) := by
+  constructor <;> simp [Ctx.lookupArr, gCtxTail]
+
+theorem look_tW1 (dim W1 w1 m D P ps : Nat) (tanf tbar : Nat → Nat) :
+    (gCtxTail dim W1 w1 m D P ps tanf tbar).lookupVar "W1" = ((W1 : ℕ) : ℂ) := by
+  simp [Ctx.lookupVar, gCtxTail_vars]
+
+theorem look_tw1 (dim W1 w1 m D P ps : Nat) (tanf tbar : Nat → Nat) :
+    (gCtxTail dim W1 w1 m D P ps tanf tbar).lookupVar "w1" = ((w1 : ℕ) : ℂ) := by
+  simp [Ctx.lookupVar, gCtxTail_vars]
+
+theorem look_tm (dim W1 w1 m D P ps : Nat) (tanf tbar : Nat → Nat) :
+    (gCtxTail dim W1 w1 m D P ps tanf tbar).lookupVar "m" = ((m : ℕ) : ℂ) := by
+  simp [Ctx.lookupVar, gCtxTail_vars]
+
+theorem look_tD (dim W1 w1 m D P ps : Nat) (tanf tbar : Nat → Nat) :
+    (gCtxTail dim W1 w1 m D P ps tanf tbar).lookupVar "D" = ((D : ℕ) : ℂ) := by
+  simp [Ctx.lookupVar, gCtxTail_vars]
+
+theorem look_tP (dim W1 w1 m D P ps : Nat) (tanf tbar : Nat → Nat) :
+    (gCtxTail dim W1 w1 m D P ps tanf tbar).lookupVar "P" = ((P : ℕ) : ℂ) := by
+  simp [Ctx.lookupVar, gCtxTail_vars]
+
+theorem look_tPs (dim W1 w1 m D P ps : Nat) (tanf tbar : Nat → Nat) :
+    (gCtxTail dim W1 w1 m D P ps tanf tbar).lookupVar "primeStride" = ((ps : ℕ) : ℂ) := by
+  simp [Ctx.lookupVar, gCtxTail_vars]
+
+qparmspec_def gTailReq from "FormalRV/Audit/Gidney2025/70_Gidney2025.prog" for "tailAfterPrimes"
+
+theorem tailAfterPrimes_resource_is_the_parse :
+    gTailReq.resource =
+      [ (ResKey.toffoli, .app "toffTail" [.mul (.var "P") (.var "primeStride")])
+      , (ResKey.t, .mul (.lit 7) (.app "toffTail" [.mul (.var "P") (.var "primeStride")]))
+      , (ResKey.rot, .lit 0)
+      , (ResKey.meas, .app "measTail" [.mul (.var "P") (.var "primeStride")])
+      , (ResKey.clifford, .app "cliffTail" [.mul (.var "P") (.var "primeStride")]) ] := rfl
+
+/-- ★ FIVE KEYS, ALL FIVE `specCostOK`-CONSTRAINED.
+
+⚠ UNLIKE §26g, THE SPEC SIDE HERE CARRIES TWO HYPOTHESES, and both are conjuncts of the block's
+own `requires`: `2 ≤ D` (conjunct 3) and `W1·w1 < m + w1` (conjunct 6).  The second is spent in
+exactly one place — `l1_trip_lt`, inside `cliffL1_app_value` — and it is what keeps the ℂ
+subtraction inside `cliffL1`'s `min` non-negative on every live trip.  Saying "no hypothesis" here
+would be false; saying they are the block's own is the honest form, and
+`tailAfterPrimes_column_is_satisfiable` checks both numerically along with the other ten. -/
+theorem tailAfterPrimes_R_count_parsed (dim W1 w1 m D P ps : Nat) (tanf tbar : Nat → Nat)
+    (hD2 : 2 ≤ D) (hm2 : W1 * w1 < m + w1) :
+    specCostOK gTailReq gDefs 64 (gCtxTail dim W1 w1 m D P ps tanf tbar)
+      (tailCost W1 w1 m D (P * ps) tanf tbar) := by
+  intro key val hmem
+  rw [tailAfterPrimes_resource_is_the_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  have hT : SExpr.evalF gDefs 63 (gCtxTail dim W1 w1 m D P ps tanf tbar)
+      (SExpr.mul (.var "P") (.var "primeStride")) = ((P * ps : ℕ) : ℂ) :=
+    evalF_mul_nat gDefs 63 _ _ _ P ps (by rw [evalF_var_any, look_tP])
+      (by rw [evalF_var_any, look_tPs])
+  have htoff : SExpr.evalF gDefs 64 (gCtxTail dim W1 w1 m D P ps tanf tbar)
+      (.app "toffTail" [.mul (.var "P") (.var "primeStride")])
+      = ((tailToffN W1 w1 D : ℕ) : ℂ) :=
+    toffTail_app_value 60 _ _ W1 w1 D (look_tW1 ..) (look_tw1 ..) (look_tD ..) (by omega)
+  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
+  · exact toI_of_natCast_eq (m := (tailCost W1 w1 m D (P * ps) tanf tbar).toff) htoff
+  · refine toI_of_natCast_eq (m := (tailCost W1 w1 m D (P * ps) tanf tbar).t) ?_
+    rw [evalF_mul_nat gDefs 64 _ _ _ 7 _ (evalF_lit_any _ _ _ _) htoff]
+    rfl
+  · refine toI_of_natCast_eq (m := (tailCost W1 w1 m D (P * ps) tanf tbar).rot) ?_
+    rw [evalF_lit_any]
+    simp [tailCost]
+  · refine toI_of_natCast_eq (m := (tailCost W1 w1 m D (P * ps) tanf tbar).meas) ?_
+    exact measTail_app_value 60 _ _ W1 w1 D (look_tW1 ..) (look_tw1 ..) (look_tD ..) (by omega)
+  · refine toI_of_natCast_eq (m := (tailCost W1 w1 m D (P * ps) tanf tbar).cliff) ?_
+    exact cliffTail_app_value 58 _ _ W1 w1 m D (P * ps) tanf tbar
+      (fun j => (gCtxTail_arrs dim W1 w1 m D P ps tanf tbar j).1)
+      (fun j => (gCtxTail_arrs dim W1 w1 m D P ps tanf tbar j).2)
+      (look_tW1 ..) (look_tw1 ..) (look_tm ..) (look_tD ..) hT hD2 hm2
+
+/-- ★★★★★★ **`tailAfterPrimes`'s COLUMN HOLDS** — `toffoli`, `t`, `clifford`, `rot`, `meas`, on the
+    ELABORATED call, against a REAL `Tanf` AND a REAL `Tbar`.
+
+★ FAITHFULNESS: `clifford`, `t` and `meas` are INTERNAL CONSISTENCY only.  Gidney 2025 publishes
+Toffolis and qubits (`tbl:logical-costs`) and Additions|Lookups|Phaseups|Toffolis
+(`tbl:subroutine-tallies`) — **no Clifford, T or measurement column exists in the paper** — so
+those three keys say "the circuit agrees with our own `resource` line", never "the circuit agrees
+with Gidney".
+
+⚠ THE FIVE `eenv` HYPOTHESES ARE THE PROGRAM `param`s THIS GADGET READS FREE.  A caller whose env
+omitted `w1` would elaborate a DIFFERENT circuit (`GExpr.eval` `.getD 0`s a miss) and this theorem
+would not apply to it — which is the point of stating them rather than fixing an env. -/
+theorem tailAfterPrimes_R_count_parsed_holds (dim W1v w1v mv Dv Pv psv : Nat)
+    (tanf tbar : Nat → Nat) (env : VarEnv) (off : Nat) (aenv : ArrEnv)
+    (cbE : GExpr) (mm : MapExpr) (hm : mm.isId = true)
+    (hanf : aenv.find? (fun p => p.1 == "Tanf") = some ("Tanf", tanf))
+    (hbar : aenv.find? (fun p => p.1 == "Tbar") = some ("Tbar", tbar))
+    (hW1 : (GExpr.var "W1").eval env aenv = W1v)
+    (hw1 : (GExpr.var "w1").eval env aenv = w1v)
+    (hmv : (GExpr.var "m").eval env aenv = mv)
+    (hDv : (GExpr.var "D").eval env aenv = Dv)
+    (htv : (GExpr.mul (GExpr.var "P") (GExpr.var "primeStride")).eval env aenv = Pv * psv)
+    (hkL : 1 ≤ w1v / 2) (hkH : 1 ≤ w1v - w1v / 2) (hD2 : 2 ≤ Dv)
+    (hm2 : W1v * w1v < mv + w1v) :
+    SpecCost env aenv
+      (elabAt gGadgets aenv (off + 25) env (Circ.call "tailAfterPrimes" [cbE] mm))
+      gTailReq gDefs 64 (gCtxTail dim W1v w1v mv Dv Pv psv tanf tbar) :=
+  Meaning.SpecCost.intro
+    (tailAfterPrimes_elab_cost env env off cbE mm hm W1v w1v mv Dv (Pv * psv) tanf tbar
+      hanf hbar hW1 hw1 hmv hDv htv hkL hkH hD2)
+    (tailAfterPrimes_R_count_parsed dim W1v w1v mv Dv Pv psv tanf tbar hD2 hm2)
+
+/-! ### §27f ⚠⚠ THE CONTROLS — and the witness is the PRE-FLIGHT'S OWN POINT AND ITS OWN TABLES -/
+
+/-- ⚠ ANTI-VACUITY, **INSIDE `tailAfterPrimes`'s OWN `requires`**, at the FIRST point the pre-flight
+    kept (`cb=0 P=3 m=3 D=2 w1=2 W1=2 recTop=8192 expBase=4096 dlogBase=12288 addrBase=16384
+    ppBase=20480 primeStride=1`), with `dim = 45056`.  All TWELVE conjuncts, in source order:
+
+      `0 < w1 // 2`                     → `0 < 1`                              ✓
+      `0 < w1 - w1 // 2`                → `0 < 1`                              ✓
+      `2 ≤ D`                           → `2 ≤ 2`                              ✓
+      `0 < W1`                          → `0 < 2`                              ✓
+      `m ≤ W1*w1`                       → `3 ≤ 4`                              ✓
+      `W1*w1 < m + w1`                  → `4 < 5`                              ✓
+      `expBase + m ≤ dlogBase`          → `4099 ≤ 12288`                       ✓
+      `dlogBase + 3*D ≤ addrBase`       → `12294 ≤ 16384`                      ✓
+      `addrBase + w1 ≤ ppBase`          → `16386 ≤ 20480`                      ✓
+      `ppBase + 2^w1 ≤ dim`             → `20484 ≤ 45056`                      ✓
+      `cb + W1*(2^w1 - w1 + 2*D - 2) + D + W1*(2^(w1//2) + 2^(w1-w1//2) - w1 - 2) ≤ recTop`
+                                        → `0 + 8 + 2 + 0 = 10 ≤ 8192`          ✓
+      `recTop ≤ dim`                    → `8192 ≤ 45056`                       ✓
+
+★★ AND THE TABLES ARE THE PRE-FLIGHT'S OWN — `arrFn` is `fun j => (7*j + 3 + 5*k) % 8` with `k` the
+array's index in `arrays Tanf, Tbar, Pmod, Pm1`, so `Tanf = (7j+3)%8` and `Tbar = (7j+8)%8`.  That
+is what makes `tailAfterPrimes_witness_cost_is_nonzero` below reproduce the pre-flight's own
+measured `clifford = 120`, and not merely some self-consistent number of ours. -/
+theorem tailAfterPrimes_column_is_satisfiable :
+    SpecCost
+      [("W1", 2), ("w1", 2), ("m", 3), ("D", 2), ("P", 3), ("primeStride", 1),
+       ("expBase", 4096), ("dlogBase", 12288), ("addrBase", 16384), ("ppBase", 20480)]
+      [("Tanf", fun j => (7 * j + 3) % 8), ("Tbar", fun j => (7 * j + 8) % 8)]
+      (elabAt gGadgets
+        [("Tanf", fun j => (7 * j + 3) % 8), ("Tbar", fun j => (7 * j + 8) % 8)] (0 + 25)
+        [("W1", 2), ("w1", 2), ("m", 3), ("D", 2), ("P", 3), ("primeStride", 1),
+         ("expBase", 4096), ("dlogBase", 12288), ("addrBase", 16384), ("ppBase", 20480)]
+        (Circ.call "tailAfterPrimes" [.lit 0] MapExpr.idM))
+      gTailReq gDefs 64
+      (gCtxTail 45056 2 2 3 2 3 1 (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)) :=
+  tailAfterPrimes_R_count_parsed_holds 45056 2 2 3 2 3 1
+    (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)
+    [("W1", 2), ("w1", 2), ("m", 3), ("D", 2), ("P", 3), ("primeStride", 1),
+     ("expBase", 4096), ("dlogBase", 12288), ("addrBase", 16384), ("ppBase", 20480)]
+    0 [("Tanf", fun j => (7 * j + 3) % 8), ("Tbar", fun j => (7 * j + 8) % 8)]
+    (.lit 0) MapExpr.idM rfl rfl rfl rfl rfl rfl rfl rfl (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num)
+
+/-- ★★★★ **THE WITNESS PRICES TO THE PRE-FLIGHT'S OWN VECTOR.**  `toffoli 4 · t 28 · clifford 120 ·
+    meas 10` is exactly what `ProbeSpecPreflight` measured on the elaborated circuit at this point
+    (2026-08-25) — an INDEPENDENT implementation of the walk, in ℚ, in a different file.  Two
+    counters agreeing on a nonzero vector is the check; two agreeing on zero would not be.
+
+⚠ RETRACTED: my first pass checked these numbers at `Tanf = Tbar = id` and got `120` and `122` on
+the pre-flight's first two points — and `386` against its `388` on the third.  The two matches were
+LUCK; the pre-flight's tables are `(7j+3+5k) % 8`, not `id`.  A two-point agreement is not evidence
+of the right table. -/
+theorem tailAfterPrimes_witness_cost_is_nonzero :
+    tailCost 2 2 3 2 3 (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)
+      = { t := 28, toff := 4, cliff := 120, rot := 0, meas := 10 } := by
+  simp only [tailCost, tailToffN, tailMeasN, tailCliffN, tailTrip, l1Total, l1Trip, lookupPPCost,
+    cxTableN, cliffPPTotalN, toffVentN, czVentN, czTableN, Cost.mk.injEq]
+  refine ⟨by decide, by decide, by decide, by decide, by decide⟩
+
+/-- ⚠⚠⚠ **AND BOTH TABLES ARE LOAD-BEARING, SEPARATELY.**
+
+  `Tbar ≡ 0` alone drops `clifford` by `24` — the two vent bands' `3·czVent` terms, `12` each.
+  `Tanf ≡ 0` alone drops it by `8`  — the two `cxTable` terms inside `gLoop1`'s `lookupPP`.
+
+★ THE TWO DEFICITS ARE DIFFERENT NUMBERS, so a column that read one table through the other's
+  channel would not survive this check either.  ★★ AND THE ALL-ZERO CORNER IS `88`, which is what
+  the pre-flight printed under `--zerotables` at this very point — so the CONTROL rail agrees too,
+  not just the live one. -/
+theorem tailAfterPrimes_column_is_not_table_blind :
+    (tailCost 2 2 3 2 3 (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)).cliff = 120
+  ∧ (tailCost 2 2 3 2 3 (fun j => (7 * j + 3) % 8) (fun _ => 0)).cliff = 96
+  ∧ (tailCost 2 2 3 2 3 (fun _ => 0) (fun j => (7 * j + 8) % 8)).cliff = 112
+  ∧ (tailCost 2 2 3 2 3 (fun _ => 0) (fun _ => 0)).cliff = 88 := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;>
+    · simp only [tailCost, tailCliffN, tailTrip, l1Total, l1Trip, lookupPPCost, cxTableN,
+        cliffPPTotalN, czVentN, czTableN]
+      decide
+
+/-- ⚠ THE `∃` IN `SpecCost` IS LOAD-BEARING.  `Circ.cost?` is `none` on a surviving `.call`, so a
+    `∀`-shaped wrapper would be satisfied by a program that REFUSES TO PRICE. -/
+theorem tailAfterPrimes_unelaborated_call_refuses_to_price (env : VarEnv) (tanf tbar : Nat → Nat) :
+    Circ.cost? env [("Tanf", tanf), ("Tbar", tbar)]
+      (Circ.call "tailAfterPrimes" [.lit 0] MapExpr.idM) = none :=
+  rfl
+
+#print axioms tailAfterPrimes_resource_is_the_parse
+#print axioms tailAfterPrimes_R_count_parsed
+#print axioms tailAfterPrimes_R_count_parsed_holds
+#print axioms tailAfterPrimes_column_is_satisfiable
+#print axioms tailAfterPrimes_witness_cost_is_nonzero
+#print axioms tailAfterPrimes_column_is_not_table_blind
+#print axioms tailAfterPrimes_unelaborated_call_refuses_to_price
+#print axioms gTailAfterPrimes_defines
+#print axioms tailBody_substE
+#print axioms gToffTail_lookup
+#print axioms gMeasTail_lookup
+#print axioms gCliffTail_lookup
+#print axioms toffL1_app_value
+#print axioms measL1_app_value
+#print axioms cliffL1_app_value
+#print axioms tailAfterPrimes_elab_cost
+
 end FormalRV.Audit.Gidney2025.ResourceProof
