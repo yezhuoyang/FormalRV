@@ -31,7 +31,8 @@ def dumpGad (nm : String) : IO Unit := do
 def main : IO Unit := do
   for nm in ["toffTail", "measTail", "cliffTail",
              "toffL1", "measL1", "cliffL1", "toffVent", "cliffVent",
-             "toffAme", "measAme", "cliffAme"] do
+             "toffL4", "measL4", "cliffL4",
+             "toffApprox", "measApprox", "cliffApprox"] do
     dumpDef nm
-  for nm in ["tailAfterPrimes", "gApproxModexp"] do
+  for nm in ["tailAfterPrimes", "gApproxModexp", "gLoop4", "gPrimes"] do
     dumpGad nm
