@@ -2423,6 +2423,7 @@ spec mxDescending:
   ∀ x < 2^W .
   requires     0 < stride ∧ (∀ k < W . base + stride*k < dim)
   ∧ cb + W ≤ dim
+  ∧ (∀ i < W . ∀ j < W . base + stride*i ≠ cb + j)
   assumes      {{ |x⟩_q[base, base + stride*W : stride) }}
   ensures      {{ |0⟩_q[base, base + stride*W : stride) }}
   outcomes     none
@@ -2432,6 +2433,7 @@ spec mzDescending:
   ∀ x < 2^W .
   requires     0 < stride ∧ (∀ k < W . base + stride*k < dim)
   ∧ cb + W ≤ dim
+  ∧ (∀ i < W . ∀ j < W . base + stride*i ≠ cb + j)
   assumes      {{ |x⟩_q[base, base + stride*W : stride) }}
   ensures      {{ |0⟩_q[base, base + stride*W : stride) }}
   outcomes     Pr[ c[cb, cb + W) = x ] = 1

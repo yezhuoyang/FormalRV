@@ -418,4 +418,97 @@ theorem mxDescending_is_satisfiable (de : DefEnv) (F : Nat) :
     refine valN_toN ?_
     refine valN_var _ _ _ _ _ ?_; simp [Ctx.withVar, Ctx.lookupVar]
 
+/-! ## §5 ★★★★★★ THE SEPARATION HYPOTHESIS IS THE BLOCK'S OWN `requires` — NOT THIS LANE'S INVENTION
+
+⚠⚠⚠ **A DEFECT THIS LANE FOUND IN ITS OWN ROW, 2026-08-26.**  `mzDescending_correct` and
+`mxDescending_correct` take
+
+    hsep : ∀ a b, a < W → b < W → base + stride*a ≠ cb + b
+
+and when they were first written **the `.prog`'s `requires` did not say it.**  A row whose
+hypotheses exceed its block's `requires` is not a proof of that block: it is a proof of a
+*different*, stronger statement wearing the block's name.  The block was in fact FALSE as written —
+the counterexample is recorded in `70_Gidney2025.prog` above `spec mxDescending` and was
+kernel-checked at `W = 3, base = 0, stride = 2, cb = 0, dim = 8`, where 4 of the 8 inputs violate
+the `ensures`.
+
+★ THE `.prog` IS REPAIRED (the conjunct is now in both blocks and mirrored into the `.qppm`), and
+the two theorems below are what make that repair LOAD-BEARING rather than a comment:
+`mz_requires_is_the_parse` pins the conjunct as part of the parsed block, and
+`mz_requires_gives_hsep` derives the rows' hypothesis FROM it.  ⇒ the rows now assume exactly what
+`70_Gidney2025.prog` says. -/
+
+/-- ★★★ **THE `requires`, PINNED** — the separation conjunct is the last one, and it is IN THE
+PARSE.  ⚠ Only `lake env lean` runs this line; a stale olean replays the old text
+(`prog-edit-does-not-invalidate-the-olean`). -/
+theorem mz_requires_is_the_parse : gMzDescendingReq.requires
+    = .and (.cmp .lt (.lit 0) (.var "stride"))
+       (.and (.allLt "k" (.var "W")
+                (.cmp .lt ((SExpr.var "base").add ((SExpr.var "stride").mul (.var "k")))
+                  (.var "dim")))
+         (.and (.cmp .le ((SExpr.var "cb").add (.var "W")) (.var "dim"))
+           (.allLt "i" (.var "W")
+             (.allLt "j" (.var "W")
+               (.cmp .ne ((SExpr.var "base").add ((SExpr.var "stride").mul (.var "i")))
+                 ((SExpr.var "cb").add (.var "j"))))))) := rfl
+
+/-- ★★ `mxDescending` CARRIES THE SAME `requires` **AS A TERM** — one `rfl`, so the repair cannot
+drift between the two blocks. -/
+theorem mx_requires_eq_mz : gMxDescendingReq.requires = gMzDescendingReq.requires := rfl
+
+/-- ★★★★★★ **THE ROWS' `hsep` IS THE BLOCK'S FOURTH `requires` CONJUNCT.**
+
+⚠ The two value hypotheses are stated at the context the `∀ i . ∀ j .` OPENS, not at `c` — a
+`requires`' inner bound and body are evaluated in the EXTENDED context, and a pin stated at `c`
+simply does not match (the `_at`-vs-`_gen` trap, in its `SProp'` form). -/
+theorem mz_requires_gives_hsep (de : DefEnv) (F : Nat) (c : Ctx) (W base stride cb : Nat)
+    (hWc : toN (SExpr.evalF de F c (SExpr.var "W")) = W)
+    (hWi : ∀ z : ℂ, toN (SExpr.evalF de F (c.withVar "i" z) (SExpr.var "W")) = W)
+    (hL : ∀ a b : Nat, toI (SExpr.evalF de F
+            ((c.withVar "i" ((a : Nat) : ℂ)).withVar "j" ((b : Nat) : ℂ))
+            ((SExpr.var "base").add ((SExpr.var "stride").mul (SExpr.var "i"))))
+          = ((base + stride * a : Nat) : ℤ))
+    (hR : ∀ a b : Nat, toI (SExpr.evalF de F
+            ((c.withVar "i" ((a : Nat) : ℂ)).withVar "j" ((b : Nat) : ℂ))
+            ((SExpr.var "cb").add (SExpr.var "j")))
+          = ((cb + b : Nat) : ℤ))
+    (hpre : SProp'.holds de F c gMzDescendingReq.requires) :
+    ∀ a b : Nat, a < W → b < W → base + stride * a ≠ cb + b := by
+  rw [mz_requires_is_the_parse] at hpre
+  obtain ⟨-, -, -, hsep⟩ := hpre
+  intro a b ha hb hcontra
+  have h := hsep a (by rw [hWc]; exact ha) b (by rw [hWi]; exact hb)
+  simp only [SProp'.holds, CmpOp.rel, hL a b, hR a b] at h
+  exact h (by exact_mod_cast congrArg (fun n : Nat => (n : ℤ)) hcontra)
+
+/-- ⚠⚠⚠ **THE DUAL CHECK, AND IT IS NOT OPTIONAL.**  Adding a conjunct to a `requires` STRENGTHENS
+the hypothesis, which WEAKENS the obligation — and a `requires` strengthened until it is
+UNSATISFIABLE makes the block vacuous while every gate stays green
+(`unsatisfiable-hypothesis-passes-every-gate`).  So the repair owes a witness that the REPAIRED
+`requires` is still inhabited.
+
+★ At `W = 2, base = 1, stride = 3, cb = 8, dim = 12` — the same point `mzDescending_is_satisfiable`
+runs the row at, so the two witnesses agree: band wires `1, 4`, record slots `8, 9`, disjoint. -/
+theorem mz_repaired_requires_is_satisfiable (de : DefEnv) (F : Nat) :
+    SProp'.holds de F
+      { vars := [("W", ((2 : Nat) : ℂ)), ("base", ((1 : Nat) : ℂ)),
+                 ("stride", ((3 : Nat) : ℂ)), ("cb", ((8 : Nat) : ℂ)),
+                 ("dim", ((12 : Nat) : ℂ))] }
+      gMzDescendingReq.requires := by
+  rw [mz_requires_is_the_parse]
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · simp [SProp'.holds, SExpr.evalF, Ctx.lookupVar, toI, CmpOp.rel]
+  · intro k hk
+    simp [SProp'.holds, SExpr.evalF, Ctx.lookupVar, Ctx.withVar, toI, toN, CmpOp.rel] at hk ⊢
+    -- ⚠ `omega` cannot see through `⌊·⌋`: the band index arrives as a REAL `1 + 3*↑k`, and the
+    --   floor of a natural cast is the only step that turns it back into an ℤ linear term.
+    rw [show ((1:ℝ) + 3 * (k:ℝ)) = ((1 + 3*k : ℕ) : ℝ) from by push_cast; ring,
+        Int.floor_natCast]
+    omega
+  · simp [SProp'.holds, SExpr.evalF, Ctx.lookupVar, toI, CmpOp.rel]
+  · intro i hi j hj
+    simp [SProp'.holds, SExpr.evalF, Ctx.lookupVar, Ctx.withVar, toI, toN, CmpOp.rel] at hi hj ⊢
+    rw [show ((1:ℝ) + 3 * (i:ℝ)) = ((1 + 3*i : ℕ) : ℝ) from by push_cast; ring,
+        Int.floor_natCast]
+    omega
 end FormalRV.Audit.Gidney2025.SemanticProof

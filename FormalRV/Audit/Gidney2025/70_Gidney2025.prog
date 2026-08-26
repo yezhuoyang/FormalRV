@@ -1196,10 +1196,29 @@ gadget mxDescending[q: base + stride*W, c: cb + W](W, base, stride, cb):
     when c[cb + k]:
       X(base + stride*k)
 
+# ⚠⚠⚠ **THIS `requires` WAS MISSING ITS RECORD/DATA SEPARATION AND THE BLOCK WAS FALSE AS
+# WRITTEN (2026-08-26).**  A record slot LIVES ON A WIRE -- `toBaseCom` lowers `measure q -> c[s]`
+# to `Com.meas q (X s) cskip`, and the record index is NOT shifted by `off` -- so `cb` must be kept
+# off the qubit band.  `cb + W <= dim` bounds it from ABOVE and separates it from nothing.
+#
+# ★ THE COUNTEREXAMPLE, KERNEL-CHECKED, at `W = 3, base = 0, stride = 2, cb = 0, dim = 8` -- a
+#   point the OLD `requires` admits (`0 < 2`; `0 + 2k < 8` for `k < 3`; `0 + 3 <= 8`):
+#     band wires  0, 2, 4      record slots  0, 1, 2      => slot 2 IS band wire q1.
+#   The lowering is `cskip ; cell(0,0) ; cell(2,1) ; cell(4,2)` with
+#   `cell q c = meas q (X c) skip ; meas c (X q) skip`, pinned by `rfl`.  On `x = 4` (band
+#   `(0,0,1)`): trip 2 measures wire 4, outcome 1, so it X-es slot 2 -- **which is band wire 2** --
+#   then the `when` measures wire 2, reads 1, and X-es wire 4 back to 0.  Final band is `(0,1,0)`.
+#   `ensures {{ |0>_band }}` is **FALSE**, and likewise for x = 5, 6, 7 -- 4 of 8 inputs.
+#
+# ⚠ `checkFile` CANNOT CATCH THIS CLASS -- `Parser.lean` has no `Err` kind comparing a slot
+#   expression against the `q:` band, and `Core/WireCensus.lean` excludes records BY DESIGN.  Same
+#   defect repaired in `32aff9d7` for four `30_MeasAdder`/`01_primer` blocks; these paper blocks
+#   were written afterwards and inherited the hole.
 spec mxDescending:
   ∀ x < 2^W .
     requires     0 < stride ∧ (∀ k < W . base + stride*k < dim)
                  ∧ cb + W ≤ dim
+              ∧  (∀ i < W . ∀ j < W . base + stride*i ≠ cb + j)
     assumes      {{ |x⟩_q[base, base + stride*W : stride) }}
     ensures      {{ |0⟩_q[base, base + stride*W : stride) }}
     outcomes     none
@@ -1284,10 +1303,29 @@ gadget mzDescending[q: base + stride*W, c: cb + W](W, base, stride, cb):
     when c[cb + k]:
       X(base + stride*k)
 
+# ⚠⚠⚠ **THIS `requires` WAS MISSING ITS RECORD/DATA SEPARATION AND THE BLOCK WAS FALSE AS
+# WRITTEN (2026-08-26).**  A record slot LIVES ON A WIRE -- `toBaseCom` lowers `measure q -> c[s]`
+# to `Com.meas q (X s) cskip`, and the record index is NOT shifted by `off` -- so `cb` must be kept
+# off the qubit band.  `cb + W <= dim` bounds it from ABOVE and separates it from nothing.
+#
+# ★ THE COUNTEREXAMPLE, KERNEL-CHECKED, at `W = 3, base = 0, stride = 2, cb = 0, dim = 8` -- a
+#   point the OLD `requires` admits (`0 < 2`; `0 + 2k < 8` for `k < 3`; `0 + 3 <= 8`):
+#     band wires  0, 2, 4      record slots  0, 1, 2      => slot 2 IS band wire q1.
+#   The lowering is `cskip ; cell(0,0) ; cell(2,1) ; cell(4,2)` with
+#   `cell q c = meas q (X c) skip ; meas c (X q) skip`, pinned by `rfl`.  On `x = 4` (band
+#   `(0,0,1)`): trip 2 measures wire 4, outcome 1, so it X-es slot 2 -- **which is band wire 2** --
+#   then the `when` measures wire 2, reads 1, and X-es wire 4 back to 0.  Final band is `(0,1,0)`.
+#   `ensures {{ |0>_band }}` is **FALSE**, and likewise for x = 5, 6, 7 -- 4 of 8 inputs.
+#
+# ⚠ `checkFile` CANNOT CATCH THIS CLASS -- `Parser.lean` has no `Err` kind comparing a slot
+#   expression against the `q:` band, and `Core/WireCensus.lean` excludes records BY DESIGN.  Same
+#   defect repaired in `32aff9d7` for four `30_MeasAdder`/`01_primer` blocks; these paper blocks
+#   were written afterwards and inherited the hole.
 spec mzDescending:
   ∀ x < 2^W .
     requires     0 < stride ∧ (∀ k < W . base + stride*k < dim)
                  ∧ cb + W ≤ dim
+              ∧  (∀ i < W . ∀ j < W . base + stride*i ≠ cb + j)
     assumes      {{ |x⟩_q[base, base + stride*W : stride) }}
     ensures      {{ |0⟩_q[base, base + stride*W : stride) }}
     outcomes     Pr[ c[cb, cb + W) = x ] = 1
