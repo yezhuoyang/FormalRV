@@ -59,11 +59,12 @@
 
   ## ⚠⚠ WHAT IS **NOT** HERE — said before anything else, because the number matters
 
-  `70_Gidney2025.prog` carries **25** `resource` blocks.  **18 are welded as of 2026-08-25**:
+  `70_Gidney2025.prog` carries **25** `resource` blocks.  **21 are welded as of 2026-08-26**:
   `cxCascade`, `scatterBand`, `mxDescending`, `mzDescending`, `ventCorrectAt` (§6), `gGradientPrep`
   (§8), `gidneyCompare` (§10), `gidneyModAddBack` (§12), `gLoop2Step`, `gUnloop2Step` (§14),
   `gLoop2`, `gUnloop2` (§16), `gQftMeasure` (§17), `lookupPP` (§20), `gLoop1` (§21), `gLoop3Step`
-  (§22), `gLoop3` (§23) and `gLoop4Step` (§25 circuit half + §26 spec half).
+  (§22), `gLoop3` (§23), `gLoop4Step` (§25 circuit half + §26 spec half), `tailAfterPrimes` (§27),
+  `gLoop4` (§28) and `gUnloop3Step` (§29).
 
   ⚠ **THIS COUNT WAS STALE AT 13 UNTIL 2026-08-25 AND FIVE COLUMNS WERE ALREADY CLOSED.**  It is
   now COUNTED, not remembered: it is the number of `*_R_count_parsed_holds` theorems in this file,
@@ -73,10 +74,18 @@
   `#print axioms` line, and reports **19**.  A count query that counts its own prose is the same
   class of defect as the stale number it replaces — it was measured, not assumed.
 
-  ★ THE SEVEN STILL OPEN: `gUnloop3Step`, `gLoop4`, `gUnloop3`, `gApproxModexp`, `tailAfterPrimes`,
-  `gOnePrime`, `gidney2025`.  ⚠ Their blockers are NOT §7's — see the note below.  §26's value
-  lemmas are `Ctx`-general precisely so that `gLoop4`'s `Σ j < WF` and `gUnloop3`'s DOUBLE `Σ` can
-  spend them without re-derivation.
+  ★ THE FOUR STILL OPEN, IN DEPENDENCY ORDER: `gUnloop3`, `gOnePrime`, `gApproxModexp`,
+  `gidney2025`.  Each one's pre-flight verdict and its actual blocker is recorded at its own place;
+  none is blocked on a missing RULE.
+
+  ⚠⚠ **AND THE HANDOFF'S ORDERING OF THOSE FOUR WAS WRONG — MEASURED, NOT GUESSED.**  It said
+  `gApproxModexp` "needs no pins and is not started, take it FIRST".  It cannot be taken first:
+  `gApproxModexp` calls `gPrimes`, `gPrimes` loops over `gOnePrime`, and `gOnePrime` calls all six
+  of `gLoop1`/`gLoop2`/`gLoop3`/`gLoop4`/`gUnloop3`/`gUnloop2`.  Its pre-flight AGREES because its
+  SPEC and its CIRCUIT agree — which says nothing whatever about whether the pieces are PROVED.
+  It is second-to-LAST in dependency order.  `tailAfterPrimes` (§27) was the genuinely independent
+  one of that pair, and it is closed.  ★ A pre-flight verdict is about the ARTIFACT, never about
+  the proof state; reading it as a readiness signal is the mistake.
 
   ⚠⚠⚠ **§7's TABLE OF WHAT THE REST ARE BLOCKED ON IS STALE IN EVERY ROW AND HAS BEEN RETRACTED
   TWICE.**  Read §16's and §17's headers before believing any of it: its "blocker C" (a missing
@@ -99,7 +108,7 @@
   made the column TRUE and BLIND.  §26f exercises both on purpose, and the two deficits are
   DIFFERENT numbers (`−120` for `Tbar`, `−48` for `Tanf`).
 
-  ★ 18 welded columns that are true beat 25 that are asserted.
+  ★ 21 welded columns that are true beat 25 that are asserted.
 
   ## ⚠⚠ AND `specCostOK` CONSTRAINS FIVE KEYS OF THE NINE
 
