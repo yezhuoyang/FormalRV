@@ -9007,4 +9007,320 @@ theorem tailAfterPrimes_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
       smul_eq_mul, ht1, ht2, ht3, ht4]
     and_intros <;> first | omega | ring | trivial
 
+
+/-! ### §27c THE SPEC HALF — AND §21's THREE `L1` LEMMAS, RE-STATED AT AN ARBITRARY `Ctx`
+
+⚠⚠ **§21c's `toffL1_evalF` / `measL1_evalF` / `cliffL1_evalF` CANNOT BE SPENT HERE, AND THAT IS A
+REAL GAP AND NOT A COPY JOB.**  All three are stated at `gCtxL1 dim W1 w1 m D tOff tb` — a context
+PINNED to `gLoop1`'s own block, carrying ONE array channel and the variable `tOff`.
+`tailAfterPrimes` reaches them from INSIDE `cliffTail`'s callee context, which carries `Tbar` as
+well and binds `tOff` to `P·primeStride`; a `gCtxL1`-shaped lemma does not typecheck there.  The
+three below are the same arithmetic at an arbitrary `c` and arbitrary argument `SExpr`s, and
+nothing is lost: §21's own weld could equally have used them.
+
+★ THEY ALSO ANSWER IN CLOSED FORM WHERE §21's ANSWER IN A `Σ`.  `gLoop1`'s trip is constant in `j`
+on `toffoli` and `meas`, so those two lines ARE products — which is what `toffL1`/`measL1` are
+written as.  `clifford` genuinely varies (the `min` window and the `Tanf` cube both move with `j`),
+so it stays a `Σ`. -/
+
+theorem toffL1_app_value (F : Nat) (c : Ctx) (WE wE DE : SExpr) (W1v w1v Dv : Nat)
+    (hW : SExpr.evalF gDefs (F + 1) c WE = ((W1v : ℕ) : ℂ))
+    (hw : SExpr.evalF gDefs (F + 1) c wE = ((w1v : ℕ) : ℂ))
+    (hD : SExpr.evalF gDefs (F + 1) c DE = ((Dv : ℕ) : ℂ))
+    (hD1 : 1 ≤ Dv) :
+    SExpr.evalF gDefs (F + 2) c (SExpr.app "toffL1" [WE, wE, DE])
+      = ((W1v * (2 ^ w1v - w1v - 1 + Dv - 1) : ℕ) : ℂ) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := gToffL1_lookup
+  have hlk : w1v < 2 ^ w1v := pp_lt_two_pow w1v
+  rw [show F + 2 = (F + 1) + 1 from rfl,
+      evalF_app_any gDefs (F + 1) c "toffL1" "toffL1" [WE, wE, DE] d hfind, hparams, hbody]
+  set c1 : Ctx := { c with vars :=
+      (["WW", "wW", "DW"].zip ([WE, wE, DE].map
+        (fun a => SExpr.evalF gDefs (F + 1) c a))) ++ c.vars } with hc1
+  have hW1 : c1.lookupVar "WW" = ((W1v : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hW]
+  have hw1 : c1.lookupVar "wW" = ((w1v : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hw]
+  have hDD : c1.lookupVar "DW" = ((Dv : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hD]
+  exact evalF_mul_nat gDefs (F + 1) c1 _ _ W1v (2 ^ w1v - w1v - 1 + Dv - 1)
+    (by rw [evalF_var_any, hW1])
+    (evalF_sub_nat gDefs (F + 1) c1 _ _ (2 ^ w1v - w1v - 1 + Dv) 1 (by omega)
+      (evalF_add_nat gDefs (F + 1) c1 _ _ (2 ^ w1v - w1v - 1) Dv
+        (toffLk_app_value F c1 _ w1v (by rw [evalF_var_any, hw1]))
+        (by rw [evalF_var_any, hDD]))
+      (evalF_lit_any _ _ _ _))
+
+theorem measL1_app_value (F : Nat) (c : Ctx) (WE wE DE : SExpr) (W1v w1v Dv : Nat)
+    (hW : SExpr.evalF gDefs (F + 1) c WE = ((W1v : ℕ) : ℂ))
+    (hw : SExpr.evalF gDefs (F + 1) c wE = ((w1v : ℕ) : ℂ))
+    (hD : SExpr.evalF gDefs (F + 1) c DE = ((Dv : ℕ) : ℂ))
+    (hD1 : 1 ≤ Dv) :
+    SExpr.evalF gDefs (F + 2) c (SExpr.app "measL1" [WE, wE, DE])
+      = ((W1v * (2 ^ w1v - w1v - 1 + 2 * Dv - 1) : ℕ) : ℂ) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := gMeasL1_lookup
+  have hlk : w1v < 2 ^ w1v := pp_lt_two_pow w1v
+  rw [show F + 2 = (F + 1) + 1 from rfl,
+      evalF_app_any gDefs (F + 1) c "measL1" "measL1" [WE, wE, DE] d hfind, hparams, hbody]
+  set c1 : Ctx := { c with vars :=
+      (["WW", "wW", "DW"].zip ([WE, wE, DE].map
+        (fun a => SExpr.evalF gDefs (F + 1) c a))) ++ c.vars } with hc1
+  have hW1 : c1.lookupVar "WW" = ((W1v : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hW]
+  have hw1 : c1.lookupVar "wW" = ((w1v : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hw]
+  have hDD : c1.lookupVar "DW" = ((Dv : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hD]
+  exact evalF_mul_nat gDefs (F + 1) c1 _ _ W1v (2 ^ w1v - w1v - 1 + 2 * Dv - 1)
+    (by rw [evalF_var_any, hW1])
+    (evalF_sub_nat gDefs (F + 1) c1 _ _ (2 ^ w1v - w1v - 1 + 2 * Dv) 1 (by omega)
+      (evalF_add_nat gDefs (F + 1) c1 _ _ (2 ^ w1v - w1v - 1) (2 * Dv)
+        (toffLk_app_value F c1 _ w1v (by rw [evalF_var_any, hw1]))
+        (evalF_mul_nat gDefs (F + 1) c1 _ _ 2 Dv (evalF_lit_any _ _ _ _)
+          (by rw [evalF_var_any, hDD])))
+      (evalF_lit_any _ _ _ _))
+
+set_option maxHeartbeats 1000000 in
+/-- ★★★★ `cliffL1` at an arbitrary `Ctx`.  ⚠ `hm2` — `W1·w1 < m + w1`, the block's own `requires`
+    — is spent in exactly ONE place, `l1_trip_lt`, and it is what keeps the ℂ subtraction inside
+    the `min` non-negative on every LIVE trip.  Without it `min` reads two different numbers, ℂ
+    going negative where ℕ clamps to `0`. -/
+theorem cliffL1_app_value (F : Nat) (c : Ctx) (WE wE mE DE TE : SExpr)
+    (W1v w1v mv Dv tv : Nat) (tb : Nat → Nat)
+    (harr : ∀ j, c.lookupArr "Tanf" j = ((tb j : ℕ) : ℂ))
+    (hW : SExpr.evalF gDefs (F + 4) c WE = ((W1v : ℕ) : ℂ))
+    (hw : SExpr.evalF gDefs (F + 4) c wE = ((w1v : ℕ) : ℂ))
+    (hmE : SExpr.evalF gDefs (F + 4) c mE = ((mv : ℕ) : ℂ))
+    (hD : SExpr.evalF gDefs (F + 4) c DE = ((Dv : ℕ) : ℂ))
+    (hT : SExpr.evalF gDefs (F + 4) c TE = ((tv : ℕ) : ℂ))
+    (hD2 : 2 ≤ Dv) (hm2 : W1v * w1v < mv + w1v) :
+    SExpr.evalF gDefs (F + 5) c (SExpr.app "cliffL1" [WE, wE, mE, DE, TE])
+      = ((∑ j ∈ Finset.range W1v, (l1Trip w1v mv Dv tv tb j).cliff : ℕ) : ℂ) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := gCliffL1_lookup
+  set c1 : Ctx := calleeCtx gDefs (F + 4) c d [WE, wE, mE, DE, TE] with hc1
+  have hW1 : c1.lookupVar "WW" = ((W1v : ℕ) : ℂ) := by
+    rw [hc1]; simp [calleeCtx, hparams, Ctx.lookupVar, hW]
+  have hw1 : c1.lookupVar "wW" = ((w1v : ℕ) : ℂ) := by
+    rw [hc1]; simp [calleeCtx, hparams, Ctx.lookupVar, hw]
+  have hmv : c1.lookupVar "mW" = ((mv : ℕ) : ℂ) := by
+    rw [hc1]; simp [calleeCtx, hparams, Ctx.lookupVar, hmE]
+  have hDv : c1.lookupVar "DW" = ((Dv : ℕ) : ℂ) := by
+    rw [hc1]; simp [calleeCtx, hparams, Ctx.lookupVar, hD]
+  have htv : c1.lookupVar "tOff" = ((tv : ℕ) : ℂ) := by
+    rw [hc1]; simp [calleeCtx, hparams, Ctx.lookupVar, hT]
+  have harr1 : ∀ j, c1.lookupArr "Tanf" j = ((tb j : ℕ) : ℂ) := by
+    rw [hc1]; exact harr
+  refine Eq.trans (evalF_app_sum_nat gDefs (F + 4) c "cliffL1" "cliffL1" _ d "j" _ _
+    W1v (fun j => (l1Trip w1v mv Dv tv tb j).cliff) hfind hbody ?_ ?_) rfl
+  · rw [← hc1, evalF_var_any, hW1]
+    exact toN_of_natCast _
+  · intro i hi
+    have hlt : i * w1v ≤ mv := l1_trip_lt W1v w1v mv i hm2 hi
+    have hc2eq : (calleeCtx gDefs (F + 4) c d [WE, wE, mE, DE, TE]).withVar "j" ((i : ℕ) : ℂ)
+        = c1.withVar "j" ((i : ℕ) : ℂ) := by rw [hc1]
+    rw [hc2eq]
+    have hw2 : (c1.withVar "j" ((i : ℕ) : ℂ)).lookupVar "wW" = ((w1v : ℕ) : ℂ) := by
+      rw [Ctx.withVar]; rw [← hw1]; simp [Ctx.lookupVar]
+    have hm2' : (c1.withVar "j" ((i : ℕ) : ℂ)).lookupVar "mW" = ((mv : ℕ) : ℂ) := by
+      rw [Ctx.withVar]; rw [← hmv]; simp [Ctx.lookupVar]
+    have hD2' : (c1.withVar "j" ((i : ℕ) : ℂ)).lookupVar "DW" = ((Dv : ℕ) : ℂ) := by
+      rw [Ctx.withVar]; rw [← hDv]; simp [Ctx.lookupVar]
+    have ht2 : (c1.withVar "j" ((i : ℕ) : ℂ)).lookupVar "tOff" = ((tv : ℕ) : ℂ) := by
+      rw [Ctx.withVar]; rw [← htv]; simp [Ctx.lookupVar]
+    have hj2 : (c1.withVar "j" ((i : ℕ) : ℂ)).lookupVar "j" = ((i : ℕ) : ℂ) := by
+      simp [Ctx.withVar, Ctx.lookupVar]
+    have harr2 : ∀ j, (c1.withVar "j" ((i : ℕ) : ℂ)).lookupArr "Tanf" j = ((tb j : ℕ) : ℂ) :=
+      fun j => harr1 j
+    rw [evalF_add_nat gDefs (F + 4) (c1.withVar "j" ((i : ℕ) : ℂ)) _ _
+        (2 * min w1v (mv - i * w1v) + (lookupPPCost w1v Dv (tv + i * 2 ^ w1v) tb).cliff
+          + (14 * Dv - 15)) (2 * Dv)
+        (evalF_add_nat gDefs (F + 4) _ _ _
+          (2 * min w1v (mv - i * w1v) + (lookupPPCost w1v Dv (tv + i * 2 ^ w1v) tb).cliff)
+          (14 * Dv - 15)
+          (evalF_add_nat gDefs (F + 4) _ _ _ (2 * min w1v (mv - i * w1v))
+            ((lookupPPCost w1v Dv (tv + i * 2 ^ w1v) tb).cliff)
+            (evalF_mul_nat gDefs (F + 4) _ _ _ 2 (min w1v (mv - i * w1v))
+              (evalF_lit_any _ _ _ _)
+              (evalF_min_nat gDefs (F + 4) _ _ _ w1v (mv - i * w1v)
+                (by rw [evalF_var_any, hw2])
+                (evalF_sub_nat gDefs (F + 4) _ _ _ mv (i * w1v) hlt
+                  (by rw [evalF_var_any, hm2'])
+                  (evalF_mul_nat gDefs (F + 4) _ _ _ i w1v (by rw [evalF_var_any, hj2])
+                    (by rw [evalF_var_any, hw2])))))
+            (cliffLk_app_value F _ _ _ _ w1v Dv (tv + i * 2 ^ w1v) tb harr2
+              (by rw [evalF_var_any, hw2]) (by rw [evalF_var_any, hD2'])
+              (evalF_add_nat gDefs (F + 3) _ _ _ tv (i * 2 ^ w1v) (by rw [evalF_var_any, ht2])
+                (evalF_mul_nat gDefs (F + 3) _ _ _ i (2 ^ w1v) (by rw [evalF_var_any, hj2])
+                  (evalF_pow_nat gDefs (F + 3) _ _ _ 2 w1v (evalF_lit_any _ _ _ _)
+                    (by rw [evalF_var_any, hw2]))))))
+          (cliffAdd_app_value (F + 3) _ _ Dv (by rw [evalF_var_any, hD2']) (by omega)))
+        (evalF_mul_nat gDefs (F + 4) _ _ _ 2 Dv (evalF_lit_any _ _ _ _)
+          (by rw [evalF_var_any, hD2']))]
+    congr 1
+
+/-! ### §27d THE THREE `Tail` LINES — the `define`s, off the parse -/
+
+theorem gToffTail_lookup :
+    ∃ d : Defn, gDefs.find? (fun p => p.1 == "toffTail") = some ("toffTail", d)
+      ∧ d.params = ["tOff"]
+      ∧ d.body = SExpr.add
+          (SExpr.app "toffL1" [.var "W1", .var "w1", .var "D"])
+          (SExpr.mul (.var "W1") (SExpr.app "toffVent" [.var "w1"])) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+theorem gMeasTail_lookup :
+    ∃ d : Defn, gDefs.find? (fun p => p.1 == "measTail") = some ("measTail", d)
+      ∧ d.params = ["tOff"]
+      ∧ d.body = SExpr.add
+          (SExpr.add (SExpr.app "measL1" [.var "W1", .var "w1", .var "D"]) (.var "D"))
+          (SExpr.mul (.var "W1") (SExpr.app "toffVent" [.var "w1"])) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+theorem gCliffTail_lookup :
+    ∃ d : Defn, gDefs.find? (fun p => p.1 == "cliffTail") = some ("cliffTail", d)
+      ∧ d.params = ["tOff"]
+      ∧ d.body = SExpr.add
+          (SExpr.add
+            (SExpr.app "cliffL1" [.var "W1", .var "w1", .var "m", .var "D", .var "tOff"])
+            (.var "D"))
+          (SExpr.sum "j" (.var "W1")
+            (SExpr.add (SExpr.mul (.lit 2) (.var "w1"))
+              (SExpr.app "cliffVent"
+                [.var "w1", .var "D",
+                 SExpr.mul (SExpr.mul (.var "j") (SExpr.pow (.lit 2) (.var "w1")))
+                   (.lit 4096)]))) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+/-- ⚠ `toffTail`'s ARGUMENT IS DEAD AND ITS FREE NAMES ARE NOT.  `toffTail(tOff)` never mentions
+    `tOff`; `W1`, `w1` and `D` come off the surrounding `Ctx`.  So the hypotheses are on `c`'s own
+    `lookupVar`, and `tE` is universally quantified — the lemma holds at ANY argument, which is the
+    honest statement of "this line does not depend on the prime offset". -/
+theorem toffTail_app_value (F : Nat) (c : Ctx) (tE : SExpr) (W1v w1v Dv : Nat)
+    (hW : c.lookupVar "W1" = ((W1v : ℕ) : ℂ))
+    (hw : c.lookupVar "w1" = ((w1v : ℕ) : ℂ))
+    (hD : c.lookupVar "D" = ((Dv : ℕ) : ℂ))
+    (hD1 : 1 ≤ Dv) :
+    SExpr.evalF gDefs (F + 4) c (SExpr.app "toffTail" [tE])
+      = ((tailToffN W1v w1v Dv : ℕ) : ℂ) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := gToffTail_lookup
+  rw [show F + 4 = (F + 3) + 1 from rfl,
+      evalF_app_any gDefs (F + 3) c "toffTail" "toffTail" [tE] d hfind, hparams, hbody]
+  set c1 : Ctx := { c with vars :=
+      (["tOff"].zip ([tE].map (fun a => SExpr.evalF gDefs (F + 3) c a))) ++ c.vars } with hc1
+  have hW1 : c1.lookupVar "W1" = ((W1v : ℕ) : ℂ) := by
+    rw [hc1]; simpa [Ctx.lookupVar] using hW
+  have hw1 : c1.lookupVar "w1" = ((w1v : ℕ) : ℂ) := by
+    rw [hc1]; simpa [Ctx.lookupVar] using hw
+  have hDD : c1.lookupVar "D" = ((Dv : ℕ) : ℂ) := by
+    rw [hc1]; simpa [Ctx.lookupVar] using hD
+  exact evalF_add_nat gDefs (F + 3) c1 _ _
+    (W1v * (2 ^ w1v - w1v - 1 + Dv - 1)) (W1v * toffVentN w1v)
+    (toffL1_app_value (F + 1) c1 _ _ _ W1v w1v Dv
+      (by rw [evalF_var_any, hW1]) (by rw [evalF_var_any, hw1]) (by rw [evalF_var_any, hDD]) hD1)
+    (evalF_mul_nat gDefs (F + 3) c1 _ _ W1v (toffVentN w1v) (by rw [evalF_var_any, hW1])
+      (toffVent_app_value (F + 1) c1 _ w1v (by rw [evalF_var_any, hw1])))
+
+theorem measTail_app_value (F : Nat) (c : Ctx) (tE : SExpr) (W1v w1v Dv : Nat)
+    (hW : c.lookupVar "W1" = ((W1v : ℕ) : ℂ))
+    (hw : c.lookupVar "w1" = ((w1v : ℕ) : ℂ))
+    (hD : c.lookupVar "D" = ((Dv : ℕ) : ℂ))
+    (hD1 : 1 ≤ Dv) :
+    SExpr.evalF gDefs (F + 4) c (SExpr.app "measTail" [tE])
+      = ((tailMeasN W1v w1v Dv : ℕ) : ℂ) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := gMeasTail_lookup
+  rw [show F + 4 = (F + 3) + 1 from rfl,
+      evalF_app_any gDefs (F + 3) c "measTail" "measTail" [tE] d hfind, hparams, hbody]
+  set c1 : Ctx := { c with vars :=
+      (["tOff"].zip ([tE].map (fun a => SExpr.evalF gDefs (F + 3) c a))) ++ c.vars } with hc1
+  have hW1 : c1.lookupVar "W1" = ((W1v : ℕ) : ℂ) := by
+    rw [hc1]; simpa [Ctx.lookupVar] using hW
+  have hw1 : c1.lookupVar "w1" = ((w1v : ℕ) : ℂ) := by
+    rw [hc1]; simpa [Ctx.lookupVar] using hw
+  have hDD : c1.lookupVar "D" = ((Dv : ℕ) : ℂ) := by
+    rw [hc1]; simpa [Ctx.lookupVar] using hD
+  exact evalF_add_nat gDefs (F + 3) c1 _ _
+    (W1v * (2 ^ w1v - w1v - 1 + 2 * Dv - 1) + Dv) (W1v * toffVentN w1v)
+    (evalF_add_nat gDefs (F + 3) c1 _ _ (W1v * (2 ^ w1v - w1v - 1 + 2 * Dv - 1)) Dv
+      (measL1_app_value (F + 1) c1 _ _ _ W1v w1v Dv
+        (by rw [evalF_var_any, hW1]) (by rw [evalF_var_any, hw1]) (by rw [evalF_var_any, hDD])
+        hD1)
+      (by rw [evalF_var_any, hDD]))
+    (evalF_mul_nat gDefs (F + 3) c1 _ _ W1v (toffVentN w1v) (by rw [evalF_var_any, hW1])
+      (toffVent_app_value (F + 1) c1 _ w1v (by rw [evalF_var_any, hw1])))
+
+set_option maxHeartbeats 1000000 in
+/-- ★★★★★★ **`cliffTail(tOff)` — THE ONLY LINE OF THIS COLUMN THAT READS EITHER TABLE, AND IT
+    READS BOTH.**  `cliffL1 → cliffLk → cxTable → Tanf[·]`; the `Σ j < W1` → `cliffVent → czVent →
+    Tbar[·]`.  ⚠ THE `Σ`'s CELL IS NOT CONSTANT IN `j` — the cube offset is `j·2^w1·4096` — so this
+    is the one key that cannot collapse to a product, on either side.
+
+⚠ `tOff` IS LIVE HERE, unlike in `toffTail`/`measTail`: `cliffL1`'s fifth argument IS `tOff`, so
+the `Tanf` cube the loop reads moves with the prime offset.  The hypothesis is therefore on `tE`
+and not merely on `c`. -/
+theorem cliffTail_app_value (F : Nat) (c : Ctx) (tE : SExpr) (W1v w1v mv Dv tv : Nat)
+    (tanf tbar : Nat → Nat)
+    (hanf : ∀ j, c.lookupArr "Tanf" j = ((tanf j : ℕ) : ℂ))
+    (hbar : ∀ j, c.lookupArr "Tbar" j = ((tbar j : ℕ) : ℂ))
+    (hW : c.lookupVar "W1" = ((W1v : ℕ) : ℂ))
+    (hw : c.lookupVar "w1" = ((w1v : ℕ) : ℂ))
+    (hm : c.lookupVar "m" = ((mv : ℕ) : ℂ))
+    (hD : c.lookupVar "D" = ((Dv : ℕ) : ℂ))
+    (hT : SExpr.evalF gDefs (F + 5) c tE = ((tv : ℕ) : ℂ))
+    (hD2 : 2 ≤ Dv) (hm2 : W1v * w1v < mv + w1v) :
+    SExpr.evalF gDefs (F + 6) c (SExpr.app "cliffTail" [tE])
+      = ((tailCliffN W1v w1v mv Dv tv tanf tbar : ℕ) : ℂ) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := gCliffTail_lookup
+  rw [show F + 6 = (F + 5) + 1 from rfl,
+      evalF_app_any gDefs (F + 5) c "cliffTail" "cliffTail" [tE] d hfind, hparams, hbody]
+  set c1 : Ctx := { c with vars :=
+      (["tOff"].zip ([tE].map (fun a => SExpr.evalF gDefs (F + 5) c a))) ++ c.vars } with hc1
+  have hW1 : c1.lookupVar "W1" = ((W1v : ℕ) : ℂ) := by
+    rw [hc1]; simpa [Ctx.lookupVar] using hW
+  have hw1 : c1.lookupVar "w1" = ((w1v : ℕ) : ℂ) := by
+    rw [hc1]; simpa [Ctx.lookupVar] using hw
+  have hmm : c1.lookupVar "m" = ((mv : ℕ) : ℂ) := by
+    rw [hc1]; simpa [Ctx.lookupVar] using hm
+  have hDD : c1.lookupVar "D" = ((Dv : ℕ) : ℂ) := by
+    rw [hc1]; simpa [Ctx.lookupVar] using hD
+  have hTT : c1.lookupVar "tOff" = ((tv : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hT]
+  have hanf1 : ∀ j, c1.lookupArr "Tanf" j = ((tanf j : ℕ) : ℂ) := by rw [hc1]; exact hanf
+  have hbar1 : ∀ j, c1.lookupArr "Tbar" j = ((tbar j : ℕ) : ℂ) := by rw [hc1]; exact hbar
+  -- the `Σ j < W1` half
+  have hsum : SExpr.evalF gDefs (F + 5) c1
+      (SExpr.sum "j" (.var "W1")
+        (SExpr.add (SExpr.mul (.lit 2) (.var "w1"))
+          (SExpr.app "cliffVent"
+            [.var "w1", .var "D",
+             SExpr.mul (SExpr.mul (.var "j") (SExpr.pow (.lit 2) (.var "w1"))) (.lit 4096)])))
+      = ((∑ j ∈ Finset.range W1v, (tailTrip w1v Dv tbar j).cliff : ℕ) : ℂ) := by
+    rw [evalF_sum_nat gDefs (F + 5) c1 "j" _ _ W1v
+        (fun j => (tailTrip w1v Dv tbar j).cliff) ?hbd ?hbo, sum_map_range_eq_finset_sum]
+    case hbd => rw [evalF_var_any, hW1]; exact toN_of_natCast _
+    case hbo =>
+      intro i _
+      have hw2 : (c1.withVar "j" ((i : ℕ) : ℂ)).lookupVar "w1" = ((w1v : ℕ) : ℂ) := by
+        rw [Ctx.withVar]; rw [← hw1]; simp [Ctx.lookupVar]
+      have hD2' : (c1.withVar "j" ((i : ℕ) : ℂ)).lookupVar "D" = ((Dv : ℕ) : ℂ) := by
+        rw [Ctx.withVar]; rw [← hDD]; simp [Ctx.lookupVar]
+      have hj2 : (c1.withVar "j" ((i : ℕ) : ℂ)).lookupVar "j" = ((i : ℕ) : ℂ) := by
+        simp [Ctx.withVar, Ctx.lookupVar]
+      have hbar2 : ∀ j, (c1.withVar "j" ((i : ℕ) : ℂ)).lookupArr "Tbar" j
+          = ((tbar j : ℕ) : ℂ) := fun j => hbar1 j
+      exact evalF_add_nat gDefs (F + 5) _ _ _ (2 * w1v)
+        (cliffPPTotalN (w1v / 2) + cliffPPTotalN (w1v - w1v / 2)
+          + 3 * czVentN (w1v / 2) (w1v - w1v / 2) Dv (i * 2 ^ w1v * 4096) tbar)
+        (evalF_mul_nat gDefs (F + 5) _ _ _ 2 w1v (evalF_lit_any _ _ _ _)
+          (by rw [evalF_var_any, hw2]))
+        (cliffVent_app_value (F + 1) _ _ _ _ w1v Dv (i * 2 ^ w1v * 4096) tbar hbar2
+          (by rw [evalF_var_any, hw2]) (by rw [evalF_var_any, hD2'])
+          (evalF_mul_nat gDefs (F + 4) _ _ _ (i * 2 ^ w1v) 4096
+            (evalF_mul_nat gDefs (F + 4) _ _ _ i (2 ^ w1v) (by rw [evalF_var_any, hj2])
+              (evalF_pow_nat gDefs (F + 4) _ _ _ 2 w1v (evalF_lit_any _ _ _ _)
+                (by rw [evalF_var_any, hw2])))
+            (evalF_lit_any _ _ _ _)))
+  exact evalF_add_nat gDefs (F + 5) c1 _ _
+    ((∑ j ∈ Finset.range W1v, (l1Trip w1v mv Dv tv tanf j).cliff) + Dv)
+    (∑ j ∈ Finset.range W1v, (tailTrip w1v Dv tbar j).cliff)
+    (evalF_add_nat gDefs (F + 5) c1 _ _
+      (∑ j ∈ Finset.range W1v, (l1Trip w1v mv Dv tv tanf j).cliff) Dv
+      (cliffL1_app_value F c1 _ _ _ _ _ W1v w1v mv Dv tv tanf hanf1
+        (by rw [evalF_var_any, hW1]) (by rw [evalF_var_any, hw1]) (by rw [evalF_var_any, hmm])
+        (by rw [evalF_var_any, hDD]) (by rw [evalF_var_any, hTT]) hD2 hm2)
+      (by rw [evalF_var_any, hDD]))
+    hsum
+
 end FormalRV.Audit.Gidney2025.ResourceProof
