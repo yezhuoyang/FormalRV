@@ -435,4 +435,56 @@ theorem prep_gates_are_prepY (dim A : Nat) :
 #print axioms rot_sdgGate
 #print axioms prep_gates_are_prepY
 
+
+/-! ## §9 ★★★★★★ **THE BRANCH COLLAPSE — the gadget's action ON A STATE, not on projectors**
+
+§5 is an identity between OPERATORS, with `Π^{Y_A}₊` written out on both sides.  A channel applies
+those operators to a STATE, and the state carries the `Y`-invariant instead (§7: the preparation
+puts it there).  §9 is the bridge: on a `Y`-invariant state the whole corrected branch is `S_Q`
+times a scalar, with the ancilla projector left over as the only residue.
+
+★ THE `Y`-PROJECTOR IS SPENT TWICE AND THAT IS THE WHOLE TRICK — inserted on the left to reach §5's
+shape, then absorbed again on the right.  Neither step is available without the preparation
+theorem, which is why §7 had to come first. -/
+
+theorem quarterRot_branch_kraus (dim Q A : Nat) (hQ : Q < dim) (hA : A < dim) (hQA : Q ≠ A)
+    (b0 b1 : Bool) (σ : DensityMat dim)
+    (hY : (padY dim A hA).proj false * σ = σ) :
+    corrZ dim Q b0 b1
+        * ((padX dim A hA).proj b1 * (padZZ dim Q A hQ hA hQA).proj b0 * σ)
+      = branchScalar b0 b1 • (pad_u dim Q sMatrix2 * ((padX dim A hA).proj b1 * σ)) := by
+  calc corrZ dim Q b0 b1
+          * ((padX dim A hA).proj b1 * (padZZ dim Q A hQ hA hQA).proj b0 * σ)
+      = corrZ dim Q b0 b1
+          * ((padX dim A hA).proj b1 * (padZZ dim Q A hQ hA hQA).proj b0
+              * ((padY dim A hA).proj false * σ)) := by
+        conv_lhs => rw [← hY]
+    _ = (corrZ dim Q b0 b1
+          * ((padX dim A hA).proj b1 * (padZZ dim Q A hQ hA hQA).proj b0
+              * (padY dim A hA).proj false)) * σ := by
+        simp only [Matrix.mul_assoc]
+    _ = (branchScalar b0 b1 • (pad_u dim Q sMatrix2
+          * ((padX dim A hA).proj b1 * (padY dim A hA).proj false))) * σ := by
+        rw [quarterRot_branch_op dim Q A hQ hA hQA b0 b1]
+    _ = branchScalar b0 b1 • (pad_u dim Q sMatrix2
+          * ((padX dim A hA).proj b1 * ((padY dim A hA).proj false * σ))) := by
+        simp only [Matrix.smul_mul, Matrix.mul_assoc]
+    _ = branchScalar b0 b1 • (pad_u dim Q sMatrix2 * ((padX dim A hA).proj b1 * σ)) := by
+        rw [hY]
+
+/-- ★★★ **AND THE PREPARATION SUPPLIES THE HYPOTHESIS** — so a caller of §9 needs only that the
+resource ancilla started clean, which the emitted RESET guarantees
+(`MeasPChannel.reset_gives_cleanAt`). -/
+theorem quarterRot_branch_kraus_of_clean (dim Q A : Nat) (hQ : Q < dim) (hA : A < dim)
+    (hQA : Q ≠ A) (b0 b1 : Bool) (ρ : DensityMat dim) (hρ : CleanAt dim A ρ) :
+    corrZ dim Q b0 b1
+        * ((padX dim A hA).proj b1 * (padZZ dim Q A hQ hA hQA).proj b0
+            * (pad_u dim A prepY * ρ * (pad_u dim A prepY)ᴴ))
+      = branchScalar b0 b1 • (pad_u dim Q sMatrix2
+          * ((padX dim A hA).proj b1 * (pad_u dim A prepY * ρ * (pad_u dim A prepY)ᴴ))) :=
+  quarterRot_branch_kraus dim Q A hQ hA hQA b0 b1 _ (prep_gives_Yproj dim A hA ρ hρ)
+
+#print axioms quarterRot_branch_kraus
+#print axioms quarterRot_branch_kraus_of_clean
+
 end FormalRV.PPM.Proofs.QuarterRotGadget
