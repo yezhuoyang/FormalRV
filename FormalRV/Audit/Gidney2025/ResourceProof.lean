@@ -59,10 +59,24 @@
 
   ## ⚠⚠ WHAT IS **NOT** HERE — said before anything else, because the number matters
 
-  `70_Gidney2025.prog` carries **25** `resource` blocks.  **13 are welded as of 2026-08-25**:
+  `70_Gidney2025.prog` carries **25** `resource` blocks.  **18 are welded as of 2026-08-25**:
   `cxCascade`, `scatterBand`, `mxDescending`, `mzDescending`, `ventCorrectAt` (§6), `gGradientPrep`
   (§8), `gidneyCompare` (§10), `gidneyModAddBack` (§12), `gLoop2Step`, `gUnloop2Step` (§14),
-  `gLoop2`, `gUnloop2` (§16) and `gQftMeasure` (§17).
+  `gLoop2`, `gUnloop2` (§16), `gQftMeasure` (§17), `lookupPP` (§20), `gLoop1` (§21), `gLoop3Step`
+  (§22), `gLoop3` (§23) and `gLoop4Step` (§25 circuit half + §26 spec half).
+
+  ⚠ **THIS COUNT WAS STALE AT 13 UNTIL 2026-08-25 AND FIVE COLUMNS WERE ALREADY CLOSED.**  It is
+  now COUNTED, not remembered: it is the number of `*_R_count_parsed_holds` theorems in this file,
+  and `grep -c '^theorem .*_R_count_parsed_holds'` is how to re-check it.  A header that has to be
+  remembered drifts; one that names its own query does not.  ⚠ THE ANCHOR `^theorem ` IS PART OF
+  THE QUERY, not decoration: without it the pattern also matches this very sentence and every
+  `#print axioms` line, and reports **19**.  A count query that counts its own prose is the same
+  class of defect as the stale number it replaces — it was measured, not assumed.
+
+  ★ THE SEVEN STILL OPEN: `gUnloop3Step`, `gLoop4`, `gUnloop3`, `gApproxModexp`, `tailAfterPrimes`,
+  `gOnePrime`, `gidney2025`.  ⚠ Their blockers are NOT §7's — see the note below.  §26's value
+  lemmas are `Ctx`-general precisely so that `gLoop4`'s `Σ j < WF` and `gUnloop3`'s DOUBLE `Σ` can
+  spend them without re-derivation.
 
   ⚠⚠⚠ **§7's TABLE OF WHAT THE REST ARE BLOCKED ON IS STALE IN EVERY ROW AND HAS BEEN RETRACTED
   TWICE.**  Read §16's and §17's headers before believing any of it: its "blocker C" (a missing
@@ -75,10 +89,17 @@
   ★ THE ONE LIVE, MEASURED BLOCKER IS §19's, and it is not a missing rule either: `ctxOf` has no
   ARRAY channel, so `cxTable`'s `Tanf[·]` reads `0` on the spec side exactly as `aenv = []` makes
   it read `0` on the circuit side — a `lookupPP` column proved at a `ctxOf` context would be TRUE
-  and would test NOTHING.  §19 measures the 12 Cliffords that agreement hides.  That gates seven
-  of the twelve columns still open.
+  and would test NOTHING.  §19 measures the 12 Cliffords that agreement hides.
 
-  ★ 13 welded columns that are true beat 25 that are asserted.
+  ✅ **AND THAT BLOCKER IS NOW SHUT, BY CARRYING THE TABLE ON `Ctx.arrs` INSTEAD OF FIXING `ctxOf`**
+  — `gCtxPP` (§20h), `gCtxL3S` (§22d) and `gCtxL4S` (§26e) each override `arrs`, and the five
+  columns it gated (`lookupPP`, `gLoop1`, `gLoop3Step`, `gLoop3`, `gLoop4Step`) are welded above.
+  ⚠⚠ `gCtxL4S` is the first with **TWO** channels: `cliffLk` reads `Tanf`, `czVent` reads `Tbar`,
+  and `Ctx.lookupArr` returns `fun _ => 0` for a missing one — so a one-table context would have
+  made the column TRUE and BLIND.  §26f exercises both on purpose, and the two deficits are
+  DIFFERENT numbers (`−120` for `Tbar`, `−48` for `Tanf`).
+
+  ★ 18 welded columns that are true beat 25 that are asserted.
 
   ## ⚠⚠ AND `specCostOK` CONSTRAINS FIVE KEYS OF THE NINE
 
