@@ -184,4 +184,59 @@ theorem forgetAgree_at_nil_is_equality (de : DefEnv) (F : Nat) (dim : Nat) (c' :
 #print axioms forgetAgree_of_cEq
 #print axioms forgetAgree_at_nil_is_equality
 
+
+/-! ## §5 ★★★★★ **THE FORGOTTEN SET DEPENDS ONLY ON MEMBERSHIP — which is what makes a Σ-ket usable**
+
+⚠⚠ **MEASURED: `Ket.wires` OF A Σ-KET REPEATS ITS BAND ONCE PER SUMMAND.**  The `.sum` arm is
+
+    (List.range (toN (evalF bd))).flatMap (fun j => Ket.wires (c.withVar v j) k)
+
+and for a ket like `nparH`'s `Σ x < 2^n . (1/√2^n)·|x⟩_q[base,base+n)` the BAND does not depend on
+the binder — only the VALUE does.  So the result is the `n`-wire band concatenated **`2^n` times**.
+
+★ THAT IS NOT WRONG, AND IT IS NOT HARMLESS EITHER.  `restWires` filters by MEMBERSHIP, so the
+duplicates cannot change which wires are forgotten — but the list itself is exponential in `n`, so
+nothing about it can be computed, and any proof that touches it must go through membership rather
+than through the list.  ⚠ `Ket.wires` is `noncomputable` besides (it evaluates through ℂ-valued
+`SExpr.evalF`), so this cannot be discharged by evaluation even at a concrete point.
+
+⇒ §5 is the pair of facts that make the exponential form irrelevant: the forgotten set depends only
+on the membership predicate, and a binder-independent body contributes exactly one copy. -/
+
+/-- ★★★★ **`restWires` SEES ONLY THE SET.**  Duplicates, order and repetition cannot move it. -/
+theorem restWires_congr (dim : Nat) (ws vs : List Nat) (h : ∀ w, w ∈ ws ↔ w ∈ vs) :
+    restWires dim ws = restWires dim vs := by
+  unfold restWires
+  refine List.filter_congr ?_
+  intro w _
+  simp only [decide_eq_decide]
+  exact not_congr (h w)
+
+/-- ★★★ **A BINDER-INDEPENDENT BODY CONTRIBUTES ONE COPY.**  ⚠ `0 < n` is load-bearing: over an
+EMPTY range the flatMap is `[]` and the ket names NO wires, so `restWires` would forget everything —
+including the data band the claim is about.  A `Σ x < 2^n` always has `2^n > 0`, but a `Σ x < m` with
+`m` a parameter does not, and that is a real vacuity risk on this rail. -/
+theorem mem_flatMap_const (n : Nat) (B : List Nat) (w : Nat) (hn : 0 < n) :
+    w ∈ (List.range n).flatMap (fun _ => B) ↔ w ∈ B := by
+  simp only [List.mem_flatMap, List.mem_range]
+  exact ⟨fun ⟨_, _, hw⟩ => hw, fun hw => ⟨0, hn, hw⟩⟩
+
+/-- ★★★★★ **THE TWO COMBINED** — the exponential repetition a Σ-ket produces forgets exactly the
+same wires as one copy of the band. -/
+theorem restWires_flatMap_const (dim n : Nat) (B : List Nat) (hn : 0 < n) :
+    restWires dim ((List.range n).flatMap (fun _ => B)) = restWires dim B :=
+  restWires_congr dim _ _ (fun w => mem_flatMap_const n B w hn)
+
+/-- ⚠⚠ **THE VACUITY CONTROL FOR THE `0 < n` HYPOTHESIS.**  At an EMPTY range the ket names nothing
+and `restWires` is the whole register — so the obligation would reset the answer it is checking.
+Without this, `restWires_flatMap_const` could be read as "the bound never matters". -/
+theorem restWires_flatMap_empty (dim : Nat) (B : List Nat) :
+    restWires dim ((List.range 0).flatMap (fun _ => B)) = List.range dim := by
+  unfold restWires
+  simp
+
+#print axioms restWires_congr
+#print axioms restWires_flatMap_const
+#print axioms restWires_flatMap_empty
+
 end FormalRV.PPM.Proofs.KetArmTransport
