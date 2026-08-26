@@ -324,18 +324,25 @@ partial def spropVars : SProp' → List String
   | .allLt v bd bo | .exLt v bd bo => sexprVars bd ++ (spropVars bo).filter (· != v)
   | .allAmp _ bo => spropVars bo
 
-/-- ★ Verdict of the whole `requires` at a point, plus the INDEX of the first conjunct that
-    refused (for the diagnostic histogram) — or `none` for "undecidable here". -/
+/-- ★ Verdict of the whole `requires` at a point, the INDEX of the first conjunct that REFUSED, and
+    the INDICES OF EVERY CONJUNCT THAT COULD NOT BE DECIDED.
+
+    ⚠⚠ **THE UNDECIDED INDICES ARE THE WHOLE POINT OF THE `UNPRICEABLE` TAXONOMY.**  "no admissible
+    point" conflates three states that need three different responses: the grid missed a reachable
+    point (more trials / a pin), the harness cannot represent one (a code change — LIMIT 1 was
+    exactly this), or the `requires` is not EVALUABLE here at all (an analytic leaf, `∀α`, a band
+    read, or a quantifier bound past `quantCap`).  Only the first is fixed by trying harder, and a
+    harness that says `UNPRICEABLE` without saying which sends the reader to try the wrong one. -/
 def requiresVerdict (de : DefEnv) (fuel : Nat) (c : QCtx) (cs : List SProp') :
-    Option Bool × Option Nat :=
-  let rec go (i : Nat) (undecided : Bool) : List SProp' → Option Bool × Option Nat
-    | [] => (if undecided then none else some true, none)
+    Option Bool × Option Nat × List Nat :=
+  let rec go (i : Nat) (und : List Nat) : List SProp' → Option Bool × Option Nat × List Nat
+    | [] => (if und.isEmpty then some true else none, none, und)
     | p :: rest =>
         match holdsQ de fuel c p with
-        | some false => (some false, some i)
-        | some true  => go (i + 1) undecided rest
-        | none       => go (i + 1) true rest
-  go 0 false cs
+        | some false => (some false, some i, und)
+        | some true  => go (i + 1) und rest
+        | none       => go (i + 1) (und ++ [i]) rest
+  go 0 [] cs
 
 /-! ## §3 THE GRID — a NAME-PRIOR, and then a search that the `requires` arbitrates
 
@@ -472,6 +479,11 @@ structure Point where
   binders : List (String × Nat)
   /-- was this found by the prior-ordered search, or only by the role-flip fallback? -/
   wide    : Bool
+  /-- ⚠ CONJUNCT INDICES THAT WERE **NOT ENFORCED** at this point because they are undecidable in
+      ℚ.  Empty unless `--relax-undecidable` was passed.  Never empty and silent: every consumer
+      of a `Point` prints these, because a verdict at a point whose `requires` was only partly
+      checked is a WEAKER statement and must not read like the strict one. -/
+  skipped : List Nat := []
   deriving Inhabited
 
 /-- per-key outcome at one point: `none` = the spec side could not be evaluated in ℚ. -/
@@ -491,21 +503,167 @@ def showPoint (p : Point) : String :=
   String.intercalate " " ((p.vals.map (fun q => s!"{q.1}={q.2}"))
     ++ (p.binders.map (fun q => s!"∀{q.1}={q.2}")))
 
-/-- The array witnesses.  ⚠ DELIBERATELY NOT EQUAL to each other: two tables that agree cannot
-    reveal a `resource` line that reads the wrong one.
+/-! ### ★★★★ THE ARRAY WITNESSES — AND THE TWO WAYS A TABLE LIES
 
-    ★ `--zerotables` is a CONTROL, not a default.  Several columns are welded against `fun _ => 0`,
-    and a `resource` line can be right at the all-zero table and wrong at a real one — so when a
-    gap appears, re-running with `--zerotables` says whether the gap is about the TABLE or about
-    the CIRCUIT. -/
-def arrFn (zero : Bool) (k : Nat) : Nat → Nat :=
-  if zero then (fun _ => 0) else (fun j => (7 * j + 3 + 5 * k) % 8)
+The array witnesses are DELIBERATELY NOT EQUAL to each other: two tables that agree cannot reveal a
+`resource` line that reads the wrong one.
 
-def mkAenv (zero : Bool) (names : List String) : ArrEnv :=
-  names.zipIdx.map (fun p => (p.1, arrFn zero p.2))
+★ `--table zero` (formerly `--zerotables`) is a CONTROL, not a default.  Several columns are welded
+against `fun _ => 0`, and a `resource` line can be right at the all-zero table and wrong at a real
+one — so when a gap appears, re-running with `--table zero` says whether the gap is about the TABLE
+or about the CIRCUIT.
 
-def mkArrs (zero : Bool) (names : List String) : List (String × (Nat → Rat)) :=
-  names.zipIdx.map (fun p => (p.1, fun j => ((arrFn zero p.2 j : Nat) : Rat)))
+⚠⚠ **LIMIT 2, MEASURED AND FIXED HERE — A SHORT-PERIOD TABLE HIDES A STRUCTURAL OFFSET AND THE
+`AGREES` LOOKS EXACTLY THE SAME.**  The default table is `(7j + 3 + 5k) % 8`, of PERIOD 8.  Every
+window `cxTable` sums in `gUnloop3` is `2^(2·w3)` CONSECUTIVE rows — at `w3 = 2` that is 16 rows,
+i.e. TWO WHOLE PERIODS — so *any two such windows have equal sums*, and the `+ WB` offset that
+distinguishes `gUnloop3HalfB`'s cube block from `HalfA`'s is invisible.  An agent shipped a control
+asserting the two blocks differ and `decide` proved it FALSE.  ★ THE POINT IS NOT THAT THE DEFAULT
+TABLE IS BAD — it is that in that configuration an `AGREES` carries NO INFORMATION about
+table-dependence, and the harness said nothing.  So two things are added:
+  * `--table coarse` = `(j / 64 + 5k) % 8`, MEASURED PERIOD 512, which separates them; and
+  * a WARNING, printed whenever a summed window width is a whole multiple of the ACTIVE table's
+    period — `sumWindowWarnings` below.  A silent blind spot in a checker is the defect class this
+    campaign exists to catch.
+
+⚠⚠ **LIMIT 1, FIXED HERE — `--pin` COULD NOT SEED AN ARRAY.**  `--pin` parses into
+`List (String × Nat)`: SCALARS ONLY.  `gOnePrime`'s `requires` says `Pmod[i] = pAt(i)` with `pAt` a
+FIVE-DIGIT PRIME, while every default table entry lies in `[0, 8)` — so no pin, of any value, could
+make that conjunct true, and the block reported `12000 tried / 12000 DISCARDED`.  ⚠ That was first
+written up as a *search* limit; it was a HARNESS limit.  `--arr` is the fix. -/
+
+inductive TableKind where | fine | coarse | zero
+  deriving DecidableEq, Repr, Inhabited
+
+def TableKind.tag : TableKind → String
+  | .fine => "fine" | .coarse => "coarse" | .zero => "zero"
+
+def TableKind.formula : TableKind → String
+  | .fine => "(7j + 3 + 5k) % 8" | .coarse => "(j/64 + 5k) % 8" | .zero => "0"
+
+/-- `k` is the array's column index, so no two arrays of a file carry the same table. -/
+def tableFn : TableKind → Nat → Nat → Nat
+  | .fine,   k, j => (7 * j + 3 + 5 * k) % 8
+  | .coarse, k, j => (j / 64 + 5 * k) % 8
+  | .zero,   _, _ => 0
+
+/-- ★ THE PERIOD IS **MEASURED**, NEVER DECLARED.  A declared period is one more number that can
+    drift away from the function beside it, and the whole point of the warning is that it fires on
+    the table that is ACTUALLY loaded — including one supplied by `--arr`, whose period nobody
+    wrote down.  ⚠ This is a measurement over a finite probe window and says so: `none` means "no
+    period ≤ `periodCap` over the probe", not "aperiodic". -/
+def periodCap : Nat := 1024
+def periodProbe : Nat := 1024
+
+/-- ⚠ The probe for candidate `p` is `min (4*p) periodProbe` rows — FOUR periods' worth, capped.
+    A probe of one period is no evidence at all (`f j = f (j+p)` for `j < p` is vacuous-ish), and a
+    flat 4096 rows per candidate is 4M interpreted list steps here, which is a minute of wall clock
+    for a diagnostic nobody asked to wait for. -/
+def measuredPeriod (f : Nat → Nat) : Option Nat :=
+  (List.range periodCap).findSome? (fun i =>
+    let p := i + 1
+    let probe := min (4 * p) periodProbe
+    if (List.range probe).all (fun j => f j == f (j + p)) then some p else none)
+
+/-- ⚠ An `--arr` generator is `evalQ`'d, which is not free; a table read inside `Circ.cost?`'s loop
+    folding would pay for it once per cell.  Memoised over the probe window. -/
+def memoTable (n : Nat) (f : Nat → Nat) : Nat → Nat :=
+  let a : Array Nat := (Array.range n).map f
+  fun j => if j < a.size then a[j]! else f j
+
+/-- What `--arr NAME=…` can bind.  ★ `gen` is the one that matters: `--arr Pmod=pAt` binds the
+    array to the FILE'S OWN `define`, so `Pmod[i] = pAt(i)` becomes true BY CONSTRUCTION rather
+    than by a search that cannot reach a five-digit value. -/
+inductive ArrSpec where
+  | gen  (defName : String) (off : Int)     -- `pAt`, `pAt-1`, `pAt+3`
+  | lits (vs : List Nat)                    -- `35597,44071,…`, read CYCLICALLY
+  deriving Repr, Inhabited
+
+def ArrSpec.render : ArrSpec → String
+  | .gen d o => if o == 0 then s!"{d}(j)" else if o < 0 then s!"{d}(j) - {-o}" else s!"{d}(j) + {o}"
+  | .lits vs => s!"cycle{vs}"
+
+/-- `Pmod=pAt`, `Pm1=pAt-1`, `Pmod=35597,44071,46103`. -/
+def parseArrSpec (s : String) : Option (String × ArrSpec) :=
+  match s.splitOn "=" with
+  | [nm, rhs] =>
+      if rhs == "" then none
+      else if (rhs.splitOn ",").all (fun t => t != "" && (t.toNat?).isSome) then
+        some (nm, .lits ((rhs.splitOn ",").filterMap (·.toNat?)))
+      else
+        -- `<define>` with an optional `±k` suffix
+        match rhs.splitOn "-" with
+        | [d, k] => (k.toNat?).map (fun n => (nm, .gen d (-(n : Int))))
+        | _ =>
+          match rhs.splitOn "+" with
+          | [d, k] => (k.toNat?).map (fun n => (nm, .gen d (n : Int)))
+          | _ => some (nm, .gen rhs 0)
+  | _ => none
+
+structure TableInfo where
+  name   : String
+  fn     : Nat → Nat
+  period : Option Nat
+  src    : String
+
+/-- ⚠ AN `--arr` THAT NAMES NOTHING MUST BE LOUD.  A generator that is missing, arity-wrong, or
+    unevaluable in ℚ would otherwise fall back to `0` and the block would be measured against an
+    all-zero array while printing that it had been seeded — the "green and dead" signal again. -/
+def buildTables (de : DefEnv) (kind : TableKind) (ovr : List (String × ArrSpec))
+    (names : List String) : Except String (List TableInfo) := do
+  let mut out : List TableInfo := []
+  for (nm, k) in names.zipIdx do
+    match ovr.find? (fun p => p.1 == nm) with
+    | none =>
+        let f := tableFn kind k
+        out := out ++ [{ name := nm, fn := f, period := measuredPeriod f
+                       , src := s!"default `--table {kind.tag}` = {kind.formula}" }]
+    | some (_, .lits vs) =>
+        if vs.isEmpty then throw s!"--arr {nm}: empty value list"
+        let a := vs.toArray
+        let f := fun (j : Nat) => a[j % a.size]!
+        out := out ++ [{ name := nm, fn := f, period := measuredPeriod f
+                       , src := s!"--arr {nm}={ArrSpec.render (.lits vs)}" }]
+    | some (_, .gen d off) =>
+        match de.find? (fun p => p.1 == d) with
+        | none => throw s!"--arr {nm}={d}: the file declares no `define {d}` — nothing was seeded"
+        | some (_, dd) =>
+            if dd.params.length != 1 then
+              throw s!"--arr {nm}={d}: `define {d}` takes {dd.params.length} parameter(s); an \
+array generator must take exactly ONE (the index)"
+            let raw := fun (j : Nat) =>
+              match evalQ de 48 {} (.app d [.lit j]) with
+              | none => 0
+              | some q => (qFloor q + off).toNat
+            -- ⚠ ANTI-VACUITY: `evalQ` returning `none` reads as `0` above, so the generator is
+            --   PROBED before it is trusted.  Silently seeding an array with zeros is exactly the
+            --   failure this flag exists to remove.
+            let bad := (List.range 32).filter (fun j =>
+              (evalQ de 48 {} (.app d [.lit j])).isNone)
+            if !bad.isEmpty then
+              throw s!"--arr {nm}={d}: `{d}(j)` is NOT EVALUABLE in ℚ at j ∈ {bad.take 4} — it \
+reaches an analytic leaf; seeding would have written 0 and said nothing"
+            let neg := (List.range 32).filter (fun j =>
+              match evalQ de 48 {} (.app d [.lit j]) with
+              | some q => qFloor q + off < 0
+              | none   => false)
+            if !neg.isEmpty then
+              throw s!"--arr {nm}={d}{off}: NEGATIVE at j ∈ {neg.take 4}; an `ArrEnv` is ℕ-valued \
+and the clamp would be silent"
+            let f := memoTable periodProbe raw
+            out := out ++ [{ name := nm, fn := f, period := measuredPeriod f
+                           , src := s!"--arr {nm}={ArrSpec.render (.gen d off)}" }]
+  -- ⚠ AND AN `--arr` NAMING AN ARRAY THE FILE DOES NOT DECLARE IS A TYPO, NOT A NO-OP.
+  let unknown := ovr.filter (fun p => !names.contains p.1)
+  if !unknown.isEmpty then
+    throw s!"--arr named array(s) {unknown.map (·.1)} that this `.prog` does not declare; \
+it declares {names}"
+  return out
+
+def aenvOf (ts : List TableInfo) : ArrEnv := ts.map (fun t => (t.name, t.fn))
+
+def arrsOf (ts : List TableInfo) : List (String × (Nat → Rat)) :=
+  ts.map (fun t => (t.name, fun j => ((t.fn j : Nat) : Rat)))
 
 /-- Build the ℚ context for a point: the unit's own parameters, `dim`, and the block's binders. -/
 def ctxOfPoint (arrs : List (String × (Nat → Rat))) (dim : Nat) (p : Point) : QCtx :=
@@ -569,6 +727,117 @@ partial def ppP : SProp' → String
   | .allAmp a bo => s!"∀{a} . {ppP bo}"
 
 def showConjunct (p : SProp') : String := ppP p
+
+/-! ### ★★★★ **THE TABLE-PERIOD BLIND SPOT — DETECTED, NOT ASSUMED AWAY**
+
+⚠⚠ MEASURED: `cxTable(a, W, tOff) = Σ s < 2^a . popCountBelow(W, Tanf[tOff + s])` sums `2^a`
+CONSECUTIVE rows starting at `tOff`.  If `2^a` is a whole multiple of the table's period then
+**every window of that width has the same sum**, whatever `tOff` is — so a `resource` line that
+reads the WRONG `tOff` is indistinguishable from one that reads the right one, and `AGREES` is
+consistent with a structurally wrong offset.  That is precisely the state `gUnloop3` sits in at
+`w3 = 2` under the default table: window `2^(2·w3) = 16`, period `8`.  An agent shipped a control
+asserting `gUnloop3HalfA`'s and `HalfB`'s cube blocks differ; `decide` proved it FALSE.
+
+★ SO THE HARNESS SAYS SO.  This walks the `resource` expressions — THROUGH the `define`s, since
+`cxTable` sits three levels inside `cliffU3` — finds every `Σ` whose body indexes an array at an
+index that MOVES WITH THE BINDER, evaluates the bound at the admissible point, and compares it
+against the ACTIVE table's MEASURED period.  ⚠ It is a warning, never a verdict: a table-blind
+`AGREES` is not a wrong `resource` line, it is an `AGREES` that carries no information about the
+offset — and the fix is `--table coarse`, not an edit to the artifact. -/
+
+/-- Arrays this expression reads at an index that moves with one of the TAINTED names.  ⚠ The taint
+    is propagated THROUGH `define` calls (`cliffU3 → cliffU3Step → cliffLk → cxTable`): an
+    argument that mentions a tainted name taints the corresponding formal.  Without that the walk
+    stops at the first `.app` and sees nothing. -/
+partial def hitsArrays (de : DefEnv) (fuel : Nat) (tn : List String) : SExpr → List String
+  | .idx nm i =>
+      (if (sexprVars i).any (fun x => tn.contains x) then [nm] else [])
+        ++ hitsArrays de fuel tn i
+  | .amp _ i => hitsArrays de fuel tn i
+  | .var _ | .lit _ | .pi | .iota => []
+  | .neg a | .sqrt a | .log2 a | .exp a | .sin a | .cos a | .isqrt a | .ilog2 a | .floorE a =>
+      hitsArrays de fuel tn a
+  | .add a b | .sub a b | .mul a b | .div a b | .fdiv a b | .mod a b | .pow a b | .shr a b
+  | .max a b | .min a b | .xor a b | .omega a b =>
+      hitsArrays de fuel tn a ++ hitsArrays de fuel tn b
+  | .sum v bd bo | .prod v bd bo =>
+      hitsArrays de fuel tn bd ++ hitsArrays de fuel (tn.filter (· != v)) bo
+  | .iteCmp _ l r a b =>
+      hitsArrays de fuel tn l ++ hitsArrays de fuel tn r
+        ++ hitsArrays de fuel tn a ++ hitsArrays de fuel tn b
+  | .bandRead _ lo hi st =>
+      hitsArrays de fuel tn lo ++ hitsArrays de fuel tn hi ++ hitsArrays de fuel tn st
+  | .appFun _ as x => (as.map (hitsArrays de fuel tn)).flatten ++ hitsArrays de fuel tn x
+  | .app nm as =>
+      let here := (as.map (hitsArrays de fuel tn)).flatten
+      if fuel == 0 then here
+      else match de.find? (fun p => p.1 == nm) with
+        | none => here
+        | some (_, d) =>
+            let tn' := (d.params.zip as).filterMap (fun q =>
+              if (sexprVars q.2).any (fun x => tn.contains x) then some q.1 else none)
+            if tn'.isEmpty then here else here ++ hitsArrays de (fuel - 1) tn' d.body
+
+/-- `(array, window width)` for every summed window in `e`, at the point `c`. -/
+partial def collectSums (de : DefEnv) (fuel : Nat) (c : QCtx) : SExpr → List (String × Nat)
+  | .sum v bd bo =>
+      let here := match evalQ de 48 c bd with
+                  | some q => (hitsArrays de 8 [v] bo).eraseDups.map (fun nm => (nm, qToN q))
+                  | none   => []
+      if fuel == 0 then here
+      else here ++ collectSums de (fuel-1) c bd ++ collectSums de (fuel-1) (c.wv v 0) bo
+  | .prod v bd bo =>
+      if fuel == 0 then [] else
+      collectSums de (fuel-1) c bd ++ collectSums de (fuel-1) (c.wv v 0) bo
+  | .var _ | .lit _ | .pi | .iota => []
+  | .neg a | .sqrt a | .log2 a | .exp a | .sin a | .cos a | .isqrt a | .ilog2 a | .floorE a =>
+      if fuel == 0 then [] else collectSums de (fuel-1) c a
+  | .add a b | .sub a b | .mul a b | .div a b | .fdiv a b | .mod a b | .pow a b | .shr a b
+  | .max a b | .min a b | .xor a b | .omega a b =>
+      if fuel == 0 then [] else collectSums de (fuel-1) c a ++ collectSums de (fuel-1) c b
+  | .idx _ i | .amp _ i => if fuel == 0 then [] else collectSums de (fuel-1) c i
+  | .iteCmp _ l r a b =>
+      if fuel == 0 then [] else
+      collectSums de (fuel-1) c l ++ collectSums de (fuel-1) c r
+        ++ collectSums de (fuel-1) c a ++ collectSums de (fuel-1) c b
+  | .bandRead _ lo hi st =>
+      if fuel == 0 then [] else
+      collectSums de (fuel-1) c lo ++ collectSums de (fuel-1) c hi ++ collectSums de (fuel-1) c st
+  | .appFun _ as x =>
+      if fuel == 0 then [] else
+      (as.map (collectSums de (fuel-1) c)).flatten ++ collectSums de (fuel-1) c x
+  | .app nm as =>
+      if fuel == 0 then [] else
+      let here := (as.map (collectSums de (fuel-1) c)).flatten
+      match de.find? (fun p => p.1 == nm) with
+      | none => here
+      | some (_, d) =>
+          let ovals := as.map (fun a => evalQ de 48 c a)
+          if ovals.any (fun o => o.isNone) then here
+          else
+            let vals := ovals.map (fun o => o.getD 0)
+            here ++ collectSums de (fuel-1) { c with vars := (d.params.zip vals) ++ c.vars } d.body
+
+/-- ★ THE WARNING ITSELF.  Fires when a summed window is a whole multiple of the active table's
+    MEASURED period — the configuration in which an `AGREES` carries no information about which
+    window the line reads. -/
+def sumWindowWarnings (de : DefEnv) (ts : List TableInfo) (b : SpecBlock) (c : QCtx) :
+    List String :=
+  let ws := ((b.resource.map (fun r => collectSums de 14 c r.2)).flatten).eraseDups
+  ws.filterMap (fun w =>
+    match ts.find? (fun t => t.name == w.1) with
+    | none   => none
+    | some t =>
+      match t.period with
+      | none   => none
+      | some p =>
+          if w.2 > 0 && w.2 % p == 0 then
+            some s!"⚠ TABLE-BLIND: the `resource` side sums `{w.1}` over a window of {w.2} \
+CONSECUTIVE rows, and `{w.1}` has MEASURED PERIOD {p} ({t.src}). {w.2} is a whole multiple of \
+{p}, so EVERY window of that width has the SAME sum — a `resource` line reading the WRONG offset \
+into `{w.1}` is INDISTINGUISHABLE here, and this verdict says nothing about table-dependence. \
+Re-run with `--table coarse`."
+          else none)
 
 /-- Values pinned on the command line (`--pin N=9,ehD=6`).  ★ THE HOOK FOR A BLOCK NO SEARCH CAN
     REACH: a whole-program `requires` with `ehRootEq`/`cxLayout` predicates over 26 parameters is a
@@ -677,10 +946,15 @@ structure Search where
   undecided : Nat
   /-- how often each conjunct index was the FIRST to refuse -/
   hist      : List (Nat × Nat)
+  /-- how often each conjunct index was UNDECIDABLE — the (a)/(c) discriminator -/
+  uhist     : List (Nat × Nat)
 
 def bumpHist (h : List (Nat × Nat)) (i : Nat) : List (Nat × Nat) :=
   if h.any (fun p => p.1 == i) then h.map (fun p => if p.1 == i then (p.1, p.2 + 1) else p)
   else h ++ [(i, 1)]
+
+def bumpAll (h : List (Nat × Nat)) (is : List Nat) : List (Nat × Nat) :=
+  is.foldl bumpHist h
 
 /-! ### ★★★ SOLVE, DO NOT GUESS
 
@@ -748,10 +1022,17 @@ def solveEqs (de : DefEnv) (arrs : List (String × (Nat → Rat))) (dim : Nat)
   let v2 := solvePass de arrs dim params cs binders v1
   solvePass de arrs dim params cs binders v2
 
-/-- Search for ONE admissible point with `primary` pinned to `pv`.  Structural on `budget`. -/
+/-- Search for ONE admissible point with `primary` pinned to `pv`.  Structural on `budget`.
+
+    ⚠⚠ `relax` ACCEPTS A POINT WHOSE UNDECIDABLE CONJUNCTS WERE NOT ENFORCED, and records exactly
+    which ones in `Point.skipped`.  It is OFF by default and it is NOT used by the controls: the
+    `gLoop2Step` trap (a point violating its own `modulus < 2^cl`, ℕ-monus clamping the gap, and a
+    "disagreement" that was about nothing) is what a `requires` filter exists to stop.  Relaxing an
+    UNDECIDABLE conjunct is a different act from relaxing a FALSE one — a false conjunct still
+    rejects here — but it is still weaker, so every point carries its skip list into the report. -/
 def searchGo (de : DefEnv) (arrs : List (String × (Nat → Rat))) (dim : Nat)
     (params : List String) (bs : List (String × Option SExpr)) (cs : List SProp')
-    (primary : Option String) (pv : Nat) (wide : Bool) (pins : Pins) :
+    (primary : Option String) (pv : Nat) (wide : Bool) (pins : Pins) (relax : Bool) :
     Nat → Nat → Search → Search
   | 0,          _, s => s
   | (budget+1), t, s =>
@@ -771,23 +1052,29 @@ def searchGo (de : DefEnv) (arrs : List (String × (Nat → Rat))) (dim : Nat)
       let s    := { s with tried := s.tried + 1 }
       match bindersInRange de 48 c bs bvs with
       | some false =>
-          searchGo de arrs dim params bs cs primary pv wide pins budget (t+1)
+          searchGo de arrs dim params bs cs primary pv wide pins relax budget (t+1)
             { s with rejected := s.rejected + 1 }
       | bOK =>
         match requiresVerdict de 48 c cs with
-        | (some true, _) =>
+        | (some true, _, _) =>
             if bOK == some true then { s with found := s.found ++ [pt] }
-            else searchGo de arrs dim params bs cs primary pv wide pins budget (t+1)
+            else searchGo de arrs dim params bs cs primary pv wide pins relax budget (t+1)
                    { s with undecided := s.undecided + 1 }
-        | (some false, some i) =>
-            searchGo de arrs dim params bs cs primary pv wide pins budget (t+1)
-              { s with rejected := s.rejected + 1, hist := bumpHist s.hist i }
-        | (some false, none) =>
-            searchGo de arrs dim params bs cs primary pv wide pins budget (t+1)
-              { s with rejected := s.rejected + 1 }
-        | (none, _) =>
-            searchGo de arrs dim params bs cs primary pv wide pins budget (t+1)
-              { s with undecided := s.undecided + 1 }
+        | (some false, some i, und) =>
+            searchGo de arrs dim params bs cs primary pv wide pins relax budget (t+1)
+              { s with rejected := s.rejected + 1, hist := bumpHist s.hist i
+                     , uhist := bumpAll s.uhist und }
+        | (some false, none, und) =>
+            searchGo de arrs dim params bs cs primary pv wide pins relax budget (t+1)
+              { s with rejected := s.rejected + 1, uhist := bumpAll s.uhist und }
+        | (none, _, und) =>
+            -- every DECIDABLE conjunct held; only undecidable ones are outstanding
+            if relax && bOK != some false then
+              { s with found := s.found ++ [{ pt with skipped := und }]
+                     , uhist := bumpAll s.uhist und }
+            else
+            searchGo de arrs dim params bs cs primary pv wide pins relax budget (t+1)
+              { s with undecided := s.undecided + 1, uhist := bumpAll s.uhist und }
 
 /-- ★ THE WIDTH SWEEP.  ⚠⚠ ONE POINT CANNOT TELL A CONSTANT OFFSET FROM A WRONG COEFFICIENT FROM A
     WRONG EXPONENT — they look identical there.  So the primary size parameter is pinned to a
@@ -808,15 +1095,16 @@ def primaryOf (pins : Pins) (cs : List SProp') (params : List String) : Option S
 
 def collectPoints (de : DefEnv) (arrs : List (String × (Nat → Rat))) (dim : Nat)
     (params : List String) (bs : List (String × Option SExpr)) (cs : List SProp')
-    (want : Nat) (trials : Nat) (pins : Pins) : Search :=
+    (want : Nat) (trials : Nat) (pins : Pins) (relax : Bool) : Search :=
   let prim := primaryOf pins cs params
   let rungs := match prim with
                | none   => [0]                     -- no size parameter: the cost is a constant
                | some _ => widthLadder.take (want + 2)
-  let s0 : Search := { found := [], tried := 0, rejected := 0, undecided := 0, hist := [] }
+  let s0 : Search := { found := [], tried := 0, rejected := 0, undecided := 0, hist := []
+                     , uhist := [] }
   let narrow := rungs.foldl (fun s pv =>
       if s.found.length ≥ want then s
-      else searchGo de arrs dim params bs cs prim pv false pins trials 0 s) s0
+      else searchGo de arrs dim params bs cs prim pv false pins relax trials 0 s) s0
   if narrow.found.length ≥ 1 then narrow
   else
     -- ⚠ THE ROLE-FLIP FALLBACK.  The name prior is a prior; when it is wrong for this gadget the
@@ -825,7 +1113,7 @@ def collectPoints (de : DefEnv) (arrs : List (String × (Nat → Rat))) (dim : N
     --   is printed, because it means the prior misread this signature.
     rungs.foldl (fun s pv =>
       if s.found.length ≥ want then s
-      else searchGo de arrs dim params bs cs prim pv true pins (trials * 2) 0 s) narrow
+      else searchGo de arrs dim params bs cs prim pv true pins relax (trials * 2) 0 s) narrow
 
 /-! ## §7 THE REPORT -/
 
@@ -839,10 +1127,41 @@ def rowsAt (de : DefEnv) (b : SpecBlock) (c : QCtx) (cost : Cost) : List KeyRow 
     | none      => none                       -- key ABSENT from the block; reported separately
     | some sv   => some { key := q.2, spec := sv, circ := costKey cost q.1 })
 
+/-! ### ★★★★ `UNPRICEABLE` IS NOT ONE VERDICT — THE HARNESS MUST SAY **WHICH**
+
+⚠ Three states were printed identically and they need three different responses:
+
+  (a) `GRID`  — the search did not reach a point the `requires` admits, but one EXISTS in the
+      harness's representation.  More `--points`/`--trials`, or a `--pin`, may fix it.
+  (b) `REPR`  — the harness CANNOT REPRESENT an admissible input, or cannot price the circuit at
+      one.  No number of trials helps; this needs a CODE CHANGE.  **LIMIT 1 was exactly this and
+      was mis-filed as (a) for a whole session**: `--pin` takes `List (String × Nat)`, so no
+      invocation could make `Pmod[i] = pAt(i)` true.  `--arr` is the code change.
+  (c) `EVAL`  — the `requires` or the priced key is NOT EVALUABLE in the ℚ shadow: an analytic
+      leaf, a `∀α`, a classical band read, or a quantifier bound past `quantCap`.  A verdict is
+      simply not available; `--relax-undecidable` buys a WEAKER one, named as such.
+
+⚠⚠ **AND NONE OF THE THREE MEANS THE LINE IS WRONG.**  `UNPRICEABLE` is a statement about this
+harness meeting this artifact, never about the artifact.  Symmetrically `AGREES` never means a
+column is PROVED — `gApproxModexp` is `AGREES` and completely unproved. -/
+
+inductive Why where
+  | grid  (detail : String)
+  | repr  (detail : String)
+  | eval  (detail : String)
+
+def Why.tag : Why → String
+  | .grid _ => "(a) GRID — a point may exist; try more --points/--trials or a --pin"
+  | .repr _ => "(b) NOT-REPRESENTABLE — no number of trials helps; this needs a CODE CHANGE"
+  | .eval _ => "(c) NOT-EVALUABLE — the ℚ shadow cannot decide it here"
+
+def Why.detail : Why → String
+  | .grid d | .repr d | .eval d => d
+
 inductive Verdict where
   | agrees
   | diverges (keys : List String)
-  | unpriceable (why : String)
+  | unpriceable (why : Why)
 
 structure BlockReport where
   unit    : String
@@ -855,11 +1174,15 @@ structure BlockReport where
   usedWide : Bool
   /-- the parameter the width sweep pinned — what the gap is reported AS A FUNCTION OF -/
   prim    : Option String := none
+  /-- ★ conjuncts NOT ENFORCED at the kept points (`--relax-undecidable` only) -/
+  relaxed : List String := []
+  /-- ★ summed windows that are a whole multiple of the active table's period -/
+  warns   : List String := []
 
 def verdictTag : Verdict → String
   | .agrees => "AGREES"
   | .diverges ks => s!"DIVERGES [{String.intercalate ", " ks}]"
-  | .unpriceable w => s!"UNPRICEABLE ({w})"
+  | .unpriceable w => s!"UNPRICEABLE {w.tag} — {w.detail}"
 
 /-- ★ THE GAP, AS A FUNCTION OF THE WIDTH — not "mismatch".  A per-trip CONSTANT gap is a LEAF
     PRICE defect; a DRIFTING one is a coefficient or an exponent.  Printing the shape is what makes
@@ -934,8 +1257,13 @@ structure Opts where
   /-- ⚠ each sample is tried TWICE (solved / raw), so this is a budget of `trials/2` samples. -/
   trials : Nat := 800
   pins   : Pins := []
-  /-- ⚠ a CONTROL: several columns are welded at un _ => 0. -/
-  zeroTables : Bool := false
+  /-- ⚠ `zero` is a CONTROL: several columns are welded at the all-zero table.  `coarse` is the
+      long-period table that separates windows the `fine` one cannot. -/
+  table  : TableKind := .fine
+  /-- ★ LIMIT 1's fix: bind a named array to a `define` or to a literal cycle. -/
+  arrOvr : List (String × ArrSpec) := []
+  /-- ⚠ OFF by default and NEVER used by the controls — see `searchGo`. -/
+  relax  : Bool := false
   deriving Inhabited
 
 
@@ -943,12 +1271,13 @@ structure Opts where
     parsed block through the very same path — the perturbation is done IN MEMORY, never on the
     corpus, because editing a `.prog` to test it and editing it back is how a corpus acquires an
     edit nobody meant to keep. -/
-def measureBlock (f : ProgFile) (de : DefEnv) (arrNames : List String) (b : SpecBlock)
+def measureBlock (f : ProgFile) (de : DefEnv) (tables : List TableInfo) (b : SpecBlock)
     (o : Opts) : BlockReport :=
-  let aenv := mkAenv o.zeroTables arrNames
-  let arrs := mkArrs o.zeroTables arrNames
+  let aenv := aenvOf tables
+  let arrs := arrsOf tables
   match ownParamsOf f b.unit with
-  | none => { unit := b.unit, verdict := .unpriceable "no `gadget`/`program` of this name",
+  | none => { unit := b.unit,
+              verdict := .unpriceable (.repr "no `gadget`/`program` of this name in the file"),
               points := [], missing := [], tried := 0, rejected := 0, undecided := 0,
               usedWide := false }
   | some own =>
@@ -956,26 +1285,34 @@ def measureBlock (f : ProgFile) (de : DefEnv) (arrNames : List String) (b : Spec
     let nOff := (params.filter (fun p => roleOf p == Role.offs)).length
     let dim  := (nOff + 2) * zoneW
     let cs   := orderedConjuncts b.requires
-    let srch := collectPoints de arrs dim params b.binders cs o.points o.trials o.pins
+    let srch := collectPoints de arrs dim params b.binders cs o.points o.trials o.pins o.relax
     let missing := fiveKeys.filterMap (fun q =>
       if (b.resource.any (fun r => r.1 == q.1)) then none else some q.2)
     if srch.found.isEmpty then
-      let worst := (srch.hist.foldl (fun acc p => if p.2 > acc.2 then p else acc) (0, 0))
       -- ★ THE TOP THREE, not just the worst.  Half the trials are the un-solved fallback, so a
       --   single winner is usually the conjunct the SOLVER already handles — reporting one would
       --   send the reader to pin something that is already determined.
-      let top := ((srch.hist.toArray.qsort (fun a b => a.2 > b.2)).toList.take 3).map (fun p =>
-        let txt := match cs[p.1]? with | some c => showConjunct c | none => "?"
-        s!"{p.2}× [{txt}]")
-      let _ := worst
-      let why := if srch.undecided > srch.rejected then
-                   "no admissible point — the `requires` is UNDECIDABLE in ℚ here (an analytic \
-leaf, `∀α`, or a classical band read)"
-                 else
-                   -- ★ the CONJUNCTS, not their indices.  "conjunct #5" sends the reader counting
-                   --   `∧`s down a twenty-line precondition.
-                   s!"no admissible point in {srch.tried} tries; refused most often by \
-{String.intercalate " ; " top} — seed it with --pin"
+      let showTop := fun (h : List (Nat × Nat)) =>
+        ((h.toArray.qsort (fun a bb => a.2 > bb.2)).toList.take 3).map (fun p =>
+          let txt := match cs[p.1]? with | some c => showConjunct c | none => "?"
+          s!"{p.2}× [{txt}]")
+      let top  := showTop srch.hist
+      let utop := showTop srch.uhist
+      -- ⚠⚠ THE (a)/(c) SPLIT IS DECIDED BY WHICH HISTOGRAM DOMINATES, NOT BY A GUESS.  A block
+      --   whose every candidate died on a conjunct the ℚ shadow cannot evaluate is state (c) and
+      --   `--points 500` will never help it; one that died on a FALSE conjunct is state (a).
+      let why : Why :=
+        if srch.undecided > srch.rejected then
+          .eval s!"no admissible point in {srch.tried} tries; every candidate had an UNDECIDABLE \
+conjunct — most often {String.intercalate " ; " utop}.  The ℚ shadow returns `none` on an analytic \
+leaf, a `∀α`, a classical band read, or a quantifier bound past quantCap={quantCap}.  \
+`--relax-undecidable` buys a WEAKER verdict that names what it did not enforce"
+        else
+          .grid (s!"no admissible point in {srch.tried} tries; refused most often by \
+{String.intercalate " ; " top}"
+            ++ (if srch.uhist.isEmpty then "" else s!" — and {String.intercalate " ; " utop} was \
+UNDECIDABLE, so even a point satisfying the rest would not be accepted without \
+--relax-undecidable"))
       { unit := b.unit, verdict := .unpriceable why, points := [], missing := missing,
         tried := srch.tried, rejected := srch.rejected, undecided := srch.undecided,
         usedWide := false, prim := primaryOf o.pins cs params }
@@ -1001,10 +1338,16 @@ name(s) {ns} — `GExpr.eval` would price them as 0, which is a plausible wrong 
 comparison is made"))
       let oks := priced.filterMap (fun e => match e with | .ok r => some r | .error _ => none)
       let errs := priced.filterMap (fun e => match e with | .error m => some m | .ok _ => none)
+      -- ★ conjuncts that were NOT ENFORCED at the kept points, in the corpus's own notation.
+      let relaxedTxt := ((srch.found.map (·.skipped)).flatten).eraseDups.map (fun i =>
+        match cs[i]? with | some c => showConjunct c | none => "?")
       if oks.isEmpty then
-        { unit := b.unit, verdict := .unpriceable (errs.headD "unknown"), points := [],
+        -- ⚠ EVERY pricing failure is (b): a longer ladder, a `cost?` arm, or a substitution the
+        --   elaborator does not do.  None of them is fixed by drawing more points.
+        { unit := b.unit, verdict := .unpriceable (.repr (errs.headD "unknown")), points := [],
           missing := missing, tried := srch.tried, rejected := srch.rejected,
-          undecided := srch.undecided, usedWide := usedWide, prim := primaryOf o.pins cs params }
+          undecided := srch.undecided, usedWide := usedWide, prim := primaryOf o.pins cs params,
+          relaxed := relaxedTxt }
       else
         let bad := fiveKeys.filterMap (fun q =>
           if oks.any (fun pr => match pr.rows.find? (fun r => r.key == q.2) with
@@ -1016,19 +1359,30 @@ comparison is made"))
         let unev := oks.any (fun pr => pr.rows.any (fun r => r.spec.isNone))
         let v := if !bad.isEmpty then Verdict.diverges bad
                  else if unev then
-                   Verdict.unpriceable "a constrained key's spec side is ANALYTIC (ℂ-valued `Σ`, \
-                     `sqrt`/`exp`/`ω`, or an amplitude) — `evalF` is noncomputable there"
+                   Verdict.unpriceable (.eval "a constrained key's spec side is ANALYTIC \
+(ℂ-valued `Σ`, `sqrt`/`exp`/`ω`, or an amplitude) — `evalF` is noncomputable there")
                  else Verdict.agrees
+        let warns := match oks.head? with
+                     | some pr => sumWindowWarnings de tables b (ctxOfPoint arrs dim pr.pt)
+                     | none    => []
         { unit := b.unit, verdict := v, points := oks, missing := missing,
           tried := srch.tried, rejected := srch.rejected, undecided := srch.undecided,
-          usedWide := usedWide, prim := primaryOf o.pins cs params }
+          usedWide := usedWide, prim := primaryOf o.pins cs params, relaxed := relaxedTxt,
+          warns := warns }
 
 def printReport (r : BlockReport) : IO Unit := do
   let prim := r.prim
   let wideNote := if r.usedWide then "  ⚠ needed the ROLE-FLIP fallback" else ""
-  IO.println s!"── {r.unit}   {verdictTag r.verdict}"
+  let relaxNote := if r.relaxed.isEmpty then "" else
+    s!"   ⚠⚠ {r.relaxed.length} UNENFORCED conjunct(s) — this verdict is WEAKER than a strict one"
+  IO.println s!"── {r.unit}   {verdictTag r.verdict}{relaxNote}"
   IO.println s!"   grid: {r.tried} tried, {r.rejected} DISCARDED for failing `requires`, \
 {r.undecided} undecidable, {r.points.length} kept{wideNote}"
+  -- ⚠ LOUD, ALWAYS: a relaxed verdict that reads like a strict one is worse than no verdict.
+  for c in r.relaxed do
+    IO.println s!"   ⚠ NOT ENFORCED (undecidable in ℚ): {c}"
+  for w in r.warns do
+    IO.println s!"   {w}"
   if !r.missing.isEmpty then
     let ms := String.intercalate ", " r.missing
     IO.println s!"   ⚠ the block omits constrained key(s): {ms} — `specCostOK` is VACUOUS on an \
@@ -1051,11 +1405,15 @@ absent key, so that is a silent claim of nothing"
 structure Loaded where
   file : ProgFile
   de   : DefEnv
-  arrs : List String
+  /-- ★ THE RESOLVED TABLES — generator, MEASURED period, and where each came from. -/
+  tables : List TableInfo
   blocks : List SpecBlock          -- ONLY those carrying a `resource` line
 
 
-def load (path : String) : IO (Except String Loaded) := do
+/-- ⚠ `o` is taken here because an `--arr` generator is a `define` of THIS file: the tables cannot
+    be resolved before the `DefEnv` exists, and resolving them twice (once per side) is how the two
+    sides of a comparison drift apart. -/
+def load (path : String) (o : Opts) : IO (Except String Loaded) := do
   let src ← try FormalRV.QParamSpec.Core.SourceLoad.loadProg path
             catch e => pure s!"\x00{e}"
   if src.startsWith "\x00" then return .error s!"SOURCE UNREADABLE — {(src.drop 1).take 160}"
@@ -1067,8 +1425,18 @@ def load (path : String) : IO (Except String Loaded) := do
     match FormalRV.QParamSpec.QParamSpec.Parser.parseSpecFile src with
     | .error e => return .error s!"parseSpecFile REFUSED — {e.take 200}"
     | .ok sf =>
-        return .ok { file := f, de := sf.defenv, arrs := f.arrays
-                   , blocks := sf.specs.filter (fun b => !b.resource.isEmpty) }
+        match buildTables sf.defenv o.table o.arrOvr f.arrays with
+        | .error e => return .error s!"TABLES REFUSED — {e}"
+        | .ok ts =>
+          return .ok { file := f, de := sf.defenv, tables := ts
+                     , blocks := sf.specs.filter (fun b => !b.resource.isEmpty) }
+
+def printTables (ts : List TableInfo) : IO Unit := do
+  for t in ts do
+    let per := match t.period with
+               | some p => s!"measured period {p}"
+               | none   => s!"NO period ≤ {periodCap} over a {periodProbe}-row probe"
+    IO.println s!"   table {t.name}: {t.src}   [{per}]"
 
 /-- ⚠⚠ **THE NEGATIVE CONTROL.**  Perturb ONE key of ONE already-agreeing block by `+1`, in a
     COPY of the parsed structure, and require the harness to report `DIVERGES` on THAT KEY AND NO
@@ -1099,7 +1467,7 @@ that is a failure of the control, not a pass"
         IO.println s!"  ✗ THE `{keyName}` PERTURBATION DID NOT APPLY — this proves nothing"
         return false
       IO.println s!"  perturbing `{keyName}` of `{b.unit}` by +1, IN MEMORY (the corpus is untouched)"
-      let r' := measureBlock l.file l.de l.arrs b' o
+      let r' := measureBlock l.file l.de l.tables b' o
       match r'.verdict with
       | .diverges ks =>
           if ks == [keyName] then do
@@ -1187,7 +1555,7 @@ structure Tally where
   deriving Inhabited
 
 def runFile (path : String) (only : List String) (o : Opts) : IO (Tally × List (SpecBlock × BlockReport)) := do
-  match ← load path with
+  match ← load path o with
   | .error e => do
       IO.println s!"⚠ {path}: {e}"
       return ({}, [])
@@ -1195,10 +1563,11 @@ def runFile (path : String) (only : List String) (o : Opts) : IO (Tally × List 
       let sel := if only.isEmpty then l.blocks
                  else l.blocks.filter (fun b => only.contains b.unit)
       IO.println s!"══ {path} — {l.blocks.length} spec block(s) carry a `resource` line; measuring {sel.length}"
+      printTables l.tables
       let mut t : Tally := {}
       let mut rs : List (SpecBlock × BlockReport) := []
       for b in sel do
-        let r := measureBlock l.file l.de l.arrs b o
+        let r := measureBlock l.file l.de l.tables b o
         printReport r
         rs := rs ++ [(b, r)]
         match r.verdict with
@@ -1214,11 +1583,36 @@ def runFile (path : String) (only : List String) (o : Opts) : IO (Tally × List 
 def usage : IO Unit := do
   IO.println "usage:"
   IO.println "  lake env lean --run scripts/ProbeSpecPreflight.lean --controls"
-  IO.println "  lake env lean --run scripts/ProbeSpecPreflight.lean <file.prog> [--only a,b] [--points N] [--trials N] [--pin k=v,k=v]"
+  IO.println "  lake env lean --run scripts/ProbeSpecPreflight.lean <file.prog> [--only a,b]"
+  IO.println "        [--points N] [--trials N] [--pin k=v,k=v] [--arr NAME=SPEC]"
+  IO.println "        [--table fine|coarse|zero] [--relax-undecidable]"
   IO.println ""
-  IO.println "  --pin seeds parameters the grid cannot reach (a whole-program `requires` is a"
-  IO.println "  constraint system).  ⚠ A pin does NOT bypass the `requires` filter: the pinned"
+  IO.println "  --pin seeds SCALAR parameters the grid cannot reach (a whole-program `requires` is"
+  IO.println "  a constraint system).  ⚠ A pin does NOT bypass the `requires` filter: the pinned"
   IO.println "  point is still checked, and a pin that makes it false is rejected like any other."
+  IO.println ""
+  IO.println "  --arr seeds an ARRAY, which no --pin can do (--pin is List (String × Nat)).  SPEC is"
+  IO.println "      --arr Pmod=pAt        the file's own one-parameter `define`, read at the index"
+  IO.println "      --arr Pm1=pAt-1       the same, with a constant offset (±k)"
+  IO.println "      --arr T=3,5,7         a literal cycle (period = its length)"
+  IO.println "  ⚠ A generator that is missing, arity-wrong, unevaluable in ℚ, or negative is an"
+  IO.println "  ERROR, not a fallback to 0 — seeding an array with silent zeros is the failure this"
+  IO.println "  flag exists to remove.  Repeat --arr for several arrays."
+  IO.println ""
+  IO.println "  --table picks the default witness table and therefore its PERIOD:"
+  IO.println "      fine    (7j + 3 + 5k) % 8      period 8    (default)"
+  IO.println "      coarse  (j/64 + 5k) % 8        period 512"
+  IO.println "      zero    0                      period 1    (a CONTROL: some columns are welded"
+  IO.println "                                                  against the all-zero table)"
+  IO.println "  ⚠⚠ A summed window that is a WHOLE MULTIPLE of the active period makes every window"
+  IO.println "  of that width sum the same, so an AGREES carries no information about which offset"
+  IO.println "  the line reads.  The harness WARNS when that is the case; `--table coarse` is the"
+  IO.println "  answer, and the period is MEASURED from the loaded table, never declared."
+  IO.println ""
+  IO.println "  --relax-undecidable accepts a point whose every DECIDABLE conjunct holds, and names"
+  IO.println "  each conjunct it did NOT enforce.  ⚠ A FALSE conjunct still rejects.  The resulting"
+  IO.println "  verdict is strictly weaker and every line of the report says so.  NOT used by"
+  IO.println "  --controls."
 
 def main (args : List String) : IO Unit := do
   let mut only : List String := []
@@ -1237,7 +1631,26 @@ def main (args : List String) : IO Unit := do
       o := { o with points := ((arr[i+1]?).bind (·.toNat?)).getD 3 }; i := i + 2
     else if a == "--trials" then
       o := { o with trials := ((arr[i+1]?).bind (·.toNat?)).getD 800 }; i := i + 2
-    else if a == "--zerotables" then o := { o with zeroTables := true }; i := i + 1
+    else if a == "--zerotables" then o := { o with table := .zero }; i := i + 1
+    else if a == "--relax-undecidable" then o := { o with relax := true }; i := i + 1
+    else if a == "--table" then
+      let tk := (arr[i+1]?).getD "fine"
+      match tk with
+      | "fine"   => o := { o with table := .fine }
+      | "coarse" => o := { o with table := .coarse }
+      | "zero"   => o := { o with table := .zero }
+      -- ⚠ AN UNRECOGNISED TABLE NAME IS A TYPO, NOT A DEFAULT.  Silently falling back to `fine`
+      --   would run the very configuration the flag was passed to leave.
+      | other    => IO.println s!"⚠ --table {other}: unknown; expected fine|coarse|zero"
+                    o := { o with table := .fine }
+      i := i + 2
+    else if a == "--arr" then
+      let raw := (arr[i+1]?).getD ""
+      match parseArrSpec raw with
+      | some p => o := { o with arrOvr := o.arrOvr ++ [p] }
+      | none   => IO.println s!"⚠ --arr {raw}: unparseable; expected NAME=define, NAME=define±k, \
+or NAME=v1,v2,…"
+      i := i + 2
     else if a == "--pin" then
       let ps := ((arr[i+1]?).getD "").splitOn "," |>.filterMap (fun kv =>
         match kv.splitOn "=" with
@@ -1252,7 +1665,14 @@ def main (args : List String) : IO Unit := do
     IO.println "  ProbeSpecPreflight — POSITIVE CONTROLS over the columns already PROVED & WELDED"
     IO.println "  ⚠ every one of these is `specCostOK`-true BY THEOREM.  A `DIVERGES` here is"
     IO.println "    THIS HARNESS's defect, not the column's."
+    IO.println s!"  table: --table {o.table.tag} = {o.table.formula}"
     IO.println "════════════════════════════════════════════════════════════════════════════════"
+    -- ⚠⚠ THE CONTROLS RUN STRICT, ALWAYS.  A positive control taken under
+    --   `--relax-undecidable` would be a control that passed because a conjunct was not checked —
+    --   the "green and dead" shape this whole file exists to refuse.
+    if o.relax then
+      IO.println "  ⚠ --relax-undecidable IGNORED for --controls: a control must run STRICT."
+    o := { o with relax := false }
     let mut tot : Tally := {}
     let mut firstAgreeing : List (SpecBlock × BlockReport) := []
     let mut lastLoaded : Option Loaded := none
@@ -1265,7 +1685,7 @@ def main (args : List String) : IO Unit := do
              , missingCtl := tot.missingCtl ++ t.missingCtl.map (fun n => s!"{nm}:{n}") }
       if firstAgreeing.isEmpty then
         firstAgreeing := rs.filter (fun p => match p.2.verdict with | .agrees => true | _ => false)
-        if !firstAgreeing.isEmpty then lastLoaded := (← load path).toOption
+        if !firstAgreeing.isEmpty then lastLoaded := (← load path o).toOption
     let total := controlsG25.length + controlsGE.length + controlsCX.length
     IO.println ""
     IO.println "════════════════════════════════════════════════════════════════════════════════"
