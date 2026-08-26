@@ -112,6 +112,32 @@ def qzpow (a : Rat) (e : Int) : Rat :=
   if 0 ≤ e then a ^ e.toNat
   else if a == 0 then 0 else (1 / a) ^ (-e).toNat
 
+/-! ### ★★★ `b^e mod m` WITHOUT BUILDING `b^e`
+
+⚠⚠ **THIS IS NOT A NEW SEMANTICS AND NOT AN APPROXIMATION.**  For non-negative integers it is
+EQUAL, value for value, to the `(.pow b e)` -> `.mod` path directly below; `natModPow_agrees`
+in `--controls` checks that on a grid before anything else runs, because a "fast path" that
+disagrees with the slow one is a second implementation of arithmetic and this file already carries
+one of those.
+
+★ IT EXISTS BECAUSE `gOnePrime` CANNOT BE MEASURED WITHOUT IT.  Its `requires` carries a Fermat
+check `powMod(gpAt(i), pAt(i) - 1, pAt(i)) = 1`, and the file defines
+`powMod(b, ex, md) = b^ex % md`, so the shadow was asked to BUILD `gpAt(i) ^ 35596` — a
+ten-thousand-digit integer — once per candidate point.  Measured: **234 s of CPU on a single
+`--only gOnePrime` run, with no verdict reached.**  An `UNPRICEABLE` that takes half an hour to
+print is indistinguishable from a hang, and this harness exists to give answers in minutes. -/
+
+def natModPowGo (m : Nat) : Nat → Nat → Nat → Nat → Nat
+  | 0,     _, _, acc => acc
+  | (f+1), b, e, acc =>
+      if e == 0 then acc
+      else natModPowGo m f (b * b % m) (e / 2) (if e % 2 == 1 then acc * b % m else acc)
+
+/-- ⚠ The fuel is `log2 e + 2` — enough for EVERY `e`, since the exponent halves each step.  A
+    fixed fuel would silently truncate a large exponent to a plausible wrong residue. -/
+def natModPow (b e m : Nat) : Nat :=
+  if m ≤ 1 then 0 else natModPowGo m (Nat.log2 e + 2) (b % m) e 1
+
 /-- `cmpHolds` — ⚠ `evalF`'s version compares ℂ DIRECTLY (`=`/`≠`, and `.re` for the orders); it
     does NOT floor.  Only `SProp'.holds`'s `.cmp` arm floors, through `toI`.  Keeping the two apart
     is not pedantry: `.iteCmp` sits inside `resource` lines and a floored comparison there would
@@ -158,12 +184,27 @@ def evalQ (de : DefEnv) : Nat → QCtx → SExpr → Option Rat
           let xi := qFloor x; let yi := qFloor y
           some (if yi = 0 then 0 else ((Int.fdiv xi yi : Int) : Rat))
       | _, _ => none
+  -- ★ `b^e % m` takes the MODULAR path when every operand is a non-negative integer, and the
+  --   ORIGINAL path otherwise.  ⚠ The guard is the whole safety argument: a rational base, a
+  --   negative base, or a negative exponent falls through to `qzpow` exactly as before.
   | f, c, .mod a b      =>
-      match evalQ de f c a, evalQ de f c b with
-      | some x, some y =>
-          let xi := qFloor x; let yi := qFloor y
-          some (if yi = 0 then 0 else ((Int.emod xi yi : Int) : Rat))
-      | _, _ => none
+      match evalQ de f c b with
+      | none => none
+      | some y =>
+        let yi := qFloor y
+        if yi = 0 then some 0 else
+        let slow : Option Rat :=
+          (evalQ de f c a).map (fun x => ((Int.emod (qFloor x) yi : Int) : Rat))
+        match a with
+        | .pow bb ee =>
+            match evalQ de f c bb, evalQ de f c ee with
+            | some bv, some ev =>
+                let bi := qFloor bv; let ei := qFloor ev
+                if bv.den == 1 && ev.den == 1 && bi ≥ 0 && ei ≥ 0 && yi > 0 then
+                  some ((natModPow bi.toNat ei.toNat yi.toNat : Nat) : Rat)
+                else slow
+            | _, _ => none
+        | _ => slow
   | f, c, .pow a b      =>
       match evalQ de f c a, evalQ de f c b with
       | some x, some y => some (qzpow x (qFloor y))
@@ -553,17 +594,31 @@ def tableFn : TableKind → Nat → Nat → Nat
     wrote down.  ⚠ This is a measurement over a finite probe window and says so: `none` means "no
     period ≤ `periodCap` over the probe", not "aperiodic". -/
 def periodCap : Nat := 1024
-def periodProbe : Nat := 1024
+/-- ⚠ STRICTLY GREATER THAN `periodCap`, so that even the largest accepted candidate is checked
+    over `periodProbe - periodCap = 3072` rows — three full periods — rather than zero. -/
+def periodProbe : Nat := 4096
 
-/-- ⚠ The probe for candidate `p` is `min (4*p) periodProbe` rows — FOUR periods' worth, capped.
-    A probe of one period is no evidence at all (`f j = f (j+p)` for `j < p` is vacuous-ish), and a
-    flat 4096 rows per candidate is 4M interpreted list steps here, which is a minute of wall clock
-    for a diagnostic nobody asked to wait for. -/
+/-- ⚠⚠⚠ **THE PROBE WINDOW IS FIXED, NOT SCALED TO THE CANDIDATE — AND GETTING THAT WRONG MADE
+    THE WARNING FIRE ON EVERYTHING.**
+
+    The first version probed candidate `p` over `min (4*p) 1024` rows, reasoning that four periods'
+    worth is enough evidence.  It is not, and `--table coarse` is the counterexample that was
+    sitting in the flag's own documentation: `(j / 64 + 5k) % 8` is CONSTANT on `[0, 64)`, so
+    candidate `p = 1` was tested on rows 0,1,2,3 — all equal — and **accepted.  The table whose
+    whole purpose is a period of 512 was reported as period 1.**
+
+    ★ The consequence was not a cosmetic misprint.  Period 1 divides EVERY window, so
+    `sumWindowWarnings` fired on every summed window in the file under `--table coarse` — the exact
+    flag the warning tells you to switch to.  Between this and the fuel bug in `collectSums`, the
+    table-blindness check was silent where it should have spoken and deafening where it should have
+    been silent: it had never once given a correct answer.
+
+    ⚠ You cannot decide "is `p` a period?" from `4p` samples of a function whose structure lives at
+    a larger scale.  Every candidate is now checked over the SAME full window. -/
 def measuredPeriod (f : Nat → Nat) : Option Nat :=
   (List.range periodCap).findSome? (fun i =>
     let p := i + 1
-    let probe := min (4 * p) periodProbe
-    if (List.range probe).all (fun j => f j == f (j + p)) then some p else none)
+    if (List.range (periodProbe - p)).all (fun j => f j == f (j + p)) then some p else none)
 
 /-- ⚠ An `--arr` generator is `evalQ`'d, which is not free; a table read inside `Circ.cost?`'s loop
     folding would pay for it once per cell.  Memoised over the probe window. -/
@@ -778,37 +833,46 @@ partial def hitsArrays (de : DefEnv) (fuel : Nat) (tn : List String) : SExpr →
               if (sexprVars q.2).any (fun x => tn.contains x) then some q.1 else none)
             if tn'.isEmpty then here else here ++ hitsArrays de (fuel - 1) tn' d.body
 
-/-- `(array, window width)` for every summed window in `e`, at the point `c`. -/
+/-- `(array, window width)` for every summed window in `e`, at the point `c`.
+
+    ⚠⚠⚠ **THE FUEL IS SPENT ONLY ON `define` EXPANSION — AND GETTING THAT WRONG SILENTLY DISARMED
+    THE WHOLE WARNING.**  The first version of this walk decremented on EVERY arm, structural ones
+    included.  `spec gUnloop3`'s clifford key is `cliffU3(…)`, whose body is an eleven-term `+`
+    chain, and each `.add` ate a unit; the walk ran dry inside `cliffU3Step`'s own ten-term chain
+    and NEVER REACHED `cxTable`, the only `Σ` over `Tanf` in the file.  So on the block LIMIT 2 is
+    entirely about — a `2^(2*w3) = 16`-row window over a period-8 table — `sumWindowWarnings`
+    returned `[]` and the report printed a clean `AGREES` with no warning at all.
+
+    ★ A WARNING THAT CANNOT FIRE IS WORSE THAN NO WARNING, because it is READ AS EVIDENCE OF
+    ABSENCE.  Fuel bounds RECURSIVE DEFINE EXPANSION and nothing else — exactly as in `evalQ`,
+    whose only fuel-consuming arm is `.app`.  Structural arms recurse on strict subterms of a
+    finite `SExpr` and need no bound. -/
 partial def collectSums (de : DefEnv) (fuel : Nat) (c : QCtx) : SExpr → List (String × Nat)
   | .sum v bd bo =>
       let here := match evalQ de 48 c bd with
-                  | some q => (hitsArrays de 8 [v] bo).eraseDups.map (fun nm => (nm, qToN q))
+                  | some q => (hitsArrays de 12 [v] bo).eraseDups.map (fun nm => (nm, qToN q))
                   | none   => []
-      if fuel == 0 then here
-      else here ++ collectSums de (fuel-1) c bd ++ collectSums de (fuel-1) (c.wv v 0) bo
+      here ++ collectSums de fuel c bd ++ collectSums de fuel (c.wv v 0) bo
   | .prod v bd bo =>
-      if fuel == 0 then [] else
-      collectSums de (fuel-1) c bd ++ collectSums de (fuel-1) (c.wv v 0) bo
+      collectSums de fuel c bd ++ collectSums de fuel (c.wv v 0) bo
   | .var _ | .lit _ | .pi | .iota => []
   | .neg a | .sqrt a | .log2 a | .exp a | .sin a | .cos a | .isqrt a | .ilog2 a | .floorE a =>
-      if fuel == 0 then [] else collectSums de (fuel-1) c a
+      collectSums de fuel c a
   | .add a b | .sub a b | .mul a b | .div a b | .fdiv a b | .mod a b | .pow a b | .shr a b
   | .max a b | .min a b | .xor a b | .omega a b =>
-      if fuel == 0 then [] else collectSums de (fuel-1) c a ++ collectSums de (fuel-1) c b
-  | .idx _ i | .amp _ i => if fuel == 0 then [] else collectSums de (fuel-1) c i
+      collectSums de fuel c a ++ collectSums de fuel c b
+  | .idx _ i | .amp _ i => collectSums de fuel c i
   | .iteCmp _ l r a b =>
-      if fuel == 0 then [] else
-      collectSums de (fuel-1) c l ++ collectSums de (fuel-1) c r
-        ++ collectSums de (fuel-1) c a ++ collectSums de (fuel-1) c b
+      collectSums de fuel c l ++ collectSums de fuel c r
+        ++ collectSums de fuel c a ++ collectSums de fuel c b
   | .bandRead _ lo hi st =>
-      if fuel == 0 then [] else
-      collectSums de (fuel-1) c lo ++ collectSums de (fuel-1) c hi ++ collectSums de (fuel-1) c st
+      collectSums de fuel c lo ++ collectSums de fuel c hi ++ collectSums de fuel c st
   | .appFun _ as x =>
-      if fuel == 0 then [] else
-      (as.map (collectSums de (fuel-1) c)).flatten ++ collectSums de (fuel-1) c x
+      (as.map (collectSums de fuel c)).flatten ++ collectSums de fuel c x
+  -- ⚠ THE ONLY FUEL-CONSUMING ARM.  A `define` may be recursive; nothing else here can diverge.
   | .app nm as =>
       if fuel == 0 then [] else
-      let here := (as.map (collectSums de (fuel-1) c)).flatten
+      let here := (as.map (collectSums de fuel c)).flatten
       match de.find? (fun p => p.1 == nm) with
       | none => here
       | some (_, d) =>
@@ -1438,6 +1502,53 @@ def printTables (ts : List TableInfo) : IO Unit := do
                | none   => s!"NO period ≤ {periodCap} over a {periodProbe}-row probe"
     IO.println s!"   table {t.name}: {t.src}   [{per}]"
 
+/-- ★★★ **CALIBRATE THE FAST PATH BEFORE ANYTHING USES IT.**  `natModPow` is a SECOND
+    implementation of `b^e % m`, and this file's opening argument is that a second implementation
+    is believed only after it is checked against the first.  So: every `b, e, m` in a small grid,
+    fast path against `(b^e) % m` computed the long way.  ⚠ The grid deliberately includes `m = 1`
+    (the `≤ 1` early return), `e = 0` (the `b^0 = 1` convention), `b = 0`, and `b > m`. -/
+def natModPowAgrees : Except String Unit := do
+  for b in List.range 12 do
+    for e in List.range 12 do
+      for m in List.range 12 do
+        if m > 1 then
+          let slow := (b ^ e) % m
+          let fast := natModPow b e m
+          if slow != fast then
+            throw s!"natModPow {b} {e} {m} = {fast} but ({b}^{e}) % {m} = {slow}"
+  -- ⚠ AND ONE AT THE SCALE THAT MOTIVATED IT: the slow side here is a 10,700-digit integer, so a
+  --   fast path that agrees only on small inputs would prove nothing about the case in hand.
+  let p := 35597
+  if natModPow 2 (p - 1) p != (2 ^ (p - 1)) % p then
+    throw s!"natModPow disagrees at the Fermat scale (b=2, e={p-1}, m={p})"
+  -- Fermat itself, as an independent oracle: 35597 is prime, so 2^(p-1) ≡ 1.
+  if natModPow 2 (p - 1) p != 1 then
+    throw s!"natModPow 2 {p-1} {p} = {natModPow 2 (p-1) p}, but Fermat says 1"
+  return ()
+
+/-- ★★★ **CALIBRATE `measuredPeriod` AGAINST PERIODS THAT ARE KNOWN.**  ⚠ This control is the one
+    that would have caught the `4p`-probe bug immediately: `coarse` has period 512 BY CONSTRUCTION
+    and the old probe called it 1.  A measurement with no known-answer test beside it is a number
+    nobody has ever checked.
+
+    ⚠⚠ THE PLATEAU CASE IS THE POINT.  `stair` below is constant on `[0, 100)` — precisely the
+    shape that fools a probe scaled to the candidate — so it is here on purpose, not for coverage. -/
+def measuredPeriodAgrees : Except String Unit := do
+  let cases : List (String × (Nat → Nat) × Option Nat) :=
+    [ ("fine",   tableFn .fine 0,                       some 8)
+    , ("fine@k3", tableFn .fine 3,                      some 8)
+    , ("coarse", tableFn .coarse 0,                     some 512)
+    , ("coarse@k3", tableFn .coarse 3,                  some 512)
+    , ("zero",   tableFn .zero 0,                       some 1)
+    , ("cycle5", fun j => #[3,1,4,1,5][j % 5]!,         some 5)
+    , ("stair",  fun j => (j / 100) % 7,                some 700)
+    , ("pAt-ish", fun j => #[35597,44071,46103,53719,55819,65171][j % 6]!, some 6) ]
+  for (nm, f, want) in cases do
+    let got := measuredPeriod f
+    if got != want then
+      throw s!"measuredPeriod {nm} = {got}, expected {want}"
+  return ()
+
 /-- ⚠⚠ **THE NEGATIVE CONTROL.**  Perturb ONE key of ONE already-agreeing block by `+1`, in a
     COPY of the parsed structure, and require the harness to report `DIVERGES` on THAT KEY AND NO
     OTHER.  A checker that cannot fail proves nothing — and asserting only that "something went
@@ -1540,10 +1651,58 @@ def controlsCX : List String :=
    "qclaPieceAddC", "qclaCtrlInPlace", "qclaCtrlInPlaceStd", "qclaRunwayAdd", "qclaRunwayAddC",
    "mulInPlaceConst", "cosetPrepFromZero", "cainxu2026"]
 
-def paperFiles : List (String × String × List String) :=
-  [ ("Gidney2025",      "FormalRV/Audit/Gidney2025/70_Gidney2025.prog",       controlsG25)
-  , ("GidneyEkera2021", "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog",      controlsGE)
-  , ("CainXu2026",      "FormalRV/Audit/CainXu2026/80_CainXu2026.prog",       controlsCX) ]
+/-! ### ★★★★ THE CONTROL LIST IS **DERIVED FROM THE PROOFS**, NOT FROZEN BESIDE THEM
+
+⚠⚠ THE LISTS ABOVE WERE CORRECT ON 2026-08-25 AND STALE BY **SIXTEEN COLUMNS** ONE DAY LATER.
+They freeze 58; `rg "^theorem (\w+)_R_count_parsed_holds" FormalRV/Audit` now returns **74**.  The
+papers closed `gLoop1`, `gLoop3`, `gLoop4`, `gLoop3Step`, `gLoop4Step`, `gUnloop3`, `gUnloop3Step`,
+`gLookupPP`, `tailAfterPrimes`, `ge2021Ideal`, `ge2021Unlookup`, `gLaRunwayAt`, `gLaRwAtLoaded`,
+`gModExpIdealLoaded`, `gMultiplyAddRwLoaded`, `mulFromLowConst` — and **the control set did not
+grow with them.**  A calibration set that does not track what it calibrates against is precisely
+the "green and dead" signal this file exists to refuse: every column the list forgets is a column
+whose `resource` line this harness silently stopped checking.
+
+★ It matters concretely here: **`gUnloop3` — the block LIMIT 2 is entirely about — was not in the
+frozen list at all.**  The table-blindness warning therefore never fired under `--controls`.
+
+⇒ The set is now SCRAPED from `theorem <g>_R_count_parsed_holds` in each paper's `ResourceProof.lean`.
+
+⚠⚠ **AND THE SCRAPE CANNOT SHRINK THE SET.**  Another agent owns `ResourceProof.lean` and may be
+mid-write; a short read would quietly retire controls, which is the same failure in a new costume.
+So the frozen list is a **FLOOR**: the set actually run is `derived ∪ floor`, and any floor name the
+scrape did NOT find is reported as a SCRAPE REGRESSION rather than silently dropped. -/
+
+def provedSuffix : String := "_R_count_parsed_holds"
+
+/-- ⚠ Read-only, and by TEXT: this file imports nothing from `FormalRV/Audit/`, so it never
+    contends with the agents that own those modules. -/
+def scrapeProved (path : String) : IO (List String) := do
+  if !(← System.FilePath.pathExists path) then return []
+  let src ← IO.FS.readFile path
+  return ((src.splitOn "
+").filterMap (fun ln =>
+    if ln.startsWith "theorem " then
+      let nm := (ln.drop 8).takeWhile (fun c => c.isAlphanum || c == '_')
+      if nm.endsWith provedSuffix then some ((nm.dropEnd provedSuffix.length).toString) else none
+    else none)).eraseDups
+
+/-- `(run set, floor names the scrape missed)`.  The union is what runs; the miss list is LOUD. -/
+def resolveControls (proofPath : String) (floor : List String) : IO (List String × List String) := do
+  let derived ← scrapeProved proofPath
+  if derived.isEmpty then
+    IO.println s!"   ⚠⚠ SCRAPE FOUND NOTHING in {proofPath} — falling back to the FROZEN floor of {floor.length}; the control set is only as current as that list"
+    return (floor, [])
+  let missed := floor.filter (fun n => !derived.contains n)
+  IO.println s!"   controls: {derived.length} scraped from {proofPath}, floor {floor.length}, running {((derived ++ floor).eraseDups).length}"
+  return (((derived ++ floor).eraseDups), missed)
+
+def paperFiles : List (String × String × String × List String) :=
+  [ ("Gidney2025",      "FormalRV/Audit/Gidney2025/70_Gidney2025.prog",
+     "FormalRV/Audit/Gidney2025/ResourceProof.lean",       controlsG25)
+  , ("GidneyEkera2021", "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog",
+     "FormalRV/Audit/GidneyEkera2021/ResourceProof.lean",  controlsGE)
+  , ("CainXu2026",      "FormalRV/Audit/CainXu2026/80_CainXu2026.prog",
+     "FormalRV/Audit/CainXu2026/ResourceProof.lean",       controlsCX) ]
 
 /-! ## §11 THE DRIVER -/
 
@@ -1609,6 +1768,13 @@ def usage : IO Unit := do
   IO.println "  the line reads.  The harness WARNS when that is the case; `--table coarse` is the"
   IO.println "  answer, and the period is MEASURED from the loaded table, never declared."
   IO.println ""
+  IO.println "  --controls runs the columns already PROVED in FormalRV/Audit/*/ResourceProof.lean."
+  IO.println "  ⚠ The set is SCRAPED from `theorem <g>_R_count_parsed_holds` at run time, UNIONED"
+  IO.println "  with a frozen floor so a mid-write read can never silently retire a control.  It"
+  IO.println "  EXITS NONZERO on a DIVERGES, on a control that named nothing, or on a negative"
+  IO.println "  control that did not fire on exactly its own key.  ⚠ UNPRICEABLE does NOT fail the"
+  IO.println "  run: it is a limit of this harness meeting the artifact, never a claim about a line."
+  IO.println ""
   IO.println "  --relax-undecidable accepts a point whose every DECIDABLE conjunct holds, and names"
   IO.println "  each conjunct it did NOT enforce.  ⚠ A FALSE conjunct still rejects.  The resulting"
   IO.println "  verdict is strictly weaker and every line of the report says so.  NOT used by"
@@ -1673,31 +1839,88 @@ or NAME=v1,v2,…"
     if o.relax then
       IO.println "  ⚠ --relax-undecidable IGNORED for --controls: a control must run STRICT."
     o := { o with relax := false }
+    -- ⚠⚠ THE ARITHMETIC FAST PATH IS CHECKED FIRST.  If `natModPow` and `^`-then-`%` disagree,
+    --   every `requires` verdict below is computed by an instrument that is wrong about
+    --   arithmetic, and no later green line means anything.  So this ABORTS, it does not warn.
+    match natModPowAgrees with
+    | .error e => do
+        IO.println s!"✗✗ FAST-PATH CALIBRATION FAILED — {e}"
+        IO.println "   `natModPow` disagrees with `(b^e) % m`.  Nothing below can be trusted."
+        IO.Process.exit 1
+    | .ok _ => IO.println "  ✔ natModPow ≡ (b^e) % m over the 12×12×12 grid, and at the Fermat scale (2^35596 mod 35597 = 1)"
+    match measuredPeriodAgrees with
+    | .error e => do
+        IO.println s!"✗✗ PERIOD CALIBRATION FAILED — {e}"
+        IO.println "   The table-blindness warning is computed from this number; a wrong period makes it fire on everything or on nothing.  Aborting."
+        IO.Process.exit 1
+    | .ok _ => IO.println "  ✔ measuredPeriod agrees with 8 known periods, including the 100-wide plateau that the old 4p-probe reported as period 1"
     let mut tot : Tally := {}
     let mut firstAgreeing : List (SpecBlock × BlockReport) := []
     let mut lastLoaded : Option Loaded := none
-    for (nm, path, ctl) in paperFiles do
+    let mut scrapeMissed : List String := []
+    let mut softMiss : List String := []
+    let mut total := 0
+    for (nm, path, proofPath, floor) in paperFiles do
       IO.println ""
-      IO.println s!"──────── {nm} ({ctl.length} proved columns) ────────"
+      IO.println s!"──────── {nm} ────────"
+      let (ctl, missed) ← resolveControls proofPath floor
+      scrapeMissed := scrapeMissed ++ missed.map (fun n => s!"{nm}:{n}")
+      total := total + ctl.length
       let (t, rs) ← runFile path ctl o
+      /- ⚠⚠ A CONTROL NAME THAT MATCHED NOTHING IS NOT ONE THING EITHER.
+           • a **FLOOR** name (hand-curated, known to have been a live control yesterday) that now
+             matches no `resource`-carrying block is a REGRESSION — something was renamed or
+             deleted out from under the calibration set.  That FAILS the run.
+           • a **SCRAPED** name that matches nothing is ordinary: `_R_count_parsed_holds` is proved
+             for columns whose spec block lives in another file.  That is reported LOUDLY and does
+             NOT fail — failing on it would train the reader to ignore the line. -/
+      softMiss := softMiss ++ (t.missingCtl.filter (fun n => !floor.contains n)).map
+                                (fun n => s!"{nm}:{n}")
       tot := { agree := tot.agree + t.agree, diverge := tot.diverge + t.diverge
              , unpriceable := tot.unpriceable + t.unpriceable
-             , missingCtl := tot.missingCtl ++ t.missingCtl.map (fun n => s!"{nm}:{n}") }
+             , missingCtl := tot.missingCtl
+                 ++ (t.missingCtl.filter (fun n => floor.contains n)).map (fun n => s!"{nm}:{n}") }
       if firstAgreeing.isEmpty then
         firstAgreeing := rs.filter (fun p => match p.2.verdict with | .agrees => true | _ => false)
         if !firstAgreeing.isEmpty then lastLoaded := (← load path o).toOption
-    let total := controlsG25.length + controlsGE.length + controlsCX.length
     IO.println ""
     IO.println "════════════════════════════════════════════════════════════════════════════════"
     IO.println s!"POSITIVE-CONTROL PASS RATE: {tot.agree}/{total} proved columns come back AGREES"
     IO.println s!"  DIVERGES on a proved column : {tot.diverge}   ⚠ any nonzero number here is a HARNESS BUG"
     IO.println s!"  UNPRICEABLE                 : {tot.unpriceable}"
+    if !softMiss.isEmpty then
+      IO.println s!"  ⚠ {softMiss.length} SCRAPED name(s) match no `resource`-carrying block in that paper's `.prog` — proved elsewhere, or the spec lives in another file: {softMiss}.  Reported, NOT failed."
     if !tot.missingCtl.isEmpty then
-      IO.println s!"  ⚠ CONTROL NAMES THAT MATCHED NO `resource`-CARRYING BLOCK: {tot.missingCtl}"
+      IO.println s!"  ⚠⚠ FLOOR CONTROL(S) THAT MATCHED NO `resource`-CARRYING BLOCK — A CALIBRATION REGRESSION: {tot.missingCtl}"
+    if !scrapeMissed.isEmpty then
+      IO.println s!"  ⚠⚠ SCRAPE REGRESSION — frozen floor name(s) the proofs no longer declare: {scrapeMissed}.  Either the theorem was renamed/retired, or `ResourceProof.lean` was read mid-write; the floor kept them in the run set, so nothing was silently dropped."
     IO.println "════════════════════════════════════════════════════════════════════════════════"
+    let mut negOK := false
     match lastLoaded with
-    | some l => let _ ← runNegativeControl l o firstAgreeing
+    | some l => negOK ← runNegativeControl l o firstAgreeing
     | none   => IO.println "  ✗ NEGATIVE CONTROL COULD NOT RUN — no agreeing block was produced"
+
+    /- ⚠⚠⚠ **THE VERDICT MUST BE ABLE TO GO RED, AND IT COULD NOT.**  Until now `--controls`
+       printed its failures and then fell off the end of `main`, so the process exited **0** no
+       matter what: a `DIVERGES` on a proved column, a negative control that never fired, a
+       control naming nothing — all of it exited 0.  The commit that shipped the previous version
+       cited "`--controls` → EXIT 0" as its evidence of passing; that evidence was VACUOUS, because
+       no run of any kind could produce anything else.  A green light wired to the mains is the
+       exact defect class this campaign exists to catch, and it was sitting in the checker. -/
+    IO.println ""
+    let mut fails : List String := []
+    if tot.diverge > 0 then
+      fails := fails ++ [s!"{tot.diverge} DIVERGES on a column that is TRUE BY THEOREM — a HARNESS bug"]
+    if !tot.missingCtl.isEmpty then
+      fails := fails ++ [s!"{tot.missingCtl.length} FLOOR control name(s) matched no `resource`-carrying block — the calibration set lost a column it used to check"]
+    if !negOK then
+      fails := fails ++ ["the NEGATIVE control did not fire on exactly its own key"]
+    if fails.isEmpty then
+      IO.println s!"✔✔ CONTROLS PASS — {tot.agree}/{total} AGREE, 0 DIVERGES, negative control fired on exactly its own key.  ({tot.unpriceable} UNPRICEABLE: a limit of THIS HARNESS meeting these artifacts, never a claim about a line.)"
+    else do
+      IO.println "✗✗ CONTROLS FAIL — exiting NONZERO:"
+      for f in fails do IO.println s!"     • {f}"
+      IO.Process.exit 1
   else if files.isEmpty then
     usage
   else
