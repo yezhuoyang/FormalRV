@@ -42,6 +42,14 @@ Three things happen, and they are the three the layer boundary is FOR:
    atomic latencies (a CNOT costs gate2q_ns; SYSTEM_MODEL_ASSUMPTIONS.md, `ge2021_cycle_time_us = 1`,
    `ftq_vm cycle_ns = 1000`), so a cycle count and its ns figure share a numeral.
 
+   ★★★ AND THE TIME IS A **GREEDY LIST SCHEDULE**, NOT A SERIAL CLOCK.  §1b is the scheduler and
+   `FormalRV/QParamSpecSys/Schedule.lean` is the model it mirrors AND the checker that grades it.
+   Every instruction starts at the earliest instant at or after its dependence release at which it
+   fits inside the machine's five ceilings.  ⚠ The seriality this replaced was ONE LINE —
+   `self.t += hold` — and removing it cut `surfaceRound` from 15 700 ns to 6 525 and `10_DJ`'s
+   makespan from 6 766 975 ns to 2 821 875 while every `resource` count stayed identical: the WORK
+   did not change, only when it happens.
+
 ## ⚠⚠ WHAT KEEPS THE OUTPUT SMALL — AND WHY THAT IS THE POINT
 
 The gadget and loop structure of the `.qec` SURVIVES.  A `.qec` gadget becomes a `.sysprog` gadget;
@@ -61,6 +69,7 @@ edited by other sessions; without the hash a listing that has drifted from its s
 indistinguishable from one that has not.  `--check` re-derives every file and reports any drift.
 """
 
+import bisect
 import hashlib
 import io
 import os
@@ -125,6 +134,41 @@ HOLD_TRANSIT = HOLD_ROUTE
 HOLD_REQ_ANC = HOLD_RESET
 
 UNIT = "ns"
+
+# ★★★ THE MACHINE'S SUPPLY — the five ceilings the greedy scheduler places against.
+#
+# ⚠⚠ EVERY NUMBER IS `FormalRV/System/Machine.lean`'s `surface_d3`, FIELD FOR FIELD, and that is the
+#    same record `scripts/FillSysResource.lean` writes into each listing's `machine { … }` block.
+#    A privately-chosen ceiling here would produce a schedule the checker prices against a DIFFERENT
+#    supply — which is the two-rails shape this layer spent forty-six modules learning to avoid.
+#
+# ⚠ `None` MEANS UNBOUNDED, AND IT IS NOT THE SAME AS A LARGE NUMBER.  `QParamSpecSys.Schedule.capOf`
+#   returns `Option Nat` for exactly this reason: an axis with no declared ceiling can never witness
+#   a block, so every tightness certificate resting on it passes for free.  Keep the `None` arm.
+#
+# ⚠ `qubits` / `maxPatches` IS DELIBERATELY ABSENT — `Schedule.lean` §1 says why: a qubit's lifetime
+#   runs `alloc_ancilla` → `consumes`, spanning many windows, so it is not an instantaneous additive
+#   weight.  `peakLive ≤ machine.qubits` stays a separate `machineFits` column, checked post-hoc.
+#   ⇒ A SCHEDULE THIS FILE CALLS FEASIBLE MAY STILL FAIL `machineFits` ON SPACE.
+RES = ("gates", "routes", "decoders", "factories", "bandwidth")
+NRES = len(RES)
+#           gates routes decoders factories bandwidth
+#           ↑maxParallelGates=4   ↑decoderService=8   ↑syndromeBandwidth=1024
+#                 ↑routingBandwidth=4     ↑factoryCount=1
+CAP = (4, 4, 8, 1, 1024)
+
+# ⚠ A REGISTER LETTER IS PART OF THE SITE KEY.  `QParamSpecSys.Schedule.SiteKey` is `Reg × Nat`:
+#   `a[0]` and `d[0]` are DIFFERENT QUBITS and a scheduler that keys on the index alone draws an
+#   edge between two things that never touch.  Small ints so the key hashes deterministically —
+#   Python randomises STRING hashing per process, and a set iteration order that moves between runs
+#   would make this emitter non-reproducible.
+REGK = {"q": 0, "d": 1, "a": 2}
+
+# ⚠ A SENTINEL ABOVE EVERY `idx`, so a `bisect` on `(fin, idx, node)` splits exactly at `fin > x`
+#   and never reaches the third component — a `_Node` has no ordering and comparing two is a
+#   `TypeError` that would only fire on the one input where two tasks share a `fin` and an `idx`.
+MAXIDX = float("inf")
+
 
 def hold_route(n):
     """`routeHold d n = d + 3*n` — AFFINE IN THE OPERAND COUNT, not keyed on the opcode.
@@ -496,69 +540,669 @@ def configure_distance(d):
     CHECKS_PER_PATCH = len(SURF_CHECKS)
     assert CHECKS_PER_PATCH == d * d - 1, (
         "rotatedSurface %d has %d checks, not d² - 1 = %d" % (d, CHECKS_PER_PATCH, d * d - 1))
-    SURFACE_ROUND_SPAN = emit_surface_round().t
+    # ⚠ THE CLIFFORD PRELUDE IS SCHEDULED UNDER THIS FILE'S OWN `ENV`/`BG`, so `configure_distance`
+    #   must run AFTER they are set.  `compile_file` orders it that way; the import-time call at the
+    #   foot of this module gets the empty point, which is the d = 3 library default it always got.
+    GADGETS.clear()
+    GADGETS["surfaceRound"] = Gadget("surfaceRound", ["dbase", "abase", "cbase"],
+                                     emit_surface_round())
+    SURFACE_ROUND_SPAN = GADGETS["surfaceRound"].span
 
 BASIS_Z, BASIS_X = 0, 1
 
 
-class Block:
-    """A block of instructions with a running clock, in CYCLES, relative to the block's start.
+# ═══════════════════════════════════════════════════════════════════════════════════════════════
+# §1b.  ★★★ THE GREEDY LIST SCHEDULER — where a `.sysprog` stops being one-instruction-at-a-time.
+#
+# ⚠⚠ WHAT THIS REPLACED WAS **ONE LINE**: `self.t += hold` after every instruction.  Everything else
+#    in this file was already parallel-ready — the times are absolute, the sites are named, the
+#    record bands are declared — so the seriality was never a modelling limitation.  It was an
+#    emitter that never asked whether two instructions could run at once.
+#
+# ★★★ **THE MODEL IS `FormalRV/QParamSpecSys/Schedule.lean`, AND THAT FILE IS THE CHECKER FOR WHAT
+#     THIS EMITS.**  Every definition below names the Lean one it mirrors.  A divergence in the EDGE
+#     RULES produces a listing this emitter believes legal and the checker refuses, and there is no
+#     mechanism closing that gap — it is watched by the refusal ladder alone (SYSTEM_SCHEDULE_PLAN.md
+#     §9 item 9).  So the mirroring is literal, including the places where it is conservative.
+#
+# ⚠⚠ **THE TWO `fitsAt`s ARE DIFFERENT PREDICATES, AND THAT IS DELIBERATE AND SOUND IN ONE DIRECTION
+#    ONLY.**  This emitter tests a candidate instant against the tasks it has ALREADY PLACED; the
+#    checker tests it against ALL OTHER tasks.  The all-others set is a superset of the placed
+#    prefix, and both the resource load and the site occupancy are monotone in the task set, so
+#
+#        ¬fits_prefix(t)  ⟹  ¬fits_all(t)
+#
+#    and greedy output therefore satisfies `tightAt`.  ★ THE CONVERSE DOES NOT HOLD AND IS NOT
+#    CLAIMED.  `Schedule.lean`'s own module header states the same thing from the other side.
+#
+# ★ NO HEURISTICS.  No priority reordering, no lookahead, no backtracking.  Each task is placed at
+#   the FIRST instant ≥ its dependence release at which it fits, in lowering order — which is
+#   already a topological order of the dependence graph, because `depBetween` returns `none` for
+#   `a.idx ≥ b.idx`.  A priority rule would place a task later than an earlier-feasible instant and
+#   `tightAt` would fail at that instruction; the tightness certificate is what forbids cleverness.
+#
+# ⚠ AND GREEDY IS NOT OPTIMAL, AND NO OPTIMALITY IS CLAIMED.  `tightAt` is a NO-LEFT-SHIFT (active
+#   schedule) property: no node could start earlier HOLDING EVERY OTHER NODE FIXED.  An earlier
+#   greedy choice can consume the axis a later critical node needed.
+# ═══════════════════════════════════════════════════════════════════════════════════════════════
 
-    ⚠ THE CLOCK IS SERIAL.  Every listing this repo ships is a serial schedule and
-    `QParamSpecSys.serialFits` is checked on all of them; emitting overlapping windows would be a
-    real parallel schedule and a different claim.  `serialFits`'s own docstring says so: "a genuinely
-    parallel listing SHOULD violate it, and the parallel-PPM work exists to produce exactly that".
+# ★ THE FILE'S PARAMETER POINT AND ITS BACKGROUND LOAD — module-level for exactly the reason
+#   `configure_distance` is: `main` compiles ONE FILE AT A TIME and threading them through `Block`,
+#   every `emit_*` and every `lower_*` is a much larger diff for the same guarantee.
+ENV = {}
+# ⚠⚠ **`idle_extract` IS SEEDED, NEVER SCHEDULED** — `Schedule.lean` §4 `backgroundOf`.  It runs at
+#    `@0` for the whole makespan and consumes `patches` decoder lanes CONTINUOUSLY, but a GADGET BODY
+#    contains no `idle_extract`, so a region scheduled against the machine's full `decoders` and then
+#    called under the program's background would exceed the cap.  Effective capacity is
+#    `cap − background`, UNIFORMLY, IN EVERY REGION.  It is excluded from the task list and from site
+#    exclusion, exactly as `occsOf` excludes it.
+BG = (0,) * NRES
+# ★ THE GADGET TABLE.  A `call` is ONE task whose duration is the callee's DECLARED span and whose
+#   footprint/demand are the callee's own — the callee is NOT inlined.  `.call` REPRESENTS,
+#   `resolve` COSTS is this layer's identity and it is what makes that legitimate.
+GADGETS = {}
+
+# ⚠⚠⚠ **THE FILE THAT CANNOT BE SCHEDULED AT ALL, NAMED — AND LEFT SERIAL RATHER THAN FAKED.**
+#
+# `None` normally.  A STRING when this file's BACKGROUND ALONE exceeds a machine ceiling, in which
+# case no instant of any schedule admits any instruction, `fitsAt` is identically FALSE, and a greedy
+# pass degenerates into scanning every breakpoint for every task and then giving up — O(n²) of
+# candidate testing to produce the serial answer anyway.
+#
+# ★ MEASURED, and it is a REAL PROPERTY OF THE ARTIFACT, not a scheduler limitation:
+#     `60_GE2021` declares **1192** logical patches and `70_Gidney2025` **681**, so their
+#     `idle_extract` lines demand 1192 / 681 decoder lanes CONTINUOUSLY against `surface_d3`'s
+#     `decoders: 8`.  Those two listings do not fit this machine before a single instruction is
+#     placed.  `SYSTEM_SCHEDULE_PLAN.md` §1 predicted exactly this and says what to do about it:
+#     *"that is a finding to report, not to absorb by widening the preset"*.
+#
+# ⇒ Such a file keeps the SERIAL clock, and its header says so in its own text.  Widening `CAP`
+#   until it fits, or dropping the offending axis, would turn an infeasible artifact into a green
+#   one — which is the exact vacuity this layer exists to refuse.
+SERIAL_REASON = None
+
+
+class Site(str):
+    """A named qubit — and its own printed form.
+
+    ⚠⚠ IT CARRIES THE `(register, index-EXPRESSION)` PAIR, not just the text.  `Schedule.SiteKey` is
+    `Reg × Nat` with the index **EVALUATED**: `d[9*Qbase]` at `Qbase = 0` and `d[0]` are the same
+    physical qubit and must collide, and comparing the printed `IdxExpr` would make them different
+    and the dependence edge between them would never be drawn.  Subclassing `str` keeps every
+    `", ".join(sites)` in this file working unchanged while the scheduler reads `.reg` / `.e`.
     """
+    def __new__(cls, reg, e):
+        s = str.__new__(cls, reg + "[" + fmt(e) + "]")
+        s.reg, s.e = reg, e
+        return s
 
-    def __init__(self, base=None, indent=2):
-        self.lines = []
-        self.t = 0                       # cycles since the block started
-        self.base = base if base is not None else lit(0)
-        self.indent = indent
 
-    def at(self):
-        return fmt(add(self.base, lit(self.t)))
-
-    def op(self, text, hold, sites, writes=None, reads=None, consumes=None, adaptive=False):
-        s = "@" + self.at() + " " + UNIT + "  " + text
-        if adaptive:
-            s += "  adaptive=1"
-        s += "  [" + ", ".join(sites) + "]"
-        if writes:
-            s += "  -> [" + ", ".join(writes) + "]"
-        if reads:
-            s += "  <- [" + ", ".join(reads) + "]"
-        if consumes:
-            s += "  consumes [" + ", ".join(consumes) + "]"
-        self.lines.append(" " * self.indent + s)
-        self.t += hold
-
-    def call(self, name, args):
-        self.lines.append(
-            " " * self.indent + "@" + self.at() + " " + UNIT + "  call " + name
-            + "(" + ", ".join(fmt(a) for a in args) + ")")
-
-    def raw(self, text):
-        self.lines.append(" " * self.indent + text)
-
-    def sub(self, base, extra_indent=2):
-        return Block(base, self.indent + extra_indent)
+class Band(str):
+    """A record band, and its own printed form.  `(base, len)` — half-open `[base, base+len)`."""
+    def __new__(cls, base, length):
+        s = str.__new__(cls, "s[" + fmt(base) + ":" + fmt(length) + "]")
+        s.base, s.length = base, length
+        return s
 
 
 def dsite(e):
-    return "d[" + fmt(e) + "]"
+    return Site("d", e)
 
 
 def asite(e):
-    return "a[" + fmt(e) + "]"
+    return Site("a", e)
 
 
 def qsite(e):
-    return "q[" + fmt(e) + "]"
+    return Site("q", e)
 
 
 def band(base, length):
-    return "s[" + fmt(base) + ":" + fmt(length) + "]"
+    return Band(base, length)
+
+
+def _keys(sites, env):
+    """`Schedule.Sched.siteKeys` — `(reg, idx.eval env)`, evaluated, deduplicated."""
+    return set((REGK[s.reg], ev(s.e, env)) for s in sites)
+
+
+def _ivs(bands, env):
+    """`Schedule.Sched.bandIvs` — evaluated half-open `(base, len)` intervals."""
+    return [(ev(b.base, env), ev(b.length, env)) for b in bands]
+
+
+def _bands_overlap(x, y):
+    """`Schedule.bandsOverlap`."""
+    return x[0] < y[0] + y[1] and y[0] < x[0] + x[1]
+
+
+def demand_of(kind, hold, read_bits):
+    """**THE DEMAND OF ONE INSTRUCTION ON ONE AXIS** — `Schedule.demandOf`, arm for arm.
+
+    ⚠ MEASUREMENT AND RESET ARE NOT GATES, and that is `wGate`'s modelling choice, not an oversight:
+    they run on the readout chain, which the `bandwidth` axis already bounds.  Counting them here
+    would bound one physical resource twice.
+
+    ⚠ `bandwidth` IS BITS PER µs AND THE DIVISOR IS IN ns — `opSyndromeRate`, ceiling, not
+    truncation: a decode carrying 24 bits in a 3 µs window needs 8 bits/µs and one carrying 25
+    needs 9.  Rounding down is the direction that under-sizes the link.
+    """
+    return (1 if kind in ("gate1q", "gate2q") else 0,                     # wGate
+            1 if kind == "route" else 0,                                  # wRoute
+            1 if kind == "decodeSyndrome" else 0,                         # wDecodeAt
+            1 if kind == "requestMagic" else 0,                           # wMagic
+            read_bits if hold == 0                                        # opSyndromeRate
+            else (read_bits * 1000 + hold - 1) // hold)
+
+
+def _peak_of(nodes):
+    """`Spec.peakOf`, per axis at once — the peak concurrent demand over a region's own schedule.
+
+    ⚠ HALF-OPEN `[s, e)`, so an instruction ending at `t` does NOT overlap one starting at `t`, and
+    ENDS ARE PROCESSED FIRST at a shared instant.  Ordering starts first would report an overlap of
+    one on every back-to-back pair — it would make every SERIAL region look parallel.
+    """
+    evs = []
+    for n in nodes:
+        evs.append((n.start, 1, n.demand))
+        evs.append((n.start + n.dur, 0, n.demand))
+    evs.sort(key=lambda e: (e[0], e[1]))
+    cur = [0] * NRES
+    peak = [0] * NRES
+    for (_, is_start, d) in evs:
+        for i in range(NRES):
+            cur[i] += d[i] if is_start else -d[i]
+            if cur[i] > peak[i]:
+                peak[i] = cur[i]
+    return tuple(peak)
+
+
+class _Node(object):
+    """**ONE SCHEDULING NODE** — `Schedule.Task`, field for field.
+
+    `siteHold == dur` ALWAYS.  ⚠ THE ROUTE GUARD IS NOT MODELLED, and `Schedule.Sched.taskOfOp`
+    states the honest reason: no `licenses [...]` clause exists in the grammar, so a corridor's
+    licence window cannot be read off the line.  In practice (D1) covers the common case — a route
+    names the qubits it brings together and the CNOT it licenses names them too — but a THIRD
+    instruction could still be scheduled between them without the corridor being held.  Stated here,
+    not silently assumed away, and mirrored rather than unilaterally strengthened: an emitter that
+    held corridors the checker does not would place instructions LATER than `tightAt` permits.
+    """
+    __slots__ = ("idx", "start", "dur", "sites", "writes", "reads",
+                 "adaptive", "is_decode", "demand")
+
+    def render(self, base, indent):
+        raise NotImplementedError
+
+    def footprint(self, env):
+        raise NotImplementedError
+
+    def emit_key(self):
+        """**THE TIME OF THIS NODE'S FIRST *RESOLVED* WINDOW** — the emission order key.
+
+        ⚠⚠ **NOT `start`, AND THE DIFFERENCE IS MEASURED, NOT STYLISTIC.**  `Spec.peakOf` sorts its
+        sweep events with `insertDesc`, an insertion sort whose recursion depth is how far each
+        element travels — and `Spec.lean` says in as many words that it is O(n) only because
+        *"`windows` yields events in PROGRAM ORDER, and a listing's start times are non-decreasing
+        down the text … A future listing that is both large AND badly out of order would degrade."*
+        THIS IS THAT LISTING.  Measured on the regenerated corpus, emitting in plain `start` order:
+
+            10_DJ  depth 486 · 30_MeasAdder 536 · **20_Grover 8 769**
+
+        and `20_Grover` KILLED the interpreter — `deep recursion was detected at 'interpreter'`,
+        `#sys_resource` dead before it printed a line.
+
+        ★ THE CAUSE IS `resolve` + `windows`, NOT THE EMISSION ORDER PER SE.  A `forRange` is visited
+        at its **LAST trip**, `(n-1) * period`, so a loop's windows land far later than the loop's
+        own `start`; anything the scheduler placed concurrently with the loop is emitted BEFORE it
+        and its window then sits thousands of events back.  Keying on the first resolved window puts
+        a loop where its windows actually are.
+
+        ★ AND IT IS STILL SAFE — re-parsing recovers the same dependence graph.  For every edge
+        `a → b` the schedule guarantees `b.start ≥ a.fin`, and `a.fin > a.emit_key()` for a loop
+        (`n*period > (n-1)*period`) and `a.fin ≥ a.emit_key()` otherwise, while
+        `b.emit_key() ≥ b.start`.  So every edge still points forward in emission order and
+        `depBetween`'s `a.idx < b.idx` guard admits exactly the same pairs.
+
+        ⚠ IT DOES NOT MAKE THE SEQUENCE ASCENDING, AND IT CANNOT.  A `call` expands IN PLACE into
+        windows spanning its whole declared span, so an op the scheduler placed concurrently with a
+        call must land out of order by up to the callee's resolved window count.  MEASURED RESIDUAL,
+        with `emit_key` + `emit_reach` in force:
+
+            01_primer 0 · 10_DJ / ex_DJ 104 · 20_Grover 156 · 30_MeasAdder / ex_MeasAdder 156
+            (serial baseline: 0 everywhere — the sequence was perfectly ascending)
+
+        so the depth is bounded by ONE `surfaceRound` expansion and no longer scales with the
+        program.  A future listing whose gadgets are much larger would need `Spec.sortBy` to stop
+        being an insertion sort, which is a CHECKER change and out of this step's scope.
+        """
+        return self.start
+
+    def emit_reach(self):
+        """How far past `emit_key()` this node's LAST resolved window starts.
+
+        ★ THE TIE-BREAK, AND IT IS WORTH ONE LINE: at a shared `emit_key` there can be no
+        dependence edge (an edge forces `b.start ≥ a.fin > a.emit_key()`), so any order is legal —
+        and emitting the SHORT node first costs the short node nothing while emitting it last costs
+        it a travel of the long node's whole resolved window count.  On `20_Grover` that single
+        distinction is most of the 8 769.
+        """
+        return 0
+
+
+class _Op(_Node):
+    """One instruction."""
+    __slots__ = ("text", "site_txt", "w_txt", "r_txt", "c_txt")
+
+    def __init__(self, idx, text, hold, sites, writes, reads, consumes, adaptive, kind):
+        self.idx, self.dur, self.start = idx, hold, 0
+        self.text, self.site_txt = text, sites
+        self.w_txt, self.r_txt, self.c_txt = writes or [], reads or [], consumes or []
+        self.adaptive = adaptive
+        self.is_decode = (kind == "decodeSyndrome")
+        if SERIAL_REASON:
+            # ⚠ NOT AN OPTIMIZATION DRESSED AS A SHORTCUT: on a file that cannot be scheduled the
+            #   footprint is never consulted, and computing it is what makes `60_GE2021` (2 697
+            #   extractions × a 1 457-site `rotatedSurface 27` footprint) take minutes.
+            self.sites, self.writes, self.reads = frozenset(), [], []
+            self.demand = (0,) * NRES
+        else:
+            self.sites, self.writes, self.reads = self.footprint(ENV)
+            self.demand = demand_of(kind, hold, sum(l for (_, l) in self.reads))
+
+    def footprint(self, env):
+        # ⚠⚠ `qubits ++ consumes`, WHICH IS A **SUPERSET** OF WHAT `occsOf` USES, DELIBERATELY.
+        #    `occsOf` maps `qubits` alone; disjointness on supersets implies it on subsets, so a
+        #    schedule this file calls feasible is one `siteExclusive` also accepts.  It is NOT "the
+        #    same predicate reused" and must not be documented as such.
+        return (_keys(self.site_txt, env) | _keys(self.c_txt, env),
+                _ivs(self.w_txt, env), _ivs(self.r_txt, env))
+
+    def render(self, base, indent):
+        s = "@" + fmt(add(base, lit(self.start))) + " " + UNIT + "  " + self.text
+        if self.adaptive:
+            s += "  adaptive=1"
+        s += "  [" + ", ".join(self.site_txt) + "]"
+        if self.w_txt:
+            s += "  -> [" + ", ".join(self.w_txt) + "]"
+        if self.r_txt:
+            s += "  <- [" + ", ".join(self.r_txt) + "]"
+        if self.c_txt:
+            s += "  consumes [" + ", ".join(self.c_txt) + "]"
+        return [" " * indent + s]
+
+
+class _Call(_Node):
+    """**A CALL IS ONE TASK, AND THE CALLEE IS NOT INLINED** — `Schedule.Sched.callTask`.
+
+    - **Duration** is the callee's DECLARED span, which `gadgetSpanOK` already refuses when short.
+    - **Demand** is the callee's own PEAK per axis.  ⚠ Two concurrent calls therefore demand
+      `peak(A) + peak(B)`, an over-estimate since peaks need not align.  It can only over-serialize,
+      never admit an infeasible schedule.
+    - **The footprint is flattened in time**: the call holds every site it will ever touch for its
+      whole span.  Conservative, and the price of not inlining.  It is also what makes a gadget's
+      reuse of a fixed ancilla base across trips DISCOVERED as a serializing dependence rather than
+      surviving by luck.
+
+    ⚠⚠ AN UNKNOWN CALLEE IS A HARD ERROR, NOT A ZERO-COST TASK.  This used to be
+    `ctx["gadget_span"].get(name, 0)`; pricing an unresolvable call at zero is how a whole gadget
+    disappears from a cost with the check still green.
+    """
+    __slots__ = ("name", "args", "gad")
+
+    def __init__(self, idx, name, args, gad):
+        self.idx, self.name, self.args, self.gad = idx, name, args, gad
+        self.start, self.dur = 0, gad.span
+        self.adaptive, self.is_decode = gad.adaptive, gad.is_decode
+        self.demand = gad.peak
+        if SERIAL_REASON:
+            self.sites, self.writes, self.reads = frozenset(), [], []
+            self.demand = (0,) * NRES
+        else:
+            self.sites, self.writes, self.reads = self.footprint(ENV)
+
+    def emit_reach(self):
+        return self.gad.span
+
+    def footprint(self, env):
+        # ★ RESOLVED AT **THIS** CALL SITE'S ACTUAL ARGUMENTS.  `ev(subst(e, σ), env)` is
+        #   `ev(e, env ∘ σ)`, so binding each formal to its evaluated actual is exactly what
+        #   `resolveStep` + `IdxExpr.eval` compute — with no substitution walk.
+        return self.gad.footprint(tuple(ev(a, env) for a in self.args), env)
+
+    def render(self, base, indent):
+        return [" " * indent + "@" + fmt(add(base, lit(self.start))) + " " + UNIT
+                + "  call " + self.name + "(" + ", ".join(fmt(a) for a in self.args) + ")"]
+
+
+class _Loop(_Node):
+    """**A `forRange` IS ONE MACRO-TASK** — `Schedule.Sched.loopTask`.
+
+    `dur = max(trips,1) × period`, `demand` = the body's own peak, `sites` = the body's footprint
+    with the loop variable unbound (⇒ `0`, which is what `env` gives it in the checker too).
+
+    ⚠ NO SOFTWARE PIPELINING: `period := bodySpan`, so trips never overlap.  `windows` visits only
+    the LAST trip, so a shorter period is unstatable to this checker anyway — loop-level parallelism
+    is left on the table, deliberately and visibly.
+    """
+    __slots__ = ("header", "inner", "trip", "lag")
+
+    def __init__(self, idx, header, inner, var_name, period, trips):
+        self.idx, self.header, self.inner = idx, header, inner
+        self.trip = mul(var(var_name), lit(period))
+        self.start, self.dur = 0, max(trips, 1) * period
+        # ★ WHERE `windows` ACTUALLY VISITS THIS LOOP: the LAST trip, `(n-1) * period`.  See
+        #   `_Node.emit_key` for why the emitter has to know that.
+        self.lag = max(trips - 1, 0) * period
+        self.adaptive, self.is_decode = inner.adaptive, inner.is_decode
+        self.demand = inner.peak
+        if SERIAL_REASON:
+            self.sites, self.writes, self.reads = frozenset(), [], []
+            self.demand = (0,) * NRES
+        else:
+            self.sites, self.writes, self.reads = self.footprint(ENV)
+
+    def footprint(self, env):
+        return self.inner.footprint(env)
+
+    def emit_key(self):
+        return self.start + self.lag
+
+    def emit_reach(self):
+        # `windows` visits ONE trip, so the reach is the body's span, not the loop's.
+        return self.inner.t
+
+    def render(self, base, indent):
+        # ★ THE BODY'S TIMES CARRY THE TRIP OFFSET.  `QParamSpecSys.windows` visits a loop body at
+        #   `(trips - 1) * period` and then reads each op's own `startAt`, so a body written at
+        #   trip-relative times reports the LAST trip at the FIRST trip's clock.
+        return ([" " * indent + self.header]
+                + self.inner.render(add(add(base, lit(self.start)), self.trip)))
+
+
+class Block:
+    """**ONE REGION** — a gadget body, the program body, or a loop body — and its greedy schedule.
+
+    ⚠⚠ EACH REGION IS SCHEDULED INDEPENDENTLY, ON ITS OWN RELATIVE CLOCK, and nothing is scheduled
+    ACROSS regions.  `Schedule.lean` §8 gives the three reasons, all fatal to the alternative: a
+    gadget called from two hundred sites cannot be tight at all of them; `releaseOf` is quadratic and
+    `20_Grover` resolves to ~39 000 ops; and a loop body's `startAt` is TRIP-relative.
+
+    `op()` RECORDS a pending instruction — it no longer advances a clock.  `finalize()` runs the
+    greedy pass and assigns starts; `render()` emits the `@t` lines IN START ORDER; `self.t` ends up
+    as the region's MAKESPAN, so gadget `spans` and loop periods stay correct.
+
+    ★ EMISSION ORDER IS NOT COSMETIC — see `_Node.emit_key`, which is where the key is chosen and
+    where the 8 769-deep insertion sort that killed `#sys_resource` on `20_Grover` is recorded.
+    """
+
+    def __init__(self, base=None, indent=2):
+        self.nodes = []
+        self.raws = []
+        self.t = 0                       # ⇒ the region's MAKESPAN, after `finalize()`
+        self.base = base if base is not None else lit(0)
+        self.indent = indent
+        self.peak = (0,) * NRES
+        self.adaptive = False
+        self.is_decode = False
+        self.over_cap = 0                # ⚠ tasks that alone exceed a ceiling — see `_place`
+        self._final = False
+
+    # ── recording ────────────────────────────────────────────────────────────────────────────
+    def op(self, text, hold, sites, writes=None, reads=None, consumes=None, adaptive=False,
+           kind=None):
+        assert kind is not None, "every instruction must name its `SysOpKind` — the demand is keyed on it"
+        self.nodes.append(_Op(len(self.nodes), text, hold, sites, writes, reads, consumes,
+                              adaptive, kind))
+
+    def call(self, name, args, gad=None):
+        if gad is None:
+            gad = GADGETS.get(name)
+        assert gad is not None, (
+            "call to an UNDECLARED gadget %r.  Pricing an unresolvable call at zero is how a whole "
+            "gadget disappears from a cost with the check still green; the `.sysprog` parser refuses "
+            "it too." % name)
+        self.nodes.append(_Call(len(self.nodes), name, args, gad))
+
+    def loop(self, header, inner, var_name, period, trips):
+        """Record a `for` as ONE macro-task.  `inner` must already be `finalize()`d."""
+        self.nodes.append(_Loop(len(self.nodes), header, inner, var_name, period, trips))
+
+    def raw(self, text):
+        """A LITERAL line, unscheduled.  ⚠ Emitted after every scheduled line of this region, in
+        insertion order — it occupies no time and names no site, so the scheduler has nothing to
+        place it against.  The `for` header travels inside `_Loop` now, which is what keeps a loop's
+        header adjacent to its own body."""
+        self.raws.append(" " * self.indent + text)
+
+    def sub(self, base=None, extra_indent=2):
+        return Block(base, self.indent + extra_indent)
+
+    # ── the greedy pass ──────────────────────────────────────────────────────────────────────
+    def finalize(self):
+        """**PLACE EVERY TASK AT THE EARLIEST INSTANT ≥ ITS RELEASE AT WHICH IT FITS.**"""
+        if self._final:
+            return self
+        self._final = True
+        if SERIAL_REASON:
+            # ⚠⚠ THE OLD CLOCK, KEPT ON PURPOSE AND ONLY HERE.  `self.t += hold` after every
+            #    instruction — see `SERIAL_REASON` for the one condition under which this is the
+            #    honest answer rather than the thing this section replaced.
+            clock = 0
+            for b in self.nodes:
+                b.start = clock
+                clock += b.dur
+            self.t = clock
+            self.peak = _peak_of(self.nodes)
+            self.adaptive = any(n.adaptive for n in self.nodes)
+            self.is_decode = any(n.is_decode for n in self.nodes)
+            return self
+        # ★★ `placed` IS KEPT SORTED BY `fin`, AND THAT IS A COMPLEXITY FIX, NOT A STYLE ONE.
+        #    Every predicate below cares only about tasks still RUNNING at the instant being tested
+        #    (`a.fin > t`), and a task placed long ago never is.  Scanning the whole prefix makes
+        #    `finalize` quadratic in the region's size, and `surfaceRound` at the two PAPER distances
+        #    is ~5 000 instructions (`rotatedSurface 27` has 728 checks), where the quadratic form
+        #    does not finish.  ⚠ The `idx` in the key is what keeps the tuples comparable — it is
+        #    unique, so `bisect` never has to compare two `_Node`s.
+        placed = []                      # (fin, idx, node), ascending by fin
+        banded = []                      # the subset declaring a record band — same order
+        site_last = {}                   # site key → the greatest `siteFin` among placed holders
+        for b in self.nodes:
+            rel = self._release(placed, banded, site_last, b)
+            b.start = self._place(placed, b, rel)
+            fin = b.start + b.dur
+            for k in b.sites:
+                if fin > site_last.get(k, 0):
+                    site_last[k] = fin
+            bisect.insort(placed, (fin, b.idx, b))
+            if b.writes or b.reads:
+                bisect.insort(banded, (fin, b.idx, b))
+        self.t = max([n.start + n.dur for n in self.nodes] or [0])
+        self.peak = _peak_of(self.nodes)
+        self.adaptive = any(n.adaptive for n in self.nodes)
+        self.is_decode = any(n.is_decode for n in self.nodes)
+        return self
+
+    @staticmethod
+    def _release(placed, banded, site_last, b):
+        """**THE EARLIEST INSTANT `b` COULD LEGALLY START, IGNORING RESOURCES** — `releaseOf`.
+
+        (D1) SITE, λ = 0.  Any shared `(reg, idx)`.  There is no commuting analysis at this layer:
+             `SysOp.qubits` is one undifferentiated list with no per-site mode, so RAW, WAR and WAW
+             are indistinguishable and every op on a qubit is read-modify-write.
+        (D2) RECORD, λ = 0.  Overlapping evaluated bands, in ALL THREE directions.  ★ This is the
+             first time `->` / `<-` are LOAD-BEARING — nothing in this repo read `writes` as a
+             dependency before.  Under the single-assignment record discipline WAW and WAR should
+             never fire, so a hit there is a DEFECT in this emitter's band allocation.
+        (D3) REACTION, λ = react.  An `adaptive` instruction after ANY earlier decode.  ⚠ DEAD ON
+             THIS CORPUS — nothing here sets `adaptive` — and written anyway so the emitter does not
+             quietly diverge from the checker the day something does.
+
+        ⚠ NO OPCODE SPECIAL CASE APPEARS ANYWHERE IN HERE.
+
+        ★ THE SITE TERM IS A DICTIONARY LOOKUP, NOT A SCAN, AND IT IS EXACT.  `relEnd .site = siteFin`
+          and `siteHold == dur` in this model, so a site edge and a record edge release at the same
+          instant and `max` over the two is the same number the fold computes.
+        """
+        rel = 0
+        for k in b.sites:
+            f = site_last.get(k, 0)
+            if f > rel:
+                rel = f
+        if b.writes or b.reads:
+            # ⚠ ONLY THE SUFFIX WITH `fin > rel` CAN RAISE THE RELEASE, so the rest is skipped —
+            #   an EXACT optimization, not an approximation: `max(rel, fin) = rel` when `fin ≤ rel`.
+            for (fin, _, a) in banded[bisect.bisect_right(banded, (rel, MAXIDX, None)):]:
+                if (any(_bands_overlap(r, w) for r in b.reads for w in a.writes)
+                        or any(_bands_overlap(w, x) for w in b.writes for x in a.writes)
+                        or any(_bands_overlap(w, r) for w in b.writes for r in a.reads)):
+                    if fin > rel:
+                        rel = fin
+        if b.adaptive:
+            for (fin, _, a) in placed:
+                if not a.is_decode:
+                    continue
+                if a.sites & b.sites:
+                    continue            # a SITE edge already orders them, at λ = 0
+                if fin + REACT > rel:
+                    rel = fin + REACT
+        return rel
+
+    def _place(self, placed, b, rel):
+        """The first candidate instant ≥ `rel` at which `b` fits — `candidates` + `fitsAt`.
+
+        ★★★ THIS IS WHAT MAKES `tightAt` TRUE BY CONSTRUCTION.  Either `start == rel`, or every
+        earlier candidate was infeasible.  The candidate set is the release plus every breakpoint
+        above it, and the breakpoints are exactly where the load can jump — so testing them is
+        complete: if ANY instant in `[rel, start)` fitted, a CANDIDATE would (`Schedule.lean` §6,
+        `candidate_witnesses_earlier_start`).
+        """
+        if self._fits(placed, b, rel):
+            return rel
+        # ⚠ ONLY BREAKPOINTS ABOVE `rel` ARE CANDIDATES, and a task with `fin ≤ rel` contributes
+        #   neither of its two (its start is ≤ its fin ≤ rel) — so the ACTIVE SUFFIX is the whole
+        #   candidate set, exactly.
+        act = placed[bisect.bisect_right(placed, (rel, MAXIDX, None)):]
+        cands = sorted(set(u for (fin, _, a) in act for u in (a.start, fin) if u > rel))
+        for c in cands:
+            if self._fits(placed, b, c):
+                return c
+        # ⚠⚠ NOTHING FITS ANYWHERE — the task ALONE exceeds a ceiling, so no schedule of any shape
+        #    admits it.  Placed after everything (where the load is the background alone) and
+        #    COUNTED, because a placement that cannot be honoured is a finding, not a rounding.
+        self.over_cap += 1
+        return placed[-1][0] if (placed and placed[-1][0] > rel) else rel
+
+    @staticmethod
+    def _fits(placed, b, t):
+        """**COULD `b` RUN OVER `[t, t + dur)` WITHOUT VIOLATING ANYTHING?** — `fitsAt`.
+
+        ⚠ WHOLE-WINDOW, NOT SINGLE-INSTANT.  A placed task may START inside `b`'s window, so the
+        load is not maximal at `t` and testing `t` alone would certify a placement that
+        oversubscribes halfway through.  Finite because the load only jumps at starts and ends —
+        and only STARTS can raise it, which is why the sweep below is exact.
+
+        ⚠⚠ `b` IS EXCLUDED FROM ITS OWN LOAD.  Here that is free (it is not in `placed` yet); in the
+        checker it is the single line `others` and without it `scheduleFeasible` is identically
+        FALSE on any op that names a qubit — i.e. every op in the corpus.
+        """
+        hi = t + b.dur
+        cur = list(BG)
+        evs = []
+        # ★ THE ACTIVE SUFFIX ONLY — a task already finished by `t` is in neither the load nor the
+        #   site conjunct, and `placed` is ordered by `fin`, so it is one slice.
+        act = placed[bisect.bisect_right(placed, (t, MAXIDX, None)):]
+        for (afin, _, a) in act:
+            if a.start > t and a.start >= hi:
+                continue
+            if a.start <= t:
+                for i in range(NRES):
+                    cur[i] += a.demand[i]
+                if afin < hi:
+                    evs.append((afin, 0, a.demand))
+            else:
+                evs.append((a.start, 1, a.demand))
+                if afin < hi:
+                    evs.append((afin, 0, a.demand))
+        peak = list(cur)
+        if evs:
+            evs.sort(key=lambda e: (e[0], e[1]))   # ENDS before STARTS at a shared instant
+            for (_, is_start, d) in evs:
+                for i in range(NRES):
+                    cur[i] += d[i] if is_start else -d[i]
+                    if cur[i] > peak[i]:
+                        peak[i] = cur[i]
+        for i in range(NRES):
+            c = CAP[i]
+            if c is not None and peak[i] + b.demand[i] > c:
+                return False
+        # ⚠ THE SITE CONJUNCT.  It can never bite against the PLACED PREFIX — `rel` already
+        #   dominates every shared site's `siteFin` — but it is written because the predicate it
+        #   mirrors has it, and because the day `siteHold > dur` (a route guard with a `licenses`
+        #   clause) it starts biting and its absence would be silent.
+        for (afin, _, a) in act:
+            if t + b.dur <= a.start:
+                continue
+            if b.sites & a.sites:
+                return False
+        return True
+
+    # ── the footprint of the whole region, at an arbitrary parameter point ────────────────────
+    def footprint(self, env):
+        sites, writes, reads = set(), [], []
+        for n in self.nodes:
+            s, w, r = n.footprint(env)
+            sites |= s
+            writes += w
+            reads += r
+        return sites, writes, reads
+
+    # ── rendering ────────────────────────────────────────────────────────────────────────────
+    def render(self, base=None):
+        """The region's lines, **IN START ORDER**, `(start, idx)`-sorted."""
+        self.finalize()
+        b = self.base if base is None else base
+        out = []
+        for n in sorted(self.nodes, key=lambda n: (n.emit_key(), n.emit_reach(), n.idx)):
+            out.extend(n.render(b, self.indent))
+        return out + self.raws
+
+    @property
+    def lines(self):
+        return self.render()
+
+
+class Gadget:
+    """A callable region: its formals, its scheduled body, and the summary a caller prices it by.
+
+    ⚠ THE SPAN, THE PEAK, `adaptive` AND `isDecode` ARE ARGUMENT-INDEPENDENT — every hold here is a
+    machine constant and every declared band length is a literal — so they are computed ONCE.  Only
+    the FOOTPRINT moves with the arguments, and that is cached per evaluated argument tuple.
+    """
+    __slots__ = ("name", "formals", "block", "span", "peak", "adaptive", "is_decode", "_fp")
+
+    def __init__(self, name, formals, block):
+        block.finalize()
+        self.name, self.formals, self.block = name, formals, block
+        self.span = max(1, block.t)
+        self.peak, self.adaptive, self.is_decode = block.peak, block.adaptive, block.is_decode
+        self._fp = {}
+
+    def footprint(self, actuals, env):
+        # ⚠ THE AMBIENT ENV IS PART OF THE KEY.  A gadget body should reference only its own formals
+        #   and loop variables, but "should" is not a check: if a free name in the body resolves
+        #   differently under two callers' envs, a key on the actuals alone would hand the second
+        #   caller the FIRST one's footprint and the dependence edges would be about the wrong
+        #   qubits.  `env` is small (the witness plus the enclosing formals), so this costs nothing.
+        key = (actuals, tuple(sorted(env.items())))
+        hit = self._fp.get(key)
+        if hit is None:
+            e2 = dict(env)
+            for (f, a) in zip(self.formals, actuals):
+                e2[f] = a
+            hit = self.block.footprint(e2)
+            self._fp[key] = hit
+        return hit
 
 
 def emit_surface_round():
@@ -573,20 +1217,20 @@ def emit_surface_round():
     for k, (isX, anc, supp) in enumerate(SURF_CHECKS):
         a = asite(add(ab, lit(anc)))
         ds = [dsite(add(db, lit(q))) for q in supp]
-        b.op("alloc_ancilla", hold_alloc(1), [a])
+        b.op("alloc_ancilla", hold_alloc(1), [a], kind="allocAncilla")
         if isX:
-            b.op("H", HOLD_1Q, [a])
-        b.op("route", hold_route(1 + len(supp)), [a] + ds)
+            b.op("H", HOLD_1Q, [a], kind="gate1q")
+        b.op("route", hold_route(1 + len(supp)), [a] + ds, kind="route")
         for d_ in ds:
-            b.op("CNOT", HOLD_2Q, [a, d_] if isX else [d_, a])
+            b.op("CNOT", HOLD_2Q, [a, d_] if isX else [d_, a], kind="gate2q")
         # ★ EACH CHECK WRITES ITS OWN PARITY BIT, and it is DECLARED.  `SysOp.writes` exists because
         #   a decoder's input size reconstructed from `rounds x patches x checks` reports the MODEL's
         #   number whatever the program does — measurably so: "the VM's syndrome figure was invariant
         #   to an 8x swing in decode volume".  ⚠ `90_PhysExtraction_d3` declares none, so its
         #   `decode_bits: 0` is a claim about nothing; this corpus states the volume.
         b.op("measure  basis=" + str(BASIS_X if isX else BASIS_Z), HOLD_MEAS, [a],
-             writes=[band(add(cb, lit(k)), lit(1))], consumes=[a])
-    return b
+             writes=[band(add(cb, lit(k)), lit(1))], consumes=[a], kind="measure")
+    return b.finalize()
 
 
 SURFACE_ROUND_SPAN = None       # filled in at import time, below
@@ -623,8 +1267,7 @@ def emit_extract_gadget(patches, rounds):
     b = Block(indent=2)
     ab, cb = var("abase"), var("cbase")
     v = "r"
-    period = SURFACE_ROUND_SPAN * patches
-    inner = b.sub(mul(var(v), lit(period)), extra_indent=2)
+    inner = b.sub(extra_indent=2)
     for p in range(patches):
         inner.call("surfaceRound", [
             var("d%d" % p),
@@ -632,16 +1275,22 @@ def emit_extract_gadget(patches, rounds):
             add(add(cb, mul(var(v), lit(CHECKS_PER_PATCH * patches))),
                 lit(CHECKS_PER_PATCH * p)),
         ])
-        inner.t += SURFACE_ROUND_SPAN
+    # ★ THE PERIOD IS THE BODY'S **SCHEDULED** SPAN now, not `patches × SURFACE_ROUND_SPAN`.
+    #   ⚠⚠ AND ON THIS CORPUS THE TWO ARE EQUAL, FOR A REASON WORTH STATING: the `patches` calls sit
+    #      on distinct FORMALS `d0`, `d1`, … which the site key EVALUATES, and an unbound formal
+    #      evaluates to `0` — so every one of them names `d[0 … d²-1]` and (D1) serializes them.  A
+    #      design note predicted these would "collapse to concurrent calls bounded only by gates and
+    #      routes"; that prediction is REFUTED by the evaluated-key rule, and the rule is the
+    #      CHECKER's.  Scheduling them concurrently here would emit a region `Schedule.lean` refuses.
+    inner.finalize()
+    period = max(1, inner.t)
     # ⚠⚠⚠ **`ns`, NOT `µs` — `period` IS ALREADY IN NANOSECONDS.**  The only one of the three
-    #   loop emitters (cf. :1089, :1109) that mislabelled its unit, and HARMLESS only because
+    #   loop emitters (cf. `lower_block`) that mislabelled its unit, and HARMLESS only because
     #   `QParamSpecSys.windows` discarded the unit too.  The moment `Time.toNs` was wired in,
     #   every generated listing spread its trips 1000× apart: `10_DJ`'s peak live count moved
     #   44 → 75 and `20_Grover` stopped computing at all.  TWO BUGS THAT CANCELLED.
-    b.raw("for 0 \u2264 %s < %d every %d ns:" % (v, rounds, period))
-    b.lines.extend(inner.lines)
-    b.t = rounds * period
-    return b
+    b.loop("for 0 \u2264 %s < %d every %d ns:" % (v, rounds, period), inner, v, period, rounds)
+    return b.finalize()
 
 
 # ═══════════════════════════════════════════════════════════════════════════════════════════════
@@ -973,7 +1622,7 @@ def lower_stmt(st, b, ctx):
         #      counts `allocs := 1` per INSTRUCTION, so splitting would break the 1:1 with the
         #      `.qec`'s own `allocs:` claim and add an unmodelled reset hold per extra line.
         sites = [asite(add(lo, lit(j))) for j in range(n)]
-        b.op("alloc_ancilla", hold_alloc(n), sites)
+        b.op("alloc_ancilla", hold_alloc(n), sites, kind="allocAncilla")
         return
 
     if k == "merge":
@@ -986,7 +1635,7 @@ def lower_stmt(st, b, ctx):
         lo = parse_idx(st.lo)
         sites = [qsite(patch_expr(r, blk, ctx)) for (_, r, blk, _) in fs]
         sites.append(asite(lo))
-        b.op("route", hold_route(len(sites)), sites)
+        b.op("route", hold_route(len(sites)), sites, kind="route")
         # ★★ REMEMBER WHICH PATCHES THIS SEAM JOINED.  The `extract` that follows names the MERGED
         #    block (`T0[0][0]`), and a merged block has no data qubits of its own — it IS its
         #    operands.  Without this table the extraction would have to guess they are contiguous,
@@ -1037,11 +1686,21 @@ def lower_stmt(st, b, ctx):
         #    ★ `ctx["extbase"]` is the `.qec`'s own declared `anc:` total, so extraction ancillas
         #      are disjoint from every seam band BY CONSTRUCTION and the disjointness is checkable
         #      against one number in the source header.
-        #    ★ EXTRACTIONS MAY SHARE that region with each other: each check is
-        #      `alloc_ancilla … measure … consumes`, and the schedule is SERIAL (`serialFits` is
-        #      checked on every listing here), so no two extractions are ever live at once.
-        b.call("extractP%dR%d" % (patches, rounds), bases + [ctx["extbase"], lo])
-        b.t += rounds * patches * SURFACE_ROUND_SPAN
+        #    ⚠⚠ **THE "EXTRACTIONS MAY SHARE THAT REGION" ARGUMENT USED TO REST ON THE SERIAL CLOCK
+        #       AND NO LONGER DOES.**  It read: "each check is `alloc_ancilla … measure … consumes`
+        #       and the schedule is SERIAL, so no two extractions are ever live at once."  The clock
+        #       is a GREEDY SCHEDULER now, so that premise is gone — and the sharing is still sound,
+        #       for a better reason: two extraction calls at the same `extbase` name the same
+        #       `a[…]` sites, so (D1) draws a SITE EDGE between them and the scheduler serializes
+        #       them on the ancillas they actually contend for.  It is DISCOVERED, not assumed.
+        # ★ THE GADGET IS BUILT ON DEMAND, HERE, because the caller needs its SPAN and its FOOTPRINT
+        #   to place the call — and the prelude is assembled from the same table afterwards, so the
+        #   text and the schedule cannot describe two different gadgets.
+        gname = "extractP%dR%d" % (patches, rounds)
+        if gname not in GADGETS:
+            GADGETS[gname] = Gadget(gname, extract_formals(patches),
+                                    emit_extract_gadget(patches, rounds))
+        b.call(gname, bases + [ctx["extbase"], lo], GADGETS[gname])
         return
 
     if k == "decode":
@@ -1052,7 +1711,7 @@ def lower_stmt(st, b, ctx):
         rounds = parse_idx(st.rounds)
         width = lit(max(0, ev(hi, ctx["env"]) - ev(lo, ctx["env"])))
         b.op("decode_syndrome  rounds=" + fmt(rounds), HOLD_DECODE, [asite(ctx["ancbase"])],
-             reads=[band(lo, width)])
+             reads=[band(lo, width)], kind="decodeSyndrome")
         return
 
     if k == "split":
@@ -1061,7 +1720,7 @@ def lower_stmt(st, b, ctx):
         #   charging it again here is the double-count `stmtMeasurements` was caught making.
         fs = factors_of(st.factors)
         sites = [qsite(patch_expr(r, blk, ctx)) for (_, r, blk, _) in fs] or [qsite(lit(0))]
-        b.op("pauli_frame_update", HOLD_FRAME, sites)
+        b.op("pauli_frame_update", HOLD_FRAME, sites, kind="pauliFrameUpdate")
         return
 
     if k == "magic":
@@ -1089,7 +1748,8 @@ def lower_stmt(st, b, ctx):
         #      the older `magic |T> xN` spelling, which carries no destination at all.
         dest = parse_idx(st.lo) if st.lo else ctx["ancbase"]
         for j in range(max(0, n)):
-            b.op("request_magic  factory=0", HOLD_MAGIC, [asite(add(dest, lit(j)))])
+            b.op("request_magic  factory=0", HOLD_MAGIC, [asite(add(dest, lit(j)))],
+                 kind="requestMagic")
         return
 
     if k in ("free", "release"):
@@ -1104,8 +1764,12 @@ def lower_stmt(st, b, ctx):
                 args.append(parse_idx(a))
         # ⚠ THE CALLEE'S ANCILLA AND RECORD BASES TRAVEL AS ORDINARY ARGUMENTS, exactly as at
         #   `.qec` — `abase`/`cbase` are formals there too.
+        # ⚠⚠ **`ctx["gadget_span"].get(st.name, 0)` STOOD HERE AND PRICED AN UNKNOWN CALLEE AT ZERO.**
+        #    A gadget nobody could resolve cost nothing, occupied nothing and named no site — so it
+        #    disappeared from the schedule, from the makespan and from every dependence edge with
+        #    every check still green.  `Block.call` now REFUSES an undeclared callee, which is what
+        #    the `.sysprog` parser does too.
         b.call(st.name, args)
-        b.t += ctx["gadget_span"].get(st.name, 0)
         return
 
     raise AssertionError("no lowering for %r" % k)
@@ -1116,22 +1780,30 @@ def lower_block(stmts, b, ctx):
     for st in stmts:
         if st.kind == "for":
             lo, hi = parse_idx(st.lo), parse_idx(st.hi)
-            # (1) MEASURE the body at a throwaway base to learn its span, which IS the period.
-            probe = b.sub(lit(0))
-            lower_block(st.body, probe, ctx)
-            period = max(1, probe.t)
-            # (2) RE-EMIT it with the trip offset folded into every time.
-            # ⚠ THE BODY'S TIMES MUST CARRY THE TRIP OFFSET.  `QParamSpecSys.windows` visits a loop
-            #   body at `(trips - 1) * period` and then reads each op's own `startAt`, so a body
-            #   written at trip-relative times reports the LAST trip at the FIRST trip's clock.
-            #   That arm was wrong for exactly this reason once already and under-reported a looping
-            #   schedule's makespan BY ITS TRIP COUNT.
-            inner = b.sub(add(b.base_offset(), mul(var(st.v), lit(period))))
+            # ★★ A LOOP BODY IS ITS OWN REGION, SCHEDULED ON ITS OWN RELATIVE CLOCK, and the
+            #    PERIOD IS ITS SCHEDULED SPAN — the same probe idiom as before, except that the probe
+            #    now `finalize()`s (greedy) instead of reporting a serial sum.  `periodCoversBody`
+            #    is the obligation this discharges: `windows` visits only the LAST trip, so a period
+            #    shorter than the body silently overlaps trips that no column ever compares.
+            # ★ AND IT IS LOWERED **ONCE**.  The old shape lowered the body twice — a throwaway probe
+            #   for the span, then again with the trip offset folded into every time — because the
+            #   offset had to be baked into the text at lowering time.  A region now renders LAZILY
+            #   from a base supplied at emission, so one lowering answers both questions.
+            #   ⚠ THAT ALSO ENDS A DOUBLE COUNT: `width_mismatch`, `tabled_magic` and `wide_magic`
+            #     are appended DURING lowering, so every statement inside a `for` was counted twice
+            #     in the header this file writes.  Those figures now halve on any looping listing.
+            inner = b.sub()
             lower_block(st.body, inner, ctx)
-            b.raw("for %s ≤ %s < %s every %d ns:" % (fmt(lo), st.v, fmt(hi), period))
-            b.lines.extend(inner.lines)
+            inner.finalize()
+            period = max(1, inner.t)
             trips = max(0, ev(hi, ctx["env"]) - ev(lo, ctx["env"]))
-            b.t += max(trips, 1) * period
+            # ⚠ THE BODY'S TIMES CARRY THE TRIP OFFSET.  `QParamSpecSys.windows` visits a loop body
+            #   at `(trips - 1) * period` and then reads each op's own `startAt`, so a body written
+            #   at trip-relative times reports the LAST trip at the FIRST trip's clock.  That arm was
+            #   wrong for exactly this reason once already and under-reported a looping schedule's
+            #   makespan BY ITS TRIP COUNT.  `_Loop.render` folds `v*period` into the body's base.
+            b.loop("for %s ≤ %s < %s every %d ns:" % (fmt(lo), st.v, fmt(hi), period),
+                   inner, st.v, period, trips)
         elif st.kind == "if":
             # ★ AN `if` IS A LOOP WHOSE TRIP COUNT IS THE GUARD — the same Iverson encoding `.qec`
             #   uses (`File.lean` §3 `iteProg`), so NO `if` construct is added to `.sysprog`.
@@ -1143,23 +1815,17 @@ def lower_block(stmts, b, ctx):
                                       ("_e%d" % gid, notI(g), st.els)):
                 if not body:
                     continue
-                probe = b.sub(lit(0))
-                lower_block(body, probe, ctx)
-                period = max(1, probe.t)
-                inner = b.sub(add(b.base_offset(), mul(var(nm), lit(period))))
+                inner = b.sub()
                 lower_block(body, inner, ctx)
-                b.raw("for 0 ≤ %s < %s every %d ns:" % (nm, fmt(guard), period))
-                b.lines.extend(inner.lines)
-                b.t += period
+                inner.finalize()
+                period = max(1, inner.t)
+                # ⚠ ONE TRIP, NOT `ev(guard)`.  The guard is an Iverson bracket and its VALUE at
+                #   the witness is 0 or 1, but the arm's text exists either way; charging one period
+                #   is what the serial clock did and it is the conservative direction for a span.
+                b.loop("for 0 ≤ %s < %s every %d ns:" % (nm, fmt(guard), period),
+                       inner, nm, period, 1)
         else:
             lower_stmt(st, b, ctx)
-
-
-def _base_offset(self):
-    return add(self.base, lit(self.t))
-
-
-Block.base_offset = _base_offset
 
 
 # ═══════════════════════════════════════════════════════════════════════════════════════════════
@@ -1172,13 +1838,111 @@ HOLDS_LINE = ("# holds gate1q=%d gate2q=%d measure=%d transit=%d request_ancilla
                  HOLD_MAGIC, HOLD_DECODE, HOLD_FRAME))
 
 
+def program_patch_count(program, env):
+    """How many LOGICAL PATCHES the program declares — the prefix sum of its register widths.
+
+    ★ NEEDED BEFORE ANYTHING IS LOWERED, because it is the DECODER BACKGROUND (`idle_extract
+    patches=N`) and `Schedule.lean` §4 charges that background in EVERY region, gadget bodies
+    included.  A gadget scheduled against the machine's full `decoders` and then called under the
+    program's background would exceed the cap; effective capacity is `cap − background`, uniformly.
+    """
+    if program is None:
+        return 0
+    base = 0
+    for p in split_top(program.regs, ","):
+        m = re.match(r"^\S+\[(.*)\]\s+([A-Za-z_][A-Za-z0-9_]*)$", p.strip())
+        if m:
+            base += ev(parse_idx(m.group(1)), env)
+    return base
+
+
+def schedule_header(over_cap):
+    """The `# schedule …` block of a listing's header — WHAT THE CLOCK IS, IN THE FILE'S OWN TEXT.
+
+    ⚠ A reader who cannot tell a serial listing from a scheduled one by reading it has to take the
+    emitter's word for it, and this whole layer exists so that nobody has to.
+    """
+    if SERIAL_REASON:
+        return [
+            "# \u26a0\u26a0\u26a0 **THIS LISTING IS STILL SERIAL, AND THE REASON IS A PROPERTY OF",
+            "#   THE ARTIFACT, NOT OF THE COMPILER**: %s." % SERIAL_REASON,
+            "#   No instant of any schedule admits any instruction, so `fitsAt` is identically",
+            "#   FALSE and a greedy pass would spend O(n\u00b2) testing every breakpoint for every",
+            "#   task only to report the serial answer.  \u26a0 THE REPAIR IS A MACHINE THAT CAN RUN",
+            "#   THIS PROGRAM, NOT A WIDER CEILING IN THE COMPILER — widening a preset until an",
+            "#   infeasible listing fits is the vacuity this layer exists to refuse.",
+            "# schedule caps gates=%d routes=%d decoders=%d factories=%d bandwidth=%d" % CAP,
+            "# schedule background decoders=%d  \u21d2 INFEASIBLE, SERIAL"
+            % BG[RES.index("decoders")],
+        ]
+    out = [
+        "# \u2605\u2605\u2605 AND THE SCHEDULE IS A **GREEDY LIST SCHEDULE**, NOT A SERIAL CLOCK.",
+        "#   Every instruction starts at the earliest instant at or after the release time of its",
+        "#   dependences at which it FITS — against the five axes below, whole-window, with the",
+        "#   instruction excluded from its own load.  \u26a0 THREE DEPENDENCE RULES AND NO OPCODE",
+        "#   SPECIAL CASE: a shared site `(register, EVALUATED index)`; an overlapping record band",
+        "#   in either direction; and an `adaptive` instruction after a decode.  The model is",
+        "#   `FormalRV/QParamSpecSys/Schedule.lean`, which is also the CHECKER for this text.",
+        "#   \u26a0 A `call` is ONE node holding the callee's whole footprint for the callee's",
+        "#     whole declared span — the callee is NOT inlined, and that is conservative.",
+        "#   \u26a0 `idle_extract` is BACKGROUND: excluded from the task list and from site",
+        "#     exclusion, but %d decoder lanes of constant load subtracted from the ceiling."
+        % BG[RES.index("decoders")],
+        "# schedule caps gates=%d routes=%d decoders=%d factories=%d bandwidth=%d" % CAP,
+        "#",
+        "# \u26a0\u26a0\u26a0 **TWO DEPENDENCES THIS LISTING DOES NOT DECLARE, AND THE SCHEDULER",
+        "#   THEREFORE DOES NOT HONOUR.**  A serial clock supplied them by accident; a greedy one",
+        "#   does not, so they are visible for the first time — as REORDERINGS in the text below.",
+        "#   1. `decode_syndrome` \u2192 `pauli_frame_update`.  Closing a seam folds the decoder's",
+        "#      VERDICT into the Pauli frame, but a `decode_syndrome` declares no verdict band and",
+        "#      the frame update names only `q[…]` — so neither a site edge nor a record edge",
+        "#      exists between them, and a frame update may now PRECEDE its own decode.",
+        "#      \u2605 The grammar HAS the channel: `adaptive=1` plus rule (D3), which orders an",
+        "#        adaptive instruction after every earlier decode by the reaction latency.  NO",
+        "#        instruction in this corpus sets it, so (D3) is written, checked and DEAD.",
+        "#   2. `route` (a merge) \u2192 the `extract` that measures its seam.  The route names",
+        "#      `q[…]` patch indices; the extraction names `d[…]` data qubits and its own `a[…]`",
+        "#      ancillas.  Disjoint sites \u21d2 no edge \u21d2 they may run concurrently.",
+        "#   \u26a0 NEITHER IS A SCHEDULER BUG.  The dependence model is `Schedule.lean` \u00a73,",
+        "#     which is the CHECKER; an opcode special case here would place instructions later",
+        "#     than `tightAt` permits and the tightness obligation would then refuse this file.",
+        "#     The repair is in the ARTIFACT — declare the dependence — not in the emitter.",
+    ]
+    if over_cap:
+        out += [
+            "#",
+            "# \u26a0\u26a0 %d INSTRUCTION(S) EXCEED A CEILING ON THEIR OWN — no instant of any"
+            % over_cap,
+            "#   schedule admits them, so they were placed after everything else and COUNTED here",
+            "#   rather than rounded away.  A demand larger than the supply is a finding.",
+        ]
+    return out
+
+
 def compile_file(qec_path):
     """Compile one `.qec` TEXT into one `.sysprog` TEXT."""
+    global ENV, BG, SERIAL_REASON
     src = io.open(qec_path, encoding="utf-8").read()
     params, witness, gadgets, program, dist = read_qec(qec_path)
-    # ★★★ THE CODE POINT COMES FROM THE SOURCE, AND IT COMES FIRST — every `emit_*` below reads
+    # ★★★ THE PARAMETER POINT AND THE BACKGROUND COME FIRST, BEFORE THE CODE POINT.
+    #     `configure_distance` SCHEDULES the Clifford prelude, so a prelude built at the wrong `ENV`
+    #     keys its sites on the wrong integers, and one built at the wrong `BG` prices the decoder
+    #     axis against capacity the program has already spent.
+    ENV = dict(witness)
+    # ⚠ `idle_extract` IS THE ONLY BACKGROUND THIS CORPUS HAS, and it loads exactly one axis.
+    BG = tuple(program_patch_count(program, ENV) if r == "decoders" else 0 for r in RES)
+    # ★ AND IF THE BACKGROUND ALONE BUSTS A CEILING, THIS FILE IS UNSCHEDULABLE AGAINST THIS
+    #   MACHINE — say so, keep the serial clock, and do not pretend.  See `SERIAL_REASON`.
+    SERIAL_REASON = None
+    for i in range(NRES):
+        if CAP[i] is not None and BG[i] > CAP[i]:
+            SERIAL_REASON = ("its idle-extraction background needs %d %s and the machine has %d"
+                             % (BG[i], RES[i], CAP[i]))
+            break
+    # ★★★ THE CODE POINT COMES FROM THE SOURCE — every `emit_*` below reads
     #     `D` / `CHECKS_PER_PATCH` / `PATCH_QUBITS` / `SURF_CHECKS` off the module.
     configure_distance(dist)
+    over_cap = 0
 
     ctx = {
         "env": dict(witness),
@@ -1216,9 +1980,14 @@ def compile_file(qec_path):
         ctx["ancbase"] = var("abase") if "abase" in formals else lit(0)
         b = Block(indent=2)
         lower_block(g.body, b, ctx)
-        span = max(1, b.t)
-        ctx["gadget_span"][g.name] = span
-        emitted.append((g.name, formals, span, b.lines))
+        # ★ THE GADGET GOES INTO THE ONE TABLE `Block.call` READS.  A later gadget calling an
+        #   earlier one prices it by its SCHEDULED span and its own footprint — and a call to a
+        #   gadget declared LATER is now a refusal rather than a silent zero.
+        gad = Gadget(g.name, formals, b)
+        GADGETS[g.name] = gad
+        ctx["gadget_span"][g.name] = gad.span
+        over_cap += b.over_cap
+        emitted.append((g.name, formals, gad.span, b.render()))
 
     # ── the program body ─────────────────────────────────────────────────────────────────────
     prog_lines, prog_span = [], 0
@@ -1244,7 +2013,9 @@ def compile_file(qec_path):
         ctx["extbase"] = lit(anc_total)
         pb = Block(indent=0)
         lower_block(program.body, pb, ctx)
-        prog_lines, prog_span = pb.lines, pb.t
+        pb.finalize()
+        over_cap += pb.over_cap
+        prog_lines, prog_span = pb.render(), pb.t
         # ★★★ **EVERY LOGICAL QUBIT IS UNDER IDLE EXTRACTION, EXPLICITLY, IN THE PROGRAM TEXT.**
         #   ⚠⚠ A patch is protected by being MEASURED, not by being allocated.  The QEC layer cannot
         #   say this — it has no way to express "and meanwhile, in parallel, every other patch is
@@ -1259,12 +2030,13 @@ def compile_file(qec_path):
                           % (base, rounds)] + prog_lines
 
     # ── the prelude the body turned out to need ──────────────────────────────────────────────
-    prelude = [("surfaceRound", ["dbase", "abase", "cbase"], SURFACE_ROUND_SPAN,
-                emit_surface_round().lines)]
-    for (patches, rounds) in sorted(ctx["need"]):
-        blk = emit_extract_gadget(patches, rounds)
-        prelude.append(("extractP%dR%d" % (patches, rounds),
-                        extract_formals(patches), max(1, blk.t), blk.lines))
+    # ★★ READ OUT OF THE **SAME TABLE THE CALLERS WERE PRICED AGAINST**, not rebuilt.  Rebuilding
+    #    them here is how a text and a schedule come to describe two different gadgets: the caller
+    #    would hold the span and footprint of one construction and the reader would parse another.
+    pre_gads = ([GADGETS["surfaceRound"]]
+                + [GADGETS["extractP%dR%d" % (pr[0], pr[1])] for pr in sorted(ctx["need"])])
+    prelude = [(g.name, g.formals, g.span, g.block.render()) for g in pre_gads]
+    over_cap += sum(g.block.over_cap for g in pre_gads)
 
     name = os.path.basename(qec_path)[:-4]
     digest = hashlib.sha256(src.encode("utf-8")).hexdigest()[:16]
@@ -1308,6 +2080,8 @@ def compile_file(qec_path):
     hdr.append("#   converted ONCE, here, at the machine's declared cycle duration: 1 cycle = 1 ns")
     hdr.append("#   (SYSTEM_MODEL_ASSUMPTIONS.md; ge2021_cycle_time_us = 1; ftq_vm cycle_ns = 1000),")
     hdr.append("#   so a cycle count and its ns figure share a numeral.  ⚠ THE UNIT IS THE CLAIM.")
+    hdr.append("#")
+    hdr.extend(schedule_header(over_cap))
     if ctx["tabled_magic"]:
         hdr.append("#")
         hdr.append("# ⚠⚠ %d MAGIC DRAWS HAVE A TABLE-VALUED COUNT (`tSynth[…]`) and are emitted as ONE"

@@ -30,6 +30,16 @@
 #   converted ONCE, here, at the machine's declared cycle duration: 1 cycle = 1 ns
 #   (SYSTEM_MODEL_ASSUMPTIONS.md; ge2021_cycle_time_us = 1; ftq_vm cycle_ns = 1000),
 #   so a cycle count and its ns figure share a numeral.  ⚠ THE UNIT IS THE CLAIM.
+#
+# ⚠⚠⚠ **THIS LISTING IS STILL SERIAL, AND THE REASON IS A PROPERTY OF
+#   THE ARTIFACT, NOT OF THE COMPILER**: its idle-extraction background needs 1192 decoders and the machine has 8.
+#   No instant of any schedule admits any instruction, so `fitsAt` is identically
+#   FALSE and a greedy pass would spend O(n²) testing every breakpoint for every
+#   task only to report the serial answer.  ⚠ THE REPAIR IS A MACHINE THAT CAN RUN
+#   THIS PROGRAM, NOT A WIDER CEILING IN THE COMPILER — widening a preset until an
+#   infeasible listing fits is the vacuity this layer exists to refuse.
+# schedule caps gates=4 routes=4 decoders=8 factories=1 bandwidth=1024
+# schedule background decoders=1192  ⇒ INFEASIBLE, SERIAL
 # cycle = 1000 ns
 # schedule d=27 react=10000 factories=1
 # holds gate1q=25 gate2q=50 measure=550 transit=1000 request_ancilla=250 request_magic=135000 decode_syndrome=10000 pauli_frame_update=25

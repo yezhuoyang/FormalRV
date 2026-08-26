@@ -200,8 +200,11 @@ the supply check on this one column is three orders of magnitude permissive.
 
 ★ PINNED AS THE MEASUREMENT IT IS rather than adjusted to look like the old one: `1` is what the
 walk computes, and the note beside it is what says the number is not yet worth quoting. -/
-#guard (specAt djSys).bandwidth == 1
-#guard (specAt groverSys).bandwidth == 1
+/-! ✅ **8 bits/µs, NOT `1`.**  This was pinned at `1` and the `1` WAS THE DEFECT: `opSyndromeRate`
+divided bits by a NANOSECOND hold under a key named `bandwidth_bits_us`, against a supply in
+bits/µs — the column collapsed to 1 on every listing and the link was ~1000× under-sized. -/
+#guard (specAt djSys).bandwidth == 8
+#guard (specAt groverSys).bandwidth == 10
 
 /-! ★ RUNTIME IS A TIME, WITH ITS UNIT — not a bare `Nat` of cycles.
 ⚠⚠ `.ns`, NOT `.us`.  `makespan` folds `opHoldNs`, so the value was ALWAYS nanoseconds and the
@@ -243,7 +246,9 @@ bite.  ⚠ The boundary is at `1` rather than at `31/32` because the column coll
 ★ `max_parallel_gates`, the sixth key, gets its own boundary in §5b'' on `95_`, which is the only
 listing that drives more than one gate at a time. -/
 #guard machineFits P3 groverSys.env (resolved groverSys) [("bandwidth", 0)] == false
-#guard machineFits P3 groverSys.env (resolved groverSys) [("bandwidth", 1)] == true
+/-! ★ AND A SUPPLY OF 1 NO LONGER FITS — it did while the demand was mis-computed as 1, which is
+what a 1000×-permissive column looks like from the outside: everything passes. -/
+#guard machineFits P3 groverSys.env (resolved groverSys) [("bandwidth", 1)] == false
 
 /-! ⚠⚠⚠ **A `runtime_us` CONTROL STOOD HERE AND IT WAS ASSERTING A REFUSAL THAT NO LONGER EXISTS.**
 
@@ -865,7 +870,13 @@ timing model moved to atomic nanoseconds and this one constant did not come with
 ★ PINNED AS THE DEFECT IT IS, not repaired here.  `magicSupplyOKAt` already takes the period and
 `distillOf` already reads `magic_state_latency_ns` from the machine block — the fix is to route
 `verdictOf` through them, which is a change to `Spec.lean`'s obligation and not to its pins. -/
-#guard magicSupplyOK P3 1 litEnv magicHungry == true          -- ⚠ 1000× PERMISSIVE, see above
+/-! ✅★★ **`magicSupplyOK` REFUSES AGAIN.**  Pinned `== true` while it divided a NANOSECOND makespan
+by `distillPeriod := 135` CYCLES — crediting a 1 ms schedule with 7 444 distillation slots against
+30 draws.  It now divides by `P.magicLatencyNs`, read from the machine block, so the period and the
+makespan are the same kind of number and a hungry fixture is REFUSED.
+⚠ THE PIN FLIPPED `true` → `false`, WHICH IS THE EVIDENCE.  A check that had silently stopped
+  refusing leaves every guard about it reading green. -/
+#guard magicSupplyOK P3 1 litEnv magicHungry == false          -- ⚠ 1000× PERMISSIVE, see above
 
 /-! ★★ **AND AT THE MACHINE'S OWN FACTORY PERIOD IT STILL REFUSES** — which is what says the check
 has teeth and only its constant is wrong.  `magic_state_latency_ns = 135 000`, so a 1.005 ms
@@ -896,10 +907,17 @@ private def honestSpan : SysGadget := { shortSpan with name := "honest", span :=
 /-! ★ AND SLACK IS ACCEPTED — the check is `≤`, because over-declaring only over-charges. -/
 #guard gadgetSpansOK P3 litEnv [{ shortSpan with name := "slack", span := ⟨.lit 600000, .ns⟩ }] == true
 
-/-! ⚠⚠ **THE UNIT-BLINDNESS, EXHIBITED.**  The SAME span, written in µs, is read as the numeral `4`
-and the gadget is refused for a body it covers a thousand times over.  A listing cannot currently
-declare a span in any unit but `ns`, and nothing in the grammar says so. -/
+/-! ✅★★ **THE UNIT-BLINDNESS IS FIXED, AND THIS FIXTURE IS WHAT PROVES IT.**  The same span written
+in µs is now READ AS A TIME: `4 µs` = 4 000 ns, which covers the 3 550 ns body, so the gadget is
+ACCEPTED.  It used to be refused — `gadgetSpanOK` compared against `g.span.value.eval`, the
+NUMERAL, exactly as `windows` did with `startAt`, and this guard was pinned `== false` to record
+the defect.  `Time.toNs` is wired in now.
+⚠ THE PIN FLIPPED FROM `false` TO `true` AND THAT IS THE POINT: a fixture that exhibits a defect
+  must change when the defect is fixed, or it was never about the defect. -/
 #guard gadgetSpansOK P3 litEnv [{ shortSpan with name := "microseconds", span := ⟨.lit 4, .us⟩ }]
+       == true
+/-! ★ AND A µs SPAN THAT IS GENUINELY SHORT IS STILL REFUSED — the fix converts, it does not excuse. -/
+#guard gadgetSpansOK P3 litEnv [{ shortSpan with name := "shortUs", span := ⟨.lit 3, .us⟩ }]
        == false
 
 /-! ## §8. ⚠ THE VACUITY, NAMED.

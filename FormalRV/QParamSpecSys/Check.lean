@@ -18,6 +18,7 @@
   when it is a vacuous one.
 -/
 import FormalRV.QParamSpecSys.Spec
+import FormalRV.QParamSpecSys.Schedule
 import Lean.Elab.Command
 
 namespace FormalRV.QParamSpecSys
@@ -182,6 +183,34 @@ def elabSysResource : CommandElab := fun stx => do
         if !v.magicOK then
           throwError s!"#sys_resource: {p} draws {v.cost.magic} magic states, supply allows fewer"
         if !v.reaction then throwError s!"#sys_resource: {p} violates the REACTION budget"
+        -- (1g) ★★★ **THE SCHEDULE OBLIGATIONS — OPT-IN, BY THE LISTING'S OWN DECLARATION.**
+        --
+        -- ⚠⚠ GATED ON `schedule { … }` BEING PRESENT, FOR TWO REASONS AND BOTH MATTER:
+        --   1. MIGRATION.  Every listing shipped today is emitted with a SERIAL clock and would be
+        --      refused on day one.  A gate that reddens the whole corpus is a gate someone turns off.
+        --   2. COST.  `scheduleTightFile` is `releaseOf` (quadratic in the region) times
+        --      `candidates`; on the larger listings it does not finish inside fifteen minutes, and
+        --      `#sys_resource` runs at ELABORATION TIME.  An unconditional call would make the build
+        --      unusable, which is a different way of turning the gate off.
+        -- ★ A listing that declares nothing is REPORTED as unchecked, never as passing.
+        let sched := parseBlockKV "schedule" src
+        if !sched.isEmpty then
+          let bg  := backgroundOf P f.env f
+          let cap := capOf ms
+          -- ⚠ THE AXES THE `machine` BLOCK LEAVES UNBOUNDED CANNOT WITNESS A BLOCK, so a tightness
+          --   claim resting on them is resting on nothing.  Refused BEFORE the verdict is computed.
+          if declared sched "tight" == some 1 && unboundedAxes ms != 0 then
+            throwError s!"#sys_resource: {p} claims `tight: 1` but its `machine` block leaves                           {unboundedAxes ms} of {Res.all.length} resource axes UNBOUNDED — a schedule                           cannot be shown tight against a ceiling nobody declared."
+          if declared sched "feasible" == some 1 then
+            let bad := (regionsOf f).flatMap (fun r =>
+              (unfitOps P bg cap (tasksOfRegion P f.env f.gadgets r.2)).map
+                (fun t => (r.1, t.1, t.2.1, t.2.2)))
+            if !bad.isEmpty then
+              throwError s!"#sys_resource: {p} claims `feasible: 1` but {bad.length} instructions                             start before their release or oversubscribe a resource; first                             (region, idx, release, start) = {bad.take 1}"
+          if declared sched "tight" == some 1 then
+            let bad := badSchedule P f ms
+            if !bad.isEmpty then
+              throwError s!"#sys_resource: {p} claims `tight: 1` but {bad.length} instructions                             could have started earlier; first (region, idx, release, start) =                             {bad.take 1}.  Either the schedule is not tight or a resource that                             should have blocked it is not declared."
         else
           let keys := resourceKeysPresent rs
           let declaredNote :=
@@ -262,6 +291,14 @@ def elabSysResource : CommandElab := fun stx => do
             if mKeys.isEmpty then
               "⚠ NO `machine` BLOCK — the demand/supply check compared NOTHING"
             else s!"★ FITS its machine on {mKeys.length}/{machineKeyNames.length} declared supplies"
+          -- ⚠⚠ THE SCHEDULE COMPANION.  A listing with no `schedule` block is reported as
+          --   UNCHECKED, never omitted — an absent obligation and a satisfied one must not look the
+          --   same in the build log, which is the failure this whole layer keeps re-learning.
+          let schedNote :=
+            let sc := parseBlockKV "schedule" src
+            if sc.isEmpty then
+              s!"⚠ no `schedule` block — PARALLELISM UNCHECKED ({(regionsOf f).length} regions,                  {unboundedAxes ms} axes unbounded)"
+            else s!"★★ SCHEDULE: {(regionsOf f).length} regions checked,                     {unboundedAxes ms} axes unbounded"
           let pointNote :=
             if f.witness.isEmpty then "⚠ states no `witness` — figures are at every variable = 0"
             else s!"point: {String.intercalate ", " (f.witness.map (fun b => s!"{b.1}={b.2}"))}"
@@ -269,7 +306,8 @@ def elabSysResource : CommandElab := fun stx => do
             witnesses: magic={v.witness.magicDraws} adaptive={v.witness.adaptiveOps} \
             bands={v.witness.bandDecls} loops={v.witness.loops}  \
             (⚠ a 0 here means the matching invariant checked nothing)\n    {magicNote}\n    \
-            {levelNote}\n    {structNote}\n    {specNote}\n    {fitNote}\n    {pointNote}"
+            {levelNote}\n    {structNote}\n    {specNote}\n    {fitNote}\n    {schedNote}\n    \
+            {pointNote}"
   | _ => throwUnsupportedSyntax
 
 end FormalRV.QParamSpecSys

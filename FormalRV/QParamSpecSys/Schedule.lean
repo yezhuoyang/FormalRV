@@ -324,6 +324,25 @@ def scheduleTight (P : SysParams) (bg : Res → Nat) (cap : Res → Option Nat)
   let bks := breaks ts
   ts.all (tightAtB P bg cap bks ts)
 
+/-- ⚠⚠⚠ **THE NEGATIVE CONTROL'S INSTRUMENT: PUSH ONE INSTRUCTION LATER.**
+
+A tightness predicate that holds of everything is worthless, and the control that used to prove this
+one could fail — "it refuses the SHIPPED SERIAL CORPUS" — **EXPIRED THE MOMENT THE SCHEDULER LANDED**.
+The corpus is tight now, so a check pinned against its slackness proves nothing about the check.
+
+★ THIS IS THE REPLACEMENT, AND IT CANNOT EXPIRE: take the schedule as shipped, delay ONE instruction,
+and the predicate must refuse it.  It is a property of `tightAt`, not of the artifact, so it stays a
+control however good the emitter gets.
+
+⚠ DELAY THE LAST INSTRUCTION.  Delaying an earlier one pushes its successors' RELEASES past their
+starts, which fails the FEASIBILITY half and would let the tightness control pass for the wrong
+reason — a control that fires for the wrong reason is not a control. -/
+def delayBy (k δ : Nat) (ts : List Task) : List Task :=
+  ts.map (fun t => if t.idx == k then { t with start := t.start + δ } else t)
+
+/-- The last instruction of a region, by emission order — the one with no successors. -/
+def lastIdx (ts : List Task) : Nat := ts.foldl (fun acc t => max acc t.idx) 0
+
 /-- ⚠ THE FAILURE NAMES THE INSTRUCTION: `(idx, release, start)`.  A bare `false` on a 38 000-node
 program is not a diagnosis. -/
 def slackOps (P : SysParams) (bg : Res → Nat) (cap : Res → Option Nat)

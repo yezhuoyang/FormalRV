@@ -707,11 +707,14 @@ this repo, and `Machine.lean`'s own header documents what that cost last time. -
 abbrev P3 : FormalRV.QParamSpecSys.SysParams :=
   FormalRV.QParamSpecSys.paramsOfMachine FormalRV.System.Machine.surface_d3
 
-/-! ★ THE SERIAL CORPUS PEAKS AT **ONE** GATE, however large it is.  This is why the column needed a
-parallel listing to be worth checking: on `10_DJ` — 154 nodes — it is `1`, and a bound of four would
-have looked satisfied while constraining nothing. -/
+/-! ✅★★ **`10_DJ` PEAKS AT FOUR GATES NOW — EXACTLY ON `max_parallel_gates`.**
+
+⚠ THIS PIN READ `1` THIS MORNING and the `1` was not a fact about `10_DJ`, it was a fact about
+the SERIAL CLOCK that emitted it: any serial schedule peaks at one gate whatever its size.  The
+greedy scheduler put it on the control limit, which is where a saturating schedule belongs and
+is what makes the bound load-bearing rather than decorative. -/
 #guard (FormalRV.QParamSpecSys.specOf P3 FormalRV.QParamSys.ExampleCorpus.djSys.env
-          (FormalRV.QParamSpecSys.resolved FormalRV.QParamSys.ExampleCorpus.djSys)).peakGates == 1
+          (FormalRV.QParamSpecSys.resolved FormalRV.QParamSys.ExampleCorpus.djSys)).peakGates == 4
 
 /-! ## ★★★ **THE CONTROL LIMIT, AT ITS BOUNDARY — AND THE BUG IT FOUND ON THE WAY.**
 
@@ -804,17 +807,38 @@ def srCap : FormalRV.QParamSpecSys.Res → Option Nat :=
 /-! ★★★ **THE OBLIGATION REFUSES THE SHIPPED SERIAL SCHEDULE.**  This is THE control: a tightness
 predicate that accepted a one-instruction-at-a-time listing would be a constant wearing a check's
 clothes. -/
-#guard !FormalRV.QParamSpecSys.scheduleTight P3 FormalRV.QParamSpecSys.noBackground srCap srTasks
+/-! ✅★★★ **THE GREEDY SCHEDULE IS CERTIFIED TIGHT — BY THE CHECKER, NOT BY THE SCHEDULER.**
 
-/-! ★ AND IT NAMES THE INSTRUCTION: number 6 was released at 0 and placed at 1925 ns.  A bare
-`false` on a 600-task corpus is not a diagnosis. -/
+`surfaceRound` was 7-of-52 slack under the serial clock and is **0-of-52** now.  The emitter argued
+its output must satisfy `tightAt` "by construction" (its `fitsAt` tests the placed PREFIX, the
+checker tests ALL OTHERS, and `¬fits_prefix ⇒ ¬fits_all`); this is the MEASUREMENT of that argument,
+made by re-deriving the dependence graph and the resource load from the parsed text alone. -/
+#guard FormalRV.QParamSpecSys.scheduleTight P3 FormalRV.QParamSpecSys.noBackground srCap srTasks
 #guard (FormalRV.QParamSpecSys.slackOps P3 FormalRV.QParamSpecSys.noBackground
-          srCap srTasks).head? == some (6, 0, 1925)
-
-/-! ⚠ THE REGION IS NOT EMPTY AND THE FAILURE IS NOT ONE STRAY OP. -/
+          srCap srTasks).length == 0
 #guard srTasks.length == 52
-#guard (FormalRV.QParamSpecSys.slackOps P3 FormalRV.QParamSpecSys.noBackground
-          srCap srTasks).length == 7
+
+/-! ⚠⚠⚠ **AND THE OLD NEGATIVE CONTROL IS DEAD — SAY SO OUT LOUD.**
+
+Until the scheduler landed, the control was "`tightAt` REFUSES THE SHIPPED SERIAL CORPUS", pinned
+here as `!scheduleTight …` with the first offender at `(6, 0, 1925)`.  That control **expired the
+moment the corpus became tight**: a check pinned against an artifact's slackness says nothing once
+the artifact stops being slack, and leaving it as a passing guard would have been the exact vacuity
+this file exists to prevent.
+
+★ ITS REPLACEMENT IS A PROPERTY OF THE PREDICATE, NOT OF THE ARTIFACT, so it cannot expire: take the
+schedule as shipped, push ONE instruction later, and `tightAt` must refuse it.
+
+⚠⚠ THIS ALSO ONLY SURFACED UNDER `lake env lean`.  `lake build` reported this file GREEN against the
+regenerated corpus — a `.sysprog` edit does not invalidate the olean, so the guards were never re-run.
+Both spellings are in CI for exactly this reason. -/
+#guard !FormalRV.QParamSpecSys.scheduleTight P3 FormalRV.QParamSpecSys.noBackground srCap
+         (FormalRV.QParamSpecSys.delayBy (FormalRV.QParamSpecSys.lastIdx srTasks) 5000 srTasks)
+
+/-! ★ AND THE REFUSAL NAMES THE DELAYED INSTRUCTION — not a bare `false`. -/
+#guard ((FormalRV.QParamSpecSys.slackOps P3 FormalRV.QParamSpecSys.noBackground srCap
+          (FormalRV.QParamSpecSys.delayBy (FormalRV.QParamSpecSys.lastIdx srTasks) 5000 srTasks))
+        ).length == 1
 
 /-! ★★ **AND IT IS SATISFIABLE.**  A predicate nothing can satisfy is as useless as one nothing can
 fail: the FIRST instruction of the region starts at its release, so `tightAt` holds of it. -/
