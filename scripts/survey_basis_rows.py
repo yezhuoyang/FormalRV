@@ -384,14 +384,38 @@ def qspec_rows():
 
 def _stems(suffix):
     """the `_<suffix>` theorem stems actually present in the Corpus* files, lowercased."""
-    names = set()
+    return set(_stems_by_file(suffix).keys())
+
+
+def _stems_by_file(suffix):
+    """stem (lowercased) -> set of Lean files declaring a `<stem>_<suffix>` theorem.
+
+    ⚠⚠ THE FILE IS THE POINT.  A bare stem set cannot tell `CorpusLookup`'s
+    `unaryQROMSegCoh_correct` (about `lkSegReq`) from a GE2021 row of the same NAME — and on
+    2026-08-26 it did not: `60_GE2021.prog`'s `unaryQROMSegCoh` was counted PROVED by matching
+    Lookup's theorem, which is about a different block in a different lane.  See `_binds`."""
+    out = {}
     for f in CORPUS_LEAN:
         t = _corpus_text(f)
         if t is None:
             continue
         for m in re.finditer(r'^theorem\s+([A-Za-z_][A-Za-z0-9_]*)_' + suffix + r'\b', t, re.M):
-            names.add(m.group(1).lower())
-    return names
+            out.setdefault(m.group(1).lower(), set()).add(f)
+    return out
+
+
+def _binds():
+    """Lean file -> set of `.prog` BASENAMES it binds, via `qparmspec_def` / `qparmspec_defs` /
+    `prog_env`.  A stem match in a file that does not bind the block's `.prog` is not evidence
+    about that block."""
+    out = {}
+    pat = re.compile(r'(?:qparmspec_defs?|prog_env)\s+[A-Za-z_][A-Za-z0-9_]*\s+from\s+"([^"]+)"')
+    for f in CORPUS_LEAN:
+        t = _corpus_text(f)
+        if t is None:
+            continue
+        out[f] = {os.path.basename(m.group(1).replace('\\', '/')) for m in pat.finditer(t)}
+    return out
 
 
 def claimed_rows(suffix):
@@ -439,9 +463,20 @@ def main():
     req_rows,  req_seen  = claimed_rows('correct')
     outb_rows, _outb_seen = claimed_rows('outcomes')
 
+    stem_files = _stems_by_file('correct')
+    binds      = _binds()
+
     def by_stem(base, n):
-        """the old rail: block name, through ALIAS, matched against a `_correct` theorem stem."""
-        return ALIAS.get((base, n), n).lower() in done
+        """the old rail: block name, through ALIAS, matched against a `_correct` theorem stem.
+
+        ⚠⚠ **AND THE MATCHING FILE MUST BIND THIS BLOCK'S `.prog`** (2026-08-26).  Without that
+        clause the stem `unaryQROMSegCoh_correct` — `CorpusLookup`'s row about `lkSegReq` — was
+        counted as a proof of `60_GE2021.prog`'s block of the same name, which has NO `specTriple`
+        anywhere.  A name is not an identity."""
+        stem = ALIAS.get((base, n), n).lower()
+        if stem not in done:
+            return False
+        return any(base in binds.get(f, set()) for f in stem_files.get(stem, set()))
 
     def rail(base, n):
         """'def' (keyed on the qparmspec_def), 'alias' (stem fallback only), or None."""
