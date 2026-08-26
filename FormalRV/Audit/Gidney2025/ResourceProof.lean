@@ -59,12 +59,12 @@
 
   ## ⚠⚠ WHAT IS **NOT** HERE — said before anything else, because the number matters
 
-  `70_Gidney2025.prog` carries **25** `resource` blocks.  **21 are welded as of 2026-08-26**:
+  `70_Gidney2025.prog` carries **25** `resource` blocks.  **22 are welded as of 2026-08-26**:
   `cxCascade`, `scatterBand`, `mxDescending`, `mzDescending`, `ventCorrectAt` (§6), `gGradientPrep`
   (§8), `gidneyCompare` (§10), `gidneyModAddBack` (§12), `gLoop2Step`, `gUnloop2Step` (§14),
   `gLoop2`, `gUnloop2` (§16), `gQftMeasure` (§17), `lookupPP` (§20), `gLoop1` (§21), `gLoop3Step`
   (§22), `gLoop3` (§23), `gLoop4Step` (§25 circuit half + §26 spec half), `tailAfterPrimes` (§27),
-  `gLoop4` (§28) and `gUnloop3Step` (§29).
+  `gLoop4` (§28), `gUnloop3Step` (§29) and `gUnloop3` (§30).
 
   ⚠ **THIS COUNT WAS STALE AT 13 UNTIL 2026-08-25 AND FIVE COLUMNS WERE ALREADY CLOSED.**  It is
   now COUNTED, not remembered: it is the number of `*_R_count_parsed_holds` theorems in this file,
@@ -74,9 +74,57 @@
   `#print axioms` line, and reports **19**.  A count query that counts its own prose is the same
   class of defect as the stale number it replaces — it was measured, not assumed.
 
-  ★ THE FOUR STILL OPEN, IN DEPENDENCY ORDER: `gUnloop3`, `gOnePrime`, `gApproxModexp`,
-  `gidney2025`.  Each one's pre-flight verdict and its actual blocker is recorded at its own place;
-  none is blocked on a missing RULE.
+  ★ THE THREE STILL OPEN, IN DEPENDENCY ORDER: `gOnePrime`, `gApproxModexp`, `gidney2025`.
+  (`gUnloop3`, the fourth, closed in §30 on 2026-08-26.)  None is blocked on a missing RULE.
+  Each blocker below was MEASURED on 2026-08-26, not inherited from a handoff:
+
+  ⚠ **`gOnePrime` — BLOCKED ON TEN `Ctx`-GENERAL RESTATEMENTS, AND ITS PRE-FLIGHT CANNOT WITNESS
+  IT AT ALL.**  The CIRCUIT half is easy and every piece exists: the body is a six-statement `⨾`
+  spine over `gLoop1`/`gLoop2`/`gLoop3`/`gLoop4`/`gUnloop3`/`gUnloop2`, all six now welded, and
+  the four that are called with non-literal arguments (`gLoop1`, `gLoop2`, `gLoop4`, `gUnloop2`)
+  are already stated at arbitrary argument `GExpr`s.  Fuel floor computes to `f + 54` (the binding
+  demand is `gUnloop3`'s `+47` at the LAST statement's `F₀−6`).
+
+  The SPEC half is the work.  `toffOnePrime`/`measOnePrime`/`cliffOnePrime` name all six columns'
+  `define`s at ONE context, and only two of the five groups are `Ctx`-general today:
+  `toffL1`/`measL1`/`cliffL1` (§27c) and `toffL4`/`measL4`/`cliffL4` (§28a) are; **`toffL2`,
+  `cliffL2`, `toffU2`, `cliffU2` (§16, at `gCtxD`), `toffL3`, `measL3`, `cliffL3` (§23f, at
+  `gCtxL3`) and `toffU3`, `measU3`, `cliffU3` (§30h, at `gCtxU3`) are NOT** — ten lemmas, each
+  needing the same treatment §27c gave `L1`: replace the fixed `gCtxX …` by `(c : Ctx)` plus the
+  `lookupVar`/`lookupArr` hypotheses its proof already derives.  Mechanical, not deep.  It also
+  needs a `pAt_app_value`: `pAt` is a `define` (`:32`), a six-way `if` on `i % 6`, so a symbolic
+  `i` forces a six-way split.
+
+  ⚠⚠ **AND ITS ANTI-VACUITY WITNESS CANNOT COME FROM THE PRE-FLIGHT — THAT IS A HARNESS LIMIT
+  WITH A NAME.**  `--only gOnePrime` → `12000 tried / 12000 DISCARDED`, refused most often by
+  `pAt(i)−1 < 2^cl` (7810×), `pAt(i) ≤ 2^ell` (2910×) and **`Pmod[i] = pAt(i)` (1280×)**.  The
+  third is not a search-space problem and **no `--pin` can fix it**: `ProbeSpecPreflight.arrFn` is
+  `fun j => (7*j + 3 + 5*k) % 8`, so every array entry is in `[0,8)`, while `pAt(i)` is one of six
+  five-digit primes (`35597 … 65171`).  `Pmod[i] = pAt(i)` is therefore FALSE at every point the
+  harness can generate, and `--pin` parses `k=v` into `pins : List (String × Nat)` — **SCALARS
+  ONLY**, with no way to seed an array entry.  ★ The fix is to the HARNESS (let `--pin` seed
+  `Pmod[i]`/`Pm1[i]`), not to the artifact, and until then `gOnePrime`'s witness must be built by
+  hand from the block's own `requires` rather than read off a kept point.
+
+  ⚠ **`gApproxModexp` — BLOCKED ONLY ON `gOnePrime`.**  Pre-flight AGREES (`2402 tried / 2400
+  DISCARDED / 2 kept`, all five keys, both table settings; clifford `2042` vs `1455` zeroed).  Its
+  body is `scatterBand ⨾ gPrimes(cb) ⨾ tailAfterPrimes(…)`, and `scatterBand` (§6) and
+  `tailAfterPrimes` (§27) are welded — but `gPrimes` is `for 0 ≤ i < P: gOnePrime(…)`, so it is
+  `cost_call_forRange_sum_bdd` over a cell that is not yet priced.  ★ A pre-flight `AGREES` is
+  about the ARTIFACT and says nothing about the proof state; that is the same misreading the note
+  below records.
+
+  ⚠ **`gidney2025` — BLOCKED ON THE CHAIN, AND ITS PRE-FLIGHT IS ALSO UNPRICEABLE.**
+  `--only gidney2025` → `12000 tried / 12000 DISCARDED`, refused most often by `cl ≤ D` (5860×),
+  `W1*w1 < m + w1` (2414×) and `2 ≤ cl` (1750×).  ★ UNLIKE `gOnePrime`'s, **these are all
+  SCALAR conjuncts and therefore pinnable in principle** — but the block also carries
+  `cb = top + <a twelve-line expression in every other parameter>`, which random search will not
+  hit and which a `--pin` can only satisfy if the value is computed by hand first.  Whichever way
+  the point is found, the column cannot be welded before `gApproxModexp`, which cannot be welded
+  before `gOnePrime`.  ⚠⚠ **DO NOT WELD IT AT A POINT THAT VIOLATES ITS OWN `requires`** — that is
+  exactly what happened to CainXu's whole-program column, which read as CLOSED for hours and was
+  refuted at the first admissible point.  `0 DISCARDED` from the pre-flight is the machine-checked
+  form of admissibility; an open column with this note is better than a green hollow one.
 
   ⚠⚠ **AND THE HANDOFF'S ORDERING OF THOSE FOUR WAS WRONG — MEASURED, NOT GUESSED.**  It said
   `gApproxModexp` "needs no pins and is not started, take it FIRST".  It cannot be taken first:
@@ -108,7 +156,7 @@
   made the column TRUE and BLIND.  §26f exercises both on purpose, and the two deficits are
   DIFFERENT numbers (`−120` for `Tbar`, `−48` for `Tanf`).
 
-  ★ 21 welded columns that are true beat 25 that are asserted.
+  ★ 22 welded columns that are true beat 25 that are asserted.
 
   ## ⚠⚠ AND `specCostOK` CONSTRAINS FIVE KEYS OF THE NINE
 
