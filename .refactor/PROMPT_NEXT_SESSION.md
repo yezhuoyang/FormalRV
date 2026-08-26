@@ -1,102 +1,77 @@
-# CLOSE THE LAST FOUR ROWS — AND THREE OF THEM ARE NOW ONE STEP AWAY
+# THREE ROWS LEFT — ALL THREE PROVED AT A POINT, ALL THREE BLOCKED ON THE SAME THING
 
 You are continuing formal verification of the **QParam** (circuits) / **QParamSpec** (specs) corpus
 at `c:\Users\yezhu\Documents\FormalRV`.
 
-## ⚡ STATE, PRECISELY (2026-08-25, end of session)
+## ⚡ STATE (2026-08-25, end of session): **66 of 69**
 
-**65 of 69 counted.** The four open rows are no longer open in the same way:
+`gadgetPaper` and **`shor`** both closed this session. Only `40_Lookup.prog`'s three rows remain,
+and every one of them has its obligation **PROVED as a closed Prop, no hypotheses, against the real
+lowering** — at a pinned context. What is left is generalisation, and it is ONE obstruction.
 
-| row | what is PROVED today | what stands between it and the ledger |
-|---|---|---|
-| `unaryQROMSegCoh` | `SegCohD2Run.unaryQROMSegCoh_row_at_d2` — **closed Prop, no hypotheses**, against the REAL lowering | **generalise `ctx2` in `d` AND `T` AND `W`** — ⚠ see §1c, `d` alone is NOT enough |
-| `unaryQROMCoh` | `SegCohD2Run.unaryQROMCoh_row_at_d2` — same, and it came FREE from the above | the same, and it inherits the SAME degeneracy |
-| `lookup` | `LookupD1.lookup_row_of_residual` + `lookupResidual` (d=1, dim=6, a NINE-op circuit, numerics true) | **discharge `lookupResidual`** — strictly easier than the sibling: ONE measurement, not three |
-| `shor` | Goal 1 closed; **(R2) closed at GENERIC `m,bits,N,a,ainv`**; both transports built | **wire them** — `R2_Residual` |
-
-⚠ **THE LEDGER STILL READS `40_Lookup 0 of 3` AND `shor` OPEN, AND THAT IS CORRECT.** Nothing got a
-`_correct` name it does not deserve — see §1, which is the most important section in this file.
+| row | proved | pinned at | non-degenerate? |
+|---|---|---|---|
+| `lookup` | `LookupD1Run.lookup_row_at_d1` | d=1, W=2, dim=6, `T=[1,2]` | ✅ **YES** — address-dependent Toffoli pair |
+| `unaryQROMSegCoh` | `SegCohD2Run.unaryQROMSegCoh_row_at_d2` | d=2, W=2, dim=10, `T≡1` | ❌ **NO** — see §1c |
+| `unaryQROMCoh` | `SegCohD2Run.unaryQROMCoh_row_at_d2` | same (free from the sibling) | ❌ **NO** |
 
 ## §0 FIRST FIVE MINUTES
-1. `git log -15` — other sessions commit constantly; two of my edits were swept into another
-   session's commit today. Put rationale in DOCSTRINGS, not only commit messages.
-2. `python scripts/survey_basis_rows.py` — read the counts, **and attribute any delta** (§1).
-3. `lake build FormalRV.QParamSpec.Corpus.Rail` — confirm you start green.
-4. Read: `the-ledger-counts-text-not-builds`, `unsatisfiable-hypothesis-passes-every-gate`,
+1. `git log -15`. Other sessions commit constantly and **the tree is often not quiescent** — I hit
+   32 lake + 31 lean processes from other sessions, and `lake build` failed four times in a row on
+   oleans being deleted mid-write before winning on the fifth. If a build fails with
+   `object file '….olean' … does not exist`, that is CONCURRENCY, not your change. Retry in a loop.
+2. `python scripts/survey_basis_rows.py` — read counts, attribute any delta (§1).
+3. Read: `the-ledger-counts-text-not-builds`, `unsatisfiable-hypothesis-passes-every-gate`,
    `conjugation-predicates-are-phase-blind-but-control-is-not`,
    `shor-goal2-zeroat-is-one-sided-not-a-sigma-gap`, `prog-edit-does-not-invalidate-the-olean`.
 
-## §1 ⚠⚠⚠ THE NAMING RULE — IT IS WHY THE LEDGER HAS NOT MOVED
+## §1 ⚠⚠ THE LEDGER: THREE THINGS IT CANNOT SEE, AND ONE IT MISSES ENTIRELY
 
-`survey_basis_rows.py` counts a row PROVED when some `<block>_correct` theorem applies `specTriple`
-to that block's `Req`. **It never inspects hypotheses, and never inspects how GENERAL the statement
-is.** And **every existing `<block>_correct` in this corpus is GENERIC** — quantified over
-`c : Ctx`, `dim`, and the block's own parameters (`mcz_correct`, `gidneyInterior_correct`,
-`djOracle_correct`, `gadgetPaper_correct`, …).
+`survey_basis_rows.py` counts a row PROVED when a `<block>_correct` theorem applies `specTriple` to
+that block's `Req`. It does **not** check hypotheses, does **not** check generality, and counts
+theorems in files **that do not compile** (it counted 5 rows from a file with 4 errors today).
+Every legitimate `<block>_correct` here is GENERIC in `c : Ctx`, `dim` and the block's parameters.
+⇒ the three Lookup theorems above are `_row_at_dN`, NOT `_correct`. Renaming them without
+generalising would inflate the count.
 
-⇒ **A point instance under a `_correct` name would be counted equal to those 65. It is not equal to
-them.** That is why today's two proved Lookup obligations are named `_row_at_d2`.
-**Renaming them is the ONLY step between here and the ledger moving — do it when `d` is free.**
+⚠ **AND IT MISSES PROVED ROWS TOO.** It only scans lean files that THEMSELVES bind a `Corpus/`
+`.prog`. `shor_correct` was proved and UNCOUNTED until `RowClose.lean` got its own
+`qparmspec_def` + a `rfl` pin (`shShorReqRow_is_the_corpus_req`). If you prove a row in a new file,
+**bind the block in that file** or the ledger will not see it.
 
-Two further things the ledger cannot see, both of which fired today:
-* it counts theorems in files that **do not compile** — it counted 5 rows from a file with 4 errors;
-* a CONDITIONAL theorem under a `_correct` name reads as closed. A draft `shor_correct` assumed the
-  still-open band 2; renamed `shor_row_given_all_bands` before landing.
+## §1c ⚠⚠⚠ THE ONE OBSTRUCTION LEFT: `T ≡ 1` IS LOAD-BEARING, AND IT IS PROVED
 
-## §1c ⚠⚠⚠ THE d=2 LOOKUP POINT IS **DEGENERATE** — A SINGLE CNOT SATISFIES THAT ROW
+`ListDriverLane.ctx2` pins the QROM table to a CONSTANT (`arrs := [("T", fun _ => 1)]`,
+`aenvT := [("T", fun _ => 1)]`). At a constant table `xorLow(W, y, u*T[…])` does not depend on the
+address, so the seg/coh block's data action collapses to a single `CNOT(6,4)`
+(`SegCohD2Run.outVec_is_cnot`) — and measured, a bare `Com.embedU (BaseUCom.CNOT 6 4)` satisfies
+the SAME `specTriple` at every admitted point, residual exactly `0.0`.
 
-Found by an adversarial re-check of my own landed work, and it is the trap this handoff would
-otherwise have walked into.
+**`SegCohGeneric.lkSeg_leaves_differ_at_a_nonconstant_table` proves the table is load-bearing**
+(`decide`): at `T ≡ 1` all four leaves are `CX(·,4)`; at `T = [1,2,2,2]` the leaves at base 1,2,3
+are `CX(·,5)`. The exact obstruction: `branch0g`/`branch1g` collapse the five-gate prefix because
+BOTH sub-blocks contribute the SAME involutive `L`. The induction carries verbatim for any such
+`L` — but NOT when `L₀ ≠ L₁`, which is precisely a non-constant table.
 
-`ListDriverLane.ctx2` pins far more than `d = 2, dim = 10`. It pins `W = 2`, the whole wire layout,
-and — the load-bearing one — **the QROM table to a CONSTANT**: `ListDriver.lean:656`
-`arrs := [("T", fun _ => ((1:Nat):ℂ))]`, matched circuit-side by `aenvT := [("T", fun _ => 1)]`.
+⇒ **freeing `d` alone is NOT enough.** The debt is `d` AND `T` AND `W`.
 
-At a constant table `xorLow(W, y, u*T[tOff+base+k])` **is independent of the address `k`**, so the
-block's data action collapses — `SegCohD2Run.outVec_is_cnot` states exactly that:
-`outVec = uc_eval (CNOT 6 4) * inVec`. Measured: a bare `Com.embedU (BaseUCom.CNOT 6 4)` — one gate,
-no address register, no ancilla, no measurement — satisfies the SAME `specTriple` at every admitted
-`(jy < 4, ju < 2)` and six α, **residual exactly 0.0**.
+## §1b HOW TO FINISH, CONCRETELY
 
-⇒ **Freeing `d` and renaming to `_correct` would put a row in the ledger that a single CNOT
-satisfies.** The generalisation must also free `T`, or at minimum instantiate a non-constant one.
-★ `LookupD1.lean` (same commit) DID pick `T = [1,2]` and advertises that its two lowered leaves
-differ. Apply that standard to the seg/coh lane too.
+**The depth induction already exists**: `SegCohGeneric.segChan_run`, generic in
+`d, dim, addrB, ancB, tg, ct, cb`, with `recBand`, `mix`/`mix_append`, and `XCov` (the "another
+sub-block's record wire is invisible to this one" step that makes the recursion compose).
+`segChan_c_eval_eq_lkSegC` proves it is channel-equal to the REAL lowering, not a lookalike.
+Two named residuals remain, both shown satisfiable at d=2: `segChan_is_the_lowering` (the
+elaborator at symbolic `d`) and `lkSeg_spec_side_generic` (the spec side at symbolic `d`).
 
-⚠ Related gap: no theorem anywhere proves `SProp'.holds lkDefs 64 ctx2 lkSegReq.requires` (13
-conjuncts). `ctx2` does satisfy them, and `CohD2.lkCoh_requires_holds_at_d2` proves the `lkCohReq`
-version (10 conjuncts) — but `ListDriver.lean:647` §5b asserts the seg one in prose. Harmless for
-vacuity (`specTriple` never consumes `requires`) but it is asserted and unproved.
+**The non-constant-table case is already worked once** — in `LookupD1Run.lean`, where `T = [1,2]`
+forces `dataF`/`wD`/`vU2` in place of the CNOT. That is the template for redoing `block_run_g` with
+`L₀ ≠ L₁`. Do that first; it is the actual mathematics, and everything else is assembled.
 
-## §1b HOW TO FINISH EACH ROW, CONCRETELY
-
-**`unaryQROMSegCoh` / `unaryQROMCoh` — generalise in `d`.** The d=2 proof already found the thing
-that makes this tractable: ★ **the outer and inner recursion levels are the SAME LEMMA.** At d=2
-the net data unitary at depth d-1 is a single `CX(an,tg)`, so the outer prefix has the same
-five-gate shape as the inner one, and **one parametric `block_run` at `(an,ct,ad,tg,r)` is
-instantiated three times**. What is missing is only the induction on recursion depth composing
-`2^d − 1` of them. The band-side driver is already general:
-`ListDriver.satisfiesKetStab_of_full_band` over `allMasks` of a `2^d − 1` band.
-⚠ At every level the `when` body's `CZ` is a RELATIVE phase (it depends on the address), not a
-global one; `recC5` (`Bd·X_r·Bd = X_r`) is what cancels it. Do not read `H;CX;H` as invisible.
-
-**`lookup` — discharge `lookupResidual`.** Nine ops, one measurement, two branches:
-`X 4 ; CCX 4 0 1 ; CX 1 3 ; CX 4 1 ; CX 1 2 ; CX 4 1 ; H 1 ; measure 1 ↦ 5 ; cif 5 {H 0;CX 4 0;H 0;X 1}`.
-Copy `SegCohD2Run.lean`'s `block_run` / `branch0` / `branch1` / `recC5` structure verbatim.
-
-**`shor` — wire `R2_Residual`.** Everything else is proved:
-`ModexpInduction.shor_hR2` (generic) → `WorkBandLinearity.shorWorkClean_wire_of_R2` →
-`ProgramRow.shor_row_one_goal`. What is needed is `OuterRelabel dim C2 (modexpLoop m bits N a ainv m)`
-for the real loop, from `ControlLift.outerRelabel_control?` (or the stronger
-`ControlMatrixLift.channelDecomp_control?`) plus `SlEmbedClosure.slEmbed_c_eval_outerRelabel`.
-⚠⚠ **USE `outerRelabel_control?` FED BY `relabels_gateCom`, NOT `outerRelabel_control?_gate`.**
-The `_gate` route goes through `Gate.ctrlBy`, whose `.CCX` arm is `none`; `modmult_MCP_gate 3 3 2 2`
-is **722 gates** full of Toffolis, so that route returns `none` and is DEAD here
-(`GateLangLower.lean:143-180` says so itself). `Com.control?` works per-`embedU`-leaf via
-`BaseUCom.control` and is in range for CCX.
-★ `ModexpInduction.ctrlAct c g = ControlLift.ctrlRelabel c g` by `rfl` — the per-trip obligation
-IS ControlLift's conclusion.
-⚠ `ControlMatrixLift` is imported by NOTHING yet, and needs `Com.LeafWT C` on top of the compile.
+⚠ `elabAt` cannot produce a ground term at symbolic `T` at all — the base case is
+`for 0≤j<W: if (T[…] >> W-1-j) % 2 = 1: CX(…)`, so the circuit SHAPE is a function of `T`'s bits.
+Genericity in `T` therefore has to go through a `wordPop(W,T[k])`-long fold whose spec-side partner
+is the `xorLow` recursion, not through a fixed gate product.
 
 ## §2 ✅ THE `none`-ARM FLIP IS DONE — DO NOT REDO IT
 
