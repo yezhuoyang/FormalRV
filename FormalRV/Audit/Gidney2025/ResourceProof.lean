@@ -703,18 +703,18 @@ theorem scatterBand_column_is_satisfiable :
 theorem mxDescending_column_is_satisfiable :
     SpecCost [("W", 6)] []
       (elabAt gGadgets [] (0 + 7) [("W", 6)]
-        (Circ.call "mxDescending" [.var "W", .lit 1, .lit 3, .lit 0] MapExpr.idM))
+        (Circ.call "mxDescending" [.var "W", .lit 1, .lit 3, .lit 64] MapExpr.idM))
       gMxDescReq gDefs 64 (gCtx 128 5 4 6 7) :=
   mxDescending_R_count_parsed_holds 128 5 4 6 7 [("W", 6)] 0 (.var "W") (.lit 1) (.lit 3)
-    (.lit 0) MapExpr.idM rfl rfl
+    (.lit 64) MapExpr.idM rfl rfl
 
 theorem mzDescending_column_is_satisfiable :
     SpecCost [("W", 6)] []
       (elabAt gGadgets [] (0 + 6) [("W", 6)]
-        (Circ.call "mzDescending" [.var "W", .lit 1, .lit 3, .lit 0] MapExpr.idM))
+        (Circ.call "mzDescending" [.var "W", .lit 1, .lit 3, .lit 64] MapExpr.idM))
       gMzDescReq gDefs 64 (gCtx 128 5 4 6 7) :=
   mzDescending_R_count_parsed_holds 128 5 4 6 7 [("W", 6)] 0 (.var "W") (.lit 1) (.lit 3)
-    (.lit 0) MapExpr.idM rfl rfl
+    (.lit 64) MapExpr.idM rfl rfl
 
 theorem ventCorrectAt_column_is_satisfiable :
     SpecCost [("width", 7)] []
