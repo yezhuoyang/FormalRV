@@ -344,4 +344,91 @@ theorem nestedTerm_setAt_R1 (dim R0 R1 : Nat) (hR1 : R1 < dim) (P0 P1 : SAInv di
 #print axioms nestedTerm_cleanAt_R1
 #print axioms nestedTerm_setAt_R1
 
+
+/-! ## §6 ★★★★★★ **THE TWO CORRECTIONS, ROUTED — `Z^{b₀ ⊕ b₁}` FALLS OUT**
+
+★★★ The `.qppm` writes `when m[0]: frame Z q` and `when m[1]: frame Z q` — two INDEPENDENT
+conditionals, each applying the same `Z`.  §6 runs both against the four-term state and lands on
+
+    b₀=T b₁=T → Z·Z = 1     b₀=F b₁=T → Z     b₀=T b₁=F → Z     b₀=F b₁=F → 1
+
+which is `Z^{b₀ ⊕ b₁}` — exactly `QuarterRotGadget.corrZ`.  ⚠ THE `xor` IS NOT WRITTEN ANYWHERE IN
+THE ARTIFACT.  It is a CONSEQUENCE of two separate conditionals both firing on the doubly-flagged
+branch, and `hZ2` (`Z·Z = 1`) is where it comes from.  A development that assumed the correction was
+`Z` on "the branches that need it" would have to say which those are, and would get the `(T,T)`
+branch wrong — it needs NO correction, not one.
+
+★ `Z` is abstract here (`hT`, `hZ2`) rather than `pad_u Q σz`, so §6 is about the ROUTING and cannot
+accidentally depend on which Pauli the frame applies. -/
+
+theorem corrections_route (dim R0 R1 : Nat) (hR0 : R0 < dim) (hR1 : R1 < dim)
+    (P0 P1 : SAInv dim) (T : BaseCom dim) (Z : Square dim) (σ : DensityMat dim)
+    (hT : ∀ τ : DensityMat dim, c_eval T τ = Z * τ * Z)
+    (hZ2 : Z * Z = 1) (hZh : Zᴴ = Z)
+    (hσ0 : CleanAt dim R0 σ) (hσ1 : CleanAt dim R1 σ)
+    (hP0R0 : ∀ b : Bool,
+      BaseUCom.proj R0 dim false * P0.proj b = P0.proj b * BaseUCom.proj R0 dim false)
+    (hP1R0 : ∀ b : Bool,
+      BaseUCom.proj R0 dim false * P1.proj b = P1.proj b * BaseUCom.proj R0 dim false)
+    (hF1R0 : BaseUCom.proj R0 dim false * pad_u dim R1 σx
+        = pad_u dim R1 σx * BaseUCom.proj R0 dim false)
+    (hP0R1 : ∀ b : Bool,
+      BaseUCom.proj R1 dim false * P0.proj b = P0.proj b * BaseUCom.proj R1 dim false)
+    (hP1R1 : ∀ b : Bool,
+      BaseUCom.proj R1 dim false * P1.proj b = P1.proj b * BaseUCom.proj R1 dim false)
+    (hF0R1 : BaseUCom.proj R1 dim false * pad_u dim R0 σx
+        = pad_u dim R0 σx * BaseUCom.proj R1 dim false)
+    (hP1F0 : ∀ b : Bool, P1.proj b * pad_u dim R0 σx = pad_u dim R0 σx * P1.proj b)
+    (hF1F0 : pad_u dim R1 σx * pad_u dim R0 σx = pad_u dim R0 σx * pad_u dim R1 σx)
+    (hZR1t : BaseUCom.proj R1 dim true * Z = Z * BaseUCom.proj R1 dim true)
+    (hZR1f : BaseUCom.proj R1 dim false * Z = Z * BaseUCom.proj R1 dim false) :
+    c_eval (Com.meas R1 T Com.cskip)
+        (c_eval (Com.meas R0 T Com.cskip)
+          (axisMeasWrite dim R1 P1 (axisMeasWrite dim R0 P0 σ)))
+      = (nestedTerm dim R0 R1 P0 P1 true true σ
+          + Z * nestedTerm dim R0 R1 P0 P1 false true σ * Z)
+        + (Z * nestedTerm dim R0 R1 P0 P1 true false σ * Z
+          + nestedTerm dim R0 R1 P0 P1 false false σ) := by
+  -- ── who wrote m[0] ──────────────────────────────────────────────────────────────────────────
+  have s_tt : SetAt dim R0 (nestedTerm dim R0 R1 P0 P1 true true σ) :=
+    nestedTerm_setAt_R0 dim R0 R1 hR0 P0 P1 true σ hσ0 (hP0R0 true) (hP1R0 true) hF1R0 hF1F0
+  have s_tf : SetAt dim R0 (nestedTerm dim R0 R1 P0 P1 true false σ) :=
+    nestedTerm_setAt_R0 dim R0 R1 hR0 P0 P1 false σ hσ0 (hP0R0 true) (hP1R0 false) hF1R0 hF1F0
+  have c_ft : CleanAt dim R0 (nestedTerm dim R0 R1 P0 P1 false true σ) :=
+    nestedTerm_cleanAt_R0 dim R0 R1 P0 P1 true σ hσ0 (hP0R0 false) (hP1R0 true) hF1R0
+  have c_ff : CleanAt dim R0 (nestedTerm dim R0 R1 P0 P1 false false σ) :=
+    nestedTerm_cleanAt_R0 dim R0 R1 P0 P1 false σ hσ0 (hP0R0 false) (hP1R0 false) hF1R0
+  -- ── who wrote m[1] (the `Z`-corrected terms included) ────────────────────────────────────────
+  have s1_ft : SetAt dim R1 (nestedTerm dim R0 R1 P0 P1 false true σ) :=
+    nestedTerm_setAt_R1 dim R0 R1 hR1 P0 P1 false σ hσ1 (hP0R1 false) (hP1R1 true) hF0R1
+  have c1_ff : CleanAt dim R1 (nestedTerm dim R0 R1 P0 P1 false false σ) :=
+    nestedTerm_cleanAt_R1 dim R0 R1 P0 P1 false σ hσ1 (hP0R1 false) (hP1R1 false) hF0R1
+  have s1_tt : SetAt dim R1 (Z * nestedTerm dim R0 R1 P0 P1 true true σ * Z) := by
+    have h := setAt_conj dim R1 Z hZR1t _
+      (nestedTerm_setAt_R1 dim R0 R1 hR1 P0 P1 true σ hσ1 (hP0R1 true) (hP1R1 true) hF0R1)
+    rwa [hZh] at h
+  have c1_tf : CleanAt dim R1 (Z * nestedTerm dim R0 R1 P0 P1 true false σ * Z) := by
+    have h := MeasBridge.cleanAt_conj dim R1 Z hZR1f _
+      (nestedTerm_cleanAt_R1 dim R0 R1 P0 P1 true σ hσ1 (hP0R1 true) (hP1R1 false) hF0R1)
+    rwa [hZh] at h
+  -- ★ the doubly-flagged branch is corrected TWICE, and `Z·Z = 1` is what makes that a no-op
+  have hcollapse : Z * (Z * nestedTerm dim R0 R1 P0 P1 true true σ * Z) * Z
+      = nestedTerm dim R0 R1 P0 P1 true true σ := by
+    calc Z * (Z * nestedTerm dim R0 R1 P0 P1 true true σ * Z) * Z
+        = (Z * Z) * nestedTerm dim R0 R1 P0 P1 true true σ * (Z * Z) := by
+          simp only [Matrix.mul_assoc]
+      _ = nestedTerm dim R0 R1 P0 P1 true true σ := by
+          rw [hZ2, Matrix.one_mul, Matrix.mul_one]
+  -- ── the two conditionals, in order ───────────────────────────────────────────────────────────
+  rw [axisMeasWrite_nested_four dim R0 R1 P0 P1 σ hP1F0 hF1F0,
+      cond_on_record_four dim R0 T _ _ _ _ s_tt s_tf c_ft c_ff,
+      hT (nestedTerm dim R0 R1 P0 P1 true true σ + nestedTerm dim R0 R1 P0 P1 true false σ),
+      Matrix.mul_add, Matrix.add_mul,
+      cond_on_record_four dim R1 T _ _ _ _ s1_tt s1_ft c1_tf c1_ff,
+      hT (Z * nestedTerm dim R0 R1 P0 P1 true true σ * Z
+            + nestedTerm dim R0 R1 P0 P1 false true σ),
+      Matrix.mul_add, Matrix.add_mul, hcollapse]
+
+#print axioms corrections_route
+
 end FormalRV.PPM.Proofs.QuarterRotAssembly
