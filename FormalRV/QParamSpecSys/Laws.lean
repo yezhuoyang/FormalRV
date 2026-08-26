@@ -841,7 +841,26 @@ that gap is unexplained as of this writing.  It is the next thing to chase, not 
 
 3. The 216/269/115 `waw` "write-after-write edges on a single-assignment record space", reported
    as a finding TWICE, was an artifact of `scheduleWitness` flattening every region into one list
-   while `idx` is region-local.  FIXED: per-region, then summed.  **Re-measure before quoting it.** -/
+   while `idx` is region-local.  FIXED: per-region, then summed.
+
+✅★★★ **RE-MEASURED WITH THE CORRECTED CHECKER** (mtimes checked either side; no agent writing):
+
+    listing     waw          feasible          tight            slack
+    01_primer   226 → **0**  true             false → **TRUE**  304 → **0** of 600 / 28 regions
+    10_DJ       288 → **0**  **false → true**  false            350 → **9** of 678
+    ex_DJ       117 → **0**  **false → true**  61 → **9** of 165
+
+★ `waw = 0` EVERYWHERE — the record discipline IS single-assignment and always was; the hundreds of
+edges were entirely my index bug.  ★ `feasible = true` EVERYWHERE — the infeasibility was entirely the
+hardcoded loop start, not a cap.  ★ **`01_primer` IS FULLY TIGHT**: 600 tasks, 28 regions, zero slack.
+
+⚠⚠ NOT PINNED AS A `#guard`, AND THAT IS A DELIBERATE GAP.  `scheduleTightFile` on a 600-task file
+takes minutes and `#sys_resource` runs at ELABORATION time; pinning it would make the build unusable,
+which is how a gate gets deleted.  The pin stays on `surfaceRound` and this table is a REPORT.  Until
+`releaseOf`'s quadratic cost is addressed, "the corpus is tight" is measured, not checked.
+
+⚠ THE RESIDUAL: 9 slack instructions on `10_DJ`/`ex_DJ`, all in `<program>`, first at idx 28 —
+released 2 703 575, placed 2 716 625, a gap of 13 050 ns.  Unexplained; the next thing to chase. -/
 #guard FormalRV.QParamSpecSys.scheduleTight P3 FormalRV.QParamSpecSys.noBackground srCap srTasks
 #guard (FormalRV.QParamSpecSys.slackOps P3 FormalRV.QParamSpecSys.noBackground
           srCap srTasks).length == 0
