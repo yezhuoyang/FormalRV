@@ -1130,6 +1130,73 @@ def Circ.arrSyms : Circ → List String
   | .forRange _ lo hi b | .forRangeH _ lo hi b => lo.arrSyms ++ hi.arrSyms ++ b.arrSyms
   | .forRangeDown _ hi b => hi.arrSyms ++ b.arrSyms
 
+/-! ### ★★★★★ GROUNDNESS — and why `hasCall = false` IS NOT IT
+
+⚠⚠⚠ **`Circ.hasCall = false` IS AN INSUFFICIENT GROUNDNESS GUARD, AND THE TREE RELIED ON IT.**
+Measured 2026-08-25 on `elabAt cxGadgets [] f [] (Circ.call "qclaCtrlInPlace" [4,2,0,1,5,1,9,14,18,22])`
+(`80_CainXu2026.prog`), sweeping the fuel:
+
+    fuel 21   hasCall = true    freeVars = ["r", "s"]
+    fuel 22   hasCall = FALSE   freeVars = ["r"]      ← the window
+    fuel 23   hasCall = FALSE   freeVars = ["r"]
+    fuel 24   hasCall = FALSE   freeVars = ["r"]
+    fuel 25+  hasCall = false   freeVars = []         ← actually ground
+
+**THE TWO FLOORS ARE NOT THE SAME NUMBER — 22 versus 25 — so there is a three-fuel window in
+which every `hasCall` guard in this tree passes on a term that is not ground.**  `hasCall` peels
+`.call` nodes; it says nothing about a loop variable left behind by a partially-peeled
+`forRange`, and neither `Circ.cost?` nor `Circ.wires` refuses one.
+
+★ **WHAT A FREE VARIABLE COSTS, MEASURED — the two failure modes are different:**
+
+  * IN A LOOP BOUND it silently prices as **ZERO TRIPS**.
+    `forRange "i" 0 (var "nope") (X 0)` has `hasCall = false` and
+    `cost? [] [] = some { cliff := 0 }`; supply `nope ↦ 7` and it is `{ cliff := 7 }`.
+    A confident wrong number from a term that passes every `hasCall` guard.
+  * IN A WIRE INDEX the cost is RIGHT and the WIRES are wrong: `X (var "nope")` costs
+    `{ cliff := 1 }` (correct) but `wires [] [] = [0]` — the free name resolves to wire `0`.
+
+⚠ **RETRACTION, so the window is not oversold.**  The `qclaCtrlInPlace` term above is the SECOND
+mode, not the first: its `cost?` at fuel 22/23/24 is `{ t := 126, toff := 18, cliff := 25 }` —
+**identical to fuel 48.**  That term's free `r` sits in a wire index, so its COST is not corrupted
+and only a wire claim would be.  The cost-corruption witness is the synthetic loop-bound one
+above, which is why both are shipped below.  A guard is still wrong to accept either.
+
+★ **THE FIX IS `groundIn`, NOT `freeVars` ALONE.**  Demanding `freeVars [] = []` outright is TOO
+STRONG: an unexpanded program legitimately carries its own PARAMETERS free (`shorProgram` mentions
+`m`, `bits`, `N`, …), to be supplied by the `VarEnv` the cost walk is run under.  The honest
+predicate is therefore *call-free, and every remaining free name is one the environment
+supplies* — which is what `known` is. -/
+
+/-- ★★★★★ **THE GROUNDNESS GUARD.**  Call-free AND carrying no free name outside `known`.
+
+    `known` is the list of variables the ambient `VarEnv` supplies, so `groundIn [] c` is full
+    groundness and `groundIn (env.map Prod.fst) c` is "ready to be priced under `env`".
+
+    ⚠ THIS IS STRICTLY STRONGER THAN `hasCall = false` — see the fuel window above.  Anywhere a
+    guard means *"the elaborate is finished"*, this is the predicate and `hasCall` is not. -/
+def Circ.groundIn (known : List String) (c : Circ) : Bool :=
+  !c.hasCall && (c.freeVars known).isEmpty
+
+/-- Full groundness: no calls, no free names at all.
+
+    ⚠⚠ **NOT THE SAME PREDICATE AS `ProgramAdapters.CircGround.ground`, AND THE NAMES ARE CLOSE
+    ENOUGH TO MATTER.**  That one is `Circ.instantiate`'s IMAGE — every index expression a `.lit`
+    and NO loop, `ite` or `call` surviving at all — and it REFUSES `forRange` outright.  This one
+    accepts a loop whose bounds are closed, which is exactly the shape `elabAt`/`pevalAt` leave and
+    the shape `Circ.cost?` is designed to price.  `CircGround.ground c = true` implies
+    `c.isGround = true`; the converse is FALSE (`forRange "i" 0 3 (X (var "i"))` witnesses it, and
+    is the positive control below). -/
+def Circ.isGround (c : Circ) : Bool := c.groundIn []
+
+theorem Circ.hasCall_false_of_groundIn {known : List String} {c : Circ}
+    (h : c.groundIn known = true) : c.hasCall = false := by
+  simp only [Circ.groundIn, Bool.and_eq_true, Bool.not_eq_true'] at h; exact h.1
+
+theorem Circ.freeVars_isEmpty_of_groundIn {known : List String} {c : Circ}
+    (h : c.groundIn known = true) : (c.freeVars known).isEmpty = true := by
+  simp only [Circ.groundIn, Bool.and_eq_true, Bool.not_eq_true'] at h; exact h.2
+
 /-- Every `call` in `c` names a gadget that EXISTS in `genv` and is applied to exactly as many
     arguments as it has parameters.
 
@@ -2166,6 +2233,49 @@ theorem hCtrlCost_isSome (n : Nat) : (hCtrlCost n).isSome := by
   | _ + 1, h => cases h; exact blocksCost_meas _
 
 @[simp] theorem rzCtrlCost_meas (k : Nat) : (rzCtrlCost k).meas = 0 := blocksCost_meas _
+
+section GroundnessControls
+
+/-! ⚠⚠ **A GUARD WITH NO NEGATIVE CONTROL IS A GUARD NOBODY CAN TRUST.**  Both directions are
+checked here, on terms small enough that nothing about them is in doubt. -/
+
+/-- ⚠⚠ **THE NEGATIVE CONTROL — call-free, and NOT ground.**  A free name in a loop BOUND. -/
+private def freeLoopBound : Circ :=
+  Circ.forRange "i" (GExpr.lit 0) (GExpr.var "nope") (Circ.X (GExpr.lit 0))
+
+-- ⚠ `hasCall` ACCEPTS it — this is the defect, exhibited.
+#guard freeLoopBound.hasCall = false
+-- ★ …and `isGround` REFUSES it.  If this line ever reads `true`, the guard is dead.
+#guard freeLoopBound.isGround = false
+-- ★★ AND THE NUMBER IT LETS THROUGH IS WRONG, NOT MERELY UNKNOWN — zero trips, silently.
+#guard (Circ.cost? [] [] freeLoopBound).map (fun c => c.cliff) = some 0
+#guard (Circ.cost? [("nope", 7)] [] freeLoopBound).map (fun c => c.cliff) = some 7
+-- ★ …and under the environment that SUPPLIES `nope`, `groundIn` accepts — `known` is the point.
+#guard freeLoopBound.groundIn ["nope"] = true
+
+/-- ⚠ THE SECOND NEGATIVE CONTROL — a free name in a WIRE index.  The cost is right and the
+    WIRES are wrong, which is the `qclaCtrlInPlace` shape. -/
+private def freeWireIndex : Circ := Circ.X (GExpr.var "nope")
+
+#guard freeWireIndex.hasCall = false
+#guard freeWireIndex.isGround = false
+#guard (Circ.cost? [] [] freeWireIndex).map (fun c => c.cliff) = some 1   -- cost blind to it
+#guard Circ.wires [] [] freeWireIndex = [0]                              -- wire silently `0`
+
+/-- ★ THE POSITIVE CONTROL — a genuinely ground term is ACCEPTED, so the guard is not
+    vacuously-false.  ⚠ Without this the two `= false` lines above would also pass on a `groundIn`
+    that returned `false` for everything. -/
+private def reallyGround : Circ :=
+  Circ.forRange "i" (GExpr.lit 0) (GExpr.lit 3) (Circ.X (GExpr.var "i"))
+
+#guard reallyGround.hasCall = false
+#guard reallyGround.isGround = true
+#guard (Circ.cost? [] [] reallyGround).map (fun c => c.cliff) = some 3
+
+-- ⚠ AND A CALL IS STILL REFUSED — `groundIn` did not lose the half `hasCall` already had.
+#guard (Circ.call "anything" [] MapExpr.idM).isGround = false
+
+end GroundnessControls
 
 /-! ## §10. Instantiation — the parametric ⟶ concrete boundary -/
 
