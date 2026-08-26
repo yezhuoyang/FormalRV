@@ -1145,6 +1145,58 @@ theorem cond_on_record_four (dim R : Nat) (T : BaseCom dim) (a1 a0 b1 b0 : Densi
 
 #print axioms cond_on_record_four
 
+/-! ## §9e ★★★★★ **HOW "THIS WIRE IS CLEAN" SURVIVES EACH `Com` CONSTRUCTOR**
+
+★★ `ExactLowering.foldl_useq_CEqOn_range`'s per-trip obligation is *the cell PRESERVES the
+invariant*, and a cell is a `Com` built from `useq`, `embedU` and `meas`.  §9e is the three
+composition rules that discharge it by structural recursion, so a caller never reasons about a whole
+gadget at once.
+
+⚠⚠ **A CLAIM I MADE HERE AND THEN REFUTED.**  I first wrote that `cleanAt_meas`'s commutation
+hypothesis is a DISJOINTNESS fact, load-bearing, and the place a gadget measuring its own clean wire
+would be caught.  **That is false.**  Projectors on the SAME wire commute, so the hypothesis holds
+at `R = W` too — and the rule is still TRUE there, for a different reason: on a clean wire the `1`
+branch is annihilated, so the measurement is the `0` branch alone.
+⇒ the hypothesis is a genuine side condition (it fails for a non-commuting `R`), but it is NOT what
+rules out self-measurement, and nothing here should be read as ruling that out. -/
+
+theorem cleanAt_useq (dim W : Nat) (C₁ C₂ : BaseCom dim)
+    (h₁ : ∀ ρ, CleanAt dim W ρ → CleanAt dim W (c_eval C₁ ρ))
+    (h₂ : ∀ ρ, CleanAt dim W ρ → CleanAt dim W (c_eval C₂ ρ))
+    (ρ : DensityMat dim) (h : CleanAt dim W ρ) :
+    CleanAt dim W (c_eval (Com.useq C₁ C₂) ρ) :=
+  h₂ _ (h₁ ρ h)
+
+theorem cleanAt_embedU (dim W : Nat) (u : BaseUCom dim)
+    (hu : BaseUCom.proj W dim false * uc_eval u = uc_eval u * BaseUCom.proj W dim false)
+    (ρ : DensityMat dim) (h : CleanAt dim W ρ) :
+    CleanAt dim W (c_eval (Com.embedU u) ρ) :=
+  MeasBridge.cleanAt_conj dim W (uc_eval u) hu ρ h
+
+/-- ★★★★ **A MEASUREMENT ON ANOTHER WIRE LEAVES THIS ONE CLEAN.**  Both branches are conjugations by
+a projector that commutes with `W`'s, and `CleanAt` is closed under sums. -/
+theorem cleanAt_meas (dim W R : Nat) (T E : BaseCom dim)
+    (hc : ∀ b : Bool, BaseUCom.proj W dim false * BaseUCom.proj R dim b
+            = BaseUCom.proj R dim b * BaseUCom.proj W dim false)
+    (hT : ∀ ρ, CleanAt dim W ρ → CleanAt dim W (c_eval T ρ))
+    (hE : ∀ ρ, CleanAt dim W ρ → CleanAt dim W (c_eval E ρ))
+    (ρ : DensityMat dim) (h : CleanAt dim W ρ) :
+    CleanAt dim W (c_eval (Com.meas R T E) ρ) := by
+  have hPh : ∀ b : Bool, (BaseUCom.proj R dim b)ᴴ = BaseUCom.proj R dim b := by
+    have hp0 : (proj0 : Matrix (Fin 2) (Fin 2) ℂ)ᴴ = proj0 := by
+      ext i j; fin_cases i <;> fin_cases j <;> simp [proj0, Matrix.conjTranspose_apply]
+    have hp1 : (proj1 : Matrix (Fin 2) (Fin 2) ℂ)ᴴ = proj1 := by
+      ext i j; fin_cases i <;> fin_cases j <;> simp [proj1, Matrix.conjTranspose_apply]
+    intro b; cases b <;> simp [BaseUCom.proj, pad_u_conjTranspose, hp0, hp1]
+  show CleanAt dim W (c_eval T (BaseUCom.proj R dim true * ρ * (BaseUCom.proj R dim true)ᴴ)
+      + c_eval E (BaseUCom.proj R dim false * ρ * (BaseUCom.proj R dim false)ᴴ))
+  refine MeasBridge.cleanAt_add dim W _ _ (hT _ ?_) (hE _ ?_)
+  · exact MeasBridge.cleanAt_conj dim W (BaseUCom.proj R dim true) (hc true) ρ h
+  · exact MeasBridge.cleanAt_conj dim W (BaseUCom.proj R dim false) (hc false) ρ h
+
+#print axioms cleanAt_useq
+#print axioms cleanAt_meas
+
 /-- ★★★★★★ **THE CORRECTION FIRES ON THE MEASUREMENT'S `1`-BRANCH, AND ONLY THERE.**
 
 ★ This is §6 met with §3/§5: an axis measurement hands over `τ₁ + τ₀` where `τ₁` carries the record
