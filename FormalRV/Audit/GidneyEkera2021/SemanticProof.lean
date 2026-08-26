@@ -43,6 +43,9 @@ import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpec.QParamBinding
 -- for `kb_measureBandAt` / `BitAt` — the BIT-GENERAL transport `readout` needs.
 import FormalRV.QParamSpec.GroverReadout
+-- for `specTriple_of_expMeasure` — `gExpAllMeasure` is BYTE-IDENTICAL to `80_CainXu2026.prog`'s
+-- `cxExpMeasure`, so the row is an INSTANTIATION of the shared driver, not a second proof.
+import FormalRV.QParamSpec.Corpus.MeasBasis
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -61,6 +64,7 @@ open FormalRV.QParam (elabAt)
 open FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.GroverAncilla (BitAt bitAt_pureOf)
 open FormalRV.QParamSpec.GroverReadout (kb_measureBandAt)
+open FormalRV.QParamSpec.CorpusMeasBasis
 
 /-! ## §1 THE FILE, BOUND — every constant is the elaborator reading the artifact off disk -/
 
@@ -70,6 +74,7 @@ qparmspec_defs geDefs from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog"
 qparmspec_def geHoldCtrlReq from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog" for "holdCtrl"
 qparmspec_def geHadReq from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog" for "hadamards"
 qparmspec_def geReadoutReq from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog" for "readout"
+qparmspec_def geEMReq from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog" for "gExpAllMeasure"
 
 /-- ★ The shape of the file, pinned, so a drifting `.prog` moves this line rather than leaving the
 constants above silently rebound.  ⚠ Same number `ResourceProof.lean` pins — deliberately, so the
@@ -1092,5 +1097,92 @@ theorem readout_is_satisfiable :
     norm_num
   · intro j
     simp [roCtx, Ctx.withVar, SExpr.evalF, Ctx.lookupVar, toN, toI]
+
+/-! ## §5 ★★★★★★ `gExpAllMeasure` — THE SAME BLOCK AS CAIN–XU's, SO THE SAME PROOF
+
+★★ `60_GE2021.prog`'s `gExpAllMeasure` and `80_CainXu2026.prog`'s `cxExpMeasure` are
+BYTE-IDENTICAL — gadget body AND spec — and the five `rfl`s below PROVE that rather than assert it:
+the body IS `MeasBasis.emLoop` and the three assertion pins are the same terms.  So this row costs
+one application of `specTriple_of_expMeasure`; the measurement semantics, the cell's classical map,
+the loop fold and the band invariant are all shared.
+
+⚠⚠ A MEASURING BLOCK ON THE **BASIS** RAIL.  `c_eval_loop_basis` asks only that a cell map basis
+states to basis states, which a `Com.meas` does — so no release calculus and no density-matrix
+algebra enters.  See `Corpus/MeasBasis.lean`'s header.
+
+⚠ THIS BLOCK'S `requires` WAS FALSE AS WRITTEN (`02893ce9`): it never mentioned `cb`. -/
+
+theorem geEM_binders : geEMReq.binders = [("e", some ((SExpr.lit 2).pow emNE))] := rfl
+
+theorem geEM_assumes : geEMReq.assumes
+    = some { ket := .w (.tensor (.ketE (.var "e") emExpBand) (.ketConst false emRecBand)) } := rfl
+
+theorem geEM_ensures : geEMReq.ensures
+    = some { ket := .w (.tensor (.ketConst false emExpBand) (.ketE (.var "e") emRecBand)) } := rfl
+
+/-- ★★★ **THE BODY IS THE SHARED TERM.**  If either paper's text drifts, this `rfl` breaks first. -/
+theorem geEM_is_the_parse :
+    (GadgetEnv.find geGadgets "gExpAllMeasure").map (·.body) = some emLoop := rfl
+
+theorem geEM_params :
+    (GadgetEnv.find geGadgets "gExpAllMeasure").map (·.params)
+      = some ["wExp", "expWire", "recBase", "numMults", "cb"] := rfl
+
+/-- ★★★★★★ **`60_GE2021`'s `gExpAllMeasure` MEETS ITS SPEC.** -/
+theorem gExpAllMeasure_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim EW CB RB N gf : Nat)
+    (env : VarEnv)
+    (hEW : ∀ z : ℂ, SExpr.evalF de F (c.withVar "e" z) (SExpr.var "expWire") = (EW : ℂ))
+    (hEWH : ∀ z : ℂ, SExpr.evalF de F (c.withVar "e" z) ((SExpr.var "expWire").add emNE)
+              = ((EW + N : Nat) : ℂ))
+    (hRB : ∀ z : ℂ, SExpr.evalF de F (c.withVar "e" z) (SExpr.var "recBase") = (RB : ℂ))
+    (hRBH : ∀ z : ℂ, SExpr.evalF de F (c.withVar "e" z) ((SExpr.var "recBase").add emNE)
+              = ((RB + N : Nat) : ℂ))
+    (hX : ∀ j : Nat, toN (SExpr.evalF de F (c.withVar "e" (j : ℂ)) (SExpr.var "e")) = j)
+    (hNg : emNEg.eval env [] = N)
+    (hEWg : ∀ k : Nat, (GExpr.var "expWire").eval (("g", k) :: env) [] = EW)
+    (hCBg : ∀ k : Nat, (GExpr.var "cb").eval (("g", k) :: env) [] = CB)
+    (hRBg : ∀ k : Nat, (GExpr.var "recBase").eval (("g", k) :: env) [] = RB)
+    (hEd : ∀ k : Nat, k < N → EW + k < dim) (hRd : ∀ k : Nat, k < N → RB + k < dim)
+    (hCd : ∀ k : Nat, k < N → CB + k < dim)
+    (hER : ∀ a b : Nat, a < N → b < N → EW + a ≠ RB + b)
+    (hEC : ∀ a b : Nat, a < N → b < N → EW + a ≠ CB + b)
+    (hRC : ∀ a b : Nat, a < N → b < N → RB + a ≠ CB + b)
+    (C : BaseCom dim)
+    (hC : (elabAt geGadgets [] (gf + 6) env emLoop).toBaseCom [] dim env 0 = some C) :
+    specTriple geEMReq de F c dim C :=
+  specTriple_of_expMeasure geEMReq geGadgets de F c dim EW CB RB N gf env
+    geEM_binders geEM_assumes geEM_ensures
+    hEW hEWH hRB hRBH hX hNg hEWg hCBg hRBg hEd hRd hCd hER hEC hRC C hC
+
+/-- ⚠⚠ **THE ANTI-VACUITY WITNESS** at `numMults = 2, wExp = 1` (so `N = 2`), `expWire = 0`,
+`recBase = 2`, `cb = 4`, `dim = 6` — a point the block's REPAIRED `requires` admits.
+
+★ NON-DEGENERACY: `N = 2`, not `1`, so the loop's later trip must not disturb the earlier one;
+`expWire + N = 2 = recBase` makes the exp/rec separation TIGHT; `cb = 4 > recBase + N = 4`… is
+exactly tight too, so neither disjointness conjunct has slack to hide behind; and `dim = 6` leaves
+the top record slot below the register top. -/
+theorem gExpAllMeasure_is_satisfiable :
+    ∃ C : BaseCom 6,
+      (elabAt geGadgets [] (0 + 6)
+          [("wExp",1),("expWire",0),("recBase",2),("numMults",2),("cb",4)] emLoop).toBaseCom
+          [] 6 [("wExp",1),("expWire",0),("recBase",2),("numMults",2),("cb",4)] 0 = some C
+      ∧ specTriple geEMReq geDefs 8
+          { vars := [("numMults", ((2 : Nat) : ℂ)), ("wExp", ((1 : Nat) : ℂ)),
+                     ("expWire", ((0 : Nat) : ℂ)), ("recBase", ((2 : Nat) : ℂ)),
+                     ("cb", ((4 : Nat) : ℂ)), ("dim", ((6 : Nat) : ℂ))] } 6 C := by
+  obtain ⟨C, hC⟩ : ∃ C : BaseCom 6,
+      (elabAt geGadgets [] (0 + 6)
+          [("wExp",1),("expWire",0),("recBase",2),("numMults",2),("cb",4)] emLoop).toBaseCom
+          [] 6 [("wExp",1),("expWire",0),("recBase",2),("numMults",2),("cb",4)] 0 = some C :=
+    ⟨_, rfl⟩
+  refine ⟨C, hC, gExpAllMeasure_correct geDefs 8 _ 6 0 4 2 2 0 _ ?_ ?_ ?_ ?_ ?_ rfl
+    (fun _ => rfl) (fun _ => rfl) (fun _ => rfl)
+    (by intro k hk; omega) (by intro k hk; omega) (by intro k hk; omega)
+    (by intro a b ha hb; omega) (by intro a b ha hb; omega) (by intro a b ha hb; omega) C hC⟩
+  · intro z; simp [emNE, Ctx.withVar, SExpr.evalF, Ctx.lookupVar]
+  · intro z; simp [emNE, Ctx.withVar, SExpr.evalF, Ctx.lookupVar]
+  · intro z; simp [emNE, Ctx.withVar, SExpr.evalF, Ctx.lookupVar]
+  · intro z; simp [emNE, Ctx.withVar, SExpr.evalF, Ctx.lookupVar]; norm_num
+  · intro j; simp [Ctx.withVar, SExpr.evalF, Ctx.lookupVar, toN, toI]
 
 end FormalRV.Audit.GidneyEkera2021.SemanticProof

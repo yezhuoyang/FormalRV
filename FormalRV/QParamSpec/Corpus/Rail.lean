@@ -346,6 +346,44 @@ theorem foldl_setAt_notMem :
       have hne : w ≠ p.1 := fun hh => (h p (by simp)) hh.symm
       simp [setAt, hne]
 
+/-- ★ the SAME two facts for the FIXED-BIT fold over a bare wire list — the shape `basisOf`'s
+`ketConst` arm actually produces (`(b.wires …).foldl (fun g w => setAt g w bit) f`), as opposed to
+the `List (Nat × Bool)` fold `writeBits` produces.
+
+⚠ `Corpus/MeasAdder/Proof.lean:5300` carries a LOCAL copy of the `notMem` half.  It predates this
+one and should be deleted in favour of it; it is left alone here only because that file is another
+lane's and a rename mid-session is how a `check_*` script silently stops running. -/
+theorem foldl_setAtBit_notMem (bit : Bool) :
+    ∀ (ws : List Nat) (f : BasisFn) (w : Nat), w ∉ ws →
+      (ws.foldl (fun g x => setAt g x bit) f) w = f w := by
+  intro ws
+  induction ws with
+  | nil => intro f w _; rfl
+  | cons x xs ih =>
+      intro f w hw
+      show (xs.foldl _ (setAt f x bit)) w = f w
+      rw [ih (setAt f x bit) w (fun h => hw (List.mem_cons_of_mem _ h))]
+      have hne : w ≠ x := fun hh => hw (by simp [hh])
+      simp [setAt, hne]
+
+theorem foldl_setAtBit_mem (bit : Bool) :
+    ∀ (ws : List Nat) (f : BasisFn) (w : Nat), w ∈ ws →
+      (ws.foldl (fun g x => setAt g x bit) f) w = bit := by
+  intro ws
+  induction ws with
+  | nil => intro _ w hw; cases hw
+  | cons x xs ih =>
+      intro f w hw
+      show (xs.foldl _ (setAt f x bit)) w = bit
+      by_cases hlater : w ∈ xs
+      · exact ih (setAt f x bit) w hlater
+      · rw [foldl_setAtBit_notMem bit xs (setAt f x bit) w hlater]
+        have hx : w = x := by
+          rcases List.mem_cons.mp hw with h | h
+          · exact h
+          · exact absurd h hlater
+        simp [setAt, hx]
+
 /-- ★★★★★ **READING A VALUE OUT OF A BAND WRITE.**  If every write to `w` agrees on `b`, the
     result at `w` is `b` — no `Nodup`, no ordering argument, because agreement is what matters. -/
 theorem foldl_setAt_eq :
