@@ -10340,4 +10340,443 @@ theorem gUnloop3Step_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
 #print axioms gUnloop3Step_elab_cost
 #print axioms toffVentN_two_mul
 
+
+/-! ### §29b THE SPEC HALF — three `define`s, the last of them an ELEVEN-summand chain
+
+⚠ EVERY LEAF IS ALREADY `Ctx`-GENERAL.  `cliffLk` (§20), `cliffAdd`/`cliffCmp` (§14/§26),
+`cliffBack` (§22), `cliffVent`/`czVent` (§26), `toffLk`/`toffVent` (§21/§26).  Nothing new is
+built here; what is built is the ASSEMBLY, and the one thing the assembly needs that `gLoop4Step`'s
+did not is `2*w3/2 = w3`. -/
+
+theorem gToffU3Step_lookup :
+    ∃ d : Defn, gDefs.find? (fun p => p.1 == "toffU3Step") = some ("toffU3Step", d)
+      ∧ d.params = ["wW", "ellW"]
+      ∧ d.body = SExpr.add
+          (SExpr.add
+            (SExpr.add (SExpr.mul (.lit 2) (SExpr.app "toffLk" [SExpr.mul (.lit 2) (.var "wW")]))
+              (SExpr.mul (.lit 3) (.var "ellW")))
+            (.lit 1))
+          (SExpr.app "toffVent" [SExpr.mul (.lit 2) (.var "wW")]) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+theorem gMeasU3Step_lookup :
+    ∃ d : Defn, gDefs.find? (fun p => p.1 == "measU3Step") = some ("measU3Step", d)
+      ∧ d.params = ["wW", "ellW"]
+      ∧ d.body = SExpr.add
+          (SExpr.add
+            (SExpr.add (SExpr.mul (.lit 2) (SExpr.app "toffLk" [SExpr.mul (.lit 2) (.var "wW")]))
+              (SExpr.mul (.lit 5) (.var "ellW")))
+            (.lit 5))
+          (SExpr.app "toffVent" [SExpr.mul (.lit 2) (.var "wW")]) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+theorem toffU3Step_app_value (F : Nat) (c : Ctx) (wE elE : SExpr) (wv ev : Nat)
+    (hw : SExpr.evalF gDefs (F + 2) c wE = ((wv : ℕ) : ℂ))
+    (hel : SExpr.evalF gDefs (F + 2) c elE = ((ev : ℕ) : ℂ)) :
+    SExpr.evalF gDefs (F + 3) c (SExpr.app "toffU3Step" [wE, elE])
+      = ((2 * (2 ^ (2 * wv) - 2 * wv - 1) + 3 * ev + 1 + 2 * (2 ^ wv - wv - 1) : ℕ) : ℂ) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := gToffU3Step_lookup
+  rw [show F + 3 = (F + 2) + 1 from rfl,
+      evalF_app_any gDefs (F + 2) c "toffU3Step" "toffU3Step" [wE, elE] d hfind, hparams, hbody]
+  set c1 : Ctx := { c with vars :=
+      (["wW", "ellW"].zip ([wE, elE].map
+        (fun a => SExpr.evalF gDefs (F + 2) c a))) ++ c.vars } with hc1
+  have hw1 : c1.lookupVar "wW" = ((wv : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hw]
+  have he1 : c1.lookupVar "ellW" = ((ev : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hel]
+  have h2w : SExpr.evalF gDefs (F + 1) c1 (SExpr.mul (.lit 2) (.var "wW"))
+      = ((2 * wv : ℕ) : ℂ) :=
+    evalF_mul_nat gDefs (F + 1) c1 _ _ 2 wv (evalF_lit_any _ _ _ _) (by rw [evalF_var_any, hw1])
+  refine Eq.trans (evalF_add_nat gDefs (F + 2) c1 _ _
+    (2 * (2 ^ (2 * wv) - 2 * wv - 1) + 3 * ev + 1) (toffVentN (2 * wv))
+    (evalF_add_nat gDefs (F + 2) c1 _ _ (2 * (2 ^ (2 * wv) - 2 * wv - 1) + 3 * ev) 1
+      (evalF_add_nat gDefs (F + 2) c1 _ _ (2 * (2 ^ (2 * wv) - 2 * wv - 1)) (3 * ev)
+        (evalF_mul_nat gDefs (F + 2) c1 _ _ 2 (2 ^ (2 * wv) - 2 * wv - 1)
+          (evalF_lit_any _ _ _ _) (toffLk_app_value (F + 1) c1 _ (2 * wv) h2w))
+        (evalF_mul_nat gDefs (F + 2) c1 _ _ 3 ev (evalF_lit_any _ _ _ _)
+          (by rw [evalF_var_any, he1])))
+      (evalF_lit_any _ _ _ _))
+    (toffVent_app_value F c1 _ (2 * wv) h2w)) ?_
+  rw [toffVentN_two_mul]
+
+theorem measU3Step_app_value (F : Nat) (c : Ctx) (wE elE : SExpr) (wv ev : Nat)
+    (hw : SExpr.evalF gDefs (F + 2) c wE = ((wv : ℕ) : ℂ))
+    (hel : SExpr.evalF gDefs (F + 2) c elE = ((ev : ℕ) : ℂ)) :
+    SExpr.evalF gDefs (F + 3) c (SExpr.app "measU3Step" [wE, elE])
+      = ((2 * (2 ^ (2 * wv) - 2 * wv - 1) + 5 * ev + 5 + 2 * (2 ^ wv - wv - 1) : ℕ) : ℂ) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := gMeasU3Step_lookup
+  rw [show F + 3 = (F + 2) + 1 from rfl,
+      evalF_app_any gDefs (F + 2) c "measU3Step" "measU3Step" [wE, elE] d hfind, hparams, hbody]
+  set c1 : Ctx := { c with vars :=
+      (["wW", "ellW"].zip ([wE, elE].map
+        (fun a => SExpr.evalF gDefs (F + 2) c a))) ++ c.vars } with hc1
+  have hw1 : c1.lookupVar "wW" = ((wv : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hw]
+  have he1 : c1.lookupVar "ellW" = ((ev : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hel]
+  have h2w : SExpr.evalF gDefs (F + 1) c1 (SExpr.mul (.lit 2) (.var "wW"))
+      = ((2 * wv : ℕ) : ℂ) :=
+    evalF_mul_nat gDefs (F + 1) c1 _ _ 2 wv (evalF_lit_any _ _ _ _) (by rw [evalF_var_any, hw1])
+  refine Eq.trans (evalF_add_nat gDefs (F + 2) c1 _ _
+    (2 * (2 ^ (2 * wv) - 2 * wv - 1) + 5 * ev + 5) (toffVentN (2 * wv))
+    (evalF_add_nat gDefs (F + 2) c1 _ _ (2 * (2 ^ (2 * wv) - 2 * wv - 1) + 5 * ev) 5
+      (evalF_add_nat gDefs (F + 2) c1 _ _ (2 * (2 ^ (2 * wv) - 2 * wv - 1)) (5 * ev)
+        (evalF_mul_nat gDefs (F + 2) c1 _ _ 2 (2 ^ (2 * wv) - 2 * wv - 1)
+          (evalF_lit_any _ _ _ _) (toffLk_app_value (F + 1) c1 _ (2 * wv) h2w))
+        (evalF_mul_nat gDefs (F + 2) c1 _ _ 5 ev (evalF_lit_any _ _ _ _)
+          (by rw [evalF_var_any, he1])))
+      (evalF_lit_any _ _ _ _))
+    (toffVent_app_value F c1 _ (2 * wv) h2w)) ?_
+  rw [toffVentN_two_mul]
+
+theorem gCliffU3Step_lookup :
+    ∃ d : Defn, gDefs.find? (fun p => p.1 == "cliffU3Step") = some ("cliffU3Step", d)
+      ∧ d.params = ["wW", "ellW", "md", "tOff"]
+      ∧ d.body = SExpr.add
+          (SExpr.add
+            (SExpr.add
+              (SExpr.add
+                (SExpr.add
+                  (SExpr.add
+                    (SExpr.add
+                      (SExpr.add
+                        (SExpr.add
+                          (SExpr.add (SExpr.mul (.lit 4) (.var "wW"))
+                            (SExpr.app "cliffLk"
+                              [SExpr.mul (.lit 2) (.var "wW"),
+                               SExpr.add (.var "ellW") (.lit 1), .var "tOff"]))
+                          (SExpr.app "cliffAdd" [SExpr.add (.var "ellW") (.lit 1)]))
+                        (SExpr.mul (.lit 2) (SExpr.add (.var "ellW") (.lit 1))))
+                      (SExpr.app "cliffBack" [.var "ellW", .var "md"]))
+                    (.lit 3))
+                  (SExpr.app "cliffLk"
+                    [SExpr.mul (.lit 2) (.var "wW"), SExpr.add (.var "ellW") (.lit 1),
+                     SExpr.add (.var "tOff")
+                       (SExpr.pow (.lit 2) (SExpr.mul (.lit 2) (.var "wW")))]))
+                (SExpr.app "cliffCmp" [SExpr.add (.var "ellW") (.lit 1)]))
+              (SExpr.mul (.lit 2) (SExpr.add (.var "ellW") (.lit 1))))
+            (SExpr.app "cliffVent"
+              [SExpr.mul (.lit 2) (.var "wW"), SExpr.add (.var "ellW") (.lit 1),
+               SExpr.mul (.var "tOff") (.lit 4096)]))
+          (SExpr.mul (.lit 3)
+            (SExpr.app "czVent"
+              [SExpr.mul (.lit 2) (.var "wW"), SExpr.add (.var "ellW") (.lit 1),
+               SExpr.mul
+                 (SExpr.add (.var "tOff")
+                   (SExpr.pow (.lit 2) (SExpr.mul (.lit 2) (.var "wW")))) (.lit 4096)])) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+set_option maxHeartbeats 1000000 in
+/-- ★★★★★★ **`cliffU3Step(wW, ellW, md, tOff)` — ELEVEN SUMMANDS, TEN NESTED `evalF_add_nat`s, AT
+    AN ARBITRARY `Ctx` AND ARBITRARY ARGUMENT `SExpr`s, WITH BOTH TABLES ON `Ctx.arrs`.**
+
+★ THE ANSWER IS `u3StepCost`'s OWN `cliff` FIELD — the very vector §29's `gUnloop3Step_elab_cost`
+proves of the elaborated circuit, so the two halves meet on a TERM and not on a transcription.
+
+⚠ WRITTEN AT `ellW = e + 1`, the block's own `2 ≤ ell`.  That is what makes `cliffAdd(ellW+1)`'s
+`14·(e+2) − 15` and `cliffCmp(ellW+1)`'s `13·(e+2) − 3` honest ℕ subtractions; both are restated as
+`14·e + 13` / `13·e + 23` right where they are produced.
+
+⚠⚠ AND THE ONE STEP `gLoop4Step`'s CHAIN DID NOT NEED: `cliffVent`/`czVent` answer in `nv/2` and
+`nv − nv/2`, and here `nv = 2·w3`.  `2*w3/2` is `w3` and `omega` does not know it inside an
+exponent, so `hdiv`/`hsub` are rewritten INTO the two answers before they are spent. -/
+theorem cliffU3Step_app_value (F : Nat) (c : Ctx) (wE elE mdE tE : SExpr)
+    (wv e mdv tv : Nat) (tanf tbar : Nat → Nat)
+    (hanf : ∀ j, c.lookupArr "Tanf" j = ((tanf j : ℕ) : ℂ))
+    (hbar : ∀ j, c.lookupArr "Tbar" j = ((tbar j : ℕ) : ℂ))
+    (hw : SExpr.evalF gDefs (F + 4) c wE = ((wv : ℕ) : ℂ))
+    (hel : SExpr.evalF gDefs (F + 4) c elE = (((e + 1 : ℕ)) : ℂ))
+    (hmd : SExpr.evalF gDefs (F + 4) c mdE = ((mdv : ℕ) : ℂ))
+    (ht : SExpr.evalF gDefs (F + 4) c tE = ((tv : ℕ) : ℂ)) :
+    SExpr.evalF gDefs (F + 5) c (SExpr.app "cliffU3Step" [wE, elE, mdE, tE])
+      = (((u3StepCost wv e mdv tv tanf tbar).cliff : ℕ) : ℂ) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := gCliffU3Step_lookup
+  have hdiv : 2 * wv / 2 = wv := by omega
+  have hsub : 2 * wv - wv = wv := by omega
+  rw [show F + 5 = (F + 4) + 1 from rfl,
+      evalF_app_any gDefs (F + 4) c "cliffU3Step" "cliffU3Step" [wE, elE, mdE, tE] d hfind,
+      hparams, hbody, u3StepCost]
+  set c1 : Ctx := { c with vars :=
+      (["wW", "ellW", "md", "tOff"].zip
+        ([wE, elE, mdE, tE].map (fun a => SExpr.evalF gDefs (F + 4) c a))) ++ c.vars } with hc1
+  have hw1 : c1.lookupVar "wW" = ((wv : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hw]
+  have he1 : c1.lookupVar "ellW" = (((e + 1 : ℕ)) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hel]
+  have hm1 : c1.lookupVar "md" = ((mdv : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hmd]
+  have ht1 : c1.lookupVar "tOff" = ((tv : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, ht]
+  have hanf1 : ∀ j, c1.lookupArr "Tanf" j = ((tanf j : ℕ) : ℂ) := by rw [hc1]; exact hanf
+  have hbar1 : ∀ j, c1.lookupArr "Tbar" j = ((tbar j : ℕ) : ℂ) := by rw [hc1]; exact hbar
+  -- the sub-expressions, each at the ONE fuel it is read at
+  have h2w3 : SExpr.evalF gDefs (F + 3) c1 (SExpr.mul (.lit 2) (.var "wW"))
+      = ((2 * wv : ℕ) : ℂ) :=
+    evalF_mul_nat gDefs (F + 3) c1 _ _ 2 wv (evalF_lit_any _ _ _ _) (by rw [evalF_var_any, hw1])
+  have he3 : SExpr.evalF gDefs (F + 3) c1 (SExpr.add (.var "ellW") (.lit 1))
+      = (((e + 2 : ℕ)) : ℂ) := by
+    refine Eq.trans (evalF_add_nat gDefs (F + 3) c1 _ _ (e + 1) 1
+      (by rw [evalF_var_any, he1]) (evalF_lit_any _ _ _ _)) ?_
+    -- ⚠ `norm_num` PUSHES THE CASTS AND THEN CANNOT CLOSE `↑e + 1 + 1 = ↑e + 2`; the ℕ-level
+    -- identity `e + 1 + 1 = e + 2` is `rfl`, so the cast identity is too.  Pushing was the error.
+    rfl
+  have he4 : SExpr.evalF gDefs (F + 4) c1 (SExpr.add (.var "ellW") (.lit 1))
+      = (((e + 2 : ℕ)) : ℂ) := by
+    refine Eq.trans (evalF_add_nat gDefs (F + 4) c1 _ _ (e + 1) 1
+      (by rw [evalF_var_any, he1]) (evalF_lit_any _ _ _ _)) ?_
+    -- ⚠ `norm_num` PUSHES THE CASTS AND THEN CANNOT CLOSE `↑e + 1 + 1 = ↑e + 2`; the ℕ-level
+    -- identity `e + 1 + 1 = e + 2` is `rfl`, so the cast identity is too.  Pushing was the error.
+    rfl
+  have hcube : SExpr.evalF gDefs (F + 3) c1
+      (SExpr.add (.var "tOff") (SExpr.pow (.lit 2) (SExpr.mul (.lit 2) (.var "wW"))))
+      = ((tv + 2 ^ (2 * wv) : ℕ) : ℂ) :=
+    evalF_add_nat gDefs (F + 3) c1 _ _ tv (2 ^ (2 * wv)) (by rw [evalF_var_any, ht1])
+      (evalF_pow_nat gDefs (F + 3) c1 _ _ 2 (2 * wv) (evalF_lit_any _ _ _ _) h2w3)
+  have hvent : SExpr.evalF gDefs (F + 4) c1
+      (SExpr.app "cliffVent"
+        [SExpr.mul (.lit 2) (.var "wW"), SExpr.add (.var "ellW") (.lit 1),
+         SExpr.mul (.var "tOff") (.lit 4096)])
+      = ((cliffPPTotalN wv + cliffPPTotalN wv
+            + 3 * czVentN wv wv (e + 2) (tv * 4096) tbar : ℕ) : ℂ) := by
+    simpa only [hdiv, hsub] using
+      cliffVent_app_value F c1 _ _ _ (2 * wv) (e + 2) (tv * 4096) tbar hbar1 h2w3 he3
+        (evalF_mul_nat gDefs (F + 3) c1 _ _ tv 4096 (by rw [evalF_var_any, ht1])
+          (evalF_lit_any _ _ _ _))
+  have hcz : SExpr.evalF gDefs (F + 4) c1
+      (SExpr.app "czVent"
+        [SExpr.mul (.lit 2) (.var "wW"), SExpr.add (.var "ellW") (.lit 1),
+         SExpr.mul (SExpr.add (.var "tOff")
+           (SExpr.pow (.lit 2) (SExpr.mul (.lit 2) (.var "wW")))) (.lit 4096)])
+      = ((czVentN wv wv (e + 2) ((tv + 2 ^ (2 * wv)) * 4096) tbar : ℕ) : ℂ) := by
+    simpa only [hdiv, hsub] using
+      czVent_app_value (F + 1) c1 _ _ _ (2 * wv) (e + 2) ((tv + 2 ^ (2 * wv)) * 4096) tbar hbar1
+        h2w3 he3
+        (evalF_mul_nat gDefs (F + 3) c1 _ _ (tv + 2 ^ (2 * wv)) 4096 hcube
+          (evalF_lit_any _ _ _ _))
+  have hback : SExpr.evalF gDefs (F + 4) c1 (SExpr.app "cliffBack" [.var "ellW", .var "md"])
+      = ((2 * popCount mdv (e + 1 + 1) + 14 * (e + 1) + 2 : ℕ) : ℂ) :=
+    cliffBack_app_value (F + 1) c1 _ _ (e + 1) mdv (by rw [evalF_var_any, he1])
+      (by rw [evalF_var_any, hm1])
+  have hadd : SExpr.evalF gDefs (F + 4) c1
+      (SExpr.app "cliffAdd" [SExpr.add (.var "ellW") (.lit 1)])
+      = ((14 * e + 13 : ℕ) : ℂ) := by
+    have h14 : 14 * (e + 2) - 15 = 14 * e + 13 := by omega
+    simpa only [h14] using cliffAdd_app_value (F + 3) c1 _ (e + 2) he3 (by omega)
+  have hcmp : SExpr.evalF gDefs (F + 4) c1
+      (SExpr.app "cliffCmp" [SExpr.add (.var "ellW") (.lit 1)])
+      = ((13 * e + 23 : ℕ) : ℂ) := by
+    have h13 : 13 * (e + 2) - 3 = 13 * e + 23 := by omega
+    simpa only [h13] using cliffCmp_app_value (F + 3) c1 _ (e + 2) he3 (by omega)
+  have hpc : popCount mdv (e + 1 + 1) = popCount mdv (e + 2) := rfl
+  rw [← hpc]
+  exact evalF_add_nat gDefs (F + 4) c1 _ _ _
+    (3 * czVentN wv wv (e + 2) ((tv + 2 ^ (2 * wv)) * 4096) tbar)
+    (evalF_add_nat gDefs (F + 4) c1 _ _ _
+      (cliffPPTotalN wv + cliffPPTotalN wv + 3 * czVentN wv wv (e + 2) (tv * 4096) tbar)
+      (evalF_add_nat gDefs (F + 4) c1 _ _ _ (2 * (e + 2))
+        (evalF_add_nat gDefs (F + 4) c1 _ _ _ (13 * e + 23)
+          (evalF_add_nat gDefs (F + 4) c1 _ _ _
+            ((lookupPPCost (2 * wv) (e + 2) (tv + 2 ^ (2 * wv)) tanf).cliff)
+            (evalF_add_nat gDefs (F + 4) c1 _ _ _ 3
+              (evalF_add_nat gDefs (F + 4) c1 _ _ _
+                (2 * popCount mdv (e + 1 + 1) + 14 * (e + 1) + 2)
+                (evalF_add_nat gDefs (F + 4) c1 _ _ _ (2 * (e + 2))
+                  (evalF_add_nat gDefs (F + 4) c1 _ _ _ (14 * e + 13)
+                    (evalF_add_nat gDefs (F + 4) c1 _ _ (4 * wv)
+                      ((lookupPPCost (2 * wv) (e + 2) tv tanf).cliff)
+                      (evalF_mul_nat gDefs (F + 4) c1 _ _ 4 wv (evalF_lit_any _ _ _ _)
+                        (by rw [evalF_var_any, hw1]))
+                      (cliffLk_app_value F c1 _ _ _ (2 * wv) (e + 2) tv tanf hanf1
+                        h2w3 he3 (by rw [evalF_var_any, ht1])))
+                    hadd)
+                  (evalF_mul_nat gDefs (F + 4) c1 _ _ 2 (e + 2) (evalF_lit_any _ _ _ _) he4))
+                hback)
+              (evalF_lit_any _ _ _ _))
+            (cliffLk_app_value F c1 _ _ _ (2 * wv) (e + 2) (tv + 2 ^ (2 * wv)) tanf hanf1
+              h2w3 he3 hcube))
+          hcmp)
+        (evalF_mul_nat gDefs (F + 4) c1 _ _ 2 (e + 2) (evalF_lit_any _ _ _ _) he4))
+      hvent)
+    (evalF_mul_nat gDefs (F + 4) c1 _ _ 3
+      (czVentN wv wv (e + 2) ((tv + 2 ^ (2 * wv)) * 4096) tbar) (evalF_lit_any _ _ _ _) hcz)
+
+/-! ### §29c ★★★★★★ **`gUnloop3Step` — THE TWENTY-FIRST COLUMN, WELDED** -/
+
+noncomputable def gCtxU3S (dim w3 ell modulus tOff : Nat) (tanf tbar : Nat → Nat) : Ctx :=
+  { ctxOf gTopReq dim
+      [("w3", w3), ("ell", ell), ("modulus", modulus), ("tOff", tOff)] with
+    arrs := [ ("Tanf", fun j => ((tanf j : ℕ) : ℂ))
+            , ("Tbar", fun j => ((tbar j : ℕ) : ℂ)) ] }
+
+theorem gCtxU3S_vars (dim w3 ell modulus tOff : Nat) (tanf tbar : Nat → Nat) :
+    (gCtxU3S dim w3 ell modulus tOff tanf tbar).vars =
+      [ ("dim", ((dim : ℕ) : ℂ)), ("w3", ((w3 : ℕ) : ℂ)), ("ell", ((ell : ℕ) : ℂ))
+      , ("modulus", ((modulus : ℕ) : ℂ)), ("tOff", ((tOff : ℕ) : ℂ)) ] := rfl
+
+theorem gCtxU3S_arrs (dim w3 ell modulus tOff : Nat) (tanf tbar : Nat → Nat) (j : Nat) :
+    (gCtxU3S dim w3 ell modulus tOff tanf tbar).lookupArr "Tanf" j = ((tanf j : ℕ) : ℂ)
+  ∧ (gCtxU3S dim w3 ell modulus tOff tanf tbar).lookupArr "Tbar" j = ((tbar j : ℕ) : ℂ) := by
+  constructor <;> simp [Ctx.lookupArr, gCtxU3S]
+
+theorem look_u3w (dim w3 ell modulus tOff : Nat) (tanf tbar : Nat → Nat) :
+    (gCtxU3S dim w3 ell modulus tOff tanf tbar).lookupVar "w3" = ((w3 : ℕ) : ℂ) := by
+  simp [Ctx.lookupVar, gCtxU3S_vars]
+
+theorem look_u3e (dim w3 ell modulus tOff : Nat) (tanf tbar : Nat → Nat) :
+    (gCtxU3S dim w3 ell modulus tOff tanf tbar).lookupVar "ell" = ((ell : ℕ) : ℂ) := by
+  simp [Ctx.lookupVar, gCtxU3S_vars]
+
+theorem look_u3m (dim w3 ell modulus tOff : Nat) (tanf tbar : Nat → Nat) :
+    (gCtxU3S dim w3 ell modulus tOff tanf tbar).lookupVar "modulus" = ((modulus : ℕ) : ℂ) := by
+  simp [Ctx.lookupVar, gCtxU3S_vars]
+
+theorem look_u3t (dim w3 ell modulus tOff : Nat) (tanf tbar : Nat → Nat) :
+    (gCtxU3S dim w3 ell modulus tOff tanf tbar).lookupVar "tOff" = ((tOff : ℕ) : ℂ) := by
+  simp [Ctx.lookupVar, gCtxU3S_vars]
+
+qparmspec_def gU3SReq from "FormalRV/Audit/Gidney2025/70_Gidney2025.prog" for "gUnloop3Step"
+
+theorem gUnloop3Step_resource_is_the_parse :
+    gU3SReq.resource =
+      [ (ResKey.toffoli, .app "toffU3Step" [.var "w3", .var "ell"])
+      , (ResKey.t, .mul (.lit 7) (.app "toffU3Step" [.var "w3", .var "ell"]))
+      , (ResKey.rot, .lit 0)
+      , (ResKey.meas, .app "measU3Step" [.var "w3", .var "ell"])
+      , (ResKey.clifford,
+          .app "cliffU3Step" [.var "w3", .var "ell", .var "modulus", .var "tOff"]) ] := rfl
+
+/-- ★ FIVE KEYS, ALL FIVE `specCostOK`-CONSTRAINED, and — as in §26g — **no hypothesis at all on
+    the SPEC side**.  Writing `ell = e + 1` is what buys that. -/
+theorem gUnloop3Step_R_count_parsed (dim w3 e mdv tv : Nat) (tanf tbar : Nat → Nat) :
+    specCostOK gU3SReq gDefs 64 (gCtxU3S dim w3 (e + 1) mdv tv tanf tbar)
+      (u3StepCost w3 e mdv tv tanf tbar) := by
+  intro key val hmem
+  rw [gUnloop3Step_resource_is_the_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  have htoff : SExpr.evalF gDefs 64 (gCtxU3S dim w3 (e + 1) mdv tv tanf tbar)
+      (.app "toffU3Step" [.var "w3", .var "ell"])
+      = (((u3StepCost w3 e mdv tv tanf tbar).toff : ℕ) : ℂ) := by
+    simp only [u3StepCost]
+    exact toffU3Step_app_value 61 _ _ _ w3 (e + 1)
+      (by rw [evalF_var_any, look_u3w]) (by rw [evalF_var_any, look_u3e])
+  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
+  · exact toI_of_natCast_eq (m := (u3StepCost w3 e mdv tv tanf tbar).toff) htoff
+  · refine toI_of_natCast_eq (m := (u3StepCost w3 e mdv tv tanf tbar).t) ?_
+    rw [evalF_mul_nat gDefs 64 _ _ _ 7 _ (evalF_lit_any _ _ _ _) htoff]
+    simp only [u3StepCost]
+  · refine toI_of_natCast_eq (m := (u3StepCost w3 e mdv tv tanf tbar).rot) ?_
+    rw [evalF_lit_any]
+    simp [u3StepCost]
+  · refine toI_of_natCast_eq (m := (u3StepCost w3 e mdv tv tanf tbar).meas) ?_
+    simp only [u3StepCost]
+    exact measU3Step_app_value 61 _ _ _ w3 (e + 1)
+      (by rw [evalF_var_any, look_u3w]) (by rw [evalF_var_any, look_u3e])
+  · exact toI_of_natCast_eq (m := (u3StepCost w3 e mdv tv tanf tbar).cliff)
+      (cliffU3Step_app_value 59 _ _ _ _ _ w3 e mdv tv tanf tbar
+        (fun j => (gCtxU3S_arrs dim w3 (e + 1) mdv tv tanf tbar j).1)
+        (fun j => (gCtxU3S_arrs dim w3 (e + 1) mdv tv tanf tbar j).2)
+        (by rw [evalF_var_any, look_u3w]) (by rw [evalF_var_any, look_u3e])
+        (by rw [evalF_var_any, look_u3m]) (by rw [evalF_var_any, look_u3t]))
+
+/-- ★★★★★★ **`gUnloop3Step`'s COLUMN HOLDS** — five keys, on the ELABORATED call, against a real
+    `Tanf` AND a real `Tbar`.
+
+★ FAITHFULNESS: `clifford`, `t` and `meas` are INTERNAL CONSISTENCY only — Gidney 2025 publishes
+Toffolis and qubits, and Additions|Lookups|Phaseups|Toffolis; no Clifford, T or measurement column
+exists in the paper. -/
+theorem gUnloop3Step_R_count_parsed_holds (dim w3v e mdv tv : Nat) (tanf tbar : Nat → Nat)
+    (env : VarEnv) (off : Nat) (aenv : ArrEnv)
+    (wE elE mdE dbE rbE adE pbE hbE jE kE tE roE cbE : GExpr) (mm : MapExpr) (hm : mm.isId = true)
+    (hanf : aenv.find? (fun p => p.1 == "Tanf") = some ("Tanf", tanf))
+    (hbar : aenv.find? (fun p => p.1 == "Tbar") = some ("Tbar", tbar))
+    (hwE : wE.eval env aenv = w3v) (helE : elE.eval env aenv = e + 1)
+    (hmdE : mdE.eval env aenv = mdv) (htE : tE.eval env aenv = tv)
+    (hw : 1 ≤ w3v) :
+    SpecCost env aenv
+      (elabAt gGadgets aenv (off + 37) env
+        (Circ.call "gUnloop3Step"
+          [wE, elE, mdE, dbE, rbE, adE, pbE, hbE, jE, kE, tE, roE, cbE] mm))
+      gU3SReq gDefs 64 (gCtxU3S dim w3v (e + 1) mdv tv tanf tbar) :=
+  Meaning.SpecCost.intro
+    (gUnloop3Step_elab_cost env env off wE elE mdE dbE rbE adE pbE hbE jE kE tE roE cbE mm hm
+      w3v e mdv tv tanf tbar hanf hbar hwE helE hmdE htE hw)
+    (gUnloop3Step_R_count_parsed dim w3v e mdv tv tanf tbar)
+
+/-! ### §29d ⚠⚠ THE CONTROLS -/
+
+/-- ⚠ ANTI-VACUITY, **INSIDE `gUnloop3Step`'s OWN `requires`**, at the pre-flight's own first kept
+    point (`w3=2 ell=2 modulus=3 dlogBase=20480 resBase=4096 addrBase=32768 ppBase=36864
+    helpBase=24576 j=2 k=0 tOff=69632 rOff=16384 cb=4096 W3b=1 recTop=28672`, `dim = 131072`).
+    All THIRTEEN conjuncts, in source order:
+
+      `2 ≤ ell`                        → `2 ≤ 2`                                   ✓
+      `0 < w3`                         → `0 < 2`                                   ✓
+      `2 ≤ modulus`                    → `2 ≤ 3`                                   ✓
+      `2 ≤ j`                          → `2 ≤ 2`                                   ✓
+      `k < W3b`                        → `0 < 1`                                   ✓
+      `2*(2^(2*w3)−2*w3−1) + 5*ell + 5 + 2*(2^w3−w3−1) ≤ rOff`
+                                       → `22 + 10 + 5 + 2 = 39 ≤ 16384`            ✓
+      `dlogBase ≤ helpBase`            → `20480 ≤ 24576`                           ✓
+      `helpBase + 3*(ell+2) ≤ addrBase`→ `24576 + 12 = 24588 ≤ 32768`              ✓
+      `addrBase + 2*w3 ≤ ppBase`       → `32772 ≤ 36864`                           ✓
+      `ppBase + 2^(2*w3) ≤ dim`        → `36864 + 16 = 36880 ≤ 131072`             ✓
+      `cb + 2*(2^(2*w3)−2*w3−1) + 5*ell + 5 + 2*(2^w3−w3−1) ≤ recTop`
+                                       → `4096 + 39 = 4135 ≤ 28672`                ✓
+      `cb + rOff < recTop`             → `4096 + 16384 = 20480 < 28672`            ✓
+      `recTop ≤ dim`                   → `28672 ≤ 131072`                          ✓ -/
+theorem gUnloop3Step_column_is_satisfiable :
+    SpecCost [] [("Tanf", fun j => (7 * j + 3) % 8), ("Tbar", fun j => (7 * j + 8) % 8)]
+      (elabAt gGadgets
+        [("Tanf", fun j => (7 * j + 3) % 8), ("Tbar", fun j => (7 * j + 8) % 8)] (0 + 37) []
+        (Circ.call "gUnloop3Step"
+          [.lit 2, .lit 2, .lit 3, .lit 20480, .lit 4096, .lit 32768, .lit 36864, .lit 24576,
+           .lit 2, .lit 0, .lit 69632, .lit 16384, .lit 4096] MapExpr.idM))
+      gU3SReq gDefs 64
+      (gCtxU3S 131072 2 2 3 69632 (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)) :=
+  gUnloop3Step_R_count_parsed_holds 131072 2 1 3 69632
+    (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8) [] 0
+    [("Tanf", fun j => (7 * j + 3) % 8), ("Tbar", fun j => (7 * j + 8) % 8)]
+    (.lit 2) (.lit 2) (.lit 3) (.lit 20480) (.lit 4096) (.lit 32768) (.lit 36864) (.lit 24576)
+    (.lit 2) (.lit 0) (.lit 69632) (.lit 16384) (.lit 4096) MapExpr.idM rfl rfl rfl rfl rfl rfl
+    rfl (by norm_num)
+
+/-- ★★★★ **THE WITNESS PRICES TO THE PRE-FLIGHT'S OWN VECTOR** — `toffoli 31 · t 217 ·
+    clifford 434 · meas 39`, exactly what `ProbeSpecPreflight` measured on the elaborated circuit
+    at this point (2026-08-25), by an independent walk in ℚ in another file. -/
+theorem gUnloop3Step_witness_cost_is_nonzero :
+    u3StepCost 2 1 3 69632 (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)
+      = { t := 217, toff := 31, cliff := 434, rot := 0, meas := 39 } := by
+  simp only [u3StepCost, lookupPPCost, cxTableN, cliffPPTotalN, czVentN, czTableN, Cost.mk.injEq]
+  refine ⟨by decide, by decide, by decide, by decide, by decide⟩
+
+/-- ⚠⚠⚠ **BOTH TABLES LOAD-BEARING, SEPARATELY.**  `Tbar ≡ 0` alone drops `clifford` by `114` —
+    the two `3·czVent` bands; `Tanf ≡ 0` alone drops it by `48` — the two `cxTable` terms inside
+    the two `lookupPP`s.  TWO DIFFERENT DEFICITS, so a column reading one table through the other's
+    channel would not survive this check either.
+
+⚠ RETRACTED: I first wrote `386` and `402` for the two single-table corners by analogy with
+`gLoop4Step`'s pattern rather than by computing them.  Both were wrong (`320` and `386`), and the
+`386` I guessed for `Tbar ≡ 0` is the value of the OTHER corner — a control that would still have
+been a true `∧` of four `decide`s, and still would have been a lie about which table does what. -/
+theorem gUnloop3Step_column_is_not_table_blind :
+    (u3StepCost 2 1 3 69632 (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)).cliff = 434
+  ∧ (u3StepCost 2 1 3 69632 (fun j => (7 * j + 3) % 8) (fun _ => 0)).cliff = 320
+  ∧ (u3StepCost 2 1 3 69632 (fun _ => 0) (fun j => (7 * j + 8) % 8)).cliff = 386
+  ∧ (u3StepCost 2 1 3 69632 (fun _ => 0) (fun _ => 0)).cliff = 272 := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;>
+    · simp only [u3StepCost, lookupPPCost, cxTableN, cliffPPTotalN, czVentN, czTableN]
+      decide
+
+theorem gUnloop3Step_unelaborated_call_refuses_to_price (env : VarEnv) (tanf tbar : Nat → Nat) :
+    Circ.cost? env [("Tanf", tanf), ("Tbar", tbar)]
+      (Circ.call "gUnloop3Step"
+        [.lit 2, .lit 2, .lit 3, .lit 20480, .lit 4096, .lit 32768, .lit 36864, .lit 24576,
+         .lit 2, .lit 0, .lit 69632, .lit 16384, .lit 4096] MapExpr.idM) = none :=
+  rfl
+
+#print axioms gUnloop3Step_resource_is_the_parse
+#print axioms gUnloop3Step_R_count_parsed
+#print axioms gUnloop3Step_R_count_parsed_holds
+#print axioms gUnloop3Step_column_is_satisfiable
+#print axioms gUnloop3Step_witness_cost_is_nonzero
+#print axioms gUnloop3Step_column_is_not_table_blind
+#print axioms gUnloop3Step_unelaborated_call_refuses_to_price
+#print axioms gToffU3Step_lookup
+#print axioms gMeasU3Step_lookup
+#print axioms gCliffU3Step_lookup
+#print axioms cliffU3Step_app_value
+
 end FormalRV.Audit.Gidney2025.ResourceProof
