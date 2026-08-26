@@ -16753,12 +16753,19 @@ set_option maxHeartbeats 4000000 in
 /-- ★ FIVE KEYS, ALL FIVE `specCostOK`-CONSTRAINED.  The block also declares `qubits` — no, it does
     not: `spec gidney2025` writes exactly these five, so for once "five of the nine" costs nothing.
 
-⚠⚠⚠ **SEVEN OF THESE HYPOTHESES ARE NOT IN `spec gidney2025`'s OWN `requires` EITHER — BUT SIX OF
-THE SEVEN *ARE*.**  Measured, not assumed: `2 ≤ cl`, `cl ≤ D`, `2 ≤ W3a`, `1 ≤ mx`, `1 ≤ my` and
-`W1*w1 < m + w1` are all conjuncts of `spec gidney2025`; `2 ≤ D` follows from `2 ≤ cl ∧ cl ≤ D`;
-`0 < W3b` follows from `ell ≤ W3b*w3 ∧ 2 ≤ ell`.  **The ONE that is genuinely absent is
-`65171 ≤ 2^cl`** — i.e. `pAt(i) − 1 < 2^cl`, which `spec gOnePrime` states and neither of its two
-callers does.  §33f reports it. -/
+⚠⚠⚠ **EIGHT OF THESE NINE HYPOTHESES *ARE* `spec gidney2025`'s OWN.**  Measured, not assumed:
+`2 ≤ cl`, `cl ≤ D`, `2 ≤ W3a`, `1 ≤ mx`, `1 ≤ my` and `W1*w1 < m + w1` are conjuncts of it;
+`2 ≤ D` follows from `2 ≤ cl ∧ cl ≤ D`; `0 < W3b` follows from `ell ≤ W3b*w3 ∧ 2 ≤ ell`.  **The one
+absent from THIS theorem is `65171 ≤ 2^cl`** — i.e. `pAt(i) − 1 < 2^cl`, which `spec gOnePrime`
+states and neither of its two callers does.
+
+⚠⚠ **AND A CORRECTION TO MY OWN FIRST COUNT, WHICH SAID "THE ONE".**  That was right about the
+SPEC half and wrong about the COLUMN.  `gidney2025_R_count_parsed_holds` needs two more that this
+theorem does not: `Pmod[i] = pAt(i)` and `Pm1[i] = pAt(i) − 1`, on the CIRCUIT side, where the
+elaborated program reads the arrays and this ledger reads `pAtN`.  `spec gidney2025`'s `requires`
+mentions `Pmod`, `Pm1` and `pAt` **zero** times (grep it).  So the honest number at the top is
+**THREE**, not one, and all three are `spec gOnePrime`'s.  Recorded as a correction rather than
+edited away, because the first count was published in a commit message. -/
 theorem gidney2025_R_count_parsed (dim mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
     psv o1v o3av o3bv o3cv o4v mxv myv jg : Nat) (tanf tbar : Nat → Nat)
     (hD2 : 2 ≤ Dv) (hm2 : W1v * w1v < mv + w1v) (hcl2 : 2 ≤ clv) (hclD : clv ≤ Dv)
@@ -17023,8 +17030,8 @@ def gTopArr : ArrEnv :=
 /-- ⚠⚠⚠ **ANTI-VACUITY AT A POINT WHERE 44 OF `spec gidney2025`'s 44 OWN CONJUNCTS HOLD — AND THE
     POINT IS A DERIVATION, NOT A SEARCH.**
 
-`python scripts/ProbeG25OnePrimeAdmissible.py --top` prints all 45 rows and reports **45 of 45
-TRUE — 44 from the block's OWN `requires`, 1 from its CALLEE's and ABSENT from its own**, at
+`python scripts/ProbeG25OnePrimeAdmissible.py --top` prints all 47 rows and reports **47 of 47
+TRUE — 44 from the block's OWN `requires`, 3 from its CALLEE's and ABSENT from its own**, at
 
     P = 2  maskBits = 1  D = 21  cl = 17  ell = 16  w3 = 2  W3a = 9  W3b = 8
     w1 = 2  W1 = 2  m = 4  w4 = 2  W4 = 9  f = 24  trunc = 14000000
