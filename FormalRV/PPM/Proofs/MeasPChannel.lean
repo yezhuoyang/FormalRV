@@ -1126,6 +1126,25 @@ theorem cond_on_nested (dim R0 R1 : Nat) (hR0 : R0 < dim)
 
 #print axioms cond_on_nested
 
+/-- ★★★★★ **THE SECOND CORRECTION SEES FOUR TERMS, NOT TWO.**  After the first correction has run,
+each of the two `m[0]` branches still carries its own `m[1]` split — so the `when m[1]` conditional
+faces a FOUR-term sum.  It still selects correctly because `SetAt`/`CleanAt` are closed under sums:
+regroup by the `m[1]` value and `cond_on_record` applies unchanged.
+
+⚠ THE REGROUPING IS WHERE AN ERROR WOULD HIDE.  Pairing the wrong two terms would send a branch that
+wrote `m[1]` into the "no correction" group, and the result would still typecheck. -/
+theorem cond_on_record_four (dim R : Nat) (T : BaseCom dim) (a1 a0 b1 b0 : DensityMat dim)
+    (ha1 : SetAt dim R a1) (hb1 : SetAt dim R b1)
+    (ha0 : CleanAt dim R a0) (hb0 : CleanAt dim R b0) :
+    c_eval (Com.meas R T Com.cskip) ((a1 + a0) + (b1 + b0))
+      = c_eval T (a1 + b1) + (a0 + b0) := by
+  have hre : (a1 + a0) + (b1 + b0) = (a1 + b1) + (a0 + b0) := by abel
+  rw [hre]
+  exact cond_on_record dim R T (a0 + b0) (a1 + b1)
+    (MeasBridge.cleanAt_add dim R _ _ ha0 hb0) (setAt_add dim R _ _ ha1 hb1)
+
+#print axioms cond_on_record_four
+
 /-- ★★★★★★ **THE CORRECTION FIRES ON THE MEASUREMENT'S `1`-BRANCH, AND ONLY THERE.**
 
 ★ This is §6 met with §3/§5: an axis measurement hands over `τ₁ + τ₀` where `τ₁` carries the record
