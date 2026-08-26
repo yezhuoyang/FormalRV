@@ -3468,6 +3468,8 @@ spec cxExpMeasure:
   requires  0 < numMults*wExp
   ∧  expWire + numMults*wExp ≤ recBase
   ∧  recBase + numMults*wExp ≤ dim
+  ∧ (∀ i < numMults*wExp . ∀ j < numMults*wExp . expWire + i ≠ cb + j)
+  ∧ (∀ i < numMults*wExp . ∀ j < numMults*wExp . recBase + i ≠ cb + j)
   assumes   {{ |e⟩_q[expWire, expWire + numMults*wExp)
   ⊗ |0⟩_q[recBase, recBase + numMults*wExp) }}
   ensures   {{ |0⟩_q[expWire, expWire + numMults*wExp)

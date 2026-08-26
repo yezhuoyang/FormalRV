@@ -119,7 +119,13 @@ SPEC = re.compile(r'^spec\s+([A-Za-z_][A-Za-z0-9_]*)\s*:')
 REQ  = re.compile(r'^\s*requires\s+(.*)$')
 SLOT = re.compile(r'c\[([^\]]*)\]')
 IDENT = re.compile(r'[A-Za-z_][A-Za-z0-9_]*')
-CMP = re.compile(r'[<>≤≥]|<=|>=')
+# ⚠⚠ `≠` IS IN HERE AND `=` IS DELIBERATELY NOT (defect 6, 2026-08-26).  A DISEQUALITY IS
+#    the canonical separation claim -- `base + stride*i ≠ cb + j` is exactly what a repaired
+#    measuring block says -- and without it this tool FLAGGED every block that had just been
+#    fixed, which trains a reader to ignore it.  An EQUALITY separates nothing (`gradBase = 0`
+#    names a root and a band symbol and constrains their relationship not at all), so `=`
+#    must stay out or the rule admits a false CLEAN.
+CMP = re.compile(r'[<>≤≥≠]|<=|>=')
 # a quantifier BINDER — `(∀ k < width . …` — up to and including its `.`
 QUANT = re.compile(r'[∀∃][^.]*\.')
 CONJ = re.compile(r'∧|/\\|\band\b')
@@ -342,6 +348,20 @@ def relates_bands(qw, roots, req):
         conj = QUANT.sub(' ', conj)
         if not CMP.search(conj):
             continue
+        # ⚠⚠⚠ DEFECT 7 (2026-08-26): **`cb + W ≤ dim` IS NOT A SEPARATION**, and it read as one.
+        #   The docstring's rule has always been "`s < dim` says the slot is inside the machine,
+        #   not that it is above the data band" -- but the IMPLEMENTATION only rejected it when
+        #   the conjunct mentioned no band symbol at all.  `cb + W ≤ dim` mentions `W`, which is a
+        #   `q:` symbol *because it is the band WIDTH*, so it passed `cs & qsyms` and came CLEAN.
+        #   That is exactly how `mzDescending`/`mxDescending` (70_Gidney2025) escaped this tool
+        #   while being FALSE at `W=3, base=0, stride=2, cb=0, dim=8`.
+        #   ⇒ A comparison whose RIGHT side is bare `dim` is an "inside the machine" bound and
+        #     relates nothing, however many band symbols its LEFT side happens to name.
+        m = CMP.search(conj)
+        if m is not None:
+            rhs = conj[m.end():].lstrip('= ').strip().rstrip(')').strip()
+            if rhs == 'dim':
+                continue
         cs = set(IDENT.findall(conj))
         if not (cs & roots):
             continue
@@ -468,6 +488,25 @@ gadget fxLiteralSlot[q: wBase + n, c: n](wBase, n):
 spec fxLiteralSlot:
   requires   0 < n  ∧  wBase + n ≤ dim
 """),
+    ("fxNeSeparates", "clean", "defect 6 POSITIVE control: a `≠` separation is the canonical "
+                                "repair shape and must read CLEAN", """
+gadget fxNeSeparates[q: base + stride*W, c: cb + W](W, base, stride, cb):
+  for 0 ≤ k < W:
+    measure base + stride*k → c[cb + k]
+
+spec fxNeSeparates:
+  requires   0 < stride ∧ cb + W ≤ dim ∧ (∀ i < W . ∀ j < W . base + stride*i ≠ cb + j)
+"""),
+    ("fxUpperBoundOnly", "FLAG", "defect 7 NEGATIVE control: `cb + W ≤ dim` names the band symbol "
+                                 "`W` only because `W` is the WIDTH -- it bounds the slot from "
+                                 "ABOVE and separates nothing.  This is the `mzDescending` shape", """
+gadget fxUpperBoundOnly[q: base + stride*W, c: cb + W](W, base, stride, cb):
+  for 0 ≤ k < W:
+    measure base + stride*k → c[cb + k]
+
+spec fxUpperBoundOnly:
+  requires   0 < stride ∧ (∀ k < W . base + stride*k < dim) ∧ cb + W ≤ dim
+"""),
     ("fxNotMeasuring", "not measuring", "no `c:` band and no slot: not this check's business", """
 gadget fxNotMeasuring[q: n](n):
   H(0)
@@ -514,8 +553,8 @@ def selftest():
     # ⚠ THE SUITE ITSELF NEEDS A FLOOR.  A fixture set that only ever expects `clean` would pass
     #   while the rule refused nothing at all -- "a tally is not a text, and a self-test can test
     #   a fiction".  Five of these must be REFUSALS.
-    if refused < 5:
-        bad.append(("<suite>", ">=5 refusing", str(refused),
+    if refused < 6:
+        bad.append(("<suite>", ">=6 refusing", str(refused),
                     "a self-test with no negative control proves nothing"))
     if bad:
         print("!! SELF-TEST FAILED -- the checker's verdicts below are WORTHLESS.")

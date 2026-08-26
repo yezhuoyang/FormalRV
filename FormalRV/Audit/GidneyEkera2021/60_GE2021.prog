@@ -832,11 +832,31 @@ gadget gExpAllMeasure[q: recBase + numMults*wExp, c: cb + numMults*wExp]
       CX(expWire + g, recBase + g)
       X(expWire + g)
 
+# ⚠⚠⚠ **`requires` NEVER MENTIONED `cb` AT ALL, AND THE BLOCK WAS FALSE AS WRITTEN
+# (2026-08-26).**  A record slot LIVES ON A WIRE (`toBaseCom` lowers `measure q -> c[s]` to
+# `Com.meas q (X s) cskip`, record index NOT shifted by `off`), so `cb` must be kept off BOTH the
+# exp band and the rec band.  The old `requires` separated `expWire` from `recBase` -- two QUBIT
+# bands -- and left the record band entirely free.
+#
+# ★ THE COUNTEREXAMPLE, KERNEL-CHECKED, at `numMults = 2, wExp = 1, expWire = 0, recBase = 2,
+#   cb = 0, dim = 4` -- a point the OLD `requires` admits (`0 < 2`; `0 + 2 <= 2`; `2 + 2 <= 4`):
+#     record slots 0, 1  ARE  the exp band 0, 1.
+#   The lowering is `cskip ; cell(0,0,2) ; cell(1,1,3)` with
+#   `cell q c t = meas q (X c) skip ; meas c (CX q t ; X q) skip`, pinned by `rfl`.  The FIRST
+#   `meas q (X c)` writes the outcome onto slot `c` = wire `q` ITSELF, which RESETS `q`; the `when`
+#   then measures that same wire, reads 0, and **the `CX q t` never fires**.  So the rec band stays
+#   |0> instead of receiving `e`:  `ensures {{ |0>_exp (x) |e>_rec }}` is FALSE for every `e != 0`
+#   -- 3 of 4 inputs at this width.
+#
+# ⚠ `checkFile` CANNOT CATCH THIS CLASS -- `Parser.lean` has no `Err` kind comparing a slot
+#   expression against the `q:` band, and `Core/WireCensus.lean` excludes records BY DESIGN.
 spec gExpAllMeasure:
   ∀ e < 2^(numMults*wExp) .
     requires  0 < numMults*wExp
               ∧  expWire + numMults*wExp ≤ recBase
               ∧  recBase + numMults*wExp ≤ dim
+              ∧  (∀ i < numMults*wExp . ∀ j < numMults*wExp . expWire + i ≠ cb + j)
+              ∧  (∀ i < numMults*wExp . ∀ j < numMults*wExp . recBase + i ≠ cb + j)
     assumes   {{ |e⟩_q[expWire, expWire + numMults*wExp)
                  ⊗ |0⟩_q[recBase, recBase + numMults*wExp) }}
     ensures   {{ |0⟩_q[expWire, expWire + numMults*wExp)
@@ -857,11 +877,20 @@ gadget readout[q: wBase + ((((bits + gSep - 1)//gSep))*(2*pieceLen + 1)),
   for 0 ≤ i < ((((bits + gSep - 1)//gSep))*(2*pieceLen + 1)):
     measure pBase + (numMults%2)*(wBase - pBase) + i ↦ c[cb + i]
 
+# ⚠⚠⚠ **`requires` NEVER MENTIONED `cb` AT ALL, AND THE BLOCK WAS FALSE AS WRITTEN
+# (2026-08-26).**  This unit has NO fixup: its cell is a bare `measure B+i -> c[cb+i]`, which
+# lowers to `Com.meas (B+i) (X (cb+i)) cskip`.  At `cb = B` that is `Com.meas w (X w) cskip` --
+# **measure-and-RESET** -- so the band comes back |0...0> and `ensures {{ |u>_band }}` is FALSE for
+# every `u != 0`.  `cb` was completely unconstrained, so that point is admitted.
+# ★ This is EXACTLY the `mz` defect of `01_primer.prog` recorded in `32aff9d7`, at a strided base.
+# ⚠ `checkFile` cannot catch it: there is no slot-vs-`q:`-band `Err` kind.
 spec readout:
   ∀ u < 2^regWidth(bits, gSep, pieceLen) .
     requires  0 < regWidth(bits, gSep, pieceLen)
               ∧  pBase + regWidth(bits, gSep, pieceLen) ≤ wBase
               ∧  wBase + regWidth(bits, gSep, pieceLen) ≤ dim
+              ∧  (∀ i < regWidth(bits, gSep, pieceLen) . ∀ j < regWidth(bits, gSep, pieceLen) .
+                    pBase + (numMults%2)*(wBase - pBase) + i ≠ cb + j)
     assumes   {{ |u⟩_q[pBase + (numMults%2)*(wBase - pBase),
                        pBase + (numMults%2)*(wBase - pBase)
                          + regWidth(bits, gSep, pieceLen)) }}

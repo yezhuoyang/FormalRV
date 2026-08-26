@@ -1676,6 +1676,8 @@ spec gExpAllMeasure:
   requires  0 < numMults*wExp
   ∧  expWire + numMults*wExp ≤ recBase
   ∧  recBase + numMults*wExp ≤ dim
+  ∧ (∀ i < numMults*wExp . ∀ j < numMults*wExp . expWire + i ≠ cb + j)
+  ∧ (∀ i < numMults*wExp . ∀ j < numMults*wExp . recBase + i ≠ cb + j)
   assumes   {{ |e⟩_q[expWire, expWire + numMults*wExp)
   ⊗ |0⟩_q[recBase, recBase + numMults*wExp) }}
   ensures   {{ |0⟩_q[expWire, expWire + numMults*wExp)
@@ -1688,6 +1690,8 @@ spec readout:
   requires  0 < regWidth(bits, gSep, pieceLen)
   ∧  pBase + regWidth(bits, gSep, pieceLen) ≤ wBase
   ∧  wBase + regWidth(bits, gSep, pieceLen) ≤ dim
+  ∧ (∀ i < regWidth(bits, gSep, pieceLen) . ∀ j < regWidth(bits, gSep, pieceLen) .
+        pBase + (numMults%2)*(wBase - pBase) + i ≠ cb + j)
   assumes   {{ |u⟩_q[pBase + (numMults%2)*(wBase - pBase),
   pBase + (numMults%2)*(wBase - pBase)
   + regWidth(bits, gSep, pieceLen)) }}
