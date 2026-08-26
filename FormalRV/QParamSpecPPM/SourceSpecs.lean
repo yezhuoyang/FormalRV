@@ -176,4 +176,36 @@ def dstOf (nm : String) : String :=
   else if nm == "80_CainXu2026" then "FormalRV/Audit/CainXu2026/80_CainXu2026.qppm"
   else s!"FormalRV/PPM/Examples/{nm}.qppm"
 
+/-! ## THE IO RESOLVERS — ⚠ RESTORED 2026-08-25, SIX SCRIPTS WERE DEAD WITHOUT THEM
+
+⚠⚠ **`resolveProg` / `resolveQppm` WERE REFERENCED BY SIX `scripts/*.lean` AND DEFINED NOWHERE.**
+`git log -S` finds them arriving with `5f1838f6` in the scripts and never landing in any module —
+so `CheckQppmObligations`, `CheckQppmSpecParse`, `DiffCompiledArtifact`, `ProbeCallInlining`,
+`ProbeExactFragment`, `ProbeOneGadgetEndToEnd` and `ProbeSmallShapes` all failed at ELABORATION
+with `unknown identifier`, i.e. every audit they perform had silently stopped running.  That is the
+[[renames-silently-disable-check-scripts]] failure with the rename being a deletion.
+
+★ They are thin wrappers over `srcOf`/`dstOf` on purpose: the location table stays in ONE place, and
+a resolver that searched instead of consulting it would be a second, drifting copy. -/
+
+/-- The `.prog` behind an artifact name, as a path that exists.  ⚠ NAMES BOTH CANDIDATES on a miss:
+a silent fallback is how a stale binding looks like a fresh one.
+
+⚠ RETURNS `String`, NOT `System.FilePath`.  Half the callers feed it to
+`SourceLoad.loadProg : String → IO String` (which resolves `use` lines) and half to
+`IO.FS.readFile`; `String` serves both, because `FilePath` coerces from it and not to it. -/
+def resolveProg (nm : String) : IO String := do
+  let p : System.FilePath := srcOf nm
+  if ← p.pathExists then return srcOf nm
+  throw <| IO.userError s!"no `.prog` for `{nm}`: `srcOf` says `{srcOf nm}`, which does not exist \
+(relative to the repo root, the CWD `lake` runs in).  Add `{nm}` to BOTH `srcOf` and `dstOf`."
+
+/-- The compiled `.qppm` for an artifact name.  ⚠ Consults `dstOf`, the same table the EMITTER
+writes through, so a probe can never read a different file from the one that was produced. -/
+def resolveQppm (nm : String) : IO String := do
+  let p : System.FilePath := dstOf nm
+  if ← p.pathExists then return dstOf nm
+  throw <| IO.userError s!"no `.qppm` for `{nm}`: `dstOf` says `{dstOf nm}`, which does not exist \
+(relative to the repo root, the CWD `lake` runs in).  Add `{nm}` to BOTH `srcOf` and `dstOf`."
+
 end FormalRV.QParamSpecPPM.SourceSpecs

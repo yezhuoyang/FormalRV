@@ -1,0 +1,438 @@
+/-
+  FormalRV.PPM.Proofs.QuarterRotGadget
+  ────────────────────────────────────
+  **THE FOUR-BRANCH IDENTITY AT GENERAL WIRES — "the gadget implements `S`", finally uniform.**
+
+  `MeasPChannel` identifies the two MEASUREMENTS of a `quarterRot` with ideal projective ones.
+  What it does not say is what the gadget COMPUTES.  That is this file:
+
+      corr(b₀,b₁) · Π^{X_A}_{b₁} · Π^{Z_Q·Z_A}_{b₀} · Π^{Y_A}_+
+        =  c(b₀,b₁) • ( S_Q · Π^{X_A}_{b₁} · Π^{Y_A}_+ )
+
+  — **on every one of the four outcome branches, with the SAME data action `S_Q`**, at arbitrary
+  `dim` and arbitrary distinct wires.  The correction the `.qppm` writes (`when m[0]: frame Z q`,
+  `when m[1]: frame Z q`) is exactly what makes the four agree.
+
+  ## ⚠⚠ WHY THIS IS NOT A RESTATEMENT OF `QuarterRotChannel`
+
+  That file proves the four branches on hand-written `Fin 4` matrices, with the ancilla NAMED as the
+  vector `yKet` — so every statement is pinned to `dim = 2`, data at wire `0`, ancilla at wire `1`.
+  `QuarterRotLift` §10 found the way off that pin: **stop describing the ancilla by a VECTOR and
+  describe it by an INVARIANT** (`Y_A = +1`), which is a ONE-WIRE operator fact and therefore lifts
+  by `pad_u` to any wire at any `dim`.  §13 there did the `Z_A` commutation half.  This file spends
+  both and closes the case analysis.
+
+  ## ⚠ THE `±i` TRAP, PAID
+
+  The two ancilla outcomes carry DIFFERENT scalars (`−i` and `+i`, `QuarterRotLift` §12).  Pairing
+  them against the `Z_Q` coefficient gives `S` on two branches and `S†` on the other two; it is the
+  outcome-dependent correction that reconciles them.  A development that computed one branch and
+  asserted the rest would be sound on exactly half the outcomes — and would still look green,
+  because the two halves have EQUAL Born weight.  §3's `branchScalar` keeps the distinction visible.
+
+  ## ⚠ WHAT THIS IS NOT
+
+  It is an OPERATOR identity, not yet a channel one: `c_eval` of the whole gadget additionally needs
+  the preparation (`QuarterRotLift.padY_fixes_prep`), the two record writes, and the sum over
+  branches.  ◻ Owed.  ★ The global phase the compiler's `Z` carries (`Rz q 0` is `i·Z`, not `Z`) is
+  deliberately NOT chased here: it is invisible under conjugation, so it belongs to the channel step.
+-/
+import FormalRV.PPM.Proofs.QuarterRotLift
+import FormalRV.PPM.Proofs.MeasPChannel
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+set_option maxRecDepth 100000
+
+namespace FormalRV.PPM.Proofs.QuarterRotGadget
+
+open FormalRV.Framework
+open FormalRV.BQAlgo
+open Complex
+open Matrix
+open FormalRV.PPM.Proofs.PauliProjectors
+open FormalRV.PPM.Proofs.QuarterRotLift
+open FormalRV.PPM.Proofs.MeasBridge
+
+/-! ## §1 THE PROJECTOR DICTIONARY
+
+`QuarterRotLift` §12 works with the hand-rolled 2×2 projectors `projXb` / `projYplus`;
+`PauliProjectors` works with `SAInv.proj`.  §1 is the two-line bridge, so §2 can quote §13 and
+land in the general calculus. -/
+
+theorem padXb_eq (dim A : Nat) (hA : A < dim) (b : Bool) :
+    pad_u dim A (projXb b) = (padX dim A hA).proj b := by
+  cases b
+  · show pad_u dim A ((1 / 2 : ℂ) • (1 + σx)) = (1 / 2 : ℂ) • ((1 : Square dim) + pad_u dim A σx)
+    rw [pad_u_smul, pad_u_add, pad_u_one hA]
+  · show pad_u dim A ((1 / 2 : ℂ) • (1 + -σx))
+        = (1 / 2 : ℂ) • ((1 : Square dim) + -pad_u dim A σx)
+    rw [pad_u_smul, pad_u_add, pad_u_neg', pad_u_one hA]
+
+theorem padY0_eq (dim A : Nat) (hA : A < dim) :
+    pad_u dim A projYplus = (padY dim A hA).proj false := by
+  show pad_u dim A ((1 / 2 : ℂ) • (1 + σy)) = (1 / 2 : ℂ) • ((1 : Square dim) + pad_u dim A σy)
+  rw [pad_u_smul, pad_u_add, pad_u_one hA]
+
+/-! ## §2 THE TWO PAIRINGS, PADDED
+
+★ `1 ∓ i·Z` IS `S` UP TO A SCALAR, AND `Z·(1 + i·Z)` IS TOO.  Working through `Z·(1+iZ)` rather
+than through `S†` is what keeps the two correction branches in the same shape. -/
+
+/-- `Z · (1 + i·Z) = (1 + i)·S` — the 2×2 half of the CORRECTED branch. -/
+theorem pair_Z_pos_I :
+    σz * ((1 : Matrix (Fin 2) (Fin 2) ℂ) + I • σz) = ((1 + I) : ℂ) • sMatrix2 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [σz, sMatrix2, Matrix.one_apply, Matrix.smul_apply, Matrix.add_apply,
+          Matrix.mul_apply, Fin.sum_univ_two] <;> ring_nf <;> simp [Complex.I_sq] <;> ring
+
+/-- The UNCORRECTED branch, at an arbitrary wire. -/
+theorem padded_pair_neg (dim Q : Nat) (hQ : Q < dim) :
+    (1 : Square dim) + (-I : ℂ) • pad_u dim Q σz = ((1 - I) : ℂ) • pad_u dim Q sMatrix2 := by
+  rw [← pad_u_one hQ, ← pad_u_smul, ← pad_u_smul, ← pad_u_add]
+  congr 1
+  exact pair_neg_I_is_S
+
+/-- The CORRECTED branch, at an arbitrary wire. -/
+theorem padded_pair_Z_pos (dim Q : Nat) (hQ : Q < dim) :
+    pad_u dim Q σz * ((1 : Square dim) + (I : ℂ) • pad_u dim Q σz)
+      = ((1 + I) : ℂ) • pad_u dim Q sMatrix2 := by
+  rw [← pad_u_one hQ, ← pad_u_smul, ← pad_u_smul, ← pad_u_add, pad_u_mul_pad_u]
+  congr 1
+  exact pair_Z_pos_I
+
+/-! ## §3 THE BRANCH DATA -/
+
+/-- The sign the `Z_Q·Z_A` outcome puts on the axis. -/
+noncomputable def zzSign (b : Bool) : ℂ := if b then -1 else 1
+
+/-- The scalar `QuarterRotLift` §12 extracts from the ancilla: `∓i`, and the two DIFFER. -/
+noncomputable def ancScalar (b : Bool) : ℂ := if b then I else -I
+
+/-- The correction the artifact writes: `when m[0]: frame Z q` **and** `when m[1]: frame Z q`, so
+`Z` is applied once per outcome that reads `1` — i.e. `Z^{b₀ ⊕ b₁}`. -/
+noncomputable def corrZ (dim Q : Nat) (b0 b1 : Bool) : Square dim :=
+  if xor b0 b1 then pad_u dim Q σz else 1
+
+/-- The branch amplitude.  ⚠ NOT constant across the branches — the `xor` is the `±i` distinction. -/
+noncomputable def branchScalar (b0 b1 : Bool) : ℂ :=
+  if xor b0 b1 then (1 + I) / 2 else (1 - I) / 2
+
+/-! ## §4 ★★★★★★ **THE BRANCH, BEFORE THE CORRECTION** -/
+
+theorem quarterRot_branch_pre (dim Q A : Nat) (hQ : Q < dim) (hA : A < dim) (hQA : Q ≠ A)
+    (b0 b1 : Bool) :
+    (padX dim A hA).proj b1 * (padZZ dim Q A hQ hA hQA).proj b0 * (padY dim A hA).proj false
+      = (1 / 2 : ℂ) • (((1 : Square dim) + (zzSign b0 * ancScalar b1) • pad_u dim Q σz)
+          * ((padX dim A hA).proj b1 * (padY dim A hA).proj false)) := by
+  -- the `Z_Q·Z_A` projector, expanded
+  have hzz : (padZZ dim Q A hQ hA hQA).proj b0
+      = (1 / 2 : ℂ) • ((1 : Square dim)
+          + zzSign b0 • (pad_u dim Q σz * pad_u dim A σz)) := by
+    cases b0
+    · show (1 / 2 : ℂ) • ((1 : Square dim) + pad_u dim Q σz * pad_u dim A σz) = _
+      rw [zzSign, if_neg (by decide), one_smul]
+    · show (1 / 2 : ℂ) • ((1 : Square dim) + -(pad_u dim Q σz * pad_u dim A σz)) = _
+      rw [zzSign, if_pos (by decide), neg_one_smul]
+  -- §13, in the general calculus
+  have hkey : (padX dim A hA).proj b1 * (pad_u dim Q σz * pad_u dim A σz)
+        * (padY dim A hA).proj false
+      = ancScalar b1 • (pad_u dim Q σz
+          * ((padX dim A hA).proj b1 * (padY dim A hA).proj false)) := by
+    have h := padX_z_padY dim Q A hQ hA hQA b1
+    rw [← pad_u_mul_pad_u] at h
+    rw [padXb_eq dim A hA b1, padY0_eq dim A hA] at h
+    rw [ancScalar]
+    exact h
+  rw [hzz]
+  calc (padX dim A hA).proj b1
+          * ((1 / 2 : ℂ) • ((1 : Square dim)
+              + zzSign b0 • (pad_u dim Q σz * pad_u dim A σz)))
+          * (padY dim A hA).proj false
+      = (1 / 2 : ℂ) • ((padX dim A hA).proj b1 * (padY dim A hA).proj false
+          + zzSign b0 • ((padX dim A hA).proj b1 * (pad_u dim Q σz * pad_u dim A σz)
+              * (padY dim A hA).proj false)) := by
+        rw [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_add, Matrix.add_mul,
+            Matrix.mul_one, Matrix.mul_smul, Matrix.smul_mul]
+    _ = (1 / 2 : ℂ) • ((padX dim A hA).proj b1 * (padY dim A hA).proj false
+          + (zzSign b0 * ancScalar b1) • (pad_u dim Q σz
+              * ((padX dim A hA).proj b1 * (padY dim A hA).proj false))) := by
+        rw [hkey, smul_smul]
+    _ = _ := by
+        rw [Matrix.add_mul, Matrix.one_mul, Matrix.smul_mul]
+
+/-! ## §5 ★★★★★★ **THE FOUR BRANCHES AGREE — `S_Q` ON EVERY ONE** -/
+
+theorem quarterRot_branch_op (dim Q A : Nat) (hQ : Q < dim) (hA : A < dim) (hQA : Q ≠ A)
+    (b0 b1 : Bool) :
+    corrZ dim Q b0 b1 * ((padX dim A hA).proj b1 * (padZZ dim Q A hQ hA hQA).proj b0
+        * (padY dim A hA).proj false)
+      = branchScalar b0 b1 • (pad_u dim Q sMatrix2
+          * ((padX dim A hA).proj b1 * (padY dim A hA).proj false)) := by
+  rw [quarterRot_branch_pre dim Q A hQ hA hQA b0 b1]
+  -- ⚠⚠ THE FOUR CASES ARE WRITTEN OUT WITH `show`, NOT REDUCED BY `simp only`.  `zzSign`/`corrZ`
+  --   are `if`s on a `Bool`, which elaborate to `if _ = true then …`; `simp only` with an explicit
+  --   lemma list does NOT discharge those, and it re-associates the matrix products differently in
+  --   each branch, so the four `rw` chains stop matching.  `show` reduces them by DEFEQ and leaves
+  --   every branch in the SAME shape.  ★ `(F,F)`/`(T,T)` are the UNCORRECTED branch, `(F,T)`/`(T,F)`
+  --   the corrected one — and the two groups carry DIFFERENT scalars.
+  cases b0 <;> cases b1
+  · -- (false, false): `s₀·t = (+1)(−i) = −i`, NO correction
+    show (1 : Square dim)
+        * ((1 / 2 : ℂ) • (((1 : Square dim) + ((1 : ℂ) * (-I : ℂ)) • pad_u dim Q σz)
+            * ((padX dim A hA).proj false * (padY dim A hA).proj false)))
+      = ((1 - I) / 2 : ℂ) • (pad_u dim Q sMatrix2
+            * ((padX dim A hA).proj false * (padY dim A hA).proj false))
+    rw [Matrix.one_mul, show ((1 : ℂ) * (-I : ℂ)) = (-I : ℂ) from by ring,
+        padded_pair_neg dim Q hQ, Matrix.smul_mul, smul_smul]
+    congr 1
+    ring
+  · -- (false, true): `s₀·t = (+1)(+i) = +i`, correction `Z`
+    show pad_u dim Q σz
+        * ((1 / 2 : ℂ) • (((1 : Square dim) + ((1 : ℂ) * (I : ℂ)) • pad_u dim Q σz)
+            * ((padX dim A hA).proj true * (padY dim A hA).proj false)))
+      = ((1 + I) / 2 : ℂ) • (pad_u dim Q sMatrix2
+            * ((padX dim A hA).proj true * (padY dim A hA).proj false))
+    rw [show ((1 : ℂ) * (I : ℂ)) = (I : ℂ) from by ring, Matrix.mul_smul, ← Matrix.mul_assoc,
+        padded_pair_Z_pos dim Q hQ, Matrix.smul_mul, smul_smul]
+    congr 1
+    ring
+  · -- (true, false): `s₀·t = (−1)(−i) = +i` — the two minus signs cancel — correction `Z`
+    show pad_u dim Q σz
+        * ((1 / 2 : ℂ) • (((1 : Square dim) + ((-1 : ℂ) * (-I : ℂ)) • pad_u dim Q σz)
+            * ((padX dim A hA).proj false * (padY dim A hA).proj false)))
+      = ((1 + I) / 2 : ℂ) • (pad_u dim Q sMatrix2
+            * ((padX dim A hA).proj false * (padY dim A hA).proj false))
+    rw [show ((-1 : ℂ) * (-I : ℂ)) = (I : ℂ) from by ring, Matrix.mul_smul, ← Matrix.mul_assoc,
+        padded_pair_Z_pos dim Q hQ, Matrix.smul_mul, smul_smul]
+    congr 1
+    ring
+  · -- (true, true): `s₀·t = (−1)(+i) = −i`, NO correction (`Z` applied twice)
+    show (1 : Square dim)
+        * ((1 / 2 : ℂ) • (((1 : Square dim) + ((-1 : ℂ) * (I : ℂ)) • pad_u dim Q σz)
+            * ((padX dim A hA).proj true * (padY dim A hA).proj false)))
+      = ((1 - I) / 2 : ℂ) • (pad_u dim Q sMatrix2
+            * ((padX dim A hA).proj true * (padY dim A hA).proj false))
+    rw [Matrix.one_mul, show ((-1 : ℂ) * (I : ℂ)) = (-I : ℂ) from by ring,
+        padded_pair_neg dim Q hQ, Matrix.smul_mul, smul_smul]
+    congr 1
+    ring
+
+#print axioms quarterRot_branch_pre
+#print axioms quarterRot_branch_op
+
+/-! ## §6 ⚠⚠ THE ANTI-VACUITY END
+
+Two readings §5 must not admit: "the correction does nothing" and "the four branches are one
+theorem stated four times".  Both are refuted. -/
+
+/-- ★★ **`Z` ON A WIRE IS NOT THE IDENTITY** — by ANTICOMMUTATION, so it is uniform in `Q` and `dim`
+and needs no entry indexing.  If `Z_Q = 1` then `X_Q = −X_Q`, hence `X_Q = 0`, hence `1 = X_Q² = 0`. -/
+theorem padZ_ne_one (dim Q : Nat) (hQ : Q < dim) : pad_u dim Q σz ≠ 1 := by
+  intro h
+  have hanti : pad_u dim Q σz * pad_u dim Q σx = -(pad_u dim Q σx * pad_u dim Q σz) := by
+    rw [pad_u_mul_pad_u, pad_u_mul_pad_u, ← pad_u_neg']
+    congr 1
+    ext i j; fin_cases i <;> fin_cases j <;>
+      simp [σz, σx, Matrix.mul_apply, Fin.sum_univ_two]
+  rw [h, Matrix.one_mul, Matrix.mul_one] at hanti
+  have h3 : pad_u dim Q σx + pad_u dim Q σx = 0 := eq_neg_iff_add_eq_zero.mp hanti
+  have h4 : (2 : ℂ) • pad_u dim Q σx = 0 := by rw [two_smul]; exact h3
+  have hx : pad_u dim Q σx = 0 := by
+    rcases smul_eq_zero.mp h4 with hc | hm
+    · exact absurd hc (by norm_num)
+    · exact hm
+  have hsq := pad_u_mul_pad_u dim Q σx σx
+  rw [hx, Matrix.zero_mul, σx_mul_σx, pad_u_id hQ] at hsq
+  have hone := congrArg (fun M => M ⟨0, by positivity⟩ ⟨0, by positivity⟩) hsq
+  simp only [Matrix.zero_apply, Matrix.one_apply_eq] at hone
+  exact absurd hone (by norm_num)
+
+/-- ⚠ **THE CORRECTION IS NOT THE IDENTITY** on the branches that use it — so §5 cannot be read as
+"the `when m[k]: frame Z q` lines do nothing". -/
+theorem corrZ_is_not_trivial (dim Q : Nat) (hQ : Q < dim) :
+    corrZ dim Q false true ≠ (1 : Square dim) := by
+  show pad_u dim Q σz ≠ 1
+  exact padZ_ne_one dim Q hQ
+
+/-- ⚠⚠ **THE TWO BRANCH SCALARS DIFFER** — so `branchScalar` carries real information and the `±i`
+distinction survives into §5.  A development that computed one branch and asserted the rest would be
+sound on exactly half the outcomes, and the two halves have EQUAL Born weight. -/
+theorem branchScalar_differs : branchScalar false false ≠ branchScalar false true := by
+  show ((1 - I) / 2 : ℂ) ≠ ((1 + I) / 2 : ℂ)
+  intro h
+  exact Complex.I_ne_zero (by linear_combination (-1 : ℂ) * h)
+
+#print axioms padZ_ne_one
+#print axioms branchScalar_differs
+
+
+/-! ## §7 ★★★★★★ **WHERE `Π^{Y_A}₊` COMES FROM — THE PREPARATION, DISCHARGED**
+
+§5 takes the `Y`-projector as given.  A theorem whose hypothesis is never discharged proves nothing
+about the artifact, and this one is discharged by the compiler's OWN preparation: `prepMagic .yState`
+lowers to `H ; S` from `|0⟩`, and `QuarterRotLift` §10 states that as a ONE-WIRE operator identity —
+which is exactly what lets it hold at any wire and any `dim`.
+
+⚠ THE `|0⟩` PRECONDITION IS NOT DECORATION.  `σy · (S·H) ≠ S·H`; the identity holds only on the
+`|0⟩` COLUMN, which is `prepCirc`'s own stated `PrepFromZero` contract.  On a dirty ancilla the
+gadget computes something else entirely.
+
+★ WHERE THE PRECONDITION COMES FROM, FOR FREE: `MeasBridge` §4 — `Ket.toVec` gives every wire the
+`assumes` does not name the ambient `|0⟩`, and no gadget's `assumes` names its own resource ancilla. -/
+
+/-- The preparation matrix, as `QuarterRotLift` §7 identifies it: `S·H`, whose `|0⟩` column is
+`|Y+⟩`. -/
+noncomputable def prepY : Matrix (Fin 2) (Fin 2) ℂ := sMatrix2 * hMatrix
+
+/-- ★★★★★ **PREPARING FROM `|0⟩` LANDS IN THE `Y = +1` EIGENSPACE**, as a density statement at an
+arbitrary wire.  ⚠ `hρ.1` is spent TWICE — once to insert the `|0⟩` projector `padY_fixes_prep`
+needs, once to remove it again. -/
+theorem prep_fixes_sigmaY (dim A : Nat) (hA : A < dim) (ρ : DensityMat dim)
+    (hρ : CleanAt dim A ρ) :
+    pad_u dim A σy * (pad_u dim A prepY * ρ * (pad_u dim A prepY)ᴴ)
+      = pad_u dim A prepY * ρ * (pad_u dim A prepY)ᴴ := by
+  -- ⚠ THE TYPE ASCRIPTION IS LOAD-BEARING.  `padY_fixes_prep` is stated with `sMatrix2 * hMatrix`
+  --   spelled out; the goal carries `prepY`.  They are DEFEQ, so the `have` re-types it for free —
+  --   but `rw` matches SYNTACTICALLY and would fail against the unfolded form.
+  have hfix : pad_u dim A σy * pad_u dim A prepY * BaseUCom.proj A dim false
+      = pad_u dim A prepY * BaseUCom.proj A dim false := padY_fixes_prep dim A hA
+  have h1 : pad_u dim A σy * (pad_u dim A prepY * ρ) = pad_u dim A prepY * ρ := by
+    conv_lhs => rw [← hρ.1]
+    rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hfix, Matrix.mul_assoc, hρ.1]
+  calc pad_u dim A σy * (pad_u dim A prepY * ρ * (pad_u dim A prepY)ᴴ)
+      = (pad_u dim A σy * (pad_u dim A prepY * ρ)) * (pad_u dim A prepY)ᴴ := by
+        simp only [Matrix.mul_assoc]
+    _ = _ := by rw [h1]
+
+/-- ★★★★ **AND THE `Y`-INVARIANT IS THE `Y`-PROJECTOR FIXING THE STATE** — the form §5 consumes. -/
+theorem Yproj_of_sigmaY (dim A : Nat) (hA : A < dim) (σ : DensityMat dim)
+    (h : pad_u dim A σy * σ = σ) : (padY dim A hA).proj false * σ = σ := by
+  show ((1 / 2 : ℂ) • ((1 : Square dim) + pad_u dim A σy)) * σ = σ
+  rw [Matrix.smul_mul, Matrix.add_mul, Matrix.one_mul, h,
+      show σ + σ = (2 : ℂ) • σ from by rw [two_smul], smul_smul]
+  norm_num
+
+/-- ★★★★★★ **THE TWO COMPOSED: the compiler's own preparation supplies §5's hypothesis.** -/
+theorem prep_gives_Yproj (dim A : Nat) (hA : A < dim) (ρ : DensityMat dim)
+    (hρ : CleanAt dim A ρ) :
+    (padY dim A hA).proj false * (pad_u dim A prepY * ρ * (pad_u dim A prepY)ᴴ)
+      = pad_u dim A prepY * ρ * (pad_u dim A prepY)ᴴ :=
+  Yproj_of_sigmaY dim A hA _ (prep_fixes_sigmaY dim A hA ρ hρ)
+
+/-- ⚠⚠ **ANTI-VACUITY: THE `|0⟩` PRECONDITION IS REAL.**  `σy · prepY ≠ prepY` as MATRICES, so §7
+cannot be read as "the preparation lands in the `Y` eigenspace unconditionally".
+
+⚠⚠ **AND THE OBVIOUS ENTRY TO CHECK IS THE WRONG ONE.**  At `(0,0)` — the `|0⟩` COLUMN — the two
+agree (`√2/2` both), because that is exactly the column the identity holds on.  Reading the
+refutation off entry `(0,0)` would therefore "fail to find a difference" and invite the conclusion
+that the precondition is redundant.  The `|1⟩` column is where they differ: `−√2/2` against `√2/2`. -/
+theorem prepY_unitary : prepY * prepYᴴ = 1 := by
+  have hSSd : sMatrix2 * sMatrix2ᴴ = 1 := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [sMatrix2, Matrix.mul_apply, Fin.sum_univ_two, Matrix.conjTranspose_apply,
+            Matrix.one_apply]
+  show (sMatrix2 * hMatrix) * (sMatrix2 * hMatrix)ᴴ = 1
+  rw [Matrix.conjTranspose_mul, MeasPChannel.hMatrix_conjTranspose]
+  calc sMatrix2 * hMatrix * (hMatrix * sMatrix2ᴴ)
+      = sMatrix2 * (hMatrix * hMatrix) * sMatrix2ᴴ := by simp only [Matrix.mul_assoc]
+    _ = sMatrix2 * sMatrix2ᴴ := by
+        rw [hMatrix_mul_hMatrix, σi_eq_one, Matrix.mul_one]
+    _ = 1 := hSSd
+
+theorem sigmaY_ne_one : (σy : Matrix (Fin 2) (Fin 2) ℂ) ≠ 1 := by
+  intro h
+  have h00 := congrArg (fun M => M 0 0) h
+  simp [σy, Matrix.one_apply] at h00
+
+/-- ⚠ THE ARGUMENT IS UNITARITY, NOT AN ENTRY COMPARISON.  `prepY` is `S·H`, a product of
+unitaries, so cancelling it on the right of `σy · prepY = prepY` would force `σy = 1`.  ★ That
+avoids `√2` entirely — the entrywise route has to evaluate `!![…] i j` under a simp set that
+`simp only` does not supply, and the one entry a reader would naturally pick is `(0,0)`, where the
+two matrices AGREE. -/
+theorem prep_is_not_unconditionally_fixed : σy * prepY ≠ prepY := by
+  intro h
+  apply sigmaY_ne_one
+  calc (σy : Matrix (Fin 2) (Fin 2) ℂ)
+      = σy * (prepY * prepYᴴ) := by rw [prepY_unitary, Matrix.mul_one]
+    _ = (σy * prepY) * prepYᴴ := by rw [Matrix.mul_assoc]
+    _ = prepY * prepYᴴ := by rw [h]
+    _ = 1 := prepY_unitary
+
+#print axioms prep_fixes_sigmaY
+#print axioms prep_gives_Yproj
+
+
+/-! ## §8 ★★★★★★ **THE GATES THE COMPILER ACTUALLY EMITS *ARE* `S·H`**
+
+⚠⚠⚠ **WITHOUT THIS, §7 IS A THEOREM ABOUT A LOOK-ALIKE.**  §7 is stated about the MATRIX
+`prepY = sMatrix2 * hMatrix`; `prepCirc .yState` emits `H ; Rz(−π/2⁰) ; Rz(−π/2¹)`.  Nothing
+connected the two, which is exactly the failure `DJTransport`'s header names — a spec transported
+onto a look-alike is a theorem about nothing.
+
+★★ AND THE ANSWER IS EXACT, NOT "UP TO GLOBAL PHASE".  `ToCirc` §2's docstring says `Rz q 0` is
+`i·Z` and that these gates are right only up to a phase — that is true of the SYMMETRIC convention
+`Rz θ = diag(e^{−iθ/2}, e^{iθ/2})`, but this repo's `U_Rz lam = R 0 0 lam` gives
+`rotation 0 0 lam = diag(1, e^{i·lam})`.  So `Rz(−π) = diag(1,−1) = σz` and
+`Rz(−π/2) = diag(1,−i) = S†` **on the nose**, and `S†·σz = diag(1,i) = S`.  No phase is spent, and
+none has to be chased through the conjugation. -/
+
+/-- ★ `rotation 0 0 lam` is the PHASE gate `diag(1, e^{i·lam})` — `θ = 0` kills the off-diagonal.
+Isolating this is what keeps the two gate identities from fighting `simp`'s cast normalisation. -/
+theorem rotation_phase (lam : ℝ) :
+    rotation 0 0 lam = !![1, 0; 0, Complex.exp ((lam : ℂ) * Complex.I)] := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [rotation]
+
+theorem exp_neg_pi_I : Complex.exp (((-Real.pi : ℝ) : ℂ) * Complex.I) = -1 := by
+  rw [show (((-Real.pi : ℝ) : ℂ) * Complex.I) = -((Real.pi : ℂ) * Complex.I) by push_cast; ring,
+      Complex.exp_neg, Complex.exp_pi_mul_I]
+  norm_num
+
+theorem exp_neg_pi_half_I :
+    Complex.exp (((-(Real.pi / 2) : ℝ) : ℂ) * Complex.I) = -Complex.I := by
+  rw [Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin,
+      Real.cos_neg, Real.sin_neg, Real.cos_pi_div_two, Real.sin_pi_div_two]
+  push_cast
+  ring
+
+/-- `Rz(−π/2⁰)` is `σz` exactly. -/
+theorem rot_zGate : rotation 0 0 (-(Real.pi / (2 : ℝ) ^ (0 : Nat))) = σz := by
+  rw [show (-(Real.pi / (2 : ℝ) ^ (0 : Nat))) = (-Real.pi : ℝ) by norm_num,
+      rotation_phase, exp_neg_pi_I]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [σz]
+
+/-- `Rz(−π/2¹)` is `S†` exactly. -/
+theorem rot_sdgGate :
+    rotation 0 0 (-(Real.pi / (2 : ℝ) ^ (1 : Nat))) = sMatrix2ᴴ := by
+  rw [show (-(Real.pi / (2 : ℝ) ^ (1 : Nat))) = (-(Real.pi / 2) : ℝ) by norm_num,
+      rotation_phase, exp_neg_pi_half_I]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [sMatrix2, Matrix.conjTranspose_apply]
+
+/-- ★★★★★ **`S† · σz = S`** — the two emitted phase gates compose to the preparation's `S`. -/
+theorem sdag_mul_z : sMatrix2ᴴ * σz = sMatrix2 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [sMatrix2, σz, Matrix.conjTranspose_apply, Matrix.mul_apply, Fin.sum_univ_two]
+
+/-- ★★★★★★ **THE EMITTED PREP GATES COMPOSE TO `prepY`, EXACTLY.**  Order matters and is the
+circuit's: `H` runs first, then `Rz(−π)`, then `Rz(−π/2)`, so the MATRIX product is the reverse. -/
+theorem prep_gates_are_prepY (dim A : Nat) :
+    pad_u dim A (rotation 0 0 (-(Real.pi / (2 : ℝ) ^ (1 : Nat))))
+        * (pad_u dim A (rotation 0 0 (-(Real.pi / (2 : ℝ) ^ (0 : Nat))))
+            * pad_u dim A hMatrix)
+      = pad_u dim A prepY := by
+  rw [rot_zGate, rot_sdgGate, pad_u_mul_pad_u, pad_u_mul_pad_u]
+  congr 1
+  rw [← Matrix.mul_assoc, sdag_mul_z]
+  rfl
+
+#print axioms rot_zGate
+#print axioms rot_sdgGate
+#print axioms prep_gates_are_prepY
+
+end FormalRV.PPM.Proofs.QuarterRotGadget

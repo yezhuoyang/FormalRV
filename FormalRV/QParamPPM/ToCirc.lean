@@ -135,10 +135,20 @@ global phase is unobservable, and where these appear under a `cif` the branches 
 by a CLASSICAL record, so even the branch-relative phase is unobservable.  Validated as operator
 identities up to phase. -/
 
-/-- `Z q` — `Rz q 0` carries angle `-π`, i.e. `i·Z`. -/
+/-- `Z q` — `Rz q 0` carries angle `-π`.
+
+⚠⚠ **CORRECTED 2026-08-25: THIS IS `σz` EXACTLY, NOT `i·Z`.**  The old note read "i.e. `i·Z`",
+which is right for the SYMMETRIC convention `Rz θ = diag(e^{−iθ/2}, e^{iθ/2})` — but this repo's
+`BaseUCom.Rz lam = UCom.app1 (U_Rz lam)` with `U_Rz lam = R 0 0 lam` gives
+`rotation 0 0 lam = diag(1, e^{i·lam})`, so at `lam = −π` it is `diag(1,−1) = σz` on the nose.
+Proved: `PPM.Proofs.QuarterRotGadget.rot_zGate`.  ⇒ **no phase is spent here and none needs
+chasing**; the §2 header's "up to GLOBAL phase" is a safe over-statement for these two gates. -/
 def zGate (q : GExpr) : Circ := .Rz q (.lit 0)
 
-/-- `S† q` — `Rz q 1` carries angle `-π/2`. -/
+/-- `S† q` — `Rz q 1` carries angle `-π/2`, and by the same convention it is `S†` EXACTLY
+(`QuarterRotGadget.rot_sdgGate`).  ★ Hence `sGate = zGate ; sdgGate` is `S†·σz = diag(1,i) = S`
+exactly, and `prepCirc .yState` composes to `S·H` — `QuarterRotGadget.prep_gates_are_prepY`, which
+is what stops the `|Y+⟩` preparation theorems being about a look-alike matrix. -/
 def sdgGate (q : GExpr) : Circ := .Rz q (.lit 1)
 
 /-- `T† q` — `Rz q 2` carries angle `-π/4`. -/
@@ -224,9 +234,20 @@ def gateCirc (off : GExpr) : GateS → Circ
     |T>  = T·H|0>        `.tState`
     |Y+> = S·H|0>        `.yState`
 
-⚠ UNDER A STATED `|0>` PRECONDITION ON THE WIRE — `PrepFromZero` below.  Nothing in `Circ` clears a
-wire, so this is a condition on the input state, exactly as `Circ.toBaseCom`'s own `measure` arm
-needs records to start at `|0>` for its XOR to be an assignment.
+⚠ UNDER A STATED `|0>` PRECONDITION ON THE WIRE — `PrepFromZero` below.  These gates alone do not
+clear a wire, so on their own this is a condition on the input state, exactly as
+`Circ.toBaseCom`'s own `measure` arm needs records to start at `|0>` for its XOR to be an assignment.
+
+⚠⚠⚠ **AND ON THE SECOND USE IN A GADGET THAT CONDITION IS FALSE.**  A `quarterRot` ENDS by measuring
+`anc[0]` in the X basis, leaving it in `|±>`; every `prepare` in a gadget targets the SAME wire
+`ancBase + a`.  Measured 2026-08-25
+(`.recycle_design/validate_quarterrot_ancilla_reuse.py`): one `quarterRot` from a clean ancilla
+realises `S` to 1.1e-16 and `Z,X,Z` with the ancilla reset realises `H` to 1.7e-16, but `Z,X,Z`
+REUSING one wire leaves the data qubit **MAXIMALLY MIXED**.
+⇒ `allocCircAt` now emits `Circ.mzInto` (measure-and-flip, i.e. a RESET) before these gates, so the
+precondition is DISCHARGED BY THE EMITTER rather than assumed.  ★ `PrepFromZero` is kept because
+`toCircAt` — the non-allocating arrow, which has no slot counter and so cannot afford a reset — still
+needs it.  **Use `toCircFresh`.**
 
 ⚠⚠ `.cczState` IS REFUSED.  A `|CCZ>` resource is a THREE-qubit state and `prepMagic` names ONE
 wire, so there is nothing here to write that would be true.  Refusing is the correct semantics; the
@@ -466,6 +487,11 @@ answer findable.  See [[ppm-has-two-classical-registers]] in spirit: two registe
 /-- How many fresh `m` slots a term needs.  ⚠ Symbolic: a loop contributes `(hi - lo)·w`. -/
 def mWidth : PPMSymN → GExpr
   | .measP _ dst          => match dst.reg with | .m => .lit 1 | .c => .lit 0
+  -- ⚠⚠ **A `prepMagic` CONSUMES A SLOT NOW** — its ancilla RESET is a measurement (§5c).  Forgetting
+  --   this arm would make a loop's stride too short, so trip `k+1` would reuse trip `k`'s slots and
+  --   `toBaseCom`'s XOR would cancel them IN PAIRS — the exact defect the freshening exists to
+  --   prevent, reintroduced through the back door.
+  | .prepMagic _ _        => .lit 1
   | .app a b | .ite _ a b => .add (mWidth a) (mWidth b)
   | .cond _ b | .embed _ b => mWidth b
   | .forRange _ lo hi b   => .mul (.sub hi lo) (mWidth b)
@@ -504,7 +530,17 @@ def allocCircAt (ancBase mBase measAnc : GExpr) :
           some (measPCircAtWire ancBase off measAnc P wire, .add base (.lit 1),
                 (dst.idx, wire) :: cm)
   | off, base, cm, .frameP P       => some (frameCirc ancBase off P, base, cm)
-  | _,   base, cm, .prepMagic sp a => (prepCirc ancBase a sp).map (fun c => (c, base, cm))
+  -- ⚠⚠⚠ **THE RESET IS THE FIX OF 2026-08-25 — see §5c.**  `prepCirc` is only faithful from `|0>`,
+  --   and a `quarterRot` ENDS by measuring `anc[0]` in the X basis, so from the SECOND `prepare` in
+  --   a gadget the precondition was violated and the lowering computed something else.  Measured:
+  --   `nparH`'s data qubit came out MAXIMALLY MIXED.  The reset consumes ONE freshly allocated
+  --   record slot, exactly as a `.measP` site does — which is why `mWidth` counts this arm too.
+  -- ★ The binding is deliberately NOT added to `cm`: this record is the emitter's, no source `when`
+  --   can name it, and binding it could SHADOW a real `m[k]`.
+  | _,   base, cm, .prepMagic sp a =>
+      (prepCirc ancBase a sp).map
+        (fun c => (Circ.seq (Circ.mzInto (.add ancBase a) (.add mBase base)) c,
+                   .add base (.lit 1), cm))
   | off, base, cm, .cond cs b      =>
       let wire? : Option GExpr :=
         match cs.reg with
@@ -684,11 +720,18 @@ example : toCircFresh (.lit 100) (.lit 200) (.lit 99) twoQuarters
         ≠ toCirc (.lit 100) (.lit 200) (.lit 99) twoQuarters := by decide
 
 /-- ⚠⚠ **THE SLOT WIDTH IS COUNTED SYMBOLICALLY** — a loop body's width multiplies the trip count,
-which is what makes the per-trip block disjoint. -/
-example : (mWidth (quarterRot (.lit 0) 0 1 ⟨false, .lit 2, dz⟩)).eval [] [] = 2 := by decide
-example : (mWidth ((PPMSymN.rot ⟨true, .lit 3, dz⟩).injectT)).eval [] [] = 6 := by decide
+which is what makes the per-trip block disjoint.
+
+⚠⚠⚠ **THESE THREE NUMBERS MOVED ON 2026-08-25 (2→3, 6→9, 10→15) AND THAT IS THE FIX LANDING.**  A
+`quarterRot` is `prepMagic ; measP ; measP ; cond ; cond`, and the `prepMagic` now carries an
+ancilla RESET (§5c), which is a measurement and therefore costs a slot.  `injectT` at `neg = true`
+is `prepMagic ; measP ; measP ; cond ; cond(quarterRot) ; quarterRot` = `1 + 2 + 3 + 3`.
+★ THESE PINS ARE WHY THE FIX IS SAFE: forgetting `mWidth`'s new arm would have left every loop
+stride too short, and `toBaseCom`'s XOR would have cancelled the trips in pairs — silently. -/
+example : (mWidth (quarterRot (.lit 0) 0 1 ⟨false, .lit 2, dz⟩)).eval [] [] = 3 := by decide
+example : (mWidth ((PPMSymN.rot ⟨true, .lit 3, dz⟩).injectT)).eval [] [] = 9 := by decide
 example : (mWidth (.forRange "i" (.lit 0) (.var "n")
-            (quarterRot (.lit 0) 0 1 ⟨false, .lit 2, dz⟩))).eval [("n", 5)] [] = 10 := by decide
+            (quarterRot (.lit 0) 0 1 ⟨false, .lit 2, dz⟩))).eval [("n", 5)] [] = 15 := by decide
 
 /-- ★★★ **A LOOP TRANSLATES, AND ITS SLOT INDEX MENTIONS THE BINDER.**  This is the property the
 whole section exists for: without `(i - 0)·w` in the index every trip would write the same wire and
@@ -703,9 +746,10 @@ private def loopBody : PPMSymN := quarterRot (.lit 0) 0 1 ⟨false, .lit 2, dz�
 private def loopSlot (i : Nat) : Nat :=
   ((GExpr.add (.lit 200) (.add (.lit 0) (.mul (.sub (.var "i") (.lit 0)) (mWidth loopBody))))).eval
     [("i", i)] []
+-- ⚠ STRIDE 3, NOT 2, SINCE 2026-08-25 — the `prepMagic` reset takes a slot (§5c).
 example : loopSlot 0 = 200 := by decide
-example : loopSlot 1 = 202 := by decide
-example : loopSlot 2 = 204 := by decide
+example : loopSlot 1 = 203 := by decide
+example : loopSlot 2 = 206 := by decide
 
 /-- ⚠⚠ **CONDITIONING ON AN OUTCOME THAT WAS NEVER MEASURED IS REFUSED**, not defaulted to slot 0.
 That default is how a feed-forward silently reads the wrong wire. -/
