@@ -431,4 +431,93 @@ theorem corrections_route (dim R0 R1 : Nat) (hR0 : R0 < dim) (hR1 : R1 < dim)
 
 #print axioms corrections_route
 
+
+/-! ## §7 ★★★★★★ **THE BRIDGE — what §6 produced IS what §11 collapses**
+
+★★★ §6 ends on `corr · nestedTerm · corr`; §11 consumes `branchTerm`.  They differ only in
+bookkeeping: `nestedTerm` carries the two record flips on the outside and keeps the correction
+separate, `branchTerm` folds the correction into the Kraus operator and knows nothing about records.
+§7 is the equality, and after it the two halves of this development meet. -/
+
+/-- `σz` padded to a wire is Hermitian. -/
+theorem padZ_op_herm (dim Q : Nat) : (pad_u dim Q σz)ᴴ = pad_u dim Q σz := by
+  rw [pad_u_conjTranspose]
+  congr 1
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [σz, Matrix.conjTranspose_apply]
+
+theorem corrZ_herm (dim Q : Nat) (b0 b1 : Bool) : (corrZ dim Q b0 b1)ᴴ = corrZ dim Q b0 b1 := by
+  rw [corrZ]
+  split
+  · exact padZ_op_herm dim Q
+  · exact Matrix.conjTranspose_one
+
+/-- ★★★ **`branchTerm` IS `corr · core · corr`.**  The Kraus form of §11 unfolded into the shape §6
+produces: the correction outside, the two projectors sandwiching the state. -/
+theorem branchTerm_eq_corr_core (dim Q A : Nat) (hQ : Q < dim) (hA : A < dim) (hQA : Q ≠ A)
+    (b0 b1 : Bool) (σ : DensityMat dim) :
+    branchTerm dim Q A hQ hA hQA b0 b1 σ
+      = corrZ dim Q b0 b1
+          * ((padX dim A hA).proj b1 * (padZZ dim Q A hQ hA hQA).proj b0 * σ
+              * (padZZ dim Q A hQ hA hQA).proj b0 * (padX dim A hA).proj b1)
+          * corrZ dim Q b0 b1 := by
+  rw [branchTerm, Matrix.conjTranspose_mul, Matrix.conjTranspose_mul,
+      SAInv.proj_herm, SAInv.proj_herm, corrZ_herm]
+  simp only [Matrix.mul_assoc]
+
+/-- ★★★ **A CONJUGATION ON A DISJOINT WIRE SLIDES PAST BOTH RECORD FLIPS.**  ⚠ The hypotheses are
+exactly wire-disjointness (`Q ≠ R₀`, `Q ≠ R₁`); at colliding wires this is FALSE and the statement
+will not instantiate. -/
+theorem nestedTerm_conj_out (dim R0 R1 : Nat) (P0 P1 : SAInv dim) (b0 b1 : Bool)
+    (σ : DensityMat dim) (U : Square dim)
+    (hUF0 : U * recFlip dim R0 b0 = recFlip dim R0 b0 * U)
+    (hUF1 : U * recFlip dim R1 b1 = recFlip dim R1 b1 * U) :
+    U * nestedTerm dim R0 R1 P0 P1 b0 b1 σ * U
+      = (recFlip dim R1 b1 * recFlip dim R0 b0)
+          * (U * (P1.proj b1 * P0.proj b0 * σ * P0.proj b0 * P1.proj b1) * U)
+          * (recFlip dim R0 b0 * recFlip dim R1 b1) := by
+  -- ★ the flip PAIR commutes with `U`, in both the left and the right grouping
+  have hUFF : U * (recFlip dim R1 b1 * recFlip dim R0 b0)
+      = (recFlip dim R1 b1 * recFlip dim R0 b0) * U := by
+    rw [← Matrix.mul_assoc, hUF1, Matrix.mul_assoc, hUF0, ← Matrix.mul_assoc]
+  have hFFU : (recFlip dim R0 b0 * recFlip dim R1 b1) * U
+      = U * (recFlip dim R0 b0 * recFlip dim R1 b1) := by
+    rw [Matrix.mul_assoc, ← hUF1, ← Matrix.mul_assoc, ← hUF0, Matrix.mul_assoc]
+  rw [nestedTerm]
+  calc U * ((recFlip dim R1 b1 * recFlip dim R0 b0)
+          * (P1.proj b1 * P0.proj b0 * σ * P0.proj b0 * P1.proj b1)
+          * (recFlip dim R0 b0 * recFlip dim R1 b1)) * U
+      = (U * (recFlip dim R1 b1 * recFlip dim R0 b0))
+          * (P1.proj b1 * P0.proj b0 * σ * P0.proj b0 * P1.proj b1)
+          * ((recFlip dim R0 b0 * recFlip dim R1 b1) * U) := by
+        simp only [Matrix.mul_assoc]
+    _ = ((recFlip dim R1 b1 * recFlip dim R0 b0) * U)
+          * (P1.proj b1 * P0.proj b0 * σ * P0.proj b0 * P1.proj b1)
+          * (U * (recFlip dim R0 b0 * recFlip dim R1 b1)) := by
+        rw [hUFF, hFFU]
+    _ = (recFlip dim R1 b1 * recFlip dim R0 b0)
+          * (U * (P1.proj b1 * P0.proj b0 * σ * P0.proj b0 * P1.proj b1) * U)
+          * (recFlip dim R0 b0 * recFlip dim R1 b1) := by
+        simp only [Matrix.mul_assoc]
+
+/-- ★★★★★★ **THE BRIDGE.**  A corrected branch, as §6 leaves it, IS the record-flipped `branchTerm`
+that §11 sums.  ★ After this the two halves of the development are joined: `measP_pair_channel` →
+§3 → §6 → §7 → §11. -/
+theorem corrected_term_eq_branchTerm (dim Q A R0 R1 : Nat)
+    (hQ : Q < dim) (hA : A < dim) (hQA : Q ≠ A) (b0 b1 : Bool) (σ : DensityMat dim)
+    (hUF0 : corrZ dim Q b0 b1 * recFlip dim R0 b0 = recFlip dim R0 b0 * corrZ dim Q b0 b1)
+    (hUF1 : corrZ dim Q b0 b1 * recFlip dim R1 b1 = recFlip dim R1 b1 * corrZ dim Q b0 b1) :
+    corrZ dim Q b0 b1
+        * nestedTerm dim R0 R1 (padZZ dim Q A hQ hA hQA) (padX dim A hA) b0 b1 σ
+        * corrZ dim Q b0 b1
+      = (recFlip dim R1 b1 * recFlip dim R0 b0)
+          * branchTerm dim Q A hQ hA hQA b0 b1 σ
+          * (recFlip dim R0 b0 * recFlip dim R1 b1) := by
+  rw [nestedTerm_conj_out dim R0 R1 (padZZ dim Q A hQ hA hQA) (padX dim A hA) b0 b1 σ
+        (corrZ dim Q b0 b1) hUF0 hUF1,
+      branchTerm_eq_corr_core]
+
+#print axioms branchTerm_eq_corr_core
+#print axioms corrected_term_eq_branchTerm
+
 end FormalRV.PPM.Proofs.QuarterRotAssembly
