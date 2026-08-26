@@ -6981,6 +6981,493 @@ theorem gLoop3_unelaborated_call_refuses_to_price (env : VarEnv) (tb : Nat → N
          .lit 66, .lit 0, .lit 1024, .lit 0] MapExpr.idM) = none :=
   rfl
 
+/-! ## §25 ★★★★★★ THE VENT LEDGER — `maskedPhaseFlips`, AND THE BAND OF CUBES IT IS CALLED IN
+
+★ **THE PRE-FLIGHT WAS RUN FIRST** (`scripts/ProbeSpecPreflight.lean`, owner's standing
+instruction), on the three columns this section serves:
+
+  `gLoop4Step`   `--pin W4=2,ell=2,j=0,f=2,trunc=2000000,P=1`  → **AGREES** at `w4 = 2,3,4,5`
+  `gLoop4`       `--pin W4=2,ell=2,f=21,trunc=2000000,P=1`     → **AGREES** at `w4 = 2,3,4,5`
+  `gUnloop3Step` `--pin j=2,k=0,W3a=3,W3b=1,ell=2,modulus=3`   → **AGREES** at `w3 = 2,3,4,5`
+
+all five keys compared separately, **0 DIVERGES**, every point GROUND and fuel-stable.
+
+★ ONE FAMILY, THREE COLUMNS.  §22's header names `toffVent`/`czVent`/`cliffVent` as the one ledger
+family this file did not carry, and it is exactly what separates `gLoop3Step` (vent-free) from its
+two twins.  It is built ONCE here, at arbitrary widths and an arbitrary table.
+
+⚠⚠ **A CZ IS THREE CLIFFORDS, AND THE ARTIFACT'S `czVent` COUNTS CZ GATES, NOT CLIFFORDS.**
+`maskedPhaseFlips` emits `Circ.ctrl _ (Circ.Rz _ 0)`; MEASURED on the elaborate, one such gate
+prices to `{ cliff := 3 }` (`scripts/ProbeG25Cz.lean`).  `cliffVent`/`cliffL4Step`/`cliffU3Step`
+all carry the `3 *` in the artifact, and `czVentN` below is the BARE gate count so that the two
+sides multiply by three in the same place. -/
+
+/-- ★ the CZ layer of ONE cube: `Σ_{mL < 2^kL} popCountBelow(2^kH, Tbar[tOff + mL])`, the inner
+    double sum of the artifact's `czVent`. -/
+def czTableN (kL kH tOff : Nat) (tb : Nat → Nat) : Nat :=
+  ∑ mL ∈ Finset.range (2 ^ kL), popCount (tb (tOff + mL)) (2 ^ kH)
+
+/-- ★ the vent of a whole released outcome word: one cube per bit `b`, at stride `2^kL`.  This is
+    `czVent(n, W, tOff)` with `kL = n/2`, `kH = n − n/2`. -/
+def czVentN (kL kH W tOff : Nat) (tb : Nat → Nat) : Nat :=
+  ∑ b ∈ Finset.range W, czTableN kL kH (tOff + b * 2 ^ kL) tb
+
+/-- `cliffPPTotal(k)` — the power-product bracket, opened AND released. -/
+def cliffPPTotalN (k : Nat) : Nat := 5 * (2 ^ k - k - 1) + 2 * k + 2
+
+/-- `toffVent(n)` — the two half-brackets' Toffolis (and, identically, their measurements). -/
+def toffVentN (n : Nat) : Nat := (2 ^ (n / 2) - n / 2 - 1) + (2 ^ (n - n / 2) - (n - n / 2) - 1)
+
+/-- ★ the CZ analogue of §12b's `gSum_testBit_eq_popCount`: the `3` rides OUT of the sum. -/
+theorem gSum_testBit_eq_three_popCount (s m : Nat) :
+    (∑ k ∈ Finset.range m, (if s.testBit k then 3 else 0)) = 3 * popCount s m := by
+  rw [← gSum_testBit_eq_popCount s m, Finset.mul_sum]
+  exact Finset.sum_congr rfl (fun k _ => by split <;> simp)
+
+/-- three Cliffords where the mask bit is set, nothing where it is not. -/
+def gCzCell (p : Nat) (k : Nat) : Cost := if p.testBit k then { cliff := 3 } else {}
+
+theorem gMaskedPhaseFlips_defines :
+    ∃ d : GadgetDef, GadgetEnv.find gGadgets "maskedPhaseFlips" = some d
+      ∧ d.params = ["kL", "kH", "ppLow", "ppHigh", "tOff"]
+      ∧ d.body =
+          Circ.forRange "mL" (.lit 0) (GExpr.pow (.lit 2) (.var "kL"))
+            (Circ.forRange "mH" (.lit 0) (GExpr.pow (.lit 2) (.var "kH"))
+              (Circ.ite
+                (GPred.testBit (GExpr.idx "Tbar" (GExpr.add (.var "tOff") (.var "mL")))
+                  (.var "mH"))
+                (Circ.ctrl (GExpr.add (.var "ppLow") (.var "mL"))
+                  (Circ.Rz (GExpr.add (.var "ppHigh") (.var "mH")) (.lit 0)))
+                Circ.skip)) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+/-- ★ `Circ.cif` is TRANSPARENT to the cost walk, as a theorem on the elaborate — the classical
+    guard never reaches the tally.  §17a's `cif_fan_cost` uses this fact through `rfl` on a leaf
+    body; a CALL body needs it as a lemma. -/
+theorem cost_cif_body {aenv : ArrEnv} (lenv env : VarEnv) (f : Nat) (e : GExpr) (b : Circ)
+    (c : Cost) (h : (elabAt gGadgets aenv f env b).costN? 0 lenv aenv = some c) :
+    (elabAt gGadgets aenv (f + 1) env (Circ.cif e b)).costN? 0 lenv aenv = some c := by
+  rw [FormalRV.QParam.elab_cif]; exact h
+
+/-! ★★ **ONE CUBE OF THE VENT, AT ARBITRARY WIDTHS AND AN ARBITRARY `Tbar`.**  Same shape as §20e's
+`gLookupPP_table_cost` — a `for`-over-`for`-over-`if` — and the same two bridges close it, with `3`
+in place of `1` because the leaf is a CZ.  ⚠ THE CELL NEEDS `f + 3`, NOT `f + 1`: the leaf is
+`ctrl (Rz _ 0)`, TWO constructors below the `ite`, and `elabAt` at a bare variable fuel does not
+reduce.  §20e's cell is one `CX` and got away with `cases f`. -/
+set_option maxHeartbeats 1000000 in
+theorem gMaskedPhaseFlips_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    (kLE kHE plE phE tE : GExpr) (m : MapExpr) (hm : m.isId = true)
+    (kLv kHv tv : Nat) (tb : Nat → Nat)
+    (hbar : aenv.find? (fun p => p.1 == "Tbar") = some ("Tbar", tb))
+    (hkL : kLE.eval eenv aenv = kLv) (hkH : kHE.eval eenv aenv = kHv)
+    (htE : tE.eval eenv aenv = tv) :
+    (elabAt gGadgets aenv (f + 6) eenv
+        (Circ.call "maskedPhaseFlips" [kLE, kHE, plE, phE, tE] m)).costN? 0 lenv aenv
+      = some { cliff := 3 * czTableN kLv kHv tv tb } := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := gMaskedPhaseFlips_defines
+  have hsub : d.body.substE (d.params.zip
+      ([kLE, kHE, plE, phE, tE].map (fun e => GExpr.lit (e.eval eenv aenv))))
+      = Circ.forRange "mL" (.lit 0) (GExpr.pow (.lit 2) (.lit (kLE.eval eenv aenv)))
+          (Circ.forRange "mH" (.lit 0) (GExpr.pow (.lit 2) (.lit (kHE.eval eenv aenv)))
+            (Circ.ite
+              (GPred.testBit (GExpr.idx "Tbar"
+                  (GExpr.add (.lit (tE.eval eenv aenv)) (.var "mL"))) (.var "mH"))
+              (Circ.ctrl (GExpr.add (.lit (plE.eval eenv aenv)) (.var "mL"))
+                (Circ.Rz (GExpr.add (.lit (phE.eval eenv aenv)) (.var "mH")) (.lit 0)))
+              Circ.skip)) := by
+    rw [hparams, hbody]; rfl
+  rw [show f + 6 = (f + 5) + 1 from rfl,
+      FormalRV.QParam.elab_call_idM gGadgets aenv (f + 5) eenv hfind
+        [kLE, kHE, plE, phE, tE] hm, hsub, hkL, hkH, htE]
+  refine Eq.trans (cost_forRange_body_sum lenv (f + 4) eenv "mL" (.lit 0)
+    (GExpr.pow (.lit 2) (.lit kLv)) _
+    (fun s => ({ cliff := 3 * popCount (tb (tv + s)) (2 ^ kHv) } : Cost)) (2 ^ kLv)
+    (by simp [GExpr.eval]) ?_) ?_
+  · intro s _
+    refine Eq.trans (cost_forRange_body_sum (aenv := aenv) lenv (f + 3)
+      (("mL", (GExpr.lit 0).eval eenv aenv + s) :: eenv) "mH" (.lit 0)
+      (GExpr.pow (.lit 2) (.lit kHv)) _
+      (gCzCell (tb (tv + s))) (2 ^ kHv) (by simp [GExpr.eval]) ?_) ?_
+    · intro j _
+      by_cases hb : (tb (tv + s)).testBit j
+      · have hq : (GPred.testBit (GExpr.idx "Tbar" (GExpr.add (.lit tv) (.var "mL")))
+            (GExpr.var "mH")).eval
+              (("mH", (GExpr.lit 0).eval
+                  (("mL", (GExpr.lit 0).eval eenv aenv + s) :: eenv) aenv + j)
+                :: ("mL", (GExpr.lit 0).eval eenv aenv + s) :: eenv) aenv = true := by
+          simp [GPred.eval, GExpr.eval, hbar, hb]
+        rw [show f + 3 = (f + 2) + 1 from rfl,
+            FormalRV.QParam.elab_ite_true gGadgets aenv (f + 2) _ hq, gCzCell, if_pos hb]
+        rfl
+      · have hq : (GPred.testBit (GExpr.idx "Tbar" (GExpr.add (.lit tv) (.var "mL")))
+            (GExpr.var "mH")).eval
+              (("mH", (GExpr.lit 0).eval
+                  (("mL", (GExpr.lit 0).eval eenv aenv + s) :: eenv) aenv + j)
+                :: ("mL", (GExpr.lit 0).eval eenv aenv + s) :: eenv) aenv = false := by
+          simp [GPred.eval, GExpr.eval, hbar, hb]
+        rw [show f + 3 = (f + 2) + 1 from rfl,
+            FormalRV.QParam.elab_ite_false gGadgets aenv (f + 2) _ hq, gCzCell, if_neg hb]
+        rfl
+    · congr 1
+      simp only [gCzCell, Cost.mk.injEq, apply_ite Cost.t, apply_ite Cost.toff,
+        apply_ite Cost.cliff, apply_ite Cost.rot, apply_ite Cost.meas]
+      refine ⟨by simp, by simp, ?_, by simp, by simp⟩
+      simpa using gSum_testBit_eq_three_popCount (tb (tv + s)) (2 ^ kHv)
+  · congr 1
+    simp only [Cost.mk.injEq]
+    refine ⟨by simp, by simp, ?_, by simp, by simp⟩
+    rw [czTableN, Finset.mul_sum]
+
+/-! ★★★ **THE WHOLE VENT BAND — one cube per released bit, at stride `2^kL`.**
+⚠ STATED AT ARBITRARY ARGUMENT EXPRESSIONS AND WITH THE INDEX DEPENDENCE AS A HYPOTHESIS, so that
+the two call sites in `gLoop4Step` (cubes `tOff` and `tOff + 2^w4`) and the two in `gUnloop3Step`
+spend the SAME lemma. -/
+theorem gVent_band_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    (WE condE kLE kHE plE phE tE : GExpr) (m : MapExpr) (hm : m.isId = true)
+    (Wv kLv kHv tv : Nat) (tb : Nat → Nat)
+    (hbar : aenv.find? (fun p => p.1 == "Tbar") = some ("Tbar", tb))
+    (hWE : WE.eval eenv aenv = Wv)
+    (hkL : ∀ k : Nat, kLE.eval (("b", (0 : Nat) + k) :: eenv) aenv = kLv)
+    (hkH : ∀ k : Nat, kHE.eval (("b", (0 : Nat) + k) :: eenv) aenv = kHv)
+    (htE : ∀ k : Nat, tE.eval (("b", (0 : Nat) + k) :: eenv) aenv = tv + k * 2 ^ kLv) :
+    (elabAt gGadgets aenv (f + 8) eenv
+        (Circ.forRange "b" (.lit 0) WE
+          (Circ.cif condE
+            (Circ.call "maskedPhaseFlips" [kLE, kHE, plE, phE, tE] m)))).costN? 0 lenv aenv
+      = some { cliff := 3 * czVentN kLv kHv Wv tv tb } := by
+  refine Eq.trans (cost_forRange_body_sum lenv (f + 7) eenv "b" (.lit 0) WE _
+    (fun b => ({ cliff := 3 * czTableN kLv kHv (tv + b * 2 ^ kLv) tb } : Cost)) Wv
+    (by simpa using hWE) ?_) ?_
+  · intro k _
+    exact cost_cif_body lenv _ (f + 6) _ _ _
+      (gMaskedPhaseFlips_elab_cost (aenv := aenv) _ lenv f kLE kHE plE phE tE m hm
+        kLv kHv (tv + k * 2 ^ kLv) tb hbar (hkL k) (hkH k) (htE k))
+  · congr 1
+    simp only [Cost.mk.injEq]
+    refine ⟨by simp, by simp, ?_, by simp, by simp⟩
+    rw [czVentN, Finset.mul_sum]
+
+/-- ⚠ ANTI-VACUITY FOR THE VENT ITSELF — a vent that priced to ZERO would satisfy every column
+    below and test nothing.  At `Tbar = id`: `kL = kH = 2` gives `Σ_{mL<4} popCount(mL, 4)
+    = 0+1+1+2 = 4` CZ, and the band of `W = 3` cubes at stride `4` reads rows `0..11`. -/
+theorem gVent_is_not_zero :
+    czTableN 2 2 0 (fun i => i) = 4
+  ∧ czVentN 2 2 3 0 (fun i => i) = 4 + 6 + 10
+  ∧ czVentN 2 2 3 0 (fun _ => 0) = 0 :=
+  ⟨by decide, by decide, by decide⟩
+
+/-! ### §25b THE TWO INLINED BLOCKS OF `gLoop4Step`, EACH AS ITS OWN THEOREM
+
+⚠⚠ **A `_` FOR AN INLINED BODY DOES NOT ELABORATE.**  `cost_embed`/`cost_cif_body` determine their
+body `b` by unifying their CONCLUSION with the goal, so an argument that is itself a `cost_seq`
+chain leaves `elabAt f env ?b =?= ?A ⨾ ?B` unsolvable.  MEASURED: written inline, both blocks below
+fail with an application type mismatch naming exactly that metavariable.  Stated as theorems with
+the constructors spelled out, they elaborate — and the first of them says, as a theorem rather than
+as a remark, that the artifact's INLINED `gidneyModAddBack` costs what the CALL costs. -/
+
+/-- ★★ **THE INLINED `gidneyModAddBack` COSTS EXACTLY `backCost`.**  `CX ⨾ conditionalAddPNC(j+2)
+    ⨾ H ⨾ measure ⨾ when: X` — the callee's body verbatim, with its measurement at the caller's
+    own next free slot.  `Circ.costN?` prices by CONSTRUCTOR and never by slot, so the vector is
+    `gidneyModAddBack`'s unchanged. -/
+theorem backInline_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    (src tgt aW aflag ap acb slot : GExpr) (j pv : Nat)
+    (hWE : aW.eval eenv aenv = j + 2) (hpE : ap.eval eenv aenv = pv) :
+    (elabAt gGadgets aenv (f + 25) eenv
+        (Circ.seq (Circ.CX src tgt)
+          (Circ.seq (Circ.call "conditionalAddPNC" [aW, aflag, ap, acb] MapExpr.idM)
+            (Circ.seq (Circ.H tgt)
+              (Circ.seq (Circ.measure tgt slot)
+                (Circ.cif slot (Circ.X tgt))))))).costN? 0 lenv aenv
+      = some (backCost (j + 1) pv) := by
+  rw [show f + 25 = f + 21 + 1 + 1 + 1 + 1 from by omega]
+  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq (x := ({ cliff := 1 } : Cost)) rfl
+    (FormalRV.QParamSpec.Grover.cost_seq
+      (gConditionalAddPNC_elab_cost eenv lenv (f + 3) aW aflag ap acb MapExpr.idM rfl j pv
+        hWE hpE)
+      (FormalRV.QParamSpec.Grover.cost_seq (x := ({ cliff := 1 } : Cost)) rfl
+        (FormalRV.QParamSpec.Grover.cost_seq (x := ({ meas := 1 } : Cost)) rfl
+          (show (elabAt gGadgets aenv (f + 21) eenv
+              (Circ.cif slot (Circ.X tgt))).costN? 0 lenv aenv
+            = some ({ cliff := 1 } : Cost) from rfl))))) ?_
+  simp only [Option.some_inj, FormalRV.QParamSpec.Grover.cost_add_eq, backCost, condAddCost,
+    Cost.mk.injEq, show j + 1 + 1 = j + 2 from rfl]
+  and_intros <;> first | omega | trivial
+
+/-- ★ the `when c[wrapflag]:` block — a second `lookupPP` at the OTHER cube, `gidneyCompare` under
+    an `@ shift`, and the `mxDescending` that releases it.  ⚠ The guard is charged NOTHING and the
+    body is charged IN FULL: `Circ.costN?` prices a `cif` by its body, which is what makes the
+    `resource` line a WORST-CASE bound and not an expectation. -/
+theorem cmpBlock_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    (lkA lkW lkAb lkPb lkPos lkPs lkT lkCb obase cmpN cmpCb mxW mxB mxS mxCb : GExpr)
+    (av Wv tv j : Nat) (tanf : Nat → Nat)
+    (hanf : aenv.find? (fun p => p.1 == "Tanf") = some ("Tanf", tanf))
+    (haE : lkA.eval eenv aenv = av) (hWE : lkW.eval eenv aenv = Wv)
+    (htE : lkT.eval eenv aenv = tv) (ha : 1 ≤ av)
+    (hcN : cmpN.eval eenv aenv = j + 2) (hmx : mxW.eval eenv aenv = j + 2) :
+    (elabAt gGadgets aenv (f + 24) eenv
+        (Circ.seq
+          (Circ.call "lookupPP" [lkA, lkW, lkAb, lkPb, lkPos, lkPs, lkT, lkCb] MapExpr.idM)
+          (Circ.seq (Circ.embed obase (Circ.call "gidneyCompare" [cmpN, cmpCb] MapExpr.idM))
+            (Circ.call "mxDescending" [mxW, mxB, mxS, mxCb] MapExpr.idM)))).costN? 0 lenv aenv
+      = some (lookupPPCost av Wv tv tanf + (compareCost (j + 2) + mxDescCost (j + 2))) := by
+  rw [show f + 24 = f + 22 + 1 + 1 from by omega]
+  exact FormalRV.QParamSpec.Grover.cost_seq
+    (gLookupPP_elab_cost eenv lenv (f + 7) lkA lkW lkAb lkPb lkPos lkPs lkT lkCb MapExpr.idM rfl
+      av Wv tv tanf hanf haE hWE htE ha)
+    (FormalRV.QParamSpec.Grover.cost_seq
+      (cost_embed eenv lenv (f + 21) obase _ _
+        (gidneyCompare_elab_cost eenv lenv f cmpN cmpCb MapExpr.idM rfl j hcN))
+      (mxDescending_elab_cost eenv lenv (f + 15) mxW mxB mxS mxCb MapExpr.idM rfl (j + 2) hmx))
+
+/-! ### §25c `gLoop4Step` — THE EIGHTEENTH COLUMN, AND THE FIRST WITH A VENT
+
+★ THIRTEEN STATEMENTS, EVERY ONE OF THEM ALREADY PRICED: `cxCascade` ×2 (§6b), `lookupPP` ×2
+(§20), `gidneyModAddSub` (§22a), `mxDescending` ×2 (§6b), the INLINED `gidneyModAddBack` (§25b),
+the `when` block (§25b), `powerProduct` ×2 and `powerProductRelease` ×2 (§20), and the two vent
+bands of §25a.
+
+⚠ THE FUEL FLOOR IS COMPUTED FROM THE PARSE, NOT RAISED UNTIL IT STOPPED MOVING.  The body is a
+13-statement `⨾` spine, so statement `i` (0-based) elaborates at `F₀ − 1 − i` and the last at
+`F₀ − 12`.  The deepest demand is the `when` block at `i = 5`: `1` for the `cif`, then §25b's `24`
+⇒ `F₀ − 6 ≥ 25`, i.e. `F₀ ≥ 31`; the call itself is one more.  Hence `f + 32`.
+★ A CALL PEEL IS A LEVEL OF ITS OWN ON TOP OF THE `.seq`. -/
+
+theorem gLoop4Step_defines :
+    ∃ d : GadgetDef, GadgetEnv.find gGadgets "gLoop4Step" = some d
+      ∧ d.params = ["w4", "f", "trunc", "resBase", "accBase", "addrBase", "ppBase", "j",
+                    "tOff", "cb"]
+      ∧ d.body =
+          Circ.seq (Circ.call "cxCascade" [GExpr.var "w4", GExpr.lit 3, GExpr.add (GExpr.add
+            (GExpr.var "resBase") (GExpr.mul (GExpr.lit 3) (GExpr.mul (GExpr.var "j") (GExpr.var
+            "w4")))) (GExpr.lit 1), GExpr.lit 1, GExpr.var "addrBase"] MapExpr.idM) (Circ.seq
+            (Circ.call "lookupPP" [GExpr.var "w4", GExpr.add (GExpr.var "f") (GExpr.lit 1),
+            GExpr.var "addrBase", GExpr.var "ppBase", GExpr.var "accBase", GExpr.lit 3, GExpr.var
+            "tOff", GExpr.var "cb"] MapExpr.idM) (Circ.seq (Circ.embed (GExpr.var "accBase")
+            (Circ.call "gidneyModAddSub" [GExpr.var "f", GExpr.sub (GExpr.sub (GExpr.add
+            (GExpr.var "cb") (GExpr.pow (GExpr.lit 2) (GExpr.var "w4"))) (GExpr.var "w4"))
+            (GExpr.lit 1)] MapExpr.idM)) (Circ.seq (Circ.call "mxDescending" [GExpr.add (GExpr.var
+            "f") (GExpr.lit 1), GExpr.var "accBase", GExpr.lit 3, GExpr.add (GExpr.sub (GExpr.sub
+            (GExpr.add (GExpr.var "cb") (GExpr.pow (GExpr.lit 2) (GExpr.var "w4"))) (GExpr.var
+            "w4")) (GExpr.lit 1)) (GExpr.var "f")] MapExpr.idM) (Circ.seq (Circ.embed (GExpr.var
+            "accBase") (Circ.seq (Circ.CX (GExpr.add (GExpr.mul (GExpr.lit 3) (GExpr.var "f"))
+            (GExpr.lit 1)) (GExpr.add (GExpr.mul (GExpr.lit 3) (GExpr.add (GExpr.var "f")
+            (GExpr.lit 1))) (GExpr.lit 2))) (Circ.seq (Circ.call "conditionalAddPNC" [GExpr.add
+            (GExpr.var "f") (GExpr.lit 1), GExpr.add (GExpr.mul (GExpr.lit 3) (GExpr.add
+            (GExpr.var "f") (GExpr.lit 1))) (GExpr.lit 2), GExpr.var "trunc", GExpr.add (GExpr.sub
+            (GExpr.add (GExpr.var "cb") (GExpr.pow (GExpr.lit 2) (GExpr.var "w4"))) (GExpr.var
+            "w4")) (GExpr.mul (GExpr.lit 2) (GExpr.var "f"))] MapExpr.idM) (Circ.seq (Circ.H
+            (GExpr.add (GExpr.mul (GExpr.lit 3) (GExpr.add (GExpr.var "f") (GExpr.lit 1)))
+            (GExpr.lit 2))) (Circ.seq (Circ.measure (GExpr.add (GExpr.mul (GExpr.lit 3) (GExpr.add
+            (GExpr.var "f") (GExpr.lit 1))) (GExpr.lit 2)) (GExpr.add (GExpr.add (GExpr.sub
+            (GExpr.add (GExpr.var "cb") (GExpr.pow (GExpr.lit 2) (GExpr.var "w4"))) (GExpr.var
+            "w4")) (GExpr.mul (GExpr.lit 2) (GExpr.var "f"))) (GExpr.var "f"))) (Circ.cif
+            (GExpr.add (GExpr.add (GExpr.sub (GExpr.add (GExpr.var "cb") (GExpr.pow (GExpr.lit 2)
+            (GExpr.var "w4"))) (GExpr.var "w4")) (GExpr.mul (GExpr.lit 2) (GExpr.var "f")))
+            (GExpr.var "f")) (Circ.X (GExpr.add (GExpr.mul (GExpr.lit 3) (GExpr.add (GExpr.var
+            "f") (GExpr.lit 1))) (GExpr.lit 2))))))))) (Circ.seq (Circ.cif (GExpr.add (GExpr.add
+            (GExpr.sub (GExpr.add (GExpr.var "cb") (GExpr.pow (GExpr.lit 2) (GExpr.var "w4")))
+            (GExpr.var "w4")) (GExpr.mul (GExpr.lit 2) (GExpr.var "f"))) (GExpr.var "f"))
+            (Circ.seq (Circ.call "lookupPP" [GExpr.var "w4", GExpr.add (GExpr.var "f") (GExpr.lit
+            1), GExpr.var "addrBase", GExpr.var "ppBase", GExpr.var "accBase", GExpr.lit 3,
+            GExpr.add (GExpr.var "tOff") (GExpr.pow (GExpr.lit 2) (GExpr.var "w4")), GExpr.add
+            (GExpr.add (GExpr.sub (GExpr.add (GExpr.var "cb") (GExpr.pow (GExpr.lit 2) (GExpr.var
+            "w4"))) (GExpr.var "w4")) (GExpr.mul (GExpr.lit 3) (GExpr.var "f"))) (GExpr.lit 1)]
+            MapExpr.idM) (Circ.seq (Circ.embed (GExpr.var "accBase") (Circ.call "gidneyCompare"
+            [GExpr.add (GExpr.var "f") (GExpr.lit 1), GExpr.add (GExpr.add (GExpr.var "cb")
+            (GExpr.mul (GExpr.lit 2) (GExpr.sub (GExpr.pow (GExpr.lit 2) (GExpr.var "w4"))
+            (GExpr.var "w4")))) (GExpr.mul (GExpr.lit 3) (GExpr.var "f"))] MapExpr.idM))
+            (Circ.call "mxDescending" [GExpr.add (GExpr.var "f") (GExpr.lit 1), GExpr.var
+            "accBase", GExpr.lit 3, GExpr.add (GExpr.add (GExpr.add (GExpr.var "cb") (GExpr.mul
+            (GExpr.lit 2) (GExpr.sub (GExpr.pow (GExpr.lit 2) (GExpr.var "w4")) (GExpr.var
+            "w4")))) (GExpr.mul (GExpr.lit 4) (GExpr.var "f"))) (GExpr.lit 1)] MapExpr.idM))))
+            (Circ.seq (Circ.call "powerProduct" [GExpr.div (GExpr.var "w4") (GExpr.lit 2),
+            GExpr.var "addrBase", GExpr.var "ppBase"] MapExpr.idM) (Circ.seq (Circ.call
+            "powerProduct" [GExpr.sub (GExpr.var "w4") (GExpr.div (GExpr.var "w4") (GExpr.lit 2)),
+            GExpr.add (GExpr.var "addrBase") (GExpr.div (GExpr.var "w4") (GExpr.lit 2)), GExpr.add
+            (GExpr.var "ppBase") (GExpr.pow (GExpr.lit 2) (GExpr.div (GExpr.var "w4") (GExpr.lit
+            2)))] MapExpr.idM) (Circ.seq (Circ.forRange "b" (GExpr.lit 0) (GExpr.add (GExpr.var
+            "f") (GExpr.lit 1)) (Circ.cif (GExpr.add (GExpr.add (GExpr.sub (GExpr.sub (GExpr.add
+            (GExpr.var "cb") (GExpr.pow (GExpr.lit 2) (GExpr.var "w4"))) (GExpr.var "w4"))
+            (GExpr.lit 1)) (GExpr.var "f")) (GExpr.var "b")) (Circ.call "maskedPhaseFlips"
+            [GExpr.div (GExpr.var "w4") (GExpr.lit 2), GExpr.sub (GExpr.var "w4") (GExpr.div
+            (GExpr.var "w4") (GExpr.lit 2)), GExpr.var "ppBase", GExpr.add (GExpr.var "ppBase")
+            (GExpr.pow (GExpr.lit 2) (GExpr.div (GExpr.var "w4") (GExpr.lit 2))), GExpr.add
+            (GExpr.mul (GExpr.var "tOff") (GExpr.lit 4096)) (GExpr.mul (GExpr.var "b") (GExpr.pow
+            (GExpr.lit 2) (GExpr.div (GExpr.var "w4") (GExpr.lit 2))))] MapExpr.idM))) (Circ.seq
+            (Circ.forRange "b" (GExpr.lit 0) (GExpr.add (GExpr.var "f") (GExpr.lit 1)) (Circ.cif
+            (GExpr.add (GExpr.add (GExpr.add (GExpr.add (GExpr.var "cb") (GExpr.mul (GExpr.lit 2)
+            (GExpr.sub (GExpr.pow (GExpr.lit 2) (GExpr.var "w4")) (GExpr.var "w4")))) (GExpr.mul
+            (GExpr.lit 4) (GExpr.var "f"))) (GExpr.lit 1)) (GExpr.var "b")) (Circ.call
+            "maskedPhaseFlips" [GExpr.div (GExpr.var "w4") (GExpr.lit 2), GExpr.sub (GExpr.var
+            "w4") (GExpr.div (GExpr.var "w4") (GExpr.lit 2)), GExpr.var "ppBase", GExpr.add
+            (GExpr.var "ppBase") (GExpr.pow (GExpr.lit 2) (GExpr.div (GExpr.var "w4") (GExpr.lit
+            2))), GExpr.add (GExpr.mul (GExpr.add (GExpr.var "tOff") (GExpr.pow (GExpr.lit 2)
+            (GExpr.var "w4"))) (GExpr.lit 4096)) (GExpr.mul (GExpr.var "b") (GExpr.pow (GExpr.lit
+            2) (GExpr.div (GExpr.var "w4") (GExpr.lit 2))))] MapExpr.idM))) (Circ.seq (Circ.call
+            "powerProductRelease" [GExpr.div (GExpr.var "w4") (GExpr.lit 2), GExpr.var "addrBase",
+            GExpr.var "ppBase", GExpr.add (GExpr.add (GExpr.add (GExpr.var "cb") (GExpr.mul
+            (GExpr.lit 2) (GExpr.sub (GExpr.pow (GExpr.lit 2) (GExpr.var "w4")) (GExpr.var
+            "w4")))) (GExpr.mul (GExpr.lit 5) (GExpr.var "f"))) (GExpr.lit 2)] MapExpr.idM)
+            (Circ.seq (Circ.call "powerProductRelease" [GExpr.sub (GExpr.var "w4") (GExpr.div
+            (GExpr.var "w4") (GExpr.lit 2)), GExpr.add (GExpr.var "addrBase") (GExpr.div
+            (GExpr.var "w4") (GExpr.lit 2)), GExpr.add (GExpr.var "ppBase") (GExpr.pow (GExpr.lit
+            2) (GExpr.div (GExpr.var "w4") (GExpr.lit 2))), GExpr.sub (GExpr.sub (GExpr.add
+            (GExpr.add (GExpr.add (GExpr.add (GExpr.var "cb") (GExpr.mul (GExpr.lit 2) (GExpr.sub
+            (GExpr.pow (GExpr.lit 2) (GExpr.var "w4")) (GExpr.var "w4")))) (GExpr.mul (GExpr.lit
+            5) (GExpr.var "f"))) (GExpr.lit 2)) (GExpr.pow (GExpr.lit 2) (GExpr.div (GExpr.var
+            "w4") (GExpr.lit 2)))) (GExpr.div (GExpr.var "w4") (GExpr.lit 2))) (GExpr.lit 1)]
+            MapExpr.idM) (Circ.call "cxCascade" [GExpr.var "w4", GExpr.lit 3, GExpr.add (GExpr.add
+            (GExpr.var "resBase") (GExpr.mul (GExpr.lit 3) (GExpr.mul (GExpr.var "j") (GExpr.var
+            "w4")))) (GExpr.lit 1), GExpr.lit 1, GExpr.var "addrBase"] MapExpr.idM)))))))))))) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+/-- ★ the step's vector, written at `f = e + 1` so that every field is ADDITIVE — `1 ≤ f` is the
+    block's own `requires`, and writing `e + 1` is what discharges `gidneyAddNoCarry`'s `n = j + 2`
+    and `conditionalAddPNC`'s `W = j + 2` without a monus anywhere. -/
+def l4StepCost (w4 e tv trv : Nat) (tanf tbar : Nat → Nat) : Cost :=
+  { t     := 7 * (2 * (2 ^ w4 - w4 - 1) + 3 * (e + 1) + 1 + toffVentN w4)
+  , toff  := 2 * (2 ^ w4 - w4 - 1) + 3 * (e + 1) + 1 + toffVentN w4
+  , cliff := 2 * w4 + (lookupPPCost w4 (e + 2) tv tanf).cliff + (14 * e + 13) + 2 * (e + 2)
+             + (2 * popCount trv (e + 2) + 14 * (e + 1) + 2)
+             + (lookupPPCost w4 (e + 2) (tv + 2 ^ w4) tanf).cliff + (13 * e + 23) + 2 * (e + 2)
+             + (cliffPPTotalN (w4 / 2) + cliffPPTotalN (w4 - w4 / 2)
+                + 3 * czVentN (w4 / 2) (w4 - w4 / 2) (e + 2) (tv * 4096) tbar)
+             + 3 * czVentN (w4 / 2) (w4 - w4 / 2) (e + 2) ((tv + 2 ^ w4) * 4096) tbar
+  , meas  := 2 * (2 ^ w4 - w4 - 1) + 5 * (e + 1) + 4 + toffVentN w4 }
+
+set_option maxHeartbeats 4000000 in
+theorem gLoop4Step_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    (wE fE trE rbE abE adE pbE jE tE cbE : GExpr) (mm : MapExpr) (hm : mm.isId = true)
+    (w4v e tv trv : Nat) (tanf tbar : Nat → Nat)
+    (hanf : aenv.find? (fun p => p.1 == "Tanf") = some ("Tanf", tanf))
+    (hbar : aenv.find? (fun p => p.1 == "Tbar") = some ("Tbar", tbar))
+    (hwE : wE.eval eenv aenv = w4v) (hfE : fE.eval eenv aenv = e + 1)
+    (htrE : trE.eval eenv aenv = trv) (htE : tE.eval eenv aenv = tv)
+    (hw : 2 ≤ w4v) :
+    (elabAt gGadgets aenv (f + 32) eenv
+        (Circ.call "gLoop4Step" [wE, fE, trE, rbE, abE, adE, pbE, jE, tE, cbE]
+          mm)).costN? 0 lenv aenv
+      = some (l4StepCost w4v e tv trv tanf tbar) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := gLoop4Step_defines
+  rw [show f + 32 = f + 31 + 1 from by omega,
+      FormalRV.QParam.elab_call_idM gGadgets aenv (f + 31) eenv hfind
+        [wE, fE, trE, rbE, abE, adE, pbE, jE, tE, cbE] hm,
+      hparams, hbody,
+      show f + 31 = f + 19 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 from by omega]
+  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq
+    (cxCascade_elab_cost eenv lenv (f + 27) _ _ _ _ _ MapExpr.idM rfl w4v ?_)
+    (FormalRV.QParamSpec.Grover.cost_seq
+    (gLookupPP_elab_cost eenv lenv (f + 13) _ _ _ _ _ _ _ _ MapExpr.idM rfl
+      w4v (e + 2) tv tanf hanf ?_ ?_ ?_ (by omega))
+    (FormalRV.QParamSpec.Grover.cost_seq
+    (cost_embed eenv lenv (f + 27) _ _ _
+      (gidneyModAddSub_elab_cost eenv lenv (f + 9) _ _ MapExpr.idM rfl e ?_))
+    (FormalRV.QParamSpec.Grover.cost_seq
+    (mxDescending_elab_cost eenv lenv (f + 20) _ _ _ _ MapExpr.idM rfl (e + 2) ?_)
+    (FormalRV.QParamSpec.Grover.cost_seq
+    (cost_embed eenv lenv (f + 25) _ _ _
+      (backInline_elab_cost eenv lenv f _ _ _ _ _ _ _ e trv ?_ ?_))
+    (FormalRV.QParamSpec.Grover.cost_seq
+    (cost_cif_body lenv eenv (f + 24) _ _ _
+      (cmpBlock_elab_cost eenv lenv f _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+        w4v (e + 2) (tv + 2 ^ w4v) e tanf hanf ?_ ?_ ?_ (by omega) ?_ ?_))
+    (FormalRV.QParamSpec.Grover.cost_seq
+    (gPowerProduct_elab_cost eenv lenv (f + 17) _ _ _ MapExpr.idM rfl (w4v / 2) ?_ (by omega))
+    (FormalRV.QParamSpec.Grover.cost_seq
+    (gPowerProduct_elab_cost eenv lenv (f + 16) _ _ _ MapExpr.idM rfl (w4v - w4v / 2) ?_
+      (by omega))
+    (FormalRV.QParamSpec.Grover.cost_seq
+    (gVent_band_cost eenv lenv (f + 14) _ _ _ _ _ _ _ MapExpr.idM rfl
+      (e + 2) (w4v / 2) (w4v - w4v / 2) (tv * 4096) tbar hbar ?_ ?_ ?_ ?_)
+    (FormalRV.QParamSpec.Grover.cost_seq
+    (gVent_band_cost eenv lenv (f + 13) _ _ _ _ _ _ _ MapExpr.idM rfl
+      (e + 2) (w4v / 2) (w4v - w4v / 2) ((tv + 2 ^ w4v) * 4096) tbar hbar ?_ ?_ ?_ ?_)
+    (FormalRV.QParamSpec.Grover.cost_seq
+    (gPowerProductRelease_elab_cost eenv lenv (f + 7) _ _ _ _ MapExpr.idM rfl (w4v / 2) ?_)
+    (FormalRV.QParamSpec.Grover.cost_seq
+    (gPowerProductRelease_elab_cost eenv lenv (f + 6) _ _ _ _ MapExpr.idM rfl
+      (w4v - w4v / 2) ?_)
+    (cxCascade_elab_cost eenv lenv (f + 16) _ _ _ _ _ MapExpr.idM rfl w4v ?_)
+    )))))))))))) ?_
+  · show (GExpr.lit (wE.eval eenv aenv)).eval _ aenv = w4v
+    simpa using hwE
+  · show (GExpr.lit (wE.eval eenv aenv)).eval _ aenv = w4v
+    simpa using hwE
+  · show (GExpr.add (.lit (fE.eval eenv aenv)) (.lit 1)).eval _ aenv = e + 2
+    simp only [GExpr.eval, hfE]
+  · show (GExpr.lit (tE.eval eenv aenv)).eval _ aenv = tv
+    simpa using htE
+  · show (GExpr.lit (fE.eval eenv aenv)).eval _ aenv = e + 1
+    simpa using hfE
+  · show (GExpr.add (.lit (fE.eval eenv aenv)) (.lit 1)).eval _ aenv = e + 2
+    simp only [GExpr.eval, hfE]
+  · show (GExpr.add (.lit (fE.eval eenv aenv)) (.lit 1)).eval _ aenv = e + 2
+    simp only [GExpr.eval, hfE]
+  · show (GExpr.lit (trE.eval eenv aenv)).eval _ aenv = trv
+    simpa using htrE
+  · show (GExpr.lit (wE.eval eenv aenv)).eval _ aenv = w4v
+    simpa using hwE
+  · show (GExpr.add (.lit (fE.eval eenv aenv)) (.lit 1)).eval _ aenv = e + 2
+    simp only [GExpr.eval, hfE]
+  · show (GExpr.add (.lit (tE.eval eenv aenv))
+        (GExpr.pow (.lit 2) (.lit (wE.eval eenv aenv)))).eval _ aenv = tv + 2 ^ w4v
+    simp only [GExpr.eval, htE, hwE]
+  · show (GExpr.add (.lit (fE.eval eenv aenv)) (.lit 1)).eval _ aenv = e + 2
+    simp only [GExpr.eval, hfE]
+  · show (GExpr.add (.lit (fE.eval eenv aenv)) (.lit 1)).eval _ aenv = e + 2
+    simp only [GExpr.eval, hfE]
+  · show (GExpr.div (.lit (wE.eval eenv aenv)) (.lit 2)).eval _ aenv = w4v / 2
+    simp only [GExpr.eval, hwE]
+  · show (GExpr.sub (.lit (wE.eval eenv aenv))
+        (GExpr.div (.lit (wE.eval eenv aenv)) (.lit 2))).eval _ aenv = w4v - w4v / 2
+    simp only [GExpr.eval, hwE]
+  · show (GExpr.add (.lit (fE.eval eenv aenv)) (.lit 1)).eval _ aenv = e + 2
+    simp only [GExpr.eval, hfE]
+  · intro k
+    show (GExpr.div (.lit (wE.eval eenv aenv)) (.lit 2)).eval _ aenv = w4v / 2
+    simp only [GExpr.eval, hwE]
+  · intro k
+    show (GExpr.sub (.lit (wE.eval eenv aenv))
+        (GExpr.div (.lit (wE.eval eenv aenv)) (.lit 2))).eval _ aenv = w4v - w4v / 2
+    simp only [GExpr.eval, hwE]
+  · intro k
+    show (GExpr.add (GExpr.mul (.lit (tE.eval eenv aenv)) (.lit 4096))
+        (GExpr.mul (.var "b")
+          (GExpr.pow (.lit 2) (GExpr.div (.lit (wE.eval eenv aenv)) (.lit 2))))).eval _ aenv
+      = tv * 4096 + k * 2 ^ (w4v / 2)
+    simp only [GExpr.eval, List.find?_cons, beq_self_eq_true, Option.map_some,
+      Option.getD_some, hwE, htE, Nat.zero_add]
+  · show (GExpr.add (.lit (fE.eval eenv aenv)) (.lit 1)).eval _ aenv = e + 2
+    simp only [GExpr.eval, hfE]
+  · intro k
+    show (GExpr.div (.lit (wE.eval eenv aenv)) (.lit 2)).eval _ aenv = w4v / 2
+    simp only [GExpr.eval, hwE]
+  · intro k
+    show (GExpr.sub (.lit (wE.eval eenv aenv))
+        (GExpr.div (.lit (wE.eval eenv aenv)) (.lit 2))).eval _ aenv = w4v - w4v / 2
+    simp only [GExpr.eval, hwE]
+  · intro k
+    show (GExpr.add
+        (GExpr.mul (GExpr.add (.lit (tE.eval eenv aenv))
+          (GExpr.pow (.lit 2) (.lit (wE.eval eenv aenv)))) (.lit 4096))
+        (GExpr.mul (.var "b")
+          (GExpr.pow (.lit 2) (GExpr.div (.lit (wE.eval eenv aenv)) (.lit 2))))).eval _ aenv
+      = (tv + 2 ^ w4v) * 4096 + k * 2 ^ (w4v / 2)
+    simp only [GExpr.eval, List.find?_cons, beq_self_eq_true, Option.map_some,
+      Option.getD_some, hwE, htE, Nat.zero_add]
+  · show (GExpr.div (.lit (wE.eval eenv aenv)) (.lit 2)).eval _ aenv = w4v / 2
+    simp only [GExpr.eval, hwE]
+  · show (GExpr.sub (.lit (wE.eval eenv aenv))
+        (GExpr.div (.lit (wE.eval eenv aenv)) (.lit 2))).eval _ aenv = w4v - w4v / 2
+    simp only [GExpr.eval, hwE]
+  · show (GExpr.lit (wE.eval eenv aenv)).eval _ aenv = w4v
+    simpa using hwE
+  · have hlk : w4v < 2 ^ w4v := pp_lt_two_pow w4v
+    simp only [Option.some_inj, FormalRV.QParamSpec.Grover.cost_add_eq, l4StepCost, cxCascadeCost,
+      mxDescCost, backCost, compareCost, lookupPPCost, ppCost, ppRelCost, cliffPPTotalN,
+      toffVentN, Cost.mk.injEq, show e + 1 + 1 = e + 2 from rfl]
+    and_intros <;> first | omega | trivial
+
 #print axioms gLoop3_R_count_parsed_holds
 #print axioms gLoop3_column_is_satisfiable
 #print axioms gLoop3_witness_cost_is_nonzero
