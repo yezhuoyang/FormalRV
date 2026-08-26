@@ -214,13 +214,19 @@ the program's background would exceed the cap.  Effective capacity is `cap − b
 
 ★ It is excluded from `Task` entirely, exactly as `occsOf` excludes it from occupancy: it is the
 BACKGROUND SERVICE, not a claim on a site. -/
-def backgroundOf (P : SysParams) (env : String → Nat) (f : SysFile) : Res → Nat
-  | .decoders =>
-    ((windows P env (resolved f)).filterMap (fun w =>
-      match w.2.2.kind with
-      | .idleExtract p _ => some (p.eval env)
-      | _ => none)).foldl (· + ·) 0
-  | _ => 0
+def backgroundOf (P : SysParams) (env : String → Nat) (f : SysFile) : Res → Nat :=
+  -- ⚠⚠⚠ **THE `let` IS BEFORE THE MATCH, AND THAT IS NOT STYLE — IT IS THE DIFFERENCE BETWEEN
+  --   TERMINATING AND NOT.**  Written as `| .decoders => … resolved f …`, the whole file is
+  --   RE-RESOLVED on every application; `loadAt` applies this once per axis per instant per
+  --   candidate, so a region of n tasks resolved the program O(n³) times and the check never
+  --   returned.  Computing it once and closing over the `Nat` is the entire fix.
+  let dec := ((windows P env (resolved f)).filterMap (fun w =>
+                match w.2.2.kind with
+                | .idleExtract p _ => some (p.eval env)
+                | _ => none)).foldl (· + ·) 0
+  fun r => match r with
+           | .decoders => dec
+           | _ => 0
 
 /-- The zero background — for a region checked on its own, with the caller's load supplied
 separately.  ⚠ USING THIS WHERE A BACKGROUND EXISTS IS THE UNSOUNDNESS; it is named so that a reader
@@ -481,18 +487,23 @@ def loopSitesTripInvariant (env : String → Nat) (G : List SysGadget) : SysProg
 
 /-- **IS EVERY REGION OF THIS FILE TIGHT?** -/
 def scheduleTightFile (P : SysParams) (f : SysFile) (ms : List (String × Nat)) : Bool :=
-  (regionsOf f).all (fun r =>
-    scheduleTight P (backgroundOf P f.env f) (capOf ms) (tasksOfRegion P f.env f.gadgets r.2))
+  -- ★ `bg` and `cap` HOISTED OUT OF THE FOLD for the same reason as above.
+  let bg := backgroundOf P f.env f
+  let cap := capOf ms
+  (regionsOf f).all (fun r => scheduleTight P bg cap (tasksOfRegion P f.env f.gadgets r.2))
 
 def scheduleFeasibleFile (P : SysParams) (f : SysFile) (ms : List (String × Nat)) : Bool :=
-  (regionsOf f).all (fun r =>
-    scheduleFeasible P (backgroundOf P f.env f) (capOf ms) (tasksOfRegion P f.env f.gadgets r.2))
+  let bg := backgroundOf P f.env f
+  let cap := capOf ms
+  (regionsOf f).all (fun r => scheduleFeasible P bg cap (tasksOfRegion P f.env f.gadgets r.2))
 
 /-- ⚠ THE FAILURE, NAMED: region, instruction index, release, start. -/
 def badSchedule (P : SysParams) (f : SysFile) (ms : List (String × Nat)) :
     List (String × Nat × Nat × Nat) :=
+  let bg := backgroundOf P f.env f
+  let cap := capOf ms
   (regionsOf f).flatMap (fun r =>
-    (slackOps P (backgroundOf P f.env f) (capOf ms) (tasksOfRegion P f.env f.gadgets r.2)).map
+    (slackOps P bg cap (tasksOfRegion P f.env f.gadgets r.2)).map
       (fun t => (r.1, t.1, t.2.1, t.2.2)))
 
 /-- ⚠⚠ THE ANTI-VACUITY REPORT, all four companions at once: regions checked, tasks checked, axes the

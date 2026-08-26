@@ -24,6 +24,7 @@
   ⚠ House rule: definitions live in `Spec.lean`, proofs here (spec ⟂ proof).
 -/
 import FormalRV.QParamSpecSys.Spec
+import FormalRV.QParamSpecSys.Schedule
 import FormalRV.QParamSys.ExampleCorpus
 import FormalRV.Verifier.ProofGate
 
@@ -748,3 +749,75 @@ independent claims that happen to coincide here, not one bound reported twice. -
           (FormalRV.QParamSpecSys.machineSupply
             { FormalRV.System.Machine.surface_d3 with routingBandwidth := 3 }))
         == [("routes", 3, 4)]
+
+
+/-! ## §11. ★★★ **THE PARALLELISM OBLIGATION — AND IT REFUSES THE CORPUS IT SHIPS WITH.**
+
+`Schedule.tightAt` says an instruction starts at its dependence release, or every instant in between
+was infeasible.  Every listing in this repo is emitted with a SERIAL clock, so it should FAIL that,
+and the single most likely way for this whole layer to be worthless is for the predicate to accept
+them anyway.
+
+★ MEASURED, on the shipped text (`scripts/_ProbeSchedule.lean`):
+
+    01_primer  regions=28 tasks=600 unbounded=0 waw=216 | feasible=true  tight=FALSE | 456 slack
+    10_DJ      regions=31 tasks=678 unbounded=0 waw=269 | feasible=false tight=FALSE | 523 slack
+    ex_DJ      regions=14 tasks=165 unbounded=0 waw=115 | feasible=false tight=FALSE |  94 slack
+
+`unbounded=0` is the companion that matters: all five axes carry a declared cap, so tightness is not
+passing — or failing — for free on any of them.
+
+⚠⚠ TWO FINDINGS FALL OUT OF THIS AND NEITHER IS ABSORBED:
+ - `feasible=false` on `10_DJ`/`ex_DJ`: the SHIPPED schedule does not fit `surface_d3`'s caps at some
+   instant.  A serial listing over-subscribing a resource is only possible because the background
+   idle-extraction load is real and was never counted before.
+ - `waw` is a DEFECT COUNTER, not a companion: under the single-assignment record discipline a
+   write-after-write or write-after-read on `s[..]` CANNOT EXIST, and there are hundreds.  Either the
+   emitter reuses record bands or the discipline is not what it is documented to be.  Recorded here
+   rather than fixed, because fixing it changes `record_bits` in every `resource` line.
+
+⚠ PINNED ON ONE SMALL REGION.  `releaseOf` is quadratic and `candidates` adds a factor; the
+whole-corpus probe above did not finish inside 900 s.  `surfaceRound` is the named region — 44
+instructions, the [[9,1,3]] extraction round every listing calls — and it is where the claim is
+CHECKED rather than merely reported. -/
+
+/-- The `surfaceRound` gadget body, from the parsed primer. -/
+def surfaceRoundBody : FormalRV.System.SysProg.SysProg :=
+  ((FormalRV.QParamSys.ExampleCorpus.primerSys.gadgets.find?
+      (fun g => g.name == "surfaceRound")).map (fun g => g.body)).getD .skip
+
+/-! ★ THE REGION IS REAL — the `getD .skip` above did not fire. -/
+#guard surfaceRoundBody != FormalRV.System.SysProg.SysProg.skip
+
+def srTasks : List FormalRV.QParamSpecSys.Task :=
+  FormalRV.QParamSpecSys.tasksOfRegion P3 FormalRV.QParamSys.ExampleCorpus.primerSys.env
+    FormalRV.QParamSys.ExampleCorpus.primerSys.gadgets surfaceRoundBody
+
+def srCap : FormalRV.QParamSpecSys.Res → Option Nat :=
+  FormalRV.QParamSpecSys.capOf
+    (FormalRV.QParamSpecSys.machineSupply FormalRV.System.Machine.surface_d3)
+
+/-! ★ EVERY AXIS IS BOUNDED — without this the next guard could fail for the wrong reason. -/
+#guard FormalRV.QParamSpecSys.unboundedAxes
+         (FormalRV.QParamSpecSys.machineSupply FormalRV.System.Machine.surface_d3) == 0
+
+/-! ★★★ **THE OBLIGATION REFUSES THE SHIPPED SERIAL SCHEDULE.**  This is THE control: a tightness
+predicate that accepted a one-instruction-at-a-time listing would be a constant wearing a check's
+clothes. -/
+#guard !FormalRV.QParamSpecSys.scheduleTight P3 FormalRV.QParamSpecSys.noBackground srCap srTasks
+
+/-! ★ AND IT NAMES THE INSTRUCTION: number 6 was released at 0 and placed at 1925 ns.  A bare
+`false` on a 600-task corpus is not a diagnosis. -/
+#guard (FormalRV.QParamSpecSys.slackOps P3 FormalRV.QParamSpecSys.noBackground
+          srCap srTasks).head? == some (6, 0, 1925)
+
+/-! ⚠ THE REGION IS NOT EMPTY AND THE FAILURE IS NOT ONE STRAY OP. -/
+#guard srTasks.length == 52
+#guard (FormalRV.QParamSpecSys.slackOps P3 FormalRV.QParamSpecSys.noBackground
+          srCap srTasks).length == 7
+
+/-! ★★ **AND IT IS SATISFIABLE.**  A predicate nothing can satisfy is as useless as one nothing can
+fail: the FIRST instruction of the region starts at its release, so `tightAt` holds of it. -/
+#guard (srTasks.head?.map (fun t =>
+          FormalRV.QParamSpecSys.tightAt P3 FormalRV.QParamSpecSys.noBackground srCap srTasks t))
+       == some true
