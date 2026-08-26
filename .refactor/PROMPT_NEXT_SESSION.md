@@ -1,76 +1,66 @@
-# 66 OF 69 COUNTED — AND THE LAST THREE ARE PROVED. WHAT REMAINS IS A RESTATEMENT.
+# ✅ THE DESIGN CORPUS IS 69 OF 69
 
 You are continuing formal verification of the **QParam** (circuits) / **QParamSpec** (specs) corpus
 at `c:\Users\yezhu\Documents\FormalRV`.
 
-## ⚡ STATE
+## ⚡ STATE — ALL SIXTY-NINE DESIGN BLOCKS ARE PROVED
 
-`gadgetPaper` and `shor` closed outright. The three `40_Lookup.prog` rows are **proved**, and the
-strongest statement is `SegCohStride.all_three_rows_at_an_arbitrary_positive_stride`:
+MeasAdder 13/13 · DJ 1/1 · Grover 8/8 · **Lookup 3/3** · primer 12/12 · **Shor 26/26** · Pauli 6/6.
+(`survey_basis_rows.py` reports **89 of 146**; the balance is the three PAPER lanes —
+`80_CainXu2026` 14/33, `70_Gidney2025` 2/25, `60_GE2021` 4/19 — which are a different scope.)
 
-> `specTriple` for `lkSegReq`, `lkCohReq` AND `lkLookupReq`, unconditionally (no assumed leaf
-> lemma), at symbolic depth `d`, symbolic width `W`, ALL FOUR band bases, BOTH segment slack
-> parameters, the record base, `dim`, an ARBITRARY Nat-valued table, an arbitrary `VarEnv` tail,
-> and **arbitrary `posStride`** (only `0 < posStride`).
+Closed in the last stretch: `gadgetPaper` (the `none`-arm correction), `shor`, and the three
+Lookup rows (`Corpus/Lookup/Rows.lean`).
 
-`SegCohStride.lookup_row_at_an_arbitrary_positive_stride` states the `lookup` row against
-`lkProgC`'s OWN `toBaseCom`.
+## ⚠⚠ TWO SIDE CONDITIONS THE THREE LOOKUP ROWS CARRY — SAY SO WHEREVER THEY ARE CITED
 
-⚠ **THE LEDGER READS 0 of 3 AND THAT IS STILL CORRECT.** Two things separate these from a
-`<block>_correct` stem, and NEITHER is new mathematics:
+`mcz_correct`, `djOracle_correct`, `gadgetPaper_correct` and `RowClose.shor_correct` thread their
+`lookupVar` hypotheses through `valN_var` natively. The three Lookup rows go through a CONGRUENCE,
+so `ArbCtx.LkCtxAt` additionally demands:
+1. seventeen names UNBOUND in `c` (`SExpr.varsOf` is binder-blind, so the congruence asks for
+   agreement at names that are always shadowed before they are read);
+2. `c.arrs = [("T", tf)]`, `c.amps = []`, `c.regs = fun _ => false`, `c.rbase = 0` as FIELD
+   equalities (`varsOf` drops the array name in `.idx` and the family name in `.amp`;
+   `Band.varsOf` records no register).
 
-1. **`base` and `tOff` are pinned to `0`** in the assembled rows. `SegCohGenLayout` has them FREE
-   (proved at `base = tOff = 3`) but at `posStride = 1`. Merge the two.
-2. **The `Ctx` is the CONSTRUCTED `segCtxGen …`**, whereas every shipped `<block>_correct` takes an
-   ARBITRARY `c : Ctx` with `lookupVar` hypotheses (`mcz_correct`, `djOracle_correct`,
-   `gadgetPaper_correct`, `RowClose.shor_correct`).
-   ★ Both tools for this already exist: `SegCohInclusion.lkSeg_recBand_subset_restWires` is ALREADY
-   stated against an arbitrary `c : Ctx` with seven `lookupVar` hypotheses, and
-   `SegCohCtxCongr.specTriple_congr` transports the WHOLE obligation across `Ctx` agreement.
+Both are conditions on the SHAPE of the context, not on the block's mathematics. Both are
+discharged UNCONDITIONALLY at four structurally different contexts and both are REFUTABLE.
+**Removing them is ~530 lines of mechanical mirroring** of the
+`evalF_congr_step → … → specTriple_congr` chain with `S : List String` replaced by a predicate —
+no new mathematics. `Corpus/Lookup/Rows.lean`'s header states this at the point of use.
 
-**Do (1) and (2), rename the three theorems to `unaryQROMSegCoh_correct` / `unaryQROMCoh_correct` /
-`lookup_correct`, and the ledger reads 69 of 69.** ⚠ Add a `qparmspec_def` + `rfl` pin to whatever
-file carries them (`SegCohAssemble` already has all three) — the survey only scans files that bind
-a `Corpus/` `.prog`, which is why `shor_correct` was once proved and uncounted.
+## ⚠⚠⚠ ONE UNREPAIRED SPEC DEFECT, WITH A COMPILED COUNTEREXAMPLE — OWNER'S CALL
 
-## ⚠ TWO THINGS THAT ARE FALSE-SHAPED, NOT OPEN — DO NOT SPEND TIME ON THEM
-* `posStride = 0`: the `ensures` names NO position wire there while the leaf still targets `posB`
-  (`SegCohStride` §9e). `0 < posStride` is `40_Lookup.prog:31` conjunct 3, and
-  `strideBasisClaim_fails_at_posStride_zero` proves it load-bearing with every other hypothesis
-  satisfied at the failing point.
-* The old `d = 2` CONSTANT-table point: it collapses the data action to a single `CNOT`, and a bare
-  `Com.embedU (CNOT 6 4)` satisfies that row with residual exactly `0.0`. All current rows are
-  proved at arbitrary tables and `all_three_rows_at_a_nonconstant_table` closes this off.
-  **Any future `_correct` must survive a non-constant table.**
-
-## ⚠⚠⚠ AN UNREPAIRED SPEC DEFECT — 8th of the documented class, OWNER'S CALL
-`unaryQROMSegCoh`'s OWN `requires` does NOT separate its record band from its position band.
-Conjunct 8 of 13 is the POINTWISE `∀ m < W . ctlW ≠ posAt(posBase, posStride, m)`; its only ORDERED
-bound is conjunct 9, `posBase + posStride*W ≤ dim` — against **`dim`, not `ctlW`**.
-`SegCohInclusion.inclusion_is_false_without_the_ordered_pos_ctl_bound` is the compiled
-counterexample: at `d=1, W=2, posBase=2, posStride=4, ctlW=3, cb=6, dim=10` **all thirteen
-conjuncts hold**, `ctlW` sits in the gap between position wires, and position wire 6 IS the entire
-record band.
+`unaryQROMSegCoh`'s OWN `requires` does not separate its record band from its position band. Its
+only ORDERED bound on the position band is `posBase + posStride*W ≤ dim` — against **`dim`, not
+`ctlW`**. `SegCohInclusion.inclusion_is_false_without_the_ordered_pos_ctl_bound` exhibits
+`d=1, W=2, posBase=2, posStride=4, ctlW=3, cb=6, dim=10` where **all thirteen conjuncts hold**,
+`ctlW` sits in the gap between position wires, and position wire 6 IS the entire record band.
 → Every real caller supplies the missing bound (`unaryQROMCoh` conjunct 6/10 and `lookup` conjunct
-6/9 are literally `posBase + posStride * W ≤ ctlW`), so the rows are sound and carry it explicitly.
-Making the block self-contained is a one-line `.prog` edit at ~line 124 — with the usual pin
-cascade (arity + both requires-holds witnesses), exactly like the `ctlW < cb` repair in `ce411224`.
+6/9 are literally `posBase + posStride * W ≤ ctlW`), and the rows carry it explicitly, so nothing
+is unsound. Making the block self-contained is a one-line `.prog` edit at ~line 124 with the usual
+pin cascade — the same shape as the `ctlW < cb` repair in `ce411224`.
+⚠ Two shipped witnesses (`SegCohGenLayout.row_at_a_gapped_layout_and_a_nonconstant_table`,
+`StrideAssembly.lkSeg_row_at_posStride_two_and_nonzero_offsets_unconditional`) fire at a point the
+block's TABLE clause excludes (`T[6]=7, T[7]=8` against `2^W=4`). They are TRUE but weak witnesses;
+`SegCohFreeOffsets.segcoh_rows_at_the_free_offset_point` replaces them at a legal point.
 
-## §0 FIRST FIVE MINUTES
+## §0 IF YOU PICK THIS UP
 1. `git log -15`. **The tree is often NOT quiescent** — 30+ lake/lean processes from other sessions
    is normal, and `object file '….olean' … does not exist` is CONCURRENCY, not your change.
-   **Retry the build in a loop** (five attempts were needed once).
-   ⚠ `lake env lean` must run with **CWD = repo root**: `qparmspec_def` reads the `.prog` by a
-   repo-relative path.
-2. `python scripts/survey_basis_rows.py` — read counts, attribute any delta.
-3. Read: `the-ledger-counts-text-not-builds`, `unsatisfiable-hypothesis-passes-every-gate`,
-   `shor-row-is-closed-and-how`, `conjugation-predicates-are-phase-blind-but-control-is-not`,
-   `prog-edit-does-not-invalidate-the-olean`.
+   **Retry builds in a loop.** ⚠ `lake env lean` needs CWD = repo root (`qparmspec_def` reads the
+   `.prog` by a repo-relative path).
+2. `python scripts/survey_basis_rows.py` — and ATTRIBUTE any delta; it counts source text, not builds.
+3. Remaining scope, if wanted: the three PAPER lanes, the `outcomes` column (`specTriple` does not
+   conjoin `specOutcomes`, so `shor`/`mz`/`measurePhase`/`groverProgram` still carry uncovered
+   `outcomes` lines), and the two side conditions above.
 
 ## §1 THE LEDGER — THREE BLIND SPOTS AND ONE MISS
-It counts a row PROVED on the stem `<block>_correct` applied to the block's `Req`. It checks NEITHER
-hypotheses NOR generality, and it counts theorems in files **that do not compile**. It also MISSES
-proved rows: it only scans files that THEMSELVES bind a `Corpus/` `.prog`.
+It counts a row PROVED on the stem `<block>_correct` applied to the block's `Req`, checking NEITHER
+hypotheses NOR generality, and counting theorems in files **that do not compile**. It also MISSES
+proved rows: it only scans files that THEMSELVES bind a `Corpus/` `.prog` — which is why both
+`Corpus/Shor/RowClose.lean` and `Corpus/Lookup/Rows.lean` carry their own `qparmspec_def` + `rfl`
+pins.
 
 ## §2 ✅ THE `none`-ARM FLIP IS DONE — DO NOT REDO IT
 
