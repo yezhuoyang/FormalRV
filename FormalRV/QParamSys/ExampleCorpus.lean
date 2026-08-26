@@ -108,7 +108,11 @@ carried no `d` would make every downstream distance claim unfalsifiable.
 a distance its source does not use is the mispricing `system-layer` errata already found once. -/
 
 #guard djSys.header.d == some 3
-#guard djSys.header.react == some 10
+/-! ⚠ `react` IS **NANOSECONDS** — the `# schedule` header said `10` (a CYCLE count) while the
+`machine { … }` block said `decoder_latency_ns: 10000`, and `tunableConflicts` refused all six
+emitted listings until the emitter's `REACT` constant was moved to the unit its own comment
+already quoted. -/
+#guard djSys.header.react == some 10000
 #guard djSys.header.factories == some 1
 #guard groverSys.header.d == some 3
 #guard measAddSys.header.d == some 3

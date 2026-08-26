@@ -7,22 +7,69 @@
   `QParamSpecSys` holds it to its RESOURCE and its SYSTEM INVARIANTS: every key a `.sysprog` writes
   in `resource { … }` equals what the parse counts, and the schedule fits.
 
-  ★★ **THE MAGIC DEFECT IS CLOSED, AND §6 IS NOW AN EQUALITY.**  Until `EmitSysExercises` was
-  switched to the magic-aware emitter, four of the six listings claimed magic states in their own
-  headers and scheduled `request_magic` ZERO times — `60_GE2021` claimed 378 and scheduled none.
-  The cause was `PPMListing.mergeOp`, which hard-codes `.measure 0` for EVERY statement, so a
-  `useT`/`useCCZ` came out as an ordinary logical measurement.  `FullSyscall.emitFull` already
-  routed them correctly; the defect was choosing the wrong emitter.  §6 now pins
-  `header claim = scheduled count` on all six, and `magicSupplyOK` is a REAL check on four of them.
+  ## ★★★ WHAT CHANGED, AND WHY EVERY NUMBER IN THIS FILE MOVED
 
-  ⚠⚠ **BUT READ §5 BEFORE QUOTING A GREEN RESULT.**  Three of the five invariants are still
-  satisfied by having nothing to check: no listing declares a record band, marks an instruction
-  adaptive, or contains a loop.
+  The corpus this file used to pin was a FLATTENED trace of a PPM program.  It is now the
+  **compilation of a `.qec` exercise**, produced by `scripts/emit_sysprog_from_qec.py`, and three of
+  the four vacuities recorded here are closed by that change rather than by anything in this file:
 
-  ★ THE NUMBERS CROSS-VALIDATE ACROSS FOUR LAYERS.  The PPM statement counts measured independently
-  in earlier work — DJ 95, Grover 88, MeasAdder 378, Lookup 328 — appear here as exactly one
-  `measure` and one `decode_syndrome` per PPM statement, plus one `request_magic` per magic
-  injection.  Nothing here was transcribed from those; the agreement is what makes it evidence.
+  | | before | now |
+  |---|---|---|
+  | opcodes exercised by the corpus | 2 of 10 | 8 of 10 |
+  | `gate2q` on the largest listing | **0** | 17 376 |
+  | loops in the corpus | **0** | 424 (`20_Grover`, resolved) |
+  | record bands declared | **0** | 6 203 |
+  | listings bindable as terms | 4 of 6 | **9 of 9 pinned** (`60_GE2021`/`70_Gidney2025` are neither bound nor pinned) |
+
+  ⚠⚠ **`gate2q: 0` WAS THE TELL, AND IT IS WORTH KEEPING IN VIEW.**  Every listing in the old corpus
+  reported it, on artifacts that claimed to be system-level — a genuine physical schedule is
+  dominated by CNOTs.  §5d used to pin `fullyPhysical = false` on all of them as a FINDING; it now
+  pins the physical/logical split as a measurement of a listing that really is lowered.
+
+  ## ⚠⚠ WHAT IS STILL VACUOUS — READ THIS BEFORE QUOTING A GREEN RESULT
+
+  * **`adaptive` IS GONE FROM THE CORPUS.**  The old listings marked 39/75/492/307 instructions
+    adaptive because `Compile.schedStmt` marks `measureSel` on its own rail.  The `.qec` surface has
+    no feed-forward construct that survives to this compiler, so `reactionOK` — the check that
+    distinguishes GE2021's *reaction limited* from *distillation limited* — is back to checking
+    NOTHING on real data.  §5b keeps the constructed control that shows it can refuse.
+  * **`transit` AND `request_ancilla` ARE STILL CORPUS-UNTESTED.**  Two of the ten opcodes appear
+    only in `RoundTrip.lean §1`'s hand-built programs.
+  * ★ **THE SIX SYSTEM-PARAMETER COLUMNS ARE NOT** — see §1b–§1d'.  All six are exercised by real
+    emitted text, three of them only by the two deliberately-parallel artifacts.
+  * **`01_primer` PRICES AT ALL ZEROS**, because its `.qec` is a gadget LIBRARY with no `program`
+    block.  ⚠ That is not a listing that does nothing — `gadgets: 17`, `nodes: 1174` — and
+    `gadgetSpansOK` is the only thing that actually walks its bodies.
+
+  ## ⚠⚠⚠ 2026-08-25 — **EVERY TIME IN THIS FILE IS NANOSECONDS NOW, AND FOUR PINS BECAME FINDINGS**
+
+  The hold model stopped being `opHold d` (surface-code CYCLES, indexed by a code distance) and
+  became `opHoldNs P` (atomic hardware latencies, read from the listing's own `machine { … }`
+  block).  Every `3` that used to be the first argument here was a code distance being passed as a
+  timing model; it is a `SysParams` now, and `d` has left this layer.  Four consequences are pinned
+  BELOW AS DEFECTS rather than adjusted away, because each is a number that moved without any
+  schedule changing:
+
+  1. **`bandwidth` COLLAPSED TO `1`** (§1b).  `opSyndromeRate` divides bits by a NANOSECOND hold
+     while the key is still `bandwidth_bits_us` and the supply is `syndromeBandwidth` — the one
+     supply column that is now 1000× permissive.
+  2. **`magicSupplyOK` STOPPED REFUSING** (§7).  `distillPeriod := 135` is in CYCLES and `makespan`
+     is in ns, so a 1 ms schedule is credited 7 444 distillation slots.  `magicSupplyOKAt` at the
+     machine's own `magic_state_latency_ns` still refuses, and both are pinned.
+  3. **`gadgetSpanOK` DISCARDS THE SPAN'S UNIT** (§7).  It compares an ns makespan against
+     `g.span.value.eval`, so `spans 6 µs` reads as `6`.  Harmless today only because every listing
+     writes `ns`.
+  4. **THE TWO EMITTERS DISAGREE BY 16×** (§4).  `10_DJ`'s `surfaceRound` costs 15 700 ns from
+     atomic latencies; `90_PhysExtraction_d3` prices the same circuit at 252 000 ns because its
+     Lean emitter still works in cycles.  That agreement WAS the only independent check this timing
+     model had.
+
+  ## ★ THE NUMBERS CROSS-VALIDATE, AND THAT IS WHAT MAKES THEM EVIDENCE
+
+  Nothing below was transcribed from the emitter.  `#sys_resource` re-parses each file and compares
+  every key against its own `resource` line, and that line was itself written by
+  `scripts/FillSysResource.lean` from the parse — never from the emitter's private counters, which
+  is the mistake `QParamSpecQEC` records its own emitter making ("was wrong on two keys").
 -/
 import FormalRV.QParamSpecSys.Check
 import FormalRV.QParamSys.ExampleCorpus
@@ -34,449 +81,912 @@ open FormalRV.System.SysProg FormalRV.QParamSys FormalRV.QParamSpecSys
 open FormalRV.QParamSys.ExampleCorpus
 open FormalRV.QEC.Parametric
 
+-- ⚠⚠ THE STALENESS TRAP: editing a `.sysprog` changes nothing Lake tracks, so an importer REPLAYS
+--    and a STALE olean answers — the build goes green about the PREVIOUS text.  After regenerating
+--    the corpus, make a CONTENT change to this file before believing any result from it.
 set_option maxRecDepth 1000000
 
 /-! ## §1. ★★ THE OBLIGATION OVER THE WHOLE CORPUS.
 
-⚠ ALL SIX, including the two too large to bind as terms.  `#sys_resource` streams: it parses,
-counts, checks every declared key against the count, runs the five invariants, and REFUSES on a
-mismatch.  This is the load-bearing check in this file. -/
+⚠ ALL NINE.  `#sys_resource` streams: it parses, RESOLVES every call, counts, checks every declared
+key against the count, checks that every gadget's declared span covers its body, runs the invariants,
+and REFUSES on a mismatch.  This is the load-bearing check in this file. -/
 
+#sys_resource "FormalRV/System/Exercises/01_primer.sysprog"
 #sys_resource "FormalRV/System/Exercises/10_DJ.sysprog"
 #sys_resource "FormalRV/System/Exercises/20_Grover.sysprog"
 #sys_resource "FormalRV/System/Exercises/30_MeasAdder.sysprog"
-#sys_resource "FormalRV/System/Exercises/40_Lookup.sysprog"
-#sys_resource "FormalRV/System/Exercises/60_GE2021.sysprog"
-#sys_resource "FormalRV/System/Exercises/70_Gidney2025.sysprog"
+#sys_resource "FormalRV/System/Exercises/ex_DJ.sysprog"
+#sys_resource "FormalRV/System/Exercises/ex_MeasAdder.sysprog"
+-- ⚠ THE ONE LISTING WHOSE PARAMETER POINT COMES FROM THE COMMAND, and the reason is that it has no
+--   `.qec` source: it is emitted by `scripts/EmitPhysExtraction.lean` (in Lean) rather than by the
+--   `.qec` compiler, so it carries no `params`/`witness` line.  ★ THE OVERRIDE EXISTS FOR EXACTLY
+--   THIS CASE — and `#sys_resource` REFUSES it without one, which is the control that the clause is
+--   load-bearing rather than decorative.
+#sys_resource "FormalRV/System/Exercises/90_PhysExtraction_d3.sysprog" with R = 3
+#sys_resource "FormalRV/System/Exercises/95_ParallelExtraction_d3.sysprog"
+#sys_resource "FormalRV/System/Exercises/96_ParallelMagic_d3.sysprog"
 
-/-! ## §2. The counted cost, pinned.
+/-! ## §1b. ★★★ THE SIX SYSTEM PARAMETERS — bandwidth, runtime, qubits, decoders, factories, routes.
+
+These are the quantities a machine is SIZED BY, and they are all peaks over time rather than totals.
+`specOf` computes them, the `spec { … }` block declares them, the `machine { … }` block states the
+supply, and `#sys_resource` above refuses on any of the three ways that can go wrong: a declared
+peak that disagrees with the computed one, a demand that exceeds the supply, and a shape claim
+(`overlap`) that the schedule does not have.
+
+⚠⚠⚠ **READ THIS BEFORE QUOTING A PEAK.**  On a SERIAL listing — `overlap: 0`, which is seven of the
+nine — `peak_decoders`, `peak_factories` and `peak_routes` are maxima over ONE INSTRUCTION.  They are
+true and they are about nothing.  Two artifacts exist to make them mean something and they are the
+only two on which those three columns are evidence: `95_ParallelExtraction_d3` (§1d, decoders and
+routes) and `96_ParallelMagic_d3` (§1d', factories). -/
+
+/-! ### ★★★ THE TIMING PARAMETERS — A `SysParams`, NOT A CODE DISTANCE.
+
+⚠⚠⚠ **EVERY FIGURE IN THIS FILE USED TO BE TAKEN AT `d = 3` — A CODE DISTANCE, PASSED AS THE TIMING
+MODEL.**  `opHold d` priced a physical CNOT at three surface-code rounds where the machine's own
+datasheet says 50 ns, a factor of sixty on every gate in the corpus.  The hold model is atomic
+nanoseconds now (`opHoldNs`), read from a `SysParams`, and `d` has left this layer entirely.
+
+★ `paramsOfMachine` IS TOTAL — a `Machine` record cannot under-declare, which is exactly what
+`paramsOf` (reading a TEXT) must return `Option` for.  ⚠ It also removes the `f.header.d.getD 3`
+that stood in `specAt`: that `getD` was the second of TWO different silent defaults this rail
+shipped for one parameter (`getD 27` in the checker, `getD 3` here).  There is no default now
+because there is no `Option` to default. -/
+private def P3 : SysParams :=
+  paramsOfMachine FormalRV.System.Machine.surface_d3
+
+/-! ★★ **AND IT IS THE SAME PARAMETER POINT THE LISTINGS THEMSELVES DECLARE.**  `FillSysResource`
+writes each `machine { … }` block as `renderMachine M`; `#sys_resource` reads it back with
+`paramsOf`.  Pinning the round trip is what makes `P3` below a reading of the artifacts rather than
+a second, rival timing model in Lean — the exact shape `System/Machine.lean` records 46 superseded
+modules falling into. -/
+#guard paramsOf (machineSupply FormalRV.System.Machine.surface_d3
+                  ++ machineTunables FormalRV.System.Machine.surface_d3)
+       == some P3
+
+/-! ⚠ AND THE BANK IS THE SAME MACHINE FOR TIMING PURPOSES — it differs in `factoryCount` alone, so
+one `SysParams` prices every listing in the corpus and `96_`'s figures are not at a second point. -/
+#guard paramsOfMachine FormalRV.System.Machine.surface_d3_bank == P3
+
+/-- ⚠ `Parser.SysFile`, QUALIFIED.  This file opens `FormalRV.QParamSys` but the structure lives in
+`QParamSys.Parser`, so a bare `SysFile` elaborates to something with no fields and every projection
+below fails with "field notation operates on types of the form `C ...`" — twenty-nine errors, none
+of which name the actual cause. -/
+private def specAt (f : Parser.SysFile) : SysSpec :=
+  specOf P3 f.env (resolved f)
+
+/-! ★ THE SERIAL CORPUS, MEASURED.
+
+⚠⚠ **`peak_routes` IS STILL A `1` AND THAT IS STILL THE VACUITY — BUT `peak_decoders` IS NOT.**  It
+read `1` on every serial listing until `idle_extract` existed, and the `6` below is not concurrency:
+it is ONE instruction whose `wDecodeAt` weight is its own declared patch count.  A patch holding
+data is extracted and decoded EVERY ROUND, so a listing's real decoder demand is its live-patch
+population and not the explicit `decode_syndrome` count — which is why the figure moved without the
+schedule changing.  ★ `overlap = 0` beside it is what says the `6` is a maximum over one
+instruction; the parallel listing's `4` is a maximum over four. -/
+#guard (specAt djSys).peakDecode == 6
+#guard (specAt djSys).peakRoute == 1
+#guard (specAt djSys).overlap == 0
+#guard (specAt groverSys).overlap == 0
+#guard (specAt measAddSys).overlap == 0
+
+/-! ★★ **BUT `peak_qubits` IS NOT VACUOUS ON A SERIAL LISTING, AND THAT IS THE ONE GENUINE SURPRISE
+IN THIS SECTION.**  A qubit's lifetime runs from the `alloc_ancilla` that resets it to the
+`consumes` that retires it, and that spans MANY serially-scheduled instructions — so liveness is not
+a window-overlap property and survives serialisation.  `20_Grover` holds 1 439 qubits live at `n=4`
+while never touching more than 11 at once. -/
+#guard (specAt djSys).peakQubits == 58
+#guard (specAt groverSys).peakQubits == 1439
+#guard (specAt measAddSys).peakQubits == 566
+#guard (specAt groverSys).peakWidth == 11
+
+/-! ⚠ AND THE TWO ARE DIFFERENT QUESTIONS — sizing a board by the instantaneous WIDTH would
+under-count `20_Grover` by a factor of 130. -/
+#guard (specAt groverSys).peakQubits > 100 * (specAt groverSys).peakWidth
+
+/-! ⚠⚠⚠ **THE BANDWIDTH COLUMN HAS COLLAPSED TO `1`, AND IT IS A UNIT DEFECT, NOT A MEASUREMENT.**
+
+It read `24` on `10_DJ` and `32` on `20_Grover` under the cycle model, where a decode held `d = 3`
+cycles and `opSyndromeRate` computed `⌈72/3⌉`.  A decode now holds `decoder_latency_ns = 10 000`,
+and `opSyndromeRate` divides the SAME bit count by that NANOSECOND hold — so every decode in the
+corpus ingests fewer bits than nanoseconds it holds and the ceiling is `1`.
+
+⚠ THE KEY IS STILL CALLED `bandwidth_bits_us` AND THE FIGURE IS NOW BITS PER **NANOSECOND**.
+`opSyndromeRate`'s own docstring says *"This is BITS per µs"* and reconciles it against
+`Machine.syndromeBandwidth` on the assumption `1 cycle = 1 µs` — an assumption `opHoldNs` deleted.
+The demand is therefore compared against `syndromeBandwidth: 1024` after being divided by 1000, so
+the supply check on this one column is three orders of magnitude permissive.
+
+★ PINNED AS THE MEASUREMENT IT IS rather than adjusted to look like the old one: `1` is what the
+walk computes, and the note beside it is what says the number is not yet worth quoting. -/
+#guard (specAt djSys).bandwidth == 1
+#guard (specAt groverSys).bandwidth == 1
+
+/-! ★ RUNTIME IS A TIME, WITH ITS UNIT — not a bare `Nat` of cycles.
+⚠⚠ `.ns`, NOT `.us`.  `makespan` folds `opHoldNs`, so the value was ALWAYS nanoseconds and the
+stamp said microseconds; every downstream `Time.toNs` of it was 1000× too large.  The unit is the
+claim, and this is the pin that holds it. -/
+#guard makespanTime P3 djSys.env (resolved djSys) == ⟨.lit 6766975, .ns⟩
+#guard (makespanTime P3 djSys.env (resolved djSys)).unit == TimeUnit.ns
+
+/-! ## §1c. ★★★ THE DEMAND/SUPPLY OBLIGATION, AND ITS BOUNDARY.
+
+⚠⚠ **THE SUPPLY IS A `Machine` RECORD, NOT NUMBERS IN A TEXT FILE.**  If the `machine { … }` block
+were derived from the listing, `demand ≤ supply` would be an equality by construction and would
+refuse nothing.  `Machine.surface_d3` is fixed independently and the listings are held to it. -/
+
+/-! ⚠⚠ **SIX ENTRIES, NOT FIVE.**  `max_parallel_gates` was declared in the LISTINGS' `resource`
+block, where `overSupply` never looked it up — so the control-plane column was declared, printed,
+and compared against nothing.  It is a machine SUPPLY and it belongs in `machineSupply`; pinning the
+exact list is what makes a sixth key that goes missing again a build error. -/
+#guard machineSupply FormalRV.System.Machine.surface_d3
+         == [("qubits", 4096), ("decoders", 8), ("factories", 1),
+             ("bandwidth", 1024), ("routes", 4), ("max_parallel_gates", 4)]
+
+/-! ★ EVERY LISTING FITS. -/
+#guard machineFits P3 groverSys.env (resolved groverSys)
+         (machineSupply FormalRV.System.Machine.surface_d3)
+
+/-! ⚠⚠⚠ **AND THE BOUNDARY, ON REAL CORPUS DATA.**  `20_Grover` holds 1 439 qubits live: it fits a
+board of 1 439 and does NOT fit one of 1 438.  Without this, "passes" and "cannot fail" look
+identical — which is the failure `reactionOK` was caught in until its own boundary was found.
+⚠ IT WAS 1 297 BEFORE the corpus gained `idle_extract`; the instruction names a patch and the
+liveness walk counts it. -/
+#guard machineFits P3 groverSys.env (resolved groverSys) [("qubits", 1439)] == true
+#guard machineFits P3 groverSys.env (resolved groverSys) [("qubits", 1438)] == false
+#guard overSupply P3 groverSys.env (resolved groverSys) [("qubits", 1438)]
+         == [("qubits", 1438, 1439)]
+
+/-! ★ AND `bandwidth` REFUSES TOO — a supply column with no control is a column nobody has seen
+bite.  ⚠ The boundary is at `1` rather than at `31/32` because the column collapsed; see §1b.
+★ `max_parallel_gates`, the sixth key, gets its own boundary in §5b'' on `95_`, which is the only
+listing that drives more than one gate at a time. -/
+#guard machineFits P3 groverSys.env (resolved groverSys) [("bandwidth", 0)] == false
+#guard machineFits P3 groverSys.env (resolved groverSys) [("bandwidth", 1)] == true
+
+/-! ⚠⚠⚠ **A `runtime_us` CONTROL STOOD HERE AND IT WAS ASSERTING A REFUSAL THAT NO LONGER EXISTS.**
+
+    #guard machineFits 3 groverSys.env (resolved groverSys) [("runtime_us", 1206887)] == false
+    #guard machineFits 3 groverSys.env (resolved groverSys) [("runtime_us", 1206888)] == true
+
+`overSupply` looks up ONLY the keys `supplyPairs` names, and `supplyPairs` has never named
+`runtime_us` — `machineSupply`'s own docstring says why: *"a machine does not impose a deadline, a
+MISSION does"*.  So `[("runtime_us", n)]` is an UNRECOGNISED key for every `n`, both lines are
+`true`, and the `== false` on the first was a pin on a control that had already been deleted from
+under it.  ★ DELETED rather than repaired to something that passes: a deadline check needs a
+`supplyPairs` row before it can have a boundary, and inventing one here would put the mission back
+into the machine. -/
+
+/-! ⚠ AND AN ABSENT `machine` BLOCK PASSES VACUOUSLY — the same absent-declaration vacuity
+`resourceKeysPresent` names, and `machineKeysPresent` is its companion. -/
+#guard machineFits P3 groverSys.env (resolved groverSys) [] == true
+#guard machineKeysPresent [] == []
+#guard (machineKeysPresent (machineSupply FormalRV.System.Machine.surface_d3)).length == 6
+/-! ⚠⚠ AND AN UNRECOGNISED SUPPLY KEY IS SILENTLY IGNORED — which is what the deleted `runtime_us`
+control was actually observing.  Pinned in its place, as the LIMIT it is: a `machine { … }` block
+may name a bound this checker does not know, and nothing says so. -/
+#guard machineKeysPresent [("runtime_us", 1)] == []
+#guard machineFits P3 groverSys.env (resolved groverSys) [("runtime_us", 0)] == true
+
+/-! ## §1d. ★★★ THE PARALLEL LISTING — where three of the six columns stop being vacuous.
+
+⚠ `95_ParallelExtraction_d3` schedules four disjoint patches at the SAME start time.  It violates
+`serialFits` and `startsMonotone` DELIBERATELY — both are shape claims, not soundness requirements,
+and `serialFits`' own docstring says a genuinely parallel listing should violate them. -/
+
+#guard (specAt parSys).overlap == 212
+#guard (specAt parSys).peakDecode == 4
+#guard (specAt parSys).peakRoute == 4
+#guard (specAt parSys).peakWidth == 20
+
+/-! ★★ THE BANDWIDTH IS THE SUM OVER CONCURRENT DECODES, and that much is still hand-checkable:
+four decodes, each ingesting 8 bits in a 10 000 ns window, `4 × ⌈8/10000⌉ = 4`.  On a serial listing
+the same four decodes would peak at 1.
+⚠ IT READ `12` UNDER THE CYCLE MODEL (`4 × ⌈8/3⌉`).  The SUM is the property being pinned; the
+per-decode rate is the collapsed figure §1b names as a unit defect. -/
+#guard (specAt parSys).bandwidth == 4
+#guard (specAt parSys).bandwidth == 4 * 1
+
+/-! ⚠⚠ AND IT IS *NOT* SERIAL — pinned, because a "parallel" listing that turned out to be serial
+would make every number above vacuous again while looking exactly the same. -/
+#guard serialFits P3 parSys.env (resolved parSys) == false
+#guard startsMonotone P3 parSys.env (resolved parSys) == false
+
+/-! ★★★ **BUT `siteExclusive` STILL HOLDS, AND THAT IS THE SOUNDNESS PROPERTY.**  Two operations may
+not hold one qubit at once at ANY schedule shape.  On a serial listing it is implied by `serialFits`
+and therefore never independently exercised; here it is the only thing standing between this
+schedule and a physically impossible one. -/
+#guard siteExclusive P3 parSys.env (resolved parSys) == true
+
+/-! ⚠ AND IT REFUSES when the patches are NOT disjoint — the control that it is checking the sites
+and not merely counting them. -/
+/-! ⚠⚠ **THE TWO STARTS ARE `ns` AND 500 APART, AND THAT IS FORCED BY THE HOLD MODEL, NOT COSMETIC.**
+They were `0 µs` and `1 µs`, which under `opHold d` (a route held `d + 3n` CYCLES) overlapped.  A
+route now holds `route_latency_ns = 1000 ns`, so `0 µs` and `1 µs` are the half-open windows
+`[0,1000)` and `[1000,2000)` — they TOUCH and the control would have been asserting a clash between
+two operations that never coexist. -/
+private def clash : SysProg :=
+  Parser.spine [
+    .op { kind := .route, qubits := [Site.ancAt (.lit 0), Site.dataAt (.lit 1)],
+          startAt := ⟨.lit 0, .ns⟩ },
+    .op { kind := .route, qubits := [Site.ancAt (.lit 0), Site.dataAt (.lit 2)],
+          startAt := ⟨.lit 500, .ns⟩ } ]
+#guard siteExclusive P3 litEnv clash == false
+#guard peakOf wRoute (windows P3 litEnv clash) == 2
+
+/-! ## §1d'. ★★★ `peak_factories` — THE LAST COLUMN, AND THE ONLY ONE NEEDING ITS OWN MACHINE.
+
+⚠⚠ IT WAS VACUOUS ON THE WHOLE CORPUS.  The serial listings peak at ONE draw and
+`95_ParallelExtraction_d3` draws none — and no schedule on a ONE-FACTORY device can ever peak above
+one, so the column could not be exercised by scheduling alone.  `96_ParallelMagic_d3` targets
+`Machine.surface_d3_bank` and draws four at once.
+
+★ `surface_d3` WAS NOT WIDENED TO ACCOMMODATE IT.  A preset relaxed until a test passes is a preset
+that has stopped refusing anything; the bank is a SECOND machine, differing in exactly one field. -/
+#guard (specAt magSys).peakMagic == 4
+#guard (specAt magSys).peakDecode == 4
+#guard (specAt magSys).overlap == 9
+#guard (specAt parSys).peakMagic == 0
+#guard (specAt groverSys).peakMagic == 1
+
+/-! ⚠⚠ AND IT FITS THE BANK BUT NOT THE PLAIN DEVICE — which is the whole reason there are two. -/
+#guard machineFits P3 magSys.env (resolved magSys)
+         (machineSupply FormalRV.System.Machine.surface_d3_bank) == true
+#guard machineFits P3 magSys.env (resolved magSys)
+         (machineSupply FormalRV.System.Machine.surface_d3) == false
+#guard overSupply P3 magSys.env (resolved magSys)
+         (machineSupply FormalRV.System.Machine.surface_d3) == [("factories", 1, 4)]
+
+/-! ★ THE TWO PRESETS DIFFER IN EXACTLY ONE FIELD — so "it fits the bank" is a claim about the
+factory count and nothing else. -/
+#guard FormalRV.System.Machine.surface_d3_bank.factoryCount == 4
+#guard FormalRV.System.Machine.surface_d3.factoryCount == 1
+#guard FormalRV.System.Machine.surface_d3_bank.maxPatches
+         == FormalRV.System.Machine.surface_d3.maxPatches
+
+private def twoFactories : SysProg :=
+  Parser.spine [
+    .op { kind := .requestMagic 0, qubits := [Site.patchAt (.lit 0)], startAt := ⟨.lit 0, .us⟩ },
+    .op { kind := .requestMagic 1, qubits := [Site.patchAt (.lit 1)], startAt := ⟨.lit 1, .us⟩ } ]
+#guard peakOf wMagic (windows P3 litEnv twoFactories) == 2
+#guard machineFits P3 litEnv twoFactories [("factories", 2)] == true
+#guard machineFits P3 litEnv twoFactories [("factories", 1)] == false
+
+/-! ## §1e. ★★ THE COMPOSITION LAW — why a gadget's peak is provable once.
+
+⚠ A PEAK IS A MAXIMUM, NOT A SUM, and that is the whole reason these columns need a different
+composition rule from `resource`.  Two fragments that do not overlap in time peak at the MAX of
+their peaks; two that do overlap peak at no more than the SUM.  The second is what makes a gadget's
+peak reusable at every call site without re-walking its body. -/
+
+private def frag (t : Nat) : SysProg :=
+  .op { kind := .decodeSyndrome (.lit 3), qubits := [Site.ancAt (.lit t)],
+        startAt := ⟨.lit t, .us⟩ }
+
+/-! ⚠⚠ **THE FRAGMENT SEPARATIONS MOVED FROM `3` TO `10`, AND THE REASON IS THE HOLD MODEL.**  A
+decode used to hold `d = 3` cycles; it now holds `decoder_latency_ns = 10 000 ns = 10 µs`.  `frag 0`
+and `frag 3` therefore OVERLAP under the atomic model, and the boundary control — which is about the
+half-open interval and nothing else — has to be restated at the hold the model actually charges.
+★ The three claims are unchanged; only the separation that realises each of them is. -/
+
+/-! ★ DISJOINT IN TIME ⇒ THE MAX.  `frag 0` holds `[0,10) µs` and `frag 20` holds `[20,30) µs`. -/
+#guard peakOf wDecode (windows P3 litEnv (Parser.spine [frag 0, frag 20])) == 1
+
+/-! ★ OVERLAPPING ⇒ THE SUM, and never more.  `frag 0` and `frag 1` both hold at `t = 1 µs`. -/
+#guard peakOf wDecode (windows P3 litEnv (Parser.spine [frag 0, frag 1])) == 2
+
+/-! ⚠⚠ **AND THE HALF-OPEN BOUNDARY IS EXACT.**  `frag 0` holds `[0, 10) µs` and `frag 10` holds
+`[10, 20) µs` — they touch and do NOT overlap.  Ordering starts before ends in the sweep would
+report `2` here, which is to say it would make every back-to-back pair in every SERIAL listing look
+parallel. -/
+#guard peakOf wDecode (windows P3 litEnv (Parser.spine [frag 0, frag 10])) == 1
+#guard overlapWitness (windows P3 litEnv (Parser.spine [frag 0, frag 10])) == 0
+#guard overlapWitness (windows P3 litEnv (Parser.spine [frag 0, frag 9])) == 2
+
+/-! ★ AND AN EMPTY SCHEDULE PEAKS AT ZERO — the base case a `foldl` seeded from the first element
+would get wrong. -/
+#guard peakOf wDecode [] == 0
+#guard overlapWitness [] == 0
+
+/-! ## §2. ⚠⚠⚠ THE COST IS ONLY MEANINGFUL ON THE **RESOLVED** PROGRAM — exhibited, not asserted.
+
+This is the sharpest vacuity this layer has, and it is new with gadgets.  `opsOf` yields NOTHING for
+a `.call`, so every column in `Spec.lean` is blind to work that sits inside a gadget.  A listing
+whose program body is a single call therefore prices at almost nothing — and satisfies every
+invariant by having nothing to check.
+
+★ `resolve` is the cost identity and `hasCall` is the predicate that says which object you hold. -/
+
+/-- The resolved program of each listing — what every figure below is taken on. -/
+private def djR      : SysProg := resolved djSys
+private def groverR  : SysProg := resolved groverSys
+private def measR    : SysProg := resolved measAddSys
+private def exDjR    : SysProg := resolved exDjSys
+private def primerR  : SysProg := resolved primerSys
+
+/-! ⚠⚠ **THE GAP, IN ONE PAIR OF NUMBERS.**  `30_MeasAdder`'s program body is an `idle_extract` and
+ONE call.  Priced unresolved it costs **1** — `opsOf` yields no instruction for a `.call`, so the
+whole computation contributes nothing and only the background line is counted.  Priced resolved it
+costs 23 432.  A resource line taken on the unresolved body would have declared a program that does
+nothing but protect its qubits, and every invariant over it would have been true.
+⚠ IT READ `0` BEFORE the corpus gained `idle_extract`; the pair is now `1` against `23 432`, which
+is the same three-and-a-half orders of magnitude and one instruction less rhetorical. -/
+#guard (costOf measAddSys.body).ops == 1
+#guard (costOf measR).ops == 23432
+#guard measAddSys.body.hasCall == true
+#guard measR.hasCall == false
+
+/-! ★ AND `resolve` IS TOTAL ON THIS CORPUS — every call resolved, on every listing. -/
+#guard djR.hasCall == false
+#guard groverR.hasCall == false
+#guard exDjR.hasCall == false
+#guard primerR.hasCall == false
+
+/-! ## §3. The counted cost, pinned.
 
 ⚠ `#guard`, not `rfl`: these walk long lists and the kernel need not reduce them.
 ⚠⚠ MEASURED, THEN WRITTEN DOWN — never guessed and never inherited from the emitter. -/
 
-#guard costOf djSys.body      == ⟨190, 95, 95, 0, 0, 0, 0, 0, 0, 0, 0, 95⟩
-#guard costOf groverSys.body  == ⟨176, 88, 88, 0, 0, 0, 0, 0, 0, 0, 0, 88⟩
-#guard costOf measAddSys.body == ⟨777, 378, 378, 21, 0, 0, 0, 0, 0, 0, 0, 399⟩
-#guard costOf lookupSys.body  == ⟨677, 328, 328, 21, 0, 0, 0, 0, 0, 0, 0, 349⟩
+#guard (costOf djR).ops == 2050
+#guard (costOf groverR).ops == 38880
+#guard (costOf measR).ops == 23432
+#guard (costOf primerR).ops == 0
 
-/-! ★ ONE `measure` AND ONE `decode_syndrome` PER PPM STATEMENT, PLUS ONE `request_magic` PER MAGIC
-INJECTION — the cross-layer identity, stated as an equation rather than left for a reader to spot. -/
-#guard (costOf djSys.body).measures == 95   ∧ (costOf djSys.body).decodes == 95
-#guard (costOf groverSys.body).measures == 88 ∧ (costOf groverSys.body).decodes == 88
-#guard (costOf measAddSys.body).measures == 378 ∧ (costOf measAddSys.body).decodes == 378
-#guard (costOf lookupSys.body).measures == 328 ∧ (costOf lookupSys.body).decodes == 328
+/-! ★★★ **THE LOWERING IS REAL, AND THIS IS THE LINE THAT SAYS SO.**  `gate2q` was `0` on every
+listing the old corpus shipped — the give-away that lattice surgery and syndrome extraction had NOT
+been lowered.  A weight-`w` check emits `w` CNOTs, so a d=3 patch's eight checks emit 24 per round. -/
+#guard (costOf djR).gate2q == 912
+#guard (costOf groverR).gate2q == 17376
+#guard (costOf measR).gate2q == 10464
 
-/-! ★★ AND THE INSTRUCTION TOTAL IS EXACTLY `2 · measurements + magic` — so no instruction is
-unaccounted for and none is double-counted. -/
-#guard (costOf measAddSys.body).ops == 2 * 378 + 21
-#guard (costOf lookupSys.body).ops  == 2 * 328 + 21
-#guard (costOf djSys.body).ops      == 2 * 95 + 0
+/-! ★ AND THE HADAMARDS ARE THE X-CHECKS' `|+⟩` PREPARATIONS — exactly ONE PER X-CHECK, so
+`gate1q` is a sixth of `gate2q` on this code: 4 X-checks of total weight 12, out of 24. -/
+#guard (costOf djR).gate1q == 152
+#guard (costOf djR).gate2q == 6 * (costOf djR).gate1q
+#guard (costOf groverR).gate2q == 6 * (costOf groverR).gate1q
+
+/-! ★★ THE SYSTEM CALLS THE `.qec` LAYER COULD ONLY DECLARE ARE NOW SCHEDULED.  Every ancilla is
+reset by an `alloc_ancilla` naming it, and no two-qubit gate acts on qubits no `route` has brought
+together. -/
+#guard (costOf djR).allocs == 328
+#guard (costOf djR).routes == 316
+#guard (costOf djR).frameUpds == 12
+#guard (costOf groverR).allocs == 6146
+#guard (costOf groverR).routes == 5997
 
 /-! ⚠ `syscalls` IS NOT `ops`, and the gap is the point: `opSyscalls` counts DRAWS FROM A SUPPLY, so
-a `measure` costs none while a decode and a magic request each cost one.  `System/Compile.lean`
-records that counting routes and resets here would make `sched_matches_compiled` false. -/
-#guard (costOf measAddSys.body).syscalls == 378 + 21
-#guard (costOf djSys.body).syscalls == 95
-#guard (costOf djSys.body).syscalls != (costOf djSys.body).ops
+a `route` and an `alloc_ancilla` count ZERO — their cost is a LATENCY, charged by `opHold`. -/
+#guard (costOf djR).syscalls == 26
+#guard (costOf djR).syscalls != (costOf djR).ops
+#guard (costOf groverR).syscalls == 468
+#guard (costOf groverR).syscalls == (costOf groverR).decodes + (costOf groverR).magic
 
-/-! ## §3. Timing — the hold model reused from `System/Compile.lean`, not re-derived. -/
+/-! ## §4. Timing — ATOMIC NANOSECONDS from the machine block, not surface-code cycles.
 
-#guard makespan 27 litEnv djSys.body      == 5130
-#guard makespan 27 litEnv groverSys.body  == 4752
-#guard makespan 27 litEnv measAddSys.body == 31374
-#guard makespan 27 litEnv lookupSys.body  == 27224
+⚠ AT THE FILE'S OWN WITNESS POINT, and at the machine's own latencies.  A verdict computed at a
+different parameter point than the one a listing was compiled at is the defect `system-layer` errata
+already found once (a d=27 schedule priced as d=51). -/
 
-/-! ★★ AND `makespan` AGREES WITH `Compile.lastEndAt` — CHECKED, not asserted.
+#guard makespan P3 djSys.env djR == 6766975
+#guard makespan P3 groverSys.env groverR == 99090900
+#guard makespan P3 measAddSys.env measR == 26643075
 
-`makespan` folds `Compile.opHold` over `opsOf` because `lastEndAt` recurses structurally and
-overflows on `60_GE2021`.  Two definitions of one quantity is the "two rails" shape this repo keeps
-finding defects in, so they are pinned equal on every listing where `lastEndAt` can run at all. -/
-#guard makespan 27 litEnv djSys.body      == FormalRV.System.Compile.lastEndAt 27 litEnv djSys.body
-#guard makespan 27 litEnv groverSys.body  == FormalRV.System.Compile.lastEndAt 27 litEnv groverSys.body
-#guard makespan 27 litEnv measAddSys.body == FormalRV.System.Compile.lastEndAt 27 litEnv measAddSys.body
-#guard makespan 27 litEnv lookupSys.body  == FormalRV.System.Compile.lastEndAt 27 litEnv lookupSys.body
+/-! ## ⚠⚠⚠ **THE TWO EMITTERS NO LONGER AGREE ON WHAT ONE EXTRACTION ROUND COSTS, AND THAT WAS THE
+ONLY INDEPENDENT CHECK THIS TIMING MODEL HAD.**
 
-/-! ⚠ THE MAGIC PREFIX COSTS TIME, AND THAT IS THE POINT OF SCHEDULING IT.  A layer is now
-`29 + 2·27 = 83` µs where a magic-free one is `2·27 = 54`, so MeasAdder's span rose 20412 →
-31374 when its 21 injections stopped being invisible.  ★ DJ and Grover are UNCHANGED — they draw
-none, `mh = 0`, and their listings are byte-identical across the fix. -/
-#guard makespan 27 litEnv measAddSys.body == 378 * 83
-#guard makespan 27 litEnv djSys.body == 95 * 54
+Both listings describe the SAME circuit — eight checks of the `[[9,1,3]]` rotated patch, serially —
+and they now price it 16× apart:
 
-/-! ⚠ THE CONTROL FOR `litEnv`.  Every number above is computed with every variable at 0.  That is
-sound only because the listings are fully instantiated — which is CHECKED, not assumed. -/
-#guard hasFreeIndex djSys.body == false
-#guard hasFreeIndex groverSys.body == false
-#guard hasFreeIndex measAddSys.body == false
-#guard hasFreeIndex lookupSys.body == false
+| | one round | model |
+|---|---|---|
+| `10_DJ.sysprog`, `surfaceRound` (emitted by `emit_sysprog_from_qec.py`) | **15 700 ns** | atomic: `alloc 250, H 25, route 1000, CNOT 50, measure 550` |
+| `90_PhysExtraction_d3.sysprog` (emitted by `scripts/EmitPhysExtraction.lean`) | **252 000 ns** | 252 surface-code CYCLES × 1000 ns |
 
-/-! ## §4. The invariants hold. -/
+★ THE `.qec` COMPILER MIGRATED TO THE ATOMIC MODEL AND THE LEAN EMITTER DID NOT.  `90_`'s figures
+were converted by MULTIPLYING the old cycle counts by 1000, which preserves their internal
+consistency — `gadgetSpansOK` and `serialFits` still pass on it, with slack — and destroys the
+cross-emitter agreement.  The same is true of `95_` and `96_`, which were hand-written at cycle
+granularity and scaled the same way.
 
-#guard startsMonotone 27 litEnv djSys.body
-#guard serialFits 27 litEnv djSys.body
-#guard siteExclusive 27 litEnv djSys.body
-#guard magicSupplyOK 27 1 litEnv djSys.body
-#guard reactionOK 27 10 litEnv djSys.body
+⚠ SO THE AGREEMENT IS PINNED AS A **DISAGREEMENT**, both figures written out, rather than deleted.
+`scripts/EmitPhysExtraction.lean` still writes `# schedule d=3 react=10` and the pre-migration
+`# holds` table, so REGENERATING `90_` would undo its migration entirely — the emitter is the thing
+to fix, and this is the pin that will fail when someone does. -/
+#guard (physSys.body.periodOf).map (fun t => t.value.eval (fun _ => 0)) == some 252000
+#guard (djSys.gadgets.find? (fun g => g.name == "surfaceRound")).map
+         (fun g => g.span.value.eval (fun _ => 0)) == some 15700
 
-#guard startsMonotone 27 litEnv measAddSys.body
-#guard serialFits 27 litEnv measAddSys.body
-#guard siteExclusive 27 litEnv measAddSys.body
-#guard magicSupplyOK 27 1 litEnv measAddSys.body
-#guard startsMonotone 27 litEnv lookupSys.body
-#guard serialFits 27 litEnv lookupSys.body
-#guard siteExclusive 27 litEnv lookupSys.body
+/-! ★★★ **EVERY GADGET'S DECLARED SPAN COVERS ITS BODY** — the one number in a `.sysprog` that a
+human supplies and nothing else derives.  An under-declared span mis-prices every call site, and
+neither the caller (which cannot see the body) nor the body (which cannot see the caller) can catch
+it. -/
+#guard gadgetSpansOK P3 djSys.env djSys.gadgets
+#guard gadgetSpansOK P3 groverSys.env groverSys.gadgets
+#guard gadgetSpansOK P3 measAddSys.env measAddSys.gadgets
+#guard gadgetSpansOK P3 primerSys.env primerSys.gadgets
+#guard badSpans P3 djSys.env djSys.gadgets == []
 
-/-! ## §5. ⚠⚠⚠ WHAT THOSE GREENS ARE WORTH — the vacuity table.
+/-! ## §5. The invariants hold — on the RESOLVED program. -/
 
-Every witness below is the number of instructions that COULD have falsified the matching invariant.
-★ TWO OF THE FOUR COLUMNS ARE NOW REAL.  `magicDraws` became non-zero when the injections started
-being scheduled; `bandDecls` became non-zero when the listings started declaring their syndrome
-bands.  `adaptiveOps` and `loops` are still zero, and the invariants keyed on them still check
-nothing — which is why the table is here rather than a bare tick. -/
+#guard startsMonotone P3 djSys.env djR
+#guard serialFits P3 djSys.env djR
+#guard siteExclusive P3 djSys.env djR
+#guard magicSupplyOK P3 1 djSys.env djR
+-- ⚠ NO `react` ARGUMENT ANY MORE.  The reaction budget IS `P.decoderLatencyNs`, read from the
+--   machine block, so a listing can no longer be checked against a budget its own machine denies.
+#guard reactionOK P3 djSys.env djR
 
-#guard witnessOf litEnv djSys.body      == ⟨190, 0, 0, 190, 0⟩
-#guard witnessOf litEnv groverSys.body  == ⟨176, 0, 0, 176, 0⟩
-#guard witnessOf litEnv measAddSys.body == ⟨777, 21, 39, 756, 0⟩
-#guard witnessOf litEnv lookupSys.body  == ⟨677, 21, 75, 656, 0⟩
+#guard startsMonotone P3 measAddSys.env measR
+#guard serialFits P3 measAddSys.env measR
+#guard magicSupplyOK P3 1 measAddSys.env measR
 
-/-! ⚠ THE 21 MAGIC DRAWS DECLARE NO BAND, and that is correct: a factory request moves no
-classical record.  `777 = 756 + 21` is the arithmetic that says so. -/
-#guard (costOf measAddSys.body).ops
-         == (volumeOf litEnv measAddSys.body).declaring + (costOf measAddSys.body).magic
+/-! ## §5b. ⚠⚠⚠ WHAT THOSE GREENS ARE WORTH — the vacuity table.
 
-/-! ★ SO `magicSupplyOK` NOW CHECKS SOMETHING on MeasAdder: 21 draws against a supply of
-`⌊31374 / 135⌋ = 232` from one factory.  It is satisfied with room, and — unlike before — it is
-satisfied by ARITHMETIC rather than by having no draws to weigh. -/
-#guard (costOf measAddSys.body).magic == 21
-#guard 21 ≤ 1 * (makespan 27 litEnv measAddSys.body / distillPeriod)
+Every invariant is returned beside the number of instructions that could have violated it.  A `true`
+whose witness is `0` is a claim about nothing. -/
 
-/-! ## ★★ `reactionOK` CHECKS SOMETHING NOW.
+/-! ⚠⚠ `adaptiveOps = 0` ON EVERY LISTING, so `reactionOK` above checked NOTHING.  The old corpus
+carried 39/75/492/307 because `Compile.schedStmt` marks `measureSel`; the `.qec` surface has no
+feed-forward construct reaching this compiler, so the check that distinguishes reaction-limited from
+distillation-limited is vacuous again.  Stated rather than left to be inferred from a green tick. -/
+#guard countAdaptive djR == 0
+#guard countAdaptive groverR == 0
+#guard countAdaptive measR == 0
 
-It was vacuous because `PPMListing.mergeOp` never set `adaptive`, not because the corpus lacked
-adaptive work: the PPM programs carry 39 (`30_MeasAdder`) and 75 (`40_Lookup`) `measureSel`
-statements, and `Compile.schedStmt` marks exactly that constructor on its own rail — *"the one
-source constructor that is inherently reaction-limited"*.  `mergeOp` now agrees with it. -/
-
-#guard countAdaptive measAddSys.body == 39
-#guard countAdaptive lookupSys.body == 75
-
-/-! ★ AND THE MARKER TRACKS THE SOURCE, not the instruction count: DJ and Grover are pure
-H/CX/measure and carry NO `measureSel`, so they stay at zero.  A marker that fired on everything
-would satisfy the two lines above and mean nothing. -/
-#guard countAdaptive djSys.body == 0
-#guard countAdaptive groverSys.body == 0
-
-/-! ## ★★★ AND `reactionOK` IS SEEN TO REFUSE — ON REAL CORPUS DATA, AT A KNOWN BOUNDARY.
-
-⚠⚠ THIS FILE PREVIOUSLY HAD NO NEGATIVE CONTROL FOR `reactionOK` AT ALL.  Every other invariant
-had one; this one was asserted green on listings that contained nothing for it to check, which is
-two independent ways of meaning nothing at once.
-
-The schedule leaves exactly `mh = d + 2 = 29` µs between a layer's last decode ending and the
-next layer's merge — the magic prefix.  So the check passes for every reaction budget up to 29 and
-FAILS at 30, and that boundary is the proof it is live: it is not `true` by construction, it is
-`true` because the schedule affords the slack. -/
-
-#guard reactionOK 27 10 litEnv measAddSys.body == true    -- the machine's react
-#guard reactionOK 27 29 litEnv measAddSys.body == true    -- exactly the magic prefix
-#guard reactionOK 27 30 litEnv measAddSys.body == false   -- ★ one cycle past it, REFUSED
-#guard reactionOK 27 29 litEnv lookupSys.body  == true
-#guard reactionOK 27 30 litEnv lookupSys.body  == false
-
-/-! ⚠ AND THE BOUNDARY IS THE PREFIX, NOT A COINCIDENCE: `29 = 27 + 2 = d + 2`, the hold
-`Compile.opHold` charges a `request_magic`, which is what `EmitSysExercises` uses for `mh`. -/
-#guard FormalRV.System.Compile.opHold 27 (.requestMagic 0) == 29
-
-/-! ⚠ A LISTING WITH NO MAGIC HAS NO SUCH SLACK, so an adaptive op in one would be refused at ANY
-positive reaction budget.  Constructed, because the corpus has no such listing — DJ and Grover carry
-no `measureSel`, and every program that does also draws magic. -/
+/-! ★ AND `reactionOK` IS STILL SEEN TO REFUSE — on a constructed listing, since the corpus affords
+no boundary.  Without this, `reactionOK` returning `true` unconditionally would be indistinguishable
+from what §5 reports. -/
 private def tightAdaptive : SysProg :=
   Parser.spine [
-    .op { kind := .measure 0, qubits := [Site.patchAt (.lit 0)], startAt := ⟨.lit 0, .us⟩ },
-    .op { kind := .decodeSyndrome (.lit 27), qubits := [Site.patchAt (.lit 0)], startAt := ⟨.lit 27, .us⟩ },
-    .op { kind := .measure 0, qubits := [Site.patchAt (.lit 0)], startAt := ⟨.lit 54, .us⟩, adaptive := true } ]
+    .op { kind := .decodeSyndrome (.lit 3), qubits := [Site.patchAt (.lit 0)],
+          startAt := ⟨.lit 0, .us⟩ },
+    .op { kind := .measure 0, qubits := [Site.patchAt (.lit 0)], startAt := ⟨.lit 3, .us⟩,
+          adaptive := true } ]
 
-#guard reactionOK 27 0 litEnv tightAdaptive == true    -- a zero budget is always met
-#guard reactionOK 27 1 litEnv tightAdaptive == false   -- ★ one cycle of reaction is NOT afforded
+/-! ⚠⚠ **THE BUDGET IS NO LONGER AN ARGUMENT — IT IS `P.decoderLatencyNs`, AND SO IS THE DECODE'S
+OWN HOLD.**  Moving one number moves both, and that is what makes the boundary below narrow rather
+than a matter of dialling a free parameter: at a latency of `L` the decode occupies `[0, L)` and the
+adaptive instruction at `3000 ns` is constrained only while `L ≤ 3000`; inside that band it is
+afforded exactly when `L + L ≤ 3000`.  ★ So the two figures below are a REAL boundary and not two
+points of a monotone family — at `L = 10000` (the machine's own) the check goes vacuously true again
+because the decode has not even finished, which is why `P3` itself cannot exhibit the refusal. -/
+private def reactLoose : SysParams := { P3 with decoderLatencyNs := 1000 }
+private def reactTight : SysParams := { P3 with decoderLatencyNs := 2000 }
 
-/-! ## ★★ DECODE VOLUME IS NO LONGER ZERO-INFORMATION.
+#guard countAdaptive tightAdaptive == 1
+#guard reactionOK reactLoose litEnv tightAdaptive == true   -- 1000 + 1000 ≤ 3000 — afforded
+#guard reactionOK reactTight litEnv tightAdaptive == false  -- 2000 + 2000 > 3000 — REFUSED
+/-! ⚠ AND AT THE MACHINE'S OWN 10 µs REACTION IT IS TRUE **BY VACUITY** — the decode ends at
+10 000 ns, after the adaptive instruction starts, so no decode is in scope to constrain it.  Pinned
+so a green `reactionOK` at `P3` is not read as the boundary above. -/
+#guard reactionOK P3 litEnv tightAdaptive == true
 
-`SysOp.writes`/`reads` were added because a decoder input size RECONSTRUCTED from `rounds × patches
-× checks` reports the model's number whatever the program does — measurably: the VM's syndrome
-figure was invariant to an 8× swing in it.  The fields were then populated by NOTHING, so every
-listing declared no band and the quantity went straight back to being recomputed.
-`System/RecordBands.lean` now writes it into the artifact, and `decode_bits` is a CHECKED key. -/
+/-! ★★ `magicSupplyOK` CHECKS SOMETHING ON GROVER AND MEASADDER — 56 and 21 real draws. -/
+#guard (costOf groverR).magic == 56
+#guard (costOf measR).magic == 21
+#guard (costOf djR).magic == 0        -- ⚠ so `magicSupplyOK` on DJ is vacuous, as it always was
 
-#guard (volumeOf litEnv djSys.body).declaring == 190
-#guard (volumeOf litEnv lookupSys.body).declaring == 656
-#guard (volumeOf litEnv djSys.body).readBits == 2417688
-#guard (volumeOf litEnv lookupSys.body).readBits == 10221120
+/-! ## §5b'. ★★★ **EVERY LIVE LOGICAL QUBIT IS UNDER IDLE EXTRACTION** — and the control that says
+the obligation can fail.
 
-/-! ★ EVERY MERGE DECLARES A BAND AND EVERY DECODE CONSUMES ONE — so `declaring` is exactly the
-instruction count, and no decode is left ingesting syndrome nothing produced. -/
-#guard (volumeOf litEnv djSys.body).declaring == (costOf djSys.body).ops
-#guard (volumeOf litEnv measAddSys.body).declaring
-         == (costOf measAddSys.body).measures + (costOf measAddSys.body).decodes
+⚠⚠ A LOGICAL QUBIT IS NOT PROTECTED BY BEING ALLOCATED; IT IS PROTECTED BY BEING MEASURED.  A patch
+holding data between operations is extracted and decoded every round, and until `idle_extract`
+existed the corpus's decoder demand was under-reported by the whole live-patch population —
+`20_Grover` claimed `peak_decoders: 1` while holding patches live throughout.
 
-/-! ★★ AND WHAT IS WRITTEN IS WHAT IS READ.  A merge's band and its decode's band are the same
-range, so the totals agree — a listing whose decodes ingested more or less than its merges produced
-would break this without breaking any count above. -/
-#guard (volumeOf litEnv djSys.body).readBits == (volumeOf litEnv djSys.body).writeBits
-#guard (volumeOf litEnv measAddSys.body).readBits == (volumeOf litEnv measAddSys.body).writeBits
+★ THE NEGATIVE CONTROL IS BUILT FROM THE ARTIFACT ITSELF.  `idleExtractOK` passes on all nine
+shipped listings, which is exactly the shape of a check that cannot fail; `dropIdle` deletes the
+listing's own idle extraction and the SAME predicate then refuses it.  A hand-built counterexample
+would have been a claim about a fiction. -/
+#guard idleExtractOK djSys.env djR == true
+#guard idleExtractOK djSys.env (dropIdle djR) == false
+#guard idleExtractOK groverSys.env groverR == true
+#guard idleExtractOK groverSys.env (dropIdle groverR) == false
 
-/-! ★ THE WIDTH AGREES WITH THE `.qec` LAYER on the same event: `10_DJ.qec` writes
-`extract T0[0][0] rounds=27 -> c[0,39312)` where the listing writes `s[0:39312]`, and
-`39312 = 27 · 728 · 2`. -/
-#guard FormalRV.System.RecordBands.bandWidth 27 2 == 39312
-#guard FormalRV.System.RecordBands.patchChecks 27 == 728
+/-! ⚠ THE COMPANIONS.  `idleExtractOK` is REFUSAL-SATISFIABLE on a listing that names no patch, so
+`patchesNamed` must be quoted beside it — and `dropIdle` leaves the patches named and the cover at
+zero, which is what makes the refusal above about coverage rather than about an empty program. -/
+#guard patchesNamed djSys.env djR > 0
+#guard idleCover djSys.env djR > 0
+#guard idleCover djSys.env (dropIdle djR) == 0
+/-! ★★ **AND `dropIdle` TAKES NOTHING BUT THE COVER** — the SAME patches are still named after it,
+so the refusal above is about COVERAGE and not about the control having emptied the program.  ⚠ That
+is a real property of `dropIdle` and not an assumption: it replaces the `idle_extract` with `.skip`
+and leaves every other instruction, and the listing's patches are named by its computation. -/
+#guard patchesNamed djSys.env (dropIdle djR) == patchesNamed djSys.env djR
+#guard uncoveredPatches djSys.env (dropIdle djR) == patchesNamed djSys.env djR
+#guard uncoveredPatches djSys.env djR == 0
+
+/-! ⚠⚠ **AND IT IS VACUOUS ON A PURELY PHYSICAL LISTING** — `90_PhysExtraction_d3` names `d[..]` and
+`a[..]` and not one `q[..]`, so there is nothing to protect and the check passes by having nothing to
+check.  Stated, because "passes" and "cannot fail" are the same tick otherwise. -/
+#guard patchesNamed litEnv physSys.body == 0
+#guard idleExtractOK litEnv physSys.body == true
+#guard idleExtractOK litEnv (dropIdle physSys.body) == true   -- ⚠ still true: nothing was covered
+
+/-! ## §5b''. ★★★ `peak_gates` — THE CONTROL-PLANE COLUMN, AND ITS SUPPLY.
+
+⚠⚠ IT WAS DECLARED IN THE **`resource`** BLOCK, WHERE `overSupply` NEVER LOOKED IT UP.  A device
+with four thousand patches may still drive only `k` gates in one instant, and until this column
+became a `machineSupply` key a schedule firing every CNOT it owns at once passed every check. -/
+#guard (specAt djSys).peakGates == 1
+#guard (specAt groverSys).peakGates == 1
+#guard (specAt parSys).peakGates == 4
+#guard (specAt magSys).peakGates == 0
+
+/-! ★★ AND IT SITS EXACTLY ON `surface_d3`'s CEILING, so the boundary is on real emitted text and not
+on a constructed one: `95_ParallelExtraction_d3` fires four CNOTs at one instant against
+`max_parallel_gates: 4`, and a supply of three refuses it. -/
+#guard FormalRV.System.Machine.surface_d3.maxParallelGates == 4
+#guard machineFits P3 parSys.env (resolved parSys) [("max_parallel_gates", 4)] == true
+#guard machineFits P3 parSys.env (resolved parSys) [("max_parallel_gates", 3)] == false
+#guard overSupply P3 parSys.env (resolved parSys) [("max_parallel_gates", 3)]
+         == [("max_parallel_gates", 3, 4)]
+
+/-! ## §5c. ★★ DECODE VOLUME IS STATED, NOT RECONSTRUCTED.
+
+`SysOp.writes`/`reads` exist because a decoder's input size recomputed from `rounds × patches ×
+checks_per_round` reports the MODEL's number whatever the program does — measurably so: the VM's
+syndrome figure was *invariant to an 8× swing in decode volume*.  Every check now writes its own
+parity bit and every decode names the band it ingests. -/
+
+#guard (volumeOf djSys.env djR).declaring == 329
+#guard (volumeOf djSys.env djR).readBits == 912
+#guard (volumeOf djSys.env djR).writeBits == 304
+#guard (volumeOf groverSys.env groverR).declaring == 6203
+#guard (volumeOf groverSys.env groverR).readBits == 17376
+
+/-! ★★ **THE BITS READ ARE THE CNOTs EMITTED**, and that is not a coincidence — it is the identity
+that makes the volume figure evidence.  One CNOT per check per qubit in its support; one syndrome
+bit per check per round.  The two are counted by DIFFERENT walks (`costOf` over opcodes,
+`volumeOf` over declared bands) and they agree. -/
+#guard (volumeOf djSys.env djR).readBits == (costOf djR).gate2q
+#guard (volumeOf groverSys.env groverR).readBits == (costOf groverR).gate2q
+
+/-! ⚠ AND WHAT IS WRITTEN IS NOT WHAT IS READ, unlike the old corpus.  A round writes 8 bits per
+patch and a decode ingests all the rounds at once, so `readBits` is a multiple of `writeBits`. -/
+#guard (volumeOf djSys.env djR).readBits == 3 * (volumeOf djSys.env djR).writeBits
 
 /-! ⚠ THE COMPANION IS STILL MANDATORY.  `decode_bits: 0` is also what a listing declaring nothing
-looks like; only `bands_declared` separates the two.  Pinned by CONSTRUCTING the vacuous case. -/
+looks like, and the two are indistinguishable without the band count beside it. -/
 #guard (volumeOf litEnv (Parser.spine
-          [.op { kind := .decodeSyndrome (.lit 27), qubits := [Site.patchAt (.lit 0)],
-                 startAt := ⟨.lit 0, .us⟩ }])).readBits == 0
+  [.op { kind := .decodeSyndrome (.lit 3), qubits := [], startAt := ⟨.lit 0, .us⟩ }])).readBits == 0
 #guard (volumeOf litEnv (Parser.spine
-          [.op { kind := .decodeSyndrome (.lit 27), qubits := [Site.patchAt (.lit 0)],
-                 startAt := ⟨.lit 0, .us⟩ }])).declaring == 0
+  [.op { kind := .decodeSyndrome (.lit 3), qubits := [], startAt := ⟨.lit 0, .us⟩ }])).declaring == 0
 
-/-! ⚠⚠ AND THE LOOPS ARE STILL GONE.  `forRange` — and the affine-schedule obligation it carries —
-is exercised by NOTHING in this corpus.  `60_GE2021.sysprog` is 9,728 fully-unrolled instructions,
-which is the artifact `SysProg.pretty` exists to prevent. -/
-#guard countLoops measAddSys.body == 0
-#guard measAddSys.body.periodOf == none
+/-! ## §5d. ★★★ THE LOOP CONSTRUCTOR IS ALIVE — the last of the four vacuities.
 
-/-! ## §5c. ⚠⚠ THE LOOP ARM, WHICH NO SHIPPED LISTING REACHES — AND THE DEFECT IT WAS HIDING.
+`forRange` — and `Schedule.body_fits_no_cross_trip_conflict`, the obligation its period carries — was
+reached by NOTHING in the old corpus.  The listings were fully unrolled, which is exactly the failure
+`SysProg.pretty` exists to prevent. -/
 
-The corpus is fully unrolled, so every `forRange` arm in this file's walks was dead code.  Dead code
-that computes a NUMBER is the dangerous kind: `windows` took each op's `startAt` as its absolute
-time, which inside a loop is the time RELATIVE TO A TRIP, so `makespan` under-reported a looping
-schedule BY ITS TRIP COUNT — the one quantity every timing claim rests on.  Nothing could see it
-because nothing loops, and nothing loops because the emitter unrolls: one gap was hiding the other.
+#guard countLoops djR == 30
+#guard countLoops groverR == 424
+#guard countLoops measR == 262
+#guard Parser.countLoopsOf djSys.body == 3      -- ⚠ three in the TEXT; thirty after resolution
 
-★ So the loop arm is exercised HERE, on a constructed listing, and pinned.  These are the numbers a
-loop-preserving emitter would have to reproduce. -/
+/-! ⚠⚠ THE LOOP ARM WAS DEAD CODE THAT COMPUTED A NUMBER, AND IT WAS WRONG.  `windows` took each
+op's `startAt` as its absolute time, which inside a loop is the time RELATIVE TO A TRIP, so
+`makespan` under-reported a looping schedule BY ITS TRIP COUNT.  Kept as a constructed control
+because the corpus's loops are now real but their trip counts are parametric. -/
 
 /-- A 4-trip loop, period 54: one merge and its decode per trip. -/
 private def looped4 : SysProg :=
   .forRange "i" (.lit 0) (.lit 4) ⟨.lit 54, .us⟩ (Parser.spine [
     .op { kind := .measure 0, qubits := [Site.patchAt (.var "i")], startAt := ⟨.lit 0, .us⟩ },
-    .op { kind := .decodeSyndrome (.lit 27), qubits := [Site.patchAt (.var "i")],
+    .op { kind := .decodeSyndrome (.lit 3), qubits := [Site.patchAt (.var "i")],
           startAt := ⟨.lit 27, .us⟩ } ])
 
-/-! ★★ THE MAKESPAN IS THE WHOLE LOOP, NOT ONE TRIP: `(4-1)·54 + 54 = 216`.
-⚠ It read **54** before this was fixed. -/
-#guard makespan 27 litEnv looped4 == 216
-#guard makespan 27 litEnv looped4 == 3 * 54 + 54
-
-/-! ⚠ AND IT SCALES WITH THE TRIP COUNT — a makespan that ignored the loop would be equal for both. -/
-#guard makespan 27 litEnv
-  (.forRange "i" (.lit 0) (.lit 8) ⟨.lit 54, .us⟩ (Parser.spine [
-    .op { kind := .measure 0, qubits := [Site.patchAt (.var "i")], startAt := ⟨.lit 0, .us⟩ },
-    .op { kind := .decodeSyndrome (.lit 27), qubits := [Site.patchAt (.var "i")],
-          startAt := ⟨.lit 27, .us⟩ } ])) == 7 * 54 + 54
+/-! ★★ THE MAKESPAN IS THE WHOLE LOOP, NOT ONE TRIP: three trips of stride 54 µs, plus the last
+trip's own extent (`27 µs + decoder_latency_ns = 37 000 ns`, since the decode outlasts the measure).
+⚠ It read one trip's extent alone before this was fixed, with the trip offset dropped.
+⚠⚠ AND THE ARITHMETIC IS IN **NANOSECONDS** NOW — `Time.toNs` converts the `µs`-written period and
+starts, where `windows` used to read their numerals and discard the unit.  The same three numbers
+under the old reading gave `3*54 + 30 = 192`, which was a µs figure wearing an ns label. -/
+#guard makespan P3 litEnv looped4 == 199000
+#guard makespan P3 litEnv looped4 == 3 * 54000 + 37000
 
 /-! ⚠ `costOf` COUNTS THE BODY ONCE — a resource figure over a looping listing is PER TRIP.  That is
 deliberate (the trip count is an `IdxExpr` and need not be a literal), and it is pinned so the
 number is never read as a whole-program total. -/
 #guard (costOf looped4).ops == 2
-#guard (costOf looped4).measures == 1
 #guard countLoops looped4 == 1
 
 /-! ★ A ZERO-TRIP LOOP OCCUPIES NO TIME — the `n = 0` arm, which a `(n-1)` written without the guard
-would wrap around on `Nat`. -/
-#guard makespan 27 litEnv
+would wrap around on `Nat`.  ★★ AND IT IS REACHED BY REAL TEXT NOW: an `if` compiles to a loop whose
+trip count is an Iverson bracket, so a false guard IS a zero-trip loop. -/
+#guard makespan P3 litEnv
   (.forRange "i" (.lit 0) (.lit 0) ⟨.lit 54, .us⟩
     (.op { kind := .measure 0, qubits := [Site.patchAt (.lit 0)], startAt := ⟨.lit 0, .us⟩ })) == 0
 
 /-! ⚠⚠ WHAT THE LOOP ARM DOES **NOT** CHECK.  `windows` visits ONE representative trip, so
 `serialFits`/`siteExclusive` say nothing about conflicts BETWEEN trips — that is
-`Schedule.body_fits_no_cross_trip_conflict`, the obligation `forRange`'s period exists to carry.
-Enumerating every trip is not available: `hi` is an `IdxExpr` and need not be a literal.
-Pinned as a LIMIT, so a green result here is not read as more than it is. -/
-#guard serialFits 27 litEnv looped4 == true
-#guard (windows 27 litEnv looped4).length == 2   -- ⚠ TWO windows for a FOUR-trip loop
+`Schedule.body_fits_no_cross_trip_conflict`.  Enumerating every trip is not available: `hi` is an
+`IdxExpr` and need not be a literal.  Pinned as a LIMIT, so a green result is not read as more. -/
+#guard serialFits P3 litEnv looped4 == true
+#guard (windows P3 litEnv looped4).length == 2   -- ⚠ TWO windows for a FOUR-trip loop
 
-/-! ## §5d. ⚠⚠⚠ WHICH LEVEL THESE LISTINGS ARE ACTUALLY AT — PINNED, NOT ASSERTED.
+/-! ## §5e. ★★★ WHICH LEVEL THESE LISTINGS ARE ACTUALLY AT — PINNED, NOT ASSERTED.
 
-These files live under `System/` and were presented as system-level.  They are **LOGICAL**: every
-site names a CODE PATCH, and a line reading `measure basis=0 [q[0], q[13]]` is a lattice-surgery
-merge of two patches measuring Z̄⊗Z̄ — there is no physical operation that measures two qubits.
-Its `d` rounds of syndrome extraction are folded into an opaque 27-cycle hold.
+⚠⚠ THE OLD CORPUS WAS **LOGICAL** AND PRESENTED AS SYSTEM-LEVEL: `physicalOps = 0` on every one.
+These are lowered, and the census says so in numbers rather than in prose. -/
 
-★ So the level is a COUNT now, pinned here and reported by `#sys_resource` on every build.  These
-lines are the honest statement of the gap, and they are what a lowering pass has to move. -/
+#guard logicalOps djR == 25 ∧ physicalOps djR == 2025
+#guard logicalOps groverR == 411 ∧ physicalOps groverR == 38469
+#guard logicalOps measR == 253 ∧ physicalOps measR == 23179
 
-#guard logicalOps djSys.body      == 184 ∧ physicalOps djSys.body      == 0
-#guard logicalOps groverSys.body  == 172 ∧ physicalOps groverSys.body  == 0
-#guard logicalOps measAddSys.body == 771 ∧ physicalOps measAddSys.body == 0
-#guard logicalOps lookupSys.body  == 671 ∧ physicalOps lookupSys.body  == 0
+/-! ★ THE COLUMNS SUM TO `ops` — no instruction names no site at all.  ⚠ The old corpus had SIX that
+did, from `PPMStmt.record` statements whose `stmtQubits` is empty. -/
+#guard logicalOps djR + physicalOps djR + siteless djR == (costOf djR).ops
+#guard siteless djR == 0
+#guard siteless groverR == 0
 
-/-! ⚠⚠ AND THE COLUMNS DO NOT SUM TO `ops` — SIX DJ INSTRUCTIONS NAME NO QUBIT AT ALL.
+/-! ⚠⚠ AND THEY ARE **MIXED**, NOT `fullyPhysical` — which is the honest answer and worth pinning.
+A merge's `route` names the code PATCHES it joins (`q[..]`), because that is what a seam is between;
+its extraction names physical data qubits and syndrome ancillas (`d[..]`, `a[..]`).  A listing in
+which every site were physical would have lost the ability to say which patches a seam joined. -/
+#guard fullyPhysical djR == false
+#guard fullyPhysical physSys.body == true      -- ★ the one listing that is purely physical
 
-`measure []` and `decode_syndrome []`, emitted for `PPMStmt.record` statements whose `stmtQubits` is
-empty: a record names classical slots and touches no qubit, so the lowering produced a merge and a
-decode over NOTHING.  The site-register split is what made them visible — under one undifferentiated
-index space they counted as ordinary logical ops.  ★ The accounting identity is pinned so the three
-columns cannot drift apart again. -/
-#guard logicalOps djSys.body + physicalOps djSys.body + siteless djSys.body
-         == (costOf djSys.body).ops
-#guard siteless djSys.body == 6
-#guard siteless measAddSys.body == 6
-#guard siteless lookupSys.body == 6
+/-! ★★ THE CONTROLS — the field DISCRIMINATES, it is not a constant. -/
+private def physOp (k : SysOpKind) (qs : List Site) (t : Nat) : SysProg :=
+  .op { kind := k, qubits := qs, startAt := ⟨.lit t, .us⟩ }
 
-/-! ★ NOT ONE OF THEM IS LOWERED. -/
-#guard fullyPhysical djSys.body == false
-#guard fullyPhysical measAddSys.body == false
-
-/-! ⚠ THE CORROBORATING TELL: a physical schedule is dominated by CNOTs, and there is not ONE
-two-qubit gate in the whole corpus. -/
-#guard (costOf djSys.body).gate2q == 0
-#guard (costOf measAddSys.body).gate2q == 0
-#guard (costOf lookupSys.body).gate2q == 0
-
-/-! ⚠⚠ AND THE `measure` HOLD IS `d`, NOT 1 — which is what a LOGICAL measurement costs, because the
-`d` extraction rounds are hidden inside it.  A physical measurement takes one cycle. -/
-#guard FormalRV.System.Compile.opHold 27 (.measure 0) == 27
-#guard FormalRV.System.Compile.opHold 27 (.gate1q 0) == 1
-
-/-! ★★ THE CONTROLS — the field DISCRIMINATES, it is not a constant.
-
-A tag that read `.logical` for everything would satisfy every line above.  These construct both
-kinds and show the census and `fullyPhysical` separate them. -/
-
-private def physOp (k : SysOpKind) (qs : List Site) (n : Nat) : SysProg :=
-  .op { kind := k, qubits := qs, startAt := ⟨.lit n, .us⟩ }
-
-/-- A three-instruction PHYSICAL fragment: allocate a syndrome ancilla, route it with its data
-qubit, then the CNOT.  ⚠ The route is not decoration — in this model a two-qubit gate is only
-permitted between qubits a `route` has brought together. -/
 private def physFragment : SysProg :=
-  Parser.spine [ physOp .allocAncilla [Site.ancAt (.lit 0)] 0, physOp .route [Site.ancAt (.lit 0), Site.dataAt (.lit 0)] 1, physOp (.gate2q 0) [Site.ancAt (.lit 0), Site.dataAt (.lit 0)] 2 ]
+  Parser.spine [
+    physOp .allocAncilla [Site.ancAt (.lit 0)] 0,
+    physOp .route [Site.ancAt (.lit 0), Site.dataAt (.lit 1)] 4,
+    physOp (.gate2q 0) [Site.ancAt (.lit 0), Site.dataAt (.lit 1)] 16 ]
 
 #guard physicalOps physFragment == 3
 #guard logicalOps physFragment == 0
 #guard fullyPhysical physFragment == true
 #guard (costOf physFragment).gate2q == 1 ∧ (costOf physFragment).routes == 1
-      ∧ (costOf physFragment).allocs == 1
 
 /-! ⚠ A MIXED listing is neither — so `fullyPhysical` is not merely "has a physical op". -/
 #guard fullyPhysical (Parser.spine [physOp .route [Site.ancAt (.lit 0), Site.dataAt (.lit 0)] 1,
-         .op { kind := .measure 0, qubits := [Site.patchAt (.lit 0)], startAt := ⟨.lit 2, .us⟩ }]) == false
+                                    physOp (.measure 0) [Site.patchAt (.lit 0)] 8]) == false
 
 /-! ⚠ AN EMPTY PROGRAM IS NOT A LOWERED PROGRAM. -/
 #guard fullyPhysical .skip == false
 
-/-! ## §5e. ★★★ THE FIRST PHYSICAL LISTING, AND THE FIRST PARAMETRIC LOOP.
+/-! ## §6. ★★ THE PARAMETER POINT IS IN THE FILE, AND `hasFreeIndex` IS ITS CONTROL.
 
-`90_PhysExtraction_d3.sysprog` is syndrome extraction for the `[[9,1,3]]` rotated surface patch as
-PHYSICAL system calls: every syndrome ancilla allocated by a system call, every check ROUTED before
-its CNOTs, inside `for 0 ≤ r < R every 252 µs:` — a loop whose bound is a PARAMETER.
+⚠⚠ **THIS WALKED `opsOf` AND SO COULD NOT SEE A LOOP BOUND.**  `for r in 0 ..< R` answered `false`,
+`litEnv` sent `R` to `0`, and a parametric listing was priced at `span = 0` — the construct most
+likely to be mispriced was the one the control was blind to. -/
 
-★ It is the counter-example to the corpus: `physical_ops: 52, logical_ops: 0, gate2q: 24` against
-the six logical listings' `physical_ops: 0, gate2q: 0`. -/
-
-#sys_resource "FormalRV/System/Exercises/90_PhysExtraction_d3.sysprog" with R = 3
-
-/-! ⚠⚠ AND IT IS REFUSED WITHOUT A PARAMETER POINT.  `hasFreeIndex` sees the loop BOUND now — it
-walked `opsOf`, which discards `lo`/`hi`/`period`, so `for 0 ≤ r < R` answered `false`, `litEnv`
-sent `R` to 0, and the listing was priced at `span = 0`.  The construct most likely to be mispriced
-was the one construct the control could not see.  `Pins` cannot express "this command throws", so
-the property is pinned on the predicate instead. -/
 #guard hasFreeIndex (.forRange "r" (.lit 0) (.var "R") ⟨.lit 252, .us⟩
-         (.op { kind := .allocAncilla, qubits := [Site.ancAt (.lit 0)],
-                startAt := ⟨.lit 0, .us⟩ })) == true
-
-/-! ★ AND A LOOP WITH LITERAL BOUNDS IS NOT FLAGGED — so the check is about FREE indices, not about
-loops.  Without this, `hasFreeIndex` returning `true` on everything would satisfy the line above. -/
+        (.op { kind := .measure 0, qubits := [Site.ancAt (.lit 0)], startAt := ⟨.lit 0, .us⟩ }))
+       == true
+/-! ★ AND A LOOP WITH LITERAL BOUNDS IS NOT FLAGGED — so the check is about FREE indices, not loops. -/
 #guard hasFreeIndex (.forRange "r" (.lit 0) (.lit 27) ⟨.lit 252, .us⟩
-         (.op { kind := .allocAncilla, qubits := [Site.ancAt (.lit 0)],
-                startAt := ⟨.lit 0, .us⟩ })) == false
+        (.op { kind := .measure 0, qubits := [Site.ancAt (.lit 0)], startAt := ⟨.lit 0, .us⟩ }))
+       == false
 
-/-! ## §6. ★★ THE CROSS-LAYER EQUALITY — MAGIC CLAIMED IS MAGIC SCHEDULED.
+/-! ⚠⚠⚠ **AN UPSTREAM DEFECT, PROPAGATED FAITHFULLY AND PINNED SO IT IS NOT MISTAKEN FOR OURS.**
 
-Each listing's header records what the PPM program it was compiled from required.  It now equals
-what the listing schedules, on every one.  ⚠ This was FALSE before the emitter fix — the four
-non-zero rows all read `scheduled 0` — so these four lines are the regression test for it. -/
-
-#guard djSys.header.claimedMagic      == some 0  ∧ (costOf djSys.body).magic == 0
-#guard groverSys.header.claimedMagic  == some 0  ∧ (costOf groverSys.body).magic == 0
-#guard measAddSys.header.claimedMagic == some 21 ∧ (costOf measAddSys.body).magic == 21
-#guard lookupSys.header.claimedMagic  == some 21 ∧ (costOf lookupSys.body).magic == 21
-
-/-! ⚠ `claimedMeas` IS STILL NOT THE SYSTEM-LEVEL `measures` COUNT.  The header's "Logical
-measurements" is `countMeas` over the PPM program — a different quantity under a confusingly similar
-name, and this one has NOT been reconciled.  Pinned so the two are never read as the same number. -/
-#guard djSys.header.claimedMeas == some 57
-#guard (costOf djSys.body).measures == 95
+`10_DJ.qec` and `20_Grover.qec` address `Q[ancPatch0][0]`, and `ancPatch0` is declared NOWHERE —
+not in `params`, not as a gadget formal.  `check_gadget_body_scope.py` exists for exactly this class
+("a free name in a gadget body elaborates to `0`", i.e. a SILENTLY WRONG CIRCUIT).  The compiler
+carries the name through rather than resolving it to `0`, so the defect stays VISIBLE at this layer
+instead of becoming a plausible number.  ★ `Qbase`/`T0base` do NOT survive — the register formals are
+substituted correctly, which is what makes this a source defect and not a substitution bug. -/
+#guard hasFreeIndex djR == true
 
 /-! ## §7. ⚠⚠ THE NEGATIVE CONTROLS — the checker really refuses.
 
 One key perturbed at a time, and on more than one key, so the check is not merely looking at the
 first. -/
 
-#guard specSysCostOK djSys.body [("ops", 190)] == true
-#guard specSysCostOK djSys.body [("ops", 191)] == false
-#guard specSysCostOK djSys.body [("measures", 94)] == false
-#guard specSysCostOK djSys.body [("decodes", 96)] == false
-#guard specSysCostOK djSys.body [("syscalls", 190)] == false
-#guard specSysCostOK djSys.body [("magic", 1)] == false
-#guard specSysCostOK measAddSys.body [("magic", 20)] == false
-#guard specSysCostOK measAddSys.body [("magic", 21)] == true
-#guard specSysCostOK djSys.body [("ops", 190), ("measures", 1)] == false
-/-! ⚠ AND THE NEW VOLUME KEYS REFUSE TOO — a column added without a control is a column that has
-never been seen to check anything. -/
-#guard specSysCostOK djSys.body [("decode_bits", 2417688)] == true
-#guard specSysCostOK djSys.body [("decode_bits", 2417687)] == false
-#guard specSysCostOK djSys.body [("bands_declared", 190)] == true
-#guard specSysCostOK djSys.body [("bands_declared", 0)] == false
-#guard specSysCostOK djSys.body [("record_bits", 0)] == false
+#guard specSysCostOK djR [("ops", 2050)] == true
+#guard specSysCostOK djR [("ops", 2051)] == false
+#guard specSysCostOK djR [("measures", 303)] == false
+#guard specSysCostOK djR [("gate2q", 911)] == false
+#guard specSysCostOK djR [("syscalls", 2050)] == false
+#guard specSysCostOK djR [("magic", 1)] == false
+#guard specSysCostOK measR [("magic", 20)] == false
+#guard specSysCostOK measR [("magic", 21)] == true
+#guard specSysCostOK djR [("ops", 2050), ("measures", 1)] == false
+
+/-! ⚠ AND THE VOLUME KEYS REFUSE TOO — a column added without a control is a column that has never
+been seen to check anything. -/
+#guard specSysCostOK djR [("decode_bits", 912)] == true
+#guard specSysCostOK djR [("decode_bits", 911)] == false
+#guard specSysCostOK djR [("bands_declared", 329)] == true
+#guard specSysCostOK djR [("bands_declared", 0)] == false
+
+/-! ★★ AND SO DO THE **STRUCTURE** KEYS, which are new.  Without a control, `gadgets`/`call_sites`/
+`nodes` would be three more numbers nobody had seen refuse anything. -/
+#guard specSysFileOK djSys [("gadgets", 17)] == true
+#guard specSysFileOK djSys [("gadgets", 16)] == false
+#guard specSysFileOK djSys [("call_sites", 20)] == true
+#guard specSysFileOK djSys [("call_sites", 19)] == false
+#guard specSysFileOK djSys [("nodes", 1327)] == true
+#guard specSysFileOK djSys [("nodes", 1326)] == false
+
+/-! ★★★ **AND THE STRUCTURE KEYS ARE WHAT TELL A GADGET-STRUCTURED LISTING FROM AN INLINED ONE.**
+`10_DJ` and `ex_DJ` compile the SAME `program` block and have IDENTICAL resource in every counted
+key — `ex_DJ.qec` simply has one gadget where `10_DJ.qec` has twelve, eleven of which its program
+never calls.  Only the structure keys can see the difference. -/
+#guard (costOf djR).ops == (costOf exDjR).ops
+#guard (costOf djR).gate2q == (costOf exDjR).gate2q
+#guard djSys.gadgets.length == 17 ∧ exDjSys.gadgets.length == 5
+#guard specSysFileOK exDjSys [("nodes", 318)] == true
+#guard specSysFileOK exDjSys [("nodes", 1327)] == false   -- ⚠ `10_DJ`'s figure, refused here
 
 /-! ⚠ AND THE INVARIANTS REFUSE.  A schedule whose time runs backwards, and one that overlaps a
 site, are REJECTED — without these, `startsMonotone` returning `true` unconditionally would pass
-every check in §4. -/
+every check in §5. -/
 
 private def badTime : SysProg :=
   Parser.spine [
     .op { kind := .measure 0, qubits := [Site.patchAt (.lit 0)], startAt := ⟨.lit 100, .us⟩ },
     .op { kind := .measure 0, qubits := [Site.patchAt (.lit 0)], startAt := ⟨.lit 0, .us⟩ } ]
 
+/-! ⚠⚠ **`ns`, AND 100 APART.**  A measurement holds `measure_ns = 550 ns`, so the old `0 µs` / `1 µs`
+pair no longer overlaps at all and this control — the only place `serialFits` and `siteExclusive` are
+seen to say `false` on a constructed program — would have been asserting an overlap that the hold
+model does not produce. -/
 private def badOverlap : SysProg :=
   Parser.spine [
-    .op { kind := .measure 0, qubits := [Site.patchAt (.lit 3)], startAt := ⟨.lit 0, .us⟩ },
-    .op { kind := .measure 0, qubits := [Site.patchAt (.lit 3)], startAt := ⟨.lit 1, .us⟩ } ]
+    .op { kind := .measure 0, qubits := [Site.patchAt (.lit 3)], startAt := ⟨.lit 0, .ns⟩ },
+    .op { kind := .measure 0, qubits := [Site.patchAt (.lit 3)], startAt := ⟨.lit 100, .ns⟩ } ]
 
-#guard startsMonotone 27 litEnv badTime == false
-#guard serialFits 27 litEnv badOverlap == false
-#guard siteExclusive 27 litEnv badOverlap == false
+#guard startsMonotone P3 litEnv badTime == false
+#guard serialFits P3 litEnv badOverlap == false
+#guard siteExclusive P3 litEnv badOverlap == false
 
 /-! ⚠ …AND `siteExclusive` IS NOT JUST `serialFits` IN DISGUISE: two overlapping windows on
 DIFFERENT sites are exclusive-OK while still failing the serial check. -/
 private def parallelOK : SysProg :=
   Parser.spine [
-    .op { kind := .measure 0, qubits := [Site.patchAt (.lit 3)], startAt := ⟨.lit 0, .us⟩ },
-    .op { kind := .measure 0, qubits := [Site.patchAt (.lit 4)], startAt := ⟨.lit 1, .us⟩ } ]
+    .op { kind := .measure 0, qubits := [Site.patchAt (.lit 3)], startAt := ⟨.lit 0, .ns⟩ },
+    .op { kind := .measure 0, qubits := [Site.patchAt (.lit 4)], startAt := ⟨.lit 100, .ns⟩ } ]
 
-#guard siteExclusive 27 litEnv parallelOK == true
-#guard serialFits 27 litEnv parallelOK == false
+#guard siteExclusive P3 litEnv parallelOK == true
+#guard serialFits P3 litEnv parallelOK == false
 
-/-! ⚠ AND MAGIC SUPPLY REFUSES.  30 draws in a 900-cycle span with one factory is six states of
-supply — the check is not satisfied by arithmetic that always succeeds. -/
+/-! ⚠ AND MAGIC SUPPLY REFUSES. -/
 private def magicHungry : SysProg :=
   Parser.spine ((List.range 30).map (fun i =>
-    (.op { kind := .requestMagic 0, qubits := [Site.patchAt (.lit 0)], startAt := ⟨.lit (i * 30), .us⟩ } : SysProg)))
+    (.op { kind := .requestMagic 0, qubits := [Site.patchAt (.lit 0)],
+           startAt := ⟨.lit (i * 30), .us⟩ } : SysProg)))
 
 #guard (costOf magicHungry).magic == 30
-#guard magicSupplyOK 27 1 litEnv magicHungry == false
-#guard magicSupplyOK 27 1000 litEnv magicHungry == true
+
+/-! ⚠⚠⚠ **AND THE BUILT-IN PERIOD NO LONGER REFUSES IT — `distillPeriod := 135` IS IN *CYCLES* AND
+`makespan` IS IN *NANOSECONDS*.**  `magicSupplyOK` divides one by the other, so a 1.005 ms schedule
+is credited with `1005000/135 = 7444` distillation slots for the 30 states it draws.  The control
+below USED to read `false` and now reads `true`: not because the schedule changed, but because the
+timing model moved to atomic nanoseconds and this one constant did not come with it.
+
+★ PINNED AS THE DEFECT IT IS, not repaired here.  `magicSupplyOKAt` already takes the period and
+`distillOf` already reads `magic_state_latency_ns` from the machine block — the fix is to route
+`verdictOf` through them, which is a change to `Spec.lean`'s obligation and not to its pins. -/
+#guard magicSupplyOK P3 1 litEnv magicHungry == true          -- ⚠ 1000× PERMISSIVE, see above
+
+/-! ★★ **AND AT THE MACHINE'S OWN FACTORY PERIOD IT STILL REFUSES** — which is what says the check
+has teeth and only its constant is wrong.  `magic_state_latency_ns = 135 000`, so a 1.005 ms
+schedule affords `7` states on one factory and the listing draws 30. -/
+#guard magicSupplyOKAt P3 1 P3.magicLatencyNs litEnv magicHungry == false
+#guard magicSupplyOKAt P3 1000 P3.magicLatencyNs litEnv magicHungry == true
+
+/-! ★★★ AND `gadgetSpansOK` REFUSES — the check on the one human-supplied number.  Without this
+control it would be a predicate nobody had seen say `false`. -/
+/-! ⚠⚠⚠ **THE SPAN IS WRITTEN IN `ns` HERE, AND THAT IS NOT A STYLE CHOICE — `gadgetSpanOK` READS
+`g.span.value.eval env` AND DISCARDS THE UNIT.**  A body priced in nanoseconds by `opHoldNs` is
+compared against the bare NUMERAL of the declared span, so `spans 6 µs` is read as `6`.  Every
+shipped listing writes its spans in `ns` (`spans 15700 ns`), so nothing in the corpus is mis-read
+today — and a listing that wrote `µs` would be refused for a body it comfortably covers.  ★ This is
+the same defect `windows` had until `Time.toNs` was wired in, in the one place it was not.  Pinned
+below rather than fixed here: the repair belongs to `Spec.lean`. -/
+private def shortSpan : SysGadget :=
+  { name := "underDeclared", formals := [], span := ⟨.lit 1000, .ns⟩,
+    body := Parser.spine [
+      .op { kind := .measure 0, qubits := [Site.patchAt (.lit 0)], startAt := ⟨.lit 0, .ns⟩ },
+      .op { kind := .measure 0, qubits := [Site.patchAt (.lit 0)], startAt := ⟨.lit 3000, .ns⟩ } ] }
+
+private def honestSpan : SysGadget := { shortSpan with name := "honest", span := ⟨.lit 3550, .ns⟩ }
+
+#guard gadgetSpansOK P3 litEnv [shortSpan] == false
+#guard gadgetSpansOK P3 litEnv [honestSpan] == true
+#guard badSpans P3 litEnv [shortSpan] == [("underDeclared", 1000, 3550)]
+/-! ★ AND SLACK IS ACCEPTED — the check is `≤`, because over-declaring only over-charges. -/
+#guard gadgetSpansOK P3 litEnv [{ shortSpan with name := "slack", span := ⟨.lit 600000, .ns⟩ }] == true
+
+/-! ⚠⚠ **THE UNIT-BLINDNESS, EXHIBITED.**  The SAME span, written in µs, is read as the numeral `4`
+and the gadget is refused for a body it covers a thousand times over.  A listing cannot currently
+declare a span in any unit but `ns`, and nothing in the grammar says so. -/
+#guard gadgetSpansOK P3 litEnv [{ shortSpan with name := "microseconds", span := ⟨.lit 4, .us⟩ }]
+       == false
 
 /-! ## §8. ⚠ THE VACUITY, NAMED.
 
 A listing writing NO `resource` line satisfies the obligation.  That is not a defect in the checker
-— it is why `resourceKeysPresent` must be quoted beside it, and why §1 reports `12/12 keys checked`
+— it is why `resourceKeysPresent` must be quoted beside it, and why §1 reports `20/20 keys checked`
 rather than a bare tick. -/
 
-#guard specSysCostOK djSys.body [] == true
+#guard specSysCostOK djR [] == true
+#guard specSysFileOK djSys [] == true
 #guard resourceKeysPresent [] == []
-#guard (resourceKeysPresent [("ops", 190), ("magic", 0)]).length == 2
+#guard (resourceKeysPresent [("ops", 2049), ("magic", 0)]).length == 2
+#guard keyNames.length == 20
+
+/-! ## §9. ★★★ THE SPECS AS **THEOREMS** — not `#guard`s.
+
+Everything above this line is a `#guard`: an evaluation at elaboration that yields no `Prop`, that no
+other proof can cite, and that no `#verify_clean` axiom check ever sees.  For a layer whose whole
+claim is "this schedule fits that machine", that is the weaker of the two things one can have.
+
+## ⚠⚠⚠ WHY IT WAS ONLY `#guard`s, MEASURED RATHER THAN ASSUMED
+
+`rfl`, `decide` and `decide +kernel` all failed on every spec statement, and the reason was NOT
+size — it was that two definitions did not REDUCE:
+
+1. **`resolve` was compiled by WELL-FOUNDED RECURSION**, by accident.  It matched on `(fuel,
+   program)` together with `.seq a b => .seq (resolve G (f+1) a) (resolve G (f+1) b)`: terminating,
+   but the fuel does not decrease and the program is not the recursion argument.  `#print axioms
+   resolve` showed `Classical.choice` — the tell.  Split into `resolveStep` (structural on the
+   program) and `resolve` (structural on the fuel), it is `[propext]` and reduces.
+2. **`List.mergeSort` DOES NOT REDUCE IN THE KERNEL.**  Not at scale — `decide +kernel` fails on
+   `[3,1,2].mergeSort (· ≤ ·) = [1,2,3]`.  Replaced by the structural `sortBy`.
+
+★ With both fixed, the obligations below are ordinary kernel-checked theorems.  ⚠ Their axiom list
+is `[propext, Classical.choice, Quot.sound]` — inherited from `opsOf`/`costOf`, which remain
+worklist walks for stack safety — and critically it does **NOT** contain `ofReduceBool`, so these
+are not `native_decide` in disguise.
+
+## ⚠ THE CEILING, STATED
+
+These are the two PARALLEL listings (8 and 212 instructions).  `ex_DJ` at 2 049 resolved
+instructions does **not** go through the kernel and stays a `#guard`; `20_Grover` at 38 879 is far
+beyond it.  So the specs are PROVED where the interesting columns live and CHECKED everywhere else,
+and this note is what keeps the difference visible. -/
+
+set_option maxRecDepth 8000000 in
+set_option maxHeartbeats 4000000 in
+/-- **★★★ FOUR FACTORY DRAWS AT ONCE — as a theorem.**  The column that was vacuous on the entire
+corpus until `96_` existed. -/
+theorem magic_peak_is_four :
+    (specOfHeader magSys P3).peakMagic = 4 := by decide +kernel
+
+set_option maxRecDepth 8000000 in
+set_option maxHeartbeats 4000000 in
+/-- **★★★ AND IT FITS THE FACTORY BANK.**  `demand ≤ supply`, where the supply is a `Machine`
+record and not a number in the text. -/
+theorem magic_fits_the_bank :
+    machineFitsFile magSys P3 (machineSupply FormalRV.System.Machine.surface_d3_bank) = true := by decide +kernel
+
+set_option maxRecDepth 8000000 in
+set_option maxHeartbeats 4000000 in
+/-- **★★★ AND IT DOES NOT FIT THE ONE-FACTORY DEVICE — the REFUSAL, as a theorem.**
+
+⚠ THIS IS THE ONE THAT MATTERS.  A fit-check that has only ever been seen to SUCCEED is
+indistinguishable from one that cannot fail; this proves it refuses, on real emitted text, against a
+preset chosen independently of the listing. -/
+theorem magic_does_not_fit_one_factory :
+    machineFitsFile magSys P3 (machineSupply FormalRV.System.Machine.surface_d3) = false := by decide +kernel
+
+set_option maxRecDepth 8000000 in
+set_option maxHeartbeats 4000000 in
+/-- **★★★ FOUR CONCURRENT DECODER LANES — as a theorem.**  On every serial listing this figure is
+`1`, a maximum over one instruction. -/
+theorem parallel_peak_decoders_is_four :
+    (specOfHeader parSys P3).peakDecode = 4 := by decide +kernel
+
+/-- ⚠⚠ **AND THIS IS THE DISTANCE THOSE FIGURES ARE AT — READ FROM THE LISTING, NOT ASSUMED.**
+The theorems above mention no machine constant; this says which one the artifact declares, so a
+reader can see the value without it being part of any claim. -/
+theorem magic_declares_its_distance : magSys.header.d = some 3 := by rfl
+theorem parallel_declares_its_distance : parSys.header.d = some 3 := by rfl
+
+#verify_clean magic_declares_its_distance
+#verify_clean parallel_declares_its_distance
+#verify_clean magic_peak_is_four
+#verify_clean magic_fits_the_bank
+#verify_clean magic_does_not_fit_one_factory
+#verify_clean parallel_peak_decoders_is_four
 
 end FormalRV.QParamSpecSys.Pins

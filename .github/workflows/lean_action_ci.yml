@@ -33,13 +33,13 @@ jobs:
       # which it was. This step fails the build if a NEW `Circ -> <quantum>` function
       # appears off the allowlist. It is a FAILURE and not a warning on purpose:
       # `Circ.callsWellFormed` is advisory and was ignored for exactly that reason.
-      # Rule: FormalRV/Lang/NORM.md. Allowlist (may only SHRINK):
-      # FormalRV/Lang/SEMANTICS_ALLOWLIST.txt. Self-tests its detector first, so a pass
+      # Rule: FormalRV/QParam/NORM.md. Allowlist (may only SHRINK):
+      # FormalRV/QParam/SEMANTICS_ALLOWLIST.txt. Self-tests its detector first, so a pass
       # means teeth, not silence.
       - name: One-semantics guard (no new `Circ` -> quantum rail)
         run: python3 scripts/check_semantics_rails.py
       # THE FIVE PARAMETRIC PROGRAMS MAY BE DEFINED ONLY BY THEIR `.prog` FILES.
-      # `Exercise/Programs.lean` declares each with `prog_def`; this refuses a hand-written Lean
+      # `FormalRV/QParamSpec/Programs.lean` declares each with `prog_def`; this refuses a hand-written Lean
       # term creeping back in. It cannot be a Lean theorem — "no Lean definition of `dj` exists" is
       # a statement about the SOURCE TEXT, and a second definition is just a second constant that
       # nothing inside the logic objects to. Self-tests its detector first, so a pass means teeth.
@@ -60,27 +60,46 @@ jobs:
       #
       # ⚠⚠ IT MUST BE `lake env lean`, NOT `lake build`, AND THAT IS MEASURED, NOT STYLISTIC.
       # Lake's dependency tracking follows IMPORTS; a `.prog` edit does NOT invalidate
-      # `Exercise.ParserCheck`'s olean, so `lake build` REPLAYS a stale green. Tested: edit
-      # DJ.prog so its oracle gadget genuinely differs, `lake build Exercise.ParserCheck` stays
+      # `FormalRV.QParamSpec.ParserCheck`'s olean, so `lake build` REPLAYS a stale green. Tested: edit
+      # DJ.prog so its oracle gadget genuinely differs, `lake build FormalRV.QParamSpec.ParserCheck` stays
       # green at 11 jobs. `include_str` does NOT fix this. Direct elaboration has no olean to
       # replay, so it cannot go stale — verified red (exit 1, "GADGET definitions differ") on the
       # drifted file and green on the restored one.
       # ⇒ This step runs AFTER lean-action on purpose: the build populates the deps, this
       #   re-elaborates the one module whose input lake cannot see.
       - name: .prog acceptance (the five programs match their Lean terms; cache-proof)
-        run: lake env lean Exercise/ParserCheck.lean
-      # The `.prog` files are the SOURCE: `Exercise.ProgramsQ.<p>` is DEFINED by parsing them, and
-      # its five `rfl`s re-check the hand-written `Exercise.Programs.<p>` against that parse.
+        run: lake env lean FormalRV/QParamSpec/ParserCheck.lean
+      # The `.prog` files are the SOURCE: `FormalRV.QParamSpec.ProgramsQ.<p>` is DEFINED by parsing them, and
+      # its five `rfl`s re-check the hand-written `FormalRV.QParamSpec.Programs.<p>` against that parse.
       # ⚠ Same reason as above for `lake env lean`: lake's module trace is the source hash plus the
       # imports' traces, so a `.prog` edit does not invalidate this module's olean and `lake build`
       # replays it — which for a DEFINITION means a stale definition. Direct elaboration re-reads
       # the files every time. (Permanent fix: lakefile.lean with the .prog as `inputFile` targets.)
       - name: .prog IS the source (programs defined by parsing; cache-proof)
-        run: lake env lean Exercise/ProgramsQ.lean
-      # ★★ ONE GRAMMAR.  `Exercise/Parser.lean` is the only concrete syntax for `Circ`, and the
+        run: lake env lean FormalRV/QParamSpec/ProgramsQ.lean
+      # ★★ ONE GRAMMAR.  `FormalRV/QParamSpec/Parser.lean` is the only concrete syntax for `Circ`, and the
       # legacy dialect it replaced (`..<`, `at offset`, `forH`, `for k = n-1 down to 0`,
       # `if c[q]:`, `measure(q) -> c[k]`, `prims`) has no production left. This step refuses a
       # reintroduction through the TEXT, which no Lean theorem can see: a `.prog` file cannot
       # state that some other file does not exist.
       - name: one grammar (no legacy dialect in Exercise/programs)
         run: python3 scripts/check_one_grammar.py
+      # ★★ THE `.sysprog` RAIL.  `FormalRV.lean` imports both modules now, so `lake build` reaches
+      # them — but `lake build` CANNOT RE-CHECK them, for exactly the reason the two `.prog` steps
+      # above exist: their real inputs are `FormalRV/System/Exercises/*.sysprog`, and a listing is
+      # neither a source hash Lake tracks nor an import, so an edited artifact REPLAYS a stale green
+      # olean. Both files carry the warning in their own headers ("THE STALENESS TRAP"), and it has
+      # already bitten once in this tree: `#sys_roundtrip` on `90_PhysExtraction_d3.sysprog` was red
+      # against the working text while `lake build` reported the module green from cache.
+      # ⇒ These run AFTER lean-action on purpose: the build populates the deps, this re-elaborates
+      #   the two modules whose input lake cannot see.
+      #
+      # ExampleCorpus: every listing PARSES and re-prints CHARACTER-FOR-CHARACTER (`#sys_roundtrip`,
+      # nine listings), and all nine bind as terms.
+      - name: .sysprog round-trips (listings re-print character-for-character; cache-proof)
+        run: lake env lean FormalRV/QParamSys/ExampleCorpus.lean
+      # Pins: `#sys_resource` on all nine — resolves every call, counts, and REFUSES a `resource`,
+      # `spec` or `machine` key that disagrees with the walk, a gadget span that under-declares its
+      # body, a demand that exceeds the supply, or a live logical qubit left without idle extraction.
+      - name: .sysprog resource/spec/machine obligation (cache-proof)
+        run: lake env lean FormalRV/QParamSpecSys/Pins.lean

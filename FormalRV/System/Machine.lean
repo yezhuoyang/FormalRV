@@ -378,8 +378,12 @@ theorem surface_d3_bank_differs_only_in_factories :
       ∧ surface_d3_bank.maxPatches = surface_d3.maxPatches
       ∧ surface_d3_bank.decoderService = surface_d3.decoderService
       ∧ surface_d3_bank.syndromeBandwidth = surface_d3.syndromeBandwidth
-      ∧ surface_d3_bank.routingBandwidth = surface_d3.routingBandwidth := by
-  refine ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
+      ∧ surface_d3_bank.routingBandwidth = surface_d3.routingBandwidth
+      -- ★ THE CONTROL PLANE IS SHARED TOO.  A bank of four factories does not buy gate
+      --   parallelism, and a reader who assumes the `_bank` preset is "surface_d3 but bigger"
+      --   would price a schedule against a limit it does not have.
+      ∧ surface_d3_bank.maxParallelGates = surface_d3.maxParallelGates := by
+  refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-- **★ THE PRESET'S DISTANCE AGREES WITH ITS CODE** — the same control `ge2021_d27` carries, so the
 two ways of asking a preset for its distance cannot drift. -/
@@ -438,6 +442,14 @@ theorem ge2021_qubit_columns :
 #verify_clean distance_is_shared
 #verify_clean machine_reads_the_code
 #verify_clean deviceQubits_is_itemised
+-- ⚠⚠ THESE FIVE WERE UNGATED WHILE THE HEADER AT §0 CLAIMED "Every theorem `#verify_clean`-gated
+--   in §5".  A file that says it is gated and is not is worse than one that says nothing: the
+--   claim is what a reader checks INSTEAD of the list.
+#verify_clean surface_d3_ok
+#verify_clean surface_d3_bank_ok
+#verify_clean cycle_is_derived
+#verify_clean surface_d3_bank_differs_only_in_factories
+#verify_clean surface_d3_distance_agrees
 #verify_clean ge2021_d27_ok
 #verify_clean ge2021_d27_matches_paper
 #verify_clean ge2021_distance_matches_code

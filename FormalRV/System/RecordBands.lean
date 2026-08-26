@@ -79,6 +79,11 @@ where
     | .op _ :: rest => go rest n
     | .seq a b :: rest => go (a :: b :: rest) n
     | .forRange _ _ _ _ b :: rest => go (b :: rest) (n + 1)
+    -- ⚠ A CALL IS NOT A LOOP, so it does not bump the count — but it CAN HIDE ONE, because a
+    --   gadget body this node does not carry may loop.  `annotatable` therefore answers `true`
+    --   for a listing whose loops all sit inside gadgets, and `annotate` would then guess a band
+    --   stride it refuses to guess for a written loop.  Resolve before annotating.
+    | .call _ _ _ :: rest => go rest n
   termination_by (stack.map SysProg.nodes).sum
   decreasing_by all_goals (simp [SysProg.nodes]; try omega)
 
@@ -127,6 +132,7 @@ where
     | .op o :: rest => go rest (o :: acc)
     | .seq a b :: rest => go (a :: b :: rest) acc
     | .forRange _ _ _ _ b :: rest => go (b :: rest) acc
+    | .call _ _ _ :: rest => go rest acc
   termination_by (stack.map SysProg.nodes).sum
   decreasing_by all_goals (simp [SysProg.nodes]; try omega)
 

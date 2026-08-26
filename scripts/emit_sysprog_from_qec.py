@@ -93,7 +93,11 @@ D = 3
 CHECKS_PER_PATCH = 8   # `rotatedSurface 3` has 4 X-checks and 4 Z-checks — `d² - 1` in general.
 PATCH_QUBITS = 9       # `rotatedSurface d` has `n = d²` data qubits.
 
-REACT = 10      # `ftq_vm/backend/system_params.py:504` ASSUMED_REACTION_NS = 10_000 ns.
+REACT = 10000   # NANOSECONDS.  `ftq_vm/backend/system_params.py:504` ASSUMED_REACTION_NS =
+                # 10_000 ns, and this constant said `10` — the CYCLE count, under a comment
+                # quoting the ns figure.  `QParamSpecSys.tunableConflicts` compares this
+                # header against `machine { decoder_latency_ns }` and refused all six
+                # emitted listings the moment the machine block became atomic ns.
 FACTORIES = 1
 CYCLE_NS = 1000  # `system_params.py:594` `cycle_ns, ppm = 1000, 2`.  ⚠ DERIVED now, not a parameter.
 

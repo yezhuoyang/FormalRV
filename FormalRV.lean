@@ -1797,6 +1797,35 @@ import FormalRV.PPM.Proofs.JunkChannel
 import FormalRV.PPM.Proofs.PauliProjectors
 import FormalRV.PPM.Proofs.QuarterRotLift
 import FormalRV.PPM.Proofs.PrimerMz
+-- ★★★★★★ 2026-08-25 — **THE LEAF THAT BLOCKED EVERY REMAINING `PPM/Examples` ROW.**  Three notes in
+--   this tree record the same gap in three wordings (`QuarterRotLift` §4 "the vector→channel half
+--   does not exist"; `CheckQppmObligations` §2 "(b2) is open at the MULTI-FACTOR axis";
+--   `Obligation` §3's table "the MULTI-FACTOR axis … is numeric-only").  All three are about the
+--   JOINT Pauli measurement every `quarterRot` opens with — and `measP2_channel` discharges it at
+--   ARBITRARY `dim` and arbitrary distinct wires: the compiled CX-ladder gadget IS the projective
+--   measurement of the axis the source names, with the outcome on the `m` wire.
+--   ⚠ It is a LEAF identity.  The four-branch assembly, the chain and the loop are still owed, so
+--   no `.qppm` row closes because of it — but no row could have closed without it.
+import FormalRV.PPM.Proofs.MeasPChannel
+-- ★★★★★★ AND WHAT THE GADGET *COMPUTES*, on all four outcome branches, at general wires:
+--   `quarterRot_branch_op` — `corr(b₀,b₁)·Π^{X_A}_{b₁}·Π^{Z_Q Z_A}_{b₀}·Π^{Y_A}₊ = c(b₀,b₁)•(S_Q·…)`.
+--   The `when m[k]: frame Z q` corrections are exactly what makes the four branches agree.
+--   ⚠ The two ancilla outcomes carry DIFFERENT scalars (`∓i`); `branchScalar_differs` keeps that
+--   visible, because a proof of one branch asserted for all would be sound on half the outcomes and
+--   the two halves have EQUAL Born weight.
+import FormalRV.PPM.Proofs.QuarterRotGadget
+-- ⚠⚠⚠ AND THE DRIVER GAP THAT MADE EVERY MEASURING ROW UNPROVABLE REGARDLESS OF THE MATHEMATICS.
+--   All three `TransportDriver` pipelines demand EXACT channel equality at the assumes state — false
+--   for every compiled gadget, which leaves outcomes on the `m` wires and a half-mixed ancilla.
+--   The ket arm is `satisfiesKetStab`, which FORGETS the wires the `ensures` does not name, so the
+--   right hypothesis is agreement AFTER FORGETTING.  `ppmSpecSat_of_progSpec_ketArm` is that driver.
+import FormalRV.PPM.Proofs.KetArmTransport
+-- ★★★★ AND THE ACCOUNTING FOR THE TWO EXERCISE FILES: which of the 21 rows are closed, and — the
+--   part a prose status cannot do — WHICH TWO ARE FALSE.  `rzLadder`/`rungCell` carry a `ppmrot`,
+--   `ppmSpecSat` demands the lowering succeed, and their preconditions are satisfiable, so the
+--   obligations are REFUTED rather than open.  ⚠ That is correct semantics, not a gap: a
+--   symbolic-depth rotation has no exact Clifford+T form, so a lowering for one would be fabricated.
+import FormalRV.PPM.Proofs.DJGroverLedger
 -- ★★★★ THE FIRST UNIT WHOSE `hLower` IS DISCHARGED rather than assumed: the compiled `qclaNotB`
 --   and the source `qclaNotB` are proved to have the SAME CHANNEL, both sides being parses of
 --   files on disk.  ⚠ It is a PURE-FRAME unit (`J = id`); a unit that MEASURES still needs the
@@ -1840,3 +1869,16 @@ import FormalRV.Audit.CainXu2026.PPMTransport
 --   `resource` lines, through `QParamCompose`'s calculus.  ⚠ Five of nine keys are constrained;
 --   `depth`/`width`/`ops`/`qubits` read as `True` and are NOT proved — the file says so in §5.
 import FormalRV.Audit.CainXu2026.ResourceProof
+
+-- ★★★★★★ 2026-08-25 — **THE `.sysprog` RAIL JOINS THE PACKAGE.**  `lake build` follows
+-- `defaultTargets = ["FormalRV"]`, i.e. THIS FILE's import closure, and neither `QParamSys` nor
+-- `QParamSpecSys` was in it: the parser, the round-trip, the resource/spec/machine obligation and
+-- every `#sys_resource` refusal built ONLY when someone named the module by hand.  An obligation
+-- on an unbuilt rail is an obligation nobody is running.
+-- ⚠ `Pins` pulls in `Check` (the `#sys_resource` command) and `ExampleCorpus` (the `#sys_roundtrip`
+--   fidelity check and the nine `sys_def` bindings), so these two imports carry the whole rail.
+-- ⚠⚠ AND `lake build` STILL CANNOT SEE A `.sysprog` EDIT — Lake's module trace is the source hash
+--   plus the imports', and a listing is neither, so an edited artifact REPLAYS a stale green.  CI
+--   re-elaborates both files directly for exactly that reason; see `lean_action_ci.yml`.
+import FormalRV.QParamSys.ExampleCorpus
+import FormalRV.QParamSpecSys.Pins

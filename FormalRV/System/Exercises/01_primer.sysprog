@@ -40,7 +40,7 @@
 #     T0[0][0] declares 72 bits, the circuit writes 48
 #     T2[0][0] declares 48 bits, the circuit writes 24
 # cycle = 1000 ns
-# schedule d=3 react=10 factories=1
+# schedule d=3 react=10000 factories=1
 # holds gate1q=25 gate2q=50 measure=550 transit=1000 request_ancilla=250 request_magic=135000 decode_syndrome=10000 pauli_frame_update=25
 # RESOURCE -- DERIVED BY PARSING THIS FILE (QParamSpecSys); a wrong number is a
 #   build error.  ⚠ Every count is over the RESOLVED program — the one with every
@@ -49,7 +49,9 @@
 #   `gadgets`/`call_sites`/`nodes` are the STRUCTURE keys: `nodes` is the size of
 #   the TEXT and `ops` the size of the COMPUTATION, and a listing whose two figures
 #   are within a constant factor of each other has been inlined.
-resource { }
+resource { ops: 0, measures: 0, decodes: 0, magic: 0, gate1q: 0, gate2q: 0, transits: 0, ancillas: 0, allocs: 0, routes: 0, frame_updates: 0, syscalls: 0, decode_bits: 0, record_bits: 0, bands_declared: 0, logical_ops: 0, physical_ops: 0, gadgets: 17, call_sites: 0, nodes: 1174 }
+spec { bandwidth_bits_us: 0, runtime_ns: 0, peak_qubits: 0, peak_width: 0, peak_decoders: 0, peak_factories: 0, peak_routes: 0, peak_gates: 0, overlap: 0 }
+machine { qubits: 4096, decoders: 8, factories: 1, bandwidth: 1024, routes: 4, max_parallel_gates: 4, gate1q_ns: 25, gate2q_ns: 50, measure_ns: 550, reset_ns: 250, route_latency_ns: 1000, decoder_latency_ns: 10000, magic_state_latency_ns: 135000 }
 
 params  n
 witness n=2

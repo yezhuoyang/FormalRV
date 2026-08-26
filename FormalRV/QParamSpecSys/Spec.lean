@@ -554,7 +554,13 @@ def magicSupplyOKAt (P : SysParams) (F period : Nat) (env : String → Nat) (p :
 /-- ⚠ THE LEGACY ARM, at the built-in period.  Kept so existing controls keep their meaning; every
 file-level path goes through `magicSupplyOKAt` with the listing's own `distill_period`. -/
 def magicSupplyOK (P : SysParams) (F : Nat) (env : String → Nat) (p : SysProg) : Bool :=
-  magicSupplyOKAt P F distillPeriod env p
+  -- ⚠⚠⚠ **`P.magicLatencyNs`, NOT `distillPeriod`.**  `distillPeriod := 135` is a count of
+  --   CYCLES and `makespan` is in NANOSECONDS, so this divided a nanosecond makespan by 135 and
+  --   credited a 1 ms schedule with 7 444 distillation slots against 30 draws.  The check had
+  --   STOPPED REFUSING — silently, at the ns migration, on a listing that had not changed.
+  -- ★ `magicLatencyNs` is the machine's own factory latency, read from its `machine` block, so
+  --   the period and the makespan are now the same kind of number by construction.
+  magicSupplyOKAt P F P.magicLatencyNs env p
 
 /-- **DECODER BACKLOG.**  A decode must finish within the reaction budget before anything may
 condition on it, so an ADAPTIVE instruction must start at least `react` cycles after the end of the
@@ -590,7 +596,10 @@ the direction that over-charges.  An UNDER-declared span is what this refuses.
 a body priced at zero, which is the vacuity that would let the check pass on exactly the nested
 gadgets it matters most for. -/
 def gadgetSpanOK (P : SysParams) (env : String → Nat) (G : List SysGadget) (g : SysGadget) : Bool :=
-  makespan P env (resolve G (resolveFuel G) g.body) ≤ g.span.value.eval env
+  -- ⚠⚠ `Time.toNs`, NOT `.value.eval` — the SAME defect `windows` carried.  Harmless only while
+  --   every listing happens to write `ns`; a gadget declaring `spans 4 µs` was compared against a
+  --   nanosecond makespan and refused for being 1000× too short.
+  makespan P env (resolve G (resolveFuel G) g.body) ≤ Time.toNs env g.span
 
 def gadgetSpansOK (P : SysParams) (env : String → Nat) (G : List SysGadget) : Bool :=
   G.all (gadgetSpanOK P env G)
@@ -599,7 +608,7 @@ def gadgetSpansOK (P : SysParams) (env : String → Nat) (G : List SysGadget) : 
 and the gap rather than reporting a bare `false`. -/
 def badSpans (P : SysParams) (env : String → Nat) (G : List SysGadget) : List (String × Nat × Nat) :=
   (G.filter (fun g => !gadgetSpanOK P env G g)).map (fun g =>
-    (g.name, g.span.value.eval env, makespan P env (resolve G (resolveFuel G) g.body)))
+    (g.name, Time.toNs env g.span, makespan P env (resolve G (resolveFuel G) g.body)))
 
 /-! ## §4b. ★★★ THE SPEC LAYER — THE SYSTEM PARAMETERS, AS PEAKS OVER TIME.
 
@@ -774,8 +783,16 @@ The two coincide only because one check contributes one bit per round and this c
 different cycle duration must convert. -/
 def opSyndromeRate (P : SysParams) (env : String → Nat) (o : SysOp) : Nat :=
   let bits := bandBits env o.reads
-  let hold := opHoldNs P o.kind
-  if hold == 0 then bits else (bits + hold - 1) / hold
+  -- ⚠⚠⚠ **BITS PER µs, AND THE DIVISOR IS IN ns.**  The key is `bandwidth_bits_us` and the
+  --   supply it is compared against (`syndromeBandwidth`) is in bits/µs, but `opHoldNs` returns
+  --   NANOSECONDS — so this divided bits by a thousand times too large a number and the column
+  --   collapsed to 1 on every listing, roughly 1000× permissive.  It read 24 and 32 under the old
+  --   cycle model and 1 after the ns migration, which is the shape of a unit defect, not of a
+  --   quieter schedule.
+  -- ★ CEILING, not truncation: a decode carrying 24 bits in a 3 µs window needs 8 bits/µs, and
+  --   one carrying 25 needs 9.  Rounding down is the direction that under-sizes the link.
+  let holdNs := opHoldNs P o.kind
+  if holdNs == 0 then bits else (bits * 1000 + holdNs - 1) / holdNs
 
 /-! ### ★★ PEAK LIVE QUBITS — the one column that is not a plain window weight.
 
@@ -818,15 +835,22 @@ UNITS."*  A SPEC that a machine is sized by must not repeat that. -/
 /-- The makespan as a `Time`.  ⚠ `.us` because `opHold` counts surface-code cycles and this corpus
 declares `# cycle = 1000 ns`; a listing at another cycle duration must convert at its own header. -/
 def makespanTime (P : SysParams) (env : String → Nat) (p : SysProg) : Time :=
-  ⟨.lit (makespan P env p), .us⟩
+  -- ⚠⚠⚠ `.ns`, NOT `.us`.  `makespan` is a fold over `windows`, whose ends are `opHoldNs` —
+  --   NANOSECONDS.  Stamping `.us` on it multiplied every downstream `Time.toNs` of this value by
+  --   1000.  It was invisible while `windows` discarded units; wiring `Time.toNs` in made it live.
+  ⟨.lit (makespan P env p), .ns⟩
 
 /-! ### ★ THE SIX COLUMNS, over a program. -/
 
 structure SysSpec where
   /-- Peak bits/µs into the decoder. -/
   bandwidth   : Nat
-  /-- Makespan, in µs. -/
-  runtimeUs   : Nat
+  /-- Makespan, in **NANOSECONDS**.
+⚠⚠ IT WAS CALLED `runtimeUs` AND REPORTED UNDER THE KEY `runtime_us`, AND IT WAS NEVER µs —
+`makespan` folds `opHoldNs`.  The name was the only thing saying otherwise, and a name is exactly
+what a reader trusts instead of checking.  Renamed rather than divided: dividing would lose the
+resolution the ns model exists to provide. -/
+  runtimeNs   : Nat
   /-- Peak simultaneously-live qubits. -/
   peakQubits  : Nat
   /-- Peak instantaneous width — sites named at once. -/
@@ -847,7 +871,7 @@ structure SysSpec where
 def specOf (P : SysParams) (env : String → Nat) (p : SysProg) : SysSpec :=
   let ws := windows P env p
   { bandwidth  := peakOf (opSyndromeRate P env) ws
-    runtimeUs  := makespan P env p
+    runtimeNs  := makespan P env p
     peakQubits := peakLive env ws
     peakWidth  := peakWidth ws
     peakDecode := peakOf (wDecodeAt env) ws
@@ -992,7 +1016,7 @@ way. -/
 computed at a different distance or parameter point is a number about a different schedule. -/
 def specKeys (P : SysParams) (env : String → Nat) (p : SysProg) : List (String × Nat) :=
   let s := specOf P env p
-  [("bandwidth_bits_us", s.bandwidth), ("runtime_us", s.runtimeUs),
+  [("bandwidth_bits_us", s.bandwidth), ("runtime_ns", s.runtimeNs),
    ("peak_qubits", s.peakQubits), ("peak_width", s.peakWidth),
    ("peak_decoders", s.peakDecode), ("peak_factories", s.peakMagic),
    ("peak_routes", s.peakRoute),
@@ -1002,7 +1026,7 @@ def specKeys (P : SysParams) (env : String → Nat) (p : SysProg) : List (String
    ("overlap", s.overlap)]
 
 def specKeyNames : List String :=
-  ["bandwidth_bits_us", "runtime_us", "peak_qubits", "peak_width", "peak_decoders",
+  ["bandwidth_bits_us", "runtime_ns", "peak_qubits", "peak_width", "peak_decoders",
    "peak_factories", "peak_routes", "peak_gates", "overlap"]
 
 /-- **EVERY `spec` KEY THE LISTING WRITES MUST EQUAL WHAT THE WALKS COMPUTE.**
@@ -1186,8 +1210,11 @@ def missingTunables (f : SysFile) (ms : List (String × Nat)) : List String :=
 /-- ⚠ WHERE A TUNABLE IS WRITTEN TWICE, THE TWO MUST AGREE.  Returns the disagreements as
 `(key, header, machine block)`. -/
 def tunableConflicts (f : SysFile) (ms : List (String × Nat)) : List (String × Nat × Nat) :=
-  ([("d", f.header.d), ("decoder_latency_ns", f.header.react), ("factories", f.header.factories),
-    ("d", f.header.d)]).filterMap (fun kv =>
+  -- ⚠⚠ `("d", …)` APPEARED HERE TWICE AND BOTH ROWS WERE DEAD: `d` left `machineTunables` when
+  --   the system layer stopped caring about code distance, so `declared ms "d"` is always `none`
+  --   and neither row could ever fire.  A duplicate dead row is two ways to read a check as
+  --   covering something it does not.
+  ([("decoder_latency_ns", f.header.react), ("factories", f.header.factories)]).filterMap (fun kv =>
     match kv.2, declared ms kv.1 with
     | some hv, some mv => if hv == mv then none else some (kv.1, hv, mv)
     | _, _ => none)

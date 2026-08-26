@@ -28,25 +28,25 @@
 #
 # ★ TIMES ARE REAL TIME.  1 cycle = 1 µs.
 # cycle = 1000 ns
-# schedule d=3 react=10 factories=4
-# holds gate1q=1 gate2q=3 measure=3 transit=3 request_ancilla=1 request_magic=5 decode_syndrome=3 pauli_frame_update=1
-resource { ops: 9, measures: 0, decodes: 5, magic: 4, gate1q: 0, gate2q: 0, transits: 0, ancillas: 0, allocs: 0, routes: 0, frame_updates: 0, syscalls: 9, decode_bits: 32, record_bits: 0, bands_declared: 4, logical_ops: 4, physical_ops: 4, gadgets: 1, call_sites: 4, nodes: 17 }
-spec { bandwidth_bits_us: 12, runtime_us: 138, peak_qubits: 0, peak_width: 5, peak_decoders: 4, peak_factories: 4, peak_routes: 0, peak_gates: 0, overlap: 9 }
+# schedule d=3 react=10000 factories=4
+# holds gate1q=25 gate2q=50 measure=550 transit=1000 request_ancilla=250 request_magic=135000 decode_syndrome=10000 pauli_frame_update=25
+resource { ops: 9, measures: 0, decodes: 5, magic: 4, gate1q: 0, gate2q: 0, transits: 0, ancillas: 0, allocs: 0, routes: 0, frame_updates: 0, syscalls: 9, decode_bits: 32, record_bits: 0, bands_declared: 4, logical_ops: 5, physical_ops: 4, gadgets: 1, call_sites: 4, nodes: 12 }
+spec { bandwidth_bits_us: 4, runtime_ns: 145000, peak_qubits: 0, peak_width: 5, peak_decoders: 4, peak_factories: 4, peak_routes: 0, peak_gates: 0, overlap: 9 }
 machine { qubits: 4096, decoders: 8, factories: 4, bandwidth: 1024, routes: 4, max_parallel_gates: 4, gate1q_ns: 25, gate2q_ns: 50, measure_ns: 550, reset_ns: 250, route_latency_ns: 1000, decoder_latency_ns: 10000, magic_state_latency_ns: 135000 }
 
 params  F
 witness F=4
 
-gadget drawOne(patch, fac, abase, cbase) spans 140 µs:
-  @0 µs  request_magic  factory=0  [q[patch]]
-  @135 µs  decode_syndrome  rounds=1  [a[abase]]  <- [s[cbase:8]]
+gadget drawOne(patch, fac, abase, cbase) spans 145000 ns:
+  @0 ns  request_magic  factory=0  [q[patch]]
+  @135000 ns  decode_syndrome  rounds=1  [a[abase]]  <- [s[cbase:8]]
 
 # ★★★ THE FOUR PATCHES ARE UNDER EXTRACTION FOR THE WHOLE DRAW.  A factory request does not
 #   protect the patch it targets — it OCCUPIES it, for 135 µs, during which the patch is idle
 #   data.  `idleExtractOK` refused this listing until this line was written, and that refusal
 #   was CORRECT: four logical qubits were being held with nothing decoding them.
-@0 µs  idle_extract  patches=4  rounds=140  [q[0]]
-@0 µs  call drawOne(0, 0, 0, 0)
-@0 µs  call drawOne(1, 1, 1, 8)
-@0 µs  call drawOne(2, 2, 2, 16)
-@0 µs  call drawOne(3, 3, 3, 24)
+@0 ns  idle_extract  patches=4  rounds=140  [q[0]]
+@0 ns  call drawOne(0, 0, 0, 0)
+@0 ns  call drawOne(1, 1, 1, 8)
+@0 ns  call drawOne(2, 2, 2, 16)
+@0 ns  call drawOne(3, 3, 3, 24)

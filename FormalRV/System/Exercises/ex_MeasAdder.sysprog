@@ -31,7 +31,7 @@
 #   (SYSTEM_MODEL_ASSUMPTIONS.md; ge2021_cycle_time_us = 1; ftq_vm cycle_ns = 1000),
 #   so a cycle count and its ns figure share a numeral.  ⚠ THE UNIT IS THE CLAIM.
 # cycle = 1000 ns
-# schedule d=3 react=10 factories=1
+# schedule d=3 react=10000 factories=1
 # holds gate1q=25 gate2q=50 measure=550 transit=1000 request_ancilla=250 request_magic=135000 decode_syndrome=10000 pauli_frame_update=25
 # RESOURCE -- DERIVED BY PARSING THIS FILE (QParamSpecSys); a wrong number is a
 #   build error.  ⚠ Every count is over the RESOLVED program — the one with every
@@ -40,7 +40,9 @@
 #   `gadgets`/`call_sites`/`nodes` are the STRUCTURE keys: `nodes` is the size of
 #   the TEXT and `ops` the size of the COMPUTATION, and a listing whose two figures
 #   are within a constant factor of each other has been inlined.
-resource { }
+resource { ops: 23432, measures: 3488, decodes: 256, magic: 21, gate1q: 1744, gate2q: 10464, transits: 0, ancillas: 0, allocs: 3719, routes: 3614, frame_updates: 126, syscalls: 277, decode_bits: 10464, record_bits: 3488, bands_declared: 3743, logical_ops: 253, physical_ops: 23179, gadgets: 16, call_sites: 1, nodes: 2170 }
+spec { bandwidth_bits_us: 1, runtime_ns: 26643075, peak_qubits: 566, peak_width: 11, peak_decoders: 7, peak_factories: 1, peak_routes: 1, peak_gates: 1, overlap: 0 }
+machine { qubits: 4096, decoders: 8, factories: 1, bandwidth: 1024, routes: 4, max_parallel_gates: 4, gate1q_ns: 25, gate2q_ns: 50, measure_ns: 550, reset_ns: 250, route_latency_ns: 1000, decoder_latency_ns: 10000, magic_state_latency_ns: 135000 }
 
 params  n
 witness n=2

@@ -245,10 +245,18 @@ def elabSysResource : CommandElab := fun stx => do
                  {specKeyNames.length - sKeys.length} it omits were not checked"
             else s!"★ spec: {sKeys.length}/{specKeyNames.length} keys declared and checked"
           let specNote :=
-            s!"★★ SPEC: bandwidth={sp.bandwidth} bits/µs  runtime={sp.runtimeUs} µs  \
+            -- ⚠⚠ **THE UNITS ON THIS LINE WERE `µs` AND THE FIGURES WERE `ns`.**  `makespan` folds
+            --   `opHoldNs`, and `opSyndromeRate` divides bits by that same nanosecond hold — so
+            --   the build report was quoting both a runtime and a bandwidth 1000× off, in the one
+            --   place a reader actually looks.  ⚠ `bandwidth_bits_us` IS STILL THE DECLARED KEY'S
+            --   NAME; that half is a `Spec.lean` repair, and printing the true unit here is what
+            --   makes the disagreement visible instead of consistent-and-wrong.
+            -- ★ `gates` JOINS THE ROW.  `peak_gates` is the sixth supply column and it was computed,
+            --   declared and never printed.
+            s!"★★ SPEC: bandwidth={sp.bandwidth} bits/ns  runtime={sp.runtimeNs} ns  \
                qubits={sp.peakQubits} (width {sp.peakWidth})  decoders={sp.peakDecode}  \
-               factories={sp.peakMagic}  routes={sp.peakRoute}\n    {vacuityNote}\n    \
-               {specDeclNote}"
+               factories={sp.peakMagic}  routes={sp.peakRoute}  gates={sp.peakGates}\n    \
+               {vacuityNote}\n    {specDeclNote}"
           let mKeys := machineKeysPresent ms
           let fitNote :=
             if mKeys.isEmpty then
@@ -257,7 +265,7 @@ def elabSysResource : CommandElab := fun stx => do
           let pointNote :=
             if f.witness.isEmpty then "⚠ states no `witness` — figures are at every variable = 0"
             else s!"point: {String.intercalate ", " (f.witness.map (fun b => s!"{b.1}={b.2}"))}"
-          logInfo s!"✓ {p}\n    {renderResourceOf f}\n    span={v.span}cy  {declaredNote}\n    \
+          logInfo s!"✓ {p}\n    {renderResourceOf f}\n    span={v.span}ns  {declaredNote}\n    \
             witnesses: magic={v.witness.magicDraws} adaptive={v.witness.adaptiveOps} \
             bands={v.witness.bandDecls} loops={v.witness.loops}  \
             (⚠ a 0 here means the matching invariant checked nothing)\n    {magicNote}\n    \

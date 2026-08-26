@@ -36,7 +36,7 @@
 #   and no `.sysprog` carries a table — so this listing UNDER-STATES that magic
 #   demand.  Said here rather than left to be discovered in the resource line.
 # cycle = 1000 ns
-# schedule d=3 react=10 factories=1
+# schedule d=3 react=10000 factories=1
 # holds gate1q=25 gate2q=50 measure=550 transit=1000 request_ancilla=250 request_magic=135000 decode_syndrome=10000 pauli_frame_update=25
 # RESOURCE -- DERIVED BY PARSING THIS FILE (QParamSpecSys); a wrong number is a
 #   build error.  ⚠ Every count is over the RESOLVED program — the one with every
@@ -45,7 +45,9 @@
 #   `gadgets`/`call_sites`/`nodes` are the STRUCTURE keys: `nodes` is the size of
 #   the TEXT and `ops` the size of the COMPUTATION, and a listing whose two figures
 #   are within a constant factor of each other has been inlined.
-resource { }
+resource { ops: 2050, measures: 304, decodes: 26, magic: 0, gate1q: 152, gate2q: 912, transits: 0, ancillas: 0, allocs: 328, routes: 316, frame_updates: 12, syscalls: 26, decode_bits: 912, record_bits: 304, bands_declared: 329, logical_ops: 25, physical_ops: 2025, gadgets: 17, call_sites: 20, nodes: 1327 }
+spec { bandwidth_bits_us: 1, runtime_ns: 6766975, peak_qubits: 58, peak_width: 8, peak_decoders: 6, peak_factories: 0, peak_routes: 1, peak_gates: 1, overlap: 0 }
+machine { qubits: 4096, decoders: 8, factories: 1, bandwidth: 1024, routes: 4, max_parallel_gates: 4, gate1q_ns: 25, gate2q_ns: 50, measure_ns: 550, reset_ns: 250, route_latency_ns: 1000, decoder_latency_ns: 10000, magic_state_latency_ns: 135000 }
 
 params  n, a, rec
 witness n=4, a=5, rec=1

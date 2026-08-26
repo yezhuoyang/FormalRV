@@ -31,7 +31,7 @@
 #   (SYSTEM_MODEL_ASSUMPTIONS.md; ge2021_cycle_time_us = 1; ftq_vm cycle_ns = 1000),
 #   so a cycle count and its ns figure share a numeral.  ⚠ THE UNIT IS THE CLAIM.
 # cycle = 1000 ns
-# schedule d=25 react=10 factories=1
+# schedule d=25 react=10000 factories=1
 # holds gate1q=25 gate2q=50 measure=550 transit=1000 request_ancilla=250 request_magic=135000 decode_syndrome=10000 pauli_frame_update=25
 # RESOURCE -- DERIVED BY PARSING THIS FILE (QParamSpecSys); a wrong number is a
 #   build error.  ⚠ Every count is over the RESOLVED program — the one with every
