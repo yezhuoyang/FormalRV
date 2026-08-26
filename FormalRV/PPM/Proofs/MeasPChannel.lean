@@ -1075,6 +1075,57 @@ theorem reset_gives_cleanAt (dim A R : Nat) (hA : A < dim) (hR : R < dim) (hAR :
 #print axioms cleanAt_of_setAt
 #print axioms reset_gives_cleanAt
 
+
+/-! ## §9d ★★★★★★ **THE FIRST CORRECTION REACHES THROUGH THE SECOND MEASUREMENT**
+
+★★ THIS IS THE STEP §9b WAS BUILT FOR.  After both measurements the state is
+`axisMeasWrite R₁ (X_A) (axisMeasWrite R₀ (Z_Q·Z_A) σ)` — the `m[0]` branch structure BURIED under
+the `m[1]` measurement.  The gadget's first correction is `when m[0]`, so it has to reach through.
+
+★ It reaches because the outer measurement is ADDITIVE (so it distributes over the inner branches)
+and because a written record SURVIVES a disjoint measurement (so the branch that set `m[0]` still
+reads `1` there).  Neither is bookkeeping: without the second, the correction could fire on the
+wrong branch and nothing in the types would notice. -/
+
+theorem cond_on_nested (dim R0 R1 : Nat) (hR0 : R0 < dim)
+    (P0 P1 : SAInv dim) (T : BaseCom dim) (σ : DensityMat dim)
+    (hσ : CleanAt dim R0 σ)
+    (hP0 : ∀ c : Bool, BaseUCom.proj R0 dim c * P0.op = P0.op * BaseUCom.proj R0 dim c)
+    (hP1 : ∀ c : Bool, BaseUCom.proj R0 dim c * P1.op = P1.op * BaseUCom.proj R0 dim c)
+    (hX1 : ∀ c : Bool, BaseUCom.proj R0 dim c * pad_u dim R1 σx
+              = pad_u dim R1 σx * BaseUCom.proj R0 dim c) :
+    c_eval (Com.meas R0 T Com.cskip) (axisMeasWrite dim R1 P1 (axisMeasWrite dim R0 P0 σ))
+      = c_eval T (axisMeasWrite dim R1 P1
+            (pad_u dim R0 σx * (P0.proj true * σ * P0.proj true) * pad_u dim R0 σx))
+        + axisMeasWrite dim R1 P1 (P0.proj false * σ * P0.proj false) := by
+  -- the inner measurement's two branches
+  have hcb : ∀ b : Bool, CleanAt dim R0 (P0.proj b * σ * P0.proj b) := by
+    intro b
+    have hc := MeasBridge.cleanAt_conj dim R0 (P0.proj b)
+      (comm_proj_of_comm_op P0 _ b (hP0 false)) σ hσ
+    rwa [SAInv.proj_herm] at hc
+  have hu1 : SetAt dim R0
+      (pad_u dim R0 σx * (P0.proj true * σ * P0.proj true) * pad_u dim R0 σx) :=
+    setAt_of_cleanAt dim R0 hR0 _ (hcb true)
+  -- …and they survive the OUTER measurement, which is why the correction still selects
+  have hs1 : SetAt dim R0 (axisMeasWrite dim R1 P1
+      (pad_u dim R0 σx * (P0.proj true * σ * P0.proj true) * pad_u dim R0 σx)) :=
+    axisMeasWrite_preserves_setAt dim R1 R0 P1 _ (hP1 true) (hX1 true) hu1
+  have hs0 : CleanAt dim R0 (axisMeasWrite dim R1 P1 (P0.proj false * σ * P0.proj false)) :=
+    axisMeasWrite_preserves_cleanAt dim R1 R0 P1 _ (hP1 false) (hX1 false) (hcb false)
+  -- the outer measurement distributes over the inner branch decomposition
+  have hsplit : axisMeasWrite dim R1 P1 (axisMeasWrite dim R0 P0 σ)
+      = axisMeasWrite dim R1 P1
+          (pad_u dim R0 σx * (P0.proj true * σ * P0.proj true) * pad_u dim R0 σx)
+        + axisMeasWrite dim R1 P1 (P0.proj false * σ * P0.proj false) := by
+    show axisMeasWrite dim R1 P1
+        (pad_u dim R0 σx * (P0.proj true * σ * P0.proj true) * pad_u dim R0 σx
+          + P0.proj false * σ * P0.proj false) = _
+    exact axisMeasWrite_add dim R1 P1 _ _
+  rw [hsplit, cond_on_record dim R0 T _ _ hs0 hs1]
+
+#print axioms cond_on_nested
+
 /-- ★★★★★★ **THE CORRECTION FIRES ON THE MEASUREMENT'S `1`-BRANCH, AND ONLY THERE.**
 
 ★ This is §6 met with §3/§5: an axis measurement hands over `τ₁ + τ₀` where `τ₁` carries the record
