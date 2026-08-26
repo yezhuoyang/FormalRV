@@ -1186,4 +1186,62 @@ theorem avoidsWire_prepCom (dim A w : Nat) (hAw : A ≠ w) :
 #print axioms avoidsWire_resetCom
 #print axioms avoidsWire_prepCom
 
+
+/-! ## §14 ★★★★★★ **THE GADGET AS ONE `Com` — the form that actually composes**
+
+★★★ Everything up to §13 states the gadget over `axisMeasWrite`, which is a MATRIX EXPRESSION, not
+a program.  `forget_two_comm_avoids` needs a `Com` (it walks the syntax), so the chaining rule and
+the gadget theorem could not meet.  §14 closes that: `quarterRotZCom` is the whole rotation as the
+compiler emits it — reset, prepare, the two joint measurements, the two conditionals — and the
+theorem is about `c_eval` of THAT.
+
+★ `MeasPChannel.measP_pair_channel` is the bridge, and its side condition is the one physical fact
+the ladder needs: the PARITY ancilla `M` starts clean.  It is preserved through the opening because
+the opening touches only `A` and `Rr`.
+
+⚠ SIX WIRES, ALL DISTINCT: data `Q`, resource ancilla `A`, parity ancilla `M`, the reset record `Rr`
+and the two measurement records `R0`, `R1`.  Every hypothesis below is one of those inequalities. -/
+
+/-- One `Z`-axis quarter rotation, exactly as the lowering emits it. -/
+noncomputable def quarterRotZCom (dim Q A M Rr R0 R1 : Nat) (T : BaseCom dim) : BaseCom dim :=
+  Com.useq (resetCom dim A Rr)
+    (Com.useq (prepCom dim A)
+      (Com.useq (Com.useq (measP2Com dim Q A M R0) (measP1Com dim A M R1))
+        (Com.useq (Com.meas R0 T Com.cskip) (Com.meas R1 T Com.cskip))))
+
+/-- ★★★★★★ **THE EMITTED ROTATION, AS A CHANNEL.**  `S` on the data wire, once the records are
+forgotten. -/
+theorem quarterRotZCom_forgets_to_S (dim Q A M Rr R0 R1 : Nat)
+    (hQ : Q < dim) (hA : A < dim) (hM : M < dim) (hRr : Rr < dim)
+    (hR0 : R0 < dim) (hR1 : R1 < dim)
+    (hQA : Q ≠ A) (hQM : Q ≠ M) (hQRr : Q ≠ Rr) (hQR0 : Q ≠ R0) (hQR1 : Q ≠ R1)
+    (hAM : A ≠ M) (hARr : A ≠ Rr) (hAR0 : A ≠ R0) (hAR1 : A ≠ R1)
+    (hMRr : M ≠ Rr) (hMR0 : M ≠ R0) (hMR1 : M ≠ R1)
+    (hR0Rr : R0 ≠ Rr) (hR1Rr : R1 ≠ Rr) (hR10 : R1 ≠ R0)
+    (T : BaseCom dim) (ρ : DensityMat dim)
+    (hT : ∀ τ : DensityMat dim, c_eval T τ = pad_u dim Q σz * τ * pad_u dim Q σz)
+    (hρh : ρᴴ = ρ)
+    (hρM : CleanAt dim M ρ) (hρr : CleanAt dim Rr ρ)
+    (hρ0 : CleanAt dim R0 ρ) (hρ1 : CleanAt dim R1 ρ) :
+    forgetRest dim [R0, R1] (c_eval (quarterRotZCom dim Q A M Rr R0 R1 T) ρ)
+      = forgetRest dim [R0, R1]
+          (pad_u dim Q sMatrix2
+            * dephaseX dim A hA (c_eval (prepCom dim A) (c_eval (resetCom dim A Rr) ρ))
+            * (pad_u dim Q sMatrix2)ᴴ) := by
+  -- ★ the parity ancilla survives the opening, which is `measP_pair_channel`'s side condition
+  have hMσ : CleanAt dim M (c_eval (prepCom dim A) (c_eval (resetCom dim A Rr) ρ)) :=
+    cleanAt_prepCom dim A M hM hA (Ne.symm hAM) _
+      (cleanAt_resetCom dim A Rr M hM hA hRr (Ne.symm hAM) hMRr ρ hρM)
+  show forgetRest dim [R0, R1]
+      (c_eval (Com.meas R1 T Com.cskip)
+        (c_eval (Com.meas R0 T Com.cskip)
+          (c_eval (Com.useq (measP2Com dim Q A M R0) (measP1Com dim A M R1))
+            (c_eval (prepCom dim A) (c_eval (resetCom dim A Rr) ρ))))) = _
+  rw [measP_pair_channel dim Q A M R0 R1 hQ hA hM hR0 hR1 hQA hQM hAM
+        (Ne.symm hQR0) (Ne.symm hAR0) (Ne.symm hMR0) (Ne.symm hAR1) (Ne.symm hMR1) _ hMσ]
+  exact gadget_opened_forgets_to_S dim Q A Rr R0 R1 hQ hA hRr hR0 hR1
+    hQA hQR0 hQR1 hAR0 hAR1 hR10 hARr hR0Rr hR1Rr T ρ hT hρh hρr hρ0 hρ1
+
+#print axioms quarterRotZCom_forgets_to_S
+
 end FormalRV.PPM.Proofs.QuarterRotAssembly
