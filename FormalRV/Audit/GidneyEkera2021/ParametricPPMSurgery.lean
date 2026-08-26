@@ -196,6 +196,8 @@ def countOps (pred : SysOpKind → Bool) : SysProg → Nat
   | .op o => if pred o.kind then 1 else 0
   | .seq a b => countOps pred a + countOps pred b
   | .forRange _ _ _ _ b => countOps pred b
+  -- ⚠ ZERO — an unresolved call contributes to no counter.  `emitLayer`/`emitFull` emit none.
+  | .call _ _ _ => 0
 
 def isMeasure : SysOpKind → Bool | .measure _ => true | _ => false
 def isDecode : SysOpKind → Bool | .decodeSyndrome _ => true | _ => false

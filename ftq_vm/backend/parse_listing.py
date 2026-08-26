@@ -8,16 +8,46 @@ The parser is written against the PRINTED FORM, not against the Lean source.  Th
 a parser derived from the same definitions it is meant to check would be no evidence.  If the
 printer emits something this cannot read, the listing is not an audit artifact and we want to know.
 
-GRAMMAR (exactly what `SysProg.prettyAt` emits)
+⚠⚠⚠ **THIS READS THE *LEGACY* DIALECT.  `SysProg.prettyAt` NO LONGER EMITS IT.**
+
+The header below used to read "exactly what `SysProg.prettyAt` emits" and that claim is now FALSE.
+The system layer's printed form changed and this reader did not follow it.  Measured, not assumed:
+all ELEVEN listings under `FormalRV/System/Exercises/*.sysprog` fail to parse here, and the
+26 files under `ftq_vm/listings/` are stale output of an emitter (`scripts/DumpListings.lean`,
+which calls `SysProg.pretty`) that today would print something this parser rejects.
+
+⚠ THE DIVERGENCES, EACH ONE A HARD PARSE FAILURE — do not "fix" one in isolation.  The engine
+behind this parser prices every hold in SURFACE-CODE CYCLES (`system_params.surface_holds`:
+`gate2q = d`), while the current language is REAL TIME IN NANOSECONDS (`opHoldNs`: `gate2q = 50`).
+Widening the grammar alone would let a current listing parse and then be priced on the cycle model
+— a silent ~1000x error, strictly worse than the clean refusal below.
+
+    what this reads (LEGACY)              what `SysProg.prettyAt` emits NOW
+    ────────────────────────────────      ─────────────────────────────────────────────
+    "for v in lo ..< hi every T:"         "for lo ≤ v < hi every T:"
+    time  := expr ("cy" | "ns")           time := expr " " ("ns"|"µs"|"ms"|"s")  ← SPACE, 4 units
+    site  := "q[" expr "]"                site := ("q"|"d"|"a") "[" expr "]"     ← 3 registers
+    "gate1q  gate=0" / "gate2q  gate=0"   "H" / "S" / "X" / "Z" / "CNOT" / "CZ"  ← named gates
+    (no such opcode)                      "idle_extract  patches=E  rounds=E"
+    (no such statement)                   "@t  call g(e, …)"  and  "gadget g(f, …) spans T:"
+    (no such statement)                   "resource { … }" / "spec { … }" / "machine { … }"
+    (no such statement)                   "params P" / "witness P=4"
+
+GRAMMAR (the legacy form this parser accepts)
 
     line   := INDENT (loop | op | "skip")
     loop   := "for " VAR " in " expr " ..< " expr " every " time ":"
-    op     := "@" time "  " kind "  " "[" site ("," site)* "]"
+    op     := "@" time "  " kind "  " "[" site ("," site)* "]" records?
     site   := "q[" expr "]"
+    records:= ("  -> [" band ("," band)* "]")?     records this op PRODUCES
+              ("  <- [" band ("," band)* "]")?     records this op CONSUMES
+              ("  consumes [" site ("," site)* "]")?   QUBITS this op DESTROYS
+    band   := "s[" expr ":" expr "]"               base : LENGTH, i.e. how many parity bits
     time   := expr ("cy" | "ns")
     kind   := "gate1q   gate=" N   | "gate2q   gate=" N
             | "measure  basis=" N  | "transit  channel=" N
-            | "request_ancilla"    | "request_magic  factory=" N
+            | "request_ancilla"    | "alloc_ancilla"    | "route"
+            | "request_magic  factory=" N
             | "decode_syndrome  rounds=" expr
             | "pauli_frame_update"
     expr   := infix + - * ^ over identifiers and literals, standard precedence
@@ -31,7 +61,7 @@ import re
 from dataclasses import dataclass
 
 from .expr import Add, Expr, Lit, Mul, Pow, Sub, Var
-from .parametric import OPERANDS, UNIVERSAL_OPERANDS, Loop, Op, VMError
+from .parametric import Band, OPERANDS, UNIVERSAL_OPERANDS, Loop, Op, VMError
 
 
 class ParseError(VMError):
@@ -132,7 +162,7 @@ def parse_expr(s: str) -> Expr:
 # ─────────────────────────────────────────────────────────────────────────────
 
 _LOOP = re.compile(r"for (\S+) in (.+?) \.\.< (.+?) every (.+?)(cy|ns):$")
-_OP = re.compile(r"@(.+?)(cy|ns)\s\s(.+?)\s\s\[(.*)\]$")
+_OP = re.compile(r"@(.+?)(cy|ns)\s\s(.+?)\s\s\[(.*?)\](?:\s+->\s*\[(.*?)\])?(?:\s+<-\s*\[(.*?)\])?(?:\s+consumes\s*\[(.*?)\])?\s*$")
 
 #: Opcodes, and which operand names each accepts.  ⚠ Parsed GENERICALLY as `opcode key=value...`
 #: rather than by one fixed regex per shape: the fixed table could not express an opcode with TWO
@@ -193,6 +223,30 @@ def _sites(s: str):
     return tuple(out)
 
 
+#: `s[base:len]` — a run of classical measurement records.  `len` is the BIT COUNT, syntactically.
+_BAND = re.compile(r"^s\[(.+?):(.+)\]$")
+
+
+def _bands(s: str):
+    """⚠ THE DECODER'S INPUT SIZE IS PARSED, NOT RECONSTRUCTED.
+
+    `s[0:2]` is two parity bits because it says two — at any code distance.  Nothing here consults a
+    `Machine`, which is the whole point: a quantity the listing does not state cannot be verified,
+    only assumed, and the previous model assumed `rounds x patches x checks_per_round`."""
+    s = s.strip()
+    if not s:
+        return ()
+    out = []
+    for p in (x.strip() for x in s.split(",")):
+        m = _BAND.match(p)
+        if not m:
+            raise ParseError(
+                f"record band {p!r} is not of the form s[base:len] — syndrome records must be "
+                f"named, and their COUNT must be written down rather than inferred from the code")
+        out.append(Band(base=parse_expr(m.group(1)), length=parse_expr(m.group(2))))
+    return tuple(out)
+
+
 @dataclass
 class _Line:
     ind: int
@@ -229,11 +283,28 @@ _PROVENANCE = re.compile(r"^#\s*schedule\s+(.*)$")
 _HOLDS = re.compile(r"^#\s*holds\s+(.*)$")
 
 
+def _is_header_body(body: str) -> bool:
+    """Does this look like a machine-emitted `name=value ...` header rather than PROSE?
+
+    ⚠ A COMMENT THAT BEGINS WITH THE HEADER'S KEYWORD WAS READ AS THE HEADER.  `_PROVENANCE` matches
+    `# schedule <rest>` anywhere in the file and `_provenance_of` took the FIRST match, so a prose
+    line — `#   schedule shape, and on a serial listing that property was implied by ...`, which is
+    a real line of `95_ParallelExtraction_d3.sysprog` — hijacked the header and raised
+    `provenance field 'shape,' is not name=<integer>` while the genuine `# schedule d=3 react=10000
+    factories=1` sat four lines below, unread.
+
+    ★ THE STRICTNESS IS KEPT EXACTLY WHERE IT MATTERS.  A line whose tokens all carry `=` is a
+    header ATTEMPT, and a bad value in one still raises — a typo'd `react=x` must not pass silently.
+    A line with a bare word in it was never a header, so it is prose and we keep scanning."""
+    toks = body.split()
+    return bool(toks) and all("=" in t for t in toks)
+
+
 def _holds_of(lines: list) -> "dict | None":
     """The compiler's own per-opcode hold table, if the listing declares one."""
     for raw in lines:
         m = _HOLDS.match(raw.strip())
-        if not m:
+        if not m or not _is_header_body(m.group(1)):
             continue
         out: dict = {}
         for tok in m.group(1).split():
@@ -248,7 +319,7 @@ def _holds_of(lines: list) -> "dict | None":
 def _provenance_of(lines: list) -> "dict | None":
     for raw in lines:
         m = _PROVENANCE.match(raw.strip())
-        if not m:
+        if not m or not _is_header_body(m.group(1)):
             continue
         out: dict = {}
         for tok in m.group(1).split():
@@ -294,12 +365,14 @@ def parse(listing: str, units: str = "cy"):
                 continue
             m = _OP.match(ln.text)
             if m:
-                at, u, kind_s, sites = m.groups()
+                at, u, kind_s, sites, writes, reads, consumes = m.groups()
                 if u != units:
                     raise ParseError(f"time in {u!r} but {units!r} expected: {ln.text!r}")
                 k, params = _kind_of(kind_s)
                 out.append(Op(kind=k, qubits=_sites(sites), at=parse_expr(at),
-                              logical=k in _LOGICAL, params=params))
+                              logical=k in _LOGICAL, params=params,
+                              writes=_bands(writes or ""), reads=_bands(reads or ""),
+                              consumes=_sites(consumes or "")))
                 j += 1
                 continue
             if ln.text == "skip":

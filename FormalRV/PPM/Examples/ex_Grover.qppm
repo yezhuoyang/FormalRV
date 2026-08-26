@@ -1,5 +1,13 @@
 params  n, k, s, anc, rec
 
+define binom(0, j)            = if j = 0 then 1 else 0
+define binom(m+1, j)          = if j = 0 then 1 else binom(m, j) + binom(m, j - 1)
+define grvSin(n)              = 1 / sqrt(2^n)
+define grvCos(n)              = sqrt(2^n - 1) / sqrt(2^n)
+define grvAmp(n, k)           = Σ j < k + 1 . (-1)^j * binom(2*k + 1, 2*j + 1)
+  * (grvCos(n))^(2*(k - j)) * (grvSin(n))^(2*j + 1)
+define groverProb(n, k)       = (grvAmp(n, k))^2
+
 gadget groverOracle(n, s, anc):
   for 0 <= i < n:
     if not (s >> i) % 2 = 1:

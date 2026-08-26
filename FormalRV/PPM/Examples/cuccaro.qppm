@@ -986,21 +986,87 @@ spec ccCtrlCompareConst:
   resource   { meas: bits·6+(bits·58+(6+(bits·58+bits·6))), frame: bits·8+(bits·58+(8+(bits·58+bits·8))), magicT: bits·7+bits·7, synthEps: 0 }
 
 spec ccCtrlModAddConst:
+  ∀ x < N . ∀ d < 2 .
+  requires   0 < bits  ∧  0 < N  ∧  (2 * N) ≤ 2^bits  ∧  0 < cst  ∧  cst < N
+  ∧  base + (2 * bits) + 1 ≤ dim  ∧  ctl < dim  ∧  flag < dim
+  ∧  ctl ≠ flag
+  ∧  (ctl < base   ∨  base + (2 * bits) + 1 ≤ ctl)
+  ∧  (flag < base  ∨  base + (2 * bits) + 1 ≤ flag)
+  assumes    {{ |0⟩_q[base] ⊗ |x⟩_q[base+1, base + (2 * bits) : 2)
+  ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2)
+  ⊗ |d⟩_q[ctl] ⊗ |0⟩_q[flag] }}
+  ensures    {{ |0⟩_q[base] ⊗ |(x + (d * cst)) % N⟩_q[base+1, base + (2 * bits) : 2)
+  ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2)
+  ⊗ |d⟩_q[ctl] ⊗ |0⟩_q[flag] }}
+  outcomes   none
   resource   { meas: bits·6+(bits·58+bits·58+bits·6)+(bits·58+(6+bits·58)+(bits·6+(bits·58+bits·58+bits·6)+(bits·6+(bits·58+(6+(bits·58+bits·6)))+6))), frame: bits·8+(bits·58+bits·58+bits·8)+(bits+bits·58+(8+(bits·58+bits))+(bits·8+(bits·58+bits·58+bits·8)+(bits·8+(bits·58+(8+(bits·58+bits·8)))+8))), magicT: bits·7+bits·7+(bits·7+bits·7+(bits·7+bits·7+(bits·7+bits·7))), synthEps: 0 }
 
 spec ccBoundedReduce:
+  ∀ x < 2^bits .
+  requires   0 < bits  ∧  0 < M  ∧  M ≤ 2^bits  ∧  x < 2 * M
+  ∧  base + (2 * bits) + 1 ≤ dim  ∧  flag < dim
+  ∧  (flag < base  ∨  base + (2 * bits) + 1 ≤ flag)
+  assumes    {{ |0⟩_q[base] ⊗ |x⟩_q[base+1, base + (2 * bits) : 2)
+  ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2) ⊗ |0⟩_q[flag] }}
+  ensures    {{ |0⟩_q[base] ⊗ |x % M⟩_q[base+1, base + (2 * bits) : 2)
+  ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2)
+  ⊗ |cmpGE(x, M)⟩_q[flag] }}
+  outcomes   none
   resource   { meas: bits·58+(6+bits·58)+(bits·6+(bits·58+bits·58+bits·6)+(bits·58+(6+bits·58))), frame: bits+bits·58+(8+(bits·58+bits))+(bits·8+(bits·58+bits·58+bits·8)+(bits+bits·58+(8+(bits·58+bits)))), magicT: bits·7+bits·7+(bits·7+bits·7+(bits·7+bits·7)), synthEps: 0 }
 
 spec ccModAddSkeleton:
+  ∀ x < N .
+  requires   0 < bits  ∧  0 < N  ∧  (2 * N) ≤ 2^bits  ∧  cst < N
+  ∧  base + (2 * bits) + 1 ≤ dim  ∧  flag < dim
+  ∧  flag ≠ base  ∧  flag ≠ base + (2 * bits)
+  ∧  (∀ i < bits . flag ≠ base + (2 * i) + 1)
+  ∧  (∀ i < bits . flag ≠ base + (2 * i) + 2)
+  assumes    {{ |0⟩_q[base] ⊗ |x⟩_q[base+1, base + (2 * bits) : 2)
+  ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2) ⊗ |0⟩_q[flag] }}
+  ensures    {{ |0⟩_q[base] ⊗ |x + cst⟩_q[base+1, base + (2 * bits) : 2)
+  ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2)
+  ⊗ |cmpGE(x + cst, N)⟩_q[flag] }}
+  outcomes   none
   resource   { meas: bits·58+bits·58+(bits·58+(6+bits·58)), frame: bits+(bits·58+bits·58+bits)+(bits+bits·58+(8+(bits·58+bits))), magicT: bits·7+bits·7+(bits·7+bits·7), synthEps: 0 }
 
 spec ccModAddDirty:
+  ∀ x < N .
+  requires   0 < bits  ∧  0 < N  ∧  (2 * N) ≤ 2^bits  ∧  cst < N
+  ∧  base + (2 * bits) + 1 ≤ dim  ∧  flag < dim
+  ∧  flag ≠ base  ∧  flag ≠ base + (2 * bits)
+  ∧  (∀ i < bits . flag ≠ base + (2 * i) + 1)
+  ∧  (∀ i < bits . flag ≠ base + (2 * i) + 2)
+  assumes    {{ |0⟩_q[base] ⊗ |x⟩_q[base+1, base + (2 * bits) : 2)
+  ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2) ⊗ |0⟩_q[flag] }}
+  ensures    {{ |0⟩_q[base] ⊗ |(x + cst) % N⟩_q[base+1, base + (2 * bits) : 2)
+  ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2)
+  ⊗ |cmpGE(x + cst, N)⟩_q[flag] }}
+  outcomes   none
   resource   { meas: bits·58+bits·58+(bits·58+(6+bits·58)+(bits·6+(bits·58+bits·58+bits·6))), frame: bits+(bits·58+bits·58+bits)+(bits+bits·58+(8+(bits·58+bits))+(bits·8+(bits·58+bits·58+bits·8))), magicT: bits·7+bits·7+(bits·7+bits·7+(bits·7+bits·7)), synthEps: 0 }
 
 spec ccModAddClean:
+  ∀ x < N .
+  requires   0 < bits  ∧  0 < N  ∧  (2 * N) ≤ 2^bits  ∧  0 < cst  ∧  cst < N
+  ∧  base + (2 * bits) + 1 ≤ dim  ∧  flag < dim
+  ∧  flag ≠ base  ∧  flag ≠ base + (2 * bits)
+  ∧  (∀ i < bits . flag ≠ base + (2 * i) + 1)
+  ∧  (∀ i < bits . flag ≠ base + (2 * i) + 2)
+  assumes    {{ |0⟩_q[base] ⊗ |x⟩_q[base+1, base + (2 * bits) : 2)
+  ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2) ⊗ |0⟩_q[flag] }}
+  ensures    {{ |0⟩_q[base] ⊗ |(x + cst) % N⟩_q[base+1, base + (2 * bits) : 2)
+  ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2) ⊗ |0⟩_q[flag] }}
+  outcomes   none
   resource   { meas: bits·58+bits·58+(bits·58+(6+bits·58)+(bits·6+(bits·58+bits·58+bits·6)))+(bits·58+(6+bits·58)), frame: bits+(bits·58+bits·58+bits)+(bits+bits·58+(8+(bits·58+bits))+(bits·8+(bits·58+bits·58+bits·8)))+(bits+bits·58+(8+(bits·58+bits))+1), magicT: bits·7+bits·7+(bits·7+bits·7+(bits·7+bits·7))+(bits·7+bits·7), synthEps: 0 }
 
 spec ccModAddCleanGate:
+  ∀ x < N .
+  requires   0 < bits  ∧  0 < N  ∧  (2 * N) ≤ 2^bits  ∧  0 < cst  ∧  cst < N
+  ∧  (2 * bits) + 3 ≤ dim
+  assumes    {{ |0⟩_q[2] ⊗ |x⟩_q[3, (2 * bits) + 2 : 2)
+  ⊗ |0⟩_q[4, (2 * bits) + 3 : 2) ⊗ |0⟩_q[1] }}
+  ensures    {{ |0⟩_q[2] ⊗ |(x + cst) % N⟩_q[3, (2 * bits) + 2 : 2)
+  ⊗ |0⟩_q[4, (2 * bits) + 3 : 2) ⊗ |0⟩_q[1] }}
+  outcomes   none
   resource   { meas: bits·58+bits·58+(bits·58+(6+bits·58)+(bits·6+(bits·58+bits·58+bits·6)))+(bits·58+(6+bits·58)), frame: bits+(bits·58+bits·58+bits)+(bits+bits·58+(8+(bits·58+bits))+(bits·8+(bits·58+bits·58+bits·8)))+(bits+bits·58+(8+(bits·58+bits))+1), magicT: bits·7+bits·7+(bits·7+bits·7+(bits·7+bits·7))+(bits·7+bits·7), synthEps: 0 }
 
 spec program:

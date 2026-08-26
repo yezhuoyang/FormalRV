@@ -20,6 +20,5 @@
     worked instances, counterexamples, and failure-isolation theorems.
 -/
 
-import FormalRV.System.Core.ScheduleCombinators
 import FormalRV.System.Compile.PPMScheduleContract
 import FormalRV.System.Compile.PPMContractInstances

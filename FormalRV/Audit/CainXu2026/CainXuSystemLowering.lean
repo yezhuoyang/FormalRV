@@ -128,6 +128,9 @@ def sysOpCount : FormalRV.System.SysProg.SysProg → Nat
   | .op _ => 1
   | .seq a b => sysOpCount a + sysOpCount b
   | .forRange _ _ _ _ b => sysOpCount b
+  -- ⚠ ZERO: this walk has no gadget table, so it cannot see a callee's operations.  The listings
+  --   this file counts are emitted by `emitLayer`, which produces no calls.
+  | .call _ _ _ => 0
 
 -- ★★★★ **EVERY MERGE CARRIES ITS OWN DECODE.**  `emitLayer` emits `|L|` merges and `|L|` decodes
 --      per layer, so the listing has exactly twice as many operations as the program has

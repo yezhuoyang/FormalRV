@@ -3,6 +3,18 @@ Regenerate the audit artifacts the FTQ-VM reads.
 
     LEAN_NUM_THREADS=1 lake env lean --run scripts/DumpListings.lean
 
+⚠⚠⚠ **DO NOT RUN THIS UNTIL `ftq_vm` READS THE CURRENT LANGUAGE.**  It calls
+`SysProg.pretty` — the CURRENT printer — and writes into `ftq_vm/listings/`, whose consumer
+(`ftq_vm/backend/parse_listing.py`) still speaks the PRE-MIGRATION dialect: cycles not
+nanoseconds, `in … ..<` not `lo ≤ v < hi`, no `call`, no `gadget`, no `idle_extract`, `q[…]`
+only.  MEASURED: 0 of the 26 checked-in listings contain ANY current construct, and 0 of the 11
+`FormalRV/System/Exercises/*.sysprog` parse in `ftq_vm` at all.
+
+★ RUNNING THIS WOULD SILENTLY REPLACE 26 READABLE FILES WITH 26 UNREADABLE ONES.  Worse, if the
+grammar were widened WITHOUT first porting the cost model, a current listing would parse and
+then be priced on the cycle table — a silent ~1000× error, strictly worse than today's clean
+refusal.  Port the ns cost model FIRST, the grammar second.
+
 The files under `ftq_vm/listings/` are checked in, and this script is the ONLY thing that may write
 them.  That is the provenance rule: the VM's round-trip (`ftq_vm/backend/roundtrip.py`) is evidence
 about the Lean program only if the text it reads is what Lean printed.  A hand-edited listing would

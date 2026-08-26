@@ -456,9 +456,19 @@ SAME depth as its header, so where a body ended was unrecoverable and a nested l
 the listing could not be parsed back.  A printed form that cannot be read is not an audit artifact.
 Depth is the delimiter.
 
-⚠ That the listing genuinely ROUND-TRIPS is checked OUTSIDE Lean, by the VM's parser
-(`ftq_vm/backend/parse_listing.py`), which reads this printer's output and re-derives the resources.
-A Lean theorem about indentation would only restate this definition; parsing it is the real test. -/
+⚠⚠⚠ **THIS USED TO SAY THE ROUND-TRIP WAS CHECKED OUTSIDE LEAN BY `ftq_vm/backend/parse_listing.py`.
+THAT CLAIM IS FALSE AND WAS FALSE FOR SOME TIME.**  MEASURED: **0 of the 11** shipped
+`FormalRV/System/Exercises/*.sysprog` parse in `ftq_vm`, and **0 of the 26** listings under
+`ftq_vm/listings/` contain a single current-language construct (`≤`, `µs`, `call`, `gadget`,
+`resource {`, `spec {`, `machine {`, `idle_extract`, `d[`, `a[`).  They are two disjoint dialects
+sharing one file extension: `ftq_vm`'s grammar is the pre-migration one and its cost model is
+still in CYCLES, disagreeing with `opHoldNs` by up to **60×** per opcode.
+
+★ THE ROUND-TRIP IS CHECKED IN LEAN NOW, and has been all along without this comment noticing:
+`#sys_roundtrip` in `FormalRV/QParamSys/ExampleCorpus.lean` parses each listing and re-prints it
+CHARACTER-FOR-CHARACTER, on all eleven, in CI in the cache-proof spelling.  An external checker
+would still be worth having — an independent parser is better evidence than a self-check — but
+citing one that cannot read the language is worse than citing none. -/
 def SysProg.prettyAt (ind : Nat) : SysProg → String
   | .skip => indent ind ++ "skip"
   | .op o => indent ind ++ o.pretty

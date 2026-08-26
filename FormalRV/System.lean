@@ -14,20 +14,13 @@ import FormalRV.System.DeviceLane.RoutingResourceModel
 import FormalRV.System.DeviceLane.DependencyGraph
 -- Decoder / syndrome-stream rate models
 import FormalRV.System.Decoder.DecoderBacklogModel
-import FormalRV.System.Decoder.DecodeLatencySensitivity
-import FormalRV.System.Decoder.ReactionLimitedRuntime
-import FormalRV.System.Decoder.SyndromeMeasurementLatency
-import FormalRV.System.Decoder.ResourceAuditGaps
 -- Magic-state pipeline (readiness, whole-circuit wait law)
 import FormalRV.System.Magic.MagicStateReadiness
 import FormalRV.System.Magic.MagicScheduleComplete
 -- Resource bounds: floors, ceilings, sensitivity
 import FormalRV.System.Bounds.ScheduleLowerBound
-import FormalRV.System.Bounds.NaiveSchedule
 import FormalRV.System.Bounds.NaiveUpperBound
-import FormalRV.System.Bounds.ScheduleBounds
 import FormalRV.System.Bounds.HardwareSensitivity
-import FormalRV.System.Bounds.ScheduleAdvance
 -- Gadget -> SysCall compilation (surface-code pipeline)
 import FormalRV.System.Compile.SurgeryGadgetToSysCalls
 -- W2: whole-program QEC-surgery -> SysCall driver (unique decode ids,
@@ -39,31 +32,21 @@ import FormalRV.System.Compile.SurfaceSystemCompile
 import FormalRV.System.Artifacts.LayeredArtifactInterface
 import FormalRV.System.Artifacts.CompressedRepeatSoundness
 -- Symbolic resource evaluator = canonical counters on the expansion
-import FormalRV.System.Artifacts.CompressedRepeat.ResourceCorrectness
 -- Worked examples & demos
 import FormalRV.System.Examples.SystemInvariantExamples
 import FormalRV.System.Examples.AdderSystem
-import FormalRV.System.Examples.ParallelismVerification
 import FormalRV.System.Examples.CostModelWeightDemo
 import FormalRV.System.Examples.ConcreteMachineFeasibility
 -- Hardware parameter records + canonical workload constants
 import FormalRV.System.Params.HardwareParams
-import FormalRV.System.Params.ZoneBudget
 import FormalRV.System.Params.RSA2048
 import FormalRV.System.Params.HardwareCatalog
 -- The facade (single coherent entry point)
-import FormalRV.System.FTFramework
 -- Composition bridge: System resource/runtime numbers tied to the verified composed circuit
-import FormalRV.System.Compose.VerifiedWorkloadBridge
 -- Composition bridge: the QEC board layer's placed/routed program PRICED as a whole device
 -- (data + magic factory + derived routing → the GE2021 22,071,129).  Lives on the supply side
 -- because it consumes hardware constants; the QEC files keep only the geometry
 -- (check_layering.py R1).
-import FormalRV.System.Compose.QECDeviceTotals
-import FormalRV.System.Compose.GE2021Timing
-import FormalRV.System.Compose.VanillaShorD25
-import FormalRV.System.Compose.VanillaShorAudit
-import FormalRV.System.ShorToQec
 import FormalRV.System.Machine
 import FormalRV.System.SysProg
 import FormalRV.System.VM

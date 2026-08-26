@@ -957,7 +957,7 @@ gadget gidneyMeasFirstRev(cb):
     frame X q[2]
 
 program[q: 3·n, c: 3·n+n]:
-  gidneyAddMeasured(n, 0) @ id()
+  gidneyAddMeasured(n, 3·n) @ id()
 
 spec gidneyAddMeasured:
   resource   { meas: (n-1)·122+52+(n·6+(19+((n-2)·31+25))), frame: (n-1)·124+50+(n·8+(25+((n-2)·41+33))), magicT: (n-1)·14+7, synthEps: 0 }

@@ -36,7 +36,6 @@
 
 import FormalRV.System.Bounds.NaiveUpperBound
 import FormalRV.System.Compile.SurfaceSystemCompile
-import FormalRV.System.Bounds.NaiveSchedule
 import FormalRV.System.Core.Architecture
 import FormalRV.Framework.PaperClaims
 import FormalRV.Audit.GidneyEkera2021.Infra.SystemZones

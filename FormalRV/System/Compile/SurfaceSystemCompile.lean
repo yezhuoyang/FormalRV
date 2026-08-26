@@ -37,7 +37,12 @@
   No `sorry`, no new `axiom`.
 -/
 
-import FormalRV.System.Examples.ParallelismVerification
+-- ⚠⚠ THESE TWO WERE ARRIVING TRANSITIVELY VIA `Examples.ParallelismVerification`, WHICH THIS
+--   FILE IMPORTED AND NEVER USED.  Deleting that module made the borrowed namespaces vanish and
+--   the errors pointed HERE, at the `open`s, not at the import that had been carrying them.
+--   ★ A DEAD IMPORT IS NOT INERT: it can be the only thing supplying a namespace.
+import FormalRV.System.Invariants.InvariantFramework
+import FormalRV.System.Core.Architecture
 import FormalRV.QEC.FrontendAlgebraic
 import FormalRV.QEC.LatticeSurgery.SurfaceShorResourceCount
 
