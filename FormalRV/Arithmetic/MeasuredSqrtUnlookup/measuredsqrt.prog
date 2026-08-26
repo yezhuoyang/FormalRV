@@ -17,20 +17,46 @@ define skTof(w1, w2)      = (4 * (2^w1 - 1)) + (2 * (2^w2 - 1))
 define skCliff(w1, w2, tOff) = (6 * (2^w1 - 1)) + (3 * (2^w2 - 1))
                                + (2 * (Σ k < 2^w1 . popc(2^w1, T[tOff + (k * 2^w2)])))
 
-gadget msuMeasBitUncompute[q: dim, c: 1](pos, w1, w2, base, tOff):
+# ⚠⚠⚠ **THE RECORD BASE IS A FORMAL NOW, AND IT HAD TO BECOME ONE: THE BLOCK WAS FALSE ON
+# **BOTH** BRANCHES AS WRITTEN (2026-08-26), AND NO `requires` CONJUNCT COULD HAVE REPAIRED IT.**
+#
+# A record slot LIVES ON A WIRE -- `toBaseCom` lowers `measure q ↦ c[s]` to `Com.meas q (X s)
+# cskip` and `when c[s]` to a branch on `Com.meas s`, with the record index NOT shifted by `off`
+# (`EmbedIsAMap.lean:15-28`).  With no record-base formal, clause (1d-iii)
+# (`Parser.lean:2479-2482`) does not merely PERMIT this unit's slot to be wire `0`, it REQUIRES it
+# -- and this block's own `assumes`/`ensures` pin wire `0` to `|1⟩`.  So the slot WAS the ancilla:
+#
+#   `H(pos) ; Com.meas pos (X 0) cskip ; Com.meas 0 (phaseup ; X pos) cskip`, wire 0 = |1⟩.
+#     outcome 1 (p = 1/2): `X 0` clears the ancilla, the `when` reads 0 and DOES NOT FIRE,
+#                          so `pos` stays `1` -- `ensures |0⟩_q[pos] ⊗ |1⟩_q[0]` false on BOTH kets.
+#     outcome 0 (p = 1/2): the ancilla is still 1, the `when` FIRES, `X pos` flips the collapsed
+#                          `|0⟩` to `|1⟩` -- `ensures |0⟩_q[pos]` false again.
+#   **2 of 2 branches, at every `b`, `a`, `y`.**  The `ensures` held of NO input.
+#
+# ⚠⚠ AND THE DEFECT PROPAGATED UPWARD AS A FICTION: `msuMeasWordUncompute[c: W]`'s note claimed
+# "each call owns a private 0-based slot (§9.6), so the parent sees `c[0, W)`".  It did not.
+# `resolveRecArgs` (`Parser.lean:2264`) rebases a call's record-base argument only for a gadget
+# that HAS such a formal, and only inside a `program` -- this file has neither -- so all `W`
+# inlined copies wrote the SAME wire `0`, and `Pr[ c[0, W) = mOut ] = 1/2^W` was a claim about a
+# one-wire band measured `W` times.
+#
+# ★ THE REPAIR IS §9.6's own shape, the one every other measuring gadget in the tree carries: an
+#   explicit base PARAMETER the caller allocates from.  `cb + j` at trip `j` is what makes the
+#   parent's `W` slots real, and `requires pos < cb` is what keeps the band off the data.
+gadget msuMeasBitUncompute[q: dim, c: cb + 1](pos, w1, w2, base, tOff, cb):
   H(pos)
-  measure pos ↦ c[0]
-  when c[0]:
+  measure pos ↦ c[cb]
+  when c[cb]:
     phPhaseupSkeleton(w1, w2, base, tOff) @ id()
     X(pos)
 
-gadget msuMeasWordUncompute[q: dim, c: W](W, posBase, posStride, w1, w2, base, tOff):
+gadget msuMeasWordUncompute[q: dim, c: cb + W](W, posBase, posStride, w1, w2, base, tOff, cb):
   for 0 ≤ j < W:
-    msuMeasBitUncompute(posBase + (posStride * j), w1, w2, base, tOff) @ id()
+    msuMeasBitUncompute(posBase + (posStride * j), w1, w2, base, tOff, cb + j) @ id()
 
-gadget msuAddThenUnlookup[q: dim, c: W](W, bits, qStart, w1, w2, base, tOff):
+gadget msuAddThenUnlookup[q: dim, c: cb + W](W, bits, qStart, w1, w2, base, tOff, cb):
   ccAdder(bits, qStart) @ id()
-  msuMeasWordUncompute(W, qStart + 2, 2, w1, w2, base, tOff) @ id()
+  msuMeasWordUncompute(W, qStart + 2, 2, w1, w2, base, tOff, cb) @ id()
 
 # ★★ THE MEASURED UNCOMPUTE IS STATABLE AFTER ALL, AND SEPARATING THE SORTS IS WHAT MAKES IT SO.
 # `measBitUncompute q P = H q ; meas q { P ; X q } { skip }` (`MeasuredLookupUncompute.lean:75`).
@@ -50,6 +76,7 @@ spec msuMeasBitUncompute:
   ∀ b < 2 . ∀ a < 2^w1 . ∀ y < 2^(2^w1) .
     requires   0 < w1  ∧  (∀ k < 2^w1 . T[tOff + (k * 2^w2)] < 2^(2^w1))
                ∧  (2 * (w1 + w2)) + 1 ≤ base  ∧  base + 2^w1 ≤ pos  ∧  pos < dim
+               ∧  pos < cb  ∧  cb < dim
     assumes    {{ |b⟩_q[pos] ⊗ |1⟩_q[0]
                     ⊗ |a⟩_q[1 + (2 * w2), 1 + (2 * (w1 + w2)) : 2)
                     ⊗ |0⟩_q[(2 * w2) + 2, (2 * (w1 + w2)) + 1 : 2)
@@ -58,18 +85,22 @@ spec msuMeasBitUncompute:
                     ⊗ |a⟩_q[1 + (2 * w2), 1 + (2 * (w1 + w2)) : 2)
                     ⊗ |0⟩_q[(2 * w2) + 2, (2 * (w1 + w2)) + 1 : 2)
                     ⊗ |y⟩_q[base, base + 2^w1) }}
-    outcomes   Pr[ c[0] = 1 ] = 1 / 2
+    outcomes   Pr[ c[cb] = 1 ] = 1 / 2
     resource   { toffoli: skTof(w1, w2), t: 7 * skTof(w1, w2),
                  clifford: skCliff(w1, w2, tOff) + 2, rot: 0, meas: 1 }
 
-# ★ ONE SLOT PER BIT, IN TIME ORDER.  Each call owns a private 0-based slot (§9.6), so the parent
-# sees `c[0, W)`; the `W` measurements are independent unbiased coins, hence `1 / 2^W` on any word.
+# ★ ONE SLOT PER BIT, IN TIME ORDER -- and the slot is `cb + j`, HANDED DOWN, not a private `0`.
+# ⚠ THE PREVIOUS NOTE HERE ("each call owns a private 0-based slot (§9.6), so the parent sees
+# `c[0, W)`") WAS FALSE, and it is what hid the defect above: nothing rebases a callee's slot,
+# so all `W` inlined copies wrote wire `0` and this band was one wire measured `W` times.
+# The `W` measurements are independent unbiased coins, hence `1 / 2^W` on any word.
 spec msuMeasWordUncompute:
   ∀ mOut < 2^W . ∀ a < 2^w1 . ∀ y < 2^(2^w1) . ∀ wv < 2^W .
     requires   0 < W  ∧  0 < w1  ∧  1 ≤ posStride
                ∧  (∀ k < 2^w1 . T[tOff + (k * 2^w2)] < 2^(2^w1))
                ∧  (2 * (w1 + w2)) + 1 ≤ base  ∧  base + 2^w1 ≤ posBase
                ∧  posBase + (posStride * W) ≤ dim
+               ∧  posBase + (posStride * W) ≤ cb  ∧  cb + W ≤ dim
     assumes    {{ |wv⟩_q[posBase, posBase + (posStride * W) : posStride) ⊗ |1⟩_q[0]
                     ⊗ |a⟩_q[1 + (2 * w2), 1 + (2 * (w1 + w2)) : 2)
                     ⊗ |0⟩_q[(2 * w2) + 2, (2 * (w1 + w2)) + 1 : 2)
@@ -78,7 +109,7 @@ spec msuMeasWordUncompute:
                     ⊗ |a⟩_q[1 + (2 * w2), 1 + (2 * (w1 + w2)) : 2)
                     ⊗ |0⟩_q[(2 * w2) + 2, (2 * (w1 + w2)) + 1 : 2)
                     ⊗ |y⟩_q[base, base + 2^w1) }}
-    outcomes   Pr[ c[0, W) = mOut ] = 1 / 2^W
+    outcomes   Pr[ c[cb, cb + W) = mOut ] = 1 / 2^W
     resource   { toffoli: W * skTof(w1, w2), t: 7 * W * skTof(w1, w2),
                  clifford: W * (skCliff(w1, w2, tOff) + 2), rot: 0, meas: W }
 
@@ -91,6 +122,7 @@ spec msuAddThenUnlookup:
                ∧  (∀ k < 2^w1 . T[tOff + (k * 2^w2)] < 2^(2^w1))
                ∧  (2 * (w1 + w2)) + 1 ≤ base  ∧  base + 2^w1 ≤ qStart
                ∧  qStart + (2 * bits) + 1 ≤ dim
+               ∧  qStart + (2 * bits) + 1 ≤ cb  ∧  cb + W ≤ dim
     assumes    {{ |0⟩_q[qStart] ⊗ |acc⟩_q[qStart + 1, qStart + (2 * bits) : 2)
                     ⊗ |wv⟩_q[qStart + 2, qStart + (2 * bits) + 1 : 2) ⊗ |1⟩_q[0]
                     ⊗ |a⟩_q[1 + (2 * w2), 1 + (2 * (w1 + w2)) : 2)
@@ -101,7 +133,7 @@ spec msuAddThenUnlookup:
                     ⊗ |a⟩_q[1 + (2 * w2), 1 + (2 * (w1 + w2)) : 2)
                     ⊗ |0⟩_q[(2 * w2) + 2, (2 * (w1 + w2)) + 1 : 2)
                     ⊗ |y⟩_q[base, base + 2^w1) }}
-    outcomes   Pr[ c[0, W) = mOut ] = 1 / 2^W
+    outcomes   Pr[ c[cb, cb + W) = mOut ] = 1 / 2^W
     resource   { toffoli: (2 * bits) + (W * skTof(w1, w2)),
                  t: (14 * bits) + (7 * W * skTof(w1, w2)),
                  clifford: (4 * bits) + (W * (skCliff(w1, w2, tOff) + 2)), rot: 0, meas: W }

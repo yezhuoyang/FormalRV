@@ -103,14 +103,14 @@ theorem msuMeasBitUncompute_resource_is_not_empty : rMB.resource ≠ [] := by
     the WORST-CASE branch, which is what a `resource` line means.  The `+2` Cliffords are the `H`
     outside the `when` and the `X` inside it — a row that had counted only one of them would be
     short by exactly `1` at every parameter, and no sampled point could tell which. -/
-theorem msuMeasBitUncompute_cost (W1 W2 BASE TO f : Nat) (posE : GExpr) (TVa : Nat → Nat)
+theorem msuMeasBitUncompute_cost (W1 W2 BASE TO f : Nat) (posE cbE : GExpr) (TVa : Nat → Nat)
     (env lenv : VarEnv) (aenv : ArrEnv)
     (hTa : ∀ (a b : Nat) (e : VarEnv),
       GExpr.eval e aenv (GExpr.idx "T" (GExpr.add (GExpr.lit a) (GExpr.lit b))) = TVa (a + b))
     (hf : 8*W1 + 8*W2 + 17 ≤ f) :
     Circ.cost? lenv aenv (elabAt msG aenv f env
         (Circ.call "msuMeasBitUncompute"
-          [posE, GExpr.lit W1, GExpr.lit W2, GExpr.lit BASE, GExpr.lit TO] MapExpr.idM))
+          [posE, GExpr.lit W1, GExpr.lit W2, GExpr.lit BASE, GExpr.lit TO, cbE] MapExpr.idM))
       = some { t := 7 * skT W1 W2, toff := skT W1 W2, cliff := skC W1 W2 TVa TO + 2,
                rot := 0, meas := 1 } := by
   obtain ⟨g, rfl⟩ : ∃ g, f = g + 6 := ⟨f - 6, by omega⟩
@@ -130,22 +130,23 @@ theorem msuMeasBitUncompute_cost (W1 W2 BASE TO f : Nat) (posE : GExpr) (TVa : N
       = some ({ cliff := 1 } : Cost) := rfl
   have hM : Circ.cost? lenv aenv
       (elabAt msG aenv (g+3) env
-        (Circ.measure (GExpr.lit (posE.eval env aenv)) (GExpr.lit 0)))
+        (Circ.measure (GExpr.lit (posE.eval env aenv)) (GExpr.lit (cbE.eval env aenv))))
       = some ({ meas := 1 } : Cost) := rfl
   have hX : Circ.cost? lenv aenv
       (elabAt msG aenv (g+1) env (Circ.X (GExpr.lit (posE.eval env aenv))))
       = some ({ cliff := 1 } : Cost) := rfl
   show (Circ.seq (elabAt msG aenv (g+4) env (Circ.H (GExpr.lit (posE.eval env aenv))))
         (Circ.seq (elabAt msG aenv (g+3) env
-            (Circ.measure (GExpr.lit (posE.eval env aenv)) (GExpr.lit 0)))
-          (Circ.cif (GExpr.lit 0)
+            (Circ.measure (GExpr.lit (posE.eval env aenv))
+              (GExpr.lit (cbE.eval env aenv))))
+          (Circ.cif (GExpr.lit (cbE.eval env aenv))
             (Circ.seq (elabAt msG aenv (g+1) env
                 (Circ.call "phPhaseupSkeleton"
                   [GExpr.lit W1, GExpr.lit W2, GExpr.lit BASE, GExpr.lit TO] MapExpr.idM))
               (elabAt msG aenv (g+1) env
                 (Circ.X (GExpr.lit (posE.eval env aenv)))))))).costN? 0 lenv aenv = _
   have hcif : Circ.cost? lenv aenv
-      (Circ.cif (GExpr.lit 0)
+      (Circ.cif (GExpr.lit (cbE.eval env aenv))
         (Circ.seq (elabAt msG aenv (g+1) env
             (Circ.call "phPhaseupSkeleton"
               [GExpr.lit W1, GExpr.lit W2, GExpr.lit BASE, GExpr.lit TO] MapExpr.idM))
@@ -307,7 +308,7 @@ theorem msuMeasWordUncompute_resource_is_not_empty : rMW.resource ≠ [] := by
 /-- ★★★★★★ **THE PRICED PARSE.**  ⚠ The cell's price does NOT move with `j`: the loop index reaches
     only the `pos` wire, and a wire index does not change a gate count.  So this is the CONSTANT
     cell case of the sum rule, and the `W` factor is `Finset.sum_const`. -/
-theorem msuMeasWordUncompute_cost (WD PB PS W1 W2 BASE TO f : Nat) (TVa : Nat → Nat)
+theorem msuMeasWordUncompute_cost (WD PB PS W1 W2 BASE TO CB f : Nat) (TVa : Nat → Nat)
     (env lenv : VarEnv) (aenv : ArrEnv)
     (hTa : ∀ (a b : Nat) (e : VarEnv),
       GExpr.eval e aenv (GExpr.idx "T" (GExpr.add (GExpr.lit a) (GExpr.lit b))) = TVa (a + b))
@@ -315,24 +316,26 @@ theorem msuMeasWordUncompute_cost (WD PB PS W1 W2 BASE TO f : Nat) (TVa : Nat �
     Circ.cost? lenv aenv (elabAt msG aenv (f+2) env
         (Circ.call "msuMeasWordUncompute"
           [GExpr.lit WD, GExpr.lit PB, GExpr.lit PS, GExpr.lit W1, GExpr.lit W2,
-           GExpr.lit BASE, GExpr.lit TO] MapExpr.idM))
+           GExpr.lit BASE, GExpr.lit TO, GExpr.lit CB] MapExpr.idM))
       = some { t := WD * (7 * skT W1 W2), toff := WD * skT W1 W2,
                cliff := WD * (skC W1 W2 TVa TO + 2), rot := 0, meas := WD } := by
   have hstep := FormalRV.QParamSpec.Grover.cost_call_forRange_sum
     (genv := msG) (aenv := aenv) env lenv f
     (name := "msuMeasWordUncompute") rfl
     [GExpr.lit WD, GExpr.lit PB, GExpr.lit PS, GExpr.lit W1, GExpr.lit W2,
-     GExpr.lit BASE, GExpr.lit TO]
+     GExpr.lit BASE, GExpr.lit TO, GExpr.lit CB]
     (m := MapExpr.idM) rfl rfl
     (v := "j") (lo := GExpr.lit 0) (hi := GExpr.lit WD)
     (cell := Circ.call "msuMeasBitUncompute"
       [GExpr.add (GExpr.lit PB) (GExpr.mul (GExpr.lit PS) (GExpr.var "j")),
-       GExpr.lit W1, GExpr.lit W2, GExpr.lit BASE, GExpr.lit TO] MapExpr.idM)
+       GExpr.lit W1, GExpr.lit W2, GExpr.lit BASE, GExpr.lit TO,
+       GExpr.add (GExpr.lit CB) (GExpr.var "j")] MapExpr.idM)
     rfl
     (fun _ => ({ t := 7 * skT W1 W2, toff := skT W1 W2, cliff := skC W1 W2 TVa TO + 2,
                  rot := 0, meas := 1 } : Cost))
     (fun k => msuMeasBitUncompute_cost W1 W2 BASE TO f
       (GExpr.add (GExpr.lit PB) (GExpr.mul (GExpr.lit PS) (GExpr.var "j")))
+      (GExpr.add (GExpr.lit CB) (GExpr.var "j"))
       TVa (("j", 0 + k) :: env) lenv aenv hTa hf)
   refine Eq.trans hstep ?_
   simp [GExpr.eval, Nat.mul_comm]
@@ -417,7 +420,7 @@ theorem msuAddThenUnlookup_resource_is_the_parse :
 theorem msuAddThenUnlookup_resource_is_not_empty : rMA.resource ≠ [] := by
   rw [msuAddThenUnlookup_resource_is_the_parse]; simp
 
-theorem msuAddThenUnlookup_cost (WD BITS QS W1 W2 BASE TO f : Nat) (TVa : Nat → Nat)
+theorem msuAddThenUnlookup_cost (WD BITS QS W1 W2 BASE TO CB f : Nat) (TVa : Nat → Nat)
     (env lenv : VarEnv) (aenv : ArrEnv)
     (hTa : ∀ (a b : Nat) (e : VarEnv),
       GExpr.eval e aenv (GExpr.idx "T" (GExpr.add (GExpr.lit a) (GExpr.lit b))) = TVa (a + b))
@@ -425,7 +428,7 @@ theorem msuAddThenUnlookup_cost (WD BITS QS W1 W2 BASE TO f : Nat) (TVa : Nat �
     Circ.cost? lenv aenv (elabAt msG aenv f env
         (Circ.call "msuAddThenUnlookup"
           [GExpr.lit WD, GExpr.lit BITS, GExpr.lit QS, GExpr.lit W1, GExpr.lit W2,
-           GExpr.lit BASE, GExpr.lit TO] MapExpr.idM))
+           GExpr.lit BASE, GExpr.lit TO, GExpr.lit CB] MapExpr.idM))
       = some { t := 14*BITS + WD * (7 * skT W1 W2), toff := 2*BITS + WD * skT W1 W2,
                cliff := 4*BITS + WD * (skC W1 W2 TVa TO + 2), rot := 0, meas := WD } := by
   obtain ⟨g, rfl⟩ : ∃ g, f = g + 11 := ⟨f - 11, by omega⟩
@@ -433,17 +436,18 @@ theorem msuAddThenUnlookup_cost (WD BITS QS W1 W2 BASE TO f : Nat) (TVa : Nat �
   have hW : Circ.cost? lenv aenv (elabAt msG aenv (g+9) env
       (Circ.call "msuMeasWordUncompute"
         [GExpr.lit WD, GExpr.lit (QS+2), GExpr.lit 2, GExpr.lit W1, GExpr.lit W2,
-         GExpr.lit BASE, GExpr.lit TO] MapExpr.idM))
+         GExpr.lit BASE, GExpr.lit TO, GExpr.lit CB] MapExpr.idM))
       = some { t := WD * (7 * skT W1 W2), toff := WD * skT W1 W2,
                cliff := WD * (skC W1 W2 TVa TO + 2), rot := 0, meas := WD } :=
-    msuMeasWordUncompute_cost WD (QS+2) 2 W1 W2 BASE TO (g+7) TVa env lenv aenv hTa (by omega)
+    msuMeasWordUncompute_cost WD (QS+2) 2 W1 W2 BASE TO CB (g+7) TVa env lenv aenv hTa
+      (by omega)
   show (Circ.seq
       (elabAt msG aenv (g+9) env
         (Circ.call "ccAdder" [GExpr.lit BITS, GExpr.lit QS] MapExpr.idM))
       (elabAt msG aenv (g+9) env
         (Circ.call "msuMeasWordUncompute"
           [GExpr.lit WD, GExpr.lit (QS+2), GExpr.lit 2, GExpr.lit W1, GExpr.lit W2,
-           GExpr.lit BASE, GExpr.lit TO] MapExpr.idM))).costN? 0 lenv aenv = _
+           GExpr.lit BASE, GExpr.lit TO, GExpr.lit CB] MapExpr.idM))).costN? 0 lenv aenv = _
   refine Eq.trans (cost_seq hA hW) ?_
   simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq]
   and_intros <;> first | trivial | omega
