@@ -1504,4 +1504,127 @@ theorem gidney2025_R_count_parsed (dim mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eL
     refine congrArg _ ?_
     rw [topCost_cliff (hmx := hmx) (hmy := hmy)]
 
+/-! ### §33e ★★★★★★ **`gidney2025` — THE TWENTY-FIFTH COLUMN, WELDED** -/
+
+set_option maxHeartbeats 1000000 in
+/-- ★★★★★★ **THE WHOLE-PROGRAM COLUMN HOLDS** — `toffoli`, `t`, `clifford`, `rot`, `meas`, on the
+    ELABORATED PROGRAM, at ABSTRACT widths, against a REAL `Tanf` AND a REAL `Tbar`.
+
+★ FAITHFULNESS, SAID ONCE MORE AT THE TOP: Gidney 2025 publishes **Toffolis and qubits**
+(`tbl:logical-costs`) and `Additions|Lookups|Phaseups|Toffolis` (`tbl:subroutine-tallies`).  There
+is NO Clifford, T or measurement column in the paper, so those three keys say "the circuit agrees
+with our own `resource` line", never "the circuit agrees with Gidney".  ⚠ And `specCostOK`
+constrains five keys of the nine — `spec gidney2025` happens to write exactly those five, so for
+this one block "five of nine" costs nothing. -/
+theorem gidney2025_R_count_parsed_holds
+    (dim mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+     psv o1v o3av o3bv o3cv o4v mxv myv jg : Nat) (tanf tbar : Nat → Nat)
+    (env lenv : VarEnv) (off : Nat) (aenv : ArrEnv)
+    (hanf : aenv.find? (fun p => p.1 == "Tanf") = some ("Tanf", tanf))
+    (hbar : aenv.find? (fun p => p.1 == "Tbar") = some ("Tbar", tbar))
+    (hmv : (GExpr.var "m").eval env aenv = mv)
+    (hmb : (GExpr.var "maskBits").eval env aenv = mbv)
+    (hP : (GExpr.var "P").eval env aenv = Pv)
+    (hW1 : (GExpr.var "W1").eval env aenv = W1v)
+    (hw1 : (GExpr.var "w1").eval env aenv = w1v)
+    (hDv : (GExpr.var "D").eval env aenv = Dv)
+    (hcl : (GExpr.var "cl").eval env aenv = clv)
+    (hw3 : (GExpr.var "w3").eval env aenv = w3v)
+    (hWA : (GExpr.var "W3a").eval env aenv = W3av)
+    (hWB : (GExpr.var "W3b").eval env aenv = W3bv)
+    (hell : (GExpr.var "ell").eval env aenv = eLv + 1)
+    (hw4 : (GExpr.var "w4").eval env aenv = w4v)
+    (hW4 : (GExpr.var "W4").eval env aenv = W4v)
+    (hfv : (GExpr.var "f").eval env aenv = eFv + 1)
+    (htr : (GExpr.var "trunc").eval env aenv = trv)
+    (hps : (GExpr.var "primeStride").eval env aenv = psv)
+    (ho1 : (GExpr.var "offL1").eval env aenv = o1v)
+    (ho3b : (GExpr.var "offL3b").eval env aenv = o3bv)
+    (ho3c : (GExpr.var "offL3c").eval env aenv = o3cv)
+    (ho4 : (GExpr.var "offL4").eval env aenv = o4v)
+    (hmxE : (GExpr.var "mx").eval env aenv = mxv)
+    (hmyE : (GExpr.var "my").eval env aenv = myv)
+    (hgb : (GExpr.var "gradBits").eval env aenv = jg + 2)
+    (hPm1 : ∀ k, k < Pv → (GExpr.idx "Pm1" (GExpr.lit k)).eval env aenv = pAtN k - 1)
+    (hPmod : ∀ k, k < Pv → (GExpr.idx "Pmod" (GExpr.lit k)).eval env aenv = pAtN k)
+    (hw12 : 2 ≤ w1v) (hD2 : 2 ≤ Dv) (hcl2 : 2 ≤ clv) (hw3p : 1 ≤ w3v) (hw4p : 2 ≤ w4v)
+    (hm2 : W1v * w1v < mv + w1v) (hclD : clv ≤ Dv) (hclbig : 65171 ≤ 2 ^ clv)
+    (hWa : 2 ≤ W3av) (hWb : 1 ≤ W3bv) (hmx : 1 ≤ mxv) (hmy : 1 ≤ myv) :
+    SpecCost env aenv (elabAt gGadgets aenv (off + 60) env gProgC) gTopReq gDefs 64
+      (gCtxTop dim mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+         psv o1v o3av o3bv o3cv o4v mxv myv jg tanf tbar) :=
+  Meaning.SpecCost.intro
+    (gidney2025_elab_cost env env off mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+      psv o1v o3bv o3cv o4v mxv myv jg tanf tbar hanf hbar hmv hmb hP hW1 hw1 hDv hcl hw3 hWA
+      hWB hell hw4 hW4 hfv htr hps ho1 ho3b ho3c ho4 hmxE hmyE hgb hPm1 hPmod
+      hw12 hD2 hcl2 hw3p hw4p)
+    (gidney2025_R_count_parsed dim mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+      psv o1v o3av o3bv o3cv o4v mxv myv jg tanf tbar hD2 hm2 hcl2 hclD hclbig hWa hWb hmx hmy)
+
+/-! ### §33f ⚠⚠ THE CONTROLS, AND THE ONE PRECONDITION THE ARTIFACT DOES NOT STATE -/
+
+/-- ★ THE WITNESS ENVIRONMENT.  Every value here is a row of
+    `python scripts/ProbeG25OnePrimeAdmissible.py --top`. -/
+def gTopEnv : VarEnv :=
+  [ ("m", 4), ("maskBits", 1), ("P", 2)
+  , ("W1", 2), ("w1", 2), ("D", 21), ("cl", 17)
+  , ("w3", 2), ("W3a", 9), ("W3b", 8), ("ell", 16), ("w4", 2), ("W4", 9), ("f", 24)
+  , ("trunc", 14000000), ("primeStride", 8192)
+  , ("offL1", 0), ("offL3a", 1024), ("offL3b", 2048), ("offL3c", 3072), ("offL4", 4096)
+  , ("mx", 3), ("my", 1), ("gradBits", 4)
+  , ("gradBase", 0), ("expBase", 12), ("dlogBase", 16), ("accBase", 85), ("resBase", 163)
+  , ("helpBase", 217), ("addrBase", 271), ("ppBase", 279), ("top", 295)
+  , ("recBase", 34949), ("recTop", 35007), ("ehLogD", 3) ]
+
+def gTopArr : ArrEnv :=
+  [ ("Tanf", fun j => (7 * j + 3) % 8), ("Tbar", fun j => (7 * j + 8) % 8)
+  , ("Pmod", pAtN), ("Pm1", fun k => pAtN k - 1) ]
+
+/-- ⚠⚠⚠ **ANTI-VACUITY AT A POINT WHERE 44 OF `spec gidney2025`'s 44 OWN CONJUNCTS HOLD — AND THE
+    POINT IS A DERIVATION, NOT A SEARCH.**
+
+`python scripts/ProbeG25OnePrimeAdmissible.py --top` prints all 45 rows and reports **45 of 45
+TRUE — 44 from the block's OWN `requires`, 1 from its CALLEE's and ABSENT from its own**, at
+
+    P = 2  maskBits = 1  D = 21  cl = 17  ell = 16  w3 = 2  W3a = 9  W3b = 8
+    w1 = 2  W1 = 2  m = 4  w4 = 2  W4 = 9  f = 24  trunc = 14000000
+    mx = 3  my = 1  gradBits = 4  ehLogD = 3
+    gradBase 0  expBase 12  dlogBase 16  accBase 85  resBase 163  helpBase 217
+    addrBase 271  ppBase 279  top 295  cb 34939  recBase 34949  recTop 35007  dim 35007
+
+⚠⚠ **`--only gidney2025` IS `12000 tried / 12000 DISCARDED`, AND NO `--points` WOULD HAVE HELPED**
+— the conjuncts fight each other and the point has to be DERIVED:
+`pAt(i)−1 < 2^cl` forces `cl ≥ 17`; `2 ≤ mx − my` with `1 ≤ my` forces `m ≥ 4`; `m < 2^(D−cl)` then
+forces `D − cl ≥ 3`; `cl ≤ W3a·w3` at `w3 = 2` forces `W3a ≥ 9`; `ell + 1 ≤ W4·w4` forces `W4 ≥ 9`;
+and `P·W4·(Mtrunc(765770679491,20) − 1) < trunc ≤ 2^f` with `Mtrunc = 730295` forces `f ≥ 24`.
+Each of those six is a printed ROW of the checker, not a sentence in this docstring.
+
+★ **`spec gidney2025` HAS NO BINDER PREFIX** — the block opens straight into `requires`.  Checked,
+not assumed: a peer lost a column to a witness that met every conjunct under the WRONG prefix.
+
+⚠ `P = 2`, `gradBits = 4` AND `mx ≠ my` ARE LOAD-BEARING.  `P = 1` satisfies every conjunct and
+would let a ledger that collapsed the prime-indexed `Σ` pass.  `gradBits = 3` would make
+`max(0, gradBits − 3) = 0` and the `rot` column would be tested by nothing; at `4` it is `1`.
+`mx = my` would make the two `gQftMeasure` columns identical and a swapped pair invisible. -/
+theorem gidney2025_column_is_satisfiable :
+    SpecCost gTopEnv gTopArr (elabAt gGadgets gTopArr (0 + 60) gTopEnv gProgC) gTopReq gDefs 64
+      (gCtxTop 35007 4 1 2 2 2 21 17 2 9 8 15 2 9 23 14000000 8192 0 1024 2048 3072 4096 3 1 2
+        (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)) :=
+  gidney2025_R_count_parsed_holds 35007 4 1 2 2 2 21 17 2 9 8 15 2 9 23 14000000
+    8192 0 1024 2048 3072 4096 3 1 2
+    (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8) gTopEnv gTopEnv 0 gTopArr
+    rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl
+    rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl
+    (fun k _ => rfl) (fun k _ => rfl)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num)
+
+/-- ⚠ `gidney2025` IS A `program` BLOCK, SO THERE IS NO `.call` TO REFUSE — the `∃` in `SpecCost`
+    is still load-bearing, but what it excludes here is an UNDER-FUELLED elaborate: at fuel `0`
+    the program is still a `.call`-carrying `Circ` and `Circ.cost?` is `none`. -/
+theorem gidney2025_unelaborated_program_refuses_to_price :
+    Circ.cost? gTopEnv gTopArr gProgC = none := by
+  rw [gidney2025_program_is_the_parse]; rfl
+
 end FormalRV.Audit.Gidney2025.ResourceProof
