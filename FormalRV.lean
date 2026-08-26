@@ -1887,3 +1887,6 @@ import FormalRV.QParamSpecSys.Pins
 --   AND outside CI — while its own header claimed "both spellings are in CI for exactly this
 --   reason".  That claim was false when written.
 import FormalRV.QParamSpecSys.Laws
+-- ★ The BOUNDS rail: the lower bound and the meta-theorems that make it one.  ⚠ Left out of the
+--   closure while `Bounds.lean` was untracked; it is committed now, so the obligation builds.
+import FormalRV.QParamSpecSys.BoundsProofs
