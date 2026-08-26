@@ -1,15 +1,15 @@
 /-
-  FormalRV.Audit.Gidney2025.ResourceWitness — ★★★★★ **THE NUMERIC CONTROLS FOR §31 AND §32, IN
-  THEIR OWN MODULE BECAUSE THE KERNEL RAN OUT OF MEMORY.**
+  FormalRV.Audit.Gidney2025.ResourceWitness — ★★★★★ **§31's NUMERIC CONTROLS, IN THEIR OWN MODULE BECAUSE
+  THE ELABORATOR RAN OUT OF MEMORY.**
 
-  ⚠⚠ THIS SPLIT IS A MEASUREMENT, NOT A PREFERENCE.  With these five theorems inside
-  `ResourceProof.lean` the build FAILED with `(kernel) excessive memory consumption detected` at
-  three of them — `gOnePrime_column_is_not_table_blind`, `gApproxModexp_witness_cost` and
-  `gApproxModexp_sum_is_not_a_product`.  The cap is real and deliberate (`lakefile.toml`
-  `moreLeanArgs = ["-M", "8000"]`, added after two Lean OOM crashes on this machine), it is
-  PER-PROCESS, and a 15 000-line module that also kernel-evaluates six `Finset.sum` ledgers at
-  `W3a = W3b = 8` over two primes does not fit under it.  Splitting gives these five their own
-  8 GB.
+  ⚠⚠ THIS SPLIT IS A MEASUREMENT, NOT A PREFERENCE.  With all five of §31's and §32's numeric
+  controls inside `ResourceProof.lean` the build FAILED — `(kernel) excessive memory consumption
+  detected` at three of them.  Moving all five into ONE module then failed too, and differently:
+  `excessive memory consumption detected at 'interpreter'`, i.e. it was `decide`'s ELABORATION, not
+  the kernel replay.  So they are split TWO ways, and this file holds §31's three; §32's two are in
+  `ResourceWitnessApprox.lean`.  The cap is real and deliberate (`lakefile.toml`
+  `moreLeanArgs = ["-M", "8000"]`, added after two Lean OOM crashes on this machine) and it is
+  PER-PROCESS.  ★ THE SPLIT POINT WAS MEASURED AT EACH STEP, NOT GUESSED — twice.
 
   ★ NOTHING HERE IS LOAD-BEARING FOR A COLUMN.  Every `*_column_is_satisfiable` and every
   `*_R_count_parsed_holds` lives in `ResourceProof.lean` and does NOT depend on this file.  These
@@ -104,58 +104,9 @@ theorem gOnePrime_column_is_not_table_blind :
     · simp only [onePrimeCost, FormalRV.QParamSpec.Grover.cost_add_eq]
       decide
 
-set_option maxHeartbeats 8000000 in
-/-- ★★★ **THE WITNESS PRICES SOMETHING, AND HERE IS WHAT.**  Measured off this ledger at the
-    admissible `P = 2` point, then written down.
-
-★ `18363 = 2·9173 + 17` — twice §31's per-prime Toffoli count plus `tailToffN 1 2 17`, and
-`128541 = 7·18363`.  A `t` key that had drifted on the TAIL alone (which §31 cannot see) would
-fail here. -/
-theorem gApproxModexp_witness_cost :
-    (approxCost 1 2 1 2 2 17 16 2 8 8 15 2 1 1 4 8192 0 2048 3072 4096
-       (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)).toff = 18363
-  ∧ (approxCost 1 2 1 2 2 17 16 2 8 8 15 2 1 1 4 8192 0 2048 3072 4096
-       (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)).t = 128541
-  ∧ (approxCost 1 2 1 2 2 17 16 2 8 8 15 2 1 1 4 8192 0 2048 3072 4096
-       (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)).meas = 27391
-  ∧ (approxCost 1 2 1 2 2 17 16 2 8 8 15 2 1 1 4 8192 0 2048 3072 4096
-       (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)).rot = 0
-  ∧ (approxCost 1 2 1 2 2 17 16 2 8 8 15 2 1 1 4 8192 0 2048 3072 4096
-       (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)).cliff = 366326 := by
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;>
-    · simp only [approxCost, primesCost, onePrimeAt, scatterBandCost, tailCost,
-        FormalRV.QParamSpec.Grover.cost_add_eq]
-      decide
-
-set_option maxHeartbeats 8000000 in
-/-- ★★★★★★ **THE `Σ` REALLY VARIES WITH `i` — AND THIS IS THE CONTROL `P = 1` COULD NOT BE.**
-
-`cliffOnePrime(i)` reads `pAt(i)` in four places and three `i·primeStride + off…` cube offsets.
-At the witness the two primes cost **182813** and **183105** Cliffords: DIFFERENT numbers.  A
-ledger that had collapsed `Σ i < P . cliffOnePrime(i)` to `P · cliffOnePrime(0)` — the single most
-likely way to get a prime-indexed sum wrong, and the shape `toffApprox` and `measApprox` genuinely
-DO have — would give `365626` here and fail.
-
-⚠ The `toffoli` and `meas` keys are NOT protected by this: `toffOnePrime` and `measOnePrime` do not
-read `i` at all, so for those two keys the collapse is CORRECT and this control says nothing.
-That asymmetry is the artifact's, not ours, and it is why the control is stated on `clifford`. -/
-theorem gApproxModexp_sum_is_not_a_product :
-    (onePrimeAt 1 2 2 17 16 2 8 8 15 2 1 1 4 8192 0 2048 3072 4096
-       (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8) 0).cliff = 182813
-  ∧ (onePrimeAt 1 2 2 17 16 2 8 8 15 2 1 1 4 8192 0 2048 3072 4096
-       (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8) 1).cliff = 183105
-  ∧ (onePrimeAt 1 2 2 17 16 2 8 8 15 2 1 1 4 8192 0 2048 3072 4096
-       (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8) 0).cliff
-      ≠ (onePrimeAt 1 2 2 17 16 2 8 8 15 2 1 1 4 8192 0 2048 3072 4096
-           (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8) 1).cliff := by
-  refine ⟨?_, ?_, ?_⟩ <;>
-    · simp only [onePrimeAt, onePrimeCost, FormalRV.QParamSpec.Grover.cost_add_eq]
-      decide
 
 #print axioms gOnePrime_witness_cost
 #print axioms gOnePrime_declared_band_is_meas_minus_persistent_fixups
 #print axioms gOnePrime_column_is_not_table_blind
-#print axioms gApproxModexp_witness_cost
-#print axioms gApproxModexp_sum_is_not_a_product
 
 end FormalRV.Audit.Gidney2025.ResourceProof
