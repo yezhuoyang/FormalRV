@@ -207,7 +207,18 @@ def elabSysResource : CommandElab := fun stx => do
                 (fun t => (r.1, t.1, t.2.1, t.2.2)))
             if !bad.isEmpty then
               throwError s!"#sys_resource: {p} claims `feasible: 1` but {bad.length} instructions                             start before their release or oversubscribe a resource; first                             (region, idx, release, start) = {bad.take 1}"
+          -- ⚠⚠⚠ **TIGHTNESS ON AN INFEASIBLE SCHEDULE IS MEANINGLESS, AND THIS DID NOT CHECK.**
+          --   A listing could declare `tight: 1` WITHOUT `feasible: 1` and get a tightness verdict
+          --   on a schedule that violates its own releases or oversubscribes an axis.  `tightAt`
+          --   asks "could it have started earlier"; that question presupposes the placement is
+          --   legal at all.  Refuse the PRECONDITION first, and name it as a precondition rather
+          --   than reporting a tightness failure for what is really a feasibility failure.
           if declared sched "tight" == some 1 then
+            let unfit := (regionsOf f).flatMap (fun r =>
+              (unfitOps P bg cap (tasksOfRegion P f.env f.gadgets r.2)).map
+                (fun t => (r.1, t.1, t.2.1, t.2.2)))
+            if !unfit.isEmpty then
+              throwError s!"#sys_resource: {p} claims `tight: 1` but its schedule is NOT FEASIBLE: {unfit.length} instructions start before their release or oversubscribe a resource; first (region, idx, release, start) = {unfit.take 1}.  Tightness presupposes a legal placement -- fix feasibility first."
             let bad := badSchedule P f ms
             if !bad.isEmpty then
               throwError s!"#sys_resource: {p} claims `tight: 1` but {bad.length} instructions                             could have started earlier; first (region, idx, release, start) =                             {bad.take 1}.  Either the schedule is not tight or a resource that                             should have blocked it is not declared."

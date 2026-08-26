@@ -972,6 +972,25 @@ bound must never fail in. -/
 /-! ★ AND THE BOUND IS ATTAINED HERE: the greedy schedule MEETS the critical path, so this region is
 **PROVABLY OPTIMAL** — no schedule of it can be shorter.  ⚠ A one-sided certificate: `false` would
 mean nothing either way, since the relaxation is not tight in general. -/
+/-! ## ⚠⚠⚠ **THE CERTIFICATE WAS ASSERTED WITHOUT ITS OWN HYPOTHESIS.**
+
+`BoundsProofs.lowerBound_le_achieved` holds **for FEASIBLE schedules**.  `isProvablyOptimalFast` is
+just `achievedMakespan == lowerBound` — a comparison of two computations, which says nothing at all
+unless the schedule it is computed on actually satisfies its releases and its caps.  This file
+contained **zero** occurrences of `scheduleFeasible`, and pinned the certificate anyway.
+
+★ THAT IS NOT HYPOTHETICAL HERE: `96_ParallelMagic_d3` measured `lowerBound = 580 000` against
+`achievedMakespan = 145 000` — a bound ABOVE the achieved makespan, which is only possible when the
+hypothesis fails.  Had that region been the one pinned, an unconditioned guard would have read as a
+result.
+
+⚠⚠ CREDIT WHERE DUE: another session working the `Audit/*/ResourceProof.lean` lane reported this
+exact shape — `specCostOK` not conditioned on `requires`, so a column could be true, its module could
+build EXIT 0, and its anti-vacuity witness could sit at a point where the block is PROVABLY FALSE
+(four times in one day, three of them at the counterexample itself).  They suspected it was live on
+this rail too.  It was.  **EVALUATE EVERY CONJUNCT *AT* THE WITNESS.** -/
+#guard FormalRV.QParamSpecSys.scheduleFeasible P3 FormalRV.QParamSpecSys.noBackground srCap srTasks
+
 #guard FormalRV.QParamSpecSys.isProvablyOptimalFast P3 srCap srTasks
 
 /-! ⚠⚠ THE COMPANION THAT STOPS THIS READING AS MORE THAN IT IS.  The area bound is FAR below the
