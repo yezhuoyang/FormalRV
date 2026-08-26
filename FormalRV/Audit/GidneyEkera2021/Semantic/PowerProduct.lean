@@ -591,4 +591,278 @@ theorem pp_lower (dim addrBase ppBase k gf : Nat) (env : VarEnv)
     · exact pp_outer_lower dim addrBase ppBase k gf env hab hpb hk
 
 
+/-! ### §6g THE ACT MEETS THE CIRCUIT — `CorpusRail` §5, at each of the two levels
+
+★ Nothing new here: `c_eval_loop_basis` is the corpus's ordinary basis loop rule and it is used
+twice, once per level.  The only work is the well-typedness side conditions, and every one of them
+comes from the block's own `requires` (`addrBase + k ≤ ppBase`, `ppBase + 2^k ≤ dim`). -/
+
+theorem ppInnerCom_basis (dim addrBase ppBase i k s : Nat) (hik : i < k)
+    (hsep : addrBase + k ≤ ppBase) (hdim : ppBase + 2 ^ k ≤ dim) (hs : 1 + s < 2 ^ i)
+    (f : BasisFn) :
+    c_eval (ppInnerCom dim addrBase ppBase i s) (pureOf dim f)
+      = pureOf dim (ppInnerAct addrBase ppBase i s f) := by
+  have hii : (2 : Nat) ^ (i + 1) ≤ 2 ^ k := Nat.pow_le_pow_right (by omega) (by omega)
+  have hp : (2 : Nat) ^ i + 2 ^ i = 2 ^ (i + 1) := by rw [pow_succ]; omega
+  exact c_eval_ccx_pure dim _ _ _ (by omega) (by omega) (by omega)
+    (by omega) (by omega) (by omega) f
+
+/-- the inner loop, as a basis map. -/
+theorem ppInnerLoop_basis (dim addrBase ppBase i k : Nat) (hik : i < k)
+    (hsep : addrBase + k ≤ ppBase) (hdim : ppBase + 2 ^ k ≤ dim) (f : BasisFn) :
+    c_eval ((List.range (2 ^ i - 1)).foldl
+        (fun acc s => Com.useq acc (ppInnerCom dim addrBase ppBase i s)) Com.cskip)
+        (pureOf dim f)
+      = pureOf dim ((List.range (2 ^ i - 1)).foldl
+          (fun g s => ppInnerAct addrBase ppBase i s g) f) :=
+  c_eval_loop_basis (fun s => ppInnerCom dim addrBase ppBase i s)
+    (fun s g => ppInnerAct addrBase ppBase i s g) (List.range (2 ^ i - 1))
+    (fun s hs g => ppInnerCom_basis dim addrBase ppBase i k s hik hsep hdim
+      (by have := List.mem_range.mp hs; omega) g) f
+
+set_option maxHeartbeats 1000000 in
+/-- one whole outer trip, as a basis map — the seeding `CX` then the inner loop. -/
+theorem ppOuterCom_basis (dim addrBase ppBase k t : Nat) (hik : 1 + t < k)
+    (hsep : addrBase + k ≤ ppBase) (hdim : ppBase + 2 ^ k ≤ dim) (f : BasisFn) :
+    c_eval (ppOuterCom dim addrBase ppBase t) (pureOf dim f)
+      = pureOf dim (ppOuterAct addrBase ppBase t f) := by
+  have hii : (2 : Nat) ^ (1 + t + 1) ≤ 2 ^ k := Nat.pow_le_pow_right (by omega) (by omega)
+  have hp : (2 : Nat) ^ (1 + t) + 2 ^ (1 + t) = 2 ^ (1 + t + 1) := by rw [pow_succ]; omega
+  have h1 : (1 : Nat) ≤ 2 ^ (1 + t) := Nat.one_le_two_pow
+  -- ⚠ THE TWO ACTS EXPLICITLY.  `c_eval_useq_basis`'s conclusion is `pureOf (a2 (a1 f))`; left
+  --   as metavariables it must guess them from `ppOuterAct`, and the whnf budget goes.
+  refine c_eval_useq_basis _ _
+    (fun g => update g (ppBase + 2 ^ (1 + t))
+      (xor (g (ppBase + 2 ^ (1 + t))) (g (addrBase + (1 + t)))))
+    (fun g => (List.range (2 ^ (1 + t) - 1)).foldl
+      (fun h s => ppInnerAct addrBase ppBase (1 + t) s h) g) ?_ ?_ f
+  · intro g
+    exact c_eval_cx_pure dim _ _ (by omega) (by omega) (by omega) g
+  · intro g
+    exact ppInnerLoop_basis dim addrBase ppBase (1 + t) k hik hsep hdim g
+
+/-- the outer loop, as a basis map. -/
+theorem ppOuterLoop_basis (dim addrBase ppBase k : Nat) (hk : 0 < k)
+    (hsep : addrBase + k ≤ ppBase) (hdim : ppBase + 2 ^ k ≤ dim) (f : BasisFn) :
+    c_eval ((List.range (k - 1)).foldl
+        (fun acc t => Com.useq acc (ppOuterCom dim addrBase ppBase t)) Com.cskip)
+        (pureOf dim f)
+      = pureOf dim (ppFold addrBase ppBase (k - 1) f) :=
+  c_eval_loop_basis (fun t => ppOuterCom dim addrBase ppBase t)
+    (fun t g => ppOuterAct addrBase ppBase t g) (List.range (k - 1))
+    (fun t ht g => ppOuterCom_basis dim addrBase ppBase k t
+      (by have := List.mem_range.mp ht; omega) hsep hdim g) f
+
+/-- the prefix, as a basis map. -/
+theorem ppPrefixCom_basis (dim addrBase ppBase k : Nat) (hk : 0 < k)
+    (hsep : addrBase + k ≤ ppBase) (hdim : ppBase + 2 ^ k ≤ dim) (f : BasisFn) :
+    c_eval (Com.useq (Com.embedU (BaseUCom.X ppBase))
+        (Com.embedU (BaseUCom.CNOT addrBase (ppBase + 1)))) (pureOf dim f)
+      = pureOf dim (ppPrefixAct addrBase ppBase f) := by
+  have h1 : (1 : Nat) < 2 ^ k := by
+    have : (2 : Nat) ^ 1 ≤ 2 ^ k := Nat.pow_le_pow_right (by omega) (by omega)
+    omega
+  refine c_eval_useq_basis _ _
+    (fun g => update g ppBase (!g ppBase))
+    (fun g => update g (ppBase + 1) (xor (g (ppBase + 1)) (g addrBase))) ?_ ?_ f
+  · intro g; exact c_eval_x_pure dim ppBase (by omega) g
+  · intro g; exact c_eval_cx_pure dim addrBase (ppBase + 1) (by omega) (by omega) (by omega) g
+
+/-- ★★★★★★ **THE WHOLE CIRCUIT IS ONE BASIS MAP** — prefix then fold, and this is the last thing
+the row needs before §4's driver. -/
+theorem ppWhole_basis (dim addrBase ppBase k : Nat) (hk : 0 < k)
+    (hsep : addrBase + k ≤ ppBase) (hdim : ppBase + 2 ^ k ≤ dim) (f : BasisFn) :
+    c_eval (Com.useq (Com.embedU (BaseUCom.X ppBase))
+        (Com.useq (Com.embedU (BaseUCom.CNOT addrBase (ppBase + 1)))
+          ((List.range (k - 1)).foldl
+            (fun acc t => Com.useq acc (ppOuterCom dim addrBase ppBase t)) Com.cskip)))
+        (pureOf dim f)
+      = pureOf dim (ppFold addrBase ppBase (k - 1) (ppPrefixAct addrBase ppBase f)) := by
+  have h1 : (1 : Nat) < 2 ^ k := by
+    have : (2 : Nat) ^ 1 ≤ 2 ^ k := Nat.pow_le_pow_right (by omega) (by omega)
+    omega
+  show c_eval (Com.useq _ (Com.useq _ _)) (pureOf dim f) = _
+  rw [show c_eval (Com.useq (Com.embedU (BaseUCom.X ppBase))
+        (Com.useq (Com.embedU (BaseUCom.CNOT addrBase (ppBase + 1)))
+          ((List.range (k - 1)).foldl
+            (fun acc t => Com.useq acc (ppOuterCom dim addrBase ppBase t)) Com.cskip)))
+        (pureOf dim f)
+      = c_eval ((List.range (k - 1)).foldl
+            (fun acc t => Com.useq acc (ppOuterCom dim addrBase ppBase t)) Com.cskip)
+          (c_eval (Com.embedU (BaseUCom.CNOT addrBase (ppBase + 1)))
+            (c_eval (Com.embedU (BaseUCom.X ppBase)) (pureOf dim f))) from rfl,
+      c_eval_x_pure dim ppBase (by omega) f,
+      c_eval_cx_pure dim addrBase (ppBase + 1) (by omega) (by omega) (by omega) _,
+      ppOuterLoop_basis dim addrBase ppBase k hk hsep hdim _]
+  rfl
+
+/-! ### §6h THE ROW — `CorpusRail` §4's driver, and it proves no arithmetic
+
+★ Everything is quoted: the cells from `ppFold_bands`, the channel from `ppWhole_basis` and
+`pp_lower`, and the `ensures` value from `ge_ppSpec_value`. -/
+
+def ppAddrBand : Band := .range .q (.var "addrBase") ((SExpr.var "addrBase").add (.var "k"))
+def ppPpBand : Band :=
+  .range .q (.var "ppBase") ((SExpr.var "ppBase").add ((SExpr.lit 2).pow (.var "k")))
+
+theorem pp_binders : gePPReq.binders
+    = [("a", some ((SExpr.lit 2).pow (SExpr.var "k"))),
+       ("S", some ((SExpr.lit 2).pow (SExpr.var "k")))] := rfl
+
+theorem pp_assumes : gePPReq.assumes
+    = some { ket := .w (.tensor (.ketE (.var "a") ppAddrBand) (.ketConst false ppPpBand)) } := rfl
+
+theorem pp_ensures : gePPReq.ensures
+    = some { ket := .w (.ketE (SExpr.app "ppSpec" [.var "k", .var "a", .var "S"])
+        (.one .q ((SExpr.var "ppBase").add (.var "S")))) } := rfl
+
+set_option maxHeartbeats 1000000 in
+/-- ★★★★★★ **`60_GE2021`'s `powerProduct` MEETS ITS SPEC** — wire `ppBase + S` ends holding the
+product `ppSpec(k, a, S)`, at every address `a` and every selector `S` the `assumes` can carry.
+
+⚠ FUEL `F + 2` ON THE SPEC SIDE: the `ensures` value is `ppSpec(…)`, whose `Π` body contains `bit`
+applications, and `.app` is the one fuel-consuming arm.  The CIRCUIT fuel (`gf + 6`) is
+INDEPENDENT — the two loops are lowered whole and never unroll. -/
+theorem powerProduct_correct (F : Nat) (c : Ctx)
+    (dim addrBase ppBase k gf : Nat) (env : VarEnv)
+    -- the spec-side pins, under BOTH binders
+    (hAB : ∀ y z : ℂ, SExpr.evalF geDefs (F + 2) ((c.withVar "a" y).withVar "S" z)
+            (SExpr.var "addrBase") = (addrBase : ℂ))
+    (hABH : ∀ y z : ℂ, SExpr.evalF geDefs (F + 2) ((c.withVar "a" y).withVar "S" z)
+            ((SExpr.var "addrBase").add (.var "k")) = ((addrBase + k : Nat) : ℂ))
+    (hPB : ∀ y z : ℂ, SExpr.evalF geDefs (F + 2) ((c.withVar "a" y).withVar "S" z)
+            (SExpr.var "ppBase") = (ppBase : ℂ))
+    (hPBH : ∀ y z : ℂ, SExpr.evalF geDefs (F + 2) ((c.withVar "a" y).withVar "S" z)
+            ((SExpr.var "ppBase").add ((SExpr.lit 2).pow (.var "k")))
+              = ((ppBase + 2 ^ k : Nat) : ℂ))
+    (hKv : ∀ y z : ℂ, SExpr.evalF geDefs (F + 1) ((c.withVar "a" y).withVar "S" z)
+            (SExpr.var "k") = (k : ℂ))
+    (hAv : ∀ i j : Nat, SExpr.evalF geDefs (F + 1)
+            ((c.withVar "a" ((i : Nat) : ℂ)).withVar "S" ((j : Nat) : ℂ))
+            (SExpr.var "a") = ((i : Nat) : ℂ))
+    (hSv : ∀ i j : Nat, SExpr.evalF geDefs (F + 1)
+            ((c.withVar "a" ((i : Nat) : ℂ)).withVar "S" ((j : Nat) : ℂ))
+            (SExpr.var "S") = ((j : Nat) : ℂ))
+    (hSn : ∀ i j : Nat, toN (SExpr.evalF geDefs (F + 2)
+            ((c.withVar "a" ((i : Nat) : ℂ)).withVar "S" ((j : Nat) : ℂ))
+            (SExpr.var "S")) = j)
+    (hAn : ∀ i j : Nat, toN (SExpr.evalF geDefs (F + 2)
+            ((c.withVar "a" ((i : Nat) : ℂ)).withVar "S" ((j : Nat) : ℂ))
+            (SExpr.var "a")) = i)
+    (hbnd : ∀ y : ℂ, toN (SExpr.evalF geDefs (F + 2) (c.withVar "a" y)
+            ((SExpr.lit 2).pow (SExpr.var "k"))) = 2 ^ k)
+    (hbnd0 : toN (SExpr.evalF geDefs (F + 2) c ((SExpr.lit 2).pow (SExpr.var "k"))) = 2 ^ k)
+    -- the circuit-side pins
+    (hab0 : (GExpr.var "addrBase").eval env [] = addrBase)
+    (hpb0 : (GExpr.var "ppBase").eval env [] = ppBase)
+    (hab : ∀ x : Nat, (GExpr.var "addrBase").eval (("i", x) :: env) [] = addrBase)
+    (hpb : ∀ x : Nat, (GExpr.var "ppBase").eval (("i", x) :: env) [] = ppBase)
+    (hkg : (GExpr.var "k").eval env [] = k)
+    -- the `requires`, VERBATIM
+    (hk : 0 < k) (hsep : addrBase + k ≤ ppBase) (hdim : ppBase + 2 ^ k ≤ dim)
+    (C : BaseCom dim)
+    (hC : (elabAt geGadgets [] (gf + 6) env ppLoop).toBaseCom [] dim env 0 = some C) :
+    specTriple gePPReq geDefs (F + 2) c dim C := by
+  have hCeq : C = Com.useq (Com.embedU (BaseUCom.X ppBase))
+      (Com.useq (Com.embedU (BaseUCom.CNOT addrBase (ppBase + 1)))
+        ((List.range (k - 1)).foldl
+          (fun acc t => Com.useq acc (ppOuterCom dim addrBase ppBase t)) Com.cskip)) :=
+    Option.some.inj (hC.symm.trans (pp_lower dim addrBase ppBase k gf env hab0 hpb0 hab hpb hkg))
+  refine specTriple_of_basis_relabel gePPReq geDefs (F + 2) c dim C _ _
+    (fun c' => ppFold addrBase ppBase (k - 1) (ppPrefixAct addrBase ppBase
+      (basisOf geDefs (F + 2) c'
+        (.tensor (.ketE (.var "a") ppAddrBand) (.ketConst false ppPpBand)) (fun _ => false))))
+    pp_assumes pp_ensures rfl rfl ?_
+  rw [pp_binders]
+  intro i _hi j hj
+  -- ⚠ THE SECOND BINDER'S BOUND IS EVALUATED IN THE EXTENDED CONTEXT, not in `c`.
+  rw [hbnd ((i : Nat) : ℂ)] at hj
+  set cx : Ctx := (c.withVar "a" ((i : Nat) : ℂ)).withVar "S" ((j : Nat) : ℂ) with hcx
+  have hAwires : Band.wires geDefs (F + 2) cx ppAddrBand = strideWires addrBase 1 k := by
+    rw [ppAddrBand,
+      wires_range_q geDefs (F + 2) cx _ _ addrBase (addrBase + k) (hAB _ _) (hABH _ _)]
+    congr 1; omega
+  have hPwires : Band.wires geDefs (F + 2) cx ppPpBand = strideWires ppBase 1 (2 ^ k) := by
+    rw [ppPpBand,
+      wires_range_q geDefs (F + 2) cx _ _ ppBase (ppBase + 2 ^ k) (hPB _ _) (hPBH _ _)]
+    congr 1; omega
+  have hAnc : toN (SExpr.evalF geDefs (F + 2) cx (SExpr.var "a")) = i := by rw [hcx]; exact hAn i j
+  have henc : basisOf geDefs (F + 2) cx
+        (.tensor (.ketE (.var "a") ppAddrBand) (.ketConst false ppPpBand)) (fun _ => false)
+      = (strideWires ppBase 1 (2 ^ k)).foldl (fun g w => setAt g w false)
+          (writeBits (strideWires addrBase 1 k) i (fun _ => false)) := by
+    simp only [basisOf, hAwires, hPwires, hAnc]
+  set enc : BasisFn := (strideWires ppBase 1 (2 ^ k)).foldl (fun g w => setAt g w false)
+      (writeBits (strideWires addrBase 1 k) i (fun _ => false)) with hencdef
+  have hmemP : ∀ S : Nat, S < 2 ^ k → ppBase + S ∈ strideWires ppBase 1 (2 ^ k) := by
+    intro S hS
+    simp only [strideWires, List.mem_map, List.mem_range]
+    exact ⟨S, hS, by omega⟩
+  have hencP : ∀ S : Nat, S < 2 ^ k → enc (ppBase + S) = false := fun S hS =>
+    foldl_setAtBit_mem false _ _ _ (hmemP S hS)
+  have hencA : ∀ w : Nat, w < k → enc (addrBase + w) = Nat.testBit i w := by
+    intro w hw
+    rw [hencdef, foldl_setAtBit_notMem false _ _ _ (by
+      intro hmem
+      simp only [strideWires, List.mem_map, List.mem_range] at hmem
+      obtain ⟨S, hS, he⟩ := hmem
+      omega),
+      show addrBase + w = addrBase + 1 * w from by omega,
+      writeBits_stride_at addrBase 1 i (by omega) k _ w hw]
+  obtain ⟨pl, ph, pa⟩ := ppPrefix_bands addrBase ppBase k i hk hsep enc hencP hencA
+  have hband := ppFold_bands addrBase ppBase k i hsep _ pl ph pa (k - 1) (by omega)
+  have hkm : k - 1 + 1 = k := by omega
+  dsimp only
+  -- the `ensures` names ONE wire; compute its band separately rather than inline, or the
+  -- side goals of `wires_one_q` are left open and the `simp` below never fires.
+  have honeW : Band.wires geDefs (F + 2) cx (.one .q ((SExpr.var "ppBase").add (.var "S")))
+      = [ppBase + j] := by
+    refine wires_one_q geDefs (F + 2) cx _ (ppBase + j) ?_
+    refine valN_add _ _ _ _ _ ppBase j (hPB _ _) ?_
+    rw [hcx]
+    refine valN_var _ _ _ _ _ ?_
+    simp [Ctx.withVar, Ctx.lookupVar]
+  refine ⟨?_, ?_⟩
+  · intro q hq
+    simp only [writerCells, honeW, List.zipIdx, List.map, List.mem_cons,
+               List.not_mem_nil, or_false] at hq
+    subst hq
+    -- ⚠ `subst` leaves the CELL as a pair projection; `dsimp only` reduces `(w, b).1`.
+    dsimp only
+    refine ⟨by omega, ?_⟩
+    -- ⚠ `valN_toN` APPLIED TO THE VALUE LEMMA, not `rw`-ed inside `toN`: rewriting under `toN`
+    --   leaves `toN ((m : ℕ) : ℂ)`, which is not an `evalF` and `valN_toN` cannot close.
+    have hval : toN (SExpr.evalF geDefs (F + 2) cx
+        (SExpr.app "ppSpec" [.var "k", .var "a", .var "S"])) = ppProd i j k :=
+      valN_toN (by rw [hcx]; exact ge_ppSpec_value F _ k i j (hKv _ _) (hAv i j) (hSv i j))
+    rw [henc, hval, testBit_ppProd, hband.1 j (by rw [hkm]; exact hj), hkm]
+  · rw [henc, hCeq]
+    rw [ppWhole_basis dim addrBase ppBase k hk hsep hdim enc]
+
+
+/-- the witness context: `k = 2, addrBase = 0, ppBase = 2, dim = 6`. -/
+noncomputable def ppCtx : Ctx :=
+  { vars := [("k", ((2 : Nat) : ℂ)), ("addrBase", ((0 : Nat) : ℂ)),
+             ("ppBase", ((2 : Nat) : ℂ)), ("dim", ((6 : Nat) : ℂ))] }
+
+/-- ⚠⚠ **THE ANTI-VACUITY WITNESS.**  ★ `k = 2`, NOT `1`: at `k = 1` the outer loop has `k - 1 = 0`
+trips and the whole 2-D induction is skipped, so a `k = 1` witness would exercise only the prefix.
+At `k = 2` there is one outer trip with one inner trip, and `ppUpto` is reached at both levels.
+`addrBase + k = 2 = ppBase` and `ppBase + 2^k = 6 = dim` make BOTH `requires` bounds TIGHT. -/
+theorem powerProduct_is_satisfiable (F : Nat) :
+    ∃ C : BaseCom 6,
+      (elabAt geGadgets [] (0 + 6) [("k",2),("addrBase",0),("ppBase",2)] ppLoop).toBaseCom
+          [] 6 [("k",2),("addrBase",0),("ppBase",2)] 0 = some C
+      ∧ specTriple gePPReq geDefs (F + 2) ppCtx 6 C := by
+  obtain ⟨C, hC⟩ : ∃ C : BaseCom 6,
+      (elabAt geGadgets [] (0 + 6) [("k",2),("addrBase",0),("ppBase",2)] ppLoop).toBaseCom
+          [] 6 [("k",2),("addrBase",0),("ppBase",2)] 0 = some C := ⟨_, rfl⟩
+  refine ⟨C, hC, powerProduct_correct F ppCtx 6 0 2 2 0 _
+    ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ rfl rfl (fun _ => rfl) (fun _ => rfl) rfl
+    (by omega) (by omega) (by omega) C hC⟩ <;>
+  intros <;>
+  simp [ppCtx, Ctx.withVar, Ctx.lookupVar, SExpr.evalF, toN, toI] <;>
+  norm_num <;>
+  rfl
+
 end FormalRV.Audit.GidneyEkera2021.SemanticProof

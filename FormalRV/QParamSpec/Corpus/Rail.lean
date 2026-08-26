@@ -161,6 +161,30 @@ phase (`.smul`), or Σ (`.sum`) rows — those land in `specTriple`'s state-EQUA
 noncomputable def pureOf (dim : Nat) (f : BasisFn) : DensityMat dim :=
   f_to_vec dim f * (f_to_vec dim f)ᴴ
 
+/-! ### ★ THE THREE GATE COROLLARIES AT THE `pureOf` SPELLING
+
+⚠⚠ §1/§2 state `c_eval_x_basis` / `_cx_` / `_ccx_` at the UNFOLDED `f_to_vec dim f * (…)ᴴ`,
+because `pureOf` is defined HERE and they come earlier in the file.  The two are DEFEQ but `rw`
+matches SYNTACTICALLY, so every row that works at `pureOf` — which is every row, since §4's driver
+and §5's loop rule both speak `pureOf` — has to cross the gap.  Crossing it once, here, is the
+alternative to each lane keeping its own three-line restatement (two already had). -/
+
+theorem c_eval_x_pure (dim n : Nat) (h : n < dim) (f : BasisFn) :
+    c_eval (Com.embedU (BaseUCom.X n)) (pureOf dim f) = pureOf dim (update f n (!f n)) :=
+  c_eval_x_basis dim n h f
+
+theorem c_eval_cx_pure (dim cw t : Nat) (hc : cw < dim) (ht : t < dim) (hne : cw ≠ t)
+    (f : BasisFn) :
+    c_eval (Com.embedU (BaseUCom.CNOT cw t)) (pureOf dim f)
+      = pureOf dim (update f t (xor (f t) (f cw))) :=
+  c_eval_cx_basis dim cw t hc ht hne f
+
+theorem c_eval_ccx_pure (dim a b cw : Nat) (ha : a < dim) (hb : b < dim) (hc : cw < dim)
+    (hab : a ≠ b) (hac : a ≠ cw) (hbc : b ≠ cw) (f : BasisFn) :
+    c_eval (Com.embedU (BaseUCom.CCX a b cw)) (pureOf dim f)
+      = pureOf dim (update f cw (xor (f cw) (f a && f b))) :=
+  c_eval_ccx_basis dim a b cw ha hb hc hab hac hbc f
+
 /-- the (wire, bit) CELLS a basis writer names. -/
 noncomputable def writerCells (de : DefEnv) (fuel : Nat) (c : Ctx) :
     Writer → List (Nat × Bool)

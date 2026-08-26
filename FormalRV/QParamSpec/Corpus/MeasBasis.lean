@@ -55,15 +55,8 @@ theorem c_eval_meas_pure (dim n : Nat) (hn : n < dim) (A B : BaseCom dim) (f : B
       = if f n then c_eval A (pureOf dim f) else c_eval B (pureOf dim f) :=
   c_eval_meas_pureOf dim n hn A B f
 
-theorem c_eval_x_pure (dim n : Nat) (h : n < dim) (f : BasisFn) :
-    c_eval (Com.embedU (BaseUCom.X n)) (pureOf dim f) = pureOf dim (update f n (!f n)) :=
-  c_eval_x_basis dim n h f
-
-theorem c_eval_cx_pure (dim cw t : Nat) (hc : cw < dim) (ht : t < dim) (hne : cw ≠ t)
-    (f : BasisFn) :
-    c_eval (Com.embedU (BaseUCom.CNOT cw t)) (pureOf dim f)
-      = pureOf dim (update f t (xor (f t) (f cw))) :=
-  c_eval_cx_basis dim cw t hc ht hne f
+-- ★ `c_eval_x_pure` / `c_eval_cx_pure` / `c_eval_ccx_pure` MOVED TO `CorpusRail`, beside
+--   `pureOf` — they are about Rail's own gate corollaries and TWO lanes were restating them.
 
 /-! ## §2 THE MEASURE-AND-COPY CELL — `measure q ↦ c[s]; when c[s]: CX(q,t); X(q)`
 
