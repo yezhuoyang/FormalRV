@@ -2336,6 +2336,7 @@ spec gLoop4Step:
   ∧ resBase ≤ accBase ∧ accBase + 3*(f+2) ≤ addrBase
   ∧ addrBase + w4 ≤ ppBase ∧ ppBase + 2^w4 ≤ dim
   ∧ cb + 2*(2^w4 - w4) + 5*f + 2^(w4 // 2) + 2^(w4 - w4 // 2) - w4 ≤ recTop
+  ∧ resBase + 3*(ell+1) + 1 ≤ top ∧ ppBase + 2^w4 ≤ top ∧ top ≤ cb
   ∧ recTop ≤ dim
   assumes      {{ |0⟩_q[addrBase, addrBase+w4) ⊗ |0⟩_q[ppBase, ppBase+2^w4)
   ⊗ |acc⟩_q[accBase+1, accBase+3*(f+1)+1 : 3)
@@ -2376,6 +2377,8 @@ spec gUnloop3Step:
   ∧ addrBase + 2*w3 ≤ ppBase ∧ ppBase + 2^(2*w3) ≤ dim
   ∧ cb + 2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2*(2^w3 - w3 - 1) ≤ recTop
   ∧ cb + rOff < recTop
+  ∧ resBase + 3*(k+1)*w3 ≤ dlogBase ∧ dlogBase + 3*(j+1)*w3 ≤ helpBase
+  ∧ ppBase + 2^(2*w3) ≤ top ∧ top ≤ cb
   ∧ recTop ≤ dim
   assumes      {{ |addr⟩_q[addrBase, addrBase+2*w3)
   ⊗ |0⟩_q[ppBase, ppBase+2^(2*w3)) }}
@@ -2460,6 +2463,7 @@ spec ventCorrectAt:
   ∀ mr < 2^width . ∀ y < 2^width .
   requires     0 < stride ∧ 0 < tgtStride
   ∧ (∀ k < width . mBase + stride*k < dim ∧ tgtBase + tgtStride*k < dim)
+  ∧ (∀ i < width . ∀ j < width . tgtBase + tgtStride*i ≠ mBase + stride*j)
   assumes      {{ |mr⟩_c[mBase, mBase + stride*width : stride)
   ⊗ |y⟩_q[tgtBase, tgtBase + tgtStride*width : tgtStride) }}
   ensures      {{ (-1)^popCountBelow(width, bitAnd(width, mr, y))
@@ -2567,6 +2571,7 @@ spec tailAfterPrimes:
   ∧ addrBase + w1 ≤ ppBase ∧ ppBase + 2^w1 ≤ dim
   ∧ cb + W1*(2^w1 - w1 + 2*D - 2) + D
   + W1*(2^(w1 // 2) + 2^(w1 - w1 // 2) - w1 - 2) ≤ recTop
+  ∧ ppBase + 2^w1 ≤ top ∧ top ≤ cb
   ∧ recTop ≤ dim
   assumes      {{ |0⟩_q[addrBase, addrBase+w1) ⊗ |0⟩_q[ppBase, ppBase+2^w1)
   ⊗ |y⟩_q[expBase, expBase+m)
@@ -2602,7 +2607,7 @@ spec gQftMeasure:
   ∀ x < 2^w . ∀ r < 2^w .
   requires     0 < w ∧ 2 ≤ g ∧ gradBase = 0 ∧ gradBase + 3*g ≤ base
   ∧ base + w ≤ top ∧ top ≤ dim
-  ∧ cb + w + (w-1)*(g-1) ≤ dim
+  ∧ cb + w + (w-1)*(g-1) ≤ dim ∧ top ≤ cb
   assumes      {{ |x⟩_q[base, base+w) }}
   ensures      {{ |r⟩_q[base, base+w) }}
   outcomes     Pr[ c[cb, cb+w) = r ] = 1/2^w

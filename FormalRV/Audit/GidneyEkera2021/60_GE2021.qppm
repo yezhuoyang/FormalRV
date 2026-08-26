@@ -1596,6 +1596,9 @@ spec unaryQROMSegCoh:
   posWire(posBase, posStride, segLen, segStride, u) ≠ addrBase + j)
   ∧  (∀ u < W . ∀ j < d .
   posWire(posBase, posStride, segLen, segStride, u) ≠ ancBase + j)
+  ∧  ctrl < cb
+  ∧  (∀ u < W . posWire(posBase, posStride, segLen, segStride, u) < cb)
+  ∧  cb + 2^d - 1 ≤ dim
   assumes   {{ |a⟩_q[addrBase, addrBase + d) ⊗ |0⟩_q[ancBase, ancBase + d)
   ⊗ |1⟩_q[ctrl] }}
   ensures   {{ |a⟩_q[addrBase, addrBase + d) ⊗ |0⟩_q[ancBase, ancBase + d) }}
@@ -1620,6 +1623,10 @@ spec ge2021Unlookup:
   ∧  (∀ u < W . posWire(posBase, posStride, segLen, segStride, u) < dim)
   ∧  addrBase + w ≤ ppLow  ∧  ppLow + 2^halfLo(w) ≤ ppHigh
   ∧  ppHigh + 2^halfHi(w) ≤ dim
+  ∧  ppHigh + 2^halfHi(w) ≤ cb
+  ∧  (∀ u < W . posWire(posBase, posStride, segLen, segStride, u) < cb)
+  ∧  cb + W + (2^halfLo(w) - halfLo(w) - 1)
+  + (2^halfHi(w) - halfHi(w) - 1) ≤ dim
   assumes   {{ |a⟩_q[addrBase, addrBase + w)
   ⊗ |bit(T[tOff + a], i)⟩_q[posWire(posBase, posStride, segLen, segStride, i)]
   ⊗ |0⟩_q[ppLow, ppLow + 2^halfLo(w))
