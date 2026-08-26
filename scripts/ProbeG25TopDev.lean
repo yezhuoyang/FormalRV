@@ -1120,4 +1120,388 @@ theorem gidney2025_elab_cost {aenv : ArrEnv} (env lenv : VarEnv) (f : Nat)
             (gQftMeasure_elab_cost env lenv (f + 31) _ _ _ _ _ MapExpr.idM rfl myv jg
               hmy hgb)))))
 
+/-! ### §33d THE PARSED `resource` LINE, THE CONTEXT, AND THE BLOCK -/
+
+/-- ★ PINNED OFF THE PARSE, `rfl`.  ⚠ The `t:` arm is the ONLY one in this file with an `iteCmp`
+    at the TOP of an `add`, and the `clifford:` arm is a SEVEN-summand left-associated chain —
+    neither shape survives a guessed transcription, which is why this was dumped from
+    `qparmspec_def` (`scripts/ProbeG25TopResource.lean`) before it was written. -/
+theorem gidney2025_resource_is_the_parse :
+    gTopReq.resource =
+      [ (ResKey.toffoli,
+          .add (.add (.app "toffApprox" [.var "P"])
+                     (.app "toffQft" [.var "mx", .var "gradBits"]))
+               (.app "toffQft" [.var "my", .var "gradBits"]))
+      , (ResKey.t,
+          .add (.mul (.lit 7)
+                 (.add (.add (.app "toffApprox" [.var "P"])
+                             (.app "toffQft" [.var "mx", .var "gradBits"]))
+                       (.app "toffQft" [.var "my", .var "gradBits"])))
+               (.iteCmp CmpOp.le (.lit 3) (.var "gradBits") (.lit 1) (.lit 0)))
+      , (ResKey.rot, .max (.lit 0) (.sub (.var "gradBits") (.lit 3)))
+      , (ResKey.meas,
+          .add (.add (.add (.add (.app "measApprox" [.var "P"]) (.var "f")) (.lit 1))
+                     (.app "measQft" [.var "mx", .var "gradBits"]))
+               (.app "measQft" [.var "my", .var "gradBits"]))
+      , (ResKey.clifford,
+          .add (.add (.add (.add (.add (.add (.add (.var "m")
+                                                   (.app "cliffApprox" [.var "P"]))
+                                             (.var "f"))
+                                       (.lit 1))
+                                 (.var "gradBits"))
+                           (.min (.var "gradBits") (.lit 2)))
+                     (.app "cliffQft" [.var "mx", .var "gradBits"]))
+               (.app "cliffQft" [.var "my", .var "gradBits"])) ] := rfl
+
+/-- ★★ TWENTY-FIVE VARIABLES AND TWO ARRAY CHANNELS — every name the five program-level lines
+    reach for. -/
+noncomputable def gCtxTop (dim mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+    psv o1v o3av o3bv o3cv o4v mxv myv jg : Nat) (tanf tbar : Nat → Nat) : Ctx :=
+  { ctxOf gTopReq dim
+      [ ("m", mv), ("maskBits", mbv), ("P", Pv), ("W1", W1v), ("w1", w1v), ("D", Dv), ("cl", clv)
+      , ("w3", w3v), ("W3a", W3av), ("W3b", W3bv), ("ell", eLv + 1), ("w4", w4v)
+      , ("W4", W4v), ("f", eFv + 1), ("trunc", trv), ("primeStride", psv)
+      , ("offL1", o1v), ("offL3a", o3av), ("offL3b", o3bv), ("offL3c", o3cv), ("offL4", o4v)
+      , ("mx", mxv), ("my", myv), ("gradBits", jg + 2) ] with
+    arrs := [ ("Tanf", fun j => ((tanf j : ℕ) : ℂ))
+            , ("Tbar", fun j => ((tbar j : ℕ) : ℂ)) ] }
+
+theorem gCtxTop_vars (dim mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+    psv o1v o3av o3bv o3cv o4v mxv myv jg : Nat) (tanf tbar : Nat → Nat) :
+    (gCtxTop dim mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+       psv o1v o3av o3bv o3cv o4v mxv myv jg tanf tbar).vars =
+      [ ("dim", ((dim : ℕ) : ℂ)), ("m", ((mv : ℕ) : ℂ)), ("maskBits", ((mbv : ℕ) : ℂ))
+      , ("P", ((Pv : ℕ) : ℂ)), ("W1", ((W1v : ℕ) : ℂ)), ("w1", ((w1v : ℕ) : ℂ))
+      , ("D", ((Dv : ℕ) : ℂ)), ("cl", ((clv : ℕ) : ℂ)), ("w3", ((w3v : ℕ) : ℂ))
+      , ("W3a", ((W3av : ℕ) : ℂ)), ("W3b", ((W3bv : ℕ) : ℂ)), ("ell", (((eLv + 1 : ℕ)) : ℂ))
+      , ("w4", ((w4v : ℕ) : ℂ)), ("W4", ((W4v : ℕ) : ℂ)), ("f", (((eFv + 1 : ℕ)) : ℂ))
+      , ("trunc", ((trv : ℕ) : ℂ)), ("primeStride", ((psv : ℕ) : ℂ))
+      , ("offL1", ((o1v : ℕ) : ℂ)), ("offL3a", ((o3av : ℕ) : ℂ)), ("offL3b", ((o3bv : ℕ) : ℂ))
+      , ("offL3c", ((o3cv : ℕ) : ℂ)), ("offL4", ((o4v : ℕ) : ℂ))
+      , ("mx", ((mxv : ℕ) : ℂ)), ("my", ((myv : ℕ) : ℂ))
+      , ("gradBits", (((jg + 2 : ℕ)) : ℂ)) ] := rfl
+
+theorem gCtxTop_arrs (dim mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+    psv o1v o3av o3bv o3cv o4v mxv myv jg : Nat) (tanf tbar : Nat → Nat) (j : Nat) :
+    (gCtxTop dim mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+       psv o1v o3av o3bv o3cv o4v mxv myv jg tanf tbar).lookupArr "Tanf" j = ((tanf j : ℕ) : ℂ)
+  ∧ (gCtxTop dim mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+       psv o1v o3av o3bv o3cv o4v mxv myv jg tanf tbar).lookupArr "Tbar" j
+      = ((tbar j : ℕ) : ℂ) := by
+  constructor <;> simp [Ctx.lookupArr, gCtxTop]
+
+/-! #### §33d-i THE `qftTotal` FIELDS — ⚠ DEV-ONLY, `private` in `ResourceProof.lean` -/
+
+theorem qft_toff_sum' (w jg : Nat) :
+    ∑ k ∈ Finset.range (w - 1), (qftTrip jg k).toff = (w - 1) * (jg + 1) := by
+  simp [qftTrip, Finset.sum_const, Finset.card_range, mul_comm]
+
+theorem qft_t_sum' (w jg : Nat) :
+    ∑ k ∈ Finset.range (w - 1), (qftTrip jg k).t = 7 * ((w - 1) * (jg + 1)) := by
+  simp [qftTrip, Finset.sum_const, Finset.card_range]; ring
+
+theorem qft_meas_sum' (w jg : Nat) :
+    ∑ k ∈ Finset.range (w - 1), (qftTrip jg k).meas = (w - 1) * (jg + 2) := by
+  simp [qftTrip, Finset.sum_const, Finset.card_range, mul_comm]
+
+theorem qft_rot_sum' (w jg : Nat) :
+    ∑ k ∈ Finset.range (w - 1), (qftTrip jg k).rot = 0 := by
+  simp [qftTrip]
+
+theorem qft_meas_total' (w jg : Nat) (hw : 1 ≤ w) :
+    1 + (w - 1) * (jg + 2) = w + (w - 1) * (jg + 1) := by
+  have hsplit : (w - 1) * (jg + 2) = (w - 1) * (jg + 1) + (w - 1) := by ring
+  omega
+
+theorem qft_cliff_sum' (w jg : Nat) (hw : 1 ≤ w) :
+    1 + ∑ k ∈ Finset.range (w - 1), (qftTrip jg k).cliff
+      = w + ∑ k ∈ Finset.range (w - 1),
+          (2 * (min (jg + 2) (w - k) - 1) + (14 * (jg + 2) - 15)) := by
+  have hrefl : ∑ k ∈ Finset.range (w - 1),
+        (2 * (min (jg + 2) (w - k) - 1) + (14 * (jg + 2) - 15))
+      = ∑ k ∈ Finset.range (w - 1),
+        (2 * (min (jg + 2) (k + 2) - 1) + (14 * (jg + 2) - 15)) := by
+    rw [← Finset.sum_range_reflect
+      (fun j => 2 * (min (jg + 2) (j + 2) - 1) + (14 * (jg + 2) - 15)) (w - 1)]
+    refine Finset.sum_congr rfl (fun k hk => ?_)
+    simp only [Finset.mem_range] at hk
+    congr 3
+    omega
+  have hcell : ∀ k : Nat, (qftTrip jg k).cliff
+      = (2 * (min (jg + 2) (k + 2) - 1) + (14 * (jg + 2) - 15)) + 1 := by
+    intro k; simp only [qftTrip]; omega
+  rw [hrefl, Finset.sum_congr rfl (fun k _ => hcell k), Finset.sum_add_distrib]
+  simp only [Finset.sum_const, Finset.card_range, smul_eq_mul, mul_one]
+  omega
+
+/-! #### §33d-ii THE FIVE KEYS OF `topCost` -/
+
+theorem topCost_toff (mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+    psv o1v o3bv o3cv o4v mxv myv jg : Nat) (tanf tbar : Nat → Nat) :
+    (topCost mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+       psv o1v o3bv o3cv o4v mxv myv jg tanf tbar).toff
+      = ((primesCost Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+            psv o1v o3bv o3cv o4v tanf tbar).toff + tailToffN W1v w1v Dv)
+        + (mxv - 1) * (jg + 1) + (myv - 1) * (jg + 1) := by
+  simp only [topCost, FormalRV.QParamSpec.Grover.cost_add_eq, qftTotal, mzDescCost, gradPrepCost]
+  rw [approxCost_toff, qft_toff_sum', qft_toff_sum']
+  omega
+
+theorem topCost_t (mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+    psv o1v o3bv o3cv o4v mxv myv jg : Nat) (tanf tbar : Nat → Nat) :
+    (topCost mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+       psv o1v o3bv o3cv o4v mxv myv jg tanf tbar).t
+      = 7 * (topCost mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+               psv o1v o3bv o3cv o4v mxv myv jg tanf tbar).toff
+        + (if 3 ≤ jg + 2 then 1 else 0) := by
+  simp only [topCost, FormalRV.QParamSpec.Grover.cost_add_eq, qftTotal, mzDescCost, gradPrepCost]
+  rw [approxCost_t, qft_t_sum', qft_t_sum', approxCost_toff, qft_toff_sum', qft_toff_sum']
+  split <;> omega
+
+theorem topCost_rot (mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+    psv o1v o3bv o3cv o4v mxv myv jg : Nat) (tanf tbar : Nat → Nat) :
+    (topCost mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+       psv o1v o3bv o3cv o4v mxv myv jg tanf tbar).rot = jg + 2 - 3 := by
+  simp only [topCost, FormalRV.QParamSpec.Grover.cost_add_eq, qftTotal, mzDescCost, gradPrepCost]
+  rw [approxCost_rot, qft_rot_sum', qft_rot_sum']
+  omega
+
+theorem topCost_meas (mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+    psv o1v o3bv o3cv o4v mxv myv jg : Nat) (tanf tbar : Nat → Nat)
+    (hmx : 1 ≤ mxv) (hmy : 1 ≤ myv) :
+    (topCost mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+       psv o1v o3bv o3cv o4v mxv myv jg tanf tbar).meas
+      = (((primesCost Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+             psv o1v o3bv o3cv o4v tanf tbar).meas + tailMeasN W1v w1v Dv)
+          + (eFv + 1) + 1)
+        + (mxv + (mxv - 1) * (jg + 1)) + (myv + (myv - 1) * (jg + 1)) := by
+  simp only [topCost, FormalRV.QParamSpec.Grover.cost_add_eq, qftTotal, mzDescCost, gradPrepCost]
+  rw [approxCost_meas, qft_meas_sum', qft_meas_sum',
+      qft_meas_total' mxv jg hmx, qft_meas_total' myv jg hmy]
+  omega
+
+theorem topCost_cliff (mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+    psv o1v o3bv o3cv o4v mxv myv jg : Nat) (tanf tbar : Nat → Nat)
+    (hmx : 1 ≤ mxv) (hmy : 1 ≤ myv) :
+    (topCost mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+       psv o1v o3bv o3cv o4v mxv myv jg tanf tbar).cliff
+      = ((((((mv + ((mbv + (primesCost Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+                            psv o1v o3bv o3cv o4v tanf tbar).cliff)
+                    + tailCliffN W1v w1v mv Dv (Pv * psv) tanf tbar))
+              + (eFv + 1)) + 1) + (jg + 2)) + min (jg + 2) 2)
+          + (mxv + ∑ k ∈ Finset.range (mxv - 1),
+                     (2 * (min (jg + 2) (mxv - k) - 1) + (14 * (jg + 2) - 15))))
+        + (myv + ∑ k ∈ Finset.range (myv - 1),
+                   (2 * (min (jg + 2) (myv - k) - 1) + (14 * (jg + 2) - 15))) := by
+  simp only [topCost, FormalRV.QParamSpec.Grover.cost_add_eq, qftTotal, mzDescCost, gradPrepCost]
+  rw [approxCost_cliff, ← qft_cliff_sum' mxv jg hmx, ← qft_cliff_sum' myv jg hmy]
+  omega
+
+/-- ★ THE `t:` ARM'S `iteCmp`, AT A PLAIN WIDTH.  ⚠ STATED AT `gv`, NOT AT `jg + 2`: with the
+    `+2` in the statement `simp [cmpHolds, h]` leaves `3 ≤ ↑jg + 2` over ℝ and does not close.
+    §8 got away with the one-liner because its width was a bare variable; this is the same proof
+    with the shape restored. -/
+theorem evalF_gradBits_ite (c : Ctx) (gv : Nat) (hg : c.lookupVar "gradBits" = ((gv : ℕ) : ℂ)) :
+    SExpr.evalF gDefs 64 c (.iteCmp CmpOp.le (.lit 3) (.var "gradBits") (.lit 1) (.lit 0))
+      = (((if 3 ≤ gv then 1 else 0 : ℕ)) : ℂ) := by
+  rw [evalF_iteCmp', evalF_lit', evalF_var', hg, evalF_lit', evalF_lit']
+  by_cases h : 3 ≤ gv <;> simp [cmpHolds, h]
+
+/-! #### §33d-iii ★★★★★★ **THE BLOCK HOLDS OF THE LEDGER** -/
+
+set_option maxHeartbeats 4000000 in
+/-- ★ FIVE KEYS, ALL FIVE `specCostOK`-CONSTRAINED.  The block also declares `qubits` — no, it does
+    not: `spec gidney2025` writes exactly these five, so for once "five of the nine" costs nothing.
+
+⚠⚠⚠ **SEVEN OF THESE HYPOTHESES ARE NOT IN `spec gidney2025`'s OWN `requires` EITHER — BUT SIX OF
+THE SEVEN *ARE*.**  Measured, not assumed: `2 ≤ cl`, `cl ≤ D`, `2 ≤ W3a`, `1 ≤ mx`, `1 ≤ my` and
+`W1*w1 < m + w1` are all conjuncts of `spec gidney2025`; `2 ≤ D` follows from `2 ≤ cl ∧ cl ≤ D`;
+`0 < W3b` follows from `ell ≤ W3b*w3 ∧ 2 ≤ ell`.  **The ONE that is genuinely absent is
+`65171 ≤ 2^cl`** — i.e. `pAt(i) − 1 < 2^cl`, which `spec gOnePrime` states and neither of its two
+callers does.  §33f reports it. -/
+theorem gidney2025_R_count_parsed (dim mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+    psv o1v o3av o3bv o3cv o4v mxv myv jg : Nat) (tanf tbar : Nat → Nat)
+    (hD2 : 2 ≤ Dv) (hm2 : W1v * w1v < mv + w1v) (hcl2 : 2 ≤ clv) (hclD : clv ≤ Dv)
+    (hclbig : 65171 ≤ 2 ^ clv) (hWa : 2 ≤ W3av) (hWb : 1 ≤ W3bv)
+    (hmx : 1 ≤ mxv) (hmy : 1 ≤ myv) :
+    specCostOK gTopReq gDefs 64
+      (gCtxTop dim mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+         psv o1v o3av o3bv o3cv o4v mxv myv jg tanf tbar)
+      (topCost mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+         psv o1v o3bv o3cv o4v mxv myv jg tanf tbar) := by
+  intro key val hmem
+  rw [gidney2025_resource_is_the_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  set c0 : Ctx := gCtxTop dim mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+    psv o1v o3av o3bv o3cv o4v mxv myv jg tanf tbar with hc0
+  have hmv0 : c0.lookupVar "m" = ((mv : ℕ) : ℂ) := by
+    rw [hc0]; simp [Ctx.lookupVar, gCtxTop_vars]
+  have hmb0 : c0.lookupVar "maskBits" = ((mbv : ℕ) : ℂ) := by
+    rw [hc0]; simp [Ctx.lookupVar, gCtxTop_vars]
+  have hP0 : c0.lookupVar "P" = ((Pv : ℕ) : ℂ) := by
+    rw [hc0]; simp [Ctx.lookupVar, gCtxTop_vars]
+  have hW10 : c0.lookupVar "W1" = ((W1v : ℕ) : ℂ) := by
+    rw [hc0]; simp [Ctx.lookupVar, gCtxTop_vars]
+  have hw10 : c0.lookupVar "w1" = ((w1v : ℕ) : ℂ) := by
+    rw [hc0]; simp [Ctx.lookupVar, gCtxTop_vars]
+  have hD0 : c0.lookupVar "D" = ((Dv : ℕ) : ℂ) := by
+    rw [hc0]; simp [Ctx.lookupVar, gCtxTop_vars]
+  have hcl0 : c0.lookupVar "cl" = ((clv : ℕ) : ℂ) := by
+    rw [hc0]; simp [Ctx.lookupVar, gCtxTop_vars]
+  have hw30 : c0.lookupVar "w3" = ((w3v : ℕ) : ℂ) := by
+    rw [hc0]; simp [Ctx.lookupVar, gCtxTop_vars]
+  have hWA0 : c0.lookupVar "W3a" = ((W3av : ℕ) : ℂ) := by
+    rw [hc0]; simp [Ctx.lookupVar, gCtxTop_vars]
+  have hWB0 : c0.lookupVar "W3b" = ((W3bv : ℕ) : ℂ) := by
+    rw [hc0]; simp [Ctx.lookupVar, gCtxTop_vars]
+  have hell0 : c0.lookupVar "ell" = (((eLv + 1 : ℕ)) : ℂ) := by
+    rw [hc0]; simp [Ctx.lookupVar, gCtxTop_vars]
+  have hw40 : c0.lookupVar "w4" = ((w4v : ℕ) : ℂ) := by
+    rw [hc0]; simp [Ctx.lookupVar, gCtxTop_vars]
+  have hW40 : c0.lookupVar "W4" = ((W4v : ℕ) : ℂ) := by
+    rw [hc0]; simp [Ctx.lookupVar, gCtxTop_vars]
+  have hf0 : c0.lookupVar "f" = (((eFv + 1 : ℕ)) : ℂ) := by
+    rw [hc0]; simp [Ctx.lookupVar, gCtxTop_vars]
+  have htr0 : c0.lookupVar "trunc" = ((trv : ℕ) : ℂ) := by
+    rw [hc0]; simp [Ctx.lookupVar, gCtxTop_vars]
+  have hps0 : c0.lookupVar "primeStride" = ((psv : ℕ) : ℂ) := by
+    rw [hc0]; simp [Ctx.lookupVar, gCtxTop_vars]
+  have ho10 : c0.lookupVar "offL1" = ((o1v : ℕ) : ℂ) := by
+    rw [hc0]; simp [Ctx.lookupVar, gCtxTop_vars]
+  have ho3a0 : c0.lookupVar "offL3a" = ((o3av : ℕ) : ℂ) := by
+    rw [hc0]; simp [Ctx.lookupVar, gCtxTop_vars]
+  have ho3b0 : c0.lookupVar "offL3b" = ((o3bv : ℕ) : ℂ) := by
+    rw [hc0]; simp [Ctx.lookupVar, gCtxTop_vars]
+  have ho3c0 : c0.lookupVar "offL3c" = ((o3cv : ℕ) : ℂ) := by
+    rw [hc0]; simp [Ctx.lookupVar, gCtxTop_vars]
+  have ho40 : c0.lookupVar "offL4" = ((o4v : ℕ) : ℂ) := by
+    rw [hc0]; simp [Ctx.lookupVar, gCtxTop_vars]
+  have hmx0 : c0.lookupVar "mx" = ((mxv : ℕ) : ℂ) := by
+    rw [hc0]; simp [Ctx.lookupVar, gCtxTop_vars]
+  have hmy0 : c0.lookupVar "my" = ((myv : ℕ) : ℂ) := by
+    rw [hc0]; simp [Ctx.lookupVar, gCtxTop_vars]
+  have hg0 : c0.lookupVar "gradBits" = (((jg + 2 : ℕ)) : ℂ) := by
+    rw [hc0]; simp [Ctx.lookupVar, gCtxTop_vars]
+  have hanf0 : ∀ j, c0.lookupArr "Tanf" j = ((tanf j : ℕ) : ℂ) := fun j =>
+    (gCtxTop_arrs dim mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+      psv o1v o3av o3bv o3cv o4v mxv myv jg tanf tbar j).1
+  have hbar0 : ∀ j, c0.lookupArr "Tbar" j = ((tbar j : ℕ) : ℂ) := fun j =>
+    (gCtxTop_arrs dim mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+      psv o1v o3av o3bv o3cv o4v mxv myv jg tanf tbar j).2
+  -- the three `Approx` values and the four `Qft` values, at fuel 64
+  have hAt : SExpr.evalF gDefs 64 c0 (.app "toffApprox" [.var "P"])
+      = ((((primesCost Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+              psv o1v o3bv o3cv o4v tanf tbar).toff + tailToffN W1v w1v Dv : ℕ)) : ℂ) :=
+    toffApprox_app_value 58 c0 _ Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+      psv o1v o3bv o3cv o4v tanf tbar (by rw [evalF_var_any, hP0]) hW10 hw10 hD0 hcl0 hw30
+      hWA0 hWB0 hell0 hw40 hW40 hf0 hD2 hcl2 hclD hWa
+  have hAm : SExpr.evalF gDefs 64 c0 (.app "measApprox" [.var "P"])
+      = ((((primesCost Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+              psv o1v o3bv o3cv o4v tanf tbar).meas + tailMeasN W1v w1v Dv : ℕ)) : ℂ) :=
+    measApprox_app_value 58 c0 _ Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+      psv o1v o3bv o3cv o4v tanf tbar (by rw [evalF_var_any, hP0]) hW10 hw10 hD0 hcl0 hw30
+      hWA0 hWB0 hell0 hw40 hW40 hf0 hD2 hcl2 hclD hWa
+  have hAc : SExpr.evalF gDefs 64 c0 (.app "cliffApprox" [.var "P"])
+      = ((((mbv + (primesCost Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+                     psv o1v o3bv o3cv o4v tanf tbar).cliff)
+            + tailCliffN W1v w1v mv Dv (Pv * psv) tanf tbar : ℕ)) : ℂ) :=
+    cliffApprox_app_value 56 c0 _ mbv Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+      psv o1v o3av o3bv o3cv o4v tanf tbar hanf0 hbar0 (by rw [evalF_var_any, hP0]) hmb0
+      hW10 hw10 hmv0 hD0 hcl0 hw30 hWA0 hWB0 hell0 hw40 hW40 hf0 htr0 hps0 ho10 ho3a0 ho3b0
+      ho3c0 ho40 hD2 hm2 hcl2 hclD hclbig hWa hWb
+  have hQtx : SExpr.evalF gDefs 64 c0 (.app "toffQft" [.var "mx", .var "gradBits"])
+      = (((mxv - 1) * (jg + 1) : ℕ) : ℂ) :=
+    toffQft_app_value 63 c0 _ _ mxv (jg + 2) (by rw [evalF_var_any, hmx0])
+      (by rw [evalF_var_any, hg0]) hmx (by omega)
+  have hQty : SExpr.evalF gDefs 64 c0 (.app "toffQft" [.var "my", .var "gradBits"])
+      = (((myv - 1) * (jg + 1) : ℕ) : ℂ) :=
+    toffQft_app_value 63 c0 _ _ myv (jg + 2) (by rw [evalF_var_any, hmy0])
+      (by rw [evalF_var_any, hg0]) hmy (by omega)
+  have hQmx : SExpr.evalF gDefs 64 c0 (.app "measQft" [.var "mx", .var "gradBits"])
+      = ((mxv + (mxv - 1) * (jg + 1) : ℕ) : ℂ) :=
+    measQft_app_value 63 c0 _ _ mxv (jg + 2) (by rw [evalF_var_any, hmx0])
+      (by rw [evalF_var_any, hg0]) hmx (by omega)
+  have hQmy : SExpr.evalF gDefs 64 c0 (.app "measQft" [.var "my", .var "gradBits"])
+      = ((myv + (myv - 1) * (jg + 1) : ℕ) : ℂ) :=
+    measQft_app_value 63 c0 _ _ myv (jg + 2) (by rw [evalF_var_any, hmy0])
+      (by rw [evalF_var_any, hg0]) hmy (by omega)
+  have hQcx : SExpr.evalF gDefs 64 c0 (.app "cliffQft" [.var "mx", .var "gradBits"])
+      = ((mxv + ∑ k ∈ Finset.range (mxv - 1),
+            (2 * (min (jg + 2) (mxv - k) - 1) + (14 * (jg + 2) - 15)) : ℕ) : ℂ) :=
+    cliffQft_app_value 61 c0 _ _ mxv (jg + 2) (by rw [evalF_var_any, hmx0])
+      (by rw [evalF_var_any, hg0]) hmx (by omega)
+  have hQcy : SExpr.evalF gDefs 64 c0 (.app "cliffQft" [.var "my", .var "gradBits"])
+      = ((myv + ∑ k ∈ Finset.range (myv - 1),
+            (2 * (min (jg + 2) (myv - k) - 1) + (14 * (jg + 2) - 15)) : ℕ) : ℂ) :=
+    cliffQft_app_value 61 c0 _ _ myv (jg + 2) (by rw [evalF_var_any, hmy0])
+      (by rw [evalF_var_any, hg0]) hmy (by omega)
+  -- the bare `.var` and `.lit` leaves, named so the `rw` chains below carry no `by` block
+  have hMv : SExpr.evalF gDefs 64 c0 (.var "m") = ((mv : ℕ) : ℂ) := by
+    rw [evalF_var_any, hmv0]
+  have hFv : SExpr.evalF gDefs 64 c0 (.var "f") = (((eFv + 1 : ℕ)) : ℂ) := by
+    rw [evalF_var_any, hf0]
+  have hGv : SExpr.evalF gDefs 64 c0 (.var "gradBits") = (((jg + 2 : ℕ)) : ℂ) := by
+    rw [evalF_var_any, hg0]
+  have hL1 : SExpr.evalF gDefs 64 c0 (.lit 1) = ((1 : ℕ) : ℂ) := evalF_lit_any _ _ _ _
+  have hMin : SExpr.evalF gDefs 64 c0 (.min (.var "gradBits") (.lit 2))
+      = ((min (jg + 2) 2 : ℕ) : ℂ) :=
+    evalF_min_nat gDefs 64 c0 _ _ (jg + 2) 2 hGv (evalF_lit_any _ _ _ _)
+  have htoff : SExpr.evalF gDefs 64 c0
+      (.add (.add (.app "toffApprox" [.var "P"]) (.app "toffQft" [.var "mx", .var "gradBits"]))
+            (.app "toffQft" [.var "my", .var "gradBits"]))
+      = (((topCost mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+             psv o1v o3bv o3cv o4v mxv myv jg tanf tbar).toff : ℕ) : ℂ) := by
+    rw [evalF_add_nat gDefs 64 c0 _ _ _ _ (evalF_add_nat gDefs 64 c0 _ _ _ _ hAt hQtx) hQty]
+    refine congrArg _ ?_
+    rw [topCost_toff]
+  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
+  · exact toI_of_natCast_eq htoff
+  · -- t : `7·(…) + (if 3 ≤ gradBits then 1 else 0)`
+    have hite := evalF_gradBits_ite c0 (jg + 2) hg0
+    refine toI_of_natCast_eq ?_
+    rw [evalF_add_nat gDefs 64 c0 _ _ _ _
+        (evalF_mul_nat gDefs 64 c0 _ _ 7 _ (evalF_lit_any _ _ _ _) htoff) hite]
+    exact congrArg _ (topCost_t _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _).symm
+  · -- rot : `max(0, gradBits − 3)`
+    refine toI_of_natCast_eq ?_
+    rw [topCost_rot]
+    · rw [evalF_max_any, evalF_lit_any, evalF_sub_any, evalF_var_any, evalF_lit_any, hg0]
+      by_cases h : 3 ≤ jg + 2
+      · have hre : ((0 : ℕ) : ℂ).re ≤ ((((jg + 2 : ℕ)) : ℂ) - ((3 : ℕ) : ℂ)).re := by
+          simp only [Complex.sub_re, Complex.natCast_re, Nat.cast_zero, Complex.zero_re]
+          have h3 : ((3 : ℕ) : ℝ) ≤ (((jg + 2 : ℕ)) : ℝ) := by exact_mod_cast h
+          push_cast at h3 ⊢
+          linarith
+        rw [if_pos hre, show (((jg + 2 : ℕ)) : ℂ) = (((jg + 2 - 3 : ℕ) : ℕ) : ℂ) + ((3 : ℕ) : ℂ)
+              by rw [← Nat.cast_add]; congr 1; omega]
+        ring
+      · have hre : ¬ ((0 : ℕ) : ℂ).re ≤ ((((jg + 2 : ℕ)) : ℂ) - ((3 : ℕ) : ℂ)).re := by
+          simp only [Complex.sub_re, Complex.natCast_re, Nat.cast_zero, Complex.zero_re, not_le]
+          have h3 : (((jg + 2 : ℕ)) : ℝ) < ((3 : ℕ) : ℝ) := by
+            exact_mod_cast (by omega : jg + 2 < 3)
+          push_cast at h3 ⊢
+          linarith
+        rw [if_neg hre, show (jg + 2 - 3 : ℕ) = 0 from by omega]
+  · -- meas
+    refine toI_of_natCast_eq ?_
+    have m1 := evalF_add_nat gDefs 64 c0 _ _ _ _ hAm hFv
+    have m2 := evalF_add_nat gDefs 64 c0 _ _ _ _ m1 hL1
+    have m3 := evalF_add_nat gDefs 64 c0 _ _ _ _ m2 hQmx
+    have m4 := evalF_add_nat gDefs 64 c0 _ _ _ _ m3 hQmy
+    rw [m4]
+    refine congrArg _ ?_
+    rw [topCost_meas (hmx := hmx) (hmy := hmy)]
+  · -- clifford
+    refine toI_of_natCast_eq ?_
+    have k1 := evalF_add_nat gDefs 64 c0 _ _ _ _ hMv hAc
+    have k2 := evalF_add_nat gDefs 64 c0 _ _ _ _ k1 hFv
+    have k3 := evalF_add_nat gDefs 64 c0 _ _ _ _ k2 hL1
+    have k4 := evalF_add_nat gDefs 64 c0 _ _ _ _ k3 hGv
+    have k5 := evalF_add_nat gDefs 64 c0 _ _ _ _ k4 hMin
+    have k6 := evalF_add_nat gDefs 64 c0 _ _ _ _ k5 hQcx
+    have k7 := evalF_add_nat gDefs 64 c0 _ _ _ _ k6 hQcy
+    rw [k7]
+    refine congrArg _ ?_
+    rw [topCost_cliff (hmx := hmx) (hmy := hmy)]
+
 end FormalRV.Audit.Gidney2025.ResourceProof
