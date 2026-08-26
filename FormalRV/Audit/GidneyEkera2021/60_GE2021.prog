@@ -633,6 +633,33 @@ gadget unaryQROMSegCoh[q: dim, c: dim](d, W, addrBase, ancBase, posBase, posStri
       if (T[tOff + base] >> W - 1 - j) % 2 = 1:
         CX(ctrl, (posBase + segStride*((W - 1 - j)//segLen) + posStride*((W - 1 - j)%segLen)))
 
+# ⚠⚠⚠ **`cb` APPEARED IN `requires` NOWHERE AT ALL, AND THE BLOCK WAS FALSE AS WRITTEN
+# (2026-08-26).**  A record slot LIVES ON A WIRE -- `toBaseCom` lowers `measure q ↦ c[s]` to
+# `Com.meas q (X s) cskip` and the record index is NOT shifted by `off` (`EmbedIsAMap.lean:15-28`).
+# Every other separation this block states is QUBIT-vs-QUBIT (`addrBase`/`ancBase`/`ctrl`/`posWire`);
+# the record band `cb … cb + 2^d - 2` was free to sit anywhere.
+#
+# ★ THE COUNTEREXAMPLE, and it is **this block's own anti-vacuity witness**,
+#   `unaryQROMSegCoh_column_is_satisfiable` (`GidneyEkera2021/ResourceProof.lean:4311`):
+#     `d = 2, W = 3, addrBase = 0, ancBase = 4, posBase = 20, posStride = 1, segLen = 2,
+#      segStride = 3, ctrl = 30, base = 5, tOff = 0, cb = 0, dim = 64`.
+#   Record slots `0, 1, 2` ARE `addrBase + 0`, `addrBase + 1` and wire `2`.  Take the smaller
+#   `d = 1, W = 1, addrBase = 0, ancBase = 1, ctrl = 2, posBase = 3, dim = 4, cb = 0, a = 0`
+#   -- every OLD conjunct holds -- and the body is
+#     `CCX(2,0,1) ; <d=0 leaf> ; CX(2,1) ; <d=0 leaf> ; CX(2,1) ; H(1) ;
+#      measure 1 ↦ c[0] ; when c[0]: H(0) ; CX(2,0) ; H(0) ; X(1)`.
+#   `measure 1 ↦ c[0]` lowers to `Com.meas 1 (X 0) cskip`: on the outcome-1 branch (probability
+#   1/2, the wire is `H|0⟩`) it puts an **X on `addrBase`**.  The `when` then measures wire 0,
+#   reads 1, and fires -- so the block exits with `addrBase = 1` while
+#   `ensures {{ |a⟩_q[addrBase, addrBase + d) }}` at `a = 0` demands `0`.  FALSE on half the branches.
+#
+# ★ THE REPAIR MIRRORS `40_Lookup.prog`'s OWN COPY OF THIS GADGET, which has carried `ctlW < cb`
+#   all along and reads CLEAN.  `ctrl < cb` + `posWire(...) < cb` puts the whole data band strictly
+#   below the record band, and the recursion PRESERVES it: the sub-calls take `ctrl' = ancBase+d-1
+#   < ctrl < cb` and bases `cb`, `cb + 2^(d-1) - 1`, both `≥ cb`.
+# ⚠ `q: dim` IS THE REASON `scripts/check_record_slot_disjoint.py` STILL FLAGS THIS UNIT AFTER THE
+#   REPAIR, and that flag carries no information: with the data band declared as the whole machine
+#   there is no `q:` SYMBOL for a conjunct to name.  See that script's KNOWN CORNERS.
 spec unaryQROMSegCoh:
   ∀ a < 2^d .
     requires  0 < d  ∧  0 < W  ∧  0 < segLen  ∧  0 < posStride
@@ -646,6 +673,9 @@ spec unaryQROMSegCoh:
                     posWire(posBase, posStride, segLen, segStride, u) ≠ addrBase + j)
               ∧  (∀ u < W . ∀ j < d .
                     posWire(posBase, posStride, segLen, segStride, u) ≠ ancBase + j)
+              ∧  ctrl < cb
+              ∧  (∀ u < W . posWire(posBase, posStride, segLen, segStride, u) < cb)
+              ∧  cb + 2^d - 1 ≤ dim
     assumes   {{ |a⟩_q[addrBase, addrBase + d) ⊗ |0⟩_q[ancBase, ancBase + d)
                  ⊗ |1⟩_q[ctrl] }}
     ensures   {{ |a⟩_q[addrBase, addrBase + d) ⊗ |0⟩_q[ancBase, ancBase + d) }}
@@ -736,6 +766,15 @@ gadget maskedPhaseFlips[q: max(ppLow + 2^kL, ppHigh + 2^kH)](kL, kH, ppLow, ppHi
       if (Tbar[tOff + mL] >> mH) % 2 = 1:
         CZ(ppLow + mL, ppHigh + mH)
 
+# ⚠⚠⚠ **THE SAME DEFECT ONE LEVEL UP, AND THE SAME WITNESS SHAPE (2026-08-26).**  `cb` was
+# unmentioned; `ge2021Unlookup_column_is_satisfiable` (`ResourceProof.lean:6828`) is
+# `W = 3, posBase = 20, posStride = 1, segLen = 3, segStride = 3, w = 2, addrBase = 0, ppLow = 2,
+# ppHigh = 4, tOff = 0, cb = 0, dim = 64` -- the band is `W + 0 + 0 = 3` slots, so record wires
+# `0, 1, 2` ARE `addrBase 0..1` and `ppLow`.  `ge2021UnlookPhaseup`'s
+# `measure posWire ↦ c[cb+i]` then X-flips `addrBase` on an outcome-1 branch and
+# `ensures {{ |a⟩_q[addrBase, addrBase + w) … }}` is FALSE.
+# ★ `ppHigh + 2^halfHi(w) ≤ cb` closes the addr/ppLow/ppHigh chain the block already states, and
+#   `posWire(...) < cb` closes the one band that chain does NOT order.
 spec ge2021Unlookup:
   ∀ a < 2^w . ∀ i < W .
     requires  0 < W  ∧  0 < w  ∧  0 < segLen  ∧  0 < posStride
@@ -751,6 +790,10 @@ spec ge2021Unlookup:
               ∧  (∀ u < W . posWire(posBase, posStride, segLen, segStride, u) < dim)
               ∧  addrBase + w ≤ ppLow  ∧  ppLow + 2^halfLo(w) ≤ ppHigh
               ∧  ppHigh + 2^halfHi(w) ≤ dim
+              ∧  ppHigh + 2^halfHi(w) ≤ cb
+              ∧  (∀ u < W . posWire(posBase, posStride, segLen, segStride, u) < cb)
+              ∧  cb + W + (2^halfLo(w) - halfLo(w) - 1)
+                      + (2^halfHi(w) - halfHi(w) - 1) ≤ dim
     assumes   {{ |a⟩_q[addrBase, addrBase + w)
                  ⊗ |bit(T[tOff + a], i)⟩_q[posWire(posBase, posStride, segLen, segStride, i)]
                  ⊗ |0⟩_q[ppLow, ppLow + 2^halfLo(w))
