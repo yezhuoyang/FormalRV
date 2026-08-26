@@ -1178,16 +1178,29 @@ supplies* — which is what `known` is. -/
 def Circ.groundIn (known : List String) (c : Circ) : Bool :=
   !c.hasCall && (c.freeVars known).isEmpty
 
-/-- Full groundness: no calls, no free names at all.
+/-- Full groundness: no calls, no free names at all.  `groundIn []`.
 
-    ⚠⚠ **NOT THE SAME PREDICATE AS `ProgramAdapters.CircGround.ground`, AND THE NAMES ARE CLOSE
-    ENOUGH TO MATTER.**  That one is `Circ.instantiate`'s IMAGE — every index expression a `.lit`
-    and NO loop, `ite` or `call` surviving at all — and it REFUSES `forRange` outright.  This one
-    accepts a loop whose bounds are closed, which is exactly the shape `elabAt`/`pevalAt` leave and
-    the shape `Circ.cost?` is designed to price.  `CircGround.ground c = true` implies
-    `c.isGround = true`; the converse is FALSE (`forRange "i" 0 3 (X (var "i"))` witnesses it, and
-    is the positive control below). -/
-def Circ.isGround (c : Circ) : Bool := c.groundIn []
+    ⚠⚠⚠ **THE WORD "GROUND" IS TRIPLE-BOOKED IN THIS TREE, AND TWO OF THE THREE MEAN THE SAME
+    THING WHILE THIS ONE DOES NOT.**  Read this before writing `ground` anywhere:
+
+    | name | means | accepts `forRange 0 3 (X (var "i"))`? |
+    |---|---|---|
+    | `FormalRV.QParam.isGround` (`Elab.lean:457`) | `elabAt`'s image: every index a `.lit`, no `call`/`ite`/loop | **no** |
+    | `ProgramAdapters.CircGround.ground` (`CircGround.lean:93`) | `instantiate`'s image — the SAME predicate, second copy | **no** |
+    | `Circ.groundClosed` (here) | call-free ∧ no free names | **yes** |
+
+    ⚠ THE FIRST TWO ARE A PRE-EXISTING DUPLICATE — the same predicate ARM FOR ARM (the arms are
+    written in a different ORDER and with different binder names, so a textual diff does not show
+    it; each also carries its own private `isLitE`).  Not deduplicated here — neither is mine and
+    both have consumers — but recorded so the next reader does not make it three.
+
+    ★ THIS ONE IS GENUINELY DIFFERENT and deliberately WEAKER: it accepts a loop whose bounds are
+    closed, which is exactly the shape `elabAt`/`pevalAt` leave behind and exactly what `Circ.cost?`
+    is built to price.  Demanding the other notion would refuse every term the cost walk exists for.
+    So `isGround c = true → c.groundClosed = true`, and the converse is FALSE.
+    ⚠ VERIFIED, NOT ASSERTED: on `forRange "i" 0 3 (X (var "i"))` — the positive control below —
+    `(groundClosed, CircGround.ground) = (true, false)`. -/
+def Circ.groundClosed (c : Circ) : Bool := c.groundIn []
 
 theorem Circ.hasCall_false_of_groundIn {known : List String} {c : Circ}
     (h : c.groundIn known = true) : c.hasCall = false := by
@@ -2245,8 +2258,8 @@ private def freeLoopBound : Circ :=
 
 -- ⚠ `hasCall` ACCEPTS it — this is the defect, exhibited.
 #guard freeLoopBound.hasCall = false
--- ★ …and `isGround` REFUSES it.  If this line ever reads `true`, the guard is dead.
-#guard freeLoopBound.isGround = false
+-- ★ …and `groundClosed` REFUSES it.  If this line ever reads `true`, the guard is dead.
+#guard freeLoopBound.groundClosed = false
 -- ★★ AND THE NUMBER IT LETS THROUGH IS WRONG, NOT MERELY UNKNOWN — zero trips, silently.
 #guard (Circ.cost? [] [] freeLoopBound).map (fun c => c.cliff) = some 0
 #guard (Circ.cost? [("nope", 7)] [] freeLoopBound).map (fun c => c.cliff) = some 7
@@ -2258,7 +2271,7 @@ private def freeLoopBound : Circ :=
 private def freeWireIndex : Circ := Circ.X (GExpr.var "nope")
 
 #guard freeWireIndex.hasCall = false
-#guard freeWireIndex.isGround = false
+#guard freeWireIndex.groundClosed = false
 #guard (Circ.cost? [] [] freeWireIndex).map (fun c => c.cliff) = some 1   -- cost blind to it
 #guard Circ.wires [] [] freeWireIndex = [0]                              -- wire silently `0`
 
@@ -2269,11 +2282,11 @@ private def reallyGround : Circ :=
   Circ.forRange "i" (GExpr.lit 0) (GExpr.lit 3) (Circ.X (GExpr.var "i"))
 
 #guard reallyGround.hasCall = false
-#guard reallyGround.isGround = true
+#guard reallyGround.groundClosed = true
 #guard (Circ.cost? [] [] reallyGround).map (fun c => c.cliff) = some 3
 
 -- ⚠ AND A CALL IS STILL REFUSED — `groundIn` did not lose the half `hasCall` already had.
-#guard (Circ.call "anything" [] MapExpr.idM).isGround = false
+#guard (Circ.call "anything" [] MapExpr.idM).groundClosed = false
 
 end GroundnessControls
 

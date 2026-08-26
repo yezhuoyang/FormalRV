@@ -1360,21 +1360,21 @@ private def elabAtC (m bits : Nat) (c : Circ) : Circ :=
 -- ⚠⚠ **`hasCall = false` IS NOT GROUNDNESS, AND THESE TWO LINES USED TO BE THE WHOLE CHECK.**
 -- `Circ.hasCall` peels `.call` nodes; it is BLIND to a loop variable left free by a
 -- partially-peeled `forRange`, which `Circ.cost?` then prices as ZERO TRIPS and `Circ.wires`
--- resolves to wire `0`.  `Circ.groundIn`/`Circ.isGround` (`GateLang.lean` §5, with its negative and
+-- resolves to wire `0`.  `Circ.groundIn`/`Circ.groundClosed` (`GateLang.lean` §5, with its negative and
 -- positive controls) demands call-free AND `freeVars`-clean.  See there for the measured window:
 -- on `80_CainXu2026.prog`'s `qclaCtrlInPlace`, `hasCall` goes false at fuel 22 and `freeVars` only
 -- at 25, so fuel 22/23/24 pass every `hasCall` guard in this tree on a non-ground term.
 -- ★ MEASURED HERE, NOT ASSUMED: at fuel 64 both subjects ARE ground, so this strengthens the
 -- guard without moving a number.
-#guard (elabAtC 2 2 shor).isGround = true
-#guard (elabAtC 3 4 shor).isGround = true
+#guard (elabAtC 2 2 shor).groundClosed = true
+#guard (elabAtC 3 4 shor).groundClosed = true
 -- ⚠⚠ AND THE TWO FLOORS ARE NOT ORDERED — this term is the OPPOSITE way round from the `qcla`
 -- one.  Here `freeVars` is clean LONG before `hasCall` is (fuel 12 vs fuel 28), so neither
 -- predicate dominates the other and only the CONJUNCTION is a groundness guard.
 #guard (elabAt shorGenv shorAenv 12 (cenv 2 2) shor).hasCall = true            -- not call-free…
 #guard ((elabAt shorGenv shorAenv 12 (cenv 2 2) shor).freeVars []).isEmpty = true  -- …yet clean
-#guard (elabAt shorGenv shorAenv 12 (cenv 2 2) shor).isGround = false
-#guard (elabAt shorGenv shorAenv 28 (cenv 2 2) shor).isGround = true
+#guard (elabAt shorGenv shorAenv 12 (cenv 2 2) shor).groundClosed = false
+#guard (elabAt shorGenv shorAenv 28 (cenv 2 2) shor).groundClosed = true
 #guard (elabAtC 2 2 shor).comReady = true          -- `toBaseCom` does not refuse structurally
 -- ⚠ RE-MEASURED 2026-08-18, not adjusted to fit: the top wire moved 24 -> 27 because the record
 -- band moved from `[rec, rec+m)` to `[rec+m, rec+2m)`.  The closed form is
@@ -1541,7 +1541,7 @@ private def flagAt (m bits N a ainv j : Nat) : Bool :=
 -- ⚠⚠ **AND `hasCall` IS NOT THE WHOLE GUARD HERE EITHER** — the very failure this line exists to
 -- prevent (`Circ.wires` under-reporting) is ALSO caused by a free variable, which `hasCall`
 -- cannot see: `Circ.wires [] [] (X (var "nope")) = [0]`, a wire silently invented.
--- ★ `groundIn` is the right predicate and `isGround` would be WRONG here: after `pevalAt` at
+-- ★ `groundIn` is the right predicate and `groundClosed` would be WRONG here: after `pevalAt` at
 -- `rknown = []` this term legitimately carries its own PARAMETERS free, to be supplied by the
 -- `VarEnv` the reading is taken under.  Measured: `freeVars [] = ["j","m","bits","a","N","ainv"]`
 -- — `j` from the enclosing `forRange` (`shor_R_depth` reads under `("j", j₁) :: env`) and the
@@ -1565,7 +1565,7 @@ private def flagAt (m bits N a ainv j : Nat) : Bool :=
 
 -- ── §0  fuel `64` is enough at a REAL `W`-admitted point, not only at the census sizes ─────────
 #guard (elabAtC 8 5 shor).hasCall = false
-#guard (elabAtC 8 5 shor).isGround = true            -- ⚠ call-free is not ground; check both
+#guard (elabAtC 8 5 shor).groundClosed = true            -- ⚠ call-free is not ground; check both
 #guard (elabAtC 8 5 shor).comReady = true
 
 -- ── W5  ⚠ IS A THEOREM, NOT A PRECONDITION: true at every `(m, bits)` with `0 < bits` ──────────
