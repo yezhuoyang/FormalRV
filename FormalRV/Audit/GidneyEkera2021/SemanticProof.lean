@@ -1185,4 +1185,169 @@ theorem gExpAllMeasure_is_satisfiable :
   · intro z; simp [emNE, Ctx.withVar, SExpr.evalF, Ctx.lookupVar]; norm_num
   · intro j; simp [Ctx.withVar, SExpr.evalF, Ctx.lookupVar, toN, toI]
 
+/-! ## §6 THE `ppSpec` MODEL — `Nat` and `Bool`, and NO PARSE IN IT
+
+★ Built first and on its own, exactly as `copyWindowTo`'s model was: a fuel error downstream cannot
+change what these say, and each line can be read against `60_GE2021.prog:49` by eye —
+
+    define ppSpec(k, a, S) = Π j < k . (1 - bit(S, j) + bit(S, j)*bit(a, j))
+
+⚠ `ppSpec` is declared IDENTICALLY in `70_Gidney2025.prog`, so when that lane needs it this section
+MOVES to a shared home rather than being copied. -/
+
+/-- one factor, transcribed operator-for-operator.  ⚠ NOT simplified to an `if`: the model must be
+about what the artifact SAYS.  That it IS an `if` is `ppFactor_eq`, a theorem. -/
+def ppFactor (a S j : Nat) : Nat := 1 - bitN S j + bitN S j * bitN a j
+
+/-- the product, folded exactly as `valN_prod` folds a `Π`. -/
+def ppProd (a S : Nat) : Nat → Nat
+  | 0     => 1
+  | m + 1 => ppProd a S m * ppFactor a S m
+
+/-- ★ the same predicate as a `Bool`: **every index `S` SELECTS must be SET in `a`.**  This is what
+a wire of the product tree holds, and it is the invariant the circuit maintains. -/
+def ppUpto (a S : Nat) : Nat → Bool
+  | 0     => true
+  | m + 1 => ppUpto a S m && (!Nat.testBit S m || Nat.testBit a m)
+
+theorem ppFactor_eq (a S j : Nat) :
+    ppFactor a S j = if (!Nat.testBit S j || Nat.testBit a j) then 1 else 0 := by
+  unfold ppFactor bitN
+  cases Nat.testBit S j <;> cases Nat.testBit a j <;> decide
+
+theorem ppProd_eq (a S : Nat) : ∀ m : Nat, ppProd a S m = if ppUpto a S m then 1 else 0 := by
+  intro m
+  induction m with
+  | zero => rfl
+  | succ n ih =>
+      show ppProd a S n * ppFactor a S n = _
+      rw [ih, ppFactor_eq]
+      show _ = if (ppUpto a S n && (!Nat.testBit S n || Nat.testBit a n)) then 1 else 0
+      cases ppUpto a S n <;> cases (!Nat.testBit S n || Nat.testBit a n) <;> simp
+
+/-- ★★ …and a WIRE reads bit `0` of it. -/
+theorem testBit_ppProd (a S m : Nat) : Nat.testBit (ppProd a S m) 0 = ppUpto a S m := by
+  rw [ppProd_eq]
+  cases ppUpto a S m <;> decide
+
+/-- ★★★ the fold `valN_prod` produces IS `ppProd` — the bridge from the `Π` arm to the model. -/
+theorem foldl_ppFactor (a S : Nat) : ∀ m : Nat,
+    (List.range m).foldl (fun acc j => acc * ppFactor a S j) 1 = ppProd a S m := by
+  intro m
+  induction m with
+  | zero => rfl
+  | succ n ih => rw [List.range_succ, List.foldl_append, ih]; rfl
+
+/-! ### §6a THE TWO TREE STEPS, ARITHMETICALLY
+
+★★★★★★ These are the whole mathematical content of `powerProduct`, and they are about `Nat` alone.
+Trip `i` of the circuit writes wire `ppBase + S + 2^i` from wire `ppBase + S` and address bit `i`;
+these say that is exactly right, for every `S < 2^i`. -/
+
+/-- a selector below `2^m` does not select index `m`, so extending the range changes nothing. -/
+theorem ppUpto_lt (a S m : Nat) (hS : S < 2 ^ m) : ppUpto a S (m + 1) = ppUpto a S m := by
+  -- ⚠ THE PARENS ARE LOAD-BEARING.  `show A && B = C` parses as `(A && (B = C)) = true` under
+  --   Bool coercion, which is not the goal.
+  show (ppUpto a S m && (!Nat.testBit S m || Nat.testBit a m)) = ppUpto a S m
+  rw [Nat.testBit_lt_two_pow hS]
+  simp
+
+/-- ★★★★★★ **THE STEP.**  Setting index `m` on a selector below `2^m` conjoins address bit `m`.
+⚠ `Nat.testBit (S + 2^m) j` for `j < m` is `Nat.testBit S j` and at `j = m` is `true` — that is the
+disjoint-bit-ranges fact, and it is why `hS : S < 2^m` cannot be dropped. -/
+theorem ppUpto_add_two_pow (a S m : Nat) (hS : S < 2 ^ m) :
+    ppUpto a (S + 2 ^ m) (m + 1) = (ppUpto a S m && Nat.testBit a m) := by
+  have hlow : ∀ j : Nat, j < m → Nat.testBit (S + 2 ^ m) j = Nat.testBit S j := by
+    intro j hj
+    rw [Nat.add_comm, Nat.testBit_two_pow_add_gt hj]
+  have htop : Nat.testBit (S + 2 ^ m) m = true := by
+    rw [Nat.add_comm, Nat.testBit_two_pow_add_eq, Nat.testBit_lt_two_pow hS]
+    simp
+  have hpre : ∀ n : Nat, n ≤ m → ppUpto a (S + 2 ^ m) n = ppUpto a S n := by
+    intro n
+    induction n with
+    | zero => intro _; rfl
+    | succ i ih =>
+        intro hi
+        show (ppUpto a (S + 2 ^ m) i
+              && (!Nat.testBit (S + 2 ^ m) i || Nat.testBit a i))
+            = (ppUpto a S i && (!Nat.testBit S i || Nat.testBit a i))
+        rw [ih (by omega), hlow i (by omega)]
+  show (ppUpto a (S + 2 ^ m) m && (!Nat.testBit (S + 2 ^ m) m || Nat.testBit a m))
+      = (ppUpto a S m && Nat.testBit a m)
+  rw [hpre m (le_refl m), htop]
+  simp
+
+/-! ### §6b THE VALUE CHAIN — `ppSpec` EVALUATES TO `ppProd`
+
+★ This is what makes §6 a statement about `60_GE2021.prog` rather than free-floating arithmetic:
+the `rfl` pin below is the artifact's own `define`, and the theorem after it says the parser's
+`Π` arm computes the model.
+
+⚠ FUEL `F + 2`: the `Π` body contains `bit(…)` applications, and `.app` is the one fuel-consuming
+arm.  `valN_prod` reads the body at the SAME fuel it is handed, so the `bit`s must still have one
+level left — `bit_value_gen` concludes at `F+1` from arguments at `F`. -/
+
+/-- the parsed body of `ppSpec`, named so the structure instance fits on one line. -/
+def ppSpecBody : SExpr :=
+  SExpr.prod "j" (.var "k")
+    (((SExpr.lit 1).sub (SExpr.app "bit" [.var "S", .var "j"])).add
+      ((SExpr.app "bit" [.var "S", .var "j"]).mul (SExpr.app "bit" [.var "a", .var "j"])))
+
+/-- ⚠ THE PIN.  If `60_GE2021.prog` re-spells `ppSpec`, this breaks before any row does. -/
+theorem ge_ppSpec_lookup : geDefs.find? (fun p => p.1 == "ppSpec")
+    = some ("ppSpec", { params := ["k", "a", "S"], body := ppSpecBody }) := rfl
+
+/-- ★★★★★ one factor of the `Π`, evaluated. -/
+theorem ge_ppFactor_value (F : Nat) (c : Ctx) (a S j : Nat)
+    (ha : SExpr.evalF geDefs F c (SExpr.var "a") = (a : ℂ))
+    (hS : SExpr.evalF geDefs F c (SExpr.var "S") = (S : ℂ))
+    (hj : SExpr.evalF geDefs F c (SExpr.var "j") = (j : ℂ)) :
+    SExpr.evalF geDefs (F + 1) c
+        (((SExpr.lit 1).sub (SExpr.app "bit" [.var "S", .var "j"])).add
+          ((SExpr.app "bit" [.var "S", .var "j"]).mul (SExpr.app "bit" [.var "a", .var "j"])))
+      = ((ppFactor a S j : Nat) : ℂ) := by
+  have hbS : SExpr.evalF geDefs (F + 1) c (SExpr.app "bit" [.var "S", .var "j"])
+      = ((bitN S j : Nat) : ℂ) := bit_value_gen geDefs ge_bit_lookup F c _ _ S j hS hj
+  have hba : SExpr.evalF geDefs (F + 1) c (SExpr.app "bit" [.var "a", .var "j"])
+      = ((bitN a j : Nat) : ℂ) := bit_value_gen geDefs ge_bit_lookup F c _ _ a j ha hj
+  refine valN_add geDefs (F + 1) c _ _ (1 - bitN S j) (bitN S j * bitN a j) ?_ ?_
+  · exact valN_sub geDefs (F + 1) c _ _ 1 (bitN S j) (valN_lit _ _ _ _) hbS
+      (by have := bitN_lt_two S j; omega)
+  · exact valN_mul geDefs (F + 1) c _ _ _ _ hbS hba
+
+/-- ★★★★★★ **`ppSpec(k, a, S)` IS `ppProd a S k`** — the `Π` arm, `bit`, and the ℕ-subtraction
+side condition, all discharged.  ⚠ `valN_sub`'s `hle` is where `bitN ≤ 1` is spent: ℂ subtraction
+is honest and ℕ subtraction is MONUS, and they agree only because the factor is a bit. -/
+theorem ge_ppSpec_value (F : Nat) (c : Ctx) (k a S : Nat)
+    (hk : SExpr.evalF geDefs (F + 1) c (SExpr.var "k") = (k : ℂ))
+    (ha : SExpr.evalF geDefs (F + 1) c (SExpr.var "a") = (a : ℂ))
+    (hS : SExpr.evalF geDefs (F + 1) c (SExpr.var "S") = (S : ℂ)) :
+    SExpr.evalF geDefs (F + 2) c
+        (SExpr.app "ppSpec" [.var "k", .var "a", .var "S"])
+      = ((ppProd a S k : Nat) : ℂ) := by
+  have hunf : SExpr.evalF geDefs (F + 2) c
+        (SExpr.app "ppSpec" [.var "k", .var "a", .var "S"])
+      = SExpr.evalF geDefs (F + 1)
+          { c with vars := [("k", SExpr.evalF geDefs (F + 1) c (SExpr.var "k")),
+                            ("a", SExpr.evalF geDefs (F + 1) c (SExpr.var "a")),
+                            ("S", SExpr.evalF geDefs (F + 1) c (SExpr.var "S"))] ++ c.vars }
+          ppSpecBody := by
+    conv_lhs => rw [SExpr.evalF]
+    rw [ge_ppSpec_lookup]
+    rfl
+  rw [hunf, hk, ha, hS]
+  set c' : Ctx := { c with vars := [("k", ((k : Nat) : ℂ)), ("a", ((a : Nat) : ℂ)),
+                                    ("S", ((S : Nat) : ℂ))] ++ c.vars } with hc'
+  have hkc : SExpr.evalF geDefs (F + 1) c' (SExpr.var "k") = (k : ℂ) :=
+    valN_var _ _ _ _ _ (by rw [hc']; simp [Ctx.lookupVar])
+  rw [ppSpecBody,
+      valN_prod geDefs (F + 1) c' "j" (.var "k") _ k (fun j => ppFactor a S j) hkc ?_,
+      foldl_ppFactor]
+  intro j _hj
+  refine ge_ppFactor_value F (c'.withVar "j" ((j : Nat) : ℂ)) a S j ?_ ?_ ?_
+  · refine valN_var _ _ _ _ _ ?_; rw [hc']; simp [Ctx.withVar, Ctx.lookupVar]
+  · refine valN_var _ _ _ _ _ ?_; rw [hc']; simp [Ctx.withVar, Ctx.lookupVar]
+  · refine valN_var _ _ _ _ _ ?_; simp [Ctx.withVar, Ctx.lookupVar]
+
 end FormalRV.Audit.GidneyEkera2021.SemanticProof
