@@ -1,0 +1,1646 @@
+/-
+  scripts/ProbeG25OnePrimeDev.lean — SCRATCH DEV MODULE for §31 (`gOnePrime`).
+  ⚠ NOT A DELIVERABLE.  Everything here is moved into
+  `FormalRV/Audit/Gidney2025/ResourceProof.lean` once it builds.
+-/
+import FormalRV.Audit.Gidney2025.ResourceProof
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+set_option maxRecDepth 8000
+
+namespace FormalRV.Audit.Gidney2025.ResourceProof
+
+open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.QParamSpec.Binding
+open FormalRV.Shor.Program.GateLang
+open FormalRV.Framework
+open FormalRV.QParam (elabAt)
+
+/-! ⚠ DEV-ONLY SHIM.  These four are `private` in `ResourceProof.lean` and therefore invisible
+here; they are re-derived verbatim so the dev module type-checks.  DELETED ON MERGE. -/
+
+theorem evalF_sum_fin (f : Nat) (c : Ctx) (v : String) (bd bo : SExpr)
+    (n : Nat) (g : Nat → Nat) (hn : toN (SExpr.evalF gDefs f c bd) = n)
+    (hpt : ∀ j, j < n → SExpr.evalF gDefs f (c.withVar v ((j : ℕ) : ℂ)) bo = ((g j : ℕ) : ℂ)) :
+    SExpr.evalF gDefs f c (.sum v bd bo) = ((∑ j ∈ Finset.range n, g j : ℕ) : ℂ) := by
+  rw [evalF_sum_nat gDefs f c v bd bo n g hn hpt, Meaning.sum_map_range_eq_finset_sum]
+
+theorem l3Trip_toff' (w3 e W3b tv md : Nat) (tb : Nat → Nat) (u : Nat) :
+    (l3Trip w3 e W3b tv md tb u).toff
+      = W3b * (2 ^ (2 * w3) - 2 * w3 - 1 + 2 * (e + 1)) := by
+  show (∑ _v ∈ Finset.range W3b, (2 ^ (2 * w3) - 2 * w3 - 1 + 2 * (e + 1))) = _
+  simp
+
+theorem l3Trip_meas' (w3 e W3b tv md : Nat) (tb : Nat → Nat) (u : Nat) :
+    (l3Trip w3 e W3b tv md tb u).meas
+      = W3b * (2 ^ (2 * w3) - 2 * w3 - 1 + 3 * (e + 1) + 2) + (e + 2) := by
+  show (∑ _v ∈ Finset.range W3b, (2 ^ (2 * w3) - 2 * w3 - 1 + 3 * (e + 1) + 2)) + (e + 2) = _
+  simp
+
+theorem l3Total_toff (w3 W3a W3b e tv md : Nat) (tb : Nat → Nat) :
+    (l3Total w3 W3a W3b e tv md tb).toff
+      = 2 ^ (2 * w3) - 2 * w3 - 1
+        + (W3a - 2) * W3b * (2 ^ (2 * w3) - 2 * w3 - 1 + 2 * (e + 1)) := by
+  show (lookupPPCost (2 * w3) (e + 2) tv tb).toff
+      + ∑ u ∈ Finset.range (W3a - 2), (l3Trip w3 e W3b tv md tb u).toff = _
+  rw [Finset.sum_congr rfl (fun u _ => l3Trip_toff' w3 e W3b tv md tb u)]
+  simp only [lookupPPCost, Finset.sum_const, Finset.card_range, smul_eq_mul]
+  ring
+
+theorem l3Total_meas (w3 W3a W3b e tv md : Nat) (tb : Nat → Nat) :
+    (l3Total w3 W3a W3b e tv md tb).meas
+      = 2 ^ (2 * w3) - 2 * w3 - 1
+        + (W3a - 2) * (W3b * (2 ^ (2 * w3) - 2 * w3 - 1 + 3 * (e + 1) + 2) + (e + 1) + 1)
+        + (e + 1) + 1 := by
+  show (lookupPPCost (2 * w3) (e + 2) tv tb).meas
+      + (∑ u ∈ Finset.range (W3a - 2), (l3Trip w3 e W3b tv md tb u).meas) + (e + 2) = _
+  rw [Finset.sum_congr rfl (fun u _ => l3Trip_meas' w3 e W3b tv md tb u)]
+  simp only [lookupPPCost, Finset.sum_const, Finset.card_range, smul_eq_mul]
+  ring
+
+theorem l3Total_cliff (w3 W3a W3b e tv md : Nat) (tb : Nat → Nat) :
+    (l3Total w3 W3a W3b e tv md tb).cliff
+      = 4 * w3 + (lookupPPCost (2 * w3) (e + 2) tv tb).cliff
+        + (∑ u ∈ Finset.range (W3a - 2), ∑ v ∈ Finset.range W3b,
+             (l3Inner w3 e W3b tv md tb u v).cliff)
+        + (W3a - 2) * 5 * (e + 1 + 1) + (e + 1) + 1 := by
+  show 2 * w3 + (lookupPPCost (2 * w3) (e + 2) tv tb).cliff + 2 * w3
+      + (∑ u ∈ Finset.range (W3a - 2), (l3Trip w3 e W3b tv md tb u).cliff) + (e + 2) = _
+  rw [Finset.sum_congr rfl (fun u _ => show (l3Trip w3 e W3b tv md tb u).cliff
+        = (∑ v ∈ Finset.range W3b, (l3Inner w3 e W3b tv md tb u v).cliff) + 5 * (e + 2) from by
+      show (∑ v ∈ Finset.range W3b, (l3Inner w3 e W3b tv md tb u v).cliff)
+          + 3 * (e + 2) + 2 * (e + 2) = _
+      ring),
+      Finset.sum_add_distrib]
+  simp only [Finset.sum_const, Finset.card_range, smul_eq_mul]
+  ring
+
+/-! ### §31a THE PARSE — `gOnePrime`'s body, off the `repr` dump, with its TWO parameters
+abstracted. -/
+
+def onePrimeBody (i cb : GExpr) : Circ :=
+  Circ.seq
+    (Circ.call
+      "gLoop1"
+      [GExpr.var "W1",
+       GExpr.var "w1",
+       GExpr.var "m",
+       GExpr.var "D",
+       GExpr.var "expBase",
+       GExpr.var "dlogBase",
+       GExpr.var "addrBase",
+       GExpr.var "ppBase",
+       GExpr.add
+         (GExpr.mul
+           (i)
+           (GExpr.var "primeStride"))
+         (GExpr.var "offL1"),
+       cb]
+      (MapExpr.idM))
+    (Circ.seq
+      (Circ.call
+        "gLoop2"
+        [GExpr.var "D",
+         GExpr.var "cl",
+         GExpr.idx "Pm1" (i),
+         GExpr.var "dlogBase",
+         GExpr.add
+           (cb)
+           (GExpr.mul
+             (GExpr.var "W1")
+             (GExpr.sub
+               (GExpr.add
+                 (GExpr.sub
+                   (GExpr.pow
+                     (GExpr.lit 2)
+                     (GExpr.var "w1"))
+                   (GExpr.var "w1"))
+                 (GExpr.mul
+                   (GExpr.lit 2)
+                   (GExpr.var "D")))
+               (GExpr.lit 2)))]
+        (MapExpr.idM))
+      (Circ.seq
+        (Circ.call
+          "gLoop3"
+          [GExpr.var "w3",
+           GExpr.var "W3a",
+           GExpr.var "W3b",
+           GExpr.var "ell",
+           GExpr.idx "Pmod" (i),
+           GExpr.var "dlogBase",
+           GExpr.var "resBase",
+           GExpr.var "addrBase",
+           GExpr.var "ppBase",
+           GExpr.var "helpBase",
+           GExpr.add
+             (GExpr.mul
+               (i)
+               (GExpr.var "primeStride"))
+             (GExpr.var "offL3c"),
+           GExpr.var "recBase",
+           GExpr.add
+             (GExpr.add
+               (cb)
+               (GExpr.mul
+                 (GExpr.var "W1")
+                 (GExpr.sub
+                   (GExpr.add
+                     (GExpr.sub
+                       (GExpr.pow
+                         (GExpr.lit 2)
+                         (GExpr.var "w1"))
+                       (GExpr.var "w1"))
+                     (GExpr.mul
+                       (GExpr.lit 2)
+                       (GExpr.var "D")))
+                   (GExpr.lit 2))))
+             (GExpr.mul
+               (GExpr.sub
+                 (GExpr.var "D")
+                 (GExpr.var "cl"))
+               (GExpr.sub
+                 (GExpr.add
+                   (GExpr.var "D")
+                   (GExpr.var "cl"))
+                 (GExpr.lit 2)))]
+          (MapExpr.idM))
+        (Circ.seq
+          (Circ.call
+            "gLoop4"
+            [GExpr.var "w4",
+             GExpr.var "W4",
+             GExpr.var "f",
+             GExpr.var "trunc",
+             GExpr.var "resBase",
+             GExpr.var "accBase",
+             GExpr.var "addrBase",
+             GExpr.var "ppBase",
+             GExpr.add
+               (GExpr.mul
+                 (i)
+                 (GExpr.var "primeStride"))
+               (GExpr.var "offL4"),
+             GExpr.add
+               (GExpr.add
+                 (GExpr.add
+                   (cb)
+                   (GExpr.mul
+                     (GExpr.var "W1")
+                     (GExpr.sub
+                       (GExpr.add
+                         (GExpr.sub
+                           (GExpr.pow
+                             (GExpr.lit 2)
+                             (GExpr.var "w1"))
+                           (GExpr.var "w1"))
+                         (GExpr.mul
+                           (GExpr.lit 2)
+                           (GExpr.var "D")))
+                       (GExpr.lit 2))))
+                 (GExpr.mul
+                   (GExpr.sub
+                     (GExpr.var "D")
+                     (GExpr.var "cl"))
+                   (GExpr.sub
+                     (GExpr.add
+                       (GExpr.var "D")
+                       (GExpr.var "cl"))
+                     (GExpr.lit 2))))
+               (GExpr.add
+                 (GExpr.add
+                   (GExpr.add
+                     (GExpr.sub
+                       (GExpr.sub
+                         (GExpr.pow
+                           (GExpr.lit 2)
+                           (GExpr.mul
+                             (GExpr.lit 2)
+                             (GExpr.var "w3")))
+                         (GExpr.mul
+                           (GExpr.lit 2)
+                           (GExpr.var "w3")))
+                       (GExpr.lit 1))
+                     (GExpr.mul
+                       (GExpr.sub
+                         (GExpr.var "W3a")
+                         (GExpr.lit 2))
+                       (GExpr.add
+                         (GExpr.add
+                           (GExpr.mul
+                             (GExpr.var "W3b")
+                             (GExpr.add
+                               (GExpr.sub
+                                 (GExpr.pow
+                                   (GExpr.lit 2)
+                                   (GExpr.mul
+                                     (GExpr.lit 2)
+                                     (GExpr.var "w3")))
+                                 (GExpr.mul
+                                   (GExpr.lit 2)
+                                   (GExpr.var "w3")))
+                               (GExpr.mul
+                                 (GExpr.lit 3)
+                                 (GExpr.var "ell"))))
+                           (GExpr.var "ell"))
+                         (GExpr.lit 1))))
+                   (GExpr.var "ell"))
+                 (GExpr.lit 1))]
+            (MapExpr.idM))
+          (Circ.seq
+            (Circ.call
+              "gUnloop3"
+              [GExpr.var "w3",
+               GExpr.var "W3a",
+               GExpr.var "W3b",
+               GExpr.var "ell",
+               GExpr.idx "Pmod" (i),
+               GExpr.var "dlogBase",
+               GExpr.var "resBase",
+               GExpr.var "addrBase",
+               GExpr.var "ppBase",
+               GExpr.var "helpBase",
+               GExpr.add
+                 (GExpr.mul
+                   (i)
+                   (GExpr.var "primeStride"))
+                 (GExpr.var "offL3b"),
+               GExpr.add
+                 (GExpr.mul
+                   (i)
+                   (GExpr.var "primeStride"))
+                 (GExpr.var "offL3c"),
+               GExpr.add
+                 (GExpr.mul
+                   (i)
+                   (GExpr.var "primeStride"))
+                 (GExpr.var "offL3a"),
+               GExpr.var "recBase",
+               GExpr.add
+                 (GExpr.add
+                   (GExpr.add
+                     (GExpr.add
+                       (cb)
+                       (GExpr.mul
+                         (GExpr.var "W1")
+                         (GExpr.sub
+                           (GExpr.add
+                             (GExpr.sub
+                               (GExpr.pow
+                                 (GExpr.lit 2)
+                                 (GExpr.var "w1"))
+                               (GExpr.var "w1"))
+                             (GExpr.mul
+                               (GExpr.lit 2)
+                               (GExpr.var "D")))
+                           (GExpr.lit 2))))
+                     (GExpr.mul
+                       (GExpr.sub
+                         (GExpr.var "D")
+                         (GExpr.var "cl"))
+                       (GExpr.sub
+                         (GExpr.add
+                           (GExpr.var "D")
+                           (GExpr.var "cl"))
+                         (GExpr.lit 2))))
+                   (GExpr.add
+                     (GExpr.add
+                       (GExpr.add
+                         (GExpr.sub
+                           (GExpr.sub
+                             (GExpr.pow
+                               (GExpr.lit 2)
+                               (GExpr.mul
+                                 (GExpr.lit 2)
+                                 (GExpr.var "w3")))
+                             (GExpr.mul
+                               (GExpr.lit 2)
+                               (GExpr.var "w3")))
+                           (GExpr.lit 1))
+                         (GExpr.mul
+                           (GExpr.sub
+                             (GExpr.var "W3a")
+                             (GExpr.lit 2))
+                           (GExpr.add
+                             (GExpr.add
+                               (GExpr.mul
+                                 (GExpr.var "W3b")
+                                 (GExpr.add
+                                   (GExpr.sub
+                                     (GExpr.pow
+                                       (GExpr.lit 2)
+                                       (GExpr.mul
+                                         (GExpr.lit 2)
+                                         (GExpr.var "w3")))
+                                     (GExpr.mul
+                                       (GExpr.lit 2)
+                                       (GExpr.var "w3")))
+                                   (GExpr.mul
+                                     (GExpr.lit 3)
+                                     (GExpr.var "ell"))))
+                               (GExpr.var "ell"))
+                             (GExpr.lit 1))))
+                       (GExpr.var "ell"))
+                     (GExpr.lit 1)))
+                 (GExpr.mul
+                   (GExpr.var "W4")
+                   (GExpr.sub
+                     (GExpr.add
+                       (GExpr.add
+                         (GExpr.add
+                           (GExpr.mul
+                             (GExpr.lit 2)
+                             (GExpr.sub
+                               (GExpr.pow
+                                 (GExpr.lit 2)
+                                 (GExpr.var "w4"))
+                               (GExpr.var "w4")))
+                           (GExpr.mul
+                             (GExpr.lit 5)
+                             (GExpr.var "f")))
+                         (GExpr.pow
+                           (GExpr.lit 2)
+                           (GExpr.div
+                             (GExpr.var "w4")
+                             (GExpr.lit 2))))
+                       (GExpr.pow
+                         (GExpr.lit 2)
+                         (GExpr.sub
+                           (GExpr.var "w4")
+                           (GExpr.div
+                             (GExpr.var "w4")
+                             (GExpr.lit 2)))))
+                     (GExpr.var "w4")))]
+              (MapExpr.idM))
+            (Circ.call
+              "gUnloop2"
+              [GExpr.var "D",
+               GExpr.var "cl",
+               GExpr.idx "Pm1" (i),
+               GExpr.var "dlogBase",
+               GExpr.add
+                 (GExpr.add
+                   (GExpr.add
+                     (GExpr.add
+                       (GExpr.add
+                         (cb)
+                         (GExpr.mul
+                           (GExpr.var "W1")
+                           (GExpr.sub
+                             (GExpr.add
+                               (GExpr.sub
+                                 (GExpr.pow
+                                   (GExpr.lit 2)
+                                   (GExpr.var "w1"))
+                                 (GExpr.var "w1"))
+                               (GExpr.mul
+                                 (GExpr.lit 2)
+                                 (GExpr.var "D")))
+                             (GExpr.lit 2))))
+                       (GExpr.mul
+                         (GExpr.sub
+                           (GExpr.var "D")
+                           (GExpr.var "cl"))
+                         (GExpr.sub
+                           (GExpr.add
+                             (GExpr.var "D")
+                             (GExpr.var "cl"))
+                           (GExpr.lit 2))))
+                     (GExpr.add
+                       (GExpr.add
+                         (GExpr.add
+                           (GExpr.sub
+                             (GExpr.sub
+                               (GExpr.pow
+                                 (GExpr.lit 2)
+                                 (GExpr.mul
+                                   (GExpr.lit 2)
+                                   (GExpr.var "w3")))
+                               (GExpr.mul
+                                 (GExpr.lit 2)
+                                 (GExpr.var "w3")))
+                             (GExpr.lit 1))
+                           (GExpr.mul
+                             (GExpr.sub
+                               (GExpr.var "W3a")
+                               (GExpr.lit 2))
+                             (GExpr.add
+                               (GExpr.add
+                                 (GExpr.mul
+                                   (GExpr.var "W3b")
+                                   (GExpr.add
+                                     (GExpr.sub
+                                       (GExpr.pow
+                                         (GExpr.lit 2)
+                                         (GExpr.mul
+                                           (GExpr.lit 2)
+                                           (GExpr.var "w3")))
+                                       (GExpr.mul
+                                         (GExpr.lit 2)
+                                         (GExpr.var "w3")))
+                                     (GExpr.mul
+                                       (GExpr.lit 3)
+                                       (GExpr.var "ell"))))
+                                 (GExpr.var "ell"))
+                               (GExpr.lit 1))))
+                         (GExpr.var "ell"))
+                       (GExpr.lit 1)))
+                   (GExpr.mul
+                     (GExpr.var "W4")
+                     (GExpr.sub
+                       (GExpr.add
+                         (GExpr.add
+                           (GExpr.add
+                             (GExpr.mul
+                               (GExpr.lit 2)
+                               (GExpr.sub
+                                 (GExpr.pow
+                                   (GExpr.lit 2)
+                                   (GExpr.var "w4"))
+                                 (GExpr.var "w4")))
+                             (GExpr.mul
+                               (GExpr.lit 5)
+                               (GExpr.var "f")))
+                           (GExpr.pow
+                             (GExpr.lit 2)
+                             (GExpr.div
+                               (GExpr.var "w4")
+                               (GExpr.lit 2))))
+                         (GExpr.pow
+                           (GExpr.lit 2)
+                           (GExpr.sub
+                             (GExpr.var "w4")
+                             (GExpr.div
+                               (GExpr.var "w4")
+                               (GExpr.lit 2)))))
+                       (GExpr.var "w4"))))
+                 (GExpr.add
+                   (GExpr.add
+                     (GExpr.add
+                       (GExpr.mul
+                         (GExpr.sub
+                           (GExpr.var "W3a")
+                           (GExpr.lit 2))
+                         (GExpr.mul
+                           (GExpr.mul
+                             (GExpr.lit 2)
+                             (GExpr.var "W3b"))
+                           (GExpr.add
+                             (GExpr.add
+                               (GExpr.add
+                                 (GExpr.mul
+                                   (GExpr.lit 2)
+                                   (GExpr.sub
+                                     (GExpr.sub
+                                       (GExpr.pow
+                                         (GExpr.lit 2)
+                                         (GExpr.mul
+                                           (GExpr.lit 2)
+                                           (GExpr.var "w3")))
+                                       (GExpr.mul
+                                         (GExpr.lit 2)
+                                         (GExpr.var "w3")))
+                                     (GExpr.lit 1)))
+                                 (GExpr.mul
+                                   (GExpr.lit 5)
+                                   (GExpr.var "ell")))
+                               (GExpr.lit 5))
+                             (GExpr.mul
+                               (GExpr.lit 2)
+                               (GExpr.sub
+                                 (GExpr.sub
+                                   (GExpr.pow
+                                     (GExpr.lit 2)
+                                     (GExpr.var "w3"))
+                                   (GExpr.var "w3"))
+                                 (GExpr.lit 1))))))
+                       (GExpr.mul
+                         (GExpr.lit 2)
+                         (GExpr.var "ell")))
+                     (GExpr.lit 2))
+                   (GExpr.mul
+                     (GExpr.lit 2)
+                     (GExpr.sub
+                       (GExpr.sub
+                         (GExpr.pow
+                           (GExpr.lit 2)
+                           (GExpr.var "w3"))
+                         (GExpr.var "w3"))
+                       (GExpr.lit 1))))]
+              (MapExpr.idM))))))
+
+
+theorem gOnePrime_defines :
+    ∃ d : GadgetDef, GadgetEnv.find gGadgets "gOnePrime" = some d
+      ∧ d.params = ["i", "cb"] ∧ d.body = onePrimeBody (.var "i") (.var "cb") :=
+  ⟨_, rfl, rfl, rfl⟩
+
+theorem onePrimeBody_substE (x y : GExpr) :
+    (onePrimeBody (.var "i") (.var "cb")).substE [("i", x), ("cb", y)] = onePrimeBody x y := rfl
+
+/-! ### §31b THE TEN SPEC LEMMAS, RE-STATED `Ctx`-GENERAL, AND `pAt` -/
+
+theorem evalF_iteCmp_any (de : DefEnv) (f : Nat) (c : Ctx) (op : CmpOp) (l r a b : SExpr) :
+    SExpr.evalF de f c (.iteCmp op l r a b)
+      = (if cmpHolds op (SExpr.evalF de f c l) (SExpr.evalF de f c r)
+         then SExpr.evalF de f c a else SExpr.evalF de f c b) := by
+  simp [SExpr.evalF]
+
+def pAtN (i : Nat) : Nat :=
+  if i % 6 = 0 then 35597 else if i % 6 = 1 then 44071 else if i % 6 = 2 then 46103
+  else if i % 6 = 3 then 53719 else if i % 6 = 4 then 55819 else 65171
+
+theorem gPAt_lookup :
+    ∃ d : Defn, gDefs.find? (fun p => p.1 == "pAt") = some ("pAt", d)
+      ∧ d.params = ["i"]
+      ∧ d.body =
+          SExpr.iteCmp .eq (SExpr.mod (.var "i") (.lit 6)) (.lit 0) (.lit 35597)
+            (SExpr.iteCmp .eq (SExpr.mod (.var "i") (.lit 6)) (.lit 1) (.lit 44071)
+              (SExpr.iteCmp .eq (SExpr.mod (.var "i") (.lit 6)) (.lit 2) (.lit 46103)
+                (SExpr.iteCmp .eq (SExpr.mod (.var "i") (.lit 6)) (.lit 3) (.lit 53719)
+                  (SExpr.iteCmp .eq (SExpr.mod (.var "i") (.lit 6)) (.lit 4) (.lit 55819)
+                    (.lit 65171))))) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+theorem pAt_app_value (F : Nat) (c : Ctx) (iE : SExpr) (iv : Nat)
+    (hi : SExpr.evalF gDefs (F + 1) c iE = ((iv : ℕ) : ℂ)) :
+    SExpr.evalF gDefs (F + 2) c (SExpr.app "pAt" [iE]) = ((pAtN iv : ℕ) : ℂ) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := gPAt_lookup
+  rw [show F + 2 = (F + 1) + 1 from rfl,
+      evalF_app_any gDefs (F + 1) c "pAt" "pAt" [iE] d hfind, hparams, hbody]
+  set c1 : Ctx := { c with vars :=
+      (["i"].zip ([iE].map (fun a => SExpr.evalF gDefs (F + 1) c a))) ++ c.vars } with hc1
+  have hiv : c1.lookupVar "i" = ((iv : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hi]
+  have hmod : SExpr.evalF gDefs (F + 1) c1 (SExpr.mod (.var "i") (.lit 6))
+      = (((iv % 6 : ℕ)) : ℂ) :=
+    evalF_mod_nat gDefs (F + 1) c1 _ _ iv 6 (by norm_num)
+      (by rw [evalF_var_any, hiv]) (evalF_lit_any _ _ _ _)
+  simp only [evalF_iteCmp_any, hmod, evalF_lit_any, cmpHolds, Nat.cast_inj, decide_eq_true_eq,
+    pAtN]
+  split_ifs <;> norm_num
+
+/-! §31b-i `toffL2` / `toffU2` / `cliffL2` / `cliffU2` at an ARBITRARY `Ctx` and ARBITRARY
+argument `SExpr`s.  §16d's four are pinned to `gCtxD`, which `gOnePrime`'s callee context is not. -/
+
+theorem toffL2_app_value (F : Nat) (c : Ctx) (DE clE : SExpr) (Dv clv mdv : Nat)
+    (hD : SExpr.evalF gDefs (F + 1) c DE = ((Dv : ℕ) : ℂ))
+    (hcl : SExpr.evalF gDefs (F + 1) c clE = ((clv : ℕ) : ℂ))
+    (hcl2 : 2 ≤ clv) (hclD : clv ≤ Dv) :
+    SExpr.evalF gDefs (F + 2) c (.app "toffL2" [DE, clE])
+      = ((∑ k ∈ Finset.range (Dv - clv), (l2Trip Dv clv mdv k).toff : ℕ) : ℂ) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := gToffL2_lookup
+  have hDW : (calleeCtx gDefs (F + 1) c d [DE, clE]).lookupVar "DW" = ((Dv : ℕ) : ℂ) := by
+    simp [calleeCtx, hparams, Ctx.lookupVar, hD]
+  have hclW : (calleeCtx gDefs (F + 1) c d [DE, clE]).lookupVar "clW" = ((clv : ℕ) : ℂ) := by
+    simp [calleeCtx, hparams, Ctx.lookupVar, hcl]
+  refine evalF_app_sum_nat gDefs (F + 1) c "toffL2" "toffL2" _ d "u" _ _
+    (Dv - clv) (fun k => (l2Trip Dv clv mdv k).toff) hfind hbody ?_ ?_
+  · rw [evalF_sub_nat gDefs (F + 1) _ _ _ Dv clv hclD (by rw [evalF_var_any, hDW])
+      (by rw [evalF_var_any, hclW])]
+    simp [toN]
+  · intro i hi
+    have hu : ((calleeCtx gDefs (F + 1) c d [DE, clE]).withVar "u"
+        ((i : ℕ) : ℂ)).lookupVar "u" = ((i : ℕ) : ℂ) := by simp [Ctx.withVar, Ctx.lookupVar]
+    have hDW' : ((calleeCtx gDefs (F + 1) c d [DE, clE]).withVar "u"
+        ((i : ℕ) : ℂ)).lookupVar "DW" = ((Dv : ℕ) : ℂ) := by
+      rw [Ctx.withVar]; rw [← hDW]; simp [Ctx.lookupVar]
+    have hval : (fun k => (l2Trip Dv clv mdv k).toff) i = 2 * (Dv - 1 - i) - 1 := by
+      simp only [l2Trip, l2j, loop2StepCost]; omega
+    rw [hval]
+    exact evalF_sub_nat gDefs (F + 1) _ _ _ (2 * (Dv - 1 - i)) 1 (by omega)
+      (evalF_mul_nat gDefs (F + 1) _ _ _ 2 _ (evalF_lit_any _ _ _ _)
+        (evalF_sub_nat gDefs (F + 1) _ _ _ (Dv - 1) i (by omega)
+          (evalF_sub_nat gDefs (F + 1) _ _ _ Dv 1 (by omega)
+            (by rw [evalF_var_any, hDW']) (evalF_lit_any _ _ _ _))
+          (by rw [evalF_var_any, hu])))
+      (evalF_lit_any _ _ _ _)
+
+theorem toffU2_app_value (F : Nat) (c : Ctx) (DE clE : SExpr) (Dv clv mdv : Nat)
+    (hD : SExpr.evalF gDefs (F + 1) c DE = ((Dv : ℕ) : ℂ))
+    (hcl : SExpr.evalF gDefs (F + 1) c clE = ((clv : ℕ) : ℂ))
+    (hcl2 : 2 ≤ clv) (hclD : clv ≤ Dv) :
+    SExpr.evalF gDefs (F + 2) c (.app "toffU2" [DE, clE])
+      = ((∑ k ∈ Finset.range (Dv - clv), (u2Trip clv mdv k).toff : ℕ) : ℂ) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := gToffU2_lookup
+  have hDW : (calleeCtx gDefs (F + 1) c d [DE, clE]).lookupVar "DW" = ((Dv : ℕ) : ℂ) := by
+    simp [calleeCtx, hparams, Ctx.lookupVar, hD]
+  have hclW : (calleeCtx gDefs (F + 1) c d [DE, clE]).lookupVar "clW" = ((clv : ℕ) : ℂ) := by
+    simp [calleeCtx, hparams, Ctx.lookupVar, hcl]
+  refine evalF_app_sum_nat gDefs (F + 1) c "toffU2" "toffU2" _ d "u" _ _
+    (Dv - clv) (fun k => (u2Trip clv mdv k).toff) hfind hbody ?_ ?_
+  · rw [evalF_sub_nat gDefs (F + 1) _ _ _ Dv clv hclD (by rw [evalF_var_any, hDW])
+      (by rw [evalF_var_any, hclW])]
+    simp [toN]
+  · intro i hi
+    have hu : ((calleeCtx gDefs (F + 1) c d [DE, clE]).withVar "u"
+        ((i : ℕ) : ℂ)).lookupVar "u" = ((i : ℕ) : ℂ) := by simp [Ctx.withVar, Ctx.lookupVar]
+    have hclW' : ((calleeCtx gDefs (F + 1) c d [DE, clE]).withVar "u"
+        ((i : ℕ) : ℂ)).lookupVar "clW" = ((clv : ℕ) : ℂ) := by
+      rw [Ctx.withVar]; rw [← hclW]; simp [Ctx.lookupVar]
+    have hval : (fun k => (u2Trip clv mdv k).toff) i = 2 * (clv + i) - 1 := by
+      simp only [u2Trip, u2j, loop2StepCost]; omega
+    rw [hval]
+    exact evalF_sub_nat gDefs (F + 1) _ _ _ (2 * (clv + i)) 1 (by omega)
+      (evalF_mul_nat gDefs (F + 1) _ _ _ 2 _ (evalF_lit_any _ _ _ _)
+        (evalF_add_nat gDefs (F + 1) _ _ _ clv i
+          (by rw [evalF_var_any, hclW']) (by rw [evalF_var_any, hu])))
+      (evalF_lit_any _ _ _ _)
+
+set_option maxHeartbeats 1000000 in
+theorem cliffL2_app_value (F : Nat) (c : Ctx) (DE clE mdE : SExpr) (Dv clv mdv : Nat)
+    (hD : SExpr.evalF gDefs (F + 4) c DE = ((Dv : ℕ) : ℂ))
+    (hcl : SExpr.evalF gDefs (F + 4) c clE = ((clv : ℕ) : ℂ))
+    (hmd : SExpr.evalF gDefs (F + 4) c mdE = ((mdv : ℕ) : ℂ))
+    (hcl2 : 2 ≤ clv) (hclD : clv ≤ Dv) (hmdlt : mdv < 2 ^ clv) :
+    SExpr.evalF gDefs (F + 5) c (.app "cliffL2" [DE, clE, mdE])
+      = ((∑ k ∈ Finset.range (Dv - clv), (l2Trip Dv clv mdv k).cliff : ℕ) : ℂ) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := gCliffL2_lookup
+  have hDW : (calleeCtx gDefs (F + 4) c d [DE, clE, mdE]).lookupVar "DW" = ((Dv : ℕ) : ℂ) := by
+    simp [calleeCtx, hparams, Ctx.lookupVar, hD]
+  have hclW : (calleeCtx gDefs (F + 4) c d [DE, clE, mdE]).lookupVar "clW" = ((clv : ℕ) : ℂ) := by
+    simp [calleeCtx, hparams, Ctx.lookupVar, hcl]
+  have hmdW : (calleeCtx gDefs (F + 4) c d [DE, clE, mdE]).lookupVar "md" = ((mdv : ℕ) : ℂ) := by
+    simp [calleeCtx, hparams, Ctx.lookupVar, hmd]
+  refine evalF_app_sum_nat gDefs (F + 4) c "cliffL2" "cliffL2" _ d "u" _ _
+    (Dv - clv) (fun k => (l2Trip Dv clv mdv k).cliff) hfind hbody ?_ ?_
+  · rw [evalF_sub_nat gDefs (F + 4) _ _ _ Dv clv hclD (by rw [evalF_var_any, hDW])
+      (by rw [evalF_var_any, hclW])]
+    simp [toN]
+  · intro i hi
+    have hu : ((calleeCtx gDefs (F + 4) c d [DE, clE, mdE]).withVar "u"
+        ((i : ℕ) : ℂ)).lookupVar "u" = ((i : ℕ) : ℂ) := by simp [Ctx.withVar, Ctx.lookupVar]
+    have hDW' : ((calleeCtx gDefs (F + 4) c d [DE, clE, mdE]).withVar "u"
+        ((i : ℕ) : ℂ)).lookupVar "DW" = ((Dv : ℕ) : ℂ) := by
+      rw [Ctx.withVar]; rw [← hDW]; simp [Ctx.lookupVar]
+    have hclW' : ((calleeCtx gDefs (F + 4) c d [DE, clE, mdE]).withVar "u"
+        ((i : ℕ) : ℂ)).lookupVar "clW" = ((clv : ℕ) : ℂ) := by
+      rw [Ctx.withVar]; rw [← hclW]; simp [Ctx.lookupVar]
+    have hmdW' : ((calleeCtx gDefs (F + 4) c d [DE, clE, mdE]).withVar "u"
+        ((i : ℕ) : ℂ)).lookupVar "md" = ((mdv : ℕ) : ℂ) := by
+      rw [Ctx.withVar]; rw [← hmdW]; simp [Ctx.lookupVar]
+    rw [cliffL2Step_app_value F _ _ _ _ (Dv - 1 - i) clv mdv
+          (evalF_sub_nat gDefs (F + 3) _ _ _ (Dv - 1) i (by omega)
+            (evalF_sub_nat gDefs (F + 3) _ _ _ Dv 1 (by omega)
+              (by rw [evalF_var_any, hDW']) (evalF_lit_any _ _ _ _))
+            (by rw [evalF_var_any, hu]))
+          (by rw [evalF_var_any, hclW']) (by rw [evalF_var_any, hmdW'])
+          (by omega) (by omega) (g_d2_lt mdv clv (Dv - 1 - i) hmdlt (by omega))]
+    congr 1
+    simp only [l2Trip, l2j, loop2StepCost]
+    rw [show Dv - 3 - i + 3 = Dv - 1 - i + 1 from by omega,
+        show Dv - 3 - i + 2 = Dv - 1 - i from by omega]
+    omega
+
+set_option maxHeartbeats 1000000 in
+theorem cliffU2_app_value (F : Nat) (c : Ctx) (DE clE mdE : SExpr) (Dv clv mdv : Nat)
+    (hD : SExpr.evalF gDefs (F + 4) c DE = ((Dv : ℕ) : ℂ))
+    (hcl : SExpr.evalF gDefs (F + 4) c clE = ((clv : ℕ) : ℂ))
+    (hmd : SExpr.evalF gDefs (F + 4) c mdE = ((mdv : ℕ) : ℂ))
+    (hcl2 : 2 ≤ clv) (hclD : clv ≤ Dv) (hmdlt : mdv < 2 ^ clv) :
+    SExpr.evalF gDefs (F + 5) c (.app "cliffU2" [DE, clE, mdE])
+      = ((∑ k ∈ Finset.range (Dv - clv), (u2Trip clv mdv k).cliff : ℕ) : ℂ) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := gCliffU2_lookup
+  have hDW : (calleeCtx gDefs (F + 4) c d [DE, clE, mdE]).lookupVar "DW" = ((Dv : ℕ) : ℂ) := by
+    simp [calleeCtx, hparams, Ctx.lookupVar, hD]
+  have hclW : (calleeCtx gDefs (F + 4) c d [DE, clE, mdE]).lookupVar "clW" = ((clv : ℕ) : ℂ) := by
+    simp [calleeCtx, hparams, Ctx.lookupVar, hcl]
+  have hmdW : (calleeCtx gDefs (F + 4) c d [DE, clE, mdE]).lookupVar "md" = ((mdv : ℕ) : ℂ) := by
+    simp [calleeCtx, hparams, Ctx.lookupVar, hmd]
+  refine evalF_app_sum_nat gDefs (F + 4) c "cliffU2" "cliffU2" _ d "u" _ _
+    (Dv - clv) (fun k => (u2Trip clv mdv k).cliff) hfind hbody ?_ ?_
+  · rw [evalF_sub_nat gDefs (F + 4) _ _ _ Dv clv hclD (by rw [evalF_var_any, hDW])
+      (by rw [evalF_var_any, hclW])]
+    simp [toN]
+  · intro i hi
+    have hu : ((calleeCtx gDefs (F + 4) c d [DE, clE, mdE]).withVar "u"
+        ((i : ℕ) : ℂ)).lookupVar "u" = ((i : ℕ) : ℂ) := by simp [Ctx.withVar, Ctx.lookupVar]
+    have hclW' : ((calleeCtx gDefs (F + 4) c d [DE, clE, mdE]).withVar "u"
+        ((i : ℕ) : ℂ)).lookupVar "clW" = ((clv : ℕ) : ℂ) := by
+      rw [Ctx.withVar]; rw [← hclW]; simp [Ctx.lookupVar]
+    have hmdW' : ((calleeCtx gDefs (F + 4) c d [DE, clE, mdE]).withVar "u"
+        ((i : ℕ) : ℂ)).lookupVar "md" = ((mdv : ℕ) : ℂ) := by
+      rw [Ctx.withVar]; rw [← hmdW]; simp [Ctx.lookupVar]
+    rw [cliffU2Step_app_value F _ _ _ _ (clv + i) clv mdv
+          (evalF_add_nat gDefs (F + 3) _ _ _ clv i
+            (by rw [evalF_var_any, hclW']) (by rw [evalF_var_any, hu]))
+          (by rw [evalF_var_any, hclW']) (by rw [evalF_var_any, hmdW'])
+          (by omega) (by omega) (g_d2_lt mdv clv (clv + i) hmdlt (by omega))]
+    congr 1
+    simp only [u2Trip, u2j, loop2StepCost]
+    rw [show clv + i - 2 + 2 = clv + i from by omega,
+        show clv + i - 2 + 3 = clv + i + 1 from by omega]
+    omega
+
+/-! §31b-ii `toffL3` / `measL3` / `cliffL3` at an ARBITRARY `Ctx`.  §23f's three are pinned to
+`gCtxL3`. -/
+
+set_option maxHeartbeats 1000000 in
+theorem toffL3_app_value (F : Nat) (c : Ctx) (wE WAE WBE ellE : SExpr)
+    (w3 W3a W3b e : Nat) (tv md : Nat) (tb : Nat → Nat)
+    (hw : SExpr.evalF gDefs (F + 2) c wE = ((w3 : ℕ) : ℂ))
+    (hWA : SExpr.evalF gDefs (F + 2) c WAE = ((W3a : ℕ) : ℂ))
+    (hWB : SExpr.evalF gDefs (F + 2) c WBE = ((W3b : ℕ) : ℂ))
+    (hell : SExpr.evalF gDefs (F + 2) c ellE = (((e + 1 : ℕ)) : ℂ))
+    (hWa : 2 ≤ W3a) :
+    SExpr.evalF gDefs (F + 3) c (.app "toffL3" [wE, WAE, WBE, ellE])
+      = (((l3Total w3 W3a W3b e tv md tb).toff : ℕ) : ℂ) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := gToffL3_lookup
+  rw [show F + 3 = (F + 2) + 1 from rfl,
+      evalF_app_any gDefs (F + 2) c "toffL3" "toffL3" [wE, WAE, WBE, ellE] d hfind,
+      hparams, hbody]
+  set c1 : Ctx := { c with vars :=
+      (["wW", "WA", "WB", "ellW"].zip
+        ([wE, WAE, WBE, ellE].map (fun a => SExpr.evalF gDefs (F + 2) c a))) ++ c.vars } with hc1
+  have hw' : c1.lookupVar "wW" = ((w3 : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hw]
+  have hWA' : c1.lookupVar "WA" = ((W3a : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hWA]
+  have hWB' : c1.lookupVar "WB" = ((W3b : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hWB]
+  have hell' : c1.lookupVar "ellW" = (((e + 1 : ℕ)) : ℂ) := by
+    rw [hc1]; simp [Ctx.lookupVar, hell]
+  rw [evalF_add_nat gDefs (F + 2) c1 _ _ (2 ^ (2 * w3) - 2 * w3 - 1)
+      ((W3a - 2) * W3b * (2 ^ (2 * w3) - 2 * w3 - 1 + 2 * (e + 1)))
+      (toffLk_app_value (F + 1) c1 _ (2 * w3)
+        (evalF_mul_nat gDefs (F + 1) c1 _ _ 2 w3 (evalF_lit_any _ _ _ _)
+          (by rw [evalF_var_any, hw'])))
+      (evalF_mul_nat gDefs (F + 2) c1 _ _ ((W3a - 2) * W3b)
+        (2 ^ (2 * w3) - 2 * w3 - 1 + 2 * (e + 1))
+        (evalF_mul_nat gDefs (F + 2) c1 _ _ (W3a - 2) W3b
+          (evalF_sub_nat gDefs (F + 2) c1 _ _ W3a 2 hWa (by rw [evalF_var_any, hWA'])
+            (evalF_lit_any _ _ _ _))
+          (by rw [evalF_var_any, hWB']))
+        (toffL3Step_app_value F c1 _ _ w3 (e + 1) (by rw [evalF_var_any, hw'])
+          (by rw [evalF_var_any, hell'])))]
+  rw [l3Total_toff]
+
+set_option maxHeartbeats 1000000 in
+theorem measL3_app_value (F : Nat) (c : Ctx) (wE WAE WBE ellE : SExpr)
+    (w3 W3a W3b e : Nat) (tv md : Nat) (tb : Nat → Nat)
+    (hw : SExpr.evalF gDefs (F + 2) c wE = ((w3 : ℕ) : ℂ))
+    (hWA : SExpr.evalF gDefs (F + 2) c WAE = ((W3a : ℕ) : ℂ))
+    (hWB : SExpr.evalF gDefs (F + 2) c WBE = ((W3b : ℕ) : ℂ))
+    (hell : SExpr.evalF gDefs (F + 2) c ellE = (((e + 1 : ℕ)) : ℂ))
+    (hWa : 2 ≤ W3a) :
+    SExpr.evalF gDefs (F + 3) c (.app "measL3" [wE, WAE, WBE, ellE])
+      = (((l3Total w3 W3a W3b e tv md tb).meas : ℕ) : ℂ) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := gMeasL3_lookup
+  rw [show F + 3 = (F + 2) + 1 from rfl,
+      evalF_app_any gDefs (F + 2) c "measL3" "measL3" [wE, WAE, WBE, ellE] d hfind,
+      hparams, hbody]
+  set c1 : Ctx := { c with vars :=
+      (["wW", "WA", "WB", "ellW"].zip
+        ([wE, WAE, WBE, ellE].map (fun a => SExpr.evalF gDefs (F + 2) c a))) ++ c.vars } with hc1
+  have hw' : c1.lookupVar "wW" = ((w3 : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hw]
+  have hWA' : c1.lookupVar "WA" = ((W3a : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hWA]
+  have hWB' : c1.lookupVar "WB" = ((W3b : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hWB]
+  have hell' : c1.lookupVar "ellW" = (((e + 1 : ℕ)) : ℂ) := by
+    rw [hc1]; simp [Ctx.lookupVar, hell]
+  rw [evalF_add_nat gDefs (F + 2) c1 _ _
+      (2 ^ (2 * w3) - 2 * w3 - 1
+        + (W3a - 2) * (W3b * (2 ^ (2 * w3) - 2 * w3 - 1 + 3 * (e + 1) + 2) + (e + 1) + 1)
+        + (e + 1)) 1
+      (evalF_add_nat gDefs (F + 2) c1 _ _
+        (2 ^ (2 * w3) - 2 * w3 - 1
+          + (W3a - 2) * (W3b * (2 ^ (2 * w3) - 2 * w3 - 1 + 3 * (e + 1) + 2) + (e + 1) + 1))
+        (e + 1)
+        (evalF_add_nat gDefs (F + 2) c1 _ _ (2 ^ (2 * w3) - 2 * w3 - 1)
+          ((W3a - 2) * (W3b * (2 ^ (2 * w3) - 2 * w3 - 1 + 3 * (e + 1) + 2) + (e + 1) + 1))
+          (toffLk_app_value (F + 1) c1 _ (2 * w3)
+            (evalF_mul_nat gDefs (F + 1) c1 _ _ 2 w3 (evalF_lit_any _ _ _ _)
+              (by rw [evalF_var_any, hw'])))
+          (evalF_mul_nat gDefs (F + 2) c1 _ _ (W3a - 2)
+            (W3b * (2 ^ (2 * w3) - 2 * w3 - 1 + 3 * (e + 1) + 2) + (e + 1) + 1)
+            (evalF_sub_nat gDefs (F + 2) c1 _ _ W3a 2 hWa (by rw [evalF_var_any, hWA'])
+              (evalF_lit_any _ _ _ _))
+            (evalF_add_nat gDefs (F + 2) c1 _ _
+              (W3b * (2 ^ (2 * w3) - 2 * w3 - 1 + 3 * (e + 1) + 2) + (e + 1)) 1
+              (evalF_add_nat gDefs (F + 2) c1 _ _
+                (W3b * (2 ^ (2 * w3) - 2 * w3 - 1 + 3 * (e + 1) + 2)) (e + 1)
+                (evalF_mul_nat gDefs (F + 2) c1 _ _ W3b
+                  (2 ^ (2 * w3) - 2 * w3 - 1 + 3 * (e + 1) + 2)
+                  (by rw [evalF_var_any, hWB'])
+                  (measL3Step_app_value F c1 _ _ w3 (e + 1) (by rw [evalF_var_any, hw'])
+                    (by rw [evalF_var_any, hell'])))
+                (by rw [evalF_var_any, hell']))
+              (evalF_lit_any _ _ _ _))))
+        (by rw [evalF_var_any, hell']))
+      (evalF_lit_any _ _ _ _)]
+  rw [l3Total_meas]
+
+set_option maxHeartbeats 4000000 in
+theorem cliffL3_app_value (F : Nat) (c : Ctx) (wE WAE WBE ellE mdE tE : SExpr)
+    (w3 W3a W3b e md tv : Nat) (tb : Nat → Nat)
+    (harr : ∀ j, c.lookupArr "Tanf" j = ((tb j : ℕ) : ℂ))
+    (hw : SExpr.evalF gDefs (F + 5) c wE = ((w3 : ℕ) : ℂ))
+    (hWA : SExpr.evalF gDefs (F + 5) c WAE = ((W3a : ℕ) : ℂ))
+    (hWB : SExpr.evalF gDefs (F + 5) c WBE = ((W3b : ℕ) : ℂ))
+    (hell : SExpr.evalF gDefs (F + 5) c ellE = (((e + 1 : ℕ)) : ℂ))
+    (hmd : SExpr.evalF gDefs (F + 5) c mdE = ((md : ℕ) : ℂ))
+    (ht : SExpr.evalF gDefs (F + 5) c tE = ((tv : ℕ) : ℂ))
+    (hWa : 2 ≤ W3a) :
+    SExpr.evalF gDefs (F + 6) c (.app "cliffL3" [wE, WAE, WBE, ellE, mdE, tE])
+      = (((l3Total w3 W3a W3b e tv md tb).cliff : ℕ) : ℂ) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := gCliffL3_lookup
+  rw [show F + 6 = (F + 5) + 1 from rfl,
+      evalF_app_any gDefs (F + 5) c "cliffL3" "cliffL3" [wE, WAE, WBE, ellE, mdE, tE] d hfind,
+      hparams, hbody]
+  set c1 : Ctx := { c with vars :=
+      (["wW", "WA", "WB", "ellW", "md", "tOff"].zip
+        ([wE, WAE, WBE, ellE, mdE, tE].map
+          (fun a => SExpr.evalF gDefs (F + 5) c a))) ++ c.vars } with hc1
+  have hw1 : c1.lookupVar "wW" = ((w3 : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hw]
+  have hWA1 : c1.lookupVar "WA" = ((W3a : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hWA]
+  have hWB1 : c1.lookupVar "WB" = ((W3b : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hWB]
+  have hell1 : c1.lookupVar "ellW" = (((e + 1 : ℕ)) : ℂ) := by
+    rw [hc1]; simp [Ctx.lookupVar, hell]
+  have hmd1 : c1.lookupVar "md" = ((md : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hmd]
+  have ht1 : c1.lookupVar "tOff" = ((tv : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, ht]
+  have harr1 : ∀ j, c1.lookupArr "Tanf" j = ((tb j : ℕ) : ℂ) := by rw [hc1]; exact harr
+  have hsum : SExpr.evalF gDefs (F + 5) c1
+      (SExpr.sum "j" (SExpr.sub (.var "WA") (.lit 2))
+        (SExpr.sum "k" (.var "WB")
+          (SExpr.app "cliffL3Step"
+            [.var "wW", .var "ellW", .var "md",
+             SExpr.add
+               (SExpr.add (.var "tOff") (SExpr.pow (.lit 2) (SExpr.mul (.lit 2) (.var "wW"))))
+               (SExpr.mul
+                 (SExpr.add (SExpr.mul (SExpr.add (.var "j") (.lit 2)) (.var "WB")) (.var "k"))
+                 (SExpr.pow (.lit 2) (SExpr.mul (.lit 2) (.var "wW"))))])))
+      = ((∑ u ∈ Finset.range (W3a - 2), ∑ v ∈ Finset.range W3b,
+            (l3Inner w3 e W3b tv md tb u v).cliff : ℕ) : ℂ) := by
+    refine evalF_sum_fin (F + 5) c1 "j" _ _ (W3a - 2)
+      (fun u => ∑ v ∈ Finset.range W3b, (l3Inner w3 e W3b tv md tb u v).cliff) ?_ ?_
+    · rw [evalF_sub_nat gDefs (F + 5) c1 _ _ W3a 2 hWa (by rw [evalF_var_any, hWA1])
+        (evalF_lit_any _ _ _ _)]
+      exact toN_of_natCast _
+    · intro u _
+      set c2 : Ctx := c1.withVar "j" ((u : ℕ) : ℂ) with hc2
+      have hw2 : c2.lookupVar "wW" = ((w3 : ℕ) : ℂ) := by
+        rw [hc2, Ctx.withVar]; rw [← hw1]; simp [Ctx.lookupVar]
+      have hWB2 : c2.lookupVar "WB" = ((W3b : ℕ) : ℂ) := by
+        rw [hc2, Ctx.withVar]; rw [← hWB1]; simp [Ctx.lookupVar]
+      have hell2 : c2.lookupVar "ellW" = (((e + 1 : ℕ)) : ℂ) := by
+        rw [hc2, Ctx.withVar]; rw [← hell1]; simp [Ctx.lookupVar]
+      have hmd2 : c2.lookupVar "md" = ((md : ℕ) : ℂ) := by
+        rw [hc2, Ctx.withVar]; rw [← hmd1]; simp [Ctx.lookupVar]
+      have ht2 : c2.lookupVar "tOff" = ((tv : ℕ) : ℂ) := by
+        rw [hc2, Ctx.withVar]; rw [← ht1]; simp [Ctx.lookupVar]
+      have hj2 : c2.lookupVar "j" = ((u : ℕ) : ℂ) := by
+        rw [hc2]; simp [Ctx.withVar, Ctx.lookupVar]
+      have harr2 : ∀ j, c2.lookupArr "Tanf" j = ((tb j : ℕ) : ℂ) := fun j => harr1 j
+      refine evalF_sum_fin (F + 5) c2 "k" _ _ W3b
+        (fun v => (l3Inner w3 e W3b tv md tb u v).cliff) ?_ ?_
+      · rw [evalF_var_any, hWB2]; exact toN_of_natCast _
+      · intro v _
+        set c3 : Ctx := c2.withVar "k" ((v : ℕ) : ℂ) with hc3
+        have hw3 : c3.lookupVar "wW" = ((w3 : ℕ) : ℂ) := by
+          rw [hc3, Ctx.withVar]; rw [← hw2]; simp [Ctx.lookupVar]
+        have hWB3 : c3.lookupVar "WB" = ((W3b : ℕ) : ℂ) := by
+          rw [hc3, Ctx.withVar]; rw [← hWB2]; simp [Ctx.lookupVar]
+        have hell3 : c3.lookupVar "ellW" = (((e + 1 : ℕ)) : ℂ) := by
+          rw [hc3, Ctx.withVar]; rw [← hell2]; simp [Ctx.lookupVar]
+        have hmd3 : c3.lookupVar "md" = ((md : ℕ) : ℂ) := by
+          rw [hc3, Ctx.withVar]; rw [← hmd2]; simp [Ctx.lookupVar]
+        have ht3 : c3.lookupVar "tOff" = ((tv : ℕ) : ℂ) := by
+          rw [hc3, Ctx.withVar]; rw [← ht2]; simp [Ctx.lookupVar]
+        have hj3 : c3.lookupVar "j" = ((u : ℕ) : ℂ) := by
+          rw [hc3, Ctx.withVar]; rw [← hj2]; simp [Ctx.lookupVar]
+        have hk3 : c3.lookupVar "k" = ((v : ℕ) : ℂ) := by
+          rw [hc3]; simp [Ctx.withVar, Ctx.lookupVar]
+        have harr3 : ∀ j, c3.lookupArr "Tanf" j = ((tb j : ℕ) : ℂ) := fun j => harr2 j
+        have hpow : SExpr.evalF gDefs (F + 4) c3
+            (SExpr.pow (.lit 2) (SExpr.mul (.lit 2) (.var "wW")))
+            = ((2 ^ (2 * w3) : ℕ) : ℂ) :=
+          evalF_pow_nat gDefs (F + 4) c3 _ _ 2 (2 * w3) (evalF_lit_any _ _ _ _)
+            (evalF_mul_nat gDefs (F + 4) c3 _ _ 2 w3 (evalF_lit_any _ _ _ _)
+              (by rw [evalF_var_any, hw3]))
+        exact cliffL3Step_app_value F c3 _ _ _ _ w3 e md (l3InnerT w3 W3b tv u v) tb harr3
+          (by rw [evalF_var_any, hw3]) (by rw [evalF_var_any, hell3])
+          (by rw [evalF_var_any, hmd3])
+          (evalF_add_nat gDefs (F + 4) c3 _ _ (tv + 2 ^ (2 * w3))
+            (((u + 2) * W3b + v) * 2 ^ (2 * w3))
+            (evalF_add_nat gDefs (F + 4) c3 _ _ tv (2 ^ (2 * w3))
+              (by rw [evalF_var_any, ht3]) hpow)
+            (evalF_mul_nat gDefs (F + 4) c3 _ _ ((u + 2) * W3b + v) (2 ^ (2 * w3))
+              (evalF_add_nat gDefs (F + 4) c3 _ _ ((u + 2) * W3b) v
+                (evalF_mul_nat gDefs (F + 4) c3 _ _ (u + 2) W3b
+                  (evalF_add_nat gDefs (F + 4) c3 _ _ u 2 (by rw [evalF_var_any, hj3])
+                    (evalF_lit_any _ _ _ _))
+                  (by rw [evalF_var_any, hWB3]))
+                (by rw [evalF_var_any, hk3]))
+              hpow))
+  rw [evalF_add_nat gDefs (F + 5) c1 _ _
+      (4 * w3 + (lookupPPCost (2 * w3) (e + 2) tv tb).cliff
+        + (∑ u ∈ Finset.range (W3a - 2), ∑ v ∈ Finset.range W3b,
+             (l3Inner w3 e W3b tv md tb u v).cliff)
+        + (W3a - 2) * 5 * (e + 1 + 1) + (e + 1)) 1
+      (evalF_add_nat gDefs (F + 5) c1 _ _
+        (4 * w3 + (lookupPPCost (2 * w3) (e + 2) tv tb).cliff
+          + (∑ u ∈ Finset.range (W3a - 2), ∑ v ∈ Finset.range W3b,
+               (l3Inner w3 e W3b tv md tb u v).cliff)
+          + (W3a - 2) * 5 * (e + 1 + 1)) (e + 1)
+        (evalF_add_nat gDefs (F + 5) c1 _ _
+          (4 * w3 + (lookupPPCost (2 * w3) (e + 2) tv tb).cliff
+            + (∑ u ∈ Finset.range (W3a - 2), ∑ v ∈ Finset.range W3b,
+                 (l3Inner w3 e W3b tv md tb u v).cliff))
+          ((W3a - 2) * 5 * (e + 1 + 1))
+          (evalF_add_nat gDefs (F + 5) c1 _ _
+            (4 * w3 + (lookupPPCost (2 * w3) (e + 2) tv tb).cliff)
+            (∑ u ∈ Finset.range (W3a - 2), ∑ v ∈ Finset.range W3b,
+               (l3Inner w3 e W3b tv md tb u v).cliff)
+            (evalF_add_nat gDefs (F + 5) c1 _ _ (4 * w3)
+              ((lookupPPCost (2 * w3) (e + 2) tv tb).cliff)
+              (evalF_mul_nat gDefs (F + 5) c1 _ _ 4 w3 (evalF_lit_any _ _ _ _)
+                (by rw [evalF_var_any, hw1]))
+              (cliffLk_app_value (F + 1) c1 _ _ _ (2 * w3) (e + 2) tv tb harr1
+                (evalF_mul_nat gDefs (F + 4) c1 _ _ 2 w3 (evalF_lit_any _ _ _ _)
+                  (by rw [evalF_var_any, hw1]))
+                (evalF_add_nat gDefs (F + 4) c1 _ _ (e + 1) 1 (by rw [evalF_var_any, hell1])
+                  (evalF_lit_any _ _ _ _))
+                (by rw [evalF_var_any, ht1])))
+            hsum)
+          (evalF_mul_nat gDefs (F + 5) c1 _ _ ((W3a - 2) * 5) (e + 1 + 1)
+            (evalF_mul_nat gDefs (F + 5) c1 _ _ (W3a - 2) 5
+              (evalF_sub_nat gDefs (F + 5) c1 _ _ W3a 2 hWa (by rw [evalF_var_any, hWA1])
+                (evalF_lit_any _ _ _ _))
+              (evalF_lit_any _ _ _ _))
+            (evalF_add_nat gDefs (F + 5) c1 _ _ (e + 1) 1 (by rw [evalF_var_any, hell1])
+              (evalF_lit_any _ _ _ _))))
+        (by rw [evalF_var_any, hell1]))
+      (evalF_lit_any _ _ _ _)]
+  rw [l3Total_cliff]
+
+
+/-! §31b-iii `toffU3` / `measU3` / `cliffU3` at an ARBITRARY `Ctx`.  §30h's three are pinned to
+`gCtxU3`. -/
+
+set_option maxHeartbeats 1000000 in
+theorem toffU3_app_value (F : Nat) (c : Ctx) (wE WAE WBE ellE : SExpr)
+    (w3 W3a W3b e md tv vC : Nat) (tanf tbar : Nat → Nat)
+    (hw : SExpr.evalF gDefs (F + 3) c wE = ((w3 : ℕ) : ℂ))
+    (hWA : SExpr.evalF gDefs (F + 3) c WAE = ((W3a : ℕ) : ℂ))
+    (hWB : SExpr.evalF gDefs (F + 3) c WBE = ((W3b : ℕ) : ℂ))
+    (hell : SExpr.evalF gDefs (F + 3) c ellE = (((e + 1 : ℕ)) : ℂ))
+    (hWa : 2 ≤ W3a) :
+    SExpr.evalF gDefs (F + 4) c (.app "toffU3" [wE, WAE, WBE, ellE])
+      = (((u3Total w3 W3a W3b e md tv vC tanf tbar).toff : ℕ) : ℂ) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := gToffU3_lookup
+  rw [show F + 4 = (F + 3) + 1 from rfl,
+      evalF_app_any gDefs (F + 3) c "toffU3" "toffU3" [wE, WAE, WBE, ellE] d hfind,
+      hparams, hbody]
+  set c1 : Ctx := { c with vars :=
+      (["wW", "WA", "WB", "ellW"].zip
+        ([wE, WAE, WBE, ellE].map (fun a => SExpr.evalF gDefs (F + 3) c a))) ++ c.vars } with hc1
+  have hw' : c1.lookupVar "wW" = ((w3 : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hw]
+  have hWA' : c1.lookupVar "WA" = ((W3a : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hWA]
+  have hWB' : c1.lookupVar "WB" = ((W3b : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hWB]
+  have hell' : c1.lookupVar "ellW" = (((e + 1 : ℕ)) : ℂ) := by
+    rw [hc1]; simp [Ctx.lookupVar, hell]
+  rw [evalF_add_nat gDefs (F + 3) c1 _ _
+      ((W3a - 2) * 2 * W3b
+        * (2 * (2 ^ (2 * w3) - 2 * w3 - 1) + 3 * (e + 1) + 1 + 2 * (2 ^ w3 - w3 - 1)))
+      (toffVentN (2 * w3))
+      (evalF_mul_nat gDefs (F + 3) c1 _ _ ((W3a - 2) * 2 * W3b)
+        (2 * (2 ^ (2 * w3) - 2 * w3 - 1) + 3 * (e + 1) + 1 + 2 * (2 ^ w3 - w3 - 1))
+        (evalF_mul_nat gDefs (F + 3) c1 _ _ ((W3a - 2) * 2) W3b
+          (evalF_mul_nat gDefs (F + 3) c1 _ _ (W3a - 2) 2
+            (evalF_sub_nat gDefs (F + 3) c1 _ _ W3a 2 hWa (by rw [evalF_var_any, hWA'])
+              (evalF_lit_any _ _ _ _))
+            (evalF_lit_any _ _ _ _))
+          (by rw [evalF_var_any, hWB']))
+        (toffU3Step_app_value F c1 _ _ w3 (e + 1) (by rw [evalF_var_any, hw'])
+          (by rw [evalF_var_any, hell'])))
+      (toffVent_app_value (F + 1) c1 _ (2 * w3)
+        (evalF_mul_nat gDefs (F + 2) c1 _ _ 2 w3 (evalF_lit_any _ _ _ _)
+          (by rw [evalF_var_any, hw'])))]
+  rw [toffVentN_two_mul, u3Total_toff_eq]
+
+set_option maxHeartbeats 1000000 in
+theorem measU3_app_value (F : Nat) (c : Ctx) (wE WAE WBE ellE : SExpr)
+    (w3 W3a W3b e md tv vC : Nat) (tanf tbar : Nat → Nat)
+    (hw : SExpr.evalF gDefs (F + 3) c wE = ((w3 : ℕ) : ℂ))
+    (hWA : SExpr.evalF gDefs (F + 3) c WAE = ((W3a : ℕ) : ℂ))
+    (hWB : SExpr.evalF gDefs (F + 3) c WBE = ((W3b : ℕ) : ℂ))
+    (hell : SExpr.evalF gDefs (F + 3) c ellE = (((e + 1 : ℕ)) : ℂ))
+    (hWa : 2 ≤ W3a) :
+    SExpr.evalF gDefs (F + 4) c (.app "measU3" [wE, WAE, WBE, ellE])
+      = (((u3Total w3 W3a W3b e md tv vC tanf tbar).meas : ℕ) : ℂ) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := gMeasU3_lookup
+  rw [show F + 4 = (F + 3) + 1 from rfl,
+      evalF_app_any gDefs (F + 3) c "measU3" "measU3" [wE, WAE, WBE, ellE] d hfind,
+      hparams, hbody]
+  set c1 : Ctx := { c with vars :=
+      (["wW", "WA", "WB", "ellW"].zip
+        ([wE, WAE, WBE, ellE].map (fun a => SExpr.evalF gDefs (F + 3) c a))) ++ c.vars } with hc1
+  have hw' : c1.lookupVar "wW" = ((w3 : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hw]
+  have hWA' : c1.lookupVar "WA" = ((W3a : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hWA]
+  have hWB' : c1.lookupVar "WB" = ((W3b : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hWB]
+  have hell' : c1.lookupVar "ellW" = (((e + 1 : ℕ)) : ℂ) := by
+    rw [hc1]; simp [Ctx.lookupVar, hell]
+  rw [evalF_add_nat gDefs (F + 3) c1 _ _
+      ((W3a - 2) * 2 * W3b
+         * (2 * (2 ^ (2 * w3) - 2 * w3 - 1) + 5 * (e + 1) + 5 + 2 * (2 ^ w3 - w3 - 1))
+       + 2 * (e + 1 + 1))
+      (toffVentN (2 * w3))
+      (evalF_add_nat gDefs (F + 3) c1 _ _
+        ((W3a - 2) * 2 * W3b
+          * (2 * (2 ^ (2 * w3) - 2 * w3 - 1) + 5 * (e + 1) + 5 + 2 * (2 ^ w3 - w3 - 1)))
+        (2 * (e + 1 + 1))
+        (evalF_mul_nat gDefs (F + 3) c1 _ _ ((W3a - 2) * 2 * W3b)
+          (2 * (2 ^ (2 * w3) - 2 * w3 - 1) + 5 * (e + 1) + 5 + 2 * (2 ^ w3 - w3 - 1))
+          (evalF_mul_nat gDefs (F + 3) c1 _ _ ((W3a - 2) * 2) W3b
+            (evalF_mul_nat gDefs (F + 3) c1 _ _ (W3a - 2) 2
+              (evalF_sub_nat gDefs (F + 3) c1 _ _ W3a 2 hWa (by rw [evalF_var_any, hWA'])
+                (evalF_lit_any _ _ _ _))
+              (evalF_lit_any _ _ _ _))
+            (by rw [evalF_var_any, hWB']))
+          (measU3Step_app_value F c1 _ _ w3 (e + 1) (by rw [evalF_var_any, hw'])
+            (by rw [evalF_var_any, hell'])))
+        (evalF_mul_nat gDefs (F + 3) c1 _ _ 2 (e + 1 + 1) (evalF_lit_any _ _ _ _)
+          (evalF_add_nat gDefs (F + 3) c1 _ _ (e + 1) 1 (by rw [evalF_var_any, hell'])
+            (evalF_lit_any _ _ _ _))))
+      (toffVent_app_value (F + 1) c1 _ (2 * w3)
+        (evalF_mul_nat gDefs (F + 2) c1 _ _ 2 w3 (evalF_lit_any _ _ _ _)
+          (by rw [evalF_var_any, hw'])))]
+  rw [toffVentN_two_mul, u3Total_meas_eq]
+
+set_option maxHeartbeats 2000000 in
+/-- ★ ONE WORKER FOR BOTH DOUBLE Σs, fuel-general.  §30h's `u3_double_sum_evalF` is the same
+    argument pinned to fuel `63`. -/
+theorem u3_double_sum_app (F : Nat) (w3 W3a W3b e md tv : Nat) (tanf tbar : Nat → Nat)
+    (c1 : Ctx) (midE : SExpr) (xtra : Nat)
+    (hw1 : c1.lookupVar "wW" = ((w3 : ℕ) : ℂ))
+    (hWA1 : c1.lookupVar "WA" = ((W3a : ℕ) : ℂ))
+    (hWB1 : c1.lookupVar "WB" = ((W3b : ℕ) : ℂ))
+    (hell1 : c1.lookupVar "ellW" = (((e + 1 : ℕ)) : ℂ))
+    (hmd1 : c1.lookupVar "md" = ((md : ℕ) : ℂ))
+    (ht1 : c1.lookupVar "tOff" = ((tv : ℕ) : ℂ))
+    (hanf1 : ∀ j, c1.lookupArr "Tanf" j = ((tanf j : ℕ) : ℂ))
+    (hbar1 : ∀ j, c1.lookupArr "Tbar" j = ((tbar j : ℕ) : ℂ))
+    (hWa : 2 ≤ W3a)
+    (hmid : ∀ u k : Nat,
+      SExpr.evalF gDefs (F + 4) ((c1.withVar "u" ((u : ℕ) : ℂ)).withVar "k" ((k : ℕ) : ℂ)) midE
+        = (((u + 2) * (2 * W3b) + xtra : ℕ) : ℂ)) :
+    SExpr.evalF gDefs (F + 5) c1
+        (SExpr.sum "u" (SExpr.sub (.var "WA") (.lit 2))
+          (SExpr.sum "k" (.var "WB")
+            (SExpr.app "cliffU3Step"
+              [.var "wW", .var "ellW", .var "md",
+               SExpr.add (.var "tOff")
+                 (SExpr.mul (SExpr.mul (.lit 2) (SExpr.add midE (.var "k")))
+                   (SExpr.pow (.lit 2) (SExpr.mul (.lit 2) (.var "wW"))))])))
+      = ((∑ u ∈ Finset.range (W3a - 2), ∑ k ∈ Finset.range W3b,
+            (u3StepCost w3 e md
+              (tv + 2 * ((u + 2) * (2 * W3b) + xtra + k) * 2 ^ (2 * w3)) tanf tbar).cliff : ℕ)
+          : ℂ) := by
+  refine evalF_sum_fin (F + 5) c1 "u" _ _ (W3a - 2)
+    (fun u => ∑ k ∈ Finset.range W3b,
+      (u3StepCost w3 e md (tv + 2 * ((u + 2) * (2 * W3b) + xtra + k) * 2 ^ (2 * w3))
+        tanf tbar).cliff) ?_ ?_
+  · rw [evalF_sub_nat gDefs (F + 5) c1 _ _ W3a 2 hWa (by rw [evalF_var_any, hWA1])
+      (evalF_lit_any _ _ _ _)]
+    exact toN_of_natCast _
+  · intro u _
+    set c2 : Ctx := c1.withVar "u" ((u : ℕ) : ℂ) with hc2
+    have hw2 : c2.lookupVar "wW" = ((w3 : ℕ) : ℂ) := by
+      rw [hc2, Ctx.withVar]; rw [← hw1]; simp [Ctx.lookupVar]
+    have hWB2 : c2.lookupVar "WB" = ((W3b : ℕ) : ℂ) := by
+      rw [hc2, Ctx.withVar]; rw [← hWB1]; simp [Ctx.lookupVar]
+    have hell2 : c2.lookupVar "ellW" = (((e + 1 : ℕ)) : ℂ) := by
+      rw [hc2, Ctx.withVar]; rw [← hell1]; simp [Ctx.lookupVar]
+    have hmd2 : c2.lookupVar "md" = ((md : ℕ) : ℂ) := by
+      rw [hc2, Ctx.withVar]; rw [← hmd1]; simp [Ctx.lookupVar]
+    have ht2 : c2.lookupVar "tOff" = ((tv : ℕ) : ℂ) := by
+      rw [hc2, Ctx.withVar]; rw [← ht1]; simp [Ctx.lookupVar]
+    refine evalF_sum_fin (F + 5) c2 "k" _ _ W3b
+      (fun k => (u3StepCost w3 e md
+        (tv + 2 * ((u + 2) * (2 * W3b) + xtra + k) * 2 ^ (2 * w3)) tanf tbar).cliff) ?_ ?_
+    · rw [evalF_var_any, hWB2]; exact toN_of_natCast _
+    · intro k _
+      set c3 : Ctx := c2.withVar "k" ((k : ℕ) : ℂ) with hc3
+      have hw3 : c3.lookupVar "wW" = ((w3 : ℕ) : ℂ) := by
+        rw [hc3, Ctx.withVar]; rw [← hw2]; simp [Ctx.lookupVar]
+      have hell3 : c3.lookupVar "ellW" = (((e + 1 : ℕ)) : ℂ) := by
+        rw [hc3, Ctx.withVar]; rw [← hell2]; simp [Ctx.lookupVar]
+      have hmd3 : c3.lookupVar "md" = ((md : ℕ) : ℂ) := by
+        rw [hc3, Ctx.withVar]; rw [← hmd2]; simp [Ctx.lookupVar]
+      have ht3 : c3.lookupVar "tOff" = ((tv : ℕ) : ℂ) := by
+        rw [hc3, Ctx.withVar]; rw [← ht2]; simp [Ctx.lookupVar]
+      have hk3 : c3.lookupVar "k" = ((k : ℕ) : ℂ) := by
+        rw [hc3]; simp [Ctx.withVar, Ctx.lookupVar]
+      have hanf3 : ∀ j, c3.lookupArr "Tanf" j = ((tanf j : ℕ) : ℂ) := fun j => hanf1 j
+      have hbar3 : ∀ j, c3.lookupArr "Tbar" j = ((tbar j : ℕ) : ℂ) := fun j => hbar1 j
+      have hpow : SExpr.evalF gDefs (F + 4) c3
+          (SExpr.pow (.lit 2) (SExpr.mul (.lit 2) (.var "wW")))
+          = ((2 ^ (2 * w3) : ℕ) : ℂ) :=
+        evalF_pow_nat gDefs (F + 4) c3 _ _ 2 (2 * w3) (evalF_lit_any _ _ _ _)
+          (evalF_mul_nat gDefs (F + 4) c3 _ _ 2 w3 (evalF_lit_any _ _ _ _)
+            (by rw [evalF_var_any, hw3]))
+      exact cliffU3Step_app_value F c3 _ _ _ _ w3 e md
+        (tv + 2 * ((u + 2) * (2 * W3b) + xtra + k) * 2 ^ (2 * w3)) tanf tbar hanf3 hbar3
+        (by rw [evalF_var_any, hw3]) (by rw [evalF_var_any, hell3])
+        (by rw [evalF_var_any, hmd3])
+        (evalF_add_nat gDefs (F + 4) c3 _ _ tv
+          (2 * ((u + 2) * (2 * W3b) + xtra + k) * 2 ^ (2 * w3))
+          (by rw [evalF_var_any, ht3])
+          (evalF_mul_nat gDefs (F + 4) c3 _ _
+            (2 * ((u + 2) * (2 * W3b) + xtra + k)) (2 ^ (2 * w3))
+            (evalF_mul_nat gDefs (F + 4) c3 _ _ 2 ((u + 2) * (2 * W3b) + xtra + k)
+              (evalF_lit_any _ _ _ _)
+              (evalF_add_nat gDefs (F + 4) c3 _ _ ((u + 2) * (2 * W3b) + xtra) k
+                (hmid u k) (by rw [evalF_var_any, hk3])))
+            hpow))
+
+set_option maxHeartbeats 4000000 in
+theorem cliffU3_app_value (F : Nat) (c : Ctx) (wE WAE WBE ellE mdE tE vAE vCE : SExpr)
+    (w3 W3a W3b e md tv vA vC : Nat) (tanf tbar : Nat → Nat)
+    (hanf : ∀ j, c.lookupArr "Tanf" j = ((tanf j : ℕ) : ℂ))
+    (hbar : ∀ j, c.lookupArr "Tbar" j = ((tbar j : ℕ) : ℂ))
+    (hw : SExpr.evalF gDefs (F + 5) c wE = ((w3 : ℕ) : ℂ))
+    (hWA : SExpr.evalF gDefs (F + 5) c WAE = ((W3a : ℕ) : ℂ))
+    (hWB : SExpr.evalF gDefs (F + 5) c WBE = ((W3b : ℕ) : ℂ))
+    (hell : SExpr.evalF gDefs (F + 5) c ellE = (((e + 1 : ℕ)) : ℂ))
+    (hmd : SExpr.evalF gDefs (F + 5) c mdE = ((md : ℕ) : ℂ))
+    (ht : SExpr.evalF gDefs (F + 5) c tE = ((tv : ℕ) : ℂ))
+    (hvA : SExpr.evalF gDefs (F + 5) c vAE = ((vA : ℕ) : ℂ))
+    (hvC : SExpr.evalF gDefs (F + 5) c vCE = ((vC : ℕ) : ℂ))
+    (hWa : 2 ≤ W3a) (hWb : 1 ≤ W3b) :
+    SExpr.evalF gDefs (F + 6) c (.app "cliffU3" [wE, WAE, WBE, ellE, mdE, tE, vAE, vCE])
+      = (((u3Total w3 W3a W3b e md tv vC tanf tbar).cliff : ℕ) : ℂ) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := gCliffU3_lookup
+  rw [show F + 6 = (F + 5) + 1 from rfl,
+      evalF_app_any gDefs (F + 5) c "cliffU3" "cliffU3"
+        [wE, WAE, WBE, ellE, mdE, tE, vAE, vCE] d hfind, hparams, hbody]
+  set c1 : Ctx := { c with vars :=
+      (["wW", "WA", "WB", "ellW", "md", "tOff", "vA", "vC"].zip
+        ([wE, WAE, WBE, ellE, mdE, tE, vAE, vCE].map
+          (fun a => SExpr.evalF gDefs (F + 5) c a))) ++ c.vars } with hc1
+  have hw1 : c1.lookupVar "wW" = ((w3 : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hw]
+  have hWA1 : c1.lookupVar "WA" = ((W3a : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hWA]
+  have hWB1 : c1.lookupVar "WB" = ((W3b : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hWB]
+  have hell1 : c1.lookupVar "ellW" = (((e + 1 : ℕ)) : ℂ) := by
+    rw [hc1]; simp [Ctx.lookupVar, hell]
+  have hmd1 : c1.lookupVar "md" = ((md : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hmd]
+  have ht1 : c1.lookupVar "tOff" = ((tv : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, ht]
+  have hvC1 : c1.lookupVar "vC" = ((vC : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hvC]
+  have hanf1 : ∀ j, c1.lookupArr "Tanf" j = ((tanf j : ℕ) : ℂ) := by rw [hc1]; exact hanf
+  have hbar1 : ∀ j, c1.lookupArr "Tbar" j = ((tbar j : ℕ) : ℂ) := by rw [hc1]; exact hbar
+  have hmidA : ∀ u k : Nat,
+      SExpr.evalF gDefs (F + 4) ((c1.withVar "u" ((u : ℕ) : ℂ)).withVar "k" ((k : ℕ) : ℂ))
+          (SExpr.mul (SExpr.add (.var "u") (.lit 2)) (SExpr.mul (.lit 2) (.var "WB")))
+        = (((u + 2) * (2 * W3b) + 0 : ℕ) : ℂ) := by
+    intro u k
+    have hu : ((c1.withVar "u" ((u : ℕ) : ℂ)).withVar "k" ((k : ℕ) : ℂ)).lookupVar "u"
+        = ((u : ℕ) : ℂ) := by simp [Ctx.withVar, Ctx.lookupVar]
+    have hWB : ((c1.withVar "u" ((u : ℕ) : ℂ)).withVar "k" ((k : ℕ) : ℂ)).lookupVar "WB"
+        = ((W3b : ℕ) : ℂ) := by rw [← hWB1]; simp [Ctx.withVar, Ctx.lookupVar]
+    simpa using
+      evalF_mul_nat gDefs (F + 4) _ _ _ (u + 2) (2 * W3b)
+        (evalF_add_nat gDefs (F + 4) _ _ _ u 2 (by rw [evalF_var_any, hu])
+          (evalF_lit_any _ _ _ _))
+        (evalF_mul_nat gDefs (F + 4) _ _ _ 2 W3b (evalF_lit_any _ _ _ _)
+          (by rw [evalF_var_any, hWB]))
+  have hmidB : ∀ u k : Nat,
+      SExpr.evalF gDefs (F + 4) ((c1.withVar "u" ((u : ℕ) : ℂ)).withVar "k" ((k : ℕ) : ℂ))
+          (SExpr.add
+            (SExpr.mul (SExpr.add (.var "u") (.lit 2)) (SExpr.mul (.lit 2) (.var "WB")))
+            (.var "WB"))
+        = (((u + 2) * (2 * W3b) + W3b : ℕ) : ℂ) := by
+    intro u k
+    have hWB : ((c1.withVar "u" ((u : ℕ) : ℂ)).withVar "k" ((k : ℕ) : ℂ)).lookupVar "WB"
+        = ((W3b : ℕ) : ℂ) := by rw [← hWB1]; simp [Ctx.withVar, Ctx.lookupVar]
+    exact evalF_add_nat gDefs (F + 4) _ _ _ ((u + 2) * (2 * W3b)) W3b
+      (by simpa using hmidA u k) (by rw [evalF_var_any, hWB])
+  have hSA := u3_double_sum_app F w3 W3a W3b e md tv tanf tbar c1 _ 0
+    hw1 hWA1 hWB1 hell1 hmd1 ht1 hanf1 hbar1 hWa hmidA
+  have hSB := u3_double_sum_app F w3 W3a W3b e md tv tanf tbar c1 _ W3b
+    hw1 hWA1 hWB1 hell1 hmd1 ht1 hanf1 hbar1 hWa hmidB
+  simp only [Nat.add_zero] at hSA
+  have hvent : SExpr.evalF gDefs (F + 5) c1
+      (SExpr.app "cliffVent"
+        [SExpr.mul (.lit 2) (.var "wW"), SExpr.add (.var "ellW") (.lit 1),
+         SExpr.mul (.var "vC") (.lit 4096)])
+      = ((cliffPPTotalN w3 + cliffPPTotalN w3
+            + 3 * czVentN w3 w3 (e + 1 + 1) (vC * 4096) tbar : ℕ) : ℂ) := by
+    have hdiv : 2 * w3 / 2 = w3 := by omega
+    have hsub2 : 2 * w3 - w3 = w3 := by omega
+    simpa only [hdiv, hsub2] using
+      cliffVent_app_value (F + 1) c1 _ _ _ (2 * w3) (e + 1 + 1) (vC * 4096) tbar hbar1
+        (evalF_mul_nat gDefs (F + 4) c1 _ _ 2 w3 (evalF_lit_any _ _ _ _)
+          (by rw [evalF_var_any, hw1]))
+        (evalF_add_nat gDefs (F + 4) c1 _ _ (e + 1) 1 (by rw [evalF_var_any, hell1])
+          (evalF_lit_any _ _ _ _))
+        (evalF_mul_nat gDefs (F + 4) c1 _ _ vC 4096 (by rw [evalF_var_any, hvC1])
+          (evalF_lit_any _ _ _ _))
+  rw [evalF_add_nat gDefs (F + 5) c1 _ _ _
+      (cliffPPTotalN w3 + cliffPPTotalN w3
+        + 3 * czVentN w3 w3 (e + 1 + 1) (vC * 4096) tbar)
+      (evalF_add_nat gDefs (F + 5) c1 _ _ _ (4 * w3)
+        (evalF_add_nat gDefs (F + 5) c1 _ _ _ (3 * (e + 1 + 1))
+          (evalF_add_nat gDefs (F + 5) c1 _ _ _ ((W3a - 2) * 4 * (e + 1 + 1))
+            (evalF_add_nat gDefs (F + 5) c1 _ _ _ _ hSA hSB)
+            (evalF_mul_nat gDefs (F + 5) c1 _ _ ((W3a - 2) * 4) (e + 1 + 1)
+              (evalF_mul_nat gDefs (F + 5) c1 _ _ (W3a - 2) 4
+                (evalF_sub_nat gDefs (F + 5) c1 _ _ W3a 2 hWa (by rw [evalF_var_any, hWA1])
+                  (evalF_lit_any _ _ _ _))
+                (evalF_lit_any _ _ _ _))
+              (evalF_add_nat gDefs (F + 5) c1 _ _ (e + 1) 1 (by rw [evalF_var_any, hell1])
+                (evalF_lit_any _ _ _ _))))
+          (evalF_mul_nat gDefs (F + 5) c1 _ _ 3 (e + 1 + 1) (evalF_lit_any _ _ _ _)
+            (evalF_add_nat gDefs (F + 5) c1 _ _ (e + 1) 1 (by rw [evalF_var_any, hell1])
+              (evalF_lit_any _ _ _ _))))
+        (evalF_mul_nat gDefs (F + 5) c1 _ _ 4 w3 (evalF_lit_any _ _ _ _)
+          (by rw [evalF_var_any, hw1])))
+      hvent]
+  rw [u3Total_cliff_eq w3 W3a W3b e md tv vC tanf tbar hWa hWb]
+
+/-! ### §31c THE LEDGER, THE TWO `.lit`-PINNED COLUMNS RE-OPENED, AND THE CIRCUIT HALF -/
+
+/-- ★ `gOnePrime` IS SIX CALLS AND NOTHING ELSE.  The ledger is the six welded columns added in
+    the order the `⨾` spine runs them, in exactly the nesting `Grover.cost_seq` produces, so the
+    last step of the circuit half is `rfl` and not an associativity rewrite. -/
+def onePrimeCost (W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+                  pm1v pmodv t1v t3cv t3bv t4v : Nat) (tanf tbar : Nat → Nat) : Cost :=
+  l1Total W1v w1v mv Dv t1v tanf
+    + (l2Total Dv clv pm1v
+      + (l3Total w3v W3av W3bv eLv t3cv pmodv tanf
+        + (l4Total w4v W4v eFv trv t4v tanf tbar
+          + (u3Total w3v W3av W3bv eLv pmodv t3bv t3cv tanf tbar
+            + u2Total Dv clv pm1v))))
+
+/-- ★★ **AN ARGUMENT LIST MAY BE REPLACED BY ITS OWN LITERALISATION.**  `Circ.instantiate`'s
+    `.call` arm reads `args` only through `args.map (fun e => .lit (e.eval env aenv))`, so a call
+    whose arguments are `.var`s elaborates to the same term as the call whose arguments are the
+    `.lit`s of their values.  ⚠ THE `find` HYPOTHESIS IS LOAD-BEARING: on the `none` branch the
+    arm hands the call BACK unchanged, arguments and all, and the two sides differ. -/
+theorem elab_call_lit_args {n : String} {d : GadgetDef} {aenv : ArrEnv} {f : Nat} {env : VarEnv}
+    (h : GadgetEnv.find gGadgets n = some d) (args : List GExpr) {m : MapExpr}
+    (hm : m.isId = true) (hr : isRev n = false := by rfl) :
+    elabAt gGadgets aenv (f + 1) env (.call n args m)
+      = elabAt gGadgets aenv (f + 1) env
+          (.call n (args.map (fun e => GExpr.lit (e.eval env aenv))) m) := by
+  rw [FormalRV.QParam.elab_call_idM (genv := gGadgets) (aenv := aenv) (f := f) (env := env)
+        h args hm hr,
+      FormalRV.QParam.elab_call_idM (genv := gGadgets) (aenv := aenv) (f := f) (env := env)
+        h (args.map (fun e => GExpr.lit (e.eval env aenv))) hm hr]
+  have hff : ((fun e => GExpr.lit (GExpr.eval env aenv e)) ∘
+              (fun e : GExpr => GExpr.lit (GExpr.eval env aenv e)))
+           = (fun e : GExpr => GExpr.lit (GExpr.eval env aenv e)) := by
+    funext e; rfl
+  simp only [List.map_map, hff]
+
+/-- ★ §23d's DELIBERATE NARROWING, RE-OPENED.  `gLoop3_elab_cost` is stated at `.lit` arguments;
+    `gOnePrime` calls it at `.var`s and at an array read.  `elab_call_lit_args` is exactly the
+    bridge, and only the SIX arguments that move a key carry a value hypothesis. -/
+theorem gLoop3_elab_cost_gen {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 : GExpr) (mm : MapExpr) (hm : mm.isId = true)
+    (w3v W3av W3bv e mdv tv : Nat) (tb : Nat → Nat)
+    (haenv : aenv.find? (fun p => p.1 == "Tanf") = some ("Tanf", tb)) (hw : 1 ≤ w3v)
+    (h0 : a0.eval eenv aenv = w3v) (h1 : a1.eval eenv aenv = W3av)
+    (h2 : a2.eval eenv aenv = W3bv) (h3 : a3.eval eenv aenv = e + 1)
+    (h4 : a4.eval eenv aenv = mdv) (h10 : a10.eval eenv aenv = tv) :
+    (elabAt gGadgets aenv (f + 40) eenv
+        (Circ.call "gLoop3" [a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12] mm)).costN?
+          0 lenv aenv
+      = some (l3Total w3v W3av W3bv e tv mdv tb) := by
+  obtain ⟨d, hfind, _⟩ := gLoop3_defines
+  rw [show f + 40 = (f + 39) + 1 from rfl, elab_call_lit_args hfind _ hm]
+  simp only [List.map_cons, List.map_nil, h0, h1, h2, h3, h4, h10]
+  exact gLoop3_elab_cost eenv lenv f mm hm w3v W3av W3bv e mdv _ _ _ _ _ tv _ _ tb haenv hw
+
+/-- ★ §30d's DELIBERATE NARROWING, RE-OPENED — same bridge, fifteen arguments, six of them
+    load-bearing (`w3`, `W3a`, `W3b`, `ell`, `Pmod[i]`, and the `offL3b` and `offL3c` offsets). -/
+theorem gUnloop3_elab_cost_gen {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 : GExpr)
+    (mm : MapExpr) (hm : mm.isId = true)
+    (w3v W3av W3bv e mdv tv vCv : Nat) (tanf tbar : Nat → Nat)
+    (hanf : aenv.find? (fun p => p.1 == "Tanf") = some ("Tanf", tanf))
+    (hbar : aenv.find? (fun p => p.1 == "Tbar") = some ("Tbar", tbar)) (hw : 1 ≤ w3v)
+    (h0 : a0.eval eenv aenv = w3v) (h1 : a1.eval eenv aenv = W3av)
+    (h2 : a2.eval eenv aenv = W3bv) (h3 : a3.eval eenv aenv = e + 1)
+    (h4 : a4.eval eenv aenv = mdv) (h10 : a10.eval eenv aenv = tv)
+    (h11 : a11.eval eenv aenv = vCv) :
+    (elabAt gGadgets aenv (f + 47) eenv
+        (Circ.call "gUnloop3"
+          [a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14] mm)).costN?
+            0 lenv aenv
+      = some (u3Total w3v W3av W3bv e mdv tv vCv tanf tbar) := by
+  obtain ⟨d, hfind, _⟩ := gUnloop3_defines
+  rw [show f + 47 = (f + 46) + 1 from rfl, elab_call_lit_args hfind _ hm]
+  simp only [List.map_cons, List.map_nil, h0, h1, h2, h3, h4, h10, h11]
+  exact gUnloop3_elab_cost eenv lenv f mm hm w3v W3av W3bv e mdv _ _ _ _ _ tv vCv _ _ _
+    tanf tbar hanf hbar hw
+
+set_option maxHeartbeats 2000000 in
+/-- ★★★★★★ **`gOnePrime`'s CIRCUIT HALF** — six calls, six welded columns, at ABSTRACT widths and
+    two real tables.
+
+⚠ THE FUEL FLOOR IS COMPUTED FROM THE PARSE.  Writing `F₀` for the fuel at the call, the call peel
+puts the body at `F₀−1`; the body is a right-nested six-statement `⨾` spine, so `Circ.instantiate`'s
+`.seq` arm puts `gLoop1` at `F₀−2`, `gLoop2` at `F₀−3`, `gLoop3` at `F₀−4`, `gLoop4` at `F₀−5`, and
+the LAST TWO — `gUnloop3` and `gUnloop2` — BOTH at `F₀−6` (they are the two children of the same
+innermost `.seq`).  The six demands are `23`, `25`, `40`, `34`, `47`, `25`, so the six floors are
+`25`, `28`, `44`, `39`, **`53`**, `31`.  The maximum is `gUnloop3`'s — NOT the first statement's
+and NOT the last's — and `F₀ = 53` is that maximum. -/
+theorem gOnePrime_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    (iE cbE : GExpr) (mm : MapExpr) (hm : mm.isId = true)
+    (W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv : Nat)
+    (pm1v pmodv t1v t3cv t3bv t4v : Nat) (tanf tbar : Nat → Nat)
+    (hanf : aenv.find? (fun p => p.1 == "Tanf") = some ("Tanf", tanf))
+    (hbar : aenv.find? (fun p => p.1 == "Tbar") = some ("Tbar", tbar))
+    (hW1 : (GExpr.var "W1").eval eenv aenv = W1v)
+    (hw1 : (GExpr.var "w1").eval eenv aenv = w1v)
+    (hmv : (GExpr.var "m").eval eenv aenv = mv)
+    (hDv : (GExpr.var "D").eval eenv aenv = Dv)
+    (hcl : (GExpr.var "cl").eval eenv aenv = clv)
+    (hw3 : (GExpr.var "w3").eval eenv aenv = w3v)
+    (hWA : (GExpr.var "W3a").eval eenv aenv = W3av)
+    (hWB : (GExpr.var "W3b").eval eenv aenv = W3bv)
+    (hell : (GExpr.var "ell").eval eenv aenv = eLv + 1)
+    (hw4 : (GExpr.var "w4").eval eenv aenv = w4v)
+    (hW4 : (GExpr.var "W4").eval eenv aenv = W4v)
+    (hfv : (GExpr.var "f").eval eenv aenv = eFv + 1)
+    (htr : (GExpr.var "trunc").eval eenv aenv = trv)
+    (hpm1 : (GExpr.idx "Pm1" iE).eval eenv aenv = pm1v)
+    (hpmod : (GExpr.idx "Pmod" iE).eval eenv aenv = pmodv)
+    (ht1 : (GExpr.add (GExpr.mul iE (GExpr.var "primeStride")) (GExpr.var "offL1")).eval
+             eenv aenv = t1v)
+    (ht3c : (GExpr.add (GExpr.mul iE (GExpr.var "primeStride")) (GExpr.var "offL3c")).eval
+             eenv aenv = t3cv)
+    (ht3b : (GExpr.add (GExpr.mul iE (GExpr.var "primeStride")) (GExpr.var "offL3b")).eval
+             eenv aenv = t3bv)
+    (ht4 : (GExpr.add (GExpr.mul iE (GExpr.var "primeStride")) (GExpr.var "offL4")).eval
+             eenv aenv = t4v)
+    (hw1p : 1 ≤ w1v) (hD2 : 2 ≤ Dv) (hcl2 : 2 ≤ clv) (hw3p : 1 ≤ w3v) (hw4p : 2 ≤ w4v) :
+    (elabAt gGadgets aenv (f + 53) eenv
+        (Circ.call "gOnePrime" [iE, cbE] mm)).costN? 0 lenv aenv
+      = some (onePrimeCost W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+                pm1v pmodv t1v t3cv t3bv t4v tanf tbar) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := gOnePrime_defines
+  have hsub : d.body.substE
+      (d.params.zip ([iE, cbE].map (fun e => GExpr.lit (e.eval eenv aenv))))
+      = onePrimeBody (.lit (iE.eval eenv aenv)) (.lit (cbE.eval eenv aenv)) := by
+    rw [hparams, hbody]; exact onePrimeBody_substE _ _
+  rw [show f + 53 = (f + 52) + 1 from rfl,
+      FormalRV.QParam.elab_call_idM gGadgets aenv (f + 52) eenv hfind [iE, cbE] hm, hsub]
+  simp only [onePrimeBody]
+  exact FormalRV.QParamSpec.Grover.cost_seq
+    (gLoop1_elab_cost eenv lenv (f + 28) _ _ _ _ _ _ _ _ _ _ MapExpr.idM rfl
+      W1v w1v mv Dv t1v tanf hanf hW1 hw1 hmv hDv (by simpa [GExpr.eval] using ht1) hw1p hD2)
+    (FormalRV.QParamSpec.Grover.cost_seq
+      (gLoop2_elab_cost eenv lenv (f + 25) _ _ _ _ _ MapExpr.idM rfl Dv clv pm1v
+        hDv hcl (by simpa [GExpr.eval] using hpm1) hcl2)
+      (FormalRV.QParamSpec.Grover.cost_seq
+        (gLoop3_elab_cost_gen eenv lenv (f + 9) _ _ _ _ _ _ _ _ _ _ _ _ _ MapExpr.idM rfl
+          w3v W3av W3bv eLv pmodv t3cv tanf hanf hw3p hw3 hWA hWB hell
+          (by simpa [GExpr.eval] using hpmod) (by simpa [GExpr.eval] using ht3c))
+        (FormalRV.QParamSpec.Grover.cost_seq
+          (gLoop4_elab_cost eenv lenv (f + 14) _ _ _ _ _ _ _ _ _ _ MapExpr.idM rfl
+            w4v W4v eFv trv t4v tanf tbar hanf hbar hw4 hW4 hfv htr
+            (by simpa [GExpr.eval] using ht4) hw4p)
+          (FormalRV.QParamSpec.Grover.cost_seq
+            (gUnloop3_elab_cost_gen eenv lenv f _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ MapExpr.idM rfl
+              w3v W3av W3bv eLv pmodv t3bv t3cv tanf tbar hanf hbar hw3p hw3 hWA hWB hell
+              (by simpa [GExpr.eval] using hpmod) (by simpa [GExpr.eval] using ht3b)
+              (by simpa [GExpr.eval] using ht3c))
+            (gUnloop2_elab_cost eenv lenv (f + 22) _ _ _ _ _ MapExpr.idM rfl Dv clv pm1v
+              hDv hcl (by simpa [GExpr.eval] using hpm1) hcl2)))))
+
+/-! ### §31d THE THREE `OnePrime` LINES, OFF THE PARSE -/
+
+theorem gToffOnePrime_lookup :
+    ∃ d : Defn, gDefs.find? (fun p => p.1 == "toffOnePrime") = some ("toffOnePrime", d)
+      ∧ d.params = ["i"]
+      ∧ d.body =
+          SExpr.add
+            (SExpr.add
+              (SExpr.add
+                (SExpr.add
+                  (SExpr.add
+                    (SExpr.app "toffL1" [.var "W1", .var "w1", .var "D"])
+                    (SExpr.app "toffL2" [.var "D", .var "cl"]))
+                  (SExpr.app "toffL3" [.var "w3", .var "W3a", .var "W3b", .var "ell"]))
+                (SExpr.app "toffL4" [.var "w4", .var "W4", .var "f"]))
+              (SExpr.app "toffU3" [.var "w3", .var "W3a", .var "W3b", .var "ell"]))
+            (SExpr.app "toffU2" [.var "D", .var "cl"]) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+theorem gMeasOnePrime_lookup :
+    ∃ d : Defn, gDefs.find? (fun p => p.1 == "measOnePrime") = some ("measOnePrime", d)
+      ∧ d.params = ["i"]
+      ∧ d.body =
+          SExpr.add
+            (SExpr.add
+              (SExpr.add
+                (SExpr.add
+                  (SExpr.add
+                    (SExpr.app "measL1" [.var "W1", .var "w1", .var "D"])
+                    (SExpr.app "toffL2" [.var "D", .var "cl"]))
+                  (SExpr.app "measL3" [.var "w3", .var "W3a", .var "W3b", .var "ell"]))
+                (SExpr.app "measL4" [.var "w4", .var "W4", .var "f"]))
+              (SExpr.app "measU3" [.var "w3", .var "W3a", .var "W3b", .var "ell"]))
+            (SExpr.app "toffU2" [.var "D", .var "cl"]) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+/-- ⚠ **THE SPEC READS `pAt(i)`; THE CIRCUIT READS `Pmod[i]` AND `Pm1[i]`.**  The `define` below
+    names `pAt(i)` in FOUR places and never touches either array.  What ties the two together is
+    `gOnePrime`'s own `requires`, conjuncts 4 and 5 (`Pmod[i] = pAt(i)`, `Pm1[i] = pAt(i) - 1`) —
+    which is why those two arrive as hypotheses of the weld and not as a definition of ours. -/
+theorem gCliffOnePrime_lookup :
+    ∃ d : Defn, gDefs.find? (fun p => p.1 == "cliffOnePrime") = some ("cliffOnePrime", d)
+      ∧ d.params = ["i"]
+      ∧ d.body =
+          SExpr.add
+            (SExpr.add
+              (SExpr.add
+                (SExpr.add
+                  (SExpr.add
+                    (SExpr.app "cliffL1"
+                      [.var "W1", .var "w1", .var "m", .var "D",
+                       SExpr.add (SExpr.mul (.var "i") (.var "primeStride")) (.var "offL1")])
+                    (SExpr.app "cliffL2"
+                      [.var "D", .var "cl",
+                       SExpr.sub (SExpr.app "pAt" [.var "i"]) (.lit 1)]))
+                  (SExpr.app "cliffL3"
+                    [.var "w3", .var "W3a", .var "W3b", .var "ell",
+                     SExpr.app "pAt" [.var "i"],
+                     SExpr.add (SExpr.mul (.var "i") (.var "primeStride")) (.var "offL3c")]))
+                (SExpr.app "cliffL4"
+                  [.var "w4", .var "W4", .var "f", .var "trunc",
+                   SExpr.add (SExpr.mul (.var "i") (.var "primeStride")) (.var "offL4")]))
+              (SExpr.app "cliffU3"
+                [.var "w3", .var "W3a", .var "W3b", .var "ell",
+                 SExpr.app "pAt" [.var "i"],
+                 SExpr.add (SExpr.mul (.var "i") (.var "primeStride")) (.var "offL3b"),
+                 SExpr.add (SExpr.mul (.var "i") (.var "primeStride")) (.var "offL3a"),
+                 SExpr.add (SExpr.mul (.var "i") (.var "primeStride")) (.var "offL3c")]))
+            (SExpr.app "cliffU2"
+              [.var "D", .var "cl", SExpr.sub (SExpr.app "pAt" [.var "i"]) (.lit 1)]) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+set_option maxHeartbeats 1000000 in
+/-- ★ `toffOnePrime(i)` DOES NOT READ `i`.  Six `define` calls, all of them at PROGRAM `param`s,
+    so this line is the same number for every prime — which is exactly what makes `toffApprox`'s
+    `Σ i < nP` collapse to a product later. -/
+theorem toffOnePrime_app_value (F : Nat) (c : Ctx) (iE : SExpr)
+    (W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv : Nat)
+    (pm1v pmodv t1v t3cv t3bv t4v : Nat) (tanf tbar : Nat → Nat)
+    (hW1 : c.lookupVar "W1" = ((W1v : ℕ) : ℂ))
+    (hw1 : c.lookupVar "w1" = ((w1v : ℕ) : ℂ))
+    (hDv : c.lookupVar "D" = ((Dv : ℕ) : ℂ))
+    (hcl : c.lookupVar "cl" = ((clv : ℕ) : ℂ))
+    (hw3 : c.lookupVar "w3" = ((w3v : ℕ) : ℂ))
+    (hWA : c.lookupVar "W3a" = ((W3av : ℕ) : ℂ))
+    (hWB : c.lookupVar "W3b" = ((W3bv : ℕ) : ℂ))
+    (hell : c.lookupVar "ell" = (((eLv + 1 : ℕ)) : ℂ))
+    (hw4 : c.lookupVar "w4" = ((w4v : ℕ) : ℂ))
+    (hW4 : c.lookupVar "W4" = ((W4v : ℕ) : ℂ))
+    (hfv : c.lookupVar "f" = (((eFv + 1 : ℕ)) : ℂ))
+    (hD1 : 1 ≤ Dv) (hcl2 : 2 ≤ clv) (hclD : clv ≤ Dv) (hWa : 2 ≤ W3av) :
+    SExpr.evalF gDefs (F + 5) c (SExpr.app "toffOnePrime" [iE])
+      = (((onePrimeCost W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+             pm1v pmodv t1v t3cv t3bv t4v tanf tbar).toff : ℕ) : ℂ) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := gToffOnePrime_lookup
+  rw [show F + 5 = (F + 4) + 1 from rfl,
+      evalF_app_any gDefs (F + 4) c "toffOnePrime" "toffOnePrime" [iE] d hfind, hparams, hbody]
+  set c1 : Ctx := { c with vars :=
+      (["i"].zip ([iE].map (fun a => SExpr.evalF gDefs (F + 4) c a))) ++ c.vars } with hc1
+  have hW1' : c1.lookupVar "W1" = ((W1v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hW1
+  have hw1' : c1.lookupVar "w1" = ((w1v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hw1
+  have hDv' : c1.lookupVar "D" = ((Dv : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hDv
+  have hcl' : c1.lookupVar "cl" = ((clv : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hcl
+  have hw3' : c1.lookupVar "w3" = ((w3v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hw3
+  have hWA' : c1.lookupVar "W3a" = ((W3av : ℕ) : ℂ) := by
+    rw [hc1]; simpa [Ctx.lookupVar] using hWA
+  have hWB' : c1.lookupVar "W3b" = ((W3bv : ℕ) : ℂ) := by
+    rw [hc1]; simpa [Ctx.lookupVar] using hWB
+  have hell' : c1.lookupVar "ell" = (((eLv + 1 : ℕ)) : ℂ) := by
+    rw [hc1]; simpa [Ctx.lookupVar] using hell
+  have hw4' : c1.lookupVar "w4" = ((w4v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hw4
+  have hW4' : c1.lookupVar "W4" = ((W4v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hW4
+  have hfv' : c1.lookupVar "f" = (((eFv + 1 : ℕ)) : ℂ) := by
+    rw [hc1]; simpa [Ctx.lookupVar] using hfv
+  have e1 : SExpr.evalF gDefs (F + 4) c1 (SExpr.app "toffL1" [.var "W1", .var "w1", .var "D"])
+      = (((l1Total W1v w1v mv Dv t1v tanf).toff : ℕ) : ℂ) := by
+    rw [l1Total_toff_eq W1v w1v mv Dv t1v tanf hD1]
+    exact toffL1_app_value (F + 2) c1 _ _ _ W1v w1v Dv (by rw [evalF_var_any, hW1'])
+      (by rw [evalF_var_any, hw1']) (by rw [evalF_var_any, hDv']) hD1
+  have e2 : SExpr.evalF gDefs (F + 4) c1 (SExpr.app "toffL2" [.var "D", .var "cl"])
+      = (((l2Total Dv clv pm1v).toff : ℕ) : ℂ) :=
+    toffL2_app_value (F + 2) c1 _ _ Dv clv pm1v (by rw [evalF_var_any, hDv'])
+      (by rw [evalF_var_any, hcl']) hcl2 hclD
+  have e3 : SExpr.evalF gDefs (F + 4) c1
+      (SExpr.app "toffL3" [.var "w3", .var "W3a", .var "W3b", .var "ell"])
+      = (((l3Total w3v W3av W3bv eLv t3cv pmodv tanf).toff : ℕ) : ℂ) :=
+    toffL3_app_value (F + 1) c1 _ _ _ _ w3v W3av W3bv eLv t3cv pmodv tanf
+      (by rw [evalF_var_any, hw3']) (by rw [evalF_var_any, hWA'])
+      (by rw [evalF_var_any, hWB']) (by rw [evalF_var_any, hell']) hWa
+  have e4 : SExpr.evalF gDefs (F + 4) c1
+      (SExpr.app "toffL4" [.var "w4", .var "W4", .var "f"])
+      = (((l4Total w4v W4v eFv trv t4v tanf tbar).toff : ℕ) : ℂ) := by
+    rw [l4Total_toff_eq w4v W4v eFv trv t4v tanf tbar]
+    exact toffL4_app_value F c1 _ _ _ w4v W4v (eFv + 1) (by rw [evalF_var_any, hw4'])
+      (by rw [evalF_var_any, hW4']) (by rw [evalF_var_any, hfv'])
+  have e5 : SExpr.evalF gDefs (F + 4) c1
+      (SExpr.app "toffU3" [.var "w3", .var "W3a", .var "W3b", .var "ell"])
+      = (((u3Total w3v W3av W3bv eLv pmodv t3bv t3cv tanf tbar).toff : ℕ) : ℂ) :=
+    toffU3_app_value F c1 _ _ _ _ w3v W3av W3bv eLv pmodv t3bv t3cv tanf tbar
+      (by rw [evalF_var_any, hw3']) (by rw [evalF_var_any, hWA'])
+      (by rw [evalF_var_any, hWB']) (by rw [evalF_var_any, hell']) hWa
+  have e6 : SExpr.evalF gDefs (F + 4) c1 (SExpr.app "toffU2" [.var "D", .var "cl"])
+      = (((u2Total Dv clv pm1v).toff : ℕ) : ℂ) :=
+    toffU2_app_value (F + 2) c1 _ _ Dv clv pm1v (by rw [evalF_var_any, hDv'])
+      (by rw [evalF_var_any, hcl']) hcl2 hclD
+  rw [evalF_add_nat gDefs (F + 4) c1 _ _ _ _
+      (evalF_add_nat gDefs (F + 4) c1 _ _ _ _
+        (evalF_add_nat gDefs (F + 4) c1 _ _ _ _
+          (evalF_add_nat gDefs (F + 4) c1 _ _ _ _
+            (evalF_add_nat gDefs (F + 4) c1 _ _ _ _ e1 e2) e3) e4) e5) e6]
+  congr 1
+  simp only [onePrimeCost, FormalRV.QParamSpec.Grover.cost_add_eq]
+  omega
+
+set_option maxHeartbeats 1000000 in
+/-- ★ `measOnePrime(i)` — the SAME shape, and ⚠ the `gLoop2`/`gUnloop2` slots read `toffL2`/
+    `toffU2`, not a `measL2`.  That is the artifact's own line: both blocks measure exactly once
+    per Toffoli, so `70_Gidney2025.prog:587` and `:591` already write their `meas:` as `toffL2` /
+    `toffU2`, and `l2Total`'s `.meas` field is definitionally the same `Σ`. -/
+theorem measOnePrime_app_value (F : Nat) (c : Ctx) (iE : SExpr)
+    (W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv : Nat)
+    (pm1v pmodv t1v t3cv t3bv t4v : Nat) (tanf tbar : Nat → Nat)
+    (hW1 : c.lookupVar "W1" = ((W1v : ℕ) : ℂ))
+    (hw1 : c.lookupVar "w1" = ((w1v : ℕ) : ℂ))
+    (hDv : c.lookupVar "D" = ((Dv : ℕ) : ℂ))
+    (hcl : c.lookupVar "cl" = ((clv : ℕ) : ℂ))
+    (hw3 : c.lookupVar "w3" = ((w3v : ℕ) : ℂ))
+    (hWA : c.lookupVar "W3a" = ((W3av : ℕ) : ℂ))
+    (hWB : c.lookupVar "W3b" = ((W3bv : ℕ) : ℂ))
+    (hell : c.lookupVar "ell" = (((eLv + 1 : ℕ)) : ℂ))
+    (hw4 : c.lookupVar "w4" = ((w4v : ℕ) : ℂ))
+    (hW4 : c.lookupVar "W4" = ((W4v : ℕ) : ℂ))
+    (hfv : c.lookupVar "f" = (((eFv + 1 : ℕ)) : ℂ))
+    (hD1 : 1 ≤ Dv) (hcl2 : 2 ≤ clv) (hclD : clv ≤ Dv) (hWa : 2 ≤ W3av) :
+    SExpr.evalF gDefs (F + 5) c (SExpr.app "measOnePrime" [iE])
+      = (((onePrimeCost W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+             pm1v pmodv t1v t3cv t3bv t4v tanf tbar).meas : ℕ) : ℂ) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := gMeasOnePrime_lookup
+  rw [show F + 5 = (F + 4) + 1 from rfl,
+      evalF_app_any gDefs (F + 4) c "measOnePrime" "measOnePrime" [iE] d hfind, hparams, hbody]
+  set c1 : Ctx := { c with vars :=
+      (["i"].zip ([iE].map (fun a => SExpr.evalF gDefs (F + 4) c a))) ++ c.vars } with hc1
+  have hW1' : c1.lookupVar "W1" = ((W1v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hW1
+  have hw1' : c1.lookupVar "w1" = ((w1v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hw1
+  have hDv' : c1.lookupVar "D" = ((Dv : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hDv
+  have hcl' : c1.lookupVar "cl" = ((clv : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hcl
+  have hw3' : c1.lookupVar "w3" = ((w3v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hw3
+  have hWA' : c1.lookupVar "W3a" = ((W3av : ℕ) : ℂ) := by
+    rw [hc1]; simpa [Ctx.lookupVar] using hWA
+  have hWB' : c1.lookupVar "W3b" = ((W3bv : ℕ) : ℂ) := by
+    rw [hc1]; simpa [Ctx.lookupVar] using hWB
+  have hell' : c1.lookupVar "ell" = (((eLv + 1 : ℕ)) : ℂ) := by
+    rw [hc1]; simpa [Ctx.lookupVar] using hell
+  have hw4' : c1.lookupVar "w4" = ((w4v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hw4
+  have hW4' : c1.lookupVar "W4" = ((W4v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hW4
+  have hfv' : c1.lookupVar "f" = (((eFv + 1 : ℕ)) : ℂ) := by
+    rw [hc1]; simpa [Ctx.lookupVar] using hfv
+  have e1 : SExpr.evalF gDefs (F + 4) c1 (SExpr.app "measL1" [.var "W1", .var "w1", .var "D"])
+      = (((l1Total W1v w1v mv Dv t1v tanf).meas : ℕ) : ℂ) := by
+    rw [l1Total_meas_eq W1v w1v mv Dv t1v tanf hD1]
+    exact measL1_app_value (F + 2) c1 _ _ _ W1v w1v Dv (by rw [evalF_var_any, hW1'])
+      (by rw [evalF_var_any, hw1']) (by rw [evalF_var_any, hDv']) hD1
+  have e2 : SExpr.evalF gDefs (F + 4) c1 (SExpr.app "toffL2" [.var "D", .var "cl"])
+      = (((l2Total Dv clv pm1v).meas : ℕ) : ℂ) :=
+    toffL2_app_value (F + 2) c1 _ _ Dv clv pm1v (by rw [evalF_var_any, hDv'])
+      (by rw [evalF_var_any, hcl']) hcl2 hclD
+  have e3 : SExpr.evalF gDefs (F + 4) c1
+      (SExpr.app "measL3" [.var "w3", .var "W3a", .var "W3b", .var "ell"])
+      = (((l3Total w3v W3av W3bv eLv t3cv pmodv tanf).meas : ℕ) : ℂ) :=
+    measL3_app_value (F + 1) c1 _ _ _ _ w3v W3av W3bv eLv t3cv pmodv tanf
+      (by rw [evalF_var_any, hw3']) (by rw [evalF_var_any, hWA'])
+      (by rw [evalF_var_any, hWB']) (by rw [evalF_var_any, hell']) hWa
+  have e4 : SExpr.evalF gDefs (F + 4) c1
+      (SExpr.app "measL4" [.var "w4", .var "W4", .var "f"])
+      = (((l4Total w4v W4v eFv trv t4v tanf tbar).meas : ℕ) : ℂ) := by
+    rw [l4Total_meas_eq w4v W4v eFv trv t4v tanf tbar]
+    exact measL4_app_value F c1 _ _ _ w4v W4v (eFv + 1) (by rw [evalF_var_any, hw4'])
+      (by rw [evalF_var_any, hW4']) (by rw [evalF_var_any, hfv'])
+  have e5 : SExpr.evalF gDefs (F + 4) c1
+      (SExpr.app "measU3" [.var "w3", .var "W3a", .var "W3b", .var "ell"])
+      = (((u3Total w3v W3av W3bv eLv pmodv t3bv t3cv tanf tbar).meas : ℕ) : ℂ) :=
+    measU3_app_value F c1 _ _ _ _ w3v W3av W3bv eLv pmodv t3bv t3cv tanf tbar
+      (by rw [evalF_var_any, hw3']) (by rw [evalF_var_any, hWA'])
+      (by rw [evalF_var_any, hWB']) (by rw [evalF_var_any, hell']) hWa
+  have e6 : SExpr.evalF gDefs (F + 4) c1 (SExpr.app "toffU2" [.var "D", .var "cl"])
+      = (((u2Total Dv clv pm1v).meas : ℕ) : ℂ) :=
+    toffU2_app_value (F + 2) c1 _ _ Dv clv pm1v (by rw [evalF_var_any, hDv'])
+      (by rw [evalF_var_any, hcl']) hcl2 hclD
+  rw [evalF_add_nat gDefs (F + 4) c1 _ _ _ _
+      (evalF_add_nat gDefs (F + 4) c1 _ _ _ _
+        (evalF_add_nat gDefs (F + 4) c1 _ _ _ _
+          (evalF_add_nat gDefs (F + 4) c1 _ _ _ _
+            (evalF_add_nat gDefs (F + 4) c1 _ _ _ _ e1 e2) e3) e4) e5) e6]
+  congr 1
+  simp only [onePrimeCost, FormalRV.QParamSpec.Grover.cost_add_eq]
+  omega
+
+end FormalRV.Audit.Gidney2025.ResourceProof
