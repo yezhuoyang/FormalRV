@@ -1,0 +1,962 @@
+/-
+  FormalRV.Audit.CainXu2026.Semantic.QclaBands — the BAND loops: `qclaNotB`, and the two-band lemma serving `qclaInitP` / `qclaSumOut` / `qclaSumIn`.
+-/
+import FormalRV.Audit.CainXu2026.Semantic.Cuccaro
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+
+namespace FormalRV.Audit.CainXu2026.SemanticProof
+
+open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.QParamSpec.Binding
+open FormalRV.Shor.Program.GateLang
+open FormalRV.Framework
+open FormalRV.QParamSpec.CorpusRail
+open FormalRV.QParam (elabAt)
+open FormalRV.Framework.BaseCom
+
+qparmspec_def cxNotBReq from "FormalRV/Audit/CainXu2026/80_CainXu2026.prog" for "qclaNotB"
+qparmspec_def cxInitPReq from "FormalRV/Audit/CainXu2026/80_CainXu2026.prog" for "qclaInitP"
+qparmspec_def cxSumOutReq from "FormalRV/Audit/CainXu2026/80_CainXu2026.prog" for "qclaSumOut"
+qparmspec_def cxSumInReq from "FormalRV/Audit/CainXu2026/80_CainXu2026.prog" for "qclaSumIn"
+
+/-! ## §4 THE FIRST **LOOP** ROW — `qclaNotB`
+
+    gadget qclaNotB[q: qb + st*n](n, qb, st):
+      for 0 ≤ k < n:
+        X(qb + st*k)
+
+    spec qclaNotB:
+      ∀ v < 2^n .
+        requires  0 < n  ∧  0 < st  ∧  qb + st*n ≤ dim
+        assumes   {{ |v⟩_q[qb, qb + st*n : st) }}
+        ensures   {{ |xorN(n, v, 2^n - 1)⟩_q[qb, qb + st*n : st) }}
+
+★★ THIS IS THE ROW THAT UNLOCKS THE OTHER SEVEN.  `qclaInitP` / `qclaSumOut` / `qclaSumIn` /
+`qclaFanout` / `qclaInitG` / `qclaMask` are the SAME three parts with a different cell: a `for` at
+a SYMBOLIC trip count (Rail §10), a STRIDED band (Rail §9e), and an `xorN` `ensures` (Rail §8a′).
+
+⚠ THE STRIDED BAND IS WHY §9d's `specTriple_of_range_row` DOES NOT APPLY — that driver is scoped
+to `q[0, E)`, a CONTIGUOUS band at base ZERO.  Every QCLA band is `q[qb, qb + st*n : st)`.  So
+these rows go through §4's `specTriple_of_basis_relabel` directly, with §9e reading the band. -/
+
+/-! ### §4a TWO BAND FACTS §9e did not have — both about the STRIDED band, both one `funext` -/
+
+/-- ★★★★ **A BAND WRITE ONLY READS THE BITS IT HAS CELLS FOR.**  Two values agreeing below `n`
+    give the SAME band write.  ⚠ This is what lets a row quote `Nat.xor` (which `omega` and
+    `Nat.testBit_xor` understand) while its `ensures` says `xorN` (which is a `define`): the two
+    are equal on bits `< n` and the band never looks higher. -/
+theorem writeBits_stride_congr (a st n : Nat) (hst : 0 < st) (V W : Nat) (f : BasisFn)
+    (h : ∀ j, j < n → Nat.testBit V j = Nat.testBit W j) :
+    writeBits (strideWires a st n) V f = writeBits (strideWires a st n) W f := by
+  funext x
+  by_cases hx : ∃ i, i < n ∧ x = a + st * i
+  · obtain ⟨i, hi, rfl⟩ := hx
+    rw [writeBits_stride_at a st V hst n f i hi, writeBits_stride_at a st W hst n f i hi]
+    exact h i hi
+  · push_neg at hx
+    rw [writeBits_stride_off a st V n f x (fun i hi he => absurd he (hx i hi)),
+        writeBits_stride_off a st W n f x (fun i hi he => absurd he (hx i hi))]
+
+-- ★ `stride_cells` MOVED TO `CorpusRail` §9e (2026-08-25): `70_Gidney2025.prog`'s
+--   `mzDescending` needs the same cell count, and a second copy would be a second rail.
+--   Every use below now resolves to Rail's, through this file's `open … CorpusRail`.
+
+/-! ### §4b THE CIRCUIT — a `for` at a SYMBOLIC trip count
+
+⚠ FUEL `F+3`: `.call` (1) + `elab_forRange` (1) + the leaf (1).  The `for` itself does NOT unroll
+at a numeral — `elab_forRange` is a `rfl` producing `unrollAsc`, and §10's `toBaseCom_unrollAsc`
+lowers that fold whole.  Nothing here is instantiated at a concrete `n`. -/
+
+theorem qclaNotB_lower (dim n qb st F : Nat) (env venv : List (String × Nat)) :
+    (elabAt cxGadgets [] (F+3) env
+        (Circ.call "qclaNotB" [GExpr.lit n, GExpr.lit qb, GExpr.lit st]
+          MapExpr.idM)).toBaseCom [] dim venv 0
+      = some ((List.range n).foldl
+                (fun acc k => Com.useq acc (Com.embedU (BaseUCom.X (qb + st * k)))) Com.cskip) := by
+  show (FormalRV.QParam.unrollAsc
+          (fun k => Circ.X (GExpr.lit (qb + st * (0 + k)))) (n - 0)).toBaseCom [] dim venv 0 = _
+  rw [Nat.sub_zero]
+  refine toBaseCom_unrollAsc [] dim venv 0 _ _ ?_ n
+  intro k
+  show some (Com.embedU (BaseUCom.X (0 + (qb + st * (0 + k))))) = _
+  simp only [Nat.zero_add]
+
+/-! ### §4c THE LOOP'S BASIS FOLD — `m` trips flip the low `m` bits
+
+★ Stated at a GENERAL `m ≤ n`, exactly as `CorpusMeasAdder.vCas_fold_eq` is: the induction cannot
+run at `m = n` alone, and `m ≤ n` is load-bearing — trip `k` writes wire `qb + st*k`, which is a
+cell of the band only while `k < n`.  Past that the cell would write OUTSIDE the band and the two
+sides would differ on a wire the band pins to `false`. -/
+/-- ⚠ **`Nat.xor` AND `^^^` ARE THE SAME FUNCTION AND `rw` STILL WILL NOT CROSS THE GAP.**
+Rail's `valN_xor` concludes at `Nat.xor x y` (it is stated over `Nat`), while core's bit lemmas
+(`Nat.testBit_xor`, `Nat.xor_zero`) are stated at the `^^^` notation.  The two are `rfl`, but
+`rw` matches syntactically and reports "did not find an occurrence" — which reads like a wrong
+lemma rather than a spelling.  One `rfl` bridge, used everywhere below. -/
+theorem nat_xor_eq (x y : Nat) : Nat.xor x y = x ^^^ y := rfl
+
+/-- ⚠ …and the SAME gap for AND.  `Nat.land` is what `andNN` is written over; core's
+`Nat.testBit_land` is stated at `&&&`. -/
+theorem nat_land_eq (x y : Nat) : Nat.land x y = x &&& y := rfl
+
+theorem notB_fold_eq (qb st n : Nat) (hst : 0 < st) (v : Nat) :
+    ∀ m, m ≤ n →
+      (List.range m).foldl (fun g k => update g (qb + st * k) (!g (qb + st * k)))
+          (writeBits (strideWires qb st n) v (fun _ => false))
+        = writeBits (strideWires qb st n) (Nat.xor v (2^m - 1)) (fun _ => false) := by
+  intro m
+  induction m with
+  | zero => intro _; simp only [List.range_zero, List.foldl_nil, pow_zero, Nat.sub_self,
+                                nat_xor_eq, Nat.xor_zero]
+  | succ M ih =>
+      intro hM
+      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih (by omega)]
+      -- ⚠ the cells are DISTINCT only because `0 < st`; at `st = 0` every trip writes one wire.
+      have hcell : ∀ i, i < n → i ≠ M → qb + st * i ≠ qb + st * M := by
+        intro i _ hiM he; exact hiM (Nat.eq_of_mul_eq_mul_left hst (by omega))
+      funext x
+      by_cases hx : ∃ i, i < n ∧ x = qb + st * i
+      · obtain ⟨i, hi, rfl⟩ := hx
+        rw [writeBits_stride_at qb st _ hst n _ i hi]
+        by_cases hiM : i = M
+        · subst hiM
+          rw [update_eq, writeBits_stride_at qb st _ hst n _ i hi]
+          -- the MASK bit is the whole content: `2^i-1` has bit `i` CLEAR, `2^(i+1)-1` has it SET,
+          -- so one more trip is exactly one more flip at cell `i`.
+          have h1 : Nat.testBit (2^i - 1) i = false := by
+            simp [Nat.testBit_two_pow_sub_one]
+          have h2 : Nat.testBit (2^(i+1) - 1) i = true := by
+            simp [Nat.testBit_two_pow_sub_one]
+          have hL : Nat.testBit (Nat.xor v (2^i - 1)) i = Nat.testBit v i := by
+            rw [nat_xor_eq, Nat.testBit_xor, h1]; simp
+          have hR : Nat.testBit (Nat.xor v (2^(i+1) - 1)) i = !Nat.testBit v i := by
+            rw [nat_xor_eq, Nat.testBit_xor, h2]; simp
+          rw [hL, hR]
+        · rw [update_neq _ _ _ _ (hcell i hi hiM), writeBits_stride_at qb st _ hst n _ i hi]
+          -- off the flipped cell the two masks agree: bit `i` of `2^M-1` and of `2^(M+1)-1` are
+          -- both `decide (i < M)` / `decide (i < M+1)`, which differ ONLY at `i = M`.
+          have hb : Nat.testBit (2^(M+1) - 1) i = Nat.testBit (2^M - 1) i := by
+            simp only [Nat.testBit_two_pow_sub_one, decide_eq_decide]
+            omega
+          rw [nat_xor_eq, nat_xor_eq, Nat.testBit_xor, Nat.testBit_xor, hb]
+      · simp only [not_exists, not_and] at hx
+        rw [update_neq _ _ _ _ (fun he => absurd he (hx M (by omega))),
+            writeBits_stride_off qb st _ n _ x (fun i hi he => absurd he (hx i hi)),
+            writeBits_stride_off qb st _ n _ x (fun i hi he => absurd he (hx i hi))]
+
+/-- ★ every cell the loop RUNS is inside `dim`.  ⚠ This is exactly why Rail §5's cell hypothesis
+is BOUNDED: at an arbitrary `k` no `dim` bounds `qb + st*k`, and `c_eval` of an out-of-range
+`embedU` is not a relabelling. -/
+theorem stride_lt_dim (qb st n k dim : Nat) (hst : 0 < st) (hk : k < n)
+    (hdim : qb + st * n ≤ dim) : qb + st * k < dim := by
+  have h2 : st * (k+1) ≤ st * n := Nat.mul_le_mul_left st (by omega)
+  have h3 : st * (k+1) = st * k + st := by ring
+  omega
+
+/-! ### §4d READING `xorN` — Rail §8a′, INSTANTIATED, NOT COPIED
+
+★★ `xorN_value_gen` is stated over an ARBITRARY `DefEnv` precisely so a second `.prog` over the
+same `define` is nearly free.  These two `rfl` pins are the whole cost of using it here, and they
+also PROVE the claim that would otherwise be a comment: **Cain–Xu's `xorN`/`bit` lines are the
+same terms `50_Shor.prog` and `20_Grover.prog` declare.**  If either ever drifts, this breaks. -/
+
+theorem cx_xorN_lookup : cxDefs.find? (fun p => p.1 == "xorN")
+    = some ("xorN", { params := ["k","x","y"], body := xorNBody }) := rfl
+
+theorem cx_andN_lookup : cxDefs.find? (fun p => p.1 == "andN")
+    = some ("andN", { params := ["k","x","y"], body := andNBody }) := rfl
+
+theorem cx_bit_lookup : cxDefs.find? (fun p => p.1 == "bit")
+    = some ("bit", { params := ["e","k"],
+                     body := SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2) }) := rfl
+
+/-! ### §4e THE ROW -/
+
+/-- ★★★★★★ **`qclaNotB` MEETS ITS PARSED `assumes`/`ensures`.**
+
+⚠ FUEL `F + (n+1)`, and it is not slack: `xorN` is a RECURSIVE `define` and Rail §8a′ costs ONE
+level per bit.  At any smaller fuel the `ensures` cell evaluates to `0` and the row would be a
+green claim about the constant zero (`recursive-defines-are-fuel-bounded`).
+
+★ The content is one line of bit arithmetic — `xorN(n, v, 2^n-1)` has bit `j < n` equal to
+`!v_j` — and everything else is Rail: §10 lowers the `for` at a SYMBOLIC trip count, §5 folds the
+cell actions, §9e reads the strided band, §8a′ evaluates the `define`. -/
+theorem qclaNotB_correct (F dim n qb st : Nat) (c : Ctx)
+    (hn : c.lookupVar "n" = ((n : ℕ) : ℂ)) (hqb : c.lookupVar "qb" = ((qb : ℕ) : ℂ))
+    (hsv : c.lookupVar "st" = ((st : ℕ) : ℂ))
+    (hst : 0 < st) (hdim : qb + st * n ≤ dim) :
+    specTriple cxNotBReq cxDefs (F + (n+1)) c dim
+      ((List.range n).foldl
+        (fun acc k => Com.useq acc (Com.embedU (BaseUCom.X (qb + st * k)))) Com.cskip) := by
+  refine specTriple_of_basis_relabel cxNotBReq cxDefs (F + (n+1)) c dim _ _ _
+    (fun c' => writeBits (strideWires qb st n)
+      (Nat.xor (toN (SExpr.evalF cxDefs (F + (n+1)) c' (SExpr.var "v"))) (2^n - 1))
+      (fun _ => false))
+    rfl rfl rfl rfl ?_
+  show underBinders cxDefs (F + (n+1))
+    [("v", some (SExpr.pow (SExpr.lit 2) (SExpr.var "n")))] c _
+  intro jv hjv
+  dsimp only
+  set cc : Ctx := c.withVar "v" ((jv : ℕ) : ℂ) with hcc
+  -- the gadget's own parameters survive the binder: `withVar` shadows by name and `v` is none of
+  -- `n`/`qb`/`st`.
+  have hnn : cc.lookupVar "n" = ((n : ℕ) : ℂ) := by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar]
+  have hqq : cc.lookupVar "qb" = ((qb : ℕ) : ℂ) := by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar]
+  have hss : cc.lookupVar "st" = ((st : ℕ) : ℂ) := by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar]
+  have hvv : cc.lookupVar "v" = ((jv : ℕ) : ℂ) := by rw [hcc]; simp [Ctx.withVar, Ctx.lookupVar]
+  have hEn : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "n") = ((n : ℕ) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ hnn
+  have hEv : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "v") = ((jv : ℕ) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ hvv
+  have hEs : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "st") = ((st : ℕ) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ hss
+  have hEq : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "qb") = ((qb : ℕ) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ hqq
+  -- ★ THE BAND, off the parse: `q[qb, qb + st*n : st)` names exactly `strideWires qb st n`.
+  have hwires : Band.wires cxDefs (F + (n+1)) cc
+      (Band.strided Space.q (.var "qb") (.add (.var "qb") (.mul (.var "st") (.var "n")))
+        (.var "st")) = strideWires qb st n := by
+    rw [wires_strided_q cxDefs (F + (n+1)) cc _ _ _ qb (qb + st * n) st (hEq _)
+          (valN_add _ _ _ _ _ qb (st * n) (hEq _) (valN_mul _ _ _ _ _ _ _ (hEs _) (hEn _))) (hEs _)
+          hst,
+        show qb + st * n - qb + st - 1 = st * n + st - 1 by omega, stride_cells n st hst]
+  -- ★ the `ensures` value, off the parse: Rail §8a′ at THIS file's `DefEnv`.
+  have hmask : ∀ f, SExpr.evalF cxDefs f cc
+      (SExpr.sub (SExpr.pow (SExpr.lit 2) (SExpr.var "n")) (SExpr.lit 1))
+        = (((2^n - 1 : Nat)) : ℂ) := fun f =>
+    valN_sub _ _ _ _ _ (2^n) 1
+      (valN_pow _ _ _ _ _ 2 n (valN_lit _ _ _ _) (hEn _)) (valN_lit _ _ _ _)
+      (Nat.one_le_two_pow)
+  have hxorN : toN (SExpr.evalF cxDefs (F + (n+1)) cc
+      (SExpr.app "xorN" [.var "n", .var "v",
+                         SExpr.sub (SExpr.pow (SExpr.lit 2) (SExpr.var "n")) (SExpr.lit 1)]))
+        = xorNN n jv (2^n - 1) :=
+    valN_toN (xorN_value_gen cxDefs cx_xorN_lookup cx_bit_lookup jv (2^n - 1) n F cc _ _ _
+      hEn hEv hmask)
+  refine ⟨?_, ?_⟩
+  · -- THE CELLS.  ⚠ `xorN(n, v, 2^n-1)` and `Nat.xor v (2^n-1)` agree on every bit `< n` — the
+    --   first by Rail's `testBit_xorNN`, the second by `Nat.testBit_xor` — and the band reads no
+    --   higher bit, so the two band writes are the SAME function.
+    intro p hp
+    simp only [writerCells, hwires, hxorN] at hp
+    obtain ⟨q, hq, hqe⟩ := List.mem_map.mp hp
+    obtain ⟨hlt, hval⟩ := stride_zipIdx_mem qb st n q hq
+    subst hqe
+    refine ⟨by rw [hval]; exact stride_lt_dim qb st n q.2 dim hst hlt hdim, ?_⟩
+    show writeBits (strideWires qb st n)
+        (Nat.xor (toN (SExpr.evalF cxDefs (F + (n+1)) cc (SExpr.var "v"))) (2^n - 1))
+        (fun _ => false) q.1 = _
+    rw [hval, valN_toN (hEv (F + (n+1))), writeBits_stride_at qb st _ hst n _ q.2 hlt,
+        testBit_xorNN jv (2^n - 1) n q.2 hlt, nat_xor_eq, Nat.testBit_xor]
+  · -- THE CHANNEL.  §5's loop rule, then §4c's fold identity.
+    have hbasis : basisOf cxDefs (F + (n+1)) cc
+        (.ketE (.var "v") (Band.strided Space.q (.var "qb")
+          (.add (.var "qb") (.mul (.var "st") (.var "n"))) (.var "st"))) (fun _ => false)
+        = writeBits (strideWires qb st n) jv (fun _ => false) := by
+      simp only [basisOf, hwires, valN_toN (hEv (F + (n+1)))]
+    rw [hbasis, valN_toN (hEv (F + (n+1)))]
+    rw [c_eval_loop_basis _ (fun k g => update g (qb + st * k) (!g (qb + st * k)))
+      (List.range n)
+      (fun k hk g => c_eval_x_basis dim (qb + st * k)
+        (stride_lt_dim qb st n k dim hst (List.mem_range.mp hk) hdim) g) _]
+    rw [notB_fold_eq qb st n hst jv n (le_refl n)]
+
+/-! ### §4f THE WELD -/
+
+theorem qclaNotB_spec_is_about_the_parsed_call (F dim n qb st : Nat) (c : Ctx)
+    (hn : c.lookupVar "n" = ((n : ℕ) : ℂ)) (hqb : c.lookupVar "qb" = ((qb : ℕ) : ℂ))
+    (hsv : c.lookupVar "st" = ((st : ℕ) : ℂ))
+    (hst : 0 < st) (hdim : qb + st * n ≤ dim)
+    (G : Nat) (env venv : List (String × Nat)) :
+    ∃ C : BaseCom dim,
+      (elabAt cxGadgets [] (G+3) env
+          (Circ.call "qclaNotB" [GExpr.lit n, GExpr.lit qb, GExpr.lit st]
+            MapExpr.idM)).toBaseCom [] dim venv 0 = some C
+      ∧ specTriple cxNotBReq cxDefs (F + (n+1)) c dim C :=
+  ⟨_, qclaNotB_lower dim n qb st G env venv,
+     qclaNotB_correct F dim n qb st c hn hqb hsv hst hdim⟩
+
+/-- ⚠⚠ ANTI-VACUITY, at a width where the band is genuinely strided (`st = 2`) and genuinely
+non-trivial (`n = 3`, so three cells at wires 1, 3, 5). -/
+theorem qclaNotB_is_satisfiable :
+    ∃ C : BaseCom 8,
+      (elabAt cxGadgets [] 3 [] (Circ.call "qclaNotB"
+          [GExpr.lit 3, GExpr.lit 1, GExpr.lit 2] MapExpr.idM)).toBaseCom [] 8 [] 0 = some C
+      ∧ specTriple cxNotBReq cxDefs (0 + (3+1))
+          (ctxOf cxNotBReq 8 [("n",3),("qb",1),("st",2)]) 8 C :=
+  qclaNotB_spec_is_about_the_parsed_call 0 8 3 1 2 _
+    (by simp [ctxOf, natEnv, Ctx.lookupVar]) (by simp [ctxOf, natEnv, Ctx.lookupVar])
+    (by simp [ctxOf, natEnv, Ctx.lookupVar]) (by omega) (by omega) 0 [] []
+
+/-! ## §5 THE **TWO-BAND** LOOP — one lemma for `qclaInitP`, `qclaSumOut` and `qclaSumIn`
+
+★★ WRITTEN ONCE, ON PURPOSE.  All three blocks are `for 0 ≤ k < n: CX(<src cell k>, <tgt cell k>)`
+over two strided bands; they differ only in which band carries which stride:
+
+    qclaInitP   CX(qa + st*k, qb + st*k)     src stride st, tgt stride st
+    qclaSumOut  CX(qb + st*k, qz + k)        src stride st, tgt stride 1
+    qclaSumIn   CX(qz + k,    qb + st*k)     src stride 1,  tgt stride st
+
+⚠ THE DISJOINTNESS `requires` IS LOAD-BEARING, NOT HYGIENE.  It is what keeps the SOURCE band
+readable after the target band has been written over it — without it the `k`-th trip could read a
+wire the `(k-1)`-th trip had already flipped, and the `ensures` would be false, not merely
+unprovable.  Each of the three blocks ships it as `∀ i < n . ∀ j < n . <src i> ≠ <tgt j>`.
+
+★ THE ACCUMULATED VALUE IS `tv ^^^ (su % 2^m)` — the target xored with the source's LOW `m` BITS.
+`% 2^m` is what makes the induction step local: one more trip adds exactly bit `m`. -/
+theorem cxBand_fold_eq (sa ss ta ts n : Nat) (hss : 0 < ss) (hts : 0 < ts)
+    (hdisj : ∀ i, i < n → ∀ j, j < n → sa + ss * i ≠ ta + ts * j) (su tv : Nat) :
+    ∀ m, m ≤ n →
+      (List.range m).foldl
+          (fun g k => update g (ta + ts * k) (xor (g (ta + ts * k)) (g (sa + ss * k))))
+          (writeBits (strideWires ta ts n) tv
+            (writeBits (strideWires sa ss n) su (fun _ => false)))
+        = writeBits (strideWires ta ts n) (Nat.xor tv (su % 2^m))
+            (writeBits (strideWires sa ss n) su (fun _ => false)) := by
+  intro m
+  induction m with
+  | zero =>
+      intro _
+      simp only [List.range_zero, List.foldl_nil, pow_zero, Nat.mod_one, nat_xor_eq, Nat.xor_zero]
+  | succ M ih =>
+      intro hM
+      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih (by omega)]
+      -- ★ the SOURCE wire is off the TARGET band, so the target write never hid it.
+      have hsrc : writeBits (strideWires ta ts n) (Nat.xor tv (su % 2^M))
+            (writeBits (strideWires sa ss n) su (fun _ => false)) (sa + ss * M)
+          = Nat.testBit su M := by
+        rw [writeBits_stride_off ta ts _ n _ (sa + ss * M)
+              (fun j hj he => hdisj M (by omega) j hj he),
+            writeBits_stride_at sa ss su hss n _ M (by omega)]
+      funext x
+      by_cases hx : ∃ i, i < n ∧ x = ta + ts * i
+      · obtain ⟨i, hi, rfl⟩ := hx
+        rw [writeBits_stride_at ta ts _ hts n _ i hi]
+        by_cases hiM : i = M
+        · subst hiM
+          rw [update_eq, writeBits_stride_at ta ts _ hts n _ i hi, hsrc]
+          -- bit `i` of `su % 2^i` is CLEAR and of `su % 2^(i+1)` is `su_i`: one more trip is
+          -- exactly one more source bit.
+          have h1 : Nat.testBit (su % 2^i) i = false := by
+            simp [Nat.testBit_mod_two_pow]
+          have h2 : Nat.testBit (su % 2^(i+1)) i = Nat.testBit su i := by
+            simp [Nat.testBit_mod_two_pow]
+          rw [nat_xor_eq, nat_xor_eq, Nat.testBit_xor, Nat.testBit_xor, h1, h2]
+          simp
+        · have hne : ta + ts * i ≠ ta + ts * M := by
+            intro he; exact hiM (Nat.eq_of_mul_eq_mul_left hts (by omega))
+          rw [update_neq _ _ _ _ hne, writeBits_stride_at ta ts _ hts n _ i hi]
+          have hb : Nat.testBit (su % 2^(M+1)) i = Nat.testBit (su % 2^M) i := by
+            simp only [Nat.testBit_mod_two_pow]
+            have : (decide (i < M + 1)) = (decide (i < M)) := by
+              simp only [decide_eq_decide]; omega
+            rw [this]
+          rw [nat_xor_eq, nat_xor_eq, Nat.testBit_xor, Nat.testBit_xor, hb]
+      · simp only [not_exists, not_and] at hx
+        rw [update_neq _ _ _ _ (fun he => absurd he (hx M (by omega))),
+            writeBits_stride_off ta ts _ n _ x (fun i hi he => absurd he (hx i hi)),
+            writeBits_stride_off ta ts _ n _ x (fun i hi he => absurd he (hx i hi))]
+
+/-! ### §5a′ THE **CCX** TWO-CONTROL BAND FOLD — one lemma for `qclaInitG` and `qclaMask`
+
+    gadget qclaInitG[…](n, qa, qb, st, qz):  for 0 ≤ k < n: CCX(qa + st*k, qb + st*k, qz + k + 1)
+    gadget qclaMask […](n, qcat, qa, st, qm): for 0 ≤ k < n: CCX(qcat + k, qa + st*k, qm + st*k)
+
+★ Same shape, six band parameters: two CONTROL bands and one TARGET band, each with its own base
+and stride.  `qclaInitG`'s controls are both strided and its target contiguous at `qz+1`;
+`qclaMask`'s first control is contiguous and the rest strided.
+
+⚠ THREE disjointness hypotheses, not two, and the third is easy to miss: the first control is read
+THROUGH both later writes, so it must be off the TARGET band **and** off the second control's band.
+Each block ships exactly these three as `requires` — `qclaMask` writes all three out explicitly.
+
+★ THE ACCUMULATED VALUE IS `tv ^^^ ((pv &&& qv) % 2^m)` — the target xored with the low `m` bits of
+the controls' AND, which is precisely what `andN` denotes (Rail §8a″).
+
+⚠ NOTE ON HOME: this and `cxBand_fold_eq` are `DefEnv`-free facts about `writeBits`, so they could
+live on the rail — they are here because Cain–Xu is the only lane with band-CCX rows today.  **If a
+second `.prog` grows one, move them to `Corpus/Rail.lean` rather than copying**; that is the rule
+§8a′ states for the `xorN` chain and the reason `andN_value_gen` went to the rail and not here. -/
+theorem ccxBand_fold_eq (pa ps qb qs ta ts n : Nat) (hps : 0 < ps) (hqs : 0 < qs) (hts : 0 < ts)
+    (hpq : ∀ i, i < n → ∀ j, j < n → pa + ps * i ≠ qb + qs * j)
+    (hpt : ∀ i, i < n → ∀ j, j < n → pa + ps * i ≠ ta + ts * j)
+    (hqt : ∀ i, i < n → ∀ j, j < n → qb + qs * i ≠ ta + ts * j)
+    (pv qv tv : Nat) :
+    ∀ m, m ≤ n →
+      (List.range m).foldl
+          (fun g k => update g (ta + ts * k)
+            (xor (g (ta + ts * k)) (g (pa + ps * k) && g (qb + qs * k))))
+          (writeBits (strideWires ta ts n) tv
+            (writeBits (strideWires qb qs n) qv
+              (writeBits (strideWires pa ps n) pv (fun _ => false))))
+        = writeBits (strideWires ta ts n) (Nat.xor tv ((Nat.land pv qv) % 2^m))
+            (writeBits (strideWires qb qs n) qv
+              (writeBits (strideWires pa ps n) pv (fun _ => false))) := by
+  intro m
+  induction m with
+  | zero =>
+      intro _
+      simp only [List.range_zero, List.foldl_nil, pow_zero, Nat.mod_one, nat_xor_eq, Nat.xor_zero]
+  | succ M ih =>
+      intro hM
+      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih (by omega)]
+      -- ★ BOTH controls survive BOTH later writes — the first through two of them.
+      have hp : writeBits (strideWires ta ts n) (Nat.xor tv ((Nat.land pv qv) % 2^M))
+            (writeBits (strideWires qb qs n) qv
+              (writeBits (strideWires pa ps n) pv (fun _ => false))) (pa + ps * M)
+          = Nat.testBit pv M := by
+        rw [writeBits_stride_off ta ts _ n _ (pa + ps * M)
+              (fun j hj he => hpt M (by omega) j hj he),
+            writeBits_stride_off qb qs _ n _ (pa + ps * M)
+              (fun j hj he => hpq M (by omega) j hj he),
+            writeBits_stride_at pa ps pv hps n _ M (by omega)]
+      have hq : writeBits (strideWires ta ts n) (Nat.xor tv ((Nat.land pv qv) % 2^M))
+            (writeBits (strideWires qb qs n) qv
+              (writeBits (strideWires pa ps n) pv (fun _ => false))) (qb + qs * M)
+          = Nat.testBit qv M := by
+        rw [writeBits_stride_off ta ts _ n _ (qb + qs * M)
+              (fun j hj he => hqt M (by omega) j hj he),
+            writeBits_stride_at qb qs qv hqs n _ M (by omega)]
+      funext x
+      by_cases hx : ∃ i, i < n ∧ x = ta + ts * i
+      · obtain ⟨i, hi, rfl⟩ := hx
+        rw [writeBits_stride_at ta ts _ hts n _ i hi]
+        by_cases hiM : i = M
+        · subst hiM
+          rw [update_eq, writeBits_stride_at ta ts _ hts n _ i hi, hp, hq]
+          have h1 : Nat.testBit ((Nat.land pv qv) % 2^i) i = false := by
+            simp [Nat.testBit_mod_two_pow]
+          have h2 : Nat.testBit ((Nat.land pv qv) % 2^(i+1)) i
+              = (Nat.testBit pv i && Nat.testBit qv i) := by
+            rw [Nat.testBit_mod_two_pow, nat_land_eq, Nat.testBit_land]
+            simp
+          rw [nat_xor_eq, nat_xor_eq, Nat.testBit_xor, Nat.testBit_xor, h1, h2]
+          simp
+        · have hne : ta + ts * i ≠ ta + ts * M := by
+            intro he; exact hiM (Nat.eq_of_mul_eq_mul_left hts (by omega))
+          rw [update_neq _ _ _ _ hne, writeBits_stride_at ta ts _ hts n _ i hi]
+          have hb : Nat.testBit ((Nat.land pv qv) % 2^(M+1)) i
+              = Nat.testBit ((Nat.land pv qv) % 2^M) i := by
+            simp only [Nat.testBit_mod_two_pow]
+            have : (decide (i < M + 1)) = (decide (i < M)) := by
+              simp only [decide_eq_decide]; omega
+            rw [this]
+          rw [nat_xor_eq, nat_xor_eq, Nat.testBit_xor, Nat.testBit_xor, hb]
+      · simp only [not_exists, not_and] at hx
+        rw [update_neq _ _ _ _ (fun he => absurd he (hx M (by omega))),
+            writeBits_stride_off ta ts _ n _ x (fun i hi he => absurd he (hx i hi)),
+            writeBits_stride_off ta ts _ n _ x (fun i hi he => absurd he (hx i hi))]
+
+/-! ### §5a `qclaInitP` — THE FIRST **TENSOR** LOOP ROW
+
+    gadget qclaInitP[q: max(qa + st*n, qb + st*n)](n, qa, qb, st):
+      for 0 ≤ k < n:
+        CX(qa + st*k, qb + st*k)
+
+    spec qclaInitP:
+      ∀ u < 2^n . ∀ v < 2^n .
+        requires  0 < n ∧ 0 < st
+                  ∧ (∀ i < n . ∀ j < n . qa + st*i ≠ qb + st*j)
+                  ∧ qa + st*n ≤ dim ∧ qb + st*n ≤ dim
+        assumes   {{ |u⟩_q[qa, qa + st*n : st) ⊗ |v⟩_q[qb, qb + st*n : st) }}
+        ensures   {{ |u⟩_q[qa, qa + st*n : st) ⊗ |xorN(n, u, v)⟩_q[qb, qb + st*n : st) }}
+
+★ Two binders, two strided bands, a PRESERVED band and a WRITTEN one.  The preserved band is the
+part `qclaNotB` did not exercise, and it is discharged entirely by the disjointness `requires`. -/
+
+theorem qclaInitP_lower (dim n qa qb st F : Nat) (env venv : List (String × Nat)) :
+    (elabAt cxGadgets [] (F+3) env
+        (Circ.call "qclaInitP" [GExpr.lit n, GExpr.lit qa, GExpr.lit qb, GExpr.lit st]
+          MapExpr.idM)).toBaseCom [] dim venv 0
+      = some ((List.range n).foldl
+                (fun acc k => Com.useq acc
+                  (Com.embedU (BaseUCom.CNOT (qa + st * k) (qb + st * k)))) Com.cskip) := by
+  show (FormalRV.QParam.unrollAsc
+          (fun k => Circ.CX (GExpr.lit (qa + st * (0 + k))) (GExpr.lit (qb + st * (0 + k))))
+          (n - 0)).toBaseCom [] dim venv 0 = _
+  rw [Nat.sub_zero]
+  refine toBaseCom_unrollAsc [] dim venv 0 _ _ ?_ n
+  intro k
+  show some (Com.embedU (BaseUCom.CNOT (0 + (qa + st * (0 + k))) (0 + (qb + st * (0 + k))))) = _
+  simp only [Nat.zero_add]
+
+/-- ★★★★★★ **`qclaInitP` MEETS ITS PARSED `assumes`/`ensures`.**
+
+⚠ `hdisj` IS THE BLOCK'S OWN `requires`, not an extra assumption: it is what keeps the SOURCE band
+readable after the target band has been written, and what makes each cell's two wires distinct. -/
+theorem qclaInitP_correct (F dim n qa qb st : Nat) (c : Ctx)
+    (hn : c.lookupVar "n" = ((n : ℕ) : ℂ)) (hqa : c.lookupVar "qa" = ((qa : ℕ) : ℂ))
+    (hqb : c.lookupVar "qb" = ((qb : ℕ) : ℂ)) (hsv : c.lookupVar "st" = ((st : ℕ) : ℂ))
+    (hst : 0 < st)
+    (hdisj : ∀ i, i < n → ∀ j, j < n → qa + st * i ≠ qb + st * j)
+    (hda : qa + st * n ≤ dim) (hdb : qb + st * n ≤ dim) :
+    specTriple cxInitPReq cxDefs (F + (n+1)) c dim
+      ((List.range n).foldl
+        (fun acc k => Com.useq acc
+          (Com.embedU (BaseUCom.CNOT (qa + st * k) (qb + st * k)))) Com.cskip) := by
+  refine specTriple_of_basis_relabel cxInitPReq cxDefs (F + (n+1)) c dim _ _ _
+    (fun c' =>
+      writeBits (strideWires qb st n)
+        (Nat.xor (toN (SExpr.evalF cxDefs (F + (n+1)) c' (SExpr.var "v")))
+                 (toN (SExpr.evalF cxDefs (F + (n+1)) c' (SExpr.var "u")) % 2^n))
+        (writeBits (strideWires qa st n)
+          (toN (SExpr.evalF cxDefs (F + (n+1)) c' (SExpr.var "u"))) (fun _ => false)))
+    rfl rfl rfl rfl ?_
+  show underBinders cxDefs (F + (n+1))
+    [("u", some (SExpr.pow (SExpr.lit 2) (SExpr.var "n"))),
+     ("v", some (SExpr.pow (SExpr.lit 2) (SExpr.var "n")))] c _
+  intro ju hju jv hjv
+  rw [valN_toN (valN_pow _ _ _ _ _ 2 n (valN_lit _ _ _ _)
+        (valN_var _ _ _ _ _ hn))] at hju
+  dsimp only
+  set cc : Ctx := (c.withVar "u" ((ju : ℕ) : ℂ)).withVar "v" ((jv : ℕ) : ℂ) with hcc
+  have hnn : cc.lookupVar "n" = ((n : ℕ) : ℂ) := by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar]
+  have hAA : cc.lookupVar "qa" = ((qa : ℕ) : ℂ) := by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar]
+  have hBB : cc.lookupVar "qb" = ((qb : ℕ) : ℂ) := by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar]
+  have hSS : cc.lookupVar "st" = ((st : ℕ) : ℂ) := by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar]
+  have hUU : cc.lookupVar "u" = ((ju : ℕ) : ℂ) := by rw [hcc]; simp [Ctx.withVar, Ctx.lookupVar]
+  have hVV : cc.lookupVar "v" = ((jv : ℕ) : ℂ) := by rw [hcc]; simp [Ctx.withVar, Ctx.lookupVar]
+  have hEn : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "n") = ((n : ℕ) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ hnn
+  have hEa : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "qa") = ((qa : ℕ) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ hAA
+  have hEb : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "qb") = ((qb : ℕ) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ hBB
+  have hEs : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "st") = ((st : ℕ) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ hSS
+  have hEu : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "u") = ((ju : ℕ) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ hUU
+  have hEv : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "v") = ((jv : ℕ) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ hVV
+  have hband : ∀ (bexp : SExpr) (bv : Nat), (∀ f, SExpr.evalF cxDefs f cc bexp = ((bv : ℕ) : ℂ)) →
+      Band.wires cxDefs (F + (n+1)) cc
+        (Band.strided Space.q bexp (.add bexp (.mul (.var "st") (.var "n"))) (.var "st"))
+        = strideWires bv st n := by
+    intro bexp bv hb
+    rw [wires_strided_q cxDefs (F + (n+1)) cc _ _ _ bv (bv + st * n) st (hb _)
+          (valN_add _ _ _ _ _ bv (st * n) (hb _)
+            (valN_mul _ _ _ _ _ _ _ (hEs _) (hEn _))) (hEs _) hst,
+        show bv + st * n - bv + st - 1 = st * n + st - 1 by omega, stride_cells n st hst]
+  have hwa := hband (SExpr.var "qa") qa hEa
+  have hwb := hband (SExpr.var "qb") qb hEb
+  have hxorN : toN (SExpr.evalF cxDefs (F + (n+1)) cc
+      (SExpr.app "xorN" [.var "n", .var "u", .var "v"])) = xorNN n ju jv :=
+    valN_toN (xorN_value_gen cxDefs cx_xorN_lookup cx_bit_lookup ju jv n F cc _ _ _ hEn hEu hEv)
+  -- ⚠ the binder bound is LOAD-BEARING off the band: `su % 2^n = su` only because `u < 2^n`.
+  have hmod : ju % 2^n = ju := Nat.mod_eq_of_lt hju
+  refine ⟨?_, ?_⟩
+  · intro p hp
+    simp only [writerCells, hwa, hwb, hxorN, valN_toN (hEu (F + (n+1))),
+               List.mem_append] at hp
+    rcases hp with hp | hp
+    · -- the PRESERVED band.  Off the written band by `hdisj`, so the fold never touched it.
+      obtain ⟨q, hq, hqe⟩ := List.mem_map.mp hp
+      obtain ⟨hlt, hval⟩ := stride_zipIdx_mem qa st n q hq
+      subst hqe
+      refine ⟨by rw [hval]; exact stride_lt_dim qa st n q.2 dim hst hlt hda, ?_⟩
+      show writeBits (strideWires qb st n) _ (writeBits (strideWires qa st n)
+          (toN (SExpr.evalF cxDefs (F + (n+1)) cc (SExpr.var "u"))) (fun _ => false)) q.1 = _
+      rw [hval, valN_toN (hEu (F + (n+1))),
+          writeBits_stride_off qb st _ n _ (qa + st * q.2)
+            (fun j hj he => hdisj q.2 hlt j hj he),
+          writeBits_stride_at qa st ju hst n _ q.2 hlt]
+    · -- the WRITTEN band.  ⚠ `Bool.xor_comm`: the `.prog` says `xorN(n, u, v)` and the circuit
+      --   xors the SOURCE into the TARGET, i.e. `v ⊕ u`.  Check it, do not assume it — a genuine
+      --   operand swap would look exactly like this and would be a defect.
+      obtain ⟨q, hq, hqe⟩ := List.mem_map.mp hp
+      obtain ⟨hlt, hval⟩ := stride_zipIdx_mem qb st n q hq
+      subst hqe
+      refine ⟨by rw [hval]; exact stride_lt_dim qb st n q.2 dim hst hlt hdb, ?_⟩
+      show writeBits (strideWires qb st n)
+          (Nat.xor (toN (SExpr.evalF cxDefs (F + (n+1)) cc (SExpr.var "v")))
+                   (toN (SExpr.evalF cxDefs (F + (n+1)) cc (SExpr.var "u")) % 2^n)) _ q.1 = _
+      rw [hval, valN_toN (hEu (F + (n+1))), valN_toN (hEv (F + (n+1))), hmod,
+          writeBits_stride_at qb st _ hst n _ q.2 hlt,
+          testBit_xorNN ju jv n q.2 hlt, nat_xor_eq, Nat.testBit_xor, Bool.xor_comm]
+  · have hbasis : basisOf cxDefs (F + (n+1)) cc
+        (.tensor (.ketE (.var "u") (Band.strided Space.q (.var "qa")
+                    (.add (.var "qa") (.mul (.var "st") (.var "n"))) (.var "st")))
+                 (.ketE (.var "v") (Band.strided Space.q (.var "qb")
+                    (.add (.var "qb") (.mul (.var "st") (.var "n"))) (.var "st"))))
+          (fun _ => false)
+        = writeBits (strideWires qb st n) jv
+            (writeBits (strideWires qa st n) ju (fun _ => false)) := by
+      simp only [basisOf, hwa, hwb, valN_toN (hEu (F + (n+1))), valN_toN (hEv (F + (n+1)))]
+    rw [hbasis, valN_toN (hEu (F + (n+1))), valN_toN (hEv (F + (n+1)))]
+    rw [c_eval_loop_basis _
+      (fun k g => update g (qb + st * k) (xor (g (qb + st * k)) (g (qa + st * k))))
+      (List.range n)
+      (fun k hk g => c_eval_cx_basis dim (qa + st * k) (qb + st * k)
+        (stride_lt_dim qa st n k dim hst (List.mem_range.mp hk) hda)
+        (stride_lt_dim qb st n k dim hst (List.mem_range.mp hk) hdb)
+        (hdisj k (List.mem_range.mp hk) k (List.mem_range.mp hk)) g) _]
+    rw [cxBand_fold_eq qa st qb st n hst hst hdisj ju jv n (le_refl n)]
+
+theorem qclaInitP_spec_is_about_the_parsed_call (F dim n qa qb st : Nat) (c : Ctx)
+    (hn : c.lookupVar "n" = ((n : ℕ) : ℂ)) (hqa : c.lookupVar "qa" = ((qa : ℕ) : ℂ))
+    (hqb : c.lookupVar "qb" = ((qb : ℕ) : ℂ)) (hsv : c.lookupVar "st" = ((st : ℕ) : ℂ))
+    (hst : 0 < st)
+    (hdisj : ∀ i, i < n → ∀ j, j < n → qa + st * i ≠ qb + st * j)
+    (hda : qa + st * n ≤ dim) (hdb : qb + st * n ≤ dim)
+    (G : Nat) (env venv : List (String × Nat)) :
+    ∃ C : BaseCom dim,
+      (elabAt cxGadgets [] (G+3) env
+          (Circ.call "qclaInitP" [GExpr.lit n, GExpr.lit qa, GExpr.lit qb, GExpr.lit st]
+            MapExpr.idM)).toBaseCom [] dim venv 0 = some C
+      ∧ specTriple cxInitPReq cxDefs (F + (n+1)) c dim C :=
+  ⟨_, qclaInitP_lower dim n qa qb st G env venv,
+     qclaInitP_correct F dim n qa qb st c hn hqa hqb hsv hst hdisj hda hdb⟩
+
+/-- ⚠⚠ ANTI-VACUITY — and note WHICH hypothesis is the interesting one.  `hdisj` is a `∀/∀` over
+two bands and is exactly the kind of `requires` that can be quietly unsatisfiable; here it is
+discharged at the INTERLEAVED layout `qa = 0, qb = 1, st = 2`, i.e. the two bands genuinely
+alternate rather than being separated by a gap that would make disjointness trivial. -/
+theorem qclaInitP_is_satisfiable :
+    ∃ C : BaseCom 8,
+      (elabAt cxGadgets [] 3 [] (Circ.call "qclaInitP"
+          [GExpr.lit 3, GExpr.lit 0, GExpr.lit 1, GExpr.lit 2] MapExpr.idM)).toBaseCom
+          [] 8 [] 0 = some C
+      ∧ specTriple cxInitPReq cxDefs (0 + (3+1))
+          (ctxOf cxInitPReq 8 [("n",3),("qa",0),("qb",1),("st",2)]) 8 C :=
+  qclaInitP_spec_is_about_the_parsed_call 0 8 3 0 1 2 _
+    (by simp [ctxOf, natEnv, Ctx.lookupVar]) (by simp [ctxOf, natEnv, Ctx.lookupVar])
+    (by simp [ctxOf, natEnv, Ctx.lookupVar]) (by simp [ctxOf, natEnv, Ctx.lookupVar])
+    (by omega) (by intro i _ j _; omega) (by omega) (by omega) 0 [] []
+
+/-! ### §5b `qclaSumOut` and `qclaSumIn` — THE SAME FOLD, WITH THE STRIDES SWAPPED
+
+    gadget qclaSumOut[…](n, qb, st, qz):  for 0 ≤ k < n: CX(qb + st*k, qz + k)
+    gadget qclaSumIn […](n, qb, st, qz):  for 0 ≤ k < n: CX(qz + k,    qb + st*k)
+
+★★ NOT A COPY OF §5a — the SAME `cxBand_fold_eq`, instantiated at `(ss, ts) = (st, 1)` and at
+`(1, st)`.  That is what the four-parameter statement was for.
+
+⚠ THE SECOND BAND IS A `range`, NOT A `strided`: the `.prog` writes `q[qz, qz + n)`.  Rail §9e's
+`strideWires` covers both — the contiguous band is the `st = 1` case (`strideWires_zero_one`) —
+so the two shapes meet in ONE notion and no second rail is needed.  Its wires come from
+`wires_range_q`, not `wires_strided_q`.
+
+⚠ NEITHER ROW NEEDS `Bool.xor_comm`, and `qclaInitP` DID.  The `.prog` writes the operands of
+`xorN` in the order the circuit xors them here (`xorN(n, z, v)` with `v` the source), and in the
+opposite order there.  That asymmetry is real and is in the artifact, not in the proof. -/
+
+theorem qclaSumOut_lower (dim n qb st qz F : Nat) (env venv : List (String × Nat)) :
+    (elabAt cxGadgets [] (F+3) env
+        (Circ.call "qclaSumOut" [GExpr.lit n, GExpr.lit qb, GExpr.lit st, GExpr.lit qz]
+          MapExpr.idM)).toBaseCom [] dim venv 0
+      = some ((List.range n).foldl
+                (fun acc k => Com.useq acc
+                  (Com.embedU (BaseUCom.CNOT (qb + st * k) (qz + k)))) Com.cskip) := by
+  show (FormalRV.QParam.unrollAsc
+          (fun k => Circ.CX (GExpr.lit (qb + st * (0 + k))) (GExpr.lit (qz + (0 + k))))
+          (n - 0)).toBaseCom [] dim venv 0 = _
+  rw [Nat.sub_zero]
+  refine toBaseCom_unrollAsc [] dim venv 0 _ _ ?_ n
+  intro k
+  show some (Com.embedU (BaseUCom.CNOT (0 + (qb + st * (0 + k))) (0 + (qz + (0 + k))))) = _
+  simp only [Nat.zero_add]
+
+theorem qclaSumIn_lower (dim n qb st qz F : Nat) (env venv : List (String × Nat)) :
+    (elabAt cxGadgets [] (F+3) env
+        (Circ.call "qclaSumIn" [GExpr.lit n, GExpr.lit qb, GExpr.lit st, GExpr.lit qz]
+          MapExpr.idM)).toBaseCom [] dim venv 0
+      = some ((List.range n).foldl
+                (fun acc k => Com.useq acc
+                  (Com.embedU (BaseUCom.CNOT (qz + k) (qb + st * k)))) Com.cskip) := by
+  show (FormalRV.QParam.unrollAsc
+          (fun k => Circ.CX (GExpr.lit (qz + (0 + k))) (GExpr.lit (qb + st * (0 + k))))
+          (n - 0)).toBaseCom [] dim venv 0 = _
+  rw [Nat.sub_zero]
+  refine toBaseCom_unrollAsc [] dim venv 0 _ _ ?_ n
+  intro k
+  show some (Com.embedU (BaseUCom.CNOT (0 + (qz + (0 + k))) (0 + (qb + st * (0 + k))))) = _
+  simp only [Nat.zero_add]
+
+/-- ★★★★★★ **`qclaSumOut` MEETS ITS PARSED `assumes`/`ensures`.**  Source = the STRIDED `b` band,
+target = the CONTIGUOUS `z` band. -/
+theorem qclaSumOut_correct (F dim n qb st qz : Nat) (c : Ctx)
+    (hn : c.lookupVar "n" = ((n : ℕ) : ℂ)) (hqb : c.lookupVar "qb" = ((qb : ℕ) : ℂ))
+    (hsv : c.lookupVar "st" = ((st : ℕ) : ℂ)) (hqz : c.lookupVar "qz" = ((qz : ℕ) : ℂ))
+    (hst : 0 < st)
+    (hdisj : ∀ i, i < n → ∀ j, j < n → qb + st * i ≠ qz + j)
+    (hdb : qb + st * n ≤ dim) (hdz : qz + n ≤ dim) :
+    specTriple cxSumOutReq cxDefs (F + (n+1)) c dim
+      ((List.range n).foldl
+        (fun acc k => Com.useq acc
+          (Com.embedU (BaseUCom.CNOT (qb + st * k) (qz + k)))) Com.cskip) := by
+  have hdisj' : ∀ i, i < n → ∀ j, j < n → qb + st * i ≠ qz + 1 * j := by
+    intro i hi j hj; have := hdisj i hi j hj; omega
+  have hdz' : qz + 1 * n ≤ dim := by omega
+  refine specTriple_of_basis_relabel cxSumOutReq cxDefs (F + (n+1)) c dim _ _ _
+    (fun c' =>
+      writeBits (strideWires qz 1 n)
+        (Nat.xor (toN (SExpr.evalF cxDefs (F + (n+1)) c' (SExpr.var "z")))
+                 (toN (SExpr.evalF cxDefs (F + (n+1)) c' (SExpr.var "v")) % 2^n))
+        (writeBits (strideWires qb st n)
+          (toN (SExpr.evalF cxDefs (F + (n+1)) c' (SExpr.var "v"))) (fun _ => false)))
+    rfl rfl rfl rfl ?_
+  show underBinders cxDefs (F + (n+1))
+    [("v", some (SExpr.pow (SExpr.lit 2) (SExpr.var "n"))),
+     ("z", some (SExpr.pow (SExpr.lit 2) (SExpr.var "n")))] c _
+  intro jv hjv jz hjz
+  rw [valN_toN (valN_pow _ _ _ _ _ 2 n (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hn))] at hjv
+  dsimp only
+  set cc : Ctx := (c.withVar "v" ((jv : ℕ) : ℂ)).withVar "z" ((jz : ℕ) : ℂ) with hcc
+  have hnn : cc.lookupVar "n" = ((n : ℕ) : ℂ) := by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar]
+  have hBB : cc.lookupVar "qb" = ((qb : ℕ) : ℂ) := by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar]
+  have hSS : cc.lookupVar "st" = ((st : ℕ) : ℂ) := by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar]
+  have hZZ : cc.lookupVar "qz" = ((qz : ℕ) : ℂ) := by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar]
+  have hVV : cc.lookupVar "v" = ((jv : ℕ) : ℂ) := by rw [hcc]; simp [Ctx.withVar, Ctx.lookupVar]
+  have hEE : cc.lookupVar "z" = ((jz : ℕ) : ℂ) := by rw [hcc]; simp [Ctx.withVar, Ctx.lookupVar]
+  have hEn : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "n") = ((n : ℕ) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ hnn
+  have hEb : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "qb") = ((qb : ℕ) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ hBB
+  have hEs : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "st") = ((st : ℕ) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ hSS
+  have hEz : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "qz") = ((qz : ℕ) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ hZZ
+  have hEv : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "v") = ((jv : ℕ) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ hVV
+  have hEe : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "z") = ((jz : ℕ) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ hEE
+  have hwb : Band.wires cxDefs (F + (n+1)) cc
+      (Band.strided Space.q (.var "qb") (.add (.var "qb") (.mul (.var "st") (.var "n")))
+        (.var "st")) = strideWires qb st n := by
+    rw [wires_strided_q cxDefs (F + (n+1)) cc _ _ _ qb (qb + st * n) st (hEb _)
+          (valN_add _ _ _ _ _ qb (st * n) (hEb _)
+            (valN_mul _ _ _ _ _ _ _ (hEs _) (hEn _))) (hEs _) hst,
+        show qb + st * n - qb + st - 1 = st * n + st - 1 by omega, stride_cells n st hst]
+  have hwz : Band.wires cxDefs (F + (n+1)) cc
+      (Band.range Space.q (.var "qz") (.add (.var "qz") (.var "n"))) = strideWires qz 1 n := by
+    rw [wires_range_q cxDefs (F + (n+1)) cc _ _ qz (qz + n) (hEz _)
+          (valN_add _ _ _ _ _ qz n (hEz _) (hEn _)),
+        show qz + n - qz = n by omega]
+  have hxorN : toN (SExpr.evalF cxDefs (F + (n+1)) cc
+      (SExpr.app "xorN" [.var "n", .var "z", .var "v"])) = xorNN n jz jv :=
+    valN_toN (xorN_value_gen cxDefs cx_xorN_lookup cx_bit_lookup jz jv n F cc _ _ _ hEn hEe hEv)
+  have hmod : jv % 2^n = jv := Nat.mod_eq_of_lt hjv
+  refine ⟨?_, ?_⟩
+  · intro p hp
+    simp only [writerCells, hwb, hwz, hxorN, valN_toN (hEv (F + (n+1))), List.mem_append] at hp
+    rcases hp with hp | hp
+    · obtain ⟨q, hq, hqe⟩ := List.mem_map.mp hp
+      obtain ⟨hlt, hval⟩ := stride_zipIdx_mem qb st n q hq
+      subst hqe
+      refine ⟨by rw [hval]; exact stride_lt_dim qb st n q.2 dim hst hlt hdb, ?_⟩
+      show writeBits (strideWires qz 1 n) _ (writeBits (strideWires qb st n)
+          (toN (SExpr.evalF cxDefs (F + (n+1)) cc (SExpr.var "v"))) (fun _ => false)) q.1 = _
+      rw [hval, valN_toN (hEv (F + (n+1))),
+          writeBits_stride_off qz 1 _ n _ (qb + st * q.2)
+            (fun j hj he => hdisj' q.2 hlt j hj he),
+          writeBits_stride_at qb st jv hst n _ q.2 hlt]
+    · obtain ⟨q, hq, hqe⟩ := List.mem_map.mp hp
+      obtain ⟨hlt, hval⟩ := stride_zipIdx_mem qz 1 n q hq
+      subst hqe
+      refine ⟨by rw [hval]; exact stride_lt_dim qz 1 n q.2 dim (by omega) hlt hdz', ?_⟩
+      show writeBits (strideWires qz 1 n)
+          (Nat.xor (toN (SExpr.evalF cxDefs (F + (n+1)) cc (SExpr.var "z")))
+                   (toN (SExpr.evalF cxDefs (F + (n+1)) cc (SExpr.var "v")) % 2^n)) _ q.1 = _
+      rw [hval, valN_toN (hEv (F + (n+1))), valN_toN (hEe (F + (n+1))), hmod,
+          writeBits_stride_at qz 1 _ (by omega) n _ q.2 hlt,
+          testBit_xorNN jz jv n q.2 hlt, nat_xor_eq, Nat.testBit_xor]
+  · have hbasis : basisOf cxDefs (F + (n+1)) cc
+        (.tensor (.ketE (.var "v") (Band.strided Space.q (.var "qb")
+                    (.add (.var "qb") (.mul (.var "st") (.var "n"))) (.var "st")))
+                 (.ketE (.var "z") (Band.range Space.q (.var "qz")
+                    (.add (.var "qz") (.var "n")))))
+          (fun _ => false)
+        = writeBits (strideWires qz 1 n) jz
+            (writeBits (strideWires qb st n) jv (fun _ => false)) := by
+      simp only [basisOf, hwb, hwz, valN_toN (hEv (F + (n+1))), valN_toN (hEe (F + (n+1)))]
+    rw [hbasis, valN_toN (hEv (F + (n+1))), valN_toN (hEe (F + (n+1)))]
+    rw [c_eval_loop_basis _
+      (fun k g => update g (qz + 1 * k) (xor (g (qz + 1 * k)) (g (qb + st * k))))
+      (List.range n)
+      (fun k hk g => by
+        have hk' := List.mem_range.mp hk
+        -- ⚠ the act is applied under a LAMBDA, so `rw` cannot reach the `1 * k` inside it.
+        --   `show` beta-reduces and states the cell at the spelling the fold uses.
+        show c_eval (Com.embedU (BaseUCom.CNOT (qb + st * k) (qz + k))) (pureOf dim g)
+            = pureOf dim (update g (qz + 1 * k) (xor (g (qz + 1 * k)) (g (qb + st * k))))
+        rw [show qz + 1 * k = qz + k from by omega]
+        exact c_eval_cx_basis dim (qb + st * k) (qz + k)
+          (stride_lt_dim qb st n k dim hst hk' hdb)
+          (by have := stride_lt_dim qz 1 n k dim (by omega) hk' hdz'; omega)
+          (by have := hdisj k hk' k hk'; omega) g) _]
+    rw [cxBand_fold_eq qb st qz 1 n hst (by omega) hdisj' jv jz n (le_refl n)]
+
+/-- ★★★★★★ **`qclaSumIn` MEETS ITS PARSED `assumes`/`ensures`.**  The mirror image: source = the
+CONTIGUOUS `z` band, target = the STRIDED `b` band. -/
+theorem qclaSumIn_correct (F dim n qb st qz : Nat) (c : Ctx)
+    (hn : c.lookupVar "n" = ((n : ℕ) : ℂ)) (hqb : c.lookupVar "qb" = ((qb : ℕ) : ℂ))
+    (hsv : c.lookupVar "st" = ((st : ℕ) : ℂ)) (hqz : c.lookupVar "qz" = ((qz : ℕ) : ℂ))
+    (hst : 0 < st)
+    (hdisj : ∀ i, i < n → ∀ j, j < n → qb + st * i ≠ qz + j)
+    (hdb : qb + st * n ≤ dim) (hdz : qz + n ≤ dim) :
+    specTriple cxSumInReq cxDefs (F + (n+1)) c dim
+      ((List.range n).foldl
+        (fun acc k => Com.useq acc
+          (Com.embedU (BaseUCom.CNOT (qz + k) (qb + st * k)))) Com.cskip) := by
+  have hdisj' : ∀ i, i < n → ∀ j, j < n → qz + 1 * i ≠ qb + st * j := by
+    intro i hi j hj; have := hdisj j hj i hi; omega
+  have hdz' : qz + 1 * n ≤ dim := by omega
+  refine specTriple_of_basis_relabel cxSumInReq cxDefs (F + (n+1)) c dim _ _ _
+    (fun c' =>
+      writeBits (strideWires qb st n)
+        (Nat.xor (toN (SExpr.evalF cxDefs (F + (n+1)) c' (SExpr.var "v")))
+                 (toN (SExpr.evalF cxDefs (F + (n+1)) c' (SExpr.var "z")) % 2^n))
+        (writeBits (strideWires qz 1 n)
+          (toN (SExpr.evalF cxDefs (F + (n+1)) c' (SExpr.var "z"))) (fun _ => false)))
+    rfl rfl rfl rfl ?_
+  show underBinders cxDefs (F + (n+1))
+    [("v", some (SExpr.pow (SExpr.lit 2) (SExpr.var "n"))),
+     ("z", some (SExpr.pow (SExpr.lit 2) (SExpr.var "n")))] c _
+  intro jv hjv jz hjz
+  -- ⚠⚠ THE SECOND BINDER'S BOUND IS EVALUATED IN THE **EXTENDED** CONTEXT.  `underBinders` threads
+  --   `c.withVar "v" jv` into the second binder, so `2^n` here is read there and not in `c` — a
+  --   `valN_var … hn` (stated at `c`) simply does not match.
+  rw [valN_toN (valN_pow _ _ _ _ _ 2 n (valN_lit _ _ _ _)
+        (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hn)))] at hjz
+  dsimp only
+  set cc : Ctx := (c.withVar "v" ((jv : ℕ) : ℂ)).withVar "z" ((jz : ℕ) : ℂ) with hcc
+  have hnn : cc.lookupVar "n" = ((n : ℕ) : ℂ) := by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar]
+  have hBB : cc.lookupVar "qb" = ((qb : ℕ) : ℂ) := by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar]
+  have hSS : cc.lookupVar "st" = ((st : ℕ) : ℂ) := by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar]
+  have hZZ : cc.lookupVar "qz" = ((qz : ℕ) : ℂ) := by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar]
+  have hVV : cc.lookupVar "v" = ((jv : ℕ) : ℂ) := by rw [hcc]; simp [Ctx.withVar, Ctx.lookupVar]
+  have hEE : cc.lookupVar "z" = ((jz : ℕ) : ℂ) := by rw [hcc]; simp [Ctx.withVar, Ctx.lookupVar]
+  have hEn : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "n") = ((n : ℕ) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ hnn
+  have hEb : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "qb") = ((qb : ℕ) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ hBB
+  have hEs : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "st") = ((st : ℕ) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ hSS
+  have hEz : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "qz") = ((qz : ℕ) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ hZZ
+  have hEv : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "v") = ((jv : ℕ) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ hVV
+  have hEe : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "z") = ((jz : ℕ) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ hEE
+  have hwb : Band.wires cxDefs (F + (n+1)) cc
+      (Band.strided Space.q (.var "qb") (.add (.var "qb") (.mul (.var "st") (.var "n")))
+        (.var "st")) = strideWires qb st n := by
+    rw [wires_strided_q cxDefs (F + (n+1)) cc _ _ _ qb (qb + st * n) st (hEb _)
+          (valN_add _ _ _ _ _ qb (st * n) (hEb _)
+            (valN_mul _ _ _ _ _ _ _ (hEs _) (hEn _))) (hEs _) hst,
+        show qb + st * n - qb + st - 1 = st * n + st - 1 by omega, stride_cells n st hst]
+  have hwz : Band.wires cxDefs (F + (n+1)) cc
+      (Band.range Space.q (.var "qz") (.add (.var "qz") (.var "n"))) = strideWires qz 1 n := by
+    rw [wires_range_q cxDefs (F + (n+1)) cc _ _ qz (qz + n) (hEz _)
+          (valN_add _ _ _ _ _ qz n (hEz _) (hEn _)),
+        show qz + n - qz = n by omega]
+  have hxorN : toN (SExpr.evalF cxDefs (F + (n+1)) cc
+      (SExpr.app "xorN" [.var "n", .var "v", .var "z"])) = xorNN n jv jz :=
+    valN_toN (xorN_value_gen cxDefs cx_xorN_lookup cx_bit_lookup jv jz n F cc _ _ _ hEn hEv hEe)
+  have hmod : jz % 2^n = jz := Nat.mod_eq_of_lt hjz
+  refine ⟨?_, ?_⟩
+  · intro p hp
+    simp only [writerCells, hwb, hwz, hxorN, valN_toN (hEe (F + (n+1))), List.mem_append] at hp
+    rcases hp with hp | hp
+    · obtain ⟨q, hq, hqe⟩ := List.mem_map.mp hp
+      obtain ⟨hlt, hval⟩ := stride_zipIdx_mem qz 1 n q hq
+      subst hqe
+      refine ⟨by rw [hval]; exact stride_lt_dim qz 1 n q.2 dim (by omega) hlt hdz', ?_⟩
+      show writeBits (strideWires qb st n) _ (writeBits (strideWires qz 1 n)
+          (toN (SExpr.evalF cxDefs (F + (n+1)) cc (SExpr.var "z"))) (fun _ => false)) q.1 = _
+      rw [hval, valN_toN (hEe (F + (n+1))),
+          writeBits_stride_off qb st _ n _ (qz + 1 * q.2)
+            (fun j hj he => hdisj' q.2 hlt j hj he),
+          writeBits_stride_at qz 1 jz (by omega) n _ q.2 hlt]
+    · obtain ⟨q, hq, hqe⟩ := List.mem_map.mp hp
+      obtain ⟨hlt, hval⟩ := stride_zipIdx_mem qb st n q hq
+      subst hqe
+      refine ⟨by rw [hval]; exact stride_lt_dim qb st n q.2 dim hst hlt hdb, ?_⟩
+      show writeBits (strideWires qb st n)
+          (Nat.xor (toN (SExpr.evalF cxDefs (F + (n+1)) cc (SExpr.var "v")))
+                   (toN (SExpr.evalF cxDefs (F + (n+1)) cc (SExpr.var "z")) % 2^n)) _ q.1 = _
+      rw [hval, valN_toN (hEv (F + (n+1))), valN_toN (hEe (F + (n+1))), hmod,
+          writeBits_stride_at qb st _ hst n _ q.2 hlt,
+          testBit_xorNN jv jz n q.2 hlt, nat_xor_eq, Nat.testBit_xor]
+  · have hbasis : basisOf cxDefs (F + (n+1)) cc
+        (.tensor (.ketE (.var "z") (Band.range Space.q (.var "qz")
+                    (.add (.var "qz") (.var "n"))))
+                 (.ketE (.var "v") (Band.strided Space.q (.var "qb")
+                    (.add (.var "qb") (.mul (.var "st") (.var "n"))) (.var "st"))))
+          (fun _ => false)
+        = writeBits (strideWires qb st n) jv
+            (writeBits (strideWires qz 1 n) jz (fun _ => false)) := by
+      simp only [basisOf, hwb, hwz, valN_toN (hEv (F + (n+1))), valN_toN (hEe (F + (n+1)))]
+    rw [hbasis, valN_toN (hEv (F + (n+1))), valN_toN (hEe (F + (n+1)))]
+    rw [c_eval_loop_basis _
+      (fun k g => update g (qb + st * k) (xor (g (qb + st * k)) (g (qz + 1 * k))))
+      (List.range n)
+      (fun k hk g => by
+        have hk' := List.mem_range.mp hk
+        show c_eval (Com.embedU (BaseUCom.CNOT (qz + k) (qb + st * k))) (pureOf dim g)
+            = pureOf dim (update g (qb + st * k) (xor (g (qb + st * k)) (g (qz + 1 * k))))
+        rw [show qz + 1 * k = qz + k from by omega]
+        exact c_eval_cx_basis dim (qz + k) (qb + st * k)
+          (by have := stride_lt_dim qz 1 n k dim (by omega) hk' hdz'; omega)
+          (stride_lt_dim qb st n k dim hst hk' hdb)
+          (by have := hdisj k hk' k hk'; omega) g) _]
+    rw [cxBand_fold_eq qz 1 qb st n (by omega) hst hdisj' jz jv n (le_refl n)]
+
+/-! ### §5c THE WELDS AND THE WITNESSES -/
+
+theorem qclaSumOut_spec_is_about_the_parsed_call (F dim n qb st qz : Nat) (c : Ctx)
+    (hn : c.lookupVar "n" = ((n : ℕ) : ℂ)) (hqb : c.lookupVar "qb" = ((qb : ℕ) : ℂ))
+    (hsv : c.lookupVar "st" = ((st : ℕ) : ℂ)) (hqz : c.lookupVar "qz" = ((qz : ℕ) : ℂ))
+    (hst : 0 < st) (hdisj : ∀ i, i < n → ∀ j, j < n → qb + st * i ≠ qz + j)
+    (hdb : qb + st * n ≤ dim) (hdz : qz + n ≤ dim)
+    (G : Nat) (env venv : List (String × Nat)) :
+    ∃ C : BaseCom dim,
+      (elabAt cxGadgets [] (G+3) env
+          (Circ.call "qclaSumOut" [GExpr.lit n, GExpr.lit qb, GExpr.lit st, GExpr.lit qz]
+            MapExpr.idM)).toBaseCom [] dim venv 0 = some C
+      ∧ specTriple cxSumOutReq cxDefs (F + (n+1)) c dim C :=
+  ⟨_, qclaSumOut_lower dim n qb st qz G env venv,
+     qclaSumOut_correct F dim n qb st qz c hn hqb hsv hqz hst hdisj hdb hdz⟩
+
+theorem qclaSumIn_spec_is_about_the_parsed_call (F dim n qb st qz : Nat) (c : Ctx)
+    (hn : c.lookupVar "n" = ((n : ℕ) : ℂ)) (hqb : c.lookupVar "qb" = ((qb : ℕ) : ℂ))
+    (hsv : c.lookupVar "st" = ((st : ℕ) : ℂ)) (hqz : c.lookupVar "qz" = ((qz : ℕ) : ℂ))
+    (hst : 0 < st) (hdisj : ∀ i, i < n → ∀ j, j < n → qb + st * i ≠ qz + j)
+    (hdb : qb + st * n ≤ dim) (hdz : qz + n ≤ dim)
+    (G : Nat) (env venv : List (String × Nat)) :
+    ∃ C : BaseCom dim,
+      (elabAt cxGadgets [] (G+3) env
+          (Circ.call "qclaSumIn" [GExpr.lit n, GExpr.lit qb, GExpr.lit st, GExpr.lit qz]
+            MapExpr.idM)).toBaseCom [] dim venv 0 = some C
+      ∧ specTriple cxSumInReq cxDefs (F + (n+1)) c dim C :=
+  ⟨_, qclaSumIn_lower dim n qb st qz G env venv,
+     qclaSumIn_correct F dim n qb st qz c hn hqb hsv hqz hst hdisj hdb hdz⟩
+
+/-- ⚠⚠ ANTI-VACUITY for both, at `qb = 0, st = 2, qz = 7` — the strided band occupies the EVEN
+wires `0,2,4` and the contiguous band `7,8,9`, so `hdisj` is met by genuinely separated bands and
+neither row is being read at a degenerate layout. -/
+theorem qclaSum_rows_are_satisfiable :
+    (∃ C : BaseCom 12,
+      (elabAt cxGadgets [] 3 [] (Circ.call "qclaSumOut"
+          [GExpr.lit 3, GExpr.lit 0, GExpr.lit 2, GExpr.lit 7] MapExpr.idM)).toBaseCom
+          [] 12 [] 0 = some C
+      ∧ specTriple cxSumOutReq cxDefs (0 + (3+1))
+          (ctxOf cxSumOutReq 12 [("n",3),("qb",0),("st",2),("qz",7)]) 12 C)
+    ∧ (∃ C : BaseCom 12,
+      (elabAt cxGadgets [] 3 [] (Circ.call "qclaSumIn"
+          [GExpr.lit 3, GExpr.lit 0, GExpr.lit 2, GExpr.lit 7] MapExpr.idM)).toBaseCom
+          [] 12 [] 0 = some C
+      ∧ specTriple cxSumInReq cxDefs (0 + (3+1))
+          (ctxOf cxSumInReq 12 [("n",3),("qb",0),("st",2),("qz",7)]) 12 C) :=
+  ⟨qclaSumOut_spec_is_about_the_parsed_call 0 12 3 0 2 7 _
+      (by simp [ctxOf, natEnv, Ctx.lookupVar]) (by simp [ctxOf, natEnv, Ctx.lookupVar])
+      (by simp [ctxOf, natEnv, Ctx.lookupVar]) (by simp [ctxOf, natEnv, Ctx.lookupVar])
+      (by omega) (by intro i hi j hj; omega) (by omega) (by omega) 0 [] [],
+   qclaSumIn_spec_is_about_the_parsed_call 0 12 3 0 2 7 _
+      (by simp [ctxOf, natEnv, Ctx.lookupVar]) (by simp [ctxOf, natEnv, Ctx.lookupVar])
+      (by simp [ctxOf, natEnv, Ctx.lookupVar]) (by simp [ctxOf, natEnv, Ctx.lookupVar])
+      (by omega) (by intro i hi j hj; omega) (by omega) (by omega) 0 [] []⟩
+
+end FormalRV.Audit.CainXu2026.SemanticProof
