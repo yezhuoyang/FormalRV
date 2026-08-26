@@ -1017,4 +1017,107 @@ theorem cliffApprox_app_value (F : Nat) (c : Ctx) (nPE : SExpr)
       ((hup "offL4" rfl).trans ho4') rfl rfl hD2 hm2 hcl2 hclD
       (lt_of_lt_of_le (by have := pAtN_le j; omega) hclbig) hWa hWb
 
+/-! ### §33c THE LEDGER AND THE CIRCUIT HALF -/
+
+theorem cost_elab_H {aenv : ArrEnv} (lenv env : VarEnv) (f : Nat) (q : GExpr) :
+    (elabAt gGadgets aenv (f + 1) env (Circ.H q)).costN? 0 lenv aenv = some { cliff := 1 } := rfl
+
+/-- ★ THE PROGRAM'S FIRST STATEMENT IS `m` HADAMARDS AND NOTHING ELSE — and `m` is read off the
+    ELABORATION ENVIRONMENT, not off an argument: the program takes none. -/
+theorem cost_H_band {aenv : ArrEnv} (lenv env : VarEnv) (f : Nat) (mv : Nat)
+    (hmv : (GExpr.var "m").eval env aenv = mv) :
+    (elabAt gGadgets aenv (f + 2) env
+        (Circ.forRange "b" (.lit 0) (.var "m")
+          (Circ.H (GExpr.add (.var "expBase") (.var "b"))))).costN? 0 lenv aenv
+      = some { cliff := mv } := by
+  refine Eq.trans (cost_forRange_body_sum lenv (f + 1) env "b" (.lit 0) (.var "m") _
+    (fun _ => ({ cliff := 1 } : Cost)) mv (by simpa [GExpr.eval] using hmv)
+    (fun k _ => cost_elab_H lenv _ f _)) ?_
+  simp [Cost.mk.injEq]
+
+/-- ★★ `gidney2025` IS SIX STATEMENTS: `m` Hadamards, the whole approximate modexp, the accumulator
+    release, the gradient state, and TWO semiclassical QFT read-offs — in exactly the nesting
+    `Grover.cost_seq` produces off the right-nested `⨾` spine.
+
+⚠ `mzDescCost (eFv + 2)` IS `mzDescending(f + 1, …)` WITH `f = eFv + 1`.  The `+1` is the
+artifact's; the `eFv` shift is ours, and it exists so `1 ≤ f` is carried by the SHAPE rather than
+by a hypothesis that could be forgotten. -/
+def topCost (mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+    psv o1v o3bv o3cv o4v mxv myv jg : Nat) (tanf tbar : Nat → Nat) : Cost :=
+  ({ cliff := mv } : Cost)
+    + (approxCost mbv Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+         psv o1v o3bv o3cv o4v tanf tbar
+      + (mzDescCost (eFv + 2)
+        + (gradPrepCost (jg + 2)
+          + (qftTotal mxv jg + qftTotal myv jg))))
+
+set_option maxHeartbeats 1000000 in
+/-- ★★★★★★ **`gidney2025`'s CIRCUIT HALF — AND IT IS SYMBOLIC, NOT AT A POINT.**
+
+⚠⚠ FUEL `f + 60`, FLOOR COMPUTED FROM THE PARSE.  There is NO call peel at the top: the subject is
+`prog_def`'s own `Circ`, so the body sits at the fuel given, not one below it.  The right-nested
+six-statement spine then puts `s₁` at `F₀−1`, `s₂` at `F₀−2`, `s₃` at `F₀−3`, `s₄` at `F₀−4` and
+the LAST TWO — both `gQftMeasure`s — at `F₀−5`.  The six demands are `2`, `58`, `6`, `4`, `24`,
+`24`, so the six floors are `3`, **`60`**, `9`, `8`, `29`, `29`.  The maximum is `gApproxModexp`'s
+at the SECOND statement — neither the first nor the last.
+
+★ **WHAT THE MISSING PEEL ACTUALLY COSTS.**  It costs the ability to SUBSTITUTE the program's
+parameters — there is no `elab_call_idM` to instantiate them.  It does NOT cost the ability to
+COMPOSE: `Grover.cost_seq` runs over a `program` body exactly as it does inside a gadget, with the
+parameters read off `env` through value hypotheses.  So this half is `∀ env aenv`, and GE2021's
+§24 — which states its own program column's circuit half at ONE POINT for this reason — did not
+have to. -/
+theorem gidney2025_elab_cost {aenv : ArrEnv} (env lenv : VarEnv) (f : Nat)
+    (mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+     psv o1v o3bv o3cv o4v mxv myv jg : Nat) (tanf tbar : Nat → Nat)
+    (hanf : aenv.find? (fun p => p.1 == "Tanf") = some ("Tanf", tanf))
+    (hbar : aenv.find? (fun p => p.1 == "Tbar") = some ("Tbar", tbar))
+    (hmv : (GExpr.var "m").eval env aenv = mv)
+    (hmb : (GExpr.var "maskBits").eval env aenv = mbv)
+    (hP : (GExpr.var "P").eval env aenv = Pv)
+    (hW1 : (GExpr.var "W1").eval env aenv = W1v)
+    (hw1 : (GExpr.var "w1").eval env aenv = w1v)
+    (hDv : (GExpr.var "D").eval env aenv = Dv)
+    (hcl : (GExpr.var "cl").eval env aenv = clv)
+    (hw3 : (GExpr.var "w3").eval env aenv = w3v)
+    (hWA : (GExpr.var "W3a").eval env aenv = W3av)
+    (hWB : (GExpr.var "W3b").eval env aenv = W3bv)
+    (hell : (GExpr.var "ell").eval env aenv = eLv + 1)
+    (hw4 : (GExpr.var "w4").eval env aenv = w4v)
+    (hW4 : (GExpr.var "W4").eval env aenv = W4v)
+    (hfv : (GExpr.var "f").eval env aenv = eFv + 1)
+    (htr : (GExpr.var "trunc").eval env aenv = trv)
+    (hps : (GExpr.var "primeStride").eval env aenv = psv)
+    (ho1 : (GExpr.var "offL1").eval env aenv = o1v)
+    (ho3b : (GExpr.var "offL3b").eval env aenv = o3bv)
+    (ho3c : (GExpr.var "offL3c").eval env aenv = o3cv)
+    (ho4 : (GExpr.var "offL4").eval env aenv = o4v)
+    (hmx : (GExpr.var "mx").eval env aenv = mxv)
+    (hmy : (GExpr.var "my").eval env aenv = myv)
+    (hgb : (GExpr.var "gradBits").eval env aenv = jg + 2)
+    (hPm1 : ∀ k, k < Pv → (GExpr.idx "Pm1" (GExpr.lit k)).eval env aenv = pAtN k - 1)
+    (hPmod : ∀ k, k < Pv → (GExpr.idx "Pmod" (GExpr.lit k)).eval env aenv = pAtN k)
+    (hw12 : 2 ≤ w1v) (hD2 : 2 ≤ Dv) (hcl2 : 2 ≤ clv) (hw3p : 1 ≤ w3v) (hw4p : 2 ≤ w4v) :
+    (elabAt gGadgets aenv (f + 60) env gProgC).costN? 0 lenv aenv
+      = some (topCost mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+                psv o1v o3bv o3cv o4v mxv myv jg tanf tbar) := by
+  rw [gidney2025_program_is_the_parse]
+  simp only [topBody]
+  exact FormalRV.QParamSpec.Grover.cost_seq
+    (cost_H_band lenv env (f + 57) mv hmv)
+    (FormalRV.QParamSpec.Grover.cost_seq
+      (gApproxModexp_elab_cost env lenv f _ MapExpr.idM rfl
+        mbv Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv psv o1v o3bv o3cv o4v
+        tanf tbar hanf hbar hmb hP hW1 hw1 hmv hDv hcl hw3 hWA hWB hell hw4 hW4 hfv htr hps
+        ho1 ho3b ho3c ho4 hPm1 hPmod hw12 hD2 hcl2 hw3p hw4p)
+      (FormalRV.QParamSpec.Grover.cost_seq
+        (mzDescending_elab_cost env lenv (f + 51) _ _ _ _ MapExpr.idM rfl (eFv + 2)
+          (by show (GExpr.var "f").eval env aenv + 1 = eFv + 2; rw [hfv]))
+        (FormalRV.QParamSpec.Grover.cost_seq
+          (gGradientPrep_elab_cost env lenv (f + 52) _ _ MapExpr.idM rfl (jg + 2) hgb)
+          (FormalRV.QParamSpec.Grover.cost_seq
+            (gQftMeasure_elab_cost env lenv (f + 31) _ _ _ _ _ MapExpr.idM rfl mxv jg hmx hgb)
+            (gQftMeasure_elab_cost env lenv (f + 31) _ _ _ _ _ MapExpr.idM rfl myv jg
+              hmy hgb)))))
+
 end FormalRV.Audit.Gidney2025.ResourceProof
