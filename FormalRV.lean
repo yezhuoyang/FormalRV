@@ -1814,6 +1814,7 @@ import FormalRV.PPM.Proofs.MeasPChannel
 --   visible, because a proof of one branch asserted for all would be sound on half the outcomes and
 --   the two halves have EQUAL Born weight.
 import FormalRV.PPM.Proofs.QuarterRotGadget
+import FormalRV.PPM.Proofs.QuarterRotAssembly
 -- ⚠⚠⚠ AND THE DRIVER GAP THAT MADE EVERY MEASURING ROW UNPROVABLE REGARDLESS OF THE MATHEMATICS.
 --   All three `TransportDriver` pipelines demand EXACT channel equality at the assumes state — false
 --   for every compiled gadget, which leaves outcomes on the `m` wires and a half-mixed ancilla.
