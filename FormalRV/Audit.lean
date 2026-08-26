@@ -79,3 +79,21 @@ as parameters; the contiguous form is now DERIVED from it, not a second inductio
 import FormalRV.Audit.GidneyEkera2021.SemanticProof
 import FormalRV.Audit.CainXu2026.SemanticProof
 import FormalRV.Audit.Gidney2025.SemanticProof
+
+/-! ## ★★★ THE ANTI-VACUITY COLUMN — IS THE WITNESS A POINT THE BLOCK PERMITS? (2026-08-26)
+
+⚠⚠⚠ `specCostOK` IS NOT CONDITIONED ON `requires`, so every `*_column_is_satisfiable` above is
+proved UNCONDITIONALLY and its whole value is that the witness point is one the block ADMITS.
+FIVE witnesses in this tree sat at points where their own block is provably FALSE, and every one
+of them built EXIT 0 throughout — the cost arithmetic was never the thing that was wrong.
+
+★ `ResourceWitnessAdmissible.lean` closes that hole for `spec gidney2025`: all 44 of its own
+conjuncts, evaluated at the witness, BOTH as numbers (§4, the `cainxu2026` model) and against the
+PARSE (§5, `SProp'.holds` of the `SProp'` the module itself reads off `70_Gidney2025.prog`).
+
+⚠⚠ **`lake build` REACHING THIS MODULE IS NOT THE SAME AS CHECKING IT.**  Lake's module trace is
+the source hash plus the imports' traces, and a `.prog` edit is neither — so this import gets the
+module into the default target, and the CI step
+`lake env lean FormalRV/Audit/Gidney2025/ResourceWitnessAdmissible.lean` is what makes it
+cache-proof, for exactly the reason the two `.prog` acceptance steps exist. -/
+import FormalRV.Audit.Gidney2025.ResourceWitnessAdmissible

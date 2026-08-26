@@ -67,6 +67,19 @@ jobs:
       # `60_GE2021.prog`'s `unaryQROMSegCoh` AND reports the baseline stale.
       - name: record slot vs data band (a slot is a WIRE; `checkFile` cannot see this)
         run: python3 scripts/check_record_slot_disjoint.py
+      # ★★ THE ANTI-VACUITY WITNESS FOR `spec gidney2025` IS A POINT THE BLOCK MUST PERMIT.
+      # `specCostOK` is NOT conditioned on `requires`, so `gidney2025_column_is_satisfiable` is
+      # proved unconditionally and its whole value is that its witness is admissible. FIVE
+      # `*_column_is_satisfiable` witnesses in this tree sat at points where their own block is
+      # provably FALSE, and every one built EXIT 0 throughout -- the cost arithmetic was never the
+      # thing that was wrong, so a green build cannot see it.
+      #
+      # !! THIS PROBER EXISTED AND NOTHING RAN IT. That is the exact history of
+      # check_record_slot_disjoint.py above, which refused correctly for months while nobody
+      # invoked it and named seven blocks that were false as written. `--top` exits 1 on any
+      # false conjunct; `--controls` runs four PERTURBED transcriptions of the gOnePrime chain.
+      - name: gidney2025 anti-vacuity witness is admissible (47 rows, all TRUE)
+        run: python3 scripts/ProbeG25OnePrimeAdmissible.py --top
       - uses: leanprover/lean-action@v1
         env:
           # Memory arithmetic: lakefile.toml caps each lean worker at 8 GB (-M 8000).
@@ -99,6 +112,20 @@ jobs:
       # the files every time. (Permanent fix: lakefile.lean with the .prog as `inputFile` targets.)
       - name: .prog IS the source (programs defined by parsing; cache-proof)
         run: lake env lean FormalRV/QParamSpec/ProgramsQ.lean
+      # ★★ …AND THE SAME CLAIM AS A KERNEL-CHECKED THEOREM, RE-READ FROM THE `.prog`.
+      # The prober above carries its OWN hand transcription of the 44 conjuncts, so a `.prog` edit
+      # leaves it reporting the old answer. `ResourceWitnessAdmissible.lean` states
+      # `SProp'.holds gAdmDefs 64 gAdmCtx gAdmTopReq.requires` -- the subject is the SProp' the
+      # module reads off `70_Gidney2025.prog` through its own `qparmspec_def`, so a conjunct that
+      # changes value at the witness makes the theorem fail to elaborate.
+      #
+      # !! `lake env lean`, NOT `lake build`, FOR THE SAME MEASURED REASON AS THE TWO STEPS ABOVE:
+      # lake's module trace is the source hash plus the imports' traces, and a `.prog` is neither,
+      # so `lake build` would REPLAY a stale green over an edited artifact. Direct elaboration has
+      # no olean to replay. `FormalRV/Audit.lean` imports the module as well, so `lake build`
+      # still reaches it -- that import is for coverage, this step is for freshness.
+      - name: gidney2025 `requires` holds at its witness (the PARSE, not a transcription)
+        run: lake env lean FormalRV/Audit/Gidney2025/ResourceWitnessAdmissible.lean
       # ★★ ONE GRAMMAR.  `FormalRV/QParamSpec/Parser.lean` is the only concrete syntax for `Circ`, and the
       # legacy dialect it replaced (`..<`, `at offset`, `forH`, `for k = n-1 down to 0`,
       # `if c[q]:`, `measure(q) -> c[k]`, `prims`) has no production left. This step refuses a

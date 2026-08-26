@@ -38,6 +38,27 @@ edit leaves it silently reporting the old answer.  That is exactly how
 nothing ran it — and it named seven blocks that were false as written.  Both halves are gated now:
 the prober runs in `.github/workflows/lean_action_ci.yml`, and §5 here is stated against the parse.
 
+⭐⭐ **THE CHECKER WAS ADVERSARIALLY VERIFIED BEFORE ITS GREEN WAS BELIEVED.**  A theorem that
+typechecks and reads as progress while proving nothing is the failure mode this whole file is
+about, so four PERTURBATIONS were run and each one was confirmed to go RED.  Each is a single
+substitution on a copy of this file, re-elaborated with `lake env lean`:
+
+  * **C1** — the WITNESS: `("cb", 34939)` → `34940` in `gAdmCtx`, and the same in `gAdm_cb`.
+    §5 fails with `refine_40` and `refine_41` reduced to `False` — i.e. EXACTLY the two conjuncts
+    that mention `cb` (41 `cb = top + …` and 42 `cb + mx + … ≤ recBase`), and no others.  This is
+    the control that matters: it says §5 is sensitive to the witness point and not merely to its
+    shape.
+  * **C2** — the TRANSCRIPTION: conjunct 43's bound `35007` → `35006` in §4.  `and_intros <;>
+    norm_num` fails on the 43rd goal, reduced to `False`.  ⚠ This is the control the tactic
+    itself demands: `and_intros <;> …` can leave goals already reduced to `True`, which reads as
+    an arithmetic failure and is not one — here the 43rd goal is genuinely `False`, so the 44
+    goals are 44 real obligations.
+  * **C3** — the COUNT: `andLeaves … = 44` → `43`.  Red at the `rfl`.
+  * **C4** — the ABSENCE: `pMentions "pAt" … = false` → `true`.  Red at the anonymous constructor.
+
+⚠ C3 and C4 also have positive counterparts INSIDE the file (`gidney2025_mentions_detector_has_teeth`),
+because a `pMentions` that answered `false` for everything would satisfy the absence theorem.
+
 No `sorry`, no `axiom`, no `native_decide`.
 -/
 import FormalRV.Audit.Gidney2025.ResourceProof
