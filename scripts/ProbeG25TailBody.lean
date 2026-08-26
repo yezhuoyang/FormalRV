@@ -32,7 +32,7 @@ def main : IO Unit := do
   for nm in ["toffTail", "measTail", "cliffTail",
              "toffL1", "measL1", "cliffL1", "toffVent", "cliffVent",
              "toffL4", "measL4", "cliffL4",
-             "toffApprox", "measApprox", "cliffApprox"] do
+             "toffU3Step", "measU3Step", "cliffU3Step"] do
     dumpDef nm
-  for nm in ["tailAfterPrimes", "gApproxModexp", "gLoop4", "gPrimes"] do
+  for nm in ["gUnloop3Step"] do
     dumpGad nm
