@@ -156,3 +156,59 @@ counts one per measurement.
 IDENTIFIER with no real index, so two operands ground to the same patch and `obMergedN` reports
 *"declared n = 18 but its operands hold 9"*. That is the one defect currently keeping emitted
 artifacts from parsing, and it is an ancilla-indexing bug, not a printer bug.
+
+
+---
+
+## 8. THE TWO GADGET SHAPES, AND WHY `P = 1160` NEEDS THE SECOND  (2026-08-25)
+
+main.tex:439 gives the high-rate gadget **two** ancilla shapes: *"either a graph with multiple
+connected components (i.e. a union of disjoint, graph-based ancilla systems) **or a hypergraph**"*.
+`.qec` now has one statement per shape.
+
+| shape | surface form | obligation | criterion | width ceiling |
+|---|---|---|---|---|
+| disjoint union | `mergeBatch` | C11 `obBatchDisjoint` | pairwise **physical**-support disjointness | `⌊n/d⌋` |
+| hypergraph | `mergeBatchHR` | C11′ `obBatchLogicalDisjoint` | pairwise **logical** disjointness + an ancilla floor | `k` |
+
+★ **`P = 1160` IS IMPOSSIBLE UNDER C11, AND THE PROOF IS ONE LINE.**  Every nontrivial logical has
+weight ≥ `d` by the definition of distance, and disjoint operators occupy disjoint qubits, so
+`t·d ≤ n` and `t ≤ ⌊n/d⌋` — 217 (lp20), 219 (lp24), 163 (lp16), 56 (lpproc).  The paper's RSA width
+is 5.3×–20.7× over.  Basis-independent and algorithm-independent: no better basis and no smarter
+search can reach it.
+
+⚠ MEASURED, the practical ceiling is far lower — **5** on lp20, against the bound of 217 — and the
+obstruction is NOT space: the best family uses 450 of 4350 qubits and cannot be extended.  A weight-
+50 lp20 logical spreads over ~58 blocks, so almost any two collide.  Spread support is the same
+property that buys these codes their rate.  Tried and measured: greedy (5), stabilizer **dodging**
+(7), and every **cyclic-shift orbit** (5) — the shift is a VERIFIED code automorphism of all four
+codes (every shift stays in `ker H_X` and stays non-trivial).
+
+⇒ `FormalRV/Audit/CainXu2026/91_CainXu2026_P1160.qec` states the paper's width under `mergeBatchHR`
+and PARSES; the identical file under `mergeBatch` is refused on physical data qubit 599.
+
+### ⚠ AN ASYMMETRY THAT IS DELIBERATE, AND THE TENSION UNDER IT
+
+C11′ carries an **ancilla floor** (the band is at least as wide as the heaviest operator measured);
+**C11 carries none**.  That asymmetry is not an oversight, and it is not obviously right:
+
+* The floor is genuinely necessary — a graph-based ancilla on a weight-ω operator needs ≥ ω qubits,
+  and for the disjoint-union shape it would be ≥ **Σ**ωᵢ, one graph per product.
+* But `alloc anc[lo,hi)` in this corpus is a **stylized region**, not a physical ancilla count:
+  `21_merge_batch.qec` allocates `anc[0,10)` for two Surface products whose supports already exceed
+  it.  MEASURED: a sum-of-weights floor on C11 would refuse that file — for a claim the file never
+  made.
+* So the floor lives only where the PAPER supplies the bound (`Õ(kω)`, main.tex:439), and even
+  there only the floor is checked, never the bound itself.
+
+⇒ **OPEN.** Either the corpus's `anc` bands become physical, or the floor is stated as an opt-in.
+Until then, a `mergeBatch` may declare a band too small to hold what it measures and the reader will
+not say so — recorded here rather than left to be discovered.  ⚠ The same floor already fires on
+`90_CainXu2026.qec`'s THIRD witness point (band `3*wA` = 51 at `wA=17`, heaviest operator 124), which
+is why that file's seam is `mergeBatch` and not `mergeBatchHR`.
+
+### What is still NOT claimed
+No `t > 1` gadget is constructed — main.tex:439 in the paper's own words: *"we do not know such a
+construction yet that can measure an arbitrary set of logically non-overlapping logicals … with a
+guaranteed low overhead."*  A batch that parses states a PRECONDITION.  And `mergeBatchHR` has no
+production in the GROUND reader (`ParserProgram.lean`), so `qec_def` cannot bind a file using one.
