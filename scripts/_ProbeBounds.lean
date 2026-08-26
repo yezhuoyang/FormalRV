@@ -43,14 +43,20 @@ def main : IO Unit := do
       | none => IO.println s!"{f}: UNDER-DECLARED `# holds`"
       | some P =>
         let fl := { fl with witness := ("R", 3) :: fl.witness }
-        let ms := machineSupply FormalRV.System.Machine.surface_d3
+        -- ⚠⚠⚠ THE LISTING'S OWN `machine` BLOCK, NOT A PRESET.  Hardcoding `surface_d3` priced
+        --   `96_ParallelMagic_d3` — which targets the FOUR-factory bank — against ONE factory,
+        --   and reported a lower bound of 580 000 against an achieved 145 000.  A bound
+        --   ABOVE the achieved makespan is only possible for an INFEASIBLE schedule, which
+        --   is exactly what measuring against the wrong machine manufactures.
+        let ms := let b := parseBlockKV "machine" src
+                  if b.isEmpty then machineSupply FormalRV.System.Machine.surface_d3 else b
         let cap := capOf ms
         IO.println s!"\n=== {f} ==="
         IO.println "region                          tasks   crit      area      LB        achieved  optimal"
         let mut nOpt := 0
         let mut nTot := 0
         for r in regionsOf fl do
-          let ts := tasksOfRegion P fl.env fl.gadgets r.2
+          let ts := rebaseTasks (tasksOfRegion P fl.env fl.gadgets r.2)
           if ts.isEmpty then continue
           let c := criticalPathFast P ts
           let a := areaBoundAll cap ts

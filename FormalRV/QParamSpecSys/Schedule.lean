@@ -489,6 +489,24 @@ def tasksOfRegion (P : SysParams) (env : String → Nat) (G : List SysGadget)
     | .forRange _ lo hi pd b => some (Sched.loopTask P env G lo hi pd b si.2 0 0)
     | _ => none)
 
+/-- **★★★ A REGION'S SCHEDULE IS RELATIVE, SO REBASE IT TO ITS OWN ZERO.**
+
+⚠⚠⚠ A LOOP BODY'S INSTRUCTIONS CARRY ABSOLUTE TIMES.  `regionsOf` enumerates each `forRange` body
+as its own region, but the emitter folds the loop's placement into the printed body times
+(`@1958875 + i*186175 ns`), so those tasks start deep in the program while the region's dependence
+releases start at 0.  Every region-local quantity computed on them is then wrong by the offset.
+
+MEASURED before this fix, on `10_DJ`: the `<program>:for i` region reported a lower bound of 186 175
+against an "achieved" makespan of **2 145 050** — an 11.5× gap that is entirely the loop's absolute
+base, not a schedule that is 11.5× too slow.  `patchRound` likewise: 16 525 against 262 000.
+
+★ SUBTRACTING THE MINIMUM START IS SOUND because every quantity this layer computes per region is
+TRANSLATION-INVARIANT: `depBetween` compares indices and sites, `releaseOf` and `chainStart` are
+differences, and `achievedMakespan` is a span.  Shifting a whole region changes none of them. -/
+def rebaseTasks (ts : List Task) : List Task :=
+  let base := (ts.map (fun t => t.start)).min?.getD 0
+  ts.map (fun t => { t with start := t.start - base })
+
 /-- ⚠ THE COMPANION: calls this region could not resolve.  A non-empty list means `tasksOfRegion`
 silently dropped work, and every verdict computed from it is about a smaller program than the text. -/
 def unresolvedCallsOf (G : List SysGadget) (p : SysProg) : List String :=
