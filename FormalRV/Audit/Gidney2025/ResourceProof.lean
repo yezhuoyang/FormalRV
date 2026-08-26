@@ -12017,4 +12017,187 @@ theorem gUnloop3_R_count_parsed_holds
     (gUnloop3_R_count_parsed dim w3 W3a W3b e md tv vA vC tanf tbar hWa hWb)
 
 
+/-! ### §30j ⚠⚠ THE CONTROLS -/
+
+/-- ⚠ ANTI-VACUITY, **INSIDE `gUnloop3`'s OWN `requires`**, at the pre-flight's own first kept
+    point at `W3a = 3` (`w3=2 W3a=3 W3b=2 ell=2 modulus=3 dlogBase=0 resBase=12288 helpBase=20480
+    addrBase=28672 ppBase=32768 tOff=4096 ventC=2 ventA=2 recBase=16384 cb=8192 recTop=24576`,
+    with `D = 2` and `dim = 131072`).  ALL THIRTEEN conjuncts, in source order:
+
+      `2 ≤ ell`                          → `2 ≤ 2`                                    ✓
+      `0 < w3`                           → `0 < 2`                                    ✓
+      `2 ≤ W3a`                          → `2 ≤ 3`                                    ✓
+      `0 < W3b`                          → `0 < 2`                                    ✓
+      `2 ≤ modulus`                      → `2 ≤ 3`                                    ✓
+      `dlogBase + 3*(D+2) ≤ resBase`     → `0 + 12 = 12 ≤ 12288`                      ✓
+      `resBase + 3*(ell+2) ≤ helpBase`   → `12288 + 12 = 12300 ≤ 20480`               ✓
+      `helpBase + 3*(ell+2) ≤ addrBase`  → `20480 + 12 = 20492 ≤ 28672`               ✓
+      `addrBase + 2*w3 ≤ ppBase`         → `28672 + 4 = 28676 ≤ 32768`                ✓
+      `ppBase + 2^(2*w3) ≤ dim`          → `32768 + 16 = 32784 ≤ 131072`              ✓
+      `cb + (W3a-2)*(2*W3b*(2*(2^(2*w3)−2*w3−1) + 5*ell + 5 + 2*(2^w3−w3−1)))
+          + 2*ell + 2 + 2*(2^w3−w3−1) ≤ recBase`
+                                         → `8192 + 1*(4*39) + 4 + 2 + 2 = 8356 ≤ 16384` ✓
+      `recBase + (W3a-2)*W3b + 2 ≤ recTop` → `16384 + 2 + 2 = 16388 ≤ 24576`          ✓
+      `recTop ≤ dim`                     → `24576 ≤ 131072`                           ✓
+
+⚠⚠ **`W3a = 3`, NOT `2`, AND THAT IS THE POINT OF THIS WITNESS.**  `2 ≤ W3a` is satisfied at
+`W3a = 2` as well — and there `gUnloop3Rounds` runs `for 0 ≤ u2 < 0`, BOTH Σs are empty, and the
+column reduces to the ten-statement tail.  A witness at `W3a = 2` would satisfy every conjunct
+and exercise NONE of the reflection this section exists to prove.  `W3a = 3` gives one round,
+four `gUnloop3Step` bodies, and two non-empty double Σs. -/
+theorem gUnloop3_column_is_satisfiable :
+    SpecCost [] [("Tanf", fun j => (7 * j + 3) % 8), ("Tbar", fun j => (7 * j + 8) % 8)]
+      (elabAt gGadgets
+        [("Tanf", fun j => (7 * j + 3) % 8), ("Tbar", fun j => (7 * j + 8) % 8)] (0 + 47) []
+        (Circ.call "gUnloop3"
+          [.lit 2, .lit 3, .lit 2, .lit 2, .lit 3, .lit 0, .lit 12288, .lit 28672, .lit 32768,
+           .lit 20480, .lit 4096, .lit 2, .lit 2, .lit 16384, .lit 8192] MapExpr.idM))
+      gU3Req gDefs 64
+      (gCtxU3 131072 2 3 2 2 3 4096 2 2
+        (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)) :=
+  gUnloop3_R_count_parsed_holds 131072 2 3 2 1 3 0 12288 28672 32768 20480 4096 2 2 16384 8192
+    (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8) [] 0
+    [("Tanf", fun j => (7 * j + 3) % 8), ("Tbar", fun j => (7 * j + 8) % 8)]
+    MapExpr.idM rfl rfl rfl (by norm_num) (by norm_num) (by norm_num)
+
+/-- ★★★★★★ **THE FOUR TABLE-FREE KEYS EQUAL THE PRE-FLIGHT'S OWN MEASUREMENT, AT *ARBITRARY*
+    TABLES, AT *TWO* WIDTHS.**
+
+`ProbeSpecPreflight` walks the ELABORATED circuit in ℚ, in another program, by another method.
+It reported `toffoli 126 · t 882 · meas 164 · rot 0` at `W3a = 3` and
+`toffoli 250 · t 1750 · meas 320 · rot 0` at `W3a = 4`.  `u3Total` — built here out of
+`Finset.sum`s over `gUnloop3Step` — gives the same eight numbers, and the `∀ tanf tbar` says the
+agreement cannot be an artefact of a lucky table.
+
+★ THE TWO WIDTHS ARE NOT DECORATION.  `W3a = 3` runs ONE round and `W3a = 4` runs TWO, so the
+difference `250 − 126 = 124` is exactly one round's `2·W3b = 4` steps at `31` Toffolis each.  A
+ledger that had the trip count wrong — the single most likely way to get a reflected loop wrong —
+would match at one width and not at two. -/
+theorem gUnloop3_witness_table_free_keys (tanf tbar : Nat → Nat) :
+    (u3Total 2 3 2 1 3 4096 2 tanf tbar).toff = 126
+  ∧ (u3Total 2 3 2 1 3 4096 2 tanf tbar).t = 882
+  ∧ (u3Total 2 3 2 1 3 4096 2 tanf tbar).meas = 164
+  ∧ (u3Total 2 3 2 1 3 4096 2 tanf tbar).rot = 0
+  ∧ (u3Total 2 4 2 1 3 4096 2 tanf tbar).toff = 250
+  ∧ (u3Total 2 4 2 1 3 4096 2 tanf tbar).t = 1750
+  ∧ (u3Total 2 4 2 1 3 4096 2 tanf tbar).meas = 320
+  ∧ (u3Total 2 4 2 1 3 4096 2 tanf tbar).rot = 0 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+    · simp only [u3Total_toff_eq, u3Total_t_eq, u3Total_meas_eq, u3Total_rot_eq]
+      try decide
+
+/-- ⚠⚠⚠ **BOTH TABLES LOAD-BEARING, SEPARATELY, AND THE TWO DEFICITS ARE DIFFERENT NUMBERS.**
+    Zeroing `Tbar` alone drops `clifford` by **513** (the `3·czVent` bands of the four steps plus
+    the tail's); zeroing `Tanf` alone drops it by **192** (the `cxTable` terms inside the steps'
+    eight `lookupPP`s).  `513 ≠ 192`, so a column that read one table through the other's channel
+    would not survive this check; and `513 + 192 = 705`, which is exactly what the both-zero
+    corner loses — the two channels enter additively, as they must.
+
+★ **1844 AND 1139 ARE THE PRE-FLIGHT'S OWN TWO NUMBERS.**  `ProbeSpecPreflight` reports
+`clifford 1844` with its default tables and `clifford 1139` under `--zerotables`, and its default
+tables are `arrFn`'s `(7j+3+5k)%8` — i.e. LITERALLY the two functions below.  Two independent
+evaluators, one in ℚ over the elaborated circuit and one in ℕ over this ledger, on the same tables.
+
+⚠ EVERY ONE OF THESE FOUR NUMBERS WAS **MEASURED** by `scripts/ProbeG25Unloop3Cost.lean` and then
+written down.  §29d records what happens otherwise: two of its four corners were written "by
+analogy" with `gLoop4Step`, both were wrong, and one of the wrong ones was the value of the OTHER
+corner — still a true conjunction of `decide`s, still a lie about which table does what. -/
+theorem gUnloop3_column_is_not_table_blind :
+    (u3Total 2 3 2 1 3 4096 2 (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)).cliff = 1844
+  ∧ (u3Total 2 3 2 1 3 4096 2 (fun j => (7 * j + 3) % 8) (fun _ => 0)).cliff = 1331
+  ∧ (u3Total 2 3 2 1 3 4096 2 (fun _ => 0) (fun j => (7 * j + 8) % 8)).cliff = 1652
+  ∧ (u3Total 2 3 2 1 3 4096 2 (fun _ => 0) (fun _ => 0)).cliff = 1139 := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;>
+    · simp only [u3Total, sumCost, u3Round, u3TripA, u3TripB, u3CubeA, u3CubeB, u3StepCost,
+        lookupPPCost, cxTableN, cliffPPTotalN, czVentN, czTableN, ppCost, ppRelCost]
+      decide
+
+/-- ⚠⚠⚠ **A RETRACTION, AND THE FINDING THAT REPLACED IT.**
+
+I wrote this control as a `≠` — "summing `HalfB` over `HalfA`'s block of cubes gives a DIFFERENT
+clifford total, so the `+ WB` is load-bearing numerically" — and **`decide` proved it FALSE.**  The
+two blocks give the SAME total, and the cause is not the ledger:
+
+  * `ProbeSpecPreflight.arrFn` is `fun j => (7*j + 3 + 5*k) % 8` — **PERIODIC WITH PERIOD 8**;
+  * every table window this column sums is `2^(2*w3) = 16` consecutive rows — **TWO WHOLE PERIODS**;
+  * and any two windows of `16` consecutive rows of a period-`8` function have equal sums.
+
+★ **SO THE `+ WB` IS INVISIBLE TO THE PRE-FLIGHT'S OWN DEFAULT TABLES.**  That does not make the
+column wrong — `u3_double_reflect_B` carries the `+ WB` symbolically and `cliffU3_evalF` does not
+close without it — but it does mean the pre-flight's `AGREES` and
+`gUnloop3_column_is_not_table_blind` above are **not evidence** for that part of the cube.  A
+`HalfB` mis-summed over `HalfA`'s block would have passed both.  Recorded as an equality, with the
+cause named, rather than deleted. -/
+theorem gUnloop3_halfB_block_is_invisible_at_period_8_tables :
+    (∑ u ∈ Finset.range 1, ∑ k ∈ Finset.range 2,
+       (u3StepCost 2 1 3 (4096 + 2 * ((u + 2) * (2 * 2) + k) * 2 ^ (2 * 2))
+         (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)).cliff)
+    = (∑ u ∈ Finset.range 1, ∑ k ∈ Finset.range 2,
+         (u3StepCost 2 1 3 (4096 + 2 * ((u + 2) * (2 * 2) + 2 + k) * 2 ^ (2 * 2))
+           (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)).cliff) := by
+  simp only [u3StepCost, lookupPPCost, cxTableN, cliffPPTotalN, czVentN, czTableN]
+  decide
+
+/-- ★★★ **AND HERE IS A TABLE THAT DOES SEE IT.**  `fun j => (j / 64) % 8` is constant on each
+    block of 64 consecutive rows, so the two windows — one based at `4352`, one at `4416`, which
+    are `64` apart — read DIFFERENT constants.  The two blocks then price differently, which is
+    what says the ledger really does distinguish `HalfA`'s cubes from `HalfB`'s.
+
+⚠ THIS IS THE CONTROL THE PERIOD-8 TABLE COULD NOT BE.  It is also a standing note about the
+pre-flight: a `resource` line that reads the wrong cube WITHIN a `2^(2*w3)`-aligned window cannot
+be caught by `--zerotables` either, because zeroing a table removes both windows at once. -/
+theorem gUnloop3_halfB_block_is_visible_at_a_coarse_table :
+    (∑ u ∈ Finset.range 1, ∑ k ∈ Finset.range 2,
+       (u3StepCost 2 1 3 (4096 + 2 * ((u + 2) * (2 * 2) + k) * 2 ^ (2 * 2))
+         (fun j => (j / 64) % 8) (fun j => (7 * j + 8) % 8)).cliff)
+    ≠ (∑ u ∈ Finset.range 1, ∑ k ∈ Finset.range 2,
+         (u3StepCost 2 1 3 (4096 + 2 * ((u + 2) * (2 * 2) + 2 + k) * 2 ^ (2 * 2))
+           (fun j => (j / 64) % 8) (fun j => (7 * j + 8) % 8)).cliff) := by
+  simp only [u3StepCost, lookupPPCost, cxTableN, cliffPPTotalN, czVentN, czTableN]
+  decide
+
+theorem gUnloop3_unelaborated_call_refuses_to_price (env : VarEnv) (tanf tbar : Nat → Nat) :
+    Circ.cost? env [("Tanf", tanf), ("Tbar", tbar)]
+      (Circ.call "gUnloop3"
+        [.lit 2, .lit 3, .lit 2, .lit 2, .lit 3, .lit 0, .lit 12288, .lit 28672, .lit 32768,
+         .lit 20480, .lit 4096, .lit 2, .lit 2, .lit 16384, .lit 8192] MapExpr.idM) = none :=
+  rfl
+
+#print axioms gUnloop3HalfA_defines
+#print axioms gUnloop3HalfB_defines
+#print axioms gUnloop3Round_defines
+#print axioms gUnloop3Rounds_defines
+#print axioms gUnloop3_defines
+#print axioms u3_reflect_inner
+#print axioms u3_reflect_outer
+#print axioms u3_double_reflect_A
+#print axioms u3_double_reflect_B
+#print axioms cost_mx_band
+#print axioms gUnloop3HalfA_elab_cost
+#print axioms gUnloop3HalfB_elab_cost
+#print axioms gUnloop3Round_elab_cost
+#print axioms gUnloop3Rounds_elab_cost
+#print axioms gUnloop3_elab_cost
+#print axioms u3Total_toff_eq
+#print axioms u3Total_meas_eq
+#print axioms u3Total_t_eq
+#print axioms u3Total_rot_eq
+#print axioms u3Total_cliff_eq
+#print axioms gUnloop3_resource_is_the_parse
+#print axioms gToffU3_lookup
+#print axioms gMeasU3_lookup
+#print axioms gCliffU3_lookup
+#print axioms toffU3_evalF
+#print axioms measU3_evalF
+#print axioms cliffU3_evalF
+#print axioms gUnloop3_R_count_parsed
+#print axioms gUnloop3_R_count_parsed_holds
+#print axioms gUnloop3_column_is_satisfiable
+#print axioms gUnloop3_witness_table_free_keys
+#print axioms gUnloop3_column_is_not_table_blind
+#print axioms gUnloop3_halfB_block_is_invisible_at_period_8_tables
+#print axioms gUnloop3_halfB_block_is_visible_at_a_coarse_table
+#print axioms gUnloop3_unelaborated_call_refuses_to_price
+
+
 end FormalRV.Audit.Gidney2025.ResourceProof
