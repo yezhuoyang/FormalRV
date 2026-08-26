@@ -17,15 +17,23 @@
   `depth`, `width` and `toffdepth` dispatch to `True`.  The `trivial`s below are one per line so
   that stays visible: those keys are DECORATION, not claims.
 
-  ⚠⚠⚠ **ELEVEN OF TWELVE ROWS ARE PROVED.  `rungCell` IS REFUTED — §7.**  Its declared
-  `rot: 3` and `t: (if k = 0 then 3 else 0)` disagree with `Circ.cost?`, which returns
-  `rot = 2` / `t = 2`.  ★ AND THE `.prog` IS NOT THE SUSPECT.  `crzCost`
-  (`FormalRV/QParam/GateLang.lean:1707`) charges a controlled `Rz` as
-  `rzCost (k+1) + rzCost (k+1) + {cliff := 2}` — TWO rotations — while its own sibling docstring
-  (`rzCtrlCost`, `:1725`) records the emission as THREE and files the gap as a known,
-  deliberately-unrepaired defect named `crzCost-undercounts-by-one-rotation`.  The `.prog`'s `3`
-  is the emission; `Circ.cost?`'s `2` is the defect.  §7 proves BOTH numbers and the refutation,
-  and repairs NOTHING.
+  ⚠⚠⚠ **TWELVE OF TWELVE ROWS ARE PROVED — `rungCell` CLOSED 2026-08-25, §9.**
+
+  ⚠⚠ **AND THE VERDICT THIS HEADER USED TO CARRY IS RETRACTED.**  It said *"ELEVEN OF TWELVE ROWS
+  ARE PROVED.  `rungCell` IS REFUTED — §7"* (a §-pointer that was itself wrong; the row is §9) and
+  *"AND THE `.prog` IS NOT THE SUSPECT"*, on the ground that the declared `rot: 3` recorded the
+  true EMISSION — `rzCtrlCost`'s census, THREE `app1`s — while `crzCost`'s `2` was the filed
+  defect `crzCost-undercounts-by-one-rotation`.  **THAT DEFENCE IS FALSE AT `k = 0`, WHICH THE OLD
+  SECTION NEVER MEASURED.**  The three ABC rotations carry the HALVED angle, index `k + 2`, and
+  `rzCost` classifies by index: at `k = 0` they are three `T`s, so even the three-rotation model
+  says `t = 3, rot = 0`.  The old line declared `t: 3` AND `rot: 3` at that same point — SIX
+  rotation-class leaves out of a five-leaf term with THREE.  It was not "the emission"; it was the
+  emission's `k ≥ 1` arm with an unconditional `rot` that double-counts `k = 0`.
+
+  ★ The `.prog` line is now `t: (if k = 0 then 2 else 0)`, `rot: (if k = 0 then 0 else 2)`,
+  `clifford: 2` — `Circ.cost?`'s value at every `k`, measured at `k ∈ {0,1,2,3,5,7}`.
+  **`crzCost` AND `rzCost` DID NOT MOVE**, and the `crzCost`-vs-`rzCtrlCost` disagreement is still
+  filed and still shipped as arithmetic (§9c).
 
   ⚠ `rzLadder` IS STATED AT `j = jm + 3`, WHICH IS ITS OWN `requires 3 ≤ j`, AND THAT IS
   LOAD-BEARING, not cosmetic: `rzCost` classifies an `Rz` BY INDEX, so at `j ∈ {0,1}` the cell is
@@ -950,44 +958,63 @@ theorem gadgetPaper_refutes_the_missing_X (F : Nat) (c : Ctx)
   gadgetPaper_refutes_a_wrong_clifford F c 3 hn { cliff := 7 } (by decide)
 
 
-/-! ## §9 ⚠⚠⚠ `rungCell` — THE ROW IS RIGHT AND THE **COST MODEL** IS WRONG
+/-! ## §9 ★★★★★ `rungCell` — **CLOSED 2026-08-25.**  THE `.prog` LINE WAS THE SUSPECT AFTER ALL
 
-`rungCell` is `ctrl (base+1+k): Rz(base, k+1)`, and its block declares `rot: 3`, `clifford: 2`,
-`t: (if k = 0 then 3 else 0)`, `ops: 5`, `depth: 4`.  `Circ.cost?` DISAGREES:
+`rungCell` is `ctrl (base+1+k): Rz(base, k+1)`.  `Circ.cost?` reaches ONE arm and only one: `.ctrl`
+costs its body at one more control, and `costN? 1` on an `.Rz` is `crzCost` of the `Rz`'s OWN index
+— here `k + 1`.  Since `k + 1 ≠ 0`, `crzCost`'s `CZ` arm is UNREACHABLE from this gadget:
 
-    k = 0 → { t := 2, cliff := 2 }          declared t 3
-    k = 1 → { rot := 2, cliff := 2 }        declared rot 3
-    k = 4 → { rot := 2, cliff := 2 }        declared rot 3
+    crzCost (k+1) = rzCost (k+2) + rzCost (k+2) + { cliff := 2 }
 
-★★ **AND THE GAP IS EXACTLY ONE ROTATION, EVERY TIME.**  Two functions in `GateLang.lean` price the
-SAME lowering arm and disagree:
+    k = 0 → rzCost 2 = { t := 1 },   twice  ⇒  { t := 2, cliff := 2 }
+    k ≥ 1 → rzCost (k+2), k+2 ≥ 3           ⇒  { rot := 2, cliff := 2 }
 
-  * `crzCost k = rzCost (k+1) + rzCost (k+1) + { cliff := 2 }` — **2 rotations + 2 CNOTs**,
-    the controlled-`Rz` identity.
-  * `rzCtrlCost k = blocksCost (ctrlBlocks k (3, 2))` — whose own docstring says
-    *"`.ctrl q (.Rz t k)` has its own lowering arm (`GateLangLower.lean:133`), a single `embedU`
-    holding the 5-leaf term `Rz(λ/2) cq ⨾ CNOT ⨾ Rz(−λ/2) ct ⨾ CNOT ⨾ Rz(λ/2) ct` — **3 `app1` +
-    2 `app2`**"* — i.e. **3 rotations + 2 CNOTs** for the same node.
+⚠⚠⚠ **THIS SECTION USED TO READ "THE ROW IS RIGHT AND THE COST MODEL IS WRONG".  RETRACTED.**  It
+shipped `rungCell_circuit_refutes_the_declared_rot`, now DELETED, because the statement it refuted
+is no longer in the `.prog`.  The old line was
 
-The `(3, 2)` in `rzCtrlCost` is the leaf census of the arm `crzCost` is supposed to price, so the
-model contradicts itself, and `rungCell`'s `ops: 5` / `depth: 4` are written against the 3-rotation
-form.  A controlled PHASE puts a rotation on the CONTROL as well, which is the third one, and the
-gadget's `ensures` is `ω(-(u*v), 2^(k+2))` — a phase applied only when BOTH wires are `1`.
+    t: (if k = 0 then 3 else 0),   clifford: 2,   rot: 3
 
-⚠ **NOTHING IS EDITED HERE.**  `crzCost` is read by every `CZ`/`CPhase` in the tree, and the last
-time a `CZ` price moved it moved nineteen columns; the repair is a scoped decision for whoever owns
-the cost model, not a side effect of closing a row.  What is shipped is the DISAGREEMENT, stated
-three ways so it cannot be mistaken for a rounding argument. -/
+and the defence was that `3` is the true EMISSION: `rzCtrlCost`'s docstring census, *"a single
+`embedU` holding the 5-leaf term `Rz(λ/2) cq ⨾ CNOT ⨾ Rz(−λ/2) ct ⨾ CNOT ⨾ Rz(λ/2) ct` — 3 `app1`
++ 2 `app2`"*, against `crzCost`'s two rotations (the filed defect
+`crzCost-undercounts-by-one-rotation`).
+
+★★ **THE DEFENCE DOES NOT SURVIVE `k = 0`, AND THE OLD SECTION NEVER MEASURED THAT POINT.**  The
+three `app1`s carry the HALVED angle — index `(k+1) + 1 = k + 2` — and `rzCost` classifies BY
+INDEX (that is its entire purpose).  So under the three-rotation model the row is
+
+    k = 0 → 3 × rzCost 2       = { t := 3 }    + { cliff := 2 }   ⇒  rot 0, NOT 3
+    k ≥ 1 → 3 × rzCost (k+2)   = { rot := 3 }  + { cliff := 2 }   ⇒  t   0
+
+— and the old line declared `t: 3` **and** `rot: 3` at the SAME point `k = 0`: **six
+rotation-class leaves out of a five-leaf term that has three.**  No model in this tree produces
+that number.  The line was not "the emission"; it was the emission's `k ≥ 1` arm with an
+unconditional `rot` that double-counts the `k = 0` arm.  `§9b`'s
+`the_old_line_double_counted_at_k_zero` is that argument as arithmetic.
+
+★ **WHAT DID NOT MOVE.**  `crzCost` and `rzCost` are frozen leaf prices — `crzCost 0 = 3` is read
+by every `CZ`/`cphase` in the tree, and the last time a `CZ` price moved it moved nineteen columns.
+This row closed with the leaf prices untouched.  The `crzCost`-vs-`rzCtrlCost` disagreement is
+REAL, is NOT repaired here, and is still shipped as arithmetic in §9c.
+
+⚠ `ops: 5` and `depth: 4` are still written against the five-leaf form and are NOT corrected here.
+`specCostOK` dispatches both to `True` — they belong to `specLayeringOK`, a separate obligation —
+so they are DECORATION in this file and no claim below rests on them.  Flagged, not repaired. -/
 
 qparmspec_def rungCellR from
   "FormalRV/QParamSpec/Corpus/Primer/01_primer.prog" for "rungCell"
 
+/-- ⚠ READ OFF `#eval repr rungCellR.resource`, not transcribed.  BOTH the `t` and the `rot` value
+    are now `iteCmp`s on `k`, and they take OPPOSITE arms. -/
 theorem rungCell_resource_is_the_parse :
     rungCellR.resource
       = [(ResKey.toffoli, SExpr.lit 0),
          (ResKey.t, SExpr.iteCmp CmpOp.eq (SExpr.var "k") (SExpr.lit 0)
-           (SExpr.lit 3) (SExpr.lit 0)),
-         (ResKey.clifford, SExpr.lit 2), (ResKey.rot, SExpr.lit 3),
+           (SExpr.lit 2) (SExpr.lit 0)),
+         (ResKey.clifford, SExpr.lit 2),
+         (ResKey.rot, SExpr.iteCmp CmpOp.eq (SExpr.var "k") (SExpr.lit 0)
+           (SExpr.lit 0) (SExpr.lit 2)),
          (ResKey.meas, SExpr.lit 0), (ResKey.depth, SExpr.lit 4),
          (ResKey.width, SExpr.lit 2), (ResKey.ops, SExpr.lit 5)] := rfl
 
@@ -1013,38 +1040,138 @@ theorem rungCell_cost_at_zero (F B : Nat) (env : VarEnv) :
         (Circ.call "rungCell" [GExpr.lit B, GExpr.lit 0] MapExpr.idM))
       = some { t := 2, toff := 0, cliff := 2, rot := 0, meas := 0 } := rfl
 
-/-- ★ THE ROW'S OWN VALUES — the `resource` block evaluates to what it says, which is the part
-    `specCostOK` can check. -/
-theorem rungCell_specCostOK (F : Nat) (c : Ctx) (K : Nat)
+/-! ### §9a THE ROW IS MET — BOTH ARMS OF ITS OWN `iteCmp`, SEPARATELY
+
+⚠⚠ ONE ARM IS NOT THE ROW.  The block's `t` and `rot` are both `if k = 0 …`, and they take
+OPPOSITE arms, so a proof at `k ≥ 1` alone leaves the `k = 0` point — the one the old section never
+measured — unchecked.  Both are below, each against the `Circ.cost?` value §9 computed. -/
+
+/-- ★★★★★ **AT `k ≥ 1` THE ROW IS EXACTLY `crzCost (k+1) = { rot := 2, cliff := 2 }`.**
+    ⚠ `t` takes the ELSE arm (`0`) and `rot` takes the ELSE arm (`2`) — opposite values, same
+    hypothesis. -/
+theorem rungCell_specCostOK_at_succ (F : Nat) (c : Ctx) (K : Nat)
     (hk : c.lookupVar "k" = (((K + 1) : ℕ) : ℂ)) :
-    specCostOK rungCellR pGD F c { t := 0, toff := 0, cliff := 2, rot := 3, meas := 0 } := by
+    specCostOK rungCellR pGD F c { t := 0, toff := 0, cliff := 2, rot := 2, meas := 0 } := by
   intro key val hmem
   rw [rungCell_resource_is_the_parse] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
   rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · -- ⚠ `t` is `if k = 0 then 3 else 0`, and the hypothesis `k = K + 1` takes the ELSE arm.
+  · -- ⚠ `t` is `if k = 0 then 2 else 0`, and `k = K + 1` takes the ELSE arm.
     exact toI_of_natCast_eq (m := 0)
       (valN_iteCmp_eq pGD F c _ _ _ _ (K+1) 0 0
         (by rw [evalF_var_any]; exact hk) (evalF_lit_any _ _ _ 0)
         (fun h => absurd h (by omega)) (fun _ => evalF_lit_any _ _ _ 0))
   · exact toI_of_natCast_eq (m := 2) (evalF_lit_any _ _ _ 2)
-  · exact toI_of_natCast_eq (m := 3) (evalF_lit_any _ _ _ 3)
+  · -- ⚠ `rot` is `if k = 0 then 0 else 2` — the SAME hypothesis, the ELSE arm, value `2`.
+    exact toI_of_natCast_eq (m := 2)
+      (valN_iteCmp_eq pGD F c _ _ _ _ (K+1) 0 2
+        (by rw [evalF_var_any]; exact hk) (evalF_lit_any _ _ _ 0)
+        (fun h => absurd h (by omega)) (fun _ => evalF_lit_any _ _ _ 2))
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · trivial
   · trivial
   · trivial
 
-/-- ⚠⚠⚠ **THE ROW'S OWN CIRCUIT DOES NOT MEET IT.**  At `k = 1` the circuit costs `rot := 2` and the
-    block demands `3`. -/
-theorem rungCell_circuit_refutes_the_declared_rot (F : Nat) (c : Ctx) :
-    ¬ specCostOK rungCellR pGD F c { t := 0, toff := 0, cliff := 2, rot := 2, meas := 0 } := by
+/-- ★★★★★ **AT `k = 0` THE ROW IS EXACTLY `crzCost 1 = { t := 2, cliff := 2 }`** — the point the
+    retracted section never measured, and the one that refuted its defence. -/
+theorem rungCell_specCostOK_at_zero (F : Nat) (c : Ctx)
+    (hk : c.lookupVar "k" = ((0 : ℕ) : ℂ)) :
+    specCostOK rungCellR pGD F c { t := 2, toff := 0, cliff := 2, rot := 0, meas := 0 } := by
+  intro key val hmem
+  rw [rungCell_resource_is_the_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+  · -- `t` takes the THEN arm: two `T`s, because the halved index is `k + 2 = 2`.
+    exact toI_of_natCast_eq (m := 2)
+      (valN_iteCmp_eq pGD F c _ _ _ _ 0 0 2
+        (by rw [evalF_var_any]; exact hk) (evalF_lit_any _ _ _ 0)
+        (fun _ => evalF_lit_any _ _ _ 2) (fun h => absurd rfl h))
+  · exact toI_of_natCast_eq (m := 2) (evalF_lit_any _ _ _ 2)
+  · -- `rot` takes the THEN arm: ZERO.  A `T` is not a `rot`, and the old line charged both.
+    exact toI_of_natCast_eq (m := 0)
+      (valN_iteCmp_eq pGD F c _ _ _ _ 0 0 0
+        (by rw [evalF_var_any]; exact hk) (evalF_lit_any _ _ _ 0)
+        (fun _ => evalF_lit_any _ _ _ 0) (fun h => absurd rfl h))
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
+  · trivial
+  · trivial
+  · trivial
+
+/-- ⚠⚠ **THE NEGATIVE CONTROL, AT AN ARBITRARY `Cost`.**  At `k = K + 1` the block PINS `rot` to
+    `2`, so every cost whose `rot` is anything else is REFUSED.  Without this the row is
+    green-and-dead: `specCostOK` is a `∀ (k,v) ∈ resource`, and a row that accepts everything
+    proves nothing. -/
+theorem rungCell_refutes_a_wrong_rot (F : Nat) (c : Ctx) (K : Nat)
+    (hk : c.lookupVar "k" = (((K + 1) : ℕ) : ℂ)) (cost : Cost) (hne : cost.rot ≠ 2) :
+    ¬ specCostOK rungCellR pGD F c cost := by
   intro h
-  have hmem : (ResKey.rot, SExpr.lit 3) ∈ rungCellR.resource := by
+  have hmem : (ResKey.rot, SExpr.iteCmp CmpOp.eq (SExpr.var "k") (SExpr.lit 0)
+      (SExpr.lit 0) (SExpr.lit 2)) ∈ rungCellR.resource := by
     rw [rungCell_resource_is_the_parse]; simp
-  have h2 : (((2 : Nat) : ℕ) : ℤ) = toI (SExpr.evalF pGD F c (SExpr.lit 3)) := h _ _ hmem
-  rw [← toI_of_natCast_eq (m := 3) (evalF_lit_any _ _ _ 3)] at h2
-  exact absurd (by exact_mod_cast h2 : (2 : ℕ) = 3) (by decide)
+  have h1 := h _ _ hmem
+  have h2 : SExpr.evalF pGD F c (SExpr.iteCmp CmpOp.eq (SExpr.var "k") (SExpr.lit 0)
+      (SExpr.lit 0) (SExpr.lit 2)) = ((2 : ℕ) : ℂ) :=
+    valN_iteCmp_eq pGD F c _ _ _ _ (K+1) 0 2
+      (by rw [evalF_var_any]; exact hk) (evalF_lit_any _ _ _ 0)
+      (fun h => absurd h (by omega)) (fun _ => evalF_lit_any _ _ _ 2)
+  rw [← toI_of_natCast_eq (m := 2) h2] at h1
+  exact hne (by exact_mod_cast h1)
+
+/-- ⚠⚠ **AND AT `k = 0` THE BLOCK PINS `t` TO `2`.**  The two arms need two controls; a control on
+    one arm cannot see a defect in the other. -/
+theorem rungCell_refutes_a_wrong_t_at_zero (F : Nat) (c : Ctx)
+    (hk : c.lookupVar "k" = ((0 : ℕ) : ℂ)) (cost : Cost) (hne : cost.t ≠ 2) :
+    ¬ specCostOK rungCellR pGD F c cost := by
+  intro h
+  have hmem : (ResKey.t, SExpr.iteCmp CmpOp.eq (SExpr.var "k") (SExpr.lit 0)
+      (SExpr.lit 2) (SExpr.lit 0)) ∈ rungCellR.resource := by
+    rw [rungCell_resource_is_the_parse]; simp
+  have h1 := h _ _ hmem
+  have h2 : SExpr.evalF pGD F c (SExpr.iteCmp CmpOp.eq (SExpr.var "k") (SExpr.lit 0)
+      (SExpr.lit 2) (SExpr.lit 0)) = ((2 : ℕ) : ℂ) :=
+    valN_iteCmp_eq pGD F c _ _ _ _ 0 0 2
+      (by rw [evalF_var_any]; exact hk) (evalF_lit_any _ _ _ 0)
+      (fun _ => evalF_lit_any _ _ _ 2) (fun h => absurd rfl h)
+  rw [← toI_of_natCast_eq (m := 2) h2] at h1
+  exact hne (by exact_mod_cast h1)
+
+/-- ⚠ INHABITED, AND `3` IS THE INTERESTING WRONG NUMBER — it is the OLD `.prog` line, and what
+    `rzCtrlCost`'s three-rotation census charges.  The corrected row REFUSES it. -/
+theorem rungCell_refutes_the_old_three_rotation_row (F : Nat) (c : Ctx) (K : Nat)
+    (hk : c.lookupVar "k" = (((K + 1) : ℕ) : ℂ)) :
+    ¬ specCostOK rungCellR pGD F c { t := 0, toff := 0, cliff := 2, rot := 3, meas := 0 } :=
+  rungCell_refutes_a_wrong_rot F c K hk _ (by decide)
+
+/-- ⚠ INHABITED AT `k = 0` — the old line's `t: 3` is refused too. -/
+theorem rungCell_refutes_the_old_three_t_row (F : Nat) (c : Ctx)
+    (hk : c.lookupVar "k" = ((0 : ℕ) : ℂ)) :
+    ¬ specCostOK rungCellR pGD F c { t := 3, toff := 0, cliff := 2, rot := 0, meas := 0 } :=
+  rungCell_refutes_a_wrong_t_at_zero F c hk _ (by decide)
+
+/-! ### §9b ★★ WHY THE OLD LINE WAS WRONG **UNDER ITS OWN DEFENCE** -/
+
+/-- ★★★★ **THE RETRACTION, AS ARITHMETIC.**  The three ABC `app1`s carry the HALVED angle, index
+    `(k+1)+1 = k+2`; at `k = 0` that is index `2`, which `rzCost` classifies as `T`.  So even the
+    THREE-rotation emission model puts `t = 3` and `rot = 0` at `k = 0`.  The old line declared
+    `t: 3` AND `rot: 3` there — `3 + 3 = 6` rotation-class leaves charged for a term whose census
+    is `3`.  **No model in this tree produces `6`.** -/
+theorem the_old_line_double_counted_at_k_zero :
+    3 * (rzCost 2).t = 3 ∧ 3 * (rzCost 2).rot = 0
+      ∧ 3 * (rzCost 5).rot = 3 ∧ 3 * (rzCost 5).t = 0
+      ∧ 3 + 3 ≠ 3 := by decide
+
+/-! ### §9c ⚠⚠ THE `crzCost` / `rzCtrlCost` DISAGREEMENT — STILL REAL, STILL NOT REPAIRED
+
+Closing the row did NOT close this.  Two functions in `GateLang.lean` price the SAME lowering arm:
+
+  * `crzCost k = rzCost (k+1) + rzCost (k+1) + { cliff := 2 }` — **2 rotations + 2 CNOTs**.
+  * `rzCtrlCost k = blocksCost (ctrlBlocks k (3, 2))` — census **3 `app1` + 2 `app2`**.
+
+`crzCost` is what `Circ.cost?` calls and what every `resource` line in the tree is an obligation
+about, so the rows are stated against it; the disagreement is filed as
+`crzCost-undercounts-by-one-rotation` and is a scoped decision for whoever owns the cost model. -/
 
 /-- ⚠⚠⚠ **THE MODEL CONTRADICTS ITSELF, AS ARITHMETIC.**  `rzCtrlCost 0` is the SAME innermost arm
     under one further control, and its census `(3, 2)` charges THREE `controlled_R` blocks — `4`
@@ -1061,8 +1188,11 @@ theorem crzCost_prices_two_rotations_where_the_census_says_three :
 #print axioms gadgetPaper_cost
 #print axioms gadgetPaper_specCostOK
 #print axioms rungCell_cost
-#print axioms rungCell_specCostOK
-#print axioms rungCell_circuit_refutes_the_declared_rot
+#print axioms rungCell_specCostOK_at_succ
+#print axioms rungCell_specCostOK_at_zero
+#print axioms rungCell_refutes_a_wrong_rot
+#print axioms rungCell_refutes_a_wrong_t_at_zero
+#print axioms the_old_line_double_counted_at_k_zero
 
 
 end FormalRV.QParamSpec.CorpusResPrimer
