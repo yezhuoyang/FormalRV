@@ -259,10 +259,19 @@ def breaks (ts : List Task) : List Nat :=
 
 ⚠ WHOLE-WINDOW, NOT SINGLE-INSTANT.  `others` may contain a task that STARTS inside `b`'s window, so
 the load is not maximal at `t` and testing `t` alone would certify a placement that oversubscribes
-halfway through.  Finite because the load only jumps at `breaks`. -/
-def fitsAt (bg : Res → Nat) (cap : Res → Option Nat) (ts : List Task) (b : Task) (t : Nat) : Bool :=
+halfway through.  Finite because the load only jumps at `breaks`.
+
+★★ `bks` IS THE REGION'S BREAKPOINTS, COMPUTED ONCE AND PASSED IN.
+
+⚠⚠ IT USED TO BE `breaks (others ts b)`, RECOMPUTED INSIDE EVERY CALL — an O(n log n) sort per
+candidate per task, i.e. O(n³ log n) per region, which is why the whole-corpus probe never returned.
+★ USING THE FULL REGION'S BREAKPOINTS INSTEAD OF `others`' IS NOT AN APPROXIMATION: the load being
+swept is over `others`, and it does not jump at `b`'s own boundaries, so the extra instants are
+REDUNDANT — same answer, one sort instead of n. -/
+def fitsAtB (bg : Res → Nat) (cap : Res → Option Nat) (bks : List Nat)
+    (ts : List Task) (b : Task) (t : Nat) : Bool :=
   let C  := others ts b
-  let us := t :: (breaks C).filter (fun u => t < u && u < t + b.dur)
+  let us := t :: bks.filter (fun u => t < u && u < t + b.dur)
   us.all (fun u =>
     Res.all.all (fun r =>
       match cap r with
@@ -274,8 +283,12 @@ def fitsAt (bg : Res → Nat) (cap : Res → Option Nat) (ts : List Task) (b : T
 /-! ## §6. ★★★ THE OBLIGATION. -/
 
 /-- The instants worth testing for an earlier start: the release, plus every breakpoint above it. -/
+def candidatesB (bks : List Nat) (b : Task) (rel : Nat) : List Nat :=
+  rel :: bks.filter (fun u => rel < u && u < b.start)
+
+/-- Legacy shapes, kept so the `bks`-free spelling still reads.  ⚠ Each recomputes the sort. -/
 def candidates (ts : List Task) (b : Task) (rel : Nat) : List Nat :=
-  rel :: (breaks (others ts b)).filter (fun u => rel < u && u < b.start)
+  candidatesB (breaks (others ts b)) b rel
 
 /-- **LOCAL TIGHTNESS.**  `b` starts at its release, or every candidate instant in between was
 infeasible.
@@ -283,32 +296,47 @@ infeasible.
 ★★★ THIS IS THE WHOLE CLAIM.  "We maximised parallelism" is this predicate holding at every
 instruction, and nothing else.  It is a NO-LEFT-SHIFT condition: no node could start earlier holding
 every other node fixed. -/
-def tightAt (P : SysParams) (bg : Res → Nat) (cap : Res → Option Nat)
+def tightAtB (P : SysParams) (bg : Res → Nat) (cap : Res → Option Nat) (bks : List Nat)
     (ts : List Task) (b : Task) : Bool :=
   let rel := releaseOf P ts b
-  b.start == rel || (candidates ts b rel).all (fun t => !fitsAt bg cap ts b t)
+  -- ★ `List.all` SHORT-CIRCUITS on the first feasible instant, so a SLACK instruction is cheap and
+  --   only a genuinely TIGHT one pays for the whole sweep.  That is the right way round: the corpus
+  --   is mostly slack today.
+  b.start == rel || (candidatesB bks b rel).all (fun t => !fitsAtB bg cap bks ts b t)
+
+def tightAt (P : SysParams) (bg : Res → Nat) (cap : Res → Option Nat)
+    (ts : List Task) (b : Task) : Bool :=
+  tightAtB P bg cap (breaks ts) ts b
+
+def fitsAt (bg : Res → Nat) (cap : Res → Option Nat) (ts : List Task) (b : Task) (t : Nat) : Bool :=
+  fitsAtB bg cap (breaks ts) ts b t
 
 /-- **THE SOUNDNESS HALF** — every task starts no earlier than its release and fits where it is.
 ★ CHECKED SEPARATELY FROM TIGHTNESS so a failure says WHICH half broke: an infeasible schedule and a
 merely lazy one are different defects with different repairs. -/
 def scheduleFeasible (P : SysParams) (bg : Res → Nat) (cap : Res → Option Nat)
     (ts : List Task) : Bool :=
-  ts.all (fun b => decide (releaseOf P ts b ≤ b.start) && fitsAt bg cap ts b b.start)
+  let bks := breaks ts
+  ts.all (fun b => decide (releaseOf P ts b ≤ b.start) && fitsAtB bg cap bks ts b b.start)
 
 def scheduleTight (P : SysParams) (bg : Res → Nat) (cap : Res → Option Nat)
     (ts : List Task) : Bool :=
-  ts.all (tightAt P bg cap ts)
+  let bks := breaks ts
+  ts.all (tightAtB P bg cap bks ts)
 
 /-- ⚠ THE FAILURE NAMES THE INSTRUCTION: `(idx, release, start)`.  A bare `false` on a 38 000-node
 program is not a diagnosis. -/
 def slackOps (P : SysParams) (bg : Res → Nat) (cap : Res → Option Nat)
     (ts : List Task) : List (Nat × Nat × Nat) :=
-  (ts.filter (fun b => !tightAt P bg cap ts b)).map (fun b => (b.idx, releaseOf P ts b, b.start))
+  let bks := breaks ts
+  (ts.filter (fun b => !tightAtB P bg cap bks ts b)).map
+    (fun b => (b.idx, releaseOf P ts b, b.start))
 
 /-- ⚠ AND THE INFEASIBLE ONES, likewise named. -/
 def unfitOps (P : SysParams) (bg : Res → Nat) (cap : Res → Option Nat)
     (ts : List Task) : List (Nat × Nat × Nat) :=
-  (ts.filter (fun b => !(decide (releaseOf P ts b ≤ b.start) && fitsAt bg cap ts b b.start))).map
+  let bks := breaks ts
+  (ts.filter (fun b => !(decide (releaseOf P ts b ≤ b.start) && fitsAtB bg cap bks ts b b.start))).map
     (fun b => (b.idx, releaseOf P ts b, b.start))
 
 
