@@ -10995,7 +10995,12 @@ def u3Round (w3 W3a W3b e md tv : Nat) (tanf tbar : Nat → Nat) (u2 : Nat) : Co
       `powerProductRelease(w3)`×2 `2^w3 − w3 − 1` meas each
       `cxCascade(2·w3)`          `2·w3` cliff -/
 def u3Total (w3 W3a W3b e md tv vC : Nat) (tanf tbar : Nat → Nat) : Cost :=
+  -- ⚠ THE `t` KEY READS THE TAIL TOO.  Writing `t := Rounds.t` alone was my first version and it
+  -- is FALSE: the two tail `powerProduct`s carry `2·7·(2^w3 − w3 − 1)` T, which is `7·toffVent(2·w3)`
+  -- — precisely the `7 *` of the spec's `t: 7*toffU3(…)` applied to `toffU3`'s tail summand.  The
+  -- `toffoli` key would have been right and the `t` key wrong by exactly a factor on one summand.
   { t     := (sumCost (W3a - 2) (u3Round w3 W3a W3b e md tv tanf tbar)).t
+             + 2 * (ppCost w3).t
   , toff  := (sumCost (W3a - 2) (u3Round w3 W3a W3b e md tv tanf tbar)).toff
              + 2 * (ppCost w3).toff
   , cliff := (sumCost (W3a - 2) (u3Round w3 W3a W3b e md tv tanf tbar)).cliff
@@ -11076,6 +11081,366 @@ theorem u3_double_reflect_B (w3 W3a W3b tv : Nat) (hWa : 2 ≤ W3a) (hWb : 1 ≤
   exact u3_reflect_outer W3a hWa
     (fun a => ∑ k ∈ Finset.range W3b,
       g (tv + 2 * (a * (2 * W3b) + W3b + k) * 2 ^ (2 * w3)))
+
+
+/-! ### §30d THE CIRCUIT HALF — FOUR LOOP LEVELS, AND A FUEL FLOOR COMPUTED AT EACH
+
+⚠⚠ **THE FUEL FLOOR IS COMPUTED FROM THE PARSED BODY AT EVERY LEVEL, NOT GUESSED AND NOT AN
+UP-SET.**  Writing `F₀` for the fuel AT the call, `elab_call_idM` puts the body at `F₀−1`, and an
+`n`-statement right-nested `⨾` spine puts statement `i` at `F₀−2−i` (the last two share `F₀−1−n`).
+`cost_call_forRange_sum_bdd` concludes at `F+2` with its cell at `F`.  Level by level:
+
+  `gUnloop3HalfA`/`HalfB`  cell = `gUnloop3Step` (+37, §29) ⇒ **+39**.
+  `gUnloop3Round`          FOUR statements: `HalfA`(+39) at `F₀−2`, `ventCorrectAt`(+5) at `F₀−3`,
+                           `accYSwapG`(+6) at `F₀−4`, `HalfB`(+39) at `F₀−4`.  The BINDING demand
+                           is the LAST statement, `F₀−4 ≥ 39` ⇒ **+43** — not the first, which
+                           only needs `41`.
+  `gUnloop3Rounds`         cell = `gUnloop3Round` (+43) ⇒ **+45**.
+  `gUnloop3`               TEN statements: `Rounds`(+45) at `F₀−2` ⇒ `F₀ ≥ 47`; every other demand
+                           is smaller (the next largest is `powerProductRelease`(+13) at `F₀−10`,
+                           i.e. `F₀ ≥ 23`) ⇒ **+47**.
+
+★ THE PRE-FLIGHT INDEPENDENTLY REPORTS `fuel 48, GROUND, fuel-stable` at both live points.  That
+is a MEASUREMENT of the same floor by another program, and it agrees. -/
+
+/-- ★ THE INLINED `mxDescending`, AS A BAND.  ⚠ IT IS INLINED IN THE ARTIFACT AND THE ARTIFACT
+    SAYS WHY (`70_Gidney2025.prog:1126-1132`): the vent loop further down reads THIS band, and the
+    checker credits a read only against a `measure` in the SAME unit.  `Circ.costN?` prices by
+    CONSTRUCTOR, so the inlined band costs exactly what the CALL costs — `mxDescCost` — and this
+    theorem is that sentence rather than a remark. -/
+theorem cost_mx_band {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    (WE qE sE cE : GExpr) (nv : Nat) (hWE : WE.eval eenv aenv = nv) :
+    (elabAt gGadgets aenv (f + 5) eenv
+        (Circ.forRange "b" (.lit 0) WE
+          (Circ.seq (Circ.H qE)
+            (Circ.seq (Circ.measure qE sE) (Circ.cif cE (Circ.X qE)))))).costN? 0 lenv aenv
+      = some (mxDescCost nv) := by
+  refine Eq.trans (cost_forRange_body_sum lenv (f + 4) eenv "b" (.lit 0) WE _
+    (fun _ => ({ cliff := 2, meas := 1 } : Cost)) nv (by simpa using hWE) ?_) ?_
+  · intro k _
+    rw [show f + 4 = f + 1 + 1 + 1 + 1 from rfl]
+    simp only [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_H, FormalRV.QParam.elab_measure,
+      FormalRV.QParam.elab_cif, FormalRV.QParam.elab_X]
+    rfl
+  · simp only [Option.some_inj, mxDescCost, Cost.mk.injEq, Finset.sum_const, Finset.card_range,
+      smul_eq_mul]
+    and_intros <;> first | omega | trivial
+
+set_option maxHeartbeats 1000000 in
+/-- ★ `gUnloop3HalfA` — `W3b` trips of `gUnloop3Step`, the cube DESCENDING in `k2`.
+    ⚠ STATED AT ARBITRARY ARGUMENT `GExpr`s, because this lemma is spent UNDER the `u2` binder of
+    `gUnloop3Rounds` (through `gUnloop3Round`), where `u2` is `.var "u2"` and not a literal. -/
+theorem gUnloop3HalfA_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    (wE WaE WbE elE mdE dbE rbE adE pbE hbE u2E tE roE cbE : GExpr) (mm : MapExpr)
+    (hm : mm.isId = true)
+    (w3v W3av W3bv e mdv tv u2v : Nat) (tanf tbar : Nat → Nat)
+    (hanf : aenv.find? (fun p => p.1 == "Tanf") = some ("Tanf", tanf))
+    (hbar : aenv.find? (fun p => p.1 == "Tbar") = some ("Tbar", tbar))
+    (hwE : wE.eval eenv aenv = w3v) (hWaE : WaE.eval eenv aenv = W3av)
+    (hWbE : WbE.eval eenv aenv = W3bv) (helE : elE.eval eenv aenv = e + 1)
+    (hmdE : mdE.eval eenv aenv = mdv) (htE : tE.eval eenv aenv = tv)
+    (hu2E : u2E.eval eenv aenv = u2v) (hw : 1 ≤ w3v) :
+    (elabAt gGadgets aenv (f + 39) eenv
+        (Circ.call "gUnloop3HalfA"
+          [wE, WaE, WbE, elE, mdE, dbE, rbE, adE, pbE, hbE, u2E, tE, roE, cbE] mm)).costN?
+            0 lenv aenv
+      = some (sumCost W3bv (u3TripA w3v W3av W3bv e mdv tv tanf tbar u2v)) := by
+  obtain ⟨d, hfind, hparams, jE, kE, roE', cbE', hbody⟩ := gUnloop3HalfA_defines
+  rw [show f + 39 = f + 38 + 1 from by omega,
+      FormalRV.QParam.elab_call_idM gGadgets aenv (f + 38) eenv hfind
+        [wE, WaE, WbE, elE, mdE, dbE, rbE, adE, pbE, hbE, u2E, tE, roE, cbE] hm,
+      hparams, hbody]
+  refine Eq.trans (cost_forRange_sum_bdd eenv lenv (f + 37) "k2" _ _ _
+    (u3TripA w3v W3av W3bv e mdv tv tanf tbar u2v) W3bv (by simpa using hWbE) ?_) rfl
+  intro k2 _
+  refine gUnloop3Step_elab_cost (("k2", (0 : Nat) + k2) :: eenv) lenv f
+    _ _ _ _ _ _ _ _ _ _ _ _ _ MapExpr.idM rfl
+    w3v e mdv (u3CubeA w3v W3av W3bv tv u2v k2) tanf tbar hanf hbar
+    (by show (GExpr.lit (wE.eval eenv aenv)).eval _ aenv = w3v; simpa using hwE)
+    (by show (GExpr.lit (elE.eval eenv aenv)).eval _ aenv = e + 1; simpa using helE)
+    (by show (GExpr.lit (mdE.eval eenv aenv)).eval _ aenv = mdv; simpa using hmdE)
+    ?_ hw
+  show (GExpr.add (.lit (tE.eval eenv aenv))
+      (GExpr.mul
+        (GExpr.mul (.lit 2)
+          (GExpr.sub
+            (GExpr.sub
+              (GExpr.add
+                (GExpr.mul
+                  (GExpr.sub (GExpr.sub (.lit (WaE.eval eenv aenv)) (.lit 1))
+                    (.lit (u2E.eval eenv aenv)))
+                  (GExpr.mul (.lit 2) (.lit (WbE.eval eenv aenv))))
+                (.lit (WbE.eval eenv aenv)))
+              (.lit 1))
+            (.var "k2")))
+        (GExpr.pow (.lit 2) (GExpr.mul (.lit 2) (.lit (wE.eval eenv aenv)))))).eval
+      (("k2", (0 : Nat) + k2) :: eenv) aenv
+    = u3CubeA w3v W3av W3bv tv u2v k2
+  simp only [GExpr.eval, List.find?_cons, beq_self_eq_true, Option.map_some, Option.getD_some,
+    hwE, hWaE, hWbE, htE, hu2E, u3CubeA, Nat.zero_add]
+
+set_option maxHeartbeats 1000000 in
+/-- ★ `gUnloop3HalfB` — identical to `HalfA` but for the extra `+ W3b` in the cube, which is what
+    puts the second half of each round on the second `W3b` block of cubes. -/
+theorem gUnloop3HalfB_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    (wE WaE WbE elE mdE dbE rbE adE pbE hbE u2E tE vaE roE cbE : GExpr) (mm : MapExpr)
+    (hm : mm.isId = true)
+    (w3v W3av W3bv e mdv tv u2v : Nat) (tanf tbar : Nat → Nat)
+    (hanf : aenv.find? (fun p => p.1 == "Tanf") = some ("Tanf", tanf))
+    (hbar : aenv.find? (fun p => p.1 == "Tbar") = some ("Tbar", tbar))
+    (hwE : wE.eval eenv aenv = w3v) (hWaE : WaE.eval eenv aenv = W3av)
+    (hWbE : WbE.eval eenv aenv = W3bv) (helE : elE.eval eenv aenv = e + 1)
+    (hmdE : mdE.eval eenv aenv = mdv) (htE : tE.eval eenv aenv = tv)
+    (hu2E : u2E.eval eenv aenv = u2v) (hw : 1 ≤ w3v) :
+    (elabAt gGadgets aenv (f + 39) eenv
+        (Circ.call "gUnloop3HalfB"
+          [wE, WaE, WbE, elE, mdE, dbE, rbE, adE, pbE, hbE, u2E, tE, vaE, roE, cbE] mm)).costN?
+            0 lenv aenv
+      = some (sumCost W3bv (u3TripB w3v W3av W3bv e mdv tv tanf tbar u2v)) := by
+  obtain ⟨d, hfind, hparams, jE, kE, roE', cbE', hbody⟩ := gUnloop3HalfB_defines
+  rw [show f + 39 = f + 38 + 1 from by omega,
+      FormalRV.QParam.elab_call_idM gGadgets aenv (f + 38) eenv hfind
+        [wE, WaE, WbE, elE, mdE, dbE, rbE, adE, pbE, hbE, u2E, tE, vaE, roE, cbE] hm,
+      hparams, hbody]
+  refine Eq.trans (cost_forRange_sum_bdd eenv lenv (f + 37) "k2" _ _ _
+    (u3TripB w3v W3av W3bv e mdv tv tanf tbar u2v) W3bv (by simpa using hWbE) ?_) rfl
+  intro k2 _
+  refine gUnloop3Step_elab_cost (("k2", (0 : Nat) + k2) :: eenv) lenv f
+    _ _ _ _ _ _ _ _ _ _ _ _ _ MapExpr.idM rfl
+    w3v e mdv (u3CubeB w3v W3av W3bv tv u2v k2) tanf tbar hanf hbar
+    (by show (GExpr.lit (wE.eval eenv aenv)).eval _ aenv = w3v; simpa using hwE)
+    (by show (GExpr.lit (elE.eval eenv aenv)).eval _ aenv = e + 1; simpa using helE)
+    (by show (GExpr.lit (mdE.eval eenv aenv)).eval _ aenv = mdv; simpa using hmdE)
+    ?_ hw
+  show (GExpr.add (.lit (tE.eval eenv aenv))
+      (GExpr.mul
+        (GExpr.mul (.lit 2)
+          (GExpr.sub
+            (GExpr.sub
+              (GExpr.add
+                (GExpr.add
+                  (GExpr.mul
+                    (GExpr.sub (GExpr.sub (.lit (WaE.eval eenv aenv)) (.lit 1))
+                      (.lit (u2E.eval eenv aenv)))
+                    (GExpr.mul (.lit 2) (.lit (WbE.eval eenv aenv))))
+                  (.lit (WbE.eval eenv aenv)))
+                (.lit (WbE.eval eenv aenv)))
+              (.lit 1))
+            (.var "k2")))
+        (GExpr.pow (.lit 2) (GExpr.mul (.lit 2) (.lit (wE.eval eenv aenv)))))).eval
+      (("k2", (0 : Nat) + k2) :: eenv) aenv
+    = u3CubeB w3v W3av W3bv tv u2v k2
+  simp only [GExpr.eval, List.find?_cons, beq_self_eq_true, Option.map_some, Option.getD_some,
+    hwE, hWaE, hWbE, htE, hu2E, u3CubeB, Nat.zero_add]
+
+set_option maxHeartbeats 1000000 in
+/-- ★ ONE ROUND.  ⚠ THE `ventCorrectAt` AND THE `accYSwapG` BETWEEN THE TWO HALVES ARE THE ONLY
+    THING IN THIS COLUMN THAT IS NOT A STEP, and together they are `(e+2) + 3·(e+2) = 4·(ell+1)`
+    Cliffords — which is `cliffU3`'s `(WA-2)*4*(ellW+1)` divided by the trip count.  Neither
+    touches a table, so neither appears in any other key. -/
+theorem gUnloop3Round_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    (wE WaE WbE elE mdE dbE rbE adE pbE hbE u2E tE vaE roE cbE : GExpr) (mm : MapExpr)
+    (hm : mm.isId = true)
+    (w3v W3av W3bv e mdv tv u2v : Nat) (tanf tbar : Nat → Nat)
+    (hanf : aenv.find? (fun p => p.1 == "Tanf") = some ("Tanf", tanf))
+    (hbar : aenv.find? (fun p => p.1 == "Tbar") = some ("Tbar", tbar))
+    (hwE : wE.eval eenv aenv = w3v) (hWaE : WaE.eval eenv aenv = W3av)
+    (hWbE : WbE.eval eenv aenv = W3bv) (helE : elE.eval eenv aenv = e + 1)
+    (hmdE : mdE.eval eenv aenv = mdv) (htE : tE.eval eenv aenv = tv)
+    (hu2E : u2E.eval eenv aenv = u2v) (hw : 1 ≤ w3v) :
+    (elabAt gGadgets aenv (f + 43) eenv
+        (Circ.call "gUnloop3Round"
+          [wE, WaE, WbE, elE, mdE, dbE, rbE, adE, pbE, hbE, u2E, tE, vaE, roE, cbE] mm)).costN?
+            0 lenv aenv
+      = some (u3Round w3v W3av W3bv e mdv tv tanf tbar u2v) := by
+  obtain ⟨d, hfind, hparams, vcE, cbBE, hbody⟩ := gUnloop3Round_defines
+  rw [show f + 43 = f + 42 + 1 from by omega,
+      FormalRV.QParam.elab_call_idM gGadgets aenv (f + 42) eenv hfind
+        [wE, WaE, WbE, elE, mdE, dbE, rbE, adE, pbE, hbE, u2E, tE, vaE, roE, cbE] hm,
+      hparams, hbody,
+      show f + 42 = f + 39 + 1 + 1 + 1 from by omega]
+  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq
+    (gUnloop3HalfA_elab_cost eenv lenv f _ _ _ _ _ _ _ _ _ _ _ _ _ _ MapExpr.idM rfl
+      w3v W3av W3bv e mdv tv u2v tanf tbar hanf hbar
+      (by show (GExpr.lit (wE.eval eenv aenv)).eval _ aenv = w3v; simpa using hwE)
+      (by show (GExpr.lit (WaE.eval eenv aenv)).eval _ aenv = W3av; simpa using hWaE)
+      (by show (GExpr.lit (WbE.eval eenv aenv)).eval _ aenv = W3bv; simpa using hWbE)
+      (by show (GExpr.lit (elE.eval eenv aenv)).eval _ aenv = e + 1; simpa using helE)
+      (by show (GExpr.lit (mdE.eval eenv aenv)).eval _ aenv = mdv; simpa using hmdE)
+      (by show (GExpr.lit (tE.eval eenv aenv)).eval _ aenv = tv; simpa using htE)
+      (by show (GExpr.lit (u2E.eval eenv aenv)).eval _ aenv = u2v; simpa using hu2E) hw)
+    (FormalRV.QParamSpec.Grover.cost_seq
+    (ventCorrectAt_elab_cost eenv lenv (f + 36) _ _ _ _ _ MapExpr.idM rfl (e + 2) ?_)
+    (FormalRV.QParamSpec.Grover.cost_seq
+    (accYSwapG_elab_cost eenv lenv (f + 34) _ _ _ _ _ MapExpr.idM rfl (e + 2) ?_)
+    (gUnloop3HalfB_elab_cost eenv lenv f _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ MapExpr.idM rfl
+      w3v W3av W3bv e mdv tv u2v tanf tbar hanf hbar
+      (by show (GExpr.lit (wE.eval eenv aenv)).eval _ aenv = w3v; simpa using hwE)
+      (by show (GExpr.lit (WaE.eval eenv aenv)).eval _ aenv = W3av; simpa using hWaE)
+      (by show (GExpr.lit (WbE.eval eenv aenv)).eval _ aenv = W3bv; simpa using hWbE)
+      (by show (GExpr.lit (elE.eval eenv aenv)).eval _ aenv = e + 1; simpa using helE)
+      (by show (GExpr.lit (mdE.eval eenv aenv)).eval _ aenv = mdv; simpa using hmdE)
+      (by show (GExpr.lit (tE.eval eenv aenv)).eval _ aenv = tv; simpa using htE)
+      (by show (GExpr.lit (u2E.eval eenv aenv)).eval _ aenv = u2v; simpa using hu2E) hw)))) ?_
+  · show (GExpr.add (.lit (elE.eval eenv aenv)) (.lit 1)).eval _ aenv = e + 2
+    simp only [GExpr.eval, helE]
+  · show (GExpr.add (.lit (elE.eval eenv aenv)) (.lit 1)).eval _ aenv = e + 2
+    simp only [GExpr.eval, helE]
+  · simp only [Option.some_inj, FormalRV.QParamSpec.Grover.cost_add_eq, u3Round,
+      ventCorrectCost, Cost.mk.injEq]
+    and_intros <;> first | omega | trivial
+
+set_option maxHeartbeats 1000000 in
+/-- ★ `gUnloop3Rounds` — `W3a − 2` rounds.  ⚠ AT `W3a = 2` THIS IS THE EMPTY SUM, which is exactly
+    why the anti-vacuity witness below is at `W3a = 3` and the header forbids measuring here. -/
+theorem gUnloop3Rounds_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    (wE WaE WbE elE mdE dbE rbE adE pbE hbE tE vaE roE cbE : GExpr) (mm : MapExpr)
+    (hm : mm.isId = true)
+    (w3v W3av W3bv e mdv tv : Nat) (tanf tbar : Nat → Nat)
+    (hanf : aenv.find? (fun p => p.1 == "Tanf") = some ("Tanf", tanf))
+    (hbar : aenv.find? (fun p => p.1 == "Tbar") = some ("Tbar", tbar))
+    (hwE : wE.eval eenv aenv = w3v) (hWaE : WaE.eval eenv aenv = W3av)
+    (hWbE : WbE.eval eenv aenv = W3bv) (helE : elE.eval eenv aenv = e + 1)
+    (hmdE : mdE.eval eenv aenv = mdv) (htE : tE.eval eenv aenv = tv) (hw : 1 ≤ w3v) :
+    (elabAt gGadgets aenv (f + 45) eenv
+        (Circ.call "gUnloop3Rounds"
+          [wE, WaE, WbE, elE, mdE, dbE, rbE, adE, pbE, hbE, tE, vaE, roE, cbE] mm)).costN?
+            0 lenv aenv
+      = some (sumCost (W3av - 2) (u3Round w3v W3av W3bv e mdv tv tanf tbar)) := by
+  obtain ⟨d, hfind, hparams, cbE', hbody⟩ := gUnloop3Rounds_defines
+  rw [show f + 45 = f + 44 + 1 from by omega,
+      FormalRV.QParam.elab_call_idM gGadgets aenv (f + 44) eenv hfind
+        [wE, WaE, WbE, elE, mdE, dbE, rbE, adE, pbE, hbE, tE, vaE, roE, cbE] hm,
+      hparams, hbody]
+  refine Eq.trans (cost_forRange_sum_bdd eenv lenv (f + 43) "u2" _ _ _
+    (u3Round w3v W3av W3bv e mdv tv tanf tbar) (W3av - 2) ?_ ?_) rfl
+  · show (GExpr.sub (.lit (WaE.eval eenv aenv)) (.lit 2)).eval eenv aenv - (0 : Nat) = W3av - 2
+    simp only [GExpr.eval, hWaE, Nat.sub_zero]
+  · intro u2 _
+    exact gUnloop3Round_elab_cost (("u2", (0 : Nat) + u2) :: eenv) lenv f
+      _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ MapExpr.idM rfl
+      w3v W3av W3bv e mdv tv u2 tanf tbar hanf hbar
+      (by show (GExpr.lit (wE.eval eenv aenv)).eval _ aenv = w3v; simpa using hwE)
+      (by show (GExpr.lit (WaE.eval eenv aenv)).eval _ aenv = W3av; simpa using hWaE)
+      (by show (GExpr.lit (WbE.eval eenv aenv)).eval _ aenv = W3bv; simpa using hWbE)
+      (by show (GExpr.lit (elE.eval eenv aenv)).eval _ aenv = e + 1; simpa using helE)
+      (by show (GExpr.lit (mdE.eval eenv aenv)).eval _ aenv = mdv; simpa using hmdE)
+      (by show (GExpr.lit (tE.eval eenv aenv)).eval _ aenv = tv; simpa using htE)
+      (by show (GExpr.var "u2").eval (("u2", (0 : Nat) + u2) :: eenv) aenv = u2
+          simp only [GExpr.eval, List.find?_cons, beq_self_eq_true, Option.map_some,
+            Option.getD_some, Nat.zero_add])
+      hw
+
+
+/-! ### §30e `gUnloop3` ITSELF — `Rounds` AND A TEN-STATEMENT TAIL -/
+
+theorem gUnloop3_defines :
+    ∃ d : GadgetDef, GadgetEnv.find gGadgets "gUnloop3" = some d
+      ∧ d.params = ["w3", "W3a", "W3b", "ell", "modulus", "dlogBase", "resBase", "addrBase",
+                    "ppBase", "helpBase", "tOff", "ventC", "ventA", "recBase", "cb"]
+      ∧ ∃ mzE qE sE cE vcE r1E r2E : GExpr, d.body =
+          Circ.seq
+            (Circ.call "gUnloop3Rounds"
+              [.var "w3", .var "W3a", .var "W3b", .var "ell", .var "modulus", .var "dlogBase",
+               .var "resBase", .var "addrBase", .var "ppBase", .var "helpBase", .var "tOff",
+               .var "ventA", .var "recBase", .var "cb"] MapExpr.idM)
+          (Circ.seq
+            (Circ.call "mzDescending"
+              [GExpr.add (.var "ell") (.lit 1), GExpr.add (.var "helpBase") (.lit 1), .lit 3, mzE]
+              MapExpr.idM)
+          (Circ.seq
+            (Circ.forRange "b" (.lit 0) (GExpr.add (.var "ell") (.lit 1))
+              (Circ.seq (Circ.H qE) (Circ.seq (Circ.measure qE sE) (Circ.cif cE (Circ.X qE)))))
+          (Circ.seq
+            (Circ.call "cxCascade"
+              [GExpr.mul (.lit 2) (.var "w3"), .lit 3, GExpr.add (.var "dlogBase") (.lit 1),
+               .lit 1, .var "addrBase"] MapExpr.idM)
+          (Circ.seq
+            (Circ.call "powerProduct" [.var "w3", .var "addrBase", .var "ppBase"] MapExpr.idM)
+          (Circ.seq
+            (Circ.call "powerProduct"
+              [.var "w3", GExpr.add (.var "addrBase") (.var "w3"),
+               GExpr.add (.var "ppBase") (GExpr.pow (.lit 2) (.var "w3"))] MapExpr.idM)
+          (Circ.seq
+            (Circ.forRange "b" (.lit 0) (GExpr.add (.var "ell") (.lit 1))
+              (Circ.cif vcE
+                (Circ.call "maskedPhaseFlips"
+                  [.var "w3", .var "w3", .var "ppBase",
+                   GExpr.add (.var "ppBase") (GExpr.pow (.lit 2) (.var "w3")),
+                   GExpr.add (GExpr.mul (.var "ventC") (.lit 4096))
+                     (GExpr.mul (.var "b") (GExpr.pow (.lit 2) (.var "w3")))] MapExpr.idM)))
+          (Circ.seq
+            (Circ.call "powerProductRelease"
+              [.var "w3", .var "addrBase", .var "ppBase", r1E] MapExpr.idM)
+          (Circ.seq
+            (Circ.call "powerProductRelease"
+              [.var "w3", GExpr.add (.var "addrBase") (.var "w3"),
+               GExpr.add (.var "ppBase") (GExpr.pow (.lit 2) (.var "w3")), r2E] MapExpr.idM)
+            (Circ.call "cxCascade"
+              [GExpr.mul (.lit 2) (.var "w3"), .lit 3, GExpr.add (.var "dlogBase") (.lit 1),
+               .lit 1, .var "addrBase"] MapExpr.idM))))))))) :=
+  ⟨_, rfl, rfl, _, _, _, _, _, _, _, rfl⟩
+
+set_option maxHeartbeats 2000000 in
+/-- ★★★★★★ **`gUnloop3`'s CIRCUIT HALF.**  Ten statements; fuel `f + 47`, computed in §30d's
+    header and independently confirmed by the pre-flight's `fuel 48, GROUND, fuel-stable`.
+
+⚠ THE ARGUMENTS ARE `.lit`s HERE, AND THAT IS §23d's DELIBERATE NARROWING.  `gUnloop3` is called
+from `gOnePrime` under no binder of its own, so nothing needs it at arbitrary argument
+expressions; the lemmas that ARE spent under a binder — `gUnloop3Step_elab_cost` (§29) and
+`gUnloop3Round_elab_cost`/`gUnloop3HalfA_elab_cost`/`_HalfB_` above — are all fully general, and
+those are the ones the four loop levels apply. -/
+theorem gUnloop3_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    (mm : MapExpr) (hm : mm.isId = true)
+    (w3v W3av W3bv e mdv dbv rbv abv pbv hbv tv vCv vAv rcv cbv : Nat) (tanf tbar : Nat → Nat)
+    (hanf : aenv.find? (fun p => p.1 == "Tanf") = some ("Tanf", tanf))
+    (hbar : aenv.find? (fun p => p.1 == "Tbar") = some ("Tbar", tbar))
+    (hw : 1 ≤ w3v) :
+    (elabAt gGadgets aenv (f + 47) eenv
+        (Circ.call "gUnloop3"
+          [.lit w3v, .lit W3av, .lit W3bv, .lit (e + 1), .lit mdv, .lit dbv, .lit rbv, .lit abv,
+           .lit pbv, .lit hbv, .lit tv, .lit vCv, .lit vAv, .lit rcv, .lit cbv] mm)).costN?
+            0 lenv aenv
+      = some (u3Total w3v W3av W3bv e mdv tv vCv tanf tbar) := by
+  obtain ⟨d, hfind, hparams, mzE, qE, sE, cE, vcE, r1E, r2E, hbody⟩ := gUnloop3_defines
+  rw [show f + 47 = f + 46 + 1 from by omega,
+      FormalRV.QParam.elab_call_idM gGadgets aenv (f + 46) eenv hfind
+        [GExpr.lit w3v, .lit W3av, .lit W3bv, .lit (e + 1), .lit mdv, .lit dbv, .lit rbv,
+         .lit abv, .lit pbv, .lit hbv, .lit tv, .lit vCv, .lit vAv, .lit rcv, .lit cbv] hm,
+      hparams, hbody,
+      show f + 46 = f + 37 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 from by omega]
+  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq
+    (gUnloop3Rounds_elab_cost eenv lenv f _ _ _ _ _ _ _ _ _ _ _ _ _ _ MapExpr.idM rfl
+      w3v W3av W3bv e mdv tv tanf tbar hanf hbar rfl rfl rfl rfl rfl rfl hw)
+    (FormalRV.QParamSpec.Grover.cost_seq
+    (mzDescending_elab_cost eenv lenv (f + 38) _ _ _ _ MapExpr.idM rfl (e + 2) rfl)
+    (FormalRV.QParamSpec.Grover.cost_seq
+    (cost_mx_band eenv lenv (f + 38) _ _ _ _ (e + 2) rfl)
+    (FormalRV.QParamSpec.Grover.cost_seq
+    (cxCascade_elab_cost eenv lenv (f + 39) _ _ _ _ _ MapExpr.idM rfl (2 * w3v) rfl)
+    (FormalRV.QParamSpec.Grover.cost_seq
+    (gPowerProduct_elab_cost eenv lenv (f + 34) _ _ _ MapExpr.idM rfl w3v rfl hw)
+    (FormalRV.QParamSpec.Grover.cost_seq
+    (gPowerProduct_elab_cost eenv lenv (f + 33) _ _ _ MapExpr.idM rfl w3v rfl hw)
+    (FormalRV.QParamSpec.Grover.cost_seq
+    (gVent_band_cost eenv lenv (f + 31) _ _ _ _ _ _ _ MapExpr.idM rfl
+      (e + 2) w3v w3v (vCv * 4096) tbar hbar rfl (fun _ => rfl) (fun _ => rfl) ?_)
+    (FormalRV.QParamSpec.Grover.cost_seq
+    (gPowerProductRelease_elab_cost eenv lenv (f + 25) _ _ _ _ MapExpr.idM rfl w3v rfl)
+    (FormalRV.QParamSpec.Grover.cost_seq
+    (gPowerProductRelease_elab_cost eenv lenv (f + 24) _ _ _ _ MapExpr.idM rfl w3v rfl)
+    (cxCascade_elab_cost eenv lenv (f + 34) _ _ _ _ _ MapExpr.idM rfl (2 * w3v) rfl)
+    ))))))))) ?_
+  · intro kk
+    show (GExpr.add (GExpr.mul (.lit vCv) (.lit 4096))
+        (GExpr.mul (.var "b") (GExpr.pow (.lit 2) (.lit w3v)))).eval
+          (("b", (GExpr.lit 0).eval eenv aenv + kk) :: eenv) aenv
+      = vCv * 4096 + kk * 2 ^ w3v
+    simp only [GExpr.eval, List.find?_cons, beq_self_eq_true, Option.map_some,
+      Option.getD_some, Nat.zero_add]
+  · simp only [Option.some_inj, FormalRV.QParamSpec.Grover.cost_add_eq, u3Total, mzDescCost,
+      mxDescCost, cxCascadeCost, ppCost, ppRelCost, Cost.mk.injEq]
+    and_intros <;> first | omega | trivial
 
 
 end FormalRV.Audit.Gidney2025.ResourceProof
