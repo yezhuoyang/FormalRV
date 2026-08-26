@@ -626,6 +626,12 @@ home; leaving it in `Shor` made it unreachable from `Primer`, which imports Rail
 
 def bitN (e k : Nat) : Nat := if Nat.testBit e k then 1 else 0
 
+/-- ★ `bit` IS 0 OR 1.  ⚠ Lives HERE, with the `bitN` it is about, not in whichever lane needed
+it first: `60_GE2021.prog`'s `xorBitAt` chain and its `ppSpec` product both spend it, and a
+ℕ-subtraction side condition somewhere else will want it next. -/
+theorem bitN_lt_two (x k : Nat) : bitN x k < 2 := by
+  unfold bitN; cases Nat.testBit x k <;> decide
+
 /-- ★★★★★ `bit` AS A VALUE, over ANY `DefEnv` that declares it. -/
 theorem bit_value_gen (de : DefEnv)
     (hlk : de.find? (fun p => p.1 == "bit")
