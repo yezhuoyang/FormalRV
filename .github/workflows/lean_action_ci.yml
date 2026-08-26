@@ -103,3 +103,10 @@ jobs:
       # body, a demand that exceeds the supply, or a live logical qubit left without idle extraction.
       - name: .sysprog resource/spec/machine obligation (cache-proof)
         run: lake env lean FormalRV/QParamSpecSys/Pins.lean
+      # ⚠⚠ Laws: the ONLY place `tightAt` is ever evaluated — the parallelism obligation, its
+      # satisfiability control, and the `delayBy` negative control.  It was outside the build graph
+      # AND outside CI while its own header claimed both spellings were here.  A `.sysprog` edit
+      # does not invalidate an olean, so `lake build` reported it green against a corpus its guards
+      # had never been re-run on.
+      - name: .sysprog schedule/tightness laws (cache-proof)
+        run: lake env lean FormalRV/QParamSpecSys/Laws.lean

@@ -20,6 +20,12 @@ import FormalRV.QParamSpec.Core.SourceLoad
 
 open FormalRV.QParamQEC
 
+/-- ⚠ `21_merge_batch.qec` IS DELIBERATELY ABSENT, and the omission is not an oversight to fix by
+adding it.  `QECStmt.mergeBatch` carries no `MergedBlk` — no type, no name, no `with anc[lo,hi)` —
+so those three are simply not in the term and `Render` cannot emit a line either reader accepts.
+It prints the short form, which is REFUSED, exactly as `mergeOp t none` does.  Adding the file here
+would report a failure that no printer fix can close; the fix is the constructor's arity (24 match
+sites in 16 files), recorded at `Render.lean`'s `.mergeBatch` arm. -/
 def examples : List String :=
   [ "10_memory_parametric", "11_memory_loop", "12_loop_seam", "13_gadget_call"
   , "14_mixed_axis_merge", "15_if_guard", "16_magic", "17_ppmrot"

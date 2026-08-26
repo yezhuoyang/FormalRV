@@ -39,22 +39,46 @@ import FormalRV.QParamSpec.Core.SourceLoad
 
 open FormalRV.QParamQEC FormalRV.QParamPPM FormalRV.QEC FormalRV.QEC.Kernel
 
-/-- source path, output name, and the parameter point the `codes:` line is sized at. -/
-def jobs : List (String × String × List (String × Nat)) :=
-  [ ("FormalRV/PPM/Examples/01_primer.qppm",    "01_primer",    [("n", 2)])
-  , ("FormalRV/PPM/Examples/10_DJ.qppm",        "10_DJ",        [("n", 4), ("a", 5), ("rec", 1)])
-  , ("FormalRV/PPM/Examples/20_Grover.qppm",    "20_Grover",    [("n", 4), ("k", 2), ("s", 1), ("anc", 1), ("rec", 1)])
-  , ("FormalRV/PPM/Examples/30_MeasAdder.qppm", "30_MeasAdder", [("n", 2)])
-  , ("FormalRV/PPM/Examples/ex_DJ.qppm",        "ex_DJ",        [("n", 4), ("a", 5), ("rec", 1)])
-  , ("FormalRV/PPM/Examples/ex_Grover.qppm",    "ex_Grover",    [("n", 4), ("k", 2), ("s", 1), ("anc", 1), ("rec", 1)])
-  , ("FormalRV/PPM/Examples/ex_Lookup.qppm",    "ex_Lookup",    [("n", 4), ("d", 2)])
-  , ("FormalRV/PPM/Examples/ex_MeasAdder.qppm", "ex_MeasAdder", [("n", 2)])
-  , ("FormalRV/PPM/Examples/cuccaro.qppm",      "cuccaro",      [("n", 3)])
-  , ("FormalRV/PPM/Examples/gidney.qppm",       "gidney",       [("n", 3)])
-  , ("FormalRV/PPM/Examples/modmult.qppm",      "modmult",      [("n", 3)])
-  , ("FormalRV/PPM/Examples/40_Lookup.qppm",    "40_Lookup",    [("n", 4), ("d", 2)])
-  , ("FormalRV/Audit/GidneyEkera2021/60_GE2021.qppm",  "60_GE2021",     [("n", 4)])
-  , ("FormalRV/Audit/Gidney2025/70_Gidney2025.qppm",   "70_Gidney2025", [("n", 4)]) ]
+/-- **★★ THE CODE DISTANCE IS PER JOB, AND FOR THE TWO AUDITED PAPERS IT IS THE PAPER'S OWN.**
+
+`d` used to be the literal `3` at five sites in this file (`LowerCtx.ofDistance 3`,
+`rotatedSurface 3` twice, and the `"3"` printed into two `codes:` lines).  That is the right default
+for the teaching corpus — `01_primer` … `ex_MeasAdder` are read by hand — and the WRONG one for the
+two paper artifacts, whose whole point is to be the resource statement the paper makes:
+
+  · `60_GE2021` — **d = 27**, the rotated surface patch `[[729,1,27]]`.
+    `Audit/GidneyEkera2021/Infra/PhysicalSyndrome.lean:145` (`ge2021Distance := 27`) and
+    `Infra/L4_Code.lean:26` (`n := 1568 = 2(d+1)²` with spacing, `d := 27`).
+  · `70_Gidney2025` — **d = 25**, the HOT patch `[[625,1,25]]`.
+    `Audit/Gidney2025/L4_Code.lean:29` (`{ n := 1352, k := 1, d := 25 }`, `1352 = 2·26²`) and
+    `Codegen.lean:51` ("a HOT distance d=25 surface code").
+
+⚠ THE `[[n,k,d]]` IN THE EMITTED `codes:` LINE IS THE **CODE**, NOT THE FOOTPRINT.  The papers quote
+`2(d+1)²` — 1568 and 1352 — which is a patch's physical FOOTPRINT including its syndrome ancillas and
+inter-patch spacing.  `CSSCode.n` is the DATA qubit count of the rotated patch, `d²`: 729 and 625.
+Writing the paper's footprint into `[[n,…]]` would be refused by `parseCodeType`, and rightly — it
+would claim `rotatedSurface 27` has 1568 data qubits.  The two numbers are both true and they are
+about different things.
+
+⚠ CHANGING `d` IS NOT COSMETIC — it moves five derived columns at once: `rounds=d` on every extract
+and decode, the syndrome band `rounds × Σ checkCount` (`checkCount = d² - 1` per patch), the merge
+ancilla `chainAncTiles d k = k·d - 1`, and the merged block's `Σ n`.  Which is why it is ONE field
+here rather than a constant repeated per site. -/
+def jobs : List (String × String × Nat × List (String × Nat)) :=
+  [ ("FormalRV/PPM/Examples/01_primer.qppm",    "01_primer",    3, [("n", 2)])
+  , ("FormalRV/PPM/Examples/10_DJ.qppm",        "10_DJ",        3, [("n", 4), ("a", 5), ("rec", 1)])
+  , ("FormalRV/PPM/Examples/20_Grover.qppm",    "20_Grover",    3, [("n", 4), ("k", 2), ("s", 1), ("anc", 1), ("rec", 1)])
+  , ("FormalRV/PPM/Examples/30_MeasAdder.qppm", "30_MeasAdder", 3, [("n", 2)])
+  , ("FormalRV/PPM/Examples/ex_DJ.qppm",        "ex_DJ",        3, [("n", 4), ("a", 5), ("rec", 1)])
+  , ("FormalRV/PPM/Examples/ex_Grover.qppm",    "ex_Grover",    3, [("n", 4), ("k", 2), ("s", 1), ("anc", 1), ("rec", 1)])
+  , ("FormalRV/PPM/Examples/ex_Lookup.qppm",    "ex_Lookup",    3, [("n", 4), ("d", 2)])
+  , ("FormalRV/PPM/Examples/ex_MeasAdder.qppm", "ex_MeasAdder", 3, [("n", 2)])
+  , ("FormalRV/PPM/Examples/cuccaro.qppm",      "cuccaro",      3, [("n", 3)])
+  , ("FormalRV/PPM/Examples/gidney.qppm",       "gidney",       3, [("n", 3)])
+  , ("FormalRV/PPM/Examples/modmult.qppm",      "modmult",      3, [("n", 3)])
+  , ("FormalRV/PPM/Examples/40_Lookup.qppm",    "40_Lookup",    3, [("n", 4), ("d", 2)])
+  , ("FormalRV/Audit/GidneyEkera2021/60_GE2021.qppm",  "60_GE2021",     27, [("n", 4)])
+  , ("FormalRV/Audit/Gidney2025/70_Gidney2025.qppm",   "70_Gidney2025", 25, [("n", 4)]) ]
 
 /-- **THE LOWERING CONTEXT — WITHOUT ROUTING.**
 
@@ -66,7 +90,7 @@ records why: `ResourceKernel.canMerge` demands `s.grant.isSome`, so a corridor-f
 `Kern.step` REFUSES at the merge.  That consequence is unchanged and is not hidden — it is now the
 consequence of a ruling rather than of a default nobody chose.  ★ The flag existing is why this is
 a one-line change and not a rewrite: the decision was always meant to be somebody's. -/
-def corridorFree : LowerCtx := { LowerCtx.ofDistance 3 with emitCorridor := false }
+def corridorFree (d : Nat) : LowerCtx := { LowerCtx.ofDistance d with emitCorridor := false }
 
 /-- **THE LOWERING CONTEXT WITH A REAL ANCILLA PATCH.**
 
@@ -81,8 +105,8 @@ out — so it is distinct from every data patch by construction.
 ★ MEASURED: the whole corpus uses exactly ONE ancilla slot (`ancPatch0` and `ancPatch0 + 0` are the
 only offsets that appear), which is `Lower.lean` §H's *"an implicitly-recycled single slot"*.  So
 one extra patch is enough, and `q:` grows by exactly one. -/
-def ctxFor (width : Nat) : LowerCtx :=
-  { corridorFree with ancBand := ⟨"Q", .lit width, 1⟩ }
+def ctxFor (d width : Nat) : LowerCtx :=
+  { corridorFree d with ancBand := ⟨"Q", .lit width, 1⟩ }
 
 /-- **★★ THE COMPILER READS BACK WHAT IT JUST WROTE.**
 
@@ -95,12 +119,24 @@ def verdictOf (out : String) : String :=
   | .ok _    => "✔ parses"
   | .error e => s!"✗ NOT IN THE LANGUAGE — {e.take 88}"
 
-def main : IO Unit := do
+/-- **★ A RUN WITH ARGUMENTS EMITS ONLY THE JOBS IT NAMES.**
+
+⚠ This is not a convenience.  `FormalRV/QEC/Exercises/` is written by several sessions, and a
+compiler whose only mode is "regenerate all fourteen" cannot be used to add one artifact without
+overwriting the other thirteen from whatever the current lowering happens to produce.  With no
+arguments the behaviour is exactly what it was: the whole job list. -/
+def main (args : List String) : IO Unit := do
+  let sel := args.filter (fun a => !a.startsWith "-")
+  let all := jobs
+  let jobs := if sel.isEmpty then all else all.filter (fun j => sel.contains j.2.1)
+  if jobs.isEmpty then
+    IO.println s!"no job matches {sel} — known: {(all.map (fun j => j.2.1))}"
+    return
   let mut prog := 0
   let mut lib := 0
   let mut refused := 0
   let mut okp := 0
-  for (src, nm, pt) in jobs do
+  for (src, nm, dist, pt) in jobs do
     let txt ← FormalRV.QParamSpec.Core.SourceLoad.loadProg src
     match Parser.parseFile txt with
     | .error e => IO.println s!"{nm}: PARSE FAILED: {e.take 120}"; refused := refused + 1
@@ -114,7 +150,7 @@ def main : IO Unit := do
         --   `max 1` keeps the `codes:` line from declaring ZERO patches, which the reader refuses.
         let width := Nat.max (qE.eval env) 1
         -- ★ width data patches + ONE ancilla patch, at index `width`.
-        let fam : BlockFamily := ⟨"Q", width + 1, Codes.Surface.rotatedSurface 3, 1⟩
+        let fam : BlockFamily := ⟨"Q", width + 1, Codes.Surface.rotatedSurface dist, 1⟩
         let base : File.QecFile :=
           -- ⚠ ONLY THE PARAMETERS THE WITNESS BINDS.  A `.qppm` declares rotation parameters
           --   (`theta`, `phaseNum`, `phaseDen`) that this lowering never reaches — every rotation
@@ -127,7 +163,7 @@ def main : IO Unit := do
           , qubits := AncBand.addN qE (.lit 1), cbits := cE, anc := .lit 0, prog := .skip, claims := [] }
         if f.prog matches .nop then
           -- ── LIBRARY ────────────────────────────────────────────────────────────────────────
-          match lowerEnvOf (ctxFor width) f.gadgets with
+          match lowerEnvOf (ctxFor dist width) f.gadgets with
           | .error e => IO.println s!"{nm}: LIBRARY, gadgets REFUSED: {e.take 120}"
                         refused := refused + 1
           | .ok lg =>
@@ -148,9 +184,10 @@ def main : IO Unit := do
             --   ⚠ MERGED types get `none` — nothing constructs them (`PPM_TO_SURGERY.md` §2) and
             --   they never back a register, so the enforcement does not reach them.
             let tys : List File.CodeType :=
-              ⟨"Surface", 9, 1, "3", File.declOfCode (Codes.Surface.rotatedSurface 3),
-               some (Codes.Surface.rotatedSurface 3)⟩
-                :: mts.map (fun t => ⟨t.1, t.2.1, t.2.2, "3", none, none⟩)
+              ⟨"Surface", dist * dist, 1, toString dist,
+               File.declOfCode (Codes.Surface.rotatedSurface dist),
+               some (Codes.Surface.rotatedSurface dist)⟩
+                :: mts.map (fun t => ⟨t.1, t.2.1, t.2.2, toString dist, none, none⟩)
             let out := renderLibrary { base with types := tys } gs
             IO.FS.writeFile s!"FormalRV/QEC/Exercises/{nm}.qec" out
             let ns := gs.foldl (fun a g => a + QECProg.nodes g.2.2.1) 0
@@ -165,8 +202,8 @@ def main : IO Unit := do
           -- ⚠ `lowerBody` builds its OWN `LowerCtx.ofDistance` internally, so it never saw the flag —
           --   the gadgets came out corridor-free and the PROGRAM body did not.  `lowerWith` takes
           --   the context explicitly, which is the whole reason it exists beside `lowerBody`.
-          match lowerEnvOf (ctxFor width) f.gadgets,
-                (lowerWith (ctxFor width) f.gadgets f.prog).map Prod.fst with
+          match lowerEnvOf (ctxFor dist width) f.gadgets,
+                (lowerWith (ctxFor dist width) f.gadgets f.prog).map Prod.fst with
           | .error e, _ => IO.println s!"{nm}: REFUSED: {e.take 200}"; refused := refused + 1
           | _, .error e => IO.println s!"{nm}: REFUSED: {e.take 200}"; refused := refused + 1
           | .ok lg, .ok p =>
@@ -214,9 +251,10 @@ def main : IO Unit := do
             --   ⚠ MERGED types get `none` — nothing constructs them (`PPM_TO_SURGERY.md` §2) and
             --   they never back a register, so the enforcement does not reach them.
             let tys : List File.CodeType :=
-              ⟨"Surface", 9, 1, "3", File.declOfCode (Codes.Surface.rotatedSurface 3),
-               some (Codes.Surface.rotatedSurface 3)⟩
-                :: mts.map (fun t => ⟨t.1, t.2.1, t.2.2, "3", none, none⟩)
+              ⟨"Surface", dist * dist, 1, toString dist,
+               File.declOfCode (Codes.Surface.rotatedSurface dist),
+               some (Codes.Surface.rotatedSurface dist)⟩
+                :: mts.map (fun t => ⟨t.1, t.2.1, t.2.2, toString dist, none, none⟩)
             let qregs : List File.RegDecl := [⟨"Surface", FormalRV.QEC.Parametric.IdxExpr.lit (width + 1), "Q"⟩]
             -- ★★★ THE `resource` LINE — WITHOUT IT THE COST OBLIGATION PASSES VACUOUSLY.
             --   `claims := []` meant `File.checkClaims` had nothing to compare, so every emitted

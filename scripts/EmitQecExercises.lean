@@ -226,18 +226,25 @@ def main : IO Unit := do
   emit "30_MeasAdder" [("n",3)] 16
   emit "40_Lookup"    [("d",2),("W",4),("addrBase",0),("ancBase",8),("posBase",16),
                        ("posStride",1),("ctlW",20)] 28
-  emit "60_GE2021"
-    [("bits",2),("cm",1),("N",3),("Ninv",3),("pBase",0),("wBase",4),("accBase",8),
-     ("addBase",10),("wExp",1),("wMul",1),("W",1),("w",2),("gSep",1),("pieceLen",1),
-     ("addrZone",14),("expWire",20),("recBase",24),("numMults",1),("numWin",1),
-     ("numWinMul",1),("tSize",2),("ctrl",30),("cb",0),("nA",1),
-     ("ehM",2),("ehL",0),("ehD",2),("dim",64)] 68
-  emit "70_Gidney2025"
-    [("P",1),("m",2),("mx",1),("my",1),("D",2),("cl",1),("ell",1),("f",1),
-     ("w1",1),("W1",2),("w3",1),("W3a",1),("W3b",1),("w4",1),("W4",1),
-     ("trunc",1),("maskBits",1),("gradBits",1),("top",64),("recTop",64),("ehLogD",1),
-     ("expBase",0),("dlogBase",8),("accBase",16),("resBase",24),("helpBase",32),
-     ("addrBase",40),("ppBase",44),("recBase",48),("gradBase",52),("cb",0),
-     ("primeStride",4),("offL1",0),("offL3a",0),("offL3b",0),("offL3c",0),("offL4",0)] 72
+  -- ⚠⚠ `60_GE2021` AND `70_Gidney2025` ARE **NOT EMITTED HERE ANY MORE.**  They are owned by
+  --    `scripts/EmitQecPapers.lean`, which writes the SAME two paths — and two owners for one path
+  --    is not a redundancy, it is a race whose loser is whichever ran last.
+  --
+  --    The two differ in a way that is not cosmetic:
+  --      · `EmitQecPapers` emits at the PAPER'S distance (d = 27 and d = 25); this file is `DIST = 27`
+  --        for everything, which is wrong for Gidney2025.
+  --      · `EmitQecPapers` writes EVERY factor of every measured product.  `renderMeas` here still
+  --        carries a single-axis pre-filter (`sameAxis`, §`renderMeas`) that turns a mixed-axis
+  --        product into a `#` COMMENT — and comments are then stripped, so the statement leaves no
+  --        trace.  Measured on these two programs: 418 of GE2021's 2697 and 278 of Gidney2025's
+  --        1573 measurements.  `File.lean:948-955` records that a single-axis gate is exactly the
+  --        hole that lost 873 of 5,485 measurements once already.
+  --      · this file validates with `Parser.parseProgram`, the OLDER reader, which DOES refuse a
+  --        mixed axis (`ParserProgram.lean:388` → `Parser.commonAxis`) — so it would report its own
+  --        output as good while the reader that actually binds these files rejects the premise.
+  --
+  --    ★ The four `emit` calls above are left as they are: they are the teaching corpus, they are
+  --      all `d = 3`… except that `DIST = 27` here too, which is why nothing above is regenerated
+  --      from this file either.  It is kept for the `.prog → PPM → surgery` chain it documents.
 
 #eval main

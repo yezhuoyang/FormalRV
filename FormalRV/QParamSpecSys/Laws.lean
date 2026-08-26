@@ -780,8 +780,9 @@ passing — or failing — for free on any of them.
    rather than fixed, because fixing it changes `record_bits` in every `resource` line.
 
 ⚠ PINNED ON ONE SMALL REGION.  `releaseOf` is quadratic and `candidates` adds a factor; the
-whole-corpus probe above did not finish inside 900 s.  `surfaceRound` is the named region — 44
-instructions, the [[9,1,3]] extraction round every listing calls — and it is where the claim is
+whole-corpus probe above did not finish inside 900 s.  `surfaceRound` is the named region — 52
+instructions (MEASURED; this line said 44 while the pin below said 52), the [[9,1,3]] extraction
+round every listing calls — and it is where the claim is
 CHECKED rather than merely reported. -/
 
 /-- The `surfaceRound` gadget body, from the parsed primer. -/
@@ -825,7 +826,22 @@ So `scheduleTightFile` is **FALSE** on every listing.  Slack fell by about a thi
 away.  `surfaceRound` is the region the emitter's model and the checker's agree on exactly; the
 gap lives in the OTHER regions — `probe`, and the `<program>` body where calls are placed — and
 that gap is unexplained as of this writing.  It is the next thing to chase, not a rounding error.
-⚠ `feasible=false` on `10_DJ`/`ex_DJ` ALSO PERSISTS after the scheduler landed. -/
+✅⚠⚠⚠ **BOTH DIAGNOSES THIS FILE CARRIED WERE WRONG, AND AN ADVERSARIAL PASS FOUND THEM.**
+
+1. `feasible=false` on `10_DJ`/`ex_DJ` was recorded here as the idle-extraction background
+   overrunning `surface_d3`'s decoders.  **It was not a cap violation at all.**  `tasksOfRegion`
+   handed every `forRange` a literal `start = 0` while the emitter folds a loop's placement into
+   its printed body times, so `releaseOf ≤ b.start` failed by construction — 13/13 loop tasks on
+   `10_DJ`, every loop in the corpus.  FIXED: a loop starts at its body's earliest window.
+
+2. The unexplained slack — `probe` idx 4, released 0, placed 1250 — was `callTask` resolving a
+   call ONE LEVEL (`resolveStep`) while `windows` drops a residual `.call`.  **151 of `10_DJ`'s
+   162 call statements became tasks with no sites, no bands and zero demand on all five axes.**
+   Only the two HAND-WRITTEN listings were clean, because their callees are leaves.  FIXED.
+
+3. The 216/269/115 `waw` "write-after-write edges on a single-assignment record space", reported
+   as a finding TWICE, was an artifact of `scheduleWitness` flattening every region into one list
+   while `idx` is region-local.  FIXED: per-region, then summed.  **Re-measure before quoting it.** -/
 #guard FormalRV.QParamSpecSys.scheduleTight P3 FormalRV.QParamSpecSys.noBackground srCap srTasks
 #guard (FormalRV.QParamSpecSys.slackOps P3 FormalRV.QParamSpecSys.noBackground
           srCap srTasks).length == 0
@@ -858,3 +874,54 @@ fail: the FIRST instruction of the region starts at its release, so `tightAt` ho
 #guard (srTasks.head?.map (fun t =>
           FormalRV.QParamSpecSys.tightAt P3 FormalRV.QParamSpecSys.noBackground srCap srTasks t))
        == some true
+
+
+/-! ## §11b. ⚠⚠⚠ **THE SECOND DISJUNCT HAD NO TEST ANYWHERE IN THIS REPO.**
+
+`tightAt` is `b.start == rel || (candidates …).all (¬fitsAt …)`.  MEASURED on `srTasks`: **all 52
+tasks short-circuit on the FIRST disjunct**, so `candidatesB`, `fitsAtB`, `loadAt` and `srCap` are
+never evaluated by §11's positive pin — and `scheduleTight` returns the same verdict with EVERY AXIS
+UNBOUNDED.  On this corpus the predicate is operationally "every start equals its dependence release":
+a pure dependence-graph property with **zero resource content**.
+
+⚠⚠ `unboundedAxes ms == 0` WAS QUOTED AS "the companion that matters — tightness is not passing, or
+failing, for free on any axis".  That was wrong: the axes are declared, and nothing consults them.
+A companion that reports a number the check never reads is not a companion.
+
+★ THESE TWO GUARDS ARE THE MISSING TEST.  Two tasks on DISJOINT sites, so no dependence edge orders
+them and the first disjunct cannot fire; the second starts after the first purely because of demand.
+The pair straddles `srCap .gates = 4`.
+
+⚠ THE DEMAND IS ON `gates` ALONE.  A `fun _ => dem` fixture loads all five axes, and
+  `factories` has a cap of ONE — so `dem = 2` saturated the WRONG axis and the pair came out
+  "tight" for a reason that had nothing to do with the gate limit under test. -/
+
+private def satTasks (dem : Nat) : List FormalRV.QParamSpecSys.Task :=
+  [ { idx := 0, start := 0,    dur := 1000, siteHold := 1000
+    , sites := [(FormalRV.System.SysProg.Reg.data, 0)], writes := [], reads := []
+    , adaptive := false, isDecode := false, demand := fun r => if r == FormalRV.QParamSpecSys.Res.gates then dem else 0 },
+    { idx := 1, start := 1000, dur := 1000, siteHold := 1000
+    , sites := [(FormalRV.System.SysProg.Reg.data, 1)], writes := [], reads := []
+    , adaptive := false, isDecode := false, demand := fun r => if r == FormalRV.QParamSpecSys.Res.gates then dem else 0 } ]
+
+/-! ★ THE ANTI-VACUITY COMPANION, STATED RATHER THAN HIDDEN: the second task is NOT ordered by a
+dependence, so its release is 0 and only the resource conjunct can justify its start. -/
+#guard ((satTasks 3).filter (fun t => t.idx == 1)).all
+         (fun t => FormalRV.QParamSpecSys.releaseOf P3 (satTasks 3) t == 0)
+
+/-! ★★ **SATURATED ⇒ TIGHT.**  `3 + 3 = 6 > 4`, so the second task could NOT have run at 0 and
+starting at 1000 is justified.  This is the ONLY place the second disjunct is exercised. -/
+#guard FormalRV.QParamSpecSys.scheduleTight P3 FormalRV.QParamSpecSys.noBackground srCap (satTasks 3)
+
+/-! ★★ **AND NOT SATURATED ⇒ NOT TIGHT.**  `2 + 2 = 4 ≤ 4` fits, so the same delay is now
+unjustified and the predicate refuses it.  One unit of demand is the whole difference — which is what
+says the CAP is being read rather than a constant returned. -/
+#guard !FormalRV.QParamSpecSys.scheduleTight P3 FormalRV.QParamSpecSys.noBackground srCap (satTasks 2)
+
+/-! ★ AND THE CAP ITSELF IS LOAD-BEARING: with every axis UNBOUNDED the saturated pair stops being
+tight, because nothing can block.  ⚠ This is the guard that would have caught the inert companion. -/
+#guard !FormalRV.QParamSpecSys.scheduleTight P3 FormalRV.QParamSpecSys.noBackground
+         (fun _ => none) (satTasks 3)
+
+/-! ⚠ AND THE FACT §11's PIN HIDES: **zero** of `surfaceRound`'s 52 tasks reach the sweep. -/
+#guard (srTasks.filter (fun b => b.start != FormalRV.QParamSpecSys.releaseOf P3 srTasks b)).length == 0

@@ -157,6 +157,32 @@ NRES = len(RES)
 #                 ↑routingBandwidth=4     ↑factoryCount=1
 CAP = (4, 4, 8, 1, 1024)
 
+# ★★★ **THE CAPS ARE SWEEPABLE, AND THAT IS AN EXPERIMENT, NOT A CONVENIENCE.**
+#   `SYSCAP=gates=1,decoders=2` overrides them for ONE run.  The point is FALSIFIABILITY: if
+#   `max_parallel_gates` were not actually constraining the scheduler, the emitted makespan would
+#   be INVARIANT to this knob — and a bound nothing responds to is a bound in name only.  Sweeping
+#   it is the only way to tell a live constraint from a decorative one.
+#   ⚠ A cap of 0 is REFUSED: it admits no schedule at all, and an infeasible sweep point would
+#     present as a hang rather than as an answer.
+_capenv = os.environ.get("SYSCAP", "").strip()
+if _capenv:
+    _c = list(CAP)
+    for _kv in _capenv.split(","):
+        _k, _v = _kv.split("=")
+        _k = _k.strip()
+        if _k not in RES:
+            raise SystemExit("SYSCAP: unknown axis %r; expected one of %s" % (_k, list(RES)))
+        _n = int(_v)
+        if _n <= 0:
+            raise SystemExit("SYSCAP: %s=%d — a cap of 0 admits no schedule" % (_k, _n))
+        _c[RES.index(_k)] = _n
+    CAP = tuple(_c)
+
+# ★ AND AN OUTPUT DIRECTORY.  A sweep must NEVER write the shipped corpus: another session (or a
+#   subagent) may be measuring it, and two runs writing one file is how a measurement gets silently
+#   spoiled.  That has already happened twice on this rail.
+_outdir = os.environ.get("SYSOUT", "").strip()
+
 # ⚠ A REGISTER LETTER IS PART OF THE SITE KEY.  `QParamSpecSys.Schedule.SiteKey` is `Reg × Nat`:
 #   `a[0]` and `d[0]` are DIFFERENT QUBITS and a scheduler that keys on the index alone draws an
 #   edge between two things that never touch.  Small ints so the key hashes deterministically —
@@ -2171,7 +2197,7 @@ def report_staleness():
         if not f.endswith(".qec"):
             continue
         nm = f[:-4]
-        out = os.path.join(SYSDIR, nm + ".sysprog")
+        out = os.path.join(_outdir or SYSDIR, nm + ".sysprog")
         want = hashlib.sha256(
             io.open(os.path.join(QECDIR, f), encoding="utf-8").read().encode("utf-8")
         ).hexdigest()[:16]
@@ -2198,7 +2224,7 @@ def main(argv):
     rc = 0
     for nm in names:
         qec = os.path.join(QECDIR, nm + ".qec")
-        out = os.path.join(SYSDIR, nm + ".sysprog")
+        out = os.path.join(_outdir or SYSDIR, nm + ".sysprog")
         try:
             txt = compile_file(qec)
         except Exception as e:                       # noqa: BLE001

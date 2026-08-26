@@ -36,33 +36,65 @@
   * **`transit` AND `request_ancilla` ARE STILL CORPUS-UNTESTED.**  Two of the ten opcodes appear
     only in `RoundTrip.lean §1`'s hand-built programs.
   * ★ **THE SIX SYSTEM-PARAMETER COLUMNS ARE NOT** — see §1b–§1d'.  All six are exercised by real
-    emitted text, three of them only by the two deliberately-parallel artifacts.
+    emitted text, and since the greedy scheduler landed only ONE of them still depends on a
+    hand-written artifact for its meaning: `peak_factories`, which no schedule on a ONE-FACTORY
+    device can drive above `1`, so `96_ParallelMagic_d3` and its four-factory bank remain the only
+    place that column is evidence (§1d').  `peak_decoders`, `peak_routes` and `peak_gates` are
+    measured on `10_DJ`/`20_Grover`/`30_MeasAdder` now (§1, §5b'').
   * **`01_primer` PRICES AT ALL ZEROS**, because its `.qec` is a gadget LIBRARY with no `program`
     block.  ⚠ That is not a listing that does nothing — `gadgets: 17`, `nodes: 1174` — and
     `gadgetSpansOK` is the only thing that actually walks its bodies.
 
-  ## ⚠⚠⚠ 2026-08-25 — **EVERY TIME IN THIS FILE IS NANOSECONDS NOW, AND FOUR PINS BECAME FINDINGS**
+  ## ⚠⚠⚠ 2026-08-25 — **EVERY TIME IN THIS FILE IS NANOSECONDS NOW, AND THREE OF THE FOUR FINDINGS
+  ARE REPAIRED — WHICH IS WHY THREE PINS FLIPPED**
 
   The hold model stopped being `opHold d` (surface-code CYCLES, indexed by a code distance) and
   became `opHoldNs P` (atomic hardware latencies, read from the listing's own `machine { … }`
   block).  Every `3` that used to be the first argument here was a code distance being passed as a
-  timing model; it is a `SysParams` now, and `d` has left this layer.  Four consequences are pinned
-  BELOW AS DEFECTS rather than adjusted away, because each is a number that moved without any
-  schedule changing:
+  timing model; it is a `SysParams` now, and `d` has left this layer.  Four consequences were pinned
+  BELOW AS DEFECTS rather than adjusted away; three have since been repaired, and each repair shows
+  up here as A PIN THAT MOVED WITHOUT ANY SCHEDULE CHANGING:
 
-  1. **`bandwidth` COLLAPSED TO `1`** (§1b).  `opSyndromeRate` divides bits by a NANOSECOND hold
-     while the key is still `bandwidth_bits_us` and the supply is `syndromeBandwidth` — the one
-     supply column that is now 1000× permissive.
-  2. **`magicSupplyOK` STOPPED REFUSING** (§7).  `distillPeriod := 135` is in CYCLES and `makespan`
-     is in ns, so a 1 ms schedule is credited 7 444 distillation slots.  `magicSupplyOKAt` at the
-     machine's own `magic_state_latency_ns` still refuses, and both are pinned.
-  3. **`gadgetSpanOK` DISCARDS THE SPAN'S UNIT** (§7).  It compares an ns makespan against
-     `g.span.value.eval`, so `spans 6 µs` reads as `6`.  Harmless today only because every listing
-     writes `ns`.
-  4. **THE TWO EMITTERS DISAGREE BY 16×** (§4).  `10_DJ`'s `surfaceRound` costs 15 700 ns from
-     atomic latencies; `90_PhysExtraction_d3` prices the same circuit at 252 000 ns because its
-     Lean emitter still works in cycles.  That agreement WAS the only independent check this timing
-     model had.
+  1. ✅ **`bandwidth` HAD COLLAPSED TO `1`** (§1b).  `opSyndromeRate` divided bits by a NANOSECOND
+     hold under a key named `bandwidth_bits_us`, against a supply in bits/µs — the column read `1`
+     on every listing and this one supply check was ~1000× permissive.  FIXED: `8` on `10_DJ`, `10`
+     on `20_Grover`, and `machineFits … [("bandwidth", 1)]` now REFUSES where it used to pass.
+  2. ✅ **`magicSupplyOK` HAD STOPPED REFUSING** (§7).  `distillPeriod := 135` was in CYCLES and
+     `makespan` in ns, so a 1 ms schedule was credited 7 444 distillation slots.  FIXED: it divides
+     by `P.magicLatencyNs` now, and the hungry fixture's pin flipped `true` → `false`.
+  3. ✅ **`gadgetSpanOK` HAD DISCARDED THE SPAN'S UNIT** (§7).  It compared an ns makespan against
+     `g.span.value.eval`, so `spans 4 µs` read as `4`.  FIXED by `Time.toNs`: the µs fixture's pin
+     flipped `false` → `true`, and a genuinely short µs span is still refused.
+  4. ⚠ **THE TWO EMITTERS STILL DISAGREE, AND THE GAP WIDENED TO 38.6×** (§4).  `10_DJ`'s
+     `surfaceRound` costs 6 525 ns under the greedy schedule; `90_PhysExtraction_d3` prices the same
+     circuit at 252 000 ns because its Lean emitter still works in cycles AND still serialises.
+     That agreement WAS the only independent check this timing model had.
+
+  ## ⚠⚠⚠ 2026-08-25 — **THE EMITTER IS A GREEDY LIST SCHEDULER NOW, AND THAT IS WHY THE PEAK
+  COLUMNS MEAN ANYTHING**
+
+  `scripts/emit_sysprog_from_qec.py` replaced its serial clock: every instruction starts at the
+  earliest instant at or after its dependence release at which it FITS, against the five axes the
+  `machine { … }` block declares.  Makespans fell ~2.4× (`10_DJ`: 6 766 975 → 2 821 875 ns) and,
+  far more importantly, **`overlap` stopped being `0`**.
+
+  ★ `overlap` WAS THE COMPANION THAT SAID *"every peak below is a maximum over ONE instruction"*.
+  It reads 1 817 / 35 276 / 13 490 windows on `10_DJ` / `20_Grover` / `30_MeasAdder` now, so
+  `peak_decoders`, `peak_routes` and `peak_gates` are measurements of CONCURRENCY on real emitted
+  text rather than restatements of one instruction's weight.  Two of the nine listings are still
+  serial and are pinned as such: `01_primer` (whose program is `skip`) and `90_PhysExtraction_d3`
+  (a different, un-migrated emitter).
+
+  ⚠⚠ **AND THE COROLLARY: `startsMonotone` AND `serialFits` ARE `false` ON THE EMITTED CORPUS NOW.**
+  They are SHAPE claims, not soundness ones — `#sys_resource` enforces them only on a listing whose
+  own `spec` block declares `overlap: 0` — so §5 pins the REFUSAL rather than dropping the line.
+  `siteExclusive`, the soundness property, still holds everywhere, and on a listing that is no
+  longer serial it is the only thing standing between the schedule and a physically impossible one.
+
+  ⚠ **WHAT IS STILL UNCHECKED: TIGHTNESS.**  `#sys_resource` reports *"no `schedule` block —
+  PARALLELISM UNCHECKED"* on all nine.  `FormalRV/QParamSpecSys/Schedule.lean` can certify a
+  schedule feasible and locally tight (`tightAt`), but no listing opts in yet, so nothing in this
+  file holds the emitter to its own greedy discipline — only to the ceilings it must not exceed.
 
   ## ★ THE NUMBERS CROSS-VALIDATE, AND THAT IS WHAT MAKES THEM EVIDENCE
 
@@ -115,11 +147,16 @@ supply, and `#sys_resource` above refuses on any of the three ways that can go w
 peak that disagrees with the computed one, a demand that exceeds the supply, and a shape claim
 (`overlap`) that the schedule does not have.
 
-⚠⚠⚠ **READ THIS BEFORE QUOTING A PEAK.**  On a SERIAL listing — `overlap: 0`, which is seven of the
-nine — `peak_decoders`, `peak_factories` and `peak_routes` are maxima over ONE INSTRUCTION.  They are
-true and they are about nothing.  Two artifacts exist to make them mean something and they are the
-only two on which those three columns are evidence: `95_ParallelExtraction_d3` (§1d, decoders and
-routes) and `96_ParallelMagic_d3` (§1d', factories). -/
+⚠⚠⚠ **READ THIS BEFORE QUOTING A PEAK.**  On a SERIAL listing — `overlap: 0` — `peak_decoders`,
+`peak_factories` and `peak_routes` are maxima over ONE INSTRUCTION: true, and about nothing.  That
+used to be SEVEN of the nine, and the two hand-written artifacts `95_ParallelExtraction_d3` (§1d)
+and `96_ParallelMagic_d3` (§1d') existed solely to make those columns mean something.
+
+★★ **THE GREEDY EMITTER CHANGED THAT: `overlap` IS NON-ZERO ON EVERY COMPILED LISTING NOW**, so the
+peak columns are evidence on `10_DJ`, `20_Grover`, `30_MeasAdder`, `ex_DJ` and `ex_MeasAdder` as
+well.  Exactly two remain serial and both for a stated reason: `01_primer` (program is `skip`, so
+every column is `0`) and `90_PhysExtraction_d3` (emitted by `scripts/EmitPhysExtraction.lean`, which
+still serialises — see §4). -/
 
 /-! ### ★★★ THE TIMING PARAMETERS — A `SysParams`, NOT A CODE DISTANCE.
 
@@ -156,61 +193,91 @@ of which name the actual cause. -/
 private def specAt (f : Parser.SysFile) : SysSpec :=
   specOf P3 f.env (resolved f)
 
-/-! ★ THE SERIAL CORPUS, MEASURED.
+/-! ★★★ THE COMPILED CORPUS, MEASURED — AND IT IS NOT SERIAL ANY MORE.
 
-⚠⚠ **`peak_routes` IS STILL A `1` AND THAT IS STILL THE VACUITY — BUT `peak_decoders` IS NOT.**  It
-read `1` on every serial listing until `idle_extract` existed, and the `6` below is not concurrency:
-it is ONE instruction whose `wDecodeAt` weight is its own declared patch count.  A patch holding
-data is extracted and decoded EVERY ROUND, so a listing's real decoder demand is its live-patch
-population and not the explicit `decode_syndrome` count — which is why the figure moved without the
-schedule changing.  ★ `overlap = 0` beside it is what says the `6` is a maximum over one
-instruction; the parallel listing's `4` is a maximum over four. -/
+⚠⚠⚠ **`overlap` IS THE PIN TO READ FIRST, AND IT MOVED FROM `0` TO A FIVE-FIGURE COUNT.**  It was
+the COMPANION that said *"this listing is serial, so every peak beside it is a maximum over ONE
+instruction"* — the three `#guard … .overlap == 0` lines this section used to carry were the reason
+`peak_decoders`, `peak_routes` and `peak_gates` could not be quoted as concurrency.  The greedy list scheduler in
+`scripts/emit_sysprog_from_qec.py` deleted that caveat: 1 817 of `10_DJ`'s 2 050 windows overlap a
+neighbour, 35 276 of `20_Grover`'s 38 880, 13 490 of `30_MeasAdder`'s 23 432.  ★ **SO THE PEAK
+COLUMNS BELOW ARE MEANINGFUL FOR THE FIRST TIME**, and every other number in this section has to be
+re-read in that light rather than merely re-pinned.
+
+⚠⚠ **`peak_routes` WAS `1` AND IS `2` — the vacuity it recorded is gone.**  It read `1` on every
+serial listing because one instruction was ever in flight; `2` is two routing corridors open at
+once, which is a claim about the schedule and not about `wRoute`.
+
+★ **`peak_decoders` DID NOT MOVE, AND THAT IS ITSELF THE RESULT.**  The `6` was already not
+concurrency: it is ONE `idle_extract` whose `wDecodeAt` weight is its own declared patch count, and
+a patch holding data is extracted and decoded EVERY ROUND.  Parallelising the foreground did not
+raise it, so `10_DJ`'s decoder demand is still set by its live-patch population — the background —
+and not by anything the scheduler overlapped. -/
 #guard (specAt djSys).peakDecode == 6
-#guard (specAt djSys).peakRoute == 1
-#guard (specAt djSys).overlap == 0
-#guard (specAt groverSys).overlap == 0
-#guard (specAt measAddSys).overlap == 0
+#guard (specAt djSys).peakRoute == 2
+#guard (specAt djSys).overlap == 1817
+#guard (specAt groverSys).overlap == 35276
+#guard (specAt measAddSys).overlap == 13490
 
-/-! ★★ **BUT `peak_qubits` IS NOT VACUOUS ON A SERIAL LISTING, AND THAT IS THE ONE GENUINE SURPRISE
-IN THIS SECTION.**  A qubit's lifetime runs from the `alloc_ancilla` that resets it to the
-`consumes` that retires it, and that spans MANY serially-scheduled instructions — so liveness is not
-a window-overlap property and survives serialisation.  `20_Grover` holds 1 439 qubits live at `n=4`
-while never touching more than 11 at once. -/
-#guard (specAt djSys).peakQubits == 58
-#guard (specAt groverSys).peakQubits == 1439
-#guard (specAt measAddSys).peakQubits == 566
-#guard (specAt groverSys).peakWidth == 11
+/-! ⚠ AND THE TWO THAT ARE STILL SERIAL, PINNED AS SUCH — otherwise "the corpus is parallel" would
+be a claim nothing in this file could contradict.  `01_primer`'s program is `skip`; `90_` comes from
+the other emitter (§4), which still lays its 52 physical operations end to end.
+★ `90_` IS PRICED AT `R = 3` BECAUSE IT HAS NO `witness` LINE — the same override §1 passes on the
+command, written out here so this pin is at the same parameter point as that report. -/
+private def physEnv : String → Nat := fun s => if s == "R" then 3 else 0
+#guard (specAt primerSys).overlap == 0
+#guard (specOf P3 physEnv (resolved physSys)).overlap == 0
+#guard (specOf P3 physEnv (resolved physSys)).runtimeNs == 753550
 
-/-! ⚠ AND THE TWO ARE DIFFERENT QUESTIONS — sizing a board by the instantaneous WIDTH would
-under-count `20_Grover` by a factor of 130. -/
-#guard (specAt groverSys).peakQubits > 100 * (specAt groverSys).peakWidth
+/-! ★★ **`peak_qubits` WAS THE ONE COLUMN THAT WAS NEVER VACUOUS, AND IT MOVED LEAST.**  A qubit's
+lifetime runs from the `alloc_ancilla` that resets it to the `consumes` that retires it, and that
+spans MANY instructions whether or not they overlap — so liveness is not a window-overlap property
+and survived serialisation.  Parallelising therefore only nudged it: `20_Grover` 1 439 → 1 446,
+`10_DJ` 58 → 65, `30_MeasAdder` 566 → 573, each `+7` and each because the greedy schedule keeps a
+few more ancillas open at once, not because it allocates more.
 
-/-! ⚠⚠⚠ **THE BANDWIDTH COLUMN HAS COLLAPSED TO `1`, AND IT IS A UNIT DEFECT, NOT A MEASUREMENT.**
+⚠⚠ **`peak_width` IS THE OPPOSITE, AND ITS MOVE IS THE WHOLE STORY OF THIS COMMIT: 11 → 328.**
+Instantaneous width IS a window-overlap property, so under a serial clock it could never exceed one
+instruction's site count.  A 30× jump is what the scheduler actually did. -/
+#guard (specAt djSys).peakQubits == 65
+#guard (specAt groverSys).peakQubits == 1446
+#guard (specAt measAddSys).peakQubits == 573
+#guard (specAt groverSys).peakWidth == 328
+#guard (specAt djSys).peakWidth == 19
 
-It read `24` on `10_DJ` and `32` on `20_Grover` under the cycle model, where a decode held `d = 3`
-cycles and `opSyndromeRate` computed `⌈72/3⌉`.  A decode now holds `decoder_latency_ns = 10 000`,
-and `opSyndromeRate` divides the SAME bit count by that NANOSECOND hold — so every decode in the
-corpus ingests fewer bits than nanoseconds it holds and the ceiling is `1`.
+/-! ⚠ AND THE TWO ARE STILL DIFFERENT QUESTIONS — but the GAP is now evidence rather than an
+artefact of serialisation.  Sizing `20_Grover`'s board by the instantaneous width would under-count
+it 130-fold under the serial clock (1 439 against 11); it still under-counts, by 4.4-fold (1 446
+against 328).  ⚠⚠ **THE FACTOR MOVED BECAUSE THE SCHEDULE DID, NOT BECAUSE A DEFECT WAS FIXED** —
+so the pin is restated at the measured separation instead of being deleted as "no longer dramatic".
+Both figures are pinned exactly above; this is the claim that neither may be substituted for the
+other. -/
+#guard (specAt groverSys).peakQubits > 4 * (specAt groverSys).peakWidth
 
-⚠ THE KEY IS STILL CALLED `bandwidth_bits_us` AND THE FIGURE IS NOW BITS PER **NANOSECOND**.
-`opSyndromeRate`'s own docstring says *"This is BITS per µs"* and reconciles it against
-`Machine.syndromeBandwidth` on the assumption `1 cycle = 1 µs` — an assumption `opHoldNs` deleted.
-The demand is therefore compared against `syndromeBandwidth: 1024` after being divided by 1000, so
-the supply check on this one column is three orders of magnitude permissive.
+/-! ✅⚠⚠⚠ **THE BANDWIDTH COLUMN HAD COLLAPSED TO `1`, AND THAT WAS A UNIT DEFECT RATHER THAN A
+MEASUREMENT.  IT IS FIXED, AND THE PIN MOVED `1` → `8`.**
 
-★ PINNED AS THE MEASUREMENT IT IS rather than adjusted to look like the old one: `1` is what the
-walk computes, and the note beside it is what says the number is not yet worth quoting. -/
-/-! ✅ **8 bits/µs, NOT `1`.**  This was pinned at `1` and the `1` WAS THE DEFECT: `opSyndromeRate`
-divided bits by a NANOSECOND hold under a key named `bandwidth_bits_us`, against a supply in
-bits/µs — the column collapsed to 1 on every listing and the link was ~1000× under-sized. -/
+`opSyndromeRate` divided a bit count by a NANOSECOND hold while the key was `bandwidth_bits_us` and
+the supply `syndromeBandwidth: 1024` was in bits/µs — so every decode in the corpus ingested fewer
+bits than nanoseconds it held, the ceiling was `1` on every listing, and this one supply check was
+three orders of magnitude permissive.  The tell was that a column read the SAME value on nine
+listings of wildly different decode volume.
+
+⚠ **THIS PIN DID NOT MOVE BECAUSE THE SCHEDULE CHANGED.**  `8` and `10` are what the corrected rate
+computes; the greedy schedule can only raise the figure by overlapping decodes (§1d shows that on
+`95_`, where four concurrent decodes SUM to `4`), and `10_DJ`'s decodes do not overlap each other.
+★ The companion that says the fix bites is in §1c: a supply of `1` is now REFUSED. -/
 #guard (specAt djSys).bandwidth == 8
 #guard (specAt groverSys).bandwidth == 10
 
 /-! ★ RUNTIME IS A TIME, WITH ITS UNIT — not a bare `Nat` of cycles.
 ⚠⚠ `.ns`, NOT `.us`.  `makespan` folds `opHoldNs`, so the value was ALWAYS nanoseconds and the
 stamp said microseconds; every downstream `Time.toNs` of it was 1000× too large.  The unit is the
-claim, and this is the pin that holds it. -/
-#guard makespanTime P3 djSys.env (resolved djSys) == ⟨.lit 6766975, .ns⟩
+claim, and this is the pin that holds it.
+⚠ THE VALUE MOVED `6 766 975` → `2 821 875` — a 2.40× speed-up, and PURELY the greedy schedule.
+Nothing about the hold model changed: the same 2 050 instructions with the same `opHoldNs` durations
+now start earlier.  The UNIT is what this pin is about and it did not move. -/
+#guard makespanTime P3 djSys.env (resolved djSys) == ⟨.lit 2821875, .ns⟩
 #guard (makespanTime P3 djSys.env (resolved djSys)).unit == TimeUnit.ns
 
 /-! ## §1c. ★★★ THE DEMAND/SUPPLY OBLIGATION, AND ITS BOUNDARY.
@@ -231,24 +298,29 @@ exact list is what makes a sixth key that goes missing again a build error. -/
 #guard machineFits P3 groverSys.env (resolved groverSys)
          (machineSupply FormalRV.System.Machine.surface_d3)
 
-/-! ⚠⚠⚠ **AND THE BOUNDARY, ON REAL CORPUS DATA.**  `20_Grover` holds 1 439 qubits live: it fits a
-board of 1 439 and does NOT fit one of 1 438.  Without this, "passes" and "cannot fail" look
+/-! ⚠⚠⚠ **AND THE BOUNDARY, ON REAL CORPUS DATA.**  `20_Grover` holds 1 446 qubits live: it fits a
+board of 1 446 and does NOT fit one of 1 445.  Without this, "passes" and "cannot fail" look
 identical — which is the failure `reactionOK` was caught in until its own boundary was found.
-⚠ IT WAS 1 297 BEFORE the corpus gained `idle_extract`; the instruction names a patch and the
-liveness walk counts it. -/
-#guard machineFits P3 groverSys.env (resolved groverSys) [("qubits", 1439)] == true
-#guard machineFits P3 groverSys.env (resolved groverSys) [("qubits", 1438)] == false
-#guard overSupply P3 groverSys.env (resolved groverSys) [("qubits", 1438)]
-         == [("qubits", 1438, 1439)]
+⚠ IT WAS 1 297 BEFORE the corpus gained `idle_extract` and 1 439 BEFORE the greedy schedule; the
+first move was an instruction naming a patch, the second is seven more ancillas held open at once.
+Neither is a change to what the program allocates. -/
+#guard machineFits P3 groverSys.env (resolved groverSys) [("qubits", 1446)] == true
+#guard machineFits P3 groverSys.env (resolved groverSys) [("qubits", 1445)] == false
+#guard overSupply P3 groverSys.env (resolved groverSys) [("qubits", 1445)]
+         == [("qubits", 1445, 1446)]
 
 /-! ★ AND `bandwidth` REFUSES TOO — a supply column with no control is a column nobody has seen
-bite.  ⚠ The boundary is at `1` rather than at `31/32` because the column collapsed; see §1b.
-★ `max_parallel_gates`, the sixth key, gets its own boundary in §5b'' on `95_`, which is the only
-listing that drives more than one gate at a time. -/
+bite.  ⚠ `20_Grover` demands `10`, so both `0` and `1` are refused; while the column was collapsed
+(§1b) a supply of `1` FITTED EVERYTHING, which is what a 1000×-permissive check looks like from the
+outside.
+★ `max_parallel_gates`, the sixth key, gets its own boundary in §5b''. -/
 #guard machineFits P3 groverSys.env (resolved groverSys) [("bandwidth", 0)] == false
-/-! ★ AND A SUPPLY OF 1 NO LONGER FITS — it did while the demand was mis-computed as 1, which is
-what a 1000×-permissive column looks like from the outside: everything passes. -/
+/-! ✅ **AND A SUPPLY OF `1` NO LONGER FITS — THIS IS THE PIN THAT SHOWS §1b's FIX BIT.**  It FITTED
+while the demand was mis-computed as `1`; a column that everything passes is indistinguishable from
+one that is not checked.  ★ The exact boundary, on the corrected figure: `10` fits, `9` does not. -/
 #guard machineFits P3 groverSys.env (resolved groverSys) [("bandwidth", 1)] == false
+#guard machineFits P3 groverSys.env (resolved groverSys) [("bandwidth", 10)] == true
+#guard machineFits P3 groverSys.env (resolved groverSys) [("bandwidth", 9)] == false
 
 /-! ⚠⚠⚠ **A `runtime_us` CONTROL STOOD HERE AND IT WAS ASSERTING A REFUSAL THAT NO LONGER EXISTS.**
 
@@ -274,11 +346,17 @@ may name a bound this checker does not know, and nothing says so. -/
 #guard machineKeysPresent [("runtime_us", 1)] == []
 #guard machineFits P3 groverSys.env (resolved groverSys) [("runtime_us", 0)] == true
 
-/-! ## §1d. ★★★ THE PARALLEL LISTING — where three of the six columns stop being vacuous.
+/-! ## §1d. ★★ THE HAND-WRITTEN PARALLEL LISTING — no longer the only one, and still the CLEANEST.
 
 ⚠ `95_ParallelExtraction_d3` schedules four disjoint patches at the SAME start time.  It violates
 `serialFits` and `startsMonotone` DELIBERATELY — both are shape claims, not soundness requirements,
-and `serialFits`' own docstring says a genuinely parallel listing should violate them. -/
+and `serialFits`' own docstring says a genuinely parallel listing should violate them.
+
+⚠⚠ **IT WAS WRITTEN BECAUSE THE COMPILED CORPUS WAS SERIAL, AND THE COMPILED CORPUS IS NOT ANY MORE
+(§1).**  It keeps its place for a reason the emitted listings cannot supply: its four decodes are
+CONSTRUCTED to be simultaneous and disjoint, so `4 = 4 × 1` is arithmetic a reader can do by hand.
+`10_DJ`'s 1 817 overlapping windows are evidence of concurrency and evidence of nothing in
+particular about any one number. -/
 
 #guard (specAt parSys).overlap == 212
 #guard (specAt parSys).peakDecode == 4
@@ -322,10 +400,11 @@ private def clash : SysProg :=
 
 /-! ## §1d'. ★★★ `peak_factories` — THE LAST COLUMN, AND THE ONLY ONE NEEDING ITS OWN MACHINE.
 
-⚠⚠ IT WAS VACUOUS ON THE WHOLE CORPUS.  The serial listings peak at ONE draw and
-`95_ParallelExtraction_d3` draws none — and no schedule on a ONE-FACTORY device can ever peak above
-one, so the column could not be exercised by scheduling alone.  `96_ParallelMagic_d3` targets
-`Machine.surface_d3_bank` and draws four at once.
+⚠⚠ IT IS VACUOUS ON THE WHOLE COMPILED CORPUS, AND THE GREEDY SCHEDULER DID NOT CHANGE THAT — this
+is the ONE column of the six that a scheduler cannot rescue.  `20_Grover` peaks at ONE draw even
+now (`peakMagic == 1`, below) and `95_ParallelExtraction_d3` draws none, because no schedule on a
+ONE-FACTORY device can peak above one however aggressively it overlaps.  It takes a second machine:
+`96_ParallelMagic_d3` targets `Machine.surface_d3_bank` and draws four at once.
 
 ★ `surface_d3` WAS NOT WIDENED TO ACCOMMODATE IT.  A preset relaxed until a test passes is a preset
 that has stopped refusing anything; the bank is a SECOND machine, differing in exactly one field. -/
@@ -471,36 +550,56 @@ a `route` and an `alloc_ancilla` count ZERO — their cost is a LATENCY, charged
 
 ⚠ AT THE FILE'S OWN WITNESS POINT, and at the machine's own latencies.  A verdict computed at a
 different parameter point than the one a listing was compiled at is the defect `system-layer` errata
-already found once (a d=27 schedule priced as d=51). -/
+already found once (a d=27 schedule priced as d=51).
 
-#guard makespan P3 djSys.env djR == 6766975
-#guard makespan P3 groverSys.env groverR == 99090900
-#guard makespan P3 measAddSys.env measR == 26643075
+★★ **ALL THREE FELL ~2.4×, AND NOTHING ABOUT THE COST MODEL MOVED.**  The instruction counts in §3
+are IDENTICAL either side of this change and every `opHoldNs` duration is the same; what changed is
+where the instructions START.  That is the sharpest way to read these three numbers: a makespan is
+the only column in this file that a scheduler can move without moving a single count.
+
+| | serial clock | greedy list schedule | ratio |
+|---|---|---|---|
+| `10_DJ` | 6 766 975 ns | **2 821 875 ns** | 2.40 |
+| `20_Grover` | 99 090 900 ns | **40 513 600 ns** | 2.45 |
+| `30_MeasAdder` | 26 643 075 ns | **11 636 725 ns** | 2.29 | -/
+
+#guard makespan P3 djSys.env djR == 2821875
+#guard makespan P3 groverSys.env groverR == 40513600
+#guard makespan P3 measAddSys.env measR == 11636725
+
+/-! ⚠ AND THE COST COLUMNS ARE UNMOVED, PINNED AS THE CONTROL FOR THAT CLAIM — if a re-schedule had
+changed what the program DOES, the speed-up above would be about a different program. -/
+#guard (costOf djR).ops == 2050 ∧ (costOf groverR).ops == 38880 ∧ (costOf measR).ops == 23432
 
 /-! ## ⚠⚠⚠ **THE TWO EMITTERS NO LONGER AGREE ON WHAT ONE EXTRACTION ROUND COSTS, AND THAT WAS THE
 ONLY INDEPENDENT CHECK THIS TIMING MODEL HAD.**
 
-Both listings describe the SAME circuit — eight checks of the `[[9,1,3]]` rotated patch, serially —
-and they now price it 16× apart:
+Both listings describe the SAME circuit — eight checks of the `[[9,1,3]]` rotated patch — and the
+gap between them WIDENED from 16× to 38.6× when the `.qec` emitter learned to schedule:
 
 | | one round | model |
 |---|---|---|
-| `10_DJ.sysprog`, `surfaceRound` (emitted by `emit_sysprog_from_qec.py`) | **15 700 ns** | atomic: `alloc 250, H 25, route 1000, CNOT 50, measure 550` |
-| `90_PhysExtraction_d3.sysprog` (emitted by `scripts/EmitPhysExtraction.lean`) | **252 000 ns** | 252 surface-code CYCLES × 1000 ns |
+| `10_DJ.sysprog`, `surfaceRound` (emitted by `emit_sysprog_from_qec.py`) | **6 525 ns** | atomic (`alloc 250, H 25, route 1000, CNOT 50, measure 550`), GREEDY |
+| the same gadget under the serial clock | 15 700 ns | atomic, one instruction at a time |
+| `90_PhysExtraction_d3.sysprog` (emitted by `scripts/EmitPhysExtraction.lean`) | **252 000 ns** | 252 surface-code CYCLES × 1000 ns, serial |
+
+⚠⚠ **THE SECOND ROW IS WHY THE RATIO IS NOT EVIDENCE OF A NEW DEFECT.**  Of the 38.6×, a factor of
+2.41 is the greedy schedule doing its job on the same eight checks and the remaining 16.1× is the
+old, un-migrated cycle model — the SAME disagreement as before, now read through a faster schedule.
 
 ★ THE `.qec` COMPILER MIGRATED TO THE ATOMIC MODEL AND THE LEAN EMITTER DID NOT.  `90_`'s figures
 were converted by MULTIPLYING the old cycle counts by 1000, which preserves their internal
-consistency — `gadgetSpansOK` and `serialFits` still pass on it, with slack — and destroys the
-cross-emitter agreement.  The same is true of `95_` and `96_`, which were hand-written at cycle
-granularity and scaled the same way.
+consistency — `gadgetSpansOK` and `serialFits` still pass on it, with slack, and §1 pins it as one
+of the two listings still reporting `overlap: 0` — and destroys the cross-emitter agreement.  The
+same is true of `95_` and `96_`, which were hand-written at cycle granularity and scaled the same way.
 
-⚠ SO THE AGREEMENT IS PINNED AS A **DISAGREEMENT**, both figures written out, rather than deleted.
-`scripts/EmitPhysExtraction.lean` still writes `# schedule d=3 react=10` and the pre-migration
-`# holds` table, so REGENERATING `90_` would undo its migration entirely — the emitter is the thing
-to fix, and this is the pin that will fail when someone does. -/
+⚠ SO THE AGREEMENT IS PINNED AS A **DISAGREEMENT**, all three figures written out, rather than
+deleted.  `scripts/EmitPhysExtraction.lean` still writes `# schedule d=3 react=10` and the
+pre-migration `# holds` table, so REGENERATING `90_` would undo its migration entirely — the emitter
+is the thing to fix, and this is the pin that will fail when someone does. -/
 #guard (physSys.body.periodOf).map (fun t => t.value.eval (fun _ => 0)) == some 252000
 #guard (djSys.gadgets.find? (fun g => g.name == "surfaceRound")).map
-         (fun g => g.span.value.eval (fun _ => 0)) == some 15700
+         (fun g => g.span.value.eval (fun _ => 0)) == some 6525
 
 /-! ★★★ **EVERY GADGET'S DECLARED SPAN COVERS ITS BODY** — the one number in a `.sysprog` that a
 human supplies and nothing else derives.  An under-declared span mis-prices every call site, and
@@ -512,19 +611,41 @@ it. -/
 #guard gadgetSpansOK P3 primerSys.env primerSys.gadgets
 #guard badSpans P3 djSys.env djSys.gadgets == []
 
-/-! ## §5. The invariants hold — on the RESOLVED program. -/
+/-! ## §5. The invariants — on the RESOLVED program, and TWO OF THEM ARE `false` NOW.
 
-#guard startsMonotone P3 djSys.env djR
-#guard serialFits P3 djSys.env djR
+⚠⚠⚠ **`startsMonotone` AND `serialFits` REFUSE THE COMPILED CORPUS, AND THAT IS THE INTENDED
+OUTCOME OF THE GREEDY SCHEDULER — NOT A REGRESSION.**  Both are SHAPE claims: `startsMonotone` says
+the text lists instructions in non-decreasing start order, `serialFits` says no two windows overlap
+at all.  A list scheduler produces neither, `serialFits`' own docstring says *"a genuinely parallel
+listing SHOULD violate it"*, and `#sys_resource` enforces them only on a listing whose own `spec`
+block declares `overlap: 0` — which `10_DJ` and `30_MeasAdder` no longer do.
+
+★★ **PINNED `== false` RATHER THAN DELETED.**  Dropping the lines would lose the only thing that
+distinguishes "this listing is parallel" from "this checker stopped looking": if a future emitter
+regressed to a serial clock these two would silently go green again and nothing would say so.
+
+★★★ **AND `siteExclusive` IS WHAT IS LOAD-BEARING NOW.**  It is the SOUNDNESS property — two
+operations may not hold one qubit at once at ANY schedule shape.  On a serial listing it was implied
+by `serialFits` and so never independently exercised; on these it is the only thing standing between
+the schedule and a physically impossible one, and it is `true` on both. -/
+
+#guard startsMonotone P3 djSys.env djR == false
+#guard serialFits P3 djSys.env djR == false
 #guard siteExclusive P3 djSys.env djR
 #guard magicSupplyOK P3 1 djSys.env djR
 -- ⚠ NO `react` ARGUMENT ANY MORE.  The reaction budget IS `P.decoderLatencyNs`, read from the
 --   machine block, so a listing can no longer be checked against a budget its own machine denies.
 #guard reactionOK P3 djSys.env djR
 
-#guard startsMonotone P3 measAddSys.env measR
-#guard serialFits P3 measAddSys.env measR
+#guard startsMonotone P3 measAddSys.env measR == false
+#guard serialFits P3 measAddSys.env measR == false
+#guard siteExclusive P3 measAddSys.env measR
 #guard magicSupplyOK P3 1 measAddSys.env measR
+
+/-! ⚠⚠ **AND THE COMPANION THAT KEEPS THOSE TWO `false`s FROM BEING VACUOUS.**  A predicate that
+refuses EVERYTHING says nothing by refusing these.  `serialFits` is still seen to return `true` on
+§5d's `looped4` and `startsMonotone` on §7's `parallelOK`; the `01_primer` listing satisfies both
+too, but its program is `skip`, so it is not offered here as evidence. -/
 
 /-! ## §5b. ⚠⚠⚠ WHAT THOSE GREENS ARE WORTH — the vacuity table.
 
@@ -614,16 +735,29 @@ check.  Stated, because "passes" and "cannot fail" are the same tick otherwise. 
 
 ⚠⚠ IT WAS DECLARED IN THE **`resource`** BLOCK, WHERE `overSupply` NEVER LOOKED IT UP.  A device
 with four thousand patches may still drive only `k` gates in one instant, and until this column
-became a `machineSupply` key a schedule firing every CNOT it owns at once passed every check. -/
-#guard (specAt djSys).peakGates == 1
-#guard (specAt groverSys).peakGates == 1
+became a `machineSupply` key a schedule firing every CNOT it owns at once passed every check.
+
+⚠⚠⚠ **AND IT WENT `1` → `4` ON THE COMPILED LISTINGS, WHICH IS THE ONE FIGURE HERE THAT SHOULD BE
+READ AS A WARNING RATHER THAN AS PROGRESS.**  `1` was the serial clock: one gate ever in flight, so
+the column was a maximum over one instruction and the supply check could not bite.  `4` is the
+greedy scheduler sitting EXACTLY on `max_parallel_gates: 4` — its own ceiling — on `10_DJ` and
+`20_Grover` alike.  ★ That is what a resource-aware list scheduler is supposed to do, and it is also
+why this column now has ZERO SLACK on real emitted text: raise the demand by one anywhere and the
+listing stops fitting its machine. -/
+#guard (specAt djSys).peakGates == 4
+#guard (specAt groverSys).peakGates == 4
 #guard (specAt parSys).peakGates == 4
 #guard (specAt magSys).peakGates == 0
 
-/-! ★★ AND IT SITS EXACTLY ON `surface_d3`'s CEILING, so the boundary is on real emitted text and not
-on a constructed one: `95_ParallelExtraction_d3` fires four CNOTs at one instant against
-`max_parallel_gates: 4`, and a supply of three refuses it. -/
+/-! ★★ AND THE BOUNDARY IS ON **EMITTED** TEXT NOW, not only on the hand-written `95_`.  Both sit
+exactly on `surface_d3`'s ceiling: a supply of four fits, a supply of three refuses.  ⚠ Before the
+greedy schedule, `10_DJ` demanded `1` and would have fitted a supply of one — so this pair of pins
+is the first time this column has been seen to bite on a listing nobody wrote by hand. -/
 #guard FormalRV.System.Machine.surface_d3.maxParallelGates == 4
+#guard machineFits P3 djSys.env djR [("max_parallel_gates", 4)] == true
+#guard machineFits P3 djSys.env djR [("max_parallel_gates", 3)] == false
+#guard overSupply P3 djSys.env djR [("max_parallel_gates", 3)]
+         == [("max_parallel_gates", 3, 4)]
 #guard machineFits P3 parSys.env (resolved parSys) [("max_parallel_gates", 4)] == true
 #guard machineFits P3 parSys.env (resolved parSys) [("max_parallel_gates", 3)] == false
 #guard overSupply P3 parSys.env (resolved parSys) [("max_parallel_gates", 3)]
@@ -852,6 +986,11 @@ private def parallelOK : SysProg :=
 
 #guard siteExclusive P3 litEnv parallelOK == true
 #guard serialFits P3 litEnv parallelOK == false
+/-! ★ AND `startsMonotone` IS `true` HERE — the POSITIVE this predicate needs now that §5 pins it
+`false` on `10_DJ` and `30_MeasAdder`.  Starts of `0 ns` and `100 ns` are in order; the windows
+overlap.  ⚠ So the two predicates are INDEPENDENT: monotone start times do not imply disjoint
+windows, which is exactly the state a list scheduler leaves a listing in. -/
+#guard startsMonotone P3 litEnv parallelOK == true
 
 /-! ⚠ AND MAGIC SUPPLY REFUSES. -/
 private def magicHungry : SysProg :=
@@ -861,22 +1000,18 @@ private def magicHungry : SysProg :=
 
 #guard (costOf magicHungry).magic == 30
 
-/-! ⚠⚠⚠ **AND THE BUILT-IN PERIOD NO LONGER REFUSES IT — `distillPeriod := 135` IS IN *CYCLES* AND
-`makespan` IS IN *NANOSECONDS*.**  `magicSupplyOK` divides one by the other, so a 1.005 ms schedule
-is credited with `1005000/135 = 7444` distillation slots for the 30 states it draws.  The control
-below USED to read `false` and now reads `true`: not because the schedule changed, but because the
-timing model moved to atomic nanoseconds and this one constant did not come with it.
+/-! ✅★★★ **`magicSupplyOK` REFUSES AGAIN — AND THE PIN FLIPPED `true` → `false` TO SAY SO.**
 
-★ PINNED AS THE DEFECT IT IS, not repaired here.  `magicSupplyOKAt` already takes the period and
-`distillOf` already reads `magic_state_latency_ns` from the machine block — the fix is to route
-`verdictOf` through them, which is a change to `Spec.lean`'s obligation and not to its pins. -/
-/-! ✅★★ **`magicSupplyOK` REFUSES AGAIN.**  Pinned `== true` while it divided a NANOSECOND makespan
-by `distillPeriod := 135` CYCLES — crediting a 1 ms schedule with 7 444 distillation slots against
-30 draws.  It now divides by `P.magicLatencyNs`, read from the machine block, so the period and the
-makespan are the same kind of number and a hungry fixture is REFUSED.
-⚠ THE PIN FLIPPED `true` → `false`, WHICH IS THE EVIDENCE.  A check that had silently stopped
-  refusing leaves every guard about it reading green. -/
-#guard magicSupplyOK P3 1 litEnv magicHungry == false          -- ⚠ 1000× PERMISSIVE, see above
+It was pinned `== true` while `distillPeriod := 135` was in surface-code CYCLES and `makespan` in
+NANOSECONDS: `magicSupplyOK` divided one by the other and credited this 1.005 ms fixture with
+`1005000/135 = 7 444` distillation slots against the 30 states it draws.  A supply check that
+affords 7 444 of anything is not a supply check.
+
+★ IT DIVIDES BY `P.magicLatencyNs` NOW, read from the listing's own `machine { … }` block, so the
+period and the makespan are the same kind of number.  ⚠⚠ **THIS PIN DID NOT MOVE BECAUSE THE
+SCHEDULE CHANGED** — `magicHungry` is a constructed fixture that no emitter touches; it moved
+because a constant that had been left behind by the ns migration was brought across. -/
+#guard magicSupplyOK P3 1 litEnv magicHungry == false
 
 /-! ★★ **AND AT THE MACHINE'S OWN FACTORY PERIOD IT STILL REFUSES** — which is what says the check
 has teeth and only its constant is wrong.  `magic_state_latency_ns = 135 000`, so a 1.005 ms
@@ -886,13 +1021,13 @@ schedule affords `7` states on one factory and the listing draws 30. -/
 
 /-! ★★★ AND `gadgetSpansOK` REFUSES — the check on the one human-supplied number.  Without this
 control it would be a predicate nobody had seen say `false`. -/
-/-! ⚠⚠⚠ **THE SPAN IS WRITTEN IN `ns` HERE, AND THAT IS NOT A STYLE CHOICE — `gadgetSpanOK` READS
-`g.span.value.eval env` AND DISCARDS THE UNIT.**  A body priced in nanoseconds by `opHoldNs` is
-compared against the bare NUMERAL of the declared span, so `spans 6 µs` is read as `6`.  Every
-shipped listing writes its spans in `ns` (`spans 15700 ns`), so nothing in the corpus is mis-read
-today — and a listing that wrote `µs` would be refused for a body it comfortably covers.  ★ This is
-the same defect `windows` had until `Time.toNs` was wired in, in the one place it was not.  Pinned
-below rather than fixed here: the repair belongs to `Spec.lean`. -/
+/-! ✅⚠⚠ **`gadgetSpanOK` USED TO READ `g.span.value.eval env` AND DISCARD THE UNIT.**  A body priced
+in nanoseconds by `opHoldNs` was compared against the bare NUMERAL of the declared span, so
+`spans 4 µs` read as `4` and a gadget that comfortably covered its body was REFUSED.  Nothing in the
+corpus was mis-read, only because every shipped listing writes `ns` (`spans 6525 ns`) — which is
+exactly the kind of accident that keeps a unit defect invisible.  ★ It was the same defect `windows`
+had until `Time.toNs` was wired in, in the one place it was not; `Time.toNs` is wired in here now
+and the µs fixture below is what shows it. -/
 private def shortSpan : SysGadget :=
   { name := "underDeclared", formals := [], span := ⟨.lit 1000, .ns⟩,
     body := Parser.spine [
@@ -958,10 +1093,16 @@ are not `native_decide` in disguise.
 
 ## ⚠ THE CEILING, STATED
 
-These are the two PARALLEL listings (8 and 212 instructions).  `ex_DJ` at 2 049 resolved
-instructions does **not** go through the kernel and stays a `#guard`; `20_Grover` at 38 879 is far
-beyond it.  So the specs are PROVED where the interesting columns live and CHECKED everywhere else,
-and this note is what keeps the difference visible. -/
+These are the two HAND-WRITTEN parallel listings (9 and 212 resolved instructions).  `ex_DJ` at
+2 050 does **not** go through the kernel and stays a `#guard`; `20_Grover` at 38 880 is far beyond
+it.  So the specs are PROVED where the columns are small and CHECKED everywhere else, and this note
+is what keeps the difference visible.
+
+⚠⚠ **AND THE GREEDY SCHEDULER MOVED THE INTERESTING COLUMNS OUT FROM UNDER THESE THEOREMS.**  They
+were chosen when `95_` and `96_` were the only listings on which `peak_decoders`/`peak_factories`
+meant anything; §1 now measures real concurrency on five COMPILED listings, and not one of those
+figures is a theorem — every one is a `#guard`.  Stated as the gap it is, rather than left for a
+reader to infer from which four statements happen to carry a `theorem` keyword. -/
 
 set_option maxRecDepth 8000000 in
 set_option maxHeartbeats 4000000 in
@@ -989,8 +1130,10 @@ theorem magic_does_not_fit_one_factory :
 
 set_option maxRecDepth 8000000 in
 set_option maxHeartbeats 4000000 in
-/-- **★★★ FOUR CONCURRENT DECODER LANES — as a theorem.**  On every serial listing this figure is
-`1`, a maximum over one instruction. -/
+/-- **★★★ FOUR CONCURRENT DECODER LANES — as a theorem.**  ⚠ THIS IS THE ONE FOUR THAT IS FOUR
+*SIMULTANEOUS DECODE INSTRUCTIONS*.  `10_DJ` also reports `peak_decoders: 6`, but that six is one
+`idle_extract` weighted by its patch count (§1); here it is four `decode_syndrome` windows that
+genuinely overlap, which is the shape `max_parallel_decoders` is supposed to bound. -/
 theorem parallel_peak_decoders_is_four :
     (specOfHeader parSys P3).peakDecode = 4 := by decide +kernel
 

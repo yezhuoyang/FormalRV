@@ -211,103 +211,110 @@ def elabSysResource : CommandElab := fun stx => do
             let bad := badSchedule P f ms
             if !bad.isEmpty then
               throwError s!"#sys_resource: {p} claims `tight: 1` but {bad.length} instructions                             could have started earlier; first (region, idx, release, start) =                             {bad.take 1}.  Either the schedule is not tight or a resource that                             should have blocked it is not declared."
-        else
-          let keys := resourceKeysPresent rs
-          let declaredNote :=
-            if keys.isEmpty then "⚠ DECLARES NOTHING (vacuous)"
-            else s!"{keys.length}/{keyNames.length} keys checked"
-          -- ⚠⚠ THE CROSS-LAYER DIVERGENCE, SURFACED RATHER THAN ABSORBED.  The header records what
-          --   the PPM program the listing was compiled from needed.  When the listing schedules
-          --   fewer magic states than that, `magic: 0` is a true statement about an INCOMPLETE
-          --   schedule, and `magicSupplyOK` is satisfied by having nothing to supply.
-          let magicNote :=
-            match f.header.claimedMagic with
-            | some c =>
-              if c == v.cost.magic then s!"magic: header {c} = scheduled {v.cost.magic} ✓"
-              else s!"⚠⚠ MAGIC UNSCHEDULED: header claims {c}, listing schedules \
-                     {v.cost.magic} — magicSupplyOK is VACUOUS here"
-            | none => "⚠ header states no magic claim"
-          -- ★★ THE LEVEL, REPORTED ON EVERY BUILD.  A listing under `System/` that is entirely
-          --   logical is a LATTICE-SURGERY schedule, not a physical one, and saying so on the
-          --   build line is the difference between a known gap and a mislabelled artifact.
-          let levelNote :=
-            if fullyPhysical rp then
-              s!"★ LEVEL: physical ({physicalOps rp} ops)"
-            else if physicalOps rp == 0 then
-              s!"⚠⚠ LEVEL: LOGICAL — {logicalOps rp} ops name CODE PATCHES, not physical qubits.                  Lattice surgery and syndrome extraction are NOT lowered; `gate2q: {v.cost.gate2q}`"
-            else
-              s!"⚠ LEVEL: MIXED — {logicalOps rp} logical, {physicalOps rp} physical"
-          -- ★★ THE STRUCTURE LINE.  `ops` is the size of the COMPUTATION and `nodes` the size of the
-          --    TEXT; a listing whose two are within a constant factor has been inlined, which is the
-          --    state the whole shipped corpus was in.  Printing the ratio makes that visible on
-          --    every build rather than only when someone thinks to look.
-          let nodeCount :=
-            f.body.nodes + (f.gadgets.map (fun g => g.body.nodes)).foldl (· + ·) 0
-          let structNote :=
-            s!"★ STRUCTURE: {f.gadgets.length} gadgets, {v.witness.callSites} call sites, \
-               {v.witness.loops} loops — {nodeCount} text nodes for {v.cost.ops} resolved ops"
-          -- ★★★ THE SIX SYSTEM PARAMETERS, ON EVERY BUILD.
-          -- ⚠⚠ `overlap` IS PRINTED BESIDE THEM AND NOT BELOW THEM.  Three of the six —
-          --    decoders, factories, routes — are peaks over CONCURRENT windows, and on a schedule
-          --    where no two windows overlap they are maxima over ONE instruction.  `peak_qubits` is
-          --    the exception: a qubit stays live across serially-scheduled instructions, so it is a
-          --    real figure even here.  Printing the companion inline is what stops the three being
-          --    read as the fourth.
-          let sp := v.spec
-          let vacuityNote :=
-            if sp.overlap == 0 then
-              "⚠⚠ overlap=0 — SERIAL: decoders/factories/routes are maxima over ONE instruction"
-            else s!"★ overlap={sp.overlap} windows"
-          -- ⚠⚠ **THE SIX FIGURES BELOW ARE COMPUTED, NOT DECLARED, AND UNTIL NOW THE LINE DID NOT
-          --    SAY WHICH.**  `specSpecOK` skips a key the listing omits (`none => true`), so a
-          --    listing with NO `spec` block passed it and still printed this row — the walk's own
-          --    numbers, reported in the position a reader takes for a checked declaration.  The
-          --    resource and machine blocks have carried their presence companions all along; this
-          --    is the third, and it is the one that was missing.
-          let sKeys := specKeysPresent ss
-          let specDeclNote :=
-            if sKeys.isEmpty then
-              "⚠⚠ NO `spec` BLOCK — the six figures above are COMPUTED and DECLARED BY NOTHING; \
-               specSpecOK compared 0 keys"
-            else if sKeys.length < specKeyNames.length then
-              s!"⚠ spec declares {sKeys.length}/{specKeyNames.length} keys — the \
-                 {specKeyNames.length - sKeys.length} it omits were not checked"
-            else s!"★ spec: {sKeys.length}/{specKeyNames.length} keys declared and checked"
-          let specNote :=
-            -- ⚠⚠ **THE UNITS ON THIS LINE WERE `µs` AND THE FIGURES WERE `ns`.**  `makespan` folds
-            --   `opHoldNs`, and `opSyndromeRate` divides bits by that same nanosecond hold — so
-            --   the build report was quoting both a runtime and a bandwidth 1000× off, in the one
-            --   place a reader actually looks.  ⚠ `bandwidth_bits_us` IS STILL THE DECLARED KEY'S
-            --   NAME; that half is a `Spec.lean` repair, and printing the true unit here is what
-            --   makes the disagreement visible instead of consistent-and-wrong.
-            -- ★ `gates` JOINS THE ROW.  `peak_gates` is the sixth supply column and it was computed,
-            --   declared and never printed.
-            s!"★★ SPEC: bandwidth={sp.bandwidth} bits/ns  runtime={sp.runtimeNs} ns  \
-               qubits={sp.peakQubits} (width {sp.peakWidth})  decoders={sp.peakDecode}  \
-               factories={sp.peakMagic}  routes={sp.peakRoute}  gates={sp.peakGates}\n    \
-               {vacuityNote}\n    {specDeclNote}"
-          let mKeys := machineKeysPresent ms
-          let fitNote :=
-            if mKeys.isEmpty then
-              "⚠ NO `machine` BLOCK — the demand/supply check compared NOTHING"
-            else s!"★ FITS its machine on {mKeys.length}/{machineKeyNames.length} declared supplies"
-          -- ⚠⚠ THE SCHEDULE COMPANION.  A listing with no `schedule` block is reported as
-          --   UNCHECKED, never omitted — an absent obligation and a satisfied one must not look the
-          --   same in the build log, which is the failure this whole layer keeps re-learning.
-          let schedNote :=
-            let sc := parseBlockKV "schedule" src
-            if sc.isEmpty then
-              s!"⚠ no `schedule` block — PARALLELISM UNCHECKED ({(regionsOf f).length} regions,                  {unboundedAxes ms} axes unbounded)"
-            else s!"★★ SCHEDULE: {(regionsOf f).length} regions checked,                     {unboundedAxes ms} axes unbounded"
-          let pointNote :=
-            if f.witness.isEmpty then "⚠ states no `witness` — figures are at every variable = 0"
-            else s!"point: {String.intercalate ", " (f.witness.map (fun b => s!"{b.1}={b.2}"))}"
-          logInfo s!"✓ {p}\n    {renderResourceOf f}\n    span={v.span}ns  {declaredNote}\n    \
-            witnesses: magic={v.witness.magicDraws} adaptive={v.witness.adaptiveOps} \
-            bands={v.witness.bandDecls} loops={v.witness.loops}  \
-            (⚠ a 0 here means the matching invariant checked nothing)\n    {magicNote}\n    \
-            {levelNote}\n    {structNote}\n    {specNote}\n    {fitNote}\n    {schedNote}\n    \
-            {pointNote}"
+        -- ⚠⚠⚠ **THE REPORT IS NOT IN AN `else`, AND THAT WAS A REAL DEFECT.**  Adding the gate above
+        --   re-bound the `else` that used to belong to the `reaction` check, so the whole `✓` line —
+        --   including `★★ SPEC:` — would have VANISHED for the first listing that declared a
+        --   `schedule { … }` block.  The one listing opting in to the strongest obligation would have
+        --   been the one that reported nothing.
+        let keys := resourceKeysPresent rs
+        let declaredNote :=
+          if keys.isEmpty then "⚠ DECLARES NOTHING (vacuous)"
+          else s!"{keys.length}/{keyNames.length} keys checked"
+        -- ⚠⚠ THE CROSS-LAYER DIVERGENCE, SURFACED RATHER THAN ABSORBED.  The header records what
+        --   the PPM program the listing was compiled from needed.  When the listing schedules
+        --   fewer magic states than that, `magic: 0` is a true statement about an INCOMPLETE
+        --   schedule, and `magicSupplyOK` is satisfied by having nothing to supply.
+        let magicNote :=
+          match f.header.claimedMagic with
+          | some c =>
+            if c == v.cost.magic then s!"magic: header {c} = scheduled {v.cost.magic} ✓"
+            else s!"⚠⚠ MAGIC UNSCHEDULED: header claims {c}, listing schedules \
+                   {v.cost.magic} — magicSupplyOK is VACUOUS here"
+          | none => "⚠ header states no magic claim"
+        -- ★★ THE LEVEL, REPORTED ON EVERY BUILD.  A listing under `System/` that is entirely
+        --   logical is a LATTICE-SURGERY schedule, not a physical one, and saying so on the
+        --   build line is the difference between a known gap and a mislabelled artifact.
+        let levelNote :=
+          if fullyPhysical rp then
+            s!"★ LEVEL: physical ({physicalOps rp} ops)"
+          else if physicalOps rp == 0 then
+            s!"⚠⚠ LEVEL: LOGICAL — {logicalOps rp} ops name CODE PATCHES, not physical qubits.                  Lattice surgery and syndrome extraction are NOT lowered; `gate2q: {v.cost.gate2q}`"
+          else
+            s!"⚠ LEVEL: MIXED — {logicalOps rp} logical, {physicalOps rp} physical"
+        -- ★★ THE STRUCTURE LINE.  `ops` is the size of the COMPUTATION and `nodes` the size of the
+        --    TEXT; a listing whose two are within a constant factor has been inlined, which is the
+        --    state the whole shipped corpus was in.  Printing the ratio makes that visible on
+        --    every build rather than only when someone thinks to look.
+        let nodeCount :=
+          f.body.nodes + (f.gadgets.map (fun g => g.body.nodes)).foldl (· + ·) 0
+        let structNote :=
+          s!"★ STRUCTURE: {f.gadgets.length} gadgets, {v.witness.callSites} call sites, \
+             {v.witness.loops} loops — {nodeCount} text nodes for {v.cost.ops} resolved ops"
+        -- ★★★ THE SIX SYSTEM PARAMETERS, ON EVERY BUILD.
+        -- ⚠⚠ `overlap` IS PRINTED BESIDE THEM AND NOT BELOW THEM.  Three of the six —
+        --    decoders, factories, routes — are peaks over CONCURRENT windows, and on a schedule
+        --    where no two windows overlap they are maxima over ONE instruction.  `peak_qubits` is
+        --    the exception: a qubit stays live across serially-scheduled instructions, so it is a
+        --    real figure even here.  Printing the companion inline is what stops the three being
+        --    read as the fourth.
+        let sp := v.spec
+        let vacuityNote :=
+          if sp.overlap == 0 then
+            "⚠⚠ overlap=0 — SERIAL: decoders/factories/routes are maxima over ONE instruction"
+          else s!"★ overlap={sp.overlap} windows"
+        -- ⚠⚠ **THE SIX FIGURES BELOW ARE COMPUTED, NOT DECLARED, AND UNTIL NOW THE LINE DID NOT
+        --    SAY WHICH.**  `specSpecOK` skips a key the listing omits (`none => true`), so a
+        --    listing with NO `spec` block passed it and still printed this row — the walk's own
+        --    numbers, reported in the position a reader takes for a checked declaration.  The
+        --    resource and machine blocks have carried their presence companions all along; this
+        --    is the third, and it is the one that was missing.
+        let sKeys := specKeysPresent ss
+        let specDeclNote :=
+          if sKeys.isEmpty then
+            "⚠⚠ NO `spec` BLOCK — the six figures above are COMPUTED and DECLARED BY NOTHING; \
+             specSpecOK compared 0 keys"
+          else if sKeys.length < specKeyNames.length then
+            s!"⚠ spec declares {sKeys.length}/{specKeyNames.length} keys — the \
+               {specKeyNames.length - sKeys.length} it omits were not checked"
+          else s!"★ spec: {sKeys.length}/{specKeyNames.length} keys declared and checked"
+        let specNote :=
+          -- ⚠⚠ **THE UNITS ON THIS LINE WERE `µs` AND THE FIGURES WERE `ns`.**  `makespan` folds
+          --   `opHoldNs`, and `opSyndromeRate` divides bits by that same nanosecond hold — so
+          --   the build report was quoting both a runtime and a bandwidth 1000× off, in the one
+          --   place a reader actually looks.  ⚠ `bandwidth_bits_us` IS STILL THE DECLARED KEY'S
+          --   NAME; that half is a `Spec.lean` repair, and printing the true unit here is what
+          --   makes the disagreement visible instead of consistent-and-wrong.
+          -- ★ `gates` JOINS THE ROW.  `peak_gates` is the sixth supply column and it was computed,
+          --   declared and never printed.
+          s!"★★ SPEC: bandwidth={sp.bandwidth} bits/ns  runtime={sp.runtimeNs} ns  \
+             qubits={sp.peakQubits} (width {sp.peakWidth})  decoders={sp.peakDecode}  \
+             factories={sp.peakMagic}  routes={sp.peakRoute}  gates={sp.peakGates}\n    \
+             {vacuityNote}\n    {specDeclNote}"
+        let mKeys := machineKeysPresent ms
+        let fitNote :=
+          if mKeys.isEmpty then
+            "⚠ NO `machine` BLOCK — the demand/supply check compared NOTHING"
+          else s!"★ FITS its machine on {mKeys.length}/{machineKeyNames.length} declared supplies"
+        -- ⚠⚠ THE SCHEDULE COMPANION.  A listing with no `schedule` block is reported as
+        --   UNCHECKED, never omitted — an absent obligation and a satisfied one must not look the
+        --   same in the build log, which is the failure this whole layer keeps re-learning.
+        let schedNote :=
+          -- ⚠⚠ BRANCH ON `sched`, NOT ON A RE-PARSE.  This used to recompute
+          --   `parseBlockKV "schedule" src` — the same expression as `sched` above — which
+          --   inside this branch is NECESSARILY empty, so the `★★ SCHEDULE:` arm was DEAD
+          --   CODE that could never appear in any build log.
+          if sched.isEmpty then
+            s!"⚠ no `schedule` block — PARALLELISM UNCHECKED ({(regionsOf f).length} regions,                  {unboundedAxes ms} axes unbounded)"
+          else s!"★★ SCHEDULE: {(regionsOf f).length} regions checked,                     {unboundedAxes ms} axes unbounded"
+        let pointNote :=
+          if f.witness.isEmpty then "⚠ states no `witness` — figures are at every variable = 0"
+          else s!"point: {String.intercalate ", " (f.witness.map (fun b => s!"{b.1}={b.2}"))}"
+        logInfo s!"✓ {p}\n    {renderResourceOf f}\n    span={v.span}ns  {declaredNote}\n    \
+          witnesses: magic={v.witness.magicDraws} adaptive={v.witness.adaptiveOps} \
+          bands={v.witness.bandDecls} loops={v.witness.loops}  \
+          (⚠ a 0 here means the matching invariant checked nothing)\n    {magicNote}\n    \
+          {levelNote}\n    {structNote}\n    {specNote}\n    {fitNote}\n    {schedNote}\n    \
+          {pointNote}"
   | _ => throwUnsupportedSyntax
 
 end FormalRV.QParamSpecSys

@@ -417,7 +417,18 @@ def callTask (P : SysParams) (env : String → Nat) (G : List SysGadget)
   match G.find? (fun g => g.name == nm) with
   | none   => none
   | some g =>
-    let bws := (windows P env (resolveStep G (.call nm args ⟨.lit 0, .ns⟩))).filter
+    -- ⚠⚠⚠ **`resolve`, NOT `resolveStep` — ONE LEVEL IS NOT THE CALLEE.**  `resolveStep`
+    --   substitutes a single level and `windows` DROPS a residual `.call`, so a gadget that calls
+    --   another gadget contributed NOTHING: no sites, no bands, zero demand on all five axes.
+    --   MEASURED before the fix: 151 of `10_DJ`'s 162 call statements became wholly inert tasks
+    --   (132/142 on `01_primer`, 218/234 on `20_Grover`).  Only the two HAND-WRITTEN listings were
+    --   clean, because their callees are leaves — which is why this was invisible.
+    -- ★ IT WAS WRONG IN BOTH DIRECTIONS.  `scheduleFeasible` went PERMISSIVE (an inert task fits
+    --   anywhere, so unbounded concurrent extraction on one qubit would be accepted) and
+    --   `scheduleTight` went OVER-STRICT (`releaseOf = 0` against a correct `start`, refusing
+    --   serialisation the emitter had correctly imposed).  `loopTask` seventeen lines below always
+    --   used the fixed point; this file contradicted itself about the same question.
+    let bws := (windows P env (resolve G (resolveFuel G) (.call nm args ⟨.lit 0, .ns⟩))).filter
                  (fun w => !isIdleOp w.2.2)
     let sp := Time.toNs env g.span
     some { idx := i, start := off + Time.toNs env t, dur := sp, siteHold := sp
@@ -436,7 +447,17 @@ def loopTask (P : SysParams) (env : String → Nat) (G : List SysGadget)
   let n   := hi.eval env - lo.eval env
   let bws := (windows P env (resolve G (resolveFuel G) b)).filter (fun w => !isIdleOp w.2.2)
   let sp  := (max n 1) * Time.toNs env period
-  { idx := i, start := off + start, dur := sp, siteHold := sp
+  -- ⚠⚠⚠ **A LOOP'S START IS ITS BODY'S EARLIEST WINDOW, NOT ZERO.**  `SysProg.forRange` carries no
+  --   start field, so this used to be handed a literal `0` — while the emitter FOLDS the loop's
+  --   greedy placement into the printed body times (`@1958875 + i*186175 ns`).  Every loop task in
+  --   the corpus therefore claimed to start at 0: 13/13 on `10_DJ`, 10/10 on `01_primer`, all of
+  --   them.  `releaseOf ≤ b.start` then failed by construction and `scheduleFeasible` was FALSE
+  --   INDEPENDENT OF ANY CAP.
+  -- ⚠⚠ THAT FALSIFIES THE DIAGNOSIS THIS FILE CARRIED: `feasible=false` on `10_DJ`/`ex_DJ` was
+  --   read as the idle-extraction background overrunning `surface_d3`'s decoders.  It was not a cap
+  --   violation at all.  It was this zero.
+  let base := (bws.map (fun w => w.1)).min?.getD 0
+  { idx := i, start := off + start + base, dur := sp, siteHold := sp
   , sites := (bws.flatMap (fun w => siteKeys env w.2.2)).eraseDups
   , writes := bws.flatMap (fun w => bandIvs env w.2.2.writes)
   , reads  := bws.flatMap (fun w => bandIvs env w.2.2.reads)
@@ -564,7 +585,15 @@ machine block leaves UNBOUNDED, and record WAW/WAR edges that should not exist. 
 def scheduleWitness (P : SysParams) (f : SysFile) (ms : List (String × Nat)) :
     Nat × Nat × Nat × Nat :=
   let rs := regionsOf f
-  let ts := rs.flatMap (fun r => tasksOfRegion P f.env f.gadgets r.2)
-  (rs.length, ts.length, unboundedAxes ms, wawEdges ts)
+  let per := rs.map (fun r => tasksOfRegion P f.env f.gadgets r.2)
+  -- ⚠⚠⚠ **`wawEdges` PER REGION, THEN SUMMED.**  It used to run over ONE FLAT LIST across every
+  --   region, but `idx` is REGION-LOCAL (`tasksOfRegion` zips from 0 in each), so `a.idx < b.idx`
+  --   compared instructions from different gadget bodies.  Compounding it, a gadget's formals are
+  --   free in its body and `bandIvs env` sends them to 0, collapsing every gadget's record space
+  --   onto one origin.  The 216/269/115 "write-after-write edges on a single-assignment record
+  --   space" this reported were an ARTIFACT OF THE FLATTENING, not an emitter defect — and were
+  --   reported as a finding twice before anyone checked.
+  (rs.length, (per.map List.length).foldl (· + ·) 0, unboundedAxes ms,
+   (per.map wawEdges).foldl (· + ·) 0)
 
 end FormalRV.QParamSpecSys

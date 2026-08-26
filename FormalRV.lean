@@ -1882,3 +1882,7 @@ import FormalRV.Audit.CainXu2026.ResourceProof
 --   re-elaborates both files directly for exactly that reason; see `lean_action_ci.yml`.
 import FormalRV.QParamSys.ExampleCorpus
 import FormalRV.QParamSpecSys.Pins
+-- ⚠⚠ `Laws` IS THE ONLY PLACE `tightAt` IS EVER EVALUATED and it was OUTSIDE the build graph
+--   AND outside CI — while its own header claimed "both spellings are in CI for exactly this
+--   reason".  That claim was false when written.
+import FormalRV.QParamSpecSys.Laws
