@@ -848,6 +848,98 @@ theorem measP_pair_channel (dim Q A M R0 R1 : Nat)
 
 #print axioms measP_pair_channel
 
+/-! ## §9b ★★★★★ **WHAT THE FOUR-BRANCH FOLD NEEDS NEXT**
+
+★★ §9 leaves the state as `axisMeasWrite R1 (X_A) (axisMeasWrite R0 (Z_Q·Z_A) σ)` — a measurement
+NESTED INSIDE another.  The gadget's corrections then run `when m[0]` and `when m[1]`, and `m[0]`'s
+branch structure is BURIED under the `m[1]` measurement.  Two facts unbury it, and neither is
+bookkeeping:
+
+* **additivity** — the outer measurement distributes over the inner one's two branches, so the
+  `m[0]` correction can be applied to each;
+* **`SetAt` survives a disjoint measurement** — the `m[0]` record still reads `1` on the branch that
+  wrote it AFTER the `m[1]` measurement has run, which is what makes `cond_on_record` still fire on
+  the right branch. -/
+
+/-- ★★★ The commutation lemma, general in the commuting operator — subsumes the `proj W false`
+form §8 uses and the `proj W true` form the `SetAt` side needs. -/
+theorem comm_proj_of_comm_op {dim : Nat} (P : SAInv dim) (M : Square dim) (b : Bool)
+    (h : M * P.op = P.op * M) : M * P.proj b = P.proj b * M := by
+  cases b
+  · show M * ((1 / 2 : ℂ) • ((1 : Square dim) + P.op))
+        = ((1 / 2 : ℂ) • ((1 : Square dim) + P.op)) * M
+    rw [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_add, Matrix.add_mul,
+        Matrix.mul_one, Matrix.one_mul, h]
+  · show M * ((1 / 2 : ℂ) • ((1 : Square dim) + -P.op))
+        = ((1 / 2 : ℂ) • ((1 : Square dim) + -P.op)) * M
+    rw [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_add, Matrix.add_mul,
+        Matrix.mul_one, Matrix.one_mul, Matrix.mul_neg, Matrix.neg_mul, h]
+
+/-- ★★★★ **AN AXIS MEASUREMENT IS ADDITIVE.**  It is a sum of conjugations, so it distributes over
+the branch decomposition the previous measurement produced. -/
+theorem axisMeasWrite_add (dim R : Nat) (P : SAInv dim) (ρ σ : DensityMat dim) :
+    axisMeasWrite dim R P (ρ + σ)
+      = axisMeasWrite dim R P ρ + axisMeasWrite dim R P σ := by
+  -- ⚠ BOTH SIDES must be written out: left as `_`, the RHS stays folded as `axisMeasWrite …` and
+  --   `abel` has nothing to match against.
+  show pad_u dim R σx * (P.proj true * (ρ + σ) * P.proj true) * pad_u dim R σx
+        + P.proj false * (ρ + σ) * P.proj false
+      = (pad_u dim R σx * (P.proj true * ρ * P.proj true) * pad_u dim R σx
+          + P.proj false * ρ * P.proj false)
+        + (pad_u dim R σx * (P.proj true * σ * P.proj true) * pad_u dim R σx
+          + P.proj false * σ * P.proj false)
+  simp only [Matrix.mul_add, Matrix.add_mul]
+  abel
+
+/-- Conjugation by a commuting operator preserves `SetAt` — the mirror of
+`MeasBridge.cleanAt_conj`, which is stated for the `false` projector only. -/
+theorem setAt_conj (dim A : Nat) (U : Square dim)
+    (hU : BaseUCom.proj A dim true * U = U * BaseUCom.proj A dim true)
+    (ρ : DensityMat dim) (h : SetAt dim A ρ) :
+    SetAt dim A (U * ρ * Uᴴ) := by
+  have hPh : (BaseUCom.proj A dim true)ᴴ = BaseUCom.proj A dim true := by
+    have hp1 : (proj1 : Matrix (Fin 2) (Fin 2) ℂ)ᴴ = proj1 := by
+      ext i j; fin_cases i <;> fin_cases j <;> simp [proj1, Matrix.conjTranspose_apply]
+    simp [BaseUCom.proj, pad_u_conjTranspose, hp1]
+  have hU' : Uᴴ * BaseUCom.proj A dim true = BaseUCom.proj A dim true * Uᴴ := by
+    have hc := congrArg Matrix.conjTranspose hU
+    rwa [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, hPh] at hc
+  refine ⟨?_, ?_⟩
+  · rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hU,
+        Matrix.mul_assoc U (BaseUCom.proj A dim true) ρ, h.1]
+  · rw [Matrix.mul_assoc, hU', ← Matrix.mul_assoc, Matrix.mul_assoc U ρ, h.2]
+
+/-- `SetAt` is closed under sums — the two branches of the outer measurement recombine. -/
+theorem setAt_add (dim A : Nat) (ρ σ : DensityMat dim)
+    (hρ : SetAt dim A ρ) (hσ : SetAt dim A σ) : SetAt dim A (ρ + σ) :=
+  ⟨by rw [Matrix.mul_add, hρ.1, hσ.1], by rw [Matrix.add_mul, hρ.2, hσ.2]⟩
+
+/-- ★★★★★★ **THE RECORD SURVIVES A DISJOINT MEASUREMENT.**  A branch that wrote `m[0]` still reads
+`1` there after the `m[1]` measurement has run — so `cond_on_record` still selects it. -/
+theorem axisMeasWrite_preserves_setAt (dim R W : Nat) (P : SAInv dim) (σ : DensityMat dim)
+    (hP : BaseUCom.proj W dim true * P.op = P.op * BaseUCom.proj W dim true)
+    (hR : BaseUCom.proj W dim true * pad_u dim R σx
+        = pad_u dim R σx * BaseUCom.proj W dim true)
+    (h : SetAt dim W σ) :
+    SetAt dim W (axisMeasWrite dim R P σ) := by
+  have hXh : (pad_u dim R σx)ᴴ = pad_u dim R σx := by
+    rw [pad_u_conjTranspose]; congr 1
+    ext i j; fin_cases i <;> fin_cases j <;> simp [σx, Matrix.conjTranspose_apply]
+  have sb : ∀ b : Bool, SetAt dim W (P.proj b * σ * P.proj b) := by
+    intro b
+    have hc := setAt_conj dim W (P.proj b) (comm_proj_of_comm_op P _ b hP) σ h
+    rwa [SAInv.proj_herm] at hc
+  have s1 : SetAt dim W
+      (pad_u dim R σx * (P.proj true * σ * P.proj true) * pad_u dim R σx) := by
+    have hc := setAt_conj dim W (pad_u dim R σx) hR _ (sb true)
+    rwa [hXh] at hc
+  show SetAt dim W (pad_u dim R σx * (P.proj true * σ * P.proj true) * pad_u dim R σx
+      + P.proj false * σ * P.proj false)
+  exact setAt_add dim W _ _ s1 (sb false)
+
+#print axioms axisMeasWrite_add
+#print axioms axisMeasWrite_preserves_setAt
+
 /-- ★★★★★★ **THE CORRECTION FIRES ON THE MEASUREMENT'S `1`-BRANCH, AND ONLY THERE.**
 
 ★ This is §6 met with §3/§5: an axis measurement hands over `τ₁ + τ₀` where `τ₁` carries the record
