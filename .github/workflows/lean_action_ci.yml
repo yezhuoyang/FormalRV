@@ -110,3 +110,8 @@ jobs:
       # had never been re-run on.
       - name: .sysprog schedule/tightness laws (cache-proof)
         run: lake env lean FormalRV/QParamSpecSys/Laws.lean
+      # ★ The LOWER-BOUND meta-theorems: EVERY feasible schedule satisfies the critical-path and
+      # area bounds, so `isProvablyOptimal` is a claim about schedules that DO NOT EXIST rather than
+      # a coincidence between two computations.  41 `#verify_clean` acceptances, 0 rejections.
+      - name: .sysprog lower-bound meta-theorems (cache-proof)
+        run: lake env lean FormalRV/QParamSpecSys/BoundsProofs.lean
