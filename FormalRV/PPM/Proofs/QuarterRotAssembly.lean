@@ -1072,4 +1072,118 @@ theorem gadget_opened_forgets_to_S (dim Q A Rr R0 R1 : Nat)
 #print axioms c_eval_preserves_herm
 #print axioms gadget_opened_forgets_to_S
 
+
+/-! ## §13 ★★★★★★ **FORGETTING COMMUTES WITH A CHANNEL ON OTHER WIRES — the chaining rule**
+
+★★★ §12 made ONE gadget self-contained.  Chaining two needs one more thing, and it is the only
+thing left: gadget `k` states its result under `forgetRest [R₀,R₁]`, but gadget `k+1` runs on the
+UNFORGOTTEN state.  To use gadget `k` inside gadget `k+1`'s premise, the forgetting has to slide
+past everything gadget `k+1` does — which it may, because gadget `k+1` never touches `R₀` or `R₁`.
+
+★ STATED AS A META RULE, NOT PER GADGET.  `AvoidsWire` is a structural predicate over `Com`, so the
+commutation is proved ONCE by induction over the four constructors and every caller discharges it
+by walking its own program.  A per-gadget version would have to be re-proved for each rotation, for
+each axis, and again inside the loop.
+
+⚠ `AvoidsWire`'s `embedU` arm quantifies over ALL `M`, not just the projectors.  That is what the
+reset's Kraus operators actually need: they are `pad_u w (σx · P₁)` and `pad_u w P₀`, neither of
+which is a `BaseUCom.proj`. -/
+
+/-- "This program never touches wire `w`", structurally. -/
+def AvoidsWire (dim w : Nat) : BaseCom dim → Prop
+  | Com.cskip        => True
+  | Com.useq c1 c2   => AvoidsWire dim w c1 ∧ AvoidsWire dim w c2
+  | Com.embedU u     => ∀ M : Matrix (Fin 2) (Fin 2) ℂ,
+      pad_u dim w M * uc_eval u = uc_eval u * pad_u dim w M
+  | Com.meas n c1 c2 => n ≠ w ∧ AvoidsWire dim w c1 ∧ AvoidsWire dim w c2
+
+/-- A conjugation by an operator that avoids `w` slides through the reset at `w`. -/
+theorem resetAt_comm_conj (dim w : Nat) (U : Square dim)
+    (hU : ∀ M : Matrix (Fin 2) (Fin 2) ℂ, pad_u dim w M * U = U * pad_u dim w M)
+    (ρ : DensityMat dim) :
+    c_eval (resetAt dim w) (U * ρ * Uᴴ) = U * c_eval (resetAt dim w) ρ * Uᴴ := by
+  have hU' : ∀ M : Matrix (Fin 2) (Fin 2) ℂ, Uᴴ * pad_u dim w M = pad_u dim w M * Uᴴ := by
+    intro M
+    have h := congrArg Matrix.conjTranspose (hU Mᴴ)
+    rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, pad_u_conjTranspose,
+        Matrix.conjTranspose_conjTranspose] at h
+    exact h
+  rw [c_eval_resetAt, c_eval_resetAt, Matrix.mul_add, Matrix.add_mul]
+  congr 1 <;>
+  · simp only [← Matrix.mul_assoc, hU]
+    simp only [Matrix.mul_assoc, hU']
+
+/-- ★★★★★★ **THE CHAINING RULE.**  A reset at `w` commutes with any program that avoids `w`. -/
+theorem resetAt_comm_avoids (dim w : Nat) :
+    ∀ (C : BaseCom dim), AvoidsWire dim w C → ∀ ρ : DensityMat dim,
+      c_eval (resetAt dim w) (c_eval C ρ) = c_eval C (c_eval (resetAt dim w) ρ) := by
+  intro C
+  induction C with
+  | cskip => intro _ ρ; rfl
+  | useq c1 c2 ih1 ih2 =>
+      intro h ρ
+      show c_eval (resetAt dim w) (c_eval c2 (c_eval c1 ρ)) = c_eval c2 (c_eval c1 _)
+      rw [ih2 h.2, ih1 h.1]
+  | embedU u =>
+      intro h ρ
+      exact resetAt_comm_conj dim w (uc_eval u) h ρ
+  | meas n c1 c2 ih1 ih2 =>
+      intro h ρ
+      have hcomm : ∀ b : Bool, ∀ M : Matrix (Fin 2) (Fin 2) ℂ,
+          pad_u dim w M * BaseUCom.proj n dim b = BaseUCom.proj n dim b * pad_u dim w M := by
+        intro b M
+        show _ * pad_u dim n (BaseUCom.bool_to_matrix b) = _
+        exact pad_u_disjoint_comm' dim w n M _ (Ne.symm h.1)
+      show c_eval (resetAt dim w)
+            (c_eval c1 (BaseUCom.proj n dim true * ρ * (BaseUCom.proj n dim true)ᴴ)
+              + c_eval c2 (BaseUCom.proj n dim false * ρ * (BaseUCom.proj n dim false)ᴴ))
+          = c_eval c1 (BaseUCom.proj n dim true * c_eval (resetAt dim w) ρ
+                * (BaseUCom.proj n dim true)ᴴ)
+            + c_eval c2 (BaseUCom.proj n dim false * c_eval (resetAt dim w) ρ
+                * (BaseUCom.proj n dim false)ᴴ)
+      rw [c_eval_resetAt_add, ih1 h.2.1, ih2 h.2.2,
+          resetAt_comm_conj dim w (BaseUCom.proj n dim true) (hcomm true),
+          resetAt_comm_conj dim w (BaseUCom.proj n dim false) (hcomm false)]
+
+/-- ★★★★★★ **FORGETTING BOTH RECORDS SLIDES PAST A GADGET THAT USES NEITHER.**  This is what lets
+gadget `k`'s conclusion be substituted inside gadget `k+1`'s premise. -/
+theorem forget_two_comm_avoids (dim R0 R1 : Nat) (C : BaseCom dim)
+    (h0 : AvoidsWire dim R0 C) (h1 : AvoidsWire dim R1 C) (ρ : DensityMat dim) :
+    forgetRest dim [R0, R1] (c_eval C ρ) = c_eval C (forgetRest dim [R0, R1] ρ) := by
+  rw [forget_two_eq, forget_two_eq, resetAt_comm_avoids dim R0 C h0,
+      resetAt_comm_avoids dim R1 C h1]
+
+/-- ★ The emitted RESET avoids every wire it is not aimed at. -/
+theorem avoidsWire_resetCom (dim A Rr w : Nat) (hAw : A ≠ w) (hRw : Rr ≠ w) :
+    AvoidsWire dim w (resetCom dim A Rr) := by
+  have hX : ∀ (v : Nat), v ≠ w → ∀ M : Matrix (Fin 2) (Fin 2) ℂ,
+      pad_u dim w M * uc_eval (BaseUCom.X v : BaseUCom dim)
+        = uc_eval (BaseUCom.X v : BaseUCom dim) * pad_u dim w M := by
+    intro v hv M
+    rw [uc_eval_X_pad]
+    exact pad_u_disjoint_comm' dim w v M σx (Ne.symm hv)
+  exact ⟨⟨hAw, hX Rr hRw, trivial⟩, ⟨hRw, hX A hAw, trivial⟩⟩
+
+/-- ★ The emitted PREPARATION avoids every wire but its own ancilla. -/
+theorem avoidsWire_prepCom (dim A w : Nat) (hAw : A ≠ w) :
+    AvoidsWire dim w (prepCom dim A) := by
+  have hH : ∀ M : Matrix (Fin 2) (Fin 2) ℂ,
+      pad_u dim w M * uc_eval (BaseUCom.H A : BaseUCom dim)
+        = uc_eval (BaseUCom.H A : BaseUCom dim) * pad_u dim w M := by
+    intro M
+    rw [uc_eval_H_pad]
+    exact pad_u_disjoint_comm' dim w A M hMatrix (Ne.symm hAw)
+  have hR : ∀ (lam : ℝ) (M : Matrix (Fin 2) (Fin 2) ℂ),
+      pad_u dim w M * uc_eval (BaseUCom.Rz lam A : BaseUCom dim)
+        = uc_eval (BaseUCom.Rz lam A : BaseUCom dim) * pad_u dim w M := by
+    intro lam M
+    rw [uc_eval_Rz_pad]
+    exact pad_u_disjoint_comm' dim w A M _ (Ne.symm hAw)
+  exact ⟨hH, ⟨hR _, hR _⟩⟩
+
+#print axioms resetAt_comm_avoids
+#print axioms forget_two_comm_avoids
+#print axioms avoidsWire_resetCom
+#print axioms avoidsWire_prepCom
+
 end FormalRV.PPM.Proofs.QuarterRotAssembly
