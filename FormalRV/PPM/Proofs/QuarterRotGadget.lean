@@ -544,4 +544,112 @@ theorem opening_gives_Yproj (dim A R : Nat) (hA : A < dim) (hR : R < dim) (hAR :
 #print axioms prepCom_channel
 #print axioms opening_gives_Yproj
 
+
+/-! ## §11 ★★★★★★ **BRANCH ELIMINATION — the LAST theorem in the stack that mentions an outcome**
+
+★★★ THIS IS THE ENCAPSULATION BOUNDARY.  Everything above reasons about a SINGLE outcome branch
+`(b₀, b₁)`.  §11 sums the four and states the result with **no `b₀`, no `b₁`, no `branchScalar`, no
+`corrZ`** — so every consumer downstream (the three-rotation product, the loop over `n`, the whole
+`nparH` row) cites one equation and NEVER re-opens the gadget.
+
+⚠⚠ WHY THIS ORDER IS FORCED, NOT STYLISTIC.  A development that carried the branch structure upward
+would face `4` branches per rotation, `3` rotations per wire, `n` wires — `4^{3n}` terms, and no
+induction can be stated over a term count that depends on the loop bound.  Collapsing HERE makes the
+loop's per-trip obligation a single channel equality, which is what `foldl_useq_CEqOn_range` wants.
+
+★★ WHAT THE GADGET ACTUALLY LEAVES BEHIND, AND WHY THE RESET IS NOT OPTIONAL.  The four branches do
+NOT collapse to `S ρ S†`.  They collapse to `S · (dephaseX σ) · S†` — the data wire gets `S`, and the
+RESOURCE ANCILLA IS DEPHASED IN THE `X` BASIS.  Its `Y = +1` invariant is destroyed by the gadget's
+own second measurement.  So a following rotation CANNOT reuse the wire: the ancilla it would inherit
+is maximally mixed, not `|Y+⟩`.  §12 records that as a theorem rather than a remark.  This is the
+same defect the compiler had (`anc` never freshened) arriving from the mathematics instead of from a
+numerical probe — the emitted RESET is exactly what repairs it. -/
+
+/-- One outcome branch's Kraus map, in the shape the four-term measurement sum produces it:
+`K ρ Kᴴ` with `K = corr(b₀,b₁) · Π^{X_A}_{b₁} · Π^{Z_Q Z_A}_{b₀}`. -/
+noncomputable def branchTerm (dim Q A : Nat) (hQ : Q < dim) (hA : A < dim) (hQA : Q ≠ A)
+    (b0 b1 : Bool) (σ : DensityMat dim) : DensityMat dim :=
+  (corrZ dim Q b0 b1 * ((padX dim A hA).proj b1 * (padZZ dim Q A hQ hA hQA).proj b0))
+    * σ
+    * (corrZ dim Q b0 b1 * ((padX dim A hA).proj b1 * (padZZ dim Q A hQ hA hQA).proj b0))ᴴ
+
+/-- The residue the gadget leaves on the RESOURCE ancilla: dephasing in the `X_A` basis. -/
+noncomputable def dephaseX (dim A : Nat) (hA : A < dim) (σ : DensityMat dim) : DensityMat dim :=
+  (padX dim A hA).proj false * σ * (padX dim A hA).proj false
+    + (padX dim A hA).proj true * σ * (padX dim A hA).proj true
+
+/-- ⚠ THE FOUR BRANCH AMPLITUDES DIFFER (`(1±i)/2`) BUT ALL FOUR HAVE THE SAME WEIGHT `1/2`.
+That is what lets the sum be uniform even though §3 keeps the scalars distinct. -/
+theorem branchScalar_normSq (b0 b1 : Bool) :
+    branchScalar b0 b1 * star (branchScalar b0 b1) = (1 / 2 : ℂ) := by
+  have hval : branchScalar b0 b1 = (1 + I) / 2 ∨ branchScalar b0 b1 = (1 - I) / 2 := by
+    unfold branchScalar
+    split
+    · exact Or.inl rfl
+    · exact Or.inr rfl
+  have hns : ∀ z : ℂ, z * star z = ((Complex.normSq z : ℝ) : ℂ) := by
+    intro z
+    rw [show star z = (starRingEnd ℂ) z from rfl, Complex.mul_conj]
+  rcases hval with h | h <;> rw [h, hns] <;> norm_num [Complex.normSq_apply]
+
+/-- ★★★★ **ONE BRANCH, AS A COMPLETE KRAUS MAP** — the `±i` distinction cancels against its own
+conjugate, so all four branches land on the SAME weight and the SAME data action. -/
+theorem quarterRot_branch_term (dim Q A : Nat) (hQ : Q < dim) (hA : A < dim) (hQA : Q ≠ A)
+    (b0 b1 : Bool) (σ : DensityMat dim)
+    (hY : (padY dim A hA).proj false * σ = σ) (hσ : σᴴ = σ) :
+    branchTerm dim Q A hQ hA hQA b0 b1 σ
+      = (1 / 2 : ℂ) • (pad_u dim Q sMatrix2
+          * ((padX dim A hA).proj b1 * σ * (padX dim A hA).proj b1)
+          * (pad_u dim Q sMatrix2)ᴴ) := by
+  set K := corrZ dim Q b0 b1
+      * ((padX dim A hA).proj b1 * (padZZ dim Q A hQ hA hQA).proj b0) with hKdef
+  set S := pad_u dim Q sMatrix2 with hSdef
+  set P := (padX dim A hA).proj b1 with hPdef
+  -- ★ the ONE fact from §9, in the associativity the calc needs
+  have hL : K * σ = branchScalar b0 b1 • (S * (P * σ)) := by
+    rw [hKdef, Matrix.mul_assoc]
+    exact quarterRot_branch_kraus dim Q A hQ hA hQA b0 b1 σ hY
+  -- ★ `σ` Hermitian turns the RIGHT Kraus factor into the adjoint of the LEFT one
+  have hadj : (K * σ)ᴴ = σ * Kᴴ := by rw [Matrix.conjTranspose_mul, hσ]
+  have hPh : Pᴴ = P := by rw [hPdef]; exact SAInv.proj_herm _ _
+  calc branchTerm dim Q A hQ hA hQA b0 b1 σ
+      = K * (σ * Kᴴ) := by rw [branchTerm, ← hKdef, Matrix.mul_assoc]
+    _ = K * ((K * σ)ᴴ) := by rw [hadj]
+    _ = K * ((branchScalar b0 b1 • (S * (P * σ)))ᴴ) := by rw [hL]
+    _ = star (branchScalar b0 b1) • (K * (σ * P * Sᴴ)) := by
+        rw [Matrix.conjTranspose_smul, Matrix.conjTranspose_mul, Matrix.conjTranspose_mul,
+            hσ, hPh, Matrix.mul_smul]
+    _ = star (branchScalar b0 b1) • ((K * σ) * P * Sᴴ) := by
+        simp only [Matrix.mul_assoc]
+    _ = star (branchScalar b0 b1) • ((branchScalar b0 b1 • (S * (P * σ))) * P * Sᴴ) := by
+        rw [hL]
+    _ = (branchScalar b0 b1 * star (branchScalar b0 b1)) • (S * (P * σ * P) * Sᴴ) := by
+        simp only [Matrix.smul_mul, smul_smul, Matrix.mul_assoc]
+        rw [mul_comm]
+    _ = (1 / 2 : ℂ) • (S * (P * σ * P) * Sᴴ) := by rw [branchScalar_normSq]
+
+/-- ★★★★★★ **THE GADGET, WITH THE OUTCOMES GONE.**
+
+    Σ_{b₀,b₁} branchTerm b₀ b₁ σ  =  S_Q · dephaseX_A σ · S_Q†
+
+The left side is the whole four-way outcome sum the measurement semantics produces; the right side
+names no outcome.  ★ This is the statement every later layer cites. -/
+theorem quarterRot_four_branch_sum (dim Q A : Nat) (hQ : Q < dim) (hA : A < dim) (hQA : Q ≠ A)
+    (σ : DensityMat dim)
+    (hY : (padY dim A hA).proj false * σ = σ) (hσ : σᴴ = σ) :
+    (branchTerm dim Q A hQ hA hQA false false σ + branchTerm dim Q A hQ hA hQA true false σ)
+      + (branchTerm dim Q A hQ hA hQA false true σ + branchTerm dim Q A hQ hA hQA true true σ)
+      = pad_u dim Q sMatrix2 * dephaseX dim A hA σ * (pad_u dim Q sMatrix2)ᴴ := by
+  rw [quarterRot_branch_term dim Q A hQ hA hQA false false σ hY hσ,
+      quarterRot_branch_term dim Q A hQ hA hQA true  false σ hY hσ,
+      quarterRot_branch_term dim Q A hQ hA hQA false true  σ hY hσ,
+      quarterRot_branch_term dim Q A hQ hA hQA true  true  σ hY hσ,
+      dephaseX]
+  rw [Matrix.mul_add, Matrix.add_mul]
+  module
+
+#print axioms branchScalar_normSq
+#print axioms quarterRot_branch_term
+#print axioms quarterRot_four_branch_sum
+
 end FormalRV.PPM.Proofs.QuarterRotGadget
