@@ -581,4 +581,82 @@ theorem foldl_useq_CEqOn {dim : Nat} (S : DensityMat dim → Prop)
 
 #print axioms foldl_useq_CEqOn
 
+/-! ## §5b ★★★★★★ **A FIXED INVARIANT IS NOT ENOUGH — the resources move with the trip**
+
+⚠⚠⚠ **§5 IS TOO WEAK FOR `nparH`, AND I FOUND THAT ONE COMMIT LATER.**  §5 threads ONE predicate `S`
+through every trip.  But a `quarterRot` cell CONSUMES FRESH RECORD SLOTS — trip `k` writes the block
+at `mBase + 9k` — so "the slots this cell is about to write are clean" is a DIFFERENT statement at
+every trip, and no fixed `S` expresses it.  ⇒ §5 covers a loop whose cells reuse the same resources,
+which is exactly the case `PPM/Examples` does not have.
+
+★ THE FIX IS AN INDEXED INVARIANT: `S k` holds before trip `k` and `S (k+1)` after it.  The
+per-trip resource advance is then part of the statement rather than something the caller has to
+smuggle in.
+
+⚠ STATED OVER `List.range n` AND NOT AN ARBITRARY LIST, deliberately.  Indexing the invariant by the
+trip only makes sense when the list elements ARE the trip numbers in order, which is exactly what
+`toBaseCom`'s `forRange` arm produces (`GateLangLower.lean:189`).  A version over an arbitrary list
+would have to invent a relation between an element and "the next invariant", and that relation
+would be fiction. -/
+
+theorem foldl_useq_CEqOn_range {dim : Nat} (S : Nat → DensityMat dim → Prop)
+    (f g : Nat → Option (BaseCom dim))
+    (hcell : ∀ k, ∃ x y, f k = some x ∧ g k = some y
+        ∧ (∀ ρ, S k ρ → c_eval x ρ = c_eval y ρ)
+        ∧ (∀ ρ, S k ρ → S (k + 1) (c_eval x ρ)))
+    (A B : BaseCom dim)
+    (hAB : ∀ ρ, S 0 ρ → c_eval A ρ = c_eval B ρ)
+    (hAS : ∀ ρ, S 0 ρ → S 0 (c_eval A ρ)) :
+    ∀ n : Nat, ∃ X Y,
+      (List.range n).foldl (fun acc k =>
+        match acc, f k with
+        | some a, some b => some (Com.useq a b)
+        | _, _ => none) (some A) = some X
+      ∧ (List.range n).foldl (fun acc k =>
+        match acc, g k with
+        | some a, some b => some (Com.useq a b)
+        | _, _ => none) (some B) = some Y
+      ∧ (∀ ρ, S 0 ρ → c_eval X ρ = c_eval Y ρ)
+      ∧ (∀ ρ, S 0 ρ → S n (c_eval X ρ)) := by
+  intro n
+  induction n with
+  | zero => exact ⟨A, B, rfl, rfl, hAB, hAS⟩
+  | succ m ih =>
+      obtain ⟨X, Y, hX, hY, hXY, hXS⟩ := ih
+      obtain ⟨x, y, hfx, hgy, hxy, hxS⟩ := hcell m
+      refine ⟨Com.useq X x, Com.useq Y y, ?_, ?_, ?_, ?_⟩
+      · rw [List.range_succ, List.foldl_append, hX]; simp [hfx]
+      · rw [List.range_succ, List.foldl_append, hY]; simp [hgy]
+      · intro ρ hρ
+        show c_eval x (c_eval X ρ) = c_eval y (c_eval Y ρ)
+        rw [← hXY ρ hρ]
+        exact hxy _ (hXS ρ hρ)
+      · intro ρ hρ
+        show S (m + 1) (c_eval x (c_eval X ρ))
+        exact hxS _ (hXS ρ hρ)
+
+/-- ★★ **§5 IS THE CONSTANT CASE OF §5b** — stated so the two cannot drift, and so the weaker one is
+not reached for by habit when the resources actually move. -/
+theorem foldl_useq_CEqOn_range_const {dim : Nat} (S : DensityMat dim → Prop)
+    (f g : Nat → Option (BaseCom dim))
+    (hcell : ∀ k, ∃ x y, f k = some x ∧ g k = some y ∧ CEqOn S x y
+        ∧ ∀ ρ, S ρ → S (c_eval x ρ))
+    (A B : BaseCom dim) (hAB : CEqOn S A B) (hAS : ∀ ρ, S ρ → S (c_eval A ρ)) (n : Nat) :
+    ∃ X Y,
+      (List.range n).foldl (fun acc k =>
+        match acc, f k with
+        | some a, some b => some (Com.useq a b)
+        | _, _ => none) (some A) = some X
+      ∧ (List.range n).foldl (fun acc k =>
+        match acc, g k with
+        | some a, some b => some (Com.useq a b)
+        | _, _ => none) (some B) = some Y
+      ∧ (∀ ρ, S ρ → c_eval X ρ = c_eval Y ρ)
+      ∧ (∀ ρ, S ρ → S (c_eval X ρ)) :=
+  foldl_useq_CEqOn_range (fun _ => S) f g
+    (fun k => by obtain ⟨x, y, hx, hy, hxy, hxS⟩ := hcell k; exact ⟨x, y, hx, hy, hxy, hxS⟩)
+    A B hAB hAS n
+
+#print axioms foldl_useq_CEqOn_range
+
 end FormalRV.PPM.Proofs.ExactLowering
