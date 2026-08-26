@@ -693,4 +693,80 @@ theorem dephaseX_kills_coherence (dim A : Nat) (hA : A < dim) (σ : DensityMat d
 #print axioms quarterRot_branch_term
 #print axioms quarterRot_four_branch_sum
 
+
+/-! ## §13 ★★★★★★ **ONE `H` GATE — the three-rotation product, branch-free**
+
+★★★ THIS SECTION NEVER MENTIONS AN OUTCOME.  It is the first layer ABOVE the encapsulation boundary
+and it consumes §11's statement, not §11's proof.  `nparH`'s body is
+
+    quarterRot(Z) ; quarterRot(X) ; quarterRot(Z)
+
+so its data action is `S · (H S H) · S`, and §13 says that product IS a Hadamard up to a global
+phase.  ⚠ The phase is `e^{iπ/4}`, NOT `1` — it is invisible under conjugation, which is why the
+CHANNEL corollary is the reusable form and the matrix identity is not.
+
+★ WHY THE MIDDLE ROTATION COSTS ALMOST NOTHING.  `ToCirc.fromZBasis .x = H w`: the lowering
+realises an `X`-factor measurement as the `H`-conjugate of the `Z`-factor one.  With
+`SAInv.proj_conj` (conjugating the axis conjugates the projector) the middle rotation is the outer
+one conjugated by `H` — no second copy of the ladder argument. -/
+
+/-- `(√2 : ℂ) · (√2 : ℂ) = 2`.  ⚠ `GateMatricesAndPadding`'s copy is `private`. -/
+private theorem sqrt2_mul_sqrt2 : ((Real.sqrt 2 : ℂ)) * ((Real.sqrt 2 : ℂ)) = 2 := by
+  have h : ((Real.sqrt 2 : ℝ)) ^ 2 = 2 := Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2)
+  have h2 : ((Real.sqrt 2 : ℂ)) ^ 2 = 2 := by exact_mod_cast h
+  linear_combination h2
+
+/-- The `X`-axis quarter rotation: the `Z`-axis one conjugated by `H`, exactly as the lowering
+emits it. -/
+noncomputable def sxMatrix2 : Matrix (Fin 2) (Fin 2) ℂ := hMatrix * sMatrix2 * hMatrix
+
+/-- ★★★★★★ **THE EULER IDENTITY** — `Z`-rot, then `X`-rot, then `Z`-rot is a Hadamard, up to the
+global phase `(1+i)/√2 = e^{iπ/4}`. -/
+theorem euler_ZXZ :
+    sMatrix2 * sxMatrix2 * sMatrix2 = (((1 + I) * (Real.sqrt 2 : ℂ) / 2)) • hMatrix := by
+  have hs2 : ((Real.sqrt 2 : ℂ)) ^ 2 = 2 := by
+    have h : ((Real.sqrt 2 : ℝ)) ^ 2 = 2 := Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2)
+    exact_mod_cast h
+  have hI2 : (I : ℂ) ^ 2 = -1 := Complex.I_sq
+  have hI3 : (I : ℂ) ^ 3 = -I := by rw [pow_succ, hI2]; ring
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [sxMatrix2, hMatrix, sMatrix2, Matrix.mul_apply, Fin.sum_univ_two,
+          Matrix.smul_apply] <;>
+    ring_nf <;>
+    simp only [hs2, hI2, hI3] <;>
+    ring
+
+/-- ⚠ THE PHASE IS UNIT, WHICH IS THE ONLY REASON THE CHANNEL FORGETS IT. -/
+theorem euler_scalar_unit :
+    star (((1 + I) * (Real.sqrt 2 : ℂ) / 2)) * (((1 + I) * (Real.sqrt 2 : ℂ) / 2)) = 1 := by
+  have hs : ((Real.sqrt 2 : ℂ)) * ((Real.sqrt 2 : ℂ)) = 2 := sqrt2_mul_sqrt2
+  have hc2 : (starRingEnd ℂ) 2 = 2 := by
+    rw [show ((2 : ℂ)) = ((2 : ℝ) : ℂ) by norm_num, Complex.conj_ofReal]
+  have hstar : star (((1 + I) * (Real.sqrt 2 : ℂ) / 2)) = ((1 - I) * (Real.sqrt 2 : ℂ) / 2) := by
+    show (starRingEnd ℂ) (((1 + I) * (Real.sqrt 2 : ℂ) / 2)) = _
+    rw [map_div₀, map_mul, map_add, map_one, Complex.conj_I, Complex.conj_ofReal, hc2]
+    ring
+  rw [hstar]
+  have hexp : ((1 - I) * (Real.sqrt 2 : ℂ) / 2) * ((1 + I) * (Real.sqrt 2 : ℂ) / 2)
+      = ((1 - I * I) * ((Real.sqrt 2 : ℂ) * (Real.sqrt 2 : ℂ))) / 4 := by ring
+  rw [hexp, hs, Complex.I_mul_I]
+  norm_num
+
+/-- ★★★★★★ **ONE `H` GATE, AS A CHANNEL, AT AN ARBITRARY WIRE OF AN ARBITRARY REGISTER.**
+
+The three quarter-rotations the `.qppm` writes act on the data wire exactly as a Hadamard does.
+★ THIS IS THE REUSABLE ABSTRACTION: `nparH`'s loop cites this one equation per trip and never
+reopens a gadget, a branch, or a projector. -/
+theorem hGate_channel (dim Q : Nat) (hQ : Q < dim) (ρ : DensityMat dim) :
+    pad_u dim Q (sMatrix2 * sxMatrix2 * sMatrix2) * ρ
+        * (pad_u dim Q (sMatrix2 * sxMatrix2 * sMatrix2))ᴴ
+      = pad_u dim Q hMatrix * ρ * (pad_u dim Q hMatrix)ᴴ := by
+  rw [euler_ZXZ, pad_u_smul, Matrix.smul_mul, Matrix.conjTranspose_smul, Matrix.mul_smul,
+      Matrix.smul_mul, smul_smul, euler_scalar_unit, one_smul]
+
+#print axioms euler_ZXZ
+#print axioms euler_scalar_unit
+#print axioms hGate_channel
+
 end FormalRV.PPM.Proofs.QuarterRotGadget
