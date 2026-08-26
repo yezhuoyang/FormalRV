@@ -648,6 +648,47 @@ theorem quarterRot_four_branch_sum (dim Q A : Nat) (hQ : Q < dim) (hA : A < dim)
   rw [Matrix.mul_add, Matrix.add_mul]
   module
 
+/-! ## §12 ★★★★★ **THE RESOURCE ANCILLA IS SPENT — the reset, derived instead of observed**
+
+★★ The compiler bug (`anc` reused without clearing) was found by a NUMERICAL probe: reusing the wire
+drove a data qubit to `4.98e-01` from its target, i.e. maximally mixed.  §12 is the same fact as a
+theorem.  `dephaseX` retains NO coherence between the two `X_A` eigenspaces — so whatever `|Y+⟩` the
+gadget was handed, what it returns is diagonal in `X`, and a following rotation that skipped the
+reset would be preparing its branches on a state that has no `Y = +1` invariant to spend.
+
+⚠ THIS IS AN ANTI-VACUITY CHECK, NOT A FLOURISH.  If `dephaseX` happened to be the identity, §11
+would read `S ρ S†` and every downstream layer would compose trivially — and be WRONG about the
+artifact, which resets.  The residue is real, and it is exactly what the emitted reset consumes. -/
+
+theorem dephaseX_kills_coherence (dim A : Nat) (hA : A < dim) (σ : DensityMat dim) :
+    (padX dim A hA).proj false * dephaseX dim A hA σ * (padX dim A hA).proj true = 0 := by
+  have h0 : (padX dim A hA).proj false * (padX dim A hA).proj true = 0 :=
+    SAInv.proj_orth' (padX dim A hA)
+  rw [dephaseX, Matrix.mul_add, Matrix.add_mul]
+  have t1 : (padX dim A hA).proj false
+        * ((padX dim A hA).proj false * σ * (padX dim A hA).proj false)
+        * (padX dim A hA).proj true = 0 := by
+    calc (padX dim A hA).proj false
+            * ((padX dim A hA).proj false * σ * (padX dim A hA).proj false)
+            * (padX dim A hA).proj true
+        = (padX dim A hA).proj false * ((padX dim A hA).proj false
+            * (σ * ((padX dim A hA).proj false * (padX dim A hA).proj true))) := by
+          simp only [Matrix.mul_assoc]
+      _ = 0 := by rw [h0]; simp
+  have t2 : (padX dim A hA).proj false
+        * ((padX dim A hA).proj true * σ * (padX dim A hA).proj true)
+        * (padX dim A hA).proj true = 0 := by
+    calc (padX dim A hA).proj false
+            * ((padX dim A hA).proj true * σ * (padX dim A hA).proj true)
+            * (padX dim A hA).proj true
+        = ((padX dim A hA).proj false * (padX dim A hA).proj true)
+            * (σ * (padX dim A hA).proj true * (padX dim A hA).proj true) := by
+          simp only [Matrix.mul_assoc]
+      _ = 0 := by rw [h0]; simp
+  rw [t1, t2, add_zero]
+
+#print axioms dephaseX_kills_coherence
+
 #print axioms branchScalar_normSq
 #print axioms quarterRot_branch_term
 #print axioms quarterRot_four_branch_sum
