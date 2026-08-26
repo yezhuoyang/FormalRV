@@ -26,6 +26,7 @@
   wire-disjointness facts (`Q ≠ A`, `Q ≠ R₁`), not physics.
 -/
 import FormalRV.PPM.Proofs.QuarterRotGadget
+import FormalRV.QParamSpec.QParamMeaning
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -41,7 +42,9 @@ open FormalRV.PPM.Proofs.PauliProjectors
 open FormalRV.PPM.Proofs.MeasPChannel
 open FormalRV.PPM.Proofs.MeasBridge
 open FormalRV.PPM.Proofs.QuarterRotGadget
+open FormalRV.PPM.Proofs.QuarterRotLift
 open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.QParamSpec.QParamSpec.Meaning (resetAt resetChain forgetRest)
 
 /-! ## §1 THE RECORD FLIP, AS A `Bool`-INDEXED OPERATOR
 
@@ -623,5 +626,239 @@ theorem stage_eq_branchTerm_sum (dim Q A R0 R1 : Nat)
       e_tt, e_ft, e_tf, e_ff]
 
 #print axioms stage_eq_branchTerm_sum
+
+
+/-! ## §9 ★★★★★★ **FORGETTING THE RECORDS — the branch-free form, in the SPEC'S OWN VOCABULARY**
+
+★★★ §8 ends with the record flips still on the right-hand side, and they are REAL: the records hold
+the outcomes.  The branch-free statement is reached by FORGETTING them — and "forget" is not an
+invention for this proof, it is `QParamSpec`'s `forgetRest`, the operation the ket arm of
+`specTriple` already uses.  So the gadget lands in the vocabulary the obligation is written in.
+
+⚠ DUPLICATION, DECLARED.  `c_eval_resetAt` / `resetAt_blind_to_X` / `resetAt_comm_xConj` already
+exist TWICE — `Corpus/Lookup/ListDriver.lean` and `Corpus/Primer/StabArm.lean`.  Importing either
+would drag a whole corpus lane in for four 2×2 facts, so they are re-proved here.  ◻ They belong
+next to `resetAt` in `QParamMeaning`; consolidating is a separate change and is deliberately NOT
+done here, because that file is shared with other work in this tree. -/
+
+theorem pad_sandwich (dim w : Nat) (A B C D : Matrix (Fin 2) (Fin 2) ℂ) (ρ : DensityMat dim) :
+    pad_u dim w A * (pad_u dim w B * ρ * pad_u dim w C) * pad_u dim w D
+      = pad_u dim w (A * B) * ρ * pad_u dim w (C * D) := by
+  rw [← pad_u_mul_pad_u dim w B A, ← pad_u_mul_pad_u dim w D C]
+  simp only [Matrix.mul_assoc]
+
+theorem sx_projT_sx :
+    σx * BaseUCom.bool_to_matrix true * σx = (BaseUCom.bool_to_matrix false : Square 1) := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [BaseUCom.bool_to_matrix, σx, proj0, proj1, Matrix.mul_apply, Fin.sum_univ_two]
+
+theorem projF_sx_eq :
+    BaseUCom.bool_to_matrix false * σx = σx * (BaseUCom.bool_to_matrix true : Square 1) := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [BaseUCom.bool_to_matrix, σx, proj0, proj1, Matrix.mul_apply, Fin.sum_univ_two]
+
+theorem sx_projF_eq :
+    σx * BaseUCom.bool_to_matrix false = (BaseUCom.bool_to_matrix true : Square 1) * σx := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [BaseUCom.bool_to_matrix, σx, proj0, proj1, Matrix.mul_apply, Fin.sum_univ_two]
+
+/-- `X` at a wire, as a padded `σx`.  ⚠ Local copy — see the §9 header. -/
+theorem uc_eval_X_pad (dim w : Nat) :
+    uc_eval (BaseUCom.X w : BaseUCom dim) = pad_u dim w σx := by
+  show ueval_r dim w BaseUCom.U_X = _
+  simp only [BaseUCom.U_X, ueval_r]
+  rw [rotation_X]
+
+/-- The reset, as an explicit two-Kraus channel.  ⚠ Local copy — see the §9 header. -/
+theorem c_eval_resetAt (dim w : Nat) (ρ : DensityMat dim) :
+    c_eval (resetAt dim w) ρ
+      = pad_u dim w (σx * BaseUCom.bool_to_matrix true) * ρ
+          * pad_u dim w (BaseUCom.bool_to_matrix true * σx)
+        + pad_u dim w (BaseUCom.bool_to_matrix false) * ρ
+          * pad_u dim w (BaseUCom.bool_to_matrix false) := by
+  have hPh : ∀ b : Bool, (BaseUCom.proj w dim b)ᴴ = BaseUCom.proj w dim b := by
+    intro b
+    show (pad_u dim w (BaseUCom.bool_to_matrix b))ᴴ = _
+    rw [pad_u_conjTranspose]
+    congr 1
+    cases b <;>
+      · ext i j
+        fin_cases i <;> fin_cases j <;>
+          simp [BaseUCom.bool_to_matrix, proj0, proj1, Matrix.conjTranspose_apply]
+  have hsx : (σx : Matrix (Fin 2) (Fin 2) ℂ)ᴴ = σx := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [σx, Matrix.conjTranspose_apply]
+  have hproj : ∀ b : Bool,
+      BaseUCom.proj w dim b = pad_u dim w (BaseUCom.bool_to_matrix b) := fun _ => rfl
+  show c_eval (Com.embedU (BaseUCom.X w))
+        (BaseUCom.proj w dim true * ρ * (BaseUCom.proj w dim true)ᴴ)
+      + c_eval (Com.cskip : BaseCom dim)
+        (BaseUCom.proj w dim false * ρ * (BaseUCom.proj w dim false)ᴴ) = _
+  rw [FormalRV.Framework.BaseCom.c_eval_embedU, FormalRV.Framework.BaseCom.c_eval_skip,
+      hPh, hPh, uc_eval_X_pad, pad_u_conjTranspose, hsx]
+  simp only [hproj]
+  rw [pad_sandwich]
+
+/-- ★★★★★ **THE RESET IS ADDITIVE** — so it distributes over the four branches. -/
+theorem c_eval_resetAt_add (dim w : Nat) (ρ τ : DensityMat dim) :
+    c_eval (resetAt dim w) (ρ + τ)
+      = c_eval (resetAt dim w) ρ + c_eval (resetAt dim w) τ := by
+  rw [c_eval_resetAt, c_eval_resetAt, c_eval_resetAt]
+  simp only [Matrix.mul_add, Matrix.add_mul]
+  abel
+
+/-- ★★★★★★ **THE RESET IS BLIND TO AN `X` ON ITS OWN WIRE** — this is what makes a record flip
+invisible once the record has been forgotten. -/
+theorem resetAt_blind_to_X (dim w : Nat) (ρ : DensityMat dim) :
+    c_eval (resetAt dim w) (pad_u dim w σx * ρ * pad_u dim w σx)
+      = c_eval (resetAt dim w) ρ := by
+  have hs : σx * (BaseUCom.bool_to_matrix true * σx)
+      = (BaseUCom.bool_to_matrix false : Square 1) := by
+    rw [← Matrix.mul_assoc]; exact sx_projT_sx
+  rw [c_eval_resetAt, c_eval_resetAt, pad_sandwich, pad_sandwich, sx_projT_sx, hs,
+      projF_sx_eq, sx_projF_eq, add_comm]
+
+/-- ★★★★★ **A RESET ON ONE WIRE COMMUTES WITH A FLIP ON ANOTHER.** -/
+theorem resetAt_comm_xConj (dim v w : Nat) (hvw : w ≠ v) (ρ : DensityMat dim) :
+    c_eval (resetAt dim v) (pad_u dim w σx * ρ * pad_u dim w σx)
+      = pad_u dim w σx * c_eval (resetAt dim v) ρ * pad_u dim w σx := by
+  have hmove : ∀ M : Matrix (Fin 2) (Fin 2) ℂ,
+      pad_u dim v M * pad_u dim w σx = pad_u dim w σx * pad_u dim v M :=
+    fun M => pad_u_disjoint_comm' dim v w M σx (Ne.symm hvw)
+  have hmove' : ∀ M : Matrix (Fin 2) (Fin 2) ℂ,
+      pad_u dim w σx * pad_u dim v M = pad_u dim v M * pad_u dim w σx :=
+    fun M => pad_u_disjoint_comm' dim w v σx M hvw
+  rw [c_eval_resetAt, c_eval_resetAt, Matrix.mul_add, Matrix.add_mul]
+  congr 1 <;>
+  · simp only [← Matrix.mul_assoc, hmove]
+    simp only [Matrix.mul_assoc, hmove']
+
+/-- ★ A `recFlip` is either a flip or the identity, so blindness and commutation lift to it. -/
+theorem resetAt_blind_to_recFlip (dim w : Nat) (b : Bool) (ρ : DensityMat dim) :
+    c_eval (resetAt dim w) (recFlip dim w b * ρ * recFlip dim w b)
+      = c_eval (resetAt dim w) ρ := by
+  cases b
+  · rw [recFlip_false, Matrix.one_mul, Matrix.mul_one]
+  · rw [recFlip_true]; exact resetAt_blind_to_X dim w ρ
+
+theorem resetAt_comm_recFlip (dim v w : Nat) (hvw : w ≠ v) (b : Bool) (ρ : DensityMat dim) :
+    c_eval (resetAt dim v) (recFlip dim w b * ρ * recFlip dim w b)
+      = recFlip dim w b * c_eval (resetAt dim v) ρ * recFlip dim w b := by
+  cases b
+  · rw [recFlip_false, Matrix.one_mul, Matrix.mul_one, Matrix.one_mul, Matrix.mul_one]
+  · rw [recFlip_true]; exact resetAt_comm_xConj dim v w hvw ρ
+
+/-- ★★★★★★ **FORGETTING BOTH RECORDS ERASES BOTH FLIPS** — uniformly in the outcome pair.  ★ This is
+the step that makes the four branches indistinguishable once the records are gone, which is exactly
+what lets §11's collapse apply. -/
+theorem forget_two_blind (dim R0 R1 : Nat) (hR : R1 ≠ R0) (b0 b1 : Bool) (τ : DensityMat dim) :
+    forgetRest dim [R0, R1]
+        ((recFlip dim R1 b1 * recFlip dim R0 b0) * τ * (recFlip dim R0 b0 * recFlip dim R1 b1))
+      = forgetRest dim [R0, R1] τ := by
+  have hregroup : (recFlip dim R1 b1 * recFlip dim R0 b0) * τ
+        * (recFlip dim R0 b0 * recFlip dim R1 b1)
+      = recFlip dim R1 b1 * (recFlip dim R0 b0 * τ * recFlip dim R0 b0) * recFlip dim R1 b1 := by
+    simp only [Matrix.mul_assoc]
+  rw [forgetRest, forgetRest, hregroup]
+  show c_eval (Com.useq (resetAt dim R0) (resetChain dim [R1])) _
+      = c_eval (Com.useq (resetAt dim R0) (resetChain dim [R1])) _
+  rw [FormalRV.Framework.BaseCom.c_eval_useq, FormalRV.Framework.BaseCom.c_eval_useq,
+      resetAt_comm_recFlip dim R0 R1 hR b1, resetAt_blind_to_recFlip]
+  show c_eval (Com.useq (resetAt dim R1) (resetChain dim [])) _
+      = c_eval (Com.useq (resetAt dim R1) (resetChain dim [])) _
+  rw [FormalRV.Framework.BaseCom.c_eval_useq, FormalRV.Framework.BaseCom.c_eval_useq,
+      resetAt_blind_to_recFlip]
+
+#print axioms resetAt_blind_to_X
+#print axioms forget_two_blind
+
+/-! ## §10 ★★★★★★ **THE GADGET, ENCAPSULATED — one equation, no outcomes, no records**
+
+★★★ THIS IS THE STATEMENT EVERY LATER LAYER CITES.  Seen through `forgetRest` on the two record
+wires — the ket arm's own notion of "the wires the `ensures` does not name" — the whole gadget is
+
+    S on the data wire, and the resource ancilla dephased.
+
+No `b₀`, no `b₁`, no `branchScalar`, no `corrZ`, no `recFlip`.  ★ `hGate_channel` composes three of
+these into a Hadamard; the loop cites that once per trip.  Nothing above this line ever reopens a
+measurement.
+
+⚠ `dephaseX` IS STILL THERE AND MUST BE.  The gadget burns its ancilla (`QuarterRotGadget` §12), and
+the NEXT rotation's emitted reset is what clears it.  Dropping it would make composition look free
+and be wrong about the artifact. -/
+
+theorem forget_two_eq (dim R0 R1 : Nat) (ρ : DensityMat dim) :
+    forgetRest dim [R0, R1] ρ = c_eval (resetAt dim R1) (c_eval (resetAt dim R0) ρ) := by
+  show c_eval (Com.useq (resetAt dim R0) (resetChain dim [R1])) ρ = _
+  rw [FormalRV.Framework.BaseCom.c_eval_useq]
+  show c_eval (Com.useq (resetAt dim R1) (resetChain dim [])) _ = _
+  rw [FormalRV.Framework.BaseCom.c_eval_useq]
+  rfl
+
+theorem forget_two_add (dim R0 R1 : Nat) (ρ τ : DensityMat dim) :
+    forgetRest dim [R0, R1] (ρ + τ)
+      = forgetRest dim [R0, R1] ρ + forgetRest dim [R0, R1] τ := by
+  rw [forget_two_eq, forget_two_eq, forget_two_eq, c_eval_resetAt_add, c_eval_resetAt_add]
+
+/-- ★★★★★★ **THE ENCAPSULATION.** -/
+theorem gadget_forgets_to_S (dim Q A R0 R1 : Nat)
+    (hQ : Q < dim) (hA : A < dim) (hQA : Q ≠ A) (hR0 : R0 < dim) (hR1 : R1 < dim)
+    (hR : R1 ≠ R0)
+    (T : BaseCom dim) (σ : DensityMat dim)
+    (hT : ∀ τ : DensityMat dim, c_eval T τ = pad_u dim Q σz * τ * pad_u dim Q σz)
+    (hZ2 : pad_u dim Q σz * pad_u dim Q σz = 1)
+    (hY : (padY dim A hA).proj false * σ = σ) (hσh : σᴴ = σ)
+    (hσ0 : CleanAt dim R0 σ) (hσ1 : CleanAt dim R1 σ)
+    (hP0R0 : ∀ b : Bool, BaseUCom.proj R0 dim false * (padZZ dim Q A hQ hA hQA).proj b
+        = (padZZ dim Q A hQ hA hQA).proj b * BaseUCom.proj R0 dim false)
+    (hP1R0 : ∀ b : Bool, BaseUCom.proj R0 dim false * (padX dim A hA).proj b
+        = (padX dim A hA).proj b * BaseUCom.proj R0 dim false)
+    (hF1R0 : BaseUCom.proj R0 dim false * pad_u dim R1 σx
+        = pad_u dim R1 σx * BaseUCom.proj R0 dim false)
+    (hP0R1 : ∀ b : Bool, BaseUCom.proj R1 dim false * (padZZ dim Q A hQ hA hQA).proj b
+        = (padZZ dim Q A hQ hA hQA).proj b * BaseUCom.proj R1 dim false)
+    (hP1R1 : ∀ b : Bool, BaseUCom.proj R1 dim false * (padX dim A hA).proj b
+        = (padX dim A hA).proj b * BaseUCom.proj R1 dim false)
+    (hF0R1 : BaseUCom.proj R1 dim false * pad_u dim R0 σx
+        = pad_u dim R0 σx * BaseUCom.proj R1 dim false)
+    (hP1F0 : ∀ b : Bool, (padX dim A hA).proj b * pad_u dim R0 σx
+        = pad_u dim R0 σx * (padX dim A hA).proj b)
+    (hF1F0 : pad_u dim R1 σx * pad_u dim R0 σx = pad_u dim R0 σx * pad_u dim R1 σx)
+    (hZR1t : BaseUCom.proj R1 dim true * pad_u dim Q σz
+        = pad_u dim Q σz * BaseUCom.proj R1 dim true)
+    (hZR1f : BaseUCom.proj R1 dim false * pad_u dim Q σz
+        = pad_u dim Q σz * BaseUCom.proj R1 dim false)
+    (hZF0 : pad_u dim Q σz * pad_u dim R0 σx = pad_u dim R0 σx * pad_u dim Q σz)
+    (hZF1 : pad_u dim Q σz * pad_u dim R1 σx = pad_u dim R1 σx * pad_u dim Q σz) :
+    forgetRest dim [R0, R1]
+        (c_eval (Com.meas R1 T Com.cskip)
+          (c_eval (Com.meas R0 T Com.cskip)
+            (axisMeasWrite dim R1 (padX dim A hA)
+              (axisMeasWrite dim R0 (padZZ dim Q A hQ hA hQA) σ))))
+      = forgetRest dim [R0, R1]
+          (pad_u dim Q sMatrix2 * dephaseX dim A hA σ * (pad_u dim Q sMatrix2)ᴴ) := by
+  have hreorder :
+      (branchTerm dim Q A hQ hA hQA true true σ + branchTerm dim Q A hQ hA hQA false true σ)
+        + (branchTerm dim Q A hQ hA hQA true false σ
+            + branchTerm dim Q A hQ hA hQA false false σ)
+      = (branchTerm dim Q A hQ hA hQA false false σ + branchTerm dim Q A hQ hA hQA true false σ)
+        + (branchTerm dim Q A hQ hA hQA false true σ
+            + branchTerm dim Q A hQ hA hQA true true σ) := by abel
+  rw [stage_eq_branchTerm_sum dim Q A R0 R1 hQ hA hQA hR0 hR1 T σ hT hZ2 hσ0 hσ1
+        hP0R0 hP1R0 hF1R0 hP0R1 hP1R1 hF0R1 hP1F0 hF1F0 hZR1t hZR1f hZF0 hZF1,
+      forget_two_add, forget_two_add, forget_two_add,
+      forget_two_blind dim R0 R1 hR true true,
+      forget_two_blind dim R0 R1 hR false true,
+      forget_two_blind dim R0 R1 hR true false,
+      forget_two_blind dim R0 R1 hR false false,
+      ← forget_two_add, ← forget_two_add, ← forget_two_add,
+      hreorder,
+      quarterRot_four_branch_sum dim Q A hQ hA hQA σ hY hσh]
+
+#print axioms forget_two_add
+#print axioms gadget_forgets_to_S
 
 end FormalRV.PPM.Proofs.QuarterRotAssembly
