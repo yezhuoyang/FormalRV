@@ -45,6 +45,28 @@ jobs:
       # nothing inside the logic objects to. Self-tests its detector first, so a pass means teeth.
       - name: .prog is the sole source of the programs (no Lean-side definition)
         run: python3 scripts/check_prog_sole_source.py
+      # ★★ A RECORD SLOT LIVES ON A WIRE, so a measuring gadget's `requires` must place its
+      # record base against its own data band. `checkFile` CANNOT express this: `Parser.lean` has
+      # 29 `Err` constructors and none compares a slot expression to the `q:` band, and
+      # `Core/WireCensus.lean` excludes records BY DESIGN ("two different index spaces"). So a
+      # colliding unit parses green, builds green, and is FALSE -- `toBaseCom` lowers
+      # `measure q -> c[s]` to `Com.meas q (X s) cskip` with the record index NOT shifted, so the
+      # write lands on a data wire the block's own `ensures` pins.
+      #
+      # !! THIS SCRIPT EXISTED FOR MONTHS AND REFUSED CORRECTLY THE WHOLE TIME WHILE NOTHING RAN
+      # IT. Nine blocks were false in the corpus on 2026-08-26 and it named every one of them;
+      # four of their `*_column_is_satisfiable` anti-vacuity witnesses sat ON the collision, which
+      # a green build cannot see because `specCostOK` is not conditioned on `requires`. Wiring it
+      # here is the entire point of that finding -- an unwired guard is not a guard.
+      #
+      # It SELF-TESTS 16 fixtures + 2 corner controls through its real parse and its real rule
+      # before printing a verdict (8 must REFUSE, or the suite has no teeth), then re-asserts a
+      # 4-block CALIBRATION set of hand-found defects, then policies the `QDIM_CORNER` baseline --
+      # a stale entry there is a REFUSAL, not a silent pass. Measured teeth: restored to
+      # `3d31d47c^` it refuses 5 of `70_Gidney2025.prog`; to `ddd85dbc^` it refuses
+      # `60_GE2021.prog`'s `unaryQROMSegCoh` AND reports the baseline stale.
+      - name: record slot vs data band (a slot is a WIRE; `checkFile` cannot see this)
+        run: python3 scripts/check_record_slot_disjoint.py
       - uses: leanprover/lean-action@v1
         env:
           # Memory arithmetic: lakefile.toml caps each lean worker at 8 GB (-M 8000).

@@ -391,6 +391,89 @@ def classify(kind, qw, params, slots, req):
     return ('clean' if relates_bands(qw, roots, req) else 'FLAG'), base
 
 
+# ── the `q: dim` CORNER, and its ADMISSION TEST ─────────────────────────────────────────────
+#
+# ⚠⚠ **THIS IS NOT `relates_bands` WEAKENED, AND IT MUST NEVER BECOME THAT.**  `relates_bands` is
+#   the ONE rule this script decides, its 14 fixtures pin it, and defect (5) was precisely a
+#   `q: dim` width leaking into a weaker fallback and buying a FALSE CLEAN.  So the rule is left
+#   exactly as it is, and a `q: dim` unit still FLAGS.
+#
+# ★ WHAT THIS ADDS instead is an ADMISSION TEST for a hand-declared BASELINE.  A `q: dim` unit
+#   declares the whole machine as its data band, so there is no `q:` SYMBOL for any conjunct to
+#   name and the unit can never come clean however correct its `requires` becomes — the docstring
+#   has said so since the first version.  Wiring this script into CI (2026-08-26) made that corner
+#   the difference between a gate with teeth and a gate that is permanently red, i.e. ignored.
+#
+# ⚠ THE TEST IS TIGHT ON PURPOSE — it reads the base from the `c:` WIDTH (`c: cb + 2^d - 1` ⟶
+#   `cb`), NOT from `record_roots`, and that is the whole point.  `record_roots` returns EVERY
+#   formal a slot expression names, so under `q: dim` a conjunct like `addrBase + d ≤ ancBase`
+#   names a "root" (`d`) and a non-`dim` wire expression and would be admitted by any rule built
+#   on roots — which is EXACTLY the conjunct `60_GE2021.prog`'s `unaryQROMSegCoh` carried while
+#   it was FALSE (`ddd85dbc`).  Reading the base from the `c:` width refuses it: `cb` appears on
+#   neither side.  ★ Both shapes are fixtures below (`fxQdimPlaced` / `fxQdimUnplaced`).
+
+
+def cwidth_base(cw, params, slots):
+    """The record BASE, as the DECLARATION names it — the leading formal of the `c:` width.
+
+    `c: cb + 2^d - 1` ⟶ `cb`.  ⚠ THE `c:` WIDTH CAN NAME NO FORMAL AT ALL: `60_GE2021.prog`'s
+    `unaryQROMSegCoh` declares `c: dim`, the whole machine, where its `40_Lookup.prog` twin
+    declares `c: cb + 2^d - 1`.  (That is a defect of its own — a record band as wide as the
+    machine says nothing — but it is not this script's to fix.)  There the base is taken from the
+    LEADING formal of the first slot expression instead, which for `c[cb + 2^d - 2]` is `cb`.
+    ⚠ LEADING, never `record_roots`: roots would also hand back `d`, and a rule that accepts a
+    conjunct about `d` is the one that admits `addrBase + d ≤ ancBase` — see `fxQdimUnplaced`.
+    """
+    for src in ([cw] if cw else []) + list(slots):
+        for w in IDENT.findall(src):
+            if w in params:
+                return w
+    return None
+
+
+def qdim_base_is_placed(qw, cw, params, slots, req):
+    """Does a `q: dim` unit's `requires` place its record base against a WIRE EXPRESSION?
+
+    The conjunct must have the base on one side of a comparison and, on the OTHER side, at least
+    one formal that is not the base.  A bare `dim` on the far side is rejected for the same reason
+    `relates_bands` rejects it: "inside the machine" is not "above the data".
+    """
+    if (qw or '').strip() != 'dim':
+        return None
+    base = cwidth_base(cw, params, slots)
+    if base is None:
+        return None
+    others = set(params) - {base}
+    for conj in CONJ.split(req):
+        conj = QUANT.sub(' ', conj)
+        m = CMP.search(conj)
+        if m is None:
+            continue
+        lhs = set(IDENT.findall(conj[:m.start()]))
+        rhs = set(IDENT.findall(conj[m.end():].lstrip('= ')))
+        if base in lhs and base not in rhs:
+            far = rhs
+        elif base in rhs and base not in lhs:
+            far = lhs
+        else:
+            continue
+        if far == {'dim'} or not (far & others):
+            continue
+        return conj.strip()
+    return None
+
+
+# ★ THE BASELINE — hand-declared, one line per unit, and it may only SHRINK.  An entry that stops
+#   flagging, stops existing, or stops passing `qdim_base_is_placed` is a HARD REFUSAL, so this
+#   cannot rot into a blanket pardon the way a bare skip-list would.
+QDIM_CORNER = [
+    ("60_GE2021.prog", "unaryQROMSegCoh",
+     "repaired ddd85dbc: `ctrl < cb` + `posWire(...) < cb` put the band above every data wire"),
+    ("measuredsqrt.prog", "msuMeasBitUncompute",
+     "repaired d947cbd4: the record base became a FORMAL (`c: cb + 1`) and `pos < cb` places it"),
+]
+
+
 # ── self-test ───────────────────────────────────────────────────────────────────────────────
 # ★ Every fixture is a real `.prog` TEXT run through the REAL `parse_units` / `parse_requires` /
 #   `classify` path.  A self-test that re-implements the rule tests a fiction: it would have
@@ -507,6 +590,24 @@ gadget fxUpperBoundOnly[q: base + stride*W, c: cb + W](W, base, stride, cb):
 spec fxUpperBoundOnly:
   requires   0 < stride ∧ (∀ k < W . base + stride*k < dim) ∧ cb + W ≤ dim
 """),
+    ("fxQdimPlaced", "FLAG", "the `q: dim` CORNER: `pos < cb` places the base, but the unit "
+                             "still FLAGS -- the main rule is NOT weakened.  `CORNER_FIXTURES` "
+                             "below is what asserts the placement is SEEN", """
+gadget fxQdimPlaced[q: dim, c: cb + 1](pos, cb):
+  measure pos → c[cb]
+
+spec fxQdimPlaced:
+  requires   pos < dim  ∧  pos < cb  ∧  cb < dim
+"""),
+    ("fxQdimUnplaced", "FLAG", "NEGATIVE CONTROL for the corner: `addrBase + d ≤ ancBase` names "
+                               "a ROOT (`d`) and a wire expression, and is the conjunct GE2021 "
+                               "carried while FALSE -- the base `cb` is on neither side", """
+gadget fxQdimUnplaced[q: dim, c: cb + 2^d - 1](d, addrBase, ancBase, cb):
+  measure ancBase → c[cb + 2^d - 2]
+
+spec fxQdimUnplaced:
+  requires   0 < d  ∧  addrBase + d ≤ ancBase  ∧  cb + 2^d - 1 ≤ dim
+"""),
     ("fxNotMeasuring", "not measuring", "no `c:` band and no slot: not this check's business", """
 gadget fxNotMeasuring[q: n](n):
   H(0)
@@ -515,6 +616,23 @@ spec fxNotMeasuring:
   requires   0 < n
 """),
 ]
+
+
+# ★ THE CORNER TEST'S OWN CONTROLS.  `FIXTURES` above pins the VERDICT (both stay `FLAG`); these
+#   pin whether `qdim_base_is_placed` — the baseline's admission test — SEES the placement.
+CORNER_FIXTURES = [
+    ("fxQdimPlaced",   True,  "`pos < cb`: base on one side, a formal on the other"),
+    ("fxQdimUnplaced", False, "`addrBase + d ≤ ancBase` never names the base `cb` at all"),
+]
+
+
+def run_corner(text, name):
+    """Drive `qdim_base_is_placed` over an in-memory `.prog`. -> the conjunct, or None."""
+    reqs = parse_requires(text)
+    for kind, nm, qw, cw, params, slots in parse_units(text):
+        if nm == name:
+            return qdim_base_is_placed(qw, cw, params, slots, reqs.get(nm, ''))
+    return None
 
 
 def run_fixture(text, name):
@@ -548,12 +666,17 @@ def selftest():
     if wrapped != ['d', 'a', 'n', 'cb']:
         bad.append(("fxWrappedParams", "formals d,a,n,cb", ",".join(wrapped) or "(none)",
                     "a wrapped formals list must still parse"))
+    # ★ …and the CORNER test's own controls, driven through the same real parse.
+    for name, expect, note in CORNER_FIXTURES:
+        got = run_corner(texts[name], name) is not None
+        if got != expect:
+            bad.append((name, "placed=%s" % expect, "placed=%s" % got, note))
     refused = sum(1 for f in FIXTURES if f[1] == 'FLAG')
     clean = sum(1 for f in FIXTURES if f[1] == 'clean')
     # ⚠ THE SUITE ITSELF NEEDS A FLOOR.  A fixture set that only ever expects `clean` would pass
     #   while the rule refused nothing at all -- "a tally is not a text, and a self-test can test
     #   a fiction".  Five of these must be REFUSALS.
-    if refused < 6:
+    if refused < 8:
         bad.append(("<suite>", ">=6 refusing", str(refused),
                     "a self-test with no negative control proves nothing"))
     if bad:
@@ -563,12 +686,13 @@ def selftest():
         for name, expect, got, note in bad:
             print("     %-18s expected %-16s got %-16s  %s" % (name, expect, got, note))
         raise SystemExit(1)
-    print("  self-test OK: %d fixtures through the real parse+rule -- %d REFUSED (mentions-only,"
-          % (len(FIXTURES), refused))
-    print("                numeral-without-a-number, whole-machine `q: dim`, binder-only,")
-    print("                literal slot), %d clean, `no spec` reported not refused, program"
-          % clean)
-    print("                exempt, non-measuring unit ignored, wrapped formals parsed")
+    print("  self-test OK: %d fixtures + %d corner controls through the real parse+rule -- "
+          "%d REFUSED" % (len(FIXTURES), len(CORNER_FIXTURES), refused))
+    print("                (mentions-only, numeral-without-a-number, whole-machine `q: dim`,")
+    print("                binder-only, literal slot, upper-bound-only, and BOTH `q: dim` corner")
+    print("                shapes), %d clean, `no spec` reported not refused, program exempt," % clean)
+    print("                non-measuring unit ignored, wrapped formals parsed, and the corner's")
+    print("                admission test SEES `pos < cb` and REFUSES `addrBase + d <= ancBase`")
 
 
 # ── calibration ─────────────────────────────────────────────────────────────────────────────
@@ -610,10 +734,36 @@ def check_calibration(seen):
     return False
 
 
+def check_qdim_baseline(corner):
+    """Every `QDIM_CORNER` entry must still be a FLAG that PASSES the admission test.
+
+    ⚠ A STALE ENTRY IS A REFUSAL, not a silent pass.  That is the whole difference between a
+    baseline and a skip-list: if a unit is renamed, moved, deleted, repaired into cleanliness, or
+    loses the conjunct that placed its base, this says so and exits 1.  The list may only shrink,
+    and only deliberately.
+    """
+    live = {(rel.split('/')[-1], name) for rel, name, _q, _b, _c in corner}
+    stale = [(fn, nm, why) for fn, nm, why in QDIM_CORNER if (fn, nm) not in live]
+    if not stale:
+        print("  `q: dim` baseline OK: %d/%d entries still flag AND still place their base"
+              % (len(QDIM_CORNER), len(QDIM_CORNER)))
+        return True
+    print()
+    print("!! THE `q: dim` BASELINE IS STALE -- an entry no longer flags, no longer exists, or no")
+    print("   longer places its record base.  Do not 'fix' this by editing the list blindly:")
+    print("     * unit GONE or RENAMED  -> the guard silently stopped covering it; find it.")
+    print("     * unit now CLEAN        -> good news; DELETE its line from QDIM_CORNER.")
+    print("     * base no longer PLACED -> the `.prog` lost the conjunct that repaired it.")
+    for fn, nm, why in stale:
+        print("     %-22s %-24s (%s)" % (nm, fn, why))
+    return False
+
+
 def main():
     selftest()
     print()
     flagged, checked, exempt, nospec, seen = [], 0, 0, [], {}
+    corner = []            # baselined `q: dim` units — reported, not refused; see QDIM_CORNER
     wrappers = []          # transitively measuring, no `c[...]` of their own — see the walk below
     print("  unit                      kind     q:                     record base   base BOUNDED vs q:?")
     print("  " + "-" * 104)
@@ -658,7 +808,13 @@ def main():
             if status == 'no spec':
                 nospec.append((rel, name))
             elif status == 'FLAG':
-                flagged.append((rel, name, qw, base, req.strip()[:60] or '(no requires)'))
+                # ★ THE `q: dim` CORNER, and it is admitted ONLY for a BASELINED unit that still
+                #   passes `qdim_base_is_placed`.  Everything else still refuses.
+                placed = qdim_base_is_placed(qw, cw, params, slots, req)
+                if (base_fn, name) in {(a, b) for a, b, _ in QDIM_CORNER} and placed:
+                    corner.append((rel, name, qw, base, placed))
+                else:
+                    flagged.append((rel, name, qw, base, req.strip()[:60] or '(no requires)'))
         if rows:
             print("  -- %s" % rel)
             for r in rows:
@@ -667,6 +823,7 @@ def main():
     print("  measuring units: %d   (programs exempt: %d - `#rec` is substituted with `q:`)"
           % (checked, exempt))
     calibrated = check_calibration(seen)
+    baselined = check_qdim_baseline(corner)
     if nospec:
         print()
         print("  note %d measuring gadget(s) have NO `spec` block, so there is no `requires` to"
@@ -693,6 +850,18 @@ def main():
         for a, b, qw, cw in wrappers:
             print("       %-22s %-28s q: %-22s c: %s"
                   % (b, a.split('/')[-1], (qw or '?')[:22], cw or '?'))
+    if corner:
+        print()
+        print("  note %d `q: dim` unit(s) FLAG and are BASELINED (`QDIM_CORNER`) -- reported, NOT"
+              % len(corner))
+        print("       refused.  A `q: dim` width declares the whole machine as the data band, so")
+        print("       there is no `q:` SYMBOL for a conjunct to name and the unit can NEVER come")
+        print("       clean.  Each one below nonetheless PLACES its base against a wire expression,")
+        print("       which `qdim_base_is_placed` checks and the self-test controls.")
+        for rel, name, qw, base, conj in corner:
+            print("       %-22s %-24s placed by: %s"
+                  % (name, rel.split('/')[-1],
+                     conj.encode("ascii", "replace").decode("ascii")))
     if flagged:
         print()
         print("REFUSED: %d measuring GADGET(s) do not constrain their record base in `requires`."
@@ -712,7 +881,7 @@ def main():
             #   author remembering.
             print("         requires: %s" % req.encode("ascii", "replace").decode("ascii"))
         return 1
-    if not calibrated:
+    if not calibrated or not baselined:
         return 1
     print("every measuring gadget names its record base in its own `requires`")
     return 0
