@@ -1604,4 +1604,150 @@ theorem ppPrefix_bands (addrBase ppBase k a : Nat) (hk : 0 < k)
     rw [update, if_neg (by omega), update, if_neg (by omega)]
     exact haddr j hj
 
+/-! ### §6f THE LOWERING — two nested `toBaseCom_unrollAsc`, and the re-indexing made explicit -/
+
+noncomputable def ppInnerCom (dim addrBase ppBase i s : Nat) : BaseCom dim :=
+  Com.embedU (BaseUCom.CCX (ppBase + (1 + s)) (addrBase + i) (ppBase + (1 + s) + 2 ^ i))
+
+noncomputable def ppOuterCom (dim addrBase ppBase t : Nat) : BaseCom dim :=
+  Com.useq (Com.embedU (BaseUCom.CNOT (addrBase + (1 + t)) (ppBase + 2 ^ (1 + t))))
+    ((List.range (2 ^ (1 + t) - 1)).foldl
+      (fun acc s => Com.useq acc (ppInnerCom dim addrBase ppBase (1 + t) s)) Com.cskip)
+
+/-- the parsed body, verbatim. -/
+def ppLoop : Circ :=
+  Circ.seq (Circ.X (.var "ppBase"))
+    (Circ.seq (Circ.CX (.var "addrBase") ((GExpr.var "ppBase").add (.lit 1)))
+      (Circ.forRange "i" (.lit 1) (.var "k")
+        (Circ.seq
+          (Circ.CX ((GExpr.var "addrBase").add (.var "i"))
+            ((GExpr.var "ppBase").add ((GExpr.lit 2).pow (.var "i"))))
+          (Circ.forRange "S" (.lit 1) ((GExpr.lit 2).pow (.var "i"))
+            (Circ.CCX ((GExpr.var "ppBase").add (.var "S"))
+              ((GExpr.var "addrBase").add (.var "i"))
+              (((GExpr.var "ppBase").add (.var "S")).add ((GExpr.lit 2).pow (.var "i"))))))))
+
+theorem pp_is_the_parse :
+    (GadgetEnv.find geGadgets "powerProduct").map (·.body) = some ppLoop := rfl
+
+theorem pp_params :
+    (GadgetEnv.find geGadgets "powerProduct").map (·.params)
+      = some ["k", "addrBase", "ppBase"] := rfl
+
+/-- ★★★★★ **THE INNER LOOP LOWERS.**
+
+⚠⚠ TWO ENVIRONMENTS, AND THEY ARE NOT THE SAME ONE.  `elabAt` reads `eenv` (which `elab_forRange`
+EXTENDS with the loop binder); `toBaseCom` reads `venv` and is never extended.  Writing one `env`
+for both is right only at the top level and wrong one loop in — the shape this lemma is used at.
+
+⚠ `elab_forRange` also re-indexes `for 1 ≤ S < 2^i` from ZERO: trip `s` carries binder value
+`1 + s` and the trip COUNT is `2^i - 1`.  Both appear below. -/
+theorem pp_inner_lower (dim addrBase ppBase i gf : Nat) (eenv venv : VarEnv)
+    (hi0 : (GExpr.var "i").eval eenv [] = i)
+    (hab : ∀ x : Nat, (GExpr.var "addrBase").eval (("S", x) :: eenv) [] = addrBase)
+    (hpb : ∀ x : Nat, (GExpr.var "ppBase").eval (("S", x) :: eenv) [] = ppBase)
+    (hi : ∀ x : Nat, (GExpr.var "i").eval (("S", x) :: eenv) [] = i) :
+    (elabAt geGadgets [] (gf + 2) eenv
+        (Circ.forRange "S" (.lit 1) ((GExpr.lit 2).pow (.var "i"))
+          (Circ.CCX ((GExpr.var "ppBase").add (.var "S"))
+            ((GExpr.var "addrBase").add (.var "i"))
+            (((GExpr.var "ppBase").add (.var "S")).add ((GExpr.lit 2).pow (.var "i")))))).toBaseCom
+        [] dim venv 0
+      = some ((List.range (2 ^ i - 1)).foldl
+          (fun acc s => Com.useq acc (ppInnerCom dim addrBase ppBase i s)) Com.cskip) := by
+  rw [FormalRV.QParam.elab_forRange]
+  have hcnt : ((GExpr.lit 2).pow (GExpr.var "i")).eval eenv [] - (GExpr.lit 1).eval eenv []
+      = 2 ^ i - 1 := by
+    show 2 ^ ((GExpr.var "i").eval eenv []) - 1 = _
+    rw [hi0]
+  rw [hcnt]
+  refine toBaseCom_unrollAsc [] dim venv 0 _
+    (fun s => ppInnerCom dim addrBase ppBase i s) (fun s => ?_) (2 ^ i - 1)
+  rw [FormalRV.QParam.elab_CCX]
+  have h1 : (GExpr.lit 1).eval eenv [] = 1 := rfl
+  have hS : ∀ x : Nat, (GExpr.var "S").eval (("S", x) :: eenv) [] = x := by
+    intro x; simp [GExpr.eval]
+  rw [h1]
+  show (some (Com.embedU (BaseUCom.CCX
+      (0 + ((GExpr.var "ppBase").eval _ [] + (GExpr.var "S").eval _ []))
+      (0 + ((GExpr.var "addrBase").eval _ [] + (GExpr.var "i").eval _ []))
+      (0 + (((GExpr.var "ppBase").eval _ [] + (GExpr.var "S").eval _ [])
+            + 2 ^ ((GExpr.var "i").eval _ []))))) : Option (BaseCom dim)) = _
+  rw [hpb (1 + s), hab (1 + s), hi (1 + s), hS (1 + s)]
+  simp only [Nat.zero_add]
+  rfl
+
+/-- ★★★★★ **THE OUTER LOOP LOWERS.**  Same re-indexing one level up, and the same two-environment
+discipline: the cells elaborate at `("i", 1 + t) :: env` and lower at `env`. -/
+theorem pp_outer_lower (dim addrBase ppBase k gf : Nat) (env : VarEnv)
+    (hab : ∀ x : Nat, (GExpr.var "addrBase").eval (("i", x) :: env) [] = addrBase)
+    (hpb : ∀ x : Nat, (GExpr.var "ppBase").eval (("i", x) :: env) [] = ppBase)
+    (hk : (GExpr.var "k").eval env [] = k) :
+    (elabAt geGadgets [] (gf + 4) env
+        (Circ.forRange "i" (.lit 1) (.var "k")
+          (Circ.seq
+            (Circ.CX ((GExpr.var "addrBase").add (.var "i"))
+              ((GExpr.var "ppBase").add ((GExpr.lit 2).pow (.var "i"))))
+            (Circ.forRange "S" (.lit 1) ((GExpr.lit 2).pow (.var "i"))
+              (Circ.CCX ((GExpr.var "ppBase").add (.var "S"))
+                ((GExpr.var "addrBase").add (.var "i"))
+                (((GExpr.var "ppBase").add (.var "S")).add
+                  ((GExpr.lit 2).pow (.var "i")))))))).toBaseCom [] dim env 0
+      = some ((List.range (k - 1)).foldl
+          (fun acc t => Com.useq acc (ppOuterCom dim addrBase ppBase t)) Com.cskip) := by
+  rw [FormalRV.QParam.elab_forRange]
+  have hcnt : (GExpr.var "k").eval env [] - (GExpr.lit 1).eval env [] = k - 1 := by rw [hk]; rfl
+  rw [hcnt]
+  refine toBaseCom_unrollAsc [] dim env 0 _
+    (fun t => ppOuterCom dim addrBase ppBase t) (fun t => ?_) (k - 1)
+  have h1 : (GExpr.lit 1).eval env [] = 1 := rfl
+  have hiv : (GExpr.var "i").eval (("i", 1 + t) :: env) [] = 1 + t := by simp [GExpr.eval]
+  rw [h1, FormalRV.QParam.elab_seq]
+  -- ⚠ `ppOuterCom` is a `def` and does not unfold for UNIFICATION; `refine` cannot see the
+  --   `Com.useq` it must match until it does.
+  show _ = some (Com.useq _ _)
+  refine toBaseCom_seq (dim := dim) [] env 0 _ _ _ _ ?_ ?_
+  · rw [FormalRV.QParam.elab_CX]
+    show (some (Com.embedU (BaseUCom.CNOT
+        (0 + ((GExpr.var "addrBase").eval _ [] + (GExpr.var "i").eval _ []))
+        (0 + ((GExpr.var "ppBase").eval _ [] + 2 ^ ((GExpr.var "i").eval _ [])))))
+        : Option (BaseCom dim)) = _
+    rw [hab (1 + t), hpb (1 + t), hiv]
+    simp only [Nat.zero_add]
+  · exact pp_inner_lower dim addrBase ppBase (1 + t) gf (("i", 1 + t) :: env) env hiv
+      (fun x => by simpa [GExpr.eval] using hab (1 + t))
+      (fun x => by simpa [GExpr.eval] using hpb (1 + t))
+      (fun x => by simp [GExpr.eval])
+
+/-- ★★★★★★ **THE WHOLE BODY LOWERS** — prefix, then the outer fold.
+⚠ THE BODY IS RIGHT-NESTED: `seq X (seq CX loop)`, so the lowering is `useq X (useq CX fold)` and
+NOT `useq (useq X CX) fold`. -/
+theorem pp_lower (dim addrBase ppBase k gf : Nat) (env : VarEnv)
+    (hab0 : (GExpr.var "addrBase").eval env [] = addrBase)
+    (hpb0 : (GExpr.var "ppBase").eval env [] = ppBase)
+    (hab : ∀ x : Nat, (GExpr.var "addrBase").eval (("i", x) :: env) [] = addrBase)
+    (hpb : ∀ x : Nat, (GExpr.var "ppBase").eval (("i", x) :: env) [] = ppBase)
+    (hk : (GExpr.var "k").eval env [] = k) :
+    (elabAt geGadgets [] (gf + 6) env ppLoop).toBaseCom [] dim env 0
+      = some (Com.useq (Com.embedU (BaseUCom.X ppBase))
+          (Com.useq (Com.embedU (BaseUCom.CNOT addrBase (ppBase + 1)))
+            ((List.range (k - 1)).foldl
+              (fun acc t => Com.useq acc (ppOuterCom dim addrBase ppBase t)) Com.cskip))) := by
+  rw [ppLoop, FormalRV.QParam.elab_seq]
+  refine toBaseCom_seq (dim := dim) [] env 0 _ _ _ _ ?_ ?_
+  · rw [FormalRV.QParam.elab_X]
+    show (some (Com.embedU (BaseUCom.X (0 + (GExpr.var "ppBase").eval env [])))
+        : Option (BaseCom dim)) = _
+    rw [hpb0]; simp only [Nat.zero_add]
+  · rw [FormalRV.QParam.elab_seq]
+    refine toBaseCom_seq (dim := dim) [] env 0 _ _ _ _ ?_ ?_
+    · rw [FormalRV.QParam.elab_CX]
+      have h1 : (GExpr.lit 1).eval env [] = 1 := rfl
+      show (some (Com.embedU (BaseUCom.CNOT
+          (0 + (GExpr.var "addrBase").eval env [])
+          (0 + ((GExpr.var "ppBase").eval env [] + (GExpr.lit 1).eval env []))))
+          : Option (BaseCom dim)) = _
+      rw [hab0, hpb0, h1]; simp only [Nat.zero_add]
+    · exact pp_outer_lower dim addrBase ppBase k gf env hab hpb hk
+
 end FormalRV.Audit.GidneyEkera2021.SemanticProof
