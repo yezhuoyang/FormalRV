@@ -7468,6 +7468,658 @@ theorem gLoop4Step_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
       toffVentN, Cost.mk.injEq, show e + 1 + 1 = e + 2 from rfl]
     and_intros <;> first | omega | trivial
 
+/-! ## §26 ★★★★★★ THE VENT **SPEC** LEDGER — SEVEN VALUE LEMMAS, EVERY ONE `Ctx`-GENERAL
+
+§25 built the CIRCUIT half of `gLoop4Step`.  This section builds the other half's vocabulary: the
+`define`s its `resource` block names, each as a value lemma **at an arbitrary argument `SExpr` and
+an arbitrary `Ctx`**.
+
+⚠⚠⚠ **THE GENERALITY IS THE POINT, AND THIS CAMPAIGN HAS PAID FOR LEARNING IT FOUR TIMES.**
+§19b re-derived §12's and §13's `Ctx`-pinned lemmas; §20a re-derived §15's and §11's.  A lemma
+stated at ONE context cannot be spent under a binder, and
+
+    cliffL4(wW, WF, fW, tr, tOff) = Σ j < WF . cliffL4Step(wW, fW, tr, tOff + j*2*2^wW)
+
+binds `cliffL4Step` under a `Σ` immediately — as does `cliffU3`'s DOUBLE `Σ`.  §20b's lemmas were
+general the first time and GE2021's three-level `Σ m . Σ p . Σ k` then needed **zero** new value
+lemmas.  Everything below takes `(F : Nat) (c : Ctx)` and arbitrary argument expressions.
+
+★ NOTHING HERE IS A NEW RULE.  Seven lemmas, all closed by rules that predate this section:
+`evalF_app_any` · `evalF_app_sum_nat` · `evalF_sum_nat` · `sum_map_range_eq_finset_sum` ·
+`evalF_{add,mul,sub,pow,fdiv}_nat` · `gPopCountBelow_app_value` · `toffLk_app_value` ·
+`cliffLk_app_value` · `cliffAdd_app_value` · `cliffBack_app_value`. -/
+
+/-! ### §26a THE `define` PINS — `rfl` AGAINST `gDefs`
+
+⚠ EVERY `SExpr` BELOW WAS READ OFF THE PARSE with `scripts/ProbeG25VentDefs.lean` (`repr` dump)
+before it was written down.  A hand-transcribed nested term that merely looks right does not close
+by `rfl`, and a `_lookup` that fails is the cheapest possible failure. -/
+
+theorem gCliffCmp_lookup :
+    ∃ d : Defn, gDefs.find? (fun p => p.1 == "cliffCmp") = some ("cliffCmp", d)
+      ∧ d.params = ["n"]
+      ∧ d.body = SExpr.sub (SExpr.mul (.lit 13) (.var "n")) (.lit 3) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+theorem gToffVent_lookup :
+    ∃ d : Defn, gDefs.find? (fun p => p.1 == "toffVent") = some ("toffVent", d)
+      ∧ d.params = ["n"]
+      ∧ d.body = SExpr.add
+          (SExpr.app "toffLk" [SExpr.fdiv (.var "n") (.lit 2)])
+          (SExpr.app "toffLk" [SExpr.sub (.var "n") (SExpr.fdiv (.var "n") (.lit 2))]) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+theorem gCzVent_lookup :
+    ∃ d : Defn, gDefs.find? (fun p => p.1 == "czVent") = some ("czVent", d)
+      ∧ d.params = ["n", "W", "tOff"]
+      ∧ d.body = SExpr.sum "b" (.var "W")
+          (SExpr.sum "mL" (SExpr.pow (.lit 2) (SExpr.fdiv (.var "n") (.lit 2)))
+            (SExpr.app "popCountBelow"
+              [ SExpr.pow (.lit 2) (SExpr.sub (.var "n") (SExpr.fdiv (.var "n") (.lit 2)))
+              , SExpr.idx "Tbar"
+                  (SExpr.add
+                    (SExpr.add (.var "tOff")
+                      (SExpr.mul (.var "b")
+                        (SExpr.pow (.lit 2) (SExpr.fdiv (.var "n") (.lit 2)))))
+                    (.var "mL")) ])) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+theorem gCliffVent_lookup :
+    ∃ d : Defn, gDefs.find? (fun p => p.1 == "cliffVent") = some ("cliffVent", d)
+      ∧ d.params = ["n", "W", "tOff"]
+      ∧ d.body = SExpr.add
+          (SExpr.add
+            (SExpr.app "cliffPPTotal" [SExpr.fdiv (.var "n") (.lit 2)])
+            (SExpr.app "cliffPPTotal" [SExpr.sub (.var "n") (SExpr.fdiv (.var "n") (.lit 2))]))
+          (SExpr.mul (.lit 3) (SExpr.app "czVent" [.var "n", .var "W", .var "tOff"])) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+theorem gToffL4Step_lookup :
+    ∃ d : Defn, gDefs.find? (fun p => p.1 == "toffL4Step") = some ("toffL4Step", d)
+      ∧ d.params = ["wW", "fW"]
+      ∧ d.body = SExpr.add
+          (SExpr.add
+            (SExpr.add (SExpr.mul (.lit 2) (SExpr.app "toffLk" [.var "wW"]))
+              (SExpr.mul (.lit 3) (.var "fW")))
+            (.lit 1))
+          (SExpr.app "toffVent" [.var "wW"]) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+theorem gMeasL4Step_lookup :
+    ∃ d : Defn, gDefs.find? (fun p => p.1 == "measL4Step") = some ("measL4Step", d)
+      ∧ d.params = ["wW", "fW"]
+      ∧ d.body = SExpr.add
+          (SExpr.add
+            (SExpr.add (SExpr.mul (.lit 2) (SExpr.app "toffLk" [.var "wW"]))
+              (SExpr.mul (.lit 5) (.var "fW")))
+            (.lit 4))
+          (SExpr.app "toffVent" [.var "wW"]) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+/-- ★ TEN LEFT-ASSOCIATED SUMMANDS.  The `resource` line reads left to right and the parser
+    associates left, so the term below is `((((((((a+b)+c)+d)+e)+f)+g)+h)+i)+j` — nine `.add`s,
+    which is exactly the nine nested `evalF_add_nat`s the value lemma spends. -/
+theorem gCliffL4Step_lookup :
+    ∃ d : Defn, gDefs.find? (fun p => p.1 == "cliffL4Step") = some ("cliffL4Step", d)
+      ∧ d.params = ["wW", "fW", "tr", "tOff"]
+      ∧ d.body = SExpr.add
+          (SExpr.add
+            (SExpr.add
+              (SExpr.add
+                (SExpr.add
+                  (SExpr.add
+                    (SExpr.add
+                      (SExpr.add
+                        (SExpr.add
+                          (SExpr.mul (.lit 2) (.var "wW"))
+                          (SExpr.app "cliffLk"
+                            [.var "wW", SExpr.add (.var "fW") (.lit 1), .var "tOff"]))
+                        (SExpr.app "cliffAdd" [SExpr.add (.var "fW") (.lit 1)]))
+                      (SExpr.mul (.lit 2) (SExpr.add (.var "fW") (.lit 1))))
+                    (SExpr.app "cliffBack" [.var "fW", .var "tr"]))
+                  (SExpr.app "cliffLk"
+                    [.var "wW", SExpr.add (.var "fW") (.lit 1),
+                     SExpr.add (.var "tOff") (SExpr.pow (.lit 2) (.var "wW"))]))
+                (SExpr.app "cliffCmp" [SExpr.add (.var "fW") (.lit 1)]))
+              (SExpr.mul (.lit 2) (SExpr.add (.var "fW") (.lit 1))))
+            (SExpr.app "cliffVent"
+              [.var "wW", SExpr.add (.var "fW") (.lit 1),
+               SExpr.mul (.var "tOff") (.lit 4096)]))
+          (SExpr.mul (.lit 3)
+            (SExpr.app "czVent"
+              [.var "wW", SExpr.add (.var "fW") (.lit 1),
+               SExpr.mul (SExpr.add (.var "tOff") (SExpr.pow (.lit 2) (.var "wW")))
+                 (.lit 4096)])) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+/-! ### §26b THE TWO BINDER FACTS, EXTRACTED ONCE
+
+`czVent`'s body is a `Σ b . Σ mL . …`, so its cell is read under TWO prepended bindings and every
+name the cell mentions (`n`, `tOff`, and `b` itself, from inside `mL`) has to be looked up PAST
+them.  §12b's `gPopCountBelow_app_value` inlines this as a local `hshadow`; a double `Σ` needs it
+four times, so it is a lemma here. -/
+
+private theorem lookupVar_withVar_of_ne (c : Ctx) (v s : String) (z w : ℂ)
+    (hne : (v == s) = false) (hz : c.lookupVar s = z) :
+    (c.withVar v w).lookupVar s = z := by
+  simp only [Ctx.withVar, Ctx.lookupVar, List.find?_cons, hne]
+  exact hz
+
+private theorem lookupVar_withVar_self (c : Ctx) (v : String) (w : ℂ) :
+    (c.withVar v w).lookupVar v = w := by
+  simp [Ctx.withVar, Ctx.lookupVar]
+
+/-! ### §26c THE FOUR LEAVES — `cliffCmp`, `cliffPPTotal`, `toffVent`, `czVent` -/
+
+/-- ★★★ `cliffCmp(n) = 13·n − 3`, at an arbitrary argument and an arbitrary `Ctx`.
+    ⚠ THE ℕ-MONUS IS A HYPOTHESIS, NOT A HOPE: `evalF` subtracts in ℂ and ℕ truncates at zero, so
+    `3 ≤ 13·n` is load-bearing exactly as `cliffAdd_app_value`'s `15 ≤ 14·n` is.  Both call sites
+    (`cliffL4Step`, `cliffU3Step`) spell the argument `fW+1` / `ellW+1` with `1 ≤ f` in the block's
+    own `requires`, so it discharges by `omega`. -/
+theorem cliffCmp_app_value (F : Nat) (c : Ctx) (nE : SExpr) (nv : Nat)
+    (hn : SExpr.evalF gDefs F c nE = ((nv : ℕ) : ℂ)) (h3 : 3 ≤ 13 * nv) :
+    SExpr.evalF gDefs (F + 1) c (SExpr.app "cliffCmp" [nE]) = ((13 * nv - 3 : ℕ) : ℂ) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := gCliffCmp_lookup
+  rw [evalF_app_any gDefs F c "cliffCmp" "cliffCmp" [nE] d hfind, hparams, hbody]
+  set c1 : Ctx := { c with
+      vars := (["n"].zip ([nE].map (fun a => SExpr.evalF gDefs F c a))) ++ c.vars } with hc1
+  have hn1 : c1.lookupVar "n" = ((nv : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hn]
+  exact evalF_sub_nat gDefs F c1 _ _ _ 3 h3
+    (evalF_mul_nat gDefs F c1 _ _ 13 _ (evalF_lit_any _ _ _ _) (by rw [evalF_var_any, hn1]))
+    (evalF_lit_any _ _ _ _)
+
+/-- ★★★ `cliffPPTotal(k)`, **STANDALONE**.  ⚠ §20g proves this expression only INSIDE `cliffLk`'s
+    callee context, where the argument is fixed to `.var "a"`; `cliffVent` needs it at TWO different
+    arguments (`n // 2` and `n − n // 2`) in the SAME context, so the inlined version cannot be
+    spent and this lemma is a real addition, not a copy. -/
+theorem cliffPPTotal_app_value (F : Nat) (c : Ctx) (kE : SExpr) (kv : Nat)
+    (hk : SExpr.evalF gDefs F c kE = ((kv : ℕ) : ℂ)) :
+    SExpr.evalF gDefs (F + 1) c (SExpr.app "cliffPPTotal" [kE])
+      = ((cliffPPTotalN kv : ℕ) : ℂ) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := gCliffPPTotal_lookup
+  have h1 : kv < 2 ^ kv := pp_lt_two_pow kv
+  rw [evalF_app_any gDefs F c "cliffPPTotal" "cliffPPTotal" [kE] d hfind, hparams, hbody,
+      cliffPPTotalN]
+  set c1 : Ctx := { c with
+      vars := (["k"].zip ([kE].map (fun a => SExpr.evalF gDefs F c a))) ++ c.vars } with hc1
+  have hk1 : c1.lookupVar "k" = ((kv : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hk]
+  exact evalF_add_nat gDefs F c1 _ _ (5 * (2 ^ kv - kv - 1) + 2 * kv) 2
+    (evalF_add_nat gDefs F c1 _ _ (5 * (2 ^ kv - kv - 1)) (2 * kv)
+      (evalF_mul_nat gDefs F c1 _ _ 5 (2 ^ kv - kv - 1) (evalF_lit_any _ _ _ _)
+        (evalF_sub_nat gDefs F c1 _ _ (2 ^ kv - kv) 1 (by omega)
+          (evalF_sub_nat gDefs F c1 _ _ (2 ^ kv) kv (by omega)
+            (evalF_pow_nat gDefs F c1 _ _ 2 kv (evalF_lit_any _ _ _ _)
+              (by rw [evalF_var_any, hk1]))
+            (by rw [evalF_var_any, hk1]))
+          (evalF_lit_any _ _ _ _)))
+      (evalF_mul_nat gDefs F c1 _ _ 2 kv (evalF_lit_any _ _ _ _)
+        (by rw [evalF_var_any, hk1])))
+    (evalF_lit_any _ _ _ _)
+
+/-- ★★★ `toffVent(n) = toffLk(n // 2) + toffLk(n − n // 2)`, at an arbitrary argument and `Ctx`.
+
+⚠⚠ **`//` PARSES TO `SExpr.fdiv`, AND `evalF_fdiv_nat` FLOORS.**  That is why this lemma is SOUND
+AT ODD WIDTHS in a way a `/`-written line would not be: at `n = 5` the two half-brackets are
+`toffLk(2)` and `toffLk(3)`, not two copies of `toffLk(2.5)` rounded some other way, and the ℕ
+answer `n − n/2` is the honest complement of `n/2` for every `n`.  The `n / 2 ≤ n` side condition
+of the `sub` is `Nat.div_le_self`, which holds unconditionally — so this lemma carries **no width
+hypothesis at all**.  ★ `2 ≤ w4` is needed by the CIRCUIT half; the spec half does not want it. -/
+theorem toffVent_app_value (F : Nat) (c : Ctx) (nE : SExpr) (nv : Nat)
+    (hn : SExpr.evalF gDefs (F + 1) c nE = ((nv : ℕ) : ℂ)) :
+    SExpr.evalF gDefs (F + 2) c (SExpr.app "toffVent" [nE]) = ((toffVentN nv : ℕ) : ℂ) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := gToffVent_lookup
+  rw [show F + 2 = (F + 1) + 1 from rfl,
+      evalF_app_any gDefs (F + 1) c "toffVent" "toffVent" [nE] d hfind, hparams, hbody,
+      toffVentN]
+  set c1 : Ctx := { c with
+      vars := (["n"].zip ([nE].map (fun a => SExpr.evalF gDefs (F + 1) c a))) ++ c.vars } with hc1
+  have hn1 : c1.lookupVar "n" = ((nv : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hn]
+  have hlo : SExpr.evalF gDefs F c1 (SExpr.fdiv (.var "n") (.lit 2)) = ((nv / 2 : ℕ) : ℂ) :=
+    evalF_fdiv_nat gDefs F c1 _ _ nv 2 (by rw [evalF_var_any, hn1]) (evalF_lit_any _ _ _ _)
+  have hhi : SExpr.evalF gDefs F c1 (SExpr.sub (.var "n") (SExpr.fdiv (.var "n") (.lit 2)))
+      = ((nv - nv / 2 : ℕ) : ℂ) :=
+    evalF_sub_nat gDefs F c1 _ _ nv (nv / 2) (Nat.div_le_self nv 2)
+      (by rw [evalF_var_any, hn1]) hlo
+  exact evalF_add_nat gDefs (F + 1) c1 _ _ (2 ^ (nv / 2) - nv / 2 - 1)
+    (2 ^ (nv - nv / 2) - (nv - nv / 2) - 1)
+    (toffLk_app_value F c1 _ (nv / 2) hlo)
+    (toffLk_app_value F c1 _ (nv - nv / 2) hhi)
+
+/-- ★★★★★★ **`czVent(n, W, tOff)` — A DOUBLE `Σ`, AND THE SECOND TABLE-READING LINE IN THIS FILE.**
+
+`Σ b < W . Σ mL < 2^(n//2) . popCountBelow(2^(n − n//2), Tbar[tOff + b·2^(n//2) + mL])`.
+
+★ NO NEW RULE.  `evalF_app_sum_nat` peels the `define` AND the outer `Σ` in one step;
+`evalF_sum_nat` takes the inner `Σ`; `gPopCountBelow_app_value` prices the cell; and
+`sum_map_range_eq_finset_sum` moves the `List`-fold answer to the `Finset.range` form `czVentN` is
+written in.  All four predate this section.
+
+⚠⚠ **THE TABLE IS `Tbar`, NOT `Tanf`.**  `cxTable` reads `Tanf`; this reads `Tbar`.  A context that
+carries only one of them makes the OTHER line read `0` silently — which is why §26e's `gCtxL4S`
+carries both and §26f exercises the `Tbar` channel on purpose. -/
+theorem czVent_app_value (F : Nat) (c : Ctx) (nE WE TE : SExpr) (nv Wv tv : Nat) (tb : Nat → Nat)
+    (harr : ∀ j, c.lookupArr "Tbar" j = ((tb j : ℕ) : ℂ))
+    (hn : SExpr.evalF gDefs (F + 2) c nE = ((nv : ℕ) : ℂ))
+    (hW : SExpr.evalF gDefs (F + 2) c WE = ((Wv : ℕ) : ℂ))
+    (hT : SExpr.evalF gDefs (F + 2) c TE = ((tv : ℕ) : ℂ)) :
+    SExpr.evalF gDefs (F + 3) c (SExpr.app "czVent" [nE, WE, TE])
+      = ((czVentN (nv / 2) (nv - nv / 2) Wv tv tb : ℕ) : ℂ) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := gCzVent_lookup
+  set c1 : Ctx := calleeCtx gDefs (F + 2) c d [nE, WE, TE] with hc1
+  have hvn : c1.lookupVar "n" = ((nv : ℕ) : ℂ) := by
+    rw [hc1]; simp [calleeCtx, hparams, Ctx.lookupVar, hn]
+  have hvW : c1.lookupVar "W" = ((Wv : ℕ) : ℂ) := by
+    rw [hc1]; simp [calleeCtx, hparams, Ctx.lookupVar, hW]
+  have hvT : c1.lookupVar "tOff" = ((tv : ℕ) : ℂ) := by
+    rw [hc1]; simp [calleeCtx, hparams, Ctx.lookupVar, hT]
+  have harr1 : ∀ j, c1.lookupArr "Tbar" j = ((tb j : ℕ) : ℂ) := by rw [hc1]; exact harr
+  refine Eq.trans (evalF_app_sum_nat gDefs (F + 2) c "czVent" "czVent" [nE, WE, TE] d "b"
+    _ _ Wv (fun b => czTableN (nv / 2) (nv - nv / 2) (tv + b * 2 ^ (nv / 2)) tb)
+    hfind hbody ?_ ?_) ?_
+  · rw [← hc1, evalF_var_any, hvW]; exact toN_of_natCast _
+  · intro i _
+    rw [← hc1]
+    set c2 : Ctx := c1.withVar "b" ((i : Nat) : ℂ) with hc2
+    have hn2 : c2.lookupVar "n" = ((nv : ℕ) : ℂ) :=
+      lookupVar_withVar_of_ne c1 "b" "n" _ _ (by decide) hvn
+    have hT2 : c2.lookupVar "tOff" = ((tv : ℕ) : ℂ) :=
+      lookupVar_withVar_of_ne c1 "b" "tOff" _ _ (by decide) hvT
+    have hb2 : c2.lookupVar "b" = ((i : Nat) : ℂ) := lookupVar_withVar_self c1 "b" _
+    have harr2 : ∀ j, c2.lookupArr "Tbar" j = ((tb j : ℕ) : ℂ) := fun j => harr1 j
+    refine Eq.trans (evalF_sum_nat gDefs (F + 2) c2 "mL" _ _ (2 ^ (nv / 2))
+      (fun j => popCount (tb (tv + i * 2 ^ (nv / 2) + j)) (2 ^ (nv - nv / 2))) ?_ ?_) ?_
+    · rw [evalF_pow_nat gDefs (F + 2) c2 _ _ 2 (nv / 2) (evalF_lit_any _ _ _ _)
+        (evalF_fdiv_nat gDefs (F + 2) c2 _ _ nv 2 (by rw [evalF_var_any, hn2])
+          (evalF_lit_any _ _ _ _))]
+      exact toN_of_natCast _
+    · intro j _
+      set c3 : Ctx := c2.withVar "mL" ((j : ℕ) : ℂ) with hc3
+      have hn3 : c3.lookupVar "n" = ((nv : ℕ) : ℂ) :=
+        lookupVar_withVar_of_ne c2 "mL" "n" _ _ (by decide) hn2
+      have hT3 : c3.lookupVar "tOff" = ((tv : ℕ) : ℂ) :=
+        lookupVar_withVar_of_ne c2 "mL" "tOff" _ _ (by decide) hT2
+      have hb3 : c3.lookupVar "b" = ((i : Nat) : ℂ) :=
+        lookupVar_withVar_of_ne c2 "mL" "b" _ _ (by decide) hb2
+      have hm3 : c3.lookupVar "mL" = ((j : ℕ) : ℂ) := lookupVar_withVar_self c2 "mL" _
+      have harr3 : ∀ k, c3.lookupArr "Tbar" k = ((tb k : ℕ) : ℂ) := fun k => harr2 k
+      refine gPopCountBelow_app_value F c3 _ _ (2 ^ (nv - nv / 2))
+        (tb (tv + i * 2 ^ (nv / 2) + j)) ?_ ?_
+      · exact evalF_pow_nat gDefs (F + 1) c3 _ _ 2 (nv - nv / 2) (evalF_lit_any _ _ _ _)
+          (evalF_sub_nat gDefs (F + 1) c3 _ _ nv (nv / 2) (Nat.div_le_self nv 2)
+            (by rw [evalF_var_any, hn3])
+            (evalF_fdiv_nat gDefs (F + 1) c3 _ _ nv 2 (by rw [evalF_var_any, hn3])
+              (evalF_lit_any _ _ _ _)))
+      · rw [evalF_idx_any,
+          evalF_add_nat gDefs (F + 1) c3 _ _ (tv + i * 2 ^ (nv / 2)) j
+            (evalF_add_nat gDefs (F + 1) c3 _ _ tv (i * 2 ^ (nv / 2))
+              (by rw [evalF_var_any, hT3])
+              (evalF_mul_nat gDefs (F + 1) c3 _ _ i (2 ^ (nv / 2))
+                (by rw [evalF_var_any, hb3])
+                (evalF_pow_nat gDefs (F + 1) c3 _ _ 2 (nv / 2) (evalF_lit_any _ _ _ _)
+                  (evalF_fdiv_nat gDefs (F + 1) c3 _ _ nv 2 (by rw [evalF_var_any, hn3])
+                    (evalF_lit_any _ _ _ _)))))
+            (by rw [evalF_var_any, hm3]),
+          show toN (((tv + i * 2 ^ (nv / 2) + j : ℕ) : ℂ)) = tv + i * 2 ^ (nv / 2) + j from
+            toN_of_natCast _]
+        exact harr3 _
+    -- ⚠ `simp only`, NOT `rw`: `evalF_app_sum_nat` hands the cell back as `g i` with `g` still a
+    -- LAMBDA, so `czTableN` does not occur SYNTACTICALLY and `rw` refuses.  `simp only` beta-reduces
+    -- first.  (The outer sum below has no redex and `rw` is fine there.)
+    · simp only [czTableN, sum_map_range_eq_finset_sum]
+  · rw [czVentN]
+
+/-! ### §26d `cliffVent`, THE TWO STEP TALLIES, AND `cliffL4Step` -/
+
+/-- ★★★★ `cliffVent(n, W, tOff) = cliffPPTotal(n//2) + cliffPPTotal(n − n//2) + 3·czVent(…)`.
+    ⚠ THE `3·` IS HERE AND NOT INSIDE `czVentN`: `czVent` counts CZ GATES and one CZ prices to
+    THREE Cliffords (§25, measured on the elaborate), so both sides multiply by three in the same
+    place and the two counters can be compared key by key. -/
+theorem cliffVent_app_value (F : Nat) (c : Ctx) (nE WE TE : SExpr) (nv Wv tv : Nat)
+    (tb : Nat → Nat)
+    (harr : ∀ j, c.lookupArr "Tbar" j = ((tb j : ℕ) : ℂ))
+    (hn : SExpr.evalF gDefs (F + 3) c nE = ((nv : ℕ) : ℂ))
+    (hW : SExpr.evalF gDefs (F + 3) c WE = ((Wv : ℕ) : ℂ))
+    (hT : SExpr.evalF gDefs (F + 3) c TE = ((tv : ℕ) : ℂ)) :
+    SExpr.evalF gDefs (F + 4) c (SExpr.app "cliffVent" [nE, WE, TE])
+      = ((cliffPPTotalN (nv / 2) + cliffPPTotalN (nv - nv / 2)
+            + 3 * czVentN (nv / 2) (nv - nv / 2) Wv tv tb : ℕ) : ℂ) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := gCliffVent_lookup
+  rw [show F + 4 = (F + 3) + 1 from rfl,
+      evalF_app_any gDefs (F + 3) c "cliffVent" "cliffVent" [nE, WE, TE] d hfind, hparams, hbody]
+  set c1 : Ctx := { c with vars :=
+      (["n", "W", "tOff"].zip
+        ([nE, WE, TE].map (fun a => SExpr.evalF gDefs (F + 3) c a))) ++ c.vars } with hc1
+  have hn1 : c1.lookupVar "n" = ((nv : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hn]
+  have hW1 : c1.lookupVar "W" = ((Wv : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hW]
+  have hT1 : c1.lookupVar "tOff" = ((tv : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hT]
+  have harr1 : ∀ j, c1.lookupArr "Tbar" j = ((tb j : ℕ) : ℂ) := by rw [hc1]; exact harr
+  have hlo : SExpr.evalF gDefs (F + 2) c1 (SExpr.fdiv (.var "n") (.lit 2))
+      = ((nv / 2 : ℕ) : ℂ) :=
+    evalF_fdiv_nat gDefs (F + 2) c1 _ _ nv 2 (by rw [evalF_var_any, hn1]) (evalF_lit_any _ _ _ _)
+  have hhi : SExpr.evalF gDefs (F + 2) c1
+      (SExpr.sub (.var "n") (SExpr.fdiv (.var "n") (.lit 2))) = ((nv - nv / 2 : ℕ) : ℂ) :=
+    evalF_sub_nat gDefs (F + 2) c1 _ _ nv (nv / 2) (Nat.div_le_self nv 2)
+      (by rw [evalF_var_any, hn1]) hlo
+  exact evalF_add_nat gDefs (F + 3) c1 _ _
+    (cliffPPTotalN (nv / 2) + cliffPPTotalN (nv - nv / 2))
+    (3 * czVentN (nv / 2) (nv - nv / 2) Wv tv tb)
+    (evalF_add_nat gDefs (F + 3) c1 _ _ (cliffPPTotalN (nv / 2))
+      (cliffPPTotalN (nv - nv / 2))
+      (cliffPPTotal_app_value (F + 2) c1 _ (nv / 2) hlo)
+      (cliffPPTotal_app_value (F + 2) c1 _ (nv - nv / 2) hhi))
+    (evalF_mul_nat gDefs (F + 3) c1 _ _ 3 _ (evalF_lit_any _ _ _ _)
+      (czVent_app_value F c1 _ _ _ nv Wv tv tb harr1
+        (by rw [evalF_var_any, hn1]) (by rw [evalF_var_any, hW1])
+        (by rw [evalF_var_any, hT1])))
+
+/-- ★ `toffL4Step(wW, fW) = 2·toffLk(wW) + 3·fW + 1 + toffVent(wW)`, at arbitrary arguments.
+    Stated at a fully general `fW` — `gLoop4Step` instantiates it at `e+1`, but `toffL4`'s
+    `WF·toffL4Step(wW, fW)` wants it with `fW` left alone. -/
+theorem toffL4Step_app_value (F : Nat) (c : Ctx) (wE fE : SExpr) (wv fv : Nat)
+    (hw : SExpr.evalF gDefs (F + 2) c wE = ((wv : ℕ) : ℂ))
+    (hf : SExpr.evalF gDefs (F + 2) c fE = ((fv : ℕ) : ℂ)) :
+    SExpr.evalF gDefs (F + 3) c (SExpr.app "toffL4Step" [wE, fE])
+      = ((2 * (2 ^ wv - wv - 1) + 3 * fv + 1 + toffVentN wv : ℕ) : ℂ) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := gToffL4Step_lookup
+  rw [show F + 3 = (F + 2) + 1 from rfl,
+      evalF_app_any gDefs (F + 2) c "toffL4Step" "toffL4Step" [wE, fE] d hfind, hparams, hbody]
+  set c1 : Ctx := { c with vars :=
+      (["wW", "fW"].zip ([wE, fE].map (fun a => SExpr.evalF gDefs (F + 2) c a))) ++ c.vars }
+    with hc1
+  have hw1 : c1.lookupVar "wW" = ((wv : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hw]
+  have hf1 : c1.lookupVar "fW" = ((fv : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hf]
+  exact evalF_add_nat gDefs (F + 2) c1 _ _ (2 * (2 ^ wv - wv - 1) + 3 * fv + 1) (toffVentN wv)
+    (evalF_add_nat gDefs (F + 2) c1 _ _ (2 * (2 ^ wv - wv - 1) + 3 * fv) 1
+      (evalF_add_nat gDefs (F + 2) c1 _ _ (2 * (2 ^ wv - wv - 1)) (3 * fv)
+        (evalF_mul_nat gDefs (F + 2) c1 _ _ 2 (2 ^ wv - wv - 1) (evalF_lit_any _ _ _ _)
+          (toffLk_app_value (F + 1) c1 _ wv (by rw [evalF_var_any, hw1])))
+        (evalF_mul_nat gDefs (F + 2) c1 _ _ 3 fv (evalF_lit_any _ _ _ _)
+          (by rw [evalF_var_any, hf1])))
+      (evalF_lit_any _ _ _ _))
+    (toffVent_app_value F c1 _ wv (by rw [evalF_var_any, hw1]))
+
+/-- ★ `measL4Step(wW, fW) = 2·toffLk(wW) + 5·fW + 4 + toffVent(wW)`.  ⚠ SAME `toffVent` TERM as
+    the Toffoli line: a lookup's measurement count equals its Toffoli count, and the vent's two
+    half-brackets are measured exactly as often as they are opened.  The lines differ ONLY in
+    `3·fW + 1` vs `5·fW + 4` — the `+3 fW` and `+3` of the extra `H`/`measure`/`when` spine. -/
+theorem measL4Step_app_value (F : Nat) (c : Ctx) (wE fE : SExpr) (wv fv : Nat)
+    (hw : SExpr.evalF gDefs (F + 2) c wE = ((wv : ℕ) : ℂ))
+    (hf : SExpr.evalF gDefs (F + 2) c fE = ((fv : ℕ) : ℂ)) :
+    SExpr.evalF gDefs (F + 3) c (SExpr.app "measL4Step" [wE, fE])
+      = ((2 * (2 ^ wv - wv - 1) + 5 * fv + 4 + toffVentN wv : ℕ) : ℂ) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := gMeasL4Step_lookup
+  rw [show F + 3 = (F + 2) + 1 from rfl,
+      evalF_app_any gDefs (F + 2) c "measL4Step" "measL4Step" [wE, fE] d hfind, hparams, hbody]
+  set c1 : Ctx := { c with vars :=
+      (["wW", "fW"].zip ([wE, fE].map (fun a => SExpr.evalF gDefs (F + 2) c a))) ++ c.vars }
+    with hc1
+  have hw1 : c1.lookupVar "wW" = ((wv : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hw]
+  have hf1 : c1.lookupVar "fW" = ((fv : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hf]
+  exact evalF_add_nat gDefs (F + 2) c1 _ _ (2 * (2 ^ wv - wv - 1) + 5 * fv + 4) (toffVentN wv)
+    (evalF_add_nat gDefs (F + 2) c1 _ _ (2 * (2 ^ wv - wv - 1) + 5 * fv) 4
+      (evalF_add_nat gDefs (F + 2) c1 _ _ (2 * (2 ^ wv - wv - 1)) (5 * fv)
+        (evalF_mul_nat gDefs (F + 2) c1 _ _ 2 (2 ^ wv - wv - 1) (evalF_lit_any _ _ _ _)
+          (toffLk_app_value (F + 1) c1 _ wv (by rw [evalF_var_any, hw1])))
+        (evalF_mul_nat gDefs (F + 2) c1 _ _ 5 fv (evalF_lit_any _ _ _ _)
+          (by rw [evalF_var_any, hf1])))
+      (evalF_lit_any _ _ _ _))
+    (toffVent_app_value F c1 _ wv (by rw [evalF_var_any, hw1]))
+
+-- ⚠ `set_option … in` GOES BEFORE THE DOCSTRING, NOT BETWEEN IT AND THE `theorem` — Lean reports
+-- the latter as `unexpected token 'set_option'; expected 'lemma'`, which names neither.
+set_option maxHeartbeats 1000000 in
+/-- ★★★★★★ **`cliffL4Step(wW, fW, tr, tOff)` — TEN SUMMANDS, NINE NESTED `evalF_add_nat`s, AT AN
+    ARBITRARY `Ctx` AND ARBITRARY ARGUMENT `SExpr`s, WITH BOTH TABLES ON THE `Ctx.arrs` CHANNEL.**
+
+★ THE ANSWER IS `l4StepCost`'s OWN `cliff` FIELD — the very vector §25's `gLoop4Step_elab_cost`
+proves of the elaborated circuit.  The two halves of the column therefore meet on a term, not on a
+transcription.
+
+⚠ WRITTEN AT `fW = e + 1`, exactly as §22's `cliffL3Step_app_value` is.  That is not a loss of
+generality: `1 ≤ f` is the block's own `requires`, and it is what makes `cliffAdd(fW+1)`'s
+`14·(e+2) − 15` and `cliffCmp(fW+1)`'s `13·(e+2) − 3` honest ℕ subtractions rather than clamped
+ones.  Both are restated as `14·e + 13` / `13·e + 23` right where they are produced, so the chain
+lands on `l4StepCost` literally and no arithmetic is deferred to the end.
+
+⚠ THE SAME SUB-EXPRESSION AT TWO FUELS.  `.add`/`.mul` do not spend fuel but `.app` does, so
+`fW + 1` is read at `F+3` inside `cliffLk`/`cliffAdd`/`cliffCmp`/`cliffVent`/`czVent` and at `F+4`
+inside the two bare `2·(fW+1)`s.  One `have` cannot serve both — a fuel mismatch here is a TYPE
+error, not a wrong number. -/
+theorem cliffL4Step_app_value (F : Nat) (c : Ctx) (wE fE trE tE : SExpr)
+    (wv e trv tv : Nat) (tanf tbar : Nat → Nat)
+    (hanf : ∀ j, c.lookupArr "Tanf" j = ((tanf j : ℕ) : ℂ))
+    (hbar : ∀ j, c.lookupArr "Tbar" j = ((tbar j : ℕ) : ℂ))
+    (hw : SExpr.evalF gDefs (F + 4) c wE = ((wv : ℕ) : ℂ))
+    (hf : SExpr.evalF gDefs (F + 4) c fE = (((e + 1 : ℕ)) : ℂ))
+    (htr : SExpr.evalF gDefs (F + 4) c trE = ((trv : ℕ) : ℂ))
+    (ht : SExpr.evalF gDefs (F + 4) c tE = ((tv : ℕ) : ℂ)) :
+    SExpr.evalF gDefs (F + 5) c (SExpr.app "cliffL4Step" [wE, fE, trE, tE])
+      = (((l4StepCost wv e tv trv tanf tbar).cliff : ℕ) : ℂ) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := gCliffL4Step_lookup
+  rw [show F + 5 = (F + 4) + 1 from rfl,
+      evalF_app_any gDefs (F + 4) c "cliffL4Step" "cliffL4Step" [wE, fE, trE, tE] d hfind,
+      hparams, hbody, l4StepCost]
+  set c1 : Ctx := { c with vars :=
+      (["wW", "fW", "tr", "tOff"].zip
+        ([wE, fE, trE, tE].map (fun a => SExpr.evalF gDefs (F + 4) c a))) ++ c.vars } with hc1
+  have hw1 : c1.lookupVar "wW" = ((wv : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hw]
+  have hf1 : c1.lookupVar "fW" = (((e + 1 : ℕ)) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hf]
+  have htr1 : c1.lookupVar "tr" = ((trv : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, htr]
+  have ht1 : c1.lookupVar "tOff" = ((tv : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, ht]
+  have hanf1 : ∀ j, c1.lookupArr "Tanf" j = ((tanf j : ℕ) : ℂ) := by rw [hc1]; exact hanf
+  have hbar1 : ∀ j, c1.lookupArr "Tbar" j = ((tbar j : ℕ) : ℂ) := by rw [hc1]; exact hbar
+  -- `fW + 1` at the two fuels it is read at
+  have he3 : SExpr.evalF gDefs (F + 3) c1 (SExpr.add (.var "fW") (.lit 1))
+      = (((e + 2 : ℕ)) : ℂ) := by
+    refine Eq.trans (evalF_add_nat gDefs (F + 3) c1 _ _ (e + 1) 1
+      (by rw [evalF_var_any, hf1]) (evalF_lit_any _ _ _ _)) ?_
+    push_cast; ring
+  have he4 : SExpr.evalF gDefs (F + 4) c1 (SExpr.add (.var "fW") (.lit 1))
+      = (((e + 2 : ℕ)) : ℂ) := by
+    refine Eq.trans (evalF_add_nat gDefs (F + 4) c1 _ _ (e + 1) 1
+      (by rw [evalF_var_any, hf1]) (evalF_lit_any _ _ _ _)) ?_
+    push_cast; ring
+  -- the second cube's offset, `tOff + 2^wW`
+  have ht2 : SExpr.evalF gDefs (F + 3) c1
+      (SExpr.add (.var "tOff") (SExpr.pow (.lit 2) (.var "wW"))) = (((tv + 2 ^ wv : ℕ)) : ℂ) :=
+    evalF_add_nat gDefs (F + 3) c1 _ _ tv (2 ^ wv) (by rw [evalF_var_any, ht1])
+      (evalF_pow_nat gDefs (F + 3) c1 _ _ 2 wv (evalF_lit_any _ _ _ _)
+        (by rw [evalF_var_any, hw1]))
+  -- ⚠ the two ℕ-monus lines, restated where they are produced
+  -- ⚠ `Eq.trans` + `Nat.cast_inj`, NOT `rw … ; congr 1 ; omega`: `14·(e+2) − 15` and `14·e + 13`
+  -- turn out to be DEFEQ (`Nat.mul` recurses on its second argument and `Nat.sub` peels 15
+  -- successors), so `rw`'s own closing `rfl` fires and any tactic after it reports **"No goals to
+  -- be solved"** — which reads as an arithmetic failure and is not one.  This form is correct
+  -- whether or not the two are defeq.
+  have hadd : SExpr.evalF gDefs (F + 4) c1
+      (SExpr.app "cliffAdd" [SExpr.add (.var "fW") (.lit 1)]) = (((14 * e + 13 : ℕ)) : ℂ) :=
+    Eq.trans (cliffAdd_app_value (F + 3) c1 _ (e + 2) he3 (by omega))
+      (Nat.cast_inj.mpr (by omega))
+  have hcmp : SExpr.evalF gDefs (F + 4) c1
+      (SExpr.app "cliffCmp" [SExpr.add (.var "fW") (.lit 1)]) = (((13 * e + 23 : ℕ)) : ℂ) :=
+    Eq.trans (cliffCmp_app_value (F + 3) c1 _ (e + 2) he3 (by omega))
+      (Nat.cast_inj.mpr (by omega))
+  exact evalF_add_nat gDefs (F + 4) c1 _ _ _
+      (3 * czVentN (wv / 2) (wv - wv / 2) (e + 2) ((tv + 2 ^ wv) * 4096) tbar)
+    (evalF_add_nat gDefs (F + 4) c1 _ _ _
+        (cliffPPTotalN (wv / 2) + cliffPPTotalN (wv - wv / 2)
+          + 3 * czVentN (wv / 2) (wv - wv / 2) (e + 2) (tv * 4096) tbar)
+      (evalF_add_nat gDefs (F + 4) c1 _ _ _ (2 * (e + 2))
+        (evalF_add_nat gDefs (F + 4) c1 _ _ _ (13 * e + 23)
+          (evalF_add_nat gDefs (F + 4) c1 _ _ _
+              ((lookupPPCost wv (e + 2) (tv + 2 ^ wv) tanf).cliff)
+            (evalF_add_nat gDefs (F + 4) c1 _ _ _
+                (2 * popCount trv (e + 1 + 1) + 14 * (e + 1) + 2)
+              (evalF_add_nat gDefs (F + 4) c1 _ _ _ (2 * (e + 2))
+                (evalF_add_nat gDefs (F + 4) c1 _ _ _ (14 * e + 13)
+                  (evalF_add_nat gDefs (F + 4) c1 _ _ (2 * wv)
+                      ((lookupPPCost wv (e + 2) tv tanf).cliff)
+                    (evalF_mul_nat gDefs (F + 4) c1 _ _ 2 wv (evalF_lit_any _ _ _ _)
+                      (by rw [evalF_var_any, hw1]))
+                    (cliffLk_app_value F c1 _ _ _ wv (e + 2) tv tanf hanf1
+                      (by rw [evalF_var_any, hw1]) he3 (by rw [evalF_var_any, ht1])))
+                  hadd)
+                (evalF_mul_nat gDefs (F + 4) c1 _ _ 2 (e + 2) (evalF_lit_any _ _ _ _) he4))
+              (cliffBack_app_value (F + 1) c1 _ _ (e + 1) trv
+                (by rw [evalF_var_any, hf1]) (by rw [evalF_var_any, htr1])))
+            (cliffLk_app_value F c1 _ _ _ wv (e + 2) (tv + 2 ^ wv) tanf hanf1
+              (by rw [evalF_var_any, hw1]) he3 ht2))
+          hcmp)
+        (evalF_mul_nat gDefs (F + 4) c1 _ _ 2 (e + 2) (evalF_lit_any _ _ _ _) he4))
+      (cliffVent_app_value F c1 _ _ _ wv (e + 2) (tv * 4096) tbar hbar1
+        (by rw [evalF_var_any, hw1]) he3
+        (evalF_mul_nat gDefs (F + 3) c1 _ _ tv 4096 (by rw [evalF_var_any, ht1])
+          (evalF_lit_any _ _ _ _))))
+    (evalF_mul_nat gDefs (F + 4) c1 _ _ 3 _ (evalF_lit_any _ _ _ _)
+      (czVent_app_value (F + 1) c1 _ _ _ wv (e + 2) ((tv + 2 ^ wv) * 4096) tbar hbar1
+        (by rw [evalF_var_any, hw1]) he3
+        (evalF_mul_nat gDefs (F + 3) c1 _ _ (tv + 2 ^ wv) 4096 ht2
+          (evalF_lit_any _ _ _ _))))
+
+/-! ### §26e ★★★ **`gCtxL4S` — THE FIRST CONTEXT IN THIS FILE CARRYING *TWO* ARRAY CHANNELS**
+
+⚠⚠ **NO EXISTING CONTEXT HERE WOULD DO, AND THAT IS A REAL GAP AND NOT A COPY JOB.**  `gCtxPP`
+(§20h) and `gCtxL3S` (§22d) each set `arrs := [("Tanf", …)]` — ONE channel — because every line they
+serve reads `cxTable`, which reads `Tanf`.  `cliffL4Step` reads **both**: `cliffLk` → `cxTable` →
+`Tanf[·]`, and `cliffVent`/`czVent` → `Tbar[·]`.
+
+★ AND THE FAILURE MODE IF ONLY ONE WERE CARRIED IS SILENT, NOT LOUD.  `Ctx.lookupArr` is
+`(arrs.find? …).getD (fun _ => 0)`: a missing channel reads **zero at every index**, so a column
+proved at a one-table context would be TRUE and would test NOTHING about the other table — exactly
+the defect §19 measured for `ctxOf` (`ctxOf_has_no_array_channel`).  §26f exercises the `Tbar`
+channel on purpose for that reason.
+
+⚠ The four VARIABLES are the four the `resource` block names — `w4`, `f`, `trunc`, `tOff` — read
+off `70_Gidney2025.prog:846-850`, not guessed. -/
+noncomputable def gCtxL4S (dim w4 f trunc tOff : Nat) (tanf tbar : Nat → Nat) : Ctx :=
+  { ctxOf gTopReq dim [("w4", w4), ("f", f), ("trunc", trunc), ("tOff", tOff)] with
+    arrs := [ ("Tanf", fun j => ((tanf j : ℕ) : ℂ))
+            , ("Tbar", fun j => ((tbar j : ℕ) : ℂ)) ] }
+
+theorem gCtxL4S_vars (dim w4 f trunc tOff : Nat) (tanf tbar : Nat → Nat) :
+    (gCtxL4S dim w4 f trunc tOff tanf tbar).vars =
+      [ ("dim", ((dim : ℕ) : ℂ)), ("w4", ((w4 : ℕ) : ℂ)), ("f", ((f : ℕ) : ℂ))
+      , ("trunc", ((trunc : ℕ) : ℂ)), ("tOff", ((tOff : ℕ) : ℂ)) ] := rfl
+
+/-- ★★ **BOTH TABLES ARE REACHABLE, AND THEY ARE DIFFERENT FUNCTIONS.**  The second conjunct is
+    the one that would have been false had `arrs` been written with a single entry, or with the
+    same name twice. -/
+theorem gCtxL4S_arrs (dim w4 f trunc tOff : Nat) (tanf tbar : Nat → Nat) (j : Nat) :
+    (gCtxL4S dim w4 f trunc tOff tanf tbar).lookupArr "Tanf" j = ((tanf j : ℕ) : ℂ)
+  ∧ (gCtxL4S dim w4 f trunc tOff tanf tbar).lookupArr "Tbar" j = ((tbar j : ℕ) : ℂ) := by
+  constructor <;> simp [Ctx.lookupArr, gCtxL4S]
+
+theorem look_l4w (dim w4 f trunc tOff : Nat) (tanf tbar : Nat → Nat) :
+    (gCtxL4S dim w4 f trunc tOff tanf tbar).lookupVar "w4" = ((w4 : ℕ) : ℂ) := by
+  simp [Ctx.lookupVar, gCtxL4S_vars]
+
+theorem look_l4f (dim w4 f trunc tOff : Nat) (tanf tbar : Nat → Nat) :
+    (gCtxL4S dim w4 f trunc tOff tanf tbar).lookupVar "f" = ((f : ℕ) : ℂ) := by
+  simp [Ctx.lookupVar, gCtxL4S_vars]
+
+theorem look_l4tr (dim w4 f trunc tOff : Nat) (tanf tbar : Nat → Nat) :
+    (gCtxL4S dim w4 f trunc tOff tanf tbar).lookupVar "trunc" = ((trunc : ℕ) : ℂ) := by
+  simp [Ctx.lookupVar, gCtxL4S_vars]
+
+theorem look_l4t (dim w4 f trunc tOff : Nat) (tanf tbar : Nat → Nat) :
+    (gCtxL4S dim w4 f trunc tOff tanf tbar).lookupVar "tOff" = ((tOff : ℕ) : ℂ) := by
+  simp [Ctx.lookupVar, gCtxL4S_vars]
+
+/-! ### §26f ⚠⚠ THE CONTROLS — SATISFIABILITY, AND THE TABLE-NOT-BLIND CHECK
+
+⚠ AN UNSATISFIABLE HYPOTHESIS PASSES EVERY GATE, and a lemma that is only ever about `0` tests
+nothing.  Each lemma above is exercised below at a CONCRETE point with a NONZERO answer. -/
+
+/-- ★ the five leaf lines, at `w4 = 4`, `f = 2`, `Tbar = id`, `W = 3`, `tOff = 0`.  Every number is
+    nonzero and no two of them coincide. -/
+theorem vent_spec_leaves_are_satisfiable :
+    (13 * 5 - 3 : Nat) = 62
+  ∧ cliffPPTotalN 3 = 28
+  ∧ toffVentN 5 = 5
+  ∧ czVentN 2 2 3 0 (fun i => i) = 20
+  ∧ (cliffPPTotalN 2 + cliffPPTotalN 2 + 3 * czVentN 2 2 3 0 (fun i => i)) = 82
+  ∧ (2 * (2 ^ 4 - 4 - 1) + 3 * 2 + 1 + toffVentN 4 : Nat) = 31
+  ∧ (2 * (2 ^ 4 - 4 - 1) + 5 * 2 + 4 + toffVentN 4 : Nat) = 38 :=
+  ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide⟩
+
+/-- ★★ **`cliffL4Step`'s ANSWER IS A SPECIFIC, LARGE, NONZERO NUMBER.**  At `w4 = 4`, `e = 1`
+    (i.e. `f = 2`), `tOff = 0`, `trunc = 3`, `Tanf = Tbar = id`: `437` Cliffords, of which the two
+    `cliffLk` cubes contribute `89` each and the two vent bands `82 + 60`.  ⚠ A step that priced to
+    zero — or whose vent terms priced to zero — would satisfy the column and test nothing. -/
+theorem cliffL4Step_value_is_nonzero_and_measured :
+    (l4StepCost 4 1 0 3 (fun i => i) (fun i => i)).cliff = 437
+  ∧ (l4StepCost 4 1 0 3 (fun i => i) (fun i => i)).toff = 31
+  ∧ (l4StepCost 4 1 0 3 (fun i => i) (fun i => i)).meas = 38 :=
+  ⟨by decide, by decide, by decide⟩
+
+/-- ⚠⚠⚠ **THE TABLE-NOT-BLIND CONTROL — `czVent` MUST MOVE WITH `Tbar`.**
+
+A latent `3*czUnlookup` defect in the sibling paper was **invisible at `Tbar ≡ 0`** and had to be
+exercised on purpose.  This states the same `czVent` application, at the SAME context shape and the
+SAME arguments, against two different tables, and the values differ: `20` against `Tbar = id`, `0`
+against `Tbar ≡ 0`.  ★ Both go through `czVent_app_value` itself — the control tests the LEMMA, not
+a re-derivation of `czVentN`. -/
+theorem czVent_app_value_is_not_table_blind (dim w4 f trunc tOff : Nat) (tanf : Nat → Nat) :
+    SExpr.evalF gDefs 64 (gCtxL4S dim w4 f trunc tOff tanf (fun i => i))
+        (SExpr.app "czVent" [.lit 4, .lit 3, .lit 0]) = ((20 : ℕ) : ℂ)
+  ∧ SExpr.evalF gDefs 64 (gCtxL4S dim w4 f trunc tOff tanf (fun _ => 0))
+        (SExpr.app "czVent" [.lit 4, .lit 3, .lit 0]) = ((0 : ℕ) : ℂ) := by
+  constructor
+  · rw [show (64 : Nat) = 61 + 3 from rfl,
+        czVent_app_value 61 _ _ _ _ 4 3 0 (fun i => i)
+          (fun j => (gCtxL4S_arrs dim w4 f trunc tOff tanf (fun i => i) j).2)
+          (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _)]
+    congr 1
+  · rw [show (64 : Nat) = 61 + 3 from rfl,
+        czVent_app_value 61 _ _ _ _ 4 3 0 (fun _ => 0)
+          (fun j => (gCtxL4S_arrs dim w4 f trunc tOff tanf (fun _ => 0) j).2)
+          (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _)]
+    congr 1
+
+/-- ⚠ …and the two are genuinely different values, stated as a `≠` so that a future edit collapsing
+    the `Tbar` channel is a BUILD FAILURE and not a quieter number. -/
+theorem czVent_app_value_moves_with_the_table (dim w4 f trunc tOff : Nat) (tanf : Nat → Nat) :
+    SExpr.evalF gDefs 64 (gCtxL4S dim w4 f trunc tOff tanf (fun i => i))
+        (SExpr.app "czVent" [.lit 4, .lit 3, .lit 0])
+      ≠ SExpr.evalF gDefs 64 (gCtxL4S dim w4 f trunc tOff tanf (fun _ => 0))
+        (SExpr.app "czVent" [.lit 4, .lit 3, .lit 0]) := by
+  obtain ⟨h1, h2⟩ := czVent_app_value_is_not_table_blind dim w4 f trunc tOff tanf
+  rw [h1, h2]
+  norm_num
+
+/-- ⚠ AND THE `Tanf` CHANNEL IS LOAD-BEARING TOO, in the SAME term: `cliffL4Step`'s two `cliffLk`
+    cubes read `Tanf`, and `l4StepCost` moves when `Tanf` does with `Tbar` held fixed.  Together
+    with the previous control this says the step's Clifford line sees BOTH tables — which is the
+    whole reason `gCtxL4S` needed two channels. -/
+theorem l4StepCost_moves_with_each_table_separately :
+    (l4StepCost 4 1 0 3 (fun i => i) (fun _ => 0)).cliff
+      ≠ (l4StepCost 4 1 0 3 (fun _ => 0) (fun _ => 0)).cliff
+  ∧ (l4StepCost 4 1 0 3 (fun _ => 0) (fun i => i)).cliff
+      ≠ (l4StepCost 4 1 0 3 (fun _ => 0) (fun _ => 0)).cliff :=
+  ⟨by decide, by decide⟩
+
+#print axioms gCliffCmp_lookup
+#print axioms gToffVent_lookup
+#print axioms gCzVent_lookup
+#print axioms gCliffVent_lookup
+#print axioms gToffL4Step_lookup
+#print axioms gMeasL4Step_lookup
+#print axioms gCliffL4Step_lookup
+#print axioms cliffCmp_app_value
+#print axioms cliffPPTotal_app_value
+#print axioms toffVent_app_value
+#print axioms czVent_app_value
+#print axioms cliffVent_app_value
+#print axioms toffL4Step_app_value
+#print axioms measL4Step_app_value
+#print axioms cliffL4Step_app_value
+#print axioms gCtxL4S_arrs
+#print axioms vent_spec_leaves_are_satisfiable
+#print axioms cliffL4Step_value_is_nonzero_and_measured
+#print axioms czVent_app_value_is_not_table_blind
+#print axioms czVent_app_value_moves_with_the_table
+#print axioms l4StepCost_moves_with_each_table_separately
+
 #print axioms gLoop3_R_count_parsed_holds
 #print axioms gLoop3_column_is_satisfiable
 #print axioms gLoop3_witness_cost_is_nonzero
