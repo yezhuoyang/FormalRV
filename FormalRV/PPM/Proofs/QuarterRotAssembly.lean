@@ -520,4 +520,108 @@ theorem corrected_term_eq_branchTerm (dim Q A R0 R1 : Nat)
 #print axioms branchTerm_eq_corr_core
 #print axioms corrected_term_eq_branchTerm
 
+
+/-! ## §8 ★★★★★★ **THE MEASUREMENT-AND-CORRECTION STAGE, AS ONE EQUATION**
+
+★★★ §6 routed the corrections; §7 identified each corrected branch with a `branchTerm`.  §8 is the
+composite: **the state after both measurements and both conditionals IS the record-flipped
+`branchTerm` sum** — which is exactly what `QuarterRotGadget.quarterRot_four_branch_sum` collapses.
+
+★ The `corrZ` values are what make the four cases uniform: `corrZ b b = 1` (no correction, or two
+that cancel) and `corrZ b (!b) = Z`.  The `(T,T)` branch is corrected TWICE and therefore not at
+all — see §6. -/
+
+/-- Both outcomes agreeing means NO net correction — either none fired, or two did and cancelled. -/
+theorem corrZ_same (dim Q : Nat) (b : Bool) : corrZ dim Q b b = 1 := by
+  rw [corrZ, if_neg (by cases b <;> decide)]
+
+/-- Outcomes disagreeing means exactly one conditional fired. -/
+theorem corrZ_diff (dim Q : Nat) (b : Bool) : corrZ dim Q b (!b) = pad_u dim Q σz := by
+  rw [corrZ, if_pos (by cases b <;> decide)]
+
+/-- ★ The correction slides past EITHER record flip, at every outcome pair, from one disjointness
+fact per record wire. -/
+theorem corrZ_comm_recFlip (dim Q R : Nat) (b0 b1 bf : Bool)
+    (h : pad_u dim Q σz * pad_u dim R σx = pad_u dim R σx * pad_u dim Q σz) :
+    corrZ dim Q b0 b1 * recFlip dim R bf = recFlip dim R bf * corrZ dim Q b0 b1 := by
+  rw [corrZ, recFlip]
+  split <;> split
+  · exact h
+  · rw [Matrix.mul_one, Matrix.one_mul]
+  · rw [Matrix.one_mul, Matrix.mul_one]
+  · rfl
+
+/-- ★★★★★★ **THE STAGE.**  Everything the gadget does between the prepared ancilla and the next
+reset, as a single equation whose right-hand side is the sum `§11` collapses. -/
+theorem stage_eq_branchTerm_sum (dim Q A R0 R1 : Nat)
+    (hQ : Q < dim) (hA : A < dim) (hQA : Q ≠ A) (hR0 : R0 < dim) (hR1 : R1 < dim)
+    (T : BaseCom dim) (σ : DensityMat dim)
+    (hT : ∀ τ : DensityMat dim, c_eval T τ = pad_u dim Q σz * τ * pad_u dim Q σz)
+    (hZ2 : pad_u dim Q σz * pad_u dim Q σz = 1)
+    (hσ0 : CleanAt dim R0 σ) (hσ1 : CleanAt dim R1 σ)
+    (hP0R0 : ∀ b : Bool, BaseUCom.proj R0 dim false * (padZZ dim Q A hQ hA hQA).proj b
+        = (padZZ dim Q A hQ hA hQA).proj b * BaseUCom.proj R0 dim false)
+    (hP1R0 : ∀ b : Bool, BaseUCom.proj R0 dim false * (padX dim A hA).proj b
+        = (padX dim A hA).proj b * BaseUCom.proj R0 dim false)
+    (hF1R0 : BaseUCom.proj R0 dim false * pad_u dim R1 σx
+        = pad_u dim R1 σx * BaseUCom.proj R0 dim false)
+    (hP0R1 : ∀ b : Bool, BaseUCom.proj R1 dim false * (padZZ dim Q A hQ hA hQA).proj b
+        = (padZZ dim Q A hQ hA hQA).proj b * BaseUCom.proj R1 dim false)
+    (hP1R1 : ∀ b : Bool, BaseUCom.proj R1 dim false * (padX dim A hA).proj b
+        = (padX dim A hA).proj b * BaseUCom.proj R1 dim false)
+    (hF0R1 : BaseUCom.proj R1 dim false * pad_u dim R0 σx
+        = pad_u dim R0 σx * BaseUCom.proj R1 dim false)
+    (hP1F0 : ∀ b : Bool, (padX dim A hA).proj b * pad_u dim R0 σx
+        = pad_u dim R0 σx * (padX dim A hA).proj b)
+    (hF1F0 : pad_u dim R1 σx * pad_u dim R0 σx = pad_u dim R0 σx * pad_u dim R1 σx)
+    (hZR1t : BaseUCom.proj R1 dim true * pad_u dim Q σz
+        = pad_u dim Q σz * BaseUCom.proj R1 dim true)
+    (hZR1f : BaseUCom.proj R1 dim false * pad_u dim Q σz
+        = pad_u dim Q σz * BaseUCom.proj R1 dim false)
+    (hZF0 : pad_u dim Q σz * pad_u dim R0 σx = pad_u dim R0 σx * pad_u dim Q σz)
+    (hZF1 : pad_u dim Q σz * pad_u dim R1 σx = pad_u dim R1 σx * pad_u dim Q σz) :
+    c_eval (Com.meas R1 T Com.cskip)
+        (c_eval (Com.meas R0 T Com.cskip)
+          (axisMeasWrite dim R1 (padX dim A hA)
+            (axisMeasWrite dim R0 (padZZ dim Q A hQ hA hQA) σ)))
+      = ((recFlip dim R1 true * recFlip dim R0 true)
+            * branchTerm dim Q A hQ hA hQA true true σ
+            * (recFlip dim R0 true * recFlip dim R1 true)
+          + (recFlip dim R1 true * recFlip dim R0 false)
+            * branchTerm dim Q A hQ hA hQA false true σ
+            * (recFlip dim R0 false * recFlip dim R1 true))
+        + ((recFlip dim R1 false * recFlip dim R0 true)
+            * branchTerm dim Q A hQ hA hQA true false σ
+            * (recFlip dim R0 true * recFlip dim R1 false)
+          + (recFlip dim R1 false * recFlip dim R0 false)
+            * branchTerm dim Q A hQ hA hQA false false σ
+            * (recFlip dim R0 false * recFlip dim R1 false)) := by
+  have hZh : (pad_u dim Q σz)ᴴ = pad_u dim Q σz := padZ_op_herm dim Q
+  -- ★ each corrected branch, identified with its `branchTerm`
+  have e : ∀ b0 b1 : Bool,
+      corrZ dim Q b0 b1
+          * nestedTerm dim R0 R1 (padZZ dim Q A hQ hA hQA) (padX dim A hA) b0 b1 σ
+          * corrZ dim Q b0 b1
+        = (recFlip dim R1 b1 * recFlip dim R0 b0)
+            * branchTerm dim Q A hQ hA hQA b0 b1 σ
+            * (recFlip dim R0 b0 * recFlip dim R1 b1) := by
+    intro b0 b1
+    exact corrected_term_eq_branchTerm dim Q A R0 R1 hQ hA hQA b0 b1 σ
+      (corrZ_comm_recFlip dim Q R0 b0 b1 b0 hZF0) (corrZ_comm_recFlip dim Q R1 b0 b1 b1 hZF1)
+  -- ★ …with the `corrZ` values spelled out, so the four cases match §6's output
+  have e_tt := e true true
+  have e_ft := e false true
+  have e_tf := e true false
+  have e_ff := e false false
+  rw [corrZ_same dim Q true, Matrix.one_mul, Matrix.mul_one] at e_tt
+  rw [corrZ_same dim Q false, Matrix.one_mul, Matrix.mul_one] at e_ff
+  rw [show corrZ dim Q false true = pad_u dim Q σz from corrZ_diff dim Q false] at e_ft
+  rw [show corrZ dim Q true false = pad_u dim Q σz from corrZ_diff dim Q true] at e_tf
+  rw [corrections_route dim R0 R1 hR0 hR1 (padZZ dim Q A hQ hA hQA) (padX dim A hA)
+        T (pad_u dim Q σz) σ hT hZ2 hZh hσ0 hσ1 hP0R0 hP1R0 hF1R0 hP0R1 hP1R1 hF0R1
+        hP1F0 hF1F0 hZR1t hZR1f,
+      e_tt, e_ft, e_tf, e_ff]
+
+#print axioms stage_eq_branchTerm_sum
+
 end FormalRV.PPM.Proofs.QuarterRotAssembly
