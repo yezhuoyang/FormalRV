@@ -263,17 +263,41 @@ generalises it).  The repair is a REAL-valued error column, not a re-parse.
 express an approximate claim — which is why the two refused rows are refused, and why fixing them
 by editing the `.qppm` would be repairing the wrong artifact. -/
 
-/-- ★★★★★★ **THE OBLIGATION LANGUAGE HAS NOWHERE TO PUT AN ε.**  `Assertion` is a ONE-FIELD
-structure — `{ ket : Ket }` (`QParamAst.lean:192`) — so two assertions agreeing on their ket are
-EQUAL.  There is no error component to carry `within ||.|| <= e`, and therefore **every** `SpecBlock`
-states an EXACT claim, whatever its source line said.
+/-- ★★★★★★ **THE ERROR COLUMN EXISTS NOW, AND IT CARRIES INFORMATION.**
 
-★ THIS IS THE DEFECT, STATED STRUCTURALLY RATHER THAN BY STRING SURGERY.  A `decide` over
-`semanticLines` cannot work — `String.splitOn` does not reduce in the kernel (measured: the instance
-gets stuck at `match withinOf "rzLadder" with | [] => isTrue`).  The structural statement is both
-provable and stronger: it holds of every unit at once, not of the two I happened to look at. -/
-theorem assertion_has_no_error_term (a b : Assertion) (h : a.ket = b.ket) : a = b := by
-  cases a; cases b; simp_all
+⚠⚠ **THIS THEOREM IS THE FLIP OF THE DEFECT.**  Until 2026-08-25 `Assertion` was a ONE-FIELD
+structure and the provable statement here was the opposite —
+`(a b : Assertion) (h : a.ket = b.ket) : a = b`, i.e. **there was nowhere to put an ε**, so every
+`SpecBlock` asserted an EXACT claim whatever its source line said, and `ppmSpecSat` was strictly
+stronger than the artifact text for every approximate unit.  `Assertion.err` (`QParamAst.lean`) is
+that repair; this theorem is what makes the repair non-vacuous — two assertions can now agree on
+their ket and still DIFFER.
+
+★ STATED STRUCTURALLY RATHER THAN BY STRING SURGERY.  A `decide` over `semanticLines` cannot work:
+`String.splitOn` does not reduce in the kernel (measured — the instance gets stuck at
+`match withinOf "rzLadder" with | [] => isTrue`).  The structural form holds of every unit at once.
+
+⚠ AND IT IS STILL ONLY *CARRIED*: `specTriple`'s two arms are EQUALITIES, and an approximate claim
+needs a NORM on `DensityMat`, which this layer does not have.  Nothing here may be read as evidence
+that an error bound was CHECKED. -/
+theorem assertion_error_column_is_real :
+    ∃ a b : Assertion, a.ket = b.ket ∧ a ≠ b := by
+  refine ⟨{ ket := default }, { ket := default, err := some default }, rfl, ?_⟩
+  intro h
+  simpa using congrArg Assertion.err h
+
+/-- ★★★★★★ **AND THE TWO REFUSED ROWS NOW CARRY THEIR BOUND.**  `SpecParse.blockOf` parses the cut
+`within ||.|| <= e` into `Assertion.err`, so the block finally says what the artifact says.
+⚠ This is the pin that turns "the bound is attached" from a claim about the code into a fact about
+these two units. -/
+theorem rzLadder_ensures_carries_its_bound :
+    (rzLadderSpec.ensures.bind Assertion.err).isSome := by decide
+
+theorem rungCell_ensures_carries_its_bound :
+    (rungCellSpec.ensures.bind Assertion.err).isSome := by decide
+
+-- ⚠ THE CONTROL (the EXACT rows carry NO bound) lives in §4, where `djProgramSpec` and
+--   `groverProgramSpec` are declared — it cannot be stated here, ahead of their `qppm_spec_def`s.
 
 /-! ### §3e ★★★ **THE REPAIR, SCOPED AND MEASURED — so the decision is a decision, not a guess**
 
@@ -308,7 +332,7 @@ It is scoped here and deliberately NOT started. -/
 --   change.  Stated as a COMMENT and not as a theorem on purpose: a `True := trivial` placeholder
 --   would be a green line asserting nothing, which is the failure this file's §4 exists to name.
 
-#print axioms assertion_has_no_error_term
+#print axioms assertion_error_column_is_real
 
 /-! ## §4 ⚠⚠ THE COLUMNS `ppmSpecSat` DOES NOT REACH — as theorems, not prose
 
@@ -318,6 +342,17 @@ here so a reader counting "closed rows" cannot skim past it. -/
 
 qppm_spec_def djProgramSpec from "FormalRV/PPM/Examples/10_DJ.qppm" for "program"
 qppm_spec_def groverProgramSpec from "FormalRV/PPM/Examples/20_Grover.qppm" for "program"
+
+/-- ⚠⚠ **THE CONTROL FOR §3e — the EXACT rows carry NO bound.**  Without this, "the two refused rows
+carry an error term" would be consistent with `err` being set on every block, and the correlation
+with the refusal would be evidence of nothing. -/
+theorem djProgram_ensures_is_exact :
+    (djProgramSpec.ensures.bind Assertion.err).isNone := by decide
+
+theorem groverProgram_ensures_is_exact :
+    (groverProgramSpec.ensures.bind Assertion.err).isNone := by decide
+
+#print axioms djProgram_ensures_is_exact
 
 /-- ⚠ DJ's program row claims `Pr[c[0,n) = a] = 1`.  `ppmSpecSat` does not cover it. -/
 theorem dj_program_outcomes_is_unproved_content : djProgramSpec.outcomes ≠ Outcomes.none :=

@@ -188,9 +188,37 @@ noncomputable def Ket.denote (de : DefEnv) (fuel : Nat) : Ctx → Ket → BasisF
             (Ket.denote de fuel (c.withVar v (j : ℂ)) k p.2).map (fun q => (p.1 * q.1, q.2))))
         [((1 : ℂ), f)]
 
-/-- `assert ::= {{ ket }}` -/
+/-- `assert ::= {{ ket }}`, optionally `within ||.|| <= e`.
+
+## ⚠⚠⚠ WHY `err` EXISTS — THE OBLIGATION USED TO BE STRONGER THAN THE TEXT IT CAME FROM
+
+Until 2026-08-25 this structure had ONE field, and `SpecParse.semanticLines` CUT the
+`within ||.|| <= e` suffix off a `.qppm` `ensures` line before `parseSpecBlock` ever saw it (it is an
+appended suffix, and `parseAssertion` requires the line to close on `}}`).  So an artifact that said
+
+    ensures {{ … }}  within ||.|| <= (n·synthEps[j+1])
+
+became a block asserting the EXACT ket, and `Obligation.ppmSpecSat` over it demanded an exact
+triple.  ⇒ every approximate unit carried an obligation STRICTLY STRONGER than its own source, and
+`¬ ppmSpecSat` for `rzLadder`/`rungCell` refuted the exact READING rather than the artifact's claim.
+There was nowhere to put the bound: `assertion_has_no_error_term` proved two assertions agreeing on
+their ket were EQUAL.
+
+★ `none` is "exact", and the field DEFAULTS to it — so all 178 existing `{ ket := … }` construction
+sites (measured; zero positional `Assertion.mk`) are unchanged, and no already-proved row moves.
+
+⚠⚠ **CARRYING THE BOUND IS NOT THE SAME AS CHECKING IT.**  `Meaning.specTriple`'s two arms are
+EQUALITIES; an approximate claim needs a NORM on `DensityMat`, which this layer does not have.  So
+this field is presently PARSED AND CARRIED and **not yet consumed** — exactly the split
+`Obligation.lean` already draws for `outcomes`.  Nothing may read a green row as evidence that an
+error bound was verified.
+⚠ And the bound must end up REAL-valued: `SynthError.nat_bound_unsound_or_trivial` proves an ℕ
+reading is either unsound (`0`, below the true error) or trivial (`≥ 1`, above the operator-norm
+diameter), with nothing in between. -/
 structure Assertion where
   ket : Ket
+  /-- the `within ||.|| <= e` bound, if the source line carried one.  `none` = an EXACT claim. -/
+  err : Option SExpr := none
   deriving Repr, Inhabited, Lean.ToExpr
 
 /-! ## §4 THE SURFACE — `00_GRAMMAR.md` §7, EXACTLY FIVE LINES -/

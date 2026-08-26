@@ -72,9 +72,19 @@ here, and therefore `QParamMeaning.specCostOK` over one of these blocks is **VAC
 ★ It must never be quoted as a resource result.  This module states the SEMANTIC column only;
 resource stays with `specPPMCostOK`, exactly as `GadgetSpec` splits `R_count` from `R_depth`.
 
-⚠ The `within` bound is CUT AND KEPT, not discarded — it is the synthesis error term and
-`SynthError.lean` owns it.  ⚠ It presently denotes `0` (`GExpr` is ℕ-valued), which is why the
-approximate units are not among the targets. -/
+✅⚠⚠ **THE `within` BOUND NOW REACHES THE BLOCK — CORRECTED 2026-08-25.**  It was cut and then
+DISCARDED (`blockOf` opened `let (sem, _) := …`), so an artifact whose `ensures` said
+"within ‖·‖ ≤ ε" produced a `SpecBlock` asserting the EXACT ket — and `Obligation.ppmSpecSat` over
+it was **strictly stronger than its own source**.  That is why `¬ ppmSpecSat` for `rzLadder` /
+`rungCell` refuted the exact READING and not the artifact's claim.  §4 now parses it into
+`Assertion.err`.
+
+⚠⚠ **CARRIED IS NOT CHECKED.**  `Meaning.specTriple`'s two arms are EQUALITIES; an approximate claim
+needs a NORM on `DensityMat`, which this layer does not have.  So `err` is PARSED and CARRIED and
+not yet consumed — the same split `Obligation.lean` draws for `outcomes`.  Nothing may read a green
+row as evidence that an error bound was verified.
+⚠ And it must end up REAL-valued: `SynthError.nat_bound_unsound_or_trivial` proves an ℕ reading is
+unsound (`0`) or trivial (`≥ 1`), with nothing between. -/
 
 /-- Cut the emitter's `within ||.|| <= e` suffix off a line: the line, and the bound if there was
 one. -/
@@ -223,8 +233,28 @@ def blockOf (f : QppmFile) (unit : String) : Except String (SpecBlock × DefEnv)
   | none =>
       throw s!"no `spec {unit}:` block (this artifact declares: {f.specs.map Prod.fst})"
   | some (_, lines) =>
-      let (sem, _) := semanticLines lines
-      let b ← parseSpecBlock pc unit sem
+      let (sem, bounds) := semanticLines lines
+      let b0 ← parseSpecBlock pc unit sem
+      -- ★★★★ **ATTACH THE `within ||.|| <= e` BOUND** (2026-08-25).  It used to be cut and DROPPED,
+      --   so an artifact saying "within ε" produced a block asserting the EXACT ket and
+      --   `ppmSpecSat` over it was STRICTLY STRONGER than its own source.  `Assertion.err` is where
+      --   it now lands.
+      -- ⚠ `normOps` FIRST: `semanticLines` normalises `·`→`*` on the KEPT line only, not on the
+      --   bound it cut, so the bound can still carry the surface `·` that `parseExpr` refuses.
+      -- ⚠⚠ A BOUND THAT DOES NOT PARSE IS REFUSED, NOT DROPPED — dropping it is the defect being
+      --   repaired.  Measured before wiring this: both corpus bounds (`rzLadder`, `rungCell`) parse,
+      --   `synthEps[k+1+2]` included, so the refusal costs no unit its statability.
+      let b ← match bounds, b0.ensures with
+        | [],  _         => pure b0
+        | [e], some post => do
+            let eb ← parseExpr pc (normOps e)
+            pure { b0 with ensures := some { post with err := some eb } }
+        | [_], none      =>
+            throw s!"spec `{unit}` carries a `within ||.|| <= …` bound but no `ensures` to attach \
+it to — the bound would be silently discarded."
+        | _,   _         =>
+            throw s!"spec `{unit}` carries {bounds.length} `within ||.|| <= …` bounds; the grammar \
+allows one, on the `ensures` line."
       let u := unresolved f de b
       -- ⚠⚠ THE REFUSAL THAT MAKES THE PARSE WORTH HAVING.  See the header: an unresolved call is
       --   not a missing feature, it is a SILENTLY FALSE READING, and it passes every textual gate.
