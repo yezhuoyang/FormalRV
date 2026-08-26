@@ -2052,4 +2052,150 @@ theorem gOnePrime_R_count_parsed (dim iv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v
       (cliffOnePrime_evalF dim iv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
         psv o1v o3av o3bv o3cv o4v tanf tbar hD2 hm2 hcl2 hclD hmdlt hWa hWb)
 
+/-! #### §31e-iv ★★★★★★ **`gOnePrime` — THE COLUMN, WELDED** -/
+
+set_option maxHeartbeats 1000000 in
+/-- ★★★★★★ **`gOnePrime`'s COLUMN HOLDS** — `toffoli`, `t`, `clifford`, `rot`, `meas`, on the
+    ELABORATED call, at ABSTRACT widths, against a REAL `Tanf` AND a REAL `Tbar`, over SIX welded
+    callees.
+
+⚠⚠ **THE TWO ARRAY READS ARE THE JOINT.**  The circuit reads `Pm1[i]` and `Pmod[i]` out of `aenv`;
+the `resource` line reads `pAt(i)`.  `hpm1`/`hpmod` below are exactly `spec gOnePrime`'s `requires`
+conjuncts 5 and 4, and they are the ONLY thing that makes the two sides the same number.  Drop
+them and this theorem is unprovable — not harder, unprovable.
+
+★ FAITHFULNESS: `clifford`, `t` and `meas` are INTERNAL CONSISTENCY only.  Gidney 2025 publishes
+Toffolis and qubits, and no Clifford, T or measurement column exists in the paper. -/
+theorem gOnePrime_R_count_parsed_holds
+    (dim iv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+     psv o1v o3av o3bv o3cv o4v cbv : Nat) (tanf tbar : Nat → Nat)
+    (env : VarEnv) (off : Nat) (aenv : ArrEnv) (mm : MapExpr) (hm : mm.isId = true)
+    (hanf : aenv.find? (fun p => p.1 == "Tanf") = some ("Tanf", tanf))
+    (hbar : aenv.find? (fun p => p.1 == "Tbar") = some ("Tbar", tbar))
+    (hW1 : (GExpr.var "W1").eval env aenv = W1v)
+    (hw1 : (GExpr.var "w1").eval env aenv = w1v)
+    (hmv : (GExpr.var "m").eval env aenv = mv)
+    (hDv : (GExpr.var "D").eval env aenv = Dv)
+    (hcl : (GExpr.var "cl").eval env aenv = clv)
+    (hw3 : (GExpr.var "w3").eval env aenv = w3v)
+    (hWA : (GExpr.var "W3a").eval env aenv = W3av)
+    (hWB : (GExpr.var "W3b").eval env aenv = W3bv)
+    (hell : (GExpr.var "ell").eval env aenv = eLv + 1)
+    (hw4 : (GExpr.var "w4").eval env aenv = w4v)
+    (hW4 : (GExpr.var "W4").eval env aenv = W4v)
+    (hfv : (GExpr.var "f").eval env aenv = eFv + 1)
+    (htr : (GExpr.var "trunc").eval env aenv = trv)
+    (hps : (GExpr.var "primeStride").eval env aenv = psv)
+    (ho1 : (GExpr.var "offL1").eval env aenv = o1v)
+    (ho3b : (GExpr.var "offL3b").eval env aenv = o3bv)
+    (ho3c : (GExpr.var "offL3c").eval env aenv = o3cv)
+    (ho4 : (GExpr.var "offL4").eval env aenv = o4v)
+    (hpm1 : (GExpr.idx "Pm1" (.lit iv)).eval env aenv = pAtN iv - 1)
+    (hpmod : (GExpr.idx "Pmod" (.lit iv)).eval env aenv = pAtN iv)
+    (hw1p : 1 ≤ w1v) (hD2 : 2 ≤ Dv) (hcl2 : 2 ≤ clv) (hw3p : 1 ≤ w3v) (hw4p : 2 ≤ w4v)
+    (hm2 : W1v * w1v < mv + w1v) (hclD : clv ≤ Dv) (hmdlt : pAtN iv - 1 < 2 ^ clv)
+    (hWa : 2 ≤ W3av) (hWb : 1 ≤ W3bv) :
+    SpecCost env aenv
+      (elabAt gGadgets aenv (off + 53) env
+        (Circ.call "gOnePrime" [.lit iv, .lit cbv] mm))
+      gOnePrimeReq gDefs 64
+      (gCtxOP dim iv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+         psv o1v o3av o3bv o3cv o4v tanf tbar) :=
+  Meaning.SpecCost.intro
+    (gOnePrime_elab_cost env env off (.lit iv) (.lit cbv) mm hm
+      W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+      (pAtN iv - 1) (pAtN iv) (iv * psv + o1v) (iv * psv + o3cv) (iv * psv + o3bv)
+      (iv * psv + o4v) tanf tbar hanf hbar hW1 hw1 hmv hDv hcl hw3 hWA hWB hell hw4 hW4 hfv htr
+      hpm1 hpmod
+      (by rw [show (GExpr.add (GExpr.mul (GExpr.lit iv) (GExpr.var "primeStride"))
+                  (GExpr.var "offL1")).eval env aenv
+                = iv * (GExpr.var "primeStride").eval env aenv
+                    + (GExpr.var "offL1").eval env aenv from rfl, hps, ho1])
+      (by rw [show (GExpr.add (GExpr.mul (GExpr.lit iv) (GExpr.var "primeStride"))
+                  (GExpr.var "offL3c")).eval env aenv
+                = iv * (GExpr.var "primeStride").eval env aenv
+                    + (GExpr.var "offL3c").eval env aenv from rfl, hps, ho3c])
+      (by rw [show (GExpr.add (GExpr.mul (GExpr.lit iv) (GExpr.var "primeStride"))
+                  (GExpr.var "offL3b")).eval env aenv
+                = iv * (GExpr.var "primeStride").eval env aenv
+                    + (GExpr.var "offL3b").eval env aenv from rfl, hps, ho3b])
+      (by rw [show (GExpr.add (GExpr.mul (GExpr.lit iv) (GExpr.var "primeStride"))
+                  (GExpr.var "offL4")).eval env aenv
+                = iv * (GExpr.var "primeStride").eval env aenv
+                    + (GExpr.var "offL4").eval env aenv from rfl, hps, ho4])
+      hw1p hD2 hcl2 hw3p hw4p)
+    (gOnePrime_R_count_parsed dim iv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+      psv o1v o3av o3bv o3cv o4v tanf tbar hD2 hm2 hcl2 hclD hmdlt hWa hWb)
+
+/-! #### §31e-v ⚠⚠ THE CONTROLS, AND THE ONE THAT COULD NOT COME FROM THE PRE-FLIGHT -/
+
+/-- ★ THE WITNESS ENVIRONMENT, NAMED ONCE.  `primeStride` and the four `off…` are given DISTINCT
+    values on purpose: three of them index `Tanf`/`Tbar` cubes in `cliffOnePrime`, and equal
+    offsets would make three different table windows coincide. -/
+def gOPEnv : VarEnv :=
+  [ ("W1", 1), ("w1", 2), ("m", 2), ("D", 17), ("cl", 16)
+  , ("w3", 2), ("W3a", 8), ("W3b", 8), ("ell", 16), ("w4", 2), ("W4", 1), ("f", 2)
+  , ("trunc", 4), ("primeStride", 8192)
+  , ("offL1", 0), ("offL3a", 1024), ("offL3b", 2048), ("offL3c", 3072), ("offL4", 4096) ]
+
+/-- ⚠ FOUR ARRAY CHANNELS, NOT TWO.  `Tanf`/`Tbar` are the tables; `Pmod`/`Pm1` are the RNS prime
+    and its predecessor, and they carry `pAt(0) = 35597` — a FIVE-DIGIT value that
+    `ProbeSpecPreflight.arrFn` (`fun j => (7j + 3 + 5k) % 8`, range `[0,8)`) cannot produce.  That
+    is the whole reason the pre-flight discards this block at every one of its 12000 points. -/
+def gOPArr : ArrEnv :=
+  [ ("Tanf", fun j => (7 * j + 3) % 8), ("Tbar", fun j => (7 * j + 8) % 8)
+  , ("Pmod", fun _ => 35597), ("Pm1", fun _ => 35596) ]
+
+/-- ⚠⚠⚠ **ANTI-VACUITY, AT A POINT WHERE `spec gOnePrime`'s `requires` IS TRUE — AND THE POINT
+    COULD NOT BE FOUND BY THE PRE-FLIGHT.**
+
+`ProbeSpecPreflight --only gOnePrime` reports `12000 tried / 12000 DISCARDED`, refused most often
+by `pAt(i)−1 < 2^cl` (7810×), `pAt(i) ≤ 2^ell` (2910×) and **`Pmod[i] = pAt(i)` (1280×)**.  The
+third is not a search-budget problem: `arrFn` produces values in `[0,8)` and `pAt(i)` is one of six
+five-digit primes.  So this witness was built by hand and CHECKED by
+`scripts/ProbeG25OnePrimeAdmissible.py`, which evaluates every conjunct at
+
+    i = 0   D = 17   cl = 16   ell = 16   w3 = 2   W3a = 8   W3b = 8
+    w1 = 2  W1 = 1   m = 2     w4 = 2     W4 = 1   f = 2
+    expBase 0  dlogBase 2  accBase 59  resBase 71  helpBase 125  addrBase 179
+    ppBase 187  top 203  cb 0  recBase 13622  recTop 13672  dim 13672
+
+and reports **24 of 24 conjuncts TRUE — VERDICT ADMISSIBLE**, with BOTH `∀`-conjuncts run over
+their full `(pAt(0)−1)·2^(D−cl) = 71192` points, not a window.
+
+★ **`spec gOnePrime` HAS NO BINDER PREFIX** — no `∀ y < 2^W .`, no `∀ u < 2 .`; the block opens
+straight into `requires`.  That is checked here and not assumed, because a peer lost a column to a
+witness that met every conjunct under the WRONG prefix.
+
+⚠ **`D = 17 > cl = 16` AND `W3a = 8 > 2` ARE THE POINT, NOT ROUNDING.**  At `D = cl` the `gLoop2`
+and `gUnloop2` columns run `for u < D − cl = 0` — ZERO trips — and two of the six callees would be
+exercised by nothing.  At `W3a = 2` the `gLoop3` and `gUnloop3` round loops are both empty and two
+more would be.  Every conjunct would still hold and the witness would test a third of the gadget.
+
+⚠⚠ **AND THE CHECKER WAS VERIFIED BEFORE ITS GREEN WAS BELIEVED.**  `--controls` runs four
+perturbed transcriptions; all four go RED.  One of them (`pyLoop2 := identity`) is SILENT at a
+4000-point window and fires only at `x0 = 65536 = 2^(W3a·w3)` — a control window shorter than the
+property's own modulus proves nothing. -/
+theorem gOnePrime_column_is_satisfiable :
+    SpecCost gOPEnv gOPArr
+      (elabAt gGadgets gOPArr (0 + 53) gOPEnv
+        (Circ.call "gOnePrime" [.lit 0, .lit 0] MapExpr.idM))
+      gOnePrimeReq gDefs 64
+      (gCtxOP 13672 0 1 2 2 17 16 2 8 8 15 2 1 1 4 8192 0 1024 2048 3072 4096
+        (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)) :=
+  gOnePrime_R_count_parsed_holds 13672 0 1 2 2 17 16 2 8 8 15 2 1 1 4
+    8192 0 1024 2048 3072 4096 0
+    (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8) gOPEnv 0 gOPArr MapExpr.idM rfl
+    rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl
+    (by rfl) (by rfl)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num [pAtN]) (by norm_num) (by norm_num)
+
+/-- ⚠⚠ **THE ELABORATED CALL IS THE ONLY THING THAT PRICES.**  `Circ.cost?` is `none` on a
+    surviving `.call`, so the `∃` in `SpecCost` is load-bearing: a `∀`-shaped wrapper would be
+    satisfied by a program that REFUSES TO PRICE.  Checked on this column's own subject term. -/
+theorem gOnePrime_unelaborated_call_refuses_to_price (env : VarEnv) (aenv : ArrEnv) :
+    Circ.cost? env aenv (Circ.call "gOnePrime" [.lit 0, .lit 0] MapExpr.idM) = none :=
+  rfl
+
 end FormalRV.Audit.Gidney2025.ResourceProof
