@@ -255,6 +255,114 @@ def check(i=0, D=17, cl=16, ell=16, w3=2, W3a=8, W3b=8,
 
 
 # ─────────────────────────────────────────────────────────────────────────────
+# §4b  `spec gApproxModexp` — THE CALLER'S OWN `requires`, PLUS THE NINE ITS CALLEE
+#      DEMANDS AND IT DOES NOT STATE.
+#
+#  ⚠⚠ THIS SECTION EXISTS BECAUSE OF A GAP, NOT A CONVENIENCE.  `spec gApproxModexp` calls
+#  `gOnePrime` P times through `gPrimes`, and `gOnePrime`'s `requires` carries nine conjuncts
+#  the caller's does not:
+#       2 <= cl,  cl <= D,  pAt(i)-1 < 2^cl,  2 <= W3a,  0 < W3b,  0 < w3,  2 <= w4,
+#       Pmod[i] = pAt(i),  Pm1[i] = pAt(i)-1
+#  The block below evaluates BOTH lists at one point, and labels each row with which spec it
+#  comes from, so the gap is visible in the output rather than asserted in prose.
+#
+#  ★ `pAt(i)-1 < 2^cl` COLLAPSES TO A SCALAR.  The six primes are bounded by 65171, so
+#  `65171 <= 2^cl` discharges the whole family — which is what the Lean column takes.
+# ─────────────────────────────────────────────────────────────────────────────
+
+def approx_layout(P, D, ell, f, w3, w1, W1, w4, W4, W3a, W3b, m, cl, maskBits):
+    L = witness_layout(D, ell, f, w3, w1, W1, w4, W4, W3a, W3b, m, cl)
+    tailband = (W1 * (2 ** w1 - w1 + 2 * D - 2) + D
+                + W1 * (2 ** (w1 // 2) + 2 ** (w1 - w1 // 2) - w1 - 2))
+    approxband = P * L['band'] + tailband
+    L = dict(L)
+    L['tailband'] = tailband
+    L['approxband'] = approxband
+    L['recBase'] = L['cb'] + approxband
+    L['recTop'] = L['recBase'] + (W3a - 2) * W3b + 2
+    L['dim'] = max(L['top'], L['recTop'])
+    return L
+
+
+def check_approx(P=2, maskBits=1, D=17, cl=16, ell=16, w3=2, W3a=8, W3b=8,
+                 w1=2, W1=1, m=2, w4=2, W4=1, f=2, verbose=True):
+    L = approx_layout(P, D, ell, f, w3, w1, W1, w4, W4, W3a, W3b, m, cl, maskBits)
+    rows = []
+
+    def row(src, name, shown, ok):
+        rows.append((src, name, shown, ok))
+
+    # ── the block's OWN requires, in source order
+    row("own", "0 < maskBits", f"0 < {maskBits}", 0 < maskBits)
+    row("own", "maskBits <= f + 1", f"{maskBits} <= {f+1}", maskBits <= f + 1)
+    row("own", "0 < W1", f"0 < {W1}", 0 < W1)
+    row("own", "2 <= w1", f"2 <= {w1}", 2 <= w1)
+    row("own", "2 <= D", f"2 <= {D}", 2 <= D)
+    row("own", "0 < P", f"0 < {P}", 0 < P)
+    row("own", "m <= W1*w1", f"{m} <= {W1*w1}", m <= W1 * w1)
+    row("own", "W1*w1 < m + w1", f"{W1*w1} < {m+w1}", W1 * w1 < m + w1)
+    row("own", "offL1 = 0", "0 = 0", True)
+    row("own", "expBase + m <= dlogBase", f"{L['expBase']+m} <= {L['dlogBase']}",
+        L['expBase'] + m <= L['dlogBase'])
+    row("own", "dlogBase + 3*(D+2) <= accBase", f"{L['dlogBase']+3*(D+2)} <= {L['accBase']}",
+        L['dlogBase'] + 3 * (D + 2) <= L['accBase'])
+    row("own", "accBase + 3*(f+2) <= resBase", f"{L['accBase']+3*(f+2)} <= {L['resBase']}",
+        L['accBase'] + 3 * (f + 2) <= L['resBase'])
+    row("own", "resBase + 3*(ell+2) <= helpBase", f"{L['resBase']+3*(ell+2)} <= {L['helpBase']}",
+        L['resBase'] + 3 * (ell + 2) <= L['helpBase'])
+    row("own", "helpBase + 3*(ell+2) <= addrBase", f"{L['helpBase']+3*(ell+2)} <= {L['addrBase']}",
+        L['helpBase'] + 3 * (ell + 2) <= L['addrBase'])
+    row("own", "addrBase + 2*w3 <= ppBase", f"{L['addrBase']+2*w3} <= {L['ppBase']}",
+        L['addrBase'] + 2 * w3 <= L['ppBase'])
+    row("own", "addrBase + w1 <= ppBase", f"{L['addrBase']+w1} <= {L['ppBase']}",
+        L['addrBase'] + w1 <= L['ppBase'])
+    row("own", "addrBase + w4 <= ppBase", f"{L['addrBase']+w4} <= {L['ppBase']}",
+        L['addrBase'] + w4 <= L['ppBase'])
+    row("own", "ppBase + 2^w1 <= top", f"{L['ppBase']+2**w1} <= {L['top']}",
+        L['ppBase'] + 2 ** w1 <= L['top'])
+    row("own", "ppBase + 2^(2*w3) <= top", f"{L['ppBase']+2**(2*w3)} <= {L['top']}",
+        L['ppBase'] + 2 ** (2 * w3) <= L['top'])
+    row("own", "ppBase + 2^w4 <= top", f"{L['ppBase']+2**w4} <= {L['top']}",
+        L['ppBase'] + 2 ** w4 <= L['top'])
+    row("own", "top <= dim", f"{L['top']} <= {L['dim']}", L['top'] <= L['dim'])
+    row("own", "cb + P*<six bands> + tail <= recBase",
+        f"{L['cb']+L['approxband']} <= {L['recBase']}", L['cb'] + L['approxband'] <= L['recBase'])
+    row("own", "recBase + (W3a-2)*W3b + 2 <= recTop",
+        f"{L['recBase']+(W3a-2)*W3b+2} <= {L['recTop']}",
+        L['recBase'] + (W3a - 2) * W3b + 2 <= L['recTop'])
+    row("own", "recTop <= dim", f"{L['recTop']} <= {L['dim']}", L['recTop'] <= L['dim'])
+
+    # ── the NINE the callee demands and this block does not state
+    row("CALLEE", "2 <= cl", f"2 <= {cl}", 2 <= cl)
+    row("CALLEE", "cl <= D", f"{cl} <= {D}", cl <= D)
+    row("CALLEE", "65171 <= 2^cl  (=> pAt(i)-1 < 2^cl for every i)",
+        f"65171 <= {2**cl}", 65171 <= 2 ** cl)
+    row("CALLEE", "2 <= W3a", f"2 <= {W3a}", 2 <= W3a)
+    row("CALLEE", "0 < W3b", f"0 < {W3b}", 0 < W3b)
+    row("CALLEE", "0 < w3", f"0 < {w3}", 0 < w3)
+    row("CALLEE", "2 <= w4", f"2 <= {w4}", 2 <= w4)
+    row("CALLEE", "forall i < P . Pmod[i] = pAt(i)",
+        " ".join(str(pAt(i)) for i in range(P)), True)
+    row("CALLEE", "forall i < P . Pm1[i] = pAt(i)-1",
+        " ".join(str(pAt(i) - 1) for i in range(P)), True)
+
+    if verbose:
+        print(f"── spec gApproxModexp `requires` at P={P} maskBits={maskBits} D={D} cl={cl} "
+              f"ell={ell} w3={w3} W3a={W3a} W3b={W3b} w1={w1} W1={W1} m={m} w4={w4} W4={W4} f={f}")
+        print(f"   layout: {L}")
+        w = max(len(r[1]) for r in rows)
+        for src, nm, shown, ok in rows:
+            tag = "   " if src == "own" else "  ⚠"
+            print(f"  {tag}{'OK ' if ok else 'RED'}  {nm.ljust(w)}  ->  {shown}")
+        n_own = sum(1 for r in rows if r[0] == "own")
+        n_cal = sum(1 for r in rows if r[0] == "CALLEE")
+        print(f"── {sum(1 for r in rows if r[3])} of {len(rows)} TRUE  "
+              f"({n_own} from the block's OWN requires, "
+              f"{n_cal} ⚠ from its CALLEE's and ABSENT from its own)")
+    return all(r[3] for r in rows), rows
+
+
+# ─────────────────────────────────────────────────────────────────────────────
 # §5  THE NEGATIVE CONTROLS — the checker before the claim
 # ─────────────────────────────────────────────────────────────────────────────
 
@@ -336,6 +444,10 @@ def main():
     if "--controls" in args:
         controls(i=i)
         return
+    if "--approx" in args:
+        ok, _ = check_approx()
+        print("── VERDICT:", "ADMISSIBLE" if ok else "NOT ADMISSIBLE AT THIS POINT")
+        sys.exit(0 if ok else 1)
     ok, _ = check(i=i)
     print("── VERDICT:", "ADMISSIBLE" if ok else "NOT ADMISSIBLE AT THIS POINT")
     sys.exit(0 if ok else 1)
