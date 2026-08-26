@@ -1,51 +1,77 @@
-# CLOSE THE LAST FOUR ROWS OF THE 69-BLOCK CORPUS
+# CLOSE THE LAST FOUR ROWS — AND THREE OF THEM ARE NOW ONE STEP AWAY
 
 You are continuing formal verification of the **QParam** (circuits) / **QParamSpec** (specs) corpus
 at `c:\Users\yezhu\Documents\FormalRV`.
 
-## THE GOAL
+## ⚡ STATE, PRECISELY (2026-08-25, end of session)
 
-The design corpus is **65 of 69 proved**. Close the remaining **four**:
+**65 of 69 counted.** The four open rows are no longer open in the same way:
 
-| row | file | what it actually needs |
+| row | what is PROVED today | what stands between it and the ledger |
 |---|---|---|
-| `lookup` | `40_Lookup.prog` | circuit work — the driver exists |
-| `unaryQROMSegCoh` | `40_Lookup.prog` | ONE equation on the channel at `d = 2`; then generalise in `d` |
-| `unaryQROMCoh` | `40_Lookup.prog` | the same, over the full `2^d − 1` record band |
-| `shor` | `50_Shor.prog` | Goal 2 — and its diagnosis has CHANGED, see §5 |
+| `unaryQROMSegCoh` | `SegCohD2Run.unaryQROMSegCoh_row_at_d2` — **closed Prop, no hypotheses**, against the REAL lowering | **generalise `ctx2` (d=2, dim=10) in `d`**, then rename to `_correct` |
+| `unaryQROMCoh` | `SegCohD2Run.unaryQROMCoh_row_at_d2` — same, and it came FREE from the above | the same generalisation |
+| `lookup` | `LookupD1.lookup_row_of_residual` + `lookupResidual` (d=1, dim=6, a NINE-op circuit, numerics true) | **discharge `lookupResidual`** — strictly easier than the sibling: ONE measurement, not three |
+| `shor` | Goal 1 closed; **(R2) closed at GENERIC `m,bits,N,a,ainv`**; both transports built | **wire them** — `R2_Residual` |
 
-⚠ **THE LEDGER'S DENOMINATOR IS NOT 69.** The three PAPER lanes (`80_CainXu2026` 33,
-`70_Gidney2025` 25, `60_GE2021` 19) make `survey_basis_rows.py` report out of **146**. Those 77 are
-not your task unless the owner says so.
+⚠ **THE LEDGER STILL READS `40_Lookup 0 of 3` AND `shor` OPEN, AND THAT IS CORRECT.** Nothing got a
+`_correct` name it does not deserve — see §1, which is the most important section in this file.
 
 ## §0 FIRST FIVE MINUTES
-
-1. **`git log -10`** — other sessions commit on top of you constantly. **20+ commits landed during
-   the previous session, and one of them swept two of my edits into someone else's commit.** Never
-   blame your own change before checking. Put rationale in the DOCSTRING, not only the commit
-   message — a docstring travels with the code no matter whose commit carries it.
+1. `git log -15` — other sessions commit constantly; two of my edits were swept into another
+   session's commit today. Put rationale in DOCSTRINGS, not only commit messages.
 2. `python scripts/survey_basis_rows.py` — read the counts, **and attribute any delta** (§1).
 3. `lake build FormalRV.QParamSpec.Corpus.Rail` — confirm you start green.
-4. Read these memories in full: `spectriple-none-arm-is-known-wrong-and-never-fixed`,
-   `shor-goal2-zeroat-is-one-sided-not-a-sigma-gap`, `the-ledger-counts-text-not-builds`,
-   `a-definition-can-have-a-rfl-twin-that-no-census-finds`,
-   `prog-edit-does-not-invalidate-the-olean`.
+4. Read: `the-ledger-counts-text-not-builds`, `unsatisfiable-hypothesis-passes-every-gate`,
+   `conjugation-predicates-are-phase-blind-but-control-is-not`,
+   `shor-goal2-zeroat-is-one-sided-not-a-sigma-gap`, `prog-edit-does-not-invalidate-the-olean`.
 
-## §1 ⚠⚠ THE LEDGER COUNTS **TEXT**, NOT BUILDS — AND NEVER READS HYPOTHESES
+## §1 ⚠⚠⚠ THE NAMING RULE — IT IS WHY THE LEDGER HAS NOT MOVED
 
-Two independent leaks, both of which fired on 2026-08-25:
+`survey_basis_rows.py` counts a row PROVED when some `<block>_correct` theorem applies `specTriple`
+to that block's `Req`. **It never inspects hypotheses, and never inspects how GENERAL the statement
+is.** And **every existing `<block>_correct` in this corpus is GENERIC** — quantified over
+`c : Ctx`, `dim`, and the block's own parameters (`mcz_correct`, `gidneyInterior_correct`,
+`djOracle_correct`, `gadgetPaper_correct`, …).
 
-1. **It counts theorems in files that do not compile.** Mid-session the total jumped 71 → 77 while I
-   had closed exactly ONE row. The other +5 was a concurrent session's uncommitted `qclaFanout`
-   block in `Audit/CainXu2026/SemanticProof.lean` — **4 errors, does not build.** Counted anyway.
-   ⇒ never quote a ledger delta without attributing it.
-2. **It never inspects hypotheses.** It matches the stem `<block>_correct` and checks the statement
-   applies `specTriple` to the `Req`. A theorem that assumes the hard half still reads as CLOSED.
-   The previous session's draft `shor_correct` did exactly that; I renamed it
-   `shor_row_given_all_bands` before landing.
+⇒ **A point instance under a `_correct` name would be counted equal to those 65. It is not equal to
+them.** That is why today's two proved Lookup obligations are named `_row_at_d2`.
+**Renaming them is the ONLY step between here and the ledger moving — do it when `d` is free.**
 
-⇒ **Naming a theorem `<block>_correct` is an assertion to the ledger. Earn it.** `_of_run`,
-`_given_all_bands`, `_row_one_goal` are all fine and are used deliberately in the tree.
+Two further things the ledger cannot see, both of which fired today:
+* it counts theorems in files that **do not compile** — it counted 5 rows from a file with 4 errors;
+* a CONDITIONAL theorem under a `_correct` name reads as closed. A draft `shor_correct` assumed the
+  still-open band 2; renamed `shor_row_given_all_bands` before landing.
+
+## §1b HOW TO FINISH EACH ROW, CONCRETELY
+
+**`unaryQROMSegCoh` / `unaryQROMCoh` — generalise in `d`.** The d=2 proof already found the thing
+that makes this tractable: ★ **the outer and inner recursion levels are the SAME LEMMA.** At d=2
+the net data unitary at depth d-1 is a single `CX(an,tg)`, so the outer prefix has the same
+five-gate shape as the inner one, and **one parametric `block_run` at `(an,ct,ad,tg,r)` is
+instantiated three times**. What is missing is only the induction on recursion depth composing
+`2^d − 1` of them. The band-side driver is already general:
+`ListDriver.satisfiesKetStab_of_full_band` over `allMasks` of a `2^d − 1` band.
+⚠ At every level the `when` body's `CZ` is a RELATIVE phase (it depends on the address), not a
+global one; `recC5` (`Bd·X_r·Bd = X_r`) is what cancels it. Do not read `H;CX;H` as invisible.
+
+**`lookup` — discharge `lookupResidual`.** Nine ops, one measurement, two branches:
+`X 4 ; CCX 4 0 1 ; CX 1 3 ; CX 4 1 ; CX 1 2 ; CX 4 1 ; H 1 ; measure 1 ↦ 5 ; cif 5 {H 0;CX 4 0;H 0;X 1}`.
+Copy `SegCohD2Run.lean`'s `block_run` / `branch0` / `branch1` / `recC5` structure verbatim.
+
+**`shor` — wire `R2_Residual`.** Everything else is proved:
+`ModexpInduction.shor_hR2` (generic) → `WorkBandLinearity.shorWorkClean_wire_of_R2` →
+`ProgramRow.shor_row_one_goal`. What is needed is `OuterRelabel dim C2 (modexpLoop m bits N a ainv m)`
+for the real loop, from `ControlLift.outerRelabel_control?` (or the stronger
+`ControlMatrixLift.channelDecomp_control?`) plus `SlEmbedClosure.slEmbed_c_eval_outerRelabel`.
+⚠⚠ **USE `outerRelabel_control?` FED BY `relabels_gateCom`, NOT `outerRelabel_control?_gate`.**
+The `_gate` route goes through `Gate.ctrlBy`, whose `.CCX` arm is `none`; `modmult_MCP_gate 3 3 2 2`
+is **722 gates** full of Toffolis, so that route returns `none` and is DEAD here
+(`GateLangLower.lean:143-180` says so itself). `Com.control?` works per-`embedU`-leaf via
+`BaseUCom.control` and is in range for CCX.
+★ `ModexpInduction.ctrlAct c g = ControlLift.ctrlRelabel c g` by `rfl` — the per-trip obligation
+IS ControlLift's conclusion.
+⚠ `ControlMatrixLift` is imported by NOTHING yet, and needs `Com.LeafWT C` on top of the compile.
 
 ## §2 ✅ THE `none`-ARM FLIP IS DONE — DO NOT REDO IT
 
