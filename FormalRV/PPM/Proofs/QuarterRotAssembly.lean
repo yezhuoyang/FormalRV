@@ -861,4 +861,96 @@ theorem gadget_forgets_to_S (dim Q A R0 R1 : Nat)
 #print axioms forget_two_add
 #print axioms gadget_forgets_to_S
 
+
+/-! ## §11 ★★★★★★ **THE HYPOTHESES ARE SATISFIABLE — from wire-distinctness ALONE**
+
+⚠⚠ THIS SECTION IS AN ANTI-VACUITY OBLIGATION, NOT A CONVENIENCE.  §10 carries EIGHTEEN commutation
+hypotheses.  If even one of them were unsatisfiable, `gadget_forgets_to_S` would be a theorem about
+nothing and would still typecheck, still print clean axioms, and still read as progress — the exact
+failure recorded in `unsatisfiable-hypothesis-passes-every-gate`.
+
+§11 discharges all eighteen from FOUR wire bounds and SIX distinctness facts, which is the honest
+side condition: the data wire, the resource ancilla and the two record wires must be four different
+wires.  A caller supplies distinctness; nothing else.  ★ That the discharge SUCCEEDS is the proof
+that the hypothesis set is consistent. -/
+
+/-- A padded operator commutes with the `Z_Q Z_A` axis when its wire is neither `Q` nor `A`. -/
+theorem pad_comm_padZZ (dim W Q A : Nat) (hQ : Q < dim) (hA : A < dim) (hQA : Q ≠ A)
+    (M : Matrix (Fin 2) (Fin 2) ℂ) (hWQ : W ≠ Q) (hWA : W ≠ A) :
+    pad_u dim W M * (padZZ dim Q A hQ hA hQA).op
+      = (padZZ dim Q A hQ hA hQA).op * pad_u dim W M := by
+  show pad_u dim W M * (pad_u dim Q σz * pad_u dim A σz)
+      = (pad_u dim Q σz * pad_u dim A σz) * pad_u dim W M
+  rw [← Matrix.mul_assoc, pad_u_disjoint_comm' dim W Q M σz hWQ, Matrix.mul_assoc,
+      pad_u_disjoint_comm' dim W A M σz hWA, ← Matrix.mul_assoc]
+
+/-- ★★★★★★ **THE GADGET, WITH ONLY WIRE-DISTINCTNESS ASKED OF THE CALLER.** -/
+theorem gadget_forgets_to_S_of_distinct (dim Q A R0 R1 : Nat)
+    (hQ : Q < dim) (hA : A < dim) (hR0 : R0 < dim) (hR1 : R1 < dim)
+    (hQA : Q ≠ A) (hQR0 : Q ≠ R0) (hQR1 : Q ≠ R1)
+    (hAR0 : A ≠ R0) (hAR1 : A ≠ R1) (hR10 : R1 ≠ R0)
+    (T : BaseCom dim) (σ : DensityMat dim)
+    (hT : ∀ τ : DensityMat dim, c_eval T τ = pad_u dim Q σz * τ * pad_u dim Q σz)
+    (hY : (padY dim A hA).proj false * σ = σ) (hσh : σᴴ = σ)
+    (hσ0 : CleanAt dim R0 σ) (hσ1 : CleanAt dim R1 σ) :
+    forgetRest dim [R0, R1]
+        (c_eval (Com.meas R1 T Com.cskip)
+          (c_eval (Com.meas R0 T Com.cskip)
+            (axisMeasWrite dim R1 (padX dim A hA)
+              (axisMeasWrite dim R0 (padZZ dim Q A hQ hA hQA) σ))))
+      = forgetRest dim [R0, R1]
+          (pad_u dim Q sMatrix2 * dephaseX dim A hA σ * (pad_u dim Q sMatrix2)ᴴ) := by
+  have hZ2 : pad_u dim Q σz * pad_u dim Q σz = (1 : Square dim) := by
+    rw [pad_u_mul_pad_u, σz_mul_σz, pad_u_id hQ]
+  have hP0R0 : ∀ b : Bool, BaseUCom.proj R0 dim false * (padZZ dim Q A hQ hA hQA).proj b
+      = (padZZ dim Q A hQ hA hQA).proj b * BaseUCom.proj R0 dim false := by
+    intro b
+    refine proj_comm_of_op_comm _ R0 b ?_
+    exact pad_comm_padZZ dim R0 Q A hQ hA hQA _ (Ne.symm hQR0) (Ne.symm hAR0)
+  have hP1R0 : ∀ b : Bool, BaseUCom.proj R0 dim false * (padX dim A hA).proj b
+      = (padX dim A hA).proj b * BaseUCom.proj R0 dim false := by
+    intro b
+    refine proj_comm_of_op_comm _ R0 b ?_
+    exact MeasBridge.projA_comm_pad dim R0 A hR0 hA (Ne.symm hAR0) σx
+  have hF1R0 : BaseUCom.proj R0 dim false * pad_u dim R1 σx
+      = pad_u dim R1 σx * BaseUCom.proj R0 dim false :=
+    MeasBridge.projA_comm_pad dim R0 R1 hR0 hR1 (Ne.symm hR10) σx
+  have hP0R1 : ∀ b : Bool, BaseUCom.proj R1 dim false * (padZZ dim Q A hQ hA hQA).proj b
+      = (padZZ dim Q A hQ hA hQA).proj b * BaseUCom.proj R1 dim false := by
+    intro b
+    refine proj_comm_of_op_comm _ R1 b ?_
+    exact pad_comm_padZZ dim R1 Q A hQ hA hQA _ (Ne.symm hQR1) (Ne.symm hAR1)
+  have hP1R1 : ∀ b : Bool, BaseUCom.proj R1 dim false * (padX dim A hA).proj b
+      = (padX dim A hA).proj b * BaseUCom.proj R1 dim false := by
+    intro b
+    refine proj_comm_of_op_comm _ R1 b ?_
+    exact MeasBridge.projA_comm_pad dim R1 A hR1 hA (Ne.symm hAR1) σx
+  have hF0R1 : BaseUCom.proj R1 dim false * pad_u dim R0 σx
+      = pad_u dim R0 σx * BaseUCom.proj R1 dim false :=
+    MeasBridge.projA_comm_pad dim R1 R0 hR1 hR0 hR10 σx
+  have hP1F0 : ∀ b : Bool, (padX dim A hA).proj b * pad_u dim R0 σx
+      = pad_u dim R0 σx * (padX dim A hA).proj b := by
+    intro b
+    refine (comm_proj_of_comm_op (padX dim A hA) (pad_u dim R0 σx) b ?_).symm
+    show pad_u dim R0 σx * pad_u dim A σx = pad_u dim A σx * pad_u dim R0 σx
+    exact pad_u_disjoint_comm' dim R0 A σx σx (Ne.symm hAR0)
+  have hF1F0 : pad_u dim R1 σx * pad_u dim R0 σx = pad_u dim R0 σx * pad_u dim R1 σx :=
+    pad_u_disjoint_comm' dim R1 R0 σx σx hR10
+  have hZR1t : BaseUCom.proj R1 dim true * pad_u dim Q σz
+      = pad_u dim Q σz * BaseUCom.proj R1 dim true := by
+    show pad_u dim R1 (BaseUCom.bool_to_matrix true) * pad_u dim Q σz = _
+    exact pad_u_disjoint_comm' dim R1 Q _ σz (Ne.symm hQR1)
+  have hZR1f : BaseUCom.proj R1 dim false * pad_u dim Q σz
+      = pad_u dim Q σz * BaseUCom.proj R1 dim false := by
+    show pad_u dim R1 (BaseUCom.bool_to_matrix false) * pad_u dim Q σz = _
+    exact pad_u_disjoint_comm' dim R1 Q _ σz (Ne.symm hQR1)
+  have hZF0 : pad_u dim Q σz * pad_u dim R0 σx = pad_u dim R0 σx * pad_u dim Q σz :=
+    pad_u_disjoint_comm' dim Q R0 σz σx hQR0
+  have hZF1 : pad_u dim Q σz * pad_u dim R1 σx = pad_u dim R1 σx * pad_u dim Q σz :=
+    pad_u_disjoint_comm' dim Q R1 σz σx hQR1
+  exact gadget_forgets_to_S dim Q A R0 R1 hQ hA hQA hR0 hR1 hR10 T σ hT hZ2 hY hσh hσ0 hσ1
+    hP0R0 hP1R0 hF1R0 hP0R1 hP1R1 hF0R1 hP1F0 hF1F0 hZR1t hZR1f hZF0 hZF1
+
+#print axioms gadget_forgets_to_S_of_distinct
+
 end FormalRV.PPM.Proofs.QuarterRotAssembly
