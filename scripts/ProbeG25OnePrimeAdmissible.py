@@ -363,6 +363,157 @@ def check_approx(P=2, maskBits=1, D=17, cl=16, ell=16, w3=2, W3a=8, W3b=8,
 
 
 # ─────────────────────────────────────────────────────────────────────────────
+# §4c  `spec gidney2025` — THE WHOLE-PROGRAM BLOCK'S OWN `requires`, PLUS THE ONE
+#      CONJUNCT ITS CALLEE CHAIN DEMANDS AND IT DOES NOT STATE.
+#
+#  ⚠⚠ THE POINT IS TIGHTLY CONSTRAINED AND THE CONSTRAINTS FIGHT EACH OTHER.  Finding it is
+#  not a search; it is a derivation, and every step of it is CHECKED below rather than assumed:
+#     * `pAt(i)-1 < 2^cl` (the CALLEE's, absent here) forces `cl >= 17`;
+#     * `2 <= mx - my` with `1 <= my` forces `m = mx + my >= 4`;
+#     * `m < 2^(D-cl)` then forces `D - cl >= 3`, so `D >= 20`;
+#     * `cl <= W3a*w3` at `w3 = 2` forces `W3a >= 9`;
+#     * `ell + 1 <= W4*w4` at `ell = 16, w4 = 2` forces `W4 >= 9`;
+#     * `P*W4*(Mtrunc(765770679491,20) - 1) < trunc <= 2^f` then forces `f >= 23`.
+#  ⚠ The pre-flight's grid reaches none of this, which is why `--only gidney2025` is
+#  12000 tried / 12000 DISCARDED.
+# ─────────────────────────────────────────────────────────────────────────────
+
+def Mtrunc(nMod, tSh):
+    return nMod // 2 ** tSh
+
+
+def top_layout(P, D, ell, f, w3, w1, W1, w4, W4, W3a, W3b, m, cl, mx, my, gradBits):
+    gradBase = 0
+    expBase = gradBase + 3 * gradBits
+    dlogBase = expBase + m
+    accBase = dlogBase + 3 * (D + 2)
+    resBase = accBase + 3 * (f + 2)
+    helpBase = resBase + 3 * (ell + 2)
+    addrBase = helpBase + 3 * (ell + 2)
+    ppBase = addrBase + 2 * max(w1, 2 * w3, w4)
+    top = ppBase + max(2 ** w1, 2 ** (2 * w3), 2 ** w4)
+    band = (W1 * (2 ** w1 - w1 + 2 * D - 2)
+            + (D - cl) * (D + cl - 2)
+            + (2 ** (2 * w3) - 2 * w3 - 1
+               + (W3a - 2) * (W3b * (2 ** (2 * w3) - 2 * w3 + 3 * ell) + ell + 1) + ell + 1)
+            + W4 * (2 * (2 ** w4 - w4) + 5 * f + 2 ** (w4 // 2) + 2 ** (w4 - w4 // 2) - w4)
+            + ((W3a - 2) * (2 * W3b * (2 * (2 ** (2 * w3) - 2 * w3 - 1) + 5 * ell + 5
+                                       + 2 * (2 ** w3 - w3 - 1)))
+               + 2 * ell + 2 + 2 * (2 ** w3 - w3 - 1))
+            + (D - cl) * (D + cl - 2))
+    tailband = (W1 * (2 ** w1 - w1 + 2 * D - 2) + D
+                + W1 * (2 ** (w1 // 2) + 2 ** (w1 - w1 // 2) - w1 - 2))
+    cb = top + P * band + tailband + f + 1
+    recBase = cb + mx + (mx - 1) * (gradBits - 1) + my + (my - 1) * (gradBits - 1)
+    recTop = recBase + (W3a - 2) * W3b + 2
+    dim = max(top, recTop)
+    return dict(gradBase=gradBase, expBase=expBase, dlogBase=dlogBase, accBase=accBase,
+                resBase=resBase, helpBase=helpBase, addrBase=addrBase, ppBase=ppBase, top=top,
+                band=band, tailband=tailband, cb=cb, recBase=recBase, recTop=recTop, dim=dim)
+
+
+def check_top(P=2, maskBits=1, D=21, cl=17, ell=16, w3=2, W3a=9, W3b=8,
+              w1=2, W1=2, m=4, w4=2, W4=9, f=24, trunc=14000000,
+              mx=3, my=1, gradBits=4, ehLogD=3, verbose=True):
+    L = top_layout(P, D, ell, f, w3, w1, W1, w4, W4, W3a, W3b, m, cl, mx, my, gradBits)
+    MT = Mtrunc(765770679491, 20)
+    rows = []
+
+    def row(src, name, shown, ok):
+        rows.append((src, name, shown, ok))
+
+    row("own", "2 <= cl", "2 <= %d" % cl, 2 <= cl)
+    row("own", "cl <= D", "%d <= %d" % (cl, D), cl <= D)
+    row("own", "m < 2^(D-cl)", "%d < %d" % (m, 2 ** (D - cl)), m < 2 ** (D - cl))
+    row("own", "m <= W1*w1", "%d <= %d" % (m, W1 * w1), m <= W1 * w1)
+    row("own", "W1*w1 < m + w1", "%d < %d" % (W1 * w1, m + w1), W1 * w1 < m + w1)
+    row("own", "ell <= W3b*w3", "%d <= %d" % (ell, W3b * w3), ell <= W3b * w3)
+    row("own", "cl <= W3a*w3", "%d <= %d" % (cl, W3a * w3), cl <= W3a * w3)
+    row("own", "ell + 1 <= W4*w4", "%d <= %d" % (ell + 1, W4 * w4), ell + 1 <= W4 * w4)
+    row("own", "2 <= W3a", "2 <= %d" % W3a, 2 <= W3a)
+    row("own", "P*W4*(Mtrunc(765770679491,20)-1) < trunc",
+        "%d < %d   (Mtrunc = %d)" % (P * W4 * (MT - 1), trunc, MT), P * W4 * (MT - 1) < trunc)
+    row("own", "trunc <= 2^f", "%d <= %d" % (trunc, 2 ** f), trunc <= 2 ** f)
+    row("own", "0 < maskBits", "0 < %d" % maskBits, 0 < maskBits)
+    row("own", "maskBits <= f + 1", "%d <= %d" % (maskBits, f + 1), maskBits <= f + 1)
+    row("own", "mx + my = m", "%d+%d = %d" % (mx, my, m), mx + my == m)
+    row("own", "1 <= mx", "1 <= %d" % mx, 1 <= mx)
+    row("own", "1 <= my", "1 <= %d" % my, 1 <= my)
+    row("own", "2 <= gradBits", "2 <= %d" % gradBits, 2 <= gradBits)
+    row("own", "2 <= w1", "2 <= %d" % w1, 2 <= w1)
+    row("own", "2 <= w3", "2 <= %d" % w3, 2 <= w3)
+    row("own", "2 <= w4", "2 <= %d" % w4, 2 <= w4)
+    row("own", "2 <= ell", "2 <= %d" % ell, 2 <= ell)
+    row("own", "1 <= f", "1 <= %d" % f, 1 <= f)
+    row("own", "0 < P", "0 < %d" % P, 0 < P)
+    row("own", "offL1 = 0", "0 = 0", True)
+    row("own", "gradBase = 0", "%d = 0" % L['gradBase'], L['gradBase'] == 0)
+    row("own", "top <= dim", "%d <= %d" % (L['top'], L['dim']), L['top'] <= L['dim'])
+    row("own", "2 <= mx - my", "2 <= %d" % (mx - my), 2 <= mx - my)
+    row("own", "ehLogD < 2^(mx-my)", "%d < %d" % (ehLogD, 2 ** (mx - my)),
+        ehLogD < 2 ** (mx - my))
+    row("own", "gradBase + 3*gradBits <= expBase",
+        "%d <= %d" % (L['gradBase'] + 3 * gradBits, L['expBase']),
+        L['gradBase'] + 3 * gradBits <= L['expBase'])
+    row("own", "expBase + m <= dlogBase", "%d <= %d" % (L['expBase'] + m, L['dlogBase']),
+        L['expBase'] + m <= L['dlogBase'])
+    row("own", "dlogBase + 3*(D+2) <= accBase",
+        "%d <= %d" % (L['dlogBase'] + 3 * (D + 2), L['accBase']),
+        L['dlogBase'] + 3 * (D + 2) <= L['accBase'])
+    row("own", "accBase + 3*(f+2) <= resBase",
+        "%d <= %d" % (L['accBase'] + 3 * (f + 2), L['resBase']),
+        L['accBase'] + 3 * (f + 2) <= L['resBase'])
+    row("own", "resBase + 3*(ell+2) <= helpBase",
+        "%d <= %d" % (L['resBase'] + 3 * (ell + 2), L['helpBase']),
+        L['resBase'] + 3 * (ell + 2) <= L['helpBase'])
+    row("own", "helpBase + 3*(ell+2) <= addrBase",
+        "%d <= %d" % (L['helpBase'] + 3 * (ell + 2), L['addrBase']),
+        L['helpBase'] + 3 * (ell + 2) <= L['addrBase'])
+    row("own", "addrBase + w1 <= ppBase", "%d <= %d" % (L['addrBase'] + w1, L['ppBase']),
+        L['addrBase'] + w1 <= L['ppBase'])
+    row("own", "addrBase + 2*w3 <= ppBase", "%d <= %d" % (L['addrBase'] + 2 * w3, L['ppBase']),
+        L['addrBase'] + 2 * w3 <= L['ppBase'])
+    row("own", "addrBase + w4 <= ppBase", "%d <= %d" % (L['addrBase'] + w4, L['ppBase']),
+        L['addrBase'] + w4 <= L['ppBase'])
+    row("own", "ppBase + 2^w1 <= top", "%d <= %d" % (L['ppBase'] + 2 ** w1, L['top']),
+        L['ppBase'] + 2 ** w1 <= L['top'])
+    row("own", "ppBase + 2^(2*w3) <= top", "%d <= %d" % (L['ppBase'] + 2 ** (2 * w3), L['top']),
+        L['ppBase'] + 2 ** (2 * w3) <= L['top'])
+    row("own", "ppBase + 2^w4 <= top", "%d <= %d" % (L['ppBase'] + 2 ** w4, L['top']),
+        L['ppBase'] + 2 ** w4 <= L['top'])
+    row("own", "cb = top + P*<band> + <tail> + f + 1",
+        "%d = %d + %d*%d + %d + %d" % (L['cb'], L['top'], P, L['band'], L['tailband'], f + 1),
+        L['cb'] == L['top'] + P * L['band'] + L['tailband'] + f + 1)
+    lhs = L['cb'] + mx + (mx - 1) * (gradBits - 1) + my + (my - 1) * (gradBits - 1)
+    row("own", "cb + mx + (mx-1)*(g-1) + my + (my-1)*(g-1) <= recBase",
+        "%d <= %d" % (lhs, L['recBase']), lhs <= L['recBase'])
+    row("own", "recBase + (W3a-2)*W3b + 2 <= recTop",
+        "%d <= %d" % (L['recBase'] + (W3a - 2) * W3b + 2, L['recTop']),
+        L['recBase'] + (W3a - 2) * W3b + 2 <= L['recTop'])
+    row("own", "recTop <= dim", "%d <= %d" % (L['recTop'], L['dim']), L['recTop'] <= L['dim'])
+
+    row("CALLEE", "65171 <= 2^cl  (=> pAt(i)-1 < 2^cl for every i)",
+        "65171 <= %d" % (2 ** cl), 65171 <= 2 ** cl)
+
+    if verbose:
+        print("── spec gidney2025 `requires` at P=%d maskBits=%d D=%d cl=%d ell=%d w3=%d W3a=%d "
+              "W3b=%d w1=%d W1=%d m=%d w4=%d W4=%d f=%d trunc=%d mx=%d my=%d gradBits=%d "
+              "ehLogD=%d" % (P, maskBits, D, cl, ell, w3, W3a, W3b, w1, W1, m, w4, W4, f,
+                             trunc, mx, my, gradBits, ehLogD))
+        print("   layout: %s" % (L,))
+        w = max(len(r[1]) for r in rows)
+        for src, nm, shown, ok in rows:
+            tag = "   " if src == "own" else "  ⚠"
+            print("  %s%s  %s  ->  %s" % (tag, "OK " if ok else "RED", nm.ljust(w), shown))
+        n_own = sum(1 for r in rows if r[0] == "own")
+        n_cal = sum(1 for r in rows if r[0] == "CALLEE")
+        print("── %d of %d TRUE  (%d from the block's OWN requires, %d ⚠ from its CALLEE's "
+              "and ABSENT from its own)"
+              % (sum(1 for r in rows if r[3]), len(rows), n_own, n_cal))
+    return all(r[3] for r in rows), rows
+
+
+# ─────────────────────────────────────────────────────────────────────────────
 # §5  THE NEGATIVE CONTROLS — the checker before the claim
 # ─────────────────────────────────────────────────────────────────────────────
 
@@ -444,6 +595,10 @@ def main():
     if "--controls" in args:
         controls(i=i)
         return
+    if "--top" in args:
+        ok, _ = check_top()
+        print("── VERDICT:", "ADMISSIBLE" if ok else "NOT ADMISSIBLE AT THIS POINT")
+        sys.exit(0 if ok else 1)
     if "--approx" in args:
         ok, _ = check_approx()
         print("── VERDICT:", "ADMISSIBLE" if ok else "NOT ADMISSIBLE AT THIS POINT")
