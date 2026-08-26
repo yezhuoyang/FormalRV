@@ -1127,4 +1127,52 @@ theorem gApproxModexp_unelaborated_call_refuses_to_price (env : VarEnv) (aenv : 
     Circ.cost? env aenv (Circ.call "gApproxModexp" [.lit 0] MapExpr.idM) = none :=
   rfl
 
+set_option maxHeartbeats 8000000 in
+/-- ★★★ **THE WITNESS PRICES SOMETHING, AND HERE IS WHAT.**  Measured off this ledger at the
+    admissible `P = 2` point, then written down.
+
+★ `18363 = 2·9173 + 17` — twice §31's per-prime Toffoli count plus `tailToffN 1 2 17`, and
+`128541 = 7·18363`.  A `t` key that had drifted on the TAIL alone (which §31 cannot see) would
+fail here. -/
+theorem gApproxModexp_witness_cost :
+    (approxCost 1 2 1 2 2 17 16 2 8 8 15 2 1 1 4 8192 0 2048 3072 4096
+       (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)).toff = 18363
+  ∧ (approxCost 1 2 1 2 2 17 16 2 8 8 15 2 1 1 4 8192 0 2048 3072 4096
+       (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)).t = 128541
+  ∧ (approxCost 1 2 1 2 2 17 16 2 8 8 15 2 1 1 4 8192 0 2048 3072 4096
+       (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)).meas = 27391
+  ∧ (approxCost 1 2 1 2 2 17 16 2 8 8 15 2 1 1 4 8192 0 2048 3072 4096
+       (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)).rot = 0
+  ∧ (approxCost 1 2 1 2 2 17 16 2 8 8 15 2 1 1 4 8192 0 2048 3072 4096
+       (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)).cliff = 366326 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;>
+    · simp only [approxCost, primesCost, onePrimeAt, scatterBandCost, tailCost,
+        FormalRV.QParamSpec.Grover.cost_add_eq]
+      decide
+
+set_option maxHeartbeats 8000000 in
+/-- ★★★★★★ **THE `Σ` REALLY VARIES WITH `i` — AND THIS IS THE CONTROL `P = 1` COULD NOT BE.**
+
+`cliffOnePrime(i)` reads `pAt(i)` in four places and three `i·primeStride + off…` cube offsets.
+At the witness the two primes cost **182813** and **183105** Cliffords: DIFFERENT numbers.  A
+ledger that had collapsed `Σ i < P . cliffOnePrime(i)` to `P · cliffOnePrime(0)` — the single most
+likely way to get a prime-indexed sum wrong, and the shape `toffApprox` and `measApprox` genuinely
+DO have — would give `365626` here and fail.
+
+⚠ The `toffoli` and `meas` keys are NOT protected by this: `toffOnePrime` and `measOnePrime` do not
+read `i` at all, so for those two keys the collapse is CORRECT and this control says nothing.
+That asymmetry is the artifact's, not ours, and it is why the control is stated on `clifford`. -/
+theorem gApproxModexp_sum_is_not_a_product :
+    (onePrimeAt 1 2 2 17 16 2 8 8 15 2 1 1 4 8192 0 2048 3072 4096
+       (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8) 0).cliff = 182813
+  ∧ (onePrimeAt 1 2 2 17 16 2 8 8 15 2 1 1 4 8192 0 2048 3072 4096
+       (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8) 1).cliff = 183105
+  ∧ (onePrimeAt 1 2 2 17 16 2 8 8 15 2 1 1 4 8192 0 2048 3072 4096
+       (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8) 0).cliff
+      ≠ (onePrimeAt 1 2 2 17 16 2 8 8 15 2 1 1 4 8192 0 2048 3072 4096
+           (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8) 1).cliff := by
+  refine ⟨?_, ?_, ?_⟩ <;>
+    · simp only [onePrimeAt, onePrimeCost, FormalRV.QParamSpec.Grover.cost_add_eq]
+      decide
+
 end FormalRV.Audit.Gidney2025.ResourceProof
