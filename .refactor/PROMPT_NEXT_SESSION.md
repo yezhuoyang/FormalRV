@@ -1,77 +1,71 @@
-# THREE ROWS LEFT — ALL THREE PROVED AT A POINT, ALL THREE BLOCKED ON THE SAME THING
+# ONE LEMMA FROM 69 OF 69
 
 You are continuing formal verification of the **QParam** (circuits) / **QParamSpec** (specs) corpus
 at `c:\Users\yezhu\Documents\FormalRV`.
 
-## ⚡ STATE (2026-08-25, end of session): **66 of 69**
+## ⚡ STATE: **66 of 69 counted — and all three remaining rows are PROVED, generically in the
+## depth `d`, the width `W` and an ARBITRARY table. One layout lemma stands between here and 69.**
 
-`gadgetPaper` and **`shor`** both closed this session. Only `40_Lookup.prog`'s three rows remain,
-and every one of them has its obligation **PROVED as a closed Prop, no hypotheses, against the real
-lowering** — at a pinned context. What is left is generalisation, and it is ONE obstruction.
+`gadgetPaper` and `shor` closed outright. The three `40_Lookup.prog` rows are proved as
+`FormalRV/QParamSpec/Corpus/Lookup/SegCohAssemble.lean`:
 
-| row | proved | pinned at | non-degenerate? |
-|---|---|---|---|
-| `lookup` | `LookupD1Run.lookup_row_at_d1` | d=1, W=2, dim=6, `T=[1,2]` | ✅ **YES** — address-dependent Toffoli pair |
-| `unaryQROMSegCoh` | `SegCohD2Run.unaryQROMSegCoh_row_at_d2` | d=2, W=2, dim=10, `T≡1` | ❌ **NO** — see §1c |
-| `unaryQROMCoh` | `SegCohD2Run.unaryQROMCoh_row_at_d2` | same (free from the sibling) | ❌ **NO** |
+* `unaryQROMSegCoh_row_generic_at_packed_layout`
+* `unaryQROMCoh_row_generic_at_packed_layout`
+* `lookup_row_generic_at_packed_layout`
+
+⚠ **THE LEDGER READS 0 of 3 AND THAT IS CORRECT.** They are generic in `d`, `W` and the table, but
+the `Ctx` is the PACKED layout `segCtxG` (addr `[0,d)` / anc `[d,2d)` / pos `[2d,2d+W)` /
+`posStride = 1` / `ctlW = 2d+W` / `cb = 2d+W+1` / `dim = 2d+W+2^d`). Every other
+`<block>_correct` in this corpus is generic in `c : Ctx` and `dim`, so naming these `_correct`
+would claim a parity they do not have.
+
+## ★ THE ONE THING LEFT — IT IS A COMPILED `Prop`, NOT A SEARCH
+
+`SegCohAssemble` §10 ships it, and `general_layout_implies_the_packed_rows` **PROVES it implies all
+three rows**:
+
+```
+def lkSeg_row_at_a_general_separated_layout : Prop :=
+  ∀ (extra : VarEnv) (d W addrB ancB posB sl ss ct base tOff cb dim : Nat) (tv : ℕ → ℕ) (tf : ℕ → ℂ),
+    (∀ k, tf k = ((tv k : Nat) : ℂ)) → W + 2 ≤ 64 → 1 ≤ W →
+    addrB + d ≤ ancB → ancB + d ≤ posB → posB + W ≤ ct → ct < cb → cb + 2^d ≤ dim + 1 →
+    (∀ m, m < W → leafTgt posB 1 sl ss m = posB + m) →
+    ∀ C, (elabAt lkGadgets (aenvOf tv) (6*d+7) (segEnv …) lkSegBody).toBaseCom … = some C →
+      specTriple lkSegReq lkDefs 64 (segCtxGen …) dim C
+```
+
+⚠ It is stated at `posStride = 1` ON PURPOSE: at stride > 1 the `ensures` leaves unnamed GAPS
+between position wires and `SegCohSpecSide.lkSeg_restWires_generic`'s EQUATION is false there.
+★ **The route survives anyway** — `satisfiesKetStab_of_branches`'s `hsub` only needs the
+INCLUSION `recBand cb d ⊆ restWires`, not the equality. So the job is: re-prove the spec-side
+wire lemma as an inclusion, then this Prop, then rename the three theorems to `_correct`.
+⚠ Second, smaller residual: the `lookup` row's channel at symbolic `d`. `LookupD1.lkupC_split`
+pins the `X ; callee` split at d=1 by `rfl`; `40_Lookup.prog`'s program line passes `cb = 0`
+where `segEnvP` uses `2d+W+1` — a classical-offset reconciliation. Row 2's analogue is CLOSED
+(`lkCoh_elab_is_lkSeg_elab_generic`, `rfl` at symbolic `d`).
 
 ## §0 FIRST FIVE MINUTES
-1. `git log -15`. Other sessions commit constantly and **the tree is often not quiescent** — I hit
-   32 lake + 31 lean processes from other sessions, and `lake build` failed four times in a row on
-   oleans being deleted mid-write before winning on the fifth. If a build fails with
-   `object file '….olean' … does not exist`, that is CONCURRENCY, not your change. Retry in a loop.
-2. `python scripts/survey_basis_rows.py` — read counts, attribute any delta (§1).
+1. `git log -15`. **The tree is often NOT quiescent** — 30+ lake/lean processes from other
+   sessions is normal. `object file '….olean' … does not exist` is CONCURRENCY, not your change:
+   **retry the build in a loop** (five attempts were needed once).
+2. `python scripts/survey_basis_rows.py` — read counts, attribute any delta.
 3. Read: `the-ledger-counts-text-not-builds`, `unsatisfiable-hypothesis-passes-every-gate`,
-   `conjugation-predicates-are-phase-blind-but-control-is-not`,
-   `shor-goal2-zeroat-is-one-sided-not-a-sigma-gap`, `prog-edit-does-not-invalidate-the-olean`.
+   `shor-row-is-closed-and-how`, `conjugation-predicates-are-phase-blind-but-control-is-not`,
+   `prog-edit-does-not-invalidate-the-olean`.
 
-## §1 ⚠⚠ THE LEDGER: THREE THINGS IT CANNOT SEE, AND ONE IT MISSES ENTIRELY
+## §1 ⚠⚠ THE LEDGER — THREE BLIND SPOTS AND ONE MISS
+It counts a row PROVED on the stem `<block>_correct` applied to the block's `Req`. It checks
+NEITHER hypotheses NOR generality, and it counts theorems in files **that do not compile**.
+⚠ It also **MISSES proved rows**: it only scans lean files that THEMSELVES bind a `Corpus/` `.prog`.
+`shor_correct` was proved and uncounted until `RowClose.lean` got its own `qparmspec_def` + a `rfl`
+pin. `SegCohAssemble` already carries all three bindings and pins.
 
-`survey_basis_rows.py` counts a row PROVED when a `<block>_correct` theorem applies `specTriple` to
-that block's `Req`. It does **not** check hypotheses, does **not** check generality, and counts
-theorems in files **that do not compile** (it counted 5 rows from a file with 4 errors today).
-Every legitimate `<block>_correct` here is GENERIC in `c : Ctx`, `dim` and the block's parameters.
-⇒ the three Lookup theorems above are `_row_at_dN`, NOT `_correct`. Renaming them without
-generalising would inflate the count.
-
-⚠ **AND IT MISSES PROVED ROWS TOO.** It only scans lean files that THEMSELVES bind a `Corpus/`
-`.prog`. `shor_correct` was proved and UNCOUNTED until `RowClose.lean` got its own
-`qparmspec_def` + a `rfl` pin (`shShorReqRow_is_the_corpus_req`). If you prove a row in a new file,
-**bind the block in that file** or the ledger will not see it.
-
-## §1c ⚠⚠⚠ THE ONE OBSTRUCTION LEFT: `T ≡ 1` IS LOAD-BEARING, AND IT IS PROVED
-
-`ListDriverLane.ctx2` pins the QROM table to a CONSTANT (`arrs := [("T", fun _ => 1)]`,
-`aenvT := [("T", fun _ => 1)]`). At a constant table `xorLow(W, y, u*T[…])` does not depend on the
-address, so the seg/coh block's data action collapses to a single `CNOT(6,4)`
-(`SegCohD2Run.outVec_is_cnot`) — and measured, a bare `Com.embedU (BaseUCom.CNOT 6 4)` satisfies
-the SAME `specTriple` at every admitted point, residual exactly `0.0`.
-
-**`SegCohGeneric.lkSeg_leaves_differ_at_a_nonconstant_table` proves the table is load-bearing**
-(`decide`): at `T ≡ 1` all four leaves are `CX(·,4)`; at `T = [1,2,2,2]` the leaves at base 1,2,3
-are `CX(·,5)`. The exact obstruction: `branch0g`/`branch1g` collapse the five-gate prefix because
-BOTH sub-blocks contribute the SAME involutive `L`. The induction carries verbatim for any such
-`L` — but NOT when `L₀ ≠ L₁`, which is precisely a non-constant table.
-
-⇒ **freeing `d` alone is NOT enough.** The debt is `d` AND `T` AND `W`.
-
-## §1b HOW TO FINISH, CONCRETELY
-
-**The depth induction already exists**: `SegCohGeneric.segChan_run`, generic in
-`d, dim, addrB, ancB, tg, ct, cb`, with `recBand`, `mix`/`mix_append`, and `XCov` (the "another
-sub-block's record wire is invisible to this one" step that makes the recursion compose).
-`segChan_c_eval_eq_lkSegC` proves it is channel-equal to the REAL lowering, not a lookalike.
-Two named residuals remain, both shown satisfiable at d=2: `segChan_is_the_lowering` (the
-elaborator at symbolic `d`) and `lkSeg_spec_side_generic` (the spec side at symbolic `d`).
-
-**The non-constant-table case is already worked once** — in `LookupD1Run.lean`, where `T = [1,2]`
-forces `dataF`/`wD`/`vU2` in place of the CNOT. That is the template for redoing `block_run_g` with
-`L₀ ≠ L₁`. Do that first; it is the actual mathematics, and everything else is assembled.
-
-⚠ `elabAt` cannot produce a ground term at symbolic `T` at all — the base case is
-`for 0≤j<W: if (T[…] >> W-1-j) % 2 = 1: CX(…)`, so the circuit SHAPE is a function of `T`'s bits.
-Genericity in `T` therefore has to go through a `wordPop(W,T[k])`-long fold whose spec-side partner
-is the `xorLow` recursion, not through a fixed gate product.
+## §1c ⚠ THE DEGENERACY TRAP IS CLOSED OFF — DO NOT REOPEN IT
+The old `d = 2` point used a CONSTANT table `T ≡ 1`, which collapses the block's data action to a
+single `CNOT` — a bare `Com.embedU (CNOT 6 4)` satisfies that row with residual exactly `0.0`.
+`SegCohAssemble.all_three_rows_at_a_nonconstant_table` now closes all three at `T = [1,2]` with
+`tvNC_is_not_constant`, `tvNC_fits`, and `nonconstant_elaboration_differs` (`by decide` on the real
+parse). **Any future `_correct` must survive a non-constant table.**
 
 ## §2 ✅ THE `none`-ARM FLIP IS DONE — DO NOT REDO IT
 
