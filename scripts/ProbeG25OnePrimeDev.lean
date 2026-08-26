@@ -1805,4 +1805,251 @@ theorem cliffOnePrime_app_value (F : Nat) (c : Ctx) (iE : SExpr)
   simp only [onePrimeCost, FormalRV.QParamSpec.Grover.cost_add_eq]
   omega
 
+
+/-! ### §31e ★★★★★★ **`gOnePrime` — THE TWENTY-THIRD COLUMN, WELDED**
+
+⚠ THE FOUR RE-DERIVED SHIMS BELOW ARE `private` IN `ResourceProof.lean` AND THEREFORE INVISIBLE
+HERE.  `l2_t_is_seven_toff`, `u2_t_is_seven_toff`, `l3Total_t` and the three `rot` lemmas are
+re-derived verbatim so this dev module type-checks; ON MERGE they are DELETED and the originals
+are used, because `private` is module-scoped and the merge puts this text in that module. -/
+
+theorem l2_t_seven' (D cl md : Nat) : (l2Total D cl md).t = 7 * (l2Total D cl md).toff := by
+  show (∑ k ∈ Finset.range (D - cl), (l2Trip D cl md k).t) = _
+  rw [show (7 : Nat) * (l2Total D cl md).toff
+        = ∑ k ∈ Finset.range (D - cl), 7 * (l2Trip D cl md k).toff from by
+      show _ = ∑ k ∈ Finset.range (D - cl), 7 * (l2Trip D cl md k).toff
+      rw [← Finset.mul_sum]; rfl]
+  exact Finset.sum_congr rfl (fun k _ => by simp [l2Trip, loop2StepCost]; ring)
+
+theorem u2_t_seven' (D cl md : Nat) : (u2Total D cl md).t = 7 * (u2Total D cl md).toff := by
+  show (∑ k ∈ Finset.range (D - cl), (u2Trip cl md k).t) = _
+  rw [show (7 : Nat) * (u2Total D cl md).toff
+        = ∑ k ∈ Finset.range (D - cl), 7 * (u2Trip cl md k).toff from by
+      show _ = ∑ k ∈ Finset.range (D - cl), 7 * (u2Trip cl md k).toff
+      rw [← Finset.mul_sum]; rfl]
+  exact Finset.sum_congr rfl (fun k _ => by simp [u2Trip, loop2StepCost]; ring)
+
+theorem l2_rot_zero' (D cl md : Nat) : (l2Total D cl md).rot = 0 := by
+  show (∑ k ∈ Finset.range (D - cl), (l2Trip D cl md k).rot) = 0
+  simp [l2Trip, loop2StepCost]
+
+theorem u2_rot_zero' (D cl md : Nat) : (u2Total D cl md).rot = 0 := by
+  show (∑ k ∈ Finset.range (D - cl), (u2Trip cl md k).rot) = 0
+  simp [u2Trip, loop2StepCost]
+
+theorem l3Total_t' (w3 W3a W3b e tv md : Nat) (tb : Nat → Nat) :
+    (l3Total w3 W3a W3b e tv md tb).t = 7 * (l3Total w3 W3a W3b e tv md tb).toff := by
+  show (lookupPPCost (2 * w3) (e + 2) tv tb).t
+      + ∑ u ∈ Finset.range (W3a - 2), (l3Trip w3 e W3b tv md tb u).t = _
+  rw [Finset.sum_congr rfl (fun u _ => show (l3Trip w3 e W3b tv md tb u).t
+        = 7 * (W3b * (2 ^ (2 * w3) - 2 * w3 - 1 + 2 * (e + 1))) from by
+      show (∑ _v ∈ Finset.range W3b, (7 * (2 ^ (2 * w3) - 2 * w3 - 1 + 2 * (e + 1)))) = _
+      simp; ring), l3Total_toff]
+  simp only [lookupPPCost, Finset.sum_const, Finset.card_range, smul_eq_mul]
+  ring
+
+theorem l3Total_rot' (w3 W3a W3b e tv md : Nat) (tb : Nat → Nat) :
+    (l3Total w3 W3a W3b e tv md tb).rot = 0 := by
+  show (∑ u ∈ Finset.range (W3a - 2), (l3Trip w3 e W3b tv md tb u).rot) = 0
+  rw [Finset.sum_congr rfl (fun u _ => show (l3Trip w3 e W3b tv md tb u).rot = 0 from by
+      show (∑ _v ∈ Finset.range W3b, (0 : Nat)) = 0
+      simp)]
+  simp
+
+/-- ★ `t` IS SEVEN TOFFOLIS ON EVERY ONE OF THE SIX, SO IT IS SEVEN ON THE SUM. -/
+theorem onePrimeCost_t_eq (W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+    pm1v pmodv t1v t3cv t3bv t4v : Nat) (tanf tbar : Nat → Nat) :
+    (onePrimeCost W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+       pm1v pmodv t1v t3cv t3bv t4v tanf tbar).t
+      = 7 * (onePrimeCost W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+               pm1v pmodv t1v t3cv t3bv t4v tanf tbar).toff := by
+  simp only [onePrimeCost, FormalRV.QParamSpec.Grover.cost_add_eq]
+  rw [l1Total_t_eq, l2_t_seven', l3Total_t', l4Total_t_eq, u3Total_t_eq, u2_t_seven']
+  ring
+
+/-- ★ AND `rot` IS ZERO ON EVERY ONE OF THE SIX.  ⚠ THE VENTS ARE PHASE-ONLY CZs, NOT ROTATIONS —
+    a `rot` key that was not identically `0` here would mean the vent ledger had leaked into the
+    rotation column. -/
+theorem onePrimeCost_rot_eq (W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+    pm1v pmodv t1v t3cv t3bv t4v : Nat) (tanf tbar : Nat → Nat) :
+    (onePrimeCost W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+       pm1v pmodv t1v t3cv t3bv t4v tanf tbar).rot = 0 := by
+  simp only [onePrimeCost, FormalRV.QParamSpec.Grover.cost_add_eq]
+  rw [l1Total_rot_eq, l2_rot_zero', l3Total_rot', l4Total_rot_eq, u3Total_rot_eq, u2_rot_zero']
+
+/-! #### §31e-i THE PARSED `resource` LINE, AND THE CONTEXT IT IS READ IN -/
+
+qparmspec_def gOnePrimeReq from "FormalRV/Audit/Gidney2025/70_Gidney2025.prog" for "gOnePrime"
+
+/-- ★ PINNED OFF THE PARSE, `rfl`, so a drifting `.prog` moves this line rather than quietly
+    certifying a stale one. -/
+theorem gOnePrime_resource_is_the_parse :
+    gOnePrimeReq.resource =
+      [ (ResKey.toffoli, .app "toffOnePrime" [.var "i"])
+      , (ResKey.t, .mul (.lit 7) (.app "toffOnePrime" [.var "i"]))
+      , (ResKey.rot, .lit 0)
+      , (ResKey.meas, .app "measOnePrime" [.var "i"])
+      , (ResKey.clifford, .app "cliffOnePrime" [.var "i"]) ] := rfl
+
+/-- ★★ TWENTY VARIABLES AND TWO ARRAY CHANNELS — every name the three `OnePrime` lines reach for,
+    and nothing else.  ⚠ `i` IS AMONG THEM AND IS LIVE: `cliffOnePrime` reads it SEVEN times (four
+    `pAt(i)` and three `i*primeStride + off…` cube offsets), which is what makes this the first
+    column in the file whose `clifford` key varies with the loop index. -/
+noncomputable def gCtxOP (dim iv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+    psv o1v o3av o3bv o3cv o4v : Nat) (tanf tbar : Nat → Nat) : Ctx :=
+  { ctxOf gTopReq dim
+      [ ("i", iv), ("W1", W1v), ("w1", w1v), ("m", mv), ("D", Dv), ("cl", clv)
+      , ("w3", w3v), ("W3a", W3av), ("W3b", W3bv), ("ell", eLv + 1), ("w4", w4v)
+      , ("W4", W4v), ("f", eFv + 1), ("trunc", trv), ("primeStride", psv)
+      , ("offL1", o1v), ("offL3a", o3av), ("offL3b", o3bv), ("offL3c", o3cv)
+      , ("offL4", o4v) ] with
+    arrs := [ ("Tanf", fun j => ((tanf j : ℕ) : ℂ))
+            , ("Tbar", fun j => ((tbar j : ℕ) : ℂ)) ] }
+
+theorem gCtxOP_vars (dim iv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+    psv o1v o3av o3bv o3cv o4v : Nat) (tanf tbar : Nat → Nat) :
+    (gCtxOP dim iv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+       psv o1v o3av o3bv o3cv o4v tanf tbar).vars =
+      [ ("dim", ((dim : ℕ) : ℂ)), ("i", ((iv : ℕ) : ℂ)), ("W1", ((W1v : ℕ) : ℂ))
+      , ("w1", ((w1v : ℕ) : ℂ)), ("m", ((mv : ℕ) : ℂ)), ("D", ((Dv : ℕ) : ℂ))
+      , ("cl", ((clv : ℕ) : ℂ)), ("w3", ((w3v : ℕ) : ℂ)), ("W3a", ((W3av : ℕ) : ℂ))
+      , ("W3b", ((W3bv : ℕ) : ℂ)), ("ell", (((eLv + 1 : ℕ)) : ℂ)), ("w4", ((w4v : ℕ) : ℂ))
+      , ("W4", ((W4v : ℕ) : ℂ)), ("f", (((eFv + 1 : ℕ)) : ℂ)), ("trunc", ((trv : ℕ) : ℂ))
+      , ("primeStride", ((psv : ℕ) : ℂ)), ("offL1", ((o1v : ℕ) : ℂ))
+      , ("offL3a", ((o3av : ℕ) : ℂ)), ("offL3b", ((o3bv : ℕ) : ℂ))
+      , ("offL3c", ((o3cv : ℕ) : ℂ)), ("offL4", ((o4v : ℕ) : ℂ)) ] := rfl
+
+theorem gCtxOP_arrs (dim iv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+    psv o1v o3av o3bv o3cv o4v : Nat) (tanf tbar : Nat → Nat) (j : Nat) :
+    (gCtxOP dim iv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+       psv o1v o3av o3bv o3cv o4v tanf tbar).lookupArr "Tanf" j = ((tanf j : ℕ) : ℂ)
+  ∧ (gCtxOP dim iv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+       psv o1v o3av o3bv o3cv o4v tanf tbar).lookupArr "Tbar" j = ((tbar j : ℕ) : ℂ) := by
+  constructor <;> simp [Ctx.lookupArr, gCtxOP]
+
+/-! #### §31e-ii THE THREE LINES, EVALUATED AT `gCtxOP` AND AT `specCostOK`'s OWN FUEL `64`
+
+⚠ THE FUEL IS NOT A CHOICE HERE.  `specCostOK … 64 …` fixes it, so each wrapper instantiates its
+`Ctx`-general `*_app_value` at exactly the `F` that makes `F + k = 64`: `59 + 5` for `toff` and
+`meas`, `57 + 7` for `clifford` (which is two peels deeper — `cliffOnePrime` reaches through
+`pAt`). -/
+
+theorem toffOnePrime_evalF (dim iv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+    psv o1v o3av o3bv o3cv o4v : Nat) (tanf tbar : Nat → Nat)
+    (hD1 : 1 ≤ Dv) (hcl2 : 2 ≤ clv) (hclD : clv ≤ Dv) (hWa : 2 ≤ W3av) :
+    SExpr.evalF gDefs 64
+        (gCtxOP dim iv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+           psv o1v o3av o3bv o3cv o4v tanf tbar)
+        (.app "toffOnePrime" [.var "i"])
+      = (((onePrimeCost W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+             (pAtN iv - 1) (pAtN iv) (iv * psv + o1v) (iv * psv + o3cv) (iv * psv + o3bv)
+             (iv * psv + o4v) tanf tbar).toff : ℕ) : ℂ) :=
+  toffOnePrime_app_value 59 _ _ W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+    (pAtN iv - 1) (pAtN iv) (iv * psv + o1v) (iv * psv + o3cv) (iv * psv + o3bv)
+    (iv * psv + o4v) tanf tbar
+    (by simp [Ctx.lookupVar, gCtxOP_vars]) (by simp [Ctx.lookupVar, gCtxOP_vars])
+    (by simp [Ctx.lookupVar, gCtxOP_vars]) (by simp [Ctx.lookupVar, gCtxOP_vars])
+    (by simp [Ctx.lookupVar, gCtxOP_vars]) (by simp [Ctx.lookupVar, gCtxOP_vars])
+    (by simp [Ctx.lookupVar, gCtxOP_vars]) (by simp [Ctx.lookupVar, gCtxOP_vars])
+    (by simp [Ctx.lookupVar, gCtxOP_vars]) (by simp [Ctx.lookupVar, gCtxOP_vars])
+    (by simp [Ctx.lookupVar, gCtxOP_vars]) hD1 hcl2 hclD hWa
+
+theorem measOnePrime_evalF (dim iv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+    psv o1v o3av o3bv o3cv o4v : Nat) (tanf tbar : Nat → Nat)
+    (hD1 : 1 ≤ Dv) (hcl2 : 2 ≤ clv) (hclD : clv ≤ Dv) (hWa : 2 ≤ W3av) :
+    SExpr.evalF gDefs 64
+        (gCtxOP dim iv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+           psv o1v o3av o3bv o3cv o4v tanf tbar)
+        (.app "measOnePrime" [.var "i"])
+      = (((onePrimeCost W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+             (pAtN iv - 1) (pAtN iv) (iv * psv + o1v) (iv * psv + o3cv) (iv * psv + o3bv)
+             (iv * psv + o4v) tanf tbar).meas : ℕ) : ℂ) :=
+  measOnePrime_app_value 59 _ _ W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+    (pAtN iv - 1) (pAtN iv) (iv * psv + o1v) (iv * psv + o3cv) (iv * psv + o3bv)
+    (iv * psv + o4v) tanf tbar
+    (by simp [Ctx.lookupVar, gCtxOP_vars]) (by simp [Ctx.lookupVar, gCtxOP_vars])
+    (by simp [Ctx.lookupVar, gCtxOP_vars]) (by simp [Ctx.lookupVar, gCtxOP_vars])
+    (by simp [Ctx.lookupVar, gCtxOP_vars]) (by simp [Ctx.lookupVar, gCtxOP_vars])
+    (by simp [Ctx.lookupVar, gCtxOP_vars]) (by simp [Ctx.lookupVar, gCtxOP_vars])
+    (by simp [Ctx.lookupVar, gCtxOP_vars]) (by simp [Ctx.lookupVar, gCtxOP_vars])
+    (by simp [Ctx.lookupVar, gCtxOP_vars]) hD1 hcl2 hclD hWa
+
+set_option maxHeartbeats 1000000 in
+/-- ⚠⚠ **THE ONLY LINE THAT READS THE PRIME, AND IT READS IT AS `pAt(i)` — NEVER AS `Pmod[i]`.**
+    The two array reads live on the CIRCUIT side; `hpm1`/`hpmod` below are supplied as `rfl`
+    against `pAtN iv`, which is `gOnePrime`'s own `requires` conjuncts 4 and 5 discharged at the
+    Lean mirror of the `pAt` `define` rather than assumed. -/
+theorem cliffOnePrime_evalF (dim iv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+    psv o1v o3av o3bv o3cv o4v : Nat) (tanf tbar : Nat → Nat)
+    (hD2 : 2 ≤ Dv) (hm2 : W1v * w1v < mv + w1v) (hcl2 : 2 ≤ clv) (hclD : clv ≤ Dv)
+    (hmdlt : pAtN iv - 1 < 2 ^ clv) (hWa : 2 ≤ W3av) (hWb : 1 ≤ W3bv) :
+    SExpr.evalF gDefs 64
+        (gCtxOP dim iv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+           psv o1v o3av o3bv o3cv o4v tanf tbar)
+        (.app "cliffOnePrime" [.var "i"])
+      = (((onePrimeCost W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+             (pAtN iv - 1) (pAtN iv) (iv * psv + o1v) (iv * psv + o3cv) (iv * psv + o3bv)
+             (iv * psv + o4v) tanf tbar).cliff : ℕ) : ℂ) :=
+  cliffOnePrime_app_value 57 _ _ iv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+    psv o1v o3av o3bv o3cv o4v (pAtN iv - 1) (pAtN iv) tanf tbar
+    (fun j => (gCtxOP_arrs dim iv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+                 psv o1v o3av o3bv o3cv o4v tanf tbar j).1)
+    (fun j => (gCtxOP_arrs dim iv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+                 psv o1v o3av o3bv o3cv o4v tanf tbar j).2)
+    (by rw [evalF_var_any]; simp [Ctx.lookupVar, gCtxOP_vars])
+    (by simp [Ctx.lookupVar, gCtxOP_vars]) (by simp [Ctx.lookupVar, gCtxOP_vars])
+    (by simp [Ctx.lookupVar, gCtxOP_vars]) (by simp [Ctx.lookupVar, gCtxOP_vars])
+    (by simp [Ctx.lookupVar, gCtxOP_vars]) (by simp [Ctx.lookupVar, gCtxOP_vars])
+    (by simp [Ctx.lookupVar, gCtxOP_vars]) (by simp [Ctx.lookupVar, gCtxOP_vars])
+    (by simp [Ctx.lookupVar, gCtxOP_vars]) (by simp [Ctx.lookupVar, gCtxOP_vars])
+    (by simp [Ctx.lookupVar, gCtxOP_vars]) (by simp [Ctx.lookupVar, gCtxOP_vars])
+    (by simp [Ctx.lookupVar, gCtxOP_vars]) (by simp [Ctx.lookupVar, gCtxOP_vars])
+    (by simp [Ctx.lookupVar, gCtxOP_vars]) (by simp [Ctx.lookupVar, gCtxOP_vars])
+    (by simp [Ctx.lookupVar, gCtxOP_vars]) (by simp [Ctx.lookupVar, gCtxOP_vars])
+    (by simp [Ctx.lookupVar, gCtxOP_vars])
+    rfl rfl hD2 hm2 hcl2 hclD hmdlt hWa hWb
+
+/-! #### §31e-iii THE BLOCK HOLDS OF THE LEDGER -/
+
+/-- ★ FIVE KEYS, ALL FIVE `specCostOK`-CONSTRAINED.
+
+⚠ **THE SEVEN HYPOTHESES ARE THE BLOCK'S OWN `requires`, WRITTEN OUT** — and one of them,
+`hmdlt`, IS conjunct 2 (`pAt(i) - 1 < 2^cl`) with `pAtN` in place of the `define`.  Saying "no
+hypothesis" would be false; `gOnePrime_column_is_satisfiable` evaluates all seven, and the other
+seventeen conjuncts of the block, numerically at the witness.
+
+⚠ `hm2` (`W1*w1 < m + w1`) is NOT in `spec gOnePrime`'s own `requires` — it is in `spec gLoop1`'s
+and in `spec gApproxModexp`'s, and `cliffL1` needs it to keep `min(w1, m − j·w1)` from clamping.
+It is carried here as a hypothesis rather than smuggled in, and it holds at the witness
+(`1·2 = 2 < 2 + 2`). -/
+theorem gOnePrime_R_count_parsed (dim iv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+    psv o1v o3av o3bv o3cv o4v : Nat) (tanf tbar : Nat → Nat)
+    (hD2 : 2 ≤ Dv) (hm2 : W1v * w1v < mv + w1v) (hcl2 : 2 ≤ clv) (hclD : clv ≤ Dv)
+    (hmdlt : pAtN iv - 1 < 2 ^ clv) (hWa : 2 ≤ W3av) (hWb : 1 ≤ W3bv) :
+    specCostOK gOnePrimeReq gDefs 64
+      (gCtxOP dim iv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+         psv o1v o3av o3bv o3cv o4v tanf tbar)
+      (onePrimeCost W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+         (pAtN iv - 1) (pAtN iv) (iv * psv + o1v) (iv * psv + o3cv) (iv * psv + o3bv)
+         (iv * psv + o4v) tanf tbar) := by
+  intro key val hmem
+  rw [gOnePrime_resource_is_the_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  have htoff := toffOnePrime_evalF dim iv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+    psv o1v o3av o3bv o3cv o4v tanf tbar (le_trans (by norm_num) hD2) hcl2 hclD hWa
+  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
+  · exact toI_of_natCast_eq htoff
+  · refine toI_of_natCast_eq ?_
+    rw [evalF_mul_nat gDefs 64 _ _ _ 7 _ (evalF_lit_any _ _ _ _) htoff]
+    exact congrArg _ (onePrimeCost_t_eq _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _).symm
+  · refine toI_of_natCast_eq ?_
+    rw [evalF_lit_any]
+    exact congrArg _ (onePrimeCost_rot_eq _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _).symm
+  · exact toI_of_natCast_eq
+      (measOnePrime_evalF dim iv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+        psv o1v o3av o3bv o3cv o4v tanf tbar (le_trans (by norm_num) hD2) hcl2 hclD hWa)
+  · exact toI_of_natCast_eq
+      (cliffOnePrime_evalF dim iv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+        psv o1v o3av o3bv o3cv o4v tanf tbar hD2 hm2 hcl2 hclD hmdlt hWa hWb)
+
 end FormalRV.Audit.Gidney2025.ResourceProof
