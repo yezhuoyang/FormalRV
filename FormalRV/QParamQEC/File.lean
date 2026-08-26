@@ -356,6 +356,12 @@ of `Hx`, `Z̄` spans `ker Hx` modulo `Hz`, and the two are then put into symplec
 Gram–Schmidt so that `⟨X̄ᵢ, Z̄ⱼ⟩ = δᵢⱼ`.  ⚠ Without that last step the two lists are bases of the
 right quotients and NOTHING MORE — `stabOK`'s basis condition rejects them, correctly. -/
 
+/-- Population count, fuel-bounded on the bit width — the physical WEIGHT of a packed support. -/
+def popCountN : Nat → Nat → Nat
+  | 0, _ => 0
+  | _ + 1, 0 => 0
+  | f + 1, x => (x % 2) + popCountN f (x / 2)
+
 /-- Parity of the population count — the GF(2) symplectic form on two CSS supports. -/
 def popPar : Nat → Nat → Bool
   | 0, _ => false
@@ -1361,6 +1367,60 @@ def obBatchDisjoint (ln : Nat) (bs : List (String × IdxExpr × IdxExpr)) (fs : 
           let j := (overlapPartner sups i blk qb).getD 0
           some s!"`mergeBatch` target #{i} overlaps target #{j} on physical data qubit {qb} of block `{blk.1}[{blk.2}]` — Cain-Xu App. C.1 serves a width-{tgts.length} seam with a UNION OF DISJOINT ancilla systems, one graph per measured product, so two products sharing a data qubit cannot be measured in one window.  ⚠ They may well COMMUTE: commutation is IMPLIED by disjointness and is not the criterion" }
 
+/-- **C11′ — ★★★ THE HYPERGRAPH GADGET: PAIRWISE *LOGICAL* DISJOINTNESS.**
+
+⚠⚠ **THE PAPER GIVES TWO ANCILLA SHAPES AND C11 CHECKS ONLY THE FIRST.**  main.tex:439: a
+high-rate gadget's ancilla system `A` is *"either a graph with multiple connected components (i.e. a
+union of disjoint, graph-based ancilla systems) **or a hypergraph**"*.  C11 is the disjoint-union
+case, where two products sharing a data qubit cannot both own their graph.  The HYPERGRAPH case is
+weaker: Cowtan (cited there) measures *"an arbitrary set of logical operators … with **logically
+disjoint support**"* — different LOGICAL qubits, physical overlap allowed — with ancilla
+`Õ(kω)`, `ω` the max physical weight measured.
+
+★ **THIS IS THE MODE THE PAPER'S `P` NEEDS, AND THE REASON IS ARITHMETIC.**  Under C11 the width is
+capped by counting: `t · min-weight ≤ n`.  MEASURED on this tree's own bases —
+`n / min-weight` = 87 (lp20), 51 (lpproc), 43 (lp16), 41 (lp24), and the greedy disjoint families
+are 5 / 3 / 10 / 9.  The paper's RSA width is `P = 1160` (main.tex:228,230), which exceeds the best
+of those bounds by 13×.  So C11 does not merely fail to *find* `P = 1160` on these codes — no
+physically-disjoint family that large EXISTS in a 4350-qubit block whose lightest logical has
+weight 50.  Expressing the paper's regime REQUIRES this second mode; it is not a tuning knob.
+
+⚠ WHAT THIS MODE DOES **NOT** CHECK, and the honesty matters more here than anywhere else in the
+file: the `Õ(kω)` ancilla bound is NOT derived — only the necessary floor "the band is at least as
+wide as the heaviest operator measured" is.  And main.tex:439 says in its own words that *"we do not
+know such a construction yet that can measure an arbitrary set of logically non-overlapping logicals
+… with a guaranteed low overhead"*.  So a `mergeBatchHR` that parses is a statement that the batch
+is logically disjoint — the paper's stated precondition — and NOTHING about a gadget existing to
+serve it.  `LPauli.sameSite` is the right predicate HERE and the wrong one for C11; neither is
+"the cheap wrong one", they model different gadgets. -/
+def obBatchLogicalDisjoint (ln : Nat) (bs : List (String × IdxExpr × IdxExpr)) (fs : List FamilyE)
+    (ar : RangeE) (tgts : List (List (PKind × AddrE))) : Oblig :=
+  { line := ln, binders := bs,
+    test := fun _ _ aenv env =>
+      -- the logical SITES each target touches: (family, block, index)
+      let sites := tgts.map (fun t =>
+        t.map (fun ka => (ka.2.family, ka.2.block.eval env aenv, ka.2.logical.eval env aenv)))
+      let dup := (sites.zipIdx.findSome? (fun a =>
+        (sites.zipIdx.findSome? (fun b =>
+          if b.2 < a.2 then
+            (a.1.findSome? (fun s => if b.1.contains s then some (a.2, b.2, s) else none))
+          else none))))
+      match dup with
+      | some (i, j, (fam, blk, idx)) =>
+          some s!"`mergeBatchHR` target #{i} and target #{j} both name logical qubit `{fam}[{blk}][{idx}]` — the hypergraph gadget (main.tex:439) needs LOGICALLY disjoint support, so one logical qubit may appear in at most one product of a batch"
+      | none =>
+        -- the necessary floor on the ancilla band: it must hold the heaviest operator measured
+        match tgts.mapM (targetSupport fs aenv env) with
+        | .error e => some e
+        | .ok sups =>
+          let widest := sups.foldl (fun acc m =>
+            let w := m.foldl (fun a p => a + popCountN (p.2.log2 + 2) p.2) 0
+            if w > acc then w else acc) 0
+          let band := ar.hi.eval env aenv - ar.lo.eval env aenv
+          if band < widest then
+            some s!"`mergeBatchHR` measures an operator of physical weight {widest} into an ancilla band of {band} qubits — Cowtan's bound is Õ(kω) with ω the heaviest operator, and a band narrower than ω cannot carry even one of them.  ⚠ Only this FLOOR is checked; the Õ(kω) bound itself is not derived here"
+          else none }
+
 /-- **C12 — ★★ THE `t` TARGETS ARE INDEPENDENT, so the seam really yields `t` bits.**
 
 ⚠ C11 ALONE DOES NOT GIVE THIS, measured: a target whose two factors CANCEL (`Z̄₀Z̄₀`) still reports
@@ -1965,6 +2025,45 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
   --   form and the corpus's `Z[…] Z[…] = split T0`, which names what the seam yields.
   else if l == "split" || (l.splitOn " = split ").length == 2 then
     .ok (QECProg.stmt QECStmt.split, { st with merges := st.merges.dropLast })
+  -- ★★ A FLAT `mergeBatchHR`: the HYPERGRAPH gadget (main.tex:439).  Same shape as `mergeBatch`,
+  --   same node, same costs — it differs ONLY in which non-interference condition is checked:
+  --   C11′ (pairwise LOGICAL disjointness + the ancilla floor) instead of C11 (pairwise PHYSICAL
+  --   support disjointness).  ⚠ Tested first: `" = mergeBatch "` demands a space after the word,
+  --   so `mergeBatchHR` cannot match it — but ordering it first keeps that independent of a future
+  --   edit to either pattern.
+  else if (l.splitOn " = mergeBatchHR ").length == 2 then
+    match (l.splitOn " with ") with
+    | [lhs, ancS] =>
+      match lhs.splitOn " = mergeBatchHR " with
+      | [decl, tgtsS] =>
+        match wsTop decl with
+        | [tyS, nmS] =>
+          match (tgtsS.splitOn " & ").mapM parseFactorsE, parseRangeE "anc" ancS,
+                mergedTy C.types tyS with
+          | some tgts, some ar, .ok dp =>
+            if tgts.isEmpty || tgts.any List.isEmpty then
+              .error s!"line {ln}: a `mergeBatchHR` target measures nothing"
+            -- ⚠⚠ §0b: a unit addresses ONLY the registers its signature declares.
+            else match unknownReg C.bases "`mergeBatchHR`" (tgts.flatMap id) with
+            | some e => .error s!"line {ln}: {e}"
+            | none =>
+              let addrs := (tgts.flatMap id).map Prod.snd
+              .ok (QECProg.stmt (QECStmt.mergeBatch (tgts.map (targetAt C.bases))),
+                   noteTabs ln ([ar.lo, ar.hi] ++ addrs.flatMap (fun a => [a.block, a.logical]))
+                     { st with
+                       merges := st.merges ++ [⟨nmS.trim, addrs⟩],
+                       obs := st.obs ++ [obRange ln st.binders "anc" ar,
+                                         obCovered ln st.binders st.live "`mergeBatchHR`" ar,
+                                         obMergedN ln st.binders dp.2.1 addrs,
+                                         obMergedK ln st.binders dp.2.2 tgts]
+                               ++ addrs.map (fun a => obAddr ln st.binders "`mergeBatchHR`" a)
+                               ++ [obBatchLogicalDisjoint ln st.binders C.fams ar tgts,
+                                   obBatchIndep    ln st.binders tgts] })
+          | _, _, _ =>
+            .error s!"line {ln}: expected `<Type> T = mergeBatchHR <F> & <F> with anc[lo,hi)`"
+        | _ => .error s!"line {ln}: expected `<Type> <name> = mergeBatchHR …`"
+      | _ => .error s!"line {ln}: expected `<Type> <name> = mergeBatchHR …`"
+    | _ => .error s!"line {ln}: expected `… with anc[lo,hi)`"
   -- ★★ A FLAT `mergeBatch`: `<Type> T0 = mergeBatch <F> & <F> with anc[lo,hi)` — no trailing `:`.
   --   ⚠ THE GROUND READER IS INDENTATION-BLIND (`Parser.logicalLines` trims), so §13's BLOCK form
   --   is unreadable there and `qec_def` could bind no file containing a batch.  The flat form is
