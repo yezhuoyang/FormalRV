@@ -39,6 +39,10 @@ import FormalRV.QParamQEC.Statements
 import FormalRV.QEC.Codes.LiftedProduct.LPSurgeryCostModel
 import FormalRV.QEC.CodeDimension
 import FormalRV.QParamSpec.Core.SourceLoad
+-- ★★ THE SECOND REGISTRY TIER (`codeOfName`'s LP arms, and the `[[n,k,·]]` numbers for them).
+--   Its own header states what it trusts.  ⚠ It pulls in ~16 MB of `BasisImport` oleans, which is
+--   why it is a MODULE and not four more lines here: the dependency should be greppable.
+import FormalRV.QParamQEC.CodeRegistry
 
 namespace FormalRV.QParamQEC.Parser
 
@@ -76,7 +80,23 @@ def codeOfName (nm : String) (d : Nat) : Option CSSCode :=
   else if nm == "Surface" then some (Codes.Surface.rotatedSurface d)
   else if nm == "steane" || nm == "Steane" then some steaneCSS
   else if nm == "lp39" || nm == "LP39" then some Codes.LP.CostModel.lp39
-  else none
+  -- ★★ THE FOUR CAIN–XU LIFTED-PRODUCT CODES, **DELEGATED** to `CodeRegistry` (plus `LPTiny`, the
+  --   pin fixture).  ⚠ DELEGATED, not copied: `codeOfName` must stay the SINGLE closed registry its
+  --   header promises, and a second table here would be the one that drifts.  `CodeRegistry` is
+  --   also where the LOGICAL BASIS for these names lives, and `#guard`s there tie the two together
+  --   — a name buildable here but with no basis there is a real state (`bb18` would be one), and
+  --   `resolveRegs` still refuses it for a register.  The two tiers are deliberately separate.
+  else (CodeRegistry.code? nm)
+
+/-- The `(n, k)` a registry-supplied code is checked against, when there is one.
+
+⚠⚠ **THIS EXISTS TO KEEP `derivedK` OFF THE PARSE PATH.**  MEASURED: `rank lp20.hx` alone is 222 s,
+so `derivedK lp20` is ~7.5 min — paid by EVERY parse of EVERY file naming the code, on every build.
+For a registry code the declared `k` is checked against the length of its logical basis instead, and
+`n` against the registry's `n` rather than by forcing the ~15 s matrix construction.  Weaker, and
+said so out loud: `CodeRegistry.nk?`'s docstring and `scripts/ProbeRegistryK.lean` are where the two
+are tied back together. -/
+def registryNK (nm : String) : Option (Nat × Nat) := CodeRegistry.nk? nm
 
 /-- **`NAME[[n,k,d]]` — THE STANDARD CODE-PARAMETER NOTATION, AND IT IS CHECKED.**
 
@@ -87,7 +107,14 @@ REFUSED, so `[[n,k,d]]` is a claim the parser holds you to rather than a comment
 ⚠ **`d` IS NOT CHECKED.**  Computing a code distance is a minimum-weight search, far beyond what a
 parser may do; for `rotatedSurface` it is the CONSTRUCTOR argument so it is true by construction,
 but for `steane` and `lp39` it is taken on trust.  Write `?` where the distance is not established
-— `lp39` is `[[39,7,?]]` in this tree, whose own header writes `[[39, 7, ·]]`. -/
+— `lp39` is `[[39,7,?]]` in this tree, whose own header writes `[[39, 7, ·]]`.
+
+⚠⚠ **AND FOR A `CodeRegistry` CODE, `k` IS THE REGISTRY'S, NOT `derivedK`'s.**  Same kind of
+admission, in the same place: `derivedK lp20` is ~7.5 min (MEASURED) and cannot sit on a parse path,
+so `[[4350,1224,?]]`'s `1224` is checked against the length of the code's logical basis and its `n`
+against the registry's `n`.  `Instances.lean` records these codes' distances as UPPER BOUNDS
+(`[[2610, 744, ≤16]]`), so **write `?` for their `d`** — a written `20` would state something
+nothing in this tree establishes, and `d` is ignored. -/
 def parseCode (s : String) : Except String (CSSCode × Nat) :=
   match s.trim.splitOn "[[" with
   | [nm, rest] =>
@@ -100,11 +127,22 @@ def parseCode (s : String) : Except String (CSSCode × Nat) :=
               match codeOfName nm.trim d with
               | none => .error s!"unknown code construction `{nm.trim}` — the registry is closed"
               | some c =>
-                  if c.n != n then
-                    .error s!"declared [[{n},…]] but `{nm.trim}` has n = {c.n}"
-                  else if FormalRV.QEC.derivedK c != k then
-                    .error s!"declared [[…,{k},…]] but `{nm.trim}` has k = {FormalRV.QEC.derivedK c}"
-                  else .ok (c, k)
+                  -- ★ ONE `match`, two arms, and the SAME two claims in both: `n` and `k` are
+                  --   checked either against the constructed matrices or against the registry's
+                  --   recorded numbers.  The registry arm is never a SKIP.
+                  match registryNK nm.trim with
+                  | some (rn, rk) =>
+                      if rn != n then
+                        .error s!"declared [[{n},…]] but `{nm.trim}` has n = {rn}"
+                      else if rk != k then
+                        .error s!"declared [[…,{k},…]] but `{nm.trim}` has k = {rk}"
+                      else .ok (c, k)
+                  | none =>
+                    if c.n != n then
+                      .error s!"declared [[{n},…]] but `{nm.trim}` has n = {c.n}"
+                    else if FormalRV.QEC.derivedK c != k then
+                      .error s!"declared [[…,{k},…]] but `{nm.trim}` has k = {FormalRV.QEC.derivedK c}"
+                    else .ok (c, k)
           | _, _ => .error s!"expected [[n,k,d]] with numeric n and k in `{s}`"
       | _ => .error s!"expected [[n,k,d]] in `{s}`"
   | _ => .error s!"expected standard notation `name[[n,k,d]]` in `{s}`"

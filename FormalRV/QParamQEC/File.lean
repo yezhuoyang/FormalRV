@@ -219,6 +219,70 @@ structure StabDecl where
   logX  : List (Nat × PauliW) := []
   logZ  : List (Nat × PauliW) := []
 
+/-- Kind-blind support of a Pauli word as a bitmask over ONE block's physical qubits.  ⚠ UNION:
+cancellation is invisible, so this OVER-approximates.  For a refusal criterion that is the safe
+direction — it can only refuse more, never accept an overlap.  C12 is what covers the gap.
+
+★ It lives HERE, beside `StabDecl`, and not beside its consumer in §9a, because `BasisMasks` below
+is built at `resolveRegs` time — hundreds of lines before C11 ever runs. -/
+def suppMask (p : PauliW) : Nat := p.foldl (fun m f => m ||| (1 <<< f.2)) 0
+
+/-- **★★★ THE LOGICAL BASIS, REDUCED TO THE ONE THING A PHYSICAL-SUPPORT CHECK READS.**
+
+For each axis, `(logical index, support MASK over the block's physical qubits)`.  That is the ENTIRE
+content C11 (`obBatchDisjoint`) extracts from a `StabDecl`: `logRep` then `suppMask`, and nothing
+else in this file ever looked at a register's basis.
+
+⚠⚠ **WHY THIS IS A SEPARATE TYPE AND NOT JUST `StabDecl`, AND IT IS NOT AN OPTIMISATION.**
+
+* A REGISTRY-supplied basis (§0d) is STORED as `Nat` bitsets — `LP20BasisImport.lean`'s
+  `lp20Imported_lxBits` — so on that path the mask IS the datum.  Building `BasisMasks` from it is a
+  `zipIdx`: MEASURED 5 ms for `lp20`'s 1224 logicals.  Decoding the same basis into `PauliW`
+  (`List (PKind × Nat)`, mean weight 411) costs 16.7 s and 1.37M cons cells, EVERY TIME
+  `resolveRegs` runs — once per gadget signature plus once for the program, so ~2.5 min for an
+  eight-gadget file, for identical data.  Lean is call-by-value and there is no memo table here, so
+  that cost is not avoidable by hoisting into a `def` unless the `def` is nullary and unconditional,
+  which would make EVERY importer pay it.  The mask form removes the question.
+* It is also FASTER where the basis is written by hand, for free: C11 at seam width `t = 64` costs
+  257 ms through `PauliW` and 1 ms on the masks (MEASURED, 250×).  At Cain–Xu's `t ≈ 894`, per
+  obligation per unrolled witness environment, and `envCap` admits 4096 environments — so this is
+  load-bearing at paper scale, not a nicety.
+* And it is LOSSLESS on what C11 consumes: `suppMask (wordOfBits kd n m) = m` was MEASURED for all
+  1224 `lp20` logX and all 1224 logZ.  ⚠ The decode is the LOSSY direction, not this one — a
+  `PauliW` built by `(List.range n).filterMap …` silently drops a bit at index ≥ n.
+
+⚠ The GROUP does not come along, and it is not missing: `FamilyE.code : CSSCode` already carries
+`hx`/`hz`, which is what `obMergedN` and the resource columns read.  `StabDecl` survives untouched
+as the DECLARED, `stabOK`-checked object on `CodeType`, and `Render` still prints from it. -/
+structure BasisMasks where
+  /-- `logX[j]`'s physical support, as a bitmask.  ⚠ Positional entry `(j, mask)`, NOT an array
+  indexed by `j`: a written block may declare its logicals in any order. -/
+  x : List (Nat × Nat) := []
+  /-- `logZ[j]`'s physical support, as a bitmask. -/
+  z : List (Nat × Nat) := []
+
+/-- A WRITTEN block's basis, as masks.  ⚠ Runs only on a block `stabOK` has already accepted, so
+every index is `< n` and the two lists are exactly `0 … k−1`. -/
+def BasisMasks.ofDecl (d : StabDecl) : BasisMasks :=
+  ⟨d.logX.map (fun p => (p.1, suppMask p.2)), d.logZ.map (fun p => (p.1, suppMask p.2))⟩
+
+/-- The support of the DECLARED representative of `axis` on logical `j`.
+
+⚠ `none` must REFUSE, and it is REACHABLE: `stabOK` checks the LENGTH of `logX`/`logZ` against `k`
+and — before the index-set clause was added — not that the written indices are a permutation of
+`0 … k−1`, so a lookup here can genuinely fail.  Any caller treating "no representative" as "empty
+support" would silently call an overlapping pair DISJOINT.
+
+★ The `.y` arm ORs the two masks, which is exactly what the `PauliW` form did: `logRep`'s `.y` arm
+returned `px ++ pz`, whose `suppMask` is `maskX ||| maskZ`. -/
+def BasisMasks.rep (b : BasisMasks) (ax : PKind) (j : Nat) : Option Nat :=
+  match ax with
+  | .x => (b.x.find? (fun p => p.1 == j)).map Prod.snd
+  | .z => (b.z.find? (fun p => p.1 == j)).map Prod.snd
+  | .y => do let mx ← (b.x.find? (fun p => p.1 == j)).map Prod.snd
+             let mz ← (b.z.find? (fun p => p.1 == j)).map Prod.snd
+             pure (mx ||| mz)
+
 /-- **A DECLARED GROUP AS A `CSSCode`, when every generator is homogeneous.**
 
 ★ This is what makes the syntax USEFUL rather than documentary: a type the registry does not build
@@ -398,7 +462,7 @@ def stabOK (ty : String) (n k : Nat) (d : StabDecl) : Option String :=
     some s!"`{ty}`: declared {d.logX.length} logX and {d.logZ.length} logZ but k = {k}"
   -- ⚠⚠ **THE INDEX SET, NOT JUST THE COUNT.**  A LENGTH test accepts `logX[0]` written TWICE with
   --   `logX[1]` never declared: the count is right, and index 1 then has NO representative.  That
-  --   is not a harmless omission — `logRep` returns `none` for it, and any check that reads a
+  --   is not a harmless omission — `BasisMasks.rep` returns `none` for it, and any check that reads a
   --   logical's support (C11's physical-support disjointness) either refuses a legal program or,
   --   if some caller ever treats "no representative" as "empty support", silently calls an
   --   overlapping pair DISJOINT.  Found by an adversarial sweep, not by a passing test.
@@ -493,10 +557,29 @@ the unit that owns them, as `Surface[count] Name` in its signature."
                 match codeOfName nm ((d.toNat?).getD 0) with
                 -- ★ CONSTRUCTIBLE: `[[n,k,d]]` is a claim the registry is held to.
                 | some c =>
-                    if c.n != n then .error s!"declared [[{n},…]] but `{nm}` has n = {c.n}"
-                    else if FormalRV.QEC.derivedK c != k then
-                      .error s!"declared [[{n},{k},…]] but `{nm}` has k = {FormalRV.QEC.derivedK c}"
-                    else .ok ⟨nm, n, k, d, none, some c⟩
+                    -- ⚠⚠ **`derivedK` MUST NOT RUN FOR A `CodeRegistry` CODE.**  MEASURED:
+                    --   `rank lp20.hx` ALONE is 222 s, so `derivedK lp20` is ~7.5 min and
+                    --   `derivedK lp24` ~13 min — paid by every parse of every file naming the
+                    --   code, on every build.  Even `c.n` is ~15 s there, because forcing the
+                    --   structure builds the whole 4350-column matrix pair.  So a registry code
+                    --   is checked against the registry's OWN `(n, k)`, where `k` is the length
+                    --   of its logical basis.  ⚠ WEAKER, and said so in `Parser.parseCode`'s
+                    --   docstring and in `CodeRegistry.nk?`: it is the range of logical indices
+                    --   the file may address, not `n − rank Hx − rank Hz`.
+                    --   `scripts/ProbeRegistryK.lean` is what keeps the two tied, OFF PATH, and
+                    --   it must be re-run whenever a `BasisImport` is regenerated.
+                    -- ★ Both arms check the SAME TWO CLAIMS.  Neither is a skip.
+                    match Parser.registryNK nm with
+                    | some (rn, rk) =>
+                        if rn != n then .error s!"declared [[{n},…]] but `{nm}` has n = {rn}"
+                        else if rk != k then
+                          .error s!"declared [[{n},{k},…]] but `{nm}` has k = {rk}"
+                        else .ok ⟨nm, n, k, d, none, some c⟩
+                    | none =>
+                      if c.n != n then .error s!"declared [[{n},…]] but `{nm}` has n = {c.n}"
+                      else if FormalRV.QEC.derivedK c != k then
+                        .error s!"declared [[{n},{k},…]] but `{nm}` has k = {FormalRV.QEC.derivedK c}"
+                      else .ok ⟨nm, n, k, d, none, some c⟩
                 -- ★ DECLARED ONLY.  Legal, and usable ONLY as a merge binding; `resolveRegs`
                 --   refuses it for a register, which is what keeps an unknown construction from
                 --   becoming a block of real patches.
@@ -822,15 +905,31 @@ the same `AddrE`/`Addr` split §1 makes for addresses, for the same reason. -/
 
 structure FamilyE where
   name  : String
+  /-- ★★ THE `codes:` TYPE THIS REGISTER WAS DECLARED WITH, BY NAME.
+
+  ⚠ **IT IS NOT DERIVABLE FROM `code`.**  Two `codes:` entries may build the SAME `CSSCode` and
+  differ only in their declared logical BASIS — `logX[0] X[0]X[1]` versus its stabilizer multiple
+  `X[2]X[3]` — and that difference is exactly what C11 reads.  So the identity a call site must
+  match is the TYPE NAME, which `codes:` keeps unique (`readTop` refuses a repeated one).
+
+  ⚠ NO DEFAULT, deliberately: a defaulted `""` would let a future construction site manufacture a
+  register whose type matches nothing, and the compatibility check would then refuse it for the
+  wrong reason.  There are exactly two construction sites and both must state it. -/
+  ty    : String
   count : IdxExpr
   code  : CSSCode
   k     : Nat
-  /-- ★★★ §0c's DECLARED GROUP AND LOGICAL BASIS, CARRIED THROUGH.  `resolveRegs` already REFUSES
-  a register-backing type without one (:889), so for a register family this is `some` by
-  construction — and it is the ONLY place from which the PHYSICAL SUPPORT of `P[b][j]` is visible
-  to an obligation.  ⚠ `BlockFamily`/`QecDecl` (`Layout.lean`) deliberately do NOT gain a field:
-  they are the resource layer's, which has no business with a logical basis. -/
-  stab  : Option StabDecl := none
+  /-- ★★★ §0c's DECLARED LOGICAL BASIS, CARRIED THROUGH AS SUPPORT MASKS.  `resolveRegs` REFUSES a
+  register-backing type that has neither a written block nor a §0d registry basis, so for a register
+  family this is `some` by construction — and it is the ONLY place from which the PHYSICAL SUPPORT
+  of `P[b][j]` is visible to an obligation.  ⚠ `BlockFamily`/`QecDecl` (`Layout.lean`) deliberately
+  do NOT gain a field: they are the resource layer's, which has no business with a logical basis.
+
+  ⚠ IT USED TO BE `Option StabDecl`.  The whole `StabDecl` is still the DECLARED, `stabOK`-checked
+  object and still hangs off `CodeType`; what a register needs is only the masks, and carrying only
+  those is what lets a §0d registry basis (stored as bitsets) reach here without a 16.7 s decode.
+  `BasisMasks`'s docstring has the measurements. -/
+  masks : Option BasisMasks := none
 
 def FamilyE.at (env : String → Nat) (aenv : IdxExpr.IdxArrEnv) (f : FamilyE) : BlockFamily :=
   ⟨f.name, f.count.eval env aenv, f.code, f.k⟩
@@ -877,6 +976,30 @@ flat patch index of `P[b][l]` is therefore `base(P) + b`, where `base` is:
 * for a GADGET, the SYMBOLIC formal `Pbase`, supplied by the caller.  A gadget body is compiled
   once and called from several sites, so its addresses cannot be a fixed prefix sum. -/
 
+/-! ### §0d.  ★★★ **A KNOWN BASIS THE FILE DOES NOT HAVE TO WRITE.**
+
+`resolveRegs` requires a register-backing type to state its logical basis, because C11 reads the
+PHYSICAL support of `P[b][j]` off it.  For the four Cain–Xu lifted-product codes that rule cannot be
+obeyed: `lp20`'s basis is ~11 MB of `.qec` text (1224 logicals, logX mean weight 411, logZ 711) and
+`stabOK` on a block that size is ~20 h.  `FormalRV/QParamQEC/CodeRegistry.lean` is the second
+registry tier — where the file stays SILENT, Lean may supply the basis — and its header states,
+clause by clause, exactly what that trusts and what it does not.
+
+⚠⚠ **THE RELAXATION IS `no block ⇒ ask the registry`, NEVER `known name ⇒ skip the checks`.**  The
+difference is the whole safety argument.  A WRITTEN block still goes through `stabOK` and
+`declMatchesCode` at `readTop` (:2420-2431), which is keyed on `t.stab.isSome` — i.e. on a written
+block — and is deliberately left alone.  Implementing this as "recognise the name, stop checking"
+would let a file write a WRONG group under `LP20` and have it ignored. -/
+
+/-- A §0d registry basis for a `codes:` type name, as support masks.
+
+★ NO DECODE: the `BasisImport` bitsets ARE the masks, so this is a `zipIdx` — MEASURED at 5 ms for
+`lp20`'s 1224 logicals, against 16.7 s to decode the same basis into `PauliW`.  `zipIdx` pairs
+`(mask, position)`, and the POSITION is the logical index, which is why this reverses the pair. -/
+def registryMasks? (ty : String) : Option BasisMasks :=
+  (CodeRegistry.bits? ty).map (fun p =>
+    ⟨p.1.zipIdx.map (fun q => (q.2, q.1)), p.2.zipIdx.map (fun q => (q.2, q.1))⟩)
+
 /-- Resolve a unit's register declarations against the file's `codes:` type registry.
 
 ⚠ A type the registry does not list is REFUSED — that is what makes `codes:` load-bearing rather
@@ -895,10 +1018,21 @@ def resolveRegs (tys : List CodeType) (rs : List RegDecl) : Except String (List 
             if fs.any (fun g => g.name == r.name) then
               .error s!"register `{r.name}` is declared twice in one signature"
             else
-              -- ★★ **THE ENFORCEMENT.**  A type that BACKS A REGISTER must state its stabilizer
-              --   group in the file.  Being constructible is not enough: the registry knows what
-              --   `Surface` means, the READER of the artifact does not, and an artifact whose
-              --   codes are only nameable inside Lean is not first class (owner ruling 1a).
+              -- ★★ **THE ENFORCEMENT.**  A type that BACKS A REGISTER must have a logical BASIS.
+              --   Being constructible is not enough: the registry knows what `Surface` means, the
+              --   READER of the artifact does not, and an artifact whose codes are only nameable
+              --   inside Lean is not first class (owner ruling 1a).
+              --
+              --   ⚠⚠ §0d WEAKENS THE SECOND HALF OF THAT, HONESTLY.  For `LP16`/`LP20`/`LP24`/
+              --   `LPProc` the basis may come from `CodeRegistry` instead of from the text, so
+              --   `LP20 [[4350,1224,?]]` IS a name whose meaning lives in Lean.  The intent that
+              --   survives intact is the FIRST: nothing about a register's code may be UNKNOWN.
+              --   The intent that is genuinely traded away is READABLE-WITHOUT-LEAN, and only for
+              --   the BASIS — note the two halves separate cleanly, because the GROUP of these
+              --   codes is recoverable from ~120 characters (the 21-monomial seed
+              --   `liftedProduct 75 A_lp20 3 7`) and only the basis is irreducibly large.  A
+              --   future lane can restore it for the group at no cost by letting `codes:` carry
+              --   the seed instead of a bare name.  Recommended; not done here.
               --
               --   ⚠ The boundary is deliberate and narrow.  Only REGISTER-BACKING types are held
               --   to this.  A MERGE RESULT (`mergedSurface`, `bridged`) is named by a `merge` and
@@ -906,15 +1040,22 @@ def resolveRegs (tys : List CodeType) (rs : List RegDecl) : Except String (List 
               --   group — writing one down would be invention, not documentation.  So merge
               --   results stay exempt, and `.refactor/PPM_TO_SURGERY.md` §2 is where that gap
               --   is recorded rather than papered over.
-              if t.stab.isNone then
-                .error s!"register `{r.name}` has code type `{r.tyName}`, which declares NO stabilizer group — every register-backing type must state one as `stab` / `logX[j]` / `logZ[j]` lines under `{r.tyName} [[…]]:`"
-              else
+              --
+              --   ★★ §0d.  THREE-WAY, AND THE ORDER IS THE RULE: **DECLARED WINS.**  A written
+              --   block has already been through `stabOK` and `declMatchesCode`; the registry is
+              --   consulted only where the file said nothing, so a file that writes a group can
+              --   never have it silently replaced by one that agrees with itself.
+              match t.stab.map BasisMasks.ofDecl <|> registryMasks? t.tyName with
+              | none =>
+                .error s!"register `{r.name}` has code type `{r.tyName}`, which declares NO stabilizer group — every register-backing type must state one as `stab` / `logX[j]` / `logZ[j]` lines under `{r.tyName} [[…]]:`, and `{r.tyName}` is not one of the codes whose logical basis Lean can supply ({CodeRegistry.nameList})"
+              | some bm =>
               match t.code <|> (t.stab.bind (cssOfDecl t.n)) with
               | none =>
                   .error s!"register `{r.name}` has code type `{r.tyName}`, whose declared group is not CSS and which the registry does not build — a merge cannot be given its check matrices"
-              -- ★★ `t.stab` RIDES THROUGH.  It is `some` here by the check just above, and it is
-              --   what `obBatchDisjoint` reads the PHYSICAL support of `P[b][j]` out of.
-              | some c => .ok (fs ++ [⟨r.name, r.count, c, t.k, t.stab⟩]))
+              -- ★★ THE BASIS RIDES THROUGH, and it is what `obBatchDisjoint` reads the PHYSICAL
+              --   support of `P[b][j]` out of.  ⚠ `targetSupport`'s `none` arm is an `.error`, so
+              --   this is the fail-CLOSED direction: no basis ⇒ the obligation fires.
+              | some c => .ok (fs ++ [⟨r.name, t.tyName, r.count, c, t.k, some bm⟩]))
     (.ok [])
 
 /-- Register name → its patch base, for one unit. -/
@@ -1100,22 +1241,10 @@ implication survives the approximation.  Disjointness is STRICTLY stronger, whic
 anti-vacuity: §16d pins that the very pair C11 refuses does COMMUTE.  The refusal message says so
 out loud, because "but they commute" is the first objection a reader will raise. -/
 
-/-- Kind-blind support of a Pauli word as a bitmask over ONE block's physical qubits.  ⚠ UNION:
-cancellation is invisible, so this OVER-approximates.  For a refusal criterion that is the safe
-direction — it can only refuse more, never accept an overlap.  C12 is what covers the gap. -/
-def suppMask (p : PauliW) : Nat := p.foldl (fun m f => m ||| (1 <<< f.2)) 0
-
-/-- The DECLARED representative of `axis` on logical `j`.  ⚠ `none` must REFUSE, and it is
-REACHABLE: `stabOK` checks the LENGTH of `logX`/`logZ` against `k` (:393-394) and NOT that the
-written indices are a permutation of `0 … k-1`, so `logX[0] logX[0] logX[5]` passes it at `k = 3`
-and this lookup then genuinely fails. -/
-def logRep (d : StabDecl) (ax : PKind) (j : Nat) : Option PauliW :=
-  match ax with
-  | .x => (d.logX.find? (fun p => p.1 == j)).map Prod.snd
-  | .z => (d.logZ.find? (fun p => p.1 == j)).map Prod.snd
-  | .y => do let px ← (d.logX.find? (fun p => p.1 == j)).map Prod.snd
-             let pz ← (d.logZ.find? (fun p => p.1 == j)).map Prod.snd
-             pure (px ++ pz)
+-- ⚠ `suppMask` and `logRep` USED TO LIVE HERE.  `suppMask` moved up to §0c beside `StabDecl`
+--   (`resolveRegs` needs it ~200 lines earlier than this); `logRep` was DELETED and replaced by
+--   `BasisMasks.rep`, which answers the same question in the representation the answer is already
+--   in.  Its docstring — why `none` must REFUSE, and why that arm is reachable — moved with it.
 
 /-- `family[block]` as ONE key, GROUNDED.
 
@@ -1130,7 +1259,22 @@ gadget's registers onto one block.  A prefix sum is no better here: `runObligs` 
 obligation against the **program's** `QecDecl` (:2413 passes `S.fams`), while the closure carries
 the **unit's** register list, so for a gadget the two lists are different and an index into one
 would offset by the other's counts.  `(family, block)` is what `groundPatches` already uses, is
-unit-local by construction, and needs no table at all. -/
+unit-local by construction, and needs no table at all.
+
+⚠⚠⚠ **AND IT IS FAITHFUL ONLY BECAUSE THE CALL SITE REFUSES AN ALIASED REGISTER ARGUMENT.**  Inside
+a gadget the `family` component is a register FORMAL's name, so `Z[P[0][0]]` and `Z[Q[0][1]]` key
+differently *whatever the caller passed* — and `seam(…, P, P)` was ACCEPTED as a two-block seam while
+the resolved program put both targets on ONE block with supports `{1,3}` and `{2,3}`.  MEASURED, not
+supposed.  The repair is §0b′ in the call production, NOT a change here: a caller may not pass one
+register for two register parameters, so distinct formals denote disjoint block ranges by induction
+on call depth (the program's own registers are laid out by prefix sum over distinct names).  ★ If you
+are about to re-key this on a base or a prefix sum to "fix" aliasing — the two paragraphs above are
+why that does not work, and `scripts/ProbeGadgetRegisterArgs.lean` is the control that holds the
+actual fix in place.
+
+⚠⚠ THE BASIS THE SUPPORTS ARE READ IN IS THE **UNIT'S OWN**, so a gadget declaring a different
+`codes:` type for the register it is handed answers a different question with the same text.  That is
+refused at the same call site, and for the same reason it cannot be refused anywhere else. -/
 abbrev BlockKey := String × Nat
 
 /-- One target's physical support: `(family, block) ↦ mask`, masks OR-ed per block. -/
@@ -1146,16 +1290,19 @@ def targetSupport (fs : List FamilyE) (aenv : IdxExpr.IdxArrEnv) (env : String �
       | none =>
           .error s!"`mergeBatch` names register `{ka.2.family}`, which this unit does not declare"
       | some f =>
-        match f.stab with
+        -- ⚠⚠ **THIS ARM IS WHY THE §0d REGISTRY RELAXATION IS SAFE.**  `FamilyE.masks` is the ONLY
+        --   thing this file reads out of a register's logical basis, and a missing basis is an
+        --   `.error` — the obligation FIRES.  So a bug in the registry lookup produces a REFUSAL,
+        --   never a silent acceptance: the check fails CLOSED.  Do not turn this into a `getD ⟨⟩`.
+        match f.masks with
         | none =>
             .error s!"`mergeBatch` reads `{ka.2.family}`, whose code type declares no stabilizer group — a parallel seam needs the PHYSICAL support of each measured operator"
-        | some d =>
-          match logRep d ka.1 j with
+        | some bm =>
+          match bm.rep ka.1 j with
           | none =>
               .error s!"`mergeBatch` names `{ka.2.family}[{b}][{j}]`, for which the declared basis has no operator on that axis"
-          | some w =>
+          | some msk =>
             let key : BlockKey := (ka.2.family, b)
-            let msk := suppMask w
             .ok (if m.any (fun p => p.1 == key)
                  then m.map (fun p => if p.1 == key then (p.1, p.2 ||| msk) else p)
                  else m ++ [(key, msk)])) (.ok [])
@@ -1221,10 +1368,28 @@ the union `{1,3}` as its support, so disjointness accepts it and the seam then c
 measures.  That is exactly the case for which `obMergedK`'s corrected `Σ k − t` would be FALSE, so
 C12 is not scope creep — it is what makes Lane 1 sound.
 
-⚠ SOUND ONLY BECAUSE `stabOK` ENFORCES THE δᵢⱼ PAIRING (:402-405).  With a genuine symplectic basis,
-a nonempty product of distinct basis elements is never in the stabilizer group, so GF(2)
-independence of the LOGICAL vectors IS independence modulo `S` — which is the statement `Σ k − t`
-needs.
+⚠ SOUND ONLY IF THE δᵢⱼ PAIRING HOLDS.  With a genuine symplectic basis, a nonempty product of
+distinct basis elements is never in the stabilizer group, so GF(2) independence of the LOGICAL
+vectors IS independence modulo `S` — which is the statement `Σ k − t` needs.
+
+⚠⚠⚠ **AND WHERE THAT PREMISE COMES FROM DEPENDS ON WHICH PATH SUPPLIED THE BASIS.**  This used to
+read "`stabOK` has already forced it", and since §0d that is FALSE for half the register-backing
+types in the tree.  The two paths, stated separately because they have different status:
+
+* **A WRITTEN block** — `stabOK`'s last clause (the `logX.find?` over `logZ` above) COMPUTES the
+  pairing at parse time, on the exact operators the file wrote.  Unchanged.
+* **A `CodeRegistry` basis** (`LP16`/`LP20`/`LP24`/`LPProc`/`LPTiny`) — `stabOK` does NOT run:
+  there are no `stabs` to run it on, and the k² sweep would be ~20 h in the `PauliW` representation
+  anyway.  The pairing is ACCEPTED-NOT-PROVED, verified by the external GF(2) solver and recorded
+  in each `BasisImport` header (*"the symplectic pairing is EXACT: ⟨X̄ᵢ, Z̄ⱼ⟩ = δᵢⱼ over all 1224²
+  pairs"*), under the owner's ruling of 2026-08-25 quoted there.  `LPTiny` is the exception and is
+  the pin fixture for exactly that reason: its basis carries a kernel-checked certificate
+  (`LPTinyBasisFullCert.lean`).  `scripts/ProbeRegistryK.lean` converts a BOUNDED part of the claim
+  back into a computed fact on demand.
+
+So C12 is a real check on both paths, but it rests on a COMPUTATION on one and on RECORDED EXTERNAL
+DATA on the other.  ⚠ If you extend `CodeRegistry` to a code whose header does not record that
+numeric δ-check, this paragraph stops being true of it.
 
 ★ The coordinates are the batch's OWN distinct `(family, block, logical)` sites, in the order met —
 the same device `BatchRank.sitesOf` uses.  No file-level table is consulted, so this is correct in a
@@ -1906,19 +2071,76 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
       --    callee's synthesised `<Name>base` formal expects.  The register table is consulted
       --    FIRST: a bare identifier that names a register in scope is that register, not a
       --    variable that happens to share its spelling.
-      match args0.mapM (fun a =>
-              match C.bases.find? (fun p => p.1 == a.trim) with
-              | some (_, base) => some base
-              | none => parseIdx a) with
-      | none => .error s!"line {ln}: bad argument list in `{l}`"
-      | some args =>
-        match C.gadgets.find? (fun g => g.gad.name == nm.trim) with
+      match C.gadgets.find? (fun g => g.gad.name == nm.trim) with
+      | none =>
+          .error s!"line {ln}: call to `{nm.trim}`, which no `gadget` declared EARLIER in this file defines"
+      | some g =>
+        let nAll := g.gad.formals.length
+        let nReg := g.gad.regs.length
+        if args0.length != nAll then
+          .error s!"line {ln}: `{nm.trim}` takes {nAll} arguments but {args0.length} were given"
+        else
+        -- ★★★ §0b′.  **THE REGISTER ARGUMENTS ARE CHECKED HERE, AND NOWHERE ELSE CAN CHECK THEM.**
+        --
+        -- A gadget body is read ONCE, against ITS OWN signature: `C.fams` inside the body is the
+        -- gadget's register list, `C.bases` is `Pbase`/`Qbase`, and every obligation the body owes
+        -- is recorded against those formals.  So the two facts a `mergeBatch` in that body silently
+        -- ASSUMES — that two register formals name two DIFFERENT blocks, and that `P`'s declared
+        -- code type is the one whose basis its supports should be read in — are facts about the
+        -- CALL, not about the body.  They cannot be discharged where the body is written (the
+        -- formals have no values there, and `IdxExpr.eval` reads them as `0`), and they are not
+        -- visible after `QECProg.call` is built (its arguments are `IdxExpr`s: a register has
+        -- already become a base and its NAME is gone).  This is the one point where both are known.
+        --
+        -- ⚠⚠ AND IT IS A **SYNTACTIC** REFUSAL, NOT AN `Oblig`.  An obligation under a zero-trip
+        --   loop is vacuous at that witness point (§9), so `for 0 <= i < n:` with a point at `n = 0`
+        --   would silently un-check every call in the body.  Register arguments are written text
+        --   and are the same at every parameter point, so nothing is deferred and nothing can be
+        --   skipped.
+        --
+        -- ★ The register parameters are the LAST `nReg` formals, because `readTop` builds
+        --   `formals := ixs ++ regs.map regBaseName` — one order, stated in one place.
+        let regArgs := (args0.drop (nAll - nReg)).map String.trim
+        match (g.gad.regs.zip regArgs).findSome? (fun (rd, an) =>
+                match C.fams.find? (fun f => f.name == an) with
+                -- ⚠ A REGISTER PARAMETER FED AN ORDINARY INDEX EXPRESSION.  `seam(0, 0, P, 0)`
+                --   parsed: the `0` became `Qbase`, so the callee addressed `Q[b]` at patch `b`
+                --   with no register behind it — a plausible patch index, and its declared type a
+                --   fiction.  A register is passed BY NAME (§0b) and this is what enforces it.
+                | none =>
+                    some s!"line {ln}: `{nm.trim}`'s register parameter `{rd.tyName}[…] {rd.name}` is passed `{an}`, which is not a register this unit declares — a register argument is passed BY NAME, and an index expression there hands the callee a patch base with no block behind it"
+                -- ⚠⚠ **HOLE B — TYPE SUBSTITUTION.**  The callee's declared type is the basis
+                --   `obBatchDisjoint` reads the PHYSICAL SUPPORT of `{rd.name}[b][j]` out of
+                --   (`C.fams` inside the body is the CALLEE's register list).  Two `codes:` entries
+                --   can build the same code and declare different representatives — `logX[0]` and
+                --   its stabilizer multiple — so ONE TOKEN in the gadget's signature moved a seam
+                --   from refused to accepted while the program, the body and the batch all stayed
+                --   byte-identical.  Measured, not supposed.
+                | some f =>
+                    if f.ty != rd.tyName then
+                      some s!"line {ln}: `{nm.trim}` declares its register parameter `{rd.name}` as `{rd.tyName}`, but the caller passes register `{an}`, which is declared `{f.ty}` — a gadget's declared type is the basis every physical-support check inside its body reads, so a substituted type moves the support of `{rd.name}[b][j]` without changing one line of the body"
+                    else none) with
+        | some e => .error e
         | none =>
-            .error s!"line {ln}: call to `{nm.trim}`, which no `gadget` declared EARLIER in this file defines"
-        | some g =>
-          if args.length != g.gad.formals.length then
-            .error s!"line {ln}: `{nm.trim}` takes {g.gad.formals.length} arguments but {args.length} were given"
-          else
+        -- ⚠⚠ **HOLE A — REGISTER ALIASING.**  `BlockKey` is `(family, block)` and inside a gadget
+        --   the family is the FORMAL's name, so `Z[P[0][0]]` and `Z[Q[0][1]]` key differently no
+        --   matter what the caller passed.  `seam(…, P, P)` therefore read as a two-block seam and
+        --   C11 accepted it, while the resolved program put both targets on ONE block with
+        --   overlapping support.  ⚠ Do NOT try to fix this by re-keying on `patchAt`: the
+        --   `BlockKey` docstring records why a base and a prefix sum were both rejected, and those
+        --   reasons stand.  Distinctness HERE is what makes the key faithful — by induction on call
+        --   depth, since the program's own registers are laid out by prefix sum over distinct names.
+        match regArgs.zipIdx.findSome? (fun (an, i) =>
+                if (regArgs.take i).contains an then some an else none) with
+        | some an =>
+            .error s!"line {ln}: `{nm.trim}` is passed register `{an}` for TWO of its register parameters. A gadget's body assumes its register parameters name DIFFERENT blocks — that assumption is what lets a `mergeBatch` inside it read one operator under each formal as physically disjoint — so an aliased call would let a seam overlap itself and be accepted"
+        | none =>
+        match args0.mapM (fun a =>
+                match C.bases.find? (fun p => p.1 == a.trim) with
+                | some (_, base) => some base
+                | none => parseIdx a) with
+        | none => .error s!"line {ln}: bad argument list in `{l}`"
+        | some args =>
             let cb := callBinders ln g.gad.formals args
             let bs := st.binders ++ cb
             -- ★★★ THE CALL SURVIVES.  This line used to be `callProg ln … g.gad.body`, which
@@ -2275,8 +2497,12 @@ structure FState where
   types   : List CodeType := []
   /-- The program's register declarations, kept SYMBOLICALLY for the printer. -/
   progRegs : List RegDecl := []
-  /-- Each gadget's declared registers, for the call-site compatibility check. -/
-  regs    : List (String × List FamilyE) := []
+  -- ⚠ `regs : List (String × List FamilyE)` — "each gadget's declared registers, for the call-site
+  --   compatibility check" — WAS DELETED HERE.  It was WRITE-ONLY: one assignment in `readTop` and
+  --   not a single reader in the tree.  The check it was reserved for now exists (§0b′, the call
+  --   production) and reads `GadgetR.gad.regs` and the CALLER's `ReadCtx.fams` instead, because
+  --   those are what the call site has in hand.  A field whose docstring names a check it does not
+  --   feed is worse than no field: it sends the next reader to the wrong place.
   gads    : List GadgetR := []
   qubits  : IdxExpr := .lit 0
   cbits   : IdxExpr := .lit 0
@@ -2349,6 +2575,12 @@ def readTop : Nat → FState → Lines → Except String FState
                     else .ok (ts ++ [ty]))
             (.ok S.types)
         -- ★ every DECLARED group is held to `stabOK`; a type with no block is untouched.
+        -- ⚠⚠ **KEYED ON `t.stab.isSome` — ON A *WRITTEN* BLOCK — AND THAT IS THE POINT (§0d).**
+        --    The registry may SUPPLY a basis where the file is silent, and it is consulted in
+        --    `resolveRegs`, not here.  Do NOT "optimise" this into `if the name is a registry code
+        --    then skip`: that is the vacuity hole the whole lane was designed around — a file
+        --    could then write a WRONG group under `LP20` and have it ignored, which is worse than
+        --    where §0c started.  `scripts/ProbeRegistryBasis.lean` pins that both ways.
         let step : Except String (List CodeType) := step.bind (fun (ts : List CodeType) =>
           match ts.findSome? (fun (t : CodeType) =>
                   match t.stab with
@@ -2390,8 +2622,7 @@ def readTop : Nat → FState → Lines → Except String FState
             else
               readTop f { S with gads := S.gads
                             ++ [⟨⟨nm.trim, formals, seqAll body, rds⟩,
-                                 st'.obs, st'.cExt, st'.aExt, st'.tabs⟩],
-                                 regs := S.regs ++ [(nm.trim, regs)] } rest'
+                                 st'.obs, st'.cExt, st'.aExt, st'.tabs⟩] } rest'
       | _ => .error s!"line {ln}: expected `gadget name(formals):`"
     else if l.startsWith "program[" then
       if S.hasProg then .error s!"line {ln}: a second `program[…]:` header" else
@@ -2791,6 +3022,39 @@ private def repDecl : StabDecl :=
 #guard (resolveRegs [⟨"Rep", 3, 1, "1", some repDecl, none⟩]
           [⟨"Rep", .lit 1, "P"⟩]).toOption.isSome
 
+/-! ### §16d′.  ★★★ §0d — THE REGISTRY MAY SUPPLY THE BASIS, AND THE SCOPE IS PINNED.
+
+⚠ The file-level controls are `scripts/ProbeRegistryBasis.lean` (15/15, message-asserted, with the
+DISCRIMINATING pair and the DECLARED-WINS oracle).  These are the unit-level pins, and they exist
+mainly to hold the SCOPE: which names the relaxation reaches, and which it must not. -/
+/-! ★ THE ACCEPT.  `LPTiny` is `Algebraic.lpTiny [[15,3,·]]`, whose basis is the one entry with a
+KERNEL-CHECKED certificate (`LPTinyBasisFullCert.lean`).  No `stab` block, and yet a register. -/
+#guard (resolveRegs ((parseCodeType "LPTiny [[15,3,?]]").toOption.toList)
+          [⟨"LPTiny", .lit 1, "P"⟩]).toOption.isSome
+/-! ⚠⚠ …AND THE BASIS THAT ARRIVES IS THE IMPORTED ONE, NOT AN EMPTY PLACEHOLDER.  A relaxation
+that handed back `⟨[], []⟩` would pass the accept above and make every C11 obligation refuse with
+"no operator on that axis" — green here, useless there.  `X̄₀ = {2,3}`, `Z̄₀ = {2,6}`. -/
+#guard (registryMasks? "LPTiny").map BasisMasks.x == some [(0, 12), (1, 17), (2, 34)]
+#guard (registryMasks? "LPTiny").map BasisMasks.z == some [(0, 68), (1, 129), (2, 258)]
+/-! ⚠⚠ **THE SCOPE, AND RISK 1 OF THE DESIGN.**  `Surface` is CONSTRUCTIBLE and `declOfCode` finds
+its basis in milliseconds at `n = 9` — so an entry is tempting.  It must not have one: it would
+relieve every shipped `.qec` and every emitted artifact of its `stab` block and invert the pin
+above.  Construction alone does NOT lift §0c's rule; only a BASIS does, and these are two tiers. -/
+#guard (registryMasks? "Surface").isNone
+#guard (registryMasks? "steane").isNone
+#guard (registryMasks? "lp39").isNone
+#guard (registryMasks? "bb18").isNone
+/-! ★ AND `[[n,k,d]]` IS STILL A CLAIM ON A REGISTRY TYPE — the two perturbations die in DIFFERENT
+clauses, which is what keeps them from being one control written twice. -/
+#guard (parseCodeType "LPTiny [[15,3,?]]").toOption.isSome
+#guard (parseCodeType "LPTiny [[15,4,?]]").toOption.isNone     -- the k clause
+#guard (parseCodeType "LPTiny [[16,3,?]]").toOption.isNone     -- the n clause
+/-! ⚠ `declOfCode` REPRODUCES the imported `LPTiny` basis exactly — an independent Lean computation
+agreeing with the external solver, which is the only registry entry where that comparison is cheap
+enough to run at build time. -/
+#guard ((declOfCode FormalRV.QEC.Algebraic.lpTiny).map BasisMasks.ofDecl).map BasisMasks.x
+        == some [(0, 12), (1, 17), (2, 34)]
+
 /-! A register declaration is `Type[count] Name`, and the count is SYMBOLIC. -/
 #guard ((parseRegDecl "Surface[9] Q").toOption.map RegDecl.name) == some "Q"
 #guard ((parseRegDecl "Surface[9] Q").toOption.map RegDecl.tyName) == some "Surface"
@@ -2991,7 +3255,8 @@ private def d422 : StabDecl :=
     logX  := [(0, [(PKind.x,0),(PKind.x,1)]), (1, [(PKind.x,0),(PKind.x,2)])],
     logZ  := [(0, [(PKind.z,1),(PKind.z,3)]), (1, [(PKind.z,2),(PKind.z,3)])] }
 private def c422 : CSSCode := (cssOfDecl 4 d422).getD ⟨0, [], []⟩
-private def fs422 : List FamilyE := [⟨"P", .lit 2, c422, 2, some d422⟩]
+private def fs422 : List FamilyE :=
+  [⟨"P", "FourTwoTwo", .lit 2, c422, 2, some (BasisMasks.ofDecl d422)⟩]
 private def D422  : QecDecl := ⟨[⟨"P", 2, c422, 2⟩]⟩
 private def AA (b l : Nat) : AddrE := ⟨"P", .lit b, .lit l⟩
 private def bt (ts : List (List (PKind × AddrE))) : Option String :=
@@ -3028,7 +3293,7 @@ only `logX.length == k`, never that the written indices are a permutation of `0 
 /-! REFUSE — no declared group.  ⚠ UNIT-LEVEL ONLY: `resolveRegs` already refuses a register-backing
 type with `stab = none`, so this branch is unreachable through the surface.  It keeps the function
 total; do NOT claim a file pin for it. -/
-#guard ((obBatchDisjoint 0 [] [⟨"P", .lit 2, c422, 2, none⟩] [[(.z, AA 0 0)]]).test
+#guard ((obBatchDisjoint 0 [] [⟨"P", "FourTwoTwo", .lit 2, c422, 2, none⟩] [[(.z, AA 0 0)]]).test
           [] D422 [] (fun _ => 0)).isSome
 /-! REFUSE — a register this unit does not declare. -/
 #guard (bt [[(.z, ⟨"Q", .lit 0, .lit 0⟩)]]).isSome
