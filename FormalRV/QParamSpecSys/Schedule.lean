@@ -219,7 +219,13 @@ def backgroundOf (P : SysParams) (env : String → Nat) (f : SysFile) : Res → 
   --   TERMINATING AND NOT.**  Written as `| .decoders => … resolved f …`, the whole file is
   --   RE-RESOLVED on every application; `loadAt` applies this once per axis per instant per
   --   candidate, so a region of n tasks resolved the program O(n³) times and the check never
-  --   returned.  Computing it once and closing over the `Nat` is the entire fix.
+  --   returned.  Computing it once and closing over the `Nat` removes that work.
+  -- ⚠ IT IS NOT THE WHOLE PERFORMANCE STORY, AND I FIRST WROTE THAT IT WAS.  The
+  --   whole-corpus probe completes the SAME three listings inside 900 s before and after
+  --   this change — identical output, identical timeout — so there is NO measurement
+  --   showing it helped.  The remaining cost is `releaseOf` (quadratic in the region) times
+  --   `candidates` (one entry per breakpoint below the start, which on a SERIAL listing is
+  --   almost every breakpoint).  Pin on one named region until that is addressed.
   let dec := ((windows P env (resolved f)).filterMap (fun w =>
                 match w.2.2.kind with
                 | .idleExtract p _ => some (p.eval env)
