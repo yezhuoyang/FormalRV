@@ -637,6 +637,34 @@ theorem satisfiesWriter_ketConst_of_support (de : DefEnv) (fuel : Nat) (c : Ctx)
   have hmap : (band.wires de fuel c).zipIdx.map Prod.fst = band.wires de fuel c := by simp
   exact hcell p.1 (by rw [← hmap]; exact List.mem_map_of_mem hp)
 
+/-- ★★★★★★ **THE SAME ARROW FOR A *VALUE* BAND** — `ensures {{ |u⟩_q[lo,hi) }}`.
+
+⚠⚠ **`satisfiesWriter_ketConst_of_support` CANNOT SERVE HERE AND THE DIFFERENCE IS NOT COSMETIC.**
+Its per-wire obligation is at ONE bit `b`, the same for every wire of the band.  A `ketE` band asks
+for `Nat.testBit V i` at wire `i` — a bit that VARIES along the band and, at a symbolic `V`, is
+never known to be either.  That is why `60_GE2021.prog`'s `readout` (`assumes |u⟩`, `ensures |u⟩`)
+had no route to `satisfiesWriter` at all.
+
+★ THE ARGUMENT IS UNCHANGED — `padBand_stabilises_of_support` is already stated at an ARBITRARY
+`M : Nat → Matrix`, and `bool_to_matrix` is Hermitian at every bit.  So this is the `ketConst`
+proof with `fun _ => b` replaced by `fun j => Nat.testBit V j`, and nothing else moves.
+
+⇒ A LANE OWES exactly one fact per wire — `proj q dim (Nat.testBit V i) * σ = σ` at the wire's own
+INDEX `i` in the band — plus Hermiticity of the input. -/
+theorem satisfiesWriter_ketE_of_support (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
+    (band : Band) (e : SExpr) (C : BaseCom dim) (ρ : DensityMat dim) (hρ : ρᴴ = ρ)
+    (hcell : ∀ p ∈ (band.wires de fuel c).zipIdx,
+      BaseUCom.proj p.1 dim (Nat.testBit (toN (SExpr.evalF de fuel c e)) p.2) * c_eval C ρ
+        = c_eval C ρ) :
+    satisfiesWriter de fuel c dim (.ketE e band) (c_eval C ρ) := by
+  show Writer.proj de fuel c dim (.ketE e band) * c_eval C ρ
+      * (Writer.proj de fuel c dim (.ketE e band))ᴴ = c_eval C ρ
+  rw [writer_ketE_is_padBand]
+  exact padBand_stabilises_of_support dim _ _
+    (fun j => bool_to_matrix_conjTranspose
+      (Nat.testBit (toN (SExpr.evalF de fuel c e)) j)) _
+    (c_eval_conjTranspose C ρ hρ) hcell
+
 /-! ## §1c ★★★★★★ THE SUBSYSTEM PROJECTOR — what a GENERAL ket means on the wires it names
 
 ⚠⚠ **THIS EXISTS BECAUSE `specTriple`'s `| none =>` ARM IS FALSE OF EVERY MEASURING BLOCK.**  That

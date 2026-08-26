@@ -43,7 +43,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.QParamSpec.Grover (ZeroAt)
 open FormalRV.QParamSpec.GroverAncilla (KZ EZ kz_seq kz_measure kz_cif kz_X kz_H
-  ez_unrollAsc_release ez_seq_left)
+  ez_unrollAsc_release ez_seq_left KB BitAt kb_unrollAsc kb_measure)
 open FormalRV.QParamSpec.MeasAdderAncilla (ez_mzInto CZc cz_seq_right)
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
 open FormalRV.QParamSpec.Grover (GroverW groverLower groverEnv groverProg groverGenv zeroAt_pureOf)
@@ -137,6 +137,34 @@ theorem ez_recordBandAtWires {genv : GadgetEnv} {dim : Nat}
       rw [hCe]; omega
     · show R + i ≠ off + qE.eval ((iv, 0 + j) :: env) aenv
       rw [hQ]; exact fun hh => hband (0 + j) i hjn hi hh.symm
+
+/-- ★★★★★★ **A LOOP OF BARE MEASUREMENTS LEAVES EVERY MEASURED WIRE'S BIT ALONE.**
+
+The release lemmas above are about driving a wire to `|0⟩`.  This one is the OTHER readout shape:
+`for i: measure (band i) ↦ c[rec i]` with **no fixup at all**, whose band comes back carrying
+exactly what it carried — a Z-measurement of a Z-eigenstate has a determinate outcome and does not
+disturb it.  `60_GE2021.prog`'s `readout` is that gadget.
+
+⚠ THE TRACKED WIRE IS ONE THE LOOP MEASURES, so `kz_measure`/`pz_meas` cannot be used at ANY trip:
+they demand `q ≠ m`.  `GroverAncilla.bitAt_meas_self` is the leaf that covers `q = m`, and
+`kb_measure` dispatches on the two cases.
+
+★ THE ONLY HYPOTHESIS IS THE RECORD/DATA SEPARATION — the wires may repeat, overlap or be listed
+in any order; nothing here needs them distinct from each other. -/
+theorem kb_measureBandAt {genv : GadgetEnv} {dim : Nat}
+    (aenv : ArrEnv) (env envL : VarEnv) (g off : Nat)
+    (iv : String) (nE qE cE : GExpr) (q : Nat) (b : Bool)
+    (hCe : ∀ x : Nat, x < nE.eval env aenv → q ≠ cE.eval ((iv, x) :: env) aenv) :
+    KB dim q b aenv envL off
+      (elabAt genv aenv (g + 2) env (Circ.forRange iv (.lit 0) nE (Circ.measure qE cE))) := by
+  rw [FormalRV.QParam.elab_forRange]
+  refine kb_unrollAsc _ (fun i hi => ?_)
+  rw [FormalRV.QParam.elab_measure]
+  refine kb_measure aenv envL off _ _ ?_
+  show q ≠ (GExpr.lit (cE.eval ((iv, (GExpr.lit 0).eval env aenv + i) :: env) aenv)).eval envL aenv
+  have h0 : (GExpr.lit 0).eval env aenv = 0 := rfl
+  rw [h0]
+  exact hCe (0 + i) (by simpa using hi)
 
 /-- ★★★★★★ **THE X-BASIS READOUT BAND ALSO RELEASES** — `H` before every measurement.
 

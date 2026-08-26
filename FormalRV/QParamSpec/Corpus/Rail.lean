@@ -2753,6 +2753,46 @@ theorem applyNat_update_out (lo hi : Nat) (g : Gate) (hg : gWithin lo hi g)
           applyNat_frame_out lo hi g hg f q (by omega)]
       exact update_neq _ _ _ _ hqw
 
+/-! ### §12g ★★★★★★ THE **VALUE-BAND STABILISATION** DRIVER — `ensures {{ |u⟩_band }}` at a
+MEASURING block
+
+⚠⚠ **NEITHER EXISTING WRITER-ARM DRIVER REACHES THIS SHAPE.**
+  * §4 `specTriple_of_basis_relabel` and §12c `specTriple_of_gate_transplant` route through
+    `Gate.applyNat`, so they need a body of `X`/`CX`/`CCX` and cannot see a `measure`;
+  * `Meaning.satisfiesWriter_ketConst_of_support` — the route Shor §17's `measurePhase` and this
+    corpus's `mzDescending` take — fixes ONE bit for the whole band, which is exactly right for
+    `ensures {{ |0⟩_band }}` and useless for `|u⟩_band` at a SYMBOLIC `u`.
+
+★ SIBLING, AND WHY THIS IS NOT A SECOND COPY OF IT: `CorpusMeasAdder.specTriple_of_basis_support`
+takes an ARBITRARY `post` but asks for the whole BAND PRODUCT `Writer.proj … * σ = σ` already
+assembled.  A lane that measures produces its facts ONE WIRE AT A TIME, so it would still owe the
+`foldl` that turns the per-cell facts into that product.  This driver takes the per-cell form and
+does the assembly once, in `satisfiesWriter_ketE_of_support`.
+
+⚠ NO PURITY HYPOTHESIS IS NEEDED: `outer_conjTranspose` is about any `v * vᴴ`, so `pre` may be any
+writer whatsoever — only `post` has to be a `ketE`. -/
+theorem specTriple_of_ketE_stabilises
+    (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim)
+    (pre : Writer) (ve : SExpr) (band : Band)
+    (hA : b.assumes = some { ket := .w pre })
+    (hE : b.ensures = some { ket := .w (.ketE ve band) })
+    (hrun : underBinders de fuel b.binders c (fun c' =>
+      ∀ p ∈ (band.wires de fuel c').zipIdx,
+        BaseUCom.proj p.1 dim (Nat.testBit (toN (SExpr.evalF de fuel c' ve)) p.2)
+            * c_eval C (Ket.toVec de fuel c' dim (.w pre)
+                * (Ket.toVec de fuel c' dim (.w pre))ᴴ)
+          = c_eval C (Ket.toVec de fuel c' dim (.w pre)
+                * (Ket.toVec de fuel c' dim (.w pre))ᴴ))) :
+    specTriple b de fuel c dim C := by
+  unfold specTriple
+  refine underBinders_mp1 de fuel b.binders c _ _ ?_ hrun
+  intro c' hc'
+  rw [hA, hE]
+  simp only [Assertion.asWriter, Assertion.toVec]
+  show satisfiesWriter de fuel c' dim (.ketE ve band) (c_eval C _)
+  exact satisfiesWriter_ketE_of_support de fuel c' dim band ve C _
+    (outer_conjTranspose _) hc'
+
 /-! ## §13 ★★★★★★ THE COMPOSITION RULE — `a ⨾ b` on the BASIS rail
 
 ★ The composable unit is NOT `specTriple` — a triple is about ONE block's `assumes`/`ensures` and a

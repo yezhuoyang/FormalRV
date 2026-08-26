@@ -218,6 +218,179 @@ theorem kz_unrollAsc {dim q : Nat} {aenv : ArrEnv} {envL : VarEnv} {off : Nat} {
       KZ dim q aenv envL off (FormalRV.QParam.unrollAsc g m) :=
   (kzLedger dim q aenv envL off).unrollAsc (fun _ => ()) (fun _ => ()) rfl (fun _ => rfl)
 
+/-! ## §2c ★★★★★★ THE **BIT-INDEXED** TRANSPORT — `ZeroAt` IS ITS `b = false` INSTANCE
+
+⚠⚠ **WHY THIS EXISTS AND WHY IT IS NOT A SECOND RAIL.**  The whole `ZeroAt`/`OneAt`/`PZ`/`KZ`
+vocabulary is about ZERO-ness, and `OneAt` (`MeasAdderAncilla`) is already a hand-written parallel
+copy of half of it.  A row whose `ensures` is `|u⟩_band` for a SYMBOLIC `u` needs the per-wire fact
+at bit `Nat.testBit u i` — sometimes `0`, sometimes `1`, and never known which — so neither family
+can state it.  `60_GE2021.prog`'s `readout` is exactly that row.
+
+★ **AND THE BIT WAS NEVER LOAD-BEARING IN THE PROOFS.**  Every `zeroAt_*` fact routes through
+`zeroAt_conj` and the `pad_u` commutation lemmas, and those are stated at an ARBITRARY matrix — the
+`false` is carried along and never used.  So this section is `zeroAt_*` with one more argument, and
+`bitAt_false_eq_zeroAt` pins that it really is the same construction rather than a fork.
+
+⚠ `OneAt` cannot be pinned HERE: it lives in `MeasAdderAncilla`, which is DOWNSTREAM of this file.
+That direction is recorded rather than fixed — merging it is a separate refactor with its own
+consumers. -/
+
+/-- wire `q` carries the definite bit `b`. -/
+def BitAt (dim q : Nat) (b : Bool) (rho : DensityMat dim) : Prop := proj q dim b * rho = rho
+
+/-- ★ **ONE CONSTRUCTION, NOT TWO** — `ZeroAt` IS `BitAt … false`, definitionally. -/
+theorem bitAt_false_eq_zeroAt (dim q : Nat) (rho : DensityMat dim) :
+    BitAt dim q false rho = ZeroAt dim q rho := rfl
+
+theorem bitAt_conj (d q : Nat) (b : Bool) (U : Square d) (rho : DensityMat d)
+    (hc : proj q d b * U = U * proj q d b) (h : BitAt d q b rho) :
+    BitAt d q b (U * rho * Uᴴ) := by
+  show proj q d b * (U * rho * Uᴴ) = U * rho * Uᴴ
+  rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hc, Matrix.mul_assoc U (proj q d b) rho, h]
+
+theorem bitAt_cskip (d q : Nat) (b : Bool) (rho : DensityMat d) (h : BitAt d q b rho) :
+    BitAt d q b (c_eval Com.cskip rho) := h
+
+theorem bitAt_embedU_fresh (d q : Nat) (b : Bool) (u : BaseUCom d)
+    (hfr : BaseUCom.is_fresh q u) (rho : DensityMat d) (h : BitAt d q b rho) :
+    BitAt d q b (c_eval (Com.embedU u) rho) :=
+  bitAt_conj d q b (uc_eval u) rho
+    (FormalRV.SQIRPort.pad_u_comm_uc_eval_of_fresh q u hfr _) h
+
+theorem bitAt_add (d q : Nat) (b : Bool) (rho sig : DensityMat d)
+    (h1 : BitAt d q b rho) (h2 : BitAt d q b sig) : BitAt d q b (rho + sig) := by
+  show proj q d b * (rho + sig) = rho + sig
+  rw [Matrix.mul_add, h1, h2]
+
+/-- the measurement leaf at a wire OFF the tracked one — `pz_meas`'s shape at a general bit. -/
+theorem bitAt_meas_off (d q m : Nat) (b : Bool) (c1 c2 : BaseCom d) (hqm : q ≠ m)
+    (h1 : ∀ rho : DensityMat d, BitAt d q b rho → BitAt d q b (c_eval c1 rho))
+    (h2 : ∀ rho : DensityMat d, BitAt d q b rho → BitAt d q b (c_eval c2 rho))
+    (rho : DensityMat d) (h : BitAt d q b rho) :
+    BitAt d q b (c_eval (Com.meas m c1 c2) rho) := by
+  show proj q d b
+      * (c_eval c1 (proj m d true * rho * (proj m d true)ᴴ)
+          + c_eval c2 (proj m d false * rho * (proj m d false)ᴴ)) = _
+  rw [Matrix.mul_add,
+    h1 _ (bitAt_conj d q b (proj m d true) rho (pad_u_disjoint_comm' d q m _ _ hqm) h),
+    h2 _ (bitAt_conj d q b (proj m d false) rho (pad_u_disjoint_comm' d q m _ _ hqm) h)]
+  rfl
+
+/-- ★★★★★★ **MEASURING THE TRACKED WIRE ITSELF PRESERVES ITS BIT** — the leaf `pz_meas` cannot
+state, because it demands `q ≠ m`.
+
+★ THE ARGUMENT, and it is why the row needs no probability theory: a Z-measurement of a wire
+already in a Z-eigenstate has a DETERMINATE outcome.  The off-bit branch is annihilated
+(`proj q d b' * proj q d b = 0` for `b' ≠ b`, so that branch's input is literally the zero matrix
+and `c_eval _ 0 = 0`), and the surviving branch's input `P_b rho P_b` still carries the bit.
+⇒ only the branch programs have to be fresh at `q`. -/
+theorem bitAt_meas_self (d q : Nat) (b : Bool) (c1 c2 : BaseCom d)
+    (h1 : ∀ rho : DensityMat d, BitAt d q b rho → BitAt d q b (c_eval c1 rho))
+    (h2 : ∀ rho : DensityMat d, BitAt d q b rho → BitAt d q b (c_eval c2 rho))
+    (rho : DensityMat d) (h : BitAt d q b rho) :
+    BitAt d q b (c_eval (Com.meas q c1 c2) rho) := by
+  have hkeep : BitAt d q b (proj q d b * rho * (proj q d b)ᴴ) := by
+    show proj q d b * (proj q d b * rho * (proj q d b)ᴴ) = _
+    rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, BaseUCom.proj_mul_proj]
+  have hkill : ∀ b' : Bool, b' ≠ b → proj q d b' * rho * (proj q d b')ᴴ = 0 := by
+    intro b' hne
+    conv_lhs => rw [← h]
+    rw [← Matrix.mul_assoc, BaseUCom.proj_mul_proj_ne q d b' b hne,
+        Matrix.zero_mul, Matrix.zero_mul]
+  have hz : ∀ C : BaseCom d, BitAt d q b (c_eval C (0 : DensityMat d)) := by
+    intro C
+    rw [BaseCom.c_eval_zero]
+    show proj q d b * (0 : DensityMat d) = 0
+    exact Matrix.mul_zero _
+  show BitAt d q b
+    (c_eval c1 (proj q d true * rho * (proj q d true)ᴴ)
+      + c_eval c2 (proj q d false * rho * (proj q d false)ᴴ))
+  cases b with
+  | false =>
+      rw [hkill true (by decide)]
+      exact bitAt_add d q false _ _ (hz c1) (h2 _ hkeep)
+  | true =>
+      rw [hkill false (by decide)]
+      exact bitAt_add d q true _ _ (h1 _ hkeep) (hz c2)
+
+/-- ★ the base case: a BASIS state carries each wire's own bit. -/
+theorem bitAt_pureOf (d q : Nat) (f : Nat → Bool) (hq : q < d) :
+    BitAt d q (f q) (pureOf d f) := by
+  show proj q d (f q) * (f_to_vec d f * (f_to_vec d f)ᴴ)
+      = f_to_vec d f * (f_to_vec d f)ᴴ
+  rw [← Matrix.mul_assoc]
+  cases hfq : f q with
+  | false => rw [proj_false_on_f_to_vec d q hq f, hfq]; simp
+  | true  => rw [proj_true_on_f_to_vec d q hq f, hfq]; simp
+
+/-! ### §2c-bis THE `Circ`-LEVEL WRAPPER — `PB`/`KB`, exactly `PZ`/`KZ` with the bit -/
+
+def PB (dim q : Nat) (b : Bool) (C : BaseCom dim) : Prop :=
+  ∀ rho : DensityMat dim, BitAt dim q b rho → BitAt dim q b (c_eval C rho)
+
+def KB (dim q : Nat) (b : Bool) (aenv : ArrEnv) (envL : VarEnv) (off : Nat) (c : Circ) : Prop :=
+  ∀ C : BaseCom dim, c.toBaseCom aenv dim envL off = some C → PB dim q b C
+
+/-- ★ and `PZ` IS `PB … false`, definitionally — the pin that keeps this one calculus. -/
+theorem pb_false_eq_pz (dim q : Nat) (C : BaseCom dim) : PB dim q false C = PZ dim q C := rfl
+
+theorem kb_skip {dim q : Nat} {b : Bool} (aenv : ArrEnv) (envL : VarEnv) (off : Nat) :
+    KB dim q b aenv envL off Circ.skip := by
+  intro C hC
+  have h : (Com.cskip : BaseCom dim) = C := Option.some.inj hC
+  cases h
+  exact fun rho hrho => bitAt_cskip dim q b rho hrho
+
+theorem kb_seq {dim q : Nat} {b : Bool} {aenv : ArrEnv} {envL : VarEnv} {off : Nat} {x y : Circ}
+    (ha : KB dim q b aenv envL off x) (hb : KB dim q b aenv envL off y) :
+    KB dim q b aenv envL off (x ⨾ y) := by
+  intro C hC
+  obtain ⟨Ca, Cb, hA, hB, rfl⟩ := lower_seq_inv aenv hC
+  exact fun rho hrho => hb Cb hB _ (ha Ca hA rho hrho)
+
+/-- ⚠ A DIRECT INDUCTION rather than a `Ledger` instance: `unrollAsc` is a two-case recursion and
+the proof is four lines, so the extra notion buys nothing.  Same walk, no second traversal. -/
+theorem kb_unrollAsc {dim q : Nat} {b : Bool} {aenv : ArrEnv} {envL : VarEnv} {off : Nat}
+    {g : Nat → Circ} :
+    ∀ m : Nat, (∀ i, i < m → KB dim q b aenv envL off (g i)) →
+      KB dim q b aenv envL off (FormalRV.QParam.unrollAsc g m) := by
+  intro m
+  induction m with
+  | zero => intro _; exact kb_skip aenv envL off
+  | succ n ih =>
+      intro hcell
+      rw [FormalRV.QParam.unrollAsc_succ]
+      exact kb_seq (ih (fun i hi => hcell i (by omega))) (hcell n (by omega))
+
+/-- ★★★★★★ **THE `measure` LEAF, BOTH WAYS.**  `Circ.measure e c'` lowers to
+`Com.meas (off + e) (X c') cskip`, and the tracked wire may be the measured one or not — so this
+takes the two cases and dispatches, which is precisely what a readout row needs: its loop measures
+EVERY wire of the band it is claiming about. -/
+theorem kb_measure {dim q : Nat} {b : Bool} (aenv : ArrEnv) (envL : VarEnv) (off : Nat)
+    (e c' : GExpr) (hc : q ≠ c'.eval envL aenv) :
+    KB dim q b aenv envL off (Circ.measure e c') := by
+  intro C hC
+  have h' : (Com.meas (off + e.eval envL aenv)
+      (Com.embedU (BaseUCom.X (c'.eval envL aenv))) Com.cskip : BaseCom dim) = C :=
+    Option.some.inj hC
+  cases h'
+  intro rho hrho
+  -- ⚠ `is_fresh q (X w)` IS `q ≠ w` definitionally, but the unitary must be NAMED or the
+  --   implicit stays a metavariable and the ascription cannot fix it (same trap as `kz_X`).
+  have hbr : ∀ sig : DensityMat dim, BitAt dim q b sig →
+      BitAt dim q b (c_eval (Com.embedU (BaseUCom.X (c'.eval envL aenv))) sig) :=
+    fun sig hsig =>
+      bitAt_embedU_fresh dim q b (BaseUCom.X (c'.eval envL aenv)) hc sig hsig
+  have hsk : ∀ sig : DensityMat dim, BitAt dim q b sig →
+      BitAt dim q b (c_eval (Com.cskip : BaseCom dim) sig) :=
+    fun sig hsig => bitAt_cskip dim q b sig hsig
+  by_cases hq : q = off + e.eval envL aenv
+  · -- ⚠ after `rw [hq]` the tracked wire and the measured wire are the SAME TERM; a `subst`
+    --   would ELIMINATE `q` and every later mention of it would fail to resolve.
+    rw [hq] at hbr hsk hrho ⊢
+    exact bitAt_meas_self dim _ b _ _ hbr hsk rho hrho
+  · exact bitAt_meas_off dim q _ b _ _ hq hbr hsk rho hrho
+
 /-! ### §2.2b ★★★★★★ **THE LOOP RELEASE RULE — one cell ESTABLISHES, the others PRESERVE**
 
 ⚠⚠ **`kz_unrollAsc` CANNOT DO THIS, AND THE REASON IS STRUCTURAL, NOT A GAP.**  `kzLedger` is a
