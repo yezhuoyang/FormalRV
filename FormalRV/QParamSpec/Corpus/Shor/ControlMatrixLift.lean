@@ -1,5 +1,5 @@
 /-
-  **(G2-1), THE MATRIX LIFT — `Com.control?` GETS ITS CHANNEL, ON ITS WHOLE DOMAIN.**
+  **(G2-1), THE MATRIX LIFT — `Com.control?` GETS ITS CHANNEL, ON ITS WELL-TYPED DOMAIN.**
 
   `ProgramRow.lean` §13c names the missing step of (G2-1) as the MATRIX `useq` lift
 
@@ -46,8 +46,16 @@
   ## ⚠ WHAT THIS RETIRES (for whoever lands it)
   `Core/ControlCompile.lean:242-249` says "no theorem anywhere says the term `Com.control? c C`
   MEANS the controlled channel of `C`.  Do not cite this compile as adequate."  After this file
-  that sentence is FALSE: `channelDecomp_control?` is that theorem, on the compiler's whole
-  domain.  `ProgramRow.lean` §13c's "(G2-1) `Com.control?` HAS NO SEMANTICS" and
+  that sentence is FALSE: `channelDecomp_control?` is that theorem.
+  ⚠⚠ **BUT NOT ON THE COMPILER'S *WHOLE* DOMAIN — AN EARLIER DRAFT OF THIS HEADER SAID SO AND WAS
+  WRONG BY ONE HYPOTHESIS.**  `channelDecomp_control?` also needs `Com.LeafWT C`, which
+  `Com.control? q C = some C'` does NOT imply: at `dim = 2`, `q = 0`, `C = Com.embedU (BaseUCom.X 5)`
+  the compile SUCCEEDS (`0 ∉ (X 5).support = [5]`) while `UCom.WellTyped 2 (X 5)` is false.
+  `LeafWT` is a syntactic wire-bound check and is discharged in every witness here, so this is a
+  real but cheap side condition — not a reason to doubt the theorem, and not something to omit
+  when quoting it.
+  ⚠ AND IT IS NOT YET WIRED: nothing in the tree imports this file, so the three docstrings named
+  below still stand as written.  Retiring them is a follow-up edit, not a consequence of landing.  `ProgramRow.lean` §13c's "(G2-1) `Com.control?` HAS NO SEMANTICS" and
   `QParamSpec/ShorR.lean:828`'s open item 3 want the same edit.  `ControlLift.lean`'s ⚠⚠⚠ header
   ("THIS DOES NOT CLOSE (G2-1) AS THE TREE RECORDS IT") is likewise superseded — its §Z coverage
   limit is now a limit of `Relabels`, not of the lane (§6, §7 here).

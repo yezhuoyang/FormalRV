@@ -69,6 +69,7 @@ spec unaryQROMCoh:
           ∧ ancBase + d ≤ posBase
           ∧ posBase + posStride * W ≤ ctlW
           ∧ ctlW < dim
+          ∧ ctlW < cb
           ∧ cb + 2^d - 1 ≤ dim
 
     assumes   {{ Σ k < 2^d . α(k) * ( |k⟩_q[addrBase, addrBase + d)

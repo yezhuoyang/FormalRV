@@ -345,7 +345,7 @@ theorem lkCoh_requires_holds_at_d2 : SProp'.holds lkDefs 64 ctx2 lkCohReq.requir
   have hcb : SExpr.evalF lkDefs 64 ctx2 (SExpr.var "cb") = ((7:Nat):ℂ) := valN_var _ _ _ _ _ rfl
   have hdim : SExpr.evalF lkDefs 64 ctx2 (SExpr.var "dim") = ((10:Nat):ℂ) :=
     valN_var _ _ _ _ _ rfl
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · exact holds_le _ _ _ _ _ 1 2 (valN_lit _ _ _ _) hd (by omega)
   · exact holds_le _ _ _ _ _ 1 2 (valN_lit _ _ _ _) hW (by omega)
   · exact holds_le _ _ _ _ _ 1 1 (valN_lit _ _ _ _) hps (by omega)
@@ -360,6 +360,9 @@ theorem lkCoh_requires_holds_at_d2 : SProp'.holds lkDefs 64 ctx2 lkCohReq.requir
   · exact holds_le _ _ _ _ _ 6 6
       (valN_add _ _ _ _ _ 4 2 hpb (valN_mul _ _ _ _ _ 1 2 hps hW)) hcw (by omega)
   · exact holds_lt _ _ _ _ _ 6 10 hcw hdim (by omega)
+  -- ✅ the `ctlW < cb` repair: `6 < 7`, i.e. `cb = ctlW + 1`, which is what `lkProgC_pin` shows
+  --    the reader injects.  Before the repair this clause was absent and `cb = 0` was admissible.
+  · exact holds_lt _ _ _ _ _ 6 7 hcw hcb (by omega)
   · exact holds_le _ _ _ _ _ 10 10
       (valN_sub _ _ _ _ _ 11 1 (valN_add _ _ _ _ _ 7 4 hcb
         (valN_pow _ _ _ _ _ 2 2 (valN_lit _ _ _ _) hd)) (valN_lit _ _ _ _) (by omega))

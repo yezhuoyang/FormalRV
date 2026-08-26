@@ -248,7 +248,14 @@ def conjuncts : SProp' → List SProp'
   | p        => [p]
 
 theorem lkLookup_requires_arity : (conjuncts lkLookupReq.requires).length = 9 := rfl
-theorem lkCoh_requires_arity    : (conjuncts lkCohReq.requires).length = 9 := rfl
+/-- ✅ **10, NOT 9, SINCE THE `ctlW < cb` REPAIR.**  `unaryQROMCoh` calls `unaryQROMSegCoh` and
+    passes its own `cb` straight through, but its `requires` did not imply the callee's.
+    Five of the six missing clauses ARE derivable from what it already had (with `segLen := W`,
+    `segStride := 0`: `1 ≤ segLen` is `1 ≤ W`; `posSeg = posAt` because `m % W = m` for `m < W`;
+    and `ancBase + d ≤ posBase ≤ posBase + posStride*W ≤ ctlW < dim` gives the other three).
+    **`ctlW < cb` was the one that was not** — satisfiable at `cb = 0`, where the record band
+    collides with the quantum band.  This arity pin is what caught the edit. -/
+theorem lkCoh_requires_arity    : (conjuncts lkCohReq.requires).length = 10 := rfl
 
 /-- ✅ the CALLER's bound now carries `ctlW` — it used to read `2^d - 1 ≤ dim` (no `cb`). -/
 theorem lkLookup_last_requires :
@@ -308,7 +315,7 @@ theorem lkCoh_requires_holds_at_the_separated_point :
     valN_var _ _ _ _ _ rfl
   have hdim : SExpr.evalF lkDefs 64 lkGoodCtx (SExpr.var "dim") = ((6:Nat):ℂ) :=
     valN_var _ _ _ _ _ rfl
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · exact holds_le _ _ _ _ _ 1 1 (valN_lit _ _ _ _) hd (by omega)
   · exact holds_le _ _ _ _ _ 1 2 (valN_lit _ _ _ _) hW (by omega)
   · exact holds_le _ _ _ _ _ 1 1 (valN_lit _ _ _ _) hps (by omega)
@@ -323,6 +330,9 @@ theorem lkCoh_requires_holds_at_the_separated_point :
   · exact holds_le _ _ _ _ _ 4 4
       (valN_add _ _ _ _ _ 2 2 hpb (valN_mul _ _ _ _ _ 1 2 hps hW)) hcw (by omega)
   · exact holds_lt _ _ _ _ _ 4 6 hcw hdim (by omega)
+  -- ✅ the `ctlW < cb` repair: the record band starts ABOVE the quantum band.  `4 < 5` here,
+  --    and `cb = ctlW + 1` is what `lkProgC_pin` shows the reader actually injects.
+  · exact holds_lt _ _ _ _ _ 4 5 hcw hcb (by omega)
   · exact holds_le _ _ _ _ _ 6 6
       (valN_sub _ _ _ _ _ 7 1 (valN_add _ _ _ _ _ 5 2 hcb
         (valN_pow _ _ _ _ _ 2 1 (valN_lit _ _ _ _) hd)) (valN_lit _ _ _ _) (by omega))
