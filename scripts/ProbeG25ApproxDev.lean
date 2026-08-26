@@ -1015,4 +1015,116 @@ theorem gApproxModexp_R_count_parsed (dim mbv Pv W1v w1v mv Dv clv w3v W3av W3bv
     exact cliffApprox_evalF dim mbv Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
       psv o1v o3av o3bv o3cv o4v tanf tbar hD2 hm2 hcl2 hclD hclbig hWa hWb
 
+/-! ### §32h ★★★★★★ **`gApproxModexp` — THE TWENTY-FOURTH COLUMN, WELDED** -/
+
+set_option maxHeartbeats 1000000 in
+/-- ★★★★★★ **`gApproxModexp`'s COLUMN HOLDS** — `toffoli`, `t`, `clifford`, `rot`, `meas`, on the
+    ELABORATED call, at ABSTRACT widths, over `P` whole primes and a tail.
+
+★ FAITHFULNESS: `clifford`, `t` and `meas` are INTERNAL CONSISTENCY only.  Gidney 2025 publishes
+Toffolis and qubits; no Clifford, T or measurement column exists in the paper. -/
+theorem gApproxModexp_R_count_parsed_holds
+    (dim mbv Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+     psv o1v o3av o3bv o3cv o4v cbv : Nat) (tanf tbar : Nat → Nat)
+    (env : VarEnv) (off : Nat) (aenv : ArrEnv) (mm : MapExpr) (hm : mm.isId = true)
+    (hanf : aenv.find? (fun p => p.1 == "Tanf") = some ("Tanf", tanf))
+    (hbar : aenv.find? (fun p => p.1 == "Tbar") = some ("Tbar", tbar))
+    (hmb : (GExpr.var "maskBits").eval env aenv = mbv)
+    (hP : (GExpr.var "P").eval env aenv = Pv)
+    (hW1 : (GExpr.var "W1").eval env aenv = W1v)
+    (hw1 : (GExpr.var "w1").eval env aenv = w1v)
+    (hmv : (GExpr.var "m").eval env aenv = mv)
+    (hDv : (GExpr.var "D").eval env aenv = Dv)
+    (hcl : (GExpr.var "cl").eval env aenv = clv)
+    (hw3 : (GExpr.var "w3").eval env aenv = w3v)
+    (hWA : (GExpr.var "W3a").eval env aenv = W3av)
+    (hWB : (GExpr.var "W3b").eval env aenv = W3bv)
+    (hell : (GExpr.var "ell").eval env aenv = eLv + 1)
+    (hw4 : (GExpr.var "w4").eval env aenv = w4v)
+    (hW4 : (GExpr.var "W4").eval env aenv = W4v)
+    (hfv : (GExpr.var "f").eval env aenv = eFv + 1)
+    (htr : (GExpr.var "trunc").eval env aenv = trv)
+    (hps : (GExpr.var "primeStride").eval env aenv = psv)
+    (ho1 : (GExpr.var "offL1").eval env aenv = o1v)
+    (ho3b : (GExpr.var "offL3b").eval env aenv = o3bv)
+    (ho3c : (GExpr.var "offL3c").eval env aenv = o3cv)
+    (ho4 : (GExpr.var "offL4").eval env aenv = o4v)
+    (hPm1 : ∀ k, k < Pv → (GExpr.idx "Pm1" (GExpr.lit k)).eval env aenv = pAtN k - 1)
+    (hPmod : ∀ k, k < Pv → (GExpr.idx "Pmod" (GExpr.lit k)).eval env aenv = pAtN k)
+    (hw12 : 2 ≤ w1v) (hD2 : 2 ≤ Dv) (hcl2 : 2 ≤ clv) (hw3p : 1 ≤ w3v) (hw4p : 2 ≤ w4v)
+    (hm2 : W1v * w1v < mv + w1v) (hclD : clv ≤ Dv) (hclbig : 65171 ≤ 2 ^ clv)
+    (hWa : 2 ≤ W3av) (hWb : 1 ≤ W3bv) :
+    SpecCost env aenv
+      (elabAt gGadgets aenv (off + 58) env (Circ.call "gApproxModexp" [.lit cbv] mm))
+      gApproxReq gDefs 64
+      (gCtxAM dim mbv Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+         psv o1v o3av o3bv o3cv o4v tanf tbar) :=
+  Meaning.SpecCost.intro
+    (gApproxModexp_elab_cost env env off (.lit cbv) mm hm
+      mbv Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv psv o1v o3bv o3cv o4v
+      tanf tbar hanf hbar hmb hP hW1 hw1 hmv hDv hcl hw3 hWA hWB hell hw4 hW4 hfv htr hps
+      ho1 ho3b ho3c ho4 hPm1 hPmod hw12 hD2 hcl2 hw3p hw4p)
+    (gApproxModexp_R_count_parsed dim mbv Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
+      psv o1v o3av o3bv o3cv o4v tanf tbar hD2 hm2 hcl2 hclD hclbig hWa hWb)
+
+/-! ### §32i ⚠⚠ THE CONTROLS -/
+
+/-- ★ THE WITNESS ENVIRONMENT.  ⚠ `P = 2`, NOT `1`, AND NOT BY ACCIDENT: `cliffOnePrime(i)` reads
+    `pAt(i)`, and `pAt(0) = 35597 ≠ 44071 = pAt(1)`, so at `P = 2` the `clifford` Σ is a sum of TWO
+    DIFFERENT terms.  At `P = 1` a ledger that had dropped the `i`-dependence entirely would still
+    match. -/
+def gAMEnv : VarEnv :=
+  [ ("maskBits", 1), ("P", 2)
+  , ("W1", 1), ("w1", 2), ("m", 2), ("D", 17), ("cl", 16)
+  , ("w3", 2), ("W3a", 8), ("W3b", 8), ("ell", 16), ("w4", 2), ("W4", 1), ("f", 2)
+  , ("trunc", 4), ("primeStride", 8192)
+  , ("offL1", 0), ("offL3a", 1024), ("offL3b", 2048), ("offL3c", 3072), ("offL4", 4096) ]
+
+/-- ⚠⚠ **`Pmod` AND `Pm1` ARE `pAt` AND `pAt − 1` HERE, AND THAT IS THE PRECONDITION, NOT A
+    CONVENIENCE.**  `spec gOnePrime`'s conjuncts 4 and 5 say exactly this; `spec gApproxModexp`
+    does not say it, which is why it is a hypothesis of the theorem above and a table here. -/
+def gAMArr : ArrEnv :=
+  [ ("Tanf", fun j => (7 * j + 3) % 8), ("Tbar", fun j => (7 * j + 8) % 8)
+  , ("Pmod", pAtN), ("Pm1", fun k => pAtN k - 1) ]
+
+/-- ⚠⚠⚠ **ANTI-VACUITY, AT A POINT WHERE ALL 24 CONJUNCTS OF `spec gApproxModexp`'s OWN `requires`
+    HOLD — AND ALL 9 OF ITS CALLEE'S THAT IT DOES NOT STATE.**
+
+`python scripts/ProbeG25OnePrimeAdmissible.py --approx` prints both lists, labelled, at
+
+    P = 2  maskBits = 1  D = 17  cl = 16  ell = 16  w3 = 2  W3a = 8  W3b = 8
+    w1 = 2  W1 = 1  m = 2  w4 = 2  W4 = 1  f = 2
+    expBase 0  dlogBase 2  accBase 59  resBase 71  helpBase 125  addrBase 179
+    ppBase 187  top 203  cb 0  recBase 27295  recTop 27345  dim 27345
+
+and reports **33 of 33 TRUE — 24 from the block's OWN `requires`, 9 from its CALLEE's and ABSENT
+from its own**.  `--i 1` separately confirms `spec gOnePrime` is ADMISSIBLE at the SECOND prime,
+both `∀`-conjuncts over their own full range — so the chain is real at every link this witness
+uses, not only at `i = 0`.
+
+★ **`spec gApproxModexp` HAS NO BINDER PREFIX** — the block opens straight into `requires`.
+Checked, not assumed.
+
+⚠ `P = 2` AND `D > cl` AND `W3a > 2` ARE ALL LOAD-BEARING.  `P = 1` would let a ledger that
+dropped `cliffOnePrime`'s `i`-dependence pass; `D = cl` empties the `gLoop2`/`gUnloop2` loops;
+`W3a = 2` empties the `gLoop3`/`gUnloop3` round loops. -/
+theorem gApproxModexp_column_is_satisfiable :
+    SpecCost gAMEnv gAMArr
+      (elabAt gGadgets gAMArr (0 + 58) gAMEnv
+        (Circ.call "gApproxModexp" [.lit 0] MapExpr.idM))
+      gApproxReq gDefs 64
+      (gCtxAM 27345 1 2 1 2 2 17 16 2 8 8 15 2 1 1 4 8192 0 1024 2048 3072 4096
+        (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)) :=
+  gApproxModexp_R_count_parsed_holds 27345 1 2 1 2 2 17 16 2 8 8 15 2 1 1 4
+    8192 0 1024 2048 3072 4096 0
+    (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8) gAMEnv 0 gAMArr MapExpr.idM rfl
+    rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl
+    (fun k _ => rfl) (fun k _ => rfl)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+
+theorem gApproxModexp_unelaborated_call_refuses_to_price (env : VarEnv) (aenv : ArrEnv) :
+    Circ.cost? env aenv (Circ.call "gApproxModexp" [.lit 0] MapExpr.idM) = none :=
+  rfl
+
 end FormalRV.Audit.Gidney2025.ResourceProof
