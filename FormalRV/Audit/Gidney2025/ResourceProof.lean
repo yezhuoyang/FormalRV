@@ -8098,6 +8098,178 @@ theorem l4StepCost_moves_with_each_table_separately :
       ≠ (l4StepCost 4 1 0 3 (fun _ => 0) (fun _ => 0)).cliff :=
   ⟨by decide, by decide⟩
 
+/-! ### §26g ★★★★★★ **`gLoop4Step` — THE EIGHTEENTH COLUMN, WELDED**
+
+§25 proved the circuit half (`gLoop4Step_elab_cost`, fuel `f + 32`); §26a-f built the spec half's
+vocabulary.  They meet here, and they meet on `l4StepCost` — the SAME term on both sides, so the
+weld is a composition and not a transcription. -/
+
+qparmspec_def gL4StepReq from "FormalRV/Audit/Gidney2025/70_Gidney2025.prog" for "gLoop4Step"
+
+theorem gLoop4Step_resource_is_the_parse :
+    gL4StepReq.resource =
+      [ (ResKey.toffoli, .app "toffL4Step" [.var "w4", .var "f"])
+      , (ResKey.t, .mul (.lit 7) (.app "toffL4Step" [.var "w4", .var "f"]))
+      , (ResKey.rot, .lit 0)
+      , (ResKey.meas, .app "measL4Step" [.var "w4", .var "f"])
+      , (ResKey.clifford,
+          .app "cliffL4Step" [.var "w4", .var "f", .var "trunc", .var "tOff"]) ] := rfl
+
+/-- ★ FIVE keys, all five `specCostOK`-constrained, and — as in §22 — **no hypothesis at all on the
+    SPEC side**.  Writing `f = e + 1` is what buys that: it is the block's own `1 ≤ f`, and it makes
+    `cliffAdd(f+1)`'s `14·(e+2) − 15` and `cliffCmp(f+1)`'s `13·(e+2) − 3` honest ℕ subtractions.
+    ⚠ `2 ≤ w4` is spent on the CIRCUIT half only (`lookupPP`'s `1 ≤ a`); `toffVent` needs no width
+    hypothesis at all, because `n/2 ≤ n` holds for every `n`. -/
+theorem gLoop4Step_R_count_parsed (dim w4 e trv tv : Nat) (tanf tbar : Nat → Nat) :
+    specCostOK gL4StepReq gDefs 64 (gCtxL4S dim w4 (e + 1) trv tv tanf tbar)
+      (l4StepCost w4 e tv trv tanf tbar) := by
+  intro key val hmem
+  rw [gLoop4Step_resource_is_the_parse] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
+  have hw : SExpr.evalF gDefs 63 (gCtxL4S dim w4 (e + 1) trv tv tanf tbar) (SExpr.var "w4")
+      = ((w4 : ℕ) : ℂ) := by rw [evalF_var_any, look_l4w]
+  have hf : SExpr.evalF gDefs 63 (gCtxL4S dim w4 (e + 1) trv tv tanf tbar) (SExpr.var "f")
+      = (((e + 1 : ℕ)) : ℂ) := by rw [evalF_var_any, look_l4f]
+  have htoff : SExpr.evalF gDefs 64 (gCtxL4S dim w4 (e + 1) trv tv tanf tbar)
+      (.app "toffL4Step" [.var "w4", .var "f"])
+      = (((l4StepCost w4 e tv trv tanf tbar).toff : ℕ) : ℂ) := by
+    simp only [l4StepCost]
+    exact toffL4Step_app_value 61 _ _ _ w4 (e + 1) hw hf
+  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
+  · exact toI_of_natCast_eq (m := (l4StepCost w4 e tv trv tanf tbar).toff) htoff
+  · refine toI_of_natCast_eq (m := (l4StepCost w4 e tv trv tanf tbar).t) ?_
+    rw [evalF_mul_nat gDefs 64 _ _ _ 7 _ (evalF_lit_any _ _ _ _) htoff]
+    simp only [l4StepCost]
+  · refine toI_of_natCast_eq (m := (l4StepCost w4 e tv trv tanf tbar).rot) ?_
+    rw [evalF_lit_any]
+    simp [l4StepCost]
+  · refine toI_of_natCast_eq (m := (l4StepCost w4 e tv trv tanf tbar).meas) ?_
+    simp only [l4StepCost]
+    exact measL4Step_app_value 61 _ _ _ w4 (e + 1) hw hf
+  · exact toI_of_natCast_eq (m := (l4StepCost w4 e tv trv tanf tbar).cliff)
+      (cliffL4Step_app_value 59 _ _ _ _ _ w4 e trv tv tanf tbar
+        (fun j => (gCtxL4S_arrs dim w4 (e + 1) trv tv tanf tbar j).1)
+        (fun j => (gCtxL4S_arrs dim w4 (e + 1) trv tv tanf tbar j).2)
+        (by rw [evalF_var_any, look_l4w]) (by rw [evalF_var_any, look_l4f])
+        (by rw [evalF_var_any, look_l4tr]) (by rw [evalF_var_any, look_l4t]))
+
+/-- ★★★★★★ **`gLoop4Step`'s COLUMN HOLDS** — `toffoli`, `t`, `clifford`, `rot`, `meas`, on the
+    ELABORATED call, against a REAL `Tanf` AND a REAL `Tbar`.
+
+⚠⚠ THE `ArrEnv` IS LEFT GENERAL AND CONSTRAINED BY TWO `find?` HYPOTHESES, one per table.  §20i's
+weld could hardcode `[("Tanf", tb)]` because `lookupPP` reads one table; a step that reads two must
+say so, and the two `find?`s are what forbid an environment that carries only one.
+
+★ FAITHFULNESS: `clifford`, `t` and `meas` are INTERNAL CONSISTENCY only.  Gidney 2025 publishes
+Toffolis and qubits (`tbl:logical-costs`) and Additions|Lookups|Phaseups|Toffolis
+(`tbl:subroutine-tallies`) — **no Clifford, T or measurement column exists in the paper**, so those
+three keys say "the circuit agrees with our own `resource` line", never "the circuit agrees with
+Gidney". -/
+theorem gLoop4Step_R_count_parsed_holds (dim w4v e trv tv : Nat) (tanf tbar : Nat → Nat)
+    (env : VarEnv) (off : Nat) (aenv : ArrEnv)
+    (wE fE trE rbE abE adE pbE jE tE cbE : GExpr) (mm : MapExpr) (hm : mm.isId = true)
+    (hanf : aenv.find? (fun p => p.1 == "Tanf") = some ("Tanf", tanf))
+    (hbar : aenv.find? (fun p => p.1 == "Tbar") = some ("Tbar", tbar))
+    (hwE : wE.eval env aenv = w4v) (hfE : fE.eval env aenv = e + 1)
+    (htrE : trE.eval env aenv = trv) (htE : tE.eval env aenv = tv)
+    (hw : 2 ≤ w4v) :
+    SpecCost env aenv
+      (elabAt gGadgets aenv (off + 32) env
+        (Circ.call "gLoop4Step" [wE, fE, trE, rbE, abE, adE, pbE, jE, tE, cbE] mm))
+      gL4StepReq gDefs 64 (gCtxL4S dim w4v (e + 1) trv tv tanf tbar) :=
+  Meaning.SpecCost.intro
+    (gLoop4Step_elab_cost env env off wE fE trE rbE abE adE pbE jE tE cbE mm hm
+      w4v e tv trv tanf tbar hanf hbar hwE hfE htrE htE hw)
+    (gLoop4Step_R_count_parsed dim w4v e trv tv tanf tbar)
+
+/-- ⚠ ANTI-VACUITY, **INSIDE `gLoop4Step`'s OWN `requires`**, at the pre-flight's own admissible
+    point `W4 = 2, ell = 2, j = 0, f = 2, trunc = 2000000, P = 1` widened to `w4 = 4`, with
+    `i = 0`, `offL4 = 0` (a free program `param`, so this is a CHOICE and not a claim about a fixed
+    constant), `resBase = accBase = 0`, `addrBase = 12`, `ppBase = 16`, `cb = 0`, `dim = 256`,
+    `recTop = 64`, `acc < 2^(f+1) = 8`:
+
+      `2 ≤ w4`                                        → `2 ≤ 4`                        ✓
+      `1 ≤ f`                                         → `1 ≤ 2`                        ✓
+      `0 < trunc`                                     → `0 < 2000000`                  ✓
+      `ell + 1 ≤ W4*w4`                               → `3 ≤ 8`                        ✓
+      `j < W4`                                        → `0 < 2`                        ✓
+      `tOff = i*primeStride + offL4 + j*2*2^w4`       → `0 = 0 + 0 + 0`                ✓
+      `acc + W4*(Mtrunc(765770679491,20) − 1) < trunc`→ `7 + 2*730294 < 2000000`       ✓
+      `resBase ≤ accBase`                             → `0 ≤ 0`                        ✓
+      `accBase + 3*(f+2) ≤ addrBase`                  → `0 + 12 = 12 ≤ 12`             ✓
+      `addrBase + w4 ≤ ppBase`                        → `12 + 4 = 16 ≤ 16`             ✓
+      `ppBase + 2^w4 ≤ dim`                           → `16 + 16 = 32 ≤ 256`           ✓
+      `cb + 2*(2^w4−w4) + 5f + 2^(w4//2) + 2^(w4−w4//2) − w4 ≤ recTop`
+                                                      → `0+24+10+4+4−4 = 38 ≤ 64`      ✓
+      `recTop ≤ dim`                                  → `64 ≤ 256`                     ✓ -/
+theorem gLoop4Step_column_is_satisfiable :
+    SpecCost [] [("Tanf", fun i => i), ("Tbar", fun i => i)]
+      (elabAt gGadgets [("Tanf", fun i => i), ("Tbar", fun i => i)] (0 + 32) []
+        (Circ.call "gLoop4Step"
+          [.lit 4, .lit 2, .lit 2000000, .lit 0, .lit 0, .lit 12, .lit 16, .lit 0, .lit 0,
+           .lit 0] MapExpr.idM))
+      gL4StepReq gDefs 64 (gCtxL4S 256 4 2 2000000 0 (fun i => i) (fun i => i)) :=
+  gLoop4Step_R_count_parsed_holds 256 4 1 2000000 0 (fun i => i) (fun i => i) [] 0
+    [("Tanf", fun i => i), ("Tbar", fun i => i)]
+    (.lit 4) (.lit 2) (.lit 2000000) (.lit 0) (.lit 0) (.lit 12) (.lit 16) (.lit 0) (.lit 0)
+    (.lit 0) MapExpr.idM rfl rfl rfl rfl rfl rfl rfl (by norm_num)
+
+/-- ★ …and the witness prices to a NONZERO vector on FOUR of the five keys.  The `433` decomposes
+    as `8 + 89 + 27 + 6 + 30 + 89 + 36 + 6 + 82 + 60`: two `cxCascade(4)`, two `lookupPP(4, 3)`
+    cubes reading a REAL `Tanf` (`65 + 24` each), one `cliffAdd(3)`, two `mxDescending(3)`, the
+    inlined `gidneyModAddBack` (`0 + 28 + 2` — `trunc = 2000000` is divisible by `2^7`, so its
+    popcount below bit 3 is **zero**), one `gidneyCompare(3)`, and the two vent bands `82` and `60`
+    reading a REAL `Tbar`. -/
+theorem gLoop4Step_witness_cost_is_nonzero :
+    l4StepCost 4 1 0 2000000 (fun i => i) (fun i => i)
+      = { t := 217, toff := 31, cliff := 433, meas := 38 } := by
+  simp only [l4StepCost, lookupPPCost, cxTableN, cliffPPTotalN, toffVentN, Cost.mk.injEq]
+  refine ⟨by decide, by decide, by decide, by decide⟩
+
+/-- ⚠⚠⚠ **AND BOTH TABLES ARE LOAD-BEARING, SEPARATELY.**  This is the control the sibling paper's
+    latent `3*czUnlookup` defect needed and did not have: it was **invisible at `Tbar ≡ 0`**.
+
+  `Tbar ≡ 0` alone drops `clifford` by `120` — the two vent bands' `3·czVent` terms, `60` each.
+  `Tanf ≡ 0` alone drops it by `48` — the two `cxTable` terms, `Σ_{s<16} popCount(s,3) = 24` each.
+
+★ THE TWO DEFICITS ARE DIFFERENT NUMBERS, so a column that read one table through the other's
+  channel would not survive this check either. -/
+theorem gLoop4Step_column_is_not_table_blind :
+    (l4StepCost 4 1 0 2000000 (fun i => i) (fun i => i)).cliff = 433
+  ∧ (l4StepCost 4 1 0 2000000 (fun i => i) (fun _ => 0)).cliff = 313
+  ∧ (l4StepCost 4 1 0 2000000 (fun _ => 0) (fun i => i)).cliff = 385
+  ∧ (l4StepCost 4 1 0 2000000 (fun _ => 0) (fun _ => 0)).cliff = 265 := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;>
+    · simp only [l4StepCost, lookupPPCost, cxTableN, cliffPPTotalN, toffVentN]; decide
+
+/-- ⚠⚠ **THE VENT IS NOT FREE, AND IT IS NOT INVISIBLE.**  `toffVent` moves the Toffoli AND the
+    measurement lines and NOT the Clifford line; `czVent` moves the Clifford line and NOT the
+    Toffoli line.  Both are checked here because a ledger that folded them together would agree on
+    the total and be wrong on both keys. -/
+theorem gLoop4Step_vent_moves_the_right_keys :
+    (l4StepCost 4 1 0 2000000 (fun i => i) (fun i => i)).toff
+      = 2 * (2 ^ 4 - 4 - 1) + 3 * 2 + 1 + toffVentN 4
+  ∧ toffVentN 4 = 2
+  ∧ (l4StepCost 4 1 0 2000000 (fun i => i) (fun i => i)).toff
+      = (l4StepCost 4 1 0 2000000 (fun _ => 0) (fun _ => 0)).toff :=
+  ⟨rfl, by decide, rfl⟩
+
+theorem gLoop4Step_unelaborated_call_refuses_to_price (env : VarEnv) (tanf tbar : Nat → Nat) :
+    Circ.cost? env [("Tanf", tanf), ("Tbar", tbar)]
+      (Circ.call "gLoop4Step"
+        [.lit 4, .lit 2, .lit 2000000, .lit 0, .lit 0, .lit 12, .lit 16, .lit 0, .lit 0, .lit 0]
+        MapExpr.idM) = none :=
+  rfl
+
+#print axioms gLoop4Step_resource_is_the_parse
+#print axioms gLoop4Step_R_count_parsed
+#print axioms gLoop4Step_R_count_parsed_holds
+#print axioms gLoop4Step_column_is_satisfiable
+#print axioms gLoop4Step_witness_cost_is_nonzero
+#print axioms gLoop4Step_column_is_not_table_blind
+#print axioms gLoop4Step_vent_moves_the_right_keys
+#print axioms gLoop4Step_unelaborated_call_refuses_to_price
+
 #print axioms gCliffCmp_lookup
 #print axioms gToffVent_lookup
 #print axioms gCzVent_lookup
