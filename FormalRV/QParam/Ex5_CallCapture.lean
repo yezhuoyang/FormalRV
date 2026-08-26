@@ -328,6 +328,8 @@ theorem eval_subst_litσ (aenv : ArrEnv) (env : VarEnv) (σ : List (String × GE
   | pow a b iha ihb => simp only [GExpr.subst, GExpr.eval, iha, ihb]
   | mod a b iha ihb => simp only [GExpr.subst, GExpr.eval, iha, ihb]
   | idx n i ih => simp only [GExpr.subst, GExpr.eval, ih]
+  | ifLt x y u w ihx ihy ihu ihw =>
+      simp only [GExpr.subst, GExpr.eval, ihx, ihy, ihu, ihw]
 
 theorem eval_subst_litσ_pred (aenv : ArrEnv) (env : VarEnv) (σ : List (String × GExpr)) :
     ∀ (p : GPred), (p.subst σ).eval env aenv = (p.subst (litσ aenv env σ)).eval env aenv := by
@@ -367,6 +369,13 @@ theorem eval_cons_notFree (aenv : ArrEnv) (s : String) (k : Nat) (env : VarEnv) 
   | mod a b iha ihb =>
       intro h; obtain ⟨ha, hb⟩ := split _ _ s h; simp only [GExpr.eval, iha ha, ihb hb]
   | idx n i ih => intro h; simp only [GExpr.eval, ih h]
+  -- ★ three peels of the binary `split`: `ifLt`'s `freeVars` is a right-nested append.
+  | ifLt x y u w ihx ihy ihu ihw =>
+      intro h
+      obtain ⟨hx, h1⟩ := split _ _ s h
+      obtain ⟨hy, h2⟩ := split _ _ s h1
+      obtain ⟨hu, hw⟩ := split _ _ s h2
+      simp only [GExpr.eval, ihx hx, ihy hy, ihu hu, ihw hw]
 
 /-- **CAPTURE-FREEDOM IS EXACTLY WHAT MAKES THE LITERALISATION BINDER-INDEPENDENT.** -/
 theorem litσ_cons_of_avoids (aenv : ArrEnv) (env : VarEnv) (v : String) (k : Nat)

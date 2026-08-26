@@ -790,6 +790,7 @@ theorem flatAt_comp : ∀ (c : Circ), isGround c = true → ∀ d1 d2 : Nat,
       | pow _ _ => simp [isLitE] at h
       | mod _ _ => simp [isLitE] at h
       | idx _ _ => simp [isLitE] at h
+      | ifLt _ _ _ _ => simp [isLitE] at h
   | ite _ _ _ _ _ => intro h; simp [isGround] at h
   | seq a b iha ihb =>
       intro h d1 d2
@@ -828,6 +829,7 @@ theorem isFlat_flatAt : ∀ (c : Circ), isGround c = true → ∀ d : Nat,
       | pow _ _ => simp [isLitE] at h
       | mod _ _ => simp [isLitE] at h
       | idx _ _ => simp [isLitE] at h
+      | ifLt _ _ _ _ => simp [isLitE] at h
   | ite _ _ _ _ _ => intro h; simp [isGround] at h
   | seq a b iha ihb =>
       intro h d
@@ -892,6 +894,7 @@ theorem isGround_flatAt : ∀ (c : Circ), isGround c = true → ∀ d : Nat,
       | pow _ _ => simp [isLitE] at h
       | mod _ _ => simp [isLitE] at h
       | idx _ _ => simp [isLitE] at h
+      | ifLt _ _ _ _ => simp [isLitE] at h
   | ite _ _ _ _ _ => intro h; simp [isGround] at h
   | seq a b iha ihb =>
       intro h d

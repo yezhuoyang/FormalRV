@@ -496,6 +496,9 @@ theorem eval_congr {e₁ e₂ : VarEnv} (h : EnvEq e₁ e₂) (aenv : ArrEnv) :
   | pow a b iha ihb => simp only [GExpr.eval, iha, ihb]
   | mod a b iha ihb => simp only [GExpr.eval, iha, ihb]
   | idx n i ih => simp only [GExpr.eval, ih]
+  -- ★ `ifLt` transfers like every other node: `eval` branches on the two comparands, and the IHs
+  --   already equate all four subexpressions.
+  | ifLt x y a b ihx ihy iha ihb => simp only [GExpr.eval, ihx, ihy, iha, ihb]
 
 theorem pred_congr {e₁ e₂ : VarEnv} (h : EnvEq e₁ e₂) (aenv : ArrEnv) :
     ∀ p : GPred, p.eval e₁ aenv = p.eval e₂ aenv := by
@@ -645,6 +648,20 @@ theorem eval_ground : ∀ (e : GExpr), GroundE e = true → ∀ (e₁ e₂ : Var
       intro h e₁ e₂ aenv
       have hi : GroundE i = true := (groundE_iff i).mpr ((groundE_iff _).mp h)
       simp only [GExpr.eval, ih hi e₁ e₂ aenv]
+  -- ★ `split` is stated for a BINARY node, so it does not reach a 4-ary one; the append is peeled
+  --   directly.  `freeVars` of `ifLt` is `x ++ (y ++ (a ++ b))` — `++` is right-associative.
+  | ifLt x y a b ihx ihy iha ihb =>
+      intro h e₁ e₂ aenv
+      -- ⚠ `GExpr.freeVars` does NOT reduce by `rfl` here (it threads a `bound` argument), so the
+      --   append form has to be produced by `simp`, not by a type ascription.
+      have h0 := (groundE_iff _).mp h
+      simp only [GExpr.freeVars, List.append_eq_nil_iff] at h0
+      obtain ⟨hx, hy, ha, hb⟩ := h0
+      simp only [GExpr.eval,
+        ihx ((groundE_iff x).mpr hx) e₁ e₂ aenv,
+        ihy ((groundE_iff y).mpr hy) e₁ e₂ aenv,
+        iha ((groundE_iff a).mpr ha) e₁ e₂ aenv,
+        ihb ((groundE_iff b).mpr hb) e₁ e₂ aenv]
 
 /-- The environment a substitution *is*, once its arguments are evaluated. -/
 def sigmaEval (σ : List (String × GExpr)) (env : VarEnv) : VarEnv :=
@@ -1003,6 +1020,14 @@ theorem eval_cons_notFree : ∀ (e : GExpr) (s : String), s ∉ e.freeVars [] �
   | idx n i ih =>
       intro s h k env aenv
       simp only [GExpr.eval, ih s h k env aenv]
+  -- ★ three peels of the same binary `split`, since `ifLt`'s `freeVars` is a right-nested append.
+  | ifLt x y a b ihx ihy iha ihb =>
+      intro s h k env aenv
+      obtain ⟨hx, h1⟩ := split _ _ s h
+      obtain ⟨hy, h2⟩ := split _ _ s h1
+      obtain ⟨ha, hb⟩ := split _ _ s h2
+      simp only [GExpr.eval, ihx s hx k env aenv, ihy s hy k env aenv,
+        iha s ha k env aenv, ihb s hb k env aenv]
 
 /-- **★ CAPTURE-FREEDOM DISCHARGES THE LOOP RULES' OBLIGATION** — the weaker hypothesis that
 `GroundSub` was only ever a special case of. -/
