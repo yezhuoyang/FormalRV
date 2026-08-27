@@ -1842,7 +1842,10 @@ import FormalRV.PPM.Proofs.SmallPauli
 --   is entitled to ASSUME the source triple; for a one-`X` program it need not, so `90_Pauli`'s
 --   chain rests on nothing assumed.  ⚠ The proof is `Corpus/Primer/Proof.lean`'s `probe_correct`
 --   arm for arm — a second idiom for the same obligation would be duplication.
-import FormalRV.PPM.Proofs.SmallProgSpecs
+-- ⚠ RENAMED 2026-08-26 (`FormalRV/PPM/Proofs/SmallProgSpecs.lean` ->
+--   `FormalRV/QParamSpec/Corpus/Small/Proof.lean`); this import was left pointing at the old
+--   path and `lake build` failed with `no such file or directory` rather than a Lean error.
+import FormalRV.QParamSpec.Corpus.Small.Proof
 
 -- ★ 2026-08-24 — **THE TWO PAPER ARTIFACTS, BOUND.**  `Targets` covers the SIMPLE exercises;
 -- `60_GE2021.qppm` (1764 lines, 35 gadgets) and `70_Gidney2025.qppm` (2351 lines, 50 gadgets)

@@ -18,6 +18,9 @@
     Semantic.Fanout      `qclaFanout`, `qclaFanoutInv`
     Semantic.RelocAdder  `relocAdder`
     Semantic.SmallRows   `hadamards`, `cxExpMeasure`
+    Semantic.MulConst    `mulInPlaceConst`, `mulFromLowConst` — the ALGORITHM is SHARED, in
+                         `QParamSpec.Corpus.MulConstBasis`: `60_GE2021.prog` declares the same two
+                         blocks with the same spec over the same 13 gadgets
 
   ⚠ EACH PART BINDS THE `.prog` ITSELF.  `scripts/survey_basis_rows.py` scans only Lean files that
   bind it, so a row in a file with no `qparmspec_def` would be PROVED AND UNCOUNTED.
@@ -26,4 +29,4 @@
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
-import FormalRV.Audit.CainXu2026.Semantic.SmallRows
+import FormalRV.Audit.CainXu2026.Semantic.MulConst

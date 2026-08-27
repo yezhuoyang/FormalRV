@@ -2025,6 +2025,36 @@ theorem stride_zipIdx_mem (a st n : Nat) (q : Nat × Nat)
   simp only [strideWires, List.getElem_map, List.getElem_range, Nat.sub_zero] at hget
   exact ⟨hlt, hget⟩
 
+/-- ★★★★ **A BAND WRITE ONLY READS THE BITS IT HAS CELLS FOR.**  Two values agreeing below `n`
+    give the SAME band write.  ⚠ This is what lets a row quote `Nat.xor` (which `omega` and
+    `Nat.testBit_xor` understand) while its `ensures` says `xorN` (which is a `define`): the two
+    are equal on bits `< n` and the band never looks higher. -/
+theorem writeBits_stride_congr (a st n : Nat) (hst : 0 < st) (V W : Nat) (f : BasisFn)
+    (h : ∀ j, j < n → Nat.testBit V j = Nat.testBit W j) :
+    writeBits (strideWires a st n) V f = writeBits (strideWires a st n) W f := by
+  funext x
+  by_cases hx : ∃ i, i < n ∧ x = a + st * i
+  · obtain ⟨i, hi, rfl⟩ := hx
+    rw [writeBits_stride_at a st V hst n f i hi, writeBits_stride_at a st W hst n f i hi]
+    exact h i hi
+  · push_neg at hx
+    rw [writeBits_stride_off a st V n f x (fun i hi he => absurd he (hx i hi)),
+        writeBits_stride_off a st W n f x (fun i hi he => absurd he (hx i hi))]
+
+/-- ⚠⚠ **A `Nat`-VS-NOTATION SPELLING BRIDGE, AND IT IS LOAD-BEARING.**  Rail's
+`valN_xor` concludes at `Nat.xor x y` (it is stated over `Nat`), while core's bit lemmas
+(`Nat.testBit_xor`, `Nat.xor_zero`) are stated at the `^^^` notation.  The two are `rfl`, but
+`rw` matches SYNTACTICALLY and reports "did not find an occurrence" — which reads like a wrong
+lemma rather than a spelling.  One `rfl` bridge, used by every band row.
+
+★ Moved here from `CainXu2026/Semantic/QclaBands.lean` (2026-08-26) when the shared
+`Corpus.ConstPrepBasis` needed it: a spelling bridge is a rail fact, not a paper's. -/
+theorem nat_xor_eq (x y : Nat) : Nat.xor x y = x ^^^ y := rfl
+
+/-- ⚠ …and the SAME gap for AND.  `Nat.land` is what `andNN` is written over; core's
+`Nat.testBit_land` is stated at `&&&`. -/
+theorem nat_land_eq (x y : Nat) : Nat.land x y = x &&& y := rfl
+
 /-- ★★★★★ **ONE UPDATE ON A STRIDED BAND** — §9c's twin, at stride 2 (the corpus's only stride).
     Writing `w`'s bit `j` onto `v`'s band write yields `w`'s, provided they agree off bit `j`.
 

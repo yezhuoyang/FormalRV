@@ -44,21 +44,10 @@ these rows go through §4's `specTriple_of_basis_relabel` directly, with §9e re
 
 /-! ### §4a TWO BAND FACTS §9e did not have — both about the STRIDED band, both one `funext` -/
 
-/-- ★★★★ **A BAND WRITE ONLY READS THE BITS IT HAS CELLS FOR.**  Two values agreeing below `n`
-    give the SAME band write.  ⚠ This is what lets a row quote `Nat.xor` (which `omega` and
-    `Nat.testBit_xor` understand) while its `ensures` says `xorN` (which is a `define`): the two
-    are equal on bits `< n` and the band never looks higher. -/
-theorem writeBits_stride_congr (a st n : Nat) (hst : 0 < st) (V W : Nat) (f : BasisFn)
-    (h : ∀ j, j < n → Nat.testBit V j = Nat.testBit W j) :
-    writeBits (strideWires a st n) V f = writeBits (strideWires a st n) W f := by
-  funext x
-  by_cases hx : ∃ i, i < n ∧ x = a + st * i
-  · obtain ⟨i, hi, rfl⟩ := hx
-    rw [writeBits_stride_at a st V hst n f i hi, writeBits_stride_at a st W hst n f i hi]
-    exact h i hi
-  · push_neg at hx
-    rw [writeBits_stride_off a st V n f x (fun i hi he => absurd he (hx i hi)),
-        writeBits_stride_off a st W n f x (fun i hi he => absurd he (hx i hi))]
+-- ★ `writeBits_stride_congr` MOVED TO `CorpusRail` §9e (2026-08-26): both papers'
+--   `mulInPlaceConst` reaches it through the shared `Corpus.ConstPrepBasis`, and a
+--   band-write congruence is a RAIL fact, not a Cain-Xu one.  Every use below now
+--   resolves to Rail's, through this file's `open ... CorpusRail`.
 
 -- ★ `stride_cells` MOVED TO `CorpusRail` §9e (2026-08-25): `70_Gidney2025.prog`'s
 --   `mzDescending` needs the same cell count, and a second copy would be a second rail.
@@ -95,11 +84,9 @@ Rail's `valN_xor` concludes at `Nat.xor x y` (it is stated over `Nat`), while co
 (`Nat.testBit_xor`, `Nat.xor_zero`) are stated at the `^^^` notation.  The two are `rfl`, but
 `rw` matches syntactically and reports "did not find an occurrence" — which reads like a wrong
 lemma rather than a spelling.  One `rfl` bridge, used everywhere below. -/
-theorem nat_xor_eq (x y : Nat) : Nat.xor x y = x ^^^ y := rfl
-
-/-- ⚠ …and the SAME gap for AND.  `Nat.land` is what `andNN` is written over; core's
-`Nat.testBit_land` is stated at `&&&`. -/
-theorem nat_land_eq (x y : Nat) : Nat.land x y = x &&& y := rfl
+-- ★ `nat_xor_eq` / `nat_land_eq` MOVED TO `CorpusRail` §9e (2026-08-26), for the same
+--   reason: they are `Nat`-vs-notation spelling bridges, used by every band row in
+--   the tree.  The docstring above still explains WHY they exist.
 
 theorem notB_fold_eq (qb st n : Nat) (hst : 0 < st) (v : Nat) :
     ∀ m, m ≤ n →

@@ -2,6 +2,8 @@
   FormalRV.Audit.CainXu2026.Semantic.Prep — the two `if`-celled rows: `cPrepConst` and `cPrepMasked`.
 -/
 import FormalRV.Audit.CainXu2026.Semantic.QclaBands
+-- ★ the two constant-mask preps, shared with `60_GE2021.prog`.
+import FormalRV.QParamSpec.Corpus.ConstPrepBasis
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -14,6 +16,7 @@ open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.QParamSpec.CorpusRail
+open FormalRV.QParamSpec.CorpusConstPrep
 open FormalRV.QParam (elabAt)
 open FormalRV.Framework.BaseCom
 
@@ -49,64 +52,9 @@ because a `cuccaro_prepareConstRead` GATE exists to transplant from.  Cain–Xu'
 `Gate`-level twin (`FormalRV/Shor/Program/QCLA.lean` validates by `#guard`, not by theorem), so this
 row goes through §4 + §5 directly.  The `if` handling transfers; the transplant does not. -/
 
-/-- ★★★★★ **`m` TRIPS OF A CONSTANT-MASKED FLIP XOR IN THE MASK'S LOW `m` BITS.**
-
-★ `notB_fold_eq` is the `cst = 2^n - 1` case of this, but NOT an instance of it: there the cell is
-an unconditional `update` and here it is an `if`, so the two `act` functions differ as TERMS and
-`c_eval_loop_basis` needs the one the circuit actually produces.  Kept apart deliberately. -/
-theorem constFlip_fold_eq (a st n cst : Nat) (hst : 0 < st) (y : Nat) :
-    ∀ m, m ≤ n →
-      (List.range m).foldl
-          (fun g k => if Nat.testBit cst k then update g (a + st * k) (!g (a + st * k)) else g)
-          (writeBits (strideWires a st n) y (fun _ => false))
-        = writeBits (strideWires a st n) (Nat.xor y (cst % 2^m)) (fun _ => false) := by
-  intro m
-  induction m with
-  | zero =>
-      intro _
-      simp only [List.range_zero, List.foldl_nil, pow_zero, Nat.mod_one, nat_xor_eq, Nat.xor_zero]
-  | succ M ih =>
-      intro hM
-      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih (by omega)]
-      -- the two masks differ ONLY at bit `M`, and the cell fires exactly when `cst` has it set.
-      have hb : ∀ i, i ≠ M → Nat.testBit (cst % 2^(M+1)) i = Nat.testBit (cst % 2^M) i := by
-        intro i hi
-        simp only [Nat.testBit_mod_two_pow]
-        have : (decide (i < M + 1)) = (decide (i < M)) := by
-          simp only [decide_eq_decide]; omega
-        rw [this]
-      have hbM : Nat.testBit (cst % 2^(M+1)) M = Nat.testBit cst M := by
-        simp [Nat.testBit_mod_two_pow]
-      have hbM' : Nat.testBit (cst % 2^M) M = false := by
-        simp [Nat.testBit_mod_two_pow]
-      by_cases hc : Nat.testBit cst M
-      · rw [if_pos hc]
-        funext x
-        by_cases hx : ∃ i, i < n ∧ x = a + st * i
-        · obtain ⟨i, hi, rfl⟩ := hx
-          rw [writeBits_stride_at a st _ hst n _ i hi]
-          by_cases hiM : i = M
-          · subst hiM
-            rw [update_eq, writeBits_stride_at a st _ hst n _ i hi,
-                nat_xor_eq, nat_xor_eq, Nat.testBit_xor, Nat.testBit_xor, hbM', hbM, hc]
-            simp
-          · have hne : a + st * i ≠ a + st * M := by
-              intro he; exact hiM (Nat.eq_of_mul_eq_mul_left hst (by omega))
-            rw [update_neq _ _ _ _ hne, writeBits_stride_at a st _ hst n _ i hi,
-                nat_xor_eq, nat_xor_eq, Nat.testBit_xor, Nat.testBit_xor, hb i hiM]
-        · simp only [not_exists, not_and] at hx
-          rw [update_neq _ _ _ _ (fun he => absurd he (hx M (by omega))),
-              writeBits_stride_off a st _ n _ x (fun i hi he => absurd he (hx i hi)),
-              writeBits_stride_off a st _ n _ x (fun i hi he => absurd he (hx i hi))]
-      · rw [if_neg hc]
-        refine writeBits_stride_congr a st n hst _ _ _ ?_
-        intro j hj
-        rw [nat_xor_eq, nat_xor_eq, Nat.testBit_xor, Nat.testBit_xor]
-        by_cases hjM : j = M
-        · -- ⚠ `rw [hjM]`, NOT `subst`: `subst` eliminates `M` in favour of `j`, and then every
-          --   `hbM`/`hbM'` in scope is about a name that no longer exists.
-          rw [hjM, hbM', hbM, (by simpa using hc : Nat.testBit cst M = false)]
-        · rw [hb j hjM]
+-- ★ `constFlip_fold_eq` MOVED TO `Corpus.ConstPrepBasis` (2026-08-26): `cPrepConst` is
+--   BYTE-IDENTICAL in `60_GE2021.prog`, and both papers' `mulInPlaceConst` reaches this
+--   family.  Resolved below through this file's `open ... CorpusConstPrep`.
 
 /-! ### §6a THE CIRCUIT — ⚠ the `if` must be split BEFORE `elab_ite`
 
@@ -114,24 +62,8 @@ theorem constFlip_fold_eq (a st n cst : Nat) (hst : 0 < st) (y : Nat) :
 than `qclaNotB` and for exactly one reason — the conditional is a term the elaborator must step
 through. -/
 
-theorem cPrepConst_cell_lower (dim addBase cst k F : Nat) (env venv : List (String × Nat)) :
-    (elabAt cxGadgets [] (F+2) (("i", 0+k) :: env)
-        (Circ.ite (GPred.testBit (GExpr.lit cst) (GExpr.var "i"))
-          (Circ.X (GExpr.add (GExpr.lit addBase) (GExpr.var "i"))) Circ.skip)).toBaseCom
-        [] dim venv 0
-      = some (if Nat.testBit cst k then Com.embedU (BaseUCom.X (addBase + k)) else Com.cskip) := by
-  rw [Nat.zero_add]
-  by_cases hbit : Nat.testBit cst k
-  · have hp : (GPred.testBit (GExpr.lit cst) (GExpr.var "i")).eval (("i", k) :: env) [] = true :=
-      hbit
-    rw [if_pos hbit, FormalRV.QParam.elab_ite, hp]
-    show some (Com.embedU (BaseUCom.X (0 + (addBase + k)))) = _
-    simp only [Nat.zero_add]
-  · have hp : (GPred.testBit (GExpr.lit cst) (GExpr.var "i")).eval (("i", k) :: env) [] = false := by
-      simpa using hbit
-    rw [if_neg hbit, FormalRV.QParam.elab_ite, hp]
-    rfl
-
+/-- ★ `cPrepConst`'s lowering AT `cxGadgets`.  The shared theorem does all the work; the one
+`rfl` is the check that `80_CainXu2026.prog` really defines this gadget with this body. -/
 theorem cPrepConst_lower (dim addBase cst n F : Nat) (env venv : List (String × Nat)) :
     (elabAt cxGadgets [] (F+4) env
         (Circ.call "cPrepConst" [GExpr.lit addBase, GExpr.lit cst, GExpr.lit n]
@@ -139,15 +71,8 @@ theorem cPrepConst_lower (dim addBase cst n F : Nat) (env venv : List (String ×
       = some ((List.range n).foldl
                 (fun acc k => Com.useq acc
                   (if Nat.testBit cst k then Com.embedU (BaseUCom.X (addBase + k))
-                   else Com.cskip)) Com.cskip) := by
-  show (FormalRV.QParam.unrollAsc
-          (fun k => elabAt cxGadgets [] (F+2) (("i", 0+k) :: env)
-            (Circ.ite (GPred.testBit (GExpr.lit cst) (GExpr.var "i"))
-              (Circ.X (GExpr.add (GExpr.lit addBase) (GExpr.var "i"))) Circ.skip))
-          (n - 0)).toBaseCom [] dim venv 0 = _
-  rw [Nat.sub_zero]
-  exact toBaseCom_unrollAsc [] dim venv 0 _ _
-    (fun k => cPrepConst_cell_lower dim addBase cst k F env venv) n
+                   else Com.cskip)) Com.cskip) :=
+  cPrepConst_lower_gen cxGadgets dim addBase cst n F env venv rfl
 
 /-! ### §6b THE ROW -/
 
@@ -282,92 +207,12 @@ is exactly the shape Rail §9e's `update_writeBits_stride` docstring records
 ⚠ THE CONTROL IS READ ON EVERY TRIP, THROUGH THE BAND WRITE.  `ctrlIdx ≠ addBase + i` is what makes
 that read stable; without it the `k`-th trip could read a wire an earlier trip had flipped. -/
 
-/-- ★★★★★ **`m` TRIPS OF A CONTROL-GATED, CONSTANT-MASKED FLIP.**  The band ends up xored with
-`(if d then cst else 0)`'s low `m` bits — the control multiplies the whole mask, which is exactly
-what the `.prog`'s `f*cst` says. -/
-theorem ctrlFlip_fold_eq (a n cst ctl : Nat) (hctl : ∀ i, i < n → ctl ≠ a + 1 * i)
-    (d : Bool) (y : Nat) :
-    ∀ m, m ≤ n →
-      (List.range m).foldl
-          (fun g k => if Nat.testBit cst k
-                      then update g (a + 1 * k) (xor (g (a + 1 * k)) (g ctl)) else g)
-          (writeBits (strideWires a 1 n) y (update (fun _ => false) ctl d))
-        = writeBits (strideWires a 1 n) (Nat.xor y ((if d then cst else 0) % 2^m))
-            (update (fun _ => false) ctl d) := by
-  intro m
-  induction m with
-  | zero =>
-      intro _
-      simp only [List.range_zero, List.foldl_nil, pow_zero, Nat.mod_one, nat_xor_eq, Nat.xor_zero]
-  | succ M ih =>
-      intro hM
-      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih (by omega)]
-      -- ★ the CONTROL survives the band write, on every trip — this is what `hctl` buys.
-      have hctlv : ∀ V : Nat, writeBits (strideWires a 1 n) V
-            (update (fun _ => false) ctl d) ctl = d := by
-        intro V
-        rw [writeBits_stride_off a 1 V n _ ctl (fun i hi he => hctl i hi he), update_eq]
-      have hb : ∀ i, i ≠ M →
-          Nat.testBit ((if d then cst else 0) % 2^(M+1)) i
-            = Nat.testBit ((if d then cst else 0) % 2^M) i := by
-        intro i hi
-        simp only [Nat.testBit_mod_two_pow]
-        have : (decide (i < M + 1)) = (decide (i < M)) := by
-          simp only [decide_eq_decide]; omega
-        rw [this]
-      have hbM : Nat.testBit ((if d then cst else 0) % 2^(M+1)) M
-          = Nat.testBit (if d then cst else 0) M := by
-        simp [Nat.testBit_mod_two_pow]
-      have hbM' : Nat.testBit ((if d then cst else 0) % 2^M) M = false := by
-        simp [Nat.testBit_mod_two_pow]
-      by_cases hc : Nat.testBit cst M
-      · rw [if_pos hc, hctlv]
-        funext x
-        by_cases hx : ∃ i, i < n ∧ x = a + 1 * i
-        · obtain ⟨i, hi, rfl⟩ := hx
-          rw [writeBits_stride_at a 1 _ (by omega) n _ i hi]
-          by_cases hiM : i = M
-          · rw [hiM, update_eq, writeBits_stride_at a 1 _ (by omega) n _ M (by omega),
-                nat_xor_eq, nat_xor_eq, Nat.testBit_xor, Nat.testBit_xor, hbM', hbM]
-            cases d <;> simp [hc]
-          · have hne : a + 1 * i ≠ a + 1 * M := by omega
-            rw [update_neq _ _ _ _ hne, writeBits_stride_at a 1 _ (by omega) n _ i hi,
-                nat_xor_eq, nat_xor_eq, Nat.testBit_xor, Nat.testBit_xor, hb i hiM]
-        · simp only [not_exists, not_and] at hx
-          rw [update_neq _ _ _ _ (fun he => absurd he (hx M (by omega))),
-              writeBits_stride_off a 1 _ n _ x (fun i hi he => absurd he (hx i hi)),
-              writeBits_stride_off a 1 _ n _ x (fun i hi he => absurd he (hx i hi))]
-      · rw [if_neg hc]
-        refine writeBits_stride_congr a 1 n (by omega) _ _ _ ?_
-        intro j hj
-        rw [nat_xor_eq, nat_xor_eq, Nat.testBit_xor, Nat.testBit_xor]
-        by_cases hjM : j = M
-        · rw [hjM, hbM', hbM]
-          cases d <;> simp [(by simpa using hc : Nat.testBit cst M = false)]
-        · rw [hb j hjM]
+-- ★ `ctrlFlip_fold_eq` MOVED TO `Corpus.ConstPrepBasis` (2026-08-26), with
+--   `constFlip_fold_eq` and for the same reason.
 
 /-! ### §7a THE CIRCUIT -/
 
-theorem cPrepMasked_cell_lower (dim ctrlIdx addBase cst k F : Nat)
-    (env venv : List (String × Nat)) :
-    (elabAt cxGadgets [] (F+2) (("i", 0+k) :: env)
-        (Circ.ite (GPred.testBit (GExpr.lit cst) (GExpr.var "i"))
-          (Circ.CX (GExpr.lit ctrlIdx) (GExpr.add (GExpr.lit addBase) (GExpr.var "i")))
-          Circ.skip)).toBaseCom [] dim venv 0
-      = some (if Nat.testBit cst k
-              then Com.embedU (BaseUCom.CNOT ctrlIdx (addBase + k)) else Com.cskip) := by
-  rw [Nat.zero_add]
-  by_cases hbit : Nat.testBit cst k
-  · have hp : (GPred.testBit (GExpr.lit cst) (GExpr.var "i")).eval (("i", k) :: env) [] = true :=
-      hbit
-    rw [if_pos hbit, FormalRV.QParam.elab_ite, hp]
-    show some (Com.embedU (BaseUCom.CNOT (0 + ctrlIdx) (0 + (addBase + k)))) = _
-    simp only [Nat.zero_add]
-  · have hp : (GPred.testBit (GExpr.lit cst) (GExpr.var "i")).eval (("i", k) :: env) [] = false := by
-      simpa using hbit
-    rw [if_neg hbit, FormalRV.QParam.elab_ite, hp]
-    rfl
-
+/-- ★ `cPrepMasked`'s lowering AT `cxGadgets`. -/
 theorem cPrepMasked_lower (dim ctrlIdx addBase cst n F : Nat) (env venv : List (String × Nat)) :
     (elabAt cxGadgets [] (F+4) env
         (Circ.call "cPrepMasked" [GExpr.lit ctrlIdx, GExpr.lit addBase, GExpr.lit cst,
@@ -375,16 +220,8 @@ theorem cPrepMasked_lower (dim ctrlIdx addBase cst n F : Nat) (env venv : List (
       = some ((List.range n).foldl
                 (fun acc k => Com.useq acc
                   (if Nat.testBit cst k then Com.embedU (BaseUCom.CNOT ctrlIdx (addBase + k))
-                   else Com.cskip)) Com.cskip) := by
-  show (FormalRV.QParam.unrollAsc
-          (fun k => elabAt cxGadgets [] (F+2) (("i", 0+k) :: env)
-            (Circ.ite (GPred.testBit (GExpr.lit cst) (GExpr.var "i"))
-              (Circ.CX (GExpr.lit ctrlIdx) (GExpr.add (GExpr.lit addBase) (GExpr.var "i")))
-              Circ.skip))
-          (n - 0)).toBaseCom [] dim venv 0 = _
-  rw [Nat.sub_zero]
-  exact toBaseCom_unrollAsc [] dim venv 0 _ _
-    (fun k => cPrepMasked_cell_lower dim ctrlIdx addBase cst k F env venv) n
+                   else Com.cskip)) Com.cskip) :=
+  cPrepMasked_lower_gen cxGadgets dim ctrlIdx addBase cst n F env venv rfl
 
 /-! ### §7b THE ROW -/
 
