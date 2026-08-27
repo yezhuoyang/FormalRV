@@ -94,10 +94,17 @@
   four positions when `p = 0b1110` and dies at position 2 when `p = 0b1010`, with the ancilla
   restored either way.
 
-  NOT DONE — the ROW.  What is left is the ENCODING: turning `qcPre`/`qcPost` into `BasisFn`s
-  through `toVec_of_isBasis`, extending §20's three band facts to a `funext` over ALL wires (the
-  circuit touches only `qz ∪ qx`, and both writers agree elsewhere), and discharging `specTriple`
-  through `specTriple_of_conjugation`.  No mathematical content remains.
+  §21 the ENCODING — `qcEnc`, and `carryGate_enc`: the circuit takes one encoding to the other AT
+  EVERY WIRE, which is the equality `specTriple` asks for and what §20's three band facts do not
+  yet say.  ⚠ FOUR CASES, and two exist only because `BasisFn` is TOTAL: the carry-IN wire
+  `qz + 0`, which lies in the band and is written by NOTHING (the G levels start at `qz + 2^(e+1)`,
+  the C levels at `qz + 3·2^e`), and a wire in no band at all.
+
+  NOT DONE — the ROW.  Three mechanical steps: `Gate.WellTyped dim (carryGate …)` (six conditions
+  per `CCX`, via `Rail`'s `ascGate_wellTyped` / `downGate_wellTyped` and
+  `CcxLevelBasis.ccxLevel_wellTyped`), the `toVec_of_isBasis` identification of `qcPre`/`qcPost`
+  with `qcEnc`, and `specTriple_of_conjugation` over `c_eval_gateCom_conj` +
+  `uc_eval_toUCom_acts_on_basis`.  Every lemma those need already exists.
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
@@ -2176,5 +2183,158 @@ theorem carryGate_action_end_to_end :
   · rw [act10.2.1 4 (by omega) (by omega)]; decide
   · exact act14.2.2 0 (by omega)
   · exact act14.1 1 (by omega)
+
+/-! ## §21 THE ENCODING — from three band facts to ONE function equality
+
+⚠ §20 says what the circuit does ON the three bands.  `specTriple` wants an equality of `BasisFn`s,
+i.e. at EVERY wire — so the missing half is that OFF the targets nothing moves, on either side.
+Both writers build from `fun _ => false` over the same three bands, so away from them the two sides
+are `false` for the same reason. -/
+
+/-- ★ the composite touches only its own targets.
+
+⚠⚠ THE HYPOTHESES ARE THE TARGET SETS, NOT THE BANDS, and the difference is load-bearing: wire
+`qz + 0` lies IN the `qz` band and is written by NOTHING — the G levels start at `qz + 2^(e+1)` and
+the C levels at `qz + 3·2^e`.  A version phrased over the band would be unusable exactly there, and
+`qz + 0` is where the carry-in lives. -/
+theorem carryGate_off (n lg qb st qz qx : Nat) (f : BasisFn) (w : Nat)
+    (hx : ∀ t k, k < n / 2 ^ (t + 1) - 1 → w ≠ qx + pBase n t + 1 + k)
+    (hzG : ∀ e k, k < n / 2 ^ (e + 1) → w ≠ qz + 2 ^ (e + 1) * (k + 1))
+    (hzC : ∀ e r, 1 ≤ r → 2 ^ e * (2 * r + 1) ≤ n → w ≠ qz + 2 ^ e * (2 * r + 1)) :
+    Gate.applyNat (carryGate n lg qb st qz qx) f w = f w := by
+  have hfam0 : (fun k => cLevelGate n qb st qz qx (k + 0)) = cLevelGate n qb st qz qx := by
+    funext k; rw [Nat.add_zero]
+  rw [applyNat_carryGate, pInvTree_off n qb st qx lg w hx _, ← hfam0,
+    cRun_off n qb st qz qx _ w lg 0 (fun e _ _ r hr hfit => hzC e r hr hfit),
+    gRounds_off n qb st qz qx _ w lg (fun e _ k hk => hzG e k hk),
+    pRounds_off n qb st qx _ w (lg - 1) (fun t _ k hk => hx t k hk)]
+
+/-- what `basisOf` makes of `qcPre` / `qcPost` — the two differ only in the `qz` band's VALUE. -/
+def qcEnc (n qb st qz qx pv zv : Nat) : BasisFn :=
+  (strideWires qx 1 n).foldl (fun h w => setAt h w false)
+    (writeBits (strideWires qz 1 (n + 1)) zv
+      (writeBits (strideWires qb st n) pv (fun _ => false)))
+
+theorem qcEnc_qx (n qb st qz qx pv zv v : Nat) (hv : v < n) :
+    qcEnc n qb st qz qx pv zv (qx + v) = false := by
+  refine foldl_setAtBit_mem false _ _ _ ?_
+  simp only [strideWires, List.mem_map, List.mem_range]
+  exact ⟨v, hv, by omega⟩
+
+theorem qcEnc_qz (n qb st qz qx pv zv j : Nat) (hj : j ≤ n)
+    (hqxz : ∀ w, w < n → ∀ i, i ≤ n → qx + w ≠ qz + i) :
+    qcEnc n qb st qz qx pv zv (qz + j) = Nat.testBit zv j := by
+  rw [qcEnc, foldl_setAtBit_notMem false _ _ _ (by
+      intro hmem
+      simp only [strideWires, List.mem_map, List.mem_range] at hmem
+      obtain ⟨v, hv, he⟩ := hmem
+      exact hqxz v hv j hj (by omega)),
+    show qz + j = qz + 1 * j from by ring,
+    writeBits_stride_at qz 1 zv (by omega) (n + 1) _ j (by omega)]
+
+theorem qcEnc_qb (n qb st qz qx pv zv i : Nat) (hst : 0 < st) (hi : i < n)
+    (hqbz : ∀ a, a < n → ∀ b, b ≤ n → qb + st * a ≠ qz + b)
+    (hqbx : ∀ a, a < n → ∀ w, w < n → qb + st * a ≠ qx + w) :
+    qcEnc n qb st qz qx pv zv (qb + st * i) = Nat.testBit pv i := by
+  rw [qcEnc, foldl_setAtBit_notMem false _ _ _ (by
+      intro hmem
+      simp only [strideWires, List.mem_map, List.mem_range] at hmem
+      obtain ⟨v, hv, he⟩ := hmem
+      exact hqbx i hi v hv (by omega)),
+    writeBits_stride_off qz 1 zv (n + 1) _ (qb + st * i)
+      (fun b hb he => hqbz i hi b (by omega) (by omega)),
+    writeBits_stride_at qb st pv hst n _ i hi]
+
+/-- ★ off all three bands the encoding is `false`, whatever the values are — which is why the two
+    encodings agree there. -/
+theorem qcEnc_off (n qb st qz qx pv zv w : Nat)
+    (hb : ∀ i, i < n → w ≠ qb + st * i)
+    (hz : ∀ j, j ≤ n → w ≠ qz + j)
+    (hx : ∀ v, v < n → w ≠ qx + v) :
+    qcEnc n qb st qz qx pv zv w = false := by
+  rw [qcEnc, foldl_setAtBit_notMem false _ _ _ (by
+      intro hmem
+      simp only [strideWires, List.mem_map, List.mem_range] at hmem
+      obtain ⟨v, hv, he⟩ := hmem
+      exact hx v hv (by omega)),
+    writeBits_stride_off qz 1 zv (n + 1) _ w (fun j hj he => hz j (by omega) (by omega)),
+    writeBits_stride_off qb st pv n _ w (fun i hi he => hb i hi he)]
+
+/-- ★ the two `qz`-target families both fit inside the band, which is what lets a band-level
+    disjointness hypothesis discharge `carryGate_off`'s target-level ones. -/
+theorem qz_target_fits (n : Nat) :
+    (∀ e k, k < n / 2 ^ (e + 1) → 2 ^ (e + 1) * (k + 1) ≤ n) := by
+  intro e k hk
+  have h1 : 2 ^ (e + 1) * (k + 1) ≤ 2 ^ (e + 1) * (n / 2 ^ (e + 1)) :=
+    Nat.mul_le_mul_left _ (by omega)
+  have h2 : 2 ^ (e + 1) * (n / 2 ^ (e + 1)) ≤ n := by
+    rw [Nat.mul_comm]; exact Nat.div_mul_le_self n (2 ^ (e + 1))
+  omega
+
+set_option maxHeartbeats 4000000 in
+/-- ★★★★★★ **THE CIRCUIT TAKES ONE ENCODING TO THE OTHER** — at EVERY wire, which is what
+`specTriple` asks and what §20's three band facts do not yet say.
+
+⚠ FOUR CASES, AND TWO OF THEM ARE ONLY THERE BECAUSE `BasisFn` IS TOTAL: the carry-in wire
+`qz + 0`, which lies in the band but is written by nothing, and a wire in no band at all. -/
+theorem carryGate_enc (n lg qb st qz qx pv gv : Nat)
+    (hst : 0 < st) (hlo : 2 ^ lg ≤ n) (hhi : n < 2 * 2 ^ lg)
+    (hqbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
+    (hqbx : ∀ i, i < n → ∀ w, w < n → qb + st * i ≠ qx + w)
+    (hqxz : ∀ w, w < n → ∀ j, j ≤ n → qx + w ≠ qz + j) :
+    Gate.applyNat (carryGate n lg qb st qz qx) (qcEnc n qb st qz qx pv (2 * gv))
+      = qcEnc n qb st qz qx pv (bitWord (cPG pv gv) (n + 1)) := by
+  have hz2g : ∀ j, 1 ≤ j → Nat.testBit (2 * gv) j = Nat.testBit gv (j - 1) := by
+    intro j hj1
+    rw [show 2 * gv = gv * 2 ^ 1 from by ring, Nat.testBit_mul_two_pow]
+    simp [hj1]
+  have hact := carryGate_action n lg qb st qz qx pv gv hst hlo hhi
+    (qcEnc n qb st qz qx pv (2 * gv))
+    (fun i hi => qcEnc_qb n qb st qz qx pv (2 * gv) i hst hi hqbz hqbx)
+    (fun j hj1 hj2 => by
+      rw [qcEnc_qz n qb st qz qx pv (2 * gv) j hj2 hqxz]; exact hz2g j hj1)
+    (fun v hv => qcEnc_qx n qb st qz qx pv (2 * gv) v hv)
+    hqbz hqbx hqxz
+  -- ★ the two `qz`-target families are positive and fit, which is all `carryGate_off` needs of
+  --   a wire that is not one of them.
+  have hGpos : ∀ e k, 0 < 2 ^ (e + 1) * (k + 1) := by
+    intro e k; positivity
+  have hCpos : ∀ e r, 0 < 2 ^ e * (2 * r + 1) := by
+    intro e r; positivity
+  funext w
+  by_cases hxc : ∃ v, v < n ∧ w = qx + v
+  · obtain ⟨v, hv, rfl⟩ := hxc
+    rw [hact.2.2 v hv, qcEnc_qx n qb st qz qx pv _ v hv]
+  by_cases hzc : ∃ j, j ≤ n ∧ w = qz + j
+  · obtain ⟨j, hj, rfl⟩ := hzc
+    rw [qcEnc_qz n qb st qz qx pv _ j hj hqxz,
+      testBit_bitWord (cPG pv gv) (n + 1) j (by omega)]
+    rcases Nat.eq_zero_or_pos j with hj0 | hj0
+    · -- ⚠ `qz + 0` is the carry-IN: in the band, written by nothing, and `cPG _ _ 0` is `false`.
+      subst hj0
+      rw [carryGate_off n lg qb st qz qx _ _
+          (fun t k hk => by
+            rw [show qx + pBase n t + 1 + k = qx + (pBase n t + 1 + k) from by ring]
+            exact (hqxz (pBase n t + 1 + k)
+              (by have := pBlock_lt_n n t (1 + k) (by omega); omega) 0 (by omega)).symm)
+          (fun e k _ => by have := hGpos e k; omega)
+          (fun e r _ _ => by have := hCpos e r; omega),
+        qcEnc_qz n qb st qz qx pv (2 * gv) 0 (by omega) hqxz, cPG_zero]
+      simp
+    · rw [hact.2.1 j hj0 hj]
+  by_cases hbc : ∃ i, i < n ∧ w = qb + st * i
+  · obtain ⟨i, hi, rfl⟩ := hbc
+    rw [hact.1 i hi, qcEnc_qb n qb st qz qx pv _ i hst hi hqbz hqbx]
+  · -- ★ no band at all: both sides `false`, and the circuit never touches the wire
+    simp only [not_exists, not_and] at hxc hzc hbc
+    rw [carryGate_off n lg qb st qz qx _ w
+        (fun t k hk => by
+          rw [show qx + pBase n t + 1 + k = qx + (pBase n t + 1 + k) from by ring]
+          exact hxc (pBase n t + 1 + k)
+            (by have := pBlock_lt_n n t (1 + k) (by omega); omega))
+        (fun e k hk => hzc _ (qz_target_fits n e k hk))
+        (fun e r _ hfit => hzc _ hfit),
+      qcEnc_off n qb st qz qx pv (2 * gv) w hbc hzc hxc,
+      qcEnc_off n qb st qz qx pv _ w hbc hzc hxc]
 
 end FormalRV.Audit.CainXu2026.SemanticProof
