@@ -116,6 +116,11 @@ import FormalRV.Audit.Gidney2025.SemanticProof
 --   `QParam.Ex1_HBandWires` generalises the band's linear algebra to an arbitrary distinct-wire
 --   family and `Ex1_ParallelH` §4a derives the contiguous case FROM it — one rail, not two.
 import FormalRV.Audit.Gidney2025.Semantic.ScatterBand
+-- ★ 2026-08-26 — `cxCascade`, and the PROOF THAT ITS REPAIR WAS RIGHT.  Its `requires` separated
+--   the two bands at the SAME INDEX only, which lets them interleave; the block was false at 148
+--   of the 482 settings it admitted.  The repaired cross-index form is exactly `cascActS_at`'s
+--   hypothesis, so this row is the general statement the numeric sweep could only sample.
+import FormalRV.Audit.Gidney2025.Semantic.CxCascade
 
 /-! ## ★★★ THE ANTI-VACUITY COLUMN — IS THE WITNESS A POINT THE BLOCK PERMITS? (2026-08-26)
 

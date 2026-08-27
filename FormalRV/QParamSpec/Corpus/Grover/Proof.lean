@@ -1323,12 +1323,9 @@ theorem toVec_sumN (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
   rw [toVec_sum]
   exact congrArg List.sum (map_flatMap_singleton _ _ _)
 
-theorem mul_list_sum {dim : Nat} (M : Matrix (Fin (2^dim)) (Fin (2^dim)) ℂ)
-    (v : Nat → Matrix (Fin (2^dim)) (Fin 1) ℂ) (l : List Nat) :
-    M * (l.map v).sum = (l.map (fun j => M * v j)).sum := by
-  induction l with
-  | nil => simp
-  | cons a t ih => simp only [List.map_cons, List.sum_cons, Matrix.mul_add, ih]
+-- ★ `mul_list_sum` MOVED to `CorpusRail` (2026-08-26): a two-line matrix fact that
+--   `70_Gidney2025.prog`'s `cxCascade` needed too.  Resolved through this file's
+--   `open … CorpusRail`.
 
 /-! ## §M10b THE `mcz` MATRIX ON THE INPUT BAND — the whole physical content, once -/
 

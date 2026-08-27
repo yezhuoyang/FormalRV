@@ -19,6 +19,7 @@
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
+import FormalRV.QParamSpec.Corpus.CascadeBasis
 import FormalRV.QParamSpec.Corpus.ConstPrepBasis
 import FormalRV.QParamSpec.Corpus.RelocAdderBasis
 
@@ -33,6 +34,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.QParamSpec.CorpusRail
 open FormalRV.QParamSpec.CorpusRelocAdder
+open FormalRV.QParamSpec.CorpusCascade
 open FormalRV.Framework.BaseCom
 
 /-! ## §1 THE MASKED FLIP, AS A BASIS MAP ON AN ARBITRARY STATE
@@ -426,47 +428,46 @@ theorem macAct_spec (bits cst srcBase accBase addBase x : Nat)
 developed here — the general-stride cascade is a different row (`70_Gidney2025.prog`'s `cxCascade`)
 and belongs with it. -/
 
-/-- one cascade at stride one: `tB + i ^= cB + i`, for `m` wires. -/
-def cascFold (cB tB : Nat) (m : Nat) (f : BasisFn) : BasisFn :=
-  (List.range m).foldl (fun g i => update g (tB + i) (xor (g (tB + i)) (g (cB + i)))) f
+/-- one cascade at stride one: `tB + i ^= cB + i`, for `m` wires.
+
+⚠ **THIS IS `Corpus.CascadeBasis`'s CASCADE AT `cS = tS = 1`, AND IT SAYS SO IN THE DEFINITION.**
+`70_Gidney2025.prog`'s `cxCascade` needs the general-stride version; `accYSwapG` (both papers)
+needs only this one.  Defining it as the INSTANCE rather than re-running the induction is what
+stops the two from drifting — and the CROSS-INDEX separation the general lemma demands is exactly
+what `70_Gidney2025.prog`'s `requires` was missing. -/
+def cascFold (cB tB : Nat) (m : Nat) (f : BasisFn) : BasisFn := cascActS cB 1 tB 1 m f
 
 theorem cascFold_succ (cB tB m : Nat) (f : BasisFn) :
     cascFold cB tB (m + 1) f
-      = (fun g => update g (tB + m) (xor (g (tB + m)) (g (cB + m)))) (cascFold cB tB m f) := by
-  simp only [cascFold, List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
+      = update (cascFold cB tB m f) (tB + m)
+          (xor (cascFold cB tB m f (tB + m)) (cascFold cB tB m f (cB + m))) := by
+  simp only [cascFold, cascActS_succ, Nat.one_mul]
 
 theorem cascFold_off (cB tB : Nat) (f : BasisFn) :
     ∀ m (w : Nat), (∀ i, i < m → w ≠ tB + i) → cascFold cB tB m f w = f w := by
-  intro m
-  induction m with
-  | zero => intro w _; rfl
-  | succ k ih =>
-      intro w hw
-      rw [cascFold_succ]
-      exact (update_neq _ _ _ _ (hw k (by omega))).trans (ih w (fun i hi => hw i (by omega)))
+  intro m w hw
+  exact cascActS_off cB 1 tB 1 f m w (fun i hi => by simpa [Nat.one_mul] using hw i hi)
 
-/-- ★ the target band, xored with the control band.  ⚠ `hdisj` is what keeps the CONTROL band
-readable on every trip — the two bands must not overlap.
-
-⚠⚠ **BOUNDED, AND IT HAS TO BE.**  `∀ i k, cB + i ≠ tB + k` is FALSE for any two bases (take
-`i` and `k` far enough apart) — the bands are disjoint only across the `m` indices the loop uses,
-which is exactly what the callers can prove from `regBase + bits ≤ accBase`. -/
 theorem cascFold_at (cB tB : Nat) (f : BasisFn) :
     ∀ m (j : Nat), j < m → (∀ i k, i < m → k < m → cB + i ≠ tB + k) →
       cascFold cB tB m f (tB + j) = xor (f (tB + j)) (f (cB + j)) := by
+  intro m j hj hd
+  have h := cascActS_at cB 1 tB 1 f m j hj
+    (fun i k hi hk => by simpa [Nat.one_mul] using hd i k hi hk)
+    (fun i k hi hk hne => by simp only [Nat.one_mul]; omega)
+  simpa [Nat.one_mul] using h
+
+/-- ★ the fold form, which `c_eval_loop_basis` produces. -/
+theorem cascFold_foldl (cB tB : Nat) (f : BasisFn) :
+    ∀ m, cascFold cB tB m f
+      = (List.range m).foldl
+          (fun g i => update g (tB + i) (xor (g (tB + i)) (g (cB + i)))) f := by
   intro m
   induction m with
-  | zero => intro j hj _; omega
+  | zero => rfl
   | succ k ih =>
-      intro j hj hd
-      rw [cascFold_succ]
-      dsimp only
-      by_cases hjk : j = k
-      · subst hjk
-        rw [update_eq, cascFold_off cB tB f j (tB + j) (fun i _ => by omega),
-          cascFold_off cB tB f j (cB + j) (fun i hi => hd j i (by omega) (by omega))]
-      · exact (update_neq _ _ _ _ (by omega)).trans
-          (ih j (by omega) (fun i k' hi hk' => hd i k' (by omega) (by omega)))
+      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ← ih,
+        cascFold_succ]
 
 /-- the three cascades, in the order the gadget body writes them. -/
 def swapAct (aB yB m : Nat) (f : BasisFn) : BasisFn :=
@@ -513,8 +514,9 @@ noncomputable def cascCom (dim cB tB m : Nat) : BaseCom dim :=
 theorem cascCom_basis (dim cB tB m : Nat)
     (hc : ∀ i, i < m → cB + i < dim) (ht : ∀ i, i < m → tB + i < dim)
     (hdisj : ∀ i k, i < m → k < m → cB + i ≠ tB + k) (f : BasisFn) :
-    c_eval (cascCom dim cB tB m) (pureOf dim f) = pureOf dim (cascFold cB tB m f) :=
-  c_eval_loop_basis (fun i => Com.embedU (BaseUCom.CNOT (cB + i) (tB + i)))
+    c_eval (cascCom dim cB tB m) (pureOf dim f) = pureOf dim (cascFold cB tB m f) := by
+  rw [cascFold_foldl]
+  exact c_eval_loop_basis (fun i => Com.embedU (BaseUCom.CNOT (cB + i) (tB + i)))
     (fun i g => update g (tB + i) (xor (g (tB + i)) (g (cB + i)))) (List.range m)
     (fun i hi g => c_eval_cx_pure dim (cB + i) (tB + i) (hc i (List.mem_range.mp hi))
       (ht i (List.mem_range.mp hi))
@@ -993,8 +995,8 @@ theorem cmFold_eq_applyNat (a ctl cst : Nat) (f : BasisFn) :
       rw [cmFold_succ, ih, applyNat_ascGate_succ, cmCell, cmGate]
       cases Nat.testBit cst k <;> rfl
 
-/-- the cascade cell, as a `Gate`. -/
-def cascGate (cB tB : Nat) (i : Nat) : Gate := Gate.CX (cB + i) (tB + i)
+/-- the cascade cell, as a `Gate` — again `CascadeBasis`'s at stride one. -/
+def cascGate (cB tB : Nat) (i : Nat) : Gate := cascGateS cB 1 tB 1 i
 
 theorem cascCom_eq_gateCom (dim cB tB : Nat) :
     ∀ m, cascCom dim cB tB m = gateCom dim (ascGate (cascGate cB tB) m) := by
@@ -1006,15 +1008,13 @@ theorem cascCom_eq_gateCom (dim cB tB : Nat) :
       rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
       show Com.useq (cascCom dim cB tB k) _ = _
       rw [ih]
+      show _ = Com.useq (gateCom dim (ascGate (cascGate cB tB) k)) (gateCom dim (cascGate cB tB k))
+      simp only [cascGate, cascGateS, Nat.one_mul]
       rfl
 
 theorem cascFold_eq_applyNat (cB tB : Nat) (f : BasisFn) :
     ∀ m, cascFold cB tB m f
-      = FormalRV.BQAlgo.Gate.applyNat (ascGate (cascGate cB tB) m) f := by
-  intro m
-  induction m with
-  | zero => rfl
-  | succ k ih => rw [cascFold_succ, ih, applyNat_ascGate_succ]; rfl
+      = FormalRV.BQAlgo.Gate.applyNat (ascGate (cascGate cB tB) m) f := fun _ => rfl
 
 /-! ### §8a THE COMPOSITES -/
 
@@ -1259,7 +1259,12 @@ theorem ccGate_wellTyped (dim a cst k : Nat) (h0 : 0 < dim) (hk : a + k < dim) :
 
 theorem cascGate_wellTyped (dim cB tB i : Nat) (hc : cB + i < dim) (ht : tB + i < dim)
     (hne : cB + i ≠ tB + i) :
-    FormalRV.BQAlgo.Gate.WellTyped dim (cascGate cB tB i) := ⟨hc, ht, hne⟩
+    FormalRV.BQAlgo.Gate.WellTyped dim (cascGate cB tB i) := by
+  simp only [cascGate]
+  refine cascGateS_wellTyped dim cB 1 tB 1 i ?_ ?_ ?_
+  · simpa only [Nat.one_mul] using hc
+  · simpa only [Nat.one_mul] using ht
+  · simpa only [Nat.one_mul] using hne
 
 theorem cacGateAll_wellTyped (dim bits cst ctl accBase addBase : Nat) (h0 : 0 < dim)
     (hctl : ctl < accBase) (hv : accBase + bits ≤ addBase) (hdim : addBase + bits + 1 ≤ dim) :

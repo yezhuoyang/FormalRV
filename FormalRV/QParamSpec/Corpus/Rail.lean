@@ -2267,6 +2267,18 @@ theorem sum_flatMap {α β : Type*} [AddMonoid β] (l : List α) (g : α → Lis
   | nil => rfl
   | cons a t ih => simp [List.flatMap_cons, List.sum_append, ih]
 
+/-- ★★ **A MATRIX DISTRIBUTES OVER A `List.sum` OF VECTORS.**  `toVec_sum` below hands a Σ row a
+`List.map … |>.sum`, and a conjugation row then has to push its matrix inside — this is that step.
+
+★ Moved here from `Corpus/Grover/Proof.lean` (2026-08-26) when `70_Gidney2025.prog`'s `cxCascade`
+needed it: a two-line matrix fact is a RAIL lemma, not one corpus file's. -/
+theorem mul_list_sum {dim : Nat} {ι : Type*} (M : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ)
+    (v : ι → Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) (l : List ι) :
+    M * (l.map v).sum = (l.map (fun j => M * v j)).sum := by
+  induction l with
+  | nil => simp
+  | cons a t ih => simp only [List.map_cons, List.sum_cons, Matrix.mul_add, ih]
+
 /-- ★★★★★ **A Σ KET IS THE SUM OF ITS INSTANCES.**  `Σ v < e . ket` is CONCATENATION of the
     branches (`Ket.denote`'s `flatMap`), and `toVec`'s sum distributes over concatenation. -/
 theorem toVec_sum (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
