@@ -121,6 +121,12 @@ import FormalRV.Audit.Gidney2025.Semantic.ScatterBand
 --   of the 482 settings it admitted.  The repaired cross-index form is exactly `cascActS_at`'s
 --   hypothesis, so this row is the general statement the numeric sweep could only sample.
 import FormalRV.Audit.Gidney2025.Semantic.CxCascade
+-- ★ 2026-08-27 — `gGradientPrep`, and a phase arm the tree did not have.
+--   `specTriple_of_phase_eigen` is for a GLOBAL phase — every basis state picks up the same
+--   factor, so the state is an eigenvector.  A phase GRADIENT stamps `|k⟩` with `ω(-k, 2^g)`,
+--   which depends on `k`: there is no eigenvalue to name and the row goes term by term.
+--   `QParamSpec.Corpus.PhaseBandBasis` is that arm.
+import FormalRV.Audit.Gidney2025.Semantic.GradientPrep
 
 /-! ## ★★★ THE ANTI-VACUITY COLUMN — IS THE WITNESS A POINT THE BLOCK PERMITS? (2026-08-26)
 

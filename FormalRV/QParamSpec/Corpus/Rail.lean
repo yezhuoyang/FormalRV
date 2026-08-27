@@ -28,6 +28,9 @@
 -/
 import FormalRV.QParamSpec.QParamMeaning
 import FormalRV.Arithmetic.Correctness
+-- ⚠ for `decodeReg_eq_mod_of_testBit` / `decodeReg_succ_eq`, which `mod_two_pow_succ` below is
+--   derived from rather than re-proved by hand against `Nat.testBit`.
+import FormalRV.Arithmetic.BabbushQROM.BabbushLookupAddValue
 -- for `minusAt` / `cnot_minusAt`, the `|−⟩` calculus §14b joins `toVec` to.  ⚠ NOT a cycle:
 -- nothing in `DJ.lean`'s closure imports `Corpus.*` (checked 2026-08-23).
 import FormalRV.QParamSpec.DJ
@@ -1933,6 +1936,19 @@ than as one `if` over a divisibility test.  Both avoid division entirely, which 
 
 /-- the wires a band of `n` cells at base `a` and stride `st` names, LSB-first. -/
 def strideWires (a st n : Nat) : List Nat := (List.range n).map (fun j => a + st * j)
+
+/-- ★ **PEELING A TOP BIT OFF A TRUNCATION** — derived from `decodeReg`'s own two lemmas rather
+than hunted for in `Nat`: `decodeReg` at the identity index IS `M % 2^n` when the state is `M`'s
+bits, and `decodeReg_succ_eq` peels the top cell. -/
+theorem mod_two_pow_succ (M n : Nat) :
+    M % 2 ^ (n + 1) = M % 2 ^ n + (if Nat.testBit M n then 2 ^ n else 0) := by
+  have h1 := FormalRV.BQAlgo.BabbushQROM.decodeReg_eq_mod_of_testBit (fun i => i) (n + 1) M
+    (fun w => Nat.testBit M w) (fun _ _ => rfl)
+  have h2 := FormalRV.BQAlgo.BabbushQROM.decodeReg_eq_mod_of_testBit (fun i => i) n M
+    (fun w => Nat.testBit M w) (fun _ _ => rfl)
+  have h3 := FormalRV.BQAlgo.BabbushQROM.decodeReg_succ_eq (fun i => i) n
+    (fun w => Nat.testBit M w)
+  rw [← h1, ← h2, h3]
 
 theorem strideWires_length (a st n : Nat) : (strideWires a st n).length = n := by
   simp [strideWires]

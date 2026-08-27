@@ -301,18 +301,8 @@ def macSum (bits cst x v : Nat) : Nat → Nat
   | T + 1 => (macSum bits cst x v T + (if Nat.testBit x T then (cst * 2 ^ T) % 2 ^ bits else 0))
                % 2 ^ bits
 
-/-- ★ **PEELING A TOP BIT OFF A TRUNCATION** — derived from `decodeReg`'s own two lemmas rather
-than hunted for in `Nat`: `decodeReg` at the identity index IS `M % 2^n` when the state is `M`'s
-bits, and `decodeReg_succ_eq` peels the top cell. -/
-theorem mod_two_pow_succ (M n : Nat) :
-    M % 2 ^ (n + 1) = M % 2 ^ n + (if Nat.testBit M n then 2 ^ n else 0) := by
-  have h1 := FormalRV.BQAlgo.BabbushQROM.decodeReg_eq_mod_of_testBit (fun i => i) (n + 1) M
-    (fun w => Nat.testBit M w) (fun _ _ => rfl)
-  have h2 := FormalRV.BQAlgo.BabbushQROM.decodeReg_eq_mod_of_testBit (fun i => i) n M
-    (fun w => Nat.testBit M w) (fun _ _ => rfl)
-  have h3 := FormalRV.BQAlgo.BabbushQROM.decodeReg_succ_eq (fun i => i) n
-    (fun w => Nat.testBit M w)
-  rw [← h1, ← h2, h3]
+-- ★ `mod_two_pow_succ` MOVED to `CorpusRail` (2026-08-27): a generic `Nat` fact that
+--   `Corpus.PhaseBandBasis` needed too.  Resolved through this file's `open … CorpusRail`.
 
 /-- ★★★★★★ **THE RUNNING SUM IS THE TRUNCATED PRODUCT OF THE LOW `T` BITS.**  This is the whole
 arithmetic content of `mulAccConst`, and it holds at EVERY `T` — which is what lets `mulFromLowConst`
