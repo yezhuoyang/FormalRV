@@ -1488,4 +1488,96 @@ theorem forget_prep_of_clean (dim A : Nat) (ρ : DensityMat dim) (h : CleanAt di
 #print axioms resetAt_id_on_clean
 #print axioms forget_prep_of_clean
 
+
+/-! ## §18 ★★★★★★★ **THE S GATE IS CORRECTLY COMPILED TO PPM**
+
+★★★ THE HEADLINE.  `quarterRotZCom` is the `.qppm` text
+
+    prepare |Y+> -> anc[0]
+    measure Z q Z anc[0] -> m[0]
+    measure X anc[0]     -> m[1]
+    when m[0]: frame Z q
+    when m[1]: frame Z q
+
+as the compiler emits it — the reset the fix added, the preparation, the two joint Pauli
+measurements with their parity ladders, and the two conditional frames.  §18 proves that channel IS
+the `S` gate on the data wire:
+
+    forgetRest [R0, R1, A] ( c_eval (emitted circuit) rho )  =  S rho S†
+
+Not a branch.  Not an operator identity up to residue.  Not "equal on a basis state".  The compiled
+channel, applied to an ARBITRARY input, equals the ideal gate.
+
+★ WHAT THE HYPOTHESES SAY IN WORDS: six distinct wires, and the four scratch wires start at |0>.
+That is the allocator's own contract.  NOTHING is assumed about the data wire — no basis state, no
+purity, no dimension bound beyond the wires being in range.
+
+⚠ THE ANCILLA IS FORGOTTEN AND THAT IS NOT A LOOPHOLE.  The gadget genuinely wrecks its resource
+ancilla (`QuarterRotGadget` §12 proves the wreckage is real); §16 proves the wreckage is
+unobservable once the wire is reset, which is what the NEXT rotation does anyway and what the
+spec's own ket arm does at the end.  Forgetting the records is likewise the ket arm's `forgetRest`,
+not a convenience introduced here. -/
+
+theorem quarterRotZCom_is_S (dim Q A M Rr R0 R1 : Nat)
+    (hQ : Q < dim) (hA : A < dim) (hM : M < dim) (hRr : Rr < dim)
+    (hR0 : R0 < dim) (hR1 : R1 < dim)
+    (hQA : Q ≠ A) (hQM : Q ≠ M) (hQRr : Q ≠ Rr) (hQR0 : Q ≠ R0) (hQR1 : Q ≠ R1)
+    (hAM : A ≠ M) (hARr : A ≠ Rr) (hAR0 : A ≠ R0) (hAR1 : A ≠ R1)
+    (hMRr : M ≠ Rr) (hMR0 : M ≠ R0) (hMR1 : M ≠ R1)
+    (hR0Rr : R0 ≠ Rr) (hR1Rr : R1 ≠ Rr) (hR10 : R1 ≠ R0)
+    (T : BaseCom dim) (ρ : DensityMat dim)
+    (hT : ∀ τ : DensityMat dim, c_eval T τ = pad_u dim Q σz * τ * pad_u dim Q σz)
+    (hρh : ρᴴ = ρ)
+    (hρA : CleanAt dim A ρ) (hρM : CleanAt dim M ρ) (hρr : CleanAt dim Rr ρ)
+    (hρ0 : CleanAt dim R0 ρ) (hρ1 : CleanAt dim R1 ρ) :
+    forgetRest dim [R0, R1, A] (c_eval (quarterRotZCom dim Q A M Rr R0 R1 T) ρ)
+      = pad_u dim Q sMatrix2 * ρ * (pad_u dim Q sMatrix2)ᴴ := by
+  -- ★ the data-wire operator slides past a reset on any other wire
+  have hSpad : ∀ (w : Nat), w ≠ Q → ∀ Mm : Matrix (Fin 2) (Fin 2) ℂ,
+      pad_u dim w Mm * pad_u dim Q sMatrix2 = pad_u dim Q sMatrix2 * pad_u dim w Mm :=
+    fun w hw Mm => pad_u_disjoint_comm' dim w Q Mm sMatrix2 hw
+  have hav : ∀ w : Nat, A ≠ w → AvoidsWire dim A (resetAt dim w) :=
+    fun w hAw => ⟨Ne.symm hAw, avoidsWire_embedU_X dim w A hAw, trivial⟩
+  -- ★ §1: the outer reset moves through the two record resets
+  have hcommA : ∀ X : DensityMat dim,
+      c_eval (resetAt dim A) (forgetRest dim [R0, R1] X)
+        = forgetRest dim [R0, R1] (c_eval (resetAt dim A) X) := by
+    intro X
+    rw [forget_two_eq, forget_two_eq,
+        resetAt_comm_avoids dim A (resetAt dim R1) (hav R1 hAR1),
+        resetAt_comm_avoids dim A (resetAt dim R0) (hav R0 hAR0)]
+  -- ★ §2: the three-wire forget is the two-wire forget followed by the ancilla reset
+  have forget3 : ∀ X : DensityMat dim,
+      forgetRest dim [R0, R1, A] X = c_eval (resetAt dim A) (forgetRest dim [R0, R1] X) := by
+    intro X
+    show c_eval (Com.useq (resetAt dim R0) (resetChain dim [R1, A])) X = _
+    rw [FormalRV.Framework.BaseCom.c_eval_useq]
+    show c_eval (Com.useq (resetAt dim R1) (resetChain dim [A])) _ = _
+    rw [FormalRV.Framework.BaseCom.c_eval_useq, forget_two_eq]
+    rfl
+  -- ★ §3: the CORE — reset the ancilla and the whole opening collapses
+  have core : c_eval (resetAt dim A)
+        (pad_u dim Q sMatrix2
+          * dephaseX dim A hA (c_eval (prepCom dim A) (c_eval (resetCom dim A Rr) ρ))
+          * (pad_u dim Q sMatrix2)ᴴ)
+      = pad_u dim Q sMatrix2 * ρ * (pad_u dim Q sMatrix2)ᴴ := by
+    rw [resetAt_comm_conj dim A (pad_u dim Q sMatrix2) (hSpad A (Ne.symm hQA)),
+        resetAt_kills_dephaseX dim A hA,
+        MeasPChannel.reset_id_on_clean dim A Rr ρ hρA hρr,
+        forget_prep_of_clean dim A ρ hρA]
+  -- ★ §4: the ideal output is already clean on both records, so forgetting them does nothing
+  have hcl : ∀ (w : Nat), w < dim → w ≠ Q → CleanAt dim w ρ →
+      CleanAt dim w (pad_u dim Q sMatrix2 * ρ * (pad_u dim Q sMatrix2)ᴴ) := by
+    intro w hw hwQ hc
+    exact MeasBridge.cleanAt_conj dim w (pad_u dim Q sMatrix2)
+      (MeasBridge.projA_comm_pad dim w Q hw hQ hwQ sMatrix2) ρ hc
+  rw [forget3, quarterRotZCom_forgets_to_S dim Q A M Rr R0 R1 hQ hA hM hRr hR0 hR1
+        hQA hQM hQRr hQR0 hQR1 hAM hARr hAR0 hAR1 hMRr hMR0 hMR1 hR0Rr hR1Rr hR10
+        T ρ hT hρh hρM hρr hρ0 hρ1,
+      hcommA, core, forget_two_eq,
+      resetAt_id_on_clean dim R0 _ (hcl R0 hR0 (Ne.symm hQR0) hρ0),
+      resetAt_id_on_clean dim R1 _ (hcl R1 hR1 (Ne.symm hQR1) hρ1)]
+
+#print axioms quarterRotZCom_is_S
+
 end FormalRV.PPM.Proofs.QuarterRotAssembly
