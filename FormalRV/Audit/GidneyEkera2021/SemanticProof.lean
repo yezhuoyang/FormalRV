@@ -14,6 +14,8 @@
     Semantic.RelocAdder    `relocAdder`'s lowering at `geGadgets` — SEVEN `rfl`s, nothing else;
                            the machinery is `QParamSpec.Corpus.RelocAdderBasis`, shared with
                            `80_CainXu2026.prog` whose text for these five gadgets is identical
+    Semantic.CosetPrep     `cosetPrepFromZero` — the lane's FIRST Σ row; shared with CainXu, which
+                           declares the same block (its offset is `kOff`, not `k`)
     Semantic.MulConst      `mulInPlaceConst`, `mulFromLowConst` — the algorithm AND the row driver
                            are `QParamSpec.Corpus.MulConstBasis`, shared with CainXu, which
                            declares the same two blocks with the same spec
@@ -34,5 +36,5 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.SmallRows
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout
 import FormalRV.Audit.GidneyEkera2021.Semantic.PowerProduct
 import FormalRV.Audit.GidneyEkera2021.Semantic.RelocAdder
-import FormalRV.Audit.GidneyEkera2021.Semantic.MulConst
+import FormalRV.Audit.GidneyEkera2021.Semantic.CosetPrep
 import FormalRV.Audit.GidneyEkera2021.Semantic.RunwayAdd

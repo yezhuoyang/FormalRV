@@ -342,6 +342,14 @@ noncomputable def macAct (bits cst srcBase accBase addBase T : Nat) (f : BasisFn
   (List.range T).foldl
     (fun g i => cacAct bits ((cst * 2 ^ i) % 2 ^ bits) (srcBase + i) accBase addBase g) f
 
+/-- ★ one more trip.  ⚠ `macAct` folds over `List.range`, which does NOT peel definitionally —
+`List.range_succ` is a real step, and every consumer needs it. -/
+theorem macAct_succ (bits cst srcBase accBase addBase k : Nat) (f : BasisFn) :
+    macAct bits cst srcBase accBase addBase (k + 1) f
+      = cacAct bits ((cst * 2 ^ k) % 2 ^ bits) (srcBase + k) accBase addBase
+          (macAct bits cst srcBase accBase addBase k f) := by
+  simp only [macAct, List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
+
 theorem macCom_basis (dim bits cst srcBase accBase addBase T : Nat)
     (hsrc : ∀ i, i < T → srcBase + i < dim)
     (hband : ∀ i, i < bits → addBase + i < dim)
@@ -387,10 +395,7 @@ theorem macAct_spec (bits cst srcBase accBase addBase x : Nat)
       intro hk
       obtain ⟨iha, ihb, ihc, ihd⟩ := ih (by omega)
       have hkb : k < bits := by omega
-      have hstep : macAct bits cst srcBase accBase addBase (k + 1) f
-          = cacAct bits ((cst * 2 ^ k) % 2 ^ bits) (srcBase + k) accBase addBase
-              (macAct bits cst srcBase accBase addBase k f) := by
-        simp only [macAct, List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
+      have hstep := macAct_succ bits cst srcBase accBase addBase k f
       have hctlv : macAct bits cst srcBase accBase addBase k f (srcBase + k)
           = Nat.testBit x k := by
         rw [ihd _ (Or.inl (by omega))]; exact hsrcbits k hkb
@@ -1228,6 +1233,240 @@ theorem acGateAll_spec (bits cst accBase addBase v : Nat)
   · intro w hw
     rw [hg3off w (fun i _ => by omega), hg2off w hw]
     exact hg1off w (fun i _ => by omega)
+
+
+/-! ## §10 WELL-TYPEDNESS OF THE `Gate`s
+
+★ `uc_eval_toUCom_acts_on_basis` needs it, and so does `c_eval_gateCom_conj`.  Every hypothesis
+below is one conjunct of the block's own `requires`; nothing is assumed that the artifact does not
+state.  ⚠ `0 < dim` is `Gate.WellTyped`'s entire content at `Gate.I`, which is the `else` branch of
+every masked cell — a mask with no bits set is still a well-typed circuit, and this is what says so. -/
+
+theorem cmGate_wellTyped (dim a ctl cst k : Nat) (h0 : 0 < dim) (hctl : ctl < dim)
+    (hk : a + k < dim) (hne : ctl ≠ a + k) :
+    FormalRV.BQAlgo.Gate.WellTyped dim (cmGate a ctl cst k) := by
+  rw [cmGate]
+  by_cases hb : Nat.testBit cst k
+  · rw [if_pos hb]; exact ⟨hctl, hk, hne⟩
+  · rw [if_neg hb]; exact h0
+
+theorem ccGate_wellTyped (dim a cst k : Nat) (h0 : 0 < dim) (hk : a + k < dim) :
+    FormalRV.BQAlgo.Gate.WellTyped dim (ccGate a cst k) := by
+  rw [ccGate]
+  by_cases hb : Nat.testBit cst k
+  · rw [if_pos hb]; exact hk
+  · rw [if_neg hb]; exact h0
+
+theorem cascGate_wellTyped (dim cB tB i : Nat) (hc : cB + i < dim) (ht : tB + i < dim)
+    (hne : cB + i ≠ tB + i) :
+    FormalRV.BQAlgo.Gate.WellTyped dim (cascGate cB tB i) := ⟨hc, ht, hne⟩
+
+theorem cacGateAll_wellTyped (dim bits cst ctl accBase addBase : Nat) (h0 : 0 < dim)
+    (hctl : ctl < accBase) (hv : accBase + bits ≤ addBase) (hdim : addBase + bits + 1 ≤ dim) :
+    FormalRV.BQAlgo.Gate.WellTyped dim (cacGateAll bits cst ctl accBase addBase) := by
+  have hprep : FormalRV.BQAlgo.Gate.WellTyped dim (ascGate (cmGate addBase ctl cst) bits) :=
+    ascGate_wellTyped _ h0 bits (fun k hk =>
+      cmGate_wellTyped dim addBase ctl cst k h0 (by omega) (by omega) (by omega))
+  exact ⟨hprep, relocAdder_wellTyped dim bits accBase addBase hv hdim, hprep⟩
+
+theorem acGateAll_wellTyped (dim bits cst accBase addBase : Nat) (h0 : 0 < dim)
+    (hv : accBase + bits ≤ addBase) (hdim : addBase + bits + 1 ≤ dim) :
+    FormalRV.BQAlgo.Gate.WellTyped dim (acGateAll bits cst accBase addBase) := by
+  have hprep : FormalRV.BQAlgo.Gate.WellTyped dim (ascGate (ccGate addBase cst) bits) :=
+    ascGate_wellTyped _ h0 bits (fun k hk => ccGate_wellTyped dim addBase cst k h0 (by omega))
+  exact ⟨hprep, relocAdder_wellTyped dim bits accBase addBase hv hdim, hprep⟩
+
+theorem swapGate_wellTyped (dim aB yB m : Nat) (h0 : 0 < dim)
+    (ha : ∀ i, i < m → aB + i < dim) (hy : ∀ i, i < m → yB + i < dim)
+    (hne : ∀ i, i < m → aB + i ≠ yB + i) :
+    FormalRV.BQAlgo.Gate.WellTyped dim (swapGate aB yB m) := by
+  have h1 : FormalRV.BQAlgo.Gate.WellTyped dim (ascGate (cascGate aB yB) m) :=
+    ascGate_wellTyped _ h0 m (fun i hi => cascGate_wellTyped dim aB yB i (ha i hi) (hy i hi)
+      (hne i hi))
+  have h2 : FormalRV.BQAlgo.Gate.WellTyped dim (ascGate (cascGate yB aB) m) :=
+    ascGate_wellTyped _ h0 m (fun i hi => cascGate_wellTyped dim yB aB i (hy i hi) (ha i hi)
+      (fun h => hne i hi h.symm))
+  exact ⟨h1, h2, h1⟩
+
+theorem macGate_wellTyped (dim bits cst srcBase accBase addBase T : Nat) (h0 : 0 < dim)
+    (hT : T ≤ bits) (hsrc : srcBase + bits ≤ accBase) (hv : accBase + bits ≤ addBase)
+    (hdim : addBase + bits + 1 ≤ dim) :
+    FormalRV.BQAlgo.Gate.WellTyped dim (macGate bits cst srcBase accBase addBase T) :=
+  ascGate_wellTyped _ h0 T (fun i hi =>
+    cacGateAll_wellTyped dim bits _ (srcBase + i) accBase addBase h0 (by omega) hv hdim)
+
+theorem mipGate_wellTyped (dim bits cst cstInv regBase accBase addBase T : Nat) (h0 : 0 < dim)
+    (hT : T ≤ bits) (hsrc : regBase + bits ≤ accBase) (hv : accBase + bits ≤ addBase)
+    (hdim : addBase + bits + 1 ≤ dim) :
+    FormalRV.BQAlgo.Gate.WellTyped dim (mipGate bits cst cstInv regBase accBase addBase T) :=
+  ⟨macGate_wellTyped dim bits cst regBase accBase addBase T h0 hT hsrc hv hdim,
+   swapGate_wellTyped dim regBase accBase bits h0 (fun i hi => by omega) (fun i hi => by omega)
+     (fun i hi => by omega),
+   macGate_wellTyped dim bits _ regBase accBase addBase bits h0 (le_refl bits) hsrc hv hdim⟩
+
+
+/-- ⚠⚠ **THE GAP FRAME, AND IT IS EASY TO MISS.**  `acGateAll_spec`'s frame is
+`w < accBase ∨ addBase + bits < w` — it says nothing about `[accBase + bits, addBase)`, which lies
+INSIDE the adder's coarse bounding interval.  `cosetPrepFromZero` calls `addConstInto` with
+`regBase` in the accumulator slot, so the block's REAL accumulator band sits exactly in that gap
+and would be unconstrained without this.  Same trap as `RunwayAddBasis`'s cross-piece frame. -/
+theorem acGateAll_gap (bits cst accBase addBase : Nat) (hv : accBase + bits ≤ addBase)
+    (f : BasisFn) (w : Nat) (h1 : accBase + bits ≤ w) (h2 : w < addBase) :
+    FormalRV.BQAlgo.Gate.applyNat (acGateAll bits cst accBase addBase) f w = f w := by
+  show ccAct addBase cst bits
+      (FormalRV.BQAlgo.Gate.applyNat (cacGate bits accBase addBase)
+        (ccAct addBase cst bits f)) w = f w
+  rw [ccAct_off addBase cst _ bits w (fun i _ => by omega), cacGate]
+  rw [relocAdder_applyNat accBase addBase bits hv]
+  rw [FormalRV.BQAlgo.relocated_gap_frame bits accBase addBase _ w hv h1 h2]
+  exact ccAct_off addBase cst f bits w (fun i _ => by omega)
+
+
+/-! ## §11 THE FULL FRAME — every wire the multiplier does NOT touch
+
+⚠⚠ **`mipAct_spec`'s FRAME IS `w < regBase ∨ addBase + bits < w`, AND THAT IS NOT EVERY UNTOUCHED
+WIRE.**  It says nothing about the two GAPS — `[regBase+bits, accBase)` and `[accBase+bits,
+addBase)` — both of which lie inside the adder's coarse bounding interval.
+
+★ A basis ROW never needed them: `specTriple`'s `none` arm FORGETS the wires the `ensures` does not
+name.  A Σ row does: `specTriple_of_conjugation` asks for an exact VECTOR equality, so every wire
+of every term has to be pinned.  That is the whole reason this section exists, and it is the same
+gap that `relocated_gap_frame` closes one level down. -/
+
+/-- outside the block, gaps INCLUDED. -/
+def mcOutside (regBase accBase addBase bits w : Nat) : Prop :=
+  w < regBase ∨ (regBase + bits ≤ w ∧ w < accBase) ∨ (accBase + bits ≤ w ∧ w < addBase)
+    ∨ addBase + bits < w
+
+theorem cacAct_off_gen (bits cst ctl accBase addBase : Nat) (hv : accBase + bits ≤ addBase)
+    (hctl : ctl < accBase) (f : BasisFn) (w : Nat)
+    (hw : w < accBase ∨ (accBase + bits ≤ w ∧ w < addBase) ∨ addBase + bits < w) :
+    cacAct bits cst ctl accBase addBase f w = f w := by
+  have hne : ∀ i, i < bits → w ≠ addBase + i := by
+    intro i hi
+    rcases hw with h | ⟨h1, h2⟩ | h <;> omega
+  show cmFold addBase ctl cst bits
+      (FormalRV.BQAlgo.Gate.applyNat (cacGate bits accBase addBase)
+        (cmFold addBase ctl cst bits f)) w = f w
+  rw [cmFold_off addBase ctl cst _ bits w hne, cacGate,
+    relocAdder_applyNat accBase addBase bits hv]
+  rcases hw with h | ⟨h1, h2⟩ | h
+  · rw [FormalRV.BQAlgo.relocated_frame bits accBase addBase _ w hv
+      (by unfold FormalRV.BQAlgo.inBlock; omega)]
+    exact cmFold_off addBase ctl cst f bits w hne
+  · rw [FormalRV.BQAlgo.relocated_gap_frame bits accBase addBase _ w hv h1 h2]
+    exact cmFold_off addBase ctl cst f bits w hne
+  · rw [FormalRV.BQAlgo.relocated_frame bits accBase addBase _ w hv
+      (by unfold FormalRV.BQAlgo.inBlock; omega)]
+    exact cmFold_off addBase ctl cst f bits w hne
+
+theorem macAct_off_gen (bits cst srcBase accBase addBase : Nat)
+    (hsrc : srcBase + bits ≤ accBase) (hv : accBase + bits ≤ addBase) (f : BasisFn) (w : Nat)
+    (hw : w < accBase ∨ (accBase + bits ≤ w ∧ w < addBase) ∨ addBase + bits < w) :
+    ∀ T, T ≤ bits → macAct bits cst srcBase accBase addBase T f w = f w := by
+  intro T
+  induction T with
+  | zero => intro _; rfl
+  | succ k ih =>
+      intro hk
+      rw [macAct_succ, cacAct_off_gen bits _ (srcBase + k) accBase addBase hv (by omega) _ w hw]
+      exact ih (by omega)
+
+theorem mipAct_off_gen (bits cst cstInv regBase accBase addBase T : Nat)
+    (hsrc : regBase + bits ≤ accBase) (hv : accBase + bits ≤ addBase) (hT : T ≤ bits)
+    (f : BasisFn) (w : Nat) (hw : mcOutside regBase accBase addBase bits w) :
+    mipAct bits cst cstInv regBase accBase addBase T f w = f w := by
+  have hw' : w < accBase ∨ (accBase + bits ≤ w ∧ w < addBase) ∨ addBase + bits < w := by
+    rcases hw with h | ⟨h1, h2⟩ | ⟨h1, h2⟩ | h
+    · exact Or.inl (by omega)
+    · exact Or.inl (by omega)
+    · exact Or.inr (Or.inl ⟨h1, h2⟩)
+    · exact Or.inr (Or.inr h)
+  have hswap : ∀ g : BasisFn, swapAct regBase accBase bits g w = g w := by
+    intro g
+    refine swapAct_off regBase accBase bits g w (fun i hi => ?_) (fun i hi => ?_) <;>
+      (rcases hw with h | ⟨h1, h2⟩ | ⟨h1, h2⟩ | h <;> omega)
+  show macAct bits _ regBase accBase addBase bits
+      (swapAct regBase accBase bits (macAct bits cst regBase accBase addBase T f)) w = f w
+  rw [macAct_off_gen bits _ regBase accBase addBase hsrc hv _ w hw' bits (le_refl bits), hswap,
+    macAct_off_gen bits cst regBase accBase addBase hsrc hv f w hw' T hT]
+
+theorem acGateAll_off_gen (bits cst accBase addBase : Nat) (hv : accBase + bits ≤ addBase)
+    (f : BasisFn) (w : Nat)
+    (hw : w < accBase ∨ (accBase + bits ≤ w ∧ w < addBase) ∨ addBase + bits < w) :
+    FormalRV.BQAlgo.Gate.applyNat (acGateAll bits cst accBase addBase) f w = f w := by
+  have hne : ∀ i, i < bits → w ≠ addBase + i := by
+    intro i hi
+    rcases hw with h | ⟨h1, h2⟩ | h <;> omega
+  show ccAct addBase cst bits
+      (FormalRV.BQAlgo.Gate.applyNat (cacGate bits accBase addBase) (ccAct addBase cst bits f))
+      w = f w
+  rw [ccAct_off addBase cst _ bits w hne, cacGate, relocAdder_applyNat accBase addBase bits hv]
+  rcases hw with h | ⟨h1, h2⟩ | h
+  · rw [FormalRV.BQAlgo.relocated_frame bits accBase addBase _ w hv
+      (by unfold FormalRV.BQAlgo.inBlock; omega)]
+    exact ccAct_off addBase cst f bits w hne
+  · rw [FormalRV.BQAlgo.relocated_gap_frame bits accBase addBase _ w hv h1 h2]
+    exact ccAct_off addBase cst f bits w hne
+  · rw [FormalRV.BQAlgo.relocated_frame bits accBase addBase _ w hv
+      (by unfold FormalRV.BQAlgo.inBlock; omega)]
+    exact ccAct_off addBase cst f bits w hne
+
+
+/-- ★ the `assumes` assignment is `false` on every wire the three bands do NOT name — and
+`mcOutside` is exactly that complement.  A Σ row needs it; a basis row never did. -/
+theorem mcEnc_off (bits regBase accBase addBase x w : Nat)
+    (hsrc : regBase + bits ≤ accBase) (hv : accBase + bits ≤ addBase)
+    (hw : mcOutside regBase accBase addBase bits w) :
+    mcEnc bits regBase accBase addBase x w = false := by
+  have hA : w ∉ strideWires addBase 1 (bits + 1) := by
+    simp only [strideWires, List.mem_map, List.mem_range]
+    rintro ⟨k, hk, he⟩
+    rcases hw with h | ⟨h1, h2⟩ | ⟨h1, h2⟩ | h <;> omega
+  have hB : w ∉ strideWires accBase 1 bits := by
+    simp only [strideWires, List.mem_map, List.mem_range]
+    rintro ⟨k, hk, he⟩
+    rcases hw with h | ⟨h1, h2⟩ | ⟨h1, h2⟩ | h <;> omega
+  simp only [mcEnc]
+  rw [foldl_setAtBit_notMem false _ _ _ hA, foldl_setAtBit_notMem false _ _ _ hB,
+    writeBits_stride_off regBase 1 x bits _ w (fun i hi he => by
+      rcases hw with h | ⟨h1, h2⟩ | ⟨h1, h2⟩ | h <;> omega)]
+
+
+/-! ## §12 THE UNCONDITIONAL PREP AS A `Com`, AND `addConstInto`'s LOWERING TARGET
+
+★ `cPrepConst_lower_gen` hands back a `Com` fold; `acGateAll` is a `Gate`.  These two bridges are
+what let a lane's `rfl` chain end at the `Gate` the row is stated over. -/
+
+/-- the `Com` `cPrepConst_lower_gen` produces. -/
+noncomputable def ccCom (dim a cst : Nat) (m : Nat) : BaseCom dim :=
+  (List.range m).foldl
+    (fun acc k => Com.useq acc
+      (if Nat.testBit cst k then Com.embedU (BaseUCom.X (a + k)) else Com.cskip))
+    Com.cskip
+
+theorem ccCom_eq_gateCom (dim a cst : Nat) :
+    ∀ m, ccCom dim a cst m = gateCom dim (ascGate (ccGate a cst) m) := by
+  intro m
+  induction m with
+  | zero => rfl
+  | succ k ih =>
+      show (List.range (k + 1)).foldl _ Com.cskip = _
+      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
+      show Com.useq (ccCom dim a cst k) _ = _
+      rw [ih]
+      show _ = Com.useq (gateCom dim (ascGate (ccGate a cst) k)) (gateCom dim (ccGate a cst k))
+      rw [ccGate, gateCom_ite]
+      cases Nat.testBit cst k <;> rfl
+
+/-- the `Com` `addConstInto` lowers to. -/
+noncomputable def acCom (dim bits cst accBase addBase : Nat) : BaseCom dim :=
+  Com.useq (ccCom dim addBase cst bits)
+    (Com.useq (gateCom dim (cacGate bits accBase addBase)) (ccCom dim addBase cst bits))
+
+theorem acCom_eq_gateCom (dim bits cst accBase addBase : Nat) :
+    acCom dim bits cst accBase addBase = gateCom dim (acGateAll bits cst accBase addBase) := by
+  simp only [acCom, acGateAll, gateCom, ccCom_eq_gateCom]
 
 
 end FormalRV.QParamSpec.CorpusMulConst

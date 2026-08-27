@@ -61,6 +61,18 @@ theorem cPrepMasked_lower (dim ctrlIdx addBase cst n F : Nat) (env venv : List (
                    else Com.cskip)) Com.cskip) :=
   cPrepMasked_lower_gen geGadgets dim ctrlIdx addBase cst n F env venv rfl
 
+/-- ★ `cPrepConst`, the unconditional twin.  `60_GE2021.prog` declares no spec for it either, so
+its lowering lives here too — `cosetPrepFromZero` reaches it through `addConstInto`. -/
+theorem cPrepConst_lower (dim addBase cst n F : Nat) (env venv : List (String × Nat)) :
+    (elabAt geGadgets [] (F + 4) env
+        (Circ.call "cPrepConst" [GExpr.lit addBase, GExpr.lit cst, GExpr.lit n]
+          MapExpr.idM)).toBaseCom [] dim venv 0
+      = some ((List.range n).foldl
+                (fun acc k => Com.useq acc
+                  (if Nat.testBit cst k then Com.embedU (BaseUCom.X (addBase + k))
+                   else Com.cskip)) Com.cskip) :=
+  cPrepConst_lower_gen geGadgets dim addBase cst n F env venv rfl
+
 /-! ## §2 THE SIX LOWERINGS, AT `geGadgets`
 
 ★ Read bottom-up, each `rfl` checks one gadget's body against the artifact:

@@ -18,6 +18,8 @@
     Semantic.Fanout      `qclaFanout`, `qclaFanoutInv`
     Semantic.RelocAdder  `relocAdder`
     Semantic.SmallRows   `hadamards`, `cxExpMeasure`
+    Semantic.CosetPrep   `cosetPrepFromZero` — the lane's FIRST Σ row; shared with GE2021, which
+                         declares the same block (its offset is `k`, not `kOff`)
     Semantic.MulConst    `mulInPlaceConst`, `mulFromLowConst` — the ALGORITHM is SHARED, in
                          `QParamSpec.Corpus.MulConstBasis`: `60_GE2021.prog` declares the same two
                          blocks with the same spec over the same 13 gadgets
@@ -29,4 +31,4 @@
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
-import FormalRV.Audit.CainXu2026.Semantic.MulConst
+import FormalRV.Audit.CainXu2026.Semantic.CosetPrep

@@ -2360,6 +2360,38 @@ noncomputable def gateCom (dim : Nat) : Gate → BaseCom dim
   | .CCX a b c => Com.embedU (BaseUCom.CCX a b c)
   | .seq g h   => Com.useq (gateCom dim g) (gateCom dim h)
 
+/-- ★★★★★★ **A `Gate` TREE IS A CONJUGATION BY ITS OWN UNITARY.**  `c_eval_gateCom` below says
+what the tree does to a BASIS state; this says what it does to an ARBITRARY one, and that is what a
+row over a SUPERPOSITION needs — `specTriple_of_conjugation` wants a matrix, not a basis action.
+
+⚠ `Gate.I` IS WHERE `0 < dim` ENTERS (it is `Gate.WellTyped`'s whole content there): `gateCom` maps
+it to `Com.cskip` whose `c_eval` is the identity, while `Gate.toUCom` maps it to `BaseUCom.ID 0`
+whose matrix is `pad_u dim 0 σi` — the identity only when the register is non-empty.  That is
+`Ex1_ParallelH`'s recorded defect D5, met again from the other side. -/
+theorem c_eval_gateCom_conj {dim : Nat} : ∀ (g : Gate), Gate.WellTyped dim g →
+    ∀ (ρ : DensityMat dim),
+      c_eval (gateCom dim g) ρ
+        = uc_eval (Gate.toUCom dim g) * ρ * (uc_eval (Gate.toUCom dim g))ᴴ := by
+  intro g
+  induction g with
+  | I =>
+      intro hwt ρ
+      show ρ = _
+      rw [show Gate.toUCom dim Gate.I = (BaseUCom.ID 0 : BaseUCom dim) from rfl,
+        uc_eval_ID_eq_one hwt, Matrix.conjTranspose_one, Matrix.mul_one, Matrix.one_mul]
+  | X q => intro _ ρ; exact c_eval_embedU _ ρ
+  | CX a b => intro _ ρ; exact c_eval_embedU _ ρ
+  | CCX a b c => intro _ ρ; exact c_eval_embedU _ ρ
+  | seq g1 g2 ih1 ih2 =>
+      intro hwt ρ
+      obtain ⟨h1, h2⟩ := hwt
+      show c_eval (gateCom dim g2) (c_eval (gateCom dim g1) ρ) = _
+      rw [ih1 h1 ρ, ih2 h2 _]
+      show _ = uc_eval (Gate.toUCom dim g2) * uc_eval (Gate.toUCom dim g1) * ρ *
+        (uc_eval (Gate.toUCom dim g2) * uc_eval (Gate.toUCom dim g1)).conjTranspose
+      rw [Matrix.conjTranspose_mul]
+      simp only [Matrix.mul_assoc]
+
 /-- ★★★★★★ **A WELL-TYPED `Gate` TREE RELABELS BY `Gate.applyNat`.**  One induction, four leaves,
     each of which is one of §2's corollaries applied verbatim.  This is the whole bridge from the
     `FormalRV/Arithmetic/` correctness layer onto `c_eval`. -/
