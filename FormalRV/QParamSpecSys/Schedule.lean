@@ -439,6 +439,40 @@ def callTask (P : SysParams) (env : String → Nat) (G : List SysGadget)
          , isDecode := bws.any (fun w => isDecodeOp w.2.2)
          , demand := fun r => peakOf (fun o => demandOf P env o r) bws }
 
+/-- **THE EARLIEST INSTANT ANY INSTRUCTION OF THIS BODY RUNS.**
+
+⚠⚠⚠ **`windows` CANNOT ANSWER THIS, AND USING IT HERE WAS A REAL DEFECT I INTRODUCED TODAY.**
+`Spec.windows` deliberately visits a nested `forRange` ONLY AT ITS LAST TRIP, offset by
+`(n-1) * period` — its own docstring says so, and that is EXACT FOR A MAXIMUM (the makespan) and
+WRONG FOR A MINIMUM.  When I gave `loopTask` a real start by taking `min` over the body's windows,
+a loop whose earliest statement is a CALL into a loop-bearing gadget got its start over-read by that
+callee's last-trip offset.
+
+★ MEASURED, and it is the whole of the residual: `ex_DJ.sysprog:249` is
+`@2703575 + i*29575 ns  call extractP1R3(…)`, and `extractP1R3` (`:134`) is
+`for 0 ≤ r < 3 every 6525 ns`.  So the start was over-read by `(3-1) * 6525 = 13050` — the exact
+gap `slackOps` reported at idx 28 and the exact `boundGap` on three listings.
+★★ THE NUMBER `2716625` APPEARS **ZERO TIMES** IN EITHER LISTING.  The emitter placed that loop at
+`@2703575`, which is precisely the release the checker itself computes; the slack was INVENTED by
+the checker.  A grep is what settles "is this the artifact or my model" — not an argument.
+
+⚠ THIS WALKS THE BODY DIRECTLY rather than adding a trip-selection flag to `windows`: `windows.go`
+  is what `BoundsProofs`' non-degeneracy proofs induct over, and changing its shape to fix a
+  minimum would put three verified theorems at risk to save one function. -/
+def firstStartOf (env : String → Nat) : SysProg → Option Nat
+  | .skip => none
+  | .op o => if Sched.isIdleOp o then none else some (Time.toNs env o.startAt)
+  | .call _ _ t => some (Time.toNs env t)
+  -- ★ THE FIRST TRIP, SO OFFSET ZERO.  This is the one line `windows` gets right for its purpose
+  --   and wrong for this one.
+  | .forRange _ _ _ _ b => firstStartOf env b
+  | .seq a b =>
+    match firstStartOf env a, firstStartOf env b with
+    | some x, some y => some (min x y)
+    | some x, none   => some x
+    | none,   some y => some y
+    | none,   none   => none
+
 /-- A `forRange` is one macro-task: `trips × period` long, demanding the body's own peak.
 ⚠ Guarded by `periodCoversBody` and `loopSitesTripInvariant`, which are separate obligations because
 each fails for a different reason and a conjunction would not say which. -/
@@ -456,7 +490,9 @@ def loopTask (P : SysParams) (env : String → Nat) (G : List SysGadget)
   -- ⚠⚠ THAT FALSIFIES THE DIAGNOSIS THIS FILE CARRIED: `feasible=false` on `10_DJ`/`ex_DJ` was
   --   read as the idle-extraction background overrunning `surface_d3`'s decoders.  It was not a cap
   --   violation at all.  It was this zero.
-  let base := (bws.map (fun w => w.1)).min?.getD 0
+  -- ★ `firstStartOf`, NOT `min` OVER `windows` — see its docstring: `windows` visits a nested
+  --   loop at its LAST trip, which inflates a minimum by that callee's `(n-1)*period`.
+  let base := (firstStartOf env (resolve G (resolveFuel G) b)).getD 0
   { idx := i, start := off + start + base, dur := sp, siteHold := sp
   , sites := (bws.flatMap (fun w => siteKeys env w.2.2)).eraseDups
   , writes := bws.flatMap (fun w => bandIvs env w.2.2.writes)
@@ -604,21 +640,47 @@ structure SchedReport where
   unfit     : List (String × Nat × Nat × Nat)
   deriving Repr
 
+/-- **ONE REGION'S FOUR VERDICTS, WITH `releaseOf` COMPUTED ONCE PER TASK.**
+
+⚠⚠⚠ SHARING `tasksOfRegion` WAS THE WRONG CONSOLIDATION, AND THE MEASUREMENT SAID SO.  I predicted
+4x and measured NONE: the same 3 of 7 listings in ~880 s before and after.  Building the tasks is
+cheap next to ANALYSING them — `releaseOf` is O(n) per task, so O(n²) per region, and it was being
+recomputed SIX times per task (`scheduleFeasible`, `scheduleTight`, then again inside `slackOps` and
+`unfitOps` — each of which calls it once in its filter and once in its map).
+
+★ `rels` IS COMPUTED ONCE AND EVERY COLUMN READS IT.  `breaks` likewise.
+⚠ THE `getD 0` IS SOUND ONLY BECAUSE `idx` IS UNIQUE WITHIN A REGION — which is not an assumption:
+  `BoundsProofs.tasksOfRegion_idx_nodup` discharges it for every region this pipeline builds.  On a
+  hand-built list with duplicate indices a task would read another's release, so callers building
+  their own `ts` must keep that property. -/
+private def regionVerdict (P : SysParams) (bg : Res → Nat) (cap : Res → Option Nat)
+    (ts : List Task) : Bool × Bool × List (Nat × Nat × Nat) × List (Nat × Nat × Nat) :=
+  let bks  := breaks ts
+  let rels := ts.map (fun b => (b.idx, releaseOf P ts b))
+  let rel  : Task → Nat := fun b => ((rels.find? (fun q => q.1 == b.idx)).map Prod.snd).getD 0
+  let unfitL := ts.filter (fun b =>
+    !(decide (rel b ≤ b.start) && fitsAtB bg cap bks ts b b.start))
+  let slackL := ts.filter (fun b =>
+    !(b.start == rel b || (candidatesB bks b (rel b)).all (fun t => !fitsAtB bg cap bks ts b t)))
+  (unfitL.isEmpty, slackL.isEmpty,
+   slackL.map (fun b => (b.idx, rel b, b.start)),
+   unfitL.map (fun b => (b.idx, rel b, b.start)))
+
 def scheduleReport (P : SysParams) (f : SysFile) (ms : List (String × Nat)) : SchedReport :=
   let bg  := backgroundOf P f.env f
   let cap := capOf ms
   let rs  := regionsOf f
   let per := rs.map (fun r => (r.1, tasksOfRegion P f.env f.gadgets r.2))
+  -- ★ EACH REGION ANALYSED EXACTLY ONCE.
+  let vs := per.map (fun q => (q.1, q.2.length, wawEdges q.2, regionVerdict P bg cap q.2))
   { regions   := rs.length
-  , tasks     := (per.map (fun q => q.2.length)).foldl (· + ·) 0
+  , tasks     := (vs.map (fun v => v.2.1)).foldl (· + ·) 0
   , unbounded := unboundedAxes ms
-  , waw       := (per.map (fun q => wawEdges q.2)).foldl (· + ·) 0
-  , feasible  := per.all (fun q => scheduleFeasible P bg cap q.2)
-  , tight     := per.all (fun q => scheduleTight P bg cap q.2)
-  , slack     := per.flatMap (fun q =>
-      (slackOps P bg cap q.2).map (fun t => (q.1, t.1, t.2.1, t.2.2)))
-  , unfit     := per.flatMap (fun q =>
-      (unfitOps P bg cap q.2).map (fun t => (q.1, t.1, t.2.1, t.2.2))) }
+  , waw       := (vs.map (fun v => v.2.2.1)).foldl (· + ·) 0
+  , feasible  := vs.all (fun v => v.2.2.2.1)
+  , tight     := vs.all (fun v => v.2.2.2.2.1)
+  , slack     := vs.flatMap (fun v => v.2.2.2.2.2.1.map (fun t => (v.1, t.1, t.2.1, t.2.2)))
+  , unfit     := vs.flatMap (fun v => v.2.2.2.2.2.2.map (fun t => (v.1, t.1, t.2.1, t.2.2))) }
 
 
 /-- **IS EVERY REGION OF THIS FILE TIGHT?** -/
