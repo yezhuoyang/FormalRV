@@ -1580,4 +1580,75 @@ theorem quarterRotZCom_is_S (dim Q A M Rr R0 R1 : Nat)
 
 #print axioms quarterRotZCom_is_S
 
+
+/-! ## §19 ★★★★★ **TOWARD A DIRTY-ANCILLA ROTATION — the composition blocker**
+
+⚠⚠ `quarterRotZCom_is_S` REQUIRES `CleanAt dim A ρ`, SO IT APPLIES ONLY TO THE FIRST ROTATION.
+After rotation 1 the resource ancilla is dephased (§12 of `QuarterRotGadget` proves it is genuinely
+wrecked), so rotation 2's hypothesis cannot be met and three rotations do not compose.
+
+★ THE NUMERICS ALREADY SAID WHAT THE FIX IS.  `.recycle_design/validate_quarterrot_is_S.py`
+measured: with a DIRTY ancilla the comparison fails at `6.09e-01` when only `[R0,R1,A]` is
+forgotten, and succeeds at `5.55e-16` when `Rr` — the reset's OWN record — is forgotten too.  The
+reset works by measuring `A` into `Rr` and flipping `A` on that outcome, so it does clean a dirty
+ancilla, and it leaves the old value in `Rr`.
+
+★★ THE ROUTE, and every step is a lemma this file already has or §19 adds:
+
+    forget[A,Rr] ∘ resetCom
+      = forget[A,Rr] ∘ (measA→X_Rr ; measRr→X_A)
+      = …  resetAt A is BLIND to X_A            (`resetAt_blind_to_X`)
+      = …  resetAt Rr is BLIND to X_Rr          (`resetAt_blind_to_X`)
+      = …  a reset KILLS ITS OWN Z-dephasing    (§19 below)
+      = forget[A,Rr]
+
+§19 supplies the last of those. -/
+
+/-- The `Z`-dephasing a measurement leaves on its own wire. -/
+noncomputable def dephaseZ (dim w : Nat) (σ : DensityMat dim) : DensityMat dim :=
+  BaseUCom.proj w dim true * σ * BaseUCom.proj w dim true
+    + BaseUCom.proj w dim false * σ * BaseUCom.proj w dim false
+
+/-- ★★★★★ **A RESET KILLS ITS OWN `Z`-DEPHASING.**  The reset already measures in `Z`, so a prior
+`Z`-measurement of the same wire is invisible to it. -/
+theorem resetAt_kills_dephaseZ (dim w : Nat) (σ : DensityMat dim) :
+    c_eval (resetAt dim w) (dephaseZ dim w σ) = c_eval (resetAt dim w) σ := by
+  have hP : ∀ b : Bool, BaseUCom.proj w dim b = pad_u dim w (BaseUCom.bool_to_matrix b) :=
+    fun _ => rfl
+  -- ★ every 2×2 product the goal actually contains, in the association it contains it in
+  have e1 : σx * BaseUCom.bool_to_matrix true * BaseUCom.bool_to_matrix true
+      = σx * BaseUCom.bool_to_matrix true := by
+    ext i j; fin_cases i <;> fin_cases j <;>
+      simp [BaseUCom.bool_to_matrix, proj1, σx, Matrix.mul_apply, Fin.sum_univ_two]
+  have e2 : (BaseUCom.bool_to_matrix true : Matrix (Fin 2) (Fin 2) ℂ)
+        * (BaseUCom.bool_to_matrix true * σx)
+      = BaseUCom.bool_to_matrix true * σx := by
+    ext i j; fin_cases i <;> fin_cases j <;>
+      simp [BaseUCom.bool_to_matrix, proj1, σx, Matrix.mul_apply, Fin.sum_univ_two]
+  have e3 : σx * BaseUCom.bool_to_matrix true * BaseUCom.bool_to_matrix false = 0 := by
+    ext i j; fin_cases i <;> fin_cases j <;>
+      simp [BaseUCom.bool_to_matrix, proj0, proj1, σx, Matrix.mul_apply, Fin.sum_univ_two]
+  have e4 : (BaseUCom.bool_to_matrix false : Matrix (Fin 2) (Fin 2) ℂ)
+        * (BaseUCom.bool_to_matrix true * σx) = 0 := by
+    ext i j; fin_cases i <;> fin_cases j <;>
+      simp [BaseUCom.bool_to_matrix, proj0, proj1, σx, Matrix.mul_apply, Fin.sum_univ_two]
+  have e5 : (BaseUCom.bool_to_matrix false : Matrix (Fin 2) (Fin 2) ℂ)
+        * BaseUCom.bool_to_matrix true = 0 := by
+    ext i j; fin_cases i <;> fin_cases j <;>
+      simp [BaseUCom.bool_to_matrix, proj0, proj1, Matrix.mul_apply, Fin.sum_univ_two]
+  have e6 : (BaseUCom.bool_to_matrix true : Matrix (Fin 2) (Fin 2) ℂ)
+        * BaseUCom.bool_to_matrix false = 0 := by
+    ext i j; fin_cases i <;> fin_cases j <;>
+      simp [BaseUCom.bool_to_matrix, proj0, proj1, Matrix.mul_apply, Fin.sum_univ_two]
+  have e7 : (BaseUCom.bool_to_matrix false : Matrix (Fin 2) (Fin 2) ℂ)
+        * BaseUCom.bool_to_matrix false = BaseUCom.bool_to_matrix false := by
+    ext i j; fin_cases i <;> fin_cases j <;>
+      simp [BaseUCom.bool_to_matrix, proj0, Matrix.mul_apply, Fin.sum_univ_two]
+  rw [dephaseZ, c_eval_resetAt, c_eval_resetAt, Matrix.mul_add, Matrix.add_mul,
+      Matrix.mul_add, Matrix.add_mul]
+  simp only [hP, pad_sandwich, e1, e2, e3, e4, e5, e6, e7, pad_u_zero, Matrix.zero_mul,
+             Matrix.mul_zero, add_zero, zero_add]
+
+#print axioms resetAt_kills_dephaseZ
+
 end FormalRV.PPM.Proofs.QuarterRotAssembly
