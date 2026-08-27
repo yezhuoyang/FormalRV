@@ -137,4 +137,103 @@ theorem ladderRev_two_agrees (dim Q A M : Nat) :
 #print axioms ladder_conj_padZ
 #print axioms ladder_two_agrees
 
+
+/-! ## §5 ★★★★★★ **THE MEASURED AXIS, AT ANY ARITY, AS AN `SAInv`**
+
+★ §3 is an identity between MATRICES.  `SAInv.proj_conj` turns a conjugation into a statement about
+PROJECTORS with the outcome label fixed — but only if the conjugated operator is a self-adjoint
+involution.  §5 supplies that at every arity.
+
+⚠ NO `Nodup` IS NEEDED, AND THAT IS WORTH SAYING.  A repeated wire would make `padZprod` carry
+`Z_w` twice — and it still squares to `1`, because all the factors commute and each is an
+involution.  Requiring distinctness here would have been a hypothesis nobody could discharge from
+the `.qppm` text, which never promises its Pauli factors are on distinct wires. -/
+
+theorem padZ_herm (dim w : Nat) : (pad_u dim w σz)ᴴ = pad_u dim w σz := by
+  rw [pad_u_conjTranspose]
+  congr 1
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [σz, Matrix.conjTranspose_apply]
+
+/-- Every `Z`-product commutes with every `Z` — same wire or not. -/
+theorem padZprod_comm_padZ (dim v : Nat) : ∀ ws : List Nat,
+    padZprod dim ws * pad_u dim v σz = pad_u dim v σz * padZprod dim ws := by
+  intro ws
+  induction ws with
+  | nil => rw [padZprod, Matrix.one_mul, Matrix.mul_one]
+  | cons w ws ih =>
+      rw [padZprod, Matrix.mul_assoc, ih, ← Matrix.mul_assoc, ← Matrix.mul_assoc]
+      congr 1
+      by_cases h : w = v
+      · subst h; rfl
+      · exact pad_u_disjoint_comm' dim w v σz σz h
+
+theorem padZprod_herm (dim : Nat) : ∀ ws : List Nat,
+    (padZprod dim ws)ᴴ = padZprod dim ws := by
+  intro ws
+  induction ws with
+  | nil => rw [padZprod]; exact Matrix.conjTranspose_one
+  | cons w ws ih =>
+      rw [padZprod, Matrix.conjTranspose_mul, ih, padZ_herm]
+      exact padZprod_comm_padZ dim w ws
+
+theorem padZprod_invol (dim : Nat) : ∀ ws : List Nat, (∀ w ∈ ws, w < dim) →
+    padZprod dim ws * padZprod dim ws = 1 := by
+  intro ws
+  induction ws with
+  | nil => intro _; rw [padZprod, Matrix.one_mul]
+  | cons w ws ih =>
+      intro hlt
+      have hw : w < dim := hlt w List.mem_cons_self
+      have hlt' : ∀ x ∈ ws, x < dim := fun x hx => hlt x (List.mem_cons_of_mem _ hx)
+      have hzz : pad_u dim w σz * pad_u dim w σz = 1 := by
+        rw [pad_u_mul_pad_u, σz_mul_σz, pad_u_id hw]
+      calc padZprod dim (w :: ws) * padZprod dim (w :: ws)
+          = pad_u dim w σz * (padZprod dim ws * pad_u dim w σz) * padZprod dim ws := by
+            rw [padZprod]; simp only [Matrix.mul_assoc]
+        _ = (pad_u dim w σz * pad_u dim w σz) * (padZprod dim ws * padZprod dim ws) := by
+            rw [padZprod_comm_padZ]; simp only [Matrix.mul_assoc]
+        _ = 1 := by rw [hzz, ih hlt', Matrix.one_mul]
+
+/-- The `Z`-product as a self-adjoint involution. -/
+noncomputable def padZprodSA (dim : Nat) (ws : List Nat) (hlt : ∀ w ∈ ws, w < dim) :
+    SAInv dim where
+  op := padZprod dim ws
+  herm := padZprod_herm dim ws
+  invol := padZprod_invol dim ws hlt
+
+/-- ★★★★★★ **THE AXIS THE `k`-RUNG LADDER MEASURES.** -/
+noncomputable def measuredAxis (dim M : Nat) (hM : M < dim) (ws : List Nat)
+    (hlt : ∀ w ∈ ws, w < dim) : SAInv dim :=
+  SAInv.mulComm (padZprodSA dim ws hlt) (padZ dim M hM) (padZprod_comm_padZ dim M ws)
+
+/-- ★★★★★★ **THE LADDER CONJUGATES THE RECORD PROJECTOR ONTO THE MEASURED AXIS — SAME OUTCOME
+LABEL, ANY ARITY.**  This is `SAInv.proj_conj` fed by §3, and it is what a channel proof consumes. -/
+theorem ladder_conj_proj (dim M : Nat) (hM : M < dim) (ws : List Nat)
+    (hlt : ∀ w ∈ ws, w < dim) (hne : ∀ w ∈ ws, w ≠ M)
+    (hLR : ladderRev dim M ws = (ladder dim M ws)ᴴ)
+    (hUL : (ladder dim M ws)ᴴ * ladder dim M ws = 1)
+    (hUR : ladder dim M ws * (ladder dim M ws)ᴴ = 1) (b : Bool) :
+    ladder dim M ws * (padZ dim M hM).proj b * (ladder dim M ws)ᴴ
+      = (measuredAxis dim M hM ws hlt).proj b := by
+  have hop : ((padZ dim M hM).conj (ladder dim M ws) hUL hUR).op
+      = (measuredAxis dim M hM ws hlt).op := by
+    show ladder dim M ws * pad_u dim M σz * (ladder dim M ws)ᴴ
+        = padZprod dim ws * pad_u dim M σz
+    rw [← hLR]
+    exact ladder_conj_padZ dim M hM ws hlt hne
+  rw [SAInv.proj_conj (padZ dim M hM) (ladder dim M ws) hUL hUR b]
+  cases b
+  · show (1 / 2 : ℂ) • ((1 : Square dim)
+          + ((padZ dim M hM).conj (ladder dim M ws) hUL hUR).op)
+      = (1 / 2 : ℂ) • ((1 : Square dim) + (measuredAxis dim M hM ws hlt).op)
+    rw [hop]
+  · show (1 / 2 : ℂ) • ((1 : Square dim)
+          + -((padZ dim M hM).conj (ladder dim M ws) hUL hUR).op)
+      = (1 / 2 : ℂ) • ((1 : Square dim) + -(measuredAxis dim M hM ws hlt).op)
+    rw [hop]
+
+#print axioms padZprod_invol
+#print axioms ladder_conj_proj
+
 end FormalRV.PPM.Proofs.LadderArity
