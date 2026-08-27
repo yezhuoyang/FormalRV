@@ -38,10 +38,16 @@
 
   ## STATUS
 
-  §1–§3 are done and are the parts that do not depend on the round inductions: the parse, the value
-  chain for the recursive `cFromPG`/`cWordPG` (an unresolved `define` evaluates to `0` SILENTLY, so
-  without this the row would be green about the constant zero), and the ancilla LAYOUT.  The four
-  round inductions and the composite are not written yet.
+  DONE — §1 the parse; §2 the value chain for the recursive `cFromPG`/`cWordPG` (an unresolved
+  `define` evaluates to `0` SILENTLY, so without this the row would be green about the constant
+  zero); §3 the ancilla LAYOUT; §4 ONE P LEVEL, lowered, at both of the artifact's branches; §5
+  what one P level COMPUTES, at both branches.
+
+  NOT DONE — the P-ROUNDS induction over `s` (§4/§5 are its cell), the G and C rounds, the P
+  inverse, and the composite.  ★ The G and C levels reuse `CcxLevelBasis` unchanged and differ from
+  §4/§5 only in their index maps and in citing `gSpan_split` where §5 cites `pSpan_P_step`; the
+  descending loops (`qclaCRounds`, `qclaPRoundsInv`) lower through `unrollDown`, not `unrollAsc`,
+  and that is the one piece with no template above it yet.
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
@@ -64,6 +70,7 @@ open FormalRV.QParamSpec.CorpusCarryTree
 open FormalRV.QParamSpec.CorpusCcxLevel
 open FormalRV.QParam (elabAt)
 open FormalRV.Framework.BaseCom
+open Matrix FormalRV.BQAlgo
 
 qparmspec_def cxCarryReq from "FormalRV/Audit/CainXu2026/80_CainXu2026.prog" for "qclaCarry"
 
@@ -308,5 +315,181 @@ theorem pBase_step (n t : Nat) : pBase n t + n / 2 ^ (t + 1) ≤ pBase n (t + 1)
   have h2 : 2 * (n / 2 ^ t / 2) ≤ n / 2 ^ t := by omega
   rw [pBase, pBase, hhalf]
   omega
+
+/-! ## §4 ONE P LEVEL, LOWERED
+
+⚠⚠ **TWO LEMMAS, BECAUSE THE CIRCUIT HAS TWO BRANCHES.**  `qclaPLevel`'s body is
+`ite (isZero (s − 1)) … …`, resolved at ELABORATION time, so at a SYMBOLIC `s` it does not reduce
+at all.  Level `1` reads the `qb` band; every level above reads the ancilla block the level below
+wrote.  Splitting here is not a convenience — it is the artifact's own branch.
+
+★ Both are `F + 4`, and each fuel is a constructor: `call`, `forRange`, `ite`, `CCX`.
+
+⚠ THE LOOP STARTS AT `r = 1`, so cell `k` is trip `r = k + 1` and every base below carries one
+extra step.  `qclaGLevel` starts at `r = 0` and `qclaCLevel` at `r = 1`; getting this wrong shifts
+a whole level by one block and still type-checks. -/
+
+abbrev qcCallPLevel : Circ := Circ.call "qclaPLevel"
+  [GExpr.var "n", GExpr.var "qb", GExpr.var "st", GExpr.var "qx", GExpr.var "s"]
+  (MapExpr.gen (GExpr.var "#i"))
+
+/-- level `1`: both controls in the `qb` band at stride `2·st`, targets at `qx + 1` upward. -/
+theorem qclaPLevel_lower_one (dim n qb st qx F : Nat) (env venv : VarEnv) :
+    (elabAt cxGadgets [] (F + 4)
+        (("n", n) :: ("qb", qb) :: ("st", st) :: ("qx", qx) :: ("s", 1) :: env)
+        qcCallPLevel).toBaseCom [] dim venv 0
+      = some (gateCom dim
+          (ccxLevel (qb + 2 * st) (2 * st) (qb + 3 * st) (2 * st) (qx + 1) 1 (n / 2 - 1))) := by
+  have hel : elabAt cxGadgets [] (F + 4)
+      (("n", n) :: ("qb", qb) :: ("st", st) :: ("qx", qx) :: ("s", 1) :: env) qcCallPLevel
+      = FormalRV.QParam.unrollAsc (fun k =>
+          Circ.CCX (GExpr.lit (qb + st * (2 * (1 + k))))
+                   (GExpr.lit (qb + st * (2 * (1 + k) + 1)))
+                   (GExpr.lit (qx + n - n / 2 ^ (1 - 1) + (1 + k))))
+          (n / 2 ^ 1 - 1) := rfl
+  rw [hel, show n / 2 ^ 1 - 1 = n / 2 - 1 from by norm_num]
+  refine toBaseCom_ccxLevel [] venv 0 _ (qb + 2 * st) (2 * st) (qb + 3 * st) (2 * st)
+    (qx + 1) 1 (fun k => ?_) _
+  rw [show qb + st * (2 * (1 + k)) = qb + 2 * st + 2 * st * k from by ring,
+    show qb + st * (2 * (1 + k) + 1) = qb + 3 * st + 2 * st * k from by ring,
+    show qx + n - n / 2 ^ (1 - 1) + (1 + k) = qx + 1 + 1 * k from by
+      norm_num; omega]
+  show some (Com.embedU (BaseUCom.CCX (0 + (qb + 2 * st + 2 * st * k))
+      (0 + (qb + 3 * st + 2 * st * k)) (0 + (qx + 1 + 1 * k)))) = _
+  rw [Nat.zero_add, Nat.zero_add, Nat.zero_add]
+  rfl
+
+/-- level `t + 2`: BOTH controls are the level below's own block, read at even/odd index. -/
+theorem qclaPLevel_lower_up (dim n qb st qx t F : Nat) (env venv : VarEnv) :
+    (elabAt cxGadgets [] (F + 4)
+        (("n", n) :: ("qb", qb) :: ("st", st) :: ("qx", qx) :: ("s", t + 2) :: env)
+        qcCallPLevel).toBaseCom [] dim venv 0
+      = some (gateCom dim
+          (ccxLevel (qx + pBase n t + 2) 2 (qx + pBase n t + 3) 2
+            (qx + pBase n (t + 1) + 1) 1 (n / 2 ^ (t + 2) - 1))) := by
+  have hd0 : n / 2 ^ t ≤ n := Nat.div_le_self n (2 ^ t)
+  have hd1 : n / 2 ^ (t + 1) ≤ n := Nat.div_le_self n (2 ^ (t + 1))
+  have hel : elabAt cxGadgets [] (F + 4)
+      (("n", n) :: ("qb", qb) :: ("st", st) :: ("qx", qx) :: ("s", t + 2) :: env) qcCallPLevel
+      = FormalRV.QParam.unrollAsc (fun k =>
+          Circ.CCX (GExpr.lit (qx + n - n / 2 ^ (t + 2 - 2) + 2 * (1 + k)))
+                   (GExpr.lit (qx + n - n / 2 ^ (t + 2 - 2) + 2 * (1 + k) + 1))
+                   (GExpr.lit (qx + n - n / 2 ^ (t + 2 - 1) + (1 + k))))
+          (n / 2 ^ (t + 2) - 1) := rfl
+  rw [hel]
+  refine toBaseCom_ccxLevel [] venv 0 _ (qx + pBase n t + 2) 2 (qx + pBase n t + 3) 2
+    (qx + pBase n (t + 1) + 1) 1 (fun k => ?_) _
+  rw [pBase, pBase,
+    show qx + n - n / 2 ^ (t + 2 - 2) + 2 * (1 + k) = qx + (n - n / 2 ^ t) + 2 + 2 * k from by
+      rw [show t + 2 - 2 = t from by omega]; omega,
+    show qx + (n - n / 2 ^ t) + 2 + 2 * k + 1 = qx + (n - n / 2 ^ t) + 3 + 2 * k from by omega,
+    show qx + n - n / 2 ^ (t + 2 - 1) + (1 + k) = qx + (n - n / 2 ^ (t + 1)) + 1 + 1 * k from by
+      rw [show t + 2 - 1 = t + 1 from by omega]; omega]
+  show some (Com.embedU (BaseUCom.CCX (0 + (qx + (n - n / 2 ^ t) + 2 + 2 * k))
+      (0 + (qx + (n - n / 2 ^ t) + 3 + 2 * k))
+      (0 + (qx + (n - n / 2 ^ (t + 1)) + 1 + 1 * k)))) = _
+  rw [Nat.zero_add, Nat.zero_add, Nat.zero_add]
+  rfl
+
+/-! ## §5 WHAT ONE P LEVEL COMPUTES
+
+★ `pSpan_P_step` does the arithmetic; everything here is about WHICH WIRE holds what. -/
+
+/-- ★ a two-bit block is just the two bits. -/
+theorem pSpan_two (p a : Nat) : pSpan p a 2 = (Nat.testBit p a && Nat.testBit p (a + 1)) := by
+  rw [show (2 : Nat) = 1 + 1 from rfl, pSpan_split p a 1 1, pSpan_one, pSpan_one]
+
+/-- ★★★★★ **LEVEL 1 READS THE `qb` BAND AND WRITES WIDTH-2 BLOCKS.**
+
+⚠ `hfresh` is the ancilla's `|0⟩`: without it the `CCX` would XOR onto whatever was there and the
+level would not COMPUTE the block, it would toggle it. -/
+theorem pLevel_one_value (n qb st qx p : Nat) (hst : 0 < st) (f : BasisFn)
+    (hbits : ∀ i, i < n → f (qb + st * i) = Nat.testBit p i)
+    (hfresh : ∀ k, k < n / 2 - 1 → f (qx + 1 + k) = false)
+    (hqbx : ∀ i, i < n → ∀ j, j < n → qb + st * i ≠ qx + 1 + j)
+    (k : Nat) (hk : k < n / 2 - 1) (hn : 2 * (n / 2) ≤ n) :
+    Gate.applyNat (ccxLevel (qb + 2 * st) (2 * st) (qb + 3 * st) (2 * st) (qx + 1) 1
+        (n / 2 - 1)) f (qx + 1 + 1 * k)
+      = pSpan p (2 ^ 1 * (1 + k)) (2 ^ 1) := by
+  have hlo : 2 * (1 + k) < n := by omega
+  have hhi : 2 * (1 + k) + 1 < n := by omega
+  rw [ccxLevel_at (qb + 2 * st) (2 * st) (qb + 3 * st) (2 * st) (qx + 1) 1 (by omega) f
+      (n / 2 - 1)
+      (fun i hi j hj => by
+        rw [show qb + 2 * st + 2 * st * i = qb + st * (2 * (1 + i)) from by ring,
+          show qx + 1 + 1 * j = qx + 1 + j from by ring]
+        exact hqbx (2 * (1 + i)) (by omega) j (by omega))
+      (fun i hi j hj => by
+        rw [show qb + 3 * st + 2 * st * i = qb + st * (2 * (1 + i) + 1) from by ring,
+          show qx + 1 + 1 * j = qx + 1 + j from by ring]
+        exact hqbx (2 * (1 + i) + 1) (by omega) j (by omega))
+      k hk,
+    show qx + 1 + 1 * k = qx + 1 + k from by ring,
+    hfresh k hk, Bool.false_xor,
+    show qb + 2 * st + 2 * st * k = qb + st * (2 * (1 + k)) from by ring,
+    show qb + 3 * st + 2 * st * k = qb + st * (2 * (1 + k) + 1) from by ring,
+    hbits (2 * (1 + k)) hlo, hbits (2 * (1 + k) + 1) hhi,
+    show (2 : Nat) ^ 1 * (1 + k) = 2 * (1 + k) from by ring,
+    show (2 : Nat) ^ 1 = 2 from by norm_num, pSpan_two]
+
+/-- ★★★★★★ **LEVEL `t+2` MERGES THE LEVEL BELOW.**  This is `pSpan_P_step`, wired: the two
+controls hold the two children and the target is fresh. -/
+theorem pLevel_up_value (n qx p t : Nat) (f : BasisFn)
+    (hchild : ∀ r, 1 ≤ r → r < n / 2 ^ (t + 1) →
+      f (qx + pBase n t + r) = pSpan p (2 ^ (t + 1) * r) (2 ^ (t + 1)))
+    (hfresh : ∀ k, k < n / 2 ^ (t + 2) - 1 → f (qx + pBase n (t + 1) + 1 + k) = false)
+    (hdisj : ∀ i, i < n / 2 ^ (t + 1) → ∀ j, j < n / 2 ^ (t + 2) →
+      qx + pBase n t + i ≠ qx + pBase n (t + 1) + 1 + j)
+    (k : Nat) (hk : k < n / 2 ^ (t + 2) - 1) (hhalf : 2 * (n / 2 ^ (t + 2)) ≤ n / 2 ^ (t + 1)) :
+    Gate.applyNat (ccxLevel (qx + pBase n t + 2) 2 (qx + pBase n t + 3) 2
+        (qx + pBase n (t + 1) + 1) 1 (n / 2 ^ (t + 2) - 1)) f
+        (qx + pBase n (t + 1) + 1 + 1 * k)
+      = pSpan p (2 ^ (t + 2) * (1 + k)) (2 ^ (t + 2)) := by
+  rw [ccxLevel_at (qx + pBase n t + 2) 2 (qx + pBase n t + 3) 2 (qx + pBase n (t + 1) + 1) 1
+      (by omega) f (n / 2 ^ (t + 2) - 1)
+      (fun i hi j hj => by
+        rw [show qx + pBase n t + 2 + 2 * i = qx + pBase n t + (2 * (1 + i)) from by ring,
+          show qx + pBase n (t + 1) + 1 + 1 * j = qx + pBase n (t + 1) + 1 + j from by ring]
+        exact hdisj (2 * (1 + i)) (by omega) j (by omega))
+      (fun i hi j hj => by
+        rw [show qx + pBase n t + 3 + 2 * i = qx + pBase n t + (2 * (1 + i) + 1) from by ring,
+          show qx + pBase n (t + 1) + 1 + 1 * j = qx + pBase n (t + 1) + 1 + j from by ring]
+        exact hdisj (2 * (1 + i) + 1) (by omega) j (by omega))
+      k hk,
+    show qx + pBase n (t + 1) + 1 + 1 * k = qx + pBase n (t + 1) + 1 + k from by ring,
+    hfresh k hk, Bool.false_xor,
+    show qx + pBase n t + 2 + 2 * k = qx + pBase n t + (2 * (1 + k)) from by ring,
+    show qx + pBase n t + 3 + 2 * k = qx + pBase n t + (2 * (1 + k) + 1) from by ring,
+    hchild (2 * (1 + k)) (by omega) (by omega),
+    hchild (2 * (1 + k) + 1) (by omega) (by omega),
+    show (2 : Nat) ^ (t + 1) * (2 * (1 + k)) = 2 ^ (t + 1) * (2 * (1 + k)) from rfl]
+  exact pSpan_P_step p (t + 1) (1 + k)
+
+/-! ### §5b ⚠ ANTI-VACUITY — the level is not constant, and it reads `p`
+
+★ `n = 8`, `qb = 0`, `st = 2`, `qx = 20`, `p = 207 = 0b11001111`.  The three width-2 blocks
+`[2,4)`, `[4,6)`, `[6,8)` read `11`, `00`, `11`, so level 1 must write `true`, `false`, `true` —
+a level that ignored `p`, or read the wrong wire, could not produce all three. -/
+
+/-- the probe state: the `qb` band at stride `2` holds `p = 207`; every other wire is `0`. -/
+def pProbe : BasisFn := fun w => decide (w % 2 = 0 ∧ w < 16) && Nat.testBit 207 (w / 2)
+
+theorem pLevel_one_is_not_constant :
+    Gate.applyNat (ccxLevel (0 + 2 * 2) (2 * 2) (0 + 3 * 2) (2 * 2) (20 + 1) 1 (8 / 2 - 1))
+        pProbe (20 + 1 + 1 * 0) = true
+      ∧ Gate.applyNat (ccxLevel (0 + 2 * 2) (2 * 2) (0 + 3 * 2) (2 * 2) (20 + 1) 1 (8 / 2 - 1))
+        pProbe (20 + 1 + 1 * 1) = false
+      ∧ Gate.applyNat (ccxLevel (0 + 2 * 2) (2 * 2) (0 + 3 * 2) (2 * 2) (20 + 1) 1 (8 / 2 - 1))
+        pProbe (20 + 1 + 1 * 2) = true := by
+  have hval : ∀ k, k < 8 / 2 - 1 →
+      Gate.applyNat (ccxLevel (0 + 2 * 2) (2 * 2) (0 + 3 * 2) (2 * 2) (20 + 1) 1 (8 / 2 - 1))
+          pProbe (20 + 1 + 1 * k)
+        = pSpan 207 (2 ^ 1 * (1 + k)) (2 ^ 1) := by
+    intro k hk
+    exact pLevel_one_value 8 0 2 20 207 (by omega) pProbe
+      (by decide) (by decide) (by intro i _ j _; omega) k hk (by norm_num)
+  exact ⟨by rw [hval 0 (by norm_num)]; decide,
+         by rw [hval 1 (by norm_num)]; decide,
+         by rw [hval 2 (by norm_num)]; decide⟩
 
 end FormalRV.Audit.CainXu2026.SemanticProof
