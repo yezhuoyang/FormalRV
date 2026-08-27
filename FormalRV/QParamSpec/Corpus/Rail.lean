@@ -2563,6 +2563,17 @@ theorem applyNat_headGate_succ (gt : Nat → Gate) :
       rw [ih (fun k => gt (k+1)) (Gate.applyNat (gt 0) f)]
       rfl
 
+/-- ★ `ascGate`'s two computation rules at `Gate.applyNat`, which every fold over it opens
+with.  Moved here from `Corpus.RunwayAddBasis` (2026-08-26) when a second module needed
+them — they are facts about `ascGate`, not about the runway. -/
+theorem applyNat_ascGate_zero (gt : Nat → Gate) (f : BasisFn) :
+    FormalRV.BQAlgo.Gate.applyNat (ascGate gt 0) f = f := rfl
+
+theorem applyNat_ascGate_succ (gt : Nat → Gate) (m : Nat) (f : BasisFn) :
+    FormalRV.BQAlgo.Gate.applyNat (ascGate gt (m + 1)) f
+      = FormalRV.BQAlgo.Gate.applyNat (gt m)
+          (FormalRV.BQAlgo.Gate.applyNat (ascGate gt m) f) := rfl
+
 /-- ★★★★★★ **THE BRIDGE.**  The ascending and head-first trees over the same cells are the same
     BASIS ACTION.  This is what lets a plain `for` loop in a `.prog` reuse a right-nested legacy
     chain's correctness theorem. -/

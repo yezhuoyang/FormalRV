@@ -903,7 +903,7 @@ theorem specTriple_of_mulConst
   refine ⟨?_, ?_⟩
   · -- (A) THE THREE `ensures` BANDS
     intro q hq
-    simp only [writerCells, hRw, hAw, hDw, hxj, List.mem_append] at hq
+    simp only [writerCells, hRw, hAw, hDw, List.mem_append] at hq
     dsimp only
     rw [hxj]
     rcases hq with (hq | hq) | hq
@@ -939,6 +939,295 @@ theorem specTriple_of_mulConst
     exact mipCom_basis dim bits cst cstInv regBase accBase addBase T
       (fun i hi => by omega) (fun i hi => by omega) (fun i hi => by omega) hT
       (fun i hi k => by omega) (fun i k hi hk => by omega) hwt _
+
+
+/-! ## §8 THE SAME CIRCUIT AS A `Gate` — and why a row over a SUPERPOSITION needs it
+
+⚠⚠ **THE DENSITY BRIDGE LOSES THE PHASE, SO IT CANNOT SERVE A Σ ROW.**  Everything above is stated
+through `c_eval C (pureOf dim f) = pureOf dim (act f)`.  That says `M (v vᴴ) Mᴴ = w wᴴ`, which
+gives `M v = c · w` for SOME unit `c` — not `M v = w`.  A row whose `assumes` is a single basis
+state never notices; a row whose `assumes` is `Σ_j α_j |v_j⟩` notices immediately, because the
+per-term phases have to agree for the sum to come out right.
+
+★ THE FIX IS NOT A SECOND RAIL.  `Arithmetic.Correctness.uc_eval_toUCom_acts_on_basis` already
+proves `uc_eval (Gate.toUCom dim g) * f_to_vec dim f = f_to_vec dim (Gate.applyNat g f)` for every
+well-typed `Gate` — at the VECTOR level, phase included.  So the circuit is given a `Gate` form
+here and the two columns share it: `gateCom` recovers the `Com` (§2's `c_eval_gateCom`), and
+`Gate.applyNat` recovers the act.  No arithmetic is re-proved — `mipAct_spec` is untouched. -/
+
+theorem gateCom_ite (dim : Nat) (bt : Bool) (g h : Gate) :
+    gateCom dim (if bt then g else h) = if bt then gateCom dim g else gateCom dim h := by
+  cases bt <;> rfl
+
+/-- the masked-flip cell, as a `Gate`. -/
+def cmGate (a ctl cst : Nat) (k : Nat) : Gate :=
+  if Nat.testBit cst k then Gate.CX ctl (a + k) else Gate.I
+
+theorem cmCom_eq_gateCom (dim a ctl cst : Nat) :
+    ∀ m, cmCom dim a ctl cst m = gateCom dim (ascGate (cmGate a ctl cst) m) := by
+  intro m
+  induction m with
+  | zero => rfl
+  | succ k ih =>
+      show (List.range (k + 1)).foldl _ Com.cskip = _
+      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
+      show Com.useq (cmCom dim a ctl cst k) _ = _
+      rw [ih]
+      show _ = Com.useq (gateCom dim (ascGate (cmGate a ctl cst) k))
+        (gateCom dim (cmGate a ctl cst k))
+      rw [cmGate, gateCom_ite]
+      cases Nat.testBit cst k <;> rfl
+
+theorem cmFold_eq_applyNat (a ctl cst : Nat) (f : BasisFn) :
+    ∀ m, cmFold a ctl cst m f
+      = FormalRV.BQAlgo.Gate.applyNat (ascGate (cmGate a ctl cst) m) f := by
+  intro m
+  induction m with
+  | zero => rfl
+  | succ k ih =>
+      rw [cmFold_succ, ih, applyNat_ascGate_succ, cmCell, cmGate]
+      cases Nat.testBit cst k <;> rfl
+
+/-- the cascade cell, as a `Gate`. -/
+def cascGate (cB tB : Nat) (i : Nat) : Gate := Gate.CX (cB + i) (tB + i)
+
+theorem cascCom_eq_gateCom (dim cB tB : Nat) :
+    ∀ m, cascCom dim cB tB m = gateCom dim (ascGate (cascGate cB tB) m) := by
+  intro m
+  induction m with
+  | zero => rfl
+  | succ k ih =>
+      show (List.range (k + 1)).foldl _ Com.cskip = _
+      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
+      show Com.useq (cascCom dim cB tB k) _ = _
+      rw [ih]
+      rfl
+
+theorem cascFold_eq_applyNat (cB tB : Nat) (f : BasisFn) :
+    ∀ m, cascFold cB tB m f
+      = FormalRV.BQAlgo.Gate.applyNat (ascGate (cascGate cB tB) m) f := by
+  intro m
+  induction m with
+  | zero => rfl
+  | succ k ih => rw [cascFold_succ, ih, applyNat_ascGate_succ]; rfl
+
+/-! ### §8a THE COMPOSITES -/
+
+def cacGateAll (bits cst ctl accBase addBase : Nat) : Gate :=
+  Gate.seq (ascGate (cmGate addBase ctl cst) bits)
+    (Gate.seq (cacGate bits accBase addBase) (ascGate (cmGate addBase ctl cst) bits))
+
+def swapGate (aB yB m : Nat) : Gate :=
+  Gate.seq (ascGate (cascGate aB yB) m)
+    (Gate.seq (ascGate (cascGate yB aB) m) (ascGate (cascGate aB yB) m))
+
+def macGate (bits cst srcBase accBase addBase T : Nat) : Gate :=
+  ascGate (fun i => cacGateAll bits ((cst * 2 ^ i) % 2 ^ bits) (srcBase + i) accBase addBase) T
+
+def mipGate (bits cst cstInv regBase accBase addBase T : Nat) : Gate :=
+  Gate.seq (macGate bits cst regBase accBase addBase T)
+    (Gate.seq (swapGate regBase accBase bits)
+      (macGate bits ((2 ^ bits - cstInv) % 2 ^ bits) regBase accBase addBase bits))
+
+theorem cacCom_eq_gateCom (dim bits cst ctl accBase addBase : Nat) :
+    cacCom dim bits cst ctl accBase addBase
+      = gateCom dim (cacGateAll bits cst ctl accBase addBase) := by
+  simp only [cacCom, cacGateAll, gateCom, cmCom_eq_gateCom]
+
+theorem cacAct_eq_applyNat (bits cst ctl accBase addBase : Nat) (f : BasisFn) :
+    cacAct bits cst ctl accBase addBase f
+      = FormalRV.BQAlgo.Gate.applyNat (cacGateAll bits cst ctl accBase addBase) f := by
+  simp only [cacAct, cacGateAll, FormalRV.BQAlgo.Gate.applyNat, cmFold_eq_applyNat]
+
+theorem swapCom_eq_gateCom (dim aB yB m : Nat) :
+    swapCom dim aB yB m = gateCom dim (swapGate aB yB m) := by
+  simp only [swapCom, swapGate, gateCom, cascCom_eq_gateCom]
+
+theorem swapAct_eq_applyNat (aB yB m : Nat) (f : BasisFn) :
+    swapAct aB yB m f = FormalRV.BQAlgo.Gate.applyNat (swapGate aB yB m) f := by
+  simp only [swapAct, swapGate, FormalRV.BQAlgo.Gate.applyNat, cascFold_eq_applyNat]
+
+theorem macCom_eq_gateCom (dim bits cst srcBase accBase addBase : Nat) :
+    ∀ T, macCom dim bits cst srcBase accBase addBase T
+      = gateCom dim (macGate bits cst srcBase accBase addBase T) := by
+  intro T
+  induction T with
+  | zero => rfl
+  | succ k ih =>
+      show (List.range (k + 1)).foldl _ Com.cskip = _
+      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
+      show Com.useq (macCom dim bits cst srcBase accBase addBase k) _ = _
+      rw [ih, cacCom_eq_gateCom]
+      rfl
+
+theorem macAct_eq_applyNat (bits cst srcBase accBase addBase : Nat) (f : BasisFn) :
+    ∀ T, macAct bits cst srcBase accBase addBase T f
+      = FormalRV.BQAlgo.Gate.applyNat (macGate bits cst srcBase accBase addBase T) f := by
+  intro T
+  induction T with
+  | zero => rfl
+  | succ k ih =>
+      show (List.range (k + 1)).foldl _ f = _
+      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
+      show cacAct bits _ _ accBase addBase (macAct bits cst srcBase accBase addBase k f) = _
+      rw [ih, cacAct_eq_applyNat]
+      simp only [macGate]
+      rw [applyNat_ascGate_succ]
+
+theorem mipCom_eq_gateCom (dim bits cst cstInv regBase accBase addBase T : Nat) :
+    mipCom dim bits cst cstInv regBase accBase addBase T
+      = gateCom dim (mipGate bits cst cstInv regBase accBase addBase T) := by
+  simp only [mipCom, mipGate, gateCom, macCom_eq_gateCom, swapCom_eq_gateCom]
+
+theorem mipAct_eq_applyNat (bits cst cstInv regBase accBase addBase T : Nat) (f : BasisFn) :
+    mipAct bits cst cstInv regBase accBase addBase T f
+      = FormalRV.BQAlgo.Gate.applyNat (mipGate bits cst cstInv regBase accBase addBase T) f := by
+  simp only [mipAct, mipGate, FormalRV.BQAlgo.Gate.applyNat, macAct_eq_applyNat,
+    swapAct_eq_applyNat]
+
+
+/-! ## §9 `addConstInto` — THE SAME SANDWICH, UNCONDITIONAL
+
+    gadget addConstInto[q: addBase + bits + 1](bits, cst, accBase, addBase):
+      cPrepConst(addBase, cst, bits) @ id()
+      relocAdder(bits, accBase, addBase) @ id()
+      cPrepConst(addBase, cst, bits) @ id()
+
+★ `ctrlAddConst` with the control removed: the mask is written unconditionally, added, and xored
+away again.  ⚠ `cosetPrepFromZero` calls it as `addConstInto(bits, kOff, regBase, addBase)` — with
+`regBase` in the ACCUMULATOR slot, so it adds the constant into the register itself and uses
+`addBase` only as scratch.  Nothing here assumes the accumulator is the block's `accBase`. -/
+
+/-- the constant-flip cell, as a `Gate`. -/
+def ccGate (a cst : Nat) (k : Nat) : Gate :=
+  if Nat.testBit cst k then Gate.X (a + k) else Gate.I
+
+/-- the whole unconditional prep, as an act. -/
+def ccAct (a cst m : Nat) (f : BasisFn) : BasisFn :=
+  FormalRV.BQAlgo.Gate.applyNat (ascGate (ccGate a cst) m) f
+
+theorem ccAct_off (a cst : Nat) (f : BasisFn) :
+    ∀ m (w : Nat), (∀ i, i < m → w ≠ a + i) → ccAct a cst m f w = f w := by
+  intro m
+  induction m with
+  | zero => intro w _; rfl
+  | succ k ih =>
+      intro w hw
+      simp only [ccAct, applyNat_ascGate_succ, ccGate]
+      by_cases hb : Nat.testBit cst k
+      · rw [if_pos hb]
+        show update _ (a + k) _ w = _
+        rw [update_neq _ _ _ _ (hw k (by omega))]
+        exact ih w (fun i hi => hw i (by omega))
+      · rw [if_neg hb]
+        exact ih w (fun i hi => hw i (by omega))
+
+theorem ccAct_at (a cst : Nat) (f : BasisFn) :
+    ∀ m (j : Nat), j < m →
+      ccAct a cst m f (a + j) = xor (f (a + j)) (Nat.testBit cst j) := by
+  intro m
+  induction m with
+  | zero => intro j hj; omega
+  | succ k ih =>
+      intro j hj
+      simp only [ccAct, applyNat_ascGate_succ, ccGate]
+      by_cases hjk : j = k
+      · subst hjk
+        by_cases hb : Nat.testBit cst j
+        · rw [if_pos hb]
+          show update _ (a + j) _ (a + j) = _
+          rw [update_eq]
+          have hoff : ccAct a cst j f (a + j) = f (a + j) :=
+            ccAct_off a cst f j (a + j) (fun i _ => by omega)
+          simp only [ccAct] at hoff
+          rw [hoff, hb]
+          cases f (a + j) <;> rfl
+        · have hbf : Nat.testBit cst j = false := by simpa using hb
+          rw [if_neg hb]
+          have hoff : ccAct a cst j f (a + j) = f (a + j) :=
+            ccAct_off a cst f j (a + j) (fun i _ => by omega)
+          simp only [ccAct] at hoff
+          show FormalRV.BQAlgo.Gate.applyNat (ascGate (ccGate a cst) j) f (a + j) = _
+          rw [hoff, hbf, Bool.xor_false]
+      · by_cases hb : Nat.testBit cst k
+        · rw [if_pos hb]
+          show update _ (a + k) _ (a + j) = _
+          rw [update_neq _ _ _ _ (by omega)]
+          exact ih j (by omega)
+        · rw [if_neg hb]
+          exact ih j (by omega)
+
+/-- the whole `addConstInto`, as a `Gate`. -/
+def acGateAll (bits cst accBase addBase : Nat) : Gate :=
+  Gate.seq (ascGate (ccGate addBase cst) bits)
+    (Gate.seq (cacGate bits accBase addBase) (ascGate (ccGate addBase cst) bits))
+
+set_option maxHeartbeats 1000000 in
+/-- ★★★★★★ **WHAT ONE UNCONDITIONAL CONSTANT ADD DOES.**  The accumulator gains `cst`, the addend
+band and the carry come back CLEAN, and everything outside the block is untouched. -/
+theorem acGateAll_spec (bits cst accBase addBase v : Nat)
+    (hv : accBase + bits ≤ addBase) (hcst : cst < 2 ^ bits)
+    (f : BasisFn)
+    (hclean : ∀ j, j < bits → f (addBase + j) = false)
+    (hcar : f (addBase + bits) = false)
+    (hacc : FormalRV.BQAlgo.decodeReg (fun i => accBase + i) bits f = v) :
+    FormalRV.BQAlgo.decodeReg (fun i => accBase + i) bits
+        (FormalRV.BQAlgo.Gate.applyNat (acGateAll bits cst accBase addBase) f)
+      = (v + cst) % 2 ^ bits
+  ∧ (∀ j, j < bits →
+      FormalRV.BQAlgo.Gate.applyNat (acGateAll bits cst accBase addBase) f (addBase + j) = false)
+  ∧ FormalRV.BQAlgo.Gate.applyNat (acGateAll bits cst accBase addBase) f (addBase + bits) = false
+  ∧ (∀ w, w < accBase ∨ addBase + bits < w →
+      FormalRV.BQAlgo.Gate.applyNat (acGateAll bits cst accBase addBase) f w = f w) := by
+  set g1 : BasisFn := ccAct addBase cst bits f with hg1
+  have hg1off : ∀ w, (∀ i, i < bits → w ≠ addBase + i) → g1 w = f w :=
+    fun w hw => ccAct_off addBase cst f bits w hw
+  have hg1band : ∀ j, j < bits → g1 (addBase + j) = Nat.testBit cst j := by
+    intro j hj
+    rw [hg1, ccAct_at addBase cst f bits j hj, hclean j hj, Bool.false_xor]
+  have hg1car : g1 (addBase + bits) = false := by
+    rw [hg1off _ (fun i _ => by omega)]; exact hcar
+  have hg1acc : FormalRV.BQAlgo.decodeReg (fun i => accBase + i) bits g1 = v := by
+    rw [FormalRV.BQAlgo.decodeReg_ext _ bits g1 f (fun i hi => hg1off _ (fun k _ => by omega))]
+    exact hacc
+  have hg1add : FormalRV.BQAlgo.decodeReg (fun i => addBase + i) bits g1 = cst := by
+    rw [FormalRV.BQAlgo.BabbushQROM.decodeReg_eq_mod_of_testBit _ bits _ _ hg1band]
+    exact Nat.mod_eq_of_lt hcst
+  set g2 : BasisFn := FormalRV.BQAlgo.Gate.applyNat (cacGate bits accBase addBase) g1 with hg2
+  have hbridge : g2 = FormalRV.BQAlgo.Gate.applyNat
+      (FormalRV.BQAlgo.relocatedAdderCircuit accBase addBase bits) g1 := by
+    rw [hg2, cacGate]; funext w; rw [relocAdder_applyNat accBase addBase bits hv]
+  have hg2acc : FormalRV.BQAlgo.decodeReg (fun i => accBase + i) bits g2 = (v + cst) % 2 ^ bits := by
+    rw [hbridge, FormalRV.BQAlgo.relocated_sumCorrect bits accBase addBase g1 hv hg1car,
+      hg1acc, hg1add]
+  have hg2add : ∀ j, j < bits → g2 (addBase + j) = g1 (addBase + j) := by
+    intro j hj
+    rw [hbridge]
+    exact FormalRV.BQAlgo.relocated_addendRestored bits accBase addBase g1 hv j hj
+  have hg2car : g2 (addBase + bits) = false := by
+    rw [hbridge]
+    exact FormalRV.BQAlgo.relocated_ancRestored bits accBase addBase g1 hv hg1car
+  have hg2off : ∀ w, w < accBase ∨ addBase + bits < w → g2 w = g1 w := by
+    intro w hw
+    rw [hbridge]
+    exact FormalRV.BQAlgo.relocated_frame bits accBase addBase g1 w hv
+      (by unfold FormalRV.BQAlgo.inBlock; omega)
+  show FormalRV.BQAlgo.decodeReg _ bits (ccAct addBase cst bits g2) = _
+     ∧ (∀ j, j < bits → ccAct addBase cst bits g2 (addBase + j) = false)
+     ∧ ccAct addBase cst bits g2 (addBase + bits) = false
+     ∧ ∀ w, w < accBase ∨ addBase + bits < w → ccAct addBase cst bits g2 w = f w
+  have hg3off : ∀ w, (∀ i, i < bits → w ≠ addBase + i) → ccAct addBase cst bits g2 w = g2 w :=
+    fun w hw => ccAct_off addBase cst g2 bits w hw
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [FormalRV.BQAlgo.decodeReg_ext _ bits _ g2 (fun i hi => hg3off _ (fun k _ => by omega))]
+    exact hg2acc
+  · intro j hj
+    rw [ccAct_at addBase cst g2 bits j hj, hg2add j hj, hg1band j hj]
+    cases Nat.testBit cst j <;> rfl
+  · rw [hg3off _ (fun i _ => by omega)]; exact hg2car
+  · intro w hw
+    rw [hg3off w (fun i _ => by omega), hg2off w hw]
+    exact hg1off w (fun i _ => by omega)
 
 
 end FormalRV.QParamSpec.CorpusMulConst

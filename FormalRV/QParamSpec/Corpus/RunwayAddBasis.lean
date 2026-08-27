@@ -139,13 +139,9 @@ induction below carries the three facts that make the step go through — piece 
 `p`'s add, and EVERY piece's carry — because dropping any one of them breaks the next step:
 the carry band is what `relocated_sumCorrect` and `relocated_ancRestored` both need as input. -/
 
-theorem applyNat_ascGate_zero (gt : Nat → Gate) (f : BasisFn) :
-    FormalRV.BQAlgo.Gate.applyNat (ascGate gt 0) f = f := rfl
-
-theorem applyNat_ascGate_succ (gt : Nat → Gate) (m : Nat) (f : BasisFn) :
-    FormalRV.BQAlgo.Gate.applyNat (ascGate gt (m + 1)) f
-      = FormalRV.BQAlgo.Gate.applyNat (gt m)
-          (FormalRV.BQAlgo.Gate.applyNat (ascGate gt m) f) := rfl
+-- ★ `applyNat_ascGate_zero` / `_succ` MOVED to `CorpusRail` §12b (2026-08-26): they are
+--   generic `ascGate` facts, and `Corpus.MulConstBasis` needed them too.  Resolved
+--   below through this file's `open ... CorpusRail`.
 
 set_option maxHeartbeats 1000000 in
 /-- ★★★★★★ **THE RUNWAY FOLD.**  After `m` trips: piece `p`'s accumulator holds `x` if the trip
