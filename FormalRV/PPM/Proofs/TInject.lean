@@ -36,6 +36,7 @@ open FormalRV.Framework
 open FormalRV.BQAlgo
 open Complex
 open Matrix
+open FormalRV.PPM.Proofs.PauliProjectors
 open FormalRV.PPM.Proofs.QuarterRotLift
 open FormalRV.PPM.Proofs.QuarterRotGadget
 open FormalRV.Framework.BaseCom (c_eval)
@@ -136,5 +137,100 @@ theorem prepTCom_channel (dim A : Nat) (ρ : DensityMat dim) :
 #print axioms sdg_z_tdg
 #print axioms prep_gates_are_prepT
 #print axioms prepTCom_channel
+
+
+/-! ## §3 ★★★★★★ **THE `|T⟩` INVARIANT — the analogue of `Y = +1`**
+
+★★★ The `|Y+⟩` development describes its ancilla by an INVARIANT (`Y_A = +1`) rather than by a
+vector, which is what let every theorem lift to arbitrary `dim` and arbitrary wires
+(`QuarterRotLift` §10).  §3 does the same for `|T⟩`.
+
+`|T⟩ = T·H|0⟩ = (|0⟩ + e^{iπ/4}|1⟩)/√2` sits in the XY plane of the Bloch sphere at 45°, so it is
+the `+1` eigenvector of
+
+    tAxis = (X + Y)/√2
+
+which is a self-adjoint involution exactly as `Y` is — `(X+Y)²/2 = (X² + XY + YX + Y²)/2 = 1`,
+because `X` and `Y` ANTICOMMUTE.  ★ That is the whole reason the same projector calculus applies. -/
+
+theorem sqrt2_half_sq : ((Real.sqrt 2 / 2 : ℝ) : ℂ) * ((Real.sqrt 2 / 2 : ℝ) : ℂ) = 1 / 2 := by
+  have h : ((Real.sqrt 2 : ℝ)) ^ 2 = 2 := Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2)
+  have : ((Real.sqrt 2 / 2 : ℝ)) * ((Real.sqrt 2 / 2 : ℝ)) = 1 / 2 := by
+    field_simp
+    linear_combination h
+  rw [← Complex.ofReal_mul, this]
+  norm_num
+
+/-- The axis `|T⟩` is the `+1` eigenvector of: `(X + Y)/√2`. -/
+noncomputable def tAxis2 : Matrix (Fin 2) (Fin 2) ℂ :=
+  ((Real.sqrt 2 / 2 : ℝ) : ℂ) • (σx + σy)
+
+theorem tAxis2_herm : tAxis2ᴴ = tAxis2 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [tAxis2, σx, σy, Matrix.conjTranspose_apply, Matrix.smul_apply, Matrix.add_apply]
+
+theorem tAxis2_invol : tAxis2 * tAxis2 = 1 := by
+  have h2 : ((Real.sqrt 2 : ℝ) : ℂ) ^ 2 = 2 := by
+    have h : ((Real.sqrt 2 : ℝ)) ^ 2 = 2 := Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2)
+    exact_mod_cast h
+  have hhalf : ((Real.sqrt 2 / 2 : ℝ) : ℂ) ^ 2 = 1 / 2 := by
+    push_cast
+    rw [div_pow, h2]
+    norm_num
+  have h3 : ((Real.sqrt 2 : ℝ) : ℂ) ^ 3 = 2 * ((Real.sqrt 2 : ℝ) : ℂ) := by
+    rw [pow_succ, h2]
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [tAxis2, σx, σy, Matrix.mul_apply, Fin.sum_univ_two, Matrix.smul_apply,
+          Matrix.add_apply, Matrix.one_apply] <;>
+    ring_nf <;>
+    (try simp only [Complex.I_sq, h3, h2, hhalf]) <;>
+    (try ring_nf) <;>
+    first
+      | rfl
+      | ring
+      | linear_combination h2 / 2 - hhalf
+      | linear_combination hhalf
+      | linear_combination -hhalf
+      | linear_combination h2 / 2
+      | linear_combination -h2 / 2
+
+/-- The `T` axis at a wire, as an `SAInv` — so the whole projector calculus applies. -/
+noncomputable def padT (dim q : Nat) (h : q < dim) : SAInv dim where
+  op := pad_u dim q tAxis2
+  herm := by rw [pad_u_conjTranspose, tAxis2_herm]
+  invol := by rw [pad_u_mul_pad_u, tAxis2_invol, pad_u_one h]
+
+/-- ★★★ **THE 2×2 CORE: the `T` axis fixes the prepared column.**  `tAxis · (T·H) · |0⟩⟨0|
+= (T·H) · |0⟩⟨0|` — the `|0⟩` column of `T·H` IS `|T⟩`, and `tAxis` fixes it. -/
+theorem tAxis_fixes_prepT : tAxis2 * (prepT * proj0) = prepT * proj0 := by
+  have h2 : ((Real.sqrt 2 : ℝ) : ℂ) ^ 2 = 2 := by
+    have h : ((Real.sqrt 2 : ℝ)) ^ 2 = 2 := Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2)
+    exact_mod_cast h
+  have hhalf : ((Real.sqrt 2 / 2 : ℝ) : ℂ) ^ 2 = 1 / 2 := by
+    push_cast
+    rw [div_pow, h2]
+    norm_num
+  have h3 : ((Real.sqrt 2 : ℝ) : ℂ) ^ 3 = 2 * ((Real.sqrt 2 : ℝ) : ℂ) := by
+    rw [pow_succ, h2]
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [tAxis2, prepT, tMatrix2, hMatrix, σx, σy, proj0, Matrix.mul_apply, Fin.sum_univ_two,
+          Matrix.smul_apply, Matrix.add_apply] <;>
+    ring_nf <;>
+    (try simp only [Complex.I_sq, h3, h2, hhalf]) <;>
+    (try ring_nf) <;>
+    first
+      | rfl
+      | ring
+      | linear_combination h2 / 2 - hhalf
+      | linear_combination hhalf
+      | linear_combination -hhalf
+      | linear_combination h2 / 2
+      | linear_combination -h2 / 2
+
+#print axioms tAxis2_invol
+#print axioms tAxis_fixes_prepT
 
 end FormalRV.PPM.Proofs.TInject
