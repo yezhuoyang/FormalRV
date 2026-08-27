@@ -45,11 +45,15 @@
   every block below `m` holds its propagate, which is the first of the four measured invariants
   actually proved.
 
-  NOT DONE — the G rounds, the C rounds, the P inverse, and the composite.  ★ The G and C levels
-  reuse `CcxLevelBasis` unchanged and differ from §4/§5 only in their index maps and in citing
-  `gSpan_split` where §5 cites `pSpan_P_step`; §6/§7 are the template for their round inductions.
-  ⚠ The DESCENDING loops (`qclaCRounds`, `qclaPRoundsInv`) lower through `unrollDown`, not
-  `unrollAsc`, and that is the one piece with no template above it yet.
+  §8 ONE G LEVEL lowered, at both branches; §9 what one G level COMPUTES — and its upper arm is
+  `gSpan_G_step` VERBATIM, which is the payoff of stating the monoid law at the artifact's own
+  indices.
+
+  NOT DONE — the G-ROUNDS induction (§6/§7 are its template, but its invariant is indexed by the
+  2-ADIC VALUATION of the wire and not by a block number, so the bookkeeping is different), the C
+  rounds, the P inverse, and the composite.  ⚠ The DESCENDING loops (`qclaCRounds`,
+  `qclaPRoundsInv`) lower through `unrollDown`, not `unrollAsc`, and remain the one piece with no
+  template above them.
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
@@ -706,5 +710,225 @@ theorem pRounds_merges :
   · rw [hv 0 2 (by omega) (by omega) (by norm_num)]; decide
   · rw [hv 0 3 (by omega) (by omega) (by norm_num)]; decide
   · rw [hv 1 1 (by omega) (by omega) (by norm_num)]; decide
+
+/-! ## §8 ONE G LEVEL, LOWERED
+
+`qclaGLevel` has the same two-branch shape as `qclaPLevel` and the same `F + 4`, but ⚠ **its loop
+starts at `r = 0`, not `r = 1`** — so cell `k` is trip `r = k` and none of §4's `+1` shifts apply.
+Level `s` targets `qz + 2^s (r+1)`, i.e. exactly the multiples of `2^s` in `(0, n]`. -/
+
+abbrev qcCallGLevel (n qb st qz qx s : Nat) : Circ := Circ.call "qclaGLevel"
+  [GExpr.lit n, GExpr.lit qb, GExpr.lit st, GExpr.lit qz, GExpr.lit qx, GExpr.lit s]
+  (MapExpr.gen (GExpr.var "#i"))
+
+/-- level `1`: control the `qz` band's ODD wire, read `p` from `qb`, write the EVEN wire above. -/
+theorem qclaGLevel_lower_one (dim n qb st qz qx F : Nat) (env venv : VarEnv) :
+    (elabAt cxGadgets [] (F + 4) env (qcCallGLevel n qb st qz qx 1)).toBaseCom [] dim venv 0
+      = some (gateCom dim
+          (ccxLevel (qz + 1) 2 (qb + st) (2 * st) (qz + 2) 2 (n / 2))) := by
+  have hel : elabAt cxGadgets [] (F + 4) env (qcCallGLevel n qb st qz qx 1)
+      = FormalRV.QParam.unrollAsc (fun k =>
+          Circ.CCX (GExpr.lit (qz + 2 * (0 + k) + 1))
+                   (GExpr.lit (qb + st * (2 * (0 + k) + 1)))
+                   (GExpr.lit (qz + 2 * (0 + k) + 2)))
+          (n / 2 ^ 1 - 0) := rfl
+  rw [hel, show n / 2 ^ 1 - 0 = n / 2 from by norm_num]
+  refine toBaseCom_ccxLevel [] venv 0 _ (qz + 1) 2 (qb + st) (2 * st) (qz + 2) 2 (fun k => ?_) _
+  rw [show qz + 2 * (0 + k) + 1 = qz + 1 + 2 * k from by ring,
+    show qb + st * (2 * (0 + k) + 1) = qb + st + 2 * st * k from by ring,
+    show qz + 2 * (0 + k) + 2 = qz + 2 + 2 * k from by ring]
+  show some (Com.embedU (BaseUCom.CCX (0 + (qz + 1 + 2 * k)) (0 + (qb + st + 2 * st * k))
+      (0 + (qz + 2 + 2 * k)))) = _
+  rw [Nat.zero_add, Nat.zero_add, Nat.zero_add]
+  rfl
+
+/-- level `t + 2`: control the `qz` wire one HALF-BLOCK down, read the propagate the P tree left in
+`qx`, write the wire a FULL block up. -/
+theorem qclaGLevel_lower_up (dim n qb st qz qx t F : Nat) (env venv : VarEnv) :
+    (elabAt cxGadgets [] (F + 4) env (qcCallGLevel n qb st qz qx (t + 2))).toBaseCom
+        [] dim venv 0
+      = some (gateCom dim
+          (ccxLevel (qz + 2 ^ (t + 1)) (2 ^ (t + 2)) (qx + pBase n t + 1) 2
+            (qz + 2 ^ (t + 2)) (2 ^ (t + 2)) (n / 2 ^ (t + 2)))) := by
+  have hd0 : n / 2 ^ t ≤ n := Nat.div_le_self n (2 ^ t)
+  have hel : elabAt cxGadgets [] (F + 4) env (qcCallGLevel n qb st qz qx (t + 2))
+      = FormalRV.QParam.unrollAsc (fun k =>
+          Circ.CCX (GExpr.lit (qz + 2 ^ (t + 2) * (0 + k) + 2 ^ (t + 2 - 1)))
+                   (GExpr.lit (qx + n - n / 2 ^ (t + 2 - 2) + 2 * (0 + k) + 1))
+                   (GExpr.lit (qz + 2 ^ (t + 2) * ((0 + k) + 1))))
+          (n / 2 ^ (t + 2) - 0) := rfl
+  rw [hel, Nat.sub_zero]
+  refine toBaseCom_ccxLevel [] venv 0 _ (qz + 2 ^ (t + 1)) (2 ^ (t + 2))
+    (qx + pBase n t + 1) 2 (qz + 2 ^ (t + 2)) (2 ^ (t + 2)) (fun k => ?_) _
+  rw [pBase,
+    show qz + 2 ^ (t + 2) * (0 + k) + 2 ^ (t + 2 - 1)
+        = qz + 2 ^ (t + 1) + 2 ^ (t + 2) * k from by
+      rw [show t + 2 - 1 = t + 1 from by omega]; ring,
+    show qx + n - n / 2 ^ (t + 2 - 2) + 2 * (0 + k) + 1
+        = qx + (n - n / 2 ^ t) + 1 + 2 * k from by
+      rw [show t + 2 - 2 = t from by omega]; omega,
+    show qz + 2 ^ (t + 2) * ((0 + k) + 1) = qz + 2 ^ (t + 2) + 2 ^ (t + 2) * k from by ring]
+  show some (Com.embedU (BaseUCom.CCX (0 + (qz + 2 ^ (t + 1) + 2 ^ (t + 2) * k))
+      (0 + (qx + (n - n / 2 ^ t) + 1 + 2 * k))
+      (0 + (qz + 2 ^ (t + 2) + 2 ^ (t + 2) * k)))) = _
+  rw [Nat.zero_add, Nat.zero_add, Nat.zero_add]
+  rfl
+
+/-! ## §9 WHAT ONE G LEVEL COMPUTES
+
+⭐ §9's `up` arm is `gSpan_G_step` VERBATIM — the merge, the operand order and the widths all come
+from `CarryTreeBasis`, and everything here is about WHICH WIRE holds what. -/
+
+/-- ★★★★★ **LEVEL 1 MERGES ADJACENT BITS.**  The `qz` band starts holding `|2g⟩`, so wire `j` holds
+`g_(j−1)` = `gSpan p g (j−1) 1`; level 1 turns each even wire into a width-2 generate. -/
+theorem gLevel_one_value (n qb st qz p g : Nat) (hst : 0 < st) (f : BasisFn)
+    (hzg : ∀ j, 1 ≤ j → j ≤ n → f (qz + j) = Nat.testBit g (j - 1))
+    (hbits : ∀ i, i < n → f (qb + st * i) = Nat.testBit p i)
+    (hqbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
+    (k : Nat) (hk : k < n / 2) :
+    Gate.applyNat (ccxLevel (qz + 1) 2 (qb + st) (2 * st) (qz + 2) 2 (n / 2)) f (qz + 2 + 2 * k)
+      = gSpan p g (2 * (k + 1) - 2 ^ 1) (2 ^ 1) := by
+  have hmul : n / 2 * 2 ≤ n := Nat.div_mul_le_self n 2
+  have hb2 : 2 * (k + 1) ≤ n := by omega
+  rw [ccxLevel_at (qz + 1) 2 (qb + st) (2 * st) (qz + 2) 2 (by omega) f (n / 2)
+      (fun i _ j _ => by omega)
+      (fun i hi j hj => by
+        rw [show qb + st + 2 * st * i = qb + st * (2 * i + 1) from by ring,
+          show qz + 2 + 2 * j = qz + (2 * j + 2) from by ring]
+        exact hqbz (2 * i + 1) (by omega) (2 * j + 2) (by omega))
+      k hk,
+    show qz + 2 + 2 * k = qz + (2 * k + 2) from by ring,
+    show qz + 1 + 2 * k = qz + (2 * k + 1) from by ring,
+    show qb + st + 2 * st * k = qb + st * (2 * k + 1) from by ring,
+    hzg (2 * k + 2) (by omega) (by omega), hzg (2 * k + 1) (by omega) (by omega),
+    hbits (2 * k + 1) (by omega),
+    show 2 * (k + 1) - 2 ^ 1 = 2 * k from by omega,
+    show (2 : Nat) ^ 1 = 1 + 1 from by norm_num,
+    gSpan_split p g (2 * k) 1 1, gSpan_one, gSpan_one, pSpan_one,
+    show 2 * k + 1 - 1 = 2 * k from by omega, show 2 * k + 2 - 1 = 2 * k + 1 from by omega]
+  -- ⚠ `ccxLevel_at` returns `target ^^ (control₁ && control₂)` in the CIRCUIT's order; §2 states
+  --   the law with the PROPAGATE first.  Same value, and this is the one `Bool` step that says so.
+  cases Nat.testBit g (2 * k + 1) <;> cases Nat.testBit g (2 * k) <;>
+    cases Nat.testBit p (2 * k + 1) <;> rfl
+
+/-- ★★★★★★ **LEVEL `t+2` IS `gSpan_G_step`.**  The target holds the UPPER half's generate, the
+`qz` control the LOWER half's, and the `qx` control the upper half's propagate.
+
+⚠ Every bound here is staged through `Nat.mul_le_mul_left` / `Nat.div_mul_le_self` before `omega`
+sees it: omega cannot divide by a SYMBOLIC `2^(t+1)`, nor multiply two atoms, so asking it to do
+either directly fails with a counterexample that looks like a real gap and is not one. -/
+theorem gLevel_up_value (n qx qz p g t : Nat) (f : BasisFn)
+    (hzprev : ∀ u, 1 ≤ u → 2 ^ (t + 1) * u ≤ n →
+      f (qz + 2 ^ (t + 1) * u) = gSpan p g (2 ^ (t + 1) * u - 2 ^ (t + 1)) (2 ^ (t + 1)))
+    (hxblk : ∀ r, 1 ≤ r → r < n / 2 ^ (t + 1) →
+      f (qx + pBase n t + r) = pSpan p (2 ^ (t + 1) * r) (2 ^ (t + 1)))
+    (hqxz : ∀ r, r < n / 2 ^ (t + 1) → ∀ u, 2 ^ (t + 1) * u ≤ n →
+      qx + pBase n t + r ≠ qz + 2 ^ (t + 1) * u)
+    (k : Nat) (hk : k < n / 2 ^ (t + 2)) :
+    Gate.applyNat (ccxLevel (qz + 2 ^ (t + 1)) (2 ^ (t + 2)) (qx + pBase n t + 1) 2
+        (qz + 2 ^ (t + 2)) (2 ^ (t + 2)) (n / 2 ^ (t + 2))) f (qz + 2 ^ (t + 2) + 2 ^ (t + 2) * k)
+      = gSpan p g (2 ^ (t + 2) * (k + 1) - 2 ^ (t + 2)) (2 ^ (t + 2)) := by
+  have hpos : 0 < 2 ^ (t + 1) := Nat.two_pow_pos (t + 1)
+  have hpow : (2 : Nat) ^ (t + 2) = 2 ^ (t + 1) * 2 := by ring
+  have hhalf : n / 2 ^ (t + 2) = n / 2 ^ (t + 1) / 2 := by
+    rw [show t + 2 = (t + 1) + 1 from by omega, pow_succ, Nat.div_div_eq_div_mul]
+  -- ★ the block index bound, in the ONE form omega can chain
+  have hA2 : 2 * (k + 1) ≤ n / 2 ^ (t + 1) := by
+    have h1 : k + 1 ≤ n / 2 ^ (t + 2) := hk
+    rw [hhalf] at h1
+    omega
+  -- ★ `j ≤ n` for every wire this cell touches
+  have hfitAll : ∀ c, c ≤ 2 * (k + 1) → 2 ^ (t + 1) * c ≤ n := by
+    intro c hc
+    have h1 : 2 ^ (t + 1) * c ≤ 2 ^ (t + 1) * (n / 2 ^ (t + 1)) :=
+      Nat.mul_le_mul_left _ (by omega)
+    have h2 : 2 ^ (t + 1) * (n / 2 ^ (t + 1)) ≤ n := by
+      rw [Nat.mul_comm]; exact Nat.div_mul_le_self n (2 ^ (t + 1))
+    omega
+  -- ★ `A * (x + 1) - A = A * x`, three times
+  have hsub1 : 2 ^ (t + 1) * (2 * (k + 1)) - 2 ^ (t + 1) = 2 ^ (t + 1) * (2 * k + 1) := by
+    rw [show 2 ^ (t + 1) * (2 * (k + 1)) = 2 ^ (t + 1) * (2 * k + 1) + 2 ^ (t + 1) from by ring]
+    exact Nat.add_sub_cancel _ _
+  have hsub2 : 2 ^ (t + 1) * (2 * k + 1) - 2 ^ (t + 1) = 2 ^ (t + 2) * k := by
+    rw [show 2 ^ (t + 1) * (2 * k + 1) = 2 ^ (t + 2) * k + 2 ^ (t + 1) from by rw [hpow]; ring]
+    exact Nat.add_sub_cancel _ _
+  have hsub3 : 2 ^ (t + 2) * (k + 1) - 2 ^ (t + 2) = 2 ^ (t + 2) * k := by
+    rw [show 2 ^ (t + 2) * (k + 1) = 2 ^ (t + 2) * k + 2 ^ (t + 2) from by ring]
+    exact Nat.add_sub_cancel _ _
+  rw [ccxLevel_at (qz + 2 ^ (t + 1)) (2 ^ (t + 2)) (qx + pBase n t + 1) 2
+      (qz + 2 ^ (t + 2)) (2 ^ (t + 2)) (by omega) f (n / 2 ^ (t + 2))
+      (fun i _ j _ => by
+        -- ⚠ NOT `omega` on `he` directly: after `hpow` the equation contains `2^(t+1) * 2 * i`,
+        --   an atom times a VARIABLE, which omega cannot see through.  Re-associating BOTH sides
+        --   into `2^(t+1) * _` first turns it into one cancellation.
+        intro he
+        have e1 : qz + 2 ^ (t + 1) + 2 ^ (t + 2) * i = qz + 2 ^ (t + 1) * (2 * i + 1) := by
+          rw [hpow]; ring
+        have e2 : qz + 2 ^ (t + 2) + 2 ^ (t + 2) * j = qz + 2 ^ (t + 1) * (2 * (j + 1)) := by
+          rw [hpow]; ring
+        rw [e1, e2] at he
+        have := Nat.eq_of_mul_eq_mul_left hpos (by omega : 2 ^ (t + 1) * (2 * i + 1)
+          = 2 ^ (t + 1) * (2 * (j + 1)))
+        omega)
+      (fun i hi j hj => by
+        have hj2 : 2 * (j + 1) ≤ n / 2 ^ (t + 1) := by
+          have h1 : j + 1 ≤ n / 2 ^ (t + 2) := hj
+          rw [hhalf] at h1
+          omega
+        have hjfit : 2 ^ (t + 1) * (2 * (j + 1)) ≤ n := by
+          have h1 : 2 ^ (t + 1) * (2 * (j + 1)) ≤ 2 ^ (t + 1) * (n / 2 ^ (t + 1)) :=
+            Nat.mul_le_mul_left _ hj2
+          have h2 : 2 ^ (t + 1) * (n / 2 ^ (t + 1)) ≤ n := by
+            rw [Nat.mul_comm]; exact Nat.div_mul_le_self n (2 ^ (t + 1))
+          omega
+        have hi2 : 2 * (i + 1) ≤ n / 2 ^ (t + 1) := by
+          have h1 : i + 1 ≤ n / 2 ^ (t + 2) := hi
+          rw [hhalf] at h1
+          omega
+        rw [show qx + pBase n t + 1 + 2 * i = qx + pBase n t + (2 * i + 1) from by ring,
+          show qz + 2 ^ (t + 2) + 2 ^ (t + 2) * j = qz + 2 ^ (t + 1) * (2 * (j + 1)) from by
+            rw [hpow]; ring]
+        exact hqxz (2 * i + 1) (by omega) (2 * (j + 1)) hjfit)
+      k hk,
+    show qz + 2 ^ (t + 2) + 2 ^ (t + 2) * k = qz + 2 ^ (t + 1) * (2 * (k + 1)) from by
+      rw [hpow]; ring,
+    show qz + 2 ^ (t + 1) + 2 ^ (t + 2) * k = qz + 2 ^ (t + 1) * (2 * k + 1) from by
+      rw [hpow]; ring,
+    show qx + pBase n t + 1 + 2 * k = qx + pBase n t + (2 * k + 1) from by ring,
+    hzprev (2 * (k + 1)) (by omega) (hfitAll _ (by omega)),
+    hzprev (2 * k + 1) (by omega) (hfitAll _ (by omega)),
+    hxblk (2 * k + 1) (by omega) (by omega), hsub1, hsub2, hsub3,
+    Bool.and_comm (gSpan p g (2 ^ (t + 2) * k) (2 ^ (t + 1)))
+      (pSpan p (2 ^ (t + 1) * (2 * k + 1)) (2 ^ (t + 1)))]
+  exact gSpan_G_step p g (t + 1) k
+
+/-! ### §9b ⚠ ANTI-VACUITY — the G level really PROPAGATES a carry
+
+★ `n = 8`, `qb = 0`, `st = 2`, `qz = 100`, `g = 1` (a carry born at position 0), and the propagate
+word switched between `p = 2` (`p₁ = 1`) and `p = 0`.
+
+    gSpan p g 0 2  =  g₁ ⊕ (p₁ && g₀)  =  0 ⊕ (p₁ && 1)
+
+so the merged wire is `true` exactly when `p₁` is set: at `p = 2` the carry travels through
+position 1, at `p = 0` it dies there.  ⚠ A level that dropped the `&&`, or read the wrong `qb`
+wire, would give the same answer to both. -/
+
+/-- the probe: `|2g⟩` on the `qz` band with `g = 1`, and `p = pv` on the `qb` band at stride 2. -/
+def gProbe (pv : Nat) : BasisFn :=
+  fun w => if 101 ≤ w ∧ w ≤ 108 then Nat.testBit 1 (w - 101)
+           else (decide (w % 2 = 0 ∧ w < 16) && Nat.testBit pv (w / 2))
+
+theorem gLevel_one_propagates :
+    Gate.applyNat (ccxLevel (100 + 1) 2 (0 + 2) (2 * 2) (100 + 2) 2 (8 / 2)) (gProbe 2)
+        (100 + 2 + 2 * 0) = true
+      ∧ Gate.applyNat (ccxLevel (100 + 1) 2 (0 + 2) (2 * 2) (100 + 2) 2 (8 / 2)) (gProbe 0)
+        (100 + 2 + 2 * 0) = false := by
+  constructor
+  · rw [gLevel_one_value 8 0 2 100 2 1 (by omega) (gProbe 2)
+      (by decide) (by decide) (by intro i _ j _; omega) 0 (by norm_num)]
+    decide
+  · rw [gLevel_one_value 8 0 2 100 0 1 (by omega) (gProbe 0)
+      (by decide) (by decide) (by intro i _ j _; omega) 0 (by norm_num)]
+    decide
 
 end FormalRV.Audit.CainXu2026.SemanticProof
