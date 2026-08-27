@@ -233,4 +233,61 @@ theorem tAxis_fixes_prepT : tAxis2 * (prepT * proj0) = prepT * proj0 := by
 #print axioms tAxis2_invol
 #print axioms tAxis_fixes_prepT
 
+
+/-! ## §4 ★★★★★★ **THE ANCILLA ALGEBRA FOR `|T⟩` — and why it is NOT the `|Y+⟩` one**
+
+★★★ For `|Y+⟩` the two `X_A` outcomes contribute scalars `∓i`, of EQUAL modulus — which is why
+`QuarterRotGadget.branchScalar_normSq` gives `1/2` on all four branches and the quarter rotation is
+deterministic.  For `|T⟩` they are
+
+    b = false :  −i·tan(π/8) = −i(√2 − 1)          b = true :  +i·cot(π/8) = +i(√2 + 1)
+
+⚠⚠ **DIFFERENT MODULI.**  That is not an artefact: T-injection genuinely is probabilistic, the two
+outcomes deliver `T` and `T†`, and the `.qppm`'s `when m[0]: <nested quarterRot>` exists precisely to
+repair the branch that delivered the wrong one (`S·T† = T`).  A development that assumed equal
+weights here — as the `|Y+⟩` one may — would be wrong on half the outcomes.
+
+★ `tan(π/8) = √2 − 1` and `cot(π/8) = √2 + 1`, which is why the scalars are algebraic and the entry
+computation stays in `ℚ(√2, i)` with no transcendental left. -/
+
+/-- The `+1` eigenprojector of the `T` axis — `|T⟩⟨T|`. -/
+noncomputable def projTplus : Matrix (Fin 2) (Fin 2) ℂ :=
+  (1 / 2 : ℂ) • (1 + tAxis2)
+
+/-- The scalar the `X_A` outcome contributes.  ⚠ NOT of unit modulus, unlike the `|Y+⟩` case. -/
+noncomputable def tAncScalar (b : Bool) : ℂ :=
+  if b then Complex.I * (((Real.sqrt 2 : ℝ) : ℂ) + 1)
+       else -(Complex.I * (((Real.sqrt 2 : ℝ) : ℂ) - 1))
+
+/-- ★★★★★★ **THE `|T⟩` ANALOGUE OF `QuarterRotLift.padX_z_padY`.** -/
+theorem projX_z_projT (b : Bool) :
+    projXb b * σz * projTplus = tAncScalar b • (projXb b * projTplus) := by
+  have h2 : ((Real.sqrt 2 : ℝ) : ℂ) ^ 2 = 2 := by
+    have h : ((Real.sqrt 2 : ℝ)) ^ 2 = 2 := Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2)
+    exact_mod_cast h
+  have hs : ((Real.sqrt 2 / 2 : ℝ) : ℂ) = ((Real.sqrt 2 : ℝ) : ℂ) / 2 := by push_cast; ring
+  cases b <;>
+    · ext i j
+      fin_cases i <;> fin_cases j <;>
+        simp [projXb, projTplus, tAxis2, tAncScalar, σx, σy, σz, hs, Matrix.mul_apply,
+              Fin.sum_univ_two, Matrix.smul_apply, Matrix.add_apply, Matrix.one_apply] <;>
+        ring_nf <;>
+        (try simp only [Complex.I_sq, h2]) <;>
+        (try ring_nf) <;>
+        first
+          | rfl
+          | ring
+          | linear_combination h2
+          | linear_combination -h2
+          | linear_combination h2 / 2
+          | linear_combination -h2 / 2
+          | linear_combination h2 / 4
+          | linear_combination -h2 / 4
+          | linear_combination Complex.I * h2 / 4
+          | linear_combination -(Complex.I * h2) / 4
+          | linear_combination Complex.I * h2 / 2
+          | linear_combination -(Complex.I * h2) / 2
+
+#print axioms projX_z_projT
+
 end FormalRV.PPM.Proofs.TInject
