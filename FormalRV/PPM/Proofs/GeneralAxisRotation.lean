@@ -115,4 +115,119 @@ theorem quarter_pair_pos (dim : Nat) (D : Square dim) (hD : D * D = 1) :
 #print axioms quarter_pair_neg
 #print axioms quarter_pair_pos
 
+
+/-! ## §3 ★★★★★ **THE ANCILLA ALGEBRA, WITH THE DATA AXIS ABSTRACT**
+
+★ `QuarterRotLift.padX_z_padY` proves this for `D = Z_Q`, and its proof uses the data operator ONLY
+through a commutation.  Replayed here with `D` abstract; the `±i` comes from `projX_z_projY`, which
+is a pure 2×2 fact about the ANCILLA and never mentions the data wires at all. -/
+
+theorem axis_x_z_y (dim A : Nat) (hA : A < dim) (D : Square dim)
+    (hDA : ∀ M : Matrix (Fin 2) (Fin 2) ℂ, D * pad_u dim A M = pad_u dim A M * D) (b : Bool) :
+    pad_u dim A (projXb b) * (D * pad_u dim A σz) * pad_u dim A projYplus
+      = (if b then I else -I) • (D * pad_u dim A (projXb b * projYplus)) := by
+  have hcomm : pad_u dim A (projXb b) * D = D * pad_u dim A (projXb b) := (hDA _).symm
+  calc pad_u dim A (projXb b) * (D * pad_u dim A σz) * pad_u dim A projYplus
+      = (pad_u dim A (projXb b) * D) * (pad_u dim A σz * pad_u dim A projYplus) := by
+        simp only [Matrix.mul_assoc]
+    _ = D * (pad_u dim A (projXb b) * (pad_u dim A σz * pad_u dim A projYplus)) := by
+        rw [hcomm]; simp only [Matrix.mul_assoc]
+    _ = D * pad_u dim A (projXb b * σz * projYplus) := by
+        rw [pad_u_mul_pad_u, pad_u_mul_pad_u, Matrix.mul_assoc]
+    _ = D * pad_u dim A ((if b then I else -I) • (projXb b * projYplus)) := by
+        rw [projX_z_projY]
+    _ = (if b then I else -I) • (D * pad_u dim A (projXb b * projYplus)) := by
+        rw [pad_u_smul, Matrix.mul_smul]
+
+/-! ## §4 ★★★★★★ **THE BRANCH, BEFORE THE CORRECTION — at a general axis** -/
+
+theorem gen_branch_pre (dim A : Nat) (hA : A < dim) (D : SAInv dim)
+    (hDA : ∀ M : Matrix (Fin 2) (Fin 2) ℂ, D.op * pad_u dim A M = pad_u dim A M * D.op)
+    (b0 b1 : Bool) :
+    (padX dim A hA).proj b1 * (axisWith dim A hA D (hDA σz)).proj b0
+        * (padY dim A hA).proj false
+      = (1 / 2 : ℂ) • (((1 : Square dim) + (zzSign b0 * ancScalar b1) • D.op)
+          * ((padX dim A hA).proj b1 * (padY dim A hA).proj false)) := by
+  have hzz : (axisWith dim A hA D (hDA σz)).proj b0
+      = (1 / 2 : ℂ) • ((1 : Square dim) + zzSign b0 • (D.op * pad_u dim A σz)) := by
+    cases b0
+    · show (1 / 2 : ℂ) • ((1 : Square dim) + D.op * pad_u dim A σz) = _
+      rw [zzSign, if_neg (by decide), one_smul]
+    · show (1 / 2 : ℂ) • ((1 : Square dim) + -(D.op * pad_u dim A σz)) = _
+      rw [zzSign, if_pos (by decide), neg_one_smul]
+  have hkey : (padX dim A hA).proj b1 * (D.op * pad_u dim A σz) * (padY dim A hA).proj false
+      = ancScalar b1 • (D.op * ((padX dim A hA).proj b1 * (padY dim A hA).proj false)) := by
+    have h := axis_x_z_y dim A hA D.op hDA b1
+    rw [← pad_u_mul_pad_u] at h
+    rw [padXb_eq dim A hA b1, padY0_eq dim A hA] at h
+    rw [ancScalar]
+    exact h
+  rw [hzz]
+  calc (padX dim A hA).proj b1
+          * ((1 / 2 : ℂ) • ((1 : Square dim) + zzSign b0 • (D.op * pad_u dim A σz)))
+          * (padY dim A hA).proj false
+      = (1 / 2 : ℂ) • ((padX dim A hA).proj b1 * (padY dim A hA).proj false
+          + zzSign b0 • ((padX dim A hA).proj b1 * (D.op * pad_u dim A σz)
+              * (padY dim A hA).proj false)) := by
+        rw [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_add, Matrix.add_mul,
+            Matrix.mul_one, Matrix.mul_smul, Matrix.smul_mul]
+    _ = (1 / 2 : ℂ) • ((padX dim A hA).proj b1 * (padY dim A hA).proj false
+          + (zzSign b0 * ancScalar b1) • (D.op
+              * ((padX dim A hA).proj b1 * (padY dim A hA).proj false))) := by
+        rw [hkey, smul_smul]
+    _ = _ := by
+        rw [Matrix.add_mul, Matrix.one_mul, Matrix.smul_mul]
+
+/-! ## §5 ★★★★★★ **THE FOUR BRANCHES AGREE — `quarterOf D` ON EVERY ONE** -/
+
+theorem gen_branch_op (dim A : Nat) (hA : A < dim) (D : SAInv dim)
+    (hDA : ∀ M : Matrix (Fin 2) (Fin 2) ℂ, D.op * pad_u dim A M = pad_u dim A M * D.op)
+    (b0 b1 : Bool) :
+    corrOf dim D.op b0 b1 * ((padX dim A hA).proj b1 * (axisWith dim A hA D (hDA σz)).proj b0
+        * (padY dim A hA).proj false)
+      = branchScalar b0 b1 • (quarterOf dim D.op
+          * ((padX dim A hA).proj b1 * (padY dim A hA).proj false)) := by
+  rw [gen_branch_pre dim A hA D hDA b0 b1]
+  cases b0 <;> cases b1
+  · show (1 : Square dim)
+        * ((1 / 2 : ℂ) • (((1 : Square dim) + ((1 : ℂ) * (-I : ℂ)) • D.op)
+            * ((padX dim A hA).proj false * (padY dim A hA).proj false)))
+      = ((1 - I) / 2 : ℂ) • (quarterOf dim D.op
+            * ((padX dim A hA).proj false * (padY dim A hA).proj false))
+    rw [Matrix.one_mul, show ((1 : ℂ) * (-I : ℂ)) = (-I : ℂ) from by ring,
+        quarter_pair_neg dim D.op, Matrix.smul_mul, smul_smul]
+    congr 1
+    ring
+  · show D.op
+        * ((1 / 2 : ℂ) • (((1 : Square dim) + ((1 : ℂ) * (I : ℂ)) • D.op)
+            * ((padX dim A hA).proj true * (padY dim A hA).proj false)))
+      = ((1 + I) / 2 : ℂ) • (quarterOf dim D.op
+            * ((padX dim A hA).proj true * (padY dim A hA).proj false))
+    rw [show ((1 : ℂ) * (I : ℂ)) = (I : ℂ) from by ring, Matrix.mul_smul, ← Matrix.mul_assoc,
+        quarter_pair_pos dim D.op D.invol, Matrix.smul_mul, smul_smul]
+    congr 1
+    ring
+  · show D.op
+        * ((1 / 2 : ℂ) • (((1 : Square dim) + ((-1 : ℂ) * (-I : ℂ)) • D.op)
+            * ((padX dim A hA).proj false * (padY dim A hA).proj false)))
+      = ((1 + I) / 2 : ℂ) • (quarterOf dim D.op
+            * ((padX dim A hA).proj false * (padY dim A hA).proj false))
+    rw [show ((-1 : ℂ) * (-I : ℂ)) = (I : ℂ) from by ring, Matrix.mul_smul, ← Matrix.mul_assoc,
+        quarter_pair_pos dim D.op D.invol, Matrix.smul_mul, smul_smul]
+    congr 1
+    ring
+  · show (1 : Square dim)
+        * ((1 / 2 : ℂ) • (((1 : Square dim) + ((-1 : ℂ) * (I : ℂ)) • D.op)
+            * ((padX dim A hA).proj true * (padY dim A hA).proj false)))
+      = ((1 - I) / 2 : ℂ) • (quarterOf dim D.op
+            * ((padX dim A hA).proj true * (padY dim A hA).proj false))
+    rw [Matrix.one_mul, show ((-1 : ℂ) * (I : ℂ)) = (-I : ℂ) from by ring,
+        quarter_pair_neg dim D.op, Matrix.smul_mul, smul_smul]
+    congr 1
+    ring
+
+#print axioms axis_x_z_y
+#print axioms gen_branch_pre
+#print axioms gen_branch_op
+
 end FormalRV.PPM.Proofs.GeneralAxisRotation
