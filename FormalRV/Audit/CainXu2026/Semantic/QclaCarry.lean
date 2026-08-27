@@ -49,11 +49,16 @@
   `gSpan_G_step` VERBATIM, which is the payoff of stating the monoid law at the artifact's own
   indices.
 
-  NOT DONE — the G-ROUNDS induction (§6/§7 are its template, but its invariant is indexed by the
-  2-ADIC VALUATION of the wire and not by a block number, so the bookkeeping is different), the C
-  rounds, the P inverse, and the composite.  ⚠ The DESCENDING loops (`qclaCRounds`,
-  `qclaPRoundsInv`) lower through `unrollDown`, not `unrollAsc`, and remain the one piece with no
-  template above them.
+  §10 the G ROUNDS lowered; §11 **the G-rounds INVARIANT** — the second of the four measured
+  invariants proved.  ⭐⭐ It is SIMPLER than the measurement suggested: the measurement reports
+  `Z[j] = gSpan p g (j − 2^e) (2^e)` with `e = min(ν j, s)`, but the only clause the next level ever
+  READS is the one at `ν j ≥ s`, so the inductive statement is just “after `m` levels every
+  MULTIPLE of `2^m` holds its width-`2^m` generate”.  Carrying `ν` would have been a second, harder
+  proof about the same circuit.
+
+  NOT DONE — the C rounds, the P inverse, and the composite.  ⚠ The DESCENDING loops
+  (`qclaCRounds`, `qclaPRoundsInv`) lower through `unrollDown`, not `unrollAsc`, and remain the one
+  piece with no template above them.
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
@@ -930,5 +935,215 @@ theorem gLevel_one_propagates :
   · rw [gLevel_one_value 8 0 2 100 0 1 (by omega) (gProbe 0)
       (by decide) (by decide) (by intro i _ j _; omega) 0 (by norm_num)]
     decide
+
+/-! ## §10 THE G ROUNDS, LOWERED
+
+`qclaGRounds` is `for 1 ≤ s < lg + 1`, so it runs `lg` levels and its cell at index `k` is level
+`s = k + 1` — same indexing convention as §6. -/
+
+noncomputable def gLevelGate (n qb st qz qx : Nat) : Nat → Gate
+  | 0     => ccxLevel (qz + 1) 2 (qb + st) (2 * st) (qz + 2) 2 (n / 2)
+  | t + 1 => ccxLevel (qz + 2 ^ (t + 1)) (2 ^ (t + 2)) (qx + pBase n t + 1) 2
+               (qz + 2 ^ (t + 2)) (2 ^ (t + 2)) (n / 2 ^ (t + 2))
+
+theorem qclaGRounds_lower (dim n lg qb st qz qx F : Nat) (env venv : VarEnv) :
+    (elabAt cxGadgets [] (F + 6)
+        (("n", n) :: ("lg", lg) :: ("qb", qb) :: ("st", st) :: ("qz", qz) :: ("qx", qx) :: env)
+        (Circ.call "qclaGRounds"
+          [GExpr.var "n", GExpr.var "lg", GExpr.var "qb", GExpr.var "st", GExpr.var "qz",
+           GExpr.var "qx"]
+          (MapExpr.gen (GExpr.var "#i")))).toBaseCom [] dim venv 0
+      = some (gateCom dim (ascGate (gLevelGate n qb st qz qx) lg)) := by
+  have hel : elabAt cxGadgets [] (F + 6)
+      (("n", n) :: ("lg", lg) :: ("qb", qb) :: ("st", st) :: ("qz", qz) :: ("qx", qx) :: env)
+      (Circ.call "qclaGRounds"
+        [GExpr.var "n", GExpr.var "lg", GExpr.var "qb", GExpr.var "st", GExpr.var "qz",
+         GExpr.var "qx"]
+        (MapExpr.gen (GExpr.var "#i")))
+      = FormalRV.QParam.unrollAsc (fun k =>
+          elabAt cxGadgets [] (F + 4)
+            (("s", 1 + k) :: ("n", n) :: ("lg", lg) :: ("qb", qb) :: ("st", st) :: ("qz", qz)
+              :: ("qx", qx) :: env)
+            (qcCallGLevel n qb st qz qx (1 + k)))
+          (lg + 1 - 1) := rfl
+  rw [hel, show lg + 1 - 1 = lg from by omega]
+  refine toBaseCom_unrollAsc_gate [] venv 0 _ (gLevelGate n qb st qz qx) (fun k => ?_) _
+  cases k with
+  | zero =>
+      rw [show 1 + 0 = 1 from rfl, qclaGLevel_lower_one dim n qb st qz qx F _ venv]
+      rfl
+  | succ t =>
+      rw [show 1 + (t + 1) = t + 2 from by omega,
+        qclaGLevel_lower_up dim n qb st qz qx t F _ venv]
+      rfl
+
+/-! ## §11 WHAT THE G ROUNDS COMPUTE
+
+⭐⭐ **THE INVARIANT IS SIMPLER THAN THE MEASUREMENT SUGGESTED.**  `qcla_levels.py` reports the
+state after level `s` as `Z[j] = gSpan p g (j − 2^e) (2^e)` with `e = min(ν j, s)` — indexed by the
+2-ADIC VALUATION of the wire.  But the only clause the NEXT level ever reads is the one at
+`ν j ≥ s`, so the inductive statement can be just
+
+    after `m` levels, EVERY MULTIPLE OF `2^m` holds its width-`2^m` generate.
+
+That is exactly `gLevel_up_value`'s `hzprev`, and it is exactly what level `m` re-establishes at
+`m + 1` — the wires with `ν j < m` are along for the ride and never consulted.  ★ Carrying `ν`
+through the induction would have been a second, harder proof about the same circuit. -/
+
+/-- ★ one G level touches only the multiples of `2^(m+1)`. -/
+theorem gLevelGate_off (n qb st qz qx m : Nat) (f : BasisFn) (w : Nat)
+    (hw : ∀ k, k < n / 2 ^ (m + 1) → w ≠ qz + 2 ^ (m + 1) * (k + 1)) :
+    Gate.applyNat (gLevelGate n qb st qz qx m) f w = f w := by
+  cases m with
+  | zero =>
+      refine ccxLevel_off _ _ _ _ _ _ f w _ (fun k hk => ?_)
+      rw [show qz + 2 + 2 * k = qz + 2 ^ (0 + 1) * (k + 1) from by norm_num; ring]
+      exact hw k (by simpa using hk)
+  | succ t =>
+      refine ccxLevel_off _ _ _ _ _ _ f w _ (fun k hk => ?_)
+      rw [show qz + 2 ^ (t + 2) + 2 ^ (t + 2) * k = qz + 2 ^ (t + 1 + 1) * (k + 1) from by ring]
+      exact hw k hk
+
+theorem gRounds_off (n qb st qz qx : Nat) (f : BasisFn) (w : Nat) :
+    ∀ m, (∀ t, t < m → ∀ k, k < n / 2 ^ (t + 1) → w ≠ qz + 2 ^ (t + 1) * (k + 1)) →
+      Gate.applyNat (ascGate (gLevelGate n qb st qz qx) m) f w = f w := by
+  intro m
+  induction m with
+  | zero => intro _; rfl
+  | succ M ih =>
+      intro hw
+      rw [applyNat_ascGate_succ,
+        gLevelGate_off n qb st qz qx M _ w (fun k hk => hw M (by omega) k hk),
+        ih (fun t ht k hk => hw t (by omega) k hk)]
+
+set_option maxHeartbeats 4000000 in
+/-- ★★★★★★ **AFTER `m` G LEVELS, EVERY MULTIPLE OF `2^m` HOLDS ITS WIDTH-`2^m` GENERATE.**
+
+⚠ `hxf` is the P ROUNDS' output, carried in as a hypothesis about `f`: the G levels never touch
+`qx`, so what the P tree left there is still there — `gRounds_off` and `hqxz` are what say so. -/
+theorem gRounds_value (n qb st qz qx p g : Nat) (hst : 0 < st) (f : BasisFn)
+    (hzg : ∀ j, 1 ≤ j → j ≤ n → f (qz + j) = Nat.testBit g (j - 1))
+    (hbits : ∀ i, i < n → f (qb + st * i) = Nat.testBit p i)
+    (hxf : ∀ t r, 1 ≤ r → r < n / 2 ^ (t + 1) →
+      f (qx + pBase n t + r) = pSpan p (2 ^ (t + 1) * r) (2 ^ (t + 1)))
+    (hqbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
+    (hqxz : ∀ w, w < n → ∀ j, j ≤ n → qx + w ≠ qz + j) :
+    ∀ m u, 1 ≤ u → 2 ^ m * u ≤ n →
+      Gate.applyNat (ascGate (gLevelGate n qb st qz qx) m) f (qz + 2 ^ m * u)
+        = gSpan p g (2 ^ m * u - 2 ^ m) (2 ^ m) := by
+  -- ★ the `qx` band survives every G level, so the P tree's output is still readable.
+  have hxstill : ∀ M t r, 1 ≤ r → r < n / 2 ^ (t + 1) →
+      Gate.applyNat (ascGate (gLevelGate n qb st qz qx) M) f (qx + pBase n t + r)
+        = pSpan p (2 ^ (t + 1) * r) (2 ^ (t + 1)) := by
+    intro M t r hr1 hr2
+    rw [gRounds_off n qb st qz qx f _ M (fun e _ k hk => by
+      have hfit : 2 ^ (e + 1) * (k + 1) ≤ n := by
+        have h1 : 2 ^ (e + 1) * (k + 1) ≤ 2 ^ (e + 1) * (n / 2 ^ (e + 1)) :=
+          Nat.mul_le_mul_left _ (by omega)
+        have h2 : 2 ^ (e + 1) * (n / 2 ^ (e + 1)) ≤ n := by
+          rw [Nat.mul_comm]; exact Nat.div_mul_le_self n (2 ^ (e + 1))
+        omega
+      rw [show qx + pBase n t + r = qx + (pBase n t + r) from by ring]
+      exact hqxz (pBase n t + r) (pBlock_lt_n n t r hr2) (2 ^ (e + 1) * (k + 1)) hfit)]
+    exact hxf t r hr1 hr2
+  intro m
+  induction m with
+  | zero =>
+      intro u hu1 hu2
+      rw [show Gate.applyNat (ascGate (gLevelGate n qb st qz qx) 0) f = f from rfl,
+        show (2 : Nat) ^ 0 = 1 from rfl, Nat.one_mul, hzg u hu1 (by simpa using hu2)]
+      exact (gSpan_one p g (u - 1)).symm
+  | succ M ih =>
+      intro u hu1 hu2
+      have hpos : 0 < 2 ^ (M + 1) := Nat.two_pow_pos (M + 1)
+      have hle : u ≤ n / 2 ^ (M + 1) :=
+        (Nat.le_div_iff_mul_le hpos).mpr (by rw [Nat.mul_comm] at hu2; exact hu2)
+      rw [applyNat_ascGate_succ]
+      cases M with
+      | zero =>
+          rw [show gLevelGate n qb st qz qx 0
+              = ccxLevel (qz + 1) 2 (qb + st) (2 * st) (qz + 2) 2 (n / 2) from rfl,
+            show Gate.applyNat (ascGate (gLevelGate n qb st qz qx) 0) f = f from rfl,
+            show qz + 2 ^ (0 + 1) * u = qz + 2 + 2 * (u - 1) from by norm_num; omega,
+            gLevel_one_value n qb st qz p g hst f hzg hbits hqbz (u - 1) (by
+              norm_num at hle; omega),
+            show u - 1 + 1 = u from by omega]
+          norm_num
+      | succ T =>
+          have hsplit : qz + 2 ^ (T + 1 + 1) * u
+              = qz + 2 ^ (T + 2) + 2 ^ (T + 2) * (u - 1) := by
+            have h : (2 : Nat) ^ (T + 2) * u = 2 ^ (T + 2) + 2 ^ (T + 2) * (u - 1) := by
+              conv_lhs => rw [show u = (u - 1) + 1 from by omega]
+              ring
+            show qz + 2 ^ (T + 2) * u = _
+            omega
+          rw [show gLevelGate n qb st qz qx (T + 1)
+              = ccxLevel (qz + 2 ^ (T + 1)) (2 ^ (T + 2)) (qx + pBase n T + 1) 2
+                  (qz + 2 ^ (T + 2)) (2 ^ (T + 2)) (n / 2 ^ (T + 2)) from rfl,
+            hsplit,
+            gLevel_up_value n qx qz p g T _
+              (fun v hv1 hv2 => ih v hv1 hv2)
+              (fun r hr1 hr2 => hxstill (T + 1) T r hr1 hr2)
+              (fun r hr v hv => by
+                rw [show qx + pBase n T + r = qx + (pBase n T + r) from by ring]
+                exact hqxz (pBase n T + r) (pBlock_lt_n n T r hr) (2 ^ (T + 1) * v) hv)
+              (u - 1) (show u - 1 < n / 2 ^ (T + 2) from by
+                have h2 : u ≤ n / 2 ^ (T + 2) := hle
+                omega),
+            show u - 1 + 1 = u from by omega]
+
+/-! ### §11b ⚠ ANTI-VACUITY — a carry really travels the WHOLE tree
+
+★ `n = 4`, `qb = 0`, `st = 2`, `qz = 100`, `qx = 20`, `g = 1` (a carry born at position 0), two G
+levels.  Wire `qz + 4` then holds the carry OUT of `[0, 4)`, and switching one propagate bit
+switches it:
+
+    p = 0b1110   c₁=1, c₂=1, c₃=1, c₄=1   the carry crosses all four positions
+    p = 0b1010   c₁=1, c₂=1, c₃=0, c₄=0   it dies at position 2, where p₂ = 0
+
+⚠ This is the FULL round induction, not one level: the answer at `qz + 4` is produced by level 2
+reading what level 1 left at `qz + 2`, and by the P tree's block at `qx + 1`. -/
+
+/-- the probe: `|2g⟩` with `g = 1` on `qz`, `p = pv` on `qb` at stride 2, and the P tree's one
+    width-2 block already sitting at `qx + 1`. -/
+def gRProbe (pv : Nat) : BasisFn := fun w =>
+  if 101 ≤ w ∧ w ≤ 104 then Nat.testBit 1 (w - 101)
+  else if w = 21 then pSpan pv 2 2
+  else (decide (w % 2 = 0 ∧ w < 8) && Nat.testBit pv (w / 2))
+
+theorem gRounds_carries (pv : Nat)
+    (hb : ∀ i, i < 4 → gRProbe pv (0 + 2 * i) = Nat.testBit pv i)
+    (hz : ∀ j, 1 ≤ j → j ≤ 4 → gRProbe pv (100 + j) = Nat.testBit 1 (j - 1))
+    (hx : gRProbe pv (20 + pBase 4 0 + 1) = pSpan pv (2 ^ 1 * 1) (2 ^ 1)) :
+    Gate.applyNat (ascGate (gLevelGate 4 0 2 100 20) 2) (gRProbe pv) (100 + 2 ^ 2 * 1)
+      = gSpan pv 1 0 4 := by
+  have hxf : ∀ t r, 1 ≤ r → r < 4 / 2 ^ (t + 1) →
+      gRProbe pv (20 + pBase 4 t + r) = pSpan pv (2 ^ (t + 1) * r) (2 ^ (t + 1)) := by
+    intro t r hr1 hr2
+    match t with
+    | 0 =>
+        have hr : r = 1 := by norm_num at hr2; omega
+        subst hr; exact hx
+    | 1 => norm_num at hr2; omega
+    | (u + 2) =>
+        exfalso
+        have h8 : (2 : Nat) ^ 3 ≤ 2 ^ (u + 2 + 1) := Nat.pow_le_pow_right (by omega) (by omega)
+        have : (4 : Nat) / 2 ^ (u + 2 + 1) = 0 := Nat.div_eq_of_lt (by norm_num at h8 ⊢; omega)
+        omega
+  have h := gRounds_value 4 0 2 100 20 pv 1 (by omega) (gRProbe pv) hz hb hxf
+    (by intro i _ j _; omega) (by intro w _ j _; omega) 2 1 (by omega) (by norm_num)
+  rw [h]
+  norm_num
+
+/-- ⚠⚠ **AND THE SAME TREE GIVES DIFFERENT ANSWERS TO THE TWO PROPAGATE WORDS** — unconditionally,
+with every hypothesis of the general rule discharged by computation.  A tree that dropped a level,
+or read the wrong child block, would agree on both. -/
+theorem gRounds_carry_is_decided_by_p :
+    Gate.applyNat (ascGate (gLevelGate 4 0 2 100 20) 2) (gRProbe 14) (100 + 2 ^ 2 * 1) = true
+      ∧ Gate.applyNat (ascGate (gLevelGate 4 0 2 100 20) 2) (gRProbe 10) (100 + 2 ^ 2 * 1)
+          = false := by
+  refine ⟨?_, ?_⟩
+  · rw [gRounds_carries 14 (by decide) (by decide) (by decide)]; decide
+  · rw [gRounds_carries 10 (by decide) (by decide) (by decide)]; decide
 
 end FormalRV.Audit.CainXu2026.SemanticProof
