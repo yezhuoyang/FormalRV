@@ -2770,6 +2770,56 @@ theorem ascGate_of_recursion_is_satisfiable :
     ∧ ascGate (fun k => Gate.X k) 2 = Gate.seq (Gate.seq Gate.I (Gate.X 0)) (Gate.X 1) :=
   ⟨ascGate_of_recursion (gt := fun k => Gate.X k) rfl (fun _ => rfl) 2, rfl⟩
 
+/-- ★ the seed comes OUT of a descending tree: running `downGate gt seed n` is running `seed` and
+then the seedless tree.  ⚠ Needed because `downGate`'s own recursion ABSORBS a cell into the seed,
+so no statement about `downGate gt Gate.I _` can be peeled without this. -/
+theorem applyNat_downGate_seed (gt : Nat → Gate) :
+    ∀ (n : Nat) (seed : Gate) (f : BasisFn),
+      Gate.applyNat (downGate gt seed n) f
+        = Gate.applyNat (downGate gt Gate.I n) (Gate.applyNat seed f) := by
+  intro n
+  induction n with
+  | zero => intro seed f; rfl
+  | succ m ih =>
+      intro seed f
+      show Gate.applyNat (downGate gt (Gate.seq seed (gt m)) m) f = _
+      rw [ih (Gate.seq seed (gt m)) f]
+      show _ = Gate.applyNat (downGate gt (Gate.seq Gate.I (gt m)) m) (Gate.applyNat seed f)
+      rw [ih (Gate.seq Gate.I (gt m)) (Gate.applyNat seed f)]
+      rfl
+
+/-- ★★★★★★ **COMPUTE THEN UNCOMPUTE.**  An ASCENDING run of a family followed by the DESCENDING
+run of the SAME family is the identity, provided each cell is an involution.
+
+⚠⚠ THIS IS THE SHAPE OF EVERY ANCILLA RESTORATION IN THE CORPUS — `qclaPRounds` /
+`qclaPRoundsInv`, `qclaCompute` / `qclaComputeInv`, `powerProduct` / `powerProductRelease`.  It is
+NOT the statement that the two trees are inverse GATES: it is about `applyNat`, where an
+involution's two applications cancel and `Gate.I` disappears.  A `gateCom`-level equality would be
+false, because the two trees are different TERMS.
+
+★ The cells' involutivity is a HYPOTHESIS, not a consequence: a `ccxLevel` is an involution only
+when its controls are off its own target band, which is a layout fact its caller must supply. -/
+theorem downGate_ascGate_cancel (L : Nat → Gate)
+    (hinv : ∀ (k : Nat) (f : BasisFn), Gate.applyNat (L k) (Gate.applyNat (L k) f) = f) :
+    ∀ (m : Nat) (f : BasisFn),
+      Gate.applyNat (downGate L Gate.I m) (Gate.applyNat (ascGate L m) f) = f := by
+  intro m
+  induction m with
+  | zero => intro f; rfl
+  | succ M ih =>
+      intro f
+      rw [applyNat_ascGate_succ]
+      show Gate.applyNat (downGate L (Gate.seq Gate.I (L M)) M) _ = _
+      rw [applyNat_downGate_seed L M (Gate.seq Gate.I (L M))]
+      show Gate.applyNat (downGate L Gate.I M)
+          (Gate.applyNat (L M) (Gate.applyNat (L M) (Gate.applyNat (ascGate L M) f))) = _
+      rw [hinv M, ih f]
+
+/-- ⚠⚠ ANTI-VACUITY, AND IT CHECKS THE THING THAT COULD BE WRONG: the two trees are DIFFERENT
+    TERMS, so the cancellation is not a restatement of `rfl`. -/
+theorem downGate_ascGate_cancel_is_not_rfl :
+    downGate (fun k => Gate.X k) Gate.I 2 ≠ ascGate (fun k => Gate.X k) 2 := by decide
+
 /-! ### §12b″ ★★★★★★ `Gate.WellTyped` FOR THE THREE LOOP TREES — the fact §12c asks for, and the
 one none of the three shapes shipped
 

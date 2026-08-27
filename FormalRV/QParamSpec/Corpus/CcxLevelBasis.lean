@@ -120,6 +120,41 @@ theorem ccxLevel_at (ca cs da ds ta ts : Nat) (hts : 0 < ts) (f : BasisFn) :
           ih (fun a ha b hb => hct a (by omega) b (by omega))
              (fun a ha b hb => hdt a (by omega) b (by omega)) i (by omega)]
 
+/-! ## §3b A LEVEL IS AN INVOLUTION -/
+
+/-- ★★★★★★ **RUNNING A LEVEL TWICE IS RUNNING IT NOT AT ALL.**  Each `CCX` is self-inverse, and
+the two control hypotheses are what make the SECOND run read the SAME controls as the first — a
+level whose controls sat on its own targets would not be an involution at all.
+
+⚠ This is the `applyNat`-level statement, not a `Gate` equality: the tree composed with itself is
+a different TERM from `Gate.I`, and only its ACTION is the identity. -/
+theorem ccxLevel_involutive (ca cs da ds ta ts : Nat) (hts : 0 < ts) (m : Nat)
+    (hct : ∀ i, i < m → ∀ j, j < m → ca + cs * i ≠ ta + ts * j)
+    (hdt : ∀ i, i < m → ∀ j, j < m → da + ds * i ≠ ta + ts * j)
+    (f : BasisFn) :
+    Gate.applyNat (ccxLevel ca cs da ds ta ts m)
+        (Gate.applyNat (ccxLevel ca cs da ds ta ts m) f) = f := by
+  funext w
+  by_cases hw : ∃ i, i < m ∧ w = ta + ts * i
+  · obtain ⟨i, hi, rfl⟩ := hw
+    rw [ccxLevel_at ca cs da ds ta ts hts
+        (Gate.applyNat (ccxLevel ca cs da ds ta ts m) f) m hct hdt i hi,
+      ccxLevel_at ca cs da ds ta ts hts f m hct hdt i hi,
+      ccxLevel_off ca cs da ds ta ts f (ca + cs * i) m (fun k hk => hct i hi k hk),
+      ccxLevel_off ca cs da ds ta ts f (da + ds * i) m (fun k hk => hdt i hi k hk)]
+    cases f (ta + ts * i) <;> cases f (ca + cs * i) <;> cases f (da + ds * i) <;> rfl
+  · simp only [not_exists, not_and] at hw
+    rw [ccxLevel_off ca cs da ds ta ts _ w m (fun k hk => hw k hk),
+      ccxLevel_off ca cs da ds ta ts f w m (fun k hk => hw k hk)]
+
+/-- ⚠ ANTI-VACUITY: the level really is not the identity to begin with, so §3b is saying something.
+    (`§6`'s witness shows the same level flipping a target; here it comes back.) -/
+theorem ccxLevel_involutive_is_satisfiable :
+    Gate.applyNat (ccxLevel 0 1 3 1 6 1 3)
+        (Gate.applyNat (ccxLevel 0 1 3 1 6 1 3) (fun _ => true)) (6 + 1 * 1) = true := by
+  rw [ccxLevel_involutive 0 1 3 1 6 1 (by omega) 3
+    (fun i _ j _ => by omega) (fun i _ j _ => by omega) (fun _ => true)]
+
 /-! ## §4 WELL-TYPEDNESS -/
 
 /-- ⚠ `Gate.WellTyped` for a `CCX` wants THREE bounds and THREE distinctness facts, and the row has

@@ -71,8 +71,17 @@
   is exactly why `qclaCLevel` starts its loop at `r = 1`: the G rounds already left `cPG` on the
   tree's leftmost wire at every level), and an odd `u ≥ 3` (the C level's own cell, i.e. §13).
 
-  NOT DONE — the P INVERSE (a second descending loop, and the only remaining invariant: `qx`
-  returns to `|0⟩`) and the COMPOSITE (four `Com.useq`s, each of whose halves is now proved).
+  §17 **the P INVERSE** — the fourth and last measured invariant, and the one that needs NO
+  arithmetic: `qclaPRoundsInv` runs the SAME levels reversed and each level is an INVOLUTION, so
+  the composite is the identity on `qx` by `Rail.downGate_ascGate_cancel` without any reference to
+  what the levels compute.  ★ The G and C rounds in between never touch `qx`, which is why the
+  cancellation still applies across them.
+
+  ⭐ ALL FOUR MEASURED INVARIANTS ARE NOW THEOREMS.
+
+  NOT DONE — the COMPOSITE: `qclaCarry` is four `Com.useq`s, and each half is proved.  What
+  remains is the plumbing — lowering the four-call body, threading the frame (each stage must leave
+  the other bands alone), and discharging `specTriple` through `specTriple_of_conjugation`.
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
@@ -1671,5 +1680,131 @@ theorem cRounds_value (n qb st qz qx p g lg : Nat) (hst : 0 < st) (f : BasisFn)
                     rw [show qx + pBase n t + w = qx + (pBase n t + w) from by ring]
                     exact hqxz (pBase n t + w) (pBlock_lt_n n t w hw) j hj)
                   q hcellk]
+
+/-! ## §17 THE P INVERSE — the ancilla comes back to `|0⟩`
+
+⭐⭐ **NOTHING IS RE-COMPUTED HERE.**  `qclaPRoundsInv` runs the SAME levels as `qclaPRounds`, in
+the opposite order, and each level is an INVOLUTION — so the composite is the identity on `qx` by
+`Rail.downGate_ascGate_cancel`, with no reference to what the levels compute.  ★ The G and C rounds
+in between never touch `qx`, which is why the cancellation still applies across them.
+
+⚠ THE LOOP CARRIES AN `if s ≠ 0`, so its cell is a `Circ.ite` and `pInvLevelGate 0` is `Gate.I`.
+That is also the index shift: `qclaPLevel s` for `s = k+1` is `pLevelGate k`. -/
+
+noncomputable def pInvLevelGate (n qb st qx : Nat) : Nat → Gate
+  | 0     => Gate.I
+  | k + 1 => pLevelGate n qb st qx k
+
+theorem qclaPRoundsInv_lower (dim n lg qb st qx F : Nat) (env venv : VarEnv) :
+    (elabAt cxGadgets [] (F + 7)
+        (("n", n) :: ("lg", lg) :: ("qb", qb) :: ("st", st) :: ("qx", qx) :: env)
+        (Circ.call "qclaPRoundsInv"
+          [GExpr.var "n", GExpr.var "lg", GExpr.var "qb", GExpr.var "st", GExpr.var "qx"]
+          (MapExpr.gen (GExpr.var "#i")))).toBaseCom [] dim venv 0
+      = some (gateCom dim (downGate (pInvLevelGate n qb st qx) Gate.I lg)) := by
+  have hcell : ∀ k, (if GPred.eval
+        (("s", k) :: ("n", n) :: ("lg", lg) :: ("qb", qb) :: ("st", st) :: ("qx", qx) :: env) []
+        (GPred.nonzero (GExpr.var "s"))
+      then elabAt cxGadgets [] (F + 4)
+        (("s", k) :: ("n", n) :: ("lg", lg) :: ("qb", qb) :: ("st", st) :: ("qx", qx) :: env)
+        (qcCallPLevel n qb st qx k)
+      else Circ.skip).toBaseCom [] dim venv 0
+      = some (gateCom dim (pInvLevelGate n qb st qx k)) := by
+    intro k
+    cases k with
+    | zero => rfl
+    | succ t =>
+        show (elabAt cxGadgets [] (F + 4) _ (qcCallPLevel n qb st qx (t + 1))).toBaseCom
+            [] dim venv 0 = _
+        cases t with
+        | zero =>
+            rw [qclaPLevel_lower_one dim n qb st qx F _ venv,
+              show pInvLevelGate n qb st qx 1 = pLevelGate n qb st qx 0 from rfl,
+              show pLevelGate n qb st qx 0
+                = ccxLevel (qb + 2 * st) (2 * st) (qb + 3 * st) (2 * st)
+                    (qx + pBase n 0 + 1) 1 (n / 2 ^ 1 - 1) from rfl,
+              pBase_zero, show n / 2 ^ 1 - 1 = n / 2 - 1 from by norm_num]
+        | succ T =>
+            rw [show T + 1 + 1 = T + 2 from rfl,
+              qclaPLevel_lower_up dim n qb st qx T F _ venv]
+            rfl
+  have hel : elabAt cxGadgets [] (F + 7)
+      (("n", n) :: ("lg", lg) :: ("qb", qb) :: ("st", st) :: ("qx", qx) :: env)
+      (Circ.call "qclaPRoundsInv"
+        [GExpr.var "n", GExpr.var "lg", GExpr.var "qb", GExpr.var "st", GExpr.var "qx"]
+        (MapExpr.gen (GExpr.var "#i")))
+      = FormalRV.QParam.unrollDown (fun k =>
+          if GPred.eval
+              (("s", k) :: ("n", n) :: ("lg", lg) :: ("qb", qb) :: ("st", st) :: ("qx", qx)
+                :: env) [] (GPred.nonzero (GExpr.var "s"))
+          then elabAt cxGadgets [] (F + 4)
+            (("s", k) :: ("n", n) :: ("lg", lg) :: ("qb", qb) :: ("st", st) :: ("qx", qx) :: env)
+            (qcCallPLevel n qb st qx k)
+          else Circ.skip)
+          lg := rfl
+  rw [hel]
+  exact toBaseCom_downFrom_gate [] venv 0 _ (pInvLevelGate n qb st qx) hcell lg
+    Circ.skip Gate.I rfl
+
+/-- ★ the `if s ≠ 0` cell contributes nothing, so the inverse IS the P-rounds family reversed. -/
+theorem applyNat_pInv_eq (n qb st qx lg : Nat) (f : BasisFn) :
+    Gate.applyNat (downGate (pInvLevelGate n qb st qx) Gate.I (lg + 1)) f
+      = Gate.applyNat (downGate (pLevelGate n qb st qx) Gate.I lg) f := by
+  have hfam : (fun k => pInvLevelGate n qb st qx (k + 1)) = pLevelGate n qb st qx := by
+    funext k; rfl
+  rw [downGate_succ_outer (pInvLevelGate n qb st qx) lg Gate.I, hfam]
+  rfl
+
+/-- ★★★★★ **EACH P LEVEL IS AN INVOLUTION** — the layout fact, spent once.
+
+⚠ Level `0`'s controls are in the `qb` band and its targets in `qx`; every level above has BOTH in
+`qx`, one block apart.  Two different disjointness arguments, one conclusion. -/
+theorem pLevelGate_involutive (n qb st qx : Nat) (hst : 0 < st)
+    (hqbx : ∀ i, i < n → ∀ w, w < n → qb + st * i ≠ qx + w)
+    (k : Nat) (f : BasisFn) :
+    Gate.applyNat (pLevelGate n qb st qx k) (Gate.applyNat (pLevelGate n qb st qx k) f) = f := by
+  cases k with
+  | zero =>
+      have hmul : n / 2 * 2 ≤ n := Nat.div_mul_le_self n 2
+      rw [show pLevelGate n qb st qx 0
+          = ccxLevel (qb + 2 * st) (2 * st) (qb + 3 * st) (2 * st)
+              (qx + pBase n 0 + 1) 1 (n / 2 ^ 1 - 1) from rfl, pBase_zero,
+        show n / 2 ^ 1 - 1 = n / 2 - 1 from by norm_num]
+      refine ccxLevel_involutive _ _ _ _ _ _ (by omega) _ (fun i hi j hj => ?_)
+        (fun i hi j hj => ?_) f
+      · rw [show qb + 2 * st + 2 * st * i = qb + st * (2 * (1 + i)) from by ring,
+          show qx + 0 + 1 + 1 * j = qx + (1 + j) from by ring]
+        exact hqbx (2 * (1 + i)) (by omega) (1 + j) (by omega)
+      · rw [show qb + 3 * st + 2 * st * i = qb + st * (2 * (1 + i) + 1) from by ring,
+          show qx + 0 + 1 + 1 * j = qx + (1 + j) from by ring]
+        exact hqbx (2 * (1 + i) + 1) (by omega) (1 + j) (by omega)
+  | succ t =>
+      have hhalf : n / 2 ^ (t + 2) = n / 2 ^ (t + 1) / 2 := by
+        rw [show t + 2 = (t + 1) + 1 from by omega, pow_succ, Nat.div_div_eq_div_mul]
+      have hcell : ∀ i, i < n / 2 ^ (t + 2) - 1 → 2 * (1 + i) + 1 < n / 2 ^ (t + 1) := by
+        intro i hi
+        generalize hA : n / 2 ^ (t + 1) = A at hhalf ⊢
+        omega
+      rw [show pLevelGate n qb st qx (t + 1)
+          = ccxLevel (qx + pBase n t + 2) 2 (qx + pBase n t + 3) 2
+              (qx + pBase n (t + 1) + 1) 1 (n / 2 ^ (t + 2) - 1) from rfl]
+      refine ccxLevel_involutive _ _ _ _ _ _ (by omega) _ (fun i hi j hj => ?_)
+        (fun i hi j hj => ?_) f
+      · have h1 : pBase n t + (2 * (1 + i)) < pBase n (t + 1) + 1 :=
+          pBlock_lt n t (t + 1) (2 * (1 + i)) (by omega) (by have := hcell i hi; omega)
+        omega
+      · have h1 : pBase n t + (2 * (1 + i) + 1) < pBase n (t + 1) + 1 :=
+          pBlock_lt n t (t + 1) (2 * (1 + i) + 1) (by omega) (hcell i hi)
+        omega
+
+/-- ★★★★★★ **THE ANCILLA COMES BACK TO WHATEVER IT WAS** — the fourth measured invariant, and the
+one that needs no arithmetic at all: compute, then uncompute. -/
+theorem pInv_restores (n qb st qx lg : Nat) (hst : 0 < st)
+    (hqbx : ∀ i, i < n → ∀ w, w < n → qb + st * i ≠ qx + w) (f : BasisFn) :
+    Gate.applyNat (downGate (pInvLevelGate n qb st qx) Gate.I (lg + 1))
+        (Gate.applyNat (ascGate (pLevelGate n qb st qx) lg) f) = f := by
+  rw [applyNat_pInv_eq n qb st qx lg]
+  exact downGate_ascGate_cancel (pLevelGate n qb st qx)
+    (fun k h => pLevelGate_involutive n qb st qx hst hqbx k h) lg f
 
 end FormalRV.Audit.CainXu2026.SemanticProof
