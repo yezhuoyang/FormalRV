@@ -229,6 +229,80 @@ def outcomes_blocks(path):
     return out
 
 
+def _spec_bodies(text):
+    """(name, body) for every `spec` block in `text`.
+
+    ⚠ A block ENDS at the next line that starts in column 0 — the next `spec`, `gadget`,
+    `define`, `program`, or comment.  Delimiting by "the next `spec`" instead would let a keyword
+    inside an intervening GADGET body be read as part of the previous spec, which is the same
+    class of defect as `bulk-sweeps-over-prog-hit-define-bodies`."""
+    out, name, buf = [], None, []
+    for ln in text.splitlines():
+        m = re.match(r'^spec\s+([A-Za-z_][A-Za-z0-9_]*)\s*:', ln)
+        if m:
+            if name is not None:
+                out.append((name, "\n".join(buf)))
+            name, buf = m.group(1), []
+            continue
+        if name is not None:
+            if ln and not ln[0].isspace():          # a new top-level item ends the block
+                out.append((name, "\n".join(buf)))
+                name, buf = None, []
+            else:
+                buf.append(ln)
+    if name is not None:
+        out.append((name, "\n".join(buf)))
+    return out
+
+
+def ensureless_blocks(path):
+    """spec names in `path` that declare NO `ensures` line.
+
+    ⚠⚠ THESE ARE NOT OPEN `specTriple` ROWS, AND COUNTING THEM AS SUCH INFLATES THE LEDGER
+    IN ITS OWN BLIND DIRECTION.  `specTriple` reads a MISSING `ensures` as **False**
+    (`QParamMeaning.lean`), so a block without one is not an unproved obligation — it is an
+    UNSTATABLE one, and nobody can ever move it out of the open column by proving anything.
+    Both blocks in this class tree-wide (2026-08-26: `Exercise/programs/Lookup.prog`'s `program`,
+    and `70_Gidney2025.prog`'s `gQftMeasure`, the only one this survey scans) carry a NON-`none`
+    `outcomes` line, which is the whole of what they claim: they are Born-rule rows, and
+    `outcomes` is a separate obligation this survey already tracks on its own line.
+
+    ★ So they are reported by NAME instead of padding "OPEN rows".  A reader who wants them
+    stated in the state column has to add an `ensures` to the `.prog` — a decision about the
+    ARTIFACT, not something a ledger should paper over."""
+    return [n for n, b in _spec_bodies(io.open(path, encoding='utf-8').read())
+            if not re.search(r'^\s*ensures\b', b, re.M)]
+
+
+def _selftest_ensureless():
+    """⚠⚠ THE CHECKER GETS CHECKED.  Two fixtures that must be FOUND and two that must not."""
+    fx = """spec hasIt:
+  requires  a
+  ensures   {{ |0> }}
+  outcomes  none
+
+spec lacksIt:
+  requires  a
+  outcomes  Pr[c = r] = 1
+
+gadget g[q: 1](n):
+  ensures nothing -- an indented keyword inside a GADGET body, after a spec that has none
+  X(0)
+
+spec lastLacksIt:
+  requires  b
+  outcomes  Pr[c = r] = 1
+"""
+    got = [n for n, b in _spec_bodies(fx) if not re.search(r'^\s*ensures\b', b, re.M)]
+    assert got == ['lacksIt', 'lastLacksIt'], got
+    # and a file whose ONLY block has an `ensures` must come back empty
+    assert [n for n, b in _spec_bodies("spec only:\n  ensures {{ |0> }}\n")
+            if not re.search(r'^\s*ensures\b', b, re.M)] == []
+
+
+_selftest_ensureless()
+
+
 def classify(fname):
     gadgets, specs = parse(fname)
     # ★ TRANSITIVE: a gadget that CALLS a measuring gadget is itself off the basis rail.
@@ -489,6 +563,7 @@ def main():
 
     alias_only = []
     open_phase = []                # (basename, block) for every UNPROVED phase/sum/meas row
+    ensureless = []                # (basename, block) for every block that declares NO `ensures`
     claimed_stems = set()          # theorem stems some block is actually counting on
     tb = tr = tp = tph = tphp = 0
     outcomes_warn = []
@@ -507,7 +582,8 @@ def main():
                 claimed_stems.add(ALIAS.get((base, n), n).lower())
                 for th in req_rows.get((base, n), []):
                     claimed_stems.add(th.lower())
-        reach = [n for (n, b, k) in rows if b is False and k is False]
+        reach = [n for (n, b, k) in rows
+                 if b is False and k is False and n not in set(ensureless_blocks(f))]
         openr = [n for n in reach if not is_proved(base, n)]
         p     = len(reach) - len(openr)
         # ★★ THE PHASE COLUMN.  A row the BASIS rail cannot reach is NOT automatically unproved:
@@ -517,7 +593,12 @@ def main():
         # the same inflate/deflate failure the ALIAS table above exists to prevent, in the other
         # direction.  ★ Since 2026-08-24 this column rides the same `qparmspec_def` rail as the
         # basis one, so it is no longer hostage to a theorem's chosen name either.
-        phase = [n for (n, b, k) in rows if not (b is False and k is False)]
+        # ★★ A BLOCK WITH NO `ensures` IS NOT AN OPEN ROW — IT IS AN UNSTATABLE ONE.
+        # `specTriple` reads a missing `ensures` as False, so such a block can never leave the open
+        # column no matter what anyone proves.  Held out here and reported by name below.
+        nens = set(ensureless_blocks(f))
+        ensureless.extend((base, n) for n in sorted(nens))
+        phase = [n for (n, b, k) in rows if not (b is False and k is False) and n not in nens]
         php   = [n for n in phase if is_proved(base, n)]
         # ★★ COLLECT THE OPEN PHASE ROWS BY NAME.  This table printed open BASIS rows only, and
         # the basis column has been 34-of-34 since 2026-08-24 — so the "OPEN basis rows" cell has
@@ -545,6 +626,17 @@ def main():
     print("  basis rows    : %d of %d proved, %d OPEN" % (tp, tr, tr - tp))
     print("  phase/sum/meas: %d of %d proved, %d OPEN   (CorpusRail S14 specTriple_of_phase_eigen)"
           % (tphp, tph, tph - tphp))
+    if ensureless:
+        print()
+        print("  !! %d block(s) declare NO `ensures`, so `specTriple` reads them as **False** and"
+              % len(ensureless))
+        print("     they are UNSTATABLE in the state column - NOT open rows.  Each carries a")
+        print("     non-`none` `outcomes` line, which is the whole of what it claims:")
+        for base, n in ensureless:
+            print("       %-24s %s" % (base, n))
+        print("     They are excluded from every count above.  Adding an `ensures` is a decision")
+        print("     about the ARTIFACT; a ledger must not paper over it.")
+        print()
     print("  CORPUS TOTAL  : %d of %d blocks proved" % (tp + tphp, tb))
     print("  keyed on      : %d row(s) by qparmspec_def, %d by ALIAS/stem fallback only"
           % (tp + tphp - len(alias_only), len(alias_only)))
