@@ -230,4 +230,117 @@ theorem gen_branch_op (dim A : Nat) (hA : A < dim) (D : SAInv dim)
 #print axioms gen_branch_pre
 #print axioms gen_branch_op
 
+
+/-! ## §6 ★★★★★★ **THE THREE AXES THE CORPUS ACTUALLY USES**
+
+★★★ This is the payoff.  `gen_branch_op` is one theorem; §6 instantiates it at the three `D` values
+that appear in `10_DJ.qppm`, so `S`, `√X` and the CNOT generator are three READINGS of one proof
+rather than three developments.
+
+⚠ THE COMMUTATION IS THE ONLY SIDE CONDITION, AND IT IS PURE WIRE-DISJOINTNESS.  A one-factor axis
+needs `Q ≠ A`; a two-factor axis needs `a ≠ A` and `b ≠ A`.  A three-factor axis (which is what a
+`CCX` generator would be) would need three, by the same lemma applied once more. -/
+
+/-- A one-wire axis commutes with the ancilla. -/
+theorem axis1_comm (dim Q A : Nat) (hQA : Q ≠ A) (P : Matrix (Fin 2) (Fin 2) ℂ) :
+    ∀ M : Matrix (Fin 2) (Fin 2) ℂ,
+      pad_u dim Q P * pad_u dim A M = pad_u dim A M * pad_u dim Q P :=
+  fun M => pad_u_disjoint_comm' dim Q A P M hQA
+
+/-- A two-wire axis commutes with the ancilla. -/
+theorem axis2_comm (dim a b A : Nat) (haA : a ≠ A) (hbA : b ≠ A)
+    (P R : Matrix (Fin 2) (Fin 2) ℂ) :
+    ∀ M : Matrix (Fin 2) (Fin 2) ℂ,
+      (pad_u dim a P * pad_u dim b R) * pad_u dim A M
+        = pad_u dim A M * (pad_u dim a P * pad_u dim b R) := by
+  intro M
+  rw [Matrix.mul_assoc, pad_u_disjoint_comm' dim b A R M hbA, ← Matrix.mul_assoc,
+      pad_u_disjoint_comm' dim a A P M haA, Matrix.mul_assoc]
+
+/-- Conjugating the axis conjugates the rotation. -/
+theorem quarterOf_conj (dim : Nat) (D U : Square dim) (hU : U * U = 1) :
+    quarterOf dim (U * D * U) = U * quarterOf dim D * U := by
+  rw [quarterOf, quarterOf, Matrix.mul_smul, Matrix.smul_mul]
+  congr 1
+  rw [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one, hU, Matrix.mul_smul, Matrix.smul_mul]
+
+/-- `H Z H = X` — the one 2×2 fact behind the `X`-axis instance. -/
+theorem hzh_eq_x : hMatrix * σz * hMatrix = σx := by
+  have h2p : ((Real.sqrt 2 : ℂ)) ^ 2 = 2 := by
+    have hr : ((Real.sqrt 2 : ℝ)) ^ 2 = 2 := Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2)
+    exact_mod_cast hr
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [hMatrix, σz, σx, Matrix.mul_apply, Fin.sum_univ_two] <;>
+    ring_nf <;>
+    first
+      | rfl
+      | ring
+      | linear_combination h2p / 4
+      | linear_combination -h2p / 4
+      | linear_combination h2p / 2
+
+/-- ★★★ **`quarterOf` AT THE `X` AXIS IS `√X`** — and `√X` is `H S H`, which is precisely the middle
+factor of `QuarterRotGadget.euler_ZXZ`.  So the `H` gate is reachable from this file's theorem at
+`D = X_q`, composed with two instances at `D = Z_q`.
+
+★ Proved by CONJUGATION, not by entry algebra: `X = H Z H`, so the `X`-axis rotation is the
+`Z`-axis one conjugated by `H` — the same move the LOWERING makes (`ToCirc.fromZBasis .x = H w`). -/
+theorem quarterOf_padX (dim Q : Nat) (hQ : Q < dim) :
+    quarterOf dim (pad_u dim Q σx) = pad_u dim Q sxMatrix2 := by
+  have hx : pad_u dim Q σx
+      = pad_u dim Q hMatrix * pad_u dim Q σz * pad_u dim Q hMatrix := by
+    rw [pad_u_mul_pad_u, pad_u_mul_pad_u, hzh_eq_x]
+  rw [hx, quarterOf_conj dim _ _ (MeasPChannel.padH_sq dim Q hQ), quarterOf_padZ dim Q hQ,
+      pad_u_mul_pad_u, pad_u_mul_pad_u]
+  rfl
+
+/-! ### §6a THE `S` GATE — `D = Z_q` -/
+
+theorem branch_op_S (dim Q A : Nat) (hQ : Q < dim) (hA : A < dim) (hQA : Q ≠ A) (b0 b1 : Bool) :
+    corrOf dim (padZ dim Q hQ).op b0 b1
+        * ((padX dim A hA).proj b1
+            * (axisWith dim A hA (padZ dim Q hQ) (axis1_comm dim Q A hQA σz σz)).proj b0
+            * (padY dim A hA).proj false)
+      = branchScalar b0 b1 • (pad_u dim Q sMatrix2
+          * ((padX dim A hA).proj b1 * (padY dim A hA).proj false)) := by
+  rw [← quarterOf_padZ dim Q hQ]
+  exact gen_branch_op dim A hA (padZ dim Q hQ) (axis1_comm dim Q A hQA σz) b0 b1
+
+/-! ### §6b THE `√X` GATE — `D = X_q`, the middle rotation of every `H` -/
+
+theorem branch_op_sqrtX (dim Q A : Nat) (hQ : Q < dim) (hA : A < dim) (hQA : Q ≠ A)
+    (b0 b1 : Bool) :
+    corrOf dim (padX dim Q hQ).op b0 b1
+        * ((padX dim A hA).proj b1
+            * (axisWith dim A hA (padX dim Q hQ) (axis1_comm dim Q A hQA σx σz)).proj b0
+            * (padY dim A hA).proj false)
+      = branchScalar b0 b1 • (pad_u dim Q sxMatrix2
+          * ((padX dim A hA).proj b1 * (padY dim A hA).proj false)) := by
+  rw [← quarterOf_padX dim Q hQ]
+  exact gen_branch_op dim A hA (padX dim Q hQ) (axis1_comm dim Q A hQA σx) b0 b1
+
+/-! ### §6c THE `CNOT` GENERATOR — `D = Z_c X_t`, the two-wire axis
+
+★★★ THIS IS THE ONE THAT ANSWERS "WHAT ABOUT CX".  `probe`, `kickbackCX` and `qubitSwap` all open
+with `measure Z q[c] X q[t] Z anc[0]` / `frame Z q[c] X q[t]`, which is this axis exactly.  The
+theorem is the SAME theorem — only `D` changed, and the commutation cost one extra `pad_u`
+disjointness. -/
+
+theorem branch_op_cnotGen (dim c t A : Nat) (hc : c < dim) (ht : t < dim) (hct : c ≠ t)
+    (hA : A < dim) (hcA : c ≠ A) (htA : t ≠ A) (b0 b1 : Bool) :
+    corrOf dim (padZX dim c t hc ht hct).op b0 b1
+        * ((padX dim A hA).proj b1
+            * (axisWith dim A hA (padZX dim c t hc ht hct)
+                (axis2_comm dim c t A hcA htA σz σx σz)).proj b0
+            * (padY dim A hA).proj false)
+      = branchScalar b0 b1 • (quarterOf dim (padZX dim c t hc ht hct).op
+          * ((padX dim A hA).proj b1 * (padY dim A hA).proj false)) :=
+  gen_branch_op dim A hA (padZX dim c t hc ht hct) (axis2_comm dim c t A hcA htA σz σx) b0 b1
+
+#print axioms quarterOf_padX
+#print axioms branch_op_S
+#print axioms branch_op_sqrtX
+#print axioms branch_op_cnotGen
+
 end FormalRV.PPM.Proofs.GeneralAxisRotation
