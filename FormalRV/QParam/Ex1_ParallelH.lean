@@ -53,6 +53,9 @@
   witnessed here as `elab_hLayer_unbound_width` (§6, D1): a *misspelled* width parameter also
   yields zero trips, so a vacuous "success" is one typo away.
 -/
+-- ★ §4's band development, over an ARBITRARY wire family.  This file's §4 IS that
+--   development at `wire i = base + i`, and says so below rather than repeating it.
+import FormalRV.QParam.Ex1_HBandWires
 import FormalRV.QParam.Elab
 import FormalRV.Shor.Program.GateLangLower
 import FormalRV.Core.DensitySem
@@ -68,6 +71,12 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval c_eval_embedU)
 open FormalRV.QParam
+open FormalRV.QParam.Ex1W
+
+-- ⚠ `sqrt_two_pow` / `sqrt2_half_eq_inv` / `sqrt2_half_pow` MOVED to `Ex1W` (2026-08-26) so
+--   the wire-family band could use them.  `export` keeps `FormalRV.QParam.Ex1.<name>`
+--   resolving for the two callers outside this file, which cite it fully qualified.
+export FormalRV.QParam.Ex1W (sqrt_two_pow sqrt2_half_eq_inv sqrt2_half_pow)
 
 /-! ## §1. THE GADGET — syntax only
 
@@ -335,9 +344,8 @@ theorem bandMat_succ (dim base k : Nat) :
     bandMat dim base (k + 1) = pad_u dim (base + k) hMatrix * bandMat dim base k := rfl
 
 theorem uc_eval_H_eq_pad (dim q : Nat) :
-    uc_eval (BaseUCom.H q : BaseUCom dim) = pad_u dim q hMatrix := by
-  show pad_u dim q (rotation (Real.pi / 2) 0 Real.pi) = _
-  rw [rotation_H]
+    uc_eval (BaseUCom.H q : BaseUCom dim) = pad_u dim q hMatrix :=
+  Ex1W.uc_eval_H_eq_padW dim q
 
 /-- **REUSE LINK.** `bandMat` is the repo's existing `npar` column, not a fork of it. -/
 theorem bandMat_eq_npar (dim base : Nat) (hd : 0 < dim) :
@@ -394,26 +402,48 @@ theorem uniformBand_zero (dim base : Nat) : uniformBand dim base 0 = zeroKet dim
 
 /-! ### Normalisation -/
 
-theorem sqrt_two_pow (n : Nat) : Real.sqrt ((2 : ℝ) ^ n) = (Real.sqrt 2) ^ n := by
+-- ★ the three normalisation lemmas moved to `Ex1W` §4 and are `export`ed above.
+
+/-! ### §4a THE CONTIGUOUS BAND IS THE FAMILY AT `wire i = base + i`
+
+★★ **THE INDUCTIONS BELOW USED TO LIVE HERE, ONCE PER SHAPE.**  `Ex1_HBandWires` proves them for an
+arbitrary DISTINCT-wire family; the three bridges identify this file's contiguous objects with that
+family's, and the two headline theorems become quotations.  `70_Gidney2025.prog` lays its registers
+out at STRIDE THREE, so a `base + i` rail could never have reached its `scatterBand`. -/
+
+theorem bandAssign_eq_bandAssignW (base : Nat) :
+    ∀ n x, bandAssign base n x = Ex1W.bandAssignW (fun i => base + i) n x := by
+  intro n
   induction n with
-  | zero => simp
-  | succ n ih => rw [pow_succ, Real.sqrt_mul (by positivity), ih, pow_succ]
+  | zero => intro x; exact bandAssign_zero base x
+  | succ k ih =>
+      intro x
+      rw [Ex1W.bandAssignW_succ, ← ih]
+      funext j
+      by_cases hj : j = base + k
+      · subst hj
+        rw [update_eq]
+        simp only [bandAssign]
+        rw [if_pos (by omega), show base + k - base = k from by omega]
+      · rw [update_neq _ _ _ _ hj]
+        simp only [bandAssign]
+        by_cases hb : base ≤ j ∧ j < base + k
+        · rw [if_pos (by omega), if_pos hb]
+        · rw [if_neg (by omega), if_neg hb]
 
-theorem sqrt2_half_eq_inv : (Real.sqrt 2 / 2 : ℂ) = 1 / (Real.sqrt 2 : ℂ) := by
-  have h2 : (Real.sqrt 2 : ℂ) ≠ 0 := by
-    have h : (0 : ℝ) < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
-    exact_mod_cast h.ne'
-  have h3 : ((Real.sqrt 2 : ℂ)) * (Real.sqrt 2 : ℂ) = 2 := by
-    have h : ((Real.sqrt 2 : ℝ)) * (Real.sqrt 2 : ℝ) = 2 := Real.mul_self_sqrt (by norm_num)
-    exact_mod_cast h
-  rw [div_eq_div_iff (by norm_num) h2, one_mul, h3]
+theorem bandMat_eq_bandMatW (dim base : Nat) :
+    ∀ n, bandMat dim base n = Ex1W.bandMatW dim (fun i => base + i) n := by
+  intro n
+  induction n with
+  | zero => rfl
+  | succ k ih => rw [bandMat_succ, Ex1W.bandMatW_succ, ih]
 
-/-- The Hadamard weight, `n` times over, is `2^(-n/2)`. -/
-theorem sqrt2_half_pow (n : Nat) :
-    ((Real.sqrt 2 / 2 : ℂ)) ^ n = (1 : ℂ) / (Real.sqrt ((2 : ℝ) ^ n) : ℂ) := by
-  rw [sqrt2_half_eq_inv, div_pow, one_pow, sqrt_two_pow]
-  push_cast
-  rfl
+theorem hBandCom_eq_hBandComW (dim base : Nat) :
+    ∀ n, hBandCom dim base n = Ex1W.hBandComW dim (fun i => base + i) n := by
+  intro n
+  induction n with
+  | zero => rfl
+  | succ k ih => show Com.useq (hBandCom dim base k) _ = _; rw [ih]; rfl
 
 /-! ### THE LAYER-2 FACT -/
 
@@ -428,31 +458,16 @@ theorem bandMat_on_zeros (dim base : Nat) :
       bandMat dim base n * zeroKet dim
         = ((Real.sqrt 2 / 2 : ℂ)) ^ n •
             ∑ x ∈ Finset.range (2 ^ n), f_to_vec dim (bandAssign base n x) := by
-  intro n
-  induction n with
-  | zero =>
-      intro _
-      rw [zeroKet, bandMat_zero, Matrix.one_mul, pow_zero, one_smul, pow_zero,
-        Finset.sum_range_one, bandAssign_zero]
-  | succ n ih =>
-      intro hn
-      have hlt : base + n < dim := by omega
-      have ihn := ih (by omega)
-      rw [bandMat_succ, Matrix.mul_assoc, ihn, Matrix.mul_smul, Matrix.mul_sum]
-      have hterm : ∀ x ∈ Finset.range (2 ^ n),
-          pad_u dim (base + n) hMatrix * f_to_vec dim (bandAssign base n x)
-            = (Real.sqrt 2 / 2 : ℂ) • f_to_vec dim (bandAssign base (n + 1) x)
-              + (Real.sqrt 2 / 2 : ℂ) • f_to_vec dim (bandAssign base (n + 1) (2 ^ n + x)) := by
-        intro x hx
-        rw [Finset.mem_range] at hx
-        rw [f_to_vec_H_proved dim (base + n) hlt, bandAssign_at_top,
-          bandAssign_snoc_false base n x hx, bandAssign_snoc_true base n x hx]
-        simp
-      rw [Finset.sum_congr rfl hterm, Finset.sum_add_distrib, ← Finset.smul_sum, ← Finset.smul_sum,
-        ← smul_add, smul_smul, ← pow_succ]
-      rw [show (2 : Nat) ^ (n + 1) = 2 ^ n + 2 ^ n by ring, Finset.sum_range_add]
+  intro n hn
+  have hsum : (∑ x ∈ Finset.range (2 ^ n), f_to_vec dim (bandAssign base n x))
+      = ∑ x ∈ Finset.range (2 ^ n), f_to_vec dim (Ex1W.bandAssignW (fun i => base + i) n x) :=
+    Finset.sum_congr rfl (fun x _ => by rw [bandAssign_eq_bandAssignW])
+  rw [bandMat_eq_bandMatW, hsum]
+  simp only [zeroKet]
+  exact Ex1W.bandMatW_on_zeros dim (fun i => base + i) n
+    (fun i hi => show base + i < dim from by omega)
+    (fun a b _ _ h => Nat.add_left_cancel h)
 
-/-- The same fact in the owner's normalisation: `2^(-n/2) · Σ_x |x⟩`. -/
 theorem bandMat_on_zeros_norm (dim base n : Nat) (hfit : base + n ≤ dim) :
     bandMat dim base n * zeroKet dim = uniformBand dim base n := by
   rw [bandMat_on_zeros dim base n hfit, uniformBand, sqrt2_half_pow]
@@ -464,21 +479,8 @@ theorem c_eval_hBandCom (dim base : Nat) :
     ∀ (n : Nat) (ρ : DensityMat dim),
       c_eval (hBandCom dim base n) ρ
         = bandMat dim base n * ρ * (bandMat dim base n).conjTranspose := by
-  intro n
-  induction n with
-  | zero =>
-      intro ρ
-      show ρ = (1 : Square dim) * ρ * (1 : Square dim).conjTranspose
-      rw [Matrix.conjTranspose_one, Matrix.mul_one, Matrix.one_mul]
-  | succ n ih =>
-      intro ρ
-      show c_eval (Com.embedU (BaseUCom.H (base + n) : BaseUCom dim))
-              (c_eval (hBandCom dim base n) ρ) = _
-      rw [c_eval_embedU, ih, uc_eval_H_eq_pad]
-      show _ = pad_u dim (base + n) hMatrix * bandMat dim base n * ρ *
-                (pad_u dim (base + n) hMatrix * bandMat dim base n).conjTranspose
-      rw [Matrix.conjTranspose_mul]
-      simp only [Matrix.mul_assoc]
+  intro n ρ
+  rw [hBandCom_eq_hBandComW, bandMat_eq_bandMatW, Ex1W.c_eval_hBandComW]
 
 /-- A pure state stays pure under conjugation. -/
 theorem conj_pure (dim : Nat) (M : Square dim) (v : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :

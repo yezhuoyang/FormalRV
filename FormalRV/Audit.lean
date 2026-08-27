@@ -110,6 +110,12 @@ as parameters; the contiguous form is now DERIVED from it, not a second inductio
 import FormalRV.Audit.GidneyEkera2021.SemanticProof
 import FormalRV.Audit.CainXu2026.SemanticProof
 import FormalRV.Audit.Gidney2025.SemanticProof
+-- ★ 2026-08-26 — `scatterBand`, the FIRST Σ row in the Gidney2025 lane.  It needed a RAIL change,
+--   not a proof: `specTriple_of_hband` was contiguous-only, and `70_Gidney2025.prog` lays EVERY
+--   register out at stride three, so the whole file was unreachable from that rail.
+--   `QParam.Ex1_HBandWires` generalises the band's linear algebra to an arbitrary distinct-wire
+--   family and `Ex1_ParallelH` §4a derives the contiguous case FROM it — one rail, not two.
+import FormalRV.Audit.Gidney2025.Semantic.ScatterBand
 
 /-! ## ★★★ THE ANTI-VACUITY COLUMN — IS THE WITNESS A POINT THE BLOCK PERMITS? (2026-08-26)
 

@@ -3652,6 +3652,135 @@ theorem specTriple_of_hband
           simp [Ctx.withVar, Ctx.lookupVar]) hS]
   exact FormalRV.QParam.Ex1.bandMat_on_zeros_norm dim base n hfit
 
+/-! ### §14d′ THE H-BAND ROW AT A **STRIDED** BAND
+
+⚠⚠ **`specTriple_of_hband` IS THE CONTIGUOUS CASE AND `70_Gidney2025.prog` HAS NONE OF THOSE.**
+That lane lays every register out at stride three (`q[accBase+1, accBase + 3*maskBits + 1 : 3)`),
+so its `scatterBand` is a band of Hadamards on `accBase + 3*b + 1` — a family the `base + i` rail
+cannot name.  `QParam.Ex1_HBandWires` generalises the band's linear algebra to an arbitrary
+DISTINCT-wire family, and `Ex1_ParallelH` §4a now derives the contiguous case FROM it, so there is
+still one rail rather than two.  These three lemmas are the corpus-side half. -/
+
+/-- ★ the strided twin of `writeBits_range_base`.  ⚠ `0 < st` is what makes the family injective —
+at `st = 0` every cell is the same wire and the band collapses. -/
+theorem writeBits_stride_base (a st n v : Nat) (hst : 0 < st) :
+    writeBits (strideWires a st n) v (fun _ => false)
+      = FormalRV.QParam.Ex1W.bandAssignW (fun i => a + st * i) n v := by
+  have hinj : ∀ p q, p < n → q < n →
+      (fun i => a + st * i) p = (fun i => a + st * i) q → p = q := by
+    intro p q _ _ h
+    exact Nat.eq_of_mul_eq_mul_left hst (Nat.add_left_cancel h)
+  funext j
+  by_cases h : ∃ i, i < n ∧ j = a + st * i
+  · obtain ⟨i, hi, rfl⟩ := h
+    rw [writeBits_stride_at a st v hst n _ i hi,
+      FormalRV.QParam.Ex1W.bandAssignW_at (fun i => a + st * i) v n i hi hinj]
+  · push_neg at h
+    rw [writeBits_stride_off a st v n _ j (fun i hi he => h i hi he),
+      FormalRV.QParam.Ex1W.bandAssignW_off (fun i => a + st * i) v n j
+        (fun i hi he => h i hi he)]
+
+set_option maxHeartbeats 1000000 in
+/-- ★★★★★★ **THE PARSED UNIFORM SUPERPOSITION OVER A STRIDED BAND *IS* `Ex1W.uniformBandW`.** -/
+theorem toVec_uniform_band_stride (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat)
+    (xv : String) (NE LO HI ST SE : SExpr) (a st n : Nat) (hst : 0 < st)
+    (hN : toN (SExpr.evalF de F c NE) = 2 ^ n)
+    (hLo : ∀ z : ℂ, SExpr.evalF de F (c.withVar xv z) LO = (a : ℂ))
+    (hHi : ∀ z : ℂ, SExpr.evalF de F (c.withVar xv z) HI = ((a + st * n : Nat) : ℂ))
+    (hSt : ∀ z : ℂ, SExpr.evalF de F (c.withVar xv z) ST = (st : ℂ))
+    (hX : ∀ j : Nat, toN (SExpr.evalF de F (c.withVar xv (j : ℂ)) (SExpr.var xv)) = j)
+    (hS : ∀ z : ℂ, SExpr.evalF de F (c.withVar xv z) SE
+            = ((1 : ℂ) / (Real.sqrt ((2 : ℝ) ^ n) : ℂ))) :
+    Ket.toVec de F c dim
+        (.sum xv NE (.smul SE (.w (.ketE (.var xv) (.strided .q LO HI ST)))))
+      = FormalRV.QParam.Ex1W.uniformBandW dim (fun i => a + st * i) n := by
+  rw [toVec_sum, hN]
+  have hwires : ∀ z : ℂ, Band.wires de F (c.withVar xv z) (Band.strided Space.q LO HI ST)
+      = strideWires a st n := by
+    intro z
+    rw [wires_strided_q de F _ LO HI ST a (a + st * n) st (hLo z) (hHi z) (hSt z) hst,
+      show a + st * n - a + st - 1 = st * n + st - 1 from by omega, stride_cells n st hst]
+  have hbr : ∀ j : Nat,
+      Ket.toVec de F (c.withVar xv (j : ℂ)) dim
+          (.smul SE (.w (.ketE (.var xv) (.strided .q LO HI ST))))
+        = ((1 : ℂ) / (Real.sqrt ((2 : ℝ) ^ n) : ℂ))
+          • f_to_vec dim (FormalRV.QParam.Ex1W.bandAssignW (fun i => a + st * i) n j) := by
+    intro j
+    rw [toVec_smul, hS, toVec_of_isBasis _ _ _ _ _ rfl]
+    congr 2
+    simp only [basisOf, hwires, hX j]
+    exact writeBits_stride_base a st n j hst
+  simp [hbr, List.smul_sum, FormalRV.QParam.Ex1W.uniformBandW, finset_range_sum_eq_list,
+        map_flatMap_singleton, Function.comp_def]
+
+set_option maxHeartbeats 1000000 in
+/-- ★★★★★★ **THE H-BAND ROW, AT A STRIDED BAND.**  `|0⟩_band` ↦ `Σ x < 2ⁿ . (1/√2ⁿ)·|x⟩_band`,
+where the band names `a, a+st, …, a+st(n-1)`.
+
+⚠ `hfit` IS PER-WIRE, not `a + st*n ≤ dim`.  A strided band's TOP is `a + st*(n-1)`, and the
+block's own `requires` states it that way (`∀ k < maskBits . accBase + 3*k + 1 < dim`) — reading it
+as an interval bound would be a stronger hypothesis than the artifact gives. -/
+theorem specTriple_of_hband_stride
+    (b : SpecBlock) (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat)
+    (xv : String) (NE LO HI ST SE : SExpr) (a st n : Nat) (hst : 0 < st)
+    (hbind : b.binders = [])
+    (hA : b.assumes = some { ket := .w (.ketConst false (.strided .q LO HI ST)) })
+    (hE : b.ensures = some { ket := (Ket.sum xv NE
+            (.smul SE (.w (.ketE (.var xv) (.strided .q LO HI ST))))) })
+    (hfit : ∀ i, i < n → a + st * i < dim)
+    (hLo : ∀ z : ℂ, SExpr.evalF de F (c.withVar xv z) LO = (a : ℂ))
+    (hHi : ∀ z : ℂ, SExpr.evalF de F (c.withVar xv z) HI = ((a + st * n : Nat) : ℂ))
+    (hSt : ∀ z : ℂ, SExpr.evalF de F (c.withVar xv z) ST = (st : ℂ))
+    (hN : toN (SExpr.evalF de F c NE) = 2 ^ n)
+    (hS : ∀ z : ℂ, SExpr.evalF de F (c.withVar xv z) SE
+            = ((1 : ℂ) / (Real.sqrt ((2 : ℝ) ^ n) : ℂ))) :
+    specTriple b de F c dim
+      (FormalRV.QParam.Ex1W.hBandComW dim (fun i => a + st * i) n) := by
+  have hinj : ∀ p q, p < n → q < n →
+      (fun i => a + st * i) p = (fun i => a + st * i) q → p = q := by
+    intro p q _ _ h
+    exact Nat.eq_of_mul_eq_mul_left hst (Nat.add_left_cancel h)
+  refine specTriple_of_conjugation b de F c dim _
+    (FormalRV.QParam.Ex1W.bandMatW dim (fun i => a + st * i) n)
+    (FormalRV.QParam.Ex1W.c_eval_hBandComW dim (fun i => a + st * i) n) _ _ hA hE rfl ?_
+  rw [hbind]
+  have hpre : Ket.toVec de F c dim (.w (.ketConst false (.strided .q LO HI ST)))
+      = f_to_vec dim (fun _ => false) := by
+    rw [toVec_of_isBasis _ _ _ _ _ rfl]
+    congr 1
+    simp only [basisOf]
+    exact foldl_setAt_false _ _ (fun _ => rfl)
+  show FormalRV.QParam.Ex1W.bandMatW dim (fun i => a + st * i) n * Ket.toVec de F c dim _
+      = Ket.toVec de F c dim _
+  rw [hpre, toVec_uniform_band_stride de F c dim xv NE LO HI ST SE a st n hst hN hLo hHi hSt
+        (fun j => by
+          refine valN_toN ?_
+          refine valN_var _ _ _ _ _ ?_
+          simp [Ctx.withVar, Ctx.lookupVar]) hS]
+  exact FormalRV.QParam.Ex1W.bandMatW_on_zeros_norm dim (fun i => a + st * i) n hfit hinj
+
+/-- ★ the `Com` fold `toBaseCom_unrollAsc` produces IS `hBandComW`. -/
+theorem hBandComW_eq_foldl (dim : Nat) (wire : Nat → Nat) :
+    ∀ n, FormalRV.QParam.Ex1W.hBandComW dim wire n
+      = (List.range n).foldl
+          (fun acc k => Com.useq acc (Com.embedU (BaseUCom.H (wire k)))) Com.cskip := by
+  intro n
+  induction n with
+  | zero => rfl
+  | succ k ih =>
+      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ← ih]
+      rfl
+
+/-- ★★★★★ **AN ASCENDING `Circ` LOOP OF `H`s LOWERS TO `hBandComW`**, at an ARBITRARY wire family
+— the cell's own lowering is the only thing that names the family. -/
+theorem toBaseCom_unrollAsc_HW {dim : Nat} (venv : List (String × Nat))
+    (wire : Nat → Nat) (cell : Nat → Circ)
+    (hcell : ∀ k, (cell k).toBaseCom [] dim venv 0 = some (Com.embedU (BaseUCom.H (wire k)))) :
+    ∀ n, (FormalRV.QParam.unrollAsc cell n).toBaseCom [] dim venv 0
+        = some (FormalRV.QParam.Ex1W.hBandComW dim wire n) := by
+  intro n
+  rw [toBaseCom_unrollAsc [] dim venv 0 cell _ hcell n, hBandComW_eq_foldl]
+
 /-! ### §14e ★★★★★★ AN INVOLUTION REPEATED — `H^n` IS `I` OR `H`
 
 `01_primer`'s `hLayerCollapsed` applies `H` to ONE wire `n` times, and its `ensures` is a Σ whose
