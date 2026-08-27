@@ -38,7 +38,7 @@ import FormalRV.PPM.Proofs.ExactLowering
 import FormalRV.PPM.Proofs.TransportDriver
 import FormalRV.QParamSpecPPM.DJTransport
 -- ★ THE `.prog` TRIPLE, PROVED — so §7's assembly assumes nothing.
-import FormalRV.PPM.Proofs.SmallProgSpecs
+import FormalRV.QParamSpec.Corpus.Small.Proof
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

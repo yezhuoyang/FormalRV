@@ -1,5 +1,5 @@
 /-
-  FormalRV.QParamSpec.CorpusResPrimer — ★★★★★
+  FormalRV.QParamSpec.Corpus.Primer.Resource — ★★★★★
   **THE RESOURCE COLUMN FOR `FormalRV/QParamSpec/Corpus/Primer/01_primer.prog`.**
 
   ★ SIX PIECES PER ROW, and all six or the row does not count:

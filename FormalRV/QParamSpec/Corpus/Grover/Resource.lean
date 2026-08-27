@@ -1,5 +1,5 @@
 /-
-  FormalRV.QParamSpec.Corpus.CorpusResGroverCZ — ★★★★★★
+  FormalRV.QParamSpec.Corpus.Grover.Resource — ★★★★★★
   **`20_Grover.prog` COUNTED ITS `CZ` AS ONE GATE, AND THE ERROR PROPAGATED SIX ROWS.**
 
   ## The defect

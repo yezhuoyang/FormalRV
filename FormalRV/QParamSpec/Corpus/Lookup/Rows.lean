@@ -10,7 +10,7 @@
 
   `mcz_correct`, `djOracle_correct`, `gadgetPaper_correct` and `RowClose.shor_correct` thread their
   `lookupVar` hypotheses through `valN_var` natively.  These three go through a CONGRUENCE
-  (`ArbCtx.specTriple_of_agreeOn`), and so `LkCtxAt` additionally demands:
+  (`QParamSpec.CtxCongr.specTriple_of_agreeOn`), and so `LkCtxAt` additionally demands:
 
   1. `shadow` — seventeen names (`y`, `u`, `α`, `k`, and the seven `define`s' parameters and Σ
      binders) must be UNBOUND in `c`.  Forced because `SExpr.varsOf` is binder-blind, so the

@@ -1,5 +1,5 @@
 /-
-  FormalRV.QParamSpec.Corpus.CorpusResDJ — ★★★★★
+  FormalRV.QParamSpec.Corpus.DJ.Resource — ★★★★★
 
   **`10_DJ.prog`'s `dj` — the resource column for the corpus's first whole PROGRAM.**
 
@@ -27,7 +27,7 @@
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
-import FormalRV.QParamSpec.Corpus.CorpusResPrimer
+import FormalRV.QParamSpec.Corpus.Primer.Resource
 
 namespace FormalRV.QParamSpec.CorpusResDJ
 

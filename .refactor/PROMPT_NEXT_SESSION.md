@@ -45,6 +45,104 @@ pin cascade — the same shape as the `ctlW < cb` repair in `ce411224`.
 block's TABLE clause excludes (`T[6]=7, T[7]=8` against `2^W=4`). They are TRUE but weak witnesses;
 `SegCohFreeOffsets.segcoh_rows_at_the_free_offset_point` replaces them at a legal point.
 
+## §L THE CORPUS LAYOUT — CONSOLIDATED 2026-08-26
+
+**Every lane's proofs now sit beside the `.prog` they are about, and no lane file carries
+block-independent machinery.** If you add a proof, put it in its lane directory.
+
+```
+FormalRV/QParamSpec/
+  QParamMeaning.lean            the obligation (`specTriple`)
+  QParamCtxCongr.lean       ★ NEW — the CONTEXT-CONGRUENCE family, both polarities
+  Corpus/
+    Rail.lean                   the shared driver (correctly at the root: not a lane)
+    DJ/        10_DJ.prog       + Proof.lean  Resource.lean
+    Grover/    20_Grover.prog   + Proof.lean  Resource.lean  FuelPin.lean
+    Primer/    01_primer.prog   + Proof.lean  Resource.lean  StabArm.lean
+    Shor/      50_Shor.prog     + Proof.lean  RowClose.lean  (+7 supporting)
+    Lookup/    40_Lookup.prog   + Proof.lean  Rows.lean      (+21 supporting)
+    Small/     90..94_Pauli*.prog + Proof.lean  Resource.lean
+    MeasAdder/ ⚠ no `.prog` — see below   + Proof.lean
+```
+
+### What moved, and why
+| was | is | why |
+|---|---|---|
+| `Corpus/CorpusResDJ.lean` | `Corpus/DJ/Resource.lean` | binds `DJ/10_DJ.prog` |
+| `Corpus/CorpusResGroverCZ.lean` | `Corpus/Grover/Resource.lean` | binds `Grover/20_Grover.prog` |
+| `Corpus/CorpusResPrimer.lean` | `Corpus/Primer/Resource.lean` | binds `Primer/01_primer.prog` |
+| `Corpus/CorpusResPauliSmall.lean` | `Corpus/Small/Resource.lean` | binds all five `Small/*.prog` |
+| `PPM/Proofs/SmallProgSpecs.lean` | `Corpus/Small/Proof.lean` | ★ its namespace was ALREADY `Corpus.Small`, it imports NOTHING from PPM, and `SmallPauli.lean`'s own tables cited it as `Corpus.Small.Proof.*`. It was filed under its one consumer. |
+| `Lookup/SegCohCtxCongr.lean` §0–§4f | `QParamCtxCongr.lean` §0–§4f | mentions no corpus block; **compiles against `QParamMeaning` ALONE**, which is the proof it was block-independent |
+| `Lookup/SegCohArbCtx.lean` §1 | `QParamCtxCongr.lean` §5 | `lookupVar_off_keys` / `CoversOn` / `specTriple_of_agreeOn` — the OTHER polarity, equally block-independent |
+| `Lookup/ListDriver.lean` §6 | `Corpus/Grover/FuelPin.lean` | a finding about `20_Grover.prog`, written down in the Lookup lane because that is where it was noticed |
+
+⚠ **DECLARATION NAMESPACES WERE NOT RENAMED** — only file paths and `import` lines. `Corpus/DJ/Resource.lean`
+still declares `FormalRV.QParamSpec.CorpusResDJ`, etc. Nothing outside the four moved files
+referenced those names, so renaming them would have been churn with a cascade and no gain.
+
+### ★ THE AGGREGATOR NOW REACHES THE ROWS — this was a real hole
+`FormalRV/QParamSpec.lean` imported each lane's `Proof.lean` but **NOT** `Corpus/Lookup/Rows.lean`
+or `Corpus/Shor/RowClose.lean` — the files that actually close those rows. They built only when
+named explicitly. That is the BUILD-side twin of §1's ledger blind spot: a `_correct` could be
+COUNTED by the survey while nothing in CI ever elaborated it. The new import block at the end of
+`QParamSpec.lean` pulls in both row files plus every terminal control/finding file in the two
+lanes, so **one target now builds the whole corpus**.
+
+### ⚠ THE ONE LANE THAT IS STILL SPLIT, DELIBERATELY
+`Corpus/MeasAdder/` has no `.prog`: its blocks come from
+`FormalRV/Arithmetic/MeasuredAdder/30_MeasAdder.prog`, which is read by ~10 Lean modules and 5
+scripts across `Arithmetic/`, `QParamSpec/`, `QParamSpecPPM/` and `Audit/`. That file is the
+Arithmetic port's, and the owner's layout keeps `.prog` + proofs under `Arithmetic/`.
+**Do not move it** — `Corpus/MeasAdder/Proof.lean` is a CONSUMER of a shared `.prog`, not a
+misplaced proof.
+
+## ⚠⚠⚠ §M TWO THINGS THE CONSOLIDATION UNCOVERED — BOTH WERE GREEN AND BOTH WERE FALSE
+
+### M1. SIX PAULI ROWS WERE COUNTED AS PROVED AND HAD NOT COMPILED IN TWO DAYS
+`1a71a7de` added `err : Option SExpr := none` to `Assertion` and updated three files. Its own
+census reported **"zero positional `Assertion.mk`"**. `Corpus/Small/Proof.lean` had **FOURTEEN**
+positional `⟨…⟩` Assertion literals — every one then a field short.
+
+★ **WHY THE CENSUS MISSED THEM: A GREP CANNOT SEE A TYPE-DIRECTED `⟨…⟩`.** The sites read
+`b.assumes = some ⟨.w (…)⟩`; the word `Assertion` does not appear. Any future census of a
+structure's use sites must scan for the ANONYMOUS CONSTRUCTOR at the expected TYPE, not the name.
+
+It went unnoticed because **no aggregator imported the file** (see M2). The rows affected are all
+six of the `Corpus/Small/` lane: `pauli`, `seq`, `loop`, `cond`, `loadConst`, `callProg`.
+✅ REPAIRED: `, none` on each; the `rfl`s against the parse still hold, which is itself the proof
+that `none` (an EXACT claim) is the right reading for those five `.prog` blocks.
+
+⚠ The file had ALSO been displaced. `survey_basis_rows.py`'s own docstring records that on
+2026-08-24 another session moved `Corpus/Small/Proof.lean` to `PPM/Proofs/SmallProgSpecs.lean`, in
+a commit about GE2021 naming neither file — `proved 57 -> 51`, `basis 35/35 -> 34/35`, exit 0. It
+is back at `Corpus/Small/Proof.lean`. The survey is already robust to this (it scans by `.prog`
+BINDING, not by directory); the BUILD was not.
+
+### M2. ★ THE LAKEFILE HAS NO GLOB — UNREACHABLE MEANS NEVER COMPILED
+`lakefile.toml` has ONE `[[lean_lib]]` (`FormalRV`), `defaultTargets = ["FormalRV"]`, and **no
+`globs` / `roots` / `srcDir`**. Lake therefore starts at `FormalRV.lean` alone and builds only its
+transitive import closure. **A `.lean` no root reaches is never compiled, and can be false
+indefinitely with no red signal.**
+
+⚠ AND `scripts/` IS NOT A LEAN_LIB. A module whose only importers are `scripts.*` has a high
+importer count and is STILL never built. Do not read importerCount as a build signal.
+
+Measured 2026-08-26 over 2982 `.lean` files (import graph computed, not guessed):
+* `FormalRV/PPM/` — **92 of 92 reachable, clean.**
+* `FormalRV/QParamSpec/` — 123 modules, **ONE** orphan: `Corpus/Lookup/SegCohStridedLeaf.lean`
+  (605 lines, 0 importers). `Rows.lean:35` CITES its `strideBasisClaim_fails_at_posStride_zero` —
+  the negative control proving `0 < posStride` load-bearing — in a **COMMENT**, without importing
+  it. A control CI never runs is not a control. ✅ now in `QParamSpec.lean`'s import block.
+* ⚠ REPO-WIDE there are **53** orphans, and the concentration is NOT here:
+  `Audit/Gidney2025/` **21**, `QParamQEC/` 8, `Shor/ProgramAdapters/` 4, `QParamSpecPPM/` 5,
+  `QParamPPM/` 3, `Shor/Program/` 2, plus singletons. **That is 21x this lane's exposure.**
+  None of the orphans probed FAILED to build — the risk is latent, not yet realised.
+
+⚠ CONCURRENCY, MEASURED: `Corpus/MulConstBasis.lean` flipped from orphan to reachable DURING the
+census (~3 min apart) when another agent added an import in `Audit/CainXu2026/SemanticProof.lean`.
+That wiring is still UNTRACKED. **Re-run the census immediately before acting on it.**
+
 ## §0 IF YOU PICK THIS UP
 1. `git log -15`. **The tree is often NOT quiescent** — 30+ lake/lean processes from other sessions
    is normal, and `object file '….olean' … does not exist` is CONCURRENCY, not your change.

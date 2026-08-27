@@ -93,11 +93,11 @@ import FormalRV.QParamSpec.LoweringDomain
 import FormalRV.QParamSpec.Norm
 import FormalRV.QParamSpec.DJ
 import FormalRV.QParamSpec.CostEnvCongr
-import FormalRV.QParamSpec.Corpus.CorpusResDJ
-import FormalRV.QParamSpec.Corpus.CorpusResPauliSmall
+import FormalRV.QParamSpec.Corpus.DJ.Resource
+import FormalRV.QParamSpec.Corpus.Small.Resource
 -- ⚠⚠⚠ ADDED 2026-08-25.  `20_Grover.prog` COUNTED ITS `CZ` AS ONE GATE AND SIX ROWS CARRIED IT.
 -- The parse pins in here are the anti-drift guard: if anyone puts `clifford: 1` back, they go RED.
-import FormalRV.QParamSpec.Corpus.CorpusResGroverCZ
+import FormalRV.QParamSpec.Corpus.Grover.Resource
 import FormalRV.QParamSpec.Grover
 import FormalRV.QParamSpec.GroverDepth
 import FormalRV.QParamSpec.GroverIterate
@@ -314,3 +314,45 @@ import FormalRV.QParamSpec.ShorStructure
 -- surrogate-free reduction of slot 6.  ★ Also refutes `FormalRV/QParamSpec/Shor.lean`'s header claim
 -- that `FormalRV.QParam.ExJK_ModExp` is RED — it is GREEN, and this file imports it.
 import FormalRV.QParamSpec.ShorR
+
+-- ════════════════════════════════════════════════════════════════════════════════════════════
+-- ★★★★★★ ADDED 2026-08-26 — THE ROW-CLOSING LANES, SO THAT **ONE TARGET BUILDS THE WHOLE
+-- CORPUS.**  ⚠ Until this block existed, `lake build FormalRV.QParamSpec` reached each lane's
+-- `Proof.lean` but NOT the files that actually close the rows: `Corpus/Lookup/Rows.lean` and
+-- `Corpus/Shor/RowClose.lean` were built only when named explicitly.  That is the build-side twin
+-- of the ledger's own blind spot — it counts SOURCE TEXT, not builds — and it is why a `_correct`
+-- could be counted by the survey while nothing in CI ever elaborated it.
+-- ════════════════════════════════════════════════════════════════════════════════════════════
+
+-- ★ THE GENERAL CONTEXT-CONGRUENCE FAMILY.  Promoted out of `Corpus/Lookup/SegCohCtxCongr.lean`:
+-- it mentions no corpus block, and both polarities live here — `CtxAgreeOff` (agreement OUTSIDE a
+-- finite list, §0–§4f) and `CoversOn` / `specTriple_of_agreeOn` (agreement ON a covering list, §5,
+-- which is the one a `<block>_correct` at an ARBITRARY `c : Ctx` needs).
+import FormalRV.QParamSpec.QParamCtxCongr
+
+-- ★★★★★★ THE THREE `40_Lookup.prog` ROWS, at an arbitrary `c : Ctx`, generic in `d`, `W`, all four
+-- band bases, `posStride`, both slack parameters, the record base, `dim` and the table.
+import FormalRV.QParamSpec.Corpus.Lookup.Rows
+-- …and the Lookup lane's terminal control/finding files, which nothing else imports.
+import FormalRV.QParamSpec.Corpus.Lookup.ListDriver
+import FormalRV.QParamSpec.Corpus.Lookup.CohD2
+import FormalRV.QParamSpec.Corpus.Lookup.LookupChannel
+import FormalRV.QParamSpec.Corpus.Lookup.RealiserGeneric
+import FormalRV.QParamSpec.Corpus.Lookup.SegCohFreeOffsets
+import FormalRV.QParamSpec.Corpus.Lookup.SegCohGenLayout
+import FormalRV.QParamSpec.Corpus.Lookup.SegCohInclusion
+-- ⚠⚠ THE ONLY MODULE IN `QParamSpec/` OR `PPM/` THAT **NOTHING BUILT** (measured 2026-08-26: the
+-- lakefile has ONE `lean_lib` with `defaultTargets = ["FormalRV"]` and NO glob, so unreachable
+-- means never compiled).  `Rows.lean:35` CITES its `strideBasisClaim_fails_at_posStride_zero` — the
+-- negative control proving `0 < posStride` load-bearing — in a COMMENT, without importing it.
+-- A control that CI never runs is not a control.
+import FormalRV.QParamSpec.Corpus.Lookup.SegCohStridedLeaf
+
+-- ★★★★★★ THE `50_Shor.prog` PROGRAM ROW.  `RowClose` pulls in `ProgramRow`, `ModexpInduction`,
+-- `SlEmbedClosure`, `ControlLift` and `WorkBandLinearity`; `ControlMatrixLift` is terminal.
+import FormalRV.QParamSpec.Corpus.Shor.RowClose
+import FormalRV.QParamSpec.Corpus.Shor.ControlMatrixLift
+
+-- ⚠⚠ `20_Grover.prog`'s readiness pin is three fuel short of what it reads as (`comReady` at 12,
+-- `isGround` only at 15).  Grover itself is SAFE — `groverFuel = 32` — and the file proves it.
+import FormalRV.QParamSpec.Corpus.Grover.FuelPin

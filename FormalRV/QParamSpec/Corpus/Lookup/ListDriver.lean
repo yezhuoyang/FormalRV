@@ -838,32 +838,10 @@ theorem lkSeg_branch_core_always_exists (M : DensityMat 10) :
 
 end FormalRV.QParamSpec.CorpusLookup.ListDriverLane
 
-/-! ## §6 ⚠⚠ THE SAME GAP ON A SHIPPED LANE — Grover's readiness pin is three fuel short
+/-! ## §6 ⚠⚠ THE SAME GAP ON A SHIPPED LANE — **MOVED TO THE LANE IT IS ABOUT**
 
-`FormalRV/QParamSpec/Grover.lean:618-622` pins readiness with `comReady` ("Measured, not argued —
-`comReady` first holds at 12").  It does; `isGround` first holds at **15**.
-
-✅ **GROVER ITSELF IS SAFE** — `groverFuel = 32` and `groverElab 4 1 9 4 8` IS ground, and its
-`toBaseCom` is handed the real `groverEnv` rather than `[]`, so even a residual `GExpr` would
-evaluate correctly.  The PIN is what is three fuel short of what it reads as, not the lane. -/
-
-namespace FormalRV.QParamSpec.CorpusLookup.FuelPin
-
-open FormalRV.Shor.Program.GateLang
-open FormalRV.QParam
-open FormalRV.QParamSpec.Grover
-
-theorem grover_comReady_is_not_ground :
-    (elabAt groverGenv [] 12 (groverEnv 4 1 9 4 8) groverProg).comReady = true
-      ∧ isGround (elabAt groverGenv [] 12 (groverEnv 4 1 9 4 8) groverProg) = false
-      ∧ isGround (elabAt groverGenv [] 14 (groverEnv 4 1 9 4 8) groverProg) = false
-      ∧ isGround (elabAt groverGenv [] 15 (groverEnv 4 1 9 4 8) groverProg) = true :=
-  ⟨rfl, rfl, rfl, rfl⟩
-
-/-- ✅ and the SHIPPED fuel is above it. -/
-theorem grover_shipped_fuel_is_ground : isGround (groverElab 4 1 9 4 8) = true := rfl
-
-#print axioms grover_comReady_is_not_ground
-#print axioms grover_shipped_fuel_is_ground
-
-end FormalRV.QParamSpec.CorpusLookup.FuelPin
+§5c′ found that `comReady = true` is not a witness that elaboration finished.  The same gap is on
+`20_Grover.prog`'s shipped readiness pin (three fuel short), and that finding is about Grover, not
+Lookup — so it lives beside `20_Grover.prog`, as
+`FormalRV/QParamSpec/Corpus/Grover/FuelPin.lean` (`grover_comReady_is_not_ground`, and
+`grover_shipped_fuel_is_ground` discharging it).  Grover itself is SAFE. -/

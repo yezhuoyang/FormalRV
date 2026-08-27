@@ -6,14 +6,17 @@
   ARBITRARY `c : Ctx`, constrained only by NAMED `lookupVar` equations — the shape every shipped
   `<block>_correct` in this corpus has.
 
-  ⚠⚠ **THE SHIPPED CONGRUENCE HAS THE WRONG POLARITY, AND THAT IS THE WHOLE OF THE WORK.**
-  `SegCohCtxCongr.specTriple_congr` transports the obligation across `CtxAgreeOff S c1 c2` —
-  agreement on every name OUTSIDE a finite list `S`.  An ARBITRARY `c` agrees with `segCtxGen`
-  outside NO finite list, so `specTriple_congr` alone cannot reach one; and `evalF_ctx_congr`
-  (`S = []`) is worse still, it demands `c.lookupVar = (segCtxGen …).lookupVar` as FUNCTIONS.
-  §1 supplies the missing direction — agreement ON a finite COVERING list — by picking
-  `S := (keys c1 ++ keys c2).filter (· ∉ V)` and using the fact that a name that is a key of
-  NEITHER context reads as `0` in both.  That is the one new lemma; everything else is plumbing.
+  ⚠⚠ **THE FIRST CONGRUENCE HAD THE WRONG POLARITY, AND THAT WAS THE WHOLE OF THE WORK.**
+  `CtxCongr.specTriple_congr` transports the obligation across `CtxAgreeOff S c1 c2` — agreement
+  on every name OUTSIDE a finite list `S`.  An ARBITRARY `c` agrees with `segCtxGen` outside NO
+  finite list, so `specTriple_congr` alone cannot reach one; and `evalF_ctx_congr` (`S = []`) is
+  worse still, it demands `c.lookupVar = (segCtxGen …).lookupVar` as FUNCTIONS.  The missing
+  direction — agreement ON a finite COVERING list — picks `S := (keys c1 ++ keys c2).filter (· ∉ V)`
+  and uses the fact that a name that is a key of NEITHER context reads as `0` in both.
+
+  ★ That direction is BLOCK-INDEPENDENT and was promoted out of this file: it is
+  `QParamCtxCongr` §5 (`lookupVar_off_keys`, `CoversOn`, `specTriple_of_agreeOn`).  **This file is
+  the Lookup lane's USE of it** — §1 is now just the pointer.
 
   §2 computes the covering list.  §3 is the transport.  §4/§5 are the rows.  §6 is the control
   battery: the new form SUBSUMES `SegCohStride`'s (instantiate at `segCtxGen`), it FIRES at a
@@ -46,59 +49,12 @@ open FormalRV.QParam
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 
-/-! ## §1 ★★★★★★★ THE POLARITY FLIP — AGREEMENT **ON** A COVERING NAME LIST -/
+/-! ## §1 ★ THE POLARITY FLIP — **PROMOTED, NOT DELETED**
 
-/-- a name that is not a key of `c.vars` reads as `0`.  This is what makes §1's `S` finite. -/
-theorem lookupVar_off_keys (c : Ctx) (s : String) (h : s ∉ c.vars.map Prod.fst) :
-    c.lookupVar s = 0 := by
-  unfold Ctx.lookupVar
-  cases hf : c.vars.find? (fun p => p.1 == s) with
-  | none => simp
-  | some p =>
-      exfalso
-      have hmem : p ∈ c.vars := List.mem_of_find?_eq_some hf
-      have hp1 : p.1 = s := by
-        have := List.find?_some hf
-        simpa using this
-      exact h (by rw [← hp1]; exact List.mem_map_of_mem hmem)
-
-/-- `V` covers everything the congruence can syntactically look at: the block's own names
-    (binders, `assumes`, `ensures`) and every `define` body's names.  ⚠ Both are BINDER-BLIND, so
-    `V` also has to contain names that are always shadowed before they are read — see
-    `lkShadowNames`. -/
-def CoversOn (V : List String) (b : SpecBlock) (de : DefEnv) : Prop :=
-  (∀ s ∈ SpecBlock.varsOf b, s ∈ V) ∧ (∀ p ∈ de, ∀ s ∈ SExpr.varsOf p.2.body, s ∈ V)
-
-/-- ★★★★★★★ **THE WHOLE OBLIGATION TRANSPORTS ACROSS AGREEMENT *ON* A COVERING LIST.**
-    No relation between `c1` and `c2` off `V` is assumed — `c1` is arbitrary. -/
-theorem specTriple_of_agreeOn (de : DefEnv) (fuel : Nat) (b : SpecBlock) (V : List String)
-    (hcov : CoversOn V b de) (dim : Nat) (C : BaseCom dim) (c1 c2 : Ctx)
-    (hv : ∀ s ∈ V, c1.lookupVar s = c2.lookupVar s)
-    (ha : c1.arrs = c2.arrs) (hm : c1.amps = c2.amps) (hr : c1.regs = c2.regs)
-    (hb : c1.rbase = c2.rbase) :
-    (specTriple b de fuel c1 dim C ↔ specTriple b de fuel c2 dim C) := by
-  classical
-  obtain ⟨hbV, hdV⟩ := hcov
-  set S : List String :=
-    ((c1.vars.map Prod.fst ++ c2.vars.map Prod.fst).filter (fun s => decide (s ∉ V))) with hS
-  have hSnotV : ∀ s ∈ S, s ∉ V := by
-    intro s hs
-    rw [hS, List.mem_filter] at hs
-    simpa using hs.2
-  have hde : DefEnvFresh de S := by
-    intro p hp s hs hmem
-    exact hSnotV s hs (hdV p hp s hmem)
-  have hbF : FreshOff S (SpecBlock.varsOf b) := by
-    intro s hs hmem; exact hSnotV s hs (hbV s hmem)
-  refine specTriple_congr de S hde fuel b hbF dim C c1 c2 ⟨?_, ha, hm, hr, hb⟩
-  intro s hs
-  by_cases hV : s ∈ V
-  · exact hv s hV
-  · have hk : s ∉ c1.vars.map Prod.fst ++ c2.vars.map Prod.fst := by
-      intro hk
-      exact hs (by rw [hS, List.mem_filter]; exact ⟨hk, by simpa using hV⟩)
-    rw [lookupVar_off_keys c1 s (fun h => hk (List.mem_append_left _ h)),
-        lookupVar_off_keys c2 s (fun h => hk (List.mem_append_right _ h))]
+`lookupVar_off_keys`, `CoversOn` and `specTriple_of_agreeOn` mention no corpus block, so they now
+live beside the rest of the congruence family in `FormalRV/QParamSpec/QParamCtxCongr.lean` §5
+(namespace `FormalRV.QParamSpec.QParamSpec.CtxCongr`, `open`ed above).  Everything below is the
+Lookup lane's USE of them. -/
 
 /-! ## §2 THE COVERING LIST FOR `40_Lookup.prog`'s THREE BLOCKS -/
 

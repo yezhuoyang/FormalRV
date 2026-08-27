@@ -1,7 +1,24 @@
 /-
-  FormalRV.PPM.Proofs.SmallProgSpecs
+  FormalRV.QParamSpec.Corpus.Small.Proof
   ──────────────────────────────────────
-  **`90_Pauli`'s `.prog` SPEC, PROVED — the `hSrc` the meta theorem assumes.**
+  **THE `Corpus/Small/` LANE'S `.prog` SPECS, PROVED — the `hSrc` the meta theorem assumes.**
+
+  ★ **RESTORED HERE 2026-08-26.**  This is where the file was born.  On 2026-08-24 another session
+  moved it to `FormalRV/PPM/Proofs/SmallProgSpecs.lean` — in a commit whose subject was about
+  GE2021 and mentioned neither file — and `survey_basis_rows.py`'s own docstring records the cost:
+  its six `_correct` theorems went UNSCANNED (`TOTAL proved 57 -> 51`, `basis 35/35 -> 34/35`) and
+  the script still exited 0.  It binds all five of `Corpus/Small/90_Pauli.prog`, `91_PauliSeq`,
+  `92_PauliLoop`, `93_PauliCond` and `94_PauliCall`, its namespace never stopped being
+  `FormalRV.QParamSpec.Corpus.Small`, and it imports NOTHING from PPM.
+
+  ⚠⚠ **AND WHILE IT WAS DISPLACED IT SILENTLY STOPPED COMPILING.**  `1a71a7de` added
+  `err : Option SExpr := none` to `Assertion`; this file has FOURTEEN positional `⟨…⟩` Assertion
+  literals, every one of which then had too few fields.  That commit's own census reported
+  *"zero positional `Assertion.mk`"* — a grep cannot see a TYPE-DIRECTED `⟨…⟩`, and no aggregator
+  imports this file, so nothing ever went red.  The `, none` on each is the repair; the `rfl`s
+  still hold, which is the proof that `none` (an EXACT claim) is the right reading for these five
+  blocks.  ⇒ **A LANE IS WHATEVER BINDS IT, NOT WHATEVER DIRECTORY IT SITS IN** — and a file no
+  aggregator builds can be false for days without a red signal.
 
   ★★★★ WHY THIS FILE EXISTS.  `CompilerCorrect.ppmSpecSat_of_resourceLocal` takes the `.prog` triple
   as a HYPOTHESIS, on the owner's framing that *"you can directly assume the `.prog`'s specs are
@@ -62,12 +79,12 @@ theorem pauli_requires :
 
 theorem pauli_assumes :
     pauliReq.assumes
-      = some ⟨.w (.ketE (SExpr.var "v") (Band.one Space.q (SExpr.lit 0)))⟩ := rfl
+      = some ⟨.w (.ketE (SExpr.var "v") (Band.one Space.q (SExpr.lit 0))), none⟩ := rfl
 
 theorem pauli_ensures :
     pauliReq.ensures
       = some ⟨.w (.ketE ((SExpr.lit 1).xor (SExpr.var "v"))
-                        (Band.one Space.q (SExpr.lit 0)))⟩ := rfl
+                        (Band.one Space.q (SExpr.lit 0))), none⟩ := rfl
 
 /-! ## §3 ★★★★★ THE TRIPLE -/
 
@@ -175,14 +192,14 @@ theorem seq_requires :
 theorem seq_assumes :
     seqReq.assumes
       = some ⟨.w ((Writer.ketE (SExpr.var "v") (Band.one Space.q (SExpr.lit 0))).tensor
-                  (Writer.ketE (SExpr.var "w") (Band.one Space.q (SExpr.lit 1))))⟩ := rfl
+                  (Writer.ketE (SExpr.var "w") (Band.one Space.q (SExpr.lit 1)))), none⟩ := rfl
 
 theorem seq_ensures :
     seqReq.ensures
       = some ⟨.w ((Writer.ketE ((SExpr.lit 1).xor (SExpr.var "v"))
                       (Band.one Space.q (SExpr.lit 0))).tensor
                   (Writer.ketE ((SExpr.lit 1).xor (SExpr.var "w"))
-                      (Band.one Space.q (SExpr.lit 1))))⟩ := rfl
+                      (Band.one Space.q (SExpr.lit 1)))), none⟩ := rfl
 
 -- ⚠ THE DEFAULT HEARTBEAT BUDGET IS NOT ENOUGH: this proof carries TWO gate actions and a
 --   two-factor writer, so the `basisOf` simp calls are roughly double `pauli_correct`'s.
@@ -290,12 +307,12 @@ theorem loop_binders : loopReq.binders = [("v", some ((SExpr.lit 2).pow (.var "n
 
 theorem loop_assumes :
     loopReq.assumes
-      = some ⟨.w (.ketE (SExpr.var "v") (Band.range Space.q (SExpr.lit 0) (SExpr.var "n")))⟩ := rfl
+      = some ⟨.w (.ketE (SExpr.var "v") (Band.range Space.q (SExpr.lit 0) (SExpr.var "n"))), none⟩ := rfl
 
 theorem loop_ensures :
     loopReq.ensures
       = some ⟨.w (.ketE ((SExpr.var "v").xor ((SExpr.lit 2).pow (.var "n") |>.sub (.lit 1)))
-                        (Band.range Space.q (SExpr.lit 0) (SExpr.var "n")))⟩ := rfl
+                        (Band.range Space.q (SExpr.lit 0) (SExpr.var "n"))), none⟩ := rfl
 
 /-- ★ **THE FOLD LEAVES A WIRE AT OR ABOVE `N` ALONE** — trip `k` touches only wire `k`. -/
 theorem flip_fold_apply_ge : ∀ (N : Nat) (f : BasisFn) (w : Nat), N ≤ w →
@@ -461,12 +478,12 @@ theorem cond_requires :
 
 theorem cond_assumes :
     condReq.assumes
-      = some ⟨.w (.ketE (SExpr.var "v") (Band.range Space.q (SExpr.lit 0) (SExpr.var "n")))⟩ := rfl
+      = some ⟨.w (.ketE (SExpr.var "v") (Band.range Space.q (SExpr.lit 0) (SExpr.var "n"))), none⟩ := rfl
 
 theorem cond_ensures :
     condReq.ensures
       = some ⟨.w (.ketE ((SExpr.var "v").xor (SExpr.var "cst"))
-                        (Band.range Space.q (SExpr.lit 0) (SExpr.var "n")))⟩ := rfl
+                        (Band.range Space.q (SExpr.lit 0) (SExpr.var "n"))), none⟩ := rfl
 
 /-- the per-trip basis action: flip wire `k` exactly when bit `k` of the constant is set. -/
 abbrev condAct (CST : Nat) : Nat → BasisFn → BasisFn :=
@@ -539,9 +556,9 @@ to differ. -/
 theorem constLoad_row (b : SpecBlock) (de : DefEnv) (F : Nat) (c : Ctx) (dim W K : Nat)
     (xv wv kv : String)
     (hB : b.binders = [(xv, some ((SExpr.lit 2).pow (.var wv)))])
-    (hA : b.assumes = some ⟨.w (.ketE (.var xv) (.range .q (.lit 0) (.var wv)))⟩)
+    (hA : b.assumes = some ⟨.w (.ketE (.var xv) (.range .q (.lit 0) (.var wv))), none⟩)
     (hE : b.ensures
-        = some ⟨.w (.ketE ((SExpr.var xv).xor (.var kv)) (.range .q (.lit 0) (.var wv)))⟩)
+        = some ⟨.w (.ketE ((SExpr.var xv).xor (.var kv)) (.range .q (.lit 0) (.var wv))), none⟩)
     (hWv : ∀ j : Nat, SExpr.evalF de F (c.withVar xv (j : ℂ)) (SExpr.var wv) = ((W : Nat) : ℂ))
     (hKv : ∀ j : Nat, SExpr.evalF de F (c.withVar xv (j : ℂ)) (SExpr.var kv) = ((K : Nat) : ℂ))
     (hdim : W ≤ dim) :
@@ -646,12 +663,12 @@ theorem lc_binders : loadConstReq.binders = [("v", some ((SExpr.lit 2).pow (.var
 
 theorem lc_assumes :
     loadConstReq.assumes
-      = some ⟨.w (.ketE (SExpr.var "v") (Band.range Space.q (SExpr.lit 0) (SExpr.var "w")))⟩ := rfl
+      = some ⟨.w (.ketE (SExpr.var "v") (Band.range Space.q (SExpr.lit 0) (SExpr.var "w"))), none⟩ := rfl
 
 theorem lc_ensures :
     loadConstReq.ensures
       = some ⟨.w (.ketE ((SExpr.var "v").xor (SExpr.var "k"))
-                        (Band.range Space.q (SExpr.lit 0) (SExpr.var "w")))⟩ := rfl
+                        (Band.range Space.q (SExpr.lit 0) (SExpr.var "w"))), none⟩ := rfl
 
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.BQAlgo Matrix in
 theorem loadConst_correct (F : Nat) (c : Ctx) (dim W K : Nat)
@@ -673,12 +690,12 @@ theorem cp_binders : callProgReq.binders = [("v", some ((SExpr.lit 2).pow (.var 
 
 theorem cp_assumes :
     callProgReq.assumes
-      = some ⟨.w (.ketE (SExpr.var "v") (Band.range Space.q (SExpr.lit 0) (SExpr.var "n")))⟩ := rfl
+      = some ⟨.w (.ketE (SExpr.var "v") (Band.range Space.q (SExpr.lit 0) (SExpr.var "n"))), none⟩ := rfl
 
 theorem cp_ensures :
     callProgReq.ensures
       = some ⟨.w (.ketE ((SExpr.var "v").xor (SExpr.var "cst"))
-                        (Band.range Space.q (SExpr.lit 0) (SExpr.var "n")))⟩ := rfl
+                        (Band.range Space.q (SExpr.lit 0) (SExpr.var "n"))), none⟩ := rfl
 
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.BQAlgo Matrix in
 theorem callProg_correct (F : Nat) (c : Ctx) (dim N CST : Nat)

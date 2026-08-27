@@ -1,5 +1,5 @@
 /-
-  FormalRV.QParamSpec.Corpus.CorpusResPauliSmall — ★★★★★
+  FormalRV.QParamSpec.Corpus.Small.Resource — ★★★★★
   **THE RESOURCE COLUMN FOR THE `Small/9x_Pauli*` LADDER — AND RUNG 4 WAS REFUTED.**
 
   The five `90..94` files are the corpus's deliberately-minimal ladder: one gate, then sequencing,
