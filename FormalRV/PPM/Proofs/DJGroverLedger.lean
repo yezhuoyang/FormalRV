@@ -198,6 +198,61 @@ theorem rungCell_is_satisfiable : ppmSpecSat_nonvacuous rungCellSpec rungCellSpe
   simp only [Obligation.ctxOfEnv, List.map, SExpr.evalF, hb, hk, hd, toI_natCast]
   norm_num [toI, CmpOp.rel]
 
+
+/-! ### §3c ⚠⚠⚠ **THE `hplace` WITNESS `PrimerMz` MARKS AS OWED**
+
+`PrimerMz.mz_qppm_spec_holds` — the one closed row of `10_DJ.qppm` — carries `hplace` as a
+HYPOTHESIS: the measurement ancilla must sit off the program's wires.  Its own docstring says
+plainly:
+
+> ◻ OWED, AND STATED PLAINLY: no anti-vacuity witness for `hplace` is shipped.
+
+⚠⚠ WITHOUT ONE THE ROW COULD BE VACUOUS.  If no `(dim, env, anc)` satisfied both the block's
+`requires` AND `hplace`, then `mz_qppm_spec_holds` would be a theorem about nothing and would still
+typecheck, still print clean axioms, and still be reported as a closed row.
+
+★ The witness is a placement, not a proof of the discipline: `dim = 4`, `q0 = 0`, `cb = 1`,
+`phaseDen = 1`, ancilla at wire `2` — above the program band, exactly as the docstring says a caller
+establishes it by CONSTRUCTION.
+
+⚠ THIS DOES NOT DISCHARGE `hplace`, AND CANNOT.  `requires` gives `cb + 1 ≤ dim`, not `< dim`, so
+no room is provably left over at arbitrary `dim`; that is the gap restated.  What this settles is
+narrower and was the missing half: the hypothesis set is INHABITED, so the row is conditional rather
+than empty. -/
+
+theorem mz_hplace_is_satisfiable (de : DefEnv) (F : Nat) (aenv : ArrEnv) :
+    ∃ (dim : Nat) (env : VarEnv) (anc : GExpr),
+      FormalRV.QParamSpec.CorpusPrimer.mzReq.pre de F (Obligation.ctxOfEnv dim env)
+      ∧ anc.eval env aenv < dim
+      ∧ (GExpr.var "q0").eval env aenv ≠ anc.eval env aenv
+      ∧ (GExpr.var "cb").eval env aenv ≠ anc.eval env aenv := by
+  refine ⟨4, [("q0", 0), ("cb", 1), ("phaseDen", 1)], GExpr.lit 2, ?_, ?_, ?_, ?_⟩
+  · have hq : Ctx.lookupVar
+        { vars := [("dim", ((4:ℕ):ℂ)), ("q0", ((0:ℕ):ℂ)), ("cb", ((1:ℕ):ℂ)),
+                   ("phaseDen", ((1:ℕ):ℂ))] } "q0" = ((0:ℕ):ℂ) := rfl
+    have hc : Ctx.lookupVar
+        { vars := [("dim", ((4:ℕ):ℂ)), ("q0", ((0:ℕ):ℂ)), ("cb", ((1:ℕ):ℂ)),
+                   ("phaseDen", ((1:ℕ):ℂ))] } "cb" = ((1:ℕ):ℂ) := rfl
+    have hp : Ctx.lookupVar
+        { vars := [("dim", ((4:ℕ):ℂ)), ("q0", ((0:ℕ):ℂ)), ("cb", ((1:ℕ):ℂ)),
+                   ("phaseDen", ((1:ℕ):ℂ))] } "phaseDen" = ((1:ℕ):ℂ) := rfl
+    have hd : Ctx.lookupVar
+        { vars := [("dim", ((4:ℕ):ℂ)), ("q0", ((0:ℕ):ℂ)), ("cb", ((1:ℕ):ℂ)),
+                   ("phaseDen", ((1:ℕ):ℂ))] } "dim" = ((4:ℕ):ℂ) := rfl
+    rw [SpecBlock.pre, FormalRV.QParamSpec.CorpusPrimer.mz_binders]
+    show SProp'.holds de F _ FormalRV.QParamSpec.CorpusPrimer.mzReq.requires
+    rw [PrimerMz.mz_requires_pin]
+    simp only [Obligation.ctxOfEnv, List.map, SProp'.holds, CmpOp.rel, SExpr.evalF,
+               hq, hc, hp, hd, toI_natCast]
+    norm_num [toI]
+  · norm_num [GExpr.eval]
+  · norm_num [GExpr.eval]
+  · norm_num [GExpr.eval]
+    decide
+
+#print axioms mz_hplace_is_satisfiable
+
+
 /-! ### §3b THE LOWERINGS FAIL -/
 
 /-- ★★ `toCircFresh` REFUSES `rzLadder` — at every gadget environment and every inlining fuel,
