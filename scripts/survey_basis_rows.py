@@ -255,6 +255,114 @@ def _spec_bodies(text):
     return out
 
 
+NONUNITARY_STMT = re.compile(r'^\s*(measure\b|when\b)')
+
+
+def _nonunitary(path):
+    """gadget name -> does it reach `measure` / `when` transitively?
+
+    ⚠ `comUnitary` is `none` on `Com.meas`, and `Circ.cif` ("when c[...]") lowers to
+    `Com.meas` (`GateLangLower.lean`).  So a gadget that reaches either has NO extracted
+    unitary, and `specTriple_of_phase_eigen` -- the one driver that actually checks a parsed
+    scalar -- cannot be pointed at it."""
+    gad = {n: b for n, b in _kw_blocks(io.open(path, encoding='utf-8').read(), 'gadget')}
+    nu = {n: any(NONUNITARY_STMT.match(l) for l in b.split("\n")) for n, b in gad.items()}
+    calls = {n: {m.group(1) for m in map(CALL.match, b.split("\n"))
+                 if m and m.group(1) in gad and m.group(1) != n}
+             for n, b in gad.items()}
+    changed = True
+    while changed:
+        changed = False
+        for n in gad:
+            if not nu[n] and any(nu.get(m, False) for m in calls[n]):
+                nu[n] = True; changed = True
+    return nu
+
+
+def _kw_blocks(text, kw):
+    out, name, buf = [], None, []
+    for l in text.split("\n"):
+        m = re.match(r'^' + kw + r'\s+([A-Za-z_][A-Za-z0-9_]*)\s*[\[(:]', l)
+        if m:
+            if name: out.append((name, "\n".join(buf)))
+            name, buf = m.group(1), []
+            continue
+        if name is not None:
+            if l and not l[0].isspace():
+                out.append((name, "\n".join(buf))); name, buf = None, []
+            else:
+                buf.append(l)
+    if name: out.append((name, "\n".join(buf)))
+    return out
+
+
+def unpinned_scalar_blocks(path):
+    """spec names whose `ensures` is a TOP-LEVEL scalar times a writer AND whose gadget is
+    non-unitary -- i.e. whose headline scalar NO obligation in the tree pins.
+
+    \u26a0\u26a0 `specTriple`'s state-equality arm compares DENSITY matrices, and
+    `toVec (.smul e k) * (\u2026)\u1d34 = (e * conj e) \u2022 (toVec k * (toVec k)\u1d34)`.  A scalar of modulus one
+    therefore VANISHES: `ensures {{ (-1)^v * K }}` and `ensures {{ 1 * K }}` are the SAME
+    obligation (`CorpusRail.toVec_outer_phase_blind`).  That is not a defect -- a GLOBAL phase is
+    genuinely unobservable -- but it means a row can go green while saying nothing about the sign
+    the `.prog` wrote.
+
+    \u2605 THE TREE'S ANSWER IS `specTriple_of_phase_eigen`, which demands `U u = \u03bb u` and so really
+    checks the scalar.  It needs `comUnitary C = some U`.  A gadget reaching `measure` or `when`
+    has none, so for THOSE blocks the scalar is pinned by nothing at all -- and that is what this
+    reports.  A scalar INSIDE a \u03a3 is a RELATIVE phase, is observable, and is not in this class."""
+    nu = _nonunitary(path)
+    out = []
+    for nm, body in _kw_blocks(io.open(path, encoding='utf-8').read(), 'spec'):
+        m = re.search(r'^\s*ensures\s+(.*?)(?=^\s*(outcomes|resource)\b)', body, re.S | re.M)
+        if not m: continue
+        ens = " ".join(m.group(1).split())
+        inner = ens[ens.find("{{") + 2:].strip() if "{{" in ens else ens.strip()
+        if inner.startswith("\u03a3"):
+            continue
+        if "*" in inner and "|" in inner and inner.index("*") < inner.index("|") \
+                and nu.get(nm, False):
+            out.append(nm)
+    return out
+
+
+def _selftest_unpinned():
+    """\u26a0\u26a0 THE CHECKER GETS CHECKED.  A \u03a3-internal scalar and a UNITARY gadget must both be
+    passed over; only the top-level scalar on a non-unitary gadget is reported."""
+    fx = """gadget meas1[q: 1](n):
+  measure 0 \u21a6 c[0]
+
+gadget pure1[q: 1](n):
+  X(0)
+
+spec unpinned:
+  ensures   {{ (-1)^v * |y\u27e9_q[0, 1) }}
+  outcomes  none
+
+spec relative:
+  ensures   {{ \u03a3 z < 2 . (-1)^z * |z\u27e9_q[0, 1) }}
+  outcomes  none
+
+spec fine:
+  ensures   {{ |y\u27e9_q[0, 1) }}
+  outcomes  none
+"""
+    nu = {'meas1': True, 'pure1': False, 'unpinned': True, 'relative': True, 'fine': True}
+    got = []
+    for nm, body in _kw_blocks(fx, 'spec'):
+        m = re.search(r'^\s*ensures\s+(.*?)(?=^\s*(outcomes|resource)\b)', body, re.S | re.M)
+        if not m: continue
+        ens = " ".join(m.group(1).split())
+        inner = ens[ens.find("{{") + 2:].strip()
+        if inner.startswith("\u03a3"): continue
+        if "*" in inner and "|" in inner and inner.index("*") < inner.index("|") and nu[nm]:
+            got.append(nm)
+    assert got == ['unpinned'], got
+
+
+_selftest_unpinned()
+
+
 def ensureless_blocks(path):
     """spec names in `path` that declare NO `ensures` line.
 
@@ -626,6 +734,23 @@ def main():
     print("  basis rows    : %d of %d proved, %d OPEN" % (tp, tr, tr - tp))
     print("  phase/sum/meas: %d of %d proved, %d OPEN   (CorpusRail S14 specTriple_of_phase_eigen)"
           % (tphp, tph, tph - tphp))
+    unpinned = []
+    for f in FILES:
+        for nm in unpinned_scalar_blocks(f):
+            unpinned.append((os.path.basename(f), nm))
+    if unpinned:
+        print()
+        print("  !! %d block(s) carry a TOP-LEVEL scalar in `ensures` on a NON-UNITARY gadget."
+              % len(unpinned))
+        print("     `specTriple` compares DENSITY matrices, so a modulus-one scalar CANCELS; the")
+        print("     one driver that checks it (`specTriple_of_phase_eigen`) needs `comUnitary`,")
+        print("     which is `none` once a gadget reaches `measure` or `when`.  For these the")
+        print("     headline sign is pinned by NOTHING -- closing the row would be green and")
+        print("     content-free in exactly the coordinate the block is about:")
+        for base, nm in unpinned:
+            print("       %-24s %s" % (base, nm))
+        print("     (A scalar INSIDE a sum is a RELATIVE phase, is observable, and is not here.)")
+        print()
     if ensureless:
         print()
         print("  !! %d block(s) declare NO `ensures`, so `specTriple` reads them as **False** and"
