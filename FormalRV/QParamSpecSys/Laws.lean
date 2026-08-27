@@ -876,8 +876,37 @@ takes minutes and `#sys_resource` runs at ELABORATION time; pinning it would mak
 which is how a gate gets deleted.  The pin stays on `surfaceRound` and this table is a REPORT.  Until
 `releaseOf`'s quadratic cost is addressed, "the corpus is tight" is measured, not checked.
 
-⚠ THE RESIDUAL: 9 slack instructions on `10_DJ`/`ex_DJ`, all in `<program>`, first at idx 28 —
-released 2 703 575, placed 2 716 625, a gap of 13 050 ns.  Unexplained; the next thing to chase. -/
+✅★★★ **THE RESIDUAL IS CLOSED, AND IT WAS THE CHECKER BOTH TIMES.**
+
+It read as 9 slack instructions on `10_DJ`/`ex_DJ` and a 13 050 ns `boundGap` on three listings.
+Neither was the scheduler.
+
+  1. `loopTask` derived a loop's start from `min` over `windows`, but `windows` visits a nested
+     `forRange` only at its LAST trip — exact for a maximum, wrong for a minimum.  Over-read by
+     `(3-1) * 6525 = 13050`.  ★ `grep -c 2716625` over both listings returns **0**: the number
+     existed only inside the checker.  Fixed by `firstStartOf`.  9 → 8.
+  2. `regionsOf` enumerates each loop body as its own region, but the emitter folds the loop's
+     placement into the printed body times — absolute starts against releases beginning at 0, so
+     the region is slack by construction.  `_ProbeBounds` rebased and `scheduleReport` did not.
+     Fixed by applying `rebaseTasks` at all four entry points.  8 → **0**.
+
+★★ MEASURED AFTER BOTH — **EVERY REGION OF EVERY EMITTER-GENERATED LISTING IS PROVABLY OPTIMAL**:
+
+    01_primer 27/27   ex_DJ 14/14   10_DJ 31/31
+    30_MeasAdder 29/29   ex_MeasAdder 28/28   20_Grover 26/26      → 155 of 155
+    corpus total 158/161 (was 155/161)
+
+⚠ THE THREE THAT REMAIN ARE NOT EMITTER OUTPUT: `drawOne` (96_), `patchRound` and
+  `<program>:for r` (95_) are HAND-WRITTEN schedules, and `60_GE2021`'s `surfaceRound` (5 356
+  tasks) is deliberately SERIAL because its idle-extraction background exceeds the decoder
+  supply.  Their gaps say nothing about the scheduler.
+★ `60_GE2021` IS ALSO THE ONE REGION WHERE THE **AREA** HALF BINDS: area 182 000 against a
+  critical path of 35 325.  Every other region measured is dependence-bound, which is the
+  empirical reason both halves of `lowerBound` are kept.
+
+⚠⚠ "EVERYTHING IS TIGHT" IS EXACTLY WHEN A TIGHTNESS PREDICATE MUST BE RE-TESTED FOR VACUITY.
+  The `delayBy` control below still refuses a schedule with one instruction pushed later, and
+  §11b's saturated pair still exercises the resource conjunct.  Both re-checked at this point. -/
 #guard FormalRV.QParamSpecSys.scheduleTight P3 FormalRV.QParamSpecSys.noBackground srCap srTasks
 #guard (FormalRV.QParamSpecSys.slackOps P3 FormalRV.QParamSpecSys.noBackground
           srCap srTasks).length == 0
