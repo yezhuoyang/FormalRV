@@ -1192,6 +1192,33 @@ theorem valN_prod_is_satisfiable (de : DefEnv) (fuel : Nat) (c : Ctx) :
           (valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])) (valN_lit _ _ _ _))]
   congr 1
 
+/-- ★★★★★ **A `(-1)^…` SIGN, EVALUATED.**  ⚠ `valN_pow` cannot do this: its base has to be a
+    NATURAL, and a sign's base is not.  `SExpr.pow` is a `zpow`, so the whole content is that a
+    natural-valued exponent makes it an ordinary `pow` — which is what every sign row then reasons
+    about with `pow_add` / `Even`.
+
+    ★ Stated for `(-1)` alone rather than for a general base, because that is the only non-natural
+    base the corpus's `ensures` scalars use, and a general statement would have to carry a
+    `≠ 0` side condition no row can discharge from a parse. -/
+theorem valN_pow_neg_one (de : DefEnv) (fuel : Nat) (c : Ctx) (e : SExpr) (n : Nat)
+    (he : SExpr.evalF de fuel c e = (n : ℂ)) :
+    SExpr.evalF de fuel c ((SExpr.neg (SExpr.lit 1)).pow e) = (-1 : ℂ) ^ n := by
+  simp only [SExpr.evalF, he, toI_cast]
+  rw [zpow_natCast]
+  norm_num
+
+/-- ⚠⚠ ANTI-VACUITY, AND AT AN **ODD** EXPONENT.  A sign lemma checked only at an even exponent
+    would be satisfied by the constant `1`; `Σ i < 3 . i` is `3`, and `(-1)³ = -1`. -/
+theorem valN_pow_neg_one_is_satisfiable (de : DefEnv) (fuel : Nat) (c : Ctx) :
+    SExpr.evalF de fuel c
+        ((SExpr.neg (SExpr.lit 1)).pow (SExpr.sum "i" (SExpr.lit 3) (SExpr.var "i")))
+      = (-1 : ℂ) := by
+  rw [valN_pow_neg_one de fuel c _ 3
+    (valN_sum de fuel c "i" (SExpr.lit 3) (SExpr.var "i") 3 (fun k => k)
+      (valN_lit _ _ _ _)
+      (fun k _ => valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])))]
+  norm_num
+
 /-- ★ **THE `List.foldl` `valN_sum` HANDS BACK IS A `Finset.range` SUM.**
 
 ⚠ Needed because the two halves of the resource rail speak different dialects: `SExpr.evalF`'s

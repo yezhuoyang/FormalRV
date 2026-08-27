@@ -22,6 +22,9 @@
     Semantic.RunwayAdd     `gRunwayAdd`  — the piece loop; its layout/frame/fold are SHARED, in
                            `QParamSpec.Corpus.RunwayAddBasis`, because `80_CainXu2026.prog`'s
                            `qclaRunwayAddC` has the same layout with a different piece adder
+    Semantic.MaskedPhaseFlips  `maskedPhaseFlips` — the lane's first SIGN row; the CZ grid
+                           itself is `QParamSpec.Corpus.CZBasis`, over the generic
+                           ascending product `QParamSpec.Corpus.AscProductBasis`
 
   ⚠ EACH PART BINDS THE `.prog` ITSELF.  `scripts/survey_basis_rows.py` scans only Lean files that
   bind it, so a row in a file with no `qparmspec_def` would be PROVED AND UNCOUNTED.
@@ -38,3 +41,4 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.PowerProduct
 import FormalRV.Audit.GidneyEkera2021.Semantic.RelocAdder
 import FormalRV.Audit.GidneyEkera2021.Semantic.CosetPrep
 import FormalRV.Audit.GidneyEkera2021.Semantic.RunwayAdd
+import FormalRV.Audit.GidneyEkera2021.Semantic.MaskedPhaseFlips
