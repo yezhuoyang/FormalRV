@@ -82,13 +82,15 @@
   §18 the COMPOSITE, LOWERED — the four-call body reaches `carryGate`, and the four round lemmas
   are env-generic (literal args) so `qclaCarry`'s SIX-parameter frame can cite them.
 
-  NOT DONE — the composite's ACTION and the row.  ★ The chain is assembled from pieces that all
-  exist: §7 gives `f₁`'s blocks, §14 gives `f₂`'s odd-valuation wires, §16 at `s = 0` gives
-  `f₃ (qz + j) = cPG j` for EVERY `1 ≤ j ≤ n`, and nothing writes `qb` at all.  ⚠ ONE PIECE IS
-  GENUINELY MISSING: the FRAME for the P inverse.  §17 restores `qx` from the state the P rounds
-  left, but the actual input is that state AFTER the G and C rounds — which agree with it on
-  `qb ∪ qx` (they write only `qz`) but are not equal to it.  What is needed is that the P-inverse
-  tree's action on `qx` depends only on the input restricted to `qb ∪ qx`.
+  §19 the FRAME for the P inverse — the obligation §18 named, now closed.  `pInv_restores_framed`
+  says the ancilla comes back even though the uncompute's input is only AGREED with the forward
+  pass's output on `qb ∪ qx`, which is all the G and C rounds leave intact.
+
+  NOT DONE — the composite's ACTION and the row itself.  ★ Every ingredient now exists: §7 gives
+  `f₁`'s propagate blocks, §14 gives `f₂`'s odd-valuation wires, §16 at `s = 0` gives
+  `f₃ (qz + j) = cPG j` for EVERY `1 ≤ j ≤ n`, §19 returns `qx` to `|0⟩`, and nothing writes `qb`
+  at all.  What remains is CHAINING them across the four stages and discharging `specTriple`
+  through `specTriple_of_conjugation` — assembly, with no missing lemma.
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
@@ -1864,5 +1866,115 @@ theorem applyNat_carryGate (n lg qb st qz qx : Nat) (f : BasisFn) :
           (Gate.applyNat (downGate (cLevelGate n qb st qz qx) Gate.I lg)
             (Gate.applyNat (ascGate (gLevelGate n qb st qz qx) lg)
               (Gate.applyNat (ascGate (pLevelGate n qb st qx) (lg - 1)) f))) := rfl
+
+/-! ## §19 THE FRAME FOR THE P INVERSE — the last obligation before the row
+
+⚠⚠ §17 restores `qx` from the state THE P ROUNDS LEFT.  In `qclaCarry` the uncompute's actual
+input is that state after the G and C rounds have run: it AGREES with it on `qb ∪ qx` (those rounds
+write only `qz`) without being EQUAL to it.  Turning agreement-before into agreement-after is what
+`Rail.downGate_frame` does, and `pFrame` is the relation it is instantiated at. -/
+
+/-- the two bands the P tree reads and writes — and NOTHING else is asserted about the states. -/
+def pFrame (n qb st qx : Nat) (f g : BasisFn) : Prop :=
+  (∀ i, i < n → f (qb + st * i) = g (qb + st * i)) ∧ (∀ w, w < n → f (qx + w) = g (qx + w))
+
+theorem pLevelGate_frame (n qb st qx : Nat) (hst : 0 < st)
+    (hqbx : ∀ i, i < n → ∀ w, w < n → qb + st * i ≠ qx + w)
+    (k : Nat) (f g : BasisFn) (h : pFrame n qb st qx f g) :
+    pFrame n qb st qx (Gate.applyNat (pLevelGate n qb st qx k) f)
+      (Gate.applyNat (pLevelGate n qb st qx k) g) := by
+  obtain ⟨hb, hx⟩ := h
+  cases k with
+  | zero =>
+      have hmul : n / 2 * 2 ≤ n := Nat.div_mul_le_self n 2
+      rw [show pLevelGate n qb st qx 0
+          = ccxLevel (qb + 2 * st) (2 * st) (qb + 3 * st) (2 * st)
+              (qx + pBase n 0 + 1) 1 (n / 2 ^ 1 - 1) from rfl, pBase_zero,
+        show n / 2 ^ 1 - 1 = n / 2 - 1 from by norm_num]
+      have hct : ∀ i, i < n / 2 - 1 → ∀ j, j < n / 2 - 1 →
+          qb + 2 * st + 2 * st * i ≠ qx + 0 + 1 + 1 * j := by
+        intro i hi j hj
+        rw [show qb + 2 * st + 2 * st * i = qb + st * (2 * (1 + i)) from by ring,
+          show qx + 0 + 1 + 1 * j = qx + (1 + j) from by ring]
+        exact hqbx (2 * (1 + i)) (by omega) (1 + j) (by omega)
+      have hdt : ∀ i, i < n / 2 - 1 → ∀ j, j < n / 2 - 1 →
+          qb + 3 * st + 2 * st * i ≠ qx + 0 + 1 + 1 * j := by
+        intro i hi j hj
+        rw [show qb + 3 * st + 2 * st * i = qb + st * (2 * (1 + i) + 1) from by ring,
+          show qx + 0 + 1 + 1 * j = qx + (1 + j) from by ring]
+        exact hqbx (2 * (1 + i) + 1) (by omega) (1 + j) (by omega)
+      have hc : ∀ i, i < n / 2 - 1 → f (qb + 2 * st + 2 * st * i)
+          = g (qb + 2 * st + 2 * st * i) := by
+        intro i hi
+        rw [show qb + 2 * st + 2 * st * i = qb + st * (2 * (1 + i)) from by ring]
+        exact hb (2 * (1 + i)) (by omega)
+      have hd : ∀ i, i < n / 2 - 1 → f (qb + 3 * st + 2 * st * i)
+          = g (qb + 3 * st + 2 * st * i) := by
+        intro i hi
+        rw [show qb + 3 * st + 2 * st * i = qb + st * (2 * (1 + i) + 1) from by ring]
+        exact hb (2 * (1 + i) + 1) (by omega)
+      exact ⟨fun i hi => ccxLevel_frame _ _ _ _ _ _ (by omega) _ hct hdt f g hc hd _ (hb i hi),
+             fun w hw => ccxLevel_frame _ _ _ _ _ _ (by omega) _ hct hdt f g hc hd _ (hx w hw)⟩
+  | succ t =>
+      have hhalf : n / 2 ^ (t + 2) = n / 2 ^ (t + 1) / 2 := by
+        rw [show t + 2 = (t + 1) + 1 from by omega, pow_succ, Nat.div_div_eq_div_mul]
+      have hcell : ∀ i, i < n / 2 ^ (t + 2) - 1 → 2 * (1 + i) + 1 < n / 2 ^ (t + 1) := by
+        intro i hi
+        generalize hA : n / 2 ^ (t + 1) = A at hhalf ⊢
+        omega
+      rw [show pLevelGate n qb st qx (t + 1)
+          = ccxLevel (qx + pBase n t + 2) 2 (qx + pBase n t + 3) 2
+              (qx + pBase n (t + 1) + 1) 1 (n / 2 ^ (t + 2) - 1) from rfl]
+      have hct : ∀ i, i < n / 2 ^ (t + 2) - 1 → ∀ j, j < n / 2 ^ (t + 2) - 1 →
+          qx + pBase n t + 2 + 2 * i ≠ qx + pBase n (t + 1) + 1 + 1 * j := by
+        intro i hi j _
+        have h1 : pBase n t + (2 * (1 + i)) < pBase n (t + 1) + 1 :=
+          pBlock_lt n t (t + 1) (2 * (1 + i)) (by omega) (by have := hcell i hi; omega)
+        omega
+      have hdt : ∀ i, i < n / 2 ^ (t + 2) - 1 → ∀ j, j < n / 2 ^ (t + 2) - 1 →
+          qx + pBase n t + 3 + 2 * i ≠ qx + pBase n (t + 1) + 1 + 1 * j := by
+        intro i hi j _
+        have h1 : pBase n t + (2 * (1 + i) + 1) < pBase n (t + 1) + 1 :=
+          pBlock_lt n t (t + 1) (2 * (1 + i) + 1) (by omega) (hcell i hi)
+        omega
+      have hc : ∀ i, i < n / 2 ^ (t + 2) - 1 → f (qx + pBase n t + 2 + 2 * i)
+          = g (qx + pBase n t + 2 + 2 * i) := by
+        intro i hi
+        rw [show qx + pBase n t + 2 + 2 * i = qx + (pBase n t + 2 * (1 + i)) from by ring]
+        exact hx _ (pBlock_lt_n n t (2 * (1 + i)) (by have := hcell i hi; omega))
+      have hd : ∀ i, i < n / 2 ^ (t + 2) - 1 → f (qx + pBase n t + 3 + 2 * i)
+          = g (qx + pBase n t + 3 + 2 * i) := by
+        intro i hi
+        rw [show qx + pBase n t + 3 + 2 * i = qx + (pBase n t + (2 * (1 + i) + 1)) from by ring]
+        exact hx _ (pBlock_lt_n n t (2 * (1 + i) + 1) (hcell i hi))
+      exact ⟨fun i hi => ccxLevel_frame _ _ _ _ _ _ (by omega) _ hct hdt f g hc hd _ (hb i hi),
+             fun w hw => ccxLevel_frame _ _ _ _ _ _ (by omega) _ hct hdt f g hc hd _ (hx w hw)⟩
+
+/-- ★★★★★ **THE WHOLE P-INVERSE TREE CARRIES THE FRAME.** -/
+theorem pInvTree_frame (n qb st qx : Nat) (hst : 0 < st)
+    (hqbx : ∀ i, i < n → ∀ w, w < n → qb + st * i ≠ qx + w) (lg : Nat) (f g : BasisFn)
+    (h : pFrame n qb st qx f g) :
+    pFrame n qb st qx
+      (Gate.applyNat (downGate (pInvLevelGate n qb st qx) Gate.I lg) f)
+      (Gate.applyNat (downGate (pInvLevelGate n qb st qx) Gate.I lg) g) :=
+  downGate_frame (P := pFrame n qb st qx) (pInvLevelGate n qb st qx)
+    (fun k a b hab => by
+      cases k with
+      | zero => exact hab
+      | succ j => exact pLevelGate_frame n qb st qx hst hqbx j a b hab)
+    lg Gate.I (fun _ _ hab => hab) f g h
+
+/-- ★★★★★★ **THE ANCILLA COMES BACK, ACROSS THE ROUNDS IN BETWEEN.**  This is §17 with the frame
+applied: the uncompute's input need only AGREE with the forward pass's output on `qb ∪ qx`. -/
+theorem pInv_restores_framed (n qb st qx lg : Nat) (hst : 0 < st)
+    (hqbx : ∀ i, i < n → ∀ w, w < n → qb + st * i ≠ qx + w) (f h : BasisFn)
+    (hagree : pFrame n qb st qx h (Gate.applyNat (ascGate (pLevelGate n qb st qx) lg) f)) :
+    ∀ w, w < n →
+      Gate.applyNat (downGate (pInvLevelGate n qb st qx) Gate.I (lg + 1)) h (qx + w)
+        = f (qx + w) := by
+  intro w hw
+  have hfr := pInvTree_frame n qb st qx hst hqbx (lg + 1) h
+    (Gate.applyNat (ascGate (pLevelGate n qb st qx) lg) f) hagree
+  rw [hfr.2 w hw, pInv_restores n qb st qx lg hst hqbx f]
 
 end FormalRV.Audit.CainXu2026.SemanticProof

@@ -2820,6 +2820,44 @@ theorem downGate_ascGate_cancel (L : Nat → Gate)
 theorem downGate_ascGate_cancel_is_not_rfl :
     downGate (fun k => Gate.X k) Gate.I 2 ≠ ascGate (fun k => Gate.X k) 2 := by decide
 
+/-- ★★★★★★ **A FRAME CARRIES THROUGH A DESCENDING TREE.**  If every cell preserves a relation
+between two states, so does the whole tree.
+
+⚠⚠ **THIS IS THE LEMMA A COMPUTE/UNCOMPUTE PAIR NEEDS AND `downGate_ascGate_cancel` DOES NOT
+SUPPLY.**  That one restores the ancilla from the state the FORWARD pass left.  In a real gadget
+something else runs in between — `qclaCarry`'s G and C rounds — and the uncompute's input only
+AGREES with that state on the bands it reads, without being equal to it.  Turning agreement-before
+into agreement-after is exactly this induction, and nothing weaker will do.
+
+★ `P` is arbitrary: the caller supplies "these two states agree on the wires this tree reads and
+writes", which is a statement about ITS layout and not about `Gate`. -/
+theorem downGate_frame {P : BasisFn → BasisFn → Prop} (L : Nat → Gate)
+    (hL : ∀ (k : Nat) (f g : BasisFn), P f g →
+      P (Gate.applyNat (L k) f) (Gate.applyNat (L k) g)) :
+    ∀ (m : Nat) (seed : Gate),
+      (∀ f g : BasisFn, P f g → P (Gate.applyNat seed f) (Gate.applyNat seed g)) →
+      ∀ f g : BasisFn, P f g →
+        P (Gate.applyNat (downGate L seed m) f) (Gate.applyNat (downGate L seed m) g) := by
+  intro m
+  induction m with
+  | zero => intro seed hs f g h; exact hs f g h
+  | succ M ih =>
+      intro seed hs f g h
+      show P (Gate.applyNat (downGate L (Gate.seq seed (L M)) M) f) _
+      exact ih (Gate.seq seed (L M)) (fun a b hab => hL M _ _ (hs a b hab)) f g h
+
+/-- ⚠ ANTI-VACUITY: the frame rule fires on a real tree and a real relation — two states that agree
+    at wire `0` still agree there after two `X`s on wire `1`. -/
+theorem downGate_frame_is_satisfiable (f g : BasisFn) (h : f 0 = g 0) :
+    Gate.applyNat (downGate (fun _ => Gate.X 1) Gate.I 2) f 0
+      = Gate.applyNat (downGate (fun _ => Gate.X 1) Gate.I 2) g 0 :=
+  downGate_frame (P := fun a b => a 0 = b 0) (fun _ => Gate.X 1)
+    (fun _ a b hab => by
+      show update a 1 _ 0 = update b 1 _ 0
+      rw [update_neq _ _ _ _ (by omega), update_neq _ _ _ _ (by omega)]
+      exact hab)
+    2 Gate.I (fun _ _ hab => hab) f g h
+
 /-! ### §12b″ ★★★★★★ `Gate.WellTyped` FOR THE THREE LOOP TREES — the fact §12c asks for, and the
 one none of the three shapes shipped
 

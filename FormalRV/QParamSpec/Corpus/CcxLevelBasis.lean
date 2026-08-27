@@ -155,6 +155,29 @@ theorem ccxLevel_involutive_is_satisfiable :
   rw [ccxLevel_involutive 0 1 3 1 6 1 (by omega) 3
     (fun i _ j _ => by omega) (fun i _ j _ => by omega) (fun _ => true)]
 
+/-- ★★★★★★ **A LEVEL READS ONLY ITS OWN WIRES.**  Two states that agree on this level's controls,
+and at the wire being asked about, agree there afterwards.
+
+⚠ This is the FRAME a compute/uncompute pair needs across an intervening stage: the uncompute's
+input is not the forward pass's output, only something that AGREES with it on the bands this level
+touches.  `ccxLevel_involutive` alone cannot bridge that. -/
+theorem ccxLevel_frame (ca cs da ds ta ts : Nat) (hts : 0 < ts) (m : Nat)
+    (hct : ∀ i, i < m → ∀ j, j < m → ca + cs * i ≠ ta + ts * j)
+    (hdt : ∀ i, i < m → ∀ j, j < m → da + ds * i ≠ ta + ts * j)
+    (f g : BasisFn)
+    (hc : ∀ i, i < m → f (ca + cs * i) = g (ca + cs * i))
+    (hd : ∀ i, i < m → f (da + ds * i) = g (da + ds * i))
+    (w : Nat) (hw : f w = g w) :
+    Gate.applyNat (ccxLevel ca cs da ds ta ts m) f w
+      = Gate.applyNat (ccxLevel ca cs da ds ta ts m) g w := by
+  by_cases hcase : ∃ i, i < m ∧ w = ta + ts * i
+  · obtain ⟨i, hi, rfl⟩ := hcase
+    rw [ccxLevel_at ca cs da ds ta ts hts f m hct hdt i hi,
+      ccxLevel_at ca cs da ds ta ts hts g m hct hdt i hi, hc i hi, hd i hi, hw]
+  · simp only [not_exists, not_and] at hcase
+    rw [ccxLevel_off ca cs da ds ta ts f w m (fun k hk => hcase k hk),
+      ccxLevel_off ca cs da ds ta ts g w m (fun k hk => hcase k hk), hw]
+
 /-! ## §4 WELL-TYPEDNESS -/
 
 /-- ⚠ `Gate.WellTyped` for a `CCX` wants THREE bounds and THREE distinctness facts, and the row has
