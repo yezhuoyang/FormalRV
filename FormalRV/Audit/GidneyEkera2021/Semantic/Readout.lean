@@ -194,36 +194,12 @@ theorem readout_env_numbers :
   ∧ roNEg.eval
         [("bits",1),("gSep",1),("pieceLen",1),("pBase",0),("wBase",4),("numMults",1),("cb",8)] []
       = 3 := ⟨rfl, rfl⟩
-/-! ### §4c THE THREE `define`s `regWidth` STANDS ON, PINNED
+/-! ### §4c THE THREE `define`s `regWidth` STANDS ON
 
-⚠⚠ **`simp [geDefs]` CANNOT BE USED INSIDE THE FILE THAT DECLARES `geDefs`** — a `qparmspec_defs`
-constant has no equation lemmas yet at that point and Lean answers
-`enableRealizationsForConst must be called first`.  From a DOWNSTREAM module the same `simp` works,
-which is exactly the trap: the tactic that works in a probe fails in the lane.
-
-★ `rfl` HAS NO SUCH PROBLEM — the kernel computes `List.find?` on the concrete `geDefs` directly.
-So the three lookups are pinned here and REWRITTEN into the evaluation below, and the pins double
-as drift detectors: if `60_GE2021.prog` re-spells any of these `define`s, this breaks first. -/
-
-/-- the three `define` bodies, named so each structure instance fits on ONE line.
-⚠ A multi-line `{ params := …,` / `body := … }` inside a tuple ENDS AT THE LINE BREAK — Lean 4
-reads the continuation as a new term and reports `unexpected identifier; expected '}'`. -/
-def geRegWidthBody : SExpr :=
-  (SExpr.app "pieceCount" [.var "bits", .var "gSep"]).mul
-    (((SExpr.lit 2).mul (.var "pieceLen")).add (.lit 1))
-
-def gePieceCountBody : SExpr := SExpr.app "ceilDiv" [.var "bits", .var "gSep"]
-
-def geCeilDivBody : SExpr := (((SExpr.var "x").add (.var "y")).sub (.lit 1)).fdiv (.var "y")
-
-theorem ge_regWidth_lookup : geDefs.find? (fun p => p.1 == "regWidth")
-    = some ("regWidth", { params := ["bits", "gSep", "pieceLen"], body := geRegWidthBody }) := rfl
-
-theorem ge_pieceCount_lookup : geDefs.find? (fun p => p.1 == "pieceCount")
-    = some ("pieceCount", { params := ["bits", "gSep"], body := gePieceCountBody }) := rfl
-
-theorem ge_ceilDiv_lookup : geDefs.find? (fun p => p.1 == "ceilDiv")
-    = some ("ceilDiv", { params := ["x", "y"], body := geCeilDivBody }) := rfl
+★ `regWidth`, `pieceCount` and `ceilDiv` — and their three `rfl` lookup pins — live in
+`Semantic.Bindings`.  They moved there when `gRunwayAdd` became the second row to read them, which
+is the rule that file's header states: a pin more than one row needs belongs with the binding.
+They are rewritten into the evaluations below exactly as before. -/
 
 /-- the witness context: `bits=1, gSep=1, pieceLen=1, pBase=0, wBase=4, numMults=1, cb=8`. -/
 noncomputable def roCtx : Ctx :=

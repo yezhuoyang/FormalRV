@@ -11,6 +11,9 @@
     Semantic.SmallRows     `holdCtrl`, `hadamards`
     Semantic.Readout       `readout`, `gExpAllMeasure`   (both MEASURING rows)
     Semantic.PowerProduct  `powerProduct` — model, value chain, act, 2-D induction, lowering
+    Semantic.RunwayAdd     `gRunwayAdd`  — the piece loop; its layout/frame/fold are SHARED, in
+                           `QParamSpec.Corpus.RunwayAddBasis`, because `80_CainXu2026.prog`'s
+                           `qclaRunwayAddC` has the same layout with a different piece adder
 
   ⚠ EACH PART BINDS THE `.prog` ITSELF.  `scripts/survey_basis_rows.py` scans only Lean files that
   bind it, so a row in a file with no `qparmspec_def` would be PROVED AND UNCOUNTED.
@@ -24,3 +27,4 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.CopyWindow
 import FormalRV.Audit.GidneyEkera2021.Semantic.SmallRows
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout
 import FormalRV.Audit.GidneyEkera2021.Semantic.PowerProduct
+import FormalRV.Audit.GidneyEkera2021.Semantic.RunwayAdd

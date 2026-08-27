@@ -47,4 +47,29 @@ theorem ge_bit_lookup : geDefs.find? (fun p => p.1 == "bit")
                      body := SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2) }) := rfl
 
 
+/-- ★★ the THREE `define`s of the runway layout — `readout` and `gRunwayAdd` both read them, so by
+the rule above their pins live HERE rather than in whichever row needed them first.
+
+⚠⚠ `SExpr.evalF`'s `.app` arm resolves a `define` through `geDefs.find?`, and **A `define` THAT
+DOES NOT RESOLVE EVALUATES TO `0`, SILENTLY** — a renamed or deleted `pieceCount` would not make a
+row FALSE, it would collapse every band to width `0` and make the row VACUOUS.  These three `rfl`s
+are what turn that into a red build. -/
+def geRegWidthBody : SExpr :=
+  (SExpr.app "pieceCount" [.var "bits", .var "gSep"]).mul
+    (((SExpr.lit 2).mul (.var "pieceLen")).add (.lit 1))
+
+def gePieceCountBody : SExpr := SExpr.app "ceilDiv" [.var "bits", .var "gSep"]
+
+def geCeilDivBody : SExpr := (((SExpr.var "x").add (.var "y")).sub (.lit 1)).fdiv (.var "y")
+
+theorem ge_regWidth_lookup : geDefs.find? (fun p => p.1 == "regWidth")
+    = some ("regWidth", { params := ["bits", "gSep", "pieceLen"], body := geRegWidthBody }) := rfl
+
+theorem ge_pieceCount_lookup : geDefs.find? (fun p => p.1 == "pieceCount")
+    = some ("pieceCount", { params := ["bits", "gSep"], body := gePieceCountBody }) := rfl
+
+theorem ge_ceilDiv_lookup : geDefs.find? (fun p => p.1 == "ceilDiv")
+    = some ("ceilDiv", { params := ["x", "y"], body := geCeilDivBody }) := rfl
+
+
 end FormalRV.Audit.GidneyEkera2021.SemanticProof
