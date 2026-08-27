@@ -65,11 +65,14 @@
   §15 the C ROUNDS lowered — the file's first DESCENDING loop — plus `applyNat_cRun_succ`, the
   outer peel the C-rounds induction will recurse on.
 
-  NOT DONE — the C-ROUNDS induction itself, the P inverse, and the composite.  ★ The shape is now
-  clear: `applyNat_cRun_succ` runs the HIGHER levels first and level `s` last, so the invariant is
-  “after the levels `s+d-1 … s`, every multiple of `2^s` holds `cPG`”, with three cases at the step
-  — an EVEN multiple (untouched, from the IH), `u = 1` (never targeted: the loop starts at `r = 1`,
-  and the G rounds already left `cPG` there), and an odd `u ≥ 3` (the C level's own cell).
+  §16 **the C-rounds INVARIANT** — the third of the four measured invariants.  After the levels
+  `s+d-1 … s`, every multiple of `2^s` holds `cPG`.  Three cases at the step, and only ONE is the
+  circuit doing work: an EVEN multiple (untouched, from the IH), `u = 1` (never targeted — and that
+  is exactly why `qclaCLevel` starts its loop at `r = 1`: the G rounds already left `cPG` on the
+  tree's leftmost wire at every level), and an odd `u ≥ 3` (the C level's own cell, i.e. §13).
+
+  NOT DONE — the P INVERSE (a second descending loop, and the only remaining invariant: `qx`
+  returns to `|0⟩`) and the COMPOSITE (four `Com.useq`s, each of whose halves is now proved).
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
@@ -1469,5 +1472,204 @@ theorem applyNat_cRun_succ (n qb st qz qx : Nat) (f : BasisFn) (s d : Nat) :
   rw [downGate_succ_outer (fun k => cLevelGate n qb st qz qx (k + s)) d Gate.I]
   show Gate.applyNat (cLevelGate n qb st qz qx (0 + s)) _ = _
   rw [Nat.zero_add, hfam]
+
+/-! ## §16 WHAT THE C ROUNDS COMPUTE
+
+★ THE INVARIANT: after the levels `s+d−1 … s` have run, EVERY MULTIPLE OF `2^s` holds `cPG`.
+
+⚠ Three cases at the step, and only one of them is the circuit doing work:
+  - `u` EVEN — the wire is a multiple of `2^(s+1)`, level `s` never targets it, and the IH has it;
+  - `u = 1` — never targeted either (the loop starts at `r = 1`), and it is ALREADY `cPG` because
+    the G rounds left `gSpan p g (2^s − 2^s) (2^s) = gSpan p g 0 (2^s)` there;
+  - `u = 2r+1`, `r ≥ 1` — level `s`'s own cell, which is §13.
+
+★ THE `u = 1` CASE IS WHY `qclaCLevel` CAN START ITS LOOP AT `r = 1`: the tree's leftmost wire at
+every level is already finished the moment the G rounds end.  A reader who assumed the loop was
+`0`-based would be looking for a gate that does not exist. -/
+
+/-- ★ one C level touches only the ODD multiples of `2^e` strictly above `2^e` itself.
+
+⚠ THE `≤ n` CLAUSE IS CARRIED, not dropped: the transports below need it (`hqbz`/`hqxz` are stated
+for wire indices inside the register), and it is available because a cell's index is bounded by the
+level's own trip count. -/
+theorem cLevelGate_off (n qb st qz qx e : Nat) (f : BasisFn) (w : Nat)
+    (hw : ∀ r, 1 ≤ r → 2 ^ e * (2 * r + 1) ≤ n → w ≠ qz + 2 ^ e * (2 * r + 1)) :
+    Gate.applyNat (cLevelGate n qb st qz qx e) f w = f w := by
+  have hfitcell : ∀ (E k : Nat), k < (n / 2 ^ E + 1) / 2 - 1 →
+      2 ^ E * (2 * (1 + k) + 1) ≤ n := by
+    intro E k hk
+    have h1 : 2 * (1 + k) + 1 ≤ n / 2 ^ E := by
+      generalize hA : n / 2 ^ E = A at hk ⊢
+      omega
+    have h2 : 2 ^ E * (2 * (1 + k) + 1) ≤ 2 ^ E * (n / 2 ^ E) := Nat.mul_le_mul_left _ h1
+    have h3 : 2 ^ E * (n / 2 ^ E) ≤ n := by
+      rw [Nat.mul_comm]; exact Nat.div_mul_le_self n (2 ^ E)
+    omega
+  cases e with
+  | zero =>
+      refine ccxLevel_off _ _ _ _ _ _ f w _ (fun k hk => ?_)
+      rw [show qz + 3 + 2 * k = qz + 2 ^ 0 * (2 * (1 + k) + 1) from by norm_num; ring]
+      exact hw (1 + k) (by omega) (hfitcell 0 k (by simpa using hk))
+  | succ t =>
+      refine ccxLevel_off _ _ _ _ _ _ f w _ (fun k hk => ?_)
+      rw [show qz + 3 * 2 ^ (t + 1) + 2 ^ (t + 2) * k
+          = qz + 2 ^ (t + 1) * (2 * (1 + k) + 1) from by
+        rw [show (2 : Nat) ^ (t + 2) = 2 ^ (t + 1) * 2 from by ring]; ring]
+      exact hw (1 + k) (by omega) (hfitcell (t + 1) k hk)
+
+theorem cRun_off (n qb st qz qx : Nat) (f : BasisFn) (w : Nat) :
+    ∀ d s, (∀ e, s ≤ e → e < s + d → ∀ r, 1 ≤ r → 2 ^ e * (2 * r + 1) ≤ n →
+              w ≠ qz + 2 ^ e * (2 * r + 1)) →
+      Gate.applyNat (downGate (fun k => cLevelGate n qb st qz qx (k + s)) Gate.I d) f w
+        = f w := by
+  intro d
+  induction d with
+  | zero => intro _ _; rfl
+  | succ D ih =>
+      intro s hw
+      rw [applyNat_cRun_succ n qb st qz qx f s D,
+        cLevelGate_off n qb st qz qx s _ w
+          (fun r hr hfit => hw s (by omega) (by omega) r hr hfit),
+        ih (s + 1) (fun e h1 h2 r hr hfit => hw e (by omega) (by omega) r hr hfit)]
+
+/-- ★★ a wire of valuation EXACTLY `s` is untouched by every level STRICTLY ABOVE `s`. -/
+theorem cRun_off_odd (n qb st qz qx : Nat) (f : BasisFn) (s u d : Nat) (hodd : u % 2 = 1) :
+    Gate.applyNat (downGate (fun k => cLevelGate n qb st qz qx (k + (s + 1))) Gate.I d) f
+        (qz + 2 ^ s * u) = f (qz + 2 ^ s * u) :=
+  cRun_off n qb st qz qx f _ d (s + 1) (fun e h1 _ r _ _ he =>
+    two_pow_odd_ne s (e - 1) u (2 * r + 1) hodd (by omega)
+      (by rw [show e - 1 + 1 = e from by omega]; omega))
+
+set_option maxHeartbeats 4000000 in
+/-- ★★★★★★ **AFTER THE C LEVELS `s+d−1 … s`, EVERY MULTIPLE OF `2^s` HOLDS `cPG`** — the third of
+the four measured invariants.
+
+⚠ `hlg` (`n < 2·2^lg`) is the artifact's own `requires`, and it is what makes the BASE case true:
+at `s = lg` the only multiple of `2^lg` in `(0, n]` is `2^lg` itself, which the G rounds already
+left finished. -/
+theorem cRounds_value (n qb st qz qx p g lg : Nat) (hst : 0 < st) (f : BasisFn)
+    (hlg : n < 2 * 2 ^ lg)
+    (hzA : ∀ e u, u % 2 = 1 → 1 ≤ u → 2 ^ e * u ≤ n →
+      f (qz + 2 ^ e * u) = gSpan p g (2 ^ e * u - 2 ^ e) (2 ^ e))
+    (hxf : ∀ t r, 1 ≤ r → r < n / 2 ^ (t + 1) →
+      f (qx + pBase n t + r) = pSpan p (2 ^ (t + 1) * r) (2 ^ (t + 1)))
+    (hbits : ∀ i, i < n → f (qb + st * i) = Nat.testBit p i)
+    (hqbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
+    (hqxz : ∀ w, w < n → ∀ j, j ≤ n → qx + w ≠ qz + j) :
+    ∀ d s, s + d = lg → ∀ u, 1 ≤ u → 2 ^ s * u ≤ n →
+      Gate.applyNat (downGate (fun k => cLevelGate n qb st qz qx (k + s)) Gate.I d) f
+          (qz + 2 ^ s * u)
+        = gSpan p g 0 (2 ^ s * u) := by
+  intro d
+  induction d with
+  | zero =>
+      intro s hs u hu1 hfit
+      have hu : u = 1 := by
+        by_contra hne
+        have h2 : (2 : Nat) ^ s * 2 ≤ 2 ^ s * u := Nat.mul_le_mul_left _ (by omega)
+        have : (2 : Nat) ^ s * 2 = 2 * 2 ^ lg := by rw [show s = lg from by omega]; ring
+        omega
+      subst hu
+      show f _ = _
+      rw [hzA s 1 (by norm_num) (by omega) hfit, Nat.mul_one, Nat.sub_self]
+  | succ D ih =>
+      intro s hs u hu1 hfit
+      rw [applyNat_cRun_succ n qb st qz qx f s D]
+      have hIH : ∀ v, 1 ≤ v → 2 ^ (s + 1) * v ≤ n →
+          Gate.applyNat (downGate (fun k => cLevelGate n qb st qz qx (k + (s + 1))) Gate.I D) f
+              (qz + 2 ^ (s + 1) * v)
+            = gSpan p g 0 (2 ^ (s + 1) * v) := ih (s + 1) (by omega)
+      rcases Nat.even_or_odd u with he | ho
+      · -- ⭐ CASE 1: `u` EVEN — a multiple of `2^(s+1)`, which level `s` never targets.
+        obtain ⟨v, hv⟩ := he
+        have hv' : u = 2 * v := by omega
+        have hvpos : 1 ≤ v := by omega
+        have heq : (2 : Nat) ^ s * u = 2 ^ (s + 1) * v := by rw [hv', pow_succ]; ring
+        rw [heq, cLevelGate_off n qb st qz qx s _ _ (fun r hr _ he2 => by
+          have hc : (2 : Nat) ^ s * (2 * v) = 2 ^ s * (2 * r + 1) := by
+            have : (2 : Nat) ^ (s + 1) * v = 2 ^ s * (2 * v) := by rw [pow_succ]; ring
+            omega
+          have := Nat.eq_of_mul_eq_mul_left (Nat.two_pow_pos s) hc
+          omega), hIH v hvpos (by omega)]
+      · have hoddm : u % 2 = 1 := Nat.odd_iff.mp ho
+        rcases Nat.lt_or_ge u 3 with hlt | hge
+        · -- ⭐ CASE 2: `u = 1` — the leftmost wire, never targeted, already `cPG`.
+          have hu : u = 1 := by omega
+          subst hu
+          rw [cLevelGate_off n qb st qz qx s _ _ (fun r hr _ he2 => by
+            have hc : (2 : Nat) ^ s * 1 = 2 ^ s * (2 * r + 1) := by omega
+            have := Nat.eq_of_mul_eq_mul_left (Nat.two_pow_pos s) hc
+            omega),
+            cRun_off_odd n qb st qz qx f s 1 D (by norm_num),
+            hzA s 1 (by norm_num) (by omega) hfit, Nat.mul_one, Nat.sub_self]
+        · -- ⭐ CASE 3: `u = 2(1+q)+1` — level `s`'s own cell `q`, i.e. §13.
+          obtain ⟨q, hq⟩ : ∃ q, u = 2 * (1 + q) + 1 := ⟨(u - 3) / 2, by omega⟩
+          subst hq
+          -- ★ the three reads, transported through the levels already run
+          have hzOdd : ∀ w, 1 ≤ w → 2 ^ s * (2 * w + 1) ≤ n →
+              Gate.applyNat (downGate (fun k => cLevelGate n qb st qz qx (k + (s + 1)))
+                  Gate.I D) f (qz + 2 ^ s * (2 * w + 1))
+                = gSpan p g (2 ^ s * (2 * w + 1) - 2 ^ s) (2 ^ s) := by
+            intro w _ hw
+            rw [cRun_off_odd n qb st qz qx f s (2 * w + 1) D (by omega)]
+            exact hzA s (2 * w + 1) (by omega) (by omega) hw
+          have hqbT : ∀ i, i < n →
+              Gate.applyNat (downGate (fun k => cLevelGate n qb st qz qx (k + (s + 1)))
+                  Gate.I D) f (qb + st * i) = Nat.testBit p i := by
+            intro i hi
+            rw [cRun_off n qb st qz qx f _ D (s + 1)
+              (fun e _ _ w _ hw => hqbz i hi (2 ^ e * (2 * w + 1)) hw)]
+            exact hbits i hi
+          have hqxT : ∀ e w, 1 ≤ w → w < n / 2 ^ (e + 1) →
+              Gate.applyNat (downGate (fun k => cLevelGate n qb st qz qx (k + (s + 1)))
+                  Gate.I D) f (qx + pBase n e + w)
+                = pSpan p (2 ^ (e + 1) * w) (2 ^ (e + 1)) := by
+            intro e w hw1 hw2
+            rw [cRun_off n qb st qz qx f _ D (s + 1) (fun a _ _ b _ hb => by
+              rw [show qx + pBase n e + w = qx + (pBase n e + w) from by ring]
+              exact hqxz (pBase n e + w) (pBlock_lt_n n e w hw2) (2 ^ a * (2 * b + 1)) hb)]
+            exact hxf e w hw1 hw2
+          cases s with
+          | zero =>
+              rw [show qz + 2 ^ 0 * (2 * (1 + q) + 1) = qz + 3 + 2 * q from by norm_num; ring,
+                show cLevelGate n qb st qz qx 0
+                  = ccxLevel (qz + 2) 2 (qb + 2 * st) (2 * st) (qz + 3) 2
+                      ((n + 1) / 2 - 1) from rfl,
+                cLevel_zero_value n qb st qz p g hst _
+                  (fun w hw1 hw2 => by
+                    have h := hzOdd w hw1 (by simpa using hw2); simpa using h)
+                  (fun w hw1 hw2 => by
+                    have h := hIH w hw1 (by simpa using hw2); simpa using h)
+                  hqbT hqbz q (by
+                    have h : 2 * (1 + q) + 1 ≤ n := by simpa using hfit
+                    omega)]
+          | succ t =>
+              have hpow : (2 : Nat) ^ (t + 2) = 2 ^ (t + 1) * 2 := by ring
+              have hcellk : q < (n / 2 ^ (t + 1) + 1) / 2 - 1 := by
+                have h1 : 2 * (1 + q) + 1 ≤ n / 2 ^ (t + 1) :=
+                  (Nat.le_div_iff_mul_le (Nat.two_pow_pos (t + 1))).mpr (by
+                    rw [Nat.mul_comm] at hfit; exact hfit)
+                generalize hA : n / 2 ^ (t + 1) = A at h1 ⊢
+                omega
+              rw [show qz + 2 ^ (t + 1) * (2 * (1 + q) + 1)
+                  = qz + 3 * 2 ^ (t + 1) + 2 ^ (t + 2) * q from by rw [hpow]; ring,
+                show cLevelGate n qb st qz qx (t + 1)
+                  = ccxLevel (qz + 2 ^ (t + 2)) (2 ^ (t + 2)) (qx + pBase n t + 2) 2
+                      (qz + 3 * 2 ^ (t + 1)) (2 ^ (t + 2))
+                      ((n / 2 ^ (t + 1) + 1) / 2 - 1) from rfl,
+                cLevel_up_value n qx qz p g t _
+                  (fun w hw1 hw2 => by
+                    rw [hzOdd w hw1 hw2]
+                    congr 1
+                    rw [hpow]
+                    have : (2 : Nat) ^ (t + 1) * (2 * w + 1)
+                        = 2 ^ (t + 1) * 2 * w + 2 ^ (t + 1) := by ring
+                    omega)
+                  (fun w hw1 hw2 => hIH w hw1 hw2)
+                  (fun w hw1 hw2 => hqxT t w hw1 hw2)
+                  (fun w hw j hj => by
+                    rw [show qx + pBase n t + w = qx + (pBase n t + w) from by ring]
+                    exact hqxz (pBase n t + w) (pBlock_lt_n n t w hw) j hj)
+                  q hcellk]
 
 end FormalRV.Audit.CainXu2026.SemanticProof
