@@ -1390,4 +1390,102 @@ theorem resetAt_kills_dephaseX (dim A : Nat) (hA : A < dim) (τ : DensityMat dim
 
 #print axioms resetAt_kills_dephaseX
 
+
+/-! ## §17 ★★★★★ **FORGETTING THE ANCILLA UNDOES THE OPENING**
+
+★★ The last thing standing between §14 and a clean "this IS the S gate": the opening
+(`reset ; prepare`) has to become invisible once the resource ancilla is forgotten.  It does, and
+for the reason a physicist would give — the preparation is a unitary on that wire alone, so
+resetting the wire afterwards cannot tell it happened.
+
+★ THE PROOF IS THE SAME BILINEAR MOVE AS §16.  Both reset Kraus operators, composed with the
+preparation and then with the cleanliness projector, collapse to a SCALAR multiple of `P0`; the two
+scalars have squared moduli `1/2` each and sum to one. -/
+
+/-- A reset on a wire that is already clean is the identity. -/
+theorem resetAt_id_on_clean (dim w : Nat) (ρ : DensityMat dim) (h : CleanAt dim w ρ) :
+    c_eval (resetAt dim w) ρ = ρ := by
+  have hP0 : BaseUCom.proj w dim false = pad_u dim w (BaseUCom.bool_to_matrix false) := rfl
+  have hkill : (σx * BaseUCom.bool_to_matrix true) * BaseUCom.bool_to_matrix false
+      = (0 : Matrix (Fin 2) (Fin 2) ℂ) := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [BaseUCom.bool_to_matrix, proj0, proj1, σx, Matrix.mul_apply, Fin.sum_univ_two]
+  have h1 : pad_u dim w (σx * BaseUCom.bool_to_matrix true) * ρ = 0 := by
+    conv_lhs => rw [← h.1]
+    rw [hP0, ← Matrix.mul_assoc, pad_u_mul_pad_u, hkill, pad_u_zero, Matrix.zero_mul]
+  rw [c_eval_resetAt, h1, Matrix.zero_mul, zero_add, ← hP0, h.1, h.2]
+
+/-- ★★★★★ **FORGETTING THE ANCILLA UNDOES THE PREPARATION** — when the wire started clean. -/
+theorem forget_prep_of_clean (dim A : Nat) (ρ : DensityMat dim) (h : CleanAt dim A ρ) :
+    c_eval (resetAt dim A) (c_eval (prepCom dim A) ρ) = ρ := by
+  have hP0 : BaseUCom.proj A dim false = pad_u dim A (BaseUCom.bool_to_matrix false) := rfl
+  have hs : ((Real.sqrt 2 : ℂ) / 2) * ((Real.sqrt 2 : ℂ) / 2) = 1 / 2 := by
+    have h2 : ((Real.sqrt 2 : ℂ)) ^ 2 = 2 := by
+      have hr : ((Real.sqrt 2 : ℝ)) ^ 2 = 2 := Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2)
+      exact_mod_cast hr
+    field_simp
+    linear_combination h2
+  -- ★ every Kraus operator, once the cleanliness projector is inserted, is a SCALAR times `P0`
+  have term : ∀ (Mm Nn : Matrix (Fin 2) (Fin 2) ℂ) (c d : ℂ),
+      Mm * BaseUCom.bool_to_matrix false = c • BaseUCom.bool_to_matrix false →
+      BaseUCom.bool_to_matrix false * Nn = d • BaseUCom.bool_to_matrix false →
+      pad_u dim A Mm * ρ * pad_u dim A Nn = (c * d) • ρ := by
+    intro Mm Nn c d hc hd
+    calc pad_u dim A Mm * ρ * pad_u dim A Nn
+        = pad_u dim A Mm * (pad_u dim A (BaseUCom.bool_to_matrix false) * ρ
+              * pad_u dim A (BaseUCom.bool_to_matrix false)) * pad_u dim A Nn := by
+          rw [← hP0, h.1, h.2]
+      _ = pad_u dim A (Mm * BaseUCom.bool_to_matrix false) * ρ
+              * pad_u dim A (BaseUCom.bool_to_matrix false * Nn) :=
+          pad_sandwich dim A Mm _ _ Nn ρ
+      _ = pad_u dim A (c • BaseUCom.bool_to_matrix false) * ρ
+              * pad_u dim A (d • BaseUCom.bool_to_matrix false) := by rw [hc, hd]
+      _ = (d * c) • (pad_u dim A (BaseUCom.bool_to_matrix false) * ρ
+              * pad_u dim A (BaseUCom.bool_to_matrix false)) := by
+          simp only [pad_u_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
+      _ = (c * d) • (pad_u dim A (BaseUCom.bool_to_matrix false) * ρ
+              * pad_u dim A (BaseUCom.bool_to_matrix false)) := by rw [mul_comm]
+      _ = (c * d) • ρ := by rw [← hP0, h.1, h.2]
+  have hc2 : (starRingEnd ℂ) 2 = 2 := by
+    rw [show ((2 : ℂ)) = ((2 : ℝ) : ℂ) by norm_num, Complex.conj_ofReal]
+  have q1 : ((σx * BaseUCom.bool_to_matrix true) * prepY) * BaseUCom.bool_to_matrix false
+      = (I * ((Real.sqrt 2 : ℂ) / 2)) • BaseUCom.bool_to_matrix false := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [prepY, sMatrix2, hMatrix, BaseUCom.bool_to_matrix, proj0, proj1, σx,
+            Matrix.mul_apply, Fin.sum_univ_two, Matrix.smul_apply] <;> ring
+  have q2 : BaseUCom.bool_to_matrix false * (prepYᴴ * (BaseUCom.bool_to_matrix true * σx))
+      = (-(I * ((Real.sqrt 2 : ℂ) / 2))) • BaseUCom.bool_to_matrix false := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [prepY, sMatrix2, hMatrix, BaseUCom.bool_to_matrix, proj0, proj1, σx,
+            Matrix.mul_apply, Fin.sum_univ_two, Matrix.smul_apply,
+            Matrix.conjTranspose_apply, hc2] <;> ring
+  have q3 : (BaseUCom.bool_to_matrix false * prepY) * BaseUCom.bool_to_matrix false
+      = ((Real.sqrt 2 : ℂ) / 2) • BaseUCom.bool_to_matrix false := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [prepY, sMatrix2, hMatrix, BaseUCom.bool_to_matrix, proj0, proj1, σx,
+            Matrix.mul_apply, Fin.sum_univ_two, Matrix.smul_apply] <;> ring
+  have q4 : BaseUCom.bool_to_matrix false * (prepYᴴ * BaseUCom.bool_to_matrix false)
+      = ((Real.sqrt 2 : ℂ) / 2) • BaseUCom.bool_to_matrix false := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [prepY, sMatrix2, hMatrix, BaseUCom.bool_to_matrix, proj0, proj1, σx,
+            Matrix.mul_apply, Fin.sum_univ_two, Matrix.smul_apply,
+            Matrix.conjTranspose_apply, hc2] <;> ring
+  have hcoef : (I * ((Real.sqrt 2 : ℂ) / 2)) * (-(I * ((Real.sqrt 2 : ℂ) / 2)))
+      + ((Real.sqrt 2 : ℂ) / 2) * ((Real.sqrt 2 : ℂ) / 2) = 1 := by
+    have hI : (I : ℂ) * I = -1 := Complex.I_mul_I
+    have e : (I * ((Real.sqrt 2 : ℂ) / 2)) * (-(I * ((Real.sqrt 2 : ℂ) / 2)))
+        = -(I * I) * (((Real.sqrt 2 : ℂ) / 2) * ((Real.sqrt 2 : ℂ) / 2)) := by ring
+    rw [e, hI, hs]
+    norm_num
+  rw [prepCom_channel, pad_u_conjTranspose, c_eval_resetAt, pad_sandwich, pad_sandwich,
+      term _ _ _ _ q1 q2, term _ _ _ _ q3 q4, ← add_smul, hcoef, one_smul]
+
+#print axioms resetAt_id_on_clean
+#print axioms forget_prep_of_clean
+
 end FormalRV.PPM.Proofs.QuarterRotAssembly
