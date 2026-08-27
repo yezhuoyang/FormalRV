@@ -114,4 +114,52 @@ theorem loop_rule_is_satisfiable {dim : Nat} (u : Nat → BaseUCom dim) (rs : Li
 #print axioms loop_forgets_to_ideal
 #print axioms loop_rule_is_satisfiable
 
+
+/-! ## §4 ★★★★★★ **THE LOOP RULE MEETS THE COMPILER'S OWN LOWERING**
+
+★★★ `CircMzFragment.toBaseCom_forRange_foldl_mem` is the compiler-side loop pin, and it was already
+proved:
+
+    (Circ.forRange v lo hi b).toBaseCom … = some ((List.range (hi−lo)).foldl
+        (fun a k => Com.useq a (cell k)) Com.cskip)
+
+given a per-trip cell lowering.  §4 shows `loopCom` IS that fold, so §2's rule applies directly to
+what the compiler emits rather than to a hand-built chain.
+
+⚠ I HAD RECORDED THIS AS "NEVER DONE FOR ANY ROW".  That was wrong — the pin exists in the Shor
+program-adapter lane (`Shor/ProgramAdapters/Semantics/Measured/CircMzFragment.lean:326`), with a
+worked consumer (`CircPairRail.ventLoop_toBaseCom`).  Checking before estimating would have saved
+the claim; this is the third time this session that prior work turned up in a lane I had not read.
+
+★ THE SHAPES AGREE ON THE NOSE — `foldl` over `List.range n` with `Com.useq` and a `cskip` seed is
+exactly `loopCom`'s recursion, so no re-association or bridging lemma is needed. -/
+
+theorem loopCom_eq_foldl {dim : Nat} (cell : Nat → BaseCom dim) :
+    ∀ n : Nat, loopCom cell n
+      = (List.range n).foldl (fun a k => Com.useq a (cell k)) Com.cskip := by
+  intro n
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+      rw [List.range_succ, List.foldl_append, ← ih]
+      rfl
+
+/-- ★★★★★★ **THE LOOP RULE, STATED ON THE COMPILER'S OUTPUT.**  Same hypotheses as §2; the loop is
+now the `foldl` that `toBaseCom_forRange_foldl_mem` returns. -/
+theorem foldl_forgets_to_ideal {dim : Nat} (cell : Nat → BaseCom dim) (U : Nat → Square dim)
+    (rs : List Nat) (Inv : DensityMat dim → Prop)
+    (hstep : ∀ (k : Nat) (ρ : DensityMat dim), Inv ρ →
+      forgetRest dim rs (c_eval (cell k) ρ) = U k * forgetRest dim rs ρ * (U k)ᴴ)
+    (hpres : ∀ (k : Nat) (ρ : DensityMat dim), Inv ρ → Inv (c_eval (cell k) ρ)) :
+    ∀ (n : Nat) (ρ : DensityMat dim), Inv ρ →
+      forgetRest dim rs
+          (c_eval ((List.range n).foldl (fun a k => Com.useq a (cell k)) Com.cskip) ρ)
+        = idealProd U n * forgetRest dim rs ρ * (idealProd U n)ᴴ := by
+  intro n ρ hρ
+  rw [← loopCom_eq_foldl]
+  exact loop_forgets_to_ideal cell U rs Inv hstep hpres n ρ hρ
+
+#print axioms loopCom_eq_foldl
+#print axioms foldl_forgets_to_ideal
+
 end FormalRV.PPM.Proofs.LoopForget
