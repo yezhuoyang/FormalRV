@@ -19,7 +19,7 @@
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
-import FormalRV.Audit.GidneyEkera2021.Semantic.Bindings
+import FormalRV.Audit.GidneyEkera2021.Semantic.RelocAdder
 import FormalRV.QParamSpec.Corpus.RunwayAddBasis
 
 set_option autoImplicit false
@@ -106,12 +106,8 @@ theorem gRunwayAdd_lower (dim bits gSep pieceLen runBase F : Nat)
          GExpr.lit (raAdd runBase ((bits + gSep - 1) / gSep) pieceLen (0 + s))]
         MapExpr.idM) := rfl
   rw [hbridge,
-    relocAdder_lower_gen geGadgets dim pieceLen (raAcc runBase pieceLen (0 + s))
-      (raAdd runBase ((bits + gSep - 1) / gSep) pieceLen (0 + s)) F
-      (("p", 0 + s) :: env) venv rfl
-      (relocMajChain_lower_gen geGadgets dim pieceLen _ _ F _ venv rfl rfl (fun _ => rfl))
-      (relocUmaChainRev_lower_gen geGadgets dim pieceLen _ _ F _ venv rfl
-        (fun _ => rfl) (fun _ => rfl))]
+    relocAdder_lower dim pieceLen (raAcc runBase pieceLen (0 + s))
+      (raAdd runBase ((bits + gSep - 1) / gSep) pieceLen (0 + s)) F (("p", 0 + s) :: env) venv]
   simp only [Nat.zero_add, raGt]
 
 /-! ## §2 THE BANDS, AS PARSED
