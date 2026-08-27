@@ -343,4 +343,114 @@ theorem branch_op_cnotGen (dim c t A : Nat) (hc : c < dim) (ht : t < dim) (hct :
 #print axioms branch_op_sqrtX
 #print axioms branch_op_cnotGen
 
+
+/-! ## §7 ★★★★★★ **THE CHANNEL, AT A GENERAL AXIS — every gate, branch-free**
+
+★★★ §5 is an identity between OPERATORS, one outcome branch at a time.  §7 sums the four and states
+the result with NO outcome in it, at an ARBITRARY axis:
+
+    Σ_{b₀,b₁} genBranchTerm b₀ b₁ σ  =  quarterOf D · dephaseX_A σ · (quarterOf D)†
+
+`QuarterRotGadget` §11 is the case `D = Z_q`.  This is every gate in the corpus at once — `S`,
+`√X`, the `CNOT` generator, and any Pauli word a future gadget names. -/
+
+theorem corrOf_herm (dim : Nat) (D : SAInv dim) (b0 b1 : Bool) :
+    (corrOf dim D.op b0 b1)ᴴ = corrOf dim D.op b0 b1 := by
+  rw [corrOf]
+  split
+  · exact D.herm
+  · exact Matrix.conjTranspose_one
+
+/-- ★★★★ **THE BRANCH ON A STATE** — the `Y`-invariant is spent on the left and restored on the
+right, exactly as in the `Z` case. -/
+theorem gen_branch_kraus (dim A : Nat) (hA : A < dim) (D : SAInv dim)
+    (hDA : ∀ M : Matrix (Fin 2) (Fin 2) ℂ, D.op * pad_u dim A M = pad_u dim A M * D.op)
+    (b0 b1 : Bool) (σ : DensityMat dim)
+    (hY : (padY dim A hA).proj false * σ = σ) :
+    corrOf dim D.op b0 b1
+        * ((padX dim A hA).proj b1 * (axisWith dim A hA D (hDA σz)).proj b0 * σ)
+      = branchScalar b0 b1 • (quarterOf dim D.op * ((padX dim A hA).proj b1 * σ)) := by
+  calc corrOf dim D.op b0 b1
+          * ((padX dim A hA).proj b1 * (axisWith dim A hA D (hDA σz)).proj b0 * σ)
+      = corrOf dim D.op b0 b1
+          * ((padX dim A hA).proj b1 * (axisWith dim A hA D (hDA σz)).proj b0
+              * ((padY dim A hA).proj false * σ)) := by
+        conv_lhs => rw [← hY]
+    _ = (corrOf dim D.op b0 b1
+          * ((padX dim A hA).proj b1 * (axisWith dim A hA D (hDA σz)).proj b0
+              * (padY dim A hA).proj false)) * σ := by
+        simp only [Matrix.mul_assoc]
+    _ = (branchScalar b0 b1 • (quarterOf dim D.op
+          * ((padX dim A hA).proj b1 * (padY dim A hA).proj false))) * σ := by
+        rw [gen_branch_op dim A hA D hDA b0 b1]
+    _ = branchScalar b0 b1 • (quarterOf dim D.op
+          * ((padX dim A hA).proj b1 * ((padY dim A hA).proj false * σ))) := by
+        simp only [Matrix.smul_mul, Matrix.mul_assoc]
+    _ = branchScalar b0 b1 • (quarterOf dim D.op * ((padX dim A hA).proj b1 * σ)) := by
+        rw [hY]
+
+/-- One outcome branch as a complete Kraus map, at a general axis. -/
+noncomputable def genBranchTerm (dim A : Nat) (hA : A < dim) (D : SAInv dim)
+    (hDA : ∀ M : Matrix (Fin 2) (Fin 2) ℂ, D.op * pad_u dim A M = pad_u dim A M * D.op)
+    (b0 b1 : Bool) (σ : DensityMat dim) : DensityMat dim :=
+  (corrOf dim D.op b0 b1
+      * ((padX dim A hA).proj b1 * (axisWith dim A hA D (hDA σz)).proj b0))
+    * σ
+    * (corrOf dim D.op b0 b1
+      * ((padX dim A hA).proj b1 * (axisWith dim A hA D (hDA σz)).proj b0))ᴴ
+
+theorem gen_branch_term (dim A : Nat) (hA : A < dim) (D : SAInv dim)
+    (hDA : ∀ M : Matrix (Fin 2) (Fin 2) ℂ, D.op * pad_u dim A M = pad_u dim A M * D.op)
+    (b0 b1 : Bool) (σ : DensityMat dim)
+    (hY : (padY dim A hA).proj false * σ = σ) (hσ : σᴴ = σ) :
+    genBranchTerm dim A hA D hDA b0 b1 σ
+      = (1 / 2 : ℂ) • (quarterOf dim D.op
+          * ((padX dim A hA).proj b1 * σ * (padX dim A hA).proj b1)
+          * (quarterOf dim D.op)ᴴ) := by
+  set K := corrOf dim D.op b0 b1
+      * ((padX dim A hA).proj b1 * (axisWith dim A hA D (hDA σz)).proj b0) with hKdef
+  set S := quarterOf dim D.op with hSdef
+  set P := (padX dim A hA).proj b1 with hPdef
+  have hL : K * σ = branchScalar b0 b1 • (S * (P * σ)) := by
+    rw [hKdef, Matrix.mul_assoc]
+    exact gen_branch_kraus dim A hA D hDA b0 b1 σ hY
+  have hadj : (K * σ)ᴴ = σ * Kᴴ := by rw [Matrix.conjTranspose_mul, hσ]
+  have hPh : Pᴴ = P := by rw [hPdef]; exact SAInv.proj_herm _ _
+  calc genBranchTerm dim A hA D hDA b0 b1 σ
+      = K * (σ * Kᴴ) := by rw [genBranchTerm, ← hKdef, Matrix.mul_assoc]
+    _ = K * ((K * σ)ᴴ) := by rw [hadj]
+    _ = K * ((branchScalar b0 b1 • (S * (P * σ)))ᴴ) := by rw [hL]
+    _ = star (branchScalar b0 b1) • (K * (σ * P * Sᴴ)) := by
+        rw [Matrix.conjTranspose_smul, Matrix.conjTranspose_mul, Matrix.conjTranspose_mul,
+            hσ, hPh, Matrix.mul_smul]
+    _ = star (branchScalar b0 b1) • ((K * σ) * P * Sᴴ) := by
+        simp only [Matrix.mul_assoc]
+    _ = star (branchScalar b0 b1) • ((branchScalar b0 b1 • (S * (P * σ))) * P * Sᴴ) := by
+        rw [hL]
+    _ = (branchScalar b0 b1 * star (branchScalar b0 b1)) • (S * (P * σ * P) * Sᴴ) := by
+        simp only [Matrix.smul_mul, smul_smul, Matrix.mul_assoc]
+        rw [mul_comm]
+    _ = (1 / 2 : ℂ) • (S * (P * σ * P) * Sᴴ) := by rw [branchScalar_normSq]
+
+/-- ★★★★★★ **EVERY GATE IN THE CORPUS, BRANCH-FREE.**  The whole four-way outcome sum on the left;
+no `b₀`, no `b₁`, no `branchScalar`, no correction on the right. -/
+theorem gen_four_branch_sum (dim A : Nat) (hA : A < dim) (D : SAInv dim)
+    (hDA : ∀ M : Matrix (Fin 2) (Fin 2) ℂ, D.op * pad_u dim A M = pad_u dim A M * D.op)
+    (σ : DensityMat dim)
+    (hY : (padY dim A hA).proj false * σ = σ) (hσ : σᴴ = σ) :
+    (genBranchTerm dim A hA D hDA false false σ + genBranchTerm dim A hA D hDA true false σ)
+      + (genBranchTerm dim A hA D hDA false true σ + genBranchTerm dim A hA D hDA true true σ)
+      = quarterOf dim D.op * dephaseX dim A hA σ * (quarterOf dim D.op)ᴴ := by
+  rw [gen_branch_term dim A hA D hDA false false σ hY hσ,
+      gen_branch_term dim A hA D hDA true  false σ hY hσ,
+      gen_branch_term dim A hA D hDA false true  σ hY hσ,
+      gen_branch_term dim A hA D hDA true  true  σ hY hσ,
+      dephaseX]
+  rw [Matrix.mul_add, Matrix.add_mul]
+  module
+
+#print axioms gen_branch_kraus
+#print axioms gen_branch_term
+#print axioms gen_four_branch_sum
+
 end FormalRV.PPM.Proofs.GeneralAxisRotation
