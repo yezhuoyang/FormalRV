@@ -72,7 +72,7 @@
 #   the TEXT and `ops` the size of the COMPUTATION, and a listing whose two figures
 #   are within a constant factor of each other has been inlined.
 resource { ops: 2050, measures: 304, decodes: 26, magic: 0, gate1q: 152, gate2q: 912, transits: 0, ancillas: 0, allocs: 328, routes: 316, frame_updates: 12, syscalls: 26, decode_bits: 912, record_bits: 304, bands_declared: 329, logical_ops: 25, physical_ops: 2025, gadgets: 5, call_sites: 20, nodes: 318 }
-spec { bandwidth_bits_us: 8, runtime_ns: 2821875, peak_qubits: 65, peak_width: 19, peak_decoders: 6, peak_factories: 0, peak_routes: 2, peak_gates: 4, overlap: 1817 }
+spec { bandwidth_bits_us: 8, runtime_ns: 2822000, peak_qubits: 65, peak_width: 19, peak_decoders: 7, peak_factories: 0, peak_routes: 2, peak_gates: 4, overlap: 2050 }
 machine { qubits: 4096, decoders: 8, factories: 1, bandwidth: 1024, routes: 4, max_parallel_gates: 4, gate1q_ns: 25, gate2q_ns: 50, measure_ns: 550, reset_ns: 250, route_latency_ns: 1000, decoder_latency_ns: 10000, magic_state_latency_ns: 135000 }
 
 params  n, a, rec

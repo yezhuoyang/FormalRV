@@ -213,11 +213,18 @@ concurrency: it is ONE `idle_extract` whose `wDecodeAt` weight is its own declar
 a patch holding data is extracted and decoded EVERY ROUND.  Parallelising the foreground did not
 raise it, so `10_DJ`'s decoder demand is still set by its live-patch population — the background —
 and not by anything the scheduler overlapped. -/
-#guard (specAt djSys).peakDecode == 6
+/-! ✅⚠⚠ **RE-MEASURED: `idle_extract`'s `rounds` IS READ NOW.**  It was bound as `_` at EVERY site,
+so an `idle_extract patches=6 rounds=6767` occupied ONE surface-code cycle instead of 6.767 ms —
+the decoder load was charged at the START of the program rather than continuously, the opposite
+of what the instruction means.  `opHoldNsAt` evaluates it; `decode_syndrome` is deliberately NOT
+scaled, since `decoderLatencyNs` is a reaction budget, not a per-round cost.
+★ THE COLUMN THAT MOVED IS THE ONE THAT SHOULD: peak decoders now counts the background
+CONCURRENTLY with explicit decodes, so `30_MeasAdder` sits at 8 against a supply of 8. -/
+#guard (specAt djSys).peakDecode == 7
 #guard (specAt djSys).peakRoute == 2
-#guard (specAt djSys).overlap == 1817
-#guard (specAt groverSys).overlap == 35276
-#guard (specAt measAddSys).overlap == 13490
+#guard (specAt djSys).overlap == 2050
+#guard (specAt groverSys).overlap == 37804
+#guard (specAt measAddSys).overlap == 14725
 
 /-! ⚠ AND THE TWO THAT ARE STILL SERIAL, PINNED AS SUCH — otherwise "the corpus is parallel" would
 be a claim nothing in this file could contradict.  `01_primer`'s program is `skip`; `90_` comes from
@@ -242,7 +249,7 @@ instruction's site count.  A 30× jump is what the scheduler actually did. -/
 #guard (specAt djSys).peakQubits == 65
 #guard (specAt groverSys).peakQubits == 1446
 #guard (specAt measAddSys).peakQubits == 573
-#guard (specAt groverSys).peakWidth == 328
+#guard (specAt groverSys).peakWidth == 329
 #guard (specAt djSys).peakWidth == 19
 
 /-! ⚠ AND THE TWO ARE STILL DIFFERENT QUESTIONS — but the GAP is now evidence rather than an
@@ -277,7 +284,7 @@ claim, and this is the pin that holds it.
 ⚠ THE VALUE MOVED `6 766 975` → `2 821 875` — a 2.40× speed-up, and PURELY the greedy schedule.
 Nothing about the hold model changed: the same 2 050 instructions with the same `opHoldNs` durations
 now start earlier.  The UNIT is what this pin is about and it did not move. -/
-#guard makespanTime P3 djSys.env (resolved djSys) == ⟨.lit 2821875, .ns⟩
+#guard makespanTime P3 djSys.env (resolved djSys) == ⟨.lit 2822000, .ns⟩
 #guard (makespanTime P3 djSys.env (resolved djSys)).unit == TimeUnit.ns
 
 /-! ## §1c. ★★★ THE DEMAND/SUPPLY OBLIGATION, AND ITS BOUNDARY.
@@ -409,7 +416,8 @@ ONE-FACTORY device can peak above one however aggressively it overlaps.  It take
 ★ `surface_d3` WAS NOT WIDENED TO ACCOMMODATE IT.  A preset relaxed until a test passes is a preset
 that has stopped refusing anything; the bank is a SECOND machine, differing in exactly one field. -/
 #guard (specAt magSys).peakMagic == 4
-#guard (specAt magSys).peakDecode == 4
+/-! ★ 96_ doubles: 4 background patches now run CONCURRENTLY with its 4 explicit decodes. -/
+#guard (specAt magSys).peakDecode == 8
 #guard (specAt magSys).overlap == 9
 #guard (specAt parSys).peakMagic == 0
 #guard (specAt groverSys).peakMagic == 1
@@ -563,9 +571,9 @@ the only column in this file that a scheduler can move without moving a single c
 | `20_Grover` | 99 090 900 ns | **40 513 600 ns** | 2.45 |
 | `30_MeasAdder` | 26 643 075 ns | **11 636 725 ns** | 2.29 | -/
 
-#guard makespan P3 djSys.env djR == 2821875
-#guard makespan P3 groverSys.env groverR == 40513600
-#guard makespan P3 measAddSys.env measR == 11636725
+#guard makespan P3 djSys.env djR == 2822000
+#guard makespan P3 groverSys.env groverR == 40514000
+#guard makespan P3 measAddSys.env measR == 11637000
 
 /-! ⚠ AND THE COST COLUMNS ARE UNMOVED, PINNED AS THE CONTROL FOR THAT CLAIM — if a re-schedule had
 changed what the program DOES, the speed-up above would be about a different program. -/

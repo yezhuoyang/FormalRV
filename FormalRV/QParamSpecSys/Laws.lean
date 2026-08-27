@@ -439,6 +439,21 @@ theorem opHoldNs_pos {P : SysParams} (h : DurationsPositive P) (k : SysOpKind) :
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := h
   cases k <;> simp only [opHoldNs] <;> omega
 
+/-- **AND THE `env`-AWARE HOLD IS POSITIVE TOO.**
+
+⚠ `windows` now uses `opHoldNsAt` so that `idle_extract`'s `rounds` is READ — it was bound as `_`
+at every site and the instruction occupied ONE cycle regardless.  The `idleExtract` arm is
+`max 1 (rounds) * (one derived cycle)`, and `max 1 _` is what keeps it positive when a listing
+declares `rounds=0`: a zero-length window makes `peakOf` invent load, which this rail has already
+been bitten by (`peakof-overreports-on-degenerate-windows`). -/
+theorem opHoldNsAt_pos {P : SysParams} (h : DurationsPositive P) (env : String → Nat)
+    (k : SysOpKind) : 0 < opHoldNsAt P env k := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := h
+  cases k <;> simp only [opHoldNsAt, opHoldNs] <;>
+    first
+      | omega
+      | exact Nat.mul_pos (by omega) (by omega)
+
 /-- The walk's invariant: it only ever conses windows built as `(s, s + hold)`. -/
 theorem go_nondegenerate (P : SysParams) (hP : DurationsPositive P) (env : String → Nat) :
     ∀ (stack : List (Nat × SysProg)) (acc : List (Nat × Nat × SysOp)),
@@ -458,7 +473,7 @@ theorem go_nondegenerate (P : SysParams) (hP : DurationsPositive P) (env : Strin
       refine ih ?_ x hx
       intro y hy
       rcases List.mem_cons.mp hy with rfl | hy'
-      · exact Nat.lt_add_of_pos_right (opHoldNs_pos hP o.kind)
+      · exact Nat.lt_add_of_pos_right (opHoldNsAt_pos hP env o.kind)
       · exact h y hy'
   | case4 acc off a b rest ih =>
       intro h x hx; rw [windows.go] at hx; exact ih h x hx
@@ -643,6 +658,7 @@ theorem occDisjoint_tail :
 #verify_clean sortBy_sorted
 -- §3d — the side-condition, and the corpus discharging it.
 #verify_clean opHoldNs_pos
+#verify_clean opHoldNsAt_pos
 #verify_clean go_nondegenerate
 #verify_clean windows_nondegenerate
 -- §3d' — the refusal.

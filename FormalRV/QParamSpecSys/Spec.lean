@@ -33,7 +33,8 @@
   two together.  A `true` whose witness is `0` is a claim about nothing.
 -/
 import FormalRV.QParamSys.FromSys
-import FormalRV.System.Compile
+-- 26a026a0 REMOVED: all 13 `Compile.*` mentions in this file are COMMENTS. Nothing here calls it.
+--   That dead import was the sole reason the legacy scheduling cluster looked load-bearing.
 -- ★★ THE SUPPLY SIDE IS A `Machine` RECORD, NOT NUMBERS DECLARED HERE.  `System/Machine.lean` has
 --    carried `maxPatches`/`decoderService`/`factoryCount`/`syndromeBandwidth`/`routingBandwidth` all
 --    along and nothing read a `.sysprog`; that gap is why the System layer grew 46 SUPERSEDED
@@ -397,6 +398,26 @@ def opHoldNs (P : SysParams) (k : SysOpKind) : Nat :=
   --   `Nat`, so this arm prices ONE round and `windows` multiplies at the parameter point.
   | .idleExtract _ _  => 4 * P.gate2qNs + P.measureNs + P.resetNs
 
+/-- **THE HOLD, WHERE A SYMBOLIC FIELD CAN BE EVALUATED.**
+
+⚠⚠⚠ `opHoldNs` TAKES NO `env`, SO `idle_extract`'s `rounds` WAS READ BY NOTHING.  A census of the
+constructor found `rounds` bound as `_` at EVERY site: `kindCost`, `opHoldNs`, `occsOf`, `dropIdle`.
+It parsed, pretty-printed and round-tripped, and no code consulted it — the same
+written-in-every-listing-and-parsed-by-nothing shape `cycle_ns` had.
+
+⚠⚠ AND `opHoldNs`'s OWN COMMENT ASSERTED A COMPENSATION THAT DID NOT EXIST: "this arm prices ONE
+round and `windows` multiplies at the parameter point".  `windows` never multiplied.  So
+`idle_extract patches=6 rounds=6767` occupied **1 000 ns** instead of 6.767 ms: the decoder load was
+charged for ONE surface-code cycle at the start of the program rather than continuously, which is
+the opposite of what "every logical qubit is constantly extracted" means.
+
+★ `decode_syndrome` IS DELIBERATELY *NOT* SCALED.  `decoderLatencyNs` is a tunable CONSTANT — the
+reaction budget — not a per-round cost, so scaling it by `rounds` would double-count. -/
+def opHoldNsAt (P : SysParams) (env : String → Nat) (k : SysOpKind) : Nat :=
+  match k with
+  | .idleExtract _ r => max 1 (r.eval env) * (4 * P.gate2qNs + P.measureNs + P.resetNs)
+  | k => opHoldNs P k
+
 
 /-! ## §3. Timing.
 
@@ -445,7 +466,9 @@ where
       -- ★ `opHoldOf`, NOT `opHold`: a `route` costs `base + 3·n` and an `allocAncilla`
       --   `base + n`, so pricing them by opcode alone under-charges every multi-qubit route.
       --   `Compile.opHold`'s own comment demanded this the moment a lowering emits either.
-      go rest ((s, s + opHoldNs P o.kind, o) :: acc)
+      -- ★ `opHoldNsAt`, so `idle_extract`'s `rounds` is finally READ.  Every other opcode is
+      --   unchanged: `opHoldNsAt` falls through to `opHoldNs` for all of them.
+      go rest ((s, s + opHoldNsAt P env o.kind, o) :: acc)
     | (off, .seq a b) :: rest => go ((off, a) :: (off, b) :: rest) acc
     | (off, .forRange _ lo hi period body) :: rest =>
       let n := hi.eval env - lo.eval env

@@ -31,7 +31,7 @@
 # schedule d=3 react=10000 factories=4
 # holds gate1q=25 gate2q=50 measure=550 transit=1000 request_ancilla=250 request_magic=135000 decode_syndrome=10000 pauli_frame_update=25
 resource { ops: 9, measures: 0, decodes: 5, magic: 4, gate1q: 0, gate2q: 0, transits: 0, ancillas: 0, allocs: 0, routes: 0, frame_updates: 0, syscalls: 9, decode_bits: 32, record_bits: 0, bands_declared: 4, logical_ops: 5, physical_ops: 4, gadgets: 1, call_sites: 4, nodes: 12 }
-spec { bandwidth_bits_us: 4, runtime_ns: 145000, peak_qubits: 0, peak_width: 5, peak_decoders: 4, peak_factories: 4, peak_routes: 0, peak_gates: 0, overlap: 9 }
+spec { bandwidth_bits_us: 4, runtime_ns: 145000, peak_qubits: 0, peak_width: 5, peak_decoders: 8, peak_factories: 4, peak_routes: 0, peak_gates: 0, overlap: 9 }
 machine { qubits: 4096, decoders: 8, factories: 4, bandwidth: 1024, routes: 4, max_parallel_gates: 4, gate1q_ns: 25, gate2q_ns: 50, measure_ns: 550, reset_ns: 250, route_latency_ns: 1000, decoder_latency_ns: 10000, magic_state_latency_ns: 135000 }
 
 params  F
