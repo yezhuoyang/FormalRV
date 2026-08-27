@@ -24,7 +24,7 @@
       prepCirc .tState  =  H ; tGate           tGate = T† ; Z ; S†      (ToCirc §2)
                         ⇒  S†·Z·T†·H  =  T·H
 -/
-import FormalRV.PPM.Proofs.QuarterRotGadget
+import FormalRV.PPM.Proofs.GeneralAxisRotation
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -39,6 +39,7 @@ open Matrix
 open FormalRV.PPM.Proofs.PauliProjectors
 open FormalRV.PPM.Proofs.QuarterRotLift
 open FormalRV.PPM.Proofs.QuarterRotGadget
+open FormalRV.PPM.Proofs.GeneralAxisRotation
 open FormalRV.Framework.BaseCom (c_eval)
 
 /-! ## §1 THE `T` GATE AND THE STATE IT PREPARES -/
@@ -289,5 +290,77 @@ theorem projX_z_projT (b : Bool) :
           | linear_combination -(Complex.I * h2) / 2
 
 #print axioms projX_z_projT
+
+
+/-! ## §5 ★★★★★★ **THE `|T⟩` BRANCH, BEFORE THE CORRECTIONS**
+
+★ A direct mirror of `GeneralAxisRotation.gen_branch_pre`, with `padY → padT` and
+`ancScalar → tAncScalar`.  The measurement half of the T block is IDENTICAL to the quarter
+rotation's (`10_DJ.qppm:259-271`: `measure D Z anc[0]` then `measure X anc[0]`), so the only thing
+that changes is the ancilla scalar — which §4 supplies. -/
+
+theorem padT0_eq (dim A : Nat) (hA : A < dim) :
+    pad_u dim A projTplus = (padT dim A hA).proj false := by
+  show pad_u dim A ((1 / 2 : ℂ) • (1 + tAxis2))
+      = (1 / 2 : ℂ) • ((1 : Square dim) + pad_u dim A tAxis2)
+  rw [pad_u_smul, pad_u_add, pad_u_one hA]
+
+/-- The padded `|T⟩` ancilla algebra, at a general data axis. -/
+theorem axis_x_z_t (dim A : Nat) (hA : A < dim) (D : Square dim)
+    (hDA : ∀ M : Matrix (Fin 2) (Fin 2) ℂ, D * pad_u dim A M = pad_u dim A M * D) (b : Bool) :
+    pad_u dim A (projXb b) * (D * pad_u dim A σz) * pad_u dim A projTplus
+      = tAncScalar b • (D * pad_u dim A (projXb b * projTplus)) := by
+  have hcomm : pad_u dim A (projXb b) * D = D * pad_u dim A (projXb b) := (hDA _).symm
+  calc pad_u dim A (projXb b) * (D * pad_u dim A σz) * pad_u dim A projTplus
+      = (pad_u dim A (projXb b) * D) * (pad_u dim A σz * pad_u dim A projTplus) := by
+        simp only [Matrix.mul_assoc]
+    _ = D * (pad_u dim A (projXb b) * (pad_u dim A σz * pad_u dim A projTplus)) := by
+        rw [hcomm]; simp only [Matrix.mul_assoc]
+    _ = D * pad_u dim A (projXb b * σz * projTplus) := by
+        rw [pad_u_mul_pad_u, pad_u_mul_pad_u, Matrix.mul_assoc]
+    _ = D * pad_u dim A (tAncScalar b • (projXb b * projTplus)) := by
+        rw [projX_z_projT]
+    _ = tAncScalar b • (D * pad_u dim A (projXb b * projTplus)) := by
+        rw [pad_u_smul, Matrix.mul_smul]
+
+/-- ★★★★★★ **THE `|T⟩` BRANCH, BEFORE THE CORRECTIONS.** -/
+theorem tBranch_pre (dim A : Nat) (hA : A < dim) (D : SAInv dim)
+    (hDA : ∀ M : Matrix (Fin 2) (Fin 2) ℂ, D.op * pad_u dim A M = pad_u dim A M * D.op)
+    (b0 b1 : Bool) :
+    (padX dim A hA).proj b1 * (axisWith dim A hA D (hDA σz)).proj b0
+        * (padT dim A hA).proj false
+      = (1 / 2 : ℂ) • (((1 : Square dim) + (zzSign b0 * tAncScalar b1) • D.op)
+          * ((padX dim A hA).proj b1 * (padT dim A hA).proj false)) := by
+  have hzz : (axisWith dim A hA D (hDA σz)).proj b0
+      = (1 / 2 : ℂ) • ((1 : Square dim) + zzSign b0 • (D.op * pad_u dim A σz)) := by
+    cases b0
+    · show (1 / 2 : ℂ) • ((1 : Square dim) + D.op * pad_u dim A σz) = _
+      rw [zzSign, if_neg (by decide), one_smul]
+    · show (1 / 2 : ℂ) • ((1 : Square dim) + -(D.op * pad_u dim A σz)) = _
+      rw [zzSign, if_pos (by decide), neg_one_smul]
+  have hkey : (padX dim A hA).proj b1 * (D.op * pad_u dim A σz) * (padT dim A hA).proj false
+      = tAncScalar b1 • (D.op * ((padX dim A hA).proj b1 * (padT dim A hA).proj false)) := by
+    have h := axis_x_z_t dim A hA D.op hDA b1
+    rw [← pad_u_mul_pad_u] at h
+    rw [padXb_eq dim A hA b1, padT0_eq dim A hA] at h
+    exact h
+  rw [hzz]
+  calc (padX dim A hA).proj b1
+          * ((1 / 2 : ℂ) • ((1 : Square dim) + zzSign b0 • (D.op * pad_u dim A σz)))
+          * (padT dim A hA).proj false
+      = (1 / 2 : ℂ) • ((padX dim A hA).proj b1 * (padT dim A hA).proj false
+          + zzSign b0 • ((padX dim A hA).proj b1 * (D.op * pad_u dim A σz)
+              * (padT dim A hA).proj false)) := by
+        rw [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_add, Matrix.add_mul,
+            Matrix.mul_one, Matrix.mul_smul, Matrix.smul_mul]
+    _ = (1 / 2 : ℂ) • ((padX dim A hA).proj b1 * (padT dim A hA).proj false
+          + (zzSign b0 * tAncScalar b1) • (D.op
+              * ((padX dim A hA).proj b1 * (padT dim A hA).proj false))) := by
+        rw [hkey, smul_smul]
+    _ = _ := by
+        rw [Matrix.add_mul, Matrix.one_mul, Matrix.smul_mul]
+
+#print axioms padT0_eq
+#print axioms tBranch_pre
 
 end FormalRV.PPM.Proofs.TInject
