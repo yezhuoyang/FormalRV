@@ -100,11 +100,16 @@
   `qz + 0`, which lies in the band and is written by NOTHING (the G levels start at `qz + 2^(e+1)`,
   the C levels at `qz + 3·2^e`), and a wire in no band at all.
 
-  NOT DONE — the ROW.  Three mechanical steps: `Gate.WellTyped dim (carryGate …)` (six conditions
-  per `CCX`, via `Rail`'s `ascGate_wellTyped` / `downGate_wellTyped` and
-  `CcxLevelBasis.ccxLevel_wellTyped`), the `toVec_of_isBasis` identification of `qcPre`/`qcPost`
-  with `qcEnc`, and `specTriple_of_conjugation` over `c_eval_gateCom_conj` +
-  `uc_eval_toUCom_acts_on_basis`.  Every lemma those need already exists.
+  §22 WELL-TYPEDNESS — six conditions per `CCX` across four level families, and the two P families
+  share their tuples because the inverse runs the SAME levels.
+
+  NOT DONE — the ROW, and it is now one driver away.  ★ `specTriple_of_basis_relabel` is the right
+  arm (both `assumes` and `ensures` are BASIS writers, so the `.smul`/`Σ` drivers do not apply),
+  with `act c' := Gate.applyNat (carryGate …) (basisOf … qcPre …)`.  Its second obligation is
+  `c_eval_gateCom` plus §22 — one line.  Its first is the `writerCells` membership over the three
+  bands, which is §21's `qcEnc_qb` / `_qz` / `_qx` plus `carryGate_enc`, once the band wires are
+  read by `wires_strided_q` / `wires_range_q` and `cWordPG` is evaluated by §2's
+  `cx_cWordPG_value`.
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
@@ -2336,5 +2341,239 @@ theorem carryGate_enc (n lg qb st qz qx pv gv : Nat)
         (fun e r _ hfit => hzc _ hfit),
       qcEnc_off n qb st qz qx pv (2 * gv) w hbc hzc hxc,
       qcEnc_off n qb st qz qx pv _ w hbc hzc hxc]
+
+/-! ## §22 WELL-TYPEDNESS — six conditions per `CCX`, four level families
+
+⚠ `Gate.WellTyped` for a `CCX` wants THREE bounds and THREE distinctness facts, and the row has to
+supply all six for every cell of every level.  ★ The distinctness of the two CONTROLS is the one a
+layout argument forgets: two controls that alias make the gate something other than a `CCX`.
+
+⚠⚠ EACH LEVEL IS UNFOLDED WITH AN EXPLICIT `show` BEFORE `ccxLevel_wellTyped` IS APPLIED.  Without
+it the trip count stays a METAVARIABLE, every cell hypothesis reads `k < ?m`, and the arithmetic
+side goals fail with counterexamples that look like missing facts and are not. -/
+
+theorem carryGate_wellTyped (dim n lg qb st qz qx : Nat) (hst : 0 < st) (h0n : 0 < n)
+    (hbd : qb + st * n ≤ dim) (hzd : qz + n + 1 ≤ dim) (hxd : qx + n ≤ dim)
+    (hqbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
+    (hqbx : ∀ i, i < n → ∀ w, w < n → qb + st * i ≠ qx + w)
+    (hqxz : ∀ w, w < n → ∀ j, j ≤ n → qx + w ≠ qz + j) :
+    Gate.WellTyped dim (carryGate n lg qb st qz qx) := by
+  have h0d : 0 < dim := by omega
+  have hbf : ∀ i, i < n → qb + st * i < dim := by
+    intro i hi
+    have : st * i < st * n := (Nat.mul_lt_mul_left hst).mpr hi
+    omega
+  have hzf : ∀ j, j ≤ n → qz + j < dim := by intro j hj; omega
+  have hxf : ∀ w, w < n → qx + w < dim := by intro w hw; omega
+  have hhalf : ∀ e, n / 2 ^ (e + 1) = n / 2 ^ e / 2 := by
+    intro e; rw [pow_succ, Nat.div_div_eq_div_mul]
+  -- ⚠ `2 ^ (e+1+1)` and `2 ^ (e+2)` are DEFEQ but are DIFFERENT ATOMS to `omega`, so the halving
+  --   fact has to be available at the index the goal actually uses.
+  have hhalf2 : ∀ e, n / 2 ^ (e + 2) = n / 2 ^ (e + 1) / 2 := by
+    intro e
+    rw [show (2 : Nat) ^ (e + 2) = 2 ^ (e + 1) * 2 from by ring, Nat.div_div_eq_div_mul]
+  have hdml : ∀ e, 2 ^ e * (n / 2 ^ e) ≤ n := by
+    intro e; rw [Nat.mul_comm]; exact Nat.div_mul_le_self n (2 ^ e)
+  -- ★ the level-0 tuple, shared by the P rounds and the P inverse
+  have hP0 : ∀ k, k < n / 2 - 1 →
+      qb + 2 * st + 2 * st * k < dim ∧ qb + 3 * st + 2 * st * k < dim
+        ∧ qx + 0 + 1 + 1 * k < dim
+        ∧ qb + 2 * st + 2 * st * k ≠ qb + 3 * st + 2 * st * k
+        ∧ qb + 2 * st + 2 * st * k ≠ qx + 0 + 1 + 1 * k
+        ∧ qb + 3 * st + 2 * st * k ≠ qx + 0 + 1 + 1 * k := by
+    intro k hk
+    have h2 : n / 2 * 2 ≤ n := Nat.div_mul_le_self n 2
+    have hk2 : 2 * (1 + k) + 1 < n := by omega
+    refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+    · rw [show qb + 2 * st + 2 * st * k = qb + st * (2 * (1 + k)) from by ring]
+      exact hbf _ (by omega)
+    · rw [show qb + 3 * st + 2 * st * k = qb + st * (2 * (1 + k) + 1) from by ring]
+      exact hbf _ (by omega)
+    · rw [show qx + 0 + 1 + 1 * k = qx + (1 + k) from by ring]; exact hxf _ (by omega)
+    · have : st * 2 < st * 3 := (Nat.mul_lt_mul_left hst).mpr (by omega)
+      omega
+    · rw [show qb + 2 * st + 2 * st * k = qb + st * (2 * (1 + k)) from by ring,
+        show qx + 0 + 1 + 1 * k = qx + (1 + k) from by ring]
+      exact hqbx _ (by omega) _ (by omega)
+    · rw [show qb + 3 * st + 2 * st * k = qb + st * (2 * (1 + k) + 1) from by ring,
+        show qx + 0 + 1 + 1 * k = qx + (1 + k) from by ring]
+      exact hqbx _ (by omega) _ (by omega)
+  -- ★ the level-(t+1) tuple, likewise shared
+  have hPS : ∀ t k, k < n / 2 ^ (t + 2) - 1 →
+      qx + pBase n t + 2 + 2 * k < dim ∧ qx + pBase n t + 3 + 2 * k < dim
+        ∧ qx + pBase n (t + 1) + 1 + 1 * k < dim
+        ∧ qx + pBase n t + 2 + 2 * k ≠ qx + pBase n t + 3 + 2 * k
+        ∧ qx + pBase n t + 2 + 2 * k ≠ qx + pBase n (t + 1) + 1 + 1 * k
+        ∧ qx + pBase n t + 3 + 2 * k ≠ qx + pBase n (t + 1) + 1 + 1 * k := by
+    intro t k hk
+    have hbridge : n / 2 ^ (t + 1 + 1) = n / 2 ^ (t + 2) := rfl
+    have hc : 2 * (1 + k) + 1 < n / 2 ^ (t + 1) := by
+      have h1 := hhalf2 t
+      generalize hA : n / 2 ^ (t + 1) = A at h1 ⊢
+      omega
+    have hb1 : pBase n t + (2 * (1 + k)) < n := pBlock_lt_n n t _ (by omega)
+    have hb2 : pBase n t + (2 * (1 + k) + 1) < n := pBlock_lt_n n t _ hc
+    have hb3 : pBase n (t + 1) + (1 + k) < n :=
+      pBlock_lt_n n (t + 1) _ (by rw [hbridge]; omega)
+    have hord : pBase n t + (2 * (1 + k) + 1) < pBase n (t + 1) + 1 :=
+      pBlock_lt n t (t + 1) _ (by omega) hc
+    refine ⟨?_, ?_, ?_, by omega, by omega, by omega⟩
+    · rw [show qx + pBase n t + 2 + 2 * k = qx + (pBase n t + 2 * (1 + k)) from by ring]
+      exact hxf _ hb1
+    · rw [show qx + pBase n t + 3 + 2 * k
+          = qx + (pBase n t + (2 * (1 + k) + 1)) from by ring]
+      exact hxf _ hb2
+    · rw [show qx + pBase n (t + 1) + 1 + 1 * k
+          = qx + (pBase n (t + 1) + (1 + k)) from by ring]
+      exact hxf _ hb3
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · -- ═══ G1: the P rounds ═══
+    refine ascGate_wellTyped _ h0d _ (fun m _ => ?_)
+    cases m with
+    | zero =>
+        show Gate.WellTyped dim (ccxLevel (qb + 2 * st) (2 * st) (qb + 3 * st) (2 * st)
+          (qx + pBase n 0 + 1) 1 (n / 2 ^ 1 - 1))
+        rw [pBase_zero, show n / 2 ^ 1 - 1 = n / 2 - 1 from by norm_num]
+        exact ccxLevel_wellTyped dim _ _ _ _ _ _ h0d _ hP0
+    | succ t =>
+        show Gate.WellTyped dim (ccxLevel (qx + pBase n t + 2) 2 (qx + pBase n t + 3) 2
+          (qx + pBase n (t + 1) + 1) 1 (n / 2 ^ (t + 2) - 1))
+        exact ccxLevel_wellTyped dim _ _ _ _ _ _ h0d _ (hPS t)
+  · -- ═══ G2: the G rounds ═══
+    refine ascGate_wellTyped _ h0d _ (fun m _ => ?_)
+    cases m with
+    | zero =>
+        show Gate.WellTyped dim
+          (ccxLevel (qz + 1) 2 (qb + st) (2 * st) (qz + 2) 2 (n / 2))
+        refine ccxLevel_wellTyped dim _ _ _ _ _ _ h0d _ (fun k hk => ?_)
+        have h2 : n / 2 * 2 ≤ n := Nat.div_mul_le_self n 2
+        have hk2 : 2 * k + 2 ≤ n := by omega
+        refine ⟨?_, ?_, ?_, ?_, by omega, ?_⟩
+        · rw [show qz + 1 + 2 * k = qz + (2 * k + 1) from by ring]; exact hzf _ (by omega)
+        · rw [show qb + st + 2 * st * k = qb + st * (2 * k + 1) from by ring]
+          exact hbf _ (by omega)
+        · rw [show qz + 2 + 2 * k = qz + (2 * k + 2) from by ring]; exact hzf _ (by omega)
+        · rw [show qb + st + 2 * st * k = qb + st * (2 * k + 1) from by ring,
+            show qz + 1 + 2 * k = qz + (2 * k + 1) from by ring]
+          exact fun he => hqbz _ (by omega) _ (by omega) he.symm
+        · rw [show qb + st + 2 * st * k = qb + st * (2 * k + 1) from by ring,
+            show qz + 2 + 2 * k = qz + (2 * k + 2) from by ring]
+          exact hqbz _ (by omega) _ (by omega)
+    | succ t =>
+        show Gate.WellTyped dim
+          (ccxLevel (qz + 2 ^ (t + 1)) (2 ^ (t + 2)) (qx + pBase n t + 1) 2
+            (qz + 2 ^ (t + 2)) (2 ^ (t + 2)) (n / 2 ^ (t + 2)))
+        refine ccxLevel_wellTyped dim _ _ _ _ _ _ h0d _ (fun k hk => ?_)
+        have hpow : (2 : Nat) ^ (t + 2) = 2 ^ (t + 1) * 2 := by ring
+        have hpos : 0 < 2 ^ (t + 1) := Nat.two_pow_pos (t + 1)
+        have hfit : 2 ^ (t + 2) * (k + 1) ≤ n := qz_target_fits n (t + 1) k hk
+        have hodd : 2 ^ (t + 1) * (2 * k + 1) ≤ n := by
+          have h1 : 2 ^ (t + 1) * (2 * k + 1) ≤ 2 ^ (t + 1) * (2 * (k + 1)) :=
+            Nat.mul_le_mul_left _ (by omega)
+          have h2 : (2 : Nat) ^ (t + 1) * (2 * (k + 1)) = 2 ^ (t + 2) * (k + 1) := by
+            rw [hpow]; ring
+          omega
+        have hxfit : pBase n t + (2 * k + 1) < n := by
+          refine pBlock_lt_n n t _ ?_
+          have h1 := hhalf2 t
+          generalize hA : n / 2 ^ (t + 1) = A at h1 ⊢
+          omega
+        refine ⟨?_, ?_, ?_, ?_, by omega, ?_⟩
+        · rw [show qz + 2 ^ (t + 1) + 2 ^ (t + 2) * k
+              = qz + 2 ^ (t + 1) * (2 * k + 1) from by rw [hpow]; ring]
+          exact hzf _ hodd
+        · rw [show qx + pBase n t + 1 + 2 * k
+              = qx + (pBase n t + (2 * k + 1)) from by ring]
+          exact hxf _ hxfit
+        · rw [show qz + 2 ^ (t + 2) + 2 ^ (t + 2) * k
+              = qz + 2 ^ (t + 2) * (k + 1) from by ring]
+          exact hzf _ hfit
+        · rw [show qz + 2 ^ (t + 1) + 2 ^ (t + 2) * k
+              = qz + 2 ^ (t + 1) * (2 * k + 1) from by rw [hpow]; ring,
+            show qx + pBase n t + 1 + 2 * k
+              = qx + (pBase n t + (2 * k + 1)) from by ring]
+          exact fun he => hqxz _ hxfit _ hodd he.symm
+        · rw [show qx + pBase n t + 1 + 2 * k
+              = qx + (pBase n t + (2 * k + 1)) from by ring,
+            show qz + 2 ^ (t + 2) + 2 ^ (t + 2) * k
+              = qz + 2 ^ (t + 2) * (k + 1) from by ring]
+          exact hqxz _ hxfit _ hfit
+  · -- ═══ G3: the C rounds ═══
+    refine downGate_wellTyped _ _ Gate.I h0d (fun m _ => ?_)
+    cases m with
+    | zero =>
+        show Gate.WellTyped dim
+          (ccxLevel (qz + 2) 2 (qb + 2 * st) (2 * st) (qz + 3) 2 ((n + 1) / 2 - 1))
+        refine ccxLevel_wellTyped dim _ _ _ _ _ _ h0d _ (fun k hk => ?_)
+        have hk2 : 2 * (1 + k) + 1 ≤ n := by omega
+        refine ⟨?_, ?_, ?_, ?_, by omega, ?_⟩
+        · rw [show qz + 2 + 2 * k = qz + (2 * (1 + k)) from by ring]; exact hzf _ (by omega)
+        · rw [show qb + 2 * st + 2 * st * k = qb + st * (2 * (1 + k)) from by ring]
+          exact hbf _ (by omega)
+        · rw [show qz + 3 + 2 * k = qz + (2 * (1 + k) + 1) from by ring]; exact hzf _ (by omega)
+        · rw [show qb + 2 * st + 2 * st * k = qb + st * (2 * (1 + k)) from by ring,
+            show qz + 2 + 2 * k = qz + (2 * (1 + k)) from by ring]
+          exact fun he => hqbz _ (by omega) _ (by omega) he.symm
+        · rw [show qb + 2 * st + 2 * st * k = qb + st * (2 * (1 + k)) from by ring,
+            show qz + 3 + 2 * k = qz + (2 * (1 + k) + 1) from by ring]
+          exact hqbz _ (by omega) _ (by omega)
+    | succ t =>
+        show Gate.WellTyped dim
+          (ccxLevel (qz + 2 ^ (t + 2)) (2 ^ (t + 2)) (qx + pBase n t + 2) 2
+            (qz + 3 * 2 ^ (t + 1)) (2 ^ (t + 2)) ((n / 2 ^ (t + 1) + 1) / 2 - 1))
+        refine ccxLevel_wellTyped dim _ _ _ _ _ _ h0d _ (fun k hk => ?_)
+        have hpow : (2 : Nat) ^ (t + 2) = 2 ^ (t + 1) * 2 := by ring
+        have hpos : 0 < 2 ^ (t + 1) := Nat.two_pow_pos (t + 1)
+        have hcell : 2 * (1 + k) + 1 ≤ n / 2 ^ (t + 1) := by
+          generalize hA : n / 2 ^ (t + 1) = A at hk ⊢
+          omega
+        have hodd : 2 ^ (t + 1) * (2 * (1 + k) + 1) ≤ n := by
+          have h1 : 2 ^ (t + 1) * (2 * (1 + k) + 1) ≤ 2 ^ (t + 1) * (n / 2 ^ (t + 1)) :=
+            Nat.mul_le_mul_left _ hcell
+          have h2 := hdml (t + 1)
+          omega
+        have heven : 2 ^ (t + 2) * (1 + k) ≤ n := by
+          have h1 : 2 ^ (t + 1) * (2 * (1 + k)) ≤ 2 ^ (t + 1) * (2 * (1 + k) + 1) :=
+            Nat.mul_le_mul_left _ (by omega)
+          have h2 : (2 : Nat) ^ (t + 2) * (1 + k) = 2 ^ (t + 1) * (2 * (1 + k)) := by
+            rw [hpow]; ring
+          omega
+        have hxfit : pBase n t + (2 * (1 + k)) < n := pBlock_lt_n n t _ (by omega)
+        refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+        · rw [show qz + 2 ^ (t + 2) + 2 ^ (t + 2) * k
+              = qz + 2 ^ (t + 2) * (1 + k) from by ring]
+          exact hzf _ heven
+        · rw [show qx + pBase n t + 2 + 2 * k
+              = qx + (pBase n t + 2 * (1 + k)) from by ring]
+          exact hxf _ hxfit
+        · rw [show qz + 3 * 2 ^ (t + 1) + 2 ^ (t + 2) * k
+              = qz + 2 ^ (t + 1) * (2 * (1 + k) + 1) from by rw [hpow]; ring]
+          exact hzf _ hodd
+        · rw [show qz + 2 ^ (t + 2) + 2 ^ (t + 2) * k
+              = qz + 2 ^ (t + 2) * (1 + k) from by ring,
+            show qx + pBase n t + 2 + 2 * k
+              = qx + (pBase n t + 2 * (1 + k)) from by ring]
+          exact fun he => hqxz _ hxfit _ heven he.symm
+        · omega
+        · rw [show qx + pBase n t + 2 + 2 * k
+              = qx + (pBase n t + 2 * (1 + k)) from by ring,
+            show qz + 3 * 2 ^ (t + 1) + 2 ^ (t + 2) * k
+              = qz + 2 ^ (t + 1) * (2 * (1 + k) + 1) from by rw [hpow]; ring]
+          exact hqxz _ hxfit _ hodd
+  · -- ═══ G4: the P inverse — the SAME levels as G1, so the SAME two tuples ═══
+    refine downGate_wellTyped _ _ Gate.I h0d (fun m _ => ?_)
+    cases m with
+    | zero => exact h0d
+    | succ j =>
+        cases j with
+        | zero =>
+            show Gate.WellTyped dim (ccxLevel (qb + 2 * st) (2 * st) (qb + 3 * st) (2 * st)
+              (qx + pBase n 0 + 1) 1 (n / 2 ^ 1 - 1))
+            rw [pBase_zero, show n / 2 ^ 1 - 1 = n / 2 - 1 from by norm_num]
+            exact ccxLevel_wellTyped dim _ _ _ _ _ _ h0d _ hP0
+        | succ t =>
+            show Gate.WellTyped dim (ccxLevel (qx + pBase n t + 2) 2 (qx + pBase n t + 3) 2
+              (qx + pBase n (t + 1) + 1) 1 (n / 2 ^ (t + 2) - 1))
+            exact ccxLevel_wellTyped dim _ _ _ _ _ _ h0d _ (hPS t)
 
 end FormalRV.Audit.CainXu2026.SemanticProof
