@@ -59,12 +59,17 @@
   §12 ONE C LEVEL lowered, at both branches; §13 what one C level COMPUTES — and BOTH arms are
   `gSpan_C_step`, so all three of §3's steps have now been spent exactly once each.
 
-  NOT DONE — the C-ROUNDS induction, the P inverse, and the composite.  ⚠ Those two loops are
-  DESCENDING: they lower through `unrollDown` / `downGate` (`Rail` §12b ships
-  `toBaseCom_downFrom_gate`), whose recursion changes the SEED rather than the tail, so §6/§10 are
-  NOT their template.  ⚠ The C rounds also need the G rounds' output at wires whose valuation is
-  EXACTLY `e` — §11 gives multiples of `2^m` after `m` levels, and the bridge (levels above `e`
-  never touch an odd multiple of `2^e`) is not written yet.
+  §14 the ν-BRIDGE — after ANY `M ≥ e` G levels, an ODD multiple of `2^e` still holds its
+  width-`2^e` generate, because no level above `e` ever targets one.  That is the join between
+  §11 (multiples of `2^m` after `m` levels) and §13 (which reads wires of valuation EXACTLY `e`).
+  §15 the C ROUNDS lowered — the file's first DESCENDING loop — plus `applyNat_cRun_succ`, the
+  outer peel the C-rounds induction will recurse on.
+
+  NOT DONE — the C-ROUNDS induction itself, the P inverse, and the composite.  ★ The shape is now
+  clear: `applyNat_cRun_succ` runs the HIGHER levels first and level `s` last, so the invariant is
+  “after the levels `s+d-1 … s`, every multiple of `2^s` holds `cPG`”, with three cases at the step
+  — an EVEN multiple (untouched, from the IH), `u = 1` (never targeted: the loop starts at `r = 1`,
+  and the G rounds already left `cPG` there), and an odd `u ≥ 3` (the C level's own cell).
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
@@ -1319,5 +1324,150 @@ theorem cLevel_up_value (n qx qz p g t : Nat) (f : BasisFn)
       rw [pow_succ]; ring,
     Bool.and_comm]
   exact gSpan_C_step p g (t + 1) (1 + k)
+
+/-! ## §14 THE ν-BRIDGE — what the G rounds leave at a wire of valuation EXACTLY `e`
+
+⚠⚠ **§11 IS NOT ENOUGH FOR §13, AND THIS IS THE GAP.**  §11 says: after `m` levels, every multiple
+of `2^m` holds its width-`2^m` generate.  A C level at `s = e` reads the wire `qz + 2^e u` with `u`
+ODD — whose valuation is exactly `e` — and asks what it holds after ALL `lg` G levels, not after
+`e` of them.
+
+★ THE ANSWER IS THAT NOTHING ABOVE LEVEL `e` TOUCHES IT.  G level `t` writes only multiples of
+`2^(t+1)`, and an odd multiple of `2^e` is not one of those once `t ≥ e`.  So the value is still
+what §11 established at `m = e`, and this section is that argument. -/
+
+/-- ★★★★★ **AN ODD MULTIPLE OF `2^e` IS NOT A MULTIPLE OF `2^(t+1)` WHEN `t ≥ e`.**
+
+⚠ Stated at `t + 1` rather than at a general modulus because that is the ONLY form the G levels'
+target set takes; a general `2^a ∣ 2^e u → a ≤ e` would be a bigger fact than any caller needs. -/
+theorem two_pow_odd_ne (e t u v : Nat) (hu : u % 2 = 1) (het : e ≤ t) :
+    2 ^ e * u ≠ 2 ^ (t + 1) * v := by
+  intro he
+  have hsplit : (2 : Nat) ^ (t + 1) = 2 ^ e * 2 ^ (t + 1 - e) := by
+    rw [← pow_add]; congr 1; omega
+  rw [hsplit, Nat.mul_assoc] at he
+  have hu' : u = 2 ^ (t + 1 - e) * v :=
+    Nat.eq_of_mul_eq_mul_left (Nat.two_pow_pos e) he
+  have h2 : (2 : Nat) ^ (t + 1 - e) = 2 * 2 ^ (t - e) := by
+    rw [← pow_succ']; congr 1; omega
+  rw [h2, Nat.mul_assoc] at hu'
+  omega
+
+/-- ★★ **LEVELS `E …` DO NOT MOVE A WIRE THEY NEVER TARGET.**  ⚠ Stated as `E + d` rather than as
+`E ≤ M` so the induction is on the NUMBER of extra levels, which is what actually recurses. -/
+theorem gRounds_stable (n qb st qz qx : Nat) (f : BasisFn) (w E : Nat) :
+    ∀ d, (∀ t, E ≤ t → t < E + d → ∀ k, k < n / 2 ^ (t + 1) →
+            w ≠ qz + 2 ^ (t + 1) * (k + 1)) →
+      Gate.applyNat (ascGate (gLevelGate n qb st qz qx) (E + d)) f w
+        = Gate.applyNat (ascGate (gLevelGate n qb st qz qx) E) f w := by
+  intro d
+  induction d with
+  | zero => intro _; rfl
+  | succ D ih =>
+      intro hw
+      rw [show E + (D + 1) = (E + D) + 1 from by omega, applyNat_ascGate_succ,
+        gLevelGate_off n qb st qz qx (E + D) _ w
+          (fun k hk => hw (E + D) (by omega) (by omega) k hk),
+        ih (fun t h1 h2 k hk => hw t h1 (by omega) k hk)]
+
+set_option maxHeartbeats 1000000 in
+/-- ★★★★★★ **AFTER *ANY* `M ≥ e` G LEVELS, AN ODD MULTIPLE OF `2^e` HOLDS ITS WIDTH-`2^e`
+GENERATE.**  This is the form the C rounds read, and the join between §11 and §13. -/
+theorem gRounds_value_odd (n qb st qz qx p g : Nat) (hst : 0 < st) (f : BasisFn)
+    (hzg : ∀ j, 1 ≤ j → j ≤ n → f (qz + j) = Nat.testBit g (j - 1))
+    (hbits : ∀ i, i < n → f (qb + st * i) = Nat.testBit p i)
+    (hxf : ∀ t r, 1 ≤ r → r < n / 2 ^ (t + 1) →
+      f (qx + pBase n t + r) = pSpan p (2 ^ (t + 1) * r) (2 ^ (t + 1)))
+    (hqbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
+    (hqxz : ∀ w, w < n → ∀ j, j ≤ n → qx + w ≠ qz + j) :
+    ∀ M e u, u % 2 = 1 → 1 ≤ u → e ≤ M → 2 ^ e * u ≤ n →
+      Gate.applyNat (ascGate (gLevelGate n qb st qz qx) M) f (qz + 2 ^ e * u)
+        = gSpan p g (2 ^ e * u - 2 ^ e) (2 ^ e) := by
+  intro M e u hodd hu1 heM hfit
+  obtain ⟨d, hd⟩ : ∃ d, M = e + d := ⟨M - e, by omega⟩
+  subst hd
+  rw [gRounds_stable n qb st qz qx f _ e d (fun t ht _ k _ he =>
+    two_pow_odd_ne e t u (k + 1) hodd ht (by omega))]
+  exact gRounds_value n qb st qz qx p g hst f hzg hbits hxf hqbz hqxz e u hu1 hfit
+
+/-- ⚠⚠ **ANTI-VACUITY, AND IT IS THE CASE THE BRIDGE EXISTS FOR.**  At `e = 1`, `u = 3` the wire
+`qz + 6` has valuation exactly `1`.  §11 alone says nothing about it after two levels; §14 says it
+holds the WIDTH-2 generate `g[4,6)` — and at `p = 0b111000`, `g = 0b000100` that is `false` while
+the width-4 generate `g[2,6)` is `true`.
+
+⚠ THE FIRST VALUES I TRIED (`p = 14`, `g = 1`) MADE THE TWO SPANS AGREE, so the witness would have
+passed while distinguishing nothing.  A carry has to be BORN inside `[2,4)` and PROPAGATE out for
+the widths to disagree, which is what these values do. -/
+theorem gRounds_value_odd_is_the_narrow_one :
+    (2 : Nat) ^ 1 * 3 - 2 ^ 1 = 4
+      ∧ gSpan 56 4 (2 ^ 1 * 3 - 2 ^ 1) (2 ^ 1) = false
+      ∧ gSpan 56 4 (2 ^ 1 * 3 - 2 ^ 2) (2 ^ 2) = true := by
+  refine ⟨by norm_num, by decide, by decide⟩
+
+/-! ## §15 THE C ROUNDS, LOWERED — the FIRST DESCENDING loop in this file
+
+⚠⚠ `qclaCRounds` is `for lg > s ≥ 0`, which elaborates through `unrollDown`, NOT `unrollAsc`.  The
+tree it builds is `downGate`, whose recursion changes the **SEED** rather than the tail
+(`Rail` §12b: *"a THIRD distinct induction … `Elab.lean` says outright that the descending shape
+has no seed-independent peel rule"*).  So §6/§10 are not the template here, and the seed has to be
+generalised — `toBaseCom_downFrom_gate` already does that, which is why this section is short.
+
+★ The binder carries NO `lo` offset: `forRangeDown` binds `("s", k)` directly, where the ascending
+loops bind `("s", lo + k)`.  Cell `k` is therefore level `s = k` exactly, and `cLevelGate`'s arms
+are indexed `0` and `t + 1` to match the artifact's own `if s = 0`. -/
+
+noncomputable def cLevelGate (n qb st qz qx : Nat) : Nat → Gate
+  | 0     => ccxLevel (qz + 2) 2 (qb + 2 * st) (2 * st) (qz + 3) 2 ((n + 1) / 2 - 1)
+  | t + 1 => ccxLevel (qz + 2 ^ (t + 2)) (2 ^ (t + 2)) (qx + pBase n t + 2) 2
+               (qz + 3 * 2 ^ (t + 1)) (2 ^ (t + 2)) ((n / 2 ^ (t + 1) + 1) / 2 - 1)
+
+theorem qclaCRounds_lower (dim n lg qb st qz qx F : Nat) (env venv : VarEnv) :
+    (elabAt cxGadgets [] (F + 6)
+        (("n", n) :: ("lg", lg) :: ("qb", qb) :: ("st", st) :: ("qz", qz) :: ("qx", qx) :: env)
+        (Circ.call "qclaCRounds"
+          [GExpr.var "n", GExpr.var "lg", GExpr.var "qb", GExpr.var "st", GExpr.var "qz",
+           GExpr.var "qx"]
+          (MapExpr.gen (GExpr.var "#i")))).toBaseCom [] dim venv 0
+      = some (gateCom dim (downGate (cLevelGate n qb st qz qx) Gate.I lg)) := by
+  have hcell : ∀ k, (elabAt cxGadgets [] (F + 4)
+      (("s", k) :: ("n", n) :: ("lg", lg) :: ("qb", qb) :: ("st", st) :: ("qz", qz)
+        :: ("qx", qx) :: env)
+      (qcCallCLevel n qb st qz qx k)).toBaseCom [] dim venv 0
+      = some (gateCom dim (cLevelGate n qb st qz qx k)) := by
+    intro k
+    cases k with
+    | zero => rw [qclaCLevel_lower_zero dim n qb st qz qx F _ venv]; rfl
+    | succ t => rw [qclaCLevel_lower_up dim n qb st qz qx t F _ venv]; rfl
+  have hel : elabAt cxGadgets [] (F + 6)
+      (("n", n) :: ("lg", lg) :: ("qb", qb) :: ("st", st) :: ("qz", qz) :: ("qx", qx) :: env)
+      (Circ.call "qclaCRounds"
+        [GExpr.var "n", GExpr.var "lg", GExpr.var "qb", GExpr.var "st", GExpr.var "qz",
+         GExpr.var "qx"]
+        (MapExpr.gen (GExpr.var "#i")))
+      = FormalRV.QParam.unrollDown (fun k =>
+          elabAt cxGadgets [] (F + 4)
+            (("s", k) :: ("n", n) :: ("lg", lg) :: ("qb", qb) :: ("st", st) :: ("qz", qz)
+              :: ("qx", qx) :: env)
+            (qcCallCLevel n qb st qz qx k))
+          lg := rfl
+  rw [hel]
+  exact toBaseCom_downFrom_gate [] venv 0 _ (cLevelGate n qb st qz qx) hcell lg
+    Circ.skip Gate.I rfl
+
+/-- ★ the descending tree, peeled at the OUTSIDE: level `0` runs LAST.  ⚠ This is the recursion the
+C-rounds induction will run on — `downGate_succ_outer` shifts the FAMILY, not the trip count, so
+the invariant has to be stated over an arbitrary starting level. -/
+theorem applyNat_cRun_succ (n qb st qz qx : Nat) (f : BasisFn) (s d : Nat) :
+    Gate.applyNat (downGate (fun k => cLevelGate n qb st qz qx (k + s)) Gate.I (d + 1)) f
+      = Gate.applyNat (cLevelGate n qb st qz qx s)
+          (Gate.applyNat (downGate (fun k => cLevelGate n qb st qz qx (k + (s + 1))) Gate.I d) f)
+      := by
+  have hfam : (fun k => cLevelGate n qb st qz qx (k + 1 + s))
+      = (fun k => cLevelGate n qb st qz qx (k + (s + 1))) := by
+    funext k
+    rw [show k + 1 + s = k + (s + 1) from by omega]
+  rw [downGate_succ_outer (fun k => cLevelGate n qb st qz qx (k + s)) d Gate.I]
+  show Gate.applyNat (cLevelGate n qb st qz qx (0 + s)) _ = _
+  rw [Nat.zero_add, hfam]
 
 end FormalRV.Audit.CainXu2026.SemanticProof
