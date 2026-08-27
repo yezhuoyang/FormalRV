@@ -1722,12 +1722,20 @@ gadget cxCascade[q: max(cBase + cStride*n, tBase + tStride*n)](n, cStride, cBase
   for 0 ≤ i < n:
     CX(cBase + cStride*i, tBase + tStride*i)
 
+# ⚠⚠ REPAIRED 2026-08-26 — THE SEPARATION WAS SAME-INDEX ONLY, AND THE BLOCK WAS FALSE.
+#    The old `requires` said only `cBase + cStride*i ≠ tBase + tStride*i`, which lets the two
+#    bands INTERLEAVE.  At n=2, cBase=0, cStride=1, tBase=1, tStride=1 it holds — yet trip 0
+#    writes wire 1 and trip 1 then READS wire 1 as its control.  At z=1 the gadget ends
+#    {0:1, 1:1, 2:1} where the `ensures` demands {0:1, 1:1, 2:0}.
+#    Measured over n<=3 and bases/strides <5: the OLD `requires` admitted 482 settings and was
+#    FALSIFIED at 148 of them; the cross-index form below is falsified at 0 and still admits 334.
+#    A one-binder separation is the tell — a cascade needs `A(i) ≠ B(j)` for ALL i,j, which is
+#    the form `mzDescending` above already uses.
 spec cxCascade:
   ∀α .
     requires     0 < cStride ∧ 0 < tStride
-                 ∧ (∀ i < n . cBase + cStride*i < dim
-                              ∧ tBase + tStride*i < dim
-                              ∧ cBase + cStride*i ≠ tBase + tStride*i)
+                 ∧ (∀ i < n . cBase + cStride*i < dim ∧ tBase + tStride*i < dim)
+                 ∧ (∀ i < n . ∀ j < n . cBase + cStride*i ≠ tBase + tStride*j)
     assumes      {{ Σ z < 2^(2*n) . α(z)
                       * ( |z % 2^n⟩_q[cBase, cBase + cStride*n : cStride)
                           ⊗ |z >> n⟩_q[tBase, tBase + tStride*n : tStride) ) }}
