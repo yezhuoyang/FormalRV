@@ -886,6 +886,37 @@ def PPMSymN.countsWith (memo : CountMemo) : PPMSymN → PPMCounts
   --   refused upstream.  A silent `_ => 0` would price a broken pipeline as a correct one.
   | .nop | .gate _ | .rot _ => ⟨.lit 0, .lit 0, .lit 0, .lit 0⟩
 
+/-! ### ★★ THE PIN THE COMMENT ABOVE PROMISED
+
+⚠⚠ `countsWith`'s `prepMagic` arm points at "`prepY_costs_no_magic` below pins them together".
+**That theorem did not exist** — the reference was dangling, and the two counters
+(`magicCountRaw` and `countsWith`) were free to drift apart on the species discrimination with
+nothing to catch it. Written now.
+
+★ `magicCount_agrees_on_species` is the load-bearing one: it is by `cases sp`, so a species ADDED
+LATER cannot pass unless it is classified consistently in BOTH counters. That is exactly the
+property `MagicSpecies.isMagic`'s own docstring says it wants ("an explicit match rather than
+`!= .yState` so that a species added later has to be classified rather than defaulting into free"). -/
+
+/-- `|Y+⟩` is a stabiliser state: it costs no magic, in BOTH counters. -/
+theorem prepY_costs_no_magic (memo : CountMemo) (a : GExpr) :
+    (PPMSymN.prepMagic .yState a).magicCountRaw = .lit 0
+      ∧ ((PPMSymN.prepMagic .yState a).countsWith memo).magicT = .lit 0 :=
+  ⟨rfl, rfl⟩
+
+/-- ⚠ AND THE CONTROL: `|T⟩` DOES cost, in both. Without this the theorem above would also hold of
+a counter that scored everything zero. -/
+theorem prepT_costs_one_magic (memo : CountMemo) (a : GExpr) :
+    (PPMSymN.prepMagic .tState a).magicCountRaw = .lit 1
+      ∧ ((PPMSymN.prepMagic .tState a).countsWith memo).magicT = .lit 1 :=
+  ⟨rfl, rfl⟩
+
+/-- ★★★ **THE TWO COUNTERS CANNOT DRIFT APART ON ANY SPECIES** — including one added later. -/
+theorem magicCount_agrees_on_species (memo : CountMemo) (sp : MagicSpecies) (a : GExpr) :
+    ((PPMSymN.prepMagic sp a).countsWith memo).magicT
+      = (PPMSymN.prepMagic sp a).magicCountRaw := by
+  cases sp <;> rfl
+
 /-- One pass: each gadget counted against what this pass has produced so far, plus `seed`. -/
 def memoPass (gs : List PPMGadget) (seed : CountMemo) : CountMemo :=
   gs.foldl (fun memo g =>
