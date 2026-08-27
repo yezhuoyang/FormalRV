@@ -1244,4 +1244,76 @@ theorem quarterRotZCom_forgets_to_S (dim Q A M Rr R0 R1 : Nat)
 
 #print axioms quarterRotZCom_forgets_to_S
 
+
+/-! ## §15 ★★★★★ **THE EMITTED ROTATION AVOIDS EVERY WIRE IT DOES NOT NAME**
+
+★ This is what `forget_two_comm_avoids` consumes, and it is the last thing needed before two
+rotations can be chained: rotation `k+1` has to be shown to leave rotation `k`'s records alone.
+
+★★ The proof is a WALK OVER THE EMITTED SYNTAX, not an argument about what the gadget means — which
+is the point of making `AvoidsWire` structural.  Each leaf is one disjointness fact about the wires
+that leaf names, and `pad_u_pad_ctrl_disjoint_comm` handles the `CNOT`s of the parity ladder. -/
+
+theorem avoidsWire_embedU_CNOT (dim a b w : Nat) (hwa : w ≠ a) (hwb : w ≠ b) :
+    AvoidsWire dim w (Com.embedU (BaseUCom.CNOT a b)) := by
+  intro M'
+  show pad_u dim w M' * ueval_cnot dim a b = ueval_cnot dim a b * pad_u dim w M'
+  exact pad_u_pad_ctrl_disjoint_comm dim w a b M' σx hwa hwb
+
+theorem avoidsWire_embedU_X (dim v w : Nat) (hwv : w ≠ v) :
+    AvoidsWire dim w (Com.embedU (BaseUCom.X v)) := by
+  intro M'
+  rw [uc_eval_X_pad]
+  exact pad_u_disjoint_comm' dim w v M' σx hwv
+
+theorem avoidsWire_embedU_H (dim v w : Nat) (hwv : w ≠ v) :
+    AvoidsWire dim w (Com.embedU (BaseUCom.H v)) := by
+  intro M'
+  rw [uc_eval_H_pad]
+  exact pad_u_disjoint_comm' dim w v M' hMatrix hwv
+
+/-- The joint `Z_Q Z_A` measurement avoids every wire but its own four. -/
+theorem avoidsWire_measP2Com (dim Q A M R w : Nat)
+    (hwQ : w ≠ Q) (hwA : w ≠ A) (hwM : w ≠ M) (hwR : w ≠ R) :
+    AvoidsWire dim w (measP2Com dim Q A M R) :=
+  ⟨⟨⟨trivial, trivial⟩, trivial⟩,
+   ⟨⟨⟨trivial, avoidsWire_embedU_CNOT dim Q M w hwQ hwM⟩,
+      avoidsWire_embedU_CNOT dim A M w hwA hwM⟩,
+    ⟨⟨Ne.symm hwM, avoidsWire_embedU_X dim R w hwR, trivial⟩,
+     ⟨⟨⟨trivial, avoidsWire_embedU_CNOT dim A M w hwA hwM⟩,
+        avoidsWire_embedU_CNOT dim Q M w hwQ hwM⟩,
+      ⟨⟨trivial, trivial⟩, trivial⟩⟩⟩⟩⟩
+
+/-- The `X_A` measurement avoids every wire but its own three. -/
+theorem avoidsWire_measP1Com (dim A M R w : Nat)
+    (hwA : w ≠ A) (hwM : w ≠ M) (hwR : w ≠ R) :
+    AvoidsWire dim w (measP1Com dim A M R) :=
+  ⟨⟨trivial, avoidsWire_embedU_H dim A w hwA⟩,
+   ⟨⟨trivial, avoidsWire_embedU_CNOT dim A M w hwA hwM⟩,
+    ⟨⟨Ne.symm hwM, avoidsWire_embedU_X dim R w hwR, trivial⟩,
+     ⟨⟨trivial, avoidsWire_embedU_CNOT dim A M w hwA hwM⟩,
+      ⟨trivial, avoidsWire_embedU_H dim A w hwA⟩⟩⟩⟩⟩
+
+/-- ★★★★★★ **THE WHOLE EMITTED ROTATION AVOIDS EVERY WIRE IT DOES NOT NAME.** -/
+theorem avoidsWire_quarterRotZCom (dim Q A M Rr R0 R1 w : Nat) (T : BaseCom dim)
+    (hwQ : w ≠ Q) (hwA : w ≠ A) (hwM : w ≠ M) (hwRr : w ≠ Rr)
+    (hwR0 : w ≠ R0) (hwR1 : w ≠ R1) (hwT : AvoidsWire dim w T) :
+    AvoidsWire dim w (quarterRotZCom dim Q A M Rr R0 R1 T) :=
+  ⟨avoidsWire_resetCom dim A Rr w (Ne.symm hwA) (Ne.symm hwRr),
+   ⟨avoidsWire_prepCom dim A w (Ne.symm hwA),
+    ⟨⟨avoidsWire_measP2Com dim Q A M R0 w hwQ hwA hwM hwR0,
+      avoidsWire_measP1Com dim A M R1 w hwA hwM hwR1⟩,
+     ⟨⟨Ne.symm hwR0, hwT, trivial⟩, ⟨Ne.symm hwR1, hwT, trivial⟩⟩⟩⟩⟩
+
+/-- ★ The correction itself: a `Z` frame on the data wire. -/
+theorem avoidsWire_frameZ (dim Q w : Nat) (hwQ : w ≠ Q) :
+    AvoidsWire dim w (Com.embedU (BaseUCom.Rz 0 Q)) := by
+  intro M'
+  rw [uc_eval_Rz_pad]
+  exact pad_u_disjoint_comm' dim w Q M' _ hwQ
+
+#print axioms avoidsWire_measP2Com
+#print axioms avoidsWire_measP1Com
+#print axioms avoidsWire_quarterRotZCom
+
 end FormalRV.PPM.Proofs.QuarterRotAssembly
