@@ -670,7 +670,18 @@ def scheduleReport (P : SysParams) (f : SysFile) (ms : List (String × Nat)) : S
   let bg  := backgroundOf P f.env f
   let cap := capOf ms
   let rs  := regionsOf f
-  let per := rs.map (fun r => (r.1, tasksOfRegion P f.env f.gadgets r.2))
+  -- ⚠⚠⚠ **`rebaseTasks`, BECAUSE A REGION'S SCHEDULE IS RELATIVE.**  `regionsOf` enumerates each
+  --   `forRange` body as its own region, but the emitter folds the loop's placement into the
+  --   PRINTED body times, so those tasks start deep in the program while the region's dependence
+  --   releases start at 0.  Every task is then `start > release` by the offset, and the whole
+  --   region is slack by construction.
+  -- ★ MEASURED: with the `13050` defect fixed, `10_DJ`'s first slack row became
+  --   `(<program>:for i, idx 0, release 0, start 1958875)` — release ZERO against a start deep in
+  --   the program, which is this and nothing else.  `_ProbeBounds` already rebased; this walk did
+  --   not, so the two probes were measuring different things and only one of them was right.
+  -- ★ SOUND because every per-region quantity here is TRANSLATION-INVARIANT: `depBetween` compares
+  --   indices and sites, `releaseOf`/`chainStart` are differences, `achievedMakespan` is a span.
+  let per := rs.map (fun r => (r.1, rebaseTasks (tasksOfRegion P f.env f.gadgets r.2)))
   -- ★ EACH REGION ANALYSED EXACTLY ONCE.
   let vs := per.map (fun q => (q.1, q.2.length, wawEdges q.2, regionVerdict P bg cap q.2))
   { regions   := rs.length
@@ -688,12 +699,14 @@ def scheduleTightFile (P : SysParams) (f : SysFile) (ms : List (String × Nat)) 
   -- ★ `bg` and `cap` HOISTED OUT OF THE FOLD for the same reason as above.
   let bg := backgroundOf P f.env f
   let cap := capOf ms
-  (regionsOf f).all (fun r => scheduleTight P bg cap (tasksOfRegion P f.env f.gadgets r.2))
+  (regionsOf f).all (fun r =>
+    scheduleTight P bg cap (rebaseTasks (tasksOfRegion P f.env f.gadgets r.2)))
 
 def scheduleFeasibleFile (P : SysParams) (f : SysFile) (ms : List (String × Nat)) : Bool :=
   let bg := backgroundOf P f.env f
   let cap := capOf ms
-  (regionsOf f).all (fun r => scheduleFeasible P bg cap (tasksOfRegion P f.env f.gadgets r.2))
+  (regionsOf f).all (fun r =>
+    scheduleFeasible P bg cap (rebaseTasks (tasksOfRegion P f.env f.gadgets r.2)))
 
 /-- ⚠ THE FAILURE, NAMED: region, instruction index, release, start. -/
 def badSchedule (P : SysParams) (f : SysFile) (ms : List (String × Nat)) :
@@ -701,7 +714,7 @@ def badSchedule (P : SysParams) (f : SysFile) (ms : List (String × Nat)) :
   let bg := backgroundOf P f.env f
   let cap := capOf ms
   (regionsOf f).flatMap (fun r =>
-    (slackOps P bg cap (tasksOfRegion P f.env f.gadgets r.2)).map
+    (slackOps P bg cap (rebaseTasks (tasksOfRegion P f.env f.gadgets r.2))).map
       (fun t => (r.1, t.1, t.2.1, t.2.2)))
 
 /-- ⚠⚠ THE ANTI-VACUITY REPORT, all four companions at once: regions checked, tasks checked, axes the
