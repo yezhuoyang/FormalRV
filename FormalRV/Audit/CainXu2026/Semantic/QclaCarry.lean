@@ -56,9 +56,15 @@
   MULTIPLE of `2^m` holds its width-`2^m` generate”.  Carrying `ν` would have been a second, harder
   proof about the same circuit.
 
-  NOT DONE — the C rounds, the P inverse, and the composite.  ⚠ The DESCENDING loops
-  (`qclaCRounds`, `qclaPRoundsInv`) lower through `unrollDown`, not `unrollAsc`, and remain the one
-  piece with no template above them.
+  §12 ONE C LEVEL lowered, at both branches; §13 what one C level COMPUTES — and BOTH arms are
+  `gSpan_C_step`, so all three of §3's steps have now been spent exactly once each.
+
+  NOT DONE — the C-ROUNDS induction, the P inverse, and the composite.  ⚠ Those two loops are
+  DESCENDING: they lower through `unrollDown` / `downGate` (`Rail` §12b ships
+  `toBaseCom_downFrom_gate`), whose recursion changes the SEED rather than the tail, so §6/§10 are
+  NOT their template.  ⚠ The C rounds also need the G rounds' output at wires whose valuation is
+  EXACTLY `e` — §11 gives multiples of `2^m` after `m` levels, and the bridge (levels above `e`
+  never touch an odd multiple of `2^e`) is not written yet.
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
@@ -1145,5 +1151,173 @@ theorem gRounds_carry_is_decided_by_p :
   refine ⟨?_, ?_⟩
   · rw [gRounds_carries 14 (by decide) (by decide) (by decide)]; decide
   · rw [gRounds_carries 10 (by decide) (by decide) (by decide)]; decide
+
+/-! ## §12 ONE C LEVEL, LOWERED
+
+⚠ THE THIRD SET OF INDEX CONVENTIONS IN ONE GADGET.  `qclaCLevel`'s `if` tests `s = 0` (not
+`s − 1 = 0` as the P and G levels do), its loop starts at `r = 1`, and its trip count is
+`(n/2^s + 1)/2 − 1` — a CEILING half, not a floor.  Level `s` targets `qz + 2^s (2r+1)`: the wires
+whose 2-adic valuation is EXACTLY `s`, which is precisely the set the G rounds left half-finished.
+
+★ Both branches are `F + 4` again, and both were read off a concrete elaboration first
+(`s = 0, 1, 2` at `n = 8`; at `s = 2` the trip count is already `0` and the level is `skip`). -/
+
+abbrev qcCallCLevel (n qb st qz qx s : Nat) : Circ := Circ.call "qclaCLevel"
+  [GExpr.lit n, GExpr.lit qb, GExpr.lit st, GExpr.lit qz, GExpr.lit qx, GExpr.lit s]
+  (MapExpr.gen (GExpr.var "#i"))
+
+/-- level `0`: the finished EVEN wire and `p` itself decide the ODD wire above it. -/
+theorem qclaCLevel_lower_zero (dim n qb st qz qx F : Nat) (env venv : VarEnv) :
+    (elabAt cxGadgets [] (F + 4) env (qcCallCLevel n qb st qz qx 0)).toBaseCom [] dim venv 0
+      = some (gateCom dim
+          (ccxLevel (qz + 2) 2 (qb + 2 * st) (2 * st) (qz + 3) 2 ((n + 1) / 2 - 1))) := by
+  have hel : elabAt cxGadgets [] (F + 4) env (qcCallCLevel n qb st qz qx 0)
+      = FormalRV.QParam.unrollAsc (fun k =>
+          Circ.CCX (GExpr.lit (qz + 2 * (1 + k)))
+                   (GExpr.lit (qb + st * (2 * (1 + k))))
+                   (GExpr.lit (qz + 2 * (1 + k) + 1)))
+          ((n / 2 ^ 0 + 1) / 2 - 1) := rfl
+  rw [hel, show (n / 2 ^ 0 + 1) / 2 - 1 = (n + 1) / 2 - 1 from by norm_num]
+  refine toBaseCom_ccxLevel [] venv 0 _ (qz + 2) 2 (qb + 2 * st) (2 * st) (qz + 3) 2
+    (fun k => ?_) _
+  rw [show qz + 2 * (1 + k) = qz + 2 + 2 * k from by ring,
+    show qb + st * (2 * (1 + k)) = qb + 2 * st + 2 * st * k from by ring,
+    show qz + 2 + 2 * k + 1 = qz + 3 + 2 * k from by ring]
+  show some (Com.embedU (BaseUCom.CCX (0 + (qz + 2 + 2 * k)) (0 + (qb + 2 * st + 2 * st * k))
+      (0 + (qz + 3 + 2 * k)))) = _
+  rw [Nat.zero_add, Nat.zero_add, Nat.zero_add]
+  rfl
+
+/-- level `t + 1`: the finished wire a FULL block down, and the P tree's block, decide the wire at
+valuation exactly `t + 1`. -/
+theorem qclaCLevel_lower_up (dim n qb st qz qx t F : Nat) (env venv : VarEnv) :
+    (elabAt cxGadgets [] (F + 4) env (qcCallCLevel n qb st qz qx (t + 1))).toBaseCom
+        [] dim venv 0
+      = some (gateCom dim
+          (ccxLevel (qz + 2 ^ (t + 2)) (2 ^ (t + 2)) (qx + pBase n t + 2) 2
+            (qz + 3 * 2 ^ (t + 1)) (2 ^ (t + 2)) ((n / 2 ^ (t + 1) + 1) / 2 - 1))) := by
+  have hd0 : n / 2 ^ t ≤ n := Nat.div_le_self n (2 ^ t)
+  have hel : elabAt cxGadgets [] (F + 4) env (qcCallCLevel n qb st qz qx (t + 1))
+      = FormalRV.QParam.unrollAsc (fun k =>
+          Circ.CCX (GExpr.lit (qz + 2 ^ (t + 1 + 1) * (1 + k)))
+                   (GExpr.lit (qx + n - n / 2 ^ (t + 1 - 1) + 2 * (1 + k)))
+                   (GExpr.lit (qz + 2 ^ (t + 1) * (2 * (1 + k) + 1))))
+          ((n / 2 ^ (t + 1) + 1) / 2 - 1) := rfl
+  rw [hel]
+  refine toBaseCom_ccxLevel [] venv 0 _ (qz + 2 ^ (t + 2)) (2 ^ (t + 2))
+    (qx + pBase n t + 2) 2 (qz + 3 * 2 ^ (t + 1)) (2 ^ (t + 2)) (fun k => ?_) _
+  rw [pBase,
+    show qz + 2 ^ (t + 1 + 1) * (1 + k) = qz + 2 ^ (t + 2) + 2 ^ (t + 2) * k from by ring,
+    show qx + n - n / 2 ^ (t + 1 - 1) + 2 * (1 + k) = qx + (n - n / 2 ^ t) + 2 + 2 * k from by
+      rw [show t + 1 - 1 = t from by omega]; omega,
+    show qz + 2 ^ (t + 1) * (2 * (1 + k) + 1) = qz + 3 * 2 ^ (t + 1) + 2 ^ (t + 2) * k from by
+      rw [show (2 : Nat) ^ (t + 2) = 2 ^ (t + 1) * 2 from by ring]; ring]
+  show some (Com.embedU (BaseUCom.CCX (0 + (qz + 2 ^ (t + 2) + 2 ^ (t + 2) * k))
+      (0 + (qx + (n - n / 2 ^ t) + 2 + 2 * k))
+      (0 + (qz + 3 * 2 ^ (t + 1) + 2 ^ (t + 2) * k)))) = _
+  rw [Nat.zero_add, Nat.zero_add, Nat.zero_add]
+  rfl
+
+/-! ## §13 WHAT ONE C LEVEL COMPUTES — both arms are `gSpan_C_step`
+
+★ A C level merges a FINISHED PREFIX `[0, 2^(s+1) r)` with the block `[2^(s+1) r, 2^s(2r+1))` its
+target already holds.  That is §3's third step, and both arms cite it unchanged. -/
+
+/-- ★★★★★ **LEVEL 0.**  The `qb` band supplies the one-bit propagate; the even wire below supplies
+the finished carry. -/
+theorem cLevel_zero_value (n qb st qz p g : Nat) (hst : 0 < st) (f : BasisFn)
+    (hzodd : ∀ r, 1 ≤ r → 2 * r + 1 ≤ n → f (qz + (2 * r + 1)) = gSpan p g (2 * r) 1)
+    (hzdone : ∀ r, 1 ≤ r → 2 * r ≤ n → f (qz + 2 * r) = gSpan p g 0 (2 * r))
+    (hbits : ∀ i, i < n → f (qb + st * i) = Nat.testBit p i)
+    (hqbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
+    (k : Nat) (hk : k < (n + 1) / 2 - 1) :
+    Gate.applyNat (ccxLevel (qz + 2) 2 (qb + 2 * st) (2 * st) (qz + 3) 2 ((n + 1) / 2 - 1)) f
+        (qz + 3 + 2 * k)
+      = gSpan p g 0 (2 ^ 0 * (2 * (1 + k) + 1)) := by
+  have hb : 2 * (1 + k) + 1 ≤ n := by omega
+  rw [ccxLevel_at (qz + 2) 2 (qb + 2 * st) (2 * st) (qz + 3) 2 (by omega) f ((n + 1) / 2 - 1)
+      (fun i _ j _ => by omega)
+      (fun i hi j hj => by
+        rw [show qb + 2 * st + 2 * st * i = qb + st * (2 * (1 + i)) from by ring,
+          show qz + 3 + 2 * j = qz + (2 * (1 + j) + 1) from by ring]
+        exact hqbz (2 * (1 + i)) (by omega) (2 * (1 + j) + 1) (by omega))
+      k hk,
+    show qz + 3 + 2 * k = qz + (2 * (1 + k) + 1) from by ring,
+    show qz + 2 + 2 * k = qz + 2 * (1 + k) from by ring,
+    show qb + 2 * st + 2 * st * k = qb + st * (2 * (1 + k)) from by ring,
+    hzodd (1 + k) (by omega) (by omega), hzdone (1 + k) (by omega) (by omega),
+    hbits (2 * (1 + k)) (by omega), Bool.and_comm]
+  exact gSpan_C_step p g 0 (1 + k)
+
+/-- ★★★★★★ **LEVEL `t+1` IS `gSpan_C_step`.**  Same three reads, one block up.
+
+⚠ Every cell is fitted from its OWN index (`hfitc`).  An earlier draft bounded cell `j`'s wire by
+cell `k`'s — but `j` and `k` are INDEPENDENT indices of the same level and there is no `j ≤ k`.
+`omega` refused it, and it was right to. -/
+theorem cLevel_up_value (n qx qz p g t : Nat) (f : BasisFn)
+    (hztgt : ∀ r, 1 ≤ r → 2 ^ (t + 1) * (2 * r + 1) ≤ n →
+      f (qz + 2 ^ (t + 1) * (2 * r + 1)) = gSpan p g (2 ^ (t + 2) * r) (2 ^ (t + 1)))
+    (hzdone : ∀ r, 1 ≤ r → 2 ^ (t + 2) * r ≤ n →
+      f (qz + 2 ^ (t + 2) * r) = gSpan p g 0 (2 ^ (t + 2) * r))
+    (hxblk : ∀ r, 1 ≤ r → r < n / 2 ^ (t + 1) →
+      f (qx + pBase n t + r) = pSpan p (2 ^ (t + 1) * r) (2 ^ (t + 1)))
+    (hqxz : ∀ r, r < n / 2 ^ (t + 1) → ∀ j, j ≤ n → qx + pBase n t + r ≠ qz + j)
+    (k : Nat) (hk : k < (n / 2 ^ (t + 1) + 1) / 2 - 1) :
+    Gate.applyNat (ccxLevel (qz + 2 ^ (t + 2)) (2 ^ (t + 2)) (qx + pBase n t + 2) 2
+        (qz + 3 * 2 ^ (t + 1)) (2 ^ (t + 2)) ((n / 2 ^ (t + 1) + 1) / 2 - 1)) f
+        (qz + 3 * 2 ^ (t + 1) + 2 ^ (t + 2) * k)
+      = gSpan p g 0 (2 ^ (t + 1) * (2 * (1 + k) + 1)) := by
+  have hpos : 0 < 2 ^ (t + 1) := Nat.two_pow_pos (t + 1)
+  have hpow : (2 : Nat) ^ (t + 2) = 2 ^ (t + 1) * 2 := by ring
+  have hdml : 2 ^ (t + 1) * (n / 2 ^ (t + 1)) ≤ n := by
+    rw [Nat.mul_comm]; exact Nat.div_mul_le_self n (2 ^ (t + 1))
+  -- ★ omega cannot divide by a symbolic `2^(t+1)`; `generalize` makes the quotient a variable.
+  have hcell : ∀ i, i < (n / 2 ^ (t + 1) + 1) / 2 - 1 → 2 * (1 + i) < n / 2 ^ (t + 1) := by
+    intro i hi
+    generalize hA : n / 2 ^ (t + 1) = A at hi ⊢
+    omega
+  have hfitc : ∀ i, i < (n / 2 ^ (t + 1) + 1) / 2 - 1 →
+      2 ^ (t + 1) * (2 * (1 + i) + 1) ≤ n := by
+    intro i hi
+    have h1 : 2 * (1 + i) + 1 ≤ n / 2 ^ (t + 1) := by have := hcell i hi; omega
+    have h2 : 2 ^ (t + 1) * (2 * (1 + i) + 1) ≤ 2 ^ (t + 1) * (n / 2 ^ (t + 1)) :=
+      Nat.mul_le_mul_left _ h1
+    omega
+  have hfitEven : ∀ i, i < (n / 2 ^ (t + 1) + 1) / 2 - 1 →
+      2 ^ (t + 2) * (1 + i) ≤ n := by
+    intro i hi
+    have h := hfitc i hi
+    calc 2 ^ (t + 2) * (1 + i) = 2 ^ (t + 1) * (2 * (1 + i)) := by rw [hpow]; ring
+      _ ≤ 2 ^ (t + 1) * (2 * (1 + i) + 1) := Nat.mul_le_mul_left _ (by omega)
+      _ ≤ n := h
+  rw [ccxLevel_at (qz + 2 ^ (t + 2)) (2 ^ (t + 2)) (qx + pBase n t + 2) 2
+      (qz + 3 * 2 ^ (t + 1)) (2 ^ (t + 2)) (by omega) f ((n / 2 ^ (t + 1) + 1) / 2 - 1)
+      (fun i _ j _ => by
+        intro he
+        have e1 : qz + 2 ^ (t + 2) + 2 ^ (t + 2) * i = qz + 2 ^ (t + 1) * (2 * (1 + i)) := by
+          rw [hpow]; ring
+        have e2 : qz + 3 * 2 ^ (t + 1) + 2 ^ (t + 2) * j
+            = qz + 2 ^ (t + 1) * (2 * (1 + j) + 1) := by rw [hpow]; ring
+        rw [e1, e2] at he
+        have := Nat.eq_of_mul_eq_mul_left hpos
+          (by omega : 2 ^ (t + 1) * (2 * (1 + i)) = 2 ^ (t + 1) * (2 * (1 + j) + 1))
+        omega)
+      (fun i hi j hj => by
+        rw [show qx + pBase n t + 2 + 2 * i = qx + pBase n t + (2 * (1 + i)) from by ring,
+          show qz + 3 * 2 ^ (t + 1) + 2 ^ (t + 2) * j
+              = qz + 2 ^ (t + 1) * (2 * (1 + j) + 1) from by rw [hpow]; ring]
+        exact hqxz (2 * (1 + i)) (hcell i hi) (2 ^ (t + 1) * (2 * (1 + j) + 1)) (hfitc j hj))
+      k hk,
+    show qz + 3 * 2 ^ (t + 1) + 2 ^ (t + 2) * k = qz + 2 ^ (t + 1) * (2 * (1 + k) + 1) from by
+      rw [hpow]; ring,
+    show qz + 2 ^ (t + 2) + 2 ^ (t + 2) * k = qz + 2 ^ (t + 2) * (1 + k) from by ring,
+    show qx + pBase n t + 2 + 2 * k = qx + pBase n t + (2 * (1 + k)) from by ring,
+    hztgt (1 + k) (by omega) (hfitc k hk),
+    hzdone (1 + k) (by omega) (hfitEven k hk),
+    hxblk (2 * (1 + k)) (by omega) (hcell k hk),
+    show (2 : Nat) ^ (t + 1) * (2 * (1 + k)) = 2 ^ (t + 1 + 1) * (1 + k) from by
+      rw [pow_succ]; ring,
+    Bool.and_comm]
+  exact gSpan_C_step p g (t + 1) (1 + k)
 
 end FormalRV.Audit.CainXu2026.SemanticProof
