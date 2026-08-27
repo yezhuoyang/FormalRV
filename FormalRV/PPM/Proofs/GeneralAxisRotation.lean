@@ -453,4 +453,85 @@ theorem gen_four_branch_sum (dim A : Nat) (hA : A < dim) (D : SAInv dim)
 #print axioms gen_branch_term
 #print axioms gen_four_branch_sum
 
+
+/-! ## §8 ★★★★★★★ **THREE ROTATIONS MAKE A `CNOT` — exactly, with no residual phase**
+
+★★★ `probe`, `kickbackCX` and `qubitSwap` all have the same body: a rotation about `Z_c X_t`, then
+one about `Z_c` FOLLOWED BY AN EXTRA `frame Z q[c]`, then one about `X_t` FOLLOWED BY an extra
+`frame X q[t]`.  §8 proves that product is `CNOT` — on the nose, not up to phase.
+
+★ WHAT THE EXTRA FRAME IS FOR.  `D · quarterOf D = -i · quarterOf (-D)`: multiplying a rotation by
+its own axis INVERTS it.  So the two trailing frames turn rotations two and three into their
+inverses, and the identity being used is the standard
+`CX = e^{-iπ/4 Z⊗X} e^{iπ/4 Z} e^{iπ/4 X}` — with the `.qppm` spelling the inverses as frames
+because a PPM machine has no inverse-rotation instruction.
+
+⚠ THE TWO `-i` FACTORS MULTIPLY TO `-1`, AND THAT IS WHAT CANCELS the `-(1+i)` the expansion
+produces.  A development that dropped "global" phases would have no way to see that they cancel, and
+would report `CNOT` up to an unknown phase — which is NOT good enough under a control. -/
+
+/-- The extra `frame` inverts the rotation. -/
+theorem frame_inverts (dim : Nat) (D : Square dim) (hD : D * D = 1) :
+    D * quarterOf dim D = ((1 - I) / 2 : ℂ) • ((1 : Square dim) + I • D) := by
+  rw [quarterOf, Matrix.mul_smul, Matrix.mul_sub, Matrix.mul_one, Matrix.mul_smul, hD]
+  rw [smul_sub, smul_add, smul_smul, smul_smul]
+  have hc1 : ((1 + I) / 2 : ℂ) * I = -((1 - I) / 2 : ℂ) := by
+    have hI := Complex.I_mul_I
+    linear_combination hI / 2
+  have hc2 : ((1 - I) / 2 : ℂ) * I = ((1 + I) / 2 : ℂ) := by
+    have hI := Complex.I_mul_I
+    linear_combination -hI / 2
+  rw [hc1, hc2, neg_smul, sub_neg_eq_add]
+  abel
+
+/-- Two commuting involutions multiply to an involution. -/
+theorem invol_mul (dim : Nat) (Zc Xt : Square dim)
+    (hZ : Zc * Zc = 1) (hX : Xt * Xt = 1) (hcomm : Zc * Xt = Xt * Zc) :
+    (Zc * Xt) * (Zc * Xt) = 1 := by
+  calc (Zc * Xt) * (Zc * Xt) = Zc * ((Xt * Zc) * Xt) := by simp only [Matrix.mul_assoc]
+    _ = Zc * ((Zc * Xt) * Xt) := by rw [← hcomm]
+    _ = (Zc * Zc) * (Xt * Xt) := by simp only [Matrix.mul_assoc]
+    _ = 1 := by rw [hZ, hX, Matrix.one_mul]
+
+/-- ★★★★★★ **THE ALGEBRA.**  Two inverted rotations and one forward one give `(1 + Z + X - ZX)/2`,
+which is exactly `P₀ ⊗ I + P₁ ⊗ X`. -/
+theorem cnot_algebra (dim : Nat) (Zc Xt : Square dim)
+    (hZ : Zc * Zc = 1) (hX : Xt * Xt = 1) (hcomm : Zc * Xt = Xt * Zc) :
+    (Xt * quarterOf dim Xt) * ((Zc * quarterOf dim Zc) * quarterOf dim (Zc * Xt))
+      = (1 / 2 : ℂ) • ((1 : Square dim) + Zc + Xt - Zc * Xt) := by
+  have hZX : (Zc * Xt) * (Zc * Xt) = 1 := invol_mul dim Zc Xt hZ hX hcomm
+  rw [frame_inverts dim Xt hX, frame_inverts dim Zc hZ, quarterOf]
+  simp only [Matrix.smul_mul, Matrix.mul_smul, smul_smul]
+  have hsc : ((1 + I) / 2 : ℂ) * ((1 - I) / 2 : ℂ) * ((1 - I) / 2 : ℂ)
+      = ((1 - I) / 4 : ℂ) := by
+    have h1 : ((1 : ℂ) + I) * (1 - I) = 2 := by
+      have hI := Complex.I_mul_I
+      linear_combination -hI
+    rw [show ((1 + I) / 2 : ℂ) * ((1 - I) / 2 : ℂ) * ((1 - I) / 2 : ℂ)
+        = (((1 : ℂ) + I) * ((1 : ℂ) - I)) * ((1 : ℂ) - I) / 8 from by ring, h1]
+    ring
+  rw [hsc]
+  have hmat : ((1 : Square dim) + I • Xt)
+        * (((1 : Square dim) + I • Zc) * ((1 : Square dim) - I • (Zc * Xt)))
+      = ((1 + I) : ℂ) • ((1 : Square dim) + Zc + Xt - Zc * Xt) := by
+    have hXZ : Xt * Zc = Zc * Xt := hcomm.symm
+    have h1 : Zc * (Zc * Xt) = Xt := by
+      rw [← Matrix.mul_assoc, hZ, Matrix.one_mul]
+    have h2 : Xt * (Zc * Xt) = Zc := by
+      rw [← Matrix.mul_assoc, hXZ, Matrix.mul_assoc, hX, Matrix.mul_one]
+    simp only [Matrix.mul_sub, Matrix.mul_add, Matrix.add_mul,
+               Matrix.mul_one, Matrix.one_mul, Matrix.mul_smul, Matrix.smul_mul, smul_smul,
+               Matrix.mul_assoc]
+    rw [hXZ, h1, h2, hX]
+    simp only [smul_add, smul_sub, smul_smul, Complex.I_mul_I, mul_neg_one, mul_one,
+               neg_smul, one_smul]
+    module
+  rw [hmat, smul_smul]
+  congr 1
+  have hI := Complex.I_mul_I
+  linear_combination -hI / 4
+
+#print axioms frame_inverts
+#print axioms cnot_algebra
+
 end FormalRV.PPM.Proofs.GeneralAxisRotation
