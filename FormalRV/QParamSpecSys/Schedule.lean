@@ -577,6 +577,50 @@ def loopSitesTripInvariant (env : String → Nat) (G : List SysGadget) : SysProg
 
 /-! ## §9. THE FILE-LEVEL VERDICTS. -/
 
+/-- **EVERYTHING ABOUT A FILE'S SCHEDULE, FROM ONE PASS OVER ITS REGIONS.**
+
+⚠⚠⚠ THE FOUR FILE-LEVEL FUNCTIONS BELOW EACH REBUILD `tasksOfRegion` FOR EVERY REGION.  A probe
+that asks for the witness, feasibility, tightness and the slack list — which is every probe, because
+a verdict without its companion is not reportable — pays for that FOUR TIMES.  And it is not a cheap
+rebuild: `callTask` runs `windows` over `resolve G (resolveFuel G) …` at every call site, which is
+the dominant cost in the whole check.
+
+★ THE TASKS ARE BUILT ONCE HERE AND EVERY COLUMN IS DERIVED FROM THE SAME LIST — which also means
+the columns cannot disagree with each other, a failure mode this layer has had twice.
+⚠ The four functions are KEPT: they are what `Check.lean` and `Laws.lean` cite, and a report is not
+  a substitute for a predicate that can be pinned. -/
+structure SchedReport where
+  regions   : Nat
+  tasks     : Nat
+  /-- ⚠ THE COMPANION: axes the `machine` block leaves unbounded, i.e. ways this schedule could
+  have been blocked that nobody is checking. -/
+  unbounded : Nat
+  /-- ⚠ THE DEFECT COUNTER, per region then summed — never over a flattened list, because `idx` is
+  region-local and flattening invented hundreds of phantom edges once already. -/
+  waw       : Nat
+  feasible  : Bool
+  tight     : Bool
+  slack     : List (String × Nat × Nat × Nat)
+  unfit     : List (String × Nat × Nat × Nat)
+  deriving Repr
+
+def scheduleReport (P : SysParams) (f : SysFile) (ms : List (String × Nat)) : SchedReport :=
+  let bg  := backgroundOf P f.env f
+  let cap := capOf ms
+  let rs  := regionsOf f
+  let per := rs.map (fun r => (r.1, tasksOfRegion P f.env f.gadgets r.2))
+  { regions   := rs.length
+  , tasks     := (per.map (fun q => q.2.length)).foldl (· + ·) 0
+  , unbounded := unboundedAxes ms
+  , waw       := (per.map (fun q => wawEdges q.2)).foldl (· + ·) 0
+  , feasible  := per.all (fun q => scheduleFeasible P bg cap q.2)
+  , tight     := per.all (fun q => scheduleTight P bg cap q.2)
+  , slack     := per.flatMap (fun q =>
+      (slackOps P bg cap q.2).map (fun t => (q.1, t.1, t.2.1, t.2.2)))
+  , unfit     := per.flatMap (fun q =>
+      (unfitOps P bg cap q.2).map (fun t => (q.1, t.1, t.2.1, t.2.2))) }
+
+
 /-- **IS EVERY REGION OF THIS FILE TIGHT?** -/
 def scheduleTightFile (P : SysParams) (f : SysFile) (ms : List (String × Nat)) : Bool :=
   -- ★ `bg` and `cap` HOISTED OUT OF THE FOLD for the same reason as above.

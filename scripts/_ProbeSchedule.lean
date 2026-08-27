@@ -48,10 +48,12 @@ def main : IO Unit := do
         let ms := machineSupply FormalRV.System.Machine.surface_d3
         let env : String → Nat := fun s => if s == "R" then 3 else fl.env s
         let fl := { fl with witness := ("R", 3) :: fl.witness }
-        let w := scheduleWitness P fl ms
-        let feas := scheduleFeasibleFile P fl ms
-        let tight := scheduleTightFile P fl ms
-        let bad := badSchedule P fl ms
-        IO.println s!"{f}  regions={w.1} tasks={w.2.1} unbounded={w.2.2.1} waw={w.2.2.2} \
-                      | feasible={feas} tight={tight} | slack={bad.take 1} of {bad.length}"
+        -- ★ ONE PASS.  This used to call `scheduleWitness`, `scheduleFeasibleFile`,
+        --   `scheduleTightFile` AND `badSchedule`, each rebuilding `tasksOfRegion` for every
+        --   region — and `callTask` runs `windows` over a full `resolve` at every call site, which
+        --   is the dominant cost of the whole check.  Four times the work for one report.
+        let R := scheduleReport P fl ms
+        IO.println s!"{f}  regions={R.regions} tasks={R.tasks} unbounded={R.unbounded} \
+                      waw={R.waw} | feasible={R.feasible} tight={R.tight} \
+                      | slack={R.slack.take 1} of {R.slack.length}"
         let _ := env
