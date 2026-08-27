@@ -40,11 +40,42 @@ pin in `CainXu2026/ProgramProof.lean` "kept compiling" as a REPLAY for hours whi
 grown two gadgets underneath it.
 
 ★ A proof nobody builds is a proof nobody has.  Importing them here puts them on the default target.
-⚠ `FormalRV.Audit.CainXu2026.ResourceProof` is deliberately NOT here yet — it is mid-cascade from
-the coset-prep fix (`00143407`) as of 05:26 and is red.  **Add it the moment it is green**; leaving
-it out is a temporary hole in exactly the coverage this section exists to provide. -/
+
+✅ **THE CainXu2026 HOLE IS CLOSED, 2026-08-26.**  This section used to end: *"`FormalRV.Audit.
+CainXu2026.ResourceProof` is deliberately NOT here yet — it is mid-cascade from the coset-prep fix
+(`00143407`) as of 05:26 and is red.  Add it the moment it is green."*  It is green
+(`lake build FormalRV.Audit.CainXu2026.ResourceProof` → EXIT 0) and it is now here.  All three
+papers' resource lanes — 33 + 19 + 25 = **77 columns** — are on the default target.
+
+★★ AND THE FOUR SIBLING MODULES BESIDE THEM.  `Gidney2025/ResourceWitness.lean` and
+`ResourceWitnessApprox{,Sum}.lean` had **ZERO IMPORTERS** — exactly the blindness the paragraph
+above describes, in the same folder that describes it.  They are the numeric ANTI-VACUITY CONTROLS
+for §31 and §32 (what the witness actually prices; whether BOTH table channels are load-bearing;
+whether the prime-indexed Σ really varies with `i`), and they live in separate modules for a
+MEASURED memory reason, not a stylistic one.  ⚠ Nothing depends on them, which is precisely why
+nothing was building them: **deleting them would have left every column true and every column
+untested.**  `ResourceWitnessAdmissible` (already imported below) is the fourth.
+
+⚠⚠ **AND A MEASUREMENT THAT QUALIFIES THIS WHOLE SECTION: `lake build FormalRV.Audit` IS RED AT
+HEAD, AND WAS RED BEFORE THESE FIVE IMPORTS WERE ADDED** (checked 2026-08-26 by reverting this file
+and rebuilding: same eight failures, byte for byte).  They are `Shor.Program.GidneyWeld`,
+`Shor.ProgramAdapters.Semantics.Core.CircProgramSeam`, `…Semantics.BaseCom.CircBaseComCPTP`,
+`Descent.CallInv`, `…GE2021.LoopLeafSemantics`, `…GE2021.Unlookup.SweepDeferral`,
+`…GE2021.IdealQFT.ReadCellLowering` and `Audit.Babbush2026.Verifier` — none of them in a resource
+lane, none of them touched here.  ★ THE POINT IS THAT A TARGET WHICH IS ALREADY RED CANNOT
+DISCRIMINATE: while those eight are broken, importing a module here does NOT actually put it under
+a green gate, and the seven resource modules above have to be built by NAME to be checked.  Each of
+the five imports added on 2026-08-26 was built by name and is EXIT 0.
+
+⚠ EACH OF THE THREE `ResourceProof` MODULES IS NOW A THIN RE-EXPORT of a
+`FormalRV/Audit/<Paper>/Resource/` directory (7 + 7 + 10 files, split 2026-08-26).  Importing the
+`ResourceProof` module still brings every column of that paper into scope — that is what makes
+these three imports still sufficient. -/
 import FormalRV.Audit.GidneyEkera2021.ResourceProof
 import FormalRV.Audit.Gidney2025.ResourceProof
+import FormalRV.Audit.CainXu2026.ResourceProof
+import FormalRV.Audit.Gidney2025.ResourceWitness
+import FormalRV.Audit.Gidney2025.ResourceWitnessApproxSum
 
 /-! ## ★★★ THE SEMANTIC COLUMNS — WIRED IN THE SAME DAY THEY OPENED, 2026-08-25
 
