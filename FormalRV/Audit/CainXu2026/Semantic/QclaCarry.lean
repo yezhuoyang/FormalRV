@@ -36,7 +36,7 @@
   (`80_CainXu2026.prog:466-472`).  Nothing here assumes it, so the theorems below are stronger than
   the block requires; the `.prog` is left alone because its RESOURCE column is another lane's.
 
-  ## STATUS
+  ## STATUS — ⭐ CLOSED
 
   DONE — §1 the parse; §2 the value chain for the recursive `cFromPG`/`cWordPG` (an unresolved
   `define` evaluates to `0` SILENTLY, so without this the row would be green about the constant
@@ -103,13 +103,11 @@
   §22 WELL-TYPEDNESS — six conditions per `CCX` across four level families, and the two P families
   share their tuples because the inverse runs the SAME levels.
 
-  NOT DONE — the ROW, and it is now one driver away.  ★ `specTriple_of_basis_relabel` is the right
-  arm (both `assumes` and `ensures` are BASIS writers, so the `.smul`/`Σ` drivers do not apply),
-  with `act c' := Gate.applyNat (carryGate …) (basisOf … qcPre …)`.  Its second obligation is
-  `c_eval_gateCom` plus §22 — one line.  Its first is the `writerCells` membership over the three
-  bands, which is §21's `qcEnc_qb` / `_qz` / `_qx` plus `carryGate_enc`, once the band wires are
-  read by `wires_strided_q` / `wires_range_q` and `cWordPG` is evaluated by §2's
-  `cx_cWordPG_value`.
+  §23 **THE ROW** — `specTriple_of_basis_relabel`, whose two obligations are §21 (the cells) and
+  `c_eval_gateCom` + §22 (the relabelling).  §24 the WELD (the row is about the PARSED call, not
+  about a Lean definition) and the witness.
+
+  ⭐ **`qclaCarry` IS CLOSED.**
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
@@ -2575,5 +2573,162 @@ theorem carryGate_wellTyped (dim n lg qb st qz qx : Nat) (hst : 0 < st) (h0n : 0
             show Gate.WellTyped dim (ccxLevel (qx + pBase n t + 2) 2 (qx + pBase n t + 3) 2
               (qx + pBase n (t + 1) + 1) 1 (n / 2 ^ (t + 2) - 1))
             exact ccxLevel_wellTyped dim _ _ _ _ _ _ h0d _ (hPS t)
+
+/-! ## §23 THE ROW
+
+★ `specTriple_of_basis_relabel` is the right arm: BOTH `assumes` and `ensures` are basis writers,
+so neither the `.smul` phase driver nor the Σ driver applies.  It asks for two things — that the
+channel RELABELS, and that the relabelled assignment matches the `ensures` cells — and §20/§21/§22
+have both. -/
+
+set_option maxHeartbeats 8000000 in
+/-- ★★★★★★ **`80_CainXu2026`'s `qclaCarry` MEETS ITS SPEC.**
+
+⚠ `hlo`/`hhi` (`2^lg ≤ n < 2·2^lg`) and the three band separations are the block's OWN `requires`.
+⚠⚠ ITS `∀ i < n-1 . bit(p,i+1)*bit(g,i+1) = 0` CLAUSE IS **NOT** ASSUMED — the header records why:
+`cFromPG` is the `⊕` recurrence, which agrees with the `CCX` on every input, so the row proved here
+is STRONGER than the block asks. -/
+theorem qclaCarry_correct (F : Nat) (c : Ctx) (dim n lg qb st qz qx : Nat)
+    (hst : 0 < st) (h0n : 0 < n) (hlo : 2 ^ lg ≤ n) (hhi : n < 2 * 2 ^ lg)
+    (hbd : qb + st * n ≤ dim) (hzd : qz + n + 1 ≤ dim) (hxd : qx + n ≤ dim)
+    (hqbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
+    (hqbx : ∀ i, i < n → ∀ w, w < n → qb + st * i ≠ qx + w)
+    (hqxz : ∀ w, w < n → ∀ j, j ≤ n → qx + w ≠ qz + j)
+    (hn : c.lookupVar "n" = ((n : Nat) : ℂ)) (hqb : c.lookupVar "qb" = ((qb : Nat) : ℂ))
+    (hstv : c.lookupVar "st" = ((st : Nat) : ℂ))
+    (hqzv : c.lookupVar "qz" = ((qz : Nat) : ℂ))
+    (hqxv : c.lookupVar "qx" = ((qx : Nat) : ℂ)) :
+    specTriple cxCarryReq cxDefs (F + (n + 2)) c dim
+      (gateCom dim (carryGate n lg qb st qz qx)) := by
+  have hwt := carryGate_wellTyped dim n lg qb st qz qx hst h0n hbd hzd hxd hqbz hqbx hqxz
+  refine specTriple_of_basis_relabel cxCarryReq cxDefs (F + (n + 2)) c dim _ qcPre qcPost
+    (fun c' => Gate.applyNat (carryGate n lg qb st qz qx)
+      (basisOf cxDefs (F + (n + 2)) c' qcPre (fun _ => false)))
+    rfl rfl rfl rfl ?_
+  rw [qc_binders]
+  intro jp _ jg _
+  set cc : Ctx := (c.withVar "p" ((jp : Nat) : ℂ)).withVar "g" ((jg : Nat) : ℂ) with hcc
+  -- ★ the value chain, all through `lookupVar`
+  have hnn : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "n") = ((n : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc, ← hn]; rfl)
+  have hbb : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "qb") = ((qb : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc, ← hqb]; rfl)
+  have hss : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "st") = ((st : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc, ← hstv]; rfl)
+  have hzz : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "qz") = ((qz : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc, ← hqzv]; rfl)
+  have hxx : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "qx") = ((qx : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc, ← hqxv]; rfl)
+  have hpp : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "p") = ((jp : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc]; rfl)
+  have hgg : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "g") = ((jg : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc]; rfl)
+  -- ★ the three bands
+  have hwb : Band.wires cxDefs (F + (n + 2)) cc qcPBand = strideWires qb st n := by
+    rw [qcPBand, wires_strided_q cxDefs (F + (n + 2)) cc _ _ _ qb (qb + st * n) st
+      (hbb _) (valN_add _ _ _ _ _ qb (st * n) (hbb _)
+        (valN_mul _ _ _ _ _ st n (hss _) (hnn _))) (hss _) hst,
+      show qb + st * n - qb + st - 1 = st * n + st - 1 from by omega, stride_cells n st hst]
+  have hwz : Band.wires cxDefs (F + (n + 2)) cc qcZBand = strideWires qz 1 (n + 1) := by
+    rw [qcZBand, wires_range_q cxDefs (F + (n + 2)) cc _ _ qz (qz + n + 1)
+      (hzz _) (valN_add _ _ _ _ _ (qz + n) 1
+        (valN_add _ _ _ _ _ qz n (hzz _) (hnn _)) (valN_lit _ _ _ _))]
+    congr 1; omega
+  have hwx : Band.wires cxDefs (F + (n + 2)) cc qcXBand = strideWires qx 1 n := by
+    rw [qcXBand, wires_range_q cxDefs (F + (n + 2)) cc _ _ qx (qx + n)
+      (hxx _) (valN_add _ _ _ _ _ qx n (hxx _) (hnn _))]
+    congr 1; omega
+  -- ★ the two written values
+  have h2g : toN (SExpr.evalF cxDefs (F + (n + 2)) cc ((SExpr.lit 2).mul (.var "g")))
+      = 2 * jg := valN_toN (valN_mul _ _ _ _ _ 2 jg (valN_lit _ _ _ _) (hgg _))
+  have hW : toN (SExpr.evalF cxDefs (F + (n + 2)) cc
+      (SExpr.app "cWordPG" [.var "n", .var "p", .var "g"]))
+      = bitWord (cPG jp jg) (n + 1) :=
+    valN_toN (cx_cWordPG_value jp jg n F cc _ _ _ (hnn _) (hpp _) (hgg _))
+  -- ★ the encoded input
+  have hpre : basisOf cxDefs (F + (n + 2)) cc qcPre (fun _ => false)
+      = qcEnc n qb st qz qx jp (2 * jg) := by
+    simp only [basisOf, qcPre, hwb, hwz, hwx, valN_toN (hpp _), h2g, qcEnc]
+  have hact : Gate.applyNat (carryGate n lg qb st qz qx)
+      (basisOf cxDefs (F + (n + 2)) cc qcPre (fun _ => false))
+      = qcEnc n qb st qz qx jp (bitWord (cPG jp jg) (n + 1)) := by
+    rw [hpre]
+    exact carryGate_enc n lg qb st qz qx jp jg hst hlo hhi hqbz hqbx hqxz
+  refine ⟨?_, ?_⟩
+  · intro q hq
+    simp only [writerCells, qcPost, hwb, hwz, hwx, valN_toN (hpp _), hW,
+      List.mem_append] at hq
+    dsimp only
+    rw [hact]
+    rcases hq with (hq | hq) | hq
+    · obtain ⟨r, hr, hre⟩ := List.mem_map.mp hq
+      obtain ⟨hlt, hval⟩ := stride_zipIdx_mem qb st n r hr
+      subst hre
+      refine ⟨by rw [hval]; exact stride_lt_dim qb st n r.2 dim hst hlt hbd, ?_⟩
+      rw [hval]
+      exact qcEnc_qb n qb st qz qx jp _ r.2 hst hlt hqbz hqbx
+    · obtain ⟨r, hr, hre⟩ := List.mem_map.mp hq
+      obtain ⟨hlt, hval⟩ := stride_zipIdx_mem qz 1 (n + 1) r hr
+      subst hre
+      refine ⟨by rw [hval]; omega, ?_⟩
+      rw [hval, show qz + 1 * r.2 = qz + r.2 from by ring]
+      exact qcEnc_qz n qb st qz qx jp _ r.2 (by omega) hqxz
+    · obtain ⟨r, hr, hre⟩ := List.mem_map.mp hq
+      obtain ⟨hlt, hval⟩ := stride_zipIdx_mem qx 1 n r hr
+      subst hre
+      refine ⟨by rw [hval]; omega, ?_⟩
+      rw [hval, show qx + 1 * r.2 = qx + r.2 from by ring]
+      exact qcEnc_qx n qb st qz qx jp _ r.2 hlt
+  · dsimp only
+    exact c_eval_gateCom (carryGate n lg qb st qz qx) hwt _
+
+/-! ## §24 THE WELD AND THE WITNESS
+
+⚠ §23 is about `carryGate`.  THE WELD is what says `carryGate` is the circuit the `.prog` actually
+elaborates to — without it the row would be a true theorem about a Lean definition and not about
+`80_CainXu2026.prog`. -/
+
+theorem qclaCarry_spec_is_about_the_parsed_call (F G : Nat) (c : Ctx)
+    (dim n lg qb st qz qx : Nat) (env venv : VarEnv)
+    (hst : 0 < st) (h0n : 0 < n) (hlo : 2 ^ lg ≤ n) (hhi : n < 2 * 2 ^ lg)
+    (hbd : qb + st * n ≤ dim) (hzd : qz + n + 1 ≤ dim) (hxd : qx + n ≤ dim)
+    (hqbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
+    (hqbx : ∀ i, i < n → ∀ w, w < n → qb + st * i ≠ qx + w)
+    (hqxz : ∀ w, w < n → ∀ j, j ≤ n → qx + w ≠ qz + j)
+    (hn : c.lookupVar "n" = ((n : Nat) : ℂ)) (hqb : c.lookupVar "qb" = ((qb : Nat) : ℂ))
+    (hstv : c.lookupVar "st" = ((st : Nat) : ℂ))
+    (hqzv : c.lookupVar "qz" = ((qz : Nat) : ℂ))
+    (hqxv : c.lookupVar "qx" = ((qx : Nat) : ℂ)) :
+    ∃ C : BaseCom dim,
+      (elabAt cxGadgets [] (G + 11) env
+          (Circ.call "qclaCarry"
+            [GExpr.lit n, GExpr.lit lg, GExpr.lit qb, GExpr.lit st, GExpr.lit qz, GExpr.lit qx]
+            (MapExpr.gen (GExpr.var "#i")))).toBaseCom [] dim venv 0 = some C
+        ∧ specTriple cxCarryReq cxDefs (F + (n + 2)) c dim C :=
+  ⟨gateCom dim (carryGate n lg qb st qz qx),
+   qclaCarry_lower dim n lg qb st qz qx G env venv,
+   qclaCarry_correct F c dim n lg qb st qz qx hst h0n hlo hhi hbd hzd hxd
+     hqbz hqbx hqxz hn hqb hstv hqzv hqxv⟩
+
+/-- the witness context: `n = 4`, `lg = 2`, `qb = 0`, `st = 2`, `qz = 100`, `qx = 20`. -/
+noncomputable def qcCtx : Ctx :=
+  { vars := [("n", ((4 : Nat) : ℂ)), ("qb", ((0 : Nat) : ℂ)), ("st", ((2 : Nat) : ℂ)),
+             ("qz", ((100 : Nat) : ℂ)), ("qx", ((20 : Nat) : ℂ))] }
+
+/-- ⚠⚠ **THE ANTI-VACUITY WITNESS.**  ★ `n = 4` and `lg = 2`, NOT the smallest case: at `n = 1`
+every round loop is empty and the row would be about the identity.  At `n = 4` the P rounds run one
+level, the G rounds two, and the C rounds two — every tree in the gadget is exercised, and
+`carryGate_action_end_to_end` already checked that this instance really propagates a carry. -/
+theorem qclaCarry_is_satisfiable (F G : Nat) :
+    ∃ C : BaseCom 110,
+      (elabAt cxGadgets [] (G + 11) []
+          (Circ.call "qclaCarry"
+            [GExpr.lit 4, GExpr.lit 2, GExpr.lit 0, GExpr.lit 2, GExpr.lit 100, GExpr.lit 20]
+            (MapExpr.gen (GExpr.var "#i")))).toBaseCom [] 110 [] 0 = some C
+        ∧ specTriple cxCarryReq cxDefs (F + (4 + 2)) qcCtx 110 C :=
+  qclaCarry_spec_is_about_the_parsed_call F G qcCtx 110 4 2 0 2 100 20 [] []
+    (by omega) (by omega) (by norm_num) (by norm_num) (by omega) (by omega) (by omega)
+    (by intro i _ j _; omega) (by intro i _ w _; omega) (by intro w _ j _; omega)
+    rfl rfl rfl rfl rfl
 
 end FormalRV.Audit.CainXu2026.SemanticProof

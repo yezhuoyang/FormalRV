@@ -23,12 +23,10 @@
     Semantic.MulConst    `mulInPlaceConst`, `mulFromLowConst` — the ALGORITHM is SHARED, in
                          `QParamSpec.Corpus.MulConstBasis`: `60_GE2021.prog` declares the same two
                          blocks with the same spec over the same 13 gadgets
-    Semantic.QclaCarry   `qclaCarry` — IN PROGRESS.  The parse, the value chain for the
-                         RECURSIVE `cFromPG`/`cWordPG`, and the ancilla layout are done; the four
-                         round inductions are not.  ⭐ It gates the lane's other FOURTEEN open
-                         rows, which are all composites over it.  The (p,g) monoid it rests on is
-                         `QParamSpec.Corpus.CarryTreeBasis` and the level fold is
-                         `QParamSpec.Corpus.CcxLevelBasis`, both shared
+    Semantic.QclaCarry   \`qclaCarry\` — Draper's carry-lookahead tree.  ⭐ It gated the lane's
+                         other THIRTEEN open rows, which are all composites over it and
+                         \`qclaCarryInv\`.  The (p,g) monoid is \`QParamSpec.Corpus.CarryTreeBasis\`
+                         and the level fold is \`QParamSpec.Corpus.CcxLevelBasis\`, both shared
 
   ⚠ EACH PART BINDS THE `.prog` ITSELF.  `scripts/survey_basis_rows.py` scans only Lean files that
   bind it, so a row in a file with no `qparmspec_def` would be PROVED AND UNCOUNTED.
