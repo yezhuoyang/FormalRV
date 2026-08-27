@@ -887,6 +887,66 @@ theorem testBit_xorNN (x y : Nat) :
           rw [Nat.testBit_lt_two_pow hlt, hb]
         · exact ih j (by omega)
 
+/-! ### §8a‴ ★★★★★★ A WORD BUILT FROM AN ARBITRARY BIT FAMILY
+
+⚠⚠ **`xorNN` ABOVE IS THIS, AT ONE FAMILY.**  So is `andNN` below, and so is `80_CainXu2026.prog`'s
+`cWordPG(n, p, g) = Σ j < n+1 . cFromPG(j, p, g) * 2^j`.  Each was about to grow its own
+`_lt` / `testBit_` pair by copy — three copies of one induction.  ★ THE GENERAL ONE IS HERE; when
+`xorNN` or `andNN` is next touched, DERIVE it from `bitWord` rather than editing its copy.
+
+★ The two facts a row actually spends are `testBit_bitWord` (bit `j < w` is `b j`) and
+`testBit_bitWord_high` (everything at or above `w` is clear) — a band's `ensures` needs BOTH,
+because `writeBits` fixes the band and the `assumes` fixes the rest. -/
+
+/-- bit `j` of `bitWord b w` is `b j` for `j < w`, and `false` above. -/
+def bitWord (b : Nat → Bool) : Nat → Nat
+  | 0     => 0
+  | w + 1 => bitWord b w + (if b w then 2 ^ w else 0)
+
+@[simp] theorem bitWord_zero (b : Nat → Bool) : bitWord b 0 = 0 := rfl
+
+theorem bitWord_succ (b : Nat → Bool) (w : Nat) :
+    bitWord b (w + 1) = bitWord b w + (if b w then 2 ^ w else 0) := rfl
+
+theorem bitWord_lt (b : Nat → Bool) : ∀ w, bitWord b w < 2 ^ w := by
+  intro w
+  induction w with
+  | zero => simp
+  | succ m ih =>
+      rw [bitWord_succ, pow_succ]
+      cases b m <;> simp <;> omega
+
+theorem testBit_bitWord (b : Nat → Bool) :
+    ∀ w j, j < w → Nat.testBit (bitWord b w) j = b j := by
+  intro w
+  induction w with
+  | zero => intro j hj; omega
+  | succ m ih =>
+      intro j hj
+      have hlt : bitWord b m < 2 ^ m := bitWord_lt b m
+      rw [bitWord_succ]
+      cases hb : b m
+      · rw [if_neg (by simp), Nat.add_zero]
+        by_cases hjm : j = m
+        · subst hjm; rw [Nat.testBit_lt_two_pow hlt, hb]
+        · exact ih j (by omega)
+      · rw [if_pos (by simp), Nat.add_comm]
+        by_cases hjm : j = m
+        · subst hjm; rw [Nat.testBit_two_pow_add_eq, Nat.testBit_lt_two_pow hlt, hb]; rfl
+        · rw [Nat.testBit_two_pow_add_gt (by omega : j < m)]; exact ih j (by omega)
+
+theorem testBit_bitWord_high (b : Nat → Bool) (w j : Nat) (hj : w ≤ j) :
+    Nat.testBit (bitWord b w) j = false :=
+  Nat.testBit_lt_two_pow (lt_of_lt_of_le (bitWord_lt b w) (Nat.pow_le_pow_right (by omega) hj))
+
+/-- \u26a0\u26a0 ANTI-VACUITY, AND AT A FAMILY THAT IS NOT CONSTANT: `bitWord` of "bit 1 only" over
+    three positions is `2`, not `0` and not `7`. -/
+theorem bitWord_is_satisfiable :
+    bitWord (fun j => decide (j = 1)) 3 = 2
+      ∧ Nat.testBit (bitWord (fun j => decide (j = 1)) 3) 1 = true
+      ∧ Nat.testBit (bitWord (fun j => decide (j = 1)) 3) 5 = false := by
+  refine ⟨by decide, by decide, testBit_bitWord_high _ 3 5 (by omega)⟩
+
 /-! ### §8a″ ★★★★★ `andN` — the corpus's low-`k` bitwise AND, over ANY `DefEnv`
 
 ★ ADDED 2026-08-25, and it belongs HERE for exactly the reason §8a′ records for `xorN`: **two

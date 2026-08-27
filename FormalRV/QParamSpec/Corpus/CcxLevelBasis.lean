@@ -1,0 +1,165 @@
+/-
+  FormalRV.QParamSpec.Corpus.CcxLevelBasis — ★★★★★ **ONE `for` LOOP OF `CCX`s, AT AN ARBITRARY
+  STATE.**
+
+      for lo ≤ r < hi:  CCX(ca + cs*r, da + ds*r, ta + ts*r)
+
+  ⚠⚠ **WHY THIS IS NOT `QclaBands.ccxBand_fold_eq`.**  That lemma computes the loop's result as a
+  `writeBits`-VALUE, and to do so it must assume the state is exactly three freshly written,
+  pairwise disjoint bands.  That is true of `qclaInitG`, which runs once on a clean register.  It
+  is FALSE of a tree: `qclaCarry`'s levels read each other's outputs, so by level two the state is
+  no longer any triple of fresh bands and the value form cannot even be stated.
+
+  ★ So this module says less and applies everywhere: at an ARBITRARY `f`, a level
+
+    - writes `f t ⊕ (f c₁ && f c₂)` at each of its own targets  (`ccxLevel_at`), and
+    - changes nothing else                                     (`ccxLevel_off`).
+
+  Composing levels is then just composing these two facts, and the ARITHMETIC of what gets computed
+  lives entirely in `Corpus.CarryTreeBasis`, where it belongs.
+
+  ⚠ THE DISJOINTNESS IS BOUNDED BY THE TRIP COUNT (`i < m`, `j < m`) and not global.  A level's
+  controls may sit in the SAME band as its targets — in `qclaPLevel` they do, one block lower — so
+  an unbounded hypothesis would be unmeetable by the very circuit this is for.
+
+  ★ HOME: the `Gate`/`ascGate` rail (`Rail` §12b), so a `.prog` loop reaches it through
+  `toBaseCom_unrollAsc_gate` and nothing here re-derives a lowering.
+
+  No `sorry`, no `axiom`, no `native_decide`.
+-/
+import FormalRV.QParamSpec.Corpus.Rail
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+
+namespace FormalRV.QParamSpec.CorpusCcxLevel
+
+open FormalRV.QParamSpec.QParamSpec
+open FormalRV.Shor.Program.GateLang
+open FormalRV.Framework
+open FormalRV.QParamSpec.CorpusRail
+open Matrix FormalRV.BQAlgo
+
+/-! ## §1 THE CELL -/
+
+/-- the level's `r`-th gate: one `CCX` whose three wires are AFFINE in `r`.
+
+★ Every `CCX` loop in `80_CainXu2026.prog`'s carry tree has this shape, including the ones whose
+controls are themselves ancilla written by an earlier level — the affine map is on the WIRE INDEX,
+and says nothing about what the wire holds. -/
+def ccxCell (ca cs da ds ta ts : Nat) (k : Nat) : Gate :=
+  Gate.CCX (ca + cs * k) (da + ds * k) (ta + ts * k)
+
+/-- the level itself, on the canonical ascending-tree rail. -/
+def ccxLevel (ca cs da ds ta ts : Nat) (m : Nat) : Gate :=
+  ascGate (ccxCell ca cs da ds ta ts) m
+
+theorem ccxLevel_zero (ca cs da ds ta ts : Nat) :
+    ccxLevel ca cs da ds ta ts 0 = Gate.I := rfl
+
+theorem ccxLevel_succ (ca cs da ds ta ts m : Nat) :
+    ccxLevel ca cs da ds ta ts (m + 1)
+      = Gate.seq (ccxLevel ca cs da ds ta ts m) (ccxCell ca cs da ds ta ts m) := rfl
+
+/-! ## §2 WHAT A LEVEL LEAVES ALONE -/
+
+/-- ★★★★★ **OFF THE TARGET BAND, NOTHING MOVES.**  ⚠ No disjointness is needed here at all: the
+only wires a `CCX` writes are its targets, so a wire that is not one of THEM survives whatever the
+controls are doing. -/
+theorem ccxLevel_off (ca cs da ds ta ts : Nat) (f : BasisFn) (w : Nat) :
+    ∀ m, (∀ k, k < m → w ≠ ta + ts * k) →
+      Gate.applyNat (ccxLevel ca cs da ds ta ts m) f w = f w := by
+  intro m
+  induction m with
+  | zero => intro _; rfl
+  | succ M ih =>
+      intro hw
+      rw [ccxLevel_succ]
+      show update (Gate.applyNat (ccxLevel ca cs da ds ta ts M) f) (ta + ts * M) _ w = _
+      rw [update_neq _ _ _ _ (hw M (by omega)), ih (fun k hk => hw k (by omega))]
+
+/-! ## §3 WHAT A LEVEL WRITES -/
+
+/-- ★★★★★★ **AT ITS OWN TARGET, A LEVEL WRITES `t ⊕ (c₁ && c₂)` — READ FROM THE INPUT STATE.**
+
+⚠⚠ THE TWO CONTROL HYPOTHESES ARE THE WHOLE CONTENT.  Without them a control could be one of this
+level's own targets, the loop would read a value it had just written, and the level would compute
+something that is not a function of `f` at all.  `qclaPLevel` at `s ≥ 2` reads the ancilla block
+level `s−1` wrote — a DIFFERENT block of the same band — so these are real, checkable obligations
+about the layout and not bookkeeping. -/
+theorem ccxLevel_at (ca cs da ds ta ts : Nat) (hts : 0 < ts) (f : BasisFn) :
+    ∀ m, (∀ i, i < m → ∀ j, j < m → ca + cs * i ≠ ta + ts * j) →
+         (∀ i, i < m → ∀ j, j < m → da + ds * i ≠ ta + ts * j) →
+      ∀ i, i < m →
+        Gate.applyNat (ccxLevel ca cs da ds ta ts m) f (ta + ts * i)
+          = xor (f (ta + ts * i)) (f (ca + cs * i) && f (da + ds * i)) := by
+  intro m
+  induction m with
+  | zero => intro _ _ i hi; omega
+  | succ M ih =>
+      intro hct hdt i hi
+      rw [ccxLevel_succ]
+      show update (Gate.applyNat (ccxLevel ca cs da ds ta ts M) f) (ta + ts * M) _ _ = _
+      by_cases hiM : i = M
+      · -- ★ the cell just written: both controls are read THROUGH the earlier cells, and §2 says
+        --   they came through unchanged.
+        subst hiM
+        rw [update_eq,
+          ccxLevel_off ca cs da ds ta ts f (ca + cs * i) i
+            (fun k hk => hct i (by omega) k (by omega)),
+          ccxLevel_off ca cs da ds ta ts f (da + ds * i) i
+            (fun k hk => hdt i (by omega) k (by omega)),
+          ccxLevel_off ca cs da ds ta ts f (ta + ts * i) i
+            (fun k hk => by
+              intro he
+              have : i = k := Nat.eq_of_mul_eq_mul_left hts (by omega)
+              omega)]
+      · have hne : ta + ts * i ≠ ta + ts * M := by
+          intro he; exact hiM (Nat.eq_of_mul_eq_mul_left hts (by omega))
+        rw [update_neq _ _ _ _ hne,
+          ih (fun a ha b hb => hct a (by omega) b (by omega))
+             (fun a ha b hb => hdt a (by omega) b (by omega)) i (by omega)]
+
+/-! ## §4 WELL-TYPEDNESS -/
+
+/-- ⚠ `Gate.WellTyped` for a `CCX` wants THREE bounds and THREE distinctness facts, and the row has
+to supply all six.  ★ The `ca ≠ da` clause is the one a layout argument forgets: two CONTROLS may
+not alias either, or the gate is not a `CCX`. -/
+theorem ccxLevel_wellTyped (dim ca cs da ds ta ts : Nat) (h0 : 0 < dim) :
+    ∀ m, (∀ k, k < m → ca + cs * k < dim ∧ da + ds * k < dim ∧ ta + ts * k < dim
+            ∧ ca + cs * k ≠ da + ds * k ∧ ca + cs * k ≠ ta + ts * k
+            ∧ da + ds * k ≠ ta + ts * k) →
+      Gate.WellTyped dim (ccxLevel ca cs da ds ta ts m) :=
+  ascGate_wellTyped (ccxCell ca cs da ds ta ts) h0
+
+/-! ## §5 THE LOWERING -/
+
+/-- ★★★★★ **A `.prog` `for` LOOP OF `CCX`s LOWERS TO `ccxLevel`** — the cell's own lowering is the
+only thing that names the three affine wire maps. -/
+theorem toBaseCom_ccxLevel {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat)
+    (g : Nat → Circ) (ca cs da ds ta ts : Nat)
+    (hg : ∀ k, (g k).toBaseCom aenv dim env off
+      = some (gateCom dim (ccxCell ca cs da ds ta ts k))) :
+    ∀ n, (FormalRV.QParam.unrollAsc g n).toBaseCom aenv dim env off
+        = some (gateCom dim (ccxLevel ca cs da ds ta ts n)) :=
+  toBaseCom_unrollAsc_gate aenv env off g (ccxCell ca cs da ds ta ts) hg
+
+/-! ## §6 ⚠ ANTI-VACUITY -/
+
+/-- ⚠⚠ §3 COMPUTES, AND IT IS NOT THE IDENTITY.  Three cells at stride one over the all-ones
+state flip every target.  ★ All nine wires sit in ONE contiguous band `[0, 9)` — controls `0..2`
+and `3..5`, targets `6..8` — so what separates them is the BOUNDED index range and nothing else.
+That is exactly `qclaPLevel`'s situation, and the reason §3's hypotheses are bounded rather than
+global. -/
+theorem ccxLevel_at_is_satisfiable :
+    Gate.applyNat (ccxLevel 0 1 3 1 6 1 3) (fun _ => true) (6 + 1 * 1) = false := by
+  rw [ccxLevel_at 0 1 3 1 6 1 (by omega) (fun _ => true) 3
+    (fun i _ j _ => by omega) (fun i _ j _ => by omega) 1 (by omega)]
+  decide
+
+/-- ⚠ …and §2 really is a NON-trivial restriction: the same level leaves wire `0` alone. -/
+theorem ccxLevel_off_is_satisfiable :
+    Gate.applyNat (ccxLevel 0 1 3 1 6 1 3) (fun _ => true) 0 = true :=
+  ccxLevel_off 0 1 3 1 6 1 (fun _ => true) 0 3 (fun k hk => by omega)
+
+end FormalRV.QParamSpec.CorpusCcxLevel
