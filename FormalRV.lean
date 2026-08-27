@@ -1818,6 +1818,7 @@ import FormalRV.PPM.Proofs.QuarterRotAssembly
 import FormalRV.PPM.Proofs.GeneralAxisRotation
 import FormalRV.PPM.Proofs.LadderArity
 import FormalRV.PPM.Proofs.XAxisCom
+import FormalRV.PPM.Proofs.LoopForget
 -- ⚠⚠⚠ AND THE DRIVER GAP THAT MADE EVERY MEASURING ROW UNPROVABLE REGARDLESS OF THE MATHEMATICS.
 --   All three `TransportDriver` pipelines demand EXACT channel equality at the assumes state — false
 --   for every compiled gadget, which leaves outcomes on the `m` wires and a half-mixed ancilla.
