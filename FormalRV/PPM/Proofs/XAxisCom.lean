@@ -33,7 +33,9 @@ open Matrix
 open FormalRV.PPM.Proofs.PauliProjectors
 open FormalRV.PPM.Proofs.MeasPChannel
 open FormalRV.PPM.Proofs.MeasBridge
+open FormalRV.PPM.Proofs.QuarterRotGadget
 open FormalRV.PPM.Proofs.QuarterRotAssembly
+open FormalRV.QParamSpec.QParamSpec.Meaning (resetAt resetChain forgetRest)
 open FormalRV.Framework.BaseCom (c_eval)
 
 /-! ## §1 ★★★★★★ **CONJUGATING A MEASUREMENT WRITE CONJUGATES ITS AXIS** -/
@@ -160,5 +162,119 @@ theorem measP2X_channel (dim Q A M R : Nat)
 #print axioms axisMeasWrite_conj_axis
 #print axioms measP2XCom_eval
 #print axioms measP2X_channel
+
+
+/-! ## §4 ★★★★★★ **THE `X`-AXIS ROTATION IS `√X` — by conjugation, not by re-running the pipeline**
+
+★★★ The whole `X` rotation is the `H_Q`-conjugate of the whole `Z` rotation, instruction by
+instruction:
+
+| `.qppm` line (X axis)        | `H_Q`-conjugate of                |
+|------------------------------|-----------------------------------|
+| `prepare \|Y+> -> anc[0]`     | same — acts on `anc`, `H_Q` passes |
+| `measure X q Z anc[0]`       | `measure Z q Z anc[0]`            |
+| `measure X anc[0]`           | same — acts on `anc`               |
+| `when m[i]: frame X q`       | `when m[i]: frame Z q`            |
+
+so `quarterRotZCom_is_S` gives the `X` case for free: `H·S·H = √X`, which is `sxMatrix2` — exactly
+the middle factor of `QuarterRotGadget.euler_ZXZ`.
+
+⚠⚠ WHAT IS OWED, STATED PLAINLY.  `quarterRotXCom` below is DEFINED as the conjugate.  The compiler
+does not emit `H ; Zrot ; H` literally — it distributes the `H`s into the measurement's
+basis-change slots and emits `frame X q` directly.  §2's `measP2XCom_eval` shows the MEASUREMENT
+half of that identification (and it is `rfl`); the same for the frame half is ◻ OWED.  Until it
+lands, this theorem is about the conjugate, not yet about the emitted text. -/
+
+noncomputable def quarterRotXCom (dim Q A M Rr R0 R1 : Nat) (T : BaseCom dim) : BaseCom dim :=
+  Com.useq (Com.embedU (BaseUCom.H Q))
+    (Com.useq (quarterRotZCom dim Q A M Rr R0 R1 T) (Com.embedU (BaseUCom.H Q)))
+
+/-- Forgetting three wires commutes with a conjugation that avoids all three. -/
+theorem forget3_comm_conj (dim R0 R1 A : Nat) (U : Square dim)
+    (h0 : ∀ Mm : Matrix (Fin 2) (Fin 2) ℂ, pad_u dim R0 Mm * U = U * pad_u dim R0 Mm)
+    (h1 : ∀ Mm : Matrix (Fin 2) (Fin 2) ℂ, pad_u dim R1 Mm * U = U * pad_u dim R1 Mm)
+    (hA : ∀ Mm : Matrix (Fin 2) (Fin 2) ℂ, pad_u dim A Mm * U = U * pad_u dim A Mm)
+    (ρ : DensityMat dim) :
+    forgetRest dim [R0, R1, A] (U * ρ * Uᴴ)
+      = U * forgetRest dim [R0, R1, A] ρ * Uᴴ := by
+  show c_eval (Com.useq (resetAt dim R0) (resetChain dim [R1, A])) _ = _
+  rw [FormalRV.Framework.BaseCom.c_eval_useq, resetAt_comm_conj dim R0 U h0]
+  show c_eval (Com.useq (resetAt dim R1) (resetChain dim [A])) _ = _
+  rw [FormalRV.Framework.BaseCom.c_eval_useq, resetAt_comm_conj dim R1 U h1]
+  show c_eval (Com.useq (resetAt dim A) (resetChain dim [])) _ = _
+  rw [FormalRV.Framework.BaseCom.c_eval_useq, resetAt_comm_conj dim A U hA]
+  rfl
+
+/-- The same for a HERMITIAN conjugator, so no rewrite has to reach under `ᴴ`. -/
+theorem forget3_comm_conj_herm (dim R0 R1 A : Nat) (U : Square dim) (hHerm : Uᴴ = U)
+    (h0 : ∀ Mm : Matrix (Fin 2) (Fin 2) ℂ, pad_u dim R0 Mm * U = U * pad_u dim R0 Mm)
+    (h1 : ∀ Mm : Matrix (Fin 2) (Fin 2) ℂ, pad_u dim R1 Mm * U = U * pad_u dim R1 Mm)
+    (hA : ∀ Mm : Matrix (Fin 2) (Fin 2) ℂ, pad_u dim A Mm * U = U * pad_u dim A Mm)
+    (ρ : DensityMat dim) :
+    forgetRest dim [R0, R1, A] (U * ρ * U) = U * forgetRest dim [R0, R1, A] ρ * U := by
+  have h := forget3_comm_conj dim R0 R1 A U h0 h1 hA ρ
+  rwa [hHerm] at h
+
+/-- ★★★★★★ **THE `X`-AXIS ROTATION IMPLEMENTS `√X`.** -/
+theorem quarterRotXCom_is_sqrtX (dim Q A M Rr R0 R1 : Nat)
+    (hQ : Q < dim) (hA : A < dim) (hM : M < dim) (hRr : Rr < dim)
+    (hR0 : R0 < dim) (hR1 : R1 < dim)
+    (hQA : Q ≠ A) (hQM : Q ≠ M) (hQRr : Q ≠ Rr) (hQR0 : Q ≠ R0) (hQR1 : Q ≠ R1)
+    (hAM : A ≠ M) (hARr : A ≠ Rr) (hAR0 : A ≠ R0) (hAR1 : A ≠ R1)
+    (hMRr : M ≠ Rr) (hMR0 : M ≠ R0) (hMR1 : M ≠ R1)
+    (hR0Rr : R0 ≠ Rr) (hR1Rr : R1 ≠ Rr) (hR10 : R1 ≠ R0)
+    (T : BaseCom dim) (ρ : DensityMat dim)
+    (hT : ∀ τ : DensityMat dim, c_eval T τ = pad_u dim Q σz * τ * pad_u dim Q σz)
+    (hρh : ρᴴ = ρ)
+    (hρA : CleanAt dim A ρ) (hρM : CleanAt dim M ρ) (hρr : CleanAt dim Rr ρ)
+    (hρ0 : CleanAt dim R0 ρ) (hρ1 : CleanAt dim R1 ρ) :
+    forgetRest dim [R0, R1, A]
+        (c_eval (quarterRotXCom dim Q A M Rr R0 R1 T) ρ)
+      = pad_u dim Q sxMatrix2 * ρ * (pad_u dim Q sxMatrix2)ᴴ := by
+  have hHh : (pad_u dim Q hMatrix)ᴴ = pad_u dim Q hMatrix := padH_herm dim Q
+  have hcomm : ∀ (w : Nat), w ≠ Q → ∀ Mm : Matrix (Fin 2) (Fin 2) ℂ,
+      pad_u dim w Mm * pad_u dim Q hMatrix = pad_u dim Q hMatrix * pad_u dim w Mm :=
+    fun w hw Mm => pad_u_disjoint_comm' dim w Q Mm hMatrix hw
+  -- ★ the H-conjugated input is still Hermitian and still clean on every scratch wire
+  have hclean : ∀ (w : Nat), w < dim → w ≠ Q → CleanAt dim w ρ →
+      CleanAt dim w (pad_u dim Q hMatrix * ρ * pad_u dim Q hMatrix) := by
+    intro w hw hwQ hc
+    have h := MeasBridge.cleanAt_conj dim w (pad_u dim Q hMatrix)
+      (MeasBridge.projA_comm_pad dim w Q hw hQ hwQ hMatrix) ρ hc
+    rwa [hHh] at h
+  have hherm : (pad_u dim Q hMatrix * ρ * pad_u dim Q hMatrix)ᴴ
+      = pad_u dim Q hMatrix * ρ * pad_u dim Q hMatrix := by
+    have h := conj_preserves_herm (pad_u dim Q hMatrix) ρ hρh
+    rwa [hHh] at h
+  show forgetRest dim [R0, R1, A]
+      (c_eval (Com.embedU (BaseUCom.H Q))
+        (c_eval (quarterRotZCom dim Q A M Rr R0 R1 T)
+          (c_eval (Com.embedU (BaseUCom.H Q)) ρ))) = _
+  rw [FormalRV.Framework.BaseCom.c_eval_embedU, FormalRV.Framework.BaseCom.c_eval_embedU,
+      MeasPChannel.uc_eval_H_pad, hHh,
+      forget3_comm_conj_herm dim R0 R1 A (pad_u dim Q hMatrix) hHh
+        (hcomm R0 (Ne.symm hQR0)) (hcomm R1 (Ne.symm hQR1)) (hcomm A (Ne.symm hQA)),
+      quarterRotZCom_is_S dim Q A M Rr R0 R1 hQ hA hM hRr hR0 hR1
+        hQA hQM hQRr hQR0 hQR1 hAM hARr hAR0 hAR1 hMRr hMR0 hMR1 hR0Rr hR1Rr hR10
+        T _ hT hherm
+        (hclean A hA (Ne.symm hQA) hρA) (hclean M hM (Ne.symm hQM) hρM)
+        (hclean Rr hRr (Ne.symm hQRr) hρr)
+        (hclean R0 hR0 (Ne.symm hQR0) hρ0) (hclean R1 hR1 (Ne.symm hQR1) hρ1)]
+  -- ★ H · S · H = √X, on both sides of the state
+  rw [sxMatrix2]
+  have hHp : (pad_u dim Q hMatrix)ᴴ = pad_u dim Q hMatrix := MeasPChannel.padH_herm dim Q
+  calc pad_u dim Q hMatrix
+        * (pad_u dim Q QuarterRotLift.sMatrix2
+            * (pad_u dim Q hMatrix * ρ * pad_u dim Q hMatrix)
+            * (pad_u dim Q QuarterRotLift.sMatrix2)ᴴ)
+        * pad_u dim Q hMatrix
+      = (pad_u dim Q hMatrix * pad_u dim Q QuarterRotLift.sMatrix2 * pad_u dim Q hMatrix) * ρ
+          * (pad_u dim Q hMatrix * pad_u dim Q QuarterRotLift.sMatrix2
+              * pad_u dim Q hMatrix)ᴴ := by
+        simp only [Matrix.conjTranspose_mul, hHp, Matrix.mul_assoc]
+    _ = _ := by rw [pad_u_mul_pad_u, pad_u_mul_pad_u]
+
+#print axioms forget3_comm_conj
+#print axioms quarterRotXCom_is_sqrtX
 
 end FormalRV.PPM.Proofs.XAxisCom
