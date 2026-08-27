@@ -79,9 +79,16 @@
 
   ⭐ ALL FOUR MEASURED INVARIANTS ARE NOW THEOREMS.
 
-  NOT DONE — the COMPOSITE: `qclaCarry` is four `Com.useq`s, and each half is proved.  What
-  remains is the plumbing — lowering the four-call body, threading the frame (each stage must leave
-  the other bands alone), and discharging `specTriple` through `specTriple_of_conjugation`.
+  §18 the COMPOSITE, LOWERED — the four-call body reaches `carryGate`, and the four round lemmas
+  are env-generic (literal args) so `qclaCarry`'s SIX-parameter frame can cite them.
+
+  NOT DONE — the composite's ACTION and the row.  ★ The chain is assembled from pieces that all
+  exist: §7 gives `f₁`'s blocks, §14 gives `f₂`'s odd-valuation wires, §16 at `s = 0` gives
+  `f₃ (qz + j) = cPG j` for EVERY `1 ≤ j ≤ n`, and nothing writes `qb` at all.  ⚠ ONE PIECE IS
+  GENUINELY MISSING: the FRAME for the P inverse.  §17 restores `qx` from the state the P rounds
+  left, but the actual input is that state AFTER the G and C rounds — which agree with it on
+  `qb ∪ qx` (they write only `qz`) but are not equal to it.  What is needed is that the P-inverse
+  tree's action on `qx` depends only on the input restricted to `qb ∪ qx`.
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
@@ -539,16 +546,14 @@ noncomputable def pLevelGate (n qb st qx : Nat) : Nat → Gate
                (qx + pBase n (t + 1) + 1) 1 (n / 2 ^ (t + 2) - 1)
 
 theorem qclaPRounds_lower (dim n lg qb st qx F : Nat) (env venv : VarEnv) :
-    (elabAt cxGadgets [] (F + 6)
-        (("n", n) :: ("lg", lg) :: ("qb", qb) :: ("st", st) :: ("qx", qx) :: env)
+    (elabAt cxGadgets [] (F + 6) env
         (Circ.call "qclaPRounds"
-          [GExpr.var "n", GExpr.var "lg", GExpr.var "qb", GExpr.var "st", GExpr.var "qx"]
+          [GExpr.lit n, GExpr.lit lg, GExpr.lit qb, GExpr.lit st, GExpr.lit qx]
           (MapExpr.gen (GExpr.var "#i")))).toBaseCom [] dim venv 0
       = some (gateCom dim (ascGate (pLevelGate n qb st qx) (lg - 1))) := by
-  have hel : elabAt cxGadgets [] (F + 6)
-      (("n", n) :: ("lg", lg) :: ("qb", qb) :: ("st", st) :: ("qx", qx) :: env)
+  have hel : elabAt cxGadgets [] (F + 6) env
       (Circ.call "qclaPRounds"
-        [GExpr.var "n", GExpr.var "lg", GExpr.var "qb", GExpr.var "st", GExpr.var "qx"]
+        [GExpr.lit n, GExpr.lit lg, GExpr.lit qb, GExpr.lit st, GExpr.lit qx]
         (MapExpr.gen (GExpr.var "#i")))
       = FormalRV.QParam.unrollAsc (fun k =>
           elabAt cxGadgets [] (F + 4)
@@ -970,18 +975,14 @@ noncomputable def gLevelGate (n qb st qz qx : Nat) : Nat → Gate
                (qz + 2 ^ (t + 2)) (2 ^ (t + 2)) (n / 2 ^ (t + 2))
 
 theorem qclaGRounds_lower (dim n lg qb st qz qx F : Nat) (env venv : VarEnv) :
-    (elabAt cxGadgets [] (F + 6)
-        (("n", n) :: ("lg", lg) :: ("qb", qb) :: ("st", st) :: ("qz", qz) :: ("qx", qx) :: env)
+    (elabAt cxGadgets [] (F + 6) env
         (Circ.call "qclaGRounds"
-          [GExpr.var "n", GExpr.var "lg", GExpr.var "qb", GExpr.var "st", GExpr.var "qz",
-           GExpr.var "qx"]
+          [GExpr.lit n, GExpr.lit lg, GExpr.lit qb, GExpr.lit st, GExpr.lit qz, GExpr.lit qx]
           (MapExpr.gen (GExpr.var "#i")))).toBaseCom [] dim venv 0
       = some (gateCom dim (ascGate (gLevelGate n qb st qz qx) lg)) := by
-  have hel : elabAt cxGadgets [] (F + 6)
-      (("n", n) :: ("lg", lg) :: ("qb", qb) :: ("st", st) :: ("qz", qz) :: ("qx", qx) :: env)
+  have hel : elabAt cxGadgets [] (F + 6) env
       (Circ.call "qclaGRounds"
-        [GExpr.var "n", GExpr.var "lg", GExpr.var "qb", GExpr.var "st", GExpr.var "qz",
-         GExpr.var "qx"]
+        [GExpr.lit n, GExpr.lit lg, GExpr.lit qb, GExpr.lit st, GExpr.lit qz, GExpr.lit qx]
         (MapExpr.gen (GExpr.var "#i")))
       = FormalRV.QParam.unrollAsc (fun k =>
           elabAt cxGadgets [] (F + 4)
@@ -1434,11 +1435,9 @@ noncomputable def cLevelGate (n qb st qz qx : Nat) : Nat → Gate
                (qz + 3 * 2 ^ (t + 1)) (2 ^ (t + 2)) ((n / 2 ^ (t + 1) + 1) / 2 - 1)
 
 theorem qclaCRounds_lower (dim n lg qb st qz qx F : Nat) (env venv : VarEnv) :
-    (elabAt cxGadgets [] (F + 6)
-        (("n", n) :: ("lg", lg) :: ("qb", qb) :: ("st", st) :: ("qz", qz) :: ("qx", qx) :: env)
+    (elabAt cxGadgets [] (F + 6) env
         (Circ.call "qclaCRounds"
-          [GExpr.var "n", GExpr.var "lg", GExpr.var "qb", GExpr.var "st", GExpr.var "qz",
-           GExpr.var "qx"]
+          [GExpr.lit n, GExpr.lit lg, GExpr.lit qb, GExpr.lit st, GExpr.lit qz, GExpr.lit qx]
           (MapExpr.gen (GExpr.var "#i")))).toBaseCom [] dim venv 0
       = some (gateCom dim (downGate (cLevelGate n qb st qz qx) Gate.I lg)) := by
   have hcell : ∀ k, (elabAt cxGadgets [] (F + 4)
@@ -1450,11 +1449,9 @@ theorem qclaCRounds_lower (dim n lg qb st qz qx F : Nat) (env venv : VarEnv) :
     cases k with
     | zero => rw [qclaCLevel_lower_zero dim n qb st qz qx F _ venv]; rfl
     | succ t => rw [qclaCLevel_lower_up dim n qb st qz qx t F _ venv]; rfl
-  have hel : elabAt cxGadgets [] (F + 6)
-      (("n", n) :: ("lg", lg) :: ("qb", qb) :: ("st", st) :: ("qz", qz) :: ("qx", qx) :: env)
+  have hel : elabAt cxGadgets [] (F + 6) env
       (Circ.call "qclaCRounds"
-        [GExpr.var "n", GExpr.var "lg", GExpr.var "qb", GExpr.var "st", GExpr.var "qz",
-         GExpr.var "qx"]
+        [GExpr.lit n, GExpr.lit lg, GExpr.lit qb, GExpr.lit st, GExpr.lit qz, GExpr.lit qx]
         (MapExpr.gen (GExpr.var "#i")))
       = FormalRV.QParam.unrollDown (fun k =>
           elabAt cxGadgets [] (F + 4)
@@ -1696,10 +1693,9 @@ noncomputable def pInvLevelGate (n qb st qx : Nat) : Nat → Gate
   | k + 1 => pLevelGate n qb st qx k
 
 theorem qclaPRoundsInv_lower (dim n lg qb st qx F : Nat) (env venv : VarEnv) :
-    (elabAt cxGadgets [] (F + 7)
-        (("n", n) :: ("lg", lg) :: ("qb", qb) :: ("st", st) :: ("qx", qx) :: env)
+    (elabAt cxGadgets [] (F + 7) env
         (Circ.call "qclaPRoundsInv"
-          [GExpr.var "n", GExpr.var "lg", GExpr.var "qb", GExpr.var "st", GExpr.var "qx"]
+          [GExpr.lit n, GExpr.lit lg, GExpr.lit qb, GExpr.lit st, GExpr.lit qx]
           (MapExpr.gen (GExpr.var "#i")))).toBaseCom [] dim venv 0
       = some (gateCom dim (downGate (pInvLevelGate n qb st qx) Gate.I lg)) := by
   have hcell : ∀ k, (if GPred.eval
@@ -1728,10 +1724,9 @@ theorem qclaPRoundsInv_lower (dim n lg qb st qx F : Nat) (env venv : VarEnv) :
             rw [show T + 1 + 1 = T + 2 from rfl,
               qclaPLevel_lower_up dim n qb st qx T F _ venv]
             rfl
-  have hel : elabAt cxGadgets [] (F + 7)
-      (("n", n) :: ("lg", lg) :: ("qb", qb) :: ("st", st) :: ("qx", qx) :: env)
+  have hel : elabAt cxGadgets [] (F + 7) env
       (Circ.call "qclaPRoundsInv"
-        [GExpr.var "n", GExpr.var "lg", GExpr.var "qb", GExpr.var "st", GExpr.var "qx"]
+        [GExpr.lit n, GExpr.lit lg, GExpr.lit qb, GExpr.lit st, GExpr.lit qx]
         (MapExpr.gen (GExpr.var "#i")))
       = FormalRV.QParam.unrollDown (fun k =>
           if GPred.eval
@@ -1806,5 +1801,68 @@ theorem pInv_restores (n qb st qx lg : Nat) (hst : 0 < st)
   rw [applyNat_pInv_eq n qb st qx lg]
   exact downGate_ascGate_cancel (pLevelGate n qb st qx)
     (fun k h => pLevelGate_involutive n qb st qx hst hqbx k h) lg f
+
+/-! ## §18 THE COMPOSITE, LOWERED
+
+`qclaCarry`'s body is four calls, RIGHT-nested as `seq c₁ (seq c₂ (seq c₃ c₄))`.
+
+⚠ **EVERY `seq` COSTS A FUEL, AND THEY ARE NOT ALL AT THE SAME DEPTH.**  At body fuel `F + 10`
+the first call sits at `F + 9`, the second at `F + 8`, and the last TWO at `F + 7` — so the four
+round lemmas are instantiated at four DIFFERENT `F`s to land on one common fuel.  The `+ 11` is
+that plus the `call` itself. -/
+
+noncomputable def carryGate (n lg qb st qz qx : Nat) : Gate :=
+  Gate.seq (ascGate (pLevelGate n qb st qx) (lg - 1))
+    (Gate.seq (ascGate (gLevelGate n qb st qz qx) lg)
+      (Gate.seq (downGate (cLevelGate n qb st qz qx) Gate.I lg)
+        (downGate (pInvLevelGate n qb st qx) Gate.I lg)))
+
+theorem qclaCarry_lower (dim n lg qb st qz qx F : Nat) (env venv : VarEnv) :
+    (elabAt cxGadgets [] (F + 11) env
+        (Circ.call "qclaCarry"
+          [GExpr.lit n, GExpr.lit lg, GExpr.lit qb, GExpr.lit st, GExpr.lit qz, GExpr.lit qx]
+          (MapExpr.gen (GExpr.var "#i")))).toBaseCom [] dim venv 0
+      = some (gateCom dim (carryGate n lg qb st qz qx)) := by
+  have hel : elabAt cxGadgets [] (F + 11) env
+      (Circ.call "qclaCarry"
+        [GExpr.lit n, GExpr.lit lg, GExpr.lit qb, GExpr.lit st, GExpr.lit qz, GExpr.lit qx]
+        (MapExpr.gen (GExpr.var "#i")))
+      = Circ.seq
+          (elabAt cxGadgets [] (F + 9) env
+            (Circ.call "qclaPRounds"
+              [GExpr.lit n, GExpr.lit lg, GExpr.lit qb, GExpr.lit st, GExpr.lit qx]
+              (MapExpr.gen (GExpr.var "#i"))))
+          (Circ.seq
+            (elabAt cxGadgets [] (F + 8) env
+              (Circ.call "qclaGRounds"
+                [GExpr.lit n, GExpr.lit lg, GExpr.lit qb, GExpr.lit st, GExpr.lit qz,
+                 GExpr.lit qx]
+                (MapExpr.gen (GExpr.var "#i"))))
+            (Circ.seq
+              (elabAt cxGadgets [] (F + 7) env
+                (Circ.call "qclaCRounds"
+                  [GExpr.lit n, GExpr.lit lg, GExpr.lit qb, GExpr.lit st, GExpr.lit qz,
+                   GExpr.lit qx]
+                  (MapExpr.gen (GExpr.var "#i"))))
+              (elabAt cxGadgets [] (F + 7) env
+                (Circ.call "qclaPRoundsInv"
+                  [GExpr.lit n, GExpr.lit lg, GExpr.lit qb, GExpr.lit st, GExpr.lit qx]
+                  (MapExpr.gen (GExpr.var "#i")))))) := rfl
+  rw [hel, carryGate]
+  refine toBaseCom_seq [] venv 0 _ _ _ _
+    (qclaPRounds_lower dim n lg qb st qx (F + 3) env venv) ?_
+  refine toBaseCom_seq [] venv 0 _ _ _ _
+    (qclaGRounds_lower dim n lg qb st qz qx (F + 2) env venv) ?_
+  refine toBaseCom_seq [] venv 0 _ _ _ _
+    (qclaCRounds_lower dim n lg qb st qz qx (F + 1) env venv) ?_
+  exact qclaPRoundsInv_lower dim n lg qb st qx F env venv
+
+/-- ★ the four stages, in the order the channel applies them. -/
+theorem applyNat_carryGate (n lg qb st qz qx : Nat) (f : BasisFn) :
+    Gate.applyNat (carryGate n lg qb st qz qx) f
+      = Gate.applyNat (downGate (pInvLevelGate n qb st qx) Gate.I lg)
+          (Gate.applyNat (downGate (cLevelGate n qb st qz qx) Gate.I lg)
+            (Gate.applyNat (ascGate (gLevelGate n qb st qz qx) lg)
+              (Gate.applyNat (ascGate (pLevelGate n qb st qx) (lg - 1)) f))) := rfl
 
 end FormalRV.Audit.CainXu2026.SemanticProof
