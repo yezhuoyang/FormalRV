@@ -1316,4 +1316,78 @@ theorem avoidsWire_frameZ (dim Q w : Nat) (hwQ : w ≠ Q) :
 #print axioms avoidsWire_measP1Com
 #print axioms avoidsWire_quarterRotZCom
 
+
+/-! ## §16 ★★★★★★ **THE RESET ANNIHILATES THE ANCILLA RESIDUE**
+
+★★★ §14 leaves `dephaseX_A` sitting on the ideal side.  It is REAL (§12 of `QuarterRotGadget`
+proves the ancilla is genuinely wrecked), but it is also INVISIBLE once the ancilla is forgotten,
+because forgetting is a reset and a reset destroys whatever the wire held.  §16 is that fact:
+
+    reset_A ( dephaseX_A tau )  =  reset_A ( tau )
+
+★★ WHY IT MATTERS FOR COMPOSITION.  Without it, chaining two rotations leaves the second gadget's
+ideal side wrapped around the first gadget's residue, and the nesting grows with the chain.  With
+it, the residue collapses at every step and the ideal side stays flat.
+
+★ THE ARGUMENT IS BILINEAR CANCELLATION, NOT A TRACE IDENTITY.  Both reset Kraus operators, composed
+with either `X`-projector, land in the span of `P0` and `E01`; the cross terms appear with opposite
+signs on the two outcomes and cancel, leaving exactly the two reset terms back. -/
+
+theorem resetAt_kills_dephaseX (dim A : Nat) (hA : A < dim) (τ : DensityMat dim) :
+    c_eval (resetAt dim A) (dephaseX dim A hA τ) = c_eval (resetAt dim A) τ := by
+  set P0 : Matrix (Fin 2) (Fin 2) ℂ := BaseUCom.bool_to_matrix false with hP0
+  set E01 : Matrix (Fin 2) (Fin 2) ℂ := σx * BaseUCom.bool_to_matrix true with hE01
+  set E10 : Matrix (Fin 2) (Fin 2) ℂ := BaseUCom.bool_to_matrix true * σx with hE10
+  -- ★ the eight 2x2 products, all in the span of `P0` and the two off-diagonal units
+  have e1 : E01 * projXb false = (1/2 : ℂ) • (P0 + E01) := by
+    rw [hP0, hE01]; ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [projXb, BaseUCom.bool_to_matrix, proj0, proj1, σx, Matrix.mul_apply,
+            Fin.sum_univ_two, Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply] <;> ring
+  have e2 : E01 * projXb true = (1/2 : ℂ) • (E01 - P0) := by
+    rw [hP0, hE01]; ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [projXb, BaseUCom.bool_to_matrix, proj0, proj1, σx, Matrix.mul_apply,
+            Fin.sum_univ_two, Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply] <;> ring
+  have e3 : P0 * projXb false = (1/2 : ℂ) • (P0 + E01) := by
+    rw [hP0, hE01]; ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [projXb, BaseUCom.bool_to_matrix, proj0, proj1, σx, Matrix.mul_apply,
+            Fin.sum_univ_two, Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply] <;> ring
+  have e4 : P0 * projXb true = (1/2 : ℂ) • (P0 - E01) := by
+    rw [hP0, hE01]; ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [projXb, BaseUCom.bool_to_matrix, proj0, proj1, σx, Matrix.mul_apply,
+            Fin.sum_univ_two, Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply] <;> ring
+  have e5 : projXb false * E10 = (1/2 : ℂ) • (P0 + E10) := by
+    rw [hP0, hE10]; ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [projXb, BaseUCom.bool_to_matrix, proj0, proj1, σx, Matrix.mul_apply,
+            Fin.sum_univ_two, Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply] <;> ring
+  have e6 : projXb true * E10 = (1/2 : ℂ) • (E10 - P0) := by
+    rw [hP0, hE10]; ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [projXb, BaseUCom.bool_to_matrix, proj0, proj1, σx, Matrix.mul_apply,
+            Fin.sum_univ_two, Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply] <;> ring
+  have e7 : projXb false * P0 = (1/2 : ℂ) • (P0 + E10) := by
+    rw [hP0, hE10]; ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [projXb, BaseUCom.bool_to_matrix, proj0, proj1, σx, Matrix.mul_apply,
+            Fin.sum_univ_two, Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply] <;> ring
+  have e8 : projXb true * P0 = (1/2 : ℂ) • (P0 - E10) := by
+    rw [hP0, hE10]; ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [projXb, BaseUCom.bool_to_matrix, proj0, proj1, σx, Matrix.mul_apply,
+            Fin.sum_univ_two, Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply] <;> ring
+  -- ★ fuse each pad pair, then distribute; the cross terms carry opposite signs and cancel
+  rw [dephaseX, ← padXb_eq dim A hA false, ← padXb_eq dim A hA true,
+      c_eval_resetAt, c_eval_resetAt, Matrix.mul_add, Matrix.add_mul, Matrix.mul_add,
+      Matrix.add_mul]
+  rw [pad_sandwich, pad_sandwich, pad_sandwich, pad_sandwich, e1, e2, e3, e4, e5, e6, e7, e8]
+  simp only [pad_u_smul, pad_u_add, pad_u_sub, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
+             Matrix.add_mul, Matrix.mul_add, Matrix.sub_mul, Matrix.mul_sub]
+  module
+
+#print axioms resetAt_kills_dephaseX
+
 end FormalRV.PPM.Proofs.QuarterRotAssembly
