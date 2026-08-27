@@ -2858,6 +2858,22 @@ theorem downGate_frame_is_satisfiable (f g : BasisFn) (h : f 0 = g 0) :
       exact hab)
     2 Gate.I (fun _ _ hab => hab) f g h
 
+/-- ★★★★★ **A DESCENDING TREE LEAVES ALONE WHAT EVERY CELL LEAVES ALONE.**  The `_off` companion
+of `downGate_frame`, and the same seed-generalising induction. -/
+theorem downGate_off (L : Nat → Gate) (w : Nat)
+    (hL : ∀ (k : Nat) (f : BasisFn), Gate.applyNat (L k) f w = f w) :
+    ∀ (m : Nat) (seed : Gate), (∀ f : BasisFn, Gate.applyNat seed f w = f w) →
+      ∀ f : BasisFn, Gate.applyNat (downGate L seed m) f w = f w := by
+  intro m
+  induction m with
+  | zero => intro seed hs f; exact hs f
+  | succ M ih =>
+      intro seed hs f
+      show Gate.applyNat (downGate L (Gate.seq seed (L M)) M) f w = f w
+      exact ih (Gate.seq seed (L M)) (fun a => by
+        show Gate.applyNat (L M) (Gate.applyNat seed a) w = a w
+        rw [hL M, hs a]) f
+
 /-! ### §12b″ ★★★★★★ `Gate.WellTyped` FOR THE THREE LOOP TREES — the fact §12c asks for, and the
 one none of the three shapes shipped
 

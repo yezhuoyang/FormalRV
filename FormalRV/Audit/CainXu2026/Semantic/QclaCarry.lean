@@ -86,11 +86,18 @@
   says the ancilla comes back even though the uncompute's input is only AGREED with the forward
   pass's output on `qb ∪ qx`, which is all the G and C rounds leave intact.
 
-  NOT DONE — the composite's ACTION and the row itself.  ★ Every ingredient now exists: §7 gives
-  `f₁`'s propagate blocks, §14 gives `f₂`'s odd-valuation wires, §16 at `s = 0` gives
-  `f₃ (qz + j) = cPG j` for EVERY `1 ≤ j ≤ n`, §19 returns `qx` to `|0⟩`, and nothing writes `qb`
-  at all.  What remains is CHAINING them across the four stages and discharging `specTriple`
-  through `specTriple_of_conjugation` — assembly, with no missing lemma.
+  §20 **THE COMPOSITE'S ACTION** — the four stages chained.  After all four,
+
+      qb band  |p⟩ unchanged        qz band  cPG p g j        qx band  back to |0⟩
+
+  and §20b checks it end to end on a run that uses every stage: at `g = 1` the carry crosses all
+  four positions when `p = 0b1110` and dies at position 2 when `p = 0b1010`, with the ancilla
+  restored either way.
+
+  NOT DONE — the ROW.  What is left is the ENCODING: turning `qcPre`/`qcPost` into `BasisFn`s
+  through `toVec_of_isBasis`, extending §20's three band facts to a `funext` over ALL wires (the
+  circuit touches only `qz ∪ qx`, and both writers agree elsewhere), and discharging `specTriple`
+  through `specTriple_of_conjugation`.  No mathematical content remains.
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
@@ -1976,5 +1983,198 @@ theorem pInv_restores_framed (n qb st qx lg : Nat) (hst : 0 < st)
   have hfr := pInvTree_frame n qb st qx hst hqbx (lg + 1) h
     (Gate.applyNat (ascGate (pLevelGate n qb st qx) lg) f) hagree
   rw [hfr.2 w hw, pInv_restores n qb st qx lg hst hqbx f]
+
+/-! ## §20 THE COMPOSITE'S ACTION — the four stages, chained
+
+★ NOTHING NEW IS PROVED HERE.  Every band fact comes from §7/§14/§16/§19 and every "this stage
+left that band alone" from the corresponding `_off`.  What the section supplies is the ORDER and
+the bookkeeping that lets each stage's output be the next one's hypothesis. -/
+
+/-- ★ the P-inverse tree leaves `qz` alone — its targets are all in `qx`. -/
+theorem pInvTree_off (n qb st qx lg : Nat) (w : Nat)
+    (hw : ∀ t k, k < n / 2 ^ (t + 1) - 1 → w ≠ qx + pBase n t + 1 + k) (f : BasisFn) :
+    Gate.applyNat (downGate (pInvLevelGate n qb st qx) Gate.I lg) f w = f w :=
+  downGate_off (pInvLevelGate n qb st qx) w
+    (fun k h => by
+      cases k with
+      | zero => rfl
+      | succ j => exact pLevelGate_off n qb st qx j h w (fun m hm => hw j m hm))
+    lg Gate.I (fun _ => rfl) f
+
+/-- ★ above `lg` the ancilla blocks are EMPTY, which is what lets §7's bounded conclusion serve as
+§11's unbounded hypothesis.  ⚠ `n < 2·2^lg` is doing the work: it forces `n / 2^lg = 1`. -/
+theorem pBlock_empty_high (n lg t : Nat) (hlo : 2 ^ lg ≤ n) (hhi : n < 2 * 2 ^ lg)
+    (ht : lg ≤ t + 1) : n / 2 ^ (t + 1) ≤ 1 := by
+  have h1 : (2 : Nat) ^ lg ≤ 2 ^ (t + 1) := Nat.pow_le_pow_right (by omega) ht
+  have h2 : n / 2 ^ (t + 1) ≤ n / 2 ^ lg :=
+    Nat.div_le_div_left h1 (Nat.two_pow_pos lg)
+  have h3 : n / 2 ^ lg < 2 := by
+    rw [Nat.div_lt_iff_lt_mul (Nat.two_pow_pos lg)]
+    omega
+  omega
+
+set_option maxHeartbeats 4000000 in
+/-- ★★★★★★ **WHAT `qclaCarry` DOES TO A BASIS STATE** — the three bands, after all four stages. -/
+theorem carryGate_action (n lg qb st qz qx p g : Nat)
+    (hst : 0 < st) (hlo : 2 ^ lg ≤ n) (hhi : n < 2 * 2 ^ lg) (f0 : BasisFn)
+    (hb0 : ∀ i, i < n → f0 (qb + st * i) = Nat.testBit p i)
+    (hz0 : ∀ j, 1 ≤ j → j ≤ n → f0 (qz + j) = Nat.testBit g (j - 1))
+    (hx0 : ∀ w, w < n → f0 (qx + w) = false)
+    (hqbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
+    (hqbx : ∀ i, i < n → ∀ w, w < n → qb + st * i ≠ qx + w)
+    (hqxz : ∀ w, w < n → ∀ j, j ≤ n → qx + w ≠ qz + j) :
+    (∀ i, i < n →
+        Gate.applyNat (carryGate n lg qb st qz qx) f0 (qb + st * i) = Nat.testBit p i)
+      ∧ (∀ j, 1 ≤ j → j ≤ n →
+        Gate.applyNat (carryGate n lg qb st qz qx) f0 (qz + j) = cPG p g j)
+      ∧ (∀ w, w < n →
+        Gate.applyNat (carryGate n lg qb st qz qx) f0 (qx + w) = false) := by
+  -- ★ the ancilla-block fit, used by every `_off` below
+  have hblkfit : ∀ t k, k < n / 2 ^ (t + 1) - 1 → pBase n t + 1 + k < n := by
+    intro t k hk
+    have := pBlock_lt_n n t (1 + k) (by omega)
+    omega
+  set f1 : BasisFn := Gate.applyNat (ascGate (pLevelGate n qb st qx) (lg - 1)) f0 with hf1
+  set f2 : BasisFn := Gate.applyNat (ascGate (gLevelGate n qb st qz qx) lg) f1 with hf2
+  set f3 : BasisFn := Gate.applyNat (downGate (cLevelGate n qb st qz qx) Gate.I lg) f2 with hf3
+  -- ═══ STAGE 1: the P rounds ═══
+  have h1b : ∀ i, i < n → f1 (qb + st * i) = Nat.testBit p i := by
+    intro i hi
+    rw [hf1, pRounds_off n qb st qx f0 _ (lg - 1) (fun t _ k hk => by
+      rw [show qx + pBase n t + 1 + k = qx + (pBase n t + 1 + k) from by ring]
+      exact hqbx i hi (pBase n t + 1 + k) (hblkfit t k hk))]
+    exact hb0 i hi
+  have h1z : ∀ j, j ≤ n → f1 (qz + j) = f0 (qz + j) := by
+    intro j hj
+    rw [hf1, pRounds_off n qb st qx f0 _ (lg - 1) (fun t _ k hk => by
+      rw [show qx + pBase n t + 1 + k = qx + (pBase n t + 1 + k) from by ring]
+      exact (hqxz (pBase n t + 1 + k) (hblkfit t k hk) j hj).symm)]
+  have h1x : ∀ t r, 1 ≤ r → r < n / 2 ^ (t + 1) →
+      f1 (qx + pBase n t + r) = pSpan p (2 ^ (t + 1) * r) (2 ^ (t + 1)) := by
+    intro t r hr1 hr2
+    have htlt : t < lg - 1 := by
+      by_contra hc
+      have := pBlock_empty_high n lg t hlo hhi (by omega)
+      omega
+    exact pRounds_value n qb st qx p hst f0 hb0 hx0 hqbx (lg - 1) t r htlt hr1 hr2
+  -- ═══ STAGE 2: the G rounds ═══
+  have h2b : ∀ i, i < n → f2 (qb + st * i) = Nat.testBit p i := by
+    intro i hi
+    rw [hf2, gRounds_off n qb st qz qx f1 _ lg (fun e _ k hk => by
+      have hfit : 2 ^ (e + 1) * (k + 1) ≤ n := by
+        have h1 : 2 ^ (e + 1) * (k + 1) ≤ 2 ^ (e + 1) * (n / 2 ^ (e + 1)) :=
+          Nat.mul_le_mul_left _ (by omega)
+        have h2 : 2 ^ (e + 1) * (n / 2 ^ (e + 1)) ≤ n := by
+          rw [Nat.mul_comm]; exact Nat.div_mul_le_self n (2 ^ (e + 1))
+        omega
+      exact hqbz i hi (2 ^ (e + 1) * (k + 1)) hfit)]
+    exact h1b i hi
+  have h2x : ∀ w, w < n → f2 (qx + w) = f1 (qx + w) := by
+    intro w hw
+    rw [hf2, gRounds_off n qb st qz qx f1 _ lg (fun e _ k hk => by
+      have hfit : 2 ^ (e + 1) * (k + 1) ≤ n := by
+        have h1 : 2 ^ (e + 1) * (k + 1) ≤ 2 ^ (e + 1) * (n / 2 ^ (e + 1)) :=
+          Nat.mul_le_mul_left _ (by omega)
+        have h2 : 2 ^ (e + 1) * (n / 2 ^ (e + 1)) ≤ n := by
+          rw [Nat.mul_comm]; exact Nat.div_mul_le_self n (2 ^ (e + 1))
+        omega
+      exact hqxz w hw (2 ^ (e + 1) * (k + 1)) hfit)]
+  have h2A : ∀ e u, u % 2 = 1 → 1 ≤ u → 2 ^ e * u ≤ n →
+      f2 (qz + 2 ^ e * u) = gSpan p g (2 ^ e * u - 2 ^ e) (2 ^ e) := by
+    intro e u hodd hu1 hfit
+    have hele : e ≤ lg := by
+      by_contra hc
+      have h1 : (2 : Nat) ^ (lg + 1) ≤ 2 ^ e := Nat.pow_le_pow_right (by omega) (by omega)
+      have h2 : (2 : Nat) ^ e * 1 ≤ 2 ^ e * u := Nat.mul_le_mul_left _ hu1
+      have h3 : (2 : Nat) ^ (lg + 1) = 2 * 2 ^ lg := by ring
+      omega
+    rw [hf2]
+    exact gRounds_value_odd n qb st qz qx p g hst f1
+      (fun j hj1 hj2 => by rw [h1z j hj2]; exact hz0 j hj1 hj2) h1b h1x hqbz hqxz
+      lg e u hodd hu1 hele hfit
+  -- ═══ STAGE 3: the C rounds ═══
+  -- ⚠ `cRun_off` speaks of the SHIFTED family; at `s = 0` that is not syntactically the bare one.
+  have hfam0 : (fun k => cLevelGate n qb st qz qx (k + 0)) = cLevelGate n qb st qz qx := by
+    funext k; rw [Nat.add_zero]
+  have h3b : ∀ i, i < n → f3 (qb + st * i) = Nat.testBit p i := by
+    intro i hi
+    rw [hf3, ← hfam0, cRun_off n qb st qz qx f2 _ lg 0 (fun e _ _ r _ hr => hqbz i hi _ hr)]
+    exact h2b i hi
+  have h3x : ∀ w, w < n → f3 (qx + w) = f2 (qx + w) := by
+    intro w hw
+    rw [hf3, ← hfam0, cRun_off n qb st qz qx f2 _ lg 0 (fun e _ _ r _ hr => hqxz w hw _ hr)]
+  have h3z : ∀ j, 1 ≤ j → j ≤ n → f3 (qz + j) = cPG p g j := by
+    intro j hj1 hj2
+    have h := cRounds_value n qb st qz qx p g lg hst f2 hhi h2A
+      (fun t r hr1 hr2 => by
+        rw [show qx + pBase n t + r = qx + (pBase n t + r) from by ring,
+          h2x _ (pBlock_lt_n n t r hr2),
+          show qx + (pBase n t + r) = qx + pBase n t + r from by ring]
+        exact h1x t r hr1 hr2)
+      h2b hqbz hqxz lg 0 (by omega) j hj1 (by simpa using hj2)
+    simpa using h
+  -- ═══ STAGE 4: the P inverse ═══
+  refine ⟨fun i hi => ?_, fun j hj1 hj2 => ?_, fun w hw => ?_⟩
+  · rw [applyNat_carryGate, ← hf1, ← hf2, ← hf3,
+      pInvTree_off n qb st qx lg _ (fun t k hk => by
+        rw [show qx + pBase n t + 1 + k = qx + (pBase n t + 1 + k) from by ring]
+        exact hqbx i hi (pBase n t + 1 + k) (hblkfit t k hk)) f3]
+    exact h3b i hi
+  · rw [applyNat_carryGate, ← hf1, ← hf2, ← hf3,
+      pInvTree_off n qb st qx lg _ (fun t k hk => by
+        rw [show qx + pBase n t + 1 + k = qx + (pBase n t + 1 + k) from by ring]
+        exact (hqxz (pBase n t + 1 + k) (hblkfit t k hk) j hj2).symm) f3]
+    exact h3z j hj1 hj2
+  · -- ⭐ the ancilla: §19, with the frame supplied by "G and C wrote only `qz`"
+    rcases Nat.eq_zero_or_pos lg with hlg0 | hlgp
+    · -- at `lg = 0` both P trees are empty and the ancilla was never touched
+      subst hlg0
+      rw [applyNat_carryGate, ← hf1, ← hf2, ← hf3,
+        show Gate.applyNat (downGate (pInvLevelGate n qb st qx) Gate.I 0) f3 = f3 from rfl,
+        h3x w hw, h2x w hw, hf1,
+        show Gate.applyNat (ascGate (pLevelGate n qb st qx) (0 - 1)) f0 = f0 from rfl]
+      exact hx0 w hw
+    · have hfr : pFrame n qb st qx f3 f1 := by
+        refine ⟨fun i hi => ?_, fun v hv => ?_⟩
+        · rw [h3b i hi, h1b i hi]
+        · rw [h3x v hv, h2x v hv]
+      rw [applyNat_carryGate, ← hf1, ← hf2, ← hf3, show lg = lg - 1 + 1 from by omega]
+      exact (pInv_restores_framed n qb st qx (lg - 1) hst hqbx f0 f3 (hf1 ▸ hfr) w hw).trans
+        (hx0 w hw)
+
+/-! ### §20b ⚠ ANTI-VACUITY — the WHOLE tree, end to end
+
+★ `n = 4`, `lg = 2`, `qb = 0`, `st = 2`, `qz = 100`, `qx = 20`, `g = 1` (a carry born at position
+0), and the propagate word switched between `p = 0b1110` and `p = 0b1010`.  All four stages run.
+
+    p = 0b1110   c₄ = 1   the carry crosses all four positions
+    p = 0b1010   c₄ = 0   it dies at position 2, where p₂ = 0
+
+⚠ AND THE ANCILLA COMES BACK in both cases — which is the claim §17/§19 exist for, checked here on
+a run that actually used it. -/
+
+/-- the probe: `|2g⟩` on `qz`, `p` on `qb` at stride 2, `|0⟩` on `qx`. -/
+def ccProbe (pv gv : Nat) : BasisFn := fun w =>
+  if 101 ≤ w ∧ w ≤ 104 then Nat.testBit gv (w - 101)
+  else if 20 ≤ w ∧ w ≤ 23 then false
+  else (decide (w % 2 = 0 ∧ w < 8) && Nat.testBit pv (w / 2))
+
+theorem carryGate_action_end_to_end :
+    Gate.applyNat (carryGate 4 2 0 2 100 20) (ccProbe 14 1) (100 + 4) = true
+      ∧ Gate.applyNat (carryGate 4 2 0 2 100 20) (ccProbe 10 1) (100 + 4) = false
+      ∧ Gate.applyNat (carryGate 4 2 0 2 100 20) (ccProbe 14 1) (20 + 0) = false
+      ∧ Gate.applyNat (carryGate 4 2 0 2 100 20) (ccProbe 14 1) (0 + 2 * 1)
+          = Nat.testBit 14 1 := by
+  have act14 := carryGate_action 4 2 0 2 100 20 14 1 (by omega) (by norm_num) (by norm_num)
+    (ccProbe 14 1) (by decide) (by decide) (by decide)
+    (by intro i _ j _; omega) (by intro i _ w _; omega) (by intro w _ j _; omega)
+  have act10 := carryGate_action 4 2 0 2 100 20 10 1 (by omega) (by norm_num) (by norm_num)
+    (ccProbe 10 1) (by decide) (by decide) (by decide)
+    (by intro i _ j _; omega) (by intro i _ w _; omega) (by intro w _ j _; omega)
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [act14.2.1 4 (by omega) (by omega)]; decide
+  · rw [act10.2.1 4 (by omega) (by omega)]; decide
+  · exact act14.2.2 0 (by omega)
+  · exact act14.1 1 (by omega)
 
 end FormalRV.Audit.CainXu2026.SemanticProof
