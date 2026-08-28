@@ -1334,6 +1334,48 @@ theorem specTriple_transport (b : SpecBlock) (de : DefEnv) (F : Nat) (c : Ctx) (
 
 #print axioms specTriple_transport
 
+
+/-! ## §22 ★★★★★ **LIFTING TO THE ARM'S OWN FORGET SET** -/
+
+/-- ★ A `Nodup` sublist splits its superset. -/
+theorem perm_of_nodup_subset {α : Type} [DecidableEq α] (l₁ l₂ : List α)
+    (hnd : l₁.Nodup) (hsub : l₁ ⊆ l₂) : ∃ Rest, l₂.Perm (l₁ ++ Rest) := by
+  obtain ⟨l, hl, hs⟩ := hnd.subperm hsub
+  obtain ⟨Rest, hR⟩ := hs.exists_perm_append
+  exact ⟨Rest, hR.trans (hl.append_right Rest)⟩
+
+theorem cellRecs_nodup (base n k : Nat) : (cellRecs base n k).Nodup := by
+  simp [cellRecs, recW, mbW]
+
+
+/-- ★★★★★ **THE JUNK SET HAS NO REPEATS.**  Records are distinct within a trip (`cellRecs_nodup`)
+and across trips (nine slots per trip, so `9a + i = 9b + j` with `i, j < 9` forces `a = b`), and the
+resource ancilla sits below the whole record band. -/
+theorem nparHJunk_nodup (base n : Nat) : (nparHJunk base n).Nodup := by
+  refine List.nodup_append.mpr ⟨?_, by simp, ?_⟩
+  · refine List.nodup_flatMap.mpr ⟨fun k _ => cellRecs_nodup base n k, ?_⟩
+    refine List.pairwise_lt_range.imp ?_
+    intro a b hab x hx hx'
+    simp only [cellRecs, List.mem_cons, List.not_mem_nil, or_false] at hx hx'
+    rcases hx with h|h|h|h|h|h|h|h|h <;> rcases hx' with h'|h'|h'|h'|h'|h'|h'|h'|h' <;>
+      · rw [h] at h'; simp only [recW, mbW] at h'; omega
+  · -- ⚠ `List.Disjoint` unfolds with the element on the OTHER side here: after `intro`, the
+    --   remaining goal is `w ∈ [abW …] → recW … ≠ w`, NOT a hypothesis `w ∈ [abW …]`.
+    intro x hx
+    simp only [List.mem_flatMap, List.mem_range, cellRecs, List.mem_cons,
+               List.not_mem_nil, or_false] at hx
+    obtain ⟨k, _, h⟩ := hx
+    rcases h with h|h|h|h|h|h|h|h|h <;>
+      · subst h
+        intro w hw
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
+        subst hw
+        simp only [recW, mbW, abW]
+        omega
+
+#print axioms perm_of_nodup_subset
+#print axioms cellRecs_nodup
+
 #print axioms useq3_congr
 #print axioms hCellSym_alloc
 #print axioms hCellCirc_lower
