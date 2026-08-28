@@ -23,6 +23,11 @@
     Semantic.MulConst    `mulInPlaceConst`, `mulFromLowConst` — the ALGORITHM is SHARED, in
                          `QParamSpec.Corpus.MulConstBasis`: `60_GE2021.prog` declares the same two
                          blocks with the same spec over the same 13 gadgets
+    Semantic.QclaPiece   `qclaPieceAdd` — the INTERLEAVED runway piece (`st = 2`, `x` on the odd
+                         offsets and `y` on the even ones).  ⚠ NOT a relabelling of the Std row:
+                         the writer names its bands in the OPPOSITE order and MERGES the two
+                         ancilla bands into one range, so `basisOf` nests differently — equal
+                         only because the bands are disjoint, which is a `funext`, not a `rfl`.
     Semantic.QclaStd     `qclaInPlaceStd` / `qclaOutOfPlaceStd` — the CONTIGUOUS-layout wrappers.
                          ★ No circuit and no arithmetic: one call at `st = 1`, so `QclaCarry`'s
                          action lemmas apply verbatim.  ⚠ What is NOT free is the BAND SHAPE —
@@ -43,3 +48,4 @@
 import FormalRV.Audit.CainXu2026.Semantic.CosetPrep
 import FormalRV.Audit.CainXu2026.Semantic.QclaCarry
 import FormalRV.Audit.CainXu2026.Semantic.QclaStd
+import FormalRV.Audit.CainXu2026.Semantic.QclaPiece
