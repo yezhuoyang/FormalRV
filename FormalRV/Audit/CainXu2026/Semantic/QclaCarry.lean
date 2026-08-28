@@ -3496,4 +3496,220 @@ theorem computeGate_action (n lg qa qb st qz qx u v : Nat)
       rw [hcarry.2.1 j hj0 hj, cPG_cmp_eq_carryAtB n u v hu hv j]
   · exact hcarry.2.2 w hw
 
+/-! ## §32 THE VALUE CHAIN FOR `carryAt` / `carryWord`
+
+⚠⚠ `qclaCompute`'s `ensures` names `carryWord(n,u,v)`, which is a `Σ` over `carryAt`, which is a
+RECURSIVE `define` whose body calls `maj3` — three `define`s deep.  **AN UNRESOLVED `app`
+EVALUATES TO `0` SILENTLY**, so without this section the row would be green about the constant
+zero on the whole `qz` band.
+
+⚠ **EACH LEVEL COSTS TWO FUELS, NOT ONE.**  `carryAt k` unfolds to a `maj3` application whose
+ARGUMENTS include `carryAt (k-1)`, and an `.app` spends one fuel before its arguments are
+evaluated — so the recursion descends through `maj3` as well as through itself.  The budget is
+`2k + 1`, and at `k + 1` the chain would silently read a SHORTER carry. -/
+
+theorem boolN_xor (a b : Bool) : Nat.xor (boolN a) (boolN b) = boolN (xor a b) := by
+  cases a <;> cases b <;> rfl
+
+theorem boolN_mul (a b : Bool) : boolN a * boolN b = boolN (a && b) := by
+  cases a <;> cases b <;> rfl
+
+abbrev maj3Body : SExpr :=
+  SExpr.xor (.var "z")
+    (SExpr.mul (SExpr.xor (.var "u") (.var "z")) (SExpr.xor (.var "v") (.var "z")))
+
+/-- ★ `define maj3(u, v, z) = z ⊕ ((u ⊕ z) * (v ⊕ z))`. -/
+theorem cx_maj3_lookup : cxDefs.find? (fun q => q.1 == "maj3")
+    = some ("maj3", { params := ["u", "v", "z"], body := maj3Body }) := rfl
+
+abbrev carryAtBody : SExpr :=
+  SExpr.iteCmp CmpOp.eq (.var "k") (.lit 0) (.var "cin")
+    (SExpr.app "maj3"
+      [SExpr.app "carryAt"
+         [(SExpr.var "k").sub (.lit 1), .var "u", .var "v", .var "cin"],
+       SExpr.app "bit" [.var "v", (SExpr.var "k").sub (.lit 1)],
+       SExpr.app "bit" [.var "u", (SExpr.var "k").sub (.lit 1)]])
+
+/-- ★ `define carryAt(0,…) = cin`, `carryAt(k+1,…) = maj3(carryAt(k,…), bit(v,k), bit(u,k))`. -/
+theorem cx_carryAt_lookup : cxDefs.find? (fun q => q.1 == "carryAt")
+    = some ("carryAt", { params := ["k", "u", "v", "cin"], body := carryAtBody }) := rfl
+
+/-- ★ `define carryWord(n,u,v) = Σ j < n+1 . carryAt(j,u,v,0) * 2^j`. -/
+theorem cx_carryWord_lookup : cxDefs.find? (fun q => q.1 == "carryWord")
+    = some ("carryWord",
+        { params := ["n", "u", "v"],
+          body := SExpr.sum "j" ((SExpr.var "n").add (.lit 1))
+            (SExpr.mul (SExpr.app "carryAt" [.var "j", .var "u", .var "v", .lit 0])
+              ((SExpr.lit 2).pow (.var "j"))) }) := rfl
+
+/-- ⚠ the unfold with the vars list WRITTEN OUT — see `carryAt_unfold` for why. -/
+theorem cx_maj3_unfold (F : Nat) (c : Ctx) (A B Z : SExpr) :
+    SExpr.evalF cxDefs (F + 1) c (SExpr.app "maj3" [A, B, Z])
+      = SExpr.evalF cxDefs F
+          { c with vars := [("u", SExpr.evalF cxDefs F c A),
+                            ("v", SExpr.evalF cxDefs F c B),
+                            ("z", SExpr.evalF cxDefs F c Z)] ++ c.vars }
+          maj3Body :=
+  evalF_app_any cxDefs F c "maj3" "maj3" _ _ cx_maj3_lookup
+
+theorem cx_maj3_value (F : Nat) (c : Ctx) (A B Z : SExpr) (a b z : Bool)
+    (ha : SExpr.evalF cxDefs F c A = ((boolN a : Nat) : ℂ))
+    (hb : SExpr.evalF cxDefs F c B = ((boolN b : Nat) : ℂ))
+    (hz : SExpr.evalF cxDefs F c Z = ((boolN z : Nat) : ℂ)) :
+    SExpr.evalF cxDefs (F + 1) c (SExpr.app "maj3" [A, B, Z])
+      = ((boolN (maj3B a b z) : Nat) : ℂ) := by
+  rw [cx_maj3_unfold F c A B Z]
+  have hu' : SExpr.evalF cxDefs F
+      { c with vars := [("u", SExpr.evalF cxDefs F c A), ("v", SExpr.evalF cxDefs F c B),
+                        ("z", SExpr.evalF cxDefs F c Z)] ++ c.vars } (SExpr.var "u")
+      = ((boolN a : Nat) : ℂ) := valN_var _ _ _ _ _ (by exact ha)
+  have hv' : SExpr.evalF cxDefs F
+      { c with vars := [("u", SExpr.evalF cxDefs F c A), ("v", SExpr.evalF cxDefs F c B),
+                        ("z", SExpr.evalF cxDefs F c Z)] ++ c.vars } (SExpr.var "v")
+      = ((boolN b : Nat) : ℂ) := valN_var _ _ _ _ _ (by exact hb)
+  have hz' : SExpr.evalF cxDefs F
+      { c with vars := [("u", SExpr.evalF cxDefs F c A), ("v", SExpr.evalF cxDefs F c B),
+                        ("z", SExpr.evalF cxDefs F c Z)] ++ c.vars } (SExpr.var "z")
+      = ((boolN z : Nat) : ℂ) := valN_var _ _ _ _ _ (by exact hz)
+  -- ⚠ OUTERMOST FIRST: `← boolN_mul` cannot fire while the head is still an `xor`.
+  rw [show maj3B a b z = xor z (xor a z && xor b z) from rfl, ← boolN_xor, ← boolN_mul,
+    ← boolN_xor, ← boolN_xor]
+  exact valN_xor _ _ _ _ _ _ _ hz'
+    (valN_mul _ _ _ _ _ _ _ (valN_xor _ _ _ _ _ _ _ hu' hz')
+      (valN_xor _ _ _ _ _ _ _ hv' hz'))
+
+/-- ⚠ THE UNFOLD WITH THE VARS LIST WRITTEN OUT.  `evalF_app_any` carries them as
+`params.zip (List.map …)`, which `rw` cannot see through — the value hypotheses would be trapped
+inside a mapped lambda.  `cFromPG_unfold` is the same trick. -/
+theorem carryAt_unfold (F : Nat) (c : Ctx) (Ke Ue Ve Ce : SExpr) :
+    SExpr.evalF cxDefs (F + 1) c (SExpr.app "carryAt" [Ke, Ue, Ve, Ce])
+      = SExpr.evalF cxDefs F
+          { c with vars := [("k", SExpr.evalF cxDefs F c Ke),
+                            ("u", SExpr.evalF cxDefs F c Ue),
+                            ("v", SExpr.evalF cxDefs F c Ve),
+                            ("cin", SExpr.evalF cxDefs F c Ce)] ++ c.vars }
+          carryAtBody :=
+  evalF_app_any cxDefs F c "carryAt" "carryAt" _ _ cx_carryAt_lookup
+
+set_option maxHeartbeats 2000000 in
+/-- ★★★★★★ **`carryAt(k, u, v, 0)` IS `CarryTreeBasis.carryAtB`.**  ⚠ Fuel `2k + 1`: the
+recursion descends through `maj3` as well as through itself. -/
+theorem cx_carryAt_value (uv vv : Nat) :
+    ∀ (k F : Nat) (c : Ctx) (Ke Ue Ve Ce : SExpr),
+      SExpr.evalF cxDefs (F + 2 * k) c Ke = ((k : Nat) : ℂ) →
+      SExpr.evalF cxDefs (F + 2 * k) c Ue = ((uv : Nat) : ℂ) →
+      SExpr.evalF cxDefs (F + 2 * k) c Ve = ((vv : Nat) : ℂ) →
+      SExpr.evalF cxDefs (F + 2 * k) c Ce = ((0 : Nat) : ℂ) →
+      SExpr.evalF cxDefs (F + (2 * k + 1)) c (SExpr.app "carryAt" [Ke, Ue, Ve, Ce])
+        = ((boolN (carryAtB uv vv k) : Nat) : ℂ) := by
+  intro k
+  induction k with
+  | zero =>
+      intro F c Ke Ue Ve Ce hK _ _ hC
+      simp only [Nat.mul_zero, Nat.add_zero] at hK hC
+      rw [show F + (2 * 0 + 1) = F + 1 from by omega, carryAt_unfold F c Ke Ue Ve Ce, hK, hC]
+      set c' : Ctx := { c with vars := [("k", ((0 : Nat) : ℂ)),
+                                        ("u", SExpr.evalF cxDefs F c Ue),
+                                        ("v", SExpr.evalF cxDefs F c Ve),
+                                        ("cin", ((0 : Nat) : ℂ))] ++ c.vars } with hc'
+      refine valN_iteCmp_eq cxDefs F c' _ _ _ _ 0 0 (boolN (carryAtB uv vv 0))
+        (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _) ?_ ?_
+      · intro _
+        rw [show carryAtB uv vv 0 = false from rfl, boolN]
+        exact valN_var _ _ _ _ _ rfl
+      · intro hne; exact absurd rfl hne
+  | succ K ih =>
+      intro F c Ke Ue Ve Ce hK hU hV hC
+      rw [show F + 2 * (K + 1) = F + (2 * K + 2) from by omega] at hK hU hV hC
+      rw [show F + (2 * (K + 1) + 1) = (F + (2 * K + 2)) + 1 from by omega,
+        carryAt_unfold (F + (2 * K + 2)) c Ke Ue Ve Ce, hK, hU, hV, hC]
+      set c' : Ctx := { c with vars := [("k", ((K + 1 : Nat) : ℂ)), ("u", ((uv : Nat) : ℂ)),
+                                        ("v", ((vv : Nat) : ℂ)),
+                                        ("cin", ((0 : Nat) : ℂ))] ++ c.vars } with hc'
+      have hvk : ∀ f, SExpr.evalF cxDefs f c' (SExpr.var "k") = ((K + 1 : Nat) : ℂ) :=
+        fun f => valN_var _ _ _ _ _ rfl
+      have hvu : ∀ f, SExpr.evalF cxDefs f c' (SExpr.var "u") = ((uv : Nat) : ℂ) :=
+        fun f => valN_var _ _ _ _ _ rfl
+      have hvv : ∀ f, SExpr.evalF cxDefs f c' (SExpr.var "v") = ((vv : Nat) : ℂ) :=
+        fun f => valN_var _ _ _ _ _ rfl
+      have hvc : ∀ f, SExpr.evalF cxDefs f c' (SExpr.var "cin") = ((0 : Nat) : ℂ) :=
+        fun f => valN_var _ _ _ _ _ rfl
+      have hpred : ∀ f, SExpr.evalF cxDefs f c' (SExpr.sub (.var "k") (.lit 1))
+          = ((K : Nat) : ℂ) := by
+        intro f
+        have h := valN_sub cxDefs f c' (.var "k") (.lit 1) (K + 1) 1 (hvk f)
+          (valN_lit _ _ _ _) (by omega)
+        simpa using h
+      have hrec : SExpr.evalF cxDefs (F + (2 * K + 1)) c'
+          (SExpr.app "carryAt"
+            [SExpr.sub (.var "k") (.lit 1), .var "u", .var "v", .var "cin"])
+          = ((boolN (carryAtB uv vv K) : Nat) : ℂ) :=
+        ih F c' _ _ _ _ (hpred _) (hvu _) (hvv _) (hvc _)
+      have hbv : SExpr.evalF cxDefs (F + (2 * K + 1)) c'
+          (SExpr.app "bit" [.var "v", SExpr.sub (.var "k") (.lit 1)])
+          = ((boolN (Nat.testBit vv K) : Nat) : ℂ) := by
+        rw [show F + (2 * K + 1) = (F + 2 * K) + 1 from by omega]
+        exact bit_value_gen cxDefs cx_bit_lookup (F + 2 * K) c' _ _ vv K (hvv _) (hpred _)
+      have hbu : SExpr.evalF cxDefs (F + (2 * K + 1)) c'
+          (SExpr.app "bit" [.var "u", SExpr.sub (.var "k") (.lit 1)])
+          = ((boolN (Nat.testBit uv K) : Nat) : ℂ) := by
+        rw [show F + (2 * K + 1) = (F + 2 * K) + 1 from by omega]
+        exact bit_value_gen cxDefs cx_bit_lookup (F + 2 * K) c' _ _ uv K (hvu _) (hpred _)
+      refine valN_iteCmp_eq cxDefs (F + (2 * K + 2)) c' _ _ _ _ (K + 1) 0
+        (boolN (carryAtB uv vv (K + 1))) (hvk _) (valN_lit _ _ _ _) ?_ ?_
+      · intro hc0; exact absurd hc0 (by omega)
+      · intro _
+        rw [carryAtB_succ, show F + (2 * K + 2) = (F + (2 * K + 1)) + 1 from by omega]
+        exact cx_maj3_value (F + (2 * K + 1)) c' _ _ _ _ _ _ hrec hbv hbu
+
+/-- ⚠ the unfold with the vars list WRITTEN OUT. -/
+theorem carryWord_unfold (F : Nat) (c : Ctx) (Ne Ue Ve : SExpr) :
+    SExpr.evalF cxDefs (F + 1) c (SExpr.app "carryWord" [Ne, Ue, Ve])
+      = SExpr.evalF cxDefs F
+          { c with vars := [("n", SExpr.evalF cxDefs F c Ne),
+                            ("u", SExpr.evalF cxDefs F c Ue),
+                            ("v", SExpr.evalF cxDefs F c Ve)] ++ c.vars }
+          (SExpr.sum "j" ((SExpr.var "n").add (.lit 1))
+            (SExpr.mul (SExpr.app "carryAt" [.var "j", .var "u", .var "v", .lit 0])
+              ((SExpr.lit 2).pow (.var "j")))) :=
+  evalF_app_any cxDefs F c "carryWord" "carryWord" _ _ cx_carryWord_lookup
+
+set_option maxHeartbeats 4000000 in
+/-- ★★★★★★ **`carryWord(n, u, v)` IS THE WORD WHOSE BIT `j` IS THE RIPPLE CARRY INTO `j`.**
+
+⚠ FUEL `F + (2n + 2)`: the `Σ` costs one `.app`, and its body must afford `carryAt` at the LARGEST
+index the binder reaches — which is `n`, at `2n + 1`. -/
+theorem cx_carryWord_value (uv vv n F : Nat) (c : Ctx) (Ne Ue Ve : SExpr)
+    (hN : SExpr.evalF cxDefs (F + (2 * n + 1)) c Ne = ((n : Nat) : ℂ))
+    (hU : SExpr.evalF cxDefs (F + (2 * n + 1)) c Ue = ((uv : Nat) : ℂ))
+    (hV : SExpr.evalF cxDefs (F + (2 * n + 1)) c Ve = ((vv : Nat) : ℂ)) :
+    SExpr.evalF cxDefs (F + (2 * n + 2)) c (SExpr.app "carryWord" [Ne, Ue, Ve])
+      = ((bitWord (carryAtB uv vv) (n + 1) : Nat) : ℂ) := by
+  rw [show F + (2 * n + 2) = (F + (2 * n + 1)) + 1 from by omega,
+    carryWord_unfold (F + (2 * n + 1)) c Ne Ue Ve, hN, hU, hV]
+  set c' : Ctx := { c with vars := [("n", ((n : Nat) : ℂ)), ("u", ((uv : Nat) : ℂ)),
+                                    ("v", ((vv : Nat) : ℂ))] ++ c.vars } with hc'
+  have hbd : SExpr.evalF cxDefs (F + (2 * n + 1)) c' ((SExpr.var "n").add (.lit 1))
+      = ((n + 1 : Nat) : ℂ) :=
+    valN_add _ _ _ _ _ n 1 (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _)
+  refine Eq.trans (valN_sum cxDefs (F + (2 * n + 1)) c' "j" _ _ (n + 1)
+    (fun j => boolN (carryAtB uv vv j) * 2 ^ j) hbd (fun j hj => ?_)) ?_
+  · -- ★ `carryAt j` gets fuel `(F + 2n − 2j) + (2j + 1) = F + 2n + 1`, which is why the budget
+    --   had to be stated as a SUM: each trip spends a different split of the same total.
+    have hsplit : F + (2 * n + 1) = (F + 2 * n - 2 * j) + (2 * j + 1) := by omega
+    have hfix : F + 2 * n - 2 * j + 2 * j = F + 2 * n := by omega
+    refine valN_mul _ _ _ _ _ _ _ ?_
+      (valN_pow _ _ _ _ _ 2 j (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl))
+    rw [hsplit]
+    refine cx_carryAt_value uv vv j (F + 2 * n - 2 * j) _ _ _ _ _ ?_ ?_ ?_ ?_
+    · rw [hfix]; exact valN_var _ _ _ _ _ rfl
+    · rw [hfix]; exact valN_var _ _ _ _ _ rfl
+    · rw [hfix]; exact valN_var _ _ _ _ _ rfl
+    · rw [hfix]; exact valN_lit _ _ _ _
+  · rw [bitWord_eq_foldl]
+
+/-- ⚠⚠ ANTI-VACUITY: the chain COMPUTES, and at a carry that really propagates.  With
+`u = 0b11`, `v = 0b01` the carry crosses to position 2, so `carryWord(2, 3, 1) = 0b110 = 6`. -/
+theorem cx_carryWord_is_not_zero : bitWord (carryAtB 3 1) 3 = 6 := by decide
+
 end FormalRV.Audit.CainXu2026.SemanticProof
