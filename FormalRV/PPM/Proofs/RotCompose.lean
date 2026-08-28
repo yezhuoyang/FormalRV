@@ -208,4 +208,307 @@ theorem cleanAt_quarterRotXCom (dim Q A M Rr R0 R1 : Nat)
 #print axioms cleanAt_quarterRotZCom
 #print axioms cleanAt_quarterRotXCom
 
+
+/-! ## §4 ★★★★★★ **THE COMPOSITION STEP**
+
+★★★ This is the whole point of the file, and it is deliberately ABSTRACT: it knows nothing about
+rotations, axes, ancillas or magic states.  It says only:
+
+> if `G₁` implements `u₁` after forgetting the WHOLE junk set, and `G₂` implements `u₂` after
+> forgetting ITS OWN records, then `G₁ ; G₂` implements `u₂·u₁` after forgetting the whole set.
+
+★ The asymmetry is the content.  `G₂`'s theorem is stated at its own record set `S` — that is the
+only form a gadget lemma can have, since a gadget cannot mention records that do not exist yet.
+`G₁`'s is stated at the FULL set, because that is what the induction carries.  Reconciling the two
+is three moves: split `Junk` as `S ++ Rest`, slide `u₂` out through both halves, rejoin.
+
+⚠ `Junk.Perm (S ++ Rest)` — a PERMUTATION, not equality.  The record wires do not come out of the
+compiler in the order any single gadget wants them, and forcing an order here would make every
+call site permute by hand instead. -/
+
+/-- ★★★★ **FORGETTING IS INVARIANT UNDER REORDERING THE WIRE LIST.**  Resets on distinct wires
+commute; on equal wires the two lists are the same list. -/
+theorem forgetRest_perm (dim : Nat) {L1 L2 : List Nat} (h : L1.Perm L2) :
+    ∀ ρ : DensityMat dim, forgetRest dim L1 ρ = forgetRest dim L2 ρ := by
+  induction h with
+  | nil => intro ρ; rfl
+  | cons a _ ih =>
+      intro ρ
+      show forgetRest dim _ (c_eval (resetAt dim a) ρ) = forgetRest dim _ (c_eval (resetAt dim a) ρ)
+      exact ih _
+  | swap a b l =>
+      intro ρ
+      show forgetRest dim l (c_eval (resetAt dim a) (c_eval (resetAt dim b) ρ))
+        = forgetRest dim l (c_eval (resetAt dim b) (c_eval (resetAt dim a) ρ))
+      by_cases hab : a = b
+      · subst hab; rfl
+      · rw [resetAt_comm_avoids dim a (resetAt dim b) (avoidsWire_resetAt dim b a hab) ρ]
+  | trans _ _ ih1 ih2 => intro ρ; rw [ih1, ih2]
+
+/-- ★★★★★★ **TWO GADGETS COMPOSE INTO THE PRODUCT OF THEIR UNITARIES.** -/
+theorem compose_step (dim Q : Nat) (S Rest Junk : List Nat)
+    (hJunk : Junk.Perm (S ++ Rest)) (hQ : ∀ w ∈ Junk, w ≠ Q)
+    (G1 G2 : BaseCom dim) (u1 u2 : Matrix (Fin 2) (Fin 2) ℂ) (ρ : DensityMat dim)
+    (h2 : forgetRest dim S (c_eval G2 (c_eval G1 ρ))
+            = forgetRest dim S (pad_u dim Q u2 * c_eval G1 ρ * (pad_u dim Q u2)ᴴ))
+    (h1 : forgetRest dim Junk (c_eval G1 ρ)
+            = forgetRest dim Junk (pad_u dim Q u1 * ρ * (pad_u dim Q u1)ᴴ)) :
+    forgetRest dim Junk (c_eval (Com.useq G1 G2) ρ)
+      = forgetRest dim Junk (pad_u dim Q (u2 * u1) * ρ * (pad_u dim Q (u2 * u1))ᴴ) := by
+  have hcomm : ∀ (L : List Nat), (∀ w ∈ L, w ≠ Q) → ∀ (u : Matrix (Fin 2) (Fin 2) ℂ),
+      ∀ w ∈ L, ∀ M' : Matrix (Fin 2) (Fin 2) ℂ,
+        pad_u dim w M' * pad_u dim Q u = pad_u dim Q u * pad_u dim w M' :=
+    fun L hL u w hw M' => pad_u_disjoint_comm' dim w Q M' u (hL w hw)
+  have hSQ : ∀ w ∈ S, w ≠ Q :=
+    fun w hw => hQ w (hJunk.mem_iff.mpr (List.mem_append_left _ hw))
+  have hRQ : ∀ w ∈ Rest, w ≠ Q :=
+    fun w hw => hQ w (hJunk.mem_iff.mpr (List.mem_append_right _ hw))
+  have hL : forgetRest dim Junk (c_eval G2 (c_eval G1 ρ))
+      = pad_u dim Q u2 * forgetRest dim Junk (c_eval G1 ρ) * (pad_u dim Q u2)ᴴ :=
+    calc forgetRest dim Junk (c_eval G2 (c_eval G1 ρ))
+        = forgetRest dim Rest (forgetRest dim S (c_eval G2 (c_eval G1 ρ))) := by
+          rw [forgetRest_perm dim hJunk, forgetRest_append dim S Rest]
+      _ = forgetRest dim Rest (forgetRest dim S
+            (pad_u dim Q u2 * c_eval G1 ρ * (pad_u dim Q u2)ᴴ)) := by rw [h2]
+      _ = forgetRest dim Rest
+            (pad_u dim Q u2 * forgetRest dim S (c_eval G1 ρ) * (pad_u dim Q u2)ᴴ) := by
+          rw [forgetRest_comm_conj dim (pad_u dim Q u2) S (hcomm S hSQ u2)]
+      _ = pad_u dim Q u2 * forgetRest dim Rest (forgetRest dim S (c_eval G1 ρ))
+            * (pad_u dim Q u2)ᴴ := by
+          rw [forgetRest_comm_conj dim (pad_u dim Q u2) Rest (hcomm Rest hRQ u2)]
+      _ = pad_u dim Q u2 * forgetRest dim Junk (c_eval G1 ρ) * (pad_u dim Q u2)ᴴ := by
+          rw [← forgetRest_append dim S Rest, ← forgetRest_perm dim hJunk]
+  show forgetRest dim Junk (c_eval G2 (c_eval G1 ρ)) = _
+  rw [hL, h1, forgetRest_comm_conj dim (pad_u dim Q u1) Junk (hcomm Junk hQ u1),
+      forgetRest_comm_conj dim (pad_u dim Q (u2 * u1)) Junk (hcomm Junk hQ (u2 * u1)),
+      ← pad_u_mul_pad_u]
+  simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
+
+#print axioms forgetRest_perm
+#print axioms compose_step
+
+
+/-! ## §5 ★★★★★★ **THE `H` GADGET — `Z ; X ; Z`, AS `10_DJ.qppm` EMITS IT**
+
+★★★ THE SHAPE IS NOT INVENTED.  `10_DJ.qppm`'s loop body is, verbatim, three quarter rotations on
+`q[i]` about `Z`, `X`, `Z`, sharing `anc[0]`; and its `nparH` row prices `meas: n·6` — six
+measurements per trip, two per rotation.  `euler_ZXZ` (`S·√X·S = e^{iπ/4}·H`) is what makes that
+an `H`, and `hGate_channel` cancels the phase under conjugation.
+
+⚠ THE RECORD WIRES ARE DISTINCT PER ROTATION AND THE ANCILLAS ARE NOT.  That asymmetry is the
+compiler's, not a modelling choice: `ToCirc` §5c's `toCircFresh` allocates a fresh slot per
+measurement site (measured: 1118 writes, 1118 slots at `n = 3`), while `anc[0]` and the parity
+ancilla are genuinely reused.  It is exactly why the rotation theorems had to tolerate a DIRTY
+resource ancilla and why §3 had to prove the parity ancilla comes back clean. -/
+
+/-- The six-wire geometry one rotation needs, packaged. -/
+structure RotWires (dim Q A M Rr R0 R1 : Nat) : Prop where
+  hQ : Q < dim
+  hA : A < dim
+  hM : M < dim
+  hRr : Rr < dim
+  hR0 : R0 < dim
+  hR1 : R1 < dim
+  hQA : Q ≠ A
+  hQM : Q ≠ M
+  hQRr : Q ≠ Rr
+  hQR0 : Q ≠ R0
+  hQR1 : Q ≠ R1
+  hAM : A ≠ M
+  hARr : A ≠ Rr
+  hAR0 : A ≠ R0
+  hAR1 : A ≠ R1
+  hMRr : M ≠ Rr
+  hMR0 : M ≠ R0
+  hMR1 : M ≠ R1
+  hR0Rr : R0 ≠ Rr
+  hR1Rr : R1 ≠ Rr
+  hR10 : R1 ≠ R0
+
+/-- The `Z` rotation's contract, at its own record set, in `forgetRest` form. -/
+theorem rotZ_contract (dim Q A M Rr R0 R1 : Nat) (w : RotWires dim Q A M Rr R0 R1)
+    (T : BaseCom dim) (ρ : DensityMat dim)
+    (hT : ∀ τ : DensityMat dim, c_eval T τ = pad_u dim Q σz * τ * pad_u dim Q σz)
+    (hρh : ρᴴ = ρ) (hρM : CleanAt dim M ρ) (hρr : CleanAt dim Rr ρ)
+    (hρ0 : CleanAt dim R0 ρ) (hρ1 : CleanAt dim R1 ρ) :
+    forgetRest dim [R0, R1, A, Rr] (c_eval (quarterRotZCom dim Q A M Rr R0 R1 T) ρ)
+      = forgetRest dim [R0, R1, A, Rr]
+          (pad_u dim Q QuarterRotLift.sMatrix2 * ρ
+            * (pad_u dim Q QuarterRotLift.sMatrix2)ᴴ) :=
+  quarterRotZCom_is_S_dirty dim Q A M Rr R0 R1 w.hQ w.hA w.hM w.hRr w.hR0 w.hR1
+    w.hQA w.hQM w.hQRr w.hQR0 w.hQR1 w.hAM w.hARr w.hAR0 w.hAR1
+    w.hMRr w.hMR0 w.hMR1 w.hR0Rr w.hR1Rr w.hR10 T ρ hT hρh hρM hρr hρ0 hρ1
+
+/-- The `X` rotation's contract, same shape. -/
+theorem rotX_contract (dim Q A M Rr R0 R1 : Nat) (w : RotWires dim Q A M Rr R0 R1)
+    (T : BaseCom dim) (ρ : DensityMat dim)
+    (hT : ∀ τ : DensityMat dim, c_eval T τ = pad_u dim Q σz * τ * pad_u dim Q σz)
+    (hρh : ρᴴ = ρ) (hρM : CleanAt dim M ρ) (hρr : CleanAt dim Rr ρ)
+    (hρ0 : CleanAt dim R0 ρ) (hρ1 : CleanAt dim R1 ρ) :
+    forgetRest dim [R0, R1, A, Rr] (c_eval (quarterRotXCom dim Q A M Rr R0 R1 T) ρ)
+      = forgetRest dim [R0, R1, A, Rr]
+          (pad_u dim Q sxMatrix2 * ρ * (pad_u dim Q sxMatrix2)ᴴ) :=
+  quarterRotXCom_is_sqrtX_dirty dim Q A M Rr R0 R1 w.hQ w.hA w.hM w.hRr w.hR0 w.hR1
+    w.hQA w.hQM w.hQRr w.hQR0 w.hQR1 w.hAM w.hARr w.hAR0 w.hAR1
+    w.hMRr w.hMR0 w.hMR1 w.hR0Rr w.hR1Rr w.hR10 T ρ hT hρh hρM hρr hρ0 hρ1
+
+/-- The `X` gadget avoids every wire it does not name — the `Z` gadget wrapped in two `H_Q`s. -/
+theorem avoidsWire_quarterRotXCom (dim Q A M Rr R0 R1 w : Nat) (T : BaseCom dim)
+    (hwQ : w ≠ Q) (hwA : w ≠ A) (hwM : w ≠ M) (hwRr : w ≠ Rr)
+    (hwR0 : w ≠ R0) (hwR1 : w ≠ R1) (hwT : AvoidsWire dim w T) :
+    AvoidsWire dim w (quarterRotXCom dim Q A M Rr R0 R1 T) :=
+  ⟨avoidsWire_embedU_H dim Q w hwQ,
+   ⟨avoidsWire_quarterRotZCom dim Q A M Rr R0 R1 w T hwQ hwA hwM hwRr hwR0 hwR1 hwT,
+    avoidsWire_embedU_H dim Q w hwQ⟩⟩
+
+/-- ★ Lifting a gadget's own-set conclusion to the full junk set: forgetting MORE wires cannot
+distinguish states that forgetting FEWER already identifies. -/
+theorem lift_to_junk (dim : Nat) (S Rest Junk : List Nat) (hJunk : Junk.Perm (S ++ Rest))
+    (X Y : DensityMat dim) (h : forgetRest dim S X = forgetRest dim S Y) :
+    forgetRest dim Junk X = forgetRest dim Junk Y := by
+  rw [forgetRest_perm dim hJunk X, forgetRest_perm dim hJunk Y,
+      forgetRest_append dim S Rest X, forgetRest_append dim S Rest Y, h]
+
+#print axioms rotZ_contract
+#print axioms rotX_contract
+#print axioms avoidsWire_quarterRotXCom
+#print axioms lift_to_junk
+
+
+/-! ## §6 ★★★★★★ **THREE ROTATIONS ARE AN `H`** -/
+
+/-- `w` is disjoint from every wire one rotation names. -/
+structure AvoidsRot (dim Q A M Rr R0 R1 w : Nat) (T : BaseCom dim) : Prop where
+  nQ : w ≠ Q
+  nA : w ≠ A
+  nM : w ≠ M
+  nRr : w ≠ Rr
+  nR0 : w ≠ R0
+  nR1 : w ≠ R1
+  nT : AvoidsWire dim w T
+
+/-- ★ Two junk lists differing only in where the SHARED ancilla sits are permutations.  This is the
+only reordering the assembly needs: each gadget's own theorem puts `A` next to its own records, and
+the composite has just one `A`. -/
+theorem perm_ancilla_moved (A : Nat) (l1 l2 m1 m2 : List Nat) (h : l1 ++ l2 = m1 ++ m2) :
+    (l1 ++ A :: l2).Perm (m1 ++ A :: m2) := by
+  refine List.perm_middle.trans ?_
+  rw [h]
+  exact List.perm_middle.symm
+
+/-- The `H` gadget: `Z ; X ; Z`, sharing `A` and `M`, with a fresh record triple per rotation —
+`10_DJ.qppm`'s loop body. -/
+noncomputable def hGadgetCom (dim Q A M : Nat)
+    (Rr0 Ra0 Rb0 Rr1 Ra1 Rb1 Rr2 Ra2 Rb2 : Nat) (T : BaseCom dim) : BaseCom dim :=
+  Com.useq
+    (Com.useq (quarterRotZCom dim Q A M Rr0 Ra0 Rb0 T)
+              (quarterRotXCom dim Q A M Rr1 Ra1 Rb1 T))
+    (quarterRotZCom dim Q A M Rr2 Ra2 Rb2 T)
+
+/-- ★★★★★★ **THE `H` GADGET IMPLEMENTS `H`.**  `S·√X·S = e^{iπ/4}·H`, and the phase — a unit — is
+cancelled by the conjugation. -/
+theorem hGadgetCom_is_H (dim Q A M Rr0 Ra0 Rb0 Rr1 Ra1 Rb1 Rr2 Ra2 Rb2 : Nat)
+    (w0 : RotWires dim Q A M Rr0 Ra0 Rb0)
+    (w1 : RotWires dim Q A M Rr1 Ra1 Rb1)
+    (w2 : RotWires dim Q A M Rr2 Ra2 Rb2)
+    (T : BaseCom dim) (hTM : AvoidsWire dim M T)
+    (hT : ∀ τ : DensityMat dim, c_eval T τ = pad_u dim Q σz * τ * pad_u dim Q σz)
+    (a10 : ∀ w ∈ [Ra1, Rb1, Rr1], AvoidsRot dim Q A M Rr0 Ra0 Rb0 w T)
+    (a20 : ∀ w ∈ [Ra2, Rb2, Rr2], AvoidsRot dim Q A M Rr0 Ra0 Rb0 w T)
+    (a21 : ∀ w ∈ [Ra2, Rb2, Rr2], AvoidsRot dim Q A M Rr1 Ra1 Rb1 w T)
+    (ρ : DensityMat dim) (hρh : ρᴴ = ρ) (hρM : CleanAt dim M ρ)
+    (hcl : ∀ w ∈ [Ra0, Rb0, Rr0, Ra1, Rb1, Rr1, Ra2, Rb2, Rr2], CleanAt dim w ρ) :
+    forgetRest dim [Ra0, Rb0, Rr0, Ra1, Rb1, Rr1, Ra2, Rb2, A, Rr2]
+        (c_eval (hGadgetCom dim Q A M Rr0 Ra0 Rb0 Rr1 Ra1 Rb1 Rr2 Ra2 Rb2 T) ρ)
+      = forgetRest dim [Ra0, Rb0, Rr0, Ra1, Rb1, Rr1, Ra2, Rb2, A, Rr2]
+          (pad_u dim Q hMatrix * ρ * (pad_u dim Q hMatrix)ᴴ) := by
+  have hQJ : ∀ w ∈ [Ra0, Rb0, Rr0, Ra1, Rb1, Rr1, Ra2, Rb2, A, Rr2], w ≠ Q := by
+    intro w hw
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
+    rcases hw with h|h|h|h|h|h|h|h|h|h <;> subst h
+    exacts [Ne.symm w0.hQR0, Ne.symm w0.hQR1, Ne.symm w0.hQRr,
+            Ne.symm w1.hQR0, Ne.symm w1.hQR1, Ne.symm w1.hQRr,
+            Ne.symm w2.hQR0, Ne.symm w2.hQR1, Ne.symm w2.hQA, Ne.symm w2.hQRr]
+  have hQJ01 : ∀ w ∈ [Ra0, Rb0, Rr0, Ra1, Rb1, A, Rr1], w ≠ Q := by
+    intro w hw
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
+    rcases hw with h|h|h|h|h|h|h <;> subst h
+    exacts [Ne.symm w0.hQR0, Ne.symm w0.hQR1, Ne.symm w0.hQRr,
+            Ne.symm w1.hQR0, Ne.symm w1.hQR1, Ne.symm w1.hQA, Ne.symm w1.hQRr]
+  -- ★ the three gadgets and their structural avoidance facts
+  have av0 : ∀ w ∈ [Ra1, Rb1, Rr1],
+      AvoidsWire dim w (quarterRotZCom dim Q A M Rr0 Ra0 Rb0 T) := by
+    intro w hw
+    have h := a10 w hw
+    exact avoidsWire_quarterRotZCom dim Q A M Rr0 Ra0 Rb0 w T
+      h.nQ h.nA h.nM h.nRr h.nR0 h.nR1 h.nT
+  have av0' : ∀ w ∈ [Ra2, Rb2, Rr2],
+      AvoidsWire dim w (quarterRotZCom dim Q A M Rr0 Ra0 Rb0 T) := by
+    intro w hw
+    have h := a20 w hw
+    exact avoidsWire_quarterRotZCom dim Q A M Rr0 Ra0 Rb0 w T
+      h.nQ h.nA h.nM h.nRr h.nR0 h.nR1 h.nT
+  have av1' : ∀ w ∈ [Ra2, Rb2, Rr2],
+      AvoidsWire dim w (quarterRotXCom dim Q A M Rr1 Ra1 Rb1 T) := by
+    intro w hw
+    have h := a21 w hw
+    exact avoidsWire_quarterRotXCom dim Q A M Rr1 Ra1 Rb1 w T
+      h.nQ h.nA h.nM h.nRr h.nR0 h.nR1 h.nT
+  -- ★ state after rotation 0
+  have hσ0h : (c_eval (quarterRotZCom dim Q A M Rr0 Ra0 Rb0 T) ρ)ᴴ
+      = c_eval (quarterRotZCom dim Q A M Rr0 Ra0 Rb0 T) ρ := c_eval_preserves_herm _ ρ hρh
+  have hσ0M : CleanAt dim M (c_eval (quarterRotZCom dim Q A M Rr0 Ra0 Rb0 T) ρ) :=
+    cleanAt_quarterRotZCom dim Q A M Rr0 Ra0 Rb0 w0.hQ w0.hA w0.hM w0.hRr w0.hR0 w0.hR1
+      w0.hQA w0.hQM w0.hAM w0.hMRr (Ne.symm w0.hQR0) (Ne.symm w0.hAR0) (Ne.symm w0.hMR0)
+      (Ne.symm w0.hAR1) (Ne.symm w0.hMR1) T hTM ρ hρM
+  -- ★ STEP 1: rotations 0 and 1 compose
+  have step1 : forgetRest dim [Ra0, Rb0, Rr0, Ra1, Rb1, A, Rr1]
+      (c_eval (Com.useq (quarterRotZCom dim Q A M Rr0 Ra0 Rb0 T)
+                        (quarterRotXCom dim Q A M Rr1 Ra1 Rb1 T)) ρ)
+    = forgetRest dim [Ra0, Rb0, Rr0, Ra1, Rb1, A, Rr1]
+        (pad_u dim Q (sxMatrix2 * QuarterRotLift.sMatrix2) * ρ
+          * (pad_u dim Q (sxMatrix2 * QuarterRotLift.sMatrix2))ᴴ) := by
+    refine compose_step dim Q [Ra1, Rb1, A, Rr1] [Ra0, Rb0, Rr0] _
+      (List.perm_append_comm) hQJ01 _ _ _ _ ρ ?_ ?_
+    · exact rotX_contract dim Q A M Rr1 Ra1 Rb1 w1 T _ hT hσ0h hσ0M
+        (cleanAt_avoids dim Rr1 _ (av0 Rr1 (by simp)) ρ (hcl Rr1 (by simp)))
+        (cleanAt_avoids dim Ra1 _ (av0 Ra1 (by simp)) ρ (hcl Ra1 (by simp)))
+        (cleanAt_avoids dim Rb1 _ (av0 Rb1 (by simp)) ρ (hcl Rb1 (by simp)))
+    · refine lift_to_junk dim [Ra0, Rb0, A, Rr0] [Ra1, Rb1, Rr1] _
+        (perm_ancilla_moved A [Ra0, Rb0, Rr0, Ra1, Rb1] [Rr1] [Ra0, Rb0] [Rr0, Ra1, Rb1, Rr1]
+          rfl) _ _ ?_
+      exact rotZ_contract dim Q A M Rr0 Ra0 Rb0 w0 T ρ hT hρh hρM
+        (hcl Rr0 (by simp)) (hcl Ra0 (by simp)) (hcl Rb0 (by simp))
+  -- ★ state after rotations 0 and 1
+  have hσ1h : (c_eval (Com.useq (quarterRotZCom dim Q A M Rr0 Ra0 Rb0 T)
+      (quarterRotXCom dim Q A M Rr1 Ra1 Rb1 T)) ρ)ᴴ = _ := c_eval_preserves_herm _ ρ hρh
+  have hσ1M : CleanAt dim M (c_eval (Com.useq (quarterRotZCom dim Q A M Rr0 Ra0 Rb0 T)
+      (quarterRotXCom dim Q A M Rr1 Ra1 Rb1 T)) ρ) :=
+    cleanAt_quarterRotXCom dim Q A M Rr1 Ra1 Rb1 w1.hQ w1.hA w1.hM w1.hRr w1.hR0 w1.hR1
+      w1.hQA w1.hQM w1.hAM w1.hMRr (Ne.symm w1.hQR0) (Ne.symm w1.hAR0) (Ne.symm w1.hMR0)
+      (Ne.symm w1.hAR1) (Ne.symm w1.hMR1) T hTM _ hσ0M
+  -- ★ STEP 2: rotation 2 composes on
+  have step2 : forgetRest dim [Ra0, Rb0, Rr0, Ra1, Rb1, Rr1, Ra2, Rb2, A, Rr2]
+      (c_eval (hGadgetCom dim Q A M Rr0 Ra0 Rb0 Rr1 Ra1 Rb1 Rr2 Ra2 Rb2 T) ρ)
+    = forgetRest dim [Ra0, Rb0, Rr0, Ra1, Rb1, Rr1, Ra2, Rb2, A, Rr2]
+        (pad_u dim Q (QuarterRotLift.sMatrix2 * (sxMatrix2 * QuarterRotLift.sMatrix2)) * ρ
+          * (pad_u dim Q (QuarterRotLift.sMatrix2 * (sxMatrix2 * QuarterRotLift.sMatrix2)))ᴴ) := by
+    refine compose_step dim Q [Ra2, Rb2, A, Rr2] [Ra0, Rb0, Rr0, Ra1, Rb1, Rr1] _
+      (List.perm_append_comm) hQJ _ _ _ _ ρ ?_ ?_
+    · refine rotZ_contract dim Q A M Rr2 Ra2 Rb2 w2 T _ hT hσ1h hσ1M ?_ ?_ ?_
+      · exact cleanAt_avoids dim Rr2 _ (av1' Rr2 (by simp)) _
+          (cleanAt_avoids dim Rr2 _ (av0' Rr2 (by simp)) ρ (hcl Rr2 (by simp)))
+      · exact cleanAt_avoids dim Ra2 _ (av1' Ra2 (by simp)) _
+          (cleanAt_avoids dim Ra2 _ (av0' Ra2 (by simp)) ρ (hcl Ra2 (by simp)))
+      · exact cleanAt_avoids dim Rb2 _ (av1' Rb2 (by simp)) _
+          (cleanAt_avoids dim Rb2 _ (av0' Rb2 (by simp)) ρ (hcl Rb2 (by simp)))
+    · refine lift_to_junk dim [Ra0, Rb0, Rr0, Ra1, Rb1, A, Rr1] [Ra2, Rb2, Rr2] _
+        (perm_ancilla_moved A [Ra0, Rb0, Rr0, Ra1, Rb1, Rr1, Ra2, Rb2] [Rr2]
+          [Ra0, Rb0, Rr0, Ra1, Rb1] [Rr1, Ra2, Rb2, Rr2] rfl) _ _ step1
+  -- ★ and `S·√X·S` IS `H` under conjugation
+  rw [step2, ← Matrix.mul_assoc, hGate_channel dim Q w0.hQ]
+
+#print axioms perm_ancilla_moved
+#print axioms hGadgetCom_is_H
+
 end FormalRV.PPM.Proofs.RotCompose
