@@ -125,23 +125,29 @@ evaluation to appeal to.  The witness has to be exhibited and the arithmetic act
 the right shape — a satisfiability claim discharged by `decide` would be checking a `Bool` that the
 obligation does not mention. -/
 
-/-- `nparH`'s `requires 0 < n ∧ base + n ≤ dim` is satisfiable: `n = 1`, `base = 0`, `dim = 4`. -/
+/-- `nparH`'s `requires` is satisfiable: `n = 1`, `base = 0`, `dim = 12`.
+
+⚠ `dim` WAS 4 UNTIL 2026-08-28, AND THE ARTIFACT NOW RESERVES THE COMPILER'S BAND
+(`base + 10*n + 2 ≤ dim` — `n` data wires, `9n` record slots, two ancillas), so 4 no longer
+satisfies it and 12 is the smallest that does.  ★ THIS WITNESS EARNED ITS KEEP: strengthening a
+`requires` can quietly empty the hypothesis set, and this is the check that refuses to compile
+when it does. -/
 theorem nparH_is_satisfiable : ppmSpecSat_nonvacuous nparH nparH_defs 64 := by
-  refine ⟨4, [("n", 1), ("base", 0)], ?_, ?_⟩
+  refine ⟨12, [("n", 1), ("base", 0)], ?_, ?_⟩
   · have hn : Ctx.lookupVar
-        { vars := [("dim", ((4:ℕ):ℂ)), ("n", ((1:ℕ):ℂ)), ("base", ((0:ℕ):ℂ))] } "n"
+        { vars := [("dim", ((12:ℕ):ℂ)), ("n", ((1:ℕ):ℂ)), ("base", ((0:ℕ):ℂ))] } "n"
         = ((1:ℕ):ℂ) := rfl
     simp only [Obligation.ctxOfEnv, List.map, SProp'.holds, CmpOp.rel, SExpr.evalF, hn, toI_natCast]
     norm_num
   · have hb : Ctx.lookupVar
-        { vars := [("dim", ((4:ℕ):ℂ)), ("n", ((1:ℕ):ℂ)), ("base", ((0:ℕ):ℂ))] } "base"
+        { vars := [("dim", ((12:ℕ):ℂ)), ("n", ((1:ℕ):ℂ)), ("base", ((0:ℕ):ℂ))] } "base"
         = ((0:ℕ):ℂ) := rfl
     have hn : Ctx.lookupVar
-        { vars := [("dim", ((4:ℕ):ℂ)), ("n", ((1:ℕ):ℂ)), ("base", ((0:ℕ):ℂ))] } "n"
+        { vars := [("dim", ((12:ℕ):ℂ)), ("n", ((1:ℕ):ℂ)), ("base", ((0:ℕ):ℂ))] } "n"
         = ((1:ℕ):ℂ) := rfl
     have hd : Ctx.lookupVar
-        { vars := [("dim", ((4:ℕ):ℂ)), ("n", ((1:ℕ):ℂ)), ("base", ((0:ℕ):ℂ))] } "dim"
-        = ((4:ℕ):ℂ) := rfl
+        { vars := [("dim", ((12:ℕ):ℂ)), ("n", ((1:ℕ):ℂ)), ("base", ((0:ℕ):ℂ))] } "dim"
+        = ((12:ℕ):ℂ) := rfl
     simp only [Obligation.ctxOfEnv, List.map, SProp'.holds, CmpOp.rel, SExpr.evalF, hb, hn, hd]
     norm_num [toI]
 

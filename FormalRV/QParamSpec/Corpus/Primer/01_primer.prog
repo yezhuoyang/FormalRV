@@ -53,7 +53,7 @@ gadget nparH[q: base + n](n, base):
     H(base+i)
 
 spec nparH:
-  requires   0 < n  ∧  base + n ≤ dim
+  requires   0 < n  ∧  base + n ≤ dim  ∧  base + 10*n + 2 ≤ dim
   assumes    {{ |0⟩_q[base,base+n) }}
   ensures    {{ Σ x < 2^n . (1 / sqrt(2^n)) * |x⟩_q[base,base+n) }}
   outcomes   none

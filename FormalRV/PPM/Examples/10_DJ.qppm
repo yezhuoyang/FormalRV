@@ -623,7 +623,7 @@ spec qubitSwap:
   resource   { meas: 18, frame: 24, magicT: 0, synthEps: 0 }
 
 spec nparH:
-  requires   0 < n  ∧  base + n ≤ dim
+  requires   0 < n  ∧  base + n ≤ dim  ∧  base + 10*n + 2 ≤ dim
   assumes    {{ |0⟩_q[base,base+n) }}
   ensures    {{ Σ x < 2^n . (1 / sqrt(2^n)) * |x⟩_q[base,base+n) }}
   outcomes   none
