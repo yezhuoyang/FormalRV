@@ -24,7 +24,7 @@
   `lit 0` replaced by a parameter, each pin is still `rfl` against `allocCircAt`, and the existing
   pins are recovered by instantiating at `off = .lit 0`, `base = .lit 0`.
 -/
-import FormalRV.PPM.Proofs.QuarterRotAssembly
+import FormalRV.PPM.Proofs.RotCompose
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -356,6 +356,210 @@ theorem quarterRotZComEmitted_c_eval (dim A M Rr R0 R1 Q : Nat) (ρ : DensityMat
 #print axioms quarterRotZSym_alloc
 #print axioms quarterRotZCirc_lower
 #print axioms quarterRotZComEmitted_c_eval
+
+
+/-! ## §6 ★★★★★ **THE `X`-AXIS LEAF, AT AN ARBITRARY SLOT**
+
+★ `measPCircAtWire` handles an `X` factor with a basis change: `toZBasis .x = H w` before the
+ladder and `fromZBasis .x = H w` after.  So the emitted circuit is §1's with the two `skip`
+basis-change slots filled — and the `skip`s AROUND those `H`s stay, because the stage is still a
+`foldl` seeded with `skip`. -/
+
+def measP2XLeafAt (q : GExpr) (idx : GExpr) : PPMSymN :=
+  .measP [ { qubit := q,      kind := PKind.x, reg := PReg.q }
+         , { qubit := .lit 0, kind := PKind.z, reg := PReg.anc } ]
+         { idx := idx, reg := CReg.m }
+
+def measP2XCircAt (ab an off q rec : GExpr) : Circ :=
+  .seq (.seq (.seq .skip (.H (.add off q))) .skip)
+    (.seq (.seq (.seq .skip (.CX (.add off q) an)) (.CX (.add ab (.lit 0)) an))
+      (.seq (.measure an rec)
+        (.seq
+          (.seq (.seq .skip (.CX (.add ab (.lit 0)) an)) (.CX (.add off q) an))
+          (.seq (.seq .skip (.H (.add off q))) .skip))))
+
+theorem measP2XLeafAt_alloc (ab mb an off base : GExpr) (cm : CMap) (q idx : GExpr) :
+    allocCircAt ab mb an off base cm (measP2XLeafAt q idx)
+      = some (measP2XCircAt ab an off q (.add mb base),
+              .add base (.lit 1), (idx, GExpr.add mb base) :: cm) := rfl
+
+theorem measP2XAt_lower (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (ab an off q rec : GExpr) :
+    (measP2XCircAt ab an off q rec).toBaseCom aenv dim env 0
+      = some (XAxisCom.measP2XCom dim (off.eval env aenv + q.eval env aenv) (ab.eval env aenv)
+                (an.eval env aenv) (rec.eval env aenv)) := by
+  show some (XAxisCom.measP2XCom dim (0 + (off.eval env aenv + q.eval env aenv))
+              (0 + (ab.eval env aenv + 0)) (0 + an.eval env aenv) (rec.eval env aenv)) = _
+  simp only [Nat.zero_add, Nat.add_zero]
+
+#print axioms measP2XLeafAt_alloc
+#print axioms measP2XAt_lower
+
+
+/-! ## §7 ★★★★★★ **THE `X` ROTATION, ASSEMBLED**
+
+★ Same five statements as §5 with two changes the artifact actually makes: the measured axis is
+`X q[i]` (so `measP2XLeafAt`), and both frames are `frame X q[i]`.  It lands on
+`RotCompose.quarterRotXComEmitted` — the form §10 there proved equal to the defined conjugate — so
+nothing on this rotation is a stand-in either. -/
+
+def quarterRotXSym (q : GExpr) : PPMSymN :=
+  .app (.prepMagic MagicSpecies.yState (.lit 0))
+    (.app (measP2XLeafAt q (.lit 0))
+      (.app (measP1LeafAt (.lit 1))
+        (.app (.cond ⟨.lit 0, CReg.m⟩ (.frameP [{ qubit := q, kind := PKind.x, reg := PReg.q }]))
+              (.cond ⟨.lit 1, CReg.m⟩ (.frameP [{ qubit := q, kind := PKind.x, reg := PReg.q }])))))
+
+def quarterRotXCirc (ab mb an off base q : GExpr) : Circ :=
+  Circ.seq
+    (Circ.seq (Circ.mzInto (.add ab (.lit 0)) (rotRr mb base))
+              (Circ.seq (Circ.H (.add ab (.lit 0))) (sGate (.add ab (.lit 0)))))
+    (Circ.seq (measP2XCircAt ab an off q (rotR0 mb base))
+      (Circ.seq (measP1CircAt ab an (rotR1 mb base))
+        (Circ.seq (Circ.cif (rotR0 mb base) (frameXCircAt ab off q))
+                  (Circ.cif (rotR1 mb base) (frameXCircAt ab off q)))))
+
+theorem quarterRotXSym_alloc (ab mb an off base : GExpr) (cm : CMap) (q : GExpr) :
+    allocCircAt ab mb an off base cm (quarterRotXSym q)
+      = some (quarterRotXCirc ab mb an off base q,
+              .add (.add (.add base (.lit 1)) (.lit 1)) (.lit 1),
+              (.lit 1, rotR1 mb base) :: (.lit 0, rotR0 mb base) :: cm) := rfl
+
+noncomputable def quarterRotXComFlat (dim A M Rr R0 R1 Q : Nat) : BaseCom dim :=
+  Com.useq (Com.useq (resetCom dim A Rr) (prepCom dim A))
+    (Com.useq (XAxisCom.measP2XCom dim Q A M R0)
+      (Com.useq (measP1Com dim A M R1)
+        (Com.useq (Com.meas R0 (frameXCom dim Q) Com.cskip)
+                  (Com.meas R1 (frameXCom dim Q) Com.cskip))))
+
+theorem quarterRotXCirc_lower (aenv : ArrEnv) (dim : Nat) (env : VarEnv)
+    (ab mb an off base q : GExpr) :
+    (quarterRotXCirc ab mb an off base q).toBaseCom aenv dim env 0
+      = some (quarterRotXComFlat dim
+                (ab.eval env aenv) (an.eval env aenv)
+                ((rotRr mb base).eval env aenv) ((rotR0 mb base).eval env aenv)
+                ((rotR1 mb base).eval env aenv)
+                (off.eval env aenv + q.eval env aenv)) := by
+  have hab : (GExpr.add ab (GExpr.lit 0)).eval env aenv = ab.eval env aenv := by
+    show ab.eval env aenv + 0 = _
+    simp
+  refine seq_lower aenv env _ _ _ _ (seq_lower aenv env _ _ _ _ ?_ ?_)
+    (seq_lower aenv env _ _ _ _ ?_ (seq_lower aenv env _ _ _ _ ?_
+      (seq_lower aenv env _ _ _ _ ?_ ?_)))
+  · rw [reset_lower, hab]
+  · rw [prep_lower, hab]
+  · rw [measP2XAt_lower]
+  · rw [measP1At_lower]
+  · exact cif_lower aenv env _ _ _ (frameX_lower aenv dim env ab off q)
+  · exact cif_lower aenv env _ _ _ (frameX_lower aenv dim env ab off q)
+
+/-- ★★★★★ **AND IT IS `quarterRotXComEmitted` AS A CHANNEL** — the form `RotCompose` §10 proved
+equal to the defined conjugate `H ; Zrot ; H`. -/
+theorem quarterRotXComFlat_c_eval (dim A M Rr R0 R1 Q : Nat) (ρ : DensityMat dim) :
+    c_eval (quarterRotXComFlat dim A M Rr R0 R1 Q) ρ
+      = c_eval (RotCompose.quarterRotXComEmitted dim Q A M Rr R0 R1 (frameXCom dim Q)) ρ := rfl
+
+#print axioms quarterRotXSym_alloc
+#print axioms quarterRotXCirc_lower
+#print axioms quarterRotXComFlat_c_eval
+
+
+/-! ## §8 ★★★★★★ **THE WHOLE CELL — `10_DJ.qppm`'s loop body, as a channel**
+
+★★★ Three rotations, `Z ; X ; Z`, sharing `anc[0]` and the parity ancilla, with a fresh record
+triple each.  The allocator threads the slot counter through all three, so trip `base` consumes
+slots `base … base+8` — the nine `mWidth` reports.
+
+⚠ THE `cmap` SHADOWS, AND THAT IS WHAT MAKES THE THIRD ROTATION READ ITS OWN OUTCOMES.  Every
+rotation writes the SAME source names `m[0]`, `m[1]`; `cm.find?` returns the FIRST match and each
+rotation PREPENDS, so `when m[0]` in rotation 3 resolves to rotation 3's record, not rotation 1's.
+The pin is `rfl` against `allocCircAt`, so this is checked rather than reasoned about. -/
+
+/-- The slot counter after one rotation — three sites, as the allocator writes it. -/
+def slotAdd3 (base : GExpr) : GExpr := .add (.add (.add base (.lit 1)) (.lit 1)) (.lit 1)
+
+/-- The two bindings one rotation leaves in the `cmap`. -/
+def rotBinds (mb base : GExpr) (cm : CMap) : CMap :=
+  (.lit 1, rotR1 mb base) :: (.lit 0, rotR0 mb base) :: cm
+
+/-- `10_DJ.qppm`'s loop body, as the source writes it. -/
+def hCellSym (q : GExpr) : PPMSymN :=
+  .app (quarterRotZSym q) (.app (quarterRotXSym q) (quarterRotZSym q))
+
+def hCellCirc (ab mb an off base q : GExpr) : Circ :=
+  Circ.seq (quarterRotZCirc ab mb an off base q)
+    (Circ.seq (quarterRotXCirc ab mb an off (slotAdd3 base) q)
+              (quarterRotZCirc ab mb an off (slotAdd3 (slotAdd3 base)) q))
+
+/-- ★★★★★★ **THE CELL PIN** — nine slots consumed, six bindings left, `rfl`. -/
+theorem hCellSym_alloc (ab mb an off base : GExpr) (cm : CMap) (q : GExpr) :
+    allocCircAt ab mb an off base cm (hCellSym q)
+      = some (hCellCirc ab mb an off base q,
+              slotAdd3 (slotAdd3 (slotAdd3 base)),
+              rotBinds mb (slotAdd3 (slotAdd3 base))
+                (rotBinds mb (slotAdd3 base) (rotBinds mb base cm))) := rfl
+
+theorem hCellCirc_lower (aenv : ArrEnv) (dim : Nat) (env : VarEnv)
+    (ab mb an off base q : GExpr) :
+    (hCellCirc ab mb an off base q).toBaseCom aenv dim env 0
+      = some (Com.useq
+          (quarterRotZComEmitted dim (ab.eval env aenv) (an.eval env aenv)
+            ((rotRr mb base).eval env aenv) ((rotR0 mb base).eval env aenv)
+            ((rotR1 mb base).eval env aenv) (off.eval env aenv + q.eval env aenv))
+          (Com.useq
+            (quarterRotXComFlat dim (ab.eval env aenv) (an.eval env aenv)
+              ((rotRr mb (slotAdd3 base)).eval env aenv)
+              ((rotR0 mb (slotAdd3 base)).eval env aenv)
+              ((rotR1 mb (slotAdd3 base)).eval env aenv)
+              (off.eval env aenv + q.eval env aenv))
+            (quarterRotZComEmitted dim (ab.eval env aenv) (an.eval env aenv)
+              ((rotRr mb (slotAdd3 (slotAdd3 base))).eval env aenv)
+              ((rotR0 mb (slotAdd3 (slotAdd3 base))).eval env aenv)
+              ((rotR1 mb (slotAdd3 (slotAdd3 base))).eval env aenv)
+              (off.eval env aenv + q.eval env aenv)))) :=
+  seq_lower aenv env _ _ _ _ (quarterRotZCirc_lower aenv dim env ab mb an off base q)
+    (seq_lower aenv env _ _ _ _ (quarterRotXCirc_lower aenv dim env ab mb an off (slotAdd3 base) q)
+      (quarterRotZCirc_lower aenv dim env ab mb an off (slotAdd3 (slotAdd3 base)) q))
+
+/-- ★ Re-bracketing three commands, and swapping each for a channel-equal one, ABSTRACTLY.
+
+⚠⚠ THIS LEMMA EXISTS BECAUSE THE DIRECT `rfl` DOES NOT FIT IN THE KERNEL.  Stating the cell
+identity as one `rfl` over the fully-applied 18-leaf tree gave "maximum recursion depth" and then
+"(kernel) excessive memory consumption" — the same failure mode as `RotCompose` §21b, one layer up.
+Over ABSTRACT `A B C` the very same facts are two `show`s and a `rw`, and the cell identity becomes
+one application.  Depth is what costs; keep the goal shallow. -/
+theorem useq3_congr {dim : Nat} (A A' B B' C C' : BaseCom dim)
+    (hA : ∀ ρ : DensityMat dim, c_eval A ρ = c_eval A' ρ)
+    (hB : ∀ ρ : DensityMat dim, c_eval B ρ = c_eval B' ρ)
+    (hC : ∀ ρ : DensityMat dim, c_eval C ρ = c_eval C' ρ) (ρ : DensityMat dim) :
+    c_eval (Com.useq A (Com.useq B C)) ρ = c_eval (Com.useq (Com.useq A' B') C') ρ := by
+  show c_eval C (c_eval B (c_eval A ρ)) = c_eval C' (c_eval B' (c_eval A' ρ))
+  rw [hA, hB, hC]
+
+/-- ★★★★★★ **AND THE EMITTED CELL IS `hGadgetComEmitted`.**
+
+★ The emitter right-nests the three rotations while `hGadgetComEmitted` groups the first two; but
+`c_eval` collapses both to the same iterated application, so only the LEAF ORDER matters — eighteen
+leaves, rotation by rotation — and it agrees.
+
+⇒ chaining this with `RotCompose.hGadgetComEmitted_is_H` gives: the source text of `10_DJ.qppm`'s
+loop body, compiled by `toCircFresh` and lowered to a `BaseCom`, is `H` on the data wire once the
+records and ancillas are forgotten. -/
+theorem hCellCom_is_hGadget (dim A M Q Rr0 Ra0 Rb0 Rr1 Ra1 Rb1 Rr2 Ra2 Rb2 : Nat)
+    (ρ : DensityMat dim) :
+    c_eval (Com.useq (quarterRotZComEmitted dim A M Rr0 Ra0 Rb0 Q)
+        (Com.useq (quarterRotXComFlat dim A M Rr1 Ra1 Rb1 Q)
+                  (quarterRotZComEmitted dim A M Rr2 Ra2 Rb2 Q))) ρ
+      = c_eval (RotCompose.hGadgetComEmitted dim Q A M Rr0 Ra0 Rb0 Rr1 Ra1 Rb1 Rr2 Ra2 Rb2
+          (frameZCom dim Q) (frameXCom dim Q)) ρ :=
+  useq3_congr _ _ _ _ _ _
+    (quarterRotZComEmitted_c_eval dim A M Rr0 Ra0 Rb0 Q)
+    (quarterRotXComFlat_c_eval dim A M Rr1 Ra1 Rb1 Q)
+    (quarterRotZComEmitted_c_eval dim A M Rr2 Ra2 Rb2 Q) ρ
+
+#print axioms useq3_congr
+#print axioms hCellSym_alloc
+#print axioms hCellCirc_lower
+#print axioms hCellCom_is_hGadget
 
 #print axioms measP2LeafAt_alloc
 #print axioms measP2CircAt_at_zero
