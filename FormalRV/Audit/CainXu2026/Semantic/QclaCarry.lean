@@ -109,6 +109,16 @@
 
   ⭐ **`qclaCarry` IS CLOSED.**
 
+  §25/§26 START `qclaCarryInv`, THE LANE'S OTHER LEAF, AND IT COMES ALMOST FREE.  It runs
+  `P ; C⁻¹ ; G⁻¹ ; P⁻¹` where `qclaCarry` runs `P ; G ; C ; P⁻¹`, so the concatenation telescopes
+  from the middle outwards — `P⁻¹P`, `CC⁻¹`, `GG⁻¹`, `PP⁻¹` — and `carryInv_cancels` never
+  mentions a carry.  With `carryGate_enc` that already gives `carryInvGate_enc`, which IS the
+  inverse row's content: its `assumes` is `qclaCarry`'s `ensures` and vice versa.
+
+  NOT DONE for `qclaCarryInv` — the LOWERING (`qclaCRoundsInv` is ASCENDING over the C levels,
+  `qclaGRoundsInv` DESCENDING over the G levels), its well-typedness (the same four families, so
+  §22's tuples apply), and the `specTriple` assembly, which is §23 with the two writers swapped.
+
   No `sorry`, no `axiom`, no `native_decide`.
 -/
 import FormalRV.Audit.CainXu2026.Semantic.QclaBands
@@ -2730,5 +2740,194 @@ theorem qclaCarry_is_satisfiable (F G : Nat) :
     (by omega) (by omega) (by norm_num) (by norm_num) (by omega) (by omega) (by omega)
     (by intro i _ j _; omega) (by intro i _ w _; omega) (by intro w _ j _; omega)
     rfl rfl rfl rfl rfl
+
+/-! ## §25 THE G AND C LEVELS ARE INVOLUTIONS TOO
+
+★ §17 needed this of the P levels; `qclaCarryInv` needs it of all three families, because it runs
+`P ; C⁻¹ ; G⁻¹ ; P⁻¹` and every join telescopes only if each cell is self-inverse.
+
+⚠ THE CROSS-INDEX DISJOINTNESS (`∀ i, ∀ j`) IS WHAT `ccxLevel_involutive` ASKS FOR, and it is
+strictly more than §22's same-index tuples: a control of cell `i` must miss the target of cell `j`
+for EVERY `j`, or the second pass would read a value the first pass moved. -/
+
+theorem gLevelGate_involutive (n qb st qz qx : Nat) (hst : 0 < st)
+    (hqbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
+    (hqxz : ∀ w, w < n → ∀ j, j ≤ n → qx + w ≠ qz + j)
+    (k : Nat) (f : BasisFn) :
+    Gate.applyNat (gLevelGate n qb st qz qx k)
+        (Gate.applyNat (gLevelGate n qb st qz qx k) f) = f := by
+  have hdml : ∀ e, 2 ^ e * (n / 2 ^ e) ≤ n := by
+    intro e; rw [Nat.mul_comm]; exact Nat.div_mul_le_self n (2 ^ e)
+  cases k with
+  | zero =>
+      have h2 : n / 2 * 2 ≤ n := Nat.div_mul_le_self n 2
+      show Gate.applyNat (ccxLevel (qz + 1) 2 (qb + st) (2 * st) (qz + 2) 2 (n / 2)) _ = _
+      refine ccxLevel_involutive _ _ _ _ _ _ (by omega) _ (fun i _ j _ => by omega)
+        (fun i hi j hj => ?_) f
+      rw [show qb + st + 2 * st * i = qb + st * (2 * i + 1) from by ring,
+        show qz + 2 + 2 * j = qz + (2 * j + 2) from by ring]
+      exact hqbz _ (by omega) _ (by omega)
+  | succ t =>
+      have hpow : (2 : Nat) ^ (t + 2) = 2 ^ (t + 1) * 2 := by ring
+      have hpos : 0 < 2 ^ (t + 1) := Nat.two_pow_pos (t + 1)
+      have hhalf2 : n / 2 ^ (t + 2) = n / 2 ^ (t + 1) / 2 := by
+        rw [hpow, Nat.div_div_eq_div_mul]
+      show Gate.applyNat (ccxLevel (qz + 2 ^ (t + 1)) (2 ^ (t + 2)) (qx + pBase n t + 1) 2
+        (qz + 2 ^ (t + 2)) (2 ^ (t + 2)) (n / 2 ^ (t + 2))) _ = _
+      refine ccxLevel_involutive _ _ _ _ _ _ (by omega) _ (fun i _ j _ => ?_)
+        (fun i hi j hj => ?_) f
+      · -- ★ an ODD multiple of `2^(t+1)` is never an EVEN one
+        intro he
+        have e1 : qz + 2 ^ (t + 1) + 2 ^ (t + 2) * i = qz + 2 ^ (t + 1) * (2 * i + 1) := by
+          rw [hpow]; ring
+        have e2 : qz + 2 ^ (t + 2) + 2 ^ (t + 2) * j = qz + 2 ^ (t + 1) * (2 * (j + 1)) := by
+          rw [hpow]; ring
+        rw [e1, e2] at he
+        have := Nat.eq_of_mul_eq_mul_left hpos
+          (by omega : 2 ^ (t + 1) * (2 * i + 1) = 2 ^ (t + 1) * (2 * (j + 1)))
+        omega
+      · have hxfit : pBase n t + (2 * i + 1) < n := by
+          refine pBlock_lt_n n t _ ?_
+          generalize hA : n / 2 ^ (t + 1) = A at hhalf2 ⊢
+          omega
+        have hzfit : 2 ^ (t + 2) * (j + 1) ≤ n := qz_target_fits n (t + 1) j hj
+        rw [show qx + pBase n t + 1 + 2 * i = qx + (pBase n t + (2 * i + 1)) from by ring,
+          show qz + 2 ^ (t + 2) + 2 ^ (t + 2) * j = qz + 2 ^ (t + 2) * (j + 1) from by ring]
+        exact hqxz _ hxfit _ hzfit
+
+theorem cLevelGate_involutive (n qb st qz qx : Nat) (hst : 0 < st)
+    (hqbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
+    (hqxz : ∀ w, w < n → ∀ j, j ≤ n → qx + w ≠ qz + j)
+    (k : Nat) (f : BasisFn) :
+    Gate.applyNat (cLevelGate n qb st qz qx k)
+        (Gate.applyNat (cLevelGate n qb st qz qx k) f) = f := by
+  have hdml : ∀ e, 2 ^ e * (n / 2 ^ e) ≤ n := by
+    intro e; rw [Nat.mul_comm]; exact Nat.div_mul_le_self n (2 ^ e)
+  cases k with
+  | zero =>
+      show Gate.applyNat (ccxLevel (qz + 2) 2 (qb + 2 * st) (2 * st) (qz + 3) 2
+        ((n + 1) / 2 - 1)) _ = _
+      refine ccxLevel_involutive _ _ _ _ _ _ (by omega) _ (fun i _ j _ => by omega)
+        (fun i hi j hj => ?_) f
+      rw [show qb + 2 * st + 2 * st * i = qb + st * (2 * (1 + i)) from by ring,
+        show qz + 3 + 2 * j = qz + (2 * (1 + j) + 1) from by ring]
+      exact hqbz _ (by omega) _ (by omega)
+  | succ t =>
+      have hpow : (2 : Nat) ^ (t + 2) = 2 ^ (t + 1) * 2 := by ring
+      have hpos : 0 < 2 ^ (t + 1) := Nat.two_pow_pos (t + 1)
+      have hcell : ∀ i, i < (n / 2 ^ (t + 1) + 1) / 2 - 1 →
+          2 * (1 + i) + 1 ≤ n / 2 ^ (t + 1) := by
+        intro i hi
+        generalize hA : n / 2 ^ (t + 1) = A at hi ⊢
+        omega
+      show Gate.applyNat (ccxLevel (qz + 2 ^ (t + 2)) (2 ^ (t + 2)) (qx + pBase n t + 2) 2
+        (qz + 3 * 2 ^ (t + 1)) (2 ^ (t + 2)) ((n / 2 ^ (t + 1) + 1) / 2 - 1)) _ = _
+      refine ccxLevel_involutive _ _ _ _ _ _ (by omega) _ (fun i _ j _ => ?_)
+        (fun i hi j hj => ?_) f
+      · intro he
+        have e1 : qz + 2 ^ (t + 2) + 2 ^ (t + 2) * i = qz + 2 ^ (t + 1) * (2 * (1 + i)) := by
+          rw [hpow]; ring
+        have e2 : qz + 3 * 2 ^ (t + 1) + 2 ^ (t + 2) * j
+            = qz + 2 ^ (t + 1) * (2 * (1 + j) + 1) := by rw [hpow]; ring
+        rw [e1, e2] at he
+        have := Nat.eq_of_mul_eq_mul_left hpos
+          (by omega : 2 ^ (t + 1) * (2 * (1 + i)) = 2 ^ (t + 1) * (2 * (1 + j) + 1))
+        omega
+      · have hxfit : pBase n t + (2 * (1 + i)) < n :=
+          pBlock_lt_n n t _ (by have := hcell i hi; omega)
+        have hzfit : 2 ^ (t + 1) * (2 * (1 + j) + 1) ≤ n := by
+          have h1 : 2 ^ (t + 1) * (2 * (1 + j) + 1) ≤ 2 ^ (t + 1) * (n / 2 ^ (t + 1)) :=
+            Nat.mul_le_mul_left _ (hcell j hj)
+          have h2 := hdml (t + 1)
+          omega
+        rw [show qx + pBase n t + 2 + 2 * i = qx + (pBase n t + 2 * (1 + i)) from by ring,
+          show qz + 3 * 2 ^ (t + 1) + 2 ^ (t + 2) * j
+            = qz + 2 ^ (t + 1) * (2 * (1 + j) + 1) from by rw [hpow]; ring]
+        exact hqxz _ hxfit _ hzfit
+
+/-! ## §26 `qclaCarryInv` UNDOES `qclaCarry`
+
+    qclaCarry     P  ; G  ; C  ; P⁻¹
+    qclaCarryInv  P  ; C⁻¹; G⁻¹; P⁻¹
+
+⭐⭐ **AND THE COMPOSITE TELESCOPES WITHOUT ANY REFERENCE TO WHAT THE LEVELS COMPUTE.**  Read the
+concatenation `P G C P⁻¹ P C⁻¹ G⁻¹ P⁻¹` from the middle outwards: `P⁻¹P`, then `CC⁻¹`, then `GG⁻¹`,
+then `PP⁻¹`.  Four cancellations, two in each direction — which is why `Rail` needed BOTH
+`downGate_ascGate_cancel` and `ascGate_downGate_cancel`, neither of which follows from the other.
+
+★ THE WHOLE CARRY TREE IS IRRELEVANT HERE.  A proof that re-derived `cWordPG` and then inverted it
+would repeat §7–§20 backwards; this one never mentions `gSpan`. -/
+
+noncomputable def gInvLevelGate (n qb st qz qx : Nat) : Nat → Gate
+  | 0     => Gate.I
+  | k + 1 => gLevelGate n qb st qz qx k
+
+noncomputable def carryInvGate (n lg qb st qz qx : Nat) : Gate :=
+  Gate.seq (ascGate (pLevelGate n qb st qx) (lg - 1))
+    (Gate.seq (ascGate (cLevelGate n qb st qz qx) lg)
+      (Gate.seq (downGate (gInvLevelGate n qb st qz qx) Gate.I (lg + 1))
+        (downGate (pInvLevelGate n qb st qx) Gate.I lg)))
+
+theorem applyNat_carryInvGate (n lg qb st qz qx : Nat) (f : BasisFn) :
+    Gate.applyNat (carryInvGate n lg qb st qz qx) f
+      = Gate.applyNat (downGate (pInvLevelGate n qb st qx) Gate.I lg)
+          (Gate.applyNat (downGate (gInvLevelGate n qb st qz qx) Gate.I (lg + 1))
+            (Gate.applyNat (ascGate (cLevelGate n qb st qz qx) lg)
+              (Gate.applyNat (ascGate (pLevelGate n qb st qx) (lg - 1)) f))) := rfl
+
+/-- ★ the `if s ≠ 0` cell contributes nothing, so the G inverse IS the G family reversed. -/
+theorem applyNat_gInv_eq (n qb st qz qx lg : Nat) (f : BasisFn) :
+    Gate.applyNat (downGate (gInvLevelGate n qb st qz qx) Gate.I (lg + 1)) f
+      = Gate.applyNat (downGate (gLevelGate n qb st qz qx) Gate.I lg) f := by
+  have hfam : (fun k => gInvLevelGate n qb st qz qx (k + 1)) = gLevelGate n qb st qz qx := by
+    funext k; rfl
+  rw [downGate_succ_outer (gInvLevelGate n qb st qz qx) lg Gate.I, hfam]
+  rfl
+
+/-- ★ …and the P inverse is the P family reversed, at ANY `lg` (including `0`, where both are
+    empty). -/
+theorem applyNat_pInv_eq' (n qb st qx lg : Nat) (f : BasisFn) :
+    Gate.applyNat (downGate (pInvLevelGate n qb st qx) Gate.I lg) f
+      = Gate.applyNat (downGate (pLevelGate n qb st qx) Gate.I (lg - 1)) f := by
+  cases lg with
+  | zero => rfl
+  | succ m => exact applyNat_pInv_eq n qb st qx m f
+
+set_option maxHeartbeats 2000000 in
+/-- ★★★★★★ **`qclaCarryInv` UNDOES `qclaCarry`, ON EVERY STATE.**  Four cancellations, and not one
+line about carries. -/
+theorem carryInv_cancels (n lg qb st qz qx : Nat) (hst : 0 < st)
+    (hqbx : ∀ i, i < n → ∀ w, w < n → qb + st * i ≠ qx + w)
+    (hqbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
+    (hqxz : ∀ w, w < n → ∀ j, j ≤ n → qx + w ≠ qz + j) (f : BasisFn) :
+    Gate.applyNat (carryInvGate n lg qb st qz qx)
+        (Gate.applyNat (carryGate n lg qb st qz qx) f) = f := by
+  have hPinv := fun k h => pLevelGate_involutive n qb st qx hst hqbx k h
+  have hGinv := fun k h => gLevelGate_involutive n qb st qz qx hst hqbz hqxz k h
+  have hCinv := fun k h => cLevelGate_involutive n qb st qz qx hst hqbz hqxz k h
+  rw [applyNat_carryGate, applyNat_carryInvGate,
+    applyNat_pInv_eq' n qb st qx lg _, applyNat_pInv_eq' n qb st qx lg _,
+    applyNat_gInv_eq n qb st qz qx lg _,
+    -- ★ innermost: `P` undoes `P⁻¹`
+    ascGate_downGate_cancel (pLevelGate n qb st qx) hPinv (lg - 1) _,
+    -- ★ then `C⁻¹` undoes `C`
+    ascGate_downGate_cancel (cLevelGate n qb st qz qx) hCinv lg _,
+    -- ★ then `G⁻¹` undoes `G`
+    downGate_ascGate_cancel (gLevelGate n qb st qz qx) hGinv lg _,
+    -- ★ and finally `P⁻¹` undoes `P`
+    downGate_ascGate_cancel (pLevelGate n qb st qx) hPinv (lg - 1) _]
+
+/-- ★★★★★ **THE ROW'S CONTENT, FOR FREE.**  `qclaCarryInv`'s `assumes` is `qclaCarry`'s `ensures`
+and vice versa, so §21 and §26 together already say what it does to the encoded state. -/
+theorem carryInvGate_enc (n lg qb st qz qx pv gv : Nat)
+    (hst : 0 < st) (hlo : 2 ^ lg ≤ n) (hhi : n < 2 * 2 ^ lg)
+    (hqbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
+    (hqbx : ∀ i, i < n → ∀ w, w < n → qb + st * i ≠ qx + w)
+    (hqxz : ∀ w, w < n → ∀ j, j ≤ n → qx + w ≠ qz + j) :
+    Gate.applyNat (carryInvGate n lg qb st qz qx)
+        (qcEnc n qb st qz qx pv (bitWord (cPG pv gv) (n + 1)))
+      = qcEnc n qb st qz qx pv (2 * gv) := by
+  rw [← carryGate_enc n lg qb st qz qx pv gv hst hlo hhi hqbz hqbx hqxz]
+  exact carryInv_cancels n lg qb st qz qx hst hqbx hqbz hqxz _
 
 end FormalRV.Audit.CainXu2026.SemanticProof

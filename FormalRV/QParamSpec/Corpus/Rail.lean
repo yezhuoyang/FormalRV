@@ -2874,6 +2874,29 @@ theorem downGate_off (L : Nat → Gate) (w : Nat)
         show Gate.applyNat (L M) (Gate.applyNat seed a) w = a w
         rw [hL M, hs a]) f
 
+/-- ★★★★★★ **UNCOMPUTE THEN COMPUTE** — the other direction of `downGate_ascGate_cancel`.
+
+⚠⚠ IT IS A SEPARATE INDUCTION, not a corollary.  `downGate`'s recursion absorbs a cell into the
+SEED and `ascGate`'s appends one to the TAIL, so the two orders peel at opposite ends and neither
+statement follows from the other by symmetry.  ★ `80_CainXu2026.prog`'s `qclaCarryInv` needs
+exactly this arm: it runs `P ; C⁻¹ ; G⁻¹ ; P⁻¹` after `qclaCarry`'s `P ; G ; C ; P⁻¹`, so the
+middle join is a DESCENDING pass followed by the matching ASCENDING one. -/
+theorem ascGate_downGate_cancel (L : Nat → Gate)
+    (hinv : ∀ (k : Nat) (f : BasisFn), Gate.applyNat (L k) (Gate.applyNat (L k) f) = f) :
+    ∀ (m : Nat) (f : BasisFn),
+      Gate.applyNat (ascGate L m) (Gate.applyNat (downGate L Gate.I m) f) = f := by
+  intro m
+  induction m with
+  | zero => intro f; rfl
+  | succ M ih =>
+      intro f
+      have hd : Gate.applyNat (downGate L Gate.I (M + 1)) f
+          = Gate.applyNat (downGate L Gate.I M) (Gate.applyNat (L M) f) := by
+        show Gate.applyNat (downGate L (Gate.seq Gate.I (L M)) M) f = _
+        rw [applyNat_downGate_seed L M (Gate.seq Gate.I (L M))]
+        rfl
+      rw [hd, applyNat_ascGate_succ, ih (Gate.applyNat (L M) f), hinv M]
+
 /-! ### §12b″ ★★★★★★ `Gate.WellTyped` FOR THE THREE LOOP TREES — the fact §12c asks for, and the
 one none of the three shapes shipped
 
