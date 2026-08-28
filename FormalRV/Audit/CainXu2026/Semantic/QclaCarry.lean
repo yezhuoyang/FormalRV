@@ -3297,4 +3297,203 @@ theorem qclaCompute_lower (dim n lg qa qb st qz qx F : Nat) (env venv : VarEnv) 
     (qclaInitP_lower_gate dim (n - 1) (qa + st) (qb + st) st (F + 8) env venv) ?_
   exact qclaCarry_lower dim n lg qb st qz qx F env venv
 
+/-! ## §30 WHAT `qclaCompute` COMPUTES
+
+    stage 1  qclaInitG   z band  ⟵  `2·(u AND v)`         (targets are `qz`, controls `qa`/`qb`)
+    stage 2  qclaInitP   b band  ⟵  `u XOR v` ABOVE BIT 0  (targets are `qb`, controls `qa`)
+    stage 3  qclaCarry   z band  ⟵  `cWordPG(n, p, g)`
+
+and §6's `cPG_eq_carryAtB` turns the last into the `carryWord` the block's `ensures` names.
+
+★ THE TWO WORDS ARE NAMED HERE so the row can talk about them: `g = u &&& v` and
+`p = xorN(n, u − u%2, v)`, which is the artifact's own spelling. -/
+
+/-- ⚠ bit 0 is the only one `u − u%2` changes — which is why `qclaInitP`'s width-`n−1` call from
+index 1 produces exactly this word. -/
+theorem testBit_clear_low (u i : Nat) (hi : 1 ≤ i) :
+    Nat.testBit (u - u % 2) i = Nat.testBit u i := by
+  obtain ⟨j, hj⟩ : ∃ j, i = j + 1 := ⟨i - 1, by omega⟩
+  subst hj
+  rw [show u - u % 2 = u / 2 * 2 ^ 1 from by omega, Nat.testBit_mul_two_pow]
+  simp [Nat.testBit_add_one]
+
+/-- ★ the propagate word the two `Init` stages leave on the `qb` band. -/
+def cmpP (n u v : Nat) : Nat := xorNN n (u - u % 2) v
+
+/-- ★ …and the generate word they leave on `qz`. -/
+def cmpG (u v : Nat) : Nat := u &&& v
+
+theorem testBit_cmpG (u v i : Nat) :
+    Nat.testBit (cmpG u v) i = (Nat.testBit u i && Nat.testBit v i) := by
+  rw [cmpG, Nat.testBit_and]
+
+/-- ★★ `cmpP` MEETS `cPG_eq_carryAtB`'s HYPOTHESIS — above bit 0, and unconditionally, because
+`u`,`v` and `cmpP` are all below `2^n`. -/
+theorem testBit_cmpP (n u v : Nat) (hu : u < 2 ^ n) (hv : v < 2 ^ n) :
+    ∀ i, 1 ≤ i → Nat.testBit (cmpP n u v) i = xor (Nat.testBit u i) (Nat.testBit v i) := by
+  intro i hi
+  by_cases hin : i < n
+  · rw [cmpP, testBit_xorNN _ _ n i hin, testBit_clear_low u i hi]
+  · have h1 : Nat.testBit u i = false := Nat.testBit_lt_two_pow
+      (lt_of_lt_of_le hu (Nat.pow_le_pow_right (by omega) (by omega)))
+    have h2 : Nat.testBit v i = false := Nat.testBit_lt_two_pow
+      (lt_of_lt_of_le hv (Nat.pow_le_pow_right (by omega) (by omega)))
+    have h3 : Nat.testBit (cmpP n u v) i = false := Nat.testBit_lt_two_pow
+      (lt_of_lt_of_le (xorNN_lt n _ v) (Nat.pow_le_pow_right (by omega) (by omega)))
+    rw [h1, h2, h3]
+    rfl
+
+/-- ★★★★★★ **THE (p,g) CARRY OF `qclaCompute`'S TWO WORDS IS THE RIPPLE CARRY OF `u` AND `v`.** -/
+theorem cPG_cmp_eq_carryAtB (n u v : Nat) (hu : u < 2 ^ n) (hv : v < 2 ^ n) :
+    ∀ k, cPG (cmpP n u v) (cmpG u v) k = carryAtB u v k :=
+  cPG_eq_carryAtB u v _ _ (testBit_cmpG u v) (testBit_cmpP n u v hu hv)
+
+theorem bitWord_cPG_cmp (n u v : Nat) (hu : u < 2 ^ n) (hv : v < 2 ^ n) (w : Nat) :
+    bitWord (cPG (cmpP n u v) (cmpG u v)) w = bitWord (carryAtB u v) w := by
+  congr 1
+  funext k
+  exact cPG_cmp_eq_carryAtB n u v hu hv k
+
+set_option maxHeartbeats 8000000 in
+/-- ★★★★★★ **WHAT `qclaCompute` DOES TO A BASIS STATE.**
+
+⚠ `qb` KEEPS BIT 0: `qclaInitP` runs from index 1, so wire `qb` is not a target of any stage and
+still holds `v₀`.  That is `cmpP`'s bit 0 by construction, and §6 is why the carry does not care. -/
+theorem computeGate_action (n lg qa qb st qz qx u v : Nat)
+    (hst : 0 < st) (h1n : 1 < n) (hlo : 2 ^ lg ≤ n) (hhi : n < 2 * 2 ^ lg)
+    (hu : u < 2 ^ n) (hv : v < 2 ^ n)
+    (hab : ∀ i, i < n → ∀ j, j < n → qa + st * i ≠ qb + st * j)
+    (haz : ∀ i, i < n → ∀ j, j ≤ n → qa + st * i ≠ qz + j)
+    (hbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
+    (hax : ∀ i, i < n → ∀ w, w < n → qa + st * i ≠ qx + w)
+    (hbx : ∀ i, i < n → ∀ w, w < n → qb + st * i ≠ qx + w)
+    (hzx : ∀ w, w < n → ∀ j, j ≤ n → qx + w ≠ qz + j)
+    (f0 : BasisFn)
+    (ha0 : ∀ i, i < n → f0 (qa + st * i) = Nat.testBit u i)
+    (hb0 : ∀ i, i < n → f0 (qb + st * i) = Nat.testBit v i)
+    (hz0 : ∀ j, j ≤ n → f0 (qz + j) = false)
+    (hx0 : ∀ w, w < n → f0 (qx + w) = false) :
+    (∀ i, i < n →
+        Gate.applyNat (computeGate n lg qa qb st qz qx) f0 (qa + st * i) = Nat.testBit u i)
+      ∧ (∀ i, i < n → Gate.applyNat (computeGate n lg qa qb st qz qx) f0 (qb + st * i)
+          = Nat.testBit (cmpP n u v) i)
+      ∧ (∀ j, j ≤ n → Gate.applyNat (computeGate n lg qa qb st qz qx) f0 (qz + j)
+          = carryAtB u v j)
+      ∧ (∀ w, w < n →
+          Gate.applyNat (computeGate n lg qa qb st qz qx) f0 (qx + w) = false) := by
+  have hblkfit : ∀ t k, k < n / 2 ^ (t + 1) - 1 → pBase n t + 1 + k < n := by
+    intro t k hk
+    have := pBlock_lt_n n t (1 + k) (by omega)
+    omega
+  have hGpos : ∀ e k, 0 < 2 ^ (e + 1) * (k + 1) := by intro e k; positivity
+  have hCpos : ∀ e r, 0 < 2 ^ e * (2 * r + 1) := by intro e r; positivity
+  set f1 : BasisFn := Gate.applyNat (ccxLevel qa st qb st (qz + 1) 1 n) f0 with hf1
+  set f2 : BasisFn := Gate.applyNat (cxLevel (qa + st) st (qb + st) st (n - 1)) f1 with hf2
+  -- ═══ STAGE 1: `qclaInitG` writes the GENERATE word into `qz` ═══
+  have hIGct : ∀ i, i < n → ∀ j, j < n → qa + st * i ≠ qz + 1 + 1 * j := by
+    intro i hi j hj
+    rw [show qz + 1 + 1 * j = qz + (1 + j) from by ring]
+    exact haz i hi (1 + j) (by omega)
+  have hIGdt : ∀ i, i < n → ∀ j, j < n → qb + st * i ≠ qz + 1 + 1 * j := by
+    intro i hi j hj
+    rw [show qz + 1 + 1 * j = qz + (1 + j) from by ring]
+    exact hbz i hi (1 + j) (by omega)
+  have h1a : ∀ i, i < n → f1 (qa + st * i) = Nat.testBit u i := by
+    intro i hi
+    rw [hf1, ccxLevel_off _ _ _ _ _ _ f0 _ n (fun k hk => hIGct i hi k hk)]
+    exact ha0 i hi
+  have h1b : ∀ i, i < n → f1 (qb + st * i) = Nat.testBit v i := by
+    intro i hi
+    rw [hf1, ccxLevel_off _ _ _ _ _ _ f0 _ n (fun k hk => hIGdt i hi k hk)]
+    exact hb0 i hi
+  have h1x : ∀ w, w < n → f1 (qx + w) = false := by
+    intro w hw
+    rw [hf1, ccxLevel_off _ _ _ _ _ _ f0 _ n (fun k hk => by
+      rw [show qz + 1 + 1 * k = qz + (1 + k) from by ring]
+      exact (hzx w hw (1 + k) (by omega)))]
+    exact hx0 w hw
+  have h1z : ∀ j, 1 ≤ j → j ≤ n →
+      f1 (qz + j) = Nat.testBit (cmpG u v) (j - 1) := by
+    intro j hj1 hj2
+    rw [hf1, show qz + j = qz + 1 + 1 * (j - 1) from by omega,
+      ccxLevel_at qa st qb st (qz + 1) 1 (by omega) f0 n hIGct hIGdt (j - 1) (by omega),
+      show qz + 1 + 1 * (j - 1) = qz + j from by omega, hz0 j hj2, Bool.false_xor,
+      ha0 (j - 1) (by omega), hb0 (j - 1) (by omega), testBit_cmpG]
+  have h1z0 : f1 (qz + 0) = false := by
+    rw [hf1, ccxLevel_off _ _ _ _ _ _ f0 _ n (fun k _ => by omega)]
+    exact hz0 0 (by omega)
+  -- ═══ STAGE 2: `qclaInitP` writes the PROPAGATE word into `qb`, above bit 0 ═══
+  have hIPct : ∀ i, i < n - 1 → ∀ j, j < n - 1 → qa + st + st * i ≠ qb + st + st * j := by
+    intro i hi j hj
+    rw [show qa + st + st * i = qa + st * (1 + i) from by ring,
+      show qb + st + st * j = qb + st * (1 + j) from by ring]
+    exact hab (1 + i) (by omega) (1 + j) (by omega)
+  have h2a : ∀ i, i < n → f2 (qa + st * i) = Nat.testBit u i := by
+    intro i hi
+    rw [hf2, cxLevel_off _ _ _ _ f1 _ (n - 1) (fun k hk => by
+      rw [show qb + st + st * k = qb + st * (1 + k) from by ring,
+        show qa + st * i = qa + st * i from rfl]
+      exact hab i hi (1 + k) (by omega))]
+    exact h1a i hi
+  have h2z : ∀ j, j ≤ n → f2 (qz + j) = f1 (qz + j) := by
+    intro j hj
+    rw [hf2, cxLevel_off _ _ _ _ f1 _ (n - 1) (fun k hk => by
+      rw [show qb + st + st * k = qb + st * (1 + k) from by ring]
+      exact (hbz (1 + k) (by omega) j hj).symm)]
+  have h2x : ∀ w, w < n → f2 (qx + w) = false := by
+    intro w hw
+    rw [hf2, cxLevel_off _ _ _ _ f1 _ (n - 1) (fun k hk => by
+      rw [show qb + st + st * k = qb + st * (1 + k) from by ring]
+      exact (hbx (1 + k) (by omega) w hw).symm)]
+    exact h1x w hw
+  have h2b : ∀ i, i < n → f2 (qb + st * i) = Nat.testBit (cmpP n u v) i := by
+    intro i hi
+    rcases Nat.eq_zero_or_pos i with hi0 | hi0
+    · -- ⚠ wire `qb` is NOT a target: the loop starts at index 1, so it keeps `v₀`.
+      subst hi0
+      rw [hf2, cxLevel_off _ _ _ _ f1 _ (n - 1) (fun k _ => by
+          have : st * 0 = 0 := by ring
+          omega),
+        h1b 0 (by omega), cmpP, testBit_xorNN _ _ n 0 (by omega),
+        show Nat.testBit (u - u % 2) 0 = false from by
+          rw [show u - u % 2 = u / 2 * 2 ^ 1 from by omega, Nat.testBit_mul_two_pow]
+          simp]
+      exact (Bool.false_xor _).symm
+    · rw [hf2, show qb + st * i = qb + st + st * (i - 1) from by
+          rw [show st * i = st * (1 + (i - 1)) from by congr 1; omega]; ring,
+        cxLevel_at (qa + st) st (qb + st) st hst f1 (n - 1) hIPct (i - 1) (by omega),
+        show qb + st + st * (i - 1) = qb + st * i from by
+          rw [show st * i = st * (1 + (i - 1)) from by congr 1; omega]; ring,
+        show qa + st + st * (i - 1) = qa + st * i from by
+          rw [show st * i = st * (1 + (i - 1)) from by congr 1; omega]; ring,
+        h1b i hi, h1a i hi, testBit_cmpP n u v hu hv i hi0]
+      cases Nat.testBit u i <;> cases Nat.testBit v i <;> rfl
+  -- ═══ STAGE 3: the carry tree ═══
+  have hcarry := carryGate_action n lg qb st qz qx (cmpP n u v) (cmpG u v) hst hlo hhi f2
+    h2b (fun j hj1 hj2 => by rw [h2z j hj2]; exact h1z j hj1 hj2) h2x hbz hbx hzx
+  refine ⟨fun i hi => ?_, fun i hi => ?_, fun j hj => ?_, fun w hw => ?_⟩
+  · show Gate.applyNat (carryGate n lg qb st qz qx) f2 (qa + st * i) = _
+    rw [carryGate_off n lg qb st qz qx f2 _
+      (fun t k hk => by
+        rw [show qx + pBase n t + 1 + k = qx + (pBase n t + 1 + k) from by ring]
+        exact hax i hi (pBase n t + 1 + k) (hblkfit t k hk))
+      (fun e k hk => haz i hi _ (qz_target_fits n e k hk))
+      (fun e r _ hfit => haz i hi _ hfit)]
+    exact h2a i hi
+  · exact hcarry.1 i hi
+  · rcases Nat.eq_zero_or_pos j with hj0 | hj0
+    · subst hj0
+      show Gate.applyNat (carryGate n lg qb st qz qx) f2 (qz + 0) = _
+      rw [carryGate_off n lg qb st qz qx f2 _
+        (fun t k hk => by
+          rw [show qx + pBase n t + 1 + k = qx + (pBase n t + 1 + k) from by ring]
+          exact (hzx (pBase n t + 1 + k) (hblkfit t k hk) 0 (by omega)).symm)
+        (fun e k _ => by have := hGpos e k; omega)
+        (fun e r _ _ => by have := hCpos e r; omega),
+        h2z 0 (by omega), h1z0]
+      rfl
+    · show Gate.applyNat (carryGate n lg qb st qz qx) f2 (qz + j) = _
+      rw [hcarry.2.1 j hj0 hj, cPG_cmp_eq_carryAtB n u v hu hv j]
+  · exact hcarry.2.2 w hw
+
 end FormalRV.Audit.CainXu2026.SemanticProof
