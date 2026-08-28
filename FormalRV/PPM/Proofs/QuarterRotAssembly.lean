@@ -1651,4 +1651,60 @@ theorem resetAt_kills_dephaseZ (dim w : Nat) (σ : DensityMat dim) :
 
 #print axioms resetAt_kills_dephaseZ
 
+
+/-! ## §20 ★★★★★★ **FORGETTING `A` AND `Rr` UNDOES THE RESET — no cleanliness assumed**
+
+★★★ The four steps §19 named, chained.  This is what lets rotation `k+1` accept rotation `k`'s
+DIRTY ancilla: the emitted reset genuinely cleans it, and the only trace it leaves is in its own
+record `Rr`, which the forgetting removes. -/
+
+theorem projb_herm (dim w : Nat) (b : Bool) :
+    (BaseUCom.proj w dim b)ᴴ = BaseUCom.proj w dim b := by
+  show (pad_u dim w (BaseUCom.bool_to_matrix b))ᴴ = _
+  rw [pad_u_conjTranspose]
+  congr 1
+  cases b <;>
+    · ext i j
+      fin_cases i <;> fin_cases j <;>
+        simp [BaseUCom.bool_to_matrix, proj0, proj1, Matrix.conjTranspose_apply]
+
+theorem avoidsWire_resetAt (dim w v : Nat) (hvw : v ≠ w) :
+    AvoidsWire dim v (resetAt dim w) :=
+  ⟨Ne.symm hvw, avoidsWire_embedU_X dim w v hvw, trivial⟩
+
+/-- ★★★★★ **A RESET ABSORBS A CONDITIONAL FLIP OF ITS OWN WIRE.**  `meas v → X_w` followed by a
+reset of `w` is just the `Z`-dephasing of `v` followed by that reset: the flip is invisible. -/
+theorem resetAt_absorbs_cond (dim w v : Nat) (σ : DensityMat dim) :
+    c_eval (resetAt dim w) (c_eval (Com.meas v (Com.embedU (BaseUCom.X w)) Com.cskip) σ)
+      = c_eval (resetAt dim w) (dephaseZ dim v σ) := by
+  have hstep : c_eval (Com.meas v (Com.embedU (BaseUCom.X w)) Com.cskip) σ
+      = pad_u dim w σx * (BaseUCom.proj v dim true * σ * BaseUCom.proj v dim true)
+          * pad_u dim w σx
+        + BaseUCom.proj v dim false * σ * BaseUCom.proj v dim false := by
+    show c_eval (Com.embedU (BaseUCom.X w))
+          (BaseUCom.proj v dim true * σ * (BaseUCom.proj v dim true)ᴴ)
+        + c_eval (Com.cskip : BaseCom dim)
+          (BaseUCom.proj v dim false * σ * (BaseUCom.proj v dim false)ᴴ) = _
+    rw [FormalRV.Framework.BaseCom.c_eval_embedU, FormalRV.Framework.BaseCom.c_eval_skip,
+        projb_herm, projb_herm, uc_eval_X_pad, padX_op_herm]
+  rw [hstep, c_eval_resetAt_add, resetAt_blind_to_X, dephaseZ, c_eval_resetAt_add]
+
+/-- ★★★★★★ **THE DIRTY-ANCILLA RESET.**  `rho` is arbitrary — nothing is assumed clean. -/
+theorem forget_AR_reset (dim A Rr : Nat) (hARr : A ≠ Rr) (ρ : DensityMat dim) :
+    forgetRest dim [A, Rr] (c_eval (resetCom dim A Rr) ρ) = forgetRest dim [A, Rr] ρ := by
+  have hcommRA : ∀ X : DensityMat dim,
+      c_eval (resetAt dim Rr) (c_eval (resetAt dim A) X)
+        = c_eval (resetAt dim A) (c_eval (resetAt dim Rr) X) :=
+    fun X => resetAt_comm_avoids dim Rr (resetAt dim A)
+      (avoidsWire_resetAt dim A Rr (Ne.symm hARr)) X
+  rw [forget_two_eq, forget_two_eq]
+  show c_eval (resetAt dim Rr) (c_eval (resetAt dim A)
+      (c_eval (Com.meas Rr (Com.embedU (BaseUCom.X A)) Com.cskip)
+        (c_eval (Com.meas A (Com.embedU (BaseUCom.X Rr)) Com.cskip) ρ))) = _
+  rw [resetAt_absorbs_cond dim A Rr, hcommRA, resetAt_kills_dephaseZ,
+      resetAt_absorbs_cond dim Rr A, ← hcommRA, resetAt_kills_dephaseZ]
+
+#print axioms resetAt_absorbs_cond
+#print axioms forget_AR_reset
+
 end FormalRV.PPM.Proofs.QuarterRotAssembly
