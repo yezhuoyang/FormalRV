@@ -29,6 +29,7 @@ import FormalRV.PPM.Proofs.PrimerMz
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
+set_option maxRecDepth 100000
 
 namespace FormalRV.PPM.Proofs.LoopSlots
 
@@ -781,6 +782,74 @@ theorem hCellComFlat_is_hGadget (dim A M Q Rr0 Ra0 Rb0 Rr1 Ra1 Rb1 Rr2 Ra2 Rb2 :
 #print axioms rotZCircCont_lower
 #print axioms hCellCircFlat_lower
 #print axioms hCellComFlat_is_hGadget
+
+
+/-! ## §12 ★★★★★★ **THE `nparH` GADGET ITSELF** -/
+
+set_option maxHeartbeats 1000000 in
+/-- ★★★★★ **`10_DJ.qppm`'s `nparH` GADGET IS A `for` OVER THE CELL, ON `q[base+i]`.**
+⚠ THE FIFTEEN-STATEMENT BODY IS TOO BIG FOR THE DEFAULT BUDGET — `decide` and `rfl` both time out
+at 200k heartbeats walking `find?` over twelve gadgets.  The pin is real; only the budget was
+wrong. -/
+theorem dj_nparH_body :
+    (PrimerMz.djQppm.gadgets.find? (fun g => g.name == "nparH")).map (fun g => g.body)
+      = some (.forRange "i" (.lit 0) (.var "n")
+                (hCellSymFlat (.add (.var "base") (.var "i")))) := rfl
+
+set_option maxHeartbeats 1000000 in
+/-- ★ Nine record slots per trip.  ⚠ NOT `mWidth … = .lit 9`: `mWidth`'s `.app` arm builds
+`.add (mWidth a) (mWidth b)`, so the width is a symbolic TREE of `.lit 1`s, equal to 9 only after
+evaluation.  Stating it as a term equality is false; stating it at `eval` is `rfl`. -/
+theorem hCellSymFlat_width (q : GExpr) (env : VarEnv) (aenv : ArrEnv) :
+    (mWidth (hCellSymFlat q)).eval env aenv = 9 := rfl
+
+/-! ## §13 ★★★★★★ **THE LOOP LIFT**
+
+★ `allocCircAt`'s `.forRange` arm compiles the body ONCE, at slot `base + (v − lo)·mWidth` — the
+slot index is an EXPRESSION IN THE BINDER, which is exactly why §1–§4's pins had to be
+slot-parametric.  Here that pays: the body's pin instantiates at the loop's own slot expression. -/
+
+/-- The slot the body is compiled at, on trip `i`. -/
+def loopSlot (base q : GExpr) : GExpr :=
+  .add base (.mul (.sub (.var "i") (.lit 0)) (mWidth (hCellSymFlat q)))
+
+theorem nparH_alloc (ab mb an off base : GExpr) (cm : CMap) (q : GExpr) :
+    allocCircAt ab mb an off base cm
+        (.forRange "i" (.lit 0) (.var "n") (hCellSymFlat q))
+      = some (Circ.forRange "i" (.lit 0) (.var "n")
+                (hCellCircFlat ab mb an off (loopSlot base q) q),
+              .add base (.mul (.sub (.var "n") (.lit 0)) (mWidth (hCellSymFlat q))), cm) := rfl
+
+/-- ★★★★★ **A `foldl` THROUGH `Option` IS `chainCom`, WHEN EVERY TRIP LOWERS.** -/
+theorem foldl_option_chain {dim : Nat} (f : Nat → Option (BaseCom dim))
+    (cell : Nat → BaseCom dim) (hf : ∀ k, f k = some (cell k)) :
+    ∀ (L : List Nat) (acc : BaseCom dim),
+      L.foldl (fun a k => match a, f k with
+                          | some x, some y => some (Com.useq x y)
+                          | _, _ => none) (some acc)
+        = some (L.foldl (fun a k => Com.useq a (cell k)) acc)
+    := by
+  intro L
+  induction L with
+  | nil => intro acc; rfl
+  | cons k t ih =>
+      intro acc
+      simp only [List.foldl_cons, hf k]
+      exact ih (Com.useq acc (cell k))
+
+/-- ★★★★★★ **THE LOOP LOWERS TO `chainCom`** — the shape `RotCompose.chain_forgets` consumes. -/
+theorem forRange_lower {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (v : String)
+    (lo hi : GExpr) (b : Circ) (cell : Nat → BaseCom dim)
+    (hb : ∀ k, b.toBaseCom aenv dim ((v, lo.eval env aenv + k) :: env) 0 = some (cell k)) :
+    (Circ.forRange v lo hi b).toBaseCom aenv dim env 0
+      = some (RotCompose.chainCom dim cell
+                (List.range (hi.eval env aenv - lo.eval env aenv))) :=
+  foldl_option_chain _ cell hb _ Com.cskip
+
+#print axioms dj_nparH_body
+#print axioms hCellSymFlat_width
+#print axioms nparH_alloc
+#print axioms forRange_lower
 
 #print axioms useq3_congr
 #print axioms hCellSym_alloc
