@@ -46,6 +46,7 @@ open FormalRV.QParamPPM.ToCirc
 open FormalRV.PPM.Prog (PKind)
 open FormalRV.PPM.Proofs.MeasPChannel
 open FormalRV.PPM.Proofs.QuarterRotAssembly (AvoidsWire)
+open FormalRV.QParamSpec.QParamSpec.Meaning (forgetRest resetAt resetChain)
 
 /-! ## §1 ★★★★★ **THE JOINT-AXIS LEAF AT AN ARBITRARY OFFSET AND SLOT** -/
 
@@ -1030,6 +1031,102 @@ theorem avoidsWire_quarterRotZComEmitted (dim A M Rr R0 R1 Q w : Nat)
 #print axioms avoidsWire_rotZComFlat
 #print axioms avoidsWire_rotXComFlat
 #print axioms avoidsWire_quarterRotZComEmitted
+
+
+/-! ## §18 ★★★★★★ **THE CELL AT TRIP `k`, AND ITS CONTRACT**
+
+★ Everything `hGadgetComEmitted_is_H` asks for is now arithmetic on the layout.  §18 packages it. -/
+
+/-- ★ One `AvoidsRot` bundle, from slot arithmetic.  ⚠ The last field is an `AvoidsWire`, not an
+inequality, so this cannot be closed by a blanket `<;> omega`. -/
+theorem avoidsRot_slots (dim base n k j a b c : Nat)
+    (hk : k < n) (hfit : base + 10 * n + 2 ≤ dim)
+    (hj : j < 9) (hja : j ≠ a) (hjb : j ≠ b) (hjc : j ≠ c) :
+    RotCompose.AvoidsRot dim (base + k) (abW base n) (anW base n)
+      (recW base n k a) (recW base n k b) (recW base n k c)
+      (recW base n k j) (frameZCom dim (base + k)) := by
+  have hQ : recW base n k j ≠ base + k := by simp only [recW, mbW]; omega
+  exact ⟨hQ,
+         by simp only [recW, mbW, abW]; omega,
+         by simp only [recW, mbW, anW]; omega,
+         by simp only [recW, mbW]; omega,
+         by simp only [recW, mbW]; omega,
+         by simp only [recW, mbW]; omega,
+         avoidsWire_frameZCom dim (base + k) (recW base n k j) hQ⟩
+
+/-- Trip `k`'s cell, at the layout of §16. -/
+noncomputable def cellAt (dim base n k : Nat) : BaseCom dim :=
+  rotZComFlat dim (abW base n) (anW base n)
+    (recW base n k 0) (recW base n k 1) (recW base n k 2) (base + k)
+    (rotXComFlat dim (abW base n) (anW base n)
+      (recW base n k 3) (recW base n k 4) (recW base n k 5) (base + k)
+      (quarterRotZComEmitted dim (abW base n) (anW base n)
+        (recW base n k 6) (recW base n k 7) (recW base n k 8) (base + k)))
+
+/-- Trip `k`'s own junk set, in the order `hGadgetComEmitted_is_H` states it. -/
+def cellJunk (base n k : Nat) : List Nat :=
+  [recW base n k 1, recW base n k 2, recW base n k 0,
+   recW base n k 4, recW base n k 5, recW base n k 3,
+   recW base n k 7, recW base n k 8, abW base n, recW base n k 6]
+
+/-- ★★★★★★ **TRIP `k`'s CELL IS `H` ON `q[base+k]`.** -/
+theorem cellAt_is_H (dim base n k : Nat) (hk : k < n) (hfit : base + 10 * n + 2 ≤ dim)
+    (ρ : DensityMat dim) (hρh : ρᴴ = ρ)
+    (hρM : CleanAt dim (anW base n) ρ)
+    (hcl : ∀ j, j < 9 → CleanAt dim (recW base n k j) ρ) :
+    forgetRest dim (cellJunk base n k) (c_eval (cellAt dim base n k) ρ)
+      = forgetRest dim (cellJunk base n k)
+          (pad_u dim (base + k) hMatrix * ρ * (pad_u dim (base + k) hMatrix)ᴴ) := by
+  have hMQ : anW base n ≠ base + k := by simp only [anW]; omega
+  have hbundle : ∀ (j a b c : Nat), j < 9 → j ≠ a → j ≠ b → j ≠ c →
+      RotCompose.AvoidsRot dim (base + k) (abW base n) (anW base n)
+        (recW base n k a) (recW base n k b) (recW base n k c)
+        (recW base n k j) (frameZCom dim (base + k)) :=
+    fun j a b c hj hja hjb hjc => avoidsRot_slots dim base n k j a b c hk hfit hj hja hjb hjc
+  rw [show c_eval (cellAt dim base n k) ρ
+        = c_eval (RotCompose.hGadgetComEmitted dim (base + k) (abW base n) (anW base n)
+            (recW base n k 0) (recW base n k 1) (recW base n k 2)
+            (recW base n k 3) (recW base n k 4) (recW base n k 5)
+            (recW base n k 6) (recW base n k 7) (recW base n k 8)
+            (frameZCom dim (base + k)) (frameXCom dim (base + k))) ρ from
+      hCellComFlat_is_hGadget dim (abW base n) (anW base n) (base + k)
+        (recW base n k 0) (recW base n k 1) (recW base n k 2)
+        (recW base n k 3) (recW base n k 4) (recW base n k 5)
+        (recW base n k 6) (recW base n k 7) (recW base n k 8) ρ]
+  exact RotCompose.hGadgetComEmitted_is_H dim (base + k) (abW base n) (anW base n)
+    (recW base n k 0) (recW base n k 1) (recW base n k 2)
+    (recW base n k 3) (recW base n k 4) (recW base n k 5)
+    (recW base n k 6) (recW base n k 7) (recW base n k 8)
+    (rotWires_at_trip dim base n k 0 hk (by omega) hfit)
+    (rotWires_at_trip dim base n k 1 hk (by omega) hfit)
+    (rotWires_at_trip dim base n k 2 hk (by omega) hfit)
+    (frameZCom dim (base + k)) (frameXCom dim (base + k))
+    (avoidsWire_frameZCom dim (base + k) (anW base n) hMQ)
+    (frameZ_channel dim (base + k)) (frameX_channel dim (base + k))
+    (by intro w hw; simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
+        rcases hw with h|h|h <;> subst h
+        exacts [hbundle 4 0 1 2 (by omega) (by omega) (by omega) (by omega),
+                hbundle 5 0 1 2 (by omega) (by omega) (by omega) (by omega),
+                hbundle 3 0 1 2 (by omega) (by omega) (by omega) (by omega)])
+    (by intro w hw; simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
+        rcases hw with h|h|h <;> subst h
+        exacts [hbundle 7 0 1 2 (by omega) (by omega) (by omega) (by omega),
+                hbundle 8 0 1 2 (by omega) (by omega) (by omega) (by omega),
+                hbundle 6 0 1 2 (by omega) (by omega) (by omega) (by omega)])
+    (by intro w hw; simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
+        rcases hw with h|h|h <;> subst h
+        exacts [hbundle 7 3 4 5 (by omega) (by omega) (by omega) (by omega),
+                hbundle 8 3 4 5 (by omega) (by omega) (by omega) (by omega),
+                hbundle 6 3 4 5 (by omega) (by omega) (by omega) (by omega)])
+    ρ hρh hρM
+    (by intro w hw; simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
+        rcases hw with h|h|h|h|h|h|h|h|h <;> subst h
+        exacts [hcl 1 (by omega), hcl 2 (by omega), hcl 0 (by omega),
+                hcl 4 (by omega), hcl 5 (by omega), hcl 3 (by omega),
+                hcl 7 (by omega), hcl 8 (by omega), hcl 6 (by omega)])
+
+#print axioms avoidsRot_slots
+#print axioms cellAt_is_H
 
 #print axioms useq3_congr
 #print axioms hCellSym_alloc
