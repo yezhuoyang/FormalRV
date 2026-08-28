@@ -126,6 +126,9 @@ import FormalRV.Audit.Gidney2025.Semantic.MeasAdderShared
 --   `maPrepConst`/`maPrepMasked`, so the `Gate` content is reused; only the elaboration plumbing
 --   is local, because the two artifacts differ in the LOOP BINDER (`j` against `k`).
 import FormalRV.Audit.Gidney2025.Semantic.PrepGadgets
+-- ★ `addConstNoCarry` / `conditionalAddPNC`, lowered -- the two gadgets `gLoop2Step` is built
+--   from, each a `prep ; adder ; prep` conjugation over the pieces above.  Assembly only.
+import FormalRV.Audit.Gidney2025.Semantic.ConstAdders
 -- ★ 2026-08-26 — `cxCascade`, and the PROOF THAT ITS REPAIR WAS RIGHT.  Its `requires` separated
 --   the two bands at the SAME INDEX only, which lets them interleave; the block was false at 148
 --   of the 482 settings it admitted.  The repaired cross-index form is exactly `cascActS_at`'s
