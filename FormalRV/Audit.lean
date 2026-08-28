@@ -116,6 +116,11 @@ import FormalRV.Audit.Gidney2025.SemanticProof
 --   `QParam.Ex1_HBandWires` generalises the band's linear algebra to an arbitrary distinct-wire
 --   family and `Ex1_ParallelH` §4a derives the contiguous case FROM it — one rail, not two.
 import FormalRV.Audit.Gidney2025.Semantic.ScatterBand
+-- ★★★ 2026-08-28 — MEASURED: `70_Gidney2025.prog`'s measured-adder CORE is `30_MeasAdder.prog`'s,
+--   eleven gadgets under the same names with the same bodies, and that lane is 13 of 13 PROVED.
+--   So the adder semantics behind `gLoop2Step` is a TRANSPORT, not fresh arithmetic.  ⚠ pinned at
+--   concrete arguments only; the generic version is the `SegCohTransport` §4-§5 shape.
+import FormalRV.Audit.Gidney2025.Semantic.MeasAdderShared
 -- ★ 2026-08-26 — `cxCascade`, and the PROOF THAT ITS REPAIR WAS RIGHT.  Its `requires` separated
 --   the two bands at the SAME INDEX only, which lets them interleave; the block was false at 148
 --   of the 482 settings it admitted.  The repaired cross-index form is exactly `cascActS_at`'s

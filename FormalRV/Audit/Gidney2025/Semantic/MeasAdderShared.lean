@@ -1,0 +1,260 @@
+/-
+  FormalRV.Audit.Gidney2025.Semantic.MeasAdderShared — **`70_Gidney2025.prog`'s MEASURED-ADDER CORE
+  IS `30_MeasAdder.prog`'s, AT EVERY WIDTH — AND THAT LANE IS 13 OF 13 PROVED.**
+
+  ## WHY THIS FILE EXISTS
+
+  `70_Gidney2025.prog`'s open rows were being planned as fresh arithmetic — what
+  `gidneyAddNoCarry` / `conditionalAddPNC` / `addConstNoCarry` compute — because `Resource/`'s own
+  note says `gLoop2Step` is "composable from `addConstNoCarry` + `conditionalAddPNC`, both of which
+  reduce to `gidneyAddNoCarry`".  That is a RESOURCE note; nothing said where the SEMANTICS would
+  come from.
+
+  ★★★ MEASURED: eleven of `30_MeasAdder.prog`'s twelve gadgets appear in `70_Gidney2025.prog` under
+  **the same names with the same bodies** —
+
+      gidneyAddMeasured  gidneyForward  gidneyForwardProp  gidneyFirst  gidneyInterior
+      gidneyLast  finalCxCascade  gidneyMeasReverse  gidneyMeasLastRev
+      gidneyMeasInteriorRev  gidneyMeasFirstRev
+
+  — and `30_MeasAdder.prog` is **13 of 13 proved** (`survey_basis_rows.py`).  §1 below shows the two
+  `prog_env`s emit the SAME `Circ` for each, at **symbolic arguments**.  So the adder core of the
+  Gidney lane is a TRANSPORT in the sense [[three-ways-two-artifacts-state-one-obligation]] means,
+  and not a second proof.
+
+  ## ⚠⚠ THE ONE REAL TEXTUAL DIFFERENCE, AND WHY IT COSTS A CASE SPLIT
+
+  The two files' `gidneyMeasReverse` differ in the loop bound alone:
+
+      30_MeasAdder.prog:241     for 0 ≤ k < n-2:
+      70_Gidney2025.prog:1604   for 0 ≤ k < max(0, n-2):
+
+  Equal in `Nat` — `n-2` is already truncated subtraction — but NOT equal as parses, and the
+  difference is not a `max` node: `max(0, e)` parses to `GExpr.ifLt 0 e e 0`, whose `<` test does
+  not reduce at a symbolic `n`.  (Read off both parsed bodies; `Nat.max 0 n = n` IS `rfl`, so the
+  obvious diagnosis is the wrong one.)  §1 therefore splits `n` at `0,1,2,k+3`, which makes the
+  comparison concrete in every branch — the same "different ASTs, equal under the guard" shape
+  `GidneyEkera2021/Semantic/SegCohTransport.lean` §4 met, one notch harder.
+
+  ## ⚠⚠ WHAT `30_MeasAdder.prog` DOES **NOT** SUPPLY
+
+  Gidney's lane adds six gadgets with no counterpart there, and every one sits between the proved
+  core and `gLoop2Step`:
+
+      gidneyAddNoCarry   prepMaskedP   prepConst
+      conditionalAddPNC  addConstMeasured  addConstNoCarry
+
+  `gidneyAddNoCarry` is the carry-free sibling of `gidneyAddMeasured` (`gidneyForwardProp(n-1)` and
+  a `Meas*Rev` tail instead of `gidneyForward(n)` + `gidneyMeasReverse`); the other five are two-
+  and three-line `prep; adder; prep` conjugations over it.
+
+  ⚠ `Arithmetic/ModularAdder/gidney_modadd.prog` has `maAddConst` / `maCondAdd` with EXACTLY that
+  conjugation shape AND proved specs — but over `gidAdder`, the **UNMEASURED** adder.  It is a
+  template for the argument and **not** a transport source; measured uncomputation is the whole
+  point of Gidney's Toffoli count.
+
+  No `sorry`, no `axiom`, no `native_decide`.
+-/
+import FormalRV.QParamSpec.Corpus.MeasAdder.Proof
+import FormalRV.Audit.Gidney2025.Resource.Bindings
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+set_option maxRecDepth 400000
+set_option maxHeartbeats 40000000
+
+namespace FormalRV.Audit.Gidney2025.MeasAdderShared
+
+open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam (elabAt)
+open FormalRV.QParamSpec.CorpusMeasAdder (maGadgets)
+open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets)
+
+/-! ## §1 THE TWO ARTIFACTS EMIT THE SAME ADDER, AT SYMBOLIC ARGUMENTS
+
+⚠ The FUEL is a numeral and the ARGUMENTS are symbolic, and that combination is the point:
+`Circ.instantiate` recurses on fuel, which bounds CALL DEPTH — not loop length.  A `for` at a
+symbolic bound is produced in ONE step as an `unrollAsc` at that bound, so a fixed numeral fuel
+suffices at every width.  Nothing here is instantiated at a concrete `n`.
+
+★ Each statement is the real elaborator on the real parse of BOTH files; nothing is restated as a
+Lean `def`. -/
+
+/-- ★★★★ the base cell — `CCX(0,1,2); CX(2,3); CX(2,4)` in both files. -/
+theorem gidneyFirst_agrees (aenv : ArrEnv) (env : VarEnv) :
+    elabAt maGadgets aenv 4 env (Circ.call "gidneyFirst" [] MapExpr.idM)
+      = elabAt gGadgets aenv 4 env (Circ.call "gidneyFirst" [] MapExpr.idM) := rfl
+
+/-- ★★★★ the interior cell, at a SYMBOLIC index. -/
+theorem gidneyInterior_agrees (aenv : ArrEnv) (env : VarEnv) (i : Nat) :
+    elabAt maGadgets aenv 4 env (Circ.call "gidneyInterior" [.lit i] MapExpr.idM)
+      = elabAt gGadgets aenv 4 env (Circ.call "gidneyInterior" [.lit i] MapExpr.idM) := rfl
+
+/-- ★★★★ the guarded last cell.  ⚠ `if i ≠ 0` does NOT decide at a symbolic `i` — and it does not
+    need to: both sides emit the same undecided `ite`, so the terms are equal anyway. -/
+theorem gidneyLast_agrees (aenv : ArrEnv) (env : VarEnv) (i : Nat) :
+    elabAt maGadgets aenv 4 env (Circ.call "gidneyLast" [.lit i] MapExpr.idM)
+      = elabAt gGadgets aenv 4 env (Circ.call "gidneyLast" [.lit i] MapExpr.idM) := rfl
+
+/-- ★★★★★ the `for`-loop cascade, at a symbolic trip count. -/
+theorem finalCxCascade_agrees (aenv : ArrEnv) (env : VarEnv) (n : Nat) :
+    elabAt maGadgets aenv 6 env (Circ.call "finalCxCascade" [.lit n] MapExpr.idM)
+      = elabAt gGadgets aenv 6 env (Circ.call "finalCxCascade" [.lit n] MapExpr.idM) := rfl
+
+/-- ★★★★★ the forward half — `gidneyForwardProp(n-1)` then `gidneyLast(n-1)`. -/
+theorem gidneyForward_agrees (aenv : ArrEnv) (env : VarEnv) (n : Nat) :
+    elabAt maGadgets aenv 12 env (Circ.call "gidneyForward" [.lit n] MapExpr.idM)
+      = elabAt gGadgets aenv 12 env (Circ.call "gidneyForward" [.lit n] MapExpr.idM) := rfl
+
+/-- the three measured-uncompute cells. -/
+theorem gidneyMeasLastRev_agrees (aenv : ArrEnv) (env : VarEnv) (i cb : Nat) :
+    elabAt maGadgets aenv 6 env (Circ.call "gidneyMeasLastRev" [.lit i, .lit cb] MapExpr.idM)
+      = elabAt gGadgets aenv 6 env (Circ.call "gidneyMeasLastRev" [.lit i, .lit cb] MapExpr.idM) :=
+  rfl
+
+theorem gidneyMeasInteriorRev_agrees (aenv : ArrEnv) (env : VarEnv) (i cb : Nat) :
+    elabAt maGadgets aenv 6 env (Circ.call "gidneyMeasInteriorRev" [.lit i, .lit cb] MapExpr.idM)
+      = elabAt gGadgets aenv 6 env
+          (Circ.call "gidneyMeasInteriorRev" [.lit i, .lit cb] MapExpr.idM) := rfl
+
+theorem gidneyMeasFirstRev_agrees (aenv : ArrEnv) (env : VarEnv) (cb : Nat) :
+    elabAt maGadgets aenv 6 env (Circ.call "gidneyMeasFirstRev" [.lit cb] MapExpr.idM)
+      = elabAt gGadgets aenv 6 env (Circ.call "gidneyMeasFirstRev" [.lit cb] MapExpr.idM) := rfl
+
+/-- ★★★★★★ **THE MEASURED-UNCOMPUTE TAIL — the one gadget whose TEXT differs.**
+    `max(0, n-2)` against `n-2`; see the header.  The split makes the `ifLt`'s comparison concrete
+    in each branch, and `n` stays symbolic in every other position. -/
+theorem gidneyMeasReverse_agrees (aenv : ArrEnv) (env : VarEnv) (n cb : Nat) :
+    elabAt maGadgets aenv 12 env (Circ.call "gidneyMeasReverse" [.lit n, .lit cb] MapExpr.idM)
+      = elabAt gGadgets aenv 12 env (Circ.call "gidneyMeasReverse" [.lit n, .lit cb] MapExpr.idM)
+  := by match n with | 0 => rfl | 1 => rfl | 2 => rfl | (k + 3) => rfl
+
+/-- ★★★★★★★ **AND THE WHOLE MEASURED ADDER, AT EVERY WIDTH.**  One call pulling in
+    `gidneyForward`, `gidneyForwardProp`, `gidneyFirst`, `gidneyInterior`, `gidneyLast`,
+    `finalCxCascade`, `gidneyMeasReverse` and the three `Meas*Rev` cells — so it pins the entire
+    shared core in ONE equation, and it is the gadget `30_MeasAdder.prog`'s proved row is about. -/
+theorem gidneyAddMeasured_agrees (aenv : ArrEnv) (env : VarEnv) (n cb : Nat) :
+    elabAt maGadgets aenv 20 env (Circ.call "gidneyAddMeasured" [.lit n, .lit cb] MapExpr.idM)
+      = elabAt gGadgets aenv 20 env (Circ.call "gidneyAddMeasured" [.lit n, .lit cb] MapExpr.idM)
+  := by match n with | 0 => rfl | 1 => rfl | 2 => rfl | (k + 3) => rfl
+
+/-! ## §2 ★★★★★★★ THE TRANSPORT — `70_Gidney2025.prog` INHERITS THE LOWERINGS
+
+§1 says the two artifacts emit the same `Circ`.  This turns that into USABLE FACTS: every lowering
+`Corpus/MeasAdder/Proof.lean` proves — the elaborated gadget as an explicit `BaseCom` — now holds in
+`gGadgets` too, by ONE rewrite each.  Not a single circuit is re-lowered.
+
+⚠ The `VarEnv`s here are MeasAdder's, because the arguments are passed as `GExpr.var` and read from
+the environment.  That costs nothing on the Gidney side: the env is used only to EVALUATE the
+argument, and each gadget then substitutes the value into its OWN parameter name — which is why
+`gidneyForwardProp` transports even though `30_MeasAdder.prog` calls its parameter `m` and
+`70_Gidney2025.prog` calls it `nSeg`.
+
+★ These four are exactly the callees of `gidneyAddNoCarry`, the carry-free sibling
+`30_MeasAdder.prog` does not have.  Assembling them is the next step, and it needs no new circuit
+work. -/
+
+open FormalRV.QParamSpec.CorpusMeasAdder
+  (finalCxCascade_lower gidneyForwardProp_lower mIntRev_lower gidneyMeasFirstRev_lower
+   maAdd_lower fpCell relCom maFwdCom maCasCom maRevComAt)
+open FormalRV.Framework
+
+/-- ★★★★★ the `for`-loop cascade, lowered, in Gidney's environment. -/
+theorem g_finalCxCascade_lower (dim off N : Nat) :
+    (elabAt gGadgets [] 8 [("n", N)]
+        (Circ.call "finalCxCascade" [GExpr.var "n"] MapExpr.idM)).toBaseCom [] dim [("n", N)] off
+      = some ((List.range N).foldl
+          (fun acc k => Com.useq acc (Com.embedU (BaseUCom.CNOT (off + 3 * k) (off + (3 * k + 1)))))
+          Com.cskip) := by
+  rw [show elabAt gGadgets [] 8 [("n", N)] (Circ.call "finalCxCascade" [GExpr.var "n"] MapExpr.idM)
+        = elabAt maGadgets [] 8 [("n", N)]
+            (Circ.call "finalCxCascade" [GExpr.var "n"] MapExpr.idM) from rfl]
+  exact finalCxCascade_lower dim off N
+
+/-- ★★★★★ the forward propagation loop.  ⚠ `m` against `nSeg` — see the section note. -/
+theorem g_gidneyForwardProp_lower (dim off M : Nat) :
+    (elabAt gGadgets [] 8 [("m", M)]
+        (Circ.call "gidneyForwardProp" [GExpr.var "m"] MapExpr.idM)).toBaseCom [] dim [("m", M)] off
+      = some ((List.range M).foldl (fun acc k => Com.useq acc (fpCell dim off k)) Com.cskip) := by
+  rw [show elabAt gGadgets [] 8 [("m", M)]
+            (Circ.call "gidneyForwardProp" [GExpr.var "m"] MapExpr.idM)
+        = elabAt maGadgets [] 8 [("m", M)]
+            (Circ.call "gidneyForwardProp" [GExpr.var "m"] MapExpr.idM) from rfl]
+  exact gidneyForwardProp_lower dim off M
+
+/-- ★★★★★ the measured interior-reverse cell. -/
+theorem g_mIntRev_lower (dim off I CB : Nat) :
+    (elabAt gGadgets [] 8 [("i", I), ("cb", CB)]
+        (Circ.call "gidneyMeasInteriorRev" [GExpr.var "i", GExpr.var "cb"] MapExpr.idM)).toBaseCom
+          [] dim [("i", I), ("cb", CB)] off
+      = some
+        (Com.useq (Com.embedU (BaseUCom.CNOT (off + (3 * I + 2)) (off + (3 * (I + 1) + 1))))
+         (Com.useq (Com.embedU (BaseUCom.CNOT (off + (3 * I + 2)) (off + (3 * (I + 1)))))
+          (Com.useq (Com.embedU (BaseUCom.CNOT (off + (3 * (I - 1) + 2)) (off + (3 * I + 2))))
+           (relCom dim (off + (3 * I)) (off + (3 * I + 1)) (off + (3 * I + 2)) CB
+             (-(Real.pi / (2 : ℝ) ^ (0 : ℕ))))))) := by
+  rw [show elabAt gGadgets [] 8 [("i", I), ("cb", CB)]
+            (Circ.call "gidneyMeasInteriorRev" [GExpr.var "i", GExpr.var "cb"] MapExpr.idM)
+        = elabAt maGadgets [] 8 [("i", I), ("cb", CB)]
+            (Circ.call "gidneyMeasInteriorRev" [GExpr.var "i", GExpr.var "cb"] MapExpr.idM)
+      from rfl]
+  exact mIntRev_lower dim off I CB
+
+/-- ★★★★★ the measured first-reverse cell — the fourth and last callee of `gidneyAddNoCarry`. -/
+theorem g_gidneyMeasFirstRev_lower (dim off CB : Nat) :
+    (elabAt gGadgets [] 8 [("cb", CB)]
+        (Circ.call "gidneyMeasFirstRev" [GExpr.var "cb"] MapExpr.idM)).toBaseCom
+          [] dim [("cb", CB)] off
+      = some (Com.useq (Com.embedU (BaseUCom.CNOT (off + 2) (off + 4)))
+               (Com.useq (Com.embedU (BaseUCom.CNOT (off + 2) (off + 3)))
+                 (Com.useq (Com.embedU (BaseUCom.H (off + 2)))
+                   (Com.useq (Com.meas (off + 2) (Com.embedU (BaseUCom.X CB)) Com.cskip)
+                     (Com.meas CB
+                       (Com.useq (Com.embedU (BaseUCom.X (off + 1)))
+                         (Com.useq (Com.embedU
+                             (FormalRV.SQIRPort.controlled_Rz (off + 0) (off + 1)
+                               (-(Real.pi / (2 : ℝ) ^ (0 : Nat)))))
+                           (Com.useq (Com.embedU (BaseUCom.X (off + 1)))
+                                     (Com.embedU (BaseUCom.X (off + 2))))))
+                       Com.cskip))))) := by
+  rw [show elabAt gGadgets [] 8 [("cb", CB)]
+            (Circ.call "gidneyMeasFirstRev" [GExpr.var "cb"] MapExpr.idM)
+        = elabAt maGadgets [] 8 [("cb", CB)]
+            (Circ.call "gidneyMeasFirstRev" [GExpr.var "cb"] MapExpr.idM) from rfl]
+  exact gidneyMeasFirstRev_lower dim off CB
+
+/-- ★★★★★★★ **AND THE WHOLE MEASURED ADDER, LOWERED, IN GIDNEY'S ENVIRONMENT.**
+
+⚠ The `match J` is the `max(0, n-2)` split of §1 pushed one level down: here `n` is already `J+2`,
+so the residual comparison is on `J` itself. -/
+theorem g_maAdd_lower (dim off J CB : Nat) :
+    (elabAt gGadgets [] 24 [("n", J + 2), ("cb", CB)]
+        (Circ.call "gidneyAddMeasured" [GExpr.var "n", GExpr.var "cb"] MapExpr.idM)).toBaseCom
+          [] dim [("n", J + 2), ("cb", CB)] off
+      = some (Com.useq (maFwdCom dim off J)
+          (Com.useq (maCasCom dim off (J + 2)) (maRevComAt dim off J CB))) := by
+  rw [show elabAt gGadgets [] 24 [("n", J + 2), ("cb", CB)]
+            (Circ.call "gidneyAddMeasured" [GExpr.var "n", GExpr.var "cb"] MapExpr.idM)
+        = elabAt maGadgets [] 24 [("n", J + 2), ("cb", CB)]
+            (Circ.call "gidneyAddMeasured" [GExpr.var "n", GExpr.var "cb"] MapExpr.idM)
+      from by match J with | 0 => rfl | (k + 1) => rfl]
+  exact maAdd_lower dim off J CB
+
+
+/-! ## §V ANTI-VACUITY
+
+⚠ Two circuits that both elaborated to `Circ.skip` — or that were both still UN-INLINED calls —
+would satisfy §1 and mean nothing.  At fuel `0` elaboration is the IDENTITY, not a failure
+(`elab_fuel_zero`), so the second control is not redundant with the first. -/
+
+theorem gidneyAddMeasured_is_not_trivial :
+    elabAt gGadgets [] 20 [] (Circ.call "gidneyAddMeasured" [.lit 4, .lit 30] MapExpr.idM)
+      ≠ Circ.skip := by
+  intro h; exact Circ.noConfusion h
+
+theorem gidneyAddMeasured_really_inlined :
+    elabAt gGadgets [] 20 [] (Circ.call "gidneyAddMeasured" [.lit 4, .lit 30] MapExpr.idM)
+      ≠ Circ.call "gidneyAddMeasured" [.lit 4, .lit 30] MapExpr.idM := by
+  intro h; exact Circ.noConfusion h
+
+end FormalRV.Audit.Gidney2025.MeasAdderShared
