@@ -1818,6 +1818,7 @@ import FormalRV.PPM.Proofs.QuarterRotAssembly
 import FormalRV.PPM.Proofs.GeneralAxisRotation
 import FormalRV.PPM.Proofs.LadderArity
 import FormalRV.PPM.Proofs.XAxisCom
+import FormalRV.PPM.Proofs.RotCompose
 import FormalRV.PPM.Proofs.LoopForget
 import FormalRV.PPM.Proofs.KetBridge
 import FormalRV.PPM.Proofs.TInject

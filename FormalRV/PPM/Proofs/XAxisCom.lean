@@ -277,4 +277,113 @@ theorem quarterRotXCom_is_sqrtX (dim Q A M Rr R0 R1 : Nat)
 #print axioms forget3_comm_conj
 #print axioms quarterRotXCom_is_sqrtX
 
+
+/-! ## §5 ★★★★★★ **THE `X` ROTATION, DIRTY-ANCILLA FORM**
+
+★ `quarterRotXCom_is_sqrtX` routes through `quarterRotZCom_is_S`, so it inherits that theorem's
+`CleanAt A` hypothesis and fires only on the FIRST rotation.  §5 re-runs the same conjugation
+against `quarterRotZCom_is_S_dirty` instead, so the `X` rotation composes too. -/
+
+/-- Forgetting `[R0,R1]` and then `A`, `Rr` commutes with a Hermitian conjugation avoiding all four. -/
+theorem forget4_comm_conj_herm (dim R0 R1 A Rr : Nat) (U : Square dim) (hHerm : Uᴴ = U)
+    (h0 : ∀ Mm : Matrix (Fin 2) (Fin 2) ℂ, pad_u dim R0 Mm * U = U * pad_u dim R0 Mm)
+    (h1 : ∀ Mm : Matrix (Fin 2) (Fin 2) ℂ, pad_u dim R1 Mm * U = U * pad_u dim R1 Mm)
+    (hA : ∀ Mm : Matrix (Fin 2) (Fin 2) ℂ, pad_u dim A Mm * U = U * pad_u dim A Mm)
+    (hRr : ∀ Mm : Matrix (Fin 2) (Fin 2) ℂ, pad_u dim Rr Mm * U = U * pad_u dim Rr Mm)
+    (ρ : DensityMat dim) :
+    c_eval (resetAt dim Rr) (c_eval (resetAt dim A) (forgetRest dim [R0, R1] (U * ρ * U)))
+      = U * c_eval (resetAt dim Rr) (c_eval (resetAt dim A) (forgetRest dim [R0, R1] ρ)) * U := by
+  have e : ∀ (w : Nat)
+      (hw : ∀ Mm : Matrix (Fin 2) (Fin 2) ℂ, pad_u dim w Mm * U = U * pad_u dim w Mm)
+      (X : DensityMat dim),
+      c_eval (resetAt dim w) (U * X * U) = U * c_eval (resetAt dim w) X * U := by
+    intro w hw X
+    have h := resetAt_comm_conj dim w U hw X
+    rwa [hHerm] at h
+  rw [forget_two_eq, forget_two_eq, e R0 h0, e R1 h1, e A hA, e Rr hRr]
+
+/-- ★ `H · S · H = √X`, conjugation form.  Pulled out so the row proof never rewrites under `ᴴ`. -/
+theorem sqrtX_conj_eq (dim Q : Nat) (ρ : DensityMat dim) :
+    pad_u dim Q sxMatrix2 * ρ * (pad_u dim Q sxMatrix2)ᴴ
+      = pad_u dim Q hMatrix
+          * (pad_u dim Q QuarterRotLift.sMatrix2
+              * (pad_u dim Q hMatrix * ρ * pad_u dim Q hMatrix)
+              * (pad_u dim Q QuarterRotLift.sMatrix2)ᴴ)
+          * pad_u dim Q hMatrix := by
+  have hHp : (pad_u dim Q hMatrix)ᴴ = pad_u dim Q hMatrix := MeasPChannel.padH_herm dim Q
+  rw [sxMatrix2]
+  calc pad_u dim Q (hMatrix * QuarterRotLift.sMatrix2 * hMatrix) * ρ
+        * (pad_u dim Q (hMatrix * QuarterRotLift.sMatrix2 * hMatrix))ᴴ
+      = (pad_u dim Q hMatrix * pad_u dim Q QuarterRotLift.sMatrix2 * pad_u dim Q hMatrix) * ρ
+          * (pad_u dim Q hMatrix * pad_u dim Q QuarterRotLift.sMatrix2
+              * pad_u dim Q hMatrix)ᴴ := by
+        rw [pad_u_mul_pad_u, pad_u_mul_pad_u]
+    _ = _ := by simp only [Matrix.conjTranspose_mul, hHp, Matrix.mul_assoc]
+
+/-- ★ The `X` rotation IS the `Z` rotation conjugated — as a channel equation on the state.
+Named separately so the row proof below never has to `whnf` the gadget under four `c_eval`s. -/
+theorem quarterRotXCom_conj_eval (dim Q A M Rr R0 R1 : Nat) (T : BaseCom dim)
+    (ρ : DensityMat dim) :
+    c_eval (quarterRotXCom dim Q A M Rr R0 R1 T) ρ
+      = pad_u dim Q hMatrix
+          * c_eval (quarterRotZCom dim Q A M Rr R0 R1 T)
+              (pad_u dim Q hMatrix * ρ * pad_u dim Q hMatrix)
+          * pad_u dim Q hMatrix := by
+  show c_eval (Com.embedU (BaseUCom.H Q))
+      (c_eval (quarterRotZCom dim Q A M Rr R0 R1 T)
+        (c_eval (Com.embedU (BaseUCom.H Q)) ρ)) = _
+  rw [FormalRV.Framework.BaseCom.c_eval_embedU, FormalRV.Framework.BaseCom.c_eval_embedU,
+      MeasPChannel.uc_eval_H_pad, MeasPChannel.padH_herm]
+
+/-- ★★★★★★ **THE COMPOSABLE `X` ROTATION.**  No `CleanAt A`, so it fires on EVERY rotation. -/
+theorem quarterRotXCom_is_sqrtX_dirty (dim Q A M Rr R0 R1 : Nat)
+    (hQ : Q < dim) (hA : A < dim) (hM : M < dim) (hRr : Rr < dim)
+    (hR0 : R0 < dim) (hR1 : R1 < dim)
+    (hQA : Q ≠ A) (hQM : Q ≠ M) (hQRr : Q ≠ Rr) (hQR0 : Q ≠ R0) (hQR1 : Q ≠ R1)
+    (hAM : A ≠ M) (hARr : A ≠ Rr) (hAR0 : A ≠ R0) (hAR1 : A ≠ R1)
+    (hMRr : M ≠ Rr) (hMR0 : M ≠ R0) (hMR1 : M ≠ R1)
+    (hR0Rr : R0 ≠ Rr) (hR1Rr : R1 ≠ Rr) (hR10 : R1 ≠ R0)
+    (T : BaseCom dim) (ρ : DensityMat dim)
+    (hT : ∀ τ : DensityMat dim, c_eval T τ = pad_u dim Q σz * τ * pad_u dim Q σz)
+    (hρh : ρᴴ = ρ)
+    (hρM : CleanAt dim M ρ) (hρr : CleanAt dim Rr ρ)
+    (hρ0 : CleanAt dim R0 ρ) (hρ1 : CleanAt dim R1 ρ) :
+    c_eval (resetAt dim Rr) (c_eval (resetAt dim A)
+        (forgetRest dim [R0, R1] (c_eval (quarterRotXCom dim Q A M Rr R0 R1 T) ρ)))
+      = c_eval (resetAt dim Rr) (c_eval (resetAt dim A)
+        (forgetRest dim [R0, R1]
+          (pad_u dim Q sxMatrix2 * ρ * (pad_u dim Q sxMatrix2)ᴴ))) := by
+  have hHh : (pad_u dim Q hMatrix)ᴴ = pad_u dim Q hMatrix := MeasPChannel.padH_herm dim Q
+  have hcomm : ∀ (w : Nat), w ≠ Q → ∀ Mm : Matrix (Fin 2) (Fin 2) ℂ,
+      pad_u dim w Mm * pad_u dim Q hMatrix = pad_u dim Q hMatrix * pad_u dim w Mm :=
+    fun w hw Mm => pad_u_disjoint_comm' dim w Q Mm hMatrix hw
+  have hclean : ∀ (w : Nat), w < dim → w ≠ Q → CleanAt dim w ρ →
+      CleanAt dim w (pad_u dim Q hMatrix * ρ * pad_u dim Q hMatrix) := by
+    intro w hw hwQ hc
+    have h := MeasBridge.cleanAt_conj dim w (pad_u dim Q hMatrix)
+      (MeasBridge.projA_comm_pad dim w Q hw hQ hwQ hMatrix) ρ hc
+    rwa [hHh] at h
+  have hherm : (pad_u dim Q hMatrix * ρ * pad_u dim Q hMatrix)ᴴ
+      = pad_u dim Q hMatrix * ρ * pad_u dim Q hMatrix := by
+    have h := conj_preserves_herm (pad_u dim Q hMatrix) ρ hρh
+    rwa [hHh] at h
+  -- ★ every rewrite below goes FORWARD; nothing is rewritten back into a nested `c_eval`
+  rw [quarterRotXCom_conj_eval,
+      forget4_comm_conj_herm dim R0 R1 A Rr (pad_u dim Q hMatrix) hHh
+        (hcomm R0 (Ne.symm hQR0)) (hcomm R1 (Ne.symm hQR1))
+        (hcomm A (Ne.symm hQA)) (hcomm Rr (Ne.symm hQRr)),
+      quarterRotZCom_is_S_dirty dim Q A M Rr R0 R1 hQ hA hM hRr hR0 hR1
+        hQA hQM hQRr hQR0 hQR1 hAM hARr hAR0 hAR1 hMRr hMR0 hMR1 hR0Rr hR1Rr hR10
+        T _ hT hherm
+        (hclean M hM (Ne.symm hQM) hρM) (hclean Rr hRr (Ne.symm hQRr) hρr)
+        (hclean R0 hR0 (Ne.symm hQR0) hρ0) (hclean R1 hR1 (Ne.symm hQR1) hρ1),
+      sqrtX_conj_eq,
+      forget4_comm_conj_herm dim R0 R1 A Rr (pad_u dim Q hMatrix) hHh
+        (hcomm R0 (Ne.symm hQR0)) (hcomm R1 (Ne.symm hQR1))
+        (hcomm A (Ne.symm hQA)) (hcomm Rr (Ne.symm hQRr))]
+
+#print axioms sqrtX_conj_eq
+#print axioms quarterRotXCom_conj_eval
+#print axioms quarterRotXCom_is_sqrtX_dirty
+
 end FormalRV.PPM.Proofs.XAxisCom
