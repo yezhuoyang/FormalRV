@@ -323,4 +323,89 @@ theorem cxLevel_at_is_satisfiable :
   rw [cxLevel_at 0 1 3 1 (by omega) _ 3 (fun i _ j _ => by omega) 0 (by omega)]
   decide
 
+
+/-! ## §8 THE **X** LEVEL — the same facts with NO control at all
+
+      for lo ≤ r < hi:  X(ta + ts*r)
+
+★ `80_CainXu2026.prog`'s `qclaNotB`, and every unconditional complement loop in the corpus.
+⚠ IT IS NOT `cxLevel` WITH A CONTROL TIED TO `true` — `Gate.X` is its own constructor with its own
+`WellTyped` (one condition) and its own `applyNat` arm.  ★ AND IT IS THE ONLY LEVEL WITH NO
+CROSS-INDEX HYPOTHESIS: with no control there is nothing for a target to collide WITH, so
+`xLevel_at` needs only that the stride is positive. -/
+
+def xCell (ta ts : Nat) (k : Nat) : Gate := Gate.X (ta + ts * k)
+
+def xLevel (ta ts : Nat) (m : Nat) : Gate := ascGate (xCell ta ts) m
+
+theorem xLevel_succ (ta ts m : Nat) :
+    xLevel ta ts (m + 1) = Gate.seq (xLevel ta ts m) (xCell ta ts m) := rfl
+
+theorem xLevel_off (ta ts : Nat) (f : BasisFn) (w : Nat) :
+    ∀ m, (∀ k, k < m → w ≠ ta + ts * k) →
+      Gate.applyNat (xLevel ta ts m) f w = f w := by
+  intro m
+  induction m with
+  | zero => intro _; rfl
+  | succ M ih =>
+      intro hw
+      rw [xLevel_succ]
+      show update (Gate.applyNat (xLevel ta ts M) f) (ta + ts * M) _ w = _
+      rw [update_neq _ _ _ _ (hw M (by omega)), ih (fun k hk => hw k (by omega))]
+
+theorem xLevel_at (ta ts : Nat) (hts : 0 < ts) (f : BasisFn) :
+    ∀ m, ∀ i, i < m →
+      Gate.applyNat (xLevel ta ts m) f (ta + ts * i) = !(f (ta + ts * i)) := by
+  intro m
+  induction m with
+  | zero => intro i hi; omega
+  | succ M ih =>
+      intro i hi
+      rw [xLevel_succ]
+      show update (Gate.applyNat (xLevel ta ts M) f) (ta + ts * M) _ _ = _
+      by_cases hiM : i = M
+      · subst hiM
+        rw [update_eq,
+          xLevel_off ta ts f (ta + ts * i) i
+            (fun k hk => by
+              intro he
+              have : i = k := Nat.eq_of_mul_eq_mul_left hts (by omega)
+              omega)]
+      · have hne : ta + ts * i ≠ ta + ts * M := by
+          intro he; exact hiM (Nat.eq_of_mul_eq_mul_left hts (by omega))
+        rw [update_neq _ _ _ _ hne, ih i (by omega)]
+
+theorem xLevel_involutive (ta ts : Nat) (hts : 0 < ts) (m : Nat) (f : BasisFn) :
+    Gate.applyNat (xLevel ta ts m) (Gate.applyNat (xLevel ta ts m) f) = f := by
+  funext w
+  by_cases hw : ∃ i, i < m ∧ w = ta + ts * i
+  · obtain ⟨i, hi, rfl⟩ := hw
+    rw [xLevel_at ta ts hts (Gate.applyNat (xLevel ta ts m) f) m i hi,
+      xLevel_at ta ts hts f m i hi]
+    cases f (ta + ts * i) <;> rfl
+  · simp only [not_exists, not_and] at hw
+    rw [xLevel_off ta ts _ w m (fun k hk => hw k hk),
+      xLevel_off ta ts f w m (fun k hk => hw k hk)]
+
+theorem toBaseCom_xLevel {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat)
+    (g : Nat → Circ) (ta ts : Nat)
+    (hg : ∀ k, (g k).toBaseCom aenv dim env off = some (gateCom dim (xCell ta ts k))) :
+    ∀ n, (FormalRV.QParam.unrollAsc g n).toBaseCom aenv dim env off
+        = some (gateCom dim (xLevel ta ts n)) :=
+  toBaseCom_unrollAsc_gate aenv env off g (xCell ta ts) hg
+
+theorem xLevel_wellTyped (dim ta ts : Nat) (h0 : 0 < dim) (m : Nat)
+    (hfit : ∀ k, k < m → ta + ts * k < dim) :
+    Gate.WellTyped dim (xLevel ta ts m) :=
+  ascGate_wellTyped (xCell ta ts) h0 m (fun k hk => hfit k hk)
+
+/-- ⚠⚠ ANTI-VACUITY: the level really FLIPS, and only inside its own range. -/
+theorem xLevel_is_not_the_identity :
+    Gate.applyNat (xLevel 0 2 3) (fun _ => false) 4 = true
+      ∧ Gate.applyNat (xLevel 0 2 3) (fun _ => false) 6 = false := by
+  refine ⟨?_, ?_⟩
+  · rw [show (4 : Nat) = 0 + 2 * 2 from by omega, xLevel_at 0 2 (by omega) _ 3 2 (by omega)]
+    rfl
+  · rw [xLevel_off 0 2 _ 6 3 (fun k hk => by omega)]
+
 end FormalRV.QParamSpec.CorpusCcxLevel

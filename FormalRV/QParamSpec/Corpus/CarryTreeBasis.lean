@@ -241,4 +241,49 @@ theorem cPG_eq_carryAtB_ignores_p0 :
     position 1, which a model that dropped the `maj3` middle term would miss. -/
 theorem carryAtB_propagates : carryAtB 3 1 2 = true ∧ carryAtB 2 1 2 = false := by decide
 
+
+/-! ## §7 **THE CARRY IS BLIND TO THE COMPLEMENTED SUM** — Draper's in-place trick, as arithmetic
+
+⚠⚠ THIS IS THE ONE PIECE OF REAL CONTENT IN THE IN-PLACE ADDER.  Draper's `qclaInPlace` computes
+the sum into `B`, and then has to CLEAR the carry ancillas — but the operand `v` that produced
+them is gone, overwritten by the sum.  The trick is that running the carry tree BACKWARDS against
+`¬s` (the complemented sum) clears them anyway, because:
+
+    carry(u, w)_j = carry(u, v)_j     whenever    w_i = ¬(c_i ⊕ u_i ⊕ v_i)   for all i < j
+
+and `c_i ⊕ u_i ⊕ v_i` IS `s_i`.  ★ The proof is an induction whose step is an eight-case `decide`
+on `(c_j, u_j, v_j)` — the majority of `(c, u, ¬(c ⊕ u ⊕ v))` equals the majority of `(c, u, v)`,
+which is not obvious and is exactly why this is stated once, here, rather than inlined.
+
+★ STATED WITHOUT `n`, WITHOUT A MASK AND WITHOUT A `%`: the hypothesis is about BITS, so the
+caller supplies whatever `w` its circuit actually leaves and does the width bookkeeping itself. -/
+
+/-- ★ the step, as a truth table: complementing the SUM bit leaves the majority alone. -/
+theorem maj3B_compl_sum (c a b : Bool) :
+    maj3B c (!(xor (xor c a) b)) a = maj3B c b a := by
+  cases c <;> cases a <;> cases b <;> rfl
+
+/-- ★★★★★★ **THE CARRY CANNOT TELL `v` FROM `¬s`.** -/
+theorem carryAtB_congr_of_compl_sum (u v w : Nat) (m : Nat)
+    (h : ∀ i, i < m → Nat.testBit w i
+      = !(xor (xor (carryAtB u v i) (Nat.testBit u i)) (Nat.testBit v i))) :
+    ∀ j, j ≤ m → carryAtB u w j = carryAtB u v j := by
+  intro j
+  induction j with
+  | zero => intro _; rfl
+  | succ J ih =>
+      intro hJ
+      show maj3B (carryAtB u w J) (Nat.testBit w J) (Nat.testBit u J) = _
+      rw [ih (by omega), h J (by omega), maj3B_compl_sum]
+      rfl
+
+/-- ⚠⚠ ANTI-VACUITY: the hypothesis is INHABITED and the conclusion is not trivial — at
+`u = 0b011`, `v = 0b001` the carry reaches position 2, and `w` (the complemented sum) is a
+DIFFERENT number from `v`. -/
+theorem carryAtB_congr_of_compl_sum_is_not_vacuous :
+    (∀ i, i < 3 → Nat.testBit 3 i
+        = !(xor (xor (carryAtB 3 1 i) (Nat.testBit 3 i)) (Nat.testBit 1 i)))
+      ∧ carryAtB 3 3 2 = carryAtB 3 1 2 ∧ carryAtB 3 1 2 = true := by
+  refine ⟨by decide, by decide, by decide⟩
+
 end FormalRV.QParamSpec.CorpusCarryTree
