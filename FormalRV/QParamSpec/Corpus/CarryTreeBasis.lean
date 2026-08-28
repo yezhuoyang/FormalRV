@@ -178,4 +178,67 @@ theorem gSpan_split_is_satisfiable :
   refine ⟨?_, by decide⟩
   exact gSpan_split 7 1 0 1 2
 
+/-! ## §6 ★★★★★★ THE (p,g) CARRY **IS** THE RIPPLE CARRY
+
+⭐ `80_CainXu2026.prog`'s `qclaCompute` builds `g = u AND v` and `p = u XOR v` and then runs the
+tree, but its `ensures` is written with `carryWord` — the MAJ3 ripple carry — not with `cWordPG`.
+This section is the identity that joins them, and it is the whole mathematical content of that
+composite.
+
+⚠⚠ **`p₀` IS EXEMPT, AND THAT IS NOT A CONVENIENCE.**  `qclaInitP` is called at width `n − 1` from
+index 1, so bit `0` of the `qb` band keeps its INPUT value `v₀` rather than `u₀ ⊕ v₀` — the
+artifact says so outright (`:560-564`), and it is the `+1` by which its Clifford column used to
+exceed Draper's `3n − 1`.  The identity survives because `cFromPG(1,p,g) = g₀ ⊕ (p₀ · 0)` never
+reads `p₀` at all.  ★ `hp` below is therefore stated from `i ≥ 1`, and a version demanding `∀ i`
+would be unmeetable by the circuit it is for. -/
+
+/-- the majority, transcribed from `define maj3(u, v, z) = z ⊕ ((u ⊕ z) * (v ⊕ z))`. -/
+def maj3B (a b z : Bool) : Bool := xor z (xor a z && xor b z)
+
+/-- the ripple carry, transcribed from `define carryAt`. -/
+def carryAtB (u v : Nat) : Nat → Bool
+  | 0     => false
+  | k + 1 => maj3B (carryAtB u v k) (Nat.testBit v k) (Nat.testBit u k)
+
+@[simp] theorem carryAtB_zero (u v : Nat) : carryAtB u v 0 = false := rfl
+
+theorem carryAtB_succ (u v k : Nat) :
+    carryAtB u v (k + 1) = maj3B (carryAtB u v k) (Nat.testBit v k) (Nat.testBit u k) := rfl
+
+/-- ★★★★★★ **THE JOIN.**  With `g = u AND v` and `p = u XOR v` ABOVE BIT 0, the prefix generate is
+the ripple carry, bit for bit. -/
+theorem cPG_eq_carryAtB (u v p g : Nat)
+    (hg : ∀ i, Nat.testBit g i = (Nat.testBit u i && Nat.testBit v i))
+    (hp : ∀ i, 1 ≤ i → Nat.testBit p i = xor (Nat.testBit u i) (Nat.testBit v i)) :
+    ∀ k, cPG p g k = carryAtB u v k := by
+  intro k
+  induction k with
+  | zero => rfl
+  | succ m ih =>
+      rw [cPG_succ, ih, hg m, carryAtB_succ]
+      cases m with
+      | zero =>
+          -- ⚠ `p₀` IS NEVER READ: the carry into position 0 is `false`, so the `&&` collapses.
+          rw [show carryAtB u v 0 = false from rfl]
+          cases Nat.testBit u 0 <;> cases Nat.testBit v 0 <;> cases Nat.testBit p 0 <;> rfl
+      | succ j =>
+          rw [hp (j + 1) (by omega)]
+          cases Nat.testBit u (j + 1) <;> cases Nat.testBit v (j + 1) <;>
+            cases carryAtB u v (j + 1) <;> rfl
+
+/-- ⚠⚠ **ANTI-VACUITY, AND IT CHECKS THE `p₀` EXEMPTION IS REAL.**  At `u = 3`, `v = 1` the honest
+propagate word is `u ⊕ v = 2` while the CIRCUIT leaves bit 0 alone and produces `3`.  Both give the
+same carry — `true`, so this is a real carry and not a shared `false` — because bit 0 of `p` is
+never read.  A statement demanding `∀ i` would exclude the word that actually occurs.
+
+⚠ THE FIRST VALUES I WROTE HERE WERE WRONG AND `decide` SAID SO: at `u = v = 1` both sides are
+`false`, so the witness would have distinguished nothing even had the arithmetic been right. -/
+theorem cPG_eq_carryAtB_ignores_p0 :
+    cPG 2 1 2 = carryAtB 3 1 2 ∧ cPG 3 1 2 = carryAtB 3 1 2 ∧ carryAtB 3 1 2 = true := by
+  refine ⟨by decide, by decide, by decide⟩
+
+/-- ⚠ …and the identity is not vacuous: at `u = 3`, `v = 1` the carry really PROPAGATES out of
+    position 1, which a model that dropped the `maj3` middle term would miss. -/
+theorem carryAtB_propagates : carryAtB 3 1 2 = true ∧ carryAtB 2 1 2 = false := by decide
+
 end FormalRV.QParamSpec.CorpusCarryTree
