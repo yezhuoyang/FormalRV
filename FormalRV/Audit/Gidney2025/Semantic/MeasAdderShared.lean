@@ -159,7 +159,7 @@ open FormalRV.QParamSpec.CorpusMeasAdder
    maAdd_lower fpCell relCom maFwdCom maCasCom maRevComAt)
 open FormalRV.Framework
 open FormalRV.QParamSpec.CorpusRail (toBaseCom_unrollAsc)
-open FormalRV.QParamSpec.CorpusMeasAdder (fpCell)
+open FormalRV.QParamSpec.CorpusMeasAdder (fpCell maIntRevComAt maFirstRevComAt)
 
 /-- ★★★★★ the `for`-loop cascade, lowered, in Gidney's environment. -/
 theorem g_finalCxCascade_lower (dim off N : Nat) :
@@ -447,6 +447,28 @@ theorem g_addMeasured_adds (F : Nat) (c : Ctx) (dim J : Nat)
   rw [g_maAdd_lower dim 0 J (3 * (J + 2))] at hC
   cases hC
   exact measAdder_correct F c dim J hNc hdim
+
+
+/-! ## §5 ★★★★★★ `ncCell` IS `30_MeasAdder.prog`'s OWN CELL COMMAND
+
+⚠⚠ §3's `ncCell` was written out by hand from `mIntRev_lower` / `gidneyMeasFirstRev_lower`'s
+right-hand sides, which is how a lane quietly acquires a private copy of a shared definition.  It
+did not: the two branches ARE `Corpus/MeasAdder/Proof.lean`'s `maIntRevComAt` and
+`maFirstRevComAt`, and this is the `rfl` that says so.
+
+★ **AND THAT IS WHAT UNLOCKS THE MIXTURE LEDGER.**  `MxLC dim base k C F` says a channel `C` acts
+as the basis map `F` with a mixture over `k` record slots at `base`, and `Corpus/MeasAdder` proves
+it for exactly these two cells (`MxLC_maIntRev`, `MxLC_maFirstRev`) and composes them with
+`MxLC_seq'` / `MxLC_revLoop`.  With this identity those entries apply to `gidneyAddNoCarry`'s loop
+unchanged — the measured release does not have to be re-analysed. -/
+
+theorem ncCell_eq_maCells (dim off N CB k : Nat) :
+    ncCell dim off N CB k
+      = if N - 2 - k = 0 then maFirstRevComAt dim off (CB + k)
+        else maIntRevComAt dim off (N - 2 - k) (CB + k) := by
+  by_cases h : N - 2 - k = 0
+  · rw [ncCell, if_pos h, if_pos h]; rfl
+  · rw [ncCell, if_neg h, if_neg h]; rfl
 
 
 /-! ## §V ANTI-VACUITY
