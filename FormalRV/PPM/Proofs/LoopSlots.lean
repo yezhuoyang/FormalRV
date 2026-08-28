@@ -24,7 +24,7 @@
   `lit 0` replaced by a parameter, each pin is still `rfl` against `allocCircAt`, and the existing
   pins are recovered by instantiating at `off = .lit 0`, `base = .lit 0`.
 -/
-import FormalRV.PPM.Proofs.MeasPChannel
+import FormalRV.PPM.Proofs.QuarterRotGadget
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -33,6 +33,10 @@ namespace FormalRV.PPM.Proofs.LoopSlots
 
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.BQAlgo
+open Matrix
+open FormalRV.PPM.Proofs.MeasBridge
+open FormalRV.PPM.Proofs.QuarterRotGadget
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Descent.CoherentPPM
 open FormalRV.QParamPPM.ToCirc
@@ -111,6 +115,85 @@ theorem measP1At_lower (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (ab an rec : G
   show some (measP1Com dim (0 + (ab.eval env aenv + 0)) (0 + an.eval env aenv)
               (rec.eval env aenv)) = _
   simp only [Nat.zero_add, Nat.add_zero]
+
+
+/-! ## §3 ★★★★★ **THE TWO FRAMES, AS CHANNELS**
+
+★ `hGadgetComEmitted` takes its corrections abstractly, as `T` / `TX` with
+`c_eval T τ = pad_u Q σz · τ · pad_u Q σz` and the `σx` twin.  §3 supplies those for the frames the
+compiler ACTUALLY emits, so the H theorem can be quoted at the emitted text rather than at a
+hypothesis.
+
+⚠ NEITHER IS `rfl`.  `zGate` is `Rz q (lit 0)`, whose angle is `−π/2⁰ = −π`, and this repo's
+`Rz lam = rotation 0 0 lam = diag(1, e^{i·lam})` makes that `σz` ON THE NOSE — no phase is spent
+(`QuarterRotGadget.rot_zGate`).  `pauliGate .x` is `Circ.X`, which is `R π 0 π` and needs
+`rotation_X` (`MeasBridge.uc_eval_X_pad`).  A frame that looked like `σz` up to a phase would break
+the `control` story elsewhere, so both are pinned exactly. -/
+
+/-- The `Z` frame on a data wire, as `frameCirc` emits it. -/
+def frameZCircAt (ab off q : GExpr) : Circ :=
+  frameCirc ab off [{ qubit := q, kind := PKind.z, reg := PReg.q }]
+
+/-- The `X` frame on a data wire. -/
+def frameXCircAt (ab off q : GExpr) : Circ :=
+  frameCirc ab off [{ qubit := q, kind := PKind.x, reg := PReg.q }]
+
+/-- ★ The `foldl` seed shows: a one-factor frame is `skip ; gate`, never a bare gate. -/
+theorem frameZCircAt_eq (ab off q : GExpr) :
+    frameZCircAt ab off q = .seq .skip (.Rz (.add off q) (.lit 0)) := rfl
+
+theorem frameXCircAt_eq (ab off q : GExpr) :
+    frameXCircAt ab off q = .seq .skip (.X (.add off q)) := rfl
+
+noncomputable def frameZCom (dim Q : Nat) : BaseCom dim :=
+  Com.useq Com.cskip (Com.embedU (BaseUCom.Rz (-(Real.pi / (2 : ℝ) ^ (0 : Nat))) Q))
+
+noncomputable def frameXCom (dim Q : Nat) : BaseCom dim :=
+  Com.useq Com.cskip (Com.embedU (BaseUCom.X Q))
+
+theorem frameZ_lower (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (ab off q : GExpr) :
+    (frameZCircAt ab off q).toBaseCom aenv dim env 0
+      = some (frameZCom dim (off.eval env aenv + q.eval env aenv)) := by
+  show some (Com.useq Com.cskip (Com.embedU (BaseUCom.Rz _
+      (0 + (off.eval env aenv + q.eval env aenv))))) = _
+  simp only [Nat.zero_add]
+  rfl
+
+theorem frameX_lower (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (ab off q : GExpr) :
+    (frameXCircAt ab off q).toBaseCom aenv dim env 0
+      = some (frameXCom dim (off.eval env aenv + q.eval env aenv)) := by
+  show some (Com.useq Com.cskip (Com.embedU (BaseUCom.X
+      (0 + (off.eval env aenv + q.eval env aenv))))) = _
+  simp only [Nat.zero_add]
+  rfl
+
+/-- ★★★★★ **THE `Z` FRAME IS CONJUGATION BY `σz`** — exactly `hGadgetComEmitted`'s `hT`. -/
+theorem frameZ_channel (dim Q : Nat) (τ : DensityMat dim) :
+    c_eval (frameZCom dim Q) τ = pad_u dim Q σz * τ * pad_u dim Q σz := by
+  have hzh : (pad_u dim Q σz)ᴴ = pad_u dim Q σz := by
+    rw [pad_u_conjTranspose]
+    congr 1
+    ext i j; fin_cases i <;> fin_cases j <;> simp [σz, Matrix.conjTranspose_apply]
+  show uc_eval (BaseUCom.Rz (-(Real.pi / (2 : ℝ) ^ (0 : Nat))) Q : BaseUCom dim) * τ
+      * (uc_eval (BaseUCom.Rz (-(Real.pi / (2 : ℝ) ^ (0 : Nat))) Q : BaseUCom dim))ᴴ = _
+  rw [uc_eval_Rz_pad, QuarterRotGadget.rot_zGate, hzh]
+
+/-- ★★★★★ **THE `X` FRAME IS CONJUGATION BY `σx`** — exactly `hGadgetComEmitted`'s `hTX`. -/
+theorem frameX_channel (dim Q : Nat) (τ : DensityMat dim) :
+    c_eval (frameXCom dim Q) τ = pad_u dim Q σx * τ * pad_u dim Q σx := by
+  have hxh : (pad_u dim Q σx)ᴴ = pad_u dim Q σx := by
+    rw [pad_u_conjTranspose]
+    congr 1
+    ext i j; fin_cases i <;> fin_cases j <;> simp [σx, Matrix.conjTranspose_apply]
+  show uc_eval (BaseUCom.X Q : BaseUCom dim) * τ * (uc_eval (BaseUCom.X Q : BaseUCom dim))ᴴ = _
+  rw [MeasBridge.uc_eval_X_pad, hxh]
+
+#print axioms frameZCircAt_eq
+#print axioms frameXCircAt_eq
+#print axioms frameZ_lower
+#print axioms frameX_lower
+#print axioms frameZ_channel
+#print axioms frameX_channel
 
 #print axioms measP2LeafAt_alloc
 #print axioms measP2CircAt_at_zero
