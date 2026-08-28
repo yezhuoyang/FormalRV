@@ -3200,4 +3200,101 @@ theorem qclaCarryInv_is_satisfiable (F G : Nat) :
     (by intro i _ j _; omega) (by intro i _ w _; omega) (by intro w _ j _; omega)
     rfl rfl rfl rfl rfl
 
+/-! ## §29 `qclaCompute`, LOWERED
+
+    qclaInitG(n, qa, qb, st, qz)              for 0 ≤ k < n:  CCX(qa+st*k, qb+st*k, qz+k+1)
+    qclaInitP(n-1, qa+st, qb+st, st)          for 0 ≤ k < n-1: CX (…+st*k, …+st*k)
+    qclaCarry(n, lg, qb, st, qz, qx)
+
+★ THE FIRST TWO ARE ALREADY `CcxLevelBasis` LEVELS — `ccxLevel qa st qb st (qz+1) 1 n` and
+`cxLevel (qa+st) st (qb+st) st (n-1)` — so nothing new is unrolled here.
+
+⚠ `qclaInitP` IS CALLED AT WIDTH `n − 1` FROM INDEX 1, which is why bit `0` of the `qb` band keeps
+its input value; `CarryTreeBasis` §6's `p₀` exemption is that call site, seen from the other end. -/
+
+noncomputable def computeGate (n lg qa qb st qz qx : Nat) : Gate :=
+  Gate.seq (ccxLevel qa st qb st (qz + 1) 1 n)
+    (Gate.seq (cxLevel (qa + st) st (qb + st) st (n - 1))
+      (carryGate n lg qb st qz qx))
+
+theorem qclaInitG_lower_gate (dim n qa qb st qz F : Nat) (env venv : VarEnv) :
+    (elabAt cxGadgets [] (F + 3) env
+        (Circ.call "qclaInitG"
+          [GExpr.lit n, GExpr.lit qa, GExpr.lit qb, GExpr.lit st, GExpr.lit qz]
+          (MapExpr.gen (GExpr.var "#i")))).toBaseCom [] dim venv 0
+      = some (gateCom dim (ccxLevel qa st qb st (qz + 1) 1 n)) := by
+  have hel : elabAt cxGadgets [] (F + 3) env
+      (Circ.call "qclaInitG"
+        [GExpr.lit n, GExpr.lit qa, GExpr.lit qb, GExpr.lit st, GExpr.lit qz]
+        (MapExpr.gen (GExpr.var "#i")))
+      = FormalRV.QParam.unrollAsc (fun k =>
+          Circ.CCX (GExpr.lit (qa + st * (0 + k))) (GExpr.lit (qb + st * (0 + k)))
+            (GExpr.lit (qz + (0 + k) + 1)))
+          (n - 0) := rfl
+  rw [hel, Nat.sub_zero]
+  refine toBaseCom_ccxLevel [] venv 0 _ qa st qb st (qz + 1) 1 (fun k => ?_) _
+  rw [show qa + st * (0 + k) = qa + st * k from by ring,
+    show qb + st * (0 + k) = qb + st * k from by ring,
+    show qz + (0 + k) + 1 = qz + 1 + 1 * k from by ring]
+  show some (Com.embedU (BaseUCom.CCX (0 + (qa + st * k)) (0 + (qb + st * k))
+      (0 + (qz + 1 + 1 * k)))) = _
+  rw [Nat.zero_add, Nat.zero_add, Nat.zero_add]
+  rfl
+
+theorem qclaInitP_lower_gate (dim m qa qb st F : Nat) (env venv : VarEnv) :
+    (elabAt cxGadgets [] (F + 3) env
+        (Circ.call "qclaInitP"
+          [GExpr.lit m, GExpr.lit qa, GExpr.lit qb, GExpr.lit st]
+          (MapExpr.gen (GExpr.var "#i")))).toBaseCom [] dim venv 0
+      = some (gateCom dim (cxLevel qa st qb st m)) := by
+  have hel : elabAt cxGadgets [] (F + 3) env
+      (Circ.call "qclaInitP"
+        [GExpr.lit m, GExpr.lit qa, GExpr.lit qb, GExpr.lit st]
+        (MapExpr.gen (GExpr.var "#i")))
+      = FormalRV.QParam.unrollAsc (fun k =>
+          Circ.CX (GExpr.lit (qa + st * (0 + k))) (GExpr.lit (qb + st * (0 + k))))
+          (m - 0) := rfl
+  rw [hel, Nat.sub_zero]
+  refine toBaseCom_cxLevel [] venv 0 _ qa st qb st (fun k => ?_) _
+  rw [show qa + st * (0 + k) = qa + st * k from by ring,
+    show qb + st * (0 + k) = qb + st * k from by ring]
+  show some (Com.embedU (BaseUCom.CNOT (0 + (qa + st * k)) (0 + (qb + st * k)))) = _
+  rw [Nat.zero_add, Nat.zero_add]
+  rfl
+
+set_option maxHeartbeats 2000000 in
+theorem qclaCompute_lower (dim n lg qa qb st qz qx F : Nat) (env venv : VarEnv) :
+    (elabAt cxGadgets [] (F + 14) env
+        (Circ.call "qclaCompute"
+          [GExpr.lit n, GExpr.lit lg, GExpr.lit qa, GExpr.lit qb, GExpr.lit st, GExpr.lit qz,
+           GExpr.lit qx]
+          (MapExpr.gen (GExpr.var "#i")))).toBaseCom [] dim venv 0
+      = some (gateCom dim (computeGate n lg qa qb st qz qx)) := by
+  have hel : elabAt cxGadgets [] (F + 14) env
+      (Circ.call "qclaCompute"
+        [GExpr.lit n, GExpr.lit lg, GExpr.lit qa, GExpr.lit qb, GExpr.lit st, GExpr.lit qz,
+         GExpr.lit qx]
+        (MapExpr.gen (GExpr.var "#i")))
+      = Circ.seq
+          (elabAt cxGadgets [] (F + 12) env
+            (Circ.call "qclaInitG"
+              [GExpr.lit n, GExpr.lit qa, GExpr.lit qb, GExpr.lit st, GExpr.lit qz]
+              (MapExpr.gen (GExpr.var "#i"))))
+          (Circ.seq
+            (elabAt cxGadgets [] (F + 11) env
+              (Circ.call "qclaInitP"
+                [GExpr.lit (n - 1), GExpr.lit (qa + st), GExpr.lit (qb + st), GExpr.lit st]
+                (MapExpr.gen (GExpr.var "#i"))))
+            (elabAt cxGadgets [] (F + 11) env
+              (Circ.call "qclaCarry"
+                [GExpr.lit n, GExpr.lit lg, GExpr.lit qb, GExpr.lit st, GExpr.lit qz,
+                 GExpr.lit qx]
+                (MapExpr.gen (GExpr.var "#i"))))) := rfl
+  rw [hel, computeGate]
+  refine toBaseCom_seq [] venv 0 _ _ _ _
+    (qclaInitG_lower_gate dim n qa qb st qz (F + 9) env venv) ?_
+  refine toBaseCom_seq [] venv 0 _ _ _ _
+    (qclaInitP_lower_gate dim (n - 1) (qa + st) (qb + st) st (F + 8) env venv) ?_
+  exact qclaCarry_lower dim n lg qb st qz qx F env venv
+
 end FormalRV.Audit.CainXu2026.SemanticProof
