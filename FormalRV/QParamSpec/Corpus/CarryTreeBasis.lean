@@ -205,26 +205,39 @@ def carryAtB (u v : Nat) : Nat → Bool
 theorem carryAtB_succ (u v k : Nat) :
     carryAtB u v (k + 1) = maj3B (carryAtB u v k) (Nat.testBit v k) (Nat.testBit u k) := rfl
 
-/-- ★★★★★★ **THE JOIN.**  With `g = u AND v` and `p = u XOR v` ABOVE BIT 0, the prefix generate is
-the ripple carry, bit for bit. -/
-theorem cPG_eq_carryAtB (u v p g : Nat)
-    (hg : ∀ i, Nat.testBit g i = (Nat.testBit u i && Nat.testBit v i))
-    (hp : ∀ i, 1 ≤ i → Nat.testBit p i = xor (Nat.testBit u i) (Nat.testBit v i)) :
-    ∀ k, cPG p g k = carryAtB u v k := by
+/-- ★★★★★★ **THE JOIN, BELOW A WIDTH.**  With `g = u AND v` and `p = u XOR v` ABOVE BIT 0 AND
+BELOW `m`, the prefix generate is the ripple carry up to `m`.
+
+⚠⚠ THE BOUND IS NOT DECORATION.  `qclaInPlace` runs its carry tree at width `n - 1` over words
+the circuit MASKS to `n - 1` bits, so `g`'s bit `n - 1` is `false` while `u` and `v` may both
+have it set.  A `∀ i` hypothesis is FALSE of the words that actually occur; a `∀ i < m` one is
+true, and `cPG p g k` reads nothing at or above `k` anyway. -/
+theorem cPG_eq_carryAtB_below (u v p g m : Nat)
+    (hg : ∀ i, i < m → Nat.testBit g i = (Nat.testBit u i && Nat.testBit v i))
+    (hp : ∀ i, 1 ≤ i → i < m → Nat.testBit p i = xor (Nat.testBit u i) (Nat.testBit v i)) :
+    ∀ k, k ≤ m → cPG p g k = carryAtB u v k := by
   intro k
   induction k with
-  | zero => rfl
-  | succ m ih =>
-      rw [cPG_succ, ih, hg m, carryAtB_succ]
-      cases m with
+  | zero => intro _; rfl
+  | succ M ih =>
+      intro hM
+      rw [cPG_succ, ih (by omega), hg M (by omega), carryAtB_succ]
+      cases M with
       | zero =>
           -- ⚠ `p₀` IS NEVER READ: the carry into position 0 is `false`, so the `&&` collapses.
           rw [show carryAtB u v 0 = false from rfl]
           cases Nat.testBit u 0 <;> cases Nat.testBit v 0 <;> cases Nat.testBit p 0 <;> rfl
       | succ j =>
-          rw [hp (j + 1) (by omega)]
+          rw [hp (j + 1) (by omega) (by omega)]
           cases Nat.testBit u (j + 1) <;> cases Nat.testBit v (j + 1) <;>
             cases carryAtB u v (j + 1) <;> rfl
+
+/-- ★ the unbounded form, for callers whose words are honest at every index. -/
+theorem cPG_eq_carryAtB (u v p g : Nat)
+    (hg : ∀ i, Nat.testBit g i = (Nat.testBit u i && Nat.testBit v i))
+    (hp : ∀ i, 1 ≤ i → Nat.testBit p i = xor (Nat.testBit u i) (Nat.testBit v i)) :
+    ∀ k, cPG p g k = carryAtB u v k :=
+  fun k => cPG_eq_carryAtB_below u v p g k (fun i _ => hg i) (fun i h1 _ => hp i h1) k le_rfl
 
 /-- ⚠⚠ **ANTI-VACUITY, AND IT CHECKS THE `p₀` EXEMPTION IS REAL.**  At `u = 3`, `v = 1` the honest
 propagate word is `u ⊕ v = 2` while the CIRCUIT leaves bit 0 alone and produces `3`.  Both give the
@@ -262,6 +275,21 @@ caller supplies whatever `w` its circuit actually leaves and does the width book
 theorem maj3B_compl_sum (c a b : Bool) :
     maj3B c (!(xor (xor c a) b)) a = maj3B c b a := by
   cases c <;> cases a <;> cases b <;> rfl
+
+/-- ★ the carry at `j` reads its operands only BELOW `j`, so agreeing there is enough.  ⚠ Needed
+because a circuit running at width `m` inside a width-`n` band presents MASKED operands. -/
+theorem carryAtB_congr_below (u v u2 v2 m : Nat)
+    (hu : ∀ i, i < m → Nat.testBit u2 i = Nat.testBit u i)
+    (hv : ∀ i, i < m → Nat.testBit v2 i = Nat.testBit v i) :
+    ∀ j, j ≤ m → carryAtB u2 v2 j = carryAtB u v j := by
+  intro j
+  induction j with
+  | zero => intro _; rfl
+  | succ J ih =>
+      intro hJ
+      show maj3B (carryAtB u2 v2 J) (Nat.testBit v2 J) (Nat.testBit u2 J) = _
+      rw [ih (by omega), hu J (by omega), hv J (by omega)]
+      rfl
 
 /-- ★★★★★★ **THE CARRY CANNOT TELL `v` FROM `¬s`.** -/
 theorem carryAtB_congr_of_compl_sum (u v w : Nat) (m : Nat)

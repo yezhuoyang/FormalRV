@@ -143,6 +143,18 @@
   ⚠ THE LONE `CX(qa, qz)` IS NOT AN AFTERTHOUGHT — `qclaInitP` runs from index 1, so `qb` bit 0
   keeps `v₀`, and this one CX is where `u₀` finally reaches the sum.
 
+  §44–§47 ARE `qclaInPlace`, DRAPER'S IN-PLACE ADDER — EIGHT STAGES, AND THE ANSWER IS ALREADY
+  THERE AFTER STAGE 4.  Stages 5–8 exist ONLY to clear `qz`, and they must do it WITHOUT `v`,
+  which stage 4 overwrote.  §7 of `CarryTreeBasis` (“the carry cannot tell `v` from `¬s`”) is why
+  that is possible; it is spent once, in `hZW`.
+  ⚠⚠ STAGE 7 IS THE ONLY ONE THAT CANNOT BE TRACKED BAND BY BAND.  `computeInvGate` is known only
+  through `computeInv_cancels`, an equality of WHOLE STATES — so §46 must produce a full `BasisFn`
+  equality there, and THAT is why every intermediate carries an `off` fact and not just four band
+  facts.  ★ Everything else is `_at`/`_off` bookkeeping.
+  ⚠ `lgIn` IS A NAT-SUBTRACTION IDIOM FOR AN `if`: `lg - 1` when `n = 2^lg`, `lg` otherwise.
+  ⚠ THE WIDTH-`n-1` STAGE SEES **MASKED** OPERANDS — `computeGate_action` wants both below
+  `2^(n-1)` and `u` is only below `2^n`, hence `u2`/`W2` and `carryAtB_congr_below`.
+
   ⚠⚠ §35 NEEDS `qz + 0` SEPARATIONS THE BLOCK'S `requires` DOES NOT STATE — see the row's
   docstring.  The same hole is in `qclaCarry`/`qclaCarryInv`/`qclaComputeInv`.
 
@@ -5055,5 +5067,869 @@ input whose carry crosses three positions.  `0b0111 + 0b0001 = 0b01000` — the 
 theorem qclaOutOfPlace_witness_really_adds :
     (∀ j, j ≤ 4 → Nat.testBit (7 + 1) j = Nat.testBit 8 j) ∧ Nat.testBit (7 + 1) 3 = true := by
   refine ⟨fun j _ => rfl, by decide⟩
+
+
+/-! ## §44 `qclaInPlace` — EIGHT STAGES, LOWERED
+
+    1  qclaInitG(n - 1, qa, qb, st, qz)          qz ⟵ generate word, width n-1
+    2  qclaInitP(n, qa, qb, st)                  ⚠ FULL WIDTH, FROM INDEX 0 — unlike `qclaCompute`
+    3  qclaCarry(n - 1, LGM, qb, st, qz, qx)     qz ⟵ the carries of (u, v)
+    4  qclaSumIn(n - 1, qb + st, st, qz + 1)     qb ⟵ THE SUM.  ⭐ the answer is already here
+    5  qclaNotB(n - 1, qb, st)                   ═╗
+    6  qclaInitP(n - 2, qa + st, qb + st, st)     ║ …and stages 5–8 exist ONLY to clear `qz`,
+    7  qclaComputeInv(n - 1, LGM, qa, qb, st, …)  ║ which they do WITHOUT `v` — see §7 of
+    8  qclaNotB(n - 1, qb, st)                   ═╝ `CarryTreeBasis`.
+
+⚠ `LGM = lg - 1 + ((n - 2^lg) - (n - 2^lg - 1))` is a NAT-SUBTRACTION IDIOM FOR AN `if`: it is
+`lg - 1` when `n = 2^lg` and `lg` otherwise, which is exactly what the inner call's own
+`2^lg' ≤ n-1 < 2·2^lg'` needs.  Measured at every width to 19 before any of this was written. -/
+
+abbrev lgIn (n lg : Nat) : Nat := lg - 1 + (n - 2 ^ lg - (n - 2 ^ lg - 1))
+
+noncomputable def inPlaceGate (n lg qa qb st qz qx : Nat) : Gate :=
+  Gate.seq (ccxLevel qa st qb st (qz + 1) 1 (n - 1))
+    (Gate.seq (cxLevel qa st qb st n)
+      (Gate.seq (carryGate (n - 1) (lgIn n lg) qb st qz qx)
+        (Gate.seq (cxLevel (qz + 1) 1 (qb + st) st (n - 1))
+          (Gate.seq (xLevel qb st (n - 1))
+            (Gate.seq (cxLevel (qa + st) st (qb + st) st (n - 2))
+              (Gate.seq (computeInvGate (n - 1) (lgIn n lg) qa qb st qz qx)
+                (xLevel qb st (n - 1))))))))
+
+theorem qclaNotB_lower_gate (dim m qb st F : Nat) (env venv : VarEnv) :
+    (elabAt cxGadgets [] (F + 3) env
+        (Circ.call "qclaNotB" [GExpr.lit m, GExpr.lit qb, GExpr.lit st]
+          (MapExpr.gen (GExpr.var "#i")))).toBaseCom [] dim venv 0
+      = some (gateCom dim (xLevel qb st m)) := by
+  have hel : elabAt cxGadgets [] (F + 3) env
+      (Circ.call "qclaNotB" [GExpr.lit m, GExpr.lit qb, GExpr.lit st]
+        (MapExpr.gen (GExpr.var "#i")))
+      = FormalRV.QParam.unrollAsc (fun k =>
+          Circ.X (GExpr.lit (qb + st * (0 + k)))) (m - 0) := rfl
+  rw [hel, Nat.sub_zero]
+  refine toBaseCom_xLevel [] venv 0 _ qb st (fun k => ?_) m
+  show some (Com.embedU (BaseUCom.X (0 + (qb + st * (0 + k))))) = _
+  simp only [Nat.zero_add, xCell, gateCom]
+
+theorem qclaSumIn_lower_gate (dim m qb st qz F : Nat) (env venv : VarEnv) :
+    (elabAt cxGadgets [] (F + 3) env
+        (Circ.call "qclaSumIn"
+          [GExpr.lit m, GExpr.lit qb, GExpr.lit st, GExpr.lit qz]
+          (MapExpr.gen (GExpr.var "#i")))).toBaseCom [] dim venv 0
+      = some (gateCom dim (cxLevel qz 1 qb st m)) := by
+  have hel : elabAt cxGadgets [] (F + 3) env
+      (Circ.call "qclaSumIn"
+        [GExpr.lit m, GExpr.lit qb, GExpr.lit st, GExpr.lit qz]
+        (MapExpr.gen (GExpr.var "#i")))
+      = FormalRV.QParam.unrollAsc (fun k =>
+          Circ.CX (GExpr.lit (qz + (0 + k))) (GExpr.lit (qb + st * (0 + k)))) (m - 0) := rfl
+  rw [hel, Nat.sub_zero]
+  refine toBaseCom_cxLevel [] venv 0 _ qz 1 qb st (fun k => ?_) m
+  show some (Com.embedU (BaseUCom.CNOT (0 + (qz + (0 + k))) (0 + (qb + st * (0 + k))))) = _
+  simp only [Nat.zero_add, cxCell, gateCom, Nat.one_mul]
+
+set_option maxHeartbeats 8000000 in
+theorem qclaInPlace_lower (dim n lg qa qb st qz qx F : Nat) (env venv : VarEnv) :
+    (elabAt cxGadgets [] (F + 22) env
+        (Circ.call "qclaInPlace"
+          [GExpr.lit n, GExpr.lit lg, GExpr.lit qa, GExpr.lit qb, GExpr.lit st, GExpr.lit qz,
+           GExpr.lit qx]
+          (MapExpr.gen (GExpr.var "#i")))).toBaseCom [] dim venv 0
+      = some (gateCom dim (inPlaceGate n lg qa qb st qz qx)) := by
+  have hel : elabAt cxGadgets [] (F + 22) env
+      (Circ.call "qclaInPlace"
+        [GExpr.lit n, GExpr.lit lg, GExpr.lit qa, GExpr.lit qb, GExpr.lit st, GExpr.lit qz,
+         GExpr.lit qx]
+        (MapExpr.gen (GExpr.var "#i")))
+      = Circ.seq
+          (elabAt cxGadgets [] (F + 20) env
+            (Circ.call "qclaInitG"
+              [GExpr.lit (n - 1), GExpr.lit qa, GExpr.lit qb, GExpr.lit st, GExpr.lit qz]
+              (MapExpr.gen (GExpr.var "#i"))))
+          (Circ.seq
+            (elabAt cxGadgets [] (F + 19) env
+              (Circ.call "qclaInitP"
+                [GExpr.lit n, GExpr.lit qa, GExpr.lit qb, GExpr.lit st]
+                (MapExpr.gen (GExpr.var "#i"))))
+            (Circ.seq
+              (elabAt cxGadgets [] (F + 18) env
+                (Circ.call "qclaCarry"
+                  [GExpr.lit (n - 1), GExpr.lit (lgIn n lg), GExpr.lit qb, GExpr.lit st,
+                   GExpr.lit qz, GExpr.lit qx]
+                  (MapExpr.gen (GExpr.var "#i"))))
+              (Circ.seq
+                (elabAt cxGadgets [] (F + 17) env
+                  (Circ.call "qclaSumIn"
+                    [GExpr.lit (n - 1), GExpr.lit (qb + st), GExpr.lit st, GExpr.lit (qz + 1)]
+                    (MapExpr.gen (GExpr.var "#i"))))
+                (Circ.seq
+                  (elabAt cxGadgets [] (F + 16) env
+                    (Circ.call "qclaNotB"
+                      [GExpr.lit (n - 1), GExpr.lit qb, GExpr.lit st]
+                      (MapExpr.gen (GExpr.var "#i"))))
+                  (Circ.seq
+                    (elabAt cxGadgets [] (F + 15) env
+                      (Circ.call "qclaInitP"
+                        [GExpr.lit (n - 2), GExpr.lit (qa + st), GExpr.lit (qb + st),
+                         GExpr.lit st]
+                        (MapExpr.gen (GExpr.var "#i"))))
+                    (Circ.seq
+                      (elabAt cxGadgets [] (F + 14) env
+                        (Circ.call "qclaComputeInv"
+                          [GExpr.lit (n - 1), GExpr.lit (lgIn n lg), GExpr.lit qa, GExpr.lit qb,
+                           GExpr.lit st, GExpr.lit qz, GExpr.lit qx]
+                          (MapExpr.gen (GExpr.var "#i"))))
+                      (elabAt cxGadgets [] (F + 14) env
+                        (Circ.call "qclaNotB"
+                          [GExpr.lit (n - 1), GExpr.lit qb, GExpr.lit st]
+                          (MapExpr.gen (GExpr.var "#i")))))))))) := rfl
+  rw [hel, inPlaceGate]
+  refine toBaseCom_seq [] venv 0 _ _ _ _
+    (qclaInitG_lower_gate dim (n - 1) qa qb st qz (F + 17) env venv) ?_
+  refine toBaseCom_seq [] venv 0 _ _ _ _
+    (qclaInitP_lower_gate dim n qa qb st (F + 16) env venv) ?_
+  refine toBaseCom_seq [] venv 0 _ _ _ _
+    (qclaCarry_lower dim (n - 1) (lgIn n lg) qb st qz qx (F + 7) env venv) ?_
+  refine toBaseCom_seq [] venv 0 _ _ _ _
+    (qclaSumIn_lower_gate dim (n - 1) (qb + st) st (qz + 1) (F + 14) env venv) ?_
+  refine toBaseCom_seq [] venv 0 _ _ _ _
+    (qclaNotB_lower_gate dim (n - 1) qb st (F + 13) env venv) ?_
+  refine toBaseCom_seq [] venv 0 _ _ _ _
+    (qclaInitP_lower_gate dim (n - 2) (qa + st) (qb + st) st (F + 12) env venv) ?_
+  exact toBaseCom_seq [] venv 0 _ _ _ _
+    (qclaComputeInv_lower dim (n - 1) (lgIn n lg) qa qb st qz qx F env venv)
+    (qclaNotB_lower_gate dim (n - 1) qb st (F + 11) env venv)
+
+
+/-! ## §45 THE TWO ARITHMETIC PRELIMINARIES — the width idiom, and the complemented sum
+
+⚠ Neither is deep, and both are the kind of thing that silently goes wrong: `lgIn` is a NAT
+SUBTRACTION STANDING IN FOR AN `if`, and `ipW` is where "complement the low `n-1` bits" becomes a
+number. -/
+
+/-- ★★ **`lgIn` REALLY IS THE INNER CALL'S OWN `lg`.**  The artifact writes
+`lg - 1 + ((n - 2^lg) - (n - 2^lg - 1))` because the `.prog` grammar has no `if`; the term is
+`lg - 1` when `n = 2^lg` and `lg` otherwise, and BOTH branches land inside `qclaCarry`'s
+`2^lg' ≤ n-1 < 2·2^lg'`. -/
+theorem lgIn_bounds (n lg : Nat) (h2n : 2 < n) (hlo : 2 ^ lg ≤ n) (hhi : n < 2 * 2 ^ lg) :
+    2 ^ lgIn n lg ≤ n - 1 ∧ n - 1 < 2 * 2 ^ lgIn n lg := by
+  have hlg1 : 1 ≤ lg := by
+    by_contra hc
+    have : lg = 0 := by omega
+    subst this
+    simp at hhi
+    omega
+  have hpow : (2 : Nat) ^ lg = 2 * 2 ^ (lg - 1) := by
+    conv_lhs => rw [show lg = 1 + (lg - 1) from by omega]
+    rw [pow_add, pow_one]
+  have hppos : 0 < (2 : Nat) ^ (lg - 1) := Nat.two_pow_pos _
+  rcases Nat.eq_or_lt_of_le hlo with heq | hlt
+  · -- ★ `n = 2^lg`: the idiom evaluates to `lg - 1`
+    have hgi : lgIn n lg = lg - 1 := by
+      rw [lgIn, show n - 2 ^ lg = 0 from by omega]
+      omega
+    rw [hgi]
+    omega
+  · -- ★ `n > 2^lg`: it evaluates to `lg`
+    have hgi : lgIn n lg = lg := by
+      rw [lgIn, show n - 2 ^ lg - (n - 2 ^ lg - 1) = 1 from by omega]
+      omega
+    rw [hgi]
+    omega
+
+/-- ★ the value stages 5–6 are heading for: the sum with its low `n - 1` bits COMPLEMENTED. -/
+def ipW (n s : Nat) : Nat := s ^^^ (2 ^ (n - 1) - 1)
+
+theorem testBit_ipW (n s i : Nat) :
+    Nat.testBit (ipW n s) i = xor (Nat.testBit s i) (decide (i < n - 1)) := by
+  rw [ipW, Nat.testBit_xor, Nat.testBit_two_pow_sub_one]
+
+/-- ★ …and complementing twice is the identity, which is stage 8. -/
+theorem testBit_ipW_ipW (n s i : Nat) :
+    xor (Nat.testBit (ipW n s) i) (decide (i < n - 1)) = Nat.testBit s i := by
+  rw [testBit_ipW]
+  cases Nat.testBit s i <;> cases (decide (i < n - 1) : Bool) <;> rfl
+
+/-- ⚠⚠ ANTI-VACUITY: `ipW` really flips, and really stops at `n - 1`.
+`n = 4`, `s = 0b1010` ⇒ `ipW = 0b1101`: bits 0,1,2 flipped, bit 3 kept. -/
+theorem ipW_is_not_the_identity : ipW 4 10 = 13 := by decide
+
+
+/-! ## §46 WHAT `qclaInPlace` COMPUTES — one encoding equality, eight stages
+
+⭐ **THE ANSWER IS ALREADY THERE AFTER STAGE 4.**  Stages 5–8 exist only to clear `qz`, and they
+must do it WITHOUT `v`, which stage 4 overwrote.  §7 of `CarryTreeBasis` is why that is possible;
+here it is spent, once, in `hZW`.
+
+⚠ STAGE 7 IS THE ONLY ONE THAT CANNOT BE TRACKED BAND BY BAND.  `computeInvGate` is known only
+through `computeInv_cancels`, which is an equality of WHOLE STATES — so this proof must produce a
+full `BasisFn` equality (`hC`) at that point, and that is why every intermediate needs an `off`
+fact and not just four band facts. -/
+
+set_option maxHeartbeats 16000000 in
+theorem inPlaceGate_action (n lg qa qb st qz qx u v : Nat)
+    (hst : 0 < st) (h2n : 2 < n) (hlo : 2 ^ lg ≤ n) (hhi : n < 2 * 2 ^ lg)
+    (hu : u < 2 ^ n) (hv : v < 2 ^ n)
+    (hab : ∀ i, i < n → ∀ j, j < n → qa + st * i ≠ qb + st * j)
+    (haz : ∀ i, i < n → ∀ j, j ≤ n → qa + st * i ≠ qz + j)
+    (hbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
+    (hax : ∀ i, i < n → ∀ w, w < n → qa + st * i ≠ qx + w)
+    (hbx : ∀ i, i < n → ∀ w, w < n → qb + st * i ≠ qx + w)
+    (hzx : ∀ w, w < n → ∀ j, j ≤ n → qx + w ≠ qz + j) :
+    Gate.applyNat (inPlaceGate n lg qa qb st qz qx) (cmpEnc0 n qa qb st qz qx u v)
+      = cmpEnc1 n qa qb st qz qx u ((u + v) % 2 ^ n) 0 := by
+  obtain ⟨hlo', hhi'⟩ := lgIn_bounds n lg h2n hlo hhi
+  set L : Nat := lgIn n lg with hL
+  set s : Nat := (u + v) % 2 ^ n with hs
+  set W : Nat := ipW n s with hW
+  -- ★ the bits of `s` and of `W`, once
+  have hsbit : ∀ i, i < n → Nat.testBit s i
+      = xor (xor (carryAtB u v i) (Nat.testBit u i)) (Nat.testBit v i) := by
+    intro i hi
+    rw [hs, Nat.testBit_mod_two_pow]
+    simp only [hi, decide_true, Bool.true_and]
+    exact testBit_add_eq_carry_xor u v i
+  have hWbit : ∀ i, i < n - 1 → Nat.testBit W i = !(Nat.testBit s i) := by
+    intro i hi
+    rw [hW, testBit_ipW]
+    simp only [hi, decide_true]
+    cases Nat.testBit s i <;> rfl
+  -- ★★ THE TRICK, SPENT HERE: the carry of `(u, W)` IS the carry of `(u, v)` below `n - 1`.
+  have hZW : ∀ j, j ≤ n - 1 → carryAtB u W j = carryAtB u v j :=
+    carryAtB_congr_of_compl_sum u v W (n - 1) (fun i hi => by
+      rw [hWbit i hi, hsbit i (by omega)])
+  set f0 : BasisFn := cmpEnc0 n qa qb st qz qx u v with hf0
+  have h0a : ∀ i, i < n → f0 (qa + st * i) = Nat.testBit u i :=
+    fun i hi => cmpEnc0_qa n qa qb st qz qx u v i hst hi hab haz hax
+  have h0b : ∀ i, i < n → f0 (qb + st * i) = Nat.testBit v i :=
+    fun i hi => cmpEnc0_qb n qa qb st qz qx u v i hst hi hbz hbx
+  have h0z : ∀ j, j ≤ n → f0 (qz + j) = false :=
+    fun j hj => cmpEnc0_qz n qa qb st qz qx u v j hj hzx
+  have h0x : ∀ w, w < n → f0 (qx + w) = false :=
+    fun w hw => cmpEnc0_qx n qa qb st qz qx u v w hw
+  -- ═══ STAGE 1: `qclaInitG(n-1)` — the generate word ═══
+  set f1 : BasisFn := Gate.applyNat (ccxLevel qa st qb st (qz + 1) 1 (n - 1)) f0 with hf1
+  have hIGct : ∀ i, i < n → ∀ j, j < n - 1 → qa + st * i ≠ qz + 1 + 1 * j := by
+    intro i hi j hj
+    rw [show qz + 1 + 1 * j = qz + (1 + j) from by ring]
+    exact haz i hi (1 + j) (by omega)
+  have hIGdt : ∀ i, i < n → ∀ j, j < n - 1 → qb + st * i ≠ qz + 1 + 1 * j := by
+    intro i hi j hj
+    rw [show qz + 1 + 1 * j = qz + (1 + j) from by ring]
+    exact hbz i hi (1 + j) (by omega)
+  have h1a : ∀ i, i < n → f1 (qa + st * i) = Nat.testBit u i := fun i hi => by
+    rw [hf1, ccxLevel_off _ _ _ _ _ _ f0 _ (n - 1) (fun k hk => hIGct i hi k hk)]
+    exact h0a i hi
+  have h1b : ∀ i, i < n → f1 (qb + st * i) = Nat.testBit v i := fun i hi => by
+    rw [hf1, ccxLevel_off _ _ _ _ _ _ f0 _ (n - 1) (fun k hk => hIGdt i hi k hk)]
+    exact h0b i hi
+  have h1x : ∀ w, w < n → f1 (qx + w) = false := fun w hw => by
+    rw [hf1, ccxLevel_off _ _ _ _ _ _ f0 _ (n - 1) (fun k hk => by
+      rw [show qz + 1 + 1 * k = qz + (1 + k) from by ring]
+      exact hzx w hw (1 + k) (by omega))]
+    exact h0x w hw
+  have h1z : ∀ j, 1 ≤ j → j ≤ n - 1 →
+      f1 (qz + j) = (Nat.testBit u (j - 1) && Nat.testBit v (j - 1)) := by
+    intro j hj1 hj2
+    rw [hf1, show qz + j = qz + 1 + 1 * (j - 1) from by omega,
+      ccxLevel_at qa st qb st (qz + 1) 1 (by omega) f0 (n - 1)
+        (fun i hi k hk => hIGct i (by omega) k hk)
+        (fun i hi k hk => hIGdt i (by omega) k hk) (j - 1) (by omega),
+      show qz + 1 + 1 * (j - 1) = qz + j from by omega, h0z j (by omega), Bool.false_xor,
+      h0a (j - 1) (by omega), h0b (j - 1) (by omega)]
+  have h1z0 : f1 (qz + 0) = false := by
+    rw [hf1, ccxLevel_off _ _ _ _ _ _ f0 _ (n - 1) (fun k _ => by omega)]
+    exact h0z 0 (by omega)
+  have h1zn : f1 (qz + n) = false := by
+    rw [hf1, ccxLevel_off _ _ _ _ _ _ f0 _ (n - 1) (fun k hk => by omega)]
+    exact h0z n (by omega)
+  -- ═══ STAGE 2: `qclaInitP(n)` — FULL WIDTH, FROM INDEX 0 ═══
+  set f2 : BasisFn := Gate.applyNat (cxLevel qa st qb st n) f1 with hf2
+  have h2a : ∀ i, i < n → f2 (qa + st * i) = Nat.testBit u i := fun i hi => by
+    rw [hf2, cxLevel_off qa st qb st f1 _ n (fun k hk => hab i hi k hk)]
+    exact h1a i hi
+  have h2z : ∀ j, j ≤ n → f2 (qz + j) = f1 (qz + j) := fun j hj => by
+    rw [hf2, cxLevel_off qa st qb st f1 _ n (fun k hk => (hbz k hk j hj).symm)]
+  have h2x : ∀ w, w < n → f2 (qx + w) = false := fun w hw => by
+    rw [hf2, cxLevel_off qa st qb st f1 _ n (fun k hk => (hbx k hk w hw).symm)]
+    exact h1x w hw
+  have h2b : ∀ i, i < n → f2 (qb + st * i) = xor (Nat.testBit v i) (Nat.testBit u i) :=
+    fun i hi => by
+      rw [hf2, cxLevel_at qa st qb st hst f1 n hab i hi, h1b i hi, h1a i hi]
+  -- ═══ STAGE 3: the carry tree, at width `n - 1` ═══
+  set P : Nat := bitWord (fun i => xor (Nat.testBit v i) (Nat.testBit u i)) (n - 1) with hP
+  set G : Nat := bitWord (fun i => Nat.testBit u i && Nat.testBit v i) (n - 1) with hG
+  set f3 : BasisFn := Gate.applyNat (carryGate (n - 1) L qb st qz qx) f2 with hf3
+  have hcarry := carryGate_action (n - 1) L qb st qz qx P G hst hlo' hhi' f2
+    (fun i hi => by rw [h2b i (by omega), hP, testBit_bitWord _ (n - 1) i hi])
+    (fun j hj1 hj2 => by
+      rw [h2z j (by omega), h1z j hj1 hj2, hG, testBit_bitWord _ (n - 1) (j - 1) (by omega)])
+    (fun w hw => h2x w (by omega))
+    (fun i hi j hj => hbz i (by omega) j (by omega))
+    (fun i hi w hw => hbx i (by omega) w (by omega))
+    (fun w hw j hj => hzx w (by omega) j (by omega))
+  -- ★ the two `qz` target families of the INNER tree fit inside `1 .. n-1`
+  have hGpos : ∀ e k, 0 < 2 ^ (e + 1) * (k + 1) := by intro e k; positivity
+  have hCpos : ∀ e r, 0 < 2 ^ e * (2 * r + 1) := by intro e r; positivity
+  have hblkfit : ∀ t k, k < (n - 1) / 2 ^ (t + 1) - 1 → pBase (n - 1) t + 1 + k < n - 1 := by
+    intro t k hk
+    have := pBlock_lt_n (n - 1) t (1 + k) (by omega)
+    omega
+  have h3off : ∀ w, (∀ j, 1 ≤ j → j ≤ n - 1 → w ≠ qz + j) → (∀ y, y < n - 1 → w ≠ qx + y) →
+      f3 w = f2 w := by
+    intro w hz hx
+    rw [hf3, carryGate_off (n - 1) L qb st qz qx f2 w
+      (fun t k hk => by
+        rw [show qx + pBase (n - 1) t + 1 + k = qx + (pBase (n - 1) t + 1 + k) from by ring]
+        exact hx _ (hblkfit t k hk))
+      (fun e k hk => hz _ (by have := hGpos e k; omega) (qz_target_fits (n - 1) e k hk))
+      (fun e r _ hfit => hz _ (by have := hCpos e r; omega) hfit)]
+  have h3a : ∀ i, i < n → f3 (qa + st * i) = Nat.testBit u i := fun i hi => by
+    rw [h3off _ (fun j _ hj => haz i hi j (by omega)) (fun y hy => hax i hi y (by omega))]
+    exact h2a i hi
+  have h3b : ∀ i, i < n → f3 (qb + st * i) = xor (Nat.testBit v i) (Nat.testBit u i) :=
+    fun i hi => by
+      rw [h3off _ (fun j _ hj => hbz i hi j (by omega)) (fun y hy => hbx i hi y (by omega))]
+      exact h2b i hi
+  have h3x : ∀ w, w < n → f3 (qx + w) = false := fun w hw => by
+    rcases Nat.lt_or_ge w (n - 1) with hw' | hw'
+    · rw [hf3]; exact hcarry.2.2 w hw'
+    · rw [h3off _ (fun j _ hj => (hzx w hw j (by omega))) (fun y hy => by
+        intro he; omega)]
+      exact h2x w hw
+  have h3z : ∀ j, 1 ≤ j → j ≤ n - 1 → f3 (qz + j) = carryAtB u v j := by
+    intro j hj1 hj2
+    rw [hf3, hcarry.2.1 j hj1 hj2]
+    refine cPG_eq_carryAtB_below u v P G (n - 1) (fun i hi => by
+        rw [hG, testBit_bitWord _ (n - 1) i hi])
+      (fun i _ hi => by
+        rw [hP, testBit_bitWord _ (n - 1) i hi]; exact Bool.xor_comm _ _) j (by omega)
+  have h3z0 : f3 (qz + 0) = false := by
+    rw [h3off _ (fun j hj1 _ => by omega) (fun y hy => (hzx y (by omega) 0 (by omega)).symm),
+      h2z 0 (by omega), h1z0]
+  have h3zn : f3 (qz + n) = false := by
+    rw [h3off _ (fun j _ hj => by omega) (fun y hy => (hzx y (by omega) n (by omega)).symm),
+      h2z n (by omega), h1zn]
+  -- ═══ STAGE 4: `qclaSumIn` — THE SUM LANDS ON `qb` ═══
+  set f4 : BasisFn := Gate.applyNat (cxLevel (qz + 1) 1 (qb + st) st (n - 1)) f3 with hf4
+  have hSIct : ∀ i, i < n - 1 → ∀ j, j < n - 1 → qz + 1 + 1 * i ≠ qb + st + st * j := by
+    intro i hi j hj
+    rw [show qz + 1 + 1 * i = qz + (1 + i) from by ring,
+      show qb + st + st * j = qb + st * (1 + j) from by ring]
+    exact (hbz (1 + j) (by omega) (1 + i) (by omega)).symm
+  have h4a : ∀ i, i < n → f4 (qa + st * i) = Nat.testBit u i := fun i hi => by
+    rw [hf4, cxLevel_off _ _ _ _ f3 _ (n - 1) (fun k hk => by
+      rw [show qb + st + st * k = qb + st * (1 + k) from by ring]
+      exact hab i hi (1 + k) (by omega))]
+    exact h3a i hi
+  have h4z : ∀ j, j ≤ n → f4 (qz + j) = f3 (qz + j) := fun j hj => by
+    rw [hf4, cxLevel_off _ _ _ _ f3 _ (n - 1) (fun k hk => by
+      rw [show qb + st + st * k = qb + st * (1 + k) from by ring]
+      exact (hbz (1 + k) (by omega) j hj).symm)]
+  have h4x : ∀ w, w < n → f4 (qx + w) = false := fun w hw => by
+    rw [hf4, cxLevel_off _ _ _ _ f3 _ (n - 1) (fun k hk => by
+      rw [show qb + st + st * k = qb + st * (1 + k) from by ring]
+      exact (hbx (1 + k) (by omega) w hw).symm)]
+    exact h3x w hw
+  have h4b : ∀ i, i < n → f4 (qb + st * i) = Nat.testBit s i := by
+    intro i hi
+    rcases Nat.eq_zero_or_pos i with hi0 | hi0
+    · subst hi0
+      rw [hf4, cxLevel_off _ _ _ _ f3 _ (n - 1) (fun k _ => by
+          have : st * 0 = 0 := by ring
+          omega),
+        h3b 0 (by omega), hsbit 0 (by omega)]
+      rw [show carryAtB u v 0 = false from rfl]
+      cases Nat.testBit u 0 <;> cases Nat.testBit v 0 <;> rfl
+    · rw [hf4, show qb + st * i = qb + st + st * (i - 1) from by
+          rw [show st * i = st * (1 + (i - 1)) from by congr 1; omega]; ring,
+        cxLevel_at (qz + 1) 1 (qb + st) st hst f3 (n - 1) hSIct (i - 1) (by omega),
+        show qb + st + st * (i - 1) = qb + st * i from by
+          rw [show st * i = st * (1 + (i - 1)) from by congr 1; omega]; ring,
+        show qz + 1 + 1 * (i - 1) = qz + i from by omega,
+        h3b i hi, h3z i (by omega) (by omega), hsbit i hi]
+      cases carryAtB u v i <;> cases Nat.testBit u i <;> cases Nat.testBit v i <;> rfl
+  -- ═══ STAGES 5 and 6: complement, then re-xor `u` — `qb` becomes `W` and then `W ⊕ u` ═══
+  set f5 : BasisFn := Gate.applyNat (xLevel qb st (n - 1)) f4 with hf5
+  have h5a : ∀ i, i < n → f5 (qa + st * i) = Nat.testBit u i := fun i hi => by
+    rw [hf5, xLevel_off qb st f4 _ (n - 1) (fun k hk => hab i hi k (by omega))]
+    exact h4a i hi
+  have h5z : ∀ j, j ≤ n → f5 (qz + j) = f4 (qz + j) := fun j hj => by
+    rw [hf5, xLevel_off qb st f4 _ (n - 1) (fun k hk => (hbz k (by omega) j hj).symm)]
+  have h5x : ∀ w, w < n → f5 (qx + w) = false := fun w hw => by
+    rw [hf5, xLevel_off qb st f4 _ (n - 1) (fun k hk => (hbx k (by omega) w hw).symm)]
+    exact h4x w hw
+  have h5b : ∀ i, i < n → f5 (qb + st * i) = Nat.testBit W i := by
+    intro i hi
+    rcases Nat.lt_or_ge i (n - 1) with hi' | hi'
+    · rw [hf5, xLevel_at qb st hst f4 (n - 1) i hi', h4b i hi, hWbit i hi']
+    · rw [hf5, xLevel_off qb st f4 _ (n - 1) (fun k hk => by
+        intro he
+        have : i = k := Nat.eq_of_mul_eq_mul_left hst (by omega)
+        omega), h4b i hi, hW, testBit_ipW]
+      simp only [show ¬ (i < n - 1) from by omega, decide_false, Bool.xor_false]
+  set f6 : BasisFn := Gate.applyNat (cxLevel (qa + st) st (qb + st) st (n - 2)) f5 with hf6
+  have hIP2 : ∀ i, i < n - 2 → ∀ j, j < n - 2 → qa + st + st * i ≠ qb + st + st * j := by
+    intro i hi j hj
+    rw [show qa + st + st * i = qa + st * (1 + i) from by ring,
+      show qb + st + st * j = qb + st * (1 + j) from by ring]
+    exact hab (1 + i) (by omega) (1 + j) (by omega)
+  have h6a : ∀ i, i < n → f6 (qa + st * i) = Nat.testBit u i := fun i hi => by
+    rw [hf6, cxLevel_off _ _ _ _ f5 _ (n - 2) (fun k hk => by
+      rw [show qb + st + st * k = qb + st * (1 + k) from by ring]
+      exact hab i hi (1 + k) (by omega))]
+    exact h5a i hi
+  have h6z : ∀ j, j ≤ n → f6 (qz + j) = f5 (qz + j) := fun j hj => by
+    rw [hf6, cxLevel_off _ _ _ _ f5 _ (n - 2) (fun k hk => by
+      rw [show qb + st + st * k = qb + st * (1 + k) from by ring]
+      exact (hbz (1 + k) (by omega) j hj).symm)]
+  have h6x : ∀ w, w < n → f6 (qx + w) = false := fun w hw => by
+    rw [hf6, cxLevel_off _ _ _ _ f5 _ (n - 2) (fun k hk => by
+      rw [show qb + st + st * k = qb + st * (1 + k) from by ring]
+      exact (hbx (1 + k) (by omega) w hw).symm)]
+    exact h5x w hw
+  have h6b : ∀ i, i < n → f6 (qb + st * i)
+      = (if 1 ≤ i ∧ i < n - 1 then xor (Nat.testBit W i) (Nat.testBit u i)
+         else Nat.testBit W i) := by
+    intro i hi
+    by_cases hcase : 1 ≤ i ∧ i < n - 1
+    · obtain ⟨hi1, hi2⟩ := hcase
+      rw [if_pos ⟨hi1, hi2⟩, hf6, show qb + st * i = qb + st + st * (i - 1) from by
+          rw [show st * i = st * (1 + (i - 1)) from by congr 1; omega]; ring,
+        cxLevel_at (qa + st) st (qb + st) st hst f5 (n - 2) hIP2 (i - 1) (by omega),
+        show qb + st + st * (i - 1) = qb + st * i from by
+          rw [show st * i = st * (1 + (i - 1)) from by congr 1; omega]; ring,
+        show qa + st + st * (i - 1) = qa + st * i from by
+          rw [show st * i = st * (1 + (i - 1)) from by congr 1; omega]; ring,
+        h5b i hi, h5a i hi]
+    · rw [if_neg hcase, hf6, cxLevel_off _ _ _ _ f5 _ (n - 2) (fun k hk => by
+        rw [show qb + st + st * k = qb + st * (1 + k) from by ring]
+        intro he
+        have : i = 1 + k := Nat.eq_of_mul_eq_mul_left hst (by omega)
+        omega)]
+      exact h5b i hi
+  -- ★ …and OFF all four bands nothing has moved, which stage 7 needs
+  have h6off : ∀ w, (∀ i, i < n → w ≠ qa + st * i) → (∀ i, i < n → w ≠ qb + st * i) →
+      (∀ j, j ≤ n → w ≠ qz + j) → (∀ y, y < n → w ≠ qx + y) → f6 w = false := by
+    intro w ha hb hz hx
+    rw [hf6, cxLevel_off _ _ _ _ f5 _ (n - 2) (fun k hk => by
+        rw [show qb + st + st * k = qb + st * (1 + k) from by ring]
+        exact hb (1 + k) (by omega)),
+      hf5, xLevel_off qb st f4 _ (n - 1) (fun k hk => hb k (by omega)),
+      hf4, cxLevel_off _ _ _ _ f3 _ (n - 1) (fun k hk => by
+        rw [show qb + st + st * k = qb + st * (1 + k) from by ring]
+        exact hb (1 + k) (by omega)),
+      h3off _ (fun j _ hj => hz j (by omega)) (fun y hy => hx y (by omega)),
+      hf2, cxLevel_off qa st qb st f1 _ n (fun k hk => hb k hk),
+      hf1, ccxLevel_off _ _ _ _ _ _ f0 _ (n - 1) (fun k hk => by
+        rw [show qz + 1 + 1 * k = qz + (1 + k) from by ring]
+        exact hz (1 + k) (by omega)), hf0]
+    exact cmpEnc0_off n qa qb st qz qx u v w ha hb hz hx
+  have h6zv : ∀ j, j ≤ n - 1 → f6 (qz + j) = carryAtB u v j := by
+    intro j hj
+    rw [h6z j (by omega), h5z j (by omega), h4z j (by omega)]
+    rcases Nat.eq_zero_or_pos j with h0 | h0
+    · subst h0; rw [h3z0]; rfl
+    · exact h3z j h0 hj
+  have h6zn : f6 (qz + n) = false := by
+    rw [h6z n le_rfl, h5z n le_rfl, h4z n le_rfl, h3zn]
+  -- ═══ STAGE 7: `qclaComputeInv(n-1)` ═══
+  -- ⚠ THE OPERANDS MUST BE MASKED.  `computeGate_action` wants both below `2^(n-1)`, and `u` is
+  --   only below `2^n` — so the width-`n-1` stage sees `u % 2^(n-1)`, which agrees with `u` on
+  --   every bit it reads.
+  set u2 : Nat := u % 2 ^ (n - 1) with hu2
+  set W2 : Nat := W % 2 ^ (n - 1) with hW2
+  set h7 : BasisFn := cmpEnc1 n qa qb st qz qx u W 0 with hh7
+  have hu2b : ∀ i, i < n - 1 → Nat.testBit u2 i = Nat.testBit u i := by
+    intro i hi; rw [hu2, Nat.testBit_mod_two_pow]; simp [hi]
+  have hW2b : ∀ i, i < n - 1 → Nat.testBit W2 i = Nat.testBit W i := by
+    intro i hi; rw [hW2, Nat.testBit_mod_two_pow]; simp [hi]
+  have hact7 := computeGate_action (n - 1) L qa qb st qz qx u2 W2 hst (by omega) hlo' hhi'
+    (Nat.mod_lt _ (Nat.two_pow_pos _)) (Nat.mod_lt _ (Nat.two_pow_pos _))
+    (fun i hi j hj => hab i (by omega) j (by omega))
+    (fun i hi j hj => haz i (by omega) j (by omega))
+    (fun i hi j hj => hbz i (by omega) j (by omega))
+    (fun i hi y hy => hax i (by omega) y (by omega))
+    (fun i hi y hy => hbx i (by omega) y (by omega))
+    (fun y hy j hj => hzx y (by omega) j (by omega))
+    h7
+    (fun i hi => by
+      rw [hh7, cmpEnc1_qa n qa qb st qz qx u W 0 i hst (by omega) hab haz hax, hu2b i hi])
+    (fun i hi => by
+      rw [hh7, cmpEnc1_qb n qa qb st qz qx u W 0 i hst (by omega) hbz hbx, hW2b i hi])
+    (fun j hj => by
+      rw [hh7, cmpEnc1_qz n qa qb st qz qx u W 0 j (by omega) hzx]; simp)
+    (fun y hy => by rw [hh7, cmpEnc1_qx n qa qb st qz qx u W 0 y (by omega)])
+  -- ★ off the width-`n-1` targets, the composite moves nothing
+  have h7off : ∀ w, (∀ j, 1 ≤ j → j ≤ n - 1 → w ≠ qz + j) →
+      (∀ i, 1 ≤ i → i < n - 1 → w ≠ qb + st * i) → (∀ y, y < n - 1 → w ≠ qx + y) →
+      Gate.applyNat (computeGate (n - 1) L qa qb st qz qx) h7 w = h7 w :=
+    fun w hz hb hx => computeGate_off (n - 1) L qa qb st qz qx h7 w hz hb hx
+  have hC : Gate.applyNat (computeGate (n - 1) L qa qb st qz qx) h7 = f6 := by
+    funext w
+    by_cases hxc : ∃ y, y < n ∧ w = qx + y
+    · obtain ⟨y, hy, rfl⟩ := hxc
+      rw [h6x y hy]
+      rcases Nat.lt_or_ge y (n - 1) with hy' | hy'
+      · exact hact7.2.2.2 y hy'
+      · rw [h7off _ (fun j _ hj => hzx y hy j (by omega))
+            (fun i _ hi => (hbx i (by omega) y hy).symm)
+            (fun z hz => by intro he; omega),
+          hh7, cmpEnc1_qx n qa qb st qz qx u W 0 y hy]
+    by_cases hzc : ∃ j, j ≤ n ∧ w = qz + j
+    · obtain ⟨j, hj, rfl⟩ := hzc
+      rcases Nat.lt_or_ge j n with hj' | hj'
+      · rw [hact7.2.2.1 j (by omega), h6zv j (by omega),
+          carryAtB_congr_below u W u2 W2 (n - 1) hu2b hW2b j (by omega)]
+        exact hZW j (by omega)
+      · rw [show j = n from by omega, h6zn,
+          h7off _ (fun k _ hk => by omega) (fun i _ hi => (hbz i (by omega) n le_rfl).symm)
+            (fun y hy => (hzx y (by omega) n le_rfl).symm),
+          hh7, cmpEnc1_qz n qa qb st qz qx u W 0 n le_rfl hzx]
+        simp
+    by_cases hbc : ∃ i, i < n ∧ w = qb + st * i
+    · obtain ⟨i, hi, rfl⟩ := hbc
+      rw [h6b i hi]
+      rcases Nat.lt_or_ge i (n - 1) with hi' | hi'
+      · rw [hact7.2.1 i hi']
+        rcases Nat.eq_zero_or_pos i with hi0 | hi0
+        · subst hi0
+          rw [if_neg (by omega), cmpP, testBit_xorNN _ _ (n - 1) 0 (by omega),
+            show Nat.testBit (u2 - u2 % 2) 0 = false from by
+              rw [show u2 - u2 % 2 = u2 / 2 * 2 ^ 1 from by omega, Nat.testBit_mul_two_pow]
+              simp,
+            hW2b 0 hi']
+          simp
+        · rw [if_pos ⟨hi0, hi'⟩,
+            testBit_cmpP (n - 1) u2 W2 (Nat.mod_lt _ (Nat.two_pow_pos _))
+              (Nat.mod_lt _ (Nat.two_pow_pos _)) i hi0, hu2b i hi', hW2b i hi']
+          exact Bool.xor_comm _ _
+      · rw [if_neg (by omega),
+          h7off _ (fun j _ hj => hbz i hi j (by omega))
+            (fun k _ hk => by
+              intro he
+              have : i = k := Nat.eq_of_mul_eq_mul_left hst (by omega)
+              omega)
+            (fun y hy => hbx i hi y (by omega)),
+          hh7, cmpEnc1_qb n qa qb st qz qx u W 0 i hst hi hbz hbx]
+    by_cases hac : ∃ i, i < n ∧ w = qa + st * i
+    · obtain ⟨i, hi, rfl⟩ := hac
+      rw [h6a i hi,
+        h7off _ (fun j _ hj => haz i hi j (by omega))
+          (fun k _ hk => hab i hi k (by omega)) (fun y hy => hax i hi y (by omega)),
+        hh7, cmpEnc1_qa n qa qb st qz qx u W 0 i hst hi hab haz hax]
+    · simp only [not_exists, not_and] at hxc hzc hbc hac
+      rw [h6off w (fun i hi => hac i hi) (fun i hi => hbc i hi) (fun j hj => hzc j hj)
+          (fun y hy => hxc y hy),
+        h7off _ (fun j _ hj => hzc j (by omega)) (fun i _ hi => hbc i (by omega))
+          (fun y hy => hxc y (by omega)),
+        hh7, cmpEnc1_off n qa qb st qz qx u W 0 w (fun i hi => hac i hi) (fun i hi => hbc i hi)
+          (fun j hj => hzc j hj) (fun y hy => hxc y hy)]
+  have hcancel : Gate.applyNat (computeInvGate (n - 1) L qa qb st qz qx) f6 = h7 := by
+    rw [← hC]
+    exact computeInv_cancels (n - 1) L qa qb st qz qx hst
+      (fun i hi j hj => hab i (by omega) j (by omega))
+      (fun i hi j hj => haz i (by omega) j (by omega))
+      (fun i hi j hj => hbz i (by omega) j (by omega))
+      (fun i hi y hy => hbx i (by omega) y (by omega))
+      (fun y hy j hj => hzx y (by omega) j (by omega)) h7
+  -- ═══ STAGE 8: complement back ═══
+  show Gate.applyNat (xLevel qb st (n - 1))
+      (Gate.applyNat (computeInvGate (n - 1) L qa qb st qz qx) f6) = _
+  rw [hcancel]
+  funext w
+  by_cases hbc : ∃ i, i < n ∧ w = qb + st * i
+  · obtain ⟨i, hi, rfl⟩ := hbc
+    rw [cmpEnc1_qb n qa qb st qz qx u s 0 i hst hi hbz hbx]
+    rcases Nat.lt_or_ge i (n - 1) with hi' | hi'
+    · rw [xLevel_at qb st hst h7 (n - 1) i hi', hh7,
+        cmpEnc1_qb n qa qb st qz qx u W 0 i hst hi hbz hbx, hWbit i hi']
+      cases Nat.testBit s i <;> rfl
+    · rw [xLevel_off qb st h7 _ (n - 1) (fun k hk => by
+          intro he
+          have : i = k := Nat.eq_of_mul_eq_mul_left hst (by omega)
+          omega),
+        hh7, cmpEnc1_qb n qa qb st qz qx u W 0 i hst hi hbz hbx, hW, testBit_ipW]
+      simp only [show ¬ (i < n - 1) from by omega, decide_false, Bool.xor_false]
+  · simp only [not_exists, not_and] at hbc
+    rw [xLevel_off qb st h7 _ (n - 1) (fun k hk => hbc k (by omega)), hh7]
+    by_cases hac : ∃ i, i < n ∧ w = qa + st * i
+    · obtain ⟨i, hi, rfl⟩ := hac
+      rw [cmpEnc1_qa n qa qb st qz qx u W 0 i hst hi hab haz hax,
+        cmpEnc1_qa n qa qb st qz qx u s 0 i hst hi hab haz hax]
+    by_cases hzc : ∃ j, j ≤ n ∧ w = qz + j
+    · obtain ⟨j, hj, rfl⟩ := hzc
+      rw [cmpEnc1_qz n qa qb st qz qx u W 0 j hj hzx,
+        cmpEnc1_qz n qa qb st qz qx u s 0 j hj hzx]
+    by_cases hxc : ∃ y, y < n ∧ w = qx + y
+    · obtain ⟨y, hy, rfl⟩ := hxc
+      rw [cmpEnc1_qx n qa qb st qz qx u W 0 y hy, cmpEnc1_qx n qa qb st qz qx u s 0 y hy]
+    · simp only [not_exists, not_and] at hac hzc hxc
+      rw [cmpEnc1_off n qa qb st qz qx u W 0 w (fun i hi => hac i hi) (fun i hi => hbc i hi)
+          (fun j hj => hzc j hj) (fun y hy => hxc y hy),
+        cmpEnc1_off n qa qb st qz qx u s 0 w (fun i hi => hac i hi) (fun i hi => hbc i hi)
+          (fun j hj => hzc j hj) (fun y hy => hxc y hy)]
+
+
+/-! ## §47 **THE `qclaInPlace` ROW** — `ensures |(u + v) % 2^n⟩` ON THE OPERAND BAND -/
+
+theorem inPlaceGate_wellTyped (dim n lg qa qb st qz qx : Nat) (hst : 0 < st) (h2n : 2 < n)
+    (hlo : 2 ^ lg ≤ n) (hhi : n < 2 * 2 ^ lg)
+    (had : qa + st * n ≤ dim) (hbd : qb + st * n ≤ dim) (hzd : qz + n + 1 ≤ dim)
+    (hxd : qx + n ≤ dim)
+    (hab : ∀ i, i < n → ∀ j, j < n → qa + st * i ≠ qb + st * j)
+    (haz : ∀ i, i < n → ∀ j, j ≤ n → qa + st * i ≠ qz + j)
+    (hbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
+    (hbx : ∀ i, i < n → ∀ w, w < n → qb + st * i ≠ qx + w)
+    (hzx : ∀ w, w < n → ∀ j, j ≤ n → qx + w ≠ qz + j) :
+    Gate.WellTyped dim (inPlaceGate n lg qa qb st qz qx) := by
+  obtain ⟨hlo', hhi'⟩ := lgIn_bounds n lg h2n hlo hhi
+  have h0d : 0 < dim := by omega
+  have haf : ∀ i, i < n → qa + st * i < dim := by
+    intro i hi
+    have : st * i < st * n := (Nat.mul_lt_mul_left hst).mpr hi
+    omega
+  have hbf : ∀ i, i < n → qb + st * i < dim := by
+    intro i hi
+    have : st * i < st * n := (Nat.mul_lt_mul_left hst).mpr hi
+    omega
+  have hcw := computeInvGate_wellTyped dim (n - 1) (lgIn n lg) qa qb st qz qx hst (by omega)
+    (by have := haf (n - 1) (by omega); omega) (by have := hbf (n - 1) (by omega); omega)
+    (by omega) (by omega)
+    (fun i hi j hj => hab i (by omega) j (by omega))
+    (fun i hi j hj => haz i (by omega) j (by omega))
+    (fun i hi j hj => hbz i (by omega) j (by omega))
+    (fun i hi w hw => hbx i (by omega) w (by omega))
+    (fun w hw j hj => hzx w (by omega) j (by omega))
+  have hxl : Gate.WellTyped dim (xLevel qb st (n - 1)) :=
+    xLevel_wellTyped dim qb st h0d (n - 1) (fun k hk => hbf k (by omega))
+  refine ⟨?_, ?_, ?_, ?_, hxl, ?_, hcw, hxl⟩
+  · -- `qclaInitG(n - 1)`
+    refine ccxLevel_wellTyped dim _ _ _ _ _ _ h0d _ (fun k hk => ?_)
+    refine ⟨haf k (by omega), hbf k (by omega), ?_, hab k (by omega) k (by omega), ?_, ?_⟩
+    · rw [show qz + 1 + 1 * k = qz + (1 + k) from by ring]; omega
+    · rw [show qz + 1 + 1 * k = qz + (1 + k) from by ring]
+      exact haz k (by omega) (1 + k) (by omega)
+    · rw [show qz + 1 + 1 * k = qz + (1 + k) from by ring]
+      exact hbz k (by omega) (1 + k) (by omega)
+  · -- `qclaInitP(n)`
+    refine cxLevel_wellTyped dim _ _ _ _ h0d _ (fun k hk => ?_)
+    exact ⟨haf k hk, hbf k hk, hab k hk k hk⟩
+  · -- `qclaCarry(n - 1)`
+    exact carryGate_wellTyped dim (n - 1) (lgIn n lg) qb st qz qx hst (by omega)
+      (by have := hbf (n - 1) (by omega); omega) (by omega) (by omega)
+      (fun i hi j hj => hbz i (by omega) j (by omega))
+      (fun i hi w hw => hbx i (by omega) w (by omega))
+      (fun w hw j hj => hzx w (by omega) j (by omega))
+  · -- `qclaSumIn(n - 1)`
+    refine cxLevel_wellTyped dim _ _ _ _ h0d _ (fun k hk => ?_)
+    refine ⟨by rw [show qz + 1 + 1 * k = qz + (1 + k) from by ring]; omega, ?_, ?_⟩
+    · rw [show qb + st + st * k = qb + st * (1 + k) from by ring]; exact hbf _ (by omega)
+    · rw [show qz + 1 + 1 * k = qz + (1 + k) from by ring,
+        show qb + st + st * k = qb + st * (1 + k) from by ring]
+      exact (hbz (1 + k) (by omega) (1 + k) (by omega)).symm
+  · -- `qclaInitP(n - 2)`
+    refine cxLevel_wellTyped dim _ _ _ _ h0d _ (fun k hk => ?_)
+    refine ⟨?_, ?_, ?_⟩
+    · rw [show qa + st + st * k = qa + st * (1 + k) from by ring]; exact haf _ (by omega)
+    · rw [show qb + st + st * k = qb + st * (1 + k) from by ring]; exact hbf _ (by omega)
+    · rw [show qa + st + st * k = qa + st * (1 + k) from by ring,
+        show qb + st + st * k = qb + st * (1 + k) from by ring]
+      exact hab _ (by omega) _ (by omega)
+
+def ipPost : Writer :=
+  .tensor (.tensor (.tensor (.ketE (.var "u") qcABand)
+      (.ketE (SExpr.mod ((SExpr.var "u").add (.var "v")) ((SExpr.lit 2).pow (.var "n")))
+        qcPBand))
+    (.ketConst false qcZBand)) (.ketConst false qcXBand)
+
+qparmspec_def cxInPlaceReq from "FormalRV/Audit/CainXu2026/80_CainXu2026.prog"
+  for "qclaInPlace"
+
+/-- ⚠ ANTI-DRIFT.  `specTriple` reads a MISSING `ensures` as **False**. -/
+theorem cxInPlaceReq_is_a_full_triple :
+    (cxInPlaceReq.assumes.isSome && cxInPlaceReq.ensures.isSome) = true := rfl
+
+/-- ⭐ its `assumes` is `qclaCompute`'s and `qclaOutOfPlace`'s, byte for byte. -/
+theorem ip_assumes : cxInPlaceReq.assumes = some { ket := .w cmpPre } := rfl
+
+theorem ip_ensures : cxInPlaceReq.ensures = some { ket := .w ipPost } := rfl
+
+theorem ip_binders : cxInPlaceReq.binders = cxComputeReq.binders := rfl
+
+set_option maxHeartbeats 8000000 in
+/-- ★★★★★★ **`80_CainXu2026`'s `qclaInPlace` MEETS ITS SPEC — DRAPER'S IN-PLACE ADDER.**
+
+⭐ The sum lands on the OPERAND band, and the `n + 1` carry ancillas come back to `|0⟩` — which is
+the whole point of the gadget and the only reason it can appear inside a modular exponentiation. -/
+theorem qclaInPlace_correct (F : Nat) (c : Ctx) (dim n lg qa qb st qz qx : Nat)
+    (hst : 0 < st) (h2n : 2 < n) (hlo : 2 ^ lg ≤ n) (hhi : n < 2 * 2 ^ lg)
+    (had : qa + st * n ≤ dim) (hbd : qb + st * n ≤ dim) (hzd : qz + n + 1 ≤ dim)
+    (hxd : qx + n ≤ dim)
+    (hab : ∀ i, i < n → ∀ j, j < n → qa + st * i ≠ qb + st * j)
+    (haz : ∀ i, i < n → ∀ j, j ≤ n → qa + st * i ≠ qz + j)
+    (hbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
+    (hax : ∀ i, i < n → ∀ w, w < n → qa + st * i ≠ qx + w)
+    (hbx : ∀ i, i < n → ∀ w, w < n → qb + st * i ≠ qx + w)
+    (hzx : ∀ w, w < n → ∀ j, j ≤ n → qx + w ≠ qz + j)
+    (hn : c.lookupVar "n" = ((n : Nat) : ℂ)) (hqa : c.lookupVar "qa" = ((qa : Nat) : ℂ))
+    (hqb : c.lookupVar "qb" = ((qb : Nat) : ℂ))
+    (hstv : c.lookupVar "st" = ((st : Nat) : ℂ))
+    (hqzv : c.lookupVar "qz" = ((qz : Nat) : ℂ))
+    (hqxv : c.lookupVar "qx" = ((qx : Nat) : ℂ)) :
+    specTriple cxInPlaceReq cxDefs (F + 2) c dim
+      (gateCom dim (inPlaceGate n lg qa qb st qz qx)) := by
+  have hwt := inPlaceGate_wellTyped dim n lg qa qb st qz qx hst h2n hlo hhi had hbd hzd hxd
+    hab haz hbz hbx hzx
+  refine specTriple_of_basis_relabel cxInPlaceReq cxDefs (F + 2) c dim _ cmpPre ipPost
+    (fun c' => Gate.applyNat (inPlaceGate n lg qa qb st qz qx)
+      (basisOf cxDefs (F + 2) c' cmpPre (fun _ => false)))
+    rfl rfl rfl rfl ?_
+  rw [ip_binders, cmp_binders]
+  intro ju hju jv hjv
+  set cc : Ctx := (c.withVar "u" ((ju : Nat) : ℂ)).withVar "v" ((jv : Nat) : ℂ) with hcc
+  have hnn : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "n") = ((n : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc, ← hn]; rfl)
+  have haa : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "qa") = ((qa : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc, ← hqa]; rfl)
+  have hbb : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "qb") = ((qb : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc, ← hqb]; rfl)
+  have hss : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "st") = ((st : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc, ← hstv]; rfl)
+  have hzz : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "qz") = ((qz : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc, ← hqzv]; rfl)
+  have hxx : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "qx") = ((qx : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc, ← hqxv]; rfl)
+  have huu : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "u") = ((ju : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc]; rfl)
+  have hvv : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "v") = ((jv : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc]; rfl)
+  have hu2 : ju < 2 ^ n := by
+    rw [valN_toN (valN_pow cxDefs (F + 2) c _ _ 2 n (valN_lit _ _ _ _)
+      (valN_var _ _ _ _ _ hn))] at hju
+    exact hju
+  have hv2 : jv < 2 ^ n := by
+    rw [valN_toN (valN_pow cxDefs (F + 2) _ _ _ 2 n (valN_lit _ _ _ _)
+      (valN_var _ _ _ _ _ (by rw [← hn]; rfl)))] at hjv
+    exact hjv
+  have hwa : Band.wires cxDefs (F + 2) cc qcABand = strideWires qa st n := by
+    rw [qcABand, wires_strided_q cxDefs (F + 2) cc _ _ _ qa (qa + st * n) st
+      (haa _) (valN_add _ _ _ _ _ qa (st * n) (haa _)
+        (valN_mul _ _ _ _ _ st n (hss _) (hnn _))) (hss _) hst,
+      show qa + st * n - qa + st - 1 = st * n + st - 1 from by omega, stride_cells n st hst]
+  have hwb : Band.wires cxDefs (F + 2) cc qcPBand = strideWires qb st n := by
+    rw [qcPBand, wires_strided_q cxDefs (F + 2) cc _ _ _ qb (qb + st * n) st
+      (hbb _) (valN_add _ _ _ _ _ qb (st * n) (hbb _)
+        (valN_mul _ _ _ _ _ st n (hss _) (hnn _))) (hss _) hst,
+      show qb + st * n - qb + st - 1 = st * n + st - 1 from by omega, stride_cells n st hst]
+  have hwz : Band.wires cxDefs (F + 2) cc qcZBand = strideWires qz 1 (n + 1) := by
+    rw [qcZBand, wires_range_q cxDefs (F + 2) cc _ _ qz (qz + n + 1)
+      (hzz _) (valN_add _ _ _ _ _ (qz + n) 1
+        (valN_add _ _ _ _ _ qz n (hzz _) (hnn _)) (valN_lit _ _ _ _))]
+    congr 1; omega
+  have hwx : Band.wires cxDefs (F + 2) cc qcXBand = strideWires qx 1 n := by
+    rw [qcXBand, wires_range_q cxDefs (F + 2) cc _ _ qx (qx + n)
+      (hxx _) (valN_add _ _ _ _ _ qx n (hxx _) (hnn _))]
+    congr 1; omega
+  have hSum : toN (SExpr.evalF cxDefs (F + 2) cc
+      (SExpr.mod ((SExpr.var "u").add (.var "v")) ((SExpr.lit 2).pow (.var "n"))))
+      = (ju + jv) % 2 ^ n :=
+    valN_toN (valN_mod _ _ _ _ _ (ju + jv) (2 ^ n)
+      (valN_add _ _ _ _ _ ju jv (huu _) (hvv _))
+      (valN_pow _ _ _ _ _ 2 n (valN_lit _ _ _ _) (hnn _)) (Nat.two_pow_pos n))
+  have hpre : basisOf cxDefs (F + 2) cc cmpPre (fun _ => false)
+      = cmpEnc0 n qa qb st qz qx ju jv := by
+    simp only [basisOf, cmpPre, hwa, hwb, hwz, hwx, valN_toN (huu _), valN_toN (hvv _), cmpEnc0]
+  have hact : Gate.applyNat (inPlaceGate n lg qa qb st qz qx)
+      (basisOf cxDefs (F + 2) cc cmpPre (fun _ => false))
+      = cmpEnc1 n qa qb st qz qx ju ((ju + jv) % 2 ^ n) 0 := by
+    rw [hpre]
+    exact inPlaceGate_action n lg qa qb st qz qx ju jv hst h2n hlo hhi hu2 hv2
+      hab haz hbz hax hbx hzx
+  refine ⟨?_, ?_⟩
+  · intro q hq
+    simp only [writerCells, ipPost, hwa, hwb, hwz, hwx, valN_toN (huu _), hSum,
+      List.mem_append] at hq
+    dsimp only
+    rw [hact]
+    rcases hq with ((hq | hq) | hq) | hq
+    · obtain ⟨r, hr, hre⟩ := List.mem_map.mp hq
+      obtain ⟨hlt, hval⟩ := stride_zipIdx_mem qa st n r hr
+      subst hre
+      refine ⟨by rw [hval]; exact stride_lt_dim qa st n r.2 dim hst hlt had, ?_⟩
+      rw [hval]
+      exact cmpEnc1_qa n qa qb st qz qx ju _ 0 r.2 hst hlt hab haz hax
+    · obtain ⟨r, hr, hre⟩ := List.mem_map.mp hq
+      obtain ⟨hlt, hval⟩ := stride_zipIdx_mem qb st n r hr
+      subst hre
+      refine ⟨by rw [hval]; exact stride_lt_dim qb st n r.2 dim hst hlt hbd, ?_⟩
+      rw [hval]
+      exact cmpEnc1_qb n qa qb st qz qx ju _ 0 r.2 hst hlt hbz hbx
+    · obtain ⟨r, hr, hre⟩ := List.mem_map.mp hq
+      obtain ⟨hlt, hval⟩ := stride_zipIdx_mem qz 1 (n + 1) r hr
+      subst hre
+      refine ⟨by rw [hval]; omega, ?_⟩
+      rw [hval, show qz + 1 * r.2 = qz + r.2 from by ring,
+        cmpEnc1_qz n qa qb st qz qx ju _ 0 r.2 (by omega) hzx]
+      simp
+    · obtain ⟨r, hr, hre⟩ := List.mem_map.mp hq
+      obtain ⟨hlt, hval⟩ := stride_zipIdx_mem qx 1 n r hr
+      subst hre
+      refine ⟨by rw [hval]; omega, ?_⟩
+      rw [hval, show qx + 1 * r.2 = qx + r.2 from by ring]
+      exact cmpEnc1_qx n qa qb st qz qx ju _ 0 r.2 hlt
+  · dsimp only
+    exact c_eval_gateCom (inPlaceGate n lg qa qb st qz qx) hwt _
+
+theorem qclaInPlace_spec_is_about_the_parsed_call (F G : Nat) (c : Ctx)
+    (dim n lg qa qb st qz qx : Nat) (env venv : VarEnv)
+    (hst : 0 < st) (h2n : 2 < n) (hlo : 2 ^ lg ≤ n) (hhi : n < 2 * 2 ^ lg)
+    (had : qa + st * n ≤ dim) (hbd : qb + st * n ≤ dim) (hzd : qz + n + 1 ≤ dim)
+    (hxd : qx + n ≤ dim)
+    (hab : ∀ i, i < n → ∀ j, j < n → qa + st * i ≠ qb + st * j)
+    (haz : ∀ i, i < n → ∀ j, j ≤ n → qa + st * i ≠ qz + j)
+    (hbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
+    (hax : ∀ i, i < n → ∀ w, w < n → qa + st * i ≠ qx + w)
+    (hbx : ∀ i, i < n → ∀ w, w < n → qb + st * i ≠ qx + w)
+    (hzx : ∀ w, w < n → ∀ j, j ≤ n → qx + w ≠ qz + j)
+    (hn : c.lookupVar "n" = ((n : Nat) : ℂ)) (hqa : c.lookupVar "qa" = ((qa : Nat) : ℂ))
+    (hqb : c.lookupVar "qb" = ((qb : Nat) : ℂ))
+    (hstv : c.lookupVar "st" = ((st : Nat) : ℂ))
+    (hqzv : c.lookupVar "qz" = ((qz : Nat) : ℂ))
+    (hqxv : c.lookupVar "qx" = ((qx : Nat) : ℂ)) :
+    ∃ C : BaseCom dim,
+      (elabAt cxGadgets [] (G + 22) env
+          (Circ.call "qclaInPlace"
+            [GExpr.lit n, GExpr.lit lg, GExpr.lit qa, GExpr.lit qb, GExpr.lit st, GExpr.lit qz,
+             GExpr.lit qx]
+            (MapExpr.gen (GExpr.var "#i")))).toBaseCom [] dim venv 0 = some C
+        ∧ specTriple cxInPlaceReq cxDefs (F + 2) c dim C :=
+  ⟨gateCom dim (inPlaceGate n lg qa qb st qz qx),
+   qclaInPlace_lower dim n lg qa qb st qz qx G env venv,
+   qclaInPlace_correct F c dim n lg qa qb st qz qx hst h2n hlo hhi had hbd hzd hxd
+     hab haz hbz hax hbx hzx hn hqa hqb hstv hqzv hqxv⟩
+
+/-- ⚠⚠ **THE ANTI-VACUITY WITNESS**, at the paper's interleaved layout. -/
+theorem qclaInPlace_is_satisfiable (F G : Nat) :
+    ∃ C : BaseCom 110,
+      (elabAt cxGadgets [] (G + 22) []
+          (Circ.call "qclaInPlace"
+            [GExpr.lit 4, GExpr.lit 2, GExpr.lit 0, GExpr.lit 1, GExpr.lit 2, GExpr.lit 100,
+             GExpr.lit 20]
+            (MapExpr.gen (GExpr.var "#i")))).toBaseCom [] 110 [] 0 = some C
+        ∧ specTriple cxInPlaceReq cxDefs (F + 2) cmpCtx 110 C :=
+  qclaInPlace_spec_is_about_the_parsed_call F G cmpCtx 110 4 2 0 1 2 100 20 [] []
+    (by omega) (by omega) (by norm_num) (by norm_num)
+    (by omega) (by omega) (by omega) (by omega)
+    (by intro i _ j _; omega) (by intro i _ j _; omega) (by intro i _ j _; omega)
+    (by intro i _ w _; omega) (by intro i _ w _; omega) (by intro w _ j _; omega)
+    rfl rfl rfl rfl rfl rfl
+
+/-- ⚠⚠ ANTI-VACUITY, AT THE WITNESS'S OWN `n = 4`: the adder WRAPS, which is the whole difference
+between this row and `qclaOutOfPlace`'s.  `0b1111 + 0b0011 = 0b10010`, and mod `2^4` that is
+`0b0010` — so the answer is NOT `u + v`, and a row that had confused the two would be red here. -/
+theorem qclaInPlace_witness_really_wraps :
+    (15 + 3) % 2 ^ 4 = 2 ∧ (15 + 3) ≠ 2 := by
+  refine ⟨by decide, by decide⟩
 
 end FormalRV.Audit.CainXu2026.SemanticProof
