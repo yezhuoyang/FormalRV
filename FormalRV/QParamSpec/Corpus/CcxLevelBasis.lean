@@ -220,4 +220,107 @@ theorem ccxLevel_off_is_satisfiable :
     Gate.applyNat (ccxLevel 0 1 3 1 6 1 3) (fun _ => true) 0 = true :=
   ccxLevel_off 0 1 3 1 6 1 (fun _ => true) 0 3 (fun k hk => by omega)
 
+/-! ## §7 THE **CX** LEVEL — the same five facts, one control fewer
+
+      for lo ≤ r < hi:  CX(ca + cs*r, ta + ts*r)
+
+★ `80_CainXu2026.prog`'s `qclaInitP` and `qclaNotB`, `50_Shor.prog`'s cascades, and every
+`B[i] ⊕= A[i]` loop in the corpus have this shape.  ⚠ It is NOT `ccxLevel` with a control tied to
+`true`: a `Gate.CX` is a different constructor with a different `WellTyped` (three conditions, not
+six), and `Gate.applyNat` matches on it separately. -/
+
+def cxCell (ca cs ta ts : Nat) (k : Nat) : Gate :=
+  Gate.CX (ca + cs * k) (ta + ts * k)
+
+def cxLevel (ca cs ta ts : Nat) (m : Nat) : Gate := ascGate (cxCell ca cs ta ts) m
+
+theorem cxLevel_succ (ca cs ta ts m : Nat) :
+    cxLevel ca cs ta ts (m + 1)
+      = Gate.seq (cxLevel ca cs ta ts m) (cxCell ca cs ta ts m) := rfl
+
+theorem cxLevel_off (ca cs ta ts : Nat) (f : BasisFn) (w : Nat) :
+    ∀ m, (∀ k, k < m → w ≠ ta + ts * k) →
+      Gate.applyNat (cxLevel ca cs ta ts m) f w = f w := by
+  intro m
+  induction m with
+  | zero => intro _; rfl
+  | succ M ih =>
+      intro hw
+      rw [cxLevel_succ]
+      show update (Gate.applyNat (cxLevel ca cs ta ts M) f) (ta + ts * M) _ w = _
+      rw [update_neq _ _ _ _ (hw M (by omega)), ih (fun k hk => hw k (by omega))]
+
+theorem cxLevel_at (ca cs ta ts : Nat) (hts : 0 < ts) (f : BasisFn) :
+    ∀ m, (∀ i, i < m → ∀ j, j < m → ca + cs * i ≠ ta + ts * j) →
+      ∀ i, i < m →
+        Gate.applyNat (cxLevel ca cs ta ts m) f (ta + ts * i)
+          = xor (f (ta + ts * i)) (f (ca + cs * i)) := by
+  intro m
+  induction m with
+  | zero => intro _ i hi; omega
+  | succ M ih =>
+      intro hct i hi
+      rw [cxLevel_succ]
+      show update (Gate.applyNat (cxLevel ca cs ta ts M) f) (ta + ts * M) _ _ = _
+      by_cases hiM : i = M
+      · subst hiM
+        rw [update_eq,
+          cxLevel_off ca cs ta ts f (ca + cs * i) i
+            (fun k hk => hct i (by omega) k (by omega)),
+          cxLevel_off ca cs ta ts f (ta + ts * i) i
+            (fun k hk => by
+              intro he
+              have : i = k := Nat.eq_of_mul_eq_mul_left hts (by omega)
+              omega)]
+      · have hne : ta + ts * i ≠ ta + ts * M := by
+          intro he; exact hiM (Nat.eq_of_mul_eq_mul_left hts (by omega))
+        rw [update_neq _ _ _ _ hne,
+          ih (fun a ha b hb => hct a (by omega) b (by omega)) i (by omega)]
+
+theorem cxLevel_involutive (ca cs ta ts : Nat) (hts : 0 < ts) (m : Nat)
+    (hct : ∀ i, i < m → ∀ j, j < m → ca + cs * i ≠ ta + ts * j) (f : BasisFn) :
+    Gate.applyNat (cxLevel ca cs ta ts m) (Gate.applyNat (cxLevel ca cs ta ts m) f) = f := by
+  funext w
+  by_cases hw : ∃ i, i < m ∧ w = ta + ts * i
+  · obtain ⟨i, hi, rfl⟩ := hw
+    rw [cxLevel_at ca cs ta ts hts (Gate.applyNat (cxLevel ca cs ta ts m) f) m hct i hi,
+      cxLevel_at ca cs ta ts hts f m hct i hi,
+      cxLevel_off ca cs ta ts f (ca + cs * i) m (fun k hk => hct i hi k hk)]
+    cases f (ta + ts * i) <;> cases f (ca + cs * i) <;> rfl
+  · simp only [not_exists, not_and] at hw
+    rw [cxLevel_off ca cs ta ts _ w m (fun k hk => hw k hk),
+      cxLevel_off ca cs ta ts f w m (fun k hk => hw k hk)]
+
+theorem cxLevel_frame (ca cs ta ts : Nat) (hts : 0 < ts) (m : Nat)
+    (hct : ∀ i, i < m → ∀ j, j < m → ca + cs * i ≠ ta + ts * j) (f g : BasisFn)
+    (hc : ∀ i, i < m → f (ca + cs * i) = g (ca + cs * i))
+    (w : Nat) (hw : f w = g w) :
+    Gate.applyNat (cxLevel ca cs ta ts m) f w = Gate.applyNat (cxLevel ca cs ta ts m) g w := by
+  by_cases hcase : ∃ i, i < m ∧ w = ta + ts * i
+  · obtain ⟨i, hi, rfl⟩ := hcase
+    rw [cxLevel_at ca cs ta ts hts f m hct i hi, cxLevel_at ca cs ta ts hts g m hct i hi,
+      hc i hi, hw]
+  · simp only [not_exists, not_and] at hcase
+    rw [cxLevel_off ca cs ta ts f w m (fun k hk => hcase k hk),
+      cxLevel_off ca cs ta ts g w m (fun k hk => hcase k hk), hw]
+
+/-- ⚠ THREE conditions, not six: a `CX` has one control. -/
+theorem cxLevel_wellTyped (dim ca cs ta ts : Nat) (h0 : 0 < dim) :
+    ∀ m, (∀ k, k < m → ca + cs * k < dim ∧ ta + ts * k < dim ∧ ca + cs * k ≠ ta + ts * k) →
+      Gate.WellTyped dim (cxLevel ca cs ta ts m) :=
+  ascGate_wellTyped (cxCell ca cs ta ts) h0
+
+theorem toBaseCom_cxLevel {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat)
+    (g : Nat → Circ) (ca cs ta ts : Nat)
+    (hg : ∀ k, (g k).toBaseCom aenv dim env off = some (gateCom dim (cxCell ca cs ta ts k))) :
+    ∀ n, (FormalRV.QParam.unrollAsc g n).toBaseCom aenv dim env off
+        = some (gateCom dim (cxLevel ca cs ta ts n)) :=
+  toBaseCom_unrollAsc_gate aenv env off g (cxCell ca cs ta ts) hg
+
+/-- ⚠⚠ ANTI-VACUITY: the CX level really is not the identity, and `§7`'s `_at` computes it. -/
+theorem cxLevel_at_is_satisfiable :
+    Gate.applyNat (cxLevel 0 1 3 1 3) (fun w => decide (w < 3)) (3 + 1 * 0) = true := by
+  rw [cxLevel_at 0 1 3 1 (by omega) _ 3 (fun i _ j _ => by omega) 0 (by omega)]
+  decide
+
 end FormalRV.QParamSpec.CorpusCcxLevel
