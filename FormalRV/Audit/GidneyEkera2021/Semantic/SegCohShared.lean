@@ -26,11 +26,19 @@
   and together with `QParamCtxCongr`'s CONTEXT half (`specTriple_congr`) they are the three ways two
   artifacts can state the same obligation.
 
-  ⚠ WHAT IS STILL OWED, NAMED.  The congruences are the machinery, not the row.  What remains is
-  the INSTANTIATION: exhibiting the `Renamed`/`DefAgreeOn` witnesses for these two specific
-  artifacts, and matching GE2021's elaborated circuit to the one `Corpus/Lookup/Rows.lean`'s row is
-  about.  §1 below pins that circuit equality at concrete arguments only — a generic `d` needs the
-  induction §1's own note calls for.
+  DISCHARGED 2026-08-28 -- `Semantic/SegCohTransport.lean`.  This paragraph used to read "WHAT IS
+  STILL OWED": the `Renamed`/`DefAgreeOn` witnesses, and matching GE2021's elaborated circuit to
+  `Corpus/Lookup/Rows.lean`'s at a generic `d`.  Both are now proved, and the row
+  (`geSeg_correct`) is closed and counted by the ledger.
+
+  A FOURTH congruence was needed and did not exist: the two blocks are NOT equal even after the
+  rename -- their `requires` and `resource` columns differ -- so no whole-block congruence composes
+  across them.  `QParamSpec/BlockFieldCongr.lean:specTriple_of_fields` supplies it.
+
+  The circuit half turned out NOT to need the induction this file feared.  At the depth the
+  elaborator actually meets, `addrB + (d+1) - 1` REDUCES to `addrB + d`, so the two artifacts unfold
+  to the same `segElabStep` and the same `segLeaf` by `rfl` at a SYMBOLIC `d`
+  (`geSegB_succ_elab` / `geSegB_zero_elab`).
 
   ★ THE DEEP WORK IS ALREADY DEFENV-FREE: `Corpus/Lookup/SegCohNonConst.segChan_run_gen` is about
   the CHANNEL and a data map, mentioning no `SpecBlock` and no `DefEnv`.  The transport should go
@@ -53,11 +61,14 @@ open FormalRV.QParam (elabAt)
 
 ⚠ Pinned at CONCRETE arguments, and that is the honest scope: `elabAt` literalises a call's
 arguments, so the two spellings `addrBase+(d-1)` and `addrBase + d - 1` collapse to the same `Nat`
-only once the arguments are concrete.  A generic statement needs an induction on `d` that compares
-the two evaluations — worth doing, and NOT done here.
+only once the arguments are concrete.  ⚠ THIS PARAGRAPH USED TO END "a generic statement needs an
+induction on `d` ... worth doing, and NOT done here"; that is no longer true, see the ★★ below.
 
 ★ The table is NON-CONSTANT on purpose: a constant table would make the two leaf loops emit the
-same `CX` set for every address and the pin would not distinguish the read from a no-op. -/
+same `CX` set for every address and the pin would not distinguish the read from a no-op.
+
+★★ SUPERSEDED FOR THE GENERIC CASE: `Semantic/SegCohTransport.lean` §4-§5 proves the same equality
+at a SYMBOLIC `d`.  These two concrete pins are kept as the cheap regression on the parse. -/
 
 /-- a table that differs between the two `d = 1` sub-reads. -/
 def shTbl : List (String × (Nat → Nat)) :=

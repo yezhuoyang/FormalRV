@@ -42,9 +42,10 @@ def leafTgt (posB posS segL segS m : Nat) : Nat :=
 
 /-- ★★★★★ **ONE TRIP OF THE TABLE LOOP AT AN ARBITRARY TABLE.**  No `T ≡ 1`: trip `k` emits a
     `CX` exactly when bit `W-1-k` of the row is set. -/
-theorem segLeafCell_elab_gen (W posB posS segL segS ctl base tOff : Nat) (env : VarEnv)
+theorem segLeafCell_elab_gen (genv : GadgetEnv)
+    (W posB posS segL segS ctl base tOff : Nat) (env : VarEnv)
     (aenv : ArrEnv) (f k : Nat) :
-    elabAt lkGadgets aenv (f + 2) (("j", 0 + k) :: env)
+    elabAt genv aenv (f + 2) (("j", 0 + k) :: env)
         (segLeafCell W posB posS segL segS ctl base tOff)
       = (if Nat.testBit (arrAt aenv "T" (tOff + base)) (W - 1 - k)
          then Circ.CX (.lit ctl) (.lit (leafTgt posB posS segL segS (W - 1 - k)))
@@ -76,24 +77,26 @@ theorem segLeafCell_elab_gen (W posB posS segL segS ctl base tOff : Nat) (env : 
       if_neg hb, elab_skip]
 
 /-- **THE LEAF ELABORATES TO THE FOLD, AT AN ARBITRARY TABLE.** -/
-theorem segLeaf_elab_gen (W posB posS segL segS ctl base tOff : Nat) (env : VarEnv)
+theorem segLeaf_elab_gen (genv : GadgetEnv)
+    (W posB posS segL segS ctl base tOff : Nat) (env : VarEnv)
     (aenv : ArrEnv) (f : Nat) :
-    elabAt lkGadgets aenv (f + 3) env (segLeaf W posB posS segL segS ctl base tOff)
+    elabAt genv aenv (f + 3) env (segLeaf W posB posS segL segS ctl base tOff)
       = unrollAsc (fun k =>
           if Nat.testBit (arrAt aenv "T" (tOff + base)) (W - 1 - k)
           then Circ.CX (.lit ctl) (.lit (leafTgt posB posS segL segS (W - 1 - k)))
           else Circ.skip) W := by
   rw [segLeaf, elab_forRange]
-  show unrollAsc (fun k => elabAt lkGadgets aenv (f + 2) (("j", 0 + k) :: env) _) (W - 0) = _
+  show unrollAsc (fun k => elabAt genv aenv (f + 2) (("j", 0 + k) :: env) _) (W - 0) = _
   rw [Nat.sub_zero]
   exact unrollAsc_congr W (fun k _ =>
-    segLeafCell_elab_gen W posB posS segL segS ctl base tOff env aenv f k)
+    segLeafCell_elab_gen genv W posB posS segL segS ctl base tOff env aenv f k)
 
-theorem segLeaf_ground_gen (W posB posS segL segS ctl base tOff : Nat) (env : VarEnv)
+theorem segLeaf_ground_gen (genv : GadgetEnv)
+    (W posB posS segL segS ctl base tOff : Nat) (env : VarEnv)
     (aenv : ArrEnv) (f : Nat) :
-    isGround (elabAt lkGadgets aenv (f + 3) env (segLeaf W posB posS segL segS ctl base tOff))
+    isGround (elabAt genv aenv (f + 3) env (segLeaf W posB posS segL segS ctl base tOff))
       = true := by
-  rw [segLeaf_elab_gen W posB posS segL segS ctl base tOff env aenv f]
+  rw [segLeaf_elab_gen genv W posB posS segL segS ctl base tOff env aenv f]
   refine isGround_unrollAsc (fun k => ?_) W
   by_cases h : Nat.testBit (arrAt aenv "T" (tOff + base)) (W - 1 - k)
   · rw [if_pos h]; rfl
@@ -209,10 +212,13 @@ theorem segB_lowering_gen (d : Nat) :
             (segB 0 W addrB ancB posB posS segL segS ct base tOff cb)
           = elabAt lkGadgets aenv (3 + 3) env (segLeaf W posB posS segL segS ct base tOff) :=
         segB_zero_elab 3 W addrB ancB posB posS segL segS ct base tOff cb env aenv
-      refine ⟨by rw [key]; exact segLeaf_ground_gen W posB posS segL segS ct base tOff env aenv 3,
+      have hgl : isGround (elabAt lkGadgets aenv (3 + 3) env
+          (segLeaf W posB posS segL segS ct base tOff)) = true :=
+        segLeaf_ground_gen lkGadgets W posB posS segL segS ct base tOff env aenv 3
+      refine ⟨by rw [key]; exact hgl,
         leafComG dim W posB posS segL segS ct (arrAt aenv "T" (tOff + base)) W, ?_,
         fun ρ => rfl⟩
-      rw [key, segLeaf_elab_gen W posB posS segL segS ct base tOff env aenv 3]
+      rw [key, segLeaf_elab_gen lkGadgets W posB posS segL segS ct base tOff env aenv 3]
       exact leafComG_toBaseCom dim W posB posS segL segS ct base tOff env aenv W
   | succ d ih =>
       intro W addrB ancB posB posS segL segS ct base tOff cb dim env aenv

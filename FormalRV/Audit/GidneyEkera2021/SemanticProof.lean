@@ -43,3 +43,8 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.CosetPrep
 import FormalRV.Audit.GidneyEkera2021.Semantic.RunwayAdd
 import FormalRV.Audit.GidneyEkera2021.Semantic.MaskedPhaseFlips
 import FormalRV.Audit.GidneyEkera2021.Semantic.SegCohShared
+-- ★ the SPEC-SIDE half of the `unaryQROMSegCoh` transport, discharged: `40_Lookup.prog`'s proved
+--   row carries to `60_GE2021.prog`'s block on the SAME circuit, through the rename / field /
+--   `DefEnv` congruences.  ⚠ Imported HERE because the lakefile has no glob — an unimported module
+--   is never compiled (`unreachable-lean-files-are-never-compiled`).
+import FormalRV.Audit.GidneyEkera2021.Semantic.SegCohTransport

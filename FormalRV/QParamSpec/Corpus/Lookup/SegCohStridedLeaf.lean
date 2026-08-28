@@ -513,7 +513,7 @@ theorem stride_two_leaf_elaborates_to_the_strided_fold :
           if Nat.testBit (arrAt aenvNC "T" (0 + 6)) (3 - 1 - k)
           then Circ.CX (.lit 10) (.lit (leafTgt 4 2 3 0 (3 - 1 - k)))
           else Circ.skip) 3 :=
-  segLeaf_elab_gen 3 4 2 3 0 10 6 0 [] aenvNC 0
+  segLeaf_elab_gen lkGadgets 3 4 2 3 0 10 6 0 [] aenvNC 0
 
 /-- ★★★★★★ **THE EMITTED TARGETS ARE GENUINELY `{4, 6, 8}`** — the strided set, MSB-first.
     `T[6] = 7`, so all three bits fire. -/
