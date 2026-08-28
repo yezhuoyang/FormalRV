@@ -951,6 +951,134 @@ theorem ctrl_binders : cxCtrlReq.binders
        ("v", some ((SExpr.lit 2).pow (.var "n")))] := rfl
 
 
+
+/-- ★★★★★ **THE WRITER'S FOLD IS THE ENCODING** — the one reconciliation both `qclaCtrlInPlace`
+and its standard-layout wrapper need, so it is stated ONCE, over the WIRE LISTS rather than over
+either block's `Band` syntax.
+
+⚠ The artifact lists `qm` and `qcat` LAST while `ctrlEnc` wraps them AROUND the inner four — it
+has to, because `ctrlEnc` IS `cmpEnc0` on a base, which is the only reason `inPlaceGate_action`
+is reusable here at all.  So the two nest oppositely and agree only because the bands are
+disjoint: eight cases, four constant-false folds, two `writeBits` and one one-wire control. -/
+theorem ctrlPre_fold_eq (n qc qa qb st qz qx qm qcat jd ju jv : Nat) (hst : 0 < st)
+    (hab : ∀ i, i < n → ∀ j, j < n → qa + st * i ≠ qb + st * j)
+    (hmb : ∀ i, i < n → ∀ j, j < n → qm + st * i ≠ qb + st * j)
+    (hma : ∀ i, i < n → ∀ j, j < n → qm + st * i ≠ qa + st * j)
+    (hmz : ∀ i, i < n → ∀ j, j ≤ n → qm + st * i ≠ qz + j)
+    (hbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
+    (hmx : ∀ i, i < n → ∀ y, y < n → qm + st * i ≠ qx + y)
+    (hbx : ∀ i, i < n → ∀ y, y < n → qb + st * i ≠ qx + y)
+    (hzx : ∀ y, y < n → ∀ j, j ≤ n → qx + y ≠ qz + j)
+    (haz : ∀ i, i < n → ∀ j, j ≤ n → qa + st * i ≠ qz + j)
+    (hax : ∀ i, i < n → ∀ y, y < n → qa + st * i ≠ qx + y)
+    (hcata : ∀ i, i < n → ∀ j, j < n → qcat + i ≠ qa + st * j)
+    (hcatm : ∀ i, i < n → ∀ j, j < n → qcat + i ≠ qm + st * j)
+    (hccat : ∀ i, i < n → qc ≠ qcat + i)
+    (hcatb : ∀ i, i < n → ∀ j, j < n → qcat + i ≠ qb + st * j)
+    (hcatz : ∀ i, i < n → ∀ j, j ≤ n → qcat + i ≠ qz + j)
+    (hcatx : ∀ i, i < n → ∀ y, y < n → qcat + i ≠ qx + y)
+    (hca : ∀ i, i < n → qc ≠ qa + st * i) (hcb : ∀ i, i < n → qc ≠ qb + st * i)
+    (hcm : ∀ i, i < n → qc ≠ qm + st * i) (hcz : ∀ j, j ≤ n → qc ≠ qz + j)
+    (hcx : ∀ y, y < n → qc ≠ qx + y) :
+    (strideWires qcat 1 n).foldl (fun h y => setAt h y false)
+        ((strideWires qm st n).foldl (fun h y => setAt h y false)
+          ((strideWires qx 1 n).foldl (fun h y => setAt h y false)
+            ((strideWires qz 1 (n + 1)).foldl (fun h y => setAt h y false)
+              (writeBits (strideWires qb st n) jv
+                (writeBits (strideWires qa st n) ju
+                  (writeBits [qc] jd (fun _ => false)))))))
+      = ctrlEnc n qc qa qb st qz qx qm qcat (Nat.testBit jd 0) ju jv 0 0 := by
+  have Pcat : ∀ (g : BasisFn) (w : Nat), (∀ j, j < n → w ≠ qcat + j) →
+      (strideWires qcat 1 n).foldl (fun h y => setAt h y false) g w = g w := by
+    intro g w h
+    refine foldl_setAtBit_notMem false _ _ _ ?_
+    simp only [strideWires, List.mem_map, List.mem_range]
+    rintro ⟨j, hj, he⟩; exact h j hj (by omega)
+  have Pm : ∀ (g : BasisFn) (w : Nat), (∀ i, i < n → w ≠ qm + st * i) →
+      (strideWires qm st n).foldl (fun h y => setAt h y false) g w = g w := by
+    intro g w h
+    refine foldl_setAtBit_notMem false _ _ _ ?_
+    simp only [strideWires, List.mem_map, List.mem_range]
+    rintro ⟨i, hi, he⟩; exact h i hi (by omega)
+  have Px : ∀ (g : BasisFn) (w : Nat), (∀ y, y < n → w ≠ qx + y) →
+      (strideWires qx 1 n).foldl (fun h y => setAt h y false) g w = g w := by
+    intro g w h
+    refine foldl_setAtBit_notMem false _ _ _ ?_
+    simp only [strideWires, List.mem_map, List.mem_range]
+    rintro ⟨y, hy, he⟩; exact h y hy (by omega)
+  have Pz : ∀ (g : BasisFn) (w : Nat), (∀ j, j ≤ n → w ≠ qz + j) →
+      (strideWires qz 1 (n + 1)).foldl (fun h y => setAt h y false) g w = g w := by
+    intro g w h
+    refine foldl_setAtBit_notMem false _ _ _ ?_
+    simp only [strideWires, List.mem_map, List.mem_range]
+    rintro ⟨j, hj, he⟩; exact h j (by omega) (by omega)
+  have Mcat : ∀ (g : BasisFn) (j : Nat), j < n →
+      (strideWires qcat 1 n).foldl (fun h y => setAt h y false) g (qcat + j) = false := by
+    intro g j hj
+    refine foldl_setAtBit_mem false _ _ _ ?_
+    simp only [strideWires, List.mem_map, List.mem_range]
+    exact ⟨j, hj, by omega⟩
+  have Mm : ∀ (g : BasisFn) (i : Nat), i < n →
+      (strideWires qm st n).foldl (fun h y => setAt h y false) g (qm + st * i) = false := by
+    intro g i hi
+    refine foldl_setAtBit_mem false _ _ _ ?_
+    simp only [strideWires, List.mem_map, List.mem_range]
+    exact ⟨i, hi, rfl⟩
+  have Mx : ∀ (g : BasisFn) (y : Nat), y < n →
+      (strideWires qx 1 n).foldl (fun h z => setAt h z false) g (qx + y) = false := by
+    intro g y hy
+    refine foldl_setAtBit_mem false _ _ _ ?_
+    simp only [strideWires, List.mem_map, List.mem_range]
+    exact ⟨y, hy, by omega⟩
+  have Mz : ∀ (g : BasisFn) (j : Nat), j ≤ n →
+      (strideWires qz 1 (n + 1)).foldl (fun h y => setAt h y false) g (qz + j) = false := by
+    intro g j hj
+    refine foldl_setAtBit_mem false _ _ _ ?_
+    simp only [strideWires, List.mem_map, List.mem_range]
+    exact ⟨j, by omega, by omega⟩
+  refine band7_ext n qc qa qb st qz qx qm qcat _ _ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
+  · rw [Pcat _ qc hccat, Pm _ qc hcm, Px _ qc hcx, Pz _ qc hcz,
+      writeBits_stride_off qb st jv n _ qc (fun i hi he => hcb i hi he),
+      writeBits_stride_off qa st ju n _ qc (fun i hi he => hca i hi he),
+      writeBits_one qc jd _, update_eq,
+      ctrlEnc_qc n qc qa qb st qz qx qm qcat _ ju jv 0 0 hcm hcb hcz hcx hca hccat]
+  · intro i hi
+    rw [Pcat _ _ (fun j hj => (hcata j hj i hi).symm),
+      Pm _ _ (fun k hk => (hma k hk i hi).symm),
+      Px _ _ (fun y hy => hax i hi y hy), Pz _ _ (fun j hj => haz i hi j hj),
+      writeBits_stride_off qb st jv n _ _ (fun k hk he => hab i hi k hk he),
+      writeBits_stride_at qa st ju hst n _ i hi,
+      ctrlEnc_qa n qc qa qb st qz qx qm qcat _ ju jv 0 0 i hst hi hma hab haz hax hcata]
+  · intro i hi
+    rw [Pcat _ _ (fun j hj => (hcatb j hj i hi).symm),
+      Pm _ _ (fun k hk => (hmb k hk i hi).symm),
+      Px _ _ (fun y hy => hbx i hi y hy), Pz _ _ (fun j hj => hbz i hi j hj),
+      writeBits_stride_at qb st jv hst n _ i hi,
+      ctrlEnc_qb n qc qa qb st qz qx qm qcat _ ju jv 0 0 i hst hi hbz hbx]
+  · intro i hi
+    rw [Pcat _ _ (fun j hj => (hcatm j hj i hi).symm), Mm _ i hi,
+      ctrlEnc_qm n qc qa qb st qz qx qm qcat _ ju jv 0 0 i hst hi hmb hmz hmx]
+    simp
+  · intro j hj
+    rw [Pcat _ _ (fun k hk => (hcatz k hk j hj).symm),
+      Pm _ _ (fun k hk => (hmz k hk j hj).symm),
+      Px _ _ (fun y hy => (hzx y hy j hj).symm), Mz _ j hj,
+      ctrlEnc_qz n qc qa qb st qz qx qm qcat _ ju jv 0 0 j hj hzx]
+  · intro y hy
+    rw [Pcat _ _ (fun k hk => (hcatx k hk y hy).symm),
+      Pm _ _ (fun k hk => (hmx k hk y hy).symm), Mx _ y hy,
+      ctrlEnc_qx n qc qa qb st qz qx qm qcat _ ju jv 0 0 y hy]
+  · intro j hj
+    rw [Mcat _ j hj,
+      ctrlEnc_qcat n qc qa qb st qz qx qm qcat _ ju jv 0 0 j hj hcatm hcatb hcatz hcatx]
+    simp
+  · intro w h1 h2 h3 h4 h5 h6 h7
+    rw [Pcat _ w h7, Pm _ w h4, Px _ w h6, Pz _ w h5,
+      writeBits_stride_off qb st jv n _ w (fun i hi he => h3 i hi he),
+      writeBits_stride_off qa st ju n _ w (fun i hi he => h2 i hi he),
+      writeBits_one qc jd _, update_neq _ _ _ _ h1,
+      ctrlEnc_off n qc qa qb st qz qx qm qcat _ ju jv 0 0 w h1 h2 h3 h4 h5 h6 h7]
+
 set_option maxHeartbeats 32000000 in
 /-- ★★★★★★ **`80_CainXu2026`'s `qclaCtrlInPlace` MEETS ITS SPEC — THE CONTROLLED ADDER.**
 
@@ -1115,96 +1243,12 @@ theorem qclaCtrlInPlace_correct (F : Nat) (c : Ctx)
       ctrlEnc n qc qa qb st qz qx qm qcat (Nat.testBit jd 0) ju vv mv cv w = false :=
     fun vv mv cv w h1 h2 h3 h4 h5 h6 h7 =>
       ctrlEnc_off n qc qa qb st qz qx qm qcat _ ju vv mv cv w h1 h2 h3 h4 h5 h6 h7
-  -- ★★ THE WRITER'S FOLD IS NOT THE ENCODING'S: the artifact lists `qm`/`qcat` LAST while the
-  --    encoding wraps them AROUND the inner four.  Disjoint bands, so equal — via `band7_ext`.
   have hpre : basisOf cxDefs (F + 2) cc ctrlPre (fun _ => false)
       = ctrlEnc n qc qa qb st qz qx qm qcat (Nat.testBit jd 0) ju jv 0 0 := by
     simp only [basisOf, ctrlPre, hwc, hwa, hwb, hwz, hwx, hwm, hwcat,
       valN_toN (hdd _), valN_toN (huu _), valN_toN (hvv _)]
-    -- ★ the four constant-false folds, peeled or landed on
-    have Pcat : ∀ (g : BasisFn) (w : Nat), (∀ j, j < n → w ≠ qcat + j) →
-        (strideWires qcat 1 n).foldl (fun h y => setAt h y false) g w = g w := by
-      intro g w h
-      refine foldl_setAtBit_notMem false _ _ _ ?_
-      simp only [strideWires, List.mem_map, List.mem_range]
-      rintro ⟨j, hj, he⟩; exact h j hj (by omega)
-    have Pm : ∀ (g : BasisFn) (w : Nat), (∀ i, i < n → w ≠ qm + st * i) →
-        (strideWires qm st n).foldl (fun h y => setAt h y false) g w = g w := by
-      intro g w h
-      refine foldl_setAtBit_notMem false _ _ _ ?_
-      simp only [strideWires, List.mem_map, List.mem_range]
-      rintro ⟨i, hi, he⟩; exact h i hi (by omega)
-    have Px : ∀ (g : BasisFn) (w : Nat), (∀ y, y < n → w ≠ qx + y) →
-        (strideWires qx 1 n).foldl (fun h y => setAt h y false) g w = g w := by
-      intro g w h
-      refine foldl_setAtBit_notMem false _ _ _ ?_
-      simp only [strideWires, List.mem_map, List.mem_range]
-      rintro ⟨y, hy, he⟩; exact h y hy (by omega)
-    have Pz : ∀ (g : BasisFn) (w : Nat), (∀ j, j ≤ n → w ≠ qz + j) →
-        (strideWires qz 1 (n + 1)).foldl (fun h y => setAt h y false) g w = g w := by
-      intro g w h
-      refine foldl_setAtBit_notMem false _ _ _ ?_
-      simp only [strideWires, List.mem_map, List.mem_range]
-      rintro ⟨j, hj, he⟩; exact h j (by omega) (by omega)
-    have Mcat : ∀ (g : BasisFn) (j : Nat), j < n →
-        (strideWires qcat 1 n).foldl (fun h y => setAt h y false) g (qcat + j) = false := by
-      intro g j hj
-      refine foldl_setAtBit_mem false _ _ _ ?_
-      simp only [strideWires, List.mem_map, List.mem_range]
-      exact ⟨j, hj, by omega⟩
-    have Mm : ∀ (g : BasisFn) (i : Nat), i < n →
-        (strideWires qm st n).foldl (fun h y => setAt h y false) g (qm + st * i) = false := by
-      intro g i hi
-      refine foldl_setAtBit_mem false _ _ _ ?_
-      simp only [strideWires, List.mem_map, List.mem_range]
-      exact ⟨i, hi, rfl⟩
-    have Mx : ∀ (g : BasisFn) (y : Nat), y < n →
-        (strideWires qx 1 n).foldl (fun h z => setAt h z false) g (qx + y) = false := by
-      intro g y hy
-      refine foldl_setAtBit_mem false _ _ _ ?_
-      simp only [strideWires, List.mem_map, List.mem_range]
-      exact ⟨y, hy, by omega⟩
-    have Mz : ∀ (g : BasisFn) (j : Nat), j ≤ n →
-        (strideWires qz 1 (n + 1)).foldl (fun h y => setAt h y false) g (qz + j) = false := by
-      intro g j hj
-      refine foldl_setAtBit_mem false _ _ _ ?_
-      simp only [strideWires, List.mem_map, List.mem_range]
-      exact ⟨j, by omega, by omega⟩
-    refine band7_ext n qc qa qb st qz qx qm qcat _ _ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
-    · rw [Pcat _ qc hccat, Pm _ qc hcm, Px _ qc hcx, Pz _ qc hcz,
-        writeBits_stride_off qb st jv n _ qc (fun i hi he => hcb i hi he),
-        writeBits_stride_off qa st ju n _ qc (fun i hi he => hca i hi he),
-        writeBits_one qc jd _, update_eq, Rqc jv 0 0]
-    · intro i hi
-      rw [Pcat _ _ (fun j hj => (hcata j hj i hi).symm),
-        Pm _ _ (fun k hk => (hma k hk i hi).symm),
-        Px _ _ (fun y hy => hax i hi y hy), Pz _ _ (fun j hj => haz i hi j hj),
-        writeBits_stride_off qb st jv n _ _ (fun k hk he => hab i hi k hk he),
-        writeBits_stride_at qa st ju hst n _ i hi, Rqa jv 0 0 i hi]
-    · intro i hi
-      rw [Pcat _ _ (fun j hj => (hcatb j hj i hi).symm),
-        Pm _ _ (fun k hk => (hmb k hk i hi).symm),
-        Px _ _ (fun y hy => hbx i hi y hy), Pz _ _ (fun j hj => hbz i hi j hj),
-        writeBits_stride_at qb st jv hst n _ i hi, Rqb jv 0 0 i hi]
-    · intro i hi
-      rw [Pcat _ _ (fun j hj => (hcatm j hj i hi).symm), Mm _ i hi, Rqm jv 0 0 i hi]
-      simp
-    · intro j hj
-      rw [Pcat _ _ (fun k hk => (hcatz k hk j hj).symm),
-        Pm _ _ (fun k hk => (hmz k hk j hj).symm),
-        Px _ _ (fun y hy => (hzx y hy j hj).symm), Mz _ j hj, Rqz jv 0 0 j hj]
-    · intro y hy
-      rw [Pcat _ _ (fun k hk => (hcatx k hk y hy).symm),
-        Pm _ _ (fun k hk => (hmx k hk y hy).symm), Mx _ y hy, Rqx jv 0 0 y hy]
-    · intro j hj
-      rw [Mcat _ j hj, Rqcat jv 0 0 j hj]
-      simp
-    · intro w h1 h2 h3 h4 h5 h6 h7
-      rw [Pcat _ w h7, Pm _ w h4, Px _ w h6, Pz _ w h5,
-        writeBits_stride_off qb st jv n _ w (fun i hi he => h3 i hi he),
-        writeBits_stride_off qa st ju n _ w (fun i hi he => h2 i hi he),
-        writeBits_one qc jd _, update_neq _ _ _ _ h1,
-        Roff jv 0 0 w h1 h2 h3 h4 h5 h6 h7]
+    exact ctrlPre_fold_eq n qc qa qb st qz qx qm qcat jd ju jv hst hab hmb hma hmz hbz hmx
+      hbx hzx haz hax hcata hcatm hccat hcatb hcatz hcatx hca hcb hcm hcz hcx
   have hact : Gate.applyNat (ctrlInPlaceGate n lg qc qa qb st qz qx qm qcat)
       (basisOf cxDefs (F + 2) cc ctrlPre (fun _ => false))
       = ctrlEnc n qc qa qb st qz qx qm qcat (Nat.testBit jd 0) ju
@@ -1345,5 +1389,283 @@ red on one of them. -/
 theorem qclaCtrlInPlace_control_matters :
     (5 + 0 * 3) % 2 ^ 4 = 5 ∧ (5 + 1 * 3) % 2 ^ 4 = 8 := by
   refine ⟨by decide, by decide⟩
+
+
+/-! ## §9 `qclaCtrlInPlaceStd` — the CONTIGUOUS layout
+
+      qclaCtrlInPlace(n, lg, 0, 1, n + 1, 1, 2*n + 1, 3*n + 2, 4*n + 2, 5*n + 2)
+
+★ The seven bands TILE `0 … 6n+1` with no gap and no overlap, so all 21 separations are `omega`
+from the block's single `6*n + 2 ≤ dim` — which is why this block's `requires` was sound where the
+general one's was not. -/
+
+def sdCBand : Band := .one .q (.lit 0)
+
+def sdABand : Band := .range .q (.lit 1) ((SExpr.var "n").add (.lit 1))
+
+def sdBBand : Band :=
+  .range .q ((SExpr.var "n").add (.lit 1)) (((SExpr.lit 2).mul (.var "n")).add (.lit 1))
+
+def sdZBand : Band :=
+  .range .q (((SExpr.lit 2).mul (.var "n")).add (.lit 1))
+    (((SExpr.lit 3).mul (.var "n")).add (.lit 2))
+
+def sdXBand : Band :=
+  .range .q (((SExpr.lit 3).mul (.var "n")).add (.lit 2))
+    (((SExpr.lit 4).mul (.var "n")).add (.lit 2))
+
+def sdMBand : Band :=
+  .range .q (((SExpr.lit 4).mul (.var "n")).add (.lit 2))
+    (((SExpr.lit 5).mul (.var "n")).add (.lit 2))
+
+def sdCatBand : Band :=
+  .range .q (((SExpr.lit 5).mul (.var "n")).add (.lit 2))
+    (((SExpr.lit 6).mul (.var "n")).add (.lit 2))
+
+def sdPre : Writer :=
+  .tensor (.tensor (.tensor (.tensor (.tensor (.tensor
+    (.ketE (.var "d") sdCBand) (.ketE (.var "u") sdABand)) (.ketE (.var "v") sdBBand))
+    (.ketConst false sdZBand)) (.ketConst false sdXBand)) (.ketConst false sdMBand))
+    (.ketConst false sdCatBand)
+
+def sdPost : Writer :=
+  .tensor (.tensor (.tensor (.tensor (.tensor (.tensor
+    (.ketE (.var "d") sdCBand) (.ketE (.var "u") sdABand))
+    (.ketE (SExpr.mod ((SExpr.var "v").add ((SExpr.var "d").mul (.var "u")))
+      ((SExpr.lit 2).pow (.var "n"))) sdBBand))
+    (.ketConst false sdZBand)) (.ketConst false sdXBand)) (.ketConst false sdMBand))
+    (.ketConst false sdCatBand)
+
+qparmspec_def cxCtrlStdReq from "FormalRV/Audit/CainXu2026/80_CainXu2026.prog"
+  for "qclaCtrlInPlaceStd"
+
+/-- ⚠ ANTI-DRIFT.  `specTriple` reads a MISSING `ensures` as **False**. -/
+theorem cxCtrlStdReq_is_a_full_triple :
+    (cxCtrlStdReq.assumes.isSome && cxCtrlStdReq.ensures.isSome) = true := rfl
+
+theorem sd_assumes : cxCtrlStdReq.assumes = some { ket := .w sdPre } := rfl
+
+theorem sd_ensures : cxCtrlStdReq.ensures = some { ket := .w sdPost } := rfl
+
+theorem sd_binders : cxCtrlStdReq.binders = cxCtrlReq.binders := rfl
+
+theorem qclaCtrlInPlaceStd_lower (dim n lg F : Nat) (env venv : VarEnv) :
+    (elabAt cxGadgets [] (F + 27) env
+        (Circ.call "qclaCtrlInPlaceStd" [GExpr.lit n, GExpr.lit lg]
+          (MapExpr.gen (GExpr.var "#i")))).toBaseCom [] dim venv 0
+      = some (gateCom dim
+          (ctrlInPlaceGate n lg 0 1 (n + 1) 1 (2 * n + 1) (3 * n + 2) (4 * n + 2)
+            (5 * n + 2))) := by
+  have hel : elabAt cxGadgets [] (F + 27) env
+      (Circ.call "qclaCtrlInPlaceStd" [GExpr.lit n, GExpr.lit lg]
+        (MapExpr.gen (GExpr.var "#i")))
+      = elabAt cxGadgets [] (F + 26) env
+          (Circ.call "qclaCtrlInPlace"
+            [GExpr.lit n, GExpr.lit lg, GExpr.lit 0, GExpr.lit 1, GExpr.lit (n + 1),
+             GExpr.lit 1, GExpr.lit (2 * n + 1), GExpr.lit (3 * n + 2), GExpr.lit (4 * n + 2),
+             GExpr.lit (5 * n + 2)]
+            (MapExpr.gen (GExpr.var "#i"))) := rfl
+  rw [hel]
+  exact qclaCtrlInPlace_lower dim n lg 0 1 (n + 1) 1 (2 * n + 1) (3 * n + 2) (4 * n + 2)
+    (5 * n + 2) F env venv
+
+set_option maxHeartbeats 32000000 in
+/-- ★★★★★★ **`qclaCtrlInPlaceStd` MEETS ITS SPEC.** -/
+theorem qclaCtrlInPlaceStd_correct (F : Nat) (c : Ctx) (dim n lg : Nat)
+    (h2n : 2 < n) (hlo : 2 ^ lg ≤ n) (hhi : n < 2 * 2 ^ lg) (hdim : 6 * n + 2 ≤ dim)
+    (hn : c.lookupVar "n" = ((n : Nat) : ℂ)) :
+    specTriple cxCtrlStdReq cxDefs (F + 2) c dim
+      (gateCom dim (ctrlInPlaceGate n lg 0 1 (n + 1) 1 (2 * n + 1) (3 * n + 2) (4 * n + 2)
+        (5 * n + 2))) := by
+  have hwt := ctrlInPlaceGate_wellTyped dim n lg 0 1 (n + 1) 1 (2 * n + 1) (3 * n + 2)
+    (4 * n + 2) (5 * n + 2) (by omega) h2n hlo hhi (by omega) (by omega) (by omega)
+    (by omega) (by omega) (by omega) (by omega)
+    (by intro i _ j _; omega) (by intro i _ j _; omega) (by intro i _ j _; omega)
+    (by intro i _ j _; omega) (by intro i _ y _; omega) (by intro i _ y _; omega)
+    (by intro y _ j _; omega) (by intro i _ j _; omega) (by intro i _ j _; omega)
+    (by intro i _; omega)
+  refine specTriple_of_basis_relabel cxCtrlStdReq cxDefs (F + 2) c dim _ sdPre sdPost
+    (fun c' => Gate.applyNat (ctrlInPlaceGate n lg 0 1 (n + 1) 1 (2 * n + 1) (3 * n + 2)
+        (4 * n + 2) (5 * n + 2))
+      (basisOf cxDefs (F + 2) c' sdPre (fun _ => false)))
+    rfl rfl rfl rfl ?_
+  rw [sd_binders, ctrl_binders]
+  intro jd hjd ju hju jv hjv
+  set cc : Ctx :=
+    ((c.withVar "d" ((jd : Nat) : ℂ)).withVar "u" ((ju : Nat) : ℂ)).withVar "v"
+      ((jv : Nat) : ℂ) with hcc
+  have hnn : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "n") = ((n : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc, ← hn]; rfl)
+  have hdd : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "d") = ((jd : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc]; rfl)
+  have huu : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "u") = ((ju : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc]; rfl)
+  have hvv : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "v") = ((jv : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc]; rfl)
+  have hd2 : jd < 2 := by
+    rw [valN_toN (valN_lit cxDefs (F + 2) c 2)] at hjd; exact hjd
+  have hu2 : ju < 2 ^ n := by
+    rw [valN_toN (valN_pow cxDefs (F + 2) _ _ _ 2 n (valN_lit _ _ _ _)
+      (valN_var _ _ _ _ _ (by rw [← hn]; rfl)))] at hju
+    exact hju
+  have hv2 : jv < 2 ^ n := by
+    rw [valN_toN (valN_pow cxDefs (F + 2) _ _ _ 2 n (valN_lit _ _ _ _)
+      (valN_var _ _ _ _ _ (by rw [← hn]; rfl)))] at hjv
+    exact hjv
+  have hwc : Band.wires cxDefs (F + 2) cc sdCBand = [0] :=
+    wires_one_q cxDefs (F + 2) cc _ 0 (valN_lit _ _ _ _)
+  have hwa : Band.wires cxDefs (F + 2) cc sdABand = strideWires 1 1 n := by
+    rw [sdABand, wires_range_q cxDefs (F + 2) cc _ _ 1 (n + 1) (valN_lit _ _ _ _)
+      (valN_add _ _ _ _ _ n 1 (hnn _) (valN_lit _ _ _ _))]
+    congr 1
+  have hwb : Band.wires cxDefs (F + 2) cc sdBBand = strideWires (n + 1) 1 n := by
+    rw [sdBBand, wires_range_q cxDefs (F + 2) cc _ _ (n + 1) (2 * n + 1)
+      (valN_add _ _ _ _ _ n 1 (hnn _) (valN_lit _ _ _ _))
+      (valN_add _ _ _ _ _ (2 * n) 1 (valN_mul _ _ _ _ _ 2 n (valN_lit _ _ _ _) (hnn _))
+        (valN_lit _ _ _ _))]
+    congr 1; omega
+  have hwz : Band.wires cxDefs (F + 2) cc sdZBand = strideWires (2 * n + 1) 1 (n + 1) := by
+    rw [sdZBand, wires_range_q cxDefs (F + 2) cc _ _ (2 * n + 1) (3 * n + 2)
+      (valN_add _ _ _ _ _ (2 * n) 1 (valN_mul _ _ _ _ _ 2 n (valN_lit _ _ _ _) (hnn _))
+        (valN_lit _ _ _ _))
+      (valN_add _ _ _ _ _ (3 * n) 2 (valN_mul _ _ _ _ _ 3 n (valN_lit _ _ _ _) (hnn _))
+        (valN_lit _ _ _ _))]
+    congr 1; omega
+  have hwx : Band.wires cxDefs (F + 2) cc sdXBand = strideWires (3 * n + 2) 1 n := by
+    rw [sdXBand, wires_range_q cxDefs (F + 2) cc _ _ (3 * n + 2) (4 * n + 2)
+      (valN_add _ _ _ _ _ (3 * n) 2 (valN_mul _ _ _ _ _ 3 n (valN_lit _ _ _ _) (hnn _))
+        (valN_lit _ _ _ _))
+      (valN_add _ _ _ _ _ (4 * n) 2 (valN_mul _ _ _ _ _ 4 n (valN_lit _ _ _ _) (hnn _))
+        (valN_lit _ _ _ _))]
+    congr 1; omega
+  have hwm : Band.wires cxDefs (F + 2) cc sdMBand = strideWires (4 * n + 2) 1 n := by
+    rw [sdMBand, wires_range_q cxDefs (F + 2) cc _ _ (4 * n + 2) (5 * n + 2)
+      (valN_add _ _ _ _ _ (4 * n) 2 (valN_mul _ _ _ _ _ 4 n (valN_lit _ _ _ _) (hnn _))
+        (valN_lit _ _ _ _))
+      (valN_add _ _ _ _ _ (5 * n) 2 (valN_mul _ _ _ _ _ 5 n (valN_lit _ _ _ _) (hnn _))
+        (valN_lit _ _ _ _))]
+    congr 1; omega
+  have hwcat : Band.wires cxDefs (F + 2) cc sdCatBand = strideWires (5 * n + 2) 1 n := by
+    rw [sdCatBand, wires_range_q cxDefs (F + 2) cc _ _ (5 * n + 2) (6 * n + 2)
+      (valN_add _ _ _ _ _ (5 * n) 2 (valN_mul _ _ _ _ _ 5 n (valN_lit _ _ _ _) (hnn _))
+        (valN_lit _ _ _ _))
+      (valN_add _ _ _ _ _ (6 * n) 2 (valN_mul _ _ _ _ _ 6 n (valN_lit _ _ _ _) (hnn _))
+        (valN_lit _ _ _ _))]
+    congr 1; omega
+  have hSum : toN (SExpr.evalF cxDefs (F + 2) cc
+      (SExpr.mod ((SExpr.var "v").add ((SExpr.var "d").mul (.var "u")))
+        ((SExpr.lit 2).pow (.var "n"))))
+      = (jv + jd * ju) % 2 ^ n :=
+    valN_toN (valN_mod _ _ _ _ _ (jv + jd * ju) (2 ^ n)
+      (valN_add _ _ _ _ _ jv (jd * ju) (hvv _)
+        (valN_mul _ _ _ _ _ jd ju (hdd _) (huu _)))
+      (valN_pow _ _ _ _ _ 2 n (valN_lit _ _ _ _) (hnn _)) (Nat.two_pow_pos n))
+  have hpre : basisOf cxDefs (F + 2) cc sdPre (fun _ => false)
+      = ctrlEnc n 0 1 (n + 1) 1 (2 * n + 1) (3 * n + 2) (4 * n + 2) (5 * n + 2)
+          (Nat.testBit jd 0) ju jv 0 0 := by
+    simp only [basisOf, sdPre, hwc, hwa, hwb, hwz, hwx, hwm, hwcat,
+      valN_toN (hdd _), valN_toN (huu _), valN_toN (hvv _)]
+    exact ctrlPre_fold_eq n 0 1 (n + 1) 1 (2 * n + 1) (3 * n + 2) (4 * n + 2) (5 * n + 2)
+      jd ju jv (by omega)
+      (by intro i _ j _; omega) (by intro i _ j _; omega) (by intro i _ j _; omega)
+      (by intro i _ j _; omega) (by intro i _ j _; omega) (by intro i _ y _; omega)
+      (by intro i _ y _; omega) (by intro y _ j _; omega) (by intro i _ j _; omega)
+      (by intro i _ y _; omega) (by intro i _ j _; omega) (by intro i _ j _; omega)
+      (by intro i _; omega) (by intro i _ j _; omega) (by intro i _ j _; omega)
+      (by intro i _ y _; omega) (by intro i _; omega) (by intro i _; omega)
+      (by intro i _; omega) (by intro j _; omega) (by intro y _; omega)
+  have hact : Gate.applyNat (ctrlInPlaceGate n lg 0 1 (n + 1) 1 (2 * n + 1) (3 * n + 2)
+      (4 * n + 2) (5 * n + 2)) (basisOf cxDefs (F + 2) cc sdPre (fun _ => false))
+      = ctrlEnc n 0 1 (n + 1) 1 (2 * n + 1) (3 * n + 2) (4 * n + 2) (5 * n + 2)
+          (Nat.testBit jd 0) ju ((jv + jd * ju) % 2 ^ n) 0 0 := by
+    rw [hpre]
+    exact ctrlInPlaceGate_action n lg 0 1 (n + 1) 1 (2 * n + 1) (3 * n + 2) (4 * n + 2)
+      (5 * n + 2) jd ju jv (by omega) h2n hlo hhi hd2 hu2 hv2
+      (by intro i _ j _; omega) (by intro i _ j _; omega) (by intro i _ j _; omega)
+      (by intro i _ j _; omega) (by intro i _ j _; omega) (by intro i _ y _; omega)
+      (by intro i _ y _; omega) (by intro y _ j _; omega) (by intro i _ j _; omega)
+      (by intro i _ y _; omega) (by intro i _ j _; omega) (by intro i _ j _; omega)
+      (by intro i _; omega) (by intro i _ j _; omega) (by intro i _ j _; omega)
+      (by intro i _ y _; omega) (by intro i _; omega) (by intro i _; omega)
+      (by intro i _; omega) (by intro j _; omega) (by intro y _; omega)
+  refine ⟨?_, ?_⟩
+  · intro q hq
+    simp only [writerCells, sdPost, hwc, hwa, hwb, hwz, hwx, hwm, hwcat,
+      valN_toN (hdd _), valN_toN (huu _), hSum, List.mem_append] at hq
+    dsimp only
+    rw [hact]
+    rcases hq with ((((((hq | hq) | hq) | hq) | hq) | hq) | hq)
+    · simp only [List.zipIdx, List.map_cons, List.map_nil, List.mem_cons,
+        List.not_mem_nil, or_false] at hq
+      subst hq
+      exact ⟨by omega, ctrlEnc_qc n 0 1 (n + 1) 1 (2 * n + 1) (3 * n + 2) (4 * n + 2)
+        (5 * n + 2) _ ju _ 0 0 (by intro i _; omega) (by intro i _; omega)
+        (by intro j _; omega) (by intro y _; omega) (by intro i _; omega)
+        (by intro i _; omega)⟩
+    · obtain ⟨r, hr, hre⟩ := List.mem_map.mp hq
+      obtain ⟨hlt, hval⟩ := stride_zipIdx_mem 1 1 n r hr
+      subst hre
+      refine ⟨by rw [hval]; omega, ?_⟩
+      rw [hval]
+      exact ctrlEnc_qa n 0 1 (n + 1) 1 (2 * n + 1) (3 * n + 2) (4 * n + 2) (5 * n + 2) _ ju
+        _ 0 0 r.2 (by omega) hlt (by intro i _ j _; omega) (by intro i _ j _; omega)
+        (by intro i _ j _; omega) (by intro i _ y _; omega) (by intro j _ i _; omega)
+    · obtain ⟨r, hr, hre⟩ := List.mem_map.mp hq
+      obtain ⟨hlt, hval⟩ := stride_zipIdx_mem (n + 1) 1 n r hr
+      subst hre
+      refine ⟨by rw [hval]; omega, ?_⟩
+      rw [hval]
+      exact ctrlEnc_qb n 0 1 (n + 1) 1 (2 * n + 1) (3 * n + 2) (4 * n + 2) (5 * n + 2) _ ju
+        _ 0 0 r.2 (by omega) hlt (by intro i _ j _; omega) (by intro i _ y _; omega)
+    · obtain ⟨r, hr, hre⟩ := List.mem_map.mp hq
+      obtain ⟨hlt, hval⟩ := stride_zipIdx_mem (2 * n + 1) 1 (n + 1) r hr
+      subst hre
+      refine ⟨by rw [hval]; omega, ?_⟩
+      rw [hval, show 2 * n + 1 + 1 * r.2 = 2 * n + 1 + r.2 from by ring]
+      exact ctrlEnc_qz n 0 1 (n + 1) 1 (2 * n + 1) (3 * n + 2) (4 * n + 2) (5 * n + 2) _ ju
+        _ 0 0 r.2 (by omega) (by intro y _ j _; omega)
+    · obtain ⟨r, hr, hre⟩ := List.mem_map.mp hq
+      obtain ⟨hlt, hval⟩ := stride_zipIdx_mem (3 * n + 2) 1 n r hr
+      subst hre
+      refine ⟨by rw [hval]; omega, ?_⟩
+      rw [hval, show 3 * n + 2 + 1 * r.2 = 3 * n + 2 + r.2 from by ring]
+      exact ctrlEnc_qx n 0 1 (n + 1) 1 (2 * n + 1) (3 * n + 2) (4 * n + 2) (5 * n + 2) _ ju
+        _ 0 0 r.2 hlt
+    · obtain ⟨r, hr, hre⟩ := List.mem_map.mp hq
+      obtain ⟨hlt, hval⟩ := stride_zipIdx_mem (4 * n + 2) 1 n r hr
+      subst hre
+      refine ⟨by rw [hval]; omega, ?_⟩
+      rw [hval, show 4 * n + 2 + 1 * r.2 = 4 * n + 2 + 1 * r.2 from rfl,
+        ctrlEnc_qm n 0 1 (n + 1) 1 (2 * n + 1) (3 * n + 2) (4 * n + 2) (5 * n + 2) _ ju
+          _ 0 0 r.2 (by omega) hlt (by intro i _ j _; omega) (by intro i _ j _; omega)
+          (by intro i _ y _; omega)]
+      simp
+    · obtain ⟨r, hr, hre⟩ := List.mem_map.mp hq
+      obtain ⟨hlt, hval⟩ := stride_zipIdx_mem (5 * n + 2) 1 n r hr
+      subst hre
+      refine ⟨by rw [hval]; omega, ?_⟩
+      rw [hval, show 5 * n + 2 + 1 * r.2 = 5 * n + 2 + r.2 from by ring,
+        ctrlEnc_qcat n 0 1 (n + 1) 1 (2 * n + 1) (3 * n + 2) (4 * n + 2) (5 * n + 2) _ ju
+          _ 0 0 r.2 hlt (by intro i _ j _; omega) (by intro i _ j _; omega)
+          (by intro i _ j _; omega) (by intro i _ y _; omega)]
+      simp
+  · dsimp only
+    exact c_eval_gateCom _ hwt _
+
+/-- the witness context -- only `n` is needed, the layout being fixed by the wrapper. -/
+noncomputable def sdCtx : Ctx := { vars := [("n", ((4 : Nat) : ℂ))] }
+
+/-- ⚠⚠ **THE ANTI-VACUITY WITNESS**, at the block's own declared width `6·4 + 2 = 26`.
+★ The seven bands TILE `0 … 25` — no gap, no overlap — so every separation is TIGHT. -/
+theorem qclaCtrlInPlaceStd_is_satisfiable (F G : Nat) :
+    ∃ C : BaseCom 26,
+      (elabAt cxGadgets [] (G + 27) []
+          (Circ.call "qclaCtrlInPlaceStd" [GExpr.lit 4, GExpr.lit 2]
+            (MapExpr.gen (GExpr.var "#i")))).toBaseCom [] 26 [] 0 = some C
+        ∧ specTriple cxCtrlStdReq cxDefs (F + 2) sdCtx 26 C :=
+  ⟨gateCom 26 (ctrlInPlaceGate 4 2 0 1 5 1 9 14 18 22),
+   qclaCtrlInPlaceStd_lower 26 4 2 G [] [],
+   qclaCtrlInPlaceStd_correct F sdCtx 26 4 2 (by omega) (by norm_num) (by norm_num)
+     (by omega) rfl⟩
 
 end FormalRV.Audit.CainXu2026.SemanticProof
