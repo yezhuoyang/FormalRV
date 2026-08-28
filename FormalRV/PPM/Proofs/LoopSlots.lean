@@ -1128,6 +1128,85 @@ theorem cellAt_is_H (dim base n k : Nat) (hk : k < n) (hfit : base + 10 * n + 2 
 #print axioms avoidsRot_slots
 #print axioms cellAt_is_H
 
+
+/-! ## §19 ★★★★★★ **THE RUNNING STATE, AND THE JUNK SET**
+
+★ `chain_forgets` wants trip `k`'s contract at the state the earlier trips produce.  Three facts
+carry across a prefix: hermiticity, the parity ancilla's cleanliness, and trip `k`'s records being
+untouched.  The first two ride the channel equality; the third is §17's structural `AvoidsWire`. -/
+
+/-- Trip `k`'s nine records, in `cellJunk`'s own order. -/
+def cellRecs (base n k : Nat) : List Nat :=
+  [recW base n k 1, recW base n k 2, recW base n k 0,
+   recW base n k 4, recW base n k 5, recW base n k 3,
+   recW base n k 7, recW base n k 8, recW base n k 6]
+
+/-- ★ `cellJunk` puts the shared ancilla second-to-last; the chain wants it last.  One adjacent
+swap. -/
+theorem cellJunk_perm (base n k : Nat) :
+    (cellJunk base n k).Perm (cellRecs base n k ++ [abW base n]) := by
+  show ([recW base n k 1, recW base n k 2, recW base n k 0,
+         recW base n k 4, recW base n k 5, recW base n k 3,
+         recW base n k 7, recW base n k 8] ++ [abW base n, recW base n k 6]).Perm
+       ([recW base n k 1, recW base n k 2, recW base n k 0,
+         recW base n k 4, recW base n k 5, recW base n k 3,
+         recW base n k 7, recW base n k 8] ++ [recW base n k 6, abW base n])
+  exact List.Perm.append_left _ (List.Perm.swap _ _ [])
+
+/-- ★ The cell avoids every wire it does not name. -/
+theorem avoidsWire_cellAt (dim base n k w : Nat)
+    (hwQ : w ≠ base + k) (hwA : w ≠ abW base n) (hwM : w ≠ anW base n)
+    (hwR : ∀ j, j < 9 → w ≠ recW base n k j) :
+    AvoidsWire dim w (cellAt dim base n k) :=
+  avoidsWire_rotZComFlat dim _ _ _ _ _ _ w _ hwQ hwA hwM
+    (hwR 0 (by omega)) (hwR 1 (by omega)) (hwR 2 (by omega))
+    (avoidsWire_rotXComFlat dim _ _ _ _ _ _ w _ hwQ hwA hwM
+      (hwR 3 (by omega)) (hwR 4 (by omega)) (hwR 5 (by omega))
+      (avoidsWire_quarterRotZComEmitted dim _ _ _ _ _ _ w hwQ hwA hwM
+        (hwR 6 (by omega)) (hwR 7 (by omega)) (hwR 8 (by omega))))
+
+/-- ★★★★★ **THE CELL GIVES THE PARITY ANCILLA BACK CLEAN.**  Via the channel equality to
+`hGadgetCom`, whose §9 proof of this is already done. -/
+theorem cellAt_preserves_M (dim base n k : Nat) (hk : k < n) (hfit : base + 10 * n + 2 ≤ dim)
+    (σ : DensityMat dim) (hσ : CleanAt dim (anW base n) σ) :
+    CleanAt dim (anW base n) (c_eval (cellAt dim base n k) σ) := by
+  have hMQ : anW base n ≠ base + k := by simp only [anW]; omega
+  -- ⚠ `rw [hCellComFlat_is_hGadget …]` does NOT fire: `cellAt` is a `def`, so the flat shape is not
+  --   syntactically present.  Naming it as a `have` lets UNIFICATION unfold it.
+  have h1 : c_eval (cellAt dim base n k) σ
+      = c_eval (RotCompose.hGadgetComEmitted dim (base + k) (abW base n) (anW base n)
+          (recW base n k 0) (recW base n k 1) (recW base n k 2)
+          (recW base n k 3) (recW base n k 4) (recW base n k 5)
+          (recW base n k 6) (recW base n k 7) (recW base n k 8)
+          (frameZCom dim (base + k)) (frameXCom dim (base + k))) σ :=
+    hCellComFlat_is_hGadget dim (abW base n) (anW base n) (base + k)
+      (recW base n k 0) (recW base n k 1) (recW base n k 2)
+      (recW base n k 3) (recW base n k 4) (recW base n k 5)
+      (recW base n k 6) (recW base n k 7) (recW base n k 8) σ
+  rw [h1,
+      RotCompose.hGadgetComEmitted_eval dim (base + k) (abW base n) (anW base n)
+        (recW base n k 0) (recW base n k 1) (recW base n k 2)
+        (recW base n k 3) (recW base n k 4) (recW base n k 5)
+        (recW base n k 6) (recW base n k 7) (recW base n k 8)
+        (by omega) (by simp only [abW]; omega) (Ne.symm hMQ)
+        (by simp only [recW, mbW]; omega) (by simp only [recW, mbW]; omega)
+        (by simp only [recW, mbW]; omega)
+        (frameZCom dim (base + k)) (frameXCom dim (base + k))
+        (frameZ_channel dim (base + k)) (frameX_channel dim (base + k)) σ]
+  exact RotCompose.cleanAt_hGadgetCom dim (base + k) (abW base n) (anW base n)
+    (recW base n k 0) (recW base n k 1) (recW base n k 2)
+    (recW base n k 3) (recW base n k 4) (recW base n k 5)
+    (recW base n k 6) (recW base n k 7) (recW base n k 8)
+    (rotWires_at_trip dim base n k 0 hk (by omega) hfit)
+    (rotWires_at_trip dim base n k 1 hk (by omega) hfit)
+    (rotWires_at_trip dim base n k 2 hk (by omega) hfit)
+    (frameZCom dim (base + k))
+    (avoidsWire_frameZCom dim (base + k) (anW base n) hMQ) σ hσ
+
+#print axioms cellJunk_perm
+#print axioms avoidsWire_cellAt
+#print axioms cellAt_preserves_M
+
 #print axioms useq3_congr
 #print axioms hCellSym_alloc
 #print axioms hCellCirc_lower
