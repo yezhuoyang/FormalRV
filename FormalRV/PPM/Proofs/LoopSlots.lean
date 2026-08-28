@@ -1444,6 +1444,20 @@ theorem nparH_compiled_specTriple (b : SpecBlock) (de : DefEnv) (F : Nat) (c : C
 #print axioms cleanAt_zeroKet
 #print axioms nparH_compiled_specTriple
 
+
+/-- ★ The `assumes` band `|0⟩_q[BE, BE+NE)` has `toVec = |0…0⟩`, whatever the band expressions are.
+★ Lifted verbatim out of `CorpusRail.specTriple_of_hband`'s `hpre` step, which needed it inline;
+it is generic in `BE`/`NE` and so discharges `nparH_compiled_specTriple`'s `hzero` directly. -/
+theorem toVec_zeroBand (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) (BE NE : SExpr) :
+    Ket.toVec de F c dim (.w (.ketConst false (.range Space.q BE (BE.add NE))))
+      = FormalRV.QParam.Ex1.zeroKet dim := by
+  rw [toVec_of_isBasis _ _ _ _ _ rfl]
+  congr 1
+  simp only [basisOf]
+  exact funext (foldl_setAt_false _ _ (fun _ => rfl))
+
+#print axioms toVec_zeroBand
+
 #print axioms useq3_congr
 #print axioms hCellSym_alloc
 #print axioms hCellCirc_lower
