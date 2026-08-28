@@ -752,4 +752,241 @@ theorem herm_chainCom (dim : Nat) (cell : Nat → BaseCom dim) (L : List Nat)
 #print axioms avoidsWire_chainCom
 #print axioms cleanAt_chainCom
 
+
+/-! ## §10 ★★★★★★ **THE FRAME HALF — the emitted `X` rotation IS the defined conjugate**
+
+⚠⚠ THIS WAS THE ONE THING CARRIED AS "OWED" WITHOUT KNOWING IT WAS TRUE.  `quarterRotXCom` is
+DEFINED as `H_Q ; quarterRotZCom ; H_Q`.  The compiler emits no such thing: it distributes the
+`H`s into the measurement's basis-change slots (`measP2XCom`) and emits `frame X q` DIRECTLY.
+`.recycle_design/validate_hgadget_is_H.py` control (e) checked the two forms agree numerically
+(4.4e-15) before this was attempted.
+
+★ THE ALGEBRA: insert `H² = 1` between the pieces.  `resetCom`, `prepCom` and `measP1Com` all
+AVOID the data wire, so the `H`s slide straight through them; `measP2XCom_eval` converts the one
+piece that does not; and `σz · H = H · σx` turns each `Z` frame into an `X` frame. -/
+
+/-- ★★★★★ **A CONJUGATION ON THE DATA WIRE SLIDES THROUGH ANY PROGRAM THAT AVOIDS IT.**  The
+general form of `resetAt_comm_conj`, for an arbitrary program rather than a reset. -/
+theorem cEval_comm_padConj (dim Q : Nat) (u : Matrix (Fin 2) (Fin 2) ℂ) :
+    ∀ (C : BaseCom dim), AvoidsWire dim Q C → ∀ ρ : DensityMat dim,
+      c_eval C (pad_u dim Q u * ρ * (pad_u dim Q u)ᴴ)
+        = pad_u dim Q u * c_eval C ρ * (pad_u dim Q u)ᴴ := by
+  intro C
+  induction C with
+  | cskip => intro _ ρ; rfl
+  | useq c1 c2 ih1 ih2 =>
+      intro hav ρ
+      show c_eval c2 (c_eval c1 (pad_u dim Q u * ρ * (pad_u dim Q u)ᴴ))
+        = pad_u dim Q u * c_eval c2 (c_eval c1 ρ) * (pad_u dim Q u)ᴴ
+      rw [ih1 hav.1, ih2 hav.2]
+  | embedU u' =>
+      intro hav ρ
+      have hc : pad_u dim Q u * uc_eval u' = uc_eval u' * pad_u dim Q u := hav u
+      have hc' : (pad_u dim Q u)ᴴ * (uc_eval u')ᴴ = (uc_eval u')ᴴ * (pad_u dim Q u)ᴴ := by
+        rw [← Matrix.conjTranspose_mul, ← Matrix.conjTranspose_mul, hc]
+      show uc_eval u' * (pad_u dim Q u * ρ * (pad_u dim Q u)ᴴ) * (uc_eval u')ᴴ
+        = pad_u dim Q u * (uc_eval u' * ρ * (uc_eval u')ᴴ) * (pad_u dim Q u)ᴴ
+      simp only [← Matrix.mul_assoc, ← hc]
+      simp only [Matrix.mul_assoc, hc']
+  | meas n c1 c2 ih1 ih2 =>
+      intro hav ρ
+      have hp : ∀ b : Bool,
+          pad_u dim Q u * BaseUCom.proj n dim b = BaseUCom.proj n dim b * pad_u dim Q u := by
+        intro b
+        show _ * pad_u dim n (BaseUCom.bool_to_matrix b) = _
+        exact pad_u_disjoint_comm' dim Q n u _ (Ne.symm hav.1)
+      have hp' : ∀ b : Bool, (BaseUCom.proj n dim b)ᴴ * (pad_u dim Q u)ᴴ
+          = (pad_u dim Q u)ᴴ * (BaseUCom.proj n dim b)ᴴ := by
+        intro b
+        rw [← Matrix.conjTranspose_mul, ← Matrix.conjTranspose_mul, hp]
+      have key : ∀ b : Bool,
+          BaseUCom.proj n dim b * (pad_u dim Q u * ρ * (pad_u dim Q u)ᴴ)
+              * (BaseUCom.proj n dim b)ᴴ
+            = pad_u dim Q u * (BaseUCom.proj n dim b * ρ * (BaseUCom.proj n dim b)ᴴ)
+              * (pad_u dim Q u)ᴴ := by
+        intro b
+        simp only [← Matrix.mul_assoc, ← hp]
+        simp only [Matrix.mul_assoc, hp']
+      show c_eval c1 (BaseUCom.proj n dim true * (pad_u dim Q u * ρ * (pad_u dim Q u)ᴴ)
+              * (BaseUCom.proj n dim true)ᴴ)
+          + c_eval c2 (BaseUCom.proj n dim false * (pad_u dim Q u * ρ * (pad_u dim Q u)ᴴ)
+              * (BaseUCom.proj n dim false)ᴴ)
+        = pad_u dim Q u
+            * (c_eval c1 (BaseUCom.proj n dim true * ρ * (BaseUCom.proj n dim true)ᴴ)
+              + c_eval c2 (BaseUCom.proj n dim false * ρ * (BaseUCom.proj n dim false)ᴴ))
+            * (pad_u dim Q u)ᴴ
+      rw [key true, key false, ih1 hav.2.1, ih2 hav.2.2, Matrix.mul_add, Matrix.add_mul]
+
+/-- `σz · H = H · σx` — what turns a `Z` frame into an `X` frame under the basis change. -/
+theorem z_h_eq_h_x : σz * hMatrix = hMatrix * σx := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [σz, σx, hMatrix, Matrix.mul_apply, Fin.sum_univ_succ]
+
+/-- The adjoint form.  ⚠ BOTH DIRECTIONS ARE NEEDED: the frame appears on the LEFT of the state in
+one summand and on the RIGHT in the other, and `σz`, `σx`, `hMatrix` being Hermitian is what makes
+the second follow from the first. -/
+theorem h_z_eq_x_h : hMatrix * σz = σx * hMatrix := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [σz, σx, hMatrix, Matrix.mul_apply, Fin.sum_univ_succ]
+
+/-- ★ The conditional frame converts: a `Z` frame on an `H`-conjugated state is the `H`-conjugate
+of an `X` frame. -/
+theorem cond_frame_conj (dim Q R : Nat) (hQR : Q ≠ R) (T TX : BaseCom dim)
+    (hT : ∀ τ : DensityMat dim, c_eval T τ = pad_u dim Q σz * τ * pad_u dim Q σz)
+    (hTX : ∀ τ : DensityMat dim, c_eval TX τ = pad_u dim Q σx * τ * pad_u dim Q σx)
+    (ν : DensityMat dim) :
+    c_eval (Com.meas R T Com.cskip)
+        (pad_u dim Q hMatrix * ν * pad_u dim Q hMatrix)
+      = pad_u dim Q hMatrix * c_eval (Com.meas R TX Com.cskip) ν * pad_u dim Q hMatrix := by
+  have hzh : pad_u dim Q σz * pad_u dim Q hMatrix = pad_u dim Q hMatrix * pad_u dim Q σx := by
+    rw [pad_u_mul_pad_u, pad_u_mul_pad_u, z_h_eq_h_x]
+  have hzh2 : pad_u dim Q hMatrix * pad_u dim Q σz = pad_u dim Q σx * pad_u dim Q hMatrix := by
+    rw [pad_u_mul_pad_u, pad_u_mul_pad_u, h_z_eq_x_h]
+  have hp : ∀ b : Bool, pad_u dim Q hMatrix * BaseUCom.proj R dim b
+      = BaseUCom.proj R dim b * pad_u dim Q hMatrix := by
+    intro b
+    show _ * pad_u dim R (BaseUCom.bool_to_matrix b) = _
+    exact pad_u_disjoint_comm' dim Q R hMatrix _ hQR
+  have hph : ∀ b : Bool, (BaseUCom.proj R dim b)ᴴ = BaseUCom.proj R dim b := by
+    intro b
+    show (pad_u dim R (BaseUCom.bool_to_matrix b))ᴴ = _
+    rw [pad_u_conjTranspose]
+    congr 1
+    cases b <;>
+      · ext i j; fin_cases i <;> fin_cases j <;>
+          simp [BaseUCom.bool_to_matrix, proj0, proj1, Matrix.conjTranspose_apply]
+  show c_eval T (BaseUCom.proj R dim true * (pad_u dim Q hMatrix * ν * pad_u dim Q hMatrix)
+          * (BaseUCom.proj R dim true)ᴴ)
+      + BaseUCom.proj R dim false * (pad_u dim Q hMatrix * ν * pad_u dim Q hMatrix)
+          * (BaseUCom.proj R dim false)ᴴ
+    = pad_u dim Q hMatrix
+        * (c_eval TX (BaseUCom.proj R dim true * ν * (BaseUCom.proj R dim true)ᴴ)
+          + BaseUCom.proj R dim false * ν * (BaseUCom.proj R dim false)ᴴ)
+        * pad_u dim Q hMatrix
+  rw [hT, hTX, Matrix.mul_add, Matrix.add_mul]
+  congr 1
+  · simp only [hph, ← Matrix.mul_assoc, ← hp, hzh]
+    simp only [Matrix.mul_assoc, hp, hzh2]
+  · simp only [hph, ← Matrix.mul_assoc, ← hp]
+    simp only [Matrix.mul_assoc, hp]
+
+/-- The `X` rotation AS THE COMPILER EMITS IT: an `X`-basis measurement and `frame X q` directly. -/
+noncomputable def quarterRotXComEmitted (dim Q A M Rr R0 R1 : Nat) (TX : BaseCom dim) :
+    BaseCom dim :=
+  Com.useq (resetCom dim A Rr)
+    (Com.useq (prepCom dim A)
+      (Com.useq (Com.useq (measP2XCom dim Q A M R0) (measP1Com dim A M R1))
+        (Com.useq (Com.meas R0 TX Com.cskip) (Com.meas R1 TX Com.cskip))))
+
+/-- ★★★★★★ **THE EMITTED `X` ROTATION IS THE DEFINED CONJUGATE.**  This closes the frame half. -/
+theorem quarterRotXComEmitted_eq (dim Q A M Rr R0 R1 : Nat) (hQ : Q < dim)
+    (hQA : Q ≠ A) (hQM : Q ≠ M) (hQRr : Q ≠ Rr) (hQR0 : Q ≠ R0) (hQR1 : Q ≠ R1)
+    (T TX : BaseCom dim)
+    (hT : ∀ τ : DensityMat dim, c_eval T τ = pad_u dim Q σz * τ * pad_u dim Q σz)
+    (hTX : ∀ τ : DensityMat dim, c_eval TX τ = pad_u dim Q σx * τ * pad_u dim Q σx)
+    (ρ : DensityMat dim) :
+    c_eval (quarterRotXComEmitted dim Q A M Rr R0 R1 TX) ρ
+      = c_eval (quarterRotXCom dim Q A M Rr R0 R1 T) ρ := by
+  have hHh : (pad_u dim Q hMatrix)ᴴ = pad_u dim Q hMatrix := padH_herm dim Q
+  have hsq : pad_u dim Q hMatrix * pad_u dim Q hMatrix = 1 := padH_sq dim Q hQ
+  have hcollapse : ∀ Y : DensityMat dim,
+      pad_u dim Q hMatrix * (pad_u dim Q hMatrix * Y * pad_u dim Q hMatrix)
+          * pad_u dim Q hMatrix = Y := by
+    intro Y
+    rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hsq, Matrix.one_mul, Matrix.mul_assoc, hsq,
+        Matrix.mul_one]
+  have hslide : ∀ (C : BaseCom dim), AvoidsWire dim Q C → ∀ τ : DensityMat dim,
+      c_eval C (pad_u dim Q hMatrix * τ * pad_u dim Q hMatrix)
+        = pad_u dim Q hMatrix * c_eval C τ * pad_u dim Q hMatrix := by
+    intro C hav τ
+    have h := cEval_comm_padConj dim Q hMatrix C hav τ
+    rwa [hHh] at h
+  have hres := hslide (resetCom dim A Rr)
+    (avoidsWire_resetCom dim A Rr Q (Ne.symm hQA) (Ne.symm hQRr))
+  have hprep := hslide (prepCom dim A) (avoidsWire_prepCom dim A Q (Ne.symm hQA))
+  have hp1 := hslide (measP1Com dim A M R1)
+    (avoidsWire_measP1Com dim A M R1 Q hQA hQM hQR1)
+  have hp2 : ∀ σ : DensityMat dim,
+      c_eval (measP2Com dim Q A M R0) (pad_u dim Q hMatrix * σ * pad_u dim Q hMatrix)
+        = pad_u dim Q hMatrix * c_eval (measP2XCom dim Q A M R0) σ * pad_u dim Q hMatrix := by
+    intro σ
+    rw [measP2XCom_eval, hcollapse]
+  have hRHS : c_eval (quarterRotXCom dim Q A M Rr R0 R1 T) ρ
+      = pad_u dim Q hMatrix
+        * (c_eval (Com.meas R1 T Com.cskip) (c_eval (Com.meas R0 T Com.cskip)
+            (c_eval (measP1Com dim A M R1) (c_eval (measP2Com dim Q A M R0)
+              (c_eval (prepCom dim A) (c_eval (resetCom dim A Rr)
+                (pad_u dim Q hMatrix * ρ * pad_u dim Q hMatrix)))))))
+        * pad_u dim Q hMatrix :=
+    quarterRotXCom_conj_eval dim Q A M Rr R0 R1 T ρ
+  show c_eval (Com.meas R1 TX Com.cskip) (c_eval (Com.meas R0 TX Com.cskip)
+      (c_eval (measP1Com dim A M R1) (c_eval (measP2XCom dim Q A M R0)
+        (c_eval (prepCom dim A) (c_eval (resetCom dim A Rr) ρ))))) = _
+  rw [hRHS, hres, hprep, hp2, hp1,
+      cond_frame_conj dim Q R0 hQR0 T TX hT hTX,
+      cond_frame_conj dim Q R1 hQR1 T TX hT hTX, hcollapse]
+
+#print axioms cEval_comm_padConj
+#print axioms z_h_eq_h_x
+#print axioms cond_frame_conj
+#print axioms quarterRotXComEmitted_eq
+
+
+/-! ## §11 ★★★★★★ **THE `H` GADGET, OVER THE EMITTED TEXT**
+
+★★★ §6's `hGadgetCom_is_H` is about `quarterRotXCom`, which is DEFINED as a conjugate.  §10 shows
+the compiler's own form has the same channel, so §11 restates the headline over the emitted text
+and nothing is owed on the `X` rotation any more. -/
+
+/-- The `H` gadget with the `X` rotation IN THE FORM THE COMPILER EMITS. -/
+noncomputable def hGadgetComEmitted (dim Q A M : Nat)
+    (Rr0 Ra0 Rb0 Rr1 Ra1 Rb1 Rr2 Ra2 Rb2 : Nat) (T TX : BaseCom dim) : BaseCom dim :=
+  Com.useq
+    (Com.useq (quarterRotZCom dim Q A M Rr0 Ra0 Rb0 T)
+              (quarterRotXComEmitted dim Q A M Rr1 Ra1 Rb1 TX))
+    (quarterRotZCom dim Q A M Rr2 Ra2 Rb2 T)
+
+theorem hGadgetComEmitted_eval (dim Q A M Rr0 Ra0 Rb0 Rr1 Ra1 Rb1 Rr2 Ra2 Rb2 : Nat)
+    (hQ : Q < dim) (hQA : Q ≠ A) (hQM : Q ≠ M)
+    (hQRr1 : Q ≠ Rr1) (hQRa1 : Q ≠ Ra1) (hQRb1 : Q ≠ Rb1)
+    (T TX : BaseCom dim)
+    (hT : ∀ τ : DensityMat dim, c_eval T τ = pad_u dim Q σz * τ * pad_u dim Q σz)
+    (hTX : ∀ τ : DensityMat dim, c_eval TX τ = pad_u dim Q σx * τ * pad_u dim Q σx)
+    (ρ : DensityMat dim) :
+    c_eval (hGadgetComEmitted dim Q A M Rr0 Ra0 Rb0 Rr1 Ra1 Rb1 Rr2 Ra2 Rb2 T TX) ρ
+      = c_eval (hGadgetCom dim Q A M Rr0 Ra0 Rb0 Rr1 Ra1 Rb1 Rr2 Ra2 Rb2 T) ρ := by
+  show c_eval (quarterRotZCom dim Q A M Rr2 Ra2 Rb2 T)
+      (c_eval (quarterRotXComEmitted dim Q A M Rr1 Ra1 Rb1 TX)
+        (c_eval (quarterRotZCom dim Q A M Rr0 Ra0 Rb0 T) ρ)) = _
+  rw [quarterRotXComEmitted_eq dim Q A M Rr1 Ra1 Rb1 hQ hQA hQM hQRr1 hQRa1 hQRb1 T TX hT hTX]
+  rfl
+
+/-- ★★★★★★ **THE EMITTED `H` GADGET IMPLEMENTS `H`.**  No definitional stand-in anywhere on the
+`X` rotation: this is about the text `10_DJ.qppm` compiles to. -/
+theorem hGadgetComEmitted_is_H (dim Q A M Rr0 Ra0 Rb0 Rr1 Ra1 Rb1 Rr2 Ra2 Rb2 : Nat)
+    (w0 : RotWires dim Q A M Rr0 Ra0 Rb0)
+    (w1 : RotWires dim Q A M Rr1 Ra1 Rb1)
+    (w2 : RotWires dim Q A M Rr2 Ra2 Rb2)
+    (T TX : BaseCom dim) (hTM : AvoidsWire dim M T)
+    (hT : ∀ τ : DensityMat dim, c_eval T τ = pad_u dim Q σz * τ * pad_u dim Q σz)
+    (hTX : ∀ τ : DensityMat dim, c_eval TX τ = pad_u dim Q σx * τ * pad_u dim Q σx)
+    (a10 : ∀ w ∈ [Ra1, Rb1, Rr1], AvoidsRot dim Q A M Rr0 Ra0 Rb0 w T)
+    (a20 : ∀ w ∈ [Ra2, Rb2, Rr2], AvoidsRot dim Q A M Rr0 Ra0 Rb0 w T)
+    (a21 : ∀ w ∈ [Ra2, Rb2, Rr2], AvoidsRot dim Q A M Rr1 Ra1 Rb1 w T)
+    (ρ : DensityMat dim) (hρh : ρᴴ = ρ) (hρM : CleanAt dim M ρ)
+    (hcl : ∀ w ∈ [Ra0, Rb0, Rr0, Ra1, Rb1, Rr1, Ra2, Rb2, Rr2], CleanAt dim w ρ) :
+    forgetRest dim [Ra0, Rb0, Rr0, Ra1, Rb1, Rr1, Ra2, Rb2, A, Rr2]
+        (c_eval (hGadgetComEmitted dim Q A M Rr0 Ra0 Rb0 Rr1 Ra1 Rb1 Rr2 Ra2 Rb2 T TX) ρ)
+      = forgetRest dim [Ra0, Rb0, Rr0, Ra1, Rb1, Rr1, Ra2, Rb2, A, Rr2]
+          (pad_u dim Q hMatrix * ρ * (pad_u dim Q hMatrix)ᴴ) := by
+  rw [hGadgetComEmitted_eval dim Q A M Rr0 Ra0 Rb0 Rr1 Ra1 Rb1 Rr2 Ra2 Rb2
+        w1.hQ w1.hQA w1.hQM w1.hQRr w1.hQR0 w1.hQR1 T TX hT hTX]
+  exact hGadgetCom_is_H dim Q A M Rr0 Ra0 Rb0 Rr1 Ra1 Rb1 Rr2 Ra2 Rb2 w0 w1 w2
+    T hTM hT a10 a20 a21 ρ hρh hρM hcl
+
+#print axioms hGadgetComEmitted_eval
+#print axioms hGadgetComEmitted_is_H
+
 end FormalRV.PPM.Proofs.RotCompose
