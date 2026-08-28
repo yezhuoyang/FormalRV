@@ -412,8 +412,16 @@ theorem ccAdder_refutes_five_at_two (F : Nat) (c : Ctx)
     ¬ specCostOK rAdder cucGD F c { cliff := 5 } :=
   ccAdder_refutes_a_wrong_clifford F c 2 hn { cliff := 5 } (by decide)
 
+/-- The exact checked cost of the paper's two-bit Cuccaro instance. -/
+theorem ccAdder_two_bit_cost :
+    Circ.cost? [] [] (elabAt cucG [] 9 []
+        (Circ.call "ccAdder" [GExpr.lit 2, GExpr.lit 0] MapExpr.idM))
+      = some { t := 28, toff := 4, cliff := 8, rot := 0, meas := 0 } := by
+  simpa using ccAdder_cost 2 0 0 [] []
+
 #print axioms ccAdder_specCostOK
 #print axioms ccAdder_refutes_a_wrong_clifford
+#print axioms ccAdder_two_bit_cost
 
 
 /-! ## §6 ★★★★★ `ccAddConst` — `prep ⨾ ccAdder ⨾ prep`, THE FIRST COMPOSITE

@@ -317,6 +317,15 @@ theorem ccAdder_row_is_satisfiable (F : Nat) (c : Ctx)
     specTriple ccAdderReq ccDefs F c 3 (gateCom 3 (cuccaro_n_bit_adder_full 1 0)) :=
   ccAdder_meets_its_spec F c 3 1 0 hnc hbc (by omega) _ (ccAdder_lower 3 1 0)
 
+/-- The paper's two-bit Cuccaro instance, obtained through the canonical parsed-source path. -/
+theorem ccAdder_two_bit_meets_its_spec (F : Nat) (c : Ctx)
+    (hnc : c.lookupVar "n" = ((2 : Nat) : ℂ))
+    (hbc : c.lookupVar "base" = ((0 : Nat) : ℂ)) :
+    specTriple ccAdderReq ccDefs F c 5 (gateCom 5 (cuccaro_n_bit_adder_full 2 0)) :=
+  ccAdder_meets_its_spec F c 5 2 0 hnc hbc (by omega) _ (ccAdder_lower 5 2 0)
+
+#print axioms ccAdder_two_bit_meets_its_spec
+
 
 /-! ## §5 ★★★★★★ THE SECOND ROW — `ccPrepareConstRead`, and what it cost
 
