@@ -158,6 +158,8 @@ open FormalRV.QParamSpec.CorpusMeasAdder
   (finalCxCascade_lower gidneyForwardProp_lower mIntRev_lower gidneyMeasFirstRev_lower
    maAdd_lower fpCell relCom maFwdCom maCasCom maRevComAt)
 open FormalRV.Framework
+open FormalRV.QParamSpec.CorpusRail (toBaseCom_unrollAsc)
+open FormalRV.QParamSpec.CorpusMeasAdder (fpCell)
 
 /-- ★★★★★ the `for`-loop cascade, lowered, in Gidney's environment. -/
 theorem g_finalCxCascade_lower (dim off N : Nat) :
@@ -239,6 +241,160 @@ theorem g_maAdd_lower (dim off J CB : Nat) :
             (Circ.call "gidneyAddMeasured" [GExpr.var "n", GExpr.var "cb"] MapExpr.idM)
       from by match J with | 0 => rfl | (k + 1) => rfl]
   exact maAdd_lower dim off J CB
+
+
+/-! ## §3 ★★★★★★★ `gidneyAddNoCarry`, LOWERED — the first gadget MeasAdder does NOT have
+
+`70_Gidney2025.prog`'s carry-free adder is `gidneyForwardProp(n-1)`, `finalCxCascade(n)`, and a
+measured-uncompute loop whose cell is an `if`.  All four callees are SHARED with
+`30_MeasAdder.prog` (§1), so this needs no new circuit reasoning — only the plumbing that puts the
+three parts together.
+
+⚠ **THE LOOP CELL'S GUARD CANNOT BE RESOLVED STRUCTURALLY.**  `gidneyForwardProp`'s cell tests
+`i ≠ 0`, so `cases k` decides it; here the test is `n-2-k ≠ 0`, which depends on BOTH the symbolic
+width and the trip.  So the cell is DEFINED with the `if` and the lowering splits on it — the
+honest shape, and the reason `ncCell` is an `if` rather than a match on `k`. -/
+
+/-- the measured-uncompute cell of `gidneyAddNoCarry` at trip `k`: the interior release while
+    `n-2-k` is still positive, the first-cell release when it reaches `0`. -/
+noncomputable def ncCell (dim off N CB k : Nat) : BaseCom dim :=
+  if N - 2 - k = 0 then
+    Com.useq (Com.embedU (BaseUCom.CNOT (off + 2) (off + 4)))
+      (Com.useq (Com.embedU (BaseUCom.CNOT (off + 2) (off + 3)))
+        (Com.useq (Com.embedU (BaseUCom.H (off + 2)))
+          (Com.useq (Com.meas (off + 2) (Com.embedU (BaseUCom.X (CB + k))) Com.cskip)
+            (Com.meas (CB + k)
+              (Com.useq (Com.embedU (BaseUCom.X (off + 1)))
+                (Com.useq (Com.embedU
+                    (FormalRV.SQIRPort.controlled_Rz (off + 0) (off + 1)
+                      (-(Real.pi / (2 : ℝ) ^ (0 : Nat)))))
+                  (Com.useq (Com.embedU (BaseUCom.X (off + 1)))
+                            (Com.embedU (BaseUCom.X (off + 2))))))
+              Com.cskip))))
+  else
+    Com.useq (Com.embedU (BaseUCom.CNOT (off + (3 * (N - 2 - k) + 2))
+                                        (off + (3 * ((N - 2 - k) + 1) + 1))))
+     (Com.useq (Com.embedU (BaseUCom.CNOT (off + (3 * (N - 2 - k) + 2))
+                                          (off + (3 * ((N - 2 - k) + 1)))))
+      (Com.useq (Com.embedU (BaseUCom.CNOT (off + (3 * ((N - 2 - k) - 1) + 2))
+                                           (off + (3 * (N - 2 - k) + 2))))
+       (relCom dim (off + (3 * (N - 2 - k))) (off + (3 * (N - 2 - k) + 1))
+               (off + (3 * (N - 2 - k) + 2)) (CB + k)
+               (-(Real.pi / (2 : ℝ) ^ (0 : ℕ))))))
+
+/-- ★★★★★★★ **THE CARRY-FREE ADDER, LOWERED, AT A SYMBOLIC WIDTH.**
+
+The three parts are `30_MeasAdder.prog`'s own `fpCell` and `relCom` — nothing is re-derived.  This
+is the fact `addConstNoCarry` and `conditionalAddPNC` sit on, and through them `gLoop2Step`. -/
+theorem g_addNoCarry_lower (dim off N CB : Nat) :
+    (elabAt gGadgets [] 12 [("n", N), ("cb", CB)]
+        (Circ.call "gidneyAddNoCarry" [GExpr.var "n", GExpr.var "cb"] MapExpr.idM)).toBaseCom
+          [] dim [("n", N), ("cb", CB)] off
+      = some (Com.useq
+          ((List.range (N - 1)).foldl (fun acc k => Com.useq acc (fpCell dim off k)) Com.cskip)
+          (Com.useq
+            ((List.range N).foldl
+              (fun acc k => Com.useq acc
+                (Com.embedU (BaseUCom.CNOT (off + 3 * k) (off + (3 * k + 1))))) Com.cskip)
+            ((List.range (N - 1)).foldl
+              (fun acc k => Com.useq acc (ncCell dim off N CB k)) Com.cskip))) := by
+  -- the forward propagation loop
+  have h1 : (elabAt gGadgets [] 10 [("n", N), ("cb", CB)]
+        (Circ.call "gidneyForwardProp" [GExpr.sub (.lit N) (.lit 1)] MapExpr.idM)).toBaseCom
+          [] dim [("n", N), ("cb", CB)] off
+      = some ((List.range (N - 1)).foldl
+          (fun acc k => Com.useq acc (fpCell dim off k)) Com.cskip) := by
+    show (FormalRV.QParam.unrollAsc
+            (fun k => elabAt gGadgets [] 8 (("i", 0 + k) :: [("n", N), ("cb", CB)])
+              (Circ.ite (GPred.nonzero (GExpr.var "i"))
+                (Circ.call "gidneyInterior" [GExpr.var "i"] MapExpr.idM)
+                (Circ.call "gidneyFirst" [] MapExpr.idM))) (N - 1 - 0)).toBaseCom
+          [] dim [("n", N), ("cb", CB)] off = _
+    rw [Nat.sub_zero]
+    refine toBaseCom_unrollAsc [] dim [("n", N), ("cb", CB)] off _ _ ?_ (N - 1)
+    intro k
+    rw [Nat.zero_add]
+    cases k with
+    | zero => rfl
+    | succ J => rfl
+  -- the CX cascade
+  have h2 : (elabAt gGadgets [] 9 [("n", N), ("cb", CB)]
+        (Circ.call "finalCxCascade" [GExpr.lit N] MapExpr.idM)).toBaseCom
+          [] dim [("n", N), ("cb", CB)] off
+      = some ((List.range N).foldl
+          (fun acc k => Com.useq acc
+            (Com.embedU (BaseUCom.CNOT (off + 3 * k) (off + (3 * k + 1))))) Com.cskip) := by
+    show (FormalRV.QParam.unrollAsc
+            (fun k => elabAt gGadgets [] 7 (("i", 0 + k) :: [("n", N), ("cb", CB)])
+              (Circ.CX (GExpr.mul (.lit 3) (.var "i"))
+                       (GExpr.add (GExpr.mul (.lit 3) (.var "i")) (.lit 1)))) (N - 0)).toBaseCom
+          [] dim [("n", N), ("cb", CB)] off = _
+    rw [Nat.sub_zero]
+    refine toBaseCom_unrollAsc [] dim [("n", N), ("cb", CB)] off _ _ ?_ N
+    intro k
+    show some (Com.embedU (BaseUCom.CNOT (off + 3 * (0 + k)) (off + (3 * (0 + k) + 1)))) = _
+    rw [Nat.zero_add]
+  -- the measured-uncompute loop
+  have h3 : (elabAt gGadgets [] 9 [("n", N), ("cb", CB)]
+        (Circ.forRange "k" (.lit 0) (GExpr.sub (.lit N) (.lit 1))
+          (Circ.ite (GPred.nonzero (GExpr.sub (GExpr.sub (.lit N) (.lit 2)) (.var "k")))
+            (Circ.call "gidneyMeasInteriorRev"
+              [GExpr.sub (GExpr.sub (.lit N) (.lit 2)) (.var "k"),
+               GExpr.add (.lit CB) (.var "k")] MapExpr.idM)
+            (Circ.call "gidneyMeasFirstRev"
+              [GExpr.add (.lit CB) (.var "k")] MapExpr.idM)))).toBaseCom
+          [] dim [("n", N), ("cb", CB)] off
+      = some ((List.range (N - 1)).foldl
+          (fun acc k => Com.useq acc (ncCell dim off N CB k)) Com.cskip) := by
+    show (FormalRV.QParam.unrollAsc
+            (fun k => elabAt gGadgets [] 8 (("k", 0 + k) :: [("n", N), ("cb", CB)])
+              (Circ.ite (GPred.nonzero (GExpr.sub (GExpr.sub (.lit N) (.lit 2)) (.var "k")))
+                (Circ.call "gidneyMeasInteriorRev"
+                  [GExpr.sub (GExpr.sub (.lit N) (.lit 2)) (.var "k"),
+                   GExpr.add (.lit CB) (.var "k")] MapExpr.idM)
+                (Circ.call "gidneyMeasFirstRev"
+                  [GExpr.add (.lit CB) (.var "k")] MapExpr.idM))) (N - 1 - 0)).toBaseCom
+          [] dim [("n", N), ("cb", CB)] off = _
+    rw [Nat.sub_zero]
+    refine toBaseCom_unrollAsc [] dim [("n", N), ("cb", CB)] off _ _ ?_ (N - 1)
+    intro k
+    rw [Nat.zero_add]
+    by_cases h : N - 2 - k = 0
+    · have hp : GPred.eval (("k", k) :: [("n", N), ("cb", CB)]) []
+          (GPred.nonzero (GExpr.sub (GExpr.sub (.lit N) (.lit 2)) (.var "k"))) = false := by
+        show (N - 2 - k != 0) = false
+        rw [h]; rfl
+      rw [FormalRV.QParam.elab_ite_false (genv := gGadgets) (aenv := []) (f := 7)
+            (env := (("k", k) :: [("n", N), ("cb", CB)])) hp, ncCell, if_pos h]
+      rfl
+    · have hp : GPred.eval (("k", k) :: [("n", N), ("cb", CB)]) []
+          (GPred.nonzero (GExpr.sub (GExpr.sub (.lit N) (.lit 2)) (.var "k"))) = true := by
+        show (N - 2 - k != 0) = true
+        simp [h]
+      rw [FormalRV.QParam.elab_ite_true (genv := gGadgets) (aenv := []) (f := 7)
+            (env := (("k", k) :: [("n", N), ("cb", CB)])) hp, ncCell, if_neg h]
+      rfl
+  show (match (elabAt gGadgets [] 10 [("n", N), ("cb", CB)]
+                (Circ.call "gidneyForwardProp" [GExpr.sub (.lit N) (.lit 1)] MapExpr.idM)).toBaseCom
+                  [] dim [("n", N), ("cb", CB)] off,
+              (match (elabAt gGadgets [] 9 [("n", N), ("cb", CB)]
+                       (Circ.call "finalCxCascade" [GExpr.lit N] MapExpr.idM)).toBaseCom
+                         [] dim [("n", N), ("cb", CB)] off,
+                     (elabAt gGadgets [] 9 [("n", N), ("cb", CB)]
+                       (Circ.forRange "k" (.lit 0) (GExpr.sub (.lit N) (.lit 1))
+                         (Circ.ite
+                           (GPred.nonzero (GExpr.sub (GExpr.sub (.lit N) (.lit 2)) (.var "k")))
+                           (Circ.call "gidneyMeasInteriorRev"
+                             [GExpr.sub (GExpr.sub (.lit N) (.lit 2)) (.var "k"),
+                              GExpr.add (.lit CB) (.var "k")] MapExpr.idM)
+                           (Circ.call "gidneyMeasFirstRev"
+                             [GExpr.add (.lit CB) (.var "k")] MapExpr.idM)))).toBaseCom
+                         [] dim [("n", N), ("cb", CB)] off with
+               | some p, some q => some (Com.useq p q)
+               | _, _ => none) with
+        | some p, some q => some (Com.useq p q)
+        | _, _ => none) = _
+  rw [h1, h2, h3]
 
 
 /-! ## §V ANTI-VACUITY
