@@ -2687,6 +2687,42 @@ theorem toBaseCom_unrollAsc_gate {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off
       rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih]
       rfl
 
+/-- ★★★★★★ **A LOOP IS ITS `p`-TH TRIP, WHEN EVERY OTHER TRIP IS THE IDENTITY ON WHAT IT SEES.**
+
+⚠⚠ THE HYPOTHESES ARE ABOUT ONE STATE, NOT ABOUT LOCALITY.  A frame lemma (“cell `q` writes only
+its own block”) would be the obvious route and is much more work; this asks only that cells other
+than `p` fix the TWO states the loop ever presents them — the input, and the input after trip `p`.
+That is exactly what a runway row can supply, because its writer names ONE piece and `basisOf`
+pads every other piece with `|0⟩`, on which the gadget is the identity. -/
+theorem ascGate_only_trip (gt : Nat → Gate) (p : Nat) (f : BasisFn) :
+    ∀ m, (∀ q, q < m → q ≠ p → Gate.applyNat (gt q) f = f) →
+      (∀ q, q < m → q ≠ p →
+        Gate.applyNat (gt q) (Gate.applyNat (gt p) f) = Gate.applyNat (gt p) f) →
+      Gate.applyNat (ascGate gt m) f = if p < m then Gate.applyNat (gt p) f else f := by
+  intro m
+  induction m with
+  | zero => intro _ _; rw [if_neg (by omega)]; rfl
+  | succ M ih =>
+      intro hidf hidg
+      show Gate.applyNat (gt M) (Gate.applyNat (ascGate gt M) f) = _
+      rw [ih (fun q hq => hidf q (by omega)) (fun q hq => hidg q (by omega))]
+      by_cases hpM : p < M
+      · rw [if_pos hpM, if_pos (by omega), hidg M (by omega) (by omega)]
+      · by_cases hpe : p = M
+        · subst hpe; rw [if_neg (by omega), if_pos (by omega)]
+        · rw [if_neg hpM, if_neg (by omega), hidf M (by omega) (by omega)]
+
+/-- ⚠⚠ ANTI-VACUITY: the hypotheses are INHABITED and the conclusion is NOT the identity — three
+    trips, only trip 1 does anything, and it flips wire 0. -/
+theorem ascGate_only_trip_is_satisfiable :
+    Gate.applyNat (ascGate (fun q => if q = 1 then Gate.X 0 else Gate.I) 3)
+      (fun _ => false) 0 = true := by
+  rw [ascGate_only_trip (fun q => if q = 1 then Gate.X 0 else Gate.I) 1 (fun _ => false) 3
+      (fun q _ hq => by simp only [if_neg hq]; rfl)
+      (fun q _ hq => by simp only [if_neg hq]; rfl), if_pos (by omega)]
+  simp only [if_pos rfl]
+  rfl
+
 /-- ⚠⚠ ANTI-VACUITY for §12b′: the ascending tree is INHABITED and the rule computes — two `X`
     cells really do fold to `I ⨾ X ⨾ X`. -/
 theorem toBaseCom_unrollAsc_gate_is_satisfiable (dim : Nat) :

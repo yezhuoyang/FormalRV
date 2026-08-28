@@ -5932,4 +5932,109 @@ theorem qclaInPlace_witness_really_wraps :
     (15 + 3) % 2 ^ 4 = 2 ∧ (15 + 3) ≠ 2 := by
   refine ⟨by decide, by decide⟩
 
+/-- ★ `cmpEnc1` with a ZERO target word IS `cmpEnc0`.  ⚠ The two write the `qz` band differently —
+`writeBits … 0` against `foldl setAt false` — so this is a `funext`, not a `rfl`, and it is what
+lets the whole chain be stated in ONE encoding. -/
+theorem cmpEnc1_zero_eq_cmpEnc0 (n qa qb st qz qx uv pv : Nat) (B : BasisFn) (hst : 0 < st)
+    (hab : ∀ i, i < n → ∀ j, j < n → qa + st * i ≠ qb + st * j)
+    (haz : ∀ i, i < n → ∀ j, j ≤ n → qa + st * i ≠ qz + j)
+    (hbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
+    (hax : ∀ i, i < n → ∀ w, w < n → qa + st * i ≠ qx + w)
+    (hbx : ∀ i, i < n → ∀ w, w < n → qb + st * i ≠ qx + w)
+    (hzx : ∀ w, w < n → ∀ j, j ≤ n → qx + w ≠ qz + j) :
+    cmpEnc1 n qa qb st qz qx uv pv 0 B = cmpEnc0 n qa qb st qz qx uv pv B := by
+  funext w
+  by_cases hxc : ∃ y, y < n ∧ w = qx + y
+  · obtain ⟨y, hy, rfl⟩ := hxc
+    rw [cmpEnc1_qx n qa qb st qz qx uv pv 0 y hy, cmpEnc0_qx n qa qb st qz qx uv pv y hy]
+  by_cases hzc : ∃ j, j ≤ n ∧ w = qz + j
+  · obtain ⟨j, hj, rfl⟩ := hzc
+    rw [cmpEnc1_qz n qa qb st qz qx uv pv 0 j hj hzx,
+      cmpEnc0_qz n qa qb st qz qx uv pv j hj hzx]
+    simp
+  by_cases hbc : ∃ i, i < n ∧ w = qb + st * i
+  · obtain ⟨i, hi, rfl⟩ := hbc
+    rw [cmpEnc1_qb n qa qb st qz qx uv pv 0 i hst hi hbz hbx,
+      cmpEnc0_qb n qa qb st qz qx uv pv i hst hi hbz hbx]
+  by_cases hac : ∃ i, i < n ∧ w = qa + st * i
+  · obtain ⟨i, hi, rfl⟩ := hac
+    rw [cmpEnc1_qa n qa qb st qz qx uv pv 0 i hst hi hab haz hax,
+      cmpEnc0_qa n qa qb st qz qx uv pv i hst hi hab haz hax]
+  · simp only [not_exists, not_and] at hxc hzc hbc hac
+    rw [cmpEnc1_off n qa qb st qz qx uv pv 0 w (fun i hi => hac i hi) (fun i hi => hbc i hi)
+        (fun j hj => hzc j hj) (fun y hy => hxc y hy),
+      cmpEnc0_off n qa qb st qz qx uv pv w (fun i hi => hac i hi) (fun i hi => hbc i hi)
+        (fun j hj => hzc j hj) (fun y hy => hxc y hy)]
+
+
+/-! ## §48 THE ADDER IS THE IDENTITY ON AN ALL-ZERO BLOCK
+
+⭐ **THIS IS WHAT MAKES A RUNWAY LOOP TRACTABLE WITHOUT A FRAME LEMMA.**  `qclaRunwayAdd` runs the
+piece adder on EVERY piece, but its row names only ONE piece's bands — and `basisOf` pads every
+wire the writer does not name with `|0⟩`.  So every OTHER trip runs on a block that is entirely
+zero, where the adder computes `(0 + 0) mod 2ⁿ = 0` and writes back what was already there.
+
+★ No frame lemma, no locality argument: the other trips are literally the identity ON THIS INPUT,
+which `ascGate_only_trip` then turns into "the loop IS its `p`-th trip". -/
+
+/-- ★ writing zeros over wires that are already zero is the identity. -/
+theorem cmpEnc0_zero_eq_base (n qa qb st qz qx : Nat) (B : BasisFn) (hst : 0 < st)
+    (hab : ∀ i, i < n → ∀ j, j < n → qa + st * i ≠ qb + st * j)
+    (haz : ∀ i, i < n → ∀ j, j ≤ n → qa + st * i ≠ qz + j)
+    (hbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
+    (hax : ∀ i, i < n → ∀ y, y < n → qa + st * i ≠ qx + y)
+    (hbx : ∀ i, i < n → ∀ y, y < n → qb + st * i ≠ qx + y)
+    (hzx : ∀ y, y < n → ∀ j, j ≤ n → qx + y ≠ qz + j)
+    (hBa : ∀ i, i < n → B (qa + st * i) = false)
+    (hBb : ∀ i, i < n → B (qb + st * i) = false)
+    (hBz : ∀ j, j ≤ n → B (qz + j) = false)
+    (hBx : ∀ y, y < n → B (qx + y) = false) :
+    cmpEnc0 n qa qb st qz qx 0 0 B = B := by
+  funext w
+  by_cases hxc : ∃ y, y < n ∧ w = qx + y
+  · obtain ⟨y, hy, rfl⟩ := hxc
+    rw [cmpEnc0_qx n qa qb st qz qx 0 0 y hy, hBx y hy]
+  by_cases hzc : ∃ j, j ≤ n ∧ w = qz + j
+  · obtain ⟨j, hj, rfl⟩ := hzc
+    rw [cmpEnc0_qz n qa qb st qz qx 0 0 j hj hzx, hBz j hj]
+  by_cases hbc : ∃ i, i < n ∧ w = qb + st * i
+  · obtain ⟨i, hi, rfl⟩ := hbc
+    rw [cmpEnc0_qb n qa qb st qz qx 0 0 i hst hi hbz hbx, hBb i hi]
+    simp
+  by_cases hac : ∃ i, i < n ∧ w = qa + st * i
+  · obtain ⟨i, hi, rfl⟩ := hac
+    rw [cmpEnc0_qa n qa qb st qz qx 0 0 i hst hi hab haz hax, hBa i hi]
+    simp
+  · simp only [not_exists, not_and] at hxc hzc hbc hac
+    exact cmpEnc0_off n qa qb st qz qx 0 0 w (fun i hi => hac i hi) (fun i hi => hbc i hi)
+      (fun j hj => hzc j hj) (fun y hy => hxc y hy)
+
+/-- ★★★★★★ **`qclaInPlace` IS THE IDENTITY ON A BLOCK THAT IS ALL ZERO.** -/
+theorem inPlaceGate_id_on_zero (n lg qa qb st qz qx : Nat)
+    (hst : 0 < st) (h2n : 2 < n) (hlo : 2 ^ lg ≤ n) (hhi : n < 2 * 2 ^ lg)
+    (hab : ∀ i, i < n → ∀ j, j < n → qa + st * i ≠ qb + st * j)
+    (haz : ∀ i, i < n → ∀ j, j ≤ n → qa + st * i ≠ qz + j)
+    (hbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
+    (hax : ∀ i, i < n → ∀ y, y < n → qa + st * i ≠ qx + y)
+    (hbx : ∀ i, i < n → ∀ y, y < n → qb + st * i ≠ qx + y)
+    (hzx : ∀ y, y < n → ∀ j, j ≤ n → qx + y ≠ qz + j)
+    (f : BasisFn)
+    (hfa : ∀ i, i < n → f (qa + st * i) = false)
+    (hfb : ∀ i, i < n → f (qb + st * i) = false)
+    (hfz : ∀ j, j ≤ n → f (qz + j) = false)
+    (hfx : ∀ y, y < n → f (qx + y) = false) :
+    Gate.applyNat (inPlaceGate n lg qa qb st qz qx) f = f := by
+  have h0 : cmpEnc0 n qa qb st qz qx 0 0 f = f :=
+    cmpEnc0_zero_eq_base n qa qb st qz qx f hst hab haz hbz hax hbx hzx hfa hfb hfz hfx
+  calc Gate.applyNat (inPlaceGate n lg qa qb st qz qx) f
+      = Gate.applyNat (inPlaceGate n lg qa qb st qz qx)
+          (cmpEnc0 n qa qb st qz qx 0 0 f) := by rw [h0]
+    _ = cmpEnc1 n qa qb st qz qx 0 ((0 + 0) % 2 ^ n) 0 f :=
+          inPlaceGate_action n lg qa qb st qz qx 0 0 hst h2n hlo hhi
+            (Nat.two_pow_pos n) (Nat.two_pow_pos n) hab haz hbz hax hbx hzx
+    _ = cmpEnc0 n qa qb st qz qx 0 0 f := by
+          rw [show (0 + 0) % 2 ^ n = 0 from by simp]
+          exact cmpEnc1_zero_eq_cmpEnc0 n qa qb st qz qx 0 0 f hst hab haz hbz hax hbx hzx
+    _ = f := h0
+
 end FormalRV.Audit.CainXu2026.SemanticProof

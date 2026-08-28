@@ -474,40 +474,6 @@ theorem ctrlB_off (qc qa qcat st n : Nat) (d : Bool) (u cv w : Nat)
   rw [ctrlB, writeBits_stride_off qcat 1 cv n _ w (fun b hb he => hcat b hb (by omega)),
     writeBits_stride_off qa st u n _ w (fun i hi he => ha i hi he), update_neq _ _ _ _ hc]
 
-/-- ★ `cmpEnc1` with a ZERO target word IS `cmpEnc0`.  ⚠ The two write the `qz` band differently —
-`writeBits … 0` against `foldl setAt false` — so this is a `funext`, not a `rfl`, and it is what
-lets the whole chain be stated in ONE encoding. -/
-theorem cmpEnc1_zero_eq_cmpEnc0 (n qa qb st qz qx uv pv : Nat) (B : BasisFn) (hst : 0 < st)
-    (hab : ∀ i, i < n → ∀ j, j < n → qa + st * i ≠ qb + st * j)
-    (haz : ∀ i, i < n → ∀ j, j ≤ n → qa + st * i ≠ qz + j)
-    (hbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
-    (hax : ∀ i, i < n → ∀ w, w < n → qa + st * i ≠ qx + w)
-    (hbx : ∀ i, i < n → ∀ w, w < n → qb + st * i ≠ qx + w)
-    (hzx : ∀ w, w < n → ∀ j, j ≤ n → qx + w ≠ qz + j) :
-    cmpEnc1 n qa qb st qz qx uv pv 0 B = cmpEnc0 n qa qb st qz qx uv pv B := by
-  funext w
-  by_cases hxc : ∃ y, y < n ∧ w = qx + y
-  · obtain ⟨y, hy, rfl⟩ := hxc
-    rw [cmpEnc1_qx n qa qb st qz qx uv pv 0 y hy, cmpEnc0_qx n qa qb st qz qx uv pv y hy]
-  by_cases hzc : ∃ j, j ≤ n ∧ w = qz + j
-  · obtain ⟨j, hj, rfl⟩ := hzc
-    rw [cmpEnc1_qz n qa qb st qz qx uv pv 0 j hj hzx,
-      cmpEnc0_qz n qa qb st qz qx uv pv j hj hzx]
-    simp
-  by_cases hbc : ∃ i, i < n ∧ w = qb + st * i
-  · obtain ⟨i, hi, rfl⟩ := hbc
-    rw [cmpEnc1_qb n qa qb st qz qx uv pv 0 i hst hi hbz hbx,
-      cmpEnc0_qb n qa qb st qz qx uv pv i hst hi hbz hbx]
-  by_cases hac : ∃ i, i < n ∧ w = qa + st * i
-  · obtain ⟨i, hi, rfl⟩ := hac
-    rw [cmpEnc1_qa n qa qb st qz qx uv pv 0 i hst hi hab haz hax,
-      cmpEnc0_qa n qa qb st qz qx uv pv i hst hi hab haz hax]
-  · simp only [not_exists, not_and] at hxc hzc hbc hac
-    rw [cmpEnc1_off n qa qb st qz qx uv pv 0 w (fun i hi => hac i hi) (fun i hi => hbc i hi)
-        (fun j hj => hzc j hj) (fun y hy => hxc y hy),
-      cmpEnc0_off n qa qb st qz qx uv pv w (fun i hi => hac i hi) (fun i hi => hbc i hi)
-        (fun j hj => hzc j hj) (fun y hy => hxc y hy)]
-
 /-- the whole seven-band state.  `mv` is the mask register's word, `cv` the fan-out band's. -/
 def ctrlEnc (n qc qa qb st qz qx qm qcat : Nat) (d : Bool) (u v mv cv : Nat) : BasisFn :=
   cmpEnc0 n qm qb st qz qx mv v (ctrlB qc qa qcat st n d u cv)
