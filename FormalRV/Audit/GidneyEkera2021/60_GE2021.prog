@@ -41,6 +41,12 @@ define copySrc(w, yBase, j, i) = yBase + j*w + i
 
 define copyTgt(addrBase, i) = addrBase + i
 
+# ★ ADDED with the `unaryQROMSegCoh` strengthening: the low-`k`-bit XOR, which is what a
+#   coherent QROM read does to the position register.  Same definition as
+#   `40_Lookup.prog:16-17`, whose copy of that gadget this file's spec now matches.
+define xorLow(0, x, y)   = 0
+define xorLow(k+1, x, y) = xorLow(k, x, y) + 2^k * (bit(x, k) ⊕ bit(y, k))
+
 define xorBitAt(x, p, v) = x%2^p + 2^p*(bit(x, p) ⊕ v) + 2^(p+1)*(x >> (p+1))
 
 define copyWindow(0, f, w, yBase, j, addrBase)   = f
@@ -661,24 +667,34 @@ gadget unaryQROMSegCoh[q: dim, c: dim](d, W, addrBase, ancBase, posBase, posStri
 #   REPAIR, and that flag carries no information: with the data band declared as the whole machine
 #   there is no `q:` SYMBOL for a conjunct to name.  See that script's KNOWN CORNERS.
 spec unaryQROMSegCoh:
-  ∀ a < 2^d .
+  ∀ y < 2^W . ∀ u < 2 . ∀α .
     requires  0 < d  ∧  0 < W  ∧  0 < segLen  ∧  0 < posStride
-              ∧  addrBase + d ≤ ancBase  ∧  ancBase + d ≤ ctrl  ∧  ctrl < dim
-              ∧  (∀ u < W . ∀ v < W . u ≠ v →
-                    posWire(posBase, posStride, segLen, segStride, u)
-                      ≠ posWire(posBase, posStride, segLen, segStride, v))
-              ∧  (∀ u < W . posWire(posBase, posStride, segLen, segStride, u) < dim)
-              ∧  (∀ u < W . posWire(posBase, posStride, segLen, segStride, u) ≠ ctrl)
-              ∧  (∀ u < W . ∀ j < d .
-                    posWire(posBase, posStride, segLen, segStride, u) ≠ addrBase + j)
-              ∧  (∀ u < W . ∀ j < d .
-                    posWire(posBase, posStride, segLen, segStride, u) ≠ ancBase + j)
+              ∧  (∀ k < 2^d . T[tOff + base + k] < 2^W)
+              ∧  (∀ m < W . posWire(posBase, posStride, segLen, segStride, m)
+                              = posBase + posStride*m)
+              ∧  addrBase + d ≤ ancBase  ∧  ancBase + d ≤ posBase
+              ∧  ancBase + d ≤ ctrl  ∧  ctrl < dim
+              ∧  (∀ m < W . ∀ n < W . m ≠ n →
+                    posWire(posBase, posStride, segLen, segStride, m)
+                      ≠ posWire(posBase, posStride, segLen, segStride, n))
+              ∧  (∀ m < W . posWire(posBase, posStride, segLen, segStride, m) < dim)
+              ∧  (∀ m < W . posWire(posBase, posStride, segLen, segStride, m) ≠ ctrl)
+              ∧  (∀ m < W . ∀ j < d .
+                    posWire(posBase, posStride, segLen, segStride, m) ≠ addrBase + j)
+              ∧  (∀ m < W . ∀ j < d .
+                    posWire(posBase, posStride, segLen, segStride, m) ≠ ancBase + j)
+              ∧  posBase + posStride*W ≤ dim
               ∧  ctrl < cb
-              ∧  (∀ u < W . posWire(posBase, posStride, segLen, segStride, u) < cb)
+              ∧  (∀ m < W . posWire(posBase, posStride, segLen, segStride, m) < cb)
               ∧  cb + 2^d - 1 ≤ dim
-    assumes   {{ |a⟩_q[addrBase, addrBase + d) ⊗ |0⟩_q[ancBase, ancBase + d)
-                 ⊗ |1⟩_q[ctrl] }}
-    ensures   {{ |a⟩_q[addrBase, addrBase + d) ⊗ |0⟩_q[ancBase, ancBase + d) }}
+    assumes   {{ Σ k < 2^d . α(k) * ( |k⟩_q[addrBase, addrBase + d)
+                                      ⊗ |y⟩_q[posBase, posBase + posStride*W : posStride)
+                                      ⊗ |0⟩_q[ancBase, ancBase + d)
+                                      ⊗ |u⟩_q[ctrl] ) }}
+    ensures   {{ Σ k < 2^d . α(k) * ( |k⟩_q[addrBase, addrBase + d)
+                                      ⊗ |xorLow(W, y, u*T[tOff + base + k])⟩_q[posBase, posBase + posStride*W : posStride)
+                                      ⊗ |0⟩_q[ancBase, ancBase + d)
+                                      ⊗ |u⟩_q[ctrl] ) }}
     outcomes  none
     resource  { toffoli: toffQROM(d),
                 t: 7*toffQROM(d),
