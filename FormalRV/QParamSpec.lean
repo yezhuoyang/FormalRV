@@ -330,6 +330,7 @@ import FormalRV.QParamSpec.ShorR
 -- which is the one a `<block>_correct` at an ARBITRARY `c : Ctx` needs).
 import FormalRV.QParamSpec.QParamCtxCongr
 import FormalRV.QParamSpec.DefEnvCongr
+import FormalRV.QParamSpec.RenameCongr
 
 -- ★★★★★★ THE THREE `40_Lookup.prog` ROWS, at an arbitrary `c : Ctx`, generic in `d`, `W`, all four
 -- band bases, `posStride`, both slack parameters, the record base, `dim` and the table.
