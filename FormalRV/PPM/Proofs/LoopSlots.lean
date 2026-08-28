@@ -907,6 +907,55 @@ theorem flatMap_perm_pivot_with_ancilla {α : Type} (R : α → List Nat) (L : L
 #print axioms flatMap_perm_pivot
 #print axioms flatMap_perm_pivot_with_ancilla
 
+
+/-! ## §16 ★★★★★★ **THE LAYOUT, AND WHY THE RESERVED BAND IS WHAT MAKES THE WIRES DISTINCT**
+
+★★★ The artifact now says `base + 10*n + 2 ≤ dim`.  §16 spends that: place the parity ancilla at
+`base+n`, the resource ancilla at `base+n+1`, and the record band from `base+n+2`, nine slots per
+trip.  Every distinctness `RotWires` asks for is then ARITHMETIC — `omega`, from `k < n` alone.
+
+⚠ THIS IS THE STEP THAT WOULD HAVE BEEN IMPOSSIBLE BEFORE THE RESERVATION.  With the old
+`requires base + n ≤ dim` there is no room for `anW`, let alone `9n` records, so `hM : M < dim`
+is unprovable and every one of these bundles is empty.  That is the `mz` vacuity, one layer up. -/
+
+/-- The parity ancilla — first wire above the data band. -/
+def anW (base n : Nat) : Nat := base + n
+/-- The resource ancilla. -/
+def abW (base n : Nat) : Nat := base + n + 1
+/-- The record band's base. -/
+def mbW (base n : Nat) : Nat := base + n + 2
+/-- Trip `k`'s `j`-th record slot — nine per trip, exactly `mWidth`. -/
+def recW (base n k j : Nat) : Nat := mbW base n + 9 * k + j
+
+/-- ★★★★★ **TRIP `k`'s ROTATION `r` HAS SIX DISTINCT, IN-RANGE WIRES.**  Every field by `omega`. -/
+theorem rotWires_at_trip (dim base n k r : Nat)
+    (hk : k < n) (hr : r < 3) (hfit : base + 10 * n + 2 ≤ dim) :
+    RotCompose.RotWires dim (base + k) (abW base n) (anW base n)
+      (recW base n k (3 * r)) (recW base n k (3 * r + 1)) (recW base n k (3 * r + 2)) := by
+  -- ⚠ `unfold` FAILS here: unfolding `recW` already brings `mbW` in, so the later `unfold mbW`
+  --   finds nothing and errors.  `simp only` is idempotent and does not.
+  simp only [anW, abW, mbW, recW]
+  constructor <;> omega
+
+/-- ★ And rotation `r` of trip `k` is disjoint from rotation `r'` of trip `k'` whenever the two
+differ — which is what the `AvoidsRot` bundles and `chain_forgets`'s cross-trip facts need. -/
+theorem recW_ne (base n k j k' j' : Nat) (hj : j < 9) (hj' : j' < 9)
+    (h : k ≠ k' ∨ j ≠ j') : recW base n k j ≠ recW base n k' j' := by
+  unfold recW mbW
+  rcases h with h | h <;> omega
+
+/-- ★ A record wire is never the data wire, the resource ancilla, or the parity ancilla. -/
+theorem recW_off_band (base n k j i : Nat) (hk : k < n) (hj : j < 9) (hi : i < n) :
+    recW base n k j ≠ base + i
+    ∧ recW base n k j ≠ abW base n
+    ∧ recW base n k j ≠ anW base n := by
+  unfold recW mbW abW anW
+  refine ⟨?_, ?_, ?_⟩ <;> omega
+
+#print axioms rotWires_at_trip
+#print axioms recW_ne
+#print axioms recW_off_band
+
 #print axioms useq3_congr
 #print axioms hCellSym_alloc
 #print axioms hCellCirc_lower
