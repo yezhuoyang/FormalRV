@@ -989,4 +989,43 @@ theorem hGadgetComEmitted_is_H (dim Q A M Rr0 Ra0 Rb0 Rr1 Ra1 Rb1 Rr2 Ra2 Rb2 : 
 #print axioms hGadgetComEmitted_eval
 #print axioms hGadgetComEmitted_is_H
 
+
+/-! ## §12 ★★★★★ **THE SAME-WIRE CHAIN — `n` cells on one wire give the `n`-th POWER**
+
+★ `nparH` runs its cells on `n` DIFFERENT wires; `hLayerCollapsed` runs them on ONE.  §8 covers
+both, but the one-wire case collapses to a power, which is the form a spec row states. -/
+
+theorem chainU_const (dim Q : Nat) (hQd : Q < dim) (u : Matrix (Fin 2) (Fin 2) ℂ) :
+    ∀ (L : List Nat), chainU dim (fun _ => pad_u dim Q u) L = pad_u dim Q (u ^ L.length) := by
+  intro L
+  induction L using List.reverseRecOn with
+  | nil => rw [chainU_nil]; simp [pad_u_one hQd]
+  | append_singleton L' k ih =>
+      rw [chainU_snoc, ih, pad_u_mul_pad_u]
+      congr 1
+      -- ⚠ the LENGTH must be reduced first: with `(L' ++ [k]).length` unsimplified there is no
+      -- `_ ^ (_ + 1)` for `pow_succ'` to match, and every power lemma silently fails to fire.
+      have hlen : (L' ++ [k]).length = L'.length + 1 := by simp
+      rw [hlen, pow_succ']
+
+/-- ★★★★★ **`n` CELLS ON ONE WIRE IMPLEMENT `uⁿ`.** -/
+theorem chain_forgets_same_wire (dim Q : Nat) (cell : Nat → BaseCom dim)
+    (u : Matrix (Fin 2) (Fin 2) ℂ) (S : Nat → List Nat) (Junk : List Nat) (ρ : DensityMat dim)
+    (hQd : Q < dim) (hQ : ∀ w ∈ Junk, w ≠ Q)
+    (hperm : ∀ k : Nat, ∃ Rest : List Nat, Junk.Perm (S k ++ Rest))
+    (L : List Nat)
+    (hstep : ∀ (pre : List Nat) (k : Nat), (pre ++ [k]) <+: L →
+        forgetRest dim (S k) (c_eval (cell k) (c_eval (chainCom dim cell pre) ρ))
+          = forgetRest dim (S k)
+              (pad_u dim Q u * c_eval (chainCom dim cell pre) ρ * (pad_u dim Q u)ᴴ)) :
+    forgetRest dim Junk (c_eval (chainCom dim cell L) ρ)
+      = forgetRest dim Junk
+          (pad_u dim Q (u ^ L.length) * ρ * (pad_u dim Q (u ^ L.length))ᴴ) := by
+  have h := chain_forgets dim cell (fun _ => pad_u dim Q u) S Junk ρ
+    (fun w hw _ M' => pad_u_disjoint_comm' dim w Q M' u (hQ w hw)) hperm L hstep
+  rwa [chainU_const dim Q hQd u L] at h
+
+#print axioms chainU_const
+#print axioms chain_forgets_same_wire
+
 end FormalRV.PPM.Proofs.RotCompose
