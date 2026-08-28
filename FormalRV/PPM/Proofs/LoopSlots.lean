@@ -24,7 +24,7 @@
   `lit 0` replaced by a parameter, each pin is still `rfl` against `allocCircAt`, and the existing
   pins are recovered by instantiating at `off = .lit 0`, `base = .lit 0`.
 -/
-import FormalRV.PPM.Proofs.QuarterRotGadget
+import FormalRV.PPM.Proofs.QuarterRotAssembly
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -243,6 +243,119 @@ theorem prepMagic_alloc (ab mb an off base : GExpr) (cm : CMap) (a : GExpr) :
 #print axioms reset_lower
 #print axioms prep_lower
 #print axioms prepMagic_alloc
+
+
+/-! ## §5 ★★★★★★ **A WHOLE ROTATION, ASSEMBLED — G3 at the atom**
+
+★★★ §1–§4 pin every LEAF.  §5 chains them: `allocCircAt` threads `(off, base, cm)` left-to-right
+through `.app`, so a five-statement rotation is one `rfl` against the allocator, and the three
+slots it consumes come out as `base`, `base+1`, `base+2`.
+
+⚠⚠ THE `when`s RESOLVE THROUGH THE `cmap`, AND THAT IS THE PART A HAND-WRITTEN PIN GETS WRONG.
+`.prepMagic` consumes a slot but deliberately does NOT bind it (the reset's record is the
+emitter's; binding it could SHADOW a real `m[k]`).  So `m[0]` resolves to the measP2 record at
+`base+1` and `m[1]` to the measP1 record at `base+2` — NOT to `base` and `base+1`.  Getting that
+off by one would compile, and would condition each frame on the wrong outcome.
+
+⚠ WHAT THIS IS NOT.  `quarterRotZSym` is the rotation as the SOURCE writes it, defined here.
+Connecting it to `10_DJ.qppm`'s actual parse is a separate `decide` pin, in the shape of
+`PrimerMz.mzBody_is_mzP`. -/
+
+/-- One `Z`-axis quarter rotation, as the source program writes it. -/
+def quarterRotZSym (q : GExpr) : PPMSymN :=
+  .app (.prepMagic MagicSpecies.yState (.lit 0))
+    (.app (measP2LeafAt q (.lit 0))
+      (.app (measP1LeafAt (.lit 1))
+        (.app (.cond ⟨.lit 0, CReg.m⟩ (.frameP [{ qubit := q, kind := PKind.z, reg := PReg.q }]))
+              (.cond ⟨.lit 1, CReg.m⟩ (.frameP [{ qubit := q, kind := PKind.z, reg := PReg.q }])))))
+
+/-- The three record wires trip `base` uses: the reset's, then the two measurements'. -/
+def rotRr (mb base : GExpr) : GExpr := .add mb base
+def rotR0 (mb base : GExpr) : GExpr := .add mb (.add base (.lit 1))
+def rotR1 (mb base : GExpr) : GExpr := .add mb (.add (.add base (.lit 1)) (.lit 1))
+
+/-- The `Circ` the allocator emits for it. -/
+def quarterRotZCirc (ab mb an off base q : GExpr) : Circ :=
+  Circ.seq
+    (Circ.seq (Circ.mzInto (.add ab (.lit 0)) (rotRr mb base))
+              (Circ.seq (Circ.H (.add ab (.lit 0))) (sGate (.add ab (.lit 0)))))
+    (Circ.seq (measP2CircAt ab an off q (rotR0 mb base))
+      (Circ.seq (measP1CircAt ab an (rotR1 mb base))
+        (Circ.seq (Circ.cif (rotR0 mb base) (frameZCircAt ab off q))
+                  (Circ.cif (rotR1 mb base) (frameZCircAt ab off q)))))
+
+/-- ★★★★★★ **THE ROTATION PIN** — `rfl` against the allocator, reporting the emitted circuit, the
+counter advanced by THREE, and the two bindings the `when`s resolved through. -/
+theorem quarterRotZSym_alloc (ab mb an off base : GExpr) (cm : CMap) (q : GExpr) :
+    allocCircAt ab mb an off base cm (quarterRotZSym q)
+      = some (quarterRotZCirc ab mb an off base q,
+              .add (.add (.add base (.lit 1)) (.lit 1)) (.lit 1),
+              (.lit 1, rotR1 mb base) :: (.lit 0, rotR0 mb base) :: cm) := rfl
+
+/-- The `BaseCom` it lowers to — the emitter's own bracketing, kept. -/
+noncomputable def quarterRotZComEmitted (dim A M Rr R0 R1 Q : Nat) : BaseCom dim :=
+  Com.useq (Com.useq (resetCom dim A Rr) (prepCom dim A))
+    (Com.useq (measP2Com dim Q A M R0)
+      (Com.useq (measP1Com dim A M R1)
+        (Com.useq (Com.meas R0 (frameZCom dim Q) Com.cskip)
+                  (Com.meas R1 (frameZCom dim Q) Com.cskip))))
+
+/-- ★ `seq` lowers componentwise when both halves do.  ⚠ `Circ.toBaseCom`'s `.seq` arm is a
+`match` on BOTH results, not an `Option.bind`, so a `bind`-shaped `show` does not match it. -/
+theorem seq_lower {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (a b : Circ) (A B : BaseCom dim)
+    (ha : a.toBaseCom aenv dim env 0 = some A) (hb : b.toBaseCom aenv dim env 0 = some B) :
+    (Circ.seq a b).toBaseCom aenv dim env 0 = some (Com.useq A B) := by
+  show (match a.toBaseCom aenv dim env 0, b.toBaseCom aenv dim env 0 with
+        | some x, some y => some (Com.useq x y)
+        | _, _ => none) = _
+  rw [ha, hb]
+
+/-- ★ And a `when` becomes a `Com.meas` on the record wire, with `cskip` on the `0` branch. -/
+theorem cif_lower {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (c : GExpr) (b : Circ)
+    (B : BaseCom dim) (hb : b.toBaseCom aenv dim env 0 = some B) :
+    (Circ.cif c b).toBaseCom aenv dim env 0
+      = some (Com.meas (c.eval env aenv) B Com.cskip) := by
+  show (match b.toBaseCom aenv dim env 0 with
+        | some b' => some (Com.meas (c.eval env aenv) b' Com.cskip)
+        | none    => none) = _
+  rw [hb]
+
+/-- ★★★★★ **THE LOWERING.**  Five leaves and four `seq`s — nothing but the combinators. -/
+theorem quarterRotZCirc_lower (aenv : ArrEnv) (dim : Nat) (env : VarEnv)
+    (ab mb an off base q : GExpr) :
+    (quarterRotZCirc ab mb an off base q).toBaseCom aenv dim env 0
+      = some (quarterRotZComEmitted dim
+                (ab.eval env aenv) (an.eval env aenv)
+                ((rotRr mb base).eval env aenv) ((rotR0 mb base).eval env aenv)
+                ((rotR1 mb base).eval env aenv)
+                (off.eval env aenv + q.eval env aenv)) := by
+  have hab : (GExpr.add ab (GExpr.lit 0)).eval env aenv = ab.eval env aenv := by
+    show ab.eval env aenv + 0 = _
+    simp
+  refine seq_lower aenv env _ _ _ _ (seq_lower aenv env _ _ _ _ ?_ ?_)
+    (seq_lower aenv env _ _ _ _ ?_ (seq_lower aenv env _ _ _ _ ?_
+      (seq_lower aenv env _ _ _ _ ?_ ?_)))
+  · rw [reset_lower, hab]
+  · rw [prep_lower, hab]
+  · rw [measP2At_lower]
+  · rw [measP1At_lower]
+  · exact cif_lower aenv env _ _ _ (frameZ_lower aenv dim env ab off q)
+  · exact cif_lower aenv env _ _ _ (frameZ_lower aenv dim env ab off q)
+
+/-- ★★★★★★ **AND IT IS `quarterRotZCom` AS A CHANNEL.**
+
+★ THE BRACKETING DIFFERENCE COSTS NOTHING, AND THAT IS WHY THIS IS `rfl`.  The emitter's `seqAll`
+right-nests while `quarterRotZCom` groups the two measurements together; but
+`c_eval (Com.useq a b) ρ = c_eval b (c_eval a ρ)` reduces BOTH to the same iterated application, so
+two `useq`-trees with the same LEAF ORDER are definitionally equal at `c_eval`.  Only the order
+matters, and it is reset, prep, measP2, measP1, cond, cond on both sides. -/
+theorem quarterRotZComEmitted_c_eval (dim A M Rr R0 R1 Q : Nat) (ρ : DensityMat dim) :
+    c_eval (quarterRotZComEmitted dim A M Rr R0 R1 Q) ρ
+      = c_eval (QuarterRotAssembly.quarterRotZCom dim Q A M Rr R0 R1 (frameZCom dim Q)) ρ := rfl
+
+#print axioms quarterRotZSym_alloc
+#print axioms quarterRotZCirc_lower
+#print axioms quarterRotZComEmitted_c_eval
 
 #print axioms measP2LeafAt_alloc
 #print axioms measP2CircAt_at_zero
