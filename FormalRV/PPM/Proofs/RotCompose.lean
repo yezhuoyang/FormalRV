@@ -621,12 +621,33 @@ theorem chainU_snoc (dim : Nat) (U : Nat → Square dim) (L : List Nat) (k : Nat
 
 /-- ★★★★★★ **THE CHAIN RULE.**  Each cell need only be understood at its OWN record set; the
 composite is understood at the whole junk set. -/
+theorem chainU_comm (dim : Nat) (U : Nat → Square dim) (w : Nat)
+    (M' : Matrix (Fin 2) (Fin 2) ℂ) :
+    ∀ (l : List Nat), (∀ k ∈ l, pad_u dim w M' * U k = U k * pad_u dim w M') →
+      pad_u dim w M' * chainU dim U l = chainU dim U l * pad_u dim w M' := by
+  intro l
+  induction l using List.reverseRecOn with
+  | nil => intro _; rw [chainU_nil, Matrix.mul_one, Matrix.one_mul]
+  | append_singleton l' j ih =>
+      intro h
+      rw [chainU_snoc, ← Matrix.mul_assoc, h j (List.mem_append_right _ (by simp)),
+          Matrix.mul_assoc, ih (fun k hk => h k (List.mem_append_left _ hk)),
+          ← Matrix.mul_assoc]
+
+/-- ★★★★★★ **THE CHAIN RULE.**  Each cell need only be understood at its OWN record set; the
+composite is understood at the whole junk set.
+
+⚠ `hU` IS RESTRICTED TO `k ∈ L`, AND THAT MATTERS.  An unrestricted `∀ k` is unusable in practice:
+a real layout puts the cells' data wires and the junk band in DISJOINT ranges, so `U k` commutes
+with the junk exactly while `k` indexes a real trip — at `k` past the end, `U k`'s wire can BE a
+record wire.  The first version of this theorem asked for the unrestricted form and could not be
+applied to `nparH` at all. -/
 theorem chain_forgets (dim : Nat) (cell : Nat → BaseCom dim) (U : Nat → Square dim)
     (S : Nat → List Nat) (Junk : List Nat) (ρ : DensityMat dim)
-    (hU : ∀ w ∈ Junk, ∀ (k : Nat), ∀ M' : Matrix (Fin 2) (Fin 2) ℂ,
-        pad_u dim w M' * U k = U k * pad_u dim w M')
     (hperm : ∀ k : Nat, ∃ Rest : List Nat, Junk.Perm (S k ++ Rest)) :
     ∀ (L : List Nat),
+      (∀ w ∈ Junk, ∀ k ∈ L, ∀ M' : Matrix (Fin 2) (Fin 2) ℂ,
+        pad_u dim w M' * U k = U k * pad_u dim w M') →
       (∀ (pre : List Nat) (k : Nat), (pre ++ [k]) <+: L →
           forgetRest dim (S k) (c_eval (cell k) (c_eval (chainCom dim cell pre) ρ))
             = forgetRest dim (S k)
@@ -636,11 +657,11 @@ theorem chain_forgets (dim : Nat) (cell : Nat → BaseCom dim) (U : Nat → Squa
   intro L
   induction L using List.reverseRecOn with
   | nil =>
-      intro _
+      intro _ _
       rw [chainCom_nil, chainU_nil]
       simp [FormalRV.Framework.BaseCom.c_eval]
   | append_singleton L' k ih =>
-      intro hstep
+      intro hU hstep
       have hprev : ∀ (pre : List Nat) (j : Nat), (pre ++ [j]) <+: L' →
           forgetRest dim (S j) (c_eval (cell j) (c_eval (chainCom dim cell pre) ρ))
             = forgetRest dim (S j)
@@ -649,20 +670,12 @@ theorem chain_forgets (dim : Nat) (cell : Nat → BaseCom dim) (U : Nat → Squa
       obtain ⟨Rest, hR⟩ := hperm k
       rw [chainCom_snoc, chainU_snoc]
       exact compose_step_gen dim (S k) Rest Junk hR (chainU dim U L') (U k)
-        (fun w hw M' => by
-          have : ∀ (l : List Nat),
-              pad_u dim w M' * chainU dim U l = chainU dim U l * pad_u dim w M' := by
-            intro l
-            induction l using List.reverseRecOn with
-            | nil => rw [chainU_nil, Matrix.mul_one, Matrix.one_mul]
-            | append_singleton l' j ihl =>
-                rw [chainU_snoc, ← Matrix.mul_assoc, hU w hw j, Matrix.mul_assoc, ihl,
-                    ← Matrix.mul_assoc]
-          exact this L')
-        (fun w hw M' => hU w hw k M')
+        (fun w hw M' => chainU_comm dim U w M' L'
+          (fun j hj => hU w hw j (List.mem_append_left _ hj) M'))
+        (fun w hw M' => hU w hw k (List.mem_append_right _ (by simp)) M')
         (chainCom dim cell L') (cell k) ρ
         (hstep L' k (List.prefix_refl _))
-        (ih hprev)
+        (ih (fun w hw j hj => hU w hw j (List.mem_append_left _ hj)) hprev)
 
 #print axioms chainCom_snoc
 #print axioms chain_forgets
@@ -1021,8 +1034,8 @@ theorem chain_forgets_same_wire (dim Q : Nat) (cell : Nat → BaseCom dim)
     forgetRest dim Junk (c_eval (chainCom dim cell L) ρ)
       = forgetRest dim Junk
           (pad_u dim Q (u ^ L.length) * ρ * (pad_u dim Q (u ^ L.length))ᴴ) := by
-  have h := chain_forgets dim cell (fun _ => pad_u dim Q u) S Junk ρ
-    (fun w hw _ M' => pad_u_disjoint_comm' dim w Q M' u (hQ w hw)) hperm L hstep
+  have h := chain_forgets dim cell (fun _ => pad_u dim Q u) S Junk ρ hperm L
+    (fun w hw _ _ M' => pad_u_disjoint_comm' dim w Q M' u (hQ w hw)) hstep
   rwa [chainU_const dim Q hQd u L] at h
 
 #print axioms chainU_const
