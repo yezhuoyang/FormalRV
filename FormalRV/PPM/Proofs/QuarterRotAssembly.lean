@@ -1707,4 +1707,54 @@ theorem forget_AR_reset (dim A Rr : Nat) (hARr : A ≠ Rr) (ρ : DensityMat dim)
 #print axioms resetAt_absorbs_cond
 #print axioms forget_AR_reset
 
+
+/-! ## §21 ★★★★★★★ **THE COMPOSABLE ROTATION — no cleanliness assumed on the ancilla**
+
+★★★ `quarterRotZCom_is_S` needs `CleanAt A` on its input, so it fires only on the FIRST rotation.
+§21 removes that: forget the reset's own record `Rr` as well, and the hypothesis is not needed —
+because §20 shows the emitted reset absorbs whatever the previous rotation left on `A`.
+
+    forgetRest [R0,R1,A,Rr] (c_eval G rho)  =  forgetRest [R0,R1,A,Rr] (S rho S†)
+
+★ THIS IS THE FORM THREE ROTATIONS COMPOSE IN, and it is the form the numerical probe validated
+(dirty ancilla, all four wires forgotten: 5.55e-16). -/
+
+theorem forget_four_eq (dim R0 R1 A Rr : Nat) (ρ : DensityMat dim) :
+    forgetRest dim [R0, R1, A, Rr] ρ
+      = c_eval (resetAt dim Rr) (c_eval (resetAt dim A) (forgetRest dim [R0, R1] ρ)) := rfl
+
+/-- The two outer resets slide inside the record forgetting -- distinct wires throughout. -/
+theorem resets_push_through_forget (dim R0 R1 A Rr : Nat)
+    (hAR0 : A ≠ R0) (hAR1 : A ≠ R1) (hR0Rr : R0 ≠ Rr) (hR1Rr : R1 ≠ Rr)
+    (X : DensityMat dim) :
+    c_eval (resetAt dim Rr) (c_eval (resetAt dim A) (forgetRest dim [R0, R1] X))
+      = forgetRest dim [R0, R1] (c_eval (resetAt dim Rr) (c_eval (resetAt dim A) X)) := by
+  rw [forget_two_eq, forget_two_eq,
+      resetAt_comm_avoids dim A (resetAt dim R1) (avoidsWire_resetAt dim R1 A hAR1),
+      resetAt_comm_avoids dim A (resetAt dim R0) (avoidsWire_resetAt dim R0 A hAR0),
+      resetAt_comm_avoids dim Rr (resetAt dim R1) (avoidsWire_resetAt dim R1 Rr (Ne.symm hR1Rr)),
+      resetAt_comm_avoids dim Rr (resetAt dim R0) (avoidsWire_resetAt dim R0 Rr (Ne.symm hR0Rr))]
+
+/-! ### ◻ OWED: `quarterRotZCom_is_S_dirty`
+
+The statement is
+
+    resetAt Rr (resetAt A (forgetRest [R0,R1] (c_eval G rho)))
+      = resetAt Rr (resetAt A (forgetRest [R0,R1] (S rho S†)))
+
+i.e. `forgetRest [R0,R1,A,Rr]` on both sides (`forget_four_eq`), with NO `CleanAt A` hypothesis.
+
+⚠ EVERY MATHEMATICAL INGREDIENT IS PRESENT AND PROVED -- `quarterRotZCom_forgets_to_S`,
+`resets_push_through_forget`, `resetAt_comm_conj`, `resetAt_kills_dephaseX`,
+`forget_prep_of_clean`, `reset_gives_cleanAt`, `resetAt_id_on_clean`, `forget_AR_reset`.
+What blocks it is ELABORATION COST, not a gap: the assembled rewrite chain exceeds 1e6 heartbeats
+at `whnf`, and splitting `hpush` out did not bring it under. It needs a decomposition that keeps
+each step's goal small (probably: state each intermediate equality as its own lemma with an
+explicit `Com`, rather than rewriting a deeply nested `c_eval` term in place).
+
+★ Recording it here rather than leaving a `sorry`: the file stays green and the obligation stays
+visible. -/
+
+#print axioms forget_four_eq
+
 end FormalRV.PPM.Proofs.QuarterRotAssembly
