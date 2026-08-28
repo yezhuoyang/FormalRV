@@ -126,6 +126,13 @@
   ⚠ THE FUEL JUMPS TO `F + (2n + 2)`, AND `carryWord` IS WHY: a writer reads ALL its values at the
   band fuel, so ONE deeply nested `define` prices the whole row.  `carryAt` costs TWO fuels per
   level because it recurses through `maj3`'s ARGUMENTS.
+  §38–§40 CLOSE `qclaComputeInv`, WHICH IS THE SAME THREE STAGES REVERSED.  ★ The middle two cancel
+  because `cxLevel`/`ccxLevel` are involutions and the outer two because §26 already telescoped the
+  carry tree, so §39 says NOTHING about carries — exactly as §26 said nothing about them.
+  ⚠ THE INVERSE ROW IS THE ONE THAT NEEDS THE FULL `BasisFn` EQUALITY (`computeGate_enc`, five
+  cases) where §35 needed only the CELLS: its `act` is the inverse applied to the POST encoding,
+  and the only cheap way to know that state is to say the forward circuit produced it.
+
   ⚠⚠ §35 NEEDS `qz + 0` SEPARATIONS THE BLOCK'S `requires` DOES NOT STATE — see the row's
   docstring.  The same hole is in `qclaCarry`/`qclaCarryInv`/`qclaComputeInv`.
 
@@ -4068,5 +4075,524 @@ theorem qclaCompute_witness_really_propagates :
   constructor
   · decide
   · rfl
+
+
+/-! ## §37 ⚠⚠⚠ THE `requires` COLUMN WAS ONE WIRE SHORT — WHAT WAS WRONG AND WHY
+
+`qclaInitG` writes the band `q[qz + 1, qz + n + 1)`, and for THAT band
+`∀ i < n . ∀ j < n . qX + st*i ≠ qz + j + 1` is exactly right.  Four blocks whose `qz` band is one
+wire WIDER — `q[qz, qz + n + 1)`, because they own the carry-IN — copied the clause verbatim, and
+so never separated their operand bands from `qz + 0`.  A second copy of the same slip left
+`∀ i < n . ∀ j < n . qz + i ≠ qx + j` one wire short at the TOP of the same band.
+
+⚠⚠ THAT IS NOT A MISSING CONVENIENCE — IT MAKES THE ROW **FALSE**, NOT MERELY UNPROVABLE.  Two
+bands demanding opposite bits at one wire make `Writer.proj` a PRODUCT containing
+`proj w true * proj w false = 0`, so the whole projector vanishes and `satisfiesWriter` reads
+`0 = ρ`.  `CorpusRail.satisfiesWriter_wire_collision_forces_zero` is that argument, machine-checked
+and general.  Concretely: `qb + st*0 = qz + 0` forces `p`'s bit 0 to `false` in the `assumes`
+(the `|2g⟩` band is written last), while the `ensures` demands both `bit(p,0)` and
+`bit(cWordPG …, 0) = false` there.
+
+★ THE ARTIFACT IS REPAIRED: all four blocks now say `∀ j < n + 1 . … ≠ qz + j` and
+`∀ i < n + 1 . qz + i ≠ qx + j`, which is the form `qclaOutOfPlace`/`qclaInPlace`/`qclaCtrlInPlace`
+— the CALLERS — had been stating all along.  The file was inconsistent with itself.
+★ NO PROVED ROW MOVES: §23/§28/§35 were always stated with the honest `∀ j ≤ n` hypotheses, so the
+repair CLOSES the gap between what the rows consume and what the blocks promise rather than
+changing either.
+
+⚠ THE REMAINING GAP, NAMED: a row's hypotheses are still written by hand beside the block instead
+of being DERIVED from `SpecBlock.pre`, so nothing but this section stops the two drifting again.
+Deriving them needs `SProp'.holds` elimination lemmas and is a corpus-wide change, not a CainXu
+one. -/
+
+/-- ⚠⚠ **THE OLD `requires` REALLY DID ADMIT A COLLIDING CONFIGURATION** — this is the refutation,
+not a worry about one.  At `n = 2, lg = 1, qb = 0, st = 5, qz = 0, qx = 10, dim = 20, p = 1, g = 0`
+every clause of `qclaCarry`'s former precondition holds AND `qb + st*0 = qz + 0`; the repaired
+clause is the one that rejects it. -/
+theorem cx_old_requires_admitted_a_carry_in_collision :
+    -- every clause of the FORMER `requires`, at that instance …
+    ((0 < 2 ∧ 0 < 5) ∧ (2 ^ 1 ≤ 2 ∧ 2 < 2 * 2 ^ 1)
+      ∧ (∀ i < 2 - 1, ((1 >>> (i + 1)) % 2) * ((0 >>> (i + 1)) % 2) = 0)
+      ∧ (∀ i < 2, ∀ j < 2, 0 + 5 * i ≠ 0 + j + 1)
+      ∧ (∀ i < 2, ∀ j < 2, 0 + 5 * i ≠ 10 + j)
+      ∧ (∀ i < 2, ∀ j < 2, 0 + i ≠ 10 + j)
+      ∧ (0 + 5 * 2 ≤ 20 ∧ 0 + 2 + 1 ≤ 20 ∧ 10 + 2 ≤ 20))
+    -- … and yet the `p` band's wire 0 IS the carry-in wire …
+    ∧ 0 + 5 * 0 = 0 + 0
+    -- … which the REPAIRED clause rejects.
+    ∧ ¬ (∀ i < 2, ∀ j < 2 + 1, 0 + 5 * i ≠ 0 + j) := by
+  decide
+
+
+/-! ## §38 `qclaComputeInv` — THE SECOND ENCODING, AND THE COMPOSITE'S FRAME
+
+⚠ THE INVERSE ROW IS THE ONE THAT NEEDS `computeGate_enc` (a `BasisFn` equality at EVERY wire),
+where §35 needed only the CELLS: its `act` is `computeInvGate` applied to the POST encoding, and
+the only cheap way to know that state is to say the forward circuit produced it.  §21 is the same
+argument one band narrower. -/
+
+/-- what `basisOf` makes of `cmpPost`. -/
+def cmpEnc1 (n qa qb st qz qx uv pv zv : Nat) : BasisFn :=
+  (strideWires qx 1 n).foldl (fun h w => setAt h w false)
+    (writeBits (strideWires qz 1 (n + 1)) zv
+      (writeBits (strideWires qb st n) pv
+        (writeBits (strideWires qa st n) uv (fun _ => false))))
+
+theorem cmpEnc1_qx (n qa qb st qz qx uv pv zv w : Nat) (hw : w < n) :
+    cmpEnc1 n qa qb st qz qx uv pv zv (qx + w) = false := by
+  refine foldl_setAtBit_mem false _ _ _ ?_
+  simp only [strideWires, List.mem_map, List.mem_range]
+  exact ⟨w, hw, by omega⟩
+
+theorem cmpEnc1_qz (n qa qb st qz qx uv pv zv j : Nat) (hj : j ≤ n)
+    (hzx : ∀ w, w < n → ∀ i, i ≤ n → qx + w ≠ qz + i) :
+    cmpEnc1 n qa qb st qz qx uv pv zv (qz + j) = Nat.testBit zv j := by
+  rw [cmpEnc1, foldl_setAtBit_notMem false _ _ _ (by
+      intro hmem
+      simp only [strideWires, List.mem_map, List.mem_range] at hmem
+      obtain ⟨w, hw, he⟩ := hmem
+      exact hzx w hw j hj (by omega)),
+    show qz + j = qz + 1 * j from by ring,
+    writeBits_stride_at qz 1 zv (by omega) (n + 1) _ j (by omega)]
+
+theorem cmpEnc1_qb (n qa qb st qz qx uv pv zv i : Nat) (hst : 0 < st) (hi : i < n)
+    (hbz : ∀ a, a < n → ∀ b, b ≤ n → qb + st * a ≠ qz + b)
+    (hbx : ∀ a, a < n → ∀ w, w < n → qb + st * a ≠ qx + w) :
+    cmpEnc1 n qa qb st qz qx uv pv zv (qb + st * i) = Nat.testBit pv i := by
+  rw [cmpEnc1, foldl_setAtBit_notMem false _ _ _ (by
+      intro hmem
+      simp only [strideWires, List.mem_map, List.mem_range] at hmem
+      obtain ⟨w, hw, he⟩ := hmem
+      exact hbx i hi w hw (by omega)),
+    writeBits_stride_off qz 1 zv (n + 1) _ (qb + st * i)
+      (fun b hb he => hbz i hi b (by omega) (by omega)),
+    writeBits_stride_at qb st pv hst n _ i hi]
+
+theorem cmpEnc1_qa (n qa qb st qz qx uv pv zv i : Nat) (hst : 0 < st) (hi : i < n)
+    (hab : ∀ a, a < n → ∀ b, b < n → qa + st * a ≠ qb + st * b)
+    (haz : ∀ a, a < n → ∀ b, b ≤ n → qa + st * a ≠ qz + b)
+    (hax : ∀ a, a < n → ∀ w, w < n → qa + st * a ≠ qx + w) :
+    cmpEnc1 n qa qb st qz qx uv pv zv (qa + st * i) = Nat.testBit uv i := by
+  rw [cmpEnc1, foldl_setAtBit_notMem false _ _ _ (by
+      intro hmem
+      simp only [strideWires, List.mem_map, List.mem_range] at hmem
+      obtain ⟨w, hw, he⟩ := hmem
+      exact hax i hi w hw (by omega)),
+    writeBits_stride_off qz 1 zv (n + 1) _ (qa + st * i)
+      (fun b hb he => haz i hi b (by omega) (by omega)),
+    writeBits_stride_off qb st pv n _ (qa + st * i)
+      (fun b hb he => hab i hi b hb he),
+    writeBits_stride_at qa st uv hst n _ i hi]
+
+/-- ★ off all four bands both encodings are `false`, whatever the values are. -/
+theorem cmpEnc1_off (n qa qb st qz qx uv pv zv w : Nat)
+    (ha : ∀ i, i < n → w ≠ qa + st * i)
+    (hb : ∀ i, i < n → w ≠ qb + st * i)
+    (hz : ∀ j, j ≤ n → w ≠ qz + j)
+    (hx : ∀ v, v < n → w ≠ qx + v) :
+    cmpEnc1 n qa qb st qz qx uv pv zv w = false := by
+  rw [cmpEnc1, foldl_setAtBit_notMem false _ _ _ (by
+      intro hmem
+      simp only [strideWires, List.mem_map, List.mem_range] at hmem
+      obtain ⟨v, hv, he⟩ := hmem
+      exact hx v hv (by omega)),
+    writeBits_stride_off qz 1 zv (n + 1) _ w (fun j hj he => hz j (by omega) (by omega)),
+    writeBits_stride_off qb st pv n _ w (fun i hi he => hb i hi he),
+    writeBits_stride_off qa st uv n _ w (fun i hi he => ha i hi he)]
+
+theorem cmpEnc0_off (n qa qb st qz qx uv vv w : Nat)
+    (ha : ∀ i, i < n → w ≠ qa + st * i)
+    (hb : ∀ i, i < n → w ≠ qb + st * i)
+    (hz : ∀ j, j ≤ n → w ≠ qz + j)
+    (hx : ∀ v, v < n → w ≠ qx + v) :
+    cmpEnc0 n qa qb st qz qx uv vv w = false := by
+  rw [cmpEnc0, foldl_setAtBit_notMem false _ _ _ (by
+      intro hmem
+      simp only [strideWires, List.mem_map, List.mem_range] at hmem
+      obtain ⟨v, hv, he⟩ := hmem
+      exact hx v hv (by omega)),
+    foldl_setAtBit_notMem false _ _ _ (by
+      intro hmem
+      simp only [strideWires, List.mem_map, List.mem_range] at hmem
+      obtain ⟨j, hj, he⟩ := hmem
+      exact hz j (by omega) (by omega)),
+    writeBits_stride_off qb st vv n _ w (fun i hi he => hb i hi he),
+    writeBits_stride_off qa st uv n _ w (fun i hi he => ha i hi he)]
+
+/-- ★ the composite touches only its own targets — the `qz` band above the carry-in, the `qb` band
+above bit 0, and the `qx` scratch.  ⚠ `qa` IS NEVER A TARGET: it is all controls. -/
+theorem computeGate_off (n lg qa qb st qz qx : Nat) (f : BasisFn) (w : Nat)
+    (hz : ∀ j, 1 ≤ j → j ≤ n → w ≠ qz + j)
+    (hb : ∀ i, 1 ≤ i → i < n → w ≠ qb + st * i)
+    (hx : ∀ v, v < n → w ≠ qx + v) :
+    Gate.applyNat (computeGate n lg qa qb st qz qx) f w = f w := by
+  have hGpos : ∀ e k, 0 < 2 ^ (e + 1) * (k + 1) := by intro e k; positivity
+  have hCpos : ∀ e r, 0 < 2 ^ e * (2 * r + 1) := by intro e r; positivity
+  show Gate.applyNat (carryGate n lg qb st qz qx)
+      (Gate.applyNat (cxLevel (qa + st) st (qb + st) st (n - 1))
+        (Gate.applyNat (ccxLevel qa st qb st (qz + 1) 1 n) f)) w = f w
+  rw [carryGate_off n lg qb st qz qx _ w
+      (fun t k hk => by
+        rw [show qx + pBase n t + 1 + k = qx + (pBase n t + 1 + k) from by ring]
+        exact hx (pBase n t + 1 + k)
+          (by have := pBlock_lt_n n t (1 + k) (by omega); omega))
+      (fun e k hk => hz _ (by have := hGpos e k; omega) (qz_target_fits n e k hk))
+      (fun e r _ hfit => hz _ (by have := hCpos e r; omega) hfit),
+    cxLevel_off (qa + st) st (qb + st) st _ w (n - 1) (fun k hk => by
+      rw [show qb + st + st * k = qb + st * (1 + k) from by ring]
+      exact hb (1 + k) (by omega) (by omega)),
+    ccxLevel_off qa st qb st (qz + 1) 1 f w n (fun k hk => by
+      rw [show qz + 1 + 1 * k = qz + (1 + k) from by ring]
+      exact hz (1 + k) (by omega) (by omega))]
+
+set_option maxHeartbeats 4000000 in
+/-- ★★★★★★ **THE CIRCUIT TAKES ONE ENCODING TO THE OTHER**, at every wire.  ⚠ FIVE CASES now, not
+four: `qa` joins the three bands of §21, and it is the one band the circuit only READS. -/
+theorem computeGate_enc (n lg qa qb st qz qx uv vv : Nat)
+    (hst : 0 < st) (h1n : 1 < n) (hlo : 2 ^ lg ≤ n) (hhi : n < 2 * 2 ^ lg)
+    (hu : uv < 2 ^ n) (hv : vv < 2 ^ n)
+    (hab : ∀ i, i < n → ∀ j, j < n → qa + st * i ≠ qb + st * j)
+    (haz : ∀ i, i < n → ∀ j, j ≤ n → qa + st * i ≠ qz + j)
+    (hbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
+    (hax : ∀ i, i < n → ∀ w, w < n → qa + st * i ≠ qx + w)
+    (hbx : ∀ i, i < n → ∀ w, w < n → qb + st * i ≠ qx + w)
+    (hzx : ∀ w, w < n → ∀ j, j ≤ n → qx + w ≠ qz + j) :
+    Gate.applyNat (computeGate n lg qa qb st qz qx) (cmpEnc0 n qa qb st qz qx uv vv)
+      = cmpEnc1 n qa qb st qz qx uv (cmpP n uv vv) (bitWord (carryAtB uv vv) (n + 1)) := by
+  have hact := computeGate_action n lg qa qb st qz qx uv vv hst h1n hlo hhi hu hv
+    hab haz hbz hax hbx hzx (cmpEnc0 n qa qb st qz qx uv vv)
+    (fun i hi => cmpEnc0_qa n qa qb st qz qx uv vv i hst hi hab haz hax)
+    (fun i hi => cmpEnc0_qb n qa qb st qz qx uv vv i hst hi hbz hbx)
+    (fun j hj => cmpEnc0_qz n qa qb st qz qx uv vv j hj hzx)
+    (fun w hw => cmpEnc0_qx n qa qb st qz qx uv vv w hw)
+  funext w
+  by_cases hxc : ∃ v, v < n ∧ w = qx + v
+  · obtain ⟨v, hv', rfl⟩ := hxc
+    rw [hact.2.2.2 v hv', cmpEnc1_qx n qa qb st qz qx uv _ _ v hv']
+  by_cases hzc : ∃ j, j ≤ n ∧ w = qz + j
+  · obtain ⟨j, hj, rfl⟩ := hzc
+    rw [hact.2.2.1 j hj, cmpEnc1_qz n qa qb st qz qx uv _ _ j hj hzx,
+      testBit_bitWord (carryAtB uv vv) (n + 1) j (by omega)]
+  by_cases hbc : ∃ i, i < n ∧ w = qb + st * i
+  · obtain ⟨i, hi, rfl⟩ := hbc
+    rw [hact.2.1 i hi, cmpEnc1_qb n qa qb st qz qx uv _ _ i hst hi hbz hbx]
+  by_cases hac : ∃ i, i < n ∧ w = qa + st * i
+  · obtain ⟨i, hi, rfl⟩ := hac
+    rw [hact.1 i hi, cmpEnc1_qa n qa qb st qz qx uv _ _ i hst hi hab haz hax]
+  · -- ★ no band at all: the circuit never touches the wire and both encodings are `false`.
+    simp only [not_exists, not_and] at hxc hzc hbc hac
+    rw [computeGate_off n lg qa qb st qz qx _ w
+        (fun j _ hj2 => hzc j hj2)
+        (fun i _ hi => hbc i hi)
+        (fun v hv' => hxc v hv'),
+      cmpEnc0_off n qa qb st qz qx uv vv w (fun i hi => hac i hi) (fun i hi => hbc i hi)
+        (fun j hj => hzc j hj) (fun v hv' => hxc v hv'),
+      cmpEnc1_off n qa qb st qz qx uv _ _ w (fun i hi => hac i hi) (fun i hi => hbc i hi)
+        (fun j hj => hzc j hj) (fun v hv' => hxc v hv')]
+
+
+/-! ## §39 `qclaComputeInv` — THE THREE STAGES REVERSED
+
+★ `qclaCompute` runs `G ; P ; Carry`; `qclaComputeInv` runs `CarryInv ; P ; G`.  The middle two
+cancel because `cxLevel`/`ccxLevel` are involutions, the outer two because §26 already showed the
+carry tree telescopes — so the composite cancellation costs three rewrites and says NOTHING about
+carries, exactly as §26 said nothing about them. -/
+
+noncomputable def computeInvGate (n lg qa qb st qz qx : Nat) : Gate :=
+  Gate.seq (carryInvGate n lg qb st qz qx)
+    (Gate.seq (cxLevel (qa + st) st (qb + st) st (n - 1))
+      (ccxLevel qa st qb st (qz + 1) 1 n))
+
+set_option maxHeartbeats 2000000 in
+/-- ★★★★★★ **`qclaComputeInv` UNDOES `qclaCompute`, ON EVERY STATE.** -/
+theorem computeInv_cancels (n lg qa qb st qz qx : Nat) (hst : 0 < st)
+    (hab : ∀ i, i < n → ∀ j, j < n → qa + st * i ≠ qb + st * j)
+    (haz : ∀ i, i < n → ∀ j, j ≤ n → qa + st * i ≠ qz + j)
+    (hbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
+    (hbx : ∀ i, i < n → ∀ w, w < n → qb + st * i ≠ qx + w)
+    (hzx : ∀ w, w < n → ∀ j, j ≤ n → qx + w ≠ qz + j) (f : BasisFn) :
+    Gate.applyNat (computeInvGate n lg qa qb st qz qx)
+        (Gate.applyNat (computeGate n lg qa qb st qz qx) f) = f := by
+  show Gate.applyNat (ccxLevel qa st qb st (qz + 1) 1 n)
+      (Gate.applyNat (cxLevel (qa + st) st (qb + st) st (n - 1))
+        (Gate.applyNat (carryInvGate n lg qb st qz qx)
+          (Gate.applyNat (carryGate n lg qb st qz qx)
+            (Gate.applyNat (cxLevel (qa + st) st (qb + st) st (n - 1))
+              (Gate.applyNat (ccxLevel qa st qb st (qz + 1) 1 n) f))))) = f
+  rw [carryInv_cancels n lg qb st qz qx hst hbx hbz hzx _,
+    cxLevel_involutive (qa + st) st (qb + st) st hst (n - 1) (fun i hi j hj => by
+      rw [show qa + st + st * i = qa + st * (1 + i) from by ring,
+        show qb + st + st * j = qb + st * (1 + j) from by ring]
+      exact hab (1 + i) (by omega) (1 + j) (by omega)) _,
+    ccxLevel_involutive qa st qb st (qz + 1) 1 (by omega) n
+      (fun i hi j hj => by
+        rw [show qz + 1 + 1 * j = qz + (1 + j) from by ring]
+        exact haz i hi (1 + j) (by omega))
+      (fun i hi j hj => by
+        rw [show qz + 1 + 1 * j = qz + (1 + j) from by ring]
+        exact hbz i hi (1 + j) (by omega)) f]
+
+/-- ★★★★★ **THE INVERSE ROW'S CONTENT, FOR FREE** — §38 and the cancellation, nothing else. -/
+theorem computeInvGate_enc (n lg qa qb st qz qx uv vv : Nat)
+    (hst : 0 < st) (h1n : 1 < n) (hlo : 2 ^ lg ≤ n) (hhi : n < 2 * 2 ^ lg)
+    (hu : uv < 2 ^ n) (hv : vv < 2 ^ n)
+    (hab : ∀ i, i < n → ∀ j, j < n → qa + st * i ≠ qb + st * j)
+    (haz : ∀ i, i < n → ∀ j, j ≤ n → qa + st * i ≠ qz + j)
+    (hbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
+    (hax : ∀ i, i < n → ∀ w, w < n → qa + st * i ≠ qx + w)
+    (hbx : ∀ i, i < n → ∀ w, w < n → qb + st * i ≠ qx + w)
+    (hzx : ∀ w, w < n → ∀ j, j ≤ n → qx + w ≠ qz + j) :
+    Gate.applyNat (computeInvGate n lg qa qb st qz qx)
+        (cmpEnc1 n qa qb st qz qx uv (cmpP n uv vv) (bitWord (carryAtB uv vv) (n + 1)))
+      = cmpEnc0 n qa qb st qz qx uv vv := by
+  rw [← computeGate_enc n lg qa qb st qz qx uv vv hst h1n hlo hhi hu hv
+    hab haz hbz hax hbx hzx]
+  exact computeInv_cancels n lg qa qb st qz qx hst hab haz hbz hbx hzx _
+
+theorem computeInvGate_wellTyped (dim n lg qa qb st qz qx : Nat) (hst : 0 < st) (h1n : 1 < n)
+    (had : qa + st * n ≤ dim) (hbd : qb + st * n ≤ dim) (hzd : qz + n + 1 ≤ dim)
+    (hxd : qx + n ≤ dim)
+    (hab : ∀ i, i < n → ∀ j, j < n → qa + st * i ≠ qb + st * j)
+    (haz : ∀ i, i < n → ∀ j, j ≤ n → qa + st * i ≠ qz + j)
+    (hbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
+    (hbx : ∀ i, i < n → ∀ w, w < n → qb + st * i ≠ qx + w)
+    (hzx : ∀ w, w < n → ∀ j, j ≤ n → qx + w ≠ qz + j) :
+    Gate.WellTyped dim (computeInvGate n lg qa qb st qz qx) := by
+  have hwt := computeGate_wellTyped dim n lg qa qb st qz qx hst h1n had hbd hzd hxd
+    hab haz hbz hbx hzx
+  exact ⟨carryInvGate_wellTyped dim n lg qb st qz qx hst (by omega) hbd hzd hxd hbz hbx hzx,
+    hwt.2.1, hwt.1⟩
+
+set_option maxHeartbeats 2000000 in
+theorem qclaComputeInv_lower (dim n lg qa qb st qz qx F : Nat) (env venv : VarEnv) :
+    (elabAt cxGadgets [] (F + 14) env
+        (Circ.call "qclaComputeInv"
+          [GExpr.lit n, GExpr.lit lg, GExpr.lit qa, GExpr.lit qb, GExpr.lit st, GExpr.lit qz,
+           GExpr.lit qx]
+          (MapExpr.gen (GExpr.var "#i")))).toBaseCom [] dim venv 0
+      = some (gateCom dim (computeInvGate n lg qa qb st qz qx)) := by
+  have hel : elabAt cxGadgets [] (F + 14) env
+      (Circ.call "qclaComputeInv"
+        [GExpr.lit n, GExpr.lit lg, GExpr.lit qa, GExpr.lit qb, GExpr.lit st, GExpr.lit qz,
+         GExpr.lit qx]
+        (MapExpr.gen (GExpr.var "#i")))
+      = Circ.seq
+          (elabAt cxGadgets [] (F + 12) env
+            (Circ.call "qclaCarryInv"
+              [GExpr.lit n, GExpr.lit lg, GExpr.lit qb, GExpr.lit st, GExpr.lit qz,
+               GExpr.lit qx]
+              (MapExpr.gen (GExpr.var "#i"))))
+          (Circ.seq
+            (elabAt cxGadgets [] (F + 11) env
+              (Circ.call "qclaInitP"
+                [GExpr.lit (n - 1), GExpr.lit (qa + st), GExpr.lit (qb + st), GExpr.lit st]
+                (MapExpr.gen (GExpr.var "#i"))))
+            (elabAt cxGadgets [] (F + 11) env
+              (Circ.call "qclaInitG"
+                [GExpr.lit n, GExpr.lit qa, GExpr.lit qb, GExpr.lit st, GExpr.lit qz]
+                (MapExpr.gen (GExpr.var "#i"))))) := rfl
+  rw [hel, computeInvGate]
+  refine toBaseCom_seq [] venv 0 _ _ _ _
+    (qclaCarryInv_lower dim n lg qb st qz qx (F + 1) env venv) ?_
+  refine toBaseCom_seq [] venv 0 _ _ _ _
+    (qclaInitP_lower_gate dim (n - 1) (qa + st) (qb + st) st (F + 8) env venv) ?_
+  exact qclaInitG_lower_gate dim n qa qb st qz (F + 8) env venv
+
+qparmspec_def cxComputeInvReq from "FormalRV/Audit/CainXu2026/80_CainXu2026.prog"
+  for "qclaComputeInv"
+
+/-- ⚠ ANTI-DRIFT.  `specTriple` reads a MISSING `ensures` as **False**. -/
+theorem cxComputeInvReq_is_a_full_triple :
+    (cxComputeInvReq.assumes.isSome && cxComputeInvReq.ensures.isSome) = true := rfl
+
+/-- ⭐ THE TWO BLOCKS NAME THE SAME TWO WRITERS, SWAPPED — machine-checked, not asserted. -/
+theorem cmpInv_binders : cxComputeInvReq.binders = cxComputeReq.binders := rfl
+
+theorem cmpInv_assumes : cxComputeInvReq.assumes = some { ket := .w cmpPost } := rfl
+
+theorem cmpInv_ensures : cxComputeInvReq.ensures = some { ket := .w cmpPre } := rfl
+
+
+/-! ## §40 **THE `qclaComputeInv` ROW** — §35 with the two writers swapped -/
+
+set_option maxHeartbeats 8000000 in
+/-- ★★★★★★ **`80_CainXu2026`'s `qclaComputeInv` MEETS ITS SPEC.**
+
+★ Its `assumes` IS `qclaCompute`'s `ensures` and vice versa (`cmpInv_assumes`/`cmpInv_ensures` pin
+that against the parse), so §38's encoding equality and §39's cancellation are the whole content. -/
+theorem qclaComputeInv_correct (F : Nat) (c : Ctx) (dim n lg qa qb st qz qx : Nat)
+    (hst : 0 < st) (h1n : 1 < n) (hlo : 2 ^ lg ≤ n) (hhi : n < 2 * 2 ^ lg)
+    (had : qa + st * n ≤ dim) (hbd : qb + st * n ≤ dim) (hzd : qz + n + 1 ≤ dim)
+    (hxd : qx + n ≤ dim)
+    (hab : ∀ i, i < n → ∀ j, j < n → qa + st * i ≠ qb + st * j)
+    (haz : ∀ i, i < n → ∀ j, j ≤ n → qa + st * i ≠ qz + j)
+    (hbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
+    (hax : ∀ i, i < n → ∀ w, w < n → qa + st * i ≠ qx + w)
+    (hbx : ∀ i, i < n → ∀ w, w < n → qb + st * i ≠ qx + w)
+    (hzx : ∀ w, w < n → ∀ j, j ≤ n → qx + w ≠ qz + j)
+    (hn : c.lookupVar "n" = ((n : Nat) : ℂ)) (hqa : c.lookupVar "qa" = ((qa : Nat) : ℂ))
+    (hqb : c.lookupVar "qb" = ((qb : Nat) : ℂ))
+    (hstv : c.lookupVar "st" = ((st : Nat) : ℂ))
+    (hqzv : c.lookupVar "qz" = ((qz : Nat) : ℂ))
+    (hqxv : c.lookupVar "qx" = ((qx : Nat) : ℂ)) :
+    specTriple cxComputeInvReq cxDefs (F + (2 * n + 2)) c dim
+      (gateCom dim (computeInvGate n lg qa qb st qz qx)) := by
+  have hwt := computeInvGate_wellTyped dim n lg qa qb st qz qx hst h1n had hbd hzd hxd
+    hab haz hbz hbx hzx
+  refine specTriple_of_basis_relabel cxComputeInvReq cxDefs (F + (2 * n + 2)) c dim _
+    cmpPost cmpPre
+    (fun c' => Gate.applyNat (computeInvGate n lg qa qb st qz qx)
+      (basisOf cxDefs (F + (2 * n + 2)) c' cmpPost (fun _ => false)))
+    rfl rfl rfl rfl ?_
+  rw [cmpInv_binders, cmp_binders]
+  intro ju hju jv hjv
+  set cc : Ctx := (c.withVar "u" ((ju : Nat) : ℂ)).withVar "v" ((jv : Nat) : ℂ) with hcc
+  have hnn : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "n") = ((n : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc, ← hn]; rfl)
+  have haa : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "qa") = ((qa : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc, ← hqa]; rfl)
+  have hbb : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "qb") = ((qb : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc, ← hqb]; rfl)
+  have hss : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "st") = ((st : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc, ← hstv]; rfl)
+  have hzz : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "qz") = ((qz : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc, ← hqzv]; rfl)
+  have hxx : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "qx") = ((qx : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc, ← hqxv]; rfl)
+  have huu : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "u") = ((ju : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc]; rfl)
+  have hvv : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "v") = ((jv : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc]; rfl)
+  have hu2 : ju < 2 ^ n := by
+    rw [valN_toN (valN_pow cxDefs (F + (2 * n + 2)) c _ _ 2 n (valN_lit _ _ _ _)
+      (valN_var _ _ _ _ _ hn))] at hju
+    exact hju
+  have hv2 : jv < 2 ^ n := by
+    rw [valN_toN (valN_pow cxDefs (F + (2 * n + 2)) _ _ _ 2 n (valN_lit _ _ _ _)
+      (valN_var _ _ _ _ _ (by rw [← hn]; rfl)))] at hjv
+    exact hjv
+  have hwa : Band.wires cxDefs (F + (2 * n + 2)) cc qcABand = strideWires qa st n := by
+    rw [qcABand, wires_strided_q cxDefs (F + (2 * n + 2)) cc _ _ _ qa (qa + st * n) st
+      (haa _) (valN_add _ _ _ _ _ qa (st * n) (haa _)
+        (valN_mul _ _ _ _ _ st n (hss _) (hnn _))) (hss _) hst,
+      show qa + st * n - qa + st - 1 = st * n + st - 1 from by omega, stride_cells n st hst]
+  have hwb : Band.wires cxDefs (F + (2 * n + 2)) cc qcPBand = strideWires qb st n := by
+    rw [qcPBand, wires_strided_q cxDefs (F + (2 * n + 2)) cc _ _ _ qb (qb + st * n) st
+      (hbb _) (valN_add _ _ _ _ _ qb (st * n) (hbb _)
+        (valN_mul _ _ _ _ _ st n (hss _) (hnn _))) (hss _) hst,
+      show qb + st * n - qb + st - 1 = st * n + st - 1 from by omega, stride_cells n st hst]
+  have hwz : Band.wires cxDefs (F + (2 * n + 2)) cc qcZBand = strideWires qz 1 (n + 1) := by
+    rw [qcZBand, wires_range_q cxDefs (F + (2 * n + 2)) cc _ _ qz (qz + n + 1)
+      (hzz _) (valN_add _ _ _ _ _ (qz + n) 1
+        (valN_add _ _ _ _ _ qz n (hzz _) (hnn _)) (valN_lit _ _ _ _))]
+    congr 1; omega
+  have hwx : Band.wires cxDefs (F + (2 * n + 2)) cc qcXBand = strideWires qx 1 n := by
+    rw [qcXBand, wires_range_q cxDefs (F + (2 * n + 2)) cc _ _ qx (qx + n)
+      (hxx _) (valN_add _ _ _ _ _ qx n (hxx _) (hnn _))]
+    congr 1; omega
+  have hclr : ∀ f, SExpr.evalF cxDefs f cc ((SExpr.var "u").sub ((SExpr.var "u").mod (.lit 2)))
+      = ((ju - ju % 2 : Nat) : ℂ) := fun f =>
+    valN_sub _ _ _ _ _ ju (ju % 2) (huu f)
+      (valN_mod _ _ _ _ _ ju 2 (huu f) (valN_lit _ _ _ _) (by omega)) (by omega)
+  have hXor : toN (SExpr.evalF cxDefs (F + (2 * n + 2)) cc
+      (SExpr.app "xorN"
+        [.var "n", (SExpr.var "u").sub ((SExpr.var "u").mod (.lit 2)), .var "v"]))
+      = cmpP n ju jv := by
+    refine valN_toN ?_
+    rw [show F + (2 * n + 2) = (F + n + 1) + (n + 1) from by omega]
+    exact xorN_value_gen cxDefs cx_xorN_lookup cx_bit_lookup (ju - ju % 2) jv n (F + n + 1)
+      cc _ _ _ hnn hclr hvv
+  have hCW : toN (SExpr.evalF cxDefs (F + (2 * n + 2)) cc
+      (SExpr.app "carryWord" [.var "n", .var "u", .var "v"]))
+      = bitWord (carryAtB ju jv) (n + 1) :=
+    valN_toN (cx_carryWord_value ju jv n F cc _ _ _ (hnn _) (huu _) (hvv _))
+  -- ★ the encoded input is the FORWARD row's output, and the circuit sends it back
+  have hpre : basisOf cxDefs (F + (2 * n + 2)) cc cmpPost (fun _ => false)
+      = cmpEnc1 n qa qb st qz qx ju (cmpP n ju jv)
+          (bitWord (carryAtB ju jv) (n + 1)) := by
+    simp only [basisOf, cmpPost, hwa, hwb, hwz, hwx, valN_toN (huu _), hXor, hCW, cmpEnc1]
+  have hact : Gate.applyNat (computeInvGate n lg qa qb st qz qx)
+      (basisOf cxDefs (F + (2 * n + 2)) cc cmpPost (fun _ => false))
+      = cmpEnc0 n qa qb st qz qx ju jv := by
+    rw [hpre]
+    exact computeInvGate_enc n lg qa qb st qz qx ju jv hst h1n hlo hhi hu2 hv2
+      hab haz hbz hax hbx hzx
+  refine ⟨?_, ?_⟩
+  · intro q hq
+    simp only [writerCells, cmpPre, hwa, hwb, hwz, hwx, valN_toN (huu _), valN_toN (hvv _),
+      List.mem_append] at hq
+    dsimp only
+    rw [hact]
+    rcases hq with ((hq | hq) | hq) | hq
+    · obtain ⟨r, hr, hre⟩ := List.mem_map.mp hq
+      obtain ⟨hlt, hval⟩ := stride_zipIdx_mem qa st n r hr
+      subst hre
+      refine ⟨by rw [hval]; exact stride_lt_dim qa st n r.2 dim hst hlt had, ?_⟩
+      rw [hval]
+      exact cmpEnc0_qa n qa qb st qz qx ju jv r.2 hst hlt hab haz hax
+    · obtain ⟨r, hr, hre⟩ := List.mem_map.mp hq
+      obtain ⟨hlt, hval⟩ := stride_zipIdx_mem qb st n r hr
+      subst hre
+      refine ⟨by rw [hval]; exact stride_lt_dim qb st n r.2 dim hst hlt hbd, ?_⟩
+      rw [hval]
+      exact cmpEnc0_qb n qa qb st qz qx ju jv r.2 hst hlt hbz hbx
+    · obtain ⟨r, hr, hre⟩ := List.mem_map.mp hq
+      obtain ⟨hlt, hval⟩ := stride_zipIdx_mem qz 1 (n + 1) r hr
+      subst hre
+      refine ⟨by rw [hval]; omega, ?_⟩
+      rw [hval, show qz + 1 * r.2 = qz + r.2 from by ring]
+      exact cmpEnc0_qz n qa qb st qz qx ju jv r.2 (by omega) hzx
+    · obtain ⟨r, hr, hre⟩ := List.mem_map.mp hq
+      obtain ⟨hlt, hval⟩ := stride_zipIdx_mem qx 1 n r hr
+      subst hre
+      refine ⟨by rw [hval]; omega, ?_⟩
+      rw [hval, show qx + 1 * r.2 = qx + r.2 from by ring]
+      exact cmpEnc0_qx n qa qb st qz qx ju jv r.2 hlt
+  · dsimp only
+    exact c_eval_gateCom (computeInvGate n lg qa qb st qz qx) hwt _
+
+theorem qclaComputeInv_spec_is_about_the_parsed_call (F G : Nat) (c : Ctx)
+    (dim n lg qa qb st qz qx : Nat) (env venv : VarEnv)
+    (hst : 0 < st) (h1n : 1 < n) (hlo : 2 ^ lg ≤ n) (hhi : n < 2 * 2 ^ lg)
+    (had : qa + st * n ≤ dim) (hbd : qb + st * n ≤ dim) (hzd : qz + n + 1 ≤ dim)
+    (hxd : qx + n ≤ dim)
+    (hab : ∀ i, i < n → ∀ j, j < n → qa + st * i ≠ qb + st * j)
+    (haz : ∀ i, i < n → ∀ j, j ≤ n → qa + st * i ≠ qz + j)
+    (hbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
+    (hax : ∀ i, i < n → ∀ w, w < n → qa + st * i ≠ qx + w)
+    (hbx : ∀ i, i < n → ∀ w, w < n → qb + st * i ≠ qx + w)
+    (hzx : ∀ w, w < n → ∀ j, j ≤ n → qx + w ≠ qz + j)
+    (hn : c.lookupVar "n" = ((n : Nat) : ℂ)) (hqa : c.lookupVar "qa" = ((qa : Nat) : ℂ))
+    (hqb : c.lookupVar "qb" = ((qb : Nat) : ℂ))
+    (hstv : c.lookupVar "st" = ((st : Nat) : ℂ))
+    (hqzv : c.lookupVar "qz" = ((qz : Nat) : ℂ))
+    (hqxv : c.lookupVar "qx" = ((qx : Nat) : ℂ)) :
+    ∃ C : BaseCom dim,
+      (elabAt cxGadgets [] (G + 14) env
+          (Circ.call "qclaComputeInv"
+            [GExpr.lit n, GExpr.lit lg, GExpr.lit qa, GExpr.lit qb, GExpr.lit st, GExpr.lit qz,
+             GExpr.lit qx]
+            (MapExpr.gen (GExpr.var "#i")))).toBaseCom [] dim venv 0 = some C
+        ∧ specTriple cxComputeInvReq cxDefs (F + (2 * n + 2)) c dim C :=
+  ⟨gateCom dim (computeInvGate n lg qa qb st qz qx),
+   qclaComputeInv_lower dim n lg qa qb st qz qx G env venv,
+   qclaComputeInv_correct F c dim n lg qa qb st qz qx hst h1n hlo hhi had hbd hzd hxd
+     hab haz hbz hax hbx hzx hn hqa hqb hstv hqzv hqxv⟩
+
+/-- ⚠⚠ **THE ANTI-VACUITY WITNESS**, at the same interleaved layout as §36. -/
+theorem qclaComputeInv_is_satisfiable (F G : Nat) :
+    ∃ C : BaseCom 110,
+      (elabAt cxGadgets [] (G + 14) []
+          (Circ.call "qclaComputeInv"
+            [GExpr.lit 4, GExpr.lit 2, GExpr.lit 0, GExpr.lit 1, GExpr.lit 2, GExpr.lit 100,
+             GExpr.lit 20]
+            (MapExpr.gen (GExpr.var "#i")))).toBaseCom [] 110 [] 0 = some C
+        ∧ specTriple cxComputeInvReq cxDefs (F + (2 * 4 + 2)) cmpCtx 110 C :=
+  qclaComputeInv_spec_is_about_the_parsed_call F G cmpCtx 110 4 2 0 1 2 100 20 [] []
+    (by omega) (by omega) (by norm_num) (by norm_num)
+    (by omega) (by omega) (by omega) (by omega)
+    (by intro i _ j _; omega) (by intro i _ j _; omega) (by intro i _ j _; omega)
+    (by intro i _ w _; omega) (by intro i _ w _; omega) (by intro w _ j _; omega)
+    rfl rfl rfl rfl rfl rfl
 
 end FormalRV.Audit.CainXu2026.SemanticProof
