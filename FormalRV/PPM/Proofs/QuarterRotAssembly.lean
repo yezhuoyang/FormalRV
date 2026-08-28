@@ -1735,26 +1735,78 @@ theorem resets_push_through_forget (dim R0 R1 A Rr : Nat)
       resetAt_comm_avoids dim Rr (resetAt dim R1) (avoidsWire_resetAt dim R1 Rr (Ne.symm hR1Rr)),
       resetAt_comm_avoids dim Rr (resetAt dim R0) (avoidsWire_resetAt dim R0 Rr (Ne.symm hR0Rr))]
 
-/-! ### ◻ OWED: `quarterRotZCom_is_S_dirty`
+/-! ### ★ THE ELABORATION BLOCKER, AND WHAT FIXED IT
 
-The statement is
+An earlier monolithic `quarterRotZCom_is_S_dirty` exceeded 1e6 heartbeats at `whnf` -- every
+mathematical ingredient was present and proved, but the assembled rewrite chain would not
+elaborate. Splitting `hpush` out did not help.
 
-    resetAt Rr (resetAt A (forgetRest [R0,R1] (c_eval G rho)))
-      = resetAt Rr (resetAt A (forgetRest [R0,R1] (S rho S†)))
-
-i.e. `forgetRest [R0,R1,A,Rr]` on both sides (`forget_four_eq`), with NO `CleanAt A` hypothesis.
-
-⚠ EVERY MATHEMATICAL INGREDIENT IS PRESENT AND PROVED -- `quarterRotZCom_forgets_to_S`,
-`resets_push_through_forget`, `resetAt_comm_conj`, `resetAt_kills_dephaseX`,
-`forget_prep_of_clean`, `reset_gives_cleanAt`, `resetAt_id_on_clean`, `forget_AR_reset`.
-What blocks it is ELABORATION COST, not a gap: the assembled rewrite chain exceeds 1e6 heartbeats
-at `whnf`, and splitting `hpush` out did not bring it under. It needs a decomposition that keeps
-each step's goal small (probably: state each intermediate equality as its own lemma with an
-explicit `Com`, rather than rewriting a deeply nested `c_eval` term in place).
-
-★ Recording it here rather than leaving a `sorry`: the file stays green and the obligation stays
-visible. -/
+★ WHAT FIXED IT: naming the INNER equality as its own lemma (`inner_collapse`, §21b) that mentions
+neither `quarterRotZCom` nor `forgetRest [R0,R1]`, so its goal stays small. The row theorem is then
+three rewrites over a shallow term. ⚠ The lesson generalises: in this layer, rewriting inside a
+deeply nested `c_eval` is what costs -- name the sub-equality, do not rewrite in place. -/
 
 #print axioms forget_four_eq
+
+
+/-! ### §21b ★★★★★ **THE INNER COLLAPSE, ON ITS OWN**
+
+★ The decomposition the elaboration blocker asked for: this mentions neither `quarterRotZCom` nor
+`forgetRest [R0,R1]`, so its goal stays small.  Everything the failed monolith needed is here, and
+the row theorem becomes three rewrites. -/
+
+theorem inner_collapse (dim Q A Rr : Nat) (hA : A < dim) (hRr : Rr < dim)
+    (hARr : A ≠ Rr) (hQA : Q ≠ A) (hQRr : Q ≠ Rr)
+    (ρ : DensityMat dim) (hρr : CleanAt dim Rr ρ) :
+    c_eval (resetAt dim Rr) (c_eval (resetAt dim A)
+        (pad_u dim Q sMatrix2
+          * dephaseX dim A hA (c_eval (prepCom dim A) (c_eval (resetCom dim A Rr) ρ))
+          * (pad_u dim Q sMatrix2)ᴴ))
+      = c_eval (resetAt dim Rr) (c_eval (resetAt dim A)
+        (pad_u dim Q sMatrix2 * ρ * (pad_u dim Q sMatrix2)ᴴ)) := by
+  have hSA : ∀ Mm : Matrix (Fin 2) (Fin 2) ℂ,
+      pad_u dim A Mm * pad_u dim Q sMatrix2 = pad_u dim Q sMatrix2 * pad_u dim A Mm :=
+    fun Mm => pad_u_disjoint_comm' dim A Q Mm sMatrix2 (Ne.symm hQA)
+  have hSR : ∀ Mm : Matrix (Fin 2) (Fin 2) ℂ,
+      pad_u dim Rr Mm * pad_u dim Q sMatrix2 = pad_u dim Q sMatrix2 * pad_u dim Rr Mm :=
+    fun Mm => pad_u_disjoint_comm' dim Rr Q Mm sMatrix2 (Ne.symm hQRr)
+  have hcleanA : CleanAt dim A (c_eval (resetCom dim A Rr) ρ) :=
+    MeasPChannel.reset_gives_cleanAt dim A Rr hA hRr hARr ρ hρr
+  have hfinal : c_eval (resetAt dim Rr) (c_eval (resetCom dim A Rr) ρ)
+      = c_eval (resetAt dim Rr) (c_eval (resetAt dim A) ρ) := by
+    have h2 := forget_AR_reset dim A Rr hARr ρ
+    rw [forget_two_eq, forget_two_eq, resetAt_id_on_clean dim A _ hcleanA] at h2
+    exact h2
+  rw [resetAt_comm_conj dim A _ hSA, resetAt_kills_dephaseX dim A hA,
+      forget_prep_of_clean dim A _ hcleanA, resetAt_comm_conj dim Rr _ hSR,
+      resetAt_comm_conj dim A _ hSA, resetAt_comm_conj dim Rr _ hSR, hfinal]
+
+/-- ★★★★★★★ **THE COMPOSABLE ROTATION** — no `CleanAt A`, so it fires on EVERY rotation, not just
+the first.  By `forget_four_eq` both sides are `forgetRest [R0,R1,A,Rr]`. -/
+theorem quarterRotZCom_is_S_dirty (dim Q A M Rr R0 R1 : Nat)
+    (hQ : Q < dim) (hA : A < dim) (hM : M < dim) (hRr : Rr < dim)
+    (hR0 : R0 < dim) (hR1 : R1 < dim)
+    (hQA : Q ≠ A) (hQM : Q ≠ M) (hQRr : Q ≠ Rr) (hQR0 : Q ≠ R0) (hQR1 : Q ≠ R1)
+    (hAM : A ≠ M) (hARr : A ≠ Rr) (hAR0 : A ≠ R0) (hAR1 : A ≠ R1)
+    (hMRr : M ≠ Rr) (hMR0 : M ≠ R0) (hMR1 : M ≠ R1)
+    (hR0Rr : R0 ≠ Rr) (hR1Rr : R1 ≠ Rr) (hR10 : R1 ≠ R0)
+    (T : BaseCom dim) (ρ : DensityMat dim)
+    (hT : ∀ τ : DensityMat dim, c_eval T τ = pad_u dim Q σz * τ * pad_u dim Q σz)
+    (hρh : ρᴴ = ρ)
+    (hρM : CleanAt dim M ρ) (hρr : CleanAt dim Rr ρ)
+    (hρ0 : CleanAt dim R0 ρ) (hρ1 : CleanAt dim R1 ρ) :
+    c_eval (resetAt dim Rr) (c_eval (resetAt dim A)
+        (forgetRest dim [R0, R1] (c_eval (quarterRotZCom dim Q A M Rr R0 R1 T) ρ)))
+      = c_eval (resetAt dim Rr) (c_eval (resetAt dim A)
+        (forgetRest dim [R0, R1] (pad_u dim Q sMatrix2 * ρ * (pad_u dim Q sMatrix2)ᴴ))) := by
+  rw [quarterRotZCom_forgets_to_S dim Q A M Rr R0 R1 hQ hA hM hRr hR0 hR1
+        hQA hQM hQRr hQR0 hQR1 hAM hARr hAR0 hAR1 hMRr hMR0 hMR1 hR0Rr hR1Rr hR10
+        T ρ hT hρh hρM hρr hρ0 hρ1,
+      resets_push_through_forget dim R0 R1 A Rr hAR0 hAR1 hR0Rr hR1Rr,
+      resets_push_through_forget dim R0 R1 A Rr hAR0 hAR1 hR0Rr hR1Rr,
+      inner_collapse dim Q A Rr hA hRr hARr hQA hQRr ρ hρr]
+
+#print axioms inner_collapse
+#print axioms quarterRotZCom_is_S_dirty
 
 end FormalRV.PPM.Proofs.QuarterRotAssembly
