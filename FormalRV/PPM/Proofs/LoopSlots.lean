@@ -45,6 +45,7 @@ open FormalRV.Descent.CoherentPPM
 open FormalRV.QParamPPM.ToCirc
 open FormalRV.PPM.Prog (PKind)
 open FormalRV.PPM.Proofs.MeasPChannel
+open FormalRV.PPM.Proofs.QuarterRotAssembly (AvoidsWire)
 
 /-! ## §1 ★★★★★ **THE JOINT-AXIS LEAF AT AN ARBITRARY OFFSET AND SLOT** -/
 
@@ -955,6 +956,80 @@ theorem recW_off_band (base n k j i : Nat) (hk : k < n) (hj : j < 9) (hi : i < n
 #print axioms rotWires_at_trip
 #print axioms recW_ne
 #print axioms recW_off_band
+
+
+/-! ## §17 ★★★★★ **`AvoidsWire` FOR THE FLAT FORMS**
+
+⚠⚠ `AvoidsWire` DOES NOT RIDE THE CHANNEL EQUALITY.  Everything else about a cell transfers through
+`hCellComFlat_is_hGadget` — cleanliness, hermiticity, the channel itself — because those are facts
+about the STATE.  `AvoidsWire` is a structural recursion on the `Com`, so it has to be walked on
+the flat term itself.  That is the whole content of §17. -/
+
+theorem avoidsWire_frameZCom (dim Q w : Nat) (hwQ : w ≠ Q) :
+    AvoidsWire dim w (frameZCom dim Q) :=
+  ⟨trivial, by
+    intro M'
+    rw [uc_eval_Rz_pad]
+    exact pad_u_disjoint_comm' dim w Q M' _ hwQ⟩
+
+theorem avoidsWire_frameXCom (dim Q w : Nat) (hwQ : w ≠ Q) :
+    AvoidsWire dim w (frameXCom dim Q) :=
+  ⟨trivial, by
+    intro M'
+    rw [MeasBridge.uc_eval_X_pad]
+    exact pad_u_disjoint_comm' dim w Q M' σx hwQ⟩
+
+/-- The `X`-basis joint measurement avoids every wire but its own four. -/
+theorem avoidsWire_measP2XCom (dim Q A M R w : Nat)
+    (hwQ : w ≠ Q) (hwA : w ≠ A) (hwM : w ≠ M) (hwR : w ≠ R) :
+    AvoidsWire dim w (XAxisCom.measP2XCom dim Q A M R) :=
+  ⟨⟨⟨trivial, QuarterRotAssembly.avoidsWire_embedU_H dim Q w hwQ⟩, trivial⟩,
+   ⟨⟨⟨trivial, QuarterRotAssembly.avoidsWire_embedU_CNOT dim Q M w hwQ hwM⟩,
+      QuarterRotAssembly.avoidsWire_embedU_CNOT dim A M w hwA hwM⟩,
+    ⟨⟨Ne.symm hwM, QuarterRotAssembly.avoidsWire_embedU_X dim R w hwR, trivial⟩,
+     ⟨⟨⟨trivial, QuarterRotAssembly.avoidsWire_embedU_CNOT dim A M w hwA hwM⟩,
+        QuarterRotAssembly.avoidsWire_embedU_CNOT dim Q M w hwQ hwM⟩,
+      ⟨⟨trivial, QuarterRotAssembly.avoidsWire_embedU_H dim Q w hwQ⟩, trivial⟩⟩⟩⟩⟩
+
+/-- ★★★★★ **THE FLAT `Z` ROTATION AVOIDS EVERY WIRE IT DOES NOT NAME** — tail included. -/
+theorem avoidsWire_rotZComFlat (dim A M Rr R0 R1 Q w : Nat) (K : BaseCom dim)
+    (hwQ : w ≠ Q) (hwA : w ≠ A) (hwM : w ≠ M) (hwRr : w ≠ Rr) (hwR0 : w ≠ R0) (hwR1 : w ≠ R1)
+    (hwK : AvoidsWire dim w K) :
+    AvoidsWire dim w (rotZComFlat dim A M Rr R0 R1 Q K) :=
+  ⟨⟨QuarterRotAssembly.avoidsWire_resetCom dim A Rr w (Ne.symm hwA) (Ne.symm hwRr),
+    QuarterRotAssembly.avoidsWire_prepCom dim A w (Ne.symm hwA)⟩,
+   ⟨QuarterRotAssembly.avoidsWire_measP2Com dim Q A M R0 w hwQ hwA hwM hwR0,
+    ⟨QuarterRotAssembly.avoidsWire_measP1Com dim A M R1 w hwA hwM hwR1,
+     ⟨⟨Ne.symm hwR0, avoidsWire_frameZCom dim Q w hwQ, trivial⟩,
+      ⟨Ne.symm hwR1, avoidsWire_frameZCom dim Q w hwQ, trivial⟩, hwK⟩⟩⟩⟩
+
+theorem avoidsWire_rotXComFlat (dim A M Rr R0 R1 Q w : Nat) (K : BaseCom dim)
+    (hwQ : w ≠ Q) (hwA : w ≠ A) (hwM : w ≠ M) (hwRr : w ≠ Rr) (hwR0 : w ≠ R0) (hwR1 : w ≠ R1)
+    (hwK : AvoidsWire dim w K) :
+    AvoidsWire dim w (rotXComFlat dim A M Rr R0 R1 Q K) :=
+  ⟨⟨QuarterRotAssembly.avoidsWire_resetCom dim A Rr w (Ne.symm hwA) (Ne.symm hwRr),
+    QuarterRotAssembly.avoidsWire_prepCom dim A w (Ne.symm hwA)⟩,
+   ⟨avoidsWire_measP2XCom dim Q A M R0 w hwQ hwA hwM hwR0,
+    ⟨QuarterRotAssembly.avoidsWire_measP1Com dim A M R1 w hwA hwM hwR1,
+     ⟨⟨Ne.symm hwR0, avoidsWire_frameXCom dim Q w hwQ, trivial⟩,
+      ⟨Ne.symm hwR1, avoidsWire_frameXCom dim Q w hwQ, trivial⟩, hwK⟩⟩⟩⟩
+
+/-- ★ The no-tail `Z` rotation (the third one in a cell). -/
+theorem avoidsWire_quarterRotZComEmitted (dim A M Rr R0 R1 Q w : Nat)
+    (hwQ : w ≠ Q) (hwA : w ≠ A) (hwM : w ≠ M) (hwRr : w ≠ Rr) (hwR0 : w ≠ R0) (hwR1 : w ≠ R1) :
+    AvoidsWire dim w (quarterRotZComEmitted dim A M Rr R0 R1 Q) :=
+  ⟨⟨QuarterRotAssembly.avoidsWire_resetCom dim A Rr w (Ne.symm hwA) (Ne.symm hwRr),
+    QuarterRotAssembly.avoidsWire_prepCom dim A w (Ne.symm hwA)⟩,
+   ⟨QuarterRotAssembly.avoidsWire_measP2Com dim Q A M R0 w hwQ hwA hwM hwR0,
+    ⟨QuarterRotAssembly.avoidsWire_measP1Com dim A M R1 w hwA hwM hwR1,
+     ⟨Ne.symm hwR0, avoidsWire_frameZCom dim Q w hwQ, trivial⟩,
+     ⟨Ne.symm hwR1, avoidsWire_frameZCom dim Q w hwQ, trivial⟩⟩⟩⟩
+
+#print axioms avoidsWire_frameZCom
+#print axioms avoidsWire_measP2XCom
+#print axioms avoidsWire_rotZComFlat
+#print axioms avoidsWire_rotXComFlat
+#print axioms avoidsWire_quarterRotZComEmitted
 
 #print axioms useq3_congr
 #print axioms hCellSym_alloc
