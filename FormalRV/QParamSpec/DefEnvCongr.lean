@@ -517,6 +517,167 @@ theorem writer_denote_defEnv_congr_is_satisfiable (c : Ctx) (f : BasisFn) :
   intro x hx
   exact bandCall_calls_dbl x (by simpa [Writer.appsOf] using hx)
 
+/-! ## §7 ★★★★★★ THE WHOLE OBLIGATION TRANSPORTS — `specTriple` under a change of `DefEnv`
+
+The `DefEnv` twin of `QParamCtxCongr` §4d–§4e and of `RenameCongr` §6.  Same three plug points
+(`underBinders`, `satisfiesWriter`, `satisfiesKetStab`), same shape.
+
+⚠ THE `requires` COLUMN IS NOT HERE, AND THAT IS NOT AN OMISSION: `specTriple` reads `binders`,
+`assumes` and `ensures` ONLY.  `requires` is `SpecBlock.pre`, a separate obligation. -/
+
+open FormalRV.Framework
+open Matrix
+-- `asWriter_spec` is `QParamCtxCongr`'s, in its `CtxCongr` namespace.
+open FormalRV.QParamSpec.QParamSpec.CtxCongr
+
+def bindersAppsOf : List (String × Option SExpr) → List String
+  | []                 => []
+  | (_, some bd) :: bs => SExpr.appsOf bd ++ bindersAppsOf bs
+  | (_, none) :: bs    => bindersAppsOf bs
+
+def SpecBlock.appsOf (bl : SpecBlock) : List String :=
+  bindersAppsOf bl.binders
+    ++ ((bl.assumes.map Assertion.appsOf).getD [] ++ (bl.ensures.map Assertion.appsOf).getD [])
+
+/-- ★★★★ **THE SAME KET NAMES THE SAME WIRES UNDER EITHER TABLE.** -/
+theorem ket_wires_defEnv_congr (de1 de2 : DefEnv) (S : List String)
+    (hag : DefAgreeOn de1 de2 S) (hcl : DefClosedOn de1 S) (fuel : Nat) :
+    ∀ (k : Ket), (∀ x ∈ Ket.appsOf k, x ∈ S) → ∀ c : Ctx,
+      Ket.wires de1 fuel c k = Ket.wires de2 fuel c k := by
+  have W := writer_wires_defEnv_congr de1 de2 S hag hcl fuel
+  have E := evalF_defEnv_congr de1 de2 S hag hcl fuel
+  intro k
+  induction k with
+  | w x =>
+      intro h c
+      simp only [Ket.appsOf] at h
+      simp only [Ket.wires, W c x h]
+  | smul e k ihk =>
+      intro h c
+      simp only [Ket.appsOf] at h
+      simp only [Ket.wires, ihk (memR h) c]
+  | sum v bd k ihk =>
+      intro h c
+      simp only [Ket.appsOf] at h
+      simp only [Ket.wires, E bd (memL h) c, ihk (memR h)]
+  | tensorIx v bd k ihk =>
+      intro h c
+      simp only [Ket.appsOf] at h
+      simp only [Ket.wires, E bd (memL h) c, ihk (memR h)]
+  | add l r ihl ihr =>
+      intro h c
+      simp only [Ket.appsOf] at h
+      simp only [Ket.wires, ihl (memL h) c, ihr (memR h) c]
+  | ampAt nm i =>
+      intro _ _
+      simp only [Ket.wires]
+
+/-- ★★★★ **AND IS THE SAME PROJECTOR.** -/
+theorem writer_proj_defEnv_congr (de1 de2 : DefEnv) (S : List String)
+    (hag : DefAgreeOn de1 de2 S) (hcl : DefClosedOn de1 S) (fuel : Nat) (dim : Nat) (c : Ctx) :
+    ∀ (w : Writer), (∀ x ∈ Writer.appsOf w, x ∈ S) →
+      Writer.proj de1 fuel c dim w = Writer.proj de2 fuel c dim w := by
+  have B := band_wires_defEnv_congr de1 de2 S hag hcl fuel c
+  have E := evalF_defEnv_congr de1 de2 S hag hcl fuel
+  intro w
+  induction w with
+  | ketE e bd =>
+      intro h
+      simp only [Writer.appsOf] at h
+      simp only [Writer.proj, B bd (memR h), E e (memL h) c]
+  | ketConst bit bd =>
+      intro h
+      simp only [Writer.appsOf] at h
+      simp only [Writer.proj, B bd h]
+  | ketPlus bd =>
+      intro h
+      simp only [Writer.appsOf] at h
+      simp only [Writer.proj, B bd h]
+  | ketMinus bd =>
+      intro h
+      simp only [Writer.appsOf] at h
+      simp only [Writer.proj, B bd h]
+  | tensor l r ihl ihr =>
+      intro h
+      simp only [Writer.appsOf] at h
+      simp only [Writer.proj, ihl (memL h), ihr (memR h)]
+
+theorem ket_toVec_defEnv_congr (de1 de2 : DefEnv) (S : List String)
+    (hag : DefAgreeOn de1 de2 S) (hcl : DefClosedOn de1 S) (fuel : Nat) (dim : Nat) (k : Ket)
+    (hk : ∀ x ∈ Ket.appsOf k, x ∈ S) (c : Ctx) :
+    Ket.toVec de1 fuel c dim k = Ket.toVec de2 fuel c dim k := by
+  simp only [Ket.toVec, ket_denote_defEnv_congr de1 de2 S hag hcl fuel k hk c (fun _ => false)]
+
+theorem satisfiesWriter_defEnv_congr (de1 de2 : DefEnv) (S : List String)
+    (hag : DefAgreeOn de1 de2 S) (hcl : DefClosedOn de1 S) (fuel : Nat) (dim : Nat) (w : Writer)
+    (hw : ∀ x ∈ Writer.appsOf w, x ∈ S) (c : Ctx) (ρ : DensityMat dim) :
+    satisfiesWriter de1 fuel c dim w ρ ↔ satisfiesWriter de2 fuel c dim w ρ := by
+  simp only [satisfiesWriter, writer_proj_defEnv_congr de1 de2 S hag hcl fuel dim c w hw]
+
+theorem satisfiesKetStab_defEnv_congr (de1 de2 : DefEnv) (S : List String)
+    (hag : DefAgreeOn de1 de2 S) (hcl : DefClosedOn de1 S) (fuel : Nat) (dim : Nat) (k : Ket)
+    (hk : ∀ x ∈ Ket.appsOf k, x ∈ S) (c : Ctx) (ρ : DensityMat dim) :
+    satisfiesKetStab de1 fuel c dim k ρ ↔ satisfiesKetStab de2 fuel c dim k ρ := by
+  simp only [satisfiesKetStab, ket_wires_defEnv_congr de1 de2 S hag hcl fuel k hk c,
+    ket_toVec_defEnv_congr de1 de2 S hag hcl fuel dim k hk c]
+
+theorem underBinders_defEnv_congr (de1 de2 : DefEnv) (S : List String)
+    (hag : DefAgreeOn de1 de2 S) (hcl : DefClosedOn de1 S) (fuel : Nat) :
+    ∀ (bs : List (String × Option SExpr)), (∀ x ∈ bindersAppsOf bs, x ∈ S) →
+      ∀ (k1 k2 : Ctx → Prop), (∀ d : Ctx, k1 d ↔ k2 d) → ∀ c : Ctx,
+        (underBinders de1 fuel bs c k1 ↔ underBinders de2 fuel bs c k2) := by
+  have E := evalF_defEnv_congr de1 de2 S hag hcl fuel
+  intro bs
+  induction bs with
+  | nil => intro _ k1 k2 hk c; exact hk c
+  | cons p t ih =>
+      obtain ⟨v, ob⟩ := p
+      cases ob with
+      | some bd =>
+          intro hb k1 k2 hk c
+          simp only [bindersAppsOf] at hb
+          simp only [underBinders, E bd (memL hb) c]
+          exact forall_congr' (fun j => imp_congr Iff.rfl (ih (memR hb) k1 k2 hk _))
+      | none =>
+          intro hb k1 k2 hk c
+          simp only [bindersAppsOf] at hb
+          simp only [underBinders]
+          exact forall_congr' (fun g => ih hb k1 k2 hk _)
+
+/-- ★★★★★★★ **THE ROW TRANSPORTS.**  Two artifacts whose `define` tables agree on the names this
+    block can reach impose the SAME obligation on the SAME circuit. -/
+theorem specTriple_defEnv_congr (de1 de2 : DefEnv) (S : List String)
+    (hag : DefAgreeOn de1 de2 S) (hcl : DefClosedOn de1 S) (fuel : Nat) (bl : SpecBlock)
+    (hbl : ∀ x ∈ SpecBlock.appsOf bl, x ∈ S) (dim : Nat) (C : BaseCom dim) (c : Ctx) :
+    (specTriple bl de1 fuel c dim C ↔ specTriple bl de2 fuel c dim C) := by
+  simp only [SpecBlock.appsOf] at hbl
+  unfold specTriple
+  refine underBinders_defEnv_congr de1 de2 S hag hcl fuel bl.binders (memL hbl) _ _ ?_ c
+  intro d
+  cases hpre : bl.assumes with
+  | none => simp only [hpre]
+  | some pre =>
+      cases hpost : bl.ensures with
+      | none => simp only [hpre, hpost]
+      | some post =>
+          have hpreV : ∀ x ∈ Assertion.appsOf pre, x ∈ S := by
+            intro x hx; exact memL (memR hbl) x (by simpa [hpre] using hx)
+          have hpostV : ∀ x ∈ Assertion.appsOf post, x ∈ S := by
+            intro x hx; exact memR (memR hbl) x (by simpa [hpost] using hx)
+          have hketV : ∀ x ∈ Ket.appsOf post.ket, x ∈ S := hpostV
+          simp only [hpre, hpost,
+            assertion_toVec_defEnv_congr de1 de2 S hag hcl fuel d dim pre hpreV]
+          cases hw : Assertion.asWriter post with
+          | some w =>
+              have hkw : post.ket = Ket.w w := asWriter_spec hw
+              have hwv : ∀ x ∈ Writer.appsOf w, x ∈ S := by
+                rw [hkw] at hketV; simpa [Ket.appsOf] using hketV
+              simp only [hw]
+              exact satisfiesWriter_defEnv_congr de1 de2 S hag hcl fuel dim w hwv d _
+          | none =>
+              simp only [hw]
+              exact satisfiesKetStab_defEnv_congr de1 de2 S hag hcl fuel dim post.ket hketV d _
+
 end DefCongr
 
 end FormalRV.QParamSpec.QParamSpec
@@ -534,5 +695,12 @@ open FormalRV.QParamSpec.QParamSpec.DefCongr
 #print axioms assertion_toVec_defEnv_congr
 #print axioms band_wires_defEnv_congr_is_satisfiable
 #print axioms bandCall_is_not_the_miss
+
+#print axioms ket_wires_defEnv_congr
+#print axioms writer_proj_defEnv_congr
+#print axioms satisfiesWriter_defEnv_congr
+#print axioms satisfiesKetStab_defEnv_congr
+#print axioms underBinders_defEnv_congr
+#print axioms specTriple_defEnv_congr
 
 end AxiomAudit

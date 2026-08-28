@@ -48,6 +48,8 @@ open FormalRV.QParamSpec.QParamSpec.CtxCongr
 open FormalRV.QParamSpec.QParamSpec.DefCongr
 -- ⚠ `Assertion.toVec` and `Ket.toVec` live in `…QParamSpec.Meaning`, not in `…QParamSpec`.
 open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Framework
+open Matrix
 
 /-! ## §1 THE RENAME -/
 
@@ -508,6 +510,200 @@ theorem evalF_rename_needs_the_crossing :
   rw [hl, hr]
   norm_num
 
+/-! ## §6 ★★★★★★ THE WHOLE OBLIGATION TRANSPORTS — `specTriple` under a rename
+
+Structurally identical to `QParamCtxCongr` §4d–§4e, which is the point: a rename is a THIRD way two
+artifacts can state the same thing, alongside a different context and a different `DefEnv`, and it
+plugs into the same three places (`underBinders`, `satisfiesWriter`, `satisfiesKetStab`).
+
+⚠ THE `requires` COLUMN IS NOT HERE, AND THAT IS NOT AN OMISSION: `specTriple` reads `binders`,
+`assumes` and `ensures` ONLY.  `requires` is `SpecBlock.pre`, a separate obligation. -/
+
+def bindersRename (a b : String) :
+    List (String × Option SExpr) → List (String × Option SExpr)
+  | []                 => []
+  | (v, some bd) :: bs =>
+      ((if v = a then b else v), some (SExpr.rename a b bd)) :: bindersRename a b bs
+  -- ⚠⚠ THE `∀α` BINDER IS **NOT** RENAMED, AND THAT IS THE CORRECT CHOICE, NOT THE EASY ONE.
+  -- Amplitude and array names live in a DIFFERENT namespace from variables (`Ctx.amps` /
+  -- `Ctx.arrs`, looked up by `.amp`/`.idx`, which `SExpr.rename` leaves untouched by design).
+  -- Renaming the binder here while the body's `α(…)` references stay put would silently unbind
+  -- every one of them — and an unbound amplitude reads `0`.
+  | (v, none) :: bs    => (v, none) :: bindersRename a b bs
+
+def SpecBlock.rename (a b : String) (bl : SpecBlock) : SpecBlock :=
+  { bl with
+    binders := bindersRename a b bl.binders,
+    assumes := bl.assumes.map (Assertion.rename a b),
+    ensures := bl.ensures.map (Assertion.rename a b) }
+
+/-- ★★★★ **A RENAMED KET NAMES THE SAME WIRES.** -/
+theorem ket_wires_rename (de : DefEnv) (a b : String) (hde : DefEnvFresh de [a, b]) :
+    ∀ (k : Ket), b ∉ Ket.varsOf k → ∀ (fuel : Nat) (c1 c2 : Ctx), Renamed a b c1 c2 →
+      Ket.wires de fuel c1 (Ket.rename a b k) = Ket.wires de fuel c2 k := by
+  have W := writer_wires_rename de a b hde
+  have E := evalF_rename de a b hde
+  intro k
+  induction k with
+  | w x =>
+      intro hk fuel c1 c2 h
+      simp only [Ket.varsOf] at hk
+      simp only [Ket.rename, Ket.wires, W x hk fuel c1 c2 h]
+  | smul e k ihk =>
+      intro hk fuel c1 c2 h
+      simp only [Ket.varsOf, List.mem_append, not_or] at hk
+      simp only [Ket.rename, Ket.wires, ihk hk.2 fuel c1 c2 h]
+  | sum v bd k ihk =>
+      intro hk fuel c1 c2 h
+      simp only [Ket.varsOf, List.mem_cons, List.mem_append, not_or] at hk
+      have hbody : ∀ j : ℂ,
+          Ket.wires de fuel (c1.withVar (if v = a then b else v) j) (Ket.rename a b k)
+            = Ket.wires de fuel (c2.withVar v j) k :=
+        fun j => ihk hk.2.2 fuel _ _ (h.bind v (fun hc => hk.1 hc.symm) j)
+      simp only [Ket.rename, Ket.wires, E bd hk.2.1 fuel c1 c2 h, hbody]
+  | tensorIx v bd k ihk =>
+      intro hk fuel c1 c2 h
+      simp only [Ket.varsOf, List.mem_cons, List.mem_append, not_or] at hk
+      have hbody : ∀ j : ℂ,
+          Ket.wires de fuel (c1.withVar (if v = a then b else v) j) (Ket.rename a b k)
+            = Ket.wires de fuel (c2.withVar v j) k :=
+        fun j => ihk hk.2.2 fuel _ _ (h.bind v (fun hc => hk.1 hc.symm) j)
+      simp only [Ket.rename, Ket.wires, E bd hk.2.1 fuel c1 c2 h, hbody]
+  | add l r ihl ihr =>
+      intro hk fuel c1 c2 h
+      simp only [Ket.varsOf, List.mem_append, not_or] at hk
+      simp only [Ket.rename, Ket.wires, ihl hk.1 fuel c1 c2 h, ihr hk.2 fuel c1 c2 h]
+  | ampAt nm i =>
+      intro _ fuel _ _ _
+      simp only [Ket.rename, Ket.wires]
+
+/-- ★★★★ **AND A RENAMED WRITER IS THE SAME PROJECTOR.** -/
+theorem writer_proj_rename (de : DefEnv) (a b : String) (hde : DefEnvFresh de [a, b])
+    (dim : Nat) :
+    ∀ (w : Writer), b ∉ Writer.varsOf w → ∀ (fuel : Nat) (c1 c2 : Ctx), Renamed a b c1 c2 →
+      Writer.proj de fuel c1 dim (Writer.rename a b w) = Writer.proj de fuel c2 dim w := by
+  have B := band_wires_rename de a b hde
+  have E := evalF_rename de a b hde
+  intro w
+  induction w with
+  | ketE e bd =>
+      intro hw fuel c1 c2 h
+      simp only [Writer.varsOf, List.mem_append, not_or] at hw
+      simp only [Writer.rename, Writer.proj, B bd hw.2 fuel c1 c2 h, E e hw.1 fuel c1 c2 h]
+  | ketConst bit bd =>
+      intro hw fuel c1 c2 h
+      simp only [Writer.varsOf] at hw
+      simp only [Writer.rename, Writer.proj, B bd hw fuel c1 c2 h]
+  | ketPlus bd =>
+      intro hw fuel c1 c2 h
+      simp only [Writer.varsOf] at hw
+      simp only [Writer.rename, Writer.proj, B bd hw fuel c1 c2 h]
+  | ketMinus bd =>
+      intro hw fuel c1 c2 h
+      simp only [Writer.varsOf] at hw
+      simp only [Writer.rename, Writer.proj, B bd hw fuel c1 c2 h]
+  | tensor l r ihl ihr =>
+      intro hw fuel c1 c2 h
+      simp only [Writer.varsOf, List.mem_append, not_or] at hw
+      simp only [Writer.rename, Writer.proj, ihl hw.1 fuel c1 c2 h, ihr hw.2 fuel c1 c2 h]
+
+theorem ket_toVec_rename (de : DefEnv) (a b : String) (hde : DefEnvFresh de [a, b])
+    (dim : Nat) (k : Ket) (hk : b ∉ Ket.varsOf k) (fuel : Nat) (c1 c2 : Ctx)
+    (h : Renamed a b c1 c2) :
+    Ket.toVec de fuel c1 dim (Ket.rename a b k) = Ket.toVec de fuel c2 dim k := by
+  simp only [Ket.toVec, ket_denote_rename de a b hde k hk fuel c1 c2 h (fun _ => false)]
+
+theorem satisfiesWriter_rename (de : DefEnv) (a b : String) (hde : DefEnvFresh de [a, b])
+    (dim : Nat) (w : Writer) (hw : b ∉ Writer.varsOf w) (fuel : Nat) (c1 c2 : Ctx)
+    (h : Renamed a b c1 c2) (ρ : DensityMat dim) :
+    satisfiesWriter de fuel c1 dim (Writer.rename a b w) ρ ↔ satisfiesWriter de fuel c2 dim w ρ := by
+  simp only [satisfiesWriter, writer_proj_rename de a b hde dim w hw fuel c1 c2 h]
+
+theorem satisfiesKetStab_rename (de : DefEnv) (a b : String) (hde : DefEnvFresh de [a, b])
+    (dim : Nat) (k : Ket) (hk : b ∉ Ket.varsOf k) (fuel : Nat) (c1 c2 : Ctx)
+    (h : Renamed a b c1 c2) (ρ : DensityMat dim) :
+    satisfiesKetStab de fuel c1 dim (Ket.rename a b k) ρ
+      ↔ satisfiesKetStab de fuel c2 dim k ρ := by
+  simp only [satisfiesKetStab, ket_wires_rename de a b hde k hk fuel c1 c2 h,
+    ket_toVec_rename de a b hde dim k hk fuel c1 c2 h]
+
+/-- ⚠ the binder prefix renames too, and each binder REBINDS — so this walks the list carrying
+    `Renamed` forward exactly as `Renamed.bind` allows. -/
+theorem underBinders_rename (de : DefEnv) (a b : String) (hde : DefEnvFresh de [a, b])
+    (fuel : Nat) :
+    ∀ (bs : List (String × Option SExpr)), b ∉ bindersVarsOf bs →
+      ∀ (k1 k2 : Ctx → Prop),
+        (∀ d1 d2 : Ctx, Renamed a b d1 d2 → (k1 d1 ↔ k2 d2)) →
+        ∀ c1 c2 : Ctx, Renamed a b c1 c2 →
+          (underBinders de fuel (bindersRename a b bs) c1 k1
+            ↔ underBinders de fuel bs c2 k2) := by
+  have E := evalF_rename de a b hde
+  intro bs
+  induction bs with
+  | nil => intro _ k1 k2 hk c1 c2 h; exact hk c1 c2 h
+  | cons p t ih =>
+      obtain ⟨v, ob⟩ := p
+      cases ob with
+      | some bd =>
+          intro hb k1 k2 hk c1 c2 h
+          simp only [bindersVarsOf, List.mem_cons, List.mem_append, not_or] at hb
+          simp only [bindersRename, underBinders, E bd hb.2.1 fuel c1 c2 h]
+          exact forall_congr' (fun j => imp_congr Iff.rfl
+            (ih hb.2.2 k1 k2 hk _ _ (h.bind v (fun hc => hb.1 hc.symm) ((j : Nat) : ℂ))))
+      | none =>
+          intro hb k1 k2 hk c1 c2 h
+          simp only [bindersVarsOf, List.mem_cons, not_or] at hb
+          simp only [bindersRename, underBinders]
+          exact forall_congr' (fun g => ih hb.2 k1 k2 hk _ _ ⟨h.hit, h.off.withAmp v g⟩)
+
+/-- ★ `asWriter` commutes with the rename, because `Ket.rename` keeps a bare writer bare. -/
+theorem asWriter_rename (a b : String) (as : Assertion) :
+    Assertion.asWriter (Assertion.rename a b as)
+      = (Assertion.asWriter as).map (Writer.rename a b) := by
+  cases hk : as.ket with
+  | w x => simp only [Assertion.asWriter, Assertion.rename, hk, Ket.rename, Option.map_some]
+  | smul e k => simp only [Assertion.asWriter, Assertion.rename, hk, Ket.rename, Option.map_none]
+  | sum v bd k => simp only [Assertion.asWriter, Assertion.rename, hk, Ket.rename, Option.map_none]
+  | tensorIx v bd k =>
+      simp only [Assertion.asWriter, Assertion.rename, hk, Ket.rename, Option.map_none]
+  | add l r => simp only [Assertion.asWriter, Assertion.rename, hk, Ket.rename, Option.map_none]
+  | ampAt nm i => simp only [Assertion.asWriter, Assertion.rename, hk, Ket.rename, Option.map_none]
+
+/-- ★★★★★★★ **THE ROW TRANSPORTS.**  Two artifacts declaring the same gadget with one parameter
+    spelled differently impose the SAME obligation on the SAME circuit. -/
+theorem specTriple_rename (de : DefEnv) (a b : String) (hde : DefEnvFresh de [a, b])
+    (fuel : Nat) (bl : SpecBlock) (hbl : b ∉ SpecBlock.varsOf bl) (dim : Nat)
+    (C : BaseCom dim) (c1 c2 : Ctx) (h : Renamed a b c1 c2) :
+    (specTriple (SpecBlock.rename a b bl) de fuel c1 dim C ↔ specTriple bl de fuel c2 dim C) := by
+  simp only [SpecBlock.varsOf, List.mem_append, not_or] at hbl
+  unfold specTriple
+  refine underBinders_rename de a b hde fuel bl.binders hbl.1 _ _ ?_ c1 c2 h
+  intro d1 d2 hd
+  cases hpre : bl.assumes with
+  | none => simp only [SpecBlock.rename, hpre, Option.map_none]
+  | some pre =>
+      cases hpost : bl.ensures with
+      | none => simp only [SpecBlock.rename, hpre, hpost, Option.map_none, Option.map_some]
+      | some post =>
+          have hpreV : b ∉ Assertion.varsOf pre := by
+            intro hc; exact hbl.2.1 (by simpa [hpre] using hc)
+          have hpostV : b ∉ Assertion.varsOf post := by
+            intro hc; exact hbl.2.2 (by simpa [hpost] using hc)
+          have hketV : b ∉ Ket.varsOf post.ket := hpostV
+          simp only [SpecBlock.rename, hpre, hpost, Option.map_some,
+            assertion_toVec_rename de a b hde pre hpreV fuel d1 d2 hd dim,
+            asWriter_rename a b post]
+          cases hw : Assertion.asWriter post with
+          | some w =>
+              have hkw : post.ket = Ket.w w := asWriter_spec hw
+              have hwv : b ∉ Writer.varsOf w := by
+                rw [hkw] at hketV; simpa [Ket.varsOf] using hketV
+              simp only [hw, Option.map_some]
+              exact satisfiesWriter_rename de a b hde dim w hwv fuel d1 d2 hd _
+          | none =>
+              simp only [hw, Option.map_none]
+              exact satisfiesKetStab_rename de a b hde dim post.ket hketV fuel d1 d2 hd _
+
 end RenameCongr
 
 end FormalRV.QParamSpec.QParamSpec
@@ -528,5 +724,13 @@ open FormalRV.QParamSpec.QParamSpec.RenameCongr
 #print axioms evalF_rename_is_satisfiable
 #print axioms evalF_rename_needs_freshness
 #print axioms evalF_rename_needs_the_crossing
+
+#print axioms ket_wires_rename
+#print axioms writer_proj_rename
+#print axioms satisfiesWriter_rename
+#print axioms satisfiesKetStab_rename
+#print axioms underBinders_rename
+#print axioms asWriter_rename
+#print axioms specTriple_rename
 
 end AxiomAudit

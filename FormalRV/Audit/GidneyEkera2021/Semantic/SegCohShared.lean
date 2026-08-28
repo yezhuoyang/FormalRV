@@ -14,15 +14,23 @@
   for `d ≥ 1` — and the `d = 0` branch never reads them.  `elabAt` LITERALISES call arguments, so
   the two agree once the arguments are concrete, which is what §1 pins.
 
-  ⚠ WHAT IS STILL MISSING, NAMED.  Two facts stand between §1 and the GE2021 row, and both are
-  about NAMES rather than circuits:
-    * the two blocks' writers differ in ONE variable — Lookup's `ctlW` against GE2021's `ctrl`
-      (the gadget parameter cannot be renamed: `Resource/Loops.lean:unaryQROMSegCoh_defines` pins
-      `params` and `body` verbatim), so a RENAME congruence for `Assertion.toVec` is owed;
-    * the rows quote different `DefEnv`s, so an `evalF` congruence over the names an expression
-      can REACH is owed.  Here that set is `{xorLow, bit}` and the two tables agree on both.
+  ✅ THE TWO CONGRUENCES THIS ROW NEEDED NOW EXIST, AND BOTH REACH `specTriple` ITSELF.
+    * `QParamSpec/DefEnvCongr.lean:specTriple_defEnv_congr` — the two rows quote different
+      `DefEnv`s, and this says a block cannot see a table beyond the `define` names it can REACH.
+      Here that set is `{xorLow, bit}` and the two tables agree on both.
+    * `QParamSpec/RenameCongr.lean:specTriple_rename` — the two blocks' writers differ in ONE
+      variable, Lookup's `ctlW` against GE2021's `ctrl`.  The gadget parameter cannot simply be
+      renamed in the artifact: `Resource/Loops.lean:unaryQROMSegCoh_defines` pins `params` and
+      `body` verbatim, so the rename happens in the PROOF.
   ★ Neither is specific to this pair — they are what "two papers share a gadget" needs in general,
-  and `QParamCtxCongr` has the CONTEXT half (`specTriple_congr`) but neither of these.
+  and together with `QParamCtxCongr`'s CONTEXT half (`specTriple_congr`) they are the three ways two
+  artifacts can state the same obligation.
+
+  ⚠ WHAT IS STILL OWED, NAMED.  The congruences are the machinery, not the row.  What remains is
+  the INSTANTIATION: exhibiting the `Renamed`/`DefAgreeOn` witnesses for these two specific
+  artifacts, and matching GE2021's elaborated circuit to the one `Corpus/Lookup/Rows.lean`'s row is
+  about.  §1 below pins that circuit equality at concrete arguments only — a generic `d` needs the
+  induction §1's own note calls for.
 
   ★ THE DEEP WORK IS ALREADY DEFENV-FREE: `Corpus/Lookup/SegCohNonConst.segChan_run_gen` is about
   the CHANNEL and a data map, mentioning no `SpecBlock` and no `DefEnv`.  The transport should go
