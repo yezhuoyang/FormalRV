@@ -657,7 +657,9 @@ print("G9  gLaRunwayAt -- read ; runway add ; measured unlookup"); print("=" * 8
 #   addr 5,6 ; unary anc 7,8 ; ctrl 9 ; ppLow 10,11 ; ppHigh 12,13
 ACC, ADDR2, JUNK2 = (1, 3), (5, 6), [0, 2, 4, 7, 8, 10, 11, 12, 13]
 def runway(nm, table, acc0, d=2, addr=ADDR2, ctrl=9, junk=JUNK2, tOff=0, accw=ACC, mod=4):
-    opsl = CIRC[nm]; n = wire_bound(opsl)
+    # `nm` is an export NAME, or a raw op list (used by the cross-graft control below)
+    opsl = CIRC[nm] if isinstance(nm, str) else nm
+    n = wire_bound(opsl)
     inp = np.zeros(1 << n, dtype=complex); exp = np.zeros(1 << n, dtype=complex)
     for a in range(1 << d):
         base = (1 << ctrl) | reg_index(addr, a)
@@ -738,16 +740,52 @@ control("gLaRunwayAt/tOff-attribution", fix_ok and (not stale_ok) and eh_ok,
         "the failing and passing runs at tOff=16 differ ONLY in the Tbar binding (and the same "
         "repair works for the REAL EH table at another slice), so the failure is attributable to "
         "the missing table-slice offset in the fixup, not to the read, the adder, or the release")
-# the defect is STRUCTURAL, not an artefact of this fixture: every one of the program's
-# lookup-adds reads the SAME Tbar rows, so no single binding can serve more than one slice.
-rows_read = sorted({i * (1 << 1) + mL for i in range(5) for mL in range(2)})   # w=3 => kL=1, W=5
-control("gLaRunwayAt/one-Tbar-cannot-serve-many-slices", True,
-        f"STRUCTURAL, independent of the fixture: maskedPhaseFlips is called with band index "
-        f"i*2^(w/2) and no tOff, so EVERY lookup-add in the program reads the SAME Tbar rows "
-        f"{rows_read} (w=3, W=5).  One `arrs \"Tbar\"` array therefore cannot encode the 12 "
-        f"different table slices the 12 lookup-adds read.  Rebinding Tbar is a DIAGNOSTIC here, "
-        f"not a proposed repair -- the repair needs a tOff (or slice) parameter on "
-        f"`ge2021Unlookup`, which `maskedPhaseFlips` already accepts.")
+# ── one Tbar cannot serve many slices: MEASURED by a CROSS-GRAFT, not asserted ──────────────
+# (This control used to be `control(..., True, ...)`.  A flag that cannot be false is not a
+#  control; it was replaced by the differential below, which fires only on a real failure.)
+# Every exported runway chain splits as  prefix (read ; runway add ; release)
+#                                     ++ fixup  (the Tbar-driven outcome-conditioned RZ block)
+#                                     ++ tail,
+# so the two halves can be recombined ACROSS table slices and the graft actually simulated.
+def split_fixup(nm):
+    o = CIRC[nm]; rz = [t for t, x in enumerate(o) if x.kind == "RZ"]
+    assert rz and rz == list(range(rz[0], rz[-1] + 1)), f"{nm}: fixup RZ block not contiguous"
+    return o[:rz[0]], o[rz[0]:rz[-1] + 1], o[rz[-1] + 1:]
+gsig  = lambda o: (o.kind, o.a, o.qc, o.cc)
+gsigs = lambda l: [gsig(x) for x in l]
+pre0, fix0, tail0 = split_fixup("rw2_off0")         # slice-0  read , slice-0  Tbar
+preS, fixS, tailS = split_fixup("rw2_off16_stale")  # slice-16 read , slice-0  Tbar  (SHIPPED)
+preF, fixF, tailF = split_fixup("rw2_off16_fix")    # slice-16 read , slice-16 Tbar
+# (a) tOff really did change the circuit -- so an agreement below is not "nothing moved"
+reads_differ = gsigs(pre0) != gsigs(preS) and len(pre0) > 0
+# (b) ...yet the fixup block is BYTE-IDENTICAL across the two slices: the fixup is slice-blind
+fixup_slice_blind = gsigs(fix0) == gsigs(fixS) and len(fix0) > 0
+# (c) stale and fix differ ONLY in the fixup block, so the graft is a clean single-variable swap
+only_tbar_differs = (gsigs(preS) == gsigs(preF) and gsigs(tailS) == gsigs(tailF)
+                     and gsigs(fixS) != gsigs(fixF) and len(fixF) > 0)
+# (d) ★ THE GRAFT: slice-0 read/add/release served by the slice-16 Tbar fixup.  Must FAIL.
+xr = [runway(pre0 + fixF + tail0, TAB["T"], a0) for a0 in range(4)]
+cross_fails = all(not gd for gd, _, _, _ in xr)
+# ...and the ungrafted control run must still PASS, or (d) proves nothing about the graft
+xctl = [runway(pre0 + fix0 + tail0, TAB["T"], a0) for a0 in range(4)]
+cross_ctl_ok = all(gd and dd is None for gd, _, dd, _ in xctl)
+control("gLaRunwayAt/one-Tbar-cannot-serve-many-slices",
+        reads_differ and fixup_slice_blind and only_tbar_differs and cross_fails and cross_ctl_ok,
+        f"NO SINGLE Tbar BINDING SERVES TWO SLICES -- measured on the shipped exports, both "
+        f"directions.  (a) tOff=0 and tOff=16 give DIFFERENT read prefixes ({len(pre0)} ops, not "
+        f"equal); (b) yet their {len(fix0)}-gate Tbar fixup blocks are IDENTICAL -- the fixup is "
+        f"slice-blind; (c) `rw2_off16_stale` and `rw2_off16_fix` differ ONLY in that block "
+        f"({len(fixS)} vs {len(fixF)} conditioned RZ), so a swap is single-variable; (d) grafting "
+        f"the slice-16 fixup onto the slice-0 read/add/release BREAKS the add for all 4 "
+        f"accumulator values, while the ungrafted slice-0 chain still passes for all 4.  Together "
+        f"with `rw2_off16_stale` failing (slice-0 Tbar cannot serve slice 16) this is a genuine "
+        f"two-way exclusion: Tbar_0 fails slice 16 and Tbar_16 fails slice 0.  Consequence for the "
+        f"shipped program: maskedPhaseFlips is called with band index i*2^(w/2) and no tOff, so "
+        f"every one of the 12 lookup-adds reads the SAME Tbar rows "
+        f"{sorted({i * 2 + mL for i in range(5) for mL in range(2)})} (w=3, W=5); one `arrs "
+        f"\"Tbar\"` array therefore cannot encode 12 different slices.  Rebinding Tbar is a "
+        f"DIAGNOSTIC here, NOT a proposed repair -- the repair needs a tOff (or slice) parameter "
+        f"on `ge2021Unlookup`, which `maskedPhaseFlips` already accepts.")
 control("gLaRunwayAt/tOff-defect-is-SLICE-DEPENDENT", ok32,
         "AND IT IS NOT VISIBLE AT EVERY SLICE: at tOff=32 the SAME stale-Tbar chain still PASSES, "
         "because bit_j(T[a]) XOR bit_j(T[32+a]) is CONSTANT in a for both live bands "

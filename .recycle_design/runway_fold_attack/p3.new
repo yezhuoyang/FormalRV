@@ -1,0 +1,32 @@
+      -- ★★★ THE RUNWAY FOLD BRACKETS THE WHOLE MULTIPLY-ADD (main.tex:680, and the figure caption
+      --     "the multiply-add should occur during the `...' section in the middle").  ONE fold per
+      --     multiply-add, not one per lookup-addition: main.tex:696 says "each multiply-add will
+      --     use SEVERAL SMALL additions", and estimate_costs.py:301-303 charges the fold zero
+      --     Toffoli, which only a per-multiply-add placement can be consistent with.  Measured
+      --     here: MA placement +4 Toffoli, per-lookup placement +8 (= numWin x).
+      -- ★ It folds the SOURCE register -- "where that register is used as one of the factors
+      --   (INSTEAD OF THE TARGET)" -- so the base tracks the `m + pass` parity exactly as the
+      --   lookup's `srcBase` does.  Measured: pass 0 folds pBase (ancillas 18,19), pass 1 folds
+      --   wBase (ancillas 38,39).
+    , body :=
+        gc "runwayFoldIn"
+          [ v "bits", v "gSep", v "pieceLen"
+          , (add (v "pBase") (mul (mod (add (v "m") (v "pass")) n2) (sub (v "wBase") (v "pBase"))))
+          , add (add (v "pBase")
+                     (mul (mod (add (v "m") (v "pass")) n2) (sub (v "wBase") (v "pBase"))))
+                (mul (div (sub (add (v "bits") (v "gSep")) n1) (v "gSep"))
+                     (add (mul n2 (v "pieceLen")) n1)) ]
+        ⨾ forRange "k" n0 (v "numWin")
+            (gc "gLaRwAtLoaded"
+              [ v "wExp", v "wMul", v "W", v "bits", v "gSep", v "pieceLen"
+              , (add (v "pBase") (mul (mod (add (v "m") (v "pass")) n2) (sub (v "wBase") (v "pBase")))), (add (v "pBase") (mul (mod (add (add (v "m") (v "pass")) n1) n2) (sub (v "wBase") (v "pBase")))), v "addrZone", v "eBase", v "eWin", v "m", v "k", v "ctrl"
+              , mul (add (mul (add (mul n2 (v "m")) (v "pass")) (v "numWin")) (v "k"))
+                    (v "tSize")
+              , v "cb" ])
+        ⨾ gc "runwayFoldOut"
+          [ v "bits", v "gSep", v "pieceLen"
+          , (add (v "pBase") (mul (mod (add (v "m") (v "pass")) n2) (sub (v "wBase") (v "pBase"))))
+          , add (add (v "pBase")
+                     (mul (mod (add (v "m") (v "pass")) n2) (sub (v "wBase") (v "pBase"))))
+                (mul (div (sub (add (v "bits") (v "gSep")) n1) (v "gSep"))
+                     (add (mul n2 (v "pieceLen")) n1)) ] }

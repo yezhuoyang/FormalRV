@@ -1,0 +1,7 @@
+    , body := forRange "k" n0 (v "numWin")
+                (gc "gLaRwAtLoaded"
+                  [ v "wExp", v "wMul", v "W", v "bits", v "gSep", v "pieceLen"
+                  , (add (v "pBase") (mul (mod (add (v "m") (v "pass")) n2) (sub (v "wBase") (v "pBase")))), (add (v "pBase") (mul (mod (add (add (v "m") (v "pass")) n1) n2) (sub (v "wBase") (v "pBase")))), v "addrZone", v "eBase", v "eWin", v "m", v "k", v "ctrl"
+                  , mul (add (mul (add (mul n2 (v "m")) (v "pass")) (v "numWin")) (v "k"))
+                        (v "tSize")
+                  , v "cb" ]) }

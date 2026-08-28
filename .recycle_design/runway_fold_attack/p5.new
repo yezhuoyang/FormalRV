@@ -1,0 +1,9 @@
+-- ★ The load is still Toffoli-FREE; the whole loaded/unloaded gap is now the RUNWAY FOLD, and it
+--   is exactly `numMults · 2 · foldToffPerMulAdd`.  The unloaded chain is deliberately NOT folded:
+--   it welds gate-for-gate to `WindowedComposedAt.modExpAt`, which has no fold, and it is the
+--   LOADED chain that `ge2021FullShor` composes and that §4 prices.
+#guard
+  ([(1,1),(2,2),(3,2)] : List (Nat × Nat)).all fun (numMults, numWin) =>
+    rep s!"load adds 0 Toffoli at ({numMults},{numWin}); the FOLD adds {numMults * 2 * foldToffPerMulAdd 6 3 4}: loaded {rwLoadedToff 3 6 6 3 4 numMults numWin} = unloaded {rwModexpToff 3 6 6 3 4 numMults numWin} + fold"
+      (rwLoadedToff 3 6 6 3 4 numMults numWin
+        == rwModexpToff 3 6 6 3 4 numMults numWin + numMults * 2 * foldToffPerMulAdd 6 3 4)

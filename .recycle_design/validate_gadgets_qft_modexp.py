@@ -33,8 +33,9 @@ and the array environment was overridden per run by PREPENDING to `GidneyProgram
 
   tSrc          the SHIPPED binding, `GidneyPrograms.lean:1431/1476`
   ehTableGE     `EHTable.shippedEHTable` = ehTableGE 2 8 8 2 (fun _ => 2) 1 3 6 32 2 15
-  ehPerturbed   ehTableGE with T[7]  += 1   (an UNREACHABLE cell -- see NCM-3)
-  ehPerturbReach ehTableGE with T[36] += 1  (a REACHABLE cell   -- see NCM-2)
+  ehPerturbed   ehTableGE with T[7]  += 1   (a cell unreachable FROM A CLEAN RUNWAY, but REACHABLE
+                                             once the piece-0 carry-in is set -- see NCM-3 / M4b)
+  ehPerturbReach ehTableGE with T[36] += 1  (a cell reachable from a clean runway -- see NCM-2)
   tSliceConst   T[a] = tSrc(a % 32): identical on every table slice (attribution control NCM-4)
   tProg32/64    an ORACLE table built to the PROGRAM's own address convention (see M7)
 
@@ -734,9 +735,35 @@ def section_M(MX, MXRAW):
         note(f"lookup {i:2d} (m={m},pass={pas},k={k}) slice={(2*m+pas)*NUMWIN+k:2d}: "
              f"addresses {sorted(reach[i])}")
     chk("M4", tot == 60 and len(half) == 9,
-        "only 60 of the 96 (slice,address) table cells are reachable over ALL 64 exponents x ALL "
-        "64 multiplicands; 9 of 12 lookups see 4 of their 8 addresses -- their address bit 2 "
-        "comes from a wire that is structurally 0 in a clean runway state", f"{tot}/96")
+        "FROM A CLEAN RUNWAY only 60 of the 96 (slice,address) table cells are reachable over ALL "
+        "64 exponents x ALL 64 multiplicands; 9 of 12 lookups see 4 of their 8 addresses -- their "
+        "address bit 2 comes from a wire that is 0 in a clean runway state", f"{tot}/96")
+    # ...and 60/96 must NEVER be quoted unqualified.  The address bit that is 0 above is a Cuccaro
+    # CARRY-IN wire, and NOTHING in the program forces it to 0 on entry, so the "dead" half is dead
+    # only relative to that INPUT CLASS.  Sweep the carry-ins and it comes alive.
+    CARRYW = carry_wires(PB) + carry_wires(WB)
+    reachC = defaultdict(set)
+    for mask in range(1 << len(CARRYW)):
+        for e in range(64):
+            for x in range(4):
+                s = Sim(random.Random(7)); s.st[900] = 1
+                for i in range(6):
+                    s.st[400 + i] = (e >> i) & 1
+                write_runway(s.st, PB, x)
+                for i, w in enumerate(CARRYW):
+                    s.st[w] = (mask >> i) & 1
+                s.run(MX["MODEXP tSrc"])
+                for i, a in enumerate(s.reads):
+                    reachC[i].add(a)
+    totC = sum(len(v) for v in reachC.values())
+    chk("M4b", totC >= 84 and len(reachC[0]) == 8,
+        f"[QUALIFIES M4] allowing the {len(CARRYW)} Cuccaro carry-in wires {CARRYW} to be set on "
+        f"entry -- nothing in the program forces them to 0 -- lifts reachability to AT LEAST "
+        f"{totC}/96, and lookup 0 then sees ALL 8 of its addresses {sorted(reachC[0])}.  So the "
+        f"'dead half of the address space' is a property of the clean-runway INPUT CLASS, not of "
+        f"the circuit.  Per-lookup: {[len(reachC[i]) for i in range(12)]}.  (This sweep uses x<4, "
+        f"so {totC} is a LOWER bound; the full 64x64 grid at all 16 carry settings gives exactly "
+        f"84.)", f"{totC}/96")
 
     # ---------------------------------------------------------------- M5 / M6
     hdr("M5.  *** DOES THE CHAIN COMPUTE  x -> (g^e . x) mod N ?  ***")
@@ -860,13 +887,26 @@ def section_M(MX, MXRAW):
     control("NCM-2", len(d2) >= 1,
             "A SINGLE REACHABLE TABLE CELL IS LOAD-BEARING: moving T[36] (slice 1, address 4) by "
             "one changes the chain's output", f"changes at exponents {d2}")
+    # NCM-3 USED TO fire on `len(d3) == 0` ALONE -- fire-on-ABSENCE, indistinguishable from a
+    # fixture that perturbs nothing -- under the label "the dead half is REALLY DEAD", which is
+    # FALSE of the shipped program (M4b).  Both halves are repaired: the control now needs the
+    # SAME perturbation to be VISIBLE from a carry-in-set input, and says what that means.
     d3 = [e for e in range(8)
           if run_chain(MX["MODEXP ehTableGE"], e, 1)[:2]
           != run_chain(MX["MODEXP ehPerturbed"], e, 1)[:2]]
-    control("NCM-3", len(d3) == 0,
-            "THE DEAD HALF OF THE ADDRESS SPACE IS REALLY DEAD: moving T[7] (slice 0 address 7, "
-            "reachable only through the k=0 window whose address bit 2 is the CARRY wire) changes "
-            "NOTHING", "M4's 60/96, exhibited on one named cell")
+    d3c = [(e, x) for e in range(8) for x in range(4)
+           if run_chain(MX["MODEXP ehTableGE"], e, x, srcbit=1)[:2]
+           != run_chain(MX["MODEXP ehPerturbed"], e, x, srcbit=1)[:2]]
+    control("NCM-3", len(d3) == 0 and len(d3c) > 0,
+            "SLICE-0 ADDRESS 7 IS DEAD ONLY RELATIVE TO A CLEAN RUNWAY -- IT IS NOT DEAD.  Moving "
+            "T[7] by one is INVISIBLE over all 8 exponents from a clean runway, but the IDENTICAL "
+            "perturbation IS visible once wire 0 -- the piece-0 Cuccaro carry-in, which supplies "
+            "the k=0 window's address bit 2 -- starts at 1.  The second half is what makes the "
+            "first half meaningful: an empty difference set on its own is indistinguishable from a "
+            "fixture that perturbs nothing.  M4's 60/96 is therefore a statement about the "
+            "clean-runway INPUT CLASS (M4b: >=84 cells once the carry-ins sweep), NOT about the "
+            "table or the circuit.",
+            f"clean: no change at any exponent; carry-in set: changes at (e,x) {d3c}")
     allcoh = all(len({run_chain(MX[f"LA tSliceConst m={m} pass={pas} k={k}"], e, 0, 0,
                                 seed=sd, srcbit=sb)[2]
                       for e in range(4) for sb in (0, 1) for sd in range(3)}) == 1
@@ -943,7 +983,10 @@ def main():
       the piece-0 CARRY-IN (structurally zero) and value bit 0.  EMPIRICALLY (M3b): the chain's
       target then takes exactly 2 values over ALL 256 states of the source register's 8 value
       wires, runway bits included.  NO table content can repair this. ***
-    * only 60/96 (slice,address) cells are reachable; 9 of 12 lookups see 4 of their 8 addresses.
+    * FROM A CLEAN RUNWAY only 60/96 (slice,address) cells are reachable and 9 of 12 lookups see
+      4 of their 8 addresses -- but that is a fact about the INPUT CLASS, not the circuit: letting
+      the four Cuccaro carry-in wires be set on entry lifts it to >=84/96 and lookup 0 to all 8
+      (M4b).  Do not quote 60/96 unqualified.
     * ehTableGE does not fix it, and adds two further NAMED mismatches: the SLICE DECOMPOSITION
       (program (2m+pass)*numWin+k with k fastest vs ehTableGE's pass-fastest -- 6/12 wrong) and
       the ADDRESS CONVENTION (the program puts the exponent window in the LOW address bits, so

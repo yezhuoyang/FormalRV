@@ -1,0 +1,16 @@
+#guard rep "env: the coset scratch blocks reg/acc/add are pairwise disjoint"
+  (envOf "regBase" + envOf "bits" ≤ envOf "accBase"
+    ∧ envOf "accBase" + envOf "bits" ≤ envOf "addBase")
+-- ★★★ THE RUNWAY FOLD'S ANCILLA ROOM.  `runwayFoldIn` takes its `2·(pieceCount − 1)` ancillas from
+--     `[base + pieceCount·(2·pieceLen+1), …)` — the gap immediately above each accumulator — so it
+--     needs no new env key and no new gadget parameter.  MEASURED at this env: the shipped modexp
+--     touches every wire in `[0,64)` EXCEPT `{18,19,38,39}`, which are exactly the two blocks the
+--     fold claims.  The fit is EXACT (0 + 18 + 2 = 20 = wBase; 20 + 18 + 2 = 40 = addrZone), i.e.
+--     ZERO SLACK — which is why this is a guard and not a comment.
+#guard
+  let pieceCount := (envOf "bits" + envOf "gSep" - 1) / envOf "gSep"
+  let regWidth   := pieceCount * (2 * envOf "pieceLen" + 1)
+  let ancNeed    := 2 * (pieceCount - 1)
+  rep s!"env: the runway fold's ancillas fit above each accumulator (regWidth={regWidth}, need={ancNeed})"
+    (envOf "pBase" + regWidth + ancNeed ≤ envOf "wBase"
+      ∧ envOf "wBase" + regWidth + ancNeed ≤ envOf "addrZone")

@@ -1,0 +1,5 @@
+  , { name := "gRunwayAdd", params := ["bits","gSep","pieceLen","q"]
+    , doc := "ceil(bits/gSep) disjoint Cuccaro adds of width pieceLen, stride 2*pieceLen+1"
+    , body := forRange "p" n0 (div (sub (add (v "bits") (v "gSep")) n1) (v "gSep"))
+                (gc "cuccaroAdder"
+                  [ v "pieceLen", add (v "q") (mul (v "p") (add (mul n2 (v "pieceLen")) n1)) ]) }

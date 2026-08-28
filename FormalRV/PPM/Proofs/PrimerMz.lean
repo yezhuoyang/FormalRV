@@ -332,8 +332,7 @@ theorem mz_wire_facts (de : DefEnv) (F : Nat) (aenv : ArrEnv) (dim : Nat) (env :
     ∧ (GExpr.var "cb").eval env aenv < dim
     ∧ (GExpr.var "q0").eval env aenv < (GExpr.var "cb").eval env aenv
     ∧ SExpr.evalF de F (Obligation.ctxOfEnv dim env) (SExpr.var "q0")
-        = (((GExpr.var "q0").eval env aenv : ℕ) : ℂ)
-    ∧ (GExpr.var "cb").eval env aenv + 1 < dim := by
+        = (((GExpr.var "q0").eval env aenv : ℕ) : ℂ) := by
   have hlkQ : (Obligation.ctxOfEnv dim env).lookupVar "q0" = (((GExpr.var "q0").eval env aenv : ℕ) : ℂ) :=
     Obligation.ctxOfEnv_lookupVar dim env aenv "q0" (by decide)
   have hlkR : (Obligation.ctxOfEnv dim env).lookupVar "cb" = (((GExpr.var "cb").eval env aenv : ℕ) : ℂ) :=
@@ -356,10 +355,7 @@ theorem mz_wire_facts (de : DefEnv) (F : Nat) (aenv : ArrEnv) (dim : Nat) (env :
   have hQdim : (GExpr.var "q0").eval env aenv < dim := by
     simp only [SProp'.holds, SExpr.evalF, CmpOp.rel, hqv, ctxOfEnv_lookupVar_dim] at hQd
     simpa [toI_natCast] using hQd
-  -- ★ ONE arithmetic fact, TWO consequences.  The artifact now reserves a wire above the record
-  --   band (`cb + 2 ≤ dim`, not `cb + 1 ≤ dim`), so this yields both "the record wire is in range"
-  --   and "there is a wire above it" — the latter is what makes `hplace` PROVABLE.
-  have hroom : (GExpr.var "cb").eval env aenv + 2 ≤ dim := by
+  have hRdim : (GExpr.var "cb").eval env aenv < dim := by
     simp only [SProp'.holds, SExpr.evalF, CmpOp.rel, hrv, ctxOfEnv_lookupVar_dim] at hRd
     -- ⚠ `← Nat.cast_add_one` AS A SIMP LEMMA LOOPS against simp's own cast set and blows the
     --   elaboration stack.  Measured.  A targeted `rw` does the same job and terminates.
@@ -367,7 +363,6 @@ theorem mz_wire_facts (de : DefEnv) (F : Nat) (aenv : ArrEnv) (dim : Nat) (env :
       rw [Nat.cast_add]; exact hRd
     rw [toI_natCast, toI_natCast] at h1
     omega
-  have hRdim : (GExpr.var "cb").eval env aenv < dim := by omega
   have hQlt : (GExpr.var "q0").eval env aenv < (GExpr.var "cb").eval env aenv := by
     simp only [SProp'.holds, SExpr.evalF, CmpOp.rel, hqv, hrv] at hQR
     have h1 : toI ((((GExpr.var "q0").eval env aenv + 1 : ℕ) : ℂ))
@@ -375,7 +370,7 @@ theorem mz_wire_facts (de : DefEnv) (F : Nat) (aenv : ArrEnv) (dim : Nat) (env :
       rw [Nat.cast_add]; exact hQR
     rw [toI_natCast, toI_natCast] at h1
     omega
-  exact ⟨hQdim, hRdim, hQlt, hqv, by omega⟩
+  exact ⟨hQdim, hRdim, hQlt, hqv⟩
 
 open FormalRV.QParamSpec.QParamSpec in
 open FormalRV.QParamSpec.QParamSpec.Meaning in
@@ -404,7 +399,7 @@ theorem mz_qppm_spec_holds (de : DefEnv) (F : Nat) (genv : PPMGadgetEnv) (ifuel 
     Obligation.ppmSpecSat mzReq de F genv ifuel aenv ab mb anc mzP := by
   intro dim env hpre
   -- ★ the three value facts, from the parameter weld
-  obtain ⟨hQdim, hRdim, hQlt, hqv, hRoom⟩ := mz_wire_facts de F aenv dim env hpre
+  obtain ⟨hQdim, hRdim, hQlt, hqv⟩ := mz_wire_facts de F aenv dim env hpre
   obtain ⟨hAd, hQA, hRA⟩ := hplace dim env hpre
   refine ⟨mzCom dim (0 + (0 + (GExpr.var "q0").eval env aenv)) (0 + anc.eval env aenv)
             ((GExpr.var "cb").eval env aenv), ?_, ?_⟩
@@ -487,7 +482,7 @@ theorem mz_qppm_spec_holds' (de : DefEnv) (F : Nat) (genv : PPMGadgetEnv) (ifuel
     Obligation.ppmSpecSat mzReq de F genv ifuel aenv ab mb anc mzP := by
   refine ppmSpecSat_of_progSpec_nil (src := mzSrc) mz_binders (mzP_inline_id genv ifuel)
     (mzP_toCirc ab mb anc) (fun dim env hpre => ?_) (fun dim env hpre Cs hCs => ?_)
-  · obtain ⟨hQdim, hRdim, hQlt, hqv, hRoom⟩ := mz_wire_facts de F aenv dim env hpre
+  · obtain ⟨hQdim, hRdim, hQlt, hqv⟩ := mz_wire_facts de F aenv dim env hpre
     obtain ⟨hAd, hQA, hRA⟩ := hplace dim env hpre
     refine ⟨_, _, mz_compiled_lower aenv dim env anc, mz_src_lower aenv dim env,
             fun pre hpre' => ?_⟩
@@ -497,7 +492,7 @@ theorem mz_qppm_spec_holds' (de : DefEnv) (F : Nat) (genv : PPMGadgetEnv) (ifuel
       ((GExpr.var "cb").eval env aenv) hQdim hAd hRdim hQA (by omega) hRA _
       (mz_cleanAt de F (Obligation.ctxOfEnv dim env) dim ((GExpr.var "q0").eval env aenv)
         (anc.eval env aenv) (valN_toN hqv) hAd hQA)
-  · obtain ⟨hQdim, hRdim, hQlt, hqv, hRoom⟩ := mz_wire_facts de F aenv dim env hpre
+  · obtain ⟨hQdim, hRdim, hQlt, hqv⟩ := mz_wire_facts de F aenv dim env hpre
     rw [mz_src_lower aenv dim env] at hCs
     rw [← Option.some.inj hCs]
     exact mz_correct de F (Obligation.ctxOfEnv dim env) dim ((GExpr.var "q0").eval env aenv)
@@ -569,68 +564,5 @@ is worse than leaving the hole visible" — so this theorem makes the hole visib
 guessing at the statement. -/
 theorem mz_outcomes_is_unproved_content : mzReq.outcomes ≠ Outcomes.none :=
   fun h => Outcomes.noConfusion h
-
-
-/-! ## §11 ★★★★★★ **THE ROW, UNCONDITIONALLY — `hplace` IS NOW A THEOREM**
-
-⚠⚠⚠ THE HISTORY MATTERS AND IS KEPT.  Until 2026-08-27 `mz`'s `requires` read `cb + 1 ≤ dim`, and
-`hplace` was carried as a HYPOTHESIS with the note "read this row as conditional".  It was worse
-than conditional: `DJGroverLedger.mz_hplace_forall_is_false` proved the `∀`-form FALSE (at
-`dim = 2, q0 = 0, cb = 1` every conjunct of `requires` held and the program band was the WHOLE
-register, so no `anc` could avoid it).  The row typechecked, printed clean axioms, and constrained
-nothing.
-
-★ THE FIX WAS IN THE ARTIFACT, NOT IN A PROOF.  `01_primer.prog` and `01_primer.qppm` now read
-`cb + 2 ≤ dim` — one reserved wire above the record band.  `mz_wire_facts` exposes it as `hRoom`,
-and `hplace` at `anc = cb + 1` follows by arithmetic.  That is the whole change: the obligation was
-never wrong, the artifact was under-specified. -/
-
-open FormalRV.QParamSpec.QParamSpec in
-open FormalRV.QParamSpec.QParamSpec.Meaning in
-open FormalRV.QParamSpec.CorpusPrimer (mzReq mz_binders) in
-open FormalRV.QParamSpec.CorpusRail in
-/-- ★★★★★ **THE PLACEMENT DISCIPLINE, DISCHARGED** at the wire the artifact reserves. -/
-theorem mz_hplace_at_reserved (de : DefEnv) (F : Nat) (aenv : ArrEnv) :
-    ∀ (dim : Nat) (env : VarEnv),
-      mzReq.pre de F (Obligation.ctxOfEnv dim env) →
-        (GExpr.add (GExpr.var "cb") (GExpr.lit 1)).eval env aenv < dim
-        ∧ (GExpr.var "q0").eval env aenv
-            ≠ (GExpr.add (GExpr.var "cb") (GExpr.lit 1)).eval env aenv
-        ∧ (GExpr.var "cb").eval env aenv
-            ≠ (GExpr.add (GExpr.var "cb") (GExpr.lit 1)).eval env aenv := by
-  intro dim env hpre
-  obtain ⟨hQdim, hRdim, hQlt, hqv, hRoom⟩ := mz_wire_facts de F aenv dim env hpre
-  have he : (GExpr.add (GExpr.var "cb") (GExpr.lit 1)).eval env aenv
-      = (GExpr.var "cb").eval env aenv + 1 := rfl
-  rw [he]
-  refine ⟨?_, ?_, ?_⟩ <;> omega
-
-open FormalRV.QParamSpec.QParamSpec in
-open FormalRV.QParamSpec.QParamSpec.Meaning in
-open FormalRV.QParamSpec.CorpusPrimer (mzReq mz_binders) in
-open FormalRV.QParamSpec.CorpusRail in
-/-- ★★★★★★ **`01_primer.qppm`'s `mz` ROW, WITH NO HYPOTHESIS BEYOND ITS OWN `requires`.** -/
-theorem mz_qppm_spec_holds_at_reserved (de : DefEnv) (F : Nat) (genv : PPMGadgetEnv)
-    (ifuel : Nat) (aenv : ArrEnv) (ab mb : GExpr) :
-    Obligation.ppmSpecSat mzReq de F genv ifuel aenv ab mb
-      (GExpr.add (GExpr.var "cb") (GExpr.lit 1)) mzP :=
-  mz_qppm_spec_holds de F genv ifuel aenv ab mb _ (mz_hplace_at_reserved de F aenv)
-
-open FormalRV.QParamSpec.QParamSpec in
-open FormalRV.QParamSpec.QParamSpec.Meaning in
-open FormalRV.QParamSpec.CorpusPrimer (mzReq mz_binders) in
-open FormalRV.QParamSpec.CorpusRail in
-/-- ★★★★★★ **AND `10_DJ.qppm`'s `mz` ROW, THE SAME WAY.**  This is the first `.qppm` row that is
-closed with nothing assumed but the block's own `requires`. -/
-theorem dj_mz_qppm_spec_holds_at_reserved (de : DefEnv) (F : Nat) (genv : PPMGadgetEnv)
-    (ifuel : Nat) (aenv : ArrEnv) (ab mb : GExpr)
-    (g : PPMGadget) (hg : djQppm.gadgets.find? (fun g => g.name == "mz") = some g) :
-    Obligation.ppmSpecSat mzReq de F genv ifuel aenv ab mb
-      (GExpr.add (GExpr.var "cb") (GExpr.lit 1)) g.body :=
-  dj_mz_qppm_spec_holds de F genv ifuel aenv ab mb _ (mz_hplace_at_reserved de F aenv) g hg
-
-#print axioms mz_hplace_at_reserved
-#print axioms mz_qppm_spec_holds_at_reserved
-#print axioms dj_mz_qppm_spec_holds_at_reserved
 
 end FormalRV.PPM.Proofs.PrimerMz

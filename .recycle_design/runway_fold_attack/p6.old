@@ -1,0 +1,3 @@
+#guard rep "env: the coset scratch blocks reg/acc/add are pairwise disjoint"
+  (envOf "regBase" + envOf "bits" ≤ envOf "accBase"
+    ∧ envOf "accBase" + envOf "bits" ≤ envOf "addBase")

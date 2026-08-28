@@ -1,0 +1,27 @@
+  -- ⚠ THE RUNWAY FOLD ALSO TOUCHES THE SOURCE REGISTER, by design: `+r_p` adds the runway into
+  --   that register's own padding band and a fresh ancilla (fig:temp-register-fold), and `-r_p`
+  --   puts it back.  `Circ.writeWires` is a SYNTACTIC touch set, so it sees those writes even
+  --   though they are undone.  The ACCUMULATION claim this guard exists to make is about the
+  --   lookup-additions, so the fold's own write set is subtracted -- and it is subtracted by
+  --   RE-INSTANTIATING `runwayFoldIn` at the same source base, never by a hardcoded wire list, so
+  --   a fold that spread beyond its own band would still break this guard.
+  let foldOf (m pass : Nat) : List Nat :=
+    let src : Nat := if (m + pass) % 2 == 0 then 0 else 20
+    let e : VarEnv :=
+      [("wExp",2),("wMul",1),("W",4),("bits",6),("gSep",3),("pieceLen",4)
+      ,("pBase",0),("wBase",20),("addrZone",40),("eBase",400),("eWin",0),("m",m),("pass",pass)
+      ,("numWin",2),("tSize",1),("ctrl",900),("cb",950)]
+    Circ.writeWires e arrs (instG e (gc "runwayFoldIn"
+      [v "bits", v "gSep", v "pieceLen", lit src
+      , lit (src + ((6 + 3 - 1) / 3) * (2 * 4 + 1))]))   -- ancBase = src + pieceCount·(2·pieceLen+1)
+  let accOf (m pass : Nat) : List Nat :=
+    (writesOf m pass).filter (fun q => !((foldOf m pass).contains q))
+  let intoW (l : List Nat) : Bool := l.any (fun q => 20 ≤ q && q < 38)
+  let intoP (l : List Nat) : Bool := l.any (fun q => q < 18)
+  let lo (l : List Nat) : List Nat := (l.filter (fun q => q < 40)).eraseDups.mergeSort (· ≤ ·)
+  rep s!"m=0 pass0 accumulates into {lo (accOf 0 0)} | pass1 into {lo (accOf 0 1)} (fold touched {lo (foldOf 0 0)} / {lo (foldOf 0 1)})"
+    (intoW (accOf 0 0) && !intoP (accOf 0 0)
+      && intoP (accOf 0 1) && !intoW (accOf 0 1)
+      -- and the fold is genuinely present and lands on the SOURCE, not the target
+      && (foldOf 0 0).all (fun q => q < 20) && (foldOf 0 1).all (fun q => 20 ≤ q)
+      && (foldOf 0 0) ≠ [] && (foldOf 0 1) ≠ [])

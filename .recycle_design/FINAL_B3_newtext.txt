@@ -1,0 +1,76 @@
+-- ★★★★★ THE WINDOW-COVERAGE CONSTRAINT — main.tex:693-697 + estimate_costs.py:163-172.
+--
+-- ⚠ WHAT WAS HERE: `bits = w * numWin`.  Two independent things were wrong with it.
+--
+--  (1) `w` IS DEAD IN THIS ENVIRONMENT.  `ge2021FullShor` composes `gModExpRwLoaded`, whose
+--      multiplier window is `wMul`; no gadget reachable from the shipped program takes `w` at all
+--      (`w` belongs to the LEGACY flat chain `gLaAt` / `gMultiplyAdd` / `gModExp`, which the
+--      shipped program does not call).  MEASURED: instantiating `ge2021FullShor` at `w := 3` and
+--      at `w := 999` gives BYTE-IDENTICAL flattened circuits.  So the guard was discharged
+--      against a variable the circuit never reads; the LIVE tiling was `wMul * numWin = 1 * 2`,
+--      i.e. TWO qubits of the multiplicand.
+--
+--  (2) EVEN READ AS `wMul`, `bits` IS THE WRONG RIGHT-HAND SIDE.  main.tex:696-697: "The
+--      multiply-add then needs to perform a sequence of additions controlled by the $n$ main
+--      register qubits, the $O(\lg n)$ coset padding qubits, and the $n/\gsep$ reduced runway
+--      qubits.  Using windowed arithmetic, these additions are done in groups of size $\gmul$
+--      with each group handled by one lookup addition."  The register the windows tile is the
+--      FOLDED multiplicand of \fig{temp-register-fold} (main.tex:678-682), not the raw `bits`.
+--      `estimate_costs.py:170` is the same quantity, under the same comment:
+--          mul_in_bits = params.n + params.deviation_padding + 2
+--      with `piece_len = runway_sep + deviation_padding` (:165), so `gpad = pieceLen - gSep`, and
+--      `piece_count = ceil(n / runway_sep)` (:164), which is that `+2`.  Hence, in these names,
+--
+--          mulInBits = bits + (pieceLen - gSep) + ceil(bits / gSep)
+--
+-- ⚠ THE WINDOW SIZES ARE NOT FIXED BY THE PAPER.  main.tex:688 lists `gexp` and `gmul` among the
+--   FOUR CONTROLLABLE PARAMETERS, and main.tex:690-691 says "we have found that the settings
+--   gexp=gmul=5 ... work well", "though slightly suboptimal", "although we do consider alternate
+--   values".  What the paper does fix is the COUNT GIVEN the sizes: one lookup addition per group
+--   of `gmul`, so `numWin` is the number of groups, `ceil(mulInBits / wMul)`.  That -- not any
+--   particular `(wMul, numWin)` -- is what this guard states.
+#guard rep "env: numWin = ceil(mulInBits / wMul), mulInBits = bits + (pieceLen-gSep) + ceil(bits/gSep)
+            (main.tex:696-697; estimate_costs.py:170)"
+  (let mulInBits :=
+     envOf "bits" + (envOf "pieceLen" - envOf "gSep")
+       + (envOf "bits" + envOf "gSep" - 1) / envOf "gSep"
+   mulInBits ≤ envOf "wMul" * envOf "numWin"
+     ∧ envOf "wMul" * (envOf "numWin" - 1) < mulInBits)
+-- ★ THE FORMULA REPRODUCES THE SCRIPT'S OWN NUMBER, so it cannot drift into being ours.
+#guard rep "env: mulInBits reproduces estimate_costs.py:170 at RSA-2048 (2048, 1024, 1060) = 2086"
+  (2048 + (1060 - 1024) + (2048 + 1024 - 1) / 1024 == 2086)
+-- ★ REPO CONVENTION, **NOT** A PAPER REQUIREMENT: we additionally choose `wMul | mulInBits`, so
+--   the last window does not run off the end of the folded multiplicand into wires the fold has
+--   removed.  The paper asks only for coverage; this is ours, and is stated separately so the two
+--   cannot be confused.
+#guard rep "env (repo convention): the tiling is EXACT -- wMul * numWin = mulInBits"
+  (envOf "wMul" * envOf "numWin"
+     == envOf "bits" + (envOf "pieceLen" - envOf "gSep")
+        + (envOf "bits" + envOf "gSep" - 1) / envOf "gSep")
+-- ⚠ AND A SECOND REPO CHOICE, LABELLED: `wMul = 3 > wExp = 2`.  `estimate_costs.py:63` PRUNES
+--   `mul_window > exp_window` from its own parameter search
+--       if mul_window > exp_window or n % runway_sep != 0: continue
+--   so the shipped split is OUTSIDE the region the script explores, and no paper text licenses it.
+--   It is forced here by arithmetic, not chosen: `mulInBits = 9` is odd, `wExp = 2` is pinned by
+--   the exponent-recycling column (`nExp = numMults * wExp = 3 * 2 = 6`), and the only exact
+--   tilings of `9` are `wMul ∈ {1, 3, 9}` -- of which `wMul = 1` is not windowed arithmetic at
+--   all.  Recorded as a KNOWN DEPARTURE at the toy width; at RSA-2048 (§3f) the repo uses
+--   `gexp = gmul = 5`, which satisfies the script's constraint.
+#guard rep "env (repo choice, DEPARTS from estimate_costs.py:63): wMul > wExp at the toy width"
+  (envOf "wMul" > envOf "wExp" && envOf "wMul" * envOf "numWin" == 9)
+-- ★ `w` stays BOUND, pinned to `wExp + wMul`.  `GExpr.eval` resolves an UNBOUND variable to 0
+--   (GateLang.lean:57), so DELETING the key would make any legacy harness run at this environment
+--   silently window-free instead of failing.  It is pinned to `wExp + wMul`, the LOOKUP ADDRESS
+--   WIDTH, because that is what every live consumer of the name means by it: `gLaRwAtLoaded`
+--   passes `(wExp + wMul)` into `gLaRunwayAt`'s `w` slot (:368), and `estimate_costs.py:292`
+--   charges `2^(exp_window + mul_window) - 1` for the read.  `Fold/Preservation.shipEnv` reads
+--   `.var "w"` out of THIS environment for the whole window-layout column, so this pin is what
+--   keeps that column describing the circuit the program builds.
+--   ⚠ At the old setting `w = 3 = wExp + wMul = 2 + 1` BY COINCIDENCE, which is why nothing
+--   noticed.  ⚠ `w` is STILL DEAD IN THE CIRCUIT after this pin (MEASURED: `w := 5` and `w := 999`
+--   give byte-identical flattened circuits at this environment too) -- the pin is a check on the
+--   ENVIRONMENT's internal consistency and on the documentation column, not on the term.
+--   `matchedEnvG` and `idealPhysEnvG9` bind `w = wMul` instead; neither is instantiated, and both
+--   would need the same correction before they are.
+#guard rep "env: w = wExp + wMul (the legacy window name IS the lookup address width)"
+  (envOf "w" == envOf "wExp" + envOf "wMul")

@@ -1,0 +1,6 @@
+#guard
+  ([(1,1),(1,3),(2,2),(3,2),(2,4)] : List (Nat × Nat)).all fun (numMults, numWin) =>
+    let got  := rwLoadedToff 3 6 6 3 4 numMults numWin
+    let want := numMults * 2 * numWin * rwPredicted 3 6 3 4
+    rep s!"SHIPPED modexp (numMults={numMults}, numWin={numWin}): .toff = {got} = {want}"
+      (got == want)
