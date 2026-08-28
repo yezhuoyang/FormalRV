@@ -1376,6 +1376,74 @@ theorem nparHJunk_nodup (base n : Nat) : (nparHJunk base n).Nodup := by
 #print axioms perm_of_nodup_subset
 #print axioms cellRecs_nodup
 
+
+/-! ## §23 ★★★★★★ **THE ROW** -/
+
+/-- ★ Every junk wire is below `dim` and outside the data band, so it survives `restWires`. -/
+theorem nparHJunk_sub_restWires (dim base n : Nat) (hfit : base + 10 * n + 2 ≤ dim)
+    (ws : List Nat) (hws : ∀ w ∈ ws, ∃ i, i < n ∧ w = base + i) :
+    nparHJunk base n ⊆ restWires dim ws := by
+  intro w hw
+  have hlt : w < dim ∧ w ∉ ws := by
+    rcases nparHJunk_mem base n w hw with h | ⟨k, j, hk, hj, h⟩ <;> subst h
+    · refine ⟨by simp only [abW]; omega, fun hm => ?_⟩
+      obtain ⟨i, hi, he⟩ := hws _ hm
+      simp only [abW] at he; omega
+    · refine ⟨by simp only [recW, mbW]; omega, fun hm => ?_⟩
+      obtain ⟨i, hi, he⟩ := hws _ hm
+      simp only [recW, mbW] at he; omega
+  simp only [restWires, List.mem_filter, List.mem_range, decide_eq_true_eq]
+  exact ⟨hlt.1, hlt.2⟩
+
+/-- ★ `|0…0⟩` is clean at every wire — which is what the `assumes` band gives on the junk. -/
+theorem cleanAt_zeroKet (dim W : Nat) (hW : W < dim) :
+    CleanAt dim W (FormalRV.QParam.Ex1.zeroKet dim
+      * (FormalRV.QParam.Ex1.zeroKet dim)ᴴ) := by
+  refine MeasBridge.cleanAt_of_vec dim W _ ?_
+  show BaseUCom.proj W dim false * f_to_vec dim (fun _ => false) = _
+  rw [proj_false_on_f_to_vec dim W hW]
+  simp [FormalRV.QParam.Ex1.zeroKet]
+
+/-- ★★★★★★ **`nparH`'s COMPILED GADGET MEETS ITS SPEC.**
+
+★ Nothing here is new mathematics.  `nparH_loop_is_band` says the compiled loop is the band;
+`specTriple_transport` says a row survives a `forgetRest`-equality; and `hC'` is the ideal row,
+already proved at `Corpus.Primer.Proof.nparH_correct`.  This is the join. -/
+theorem nparH_compiled_specTriple (b : SpecBlock) (de : DefEnv) (F : Nat) (c : Ctx)
+    (dim base n : Nat) (pre post : Ket)
+    (hfit : base + 10 * n + 2 ≤ dim)
+    (hbind : b.binders = [])
+    (hA : b.assumes = some { ket := pre })
+    (hE : b.ensures = some { ket := post })
+    (hpost : Assertion.asWriter { ket := post } = none)
+    (hws : ∀ w ∈ Ket.wires de F c post, ∃ i, i < n ∧ w = base + i)
+    (hzero : Ket.toVec de F c dim pre = FormalRV.QParam.Ex1.zeroKet dim)
+    (hC' : specTriple b de F c dim (FormalRV.QParam.Ex1.hBandCom dim base n)) :
+    specTriple b de F c dim
+      (RotCompose.chainCom dim (cellAt dim base n) (List.range n)) := by
+  set ρin := Ket.toVec de F c dim pre * (Ket.toVec de F c dim pre)ᴴ with hρdef
+  have hρz : ρin = FormalRV.QParam.Ex1.zeroKet dim
+      * (FormalRV.QParam.Ex1.zeroKet dim)ᴴ := by rw [hρdef, hzero]
+  have hclean : ∀ w, w < dim → CleanAt dim w ρin := by
+    intro w hw; rw [hρz]; exact cleanAt_zeroKet dim w hw
+  have hρh : ρinᴴ = ρin := by
+    rw [hρdef, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]
+  -- ★ the loop is the band, at the junk set
+  have hloop := nparH_loop_is_band dim base n hfit ρin hρh
+    (hclean _ (by simp only [anW]; omega))
+    (fun k j hk hj => hclean _ (by simp only [recW, mbW]; omega))
+  -- ★ lifted to the arm's own forget set
+  obtain ⟨Rest, hperm⟩ := perm_of_nodup_subset (nparHJunk base n)
+    (restWires dim (Ket.wires de F c post)) (nparHJunk_nodup base n)
+    (nparHJunk_sub_restWires dim base n hfit _ hws)
+  refine specTriple_transport b de F c dim _ _ pre post hbind hA hE hpost ?_ hC'
+  refine RotCompose.lift_to_junk dim (nparHJunk base n) Rest _ hperm _ _ ?_
+  rw [hloop, FormalRV.QParam.Ex1.c_eval_hBandCom]
+
+#print axioms nparHJunk_sub_restWires
+#print axioms cleanAt_zeroKet
+#print axioms nparH_compiled_specTriple
+
 #print axioms useq3_congr
 #print axioms hCellSym_alloc
 #print axioms hCellCirc_lower
