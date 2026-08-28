@@ -25,6 +25,7 @@
   pins are recovered by instantiating at `off = .lit 0`, `base = .lit 0`.
 -/
 import FormalRV.PPM.Proofs.RotCompose
+import FormalRV.PPM.Proofs.PrimerMz
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -555,6 +556,54 @@ theorem hCellCom_is_hGadget (dim A M Q Rr0 Ra0 Rb0 Rr1 Ra1 Rb1 Rr2 Ra2 Rb2 : Nat
     (quarterRotZComEmitted_c_eval dim A M Rr0 Ra0 Rb0 Q)
     (quarterRotXComFlat_c_eval dim A M Rr1 Ra1 Rb1 Q)
     (quarterRotZComEmitted_c_eval dim A M Rr2 Ra2 Rb2 Q) ρ
+
+
+/-! ## §9 ★★★★★★ **AND IT IS `10_DJ.qppm`'s OWN LOOP BODY**
+
+⚠⚠⚠ THIS IS THE STEP THAT MAKES EVERYTHING ABOVE A THEOREM ABOUT THE FILE.  §5–§8 are about
+`hCellSym`, which I wrote.  A faithful-looking transcription that differed from the parse in ONE
+factor would satisfy all of them and prove nothing about the artifact — which is exactly the trap
+`PrimerMz.mzBody_is_mzP` exists to close for `mz`, and the reason that pin is `decide` and never a
+transcription checked by eye. -/
+
+/-- The body of the FIRST `for` in a program. -/
+def firstLoopBody : PPMSymN → Option PPMSymN
+  | .forRange _ _ _ b => some b
+  | .app a b          => match firstLoopBody a with
+                         | some r => some r
+                         | none   => firstLoopBody b
+  | _                 => none
+
+/-- ★ One `Z` rotation's five statements, with the REST OF THE CHAIN as a continuation.
+⚠ Continuation-passing, because the parser emits ONE FLAT right-nested `.app` chain for the whole
+body — it does NOT group by rotation.  See `dj_loop_body_is_hCellSymFlat`. -/
+def rotZCont (q : GExpr) (k : PPMSymN) : PPMSymN :=
+  .app (.prepMagic MagicSpecies.yState (.lit 0))
+    (.app (measP2LeafAt q (.lit 0))
+      (.app (measP1LeafAt (.lit 1))
+        (.app (.cond ⟨.lit 0, CReg.m⟩ (.frameP [{ qubit := q, kind := PKind.z, reg := PReg.q }]))
+          (.app (.cond ⟨.lit 1, CReg.m⟩ (.frameP [{ qubit := q, kind := PKind.z, reg := PReg.q }]))
+                k))))
+
+/-- One `X` rotation's five statements, likewise. -/
+def rotXCont (q : GExpr) (k : PPMSymN) : PPMSymN :=
+  .app (.prepMagic MagicSpecies.yState (.lit 0))
+    (.app (measP2XLeafAt q (.lit 0))
+      (.app (measP1LeafAt (.lit 1))
+        (.app (.cond ⟨.lit 0, CReg.m⟩ (.frameP [{ qubit := q, kind := PKind.x, reg := PReg.q }]))
+          (.app (.cond ⟨.lit 1, CReg.m⟩ (.frameP [{ qubit := q, kind := PKind.x, reg := PReg.q }]))
+                k))))
+
+/-- ★★★★★★ **`10_DJ.qppm`'s LOOP BODY, AS THE PARSER BUILDS IT** — one flat chain, `Z ; X ; Z`.
+★ The last rotation needs no continuation, so it IS `quarterRotZSym`. -/
+def hCellSymFlat (q : GExpr) : PPMSymN := rotZCont q (rotXCont q (quarterRotZSym q))
+
+/-- ★★★★★★ **AND IT IS THE FILE'S OWN LOOP BODY.**  `decide`, against the parse. -/
+theorem dj_loop_body_is_hCellSymFlat :
+    firstLoopBody PrimerMz.djQppm.prog = some (hCellSymFlat (.var "i")) := by decide
+
+#print axioms firstLoopBody
+#print axioms dj_loop_body_is_hCellSymFlat
 
 #print axioms useq3_congr
 #print axioms hCellSym_alloc
