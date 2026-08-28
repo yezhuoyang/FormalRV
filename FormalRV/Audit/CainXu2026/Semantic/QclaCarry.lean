@@ -119,6 +119,16 @@
   the G levels) and §28 is the row — §23 with the two writers swapped.  ⭐ **BOTH LEAVES ARE
   CLOSED.**  The lane's remaining twelve rows are all composites over them.
 
+  §29–§36 ARE THE FIRST OF THOSE COMPOSITES, `qclaCompute` = `InitG ; InitP ; Carry`.  §29 lowers
+  it, §30/§31 say what it does (`cmpP`/`cmpG`, and §6 is why the tree's (p,g) carry IS the ripple
+  carry of the ORIGINAL operands), §32/§33 are the value chains its `ensures` names, and §34–§36
+  are the encoding, the row and the weld.
+  ⚠ THE FUEL JUMPS TO `F + (2n + 2)`, AND `carryWord` IS WHY: a writer reads ALL its values at the
+  band fuel, so ONE deeply nested `define` prices the whole row.  `carryAt` costs TWO fuels per
+  level because it recurses through `maj3`'s ARGUMENTS.
+  ⚠⚠ §35 NEEDS `qz + 0` SEPARATIONS THE BLOCK'S `requires` DOES NOT STATE — see the row's
+  docstring.  The same hole is in `qclaCarry`/`qclaCarryInv`/`qclaComputeInv`.
+
   No `sorry`, no `axiom`, no `native_decide`.
 -/
 import FormalRV.Audit.CainXu2026.Semantic.QclaBands
@@ -3711,5 +3721,352 @@ theorem cx_carryWord_value (uv vv n F : Nat) (c : Ctx) (Ne Ue Ve : SExpr)
 /-- ⚠⚠ ANTI-VACUITY: the chain COMPUTES, and at a carry that really propagates.  With
 `u = 0b11`, `v = 0b01` the carry crosses to position 2, so `carryWord(2, 3, 1) = 0b110 = 6`. -/
 theorem cx_carryWord_is_not_zero : bitWord (carryAtB 3 1) 3 = 6 := by decide
+
+
+/-! ## §34 `qclaCompute`'s ROW
+
+★ ONLY THE **PRE** ENCODING IS NEEDED.  `specTriple_of_basis_relabel`'s first obligation compares
+the `ensures` CELLS against `act c'`, and `computeGate_action` already gives `act` on all four
+bands — so unlike §21 there is no second encoding to build and no `funext` over all wires. -/
+
+def qcABand : Band :=
+  .strided .q (.var "qa") ((SExpr.var "qa").add ((SExpr.var "st").mul (.var "n"))) (.var "st")
+
+def cmpPre : Writer :=
+  .tensor (.tensor (.tensor (.ketE (.var "u") qcABand) (.ketE (.var "v") qcPBand))
+    (.ketConst false qcZBand)) (.ketConst false qcXBand)
+
+def cmpPost : Writer :=
+  .tensor (.tensor (.tensor (.ketE (.var "u") qcABand)
+      (.ketE (SExpr.app "xorN"
+        [.var "n", (SExpr.var "u").sub ((SExpr.var "u").mod (.lit 2)), .var "v"]) qcPBand))
+    (.ketE (SExpr.app "carryWord" [.var "n", .var "u", .var "v"]) qcZBand))
+    (.ketConst false qcXBand)
+
+qparmspec_def cxComputeReq from "FormalRV/Audit/CainXu2026/80_CainXu2026.prog"
+  for "qclaCompute"
+
+/-- ⚠ ANTI-DRIFT.  `specTriple` reads a MISSING `ensures` as **False**. -/
+theorem cxComputeReq_is_a_full_triple :
+    (cxComputeReq.assumes.isSome && cxComputeReq.ensures.isSome) = true := rfl
+
+theorem cmp_binders : cxComputeReq.binders
+    = [("u", some ((SExpr.lit 2).pow (.var "n"))),
+       ("v", some ((SExpr.lit 2).pow (.var "n")))] := rfl
+
+theorem cmp_assumes : cxComputeReq.assumes = some { ket := .w cmpPre } := rfl
+
+theorem cmp_ensures : cxComputeReq.ensures = some { ket := .w cmpPost } := rfl
+
+/-- what `basisOf` makes of `cmpPre`. -/
+def cmpEnc0 (n qa qb st qz qx uv vv : Nat) : BasisFn :=
+  (strideWires qx 1 n).foldl (fun h w => setAt h w false)
+    ((strideWires qz 1 (n + 1)).foldl (fun h w => setAt h w false)
+      (writeBits (strideWires qb st n) vv
+        (writeBits (strideWires qa st n) uv (fun _ => false))))
+
+theorem cmpEnc0_qx (n qa qb st qz qx uv vv w : Nat) (hw : w < n) :
+    cmpEnc0 n qa qb st qz qx uv vv (qx + w) = false := by
+  refine foldl_setAtBit_mem false _ _ _ ?_
+  simp only [strideWires, List.mem_map, List.mem_range]
+  exact ⟨w, hw, by omega⟩
+
+theorem cmpEnc0_qz (n qa qb st qz qx uv vv j : Nat) (hj : j ≤ n)
+    (hzx : ∀ w, w < n → ∀ i, i ≤ n → qx + w ≠ qz + i) :
+    cmpEnc0 n qa qb st qz qx uv vv (qz + j) = false := by
+  rw [cmpEnc0, foldl_setAtBit_notMem false _ _ _ (by
+    intro hmem
+    simp only [strideWires, List.mem_map, List.mem_range] at hmem
+    obtain ⟨w, hw, he⟩ := hmem
+    exact hzx w hw j hj (by omega))]
+  refine foldl_setAtBit_mem false _ _ _ ?_
+  simp only [strideWires, List.mem_map, List.mem_range]
+  exact ⟨j, by omega, by omega⟩
+
+theorem cmpEnc0_qb (n qa qb st qz qx uv vv i : Nat) (hst : 0 < st) (hi : i < n)
+    (hbz : ∀ a, a < n → ∀ b, b ≤ n → qb + st * a ≠ qz + b)
+    (hbx : ∀ a, a < n → ∀ w, w < n → qb + st * a ≠ qx + w) :
+    cmpEnc0 n qa qb st qz qx uv vv (qb + st * i) = Nat.testBit vv i := by
+  rw [cmpEnc0, foldl_setAtBit_notMem false _ _ _ (by
+      intro hmem
+      simp only [strideWires, List.mem_map, List.mem_range] at hmem
+      obtain ⟨w, hw, he⟩ := hmem
+      exact hbx i hi w hw (by omega)),
+    foldl_setAtBit_notMem false _ _ _ (by
+      intro hmem
+      simp only [strideWires, List.mem_map, List.mem_range] at hmem
+      obtain ⟨j, hj, he⟩ := hmem
+      exact hbz i hi j (by omega) (by omega)),
+    writeBits_stride_at qb st vv hst n _ i hi]
+
+theorem cmpEnc0_qa (n qa qb st qz qx uv vv i : Nat) (hst : 0 < st) (hi : i < n)
+    (hab : ∀ a, a < n → ∀ b, b < n → qa + st * a ≠ qb + st * b)
+    (haz : ∀ a, a < n → ∀ b, b ≤ n → qa + st * a ≠ qz + b)
+    (hax : ∀ a, a < n → ∀ w, w < n → qa + st * a ≠ qx + w) :
+    cmpEnc0 n qa qb st qz qx uv vv (qa + st * i) = Nat.testBit uv i := by
+  rw [cmpEnc0, foldl_setAtBit_notMem false _ _ _ (by
+      intro hmem
+      simp only [strideWires, List.mem_map, List.mem_range] at hmem
+      obtain ⟨w, hw, he⟩ := hmem
+      exact hax i hi w hw (by omega)),
+    foldl_setAtBit_notMem false _ _ _ (by
+      intro hmem
+      simp only [strideWires, List.mem_map, List.mem_range] at hmem
+      obtain ⟨j, hj, he⟩ := hmem
+      exact haz i hi j (by omega) (by omega)),
+    writeBits_stride_off qb st vv n _ (qa + st * i)
+      (fun b hb he => hab i hi b hb he),
+    writeBits_stride_at qa st uv hst n _ i hi]
+
+theorem computeGate_wellTyped (dim n lg qa qb st qz qx : Nat) (hst : 0 < st) (h1n : 1 < n)
+    (had : qa + st * n ≤ dim) (hbd : qb + st * n ≤ dim) (hzd : qz + n + 1 ≤ dim)
+    (hxd : qx + n ≤ dim)
+    (hab : ∀ i, i < n → ∀ j, j < n → qa + st * i ≠ qb + st * j)
+    (haz : ∀ i, i < n → ∀ j, j ≤ n → qa + st * i ≠ qz + j)
+    (hbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
+    (hbx : ∀ i, i < n → ∀ w, w < n → qb + st * i ≠ qx + w)
+    (hzx : ∀ w, w < n → ∀ j, j ≤ n → qx + w ≠ qz + j) :
+    Gate.WellTyped dim (computeGate n lg qa qb st qz qx) := by
+  have h0d : 0 < dim := by omega
+  have haf : ∀ i, i < n → qa + st * i < dim := by
+    intro i hi
+    have : st * i < st * n := (Nat.mul_lt_mul_left hst).mpr hi
+    omega
+  have hbf : ∀ i, i < n → qb + st * i < dim := by
+    intro i hi
+    have : st * i < st * n := (Nat.mul_lt_mul_left hst).mpr hi
+    omega
+  have hzf : ∀ j, j ≤ n → qz + j < dim := by intro j hj; omega
+  refine ⟨?_, ?_, carryGate_wellTyped dim n lg qb st qz qx hst (by omega) hbd hzd hxd
+    hbz hbx hzx⟩
+  · refine ccxLevel_wellTyped dim _ _ _ _ _ _ h0d _ (fun k hk => ?_)
+    refine ⟨haf k hk, hbf k hk, ?_, hab k hk k hk, ?_, ?_⟩
+    · rw [show qz + 1 + 1 * k = qz + (1 + k) from by ring]; exact hzf _ (by omega)
+    · rw [show qz + 1 + 1 * k = qz + (1 + k) from by ring]; exact haz k hk (1 + k) (by omega)
+    · rw [show qz + 1 + 1 * k = qz + (1 + k) from by ring]; exact hbz k hk (1 + k) (by omega)
+  · refine cxLevel_wellTyped dim _ _ _ _ h0d _ (fun k hk => ?_)
+    refine ⟨?_, ?_, ?_⟩
+    · rw [show qa + st + st * k = qa + st * (1 + k) from by ring]; exact haf _ (by omega)
+    · rw [show qb + st + st * k = qb + st * (1 + k) from by ring]; exact hbf _ (by omega)
+    · rw [show qa + st + st * k = qa + st * (1 + k) from by ring,
+        show qb + st + st * k = qb + st * (1 + k) from by ring]
+      exact hab _ (by omega) _ (by omega)
+
+
+/-! ## §35 **THE `qclaCompute` ROW**
+
+★ Same driver as §23.  ⚠ THE FUEL IS `F + (2n + 2)`, AND IT IS THE `carryWord` CHAIN THAT SETS IT
+(§33): `xorN` would have been happy with `n + 1`.  A writer's values are all read at the SAME fuel
+as its bands, so the whole row is priced by its most deeply nested `define`. -/
+
+set_option maxHeartbeats 8000000 in
+/-- ★★★★★★ **`80_CainXu2026`'s `qclaCompute` MEETS ITS SPEC.**
+
+⚠ `qb`'s bit 0 is `v₀`, not `u₀ ⊕ v₀` — the artifact's `xorN(n, u − u%2, v)`, i.e. `u` with bit 0
+CLEARED.  §30's `testBit_cmpP` is where that is discharged, and §6's `cPG_eq_carryAtB` is why the
+carry does not care.
+⚠⚠ THE `qz + 0` SEPARATIONS (`haz`/`hbz`/`hzx` AT `j = 0`) ARE **STRONGER THAN THE BLOCK'S OWN
+`requires`**, which says `≠ qz + j + 1` for `j < n` and so never mentions the carry-in wire.  They
+are not decoration: if `qa + st*i = qz + 0` then the `assumes` writer's LAST write to that wire is
+the `|0⟩` band, forcing `u`'s bit `i` to `false`, while the `ensures` demands both `bit(u,i)` and
+`carryAt 0 = false` there. -/
+theorem qclaCompute_correct (F : Nat) (c : Ctx) (dim n lg qa qb st qz qx : Nat)
+    (hst : 0 < st) (h1n : 1 < n) (hlo : 2 ^ lg ≤ n) (hhi : n < 2 * 2 ^ lg)
+    (had : qa + st * n ≤ dim) (hbd : qb + st * n ≤ dim) (hzd : qz + n + 1 ≤ dim)
+    (hxd : qx + n ≤ dim)
+    (hab : ∀ i, i < n → ∀ j, j < n → qa + st * i ≠ qb + st * j)
+    (haz : ∀ i, i < n → ∀ j, j ≤ n → qa + st * i ≠ qz + j)
+    (hbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
+    (hax : ∀ i, i < n → ∀ w, w < n → qa + st * i ≠ qx + w)
+    (hbx : ∀ i, i < n → ∀ w, w < n → qb + st * i ≠ qx + w)
+    (hzx : ∀ w, w < n → ∀ j, j ≤ n → qx + w ≠ qz + j)
+    (hn : c.lookupVar "n" = ((n : Nat) : ℂ)) (hqa : c.lookupVar "qa" = ((qa : Nat) : ℂ))
+    (hqb : c.lookupVar "qb" = ((qb : Nat) : ℂ))
+    (hstv : c.lookupVar "st" = ((st : Nat) : ℂ))
+    (hqzv : c.lookupVar "qz" = ((qz : Nat) : ℂ))
+    (hqxv : c.lookupVar "qx" = ((qx : Nat) : ℂ)) :
+    specTriple cxComputeReq cxDefs (F + (2 * n + 2)) c dim
+      (gateCom dim (computeGate n lg qa qb st qz qx)) := by
+  have hwt := computeGate_wellTyped dim n lg qa qb st qz qx hst h1n had hbd hzd hxd
+    hab haz hbz hbx hzx
+  refine specTriple_of_basis_relabel cxComputeReq cxDefs (F + (2 * n + 2)) c dim _ cmpPre cmpPost
+    (fun c' => Gate.applyNat (computeGate n lg qa qb st qz qx)
+      (basisOf cxDefs (F + (2 * n + 2)) c' cmpPre (fun _ => false)))
+    rfl rfl rfl rfl ?_
+  rw [cmp_binders]
+  intro ju hju jv hjv
+  set cc : Ctx := (c.withVar "u" ((ju : Nat) : ℂ)).withVar "v" ((jv : Nat) : ℂ) with hcc
+  -- ★ the value chain, all through `lookupVar`
+  have hnn : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "n") = ((n : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc, ← hn]; rfl)
+  have haa : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "qa") = ((qa : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc, ← hqa]; rfl)
+  have hbb : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "qb") = ((qb : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc, ← hqb]; rfl)
+  have hss : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "st") = ((st : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc, ← hstv]; rfl)
+  have hzz : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "qz") = ((qz : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc, ← hqzv]; rfl)
+  have hxx : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "qx") = ((qx : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc, ← hqxv]; rfl)
+  have huu : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "u") = ((ju : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc]; rfl)
+  have hvv : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "v") = ((jv : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc]; rfl)
+  -- ★ the binder bounds, as Nat facts
+  have hu2 : ju < 2 ^ n := by
+    rw [valN_toN (valN_pow cxDefs (F + (2 * n + 2)) c _ _ 2 n (valN_lit _ _ _ _)
+      (valN_var _ _ _ _ _ hn))] at hju
+    exact hju
+  have hv2 : jv < 2 ^ n := by
+    rw [valN_toN (valN_pow cxDefs (F + (2 * n + 2)) _ _ _ 2 n (valN_lit _ _ _ _)
+      (valN_var _ _ _ _ _ (by rw [← hn]; rfl)))] at hjv
+    exact hjv
+  -- ★ the four bands
+  have hwa : Band.wires cxDefs (F + (2 * n + 2)) cc qcABand = strideWires qa st n := by
+    rw [qcABand, wires_strided_q cxDefs (F + (2 * n + 2)) cc _ _ _ qa (qa + st * n) st
+      (haa _) (valN_add _ _ _ _ _ qa (st * n) (haa _)
+        (valN_mul _ _ _ _ _ st n (hss _) (hnn _))) (hss _) hst,
+      show qa + st * n - qa + st - 1 = st * n + st - 1 from by omega, stride_cells n st hst]
+  have hwb : Band.wires cxDefs (F + (2 * n + 2)) cc qcPBand = strideWires qb st n := by
+    rw [qcPBand, wires_strided_q cxDefs (F + (2 * n + 2)) cc _ _ _ qb (qb + st * n) st
+      (hbb _) (valN_add _ _ _ _ _ qb (st * n) (hbb _)
+        (valN_mul _ _ _ _ _ st n (hss _) (hnn _))) (hss _) hst,
+      show qb + st * n - qb + st - 1 = st * n + st - 1 from by omega, stride_cells n st hst]
+  have hwz : Band.wires cxDefs (F + (2 * n + 2)) cc qcZBand = strideWires qz 1 (n + 1) := by
+    rw [qcZBand, wires_range_q cxDefs (F + (2 * n + 2)) cc _ _ qz (qz + n + 1)
+      (hzz _) (valN_add _ _ _ _ _ (qz + n) 1
+        (valN_add _ _ _ _ _ qz n (hzz _) (hnn _)) (valN_lit _ _ _ _))]
+    congr 1; omega
+  have hwx : Band.wires cxDefs (F + (2 * n + 2)) cc qcXBand = strideWires qx 1 n := by
+    rw [qcXBand, wires_range_q cxDefs (F + (2 * n + 2)) cc _ _ qx (qx + n)
+      (hxx _) (valN_add _ _ _ _ _ qx n (hxx _) (hnn _))]
+    congr 1; omega
+  -- ★ the two written values — ⚠ the `xorN` argument is `u` with bit 0 CLEARED
+  have hclr : ∀ f, SExpr.evalF cxDefs f cc ((SExpr.var "u").sub ((SExpr.var "u").mod (.lit 2)))
+      = ((ju - ju % 2 : Nat) : ℂ) := fun f =>
+    valN_sub _ _ _ _ _ ju (ju % 2) (huu f)
+      (valN_mod _ _ _ _ _ ju 2 (huu f) (valN_lit _ _ _ _) (by omega)) (by omega)
+  have hXor : toN (SExpr.evalF cxDefs (F + (2 * n + 2)) cc
+      (SExpr.app "xorN"
+        [.var "n", (SExpr.var "u").sub ((SExpr.var "u").mod (.lit 2)), .var "v"]))
+      = cmpP n ju jv := by
+    refine valN_toN ?_
+    rw [show F + (2 * n + 2) = (F + n + 1) + (n + 1) from by omega]
+    exact xorN_value_gen cxDefs cx_xorN_lookup cx_bit_lookup (ju - ju % 2) jv n (F + n + 1)
+      cc _ _ _ hnn hclr hvv
+  have hCW : toN (SExpr.evalF cxDefs (F + (2 * n + 2)) cc
+      (SExpr.app "carryWord" [.var "n", .var "u", .var "v"]))
+      = bitWord (carryAtB ju jv) (n + 1) :=
+    valN_toN (cx_carryWord_value ju jv n F cc _ _ _ (hnn _) (huu _) (hvv _))
+  -- ★ the encoded input, and what the circuit makes of it
+  have hpre : basisOf cxDefs (F + (2 * n + 2)) cc cmpPre (fun _ => false)
+      = cmpEnc0 n qa qb st qz qx ju jv := by
+    simp only [basisOf, cmpPre, hwa, hwb, hwz, hwx, valN_toN (huu _), valN_toN (hvv _), cmpEnc0]
+  have hact := computeGate_action n lg qa qb st qz qx ju jv hst h1n hlo hhi hu2 hv2
+    hab haz hbz hax hbx hzx (cmpEnc0 n qa qb st qz qx ju jv)
+    (fun i hi => cmpEnc0_qa n qa qb st qz qx ju jv i hst hi hab haz hax)
+    (fun i hi => cmpEnc0_qb n qa qb st qz qx ju jv i hst hi hbz hbx)
+    (fun j hj => cmpEnc0_qz n qa qb st qz qx ju jv j hj hzx)
+    (fun w hw => cmpEnc0_qx n qa qb st qz qx ju jv w hw)
+  refine ⟨?_, ?_⟩
+  · intro q hq
+    simp only [writerCells, cmpPost, hwa, hwb, hwz, hwx, valN_toN (huu _), hXor, hCW,
+      List.mem_append] at hq
+    dsimp only
+    rw [hpre]
+    rcases hq with ((hq | hq) | hq) | hq
+    · obtain ⟨r, hr, hre⟩ := List.mem_map.mp hq
+      obtain ⟨hlt, hval⟩ := stride_zipIdx_mem qa st n r hr
+      subst hre
+      refine ⟨by rw [hval]; exact stride_lt_dim qa st n r.2 dim hst hlt had, ?_⟩
+      rw [hval]; exact hact.1 r.2 hlt
+    · obtain ⟨r, hr, hre⟩ := List.mem_map.mp hq
+      obtain ⟨hlt, hval⟩ := stride_zipIdx_mem qb st n r hr
+      subst hre
+      refine ⟨by rw [hval]; exact stride_lt_dim qb st n r.2 dim hst hlt hbd, ?_⟩
+      rw [hval]; exact hact.2.1 r.2 hlt
+    · obtain ⟨r, hr, hre⟩ := List.mem_map.mp hq
+      obtain ⟨hlt, hval⟩ := stride_zipIdx_mem qz 1 (n + 1) r hr
+      subst hre
+      refine ⟨by rw [hval]; omega, ?_⟩
+      rw [hval, show qz + 1 * r.2 = qz + r.2 from by ring,
+        hact.2.2.1 r.2 (by omega), testBit_bitWord _ (n + 1) r.2 hlt]
+    · obtain ⟨r, hr, hre⟩ := List.mem_map.mp hq
+      obtain ⟨hlt, hval⟩ := stride_zipIdx_mem qx 1 n r hr
+      subst hre
+      refine ⟨by rw [hval]; omega, ?_⟩
+      rw [hval, show qx + 1 * r.2 = qx + r.2 from by ring]
+      exact hact.2.2.2 r.2 hlt
+  · dsimp only
+    exact c_eval_gateCom (computeGate n lg qa qb st qz qx) hwt _
+
+
+/-! ## §36 THE WELD AND THE WITNESS FOR `qclaCompute`
+
+⚠ §35 is about `computeGate`.  THE WELD is what says `computeGate` is the circuit the `.prog`
+actually elaborates to — without it the row would be a true theorem about a Lean definition. -/
+
+theorem qclaCompute_spec_is_about_the_parsed_call (F G : Nat) (c : Ctx)
+    (dim n lg qa qb st qz qx : Nat) (env venv : VarEnv)
+    (hst : 0 < st) (h1n : 1 < n) (hlo : 2 ^ lg ≤ n) (hhi : n < 2 * 2 ^ lg)
+    (had : qa + st * n ≤ dim) (hbd : qb + st * n ≤ dim) (hzd : qz + n + 1 ≤ dim)
+    (hxd : qx + n ≤ dim)
+    (hab : ∀ i, i < n → ∀ j, j < n → qa + st * i ≠ qb + st * j)
+    (haz : ∀ i, i < n → ∀ j, j ≤ n → qa + st * i ≠ qz + j)
+    (hbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
+    (hax : ∀ i, i < n → ∀ w, w < n → qa + st * i ≠ qx + w)
+    (hbx : ∀ i, i < n → ∀ w, w < n → qb + st * i ≠ qx + w)
+    (hzx : ∀ w, w < n → ∀ j, j ≤ n → qx + w ≠ qz + j)
+    (hn : c.lookupVar "n" = ((n : Nat) : ℂ)) (hqa : c.lookupVar "qa" = ((qa : Nat) : ℂ))
+    (hqb : c.lookupVar "qb" = ((qb : Nat) : ℂ))
+    (hstv : c.lookupVar "st" = ((st : Nat) : ℂ))
+    (hqzv : c.lookupVar "qz" = ((qz : Nat) : ℂ))
+    (hqxv : c.lookupVar "qx" = ((qx : Nat) : ℂ)) :
+    ∃ C : BaseCom dim,
+      (elabAt cxGadgets [] (G + 14) env
+          (Circ.call "qclaCompute"
+            [GExpr.lit n, GExpr.lit lg, GExpr.lit qa, GExpr.lit qb, GExpr.lit st, GExpr.lit qz,
+             GExpr.lit qx]
+            (MapExpr.gen (GExpr.var "#i")))).toBaseCom [] dim venv 0 = some C
+        ∧ specTriple cxComputeReq cxDefs (F + (2 * n + 2)) c dim C :=
+  ⟨gateCom dim (computeGate n lg qa qb st qz qx),
+   qclaCompute_lower dim n lg qa qb st qz qx G env venv,
+   qclaCompute_correct F c dim n lg qa qb st qz qx hst h1n hlo hhi had hbd hzd hxd
+     hab haz hbz hax hbx hzx hn hqa hqb hstv hqzv hqxv⟩
+
+/-- the witness context: `n = 4`, `lg = 2`, `qa = 0`, `qb = 1`, `st = 2`, `qz = 100`, `qx = 20`.
+★ THE TWO OPERAND BANDS INTERLEAVE (`qa` even, `qb` odd), which is the layout the paper's
+`st = 2` is FOR — a witness at `st = 1` with disjoint blocks would exercise a different gadget. -/
+noncomputable def cmpCtx : Ctx :=
+  { vars := [("n", ((4 : Nat) : ℂ)), ("qa", ((0 : Nat) : ℂ)), ("qb", ((1 : Nat) : ℂ)),
+             ("st", ((2 : Nat) : ℂ)), ("qz", ((100 : Nat) : ℂ)), ("qx", ((20 : Nat) : ℂ))] }
+
+/-- ⚠⚠ **THE ANTI-VACUITY WITNESS.**  `n = 4`, so both stages of the prefix run at full width and
+the carry tree has two G rounds and two C rounds. -/
+theorem qclaCompute_is_satisfiable (F G : Nat) :
+    ∃ C : BaseCom 110,
+      (elabAt cxGadgets [] (G + 14) []
+          (Circ.call "qclaCompute"
+            [GExpr.lit 4, GExpr.lit 2, GExpr.lit 0, GExpr.lit 1, GExpr.lit 2, GExpr.lit 100,
+             GExpr.lit 20]
+            (MapExpr.gen (GExpr.var "#i")))).toBaseCom [] 110 [] 0 = some C
+        ∧ specTriple cxComputeReq cxDefs (F + (2 * 4 + 2)) cmpCtx 110 C :=
+  qclaCompute_spec_is_about_the_parsed_call F G cmpCtx 110 4 2 0 1 2 100 20 [] []
+    (by omega) (by omega) (by norm_num) (by norm_num)
+    (by omega) (by omega) (by omega) (by omega)
+    (by intro i _ j _; omega) (by intro i _ j _; omega) (by intro i _ j _; omega)
+    (by intro i _ w _; omega) (by intro i _ w _; omega) (by intro w _ j _; omega)
+    rfl rfl rfl rfl rfl rfl
+
+/-- ⚠⚠ ANTI-VACUITY, AT THE WITNESS'S OWN `n`: the row is not about the identity.  With
+`u = 0b0111`, `v = 0b0001` the carry is born at position 0 and PROPAGATES through three levels of
+the tree, so `qz` ends `0b01110` — and `qb` ends `0b0111`, which is NOT `u ⊕ v = 0b0110`, because
+bit 0 keeps `v₀`. -/
+theorem qclaCompute_witness_really_propagates :
+    bitWord (carryAtB 7 1) 5 = 14 ∧ cmpP 4 7 1 = 7 := by
+  constructor
+  · decide
+  · rfl
 
 end FormalRV.Audit.CainXu2026.SemanticProof
