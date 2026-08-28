@@ -605,6 +605,183 @@ theorem dj_loop_body_is_hCellSymFlat :
 #print axioms firstLoopBody
 #print axioms dj_loop_body_is_hCellSymFlat
 
+
+/-! ## §10 ★★★★★★ **THE FLAT CELL, FOLDED — closing the gap `decide` opened**
+
+★★★ §9 showed the file's body is `hCellSymFlat`, a FLAT chain, while §5–§8's assembly is about the
+rotation-GROUPED term.  They have the same leaf order, so their channels agree — §10 writes that
+out, and the whole argument is four `rfl`s over ABSTRACT commands plus one congruence.
+
+★ Nothing here needs to know what a rotation IS.  `rotFold` says: a flat run of six commands
+(reset, prep, measP2, measP1, cond, cond) followed by a tail is the same channel as that run
+GROUPED as `quarterRotZCom` and then the tail.  Seven variables, one `rfl`. -/
+
+/-- ★ Folding one rotation out of a flat chain — the grouping `quarterRotZCom` uses. -/
+theorem rotFold {dim : Nat} (r p m2 m1 c0 c1 rest : BaseCom dim) (ρ : DensityMat dim) :
+    c_eval (Com.useq (Com.useq r p)
+        (Com.useq m2 (Com.useq m1 (Com.useq c0 (Com.useq c1 rest))))) ρ
+      = c_eval (Com.useq
+          (Com.useq r (Com.useq p (Com.useq (Com.useq m2 m1) (Com.useq c0 c1)))) rest) ρ := rfl
+
+/-- ★ The last rotation has no tail. -/
+theorem rotFoldEnd {dim : Nat} (r p m2 m1 c0 c1 : BaseCom dim) (ρ : DensityMat dim) :
+    c_eval (Com.useq (Com.useq r p) (Com.useq m2 (Com.useq m1 (Com.useq c0 c1)))) ρ
+      = c_eval (Com.useq r (Com.useq p (Com.useq (Com.useq m2 m1) (Com.useq c0 c1)))) ρ := rfl
+
+/-- ★ Rewriting under a prefix: the tail is applied to the prefix's output. -/
+theorem useq_congr_right {dim : Nat} (A B B' : BaseCom dim)
+    (h : ∀ σ : DensityMat dim, c_eval B σ = c_eval B' σ) (ρ : DensityMat dim) :
+    c_eval (Com.useq A B) ρ = c_eval (Com.useq A B') ρ := by
+  show c_eval B (c_eval A ρ) = c_eval B' (c_eval A ρ)
+  rw [h]
+
+/-- ★ And re-bracketing the three folded rotations into `hGadgetComEmitted`'s shape. -/
+theorem useq_assoc_left {dim : Nat} (a b c : BaseCom dim) (ρ : DensityMat dim) :
+    c_eval (Com.useq a (Com.useq b c)) ρ = c_eval (Com.useq (Com.useq a b) c) ρ := rfl
+
+/-- One rotation's five statements as a flat `Circ`, with the tail as a continuation. -/
+def rotZCircCont (ab mb an off base q : GExpr) (k : Circ) : Circ :=
+  Circ.seq (Circ.seq (Circ.mzInto (.add ab (.lit 0)) (rotRr mb base))
+                     (Circ.seq (Circ.H (.add ab (.lit 0))) (sGate (.add ab (.lit 0)))))
+    (Circ.seq (measP2CircAt ab an off q (rotR0 mb base))
+      (Circ.seq (measP1CircAt ab an (rotR1 mb base))
+        (Circ.seq (Circ.cif (rotR0 mb base) (frameZCircAt ab off q))
+          (Circ.seq (Circ.cif (rotR1 mb base) (frameZCircAt ab off q)) k))))
+
+def rotXCircCont (ab mb an off base q : GExpr) (k : Circ) : Circ :=
+  Circ.seq (Circ.seq (Circ.mzInto (.add ab (.lit 0)) (rotRr mb base))
+                     (Circ.seq (Circ.H (.add ab (.lit 0))) (sGate (.add ab (.lit 0)))))
+    (Circ.seq (measP2XCircAt ab an off q (rotR0 mb base))
+      (Circ.seq (measP1CircAt ab an (rotR1 mb base))
+        (Circ.seq (Circ.cif (rotR0 mb base) (frameXCircAt ab off q))
+          (Circ.seq (Circ.cif (rotR1 mb base) (frameXCircAt ab off q)) k))))
+
+/-- The flat cell's circuit — what the allocator emits for `hCellSymFlat`. -/
+def hCellCircFlat (ab mb an off base q : GExpr) : Circ :=
+  rotZCircCont ab mb an off base q
+    (rotXCircCont ab mb an off (slotAdd3 base) q
+      (quarterRotZCirc ab mb an off (slotAdd3 (slotAdd3 base)) q))
+
+/-- ★★★★★★ **THE FLAT CELL PIN** — nine slots, six bindings, `rfl` against the allocator. -/
+theorem hCellSymFlat_alloc (ab mb an off base : GExpr) (cm : CMap) (q : GExpr) :
+    allocCircAt ab mb an off base cm (hCellSymFlat q)
+      = some (hCellCircFlat ab mb an off base q,
+              slotAdd3 (slotAdd3 (slotAdd3 base)),
+              rotBinds mb (slotAdd3 (slotAdd3 base))
+                (rotBinds mb (slotAdd3 base) (rotBinds mb base cm))) := rfl
+
+#print axioms rotFold
+#print axioms useq_congr_right
+#print axioms hCellSymFlat_alloc
+
+
+/-! ## §11 ★★★★★★ **THE FLAT CELL LOWERS, AND FOLDS INTO `hGadgetComEmitted`** -/
+
+/-- One `Z` rotation's `BaseCom`, flat, with the tail. -/
+noncomputable def rotZComFlat (dim A M Rr R0 R1 Q : Nat) (K : BaseCom dim) : BaseCom dim :=
+  Com.useq (Com.useq (resetCom dim A Rr) (prepCom dim A))
+    (Com.useq (measP2Com dim Q A M R0)
+      (Com.useq (measP1Com dim A M R1)
+        (Com.useq (Com.meas R0 (frameZCom dim Q) Com.cskip)
+          (Com.useq (Com.meas R1 (frameZCom dim Q) Com.cskip) K))))
+
+noncomputable def rotXComFlat (dim A M Rr R0 R1 Q : Nat) (K : BaseCom dim) : BaseCom dim :=
+  Com.useq (Com.useq (resetCom dim A Rr) (prepCom dim A))
+    (Com.useq (XAxisCom.measP2XCom dim Q A M R0)
+      (Com.useq (measP1Com dim A M R1)
+        (Com.useq (Com.meas R0 (frameXCom dim Q) Com.cskip)
+          (Com.useq (Com.meas R1 (frameXCom dim Q) Com.cskip) K))))
+
+theorem rotZCircCont_lower (aenv : ArrEnv) (dim : Nat) (env : VarEnv)
+    (ab mb an off base q : GExpr) (k : Circ) (K : BaseCom dim)
+    (hk : k.toBaseCom aenv dim env 0 = some K) :
+    (rotZCircCont ab mb an off base q k).toBaseCom aenv dim env 0
+      = some (rotZComFlat dim (ab.eval env aenv) (an.eval env aenv)
+                ((rotRr mb base).eval env aenv) ((rotR0 mb base).eval env aenv)
+                ((rotR1 mb base).eval env aenv) (off.eval env aenv + q.eval env aenv) K) := by
+  have hab : (GExpr.add ab (GExpr.lit 0)).eval env aenv = ab.eval env aenv := by
+    show ab.eval env aenv + 0 = _
+    simp
+  refine seq_lower aenv env _ _ _ _ (seq_lower aenv env _ _ _ _ ?_ ?_)
+    (seq_lower aenv env _ _ _ _ ?_ (seq_lower aenv env _ _ _ _ ?_
+      (seq_lower aenv env _ _ _ _ ?_ (seq_lower aenv env _ _ _ _ ?_ hk))))
+  · rw [reset_lower, hab]
+  · rw [prep_lower, hab]
+  · rw [measP2At_lower]
+  · rw [measP1At_lower]
+  · exact cif_lower aenv env _ _ _ (frameZ_lower aenv dim env ab off q)
+  · exact cif_lower aenv env _ _ _ (frameZ_lower aenv dim env ab off q)
+
+theorem rotXCircCont_lower (aenv : ArrEnv) (dim : Nat) (env : VarEnv)
+    (ab mb an off base q : GExpr) (k : Circ) (K : BaseCom dim)
+    (hk : k.toBaseCom aenv dim env 0 = some K) :
+    (rotXCircCont ab mb an off base q k).toBaseCom aenv dim env 0
+      = some (rotXComFlat dim (ab.eval env aenv) (an.eval env aenv)
+                ((rotRr mb base).eval env aenv) ((rotR0 mb base).eval env aenv)
+                ((rotR1 mb base).eval env aenv) (off.eval env aenv + q.eval env aenv) K) := by
+  have hab : (GExpr.add ab (GExpr.lit 0)).eval env aenv = ab.eval env aenv := by
+    show ab.eval env aenv + 0 = _
+    simp
+  refine seq_lower aenv env _ _ _ _ (seq_lower aenv env _ _ _ _ ?_ ?_)
+    (seq_lower aenv env _ _ _ _ ?_ (seq_lower aenv env _ _ _ _ ?_
+      (seq_lower aenv env _ _ _ _ ?_ (seq_lower aenv env _ _ _ _ ?_ hk))))
+  · rw [reset_lower, hab]
+  · rw [prep_lower, hab]
+  · rw [measP2XAt_lower]
+  · rw [measP1At_lower]
+  · exact cif_lower aenv env _ _ _ (frameX_lower aenv dim env ab off q)
+  · exact cif_lower aenv env _ _ _ (frameX_lower aenv dim env ab off q)
+
+/-- ★★★★★ **THE FLAT CELL'S LOWERING.** -/
+theorem hCellCircFlat_lower (aenv : ArrEnv) (dim : Nat) (env : VarEnv)
+    (ab mb an off base q : GExpr) :
+    (hCellCircFlat ab mb an off base q).toBaseCom aenv dim env 0
+      = some (rotZComFlat dim (ab.eval env aenv) (an.eval env aenv)
+          ((rotRr mb base).eval env aenv) ((rotR0 mb base).eval env aenv)
+          ((rotR1 mb base).eval env aenv) (off.eval env aenv + q.eval env aenv)
+          (rotXComFlat dim (ab.eval env aenv) (an.eval env aenv)
+            ((rotRr mb (slotAdd3 base)).eval env aenv)
+            ((rotR0 mb (slotAdd3 base)).eval env aenv)
+            ((rotR1 mb (slotAdd3 base)).eval env aenv)
+            (off.eval env aenv + q.eval env aenv)
+            (quarterRotZComEmitted dim (ab.eval env aenv) (an.eval env aenv)
+              ((rotRr mb (slotAdd3 (slotAdd3 base))).eval env aenv)
+              ((rotR0 mb (slotAdd3 (slotAdd3 base))).eval env aenv)
+              ((rotR1 mb (slotAdd3 (slotAdd3 base))).eval env aenv)
+              (off.eval env aenv + q.eval env aenv)))) :=
+  rotZCircCont_lower aenv dim env ab mb an off base q _ _
+    (rotXCircCont_lower aenv dim env ab mb an off (slotAdd3 base) q _ _
+      (quarterRotZCirc_lower aenv dim env ab mb an off (slotAdd3 (slotAdd3 base)) q))
+
+/-- ★★★★★★ **AND THE FLAT CELL IS `hGadgetComEmitted` AS A CHANNEL.**
+
+★ Three folds and one re-bracketing, every step over ABSTRACT commands.  This is the step §9's
+`decide` showed was missing: the file's body is FLAT, the H theorem wants it GROUPED, and the two
+agree because `c_eval` only sees the leaf order. -/
+theorem hCellComFlat_is_hGadget (dim A M Q Rr0 Ra0 Rb0 Rr1 Ra1 Rb1 Rr2 Ra2 Rb2 : Nat)
+    (ρ : DensityMat dim) :
+    c_eval (rotZComFlat dim A M Rr0 Ra0 Rb0 Q
+        (rotXComFlat dim A M Rr1 Ra1 Rb1 Q
+          (quarterRotZComEmitted dim A M Rr2 Ra2 Rb2 Q))) ρ
+      = c_eval (RotCompose.hGadgetComEmitted dim Q A M Rr0 Ra0 Rb0 Rr1 Ra1 Rb1 Rr2 Ra2 Rb2
+          (frameZCom dim Q) (frameXCom dim Q)) ρ := by
+  -- ⚠ `rw [rotFold]` does NOT fire: `rotZComFlat` is a `def`, so the flat shape is not
+  --   syntactically present.  Applying the lemma and letting UNIFICATION unfold it does work.
+  have hinner : ∀ σ : DensityMat dim,
+      c_eval (rotXComFlat dim A M Rr1 Ra1 Rb1 Q
+                (quarterRotZComEmitted dim A M Rr2 Ra2 Rb2 Q)) σ
+        = c_eval (Com.useq
+            (RotCompose.quarterRotXComEmitted dim Q A M Rr1 Ra1 Rb1 (frameXCom dim Q))
+            (QuarterRotAssembly.quarterRotZCom dim Q A M Rr2 Ra2 Rb2 (frameZCom dim Q))) σ :=
+    fun σ => (rotFold _ _ _ _ _ _ _ σ).trans
+      (useq_congr_right _ _ _ (quarterRotZComEmitted_c_eval dim A M Rr2 Ra2 Rb2 Q) σ)
+  exact ((rotFold _ _ _ _ _ _ _ ρ).trans
+    (useq_congr_right _ _ _ hinner ρ)).trans (useq_assoc_left _ _ _ ρ)
+
+#print axioms rotZCircCont_lower
+#print axioms hCellCircFlat_lower
+#print axioms hCellComFlat_is_hGadget
+
 #print axioms useq3_congr
 #print axioms hCellSym_alloc
 #print axioms hCellCirc_lower
