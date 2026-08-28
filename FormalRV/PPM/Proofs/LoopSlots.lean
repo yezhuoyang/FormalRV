@@ -46,7 +46,8 @@ open FormalRV.QParamPPM.ToCirc
 open FormalRV.PPM.Prog (PKind)
 open FormalRV.PPM.Proofs.MeasPChannel
 open FormalRV.PPM.Proofs.QuarterRotAssembly (AvoidsWire)
-open FormalRV.QParamSpec.QParamSpec.Meaning (forgetRest resetAt resetChain)
+open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec.QParamSpec.Meaning
 
 /-! ## §1 ★★★★★ **THE JOINT-AXIS LEAF AT AN ARBITRARY OFFSET AND SLOT** -/
 
@@ -1302,6 +1303,36 @@ theorem nparH_loop_is_band (dim base n : Nat) (hfit : base + 10 * n + 2 ≤ dim)
 
 #print axioms nparHJunk_mem
 #print axioms nparH_loop_is_band
+
+
+/-! ## §21 ★★★★★★ **TRANSPORTING `specTriple` ALONG A `forgetRest`-EQUALITY**
+
+⚠⚠ `CorpusRail.specTriple_of_conjugation` WANTS AN EXACT CONJUGATION (`∀ ρ, c_eval C ρ = M ρ M†`),
+and a MEASURING circuit is not one — it leaves a mixture on its record band.  That is exactly the
+`| none =>` arm's reason for existing: it is `satisfiesKetStab`, i.e. an equality AFTER FORGETTING
+the wires the `ensures` does not name.
+
+★ So a compiled circuit inherits an ideal circuit's row as soon as the two agree AFTER FORGETTING.
+No new mathematics — the arm was already the right shape. -/
+
+theorem specTriple_transport (b : SpecBlock) (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat)
+    (C C' : BaseCom dim) (pre post : Ket)
+    (hbind : b.binders = [])
+    (hA : b.assumes = some { ket := pre })
+    (hE : b.ensures = some { ket := post })
+    (hpost : Assertion.asWriter { ket := post } = none)
+    (heq : forgetRest dim (restWires dim (Ket.wires de F c post))
+             (c_eval C (Ket.toVec de F c dim pre * (Ket.toVec de F c dim pre)ᴴ))
+           = forgetRest dim (restWires dim (Ket.wires de F c post))
+             (c_eval C' (Ket.toVec de F c dim pre * (Ket.toVec de F c dim pre)ᴴ)))
+    (hC' : specTriple b de F c dim C') :
+    specTriple b de F c dim C := by
+  unfold specTriple at hC' ⊢
+  rw [hbind] at hC' ⊢
+  simp only [hA, hE, hpost, Assertion.toVec] at hC' ⊢
+  exact heq.trans hC'
+
+#print axioms specTriple_transport
 
 #print axioms useq3_congr
 #print axioms hCellSym_alloc
