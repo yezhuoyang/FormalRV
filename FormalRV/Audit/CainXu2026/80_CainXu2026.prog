@@ -815,6 +815,19 @@ gadget qclaCtrlInPlace[q: max(qc + 1, max(qa + st*n, max(qb + st*n, max(qz + n +
   qclaMask(n, qcat, qa, st, qm) @ id()
   qclaFanoutInv(n, qc, qcat) @ id()
 
+# ⚠⚠⚠ THE EIGHT CLAUSES BELOW THAT MENTION `qc` OR `qcat` AGAINST `qb`/`qz`/`qx`/`qa`/`qm` WERE
+#   MISSING.  The block separated `qcat` from `qa` and from `qm`, and `qc` from `qcat`, and said
+#   NOTHING else about either — so nothing stopped the fan-out scratch from landing on top of the
+#   summand band, or the control wire on top of any band at all.
+#   ⚠ AN OVERLAP MAKES THE `ensures` UNSATISFIABLE, NOT MERELY UNPROVABLE: two bands demanding
+#   opposite bits at one wire make `Writer.proj` a product containing `proj w true * proj w false`,
+#   which is `0` — see `CorpusRail.satisfiesWriter_wire_collision_forces_zero`.
+#   An instance the OLD text admitted, with `qcat + 0 = qb + st*0`:
+#     `n = 3, st = 1, qb = 0, qcat = 0, qa = 10, qm = 20, qz = 30, qx = 40, qc = 50, dim = 60`.
+#   ★ `qclaCtrlInPlaceStd` is UNAFFECTED: it fixes a contiguous layout in which all seven bands
+#   are disjoint by construction, so its own `6*n + 2 ≤ dim` was always enough.
+#   ★ This is the SAME defect class as the `qz + j + 1` slip repaired above, one level up: there a
+#   clause was one WIRE short, here whole PAIRS of bands were never mentioned.
 spec qclaCtrlInPlace:
   ∀ d < 2 . ∀ u < 2^n . ∀ v < 2^n .
     requires  2 < n  ∧  0 < st  ∧  2^lg ≤ n  ∧  n < 2*2^lg
@@ -829,6 +842,14 @@ spec qclaCtrlInPlace:
               ∧  (∀ i < n . ∀ j < n . qcat + i ≠ qa + st*j)
               ∧  (∀ i < n . ∀ j < n . qcat + i ≠ qm + st*j)
               ∧  (∀ i < n . qc ≠ qcat + i)
+              ∧  (∀ i < n . ∀ j < n . qcat + i ≠ qb + st*j)
+              ∧  (∀ i < n . ∀ j < n + 1 . qcat + i ≠ qz + j)
+              ∧  (∀ i < n . ∀ j < n . qcat + i ≠ qx + j)
+              ∧  (∀ i < n . qc ≠ qa + st*i)
+              ∧  (∀ i < n . qc ≠ qb + st*i)
+              ∧  (∀ i < n . qc ≠ qm + st*i)
+              ∧  (∀ i < n + 1 . qc ≠ qz + i)
+              ∧  (∀ i < n . qc ≠ qx + i)
               ∧  qc < dim  ∧  qcat + n ≤ dim  ∧  qm + st*n ≤ dim
               ∧  qa + st*n ≤ dim  ∧  qb + st*n ≤ dim
               ∧  qz + n + 1 ≤ dim  ∧  qx + n ≤ dim

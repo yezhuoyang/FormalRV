@@ -438,4 +438,78 @@ theorem qclaCtrlInPlace_lower (dim n lg qc qa qb st qz qx qm qcat F : Nat)
     (qclaMask_lower_gate dim n qcat qa st qm (F + 18) env venv)
     (qclaFanoutInv_lower_gate dim n qc qcat (F + 16) env venv)
 
+
+/-! ## §4 THE SEVEN-BAND ENCODING
+
+★ SEVEN BANDS, BUT ONLY THREE ARE NEW.  `qm`/`qb`/`qz`/`qx` are exactly the inner adder's four, so
+the state is `cmpEnc0` **sitting on a base** that carries `qc`, `qa` and `qcat`.  That is what the
+base generalisation bought, and it is why no new encoding lemma is needed for the inner four. -/
+
+/-- the three OUTER bands: the control wire, the surviving operand, and the fan-out scratch. -/
+def ctrlB (qc qa qcat st n : Nat) (d : Bool) (u cv : Nat) : BasisFn :=
+  writeBits (strideWires qcat 1 n) cv
+    (writeBits (strideWires qa st n) u (update (fun _ => false) qc d))
+
+theorem ctrlB_qcat (qc qa qcat st n : Nat) (d : Bool) (u cv j : Nat) (hj : j < n) :
+    ctrlB qc qa qcat st n d u cv (qcat + j) = Nat.testBit cv j := by
+  rw [ctrlB, show qcat + j = qcat + 1 * j from by ring,
+    writeBits_stride_at qcat 1 cv (by omega) n _ j hj]
+
+theorem ctrlB_qa (qc qa qcat st n : Nat) (d : Bool) (u cv i : Nat) (hst : 0 < st) (hi : i < n)
+    (hcata : ∀ b, b < n → ∀ a, a < n → qa + st * a ≠ qcat + b) :
+    ctrlB qc qa qcat st n d u cv (qa + st * i) = Nat.testBit u i := by
+  rw [ctrlB, writeBits_stride_off qcat 1 cv n _ (qa + st * i)
+      (fun b hb he => hcata b hb i hi (by omega)),
+    writeBits_stride_at qa st u hst n _ i hi]
+
+theorem ctrlB_qc (qc qa qcat st n : Nat) (d : Bool) (u cv : Nat)
+    (hca : ∀ i, i < n → qc ≠ qa + st * i) (hccat : ∀ j, j < n → qc ≠ qcat + j) :
+    ctrlB qc qa qcat st n d u cv qc = d := by
+  rw [ctrlB, writeBits_stride_off qcat 1 cv n _ qc (fun b hb he => hccat b hb (by omega)),
+    writeBits_stride_off qa st u n _ qc (fun i hi he => hca i hi he), update_eq]
+
+theorem ctrlB_off (qc qa qcat st n : Nat) (d : Bool) (u cv w : Nat)
+    (ha : ∀ i, i < n → w ≠ qa + st * i) (hcat : ∀ j, j < n → w ≠ qcat + j) (hc : w ≠ qc) :
+    ctrlB qc qa qcat st n d u cv w = false := by
+  rw [ctrlB, writeBits_stride_off qcat 1 cv n _ w (fun b hb he => hcat b hb (by omega)),
+    writeBits_stride_off qa st u n _ w (fun i hi he => ha i hi he), update_neq _ _ _ _ hc]
+
+/-- ★ `cmpEnc1` with a ZERO target word IS `cmpEnc0`.  ⚠ The two write the `qz` band differently —
+`writeBits … 0` against `foldl setAt false` — so this is a `funext`, not a `rfl`, and it is what
+lets the whole chain be stated in ONE encoding. -/
+theorem cmpEnc1_zero_eq_cmpEnc0 (n qa qb st qz qx uv pv : Nat) (B : BasisFn) (hst : 0 < st)
+    (hab : ∀ i, i < n → ∀ j, j < n → qa + st * i ≠ qb + st * j)
+    (haz : ∀ i, i < n → ∀ j, j ≤ n → qa + st * i ≠ qz + j)
+    (hbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
+    (hax : ∀ i, i < n → ∀ w, w < n → qa + st * i ≠ qx + w)
+    (hbx : ∀ i, i < n → ∀ w, w < n → qb + st * i ≠ qx + w)
+    (hzx : ∀ w, w < n → ∀ j, j ≤ n → qx + w ≠ qz + j) :
+    cmpEnc1 n qa qb st qz qx uv pv 0 B = cmpEnc0 n qa qb st qz qx uv pv B := by
+  funext w
+  by_cases hxc : ∃ y, y < n ∧ w = qx + y
+  · obtain ⟨y, hy, rfl⟩ := hxc
+    rw [cmpEnc1_qx n qa qb st qz qx uv pv 0 y hy, cmpEnc0_qx n qa qb st qz qx uv pv y hy]
+  by_cases hzc : ∃ j, j ≤ n ∧ w = qz + j
+  · obtain ⟨j, hj, rfl⟩ := hzc
+    rw [cmpEnc1_qz n qa qb st qz qx uv pv 0 j hj hzx,
+      cmpEnc0_qz n qa qb st qz qx uv pv j hj hzx]
+    simp
+  by_cases hbc : ∃ i, i < n ∧ w = qb + st * i
+  · obtain ⟨i, hi, rfl⟩ := hbc
+    rw [cmpEnc1_qb n qa qb st qz qx uv pv 0 i hst hi hbz hbx,
+      cmpEnc0_qb n qa qb st qz qx uv pv i hst hi hbz hbx]
+  by_cases hac : ∃ i, i < n ∧ w = qa + st * i
+  · obtain ⟨i, hi, rfl⟩ := hac
+    rw [cmpEnc1_qa n qa qb st qz qx uv pv 0 i hst hi hab haz hax,
+      cmpEnc0_qa n qa qb st qz qx uv pv i hst hi hab haz hax]
+  · simp only [not_exists, not_and] at hxc hzc hbc hac
+    rw [cmpEnc1_off n qa qb st qz qx uv pv 0 w (fun i hi => hac i hi) (fun i hi => hbc i hi)
+        (fun j hj => hzc j hj) (fun y hy => hxc y hy),
+      cmpEnc0_off n qa qb st qz qx uv pv w (fun i hi => hac i hi) (fun i hi => hbc i hi)
+        (fun j hj => hzc j hj) (fun y hy => hxc y hy)]
+
+/-- the whole seven-band state.  `mv` is the mask register's word, `cv` the fan-out band's. -/
+def ctrlEnc (n qc qa qb st qz qx qm qcat : Nat) (d : Bool) (u v mv cv : Nat) : BasisFn :=
+  cmpEnc0 n qm qb st qz qx mv v (ctrlB qc qa qcat st n d u cv)
+
 end FormalRV.Audit.CainXu2026.SemanticProof
