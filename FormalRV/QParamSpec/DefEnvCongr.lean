@@ -310,6 +310,229 @@ theorem evalF_defEnv_congr_needs_agreement (c : Ctx) :
   rw [other_in_deA, other_in_deB]
   norm_num
 
+/-! ## §4 ★★★★★★ THE LIFT — `Band` → `Writer` → `Ket` → `Assertion`
+
+⚠⚠ **§2 IS NOT USABLE BY A ROW ON ITS OWN.**  A `specTriple` obligation never mentions
+`SExpr.evalF`; it mentions `Assertion.toVec`, which goes through `Ket.denote`, `Writer.denote` and
+`Band.wires` — and EVERY one of those carries the `DefEnv` down to the `evalF` calls buried in a
+band bound, an amplitude or a written value.  So the congruence has to be lifted through the whole
+stack before the transport can quote it.  This is the same shape `QParamCtxCongr` §5 has for the
+CONTEXT, and deliberately so: the two are meant to be used together.
+
+★ `appsOf` at each level is just the union of the `SExpr.appsOf` of the sub-expressions — the AST
+has no other way to name a `define`. -/
+
+def Band.appsOf : Band → List String
+  | .range _ lo hi     => SExpr.appsOf lo ++ SExpr.appsOf hi
+  | .strided _ lo hi s => SExpr.appsOf lo ++ (SExpr.appsOf hi ++ SExpr.appsOf s)
+  | .one _ e           => SExpr.appsOf e
+
+def Writer.appsOf : Writer → List String
+  | .ketE e b     => SExpr.appsOf e ++ Band.appsOf b
+  | .ketConst _ b => Band.appsOf b
+  | .ketPlus b    => Band.appsOf b
+  | .ketMinus b   => Band.appsOf b
+  | .tensor l r   => Writer.appsOf l ++ Writer.appsOf r
+
+def Ket.appsOf : Ket → List String
+  | .w x             => Writer.appsOf x
+  | .smul e k        => SExpr.appsOf e ++ Ket.appsOf k
+  | .sum _ bd k      => SExpr.appsOf bd ++ Ket.appsOf k
+  | .tensorIx _ bd k => SExpr.appsOf bd ++ Ket.appsOf k
+  | .add l r         => Ket.appsOf l ++ Ket.appsOf r
+  | .ampAt _ i       => SExpr.appsOf i
+
+def Assertion.appsOf (a : Assertion) : List String := Ket.appsOf a.ket
+
+/-- the two halves of an `++` hypothesis, so the arms below stay one line each. -/
+theorem memL {S l r : List String} (h : ∀ x ∈ l ++ r, x ∈ S) : ∀ x ∈ l, x ∈ S :=
+  fun x hx => h x (List.mem_append_left _ hx)
+
+theorem memR {S l r : List String} (h : ∀ x ∈ l ++ r, x ∈ S) : ∀ x ∈ r, x ∈ S :=
+  fun x hx => h x (List.mem_append_right _ hx)
+
+-- ⚠ these are bound EXPLICITLY on every theorem below, not by `variable`: a `variable` used only
+-- inside a TACTIC proof is not auto-included, and the whole §4 proof is tactic-mode.
+open FormalRV.QParamSpec.QParamSpec.Meaning
+
+/-- ★★★★ **A BAND NAMES THE SAME WIRES.** -/
+theorem band_wires_defEnv_congr (de1 de2 : DefEnv) (S : List String)
+    (hag : DefAgreeOn de1 de2 S) (hcl : DefClosedOn de1 S) (fuel : Nat) (c : Ctx) :
+    ∀ b : Band, (∀ x ∈ Band.appsOf b, x ∈ S) → b.wires de1 fuel c = b.wires de2 fuel c := by
+  have E := evalF_defEnv_congr de1 de2 S hag hcl fuel
+  intro b hb
+  cases b with
+  | range sp lo hi =>
+      simp only [Band.appsOf] at hb
+      simp only [Band.wires, E lo (memL hb) c, E hi (memR hb) c]
+  | strided sp lo hi st =>
+      simp only [Band.appsOf] at hb
+      simp only [Band.wires, E lo (memL hb) c, E hi (memL (memR hb)) c,
+        E st (memR (memR hb)) c]
+  | one sp e =>
+      simp only [Band.appsOf] at hb
+      simp only [Band.wires, E e hb c]
+
+/-- ★★★★ **AND SO DOES A WRITER.** -/
+theorem writer_wires_defEnv_congr (de1 de2 : DefEnv) (S : List String)
+    (hag : DefAgreeOn de1 de2 S) (hcl : DefClosedOn de1 S) (fuel : Nat) (c : Ctx) :
+    ∀ w : Writer, (∀ x ∈ Writer.appsOf w, x ∈ S) →
+      Writer.wires de1 fuel c w = Writer.wires de2 fuel c w := by
+  have B := band_wires_defEnv_congr de1 de2 S hag hcl fuel c
+  intro w
+  induction w with
+  | ketE e b => intro h; simp only [Writer.appsOf] at h
+                exact B b (memR h)
+  | ketConst bit b => intro h; simp only [Writer.appsOf] at h
+                      exact B b h
+  | ketPlus b => intro h; simp only [Writer.appsOf] at h
+                 exact B b h
+  | ketMinus b => intro h; simp only [Writer.appsOf] at h
+                  exact B b h
+  | tensor l r ihl ihr =>
+      intro h
+      simp only [Writer.appsOf] at h
+      simp only [Writer.wires, ihl (memL h), ihr (memR h)]
+
+/-- ★★★★★ **A WRITER DENOTES THE SAME SUPERPOSITION.**  ⚠ the `.tensor` arm rewrites UNDER a
+    `flatMap`'s lambda, which is why the induction hypothesis is stated for every `f`. -/
+theorem writer_denote_defEnv_congr (de1 de2 : DefEnv) (S : List String)
+    (hag : DefAgreeOn de1 de2 S) (hcl : DefClosedOn de1 S) (fuel : Nat) (c : Ctx) :
+    ∀ w : Writer, (∀ x ∈ Writer.appsOf w, x ∈ S) → ∀ f : BasisFn,
+      Writer.denote de1 fuel c w f = Writer.denote de2 fuel c w f := by
+  have B := band_wires_defEnv_congr de1 de2 S hag hcl fuel c
+  have E := evalF_defEnv_congr de1 de2 S hag hcl fuel
+  intro w
+  induction w with
+  | ketE e b =>
+      intro h f
+      simp only [Writer.appsOf] at h
+      simp only [Writer.denote, B b (memR h), E e (memL h) c]
+  | ketConst bit b =>
+      intro h f
+      simp only [Writer.appsOf] at h
+      simp only [Writer.denote, B b h]
+  | ketPlus b =>
+      intro h f
+      simp only [Writer.appsOf] at h
+      simp only [Writer.denote, B b h]
+  | ketMinus b =>
+      intro h f
+      simp only [Writer.appsOf] at h
+      simp only [Writer.denote, B b h]
+  | tensor l r ihl ihr =>
+      intro h f
+      simp only [Writer.appsOf] at h
+      simp only [Writer.denote, ihl (memL h), ihr (memR h)]
+
+/-- ★★★★★★ **AND SO DOES A KET** — the `Σ` and `⊗` arms change the CONTEXT as they go, so the
+    statement is universally quantified over `c` and the induction carries it. -/
+theorem ket_denote_defEnv_congr (de1 de2 : DefEnv) (S : List String)
+    (hag : DefAgreeOn de1 de2 S) (hcl : DefClosedOn de1 S) (fuel : Nat) :
+    ∀ k : Ket, (∀ x ∈ Ket.appsOf k, x ∈ S) → ∀ (c : Ctx) (f : BasisFn),
+      Ket.denote de1 fuel c k f = Ket.denote de2 fuel c k f := by
+  have W := writer_denote_defEnv_congr de1 de2 S hag hcl fuel
+  have E := evalF_defEnv_congr de1 de2 S hag hcl fuel
+  intro k
+  induction k with
+  | w x =>
+      intro h c f
+      simp only [Ket.appsOf] at h
+      simp only [Ket.denote, W c x h f]
+  | smul e k ihk =>
+      intro h c f
+      simp only [Ket.appsOf] at h
+      simp only [Ket.denote, E e (memL h) c, ihk (memR h) c f]
+  | sum v bd k ihk =>
+      intro h c f
+      simp only [Ket.appsOf] at h
+      simp only [Ket.denote, E bd (memL h) c, ihk (memR h)]
+  | tensorIx v bd k ihk =>
+      intro h c f
+      simp only [Ket.appsOf] at h
+      simp only [Ket.denote, E bd (memL h) c, ihk (memR h)]
+  | add l r ihl ihr =>
+      intro h c f
+      simp only [Ket.appsOf] at h
+      simp only [Ket.denote, ihl (memL h) c f, ihr (memR h) c f]
+  | ampAt nm i =>
+      intro h c f
+      simp only [Ket.appsOf] at h
+      simp only [Ket.denote, E i h c]
+
+/-- ★★★★★★ **THE ONE A ROW ACTUALLY QUOTES.**  `Assertion.toVec` is what `specTriple`'s `assumes`
+    and `ensures` are, so this is the statement that lets a proof about one artifact's assertion be
+    a proof about another's. -/
+theorem assertion_toVec_defEnv_congr (de1 de2 : DefEnv) (S : List String)
+    (hag : DefAgreeOn de1 de2 S) (hcl : DefClosedOn de1 S) (fuel : Nat) (c : Ctx) (dim : Nat) (a : Assertion)
+    (h : ∀ x ∈ Assertion.appsOf a, x ∈ S) :
+    Assertion.toVec de1 fuel c dim a = Assertion.toVec de2 fuel c dim a := by
+  simp only [Assertion.toVec, Ket.toVec,
+    ket_denote_defEnv_congr de1 de2 S hag hcl fuel a.ket h c (fun _ => false)]
+
+/-! ## §5 ⚠ ANTI-VACUITY FOR THE LIFT — a band whose WIDTH is a `define` call
+
+⚠⚠ **AN AGREEMENT AT `[]` WOULD PROVE NOTHING.**  Every arm of §4 would hold trivially if both
+sides collapsed — a band whose bound misses the table denotes ZERO wires, and `[] = []` is not
+evidence that the `DefEnv` was carried correctly.  So the witness pins the VALUE too: the band is
+`q[0, dbl(3))`, its width is `6`, and a table MISS would have made it `[]`.
+
+★ Note which table the second conjunct is about: `deB`.  The point of the congruence is that a row
+proved against `deA` may be quoted against `deB`, so the witness reads the value out of the OTHER
+table. -/
+
+/-- `q[0, dbl(3))` — six wires, and only because `dbl` was found. -/
+def bandCall : Band := .range .q (.lit 0) (.app "dbl" [.lit 3])
+
+theorem bandCall_calls_dbl : ∀ x ∈ Band.appsOf bandCall, x ∈ ["dbl"] := by
+  intro x hx
+  simpa [bandCall, Band.appsOf, SExpr.appsOf] using hx
+
+/-- ★★★ **THE LIFT MOVES A REAL VALUE.**  Same six wires under both tables — and six, not zero. -/
+theorem band_wires_defEnv_congr_is_satisfiable (c : Ctx) :
+    Band.wires deA 4 c bandCall = Band.wires deB 4 c bandCall
+    ∧ Band.wires deB 4 c bandCall = [0, 1, 2, 3, 4, 5] := by
+  refine ⟨band_wires_defEnv_congr deA deB ["dbl"] deA_deB_agree_on_dbl dbl_is_closed 4 c
+    bandCall bandCall_calls_dbl, ?_⟩
+  rw [show (4 : Nat) = 3 + 1 from rfl]
+  simp only [bandCall, Band.wires, evalF_app_unfold deB 3 c "dbl" [SExpr.lit 3]]
+  norm_num [deB, SExpr.evalF, Ctx.lookupVar, toN, toI]
+  rfl
+
+/-- ⚠⚠ **AND THE WIDTH IS NOT THE MISS.**  A band bound naming an ABSENT define denotes `0`
+    silently — `[]` — so this is the control that says §4's agreement was not that. -/
+theorem bandCall_is_not_the_miss (c : Ctx) :
+    Band.wires deB 4 c (.range .q (.lit 0) (.app "absent" [.lit 3])) = [] := by
+  have hmiss : deB.find? (fun p => p.1 == "absent") = none := by decide
+  rw [show (4 : Nat) = 3 + 1 from rfl]
+  simp only [Band.wires, evalF_app_unfold deB 3 c "absent" [SExpr.lit 3], hmiss]
+  norm_num [toN, toI]
+
+/-- ★★★ **AND THE LIFT REACHES THE WRITER'S OWN OUTPUT.**  `|0⟩_q[0, dbl(3))` clears six wires in
+    both tables; under the miss it would clear none, so the basis functions genuinely differ. -/
+theorem writer_denote_defEnv_congr_is_satisfiable (c : Ctx) (f : BasisFn) :
+    Writer.denote deA 4 c (.ketConst false bandCall) f
+      = Writer.denote deB 4 c (.ketConst false bandCall) f := by
+  refine writer_denote_defEnv_congr deA deB ["dbl"] deA_deB_agree_on_dbl dbl_is_closed 4 c _ ?_ f
+  intro x hx
+  exact bandCall_calls_dbl x (by simpa [Writer.appsOf] using hx)
+
 end DefCongr
 
 end FormalRV.QParamSpec.QParamSpec
+
+/-! ## §6 AXIOM AUDIT -/
+
+section AxiomAudit
+open FormalRV.QParamSpec.QParamSpec.DefCongr
+
+#print axioms evalF_defEnv_congr
+#print axioms band_wires_defEnv_congr
+#print axioms writer_wires_defEnv_congr
+#print axioms writer_denote_defEnv_congr
+#print axioms ket_denote_defEnv_congr
+#print axioms assertion_toVec_defEnv_congr
+#print axioms band_wires_defEnv_congr_is_satisfiable
+#print axioms bandCall_is_not_the_miss
+
+end AxiomAudit
