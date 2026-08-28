@@ -470,13 +470,25 @@ gadget qclaCarry[q: max(qb + st*n, max(qz + n + 1, qx + n))](n, lg, qb, st, qz, 
 #   ⇒ the old `∀ i < n` was STRICTLY STRONGER THAN THE CIRCUIT NEEDS, and it is what forced our
 #   out-of-place adder to spend the redundant `i = 0` CNOT that put its Clifford column one gate above
 #   Draper's `3n − 1`.  Weakening a `requires` STRENGTHENS the obligation; it is not a relaxation.
+# ⚠⚠⚠ THE SEPARATION CLAUSES BELOW SAY `∀ j < n + 1 . … ≠ qz + j`, AND THEY USED TO SAY
+#   `∀ j < n . … ≠ qz + j + 1`.  That form is CORRECT for `qclaInitG`, whose band is
+#   `q[qz + 1, qz + n + 1)` — and it was copied to the four blocks whose band is one wire WIDER,
+#   `q[qz, qz + n + 1)`, because they own the carry-IN.  So the operand bands were never separated
+#   from `qz + 0`, and `qz + n` was never separated from the `qx` band.
+#   ⚠ AN OVERLAP DOES NOT WEAKEN THE ROW, IT MAKES IT FALSE: two bands demanding opposite bits at
+#   one wire make `Writer.proj` a product containing `proj w true * proj w false = 0`, so the
+#   projector vanishes and the `ensures` is satisfied only by the ZERO state.  Machine-checked as
+#   `CorpusRail.satisfiesWriter_wire_collision_forces_zero`; the admitting instance
+#   (`n=2, st=5, qb=0, qz=0, qx=10`) is `cx_old_requires_admitted_a_carry_in_collision`.
+#   ★ `qclaOutOfPlace` / `qclaInPlace` / `qclaCtrlInPlace` — the CALLERS — already stated the
+#   `n + 1` form, so the file was inconsistent with itself; the callees now match the callers.
 spec qclaCarry:
   ∀ p < 2^n . ∀ g < 2^n .
     requires  0 < n  ∧  0 < st  ∧  2^lg ≤ n  ∧  n < 2*2^lg
               ∧  (∀ i < n - 1 . bit(p, i + 1) * bit(g, i + 1) = 0)
-              ∧  (∀ i < n . ∀ j < n . qb + st*i ≠ qz + j + 1)
+              ∧  (∀ i < n . ∀ j < n + 1 . qb + st*i ≠ qz + j)
               ∧  (∀ i < n . ∀ j < n . qb + st*i ≠ qx + j)
-              ∧  (∀ i < n . ∀ j < n . qz + i ≠ qx + j)
+              ∧  (∀ i < n + 1 . ∀ j < n . qz + i ≠ qx + j)
               ∧  qb + st*n ≤ dim  ∧  qz + n + 1 ≤ dim  ∧  qx + n ≤ dim
     assumes   {{ |p⟩_q[qb, qb + st*n : st) ⊗ |2*g⟩_q[qz, qz + n + 1)
                  ⊗ |0⟩_q[qx, qx + n) }}
@@ -497,9 +509,9 @@ spec qclaCarryInv:
   ∀ p < 2^n . ∀ g < 2^n .
     requires  0 < n  ∧  0 < st  ∧  2^lg ≤ n  ∧  n < 2*2^lg
               ∧  (∀ i < n - 1 . bit(p, i + 1) * bit(g, i + 1) = 0)
-              ∧  (∀ i < n . ∀ j < n . qb + st*i ≠ qz + j + 1)
+              ∧  (∀ i < n . ∀ j < n + 1 . qb + st*i ≠ qz + j)
               ∧  (∀ i < n . ∀ j < n . qb + st*i ≠ qx + j)
-              ∧  (∀ i < n . ∀ j < n . qz + i ≠ qx + j)
+              ∧  (∀ i < n + 1 . ∀ j < n . qz + i ≠ qx + j)
               ∧  qb + st*n ≤ dim  ∧  qz + n + 1 ≤ dim  ∧  qx + n ≤ dim
     assumes   {{ |p⟩_q[qb, qb + st*n : st) ⊗ |cWordPG(n, p, g)⟩_q[qz, qz + n + 1)
                  ⊗ |0⟩_q[qx, qx + n) }}
@@ -573,11 +585,11 @@ spec qclaCompute:
   ∀ u < 2^n . ∀ v < 2^n .
     requires  1 < n  ∧  0 < st  ∧  2^lg ≤ n  ∧  n < 2*2^lg
               ∧  (∀ i < n . ∀ j < n . qa + st*i ≠ qb + st*j)
-              ∧  (∀ i < n . ∀ j < n . qa + st*i ≠ qz + j + 1)
-              ∧  (∀ i < n . ∀ j < n . qb + st*i ≠ qz + j + 1)
+              ∧  (∀ i < n . ∀ j < n + 1 . qa + st*i ≠ qz + j)
+              ∧  (∀ i < n . ∀ j < n + 1 . qb + st*i ≠ qz + j)
               ∧  (∀ i < n . ∀ j < n . qa + st*i ≠ qx + j)
               ∧  (∀ i < n . ∀ j < n . qb + st*i ≠ qx + j)
-              ∧  (∀ i < n . ∀ j < n . qz + i ≠ qx + j)
+              ∧  (∀ i < n + 1 . ∀ j < n . qz + i ≠ qx + j)
               ∧  qa + st*n ≤ dim  ∧  qb + st*n ≤ dim
               ∧  qz + n + 1 ≤ dim  ∧  qx + n ≤ dim
     assumes   {{ |u⟩_q[qa, qa + st*n : st) ⊗ |v⟩_q[qb, qb + st*n : st)
@@ -602,11 +614,11 @@ spec qclaComputeInv:
   ∀ u < 2^n . ∀ v < 2^n .
     requires  1 < n  ∧  0 < st  ∧  2^lg ≤ n  ∧  n < 2*2^lg
               ∧  (∀ i < n . ∀ j < n . qa + st*i ≠ qb + st*j)
-              ∧  (∀ i < n . ∀ j < n . qa + st*i ≠ qz + j + 1)
-              ∧  (∀ i < n . ∀ j < n . qb + st*i ≠ qz + j + 1)
+              ∧  (∀ i < n . ∀ j < n + 1 . qa + st*i ≠ qz + j)
+              ∧  (∀ i < n . ∀ j < n + 1 . qb + st*i ≠ qz + j)
               ∧  (∀ i < n . ∀ j < n . qa + st*i ≠ qx + j)
               ∧  (∀ i < n . ∀ j < n . qb + st*i ≠ qx + j)
-              ∧  (∀ i < n . ∀ j < n . qz + i ≠ qx + j)
+              ∧  (∀ i < n + 1 . ∀ j < n . qz + i ≠ qx + j)
               ∧  qa + st*n ≤ dim  ∧  qb + st*n ≤ dim
               ∧  qz + n + 1 ≤ dim  ∧  qx + n ≤ dim
     assumes   {{ |u⟩_q[qa, qa + st*n : st) ⊗ |xorN(n, u - u%2, v)⟩_q[qb, qb + st*n : st)
@@ -632,7 +644,7 @@ spec qclaOutOfPlace:
               ∧  (∀ i < n . ∀ j < n + 1 . qb + st*i ≠ qz + j)
               ∧  (∀ i < n . ∀ j < n . qa + st*i ≠ qx + j)
               ∧  (∀ i < n . ∀ j < n . qb + st*i ≠ qx + j)
-              ∧  (∀ i < n . ∀ j < n . qz + i ≠ qx + j)
+              ∧  (∀ i < n + 1 . ∀ j < n . qz + i ≠ qx + j)
               ∧  qa + st*n ≤ dim  ∧  qb + st*n ≤ dim
               ∧  qz + n + 1 ≤ dim  ∧  qx + n ≤ dim
     assumes   {{ |u⟩_q[qa, qa + st*n : st) ⊗ |v⟩_q[qb, qb + st*n : st)
@@ -704,7 +716,7 @@ spec qclaInPlace:
               ∧  (∀ i < n . ∀ j < n + 1 . qb + st*i ≠ qz + j)
               ∧  (∀ i < n . ∀ j < n . qa + st*i ≠ qx + j)
               ∧  (∀ i < n . ∀ j < n . qb + st*i ≠ qx + j)
-              ∧  (∀ i < n . ∀ j < n . qz + i ≠ qx + j)
+              ∧  (∀ i < n + 1 . ∀ j < n . qz + i ≠ qx + j)
               ∧  qa + st*n ≤ dim  ∧  qb + st*n ≤ dim
               ∧  qz + n + 1 ≤ dim  ∧  qx + n ≤ dim
     assumes   {{ |u⟩_q[qa, qa + st*n : st) ⊗ |v⟩_q[qb, qb + st*n : st)
@@ -813,7 +825,7 @@ spec qclaCtrlInPlace:
               ∧  (∀ i < n . ∀ j < n + 1 . qb + st*i ≠ qz + j)
               ∧  (∀ i < n . ∀ j < n . qm + st*i ≠ qx + j)
               ∧  (∀ i < n . ∀ j < n . qb + st*i ≠ qx + j)
-              ∧  (∀ i < n . ∀ j < n . qz + i ≠ qx + j)
+              ∧  (∀ i < n + 1 . ∀ j < n . qz + i ≠ qx + j)
               ∧  (∀ i < n . ∀ j < n . qcat + i ≠ qa + st*j)
               ∧  (∀ i < n . ∀ j < n . qcat + i ≠ qm + st*j)
               ∧  (∀ i < n . qc ≠ qcat + i)

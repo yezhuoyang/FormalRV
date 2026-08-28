@@ -282,6 +282,44 @@ theorem writerCells_agreement_is_satisfiable :
   subst hp
   exact ⟨by omega, rfl⟩
 
+/-- ★★★★★★ **TWO BANDS THAT DEMAND OPPOSITE BITS AT THE SAME WIRE MAKE THE PROJECTOR ZERO.**
+
+`Writer.proj` of a `.tensor` is the PRODUCT of the two projectors, and each band's is a product of
+per-wire `BaseUCom.proj`s — so a shared wire carrying opposite bits contributes
+`proj w b * proj w (!b) = 0` and annihilates the whole thing. -/
+theorem writer_proj_zero_of_wire_collision (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
+    (bl br : Band) (b : Bool) (w : Nat)
+    (hl : bl.wires de fuel c = [w]) (hr : br.wires de fuel c = [w]) :
+    Writer.proj de fuel c dim (.tensor (.ketConst b bl) (.ketConst (!b) br)) = 0 := by
+  show Writer.proj de fuel c dim (.ketConst b bl)
+      * Writer.proj de fuel c dim (.ketConst (!b) br) = 0
+  show bandProj dim (bl.wires de fuel c) (fun _ => b)
+      * bandProj dim (br.wires de fuel c) (fun _ => !b) = 0
+  rw [hl, hr]
+  show (1 * BaseUCom.proj w dim b) * (1 * BaseUCom.proj w dim (!b)) = 0
+  rw [Matrix.one_mul, Matrix.one_mul,
+    BaseUCom.proj_mul_proj_ne w dim b (!b) (by cases b <;> simp)]
+
+/-- ⚠⚠⚠ **AN OVERLAPPING `ensures` IS UNSATISFIABLE, NOT MERELY UNPROVABLE.**  With a zero
+projector `satisfiesWriter` reads `0 = ρ`, so the ONLY state meeting such an `ensures` is the zero
+matrix — which `c_eval` of a channel on a pure state never returns.
+
+★ **THIS IS WHY A `requires` COLUMN MUST SEPARATE EVERY PAIR OF WIRES ITS WRITERS NAME**, and not
+merely the pairs whose values happen to differ in the instance the author had in mind.  A band
+separation stated one wire short does not weaken the row — it makes the row FALSE on the
+configurations it lets through, while the block still parses and still reads as a contract. -/
+theorem satisfiesWriter_wire_collision_forces_zero (de : DefEnv) (fuel : Nat) (c : Ctx)
+    (dim : Nat) (bl br : Band) (b : Bool) (w : Nat)
+    (hl : bl.wires de fuel c = [w]) (hr : br.wires de fuel c = [w])
+    (ρ : DensityMat dim)
+    (h : satisfiesWriter de fuel c dim (.tensor (.ketConst b bl) (.ketConst (!b) br)) ρ) :
+    ρ = 0 := by
+  have hz := writer_proj_zero_of_wire_collision de fuel c dim bl br b w hl hr
+  have h' : Writer.proj de fuel c dim (.tensor (.ketConst b bl) (.ketConst (!b) br)) * ρ
+      * (Writer.proj de fuel c dim (.tensor (.ketConst b bl) (.ketConst (!b) br)))ᴴ = ρ := h
+  rw [hz] at h'
+  simpa using h'.symm
+
 /-! ## §5 ★★★★★★ THE LOOP RULE — a `for` is a FOLD, and it relabels
 
 ⚠ Every remaining chain row in the corpus (`majChain`, `umaChainRev`, `majChainInv`, `revRegSwap`,
