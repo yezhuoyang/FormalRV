@@ -1207,6 +1207,102 @@ theorem cellAt_preserves_M (dim base n k : Nat) (hk : k < n) (hfit : base + 10 *
 #print axioms avoidsWire_cellAt
 #print axioms cellAt_preserves_M
 
+
+/-! ## §20 ★★★★★★ **THE `nparH` LOOP IS THE BAND** -/
+
+/-- Every record of every trip, then the shared resource ancilla once. -/
+def nparHJunk (base n : Nat) : List Nat :=
+  (List.range n).flatMap (cellRecs base n) ++ [abW base n]
+
+theorem nparHJunk_mem (base n w : Nat) (hw : w ∈ nparHJunk base n) :
+    w = abW base n ∨ ∃ k j, k < n ∧ j < 9 ∧ w = recW base n k j := by
+  simp only [nparHJunk, List.mem_append, List.mem_flatMap, cellRecs, List.mem_cons,
+             List.not_mem_nil, or_false, List.mem_range] at hw
+  rcases hw with ⟨k, hk, h⟩ | h
+  · rcases h with h|h|h|h|h|h|h|h|h <;> subst h
+    exacts [Or.inr ⟨k, 1, hk, by omega, rfl⟩, Or.inr ⟨k, 2, hk, by omega, rfl⟩,
+            Or.inr ⟨k, 0, hk, by omega, rfl⟩, Or.inr ⟨k, 4, hk, by omega, rfl⟩,
+            Or.inr ⟨k, 5, hk, by omega, rfl⟩, Or.inr ⟨k, 3, hk, by omega, rfl⟩,
+            Or.inr ⟨k, 7, hk, by omega, rfl⟩, Or.inr ⟨k, 8, hk, by omega, rfl⟩,
+            Or.inr ⟨k, 6, hk, by omega, rfl⟩]
+  · exact Or.inl h
+
+/-- ★ Every junk wire sits ABOVE the data band, so it is never a data wire. -/
+theorem nparHJunk_ne_data (base n w : Nat) (hw : w ∈ nparHJunk base n) (k : Nat) (hk : k < n) :
+    w ≠ base + k := by
+  rcases nparHJunk_mem base n w hw with h | ⟨j, i, hj, hi, h⟩ <;> subst h
+  · simp only [abW]; omega
+  · simp only [recW, mbW]; omega
+
+/-- ★★★★★★ **`nparH`'s LOOP IMPLEMENTS THE HADAMARD BAND.** -/
+theorem nparH_loop_is_band (dim base n : Nat) (hfit : base + 10 * n + 2 ≤ dim)
+    (ρ : DensityMat dim) (hρh : ρᴴ = ρ)
+    (hρM : CleanAt dim (anW base n) ρ)
+    (hcl : ∀ k j, k < n → j < 9 → CleanAt dim (recW base n k j) ρ) :
+    forgetRest dim (nparHJunk base n)
+        (c_eval (RotCompose.chainCom dim (cellAt dim base n) (List.range n)) ρ)
+      = forgetRest dim (nparHJunk base n)
+          (FormalRV.QParam.Ex1.bandMat dim base n * ρ
+            * (FormalRV.QParam.Ex1.bandMat dim base n)ᴴ) := by
+  -- ★ each trip's own set splits out of the whole, with the shared ancilla carried once
+  have hperm : ∀ k ∈ List.range n,
+      ∃ Rest, (nparHJunk base n).Perm (cellJunk base n k ++ Rest) := by
+    intro k hk
+    obtain ⟨Rest, hR⟩ :=
+      flatMap_perm_pivot_with_ancilla (cellRecs base n) (List.range n) (abW base n) k hk
+    exact ⟨Rest, hR.trans (((cellJunk_perm base n k).symm).append_right Rest)⟩
+  -- ★ the band unitary commutes with every junk wire, for every trip that runs
+  have hU : ∀ w ∈ nparHJunk base n, ∀ k ∈ List.range n,
+      ∀ M' : Matrix (Fin 2) (Fin 2) ℂ,
+        pad_u dim w M' * pad_u dim (base + k) hMatrix
+          = pad_u dim (base + k) hMatrix * pad_u dim w M' := by
+    intro w hw k hk M'
+    exact pad_u_disjoint_comm' dim w (base + k) M' hMatrix
+      (nparHJunk_ne_data base n w hw k (List.mem_range.mp hk))
+  -- ★ and each trip's contract, at the state the earlier trips leave
+  have hstep : ∀ (pre : List Nat) (k : Nat), (pre ++ [k]) <+: List.range n →
+      forgetRest dim (cellJunk base n k)
+          (c_eval (cellAt dim base n k)
+            (c_eval (RotCompose.chainCom dim (cellAt dim base n) pre) ρ))
+        = forgetRest dim (cellJunk base n k)
+            (pad_u dim (base + k) hMatrix
+              * c_eval (RotCompose.chainCom dim (cellAt dim base n) pre) ρ
+              * (pad_u dim (base + k) hMatrix)ᴴ) := by
+    intro pre k hp
+    -- ⚠ `<+` (Sublist) is scoped notation and NOT in scope here, though `<+:` is.
+    have hsub : List.Sublist (pre ++ [k]) (List.range n) := hp.sublist
+    have hkn : k < n := List.mem_range.mp (hsub.subset (by simp))
+    have hnd : (pre ++ [k]).Nodup := List.nodup_range.sublist hsub
+    -- ⚠ `List.Disjoint`'s element is STRICT-implicit, so `hnd.2.2 hmem` does not elaborate.
+    --   Going through the `l ++ [a] ~ a :: l` permutation avoids the issue entirely.
+    have hkpre : k ∉ pre :=
+      (List.nodup_cons.mp (((List.perm_append_singleton k pre).nodup_iff).mp hnd)).1
+    have hprej : ∀ j ∈ pre, j < n :=
+      fun j hj => List.mem_range.mp (hsub.subset (List.mem_append_left _ hj))
+    refine cellAt_is_H dim base n k hkn hfit _
+      (RotCompose.herm_chainCom dim (cellAt dim base n) pre ρ hρh)
+      (RotCompose.cleanAt_chainCom dim (cellAt dim base n) (anW base n) ρ pre
+        (fun j hj σ hσ => cellAt_preserves_M dim base n j (hprej j hj) hfit σ hσ) hρM)
+      (fun j hj => ?_)
+    refine RotCompose.cleanAt_avoids dim (recW base n k j) _ ?_ ρ (hcl k j hkn hj)
+    refine RotCompose.avoidsWire_chainCom dim (cellAt dim base n) (recW base n k j) pre
+      (fun m hm => avoidsWire_cellAt dim base n m (recW base n k j) ?_ ?_ ?_ ?_)
+    -- ★ `m` is a trip that actually ran, so `m < n` -- which is what puts `base + m` below the
+    --   record band.  Without it `omega` has no upper bound on `m` and cannot separate them.
+    · have hmn : m < n := hprej m hm
+      simp only [recW, mbW]; omega
+    · simp only [recW, mbW, abW]; omega
+    · simp only [recW, mbW, anW]; omega
+    · intro i hi
+      exact recW_ne base n k j m i hj hi (Or.inl (fun h => hkpre (h ▸ hm)))
+  have h := RotCompose.chain_forgets dim (cellAt dim base n)
+    (fun k => pad_u dim (base + k) hMatrix) (cellJunk base n) (nparHJunk base n) ρ
+    (List.range n) hperm hU hstep
+  rwa [chainU_eq_bandMat dim base n] at h
+
+#print axioms nparHJunk_mem
+#print axioms nparH_loop_is_band
+
 #print axioms useq3_congr
 #print axioms hCellSym_alloc
 #print axioms hCellCirc_lower
