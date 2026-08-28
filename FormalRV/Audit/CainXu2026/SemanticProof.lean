@@ -23,8 +23,8 @@
     Semantic.MulConst    `mulInPlaceConst`, `mulFromLowConst` — the ALGORITHM is SHARED, in
                          `QParamSpec.Corpus.MulConstBasis`: `60_GE2021.prog` declares the same two
                          blocks with the same spec over the same 13 gadgets
-    Semantic.QclaCarry   `qclaCarry` — Draper's carry-lookahead tree.  ⭐ It gated the lane's
-                         other THIRTEEN open rows, which are all composites over it and
+    Semantic.QclaCarry   `qclaCarry` and `qclaCarryInv` — Draper's carry-lookahead tree, both
+                         directions.  ⭐ They gated the lane's other TWELVE open rows, which are all composites over it and
                          `qclaCarryInv`.  The (p,g) monoid is `QParamSpec.Corpus.CarryTreeBasis`
                          and the level fold is `QParamSpec.Corpus.CcxLevelBasis`, both shared
 

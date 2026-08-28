@@ -107,7 +107,7 @@
   `c_eval_gateCom` + §22 (the relabelling).  §24 the WELD (the row is about the PARSED call, not
   about a Lean definition) and the witness.
 
-  ⭐ **`qclaCarry` IS CLOSED.**
+  ⭐ **`qclaCarry` AND `qclaCarryInv` ARE CLOSED** — the lane's two leaves.
 
   §25/§26 START `qclaCarryInv`, THE LANE'S OTHER LEAF, AND IT COMES ALMOST FREE.  It runs
   `P ; C⁻¹ ; G⁻¹ ; P⁻¹` where `qclaCarry` runs `P ; G ; C ; P⁻¹`, so the concatenation telescopes
@@ -115,9 +115,9 @@
   mentions a carry.  With `carryGate_enc` that already gives `carryInvGate_enc`, which IS the
   inverse row's content: its `assumes` is `qclaCarry`'s `ensures` and vice versa.
 
-  NOT DONE for `qclaCarryInv` — the LOWERING (`qclaCRoundsInv` is ASCENDING over the C levels,
-  `qclaGRoundsInv` DESCENDING over the G levels), its well-typedness (the same four families, so
-  §22's tuples apply), and the `specTriple` assembly, which is §23 with the two writers swapped.
+  §27 lowers it (`qclaCRoundsInv` ASCENDING over the C levels, `qclaGRoundsInv` DESCENDING over
+  the G levels) and §28 is the row — §23 with the two writers swapped.  ⭐ **BOTH LEAVES ARE
+  CLOSED.**  The lane's remaining twelve rows are all composites over them.
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
@@ -2350,7 +2350,7 @@ theorem carryGate_enc (n lg qb st qz qx pv gv : Nat)
       qcEnc_off n qb st qz qx pv (2 * gv) w hbc hzc hxc,
       qcEnc_off n qb st qz qx pv _ w hbc hzc hxc]
 
-/-! ## §22 WELL-TYPEDNESS — six conditions per `CCX`, four level families
+/-! ## §22 WELL-TYPEDNESS — six conditions per `CCX`, three level families
 
 ⚠ `Gate.WellTyped` for a `CCX` wants THREE bounds and THREE distinctness facts, and the row has to
 supply all six for every cell of every level.  ★ The distinctness of the two CONTROLS is the one a
@@ -2358,7 +2358,190 @@ layout argument forgets: two controls that alias make the gate something other t
 
 ⚠⚠ EACH LEVEL IS UNFOLDED WITH AN EXPLICIT `show` BEFORE `ccxLevel_wellTyped` IS APPLIED.  Without
 it the trip count stays a METAVARIABLE, every cell hypothesis reads `k < ?m`, and the arithmetic
-side goals fail with counterexamples that look like missing facts and are not. -/
+side goals fail with counterexamples that look like missing facts and are not.
+
+★ THE LEMMAS ARE PER LEVEL FAMILY, not per composite, because `qclaCarryInv` is built from the
+SAME four families in different orders — inlining them would have made the inverse re-prove all of
+it. -/
+
+theorem pLevelGate_wellTyped (dim n qb st qx m : Nat) (hst : 0 < st) (h0d : 0 < dim)
+    (hbf : ∀ i, i < n → qb + st * i < dim) (hxf : ∀ w, w < n → qx + w < dim)
+    (hqbx : ∀ i, i < n → ∀ w, w < n → qb + st * i ≠ qx + w) :
+    Gate.WellTyped dim (pLevelGate n qb st qx m) := by
+  cases m with
+  | zero =>
+      show Gate.WellTyped dim (ccxLevel (qb + 2 * st) (2 * st) (qb + 3 * st) (2 * st)
+        (qx + pBase n 0 + 1) 1 (n / 2 ^ 1 - 1))
+      rw [pBase_zero, show n / 2 ^ 1 - 1 = n / 2 - 1 from by norm_num]
+      refine ccxLevel_wellTyped dim _ _ _ _ _ _ h0d _ (fun k hk => ?_)
+      have h2 : n / 2 * 2 ≤ n := Nat.div_mul_le_self n 2
+      have hk2 : 2 * (1 + k) + 1 < n := by omega
+      refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+      · rw [show qb + 2 * st + 2 * st * k = qb + st * (2 * (1 + k)) from by ring]
+        exact hbf _ (by omega)
+      · rw [show qb + 3 * st + 2 * st * k = qb + st * (2 * (1 + k) + 1) from by ring]
+        exact hbf _ (by omega)
+      · rw [show qx + 0 + 1 + 1 * k = qx + (1 + k) from by ring]; exact hxf _ (by omega)
+      · have : st * 2 < st * 3 := (Nat.mul_lt_mul_left hst).mpr (by omega)
+        omega
+      · rw [show qb + 2 * st + 2 * st * k = qb + st * (2 * (1 + k)) from by ring,
+          show qx + 0 + 1 + 1 * k = qx + (1 + k) from by ring]
+        exact hqbx _ (by omega) _ (by omega)
+      · rw [show qb + 3 * st + 2 * st * k = qb + st * (2 * (1 + k) + 1) from by ring,
+          show qx + 0 + 1 + 1 * k = qx + (1 + k) from by ring]
+        exact hqbx _ (by omega) _ (by omega)
+  | succ t =>
+      show Gate.WellTyped dim (ccxLevel (qx + pBase n t + 2) 2 (qx + pBase n t + 3) 2
+        (qx + pBase n (t + 1) + 1) 1 (n / 2 ^ (t + 2) - 1))
+      refine ccxLevel_wellTyped dim _ _ _ _ _ _ h0d _ (fun k hk => ?_)
+      have hbridge : n / 2 ^ (t + 1 + 1) = n / 2 ^ (t + 2) := rfl
+      have hhalf2 : n / 2 ^ (t + 2) = n / 2 ^ (t + 1) / 2 := by
+        rw [show (2 : Nat) ^ (t + 2) = 2 ^ (t + 1) * 2 from by ring, Nat.div_div_eq_div_mul]
+      have hc : 2 * (1 + k) + 1 < n / 2 ^ (t + 1) := by
+        generalize hA : n / 2 ^ (t + 1) = A at hhalf2 ⊢
+        omega
+      have hb1 : pBase n t + (2 * (1 + k)) < n := pBlock_lt_n n t _ (by omega)
+      have hb2 : pBase n t + (2 * (1 + k) + 1) < n := pBlock_lt_n n t _ hc
+      have hb3 : pBase n (t + 1) + (1 + k) < n :=
+        pBlock_lt_n n (t + 1) _ (by rw [hbridge]; omega)
+      have hord : pBase n t + (2 * (1 + k) + 1) < pBase n (t + 1) + 1 :=
+        pBlock_lt n t (t + 1) _ (by omega) hc
+      refine ⟨?_, ?_, ?_, by omega, by omega, by omega⟩
+      · rw [show qx + pBase n t + 2 + 2 * k = qx + (pBase n t + 2 * (1 + k)) from by ring]
+        exact hxf _ hb1
+      · rw [show qx + pBase n t + 3 + 2 * k
+            = qx + (pBase n t + (2 * (1 + k) + 1)) from by ring]
+        exact hxf _ hb2
+      · rw [show qx + pBase n (t + 1) + 1 + 1 * k
+            = qx + (pBase n (t + 1) + (1 + k)) from by ring]
+        exact hxf _ hb3
+
+theorem gLevelGate_wellTyped (dim n qb st qz qx m : Nat) (hst : 0 < st) (h0d : 0 < dim)
+    (hbf : ∀ i, i < n → qb + st * i < dim) (hzf : ∀ j, j ≤ n → qz + j < dim)
+    (hxf : ∀ w, w < n → qx + w < dim)
+    (hqbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
+    (hqxz : ∀ w, w < n → ∀ j, j ≤ n → qx + w ≠ qz + j) :
+    Gate.WellTyped dim (gLevelGate n qb st qz qx m) := by
+  cases m with
+  | zero =>
+      show Gate.WellTyped dim (ccxLevel (qz + 1) 2 (qb + st) (2 * st) (qz + 2) 2 (n / 2))
+      refine ccxLevel_wellTyped dim _ _ _ _ _ _ h0d _ (fun k hk => ?_)
+      have h2 : n / 2 * 2 ≤ n := Nat.div_mul_le_self n 2
+      have hk2 : 2 * k + 2 ≤ n := by omega
+      refine ⟨?_, ?_, ?_, ?_, by omega, ?_⟩
+      · rw [show qz + 1 + 2 * k = qz + (2 * k + 1) from by ring]; exact hzf _ (by omega)
+      · rw [show qb + st + 2 * st * k = qb + st * (2 * k + 1) from by ring]
+        exact hbf _ (by omega)
+      · rw [show qz + 2 + 2 * k = qz + (2 * k + 2) from by ring]; exact hzf _ (by omega)
+      · rw [show qb + st + 2 * st * k = qb + st * (2 * k + 1) from by ring,
+          show qz + 1 + 2 * k = qz + (2 * k + 1) from by ring]
+        exact fun he => hqbz _ (by omega) _ (by omega) he.symm
+      · rw [show qb + st + 2 * st * k = qb + st * (2 * k + 1) from by ring,
+          show qz + 2 + 2 * k = qz + (2 * k + 2) from by ring]
+        exact hqbz _ (by omega) _ (by omega)
+  | succ t =>
+      show Gate.WellTyped dim
+        (ccxLevel (qz + 2 ^ (t + 1)) (2 ^ (t + 2)) (qx + pBase n t + 1) 2
+          (qz + 2 ^ (t + 2)) (2 ^ (t + 2)) (n / 2 ^ (t + 2)))
+      refine ccxLevel_wellTyped dim _ _ _ _ _ _ h0d _ (fun k hk => ?_)
+      have hpow : (2 : Nat) ^ (t + 2) = 2 ^ (t + 1) * 2 := by ring
+      have hpos : 0 < 2 ^ (t + 1) := Nat.two_pow_pos (t + 1)
+      have hhalf2 : n / 2 ^ (t + 2) = n / 2 ^ (t + 1) / 2 := by
+        rw [hpow, Nat.div_div_eq_div_mul]
+      have hfit : 2 ^ (t + 2) * (k + 1) ≤ n := qz_target_fits n (t + 1) k hk
+      have hodd : 2 ^ (t + 1) * (2 * k + 1) ≤ n := by
+        have h1 : 2 ^ (t + 1) * (2 * k + 1) ≤ 2 ^ (t + 1) * (2 * (k + 1)) :=
+          Nat.mul_le_mul_left _ (by omega)
+        have h2 : (2 : Nat) ^ (t + 1) * (2 * (k + 1)) = 2 ^ (t + 2) * (k + 1) := by
+          rw [hpow]; ring
+        omega
+      have hxfit : pBase n t + (2 * k + 1) < n := by
+        refine pBlock_lt_n n t _ ?_
+        generalize hA : n / 2 ^ (t + 1) = A at hhalf2 ⊢
+        omega
+      refine ⟨?_, ?_, ?_, ?_, by omega, ?_⟩
+      · rw [show qz + 2 ^ (t + 1) + 2 ^ (t + 2) * k
+            = qz + 2 ^ (t + 1) * (2 * k + 1) from by rw [hpow]; ring]
+        exact hzf _ hodd
+      · rw [show qx + pBase n t + 1 + 2 * k = qx + (pBase n t + (2 * k + 1)) from by ring]
+        exact hxf _ hxfit
+      · rw [show qz + 2 ^ (t + 2) + 2 ^ (t + 2) * k
+            = qz + 2 ^ (t + 2) * (k + 1) from by ring]
+        exact hzf _ hfit
+      · rw [show qz + 2 ^ (t + 1) + 2 ^ (t + 2) * k
+            = qz + 2 ^ (t + 1) * (2 * k + 1) from by rw [hpow]; ring,
+          show qx + pBase n t + 1 + 2 * k = qx + (pBase n t + (2 * k + 1)) from by ring]
+        exact fun he => hqxz _ hxfit _ hodd he.symm
+      · rw [show qx + pBase n t + 1 + 2 * k = qx + (pBase n t + (2 * k + 1)) from by ring,
+          show qz + 2 ^ (t + 2) + 2 ^ (t + 2) * k
+            = qz + 2 ^ (t + 2) * (k + 1) from by ring]
+        exact hqxz _ hxfit _ hfit
+
+theorem cLevelGate_wellTyped (dim n qb st qz qx m : Nat) (hst : 0 < st) (h0d : 0 < dim)
+    (hbf : ∀ i, i < n → qb + st * i < dim) (hzf : ∀ j, j ≤ n → qz + j < dim)
+    (hxf : ∀ w, w < n → qx + w < dim)
+    (hqbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
+    (hqxz : ∀ w, w < n → ∀ j, j ≤ n → qx + w ≠ qz + j) :
+    Gate.WellTyped dim (cLevelGate n qb st qz qx m) := by
+  have hdml : ∀ e, 2 ^ e * (n / 2 ^ e) ≤ n := by
+    intro e; rw [Nat.mul_comm]; exact Nat.div_mul_le_self n (2 ^ e)
+  cases m with
+  | zero =>
+      show Gate.WellTyped dim
+        (ccxLevel (qz + 2) 2 (qb + 2 * st) (2 * st) (qz + 3) 2 ((n + 1) / 2 - 1))
+      refine ccxLevel_wellTyped dim _ _ _ _ _ _ h0d _ (fun k hk => ?_)
+      have hk2 : 2 * (1 + k) + 1 ≤ n := by omega
+      refine ⟨?_, ?_, ?_, ?_, by omega, ?_⟩
+      · rw [show qz + 2 + 2 * k = qz + (2 * (1 + k)) from by ring]; exact hzf _ (by omega)
+      · rw [show qb + 2 * st + 2 * st * k = qb + st * (2 * (1 + k)) from by ring]
+        exact hbf _ (by omega)
+      · rw [show qz + 3 + 2 * k = qz + (2 * (1 + k) + 1) from by ring]; exact hzf _ (by omega)
+      · rw [show qb + 2 * st + 2 * st * k = qb + st * (2 * (1 + k)) from by ring,
+          show qz + 2 + 2 * k = qz + (2 * (1 + k)) from by ring]
+        exact fun he => hqbz _ (by omega) _ (by omega) he.symm
+      · rw [show qb + 2 * st + 2 * st * k = qb + st * (2 * (1 + k)) from by ring,
+          show qz + 3 + 2 * k = qz + (2 * (1 + k) + 1) from by ring]
+        exact hqbz _ (by omega) _ (by omega)
+  | succ t =>
+      show Gate.WellTyped dim
+        (ccxLevel (qz + 2 ^ (t + 2)) (2 ^ (t + 2)) (qx + pBase n t + 2) 2
+          (qz + 3 * 2 ^ (t + 1)) (2 ^ (t + 2)) ((n / 2 ^ (t + 1) + 1) / 2 - 1))
+      refine ccxLevel_wellTyped dim _ _ _ _ _ _ h0d _ (fun k hk => ?_)
+      have hpow : (2 : Nat) ^ (t + 2) = 2 ^ (t + 1) * 2 := by ring
+      have hpos : 0 < 2 ^ (t + 1) := Nat.two_pow_pos (t + 1)
+      have hcell : 2 * (1 + k) + 1 ≤ n / 2 ^ (t + 1) := by
+        generalize hA : n / 2 ^ (t + 1) = A at hk ⊢
+        omega
+      have hodd : 2 ^ (t + 1) * (2 * (1 + k) + 1) ≤ n := by
+        have h1 : 2 ^ (t + 1) * (2 * (1 + k) + 1) ≤ 2 ^ (t + 1) * (n / 2 ^ (t + 1)) :=
+          Nat.mul_le_mul_left _ hcell
+        have h2 := hdml (t + 1)
+        omega
+      have heven : 2 ^ (t + 2) * (1 + k) ≤ n := by
+        have h1 : 2 ^ (t + 1) * (2 * (1 + k)) ≤ 2 ^ (t + 1) * (2 * (1 + k) + 1) :=
+          Nat.mul_le_mul_left _ (by omega)
+        have h2 : (2 : Nat) ^ (t + 2) * (1 + k) = 2 ^ (t + 1) * (2 * (1 + k)) := by
+          rw [hpow]; ring
+        omega
+      have hxfit : pBase n t + (2 * (1 + k)) < n := pBlock_lt_n n t _ (by omega)
+      refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+      · rw [show qz + 2 ^ (t + 2) + 2 ^ (t + 2) * k
+            = qz + 2 ^ (t + 2) * (1 + k) from by ring]
+        exact hzf _ heven
+      · rw [show qx + pBase n t + 2 + 2 * k = qx + (pBase n t + 2 * (1 + k)) from by ring]
+        exact hxf _ hxfit
+      · rw [show qz + 3 * 2 ^ (t + 1) + 2 ^ (t + 2) * k
+            = qz + 2 ^ (t + 1) * (2 * (1 + k) + 1) from by rw [hpow]; ring]
+        exact hzf _ hodd
+      · rw [show qz + 2 ^ (t + 2) + 2 ^ (t + 2) * k
+            = qz + 2 ^ (t + 2) * (1 + k) from by ring,
+          show qx + pBase n t + 2 + 2 * k = qx + (pBase n t + 2 * (1 + k)) from by ring]
+        exact fun he => hqxz _ hxfit _ heven he.symm
+      · omega
+      · rw [show qx + pBase n t + 2 + 2 * k = qx + (pBase n t + 2 * (1 + k)) from by ring,
+          show qz + 3 * 2 ^ (t + 1) + 2 ^ (t + 2) * k
+            = qz + 2 ^ (t + 1) * (2 * (1 + k) + 1) from by rw [hpow]; ring]
+        exact hqxz _ hxfit _ hodd
 
 theorem carryGate_wellTyped (dim n lg qb st qz qx : Nat) (hst : 0 < st) (h0n : 0 < n)
     (hbd : qb + st * n ≤ dim) (hzd : qz + n + 1 ≤ dim) (hxd : qx + n ≤ dim)
@@ -2373,216 +2556,16 @@ theorem carryGate_wellTyped (dim n lg qb st qz qx : Nat) (hst : 0 < st) (h0n : 0
     omega
   have hzf : ∀ j, j ≤ n → qz + j < dim := by intro j hj; omega
   have hxf : ∀ w, w < n → qx + w < dim := by intro w hw; omega
-  have hhalf : ∀ e, n / 2 ^ (e + 1) = n / 2 ^ e / 2 := by
-    intro e; rw [pow_succ, Nat.div_div_eq_div_mul]
-  -- ⚠ `2 ^ (e+1+1)` and `2 ^ (e+2)` are DEFEQ but are DIFFERENT ATOMS to `omega`, so the halving
-  --   fact has to be available at the index the goal actually uses.
-  have hhalf2 : ∀ e, n / 2 ^ (e + 2) = n / 2 ^ (e + 1) / 2 := by
-    intro e
-    rw [show (2 : Nat) ^ (e + 2) = 2 ^ (e + 1) * 2 from by ring, Nat.div_div_eq_div_mul]
-  have hdml : ∀ e, 2 ^ e * (n / 2 ^ e) ≤ n := by
-    intro e; rw [Nat.mul_comm]; exact Nat.div_mul_le_self n (2 ^ e)
-  -- ★ the level-0 tuple, shared by the P rounds and the P inverse
-  have hP0 : ∀ k, k < n / 2 - 1 →
-      qb + 2 * st + 2 * st * k < dim ∧ qb + 3 * st + 2 * st * k < dim
-        ∧ qx + 0 + 1 + 1 * k < dim
-        ∧ qb + 2 * st + 2 * st * k ≠ qb + 3 * st + 2 * st * k
-        ∧ qb + 2 * st + 2 * st * k ≠ qx + 0 + 1 + 1 * k
-        ∧ qb + 3 * st + 2 * st * k ≠ qx + 0 + 1 + 1 * k := by
-    intro k hk
-    have h2 : n / 2 * 2 ≤ n := Nat.div_mul_le_self n 2
-    have hk2 : 2 * (1 + k) + 1 < n := by omega
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-    · rw [show qb + 2 * st + 2 * st * k = qb + st * (2 * (1 + k)) from by ring]
-      exact hbf _ (by omega)
-    · rw [show qb + 3 * st + 2 * st * k = qb + st * (2 * (1 + k) + 1) from by ring]
-      exact hbf _ (by omega)
-    · rw [show qx + 0 + 1 + 1 * k = qx + (1 + k) from by ring]; exact hxf _ (by omega)
-    · have : st * 2 < st * 3 := (Nat.mul_lt_mul_left hst).mpr (by omega)
-      omega
-    · rw [show qb + 2 * st + 2 * st * k = qb + st * (2 * (1 + k)) from by ring,
-        show qx + 0 + 1 + 1 * k = qx + (1 + k) from by ring]
-      exact hqbx _ (by omega) _ (by omega)
-    · rw [show qb + 3 * st + 2 * st * k = qb + st * (2 * (1 + k) + 1) from by ring,
-        show qx + 0 + 1 + 1 * k = qx + (1 + k) from by ring]
-      exact hqbx _ (by omega) _ (by omega)
-  -- ★ the level-(t+1) tuple, likewise shared
-  have hPS : ∀ t k, k < n / 2 ^ (t + 2) - 1 →
-      qx + pBase n t + 2 + 2 * k < dim ∧ qx + pBase n t + 3 + 2 * k < dim
-        ∧ qx + pBase n (t + 1) + 1 + 1 * k < dim
-        ∧ qx + pBase n t + 2 + 2 * k ≠ qx + pBase n t + 3 + 2 * k
-        ∧ qx + pBase n t + 2 + 2 * k ≠ qx + pBase n (t + 1) + 1 + 1 * k
-        ∧ qx + pBase n t + 3 + 2 * k ≠ qx + pBase n (t + 1) + 1 + 1 * k := by
-    intro t k hk
-    have hbridge : n / 2 ^ (t + 1 + 1) = n / 2 ^ (t + 2) := rfl
-    have hc : 2 * (1 + k) + 1 < n / 2 ^ (t + 1) := by
-      have h1 := hhalf2 t
-      generalize hA : n / 2 ^ (t + 1) = A at h1 ⊢
-      omega
-    have hb1 : pBase n t + (2 * (1 + k)) < n := pBlock_lt_n n t _ (by omega)
-    have hb2 : pBase n t + (2 * (1 + k) + 1) < n := pBlock_lt_n n t _ hc
-    have hb3 : pBase n (t + 1) + (1 + k) < n :=
-      pBlock_lt_n n (t + 1) _ (by rw [hbridge]; omega)
-    have hord : pBase n t + (2 * (1 + k) + 1) < pBase n (t + 1) + 1 :=
-      pBlock_lt n t (t + 1) _ (by omega) hc
-    refine ⟨?_, ?_, ?_, by omega, by omega, by omega⟩
-    · rw [show qx + pBase n t + 2 + 2 * k = qx + (pBase n t + 2 * (1 + k)) from by ring]
-      exact hxf _ hb1
-    · rw [show qx + pBase n t + 3 + 2 * k
-          = qx + (pBase n t + (2 * (1 + k) + 1)) from by ring]
-      exact hxf _ hb2
-    · rw [show qx + pBase n (t + 1) + 1 + 1 * k
-          = qx + (pBase n (t + 1) + (1 + k)) from by ring]
-      exact hxf _ hb3
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · -- ═══ G1: the P rounds ═══
-    refine ascGate_wellTyped _ h0d _ (fun m _ => ?_)
-    cases m with
-    | zero =>
-        show Gate.WellTyped dim (ccxLevel (qb + 2 * st) (2 * st) (qb + 3 * st) (2 * st)
-          (qx + pBase n 0 + 1) 1 (n / 2 ^ 1 - 1))
-        rw [pBase_zero, show n / 2 ^ 1 - 1 = n / 2 - 1 from by norm_num]
-        exact ccxLevel_wellTyped dim _ _ _ _ _ _ h0d _ hP0
-    | succ t =>
-        show Gate.WellTyped dim (ccxLevel (qx + pBase n t + 2) 2 (qx + pBase n t + 3) 2
-          (qx + pBase n (t + 1) + 1) 1 (n / 2 ^ (t + 2) - 1))
-        exact ccxLevel_wellTyped dim _ _ _ _ _ _ h0d _ (hPS t)
-  · -- ═══ G2: the G rounds ═══
-    refine ascGate_wellTyped _ h0d _ (fun m _ => ?_)
-    cases m with
-    | zero =>
-        show Gate.WellTyped dim
-          (ccxLevel (qz + 1) 2 (qb + st) (2 * st) (qz + 2) 2 (n / 2))
-        refine ccxLevel_wellTyped dim _ _ _ _ _ _ h0d _ (fun k hk => ?_)
-        have h2 : n / 2 * 2 ≤ n := Nat.div_mul_le_self n 2
-        have hk2 : 2 * k + 2 ≤ n := by omega
-        refine ⟨?_, ?_, ?_, ?_, by omega, ?_⟩
-        · rw [show qz + 1 + 2 * k = qz + (2 * k + 1) from by ring]; exact hzf _ (by omega)
-        · rw [show qb + st + 2 * st * k = qb + st * (2 * k + 1) from by ring]
-          exact hbf _ (by omega)
-        · rw [show qz + 2 + 2 * k = qz + (2 * k + 2) from by ring]; exact hzf _ (by omega)
-        · rw [show qb + st + 2 * st * k = qb + st * (2 * k + 1) from by ring,
-            show qz + 1 + 2 * k = qz + (2 * k + 1) from by ring]
-          exact fun he => hqbz _ (by omega) _ (by omega) he.symm
-        · rw [show qb + st + 2 * st * k = qb + st * (2 * k + 1) from by ring,
-            show qz + 2 + 2 * k = qz + (2 * k + 2) from by ring]
-          exact hqbz _ (by omega) _ (by omega)
-    | succ t =>
-        show Gate.WellTyped dim
-          (ccxLevel (qz + 2 ^ (t + 1)) (2 ^ (t + 2)) (qx + pBase n t + 1) 2
-            (qz + 2 ^ (t + 2)) (2 ^ (t + 2)) (n / 2 ^ (t + 2)))
-        refine ccxLevel_wellTyped dim _ _ _ _ _ _ h0d _ (fun k hk => ?_)
-        have hpow : (2 : Nat) ^ (t + 2) = 2 ^ (t + 1) * 2 := by ring
-        have hpos : 0 < 2 ^ (t + 1) := Nat.two_pow_pos (t + 1)
-        have hfit : 2 ^ (t + 2) * (k + 1) ≤ n := qz_target_fits n (t + 1) k hk
-        have hodd : 2 ^ (t + 1) * (2 * k + 1) ≤ n := by
-          have h1 : 2 ^ (t + 1) * (2 * k + 1) ≤ 2 ^ (t + 1) * (2 * (k + 1)) :=
-            Nat.mul_le_mul_left _ (by omega)
-          have h2 : (2 : Nat) ^ (t + 1) * (2 * (k + 1)) = 2 ^ (t + 2) * (k + 1) := by
-            rw [hpow]; ring
-          omega
-        have hxfit : pBase n t + (2 * k + 1) < n := by
-          refine pBlock_lt_n n t _ ?_
-          have h1 := hhalf2 t
-          generalize hA : n / 2 ^ (t + 1) = A at h1 ⊢
-          omega
-        refine ⟨?_, ?_, ?_, ?_, by omega, ?_⟩
-        · rw [show qz + 2 ^ (t + 1) + 2 ^ (t + 2) * k
-              = qz + 2 ^ (t + 1) * (2 * k + 1) from by rw [hpow]; ring]
-          exact hzf _ hodd
-        · rw [show qx + pBase n t + 1 + 2 * k
-              = qx + (pBase n t + (2 * k + 1)) from by ring]
-          exact hxf _ hxfit
-        · rw [show qz + 2 ^ (t + 2) + 2 ^ (t + 2) * k
-              = qz + 2 ^ (t + 2) * (k + 1) from by ring]
-          exact hzf _ hfit
-        · rw [show qz + 2 ^ (t + 1) + 2 ^ (t + 2) * k
-              = qz + 2 ^ (t + 1) * (2 * k + 1) from by rw [hpow]; ring,
-            show qx + pBase n t + 1 + 2 * k
-              = qx + (pBase n t + (2 * k + 1)) from by ring]
-          exact fun he => hqxz _ hxfit _ hodd he.symm
-        · rw [show qx + pBase n t + 1 + 2 * k
-              = qx + (pBase n t + (2 * k + 1)) from by ring,
-            show qz + 2 ^ (t + 2) + 2 ^ (t + 2) * k
-              = qz + 2 ^ (t + 2) * (k + 1) from by ring]
-          exact hqxz _ hxfit _ hfit
-  · -- ═══ G3: the C rounds ═══
-    refine downGate_wellTyped _ _ Gate.I h0d (fun m _ => ?_)
-    cases m with
-    | zero =>
-        show Gate.WellTyped dim
-          (ccxLevel (qz + 2) 2 (qb + 2 * st) (2 * st) (qz + 3) 2 ((n + 1) / 2 - 1))
-        refine ccxLevel_wellTyped dim _ _ _ _ _ _ h0d _ (fun k hk => ?_)
-        have hk2 : 2 * (1 + k) + 1 ≤ n := by omega
-        refine ⟨?_, ?_, ?_, ?_, by omega, ?_⟩
-        · rw [show qz + 2 + 2 * k = qz + (2 * (1 + k)) from by ring]; exact hzf _ (by omega)
-        · rw [show qb + 2 * st + 2 * st * k = qb + st * (2 * (1 + k)) from by ring]
-          exact hbf _ (by omega)
-        · rw [show qz + 3 + 2 * k = qz + (2 * (1 + k) + 1) from by ring]; exact hzf _ (by omega)
-        · rw [show qb + 2 * st + 2 * st * k = qb + st * (2 * (1 + k)) from by ring,
-            show qz + 2 + 2 * k = qz + (2 * (1 + k)) from by ring]
-          exact fun he => hqbz _ (by omega) _ (by omega) he.symm
-        · rw [show qb + 2 * st + 2 * st * k = qb + st * (2 * (1 + k)) from by ring,
-            show qz + 3 + 2 * k = qz + (2 * (1 + k) + 1) from by ring]
-          exact hqbz _ (by omega) _ (by omega)
-    | succ t =>
-        show Gate.WellTyped dim
-          (ccxLevel (qz + 2 ^ (t + 2)) (2 ^ (t + 2)) (qx + pBase n t + 2) 2
-            (qz + 3 * 2 ^ (t + 1)) (2 ^ (t + 2)) ((n / 2 ^ (t + 1) + 1) / 2 - 1))
-        refine ccxLevel_wellTyped dim _ _ _ _ _ _ h0d _ (fun k hk => ?_)
-        have hpow : (2 : Nat) ^ (t + 2) = 2 ^ (t + 1) * 2 := by ring
-        have hpos : 0 < 2 ^ (t + 1) := Nat.two_pow_pos (t + 1)
-        have hcell : 2 * (1 + k) + 1 ≤ n / 2 ^ (t + 1) := by
-          generalize hA : n / 2 ^ (t + 1) = A at hk ⊢
-          omega
-        have hodd : 2 ^ (t + 1) * (2 * (1 + k) + 1) ≤ n := by
-          have h1 : 2 ^ (t + 1) * (2 * (1 + k) + 1) ≤ 2 ^ (t + 1) * (n / 2 ^ (t + 1)) :=
-            Nat.mul_le_mul_left _ hcell
-          have h2 := hdml (t + 1)
-          omega
-        have heven : 2 ^ (t + 2) * (1 + k) ≤ n := by
-          have h1 : 2 ^ (t + 1) * (2 * (1 + k)) ≤ 2 ^ (t + 1) * (2 * (1 + k) + 1) :=
-            Nat.mul_le_mul_left _ (by omega)
-          have h2 : (2 : Nat) ^ (t + 2) * (1 + k) = 2 ^ (t + 1) * (2 * (1 + k)) := by
-            rw [hpow]; ring
-          omega
-        have hxfit : pBase n t + (2 * (1 + k)) < n := pBlock_lt_n n t _ (by omega)
-        refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-        · rw [show qz + 2 ^ (t + 2) + 2 ^ (t + 2) * k
-              = qz + 2 ^ (t + 2) * (1 + k) from by ring]
-          exact hzf _ heven
-        · rw [show qx + pBase n t + 2 + 2 * k
-              = qx + (pBase n t + 2 * (1 + k)) from by ring]
-          exact hxf _ hxfit
-        · rw [show qz + 3 * 2 ^ (t + 1) + 2 ^ (t + 2) * k
-              = qz + 2 ^ (t + 1) * (2 * (1 + k) + 1) from by rw [hpow]; ring]
-          exact hzf _ hodd
-        · rw [show qz + 2 ^ (t + 2) + 2 ^ (t + 2) * k
-              = qz + 2 ^ (t + 2) * (1 + k) from by ring,
-            show qx + pBase n t + 2 + 2 * k
-              = qx + (pBase n t + 2 * (1 + k)) from by ring]
-          exact fun he => hqxz _ hxfit _ heven he.symm
-        · omega
-        · rw [show qx + pBase n t + 2 + 2 * k
-              = qx + (pBase n t + 2 * (1 + k)) from by ring,
-            show qz + 3 * 2 ^ (t + 1) + 2 ^ (t + 2) * k
-              = qz + 2 ^ (t + 1) * (2 * (1 + k) + 1) from by rw [hpow]; ring]
-          exact hqxz _ hxfit _ hodd
-  · -- ═══ G4: the P inverse — the SAME levels as G1, so the SAME two tuples ═══
-    refine downGate_wellTyped _ _ Gate.I h0d (fun m _ => ?_)
-    cases m with
-    | zero => exact h0d
-    | succ j =>
-        cases j with
-        | zero =>
-            show Gate.WellTyped dim (ccxLevel (qb + 2 * st) (2 * st) (qb + 3 * st) (2 * st)
-              (qx + pBase n 0 + 1) 1 (n / 2 ^ 1 - 1))
-            rw [pBase_zero, show n / 2 ^ 1 - 1 = n / 2 - 1 from by norm_num]
-            exact ccxLevel_wellTyped dim _ _ _ _ _ _ h0d _ hP0
-        | succ t =>
-            show Gate.WellTyped dim (ccxLevel (qx + pBase n t + 2) 2 (qx + pBase n t + 3) 2
-              (qx + pBase n (t + 1) + 1) 1 (n / 2 ^ (t + 2) - 1))
-            exact ccxLevel_wellTyped dim _ _ _ _ _ _ h0d _ (hPS t)
+  exact ⟨ascGate_wellTyped _ h0d _
+      (fun m _ => pLevelGate_wellTyped dim n qb st qx m hst h0d hbf hxf hqbx),
+    ascGate_wellTyped _ h0d _
+      (fun m _ => gLevelGate_wellTyped dim n qb st qz qx m hst h0d hbf hzf hxf hqbz hqxz),
+    downGate_wellTyped _ _ Gate.I h0d
+      (fun m _ => cLevelGate_wellTyped dim n qb st qz qx m hst h0d hbf hzf hxf hqbz hqxz),
+    downGate_wellTyped _ _ Gate.I h0d (fun m _ => by
+      cases m with
+      | zero => exact h0d
+      | succ j => exact pLevelGate_wellTyped dim n qb st qx j hst h0d hbf hxf hqbx)⟩
 
 /-! ## §23 THE ROW
 
@@ -2929,5 +2912,292 @@ theorem carryInvGate_enc (n lg qb st qz qx pv gv : Nat)
       = qcEnc n qb st qz qx pv (2 * gv) := by
   rw [← carryGate_enc n lg qb st qz qx pv gv hst hlo hhi hqbz hqbx hqxz]
   exact carryInv_cancels n lg qb st qz qx hst hqbx hqbz hqxz _
+
+/-! ## §27 `qclaCarryInv`, LOWERED
+
+⚠ THE TWO INVERSE ROUND LOOPS RUN THE OPPOSITE WAY FROM THEIR FORWARD TWINS, AND ONLY ONE OF THEM
+CARRIES AN `if`: `qclaCRoundsInv` is `for 0 ≤ s < lg` (ASCENDING, no guard), while
+`qclaGRoundsInv` is `for lg + 1 > s ≥ 0: if s ≠ 0` (DESCENDING, guarded).  So the C inverse builds
+an `ascGate` and the G inverse a `downGate` over `gInvLevelGate`. -/
+
+theorem qclaCRoundsInv_lower (dim n lg qb st qz qx F : Nat) (env venv : VarEnv) :
+    (elabAt cxGadgets [] (F + 6) env
+        (Circ.call "qclaCRoundsInv"
+          [GExpr.lit n, GExpr.lit lg, GExpr.lit qb, GExpr.lit st, GExpr.lit qz, GExpr.lit qx]
+          (MapExpr.gen (GExpr.var "#i")))).toBaseCom [] dim venv 0
+      = some (gateCom dim (ascGate (cLevelGate n qb st qz qx) lg)) := by
+  have hel : elabAt cxGadgets [] (F + 6) env
+      (Circ.call "qclaCRoundsInv"
+        [GExpr.lit n, GExpr.lit lg, GExpr.lit qb, GExpr.lit st, GExpr.lit qz, GExpr.lit qx]
+        (MapExpr.gen (GExpr.var "#i")))
+      = FormalRV.QParam.unrollAsc (fun k =>
+          elabAt cxGadgets [] (F + 4)
+            (("s", 0 + k) :: ("n", n) :: ("lg", lg) :: ("qb", qb) :: ("st", st) :: ("qz", qz)
+              :: ("qx", qx) :: env)
+            (qcCallCLevel n qb st qz qx (0 + k)))
+          (lg - 0) := rfl
+  rw [hel, Nat.sub_zero]
+  refine toBaseCom_unrollAsc_gate [] venv 0 _ (cLevelGate n qb st qz qx) (fun k => ?_) _
+  rw [Nat.zero_add]
+  cases k with
+  | zero => rw [qclaCLevel_lower_zero dim n qb st qz qx F _ venv]; rfl
+  | succ t => rw [qclaCLevel_lower_up dim n qb st qz qx t F _ venv]; rfl
+
+theorem qclaGRoundsInv_lower (dim n lg qb st qz qx F : Nat) (env venv : VarEnv) :
+    (elabAt cxGadgets [] (F + 7) env
+        (Circ.call "qclaGRoundsInv"
+          [GExpr.lit n, GExpr.lit lg, GExpr.lit qb, GExpr.lit st, GExpr.lit qz, GExpr.lit qx]
+          (MapExpr.gen (GExpr.var "#i")))).toBaseCom [] dim venv 0
+      = some (gateCom dim (downGate (gInvLevelGate n qb st qz qx) Gate.I (lg + 1))) := by
+  have hcell : ∀ k, (if GPred.eval
+        (("s", k) :: ("n", n) :: ("lg", lg) :: ("qb", qb) :: ("st", st) :: ("qz", qz)
+          :: ("qx", qx) :: env) [] (GPred.nonzero (GExpr.var "s"))
+      then elabAt cxGadgets [] (F + 4)
+        (("s", k) :: ("n", n) :: ("lg", lg) :: ("qb", qb) :: ("st", st) :: ("qz", qz)
+          :: ("qx", qx) :: env) (qcCallGLevel n qb st qz qx k)
+      else Circ.skip).toBaseCom [] dim venv 0
+      = some (gateCom dim (gInvLevelGate n qb st qz qx k)) := by
+    intro k
+    cases k with
+    | zero => rfl
+    | succ t =>
+        show (elabAt cxGadgets [] (F + 4) _ (qcCallGLevel n qb st qz qx (t + 1))).toBaseCom
+            [] dim venv 0 = _
+        cases t with
+        | zero => rw [qclaGLevel_lower_one dim n qb st qz qx F _ venv]; rfl
+        | succ T =>
+            rw [show T + 1 + 1 = T + 2 from rfl,
+              qclaGLevel_lower_up dim n qb st qz qx T F _ venv]
+            rfl
+  have hel : elabAt cxGadgets [] (F + 7) env
+      (Circ.call "qclaGRoundsInv"
+        [GExpr.lit n, GExpr.lit lg, GExpr.lit qb, GExpr.lit st, GExpr.lit qz, GExpr.lit qx]
+        (MapExpr.gen (GExpr.var "#i")))
+      = FormalRV.QParam.unrollDown (fun k =>
+          if GPred.eval
+              (("s", k) :: ("n", n) :: ("lg", lg) :: ("qb", qb) :: ("st", st) :: ("qz", qz)
+                :: ("qx", qx) :: env) [] (GPred.nonzero (GExpr.var "s"))
+          then elabAt cxGadgets [] (F + 4)
+            (("s", k) :: ("n", n) :: ("lg", lg) :: ("qb", qb) :: ("st", st) :: ("qz", qz)
+              :: ("qx", qx) :: env) (qcCallGLevel n qb st qz qx k)
+          else Circ.skip)
+          (lg + 1) := rfl
+  rw [hel]
+  exact toBaseCom_downFrom_gate [] venv 0 _ (gInvLevelGate n qb st qz qx) hcell (lg + 1)
+    Circ.skip Gate.I rfl
+
+set_option maxHeartbeats 2000000 in
+theorem qclaCarryInv_lower (dim n lg qb st qz qx F : Nat) (env venv : VarEnv) :
+    (elabAt cxGadgets [] (F + 11) env
+        (Circ.call "qclaCarryInv"
+          [GExpr.lit n, GExpr.lit lg, GExpr.lit qb, GExpr.lit st, GExpr.lit qz, GExpr.lit qx]
+          (MapExpr.gen (GExpr.var "#i")))).toBaseCom [] dim venv 0
+      = some (gateCom dim (carryInvGate n lg qb st qz qx)) := by
+  have hel : elabAt cxGadgets [] (F + 11) env
+      (Circ.call "qclaCarryInv"
+        [GExpr.lit n, GExpr.lit lg, GExpr.lit qb, GExpr.lit st, GExpr.lit qz, GExpr.lit qx]
+        (MapExpr.gen (GExpr.var "#i")))
+      = Circ.seq
+          (elabAt cxGadgets [] (F + 9) env
+            (Circ.call "qclaPRounds"
+              [GExpr.lit n, GExpr.lit lg, GExpr.lit qb, GExpr.lit st, GExpr.lit qx]
+              (MapExpr.gen (GExpr.var "#i"))))
+          (Circ.seq
+            (elabAt cxGadgets [] (F + 8) env
+              (Circ.call "qclaCRoundsInv"
+                [GExpr.lit n, GExpr.lit lg, GExpr.lit qb, GExpr.lit st, GExpr.lit qz,
+                 GExpr.lit qx]
+                (MapExpr.gen (GExpr.var "#i"))))
+            (Circ.seq
+              (elabAt cxGadgets [] (F + 7) env
+                (Circ.call "qclaGRoundsInv"
+                  [GExpr.lit n, GExpr.lit lg, GExpr.lit qb, GExpr.lit st, GExpr.lit qz,
+                   GExpr.lit qx]
+                  (MapExpr.gen (GExpr.var "#i"))))
+              (elabAt cxGadgets [] (F + 7) env
+                (Circ.call "qclaPRoundsInv"
+                  [GExpr.lit n, GExpr.lit lg, GExpr.lit qb, GExpr.lit st, GExpr.lit qx]
+                  (MapExpr.gen (GExpr.var "#i")))))) := rfl
+  rw [hel, carryInvGate]
+  refine toBaseCom_seq [] venv 0 _ _ _ _
+    (qclaPRounds_lower dim n lg qb st qx (F + 3) env venv) ?_
+  refine toBaseCom_seq [] venv 0 _ _ _ _
+    (qclaCRoundsInv_lower dim n lg qb st qz qx (F + 2) env venv) ?_
+  refine toBaseCom_seq [] venv 0 _ _ _ _
+    (qclaGRoundsInv_lower dim n lg qb st qz qx F env venv) ?_
+  exact qclaPRoundsInv_lower dim n lg qb st qx F env venv
+
+/-- ★ and the INVERSE, from the same three families — four lines, because §22 is per family. -/
+theorem carryInvGate_wellTyped (dim n lg qb st qz qx : Nat) (hst : 0 < st) (h0n : 0 < n)
+    (hbd : qb + st * n ≤ dim) (hzd : qz + n + 1 ≤ dim) (hxd : qx + n ≤ dim)
+    (hqbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
+    (hqbx : ∀ i, i < n → ∀ w, w < n → qb + st * i ≠ qx + w)
+    (hqxz : ∀ w, w < n → ∀ j, j ≤ n → qx + w ≠ qz + j) :
+    Gate.WellTyped dim (carryInvGate n lg qb st qz qx) := by
+  have h0d : 0 < dim := by omega
+  have hbf : ∀ i, i < n → qb + st * i < dim := by
+    intro i hi
+    have : st * i < st * n := (Nat.mul_lt_mul_left hst).mpr hi
+    omega
+  have hzf : ∀ j, j ≤ n → qz + j < dim := by intro j hj; omega
+  have hxf : ∀ w, w < n → qx + w < dim := by intro w hw; omega
+  exact ⟨ascGate_wellTyped _ h0d _
+      (fun m _ => pLevelGate_wellTyped dim n qb st qx m hst h0d hbf hxf hqbx),
+    ascGate_wellTyped _ h0d _
+      (fun m _ => cLevelGate_wellTyped dim n qb st qz qx m hst h0d hbf hzf hxf hqbz hqxz),
+    downGate_wellTyped _ _ Gate.I h0d (fun m _ => by
+      cases m with
+      | zero => exact h0d
+      | succ j =>
+          exact gLevelGate_wellTyped dim n qb st qz qx j hst h0d hbf hzf hxf hqbz hqxz),
+    downGate_wellTyped _ _ Gate.I h0d (fun m _ => by
+      cases m with
+      | zero => exact h0d
+      | succ j => exact pLevelGate_wellTyped dim n qb st qx j hst h0d hbf hxf hqbx)⟩
+
+/-! ## §28 THE INVERSE ROW
+
+★ `qclaCarryInv`'s `assumes` IS `qclaCarry`'s `ensures` and vice versa, so this is §23 with the
+two writers swapped and `carryInvGate_enc` in place of `carryGate_enc`. -/
+
+qparmspec_def cxCarryInvReq from "FormalRV/Audit/CainXu2026/80_CainXu2026.prog"
+  for "qclaCarryInv"
+
+/-- ⚠ ANTI-DRIFT.  `specTriple` reads a MISSING `ensures` as **False**. -/
+theorem cxCarryInvReq_is_a_full_triple :
+    (cxCarryInvReq.assumes.isSome && cxCarryInvReq.ensures.isSome) = true := rfl
+
+/-- ★★ **THE TWO BLOCKS REALLY ARE EACH OTHER'S CONVERSE**, as parsed — not as read. -/
+theorem qcInv_swaps : cxCarryInvReq.assumes = cxCarryReq.ensures
+    ∧ cxCarryInvReq.ensures = cxCarryReq.assumes
+    ∧ cxCarryInvReq.binders = cxCarryReq.binders := ⟨rfl, rfl, rfl⟩
+
+set_option maxHeartbeats 8000000 in
+/-- ★★★★★★ **`80_CainXu2026`'s `qclaCarryInv` MEETS ITS SPEC** — the lane's second and last leaf. -/
+theorem qclaCarryInv_correct (F : Nat) (c : Ctx) (dim n lg qb st qz qx : Nat)
+    (hst : 0 < st) (h0n : 0 < n) (hlo : 2 ^ lg ≤ n) (hhi : n < 2 * 2 ^ lg)
+    (hbd : qb + st * n ≤ dim) (hzd : qz + n + 1 ≤ dim) (hxd : qx + n ≤ dim)
+    (hqbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
+    (hqbx : ∀ i, i < n → ∀ w, w < n → qb + st * i ≠ qx + w)
+    (hqxz : ∀ w, w < n → ∀ j, j ≤ n → qx + w ≠ qz + j)
+    (hn : c.lookupVar "n" = ((n : Nat) : ℂ)) (hqb : c.lookupVar "qb" = ((qb : Nat) : ℂ))
+    (hstv : c.lookupVar "st" = ((st : Nat) : ℂ))
+    (hqzv : c.lookupVar "qz" = ((qz : Nat) : ℂ))
+    (hqxv : c.lookupVar "qx" = ((qx : Nat) : ℂ)) :
+    specTriple cxCarryInvReq cxDefs (F + (n + 2)) c dim
+      (gateCom dim (carryInvGate n lg qb st qz qx)) := by
+  have hwt := carryInvGate_wellTyped dim n lg qb st qz qx hst h0n hbd hzd hxd hqbz hqbx hqxz
+  refine specTriple_of_basis_relabel cxCarryInvReq cxDefs (F + (n + 2)) c dim _ qcPost qcPre
+    (fun c' => Gate.applyNat (carryInvGate n lg qb st qz qx)
+      (basisOf cxDefs (F + (n + 2)) c' qcPost (fun _ => false)))
+    rfl rfl rfl rfl ?_
+  rw [show cxCarryInvReq.binders = cxCarryReq.binders from rfl, qc_binders]
+  intro jp _ jg _
+  set cc : Ctx := (c.withVar "p" ((jp : Nat) : ℂ)).withVar "g" ((jg : Nat) : ℂ) with hcc
+  have hnn : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "n") = ((n : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc, ← hn]; rfl)
+  have hbb : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "qb") = ((qb : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc, ← hqb]; rfl)
+  have hss : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "st") = ((st : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc, ← hstv]; rfl)
+  have hzz : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "qz") = ((qz : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc, ← hqzv]; rfl)
+  have hxx : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "qx") = ((qx : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc, ← hqxv]; rfl)
+  have hpp : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "p") = ((jp : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc]; rfl)
+  have hgg : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "g") = ((jg : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc]; rfl)
+  have hwb : Band.wires cxDefs (F + (n + 2)) cc qcPBand = strideWires qb st n := by
+    rw [qcPBand, wires_strided_q cxDefs (F + (n + 2)) cc _ _ _ qb (qb + st * n) st
+      (hbb _) (valN_add _ _ _ _ _ qb (st * n) (hbb _)
+        (valN_mul _ _ _ _ _ st n (hss _) (hnn _))) (hss _) hst,
+      show qb + st * n - qb + st - 1 = st * n + st - 1 from by omega, stride_cells n st hst]
+  have hwz : Band.wires cxDefs (F + (n + 2)) cc qcZBand = strideWires qz 1 (n + 1) := by
+    rw [qcZBand, wires_range_q cxDefs (F + (n + 2)) cc _ _ qz (qz + n + 1)
+      (hzz _) (valN_add _ _ _ _ _ (qz + n) 1
+        (valN_add _ _ _ _ _ qz n (hzz _) (hnn _)) (valN_lit _ _ _ _))]
+    congr 1; omega
+  have hwx : Band.wires cxDefs (F + (n + 2)) cc qcXBand = strideWires qx 1 n := by
+    rw [qcXBand, wires_range_q cxDefs (F + (n + 2)) cc _ _ qx (qx + n)
+      (hxx _) (valN_add _ _ _ _ _ qx n (hxx _) (hnn _))]
+    congr 1; omega
+  have h2g : toN (SExpr.evalF cxDefs (F + (n + 2)) cc ((SExpr.lit 2).mul (.var "g")))
+      = 2 * jg := valN_toN (valN_mul _ _ _ _ _ 2 jg (valN_lit _ _ _ _) (hgg _))
+  have hW : toN (SExpr.evalF cxDefs (F + (n + 2)) cc
+      (SExpr.app "cWordPG" [.var "n", .var "p", .var "g"]))
+      = bitWord (cPG jp jg) (n + 1) :=
+    valN_toN (cx_cWordPG_value jp jg n F cc _ _ _ (hnn _) (hpp _) (hgg _))
+  have hpre : basisOf cxDefs (F + (n + 2)) cc qcPost (fun _ => false)
+      = qcEnc n qb st qz qx jp (bitWord (cPG jp jg) (n + 1)) := by
+    simp only [basisOf, qcPost, hwb, hwz, hwx, valN_toN (hpp _), hW, qcEnc]
+  have hact : Gate.applyNat (carryInvGate n lg qb st qz qx)
+      (basisOf cxDefs (F + (n + 2)) cc qcPost (fun _ => false))
+      = qcEnc n qb st qz qx jp (2 * jg) := by
+    rw [hpre]
+    exact carryInvGate_enc n lg qb st qz qx jp jg hst hlo hhi hqbz hqbx hqxz
+  refine ⟨?_, ?_⟩
+  · intro q hq
+    simp only [writerCells, qcPre, hwb, hwz, hwx, valN_toN (hpp _), h2g,
+      List.mem_append] at hq
+    dsimp only
+    rw [hact]
+    rcases hq with (hq | hq) | hq
+    · obtain ⟨r, hr, hre⟩ := List.mem_map.mp hq
+      obtain ⟨hlt, hval⟩ := stride_zipIdx_mem qb st n r hr
+      subst hre
+      refine ⟨by rw [hval]; exact stride_lt_dim qb st n r.2 dim hst hlt hbd, ?_⟩
+      rw [hval]
+      exact qcEnc_qb n qb st qz qx jp _ r.2 hst hlt hqbz hqbx
+    · obtain ⟨r, hr, hre⟩ := List.mem_map.mp hq
+      obtain ⟨hlt, hval⟩ := stride_zipIdx_mem qz 1 (n + 1) r hr
+      subst hre
+      refine ⟨by rw [hval]; omega, ?_⟩
+      rw [hval, show qz + 1 * r.2 = qz + r.2 from by ring]
+      exact qcEnc_qz n qb st qz qx jp _ r.2 (by omega) hqxz
+    · obtain ⟨r, hr, hre⟩ := List.mem_map.mp hq
+      obtain ⟨hlt, hval⟩ := stride_zipIdx_mem qx 1 n r hr
+      subst hre
+      refine ⟨by rw [hval]; omega, ?_⟩
+      rw [hval, show qx + 1 * r.2 = qx + r.2 from by ring]
+      exact qcEnc_qx n qb st qz qx jp _ r.2 hlt
+  · dsimp only
+    exact c_eval_gateCom (carryInvGate n lg qb st qz qx) hwt _
+
+/-- ★ THE WELD for the inverse. -/
+theorem qclaCarryInv_spec_is_about_the_parsed_call (F G : Nat) (c : Ctx)
+    (dim n lg qb st qz qx : Nat) (env venv : VarEnv)
+    (hst : 0 < st) (h0n : 0 < n) (hlo : 2 ^ lg ≤ n) (hhi : n < 2 * 2 ^ lg)
+    (hbd : qb + st * n ≤ dim) (hzd : qz + n + 1 ≤ dim) (hxd : qx + n ≤ dim)
+    (hqbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
+    (hqbx : ∀ i, i < n → ∀ w, w < n → qb + st * i ≠ qx + w)
+    (hqxz : ∀ w, w < n → ∀ j, j ≤ n → qx + w ≠ qz + j)
+    (hn : c.lookupVar "n" = ((n : Nat) : ℂ)) (hqb : c.lookupVar "qb" = ((qb : Nat) : ℂ))
+    (hstv : c.lookupVar "st" = ((st : Nat) : ℂ))
+    (hqzv : c.lookupVar "qz" = ((qz : Nat) : ℂ))
+    (hqxv : c.lookupVar "qx" = ((qx : Nat) : ℂ)) :
+    ∃ C : BaseCom dim,
+      (elabAt cxGadgets [] (G + 11) env
+          (Circ.call "qclaCarryInv"
+            [GExpr.lit n, GExpr.lit lg, GExpr.lit qb, GExpr.lit st, GExpr.lit qz, GExpr.lit qx]
+            (MapExpr.gen (GExpr.var "#i")))).toBaseCom [] dim venv 0 = some C
+        ∧ specTriple cxCarryInvReq cxDefs (F + (n + 2)) c dim C :=
+  ⟨gateCom dim (carryInvGate n lg qb st qz qx),
+   qclaCarryInv_lower dim n lg qb st qz qx G env venv,
+   qclaCarryInv_correct F c dim n lg qb st qz qx hst h0n hlo hhi hbd hzd hxd
+     hqbz hqbx hqxz hn hqb hstv hqzv hqxv⟩
+
+/-- ⚠⚠ THE ANTI-VACUITY WITNESS, at the same `n = 4`, `lg = 2` instance §24 uses. -/
+theorem qclaCarryInv_is_satisfiable (F G : Nat) :
+    ∃ C : BaseCom 110,
+      (elabAt cxGadgets [] (G + 11) []
+          (Circ.call "qclaCarryInv"
+            [GExpr.lit 4, GExpr.lit 2, GExpr.lit 0, GExpr.lit 2, GExpr.lit 100, GExpr.lit 20]
+            (MapExpr.gen (GExpr.var "#i")))).toBaseCom [] 110 [] 0 = some C
+        ∧ specTriple cxCarryInvReq cxDefs (F + (4 + 2)) qcCtx 110 C :=
+  qclaCarryInv_spec_is_about_the_parsed_call F G qcCtx 110 4 2 0 2 100 20 [] []
+    (by omega) (by omega) (by norm_num) (by norm_num) (by omega) (by omega) (by omega)
+    (by intro i _ j _; omega) (by intro i _ w _; omega) (by intro w _ j _; omega)
+    rfl rfl rfl rfl rfl
 
 end FormalRV.Audit.CainXu2026.SemanticProof
