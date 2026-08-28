@@ -195,6 +195,55 @@ theorem frameX_channel (dim Q : Nat) (τ : DensityMat dim) :
 #print axioms frameZ_channel
 #print axioms frameX_channel
 
+
+/-! ## §4 ★★★★★ **THE LAST TWO LEAVES — the reset and the preparation**
+
+★ `allocCircAt`'s `.prepMagic` arm emits BOTH: a `Circ.mzInto` (the reset, consuming a fresh slot —
+the fix of 2026-08-25) followed by `prepCirc`.  Together with §1–§3 that is every leaf a
+`quarterRot` cell contains.
+
+⚠ `reset_lower` restates `CircBaseComBridge.mzInto_toBaseCom` rather than importing it.  That file
+sits in `Shor/ProgramAdapters/`, a lane with in-flight edits from concurrent work; both are `rfl`
+against the same definition, so the restatement costs nothing and keeps this file off that
+dependency. -/
+
+/-- ★★★★ **THE EMITTED RESET IS `resetCom`.**  `mzInto q rec` measures `q` into `rec`, then reads
+`rec` back to reset `q` — the exact two-`meas` shape of `MeasPChannel.resetCom`. -/
+theorem reset_lower (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (a rec : GExpr) :
+    (Circ.mzInto a rec).toBaseCom aenv dim env 0
+      = some (resetCom dim (a.eval env aenv) (rec.eval env aenv)) := by
+  show some (Com.useq
+      (Com.meas (0 + a.eval env aenv)
+        (Com.embedU (BaseUCom.X (rec.eval env aenv))) Com.cskip)
+      (Com.meas (rec.eval env aenv)
+        (Com.embedU (BaseUCom.X (0 + a.eval env aenv))) Com.cskip)) = _
+  simp only [Nat.zero_add]
+  rfl
+
+/-- ★★★★ **THE EMITTED `|Y+⟩` PREPARATION IS `prepCom`.**  `prepCirc .yState = H ; sGate` and
+`sGate = zGate ; sdgGate`, i.e. `H ; Rz(−π/2⁰) ; Rz(−π/2¹)` — which is `prepCom` on the nose.
+★ `QuarterRotGadget.prep_gates_are_prepY` is what stops this being about a look-alike matrix: the
+composite really is `S·H`. -/
+theorem prep_lower (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (w : GExpr) :
+    (Circ.seq (Circ.H w) (sGate w)).toBaseCom aenv dim env 0
+      = some (prepCom dim (w.eval env aenv)) := by
+  show some (Com.useq (Com.embedU (BaseUCom.H (0 + w.eval env aenv)))
+      (Com.useq (Com.embedU (BaseUCom.Rz _ (0 + w.eval env aenv)))
+        (Com.embedU (BaseUCom.Rz _ (0 + w.eval env aenv))))) = _
+  simp only [Nat.zero_add]
+  rfl
+
+/-- ★ And the allocator really does emit that pair for a `|Y+⟩` request. -/
+theorem prepMagic_alloc (ab mb an off base : GExpr) (cm : CMap) (a : GExpr) :
+    allocCircAt ab mb an off base cm (.prepMagic MagicSpecies.yState a)
+      = some (Circ.seq (Circ.mzInto (.add ab a) (.add mb base))
+                (Circ.seq (Circ.H (.add ab a)) (sGate (.add ab a))),
+              .add base (.lit 1), cm) := rfl
+
+#print axioms reset_lower
+#print axioms prep_lower
+#print axioms prepMagic_alloc
+
 #print axioms measP2LeafAt_alloc
 #print axioms measP2CircAt_at_zero
 #print axioms measP2At_lower
