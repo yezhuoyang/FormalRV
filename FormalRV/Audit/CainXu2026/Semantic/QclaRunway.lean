@@ -516,4 +516,420 @@ theorem qclaRunwayAdd_witness_has_two_pieces :
     rwCount 8 4 = 2 ∧ rwW 4 = 9 ∧ 0 + 0 * 9 + 1 ≠ 0 + 1 * 9 + 1 := by
   refine ⟨by decide, by decide, by decide⟩
 
+
+/-! ## §5 `qclaRunwayAddC` — THE CONTIGUOUS RUNWAY
+
+      for 0 ≤ p < count:
+        qclaPieceAddC(pieceLen, lg, runBase + p*pieceLen,
+                      runBase + count*pieceLen + p*(pieceLen + 1),
+                      ancBase + p*(2*pieceLen + 1))
+
+⚠ THREE DIFFERENT BLOCK WIDTHS IN ONE LOOP, and that is the whole difference from `qclaRunwayAdd`:
+the accumulators are packed at stride `L`, the addends at stride `L + 1` (each carries a runway
+bit), and the ancillas at stride `2L + 1`.  ★ `regWidth = cnt*(2L+1)` is exactly
+`cnt*L + cnt*(L+1)` — the two data regions back to back — which is what puts every data wire below
+`ancBase`. -/
+
+noncomputable def runwayCCell (bits gSep L lg runBase ancBase p : Nat) : Gate :=
+  inPlaceGate L lg (runBase + rwCount bits gSep * L + p * (L + 1)) (runBase + p * L) 1
+    (ancBase + p * rwW L) (ancBase + p * rwW L + L + 1)
+
+noncomputable def runwayCGate (bits gSep L lg runBase ancBase : Nat) : Gate :=
+  ascGate (runwayCCell bits gSep L lg runBase ancBase) (rwCount bits gSep)
+
+set_option maxHeartbeats 4000000 in
+theorem qclaRunwayAddC_lower (dim bits gSep L lg runBase ancBase F : Nat)
+    (env venv : VarEnv) :
+    (elabAt cxGadgets [] (F + 25) env
+        (Circ.call "qclaRunwayAddC"
+          [GExpr.lit bits, GExpr.lit gSep, GExpr.lit L, GExpr.lit lg, GExpr.lit runBase,
+           GExpr.lit ancBase]
+          (MapExpr.gen (GExpr.var "#i")))).toBaseCom [] dim venv 0
+      = some (gateCom dim (runwayCGate bits gSep L lg runBase ancBase)) := by
+  have hel : elabAt cxGadgets [] (F + 25) env
+      (Circ.call "qclaRunwayAddC"
+        [GExpr.lit bits, GExpr.lit gSep, GExpr.lit L, GExpr.lit lg, GExpr.lit runBase,
+         GExpr.lit ancBase]
+        (MapExpr.gen (GExpr.var "#i")))
+      = FormalRV.QParam.unrollAsc (fun p =>
+          elabAt cxGadgets [] (F + 23)
+            (("p", 0 + p) :: ("bits", bits) :: ("gSep", gSep) :: ("pieceLen", L)
+              :: ("lg", lg) :: ("runBase", runBase) :: ("ancBase", ancBase) :: env)
+            (Circ.call "qclaPieceAddC"
+              [GExpr.lit L, GExpr.lit lg,
+               GExpr.lit (runBase + (0 + p) * L),
+               GExpr.lit (runBase + (bits + gSep - 1) / gSep * L + (0 + p) * (L + 1)),
+               GExpr.lit (ancBase + (0 + p) * (2 * L + 1))]
+              (MapExpr.gen (GExpr.var "#i"))))
+          ((bits + gSep - 1) / gSep - 0) := rfl
+  rw [hel, Nat.sub_zero, runwayCGate]
+  refine toBaseCom_unrollAsc_gate [] venv 0 _ (runwayCCell bits gSep L lg runBase ancBase)
+    (fun p => ?_) (rwCount bits gSep)
+  rw [show (0 : Nat) + p = p from by omega]
+  exact qclaPieceAddC_lower dim L lg (runBase + p * L)
+    (runBase + rwCount bits gSep * L + p * (L + 1)) (ancBase + p * rwW L) F _ venv
+
+abbrev rwcAcc : SExpr := (SExpr.var "runBase").add ((SExpr.var "p").mul (.var "pieceLen"))
+
+abbrev rwcAdd : SExpr :=
+  ((SExpr.var "runBase").add
+    ((SExpr.app "pieceCount" [.var "bits", .var "gSep"]).mul (.var "pieceLen"))).add
+    ((SExpr.var "p").mul ((SExpr.var "pieceLen").add (.lit 1)))
+
+def rwcAccBand : Band :=
+  .range .q rwcAcc ((SExpr.var "runBase").add
+    (((SExpr.var "p").add (.lit 1)).mul (.var "pieceLen")))
+
+def rwcAddBand : Band := .range .q rwcAdd (rwcAdd.add (.var "pieceLen"))
+
+def rwcAncBand : Band := .range .q rwAB ((rwAB.add ((SExpr.lit 2).mul (.var "pieceLen"))).add (.lit 1))
+
+def rwcPre : Writer :=
+  .tensor (.tensor (.ketE (.var "x") rwcAccBand) (.ketE (.var "y") rwcAddBand))
+    (.ketConst false rwcAncBand)
+
+def rwcPost : Writer :=
+  .tensor (.tensor
+      (.ketE (SExpr.mod ((SExpr.var "x").add (.var "y"))
+        ((SExpr.lit 2).pow (.var "pieceLen"))) rwcAccBand)
+      (.ketE (.var "y") rwcAddBand))
+    (.ketConst false rwcAncBand)
+
+qparmspec_def cxRunwayAddCReq from "FormalRV/Audit/CainXu2026/80_CainXu2026.prog"
+  for "qclaRunwayAddC"
+
+/-- ⚠ ANTI-DRIFT.  `specTriple` reads a MISSING `ensures` as **False**. -/
+theorem cxRunwayAddCReq_is_a_full_triple :
+    (cxRunwayAddCReq.assumes.isSome && cxRunwayAddCReq.ensures.isSome) = true := rfl
+
+theorem rwc_assumes : cxRunwayAddCReq.assumes = some { ket := .w rwcPre } := rfl
+
+theorem rwc_ensures : cxRunwayAddCReq.ensures = some { ket := .w rwcPost } := rfl
+
+theorem rwc_binders : cxRunwayAddCReq.binders = cxRunwayAddReq.binders := rfl
+
+
+set_option maxHeartbeats 32000000 in
+/-- ★★★★★★ **`80_CainXu2026`'s `qclaRunwayAddC` MEETS ITS SPEC.**  Same argument as
+`qclaRunwayAdd` — the other trips are the identity on an all-zero block — over THREE block widths
+instead of one. -/
+theorem qclaRunwayAddC_correct (F : Nat) (c : Ctx)
+    (dim bits gSep L lg runBase ancBase : Nat)
+    (hbits : 0 < bits) (hsep : 0 < gSep) (h2L : 2 < L) (hlo : 2 ^ lg ≤ L) (hhi : L < 2 * 2 ^ lg)
+    (hreg : runBase + rwCount bits gSep * rwW L ≤ ancBase)
+    (hdim : ancBase + rwCount bits gSep * rwW L ≤ dim)
+    (hn : c.lookupVar "pieceLen" = ((L : Nat) : ℂ))
+    (hb : c.lookupVar "bits" = ((bits : Nat) : ℂ))
+    (hg : c.lookupVar "gSep" = ((gSep : Nat) : ℂ))
+    (hrb : c.lookupVar "runBase" = ((runBase : Nat) : ℂ))
+    (hab : c.lookupVar "ancBase" = ((ancBase : Nat) : ℂ)) :
+    specTriple cxRunwayAddCReq cxDefs (F + 2) c dim
+      (gateCom dim (runwayCGate bits gSep L lg runBase ancBase)) := by
+  have hWval : rwW L = 2 * L + 1 := rfl
+  have hcnt1 : 1 ≤ rwCount bits gSep := (Nat.one_le_div_iff hsep).mpr (by omega)
+  have hWc1 : rwW L ≤ rwCount bits gSep * rwW L := Nat.le_mul_of_pos_left _ (by omega)
+  -- ★ `regWidth` IS the two data regions back to back — that is what puts data below `ancBase`.
+  have hsplit : rwCount bits gSep * rwW L
+      = rwCount bits gSep * L + rwCount bits gSep * (L + 1) := by rw [hWval]; ring
+  have hAcc : ∀ q, q < rwCount bits gSep → ∀ a, a < L →
+      q * L + a < rwCount bits gSep * L := fun q hq a ha => block_fits L q a _ hq ha
+  have hAdd : ∀ q, q < rwCount bits gSep → ∀ a, a < L + 1 →
+      q * (L + 1) + a < rwCount bits gSep * (L + 1) := fun q hq a ha =>
+    block_fits (L + 1) q a _ hq ha
+  -- ★ within any in-range piece
+  have hqab : ∀ q, q < rwCount bits gSep → ∀ i, i < L → ∀ j, j < L →
+      runBase + rwCount bits gSep * L + q * (L + 1) + 1 * i ≠ runBase + q * L + 1 * j := by
+    intro q hq i _ j hj; have := hAcc q hq j hj; omega
+  have hqaz : ∀ q, q < rwCount bits gSep → ∀ i, i < L → ∀ j, j ≤ L →
+      runBase + rwCount bits gSep * L + q * (L + 1) + 1 * i
+        ≠ ancBase + q * rwW L + j := by
+    intro q hq i hi j _; have := hAdd q hq (i + 1) (by omega); omega
+  have hqbz : ∀ q, q < rwCount bits gSep → ∀ i, i < L → ∀ j, j ≤ L →
+      runBase + q * L + 1 * i ≠ ancBase + q * rwW L + j := by
+    intro q hq i hi j _
+    have h1 := hAcc q hq i hi
+    have h2 : 0 ≤ rwCount bits gSep * (L + 1) := by omega
+    omega
+  have hqax : ∀ q, q < rwCount bits gSep → ∀ i, i < L → ∀ y, y < L →
+      runBase + rwCount bits gSep * L + q * (L + 1) + 1 * i
+        ≠ ancBase + q * rwW L + L + 1 + y := by
+    intro q hq i hi y _; have := hAdd q hq (i + 1) (by omega); omega
+  have hqbx : ∀ q, q < rwCount bits gSep → ∀ i, i < L → ∀ y, y < L →
+      runBase + q * L + 1 * i ≠ ancBase + q * rwW L + L + 1 + y := by
+    intro q hq i hi y _
+    have h1 := hAcc q hq i hi
+    have h2 : 0 ≤ rwCount bits gSep * (L + 1) := by omega
+    omega
+  have hqzx : ∀ q, ∀ y, y < L → ∀ j, j ≤ L →
+      ancBase + q * rwW L + L + 1 + y ≠ ancBase + q * rwW L + j := by
+    intro q y _ j _; omega
+  have hcellwt : ∀ q, q < rwCount bits gSep →
+      Gate.WellTyped dim (runwayCCell bits gSep L lg runBase ancBase q) := by
+    intro q hq
+    have h1 := hAcc q hq (L - 1) (by omega)
+    have h2 := hAdd q hq L (by omega)
+    have h3 := block_fits (rwW L) q (rwW L - 1) _ hq (by omega)
+    exact inPlaceGate_wellTyped dim L lg (runBase + rwCount bits gSep * L + q * (L + 1))
+      (runBase + q * L) 1 (ancBase + q * rwW L) (ancBase + q * rwW L + L + 1)
+      (by omega) h2L hlo hhi (by omega) (by omega) (by omega) (by omega)
+      (hqab q hq) (hqaz q hq) (hqbz q hq) (hqbx q hq) (hqzx q)
+  have hwt : Gate.WellTyped dim (runwayCGate bits gSep L lg runBase ancBase) :=
+    ascGate_wellTyped (runwayCCell bits gSep L lg runBase ancBase) (by omega) _ hcellwt
+  refine specTriple_of_basis_relabel cxRunwayAddCReq cxDefs (F + 2) c dim _ rwcPre rwcPost
+    (fun c' => Gate.applyNat (runwayCGate bits gSep L lg runBase ancBase)
+      (basisOf cxDefs (F + 2) c' rwcPre (fun _ => false)))
+    rfl rfl rfl rfl ?_
+  rw [rwc_binders, rw_binders]
+  intro jp hjp jx hjx jy hjy
+  set cc : Ctx :=
+    ((c.withVar "p" ((jp : Nat) : ℂ)).withVar "x" ((jx : Nat) : ℂ)).withVar "y"
+      ((jy : Nat) : ℂ) with hcc
+  have hLL : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "pieceLen") = ((L : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc, ← hn]; rfl)
+  have hRB : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "runBase") = ((runBase : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc, ← hrb]; rfl)
+  have hABv : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "ancBase") = ((ancBase : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc, ← hab]; rfl)
+  have hBB : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "bits") = ((bits : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc, ← hb]; rfl)
+  have hGG : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "gSep") = ((gSep : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc, ← hg]; rfl)
+  have hPP : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "p") = ((jp : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc]; rfl)
+  have hXX : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "x") = ((jx : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc]; rfl)
+  have hYY : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "y") = ((jy : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc]; rfl)
+  have hp : jp < rwCount bits gSep := by
+    rw [valN_toN (cx_pieceCount_value F c _ _ bits gSep
+      (valN_var _ _ _ _ _ hb) (valN_var _ _ _ _ _ hg) (by omega))] at hjp
+    exact hjp
+  have hx2 : jx < 2 ^ L := by
+    rw [valN_toN (valN_pow cxDefs (F + 2) _ _ _ 2 L (valN_lit _ _ _ _)
+      (valN_var _ _ _ _ _ (by rw [← hn]; rfl)))] at hjx
+    exact hjx
+  have hy2 : jy < 2 ^ L := by
+    rw [valN_toN (valN_pow cxDefs (F + 2) _ _ _ 2 L (valN_lit _ _ _ _)
+      (valN_var _ _ _ _ _ (by rw [← hn]; rfl)))] at hjy
+    exact hjy
+  have hcv : ∀ f, SExpr.evalF cxDefs (f + 2)  cc
+      (SExpr.app "pieceCount" [.var "bits", .var "gSep"])
+      = ((rwCount bits gSep : Nat) : ℂ) := fun f =>
+    cx_pieceCount_value f cc _ _ bits gSep (hBB _) (hGG _) (by omega)
+  have h2LL : ∀ f, SExpr.evalF cxDefs f cc ((SExpr.lit 2).mul (.var "pieceLen"))
+      = ((2 * L : Nat) : ℂ) :=
+    fun f => valN_mul _ _ _ _ _ 2 L (valN_lit _ _ _ _) (hLL f)
+  have hWv : ∀ f, SExpr.evalF cxDefs f cc
+      (((SExpr.lit 2).mul (.var "pieceLen")).add (.lit 1)) = ((rwW L : Nat) : ℂ) := by
+    intro f; rw [hWval]; exact valN_add _ _ _ _ _ (2 * L) 1 (h2LL f) (valN_lit _ _ _ _)
+  have hAV : ∀ f, SExpr.evalF cxDefs f cc rwAB = ((ancBase + jp * rwW L : Nat) : ℂ) :=
+    fun f => valN_add _ _ _ _ _ ancBase (jp * rwW L) (hABv f)
+      (valN_mul _ _ _ _ _ jp (rwW L) (hPP f) (hWv f))
+  have hAccV : SExpr.evalF cxDefs (F + 2) cc rwcAcc = ((runBase + jp * L : Nat) : ℂ) :=
+    valN_add _ _ _ _ _ runBase (jp * L) (hRB _) (valN_mul _ _ _ _ _ jp L (hPP _) (hLL _))
+  have hAddV : SExpr.evalF cxDefs (F + 2) cc rwcAdd
+      = ((runBase + rwCount bits gSep * L + jp * (L + 1) : Nat) : ℂ) :=
+    valN_add _ _ _ _ _ (runBase + rwCount bits gSep * L) (jp * (L + 1))
+      (valN_add _ _ _ _ _ runBase (rwCount bits gSep * L) (hRB _)
+        (valN_mul _ _ _ _ _ (rwCount bits gSep) L (hcv F) (hLL _)))
+      (valN_mul _ _ _ _ _ jp (L + 1) (hPP _)
+        (valN_add _ _ _ _ _ L 1 (hLL _) (valN_lit _ _ _ _)))
+  have hwacc : Band.wires cxDefs (F + 2) cc rwcAccBand
+      = strideWires (runBase + jp * L) 1 L := by
+    rw [rwcAccBand, wires_range_q cxDefs (F + 2) cc _ _ (runBase + jp * L)
+      (runBase + (jp + 1) * L) hAccV
+      (valN_add _ _ _ _ _ runBase ((jp + 1) * L) (hRB _)
+        (valN_mul _ _ _ _ _ (jp + 1) L
+          (valN_add _ _ _ _ _ jp 1 (hPP _) (valN_lit _ _ _ _)) (hLL _)))]
+    congr 1
+    rw [Nat.succ_mul]
+    omega
+  have hwadd : Band.wires cxDefs (F + 2) cc rwcAddBand
+      = strideWires (runBase + rwCount bits gSep * L + jp * (L + 1)) 1 L := by
+    rw [rwcAddBand, wires_range_q cxDefs (F + 2) cc _ _
+      (runBase + rwCount bits gSep * L + jp * (L + 1))
+      (runBase + rwCount bits gSep * L + jp * (L + 1) + L) hAddV
+      (valN_add _ _ _ _ _ (runBase + rwCount bits gSep * L + jp * (L + 1)) L hAddV (hLL _))]
+    congr 1; omega
+  have hwanc : Band.wires cxDefs (F + 2) cc rwcAncBand
+      = strideWires (ancBase + jp * rwW L) 1 (2 * L + 1) := by
+    rw [rwcAncBand, wires_range_q cxDefs (F + 2) cc _ _ (ancBase + jp * rwW L)
+      (ancBase + jp * rwW L + 2 * L + 1) (hAV _)
+      (valN_add _ _ _ _ _ (ancBase + jp * rwW L + 2 * L) 1
+        (valN_add _ _ _ _ _ (ancBase + jp * rwW L) (2 * L) (hAV _) (h2LL _))
+        (valN_lit _ _ _ _))]
+    congr 1; omega
+  have hSum : toN (SExpr.evalF cxDefs (F + 2) cc
+      (SExpr.mod ((SExpr.var "x").add (.var "y")) ((SExpr.lit 2).pow (.var "pieceLen"))))
+      = (jx + jy) % 2 ^ L :=
+    valN_toN (valN_mod _ _ _ _ _ (jx + jy) (2 ^ L)
+      (valN_add _ _ _ _ _ jx jy (hXX _) (hYY _))
+      (valN_pow _ _ _ _ _ 2 L (valN_lit _ _ _ _) (hLL _)) (Nat.two_pow_pos L))
+  set f : BasisFn := cmpEnc0 L (runBase + rwCount bits gSep * L + jp * (L + 1))
+    (runBase + jp * L) 1 (ancBase + jp * rwW L) (ancBase + jp * rwW L + L + 1) jy jx with hf
+  have hpre : basisOf cxDefs (F + 2) cc rwcPre (fun _ => false) = f := by
+    simp only [basisOf, rwcPre, hwacc, hwadd, hwanc, valN_toN (hXX _), valN_toN (hYY _)]
+    exact pieceEnc_fold_eq L (runBase + rwCount bits gSep * L + jp * (L + 1))
+      (runBase + jp * L) 1 (ancBase + jp * rwW L) jy jx (by omega) (hqab jp hp)
+      (hqaz jp hp) (hqbz jp hp) (hqax jp hp) (hqbx jp hp) (hqzx jp)
+  -- ★★ every other trip is the identity: its three blocks are zero in `f`, and stay zero
+  have hzero : ∀ (g : BasisFn),
+      (∀ w, (∀ i, i < L → w ≠ runBase + rwCount bits gSep * L + jp * (L + 1) + 1 * i) →
+            (∀ i, i < L → w ≠ runBase + jp * L + 1 * i) →
+            (∀ j, j ≤ L → w ≠ ancBase + jp * rwW L + j) →
+            (∀ y, y < L → w ≠ ancBase + jp * rwW L + L + 1 + y) → g w = false) →
+      ∀ q, q < rwCount bits gSep → q ≠ jp →
+      Gate.applyNat (runwayCCell bits gSep L lg runBase ancBase q) g = g := by
+    intro g hg q hq hne
+    have dAcc : ∀ a, a < L → ∀ b, b < L →
+        runBase + q * L + 1 * a ≠ runBase + jp * L + 1 * b := by
+      intro a ha b hb
+      have := block_disjoint L q jp a b ha hb hne; omega
+    have dAdd : ∀ a, a < L → ∀ b, b < L →
+        runBase + rwCount bits gSep * L + q * (L + 1) + 1 * a
+          ≠ runBase + rwCount bits gSep * L + jp * (L + 1) + 1 * b := by
+      intro a ha b hb
+      have := block_disjoint (L + 1) q jp a b (by omega) (by omega) hne; omega
+    have dAnc : ∀ a, a ≤ 2 * L → ∀ b, b ≤ 2 * L →
+        ancBase + q * rwW L + a ≠ ancBase + jp * rwW L + b := by
+      intro a ha b hb
+      have := block_disjoint (rwW L) q jp a b (by omega) (by omega) hne; omega
+    have accLow : ∀ r, r < rwCount bits gSep → ∀ a, a < L →
+        runBase + r * L + 1 * a < runBase + rwCount bits gSep * L := by
+      intro r hr a ha; have := hAcc r hr a ha; omega
+    have addHigh : ∀ r, r < rwCount bits gSep → ∀ a, a < L →
+        runBase + rwCount bits gSep * L ≤ runBase + rwCount bits gSep * L + r * (L + 1) + 1 * a
+        ∧ runBase + rwCount bits gSep * L + r * (L + 1) + 1 * a < ancBase := by
+      intro r hr a ha
+      have := hAdd r hr (a + 1) (by omega); omega
+    refine inPlaceGate_id_on_zero L lg (runBase + rwCount bits gSep * L + q * (L + 1))
+      (runBase + q * L) 1 (ancBase + q * rwW L) (ancBase + q * rwW L + L + 1)
+      (by omega) h2L hlo hhi (hqab q hq) (hqaz q hq) (hqbz q hq) (hqax q hq) (hqbx q hq)
+      (hqzx q) g (fun i hi => hg _ ?_ ?_ ?_ ?_) (fun i hi => hg _ ?_ ?_ ?_ ?_)
+      (fun j hj => hg _ ?_ ?_ ?_ ?_) (fun y hy => hg _ ?_ ?_ ?_ ?_)
+    · exact fun k hk => dAdd i hi k hk
+    · exact fun k hk => by have := accLow jp hp k hk; have := addHigh q hq i hi; omega
+    · exact fun k hk => by have := addHigh q hq i hi; omega
+    · exact fun k hk => by have := addHigh q hq i hi; omega
+    · exact fun k hk => by have := accLow q hq i hi; have := addHigh jp hp k hk; omega
+    · exact fun k hk => dAcc i hi k hk
+    · exact fun k hk => by have := accLow q hq i hi; have := addHigh jp hp 0 (by omega); omega
+    · exact fun k hk => by have := accLow q hq i hi; have := addHigh jp hp 0 (by omega); omega
+    · exact fun k hk => by have := addHigh jp hp k hk; omega
+    · exact fun k hk => by have := accLow jp hp k hk; omega
+    · exact fun k hk => dAnc j (by omega) k (by omega)
+    · exact fun k hk => by have := dAnc j (by omega) (L + 1 + k) (by omega); omega
+    · exact fun k hk => by have := addHigh jp hp k hk; omega
+    · exact fun k hk => by have := accLow jp hp k hk; omega
+    · exact fun k hk => by have := dAnc (L + 1 + y) (by omega) k (by omega); omega
+    · exact fun k hk => by
+        have := dAnc (L + 1 + y) (by omega) (L + 1 + k) (by omega); omega
+  have htrip : Gate.applyNat (runwayCCell bits gSep L lg runBase ancBase jp) f
+      = cmpEnc1 L (runBase + rwCount bits gSep * L + jp * (L + 1)) (runBase + jp * L) 1
+          (ancBase + jp * rwW L) (ancBase + jp * rwW L + L + 1) jy ((jy + jx) % 2 ^ L) 0 := by
+    rw [hf]
+    exact inPlaceGate_action L lg (runBase + rwCount bits gSep * L + jp * (L + 1))
+      (runBase + jp * L) 1 (ancBase + jp * rwW L) (ancBase + jp * rwW L + L + 1) jy jx
+      (by omega) h2L hlo hhi hy2 hx2 (hqab jp hp) (hqaz jp hp) (hqbz jp hp) (hqax jp hp)
+      (hqbx jp hp) (hqzx jp)
+  have hact : Gate.applyNat (runwayCGate bits gSep L lg runBase ancBase)
+      (basisOf cxDefs (F + 2) cc rwcPre (fun _ => false))
+      = cmpEnc1 L (runBase + rwCount bits gSep * L + jp * (L + 1)) (runBase + jp * L) 1
+          (ancBase + jp * rwW L) (ancBase + jp * rwW L + L + 1) jy ((jy + jx) % 2 ^ L) 0 := by
+    rw [hpre, runwayCGate,
+      ascGate_only_trip (runwayCCell bits gSep L lg runBase ancBase) jp f _
+        (fun q hq hne => hzero f (fun w h1 h2 h3 h4 => by
+          rw [hf]; exact cmpEnc0_off L _ _ 1 _ _ jy jx w h1 h2 h3 h4) q hq hne)
+        (fun q hq hne => hzero _ (fun w h1 h2 h3 h4 => by
+          rw [htrip]; exact cmpEnc1_off L _ _ 1 _ _ jy _ 0 w h1 h2 h3 h4) q hq hne),
+      if_pos hp, htrip]
+  refine ⟨?_, ?_⟩
+  · intro q hq
+    simp only [writerCells, rwcPost, hwacc, hwadd, hwanc, valN_toN (hYY _), hSum,
+      List.mem_append] at hq
+    dsimp only
+    rw [hact]
+    have hb1 := hAcc jp hp 0 (by omega)
+    have hb2 := hAdd jp hp L (by omega)
+    have hb3 := block_fits (rwW L) jp (rwW L - 1) _ hp (by omega)
+    rcases hq with (hq | hq) | hq
+    · obtain ⟨r, hr, hre⟩ := List.mem_map.mp hq
+      obtain ⟨hlt, hval⟩ := stride_zipIdx_mem (runBase + jp * L) 1 L r hr
+      subst hre
+      refine ⟨by rw [hval]; have := hAcc jp hp r.2 hlt; omega, ?_⟩
+      rw [hval, cmpEnc1_qb L _ _ 1 _ _ jy _ 0 r.2 (by omega) hlt (hqbz jp hp) (hqbx jp hp),
+        Nat.add_comm jx jy]
+    · obtain ⟨r, hr, hre⟩ := List.mem_map.mp hq
+      obtain ⟨hlt, hval⟩ :=
+        stride_zipIdx_mem (runBase + rwCount bits gSep * L + jp * (L + 1)) 1 L r hr
+      subst hre
+      refine ⟨by rw [hval]; have := hAdd jp hp (r.2 + 1) (by omega); omega, ?_⟩
+      rw [hval]
+      exact cmpEnc1_qa L _ _ 1 _ _ jy _ 0 r.2 (by omega) hlt (hqab jp hp) (hqaz jp hp)
+        (hqax jp hp)
+    · obtain ⟨r, hr, hre⟩ := List.mem_map.mp hq
+      obtain ⟨hlt, hval⟩ := stride_zipIdx_mem (ancBase + jp * rwW L) 1 (2 * L + 1) r hr
+      subst hre
+      refine ⟨by rw [hval]; omega, ?_⟩
+      rw [hval, show ancBase + jp * rwW L + 1 * r.2 = ancBase + jp * rwW L + r.2 from by ring]
+      rcases Nat.lt_or_ge r.2 (L + 1) with ht | ht
+      · rw [cmpEnc1_qz L _ _ 1 _ _ jy _ 0 r.2 (by omega) (hqzx jp)]
+        simp
+      · rw [show ancBase + jp * rwW L + r.2
+              = ancBase + jp * rwW L + L + 1 + (r.2 - (L + 1)) from by omega]
+        exact cmpEnc1_qx L _ _ 1 _ _ jy _ 0 (r.2 - (L + 1)) (by omega)
+  · dsimp only
+    exact c_eval_gateCom (runwayCGate bits gSep L lg runBase ancBase) hwt _
+
+
+theorem qclaRunwayAddC_spec_is_about_the_parsed_call (F G : Nat) (c : Ctx)
+    (dim bits gSep L lg runBase ancBase : Nat) (env venv : VarEnv)
+    (hbits : 0 < bits) (hsep : 0 < gSep) (h2L : 2 < L) (hlo : 2 ^ lg ≤ L) (hhi : L < 2 * 2 ^ lg)
+    (hreg : runBase + rwCount bits gSep * rwW L ≤ ancBase)
+    (hdim : ancBase + rwCount bits gSep * rwW L ≤ dim)
+    (hn : c.lookupVar "pieceLen" = ((L : Nat) : ℂ))
+    (hb : c.lookupVar "bits" = ((bits : Nat) : ℂ))
+    (hg : c.lookupVar "gSep" = ((gSep : Nat) : ℂ))
+    (hrb : c.lookupVar "runBase" = ((runBase : Nat) : ℂ))
+    (hab : c.lookupVar "ancBase" = ((ancBase : Nat) : ℂ)) :
+    ∃ C : BaseCom dim,
+      (elabAt cxGadgets [] (G + 25) env
+          (Circ.call "qclaRunwayAddC"
+            [GExpr.lit bits, GExpr.lit gSep, GExpr.lit L, GExpr.lit lg, GExpr.lit runBase,
+             GExpr.lit ancBase]
+            (MapExpr.gen (GExpr.var "#i")))).toBaseCom [] dim venv 0 = some C
+        ∧ specTriple cxRunwayAddCReq cxDefs (F + 2) c dim C :=
+  ⟨gateCom dim (runwayCGate bits gSep L lg runBase ancBase),
+   qclaRunwayAddC_lower dim bits gSep L lg runBase ancBase G env venv,
+   qclaRunwayAddC_correct F c dim bits gSep L lg runBase ancBase hbits hsep h2L hlo hhi hreg
+     hdim hn hb hg hrb hab⟩
+
+/-- the witness context: `bits = 8`, `gSep = 4` (TWO pieces), `pieceLen = 4`, `runBase = 0`,
+`ancBase = 18`. -/
+noncomputable def rwcCtx : Ctx :=
+  { vars := [("bits", ((8 : Nat) : ℂ)), ("gSep", ((4 : Nat) : ℂ)),
+             ("pieceLen", ((4 : Nat) : ℂ)), ("runBase", ((0 : Nat) : ℂ)),
+             ("ancBase", ((18 : Nat) : ℂ))] }
+
+/-- ⚠⚠ **THE ANTI-VACUITY WITNESS**, again at TWO pieces so the loop really iterates.
+★ And here the three block widths are all DIFFERENT and all exercised: accumulators at stride
+`4`, addends at stride `5`, ancillas at stride `9`. -/
+theorem qclaRunwayAddC_is_satisfiable (F G : Nat) :
+    ∃ C : BaseCom 36,
+      (elabAt cxGadgets [] (G + 25) []
+          (Circ.call "qclaRunwayAddC"
+            [GExpr.lit 8, GExpr.lit 4, GExpr.lit 4, GExpr.lit 2, GExpr.lit 0, GExpr.lit 18]
+            (MapExpr.gen (GExpr.var "#i")))).toBaseCom [] 36 [] 0 = some C
+        ∧ specTriple cxRunwayAddCReq cxDefs (F + 2) rwcCtx 36 C :=
+  qclaRunwayAddC_spec_is_about_the_parsed_call F G rwcCtx 36 8 4 4 2 0 18 [] []
+    (by omega) (by omega) (by omega) (by norm_num) (by norm_num)
+    (by decide) (by decide) rfl rfl rfl rfl rfl
+
+/-- ⚠⚠ ANTI-VACUITY: the CONTIGUOUS layout really packs the two data regions back to back —
+`regWidth = cnt·(2L+1) = cnt·L + cnt·(L+1)` — so the addend region starts exactly where the
+accumulator region ends, and nothing is hidden in a gap. -/
+theorem qclaRunwayAddC_regions_are_back_to_back :
+    rwCount 8 4 * rwW 4 = rwCount 8 4 * 4 + rwCount 8 4 * 5 ∧ rwCount 8 4 * 4 = 8 := by
+  refine ⟨by decide, by decide⟩
+
 end FormalRV.Audit.CainXu2026.SemanticProof
