@@ -136,7 +136,7 @@ gadget mz[q: q0 + 1, c: cb + 1](q0, cb):
     X(q0)
 
 spec mz:
-  requires   q0 < dim  ∧  0 < phaseDen  ∧  cb + 1 ≤ dim  ∧  q0 + 1 ≤ cb
+  requires   q0 < dim  ∧  0 < phaseDen  ∧  cb + 2 ≤ dim  ∧  q0 + 1 ≤ cb
   assumes    {{ (cos(theta) * |0⟩_q[q0])
                 + ((ω(phaseNum, phaseDen) * sin(theta)) * |1⟩_q[q0]) }}
   ensures    {{ |0⟩_q[q0] }}

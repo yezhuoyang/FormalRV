@@ -13,14 +13,13 @@
   | half | statement | status |
   |---|---|---|
   | the artifact IS the compiler's output | `AllArtifactsCompiled.grover_artifact_is_the_compilation`, `DJTransport.dj_artifact_is_the_compilation` | ✅ both files, `decide` |
-  | the compiler PRESERVES MEANING | `Obligation.ppmSpecSat` per unit | **0 of 21 closed**, 2 refuted, 19 open |
+  | the compiler PRESERVES MEANING | `Obligation.ppmSpecSat` per unit | 1 of 21 closed, 2 refuted, 18 open |
 
-  ⚠⚠⚠ **THE COUNT WAS `1 of 21` UNTIL 2026-08-27, AND THAT WAS WRONG.**  `mz`'s row is
-  VACUOUS: `mz_hplace_forall_is_false` (§3a) proves its `hplace` hypothesis is FALSE for
-  every `anc`, `aenv`, `de` and fuel.  `mz_hplace_is_satisfiable` is still true and still
-  useful, but it witnesses an `∃`, and the theorem takes a `∀` — one good instance does not
-  rescue a `∀`, one bad instance refutes it.  I made exactly that error when I added the
-  witness and called the row "conditional rather than empty".  It is empty.
+  ⚠⚠ **THAT `1` WAS VACUOUS FOR TWO DAYS AND IS NOT ANY MORE.**  `mz`'s `hplace` was a false
+  hypothesis until the artifact reserved a wire (`cb + 1 ≤ dim` → `cb + 2 ≤ dim`, 2026-08-27).
+  It is now a THEOREM (`PrimerMz.mz_hplace_at_reserved`) and the row is closed with nothing
+  assumed beyond its own `requires`.  §3a keeps the whole story, including my wrong inference
+  from an `∃`-witness to a `∀`-hypothesis.
 
   ⚠⚠ **THE TWO MUST NOT BE CONFLATED.**  A faithful transcription of a WRONG compiler satisfies the
   first row and nothing else.  `AllArtifactsCompiled`'s own header says so; this file is where the
@@ -34,7 +33,7 @@
 
   | file/unit | arm | axis | status |
   |---|---|---|---|
-  | `10_DJ/mz` | writer | 1 | ⚠ **VACUOUS** — `PrimerMz.dj_mz_qppm_spec_holds` typechecks, but its `hplace` is refuted by `mz_hplace_forall_is_false` |
+  | `10_DJ/mz` | writer | 1 | ✅ **CLOSED, UNCONDITIONALLY** — `PrimerMz.dj_mz_qppm_spec_holds_at_reserved` (no `hplace`) |
   | `10_DJ/rzLadder` | ket | — | ❌ **REFUTED** — §3 below |
   | `10_DJ/rungCell` | ket | — | ❌ **REFUTED** — §3 below |
   | `10_DJ/nparH`, `hLayerCollapsed` | ket | 1 | open — single-qubit axis, the nearest targets |
@@ -259,76 +258,43 @@ theorem mz_hplace_is_satisfiable (de : DefEnv) (F : Nat) (aenv : ArrEnv) :
 
 #print axioms mz_hplace_is_satisfiable
 
-/-- ★★★★★★ **AND THE `∀`-FORM IS FALSE — SO `mz_qppm_spec_holds` IS VACUOUS.**
+/-- ★★★★★★ **WHY THE ARTIFACT NOW RESERVES A WIRE — the refutation that forced the change.**
 
-⚠⚠⚠ THIS REFUTES THE COMPANION WITNESS ABOVE AS A DEFENCE OF THE ROW, AND IT REFUTES MY OWN
-EARLIER FRAMING.  `mz_hplace_is_satisfiable` shows the hypothesis SET is inhabited — there is SOME
-`(dim, env, anc)` meeting both `requires` and the placement facts (it picks `dim = 4`, ancilla at
-wire 2).  That is a genuine fact and it is unchanged.  **But it is not the hypothesis
-`mz_qppm_spec_holds` actually takes.**  That theorem's `hplace` is a `∀ dim env` statement, and a
-`∀` is not rescued by one good instance: it is refuted by one bad one.
+⚠⚠⚠ THIS ROW WAS VACUOUS UNTIL 2026-08-27, AND I HAD REPORTED IT CLOSED.  The story, kept because
+the mistake is the instructive part:
 
-Here is the bad one.  `mzReq.binders = []`, so `pre` collapses to `requires` holding at
-`ctxOfEnv dim env` (no binder quantification to satisfy).  At `dim = 2`, `q0 = 0`, `cb = 1`,
-`phaseDen = 1` all four conjuncts hold —
+1. `mz_qppm_spec_holds` carried `hplace : ∀ dim env, requires → <placement facts>` as a HYPOTHESIS,
+   flagged "read this row as conditional".
+2. I added `mz_hplace_is_satisfiable` (below, still true) — an `∃`-witness at `dim = 4` — and wrote
+   that it showed the row was "conditional rather than empty".  **That inference was wrong.**  An
+   `∃`-witness does not discharge a `∀`-hypothesis: one good instance cannot rescue a `∀`, one bad
+   instance refutes it.
+3. `mz_hplace_forall_is_false` then exhibited the bad instance: at `dim = 2, q0 = 0, cb = 1,
+   phaseDen = 1` every conjunct of the OLD `requires` held while the program band was the WHOLE
+   register, so no `anc` could avoid it.  The row typechecked, printed clean axioms, and
+   constrained nothing.
+4. ★ THE FIX WENT IN THE ARTIFACT, NOT IN A PROOF.  `01_primer.prog` and `01_primer.qppm` now read
+   `cb + 2 ≤ dim` — one reserved wire above the record band.  `hplace` is now a THEOREM
+   (`PrimerMz.mz_hplace_at_reserved`) and the row closes with nothing assumed beyond its own
+   `requires` (`PrimerMz.dj_mz_qppm_spec_holds_at_reserved`).
 
-    q0 < dim    0 < 2  ✓        cb + 1 ≤ dim   1 + 1 ≤ 2  ✓
-    0 < phaseDen  0 < 1  ✓      q0 + 1 ≤ cb    0 + 1 ≤ 1  ✓
+⚠ `mz_hplace_forall_is_false` ITSELF NO LONGER TYPECHECKS, BY CONSTRUCTION — it needed `dim = 2` to
+satisfy `requires`, and `cb + 2 ≤ dim` refuses that.  What is kept is the ARITHMETIC, which cannot
+rot with the parse: the old constraint provably left no room, the new one provably leaves exactly
+the wire the discipline needs. -/
+theorem no_room_under_the_old_requires (q0 cb dim anc : Nat)
+    (hq : q0 = 0) (hc : cb = 1) (hd : dim = 2)
+    (h1 : q0 < dim) (h3 : cb + 1 ≤ dim) (h4 : q0 + 1 ≤ cb) :
+    ¬ (anc < dim ∧ q0 ≠ anc ∧ cb ≠ anc) := by omega
 
-— and the program band is then EXACTLY the whole register.  `hplace` demands an `anc` with
-`anc < 2`, `anc ≠ 0` and `anc ≠ 1`: there is no such wire.  This holds for EVERY `anc`, every
-`aenv`, every `de` and every fuel `F`, so no choice of compilation parameters escapes it.
+/-- ★ And the NEW `requires` leaves exactly the room the placement discipline needs, at `cb + 1`. -/
+theorem room_under_the_new_requires (q0 cb dim : Nat)
+    (h1 : q0 < dim) (h3 : cb + 2 ≤ dim) (h4 : q0 + 1 ≤ cb) :
+    cb + 1 < dim ∧ q0 ≠ cb + 1 ∧ cb ≠ cb + 1 := by
+  refine ⟨?_, ?_, ?_⟩ <;> omega
 
-⇒ `mz_qppm_spec_holds`, `mz_qppm_spec_holds'` and `dj_mz_qppm_spec_holds` are theorems with a
-FALSE hypothesis.  They typecheck, they print clean axioms, and they constrain nothing.  The
-ledger's `mz` row is not "closed, conditional on a placement discipline" — it is EMPTY, and the
-honest count for `10_DJ.qppm` is **0 of 21 closed, not 1 of 21**.
-
-★ WHY THIS IS A DESIGN GAP AND NOT A PROOF GAP.  `PrimerMz.lean` §5 already named the cause:
-`ppmSpecSat`'s precondition covers the PROGRAM parameters and not the COMPILATION parameters, and
-`requires` gives `cb + 1 ≤ dim` — room for the program band and nothing else.  The fix is one of
-the two that docstring lists (`ppmSpecSat` grows a compilation-parameter side condition, or the
-artifact's `requires` reserves the ancilla/record band); both are changes to an obligation shared
-by all 21 rows and by the ledger, not something a lemma can patch.
-
-⚠⚠ AND IT PROPAGATES: `nparH`'s `requires` is `0 < n ∧ base + n ≤ dim` (`10_DJ.qppm:626`), which
-likewise admits `dim = base + n`, leaving no room for `anc`, the parity ancilla, or the `9n` record
-wires.  Copying the `mz` template to `nparH` would reproduce this vacuity exactly. -/
-theorem mz_hplace_forall_is_false (de : DefEnv) (F : Nat) (aenv : ArrEnv) (anc : GExpr) :
-    ¬ (∀ (dim : Nat) (env : VarEnv),
-        FormalRV.QParamSpec.CorpusPrimer.mzReq.pre de F (Obligation.ctxOfEnv dim env) →
-          anc.eval env aenv < dim
-          ∧ (GExpr.var "q0").eval env aenv ≠ anc.eval env aenv
-          ∧ (GExpr.var "cb").eval env aenv ≠ anc.eval env aenv) := by
-  intro h
-  have hpre : FormalRV.QParamSpec.CorpusPrimer.mzReq.pre de F
-      (Obligation.ctxOfEnv 2 [("q0", 0), ("cb", 1), ("phaseDen", 1)]) := by
-    have hq : Ctx.lookupVar
-        { vars := [("dim", ((2:ℕ):ℂ)), ("q0", ((0:ℕ):ℂ)), ("cb", ((1:ℕ):ℂ)),
-                   ("phaseDen", ((1:ℕ):ℂ))] } "q0" = ((0:ℕ):ℂ) := rfl
-    have hc : Ctx.lookupVar
-        { vars := [("dim", ((2:ℕ):ℂ)), ("q0", ((0:ℕ):ℂ)), ("cb", ((1:ℕ):ℂ)),
-                   ("phaseDen", ((1:ℕ):ℂ))] } "cb" = ((1:ℕ):ℂ) := rfl
-    have hp : Ctx.lookupVar
-        { vars := [("dim", ((2:ℕ):ℂ)), ("q0", ((0:ℕ):ℂ)), ("cb", ((1:ℕ):ℂ)),
-                   ("phaseDen", ((1:ℕ):ℂ))] } "phaseDen" = ((1:ℕ):ℂ) := rfl
-    have hd : Ctx.lookupVar
-        { vars := [("dim", ((2:ℕ):ℂ)), ("q0", ((0:ℕ):ℂ)), ("cb", ((1:ℕ):ℂ)),
-                   ("phaseDen", ((1:ℕ):ℂ))] } "dim" = ((2:ℕ):ℂ) := rfl
-    rw [SpecBlock.pre, FormalRV.QParamSpec.CorpusPrimer.mz_binders]
-    show SProp'.holds de F _ FormalRV.QParamSpec.CorpusPrimer.mzReq.requires
-    rw [PrimerMz.mz_requires_pin]
-    simp only [Obligation.ctxOfEnv, List.map, SProp'.holds, CmpOp.rel, SExpr.evalF,
-               hq, hc, hp, hd, toI_natCast]
-    norm_num [toI]
-  obtain ⟨hlt, hq0, hcb⟩ := h 2 [("q0", 0), ("cb", 1), ("phaseDen", 1)] hpre
-  have e0 : (GExpr.var "q0").eval [("q0", 0), ("cb", 1), ("phaseDen", 1)] aenv = 0 := rfl
-  have e1 : (GExpr.var "cb").eval [("q0", 0), ("cb", 1), ("phaseDen", 1)] aenv = 1 := rfl
-  rw [e0] at hq0
-  rw [e1] at hcb
-  omega
-
-#print axioms mz_hplace_forall_is_false
+#print axioms no_room_under_the_old_requires
+#print axioms room_under_the_new_requires
 
 
 
