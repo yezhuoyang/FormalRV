@@ -121,6 +121,11 @@ import FormalRV.Audit.Gidney2025.Semantic.ScatterBand
 --   So the adder semantics behind `gLoop2Step` is a TRANSPORT, not fresh arithmetic.  ⚠ pinned at
 --   concrete arguments only; the generic version is the `SegCohTransport` §4-§5 shape.
 import FormalRV.Audit.Gidney2025.Semantic.MeasAdderShared
+-- ★ `prepConst` / `prepMaskedP`, lowered -- the last pieces between the shared adder and
+--   `gLoop2Step`.  Same circuits as `Arithmetic/ModularAdder/gidney_modadd.prog`'s
+--   `maPrepConst`/`maPrepMasked`, so the `Gate` content is reused; only the elaboration plumbing
+--   is local, because the two artifacts differ in the LOOP BINDER (`j` against `k`).
+import FormalRV.Audit.Gidney2025.Semantic.PrepGadgets
 -- ★ 2026-08-26 — `cxCascade`, and the PROOF THAT ITS REPAIR WAS RIGHT.  Its `requires` separated
 --   the two bands at the SAME INDEX only, which lets them interleave; the block was false at 148
 --   of the 482 settings it admitted.  The repaired cross-index form is exactly `cascActS_at`'s
