@@ -332,6 +332,18 @@ import FormalRV.QParamSpec.QParamCtxCongr
 import FormalRV.QParamSpec.DefEnvCongr
 import FormalRV.QParamSpec.RenameCongr
 
+-- ★★★★★★ THE SEMANTIC **LOOP** RULE.  `QParamCompose` §S/§F gave the semantic column a SEQUENCE
+-- rule and a FRAME lemma; the loop form was missing on that column while the RESOURCE column has
+-- had `SpecCost.unrollAsc`/`unrollAscSum` all along.  That asymmetry is what left every `Loop`
+-- gadget of `70_Gidney2025.prog` unstatable.  Indexed invariant, symbolic trip count, no unrolling.
+import FormalRV.QParamSpec.SpecTripleLoop
+
+-- ★★★★★★ THE FOURTH CONGRUENCE — two artifacts whose blocks differ only in COLUMNS `specTriple`
+-- DOES NOT READ (`requires`, `resource`, `outcomes`, `unit`).  The other three transport a WHOLE
+-- `SpecBlock`, so none of them composes across `40_Lookup`/`60_GE2021`'s `unaryQROMSegCoh`, whose
+-- `assumes`/`ensures` agree byte for byte while their `requires` do not.
+import FormalRV.QParamSpec.BlockFieldCongr
+
 -- ★★★★★★ THE THREE `40_Lookup.prog` ROWS, at an arbitrary `c : Ctx`, generic in `d`, `W`, all four
 -- band bases, `posStride`, both slack parameters, the record base, `dim` and the table.
 import FormalRV.QParamSpec.Corpus.Lookup.Rows
