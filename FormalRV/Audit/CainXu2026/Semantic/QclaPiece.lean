@@ -225,7 +225,7 @@ theorem qclaPieceAdd_correct (F : Nat) (c : Ctx) (dim n lg qbase qanc : Nat)
         (by omega) hi hbz hbx).symm
     simp only [not_exists, not_and] at hxc
     rw [writeBits_stride_off (qbase + 1) 2 jx n _ w (fun i hi he => hxc i hi he)]
-    exact (cmpEnc0_off n (qbase + 2) (qbase + 1) 2 qanc (qanc + n + 1) jy jx w
+    exact (cmpEnc0_off (B := fun _ => false) n (qbase + 2) (qbase + 1) 2 qanc (qanc + n + 1) jy jx w
       (fun i hi => hyc i hi) (fun i hi => hxc i hi)
       (fun j hj => hac j (by omega))
       (fun y hy => by rw [show qanc + n + 1 + y = qanc + (n + 1 + y) from by ring]

@@ -3789,21 +3789,21 @@ theorem cmp_assumes : cxComputeReq.assumes = some { ket := .w cmpPre } := rfl
 theorem cmp_ensures : cxComputeReq.ensures = some { ket := .w cmpPost } := rfl
 
 /-- what `basisOf` makes of `cmpPre`. -/
-def cmpEnc0 (n qa qb st qz qx uv vv : Nat) : BasisFn :=
+def cmpEnc0 (n qa qb st qz qx uv vv : Nat) (B : BasisFn := fun _ => false) : BasisFn :=
   (strideWires qx 1 n).foldl (fun h w => setAt h w false)
     ((strideWires qz 1 (n + 1)).foldl (fun h w => setAt h w false)
       (writeBits (strideWires qb st n) vv
-        (writeBits (strideWires qa st n) uv (fun _ => false))))
+        (writeBits (strideWires qa st n) uv B)))
 
-theorem cmpEnc0_qx (n qa qb st qz qx uv vv w : Nat) (hw : w < n) :
-    cmpEnc0 n qa qb st qz qx uv vv (qx + w) = false := by
+theorem cmpEnc0_qx {B : BasisFn} (n qa qb st qz qx uv vv w : Nat) (hw : w < n) :
+    cmpEnc0 n qa qb st qz qx uv vv B (qx + w) = false := by
   refine foldl_setAtBit_mem false _ _ _ ?_
   simp only [strideWires, List.mem_map, List.mem_range]
   exact ⟨w, hw, by omega⟩
 
-theorem cmpEnc0_qz (n qa qb st qz qx uv vv j : Nat) (hj : j ≤ n)
+theorem cmpEnc0_qz {B : BasisFn} (n qa qb st qz qx uv vv j : Nat) (hj : j ≤ n)
     (hzx : ∀ w, w < n → ∀ i, i ≤ n → qx + w ≠ qz + i) :
-    cmpEnc0 n qa qb st qz qx uv vv (qz + j) = false := by
+    cmpEnc0 n qa qb st qz qx uv vv B (qz + j) = false := by
   rw [cmpEnc0, foldl_setAtBit_notMem false _ _ _ (by
     intro hmem
     simp only [strideWires, List.mem_map, List.mem_range] at hmem
@@ -3813,10 +3813,10 @@ theorem cmpEnc0_qz (n qa qb st qz qx uv vv j : Nat) (hj : j ≤ n)
   simp only [strideWires, List.mem_map, List.mem_range]
   exact ⟨j, by omega, by omega⟩
 
-theorem cmpEnc0_qb (n qa qb st qz qx uv vv i : Nat) (hst : 0 < st) (hi : i < n)
+theorem cmpEnc0_qb {B : BasisFn} (n qa qb st qz qx uv vv i : Nat) (hst : 0 < st) (hi : i < n)
     (hbz : ∀ a, a < n → ∀ b, b ≤ n → qb + st * a ≠ qz + b)
     (hbx : ∀ a, a < n → ∀ w, w < n → qb + st * a ≠ qx + w) :
-    cmpEnc0 n qa qb st qz qx uv vv (qb + st * i) = Nat.testBit vv i := by
+    cmpEnc0 n qa qb st qz qx uv vv B (qb + st * i) = Nat.testBit vv i := by
   rw [cmpEnc0, foldl_setAtBit_notMem false _ _ _ (by
       intro hmem
       simp only [strideWires, List.mem_map, List.mem_range] at hmem
@@ -3829,11 +3829,11 @@ theorem cmpEnc0_qb (n qa qb st qz qx uv vv i : Nat) (hst : 0 < st) (hi : i < n)
       exact hbz i hi j (by omega) (by omega)),
     writeBits_stride_at qb st vv hst n _ i hi]
 
-theorem cmpEnc0_qa (n qa qb st qz qx uv vv i : Nat) (hst : 0 < st) (hi : i < n)
+theorem cmpEnc0_qa {B : BasisFn} (n qa qb st qz qx uv vv i : Nat) (hst : 0 < st) (hi : i < n)
     (hab : ∀ a, a < n → ∀ b, b < n → qa + st * a ≠ qb + st * b)
     (haz : ∀ a, a < n → ∀ b, b ≤ n → qa + st * a ≠ qz + b)
     (hax : ∀ a, a < n → ∀ w, w < n → qa + st * a ≠ qx + w) :
-    cmpEnc0 n qa qb st qz qx uv vv (qa + st * i) = Nat.testBit uv i := by
+    cmpEnc0 n qa qb st qz qx uv vv B (qa + st * i) = Nat.testBit uv i := by
   rw [cmpEnc0, foldl_setAtBit_notMem false _ _ _ (by
       intro hmem
       simp only [strideWires, List.mem_map, List.mem_range] at hmem
@@ -4155,21 +4155,21 @@ the only cheap way to know that state is to say the forward circuit produced it.
 argument one band narrower. -/
 
 /-- what `basisOf` makes of `cmpPost`. -/
-def cmpEnc1 (n qa qb st qz qx uv pv zv : Nat) : BasisFn :=
+def cmpEnc1 (n qa qb st qz qx uv pv zv : Nat) (B : BasisFn := fun _ => false) : BasisFn :=
   (strideWires qx 1 n).foldl (fun h w => setAt h w false)
     (writeBits (strideWires qz 1 (n + 1)) zv
       (writeBits (strideWires qb st n) pv
-        (writeBits (strideWires qa st n) uv (fun _ => false))))
+        (writeBits (strideWires qa st n) uv B)))
 
-theorem cmpEnc1_qx (n qa qb st qz qx uv pv zv w : Nat) (hw : w < n) :
-    cmpEnc1 n qa qb st qz qx uv pv zv (qx + w) = false := by
+theorem cmpEnc1_qx {B : BasisFn} (n qa qb st qz qx uv pv zv w : Nat) (hw : w < n) :
+    cmpEnc1 n qa qb st qz qx uv pv zv B (qx + w) = false := by
   refine foldl_setAtBit_mem false _ _ _ ?_
   simp only [strideWires, List.mem_map, List.mem_range]
   exact ⟨w, hw, by omega⟩
 
-theorem cmpEnc1_qz (n qa qb st qz qx uv pv zv j : Nat) (hj : j ≤ n)
+theorem cmpEnc1_qz {B : BasisFn} (n qa qb st qz qx uv pv zv j : Nat) (hj : j ≤ n)
     (hzx : ∀ w, w < n → ∀ i, i ≤ n → qx + w ≠ qz + i) :
-    cmpEnc1 n qa qb st qz qx uv pv zv (qz + j) = Nat.testBit zv j := by
+    cmpEnc1 n qa qb st qz qx uv pv zv B (qz + j) = Nat.testBit zv j := by
   rw [cmpEnc1, foldl_setAtBit_notMem false _ _ _ (by
       intro hmem
       simp only [strideWires, List.mem_map, List.mem_range] at hmem
@@ -4178,10 +4178,10 @@ theorem cmpEnc1_qz (n qa qb st qz qx uv pv zv j : Nat) (hj : j ≤ n)
     show qz + j = qz + 1 * j from by ring,
     writeBits_stride_at qz 1 zv (by omega) (n + 1) _ j (by omega)]
 
-theorem cmpEnc1_qb (n qa qb st qz qx uv pv zv i : Nat) (hst : 0 < st) (hi : i < n)
+theorem cmpEnc1_qb {B : BasisFn} (n qa qb st qz qx uv pv zv i : Nat) (hst : 0 < st) (hi : i < n)
     (hbz : ∀ a, a < n → ∀ b, b ≤ n → qb + st * a ≠ qz + b)
     (hbx : ∀ a, a < n → ∀ w, w < n → qb + st * a ≠ qx + w) :
-    cmpEnc1 n qa qb st qz qx uv pv zv (qb + st * i) = Nat.testBit pv i := by
+    cmpEnc1 n qa qb st qz qx uv pv zv B (qb + st * i) = Nat.testBit pv i := by
   rw [cmpEnc1, foldl_setAtBit_notMem false _ _ _ (by
       intro hmem
       simp only [strideWires, List.mem_map, List.mem_range] at hmem
@@ -4191,11 +4191,11 @@ theorem cmpEnc1_qb (n qa qb st qz qx uv pv zv i : Nat) (hst : 0 < st) (hi : i < 
       (fun b hb he => hbz i hi b (by omega) (by omega)),
     writeBits_stride_at qb st pv hst n _ i hi]
 
-theorem cmpEnc1_qa (n qa qb st qz qx uv pv zv i : Nat) (hst : 0 < st) (hi : i < n)
+theorem cmpEnc1_qa {B : BasisFn} (n qa qb st qz qx uv pv zv i : Nat) (hst : 0 < st) (hi : i < n)
     (hab : ∀ a, a < n → ∀ b, b < n → qa + st * a ≠ qb + st * b)
     (haz : ∀ a, a < n → ∀ b, b ≤ n → qa + st * a ≠ qz + b)
     (hax : ∀ a, a < n → ∀ w, w < n → qa + st * a ≠ qx + w) :
-    cmpEnc1 n qa qb st qz qx uv pv zv (qa + st * i) = Nat.testBit uv i := by
+    cmpEnc1 n qa qb st qz qx uv pv zv B (qa + st * i) = Nat.testBit uv i := by
   rw [cmpEnc1, foldl_setAtBit_notMem false _ _ _ (by
       intro hmem
       simp only [strideWires, List.mem_map, List.mem_range] at hmem
@@ -4208,12 +4208,12 @@ theorem cmpEnc1_qa (n qa qb st qz qx uv pv zv i : Nat) (hst : 0 < st) (hi : i < 
     writeBits_stride_at qa st uv hst n _ i hi]
 
 /-- ★ off all four bands both encodings are `false`, whatever the values are. -/
-theorem cmpEnc1_off (n qa qb st qz qx uv pv zv w : Nat)
+theorem cmpEnc1_off {B : BasisFn} (n qa qb st qz qx uv pv zv w : Nat)
     (ha : ∀ i, i < n → w ≠ qa + st * i)
     (hb : ∀ i, i < n → w ≠ qb + st * i)
     (hz : ∀ j, j ≤ n → w ≠ qz + j)
     (hx : ∀ v, v < n → w ≠ qx + v) :
-    cmpEnc1 n qa qb st qz qx uv pv zv w = false := by
+    cmpEnc1 n qa qb st qz qx uv pv zv B w = B w := by
   rw [cmpEnc1, foldl_setAtBit_notMem false _ _ _ (by
       intro hmem
       simp only [strideWires, List.mem_map, List.mem_range] at hmem
@@ -4223,12 +4223,12 @@ theorem cmpEnc1_off (n qa qb st qz qx uv pv zv w : Nat)
     writeBits_stride_off qb st pv n _ w (fun i hi he => hb i hi he),
     writeBits_stride_off qa st uv n _ w (fun i hi he => ha i hi he)]
 
-theorem cmpEnc0_off (n qa qb st qz qx uv vv w : Nat)
+theorem cmpEnc0_off {B : BasisFn} (n qa qb st qz qx uv vv w : Nat)
     (ha : ∀ i, i < n → w ≠ qa + st * i)
     (hb : ∀ i, i < n → w ≠ qb + st * i)
     (hz : ∀ j, j ≤ n → w ≠ qz + j)
     (hx : ∀ v, v < n → w ≠ qx + v) :
-    cmpEnc0 n qa qb st qz qx uv vv w = false := by
+    cmpEnc0 n qa qb st qz qx uv vv B w = B w := by
   rw [cmpEnc0, foldl_setAtBit_notMem false _ _ _ (by
       intro hmem
       simp only [strideWires, List.mem_map, List.mem_range] at hmem
@@ -4271,7 +4271,7 @@ theorem computeGate_off (n lg qa qb st qz qx : Nat) (f : BasisFn) (w : Nat)
 set_option maxHeartbeats 4000000 in
 /-- ★★★★★★ **THE CIRCUIT TAKES ONE ENCODING TO THE OTHER**, at every wire.  ⚠ FIVE CASES now, not
 four: `qa` joins the three bands of §21, and it is the one band the circuit only READS. -/
-theorem computeGate_enc (n lg qa qb st qz qx uv vv : Nat)
+theorem computeGate_enc {B : BasisFn} (n lg qa qb st qz qx uv vv : Nat)
     (hst : 0 < st) (h1n : 1 < n) (hlo : 2 ^ lg ≤ n) (hhi : n < 2 * 2 ^ lg)
     (hu : uv < 2 ^ n) (hv : vv < 2 ^ n)
     (hab : ∀ i, i < n → ∀ j, j < n → qa + st * i ≠ qb + st * j)
@@ -4280,10 +4280,10 @@ theorem computeGate_enc (n lg qa qb st qz qx uv vv : Nat)
     (hax : ∀ i, i < n → ∀ w, w < n → qa + st * i ≠ qx + w)
     (hbx : ∀ i, i < n → ∀ w, w < n → qb + st * i ≠ qx + w)
     (hzx : ∀ w, w < n → ∀ j, j ≤ n → qx + w ≠ qz + j) :
-    Gate.applyNat (computeGate n lg qa qb st qz qx) (cmpEnc0 n qa qb st qz qx uv vv)
-      = cmpEnc1 n qa qb st qz qx uv (cmpP n uv vv) (bitWord (carryAtB uv vv) (n + 1)) := by
+    Gate.applyNat (computeGate n lg qa qb st qz qx) (cmpEnc0 n qa qb st qz qx uv vv B)
+      = cmpEnc1 n qa qb st qz qx uv (cmpP n uv vv) (bitWord (carryAtB uv vv) (n + 1)) B := by
   have hact := computeGate_action n lg qa qb st qz qx uv vv hst h1n hlo hhi hu hv
-    hab haz hbz hax hbx hzx (cmpEnc0 n qa qb st qz qx uv vv)
+    hab haz hbz hax hbx hzx (cmpEnc0 n qa qb st qz qx uv vv B)
     (fun i hi => cmpEnc0_qa n qa qb st qz qx uv vv i hst hi hab haz hax)
     (fun i hi => cmpEnc0_qb n qa qb st qz qx uv vv i hst hi hbz hbx)
     (fun j hj => cmpEnc0_qz n qa qb st qz qx uv vv j hj hzx)
@@ -4356,7 +4356,7 @@ theorem computeInv_cancels (n lg qa qb st qz qx : Nat) (hst : 0 < st)
         exact hbz i hi (1 + j) (by omega)) f]
 
 /-- ★★★★★ **THE INVERSE ROW'S CONTENT, FOR FREE** — §38 and the cancellation, nothing else. -/
-theorem computeInvGate_enc (n lg qa qb st qz qx uv vv : Nat)
+theorem computeInvGate_enc {B : BasisFn} (n lg qa qb st qz qx uv vv : Nat)
     (hst : 0 < st) (h1n : 1 < n) (hlo : 2 ^ lg ≤ n) (hhi : n < 2 * 2 ^ lg)
     (hu : uv < 2 ^ n) (hv : vv < 2 ^ n)
     (hab : ∀ i, i < n → ∀ j, j < n → qa + st * i ≠ qb + st * j)
@@ -4366,8 +4366,8 @@ theorem computeInvGate_enc (n lg qa qb st qz qx uv vv : Nat)
     (hbx : ∀ i, i < n → ∀ w, w < n → qb + st * i ≠ qx + w)
     (hzx : ∀ w, w < n → ∀ j, j ≤ n → qx + w ≠ qz + j) :
     Gate.applyNat (computeInvGate n lg qa qb st qz qx)
-        (cmpEnc1 n qa qb st qz qx uv (cmpP n uv vv) (bitWord (carryAtB uv vv) (n + 1)))
-      = cmpEnc0 n qa qb st qz qx uv vv := by
+        (cmpEnc1 n qa qb st qz qx uv (cmpP n uv vv) (bitWord (carryAtB uv vv) (n + 1)) B)
+      = cmpEnc0 n qa qb st qz qx uv vv B := by
   rw [← computeGate_enc n lg qa qb st qz qx uv vv hst h1n hlo hhi hu hv
     hab haz hbz hax hbx hzx]
   exact computeInv_cancels n lg qa qb st qz qx hst hab haz hbz hbx hzx _
@@ -5267,7 +5267,7 @@ full `BasisFn` equality (`hC`) at that point, and that is why every intermediate
 fact and not just four band facts. -/
 
 set_option maxHeartbeats 16000000 in
-theorem inPlaceGate_action (n lg qa qb st qz qx u v : Nat)
+theorem inPlaceGate_action {B : BasisFn} (n lg qa qb st qz qx u v : Nat)
     (hst : 0 < st) (h2n : 2 < n) (hlo : 2 ^ lg ≤ n) (hhi : n < 2 * 2 ^ lg)
     (hu : u < 2 ^ n) (hv : v < 2 ^ n)
     (hab : ∀ i, i < n → ∀ j, j < n → qa + st * i ≠ qb + st * j)
@@ -5276,8 +5276,8 @@ theorem inPlaceGate_action (n lg qa qb st qz qx u v : Nat)
     (hax : ∀ i, i < n → ∀ w, w < n → qa + st * i ≠ qx + w)
     (hbx : ∀ i, i < n → ∀ w, w < n → qb + st * i ≠ qx + w)
     (hzx : ∀ w, w < n → ∀ j, j ≤ n → qx + w ≠ qz + j) :
-    Gate.applyNat (inPlaceGate n lg qa qb st qz qx) (cmpEnc0 n qa qb st qz qx u v)
-      = cmpEnc1 n qa qb st qz qx u ((u + v) % 2 ^ n) 0 := by
+    Gate.applyNat (inPlaceGate n lg qa qb st qz qx) (cmpEnc0 n qa qb st qz qx u v B)
+      = cmpEnc1 n qa qb st qz qx u ((u + v) % 2 ^ n) 0 B := by
   obtain ⟨hlo', hhi'⟩ := lgIn_bounds n lg h2n hlo hhi
   set L : Nat := lgIn n lg with hL
   set s : Nat := (u + v) % 2 ^ n with hs
@@ -5298,7 +5298,7 @@ theorem inPlaceGate_action (n lg qa qb st qz qx u v : Nat)
   have hZW : ∀ j, j ≤ n - 1 → carryAtB u W j = carryAtB u v j :=
     carryAtB_congr_of_compl_sum u v W (n - 1) (fun i hi => by
       rw [hWbit i hi, hsbit i (by omega)])
-  set f0 : BasisFn := cmpEnc0 n qa qb st qz qx u v with hf0
+  set f0 : BasisFn := cmpEnc0 n qa qb st qz qx u v B with hf0
   have h0a : ∀ i, i < n → f0 (qa + st * i) = Nat.testBit u i :=
     fun i hi => cmpEnc0_qa n qa qb st qz qx u v i hst hi hab haz hax
   have h0b : ∀ i, i < n → f0 (qb + st * i) = Nat.testBit v i :=
@@ -5510,7 +5510,7 @@ theorem inPlaceGate_action (n lg qa qb st qz qx u v : Nat)
       exact h5b i hi
   -- ★ …and OFF all four bands nothing has moved, which stage 7 needs
   have h6off : ∀ w, (∀ i, i < n → w ≠ qa + st * i) → (∀ i, i < n → w ≠ qb + st * i) →
-      (∀ j, j ≤ n → w ≠ qz + j) → (∀ y, y < n → w ≠ qx + y) → f6 w = false := by
+      (∀ j, j ≤ n → w ≠ qz + j) → (∀ y, y < n → w ≠ qx + y) → f6 w = B w := by
     intro w ha hb hz hx
     rw [hf6, cxLevel_off _ _ _ _ f5 _ (n - 2) (fun k hk => by
         rw [show qb + st + st * k = qb + st * (1 + k) from by ring]
@@ -5539,7 +5539,7 @@ theorem inPlaceGate_action (n lg qa qb st qz qx u v : Nat)
   --   every bit it reads.
   set u2 : Nat := u % 2 ^ (n - 1) with hu2
   set W2 : Nat := W % 2 ^ (n - 1) with hW2
-  set h7 : BasisFn := cmpEnc1 n qa qb st qz qx u W 0 with hh7
+  set h7 : BasisFn := cmpEnc1 n qa qb st qz qx u W 0 B with hh7
   have hu2b : ∀ i, i < n - 1 → Nat.testBit u2 i = Nat.testBit u i := by
     intro i hi; rw [hu2, Nat.testBit_mod_two_pow]; simp [hi]
   have hW2b : ∀ i, i < n - 1 → Nat.testBit W2 i = Nat.testBit W i := by
