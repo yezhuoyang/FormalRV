@@ -26,6 +26,7 @@
 -/
 import FormalRV.PPM.Proofs.RotCompose
 import FormalRV.PPM.Proofs.PrimerMz
+import FormalRV.QParam.Ex1_ParallelH
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -850,6 +851,61 @@ theorem forRange_lower {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (v : String)
 #print axioms hCellSymFlat_width
 #print axioms nparH_alloc
 #print axioms forRange_lower
+
+
+/-! ## §14 ★★★★★ **THE CHAIN'S PRODUCT IS THE BAND MATRIX**
+
+★ `chainU` folds `U k * a` (later on the left) and `Ex1.bandMat` recurses
+`k+1 ↦ pad_u (base+k) H * bandMat k`.  Same recursion, so the two agree by induction — and that is
+what lets the loop's channel be handed to `specTriple_of_hband`'s mathematics, which is stated
+about `bandMat`. -/
+
+theorem chainU_eq_bandMat (dim base : Nat) :
+    ∀ n : Nat,
+      RotCompose.chainU dim (fun k => pad_u dim (base + k) hMatrix) (List.range n)
+        = FormalRV.QParam.Ex1.bandMat dim base n
+  | 0 => rfl
+  | n + 1 => by
+      rw [List.range_succ, RotCompose.chainU_snoc, chainU_eq_bandMat dim base n]
+      rfl
+
+#print axioms chainU_eq_bandMat
+
+
+/-! ## §15 ★★★★★ **THE `hperm` OBLIGATION, GENERICALLY**
+
+★ `RotCompose.chain_forgets` asks, for every trip `k`, that the whole junk set SPLIT as
+`S k ++ Rest`.  With one trip's records per `k` that is a statement about pulling one block out of
+a `flatMap` — pure list surgery, and worth doing once rather than at each call site.
+
+⚠ THE SHARED ANCILLA IS WHY THIS IS NOT JUST `flatMap`.  Every trip's own set contains `A`, but the
+composite must contain it ONCE (`RotCompose` §8: the junk set is constant across the induction and
+needs `A` only once, each `Rest_k` then having none).  So the pivot lemma is applied to the RECORDS
+and `A` is carried alongside. -/
+
+/-- ★ Pull one block out of a `flatMap`: whatever `L` is, an element `k` of it contributes a
+contiguous `f k` that can be brought to the front. -/
+theorem flatMap_perm_pivot {α β : Type} (f : α → List β) (L : List α) (k : α) (hk : k ∈ L) :
+    ∃ Rest : List β, (L.flatMap f).Perm (f k ++ Rest) := by
+  obtain ⟨s, t, rfl⟩ := List.append_of_mem hk
+  refine ⟨s.flatMap f ++ t.flatMap f, ?_⟩
+  simp only [List.flatMap_append, List.flatMap_cons]
+  -- ⚠ the `~` notation for `List.Perm` is scoped and NOT in scope here; use the combinators.
+  rw [← List.append_assoc, ← List.append_assoc]
+  exact List.Perm.append_right _ List.perm_append_comm
+
+/-- ★★★★★ **AND WITH THE SHARED ANCILLA CARRIED.**  This is exactly `chain_forgets`'s `hperm`,
+for a junk set built as "every trip's records, then `A` once". -/
+theorem flatMap_perm_pivot_with_ancilla {α : Type} (R : α → List Nat) (L : List α) (A : Nat)
+    (k : α) (hk : k ∈ L) :
+    ∃ Rest : List Nat, (L.flatMap R ++ [A]).Perm ((R k ++ [A]) ++ Rest) := by
+  obtain ⟨Rest, hRest⟩ := flatMap_perm_pivot R L k hk
+  refine ⟨Rest, (hRest.append_right [A]).trans ?_⟩
+  rw [List.append_assoc, List.append_assoc]
+  exact List.Perm.append_left _ List.perm_append_comm
+
+#print axioms flatMap_perm_pivot
+#print axioms flatMap_perm_pivot_with_ancilla
 
 #print axioms useq3_congr
 #print axioms hCellSym_alloc
