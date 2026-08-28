@@ -512,4 +512,442 @@ theorem cmpEnc1_zero_eq_cmpEnc0 (n qa qb st qz qx uv pv : Nat) (B : BasisFn) (hs
 def ctrlEnc (n qc qa qb st qz qx qm qcat : Nat) (d : Bool) (u v mv cv : Nat) : BasisFn :=
   cmpEnc0 n qm qb st qz qx mv v (ctrlB qc qa qcat st n d u cv)
 
+
+/-! ## §5 THE SEVEN-WAY CASE SPLIT, WRITTEN ONCE
+
+★ Five stages each need "these two states agree everywhere", and every one of them would otherwise
+repeat the same `by_cases` tower over seven bands.  `band7_ext` is that tower, once. -/
+
+theorem band7_ext (n qc qa qb st qz qx qm qcat : Nat) (f g : BasisFn)
+    (hc : f qc = g qc)
+    (ha : ∀ i, i < n → f (qa + st * i) = g (qa + st * i))
+    (hb : ∀ i, i < n → f (qb + st * i) = g (qb + st * i))
+    (hm : ∀ i, i < n → f (qm + st * i) = g (qm + st * i))
+    (hz : ∀ j, j ≤ n → f (qz + j) = g (qz + j))
+    (hx : ∀ y, y < n → f (qx + y) = g (qx + y))
+    (hcat : ∀ j, j < n → f (qcat + j) = g (qcat + j))
+    (hoff : ∀ w, w ≠ qc → (∀ i, i < n → w ≠ qa + st * i) → (∀ i, i < n → w ≠ qb + st * i) →
+      (∀ i, i < n → w ≠ qm + st * i) → (∀ j, j ≤ n → w ≠ qz + j) →
+      (∀ y, y < n → w ≠ qx + y) → (∀ j, j < n → w ≠ qcat + j) → f w = g w) :
+    f = g := by
+  funext w
+  by_cases h1 : ∃ y, y < n ∧ w = qx + y
+  · obtain ⟨y, hy, rfl⟩ := h1; exact hx y hy
+  by_cases h2 : ∃ j, j ≤ n ∧ w = qz + j
+  · obtain ⟨j, hj, rfl⟩ := h2; exact hz j hj
+  by_cases h3 : ∃ i, i < n ∧ w = qb + st * i
+  · obtain ⟨i, hi, rfl⟩ := h3; exact hb i hi
+  by_cases h4 : ∃ i, i < n ∧ w = qm + st * i
+  · obtain ⟨i, hi, rfl⟩ := h4; exact hm i hi
+  by_cases h5 : ∃ i, i < n ∧ w = qa + st * i
+  · obtain ⟨i, hi, rfl⟩ := h5; exact ha i hi
+  by_cases h6 : ∃ j, j < n ∧ w = qcat + j
+  · obtain ⟨j, hj, rfl⟩ := h6; exact hcat j hj
+  by_cases h7 : w = qc
+  · subst h7; exact hc
+  · simp only [not_exists, not_and] at h1 h2 h3 h4 h5 h6
+    exact hoff w h7 (fun i hi => h5 i hi) (fun i hi => h3 i hi) (fun i hi => h4 i hi)
+      (fun j hj => h2 j hj) (fun y hy => h1 y hy) (fun j hj => h6 j hj)
+
+/-! ### §5a THE SEVEN READS OF `ctrlEnc` -/
+
+section CtrlReads
+variable (n qc qa qb st qz qx qm qcat : Nat) (d : Bool) (u v mv cv : Nat)
+
+theorem ctrlEnc_qx (y : Nat) (hy : y < n) :
+    ctrlEnc n qc qa qb st qz qx qm qcat d u v mv cv (qx + y) = false :=
+  cmpEnc0_qx n qm qb st qz qx mv v y hy
+
+theorem ctrlEnc_qz (j : Nat) (hj : j ≤ n)
+    (hzx : ∀ y, y < n → ∀ i, i ≤ n → qx + y ≠ qz + i) :
+    ctrlEnc n qc qa qb st qz qx qm qcat d u v mv cv (qz + j) = false :=
+  cmpEnc0_qz n qm qb st qz qx mv v j hj hzx
+
+theorem ctrlEnc_qb (i : Nat) (hst : 0 < st) (hi : i < n)
+    (hbz : ∀ a, a < n → ∀ b, b ≤ n → qb + st * a ≠ qz + b)
+    (hbx : ∀ a, a < n → ∀ y, y < n → qb + st * a ≠ qx + y) :
+    ctrlEnc n qc qa qb st qz qx qm qcat d u v mv cv (qb + st * i) = Nat.testBit v i :=
+  cmpEnc0_qb n qm qb st qz qx mv v i hst hi hbz hbx
+
+theorem ctrlEnc_qm (i : Nat) (hst : 0 < st) (hi : i < n)
+    (hmb : ∀ a, a < n → ∀ b, b < n → qm + st * a ≠ qb + st * b)
+    (hmz : ∀ a, a < n → ∀ b, b ≤ n → qm + st * a ≠ qz + b)
+    (hmx : ∀ a, a < n → ∀ y, y < n → qm + st * a ≠ qx + y) :
+    ctrlEnc n qc qa qb st qz qx qm qcat d u v mv cv (qm + st * i) = Nat.testBit mv i :=
+  cmpEnc0_qa n qm qb st qz qx mv v i hst hi hmb hmz hmx
+
+end CtrlReads
+
+/-- ★ the three OUTER bands are read through the base, so each needs the inner four to miss it. -/
+theorem ctrlEnc_outer (n qc qa qb st qz qx qm qcat : Nat) (d : Bool) (u v mv cv w : Nat)
+    (hwm : ∀ i, i < n → w ≠ qm + st * i) (hwb : ∀ i, i < n → w ≠ qb + st * i)
+    (hwz : ∀ j, j ≤ n → w ≠ qz + j) (hwx : ∀ y, y < n → w ≠ qx + y) :
+    ctrlEnc n qc qa qb st qz qx qm qcat d u v mv cv w
+      = ctrlB qc qa qcat st n d u cv w :=
+  cmpEnc0_off n qm qb st qz qx mv v w hwm hwb hwz hwx
+
+
+/-! ## §6 WHAT `qclaCtrlInPlace` COMPUTES
+
+★ FIVE STAGES, AND ONLY THE MIDDLE ONE DOES ARITHMETIC.  Stages 1/5 move the control bit into and
+out of the fan-out band; stages 2/4 write and unwrite `d·u` on the mask register; stage 3 is
+`qclaInPlace` verbatim, on a base that carries the other three bands.
+
+⚠ THE HYPOTHESIS LIST IS 21 SEPARATIONS AND THAT IS NOT PADDING — seven bands is 21 pairs, and
+the artifact stated eleven of them until this row was written. -/
+
+/-- ★ a control bit below 2 multiplies bitwise. -/
+theorem testBit_mul_ctrl (dn u k : Nat) (hd : dn < 2) :
+    Nat.testBit (dn * u) k = (Nat.testBit dn 0 && Nat.testBit u k) := by
+  interval_cases dn <;> simp
+
+theorem mul_ctrl_lt (dn u n : Nat) (hd : dn < 2) (hu : u < 2 ^ n) : dn * u < 2 ^ n := by
+  interval_cases dn
+  · simpa using Nat.two_pow_pos n
+  · simpa using hu
+
+
+/-- ★ the three OUTER reads, hoisted so BOTH the action and the row can use them. -/
+theorem ctrlEnc_qa (n qc qa qb st qz qx qm qcat : Nat) (d : Bool) (u v mv cv i : Nat)
+    (hst : 0 < st) (hi : i < n)
+    (hma : ∀ a, a < n → ∀ b, b < n → qm + st * a ≠ qa + st * b)
+    (hab : ∀ a, a < n → ∀ b, b < n → qa + st * a ≠ qb + st * b)
+    (haz : ∀ a, a < n → ∀ j, j ≤ n → qa + st * a ≠ qz + j)
+    (hax : ∀ a, a < n → ∀ y, y < n → qa + st * a ≠ qx + y)
+    (hcata : ∀ j, j < n → ∀ a, a < n → qcat + j ≠ qa + st * a) :
+    ctrlEnc n qc qa qb st qz qx qm qcat d u v mv cv (qa + st * i) = Nat.testBit u i := by
+  rw [ctrlEnc_outer n qc qa qb st qz qx qm qcat d u v mv cv _
+      (fun k hk => (hma k hk i hi).symm) (fun k hk => hab i hi k hk)
+      (fun j hj => haz i hi j hj) (fun y hy => hax i hi y hy),
+    ctrlB_qa qc qa qcat st n d u cv i hst hi (fun b hb a ha => (hcata b hb a ha).symm)]
+
+theorem ctrlEnc_qcat (n qc qa qb st qz qx qm qcat : Nat) (d : Bool) (u v mv cv j : Nat)
+    (hj : j < n)
+    (hcatm : ∀ a, a < n → ∀ b, b < n → qcat + a ≠ qm + st * b)
+    (hcatb : ∀ a, a < n → ∀ b, b < n → qcat + a ≠ qb + st * b)
+    (hcatz : ∀ a, a < n → ∀ b, b ≤ n → qcat + a ≠ qz + b)
+    (hcatx : ∀ a, a < n → ∀ y, y < n → qcat + a ≠ qx + y) :
+    ctrlEnc n qc qa qb st qz qx qm qcat d u v mv cv (qcat + j) = Nat.testBit cv j := by
+  rw [ctrlEnc_outer n qc qa qb st qz qx qm qcat d u v mv cv _
+      (fun k hk => hcatm j hj k hk) (fun k hk => hcatb j hj k hk)
+      (fun i hi => hcatz j hj i hi) (fun y hy => hcatx j hj y hy),
+    ctrlB_qcat qc qa qcat st n d u cv j hj]
+
+theorem ctrlEnc_qc (n qc qa qb st qz qx qm qcat : Nat) (d : Bool) (u v mv cv : Nat)
+    (hcm : ∀ i, i < n → qc ≠ qm + st * i) (hcb : ∀ i, i < n → qc ≠ qb + st * i)
+    (hcz : ∀ j, j ≤ n → qc ≠ qz + j) (hcx : ∀ y, y < n → qc ≠ qx + y)
+    (hca : ∀ i, i < n → qc ≠ qa + st * i) (hccat : ∀ i, i < n → qc ≠ qcat + i) :
+    ctrlEnc n qc qa qb st qz qx qm qcat d u v mv cv qc = d := by
+  rw [ctrlEnc_outer n qc qa qb st qz qx qm qcat d u v mv cv _ hcm hcb hcz hcx,
+    ctrlB_qc qc qa qcat st n d u cv hca hccat]
+
+theorem ctrlEnc_off (n qc qa qb st qz qx qm qcat : Nat) (d : Bool) (u v mv cv w : Nat)
+    (hc : w ≠ qc) (ha : ∀ i, i < n → w ≠ qa + st * i) (hb : ∀ i, i < n → w ≠ qb + st * i)
+    (hm : ∀ i, i < n → w ≠ qm + st * i) (hz : ∀ j, j ≤ n → w ≠ qz + j)
+    (hx : ∀ y, y < n → w ≠ qx + y) (hcat : ∀ j, j < n → w ≠ qcat + j) :
+    ctrlEnc n qc qa qb st qz qx qm qcat d u v mv cv w = false := by
+  rw [ctrlEnc_outer n qc qa qb st qz qx qm qcat d u v mv cv w hm hb hz hx,
+    ctrlB_off qc qa qcat st n d u cv w ha hcat hc]
+
+/-! ### §5b WELL-TYPEDNESS -/
+
+theorem fanTree_wellTyped (dim qcat : Nat) (h0 : 0 < dim) (m : Nat)
+    (hfit : ∀ j, j < m → qcat + (j + 1) < dim) :
+    Gate.WellTyped dim (fanTree qcat m) :=
+  ascGate_wellTyped (fanCell qcat) h0 m (fun j hj =>
+    ⟨by have := hfit j hj; have : j / 2 ≤ j := Nat.div_le_self j 2; omega,
+     hfit j hj,
+     by have : j / 2 ≤ j := Nat.div_le_self j 2; omega⟩)
+
+theorem ctrlInPlaceGate_wellTyped (dim n lg qc qa qb st qz qx qm qcat : Nat)
+    (hst : 0 < st) (h2n : 2 < n) (hlo : 2 ^ lg ≤ n) (hhi : n < 2 * 2 ^ lg)
+    (hcd : qc < dim) (hcatd : qcat + n ≤ dim) (hmd : qm + st * n ≤ dim)
+    (had : qa + st * n ≤ dim) (hbd : qb + st * n ≤ dim)
+    (hzd : qz + n + 1 ≤ dim) (hxd : qx + n ≤ dim)
+    (hmb : ∀ i, i < n → ∀ j, j < n → qm + st * i ≠ qb + st * j)
+    (hma : ∀ i, i < n → ∀ j, j < n → qm + st * i ≠ qa + st * j)
+    (hmz : ∀ i, i < n → ∀ j, j ≤ n → qm + st * i ≠ qz + j)
+    (hbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
+    (hmx : ∀ i, i < n → ∀ y, y < n → qm + st * i ≠ qx + y)
+    (hbx : ∀ i, i < n → ∀ y, y < n → qb + st * i ≠ qx + y)
+    (hzx : ∀ y, y < n → ∀ j, j ≤ n → qx + y ≠ qz + j)
+    (hcata : ∀ i, i < n → ∀ j, j < n → qcat + i ≠ qa + st * j)
+    (hcatm : ∀ i, i < n → ∀ j, j < n → qcat + i ≠ qm + st * j)
+    (hccat : ∀ i, i < n → qc ≠ qcat + i) :
+    Gate.WellTyped dim (ctrlInPlaceGate n lg qc qa qb st qz qx qm qcat) := by
+  have h0d : 0 < dim := by omega
+  have hcatf : ∀ j, j < n → qcat + j < dim := by intro j hj; omega
+  have hmf : ∀ i, i < n → qm + st * i < dim := by
+    intro i hi
+    have : st * i < st * n := (Nat.mul_lt_mul_left hst).mpr hi
+    omega
+  have haf : ∀ i, i < n → qa + st * i < dim := by
+    intro i hi
+    have : st * i < st * n := (Nat.mul_lt_mul_left hst).mpr hi
+    omega
+  have hip := inPlaceGate_wellTyped dim n lg qm qb st qz qx hst h2n hlo hhi hmd hbd hzd hxd
+    hmb hmz hbz hbx hzx
+  have hmask : Gate.WellTyped dim (maskGate n qcat qa st qm) := by
+    refine ccxLevel_wellTyped dim _ _ _ _ _ _ h0d _ (fun k hk => ?_)
+    refine ⟨by rw [Nat.one_mul]; exact hcatf k hk, haf k hk, hmf k hk, ?_, ?_, ?_⟩
+    · rw [Nat.one_mul]; exact hcata k hk k hk
+    · rw [Nat.one_mul]; exact hcatm k hk k hk
+    · exact (hma k hk k hk).symm
+  have hcx : Gate.WellTyped dim (Gate.CX qc qcat) :=
+    ⟨hcd, hcatf 0 (by omega), by have := hccat 0 (by omega); omega⟩
+  have htree : Gate.WellTyped dim (fanTree qcat (n - 1)) :=
+    fanTree_wellTyped dim qcat h0d (n - 1) (fun j hj => hcatf (j + 1) (by omega))
+  refine ⟨⟨hcx, htree⟩, hmask, hip, hmask, ?_, hcx⟩
+  refine downGate_wellTyped (fanInvCell qcat) n Gate.I h0d (fun k hk => ?_)
+  cases k with
+  | zero => exact h0d
+  | succ j =>
+      have hdiv : j / 2 ≤ j := Nat.div_le_self j 2
+      exact ⟨by have := hcatf (j + 1) hk; omega, hcatf (j + 1) hk, by omega⟩
+
+/-- ★ a word is DETERMINED by its bits below its width. -/
+theorem bitWord_eq_of_testBit (x n : Nat) (f : Nat → Bool) (hx : x < 2 ^ n)
+    (h : ∀ i, i < n → f i = Nat.testBit x i) : bitWord f n = x := by
+  refine Nat.eq_of_testBit_eq (fun i => ?_)
+  rcases Nat.lt_or_ge i n with hi | hi
+  · rw [testBit_bitWord f n i hi, h i hi]
+  · rw [testBit_bitWord_high f n i hi,
+      Nat.testBit_lt_two_pow (lt_of_lt_of_le hx (Nat.pow_le_pow_right (by omega) hi))]
+
+set_option maxHeartbeats 16000000 in
+theorem ctrlInPlaceGate_action (n lg qc qa qb st qz qx qm qcat dn u v : Nat)
+    (hst : 0 < st) (h2n : 2 < n) (hlo : 2 ^ lg ≤ n) (hhi : n < 2 * 2 ^ lg)
+    (hd : dn < 2) (hu : u < 2 ^ n) (hv : v < 2 ^ n)
+    (hab : ∀ i, i < n → ∀ j, j < n → qa + st * i ≠ qb + st * j)
+    (hmb : ∀ i, i < n → ∀ j, j < n → qm + st * i ≠ qb + st * j)
+    (hma : ∀ i, i < n → ∀ j, j < n → qm + st * i ≠ qa + st * j)
+    (hmz : ∀ i, i < n → ∀ j, j ≤ n → qm + st * i ≠ qz + j)
+    (hbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
+    (hmx : ∀ i, i < n → ∀ y, y < n → qm + st * i ≠ qx + y)
+    (hbx : ∀ i, i < n → ∀ y, y < n → qb + st * i ≠ qx + y)
+    (hzx : ∀ y, y < n → ∀ j, j ≤ n → qx + y ≠ qz + j)
+    (haz : ∀ i, i < n → ∀ j, j ≤ n → qa + st * i ≠ qz + j)
+    (hax : ∀ i, i < n → ∀ y, y < n → qa + st * i ≠ qx + y)
+    (hcata : ∀ i, i < n → ∀ j, j < n → qcat + i ≠ qa + st * j)
+    (hcatm : ∀ i, i < n → ∀ j, j < n → qcat + i ≠ qm + st * j)
+    (hccat : ∀ i, i < n → qc ≠ qcat + i)
+    (hcatb : ∀ i, i < n → ∀ j, j < n → qcat + i ≠ qb + st * j)
+    (hcatz : ∀ i, i < n → ∀ j, j ≤ n → qcat + i ≠ qz + j)
+    (hcatx : ∀ i, i < n → ∀ y, y < n → qcat + i ≠ qx + y)
+    (hca : ∀ i, i < n → qc ≠ qa + st * i)
+    (hcb : ∀ i, i < n → qc ≠ qb + st * i)
+    (hcm : ∀ i, i < n → qc ≠ qm + st * i)
+    (hcz : ∀ j, j ≤ n → qc ≠ qz + j)
+    (hcx : ∀ y, y < n → qc ≠ qx + y) :
+    Gate.applyNat (ctrlInPlaceGate n lg qc qa qb st qz qx qm qcat)
+        (ctrlEnc n qc qa qb st qz qx qm qcat (Nat.testBit dn 0) u v 0 0)
+      = ctrlEnc n qc qa qb st qz qx qm qcat (Nat.testBit dn 0) u ((v + dn * u) % 2 ^ n) 0 0 := by
+  set d : Bool := Nat.testBit dn 0 with hdd
+  set D : Nat := bitWord (fun _ => d) n with hD
+  have hDb : ∀ j, j < n → Nat.testBit D j = d := fun j hj => testBit_bitWord _ n j hj
+  -- ═══ the seven reads, once ═══
+  have rqx : ∀ (vv mv cv y : Nat), y < n →
+      ctrlEnc n qc qa qb st qz qx qm qcat d u vv mv cv (qx + y) = false :=
+    fun vv mv cv y hy => ctrlEnc_qx n qc qa qb st qz qx qm qcat d u vv mv cv y hy
+  have rqz : ∀ (vv mv cv j : Nat), j ≤ n →
+      ctrlEnc n qc qa qb st qz qx qm qcat d u vv mv cv (qz + j) = false :=
+    fun vv mv cv j hj => ctrlEnc_qz n qc qa qb st qz qx qm qcat d u vv mv cv j hj hzx
+  have rqb : ∀ (vv mv cv i : Nat), i < n →
+      ctrlEnc n qc qa qb st qz qx qm qcat d u vv mv cv (qb + st * i) = Nat.testBit vv i :=
+    fun vv mv cv i hi => ctrlEnc_qb n qc qa qb st qz qx qm qcat d u vv mv cv i hst hi hbz hbx
+  have rqm : ∀ (vv mv cv i : Nat), i < n →
+      ctrlEnc n qc qa qb st qz qx qm qcat d u vv mv cv (qm + st * i) = Nat.testBit mv i :=
+    fun vv mv cv i hi => ctrlEnc_qm n qc qa qb st qz qx qm qcat d u vv mv cv i hst hi hmb hmz hmx
+  have rqa : ∀ (vv mv cv i : Nat), i < n →
+      ctrlEnc n qc qa qb st qz qx qm qcat d u vv mv cv (qa + st * i) = Nat.testBit u i := by
+    intro vv mv cv i hi
+    rw [ctrlEnc_outer n qc qa qb st qz qx qm qcat d u vv mv cv _
+        (fun k hk => (hma k hk i hi).symm) (fun k hk => hab i hi k hk)
+        (fun j hj => haz i hi j hj) (fun y hy => hax i hi y hy),
+      ctrlB_qa qc qa qcat st n d u cv i hst hi (fun b hb a ha => (hcata b hb a ha).symm)]
+  have rqcat : ∀ (vv mv cv j : Nat), j < n →
+      ctrlEnc n qc qa qb st qz qx qm qcat d u vv mv cv (qcat + j) = Nat.testBit cv j := by
+    intro vv mv cv j hj
+    rw [ctrlEnc_outer n qc qa qb st qz qx qm qcat d u vv mv cv _
+        (fun k hk => hcatm j hj k hk) (fun k hk => hcatb j hj k hk)
+        (fun i hi => hcatz j hj i hi) (fun y hy => hcatx j hj y hy),
+      ctrlB_qcat qc qa qcat st n d u cv j hj]
+  have rqc : ∀ (vv mv cv : Nat),
+      ctrlEnc n qc qa qb st qz qx qm qcat d u vv mv cv qc = d := by
+    intro vv mv cv
+    rw [ctrlEnc_outer n qc qa qb st qz qx qm qcat d u vv mv cv _
+        (fun k hk => hcm k hk) (fun k hk => hcb k hk) (fun j hj => hcz j hj)
+        (fun y hy => hcx y hy),
+      ctrlB_qc qc qa qcat st n d u cv hca hccat]
+  have roff : ∀ (vv mv cv w : Nat), w ≠ qc → (∀ i, i < n → w ≠ qa + st * i) →
+      (∀ i, i < n → w ≠ qb + st * i) → (∀ i, i < n → w ≠ qm + st * i) →
+      (∀ j, j ≤ n → w ≠ qz + j) → (∀ y, y < n → w ≠ qx + y) →
+      (∀ j, j < n → w ≠ qcat + j) →
+      ctrlEnc n qc qa qb st qz qx qm qcat d u vv mv cv w = false := by
+    intro vv mv cv w hc ha hb hm hz hx hcat
+    rw [ctrlEnc_outer n qc qa qb st qz qx qm qcat d u vv mv cv w hm hb hz hx,
+      ctrlB_off qc qa qcat st n d u cv w ha hcat hc]
+  -- ═══ STAGE 1: the fan-out fills `qcat` with `d` ═══
+  have h1 : Gate.applyNat (fanoutGate n qc qcat)
+      (ctrlEnc n qc qa qb st qz qx qm qcat d u v 0 0)
+      = ctrlEnc n qc qa qb st qz qx qm qcat d u v 0 D := by
+    refine band7_ext n qc qa qb st qz qx qm qcat _ _ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
+    · rw [fanoutGate_off n qc qcat (by omega) _ qc hccat, rqc v 0 0, rqc v 0 D]
+    · intro i hi
+      rw [fanoutGate_off n qc qcat (by omega) _ _ (fun j hj => (hcata j hj i hi).symm),
+        rqa v 0 0 i hi, rqa v 0 D i hi]
+    · intro i hi
+      rw [fanoutGate_off n qc qcat (by omega) _ _ (fun j hj => (hcatb j hj i hi).symm),
+        rqb v 0 0 i hi, rqb v 0 D i hi]
+    · intro i hi
+      rw [fanoutGate_off n qc qcat (by omega) _ _ (fun j hj => (hcatm j hj i hi).symm),
+        rqm v 0 0 i hi, rqm v 0 D i hi]
+    · intro j hj
+      rw [fanoutGate_off n qc qcat (by omega) _ _ (fun i hi => (hcatz i hi j hj).symm),
+        rqz v 0 0 j hj, rqz v 0 D j hj]
+    · intro y hy
+      rw [fanoutGate_off n qc qcat (by omega) _ _ (fun i hi => (hcatx i hi y hy).symm),
+        rqx v 0 0 y hy, rqx v 0 D y hy]
+    · intro j hj
+      rw [fanoutGate_fill n qc qcat (by omega) _ hccat
+          (fun i hi => by rw [rqcat v 0 0 i hi]; simp) j hj,
+        rqc v 0 0, rqcat v 0 D j hj, hDb j hj]
+    · intro w hc ha hb hm hz hx hcat
+      rw [fanoutGate_off n qc qcat (by omega) _ w hcat,
+        roff v 0 0 w hc ha hb hm hz hx hcat, roff v 0 D w hc ha hb hm hz hx hcat]
+  -- ═══ STAGES 2 and 4: the mask writes, then unwrites, `d·u` ═══
+  have hmask : ∀ (vv mv : Nat), Gate.applyNat (maskGate n qcat qa st qm)
+      (ctrlEnc n qc qa qb st qz qx qm qcat d u vv mv D)
+      = ctrlEnc n qc qa qb st qz qx qm qcat d u vv
+          (bitWord (fun i => xor (Nat.testBit mv i) (d && Nat.testBit u i)) n) D := by
+    intro vv mv
+    have hct : ∀ i, i < n → ∀ j, j < n → qcat + 1 * i ≠ qm + st * j := by
+      intro i hi j hj; rw [Nat.one_mul]; exact hcatm i hi j hj
+    have hdt : ∀ i, i < n → ∀ j, j < n → qa + st * i ≠ qm + st * j := by
+      intro i hi j hj; exact (hma j hj i hi).symm
+    set MW : Nat := bitWord (fun i => xor (Nat.testBit mv i) (d && Nat.testBit u i)) n with hMW
+    refine band7_ext n qc qa qb st qz qx qm qcat _ _ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
+    · rw [maskGate, ccxLevel_off _ _ _ _ _ _ _ qc n (fun k hk => hcm k hk),
+        rqc vv mv D, rqc vv MW D]
+    · intro i hi
+      rw [maskGate, ccxLevel_off _ _ _ _ _ _ _ _ n (fun k hk => (hma k hk i hi).symm),
+        rqa vv mv D i hi, rqa vv MW D i hi]
+    · intro i hi
+      rw [maskGate, ccxLevel_off _ _ _ _ _ _ _ _ n (fun k hk => (hmb k hk i hi).symm),
+        rqb vv mv D i hi, rqb vv MW D i hi]
+    · intro i hi
+      rw [maskGate, ccxLevel_at qcat 1 qa st qm st hst _ n hct hdt i hi,
+        rqm vv mv D i hi, rqa vv mv D i hi,
+        show qcat + 1 * i = qcat + i from by ring, rqcat vv mv D i hi, hDb i hi,
+        rqm vv MW D i hi, hMW, testBit_bitWord _ n i hi]
+    · intro j hj
+      rw [maskGate, ccxLevel_off _ _ _ _ _ _ _ _ n (fun k hk => (hmz k hk j hj).symm),
+        rqz vv mv D j hj, rqz vv MW D j hj]
+    · intro y hy
+      rw [maskGate, ccxLevel_off _ _ _ _ _ _ _ _ n (fun k hk => (hmx k hk y hy).symm),
+        rqx vv mv D y hy, rqx vv MW D y hy]
+    · intro j hj
+      rw [maskGate, ccxLevel_off _ _ _ _ _ _ _ _ n (fun k hk => hcatm j hj k hk),
+        rqcat vv mv D j hj, rqcat vv MW D j hj]
+    · intro w hc ha hb hm hz hx hcat
+      rw [maskGate, ccxLevel_off _ _ _ _ _ _ _ w n (fun k hk => hm k hk),
+        roff vv mv D w hc ha hb hm hz hx hcat, roff vv MW D w hc ha hb hm hz hx hcat]
+  -- ★ the mask's two words: `d·u` on the way in, `0` on the way out
+  have hMon : bitWord (fun i => xor (Nat.testBit 0 i) (d && Nat.testBit u i)) n = dn * u := by
+    refine bitWord_eq_of_testBit (dn * u) n _ (mul_ctrl_lt dn u n hd hu) (fun i hi => ?_)
+    rw [Nat.zero_testBit, Bool.false_xor, testBit_mul_ctrl dn u i hd]
+  have hMoff : bitWord (fun i => xor (Nat.testBit (dn * u) i) (d && Nat.testBit u i)) n = 0 := by
+    refine bitWord_eq_of_testBit 0 n _ (Nat.two_pow_pos n) (fun i hi => ?_)
+    rw [testBit_mul_ctrl dn u i hd, Nat.zero_testBit]
+    cases (d && Nat.testBit u i) <;> rfl
+  -- ═══ STAGE 3: the inner adder, on a base carrying the other three bands ═══
+  have h3 : Gate.applyNat (inPlaceGate n lg qm qb st qz qx)
+      (ctrlEnc n qc qa qb st qz qx qm qcat d u v (dn * u) D)
+      = ctrlEnc n qc qa qb st qz qx qm qcat d u ((dn * u + v) % 2 ^ n) (dn * u) D := by
+    show Gate.applyNat (inPlaceGate n lg qm qb st qz qx)
+      (cmpEnc0 n qm qb st qz qx (dn * u) v (ctrlB qc qa qcat st n d u D)) = _
+    rw [inPlaceGate_action n lg qm qb st qz qx (dn * u) v hst h2n hlo hhi
+      (mul_ctrl_lt dn u n hd hu) hv hmb hmz hbz hmx hbx hzx]
+    exact cmpEnc1_zero_eq_cmpEnc0 n qm qb st qz qx (dn * u) _ _ hst hmb hmz hbz hmx hbx hzx
+  -- ═══ STAGE 5: the inverse tree clears `qcat` ═══
+  have h5 : ∀ vv, Gate.applyNat (fanoutInvGate n qc qcat)
+      (ctrlEnc n qc qa qb st qz qx qm qcat d u vv 0 D)
+      = ctrlEnc n qc qa qb st qz qx qm qcat d u vv 0 0 := by
+    intro vv
+    have hclear := fanoutInvGate_clear n qc qcat (by omega)
+      (ctrlEnc n qc qa qb st qz qx qm qcat d u vv 0 D) d hccat (rqc vv 0 D)
+      (fun i hi => by rw [rqcat vv 0 D i hi, hDb i hi])
+    refine band7_ext n qc qa qb st qz qx qm qcat _ _ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
+    · rw [hclear.2, rqc vv 0 0]
+    · intro i hi
+      rw [fanoutInvGate_off n qc qcat (by omega) _ _ (fun j hj => (hcata j hj i hi).symm),
+        rqa vv 0 D i hi, rqa vv 0 0 i hi]
+    · intro i hi
+      rw [fanoutInvGate_off n qc qcat (by omega) _ _ (fun j hj => (hcatb j hj i hi).symm),
+        rqb vv 0 D i hi, rqb vv 0 0 i hi]
+    · intro i hi
+      rw [fanoutInvGate_off n qc qcat (by omega) _ _ (fun j hj => (hcatm j hj i hi).symm),
+        rqm vv 0 D i hi, rqm vv 0 0 i hi]
+    · intro j hj
+      rw [fanoutInvGate_off n qc qcat (by omega) _ _ (fun i hi => (hcatz i hi j hj).symm),
+        rqz vv 0 D j hj, rqz vv 0 0 j hj]
+    · intro y hy
+      rw [fanoutInvGate_off n qc qcat (by omega) _ _ (fun i hi => (hcatx i hi y hy).symm),
+        rqx vv 0 D y hy, rqx vv 0 0 y hy]
+    · intro j hj
+      rw [hclear.1 j hj, rqcat vv 0 0 j hj]
+      simp
+    · intro w hc ha hb hm hz hx hcat
+      rw [fanoutInvGate_off n qc qcat (by omega) _ w hcat,
+        roff vv 0 D w hc ha hb hm hz hx hcat, roff vv 0 0 w hc ha hb hm hz hx hcat]
+  -- ═══ the five, joined ═══
+  show Gate.applyNat (fanoutInvGate n qc qcat)
+      (Gate.applyNat (maskGate n qcat qa st qm)
+        (Gate.applyNat (inPlaceGate n lg qm qb st qz qx)
+          (Gate.applyNat (maskGate n qcat qa st qm)
+            (Gate.applyNat (fanoutGate n qc qcat)
+              (ctrlEnc n qc qa qb st qz qx qm qcat d u v 0 0))))) = _
+  rw [h1, hmask v 0, hMon, h3, hmask ((dn * u + v) % 2 ^ n) (dn * u), hMoff,
+    h5 ((dn * u + v) % 2 ^ n), Nat.add_comm (dn * u) v]
+
+
+/-! ## §7 **THE `qclaCtrlInPlace` ROW** -/
+
+def qcMBand : Band :=
+  .strided .q (.var "qm") ((SExpr.var "qm").add ((SExpr.var "st").mul (.var "n"))) (.var "st")
+
+def qcCatBand : Band := .range .q (.var "qcat") ((SExpr.var "qcat").add (.var "n"))
+
+def qcCBand : Band := .one .q (.var "qc")
+
+def ctrlPre : Writer :=
+  .tensor (.tensor (.tensor (.tensor (.tensor (.tensor
+    (.ketE (.var "d") qcCBand) (.ketE (.var "u") qcABand)) (.ketE (.var "v") qcPBand))
+    (.ketConst false qcZBand)) (.ketConst false qcXBand)) (.ketConst false qcMBand))
+    (.ketConst false qcCatBand)
+
+def ctrlPost : Writer :=
+  .tensor (.tensor (.tensor (.tensor (.tensor (.tensor
+    (.ketE (.var "d") qcCBand) (.ketE (.var "u") qcABand))
+    (.ketE (SExpr.mod ((SExpr.var "v").add ((SExpr.var "d").mul (.var "u")))
+      ((SExpr.lit 2).pow (.var "n"))) qcPBand))
+    (.ketConst false qcZBand)) (.ketConst false qcXBand)) (.ketConst false qcMBand))
+    (.ketConst false qcCatBand)
+
+qparmspec_def cxCtrlReq from "FormalRV/Audit/CainXu2026/80_CainXu2026.prog"
+  for "qclaCtrlInPlace"
+
+/-- ⚠ ANTI-DRIFT.  `specTriple` reads a MISSING `ensures` as **False**. -/
+theorem cxCtrlReq_is_a_full_triple :
+    (cxCtrlReq.assumes.isSome && cxCtrlReq.ensures.isSome) = true := rfl
+
+theorem ctrl_assumes : cxCtrlReq.assumes = some { ket := .w ctrlPre } := rfl
+
+theorem ctrl_ensures : cxCtrlReq.ensures = some { ket := .w ctrlPost } := rfl
+
+theorem ctrl_binders : cxCtrlReq.binders
+    = [("d", some (SExpr.lit 2)),
+       ("u", some ((SExpr.lit 2).pow (.var "n"))),
+       ("v", some ((SExpr.lit 2).pow (.var "n")))] := rfl
+
 end FormalRV.Audit.CainXu2026.SemanticProof
