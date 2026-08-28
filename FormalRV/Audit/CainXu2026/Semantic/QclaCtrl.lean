@@ -283,4 +283,159 @@ theorem fanoutInvGate_clear (n qc qcat : Nat) (hn : 0 < n) (f : BasisFn) (d : Bo
         if_neg (by omega)]
   · rw [hstep, hqcd, hroot, update_neq _ _ _ _ (by have := hqc 0 (by omega); omega), hqcd]
 
+
+/-! ## §3 THE FIVE STAGES, LOWERED
+
+⚠ The mask is an ordinary `ccxLevel` (controls `qcat`/`qa`, target `qm` — three DISJOINT families,
+unlike the tree), so it needs nothing new. -/
+
+noncomputable def maskGate (n qcat qa st qm : Nat) : Gate := ccxLevel qcat 1 qa st qm st n
+
+theorem qclaMask_lower_gate (dim n qcat qa st qm F : Nat) (env venv : VarEnv) :
+    (elabAt cxGadgets [] (F + 3) env
+        (Circ.call "qclaMask"
+          [GExpr.lit n, GExpr.lit qcat, GExpr.lit qa, GExpr.lit st, GExpr.lit qm]
+          (MapExpr.gen (GExpr.var "#i")))).toBaseCom [] dim venv 0
+      = some (gateCom dim (maskGate n qcat qa st qm)) := by
+  have hel : elabAt cxGadgets [] (F + 3) env
+      (Circ.call "qclaMask"
+        [GExpr.lit n, GExpr.lit qcat, GExpr.lit qa, GExpr.lit st, GExpr.lit qm]
+        (MapExpr.gen (GExpr.var "#i")))
+      = FormalRV.QParam.unrollAsc (fun k =>
+          Circ.CCX (GExpr.lit (qcat + (0 + k))) (GExpr.lit (qa + st * (0 + k)))
+            (GExpr.lit (qm + st * (0 + k)))) (n - 0) := rfl
+  rw [hel, Nat.sub_zero, maskGate, ccxLevel]
+  refine toBaseCom_unrollAsc_gate [] venv 0 _ (ccxCell qcat 1 qa st qm st) (fun k => ?_) n
+  show some (Com.embedU (BaseUCom.CCX (0 + (qcat + (0 + k))) (0 + (qa + st * (0 + k)))
+    (0 + (qm + st * (0 + k))))) = _
+  simp only [Nat.zero_add, ccxCell, gateCom, Nat.one_mul]
+
+theorem qclaFanout_lower_gate (dim n qc qcat F : Nat) (env venv : VarEnv) :
+    (elabAt cxGadgets [] (F + 4) env
+        (Circ.call "qclaFanout" [GExpr.lit n, GExpr.lit qc, GExpr.lit qcat]
+          (MapExpr.gen (GExpr.var "#i")))).toBaseCom [] dim venv 0
+      = some (gateCom dim (fanoutGate n qc qcat)) := by
+  have hel : elabAt cxGadgets [] (F + 4) env
+      (Circ.call "qclaFanout" [GExpr.lit n, GExpr.lit qc, GExpr.lit qcat]
+        (MapExpr.gen (GExpr.var "#i")))
+      = Circ.seq (Circ.CX (GExpr.lit qc) (GExpr.lit qcat))
+          (FormalRV.QParam.unrollAsc (fun k =>
+            Circ.CX (GExpr.lit (qcat + (1 + k - 1) / 2)) (GExpr.lit (qcat + (1 + k))))
+            (n - 1)) := rfl
+  rw [hel, fanoutGate, fanTree]
+  refine toBaseCom_seq [] venv 0 _ _ _ _ ?_ ?_
+  · show some (Com.embedU (BaseUCom.CNOT (0 + qc) (0 + qcat))) = _
+    simp only [Nat.zero_add, gateCom]
+  · refine toBaseCom_unrollAsc_gate [] venv 0 _ (fanCell qcat) (fun k => ?_) (n - 1)
+    show some (Com.embedU (BaseUCom.CNOT (0 + (qcat + (1 + k - 1) / 2))
+      (0 + (qcat + (1 + k))))) = _
+    simp only [Nat.zero_add, fanCell, gateCom]
+    congr 3 <;> omega
+
+/-- ⚠⚠⚠ **FUEL `F + 5`, NOT `F + 4` — AND THE ONE-SHORT VERSION IS NOT AN ERROR, IT IS A WRONG
+CIRCUIT.**  The levels are call, seq, forRangeDown, **ite**, leaf; the forward twin has no `ite`
+and so runs at `F + 4`.  At `F + 4` this call elaborates to a body in which the loop variable `k`
+is STILL FREE (`GExpr.var k`), `toBaseCom` reads a free name as `0`, and every cell becomes
+`CX(qcat + (0-1)/2, qcat + 0)` = `CX(qcat, qcat)` — which in this model CLEARS the wire instead of
+copying it.  Measured: at fuel 4 the lowered inverse leaves the band SET where it should clear it.
+★ IT TYPE-CHECKS AND IT RUNS.  Only EXECUTING the lowered circuit finds it. -/
+theorem qclaFanoutInv_lower_gate (dim n qc qcat F : Nat) (env venv : VarEnv) :
+    (elabAt cxGadgets [] (F + 5) env
+        (Circ.call "qclaFanoutInv" [GExpr.lit n, GExpr.lit qc, GExpr.lit qcat]
+          (MapExpr.gen (GExpr.var "#i")))).toBaseCom [] dim venv 0
+      = some (gateCom dim (fanoutInvGate n qc qcat)) := by
+  have hcell : ∀ k, (elabAt cxGadgets [] (F + 2) (("k", k) :: env)
+        (Circ.ite (GPred.nonzero (GExpr.var "k"))
+          (Circ.CX (GExpr.add (GExpr.lit qcat)
+              (GExpr.div (GExpr.sub (GExpr.var "k") (GExpr.lit 1)) (GExpr.lit 2)))
+            (GExpr.add (GExpr.lit qcat) (GExpr.var "k")))
+          Circ.skip)).toBaseCom [] dim venv 0
+      = some (gateCom dim (fanInvCell qcat k)) := by
+    intro k
+    cases k with
+    | zero =>
+        have hp : (GPred.nonzero (GExpr.var "k")).eval (("k", 0) :: env) [] = false := by
+          simp [GPred.eval, GExpr.eval]
+        rw [FormalRV.QParam.elab_ite, hp]
+        rfl
+    | succ j =>
+        have hp : (GPred.nonzero (GExpr.var "k")).eval (("k", j + 1) :: env) [] = true := by
+          simp [GPred.eval, GExpr.eval]
+        rw [FormalRV.QParam.elab_ite, hp]
+        show some (Com.embedU (BaseUCom.CNOT (0 + (qcat + (j + 1 - 1) / 2))
+          (0 + (qcat + (j + 1))))) = _
+        simp only [Nat.zero_add, fanInvCell, fanCell, gateCom]
+        congr 3 <;> omega
+  have hel : elabAt cxGadgets [] (F + 5) env
+      (Circ.call "qclaFanoutInv" [GExpr.lit n, GExpr.lit qc, GExpr.lit qcat]
+        (MapExpr.gen (GExpr.var "#i")))
+      = Circ.seq
+          (FormalRV.QParam.unrollDown (fun k =>
+            elabAt cxGadgets [] (F + 2) (("k", k) :: env)
+              (Circ.ite (GPred.nonzero (GExpr.var "k"))
+                (Circ.CX (GExpr.add (GExpr.lit qcat)
+                    (GExpr.div (GExpr.sub (GExpr.var "k") (GExpr.lit 1)) (GExpr.lit 2)))
+                  (GExpr.add (GExpr.lit qcat) (GExpr.var "k")))
+                Circ.skip)) n)
+          (Circ.CX (GExpr.lit qc) (GExpr.lit qcat)) := rfl
+  rw [hel, fanoutInvGate]
+  refine toBaseCom_seq [] venv 0 _ _ _ _
+    (toBaseCom_downFrom_gate [] venv 0 _ (fanInvCell qcat) hcell n Circ.skip Gate.I rfl) ?_
+  show some (Com.embedU (BaseUCom.CNOT (0 + qc) (0 + qcat))) = _
+  simp only [Nat.zero_add, gateCom]
+
+noncomputable def ctrlInPlaceGate (n lg qc qa qb st qz qx qm qcat : Nat) : Gate :=
+  Gate.seq (fanoutGate n qc qcat)
+    (Gate.seq (maskGate n qcat qa st qm)
+      (Gate.seq (inPlaceGate n lg qm qb st qz qx)
+        (Gate.seq (maskGate n qcat qa st qm) (fanoutInvGate n qc qcat))))
+
+set_option maxHeartbeats 8000000 in
+theorem qclaCtrlInPlace_lower (dim n lg qc qa qb st qz qx qm qcat F : Nat)
+    (env venv : VarEnv) :
+    (elabAt cxGadgets [] (F + 26) env
+        (Circ.call "qclaCtrlInPlace"
+          [GExpr.lit n, GExpr.lit lg, GExpr.lit qc, GExpr.lit qa, GExpr.lit qb, GExpr.lit st,
+           GExpr.lit qz, GExpr.lit qx, GExpr.lit qm, GExpr.lit qcat]
+          (MapExpr.gen (GExpr.var "#i")))).toBaseCom [] dim venv 0
+      = some (gateCom dim (ctrlInPlaceGate n lg qc qa qb st qz qx qm qcat)) := by
+  have hel : elabAt cxGadgets [] (F + 26) env
+      (Circ.call "qclaCtrlInPlace"
+        [GExpr.lit n, GExpr.lit lg, GExpr.lit qc, GExpr.lit qa, GExpr.lit qb, GExpr.lit st,
+         GExpr.lit qz, GExpr.lit qx, GExpr.lit qm, GExpr.lit qcat]
+        (MapExpr.gen (GExpr.var "#i")))
+      = Circ.seq
+          (elabAt cxGadgets [] (F + 24) env
+            (Circ.call "qclaFanout" [GExpr.lit n, GExpr.lit qc, GExpr.lit qcat]
+              (MapExpr.gen (GExpr.var "#i"))))
+          (Circ.seq
+            (elabAt cxGadgets [] (F + 23) env
+              (Circ.call "qclaMask"
+                [GExpr.lit n, GExpr.lit qcat, GExpr.lit qa, GExpr.lit st, GExpr.lit qm]
+                (MapExpr.gen (GExpr.var "#i"))))
+            (Circ.seq
+              (elabAt cxGadgets [] (F + 22) env
+                (Circ.call "qclaInPlace"
+                  [GExpr.lit n, GExpr.lit lg, GExpr.lit qm, GExpr.lit qb, GExpr.lit st,
+                   GExpr.lit qz, GExpr.lit qx]
+                  (MapExpr.gen (GExpr.var "#i"))))
+              (Circ.seq
+                (elabAt cxGadgets [] (F + 21) env
+                  (Circ.call "qclaMask"
+                    [GExpr.lit n, GExpr.lit qcat, GExpr.lit qa, GExpr.lit st, GExpr.lit qm]
+                    (MapExpr.gen (GExpr.var "#i"))))
+                (elabAt cxGadgets [] (F + 21) env
+                  (Circ.call "qclaFanoutInv" [GExpr.lit n, GExpr.lit qc, GExpr.lit qcat]
+                    (MapExpr.gen (GExpr.var "#i"))))))) := rfl
+  rw [hel, ctrlInPlaceGate]
+  refine toBaseCom_seq [] venv 0 _ _ _ _
+    (qclaFanout_lower_gate dim n qc qcat (F + 20) env venv) ?_
+  refine toBaseCom_seq [] venv 0 _ _ _ _
+    (qclaMask_lower_gate dim n qcat qa st qm (F + 20) env venv) ?_
+  refine toBaseCom_seq [] venv 0 _ _ _ _
+    (qclaInPlace_lower dim n lg qm qb st qz qx F env venv) ?_
+  exact toBaseCom_seq [] venv 0 _ _ _ _
+    (qclaMask_lower_gate dim n qcat qa st qm (F + 18) env venv)
+    (qclaFanoutInv_lower_gate dim n qc qcat (F + 16) env venv)
+
 end FormalRV.Audit.CainXu2026.SemanticProof
