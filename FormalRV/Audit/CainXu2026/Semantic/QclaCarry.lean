@@ -133,6 +133,16 @@
   cases) where §35 needed only the CELLS: its `act` is the inverse applied to the POST encoding,
   and the only cheap way to know that state is to say the forward circuit produced it.
 
+  §41–§43 ARE `qclaOutOfPlace`, AND THEY ARE WHAT THE WHOLE LANE WAS FOR: `ensures |u + v⟩`, a real
+  ADDITION.  §32's value chain gave `carryWord`; `Corpus/CarryAddBridge` is what says that word IS
+  the ripple carry, by meeting `Adder.carry` — which the Arithmetic rail tied to `testBit (u + v)`
+  long ago.  NO NEW ARITHMETIC IS PROVED IN THIS FILE.
+  ★ THE FUEL DROPS BACK TO `F + 2`.  A ROW'S FUEL IS A PROPERTY OF ITS `ensures` TEXT, NOT OF ITS
+  CIRCUIT: `u + v` is an SExpr `add` and costs nothing, though the circuit is strictly BIGGER than
+  `qclaCompute`'s.
+  ⚠ THE LONE `CX(qa, qz)` IS NOT AN AFTERTHOUGHT — `qclaInitP` runs from index 1, so `qb` bit 0
+  keeps `v₀`, and this one CX is where `u₀` finally reaches the sum.
+
   ⚠⚠ §35 NEEDS `qz + 0` SEPARATIONS THE BLOCK'S `requires` DOES NOT STATE — see the row's
   docstring.  The same hole is in `qclaCarry`/`qclaCarryInv`/`qclaComputeInv`.
 
@@ -140,6 +150,7 @@
 -/
 import FormalRV.Audit.CainXu2026.Semantic.QclaBands
 import FormalRV.QParamSpec.Corpus.CarryTreeBasis
+import FormalRV.QParamSpec.Corpus.CarryAddBridge
 import FormalRV.QParamSpec.Corpus.CcxLevelBasis
 
 set_option autoImplicit false
@@ -4594,5 +4605,455 @@ theorem qclaComputeInv_is_satisfiable (F G : Nat) :
     (by intro i _ j _; omega) (by intro i _ j _; omega) (by intro i _ j _; omega)
     (by intro i _ w _; omega) (by intro i _ w _; omega) (by intro w _ j _; omega)
     rfl rfl rfl rfl rfl rfl
+
+
+/-! ## §41 `qclaOutOfPlace` — THE HEADLINE ADDER
+
+    qclaCompute(n, lg, qa, qb, st, qz, qx)      qz ⟵ carry word, qb ⟵ propagate word
+    qclaSumOut(n, qb, st, qz)                   qz ⟵ carry ⊕ propagate, on the LOW n wires
+    CX(qa, qz)                                  ⚠ repairs bit 0, which `qclaInitP` never touched
+    qclaInitP(n - 1, qa + st, qb + st, st)      qb ⟵ v again
+
+⭐ **THIS IS THE ROW THE WHOLE LANE WAS FOR**: `ensures |u + v⟩`, a real addition, not a word named
+after one.  §32's value chain gave `carryWord`; `CarryAddBridge` is what says that word IS the
+ripple carry, and therefore that `c_j ⊕ u_j ⊕ v_j` IS `testBit (u + v) j`.
+
+⚠ THE `CX(qa, qz)` IS NOT AN AFTERTHOUGHT.  `qclaInitP` runs from index 1, so `qb` bit 0 keeps
+`v₀` and never becomes `u₀ ⊕ v₀`; this single CX is where `u₀` finally reaches the sum, and it is
+the whole reason the artifact's `ensures` on `qclaCompute` says `xorN(n, u − u%2, v)`. -/
+
+noncomputable def outOfPlaceGate (n lg qa qb st qz qx : Nat) : Gate :=
+  Gate.seq (computeGate n lg qa qb st qz qx)
+    (Gate.seq (cxLevel qb st qz 1 n)
+      (Gate.seq (Gate.CX qa qz)
+        (cxLevel (qa + st) st (qb + st) st (n - 1))))
+
+theorem qclaSumOut_lower_gate (dim m qb st qz F : Nat) (env venv : VarEnv) :
+    (elabAt cxGadgets [] (F + 3) env
+        (Circ.call "qclaSumOut"
+          [GExpr.lit m, GExpr.lit qb, GExpr.lit st, GExpr.lit qz]
+          (MapExpr.gen (GExpr.var "#i")))).toBaseCom [] dim venv 0
+      = some (gateCom dim (cxLevel qb st qz 1 m)) := by
+  have hel : elabAt cxGadgets [] (F + 3) env
+      (Circ.call "qclaSumOut"
+        [GExpr.lit m, GExpr.lit qb, GExpr.lit st, GExpr.lit qz]
+        (MapExpr.gen (GExpr.var "#i")))
+      = FormalRV.QParam.unrollAsc (fun k =>
+          Circ.CX (GExpr.lit (qb + st * (0 + k))) (GExpr.lit (qz + (0 + k)))) (m - 0) := rfl
+  rw [hel, Nat.sub_zero]
+  refine toBaseCom_unrollAsc_gate [] venv 0 _ (cxCell qb st qz 1) (fun k => ?_) m
+  show some (Com.embedU (BaseUCom.CNOT (0 + (qb + st * (0 + k))) (0 + (qz + (0 + k))))) = _
+  simp only [Nat.zero_add, cxCell, gateCom, Nat.one_mul]
+
+set_option maxHeartbeats 4000000 in
+theorem qclaOutOfPlace_lower (dim n lg qa qb st qz qx F : Nat) (env venv : VarEnv) :
+    (elabAt cxGadgets [] (F + 16) env
+        (Circ.call "qclaOutOfPlace"
+          [GExpr.lit n, GExpr.lit lg, GExpr.lit qa, GExpr.lit qb, GExpr.lit st, GExpr.lit qz,
+           GExpr.lit qx]
+          (MapExpr.gen (GExpr.var "#i")))).toBaseCom [] dim venv 0
+      = some (gateCom dim (outOfPlaceGate n lg qa qb st qz qx)) := by
+  have hel : elabAt cxGadgets [] (F + 16) env
+      (Circ.call "qclaOutOfPlace"
+        [GExpr.lit n, GExpr.lit lg, GExpr.lit qa, GExpr.lit qb, GExpr.lit st, GExpr.lit qz,
+         GExpr.lit qx]
+        (MapExpr.gen (GExpr.var "#i")))
+      = Circ.seq
+          (elabAt cxGadgets [] (F + 14) env
+            (Circ.call "qclaCompute"
+              [GExpr.lit n, GExpr.lit lg, GExpr.lit qa, GExpr.lit qb, GExpr.lit st,
+               GExpr.lit qz, GExpr.lit qx]
+              (MapExpr.gen (GExpr.var "#i"))))
+          (Circ.seq
+            (elabAt cxGadgets [] (F + 13) env
+              (Circ.call "qclaSumOut"
+                [GExpr.lit n, GExpr.lit qb, GExpr.lit st, GExpr.lit qz]
+                (MapExpr.gen (GExpr.var "#i"))))
+            (Circ.seq
+              (Circ.CX (GExpr.lit qa) (GExpr.lit qz))
+              (elabAt cxGadgets [] (F + 12) env
+                (Circ.call "qclaInitP"
+                  [GExpr.lit (n - 1), GExpr.lit (qa + st), GExpr.lit (qb + st), GExpr.lit st]
+                  (MapExpr.gen (GExpr.var "#i")))))) := rfl
+  rw [hel, outOfPlaceGate]
+  refine toBaseCom_seq [] venv 0 _ _ _ _
+    (qclaCompute_lower dim n lg qa qb st qz qx F env venv) ?_
+  refine toBaseCom_seq [] venv 0 _ _ _ _
+    (qclaSumOut_lower_gate dim n qb st qz (F + 10) env venv) ?_
+  refine toBaseCom_seq [] venv 0 _ _ _ _ ?_
+    (qclaInitP_lower_gate dim (n - 1) (qa + st) (qb + st) st (F + 9) env venv)
+  show some (Com.embedU (BaseUCom.CNOT (0 + qa) (0 + qz))) = _
+  simp only [Nat.zero_add, gateCom]
+
+theorem outOfPlaceGate_wellTyped (dim n lg qa qb st qz qx : Nat) (hst : 0 < st) (h1n : 1 < n)
+    (had : qa + st * n ≤ dim) (hbd : qb + st * n ≤ dim) (hzd : qz + n + 1 ≤ dim)
+    (hxd : qx + n ≤ dim)
+    (hab : ∀ i, i < n → ∀ j, j < n → qa + st * i ≠ qb + st * j)
+    (haz : ∀ i, i < n → ∀ j, j ≤ n → qa + st * i ≠ qz + j)
+    (hbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
+    (hbx : ∀ i, i < n → ∀ w, w < n → qb + st * i ≠ qx + w)
+    (hzx : ∀ w, w < n → ∀ j, j ≤ n → qx + w ≠ qz + j) :
+    Gate.WellTyped dim (outOfPlaceGate n lg qa qb st qz qx) := by
+  have hcw := computeGate_wellTyped dim n lg qa qb st qz qx hst h1n had hbd hzd hxd
+    hab haz hbz hbx hzx
+  have haf : ∀ i, i < n → qa + st * i < dim := by
+    intro i hi
+    have : st * i < st * n := (Nat.mul_lt_mul_left hst).mpr hi
+    omega
+  have hbf : ∀ i, i < n → qb + st * i < dim := by
+    intro i hi
+    have : st * i < st * n := (Nat.mul_lt_mul_left hst).mpr hi
+    omega
+  refine ⟨hcw, ?_, ?_, ?_⟩
+  · refine cxLevel_wellTyped dim _ _ _ _ (by omega) _ (fun k hk => ?_)
+    exact ⟨hbf k hk, by omega, by
+      rw [show qz + 1 * k = qz + k from by ring]; exact hbz k hk k (by omega)⟩
+  · exact ⟨by have := haf 0 (by omega); omega, by omega, by
+      have := haz 0 (by omega) 0 (by omega); omega⟩
+  · refine cxLevel_wellTyped dim _ _ _ _ (by omega) _ (fun k hk => ?_)
+    refine ⟨?_, ?_, ?_⟩
+    · rw [show qa + st + st * k = qa + st * (1 + k) from by ring]; exact haf _ (by omega)
+    · rw [show qb + st + st * k = qb + st * (1 + k) from by ring]; exact hbf _ (by omega)
+    · rw [show qa + st + st * k = qa + st * (1 + k) from by ring,
+        show qb + st + st * k = qb + st * (1 + k) from by ring]
+      exact hab _ (by omega) _ (by omega)
+
+
+/-! ## §42 WHAT `qclaOutOfPlace` COMPUTES
+
+⚠⚠ **THE SUM BIT IS `c ⊕ u ⊕ v` AND THE TOP BIT IS THE CARRY-OUT** — `CarryAddBridge` is where
+those become `Nat.testBit (u + v)`, and it does so by meeting `Adder.carry`, which the Arithmetic
+rail already tied to addition.  NO NEW ARITHMETIC HAPPENS HERE. -/
+
+set_option maxHeartbeats 8000000 in
+theorem outOfPlaceGate_action (n lg qa qb st qz qx u v : Nat)
+    (hst : 0 < st) (h1n : 1 < n) (hlo : 2 ^ lg ≤ n) (hhi : n < 2 * 2 ^ lg)
+    (hu : u < 2 ^ n) (hv : v < 2 ^ n)
+    (hab : ∀ i, i < n → ∀ j, j < n → qa + st * i ≠ qb + st * j)
+    (haz : ∀ i, i < n → ∀ j, j ≤ n → qa + st * i ≠ qz + j)
+    (hbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
+    (hax : ∀ i, i < n → ∀ w, w < n → qa + st * i ≠ qx + w)
+    (hbx : ∀ i, i < n → ∀ w, w < n → qb + st * i ≠ qx + w)
+    (hzx : ∀ w, w < n → ∀ j, j ≤ n → qx + w ≠ qz + j)
+    (f0 : BasisFn)
+    (ha0 : ∀ i, i < n → f0 (qa + st * i) = Nat.testBit u i)
+    (hb0 : ∀ i, i < n → f0 (qb + st * i) = Nat.testBit v i)
+    (hz0 : ∀ j, j ≤ n → f0 (qz + j) = false)
+    (hx0 : ∀ w, w < n → f0 (qx + w) = false) :
+    (∀ i, i < n →
+        Gate.applyNat (outOfPlaceGate n lg qa qb st qz qx) f0 (qa + st * i) = Nat.testBit u i)
+      ∧ (∀ i, i < n → Gate.applyNat (outOfPlaceGate n lg qa qb st qz qx) f0 (qb + st * i)
+          = Nat.testBit v i)
+      ∧ (∀ j, j ≤ n → Gate.applyNat (outOfPlaceGate n lg qa qb st qz qx) f0 (qz + j)
+          = Nat.testBit (u + v) j)
+      ∧ (∀ w, w < n →
+          Gate.applyNat (outOfPlaceGate n lg qa qb st qz qx) f0 (qx + w) = false) := by
+  have hc := computeGate_action n lg qa qb st qz qx u v hst h1n hlo hhi hu hv
+    hab haz hbz hax hbx hzx f0 ha0 hb0 hz0 hx0
+  set g1 : BasisFn := Gate.applyNat (computeGate n lg qa qb st qz qx) f0 with hg1
+  set g2 : BasisFn := Gate.applyNat (cxLevel qb st qz 1 n) g1 with hg2
+  set g3 : BasisFn := Gate.applyNat (Gate.CX qa qz) g2 with hg3
+  -- ═══ STAGE 2: `qclaSumOut` xors the propagate word into the LOW `n` carry wires ═══
+  have hct2 : ∀ i, i < n → ∀ k, k < n → qb + st * i ≠ qz + 1 * k := by
+    intro i hi k hk
+    rw [show qz + 1 * k = qz + k from by ring]
+    exact hbz i hi k (by omega)
+  have h2a : ∀ i, i < n → g2 (qa + st * i) = Nat.testBit u i := by
+    intro i hi
+    rw [hg2, cxLevel_off qb st qz 1 g1 _ n (fun k hk => by
+      rw [show qz + 1 * k = qz + k from by ring]; exact haz i hi k (by omega))]
+    exact hc.1 i hi
+  have h2b : ∀ i, i < n → g2 (qb + st * i) = Nat.testBit (cmpP n u v) i := by
+    intro i hi
+    rw [hg2, cxLevel_off qb st qz 1 g1 _ n (fun k hk => by
+      rw [show qz + 1 * k = qz + k from by ring]; exact hbz i hi k (by omega))]
+    exact hc.2.1 i hi
+  have h2x : ∀ w, w < n → g2 (qx + w) = false := by
+    intro w hw
+    rw [hg2, cxLevel_off qb st qz 1 g1 _ n (fun k hk => by
+      rw [show qz + 1 * k = qz + k from by ring]; exact hzx w hw k (by omega))]
+    exact hc.2.2.2 w hw
+  have h2z : ∀ j, j < n →
+      g2 (qz + j) = xor (carryAtB u v j) (Nat.testBit (cmpP n u v) j) := by
+    intro j hj
+    rw [hg2, show qz + j = qz + 1 * j from by ring,
+      cxLevel_at qb st qz 1 (by omega) g1 n hct2 j hj,
+      show qz + 1 * j = qz + j from by ring,
+      hc.2.2.1 j (by omega), hc.2.1 j hj]
+  have h2zn : g2 (qz + n) = carryAtB u v n := by
+    rw [hg2, cxLevel_off qb st qz 1 g1 _ n (fun k hk => by
+      rw [show qz + 1 * k = qz + k from by ring]; omega)]
+    exact hc.2.2.1 n (by omega)
+  -- ═══ STAGE 3: the lone `CX(qa, qz)`, which is where `u₀` reaches the sum ═══
+  have h3off : ∀ w, w ≠ qz → g3 w = g2 w := by
+    intro w hw
+    rw [hg3]
+    show update g2 qz (xor (g2 qz) (g2 qa)) w = _
+    exact update_neq _ _ _ _ hw
+  have h3z0 : g3 (qz + 0) = Nat.testBit (u + v) 0 := by
+    rw [hg3, Nat.add_zero]
+    show update g2 qz (xor (g2 qz) (g2 qa)) qz = _
+    rw [update_eq, show qz = qz + 0 from by omega, h2z 0 (by omega),
+      show (qa : Nat) = qa + st * 0 from by ring, h2a 0 (by omega),
+      testBit_add_eq_carry_xor u v 0]
+    -- ⚠ `cmpP`'s bit 0 IS `v₀` — the CX is exactly the missing `u₀`.
+    rw [show Nat.testBit (cmpP n u v) 0 = Nat.testBit v 0 from by
+      rw [cmpP, testBit_xorNN _ _ n 0 (by omega),
+        show Nat.testBit (u - u % 2) 0 = false from by
+          rw [show u - u % 2 = u / 2 * 2 ^ 1 from by omega, Nat.testBit_mul_two_pow]
+          simp]
+      simp]
+    cases Nat.testBit u 0 <;> cases Nat.testBit v 0 <;> rfl
+  -- ═══ STAGE 4: `qclaInitP` again, which restores `qb` to `v` ═══
+  have hct4 : ∀ i, i < n - 1 → ∀ j, j < n - 1 → qa + st + st * i ≠ qb + st + st * j := by
+    intro i hi j hj
+    rw [show qa + st + st * i = qa + st * (1 + i) from by ring,
+      show qb + st + st * j = qb + st * (1 + j) from by ring]
+    exact hab (1 + i) (by omega) (1 + j) (by omega)
+  have hfin : Gate.applyNat (outOfPlaceGate n lg qa qb st qz qx) f0
+      = Gate.applyNat (cxLevel (qa + st) st (qb + st) st (n - 1)) g3 := rfl
+  refine ⟨fun i hi => ?_, fun i hi => ?_, fun j hj => ?_, fun w hw => ?_⟩
+  · rw [hfin, cxLevel_off (qa + st) st (qb + st) st g3 _ (n - 1) (fun k hk => by
+      rw [show qb + st + st * k = qb + st * (1 + k) from by ring]
+      exact hab i hi (1 + k) (by omega)),
+      h3off _ (by have := haz i hi 0 (by omega); omega)]
+    exact h2a i hi
+  · rcases Nat.eq_zero_or_pos i with hi0 | hi0
+    · -- ⚠ wire `qb` is NOT a target: the loop starts at index 1, so it still holds `cmpP`'s bit 0,
+      --   which IS `v₀`.
+      subst hi0
+      rw [hfin, cxLevel_off (qa + st) st (qb + st) st g3 _ (n - 1) (fun k _ => by
+          have : st * 0 = 0 := by ring
+          omega),
+        h3off _ (by have := hbz 0 (by omega) 0 (by omega); simp at this ⊢; omega),
+        h2b 0 (by omega), cmpP, testBit_xorNN _ _ n 0 (by omega),
+        show Nat.testBit (u - u % 2) 0 = false from by
+          rw [show u - u % 2 = u / 2 * 2 ^ 1 from by omega, Nat.testBit_mul_two_pow]
+          simp]
+      simp
+    · rw [hfin, show qb + st * i = qb + st + st * (i - 1) from by
+          rw [show st * i = st * (1 + (i - 1)) from by congr 1; omega]; ring,
+        cxLevel_at (qa + st) st (qb + st) st hst g3 (n - 1) hct4 (i - 1) (by omega),
+        show qb + st + st * (i - 1) = qb + st * i from by
+          rw [show st * i = st * (1 + (i - 1)) from by congr 1; omega]; ring,
+        show qa + st + st * (i - 1) = qa + st * i from by
+          rw [show st * i = st * (1 + (i - 1)) from by congr 1; omega]; ring,
+        h3off _ (by have := hbz i hi 0 (by omega); omega),
+        h3off _ (by have := haz i hi 0 (by omega); omega),
+        h2b i hi, h2a i hi, testBit_cmpP n u v hu hv i hi0]
+      cases Nat.testBit u i <;> cases Nat.testBit v i <;> rfl
+  · have hzoff : ∀ k, k < n - 1 → qz + j ≠ qb + st + st * k := by
+      intro k hk
+      rw [show qb + st + st * k = qb + st * (1 + k) from by ring]
+      exact (hbz (1 + k) (by omega) j hj).symm
+    rw [hfin, cxLevel_off (qa + st) st (qb + st) st g3 _ (n - 1) hzoff]
+    rcases Nat.eq_zero_or_pos j with hj0 | hj0
+    · subst hj0; exact h3z0
+    · rw [h3off _ (by omega)]
+      rcases Nat.lt_or_ge j n with hjn | hjn
+      · rw [h2z j hjn, testBit_add_eq_carry_xor u v j, testBit_cmpP n u v hu hv j hj0]
+        cases carryAtB u v j <;> cases Nat.testBit u j <;> cases Nat.testBit v j <;> rfl
+      · rw [show j = n from by omega, h2zn, testBit_add_top u v n hu hv]
+  · rw [hfin, cxLevel_off (qa + st) st (qb + st) st g3 _ (n - 1) (fun k hk => by
+      rw [show qb + st + st * k = qb + st * (1 + k) from by ring]
+      exact (hbx (1 + k) (by omega) w hw).symm),
+      h3off _ (by have := hzx w hw 0 (by omega); omega)]
+    exact h2x w hw
+
+
+/-! ## §43 **THE `qclaOutOfPlace` ROW** — `ensures |u + v⟩`
+
+★ THE FUEL DROPS BACK TO `F + 2`.  §35 needed `F + (2n + 2)` because its `ensures` named
+`carryWord`; this one names `u + v`, which is an SExpr `add` and costs no fuel at all.  ⇒ A ROW'S
+FUEL IS A PROPERTY OF ITS `ensures` TEXT, NOT OF ITS CIRCUIT — the circuit here is strictly bigger
+than `qclaCompute`'s. -/
+
+def oopPost : Writer :=
+  .tensor (.tensor (.tensor (.ketE (.var "u") qcABand) (.ketE (.var "v") qcPBand))
+    (.ketE ((SExpr.var "u").add (.var "v")) qcZBand)) (.ketConst false qcXBand)
+
+qparmspec_def cxOutOfPlaceReq from "FormalRV/Audit/CainXu2026/80_CainXu2026.prog"
+  for "qclaOutOfPlace"
+
+/-- ⚠ ANTI-DRIFT.  `specTriple` reads a MISSING `ensures` as **False**. -/
+theorem cxOutOfPlaceReq_is_a_full_triple :
+    (cxOutOfPlaceReq.assumes.isSome && cxOutOfPlaceReq.ensures.isSome) = true := rfl
+
+/-- ⭐ its `assumes` IS `qclaCompute`'s, byte for byte — machine-checked, not asserted. -/
+theorem oop_assumes : cxOutOfPlaceReq.assumes = some { ket := .w cmpPre } := rfl
+
+theorem oop_ensures : cxOutOfPlaceReq.ensures = some { ket := .w oopPost } := rfl
+
+theorem oop_binders : cxOutOfPlaceReq.binders = cxComputeReq.binders := rfl
+
+set_option maxHeartbeats 8000000 in
+/-- ★★★★★★ **`80_CainXu2026`'s `qclaOutOfPlace` MEETS ITS SPEC — IT REALLY ADDS.**
+
+⭐ This is the row the whole QCLA lane was for: Draper's carry-lookahead adder, as parsed from the
+artifact, carrying `|u⟩|v⟩|0⟩|0⟩` to `|u⟩|v⟩|u + v⟩|0⟩` at every `n`, `st` and layout the block's
+`requires` allows. -/
+theorem qclaOutOfPlace_correct (F : Nat) (c : Ctx) (dim n lg qa qb st qz qx : Nat)
+    (hst : 0 < st) (h1n : 1 < n) (hlo : 2 ^ lg ≤ n) (hhi : n < 2 * 2 ^ lg)
+    (had : qa + st * n ≤ dim) (hbd : qb + st * n ≤ dim) (hzd : qz + n + 1 ≤ dim)
+    (hxd : qx + n ≤ dim)
+    (hab : ∀ i, i < n → ∀ j, j < n → qa + st * i ≠ qb + st * j)
+    (haz : ∀ i, i < n → ∀ j, j ≤ n → qa + st * i ≠ qz + j)
+    (hbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
+    (hax : ∀ i, i < n → ∀ w, w < n → qa + st * i ≠ qx + w)
+    (hbx : ∀ i, i < n → ∀ w, w < n → qb + st * i ≠ qx + w)
+    (hzx : ∀ w, w < n → ∀ j, j ≤ n → qx + w ≠ qz + j)
+    (hn : c.lookupVar "n" = ((n : Nat) : ℂ)) (hqa : c.lookupVar "qa" = ((qa : Nat) : ℂ))
+    (hqb : c.lookupVar "qb" = ((qb : Nat) : ℂ))
+    (hstv : c.lookupVar "st" = ((st : Nat) : ℂ))
+    (hqzv : c.lookupVar "qz" = ((qz : Nat) : ℂ))
+    (hqxv : c.lookupVar "qx" = ((qx : Nat) : ℂ)) :
+    specTriple cxOutOfPlaceReq cxDefs (F + 2) c dim
+      (gateCom dim (outOfPlaceGate n lg qa qb st qz qx)) := by
+  have hwt := outOfPlaceGate_wellTyped dim n lg qa qb st qz qx hst h1n had hbd hzd hxd
+    hab haz hbz hbx hzx
+  refine specTriple_of_basis_relabel cxOutOfPlaceReq cxDefs (F + 2) c dim _ cmpPre oopPost
+    (fun c' => Gate.applyNat (outOfPlaceGate n lg qa qb st qz qx)
+      (basisOf cxDefs (F + 2) c' cmpPre (fun _ => false)))
+    rfl rfl rfl rfl ?_
+  rw [oop_binders, cmp_binders]
+  intro ju hju jv hjv
+  set cc : Ctx := (c.withVar "u" ((ju : Nat) : ℂ)).withVar "v" ((jv : Nat) : ℂ) with hcc
+  have hnn : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "n") = ((n : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc, ← hn]; rfl)
+  have haa : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "qa") = ((qa : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc, ← hqa]; rfl)
+  have hbb : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "qb") = ((qb : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc, ← hqb]; rfl)
+  have hss : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "st") = ((st : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc, ← hstv]; rfl)
+  have hzz : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "qz") = ((qz : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc, ← hqzv]; rfl)
+  have hxx : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "qx") = ((qx : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc, ← hqxv]; rfl)
+  have huu : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "u") = ((ju : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc]; rfl)
+  have hvv : ∀ f, SExpr.evalF cxDefs f cc (SExpr.var "v") = ((jv : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ (by rw [hcc]; rfl)
+  have hu2 : ju < 2 ^ n := by
+    rw [valN_toN (valN_pow cxDefs (F + 2) c _ _ 2 n (valN_lit _ _ _ _)
+      (valN_var _ _ _ _ _ hn))] at hju
+    exact hju
+  have hv2 : jv < 2 ^ n := by
+    rw [valN_toN (valN_pow cxDefs (F + 2) _ _ _ 2 n (valN_lit _ _ _ _)
+      (valN_var _ _ _ _ _ (by rw [← hn]; rfl)))] at hjv
+    exact hjv
+  have hwa : Band.wires cxDefs (F + 2) cc qcABand = strideWires qa st n := by
+    rw [qcABand, wires_strided_q cxDefs (F + 2) cc _ _ _ qa (qa + st * n) st
+      (haa _) (valN_add _ _ _ _ _ qa (st * n) (haa _)
+        (valN_mul _ _ _ _ _ st n (hss _) (hnn _))) (hss _) hst,
+      show qa + st * n - qa + st - 1 = st * n + st - 1 from by omega, stride_cells n st hst]
+  have hwb : Band.wires cxDefs (F + 2) cc qcPBand = strideWires qb st n := by
+    rw [qcPBand, wires_strided_q cxDefs (F + 2) cc _ _ _ qb (qb + st * n) st
+      (hbb _) (valN_add _ _ _ _ _ qb (st * n) (hbb _)
+        (valN_mul _ _ _ _ _ st n (hss _) (hnn _))) (hss _) hst,
+      show qb + st * n - qb + st - 1 = st * n + st - 1 from by omega, stride_cells n st hst]
+  have hwz : Band.wires cxDefs (F + 2) cc qcZBand = strideWires qz 1 (n + 1) := by
+    rw [qcZBand, wires_range_q cxDefs (F + 2) cc _ _ qz (qz + n + 1)
+      (hzz _) (valN_add _ _ _ _ _ (qz + n) 1
+        (valN_add _ _ _ _ _ qz n (hzz _) (hnn _)) (valN_lit _ _ _ _))]
+    congr 1; omega
+  have hwx : Band.wires cxDefs (F + 2) cc qcXBand = strideWires qx 1 n := by
+    rw [qcXBand, wires_range_q cxDefs (F + 2) cc _ _ qx (qx + n)
+      (hxx _) (valN_add _ _ _ _ _ qx n (hxx _) (hnn _))]
+    congr 1; omega
+  -- ★ the written value is an `add`, and an `add` costs no fuel
+  have hSum : toN (SExpr.evalF cxDefs (F + 2) cc ((SExpr.var "u").add (.var "v")))
+      = ju + jv := valN_toN (valN_add _ _ _ _ _ ju jv (huu _) (hvv _))
+  have hpre : basisOf cxDefs (F + 2) cc cmpPre (fun _ => false)
+      = cmpEnc0 n qa qb st qz qx ju jv := by
+    simp only [basisOf, cmpPre, hwa, hwb, hwz, hwx, valN_toN (huu _), valN_toN (hvv _), cmpEnc0]
+  have hact := outOfPlaceGate_action n lg qa qb st qz qx ju jv hst h1n hlo hhi hu2 hv2
+    hab haz hbz hax hbx hzx (cmpEnc0 n qa qb st qz qx ju jv)
+    (fun i hi => cmpEnc0_qa n qa qb st qz qx ju jv i hst hi hab haz hax)
+    (fun i hi => cmpEnc0_qb n qa qb st qz qx ju jv i hst hi hbz hbx)
+    (fun j hj => cmpEnc0_qz n qa qb st qz qx ju jv j hj hzx)
+    (fun w hw => cmpEnc0_qx n qa qb st qz qx ju jv w hw)
+  refine ⟨?_, ?_⟩
+  · intro q hq
+    simp only [writerCells, oopPost, hwa, hwb, hwz, hwx, valN_toN (huu _), valN_toN (hvv _),
+      hSum, List.mem_append] at hq
+    dsimp only
+    rw [hpre]
+    rcases hq with ((hq | hq) | hq) | hq
+    · obtain ⟨r, hr, hre⟩ := List.mem_map.mp hq
+      obtain ⟨hlt, hval⟩ := stride_zipIdx_mem qa st n r hr
+      subst hre
+      refine ⟨by rw [hval]; exact stride_lt_dim qa st n r.2 dim hst hlt had, ?_⟩
+      rw [hval]; exact hact.1 r.2 hlt
+    · obtain ⟨r, hr, hre⟩ := List.mem_map.mp hq
+      obtain ⟨hlt, hval⟩ := stride_zipIdx_mem qb st n r hr
+      subst hre
+      refine ⟨by rw [hval]; exact stride_lt_dim qb st n r.2 dim hst hlt hbd, ?_⟩
+      rw [hval]; exact hact.2.1 r.2 hlt
+    · obtain ⟨r, hr, hre⟩ := List.mem_map.mp hq
+      obtain ⟨hlt, hval⟩ := stride_zipIdx_mem qz 1 (n + 1) r hr
+      subst hre
+      refine ⟨by rw [hval]; omega, ?_⟩
+      rw [hval, show qz + 1 * r.2 = qz + r.2 from by ring]
+      exact hact.2.2.1 r.2 (by omega)
+    · obtain ⟨r, hr, hre⟩ := List.mem_map.mp hq
+      obtain ⟨hlt, hval⟩ := stride_zipIdx_mem qx 1 n r hr
+      subst hre
+      refine ⟨by rw [hval]; omega, ?_⟩
+      rw [hval, show qx + 1 * r.2 = qx + r.2 from by ring]
+      exact hact.2.2.2 r.2 hlt
+  · dsimp only
+    exact c_eval_gateCom (outOfPlaceGate n lg qa qb st qz qx) hwt _
+
+theorem qclaOutOfPlace_spec_is_about_the_parsed_call (F G : Nat) (c : Ctx)
+    (dim n lg qa qb st qz qx : Nat) (env venv : VarEnv)
+    (hst : 0 < st) (h1n : 1 < n) (hlo : 2 ^ lg ≤ n) (hhi : n < 2 * 2 ^ lg)
+    (had : qa + st * n ≤ dim) (hbd : qb + st * n ≤ dim) (hzd : qz + n + 1 ≤ dim)
+    (hxd : qx + n ≤ dim)
+    (hab : ∀ i, i < n → ∀ j, j < n → qa + st * i ≠ qb + st * j)
+    (haz : ∀ i, i < n → ∀ j, j ≤ n → qa + st * i ≠ qz + j)
+    (hbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
+    (hax : ∀ i, i < n → ∀ w, w < n → qa + st * i ≠ qx + w)
+    (hbx : ∀ i, i < n → ∀ w, w < n → qb + st * i ≠ qx + w)
+    (hzx : ∀ w, w < n → ∀ j, j ≤ n → qx + w ≠ qz + j)
+    (hn : c.lookupVar "n" = ((n : Nat) : ℂ)) (hqa : c.lookupVar "qa" = ((qa : Nat) : ℂ))
+    (hqb : c.lookupVar "qb" = ((qb : Nat) : ℂ))
+    (hstv : c.lookupVar "st" = ((st : Nat) : ℂ))
+    (hqzv : c.lookupVar "qz" = ((qz : Nat) : ℂ))
+    (hqxv : c.lookupVar "qx" = ((qx : Nat) : ℂ)) :
+    ∃ C : BaseCom dim,
+      (elabAt cxGadgets [] (G + 16) env
+          (Circ.call "qclaOutOfPlace"
+            [GExpr.lit n, GExpr.lit lg, GExpr.lit qa, GExpr.lit qb, GExpr.lit st, GExpr.lit qz,
+             GExpr.lit qx]
+            (MapExpr.gen (GExpr.var "#i")))).toBaseCom [] dim venv 0 = some C
+        ∧ specTriple cxOutOfPlaceReq cxDefs (F + 2) c dim C :=
+  ⟨gateCom dim (outOfPlaceGate n lg qa qb st qz qx),
+   qclaOutOfPlace_lower dim n lg qa qb st qz qx G env venv,
+   qclaOutOfPlace_correct F c dim n lg qa qb st qz qx hst h1n hlo hhi had hbd hzd hxd
+     hab haz hbz hax hbx hzx hn hqa hqb hstv hqzv hqxv⟩
+
+/-- ⚠⚠ **THE ANTI-VACUITY WITNESS**, at the paper's interleaved layout. -/
+theorem qclaOutOfPlace_is_satisfiable (F G : Nat) :
+    ∃ C : BaseCom 110,
+      (elabAt cxGadgets [] (G + 16) []
+          (Circ.call "qclaOutOfPlace"
+            [GExpr.lit 4, GExpr.lit 2, GExpr.lit 0, GExpr.lit 1, GExpr.lit 2, GExpr.lit 100,
+             GExpr.lit 20]
+            (MapExpr.gen (GExpr.var "#i")))).toBaseCom [] 110 [] 0 = some C
+        ∧ specTriple cxOutOfPlaceReq cxDefs (F + 2) cmpCtx 110 C :=
+  qclaOutOfPlace_spec_is_about_the_parsed_call F G cmpCtx 110 4 2 0 1 2 100 20 [] []
+    (by omega) (by omega) (by norm_num) (by norm_num)
+    (by omega) (by omega) (by omega) (by omega)
+    (by intro i _ j _; omega) (by intro i _ j _; omega) (by intro i _ j _; omega)
+    (by intro i _ w _; omega) (by intro i _ w _; omega) (by intro w _ j _; omega)
+    rfl rfl rfl rfl rfl rfl
+
+/-- ⚠⚠ ANTI-VACUITY, AT THE WITNESS'S OWN `n = 4`: the target band really holds the SUM, and at an
+input whose carry crosses three positions.  `0b0111 + 0b0001 = 0b01000` — the top wire of the
+`n + 1`-wide band is the carry-out, and it is SET. -/
+theorem qclaOutOfPlace_witness_really_adds :
+    (∀ j, j ≤ 4 → Nat.testBit (7 + 1) j = Nat.testBit 8 j) ∧ Nat.testBit (7 + 1) 3 = true := by
+  refine ⟨fun j _ => rfl, by decide⟩
 
 end FormalRV.Audit.CainXu2026.SemanticProof
