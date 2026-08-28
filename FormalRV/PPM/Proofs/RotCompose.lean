@@ -511,4 +511,245 @@ theorem hGadgetCom_is_H (dim Q A M Rr0 Ra0 Rb0 Rr1 Ra1 Rb1 Rr2 Ra2 Rb2 : Nat)
 #print axioms perm_ancilla_moved
 #print axioms hGadgetCom_is_H
 
+
+/-! ## §7 ★★★★★★ **THE COMPOSITION STEP, FOR GADGETS ON DIFFERENT WIRES**
+
+⚠ §4's `compose_step` fixes ONE data wire `Q` and multiplies two `2×2` matrices on it.  That is the
+right shape for `Z ; X ; Z` on a single qubit, and the WRONG shape for a LAYER: `nparH` applies `H`
+to `n` DIFFERENT wires, so the composite is a product of `pad_u (base+i) H` over distinct `i`, not a
+power on one wire.
+
+★ §7 is the same proof with the two conjugators left abstract.  The only thing §4 ever used about
+`pad_u dim Q u` was that it COMMUTES with every junk wire's operators — so that is what is
+hypothesised, and `compose_step` becomes a corollary. -/
+
+/-- ★★★★★★ **TWO GADGETS COMPOSE INTO THE PRODUCT OF THEIR UNITARIES — arbitrary conjugators.** -/
+theorem compose_step_gen (dim : Nat) (S Rest Junk : List Nat)
+    (hJunk : Junk.Perm (S ++ Rest)) (U1 U2 : Square dim)
+    (hU1 : ∀ w ∈ Junk, ∀ M' : Matrix (Fin 2) (Fin 2) ℂ,
+        pad_u dim w M' * U1 = U1 * pad_u dim w M')
+    (hU2 : ∀ w ∈ Junk, ∀ M' : Matrix (Fin 2) (Fin 2) ℂ,
+        pad_u dim w M' * U2 = U2 * pad_u dim w M')
+    (G1 G2 : BaseCom dim) (ρ : DensityMat dim)
+    (h2 : forgetRest dim S (c_eval G2 (c_eval G1 ρ))
+            = forgetRest dim S (U2 * c_eval G1 ρ * U2ᴴ))
+    (h1 : forgetRest dim Junk (c_eval G1 ρ) = forgetRest dim Junk (U1 * ρ * U1ᴴ)) :
+    forgetRest dim Junk (c_eval (Com.useq G1 G2) ρ)
+      = forgetRest dim Junk (U2 * U1 * ρ * (U2 * U1)ᴴ) := by
+  have hSU2 : ∀ w ∈ S, ∀ M' : Matrix (Fin 2) (Fin 2) ℂ,
+      pad_u dim w M' * U2 = U2 * pad_u dim w M' :=
+    fun w hw => hU2 w (hJunk.mem_iff.mpr (List.mem_append_left _ hw))
+  have hRU2 : ∀ w ∈ Rest, ∀ M' : Matrix (Fin 2) (Fin 2) ℂ,
+      pad_u dim w M' * U2 = U2 * pad_u dim w M' :=
+    fun w hw => hU2 w (hJunk.mem_iff.mpr (List.mem_append_right _ hw))
+  have hL : forgetRest dim Junk (c_eval G2 (c_eval G1 ρ))
+      = U2 * forgetRest dim Junk (c_eval G1 ρ) * U2ᴴ :=
+    calc forgetRest dim Junk (c_eval G2 (c_eval G1 ρ))
+        = forgetRest dim Rest (forgetRest dim S (c_eval G2 (c_eval G1 ρ))) := by
+          rw [forgetRest_perm dim hJunk, forgetRest_append dim S Rest]
+      _ = forgetRest dim Rest (forgetRest dim S (U2 * c_eval G1 ρ * U2ᴴ)) := by rw [h2]
+      _ = forgetRest dim Rest (U2 * forgetRest dim S (c_eval G1 ρ) * U2ᴴ) := by
+          rw [forgetRest_comm_conj dim U2 S hSU2]
+      _ = U2 * forgetRest dim Rest (forgetRest dim S (c_eval G1 ρ)) * U2ᴴ := by
+          rw [forgetRest_comm_conj dim U2 Rest hRU2]
+      _ = U2 * forgetRest dim Junk (c_eval G1 ρ) * U2ᴴ := by
+          rw [← forgetRest_append dim S Rest, ← forgetRest_perm dim hJunk]
+  have hU21 : ∀ w ∈ Junk, ∀ M' : Matrix (Fin 2) (Fin 2) ℂ,
+      pad_u dim w M' * (U2 * U1) = (U2 * U1) * pad_u dim w M' := by
+    intro w hw M'
+    rw [← Matrix.mul_assoc, hU2 w hw, Matrix.mul_assoc, hU1 w hw, ← Matrix.mul_assoc]
+  show forgetRest dim Junk (c_eval G2 (c_eval G1 ρ)) = _
+  rw [hL, h1, forgetRest_comm_conj dim U1 Junk hU1,
+      forgetRest_comm_conj dim (U2 * U1) Junk hU21]
+  simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
+
+/-- §4's single-wire rule is the `pad_u` instance of §7. -/
+theorem compose_step' (dim Q : Nat) (S Rest Junk : List Nat)
+    (hJunk : Junk.Perm (S ++ Rest)) (hQ : ∀ w ∈ Junk, w ≠ Q)
+    (G1 G2 : BaseCom dim) (u1 u2 : Matrix (Fin 2) (Fin 2) ℂ) (ρ : DensityMat dim)
+    (h2 : forgetRest dim S (c_eval G2 (c_eval G1 ρ))
+            = forgetRest dim S (pad_u dim Q u2 * c_eval G1 ρ * (pad_u dim Q u2)ᴴ))
+    (h1 : forgetRest dim Junk (c_eval G1 ρ)
+            = forgetRest dim Junk (pad_u dim Q u1 * ρ * (pad_u dim Q u1)ᴴ)) :
+    forgetRest dim Junk (c_eval (Com.useq G1 G2) ρ)
+      = forgetRest dim Junk (pad_u dim Q (u2 * u1) * ρ * (pad_u dim Q (u2 * u1))ᴴ) := by
+  have h := compose_step_gen dim S Rest Junk hJunk (pad_u dim Q u1) (pad_u dim Q u2)
+    (fun w hw M' => pad_u_disjoint_comm' dim w Q M' u1 (hQ w hw))
+    (fun w hw M' => pad_u_disjoint_comm' dim w Q M' u2 (hQ w hw))
+    G1 G2 ρ h2 h1
+  rwa [pad_u_mul_pad_u] at h
+
+#print axioms compose_step_gen
+#print axioms compose_step'
+
+
+/-! ## §8 ★★★★★★ **A CHAIN OF CELLS — the loop layer**
+
+★★★ `nparH`'s program is `for 0 <= i < n:` over an `H` gadget on `q[i]`.  §8 proves the general
+rule: a chain of cells, each implementing its own unitary after forgetting ITS OWN records,
+implements the PRODUCT after forgetting the whole junk set.
+
+★ THE JUNK SET IS CONSTANT ACROSS THE INDUCTION.  That is the observation that makes this short.
+One might expect the forget set to grow trip by trip, forcing a `forgetRest` over a list built by
+recursion on `n`.  It does not: `compose_step_gen` carries `Junk` unchanged from premise to
+conclusion, and only ever needs `Junk` to SPLIT as `S k ++ Rest`.  So `Junk` is the full set from
+the start and the induction never touches it.
+
+⚠ `chainCom` is a `foldl`, matching what the lowering produces for a `forRange`
+(`Shor/.../CircMzFragment.toBaseCom_forRange_foldl_mem`), not a hand-rolled right-nested sequence. -/
+
+/-- The cells run in list order, left-nested — the compiler's own `foldl` shape. -/
+noncomputable def chainCom (dim : Nat) (cell : Nat → BaseCom dim) (L : List Nat) : BaseCom dim :=
+  L.foldl (fun a k => Com.useq a (cell k)) Com.cskip
+
+/-- The product of the cells' unitaries, in the order they are APPLIED (later on the left). -/
+noncomputable def chainU (dim : Nat) (U : Nat → Square dim) (L : List Nat) : Square dim :=
+  L.foldl (fun a k => U k * a) 1
+
+theorem chainCom_nil (dim : Nat) (cell : Nat → BaseCom dim) :
+    chainCom dim cell [] = Com.cskip := rfl
+
+theorem chainU_nil (dim : Nat) (U : Nat → Square dim) : chainU dim U [] = 1 := rfl
+
+theorem chainCom_snoc (dim : Nat) (cell : Nat → BaseCom dim) (L : List Nat) (k : Nat) :
+    chainCom dim cell (L ++ [k]) = Com.useq (chainCom dim cell L) (cell k) := by
+  simp [chainCom]
+
+theorem chainU_snoc (dim : Nat) (U : Nat → Square dim) (L : List Nat) (k : Nat) :
+    chainU dim U (L ++ [k]) = U k * chainU dim U L := by
+  simp [chainU]
+
+/-- ★★★★★★ **THE CHAIN RULE.**  Each cell need only be understood at its OWN record set; the
+composite is understood at the whole junk set. -/
+theorem chain_forgets (dim : Nat) (cell : Nat → BaseCom dim) (U : Nat → Square dim)
+    (S : Nat → List Nat) (Junk : List Nat) (ρ : DensityMat dim)
+    (hU : ∀ w ∈ Junk, ∀ (k : Nat), ∀ M' : Matrix (Fin 2) (Fin 2) ℂ,
+        pad_u dim w M' * U k = U k * pad_u dim w M')
+    (hperm : ∀ k : Nat, ∃ Rest : List Nat, Junk.Perm (S k ++ Rest)) :
+    ∀ (L : List Nat),
+      (∀ (pre : List Nat) (k : Nat), (pre ++ [k]) <+: L →
+          forgetRest dim (S k) (c_eval (cell k) (c_eval (chainCom dim cell pre) ρ))
+            = forgetRest dim (S k)
+                (U k * c_eval (chainCom dim cell pre) ρ * (U k)ᴴ)) →
+      forgetRest dim Junk (c_eval (chainCom dim cell L) ρ)
+        = forgetRest dim Junk (chainU dim U L * ρ * (chainU dim U L)ᴴ) := by
+  intro L
+  induction L using List.reverseRecOn with
+  | nil =>
+      intro _
+      rw [chainCom_nil, chainU_nil]
+      simp [FormalRV.Framework.BaseCom.c_eval]
+  | append_singleton L' k ih =>
+      intro hstep
+      have hprev : ∀ (pre : List Nat) (j : Nat), (pre ++ [j]) <+: L' →
+          forgetRest dim (S j) (c_eval (cell j) (c_eval (chainCom dim cell pre) ρ))
+            = forgetRest dim (S j)
+                (U j * c_eval (chainCom dim cell pre) ρ * (U j)ᴴ) :=
+        fun pre j hp => hstep pre j (hp.trans (List.prefix_append L' [k]))
+      obtain ⟨Rest, hR⟩ := hperm k
+      rw [chainCom_snoc, chainU_snoc]
+      exact compose_step_gen dim (S k) Rest Junk hR (chainU dim U L') (U k)
+        (fun w hw M' => by
+          have : ∀ (l : List Nat),
+              pad_u dim w M' * chainU dim U l = chainU dim U l * pad_u dim w M' := by
+            intro l
+            induction l using List.reverseRecOn with
+            | nil => rw [chainU_nil, Matrix.mul_one, Matrix.one_mul]
+            | append_singleton l' j ihl =>
+                rw [chainU_snoc, ← Matrix.mul_assoc, hU w hw j, Matrix.mul_assoc, ihl,
+                    ← Matrix.mul_assoc]
+          exact this L')
+        (fun w hw M' => hU w hw k M')
+        (chainCom dim cell L') (cell k) ρ
+        (hstep L' k (List.prefix_refl _))
+        (ih hprev)
+
+#print axioms chainCom_snoc
+#print axioms chain_forgets
+
+
+/-! ## §9 ★★★★★ **THE `H` CELL'S TWO CHAIN OBLIGATIONS**
+
+★ `chain_forgets` asks each cell for its own contract at its own record set.  Discharging that for
+trip `k` needs two facts about trips `< k`: they left `M` clean, and they never touched trip `k`'s
+records.  §9 proves both for the `H` gadget, by three applications of §3 and §15 respectively. -/
+
+/-- The `H` gadget gives the shared parity ancilla back clean. -/
+theorem cleanAt_hGadgetCom (dim Q A M Rr0 Ra0 Rb0 Rr1 Ra1 Rb1 Rr2 Ra2 Rb2 : Nat)
+    (w0 : RotWires dim Q A M Rr0 Ra0 Rb0)
+    (w1 : RotWires dim Q A M Rr1 Ra1 Rb1)
+    (w2 : RotWires dim Q A M Rr2 Ra2 Rb2)
+    (T : BaseCom dim) (hTM : AvoidsWire dim M T)
+    (ρ : DensityMat dim) (hρM : CleanAt dim M ρ) :
+    CleanAt dim M (c_eval (hGadgetCom dim Q A M Rr0 Ra0 Rb0 Rr1 Ra1 Rb1 Rr2 Ra2 Rb2 T) ρ) := by
+  have z : ∀ (Rr R0 R1 : Nat), RotWires dim Q A M Rr R0 R1 → ∀ σ : DensityMat dim,
+      CleanAt dim M σ → CleanAt dim M (c_eval (quarterRotZCom dim Q A M Rr R0 R1 T) σ) :=
+    fun Rr R0 R1 w σ hσ =>
+      cleanAt_quarterRotZCom dim Q A M Rr R0 R1 w.hQ w.hA w.hM w.hRr w.hR0 w.hR1
+        w.hQA w.hQM w.hAM w.hMRr (Ne.symm w.hQR0) (Ne.symm w.hAR0) (Ne.symm w.hMR0)
+        (Ne.symm w.hAR1) (Ne.symm w.hMR1) T hTM σ hσ
+  have x : ∀ (Rr R0 R1 : Nat), RotWires dim Q A M Rr R0 R1 → ∀ σ : DensityMat dim,
+      CleanAt dim M σ → CleanAt dim M (c_eval (quarterRotXCom dim Q A M Rr R0 R1 T) σ) :=
+    fun Rr R0 R1 w σ hσ =>
+      cleanAt_quarterRotXCom dim Q A M Rr R0 R1 w.hQ w.hA w.hM w.hRr w.hR0 w.hR1
+        w.hQA w.hQM w.hAM w.hMRr (Ne.symm w.hQR0) (Ne.symm w.hAR0) (Ne.symm w.hMR0)
+        (Ne.symm w.hAR1) (Ne.symm w.hMR1) T hTM σ hσ
+  show CleanAt dim M (c_eval (quarterRotZCom dim Q A M Rr2 Ra2 Rb2 T)
+      (c_eval (quarterRotXCom dim Q A M Rr1 Ra1 Rb1 T)
+        (c_eval (quarterRotZCom dim Q A M Rr0 Ra0 Rb0 T) ρ)))
+  exact z Rr2 Ra2 Rb2 w2 _ (x Rr1 Ra1 Rb1 w1 _ (z Rr0 Ra0 Rb0 w0 ρ hρM))
+
+/-- The `H` gadget avoids every wire it does not name. -/
+theorem avoidsWire_hGadgetCom (dim Q A M Rr0 Ra0 Rb0 Rr1 Ra1 Rb1 Rr2 Ra2 Rb2 w : Nat)
+    (T : BaseCom dim)
+    (h0 : AvoidsRot dim Q A M Rr0 Ra0 Rb0 w T)
+    (h1 : AvoidsRot dim Q A M Rr1 Ra1 Rb1 w T)
+    (h2 : AvoidsRot dim Q A M Rr2 Ra2 Rb2 w T) :
+    AvoidsWire dim w (hGadgetCom dim Q A M Rr0 Ra0 Rb0 Rr1 Ra1 Rb1 Rr2 Ra2 Rb2 T) :=
+  ⟨⟨avoidsWire_quarterRotZCom dim Q A M Rr0 Ra0 Rb0 w T
+      h0.nQ h0.nA h0.nM h0.nRr h0.nR0 h0.nR1 h0.nT,
+    avoidsWire_quarterRotXCom dim Q A M Rr1 Ra1 Rb1 w T
+      h1.nQ h1.nA h1.nM h1.nRr h1.nR0 h1.nR1 h1.nT⟩,
+   avoidsWire_quarterRotZCom dim Q A M Rr2 Ra2 Rb2 w T
+      h2.nQ h2.nA h2.nM h2.nRr h2.nR0 h2.nR1 h2.nT⟩
+
+/-- ★ And a chain of cells avoids any wire every cell avoids — so trip `k`'s records survive all
+the trips before it. -/
+theorem avoidsWire_chainCom (dim : Nat) (cell : Nat → BaseCom dim) (w : Nat) :
+    ∀ (L : List Nat), (∀ k ∈ L, AvoidsWire dim w (cell k)) →
+      AvoidsWire dim w (chainCom dim cell L) := by
+  intro L
+  induction L using List.reverseRecOn with
+  | nil => intro _; exact trivial
+  | append_singleton L' k ih =>
+      intro h
+      rw [chainCom_snoc]
+      exact ⟨ih (fun j hj => h j (List.mem_append_left _ hj)),
+             h k (List.mem_append_right _ (by simp))⟩
+
+/-- ★ Cleanliness of the parity ancilla survives a whole chain. -/
+theorem cleanAt_chainCom (dim : Nat) (cell : Nat → BaseCom dim) (W : Nat) (ρ : DensityMat dim) :
+    ∀ (L : List Nat),
+      (∀ k ∈ L, ∀ σ : DensityMat dim, CleanAt dim W σ → CleanAt dim W (c_eval (cell k) σ)) →
+      CleanAt dim W ρ → CleanAt dim W (c_eval (chainCom dim cell L) ρ) := by
+  intro L
+  induction L using List.reverseRecOn with
+  | nil => intro _ h; exact h
+  | append_singleton L' k ih =>
+      intro hpres hρ
+      rw [chainCom_snoc]
+      exact hpres k (List.mem_append_right _ (by simp)) _
+        (ih (fun j hj => hpres j (List.mem_append_left _ hj)) hρ)
+
+/-- ★ Hermiticity survives a whole chain. -/
+theorem herm_chainCom (dim : Nat) (cell : Nat → BaseCom dim) (L : List Nat)
+    (ρ : DensityMat dim) (hρ : ρᴴ = ρ) :
+    (c_eval (chainCom dim cell L) ρ)ᴴ = c_eval (chainCom dim cell L) ρ :=
+  c_eval_preserves_herm _ ρ hρ
+
+#print axioms cleanAt_hGadgetCom
+#print axioms avoidsWire_hGadgetCom
+#print axioms avoidsWire_chainCom
+#print axioms cleanAt_chainCom
+
 end FormalRV.PPM.Proofs.RotCompose
