@@ -23,6 +23,11 @@
     Semantic.MulConst    `mulInPlaceConst`, `mulFromLowConst` — the ALGORITHM is SHARED, in
                          `QParamSpec.Corpus.MulConstBasis`: `60_GE2021.prog` declares the same two
                          blocks with the same spec over the same 13 gadgets
+    Semantic.QclaStd     `qclaInPlaceStd` / `qclaOutOfPlaceStd` — the CONTIGUOUS-layout wrappers.
+                         ★ No circuit and no arithmetic: one call at `st = 1`, so `QclaCarry`'s
+                         action lemmas apply verbatim.  ⚠ What is NOT free is the BAND SHAPE —
+                         these write RANGES where the general blocks write STRIDED bands, which
+                         are different `Writer`s, so each needs its own driver application.
     Semantic.QclaCarry   `qclaCarry` and `qclaCarryInv` — Draper's carry-lookahead tree, both
                          directions.  ⭐ They gated the lane's other TWELVE open rows, which are all composites over it and
                          `qclaCarryInv`.  The (p,g) monoid is `QParamSpec.Corpus.CarryTreeBasis`
@@ -37,3 +42,4 @@
 -/
 import FormalRV.Audit.CainXu2026.Semantic.CosetPrep
 import FormalRV.Audit.CainXu2026.Semantic.QclaCarry
+import FormalRV.Audit.CainXu2026.Semantic.QclaStd
