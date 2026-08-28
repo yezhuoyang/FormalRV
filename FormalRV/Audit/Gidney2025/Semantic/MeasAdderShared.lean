@@ -397,6 +397,58 @@ theorem g_addNoCarry_lower (dim off N CB F : Nat) (env venv : List (String × Na
   rw [h1, h2, h3]
 
 
+/-! ## §4 ★★★★★★★ THE SEMANTICS — `70_Gidney2025.prog`'s MEASURED ADDER **ADDS**
+
+Everything above is circuits.  This is the first SEMANTIC fact to cross into the Gidney lane, and
+it costs two lines, because `Corpus/MeasAdder/Proof.lean`'s rows are stated over the very
+`BaseCom` §2's `g_maAdd_lower` produces:
+
+    measAdder_correct … : specTriple maMeasAdderReq maDefs F c dim
+                            (Com.useq (maFwdCom dim 0 J) (Com.useq (maCasCom …) (maRevComAt …)))
+
+and `30_MeasAdder.prog`'s `measAdder` block is
+
+    assumes  {{ |a⟩_q[0,3n:3) ⊗ |b⟩_q[1,3n:3) ⊗ |0⟩_q[2,3n:3) }}
+    ensures  {{ |a⟩_q[0,3n:3) ⊗ |(a+b) % 2^n⟩_q[1,3n:3) ⊗ |0⟩_q[2,3n:3) }}
+
+— addition mod `2^n`, with the carry band returning to `|0⟩`.  So the circuit `70_Gidney2025.prog`
+emits for `gidneyAddMeasured` satisfies that obligation.
+
+⚠⚠ **READ THE CONCLUSION EXACTLY.**  It is `specTriple maMeasAdderReq` — `30_MeasAdder.prog`'s
+block, not a Gidney one, because `70_Gidney2025.prog` DECLARES NO `spec` for this gadget.  This is
+not a row and the ledger does not move.  What it is: the addition property, available in Gidney's
+environment, for whatever downstream row needs it.
+
+⚠⚠⚠ **AND IT IS THE *CARRY-COMPUTING* ADDER, WHICH IS NOT THE ONE `gLoop2Step` USES.**
+`gLoop2Step` goes through `addConstNoCarry` / `conditionalAddPNC`, both of which call
+`gidneyAddNoCarry` — the carry-FREE sibling, which `30_MeasAdder.prog` does not have and for which
+NO addition property is proved anywhere.  `70_Gidney2025.prog:1658` says the two forms "are
+interchangeable HERE, and that was checked rather than asserted:
+`.recycle_design/validate_gidney_carry_and_width_fix.py` enumerates every `x < 2^(n+2)` at every
+`(n, cl, modulus)` for `n = 2..5`".  **That is a numerical validation, not a theorem** — and it is
+now the single remaining gap between this file and `gLoop2Step`. -/
+
+open FormalRV.QParamSpec.QParamSpec (Ctx)
+open FormalRV.QParamSpec.QParamSpec.Meaning (specTriple)
+open FormalRV.QParamSpec.CorpusMeasAdder (maMeasAdderReq maDefs measAdder_correct)
+
+/-- ★★★★★★★ **THE CIRCUIT `70_Gidney2025.prog` EMITS FOR `gidneyAddMeasured` ADDS.**
+
+`|a⟩ ⊗ |b⟩ ⊗ |0⟩ → |a⟩ ⊗ |(a+b) % 2^n⟩ ⊗ |0⟩` on the three interleaved stride-3 bands, at every
+width `n = J+2`, with the carry band released — `30_MeasAdder.prog`'s `measAdder` obligation,
+discharged by Gidney's own parse. -/
+theorem g_addMeasured_adds (F : Nat) (c : Ctx) (dim J : Nat)
+    (hNc : c.lookupVar "n" = (((J + 2 : Nat) : Nat) : ℂ)) (hdim : 4 * (J + 2) ≤ dim)
+    (C : BaseCom dim)
+    (hC : (elabAt gGadgets [] 24 [("n", J + 2), ("cb", 3 * (J + 2))]
+        (Circ.call "gidneyAddMeasured" [GExpr.var "n", GExpr.var "cb"] MapExpr.idM)).toBaseCom
+          [] dim [("n", J + 2), ("cb", 3 * (J + 2))] 0 = some C) :
+    specTriple maMeasAdderReq maDefs F c dim C := by
+  rw [g_maAdd_lower dim 0 J (3 * (J + 2))] at hC
+  cases hC
+  exact measAdder_correct F c dim J hNc hdim
+
+
 /-! ## §V ANTI-VACUITY
 
 ⚠ Two circuits that both elaborated to `Circ.skip` — or that were both still UN-INLINED calls —
