@@ -57,6 +57,26 @@ theorem prepareConstRead_wt_at (D : Nat) : ∀ (bits c : Nat), 0 < D → 3 * bit
       · rw [if_pos hb]; show read_idx k < D; unfold read_idx; omega
       · rw [if_neg hb]; exact hD
 
+
+/-- ★★★★ the MASKED prep's tight bound.  Unlike `prepareConstRead` it also READS `flagIdx`, so the
+band has to contain the flag — and the CX needs the flag distinct from every read wire, which is
+the SAME `h_disj` that `prepareMaskedConstRead_yields_input_F` asks for. -/
+theorem prepareMaskedConstRead_wt_at (D : Nat) :
+    ∀ (bits N flagIdx : Nat), 0 < D → 3 * bits ≤ D → flagIdx < D →
+      (∀ j, j < bits → flagIdx ≠ read_idx j) →
+      Gate.WellTyped D (prepareMaskedConstRead bits N flagIdx) := by
+  intro bits
+  induction bits with
+  | zero => intro _ _ hD _ _ _; exact hD
+  | succ k ih =>
+      intro N flagIdx hD h hf hdisj
+      show Gate.WellTyped D (Gate.seq _ _)
+      refine ⟨ih N flagIdx hD (by omega) hf (fun j hj => hdisj j (by omega)), ?_⟩
+      by_cases hb : N.testBit k
+      · rw [if_pos hb]
+        exact ⟨hf, by unfold read_idx; omega, hdisj k (by omega)⟩
+      · rw [if_neg hb]; exact hD
+
 /-! ## §2 AT A KNOWN FLAG VALUE, THE MASKED PREP **IS** THE UNMASKED ONE
 
 The whole content of the file, and it splits cleanly by the flag: `CX flagIdx t` on a state whose

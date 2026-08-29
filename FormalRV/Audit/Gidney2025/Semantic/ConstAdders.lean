@@ -33,6 +33,8 @@
 import FormalRV.Audit.Gidney2025.Semantic.PrepGadgets
 import FormalRV.Audit.Gidney2025.Semantic.MeasAdderShared
 import FormalRV.QParamSpec.Corpus.MeasAdder.ShiftedLedger
+import FormalRV.Arithmetic.GateShift
+import FormalRV.Arithmetic.ModularAdder.Gidney.CondAddTightFlag
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -72,7 +74,9 @@ open FormalRV.BQAlgo (read_idx Gate.applyNat Gate.applyNat_X Gate.applyNat_I
 open FormalRV.Framework.BaseCom (c_eval_add c_eval_smul)
 open FormalRV.QParamSpec.QParamSpec (BasisFn)
 open FormalRV.Framework.BaseCom (c_eval)
-open FormalRV.BQAlgo (prepareConstRead prepareMaskedConstRead)
+open FormalRV.BQAlgo (prepareConstRead prepareMaskedConstRead
+  applyNat_commute_update_above_dim prepareConstRead_wt_at)
+open FormalRV.Arithmetic (shiftGate shiftGate_wellTyped)
 
 /-- the carry-free adder's lowering, named once so the two conjugations below read. -/
 noncomputable def addNoCarryCom (dim W CB : Nat) : BaseCom dim :=
@@ -560,6 +564,102 @@ theorem MxLC_addNoCarryAt (dim off J CB : Nat) (hdim : off + (3 * J + 6) ≤ dim
     (fun f => ncFwd_chanAt dim off J hdim f) hinner
     (Frames_mono (Frames_shiftMap off (3 * J + 5) (vFwd J)
       (Frames_vFwd (3 * J + 5) J (by omega))) (by omega))
+
+/-! ## §15 THE CONJUGATION, AT A BASE
+
+The last piece `gLoop2Step`'s first statement needs.  Two observations make it short.
+
+★★ **`Frames` IS `applyNat_commute_update_above_dim`.**  `Frames B F` unfolds to
+`∀ g s b, B ≤ s → F (update g s b) = update (F g) s b`, and that lemma has EXACTLY that statement
+for `F = Gate.applyNat g` under `Gate.WellTyped B g`.  So §10's and §12's hand-rolled inductions
+(`Frames_prepareConstRead`, `Frames_prepareMaskedConstRead`) are both instances of a one-liner —
+and the SHIFTED preps need no new induction at all.
+
+★ The shifted prep's `WellTyped` comes from `shiftGate_wellTyped` composed with
+`prepareConstRead_wt_at` (the tight bound from `CondAddTightFlag` §1), so the band is
+`off + 3*(J+2)`, exactly what `hcb` covers. -/
+
+theorem Frames_of_wellTyped (B : Nat) (g : Gate) (h : Gate.WellTyped B g) :
+    Frames B (Gate.applyNat g) :=
+  fun f s v hs => applyNat_commute_update_above_dim B g h f s v hs
+
+/-- ★★★★★★★ **`addConstNoCarry`'s LEDGER AT AN ARBITRARY BASE.**  §11 with `off`. -/
+theorem MxLC_addConstNoCarryAt (dim off J D CB : Nat) (hdim : off + (3 * J + 6) ≤ dim)
+    (hcb : off + (3 * J + 6) ≤ CB) (hcbd : CB + (J + 1) ≤ dim) :
+    MxLC dim CB (J + 1)
+      (Com.useq (gateCom dim (shiftGate off (prepareConstRead (J + 2) D)))
+        (Com.useq (addNoCarryComAt dim off (J + 2) CB)
+                  (gateCom dim (shiftGate off (prepareConstRead (J + 2) D)))))
+      (fun f => Gate.applyNat (shiftGate off (prepareConstRead (J + 2) D))
+        (shiftMap off (fun g => vMFirst (vRevSeg J J (vCas (J + 2) (vFwd J g))))
+          (Gate.applyNat (shiftGate off (prepareConstRead (J + 2) D)) f))) := by
+  have hwtBand : Gate.WellTyped (off + 3 * (J + 2))
+      (shiftGate off (prepareConstRead (J + 2) D)) :=
+    shiftGate_wellTyped off (3 * (J + 2)) _
+      (prepareConstRead_wt_at (3 * (J + 2)) (J + 2) D (by omega) (by omega))
+  have hprepFr : Frames CB (Gate.applyNat (shiftGate off (prepareConstRead (J + 2) D))) :=
+    Frames_mono (Frames_of_wellTyped (off + 3 * (J + 2)) _ hwtBand) (by omega)
+  have hprepWT : Gate.WellTyped dim (shiftGate off (prepareConstRead (J + 2) D)) :=
+    Gate.WellTyped.mono hwtBand (by omega)
+  have hprepCh : ∀ f, c_eval (gateCom dim (shiftGate off (prepareConstRead (J + 2) D)))
+      (pureOf dim f)
+      = pureOf dim (Gate.applyNat (shiftGate off (prepareConstRead (J + 2) D)) f) :=
+    fun f => c_eval_gateCom _ hprepWT f
+  have hinner : MxLC dim CB (J + 1)
+      (Com.useq (addNoCarryComAt dim off (J + 2) CB)
+                (gateCom dim (shiftGate off (prepareConstRead (J + 2) D))))
+      (fun f => Gate.applyNat (shiftGate off (prepareConstRead (J + 2) D))
+        (shiftMap off (fun g => vMFirst (vRevSeg J J (vCas (J + 2) (vFwd J g)))) f)) :=
+    MxLC_seq_pure (dim := dim) CB CB (J + 1) _ _ _ _ (le_refl CB)
+      (MxLC_addNoCarryAt dim off J CB hdim hcb hcbd) hprepCh hprepFr
+  exact MxLC_pure_seq (dim := dim) CB CB (J + 1) _ _
+    (Gate.applyNat (shiftGate off (prepareConstRead (J + 2) D))) _ (le_refl CB)
+    hprepCh hinner hprepFr
+
+/-! ## §16 THE MASKED CONJUGATION, AT A BASE
+
+`gLoop2Step`'s SECOND statement.  §15 with the masked prep, and — as in §13 — the prep's
+`WellTyped` arrives as a HYPOTHESIS at its own band `B`, so the caller picks the bound.  That is
+what keeps this usable at `gLoop2Step`'s flag, which sits at `3*n+1` and would fail any bound
+phrased through `adder_n_qubits`. -/
+
+theorem MxLC_condAddPNCAt (dim off J P FL B CB : Nat) (hdim : off + (3 * J + 6) ≤ dim)
+    (hcb : off + (3 * J + 6) ≤ CB) (hcbd : CB + (J + 1) ≤ dim)
+    (hwtB : Gate.WellTyped B (prepareMaskedConstRead (J + 2) P FL))
+    (hBcb : off + B ≤ CB) (hBd : off + B ≤ dim) :
+    MxLC dim CB (J + 1)
+      (Com.useq (gateCom dim (shiftGate off (prepareMaskedConstRead (J + 2) P FL)))
+        (Com.useq (addNoCarryComAt dim off (J + 2) CB)
+                  (gateCom dim (shiftGate off (prepareMaskedConstRead (J + 2) P FL)))))
+      (fun f => Gate.applyNat (shiftGate off (prepareMaskedConstRead (J + 2) P FL))
+        (shiftMap off (fun g => vMFirst (vRevSeg J J (vCas (J + 2) (vFwd J g))))
+          (Gate.applyNat (shiftGate off (prepareMaskedConstRead (J + 2) P FL)) f))) := by
+  have hwtBand : Gate.WellTyped (off + B) (shiftGate off (prepareMaskedConstRead (J + 2) P FL)) :=
+    shiftGate_wellTyped off B _ hwtB
+  have hprepFr : Frames CB (Gate.applyNat (shiftGate off (prepareMaskedConstRead (J + 2) P FL))) :=
+    Frames_mono (Frames_of_wellTyped (off + B) _ hwtBand) (by omega)
+  have hprepWT : Gate.WellTyped dim (shiftGate off (prepareMaskedConstRead (J + 2) P FL)) :=
+    Gate.WellTyped.mono hwtBand (by omega)
+  have hprepCh : ∀ f,
+      c_eval (gateCom dim (shiftGate off (prepareMaskedConstRead (J + 2) P FL))) (pureOf dim f)
+      = pureOf dim (Gate.applyNat (shiftGate off (prepareMaskedConstRead (J + 2) P FL)) f) :=
+    fun f => c_eval_gateCom _ hprepWT f
+  have hinner : MxLC dim CB (J + 1)
+      (Com.useq (addNoCarryComAt dim off (J + 2) CB)
+                (gateCom dim (shiftGate off (prepareMaskedConstRead (J + 2) P FL))))
+      (fun f => Gate.applyNat (shiftGate off (prepareMaskedConstRead (J + 2) P FL))
+        (shiftMap off (fun g => vMFirst (vRevSeg J J (vCas (J + 2) (vFwd J g)))) f)) :=
+    MxLC_seq_pure (dim := dim) CB CB (J + 1) _ _ _ _ (le_refl CB)
+      (MxLC_addNoCarryAt dim off J CB hdim hcb hcbd) hprepCh hprepFr
+  exact MxLC_pure_seq (dim := dim) CB CB (J + 1) _ _
+    (Gate.applyNat (shiftGate off (prepareMaskedConstRead (J + 2) P FL))) _ (le_refl CB)
+    hprepCh hinner hprepFr
+
+/-- and `gLoop2Step`'s own flag placement satisfies the masked prep's disjointness: the flag is
+`3*n+1`, every read wire is `3*j`. -/
+theorem gLoop2Step_flag_not_read (n : Nat) :
+    ∀ j, j < n → 3 * n + 1 ≠ FormalRV.BQAlgo.read_idx j := by
+  intro j _; unfold FormalRV.BQAlgo.read_idx; omega
 
 /-! ## §V ANTI-VACUITY
 
