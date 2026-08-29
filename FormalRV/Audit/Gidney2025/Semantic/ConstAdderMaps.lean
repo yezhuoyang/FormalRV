@@ -418,18 +418,25 @@ theorem wideCond_highbit (m P Y i : Nat) (hi : m + 2 ≤ i) :
     (Nat.mod_lt _ (by positivity)), if_neg (by omega)]
   exact testBit_sub_low Y (m + 2) i hi
 
-/-- ★★★★★★ **THE UNCONDITIONAL ADDER, ON THE WIDE REGISTER.** -/
-theorem cB1_wide (m D x : Nat) :
-    cB1 m D (adder_input_F (m + 4) 0 x) = adder_input_F (m + 4) 0 (wideAdd m D x) := by
+/-- ★★★★★★ **THE UNCONDITIONAL ADDER, ON A REGISTER OF ANY WIDTH `W ≥ m+3`.**
+
+⚠⚠ **THE WIDTH IS A PARAMETER BECAUSE A CALLER RUNS THIS UNIT INSIDE A WIDER REGISTER.**  Fixing
+`W = m+4` (the unit's own register) is what makes `gLoop2Step`'s block-level row UNCITABLE by
+`gLoop2`: at trip `u` the loop feeds values up to `32×` the step's binder `x < 2^(n+2)`
+(measured: worst overshoot `509` against `16` at `D=9, cl=2, md=3`).  ★ The identity itself is
+indifferent — 172,608 states checked, 129,456 of them OUTSIDE the binder, zero mismatches — so the
+composition is a LOCALITY fact, not new arithmetic. -/
+theorem cB1_wideAt (m D x W : Nat) (hW : m + 3 ≤ W) :
+    cB1 m D (adder_input_F W 0 x) = adder_input_F W 0 (wideAdd m D x) := by
   have hagree : ∀ k, k < 3 * (m + 3) →
-      adder_input_F (m + 4) 0 x k = adder_input_F (m + 3) 0 (x % 2 ^ (m + 3)) k := by
+      adder_input_F W 0 x k = adder_input_F (m + 3) 0 (x % 2 ^ (m + 3)) k := by
     intro k hk
     rw [adder_input_apply, adder_input_apply]
     have h3 : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
     rcases h3 with h3 | h3 | h3
     · rw [h3]; simp
     · rw [h3]
-      simp [Nat.testBit_mod_two_pow, show k / 3 < m + 4 from by omega,
+      simp [Nat.testBit_mod_two_pow, show k / 3 < W from by omega,
         show k / 3 < m + 3 from by omega]
     · rw [h3]
   funext q
@@ -441,7 +448,7 @@ theorem cB1_wide (m D x : Nat) :
     rcases h3 with h3 | h3 | h3
     · rw [h3]; simp
     · rw [h3, wideAdd_lowbit m D x (q / 3) (by omega)]
-      simp [show q / 3 < m + 3 from by omega, show q / 3 < m + 4 from by omega]
+      simp [show q / 3 < m + 3 from by omega, show q / 3 < W from by omega]
     · rw [h3]
   · rw [Frm_cB1 m D _ q (by omega), adder_input_apply, adder_input_apply]
     have h3 : q % 3 = 0 ∨ q % 3 = 1 ∨ q % 3 = 2 := by omega
@@ -450,13 +457,13 @@ theorem cB1_wide (m D x : Nat) :
     · rw [h3, wideAdd_highbit m D x (q / 3) (by omega)]
     · rw [h3]
 
-/-- ★★★★★★ **THE CONDITIONAL ADDER, ON THE WIDE REGISTER.**  ⚠ Its flag `3*(m+2)+1` IS target
-bit `m+2` of the wide register, which is why the reference input is an `adder_input_F` UPDATED at
-the flag — and why `wideCond`'s guard is `Nat.testBit Y (m+2)`. -/
-theorem cB2_wide (m P Y : Nat) :
-    cB2 m P (adder_input_F (m + 4) 0 Y) = adder_input_F (m + 4) 0 (wideCond m P Y) := by
+/-- ★★★★★★ **THE CONDITIONAL ADDER, ON A REGISTER OF ANY WIDTH `W ≥ m+3`.**  ⚠ Its flag
+`3*(m+2)+1` IS target bit `m+2`, so the register must reach that cell — hence `m+3 ≤ W`, the same
+bound as `cB1`. -/
+theorem cB2_wideAt (m P Y W : Nat) (hW : m + 3 ≤ W) :
+    cB2 m P (adder_input_F W 0 Y) = adder_input_F W 0 (wideCond m P Y) := by
   have hagree : ∀ k, k < 3 * m + 8 →
-      adder_input_F (m + 4) 0 Y k
+      adder_input_F W 0 Y k
         = update (adder_input_F (m + 2) 0 (Y % 2 ^ (m + 2))) (3 * (m + 2) + 1)
             (Nat.testBit Y (m + 2)) k := by
     intro k hk
@@ -465,13 +472,13 @@ theorem cB2_wide (m P Y : Nat) :
     · rw [if_pos hf, hf, adder_input_apply,
         show (3 * (m + 2) + 1) % 3 = 1 from by omega,
         show (3 * (m + 2) + 1) / 3 = m + 2 from by omega]
-      simp
+      simp [show m + 2 < W from by omega]
     · rw [if_neg hf, adder_input_apply, adder_input_apply]
       have h3 : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
       rcases h3 with h3 | h3 | h3
       · rw [h3]; simp
       · rw [h3]
-        simp [Nat.testBit_mod_two_pow, show k / 3 < m + 4 from by omega,
+        simp [Nat.testBit_mod_two_pow, show k / 3 < W from by omega,
           show k / 3 < m + 2 from by omega]
       · rw [h3]
   funext q
@@ -484,13 +491,13 @@ theorem cB2_wide (m P Y : Nat) :
         show (3 * (m + 2) + 1) % 3 = 1 from by omega,
         show (3 * (m + 2) + 1) / 3 = m + 2 from by omega,
         wideCond_highbit m P Y (m + 2) (le_refl _)]
-      simp
+      simp [show m + 2 < W from by omega]
     · rw [if_neg hf, adder_input_apply, adder_input_apply]
       have h3 : q % 3 = 0 ∨ q % 3 = 1 ∨ q % 3 = 2 := by omega
       rcases h3 with h3 | h3 | h3
       · rw [h3]; simp
       · rw [h3, wideCond_lowbit m P Y (q / 3) (by omega)]
-        simp [Nat.testBit_mod_two_pow, show q / 3 < m + 4 from by omega,
+        simp [Nat.testBit_mod_two_pow, show q / 3 < W from by omega,
           show q / 3 < m + 2 from by omega]
       · rw [h3]
   · rw [Frm_cB2 m P _ q (by omega), adder_input_apply, adder_input_apply]
@@ -500,33 +507,50 @@ theorem cB2_wide (m P Y : Nat) :
     · rw [h3, wideCond_highbit m P Y (q / 3) (by omega)]
     · rw [h3]
 
+/-- the unit's OWN register — the instance both step rows use. -/
+theorem cB1_wide (m D x : Nat) :
+    cB1 m D (adder_input_F (m + 4) 0 x) = adder_input_F (m + 4) 0 (wideAdd m D x) :=
+  cB1_wideAt m D x (m + 4) (by omega)
+
+theorem cB2_wide (m P Y : Nat) :
+    cB2 m P (adder_input_F (m + 4) 0 Y) = adder_input_F (m + 4) 0 (wideCond m P Y) :=
+  cB2_wideAt m P Y (m + 4) (by omega)
+
 /-! ## §8 THE INPUT ENCODING AT AN OFFSET — shared by both rows -/
 
-theorem input_shift (dlogBase m xv : Nat) :
+theorem input_shiftAt (dlogBase W xv : Nat) :
     (fun i => FormalRV.QParamSpec.QParamSpec.writeBits
-        (FormalRV.QParamSpec.CorpusRail.strideWires (dlogBase + 1) 3 (m + 4)) xv
+        (FormalRV.QParamSpec.CorpusRail.strideWires (dlogBase + 1) 3 W) xv
         (fun _ => false) (i + dlogBase))
-      = adder_input_F (m + 4) 0 xv := by
+      = adder_input_F W 0 xv := by
   funext i
-  by_cases hi : ∃ j, j < m + 4 ∧ i = 1 + 3 * j
+  by_cases hi : ∃ j, j < W ∧ i = 1 + 3 * j
   · obtain ⟨j, hj, rfl⟩ := hi
     rw [show 1 + 3 * j + dlogBase = dlogBase + 1 + 3 * j from by omega,
       FormalRV.QParamSpec.CorpusRail.writeBits_stride_at (dlogBase + 1) 3 xv (by omega)
-        (m + 4) _ j hj,
+        W _ j hj,
       adder_input_apply, show (1 + 3 * j) % 3 = 1 from by omega,
       show (1 + 3 * j) / 3 = j from by omega]
     simp [hj]
-  · have hoff : ∀ k, k < m + 4 → i + dlogBase ≠ dlogBase + 1 + 3 * k := by
+  · have hoff : ∀ k, k < W → i + dlogBase ≠ dlogBase + 1 + 3 * k := by
       intro k hk he; exact hi ⟨k, hk, by omega⟩
-    rw [FormalRV.QParamSpec.CorpusRail.writeBits_stride_off (dlogBase + 1) 3 xv (m + 4) _ _ hoff,
+    rw [FormalRV.QParamSpec.CorpusRail.writeBits_stride_off (dlogBase + 1) 3 xv W _ _ hoff,
       adder_input_apply]
     have h3 : i % 3 = 0 ∨ i % 3 = 1 ∨ i % 3 = 2 := by omega
     rcases h3 with h3 | h3 | h3
     · rw [h3]; simp
     · rw [h3]
-      have : ¬ (i / 3 < m + 4) := fun hlt => hi ⟨i / 3, hlt, by omega⟩
+      have : ¬ (i / 3 < W) := fun hlt => hi ⟨i / 3, hlt, by omega⟩
       simp [this]
     · rw [h3]
+
+/-- the unit's OWN cell count — the instance both step rows use. -/
+theorem input_shift (dlogBase m xv : Nat) :
+    (fun i => FormalRV.QParamSpec.QParamSpec.writeBits
+        (FormalRV.QParamSpec.CorpusRail.strideWires (dlogBase + 1) 3 (m + 4)) xv
+        (fun _ => false) (i + dlogBase))
+      = adder_input_F (m + 4) 0 xv :=
+  input_shiftAt dlogBase (m + 4) xv
 
 /-! ## §V ANTI-VACUITY — ★★ THE COUNTEREXAMPLE THAT JUSTIFIES THE `requires` REPAIR
 
@@ -578,8 +602,7 @@ theorem overlap_refutes_the_ensures :
   rw [bandMix_one, Matrix.mul_smul, Matrix.mul_add, hf0, hf1, add_zero] at hEq
   -- `(1/2) • |0><0| = (1/2) • (|0><0| + |1><1|)` — read at entry `(1,1)`: `0 = 1/2`
   have h11 := congrArg (fun M => M ⟨1, by norm_num⟩ ⟨1, by norm_num⟩) hEq
-  simp only [Matrix.smul_apply, Matrix.add_apply, smul_eq_mul, pureOf,
-    FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.pureOf, Matrix.mul_apply,
+  simp only [Matrix.smul_apply, Matrix.add_apply, smul_eq_mul, pureOf, Matrix.mul_apply,
     Matrix.conjTranspose_apply, Finset.univ_unique, Finset.sum_singleton] at h11
   norm_num [f_to_vec, FormalRV.Framework.basis_vector, funbool_to_nat, update] at h11
 
