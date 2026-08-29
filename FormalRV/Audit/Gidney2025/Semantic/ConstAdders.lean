@@ -50,7 +50,11 @@ open FormalRV.QParamSpec.CorpusRail (gateCom)
 open FormalRV.QParamSpec.CorpusMeasAdder (fpCell fpAct fpCell_zero_basis fpCell_succ_basis
   fpAct_fold cas_fold ma_cx_chan maCasCom maCasCom0 maCasCom_zero
   MxLC MxLC_pure_seq cxAct)
-open FormalRV.QParamSpec.MeasAdder (vCas vFwd vMFirst vRevSeg Frames_vCas Frames_vFwd)
+open FormalRV.QParamSpec.MeasAdder (vCas vFwd vMFirst vRevSeg vAll
+  Frames_vCas Frames_vFwd vCas_eq vFwd_eq vRevSeg_eq_applyNat
+  vAll_eq_unitary_off_carry)
+open FormalRV.Arithmetic.MeasuredAdder (gidneyMeasPropReverse_rt noCarry_post_eq_full_post)
+open FormalRV.BQAlgo (carry_idx)
 open FormalRV.Audit.Gidney2025.MeasAdderShared (ncCell MxLC_ncTail)
 open FormalRV.QParamSpec.CorpusRail (pureOf c_eval_loop_basis)
 open FormalRV.QParamSpec.QParamSpec (BasisFn)
@@ -190,6 +194,38 @@ theorem MxLC_addNoCarry (dim J CB : Nat) (hdim : 3 * J + 6 ≤ dim) (hcb : 3 * J
   rw [show J + 2 - 1 = J + 1 from by omega]
   exact MxLC_pure_seq (dim := dim) CB CB (J + 1) _ _ (vFwd J) _ (le_refl CB)
     (fun f => ncFwd_chan dim J hdim f) hinner (Frames_vFwd CB J (by omega))
+
+
+/-! ## §8 ★★★★★★★ THE CARRY-FREE ADDER'S DATA MAP **IS** THE CARRY-COMPUTING ONE'S, OFF THE CARRIES
+
+§7 gives `gidneyAddNoCarry`'s data map as `vMFirst ∘ vRevSeg J J ∘ vCas (J+2) ∘ vFwd J`.  This
+identifies it with `vAll J` — the map `30_MeasAdder.prog`'s row is about, and the one whose
+addition property is proved — at every wire that is not a carry.
+
+★ EVERY STEP IS A CITATION:
+
+  vFwd_eq / vCas_eq                    the two `.prog` defines ARE the Gate post-states
+  vRevSeg_eq_applyNat                  `vMFirst ∘ vRevSeg j j` IS `gidneyMeasPropReverse (j+1)`
+                                       — the carry-free tail, already welded in `MeasAdderClassical`
+  gidneyMeasPropReverse_rt             that measured cascade = the unitary one off the carries
+  noCarry_post_eq_full_post            the matched `last`/`last_reverse` pair cancels
+                                       (`Arithmetic/MeasuredAdder/MeasuredAdderNoCarry.lean`)
+  vAll_eq_unitary_off_carry            and `vAll J` is that unitary chain, off the carries
+
+⚠ OFF THE CARRIES, and that is the honest claim — the two adders differ exactly on the top carry
+wire, which is why they own `n` and `n-1` record slots.  See `MeasuredAdderNoCarry` §V. -/
+
+theorem ncAll_eq_vAll_off_carry (J : Nat) (f : BasisFn) (q : Nat)
+    (hq : ∀ m, q ≠ carry_idx m) :
+    vMFirst (vRevSeg J J (vCas (J + 2) (vFwd J f))) q = vAll J f q := by
+  -- the forward half: the two `.prog` defines ARE the Gate post-states
+  rw [vCas_eq, vFwd_eq]
+  -- the tail: `vMFirst ∘ vRevSeg J J` IS the measured propagation reverse
+  rw [vRevSeg_eq_applyNat J _]
+  -- measured = unitary off the carries, then the matched pair cancels
+  rw [gidneyMeasPropReverse_rt (J + 1) _ q hq,
+      noCarry_post_eq_full_post J f q hq,
+      ← vAll_eq_unitary_off_carry J f q hq]
 
 
 /-! ## §V ANTI-VACUITY
