@@ -146,6 +146,12 @@ import FormalRV.Audit.Gidney2025.Semantic.ModAddBackRow
 --   silent about by construction.  ⚠ the clean-IN hypothesis is required: with arbitrary input
 --   carries, 32 of the 64 width-2 states come out dirty.
 import FormalRV.Audit.Gidney2025.Semantic.CarryClean
+-- ★★★ 2026-08-29 — the BORN column for `mzDescending`.  `specTriple` does NOT read an `outcomes`
+--   line, so a row's `_correct` cannot discharge it; this is the separate `<stem>_outcomes`
+--   theorem the survey counts apart.  ★ It is tractable because an `outcomes` needs only the
+--   ONE-SIDED `P * ρ = ρ`, and because a Z-basis measurement of a basis state is DETERMINISTIC —
+--   so the whole descending sweep is a PURE channel, not a mixture.
+import FormalRV.Audit.Gidney2025.Semantic.MzOutcomes
 -- ★ 2026-08-26 — `cxCascade`, and the PROOF THAT ITS REPAIR WAS RIGHT.  Its `requires` separated
 --   the two bands at the SAME INDEX only, which lets them interleave; the block was false at 148
 --   of the 482 settings it admitted.  The repaired cross-index form is exactly `cascActS_at`'s
