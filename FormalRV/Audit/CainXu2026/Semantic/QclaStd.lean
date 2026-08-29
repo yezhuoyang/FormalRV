@@ -373,3 +373,5 @@ theorem std_witness_is_at_the_declared_width :
   refine ⟨by decide, by decide⟩
 
 end FormalRV.Audit.CainXu2026.SemanticProof
+
+-- reparse-2026-08-29

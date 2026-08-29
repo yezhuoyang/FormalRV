@@ -48,3 +48,5 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.SegCohShared
 --   `DefEnv` congruences.  ⚠ Imported HERE because the lakefile has no glob — an unimported module
 --   is never compiled (`unreachable-lean-files-are-never-compiled`).
 import FormalRV.Audit.GidneyEkera2021.Semantic.SegCohTransport
+
+-- reparse-2026-08-29

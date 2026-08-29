@@ -148,3 +148,5 @@ def mzDescCost (W : Nat) : Cost := { cliff := W, meas := W }
 def ventCorrectCost (width : Nat) : Cost := { cliff := width }
 
 end FormalRV.Audit.Gidney2025.ResourceProof
+
+-- reparse-2026-08-29: forces lake to re-elaborate after a `.prog` edit

@@ -219,3 +219,5 @@ theorem relocAdder_is_satisfiable :
     (by simp [ctxOf, natEnv, Ctx.lookupVar]) (by omega) (by omega) 0 [] []
 
 end FormalRV.Audit.CainXu2026.SemanticProof
+
+-- reparse-2026-08-29

@@ -1635,3 +1635,5 @@ theorem qclaCtrlInPlaceStd_is_satisfiable (F G : Nat) :
      (by omega) rfl⟩
 
 end FormalRV.Audit.CainXu2026.SemanticProof
+
+-- reparse-2026-08-29

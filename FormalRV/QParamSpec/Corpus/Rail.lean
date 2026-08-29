@@ -4207,3 +4207,5 @@ found none.  A stale negative search is not a licence to build
 before writing, not once per session. -/
 
 end FormalRV.QParamSpec.CorpusRail
+
+-- reparse-2026-08-29

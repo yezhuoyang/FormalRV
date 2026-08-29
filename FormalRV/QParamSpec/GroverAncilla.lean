@@ -1078,3 +1078,5 @@ end FormalRV.QParamSpec.GroverAncilla
 #verify_clean FormalRV.QParamSpec.GroverAncilla.kf_ctrl_general
 #verify_clean FormalRV.QParamSpec.GroverAncilla.kf_ctrl_Rz
 #verify_clean FormalRV.QParamSpec.GroverAncilla.kz_ctrl_Rz
+
+-- reparse-2026-08-29

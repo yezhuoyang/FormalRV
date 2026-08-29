@@ -279,10 +279,23 @@ spec gidney2025:
   #   the outcome of qubit `base + w - 1 - u` -- the band is the word BIT-REVERSED.  It used to be
   #   read as `c[expBase, expBase + mx)`, i.e. at the QUBIT indices, which is the defect being
   #   repaired; `wordRev` is what keeps this line saying what it said.
+  # ⚠⚠ REPAIRED 2026-08-29 -- THE LINE WAS SATISFIED BY A CIRCUIT THAT OUTPUTS ZEROS.
+  # `ehGoodPair(m,l,d,j,k) = bmodAbs(d*j + 2^m*k, 2^(l+m)) <= 2^(m-2)` is TRUE at `j = k = 0`
+  # (`bmodAbs(0,n) = 0`), so an ALL-ZEROS record is a "good pair" and `Pr[...] >= 1/8` held with
+  # probability ONE for a program that computes nothing.  MEASURED: 0 failures in 10,504 (m,l,d)
+  # settings, and `(0,0)` is the ONLY pair good for EVERY `d` -- so it was the only hole.
+  # ★ THE ADDED CONJUNCT CLOSES IT: with `j != 0` there is NO constant pair good for every `d`
+  #   (measured at (m,l) = (4,3), (5,2), (6,3): zero universally-good pairs), so no
+  #   constant-output circuit can satisfy this line.  It is also what Ekera-Hastad needs --
+  #   a zero first word carries no information about `d`.
+  # ⚠ THE BOUND IS UNCHANGED AT 1/8.  `Pr[good] - Pr[good and j=0]` differs from `Pr[good]` by
+  #   `Pr[j=0]`, which is `~2^-mx` for the real distribution; if the paper's margin is tighter
+  #   than that, the BOUND is what should move, not the conjunct.
   outcomes       Pr[ ehGoodPair(mx - my, my, ehLogD,
                                 wordRev(mx, c[cb, cb + mx)),
                                 wordRev(my, c[cb + mx + (mx-1)*(gradBits-1),
-                                              cb + mx + (mx-1)*(gradBits-1) + my))) ] ≥ 1/8
+                                              cb + mx + (mx-1)*(gradBits-1) + my)))
+                     ∧ wordRev(mx, c[cb, cb + mx)) ≠ 0 ] ≥ 1/8
   resource       { toffoli:  toffApprox(P) + toffQft(mx, gradBits) + toffQft(my, gradBits),
                    t:        7*(toffApprox(P) + toffQft(mx, gradBits) + toffQft(my, gradBits))
                              + (if 3 ≤ gradBits then 1 else 0),

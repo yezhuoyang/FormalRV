@@ -507,3 +507,5 @@ theorem geSeg_ensures_is_not_a_bare_writer :
   simp [geQROMReq, Assertion.asWriter]
 
 end FormalRV.Audit.GidneyEkera2021.SemanticProof
+
+-- reparse-2026-08-29

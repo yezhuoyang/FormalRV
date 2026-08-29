@@ -90,3 +90,5 @@ def initPCost (n : Nat) : Cost := { cliff := n }
 def hadamardsCost (n : Nat) : Cost := { cliff := n }
 
 end FormalRV.Audit.CainXu2026.ResourceProof
+
+-- reparse-2026-08-29

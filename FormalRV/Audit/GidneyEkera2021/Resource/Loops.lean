@@ -3593,3 +3593,5 @@ theorem gIdealIQFT_refutes_eleven_rotations :
 #print axioms gIdealIQFT_refutes_eleven_rotations
 
 end FormalRV.Audit.GidneyEkera2021.ResourceProof
+
+-- reparse-2026-08-29

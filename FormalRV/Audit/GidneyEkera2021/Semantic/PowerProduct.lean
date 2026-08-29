@@ -866,3 +866,5 @@ theorem powerProduct_is_satisfiable (F : Nat) :
   rfl
 
 end FormalRV.Audit.GidneyEkera2021.SemanticProof
+
+-- reparse-2026-08-29

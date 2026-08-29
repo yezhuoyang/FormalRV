@@ -2954,3 +2954,5 @@ def nSeq : Circ → Circ
   | c => c
 
 end Exercise.Parser
+
+-- reparse-2026-08-29

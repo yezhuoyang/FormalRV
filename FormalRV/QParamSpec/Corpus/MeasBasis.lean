@@ -458,3 +458,5 @@ theorem specTriple_of_expMeasure (b : SpecBlock) (genv : GadgetEnv)
     exact emLoop_basis dim EW CB RB N hEd hCd hRd (fun k hk => hER k k hk hk) enc
 
 end FormalRV.QParamSpec.CorpusMeasBasis
+
+-- reparse-2026-08-29

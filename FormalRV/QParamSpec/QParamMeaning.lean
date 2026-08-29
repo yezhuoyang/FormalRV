@@ -917,23 +917,9 @@ noncomputable def specCostOK (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx
     | .meas     => (cost.meas  : ℤ) = toI (SExpr.evalF de fuel c v)
     | _         => True
 
-/-- ★★★★ **PROGRAM ⊨ SPEC — the whole obligation, over the parsed block and the canonical rail.**
-
-    Read: at every `dim` and every environment the parsed `requires` admits, the program LOWERS,
-    its channel takes `assumes` to `ensures`, and its priced cost matches the parsed `resource`.
-
-    ⚠ `outcomes` is NOT here yet.  It needs the Born read-off (`CircBornRail.outcomeProb`) against
-    a `c`-band decode, and stating it wrongly is worse than leaving the hole visible. -/
-noncomputable def specSat (b : SpecBlock) (de : DefEnv) (fuel : Nat)
-    (genv : GadgetEnv) (aenv : ArrEnv) (prog : Circ) (efuel : Nat) : Prop :=
-  ∀ (dim : Nat) (e : List (String × ℂ)),
-    b.pre de fuel { vars := ("dim", ((dim : ℕ) : ℂ)) :: e } →
-      ∀ (env : VarEnv),
-        ∃ C : BaseCom dim,
-          (elabAt genv aenv efuel env prog).toBaseCom aenv dim env 0 = some C
-          ∧ specTriple b de fuel { vars := ("dim", ((dim : ℕ) : ℂ)) :: e } dim C
-          ∧ ∀ cost, Circ.cost? env aenv (elabAt genv aenv efuel env prog) = some cost →
-              specCostOK b de fuel { vars := ("dim", ((dim : ℕ) : ℂ)) :: e } cost
+/-! ★ `specSat` — THE WHOLE OBLIGATION — now lives AFTER `specOutcomes` (§3), because it reads
+the `outcomes` column and that column's checker is defined there.  Moved 2026-08-29 with the
+`outcomes` conjunct; see its docstring for the compiled counterexample that forced it. -/
 
 /-! ## §3 ★★★★★ `outcomes` — THE BORN READ-OFF, AND IT IS THE MAJORITY CASE
 
@@ -1051,6 +1037,55 @@ noncomputable def specOutcomes (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : C
     (dim : Nat) (ρ : DensityMat dim) : Prop :=
   outcomesHolds de fuel c dim ρ b.outcomes
 
+/-- ★★★★★ **THE `outcomes` COLUMN, AT A CHANNEL** — `specOutcomes` takes an output density
+    matrix; this runs the block's own `assumes` through `C` to produce one, under the block's `∀`
+    prefix (the same binder discipline `specTriple` uses).
+
+    ⚠ A block with an `outcomes` line but NO `assumes` has no input state to read it against, so
+    it is ill-formed; that is the `| none` arm.  A block with no `outcomes` line is vacuously fine
+    — `outcomesHolds .none = True`. -/
+noncomputable def specOutcomesOf (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx)
+    (dim : Nat) (C : BaseCom dim) : Prop :=
+  underBinders de fuel b.binders c (fun c' =>
+    match b.assumes with
+    | some pre =>
+        specOutcomes b de fuel c' dim
+          (c_eval C (Assertion.toVec de fuel c' dim pre
+            * (Assertion.toVec de fuel c' dim pre)ᴴ))
+    | none => b.outcomes = Outcomes.none)
+
+/-- ★★★★ **PROGRAM ⊨ SPEC — the whole obligation, over the parsed block and the canonical rail.**
+
+    Read: at every `dim` and every environment the parsed `requires` admits, the program LOWERS,
+    its channel takes `assumes` to `ensures`, its priced cost matches the parsed `resource`, AND
+    its measurement statistics match the parsed `outcomes`.
+
+    ⚠⚠⚠ **THE `outcomes` CONJUNCT WAS ADDED 2026-08-29, AND THE REASON IS A COMPILED
+    COUNTEREXAMPLE.**  This definition used to end at `specCostOK` with the note *"`outcomes` is
+    NOT here yet … stating it wrongly is worse than leaving the hole visible"*.  The hole is no
+    longer merely visible, it is EXPLOITED: `Audit/SemanticEnforcement.
+    cskip_satisfies_the_gidney2025_row` proves that `Com.cskip` — the EMPTY CIRCUIT — satisfies
+    `specTriple` of `70_Gidney2025.prog`'s top-level block, because that block's `ensures` is
+    ancilla cleanliness and its ALGORITHMIC claim (`Pr[ehGoodPair(…)] ≥ 1/8`) lives in `outcomes`.
+
+    ★ THE POINT OF THE REPAIR: a lane should not need an EXTRA theorem to say its program is
+    correct — the spec should already say it.  With all four columns in, "the spec is proved"
+    means lowered ∧ `ensures` ∧ `resource` ∧ `outcomes`, and the algorithmic claim is inside.
+    ⚠ The shape is settled, not guessed: `specOutcomes` has two proved consumers already
+    (`dj_outcomes`, `mzDescending_outcomes`). -/
+noncomputable def specSat (b : SpecBlock) (de : DefEnv) (fuel : Nat)
+    (genv : GadgetEnv) (aenv : ArrEnv) (prog : Circ) (efuel : Nat) : Prop :=
+  ∀ (dim : Nat) (e : List (String × ℂ)),
+    b.pre de fuel { vars := ("dim", ((dim : ℕ) : ℂ)) :: e } →
+      ∀ (env : VarEnv),
+        ∃ C : BaseCom dim,
+          (elabAt genv aenv efuel env prog).toBaseCom aenv dim env 0 = some C
+          ∧ specTriple b de fuel { vars := ("dim", ((dim : ℕ) : ℂ)) :: e } dim C
+          ∧ (∀ cost, Circ.cost? env aenv (elabAt genv aenv efuel env prog) = some cost →
+              specCostOK b de fuel { vars := ("dim", ((dim : ℕ) : ℂ)) :: e } cost)
+          ∧ specOutcomesOf b de fuel { vars := ("dim", ((dim : ℕ) : ℂ)) :: e } dim C
+
+
 /-! ## §V ANTI-VACUITY -/
 
 /-- ⚠⚠ **THE DEFAULT IS NOW `False`, AND THIS IS THE COMPILED PROOF OF IT.**  The previous version
@@ -1115,3 +1150,5 @@ theorem tensorIx_two_is_binary (de : DefEnv) (fuel : Nat) (f : BasisFn) :
         Ctx.lookupVar, toN_zeroC, toN_twoC, toN_natCast, List.range_succ]
 
 end FormalRV.QParamSpec.QParamSpec.Meaning
+
+-- reparse-2026-08-29

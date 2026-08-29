@@ -73,3 +73,5 @@ theorem ge_ceilDiv_lookup : geDefs.find? (fun p => p.1 == "ceilDiv")
 
 
 end FormalRV.Audit.GidneyEkera2021.SemanticProof
+
+-- reparse-2026-08-29

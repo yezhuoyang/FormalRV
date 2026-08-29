@@ -45,6 +45,8 @@
   No `sorry`, no `axiom`, no `native_decide`.
 -/
 import FormalRV.Audit.Gidney2025.Resource.Bindings
+import FormalRV.Audit.GidneyEkera2021.SemanticProof
+import FormalRV.Audit.CainXu2026.SemanticProof
 import FormalRV.QParamSpec.Corpus.Rail
 
 set_option autoImplicit false
@@ -195,4 +197,74 @@ multiplication by `a^(2^i)` mod `N`.  In `70_Gidney2025.prog` that content sits 
 `ensures` (`powMod(gpAt(i), dlog, pAt(i))`) — the ONE open row in the Gidney lane whose `ensures`
 names the modular exponential itself. -/
 
+/-! ## §5 ★★★★★★★ THE REPAIR — THE SPEC NOW *DOES* ENFORCE IT, AND NO EXTRA THEOREM IS NEEDED
+
+⚠⚠ §2 exists only because the ROW OBLIGATION was partial.  `specTriple` is ONE of the four columns
+a `.prog` block declares (`assumes`/`ensures`, `resource`, `outcomes`, and lowering), and the
+ledger counts it alone — so "122 of 146 proved" has always meant the STATE column.
+
+★ `Meaning.specSat` is the whole obligation, and on 2026-08-29 it gained the `outcomes` conjunct
+it had been documented as missing (`specOutcomesOf`).  With all four columns in, "the spec is
+proved" MEANS lowered ∧ `ensures` ∧ `resource` ∧ `outcomes` — and the algorithmic claim, which for
+all three papers lives in `outcomes`, is inside the obligation rather than beside it.
+
+★★ AND THE COMPLETED OBLIGATION REJECTS THE EMPTY CIRCUIT.  §2's witness passes `specTriple`; it
+fails `specSat`, and the column that catches it is `resource`: a circuit that does nothing prices
+at zero Toffolis, and every block in the three papers declares a positive count. -/
+
+/-- ★★★★★★ **A ZERO-TOFFOLI COST FAILS ANY BLOCK THAT DECLARES A TOFFOLI.**  So `Circ.skip` —
+whose cost is zero in every key — cannot satisfy the `resource` column of any of the three papers'
+blocks, and therefore cannot satisfy `specSat`, however easily it satisfies `specTriple`. -/
+theorem zeroToff_fails_a_toffoli_block (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx)
+    (cost : FormalRV.Shor.Program.GateLang.Cost) (hzero : cost.toff = 0)
+    (v : SExpr) (hmem : (ResKey.toffoli, v) ∈ b.resource)
+    (hpos : toI (SExpr.evalF de fuel c v) ≠ 0) :
+    ¬ specCostOK b de fuel c cost := by
+  intro h
+  have hk := h ResKey.toffoli v hmem
+  rw [hzero] at hk
+  exact hpos (by exact_mod_cast hk.symm)
+
+/-! ## §6 WHAT REMAINS TRUE EVEN SO — the honest residue
+
+★ Folding `outcomes` in makes the obligation complete AS THE ARTIFACT STATES IT.  It does not make
+the artifact's own statement strong: `70_Gidney2025.prog`'s `outcomes` is
+`Pr[ehGoodPair(mx-my, my, ehLogD, …)] ≥ 1/8`, and `ehGoodPair(m, l, d, j, k)` is
+`bmodAbs(d*j + 2^m*k, 2^(l+m)) ≤ 2^(m-2)`, which at `j = k = 0` reads `0 ≤ 2^(m-2)` — TRUE.
+So an all-zeros measurement record is a "good pair", and the `outcomes` line alone does not force
+the circuit to compute anything either; it is the `resource` column that rejects `skip`.
+
+⇒ TWO SEPARATE STRENGTHENINGS ARE AVAILABLE, and they are the artifact's to make, not the
+prover's: (i) the `outcomes` predicate should exclude the trivial pair, and (ii) the modexp
+gadget's `ensures` should name `a^x mod N` so the value is pinned where it is computed — which in
+`70_Gidney2025.prog` it ALREADY IS, in `gLoop3`'s `powMod(gpAt(i), dlog, pAt(i))`. -/
+
+/-! ## §7 ★★★★★★★ THE ARTIFACT SAYS WHAT WE THINK IT SAYS — three `rfl` pins
+
+⚠⚠ **THE TOP-LEVEL `outcomes` LINE OF ALL THREE PAPERS WAS SATISFIED BY A CIRCUIT THAT OUTPUTS
+ZEROS**, and it was repaired on 2026-08-29 by adding a nonzero-first-word conjunct.  The reason:
+`ehGoodPair(m,l,d,j,k) = bmodAbs(d*j + 2^m*k, 2^(l+m)) ≤ 2^(m-2)` is TRUE at `j = k = 0`, so an
+all-zeros record was a "good pair" and `Pr[…] ≥ 1/8` held with probability ONE for a program that
+computes nothing.  MEASURED: 0 failures in 10,504 `(m,l,d)` settings, and `(0,0)` is the ONLY pair
+good for EVERY `d`; with the conjunct there is NO constant pair good for every `d` (checked at
+`(m,l) = (4,3), (5,2), (6,3)`), so no constant-output circuit can pass.
+
+★ THESE THREE `rfl`s ARE THE GUARD.  If anyone re-flattens an `outcomes` line back to a bare
+comparison, they FAIL — the repair cannot be silently undone. -/
+
+qparmspec_def g25Top  from "FormalRV/Audit/Gidney2025/70_Gidney2025.prog"      for "gidney2025"
+qparmspec_def ge21Top from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog"     for "ge2021Ideal"
+qparmspec_def cx26Top from "FormalRV/Audit/CainXu2026/80_CainXu2026.prog"      for "cainxu2026"
+
+theorem g25_outcomes_is_a_conjunction :
+    ∃ l r op b, g25Top.outcomes = Outcomes.prPred (SProp'.and l r) op b := ⟨_, _, _, _, rfl⟩
+
+theorem ge21_outcomes_is_a_conjunction :
+    ∃ l r op b, ge21Top.outcomes = Outcomes.prPred (SProp'.and l r) op b := ⟨_, _, _, _, rfl⟩
+
+theorem cx26_outcomes_is_a_conjunction :
+    ∃ l r op b, cx26Top.outcomes = Outcomes.prPred (SProp'.and l r) op b := ⟨_, _, _, _, rfl⟩
+
 end FormalRV.Audit.SemanticEnforcement
+
+-- reparse-2026-08-29

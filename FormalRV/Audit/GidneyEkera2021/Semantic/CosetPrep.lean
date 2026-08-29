@@ -158,3 +158,5 @@ theorem cosetPrepFromZero_correct (F : Nat) (c : Ctx)
     hS hVal hcmb hkN hNb hinv hNi hsrc hv hdim h0
 
 end FormalRV.Audit.GidneyEkera2021.SemanticProof
+
+-- reparse-2026-08-29

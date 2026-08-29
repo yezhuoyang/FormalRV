@@ -438,3 +438,5 @@ theorem grover_zeroAt_inputs_is_not_vacuous :
 #verify_clean FormalRV.QParamSpec.GroverReadout.grover_zeroAt_inputs_is_not_vacuous
 
 end FormalRV.QParamSpec.GroverReadout
+
+-- reparse-2026-08-29

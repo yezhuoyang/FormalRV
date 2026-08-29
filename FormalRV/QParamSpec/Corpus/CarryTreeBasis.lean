@@ -315,3 +315,5 @@ theorem carryAtB_congr_of_compl_sum_is_not_vacuous :
   refine ⟨by decide, by decide, by decide⟩
 
 end FormalRV.QParamSpec.CorpusCarryTree
+
+-- reparse-2026-08-29

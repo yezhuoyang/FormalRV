@@ -666,3 +666,5 @@ theorem qclaFanoutInv_is_satisfiable :
     (by omega) (by omega) 0 [] []
 
 end FormalRV.Audit.CainXu2026.SemanticProof
+
+-- reparse-2026-08-29

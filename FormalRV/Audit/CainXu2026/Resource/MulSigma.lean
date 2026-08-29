@@ -1643,3 +1643,5 @@ theorem cosetPrep_toff_at_two_widths :
   refine ⟨?_, ?_⟩ <;> rw [cosetPrep_toff]
 
 end FormalRV.Audit.CainXu2026.ResourceProof
+
+-- reparse-2026-08-29

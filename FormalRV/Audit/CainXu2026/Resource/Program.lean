@@ -2275,3 +2275,5 @@ theorem cainxu2026_admissible_cost_is_nonzero :
   ⟨by decide, by decide, by decide, by decide, by decide⟩
 
 end FormalRV.Audit.CainXu2026.ResourceProof
+
+-- reparse-2026-08-29

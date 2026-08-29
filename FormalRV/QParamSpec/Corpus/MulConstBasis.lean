@@ -1465,3 +1465,5 @@ theorem acCom_eq_gateCom (dim bits cst accBase addBase : Nat) :
 
 
 end FormalRV.QParamSpec.CorpusMulConst
+
+-- reparse-2026-08-29

@@ -1448,3 +1448,5 @@ theorem maskedPhaseFlips_refutes_a_table_blind_cost (dim kL kH tOff : Nat) (tb :
   omega
 
 end FormalRV.Audit.GidneyEkera2021.ResourceProof
+
+-- reparse-2026-08-29

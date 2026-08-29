@@ -704,3 +704,5 @@ open FormalRV.QParamSpec.QParamSpec.DefCongr
 #print axioms specTriple_defEnv_congr
 
 end AxiomAudit
+
+-- reparse-2026-08-29

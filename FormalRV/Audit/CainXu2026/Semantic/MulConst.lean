@@ -426,3 +426,5 @@ theorem mulFromLowConst_spec_is_about_the_parsed_call (F : Nat) (c : Ctx)
 
 
 end FormalRV.Audit.CainXu2026.SemanticProof
+
+-- reparse-2026-08-29

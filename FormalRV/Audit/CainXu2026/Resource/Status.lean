@@ -463,3 +463,5 @@ UNPROVED: `specCostOK` reads them as `True`.  `depth` has a checker (`specLayeri
 #print axioms cosetPrep_toff_at_two_widths
 
 end FormalRV.Audit.CainXu2026.ResourceProof
+
+-- reparse-2026-08-29

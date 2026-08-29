@@ -6038,3 +6038,5 @@ theorem inPlaceGate_id_on_zero (n lg qa qb st qz qx : Nat)
     _ = f := h0
 
 end FormalRV.Audit.CainXu2026.SemanticProof
+
+-- reparse-2026-08-29

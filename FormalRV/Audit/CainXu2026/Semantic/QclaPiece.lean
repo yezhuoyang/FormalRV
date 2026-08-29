@@ -529,3 +529,5 @@ theorem qclaPieceAddC_is_satisfiable (F G : Nat) :
      (by omega) (by omega) (by omega) rfl rfl rfl rfl⟩
 
 end FormalRV.Audit.CainXu2026.SemanticProof
+
+-- reparse-2026-08-29

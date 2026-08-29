@@ -113,3 +113,5 @@ theorem segCoh_elab_is_not_trivial :
   exact Circ.noConfusion h
 
 end FormalRV.Audit.GidneyEkera2021.SemanticProof
+
+-- reparse-2026-08-29

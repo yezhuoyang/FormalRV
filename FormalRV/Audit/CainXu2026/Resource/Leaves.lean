@@ -1126,3 +1126,5 @@ theorem qclaFanout_at_zero_costs_one_not_zero :
       = some { cliff := 1 } := rfl
 
 end FormalRV.Audit.CainXu2026.ResourceProof
+
+-- reparse-2026-08-29

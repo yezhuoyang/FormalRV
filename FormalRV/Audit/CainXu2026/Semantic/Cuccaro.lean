@@ -470,3 +470,5 @@ theorem cuccaro_cells_are_satisfiable :
       (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) [] []⟩
 
 end FormalRV.Audit.CainXu2026.SemanticProof
+
+-- reparse-2026-08-29

@@ -396,3 +396,5 @@ theorem gExpAllMeasure_unelaborated_call_refuses_to_price (env : VarEnv) :
       = none := rfl
 
 end FormalRV.Audit.GidneyEkera2021.ResourceProof
+
+-- reparse-2026-08-29

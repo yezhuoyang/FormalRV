@@ -978,3 +978,5 @@ def parseSpecFile (txt : String) : Except String SpecFile := do
          , defenv := de, pdefenv := pde, specs := specs }
 
 end FormalRV.QParamSpec.QParamSpec.Parser
+
+-- reparse-2026-08-29

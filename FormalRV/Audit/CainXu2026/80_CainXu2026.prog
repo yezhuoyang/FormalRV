@@ -337,12 +337,26 @@ spec cainxu2026:
                ⊗ |0⟩_q[addrZone, addrZone + numWinMul*zoneStride(wExp, wMul))
                ⊗ |0⟩_q[accBase, accBase + bits)
                ⊗ |0⟩_q[addBase, addBase + bits + 1) }}
+  # ⚠⚠ REPAIRED 2026-08-29 -- THE LINE WAS SATISFIED BY A CIRCUIT THAT OUTPUTS ZEROS.
+  # `ehGoodPair(m,l,d,j,k) = bmodAbs(d*j + 2^m*k, 2^(l+m)) <= 2^(m-2)` is TRUE at `j = k = 0`
+  # (`bmodAbs(0,n) = 0`), so an ALL-ZEROS record is a "good pair" and `Pr[...] >= 1/8` held with
+  # probability ONE for a program that computes nothing.  MEASURED: 0 failures in 10,504 (m,l,d)
+  # settings, and `(0,0)` is the ONLY pair good for EVERY `d` -- so it was the only hole.
+  # ★ THE ADDED CONJUNCT CLOSES IT: with the first word nonzero there is NO constant pair good
+  #   for every `d` (measured at (m,l) = (4,3), (5,2), (6,3): zero universally-good pairs), so no
+  #   constant-output circuit can satisfy this line.  It is also what Ekera-Hastad needs -- a
+  #   zero first word carries no information about `d`.
+  # ⚠ THE BOUND IS UNCHANGED AT 1/8; `Pr[good] - Pr[good and j=0]` differs by `Pr[j=0]`, which is
+  #   negligible for the real distribution.  If the paper's margin is tighter than that, the
+  #   BOUND is what should move, not the conjunct.
   outcomes  Pr[ ehGoodPair(ehM, ehL, ehD,
                            c[measLaChain(wExp, wMul, W, numMults, numWinMul),
                              measLaChain(wExp, wMul, W, numMults, numWinMul) + nA),
                            c[measLaChain(wExp, wMul, W, numMults, numWinMul) + nA,
                              measLaChain(wExp, wMul, W, numMults, numWinMul)
-                               + numMults*wExp)) ]  ≥  1/8
+                               + numMults*wExp))
+                ∧ c[measLaChain(wExp, wMul, W, numMults, numWinMul),
+                    measLaChain(wExp, wMul, W, numMults, numWinMul) + nA) ≠ 0 ]  ≥  1/8
   resource  { toffoli: 2*toffCosetPrep(bits, cm)
                        + toffLaChain(wExp, wMul, bits, gSep, pieceLen, lgPiece,
                                      numMults, numWinMul),

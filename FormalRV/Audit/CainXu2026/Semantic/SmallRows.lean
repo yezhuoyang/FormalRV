@@ -230,3 +230,5 @@ theorem cxExpMeasure_is_satisfiable :
   · intro j; simp [Ctx.withVar, SExpr.evalF, Ctx.lookupVar, toN, toI]
 
 end FormalRV.Audit.CainXu2026.SemanticProof
+
+-- reparse-2026-08-29
