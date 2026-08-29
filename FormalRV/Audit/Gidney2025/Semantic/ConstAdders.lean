@@ -47,9 +47,10 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Framework
 open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets)
-open FormalRV.Audit.Gidney2025.PrepGadgets (g_prepConst_lower g_prepMaskedP_lower)
+open FormalRV.Audit.Gidney2025.PrepGadgets (g_prepConst_lower g_prepMaskedP_lower
+  g_prepConst_lowerAt g_prepMaskedP_lowerAt)
 open FormalRV.Audit.Gidney2025.MeasAdderShared (g_addNoCarry_lower ncCell)
-open FormalRV.QParamSpec.CorpusRail (gateCom)
+open FormalRV.QParamSpec.CorpusRail (gateCom toBaseCom_seq)
 open FormalRV.QParamSpec.CorpusMeasAdder (fpCell fpAct fpCell_zero_basis fpCell_succ_basis
   fpAct_fold cas_fold ma_cx_chan maCasCom maCasCom0 maCasCom_zero
   MxLC MxLC_pure_seq cxAct)
@@ -660,6 +661,139 @@ theorem MxLC_condAddPNCAt (dim off J P FL B CB : Nat) (hdim : off + (3 * J + 6) 
 theorem gLoop2Step_flag_not_read (n : Nat) :
     ∀ j, j < n → 3 * n + 1 ≠ FormalRV.BQAlgo.read_idx j := by
   intro j _; unfold FormalRV.BQAlgo.read_idx; omega
+
+/-! ## §17 THE TWO GADGETS, LOWERED AT A BASE
+
+§2's two lowerings with `venv off` in place of `venv 0`.  The fuel accounting is unchanged — the
+offset rides in `toBaseCom`'s accumulator and never touches `elabAt` — so these are the same
+`toBaseCom_seq` spines with the `…At` lowerings substituted. -/
+
+theorem g_addConstNoCarry_lowerAt (dim off W D CB F : Nat) (env venv : List (String × Nat)) :
+    (elabAt gGadgets [] (F + 23) env
+        (Circ.call "addConstNoCarry" [GExpr.lit W, GExpr.lit D, GExpr.lit CB]
+          MapExpr.idM)).toBaseCom [] dim venv off
+      = some (Com.useq (gateCom dim (shiftGate off (prepareConstRead W D)))
+          (Com.useq (addNoCarryComAt dim off W CB)
+                    (gateCom dim (shiftGate off (prepareConstRead W D))))) := by
+  show (Circ.seq
+          (elabAt gGadgets [] (F + 21) env
+            (Circ.call "prepConst" [GExpr.lit W, GExpr.lit D] MapExpr.idM))
+          (Circ.seq
+            (elabAt gGadgets [] (F + 20) env
+              (Circ.call "gidneyAddNoCarry" [GExpr.lit W, GExpr.lit CB] MapExpr.idM))
+            (elabAt gGadgets [] (F + 20) env
+              (Circ.call "prepConst" [GExpr.lit W, GExpr.lit D]
+                MapExpr.idM)))).toBaseCom [] dim venv off = _
+  exact toBaseCom_seq [] venv off _ _ _ _
+    (g_prepConst_lowerAt dim off W D (F + 13) env venv)
+    (toBaseCom_seq [] venv off _ _ _ _
+      (g_addNoCarry_lower dim off W CB F env venv)
+      (g_prepConst_lowerAt dim off W D (F + 12) env venv))
+
+theorem g_conditionalAddPNC_lowerAt (dim off W FL P CB F : Nat)
+    (env venv : List (String × Nat)) :
+    (elabAt gGadgets [] (F + 23) env
+        (Circ.call "conditionalAddPNC" [GExpr.lit W, GExpr.lit FL, GExpr.lit P, GExpr.lit CB]
+          MapExpr.idM)).toBaseCom [] dim venv off
+      = some (Com.useq (gateCom dim (shiftGate off (prepareMaskedConstRead W P FL)))
+          (Com.useq (addNoCarryComAt dim off W CB)
+                    (gateCom dim (shiftGate off (prepareMaskedConstRead W P FL))))) := by
+  show (Circ.seq
+          (elabAt gGadgets [] (F + 21) env
+            (Circ.call "prepMaskedP" [GExpr.lit W, GExpr.lit P, GExpr.lit FL] MapExpr.idM))
+          (Circ.seq
+            (elabAt gGadgets [] (F + 20) env
+              (Circ.call "gidneyAddNoCarry" [GExpr.lit W, GExpr.lit CB] MapExpr.idM))
+            (elabAt gGadgets [] (F + 20) env
+              (Circ.call "prepMaskedP" [GExpr.lit W, GExpr.lit P, GExpr.lit FL]
+                MapExpr.idM)))).toBaseCom [] dim venv off = _
+  exact toBaseCom_seq [] venv off _ _ _ _
+    (g_prepMaskedP_lowerAt dim off W P FL (F + 13) env venv)
+    (toBaseCom_seq [] venv off _ _ _ _
+      (g_addNoCarry_lower dim off W CB F env venv)
+      (g_prepMaskedP_lowerAt dim off W P FL (F + 12) env venv))
+
+/-! ## §18 `gLoop2Step`, LOWERED
+
+⚠ **FUEL: THE CALLS SIT THREE LEVELS DOWN, NOT TWO.**  `Circ.instantiate`'s `.embed` arm recurses
+at `fuel` (one less), exactly like `.seq`, so the spine is
+
+    call gLoop2Step   G     ->  body at G-1
+    seq               G-1   ->  each statement at G-2
+    embed             G-2   ->  each CALL at G-3
+
+and `addConstNoCarry` needs `F+23`, forcing `G = F+26`.  MEASURED: at fuel 3 the probe still shows
+`embed[5](CALL addConstNoCarry)` un-inlined, because the call lands at fuel `0`, where elaboration
+is the identity.
+
+⚠ And `toBaseCom` reads the embed as `off + o`, so at top level the offset arrives as
+`0 + dlogBase` — NOT defeq to `dlogBase` for a symbolic `dlogBase`, hence the `Nat.zero_add`. -/
+
+/-- the constant `gLoop2Step`'s first statement subtracts, as a `Nat`. -/
+def l2D (n cl modulus : Nat) : Nat := 2 ^ (n + 1) - modulus * 2 ^ (n - cl)
+
+/-- …and the threshold its second statement conditionally adds. -/
+def l2P (n cl modulus : Nat) : Nat := modulus * 2 ^ (n - cl)
+
+theorem gLoop2Step_lower (dim n cl modulus dlogBase cb F : Nat)
+    (env venv : List (String × Nat)) :
+    (elabAt gGadgets [] (F + 26) env
+        (Circ.call "gLoop2Step"
+          [GExpr.lit n, GExpr.lit cl, GExpr.lit modulus, GExpr.lit dlogBase, GExpr.lit cb]
+          MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (Com.useq
+          (Com.useq (gateCom dim (shiftGate dlogBase (prepareConstRead (n + 1) (l2D n cl modulus))))
+            (Com.useq (addNoCarryComAt dim dlogBase (n + 1) cb)
+              (gateCom dim (shiftGate dlogBase (prepareConstRead (n + 1) (l2D n cl modulus))))))
+          (Com.useq
+            (gateCom dim (shiftGate dlogBase
+              (prepareMaskedConstRead n (l2P n cl modulus) (3 * n + 1))))
+            (Com.useq (addNoCarryComAt dim dlogBase n (cb + n))
+              (gateCom dim (shiftGate dlogBase
+                (prepareMaskedConstRead n (l2P n cl modulus) (3 * n + 1))))))) := by
+  have h1 : (Circ.embed (GExpr.lit dlogBase)
+        (elabAt gGadgets [] (F + 23) env
+          (Circ.call "addConstNoCarry"
+            [GExpr.lit (n + 1), GExpr.lit (l2D n cl modulus), GExpr.lit cb]
+            MapExpr.idM))).toBaseCom [] dim venv 0
+      = some (Com.useq (gateCom dim (shiftGate dlogBase (prepareConstRead (n + 1) (l2D n cl modulus))))
+          (Com.useq (addNoCarryComAt dim dlogBase (n + 1) cb)
+            (gateCom dim (shiftGate dlogBase (prepareConstRead (n + 1) (l2D n cl modulus)))))) := by
+    show (elabAt gGadgets [] (F + 23) env
+        (Circ.call "addConstNoCarry"
+          [GExpr.lit (n + 1), GExpr.lit (l2D n cl modulus), GExpr.lit cb]
+          MapExpr.idM)).toBaseCom [] dim venv (0 + dlogBase) = _
+    rw [Nat.zero_add]
+    exact g_addConstNoCarry_lowerAt dim dlogBase (n + 1) (l2D n cl modulus) cb F env venv
+  have h2 : (Circ.embed (GExpr.lit dlogBase)
+        (elabAt gGadgets [] (F + 23) env
+          (Circ.call "conditionalAddPNC"
+            [GExpr.lit n, GExpr.lit (3 * n + 1), GExpr.lit (l2P n cl modulus), GExpr.lit (cb + n)]
+            MapExpr.idM))).toBaseCom [] dim venv 0
+      = some (Com.useq
+          (gateCom dim (shiftGate dlogBase
+            (prepareMaskedConstRead n (l2P n cl modulus) (3 * n + 1))))
+          (Com.useq (addNoCarryComAt dim dlogBase n (cb + n))
+            (gateCom dim (shiftGate dlogBase
+              (prepareMaskedConstRead n (l2P n cl modulus) (3 * n + 1)))))) := by
+    show (elabAt gGadgets [] (F + 23) env
+        (Circ.call "conditionalAddPNC"
+          [GExpr.lit n, GExpr.lit (3 * n + 1), GExpr.lit (l2P n cl modulus), GExpr.lit (cb + n)]
+          MapExpr.idM)).toBaseCom [] dim venv (0 + dlogBase) = _
+    rw [Nat.zero_add]
+    exact g_conditionalAddPNC_lowerAt dim dlogBase n (3 * n + 1) (l2P n cl modulus) (cb + n) F
+      env venv
+  show (Circ.seq
+          (Circ.embed (GExpr.lit dlogBase)
+            (elabAt gGadgets [] (F + 23) env
+              (Circ.call "addConstNoCarry"
+                [GExpr.lit (n + 1), GExpr.lit (l2D n cl modulus), GExpr.lit cb] MapExpr.idM)))
+          (Circ.embed (GExpr.lit dlogBase)
+            (elabAt gGadgets [] (F + 23) env
+              (Circ.call "conditionalAddPNC"
+                [GExpr.lit n, GExpr.lit (3 * n + 1), GExpr.lit (l2P n cl modulus),
+                 GExpr.lit (cb + n)] MapExpr.idM)))).toBaseCom [] dim venv 0 = _
+  exact toBaseCom_seq [] venv 0 _ _ _ _ h1 h2
 
 /-! ## §V ANTI-VACUITY
 
