@@ -51,11 +51,11 @@ open FormalRV.Framework
 open FormalRV.BQAlgo
 open FormalRV.QParamSpec.QParamSpec (BasisFn)
 open FormalRV.QParamSpec.MeasAdder (vAll vCas vFwd vMFirst vRevSeg vAll_eq_unitary_off_carry
-  Frames)
+  Frames Frm Frm_vAll)
 open FormalRV.QParamSpec.CorpusArithGidney (gidAdderG gidAdderG_applyNat)
 open FormalRV.QParamSpec.CorpusArithModularAdder (maAddConstG maAddConstG_applyNat
   maCondAddG maCondAddG_applyNat)
-open FormalRV.Audit.Gidney2025.ConstAdders (ncAll_eq_vAll_off_carry)
+open FormalRV.Audit.Gidney2025.ConstAdders (ncAll_eq_vAll_off_carry ncAll_eq_vAll_off_band)
 
 /-! ## §1 ★★★★ "NOT A CARRY" IS "A READ OR A TARGET"
 
@@ -308,6 +308,88 @@ been checked.  Numerical evidence is also NOT available by the usual route: `con
 is built from `gidney_adder_full_faithful_no_measurement_patched`, which `#eval` cannot compute in
 reasonable time (see the note in §V).  Test it through `maCondAddG` instead -- proved equal by
 `maCondAddG_applyNat` and built from the corpus `gidAdderG`, which does evaluate. -/
+
+/-! ## §9 ★★★★★★★ OFF THE **IN-BAND** CARRIES — the form a real flag placement needs
+
+§2 and §7 exclude EVERY carry index.  That is stronger than the truth and, where it matters,
+UNUSABLE: `gidneyModAddBack` puts its flag at `3*(J+2)+2`, which IS `carry_idx (J+2)` — one slot
+above the width-`J+2` adder — so §7's `hflag` is unsatisfiable there and the row cannot use it.
+
+★ The two maps also agree ABOVE the band, because both FIX it: `Frm_vAll` on one side and the
+patched adder's `preserves_above` on the other.  So the honest exclusion is `m < J+2`, and §9
+is what a measuring row over this gadget actually consumes.
+
+⚠ `CngOCW` is `CngOC` with the same widening.  It has to be a separate definition, not a
+corollary: the quantifier that changed is inside the HYPOTHESIS as well as the conclusion, so
+`CngOC W` neither implies nor follows from it. -/
+
+theorem vAll_eq_gidAdderG_off_band (J : Nat) (f : BasisFn) (q : Nat)
+    (hq : ∀ m, m < J + 2 → q ≠ carry_idx m) :
+    vAll J f q = Gate.applyNat (gidAdderG (J + 2)) f q := by
+  by_cases hb : 3 * (J + 2) ≤ q
+  · rw [Frm_vAll J f q hb, gidAdderG_applyNat J f,
+        gidney_adder_full_faithful_no_measurement_patched_preserves_above (J + 2) f q hb]
+  · refine vAll_eq_gidAdderG_off_carry J f q (fun m => ?_)
+    rcases Nat.lt_or_ge m (J + 2) with h | h
+    · exact hq m h
+    · unfold carry_idx; omega
+
+def CngOCW (W : Nat) (F : BasisFn → BasisFn) : Prop :=
+  ∀ X Y : BasisFn, (∀ q, (∀ m, m < W → q ≠ carry_idx m) → X q = Y q) →
+    ∀ q, (∀ m, m < W → q ≠ carry_idx m) → F X q = F Y q
+
+theorem CngOCW_comp (W : Nat) (F G : BasisFn → BasisFn) (hF : CngOCW W F) (hG : CngOCW W G) :
+    CngOCW W (fun f => G (F f)) := fun X Y hXY => hG _ _ (hF X Y hXY)
+
+theorem CngOCW_applyNat_I (W : Nat) : CngOCW W (Gate.applyNat Gate.I) := fun _ _ h => h
+
+theorem CngOCW_applyNat_CX (W ctl tgt : Nat) (hctl : ∀ m, m < W → ctl ≠ carry_idx m) :
+    CngOCW W (Gate.applyNat (Gate.CX ctl tgt)) := by
+  intro X Y hXY q hq
+  simp only [Gate.applyNat_CX]
+  by_cases hqt : q = tgt
+  · subst hqt
+    rw [update_eq, update_eq, hXY q hq, hXY ctl hctl]
+  · rw [update_neq _ _ _ _ hqt, update_neq _ _ _ _ hqt]
+    exact hXY q hq
+
+theorem CngOCW_prepareMaskedConstRead (W flag : Nat)
+    (hflag : ∀ m, m < W → flag ≠ carry_idx m) :
+    ∀ (n N : Nat), CngOCW W (Gate.applyNat (prepareMaskedConstRead n N flag)) := by
+  intro n
+  induction n with
+  | zero => intro _; exact fun _ _ h => h
+  | succ p ih =>
+      intro N
+      have hstep : CngOCW W
+          (Gate.applyNat (if N.testBit p then Gate.CX flag (read_idx p) else Gate.I)) := by
+        by_cases hb : N.testBit p
+        · rw [if_pos hb]; exact CngOCW_applyNat_CX W flag (read_idx p) hflag
+        · rw [if_neg hb]; exact CngOCW_applyNat_I W
+      exact CngOCW_comp W (Gate.applyNat (prepareMaskedConstRead p N flag))
+        (Gate.applyNat (if N.testBit p then Gate.CX flag (read_idx p) else Gate.I)) (ih N) hstep
+
+/-- ★★★★★★★ §7, with the exclusion narrowed to the carries the adder actually owns. -/
+theorem condAddAll_eq_condAddGate_off_band (J P flag : Nat)
+    (hflag : ∀ m, m < J + 2 → flag ≠ carry_idx m) (f : BasisFn) (q : Nat)
+    (hq : ∀ m, m < J + 2 → q ≠ carry_idx m) :
+    Gate.applyNat (prepareMaskedConstRead (J + 2) P flag)
+        (vMFirst (vRevSeg J J (vCas (J + 2) (vFwd J
+          (Gate.applyNat (prepareMaskedConstRead (J + 2) P flag) f))))) q
+      = Gate.applyNat (conditionalAddConstGate (J + 2) P flag) f q := by
+  rw [← maCondAddG_applyNat J P flag f]
+  show _ = Gate.applyNat (prepareMaskedConstRead (J + 2) P flag)
+      (Gate.applyNat (gidAdderG (J + 2))
+        (Gate.applyNat (prepareMaskedConstRead (J + 2) P flag) f)) q
+  refine CngOCW_prepareMaskedConstRead (J + 2) flag hflag (J + 2) P _ _ ?_ q hq
+  intro q' hq'
+  rw [ncAll_eq_vAll_off_band J _ q' hq']
+  exact vAll_eq_gidAdderG_off_band J _ q' hq'
+
+/-- `gidneyModAddBack`'s flag IS `carry_idx (J+2)` — excluded by §7, admitted by §9. -/
+theorem modAddBack_flag_off_band (J : Nat) :
+    ∀ m, m < J + 2 → 3 * (J + 2) + 2 ≠ carry_idx m := by
+  intro m hm; unfold carry_idx; omega
 
 /-! ## §V ANTI-VACUITY — the two hypotheses, each refuted when dropped
 

@@ -52,6 +52,7 @@ open FormalRV.QParamSpec.CorpusMeasAdder (fpCell fpAct fpCell_zero_basis fpCell_
   MxLC MxLC_pure_seq cxAct)
 open FormalRV.QParamSpec.CorpusArithModularAdder (maPrepConst_wt)
 open FormalRV.QParamSpec.MeasAdder (vCas vFwd vMFirst vRevSeg vAll
+  Frm Frm_vAll Frm_vMFirst Frm_vRevSeg Frm_vCas Frm_vFwd
   Frames_vCas Frames_vFwd vCas_eq vFwd_eq vRevSeg_eq_applyNat
   vAll_eq_unitary_off_carry)
 open FormalRV.Arithmetic.MeasuredAdder (gidneyMeasPropReverse_rt noCarry_post_eq_full_post)
@@ -232,6 +233,39 @@ theorem ncAll_eq_vAll_off_carry (J : Nat) (f : BasisFn) (q : Nat)
       noCarry_post_eq_full_post J f q hq,
       ← vAll_eq_unitary_off_carry J f q hq]
 
+
+/-! ## §8b ★★★★★★ …AND OFF THE **IN-BAND** CARRIES ONLY — which is what a real flag needs
+
+§8's hypothesis excludes EVERY carry index, and that is stronger than the truth.  The two maps
+agree at every wire ABOVE the band as well, because both fix it: `Frm_vAll` for one and
+`Frm_ncChain` for the other.
+
+⚠⚠ **AND THE STRONGER FORM IS UNUSABLE WHERE IT MATTERS.**  `gidneyModAddBack` puts its flag at
+`3*(J+2)+2`, which IS `carry_idx (J+2)` — a carry index, sitting one slot above the width-`J+2`
+adder.  §8 as stated cannot speak about it, so a row over that gadget cannot use §8 at all.  The
+refinement below is what unblocks it: only carries with `m < J+2` are excluded. -/
+
+theorem Frm_ncChain (J : Nat) :
+    Frm (3 * (J + 2)) (fun f => vMFirst (vRevSeg J J (vCas (J + 2) (vFwd J f)))) := by
+  intro f k hk
+  show vMFirst (vRevSeg J J (vCas (J + 2) (vFwd J f))) k = f k
+  rw [Frm_vMFirst (B := 3 * (J + 2)) (by omega) _ k hk,
+    Frm_vRevSeg (B := 3 * (J + 2)) J (by omega) J _ k hk,
+    Frm_vCas (B := 3 * (J + 2)) (J + 2) (fun p hp => by omega) _ k hk,
+    Frm_vFwd (B := 3 * (J + 2)) J (by omega) f k hk]
+
+theorem ncAll_eq_vAll_off_band (J : Nat) (f : BasisFn) (q : Nat)
+    (hq : ∀ m, m < J + 2 → q ≠ carry_idx m) :
+    vMFirst (vRevSeg J J (vCas (J + 2) (vFwd J f))) q = vAll J f q := by
+  by_cases hb : 3 * (J + 2) ≤ q
+  · -- ⚠ ascribe the type: `Frm_ncChain`'s statement is under a `fun`, so `rw` sees an unreduced
+    --   redex and does not match the goal's beta-reduced form.
+    have h1 : vMFirst (vRevSeg J J (vCas (J + 2) (vFwd J f))) q = f q := Frm_ncChain J f q hb
+    rw [h1, Frm_vAll J f q hb]
+  · refine ncAll_eq_vAll_off_carry J f q (fun m => ?_)
+    rcases Nat.lt_or_ge m (J + 2) with h | h
+    · exact hq m h
+    · unfold carry_idx; omega
 
 /-! ## §9 ★★★★★★ A PURE GATE **AFTER** A MIXTURE — the one composition rule `MxLC` lacked
 
