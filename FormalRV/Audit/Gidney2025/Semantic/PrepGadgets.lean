@@ -33,6 +33,7 @@
 -/
 import FormalRV.Arithmetic.Corpus.CorpusArithModularAdder
 import FormalRV.Audit.Gidney2025.Resource.Bindings
+import FormalRV.Arithmetic.GateShift
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -45,11 +46,12 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Framework
 open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets)
-open FormalRV.QParamSpec.CorpusRail (gateCom toBaseCom_unrollAsc_gate)
+open FormalRV.Arithmetic (shiftGate)
+open FormalRV.QParamSpec.CorpusRail (gateCom toBaseCom_unrollAsc_gate ascGate)
 open FormalRV.QParamSpec.CorpusArithModularAdder
   (maPrepConstCellG maPrepMaskedCellG prepareConstRead_eq_ascGate
    prepareMaskedConstRead_eq_ascGate)
-open FormalRV.BQAlgo (prepareConstRead prepareMaskedConstRead)
+open FormalRV.BQAlgo (prepareConstRead prepareMaskedConstRead read_idx)
 
 /-! ## §1 THE CELLS
 
@@ -125,6 +127,107 @@ theorem g_prepMaskedP_lower (dim W P flag F : Nat) (env venv : List (String × N
         [] dim venv 0 = _
   rw [toBaseCom_unrollAsc_gate [] venv 0 _ (maPrepMaskedCellG P flag)
         (fun k => gpmCell_lower dim P flag k F env venv) W,
+      prepareMaskedConstRead_eq_ascGate P flag W]
+
+/-! ## §3 THE TWO PREPS, AT A BASE
+
+`gLoop2Step` writes both statements under `@ shift(dlogBase)`, so the preps are needed at an
+offset.  `toBaseCom` emits `off + q`; `Arithmetic/GateShift`'s `shiftGate` writes `q + off`.  Same
+number, different TERM — so the cell is stated in `toBaseCom`'s spelling and reconciled once, and
+`ascGate_shiftGate` lifts that to the whole loop. -/
+
+def prepCellAt (off D k : Nat) : Gate :=
+  if D.testBit k then Gate.X (off + 3 * k) else Gate.I
+
+def prepMaskedCellAt (off P flag k : Nat) : Gate :=
+  if P.testBit k then Gate.CX (off + flag) (off + 3 * k) else Gate.I
+
+theorem prepCellAt_eq_shift (off D k : Nat) :
+    prepCellAt off D k = shiftGate off (maPrepConstCellG D k) := by
+  unfold prepCellAt maPrepConstCellG
+  by_cases h : D.testBit k
+  · rw [if_pos h, if_pos h]
+    show Gate.X (off + 3 * k) = Gate.X (read_idx k + off)
+    rw [show read_idx k + off = off + 3 * k from by unfold read_idx; omega]
+  · rw [if_neg h, if_neg h]; rfl
+
+theorem prepMaskedCellAt_eq_shift (off P flag k : Nat) :
+    prepMaskedCellAt off P flag k = shiftGate off (maPrepMaskedCellG P flag k) := by
+  unfold prepMaskedCellAt maPrepMaskedCellG
+  by_cases h : P.testBit k
+  · rw [if_pos h, if_pos h]
+    show Gate.CX (off + flag) (off + 3 * k) = Gate.CX (flag + off) (read_idx k + off)
+    rw [show flag + off = off + flag from by omega,
+        show read_idx k + off = off + 3 * k from by unfold read_idx; omega]
+  · rw [if_neg h, if_neg h]; rfl
+
+theorem ascGate_shiftGate (off : Nat) (gt : Nat → Gate) :
+    ∀ n, ascGate (fun k => shiftGate off (gt k)) n = shiftGate off (ascGate gt n) := by
+  intro n
+  induction n with
+  | zero => rfl
+  | succ m ih => show Gate.seq _ _ = Gate.seq _ _; rw [ih]
+
+theorem gpcCell_lowerAt (dim off D k F : Nat) (env venv : List (String × Nat)) :
+    (elabAt gGadgets [] (F + 6) (("j", 0 + k) :: env) (gpcBody D)).toBaseCom [] dim venv off
+      = some (gateCom dim (prepCellAt off D k)) := by
+  rw [Nat.zero_add]
+  unfold prepCellAt
+  by_cases hbit : Nat.testBit D k
+  · have hp : (GPred.testBit (GExpr.lit D) (GExpr.var "j")).eval (("j", k) :: env) [] = true :=
+      hbit
+    rw [if_pos hbit, FormalRV.QParam.elab_ite, hp]
+    rfl
+  · have hp : (GPred.testBit (GExpr.lit D) (GExpr.var "j")).eval (("j", k) :: env) [] = false := by
+      simpa using hbit
+    rw [if_neg hbit, FormalRV.QParam.elab_ite, hp]
+    rfl
+
+theorem gpmCell_lowerAt (dim off P flag k F : Nat) (env venv : List (String × Nat)) :
+    (elabAt gGadgets [] (F + 6) (("j", 0 + k) :: env) (gpmBody P flag)).toBaseCom [] dim venv off
+      = some (gateCom dim (prepMaskedCellAt off P flag k)) := by
+  rw [Nat.zero_add]
+  unfold prepMaskedCellAt
+  by_cases hbit : Nat.testBit P k
+  · have hp : (GPred.testBit (GExpr.lit P) (GExpr.var "j")).eval (("j", k) :: env) [] = true :=
+      hbit
+    rw [if_pos hbit, FormalRV.QParam.elab_ite, hp]
+    rfl
+  · have hp : (GPred.testBit (GExpr.lit P) (GExpr.var "j")).eval (("j", k) :: env) [] = false := by
+      simpa using hbit
+    rw [if_neg hbit, FormalRV.QParam.elab_ite, hp]
+    rfl
+
+/-- ★★★★★★ `prepConst` at an offset IS the shifted `prepareConstRead`. -/
+theorem g_prepConst_lowerAt (dim off W D F : Nat) (env venv : List (String × Nat)) :
+    (elabAt gGadgets [] (F + 8) env
+        (Circ.call "prepConst" [GExpr.lit W, GExpr.lit D] MapExpr.idM)).toBaseCom [] dim venv off
+      = some (gateCom dim (shiftGate off (prepareConstRead W D))) := by
+  show (FormalRV.QParam.unrollAsc
+          (fun k => elabAt gGadgets [] (F + 6) (("j", 0 + k) :: env) (gpcBody D)) W).toBaseCom
+        [] dim venv off = _
+  rw [toBaseCom_unrollAsc_gate [] venv off _ (prepCellAt off D)
+        (fun k => gpcCell_lowerAt dim off D k F env venv) W]
+  congr 1
+  rw [show prepCellAt off D = (fun k => shiftGate off (maPrepConstCellG D k)) from
+        funext (fun k => prepCellAt_eq_shift off D k),
+      ascGate_shiftGate off (maPrepConstCellG D) W, prepareConstRead_eq_ascGate D W]
+
+/-- ★★★★★★ …and `prepMaskedP` at an offset is the shifted `prepareMaskedConstRead`. -/
+theorem g_prepMaskedP_lowerAt (dim off W P flag F : Nat) (env venv : List (String × Nat)) :
+    (elabAt gGadgets [] (F + 8) env
+        (Circ.call "prepMaskedP" [GExpr.lit W, GExpr.lit P, GExpr.lit flag]
+          MapExpr.idM)).toBaseCom [] dim venv off
+      = some (gateCom dim (shiftGate off (prepareMaskedConstRead W P flag))) := by
+  show (FormalRV.QParam.unrollAsc
+          (fun k => elabAt gGadgets [] (F + 6) (("j", 0 + k) :: env) (gpmBody P flag)) W).toBaseCom
+        [] dim venv off = _
+  rw [toBaseCom_unrollAsc_gate [] venv off _ (prepMaskedCellAt off P flag)
+        (fun k => gpmCell_lowerAt dim off P flag k F env venv) W]
+  congr 1
+  rw [show prepMaskedCellAt off P flag = (fun k => shiftGate off (maPrepMaskedCellG P flag k)) from
+        funext (fun k => prepMaskedCellAt_eq_shift off P flag k),
+      ascGate_shiftGate off (maPrepMaskedCellG P flag) W,
       prepareMaskedConstRead_eq_ascGate P flag W]
 
 /-! ## §V ANTI-VACUITY
