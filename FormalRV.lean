@@ -1874,3 +1874,14 @@ import FormalRV.QParamSpecSys.Laws
 -- ★ The BOUNDS rail: the lower bound and the meta-theorems that make it one.  ⚠ Left out of the
 --   closure while `Bounds.lean` was untracked; it is committed now, so the obligation builds.
 import FormalRV.QParamSpecSys.BoundsProofs
+
+-- ★★★★★★★ 2026-08-29 — **THE FACTORING SUCCESS PROBABILITY, AND THE `.prog` ROUTE TO IT.**
+-- ⚠ `GoldenCriterion` and `SemanticEnforcement` were written earlier today and NEVER REGISTERED:
+--   `lake build FormalRV` did not compile either of them, so the repo's headline factoring theorem
+--   was outside the default target's closure.  Fixed here.
+-- `QParamSpecFactoring` is the one that answers "combine QParamSpec with the extra math": its
+-- oracle is `50_Shor.prog`'s own `modMulMCP` gadget (via `modMulMCP_toGate`), not a Lean-side
+-- circuit, and the number theory is the only non-circuit input.
+import FormalRV.Audit.Gidney2025.GoldenCriterion
+import FormalRV.Audit.SemanticEnforcement
+import FormalRV.Audit.QParamSpecFactoring

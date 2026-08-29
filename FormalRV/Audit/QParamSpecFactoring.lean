@@ -66,8 +66,12 @@ namespace FormalRV.Audit.QParamSpecFactoring
 open FormalRV.BQAlgo
 open FormalRV.SQIRPort
 open FormalRV.NumberTheory.ShorFactoring
-open FormalRV.QParam
 open FormalRV.QParamSpec.CorpusShor
+-- ⚠ `Circ`/`GExpr`/`MapExpr` live in `Shor.Program.GateLang` and the `Gate` TYPE in
+-- `Framework` -- `open FormalRV.BQAlgo` supplies `Gate.toUCom` (a def whose NAME starts
+-- `Gate.`) but not the type itself, which is why `(g : Gate)` was an unknown identifier.
+open FormalRV.Shor.Program.GateLang
+open FormalRV.Framework
 
 /-! ## §1 THE ARTIFACT IS THE ORACLE
 
