@@ -179,6 +179,20 @@ import FormalRV.Audit.Gidney2025.Semantic.Loop2Arith
 --   that phase on the VECTOR, where it is visible -- and THAT is where the `requires`'s
 --   cross-index separation is spent; the state column never needs it.
 import FormalRV.Audit.Gidney2025.Semantic.VentCorrect
+-- ★★★★ 2026-08-29 — `gLoop2Step`, the LONG-DIVISION STEP.  Its two adders (`addConstNoCarry` at
+--   width `n+1`, `conditionalAddPNC` at width `n`) run over an `n+2`-cell register, and the row is
+--   the join of four things that were already built: `ConstAdders.MxLC_gLoop2Step` (the channel),
+--   `AddConstIsAddition` (each map IS the corresponding adder gate), `CarryClean` (the carries),
+--   and `Loop2Arith` (the arithmetic, NUMERICALLY VALIDATED FIRST).
+--   ★ The missing glue was ONE lemma: `Gate.applyNat (shiftGate b g) = shiftMap b (Gate.applyNat g)`
+--   -- this tree's two shift functions take their argument in OPPOSITE order, and that bridge lets
+--   `shiftMap_comp` collapse the whole gadget's map into the shift of a single base-zero map.
+--   ⚠ BOTH arithmetic `requires` conjuncts are SPENT, for different reasons: `cl ≤ n` on the
+--   `SExpr.sub` inside `l2thr` (ℂ subtraction vs ℕ monus) and `modulus*2^(n-cl) < 2^n` on the
+--   add-versus-subtract reconciliation.  ⚠ And `modulus = 0` IS admitted -- the naive route needs
+--   `c < 2^bits` and would have silently required `0 < modulus`; `prepareConstRead_mod` removes it.
+import FormalRV.Audit.Gidney2025.Semantic.Loop2Value
+import FormalRV.Audit.Gidney2025.Semantic.Loop2StepRow
 
 /-! ## ★★★ THE ANTI-VACUITY COLUMN — IS THE WITNESS A POINT THE BLOCK PERMITS? (2026-08-26)
 
