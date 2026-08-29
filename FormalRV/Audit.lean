@@ -135,6 +135,11 @@ import FormalRV.Audit.Gidney2025.Semantic.ConstAdders
 --   cite each other.  ⚠ OFF THE CARRIES only: `gidAdderG` is the PATCHED chain and `vAll` the
 --   unpatched one, and they genuinely differ on the carry wires.
 import FormalRV.Audit.Gidney2025.Semantic.AddConstIsAddition
+-- ★★ 2026-08-28 — `gidneyModAddBack`, LOWERED.  The leaf-most of the ELEVEN strided rows, and
+--   the only one whose flag lands on `adder_n_qubits` EXACTLY, so it misses the off-by-one that
+--   `AddConstIsAddition` §8 records.  ⚠ its shape was MEASURED by `#eval` on the elaborated
+--   `Circ`, not guessed: flag wire `3*(bits+1)+2`, record slot `cb+bits` as an ABSOLUTE wire.
+import FormalRV.Audit.Gidney2025.Semantic.ModAddBackRow
 -- ★ 2026-08-26 — `cxCascade`, and the PROOF THAT ITS REPAIR WAS RIGHT.  Its `requires` separated
 --   the two bands at the SAME INDEX only, which lets them interleave; the block was false at 148
 --   of the 482 settings it admitted.  The repaired cross-index form is exactly `cascActS_at`'s
