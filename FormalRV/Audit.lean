@@ -192,7 +192,18 @@ import FormalRV.Audit.Gidney2025.Semantic.VentCorrect
 --   add-versus-subtract reconciliation.  ⚠ And `modulus = 0` IS admitted -- the naive route needs
 --   `c < 2^bits` and would have silently required `0 < modulus`; `prepareConstRead_mod` removes it.
 import FormalRV.Audit.Gidney2025.Semantic.Loop2Value
+import FormalRV.Audit.Gidney2025.Semantic.ConstAdderMaps
 import FormalRV.Audit.Gidney2025.Semantic.Loop2StepRow
+-- ★★★★ 2026-08-29 — `gUnloop2Step`, the step's INVERSE.  ★ THE SAME TWO ADDER MAPS AS
+--   `gLoop2Step`, IN THE OTHER ORDER, WITH OTHER CONSTANTS — so `ConstAdderMaps` is parameterised
+--   by the constant and NOTHING about the adders is re-proved; this row is the ledger assembly,
+--   the arithmetic, and the assembly.  It built first try.
+--   ★ Its `requires` is WEAKER than `gLoop2Step`'s and still suffices: `modulus < 2^cl ∧ cl ≤ n`
+--   DERIVES `modulus*2^(n-cl) < 2^n`, so the conjunct the forward block states is redundant here.
+--   ⚠⚠ NEITHER BLOCK SEPARATES THE RECORD BAND FROM THE DATA BAND.  Both rows carry `hqcb` as a
+--   hypothesis the `requires` omits — the `measuring-specs-omit-their-wire-separation-precondition`
+--   defect class, and it is load-bearing: under overlap the records land on data wires.
+import FormalRV.Audit.Gidney2025.Semantic.Unloop2StepRow
 
 /-! ## ★★★ THE ANTI-VACUITY COLUMN — IS THE WITNESS A POINT THE BLOCK PERMITS? (2026-08-26)
 

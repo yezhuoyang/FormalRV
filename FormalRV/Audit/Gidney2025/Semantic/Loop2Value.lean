@@ -250,6 +250,192 @@ theorem gLoop2Step_value (F : Nat) (c : Ctx) (CL MD X N : SExpr) (clv mdv xv nv 
   exact gL2Fix_value (F + 1) c2 _ _ _ _ clv mdv (l2subNat clv mdv xv nv) nv
     (vcl _) (vmd _) hsub (vn _) hle
 
+/-! ## §5 THE INVERSE CHAIN — `unloop2Step`
+
+★ THE SAME DESCENT, AND `gL2Thr_value` IS REUSED VERBATIM: both `u2borrow` and `u2add` call the
+same `l2thr`.  ⚠ `u2borrow`'s `iteCmp` guard is on the INPUT's bit `n`, exactly as `l2fix`'s is on
+its own input's — so `valN_iteCmp_eq` + `gBit_app_value` carry over unchanged. -/
+
+theorem gU2Borrow_lookup :
+    ∃ d : Defn, gDefs.find? (fun p => p.1 == "u2borrow") = some ("u2borrow", d)
+      ∧ d.params = ["clW", "md", "x", "n"]
+      ∧ d.body = SExpr.iteCmp CmpOp.eq
+          (SExpr.app "bit" [SExpr.var "x", SExpr.var "n"]) (SExpr.lit 1)
+          (SExpr.add
+            (SExpr.sub (SExpr.var "x")
+              (SExpr.mod (SExpr.var "x") (SExpr.pow (SExpr.lit 2) (SExpr.var "n"))))
+            (SExpr.mod
+              (SExpr.sub
+                (SExpr.add
+                  (SExpr.mod (SExpr.var "x") (SExpr.pow (SExpr.lit 2) (SExpr.var "n")))
+                  (SExpr.pow (SExpr.lit 2) (SExpr.var "n")))
+                (SExpr.mod (SExpr.app "l2thr" [SExpr.var "clW", SExpr.var "md", SExpr.var "n"])
+                  (SExpr.pow (SExpr.lit 2) (SExpr.var "n"))))
+              (SExpr.pow (SExpr.lit 2) (SExpr.var "n"))))
+          (SExpr.var "x") :=
+  ⟨_, rfl, rfl, rfl⟩
+
+theorem gU2Borrow_value (F : Nat) (c : Ctx) (CL MD X N : SExpr) (clv mdv xv nv : Nat)
+    (hCL : SExpr.evalF gDefs (F + 1) c CL = ((clv : Nat) : ℂ))
+    (hMD : SExpr.evalF gDefs (F + 1) c MD = ((mdv : Nat) : ℂ))
+    (hX : SExpr.evalF gDefs (F + 1) c X = ((xv : Nat) : ℂ))
+    (hN : SExpr.evalF gDefs (F + 1) c N = ((nv : Nat) : ℂ))
+    (hle : clv ≤ nv) :
+    SExpr.evalF gDefs (F + 2) c (SExpr.app "u2borrow" [CL, MD, X, N])
+      = ((u2borrowNat clv mdv xv nv : Nat) : ℂ) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := gU2Borrow_lookup
+  rw [evalF_app_any gDefs (F + 1) c "u2borrow" "u2borrow" [CL, MD, X, N] d hfind, hparams, hbody]
+  simp only [List.map_cons, List.map_nil, List.zip_cons_cons, List.zip_nil_right,
+    hCL, hMD, hX, hN]
+  set c2 : Ctx := { c with vars := [("clW", ((clv : Nat) : ℂ)), ("md", ((mdv : Nat) : ℂ)),
+      ("x", ((xv : Nat) : ℂ)), ("n", ((nv : Nat) : ℂ))] ++ c.vars } with hc2
+  have vcl : ∀ f, SExpr.evalF gDefs f c2 (SExpr.var "clW") = ((clv : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ rfl
+  have vmd : ∀ f, SExpr.evalF gDefs f c2 (SExpr.var "md") = ((mdv : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ rfl
+  have vx : ∀ f, SExpr.evalF gDefs f c2 (SExpr.var "x") = ((xv : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ rfl
+  have vn : ∀ f, SExpr.evalF gDefs f c2 (SExpr.var "n") = ((nv : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ rfl
+  have hpos : 0 < 2 ^ nv := by positivity
+  have hpow : ∀ f, SExpr.evalF gDefs f c2 (SExpr.pow (SExpr.lit 2) (SExpr.var "n"))
+      = ((2 ^ nv : Nat) : ℂ) :=
+    fun f => valN_pow _ _ _ _ _ 2 nv (valN_lit _ _ _ _) (vn _)
+  have hmodx : ∀ f, SExpr.evalF gDefs f c2
+      (SExpr.mod (SExpr.var "x") (SExpr.pow (SExpr.lit 2) (SExpr.var "n")))
+      = ((xv % 2 ^ nv : Nat) : ℂ) :=
+    fun f => valN_mod _ _ _ _ _ xv (2 ^ nv) (vx _) (hpow _) hpos
+  have hbit : SExpr.evalF gDefs (F + 1) c2 (SExpr.app "bit" [SExpr.var "x", SExpr.var "n"])
+      = ((if xv.testBit nv then 1 else 0 : Nat) : ℂ) :=
+    gBit_app_value F c2 _ _ xv nv (vx _) (vn _)
+  have hthr : SExpr.evalF gDefs (F + 1) c2
+      (SExpr.app "l2thr" [SExpr.var "clW", SExpr.var "md", SExpr.var "n"])
+      = ((l2thrNat clv mdv nv : Nat) : ℂ) :=
+    gL2Thr_value F c2 _ _ _ clv mdv nv (vcl _) (vmd _) (vn _) hle
+  have hmodthr : SExpr.evalF gDefs (F + 1) c2
+      (SExpr.mod (SExpr.app "l2thr" [SExpr.var "clW", SExpr.var "md", SExpr.var "n"])
+        (SExpr.pow (SExpr.lit 2) (SExpr.var "n")))
+      = ((l2thrNat clv mdv nv % 2 ^ nv : Nat) : ℂ) :=
+    valN_mod _ _ _ _ _ _ (2 ^ nv) hthr (hpow _) hpos
+  refine valN_iteCmp_eq gDefs (F + 1) c2 _ _ _ _
+    (if xv.testBit nv then 1 else 0) 1 (u2borrowNat clv mdv xv nv) hbit (valN_lit _ _ _ _)
+    (fun hx2 => ?_) (fun hx2 => ?_)
+  · have hb : xv.testBit nv = true := by
+      by_cases h : xv.testBit nv
+      · exact h
+      · simp [h] at hx2
+    rw [u2borrowNat, if_pos hb]
+    refine valN_add _ _ _ _ _ _ _
+      (valN_sub _ _ _ _ _ xv (xv % 2 ^ nv) (vx _) (hmodx _) (Nat.mod_le _ _)) ?_
+    refine valN_mod _ _ _ _ _ _ (2 ^ nv) ?_ (hpow _) hpos
+    refine valN_sub _ _ _ _ _ (xv % 2 ^ nv + 2 ^ nv) (l2thrNat clv mdv nv % 2 ^ nv)
+      (valN_add _ _ _ _ _ _ _ (hmodx _) (hpow _)) hmodthr ?_
+    have := Nat.mod_lt (l2thrNat clv mdv nv) hpos
+    omega
+  · have hb : xv.testBit nv = false := by
+      by_cases h : xv.testBit nv
+      · simp [h] at hx2
+      · simpa using h
+    rw [u2borrowNat, if_neg (by simp [hb])]
+    exact vx _
+
+theorem gU2Add_lookup :
+    ∃ d : Defn, gDefs.find? (fun p => p.1 == "u2add") = some ("u2add", d)
+      ∧ d.params = ["clW", "md", "y", "n"]
+      ∧ d.body = SExpr.add
+          (SExpr.sub (SExpr.var "y")
+            (SExpr.mod (SExpr.var "y")
+              (SExpr.pow (SExpr.lit 2) (SExpr.add (SExpr.var "n") (SExpr.lit 1)))))
+          (SExpr.mod
+            (SExpr.add
+              (SExpr.mod (SExpr.var "y")
+                (SExpr.pow (SExpr.lit 2) (SExpr.add (SExpr.var "n") (SExpr.lit 1))))
+              (SExpr.app "l2thr" [SExpr.var "clW", SExpr.var "md", SExpr.var "n"]))
+            (SExpr.pow (SExpr.lit 2) (SExpr.add (SExpr.var "n") (SExpr.lit 1)))) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+theorem gU2Add_value (F : Nat) (c : Ctx) (CL MD Y N : SExpr) (clv mdv yv nv : Nat)
+    (hCL : SExpr.evalF gDefs (F + 1) c CL = ((clv : Nat) : ℂ))
+    (hMD : SExpr.evalF gDefs (F + 1) c MD = ((mdv : Nat) : ℂ))
+    (hY : SExpr.evalF gDefs (F + 1) c Y = ((yv : Nat) : ℂ))
+    (hN : SExpr.evalF gDefs (F + 1) c N = ((nv : Nat) : ℂ))
+    (hle : clv ≤ nv) :
+    SExpr.evalF gDefs (F + 2) c (SExpr.app "u2add" [CL, MD, Y, N])
+      = ((u2addNat clv mdv yv nv : Nat) : ℂ) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := gU2Add_lookup
+  rw [evalF_app_any gDefs (F + 1) c "u2add" "u2add" [CL, MD, Y, N] d hfind, hparams, hbody]
+  simp only [List.map_cons, List.map_nil, List.zip_cons_cons, List.zip_nil_right,
+    hCL, hMD, hY, hN]
+  set c2 : Ctx := { c with vars := [("clW", ((clv : Nat) : ℂ)), ("md", ((mdv : Nat) : ℂ)),
+      ("y", ((yv : Nat) : ℂ)), ("n", ((nv : Nat) : ℂ))] ++ c.vars } with hc2
+  have vcl : ∀ f, SExpr.evalF gDefs f c2 (SExpr.var "clW") = ((clv : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ rfl
+  have vmd : ∀ f, SExpr.evalF gDefs f c2 (SExpr.var "md") = ((mdv : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ rfl
+  have vy : ∀ f, SExpr.evalF gDefs f c2 (SExpr.var "y") = ((yv : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ rfl
+  have vn : ∀ f, SExpr.evalF gDefs f c2 (SExpr.var "n") = ((nv : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ rfl
+  have hpos : 0 < 2 ^ (nv + 1) := by positivity
+  have hpow : ∀ f, SExpr.evalF gDefs f c2
+      (SExpr.pow (SExpr.lit 2) (SExpr.add (SExpr.var "n") (SExpr.lit 1)))
+      = ((2 ^ (nv + 1) : Nat) : ℂ) :=
+    fun f => valN_pow _ _ _ _ _ 2 (nv + 1) (valN_lit _ _ _ _)
+      (valN_add _ _ _ _ _ nv 1 (vn _) (valN_lit _ _ _ _))
+  have hmody : ∀ f, SExpr.evalF gDefs f c2
+      (SExpr.mod (SExpr.var "y")
+        (SExpr.pow (SExpr.lit 2) (SExpr.add (SExpr.var "n") (SExpr.lit 1))))
+      = ((yv % 2 ^ (nv + 1) : Nat) : ℂ) :=
+    fun f => valN_mod _ _ _ _ _ yv (2 ^ (nv + 1)) (vy _) (hpow _) hpos
+  have hthr : SExpr.evalF gDefs (F + 1) c2
+      (SExpr.app "l2thr" [SExpr.var "clW", SExpr.var "md", SExpr.var "n"])
+      = ((l2thrNat clv mdv nv : Nat) : ℂ) :=
+    gL2Thr_value F c2 _ _ _ clv mdv nv (vcl _) (vmd _) (vn _) hle
+  exact valN_add _ _ _ _ _ _ _
+    (valN_sub _ _ _ _ _ yv (yv % 2 ^ (nv + 1)) (vy _) (hmody _) (Nat.mod_le _ _))
+    (valN_mod _ _ _ _ _ _ (2 ^ (nv + 1))
+      (valN_add _ _ _ _ _ _ _ (hmody _) hthr) (hpow _) hpos)
+
+theorem gUnloop2Step_lookup :
+    ∃ d : Defn, gDefs.find? (fun p => p.1 == "unloop2Step") = some ("unloop2Step", d)
+      ∧ d.params = ["clW", "md", "x", "n"]
+      ∧ d.body = SExpr.app "u2add"
+          [SExpr.var "clW", SExpr.var "md",
+           SExpr.app "u2borrow" [SExpr.var "clW", SExpr.var "md", SExpr.var "x", SExpr.var "n"],
+           SExpr.var "n"] :=
+  ⟨_, rfl, rfl, rfl⟩
+
+/-- ★★★★★★★ **THE `.prog`'s `unloop2Step` IS `Loop2Arith.unloop2StepNat`.** -/
+theorem gUnloop2Step_value (F : Nat) (c : Ctx) (CL MD X N : SExpr) (clv mdv xv nv : Nat)
+    (hCL : SExpr.evalF gDefs (F + 3) c CL = ((clv : Nat) : ℂ))
+    (hMD : SExpr.evalF gDefs (F + 3) c MD = ((mdv : Nat) : ℂ))
+    (hX : SExpr.evalF gDefs (F + 3) c X = ((xv : Nat) : ℂ))
+    (hN : SExpr.evalF gDefs (F + 3) c N = ((nv : Nat) : ℂ))
+    (hle : clv ≤ nv) :
+    SExpr.evalF gDefs (F + 4) c (SExpr.app "unloop2Step" [CL, MD, X, N])
+      = ((unloop2StepNat clv mdv xv nv : Nat) : ℂ) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := gUnloop2Step_lookup
+  rw [evalF_app_any gDefs (F + 3) c "unloop2Step" "unloop2Step" [CL, MD, X, N] d hfind,
+    hparams, hbody]
+  simp only [List.map_cons, List.map_nil, List.zip_cons_cons, List.zip_nil_right,
+    hCL, hMD, hX, hN]
+  set c2 : Ctx := { c with vars := [("clW", ((clv : Nat) : ℂ)), ("md", ((mdv : Nat) : ℂ)),
+      ("x", ((xv : Nat) : ℂ)), ("n", ((nv : Nat) : ℂ))] ++ c.vars } with hc2
+  have vcl : ∀ f, SExpr.evalF gDefs f c2 (SExpr.var "clW") = ((clv : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ rfl
+  have vmd : ∀ f, SExpr.evalF gDefs f c2 (SExpr.var "md") = ((mdv : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ rfl
+  have vx : ∀ f, SExpr.evalF gDefs f c2 (SExpr.var "x") = ((xv : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ rfl
+  have vn : ∀ f, SExpr.evalF gDefs f c2 (SExpr.var "n") = ((nv : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ rfl
+  have hbor : SExpr.evalF gDefs (F + 2) c2
+      (SExpr.app "u2borrow" [SExpr.var "clW", SExpr.var "md", SExpr.var "x", SExpr.var "n"])
+      = ((u2borrowNat clv mdv xv nv : Nat) : ℂ) :=
+    gU2Borrow_value F c2 _ _ _ _ clv mdv xv nv (vcl _) (vmd _) (vx _) (vn _) hle
+  exact gU2Add_value (F + 1) c2 _ _ _ _ clv mdv (u2borrowNat clv mdv xv nv) nv
+    (vcl _) (vmd _) hbor (vn _) hle
+
 /-! ## §V ANTI-VACUITY -/
 
 section AntiVacuity
