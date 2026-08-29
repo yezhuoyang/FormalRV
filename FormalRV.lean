@@ -1894,3 +1894,7 @@ import FormalRV.Audit.ControlledOracleChannel
 -- blocker with a consequence, supplied for the WORD clear.  Every measured physical skeleton is
 -- phrased on `|f₁⟩⟨f₂|`; `measWordUncompute_perfect` was only about `ψψᴴ`.
 import FormalRV.Shor.MeasuredWordUncomputeOuter
+-- ★★★★★ The OFF-DIAGONAL + FAMILY-RESTRICTED one-bit atom — the shape the LAST residual of the
+-- measured Gidney modular adder (its final flag `mz`) needs, and the only shape that can consume
+-- a COMPARATOR phase oracle (diagonal only where its scratch is clean).
+import FormalRV.Shor.MeasuredFlagClearOuter
