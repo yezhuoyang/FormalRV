@@ -33,6 +33,7 @@
 import FormalRV.Audit.Gidney2025.Semantic.ConstAdders
 import FormalRV.Audit.Gidney2025.Semantic.AddConstIsAddition
 import FormalRV.QParamSpec.Corpus.StridedBand
+import FormalRV.Audit.Gidney2025.Resource.Adders
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -45,7 +46,10 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom
-open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets)
+open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets gDefs gBackReq gBit_app_value)
+open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.CorpusRail (valN_var valN_lit valN_add valN_mul valN_pow valN_mod)
 open FormalRV.Audit.Gidney2025.ConstAdders (g_conditionalAddPNC_lower addNoCarryCom)
 open FormalRV.QParamSpec.CorpusRail (gateCom toBaseCom_seq)
 open FormalRV.BQAlgo (prepareMaskedConstRead Gate.applyNat Gate.WellTyped)
@@ -295,5 +299,63 @@ theorem dataMap_target (J P b j : Nat) (hP : P < 2 ^ (J + 2)) (hb : b < 2 ^ (J +
         (by omega) hP hb (by unfold flagW adder_n_qubits; omega),
       update_neq _ _ _ _ htf]
   exact adder_input_F_target (J + 2) _ j hj
+
+/-! ## §5 ★★★★★★ THE `.prog`'s `modAddBackVal` EVALUATES TO `modAddBackValNat`
+
+The row's `ensures` names `modAddBackVal(bits, p, b)`, an `SExpr` in `70_Gidney2025.prog`'s own
+`DefEnv`.  §4 computed a `Nat`.  This is the bridge, and it is the standard `evalF_app_any` +
+`valN_*` descent -- with `gBit_app_value` (already in `Resource/Adders`) for the inner
+`bit(b, bits) = (b >> bits) % 2`.
+
+★ TWO defines deep, so TWO fuels: `bit` costs one and `modAddBackVal` one. -/
+
+theorem gModAddBackVal_lookup :
+    ∃ d : Defn, gDefs.find? (fun p => p.1 == "modAddBackVal") = some ("modAddBackVal", d)
+      ∧ d.params = ["bits", "p", "b"]
+      ∧ d.body = SExpr.mod
+          (SExpr.add (SExpr.var "b")
+            (SExpr.mul (SExpr.app "bit" [SExpr.var "b", SExpr.var "bits"]) (SExpr.var "p")))
+          (SExpr.pow (SExpr.lit 2) (SExpr.add (SExpr.var "bits") (SExpr.lit 1))) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+theorem gModAddBackVal_value (F : Nat) (c : Ctx) (BE PE VE : SExpr) (J P b : Nat)
+    (hB : SExpr.evalF gDefs (F + 1) c BE = ((J + 1 : Nat) : ℂ))
+    (hP : SExpr.evalF gDefs (F + 1) c PE = ((P : Nat) : ℂ))
+    (hV : SExpr.evalF gDefs (F + 1) c VE = ((b : Nat) : ℂ)) :
+    SExpr.evalF gDefs (F + 2) c (SExpr.app "modAddBackVal" [BE, PE, VE])
+      = ((modAddBackValNat J P b : Nat) : ℂ) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := gModAddBackVal_lookup
+  rw [evalF_app_any gDefs (F + 1) c "modAddBackVal" "modAddBackVal" [BE, PE, VE] d hfind,
+      hparams, hbody]
+  simp only [List.map_cons, List.map_nil, List.zip_cons_cons, List.zip_nil_right, hB, hP, hV]
+  set c2 : Ctx := { c with vars := [("bits", ((J + 1 : Nat) : ℂ)), ("p", ((P : Nat) : ℂ)),
+      ("b", ((b : Nat) : ℂ))] ++ c.vars } with hc2
+  have vb : ∀ f, SExpr.evalF gDefs f c2 (SExpr.var "bits") = ((J + 1 : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ rfl
+  have vp : ∀ f, SExpr.evalF gDefs f c2 (SExpr.var "p") = ((P : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ rfl
+  have vv : ∀ f, SExpr.evalF gDefs f c2 (SExpr.var "b") = ((b : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ rfl
+  have hbitv : SExpr.evalF gDefs (F + 1) c2 (SExpr.app "bit" [SExpr.var "b", SExpr.var "bits"])
+      = ((if b.testBit (J + 1) then 1 else 0 : Nat) : ℂ) :=
+    gBit_app_value F c2 _ _ b (J + 1) (vv _) (vb _)
+  have hnum : SExpr.evalF gDefs (F + 1) c2
+      (SExpr.add (SExpr.var "b")
+        (SExpr.mul (SExpr.app "bit" [SExpr.var "b", SExpr.var "bits"]) (SExpr.var "p")))
+      = ((b + (if b.testBit (J + 1) then 1 else 0) * P : Nat) : ℂ) :=
+    valN_add _ _ _ _ _ _ _ (vv _) (valN_mul _ _ _ _ _ _ _ hbitv (vp _))
+  have hj2 : SExpr.evalF gDefs (F + 1) c2 (SExpr.add (SExpr.var "bits") (SExpr.lit 1))
+      = ((J + 2 : Nat) : ℂ) := by
+    -- ⚠ `simpa` normalises the cast to `↑J + 1 + 1`; `J+1+1` and `J+2` are already defeq as
+    --   Nats, so the ascription alone does it.
+    exact valN_add gDefs (F + 1) c2 (SExpr.var "bits") (SExpr.lit 1) (J + 1) 1 (vb _)
+      (valN_lit _ _ _ _)
+  have hden : SExpr.evalF gDefs (F + 1) c2
+      (SExpr.pow (SExpr.lit 2) (SExpr.add (SExpr.var "bits") (SExpr.lit 1)))
+      = ((2 ^ (J + 2) : Nat) : ℂ) :=
+    valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ _) hj2
+  rw [valN_mod _ _ _ _ _ _ _ hnum hden (by positivity)]
+  unfold modAddBackValNat
+  by_cases h : b.testBit (J + 1) <;> simp [h]
 
 end FormalRV.Audit.Gidney2025.ModAddBackRow
