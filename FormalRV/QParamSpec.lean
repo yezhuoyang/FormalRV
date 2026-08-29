@@ -221,6 +221,10 @@ import FormalRV.QParamSpec.Corpus.DJ.Proof
 -- ⚠ ADDED 2026-08-22.  30_MeasAdder's 13 spec blocks, bound and pinned.  SPEC half only — its
 -- `prog_env` is blocked by a REAL disagreement about where records are based (see the file).
 import FormalRV.QParamSpec.Corpus.MeasAdder.Proof
+-- ★★★ 2026-08-29 — the reverse sweep's two cells AT A BASE.  Tracing `MxLC_ncTail` down shows the
+--   base-zero assumption bottoms out in exactly TWO per-cell lemmas; everything else was already
+--   offset-ready.  So the `@ shift(off)` step gadgets need NO permutation-conjugation transport.
+import FormalRV.QParamSpec.Corpus.MeasAdder.ShiftedLedger
 -- ★★★★★ ADDED 2026-08-22.  50_Shor: 25 gadgets + all 26 spec blocks, program half INCLUDED.
 -- Unblocked by the `Parser.lean` requires/define fix in the same session.
 import FormalRV.QParamSpec.Corpus.Shor.Proof
