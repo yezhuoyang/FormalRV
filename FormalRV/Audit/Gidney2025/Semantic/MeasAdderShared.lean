@@ -159,7 +159,10 @@ open FormalRV.QParamSpec.CorpusMeasAdder
    maAdd_lower fpCell relCom maFwdCom maCasCom maRevComAt)
 open FormalRV.Framework
 open FormalRV.QParamSpec.CorpusRail (toBaseCom_unrollAsc)
-open FormalRV.QParamSpec.CorpusMeasAdder (fpCell maIntRevComAt maFirstRevComAt)
+open FormalRV.QParamSpec.CorpusMeasAdder (fpCell maIntRevComAt maFirstRevComAt
+  maIntRevCom maFirstRevCom maIntRevComAt_zero maFirstRevComAt_zero
+  MxLC MxLC_seq' MxLC_revLoop MxLC_maIntRev MxLC_maFirstRev)
+open FormalRV.QParamSpec.MeasAdder (vRevSeg vMFirst Frames_vRevSeg Frames_vMFirst)
 
 /-- ★★★★★ the `for`-loop cascade, lowered, in Gidney's environment. -/
 theorem g_finalCxCascade_lower (dim off N : Nat) :
@@ -469,6 +472,71 @@ theorem ncCell_eq_maCells (dim off N CB k : Nat) :
   by_cases h : N - 2 - k = 0
   · rw [ncCell, if_pos h, if_pos h]; rfl
   · rw [ncCell, if_neg h, if_neg h]; rfl
+
+
+/-! ## §6 ★★★★★★★ THE CARRY-FREE TAIL'S MIXTURE LEDGER
+
+`Corpus/MeasAdder/Proof.lean:MxLC_maRev` is the same theorem for the carry-COMPUTING tail.  This is
+that proof minus its `MxLC_maLastRev` step, with the record base at `CB` rather than `CB+1` — which
+is precisely the difference between the two artifacts' tails (`gidneyMeasReverse` opens with a
+`MeasLastRev` on slot `cb`; `gidneyAddNoCarry`'s loop does not).
+
+★ Nothing about the measured release is re-analysed.  `MxLC_revLoop` is already generic over the
+cell, and §5's `ncCell_eq_maCells` makes `MxLC_maIntRev` / `MxLC_maFirstRev` apply verbatim. -/
+
+/-- ★ two cell families agreeing below the trip count fold alike.  ⚠ `ncCell` carries its guard, so
+    it is not syntactically `maIntRevCom` at any trip; it only AGREES with it for `k < J`, and the
+    fold over `List.range J` never looks further. -/
+theorem foldl_useq_congr {dim : Nat} (g h : Nat → BaseCom dim) (m : Nat)
+    (H : ∀ k, k < m → g k = h k) :
+    ∀ acc : BaseCom dim,
+      (List.range m).foldl (fun a k => Com.useq a (g k)) acc
+        = (List.range m).foldl (fun a k => Com.useq a (h k)) acc := by
+  induction m with
+  | zero => intro acc; rfl
+  | succ p ih =>
+      intro acc
+      rw [List.range_succ, List.foldl_append, List.foldl_append,
+          List.foldl_cons, List.foldl_cons, List.foldl_nil, List.foldl_nil,
+          ih (fun k hk => H k (by omega)) acc, H p (by omega)]
+
+/-- ★★★★★★★ **THE CARRY-FREE MEASURED TAIL, AS A MIXTURE LEDGER ENTRY.**  `J+1` record slots from
+    `CB`, acting on the data as `vMFirst ∘ vRevSeg J J` — the carry-computing tail's map without
+    its `vMLast`. -/
+theorem MxLC_ncTail (dim J CB : Nat) (hdim : 3 * J + 6 ≤ dim) (hcb : 3 * J + 6 ≤ CB)
+    (hcbd : CB + (J + 1) ≤ dim) :
+    MxLC dim CB (J + 1)
+      ((List.range (J + 1)).foldl
+        (fun acc k => Com.useq acc (ncCell dim 0 (J + 2) CB k)) Com.cskip)
+      (fun f => vMFirst (vRevSeg J J f)) := by
+  obtain ⟨CB', rfl⟩ : ∃ c, CB = c + 1 := ⟨CB - 1, by omega⟩
+  -- the interior trips: `ncCell` at `k < J` IS `maIntRevCom`
+  have hcell : ∀ k, k < J →
+      ncCell dim 0 (J + 2) (CB' + 1) k = maIntRevCom dim (J - k) (CB' + 1 + k) := by
+    intro k hk
+    rw [ncCell_eq_maCells, if_neg (by omega), maIntRevComAt_zero]
+    rw [show J + 2 - 2 - k = J - k from by omega]
+  have hloop : MxLC dim (CB' + 1) J
+      ((List.range J).foldl
+        (fun acc k => Com.useq acc (ncCell dim 0 (J + 2) (CB' + 1) k)) Com.cskip)
+      (vRevSeg J J) := by
+    rw [foldl_useq_congr _ (fun k => maIntRevCom dim (J - k) (CB' + 1 + k)) J hcell]
+    exact MxLC_revLoop (dim := dim) (fun k => maIntRevCom dim (J - k) (CB' + 1 + k)) CB' J
+      (by omega)
+      (fun k _ => MxLC_maIntRev dim (J - k) (CB' + 1 + k) (by omega) (by omega) (by omega)
+        (by omega))
+      J (le_refl J)
+  -- the last trip: the guard fails, and `ncCell` IS `maFirstRevCom`
+  have hfr : MxLC dim (CB' + 1 + J) 1 (ncCell dim 0 (J + 2) (CB' + 1) J) vMFirst := by
+    have he : ncCell dim 0 (J + 2) (CB' + 1) J = maFirstRevCom dim (CB' + 1 + J) := by
+      rw [ncCell_eq_maCells, if_pos (by omega), maFirstRevComAt_zero]
+    rw [he]
+    exact MxLC_maFirstRev dim (CB' + 1 + J) (by omega) (by omega) (by omega)
+  -- and the fold splits at the last trip
+  rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
+  exact MxLC_seq' (dim := dim) CB' (CB' + 1) J 1 (J + 1) _ _ (vRevSeg J J) vMFirst
+    (by omega) rfl hloop hfr
+    (Frames_vRevSeg CB' J (by omega) J) (Frames_vMFirst CB' (by omega))
 
 
 /-! ## §V ANTI-VACUITY
