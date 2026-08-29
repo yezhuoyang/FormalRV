@@ -265,6 +265,60 @@ theorem ge21_outcomes_is_a_conjunction :
 theorem cx26_outcomes_is_a_conjunction :
     ∃ l r op b, cx26Top.outcomes = Outcomes.prPred (SProp'.and l r) op b := ⟨_, _, _, _, rfl⟩
 
+/-! ## §8 ★★★★★★★ THE BOUND IS NOT THE DEFECT — THE LEVELS BENEATH IT ARE
+
+⚠⚠⚠ **`Pr[…] ≥ 1/8` CANNOT BE "DERIVED" INSIDE THE SPEC LANGUAGE — IT IS AN ASSERTION.  What
+makes such an assertion non-vacuous is that every level BENEATH it pins an exact value, so the
+output distribution is determined and the bound is the only thing claimed.**  `50_Shor.prog` — the
+CLOSED lane — does exactly that:
+
+| level | `50_Shor.prog` (closed) | `60_GE2021.prog` (open) |
+|---|---|---|
+| modular multiply | `ensures |rev(bits, (a*u) % N)⟩` — THE VALUE | `gMultiplyAddRwLoaded`: `|0⟩ ⊗ |0⟩` |
+| QFT | `qftInv`: `Σ y . ω(-(x*y), 2^n)/√(2^n) · |rev(n,y)⟩` — EXACT | `gIdealIQFT`: exact ✓ |
+| measurement | `measurePhase`: `Pr[ c = x ] = 1` — an EQUALITY | — |
+| top | `Pr[ rFound(…) ] ≥ 4·exp(-2)/(π²·(ilog2 N)⁴)` | `Pr[ ehGoodPair(…) ] ≥ 1/8` |
+
+⇒ THE TWO BOUNDS ARE THE SAME SHAPE; ONLY ONE IS BACKED.
+
+★★ AND THE HOLE IS EXACT.  `gModExpIdealLoaded` — GE2021's modular exponentiation — has
+
+    assumes  {{ |1⟩_q[pBase, pBase + regWidth(bits, gSep, pieceLen)) ⊗ … }}
+    ensures  {{ |0⟩_q[expWire, …) ⊗ |0⟩_q[addrZone, …) }}
+
+The `assumes` INITIALISES the accumulator `p` to `1`.  The `ensures` **never mentions `p`.**  The
+block exists to compute `g^e mod N` into that register and its postcondition is silent about it —
+so no proof of this row, however hard, can say what the modexp computed.  §8's `rfl` pins that.
+
+⚠ `60_GE2021.prog` also has NO value-`define` to name such a result with; `70_Gidney2025.prog`
+does (`powMod(b, ex, md) = if md ≤ 1 then 0 else b^ex % md`) and uses it in `gLoop3`.
+
+⇒ **THE REPAIR THE ARTIFACT NEEDS** is not a stronger bound: it is `|<the modexp value>⟩_q[pBase,
+…)` in the `ensures` of `gModExpIdealLoaded` and `gMultiplyAddRwLoaded`, exactly as
+`50_Shor.prog`'s `modMulMCP` writes `|rev(bits, (a*u) % N)⟩`.  ⚠ I have NOT written it, because
+the value is a fact about the gadget's body that must be DERIVED, not guessed — and a spec written
+from a guess is worse than one that is silent. -/
+
+qparmspec_def ge21Modexp from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog"
+  for "gModExpIdealLoaded"
+
+/-- the `assumes` NAMES the accumulator band `p`, at `|1⟩`. -/
+theorem ge21_modexp_assumes_names_the_accumulator :
+    ∃ a b c, ge21Modexp.assumes = some { ket := .w (.tensor (.tensor (.tensor
+      (.ketConst true (.range .q (.var "pBase")
+        ((SExpr.var "pBase").add (SExpr.app "regWidth"
+          [.var "bits", .var "gSep", .var "pieceLen"])))) a) b) c) } := ⟨_, _, _, rfl⟩
+
+/-- ★★★★★★★ …AND THE `ensures` IS TWO CLEAN BANDS, NEITHER OF THEM `pBase`.  The modular
+exponential this gadget computes is NOT in its postcondition. -/
+theorem ge21_modexp_ensures_omits_the_accumulator :
+    ge21Modexp.ensures = some { ket := .w (.tensor
+      (.ketConst false (.range .q (.var "expWire")
+        ((SExpr.var "expWire").add ((SExpr.var "numMults").mul (.var "wExp")))))
+      (.ketConst false (.range .q (.var "addrZone")
+        ((SExpr.var "addrZone").add ((SExpr.var "numWinMul").mul
+          (SExpr.app "zoneStride" [.var "wExp", .var "wMul"])))))) } := rfl
+
 end FormalRV.Audit.SemanticEnforcement
 
 -- reparse-2026-08-29
