@@ -129,6 +129,12 @@ import FormalRV.Audit.Gidney2025.Semantic.PrepGadgets
 -- ★ `addConstNoCarry` / `conditionalAddPNC`, lowered -- the two gadgets `gLoop2Step` is built
 --   from, each a `prep ; adder ; prep` conjugation over the pieces above.  Assembly only.
 import FormalRV.Audit.Gidney2025.Semantic.ConstAdders
+-- ★★★ 2026-08-28 — and the ARITHMETIC: that conjugation's data map IS `(x + d) mod 2^W`.
+--   The weld is `vAll_eq_gidAdderG_off_carry` — `30_MeasAdder.prog`'s MEASURED map and
+--   `gidney_modadd.prog`'s UNITARY one are the same three post-states, so the two lanes finally
+--   cite each other.  ⚠ OFF THE CARRIES only: `gidAdderG` is the PATCHED chain and `vAll` the
+--   unpatched one, and they genuinely differ on the carry wires.
+import FormalRV.Audit.Gidney2025.Semantic.AddConstIsAddition
 -- ★ 2026-08-26 — `cxCascade`, and the PROOF THAT ITS REPAIR WAS RIGHT.  Its `requires` separated
 --   the two bands at the SAME INDEX only, which lets them interleave; the block was false at 148
 --   of the 482 settings it admitted.  The repaired cross-index form is exactly `cascActS_at`'s
