@@ -205,6 +205,22 @@ import FormalRV.Audit.Gidney2025.Semantic.Loop2StepRow
 --   defect class, and it is load-bearing: under overlap the records land on data wires.
 import FormalRV.Audit.Gidney2025.Semantic.Unloop2StepRow
 
+/-! ## ★★★★★★★ WHAT "SHOR IS CORRECT" MEANS — AND A COMPILED PROOF THAT THE `ensures` COLUMN
+DOES NOT SAY IT (2026-08-29)
+
+⚠⚠⚠ `Com.cskip` — THE EMPTY CIRCUIT — SATISFIES `specTriple` OF `70_Gidney2025.prog`'s TOP-LEVEL
+`program gidney2025` BLOCK.  That is a THEOREM (`cskip_satisfies_the_gidney2025_row`), not a
+warning: all three papers' top-level `ensures` clauses are all-`|0⟩` bands whose wires the
+`assumes` already sets to `|0⟩`, so they assert ANCILLA CLEANLINESS and nothing else.
+
+★ THE OBLIGATION THAT DOES DISTINGUISH THE CIRCUIT is `SQIRPort.MultiplyCircuitProperty` — and
+`no_identity_satisfies_MultiplyCircuitProperty` proves no idle circuit meets it.  Feed
+`ModMulImpl` to `Shor_correct_var` and `shor_factoring_succeeds_good_base` and you get a FACTOR
+with probability `≥ κ/(log₂N)⁴`; the tree ALREADY does this for its own modmult
+(`Arithmetic/ModExp/ModExpCorrectness`).  What the three paper lanes owe is the SAME closure for
+THEIR circuits — which no `ensures` in any of them currently asks for. -/
+import FormalRV.Audit.SemanticEnforcement
+
 /-! ## ★★★ THE ANTI-VACUITY COLUMN — IS THE WITNESS A POINT THE BLOCK PERMITS? (2026-08-26)
 
 ⚠⚠⚠ `specCostOK` IS NOT CONDITIONED ON `requires`, so every `*_column_is_satisfiable` above is
