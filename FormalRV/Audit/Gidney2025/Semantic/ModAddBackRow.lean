@@ -28,6 +28,12 @@
   `s₂` at `G-3`, `s₃` at `G-4`, `s₄` and `s₅` at `G-5`.  `conditionalAddPNC` needs `F+23` at
   position 2, which forces `G = F+26`.
 
+  ⚠⚠ CORRECTION (2026-08-29): the commit that landed this row called it "the FIRST row on a
+  STRIDED band".  THAT IS FALSE — `mzDescending`'s row is on a strided band and was proved on
+  2026-08-26 (`122f1665`), using `Corpus/Rail.lean`'s strided section, which has existed since
+  2026-08-23.  What `Corpus/StridedBand.lean` adds is the WRITER-CELL layer, not the rail.
+  The row itself stands; only the claim about its novelty was wrong.
+
   No `sorry`, no `axiom`, no `native_decide`.
 -/
 import FormalRV.Audit.Gidney2025.Semantic.ConstAdders
