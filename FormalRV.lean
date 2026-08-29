@@ -1898,3 +1898,7 @@ import FormalRV.Shor.MeasuredWordUncomputeOuter
 -- measured Gidney modular adder (its final flag `mz`) needs, and the only shape that can consume
 -- a COMPARATOR phase oracle (diagonal only where its scratch is clean).
 import FormalRV.Shor.MeasuredFlagClearOuter
+-- ★★★★★★★ Gidney 2025's FULL SEMANTIC CORRECTNESS, with the `.prog` obligation as one conjunct:
+-- the artifact's own top-level `outcomes` line IS the Ekera-Hastad good-pair claim, and what
+-- remains is number theory (PROVED: a recovered short dlog determines a nontrivial factor).
+import FormalRV.Audit.Gidney2025.FullSemanticCorrectness
