@@ -41,7 +41,7 @@ import FormalRV.QParamPPM.File
 import FormalRV.QParamSpec.Core.SourceLoad
 
 open FormalRV.QParamQEC FormalRV.QParamPPM FormalRV.QEC.Kernel
-open FormalRV.Descent.CoherentPPM
+open FormalRV.QParamPPM
 
 /-- What a census counts. -/
 structure PPMTally where

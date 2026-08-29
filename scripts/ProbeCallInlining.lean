@@ -21,7 +21,7 @@ import FormalRV.QParamSpec.Core.SourceLoad
 import FormalRV.QParam.Elab
 
 open FormalRV.Shor.Program.GateLang
-open FormalRV.Descent.CoherentPPM
+open FormalRV.QParamPPM
 open FormalRV.QParamPPM
 open FormalRV.QParamPPM.ToCirc
 open FormalRV.QParamSpecPPM.SourceSpecs

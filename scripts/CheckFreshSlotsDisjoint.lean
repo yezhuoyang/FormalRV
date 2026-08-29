@@ -20,7 +20,7 @@
 import FormalRV.QParamPPM.ToCirc
 import FormalRV.QParamPPM.File
 
-open FormalRV.Descent.CoherentPPM
+open FormalRV.QParamPPM
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamPPM
 open FormalRV.QParamPPM.ToCirc

@@ -39,13 +39,17 @@
   from `QParamSpec/Core/SpecAst.lean`, and wiring it is a separate step.  Nothing here claims a
   precondition holds.
 -/
+-- ⚠ EXPLICIT SINCE 2026-08-29.  `alloc`, `refusals` and `callRefusals` are COMPILER functions.
+-- They used to arrive for free because `QParamPPM/Ast.lean` imported `Descent.CoherentPPM` to get
+-- its own syntax; with the language no longer depending on the compiler, the spec layer must ask.
+import FormalRV.Descent.CoherentPPM
 import FormalRV.QParamPPM.File
 import FormalRV.Resource.PPMCount
 
 namespace FormalRV.QParamSpecPPM
 
-open FormalRV.Shor.Program.GateLang FormalRV.Descent.CoherentPPM
-open FormalRV.PPM.Prog FormalRV.Resource FormalRV.QParamPPM
+open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM
+open FormalRV.PPM.Prog FormalRV.Resource
 
 /-- The counted resource of a ground PPM program — every field from a shipped counter. -/
 structure PPMCost where

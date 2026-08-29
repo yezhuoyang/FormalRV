@@ -37,8 +37,7 @@ set_option maxRecDepth 100000
 
 namespace FormalRV.QParamSpecPPM.AllArtifactsCompiled
 
-open FormalRV.Shor.Program.GateLang FormalRV.Descent FormalRV.Descent.CoherentPPM
-open FormalRV.QParamPPM
+open FormalRV.Shor.Program.GateLang FormalRV.Descent FormalRV.QParamPPM
 open FormalRV.QParamSpecPPM.DJTransport (compilePPM railNorm)
 
 /-! ## §1 THE PAIRS — each `.prog` and the artifact emitted from it

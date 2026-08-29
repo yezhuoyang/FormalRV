@@ -22,7 +22,7 @@
   ## ⚠ AND THE ANSWER IS "YES, UP TO A PERMUTATION" — WHICH IS WHY THIS SCRIPT REPORTS THREE VERDICTS
 
   `gateRots (.CCX a b t)` SORTS its operands (`sort3`); `cczRotsSym` cannot — `GExpr` indices are
-  not comparable until an environment exists.  `CoherentPPM.lean` already anticipated this and
+  not comparable until an environment exists.  `QParamPPM.lean` already anticipated this and
   claimed *"the seven-rotation SET is symmetric under permuting `a b c`, so the sort only picks a
   canonical printing order"*.  **That claim is now MEASURED rather than asserted**, and it is a
   claim about MULTISETS — the lists genuinely differ in ORDER whenever the operands are unsorted.
@@ -41,7 +41,7 @@
 import FormalRV.Descent.CoherentPPM
 import FormalRV.PauliRotation.Compiler.GateBridge
 
-open FormalRV.Shor.Program.GateLang FormalRV.Descent FormalRV.Descent.CoherentPPM
+open FormalRV.Shor.Program.GateLang FormalRV.Descent FormalRV.QParamPPM
 open FormalRV.PauliRotation FormalRV.Framework
 
 abbrev RN := FormalRV.Descent.AngleDepth.RotN

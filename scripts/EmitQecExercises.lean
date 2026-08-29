@@ -28,7 +28,7 @@ import FormalRV.QEC.Gidney21.AdaptiveDispatch
 import FormalRV.QParamSpecQEC.Spec
 
 open FormalRV.Shor.Program.GateLang
-open FormalRV.Descent.CoherentPPM
+open FormalRV.QParamPPM
 open FormalRV.PPM.Prog FormalRV.Resource
 open FormalRV.QParamSpec.Core
 open FormalRV.QEC.Gidney21

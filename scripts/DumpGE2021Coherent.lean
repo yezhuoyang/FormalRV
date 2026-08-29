@@ -14,7 +14,7 @@
   paper's own program, and none contains a coherent QFT — `Circ.toPPMSym` refuses `H`, `Rz`, `ctrl`,
   `measure` and `cif`, which is every constructor a QFT is made of.
 
-  `Descent/CoherentPPM.lean` lifts that restriction, so these are the first listings that schedule
+  `Descent/QParamPPM.lean` lifts that restriction, so these are the first listings that schedule
   **GE2021's own frozen program, with the ideal (coherent) QFT the paper's success analysis assumes**
   (`main.tex:533`).  The semi-classical sibling is emitted beside it at the same environment, because
   the delta between the two is the object of the exercise and a delta between one program in this
@@ -35,7 +35,7 @@ import FormalRV.Descent.CoherentPPM
 import FormalRV.Shor.Program.GE2021IdealQFT
 
 open FormalRV.System
-open FormalRV.Descent.CoherentPPM
+open FormalRV.QParamPPM
 open FormalRV.Shor.Program
 open FormalRV.Shor.Program.GateLang
 open FormalRV.PPM.Prog

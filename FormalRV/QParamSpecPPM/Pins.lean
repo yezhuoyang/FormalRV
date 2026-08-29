@@ -23,7 +23,7 @@ import FormalRV.QParamSpecPPM.FromQppm
 
 namespace FormalRV.QParamSpecPPM
 
-open FormalRV.QParamPPM FormalRV.Descent.CoherentPPM
+open FormalRV.QParamPPM
 open FormalRV.Shor.Program.GateLang FormalRV.PPM.Prog
 
 qppm_def zzMerge from "FormalRV/QParamSpecPPM/QParamPPM/20_ZZmerge.qppm"
@@ -98,7 +98,7 @@ this section existed, on `40_GadgetLoop.qppm` at `n = 3`:
 The whole program vanished — its only statement is a gadget call inside a loop — and the counter
 that exists to make truncation visible reported ZERO, because `refusals` takes a `List Event` and
 an unresolved call produces no events to count.  Both halves are now fixed (`Spec.lean`'s
-`lowerAt`/`refusalsAt`, and `callRefusals` in `Descent/CoherentPPM.lean`), and this section is what
+`lowerAt`/`refusalsAt`, and `callRefusals` in `Descent/QParamPPM.lean`), and this section is what
 holds them fixed.
 
 ★ THE FILE IS BOUND WHOLE (`qppm_file_def`), so the `resource` line checked below is the ONE IN
@@ -113,7 +113,7 @@ qppm_file_def gadgetLoop from "FormalRV/QParamSpecPPM/QParamPPM/40_GadgetLoop.qp
 Against an EMPTY environment the counter sees one unresolvable call PER TRIP — `n = 3` ⇒ 3.  That
 it scales with the loop is itself the evidence that the call survived into the AST rather than
 being inlined away at parse time. -/
-#guard (FormalRV.Descent.CoherentPPM.QParamPPMAST.callRefusals [] [("n", 3), ("base", 0)] []
+#guard (FormalRV.QParamPPM.QParamPPMAST.callRefusals [] [("n", 3), ("base", 0)] []
           gadgetLoop.prog) == 3
 
 /-! ★★ AND WITH THE FILE'S OWN GADGET ENVIRONMENT, NOTHING IS DROPPED. -/
@@ -138,14 +138,14 @@ def gadgetLoopNoEnv : QppmFile := { gadgetLoop with gadgets := [] }
 `events` reverses the trip list (`for n > k >= 0:` runs `k = n-1` first); `eventsIn` did not.
 Measured on a three-trip descending loop of `measure Z[k]`: `events` gave wires `[2,1,0]` and
 `eventsIn` gave `[0,1,2]`.  `Shor.prog` is the file that uses `forRangeDown`.  The four
-`paramPPM = groundPPM` guards in `CoherentPPM.lean` ride on `events` and could not see it. -/
+`paramPPM = groundPPM` guards in `QParamPPM.lean` ride on `events` and could not see it. -/
 
-def descendPin : FormalRV.Descent.CoherentPPM.QParamPPMAST :=
+def descendPin : FormalRV.QParamPPM.QParamPPMAST :=
   .forRangeDown "k" (.lit 3) (.meas (.var "k") (.var "k"))
 
-#guard (FormalRV.Descent.CoherentPPM.QParamPPMAST.eventsIn [] [] [] 0 descendPin).filterMap
+#guard (FormalRV.QParamPPM.QParamPPMAST.eventsIn [] [] [] 0 descendPin).filterMap
          (fun e => match e with
-                   | FormalRV.Descent.CoherentPPM.Event.meas q _ => some q
+                   | FormalRV.QParamPPM.Event.meas q _ => some q
                    | _ => none) == [2, 1, 0]
 
 
@@ -156,7 +156,7 @@ angles (already Clifford+T) from parametric ones (which become `ppmRot`); `magic
 π/8 rotations parametrically. -/
 
 section PPMPasses
-open FormalRV.Descent.CoherentPPM FormalRV.Shor.Program.GateLang FormalRV.Descent
+open FormalRV.QParamPPM FormalRV.Shor.Program.GateLang FormalRV.Descent
 
 /-! ★ A CNOT IS THREE π/4 ROTATIONS -- Clifford, no magic.  This is `GateDictionary.cnotGate`
 symbolically, and its ground twin is verified by `gateRots_countPi8`. -/
@@ -201,7 +201,7 @@ end PPMPasses
 /-! ## ★★ T-INJECTION: THE π/8 ROTATION CONSUMES A PREPARED STATE AT A NAMED SITE. -/
 
 section TInjection
-open FormalRV.Descent.CoherentPPM FormalRV.Shor.Program.GateLang FormalRV.Descent
+open FormalRV.Shor.Program.GateLang FormalRV.Descent
 
 private def t8 : RotSym := ⟨false, .lit 3, [⟨.var "d", PKind.z, .q⟩]⟩
 
@@ -351,7 +351,7 @@ end TInjection
 /-! ## ★★ THE PARAMETRIC RESOURCE COUNT, AND THE TWO HOLES IT MUST REPORT. -/
 
 section Counts
-open FormalRV.Descent.CoherentPPM FormalRV.Shor.Program.GateLang FormalRV.Descent
+open FormalRV.QParamPPM FormalRV.Shor.Program.GateLang FormalRV.Descent
 
 private def gInner : PPMGadget := ⟨"inner", ["a"], QParamPPMAST.measP [⟨.var "a", PKind.z, .q⟩] ⟨.lit 0, .m⟩⟩
 private def gOuter : PPMGadget :=

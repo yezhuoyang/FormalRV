@@ -3,7 +3,7 @@
 
   ★★ WHAT THIS DISCHARGES, AND WHAT IT DOES NOT.
 
-  `Descent/CoherentPPM.lean`'s `quarterRot` corrects a π/4 rotation with TWO INDEPENDENT `when`s:
+  `Descent/QParamPPM.lean`'s `quarterRot` corrects a π/4 rotation with TWO INDEPENDENT `when`s:
 
       measure (P ⊗ Z_anc) -> m[k]
       measure X_anc       -> m[k+1]

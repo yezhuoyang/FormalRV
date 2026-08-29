@@ -34,7 +34,7 @@ import FormalRV.Audit.GidneyEkera2021.FullSyscallListing
 import FormalRV.System.RecordBands
 
 open FormalRV.Shor.Program.GateLang
-open FormalRV.Descent.CoherentPPM
+open FormalRV.QParamPPM
 open FormalRV.PPM.Prog FormalRV.Resource
 open FormalRV.QParamSpec.Core
 open FormalRV.System.SurfacePPMListing

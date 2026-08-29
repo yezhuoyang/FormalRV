@@ -49,7 +49,7 @@ import FormalRV.QParamPPM.Render
 import FormalRV.QParamPPM.File
 
 open FormalRV.Shor.Program.GateLang
-open FormalRV.Descent.CoherentPPM
+open FormalRV.QParamPPM
 open FormalRV.QParamPPM
 
 /-- The `.qppm` corpus.  ⚠ Written out, so a file DISAPPEARING is a visible change here rather

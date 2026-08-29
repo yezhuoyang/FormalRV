@@ -2814,7 +2814,7 @@ abbrev ResolvedEnv := List (String × List String × QECProg)
 /-- Rewrite every `.call` to the `callProg` encoding against an ALREADY-RESOLVED table.
 
 ⚠⚠ **AN UNRESOLVABLE CALL IS A REFUSAL, NOT A `.skip`.**  At PPM the miss arm is `| none => .lit 0`
-(`Descent/CoherentPPM.lean:654`) — a call to a name nobody defined expands to a program that costs
+(`Descent/QParamPPM.lean:654`) — a call to a name nobody defined expands to a program that costs
 NOTHING, which is the defect this whole node exists to stop reproducing. -/
 def resolveIn (G : ResolvedEnv) : QECProg → Except String QECProg
   | .skip => .ok .skip

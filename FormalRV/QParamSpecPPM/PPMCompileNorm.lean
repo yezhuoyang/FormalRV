@@ -21,8 +21,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParamSpecPPM.DJTransport
 
-open FormalRV.Shor.Program.GateLang FormalRV.Descent FormalRV.Descent.CoherentPPM
-open FormalRV.QParamPPM
+open FormalRV.Shor.Program.GateLang FormalRV.Descent FormalRV.QParamPPM
 
 /-- The emitter's pipeline, named once so §1 cannot drift from what actually ran. -/
 def compilePPM (c : Circ) : Option QParamPPMAST :=

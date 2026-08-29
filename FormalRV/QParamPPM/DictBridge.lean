@@ -42,7 +42,7 @@ import FormalRV.PauliRotation.Compiler.GateBridge
 
 namespace FormalRV.QParamPPM.DictBridge
 
-open FormalRV.Shor.Program.GateLang FormalRV.Descent FormalRV.Descent.CoherentPPM
+open FormalRV.Shor.Program.GateLang FormalRV.Descent FormalRV.QParamPPM
 open FormalRV.PauliRotation FormalRV.Framework
 
 /-- The depth-parametric rotation type the symbolic layer instantiates into. -/

@@ -42,7 +42,7 @@ import FormalRV.QParamSpecPPM.FromQppm
 namespace FormalRV.QParamSpecPPM.Census
 
 open FormalRV.QParamPPM
-open FormalRV.Descent.CoherentPPM
+open FormalRV.QParamPPM
 
 /-! ## §A THE FIVE WALKS -/
 
@@ -131,7 +131,7 @@ def someGadgetHas (f : QppmFile) (w : QParamPPMAST → Nat) : Bool :=
 
 /-! ## §B′ ⚠⚠⚠ **THE FIVE WALKS ARE BLIND TO `.call`, AND ON A PAPER PROGRAM THAT IS FATAL**
 
-`QParamPPMAST.call` (`Descent/CoherentPPM.lean:308`) matches none of the arms above, so it falls to
+`QParamPPMAST.call` (`Descent/QParamPPM.lean:308`) matches none of the arms above, so it falls to
 `| _ => 0`.  For `10_DJ` that is harmless — its program is `H`/`X`/`CNOT`/`measure` written INLINE
 with a single call — and `DJTransport` pairs each `= 0` with a per-gadget companion.
 

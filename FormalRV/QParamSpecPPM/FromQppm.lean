@@ -21,18 +21,18 @@ import Lean.Elab.Command
 
 namespace FormalRV.QParamSpecPPM
 
-open Lean Lean.Elab FormalRV.QParamPPM FormalRV.Descent.CoherentPPM
+open Lean Lean.Elab FormalRV.QParamPPM
 open FormalRV.Shor.Program.GateLang FormalRV.PPM.Prog
 
 /-! ## Reflection instances — derived HERE, not by editing the shared types. -/
-deriving instance Lean.ToExpr for FormalRV.Descent.CoherentPPM.MagicSpecies
+deriving instance Lean.ToExpr for FormalRV.QParamPPM.MagicSpecies
 deriving instance Lean.ToExpr for PKind
 -- ★ the register now rides on the SITE, so it must reflect too
-deriving instance Lean.ToExpr for FormalRV.Descent.CoherentPPM.PReg
+deriving instance Lean.ToExpr for FormalRV.QParamPPM.PReg
 deriving instance Lean.ToExpr for GExpr
 -- ⚠ AFTER `GExpr`: `CSite` mentions it, and a deriving handler needs its argument's instance first
-deriving instance Lean.ToExpr for FormalRV.Descent.CoherentPPM.CReg
-deriving instance Lean.ToExpr for FormalRV.Descent.CoherentPPM.CSite
+deriving instance Lean.ToExpr for FormalRV.QParamPPM.CReg
+deriving instance Lean.ToExpr for FormalRV.QParamPPM.CSite
 deriving instance Lean.ToExpr for GPred
 deriving instance Lean.ToExpr for FormalRV.Descent.GateS
 deriving instance Lean.ToExpr for PFactorS

@@ -22,7 +22,7 @@ import FormalRV.QParamSpecPPM.SourceSpecs
 import FormalRV.QParamPPM.File
 
 open FormalRV.Shor.Program.GateLang
-open FormalRV.Descent.CoherentPPM
+open FormalRV.QParamPPM
 open FormalRV.QParamPPM
 open FormalRV.QParamSpecPPM.SourceSpecs
 open FormalRV.QParamSpecPPM.DJTransport (compilePPM railNorm)

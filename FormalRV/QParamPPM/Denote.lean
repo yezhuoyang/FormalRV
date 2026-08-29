@@ -52,7 +52,7 @@ import FormalRV.Descent.CoherentPPM
 
 namespace FormalRV.QParamPPM
 
-open FormalRV.Shor.Program.GateLang FormalRV.Descent FormalRV.Descent.CoherentPPM
+open FormalRV.Shor.Program.GateLang FormalRV.Descent FormalRV.QParamPPM
 
 /-! ## §1. The state. -/
 
@@ -107,10 +107,12 @@ end FormalRV.QParamPPM
 /-! ## §2. ★★ THE DENOTATION.
 
 ⚠ DECLARED IN `QParamPPMAST`'s OWN NAMESPACE, not this file's.  `QParamPPMAST` lives in
-`FormalRV.Descent.CoherentPPM`, so `b.denote` dot-notation resolves there and nowhere else —
+`FormalRV.QParamPPM` — the AST's OWN namespace, so `b.denote` resolves there and nowhere
+else.  ⚠ Until 2026-08-29 this said `FormalRV.Descent.CoherentPPM`: the QParamPPM SEMANTICS was
+being declared into the compiler lane's namespace. —
 declaring it under `FormalRV.QParamPPM` compiles to a name the recursive calls cannot see. -/
 
-namespace FormalRV.Descent.CoherentPPM
+namespace FormalRV.QParamPPM
 
 open FormalRV.Shor.Program.GateLang FormalRV.Descent FormalRV.QParamPPM
 
@@ -432,4 +434,4 @@ theorem compileGates_leaves_the_basis_fragment :
   ∧ (QParamPPMAST.gate (.CX (.lit 0) (.lit 1))).compileGates.basisDefinedN = false :=
   ⟨rfl, rfl⟩
 
-end FormalRV.Descent.CoherentPPM
+end FormalRV.QParamPPM

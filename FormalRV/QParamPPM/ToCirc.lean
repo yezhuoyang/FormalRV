@@ -93,7 +93,7 @@ import FormalRV.Shor.Program.GateLangLower
 
 namespace FormalRV.QParamPPM.ToCirc
 
-open FormalRV.Descent.CoherentPPM
+open FormalRV.QParamPPM
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Descent (GateS)
 open FormalRV.PPM.Prog (PKind)

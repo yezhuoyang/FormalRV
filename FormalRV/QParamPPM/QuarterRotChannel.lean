@@ -10,7 +10,7 @@
   algebra and says nothing about WHY that parity is the RIGHT correction.  This file says why:
   it computes all four measurement branches.
 
-  ## THE GADGET, AS `Descent/CoherentPPM.lean` EMITS IT
+  ## THE GADGET, AS `Descent/QParamPPM.lean` EMITS IT
 
       prepare |Y+> -> anc                       ← `MagicSpecies.yState`
       measure Z q Z anc -> m[0]                 ← `projZZ`

@@ -62,7 +62,7 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Framework
 open FormalRV.Shor.Program.GateLang
-open FormalRV.Descent.CoherentPPM
+open FormalRV.QParamPPM
 open FormalRV.QParamPPM.ToCirc
 
 /-! ## §1 THE DENOTATION OF A PPM PROGRAM -/

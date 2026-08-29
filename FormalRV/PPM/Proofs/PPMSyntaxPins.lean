@@ -40,7 +40,7 @@ namespace FormalRV.PPM.Proofs.PPMSyntaxPins
 
 open FormalRV.Framework
 open FormalRV.Shor.Program.GateLang
-open FormalRV.Descent.CoherentPPM
+open FormalRV.QParamPPM
 open FormalRV.QParamPPM.ToCirc
 open FormalRV.PPM.Prog (PKind)
 

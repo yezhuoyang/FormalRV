@@ -31,7 +31,7 @@ import FormalRV.QParamPPM.Ast
 
 namespace FormalRV.QParamPPM.Render
 
-open FormalRV.Shor.Program.GateLang FormalRV.Descent.CoherentPPM FormalRV.PPM.Prog
+open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.PPM.Prog
 open FormalRV.Descent
 
 /-! ## §1. Leaves. -/

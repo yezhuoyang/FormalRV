@@ -48,8 +48,8 @@ import FormalRV.QParamSpec.Parser
 
 namespace FormalRV.QParamPPM.Parser
 
-open FormalRV.Shor.Program.GateLang FormalRV.Descent.CoherentPPM
-open FormalRV.PPM.Prog FormalRV.QParamPPM
+open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM
+open FormalRV.PPM.Prog
 
 /-- Shared with the `.prog` reader — not a second arithmetic. -/
 -- ⚠ The namespace is `Exercise.Parser`, NOT `FormalRV.QParamSpec.Parser`: the file lives at

@@ -24,7 +24,7 @@ import FormalRV.QParamPPM.File
 import FormalRV.QParamSpecPPM.SourceSpecs
 
 open FormalRV.Shor.Program.GateLang
-open FormalRV.Descent.CoherentPPM
+open FormalRV.QParamPPM
 open FormalRV.QParamSpec.Core
 open FormalRV.QParamPPM
 -- ★ ONE COPY OF THE SOURCE SLICER.  `specBlocksOf`/`srcOf` moved to

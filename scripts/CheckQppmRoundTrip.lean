@@ -19,7 +19,7 @@ import FormalRV.QParamPPM.Render
 import FormalRV.QParamPPM.File
 
 open FormalRV.Shor.Program.GateLang
-open FormalRV.Descent.CoherentPPM
+open FormalRV.QParamPPM
 open FormalRV.QParamPPM
 
 def corpus : List String :=

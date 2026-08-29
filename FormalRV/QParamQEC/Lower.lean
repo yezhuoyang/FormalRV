@@ -8,7 +8,7 @@
 
   ## §A. WHAT THIS IS, AND WHAT IT REFUSES TO BE
 
-  `QParamPPMAST` (`Descent/CoherentPPM.lean:276`) has 19 arms; `QECProg`
+  `QParamPPMAST` (`Descent/QParamPPM.lean:276`) has 19 arms; `QECProg`
   (`QEC/Kernel/Syntax.lean:241`) has FOUR — `skip | stmt | seq | forRange` — and gains none here.
   `if` and a gadget `call` are DERIVED, by `File.iteProg` and `File.callProg`
   (`QParamQEC/File.lean:139,152`), which already exist and are reused verbatim.  The index
@@ -66,11 +66,11 @@
 
   **`forRangeH` (headfirst)** differs from `forRange` only in how the trips are ASSOCIATED, not in
   which trips run or in what order: `eventsIn` builds it with `foldr (f k ++ acc)` against
-  `forRange`'s `foldl (acc ++ f k)` (`CoherentPPM.lean:1095-1100`), and those produce the same list.
+  `forRange`'s `foldl (acc ++ f k)` (`QParamPPM.lean:1095-1100`), and those produce the same list.
   So it lowers to the same `QECProg.forRange`, exactly.
 
   **`forRangeDown v hi B`** is `for hi > v >= 0`, i.e. `v = hi-1, hi-2, …, 0` — and the descending
-  ORDER is load-bearing at the PPM layer (`CoherentPPM.lean:1102-1109` records the bug where it was
+  ORDER is load-bearing at the PPM layer (`QParamPPM.lean:1102-1109` records the bug where it was
   run ascending and a three-trip loop gave wires `[0,1,2]` instead of `[2,1,0]`).  `QECProg` binds
   ASCENDING only, so the loop is re-encoded as
 
@@ -177,7 +177,7 @@
 
   ## §G. A CALL TO AN UNDECLARED GADGET IS AN ERROR
 
-  At PPM the miss arm is `| none => .lit 0` / `| none => []` (`CoherentPPM.lean:654,880`) — a call
+  At PPM the miss arm is `| none => .lit 0` / `| none => []` (`QParamPPM.lean:654,880`) — a call
   to a name nobody defined expands to a program that costs NOTHING.  `.qec` has a declaration
   section, so it can know better, and here a miss is `.error`.
 
@@ -197,7 +197,7 @@
   ## §H. `prepMagic` — AND THE ONE SPECIES THAT MUST NOT BECOME `magic`
 
   `MagicSpecies` has three members, `MagicKind` (`Parametric/Surgery.lean:41`) has two, and the
-  missing one is not an oversight: `MagicSpecies.isMagic` (`CoherentPPM.lean:270`) answers **false**
+  missing one is not an oversight: `MagicSpecies.isMagic` (`QParamPPM.lean:270`) answers **false**
   for `yState`, because `|Y+⟩` is a STABILISER state — a Clifford makes one from `|0⟩` and no
   factory is involved.  830 of the second half's 1,012 preparations and 364 of the first half's 434
   are `|Y+⟩`.  Routing them to `QECStmt.magic` would inflate the corpus's T count by roughly a
@@ -221,7 +221,7 @@
 
   ## §I. `ppmRot` IS THE ONE NODE THAT ALREADY NAMES RANGES
 
-  `ppmRot axis exp magic ancLo ancHi cLo cHi` (`CoherentPPM.lean:341`) declares its resource as
+  `ppmRot axis exp magic ancLo ancHi cLo cHi` (`QParamPPM.lean:341`) declares its resource as
   `with <magic> magic states anc[lo,hi) c[lo,hi)`, and its own docstring makes the owner's argument
   for it — *"A COUNT IS NOT ENOUGH … the collision a schedule has to avoid is a statement about
   ranges, and a number cannot express it."*  So it lowers to a scoped
@@ -244,7 +244,7 @@
   `QParamQEC/Statements.lean:78-84`: a Pauli-frame update is classical bookkeeping costing ZERO
   physical operations, `Kernel/Compile.compileStmt` already sends `frameUpd`/`condFrame` to `.skip`,
   and this is a resource layer.  `frameC` is the same at the CLIFFORD group
-  (`CoherentPPM.lean:343-356`) — PPM has no rotation instruction, a Clifford is never executed, it
+  (`QParamPPM.lean:343-356`) — PPM has no rotation instruction, a Clifford is never executed, it
   is commuted into the frame.
 
   So both erase.  `Drops.frameP` and `Drops.frameC` count them, separately, because they are
@@ -257,11 +257,11 @@
 
   * `gate` is `X`/`CX`/`CCX` — a `CCX` is not free, it costs magic, and lowering it to `.skip`
     would be a magic state nobody paid for.  It is a CIRCUIT leaf that has not been compiled;
-    `QParamPPMAST.compileGates` (`CoherentPPM.lean:518`) is the pass that removes it.
+    `QParamPPMAST.compileGates` (`QParamPPM.lean:518`) is the pass that removes it.
   * `rot` at symbolic `exp` has no fixed Clifford+T decomposition — that is the stated reason
-    `ppmRot` exists (`CoherentPPM.lean:321-326`) — and at depth ≤ 2 it is Clifford while at depth
+    `ppmRot` exists (`QParamPPM.lean:321-326`) — and at depth ≤ 2 it is Clifford while at depth
     ≥ 3 it is not, a distinction no symbolic `exp` settles.  `QParamPPMAST.synthesise`
-    (`CoherentPPM.lean:568`) is the pass that removes it, and `strayRots` (`:980`) is the check that
+    (`QParamPPM.lean:568`) is the pass that removes it, and `strayRots` (`:980`) is the check that
     it did.
 
   Refusing costs the caller a `.error`; erasing would cost it a wrong number with no error anywhere.
@@ -269,7 +269,7 @@
   ## §L. `embed` IS REFUSED BECAUSE THERE IS NO FLAT WIRE SPACE TO SHIFT
 
   `QParamPPMAST.embed off body` adds `off` to every `q`-register wire index in `body`
-  (`CoherentPPM.lean:127-130`).  A `.qec` address is `family[block][logical]` (`File.lean:62-66`);
+  (`QParamPPM.lean:127-130`).  A `.qec` address is `family[block][logical]` (`File.lean:62-66`);
   adding an integer to it is not an operation, because the three components are not one number.
 
   ⚠ This is EFFORT, not impossibility, and the fix is upstream: all 14 `embed` sites in the corpus
@@ -280,7 +280,7 @@
   ## §M. ADDRESSING: `family[block][logical]`, AND WHAT BLOCKS QLDPC
 
   A `PFactorS` names a FLAT wire in one of two registers (`PReg.q`/`PReg.anc`,
-  `CoherentPPM.lean:134`); an `LFactor` names `(patch, logical)`.  A `Band` (§3) is the bridge: it
+  `QParamPPM.lean:134`); an `LFactor` names `(patch, logical)`.  A `Band` (§3) is the bridge: it
   says which flat range belongs to which family, where that family's patches start, and how many
   logical qubits one of its blocks holds.
 
@@ -307,7 +307,7 @@ open FormalRV.QEC.Parametric (IdxExpr MagicKind)
 open FormalRV.QEC.Kernel (QECStmt QECProg RegionE LFactor LTarget)
 open FormalRV.PPM.Prog (PKind)
 open FormalRV.Shor.Program.GateLang (GExpr GPred MapExpr)
-open FormalRV.Descent.CoherentPPM
+open FormalRV.QParamPPM
   (QParamPPMAST PPMGadget PFactorS PReg CReg CSite MagicSpecies)
 open FormalRV.QParamQEC.File (iteProg callProg seqAll)
 
@@ -324,11 +324,11 @@ def mkSeq : QECProg → QECProg → QECProg
 
 /-! ## §2. The classical site.
 
-Mirrors `CSite.eval` (`CoherentPPM.lean:191-194`) constructor for constructor: the `c` register is
+Mirrors `CSite.eval` (`QParamPPM.lean:191-194`) constructor for constructor: the `c` register is
 the program's own records and needs no offset; the `m` register is the PPM outcome register and
 sits above the record width.
 
-⚠ `mBaseOf` (`CoherentPPM.lean:188`) returns `0` for an unbound `mBase` and the outcome bits then
+⚠ `mBaseOf` (`QParamPPM.lean:188`) returns `0` for an unbound `mBase` and the outcome bits then
 land on top of the records.  Here `mBase` is a REQUIRED field of `LowerCtx`, defaulting to the
 `IdxExpr` variable `"mBase"` — so it is a name a parameter point must bind, not a silent zero. -/
 
@@ -481,7 +481,7 @@ structure LowerCtx where
   /-- Where the `q` register's flat wires live. -/
   qBand : Band
   /-- Where the `anc` register's flat wires live.  ⚠ `PReg.anc` is SHIFT-IMMUNE by design
-  (`CoherentPPM.lean:142-144`), which is why it is a separate band and not an offset into `q`. -/
+  (`QParamPPM.lean:142-144`), which is why it is a separate band and not an offset into `q`. -/
   ancBand : Band
   /-- Base of the PPM outcome register `m` in the QEC layer's classical space.  See §2. -/
   mBase : IdxExpr := .var "mBase"
@@ -738,7 +738,7 @@ gadget lowers only by unrolling to a NUMERAL fuel, past which the QEC program is
 program.  Refused rather than unrolled."
           else
             .error s!"QParamPPMAST.call `{nm}`: UNDECLARED gadget.  ⚠ At the PPM layer the miss arm is \
-`| none => .lit 0` (CoherentPPM.lean:654) — a call to a name nobody defined expands to a program \
+`| none => .lit 0` (QParamPPM.lean:654) — a call to a name nobody defined expands to a program \
 that costs NOTHING.  A .qec file has a declaration section, so it can know better."
   -- §F ──────────────────────────────────────────────────────────────────────────────────────
   | .cond c body => do
@@ -816,12 +816,12 @@ that costs NOTHING.  A .qec file has a declaration section, so it can know bette
   | .gate _ =>
       .error "QParamPPMAST.gate has no QEC image.  X/CX/CCX are CIRCUIT leaves that have not been \
 compiled to Pauli-product form; a CCX is not free — it costs magic — so lowering one to .skip would \
-be a magic state nobody paid for.  Run QParamPPMAST.compileGates (CoherentPPM.lean:518) first."
+be a magic state nobody paid for.  Run QParamPPMAST.compileGates (QParamPPM.lean:518) first."
   | .rot r =>
       .error s!"QParamPPMAST.rot has no QEC image: a rotation at symbolic depth pi/2^({r.exp.pretty}) \
-has no fixed Clifford+T decomposition (CoherentPPM.lean:321-326), and depth <= 2 is Clifford while \
+has no fixed Clifford+T decomposition (QParamPPM.lean:321-326), and depth <= 2 is Clifford while \
 depth >= 3 is not — a distinction no symbolic exponent settles.  Run QParamPPMAST.synthesise \
-(CoherentPPM.lean:568) first; QParamPPMAST.strayRots (:980) is the check that it worked.  A rotation \
+(QParamPPM.lean:568) first; QParamPPMAST.strayRots (:980) is the check that it worked.  A rotation \
 whose angle really is a parameter is QParamPPMAST.ppmRot, which this module DOES lower."
   -- §L ──────────────────────────────────────────────────────────────────────────────────────
   | .embed off _ =>

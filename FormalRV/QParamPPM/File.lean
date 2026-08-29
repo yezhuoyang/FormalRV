@@ -22,8 +22,8 @@ import FormalRV.QParamPPM.Parser
 
 namespace FormalRV.QParamPPM.Parser
 
-open FormalRV.Shor.Program.GateLang FormalRV.Descent.CoherentPPM
-open FormalRV.PPM.Prog FormalRV.QParamPPM
+open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM
+open FormalRV.PPM.Prog
 
 /-- A classical bit, in either register: `c[e]` the source program's records, `m[e]` the PPM
 measurement outcomes.  ★ Two registers, so a gadget never has to know the program's record width

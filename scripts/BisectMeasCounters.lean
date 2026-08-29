@@ -33,7 +33,7 @@
 -/
 import FormalRV.QParamSpecPPM.Spec
 
-open FormalRV.Descent.CoherentPPM
+open FormalRV.QParamPPM
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamSpecPPM
 
