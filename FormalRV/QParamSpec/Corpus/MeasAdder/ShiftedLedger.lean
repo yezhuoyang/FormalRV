@@ -271,6 +271,118 @@ theorem MxLC_ncTailAt (dim off J CB : Nat) (hdim : off + (3 * J + 6) ≤ dim)
       (Frames_vRevSeg (3 * J + 5) J (by omega) J)) (by omega))
     (Frames_mono (Frames_shiftMap off 5 vMFirst (Frames_vMFirst 5 (by omega))) (by omega))
 
+/-! ## §5 THE FORWARD SWEEP'S ACTIONS, AT A BASE
+
+`cxAct` / `ccxAct` are `CorpusMeasAdder`'s names for the two primitives (`MeasAdder` calls the
+first `cxA` — same function, two names, and `cas_fold` is stated over THIS one).  Everything in the
+forward sweep is built from them. -/
+
+theorem cxAct_shift (b x y : Nat) : cxAct (x + b) (y + b) = shiftMap b (cxAct x y) := by
+  funext f i
+  by_cases hi : b ≤ i
+  · obtain ⟨w, rfl⟩ : ∃ w, i = w + b := ⟨i - b, by omega⟩
+    rw [shiftMap_at]
+    show update f (y + b) (xor (f (y + b)) (f (x + b))) (w + b)
+      = update (fun j => f (j + b)) y (xor ((fun j => f (j + b)) y) ((fun j => f (j + b)) x)) w
+    by_cases hw : w = y
+    · subst hw; rw [update_eq, update_eq]
+    · rw [update_neq _ _ _ _ (by omega : w + b ≠ y + b), update_neq _ _ _ _ hw]
+  · rw [shiftMap_below b _ f i (by omega)]
+    show update f (y + b) (xor (f (y + b)) (f (x + b))) i = f i
+    exact update_neq _ _ _ _ (by omega)
+
+theorem ccxAct_shift (b x y z : Nat) :
+    ccxAct (x + b) (y + b) (z + b) = shiftMap b (ccxAct x y z) := by
+  funext f i
+  by_cases hi : b ≤ i
+  · obtain ⟨w, rfl⟩ : ∃ w, i = w + b := ⟨i - b, by omega⟩
+    rw [shiftMap_at]
+    show update f (z + b) (xor (f (z + b)) (f (x + b) && f (y + b))) (w + b)
+      = update (fun j => f (j + b)) z
+          (xor ((fun j => f (j + b)) z)
+            ((fun j => f (j + b)) x && (fun j => f (j + b)) y)) w
+    by_cases hw : w = z
+    · subst hw; rw [update_eq, update_eq]
+    · rw [update_neq _ _ _ _ (by omega : w + b ≠ z + b), update_neq _ _ _ _ hw]
+  · rw [shiftMap_below b _ f i (by omega)]
+    show update f (z + b) (xor (f (z + b)) (f (x + b) && f (y + b))) i = f i
+    exact update_neq _ _ _ _ (by omega)
+
+theorem vFirstAct_shift (off : Nat) :
+    shiftMap off vFirstAct
+      = fun f => cxAct (off + 2) (off + 4)
+          (cxAct (off + 2) (off + 3) (ccxAct (off + 0) (off + 1) (off + 2) f)) := by
+  have h1 : vFirstAct = fun f => cxAct 2 4 (cxAct 2 3 (ccxAct 0 1 2 f)) := rfl
+  rw [h1, shiftMap_comp off (ccxAct 0 1 2) (fun f => cxAct 2 4 (cxAct 2 3 f)),
+      shiftMap_comp off (cxAct 2 3) (cxAct 2 4)]
+  funext f
+  rw [← ccxAct_shift off 0 1 2, ← cxAct_shift off 2 3, ← cxAct_shift off 2 4]
+  simp only [Nat.add_comm]
+
+theorem vIntAct_shift (off I : Nat) :
+    shiftMap off (vIntAct I)
+      = fun f => cxAct (off + (3 * I + 2)) (off + (3 * (I + 1) + 1))
+          (cxAct (off + (3 * I + 2)) (off + 3 * (I + 1))
+            (cxAct (off + (3 * (I - 1) + 2)) (off + (3 * I + 2))
+              (ccxAct (off + 3 * I) (off + (3 * I + 1)) (off + (3 * I + 2)) f))) := by
+  have h1 : vIntAct I = fun f => cxAct (3 * I + 2) (3 * (I + 1) + 1)
+      (cxAct (3 * I + 2) (3 * (I + 1))
+        (cxAct (3 * (I - 1) + 2) (3 * I + 2) (ccxAct (3 * I) (3 * I + 1) (3 * I + 2) f))) := rfl
+  rw [h1,
+      shiftMap_comp off (ccxAct (3 * I) (3 * I + 1) (3 * I + 2))
+        (fun f => cxAct (3 * I + 2) (3 * (I + 1) + 1)
+          (cxAct (3 * I + 2) (3 * (I + 1)) (cxAct (3 * (I - 1) + 2) (3 * I + 2) f))),
+      shiftMap_comp off (cxAct (3 * (I - 1) + 2) (3 * I + 2))
+        (fun f => cxAct (3 * I + 2) (3 * (I + 1) + 1) (cxAct (3 * I + 2) (3 * (I + 1)) f)),
+      shiftMap_comp off (cxAct (3 * I + 2) (3 * (I + 1)))
+        (cxAct (3 * I + 2) (3 * (I + 1) + 1))]
+  funext f
+  rw [← ccxAct_shift off (3 * I) (3 * I + 1) (3 * I + 2),
+      ← cxAct_shift off (3 * (I - 1) + 2) (3 * I + 2),
+      ← cxAct_shift off (3 * I + 2) (3 * (I + 1)),
+      ← cxAct_shift off (3 * I + 2) (3 * (I + 1) + 1)]
+  simp only [Nat.add_comm]
+
+/-! ## §6 A SHIFTED FOLD IS THE SHIFT OF THE FOLD
+
+Generic in the action, so it serves the forward sweep and the final cascade alike.  This is
+`shiftMap_comp` iterated, and it is why no per-trip reasoning is needed. -/
+
+theorem foldl_shiftMap (off : Nat) (act : Nat → BasisFn → BasisFn) :
+    ∀ (l : List Nat) (f : BasisFn),
+      l.foldl (fun g k => shiftMap off (act k) g) f
+        = shiftMap off (fun h => l.foldl (fun g k => act k g) h) f := by
+  intro l
+  induction l with
+  | nil =>
+      intro f
+      rw [show (fun h : BasisFn => ([] : List Nat).foldl (fun g k => act k g) h)
+            = (fun h : BasisFn => h) from rfl, shiftMap_id]
+      rfl
+  | cons a t ih =>
+      intro f
+      show t.foldl (fun g k => shiftMap off (act k) g) (shiftMap off (act a) f) = _
+      rw [ih (shiftMap off (act a) f),
+          show (fun h : BasisFn => (a :: t).foldl (fun g k => act k g) h)
+            = (fun h : BasisFn => t.foldl (fun g k => act k g) (act a h)) from rfl,
+          shiftMap_comp off (act a) (fun h => t.foldl (fun g k => act k g) h)]
+
+theorem fpAct_foldAt (off : Nat) (m : Nat) (f : BasisFn) :
+    (List.range (m + 1)).foldl (fun g k => shiftMap off (fpAct k) g) f
+      = shiftMap off (vFwd m) f := by
+  rw [foldl_shiftMap off fpAct (List.range (m + 1)) f]
+  congr 1
+  funext h
+  exact fpAct_fold m h
+
+theorem cxAct_foldAt (off W : Nat) (f : BasisFn) :
+    (List.range W).foldl (fun g k => shiftMap off (cxAct (3 * k) (3 * k + 1)) g) f
+      = shiftMap off (vCas W) f := by
+  rw [foldl_shiftMap off (fun k => cxAct (3 * k) (3 * k + 1)) (List.range W) f]
+  congr 1
+  funext h
+  exact cas_fold W h
+
 /-! ## §V ANTI-VACUITY — the shifted cell is NOT the unshifted one
 
 At `off = 0` the two coincide (`maFirstRevComAt_zero`), which is exactly why a control is needed:
