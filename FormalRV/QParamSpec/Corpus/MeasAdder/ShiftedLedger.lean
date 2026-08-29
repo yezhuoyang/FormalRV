@@ -27,6 +27,7 @@
 -/
 import FormalRV.QParamSpec.Corpus.MeasAdder.Proof
 import FormalRV.QParamSpec.MeasAdderShift
+import FormalRV.Audit.Gidney2025.Semantic.MeasAdderShared
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -40,6 +41,7 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.MeasAdder
 open FormalRV.QParamSpec.CorpusRail
 open FormalRV.Shor.Program.GateLang
+open FormalRV.Audit.Gidney2025.MeasAdderShared (ncCell ncCell_eq_maCells)
 
 /-! ## §1 THE FIXUP AND THE RELEASE, AT A BASE
 
@@ -191,6 +193,83 @@ theorem MxLC_maIntRevAt (dim off I CB : Nat) (hI : 1 ≤ I) (hd : off + (3 * I +
     (fun f => ma_cx_chan dim (off + (3 * I + 2)) (off + (3 * (I + 1) + 1))
       (by omega) (by omega) (by omega) f)
     h2 (Frames_cxA CB (off + (3 * I + 2)) (off + (3 * (I + 1) + 1)) (by omega) (by omega))
+
+/-! ## §3 THE REVERSE SWEEP'S LOOP, AT A BASE
+
+`MxLC_revLoop` is generic over the cell CIRCUIT but not over the cell MAP — it names `vMInt` and
+`vRevSeg` outright.  This is the same six-line induction with `shiftMap off` on both, and the step
+identity it needs is `shiftMap_comp` applied to `vRevSeg`'s own recursion. -/
+
+theorem MxLC_revLoopAt {dim : Nat} (off : Nat) (cell : Nat → BaseCom dim) (cb J : Nat)
+    (hcbn : off + (3 * J + 4) < cb)
+    (hcell : ∀ k, k < J → MxLC dim (cb + 1 + k) 1 (cell k) (shiftMap off (vMInt (J - k)))) :
+    ∀ m, m ≤ J → MxLC dim (cb + 1) m
+        ((List.range m).foldl (fun acc k => Com.useq acc (cell k)) Com.cskip)
+        (shiftMap off (vRevSeg J m)) := by
+  intro m
+  induction m with
+  | zero =>
+      intro _ f _
+      show c_eval Com.cskip (pureOf dim f)
+        = bandMix dim (cb + 1) 0 (shiftMap off (vRevSeg J 0) f)
+      rw [show vRevSeg J 0 = (fun g => g) from rfl, shiftMap_id]
+      rfl
+  | succ m ih =>
+      intro hm
+      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
+      have hseg : shiftMap off (vRevSeg J (m + 1))
+          = fun f => shiftMap off (vMInt (J - m)) (shiftMap off (vRevSeg J m) f) := by
+        rw [show vRevSeg J (m + 1) = (fun f => vMInt (J - m) (vRevSeg J m f)) from rfl,
+            shiftMap_comp off (vRevSeg J m) (vMInt (J - m))]
+      rw [hseg]
+      exact MxLC_seq' (dim := dim) cb (cb + 1) m 1 (m + 1) _ _
+        (shiftMap off (vRevSeg J m)) (shiftMap off (vMInt (J - m)))
+        (by omega) rfl (ih (by omega)) (hcell m (by omega))
+        (Frames_mono (Frames_shiftMap off (3 * J + 5) (vRevSeg J m)
+          (Frames_vRevSeg (3 * J + 5) J (by omega) m)) (by omega))
+        (Frames_mono (Frames_shiftMap off (3 * (J - m) + 5) (vMInt (J - m))
+          (Frames_vMInt (3 * (J - m) + 5) (J - m) (by omega))) (by omega))
+
+/-! ## §4 …AND THE WHOLE CARRY-FREE TAIL
+
+`MxLC_ncTail` verbatim at an offset.  ⚠ Note what is NOT here: no `maIntRevComAt_zero` /
+`maFirstRevComAt_zero`, because `ncCell_eq_maCells` already produces the `At` forms directly — the
+base-zero version had to specialise them, this one does not. -/
+
+theorem MxLC_ncTailAt (dim off J CB : Nat) (hdim : off + (3 * J + 6) ≤ dim)
+    (hcb : off + (3 * J + 6) ≤ CB) (hcbd : CB + (J + 1) ≤ dim) :
+    MxLC dim CB (J + 1)
+      ((List.range (J + 1)).foldl
+        (fun acc k => Com.useq acc (ncCell dim off (J + 2) CB k)) Com.cskip)
+      (shiftMap off (fun f => vMFirst (vRevSeg J J f))) := by
+  obtain ⟨CB', rfl⟩ : ∃ c, CB = c + 1 := ⟨CB - 1, by omega⟩
+  have hcellEq : ∀ k, k < J →
+      ncCell dim off (J + 2) (CB' + 1) k = maIntRevComAt dim off (J - k) (CB' + 1 + k) := by
+    intro k hk
+    rw [ncCell_eq_maCells, if_neg (by omega), show J + 2 - 2 - k = J - k from by omega]
+  have hloop : MxLC dim (CB' + 1) J
+      ((List.range J).foldl
+        (fun acc k => Com.useq acc (ncCell dim off (J + 2) (CB' + 1) k)) Com.cskip)
+      (shiftMap off (vRevSeg J J)) := by
+    rw [FormalRV.Audit.Gidney2025.MeasAdderShared.foldl_useq_congr _
+      (fun k => maIntRevComAt dim off (J - k) (CB' + 1 + k)) J hcellEq]
+    exact MxLC_revLoopAt (dim := dim) off
+      (fun k => maIntRevComAt dim off (J - k) (CB' + 1 + k)) CB' J (by omega)
+      (fun k _ => MxLC_maIntRevAt dim off (J - k) (CB' + 1 + k) (by omega) (by omega)
+        (by omega) (by omega))
+      J (le_refl J)
+  have hfr : MxLC dim (CB' + 1 + J) 1 (ncCell dim off (J + 2) (CB' + 1) J)
+      (shiftMap off vMFirst) := by
+    rw [ncCell_eq_maCells, if_pos (by omega)]
+    exact MxLC_maFirstRevAt dim off (CB' + 1 + J) (by omega) (by omega) (by omega)
+  rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil,
+      shiftMap_comp off (vRevSeg J J) vMFirst]
+  exact MxLC_seq' (dim := dim) CB' (CB' + 1) J 1 (J + 1) _ _
+    (shiftMap off (vRevSeg J J)) (shiftMap off vMFirst)
+    (by omega) rfl hloop hfr
+    (Frames_mono (Frames_shiftMap off (3 * J + 5) (vRevSeg J J)
+      (Frames_vRevSeg (3 * J + 5) J (by omega) J)) (by omega))
+    (Frames_mono (Frames_shiftMap off 5 vMFirst (Frames_vMFirst 5 (by omega))) (by omega))
 
 /-! ## §V ANTI-VACUITY — the shifted cell is NOT the unshifted one
 
