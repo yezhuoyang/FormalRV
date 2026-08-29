@@ -1890,3 +1890,7 @@ import FormalRV.Audit.QParamSpecFactoring
 -- file; two in-tree comments (`Core/ControlCompile.lean`, `QParamSpec/ShorSlots.lean:94`) still
 -- said it was open.  All three papers run their oracle under `ctrl j`.
 import FormalRV.Audit.ControlledOracleChannel
+-- ★★★★★ THE OFF-DIAGONAL WORD UNCOMPUTE — the rung `MeasuredANDNUncompute`'s header names as a
+-- blocker with a consequence, supplied for the WORD clear.  Every measured physical skeleton is
+-- phrased on `|f₁⟩⟨f₂|`; `measWordUncompute_perfect` was only about `ψψᴴ`.
+import FormalRV.Shor.MeasuredWordUncomputeOuter
