@@ -212,6 +212,14 @@ import FormalRV.QParamSpec.Corpus.Rail
 --   lays out read/target/carry per bit, so a value lives on `target_idx k = 3k+1`).  Nothing
 --   below `Band.wires` was band-specific, so this is an instantiation, not a second rail.
 import FormalRV.QParamSpec.Corpus.StridedBand
+-- ★★★ 2026-08-29 — the `| none =>` ARM, MET ON A BASIS STATE.  `satisfiesKetStab` had exactly two
+--   producers: `_of_eq` (a FULL density equality, which no measuring block has) and Lookup's
+--   branch-list driver (a MIXTURE).  Neither serves the commonest remaining shape — BOTH sides
+--   basis states differing only on wires the `ensures` never names.  ★ `forgetRest_pure` says the
+--   marginal of a basis state IS a basis state; `forgetRest_pure_congr` is the arm itself.
+--   ⚠ `c_eval_rz_pure` states `specTriple`'s PHASE-BLINDNESS constructively: a diagonal gate fixes
+--   `|f⟩⟨f|`, and `unit_smul_pure` is why a `(-1)^…` in an `ensures` cannot be seen by the row.
+import FormalRV.QParamSpec.Corpus.ForgetBasis
 import FormalRV.QParamSpec.Corpus.Primer.Proof
 -- ★★★★★ ADDED 2026-08-23.  `10_DJ`, bound at last — and its §2 is a MEASUREMENT, not a proof:
 -- the corpus program and the shipped `programs/DJ.prog` have CHARACTER-IDENTICAL bodies and are

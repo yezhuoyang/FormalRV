@@ -117,6 +117,29 @@ theorem wires_targetBand (de : DefEnv) (F : Nat) (c : Ctx) (LO HI ST : SExpr) (W
   wires_strided_q de F c LO HI ST 1 (3 * W + 1) 3 W hlo hhi hst (by omega)
     (strideThree_count W)
 
+/-! ## §5 ★★★★★ THE SAME BAND IN `c`-SPACE — AND THE `recBase` IT CARRIES
+
+⚠⚠ `Band.wires` PREPENDS `c.recBase` to a `Space.c` band, and NOTHING ON THE CIRCUIT SIDE DOES:
+`Circ.toBaseCom`'s `.measure` and `.cif` arms read the record index UNSHIFTED (`GateLangLower.lean`
+says so in its own comment — *"THE RECORD INDEX IS **NOT** SHIFTED BY `off`"*).  So a row whose
+gadget READS `c[e]` has to pin `recBase = 0`, or the assertion and the circuit are talking about
+different wires.  That pin is a hypothesis here rather than a silent assumption. -/
+
+theorem wires_strided_c (de : DefEnv) (F : Nat) (c : Ctx) (LO HI ST : SExpr)
+    (lo hi st n : Nat)
+    (hlo : SExpr.evalF de F c LO = (lo : ℂ))
+    (hhi : SExpr.evalF de F c HI = (hi : ℂ))
+    (hst : SExpr.evalF de F c ST = (st : ℂ))
+    (hst0 : 0 < st)
+    (hn : (hi - lo + st - 1) / st = n)
+    (hrec : c.recBase = 0) :
+    Band.wires de F c (Band.strided Space.c LO HI ST) = strideWires lo st n := by
+  have hsp : ((Space.c == Space.c) = true) := by decide
+  have hst0' : (st == 0) = false := by simp; omega
+  simp only [Band.wires, valN_toN hlo, valN_toN hhi, valN_toN hst, hsp, if_true, hrec,
+    hst0', Bool.false_eq_true, if_false, hn, Nat.zero_add]
+  simp [strideWires]
+
 /-! ## §V ANTI-VACUITY — the stride-zero arm is REACHABLE, and dropping `0 < st` is FALSE
 
 ★ `Band.wires` has an explicit `if st == 0 then []` arm, so a strided band whose stride evaluates

@@ -170,6 +170,15 @@ import FormalRV.Audit.Gidney2025.Semantic.GradientPrep
 --   adds `2^(n+1) - thr` while the `define` subtracts `thr % 2^(n+1)`, and those two agree only
 --   below that bound -- above it Nat subtraction saturates and they part company.
 import FormalRV.Audit.Gidney2025.Semantic.Loop2Arith
+-- ★★★ 2026-08-29 — `ventCorrectAt`, the deferred-phase vent, in BOTH halves.
+--   §5 is the `specTriple` row: every cell is a classically-controlled DIAGONAL gate, so on a
+--   basis state the branch is deterministic and the register comes back unmoved.  It is this
+--   lane's first `| none =>`-arm row proved from `Corpus/ForgetBasis`.
+--   ⚠⚠ §6 EXISTS BECAUSE THE ROW IS NOT THE WHOLE BLOCK: `specTriple` compares DENSITY matrices,
+--   in which the `ensures`'s `(-1)^popCount(mr ∧ y)` cancels against its own conjugate.  §6 proves
+--   that phase on the VECTOR, where it is visible -- and THAT is where the `requires`'s
+--   cross-index separation is spent; the state column never needs it.
+import FormalRV.Audit.Gidney2025.Semantic.VentCorrect
 
 /-! ## ★★★ THE ANTI-VACUITY COLUMN — IS THE WITNESS A POINT THE BLOCK PERMITS? (2026-08-26)
 
