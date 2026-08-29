@@ -201,6 +201,11 @@ import FormalRV.QParamSpec.QParamCompose
 -- ⚠ `CorpusPrimer` was NOT imported anywhere until today — it built only because scratch files
 -- imported it, which is exactly `a-green-module-can-be-dead-only-a-consumer-reveals-it`.
 import FormalRV.QParamSpec.Corpus.Rail
+-- ★★★ 2026-08-28 — the writer rail for `q[lo, hi : s)`.  `Rail` §9b is contiguous-only, and
+--   ELEVEN of the corpus's 27 open rows state their bands at STRIDE THREE (`70_Gidney2025.prog`
+--   lays out read/target/carry per bit, so a value lives on `target_idx k = 3k+1`).  Nothing
+--   below `Band.wires` was band-specific, so this is an instantiation, not a second rail.
+import FormalRV.QParamSpec.Corpus.StridedBand
 import FormalRV.QParamSpec.Corpus.Primer.Proof
 -- ★★★★★ ADDED 2026-08-23.  `10_DJ`, bound at last — and its §2 is a MEASUREMENT, not a proof:
 -- the corpus program and the shipped `programs/DJ.prog` have CHARACTER-IDENTICAL bodies and are
