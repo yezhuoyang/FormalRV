@@ -50,13 +50,18 @@ open FormalRV.QParamSpec.CorpusRail (gateCom)
 open FormalRV.QParamSpec.CorpusMeasAdder (fpCell fpAct fpCell_zero_basis fpCell_succ_basis
   fpAct_fold cas_fold ma_cx_chan maCasCom maCasCom0 maCasCom_zero
   MxLC MxLC_pure_seq cxAct)
+open FormalRV.QParamSpec.CorpusArithModularAdder (maPrepConst_wt)
 open FormalRV.QParamSpec.MeasAdder (vCas vFwd vMFirst vRevSeg vAll
   Frames_vCas Frames_vFwd vCas_eq vFwd_eq vRevSeg_eq_applyNat
   vAll_eq_unitary_off_carry)
 open FormalRV.Arithmetic.MeasuredAdder (gidneyMeasPropReverse_rt noCarry_post_eq_full_post)
 open FormalRV.BQAlgo (carry_idx)
 open FormalRV.Audit.Gidney2025.MeasAdderShared (ncCell MxLC_ncTail)
-open FormalRV.QParamSpec.CorpusRail (pureOf c_eval_loop_basis)
+open FormalRV.QParamSpec.CorpusRail (pureOf c_eval_loop_basis c_eval_gateCom)
+open FormalRV.QParamSpec.MeasAdder (bandMix Frames Frames_id Frames_comp)
+open FormalRV.BQAlgo (read_idx Gate.applyNat Gate.applyNat_X Gate.applyNat_I
+  Gate.WellTyped)
+open FormalRV.Framework.BaseCom (c_eval_add c_eval_smul)
 open FormalRV.QParamSpec.QParamSpec (BasisFn)
 open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.BQAlgo (prepareConstRead prepareMaskedConstRead)
@@ -226,6 +231,135 @@ theorem ncAll_eq_vAll_off_carry (J : Nat) (f : BasisFn) (q : Nat)
   rw [gidneyMeasPropReverse_rt (J + 1) _ q hq,
       noCarry_post_eq_full_post J f q hq,
       ← vAll_eq_unitary_off_carry J f q hq]
+
+
+/-! ## §9 ★★★★★★ A PURE GATE **AFTER** A MIXTURE — the one composition rule `MxLC` lacked
+
+`Corpus/MeasAdder` has `MxLC_pure_seq` (pure BEFORE a mixture) and `MxLC_seq'` (mixture before
+mixture).  A conjugation `prep ; adder ; prep` needs the third case: PURE AFTER.
+
+★ It is a four-line induction, because `bandMix` peels one record slot at a time and `c_eval` is
+linear (`c_eval_add`, `c_eval_smul`).  The only side condition is `Frames Bw Fb`, and `Frames` is
+LITERALLY the commutation the peel step needs —
+`∀ g s b, Bw ≤ s → F (update g s b) = update (F g) s b`.
+
+⚠ GENERAL, not Gidney-specific: nothing below mentions an adder.  It belongs beside `MxLC` in
+`Corpus/MeasAdder/Proof.lean` and should move there if a second lane needs it; it is here to keep
+a 5,500-line shared file out of this session's diff. -/
+
+theorem cEval_bandMix_pure {dim : Nat} (B : BaseCom dim) (Fb : BasisFn → BasisFn)
+    (Bw base : Nat) (hBw : Bw ≤ base)
+    (hb : ∀ f, c_eval B (pureOf dim f) = pureOf dim (Fb f))
+    (hFb : Frames Bw Fb) :
+    ∀ (m : Nat) (g : BasisFn),
+      c_eval B (bandMix dim base m g) = bandMix dim base m (Fb g) := by
+  intro m
+  induction m with
+  | zero => intro g; exact hb g
+  | succ p ih =>
+      intro g
+      show c_eval B (((1 : ℂ) / 2) •
+          (bandMix dim base p g + bandMix dim base p (update g (base + p) true))) = _
+      rw [c_eval_smul, c_eval_add, ih g, ih (update g (base + p) true),
+          hFb g (base + p) true (by omega)]
+      rfl
+
+/-- ★★★★★★ **A PURE GATE AFTER A MIXTURE.**  The `MxLC` companion of `MxLC_pure_seq`. -/
+theorem MxLC_seq_pure {dim : Nat} (Bw base m : Nat) (A B : BaseCom dim)
+    (Fa Fb : BasisFn → BasisFn) (hBw : Bw ≤ base)
+    (ha : MxLC dim base m A Fa)
+    (hb : ∀ f, c_eval B (pureOf dim f) = pureOf dim (Fb f))
+    (hFb : Frames Bw Fb) :
+    MxLC dim base m (Com.useq A B) (fun f => Fb (Fa f)) := by
+  intro f hf
+  show c_eval B (c_eval A (pureOf dim f)) = _
+  rw [ha f hf]
+  exact cEval_bandMix_pure B Fb Bw base hBw hb hFb m (Fa f)
+
+
+/-! ## §10 ★★★★★ `prepareConstRead` FRAMES THE RECORD BAND
+
+The conjugation's two outer gates write only READ wires `3k`, `k < W`, so they leave every wire
+`≥ 3W` alone — in particular the whole record band, which starts at `CB ≥ 3W`.  That is the
+`Frames` side condition §9's rule asks for, and it is what makes the mixture pass through the
+outer `prepConst` untouched. -/
+
+theorem Frames_applyNat_X (B w : Nat) (hw : w < B) :
+    Frames B (Gate.applyNat (Gate.X w)) := by
+  intro g s b hs
+  have hne : w ≠ s := by omega
+  show update (update g s b) w (!(update g s b) w) = update (update g w (!g w)) s b
+  rw [update_neq g s w b hne]
+  funext p
+  by_cases hp : p = w
+  · subst hp
+    rw [update_eq, update_neq _ _ _ _ hne, update_eq]
+  · by_cases hp2 : p = s
+    · subst hp2
+      rw [update_neq _ _ _ _ hp, update_eq, update_eq]
+    · rw [update_neq _ _ _ _ hp, update_neq _ _ _ _ hp2, update_neq _ _ _ _ hp2,
+          update_neq _ _ _ _ hp]
+
+theorem Frames_prepareConstRead (B : Nat) :
+    ∀ (n c : Nat), 3 * n ≤ B → Frames B (Gate.applyNat (prepareConstRead n c)) := by
+  intro n
+  induction n with
+  | zero =>
+      intro c _
+      exact Frames_id B
+  | succ p ih =>
+      intro c h
+      have hstep : Frames B
+          (Gate.applyNat (if c.testBit p then Gate.X (read_idx p) else Gate.I)) := by
+        by_cases hb : c.testBit p
+        · rw [if_pos hb]
+          exact Frames_applyNat_X B (read_idx p) (by unfold read_idx; omega)
+        · rw [if_neg hb]; exact Frames_id B
+      show Frames B (fun f => Gate.applyNat (if c.testBit p then Gate.X (read_idx p) else Gate.I)
+        (Gate.applyNat (prepareConstRead p c) f))
+      exact Frames_comp B _ _ (ih c (by omega)) hstep
+
+
+/-! ## §11 ★★★★★★★ `addConstNoCarry`'s MIXTURE LEDGER — the conjugation, composed
+
+`g_addConstNoCarry_lower` (§2) puts the gadget at `prep ; (adder ; prep)`.  §7 gives the adder's
+ledger, §9 the pure-AFTER rule and §10 the `Frames` side condition, so the two conjugates go on
+with one rule each:
+
+    inner  = adder ; prep      `MxLC_seq_pure`   (mixture, then pure)
+    outer  = prep  ; inner     `MxLC_pure_seq`   (pure, then mixture)
+
+⚠ THE DATA MAP IS THE CONJUGATE, NOT YET "ADDITION".  §8 says the middle factor is `vAll J` off
+the carries, and `Corpus/CorpusArithModularAdder.maAddConstG_applyNat` is the same conjugation
+identified with `addConstGate` for the UNMEASURED adder — that identification is the next step,
+and it is the one `.recycle_design/validate_gLoop2Step_spec.py` has already checked numerically
+(40,096 states, and the mutation test rejects four wrong readings of it). -/
+
+theorem MxLC_addConstNoCarry (dim J D CB : Nat) (hdim : 3 * J + 6 ≤ dim)
+    (hcb : 3 * J + 6 ≤ CB) (hcbd : CB + (J + 1) ≤ dim) :
+    MxLC dim CB (J + 1)
+      (Com.useq (gateCom dim (prepareConstRead (J + 2) D))
+        (Com.useq (addNoCarryCom dim (J + 2) CB)
+                  (gateCom dim (prepareConstRead (J + 2) D))))
+      (fun f => Gate.applyNat (prepareConstRead (J + 2) D)
+        (vMFirst (vRevSeg J J (vCas (J + 2) (vFwd J
+          (Gate.applyNat (prepareConstRead (J + 2) D) f)))))) := by
+  have hprepFr : Frames CB (Gate.applyNat (prepareConstRead (J + 2) D)) :=
+    Frames_prepareConstRead CB (J + 2) D (by omega)
+  have hprepWT : Gate.WellTyped dim (prepareConstRead (J + 2) D) :=
+    maPrepConst_wt dim (J + 2) D (by omega) (by omega)
+  have hprepCh : ∀ f, c_eval (gateCom dim (prepareConstRead (J + 2) D)) (pureOf dim f)
+      = pureOf dim (Gate.applyNat (prepareConstRead (J + 2) D) f) :=
+    fun f => c_eval_gateCom _ hprepWT f
+  have hinner : MxLC dim CB (J + 1)
+      (Com.useq (addNoCarryCom dim (J + 2) CB)
+                (gateCom dim (prepareConstRead (J + 2) D)))
+      (fun f => Gate.applyNat (prepareConstRead (J + 2) D)
+        (vMFirst (vRevSeg J J (vCas (J + 2) (vFwd J f))))) :=
+    MxLC_seq_pure (dim := dim) CB CB (J + 1) _ _ _ _ (le_refl CB)
+      (MxLC_addNoCarry dim J CB hdim hcb hcbd) hprepCh hprepFr
+  exact MxLC_pure_seq (dim := dim) CB CB (J + 1) _ _
+    (Gate.applyNat (prepareConstRead (J + 2) D)) _ (le_refl CB) hprepCh hinner hprepFr
 
 
 /-! ## §V ANTI-VACUITY
