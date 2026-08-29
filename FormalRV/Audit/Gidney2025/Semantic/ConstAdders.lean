@@ -362,6 +362,77 @@ theorem MxLC_addConstNoCarry (dim J D CB : Nat) (hdim : 3 * J + 6 ≤ dim)
     (Gate.applyNat (prepareConstRead (J + 2) D)) _ (le_refl CB) hprepCh hinner hprepFr
 
 
+/-! ## §12 ★★★★★ `prepareMaskedConstRead` FRAMES THE RECORD BAND TOO — but needs ONE MORE THING
+
+§10's argument for `prepConst` was "it writes only read wires".  The masked prep writes only read
+wires as well, but it also READS the flag, and `Frames` is about what a map does to an update at a
+slot `s` ABOVE the band -- so the flag must not BE such a slot.  Hence `hfl : FL < B`, which §10's
+statement had no counterpart for.
+
+⚠ THAT IS NOT A TECHNICALITY.  If the flag sat in the record band, the prep would read a record
+slot, the mixture would not pass through it, and the ledger below would be false. -/
+
+theorem Frames_applyNat_CX (B ctl tgt : Nat) (hc : ctl < B) (ht : tgt < B) :
+    Frames B (Gate.applyNat (Gate.CX ctl tgt)) := by
+  intro g s b hs
+  have hts : tgt ≠ s := by omega
+  have hcs : ctl ≠ s := by omega
+  show update (update g s b) tgt (xor (update g s b tgt) (update g s b ctl))
+      = update (update g tgt (xor (g tgt) (g ctl))) s b
+  rw [update_neq _ _ _ _ hts, update_neq _ _ _ _ hcs]
+  exact FormalRV.BQAlgo.update_update_comm g s tgt b _ (Ne.symm hts)
+
+theorem Frames_prepareMaskedConstRead (B FL : Nat) (hfl : FL < B) :
+    ∀ (n P : Nat), 3 * n ≤ B → Frames B (Gate.applyNat (prepareMaskedConstRead n P FL)) := by
+  intro n
+  induction n with
+  | zero => intro _ _; exact Frames_id B
+  | succ p ih =>
+      intro P h
+      have hstep : Frames B
+          (Gate.applyNat (if P.testBit p then Gate.CX FL (read_idx p) else Gate.I)) := by
+        by_cases hb : P.testBit p
+        · rw [if_pos hb]
+          exact Frames_applyNat_CX B FL (read_idx p) hfl (by unfold read_idx; omega)
+        · rw [if_neg hb]; exact Frames_id B
+      -- ⚠ both factors pinned: with `_ _` the unifier takes `F := id` (same trap as
+      --   `AddConstIsAddition` §3).
+      exact Frames_comp B (Gate.applyNat (prepareMaskedConstRead p P FL))
+        (Gate.applyNat (if P.testBit p then Gate.CX FL (read_idx p) else Gate.I))
+        (ih P (by omega)) hstep
+
+/-! ## §13 ★★★★★★★ `conditionalAddPNC`'s MIXTURE LEDGER — §11's mirror
+
+Same two rules, same order; only the prep changes.  ⚠ The band bound is `3*J + 9`, not §11's
+`3*J + 6`: `gidneyModAddBack` puts the flag at `3*(J+2)+2 = 3*J+8`, the top carry slot of the
+width-`J+2` layout, so the record band has to start ABOVE it and `Frames` needs `FL < CB`.
+That is exactly the gadget's own declared width `q: 3*(bits+2)`. -/
+
+theorem MxLC_condAddPNC (dim J P FL CB : Nat) (hdim : 3 * J + 6 ≤ dim)
+    (hcb : 3 * J + 9 ≤ CB) (hcbd : CB + (J + 1) ≤ dim) (hfl : FL < CB)
+    (hflw : Gate.WellTyped dim (prepareMaskedConstRead (J + 2) P FL)) :
+    MxLC dim CB (J + 1)
+      (Com.useq (gateCom dim (prepareMaskedConstRead (J + 2) P FL))
+        (Com.useq (addNoCarryCom dim (J + 2) CB)
+                  (gateCom dim (prepareMaskedConstRead (J + 2) P FL))))
+      (fun f => Gate.applyNat (prepareMaskedConstRead (J + 2) P FL)
+        (vMFirst (vRevSeg J J (vCas (J + 2) (vFwd J
+          (Gate.applyNat (prepareMaskedConstRead (J + 2) P FL) f)))))) := by
+  have hprepFr : Frames CB (Gate.applyNat (prepareMaskedConstRead (J + 2) P FL)) :=
+    Frames_prepareMaskedConstRead CB FL hfl (J + 2) P (by omega)
+  have hprepCh : ∀ f, c_eval (gateCom dim (prepareMaskedConstRead (J + 2) P FL)) (pureOf dim f)
+      = pureOf dim (Gate.applyNat (prepareMaskedConstRead (J + 2) P FL) f) :=
+    fun f => c_eval_gateCom _ hflw f
+  have hinner : MxLC dim CB (J + 1)
+      (Com.useq (addNoCarryCom dim (J + 2) CB)
+                (gateCom dim (prepareMaskedConstRead (J + 2) P FL)))
+      (fun f => Gate.applyNat (prepareMaskedConstRead (J + 2) P FL)
+        (vMFirst (vRevSeg J J (vCas (J + 2) (vFwd J f))))) :=
+    MxLC_seq_pure (dim := dim) CB CB (J + 1) _ _ _ _ (le_refl CB)
+      (MxLC_addNoCarry dim J CB hdim (by omega) hcbd) hprepCh hprepFr
+  exact MxLC_pure_seq (dim := dim) CB CB (J + 1) _ _
+    (Gate.applyNat (prepareMaskedConstRead (J + 2) P FL)) _ (le_refl CB) hprepCh hinner hprepFr
+
 /-! ## §V ANTI-VACUITY
 
 ⚠ The conjugation is `prep ; adder ; prep` with the SAME prep on both sides, so a lowering that
