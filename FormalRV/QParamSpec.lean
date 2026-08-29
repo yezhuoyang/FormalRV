@@ -220,6 +220,15 @@ import FormalRV.QParamSpec.Corpus.StridedBand
 --   ⚠ `c_eval_rz_pure` states `specTriple`'s PHASE-BLINDNESS constructively: a diagonal gate fixes
 --   `|f⟩⟨f|`, and `unit_smul_pure` is why a `(-1)^…` in an `ensures` cannot be seen by the row.
 import FormalRV.QParamSpec.Corpus.ForgetBasis
+-- ★★★★ 2026-08-29 — …AND THE SAME ARM FOR A **MEASURING** BLOCK.  `MxLC`'s right-hand side is
+--   `bandMix`, a normalised `2^k`-fold mixture over the record band's outcomes — which is exactly
+--   why no measuring block can meet a full density equality.  `forgetRest_bandMix` collapses it:
+--   both halves of every step agree off the band, the `1/2`s pair off, and the marginal of the
+--   MIXTURE is the marginal of the CORE.  ⇒ `MxLC_satisfiesKetStab` turns any proved `MxLC` row
+--   into `specTriple`'s `| none =>` arm with no branch enumeration.
+--   ⚠ NOT a duplicate of `Lookup/ListDriver.forgetRest_branchSum`: that one takes UNIT-weight
+--   branches and returns `bs.length • marginal`; `bandMix` carries its own `1/2`s.
+import FormalRV.QParamSpec.Corpus.ForgetMix
 import FormalRV.QParamSpec.Corpus.Primer.Proof
 -- ★★★★★ ADDED 2026-08-23.  `10_DJ`, bound at last — and its §2 is a MEASUREMENT, not a proof:
 -- the corpus program and the shipped `programs/DJ.prog` have CHARACTER-IDENTICAL bodies and are
