@@ -49,9 +49,15 @@ open FormalRV.Framework.BaseCom
 open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets gDefs gBackReq gBit_app_value)
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.CorpusRail (valN_var valN_lit valN_add valN_mul valN_pow valN_mod)
+open FormalRV.QParamSpec.CorpusRail (valN_var valN_lit valN_add valN_mul valN_pow valN_mod
+  valN_toN writer_proj_support writerCells)
+open FormalRV.QParamSpec.CorpusStridedBand (wires_strided_q writerCells_strided_mem
+  strideThree_count)
+open FormalRV.QParamSpec.CorpusMeasAdder (specTriple_of_basis_mixture bandMix_support
+  bandMix_conjT)
 open FormalRV.Audit.Gidney2025.ConstAdders (g_conditionalAddPNC_lower addNoCarryCom)
-open FormalRV.QParamSpec.CorpusRail (gateCom toBaseCom_seq)
+open FormalRV.QParamSpec.CorpusRail (gateCom toBaseCom_seq strideWires
+  writeBits_stride_at writeBits_stride_off)
 open FormalRV.BQAlgo (prepareMaskedConstRead Gate.applyNat Gate.WellTyped)
 open FormalRV.QParamSpec.MeasAdder (vCas vFwd vMFirst vRevSeg cxA bandMix bandMix_zero
   Frames Frames_id Frames_comp Frames_vFwd Frames_vCas Frames_vRevSeg Frames_vMFirst
@@ -151,6 +157,15 @@ theorem Frames_ncMap (B J : Nat) (h : 3 * J + 9 ≤ B) : Frames B (ncMap J) :=
     (Frames_comp B (vRevSeg J J) vMFirst (Frames_vRevSeg B J (by omega) J)
       (Frames_vMFirst B (by omega)))
 
+/-- §3's data map, NAMED.  ⚠ A row has to WRITE THE WITNESS DOWN -- `refine ⟨_, …⟩` leaves it as a
+metavariable the later goals cannot solve, so the lambda needs a name. -/
+noncomputable def backMap (J P : Nat) (f : BasisFn) : BasisFn :=
+  update
+    (Gate.applyNat (prepareMaskedConstRead (J + 2) P (flagW (J + 1)))
+      (ncMap J (Gate.applyNat (prepareMaskedConstRead (J + 2) P (flagW (J + 1)))
+        (cxA (3 * (J + 1) + 1) (flagW (J + 1)) f))))
+    (flagW (J + 1)) false
+
 theorem Frames_updateAt (B w : Nat) (b : Bool) (hw : w < B) :
     Frames B (fun f => update f w b) := by
   intro g s v hs
@@ -181,12 +196,8 @@ theorem MxLC_release (dim F S : Nat) (hF : F < dim) (hS : S < dim) (hFS : F ≠ 
 theorem MxLC_modAddBack (dim J P CB : Nat)
     (hdim : 3 * J + 6 ≤ dim) (hcb : 3 * J + 9 ≤ CB) (hcbd : CB + (J + 2) ≤ dim)
     (hflw : Gate.WellTyped dim (prepareMaskedConstRead (J + 2) P (flagW (J + 1)))) :
-    MxLC dim CB (J + 2) (modAddBackCom dim (J + 1) P CB)
-      (fun f => update
-        (Gate.applyNat (prepareMaskedConstRead (J + 2) P (flagW (J + 1)))
-          (ncMap J (Gate.applyNat (prepareMaskedConstRead (J + 2) P (flagW (J + 1)))
-            (cxA (3 * (J + 1) + 1) (flagW (J + 1)) f))))
-        (flagW (J + 1)) false) := by
+    MxLC dim CB (J + 2) (modAddBackCom dim (J + 1) P CB) (backMap J P) := by
+  unfold backMap
   -- ⚠ UNFOLD THE CIRCUIT FIRST.  Left folded, `MxLC_pure_seq`'s `Com.useq A B` has to be unified
   --   against `modAddBackCom`, and the elaborator drives `whnf` through `addNoCarryCom`'s fold
   --   until it times out.  Naming the structure up front makes the match syntactic.
@@ -277,12 +288,9 @@ theorem cx_makes_the_flag (J b : Nat) :
 /-- ★★★★★★★ **THE DATA MAP, AT EVERY TARGET WIRE.** -/
 theorem dataMap_target (J P b j : Nat) (hP : P < 2 ^ (J + 2)) (hb : b < 2 ^ (J + 2))
     (hj : j < J + 2) :
-    update
-      (Gate.applyNat (prepareMaskedConstRead (J + 2) P (flagW (J + 1)))
-        (ncMap J (Gate.applyNat (prepareMaskedConstRead (J + 2) P (flagW (J + 1)))
-          (cxA (3 * (J + 1) + 1) (flagW (J + 1)) (adder_input_F (J + 2) 0 b)))))
-      (flagW (J + 1)) false (target_idx j)
+    backMap J P (adder_input_F (J + 2) 0 b) (target_idx j)
       = (modAddBackValNat J P b).testBit j := by
+  unfold backMap
   have htf : target_idx j ≠ flagW (J + 1) := by unfold target_idx flagW; omega
   rw [update_neq _ _ _ _ htf]
   have hnc : ncMap J (Gate.applyNat (prepareMaskedConstRead (J + 2) P (flagW (J + 1)))
@@ -357,5 +365,188 @@ theorem gModAddBackVal_value (F : Nat) (c : Ctx) (BE PE VE : SExpr) (J P b : Nat
   rw [valN_mod _ _ _ _ _ _ _ hnum hden (by positivity)]
   unfold modAddBackValNat
   by_cases h : b.testBit (J + 1) <;> simp [h]
+
+/-! ## §6 ★★★★★★ THE ASSUMED STATE **IS** THE ADDER'S INPUT SHAPE
+
+`assumes` prepares `|b⟩` on the stride-3 target band and `|0⟩` on the flag.  `Corpus/Rail`'s
+`strideWires a st n` is LITERALLY what `StridedBand` §1 computes, so `writeBits_stride_at` /
+`_off` apply unchanged -- the strided `writeBits` side was already built, only `Band.wires` was
+missing.  What is left is that the resulting `BasisFn` is `adder_input_F (J+2) 0 b`, which is what
+every shipped arithmetic lemma takes. -/
+
+theorem input_is_adder_input_F (J bv : Nat) :
+    setAt (writeBits (strideWires 1 3 (J + 2)) bv (fun _ => false)) (3 * (J + 2) + 2) false
+      = adder_input_F (J + 2) 0 bv := by
+  funext w
+  have hAF : ∀ u : Nat, adder_input_F (J + 2) 0 bv u
+      = (match u % 3 with
+         | 0 => decide (u / 3 < J + 2) && Nat.testBit 0 (u / 3)
+         | 1 => decide (u / 3 < J + 2) && bv.testBit (u / 3)
+         | _ => false) := fun _ => rfl
+  by_cases hw : w = 3 * (J + 2) + 2
+  · subst hw
+    have h1 : (3 * (J + 2) + 2) % 3 = 2 := by omega
+    rw [hAF, h1]
+    simp [setAt]
+  · have hne : (w == 3 * (J + 2) + 2) = false := by simpa using hw
+    simp only [setAt, hne, Bool.false_eq_true, if_false]
+    by_cases hb : ∃ j, j < J + 2 ∧ w = 1 + 3 * j
+    · obtain ⟨j, hj, rfl⟩ := hb
+      rw [writeBits_stride_at 1 3 bv (by omega) (J + 2) _ j hj, hAF]
+      have h1 : (1 + 3 * j) % 3 = 1 := by omega
+      have h2 : (1 + 3 * j) / 3 = j := by omega
+      rw [h1, h2]
+      simp [hj]
+    · have hoff : ∀ i, i < J + 2 → w ≠ 1 + 3 * i := by
+        intro i hi hEq; exact hb ⟨i, hi, hEq⟩
+      rw [writeBits_stride_off 1 3 bv (J + 2) _ w hoff, hAF]
+      rcases hm : w % 3 with _ | _ | k
+      · simp
+      · have : ¬ (w / 3 < J + 2) := by
+          intro hlt; exact hoff (w / 3) hlt (by omega)
+        simp [this]
+      · rfl
+
+/-! ## §7 THE ROW.
+
+`specTriple_of_basis_mixture` is the driver a MEASURING row needs: what a mixture owes is a
+SUPPORT fact, not an equality, and that is exactly what §3's ledger produces.  The rest is
+`gidneyAddMeasured_correct`'s skeleton with `StridedBand` in place of `Rail` §9b. -/
+
+theorem gidneyModAddBack_correct (F : Nat) (c : Ctx) (dim J P CB : Nat)
+    (hbitsC : c.lookupVar "bits" = ((J + 1 : Nat) : ℂ))
+    (hpC : c.lookupVar "p" = ((P : Nat) : ℂ))
+    (hdim : 3 * J + 6 ≤ dim) (hcb : 3 * J + 9 ≤ CB) (hcbd : CB + (J + 2) ≤ dim)
+    (hP : P < 2 ^ (J + 2))
+    (hflw : Gate.WellTyped dim (prepareMaskedConstRead (J + 2) P (flagW (J + 1)))) :
+    specTriple gBackReq gDefs (F + 2) c dim (modAddBackCom dim (J + 1) P CB) := by
+  refine specTriple_of_basis_mixture gBackReq gDefs (F + 2) c dim _ _ _ rfl rfl rfl ?_
+  rw [show gBackReq.binders = [("b", some (SExpr.pow (SExpr.lit 2)
+        (SExpr.add (SExpr.var "bits") (SExpr.lit 1))))] from rfl]
+  intro bv hbv
+  set cc : Ctx := c.withVar "b" ((bv : Nat) : ℂ) with hcc
+  have hlb : cc.lookupVar "bits" = ((J + 1 : Nat) : ℂ) := by
+    rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hbitsC
+  have hlp : cc.lookupVar "p" = ((P : Nat) : ℂ) := by
+    rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hpC
+  have hlv : cc.lookupVar "b" = ((bv : Nat) : ℂ) := by rw [hcc]; rfl
+  have vbits : ∀ f, SExpr.evalF gDefs f cc (SExpr.var "bits") = ((J + 1 : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ hlb
+  have vp : ∀ f, SExpr.evalF gDefs f cc (SExpr.var "p") = ((P : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ hlp
+  have vb : ∀ f, SExpr.evalF gDefs f cc (SExpr.var "b") = ((bv : Nat) : ℂ) :=
+    fun f => valN_var _ _ _ _ _ hlv
+  have hbvlt : bv < 2 ^ (J + 2) := by
+    have he : SExpr.evalF gDefs (F + 2) c
+        (SExpr.pow (SExpr.lit 2) (SExpr.add (SExpr.var "bits") (SExpr.lit 1)))
+        = ((2 ^ (J + 2) : Nat) : ℂ) :=
+      valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ _)
+        (valN_add _ _ _ _ _ (J + 1) 1 (valN_var _ _ _ _ _ hbitsC) (valN_lit _ _ _ _))
+    rwa [valN_toN he] at hbv
+  have h3b : ∀ f, SExpr.evalF gDefs f cc
+      (SExpr.mul (SExpr.lit 3) (SExpr.add (SExpr.var "bits") (SExpr.lit 1)))
+      = ((3 * (J + 2) : Nat) : ℂ) :=
+    fun f => valN_mul _ _ _ _ _ 3 (J + 2) (valN_lit _ _ _ _)
+      (valN_add _ _ _ _ _ (J + 1) 1 (vbits f) (valN_lit _ _ _ _))
+  have hHi : ∀ f, SExpr.evalF gDefs f cc
+      (SExpr.add (SExpr.mul (SExpr.lit 3) (SExpr.add (SExpr.var "bits") (SExpr.lit 1)))
+        (SExpr.lit 1)) = ((3 * (J + 2) + 1 : Nat) : ℂ) :=
+    fun f => valN_add _ _ _ _ _ _ 1 (h3b f) (valN_lit _ _ _ _)
+  have hFl : ∀ f, SExpr.evalF gDefs f cc
+      (SExpr.add (SExpr.mul (SExpr.lit 3) (SExpr.add (SExpr.var "bits") (SExpr.lit 1)))
+        (SExpr.lit 2)) = ((3 * (J + 2) + 2 : Nat) : ℂ) :=
+    fun f => valN_add _ _ _ _ _ _ 2 (h3b f) (valN_lit _ _ _ _)
+  have hLo : ∀ f, SExpr.evalF gDefs f cc (SExpr.lit 1) = ((1 : Nat) : ℂ) :=
+    fun f => valN_lit _ _ _ _
+  have hSt : ∀ f, SExpr.evalF gDefs f cc (SExpr.lit 3) = ((3 : Nat) : ℂ) :=
+    fun f => valN_lit _ _ _ _
+  have hvalue : SExpr.evalF gDefs (F + 2) cc
+      (SExpr.app "modAddBackVal" [SExpr.var "bits", SExpr.var "p", SExpr.var "b"])
+      = ((modAddBackValNat J P bv : Nat) : ℂ) :=
+    gModAddBackVal_value F cc _ _ _ J P bv (vbits _) (vp _) (vb _)
+  have hbasis : basisOf gDefs (F + 2) cc
+      (Writer.tensor
+        (Writer.ketE (SExpr.var "b")
+          (Band.strided Space.q (SExpr.lit 1)
+            (SExpr.add (SExpr.mul (SExpr.lit 3) (SExpr.add (SExpr.var "bits") (SExpr.lit 1)))
+              (SExpr.lit 1)) (SExpr.lit 3)))
+        (Writer.ketConst false
+          (Band.one Space.q
+            (SExpr.add (SExpr.mul (SExpr.lit 3) (SExpr.add (SExpr.var "bits") (SExpr.lit 1)))
+              (SExpr.lit 2))))) (fun _ => false)
+      = adder_input_F (J + 2) 0 bv := by
+    show List.foldl (fun g w => setAt g w false)
+        (writeBits (Band.wires gDefs (F + 2) cc
+            (Band.strided Space.q (SExpr.lit 1)
+              (SExpr.add (SExpr.mul (SExpr.lit 3) (SExpr.add (SExpr.var "bits") (SExpr.lit 1)))
+                (SExpr.lit 1)) (SExpr.lit 3)))
+          (toN (SExpr.evalF gDefs (F + 2) cc (SExpr.var "b"))) (fun _ => false))
+        (Band.wires gDefs (F + 2) cc
+          (Band.one Space.q
+            (SExpr.add (SExpr.mul (SExpr.lit 3) (SExpr.add (SExpr.var "bits") (SExpr.lit 1)))
+              (SExpr.lit 2)))) = _
+    rw [wires_strided_q gDefs (F + 2) cc _ _ _ 1 (3 * (J + 2) + 1) 3 (J + 2)
+          (hLo _) (hHi _) (hSt _) (by omega) (strideThree_count (J + 2)),
+        valN_toN (vb _),
+        show Band.wires gDefs (F + 2) cc
+            (Band.one Space.q
+              (SExpr.add (SExpr.mul (SExpr.lit 3) (SExpr.add (SExpr.var "bits") (SExpr.lit 1)))
+                (SExpr.lit 2))) = [3 * (J + 2) + 2] from by
+          show [0 + toN (SExpr.evalF gDefs (F + 2) cc _)] = _
+          rw [valN_toN (hFl _), Nat.zero_add]]
+    exact input_is_adder_input_F J bv
+  have hrec : ∀ i, i < J + 2 → adder_input_F (J + 2) 0 bv (CB + i) = false := by
+    intro i _
+    show (match (CB + i) % 3 with
+          | 0 => decide ((CB + i) / 3 < J + 2) && Nat.testBit 0 ((CB + i) / 3)
+          | 1 => decide ((CB + i) / 3 < J + 2) && bv.testBit ((CB + i) / 3)
+          | _ => false) = false
+    have hge : ¬ ((CB + i) / 3 < J + 2) := by omega
+    rcases h : (CB + i) % 3 with _ | _ | k
+    · simp
+    · simp [hge]
+    · rfl
+  have hchan := MxLC_modAddBack dim J P CB hdim hcb hcbd hflw (adder_input_F (J + 2) 0 bv) hrec
+  refine ⟨bandMix dim CB (J + 2) (backMap J P (adder_input_F (J + 2) 0 bv)),
+    bandMix_conjT dim CB (J + 2) _, ?_, ?_⟩
+  · refine bandMix_support dim CB _ (J + 2) _ ?_
+    intro h hh
+    refine writer_proj_support gDefs (F + 2) cc dim _ rfl h ?_
+    intro q hq
+    rcases List.mem_append.mp hq with hl | hr
+    · obtain ⟨j, hj, hq1, hq2⟩ :=
+        writerCells_strided_mem gDefs (F + 2) cc _ _ _ _ 1 (3 * (J + 2) + 1) 3 (J + 2)
+          (modAddBackValNat J P bv) (hLo _) (hHi _) (hSt _) (by omega)
+          (strideThree_count (J + 2)) hvalue q hl
+      refine ⟨by omega, ?_⟩
+      rw [hq1, hq2, hh (1 + 3 * j) (by omega),
+          show (1 : Nat) + 3 * j = target_idx j from by unfold target_idx; omega]
+      exact dataMap_target J P bv j hP hbvlt hj
+    · have hw1 : Band.wires gDefs (F + 2) cc
+          (Band.one Space.q
+            (SExpr.add (SExpr.mul (SExpr.lit 3) (SExpr.add (SExpr.var "bits") (SExpr.lit 1)))
+              (SExpr.lit 2))) = [3 * (J + 2) + 2] := by
+        show [0 + toN (SExpr.evalF gDefs (F + 2) cc _)] = _
+        rw [valN_toN (hFl _), Nat.zero_add]
+      simp only [writerCells, hw1, List.zipIdx, List.map] at hr
+      have hq' : q = (3 * (J + 2) + 2, false) := by simpa using hr
+      rw [hq']
+      refine ⟨by omega, ?_⟩
+      rw [hh (3 * (J + 2) + 2) (by omega)]
+      show backMap J P _ (3 * (J + 2) + 2) = false
+      unfold backMap
+      exact update_eq _ _ _
+  · rw [hbasis]; exact hchan
+
+/-! ## §8 THE LEDGER BINDING
+
+⚠ A PROVED ROW IS UNCOUNTED UNLESS ITS OWN FILE BINDS THE BLOCK.  The survey's corpus is one
+directory plus every file containing a `qparmspec_def`; `gBackReq` lives in `Resource/Adders.lean`,
+so without this the row above would be proved and invisible.  Same lesson as `SegCohTransport`. -/
+
+qparmspec_def gBackReqRow from "FormalRV/Audit/Gidney2025/70_Gidney2025.prog"
+  for "gidneyModAddBack"
+
+theorem gBackReqRow_is_gBackReq : gBackReqRow = gBackReq := rfl
 
 end FormalRV.Audit.Gidney2025.ModAddBackRow
