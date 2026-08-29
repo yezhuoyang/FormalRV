@@ -163,6 +163,13 @@ import FormalRV.Audit.Gidney2025.Semantic.CxCascade
 --   which depends on `k`: there is no eigenvalue to name and the row goes term by term.
 --   `QParamSpec.Corpus.PhaseBandBasis` is that arm.
 import FormalRV.Audit.Gidney2025.Semantic.GradientPrep
+-- ★★★ 2026-08-29 — `gLoop2Step`'s ARITHMETIC: its two statements ARE `loop2Step`.
+--   ★ NUMERICALLY VALIDATED FIRST (173,712 states over 498 admissible settings, 0 mismatches;
+--   four mutation controls all reject), per the standing rule that a spec may itself be wrong.
+--   ⚠ The block's `requires` conjunct `modulus * 2^(n-cl) < 2^n` is LOAD-BEARING: the circuit
+--   adds `2^(n+1) - thr` while the `define` subtracts `thr % 2^(n+1)`, and those two agree only
+--   below that bound -- above it Nat subtraction saturates and they part company.
+import FormalRV.Audit.Gidney2025.Semantic.Loop2Arith
 
 /-! ## ★★★ THE ANTI-VACUITY COLUMN — IS THE WITNESS A POINT THE BLOCK PERMITS? (2026-08-26)
 
