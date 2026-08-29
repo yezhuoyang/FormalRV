@@ -36,7 +36,7 @@ import FormalRV.QParamSpec.Corpus.StridedBand
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 set_option maxRecDepth 400000
-set_option maxHeartbeats 40000000
+set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.ModAddBackRow
 
@@ -47,7 +47,14 @@ open FormalRV.Framework.BaseCom
 open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets)
 open FormalRV.Audit.Gidney2025.ConstAdders (g_conditionalAddPNC_lower addNoCarryCom)
 open FormalRV.QParamSpec.CorpusRail (gateCom toBaseCom_seq)
-open FormalRV.BQAlgo (prepareMaskedConstRead)
+open FormalRV.BQAlgo (prepareMaskedConstRead Gate.applyNat Gate.WellTyped)
+open FormalRV.QParamSpec.MeasAdder (vCas vFwd vMFirst vRevSeg cxA bandMix bandMix_zero
+  Frames Frames_id Frames_comp Frames_vFwd Frames_vCas Frames_vRevSeg Frames_vMFirst
+  mxInto_chan_mixture)
+open FormalRV.QParamSpec.CorpusMeasAdder (MxLC MxLC_seq' MxLC_pure_seq ma_cx_chan)
+open FormalRV.QParamSpec.QParamSpec (BasisFn)
+open FormalRV.Audit.Gidney2025.ConstAdders (MxLC_condAddPNC Frames_applyNat_CX
+  Frames_prepareMaskedConstRead)
 
 /-- the flag wire: the top carry slot of the width-`bits+1` layout. -/
 def flagW (BITS : Nat) : Nat := 3 * (BITS + 1) + 2
@@ -111,5 +118,102 @@ theorem gModAddBack_lower (dim BITS P CB F : Nat) (env venv : List (String × Na
     (toBaseCom_seq [] venv 0 _ _ _ _
       (g_conditionalAddPNC_lower dim (BITS + 1) (flagW BITS) P CB F env venv)
       (release_lower dim (flagW BITS) (CB + BITS) venv))
+
+/-! ## §3 ★★★★★★★ THE CHANNEL — a `J+2`-slot MIXTURE
+
+`gidneyModAddBack` writes `bits+1` record slots: `bits` of them inside `conditionalAddPNC`'s own
+adder, and ONE more for its own release.  So the ledger composes as
+
+    CX                  PURE          `MxLC_pure_seq`
+    conditionalAddPNC   J+1 slots     `MxLC_condAddPNC`      (`ConstAdders` §13)
+    release             1 slot        `MxLC_release` below   split by `MxLC_seq'`
+
+★ Writing `bits = J+1` keeps every width positive without a subtraction: the gadget's own
+`requires 1 ≤ bits` is then automatic, and `conditionalAddPNC`'s width is `J+2`. -/
+
+/-- the carry-free adder's data map, named once. -/
+noncomputable def ncMap (J : Nat) (f : BasisFn) : BasisFn :=
+  vMFirst (vRevSeg J J (vCas (J + 2) (vFwd J f)))
+
+theorem Frames_ncMap (B J : Nat) (h : 3 * J + 9 ≤ B) : Frames B (ncMap J) :=
+  Frames_comp B (fun f => vCas (J + 2) (vFwd J f)) (fun f => vMFirst (vRevSeg J J f))
+    (Frames_comp B (vFwd J) (vCas (J + 2)) (Frames_vFwd B J (by omega))
+      (Frames_vCas B (J + 2) (by omega)))
+    (Frames_comp B (vRevSeg J J) vMFirst (Frames_vRevSeg B J (by omega) J)
+      (Frames_vMFirst B (by omega)))
+
+theorem Frames_updateAt (B w : Nat) (b : Bool) (hw : w < B) :
+    Frames B (fun f => update f w b) := by
+  intro g s v hs
+  exact FormalRV.BQAlgo.update_update_comm g s w v b (by omega)
+
+/-- ★★★★★ THE RELEASE IS A ONE-SLOT MIXTURE.  `mxInto_chan_mixture` at the EMPTY fixup — the
+`when` body here is a bare `X(F)`, where the adder's own releases carry `X;CZ;X` before it. -/
+theorem MxLC_release (dim F S : Nat) (hF : F < dim) (hS : S < dim) (hFS : F ≠ S) :
+    MxLC dim S 1 (releaseCell dim F S) (fun f => update f F false) := by
+  intro f hf
+  have hfS : f S = false := by simpa using hf 0 (by omega)
+  -- ⚠⚠ TWO OBSTACLES, BOTH ABOUT SYNTAX RATHER THAN CONTENT, AND ONE ANSWER TO BOTH.
+  --   (i) `Com.useq` is a CONSTRUCTOR, so `Com.useq Com.cskip A` is NOT the term `A` -- only
+  --       `c_eval` of the two agree, which is what `marCell_channel`'s docstring calls the
+  --       association bridge.
+  --   (ii) `pureOf` is declared TWICE (`Corpus/Rail` and `CircTwoRailBridge`); `MxLC` is stated
+  --       with the first and `mxInto_chan_mixture` with the second.
+  --   `rw` needs a SYNTACTIC match and fails on both.  `refine`/`exact` check up to DEFEQ and
+  --   see through both at once -- which is exactly why `marCell_channel` is a `:=` and not a
+  --   tactic proof.
+  refine Eq.trans (mxInto_chan_mixture dim F S hF hS hFS Com.cskip (fun _ _ => rfl) f hfS) ?_
+  show _ = ((1 : ℂ) / 2) • (bandMix dim S 0 (update f F false)
+      + bandMix dim S 0 (update (update f F false) (S + 0) true))
+  rw [bandMix_zero, bandMix_zero, Nat.add_zero, smul_add]
+  exact add_comm _ _
+
+/-- ★★★★★★★ **THE WHOLE GADGET'S LEDGER.** -/
+theorem MxLC_modAddBack (dim J P CB : Nat)
+    (hdim : 3 * J + 6 ≤ dim) (hcb : 3 * J + 9 ≤ CB) (hcbd : CB + (J + 2) ≤ dim)
+    (hflw : Gate.WellTyped dim (prepareMaskedConstRead (J + 2) P (flagW (J + 1)))) :
+    MxLC dim CB (J + 2) (modAddBackCom dim (J + 1) P CB)
+      (fun f => update
+        (Gate.applyNat (prepareMaskedConstRead (J + 2) P (flagW (J + 1)))
+          (ncMap J (Gate.applyNat (prepareMaskedConstRead (J + 2) P (flagW (J + 1)))
+            (cxA (3 * (J + 1) + 1) (flagW (J + 1)) f))))
+        (flagW (J + 1)) false) := by
+  -- ⚠ UNFOLD THE CIRCUIT FIRST.  Left folded, `MxLC_pure_seq`'s `Com.useq A B` has to be unified
+  --   against `modAddBackCom`, and the elaborator drives `whnf` through `addNoCarryCom`'s fold
+  --   until it times out.  Naming the structure up front makes the match syntactic.
+  unfold modAddBackCom
+  have hflt : flagW (J + 1) < CB := by unfold flagW; omega
+  have hcxA : 3 * (J + 1) + 1 < dim := by omega
+  have hcxB : flagW (J + 1) < dim := by unfold flagW; omega
+  have hcxAB : 3 * (J + 1) + 1 ≠ flagW (J + 1) := by unfold flagW; omega
+  have hFrCond : Frames CB
+      (fun f => Gate.applyNat (prepareMaskedConstRead (J + 2) P (flagW (J + 1)))
+        (ncMap J (Gate.applyNat (prepareMaskedConstRead (J + 2) P (flagW (J + 1))) f))) :=
+    Frames_comp CB
+      (fun f => ncMap J (Gate.applyNat (prepareMaskedConstRead (J + 2) P (flagW (J + 1))) f))
+      (Gate.applyNat (prepareMaskedConstRead (J + 2) P (flagW (J + 1))))
+      (Frames_comp CB (Gate.applyNat (prepareMaskedConstRead (J + 2) P (flagW (J + 1)))) (ncMap J)
+        (Frames_prepareMaskedConstRead CB (flagW (J + 1)) hflt (J + 2) P (by omega))
+        (Frames_ncMap CB J hcb))
+      (Frames_prepareMaskedConstRead CB (flagW (J + 1)) hflt (J + 2) P (by omega))
+  have hMid : MxLC dim CB (J + 2)
+      (Com.useq
+        (Com.useq (gateCom dim (prepareMaskedConstRead (J + 2) P (flagW (J + 1))))
+          (Com.useq (addNoCarryCom dim (J + 2) CB)
+            (gateCom dim (prepareMaskedConstRead (J + 2) P (flagW (J + 1))))))
+        (releaseCell dim (flagW (J + 1)) (CB + (J + 1))))
+      (fun f => update
+        (Gate.applyNat (prepareMaskedConstRead (J + 2) P (flagW (J + 1)))
+          (ncMap J (Gate.applyNat (prepareMaskedConstRead (J + 2) P (flagW (J + 1))) f)))
+        (flagW (J + 1)) false) :=
+    MxLC_seq' (dim := dim) CB CB (J + 1) 1 (J + 2) _ _ _ _ (le_refl CB) rfl
+      (MxLC_condAddPNC dim J P (flagW (J + 1)) CB hdim hcb (by omega) hflt hflw)
+      (MxLC_release dim (flagW (J + 1)) (CB + (J + 1)) (by omega) (by omega) (by omega))
+      hFrCond (Frames_updateAt CB (flagW (J + 1)) false hflt)
+  exact MxLC_pure_seq (dim := dim) CB CB (J + 2) _ _
+    (cxA (3 * (J + 1) + 1) (flagW (J + 1))) _ (le_refl CB)
+    (fun f => ma_cx_chan dim (3 * (J + 1) + 1) (flagW (J + 1)) hcxA hcxB hcxAB f)
+    hMid
+    (Frames_applyNat_CX CB (3 * (J + 1) + 1) (flagW (J + 1)) (by omega) hflt)
 
 end FormalRV.Audit.Gidney2025.ModAddBackRow
