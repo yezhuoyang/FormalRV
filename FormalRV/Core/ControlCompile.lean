@@ -245,8 +245,26 @@ is visible (`FormalRV/QParam/CtrlRewire.lean`)".  Checked 2026-08-14: **`FormalR
 has never existed**, and neither does the regression `FormalRV.QParam.ExD.ctrl_rewire_regression`
 that `GateLangLower.lean:134-135` cited beside it — the two strings occurred nowhere but in the
 two comments, each pointing at the other's subject.  This section is the compiler and its
-syntax-level lemmas, and that is ALL that is proved: no theorem anywhere says the term
-`Com.control? c C` MEANS the controlled channel of `C`.  Do not cite this compile as adequate. -/
+syntax-level lemmas, and that is ALL that is proved HERE.
+
+✅★★★★★ **ADEQUACY LANDED LATER — AMENDED 2026-08-29.**  The paragraph above ended *"no theorem
+anywhere says the term `Com.control? c C` MEANS the controlled channel of `C`.  Do not cite this
+compile as adequate."*  That was true when written and is now FALSE:
+`FormalRV/QParamSpec/Corpus/Shor/ControlMatrixLift.lean` proves it —
+
+    Com.control? q C = some C'  →  ∀ ρ, c_eval C' ρ = M ρ Mᴴ,
+      M = pad_u dim q proj0 + pad_u dim q proj1 * comMat C
+
+(`comMat_control?`, `channelDecomp_control?`, `c_eval_control?_eq`), by induction over `BaseCom`
+bottoming out in `SQIRPort.control_compile_adequate` at the leaves.  Freshness (`q ∉ support`) and
+measurement-freeness are DERIVED from the compile, not assumed — the only hypotheses are `q < dim`,
+the compile itself, and `Com.LeafWT C`.
+
+⚠ It is stated on `comMat`, NOT on `SignedCircBridge.comUnitary`, and that is load-bearing:
+`comUnitary Com.cskip = BaseUCom.SKIP = ID 0` is a gate AT WIRE 0, so freshness would be
+UNSATISFIABLE at `q = 0` over any `cskip`-carrying body — i.e. over every unrolled loop.
+`comMat Com.cskip = 1` names no wire.  (This is the trap §4's own note records at :228.)
+⚠ The layering rule that keeps the proof out of `Core.*` is unchanged; only this claim is. -/
 
 /-- Wire footprint of the `embedU` LEAVES of a `Com` (the wires a control compile must
     avoid).  ⚠ Unlike the extracted unitary's support, a `cskip` contributes NOTHING —

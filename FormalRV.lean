@@ -1885,3 +1885,8 @@ import FormalRV.QParamSpecSys.BoundsProofs
 import FormalRV.Audit.Gidney2025.GoldenCriterion
 import FormalRV.Audit.SemanticEnforcement
 import FormalRV.Audit.QParamSpecFactoring
+-- ★★★★★ `ControlledOracleChannel` gives `Corpus/Shor/ControlMatrixLift`'s control-compiler
+-- ADEQUACY its FIRST CONSUMER.  That adequacy is proved and was cited by nothing outside its own
+-- file; two in-tree comments (`Core/ControlCompile.lean`, `QParamSpec/ShorSlots.lean:94`) still
+-- said it was open.  All three papers run their oracle under `ctrl j`.
+import FormalRV.Audit.ControlledOracleChannel
