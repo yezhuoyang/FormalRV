@@ -40,7 +40,7 @@ def PATCH_CK : Nat := PATCH_N - 1         -- 728 checks
 
 def ppmGenvOf (pf : Exercise.Parser.ProgFile) : PPMGadgetEnv :=
   pf.gadgets.filterMap (fun g =>
-    (Circ.toPPMSymN g.body).map (fun b =>
+    (Circ.toQParamPPMAST g.body).map (fun b =>
       ({ name := g.name, params := g.params, body := b } : PPMGadget)))
 
 def buildPPM (nm : String) (env : VarEnv) (dataW : Nat) : IO (Option PPMProg) := do
@@ -50,10 +50,10 @@ def buildPPM (nm : String) (env : VarEnv) (dataW : Nat) : IO (Option PPMProg) :=
   | .ok pf0 =>
       let rb := Exercise.Parser.recBaseTable pf0.gadgets
       let pf := { pf0 with prog := Exercise.Parser.Circ.rebaseRecArgs rb pf0.qubits pf0.prog }
-      match Circ.toPPMSymN pf.prog with
+      match Circ.toQParamPPMAST pf.prog with
       | none   => return none
       | some p => return some (alloc dataW ⟨dataW + 1, 0, [], 0⟩
-                                 (PPMSymN.eventsIn (ppmGenvOf pf) env [] 0 p)).1
+                                 (QParamPPMAST.eventsIn (ppmGenvOf pf) env [] 0 p)).1
 
 def kindLetter : PKind → String
   | .x => "X" | .y => "Y" | .z => "Z"
@@ -159,7 +159,7 @@ def emit (nm : String) (env : VarEnv) (dataW : Nat) : IO Unit := do
         s!"# GENERATED from FormalRV/QParamSpec/QParam/{nm}.prog — do not edit; regenerate with\n" ++
         s!"# scripts/EmitQecExercises.lean.  Parameter point: {env}.\n" ++
         "#\n" ++
-        s!"# THE CHAIN.  .prog --parse--> Circ --toPPMSymN--> PPMSymN --eventsIn--> PPM ({prog.length} stmts)\n" ++
+        s!"# THE CHAIN.  .prog --parse--> Circ --toQParamPPMAST--> QParamPPMAST --eventsIn--> PPM ({prog.length} stmts)\n" ++
         s!"#   --Gidney21.compileToQEC--> {ms.length} verified merges, one per logical measurement.\n" ++
         "#\n" ++
         "# WHAT IS PROVEN.  `compileToQEC`'s `hcorrect` field is `ScheduleFullyCorrect`: every merge\n" ++

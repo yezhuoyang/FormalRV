@@ -57,10 +57,10 @@ def probe (nm : String) : IO Unit := do
   | .error e => IO.println s!"  {pad nm 16} ⚠ REFUSED — {e.take 70}"
   | .ok f =>
     let env := envFor
-    let evs := PPMSymN.eventsIn f.gadgets env [] 0 f.prog
+    let evs := QParamPPMAST.eventsIn f.gadgets env [] 0 f.prog
     let (meas, frames, rots) := tally (0, 0, 0) evs
     let fr := frameRefusals f.gadgets env [] f.prog
-    let cr := PPMSymN.callRefusals f.gadgets env [] f.prog
+    let cr := QParamPPMAST.callRefusals f.gadgets env [] f.prog
     let cost := specPPMCostOK f env (f.qubits.eval env [])
     let keys := (resourceKeysPresent f).filter
                   (fun k => ["meas", "correct", "magicT", "magicCCZ", "stmts"].contains k)
@@ -106,7 +106,7 @@ def main : IO Unit := do
   IO.println "     ★ PRE-EXISTING: the artifact from BEFORE this repair overflows identically, so it"
   IO.println "       is `unaryQROMSegCoh`'s self-recursion, not the larger Clifford gadgets."
   IO.println "       `eventsIn` is per-node recursive; lowering that file needs a worklist rewrite."
-  IO.println "   `50_Shor`/`ex_Shor` have no `.qppm` at all — `toPPMSymN` refuses quantum control."
+  IO.println "   `50_Shor`/`ex_Shor` have no `.qppm` at all — `toQParamPPMAST` refuses quantum control."
   IO.println "   `01_primer` appears with 0 events because it is a LIBRARY: no top-level program."
   IO.println ""
   IO.println "⚠⚠ `cost ⚠ NO` ABOVE IS **NOT** A FAILURE OF THE π/4 GADGET — two separate causes,"

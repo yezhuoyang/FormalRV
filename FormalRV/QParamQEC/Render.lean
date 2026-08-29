@@ -7,7 +7,7 @@
   and `if`/`call` are DERIVED — a `forRange` over a 0/1 Iverson bound, and nested one-trip
   `forRange`s binding a gadget's formals.  Nothing wrote that shape back out.  The `.qppm` layer
   measured what a missing printer costs (`QParamPPM/Render.lean:12-15`): with no way OUT, the
-  emitters went through `PPMSymN.eventsIn` — the INLINER — and `20_Grover`'s seven gadgets and
+  emitters went through `QParamPPMAST.eventsIn` — the INLINER — and `20_Grover`'s seven gadgets and
   eleven loops became ZERO of each in the emitted `.ppm`, `.qec` and `.sysprog`.
 
   ## ★★ THE DESUGARED BINDER IS PRINTED BACK AS ITS SOURCE FORM

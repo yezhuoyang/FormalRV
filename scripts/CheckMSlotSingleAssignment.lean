@@ -60,7 +60,7 @@ def probe (nm : String) : IO (Nat × Nat) := do
   match Parser.parseFile txt with
   | .error e => IO.println s!"  {pad nm 16} ⚠ REFUSED — {e.take 50}"; return (0, 0)
   | .ok f =>
-    let evs := PPMSymN.eventsIn f.gadgets envFor aenvHi 0 f.prog
+    let evs := QParamPPMAST.eventsIn f.gadgets envFor aenvHi 0 f.prog
     let ws := writes [] evs
     let mws := ws.filter (· ≥ 100000)          -- the `m` register only
     let cws := ws.filter (· < 100000)          -- the source program's records

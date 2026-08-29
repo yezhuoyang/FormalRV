@@ -63,14 +63,14 @@ def costOf (p : PPMProg) : PPMCost :=
 
 /-- Elaborate a QParamPPM program at an environment and lower it to a ground `PPMProg`.
 
-⚠⚠ **THIS USED `PPMSymN.events`, WHICH DELETES EVERY `.call`.**  `QppmFile.gadgets` was parsed,
+⚠⚠ **THIS USED `QParamPPMAST.events`, WHICH DELETES EVERY `.call`.**  `QppmFile.gadgets` was parsed,
 stored — and never read, so a `.qppm` that CALLS a gadget was counted with its calls removed.
 Measured on `40_GadgetLoop.qppm` at `n = 3`: the shipped route lowered the whole program to
 **0 statements** (its only statement is a gadget call in a loop) while the file's own `resource`
 line correctly claims `meas: n, correct: n`.  Threading `f.gadgets` through `eventsIn` gives
 6 statements, `meas = 3`, `correct = 3` — which is what the file says. -/
 def lowerAt (f : QppmFile) (env : VarEnv) (dataW : Nat) : PPMProg :=
-  (alloc dataW ⟨dataW + 1, 0, [], 0⟩ (PPMSymN.eventsIn f.gadgets env [] 0 f.prog)).1
+  (alloc dataW ⟨dataW + 1, 0, [], 0⟩ (QParamPPMAST.eventsIn f.gadgets env [] 0 f.prog)).1
 
 /-! ⚠⚠ **THREE COUNTERS ARE NEEDED AND NO TWO OF THEM ARE SOUND.**  `refusals` takes a
 `List Event`, so anything the elaboration DROPS is invisible to it — the events never exist to be
@@ -80,7 +80,7 @@ counted.  That is how `40_GadgetLoop.qppm` could lower to the empty program with
 
 /-- ⚠⚠⚠ **CLIFFORD FRAME UPDATES THE LOWERING SILENTLY DELETES.**
 
-`PPMSymN.events`/`eventsIn` both carry the arm `| .frameC _ => []`, and `injectT` turns EVERY π/4
+`QParamPPMAST.events`/`eventsIn` both carry the arm `| .frameC _ => []`, and `injectT` turns EVERY π/4
 rotation into a `.frameC`.  A `CNOT` is three π/4 rotations and an `H` is three more, so **every
 Clifford in a program vanishes on the way to the ground layer.**  MEASURED on `10_DJ.qppm` at
 `n = 3`: nine `frameC` in, zero Cliffords out — `eventsIn` returns the measurement skeleton and
@@ -99,7 +99,7 @@ program nobody wrote.  Counting them here makes `specPPMCostOK` refuse rather th
 measurement axes by it (`P ↦ F P F†`, closed because a Clifford conjugates a Pauli to a Pauli) —
 which needs a ground constructor for a Clifford frame, since `PPMStmt.frame` holds a PAULI. -/
 partial def frameRefusals (genv : PPMGadgetEnv) (env : VarEnv) (aenv : ArrEnv) :
-    PPMSymN → Nat
+    QParamPPMAST → Nat
   | .frameC _ => 1
   -- ★ resolved through calls, exactly as `callRefusals` resolves them: a Clifford inside a callee
   --   is dropped just the same, and a per-body count that stops at the call boundary would miss
@@ -108,7 +108,7 @@ partial def frameRefusals (genv : PPMGadgetEnv) (env : VarEnv) (aenv : ArrEnv) :
       match genv.find? (fun g => g.name == nm) with
       | none   => 0            -- the CALL itself is already counted by `callRefusals`
       | some g =>
-          let body := PPMSymN.substE (g.params.zip as) g.body
+          let body := QParamPPMAST.substE (g.params.zip as) g.body
           match m with
           | .gen (.var v)           => if v == idxVar then frameRefusals genv env aenv body else 0
           | .gen (.add (.var v) _)  => if v == idxVar then frameRefusals genv env aenv body else 0
@@ -121,8 +121,8 @@ partial def frameRefusals (genv : PPMGadgetEnv) (env : VarEnv) (aenv : ArrEnv) :
   | _ => 0
 
 def refusalsAt (f : QppmFile) (env : VarEnv) : Nat :=
-  refusals (PPMSymN.eventsIn f.gadgets env [] 0 f.prog)
-    + PPMSymN.callRefusals f.gadgets env [] f.prog
+  refusals (QParamPPMAST.eventsIn f.gadgets env [] 0 f.prog)
+    + QParamPPMAST.callRefusals f.gadgets env [] f.prog
     -- ⚠⚠ THE THIRD MEMBER, ADDED 2026-08-23.  Without it a Clifford-bearing program lowered to a
     --   measurement skeleton reported ZERO refusals and its resource line was checked against the
     --   remains.  See `frameRefusals`.

@@ -3,18 +3,18 @@
   ─────────────────────────
   **THE `.qppm` PRINTER — one language at the PPM layer, and now it can be WRITTEN as well as read.**
 
-  `Body = PPMSymN`: the `.qppm` surface and the descent AST are the SAME object, which is why adding
+  `Body = QParamPPMAST`: the `.qppm` surface and the descent AST are the SAME object, which is why adding
   this layer did not grow the one-syntax-per-layer ratchet.  What was missing was a way OUT.
   `Parser.lean`/`File.lean` read `.qppm`; nothing wrote it.  So the corpus emitters could not produce
-  a structure-preserving artifact even though `Circ.toPPMSymN` produces a structure-preserving TERM,
-  and they went through `PPMSymN.eventsIn` — the INLINER — instead.
+  a structure-preserving artifact even though `Circ.toQParamPPMAST` produces a structure-preserving TERM,
+  and they went through `QParamPPMAST.eventsIn` — the INLINER — instead.
 
   ⚠⚠ WHAT THAT COST, MEASURED.  `20_Grover.prog` declares SEVEN gadgets and ELEVEN loops.  In the
   emitted `.ppm`, `.qec` and `.sysprog` there were ZERO of each: `groverIterate`, `groverDiffusion`,
   `groverOracle`, `mcz`, `andChain`, `andChainRev`, `groverStep` did not survive the arrow.  Every
   `gadget`/`for` string a grep found in those files was inside a COMMENT.
 
-  ★ THE CORRECT ARROW WAS ALREADY THERE.  `Circ.toPPMSymN` maps `.call → .call`, `forRange →
+  ★ THE CORRECT ARROW WAS ALREADY THERE.  `Circ.toQParamPPMAST` maps `.call → .call`, `forRange →
   forRange`, and lowers ONLY the leaves — `H q` to three `rot` (the Z–X–Z Euler decomposition),
   `Rz q k` to one, `X`/`CX`/`CCX` to `gate`, `measure` to `meas`, `cif` to `cond`.  That is exactly
   "locally compile the gates to PPM, do not inline".  Its own comment says the alternative "is
@@ -22,7 +22,7 @@
 
   ## ⚠ THE PRINTER IS TOTAL, AND THAT IS THE POINT
 
-  Every `PPMSymN` constructor has a case here and a production in `File.lean`.  A printer with a
+  Every `QParamPPMAST` constructor has a case here and a production in `File.lean`.  A printer with a
   hole would put the corpus back where it was: unable to write down what the arrow builds, and
   routed through an inliner to compensate.  `renderBody` therefore takes no `Option` and has no
   fallback case — a new constructor is a COMPILE ERROR at the place that must decide how it reads.
@@ -51,7 +51,7 @@ def axisOf (P : List PFactorS) : String :=
 /-- ⚠ EVERY OPERAND NAMES ITS REGISTER, exactly as a Pauli factor does.  `gate CX[a, b]` did not
 say that `a` and `b` were qubits; `gate CX q[a], q[b]` does. -/
 def gateOf : GateS → String
-  -- ⚠ `GateS.I` HAS NO SURFACE FORM and `toPPMSymN` never produces one; printed as the identity
+  -- ⚠ `GateS.I` HAS NO SURFACE FORM and `toQParamPPMAST` never produces one; printed as the identity
   --   `X` twice would be a lie, so it prints a comment-free no-op the reader rejects loudly.
   | .I         => "gate I q[0]"
   | .X q       => "gate X q[" ++ q.pretty ++ "]"
@@ -104,7 +104,7 @@ def ind (n : Nat) : String := String.ofList (List.replicate n ' ')
 shape, so its depth is the program's nesting depth — not one node per instruction.  That is the
 whole difference between this artifact and the flattened one. -/
 
-def renderBody : Nat → PPMSymN → List String
+def renderBody : Nat → QParamPPMAST → List String
   | _, .nop            => []
   | i, .gate g         => [ind i ++ gateOf g]
   | i, .rot r          => [ind i ++ rotOf r]

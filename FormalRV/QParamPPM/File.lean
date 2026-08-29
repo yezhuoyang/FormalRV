@@ -213,11 +213,11 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
     else return (.cond sel (seqAll body), rest')
   else if l.startsWith "for " && l.endsWith ":" then
     -- ★ ALL THREE LOOP FORMS, matching the `.prog` grammar exactly:
-    --     for lo <= v < hi:              ascending          (PPMSymN.forRange)
+    --     for lo <= v < hi:              ascending          (QParamPPMAST.forRange)
     --     for lo <= v < hi headfirst:    ascending, `seq`-associated the other way (forRangeH)
-    --     for hi > v >= 0:               DESCENDING         (PPMSymN.forRangeDown)
+    --     for hi > v >= 0:               DESCENDING         (QParamPPMAST.forRangeDown)
     -- ⚠ Only the first had a production, so a program using `forRangeDown` could be built by
-    --   `Circ.toPPMSymN` and not written down -- the same hole `gate`/`rot`/`ite` had.
+    --   `Circ.toQParamPPMAST` and not written down -- the same hole `gate`/`rot`/`ite` had.
     let d := (l.drop 4).toString.trim.dropRight 1
     if d.endsWith ">= 0" then
       match (d.dropRight 4).splitOn ">" with
@@ -236,7 +236,7 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
       if body.isEmpty then .error s!"line {ln}: `for` has an empty body"
       else return (if headFirst then .forRangeH v lo hi (seqAll body)
                    else .forRange v lo hi (seqAll body), rest')
-  -- ★ `if <pred>:` with an optional `else:` at the SAME indent -- `PPMSymN.ite`, which also had
+  -- ★ `if <pred>:` with an optional `else:` at the SAME indent -- `QParamPPMAST.ite`, which also had
   --   no production.  `parsePred` is the `.prog` reader's, reused: one predicate grammar.
   else if l.startsWith "if " && l.endsWith ":" then
     let (p, neg) ← Exercise.Parser.parsePred ((l.drop 3).toString.dropRight 1)
@@ -272,7 +272,7 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
     | _ => .error s!"line {ln}: expected `name(args)` or `name(args) @ map`"
   else .error s!"line {ln}: unknown statement `{l}`"
 
-/-- `name(a, b)` → a `PPMSymN.call`.
+/-- `name(a, b)` → a `QParamPPMAST.call`.
 
 ⚠⚠ **THE REMAINING LINES MUST COME BACK OUT.**  This returned `[]` — discarding every line after
 the call in the same block — so a gadget call TRUNCATED its own block.  `parseBlock` then saw no

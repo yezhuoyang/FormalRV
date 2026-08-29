@@ -36,15 +36,15 @@
                    SELF-RECURSIVE (it calls itself at `d−1`), and a recursive gadget lowers only by
                    unrolling to a numeral.  The other 5 are victims of that one.
     70_Gidney2025  53 gadgets, 33 lowered, 20 unreached — SEVEN roots, every one a
-                   `PPMSymN.embed (@ shift(…))`, which has no QEC image: a `.qec` address is
+                   `QParamPPMAST.embed (@ shift(…))`, which has no QEC image: a `.qec` address is
                    `family[block][logical]`, three components, so there is no flat wire space to
                    shift.  The other 13 are victims.
 
   So this file takes the OTHER route, the one that has no gadget-lowering step to block on:
 
-      .prog --parse--> Circ --toPPMSymN--> PPMSymN --eventsIn--> PPM --> lattice surgery
+      .prog --parse--> Circ --toQParamPPMAST--> QParamPPMAST --eventsIn--> PPM --> lattice surgery
 
-  ⚠⚠ **AND THAT ROUTE FLATTENS.**  `PPMSymN.eventsIn` INLINES every call, so the emitted `.qec` is
+  ⚠⚠ **AND THAT ROUTE FLATTENS.**  `QParamPPMAST.eventsIn` INLINES every call, so the emitted `.qec` is
   a straight-line program: no `gadget` blocks, no `for`, one statement per logical measurement.
   That is a real loss — [[a-caller-cites-the-callee-never-inlines-it]] — and it is stated here
   rather than left to be inferred from the line count.  It is the cost of shipping the artifact at
@@ -128,7 +128,7 @@ def jobs : List Job :=
 
 def ppmGenvOf (pf : Exercise.Parser.ProgFile) : PPMGadgetEnv :=
   pf.gadgets.filterMap (fun g =>
-    (Circ.toPPMSymN g.body).map (fun b =>
+    (Circ.toQParamPPMAST g.body).map (fun b =>
       ({ name := g.name, params := g.params, body := b } : PPMGadget)))
 
 def buildPPM (J : Job) : IO (Except String PPMProg) := do
@@ -138,10 +138,10 @@ def buildPPM (J : Job) : IO (Except String PPMProg) := do
   | .ok pf0 =>
       let rb := Exercise.Parser.recBaseTable pf0.gadgets
       let pf := { pf0 with prog := Exercise.Parser.Circ.rebaseRecArgs rb pf0.qubits pf0.prog }
-      match Circ.toPPMSymN pf.prog with
-      | none   => return .error "`Circ.toPPMSymN` REFUSED the program body"
+      match Circ.toQParamPPMAST pf.prog with
+      | none   => return .error "`Circ.toQParamPPMAST` REFUSED the program body"
       | some p => return .ok (alloc J.dataW ⟨J.dataW + 1, 0, [], 0⟩
-                                (PPMSymN.eventsIn (ppmGenvOf pf) J.point [] 0 p)).1
+                                (QParamPPMAST.eventsIn (ppmGenvOf pf) J.point [] 0 p)).1
 
 /-! ## §2. One logical measurement → its `.qec` statements. -/
 

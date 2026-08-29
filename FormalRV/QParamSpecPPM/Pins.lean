@@ -86,7 +86,7 @@ program is worthless, so this is the companion every count needs. -/
 
 /-! ## §4. ⚠⚠★★★ THE GADGET PATH — WHICH NOTHING ABOVE TOUCHES.
 
-`zzMerge` is a call-free program, so §§1–3 exercise `PPMSymN.events` and never once elaborate a
+`zzMerge` is a call-free program, so §§1–3 exercise `QParamPPMAST.events` and never once elaborate a
 `.call`.  Phase L0's entire point is the `.call`, and it was checked by nothing.  Measured before
 this section existed, on `40_GadgetLoop.qppm` at `n = 3`:
 
@@ -113,7 +113,7 @@ qppm_file_def gadgetLoop from "FormalRV/QParamSpecPPM/QParamPPM/40_GadgetLoop.qp
 Against an EMPTY environment the counter sees one unresolvable call PER TRIP — `n = 3` ⇒ 3.  That
 it scales with the loop is itself the evidence that the call survived into the AST rather than
 being inlined away at parse time. -/
-#guard (FormalRV.Descent.CoherentPPM.PPMSymN.callRefusals [] [("n", 3), ("base", 0)] []
+#guard (FormalRV.Descent.CoherentPPM.QParamPPMAST.callRefusals [] [("n", 3), ("base", 0)] []
           gadgetLoop.prog) == 3
 
 /-! ★★ AND WITH THE FILE'S OWN GADGET ENVIRONMENT, NOTHING IS DROPPED. -/
@@ -140,10 +140,10 @@ Measured on a three-trip descending loop of `measure Z[k]`: `events` gave wires 
 `eventsIn` gave `[0,1,2]`.  `Shor.prog` is the file that uses `forRangeDown`.  The four
 `paramPPM = groundPPM` guards in `CoherentPPM.lean` ride on `events` and could not see it. -/
 
-def descendPin : FormalRV.Descent.CoherentPPM.PPMSymN :=
+def descendPin : FormalRV.Descent.CoherentPPM.QParamPPMAST :=
   .forRangeDown "k" (.lit 3) (.meas (.var "k") (.var "k"))
 
-#guard (FormalRV.Descent.CoherentPPM.PPMSymN.eventsIn [] [] [] 0 descendPin).filterMap
+#guard (FormalRV.Descent.CoherentPPM.QParamPPMAST.eventsIn [] [] [] 0 descendPin).filterMap
          (fun e => match e with
                    | FormalRV.Descent.CoherentPPM.Event.meas q _ => some q
                    | _ => none) == [2, 1, 0]
@@ -162,11 +162,11 @@ open FormalRV.Descent.CoherentPPM FormalRV.Shor.Program.GateLang FormalRV.Descen
 symbolically, and its ground twin is verified by `gateRots_countPi8`. -/
 #guard (gateRotsSym (.CX (.var "a") (.var "b"))).length == 3
 #guard ((gateRotsSym (.CX (.var "a") (.var "b"))).map (fun r => r.exp.eval [] [])) == [2, 2, 2]
-#guard (PPMSymN.gate (.CX (.var "a") (.var "b"))).compileGates.magicCount.eval [] [] == 0
+#guard (QParamPPMAST.gate (.CX (.var "a") (.var "b"))).compileGates.magicCount.eval [] [] == 0
 
 /-! ★★ A TOFFOLI IS SEVEN π/8 ROTATIONS PLUS CLIFFORDS -- T-count 7, the figure
 `Gate.tcount` gives, now VISIBLE in the artifact instead of hidden inside `gate CCX`. -/
-#guard (PPMSymN.gate (.CCX (.var "a") (.var "b") (.var "c"))).compileGates.magicCount.eval [] [] == 7
+#guard (QParamPPMAST.gate (.CCX (.var "a") (.var "b") (.var "c"))).compileGates.magicCount.eval [] [] == 7
 #guard ((gateRotsSym (.CCX (.var "a") (.var "b") (.var "c"))).filter
           (fun r => r.exp.eval [] [] == 3)).length == 7
 
@@ -179,21 +179,21 @@ constructor misclassified 495 corpus rotations as parametric. -/
 
 /-! ★ SO A CLOSED ANGLE SURVIVES `synthesise` AS A ROTATION, and a parametric one becomes a
 `ppmRot`.  Without both lines a pass that converted everything, or nothing, would pass. -/
-#guard (match (PPMSymN.rot ⟨false, .add (.lit 0) (.lit 2), [⟨.var "q", .z, .q⟩]⟩).synthesise with
+#guard (match (QParamPPMAST.rot ⟨false, .add (.lit 0) (.lit 2), [⟨.var "q", .z, .q⟩]⟩).synthesise with
         | .rot _ => true | _ => false)
-#guard (match (PPMSymN.rot ⟨false, .add (.var "k") (.lit 1), [⟨.var "q", .z, .q⟩]⟩).synthesise with
+#guard (match (QParamPPMAST.rot ⟨false, .add (.var "k") (.lit 1), [⟨.var "q", .z, .q⟩]⟩).synthesise with
         | .ppmRot _ _ _ _ _ _ _ => true | _ => false)
 
 /-! ★★ A LOOP'S MAGIC IS ITS TRIP COUNT TIMES ITS BODY'S -- parametric, not unrolled.  A count
 that ignored the loop would read 7 here instead of `n·7`. -/
-#guard ((PPMSymN.forRange "i" (.lit 0) (.var "n")
-          (PPMSymN.gate (.CCX (.var "a") (.var "b") (.var "c")))).compileGates.magicCount).pretty
+#guard ((QParamPPMAST.forRange "i" (.lit 0) (.var "n")
+          (QParamPPMAST.gate (.CCX (.var "a") (.var "b") (.var "c")))).compileGates.magicCount).pretty
         == "n·7"   -- ★ `(n-0)·7` folded to `n·7`: the fold reaches INSIDE the trip count
 
 /-! ⚠⚠ AND THE `call` ARM IS A KNOWN UNDER-COUNT, pinned so it cannot be mistaken for a total.
 A callee consumes magic too; resolving it needs the gadget environment, and for a RECURSIVE gadget
 that is a recurrence rather than a lookup. -/
-#guard (PPMSymN.call "g" [.var "n"] MapExpr.idM).magicCount.eval [] [] == 0
+#guard (QParamPPMAST.call "g" [.var "n"] MapExpr.idM).magicCount.eval [] [] == 0
 
 end PPMPasses
 
@@ -219,7 +219,7 @@ the measurement gadget `quarterRot`, every piece of which survives lowering.
 ancilla site, so hoisting it lets the S-correction REUSE the site instead of demanding a second
 one.  Legal because the two commute on disjoint support -- validated, not asserted
 (`validate_ppm_quarter_arm.py` §C 360/360, §E worst entanglement defect 8.9e-16). -/
-#guard (PPMSymN.rot t8).injectT ==
+#guard (QParamPPMAST.rot t8).injectT ==
   .app (.prepMagic .tState (.lit 0))
   (.app (.measP [⟨.var "d", PKind.z, .q⟩, ⟨.lit 0, PKind.z, .anc⟩] ⟨.lit 0, .m⟩)
   (.app (.measP [⟨.lit 0, PKind.x, .anc⟩] ⟨.lit 1, .m⟩)
@@ -237,7 +237,7 @@ could see it.  **108 of the corpus's 252 T-injections are negative.**
 
 ★ `exp(-iπP/8)·exp(+iπP/4) = exp(+iπP/8)`, so one unconditional `S†` after the positive injection
 is the whole repair.  §F: 480/480. -/
-#guard (PPMSymN.rot ⟨true, .lit 3, dZ⟩).injectT ==
+#guard (QParamPPMAST.rot ⟨true, .lit 3, dZ⟩).injectT ==
   .app (.prepMagic .tState (.lit 0))
   (.app (.measP [⟨.var "d", PKind.z, .q⟩, ⟨.lit 0, PKind.z, .anc⟩] ⟨.lit 0, .m⟩)
   (.app (.measP [⟨.lit 0, PKind.x, .anc⟩] ⟨.lit 1, .m⟩)
@@ -247,12 +247,12 @@ is the whole repair.  §F: 480/480. -/
 
 /-! ⚠ AND THE TWO SIGNS ARE DIFFERENT PROGRAMS.  A pin that passed for both would be pinning
 nothing -- this is the negative control for the one above. -/
-#guard (PPMSymN.rot t8).injectT != (PPMSymN.rot ⟨true, .lit 3, dZ⟩).injectT
+#guard (QParamPPMAST.rot t8).injectT != (QParamPPMAST.rot ⟨true, .lit 3, dZ⟩).injectT
 
 /-! ★★ A `π/2` CLIFFORD BECOMES A **PAULI FRAME UPDATE**, NOT A ROTATION.  PPM has no rotation
 instruction, and at `π/2` the rotation IS the Pauli, so a frame update says exactly the right
 thing and costs nothing. -/
-#guard (PPMSymN.rot ⟨false, .lit 1, dZ⟩).injectT == .frameP dZ
+#guard (QParamPPMAST.rot ⟨false, .lit 1, dZ⟩).injectT == .frameP dZ
 
 /-! ⚠⚠⚠ **AND `π/4` BECOMES A MEASUREMENT GADGET, NOT A `frameC` — THIS IS THE HEADLINE REPAIR.**
 
@@ -263,8 +263,8 @@ out** — while `refusals` and `callRefusals` both reported CLEAN, because each 
 and a dropped `frameC` produces no event to count.
 
 ★ A CLIFFORD IN PPM IS A MEASUREMENT.  Every piece of the gadget below survives lowering. -/
-#guard (PPMSymN.rot ⟨true, .lit 2, dZ⟩).injectT == quarterRot (.lit 0) 0 1 ⟨true, .lit 2, dZ⟩
-#guard (PPMSymN.rot ⟨true, .lit 2, dZ⟩).injectT ==
+#guard (QParamPPMAST.rot ⟨true, .lit 2, dZ⟩).injectT == quarterRot (.lit 0) 0 1 ⟨true, .lit 2, dZ⟩
+#guard (QParamPPMAST.rot ⟨true, .lit 2, dZ⟩).injectT ==
   .app (.prepMagic .yState (.lit 0))
   (.app (.measP [⟨.var "d", PKind.z, .q⟩, ⟨.lit 0, PKind.z, .anc⟩] ⟨.lit 0, .m⟩)
   (.app (.measP [⟨.lit 0, PKind.x, .anc⟩] ⟨.lit 1, .m⟩)
@@ -274,18 +274,18 @@ and a dropped `frameC` produces no event to count.
 
 /-! ⚠ THE `neg` ARM IS LOAD-BEARING: `exp(+iπP/4) ≐ exp(-iπP/4)·P`, so the positive rotation must
 NOT carry that trailing frame.  380 of the corpus's 1032 S-type rotations are negative. -/
-#guard (PPMSymN.rot ⟨false, .lit 2, dZ⟩).injectT != (PPMSymN.rot ⟨true, .lit 2, dZ⟩).injectT
+#guard (QParamPPMAST.rot ⟨false, .lit 2, dZ⟩).injectT != (QParamPPMAST.rot ⟨true, .lit 2, dZ⟩).injectT
 
 /-! ⚠⚠ **NO `frameC` SURVIVES THE PASS — the property the whole repair exists to establish.**
 `frameRefusals` (`QParamSpecPPM/Spec.lean`) counts exactly what the ground lowering would drop. -/
-#guard (PPMSymN.rot ⟨false, .lit 1, dZ⟩).injectT.needsCliffordFrame == false
-#guard (PPMSymN.rot ⟨false, .lit 2, dZ⟩).injectT.needsCliffordFrame == false
-#guard (PPMSymN.rot ⟨true,  .lit 2, dZ⟩).injectT.needsCliffordFrame == false
-#guard (PPMSymN.rot t8).injectT.needsCliffordFrame == false
-#guard (PPMSymN.rot ⟨true, .lit 3, dZ⟩).injectT.needsCliffordFrame == false
+#guard (QParamPPMAST.rot ⟨false, .lit 1, dZ⟩).injectT.needsCliffordFrame == false
+#guard (QParamPPMAST.rot ⟨false, .lit 2, dZ⟩).injectT.needsCliffordFrame == false
+#guard (QParamPPMAST.rot ⟨true,  .lit 2, dZ⟩).injectT.needsCliffordFrame == false
+#guard (QParamPPMAST.rot t8).injectT.needsCliffordFrame == false
+#guard (QParamPPMAST.rot ⟨true, .lit 3, dZ⟩).injectT.needsCliffordFrame == false
 /-! ★ and the detector is shown SEEING one, so the five `false`s above are a result and not the
 answer of a check that never looks. -/
-#guard (PPMSymN.frameC ⟨false, .lit 2, dZ⟩).needsCliffordFrame == true
+#guard (QParamPPMAST.frameC ⟨false, .lit 2, dZ⟩).needsCliffordFrame == true
 
 /-! ⚠⚠ **`|Y+>` IS NOT MAGIC.**  The π/4 gadget consumes a `|Y+>` ancilla, which is a STABILISER
 state -- a Clifford makes one from `|0>` and no factory is involved.  Charging for it would invent
@@ -295,26 +295,26 @@ every T count.  ★ The discrimination is on the SPECIES (`MagicSpecies.isMagic`
 #guard MagicSpecies.isMagic .tState == true
 #guard MagicSpecies.isMagic .cczState == true
 #guard MagicSpecies.isMagic .yState == false
-#guard (PPMSymN.prepMagic .yState (.lit 0)).magicCount.eval [] [] == 0
-#guard (PPMSymN.prepMagic .tState (.lit 0)).magicCount.eval [] [] == 1
-#guard ((PPMSymN.prepMagic .yState (.lit 0)).countsWith []).magicT.eval [] [] == 0
-#guard ((PPMSymN.prepMagic .tState (.lit 0)).countsWith []).magicT.eval [] [] == 1
+#guard (QParamPPMAST.prepMagic .yState (.lit 0)).magicCount.eval [] [] == 0
+#guard (QParamPPMAST.prepMagic .tState (.lit 0)).magicCount.eval [] [] == 1
+#guard ((QParamPPMAST.prepMagic .yState (.lit 0)).countsWith []).magicT.eval [] [] == 0
+#guard ((QParamPPMAST.prepMagic .tState (.lit 0)).countsWith []).magicT.eval [] [] == 1
 /-! ★ SO A π/4 ROTATION STILL COSTS NO MAGIC -- it costs MEASUREMENTS, which is the true statement
 the `frameC` erased.  ⚠ Before the repair this was 0 magic and 1 frame; it is now 0 magic and
 **2 measurements**, and every `resource` line in the corpus moved accordingly. -/
-#guard (PPMSymN.rot ⟨false, .lit 2, dZ⟩).injectT.magicCount.eval [] [] == 0
-#guard (((PPMSymN.rot ⟨false, .lit 2, dZ⟩).injectT.countsWith []).meas).eval [] [] == 2
+#guard (QParamPPMAST.rot ⟨false, .lit 2, dZ⟩).injectT.magicCount.eval [] [] == 0
+#guard (((QParamPPMAST.rot ⟨false, .lit 2, dZ⟩).injectT.countsWith []).meas).eval [] [] == 2
 
 /-! ★ SO NOTHING THE PASS TOUCHES LEAVES A ROTATION BEHIND -- the property the emitter gates on. -/
-#guard (PPMSymN.rot ⟨false, .lit 1, [⟨.var "d", PKind.z, .q⟩]⟩).injectT.strayRots.isEmpty
-#guard (PPMSymN.rot ⟨true,  .lit 2, [⟨.var "d", PKind.z, .q⟩]⟩).injectT.strayRots.isEmpty
-#guard (PPMSymN.rot t8).injectT.strayRots.isEmpty
-#guard (PPMSymN.rot t8).strayRots.length == 1
+#guard (QParamPPMAST.rot ⟨false, .lit 1, [⟨.var "d", PKind.z, .q⟩]⟩).injectT.strayRots.isEmpty
+#guard (QParamPPMAST.rot ⟨true,  .lit 2, [⟨.var "d", PKind.z, .q⟩]⟩).injectT.strayRots.isEmpty
+#guard (QParamPPMAST.rot t8).injectT.strayRots.isEmpty
+#guard (QParamPPMAST.rot t8).strayRots.length == 1
 
 /-! ★★ THE COUNT IS INVARIANT.  Before the pass the demand is carried by π/8 rotations, after it
 by prepared states.  If `prepMagic` scored 0, injection would look like it REMOVED the cost. -/
-#guard (PPMSymN.rot t8).magicCount.eval [] [] == 1
-#guard (PPMSymN.rot t8).injectT.magicCount.eval [] [] == 1
+#guard (QParamPPMAST.rot t8).magicCount.eval [] [] == 1
+#guard (QParamPPMAST.rot t8).injectT.magicCount.eval [] [] == 1
 
 /-! ⚠⚠ **THE LOAD-BEARING ONE.**  A call's `@ shift(k)` offsets every `q` site and NO `anc` site.
 Put the injection ancilla in `q` and a gadget invoked under a shift moves its ancilla by `k` --
@@ -326,19 +326,19 @@ DOES NOT. -/
 
 /-! ★ AND THE SUBSTITUTION PRESERVES THE REGISTER -- a gadget call rewrites indices, never
 the register a site lives in. -/
-#guard ((PPMSymN.rot t8).injectT.substE [("d", .lit 9)]).nonCliffordT.isEmpty
+#guard ((QParamPPMAST.rot t8).injectT.substE [("d", .lit 9)]).nonCliffordT.isEmpty
 
 /-! ★ AFTER INJECTION THE PROGRAM USES THE `m` REGISTER, and a consumer that grounds it must bind
 `mBase` first or the outcome bits land on top of the records. -/
-#guard (PPMSymN.rot t8).injectT.needsMBase == true
+#guard (QParamPPMAST.rot t8).injectT.needsMBase == true
 /-! ⚠⚠ **AND NOW A π/4 ROTATION NEEDS IT TOO** — it did not before.  The π/4 arm used to be a
 single `frameC`, which reads no outcome; it is now a measurement gadget with two `m` sites.  So
 **every Clifford-bearing program in the corpus needs `mBase` bound**, where previously only the
 magic-bearing ones did.  A consumer that grounds one without binding it lands the outcome bits on
 top of the records. -/
-#guard (PPMSymN.rot ⟨false, .lit 2, [⟨.var "d", PKind.z, .q⟩]⟩).injectT.needsMBase == true
+#guard (QParamPPMAST.rot ⟨false, .lit 2, [⟨.var "d", PKind.z, .q⟩]⟩).injectT.needsMBase == true
 /-! ★ THE CONTRAST IS NOW `π/2`, the only rotation depth that still lowers to a bare frame. -/
-#guard (PPMSymN.rot ⟨false, .lit 1, [⟨.var "d", PKind.z, .q⟩]⟩).injectT.needsMBase == false
+#guard (QParamPPMAST.rot ⟨false, .lit 1, [⟨.var "d", PKind.z, .q⟩]⟩).injectT.needsMBase == false
 
 /-! ⚠ AND `mBase` REALLY MOVES THE BIT.  Unbound it is 0 -- the collision `needsMBase` guards. -/
 #guard (⟨.lit 1, .m⟩ : CSite).eval [] [("mBase", fun _ => 64)] == 65
@@ -353,22 +353,22 @@ end TInjection
 section Counts
 open FormalRV.Descent.CoherentPPM FormalRV.Shor.Program.GateLang FormalRV.Descent
 
-private def gInner : PPMGadget := ⟨"inner", ["a"], PPMSymN.measP [⟨.var "a", PKind.z, .q⟩] ⟨.lit 0, .m⟩⟩
+private def gInner : PPMGadget := ⟨"inner", ["a"], QParamPPMAST.measP [⟨.var "a", PKind.z, .q⟩] ⟨.lit 0, .m⟩⟩
 private def gOuter : PPMGadget :=
-  ⟨"outer", ["n"], PPMSymN.forRange "i" (.lit 0) (.var "n") (.call "inner" [.var "i"] MapExpr.idM)⟩
+  ⟨"outer", ["n"], QParamPPMAST.forRange "i" (.lit 0) (.var "n") (.call "inner" [.var "i"] MapExpr.idM)⟩
 
 /-! ★ A CALL IS RESOLVED THROUGH THE MEMO -- the callee counted once, its ARGUMENTS substituted.
 Scoring a call 0 is what made `20_Grover`'s top level read `0 magic`. -/
-#guard ((PPMSymN.call "inner" [.lit 5] MapExpr.idM).countsWith (buildMemo [gInner])).meas.pretty == "1"
-#guard (((PPMSymN.call "outer" [.var "w"] MapExpr.idM).countsWith
+#guard ((QParamPPMAST.call "inner" [.lit 5] MapExpr.idM).countsWith (buildMemo [gInner])).meas.pretty == "1"
+#guard (((QParamPPMAST.call "outer" [.var "w"] MapExpr.idM).countsWith
           (buildMemo [gInner, gOuter])).fold).meas.pretty == "w"
 
 /-! ⚠⚠ **A FORWARD REFERENCE NEEDS THE FIXPOINT.**  Declared in the other order, ONE pass scores
 the call 0 -- a plausible number, not an error.  This is `40_Lookup`, whose whole magic count read
 zero because `unaryQROMCoh` is declared before the `unaryQROMSegCoh` it calls. -/
-#guard (((PPMSymN.call "outer" [.var "w"] MapExpr.idM).countsWith
+#guard (((QParamPPMAST.call "outer" [.var "w"] MapExpr.idM).countsWith
           (buildMemo [gOuter, gInner])).fold).meas.pretty == "w"
-#guard (((PPMSymN.call "outer" [.var "w"] MapExpr.idM).countsWith
+#guard (((QParamPPMAST.call "outer" [.var "w"] MapExpr.idM).countsWith
           (memoPass [gOuter, gInner] [])).fold).meas.pretty == "0"
 
 /-! ★★ AND RECURSION IS FOUND IN THE CALL GRAPH, NOT IN THE MEMO.  After the fixpoint a
@@ -376,21 +376,21 @@ recursive gadget IS in the memo, so no call looks unresolved -- what the memo ho
 BOUNDED UNROLLING.  Both directions pinned: the recursive one is named, the plain one is not. -/
 #guard recursiveGadgets [gInner, gOuter] == []
 #guard recursiveGadgets
-        [⟨"loopy", ["n"], PPMSymN.call "loopy" [.var "n"] MapExpr.idM⟩] == ["loopy"]
+        [⟨"loopy", ["n"], QParamPPMAST.call "loopy" [.var "n"] MapExpr.idM⟩] == ["loopy"]
 #guard (recursiveGadgets
-        [ ⟨"a", [], PPMSymN.call "b" [] MapExpr.idM⟩
-        , ⟨"b", [], PPMSymN.call "a" [] MapExpr.idM⟩ ]).length == 2   -- MUTUAL recursion too
+        [ ⟨"a", [], QParamPPMAST.call "b" [] MapExpr.idM⟩
+        , ⟨"b", [], QParamPPMAST.call "a" [] MapExpr.idM⟩ ]).length == 2   -- MUTUAL recursion too
 
 /-! ⚠ A BRANCH IS THE **SUM**, NOT THE MAX -- this is a resource CEILING, and which arm runs is
 not known until the outcome is. -/
-#guard ((PPMSymN.ite (.isZero (.var "x"))
-           (PPMSymN.measP [⟨.lit 0, PKind.z, .q⟩] ⟨.lit 0, .m⟩)
-           (PPMSymN.measP [⟨.lit 1, PKind.z, .q⟩] ⟨.lit 0, .m⟩)).countsWith []).meas.pretty == "1+1"
+#guard ((QParamPPMAST.ite (.isZero (.var "x"))
+           (QParamPPMAST.measP [⟨.lit 0, PKind.z, .q⟩] ⟨.lit 0, .m⟩)
+           (QParamPPMAST.measP [⟨.lit 1, PKind.z, .q⟩] ⟨.lit 0, .m⟩)).countsWith []).meas.pretty == "1+1"
 
 /-! ★ A FRAME UPDATE IS COUNTED AS A FRAME AND NOT AS A MEASUREMENT: it is classical, and the
 whole point of removing the rotations was that it costs no physical operation. -/
-#guard ((PPMSymN.frameC ⟨false, .lit 2, [⟨.lit 0, PKind.z, .q⟩]⟩).countsWith []).meas.pretty == "0"
-#guard ((PPMSymN.frameC ⟨false, .lit 2, [⟨.lit 0, PKind.z, .q⟩]⟩).countsWith []).frame.pretty == "1"
+#guard ((QParamPPMAST.frameC ⟨false, .lit 2, [⟨.lit 0, PKind.z, .q⟩]⟩).countsWith []).meas.pretty == "0"
+#guard ((QParamPPMAST.frameC ⟨false, .lit 2, [⟨.lit 0, PKind.z, .q⟩]⟩).countsWith []).frame.pretty == "1"
 
 end Counts
 

@@ -123,7 +123,7 @@ So the resolved base is pinned directly, as a value that is wrong the moment the
 to `parseFile`. -/
 
 /-- Every gadget call a program makes, with its arguments. -/
-def callArgs : PPMSymN → List (String × List GExpr)
+def callArgs : QParamPPMAST → List (String × List GExpr)
   | .call n as _           => [(n, as)]
   | .app a b | .ite _ a b  => callArgs a ++ callArgs b
   | .cond _ b | .embed _ b => callArgs b

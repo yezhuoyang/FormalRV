@@ -48,9 +48,9 @@ partial def tally (acc : Nat) : List Event → Nat
 def env : VarEnv := [("n", 3)]
 
 /-- Parametric `meas` (what the emitter writes) vs ground `meas` (what the lowering counts). -/
-def cmpMeas (nm : String) (genv : PPMGadgetEnv) (p : PPMSymN) : IO Unit := do
+def cmpMeas (nm : String) (genv : PPMGadgetEnv) (p : QParamPPMAST) : IO Unit := do
   let par := ((p.countsWith (buildMemo genv)).fold.meas).eval env []
-  let gnd := tally 0 (PPMSymN.eventsIn genv env [] 0 p)
+  let gnd := tally 0 (QParamPPMAST.eventsIn genv env [] 0 p)
   let mark := if par == gnd then "OK   " else "⚠ GAP"
   IO.println s!"  {mark} {nm}: parametric {par}   ground {gnd}"
 
@@ -59,19 +59,19 @@ def q0 : List PFactorS := [⟨.lit 0, .z, .q⟩]
 
 def main : IO Unit := do
   IO.println "── LEAF ─────────────────────────────────────────────────────────────────────"
-  cmpMeas "one π/4 rotation (bare)" [] (PPMSymN.rot ⟨false, .lit 2, q0⟩).injectT
-  cmpMeas "one π/8 rotation (bare)" [] (PPMSymN.rot ⟨false, .lit 3, q0⟩).injectT
-  cmpMeas "one NEGATIVE π/8"        [] (PPMSymN.rot ⟨true,  .lit 3, q0⟩).injectT
+  cmpMeas "one π/4 rotation (bare)" [] (QParamPPMAST.rot ⟨false, .lit 2, q0⟩).injectT
+  cmpMeas "one π/8 rotation (bare)" [] (QParamPPMAST.rot ⟨false, .lit 3, q0⟩).injectT
+  cmpMeas "one NEGATIVE π/8"        [] (QParamPPMAST.rot ⟨true,  .lit 3, q0⟩).injectT
   IO.println "── UNDER A LOOP ─────────────────────────────────────────────────────────────"
   cmpMeas "for i<n: π/4" []
-    (PPMSymN.forRange "i" (.lit 0) (.var "n") (PPMSymN.rot ⟨false, .lit 2, zq "i"⟩)).injectT
+    (QParamPPMAST.forRange "i" (.lit 0) (.var "n") (QParamPPMAST.rot ⟨false, .lit 2, zq "i"⟩)).injectT
   cmpMeas "for i<n: π/8" []
-    (PPMSymN.forRange "i" (.lit 0) (.var "n") (PPMSymN.rot ⟨false, .lit 3, zq "i"⟩)).injectT
+    (QParamPPMAST.forRange "i" (.lit 0) (.var "n") (QParamPPMAST.rot ⟨false, .lit 3, zq "i"⟩)).injectT
   IO.println "── UNDER A `when` (the T-injection's nested S-correction lives here) ────────"
   cmpMeas "when m[0]: π/4" []
-    (PPMSymN.cond ⟨.lit 0, .m⟩ (PPMSymN.rot ⟨false, .lit 2, q0⟩)).injectT
+    (QParamPPMAST.cond ⟨.lit 0, .m⟩ (QParamPPMAST.rot ⟨false, .lit 2, q0⟩)).injectT
   IO.println "── THROUGH A GADGET CALL ────────────────────────────────────────────────────"
-  let g : PPMGadget := ⟨"g", ["x"], (PPMSymN.rot ⟨false, .lit 2, zq "x"⟩).injectT⟩
+  let g : PPMGadget := ⟨"g", ["x"], (QParamPPMAST.rot ⟨false, .lit 2, zq "x"⟩).injectT⟩
   cmpMeas "call g(0)" [g] (.call "g" [.lit 0] MapExpr.idM)
   cmpMeas "for i<n: call g(i)" [g]
     (.forRange "i" (.lit 0) (.var "n") (.call "g" [.var "i"] MapExpr.idM))
@@ -80,8 +80,8 @@ def main : IO Unit := do
   -- CEILING").  `eventsIn`: evaluates the predicate and takes ONE branch.  So they MUST differ on
   -- any program with a compile-time `if`, and that difference is intended, not a defect.
   cmpMeas "if 0=0 then π/4 else π/4" []
-    (PPMSymN.ite (.isZero (.lit 0)) (PPMSymN.rot ⟨false, .lit 2, q0⟩)
-                                    (PPMSymN.rot ⟨false, .lit 2, q0⟩)).injectT
+    (QParamPPMAST.ite (.isZero (.lit 0)) (QParamPPMAST.rot ⟨false, .lit 2, q0⟩)
+                                    (QParamPPMAST.rot ⟨false, .lit 2, q0⟩)).injectT
   IO.println "── A GADGET CALLING A GADGET (the memo's transitive case) ───────────────────"
   let h : PPMGadget := ⟨"h", ["x"], .call "g" [.var "x"] MapExpr.idM⟩
   cmpMeas "call h(0)  [h calls g]" [g, h] (.call "h" [.lit 0] MapExpr.idM)

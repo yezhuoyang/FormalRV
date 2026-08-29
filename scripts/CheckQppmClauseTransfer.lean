@@ -7,7 +7,7 @@
 
   ★★ EVERY TRANSPORT ARGUMENT FOR THIS LAYER STARTS FROM ONE PREMISE:
 
-        `Circ.toPPMSymN` compiles the SAME circuit, so the states a gadget assumes and ensures are
+        `Circ.toQParamPPMAST` compiles the SAME circuit, so the states a gadget assumes and ensures are
         unchanged by lowering; the PPM layer adds an ERROR TERM and nothing else.
 
   which is why the emitter transfers `assumes`/`ensures`/`outcomes`/`requires` VERBATIM rather than

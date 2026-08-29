@@ -1,7 +1,7 @@
 /-
   FormalRV.QParamPPM.Denote
   ─────────────────────────
-  **THE MISSING OBJECT: A DENOTATION FOR `PPMSymN`, AND THE ARROW TO `Circ.denote`.**
+  **THE MISSING OBJECT: A DENOTATION FOR `QParamPPMAST`, AND THE ARROW TO `Circ.denote`.**
 
   ## ★★ WHY THIS IS SMALL, WHEN A PREVIOUS HANDOFF CALLED IT A PROJECT
 
@@ -36,7 +36,7 @@
   register, `.cond` reads it, `.meas` writes it, and the guard convention is `denote`'s by
   construction.  **The divergence was a property of that rail, not of measurement.**
 
-  ## ⚠⚠ WHAT THIS COLUMN CANNOT SEE — read before quoting `toPPMSymN_denote`
+  ## ⚠⚠ WHAT THIS COLUMN CANNOT SEE — read before quoting `toQParamPPMAST_denote`
 
   This is a bit-VALUE semantics, not a full quantum one.  `Circ.denote` erases `H` and `Rz`; this
   erases `rot`, `ppmRot` and `prepMagic` for the same reason — a rotation is a PHASE and a `|T⟩` is
@@ -44,7 +44,7 @@
   means something is named rather than assumed.
 
   ⚠ The agreement theorem is nonetheless UNCONDITIONAL, and that is not a contradiction: the two
-  rails agree *including where both are blind*, because `toPPMSymN` sends exactly the constructors
+  rails agree *including where both are blind*, because `toQParamPPMAST` sends exactly the constructors
   `Circ.denote` erases to constructors this erases.  **Agreement is not faithfulness.**  A caller
   who needs the value column to MEAN something must carry `basisDefinedN` as well.
 -/
@@ -106,7 +106,7 @@ end FormalRV.QParamPPM
 
 /-! ## §2. ★★ THE DENOTATION.
 
-⚠ DECLARED IN `PPMSymN`'s OWN NAMESPACE, not this file's.  `PPMSymN` lives in
+⚠ DECLARED IN `QParamPPMAST`'s OWN NAMESPACE, not this file's.  `QParamPPMAST` lives in
 `FormalRV.Descent.CoherentPPM`, so `b.denote` dot-notation resolves there and nowhere else —
 declaring it under `FormalRV.QParamPPM` compiles to a name the recursive calls cannot see. -/
 
@@ -127,7 +127,7 @@ def parityOf (env : VarEnv) (aenv : ArrEnv) (s : PSt) (P : List PFactorS) : Bool
   P.foldl (fun acc f => xor acc (factorVal env aenv s f)) false
 
 /-- **THE VALUE SEMANTICS OF A PARAMETRIC PPM PROGRAM.**  Mirrors `Circ.denote` arm for arm. -/
-def PPMSymN.denote (env : VarEnv) (aenv : ArrEnv) : PPMSymN → PSt → PSt
+def QParamPPMAST.denote (env : VarEnv) (aenv : ArrEnv) : QParamPPMAST → PSt → PSt
   | .nop, s => s
   -- ★ the reversible leaves, identical to `Circ.denote`'s `X`/`CX`/`CCX`
   | .gate .I, s => s
@@ -200,7 +200,7 @@ def PPMSymN.denote (env : VarEnv) (aenv : ArrEnv) : PPMSymN → PSt → PSt
 `Rz` while `Circ.denote` erases it — a guard that admits the erased constructor, which the lane
 reap that deleted `Circ.denote?` called *"not a guard; a false receipt"*.  This one does not repeat
 it: every constructor `denote` sends to the identity is refused here. -/
-def PPMSymN.basisDefinedN : PPMSymN → Bool
+def QParamPPMAST.basisDefinedN : QParamPPMAST → Bool
   | .rot _ | .ppmRot _ _ _ _ _ _ _ | .prepMagic _ _ | .call _ _ _ => false
   | .gate _ | .meas _ _ | .nop => true
   -- ★ a product measurement is basis-definable exactly when it is all-`Z`
@@ -215,7 +215,7 @@ def PPMSymN.basisDefinedN : PPMSymN → Bool
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => b.basisDefinedN
   | .app a b | .ite _ a b => a.basisDefinedN && b.basisDefinedN
 
-/-! ## §4. ★★★★ **THE ARROW** — `toPPMSymN` PRESERVES `Circ.denote`, EXACTLY.
+/-! ## §4. ★★★★ **THE ARROW** — `toQParamPPMAST` PRESERVES `Circ.denote`, EXACTLY.
 
 ★★ THIS IS THE OBJECT A PREVIOUS HANDOFF CALLED MISSING AND A PROJECT.  It is neither: the two
 rails were built from the same interpreter over different leaves, so the agreement is a structural
@@ -232,14 +232,14 @@ by its own arms, this by sending them to `rot`, which it erases.  So the theorem
 precisely because the two rails are blind in the SAME places.  Anything that needs the value column
 to mean something must carry `basisDefinedN` too.
 
-⚠ SCOPE: this is about `toPPMSymN`, the first of the emitter's three passes — the one its own table
+⚠ SCOPE: this is about `toQParamPPMAST`, the first of the emitter's three passes — the one its own table
 calls exact.  `compileGates`/`injectT` run AFTER it and take the leaves out of the basis fragment
 (a `CX` becomes three `π/4` rotations, none of them basis-definable). -/
 
 /-- ★ THE LOOP CASE, ISOLATED.  All three loop forms fold a body over a list of indices, so the
 agreement propagates through `List.foldl` once — stated over an arbitrary index function so the
 ascending, headfirst and descending arms all use it. -/
-theorem foldl_agree {aenv : ArrEnv} (b : Circ) (pb : PPMSymN) (v : String) (f : Nat → Nat)
+theorem foldl_agree {aenv : ArrEnv} (b : Circ) (pb : QParamPPMAST) (v : String) (f : Nat → Nat)
     (env : VarEnv)
     (ih : ∀ e s, pb.denote e aenv s = s.ofCirc (b.denote e aenv (s.q, s.c)))
     (l : List Nat) (s : PSt) :
@@ -249,13 +249,13 @@ theorem foldl_agree {aenv : ArrEnv} (b : Circ) (pb : PPMSymN) (v : String) (f : 
   | nil => simp
   -- ⚠ `IH` BEFORE `ih`, AND `rw` NOT `simp only`.  Rewriting with `ih` first fires INSIDE the
   --   fold's lambda, turning the accumulator function into an `ofCirc` of a `Circ.denote` — after
-  --   which `IH`, which is stated about `PPMSymN.denote`, no longer matches anything.
+  --   which `IH`, which is stated about `QParamPPMAST.denote`, no longer matches anything.
   | cons k ks IH => rw [List.foldl_cons, List.foldl_cons, IH, ih]; simp
 
-/-- ★★★★ **THE TRANSPORT.**  Wherever `Circ.toPPMSymN` accepts, the compiled program's value
+/-- ★★★★ **THE TRANSPORT.**  Wherever `Circ.toQParamPPMAST` accepts, the compiled program's value
 semantics is the source circuit's — on `q` and `c` — and it touches neither `anc` nor `m`. -/
-theorem toPPMSymN_denote {aenv : ArrEnv} :
-    ∀ (c : Circ) (p : PPMSymN), Circ.toPPMSymN c = some p →
+theorem toQParamPPMAST_denote {aenv : ArrEnv} :
+    ∀ (c : Circ) (p : QParamPPMAST), Circ.toQParamPPMAST c = some p →
       ∀ (env : VarEnv) (s : PSt),
         p.denote env aenv s = s.ofCirc (c.denote env aenv (s.q, s.c)) := by
   intro c
@@ -264,16 +264,16 @@ theorem toPPMSymN_denote {aenv : ArrEnv} :
   | X q => intro p h env s; cases h; rfl
   | CX a b => intro p h env s; cases h; rfl
   | CCX a b c => intro p h env s; cases h; rfl
-  -- ★ BOTH SIDES ERASE.  `Circ.denote` sends `H` to the identity; `toPPMSymN` sends it to three
+  -- ★ BOTH SIDES ERASE.  `Circ.denote` sends `H` to the identity; `toQParamPPMAST` sends it to three
   --   `rot`s, which this denotation erases.  The agreement is exact, and both are blind.
   | H q => intro p h env s; cases h; rfl
   | Rz q k => intro p h env s; cases h; rfl
   | measure q c => intro p h env s; cases h; rfl
   | cif cc b IH =>
       intro p h env s
-      simp only [Circ.toPPMSymN, Option.map_eq_some_iff] at h
+      simp only [Circ.toQParamPPMAST, Option.map_eq_some_iff] at h
       obtain ⟨b', hb', rfl⟩ := h
-      simp only [PPMSymN.denote, Circ.denote, PSt.rdC]
+      simp only [QParamPPMAST.denote, Circ.denote, PSt.rdC]
       by_cases hc : s.c (cc.eval env aenv) = true
       · simp [hc, IH b' hb' env s]
       · simp [hc]
@@ -284,60 +284,60 @@ theorem toPPMSymN_denote {aenv : ArrEnv} :
       intro p h env s
       -- ⚠ `reduceCtorEq` IS WHAT CLOSES THE REFUSED BODIES.  Every non-`Rz` body sends `h` to
       --   `none = some p`; without it that stays an unread hypothesis and eleven goals survive.
-      cases bb <;> simp only [Circ.toPPMSymN, reduceCtorEq] at h
+      cases bb <;> simp only [Circ.toQParamPPMAST, reduceCtorEq] at h
       cases h
       -- ★ BOTH SIDES ARE THE IDENTITY.  `Circ.denote` runs the `Rz` body, which it erases, so the
       --   `if` has equal branches; the compiled `cpRungSym` is three `rot`s, which this erases.
-      simp [cpRungSym, PPMSymN.seqAll, PPMSymN.denote, Circ.denote]
+      simp [cpRungSym, QParamPPMAST.seqAll, QParamPPMAST.denote, Circ.denote]
   -- ⚠ A NAMED PRIMITIVE IS REFUSED by the arrow, so the hypothesis is `none = some p`.
-  | prim n args => intro p h; simp only [Circ.toPPMSymN, reduceCtorEq] at h
+  | prim n args => intro p h; simp only [Circ.toQParamPPMAST, reduceCtorEq] at h
   | call nm as m => intro p h env s; cases h; rfl
   | embed o b IH =>
       intro p h env s
-      simp only [Circ.toPPMSymN, Option.map_eq_some_iff] at h
+      simp only [Circ.toQParamPPMAST, Option.map_eq_some_iff] at h
       obtain ⟨b', hb', rfl⟩ := h
-      simp only [PPMSymN.denote, Circ.denote, IH b' hb', PSt.ofCirc]
+      simp only [QParamPPMAST.denote, Circ.denote, IH b' hb', PSt.ofCirc]
   | ite p' x y IHx IHy =>
       intro p h env s
-      simp only [Circ.toPPMSymN] at h
-      cases hx : Circ.toPPMSymN x with
+      simp only [Circ.toQParamPPMAST] at h
+      cases hx : Circ.toQParamPPMAST x with
       | none => rw [hx] at h; simp at h
       | some x' =>
-        cases hy : Circ.toPPMSymN y with
+        cases hy : Circ.toQParamPPMAST y with
         | none => rw [hx, hy] at h; simp at h
         | some y' =>
           rw [hx, hy] at h; cases h
-          simp only [PPMSymN.denote, Circ.denote]
+          simp only [QParamPPMAST.denote, Circ.denote]
           by_cases hp : p'.eval env aenv = true
           · simp [hp, IHx x' hx env s]
           · simp [hp, IHy y' hy env s]
   | seq a b IHa IHb =>
       intro p h env s
-      simp only [Circ.toPPMSymN] at h
-      cases ha : Circ.toPPMSymN a with
+      simp only [Circ.toQParamPPMAST] at h
+      cases ha : Circ.toQParamPPMAST a with
       | none => rw [ha] at h; simp at h
       | some a' =>
-        cases hb : Circ.toPPMSymN b with
+        cases hb : Circ.toQParamPPMAST b with
         | none => rw [ha, hb] at h; simp at h
         | some b' =>
           rw [ha, hb] at h; cases h
-          simp only [PPMSymN.denote, Circ.denote, IHa a' ha env s, IHb b' hb env _]
+          simp only [QParamPPMAST.denote, Circ.denote, IHa a' ha env s, IHb b' hb env _]
           simp
   | forRange v lo hi b IH =>
       intro p h env s
-      simp only [Circ.toPPMSymN, Option.map_eq_some_iff] at h
+      simp only [Circ.toQParamPPMAST, Option.map_eq_some_iff] at h
       obtain ⟨b', hb', rfl⟩ := h
       exact foldl_agree b b' v (fun k => lo.eval env aenv + k) env
         (fun e s => IH b' hb' e s) _ s
   | forRangeH v lo hi b IH =>
       intro p h env s
-      simp only [Circ.toPPMSymN, Option.map_eq_some_iff] at h
+      simp only [Circ.toQParamPPMAST, Option.map_eq_some_iff] at h
       obtain ⟨b', hb', rfl⟩ := h
       exact foldl_agree b b' v (fun k => lo.eval env aenv + k) env
         (fun e s => IH b' hb' e s) _ s
   | forRangeDown v hi b IH =>
       intro p h env s
-      simp only [Circ.toPPMSymN, Option.map_eq_some_iff] at h
+      simp only [Circ.toQParamPPMAST, Option.map_eq_some_iff] at h
       obtain ⟨b', hb', rfl⟩ := h
       exact foldl_agree b b' v (fun k => k) env (fun e s => IH b' hb' e s) _ s
 
@@ -345,7 +345,7 @@ theorem toPPMSymN_denote {aenv : ArrEnv} :
 
 An agreement theorem is worthless in two ways at once, and both are checked here:
 
-  * if `toPPMSymN` refused everything, the hypothesis would be unsatisfiable and the theorem would
+  * if `toQParamPPMAST` refused everything, the hypothesis would be unsatisfiable and the theorem would
     hold of nothing;
   * if `denote` were constant, the conclusion would hold of everything.
 
@@ -368,31 +368,31 @@ def demoNoRecord : Circ := .seq (.X (.lit 0)) (.cif (.lit 0) (.X (.lit 1)))
 
 /-- ★★ **THE HYPOTHESIS IS SATISFIABLE AND THE CONCLUSION IS INFORMATIVE.**  The compiled program
 records the outcome in `c` and the feed-forward FIRES on it — while `anc` and `m` stay clear. -/
-theorem toPPMSymN_denote_is_satisfiable :
-    ∃ p, Circ.toPPMSymN demoFF = some p ∧
-      (PPMSymN.denote [] [] p PSt.zero).c 0 = true ∧
-      (PPMSymN.denote [] [] p PSt.zero).q 1 = true ∧
-      (PPMSymN.denote [] [] p PSt.zero).m 0 = false := by
+theorem toQParamPPMAST_denote_is_satisfiable :
+    ∃ p, Circ.toQParamPPMAST demoFF = some p ∧
+      (QParamPPMAST.denote [] [] p PSt.zero).c 0 = true ∧
+      (QParamPPMAST.denote [] [] p PSt.zero).q 1 = true ∧
+      (QParamPPMAST.denote [] [] p PSt.zero).m 0 = false := by
   exact ⟨_, rfl, rfl, rfl, rfl⟩
 
 /-- ⚠⚠ **AND THE CONTROL FIRES.**  With no `measure` the record stays clear and wire 1 is NOT
 flipped — so the `cond` arm is load-bearing, not decoration, and `denote` is not constant. -/
 theorem demoNoRecord_does_not_fire :
-    ∃ p, Circ.toPPMSymN demoNoRecord = some p ∧
-      (PPMSymN.denote [] [] p PSt.zero).q 1 = false := by
+    ∃ p, Circ.toQParamPPMAST demoNoRecord = some p ∧
+      (QParamPPMAST.denote [] [] p PSt.zero).q 1 = false := by
   exact ⟨_, rfl, rfl⟩
 
 /-- ⚠ AND THE ARROW GENUINELY REFUSES: a named primitive has no PPM meaning, so the theorem's
 hypothesis is not satisfied by every circuit. -/
-theorem toPPMSymN_refuses_prim : Circ.toPPMSymN (.prim "oracle" []) = none := rfl
+theorem toQParamPPMAST_refuses_prim : Circ.toQParamPPMAST (.prim "oracle" []) = none := rfl
 
 /-- ⚠ …as does a quantum control over anything but `Rz`. -/
-theorem toPPMSymN_refuses_ctrl_nonRz :
-    Circ.toPPMSymN (.ctrl (.lit 0) (.X (.lit 1))) = none := rfl
+theorem toQParamPPMAST_refuses_ctrl_nonRz :
+    Circ.toQParamPPMAST (.ctrl (.lit 0) (.X (.lit 1))) = none := rfl
 
 /-! ## §6. ⚠⚠⚠ **HOW FAR THIS REACHES — AND WHY IT STOPS SHORT OF THE `.qppm` ON DISK**
 
-§4 is about `toPPMSymN`, the FIRST of the emitter's three passes.  The artifacts in
+§4 is about `toQParamPPMAST`, the FIRST of the emitter's three passes.  The artifacts in
 `FormalRV/PPM/Examples/` are written AFTER `compileGates.synthesise.injectT`, and **the basis-value
 column does not survive `compileGates`.**
 
@@ -406,7 +406,7 @@ composite is basis-preserving; the three pieces it is built from are not.
 
   (a) attach the semantic column BEFORE `compileGates` — i.e. let the `.qppm` keep `gate` lines and
       treat the rotation expansion as a later, resource-only pass; or
-  (b) give `PPMSymN` a stabilizer/Pauli-frame semantics, in which a `π/4` rotation IS meaningful,
+  (b) give `QParamPPMAST` a stabilizer/Pauli-frame semantics, in which a `π/4` rotation IS meaningful,
       and prove `compileGates` sound against THAT.
 
 Option (a) is a change to what the artifact contains; (b) is a second semantics.  Neither is free,
@@ -420,16 +420,16 @@ def PSt.wire0 : PSt := ⟨fun j => j == 0, fun _ => false, fun _ => false, fun _
 Not an argument — the two values, at the same state and wire.  Any claim that a `.qppm` artifact's
 `assumes`/`ensures` are carried by the bit-value column has to answer this first. -/
 theorem compileGates_erases_the_value_column :
-    (PPMSymN.denote [] [] (.gate (.CX (.lit 0) (.lit 1))) PSt.wire0).q 1 = true
-  ∧ (PPMSymN.denote [] [] (PPMSymN.gate (.CX (.lit 0) (.lit 1))).compileGates PSt.wire0).q 1
+    (QParamPPMAST.denote [] [] (.gate (.CX (.lit 0) (.lit 1))) PSt.wire0).q 1 = true
+  ∧ (QParamPPMAST.denote [] [] (QParamPPMAST.gate (.CX (.lit 0) (.lit 1))).compileGates PSt.wire0).q 1
       = false :=
   ⟨rfl, rfl⟩
 
 /-- ★ And the corresponding scope statement on the guard: a compiled gate is REFUSED by
 `basisDefinedN`, so nothing can quietly claim the column applies to it. -/
 theorem compileGates_leaves_the_basis_fragment :
-    (PPMSymN.gate (.CX (.lit 0) (.lit 1))).basisDefinedN = true
-  ∧ (PPMSymN.gate (.CX (.lit 0) (.lit 1))).compileGates.basisDefinedN = false :=
+    (QParamPPMAST.gate (.CX (.lit 0) (.lit 1))).basisDefinedN = true
+  ∧ (QParamPPMAST.gate (.CX (.lit 0) (.lit 1))).compileGates.basisDefinedN = false :=
   ⟨rfl, rfl⟩
 
 end FormalRV.Descent.CoherentPPM

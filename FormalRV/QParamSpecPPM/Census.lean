@@ -20,7 +20,7 @@
 
   * `magicCount`'s `call` arm returned `0` for a whole gadget, so a program full of magic scored
     zero;
-  * `PPMSymN.events` carries `| .frameC _ => []`, so nine deleted Cliffords produced nothing for
+  * `QParamPPMAST.events` carries `| .frameC _ => []`, so nine deleted Cliffords produced nothing for
     `refusals` to count and TWO shipped counters called the program clean;
   * a `Clifford` scored `0` on both sides of an agreement test — **two counters agreeing on zero
     is not agreement**.
@@ -55,7 +55,7 @@ infidelity; a `|Y+⟩` is a STABILISER state prepared exactly by a Clifford, so 
 This arm read `.prepMagic _ _ => 1` before `yState` existed, and leaving it that way would have
 made every Clifford-bearing program in the corpus look approximate the moment the π/4 gadget
 landed — DJ's program alone prepares nine `|Y+⟩`. -/
-def approxSources : PPMSymN → Nat
+def approxSources : QParamPPMAST → Nat
   | .ppmRot _ _ _ _ _ _ _ => 1
   | .rot _                => 1
   | .prepMagic sp _       => if sp.isMagic then 1 else 0
@@ -64,13 +64,13 @@ def approxSources : PPMSymN → Nat
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => approxSources b
   | _ => 0
 
-/-- ★ Does the term carry `PPMSymN.meas`, the bare single-wire measurement?
+/-- ★ Does the term carry `QParamPPMAST.meas`, the bare single-wire measurement?
 
 ⚠ **A PARSED `.qppm` CANNOT.**  `File.lean`'s `measure` production always builds `.measP`, and
 `Render` prints `.meas q c` and a single-`Z` `.measP` as the SAME line — so the round-trip check
-(`render (parse t) = t`) cannot see the collapse.  Only `Circ.toPPMSymN` ever builds `.meas`.
+(`render (parse t) = t`) cannot see the collapse.  Only `Circ.toQParamPPMAST` ever builds `.meas`.
 Two constructors for one concept; this walk is what pins the asymmetry. -/
-def hasBareMeas : PPMSymN → Bool
+def hasBareMeas : QParamPPMAST → Bool
   | .meas _ _             => true
   | .app a b | .ite _ a b => hasBareMeas a || hasBareMeas b
   | .cond _ b | .embed _ b => hasBareMeas b
@@ -79,14 +79,14 @@ def hasBareMeas : PPMSymN → Bool
 
 /-- ★★ **CLIFFORD FRAME UPDATES — the constructor the ground lowering DROPS.**
 
-`PPMSymN.events` and `eventsIn` both carry `| .frameC _ => []`, and `injectT` used to turn every
+`QParamPPMAST.events` and `eventsIn` both carry `| .frameC _ => []`, and `injectT` used to turn every
 π/4 rotation into one, so **every Clifford in the corpus vanished on the way down** (measured on
 DJ at `n = 3`: nine in, zero out).  The repair made `injectT`'s π/4 arm emit the `quarterRot`
 MEASUREMENT gadget instead, every piece of which survives.
 
 ⇒ `frameCs p = 0` is therefore the statement *"nothing in this program will be silently deleted by
 the lowering"*, and it is the line that breaks if a `frameC` producer is ever reintroduced. -/
-def frameCs : PPMSymN → Nat
+def frameCs : QParamPPMAST → Nat
   | .frameC _             => 1
   | .app a b | .ite _ a b => frameCs a + frameCs b
   | .cond _ b | .embed _ b => frameCs b
@@ -94,7 +94,7 @@ def frameCs : PPMSymN → Nat
   | _ => 0
 
 /-- ★ **DISTILLED resource states only** — the ones a stabiliser semantics cannot represent. -/
-def prepMagics : PPMSymN → Nat
+def prepMagics : QParamPPMAST → Nat
   | .prepMagic sp _       => if sp.isMagic then 1 else 0
   | .app a b | .ite _ a b => prepMagics a + prepMagics b
   | .cond _ b | .embed _ b => prepMagics b
@@ -105,7 +105,7 @@ def prepMagics : PPMSymN → Nat
 
 ⚠ Without it, `prepMagics p = 0` reads as *"this program prepares no states"*, which after the
 π/4 repair is FALSE of every Clifford-bearing program in the corpus. -/
-def prepAll : PPMSymN → Nat
+def prepAll : QParamPPMAST → Nat
   | .prepMagic _ _        => 1
   | .app a b | .ite _ a b => prepAll a + prepAll b
   | .cond _ b | .embed _ b => prepAll b
@@ -121,17 +121,17 @@ by gadget name, so they are written once here. -/
 /-- The census of a named gadget's body, `none` if the file declares no such gadget.
 ⚠ Returns `none` rather than `0` on a miss: a missing gadget scoring `0` is exactly how a control
 stops firing without anyone noticing (a renamed unit makes `… .all (… == 0)` VACUOUSLY true). -/
-def gadgetCensus (f : QppmFile) (name : String) (w : PPMSymN → Nat) : Option Nat :=
+def gadgetCensus (f : QppmFile) (name : String) (w : QParamPPMAST → Nat) : Option Nat :=
   (f.gadgets.find? (fun g => g.name == name)).map (fun g => w g.body)
 
 /-- Is there a gadget in the file for which `w` is nonzero?  The shape every anti-vacuity control
 in a transport file takes. -/
-def someGadgetHas (f : QppmFile) (w : PPMSymN → Nat) : Bool :=
+def someGadgetHas (f : QppmFile) (w : QParamPPMAST → Nat) : Bool :=
   f.gadgets.any (fun g => 0 < w g.body)
 
 /-! ## §B′ ⚠⚠⚠ **THE FIVE WALKS ARE BLIND TO `.call`, AND ON A PAPER PROGRAM THAT IS FATAL**
 
-`PPMSymN.call` (`Descent/CoherentPPM.lean:308`) matches none of the arms above, so it falls to
+`QParamPPMAST.call` (`Descent/CoherentPPM.lean:308`) matches none of the arms above, so it falls to
 `| _ => 0`.  For `10_DJ` that is harmless — its program is `H`/`X`/`CNOT`/`measure` written INLINE
 with a single call — and `DJTransport` pairs each `= 0` with a per-gadget companion.
 
@@ -146,7 +146,7 @@ the one this tree already paid for: a counter with a blind arm reports zero, and
 exactness.  Do not state it.  State `fileCensus` instead. -/
 
 /-- Every gadget named by a body, through all the structural arms. -/
-def callsIn : PPMSymN → List String
+def callsIn : QParamPPMAST → List String
   | .call nm _ _          => [nm]
   | .app a b | .ite _ a b => callsIn a ++ callsIn b
   | .cond _ b | .embed _ b => callsIn b
@@ -164,7 +164,7 @@ all, which is a stronger and simpler claim than "no run reaches one".
 ⚠ A fuel-bounded call-following version would UNDER-count on exhaustion, and `unaryQROMSegCoh`
 (`60_GE2021.prog:582`) is genuinely recursive — an under-count in the direction of `= 0` is the
 one error mode that must not be available here. -/
-def fileCensus (f : QppmFile) (w : PPMSymN → Nat) : Nat :=
+def fileCensus (f : QppmFile) (w : QParamPPMAST → Nat) : Nat :=
   w f.prog + (f.gadgets.map (fun g => w g.body)).foldl (· + ·) 0
 
 /-! ## §C ★★★ THE WALKS ARE SHOWN COUNTING — once, at the leaves
@@ -211,7 +211,7 @@ both paper artifacts.
 ★ It is stated as an equality on a call to a name that does not even have to exist, because the
 walks never look at the callee at all: the blindness is structural, not a lookup failure. -/
 -- ⚠ FULLY QUALIFIED ON PURPOSE.  Two distinct `GExpr` types are in scope here — `QParamPPM`'s and
---   `Shor.Program.GateLang`'s — and `PPMSymN.call` takes the LATTER.  An unqualified `GExpr`
+--   `Shor.Program.GateLang`'s — and `QParamPPMAST.call` takes the LATTER.  An unqualified `GExpr`
 --   resolves to the wrong one and the mismatch is reported at the argument, not at the binder.
 theorem walks_are_blind_to_call (nm : String)
     (args : List FormalRV.Shor.Program.GateLang.GExpr)
@@ -230,3 +230,5 @@ theorem callsIn_sees_a_call (nm : String)
     callsIn (.call nm args m) = [nm] := rfl
 
 end FormalRV.QParamSpecPPM.Census
+
+-- reparse-2026-08-29

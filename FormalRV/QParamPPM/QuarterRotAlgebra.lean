@@ -11,7 +11,7 @@
       when m[k+1]: frame <P>
 
   The ground rail's `lowerRotN` writes the same correction as `.correct [c, c+1] P` — an XOR
-  PARITY of two outcomes.  **`PPMSymN` has no parity condition**: `.cond` takes ONE site, and
+  PARITY of two outcomes.  **`QParamPPMAST` has no parity condition**: `.cond` takes ONE site, and
   nesting two gives AND, not XOR.  The claim that makes `quarterRot` expressible at all is:
 
       applying `P` once per SET outcome applies `P^(m₀ + m₁)`, and since `P·P = I`

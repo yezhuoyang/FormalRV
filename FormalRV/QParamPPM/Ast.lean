@@ -7,11 +7,11 @@
 
   ## What "one layer below QParam" means, precisely
 
-  QParam's AST is `Circ`: gates over wires.  QParamPPM's AST is **`PPMSymN`**
+  QParam's AST is `Circ`: gates over wires.  QParamPPM's AST is **`QParamPPMAST`**
   (`Descent/CoherentPPM.lean:152`), whose docstring says it best — *"The `Circ` skeleton — loops
   stay loops, `m` stays `m`."*  Same structure, different leaves:
 
-  | | QParam (`Circ`) | QParamPPM (`PPMSymN`) |
+  | | QParam (`Circ`) | QParamPPM (`QParamPPMAST`) |
   |---|---|---|
   | leaves | `X H Z CX CZ CCX Rz` | Pauli-product **measurements**, **rotations**, **frames** |
   | structure | `seq` `ite` `forRange*` `embed` | the SAME |
@@ -23,17 +23,17 @@
   ## ★ NO NEW PROGRAM IR
 
   `check_one_syntax_per_layer.py` records 20 program IRs under PPM already.  QParamPPM adds **none**:
-  it is a SURFACE — parser, printer, binding — over the `PPMSymN` that already exists.  A 21st
+  it is a SURFACE — parser, printer, binding — over the `QParamPPMAST` that already exists.  A 21st
   inductive would have been the duplication the one-home rule forbids, and the owner's standing
   directive with it.
 
   ## ⚠ WHAT THIS LANGUAGE CANNOT SAY YET, AND WHY IT MATTERS
 
-  ★ **Phase L0 IS DONE**: `PPMSymN` has `call`, so QParamPPM has gadgets and a program keeps its
+  ★ **Phase L0 IS DONE**: `QParamPPMAST` has `call`, so QParamPPM has gadgets and a program keeps its
   loop and gadget structure all the way down.
 
   ⚠ Placement is bounded: `id()` and `shift(e)` are realised; any other `MapExpr` yields no events
-  at elaboration and is counted by `refusals`.  A general `PPMSymN.place` (mirroring `Circ.place`'s
+  at elaboration and is counted by `refusals`.  A general `QParamPPMAST.place` (mirroring `Circ.place`'s
   12 arms) does not exist.
 -/
 import FormalRV.Descent.CoherentPPM
@@ -42,9 +42,9 @@ namespace FormalRV.QParamPPM
 
 open FormalRV.Shor.Program.GateLang FormalRV.Descent.CoherentPPM
 
-/-- The AST of a QParamPPM program IS `PPMSymN` — re-exported under this language's name so the
+/-- The AST of a QParamPPM program IS `QParamPPMAST` — re-exported under this language's name so the
 corpus and the spec layer never mention `Descent`. -/
-abbrev Body := PPMSymN
+abbrev Body := QParamPPMAST
 
 /-- A parsed `.qppm` file.
 
@@ -71,7 +71,7 @@ structure QppmFile where
   /-- `program[q: …, c: …]` — declared qubit and classical widths. -/
   qubits  : GExpr := .lit 0
   cwidth  : GExpr := .lit 0
-  /-- ★ PHASE L0: the file's `gadget` blocks.  Before `PPMSymN` gained `call` this field could not
+  /-- ★ PHASE L0: the file's `gadget` blocks.  Before `QParamPPMAST` gained `call` this field could not
   have existed -- a gadget had nowhere to be called FROM. -/
   gadgets : List PPMGadget := []
   /-- The program itself. -/

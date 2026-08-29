@@ -47,13 +47,13 @@ open FormalRV.PPM.Prog (PKind)
 /-! ## §0 ★★★★★ **THE ARTIFACT, AND THE TWO LEAF CIRCUITS**
 
 ★ Both were previously in `MeasPChannel`, alongside its density semantics.  They are pure SYNTAX --
-a `PPMSymN` leaf and the `Circ` the compiler emits for it, pinned by `rfl` -- so they belong here
+a `QParamPPMAST` leaf and the `Circ` the compiler emits for it, pinned by `rfl` -- so they belong here
 and the semantics they sat next to does not. -/
 
 qppm_file_def djQppm from "FormalRV/PPM/Examples/10_DJ.qppm"
 
 /-- The joint-axis `measP` leaf, with the data wire left as a parameter. -/
-def measP2Leaf (q : GExpr) : PPMSymN :=
+def measP2Leaf (q : GExpr) : QParamPPMAST :=
   .measP [ { qubit := q,      kind := PKind.z, reg := PReg.q }
          , { qubit := .lit 0, kind := PKind.z, reg := PReg.anc } ]
          { idx := .lit 0, reg := CReg.m }
@@ -74,7 +74,7 @@ theorem measP2Leaf_toCirc (ab mb an q : GExpr) :
     toCircFresh ab mb an (measP2Leaf q) = some (measP2Circ ab mb an q) := by rfl
 
 
-def measP1Leaf : PPMSymN :=
+def measP1Leaf : QParamPPMAST :=
   .measP [ { qubit := .lit 0, kind := PKind.x, reg := PReg.anc } ]
          { idx := .lit 0, reg := CReg.m }
 
@@ -92,7 +92,7 @@ theorem measP1Leaf_toCirc (ab mb an : GExpr) :
 /-- The joint-axis `measP` leaf, with the SOURCE record name left as a parameter.  ⚠ `idx` is the
 name the source program writes (`m[0]` everywhere in this corpus); the compiled wire is chosen by
 the allocator and is NOT this. -/
-def measP2LeafAt (q : GExpr) (idx : GExpr) : PPMSymN :=
+def measP2LeafAt (q : GExpr) (idx : GExpr) : QParamPPMAST :=
   .measP [ { qubit := q,      kind := PKind.z, reg := PReg.q }
          , { qubit := .lit 0, kind := PKind.z, reg := PReg.anc } ]
          { idx := idx, reg := CReg.m }
@@ -119,7 +119,7 @@ theorem measP2LeafAt_alloc (ab mb an off base : GExpr) (cm : CMap) (q idx : GExp
 theorem measP2CircAt_at_zero (ab mb an q : GExpr) :
     measP2CircAt ab an (.lit 0) q (.add mb (.lit 0)) = measP2Circ ab mb an q := rfl
 
-def measP1LeafAt (idx : GExpr) : PPMSymN :=
+def measP1LeafAt (idx : GExpr) : QParamPPMAST :=
   .measP [ { qubit := .lit 0, kind := PKind.x, reg := PReg.anc } ]
          { idx := idx, reg := CReg.m }
 
@@ -179,7 +179,7 @@ Connecting it to `10_DJ.qppm`'s actual parse is a separate `decide` pin, in the 
 `PrimerMz.mzBody_is_mzP`. -/
 
 /-- One `Z`-axis quarter rotation, as the source program writes it. -/
-def quarterRotZSym (q : GExpr) : PPMSymN :=
+def quarterRotZSym (q : GExpr) : QParamPPMAST :=
   .app (.prepMagic MagicSpecies.yState (.lit 0))
     (.app (measP2LeafAt q (.lit 0))
       (.app (measP1LeafAt (.lit 1))
@@ -211,7 +211,7 @@ theorem quarterRotZSym_alloc (ab mb an off base : GExpr) (cm : CMap) (q : GExpr)
               .add (.add (.add base (.lit 1)) (.lit 1)) (.lit 1),
               (.lit 1, rotR1 mb base) :: (.lit 0, rotR0 mb base) :: cm) := rfl
 
-def measP2XLeafAt (q : GExpr) (idx : GExpr) : PPMSymN :=
+def measP2XLeafAt (q : GExpr) (idx : GExpr) : QParamPPMAST :=
   .measP [ { qubit := q,      kind := PKind.x, reg := PReg.q }
          , { qubit := .lit 0, kind := PKind.z, reg := PReg.anc } ]
          { idx := idx, reg := CReg.m }
@@ -229,7 +229,7 @@ theorem measP2XLeafAt_alloc (ab mb an off base : GExpr) (cm : CMap) (q idx : GEx
       = some (measP2XCircAt ab an off q (.add mb base),
               .add base (.lit 1), (idx, GExpr.add mb base) :: cm) := rfl
 
-def quarterRotXSym (q : GExpr) : PPMSymN :=
+def quarterRotXSym (q : GExpr) : QParamPPMAST :=
   .app (.prepMagic MagicSpecies.yState (.lit 0))
     (.app (measP2XLeafAt q (.lit 0))
       (.app (measP1LeafAt (.lit 1))
@@ -259,7 +259,7 @@ def rotBinds (mb base : GExpr) (cm : CMap) : CMap :=
   (.lit 1, rotR1 mb base) :: (.lit 0, rotR0 mb base) :: cm
 
 /-- The body of the FIRST `for` in a program. -/
-def firstLoopBody : PPMSymN → Option PPMSymN
+def firstLoopBody : QParamPPMAST → Option QParamPPMAST
   | .forRange _ _ _ b => some b
   | .app a b          => match firstLoopBody a with
                          | some r => some r
@@ -269,7 +269,7 @@ def firstLoopBody : PPMSymN → Option PPMSymN
 /-- ★ One `Z` rotation's five statements, with the REST OF THE CHAIN as a continuation.
 ⚠ Continuation-passing, because the parser emits ONE FLAT right-nested `.app` chain for the whole
 body — it does NOT group by rotation.  See `dj_loop_body_is_hCellSymFlat`. -/
-def rotZCont (q : GExpr) (k : PPMSymN) : PPMSymN :=
+def rotZCont (q : GExpr) (k : QParamPPMAST) : QParamPPMAST :=
   .app (.prepMagic MagicSpecies.yState (.lit 0))
     (.app (measP2LeafAt q (.lit 0))
       (.app (measP1LeafAt (.lit 1))
@@ -278,7 +278,7 @@ def rotZCont (q : GExpr) (k : PPMSymN) : PPMSymN :=
                 k))))
 
 /-- One `X` rotation's five statements, likewise. -/
-def rotXCont (q : GExpr) (k : PPMSymN) : PPMSymN :=
+def rotXCont (q : GExpr) (k : QParamPPMAST) : QParamPPMAST :=
   .app (.prepMagic MagicSpecies.yState (.lit 0))
     (.app (measP2XLeafAt q (.lit 0))
       (.app (measP1LeafAt (.lit 1))
@@ -288,7 +288,7 @@ def rotXCont (q : GExpr) (k : PPMSymN) : PPMSymN :=
 
 /-- ★★★★★★ **`10_DJ.qppm`'s LOOP BODY, AS THE PARSER BUILDS IT** — one flat chain, `Z ; X ; Z`.
 ★ The last rotation needs no continuation, so it IS `quarterRotZSym`. -/
-def hCellSymFlat (q : GExpr) : PPMSymN := rotZCont q (rotXCont q (quarterRotZSym q))
+def hCellSymFlat (q : GExpr) : QParamPPMAST := rotZCont q (rotXCont q (quarterRotZSym q))
 
 /-- ★★★★★★ **AND IT IS THE FILE'S OWN LOOP BODY.**  `decide`, against the parse. -/
 theorem dj_loop_body_is_hCellSymFlat :

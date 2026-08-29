@@ -53,10 +53,10 @@ def POOL : Nat := 8
 /-- Compile one instantiated `Circ` to a PPM program at its own wire bound.
 Returns (pooled program, monotone program, dataW, monotone ancilla top, census). -/
 def compilePPM (env : VarEnv) (p : Circ) : Option (PPMProg × PPMProg × Nat × Nat × Census) :=
-  match Circ.toPPMSymN p with
+  match Circ.toQParamPPMAST p with
   | none => none
   | some sym =>
-      let es := PPMSymN.events env GidneyPrograms.arrs 0 sym
+      let es := QParamPPMAST.events env GidneyPrograms.arrs 0 sym
       let dw := Circ.wireBound env GidneyPrograms.arrs p
       let mono := alloc dw ⟨dw + 1, 0, []⟩ es
       let pooled := allocPool dw (dw + 1) POOL 0 ⟨dw + 1, 0, []⟩ es
@@ -72,7 +72,7 @@ def main : IO Unit := do
   for (nm, env, prog) in jobs do
     match compilePPM env prog with
     | none =>
-        IO.eprintln s!"REFUSING {nm}: toPPMSymN = none — the program leaves the compiled fragment."
+        IO.eprintln s!"REFUSING {nm}: toQParamPPMAST = none — the program leaves the compiled fragment."
     | some (ppm, mono, dw, ancTop, cen) =>
       if ppm.isEmpty then
         IO.eprintln s!"REFUSING {nm}: the compiled PPM program is EMPTY — a silent `.getD []`."

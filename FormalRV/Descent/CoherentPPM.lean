@@ -80,7 +80,7 @@
   ## ⚠ WHAT THIS MODULE DOES NOT DO
 
   * **No semantic theorem.**  `PPMSym`'s `sqAt` commuting square is not re-proved here; §3 gives the
-    NUMERIC counterpart (`toPPMSymN` agrees with `Circ.toPPMSym`'s elaboration on the reversible
+    NUMERIC counterpart (`toQParamPPMAST` agrees with `Circ.toPPMSym`'s elaboration on the reversible
     fragment, at four parameter tuples), which is what the owner asked for at this stage.  The
     rotation-level denotations it delegates to (`denoteSeq_cpRungRots`, `lowerGate_denote`,
     `lowerRotN`'s cascade) ARE proved, in their own modules.
@@ -114,7 +114,7 @@ set_option autoImplicit false
 
 /-! ## §1. The parametric IR.
 
-`PPMSymN` is `PPMSym` (`Parametric.lean:40`) with four leaves added.  Its qubit indices are `GExpr`,
+`QParamPPMAST` is `PPMSym` (`Parametric.lean:40`) with four leaves added.  Its qubit indices are `GExpr`,
 so it is the program's own indexing — nothing is evaluated at compile time. -/
 
 /-- **WHICH REGISTER A SITE NAMES.**
@@ -273,7 +273,7 @@ def MagicSpecies.isMagic : MagicSpecies → Bool
   | .yState   => false
 
 /-- **THE PARAMETRIC PPM PROGRAM, COHERENT FRAGMENT.**  Loops stay loops; `m` stays `m`. -/
-inductive PPMSymN where
+inductive QParamPPMAST where
   /-- A reversible leaf: `X` / `CX` / `CCX`, via `gateRots`. -/
   | gate         (g : GateS)
   /-- A rotation leaf, at symbolic depth. -/
@@ -281,14 +281,14 @@ inductive PPMSymN where
   /-- `c<dst> = Measure Z[q]` — `q` is the wire, `c` the SOURCE program's classical bit. -/
   | meas         (q c : GExpr)
   /-- Everything in `body`, gated on the source program's classical bit `c`. -/
-  | cond         (c : CSite) (body : PPMSymN)
+  | cond         (c : CSite) (body : QParamPPMAST)
   | nop
-  | app          (a b : PPMSymN)
-  | embed        (off : GExpr) (body : PPMSymN)
-  | ite          (cond : GPred) (thenB elseB : PPMSymN)
-  | forRange     (loopVar : String) (lo hi : GExpr) (body : PPMSymN)
-  | forRangeH    (loopVar : String) (lo hi : GExpr) (body : PPMSymN)
-  | forRangeDown (loopVar : String) (hi : GExpr) (body : PPMSymN)
+  | app          (a b : QParamPPMAST)
+  | embed        (off : GExpr) (body : QParamPPMAST)
+  | ite          (cond : GPred) (thenB elseB : QParamPPMAST)
+  | forRange     (loopVar : String) (lo hi : GExpr) (body : QParamPPMAST)
+  | forRangeH    (loopVar : String) (lo hi : GExpr) (body : QParamPPMAST)
+  | forRangeDown (loopVar : String) (hi : GExpr) (body : QParamPPMAST)
   /-- **A PAULI-PRODUCT MEASUREMENT** — `measure Z[a]Z[b] -> c[e]`.  ⚠ ADDED 2026-08-22 for
   QParamPPM.  `meas` above measures ONE wire in Z, which is what `Circ.measure` compiles to; a
   product is what lattice surgery actually performs and what `PPMStmt.measure` has always taken.
@@ -302,7 +302,7 @@ inductive PPMSymN where
   Without this the parametric PPM layer could not express a gadget at all, so every `.prog` had to
   be INLINED before it could descend — which is fuel-bounded and destroys the loop and gadget
   structure the layer exists to keep.  `Circ` carries `.call nm args (m : MapExpr)`; this mirrors it
-  so `Circ.toPPMSymN` can map `.call → .call` structure-preservingly.
+  so `Circ.toQParamPPMAST` can map `.call → .call` structure-preservingly.
 
   ⚠ The placement `m` is realised at ELABORATION, not here — see `events`. -/
   | call (nm : String) (args : List GExpr) (m : MapExpr)
@@ -358,7 +358,7 @@ inductive PPMSymN where
 
 /-- **SUBSTITUTE A GADGET'S PARAMETERS.**  ⚠ Phase L0: inlining a `call` means replacing the
 callee's parameter names by the caller's argument expressions, everywhere an index appears. -/
-def PPMSymN.substE (σ : List (String × GExpr)) : PPMSymN → PPMSymN
+def QParamPPMAST.substE (σ : List (String × GExpr)) : QParamPPMAST → QParamPPMAST
   | .nop            => .nop
   | .gate g         => .gate (match g with
                               | .I => .I
@@ -371,9 +371,9 @@ def PPMSymN.substE (σ : List (String × GExpr)) : PPMSymN → PPMSymN
   | .frameP P       => .frameP (P.map (fun f => ⟨f.qubit.subst σ, f.kind, f.reg⟩))
   | .frameC r       => .frameC ⟨r.neg, r.exp.subst σ,
                                 r.axis.map (fun f => ⟨f.qubit.subst σ, f.kind, f.reg⟩)⟩
-  | .cond c b       => .cond (c.subst σ) (PPMSymN.substE σ b)
-  | .app a b        => .app (PPMSymN.substE σ a) (PPMSymN.substE σ b)
-  | .embed o b      => .embed (o.subst σ) (PPMSymN.substE σ b)
+  | .cond c b       => .cond (c.subst σ) (QParamPPMAST.substE σ b)
+  | .app a b        => .app (QParamPPMAST.substE σ a) (QParamPPMAST.substE σ b)
+  | .embed o b      => .embed (o.subst σ) (QParamPPMAST.substE σ b)
   -- ⚠⚠ **THE PREDICATE IS SUBSTITUTED TOO, AND IT WAS NOT.**  This arm read `.ite p …`, leaving
   -- the guard in terms of the CALLEE'S FORMALS while the body around it had been rewritten to the
   -- caller's arguments.  `eventsIn` then evaluated that guard in the CALLER's environment, so a
@@ -382,10 +382,10 @@ def PPMSymN.substE (σ : List (String × GExpr)) : PPMSymN → PPMSymN
   -- `40_Lookup.prog`'s `unaryQROMSegCoh` is self-recursive under `if d != 0`, and with `d` never
   -- decreasing the expansion ran forever (measured: no result at a 2,000,000-frame stack).
   -- `Circ.substE` has always done this correctly (`.ite (p.subst σ) …`); the PPM copy dropped it.
-  | .ite p x y      => .ite (p.subst σ) (PPMSymN.substE σ x) (PPMSymN.substE σ y)
-  | .forRange v l h b     => .forRange v (l.subst σ) (h.subst σ) (PPMSymN.substE σ b)
-  | .forRangeH v l h b    => .forRangeH v (l.subst σ) (h.subst σ) (PPMSymN.substE σ b)
-  | .forRangeDown v h b   => .forRangeDown v (h.subst σ) (PPMSymN.substE σ b)
+  | .ite p x y      => .ite (p.subst σ) (QParamPPMAST.substE σ x) (QParamPPMAST.substE σ y)
+  | .forRange v l h b     => .forRange v (l.subst σ) (h.subst σ) (QParamPPMAST.substE σ b)
+  | .forRangeH v l h b    => .forRangeH v (l.subst σ) (h.subst σ) (QParamPPMAST.substE σ b)
+  | .forRangeDown v h b   => .forRangeDown v (h.subst σ) (QParamPPMAST.substE σ b)
   | .call nm as m   => .call nm (as.map (fun a => a.subst σ)) m
   | .prepMagic sp d => .prepMagic sp (d.subst σ)
   | .ppmRot ax e m al ah cl ch =>
@@ -396,16 +396,16 @@ def PPMSymN.substE (σ : List (String × GExpr)) : PPMSymN → PPMSymN
 structure PPMGadget where
   name   : String
   params : List String
-  body   : PPMSymN
+  body   : QParamPPMAST
 
 /-- The gadget environment a `.qppm` program is elaborated against. -/
 abbrev PPMGadgetEnv := List PPMGadget
 
 /-- Right-nested sequencing of a list of blocks. -/
-def PPMSymN.seqAll : List PPMSymN → PPMSymN
+def QParamPPMAST.seqAll : List QParamPPMAST → QParamPPMAST
   | []      => .nop
   | [p]     => p
-  | p :: ps => .app p (PPMSymN.seqAll ps)
+  | p :: ps => .app p (QParamPPMAST.seqAll ps)
 
 /-! ### The four leaf recipes, as symbolic rotations. -/
 
@@ -428,35 +428,35 @@ Structure-preserving, no evaluation.  ⚠ `.ctrl` is matched at the `Rz` body ON
 over anything else is refused, because `Gate.ctrlBy` cannot express it and silently costing the body
 unchanged is the exact under-count `costN?`'s docstring warns about. -/
 
-def Circ.toPPMSymN : Circ → Option PPMSymN
+def Circ.toQParamPPMAST : Circ → Option QParamPPMAST
   | .skip        => some .nop
   | .X q         => some (.gate (.X q))
   | .CX a b      => some (.gate (.CX a b))
   | .CCX a b c   => some (.gate (.CCX a b c))
-  | .H q         => some (PPMSymN.seqAll
-                            [ PPMSymN.rot ⟨false, .lit 2, [⟨q, PKind.z, .q⟩]⟩
-                            , PPMSymN.rot ⟨false, .lit 2, [⟨q, PKind.x, .q⟩]⟩
-                            , PPMSymN.rot ⟨false, .lit 2, [⟨q, PKind.z, .q⟩]⟩ ])
+  | .H q         => some (QParamPPMAST.seqAll
+                            [ QParamPPMAST.rot ⟨false, .lit 2, [⟨q, PKind.z, .q⟩]⟩
+                            , QParamPPMAST.rot ⟨false, .lit 2, [⟨q, PKind.x, .q⟩]⟩
+                            , QParamPPMAST.rot ⟨false, .lit 2, [⟨q, PKind.z, .q⟩]⟩ ])
   | .Rz q k      => some (.rot (rzRotSym q k))
   | .measure q c => some (.meas q c)
-  | .cif c b     => (Circ.toPPMSymN b).map (PPMSymN.cond c)
-  | .ctrl a (.Rz b k) => some (PPMSymN.seqAll ((cpRungSym k a b).map PPMSymN.rot))
+  | .cif c b     => (Circ.toQParamPPMAST b).map (QParamPPMAST.cond c)
+  | .ctrl a (.Rz b k) => some (QParamPPMAST.seqAll ((cpRungSym k a b).map QParamPPMAST.rot))
   | .ctrl _ _    => none
   | .prim _ _    => none
   -- ★ PHASE L0.  A gadget call is now STRUCTURE-PRESERVING: `.call -> .call`.  Before this the
   -- arrow refused it, so every program had to be fully inlined before it could descend -- which is
   -- fuel-bounded and loses the loop and gadget structure this layer exists to keep.
   | .call nm as m => some (.call nm as m)
-  | .embed o b   => (Circ.toPPMSymN b).map (PPMSymN.embed o)
-  | .ite p x y   => match Circ.toPPMSymN x, Circ.toPPMSymN y with
+  | .embed o b   => (Circ.toQParamPPMAST b).map (QParamPPMAST.embed o)
+  | .ite p x y   => match Circ.toQParamPPMAST x, Circ.toQParamPPMAST y with
                     | some x', some y' => some (.ite p x' y')
                     | _, _ => none
-  | .seq a b     => match Circ.toPPMSymN a, Circ.toPPMSymN b with
+  | .seq a b     => match Circ.toQParamPPMAST a, Circ.toQParamPPMAST b with
                     | some a', some b' => some (.app a' b')
                     | _, _ => none
-  | .forRange v lo hi b  => (Circ.toPPMSymN b).map (PPMSymN.forRange v lo hi)
-  | .forRangeH v lo hi b => (Circ.toPPMSymN b).map (PPMSymN.forRangeH v lo hi)
-  | .forRangeDown v hi b => (Circ.toPPMSymN b).map (PPMSymN.forRangeDown v hi)
+  | .forRange v lo hi b  => (Circ.toQParamPPMAST b).map (QParamPPMAST.forRange v lo hi)
+  | .forRangeH v lo hi b => (Circ.toQParamPPMAST b).map (QParamPPMAST.forRangeH v lo hi)
+  | .forRangeDown v hi b => (Circ.toQParamPPMAST b).map (QParamPPMAST.forRangeDown v hi)
 
 /-! ## §2c. ★★ COMPILING THE GATE LEAVES TO PPM.
 
@@ -513,8 +513,8 @@ def gateRotsSym : GateS → List RotSym
 loops, parameters and every other leaf exactly where they are.
 
 ★ THIS IS "LOCALLY COMPILE THE GATES TO PPM": the structure is untouched and only the leaves move. -/
-def PPMSymN.compileGates : PPMSymN → PPMSymN
-  | .gate g            => PPMSymN.seqAll ((gateRotsSym g).map PPMSymN.rot)
+def QParamPPMAST.compileGates : QParamPPMAST → QParamPPMAST
+  | .gate g            => QParamPPMAST.seqAll ((gateRotsSym g).map QParamPPMAST.rot)
   | .app a b           => .app a.compileGates b.compileGates
   | .cond c b          => .cond c b.compileGates
   | .embed o b         => .embed o b.compileGates
@@ -558,7 +558,7 @@ def RotSym.isPrimitive (r : RotSym) : Bool :=
 
 /-- **THE SYNTHESIS PASS.**  A parametric-angle rotation becomes a `ppmRot` that NAMES its
 resource; everything else is left exactly as it is. -/
-def PPMSymN.synthesise : PPMSymN → PPMSymN
+def QParamPPMAST.synthesise : QParamPPMAST → QParamPPMAST
   | .rot r =>
       if r.isPrimitive then .rot r
       else .ppmRot r.axis r.exp
@@ -633,7 +633,7 @@ consumes magic too, and resolving it needs the gadget environment -- which for a
 counts the magic a body draws DIRECTLY.  Anything summing over a whole program must add the
 callees' counts itself, and `callRefusals` is the existing companion that says how many calls were
 not followed. -/
-def PPMSymN.magicCountRaw : PPMSymN → GExpr
+def QParamPPMAST.magicCountRaw : QParamPPMAST → GExpr
   | .rot r              => if r.isTType then .lit 1 else .lit 0
   | .ppmRot _ _ m _ _ _ _ => m
   -- ★★ ONE, NOT ZERO -- and that is what makes the count INVARIANT UNDER `injectT`.  Before the
@@ -702,7 +702,7 @@ ground form at all, and EVERY Clifford in the corpus vanished: a `CX` is three �
     (if neg)    frame <P>
 
 ★★ TWO INDEPENDENT `when`s ARE THE XOR PARITY.  `lowerRotN` corrects this rotation with
-`.correct [c, c+1] P`, an XOR of two outcomes, and `PPMSymN` has no parity condition -- `.cond`
+`.correct [c, c+1] P`, an XOR of two outcomes, and `QParamPPMAST` has no parity condition -- `.cond`
 takes ONE site and nesting gives AND, not XOR.  But a Pauli applied twice is the identity, so
 applying `P` once per set outcome applies `P^(m0+m1) = P^(m0 XOR m1)`.  No new constructor.
 
@@ -715,8 +715,8 @@ the multi-qubit sweep.  ⚠ `|Y+>` is a STABILISER state, so it is NOT charged a
 ⚠ THE `neg` ARM IS A SEPARATE CLAIM and it is `exp(+iπP/4) ≐ exp(-iπP/4)·P`, validated §B
 (340/340).  It was previously untested at every axis and both signs; 380 of the corpus's 1032
 S-type rotations are negative, so it is not a corner. -/
-def quarterRot (a : GExpr) (m0 m1 : Nat) (r : RotSym) : PPMSymN :=
-  PPMSymN.seqAll <|
+def quarterRot (a : GExpr) (m0 m1 : Nat) (r : RotSym) : QParamPPMAST :=
+  QParamPPMAST.seqAll <|
     [ .prepMagic .yState a
     , .measP (r.axis ++ [⟨a, .z, .anc⟩]) ⟨.lit m0, .m⟩
     , .measP [⟨a, .x, .anc⟩] ⟨.lit m1, .m⟩
@@ -743,8 +743,8 @@ normalisation check could see it.  **108 of the corpus's 252 T-injections are ne
 
 ★ THE FIX IS ONE UNCONDITIONAL S†, because `exp(-iπP/8)·exp(+iπP/4) = exp(+iπP/8)` -- i.e. run the
 positive injection, which lands on `T` on every branch, then apply `S†` once.  §F: 480/480. -/
-def injectTRot (a : GExpr) (r : RotSym) : PPMSymN :=
-  PPMSymN.seqAll <|
+def injectTRot (a : GExpr) (r : RotSym) : QParamPPMAST :=
+  QParamPPMAST.seqAll <|
     [ .prepMagic .tState a
     , .measP (r.axis ++ [⟨a, .z, .anc⟩]) ⟨.lit 0, .m⟩
     , .measP [⟨a, .x, .anc⟩] ⟨.lit 1, .m⟩
@@ -773,7 +773,7 @@ rotations is what makes a PPM schedule SHORT; it is not what makes it a PPM prog
 update already says the right thing: the Clifford is not executed.  Reordering it would be a
 transformation whose correctness this layer would then owe a proof of, bought for a speed-up
 nothing here asked for. -/
-def PPMSymN.injectT : PPMSymN → PPMSymN
+def QParamPPMAST.injectT : QParamPPMAST → QParamPPMAST
   | .rot r              =>
       if r.isTType then injectTRot (.lit 0) r
       else if closedE r.exp && r.exp.eval [] [] == 1 then .frameP r.axis
@@ -852,7 +852,7 @@ abbrev CountMemo := List (String × (List String × PPMCounts))
 
 ⚠ A CALL THE MEMO CANNOT ANSWER SCORES ZERO -- a forward reference, or a gadget that CALLS
 ITSELF.  That is a genuine hole and `countsGap` reports it; it is not silently a number. -/
-def PPMSymN.countsWith (memo : CountMemo) : PPMSymN → PPMCounts
+def QParamPPMAST.countsWith (memo : CountMemo) : QParamPPMAST → PPMCounts
   | .meas _ _           => ⟨.lit 1, .lit 0, .lit 0, .lit 0⟩
   | .measP _ _          => ⟨.lit 1, .lit 0, .lit 0, .lit 0⟩
   | .frameP _           => ⟨.lit 0, .lit 1, .lit 0, .lit 0⟩
@@ -900,21 +900,21 @@ property `MagicSpecies.isMagic`'s own docstring says it wants ("an explicit matc
 
 /-- `|Y+⟩` is a stabiliser state: it costs no magic, in BOTH counters. -/
 theorem prepY_costs_no_magic (memo : CountMemo) (a : GExpr) :
-    (PPMSymN.prepMagic .yState a).magicCountRaw = .lit 0
-      ∧ ((PPMSymN.prepMagic .yState a).countsWith memo).magicT = .lit 0 :=
+    (QParamPPMAST.prepMagic .yState a).magicCountRaw = .lit 0
+      ∧ ((QParamPPMAST.prepMagic .yState a).countsWith memo).magicT = .lit 0 :=
   ⟨rfl, rfl⟩
 
 /-- ⚠ AND THE CONTROL: `|T⟩` DOES cost, in both. Without this the theorem above would also hold of
 a counter that scored everything zero. -/
 theorem prepT_costs_one_magic (memo : CountMemo) (a : GExpr) :
-    (PPMSymN.prepMagic .tState a).magicCountRaw = .lit 1
-      ∧ ((PPMSymN.prepMagic .tState a).countsWith memo).magicT = .lit 1 :=
+    (QParamPPMAST.prepMagic .tState a).magicCountRaw = .lit 1
+      ∧ ((QParamPPMAST.prepMagic .tState a).countsWith memo).magicT = .lit 1 :=
   ⟨rfl, rfl⟩
 
 /-- ★★★ **THE TWO COUNTERS CANNOT DRIFT APART ON ANY SPECIES** — including one added later. -/
 theorem magicCount_agrees_on_species (memo : CountMemo) (sp : MagicSpecies) (a : GExpr) :
-    ((PPMSymN.prepMagic sp a).countsWith memo).magicT
-      = (PPMSymN.prepMagic sp a).magicCountRaw := by
+    ((QParamPPMAST.prepMagic sp a).countsWith memo).magicT
+      = (QParamPPMAST.prepMagic sp a).magicCountRaw := by
   cases sp <;> rfl
 
 /-- One pass: each gadget counted against what this pass has produced so far, plus `seed`. -/
@@ -940,7 +940,7 @@ def buildMemo (gs : List PPMGadget) : CountMemo :=
 a gadget not yet in the memo, which is a forward reference or RECURSION.  `unaryQROMSegCoh` calls
 itself, so its count is the body's own operations and NOT its recursive descendants: a LOWER BOUND.
 A number with an unreported gap is worse than no number. -/
-def PPMSymN.countsGap (memo : CountMemo) : PPMSymN → List String
+def QParamPPMAST.countsGap (memo : CountMemo) : QParamPPMAST → List String
   | .call nm _ _        => if (memo.find? (fun e => e.1 == nm)).isSome then [] else [nm]
   | .app a b            => a.countsGap memo ++ b.countsGap memo
   | .cond _ b           => b.countsGap memo
@@ -952,7 +952,7 @@ def PPMSymN.countsGap (memo : CountMemo) : PPMSymN → List String
   | _                   => []
 
 /-- Every gadget name this body calls, directly. -/
-def PPMSymN.calleesOf : PPMSymN → List String
+def QParamPPMAST.calleesOf : QParamPPMAST → List String
   | .call nm _ _        => [nm]
   | .app a b            => a.calleesOf ++ b.calleesOf
   | .cond _ b           => b.calleesOf
@@ -995,7 +995,7 @@ def memoGaps (gs : List PPMGadget) : List (String × String) :=
 /-- ⚠ DOES THIS PROGRAM CARRY A CLIFFORD FRAME UPDATE?  The ground `PPMStmt` layer models PAULI
 frames only, so `eventsIn` DROPS these rather than mis-writing them as Paulis.  A consumer that
 grounds a program must check this first. -/
-def PPMSymN.needsCliffordFrame : PPMSymN → Bool
+def QParamPPMAST.needsCliffordFrame : QParamPPMAST → Bool
   | .frameC _           => true
   | .cond _ b           => b.needsCliffordFrame
   | .app a b            => a.needsCliffordFrame || b.needsCliffordFrame
@@ -1008,7 +1008,7 @@ def PPMSymN.needsCliffordFrame : PPMSymN → Bool
 
 /-- ★★ EVERY ROTATION STILL IN THE PROGRAM.  PPM has no rotation instruction, so after the pass
 this MUST be empty -- the emitter refuses to write a file otherwise. -/
-def PPMSymN.strayRots : PPMSymN → List RotSym
+def QParamPPMAST.strayRots : QParamPPMAST → List RotSym
   | .rot r              => [r]
   | .cond _ b           => b.strayRots
   | .app a b            => a.strayRots ++ b.strayRots
@@ -1021,7 +1021,7 @@ def PPMSymN.strayRots : PPMSymN → List RotSym
 
 /-- ⚠ DOES THIS PROGRAM USE THE `m` REGISTER?  A consumer that grounds it MUST bind `mBase` first,
 or the outcome bits land on top of the records. -/
-def PPMSymN.needsMBase : PPMSymN → Bool
+def QParamPPMAST.needsMBase : QParamPPMAST → Bool
   | .measP _ d          => d.reg == .m
   | .meas _ _           => false
   | .cond c b           => c.reg == .m || b.needsMBase
@@ -1045,7 +1045,7 @@ violate that, and this catches both:
     still owes a T-sequence.  `synthesise` routes on parametricity, so this one would slip past.
 
 ★ Returned as a LIST, not a Bool, so a refusal can say which angle. -/
-def PPMSymN.nonCliffordT : PPMSymN → List RotSym
+def QParamPPMAST.nonCliffordT : QParamPPMAST → List RotSym
   | .rot r              => if r.isPrimitive then [] else [r]
   | .app a b            => a.nonCliffordT ++ b.nonCliffordT
   | .cond _ b           => b.nonCliffordT
@@ -1057,7 +1057,7 @@ def PPMSymN.nonCliffordT : PPMSymN → List RotSym
   | _                   => []
 
 /-- The same count, folded so a reader can use it. -/
-def PPMSymN.magicCount (p : PPMSymN) : GExpr := foldE p.magicCountRaw
+def QParamPPMAST.magicCount (p : QParamPPMAST) : GExpr := foldE p.magicCountRaw
 
 /-! ## §3. THE INTERMEDIATE FORM — a flat list of PPM *events*.
 
@@ -1086,24 +1086,24 @@ inductive Event where
 
 /-- **STAGE ONE.**  Instantiate parameters; keep the block structure.  Mirrors `PPMSym.rots`
 (`Parametric.lean:69`) arm for arm, with the three new leaves. -/
-partial def PPMSymN.eventsIn (genv : PPMGadgetEnv) (env : VarEnv) (aenv : ArrEnv) (off : Nat) :
-    PPMSymN → List Event
+partial def QParamPPMAST.eventsIn (genv : PPMGadgetEnv) (env : VarEnv) (aenv : ArrEnv) (off : Nat) :
+    QParamPPMAST → List Event
   | .call nm as m =>
       -- ★ PHASE L0's ELABORATION.  A call is INLINED here, not earlier: the AST keeps the call so
       -- the printed program stays parametric, and only elaboration to ground events expands it.
       match genv.find? (fun g => g.name == nm) with
       | none   => []          -- ⚠ counted by `refusals`; never silently dropped
       | some g =>
-          let body := PPMSymN.substE (g.params.zip as) g.body
+          let body := QParamPPMAST.substE (g.params.zip as) g.body
           -- ⚠ PLACEMENT.  `shift b` composes with the offset, which is what `embed` already means.
           -- Any other map is REFUSED rather than applied wrongly -- `Circ.place`'s general case
-          -- needs a `PPMSymN.place`, which does not exist yet.
+          -- needs a `QParamPPMAST.place`, which does not exist yet.
           match m with
-          | .gen (.var v) => if v == idxVar then PPMSymN.eventsIn genv env aenv off body else []
+          | .gen (.var v) => if v == idxVar then QParamPPMAST.eventsIn genv env aenv off body else []
           | .gen (.add (.var v) e) =>
-              if v == idxVar then PPMSymN.eventsIn genv env aenv (off + e.eval env aenv) body else []
+              if v == idxVar then QParamPPMAST.eventsIn genv env aenv (off + e.eval env aenv) body else []
           | .gen (.add e (.var v)) =>
-              if v == idxVar then PPMSymN.eventsIn genv env aenv (off + e.eval env aenv) body else []
+              if v == idxVar then QParamPPMAST.eventsIn genv env aenv (off + e.eval env aenv) body else []
           | _ => []
   | .nop         => []
   | .gate g      => (gateRots (g.eval env aenv off)).map (fun r => .rot (ofRot r))
@@ -1118,17 +1118,17 @@ partial def PPMSymN.eventsIn (genv : PPMGadgetEnv) (env : VarEnv) (aenv : ArrEnv
   --   lossy one.  So it produces nothing, and the loss is reported by `needsCliffordFrame` rather
   --   than defended by a default; a consumer that grounds a program must check it first.
   | .frameC _    => []
-  | .cond c b    => [.cond (c.eval env aenv) (PPMSymN.eventsIn genv env aenv off b)]
-  | .app p q     => PPMSymN.eventsIn genv env aenv off p ++ PPMSymN.eventsIn genv env aenv off q
-  | .embed o b   => PPMSymN.eventsIn genv env aenv (off + o.eval env aenv) b
-  | .ite p x y   => if p.eval env aenv then PPMSymN.eventsIn genv env aenv off x
-                                        else PPMSymN.eventsIn genv env aenv off y
+  | .cond c b    => [.cond (c.eval env aenv) (QParamPPMAST.eventsIn genv env aenv off b)]
+  | .app p q     => QParamPPMAST.eventsIn genv env aenv off p ++ QParamPPMAST.eventsIn genv env aenv off q
+  | .embed o b   => QParamPPMAST.eventsIn genv env aenv (off + o.eval env aenv) b
+  | .ite p x y   => if p.eval env aenv then QParamPPMAST.eventsIn genv env aenv off x
+                                        else QParamPPMAST.eventsIn genv env aenv off y
   | .forRange v lo hi b =>
       (List.range (hi.eval env aenv - lo.eval env aenv)).foldl
-        (fun acc k => acc ++ PPMSymN.eventsIn genv ((v, lo.eval env aenv + k) :: env) aenv off b) []
+        (fun acc k => acc ++ QParamPPMAST.eventsIn genv ((v, lo.eval env aenv + k) :: env) aenv off b) []
   | .forRangeH v lo hi b =>
       (List.range (hi.eval env aenv - lo.eval env aenv)).foldr
-        (fun k acc => PPMSymN.eventsIn genv ((v, lo.eval env aenv + k) :: env) aenv off b ++ acc) []
+        (fun k acc => QParamPPMAST.eventsIn genv ((v, lo.eval env aenv + k) :: env) aenv off b ++ acc) []
   | .forRangeDown v hi b =>
       -- ⚠⚠ **`.reverse` IS LOAD-BEARING, AND IT WAS MISSING.**  `forRangeDown` IS the descending
       -- loop (`for n > k >= 0:`), so trip `k = hi-1` runs FIRST.  Written without the reverse,
@@ -1138,7 +1138,7 @@ partial def PPMSymN.eventsIn (genv : PPMGadgetEnv) (env : VarEnv) (aenv : ArrEnv
       -- time-reversed through the Phase L0 route, and `Shor.prog` is the file that uses it.
       -- The four `paramPPM = groundPPM` `#guard`s ride on `events` below and could not see this.
       ((List.range (hi.eval env aenv)).reverse).foldl
-        (fun acc k => acc ++ PPMSymN.eventsIn genv ((v, k) :: env) aenv off b) []
+        (fun acc k => acc ++ QParamPPMAST.eventsIn genv ((v, k) :: env) aenv off b) []
   -- ⚠⚠ A PREPARED MAGIC STATE IS INVISIBLE ON THE GROUND RAIL, and that is a REAL GAP, not a
   --   convention.  `Event` has no magic constructor, so there is nothing here to emit; the
   --   ground `PPMStmt` records only the CONSUMPTION (`useT`/`useCCZ`) and never the draw.
@@ -1163,37 +1163,37 @@ the EMPTY program while `refusalsAt` reported zero refusals.
 ⚠ This mirrors `eventsIn` arm for arm, including loop unrolling and the `ite` branch, so it counts
 the calls that THIS elaboration actually dropped — a call inside a zero-trip loop is not dropped
 and is not counted.  Pair it with `refusals` at every count; neither alone is sound. -/
-partial def PPMSymN.callRefusals (genv : PPMGadgetEnv) (env : VarEnv) (aenv : ArrEnv) :
-    PPMSymN → Nat
+partial def QParamPPMAST.callRefusals (genv : PPMGadgetEnv) (env : VarEnv) (aenv : ArrEnv) :
+    QParamPPMAST → Nat
   | .frameC _ => 0
   | .call nm as m =>
       match genv.find? (fun g => g.name == nm) with
       | none   => 1
       | some g =>
-          let body := PPMSymN.substE (g.params.zip as) g.body
+          let body := QParamPPMAST.substE (g.params.zip as) g.body
           match m with
           | .gen (.var v) =>
-              if v == idxVar then PPMSymN.callRefusals genv env aenv body else 1
+              if v == idxVar then QParamPPMAST.callRefusals genv env aenv body else 1
           | .gen (.add (.var v) _) =>
-              if v == idxVar then PPMSymN.callRefusals genv env aenv body else 1
+              if v == idxVar then QParamPPMAST.callRefusals genv env aenv body else 1
           | .gen (.add _ (.var v)) =>
-              if v == idxVar then PPMSymN.callRefusals genv env aenv body else 1
+              if v == idxVar then QParamPPMAST.callRefusals genv env aenv body else 1
           | _ => 1
   | .nop | .gate _ | .rot _ | .meas _ _ | .measP _ _ | .frameP _ => 0
-  | .cond _ b    => PPMSymN.callRefusals genv env aenv b
-  | .app p q     => PPMSymN.callRefusals genv env aenv p + PPMSymN.callRefusals genv env aenv q
-  | .embed _ b   => PPMSymN.callRefusals genv env aenv b
-  | .ite p x y   => if p.eval env aenv then PPMSymN.callRefusals genv env aenv x
-                                        else PPMSymN.callRefusals genv env aenv y
+  | .cond _ b    => QParamPPMAST.callRefusals genv env aenv b
+  | .app p q     => QParamPPMAST.callRefusals genv env aenv p + QParamPPMAST.callRefusals genv env aenv q
+  | .embed _ b   => QParamPPMAST.callRefusals genv env aenv b
+  | .ite p x y   => if p.eval env aenv then QParamPPMAST.callRefusals genv env aenv x
+                                        else QParamPPMAST.callRefusals genv env aenv y
   | .forRange v lo hi b =>
       (List.range (hi.eval env aenv - lo.eval env aenv)).foldl
-        (fun acc k => acc + PPMSymN.callRefusals genv ((v, lo.eval env aenv + k) :: env) aenv b) 0
+        (fun acc k => acc + QParamPPMAST.callRefusals genv ((v, lo.eval env aenv + k) :: env) aenv b) 0
   | .forRangeH v lo hi b =>
       (List.range (hi.eval env aenv - lo.eval env aenv)).foldl
-        (fun acc k => acc + PPMSymN.callRefusals genv ((v, lo.eval env aenv + k) :: env) aenv b) 0
+        (fun acc k => acc + QParamPPMAST.callRefusals genv ((v, lo.eval env aenv + k) :: env) aenv b) 0
   | .forRangeDown v hi b =>
       (List.range (hi.eval env aenv)).foldl
-        (fun acc k => acc + PPMSymN.callRefusals genv ((v, k) :: env) aenv b) 0
+        (fun acc k => acc + QParamPPMAST.callRefusals genv ((v, k) :: env) aenv b) 0
   -- A magic preparation contains no call, so it refuses nothing.
   | .prepMagic _ _ => 0
   -- A parametric rotation contains no call.
@@ -1203,7 +1203,7 @@ partial def PPMSymN.callRefusals (genv : PPMGadgetEnv) (env : VarEnv) (aenv : Ar
 on this function, so Phase L0 added `eventsIn` BESIDE it rather than rewriting it.  A `.call` here
 yields no events and is counted by `refusals` — use `eventsIn` with a gadget environment to expand
 one. -/
-def PPMSymN.events (env : VarEnv) (aenv : ArrEnv) (off : Nat) : PPMSymN → List Event
+def QParamPPMAST.events (env : VarEnv) (aenv : ArrEnv) (off : Nat) : QParamPPMAST → List Event
   | .call _ _ _  => []
   | .nop         => []
   | .gate g      => (gateRots (g.eval env aenv off)).map (fun r => .rot (ofRot r))
@@ -1220,20 +1220,20 @@ def PPMSymN.events (env : VarEnv) (aenv : ArrEnv) (off : Nat) : PPMSymN → List
   --   lossy one.  So it produces nothing, and the loss is reported by `needsCliffordFrame` rather
   --   than defended by a default; a consumer that grounds a program must check it first.
   | .frameC _    => []
-  | .cond c b    => [.cond (c.eval env aenv) (PPMSymN.events env aenv off b)]
-  | .app p q     => PPMSymN.events env aenv off p ++ PPMSymN.events env aenv off q
-  | .embed o b   => PPMSymN.events env aenv (off + o.eval env aenv) b
-  | .ite p x y   => if p.eval env aenv then PPMSymN.events env aenv off x
-                                        else PPMSymN.events env aenv off y
+  | .cond c b    => [.cond (c.eval env aenv) (QParamPPMAST.events env aenv off b)]
+  | .app p q     => QParamPPMAST.events env aenv off p ++ QParamPPMAST.events env aenv off q
+  | .embed o b   => QParamPPMAST.events env aenv (off + o.eval env aenv) b
+  | .ite p x y   => if p.eval env aenv then QParamPPMAST.events env aenv off x
+                                        else QParamPPMAST.events env aenv off y
   | .forRange v lo hi b =>
       (List.range (hi.eval env aenv - lo.eval env aenv)).foldl
-        (fun acc k => acc ++ PPMSymN.events ((v, lo.eval env aenv + k) :: env) aenv off b) []
+        (fun acc k => acc ++ QParamPPMAST.events ((v, lo.eval env aenv + k) :: env) aenv off b) []
   | .forRangeH v lo hi b =>
       (List.range (hi.eval env aenv - lo.eval env aenv)).foldr
-        (fun k acc => PPMSymN.events ((v, lo.eval env aenv + k) :: env) aenv off b ++ acc) []
+        (fun k acc => QParamPPMAST.events ((v, lo.eval env aenv + k) :: env) aenv off b ++ acc) []
   | .forRangeDown v hi b =>
       ((List.range (hi.eval env aenv)).reverse).foldl
-        (fun acc k => acc ++ PPMSymN.events ((v, k) :: env) aenv off b) []
+        (fun acc k => acc ++ QParamPPMAST.events ((v, k) :: env) aenv off b) []
   -- ⚠⚠ A PREPARED MAGIC STATE IS INVISIBLE ON THE GROUND RAIL, and that is a REAL GAP, not a
   --   convention.  `Event` has no magic constructor, so there is nothing here to emit; the
   --   ground `PPMStmt` records only the CONSUMPTION (`useT`/`useCCZ`) and never the draw.
@@ -1435,20 +1435,20 @@ partial def allocPool (flag poolBase poolSize : Nat) (cur : Nat) (st : Alloc) :
 /-- **★★★★★ COMPILE AND ELABORATE.**  `dataW` is the source program's wire bound: the flag sits at
 `dataW`, ancillas start at `dataW + 1`, so nothing collides with the program's own wires. -/
 def lower (env : VarEnv) (aenv : ArrEnv) (dataW : Nat) (c : Circ) : Option PPMProg :=
-  (Circ.toPPMSymN c).map (fun p =>
-    (alloc dataW ⟨dataW + 1, 0, [], 0⟩ (PPMSymN.events env aenv 0 p)).1)
+  (Circ.toQParamPPMAST c).map (fun p =>
+    (alloc dataW ⟨dataW + 1, 0, [], 0⟩ (QParamPPMAST.events env aenv 0 p)).1)
 
 /-- **★★★★★ COMPILE AND ELABORATE WITH A BOUNDED ANCILLA FOOTPRINT.**  Same program, ancillas drawn
 from `[dataW+1, dataW+1+poolSize)`.  The total wire footprint is then `dataW + 1 + poolSize`,
 independent of the program's length — which is what a device has. -/
 def lowerPooled (env : VarEnv) (aenv : ArrEnv) (dataW poolSize : Nat) (c : Circ) : Option PPMProg :=
-  (Circ.toPPMSymN c).map (fun p =>
-    (allocPool dataW (dataW + 1) poolSize 0 ⟨dataW + 1, 0, [], 0⟩ (PPMSymN.events env aenv 0 p)).1)
+  (Circ.toQParamPPMAST c).map (fun p =>
+    (allocPool dataW (dataW + 1) poolSize 0 ⟨dataW + 1, 0, [], 0⟩ (QParamPPMAST.events env aenv 0 p)).1)
 
 /-- The events a program elaborates to — exposed so the resource census and the refusal count read
 the SAME object the lowering does. -/
 def eventsOf (env : VarEnv) (aenv : ArrEnv) (c : Circ) : Option (List Event) :=
-  (Circ.toPPMSymN c).map (PPMSymN.events env aenv 0)
+  (Circ.toQParamPPMAST c).map (QParamPPMAST.events env aenv 0)
 
 /-! ## §6. THE RESOURCE CENSUS — read off the EVENTS, not off the lowering.
 
@@ -1566,13 +1566,13 @@ private def oldRoute (c : Circ) : PPMProg :=
 
 /-- ...and through the NEW one, at the same ancilla/slot origin. -/
 private def newRoute (c : Circ) : PPMProg :=
-  ((Circ.toPPMSymN c).map (fun p =>
-     lowerFlatN 40 0 ((PPMSymN.events [] [] 0 p).filterMap
+  ((Circ.toQParamPPMAST c).map (fun p =>
+     lowerFlatN 40 0 ((QParamPPMAST.events [] [] 0 p).filterMap
         (fun e => match e with | .rot r => some r | _ => none)))).getD []
 
 /-! **★★★★★ THE TWO COMPILERS AGREE ON THE VANILLA-SHOR ARITHMETIC, at four parameter tuples.**
 
-`shorArith` is `X`/`CX`/`CCX` only, so `toPPMSymN` and `toPPMSym` see the same program; this pins
+`shorArith` is `X`/`CX`/`CCX` only, so `toQParamPPMAST` and `toPPMSym` see the same program; this pins
 that the new leaf table did not perturb the old one. -/
 #guard oldRoute (shorArith 2 3 2 2) == newRoute (shorArith 2 3 2 2)
 #guard oldRoute (shorArith 2 3 1 1) == newRoute (shorArith 2 3 1 1)
@@ -1610,12 +1610,12 @@ a non-`Rz` body all give `none` rather than a silently empty program. -/
 -- ⚠ INVERTED BY PHASE L0.  These two once asserted `.call` was REFUSED; they now assert it is
 -- PRESERVED, which is the exit criterion for L0.  Rewritten rather than deleted: a phase that
 -- removes its own detector has removed the evidence it worked.
-#guard (Circ.toPPMSymN (.call "f" [] MapExpr.idM)) == some (PPMSymN.call "f" [] MapExpr.idM)
-#guard (Circ.toPPMSymN (.prim "QFTinv" [])).isNone
-#guard (Circ.toPPMSymN (.ctrl (.lit 0) (.X (.lit 1)))).isNone
-#guard (Circ.toPPMSymN (.seq (.X (.lit 0)) (.call "f" [] MapExpr.idM))).isSome
+#guard (Circ.toQParamPPMAST (.call "f" [] MapExpr.idM)) == some (QParamPPMAST.call "f" [] MapExpr.idM)
+#guard (Circ.toQParamPPMAST (.prim "QFTinv" [])).isNone
+#guard (Circ.toQParamPPMAST (.ctrl (.lit 0) (.X (.lit 1)))).isNone
+#guard (Circ.toQParamPPMAST (.seq (.X (.lit 0)) (.call "f" [] MapExpr.idM))).isSome
 -- ★ AND `.prim` IS STILL REFUSED -- the refusal set shrank by exactly one constructor, not two.
-#guard (Circ.toPPMSymN (.prim "QFTinv" [])).isNone
+#guard (Circ.toQParamPPMAST (.prim "QFTinv" [])).isNone
 
 /-! ### §7e. THE CONDITIONAL LOWERING IS REAL — and its skip branch is inert. -/
 

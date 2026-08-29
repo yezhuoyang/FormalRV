@@ -37,15 +37,15 @@ deriving instance Lean.ToExpr for GPred
 deriving instance Lean.ToExpr for FormalRV.Descent.GateS
 deriving instance Lean.ToExpr for PFactorS
 deriving instance Lean.ToExpr for RotSym
--- ⚠ needed once PPMSymN gained `call`, which carries a placement map (Phase L0).
+-- ⚠ needed once QParamPPMAST gained `call`, which carries a placement map (Phase L0).
 deriving instance Lean.ToExpr for MapExpr
-deriving instance Lean.ToExpr for PPMSymN
+deriving instance Lean.ToExpr for QParamPPMAST
 -- ⚠ needed by `qppm_file_def` below, which binds the WHOLE file rather than just its body.
 deriving instance Lean.ToExpr for PPMGadget
 deriving instance Lean.ToExpr for QppmFile
 
 /-- `qppm_def name from "FormalRV/QParamSpecPPM/QParamPPM/20_ZZmerge.qppm"` — declare
-`name : PPMSymN` AS THE PARSE of that file. -/
+`name : QParamPPMAST` AS THE PARSE of that file. -/
 syntax (name := qppmDef) "qppm_def " ident " from " str : command
 
 open Lean.Elab.Command in
@@ -63,7 +63,7 @@ def elabQppmDef : CommandElab := fun stx => do
             Lean.addAndCompile (.defnDecl {
               name        := (← getCurrNamespace) ++ nm.getId
               levelParams := []
-              type        := mkConst ``PPMSymN
+              type        := mkConst ``QParamPPMAST
               value       := val
               hints       := .abbrev
               safety      := .safe })
@@ -84,7 +84,7 @@ corpus:
     obligation: change the `.qppm`'s `resource` line and nothing notices.  ★ The rule this breaks
     is the one the corpus exists to enforce — THE OBLIGATION MUST *BE* THE PARSE.
 
-`qppm_def` is kept: a theorem pinning a program's SHAPE wants the bare `PPMSymN`. -/
+`qppm_def` is kept: a theorem pinning a program's SHAPE wants the bare `QParamPPMAST`. -/
 syntax (name := qppmFileDef) "qppm_file_def " ident " from " str : command
 
 open Lean.Elab.Command in

@@ -41,7 +41,7 @@ def Refused.total (r : Refused) : Nat := r.rot + r.pRot + r.frmC + r.cczP + r.ca
 
 /-- ⚠ A WORKLIST, for the reason `eventsIn` cannot lower `40_Lookup`: per-node recursion over a
 corpus-sized AST blows the interpreter stack.  Children are pushed onto the list instead. -/
-partial def refusedIn (acc : Refused) : List PPMSymN → Refused
+partial def refusedIn (acc : Refused) : List QParamPPMAST → Refused
   | []      => acc
   | p :: ps =>
       match p with
@@ -62,7 +62,7 @@ def pad (s : String) (w : Nat) : String := s ++ String.ofList (List.replicate (w
 ⚠ BOTH numbers are reported.  The bare one is the arrow's own reach; the inlined one is the reach
 once `.call` — a STRUCTURAL boundary, not a physical one — is removed.  Collapsing them into one
 figure would hide which of the two a future regression moved. -/
-def unitLine (genv : PPMGadgetEnv) (nm : String) (p : PPMSymN) : String × Bool × Bool × Refused :=
+def unitLine (genv : PPMGadgetEnv) (nm : String) (p : QParamPPMAST) : String × Bool × Bool × Refused :=
   let r := refusedIn {} [p]
   let bare := (toCircInlined genv 64 (.lit 1000) (.lit 2000) (.lit 999) p).isSome
   let inl  := (toCircFreshInlined genv 64 (.lit 1000) (.lit 2000) (.lit 999) p).isSome
@@ -96,10 +96,10 @@ def main : IO Unit := do
   -- ⚠⚠ SELF-TEST FIRST.  `refusedIn` returning 0 everywhere and `toCirc` returning `some`
   --   everywhere would print a perfect score.  Both are shown SEEING a refusal, including one
   --   buried under a loop and a `cond` — the shape a shallow walk misses.
-  let buried : PPMSymN :=
+  let buried : QParamPPMAST :=
     .forRange "i" (.lit 0) (.var "n") (.cond ⟨.lit 0, .m⟩ (.rot ⟨false, .lit 2, [⟨.lit 0, .z, .q⟩]⟩))
   let r := refusedIn {} [buried]
-  let sawCall := (refusedIn {} [PPMSymN.call "g" [] MapExpr.idM]).call == 1
+  let sawCall := (refusedIn {} [QParamPPMAST.call "g" [] MapExpr.idM]).call == 1
   if r.rot != 1 || !sawCall then
     IO.println s!"[self-test] ⚠ FAILED — buried rot {r.rot} (want 1), call seen {sawCall}"
     return

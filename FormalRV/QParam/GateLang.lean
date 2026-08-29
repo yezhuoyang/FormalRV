@@ -2371,3 +2371,5 @@ def Circ.instantiate (genv : GadgetEnv) (aenv : ArrEnv) : Nat → VarEnv → Cir
     -- silently yields the forward circuit, because `reverse` cannot enter a `call`.
 
 end FormalRV.Shor.Program.GateLang
+
+-- reparse-2026-08-29

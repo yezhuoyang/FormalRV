@@ -4,7 +4,7 @@
       LEAN_NUM_THREADS=4 lake env lean --run scripts/CheckQppmSpecs.lean
 
   ⚠⚠ THE EMITTER DERIVING A NUMBER IS NOT EVIDENCE THAT THE NUMBER IS RIGHT.  It derived them from
-  the `PPMSymN` it held in memory; this reads the FILE BACK OFF DISK, recounts from the PARSED
+  the `QParamPPMAST` it held in memory; this reads the FILE BACK OFF DISK, recounts from the PARSED
   program, and compares.  A printer bug, a reader bug, or a spec attached to the wrong unit all
   show up here and cannot show up in the emitter.
 
@@ -169,7 +169,7 @@ def checkFile (nm : String) : IO (Nat × List Fail) := do
     let mut fails : List Fail := []
     let mut checked := 0
     -- every gadget, then the program, against the block that names it
-    let units : List (String × PPMSymN) :=
+    let units : List (String × QParamPPMAST) :=
       (f.gadgets.map (fun g => (g.name, g.body))) ++ [("program", f.prog)]
     for (unit, body) in units do
       match f.specs.find? (fun s => s.1 == unit) with

@@ -1,7 +1,7 @@
 /-
   FormalRV.QParamPPM.Parser
   ─────────────────────────
-  **THE QParamPPM READER — `.qppm` text in, `PPMSymN` out.**
+  **THE QParamPPM READER — `.qppm` text in, `QParamPPMAST` out.**
 
   ## ★★ WHAT IS REUSED, AND WHY THAT IS THE POINT
 
@@ -22,21 +22,21 @@
 
   ## What is NOT shared: the leaves
 
-      measure <P> -> c[e]      a Pauli-product measurement into slot `e`   (PPMSymN.measP)
-      frame <P>                a Pauli-frame update                        (PPMSymN.frameP)
-      gate X[q] | CX[a,b] | CCX[a,b,c]     a reversible leaf               (PPMSymN.gate)
-      rot <P> by [-]pi/2^e     a rotation leaf                             (PPMSymN.rot)
-      when c[e]: <stmt>        the outcome-conditioned form                (PPMSymN.cond)
-      @ shift(e): <stmt>       placement                                   (PPMSymN.embed)
-      for lo <= v < hi:        the loop                                    (PPMSymN.forRange)
-      name(args) @ map         a GADGET CALL                               (PPMSymN.call)
+      measure <P> -> c[e]      a Pauli-product measurement into slot `e`   (QParamPPMAST.measP)
+      frame <P>                a Pauli-frame update                        (QParamPPMAST.frameP)
+      gate X[q] | CX[a,b] | CCX[a,b,c]     a reversible leaf               (QParamPPMAST.gate)
+      rot <P> by [-]pi/2^e     a rotation leaf                             (QParamPPMAST.rot)
+      when c[e]: <stmt>        the outcome-conditioned form                (QParamPPMAST.cond)
+      @ shift(e): <stmt>       placement                                   (QParamPPMAST.embed)
+      for lo <= v < hi:        the loop                                    (QParamPPMAST.forRange)
+      name(args) @ map         a GADGET CALL                               (QParamPPMAST.call)
 
   A Pauli product is juxtaposed factors: `Z[0]Z[1]`, `X[i]`.
 
-  ★★ **ONE LANGUAGE AT THIS LAYER, AND THE GRAMMAR IS NOW TOTAL OVER IT.**  `Body = PPMSymN`, so
+  ★★ **ONE LANGUAGE AT THIS LAYER, AND THE GRAMMAR IS NOW TOTAL OVER IT.**  `Body = QParamPPMAST`, so
   the `.qppm` surface and the descent AST are the SAME object — that is why the syntax ratchet did
   not grow when this layer was added.  But the grammar was not total over it: `.gate` and `.rot` had
-  NO production, so a program `Circ.toPPMSymN` produced could be built and not written down.  That
+  NO production, so a program `Circ.toQParamPPMAST` produced could be built and not written down.  That
   is what forced the corpus through `eventsIn` (the INLINER) instead, which flattened every gadget
   and every loop — `20_Grover.prog`'s 7 gadgets and 11 loops became 0 and 0.
 
@@ -112,20 +112,20 @@ def parsePauli (s : String) : Except String (List PFactorS) :=
 
 /-! ## §2. Statements.
 
-⚠ Every leaf is a `RotSym`-free measurement/frame form.  `PPMSymN.rot` exists and this grammar does
+⚠ Every leaf is a `RotSym`-free measurement/frame form.  `QParamPPMAST.rot` exists and this grammar does
 NOT expose it: a rotation at symbolic depth is what the `Circ → PPM` compiler EMITS, not something a
 human writes at this layer, and a surface production for it would invite hand-written rotations that
 no `Circ` ever produced. -/
 
 /-- **`measure <P> -> c[e]`** — a Pauli-PRODUCT measurement.
-⚠ This used to be REFUSED.  `PPMSymN` had only single-wire `meas`, so the parametric layer could
-not express its own ground layer's principal leaf; `PPMSymN.measP` was added for exactly this. -/
+⚠ This used to be REFUSED.  `QParamPPMAST` had only single-wire `meas`, so the parametric layer could
+not express its own ground layer's principal leaf; `QParamPPMAST.measP` was added for exactly this. -/
 def measStmt (P : List PFactorS) (dst : CSite) : Except String Body :=
   if P.isEmpty then .error "`measure` needs at least one Pauli factor" else .ok (.measP P dst)
 
 /-- **`gate X[q]` / `gate CX[a,b]` / `gate CCX[a,b,c]`** — the reversible leaf.
 
-⚠ `Circ.toPPMSymN` maps `.X`/`.CX`/`.CCX` straight to `PPMSymN.gate`, so without this production a
+⚠ `Circ.toQParamPPMAST` maps `.X`/`.CX`/`.CCX` straight to `QParamPPMAST.gate`, so without this production a
 gadget body containing a single CNOT was unprintable. -/
 def gateStmt (nm : String) (args : List GExpr) : Except String Body :=
   match nm, args with
@@ -139,7 +139,7 @@ def gateStmt (nm : String) (args : List GExpr) : Except String Body :=
 
 /-- **`rot <P> by [-]pi/2^e`** — a rotation leaf.
 
-⚠ `Circ.toPPMSymN` lowers `H q` to THREE of these (the Z-X-Z Euler decomposition at `e = 2`) and
+⚠ `Circ.toQParamPPMAST` lowers `H q` to THREE of these (the Z-X-Z Euler decomposition at `e = 2`) and
 `Rz q k` to one, so this is the production that makes a Clifford+T gadget body printable. -/
 def rotStmt (neg : Bool) (exp : GExpr) (P : List PFactorS) : Except String Body :=
   if P.isEmpty then .error "`rot` needs at least one Pauli factor"

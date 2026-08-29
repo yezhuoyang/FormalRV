@@ -1,14 +1,14 @@
 /-
   FormalRV.QParamQEC.Lower
   ────────────────────────
-  **THE LOWERING: `PPMSymN` → `QECProg`, STRUCTURE PRESERVED.  Loops stay loops, calls stay calls,
+  **THE LOWERING: `QParamPPMAST` → `QECProg`, STRUCTURE PRESERVED.  Loops stay loops, calls stay calls,
   and every erasure is COUNTED.**
 
   Definitions only (house rule: spec ⟂ proof).
 
   ## §A. WHAT THIS IS, AND WHAT IT REFUSES TO BE
 
-  `PPMSymN` (`Descent/CoherentPPM.lean:276`) has 19 arms; `QECProg`
+  `QParamPPMAST` (`Descent/CoherentPPM.lean:276`) has 19 arms; `QECProg`
   (`QEC/Kernel/Syntax.lean:241`) has FOUR — `skip | stmt | seq | forRange` — and gains none here.
   `if` and a gadget `call` are DERIVED, by `File.iteProg` and `File.callProg`
   (`QParamQEC/File.lean:139,152`), which already exist and are reused verbatim.  The index
@@ -32,7 +32,7 @@
 
   ## §B. THE ARM-BY-ARM MAP, AND THE JUSTIFICATION FOR EACH
 
-  | `PPMSymN` | `QECProg` | why |
+  | `QParamPPMAST` | `QECProg` | why |
   |---|---|---|
   | `nop` | `.skip` | — |
   | `app a b` | `.seq`, skip-absorbing | §C |
@@ -50,7 +50,7 @@
   | `gate`, `rot` | **REFUSED** | §K |
   | `embed` | **REFUSED** | §L |
 
-  `useT` / `useCCZ` / `correct` / `record` are arms of the GROUND `PPMStmt`, not of `PPMSymN`, so
+  `useT` / `useCCZ` / `correct` / `record` are arms of the GROUND `PPMStmt`, not of `QParamPPMAST`, so
   they cannot appear here.  Their parametric counterparts are `prepMagic .tState` /
   `prepMagic .cczState` (§H) and `frameP` (§J), and those are the arms that carry them.
 
@@ -146,7 +146,7 @@
 
   ## §F. `cond` — THE ONE RUNTIME-ADAPTIVE PRIMITIVE, AND WHAT HAPPENS WHEN IT DOES NOT FIT
 
-  `PPMSymN.cond c body` runs `body` when classical bit `c` is set.  `QECStmt.condMerge sel tT tE`
+  `QParamPPMAST.cond c body` runs `body` when classical bit `c` is set.  `QECStmt.condMerge sel tT tE`
   (`Syntax.lean:183`) chooses BETWEEN TWO MERGE TARGETS by the XOR-parity of `sel`.  Three cases:
 
   1. **`body` is a single `measP` with ≥ 2 factors** → EXACT.  Emit the §E block with
@@ -257,10 +257,10 @@
 
   * `gate` is `X`/`CX`/`CCX` — a `CCX` is not free, it costs magic, and lowering it to `.skip`
     would be a magic state nobody paid for.  It is a CIRCUIT leaf that has not been compiled;
-    `PPMSymN.compileGates` (`CoherentPPM.lean:518`) is the pass that removes it.
+    `QParamPPMAST.compileGates` (`CoherentPPM.lean:518`) is the pass that removes it.
   * `rot` at symbolic `exp` has no fixed Clifford+T decomposition — that is the stated reason
     `ppmRot` exists (`CoherentPPM.lean:321-326`) — and at depth ≤ 2 it is Clifford while at depth
-    ≥ 3 it is not, a distinction no symbolic `exp` settles.  `PPMSymN.synthesise`
+    ≥ 3 it is not, a distinction no symbolic `exp` settles.  `QParamPPMAST.synthesise`
     (`CoherentPPM.lean:568`) is the pass that removes it, and `strayRots` (`:980`) is the check that
     it did.
 
@@ -268,7 +268,7 @@
 
   ## §L. `embed` IS REFUSED BECAUSE THERE IS NO FLAT WIRE SPACE TO SHIFT
 
-  `PPMSymN.embed off body` adds `off` to every `q`-register wire index in `body`
+  `QParamPPMAST.embed off body` adds `off` to every `q`-register wire index in `body`
   (`CoherentPPM.lean:127-130`).  A `.qec` address is `family[block][logical]` (`File.lean:62-66`);
   adding an integer to it is not an operation, because the three components are not one number.
 
@@ -308,7 +308,7 @@ open FormalRV.QEC.Kernel (QECStmt QECProg RegionE LFactor LTarget)
 open FormalRV.PPM.Prog (PKind)
 open FormalRV.Shor.Program.GateLang (GExpr GPred MapExpr)
 open FormalRV.Descent.CoherentPPM
-  (PPMSymN PPMGadget PFactorS PReg CReg CSite MagicSpecies)
+  (QParamPPMAST PPMGadget PFactorS PReg CReg CSite MagicSpecies)
 open FormalRV.QParamQEC.File (iteProg callProg seqAll)
 
 /-! ## §1. Sequencing that absorbs `skip`.
@@ -605,7 +605,7 @@ def lowerMeasP (C : LowerCtx) (P : List PFactorS) (dst : CSite) (sel : Option Id
   let _ ← ofCSite C dst
   match P with
   | [] =>
-      .error "PPMSymN.measP with an EMPTY Pauli product — the identity is not a measurement, and \
+      .error "QParamPPMAST.measP with an EMPTY Pauli product — the identity is not a measurement, and \
 the .qec emitter's habit of defaulting an empty product to `Q[0][0]` is a fabricated address"
   | [f] =>
       -- §E: one factor is not a merge.  `canMerge` (ResourceKernel.lean:263) needs 2 ≤ ps.length.
@@ -637,7 +637,7 @@ ResourceKernel.lean:263).  There is no conditional single-patch readout in QECSt
       --     `QEC/LatticeSurgery/{MixedMergeCSS,FaithfulMixedMerge}.lean` handle the mixed-axis
       --     case this arm DOES accept.  Connecting them is the work; guessing is not.
       if P.any (fun f => f.kind matches PKind.y) then
-        .error "PPMSymN.measP with a `Y` factor.  A plain merge measures the product of its seam checks, and a Y needs both the X and Z logical representatives of the same patch — which requires a TWIST (weight-5 stabilizer, twist-aware decoder) or the TWIST-FREE two-interval reduction. Neither is implemented here.  See QEC/Gidney21/YByEdgeTracking.lean for the intended route."
+        .error "QParamPPMAST.measP with a `Y` factor.  A plain merge measures the product of its seam checks, and a Y needs both the X and Z logical representatives of the same patch — which requires a TWIST (weight-5 stabilizer, twist-aware decoder) or the TWIST-FREE two-interval reduction. Neither is implemented here.  See QEC/Gidney21/YByEdgeTracking.lean for the intended route."
       else do
       let t ← P.mapM (ofFactor C)
       let dr : Drops :=
@@ -665,18 +665,18 @@ def LoweredEnv.find (lg : LoweredEnv) (nm : String) : Option Lowered :=
 
 /-! ## §9. ★★ THE WALK.
 
-Structurally recursive on the `PPMSymN`.  `n` is a fresh-binder counter: `iteProg` and `callProg`
+Structurally recursive on the `QParamPPMAST`.  `n` is a fresh-binder counter: `iteProg` and `callProg`
 name their binders `#g<n>`, `#e<n>`, `#a<n>$k`, and `File.lean`'s `clean` strips everything from
 `#` to end of line, so **no source line can name one** and no user index can capture one.  The
 counter makes the names unique as well as unforgeable, so the printed program is readable.
 
-⚠ TOTAL OVER ALL NINETEEN `PPMSymN` ARMS, with NO catch-all.  A catch-all is what would let a new
-`PPMSymN` constructor lower to `.skip` — costing nothing — the day it is added. -/
+⚠ TOTAL OVER ALL NINETEEN `QParamPPMAST` ARMS, with NO catch-all.  A catch-all is what would let a new
+`QParamPPMAST` constructor lower to `.skip` — costing nothing — the day it is added. -/
 
 /-- **THE LOWERING.**  `declared` is every gadget NAME the file declares; `lg` is the gadgets
 already lowered.  Returns the program, its ledger, and the next fresh binder id. -/
 def lowerIn (C : LowerCtx) (declared : List String) (lg : LoweredEnv) (n : Nat) :
-    PPMSymN → Except String (QECProg × Drops × Nat)
+    QParamPPMAST → Except String (QECProg × Drops × Nat)
   -- ── structure ──────────────────────────────────────────────────────────────────────────────
   | .nop => .ok (.skip, Drops.zero, n)
   | .app a b => do
@@ -709,7 +709,7 @@ def lowerIn (C : LowerCtx) (declared : List String) (lg : LoweredEnv) (n : Nat) 
       return (iteProg n g px py, dx.add dy, n2)
   | .call nm args mp =>
     if !mp.isId then
-      .error s!"PPMSymN.call `{nm}` carries a NON-IDENTITY placement map `{mp.pretty}`.  A .qec \
+      .error s!"QParamPPMAST.call `{nm}` carries a NON-IDENTITY placement map `{mp.pretty}`.  A .qec \
 address is family[block][logical] (File.lean:62-66); a wire map is a function on a FLAT index \
 space, and there is no flat wire space at this layer to map.  Rewrite the placement as an extra \
 formal at the .qppm layer — see the module header, §L."
@@ -718,7 +718,7 @@ formal at the .qppm layer — see the module header, §L."
       match LoweredEnv.find lg nm with
       | some (_, formals, body, dr) =>
           if formals.length != as.length then
-            .error s!"PPMSymN.call `{nm}` passes {as.length} argument(s) to a gadget declaring \
+            .error s!"QParamPPMAST.call `{nm}` passes {as.length} argument(s) to a gadget declaring \
 {formals.length} formal(s).  ⚠ callProg (File.lean:159-160) reads them with `args.getD k (.lit 0)` \
 and `formals.getD k \"_\"`, so an unchecked arity mismatch binds a missing argument to ZERO — a \
 wire index of 0 with no error anywhere."
@@ -731,13 +731,13 @@ wire index of 0 with no error anywhere."
             return (QECProg.call nm as, dr, n + 1)
       | none =>
           if declared.contains nm then
-            .error s!"PPMSymN.call `{nm}`: the gadget IS declared but could not be lowered before \
+            .error s!"QParamPPMAST.call `{nm}`: the gadget IS declared but could not be lowered before \
 this call site, which means the call graph is CYCLIC (40_Lookup.qppm's `unaryQROMSegCoh` calls \
 itself at d-1).  QECProg is skip|stmt|seq|forRange — no call node and no fixpoint — so a recursive \
 gadget lowers only by unrolling to a NUMERAL fuel, past which the QEC program is a DIFFERENT \
 program.  Refused rather than unrolled."
           else
-            .error s!"PPMSymN.call `{nm}`: UNDECLARED gadget.  ⚠ At the PPM layer the miss arm is \
+            .error s!"QParamPPMAST.call `{nm}`: UNDECLARED gadget.  ⚠ At the PPM layer the miss arm is \
 `| none => .lit 0` (CoherentPPM.lean:654) — a call to a name nobody defined expands to a program \
 that costs NOTHING.  A .qec file has a declaration section, so it can know better."
   -- §F ──────────────────────────────────────────────────────────────────────────────────────
@@ -814,18 +814,18 @@ that costs NOTHING.  A .qec file has a declaration section, so it can know bette
   | .frameC _ => .ok (.skip, { Drops.zero with frameC := 1 }, n)
   -- §K ──────────────────────────────────────────────────────────────────────────────────────
   | .gate _ =>
-      .error "PPMSymN.gate has no QEC image.  X/CX/CCX are CIRCUIT leaves that have not been \
+      .error "QParamPPMAST.gate has no QEC image.  X/CX/CCX are CIRCUIT leaves that have not been \
 compiled to Pauli-product form; a CCX is not free — it costs magic — so lowering one to .skip would \
-be a magic state nobody paid for.  Run PPMSymN.compileGates (CoherentPPM.lean:518) first."
+be a magic state nobody paid for.  Run QParamPPMAST.compileGates (CoherentPPM.lean:518) first."
   | .rot r =>
-      .error s!"PPMSymN.rot has no QEC image: a rotation at symbolic depth pi/2^({r.exp.pretty}) \
+      .error s!"QParamPPMAST.rot has no QEC image: a rotation at symbolic depth pi/2^({r.exp.pretty}) \
 has no fixed Clifford+T decomposition (CoherentPPM.lean:321-326), and depth <= 2 is Clifford while \
-depth >= 3 is not — a distinction no symbolic exponent settles.  Run PPMSymN.synthesise \
-(CoherentPPM.lean:568) first; PPMSymN.strayRots (:980) is the check that it worked.  A rotation \
-whose angle really is a parameter is PPMSymN.ppmRot, which this module DOES lower."
+depth >= 3 is not — a distinction no symbolic exponent settles.  Run QParamPPMAST.synthesise \
+(CoherentPPM.lean:568) first; QParamPPMAST.strayRots (:980) is the check that it worked.  A rotation \
+whose angle really is a parameter is QParamPPMAST.ppmRot, which this module DOES lower."
   -- §L ──────────────────────────────────────────────────────────────────────────────────────
   | .embed off _ =>
-      .error s!"PPMSymN.embed (`@ shift({off.pretty})`) has no QEC image.  A .qec address is \
+      .error s!"QParamPPMAST.embed (`@ shift({off.pretty})`) has no QEC image.  A .qec address is \
 family[block][logical] (File.lean:62-66) — three components, not one number — so there is NO FLAT \
 WIRE SPACE to shift and adding an offset to an address is not an operation.  ⚠ This is EFFORT, not \
 impossibility: every embed site in the corpus carries a BARE PARAMETER offset, so `@ shift(b): \
@@ -876,13 +876,13 @@ input."
 /-- **THE LOWERING, WITH ITS LEDGER.**  ★ This is the entry point a checked rail must use: §A's
 rule is that a drop which is not counted is the defect, and this is the only signature that returns
 the count. -/
-def lowerWith (C : LowerCtx) (genv : List PPMGadget) (p : PPMSymN) :
+def lowerWith (C : LowerCtx) (genv : List PPMGadget) (p : QParamPPMAST) :
     Except String (QECProg × Drops) := do
   let lg ← lowerEnvOf C genv
   let (prog, dr, _) ← lowerIn C (genv.map PPMGadget.name) lg 0 p
   return (prog, dr)
 
-/-- **THE LOWERING.**  `PPMSymN → QECProg`, structure preserved.
+/-- **THE LOWERING.**  `QParamPPMAST → QECProg`, structure preserved.
 
 ⚠⚠ **THIS SIGNATURE DISCARDS THE LEDGER, AND THAT IS WHY `lowerWith` EXISTS.**  A caller that uses
 this one gets a `QECProg` with no report of what was erased — 949 frame updates, 446 axes, every
@@ -891,12 +891,12 @@ genuinely not wanted, and use `dropsOf` if it is wanted later.
 
 ⚠ It also pins the whole floorplan and the ancilla model to `LowerCtx.ofDistance d`, whose
 placeholder regions the reference monitor will refuse.  See `LowerCtx.ofDistance`. -/
-def lowerBody (genv : List PPMGadget) (d : Nat) : PPMSymN → Except String QECProg :=
+def lowerBody (genv : List PPMGadget) (d : Nat) : QParamPPMAST → Except String QECProg :=
   fun p => (lowerWith (LowerCtx.ofDistance d) genv p).map Prod.fst
 
 /-- The ledger alone, for a caller that already has the program.  ★ Computed by the SAME walk, so
 it cannot disagree with what `lowerWith` reported; it is not a second census. -/
-def dropsOf (C : LowerCtx) (genv : List PPMGadget) (p : PPMSymN) : Except String Drops :=
+def dropsOf (C : LowerCtx) (genv : List PPMGadget) (p : QParamPPMAST) : Except String Drops :=
   (lowerWith C genv p).map Prod.snd
 
 end FormalRV.QParamQEC

@@ -58,7 +58,7 @@ def census (ws : List Nat) : Nat × Nat × Nat × Nat × Nat :=
 
 /-- ★ The `m` region starts at 2000 here, so an allocated slot is `≥ 2000` and a source record
 (`c`) is below it.  Both are counted, separately. -/
-def probeUnit (genv : PPMGadgetEnv) (nm : String) (p : PPMSymN) : Option (Nat × Nat × Nat) :=
+def probeUnit (genv : PPMGadgetEnv) (nm : String) (p : QParamPPMAST) : Option (Nat × Nat × Nat) :=
   match toCircFreshInlined genv 64 (.lit 1000) (.lit 2000) (.lit 999) p with
   | none   => none
   | some c =>

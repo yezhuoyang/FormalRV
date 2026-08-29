@@ -6,11 +6,11 @@
   Writes `FormalRV/PPM/Examples/*.qppm`: each `.prog` compiled to PPM by lowering ONLY THE LEAVES.
 
   ⚠⚠ THIS REPLACES AN EMITTER THAT INLINED.  The previous `.ppm` corpus went through
-  `PPMSymN.eventsIn`, which substitutes every gadget call and unrolls every loop: `20_Grover.prog`'s
+  `QParamPPMAST.eventsIn`, which substitutes every gadget call and unrolls every loop: `20_Grover.prog`'s
   SEVEN gadgets and ELEVEN loops came out as ZERO and ZERO.  The artifact was a flattened trace of
   one parameter point, not a compilation of the program.
 
-  ★ `Circ.toPPMSymN` is the correct arrow and needs no help: `.call -> .call`, `forRange ->
+  ★ `Circ.toQParamPPMAST` is the correct arrow and needs no help: `.call -> .call`, `forRange ->
   forRange`, and only the leaves move -- `H q` to three `rot` (Z-X-Z), `Rz q k` to one, `X`/`CX`/
   `CCX` to `gate`, `measure` to `meas`, `cif` to `cond`.
 
@@ -34,7 +34,7 @@ open FormalRV.QParamPPM
 open FormalRV.QParamSpecPPM.SourceSpecs
 
 /-- Count gadget calls and loops, so the round-trip compares STRUCTURE and not just bytes. -/
-partial def shape : PPMSymN → Nat × Nat
+partial def shape : QParamPPMAST → Nat × Nat
   | .call _ _ _        => (1, 0)
   | .forRange _ _ _ b  => let (c, l) := shape b; (c, l + 1)
   | .forRangeH _ _ _ b => let (c, l) := shape b; (c, l + 1)
@@ -73,14 +73,14 @@ def emit (nm : String) : IO Unit := do
     --     application per pipeline, and this is it.
     let pf := Exercise.Parser.resolveRecArgs pf0
     -- every gadget body, lowered LOCALLY; nothing inlined
-    -- ★★ `compileGates` IS THE "TO PPM" STEP.  `toPPMSymN` keeps the structure and lowers the
+    -- ★★ `compileGates` IS THE "TO PPM" STEP.  `toQParamPPMAST` keeps the structure and lowers the
     --   leaves to `gate`/`rot`; a `gate CX q[a], q[b]` is still an UNCOMPILED GATE sitting in a PPM
     --   program.  This turns each one into the Pauli rotations it is -- a CNOT is three π/4
     --   rotations -- using the symbolic mirror of the repo's verified `GateDictionary`.
     let gs : List PPMGadget := pf.gadgets.filterMap (fun g =>
-      (Circ.toPPMSymN g.body).map (fun b => ⟨g.name, g.params, b.compileGates.synthesise.injectT⟩))
-    match (Circ.toPPMSymN pf.prog).map (fun p => p.compileGates.synthesise.injectT) with
-    | none => IO.println s!"{nm}: toPPMSymN refused the top-level program"
+      (Circ.toQParamPPMAST g.body).map (fun b => ⟨g.name, g.params, b.compileGates.synthesise.injectT⟩))
+    match (Circ.toQParamPPMAST pf.prog).map (fun p => p.compileGates.synthesise.injectT) with
+    | none => IO.println s!"{nm}: toQParamPPMAST refused the top-level program"
     | some prog =>
       -- ★★ THE QParamSpecPPM SPEC, DERIVED FROM THE PROGRAM -- never hand-written.
       --   Every key is COUNTED off the parametric program with calls resolved through the gadget
@@ -107,7 +107,7 @@ def emit (nm : String) : IO Unit := do
       -- ★★ ONE SPEC PER UNIT, WITH ITS SEMANTICS — not resource alone.
       --
       -- ★ THE SEMANTIC CLAUSES ARE INHERITED VERBATIM, and that is correctness, not laziness:
-      --   `toPPMSymN` compiles the SAME circuit, so the states a gadget assumes and ensures are
+      --   `toQParamPPMAST` compiles the SAME circuit, so the states a gadget assumes and ensures are
       --   unchanged by lowering it.  Re-deriving them here would be inventing a second statement
       --   of the same thing — the duplication this project forbids.
       --
@@ -238,19 +238,19 @@ first divergence {d}"
 corpus, which is the RESULT -- and is also exactly what a detector that never looks would return.
 So it is shown catching both violations it exists for before the corpus is trusted to pass it. -/
 def selfTest : IO Bool := do
-  let fine   := PPMSymN.rot ⟨false, .lit 3, [⟨.var "q", .z, .q⟩]⟩              -- π/8: legal
-  let deep   := PPMSymN.rot ⟨false, .lit 5, [⟨.var "q", .z, .q⟩]⟩              -- π/32: closed, NOT primitive
-  let param  := PPMSymN.rot ⟨false, .var "k", [⟨.var "q", .z, .q⟩]⟩            -- parametric: should be ppmRot
-  let buried := PPMSymN.forRange "i" (.lit 0) (.var "n") (.cond ⟨.lit 0, .c⟩ deep)  -- and it looks INSIDE
+  let fine   := QParamPPMAST.rot ⟨false, .lit 3, [⟨.var "q", .z, .q⟩]⟩              -- π/8: legal
+  let deep   := QParamPPMAST.rot ⟨false, .lit 5, [⟨.var "q", .z, .q⟩]⟩              -- π/32: closed, NOT primitive
+  let param  := QParamPPMAST.rot ⟨false, .var "k", [⟨.var "q", .z, .q⟩]⟩            -- parametric: should be ppmRot
+  let buried := QParamPPMAST.forRange "i" (.lit 0) (.var "n") (.cond ⟨.lit 0, .c⟩ deep)  -- and it looks INSIDE
   let ok := fine.nonCliffordT.isEmpty && deep.nonCliffordT.length == 1
             && param.nonCliffordT.length == 1 && buried.nonCliffordT.length == 1
   -- ★★ AND THE NO-ROTATION GATE.  PPM has no rotation instruction, so `strayRots` returning `[]`
   --   on the corpus is the RESULT -- and also what a detector that never looked would return.
   --   Each angle class the pass must remove is shown BEING removed, and the detector is shown
   --   SEEING one before the pass runs.
-  let pauli  := PPMSymN.rot ⟨false, .lit 1, [⟨.var "q", .z, .q⟩]⟩      -- π/2: the Pauli itself
-  let sType  := PPMSymN.rot ⟨true,  .lit 2, [⟨.var "q", .z, .q⟩]⟩      -- π/4: S-type Clifford
-  let nested := PPMSymN.forRange "i" (.lit 0) (.var "n") (.cond ⟨.lit 0, .c⟩ sType)
+  let pauli  := QParamPPMAST.rot ⟨false, .lit 1, [⟨.var "q", .z, .q⟩]⟩      -- π/2: the Pauli itself
+  let sType  := QParamPPMAST.rot ⟨true,  .lit 2, [⟨.var "q", .z, .q⟩]⟩      -- π/4: S-type Clifford
+  let nested := QParamPPMAST.forRange "i" (.lit 0) (.var "n") (.cond ⟨.lit 0, .c⟩ sType)
   let sees   := pauli.strayRots.length == 1 && sType.strayRots.length == 1
                 && fine.strayRots.length == 1 && nested.strayRots.length == 1
   let clears := pauli.injectT.strayRots.isEmpty && sType.injectT.strayRots.isEmpty

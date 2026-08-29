@@ -12,7 +12,7 @@
   ```
    .prog ──parse──▸ Circ ─────────────────Circ.toBaseCom──────────────▸ BaseCom
      │               │                                                     ▲
-     │               └─toPPMSymN;compileGates;synthesise;injectT─▸ PPMSymN ─┘
+     │               └─toQParamPPMAST;compileGates;synthesise;injectT─▸ QParamPPMAST ─┘
      │                                                            toCircFresh
      └── SpecBlock ──specTriple──▸ the .prog obligation ──TRANSPORT──▸ the .qppm one
   ```
@@ -23,7 +23,7 @@
   the Lean was written — or a structure-preserving passthrough.
 
   ★ AND THE COMPOSITE IS NOT THE IDENTITY, WHICH IS WHAT GIVES THE OBLIGATION CONTENT.
-  `toPPMSymN;compileGates;injectT` turns an `H` into a measurement gadget against a `|Y+⟩` ancilla;
+  `toQParamPPMAST;compileGates;injectT` turns an `H` into a measurement gadget against a `|Y+⟩` ancilla;
   `toCircFresh` sends THAT to measurements and conditional Paulis, not back to `H`.
 
   ## ★★ `toCircFresh`, NEVER PLAIN `toCirc`
@@ -78,7 +78,7 @@ for it would be fabricated.  An obligation about a program containing one is uns
 and `ppmSpecSat` below is FALSE for such a program rather than vacuously true, because it demands
 the lowering SUCCEED. -/
 noncomputable def ppmDenote (genv : PPMGadgetEnv) (ifuel : Nat) (aenv : ArrEnv) (dim : Nat)
-    (ancBase mBase measAnc : GExpr) (env : VarEnv) (p : PPMSymN) : Option (BaseCom dim) :=
+    (ancBase mBase measAnc : GExpr) (env : VarEnv) (p : QParamPPMAST) : Option (BaseCom dim) :=
   (toCircFreshInlined genv ifuel ancBase mBase measAnc p).bind
     (fun c => c.toBaseCom aenv dim env 0)
 
@@ -147,7 +147,7 @@ this true and empty.  `ppmSpecSat_nonvacuous` below is the companion obligation,
 be reported as proved without it. -/
 noncomputable def ppmSpecSat (b : SpecBlock) (de : DefEnv) (fuel : Nat)
     (genv : PPMGadgetEnv) (ifuel : Nat) (aenv : ArrEnv)
-    (ancBase mBase measAnc : GExpr) (p : PPMSymN) : Prop :=
+    (ancBase mBase measAnc : GExpr) (p : QParamPPMAST) : Prop :=
   ∀ (dim : Nat) (env : VarEnv),
     b.pre de fuel (ctxOfEnv dim env) →
       ∃ C : BaseCom dim,
@@ -191,7 +191,7 @@ obligation is discharged".  Conflating those two is how this lane has three time
 correctness. -/
 theorem ppmSpecSat_of_denote_eq
     {b : SpecBlock} {de : DefEnv} {fuel : Nat} {genv : PPMGadgetEnv} {ifuel : Nat}
-    {aenv : ArrEnv} {ancBase mBase measAnc : GExpr} {p : PPMSymN}
+    {aenv : ArrEnv} {ancBase mBase measAnc : GExpr} {p : QParamPPMAST}
     {src : Circ}
     -- the two lowerings agree, at every dimension and environment
     (hAgree : ∀ (dim : Nat) (env : VarEnv),
@@ -218,7 +218,7 @@ lowering succeed, so a refused leaf makes it FALSE, not vacuously true.  This is
 keeps `ppmRot`'s 13 corpus sites from silently counting as proved. -/
 theorem ppmSpecSat_false_of_denote_none
     {b : SpecBlock} {de : DefEnv} {fuel : Nat} {genv : PPMGadgetEnv} {ifuel : Nat}
-    {aenv : ArrEnv} {ancBase mBase measAnc : GExpr} {p : PPMSymN}
+    {aenv : ArrEnv} {ancBase mBase measAnc : GExpr} {p : QParamPPMAST}
     (dim : Nat) (env : VarEnv)
     (hpre : b.pre de fuel (ctxOfEnv dim env))
     (hnone : ppmDenote genv ifuel aenv dim ancBase mBase measAnc env p = none) :

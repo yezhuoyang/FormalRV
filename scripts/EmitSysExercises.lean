@@ -5,7 +5,7 @@
 
   Writes `FormalRV/System/Exercises/*.sysprog`: each corpus example carried all the way down —
 
-      .prog → Circ → PPMSymN → PPM → surfaceSerial d → LayeredPPM → SysProg → listing
+      .prog → Circ → QParamPPMAST → PPM → surfaceSerial d → LayeredPPM → SysProg → listing
 
   — where every line is a SYSTEM CALL (`measure`, `decode_syndrome`, `request_magic`,
   `request_ancilla`, `gate1q`, `gate2q`, `transit`, `pauli_frame_update`) at an explicit cycle
@@ -48,7 +48,7 @@ def FACTORIES : Nat := 1
 
 def ppmGenvOf (pf : Exercise.Parser.ProgFile) : PPMGadgetEnv :=
   pf.gadgets.filterMap (fun g =>
-    (Circ.toPPMSymN g.body).map (fun b =>
+    (Circ.toQParamPPMAST g.body).map (fun b =>
       ({ name := g.name, params := g.params, body := b } : PPMGadget)))
 
 def buildPPM (nm : String) (env : VarEnv) (dataW : Nat) : IO (Option PPMProg) := do
@@ -58,10 +58,10 @@ def buildPPM (nm : String) (env : VarEnv) (dataW : Nat) : IO (Option PPMProg) :=
   | .ok pf0 =>
       let rb := Exercise.Parser.recBaseTable pf0.gadgets
       let pf := { pf0 with prog := Exercise.Parser.Circ.rebaseRecArgs rb pf0.qubits pf0.prog }
-      match Circ.toPPMSymN pf.prog with
+      match Circ.toQParamPPMAST pf.prog with
       | none   => return none
       | some p => return some (alloc dataW ⟨dataW + 1, 0, [], 0⟩
-                                 (PPMSymN.eventsIn (ppmGenvOf pf) env [] 0 p)).1
+                                 (QParamPPMAST.eventsIn (ppmGenvOf pf) env [] 0 p)).1
 
 def NL : String := "\n"
 
@@ -96,7 +96,7 @@ def emit (nm : String) (env : VarEnv) (dataW : Nat) : IO Unit := do
       let prov :=
         s!"# {nm} — THE CORPUS EXAMPLE AT THE SYSTEM LEVEL.  GENERATED; regenerate with\n" ++
         s!"#   scripts/EmitSysExercises.lean.  Parameter point: {env}.\n" ++
-        s!"# CHAIN: .prog -> Circ -> PPMSymN -> PPM ({prog.length} stmts) -> surfaceSerial {DIST}\n" ++
+        s!"# CHAIN: .prog -> Circ -> QParamPPMAST -> PPM ({prog.length} stmts) -> surfaceSerial {DIST}\n" ++
         s!"#        -> LayeredPPM -> SysProg.  Every line below is a SYSTEM CALL at a cycle offset.\n" ++
         s!"# Logical measurements: {countMeas prog}.  T/CCZ magic: {magic}.\n" ++
         (if magic == 0 then "" else

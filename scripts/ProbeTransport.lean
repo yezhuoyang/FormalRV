@@ -4,7 +4,7 @@
     is the compilation of the file it came from.  This probe counts the same quantities on BOTH
     sides, from sources that share no code, and requires them to agree:
 
-      SOURCE   a census over `PPMSymN` — the `.qppm` IR, before any lowering
+      SOURCE   a census over `QParamPPMAST` — the `.qppm` IR, before any lowering
       TARGET   the emitted `.qec` TEXT, parsed by `File.parseQecFile`, counted by the canonical
                `Kernel/Resource` and `Kernel/DecodeColumn` columns
 
@@ -12,7 +12,7 @@
     compiler did between them — which is the failure mode this exists to exclude, and the reason
     the emitter's own `resource` line (counted off the lowered TERM) is NOT sufficient on its own.
 
-    ★★ THE SOURCE MATCH IS EXHAUSTIVE — SEVENTEEN ARMS, NO CATCH-ALL.  `PPMSymN` has 17
+    ★★ THE SOURCE MATCH IS EXHAUSTIVE — SEVENTEEN ARMS, NO CATCH-ALL.  `QParamPPMAST` has 17
     constructors and every one is written out.  A `| _ => {}` would make a census that SILENTLY
     misses whatever is added next, and this repository has paid for that class of defect
     repeatedly; here the compiler is what guarantees completeness.
@@ -62,7 +62,7 @@ uniform.  Calls are resolved against the gadget table under a fuel.
 ⚠ `fuel = 0` returns a census AND a flag; the caller must treat exhaustion as a FAILURE.  A silent
 zero here would under-count a call to exactly the amount nobody noticed. -/
 partial def srcCensus (genv : List PPMGadget) (env : FormalRV.Shor.Program.GateLang.VarEnv) :
-    Nat → PPMSymN → PPMTally × Bool
+    Nat → QParamPPMAST → PPMTally × Bool
   | 0, _ => ({}, false)
   | _ + 1, .nop => ({}, true)
   | f + 1, .app a b =>

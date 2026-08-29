@@ -28,7 +28,7 @@ open FormalRV.QParamSpecPPM.SourceSpecs
 open FormalRV.QParamSpecPPM.DJTransport (compilePPM railNorm)
 
 /-- The constructor name, so a mismatch reports WHICH shapes met. -/
-def ctorTag : PPMSymN → String
+def ctorTag : QParamPPMAST → String
   | .gate _             => "gate"
   | .rot _              => "rot"
   | .meas _ _           => "meas"
@@ -49,17 +49,17 @@ def ctorTag : PPMSymN → String
 
 /-- `.app` flattened and `.nop` dropped — the form `railNorm` normalises INTO, so comparing at this
 level cannot report a pure bracketing difference as a real one. -/
-partial def flatApp : PPMSymN → List PPMSymN
+partial def flatApp : QParamPPMAST → List QParamPPMAST
   | .app a b => flatApp a ++ flatApp b
   | .nop     => []
   | p        => [p]
 
-def shortRepr (p : PPMSymN) : String := ((toString (repr p)).take 260).toString
+def shortRepr (p : QParamPPMAST) : String := ((toString (repr p)).take 260).toString
 
 mutual
 
 /-- Every divergence between two programs, each with the path that reaches it. -/
-partial def diffAt (path : String) (l r : PPMSymN) : List String :=
+partial def diffAt (path : String) (l r : QParamPPMAST) : List String :=
   match l, r with
   | .app _ _, _ | _, .app _ _ =>
       diffList path 0 (flatApp l) (flatApp r)
@@ -102,7 +102,7 @@ partial def diffAt (path : String) (l r : PPMSymN) : List String :=
       else
         [s!"{path}: {ctorTag x} ≠ {ctorTag y}\n      compiler: {shortRepr x}\n      artifact: {shortRepr y}"]
 
-partial def diffList (path : String) (i : Nat) : List PPMSymN → List PPMSymN → List String
+partial def diffList (path : String) (i : Nat) : List QParamPPMAST → List QParamPPMAST → List String
   | [], [] => []
   | x :: xs, y :: ys => diffAt s!"{path}[{i}]" x y ++ diffList path (i + 1) xs ys
   | x :: xs, [] =>
@@ -113,7 +113,7 @@ partial def diffList (path : String) (i : Nat) : List PPMSymN → List PPMSymN �
 end
 
 /-- Leaves at every depth, for a size comparison that a bracketing difference cannot move. -/
-partial def leafCount : PPMSymN → Nat
+partial def leafCount : QParamPPMAST → Nat
   | .app a b            => leafCount a + leafCount b
   | .nop                => 0
   | .cond _ b           => leafCount b
@@ -124,8 +124,8 @@ partial def leafCount : PPMSymN → Nat
   | .forRangeDown _ _ b => leafCount b
   | _                   => 1
 
-def tagHistogram (p : PPMSymN) : List (String × Nat) := Id.run do
-  let rec go : PPMSymN → List String
+def tagHistogram (p : QParamPPMAST) : List (String × Nat) := Id.run do
+  let rec go : QParamPPMAST → List String
     | .app a b            => go a ++ go b
     | .nop                => []
     | .cond _ b           => "cond" :: go b
@@ -158,7 +158,7 @@ def loadProgCircs (nm : String) : IO (Circ × Circ) := do
   | .error e, _ | _, .error e => throw <| IO.userError s!"{nm}: `.prog` REFUSED — {e}"
   | .ok fc, .ok fr => return (fc.prog, fr.prog)
 
-def loadQppmProg (nm : String) : IO PPMSymN := do
+def loadQppmProg (nm : String) : IO QParamPPMAST := do
   let p ← resolveQppm nm
   let txt ← IO.FS.readFile p
   match Parser.parseFile txt with
@@ -171,7 +171,7 @@ def report (nm : String) : IO Unit := do
   let a ← loadQppmProg nm
   match (compilePPM cChecked).map railNorm, (compilePPM cRaw).map railNorm with
   | none, _ | _, none =>
-      IO.println s!"  ⚠ THE COMPILER REFUSED `{nm}` — `Circ.toPPMSymN` returned none."
+      IO.println s!"  ⚠ THE COMPILER REFUSED `{nm}` — `Circ.toQParamPPMAST` returned none."
   | some comp, some compRaw =>
       IO.println s!"  leaves:  compiler {leafCount comp}   artifact {leafCount a}"
       IO.println s!"  top-level `.app` spine: compiler {(flatApp comp).length}   artifact {(flatApp a).length}"

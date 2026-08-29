@@ -5,7 +5,7 @@
 
   ## ★★ WHAT THIS CLOSES
 
-  `PPMSymN.compileGates` replaces each `gate` leaf by `gateRotsSym g`, and the ground dictionary it
+  `QParamPPMAST.compileGates` replaces each `gate` leaf by `gateRotsSym g`, and the ground dictionary it
   mirrors is verified: `PauliRotation/Correctness/Assembly.lean`
 
       gateRots_denote_applyNat : seqDenote n (gateRots g) = gphase g • applyMat n g

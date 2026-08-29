@@ -5,7 +5,7 @@
 
   Lifted out of the deleted `DJTransport.lean`, which mixed these with the semantic transport the
   owner removed on 2026-08-28.  Everything here is a total function on SYNTAX
-  (`Circ -> Option PPMSymN`, `PPMSymN -> PPMSymN`); nothing denotes anything.
+  (`Circ -> Option QParamPPMAST`, `QParamPPMAST -> QParamPPMAST`); nothing denotes anything.
 
   ★ `AllArtifactsCompiled` — "every `.qppm` under `PPM/Examples` IS the compilation of its `.prog`",
   by `decide` — is stated over these, and is a SYNTAX pin worth keeping.  ⚠ `railNorm` is not
@@ -25,13 +25,13 @@ open FormalRV.Shor.Program.GateLang FormalRV.Descent FormalRV.Descent.CoherentPP
 open FormalRV.QParamPPM
 
 /-- The emitter's pipeline, named once so §1 cannot drift from what actually ran. -/
-def compilePPM (c : Circ) : Option PPMSymN :=
-  (Circ.toPPMSymN c).map (fun p => p.compileGates.synthesise.injectT)
+def compilePPM (c : Circ) : Option QParamPPMAST :=
+  (Circ.toQParamPPMAST c).map (fun p => p.compileGates.synthesise.injectT)
 
 /-- **NORMALISATION 1 — the single-wire measurement, as the reader spells it.**
 ⚠ Not a convenience: `File.lean` has no production that yields `.meas`, so this is the only form a
 parsed `.qppm` can contain. -/
-def measNorm : PPMSymN → PPMSymN
+def measNorm : QParamPPMAST → QParamPPMAST
   | .meas q c           => .measP [⟨q, FormalRV.PPM.Prog.PKind.z, PReg.q⟩] ⟨c, CReg.c⟩
   | .app a b            => .app (measNorm a) (measNorm b)
   | .cond c b           => .cond c (measNorm b)
@@ -49,20 +49,20 @@ shows up only when the TERMS are compared.
 ⚠ WRITTEN AS ONE STRUCTURAL RECURSION, WITH `seqAll` INLINED AT EACH BODY.  As a `mutual` block
 with a `normApp` helper, Lean compiles it by WELL-FOUNDED recursion — and `WellFounded.fix` does
 not reduce in the kernel, so every `decide` below got stuck on it.  Structural recursion evaluates. -/
-def leavesOf : PPMSymN → List PPMSymN
+def leavesOf : QParamPPMAST → List QParamPPMAST
   | .app a b            => leavesOf a ++ leavesOf b
   | .nop                => []
-  | .cond c b           => [.cond c (PPMSymN.seqAll (leavesOf b))]
-  | .embed o b          => [.embed o (PPMSymN.seqAll (leavesOf b))]
-  | .ite q x y          => [.ite q (PPMSymN.seqAll (leavesOf x)) (PPMSymN.seqAll (leavesOf y))]
-  | .forRange v l h b   => [.forRange v l h (PPMSymN.seqAll (leavesOf b))]
-  | .forRangeH v l h b  => [.forRangeH v l h (PPMSymN.seqAll (leavesOf b))]
-  | .forRangeDown v h b => [.forRangeDown v h (PPMSymN.seqAll (leavesOf b))]
+  | .cond c b           => [.cond c (QParamPPMAST.seqAll (leavesOf b))]
+  | .embed o b          => [.embed o (QParamPPMAST.seqAll (leavesOf b))]
+  | .ite q x y          => [.ite q (QParamPPMAST.seqAll (leavesOf x)) (QParamPPMAST.seqAll (leavesOf y))]
+  | .forRange v l h b   => [.forRange v l h (QParamPPMAST.seqAll (leavesOf b))]
+  | .forRangeH v l h b  => [.forRangeH v l h (QParamPPMAST.seqAll (leavesOf b))]
+  | .forRangeDown v h b => [.forRangeDown v h (QParamPPMAST.seqAll (leavesOf b))]
   | p                   => [p]
 
-def normApp (p : PPMSymN) : PPMSymN := PPMSymN.seqAll (leavesOf p)
+def normApp (p : QParamPPMAST) : QParamPPMAST := QParamPPMAST.seqAll (leavesOf p)
 
 /-- The two together — exactly what separates the compiler's term from the reader's. -/
-def railNorm (p : PPMSymN) : PPMSymN := normApp (measNorm p)
+def railNorm (p : QParamPPMAST) : QParamPPMAST := normApp (measNorm p)
 
 end FormalRV.QParamSpecPPM.DJTransport

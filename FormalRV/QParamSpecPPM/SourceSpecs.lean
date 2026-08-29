@@ -4,7 +4,7 @@
   **WHERE A `.qppm`'s SEMANTIC CLAUSES COME FROM — the `.prog` that was compiled.**
 
   ★★ THE PREMISE OF THE WHOLE PPM SPEC COLUMN IS THAT THE CLAUSES ARE INHERITED UNCHANGED.
-  `Circ.toPPMSymN` compiles the SAME circuit, so the states a gadget assumes and ensures are not
+  `Circ.toQParamPPMAST` compiles the SAME circuit, so the states a gadget assumes and ensures are not
   altered by lowering it; the PPM layer adds an ERROR TERM and nothing else.  That is why the
   emitter transfers `assumes`/`ensures`/`outcomes`/`requires` verbatim instead of re-deriving them,
   and it is the step every transport argument starts from.
@@ -209,3 +209,5 @@ def resolveQppm (nm : String) : IO String := do
 (relative to the repo root, the CWD `lake` runs in).  Add `{nm}` to BOTH `srcOf` and `dstOf`."
 
 end FormalRV.QParamSpecPPM.SourceSpecs
+
+-- reparse-2026-08-29

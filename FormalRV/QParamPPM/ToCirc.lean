@@ -9,13 +9,13 @@
   agreement theorem carried almost no physics — its own audit had to record that it interpreted no
   PPM-specific leaf at all.
 
-  ★ SO THE ARROW GOES `PPMSymN → Circ`, AND `Circ.toBaseCom` IS REUSED VERBATIM.  There is exactly
+  ★ SO THE ARROW GOES `QParamPPMAST → Circ`, AND `Circ.toBaseCom` IS REUSED VERBATIM.  There is exactly
   one lowering into `BaseCom` in this repo and this file does not add another.  Every arm below is
   either a LEAF INTERPRETATION — the physics — or a structure-preserving passthrough that says
   nothing.
 
   ⚠⚠ AND THE COMPOSITE IS NOT THE IDENTITY, which is what makes the eventual agreement theorem
-  worth stating.  `Circ.toPPMSymN` then `compileGates` then `injectT` turns an `H` into a
+  worth stating.  `Circ.toQParamPPMAST` then `compileGates` then `injectT` turns an `H` into a
   measurement gadget against a `|Y+>` ancilla; `toCirc` sends THAT to a circuit of measurements and
   conditional Paulis, not back to `H`.  Proving the two agree on the data wires IS the
   H-teleportation identity, not a rearrangement.
@@ -106,7 +106,7 @@ injection ancilla that slid with a caller's `@ shift` would land in another gadg
 `Circ.embed off body` shifts EVERYTHING inside it.
 
 ★ SO THE OFFSET IS ACCUMULATED AND APPLIED HERE, PER FACTOR, instead of being re-emitted as a
-`Circ.embed`.  That is exactly what `PPMSymN.eventsIn` already does, so this arrow places sites the
+`Circ.embed`.  That is exactly what `QParamPPMAST.eventsIn` already does, so this arrow places sites the
 same way the ground lowering does rather than inventing a second discipline. -/
 
 /-- The flat wire a symbolic Pauli factor names, at accumulated placement `off`. -/
@@ -221,7 +221,7 @@ def measPCirc (ancBase off mBase measAnc : GExpr) (P : List PFactorS) (dst : CSi
   measPCircAtWire ancBase off measAnc P (recOf mBase dst)
 
 /-- A symbolic gate leaf.  ⚠ After `compileGates` there are none left in a corpus artifact; the arm
-exists because `Circ.toPPMSymN` produces them and refusing would make this arrow narrower than the
+exists because `Circ.toQParamPPMAST` produces them and refusing would make this arrow narrower than the
 IR for no reason. -/
 def gateCirc (off : GExpr) : GateS → Circ
   | .I         => .skip
@@ -259,7 +259,7 @@ def prepCirc (ancBase a : GExpr) : MagicSpecies → Option Circ
 
 /-! ## §4. ★★★ THE ARROW. -/
 
-/-- **`PPMSymN → Circ`, at an accumulated placement offset.**
+/-- **`QParamPPMAST → Circ`, at an accumulated placement offset.**
 
 ★ `ancBase` is where the `anc` register starts, `mBase` where the `m` outcome register starts in
 the record space, and `measAnc` is the ONE wire §3's parity ladder borrows.  All three are the
@@ -273,8 +273,8 @@ caller's to choose and must be disjoint from the data.
   forbids it, and giving it a circuit here would resurrect the constructor by the back door.
 * `.prepMagic .cczState` — see `prepCirc`.
 * `.call` — `Circ.toBaseCom` refuses an un-inlined call too, so this is the rail's existing
-  boundary rather than a new one.  Inline with `PPMSymN.substE` first. -/
-def toCircAt (ancBase mBase measAnc : GExpr) : GExpr → PPMSymN → Option Circ
+  boundary rather than a new one.  Inline with `QParamPPMAST.substE` first. -/
+def toCircAt (ancBase mBase measAnc : GExpr) : GExpr → QParamPPMAST → Option Circ
   | _,   .nop            => some .skip
   | off, .gate g         => some (gateCirc off g)
   | off, .meas q c       => some (.measure (.add off q) (recOf mBase ⟨c, .c⟩))
@@ -304,7 +304,7 @@ def toCircAt (ancBase mBase measAnc : GExpr) : GExpr → PPMSymN → Option Circ
   | _,   .call _ _ _            => none
 
 /-- The arrow at the top level: no accumulated placement yet. -/
-def toCirc (ancBase mBase measAnc : GExpr) (p : PPMSymN) : Option Circ :=
+def toCirc (ancBase mBase measAnc : GExpr) (p : QParamPPMAST) : Option Circ :=
   toCircAt ancBase mBase measAnc (.lit 0) p
 
 /-! ## §4b. ⚠ INLINING, BECAUSE `.call` IS WHERE THE COVERAGE ACTUALLY STOPS.
@@ -315,7 +315,7 @@ translated**, and the refusal census said `rot 0`, `frameC 0`, `cczState 0`, `pp
 boundary rather than a physical one.
 
 ★ A CALL IS INLINED BY `substE` PLUS AN `embed`, NOT BY A NEW PLACEMENT RULE.  `@ shift(e)` becomes
-`PPMSymN.embed e`, which §4's `.embed` arm already handles correctly — it accumulates the offset and
+`QParamPPMAST.embed e`, which §4's `.embed` arm already handles correctly — it accumulates the offset and
 applies it to `.q` factors only, leaving `anc` sites where they are.  Mapping `.call` to
 `Circ.call` instead would be UNSOUND: `Circ`'s own inliner shifts everything inside a placement,
 including the `anc` wires that must not move.
@@ -336,7 +336,7 @@ structural on `Nat` and keeps the whole thing reducible.
 than the fuel is returned with its inner calls unexpanded — which makes `toCirc` REFUSE it, never
 silently drop it.  `scripts/CheckPPMToCircCoverage.lean` passes 64 and reports what still
 refuses. -/
-def inlineCalls (genv : PPMGadgetEnv) : Nat → PPMSymN → PPMSymN
+def inlineCalls (genv : PPMGadgetEnv) : Nat → QParamPPMAST → QParamPPMAST
   | 0,      p => p                    -- ⚠ out of fuel: the `.call` REMAINS, and `toCirc` refuses it
   | fuel+1, p =>
       match p with
@@ -344,7 +344,7 @@ def inlineCalls (genv : PPMGadgetEnv) : Nat → PPMSymN → PPMSymN
           match genv.find? (fun g => g.name == nm) with
           | none   => .call nm as m   -- unresolved: kept, so `toCirc` refuses rather than drops
           | some g =>
-              let body := PPMSymN.substE (g.params.zip as) g.body
+              let body := QParamPPMAST.substE (g.params.zip as) g.body
               match m with
               | .gen (.var v)          =>
                   if v == idxVar then inlineCalls genv fuel body else .call nm as m
@@ -364,12 +364,12 @@ def inlineCalls (genv : PPMGadgetEnv) : Nat → PPMSymN → PPMSymN
 
 /-- The arrow, with gadget calls inlined first. -/
 def toCircInlined (genv : PPMGadgetEnv) (fuel : Nat) (ancBase mBase measAnc : GExpr)
-    (p : PPMSymN) : Option Circ :=
+    (p : QParamPPMAST) : Option Circ :=
   toCirc ancBase mBase measAnc (inlineCalls genv fuel p)
 
 /-- **★★ THE COMPOSITE — and there is still only ONE lowering into `BaseCom`.** -/
 noncomputable def toBaseComVia (aenv : ArrEnv) (dim : Nat) (ancBase mBase measAnc : GExpr)
-    (env : VarEnv) (p : PPMSymN) : Option (FormalRV.Framework.BaseCom dim) :=
+    (env : VarEnv) (p : QParamPPMAST) : Option (FormalRV.Framework.BaseCom dim) :=
   (toCirc ancBase mBase measAnc p).bind (fun c => c.toBaseCom aenv dim env 0)
 
 /-! ## §5. ⚠ THE PRECONDITIONS, STATED.
@@ -426,7 +426,7 @@ whose slot does not mention its binder is exactly `Parser.Err.recOriginLoopInvar
 refused on the `c` register. -/
 
 /-- Every `m` slot a term writes, as syntax, in traversal order. -/
-def mWrites : PPMSymN → List GExpr
+def mWrites : QParamPPMAST → List GExpr
   | .measP _ dst => match dst.reg with | .m => [dst.idx] | .c => []
   | .meas _ _    => []          -- `.meas` always names the `c` register
   | .app a b | .ite _ a b => mWrites a ++ mWrites b
@@ -436,7 +436,7 @@ def mWrites : PPMSymN → List GExpr
 
 /-- Does the term contain an `m` write underneath a loop?  ⚠ Such a write repeats once per trip
 into the SAME slot unless its index mentions the binder, so this is refused wholesale. -/
-def mWriteUnderLoop : PPMSymN → Bool
+def mWriteUnderLoop : QParamPPMAST → Bool
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => !(mWrites b).isEmpty
   | .app a b | .ite _ a b => mWriteUnderLoop a || mWriteUnderLoop b
   | .cond _ b | .embed _ b => mWriteUnderLoop b
@@ -448,20 +448,20 @@ write under a loop.
 ⚠ CONSERVATIVE ON PURPOSE.  A loop whose slot index mentioned its binder would be fine, and this
 refuses it anyway — because nothing in the corpus writes such an index, so admitting the case would
 be untested code guarding a program that does not exist. -/
-def mSlotsSingleAssigned (p : PPMSymN) : Bool :=
+def mSlotsSingleAssigned (p : QParamPPMAST) : Bool :=
   let ws := mWrites p
   ws.length == ws.eraseDups.length && !mWriteUnderLoop p
 
 /-- **`toCirc`, BUT REFUSING WHERE IT WOULD LIE.**  ★ This is the one a consumer should call.
 Returning a circuit whose `cif` reads an XOR of outcomes instead of an outcome is precisely the
 silent-wrong-answer failure this lane exists to have removed. -/
-def toCircChecked (ancBase mBase measAnc : GExpr) (p : PPMSymN) : Option Circ :=
+def toCircChecked (ancBase mBase measAnc : GExpr) (p : QParamPPMAST) : Option Circ :=
   if mSlotsSingleAssigned p then toCirc ancBase mBase measAnc p else none
 
 /-- With inlining first — ⚠ and the check runs on the INLINED term, because inlining is what
 duplicates a gadget's slots into the caller. -/
 def toCircInlinedChecked (genv : PPMGadgetEnv) (fuel : Nat) (ancBase mBase measAnc : GExpr)
-    (p : PPMSymN) : Option Circ :=
+    (p : QParamPPMAST) : Option Circ :=
   toCircChecked ancBase mBase measAnc (inlineCalls genv fuel p)
 
 /-! ## §5c. ★★★★ **THE FRESHENING — `alloc`'s DISCIPLINE, MADE SYMBOLIC.**
@@ -485,7 +485,7 @@ enforces it — so rewriting them here would break the correspondence that makes
 answer findable.  See [[ppm-has-two-classical-registers]] in spirit: two registers, two rules. -/
 
 /-- How many fresh `m` slots a term needs.  ⚠ Symbolic: a loop contributes `(hi - lo)·w`. -/
-def mWidth : PPMSymN → GExpr
+def mWidth : QParamPPMAST → GExpr
   | .measP _ dst          => match dst.reg with | .m => .lit 1 | .c => .lit 0
   -- ⚠⚠ **A `prepMagic` CONSUMES A SLOT NOW** — its ancilla RESET is a measurement (§5c).  Forgetting
   --   this arm would make a loop's stride too short, so trip `k+1` would reuse trip `k`'s slots and
@@ -517,7 +517,7 @@ later `when` to a wire that may never have been written:
 ★ A `.cond` on the `c` register resolves through `recOf` unchanged: those are the source program's
 own single-assigned records. -/
 def allocCircAt (ancBase mBase measAnc : GExpr) :
-    GExpr → GExpr → CMap → PPMSymN → Option (Circ × GExpr × CMap)
+    GExpr → GExpr → CMap → QParamPPMAST → Option (Circ × GExpr × CMap)
   | _,   base, cm, .nop            => some (.skip, base, cm)
   | off, base, cm, .gate g         => some (gateCirc off g, base, cm)
   | off, base, cm, .meas q c       => some (.measure (.add off q) c, base, cm)
@@ -590,12 +590,12 @@ def allocCircAt (ancBase mBase measAnc : GExpr) :
 /-- **THE ARROW TO USE.**  ★ Freshens every `m` slot, so it needs no single-assignment
 precondition — unlike `toCirc`, which is kept only because the pins and the coverage census
 measure the two against each other. -/
-def toCircFresh (ancBase mBase measAnc : GExpr) (p : PPMSymN) : Option Circ :=
+def toCircFresh (ancBase mBase measAnc : GExpr) (p : QParamPPMAST) : Option Circ :=
   (allocCircAt ancBase mBase measAnc (.lit 0) (.lit 0) [] p).map Prod.fst
 
 /-- With gadget calls inlined first. -/
 def toCircFreshInlined (genv : PPMGadgetEnv) (fuel : Nat) (ancBase mBase measAnc : GExpr)
-    (p : PPMSymN) : Option Circ :=
+    (p : QParamPPMAST) : Option Circ :=
   toCircFresh ancBase mBase measAnc (inlineCalls genv fuel p)
 
 /-! ## §6. ★ PINS — the leaf shapes, and the refusals.
@@ -708,7 +708,7 @@ example : mSlotsSingleAssigned
 ⚠ A freshening that produced the same term as `toCirc` would be freshening nothing.  Every pin
 below is a CONTRAST. -/
 
-private def twoQuarters : PPMSymN :=
+private def twoQuarters : QParamPPMAST :=
   .app (quarterRot (.lit 0) 0 1 ⟨false, .lit 2, dz⟩)
        (quarterRot (.lit 0) 0 1 ⟨false, .lit 2, dz⟩)
 
@@ -729,7 +729,7 @@ is `prepMagic ; measP ; measP ; cond ; cond(quarterRot) ; quarterRot` = `1 + 2 +
 ★ THESE PINS ARE WHY THE FIX IS SAFE: forgetting `mWidth`'s new arm would have left every loop
 stride too short, and `toBaseCom`'s XOR would have cancelled the trips in pairs — silently. -/
 example : (mWidth (quarterRot (.lit 0) 0 1 ⟨false, .lit 2, dz⟩)).eval [] [] = 3 := by decide
-example : (mWidth ((PPMSymN.rot ⟨true, .lit 3, dz⟩).injectT)).eval [] [] = 9 := by decide
+example : (mWidth ((QParamPPMAST.rot ⟨true, .lit 3, dz⟩).injectT)).eval [] [] = 9 := by decide
 example : (mWidth (.forRange "i" (.lit 0) (.var "n")
             (quarterRot (.lit 0) 0 1 ⟨false, .lit 2, dz⟩))).eval [("n", 5)] [] = 15 := by decide
 
@@ -742,7 +742,7 @@ example : (toCircFresh (.lit 100) (.lit 200) (.lit 99)
 
 /-- ⚠ AND THE SLOT EXPRESSION REALLY IS TRIP-DEPENDENT — evaluated at two different trips it gives
 two different wires.  A pin on `isSome` alone would not see this. -/
-private def loopBody : PPMSymN := quarterRot (.lit 0) 0 1 ⟨false, .lit 2, dz⟩
+private def loopBody : QParamPPMAST := quarterRot (.lit 0) 0 1 ⟨false, .lit 2, dz⟩
 private def loopSlot (i : Nat) : Nat :=
   ((GExpr.add (.lit 200) (.add (.lit 0) (.mul (.sub (.var "i") (.lit 0)) (mWidth loopBody))))).eval
     [("i", i)] []
@@ -767,12 +767,12 @@ example : toCircFresh (.lit 100) (.lit 200) (.lit 99)
 
 /-- ⚠ THE T-INJECTION USES SIX DISTINCT SLOTS, so a single one passes — the check is not simply
 "refuse everything". -/
-example : mSlotsSingleAssigned ((PPMSymN.rot ⟨true, .lit 3, dz⟩).injectT) = true := by decide
+example : mSlotsSingleAssigned ((QParamPPMAST.rot ⟨true, .lit 3, dz⟩).injectT) = true := by decide
 
 /-- ★★ AND SO DOES THE T-INJECTION, at BOTH signs. -/
-example : (toCirc cfg.1 cfg.2.1 cfg.2.2 ((PPMSymN.rot ⟨false, .lit 3, dz⟩).injectT)).isSome := by
+example : (toCirc cfg.1 cfg.2.1 cfg.2.2 ((QParamPPMAST.rot ⟨false, .lit 3, dz⟩).injectT)).isSome := by
   decide
-example : (toCirc cfg.1 cfg.2.1 cfg.2.2 ((PPMSymN.rot ⟨true, .lit 3, dz⟩).injectT)).isSome := by
+example : (toCirc cfg.1 cfg.2.1 cfg.2.2 ((QParamPPMAST.rot ⟨true, .lit 3, dz⟩).injectT)).isSome := by
   decide
 
 end FormalRV.QParamPPM.ToCirc

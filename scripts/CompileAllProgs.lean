@@ -11,14 +11,14 @@
   The stages, in order:
 
     parse        `.prog` → `Circ`                       (Exercise.Parser.parseFile)
-    lower        `Circ`  → `PPMSymN`                    (Circ.toPPMSymN — structure-preserving)
+    lower        `Circ`  → `QParamPPMAST`                    (Circ.toQParamPPMAST — structure-preserving)
     gates        gate leaves → Pauli rotations          (compileGates)
     synth        parametric angles → `ppmRot`           (synthesise)
     inject       π/8 → prepare/measure/correct          (injectT)
-    print+read   `PPMSymN` → `.qppm` → `PPMSymN`        (Render.renderFile / Parser.parseFile)
+    print+read   `QParamPPMAST` → `.qppm` → `QParamPPMAST`        (Render.renderFile / Parser.parseFile)
 
   ⚠ A STAGE THAT CANNOT FAIL IS NOT REPORTED AS PASSING.  `compileGates`, `synthesise` and `injectT`
-  are total functions on `PPMSymN`; they cannot refuse.  What CAN go wrong is that they leave
+  are total functions on `QParamPPMAST`; they cannot refuse.  What CAN go wrong is that they leave
   something illegal behind, so those three are scored by their POSTCONDITIONS — zero surviving
   non-Clifford+T rotations, and a magic count unchanged by injection — not by "it returned".
 -/
@@ -67,18 +67,18 @@ def compileOne (path : String) : IO Row := do
   | .ok pf =>
     -- lower every gadget body and the top-level program; a `none` is a REFUSAL, and which one
     -- refused is the useful part.
-    let refusedG := pf.gadgets.filter (fun g => (Circ.toPPMSymN g.body).isNone)
-    match Circ.toPPMSymN pf.prog with
-    | none => return ⟨name, "LOWER", s!"toPPMSymN refused the top-level program"
+    let refusedG := pf.gadgets.filter (fun g => (Circ.toQParamPPMAST g.body).isNone)
+    match Circ.toQParamPPMAST pf.prog with
+    | none => return ⟨name, "LOWER", s!"toQParamPPMAST refused the top-level program"
                         ++ (if refusedG.isEmpty then "" else
                              s!" (+{refusedG.length} gadgets: {(refusedG.map (·.name)).take 3})")⟩
     | some prog0 =>
       if !refusedG.isEmpty then
-        return ⟨name, "LOWER", s!"toPPMSymN refused {refusedG.length} gadget(s): "
+        return ⟨name, "LOWER", s!"toQParamPPMAST refused {refusedG.length} gadget(s): "
                                 ++ toString ((refusedG.map (·.name)).take 4)⟩
-      let pipe := fun (b : PPMSymN) => b.compileGates.synthesise
+      let pipe := fun (b : QParamPPMAST) => b.compileGates.synthesise
       let gs : List PPMGadget := pf.gadgets.filterMap (fun g =>
-        (Circ.toPPMSymN g.body).map (fun b => ⟨g.name, g.params, (pipe b).injectT⟩))
+        (Circ.toQParamPPMAST g.body).map (fun b => ⟨g.name, g.params, (pipe b).injectT⟩))
       let prog := (pipe prog0).injectT
       -- POSTCONDITION 1: nothing that is not Clifford+T survives.
       let stray := prog.nonCliffordT ++ gs.flatMap (fun g => g.body.nonCliffordT)
@@ -88,7 +88,7 @@ def compileOne (path : String) : IO Row := do
                   ++ toString ((stray.map (fun r => r.exp.pretty)).eraseDups.take 4)⟩
       -- POSTCONDITION 2: injection NAMES the magic cost, it does not remove it.
       let pre  := (pipe prog0).magicCount.eval [] []
-                    + ((pf.gadgets.filterMap (fun g => (Circ.toPPMSymN g.body).map
+                    + ((pf.gadgets.filterMap (fun g => (Circ.toQParamPPMAST g.body).map
                         (fun b => (pipe b).magicCount.eval [] []))).foldl (·+·) 0)
       let post := prog.magicCount.eval [] []
                     + ((gs.map (fun g => g.body.magicCount.eval [] [])).foldl (·+·) 0)
