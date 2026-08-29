@@ -140,6 +140,12 @@ import FormalRV.Audit.Gidney2025.Semantic.AddConstIsAddition
 --   `AddConstIsAddition` §8 records.  ⚠ its shape was MEASURED by `#eval` on the elaborated
 --   `Circ`, not guessed: flag wire `3*(bits+1)+2`, record slot `cb+bits` as an ABSOLUTE wire.
 import FormalRV.Audit.Gidney2025.Semantic.ModAddBackRow
+-- ★★★ 2026-08-29 — the carry-free chain leaves the CARRY BAND CLEAN.  `gLoop2Step` runs two
+--   measured adders in sequence and the second one's arithmetic takes a carry-zero input, so
+--   composing them needs the first's output carries pinned -- which the off-carry agreement is
+--   silent about by construction.  ⚠ the clean-IN hypothesis is required: with arbitrary input
+--   carries, 32 of the 64 width-2 states come out dirty.
+import FormalRV.Audit.Gidney2025.Semantic.CarryClean
 -- ★ 2026-08-26 — `cxCascade`, and the PROOF THAT ITS REPAIR WAS RIGHT.  Its `requires` separated
 --   the two bands at the SAME INDEX only, which lets them interleave; the block was false at 148
 --   of the 482 settings it admitted.  The repaired cross-index form is exactly `cascActS_at`'s
