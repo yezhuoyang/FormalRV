@@ -28,7 +28,8 @@
   load-bearing rather than cosmetic — without it the equation is FALSE, because the reader and the
   compiler build the same program with different association.
 -/
-import FormalRV.QParamSpecPPM.DJTransport
+
+import FormalRV.QParamSpecPPM.PPMCompileNorm
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

@@ -1,6 +1,6 @@
 name = "FormalRV"
 version = "0.1.0"
-defaultTargets = ["FormalRV", "Exercise"]
+defaultTargets = ["FormalRV"]
 
 [[require]]
 name = "mathlib"
@@ -20,10 +20,13 @@ name = "FormalRV"
 #      .github/workflows/lean_action_ci.yml.
 moreLeanArgs = ["-M", "8000"]
 
-[[lean_lib]]
-# The OWNER'S EXERCISE SUITE (2026-08-14): five algorithms justifying the language syntax, the
-# unique proof path, the unique semantics and the unique spec norm. Deliberately a SEPARATE
-# library so it cannot disturb the project tree; it IMPORTS FormalRV, never the reverse.
-# In defaultTargets on purpose — the M10 lesson: an unbuilt suite protects nothing.
-name = "Exercise"
-moreLeanArgs = ["-M", "8000"]
+# ⚠⚠★★★★★★ THE `Exercise` LIBRARY WAS RETIRED ON 2026-08-21, BY OWNER'S INSTRUCTION.
+# Its 67 modules now live under `FormalRV/QParamSpec/` and are part of the `FormalRV` library; the root
+# aggregator `Exercise.lean` became `FormalRV/QParamSpec.lean`.  Only `Exercise/programs/*.prog` and the
+# suite's `.md`/`.tex` prose stay behind — `FormalRV/QParamSpec/FromProg.lean` hardcodes the `"Exercise/"`
+# prefix when it reads them, so those paths are deliberately UNCHANGED.
+#
+# ⚠ THIS INVERTS THE INVARIANT THE RETIRED STANZA RECORDED: *"a SEPARATE library so it cannot
+# disturb the project tree; it IMPORTS FormalRV, never the reverse."*  The spec layer imports
+# `FormalRV.QParamSpec.Programs` / `.Core.Ledger` / `.GadgetLibrary`, so it could not move without them,
+# and they could not move without the parser.  `lake build FormalRV` now builds the suite too.

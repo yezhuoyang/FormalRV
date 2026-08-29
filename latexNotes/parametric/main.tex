@@ -1,0 +1,1535 @@
+% !TEX program = xelatex
+\documentclass[11pt]{article}
+
+\usepackage[margin=1.05in]{geometry}
+
+%% ─────────────────────────────────────────────────────────────────────────────
+%%  Typography.  Latin Modern throughout — the Computer Modern lineage, i.e. the
+%%  default look of a mathematics paper — with Latin Modern Math as the OpenType
+%%  math font so that display math, operators and blackboard/sans symbols all come
+%%  from one family.
+%% ─────────────────────────────────────────────────────────────────────────────
+\usepackage{fontspec}
+\usepackage{mathtools}          % loads amsmath
+\usepackage{amsthm}
+\usepackage{unicode-math}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{Latin Modern Mono}[Scale=0.86,AutoFakeBold=2]
+\setmathfont{Latin Modern Math}
+
+\usepackage{booktabs,longtable,array,enumitem}
+\usepackage{xcolor,listings}
+\usepackage{microtype}
+\usepackage{aliascnt}
+\usepackage{tikz}
+\usetikzlibrary{fit}
+\usepackage{yquant}                % v0.9 — circuit diagrams
+\usepackage{float}
+\usepackage{caption}
+\usepackage{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+
+\linespread{1.04}
+\allowdisplaybreaks
+\setlist{itemsep=2pt,topsep=4pt}
+
+%% A restrained, near-monochrome palette: the page should read as a mathematics
+%% paper, with colour used only to keep long machine-generated listings legible.
+\definecolor{Ink}{HTML}{111111}
+\definecolor{Accent}{HTML}{2A3A6B}      % structural keywords / links
+\definecolor{Gate}{HTML}{5A3A1E}        % quantum-operation names
+\definecolor{Note}{HTML}{5C6672}        % comments
+\definecolor{Rule}{HTML}{B9BEC6}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=Accent,
+  urlcolor=Accent,
+  citecolor=Accent,
+  pdftitle={Parametric Shor Programs in FormalRV},
+  pdfsubject={Syntax, compilation, resource verification and correctness}
+}
+
+\lstdefinelanguage{FormalRV}{
+  sensitive=true,
+  morekeywords={
+    gadget,for,in,to,down,do,if,then,else,unless,reverse,controlled,by,qubit,at,offset,
+    measure,skip,LOGICAL,SURGERY,FRAME,syscall,alloc,free,request,release,merge,
+    mergeBatch,condMerge,extract,split,decode,every,consumes,parameters,patches,bit,of
+  },
+  morekeywords=[2]{
+    X,CX,CCX,H,Rz,npar_H,QFTinv,measure_phase,useT,useCCZ,request_magic,
+    decode_syndrome,pauli_frame_update,alloc_ancilla,route,magic
+  },
+  keywordstyle=\bfseries\color{Accent},
+  keywordstyle=[2]\color{Gate},
+  morecomment=[l]{--},
+  morecomment=[l]{\#},
+  commentstyle=\itshape\color{Note},
+  stringstyle=\color{Gate},
+  morestring=[b]"
+}
+
+\lstset{
+  language=FormalRV,
+  basicstyle=\ttfamily\scriptsize\color{Ink},
+  frame=lines,
+  rulecolor=\color{Rule},
+  framesep=6pt,
+  aboveskip=1.1em,
+  belowskip=0.9em,
+  xleftmargin=0.4em,
+  xrightmargin=0.4em,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  postbreak=\mbox{\textcolor{Rule}{$\hookrightarrow$}\space},
+  numbers=left,
+  numberstyle=\tiny\color{Note},
+  numbersep=7pt,
+  tabsize=2,
+  captionpos=b
+}
+
+%% One shared counter, but each environment keeps its own NAME so that \Cref
+%% reports "Proposition 3.2" rather than "Theorem 3.2".  This is the aliascnt
+%% recipe cleveref documents for amsthm environments sharing a counter.
+\newcommand{\sharedthm}[3]{%
+  \newaliascnt{#1}{theorem}\newtheorem{#1}[#1]{#2}\aliascntresetthe{#1}%
+  \crefname{#1}{#2}{#3}\Crefname{#1}{#2}{#3}}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\crefname{theorem}{Theorem}{Theorems}\Crefname{theorem}{Theorem}{Theorems}
+\sharedthm{proposition}{Proposition}{Propositions}
+\sharedthm{lemma}{Lemma}{Lemmas}
+\theoremstyle{definition}
+\sharedthm{definition}{Definition}{Definitions}
+\sharedthm{example}{Example}{Examples}
+\theoremstyle{remark}
+\sharedthm{remark}{Remark}{Remarks}
+\sharedthm{obligation}{Open obligation}{Open obligations}
+
+%% Circuit figures.  Kept visually quiet: hairline wires, no fill, captions in
+%% the same small roman as the listing captions.
+\captionsetup{font=small,labelfont=bf,skip=6pt}
+\tikzset{
+  every yquant node/.append style={inner sep=2.2pt},
+}
+\yquantset{
+  operator/minimum width=5.5mm,
+  register/separation=3.6mm,
+  every label/.append style={font=\footnotesize},
+}
+%% A dashed "compile-time branch" frame used in the parametric schematics.
+\tikzset{ctbox/.style={draw=Note,dashed,rounded corners=1pt,inner sep=3pt}}
+
+\newcommand{\Circ}{\mathsf{Circ}}
+\newcommand{\Circg}{\mathsf{Circ}^{\mathrm{gnd}}}
+\newcommand{\PPMSym}{\mathsf{PPMSym}}
+\newcommand{\PPMProg}{\mathsf{PPMProg}}
+\newcommand{\QecProg}{\mathsf{QecProgS}}
+\newcommand{\QECProg}{\mathsf{QECProg}}
+\newcommand{\SysProg}{\mathsf{SysProg}}
+\newcommand{\BaseCom}{\mathsf{BaseCom}}
+\newcommand{\Env}{\mathcal E}
+\newcommand{\AEnv}{\mathcal A}
+\newcommand{\Nat}{\mathbb N}
+\newcommand{\Opt}{\mathrm{Option}}
+%% Latin Modern Math has no U+27E6/27E7, so the semantic brackets are built.
+\newcommand{\dbr}[1]{\mathopen{[\![}#1\mathclose{]\!]}}
+\newcommand{\denote}[1]{\dbr{#1}}
+\newcommand{\evalat}[2]{\dbr{#1}_{#2}}
+\newcommand{\code}[1]{\texttt{#1}}
+\DeclareMathOperator{\nodes}{nodes}
+\DeclareMathOperator{\merges}{merges}
+\DeclareMathOperator{\cycles}{cycles}
+\DeclareMathOperator{\syscalls}{syscalls}
+\DeclareMathOperator{\magic}{magic}
+\DeclareMathOperator{\popcount}{popcount}
+\DeclareMathOperator{\pretty}{pretty}
+
+\title{\bfseries Parametric Shor Programs in FormalRV\\[2pt]
+\normalsize\normalfont Syntax, Compilation, Resource Verification, and Correctness}
+\author{Group-meeting note}
+\date{4 August 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This note presents the symbolic programming language used in FormalRV to describe Shor-style
+circuits without unrolling their loops.  It gives a worked example, states the compilation maps as
+mathematical functions, separates resource correctness from semantic correctness, and records the
+current proof boundary.  The appendices contain complete human-readable programs for the three
+paper tracks emphasised by the repository: Cain--Xu 2026, Gidney--Eker\aa{} 2021, and Gidney 2025;
+the shared vanilla-Shor source program is reproduced in full.  Every listing in the appendices is
+machine-generated by a repository emitter and was regenerated for this revision; the single
+illustrative gadget of \Cref{sec:example} is written by hand, in that same syntax.
+\end{abstract}
+
+\tableofcontents
+
+\section{Objects and scope}
+
+Let $N$ be an odd composite integer, let $n=\lceil\log_2 N\rceil$ be its bit length, and let $m$ be
+the width of the phase register (in the vanilla program of \Cref{app:vanilla}, the phase register
+occupies wires $[0,m)$).  A concrete circuit at RSA scale contains billions of repeated operations.
+The object to be audited is therefore not a flat list of gates, but a finite term containing
+symbolic expressions and loops.
+
+\begin{definition}[Parametric program]
+A parametric program is a triple
+\[
+  P=(\Theta,\AEnv,C),
+\]
+where $\Theta$ is a finite set of scalar parameter names, $\AEnv$ is a finite set of array-valued
+parameter names, and $C$ is a finite syntax tree.  An environment $\rho:\Theta\to\Nat$ and an array
+environment $\alpha:\AEnv\to(\Nat\to\Nat)$ together determine a concrete instance $C[\rho,\alpha]$.
+\end{definition}
+
+\begin{definition}[Parametricity criterion]
+A representation is \emph{parametric} when the size of its printed syntax is independent of the
+numeric values in $\rho$ and $\alpha$.  In particular,
+\[
+  \nodes\bigl(\mathbf{for}\ v\in[\ell,h)\ \mathbf{do}\ B\bigr)=1+\nodes(B),
+\]
+not $(h-\ell)\nodes(B)$.  A loop with $10^{12}$ trips and a loop with two trips therefore have the
+same source size.
+\end{definition}
+
+The repository has three paper-facing subjects relevant to this note.  The second column names the
+program object; the third states, without inflation, what is currently proved \emph{about that
+object}.
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.15\textwidth}
+                  >{\raggedright\arraybackslash}p{0.25\textwidth}
+                  >{\raggedright\arraybackslash}p{0.52\textwidth}}
+\toprule
+Paper track & Principal program object & Present interpretation \\
+\midrule
+\endhead
+Cain--Xu 2026 & \code{ShorIndexed.shorI :}\newline\code{QecProgS} &
+A parametric QEC/resource program for vanilla Shor.  Its control skeleton is related to the frozen
+source program by \code{ShorToQec.lower\_shorProgram}; that relation is syntactic, not an equality
+of unitaries or channels.  The faithful resource instantiation is specified by
+\code{Faith.FaithfulPerPower} (module \path{FaithfulSchedule.lean}). \\
+Gidney--Eker\aa{} 2021 & \code{GE2021Paper.}\newline\code{ge2021FullShor : Circ} &
+The recycled-exponent, carry-runway program --- the paper-faithful \emph{resource} object.  The
+audit's from-zero factoring capstone is proved of a separately constructed circuit; it reaches the
+program only through the two-field seam \code{CircProgramSeam.ProgramSeam}, whose \code{lowers}
+field is discharged for this program and whose \code{realizes} field is the remaining program-side
+gap (\Cref{sec:layers}).  The coherent-QFT variant is a distinct sibling object,
+\code{ge2021IdealQFTFullShor}. \\
+Gidney 2025 & \code{Gidney2025Paper.}\newline\code{gidney2025FullShor : Circ} &
+The approximate modular-exponentiation schedule with \code{loop1}--\code{loop4} and
+\code{unloop2}--\code{unloop3}.  The capstone \code{Gidney2025.gidney25\_succeeds} holds under three
+named assumptions; its factoring conjunct is unconditional but instantiated at a validated
+twelve-digit modulus, and its circuit conjunct concerns the per-prime body \code{gOnePrimeOn}, not
+the whole program.  No unconditional end-to-end factoring claim is made at RSA scale. \\
+\bottomrule
+\end{longtable}
+
+\begin{remark}[Provenance of the listings]\label{rem:provenance}
+Every appendix listing is machine-generated.  The Cain--Xu listings and the note's local copies are
+produced by \path{latexNotes/parametric/EmitPrettyPrograms.lean}; the vanilla listing originates in
+\path{scripts/EmitShorProgram.lean}; the two complete review snapshots
+\path{FormalRV/Shor/Program/PROGRAM_GE2021_EXACT.txt} and
+\path{.../PROGRAM_GIDNEY2025_EXACT.txt} are produced by \path{scripts/EmitGidneyPrograms.lean},
+which walks the transitive \code{call} closure and renders each gadget body with the repository's
+own \code{Circ.renderG}.
+
+That emitter is a tracked script.  An earlier revision of this note asserted the opposite --- that
+the claimed transitive-closure emitter was absent --- which repeated a finding
+(\path{PROGRAM_AUDIT.md}, \code{dump-has-no-committed-generator}) that the same audit records as
+\emph{since resolved}: the original scratch emitter had been deleted, and was restored as a tracked
+script.  The correction matters in both directions.  The snapshots are regenerable, so they are
+evidence; but they are also \emph{snapshots}, and they were stale when this note was first drafted.
+Regenerating them for this revision changed the GE2021 program in four places
+(\code{unaryQROMSeg} $\to$ \code{unaryQROMSegCoh}, an $X$-basis AND-uncompute release;
+\code{gExpWindowMeasure} $\to$ \code{gExpWindowRead}; a new parameter \code{nA} threaded through
+\code{gModExpRwLoaded}; and the semi-classical phase corrections moved out of
+\code{gExpWindowPrep}).  \Cref{app:ge2021,app:gidney2025} reproduce the regenerated files.
+\end{remark}
+
+\section{The source language}
+
+\subsection{Parameter expressions and predicates}
+
+The scalar expression language is
+\[
+  e ::= x \;\mid\; k \;\mid\; e+e \;\mid\; e\mathbin{\dot-}e \;\mid\; e\cdot e
+      \;\mid\; e/e \;\mid\; e^{e} \;\mid\; e\bmod e \;\mid\; A[e],
+\]
+where $x\in\Theta$, $k\in\Nat$, $A\in\AEnv$, and $\dot-$ is truncated subtraction on $\Nat$.
+Evaluation is \emph{total}: consequently $a\mathbin{\dot-}b=0$ when $a<b$, $a/0=0$, $a\bmod 0=a$,
+and a name absent from the environment evaluates to $0$.  The last convention is what makes the
+static checks \code{wellScoped} and \code{callsWellFormed} mathematically necessary rather than
+merely tidy: without them, a typographical error is not an error but a valid reference to qubit
+zero.
+
+The compile-time predicates are
+\[
+  \operatorname{bit}(i,c),\qquad e=0,\qquad e\neq 0,
+\]
+where $\operatorname{bit}(i,c)$ asserts that bit $i$ of the parameter $c$ is set, and prints as
+\code{bit $i$ of $c$}.  These branch on \emph{parameters}, never on quantum data; a predicate is
+resolved when the environment is known, and the branch not taken disappears from the instantiated
+circuit.  Runtime classical feedback is a different construct, written \code{if c[$k$]:}.
+
+\subsection{Circuits}
+
+The circuit syntax has eighteen constructors: the reversible leaves $X$, $\mathrm{CX}$,
+$\mathrm{CCX}$, which mirror the repository's \code{Gate} IR exactly; the quantum extension $H$ and
+$R_z$; measurement and classical feedback \code{measure}/\code{cif}; a \emph{named} primitive
+\code{prim} (a defined unitary kept abstract --- not an escape hatch, since every guard refuses it);
+a gadget call \code{call}; and the structural forms \code{skip}, \code{ctrl}, \code{embed},
+\code{ite}, \code{seq}, three loops, and \code{inv}.
+
+The three loop constructors are distinguished by traversal, not by trip count: \code{forRange}
+accumulates left-associated, \code{forRangeH} builds head-first (right-associated), and
+\code{forRangeDown} descends.  Their state transformations coincide whenever composition is
+associative, but the tree shapes are retained because syntactic welds and recursive definitions can
+distinguish association.  The construct \code{reverse:} is a \emph{constructor} rather than a
+meta-level operation, because reversal must happen after a gadget call is inlined: a structural
+reversal that cannot descend into an unexpanded \code{call} would silently return the forward
+circuit.
+
+\subsection{Pretty grammar}
+
+The following grammar describes the human-readable form emitted by \code{Circ.render} and
+\code{Circ.renderG}.  Bold tokens are structural keywords; the second colour marks quantum
+operations.  A \code{prim} and a \code{call} render identically, as an applied name.
+
+\begin{lstlisting}[caption={Pretty syntax of the source language.}]
+expr    ::= name | nat | expr + expr | expr - expr | expr * expr
+          | expr / expr | expr^(expr) | expr mod expr | array[expr]
+
+pred    ::= bit expr of expr | expr = 0 | expr != 0
+
+program ::= skip
+          | X(expr) | CX(expr, expr) | CCX(expr, expr, expr)
+          | H(expr) | Rz(expr, -pi/2^expr)
+          | measure(expr) -> c[expr]
+          | if c[expr]: program                       -- runtime classical feedback
+          | controlled by qubit expr: program
+          | at offset expr: program
+          | if pred: program                          -- compile-time branch
+          | unless pred: program                      -- compile-time branch, else-only
+          | if pred: program else: program
+          | program program
+          | for name in expr ..< expr do program      -- ascending
+          | for name = expr-1 down to 0 do program    -- descending
+          | reverse: program
+          | name(expr, ..., expr)                     -- gadget call or named primitive
+
+gadget  ::= gadget name(parameter, ..., parameter)
+              program
+\end{lstlisting}
+
+\section{Parametric gadgets, drawn}\label{sec:example}
+
+A parametric gadget has no circuit diagram, strictly speaking: it has one diagram for each
+environment.  What it does have is a \emph{schematic} --- a picture of the finite syntax tree, with
+symbolic wire indices and with the compile-time branches drawn as branches --- and the useful
+exercise is to put that schematic next to the concrete circuit one environment produces.  This
+section does that four times, on gadgets taken from the repository rather than invented for the
+picture.  Every figure was drawn from the Lean body, and the caption names it.
+
+\subsection{A worked parametric gadget}
+
+\begin{example}[XOR a classical constant under a quantum enable]
+Let $K\in\Nat$ be a compile-time constant, let $e$ be a control qubit, and let $q_0,\dots,q_{n-1}$
+be a target register based at \code{base}.  Consider the program of \Cref{lst:xor}.
+\end{example}
+
+\begin{lstlisting}[caption={A complete parametric gadget, with a top level that uses it.},label={lst:xor}]
+gadget xorConstant(n, base, K, enable)
+  for i in 0 ..< n do
+    if bit i of K:
+      CX(enable, base+i)
+
+H(enable)
+xorConstant(n=n, base=base, K=K, enable=enable)
+measure(enable) -> c[enable]
+\end{lstlisting}
+
+For a computational-basis target $x\in\{0,1\}^{n}$ and enable bit $b$, the loop denotes
+\[
+  (b,x)\longmapsto\bigl(b,\;x\oplus b\,(K\bmod 2^{n})\bigr),
+\]
+and the source has constant syntactic size in both $n$ and $K$.  At an environment with $n=4$ and
+$K=13=(1101)_2$, the compile-time branches retain exactly the gates
+\[
+  \mathrm{CX}(e,q_0),\qquad \mathrm{CX}(e,q_2),\qquad \mathrm{CX}(e,q_3),
+\]
+so the gadget's exact CNOT count is
+\[
+  C_{\mathrm{CX}}(n,K)=\sum_{i=0}^{n-1}\mathbf 1[K_i=1]=\popcount\bigl(K\bmod 2^{n}\bigr).
+\]
+The surrounding two lines are what make the example a \emph{program} rather than a reversible
+fragment: $H$ has no basis-state meaning, so the displayed denotation is a statement about the loop
+alone, and the measurement is what a channel-level semantics must account for.
+
+\Cref{fig:xor-sym,fig:xor-inst} are the two pictures.  The first has one gate in it whatever $n$ and
+$K$ are, because the loop body is one node and the branch is one node; the second is what survives at
+a particular environment.  Nothing was optimised away between them --- the missing $\mathrm{CX}$ on
+$q_1$ is simply the arm of an \code{ite} whose predicate evaluated to false.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{yquant}
+  qubit {$e$} e;
+  qubit {$q_{\mathrm{base}}$} a;
+  qubit {$\vdots$} d1;
+  qubit {$q_{\mathrm{base}+i}$} b;
+  qubit {$\vdots$} d2;
+  qubit {$q_{\mathrm{base}+n-1}$} z;
+  [name=g] cnot b | e;
+\end{yquant}
+\node[draw=Note,dashed,rounded corners=1.5pt,inner sep=3pt,fit=(g-0)] (bx) {};
+\node[Note,font=\footnotesize\itshape,anchor=west] at ([xshift=6mm]bx.east)
+  {emitted only when $\mathrm{bit}\ i\ \mathrm{of}\ K$};
+\end{tikzpicture}
+\caption{\code{xorConstant} as a schematic.  The whole gadget is one loop node over one
+compile-time branch over one $\mathrm{CX}$; its printed size does not depend on $n$ or on $K$.}
+\label{fig:xor-sym}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{yquant}
+  qubit {$e$} e;
+  qubit {$q_{\idx}$} q[4];
+  h e;
+  cnot q[0] | e;
+  cnot q[2] | e;
+  cnot q[3] | e;
+  measure e;
+\end{yquant}
+\end{tikzpicture}
+\caption{The same program at $n=4$, $K=13=(1101)_2$, with the top level included.  Bit $1$ of $13$
+is clear, so $q_1$ receives nothing: the branch deleted a gate rather than the optimiser.}
+\label{fig:xor-inst}
+\end{figure}
+
+\subsection{The arithmetic core: Cuccaro's cells}
+
+The vanilla program's adder is Cuccaro's ripple-carry network, and its two cells are three gates
+each (\Cref{fig:majuma}).  Reading them off the listing in \Cref{app:vanilla} requires only the
+convention that \code{CX(a, b)} has control $a$ and target $b$:
+\[
+\begin{aligned}
+  \mathrm{MAJ}(a,b,c) &= \mathrm{CX}(c,b)\,;\ \mathrm{CX}(c,a)\,;\ \mathrm{CCX}(a,b,c),\\
+  \mathrm{UMA}(a,b,c) &= \mathrm{CCX}(a,b,c)\,;\ \mathrm{CX}(c,a)\,;\ \mathrm{CX}(a,b).
+\end{aligned}
+\]
+
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.44\textwidth}\centering
+\begin{tikzpicture}
+\begin{yquant}
+  qubit {$a$} a; qubit {$b$} b; qubit {$c$} c;
+  cnot b | c;
+  cnot a | c;
+  cnot c | a, b;
+\end{yquant}
+\end{tikzpicture}\\[3pt]{\footnotesize\code{MAJ(a, b, c)}}
+\end{minipage}\hfill
+\begin{minipage}{0.44\textwidth}\centering
+\begin{tikzpicture}
+\begin{yquant}
+  qubit {$a$} a; qubit {$b$} b; qubit {$c$} c;
+  cnot c | a, b;
+  cnot a | c;
+  cnot b | a;
+\end{yquant}
+\end{tikzpicture}\\[3pt]{\footnotesize\code{UMA(a, b, c)}}
+\end{minipage}
+\caption{The majority and unmajority-and-add cells, drawn from their gadget bodies in
+\Cref{app:vanilla}.  One Toffoli each, which is where the adder's $T$-count comes from.}
+\label{fig:majuma}
+\end{figure}
+
+The parametric content is in how they are chained.  \code{majChain(n, q)} is a single loop,
+\code{for k in 0 ..< n do MAJ(a=q+2*k, b=q+2*k+1, c=q+2*k+2)}, and the reason its body needs no
+$n$-dependent arithmetic is that consecutive cells \emph{overlap by one wire}
+(\Cref{fig:majchain}).  That overlap is the carry.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{yquant}
+  qubit {$q{+}2k$} w0;
+  qubit {$q{+}2k{+}1$} w1;
+  qubit {$q{+}2k{+}2$} w2;
+  qubit {$q{+}2k{+}3$} w3;
+  qubit {$q{+}2k{+}4$} w4;
+  box {MAJ$_k$} (w0-w2);
+  box {MAJ$_{k+1}$} (w2-w4);
+\end{yquant}
+\end{tikzpicture}
+\caption{Two trips of \code{majChain}.  Cell $k$ and cell $k+1$ share wire $q+2k+2$, which is why
+the stride is $2$ and why the register interleaves read and target bits.}
+\label{fig:majchain}
+\end{figure}
+
+\subsection{Measurement-based release}
+
+The papers this note follows do not uncompute reversibly.  They measure, and repair classically ---
+which is what makes their adders cost $n$ Toffolis rather than $2n$, and what makes the source
+language need \code{measure} and \code{cif} as constructors rather than as an afterthought.  The two
+recycling primitives are three gates each (\Cref{fig:mz}).
+
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.40\textwidth}\centering
+\begin{tikzpicture}
+\begin{yquant}
+  qubit {$q$} q;
+  cbit {$c[q]$} c;
+  measure q;
+  cnot c | q;
+  x q | c;
+\end{yquant}
+\end{tikzpicture}\\[3pt]{\footnotesize\code{Circ.mz q}}
+\end{minipage}\hfill
+\begin{minipage}{0.46\textwidth}\centering
+\begin{tikzpicture}
+\begin{yquant}
+  qubit {$q$} q;
+  qubit {$\mathit{rec}$} r;
+  cbit {$c[q]$} c;
+  measure q;
+  cnot c | q;
+  cnot r | c;
+  x q | c;
+\end{yquant}
+\end{tikzpicture}\\[3pt]{\footnotesize\code{Circ.mzRecord q rec}}
+\end{minipage}
+\caption{Measure-and-reset, and measure-record-and-reset.  Double lines are classical.  \code{mz}
+returns the wire to $\lvert0\rangle$; \code{mzRecord} additionally copies the outcome onto a fresh
+wire, which is what makes a \emph{deferred} feed-forward mean anything once the original wire has
+been recycled.}
+\label{fig:mz}
+\end{figure}
+
+The release that matters most is GE2021's, because it is the one that must not destroy coherence.
+\Cref{fig:qrom} draws the tail of \code{unaryQROMSegCoh}: the ancilla is rotated into the $X$ basis
+\emph{before} it is measured, and the conditional repair is a CNOT conjugated by Hadamards.  A
+$Z$-basis measurement here would dephase the address register; that earlier version is what the
+regeneration described in \Cref{rem:provenance} replaced.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{yquant}
+  qubit {$\mathit{ctrl}$} t;
+  qubit {$\mathit{addr}$} a;
+  qubit {$\mathit{anc}$} n;
+  cbit {$c$} c;
+  cnot n | t;
+  h n;
+  measure n;
+  cnot c | n;
+  h a | c;
+  cnot a | t, c;
+  h a | c;
+  x n | c;
+\end{yquant}
+\end{tikzpicture}
+\caption{The $X$-basis AND-uncompute release of \code{unaryQROMSegCoh}, gate for gate from
+\Cref{app:ge2021}.  The final four operations all sit under one \code{if c[\dots]:}.}
+\label{fig:qrom}
+\end{figure}
+
+\subsection{One constructor separates the two QFTs}
+
+\code{cphase} and \code{cphaseC} are the same rotation under two different control disciplines: a
+live qubit and a measured record slot.  That is the Griffiths--Niu semi-classical correspondence,
+and in this language it is a one-constructor edit --- \code{ctrl} for \code{cif}.  \Cref{fig:qft} shows both
+readings of the same inverse-QFT stage.  The right-hand one is GE2021's recycling: one exponent wire,
+measured and reset each round, with the rotations driven by the accumulating classical record.  That
+is where the $\sim\!3n$-qubit figure comes from.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.44\textwidth}\centering
+\begin{tikzpicture}
+\begin{yquant}
+  qubit {$x_0$} x0;
+  qubit {$x_1$} x1;
+  qubit {$x_2$} x2;
+  h x0;
+  box {$\frac{-\pi}{2}$} x0 | x1;
+  box {$\frac{-\pi}{4}$} x0 | x2;
+  measure x0;
+\end{yquant}
+\end{tikzpicture}\\[3pt]{\footnotesize coherent: \code{cphase}}
+\end{minipage}\hfill
+\begin{minipage}{0.50\textwidth}\centering
+\begin{tikzpicture}
+\begin{yquant}
+  qubit {$x$} x;
+  cbit {$c_0$} c0;
+  cbit {$c_1$} c1;
+  h x;
+  measure x;
+  cnot c0 | x;
+  init {$\lvert0\rangle$} x;
+  box {$\frac{-\pi}{2}$} x | c0;
+  h x;
+  measure x;
+  cnot c1 | x;
+\end{yquant}
+\end{tikzpicture}\\[3pt]{\footnotesize semi-classical: \code{cphaseC}}
+\end{minipage}
+\caption{Left: the coherent ladder --- rotations controlled by live wires.  Right: the recycled read
+--- one wire, measured, reset, and rotated under the stored outcomes, so that a register of $m$
+exponent qubits collapses to one.  \code{Rz q k} carries angle $-\pi/2^{k}$, so the rungs shown are
+$-\pi/2$ and $-\pi/4$.}
+\label{fig:qft}
+\end{figure}
+
+\begin{proposition}[How to write a new program safely]\label{prop:safe}
+A new gadget is auditable when it satisfies the conjunction
+\[
+\begin{aligned}
+&\operatorname{wellScoped}(C;\Theta,\AEnv), &&\operatorname{callsWellFormed}(C;G),\\
+&\operatorname{classicalOK}(C[\rho,\alpha]), &&\operatorname{noCall}(C[\rho,\alpha]),\qquad
+  \operatorname{costDefined}(C[\rho,\alpha]).
+\end{aligned}
+\]
+The first two conditions are symbolic and hold for the parametric term; the last three concern a
+chosen concrete instance.  A proof of the gadget's action must then be stated separately from its
+cost --- see \Cref{prop:independence}.
+\end{proposition}
+
+\section{Compilation}\label{sec:compilation}
+
+Compilation is not one undifferentiated arrow.  FormalRV uses four related maps, each carrying a
+different theorem.
+
+\subsection{Source specialisation}
+
+Let $G$ be the gadget environment.  The specialisation boundary
+\[
+  \operatorname{instantiate}_{G,\alpha,f,\rho}:\Circ\longrightarrow\Circg
+\]
+inlines calls, resolves compile-time predicates, unrolls loops at concrete bounds, and reverses an
+already-inlined \code{reverse:} body; $\Circg$ denotes the call-free, \code{inv}-free image, and the
+fuel $f$ bounds macro nesting depth only.  Specialisation is \emph{required}, not merely convenient:
+a recursive gadget whose recursion depth is a symbolic expression --- the QROM's per-segment depth
+$w[s]$, an array-valued parameter, is one --- can never have its base-case guard resolved until the
+enclosing loops are concrete.  For symbolic
+costing, \code{pevalAt} performs only the inlining and predicate reductions justified by the
+\emph{known} parameters, and leaves loops in the syntax.
+
+\subsection{Semantic lowering to measurement circuits}
+
+The partial map
+\[
+  \operatorname{toBaseCom}_{\alpha,d}:\Circ\times\Env\times\Nat\longrightarrow\Opt\bigl(\BaseCom_d\bigr)
+\]
+takes a circuit, an environment, and an accumulated embedding offset, and returns a measurement
+circuit on $d$ qubits.  It lowers $X$, CNOT, Toffoli, $H$, $R_z$, measurement, classical feedback,
+controlled phase, compile-time branches, composition, embedding, and all three loops.  It returns
+\code{none} unconditionally on three constructors --- an unexpanded \code{call}, an unresolved
+\code{inv}, and a named \code{prim} --- and conditionally on a quantum \code{ctrl} whose body cannot
+be controlled inside \code{Gate}.  (A controlled phase is not such a case: it has its own arm, added
+after the general \code{ctrl} arm was found to send every $CZ$ in the language to \code{none}, and
+hence every weld through the totalised lowering over such a program to a statement about the
+identity.)
+
+\begin{obligation}[The total default is not a correctness theorem]\label{obl:tobasecom}
+The convenience function $\operatorname{toBaseCom}!$ replaces \code{none} by the empty circuit, so a
+semantic argument stated through it can be a true theorem about the identity channel.  The
+repository names this obligation rather than describing it: the seam structure
+\code{CircProgramSeam.ProgramSeam} carries a field
+\[
+  \code{lowers}:\;\bigl(\operatorname{toBaseCom}_{\alpha,d}(C,\rho,0)\bigr)\ \text{is defined},
+\]
+and \code{lowers\_is\_load\_bearing} exhibits a witness --- $\operatorname{ctrl}\,q\,(H\,t)$ --- with
+\code{comReady} true and $\operatorname{toBaseCom}$ equal to \code{none}.  The obligation therefore
+cannot be discharged by inspecting the cheaper syntactic guard.
+\end{obligation}
+
+\subsection{Parametric gate-to-PPM compilation}
+
+For the reversible fragment, the structure-preserving compiler is
+\[
+  \operatorname{toPPMSym}:\Circ\rightharpoonup\PPMSym .
+\]
+It sends \code{skip} to the identity block and the $X$, CNOT and Toffoli leaves to symbolic PPM
+blocks, preserves sequence, embedding, compile-time branches and \emph{all} loop bounds, and refuses
+everything else --- including every quantum \code{ctrl}.  Instantiation and ancilla/outcome
+allocation are deferred to the elaborator
+\[
+  \operatorname{elab}_{\rho,\alpha,o,a,s}:\PPMSym\longrightarrow\PPMProg .
+\]
+
+\begin{theorem}[Parametric/ground commuting theorem]\label{thm:ppm}
+If $\operatorname{toPPMSym}(C)=P$, then for every environment $\rho$, array environment $\alpha$,
+offset $o$ and allocation bases $a,s$,
+\[
+  \operatorname{toPPM?}_{\rho,\alpha,o,a,s}(C)
+    = \operatorname{some}\bigl(\operatorname{elab}_{\rho,\alpha,o,a,s}(P)\bigr).
+\]
+This is \code{Descent.toPPMSym\_elab}.  Note the \code{some}: the theorem does not merely equate two
+values, it asserts that the ground compiler is \emph{defined} wherever the parametric one is.  It is
+quantified over the source circuit and all environments, and is gated by \code{\#verify\_clean}.
+\end{theorem}
+
+\subsection{QEC kernel and system schedule}
+
+At the symbolic QEC level one has the chain
+\[
+  \QecProg\xrightarrow{\ \operatorname{compileK}_{L,d}\ }\QECProg
+          \xrightarrow{\ \operatorname{sched}_{d,r,F}\ }\SysProg
+          \xrightarrow{\ \pretty\ }\code{.sysprog},
+\]
+where $L$ supplies a routing corridor, $d$ is the extraction distance, $r$ the reaction latency and
+$F$ the factory count.  The map \code{compileK} is structure-preserving: it sends $\mathbf{seq}$ to
+$\mathbf{seq}$ and each loop to the same loop, with the same variable and the same symbolic bounds.
+A logical measurement becomes the surgery block
+\[
+  \operatorname{request};\ \operatorname{merge};\ \operatorname{extract}(d);\
+  \operatorname{split};\ \operatorname{release};\ \operatorname{decode}(d),
+\]
+and under the Cain--Xu model one logical \code{useCCZ} becomes eight $\lvert T\rangle$ teleportation
+blocks, each a magic draw followed by one such surgery.  \Cref{app:cainxu} shows this expansion
+verbatim.  The scheduler assigns symbolic start times and derives a loop period provably large
+enough to contain the body at every trip.
+
+\subsection{The source-to-QEC arrow is deliberately weaker}
+
+The map from the frozen vanilla $\Circ$ program to $\QecProg$, \code{ShorToQec.lowerCirc}, is not of
+the same kind.  It preserves the QPE loop and sends its control qubit to the corresponding exponent
+wire, but it discards the content of division, modulus and array-indexing expressions, and it has no
+semantic target because $\QecProg$ presently has no denotation.
+
+\begin{proposition}[What the source-to-QEC theorem says]
+\code{lower\_shorProgram} establishes an equality of control skeletons: the preparation and the final
+measurement lower to \code{skip}, the QPE loop keeps its variable and bounds, and its body is the
+multiplication indexed by the exponent qubit the source controls on.  It does not establish equality
+of unitaries, channels, or arithmetic functions.  That the loss is real, rather than incidental, is
+recorded as a theorem: \code{lowerG\_discards\_mod} proves $\operatorname{lowerG}(a\bmod b)=0$.
+\end{proposition}
+
+\section{The instruction sets}\label{sec:isa}
+
+Each arrow of \Cref{sec:compilation} lands in a different language, and the appendices print three of
+them.  This section is the reference: every constructor of every layer, the exact string its printer
+emits, what it denotes, and what the resource walks charge it.  Nothing here is a summary of a
+summary --- each row was read off the inductive declaration, the pretty-printer, and the cost
+function, and the printed forms are quoted character for character so that a reader can check a line
+of \Cref{app:cainxu} against the table without leaving the note.
+
+Throughout, $\ell,h,d,r,q,\dots$ stand for arbitrary \emph{symbolic} index expressions, never
+numerals: that is what makes every one of these languages parametric.
+
+\subsection{The source circuit language \texorpdfstring{$\Circ$}{Circ}}
+
+Eighteen constructors, of which three (\code{call}, \code{prim}, \code{inv}) are the ones every
+downstream guard refuses, so that an unresolved macro can never read as a silent identity or a
+silent zero.  The cost column gives the contribution to the five-component vector
+$(T,\mathrm{Toff},\mathrm{Cliff},R_z,\mathrm{meas})$ at control depth $0$; a quantum control raises
+the class, which is why \code{costN?} carries a depth $n$ rather than recursing blindly.
+
+\begingroup\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.20\textwidth}
+                  >{\raggedright\arraybackslash\ttfamily\footnotesize}p{0.26\textwidth}
+                  >{\raggedright\arraybackslash}p{0.30\textwidth}
+                  >{\raggedright\arraybackslash}p{0.16\textwidth}@{}}
+\toprule
+Constructor & \normalfont\rmfamily\normalsize Printed & Meaning & Charged \\
+\midrule
+\endhead
+\code{skip} & \textrm{(nothing)} & No operation. & $0$ \\
+\code{X q} & X(q) & Pauli $X$ on wire $q$. & Cliff $1$ \\
+\code{CX a b} & CX(a, b) & CNOT, control $a$, target $b$. & Cliff $1$ \\
+\code{CCX a b c} & CCX(a, b, c) & Toffoli, controls $a,b$, target $c$. & $T\,7$, Toff $1$ \\
+\code{H q} & H(q) & Hadamard.  The only \emph{gate} \code{basisDefined} refuses --- it also refuses
+\code{call}, \code{inv} and \code{prim}. & Cliff $1$ \\
+\code{Rz q k} & Rz(q, -pi/2\^{}k) & Diagonal phase $e^{-i\pi/2^{k}}$ on $\lvert1\rangle$; $k=0$ is
+$Z$, $k=1$ is $S$, $k=2$ is $T$. & by index: Cliff $1$ ($k\le1$), $T\,1$ ($k=2$), $R_z\,1$
+($k\ge3$) \\
+\code{measure q c} & measure(q) -> c[c] & Measure wire $q$, record the outcome in classical slot
+$c$. & meas $1$ \\
+\code{cif c b} & if c[c]: & Run $b$ when classical bit $c$ reads $1$ --- \emph{runtime} feedback. &
+that of $b$; \code{none} under a quantum control \\
+\code{prim n args} & n(args) & A \emph{named} defined unitary kept abstract (e.g.\ \code{QFTinv}).
+Not an escape hatch: every guard refuses it. & \code{none} \\
+\code{call n args} & n(args) & Gadget call.  \code{renderG} prints it as \code{n(p=v, ...)}. &
+\code{none} \\
+\code{ctrl q b} & controlled by qubit q: & $b$ under a quantum control. & that of $b$ at depth
+$n{+}1$ \\
+\code{embed o b} & at offset o: & Run $b$ with every wire index shifted by $o$. & that of $b$ \\
+\code{ite p a b} & if P: / else: & Branch on a \emph{parameter} predicate; the untaken arm vanishes
+at instantiation.  Prints \code{if P:} alone when $b=$ \code{skip}, and \code{unless P:} when
+$a=$ \code{skip}. & that of the selected arm \\
+\code{seq a b} & \textrm{(juxtaposition)} & Sequential composition. & sum \\
+\code{forRange v $\ell$ h b} & for v in $\ell$ ..< h do & Ascending loop, left-associated
+accumulation. & sum over trips \\
+\code{forRangeH v $\ell$ h b} & for v in $\ell$ ..< h do & The same trips, \emph{head-first}
+association. & sum over trips \\
+\code{forRangeDown v h b} & for v = h-1 down to 0 do & Descending loop. & sum over trips \\
+\code{inv b} & reverse: & Run $b$ backwards.  A constructor, not a function, so that
+\code{instantiate} can inline before reversing. & \code{none} \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\begin{obligation}[The printed listing does not determine the term]
+\code{forRange} and \code{forRangeH} print the \emph{same} header.  Two syntactically distinct
+programs --- differing in the association of their loop body, which syntactic welds and recursive
+definitions can distinguish --- therefore have identical listings.  The appendices are evidence
+about the Lean definitions, not a substitute for them.  The repository's own program audit records
+a second instance of the same class: \code{GExpr.prettyP} renders both children of $+$ and
+$\mathbin{\dot-}$ unparenthesised, so \code{W-1-j} in a listing may be either
+$(W\mathbin{\dot-}1)\mathbin{\dot-}j$ or $W\mathbin{\dot-}(1\mathbin{\dot-}j)$, and with truncated
+subtraction those are different functions.
+\end{obligation}
+
+Six further gates are \emph{definitions} rather than constructors, so they inherit their printed
+form and cost from what they expand to:
+\[
+\begin{aligned}
+Z\,q &= \operatorname{Rz} q\,0, &\quad
+\mathrm{CZ}\,a\,b &= \operatorname{ctrl} a\,(\operatorname{Rz} b\,0), \\
+\operatorname{cphase} a\,b\,k &= \operatorname{ctrl} a\,(\operatorname{Rz} b\,k), &\quad
+\operatorname{cphaseC} c\,b\,k &= \operatorname{cif} c\,(\operatorname{Rz} b\,k), \\
+\operatorname{mz} q &= \operatorname{measure} q\,q\,;\ \operatorname{cif} q\,(X\,q), &\quad
+\operatorname{mzRecord} q\,r &= \operatorname{measure} q\,q\,;\ \operatorname{cif}
+   q\,(\mathrm{CX}\,q\,r\,;\ X\,q).
+\end{aligned}
+\]
+The third and fourth are the same rotation under two different control disciplines --- a live qubit
+and a measured record slot --- and that single-constructor difference is the whole of the
+coherent/semi-classical QFT distinction (\Cref{fig:qft}).
+
+\begin{obligation}[Which guard goes with which semantics]
+\code{applyNat}, the basis-state denotation, sends \emph{six} constructors to the identity: \code{H},
+\code{measure}, \code{cif}, \code{inv}, \code{prim} and \code{call}.  \code{basisDefined} refuses only
+four of them --- it \emph{accepts} \code{measure} and \code{cif}.  So a program containing
+measurements can satisfy \code{basisDefined} and still be silently mis-denoted by \code{applyNat}.
+The honest guard is the three-way conjunction \code{applyNatDefined}, which adds \code{classicalFree}
+(no \code{measure}, no \code{cif}) and \code{arrSyms.isEmpty} (because \code{applyNat} evaluates index
+expressions at the \emph{empty} array environment, so a program reading a table would silently read
+zeros).  A guard that is merely necessary is not sufficient, and here the difference is exactly the
+measured fragment that both papers depend on.
+\end{obligation}
+
+\subsection{Symbolic QEC statements \texorpdfstring{$\QecProg$}{QecProgS}}
+
+Six statements, four quantum and two classical.  This is the layer at which a program is a list of
+\emph{logical} operations, before any corridor, seam or round count exists.
+
+\begingroup\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.19\textwidth}
+                  >{\raggedright\arraybackslash\ttfamily\footnotesize}p{0.30\textwidth}
+                  >{\raggedright\arraybackslash}p{0.29\textwidth}
+                  >{\raggedright\arraybackslash}p{0.14\textwidth}@{}}
+\toprule
+Statement & \normalfont\rmfamily\normalsize Printed & Meaning & Merges \\
+\midrule
+\endhead
+\code{meas dst op} & LOGICAL~~measure \dots{} -> c[dst]\newline SURGERY~~merge \{\dots\} ; d rounds
+\dots{} ; split & Measure the logical Pauli product \code{op}, recording the outcome in slot
+\code{dst}. & $1$ \\
+\code{measSel dst sel opT opE} & LOGICAL~~measure if \dots{} then \dots{} else \dots\newline
+SURGERY~~\dots{} (axis selected by \dots) & Litinski selective destruction: the measured
+\emph{axis} is chosen at runtime by the XOR-parity of the earlier outcomes \code{sel}. & $1$ \\
+\code{magicT q m} & LOGICAL~~useT q\newline SURGERY~~\dots\newline FRAME~~~~S-correction \dots &
+Consume one $\lvert T\rangle$ on patch $q$ by teleporting through magic patch $m$. & $1$ \\
+\code{magicCCZ a b c mA mB mC} & LOGICAL~~useCCZ \{\dots\}\newline SURGERY~~$\times 3$\newline
+FRAME~~~~CZ-corrections & Consume one $\lvert\mathrm{CCZ}\rangle$ on three data patches. & $3$ \\
+\code{frameUpd op} & FRAME~~~~\dots{} (no physical operations) & Unconditional Pauli-frame update. &
+$0$ \\
+\code{condFrame par op} & FRAME~~~~if \dots{} == 1 then \dots & Frame update conditioned on an
+outcome parity. & $0$ \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\noindent The program forms are \code{skip}, \code{stmt s}, \code{seq a b}, and
+\code{forRange v $\ell$ h body}, the last printing as \code{for v in $\ell$ .. h:} --- note the
+two-dot spelling, against the source language's \code{..<}; both denote $[\ell,h)$.
+
+\subsection{The kernel instruction set: what a syscall is}
+
+$\QECProg$ is where the operating-system interface appears.  Eleven statements; \emph{exactly four}
+are system calls, and they are the four whose printed form begins with the word \code{syscall}.
+That is not a naming convention but the definition consumed by the resource walk: \code{stmtSyscalls}
+returns $1$ on \code{request}, \code{release}, \code{decode} and \code{magic}, and $0$ on everything
+else.
+
+\begingroup\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.17\textwidth}
+                  >{\raggedright\arraybackslash\ttfamily\footnotesize}p{0.30\textwidth}
+                  >{\raggedright\arraybackslash}p{0.33\textwidth}
+                  >{\raggedright\arraybackslash}p{0.13\textwidth}@{}}
+\toprule
+Statement & \normalfont\rmfamily\normalsize Printed & Meaning & Charged \\
+\midrule
+\endhead
+\multicolumn{4}{@{}l}{\itshape System calls --- the four requests on a shared resource}\\[2pt]
+\code{request g} & syscall request \{(0,1)\} & Ask the OS for a routing corridor covering region
+$g$.  Mechanism-free by design. & syscalls $1$; tiles $=\lvert g\rvert$ \\
+\code{release} & syscall release & Hand the corridor back. & syscalls $1$ \\
+\code{decode r} & syscall decode 27 & Submit $r$ rounds of syndrome to the decoder.  A resource with
+bandwidth and latency, so an outcome is unusable until it returns. & syscalls $1$ \\
+\code{magic k c} & syscall magic |T> x1 & Draw $c$ magic states of species $k \in
+\{\lvert T\rangle,\lvert\mathrm{CCZ}\rangle\}$ from the factory bank. & syscalls $1$; magic $=c$ \\[4pt]
+\multicolumn{4}{@{}l}{\itshape Local operations}\\[2pt]
+\code{alloc r} & alloc \{row i, cols j +w\} & Bring a logical patch online at footprint $r$. &
+tiles $=\lvert r\rvert$ \\
+\code{free} & free & Retire the most recently allocated patch. & --- \\
+\code{mergeOp tgt} & merge [Z(j:0), Z(m:0)] & Open a seam measuring the logical Pauli product
+\code{tgt}, printed one factor per patch as \code{kind(patch:logical)}. & merges $1$, PPMs $1$ \\
+\code{condMerge sel tT tE} & condMerge on parity[\dots] ? [\dots] : [\dots] & One seam whose measured
+operator is selected at runtime.  \emph{One} seam whichever branch runs. & merges $1$, PPMs $1$ \\
+\code{mergeBatch ts} & mergeBatch [\dots] \& [\dots] & High-rate surgery: one seam measuring several
+logical products at once (Cain--Xu App.~C.1). & merges $1$, PPMs $=\lvert ts\rvert$ \\
+\code{extract r} & extract 27 & Run $r$ rounds of syndrome extraction. & cycles $=r$ \\
+\code{split} & split & Close the seam. & --- \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{yquant}
+  qubit {data $q$} d;
+  qubit {magic $m$} m;
+  [draw=Accent] box {\footnotesize magic} m;
+  [draw=Accent] box {\footnotesize request} (d-m);
+  box {\footnotesize merge $Z_qZ_m$} (d-m);
+  box {\footnotesize extract $d$} (d-m);
+  box {\footnotesize split} (d-m);
+  [draw=Accent] box {\footnotesize release} (d-m);
+  [draw=Accent] box {\footnotesize decode $d$} (d-m);
+  discard m;
+\end{yquant}
+\end{tikzpicture}
+\caption{\code{tBlock}: what one $T$ gate becomes at the kernel layer.  Boxes drawn in the accent
+colour are system calls --- requests on a shared resource --- and the black ones are local.  Time
+runs left to right; the magic patch is consumed.  Reading \Cref{app:cainxu}'s kernel listing is
+reading eight of these per \code{useCCZ}.}
+\label{fig:surgery}
+\end{figure}
+
+\noindent \code{QECStmt.merge ax ps} is a \emph{definition}, not a twelfth constructor: it abbreviates
+the uniform-axis case \code{mergeOp (ps.map (p $\mapsto$ $\langle$p, 0, ax$\rangle$))}, one factor
+per patch on logical qubit $0$ --- the surface-code case, where a patch carries one logical qubit.
+There is one merge node, so the language did not fork.
+
+Two facts about this table are worth stating separately, because both are theorems rather than
+conventions.  First, \code{mergeBatch} is the only statement at which the seam count and the
+measured-operator count differ, and that difference \emph{is} the high-rate-surgery speedup.  Second,
+no arm of \code{compileStmt} ever emits \code{alloc} or \code{free}; by \code{noAlloc\_ledger\_id}
+the board therefore stays empty and every tile figure this layer prints is a corridor-and-factory
+figure.
+
+The four columns above are the ones this note uses; they are not all of them.  The kernel also
+carries per-statement walks for decoder submissions (\code{DecodeColumn}), stabiliser checks and
+preparations (\code{Gadgets}), held and transient tiles (\code{SpaceColumn}), ancilla demand
+(\code{LPWeight}) and batch width (\code{BatchSurgery}).  A reader adding a column should check its
+arms against \emph{every} constructor, for the reason the next paragraph gives.
+
+\begin{obligation}[A catch-all arm prices the newest constructor at zero]
+\code{LPWeight.stmtAncilla} computes ancilla demand with an arm for \code{mergeOp}, an arm for
+\code{condMerge} --- carrying a comment that says, correctly, ``a catch-all arm here would price the
+adaptive primitive at zero ancilla'' --- and then \code{| \_ => 0}.  \code{mergeBatch} was added
+later, for Cain--Xu's high-rate surgery, and falls into that catch-all.  So a batch seam, whose
+entire purpose is to measure several logical operators at once, is currently charged \emph{zero}
+ancilla qubits by this column.  The author anticipated the hazard for one constructor and the next
+constructor walked into it: a defect of exactly the class \Cref{prop:independence} is about, and a
+reason to prefer exhaustive matches to catch-alls in any function that prices syntax.
+\end{obligation}
+
+\subsection{The printed system program}
+
+$\SysProg$ is what the \code{.sysprog} listings of \Cref{app:cainxu} contain, and what the FTQ-VM
+parses.  Ten opcodes --- and the Lean printer and the Python parser agree on all ten, which is what
+makes the VM an independent check rather than a second opinion from the same source.
+
+\begingroup\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.17\textwidth}
+                  >{\raggedright\arraybackslash\ttfamily\footnotesize}p{0.27\textwidth}
+                  >{\raggedright\arraybackslash}p{0.34\textwidth}
+                  >{\raggedright\arraybackslash}p{0.15\textwidth}@{}}
+\toprule
+Opcode & \normalfont\rmfamily\normalsize Printed & Meaning & VM requires \\
+\midrule
+\endhead
+\code{gate1q g} & gate1q~~~gate=g & One-qubit gate, opaque index $g$. & --- \\
+\code{gate2q g} & gate2q~~~gate=g & Two-qubit gate. & --- \\
+\code{measure b} & measure~~basis=b & Physical measurement in basis $b$. & --- \\
+\code{transit c} & transit~~channel=c & Move through channel $c$. & --- \\
+\code{requestAncilla} & request\_ancilla & \emph{Superseded and unenforcing}; kept parseable so a
+legacy listing gives a pointed error rather than ``unknown opcode''. & --- \\
+\code{allocAncilla} & alloc\_ancilla & Allocate a fresh ancilla: reset to a known state and bring
+into position.  Touching a non-fresh qubit is a fault. & --- \\
+\code{route} & route & The virtual routing syscall: ``bring these qubits together''.
+Deliberately mechanism-free --- transport on atoms, a SWAP network on superconductors --- because a
+cost that depends on \emph{how} depends on \emph{where}, and a position-dependent cost cannot be
+lifted over a loop. & --- \\
+\code{requestMagic f} & request\_magic~~factory=f & Draw from factory $f$. & \code{factory=} \\
+\code{decodeSyndrome r} & decode\_syndrome~~rounds=r & Submit $r$ rounds. & \code{rounds=} \\
+\code{pauliFrameUpdate} & pauli\_frame\_update & Classical frame bookkeeping. & --- \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\noindent Every operation additionally carries the fields of \code{SysOp}, and each is load-bearing:
+\code{qubits} names sites explicitly (qubits are never fungible --- there is no ``give me an
+ancilla''); \code{startAt} is a \code{Time}, a magnitude \emph{with a unit}, and without it the
+ownership check is vacuous; \code{adaptive} marks an operation whose basis depends on a decoded prior
+outcome, which is exactly what separates a reaction-limited schedule from a distillation-limited one;
+\code{writes} and \code{reads} name classical record \emph{bands} $s[\text{base}:\text{len}]$, so the
+decoder's input size is a syntactic property of the listing rather than a quantity reconstructed from
+machine parameters; and \code{consumes} names the qubits an instruction destroys, because which
+operand dies is a property of the program, not of the opcode --- a lattice-surgery merge consumes its
+ancilla and leaves its data patches intact.
+
+Loops print as \code{for v in $\ell$ ..< h every Pcy:}, and the period $P$ is not a decoration: the
+compiler's \code{spanCapCore} bound proves the emitted period dominates the body's span at every
+trip, which is precisely the hypothesis \code{body\_fits\_no\_cross\_trip\_conflict} needs.  The
+parser enforces \code{factory=} and \code{rounds=} rather than accepting them optionally, because an
+optional operand is not a weaker check but \emph{no} check: \code{decode\_syndrome} with no
+\code{rounds=} once retired $27$ accumulated rounds unchallenged on both engines.
+
+\subsection{The PPM instruction set}\label{sec:ppm-isa}
+
+The Pauli-product-measurement layer is a machine with no unitary gates at all: every operation is a
+measurement of a Pauli product, a magic-state injection, or a classical frame correction.  It reaches
+the note by way of a two-step lowering,
+\[
+  \Circ \xrightarrow{\ \operatorname{toPPMSym}\ } \PPMSym
+        \xrightarrow{\ \operatorname{rots}\ } [\,\mathrm{Rot}\,]
+        \xrightarrow{\ \operatorname{lowerFlat}\ } \PPMProg,
+\]
+in which the middle object --- a list of Pauli-product \emph{rotations} $e^{\mp i\theta P}$ --- is
+where the $T$-count becomes visible.
+
+\begingroup\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.24\textwidth}
+                  >{\raggedright\arraybackslash}p{0.44\textwidth}
+                  >{\raggedright\arraybackslash}p{0.24\textwidth}@{}}
+\toprule
+Statement & Meaning & Binds / consumes \\
+\midrule
+\endhead
+\code{measure dst P} & Measure the Pauli product $P$; bind the $\pm1$ outcome to classical slot
+\code{dst}. & $1$ slot \\
+\code{measureSel sel dst P1 P0} & Selective destruction: measure $P_1$ if the XOR-parity of the
+outcomes \code{sel} is $1$, else $P_0$.  The \emph{axis} is chosen, so the selected projector acts
+immediately. & $1$ slot \\
+\code{measureSel2 sel1 sel2 dst P00 P01 P10 P11} & Four-way selective destruction: the axis is
+picked by \emph{two} parities.  The twisted-basis primitive a $\lvert\mathrm{CCZ}\rangle$ teleport
+needs. & $1$ slot \\
+\code{frame P} & Unconditional Pauli-frame update by $P$. & --- \\
+\code{correct par thn els} & Frame correction on the XOR-parity of \code{par}. & --- \\
+\code{correctQ mons thn els} & Frame correction on an XOR of \emph{AND-monomials} of outcomes.
+Required by degree-3 phase injection: a CCZ block's residual Pauli fires on $b_i \oplus (m_j\wedge
+m_k)$, which no XOR-only frame can express. & --- \\
+\code{useT q} & Inject and consume one $\lvert T\rangle$ on qubit $q$. & $1$ magic state \\
+\code{useCCZ a b c} & Inject one $\lvert\mathrm{CCZ}\rangle$ on qubits $a,b,c$. & $1$ magic state \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+A rotation carries a sign, one of four angles, and a sparse Pauli axis.  What it costs is decided
+entirely by the angle, and \code{lowerRot} is short enough to give in full:
+
+\begingroup\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.11\textwidth}
+                  >{\raggedright\arraybackslash}p{0.53\textwidth}
+                  >{\raggedright\arraybackslash}p{0.13\textwidth}
+                  >{\raggedright\arraybackslash}p{0.09\textwidth}
+                  >{\raggedright\arraybackslash}p{0.06\textwidth}@{}}
+\toprule
+Angle & Lowering & Statements & Ancilla & Slots \\
+\midrule
+\endhead
+$\pi$ & nothing --- a global phase & $0$ & $0$ & $0$ \\
+$\pi/2$ & \code{frame P} --- free, absorbed into the Pauli frame & $1$ & $0$ & $0$ \\
+$\pi/4$ & \code{measure c (P·Z$_a$)}; \code{measure (c+1) X$_a$};
+\code{correct [c,c+1] P}; and one further \code{frame P} when the sign is negative & $3$ or $4$ &
+$1$ & $2$ \\
+$\pi/8$ & \code{useT a}; \code{measure c (P·Z$_a$)}; \code{measureSel [c] (c+1) Y$_a$ X$_a$};
+\code{correct [\dots] P} & $4$ & $1$ & $2$ \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\noindent The $\pi/8$ row is Litinski's teleport block (\Cref{fig:ppm-t}), and its third statement is
+the reason \code{measureSel} exists at all: the two first-outcome branches need corrections differing
+by a $\pi/4$ rotation, which no outcome-affine Pauli frame can express.  Note also that $\pi/2$ costs
+one \emph{statement} and no resources --- Clifford operations are free at this layer, which is what
+makes the $T$-count the whole cost model.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{yquant}
+  qubit {$P$} p;
+  qubit {$a$} anc;
+  cbit {$c$} c0;
+  cbit {$c{+}1$} c1;
+  [draw=Accent] box {\footnotesize useT} anc;
+  box {\footnotesize $\mathrm{M}(P{\cdot}Z_a)$} (p-anc);
+  cnot c0 | anc;
+  box {\footnotesize $\mathrm{M}(Y_a/X_a)$} anc | c0;
+  cnot c1 | anc;
+  box {\footnotesize frame $P$} p | c1;
+  discard anc;
+\end{yquant}
+\end{tikzpicture}
+\caption{One $\pi/8$ rotation about an arbitrary Pauli axis $P$, as the four PPM statements
+\code{lowerRot} emits.  The third is a \code{measureSel}: its \emph{axis} --- $Y_a$ or $X_a$ --- is
+chosen by the first outcome.  No unitary gate appears anywhere in the figure.}
+\label{fig:ppm-t}
+\end{figure}
+
+\begin{example}[A Toffoli, priced end to end]\label{ex:toffoli-ppm}
+\code{gateRots} sends $\mathrm{CCX}(a,b,t)$ to $H_t \cdot \mathrm{CCZ}(a,b,t) \cdot H_t$ with
+$H = Z_{\pi/4}X_{\pi/4}Z_{\pi/4}$ and
+\[
+  \mathrm{CCZ}(a,b,c)\;=\;
+  \underbrace{Z_a,\;Z_b,\;Z_c}_{+\pi/8},\quad
+  \underbrace{Z_aZ_b,\;Z_aZ_c,\;Z_bZ_c}_{-\pi/8},\quad
+  \underbrace{Z_aZ_bZ_c}_{+\pi/8},
+\]
+the seven-term phase polynomial of \Cref{fig:ccz}.  Evaluating the compiler on $\mathrm{CCX}(0,1,2)$
+gives \emph{thirteen} rotations --- six at $\pi/4$ and seven at $\pi/8$ --- lowering to \textbf{46}
+PPM statements that consume \textbf{7} $\lvert T\rangle$ states, \textbf{13} ancillas and \textbf{26}
+classical slots.  The seven $\pi/8$ rotations are exactly \code{Gate.tcount}, which is
+\code{gateRots\_countPi8}; and because all seven CCZ axes are $Z$-type they pairwise commute, so the
+entire phase polynomial is \emph{one} parallel layer.  That last fact is the parallelism the layer
+structure exists to express --- and it is also where the ceiling on it becomes visible: a rotation
+layer can be arbitrarily wide, but the schedule that consumes it is limited by magic supply and by
+patch contention, neither of which commutation relieves.
+\end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=13mm,y=8mm,dot/.style={circle,fill=Ink,inner sep=1.35pt}]
+  \foreach \r/\nm in {0/a,1/b,2/c}
+    \node[anchor=east,font=\footnotesize] at (0.25,-\r) {$\nm$};
+  \foreach \r in {0,1,2} \draw[Ink] (0.35,-\r) -- (7.9,-\r);
+  \foreach \x/\rows in {%
+      1/{0}, 1.75/{1}, 2.5/{2},
+      3.4/{0,1}, 4.3/{0,2}, 5.2/{1,2},
+      6.4/{0,1,2}} {
+    \foreach \r in \rows { \node[dot] at (\x,-\r) {}; }
+  }
+  \draw[Ink,thin] (3.4,0)--(3.4,-1);
+  \draw[Ink,thin] (4.3,0)--(4.3,-2);
+  \draw[Ink,thin] (5.2,-1)--(5.2,-2);
+  \draw[Ink,thin] (6.4,0)--(6.4,-2);
+  \node[fill=white,inner sep=1.1pt] at (4.3,-1) {};
+  \draw[Ink] (4.05,-1)--(4.55,-1);
+  \foreach \x/\lbl in {1/{+},1.75/{+},2.5/{+},3.4/{-},4.3/{-},5.2/{-},6.4/{+}}
+    \node[font=\scriptsize,anchor=north] at (\x,-2.45) {$\lbl\frac{\pi}{8}$};
+\end{tikzpicture}
+\caption{$\mathrm{CCZ}(a,b,c)$ as seven Pauli-product rotations.  A dot marks each wire the axis
+acts on; the $Z_aZ_c$ term steps over $b$.  All seven axes are $Z$-type, hence pairwise commuting,
+so this is \emph{one} layer of parallel logical depth --- and exactly seven $\pi/8$ rotations, which
+is the Toffoli's $T$-count with no ancilla and nothing hidden.}
+\label{fig:ccz}
+\end{figure}
+
+\section{Resource verification}
+
+\subsection{A resource walk is a homomorphism on syntax}
+
+Let $(R,+,0)$ be a commutative monoid of resources.  A resource walk $\mathcal R_\rho$ over the
+syntax is \emph{exact} when
+\[
+\begin{aligned}
+\mathcal R_\rho(\mathbf{skip}) &= 0,\\
+\mathcal R_\rho(P;Q) &= \mathcal R_\rho(P)+\mathcal R_\rho(Q),\\
+\mathcal R_\rho\bigl(\mathbf{for}\ v\in[\ell,h)\ \mathbf{do}\ B\bigr)
+  &= \sum_{i=\evalat{\ell}{\rho}}^{\evalat{h}{\rho}-1}\mathcal R_{\rho[v\mapsto i]}(B).
+\end{aligned}
+\]
+When the body cost does not depend on $v$, the last line collapses to
+$(\evalat{h}{\rho}-\evalat{\ell}{\rho})\,\mathcal R_\rho(B)$.  The kernel walks
+$\merges$, $\cycles$, $\syscalls$ and $\magic$ on $\QECProg$ are exact in this sense: their loop arm is
+a genuine sum over trip values (\code{Resource.sumOver}), which is why the triangular inverse-QFT
+nest is counted exactly rather than bounded by a rectangle.
+
+\begin{obligation}[The source-layer walk is rectangular, and the difference is not small]
+The corresponding walk at the \emph{source} QEC layer, \code{QecProgS.surgeries}, is not exact: its
+loop arm is $(h-\ell)\cdot\mathcal R_{\rho[v\mapsto 0]}(B)$, which both rectangularises and zeroes
+the binder.  On a triangular nest whose inner bound mentions the outer variable, the two walks
+disagree completely.  At $R=6$, $A=2$, $T=3$ the inverse-QFT ladder of \code{shorI} evaluates to
+\[
+  \code{QecProgS.surgeries}=0,\qquad
+  \merges\bigl(\operatorname{compileK}(\code{iqftI})\bigr)=40=\tfrac{1}{3}R(R-1)(R-2).
+\]
+No shipped theorem depends on the source walk at a triangular loop --- it is exercised only on
+rectangular demonstration loops --- but every quantitative claim below is stated for the kernel
+walk, and the two must not be quoted interchangeably.
+\end{obligation}
+
+At the $\Circ$ layer the resource is the five-component vector
+\[
+  \bigl(T,\ \mathrm{Toffoli},\ \mathrm{Clifford},\ R_z,\ \mathrm{measure}\bigr),
+\]
+returned by an option-valued walk.  Toffolis need their own component because with $R_z$ costed by
+index a $T$ gate contributes to the first component without being a Toffoli, so $T/7$ is not a
+Toffoli count in any program containing rotations.  An unexpanded call, an unresolved reversal or a
+named primitive makes the \emph{whole} result undefined, rather than silently contributing zero.
+
+\subsection{Compiler resource theorems}
+
+For every symbolic statement $s$, layout $L$, distance expression $d$ and environment $\rho$,
+FormalRV proves
+\[
+\begin{aligned}
+\merges\bigl(\operatorname{compileStmt}_{L,d}(s);\rho\bigr) &= k_{\mathrm m}(s),\\
+\cycles\bigl(\operatorname{compileStmt}_{L,d}(s);\rho\bigr)
+  &= \evalat{d}{\rho}\cdot\merges\bigl(\operatorname{compileStmt}_{L,d}(s);\rho\bigr),
+\end{aligned}
+\]
+with $k_{\mathrm m}$ given on the six source statements by
+\[
+\begin{array}{c|cccccc}
+s & \operatorname{meas} & \operatorname{measSel} & \operatorname{magicT} &
+    \operatorname{magicCCZ} & \operatorname{frame} & \operatorname{condFrame}\\ \hline
+k_{\mathrm m}(s) & 1 & 1 & 1 & 8 & 0 & 0
+\end{array}
+\]
+Classical frame updates cost no surgery by definition; that this is a modelling decision and not a
+gap in the dispatch is pinned by \code{no\_quantum\_statement\_is\_dropped}, which shows each of the
+four quantum constructors compiles to something that is not \code{skip}.  The value
+$k_{\mathrm m}(\operatorname{magicCCZ})=8$ is where the two magic-state models part company: a
+schedule supplied with whole $\lvert\mathrm{CCZ}\rangle$ states would pay $3$, whereas synthesising
+each from eight $\lvert T\rangle$ states costs $8$.  The divergence is itself a theorem,
+\code{eightT\_model\_differs\_from\_cczState\_model}, so that it cannot be mistaken for an arithmetic
+slip.
+
+The system compiler closes the most important cross-layer equality:
+\[
+\boxed{\;
+\syscalls\bigl(\operatorname{sched}_{d,r,F}(P);\rho\bigr)
+  = \operatorname{srcDraws}(P;\rho)
+  = \magic\bigl(\operatorname{compileK}_{L,d'}(P);\rho\bigr).\;}
+\]
+This is \code{System.Compile.sched\_matches\_compiled}.  It is quantified over every program,
+layout, environment, and --- independently --- over the scheduler's distance $d$ and the compiler's
+distance $d'$, so the two sides are not forced to agree by sharing a parameter.
+
+\subsection{Closed form for the Cain--Xu/vanilla resource program}
+
+For \code{shorI}, the modular-exponentiation contribution is
+\[
+  M_{\mathrm{modexp}}(R,A,T)=8RAT,
+\]
+and the inverse-QFT contribution is defined by the recurrence
+\[
+  I(0)=0,\qquad I(R+1)=I(R)+R(R-1),
+\]
+which satisfies $3\,I(R+2)=(R+2)(R+1)R$, that is, $I(R)=\tfrac13 R(R-1)(R-2)$.  The theorem
+\code{ShorGrounded.shor\_grounded} identifies the syntax walk with the closed form,
+\[
+  \merges\bigl(\operatorname{compileK}(\code{shorI});\rho\bigr)=8RAT+I(R),
+\]
+so the number is read off the program rather than inserted as a headline literal.
+
+\begin{remark}[Faithful instantiation]
+The old RSA environment $R=4096$, $A=2048$, $T=4095$ yields
+\[
+  8RAT+I(R)=274{,}810{,}798{,}080+22{,}889{,}717{,}760=297{,}700{,}515{,}840
+\]
+seams.  The Cain--Xu audit proves this schedule under-provisions the arithmetic's magic demand.
+Writing $\rho_{\mathrm{RSA}}$ for that environment, \code{schedule\_underprovisions\_magic} states
+\[
+  19\cdot\magic\bigl(\operatorname{compileK}_{L,d}(\code{shorI});\rho_{\mathrm{RSA}}\bigr)
+    \;<\; 5{,}772{,}436{,}045{,}824
+    \qquad\text{for every }L,d,
+\]
+the right-hand side being $4096$ times a proved lower bound on the $T$ count of the multiplier each
+controlled power compiles to.  Neither number is typed in: the left is the compiler's own output,
+the right a theorem about the gate.  The defect is therefore at the instantiation, not in the
+program --- $A$ and $T$ are already symbolic --- and the corrected sufficient family is
+\[
+  A=83n,\qquad T=n \qquad (n\ge 6),
+\]
+formalised by \code{Faith.faithfulWidths\_are\_faithful}.  The correction \emph{increases} the
+resource estimate; it is a repair of an optimistic number, not of a pessimistic one.
+\end{remark}
+
+\subsection{Independent checking of the printed schedule}
+
+The \code{.sysprog} listing is parsed by the FTQ-VM, which carries two engines: a symbolic summariser
+that reasons over loop bounds without expanding them, and a concrete expander.  The checker tests
+site ownership, aliasing, allocation, routing, extraction completeness, decoder service and queueing,
+reaction latency, factory membership and supply, and provenance; differential tests require the two
+engines to agree where both apply.  Where the summariser cannot conclude soundly it declines and says
+so --- on the schedule of \Cref{sec:repro} it reports that each $1080$-cycle repeat delivers $216$
+states against $8$ consumed, so its unclamped running total would diverge from the declared buffer
+capacity, and the expander runs instead.  All of this verifies the \emph{declared} schedule.  It does
+not simulate amplitudes and does not prove a decoder physically correct.
+
+\section{Correctness verification}
+
+\subsection{Four logically distinct obligations}
+
+Let $\denote{P}$ denote a program's semantic action and $\mathcal R(P)$ its resource vector.  A
+complete compiler claim requires four separate statements, and no one of them implies another.
+
+\begin{definition}[Source correctness]
+For a source specification $S$ and precondition $\Phi$,
+\[
+  \forall x,\quad \Phi(x)\Longrightarrow\denote{P}(x)=S(x),
+\]
+or the corresponding equality of channels and of output distributions for measured programs.
+\end{definition}
+
+\begin{definition}[Compiler semantic preservation]
+For a compiler $C$, $\ \forall P,\ \denote{C(P)}=\denote{P}$.  The statement may be restricted to the
+compiler's accepted fragment, but that fragment must then be stated.
+\end{definition}
+
+\begin{definition}[Resource preservation]
+For an explicit translation $F$ of resource vectors, $\ \mathcal R(C(P))=F(\mathcal R(P))$.
+\end{definition}
+
+\begin{definition}[Backend admission]
+For a machine $M$, the compiled trace satisfies the ownership, routing, extraction, decoder, timing
+and factory invariants of $M$.  Admission proves that the declared work \emph{fits} $M$.
+\end{definition}
+
+\subsection{What is proved at each layer}\label{sec:layers}
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.15\textwidth}
+                  >{\raggedright\arraybackslash}p{0.39\textwidth}
+                  >{\raggedright\arraybackslash}p{0.38\textwidth}}
+\toprule
+Layer & Positive theorem pattern & Required caution \\
+\midrule
+\endhead
+Source $\Circ$ &
+\code{applyNat} gives basis-state semantics for the reversible fragment; \code{toBaseCom} supplies
+matrix/channel semantics for the supported quantum and measured fragment.  Paper adapters prove
+arithmetic and distributional statements about named program objects. &
+\Cref{obl:tobasecom}: never read a totalised lowering without proving definedness.  A resource
+equality or an AST digest is not a semantic theorem. \\
+Program\slash semantics seam &
+\code{ProgramSeam} has exactly two fields.  For GE2021 the first, \code{lowers}, is discharged at
+every dimension, environment and offset (\code{ge2021\_program\_lowers}, module
+\path{Seam/ProgramLowers.lean}), and \code{ge2021\_program\_end\_to\_end\_of\_seam} transports all
+five conjuncts of the circuit-side capstone along one rewrite. &
+The second field, \code{realizes}, is a \emph{hypothesis}.  It is the whole remaining program-side
+gap, and the transport is over an arbitrary \code{prog}: the theorem says what follows \emph{if} the
+frozen program realises the reference distribution.  The instantiated object
+\code{ge2021FullShorInst} is moreover a toy ($N=15$, $\code{bits}=6$). \\
+Parametric PPM &
+\code{toPPMSym\_elab} (\Cref{thm:ppm}) proves the parametric compiler agrees with the ground compiler
+after instantiation, and that the latter is defined. &
+The compiler accepts only the reversible $X$/CNOT/Toffoli fragment and the structural combinators;
+every quantum control is refused. \\
+QEC statement compiler &
+\code{meas\_lowers\_to\_its\_own\_pauli} preserves the measured axis and wires;
+\code{measSel\_lowers\_to\_the\_branch} preserves adaptive selection; negative controls such as
+\code{else\_branch\_is\_not\_discarded} prove the axis, wires and branch are actually read. &
+The operator theorems are about straight-line statement blocks.  They do not yet give a loop-level
+operator trace. \\
+QEC kernel &
+\code{compileK\_extractionOK} proves every seam the compiler emits is held $d$ rounds and then
+decoded, at every source, layout and distance.  Resource theorems hold structurally and at symbolic
+loop bounds. &
+$\operatorname{tBlock}$ is one magic draw plus one $Z$-axis merge; the teleportation's Clifford
+correction is a frame update, which the compiler prices at zero by definition.  Idle extraction is
+not expressible: \code{QECStmt.extract} carries a round count and no patch list, so it is charged
+(\code{idleChecks}) rather than inserted --- and since no arm of \code{compileStmt} emits
+\code{alloc}, that charge is provably \emph{zero}\linebreak
+(\code{idle\_charge\_is\_zero\_\-when\_\-nothing\_\-is\_\-allocated}).  By the same fact
+(\code{noAlloc\_ledger\_id}) the tile count is a corridor-and-factory figure, not a board figure. \\
+System &
+\code{sched\_matches\_compiled}, derived-period bounds, no-cross-trip-conflict results and the FTQ-VM
+checks connect the printed schedule to supply-side constraints. &
+Schedule safety is not quantum semantic correctness, decoder correctness, or a noise-threshold
+proof. \\
+\bottomrule
+\end{longtable}
+
+\subsection{A proof protocol for a new program}
+
+The following order prevents a cost proof from concealing a semantic omission.
+
+\begin{enumerate}[label=\textbf{V\arabic*.},leftmargin=*]
+\item \textbf{Freeze and scope the syntax.}  Prove the conditions of \Cref{prop:safe}, together with
+non-vacuity: exhibit a mutation of the program that changes the printed text or the denotation.
+\item \textbf{Prove the source action.}  State the arithmetic or channel theorem about the named
+frozen program, not about a separately reconstructed circuit.
+\item \textbf{Prove every lowering square.}  Use quantified compiler theorems, and add negative
+controls that perturb the axis, wire, branch, loop bound or table offset and force the theorem to
+fail.
+\item \textbf{Derive resources from syntax.}  Establish the homomorphism laws and the closed forms
+from the actual resource walk, and require definedness before reading a totalised cost.
+\item \textbf{Prove admission independently.}  Check allocation, routing, extraction, decoder,
+reaction and factory obligations on the pretty-printed listing.
+\item \textbf{Gate the theorem.}  Use \code{\#verify\_clean}.  The accepted transitive axioms are
+exactly Lean's three kernel axioms --- \code{propext}, \code{Classical.choice}, \code{Quot.sound};
+any project axiom, \code{sorry} or \code{native\_decide} fails the gate.
+\end{enumerate}
+
+\begin{proposition}[Logical independence]\label{prop:independence}
+Neither resource correctness nor backend admission implies source correctness.  A program that
+measures the wrong Pauli operator can have exactly the right seam count, cycle count and factory
+demand, and can pass every admission check.  The operator-preservation theorems and their negative
+controls are therefore not decoration; they are the only layer at which that failure is visible.
+\end{proposition}
+
+\section{Reproduction}\label{sec:repro}
+
+From the repository root, regenerate the two complete review snapshots and then the note's local
+listings:
+\begin{lstlisting}[numbers=none]
+lake env lean scripts/EmitGidneyPrograms.lean
+lake env lean --run latexNotes/parametric/EmitPrettyPrograms.lean
+\end{lstlisting}
+Compile the note from its own directory (two passes resolve the contents and the cross-references):
+\begin{lstlisting}[numbers=none]
+cd latexNotes/parametric
+xelatex -interaction=nonstopmode -halt-on-error main.tex
+xelatex -interaction=nonstopmode -halt-on-error main.tex
+\end{lstlisting}
+The principal Lean checks are reproduced by
+\begin{lstlisting}[numbers=none]
+lake build FormalRV.System.ShorToQec
+lake build FormalRV.QEC.Kernel.LowerCorrect
+lake build FormalRV.QEC.Kernel.Discipline
+lake build FormalRV.Audit.CainXu2026.FaithfulSchedule
+lake build FormalRV.Shor.Program.GE2021Paper
+lake build FormalRV.Shor.Program.Gidney2025Paper
+\end{lstlisting}
+and a small printed schedule may be checked independently by
+\begin{lstlisting}[numbers=none]
+python -m ftq_vm sysprog ftq_vm/listings/shor_compiled.sysprog \
+  --machine ge2021-d27 -P R=4 -P N=2 -P A=3 -P T=5 --brief
+\end{lstlisting}
+which reports \code{OK no resource fault} after the summariser declines and the expander runs.
+
+\appendix
+
+\section{Complete Cain--Xu 2026 program}\label{app:cainxu}
+
+The paper-facing program is the QEC/resource object \code{ShorIndexed.shorI}.  The three listings
+below are the complete pretty forms of the source at the QEC level, of its QEC-kernel compilation,
+and of its scheduled system program.  Loops remain loops at every layer, and the eight
+$\lvert T\rangle$ blocks of one \code{useCCZ} are visible in the second listing as eight
+magic-draw-and-surgery groups whose merges cycle through the three data patches.
+
+\lstinputlisting[caption={Complete Cain--Xu QEC-level program.}]{cainxu_qec.pretty}
+
+\lstinputlisting[caption={Complete QEC-kernel program produced by \code{compileK}.}]{cainxu_kernel.pretty}
+
+\lstinputlisting[caption={Complete system program produced by \code{sched}.}]{cainxu_system.pretty}
+
+\begin{remark}[Reading the loop bounds]
+The QEC-level renderer prints an ascending loop as \code{for $v$ in $\ell$ .. $h$:}, while the
+$\Circ$ and \code{.sysprog} renderers print \code{$\ell$ ..< $h$}.  All three denote the
+half-open range $[\ell,h)$; the QEC renderer's spelling is a printing convention, not a different
+trip count.
+\end{remark}
+
+\section{Complete Gidney--Eker\aa{} 2021 program}\label{app:ge2021}
+
+The repository's complete pretty review snapshot: top level followed by every reached gadget,
+caller first.  Regenerated for this revision; see \Cref{rem:provenance}.
+
+\lstinputlisting[caption={Complete Gidney--Eker\aa{} 2021 pretty program.}]{ge2021.pretty}
+
+\section{Complete Gidney 2025 program}\label{app:gidney2025}
+
+The repository's complete pretty review snapshot, in the same format.
+
+\lstinputlisting[caption={Complete Gidney 2025 pretty program.}]{gidney2025.pretty}
+
+\section{Complete shared vanilla-Shor source program}\label{app:vanilla}
+
+The vanilla program is the semantic source reused by the source-to-QEC correspondence.  The first
+listing is the top level, the second the complete gadget library, and the third the complete
+elementary-gate expansion.  Together they reproduce every program block emitted by
+\path{scripts/EmitShorProgram.lean}; the second and third are the \emph{same} object, related by
+\code{Circ.expand}.
+
+\lstinputlisting[firstline=20,lastline=26,
+  caption={Vanilla Shor: complete top level.}]{vanilla_shor.pretty}
+
+\lstinputlisting[firstline=40,lastline=145,
+  caption={Vanilla Shor: complete gadget library.}]{vanilla_shor.pretty}
+
+\lstinputlisting[firstline=154,lastline=294,
+  caption={Vanilla Shor: complete elementary-gate expansion.}]{vanilla_shor.pretty}
+
+\section{Repository source index}
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.37\textwidth}
+                  >{\raggedright\arraybackslash}p{0.55\textwidth}}
+\toprule
+Source & Mathematical role \\
+\midrule
+\endhead
+\path{FormalRV/Shor/Program/GateLang.lean} & Source expressions, circuit syntax, instantiation,
+pretty printer, static checks, basis semantics, and the gate-class resource walk. \\
+\path{FormalRV/Shor/Program/GateLangLower.lean} & Partial lowering $\Circ\rightharpoonup\BaseCom$. \\
+\path{FormalRV/Shor/ProgramAdapters/Semantics/}\newline\path{Core/CircProgramSeam.lean} &
+The two-field program\slash semantics seam and its anti-vacuity theorems. \\
+\path{FormalRV/Descent/Parametric.lean} & Structure-preserving $\Circ\to\PPMSym$ compiler and the
+elaboration commuting theorem. \\
+\path{FormalRV/QEC/Parametric/Syntax.lean} & Symbolic QEC statements and loops, and the
+\emph{rectangular} source-layer surgery and round counts. \\
+\path{FormalRV/QEC/Kernel/Compile.lean} & $\QecProg\to\QECProg$ lowering and resource-preservation
+theorems. \\
+\path{FormalRV/QEC/Kernel/Resource.lean} & The exact ($\code{sumOver}$-based) kernel resource walks. \\
+\path{FormalRV/QEC/Kernel/Discipline.lean} & Extraction/decode discipline, and the idle-extraction
+charge. \\
+\path{FormalRV/QEC/Kernel/Residency.lean} & Board occupancy, and the no-allocation ledger. \\
+\path{FormalRV/QEC/Kernel/LowerCorrect.lean} & Measured-operator preservation and negative controls. \\
+\path{FormalRV/QEC/Kernel/ShorIndexed.lean} & Cain--Xu/vanilla symbolic QEC program. \\
+\path{FormalRV/QEC/Kernel/ShorGrounded.lean} & The closed form, identified with the syntax walk. \\
+\path{FormalRV/System/ShorToQec.lean} & Syntactic source-to-QEC control-skeleton correspondence. \\
+\path{FormalRV/System/Compile.lean} & Symbolic scheduler, period proof, and the schedule/compiled
+magic equality. \\
+\path{FormalRV/System/SysProg.lean} & Pretty system-program syntax with explicit time units and
+resource walks. \\
+\path{ftq_vm/backend/parametric.py} & Independent parser-side execution and resource checks for
+pretty system listings. \\
+\path{FormalRV/Shor/Program/GE2021Paper.lean} & Gidney--Eker\aa{} 2021 program object. \\
+\path{FormalRV/Shor/Program/Gidney2025Paper.lean} & Gidney 2025 program object. \\
+\bottomrule
+\end{longtable}
+
+\begin{thebibliography}{9}
+\bibitem{GE2021}
+C.~Gidney and M.~Eker\aa{},
+\emph{How to factor 2048 bit RSA integers in 8 hours using 20 million noisy qubits},
+Quantum \textbf{5}, 433 (2021); arXiv:1905.09749.
+
+\bibitem{Gidney2025}
+C.~Gidney,
+\emph{How to factor 2048 bit RSA integers with less than a million noisy qubits},
+arXiv:2505.15917.
+
+\bibitem{CainXu2026}
+M.~Cain, Q.~Xu, R.~King, L.~R.~B.~Picard, H.~Levine, M.~Endres, J.~Preskill, H.-Y.~Huang and
+D.~Bluvstein,
+\emph{Shor's algorithm is possible with as few as 10,000 reconfigurable atomic qubits},
+arXiv:2603.28627.
+\end{thebibliography}
+
+\end{document}

@@ -816,9 +816,11 @@ gadget qclaCtrlInPlace[q: max(qc + 1, max(qa + st*n, max(qb + st*n, max(qz + n +
   qclaFanoutInv(n, qc, qcat) @ id()
 
 # ⚠⚠⚠ THE EIGHT CLAUSES BELOW THAT MENTION `qc` OR `qcat` AGAINST `qb`/`qz`/`qx`/`qa`/`qm` WERE
-#   MISSING.  The block separated `qcat` from `qa` and from `qm`, and `qc` from `qcat`, and said
-#   NOTHING else about either — so nothing stopped the fan-out scratch from landing on top of the
-#   summand band, or the control wire on top of any band at all.
+#   MISSING, AND SO WERE `qa` vs `qz` AND `qa` vs `qx`.  SEVEN BANDS IS **21 PAIRS**; the block
+#   stated ELEVEN.  It separated `qcat` from `qa` and `qm`, and `qc` from `qcat`, and said nothing
+#   else about either — so nothing stopped the fan-out scratch from landing on the summand band,
+#   or the control wire on any band at all, or the surviving operand `qa` on the ancillas.
+#   ★ COUNT THE PAIRS.  A list of eleven clauses looks thorough and covered barely half.
 #   ⚠ AN OVERLAP MAKES THE `ensures` UNSATISFIABLE, NOT MERELY UNPROVABLE: two bands demanding
 #   opposite bits at one wire make `Writer.proj` a product containing `proj w true * proj w false`,
 #   which is `0` — see `CorpusRail.satisfiesWriter_wire_collision_forces_zero`.
@@ -839,6 +841,8 @@ spec qclaCtrlInPlace:
               ∧  (∀ i < n . ∀ j < n . qm + st*i ≠ qx + j)
               ∧  (∀ i < n . ∀ j < n . qb + st*i ≠ qx + j)
               ∧  (∀ i < n + 1 . ∀ j < n . qz + i ≠ qx + j)
+              ∧  (∀ i < n . ∀ j < n + 1 . qa + st*i ≠ qz + j)
+              ∧  (∀ i < n . ∀ j < n . qa + st*i ≠ qx + j)
               ∧  (∀ i < n . ∀ j < n . qcat + i ≠ qa + st*j)
               ∧  (∀ i < n . ∀ j < n . qcat + i ≠ qm + st*j)
               ∧  (∀ i < n . qc ≠ qcat + i)

@@ -17,6 +17,7 @@ resource estimate proves that, and this one does not either. See §4.
 | lattice-surgery lowering | `FormalRV/QEC/Kernel/Compile.lean` — `compileK` |
 | **scheduler** | `FormalRV/System/Compile.lean` — `sched d react F : QecProgS → SysProg` |
 | printed artifact | `ftq_vm/listings/shor_compiled.sysprog`, emitted by `scripts/DumpListings.lean` |
+| **the machine** | `ftq_vm/backend/system_params.py` — `SystemParams`, the ONE declaration |
 | checker, engine A | `ftq_vm/backend/parametric.py` — expands every event |
 | checker, engine B | `ftq_vm/backend/summary.py` — walks the program; RSA scale in ms |
 
@@ -175,6 +176,36 @@ conflict" is an argument at several joints, and only some of them are theorems:
 Closing any of these is a research task, not an edit. `powOK` is likewise discharged for `shorI` by
 inspection — none of its loop bounds is a `pow` — not by proof.
 
+### C2b. Every declared parameter can change an answer
+
+```
+ftq_vm/backend/tests/test_parameter_sensitivity.py
+  for every field of SystemParams: perturb it alone, on 9 probe machines and 4 programs,
+  and require a reported figure to move or a fault to appear or disappear.
+```
+
+**31 of 31** non-identity fields bind, and all 31 bind at the strong grade — some perturbation of
+each makes a *runtime fault* appear or disappear on a real program, not merely a printed number.
+`INERT_ALLOWED` holds one entry, `name`, which is an identifier and enters no arithmetic.
+
+⚠ **Five parameters used to fail this and that is why it exists.** `syndrome_bandwidth` and
+`decoder_service` were `None` on every *pricing* preset, so `SyndromeOverflow` and `DecoderOverflow`
+could not fire on any configuration a reported number came from; `decoder_throughput` had four
+references and all four were reporting, while the decoder **count** was not a parameter at all;
+`routing_channels` counted `transit` operations and **no shipped listing contains one**;
+`factory_success` needed both halves and both were `None` everywhere. Each is now a modelling
+decision rather than a declaration — §A13, §A14 and §A15 state which, and what each cost.
+
+*Falsified by*: a field that survives perturbation with every output identical. The test then fails
+and must be answered by giving the parameter a model or deleting it — **not** by adding it to
+`INERT_ALLOWED`.
+
+⚠ **Sensitivity is not correctness**, and the test says so: a parameter can move a number the wrong
+way. `test_the_signs_are_right` pins the directions that exist — more decoder instances never reduce
+the service, more factories never lengthen the delivery interval, a larger buffer never introduces an
+overflow, a lower success probability never shortens the interval. It does **not** establish that
+any of the magnitudes are right.
+
 ### C3. The two engines agree
 
 `difftest` generates random loop nests with random affine indices, periods, capacities, failure
@@ -184,23 +215,34 @@ on the fault raised.
 > Three generator modes, none of which subsumes the others, all **0 MISMATCH**:
 > `any` (deep nests, symbolic) · `late` (reaches the tail checks) · `late-symbolic` (both).
 
-⚠ **COVERAGE IS UNEVEN AND THE HEADLINE TOTAL HIDES IT.** "37,000 cases, no disagreement" reads as
+⚠ **THE GENERATOR NOW DRAWS A `SystemParams`, NOT A `Machine`.** A `Machine` is a *derived view*, so
+a generator that built one directly could put it in a state no declaration can reach — a
+`factory_period` inconsistent with `⌈latency/count⌉`, a `decoder_service` inconsistent with
+`throughput × instances`, a `qubits_per_logical` inconsistent with `n/k`. Every one of those
+inconsistencies is a defect this repo has shipped, and testing the engines on machines the
+declaration cannot express proves nothing about the shipped presets.
+
+⚠ **COVERAGE IS UNEVEN AND THE HEADLINE TOTAL HIDES IT.** "52,000 cases, no disagreement" reads as
 uniform differential coverage and is not. Two splits matter:
 
-1. **Fault kind.** Union of the shipped runs exercises 13 of 21 kinds. `ReactionViolation` — the
-   fault that carried the round-1 unsoundness — gets **2 agreements in 2,000 `any` cases and 0 in
-   25,000 `late`**. `AliasedSites` (423) and `BoardOverflow` (296) appear only in `any`;
-   `RoutingCongestion` only in `late`. `RoundsMismatch`, `ZeroDuration`, `ScheduleMismatch` and
-   `UnboundParameter` appear in none, and are held by directed tests alone. `difftest` prints the
-   per-kind histogram; read it, not the total.
+1. **Fault kind.** Union of the shipped runs exercises 14 of 21 kinds. `ReactionViolation` — the
+   fault that carried the round-1 unsoundness — gets **7 agreements in 2,000 `any` cases and 0 in
+   25,000 `late`**. `AliasedSites` (423), `BoardOverflow` (311), `SyndromeOverflow` (28) and
+   `DecoderOverflow` (23) appear only in `any`. `RoundsMismatch`, `ZeroDuration`,
+   `ScheduleMismatch` and `UnboundParameter` appear in none, and are held by directed tests alone.
+   `difftest` prints the per-kind histogram; read it, not the total.
+   ⚠ `RoutingCongestion` used to appear only in `late`, at 48 in 25,000. Under the merge-based
+   routing model (A15) it fires **407 in `late`, 133 in `late-symbolic` and 6 in `any`** — the check
+   was previously reachable only through the one opcode the generator rarely emitted and no listing
+   contains at all.
 2. **Symbolic versus constant.** ⚠ `--shapes late` builds every index as a `Lit` — not one `Var`,
-   `Add`, `Mul` or `Sub` reaches the engine. So its 7,310 field-by-field agreements, the strongest
-   arithmetic evidence here, are on **constant-index, single-wire programs**: they never touch
-   `_lin`'s affine analysis, `_image`/`_union_size`, `poly.sum_over`, the relational `Domain` or the
-   triangular-nest machinery — precisely the arithmetic that must be trusted at RSA-2048.
-   `--shapes late-symbolic` closes that: 489 field-by-field on genuinely affine programs, 0
-   mismatch. The symbolic path's evidence is those plus `any`'s 134 plus ~140 directed bindings —
-   **not** the 7,310.
+   `Add`, `Mul` or `Sub` reaches the engine. So its 7,118 field-by-field agreements, the largest
+   single block here, are on **constant-index, single-wire programs**: they never touch
+   `linearise`'s affine analysis, `_image`/`_union_size`, `poly.sum_over`, the relational `Domain` or
+   the triangular-nest machinery — precisely the arithmetic that must be trusted at RSA-2048.
+   `--shapes late-symbolic` closes that: **3,522** field-by-field on genuinely affine programs, 0
+   mismatch. The symbolic path's evidence is those plus `any`'s 173 plus ~140 directed bindings —
+   **not** the 7,118.
 
 ⚠ **That split is the honest headline.** An agreement on a fault is one string; only a field-by-field
 match exercises the counting, profiling and occupancy arithmetic — the part that must be trusted at
@@ -210,13 +252,12 @@ often and **mask** everything downstream, which is a property of the check order
 generator.
 
 ⚠ **ONE generator cannot cover the fault table, because the check ORDER masks the tail.** Faults are
-raised alias → conflict → board → distance → syndrome → reaction → magic → factory/routing, and on
-`--shapes any` three quarters of cases fault before halfway: `RoutingCongestion` fired **zero** times
-in 2000 cases. That masking is not cosmetic — it hid a **real disagreement** (below). `--shapes late`
-generates programs built to survive the early checks — wide bands, spread starts, undeclared board —
-and reaches the tail: 48 `RoutingCongestion`, 550 `MagicNotReady`, 2362 `FactoryOutOfRange` over
-25,000 cases, and 7310 field-by-field agreements against 134. Both modes are run; neither subsumes
-the other.
+raised alias → conflict → board → distance → syndrome → decoder → reaction → magic → routing, and on
+`--shapes any` three quarters of cases fault before halfway. That masking is not cosmetic — it hid a
+**real disagreement** (below). `--shapes late` generates programs built to survive the early checks —
+wide bands, spread starts, undeclared board — and reaches the tail: 407 `RoutingCongestion`, 369
+`MagicNotReady`, 2,377 `FactoryOutOfRange` over 25,000 cases, and 7,118 field-by-field agreements
+against 173 in `any`. Both modes are run; neither subsumes the other.
 
 ⚠ **A REAL MISMATCH WAS FOUND THIS WAY, AND IT WAS THE FAST ENGINE BEING PERMISSIVE.**
 `_supply_group` enumerated *sites*, not events: a loop of period 0 whose body's start does not
@@ -225,7 +266,7 @@ were counted as one and the summarizer returned `OK` on a program the expander f
 `MagicNotReady`. That is the one direction the two-engine argument exists to exclude. It now
 refuses. ⚠ **"0 MISMATCH over 2000 cases" was never evidence of engine equivalence** — it is
 evidence over the shapes that generator reaches, and the honest statement is the one above.
-`ftq_vm/backend/tests/test_parametric_faults.py` (47 tests) holds each fault on a concrete program,
+`ftq_vm/backend/tests/test_parametric_faults.py` (55 tests) holds each fault on a concrete program,
 on both engines, with negative controls.
 
 `crosscheck_scale` sweeps the checked-in listings, including the compiled one, at 112 bindings plus
@@ -300,19 +341,23 @@ syndrome model at all. It is `SyndromeLoad.patchChecks_rotated27`, proved off th
   charged after the measurement would fit underneath it, making the derivation an **upper** bound in
   that regime. The discipline-independent statement is the **streaming threshold**: this loop cannot
   ship-and-decode one merge in real time from **d = 68** (69,160 ns against a 68,000 ns merge).
-- **That same generous control loop cannot carry the board it is assumed to run.** 100 Gbit/s is
-  100,000 checks/cycle at a 1 µs cycle; the headline board of 12,276 tiles produces 8,936,928 —
-  **89× over**. This is now a *fault*, not a sentence: `ge2021-d27-derived` declares its link and
-  decoder from the same `ReactionModel` that derives its reaction time, so `SyndromeOverflow` and
-  `DecoderOverflow` fire on it.
+- **That same generous control loop cannot carry the board it is assumed to run — and the honest
+  form of the finding is a COUNT, not a ratio.** 100 Gbit/s is 100,000 checks/cycle at a 1 µs cycle
+  and 10¹⁰ checks/s is 10,000; the headline board of 12,276 tiles produces 8,936,928 per cycle. So
+  GE2021's own board needs **90 readout lanes and 894 decoder instances** of exactly the generous
+  units it describes, and the paper declares **one control loop**. `ge2021-d27-derived` declares one
+  of each — the paper's posture, priced — and `SyndromeOverflow` and `DecoderOverflow` fire on it.
 
-  ⚠ **It rests on equating two different decoder notions, and that equation is now declared rather
-  than silent.** `derive` reads the declared rates as the plant *one merge's reaction* gets;
-  `classical_service` converts the same numbers into a *board-wide steady-state* rate. Setting them
-  equal asserts the board's whole classical plant is no bigger than one merge's slice — the two
-  readings differ by 894× at d=27, 3,192× at d=51 and 12,522× at d=101. `board_plant_multiple`
-  names the choice and ships at 1, so every figure is unchanged; what changed is that the assumption
-  producing the finding is now written down and can be attacked.
+  ⚠ **This replaces `board_plant_multiple`, which was one unnamed number doing the job of two.**
+  It said "how much larger the board-wide plant is than the slice one merge's reaction gets" and
+  shipped at 1, which asserted they are the same size. Two things were wrong with it beyond being
+  undeclared. It could not express the board at all — the readout and decoder plants **do not scale
+  together** (90 against 894, a factor of ten apart), so no single multiple is both. And it lived on
+  the *reaction* model while the quantity it multiplied is a property of the **device**. It is gone;
+  `SystemParams.readout_lanes` and `SystemParams.decoder_instances` are declared device counts and
+  `syndrome_bandwidth` / `decoder_service` are derived from them. `classical_service` now returns the
+  per-unit rates and nothing else. Every published figure is unchanged, and 894 is the same 894 the
+  old comment quoted — it was the instance count all along.
 - **Runtime, RSA-2048** (this schedule, not theirs): 644 days at one factory (distillation limited),
   **186 days** at their bank of 28 (occupancy limited), against their 5.05 h.
 
@@ -332,9 +377,63 @@ syndrome model at all. It is `SyndromeLoad.patchChecks_rotated27`, proved off th
 **A1. The syndrome/decoder/readout model is ours.**
 `grep -ic 'syndrome|decoder|readout'` returns **0 on both papers**. They assume a 10 µs reaction
 time and never ask what the classical side must move. Nothing in our syndrome layer can be validated
-against them. The *value* is pinned instead to `SyndromeLoad.patchChecks_rotated27 = 728`, proved off
-the rotated-surface `CSSCode`'s parity-check matrices. A rival definition in this repo,
-`k(d²−1)+1`, adds one seam check for the whole board — negligible; the choice is recorded.
+against them. A rival definition in this repo, `k(d²−1)+1`, adds one seam check for the whole
+board — negligible; the choice is recorded.
+
+⚠ **The check COUNT is no longer a declared number, and this used to be a real hole.** It was pinned
+to `SyndromeLoad.patchChecks_rotated27 = 728` — one distance, decided — while `system_params.surface`
+typed `d*d − 1` for every other. A distance sweep was therefore extrapolating a decided instance, at
+exactly the point a bandwidth argument depends on it. Three things now hold it:
+
+* `Codes.Surface.rotatedSyndromeQubits_eq : |hx d| + |hz d| = d² − 1` — **parametric, every `d`**,
+  no `native_decide` and no `decide` on a bound parameter. The proof is parity-free: the two
+  boundary leftovers are a predicate and its negation over the same list, so no case on `d % 2`
+  appears. This closes the obligation `SyndromeLoad` §5 recorded as open ("a real combinatorial
+  proof and nobody has written it").
+* `Circuit.DecodePayload.extraction_emits_one_parity_per_check` proves the **compiled extraction
+  circuit** emits exactly one measurement per stabilizer generator — stated on
+  `CSSCode.extractionRound`, the real `Round` of `CheckBlock`s with ancillas and a CX schedule that
+  `StimEmit` serialises, not on a fresh definition. A decode of `r` rounds over `w` patches must
+  therefore ingest `r·w·measCountC(extractionRound)` parities, with negative controls that dropping
+  one check, or one round, strictly *lowers* the priced payload.
+* `crosscheck_qec_codes` **builds** both code families and counts them, independently of the
+  formulas, and additionally verifies CSS orthogonality and data-qubit coverage — so "the extraction
+  is complete for the code" is measured, not declared.
+
+⚠ **AND BUILDING THE SECOND FAMILY FOUND A LIVE DEFECT.** That file was `crosscheck_surface_code`
+and skipped every qLDPC preset (`if p.logical_per_block != 1: continue`) — which was exactly the
+half where the number was wrong. The qLDPC presets declared `checks_per_block = n − k`, the RANK.
+A lifted product has REDUNDANT rows, and a redundant check is still measured, still shipped over the
+readout link and still consumed by the decoder, so the decoder's input is the ROW COUNT:
+
+| preset | rows (decoder input) | was priced (n−k) | redundant |
+|---|---|---|---|
+| cainxu-lp-d20 | 990 | 974 | 16 |
+| cainxu-lp-mem-d16 | 1,890 | 1,866 | 24 |
+| cainxu-lp-mem-d20 | 3,150 | 3,126 | 24 |
+| cainxu-lp-mem-d24 | 3,822 | 3,798 | 24 |
+
+Confirmed from two independent directions: `LPCheckCount.patchChecks_liftedProduct` proves the rows
+of ANY lifted product number `2·rA·nA·ℓ` (no Cain–Xu constant in the statement), and the Python side
+rebuilds the GF(2) matrices, checks `Hx·Hzᵀ = 0`, and recovers `k` by elimination as 148/744/1224/1480
+— matching the paper, so the rank/rows gap is measured rather than asserted. Every qLDPC preset was
+under-declaring the decoder's input by 1.6% (processor) / 1.3% (memory), in the flattering
+direction.
+
+⚠ **Still instance-wise:** `rotatedSurface d` being a *valid* CSS code is proved in Lean at
+`d ∈ {3,5,7,27}` only (5 and 7 by `native_decide`); the Python sweep checks orthogonality to d = 27
+and coverage to d = 101. The COUNT is what a bandwidth argument consumes; VALIDITY is what a
+fault-tolerance argument consumes. Do not quote one for the other.
+
+⚠ **What the extraction circuit does and does not cover.** A circuit layer DOES exist — I asserted
+the opposite while writing this section and was wrong. `QEC/Circuit/SyndromeExtraction.lean` builds
+one `CheckBlock` per generator with its own ancilla and CX schedule; `ExtractionCount.lean` proves
+its CX count, measurement count and width, and `steane_extraction_stim_eq` /
+`surface3_extraction_stim_eq` pin the serialisation against Stim. So "are the right parities
+measured, by a real circuit?" is answered. What is **not** modelled anywhere: the CX *ordering*
+within a block (hence no hook-error analysis), no measurement-error repetition argument, and no
+claim that the schedule is fault-tolerant at distance. A reader asking "does this extraction achieve
+distance `d`?" is not answered here.
 
 **A1b. Syndrome is charged per BLOCK, not per logical qubit.**
 `peak_syn = allocated_patches × checks_per_round` was a per-*logical* figure, while space had
@@ -389,10 +488,21 @@ returns `tof_count × L2_error`, folded into `total_error` by `probability_union
 `inner_loop_time × inner_loop_count` with no attempts factor, and its bank is sized
 `factory_pair_count = ⌈ccz_time / reaction_time / 2⌉` with no retry multiplier. Shipping a preset
 with `p < 1` would put a number of our own invention on a GE2021-comparable machine and would move
-`factory_period`, hence `MagicNotReady`, hence the runtime figures in §2. So `factory_success` stays
-a *capability* — differentially tested and unit-pinned — that no shipped preset turns on. What that
-costs is stated rather than papered over: **the shipped figures assume a factory that never
-discards**, on top of variance not being modelled.
+`factory_period`, hence `MagicNotReady`, hence the runtime figures in §2.
+
+⚠ **But "no shipped preset enables it" was itself the defect, and it is fixed.** Both halves were
+`None`, and `effective_factory_period` needs both, so perturbing either changed nothing and
+`factory_success` was **inert** — the assumption "a factory that never discards" was carried by an
+absence rather than by a declaration. Every shipped preset with a bank now declares
+`factory_success = 1/1` explicitly. That is the same physics and a different epistemic state: `p = 1`
+is a written-down choice, `⌈period·den/num⌉` runs on every figure, and moving either half moves the
+delivery interval and therefore `MagicNotReady`. What it still costs is unchanged and stated:
+**the shipped figures assume a factory that never discards**, on top of variance not being modelled.
+
+⚠ **And the SUCCESS direction needs a machine no preset declares.** With `p = 1` everywhere, raising
+`factory_success_num` can only shorten an interval that is already the nominal one, so nothing on a
+shipped preset can exercise "a better factory rescues a starving bank". The sensitivity test
+declares a `p = 1/2` witness machine for exactly that, and says so where it does it.
 
 **A4. `2(d+1)²` physical per logical tile, uniformly.**
 GE2021 L925-927 states it and multiplies the *whole* board by it, distillation included. Uniform is
@@ -416,8 +526,39 @@ is an upper bound on what this schedule achieves — not a lower bound on what t
 **A7. The prologue and final measurement are not modelled.**
 `shorI` is modexp + IQFT. The register prologue (2n Hadamards ≈ 4,096 ops) and the final measurement
 are absent, against 2.98×10¹¹ magic states — **quantifiably negligible for the resource claim**, and
-they carry no magic states at all. Consequence: the decode-obligation checks
-(`DecodeOverdue`, `RoundsMismatch`) are exercised by the test suite but by **no shipped listing**.
+they carry no magic states at all.
+
+⚠ **A7 USED TO UNDERSELL A SECOND, LARGER CONSEQUENCE, and the correction is A7b.** It said the
+decode-obligation checks are "exercised by the test suite but by no shipped listing", which reads as
+a coverage gap in the prologue. The real reason is not the prologue.
+
+**A7b. The surface-code compiler emits NO decode instruction, because `request_magic` is modelled as
+self-decoding.**
+Every op the Shor compiler emits is `request_magic` (plus `measure` for `measSel`), and
+`request_magic` is in `causality.SELF_DECODING`: its reaction is modelled as a `resolve_extra` delay
+rather than as a decode obligation. So `DecodeOverdue`, `RoundsMismatch`, `DecodeOfNothing` and the
+new `DecodePayloadOverrun` are **inert on all nine shipped surface listings**. The 66,959 decode ops
+in the tree are all in the LP/qLDPC listings, whose presets declare no control loop.
+
+**This classification is load-bearing and its cost is now measured.** Moving `request_magic` out of
+`SELF_DECODING` turns **all nine** shipped listings into `DecodeOverdue` — not two, not the tail:
+all of them, immediately, because a magic block holds `holdCycles d = d + 2 = 29` cycles against
+`max_undecoded_rounds = d = 27`, so the backlog trips *during the first op*. Making the flagship
+carry a real decode obligation therefore requires three coupled changes, none of them cosmetic:
+
+1. `max_undecoded_rounds` ≥ the longest single hold (`d + 2`, not `d`), or no schedule survives;
+2. `Compile.schedStmt` must emit a `decodeSyndrome (holdCycles d)` after each magic block, and
+   `stmtSpan .magicCCZ` must grow from `8·strideF` to `max (8·strideF) (7·strideF + holdCycles + d)`
+   — at `F = 28` the decode does not fit the stride (56 > 39) and the decoder enters the critical
+   path, which is a *result*, not an obstacle;
+3. all nine listings regenerate, and the RSA-2048 figures must be re-derived.
+
+⚠ **What is NOT affected by A7b.** The *board-wide* syndrome charge is unrelated to the decode
+opcode and is fully live on the flagship: `checks_for(M, allocated_patches)` charges **every
+allocated patch, every stabilizer, every cycle** — 7,526,064 checks/cycle for RSA-2048 at d = 27 —
+and that is what `syndrome_bandwidth` and `decoder_service` are compared against. So the bandwidth
+verification does consume the complete `d`-rounds × all-stabilizers volume. What A7b costs is the
+**per-decode** consistency checks, not the rate.
 
 **A8. `None` means NOT DECLARED — but the rule is one-sided.**
 An undeclared **capacity** skips its check, which is why the diagnostic refuses to print a ratio
@@ -425,9 +566,23 @@ rather than inventing a denominator. An undeclared **demand** term is charged as
 `allocated_patches = distinct + factory_count·factory_tiles_each + routing_tiles`, and
 `ge2021-d27-1factory` — the preset every reported figure is produced on — declares no
 `routing_tiles` and no `physical_qubits`. The diagnostic now prints the three terms and says which
-are undeclared. `_surface` also *supplies* four causality defaults nobody declared
-(`max_undecoded_rounds = d`, `factory_period`, `factory_initial`, `factory_capacity`); those are
-deliberate and defended in the code, but they are defaults, not declarations.
+are undeclared. `surface()` also *supplies* three causality values nobody in either paper declared
+(`max_undecoded_rounds = d`, `factory_initial`, `factory_capacity`); those are deliberate and
+defended in the code, but they are constructor choices, not sourced declarations.
+
+⚠ **`factory_period` is no longer among them: it is DERIVED, `⌈factory_latency / factory_count⌉`.**
+Storing both is how `⌈135/28⌉ × 28 = 140` came to be printed beside the declared 135, and the
+`SystemParams` record has no field for it at all — so the drifted pair is unconstructible rather than
+merely unlikely. The same applies to `syndrome_bandwidth` (`link/bits_per_check/cycle × lanes`),
+`decoder_service` (`throughput × instances`), `qubits_per_logical` (`⌈n/k⌉`), `checks_per_round`
+(`⌈checks_per_block/k⌉`) and the per-opcode resolve delay (`⌈reaction_ns / cycle_ns⌉`).
+
+⚠ **One shipped behaviour moved because of that, and it is stated rather than absorbed.** An
+undeclared bank now has no period: `unconstrained` declares `factory_count = None`, so the supply
+ledger has nothing to enforce there and `shor_full_28factories.sysprog` — which the design document
+recorded as a *refusal* on that preset (8 draws per 312-cycle repeat against 2 delivered) — now
+prices on it. It still faults `ScheduleMismatch` on `ge2021-d27-1factory` and still refuses on
+`ge2021-d27`, which are the two cases §2.2's claim actually rests on.
 
 **A9. The summarizer refuses what it cannot decide exactly.**
 22% of adversarial random programs. A refusal falls back to the expander and is never an answer;
@@ -437,8 +592,11 @@ a program the expander expands to 3 — a silent under-count, the direction that
 claim. It is now a refusal, and `difftest` generates shadowed nests.
 
 ⚠ **0% of the checked-in listings refuse *against the machine each was written for*.**
-`shor_full_28factories.sysprog` refuses on the 1-factory and unconstrained presets — 8 magic draws
-per 312-cycle repeat against 2 delivered — because the supply ledger cannot decide it.
+`shor_full_28factories.sysprog` faults `ScheduleMismatch` on the 1-factory preset and refuses on
+`ge2021-d27` — 62 states delivered per 312-cycle repeat against 8 consumed, so the buffer climbs to
+the declared capacity and the summarizer will not carry an unclamped total. ⚠ It used to refuse on
+`unconstrained` too; that preset declares no bank, so under the derived `factory_period` (A8) there
+is nothing for the supply ledger to enforce and it now prices.
 
 **A9b. A listing now records the machine its literals were computed for.**
 A schedule's block spacing and loop periods are *literals* — 135 and 1080 in `shor_full.sysprog` are
@@ -495,22 +653,21 @@ should be read as a GE2021/G25 commitment, not as a universal.
   parsed, carried and never interpreted. Neutral-atom move times depend on distance and AOD
   constraints, and qLDPC surgery needs ancilla-block overhead. Two relevant papers sit unused in
   `Library/` (2407.18393, 2510.08523).
-- **Routing is a count, not a geometry.** `routing_channels` now makes concurrent transits a
-  contended resource (`RoutingCongestion`), matching Lean's `Machine.routingBandwidth`.
-  ⚠ **It cannot fire on any shipped listing**: it counts `transit` ops and all nine checked-in
-  listings are `request_magic` only. It is differentially tested (48 agreements in 25,000 `late`
-  cases) so it is not dead code, but **no reported figure depends on it** — the same caveat A7
-  carries for the decode-obligation checks. Whether a
-  corridor can *reach* a given patch is not expressible in this IR at all, and stays out of scope —
-  `ResourceKernel.canMerge` says as much about its own reaching conjunct.
+- **Routing is a count, not a geometry.** `routing_channels` makes concurrent lattice-surgery
+  corridors a contended resource (`RoutingCongestion`), matching Lean's `Machine.routingBandwidth`.
+  ⚠ It used to count `transit` ops and **could not fire on any shipped listing** — all seventeen are
+  `request_magic` or `measure`/`decode_syndrome`, and not one contains a `transit`. A15 states what
+  replaced that and what the replacement does *not* model. Whether a corridor can *reach* a given
+  patch is still not expressible in this IR at all and stays out of scope — `ResourceKernel.canMerge`
+  says as much about its own reaching conjunct.
 - **No alloc/free.** Every named site is provisioned for the whole run, so a program that could
   release patches early is over-charged and has no way to say so. `peak_qubits` is therefore a
   property of the *schedule*, not a board size, and the diagnostic no longer prints it as a ratio
   against the board.
 
-**A12. ⚠ THE LEAN `System/` TREE CONTAINS 45 SUPERSEDED MODELS THAT CONTRADICT THIS DOCUMENT.**
-The artifact these documents describe is the closure of six modules. `FormalRV/System/` holds **67**,
-and `lake build` builds nearly all of them. Of the 61 outside the closure, **45 re-model a quantity
+**A12. ⚠ THE LEAN `System/` TREE CONTAINS 46 SUPERSEDED MODELS THAT CONTRADICT THIS DOCUMENT.**
+The artifact these documents describe is the closure of six modules. `FormalRV/System/` holds **69**,
+and `lake build` builds nearly all of them. Of the 63 outside the closure, **46 re-model a quantity
 the shipped VM computes and disagree with it**:
 
 | module | its number | the shipped number |
@@ -525,8 +682,8 @@ the shipped VM computes and disagree with it**:
 
 None is reachable from the audited roots and none produces a figure in §2 — but nothing told a
 reader that, and several are `#verify_clean`-gated, which reads as endorsement.
-`scripts/system_ledger.tsv` now classifies every one (45 SUPERSEDED, 8 SUPPORT, 3 EXPLORATORY,
-5 UNCLASSIFIED debt) and `scripts/check_system_ledger.py` fails in CI if a module is neither audited
+`scripts/system_ledger.tsv` now classifies every one (46 SUPERSEDED, 13 SUPPORT, 4 EXPLORATORY,
+0 UNCLASSIFIED — regenerated with this change; the counts drifted from an earlier draft) and `scripts/check_system_ledger.py` fails in CI if a module is neither audited
 nor accounted for. The three most misleading carry redirect headers naming what is authoritative.
 
 ⚠ **One is the opposite of superseded.** `Decoder/DecoderBacklogModel`'s dichotomy —
@@ -534,6 +691,67 @@ backlog identically zero when `lanes ≥ load`, divergent otherwise — is exact
 engine may collapse the decoder to one comparison, and why the Python `_sim` recurrence was safe to
 delete. Its *theorem* underwrites the shipped simplification while its *GE2021 instantiation*
 (62,000 lanes over 6,200 patches) contradicts it. Pulling the theorem into the closure is open.
+
+**A13. THE PRICING PRESETS DECLARE A CLASSICAL PLANT, AND ITS SIZE IS OURS.**
+`syndrome_bandwidth` and `decoder_service` were `None` on every preset a reported figure is produced
+on, so the two gates C5's own finding is about could not fire on the configuration the figures came
+from. Declaring them was not optional; *what* to declare was the decision, and it is this:
+
+> The pricing presets buy the **generous per-unit rates GE2021 itself defends its 10 µs with** —
+> 100 Gbit/s per readout lane, 10¹⁰ checks/s per decoder instance — in the **quantity GE2021's own
+> board demands**: `12,276 tiles × 728 checks = 8,936,928` checks/cycle, hence
+> `⌈8,936,928/100,000⌉ = 90` lanes and `⌈8,936,928/10,000⌉ = 894` instances.
+
+⚠ **This is not "the value that keeps the run green", and the margins say so.** Vanilla Shor on
+`ge2021-d27-1factory` allocates 10,338 patches → 7,526,064 checks/cycle, **83.6%** of the declared
+link; GE2021's own 12,276-tile board is **99.3%** of it and **99.97%** of the decoder service. The
+28-factory layout vanilla Shor actually needs — 15,989 tiles — is **1.30× over** it and faults. The
+headroom is thin because the plant was sized *from* the board rather than *to clear* the program.
+
+⚠ **What it costs.** Neither number is a demonstrated device capability, and neither paper states
+one (A1: `grep -ic 'syndrome|decoder|readout'` returns 0 on both). 90 and 894 are **requirements we
+derived from their own board**, not hardware anyone has built, and they are the sharp form of the
+finding rather than a defence of it. A reader who thinks the board should carry one control loop is
+reading `ge2021-d27-derived`, which declares exactly that and overflows.
+
+**A14. `DecoderOverflow` NOW DEPENDS ON THE PROGRAM'S LENGTH, AND THAT IS A WEAKENING.**
+The gate fired on `arrivals > service` alone and read `decoder_queue` **only inside its message** —
+which said "the backlog … passes the queue of Q at cycle `Q // rate + 1`" while faulting whether or
+not the run reached that cycle. The check contradicted its own sentence and the queue was inert.
+It now honours the horizon: with a constant arrival rate the backlog is `rate × t`, so a program that
+**ends before** cycle `Q // rate + 1` has not overflowed anything.
+
+⚠ **Say what that costs.** `DecoderOverflow` is no longer a statement about the machine alone — the
+same machine can pass a short listing and fail a long one, and an enormous queue now accepts an
+over-subscribed decoder for a short run. That is true of real hardware and it is strictly more
+permissive than before. `decoder_queue = None` reads as zero and reproduces the old behaviour
+exactly, which is why every existing directed regression is unchanged. It also makes a fault depend
+on `total_cycles`, which the two engines derive by different routes — `difftest` already compares
+that field on every non-faulting case, so a divergence is now caught as a *fault* disagreement too.
+
+**A15. ROUTING IS CHARGED TO THE OPERATIONS THAT EXIST, NOT MODELLED AS TRANSPORT.**
+`routing_channels` counted `transit` ops and **not one of the seventeen checked-in listings contains
+a `transit`**, so `RoutingCongestion` was tested code no reported figure depended on. Of the two
+available repairs — model transport so the schedule emits it, or charge routing as a contended
+resource the existing ops consume — **this is the second**, plainly:
+
+> `parametric.routing_load` charges one corridor to every `transit`, and to every `gate2q`,
+> `measure` or `request_magic` **that names more than one site**. A multi-patch operation is a
+> lattice-surgery merge and a merge joins its patches through the routing region; a single-patch
+> `measure` is transversal; `decode_syndrome`, `request_ancilla` and `pauli_frame_update` are
+> classical or local.
+
+The demand is now a reported field (`Report.peak_routing`), so a capacity can be sized against it.
+The surface presets declare `routing_channels = factory_count` — the routing region's job in
+GE2021's layout is to carry the bank's outputs into the register — which is 1 at `F = 1`, exactly
+Lean's `SystemGaps.routing_is_serial`. `cainxu-lp-d20` declares 2, this repo's own width-2 greedy
+PPM scheduler, and `shor_lp_ppm_parallel.sysprog` peaks at exactly 2.
+
+⚠ **What it still does not model, so it is not mistaken for transport.** No operation *moves* a
+patch unless the program says `transit`, and none of the shipped listings does; the corridor count
+is a count of **merges**, not of moves. One corridor per operation, not `k−1` per `k`-patch merge —
+that is geometry, and a second rate model beside this one is how the 894× decoder confusion happened.
+And whether a corridor can *reach* a patch remains inexpressible in this IR (A11).
 
 ---
 
@@ -555,16 +773,21 @@ Toffolis; that gap is algorithmic and is reported as such, never attributed to t
 ```
 lake build FormalRV.System.Compile            # 14 theorems, #verify_clean
 lake env lean --run scripts/DumpListings.lean # emit the listings from shorI
-FTQVM_REQUIRE_GE2021_SCRIPT=1 \n  python -m ftq_vm.backend.crosscheck_scale   # both engines + a LIVE run of estimate_costs.py
+FTQVM_REQUIRE_GE2021_SCRIPT=1 \
+  python -m ftq_vm.backend.crosscheck_scale   # both engines + a LIVE run of estimate_costs.py
 python -m ftq_vm.backend.roundtrip            # Lean prints -> VM reads -> VM runs
 python -m ftq_vm.backend.crosscheck_shor      # VM vs the Lean figures
+python -m ftq_vm.backend.crosscheck_lp        # the non-surface machine and its listings
 python -m ftq_vm.backend.difftest --cases 2000
-python -m ftq_vm.backend.difftest --shapes late --cases 25000          # the LATE checks
-python -m ftq_vm.backend.difftest --shapes late-symbolic --cases 4000  # ... symbolically
-python -m pytest ftq_vm/backend/tests -q      # 235 tests, of which 47 are the parametric VM
+python -m ftq_vm.backend.difftest --shapes late --cases 25000           # the LATE checks
+python -m ftq_vm.backend.difftest --shapes late-symbolic --cases 25000  # ... symbolically
+python -m pytest ftq_vm/backend/tests -q      # 309 tests; 55 fault table, 36 parameter sensitivity
 python scripts/check_layering.py
-python scripts/check_system_ledger.py   # audited closure vs 45 superseded models
+python scripts/check_system_ledger.py   # audited closure vs 46 superseded models
 ```
+
+⚠ **CASE COUNTS ARE LOAD-BEARING.** Every real engine disagreement in this repo was found at 25,000
+cases and none reproduced at 2,000. Lowering them makes the run faster and the evidence smaller.
 
 Under `FormalRV/System/`: **no `sorry` and no custom `axiom`** anywhere (verified). The four modules
 this document describes — `SysProg.lean`, `Schedule.lean`, `Compile.lean`, `ShorSchedule.lean` —
@@ -596,6 +819,14 @@ reasonableness, and the two are kept apart on purpose.
    `request_magic`; if it should carry a decode obligation, the figures change.
 3. A2's contradiction between the rate model and the backlog model.
 4. A8's one-sidedness on the preset the figures are produced on.
-5. The `board_plant_multiple = 1` equation behind the 89× classical-service finding (C5).
+5. A13's plant sizing — **90 readout lanes and 894 decoder instances** are requirements we derived
+   from GE2021's own board, not capabilities anyone has demonstrated, and every `SyndromeOverflow`
+   and `DecoderOverflow` verdict on a pricing preset depends on them. (This supersedes the
+   `board_plant_multiple = 1` item: that number is gone, replaced by these two.)
 6. A2b's `patches_per_merge = 2`, which excludes the highway tile and moves every reaction figure
    ~1.5× if it should be 3.
+7. A15's routing model: one corridor per multi-patch merge is a **count of merges**, and a reviewer
+   who thinks a `k`-patch merge needs `k−1` corridor segments is asking for a geometry this IR
+   cannot express.
+8. A14's horizon-dependent `DecoderOverflow`, which is strictly more permissive than the check it
+   replaced.

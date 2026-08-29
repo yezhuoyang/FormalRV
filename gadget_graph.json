@@ -1,0 +1,835 @@
+{
+ "reachable": [
+  "accYSwapG",
+  "addConstInto",
+  "cPrepConst",
+  "cPrepMasked",
+  "copyWindowTo",
+  "cosetPrepFromZero",
+  "ctrlAddConst",
+  "cuccaroAdder",
+  "cuccaroMAJ",
+  "cuccaroMajChain",
+  "cuccaroUMA",
+  "cuccaroUmaChainRev",
+  "cxCascade",
+  "gExpAllMeasure",
+  "gIdealIQFT",
+  "gIdealIQFTRead",
+  "gLaRunwayAt",
+  "gLaRwAtLoaded",
+  "gModExpIdealLoaded",
+  "gMultiplicationRwLoaded",
+  "gMultiplyAddRwLoaded",
+  "gRunwayAdd",
+  "ge2021Unlookup",
+  "hadamards",
+  "maskedPhaseFlips",
+  "mulAccConst",
+  "mulInPlaceConst",
+  "powerProduct",
+  "powerProductRelease",
+  "relocAdder",
+  "relocMajChain",
+  "relocUmaChainRev",
+  "unaryQROMSegCoh"
+ ],
+ "table": {
+  "cPrepConst": {
+   "name": "cPrepConst",
+   "callees": [],
+   "tag": "gidney",
+   "has_ite": false,
+   "params": [
+    "addBase",
+    "c",
+    "n"
+   ],
+   "line": 848,
+   "file": "FormalRV/Shor/Program/GidneyPrograms.lean"
+  },
+  "mulAccConst": {
+   "name": "mulAccConst",
+   "callees": [
+    "ctrlAddConst"
+   ],
+   "tag": "gidney",
+   "has_ite": false,
+   "params": [
+    "bits",
+    "c",
+    "srcBase",
+    "accBase",
+    "addBase"
+   ],
+   "line": 1072,
+   "file": "FormalRV/Shor/Program/GidneyPrograms.lean"
+  },
+  "gIdealIQFT": {
+   "name": "gIdealIQFT",
+   "callees": [
+    "gIdealIQFTRead"
+   ],
+   "tag": "ideal",
+   "has_ite": false,
+   "params": [
+    "wExp",
+    "expWire",
+    "numMults",
+    "nA"
+   ],
+   "line": 163,
+   "file": "FormalRV/Shor/Program/GE2021IdealQFT.lean"
+  },
+  "maskedPhaseFlips": {
+   "name": "maskedPhaseFlips",
+   "callees": [],
+   "tag": "gidney",
+   "has_ite": false,
+   "params": [
+    "kL",
+    "kH",
+    "ppLow",
+    "ppHigh",
+    "tOff"
+   ],
+   "line": 456,
+   "file": "FormalRV/Shor/Program/GidneyPrograms.lean"
+  },
+  "cuccaroUMA": {
+   "name": "cuccaroUMA",
+   "callees": [],
+   "tag": "gidney",
+   "has_ite": false,
+   "params": [
+    "a",
+    "b",
+    "c"
+   ],
+   "line": 569,
+   "file": "FormalRV/Shor/Program/GidneyPrograms.lean"
+  },
+  "cuccaroMajChain": {
+   "name": "cuccaroMajChain",
+   "callees": [
+    "cuccaroMAJ"
+   ],
+   "tag": "gidney",
+   "has_ite": false,
+   "params": [
+    "n",
+    "q"
+   ],
+   "line": 593,
+   "file": "FormalRV/Shor/Program/GidneyPrograms.lean"
+  },
+  "cosetPrepFromZero": {
+   "name": "cosetPrepFromZero",
+   "callees": [
+    "hadamards",
+    "mulInPlaceConst",
+    "addConstInto"
+   ],
+   "tag": "gidney",
+   "has_ite": false,
+   "params": [
+    "bits",
+    "cm",
+    "N",
+    "Ninv",
+    "k",
+    "regBase",
+    "accBase",
+    "addBase"
+   ],
+   "line": 1087,
+   "file": "FormalRV/Shor/Program/GidneyPrograms.lean"
+  },
+  "mulInPlaceConst": {
+   "name": "mulInPlaceConst",
+   "callees": [
+    "mulAccConst",
+    "accYSwapG",
+    "mulAccConst"
+   ],
+   "tag": "gidney",
+   "has_ite": false,
+   "params": [
+    "bits",
+    "c",
+    "cinv",
+    "regBase",
+    "accBase",
+    "addBase"
+   ],
+   "line": 1079,
+   "file": "FormalRV/Shor/Program/GidneyPrograms.lean"
+  },
+  "copyWindowTo": {
+   "name": "copyWindowTo",
+   "callees": [],
+   "tag": "gidney",
+   "has_ite": false,
+   "params": [
+    "w",
+    "yBase",
+    "j",
+    "addrBase"
+   ],
+   "line": 67,
+   "file": "FormalRV/Shor/Program/GidneyPrograms.lean"
+  },
+  "gIdealIQFTRead": {
+   "name": "gIdealIQFTRead",
+   "callees": [],
+   "tag": "ideal",
+   "has_ite": false,
+   "params": [
+    "wExp",
+    "expWire",
+    "m",
+    "nA"
+   ],
+   "line": 145,
+   "file": "FormalRV/Shor/Program/GE2021IdealQFT.lean"
+  },
+  "unaryQROMSegCoh": {
+   "name": "unaryQROMSegCoh",
+   "callees": [
+    "unaryQROMSegCoh",
+    "unaryQROMSegCoh"
+   ],
+   "tag": "gidney",
+   "has_ite": false,
+   "params": [
+    "d",
+    "W",
+    "addrBase",
+    "ancBase",
+    "posBase",
+    "posStride",
+    "segLen",
+    "segStride",
+    "ctrl",
+    "base",
+    "tOff",
+    "cb"
+   ],
+   "line": 238,
+   "file": "FormalRV/Shor/Program/GidneyPrograms.lean"
+  },
+  "relocAdder": {
+   "name": "relocAdder",
+   "callees": [
+    "relocMajChain",
+    "relocUmaChainRev"
+   ],
+   "tag": "gidney",
+   "has_ite": false,
+   "params": [
+    "n",
+    "accBase",
+    "addBase"
+   ],
+   "line": 640,
+   "file": "FormalRV/Shor/Program/GidneyPrograms.lean"
+  },
+  "ctrlAddConst": {
+   "name": "ctrlAddConst",
+   "callees": [
+    "cPrepMasked",
+    "relocAdder",
+    "cPrepMasked"
+   ],
+   "tag": "gidney",
+   "has_ite": false,
+   "params": [
+    "bits",
+    "c",
+    "ctrlIdx",
+    "accBase",
+    "addBase"
+   ],
+   "line": 1060,
+   "file": "FormalRV/Shor/Program/GidneyPrograms.lean"
+  },
+  "addConstInto": {
+   "name": "addConstInto",
+   "callees": [
+    "cPrepConst",
+    "relocAdder",
+    "cPrepConst"
+   ],
+   "tag": "gidney",
+   "has_ite": false,
+   "params": [
+    "bits",
+    "c",
+    "accBase",
+    "addBase"
+   ],
+   "line": 1066,
+   "file": "FormalRV/Shor/Program/GidneyPrograms.lean"
+  },
+  "powerProduct": {
+   "name": "powerProduct",
+   "callees": [],
+   "tag": "gidney",
+   "has_ite": false,
+   "params": [
+    "k",
+    "addrBase",
+    "ppBase"
+   ],
+   "line": 399,
+   "file": "FormalRV/Shor/Program/GidneyPrograms.lean"
+  },
+  "gExpAllMeasure": {
+   "name": "gExpAllMeasure",
+   "callees": [],
+   "tag": "ideal",
+   "has_ite": false,
+   "params": [
+    "wExp",
+    "expWire",
+    "recBase",
+    "numMults"
+   ],
+   "line": 171,
+   "file": "FormalRV/Shor/Program/GE2021IdealQFT.lean"
+  },
+  "gLaRunwayAt": {
+   "name": "gLaRunwayAt",
+   "callees": [
+    "unaryQROMSegCoh",
+    "gRunwayAdd",
+    "ge2021Unlookup"
+   ],
+   "tag": "ge2021",
+   "has_ite": false,
+   "params": [
+    "w",
+    "W",
+    "bits",
+    "gSep",
+    "pieceLen",
+    "addrBase",
+    "ancBase",
+    "ppLow",
+    "ppHigh",
+    "q",
+    "ctrl",
+    "tOff",
+    "cb"
+   ],
+   "line": 139,
+   "file": "FormalRV/Shor/Program/GE2021Paper.lean"
+  },
+  "gModExpIdealLoaded": {
+   "name": "gModExpIdealLoaded",
+   "callees": [
+    "gMultiplicationRwLoaded"
+   ],
+   "tag": "ideal",
+   "has_ite": false,
+   "params": [
+    "wExp",
+    "wMul",
+    "W",
+    "bits",
+    "gSep",
+    "pieceLen",
+    "pBase",
+    "wBase",
+    "addrZone",
+    "expWire",
+    "recBase",
+    "numMults",
+    "numWin",
+    "tSize",
+    "ctrl",
+    "cb",
+    "nA"
+   ],
+   "line": 184,
+   "file": "FormalRV/Shor/Program/GE2021IdealQFT.lean"
+  },
+  "gMultiplyAddRwLoaded": {
+   "name": "gMultiplyAddRwLoaded",
+   "callees": [
+    "gLaRwAtLoaded"
+   ],
+   "tag": "ge2021",
+   "has_ite": false,
+   "params": [
+    "wExp",
+    "wMul",
+    "W",
+    "bits",
+    "gSep",
+    "pieceLen",
+    "pBase",
+    "wBase",
+    "addrZone",
+    "eBase",
+    "eWin",
+    "m",
+    "pass",
+    "numWin",
+    "tSize",
+    "ctrl",
+    "cb"
+   ],
+   "line": 374,
+   "file": "FormalRV/Shor/Program/GE2021Paper.lean"
+  },
+  "gLaRwAtLoaded": {
+   "name": "gLaRwAtLoaded",
+   "callees": [
+    "copyWindowTo",
+    "copyWindowTo",
+    "gLaRunwayAt",
+    "copyWindowTo",
+    "copyWindowTo"
+   ],
+   "tag": "ge2021",
+   "has_ite": false,
+   "params": [
+    "wExp",
+    "wMul",
+    "W",
+    "bits",
+    "gSep",
+    "pieceLen",
+    "srcBase",
+    "tgtBase",
+    "addrZone",
+    "eBase",
+    "eWin",
+    "m",
+    "k",
+    "ctrl",
+    "tOff",
+    "cb"
+   ],
+   "line": 351,
+   "file": "FormalRV/Shor/Program/GE2021Paper.lean"
+  },
+  "cPrepMasked": {
+   "name": "cPrepMasked",
+   "callees": [],
+   "tag": "gidney",
+   "has_ite": false,
+   "params": [
+    "ctrlIdx",
+    "addBase",
+    "c",
+    "n"
+   ],
+   "line": 852,
+   "file": "FormalRV/Shor/Program/GidneyPrograms.lean"
+  },
+  "relocUmaChainRev": {
+   "name": "relocUmaChainRev",
+   "callees": [
+    "cuccaroUMA",
+    "cuccaroUMA"
+   ],
+   "tag": "gidney",
+   "has_ite": false,
+   "params": [
+    "n",
+    "accBase",
+    "addBase"
+   ],
+   "line": 631,
+   "file": "FormalRV/Shor/Program/GidneyPrograms.lean"
+  },
+  "accYSwapG": {
+   "name": "accYSwapG",
+   "callees": [
+    "cxCascade",
+    "cxCascade",
+    "cxCascade"
+   ],
+   "tag": "gidney",
+   "has_ite": false,
+   "params": [
+    "bits",
+    "aBase",
+    "aStride",
+    "yBase",
+    "yStride"
+   ],
+   "line": 945,
+   "file": "FormalRV/Shor/Program/GidneyPrograms.lean"
+  },
+  "cuccaroAdder": {
+   "name": "cuccaroAdder",
+   "callees": [
+    "cuccaroMajChain",
+    "cuccaroUmaChainRev"
+   ],
+   "tag": "gidney",
+   "has_ite": false,
+   "params": [
+    "n",
+    "q"
+   ],
+   "line": 611,
+   "file": "FormalRV/Shor/Program/GidneyPrograms.lean"
+  },
+  "relocMajChain": {
+   "name": "relocMajChain",
+   "callees": [
+    "cuccaroMAJ",
+    "cuccaroMAJ"
+   ],
+   "tag": "gidney",
+   "has_ite": false,
+   "params": [
+    "n",
+    "accBase",
+    "addBase"
+   ],
+   "line": 623,
+   "file": "FormalRV/Shor/Program/GidneyPrograms.lean"
+  },
+  "ge2021Unlookup": {
+   "name": "ge2021Unlookup",
+   "callees": [
+    "powerProduct",
+    "powerProduct",
+    "maskedPhaseFlips",
+    "powerProductRelease",
+    "powerProductRelease"
+   ],
+   "tag": "gidney",
+   "has_ite": false,
+   "params": [
+    "W",
+    "posBase",
+    "posStride",
+    "segLen",
+    "segStride",
+    "w",
+    "addrBase",
+    "ppLow",
+    "ppHigh"
+   ],
+   "line": 750,
+   "file": "FormalRV/Shor/Program/GidneyPrograms.lean"
+  },
+  "hadamards": {
+   "name": "hadamards",
+   "callees": [],
+   "tag": "gidney",
+   "has_ite": false,
+   "params": [
+    "base",
+    "n"
+   ],
+   "line": 73,
+   "file": "FormalRV/Shor/Program/GidneyPrograms.lean"
+  },
+  "gRunwayAdd": {
+   "name": "gRunwayAdd",
+   "callees": [
+    "cuccaroAdder"
+   ],
+   "tag": "ge2021",
+   "has_ite": false,
+   "params": [
+    "bits",
+    "gSep",
+    "pieceLen",
+    "q"
+   ],
+   "line": 133,
+   "file": "FormalRV/Shor/Program/GE2021Paper.lean"
+  },
+  "cuccaroUmaChainRev": {
+   "name": "cuccaroUmaChainRev",
+   "callees": [
+    "cuccaroUMA"
+   ],
+   "tag": "gidney",
+   "has_ite": false,
+   "params": [
+    "n",
+    "q"
+   ],
+   "line": 600,
+   "file": "FormalRV/Shor/Program/GidneyPrograms.lean"
+  },
+  "gMultiplicationRwLoaded": {
+   "name": "gMultiplicationRwLoaded",
+   "callees": [
+    "gMultiplyAddRwLoaded",
+    "gMultiplyAddRwLoaded"
+   ],
+   "tag": "ge2021",
+   "has_ite": false,
+   "params": [
+    "wExp",
+    "wMul",
+    "W",
+    "bits",
+    "gSep",
+    "pieceLen",
+    "pBase",
+    "wBase",
+    "addrZone",
+    "eBase",
+    "eWin",
+    "m",
+    "numWin",
+    "tSize",
+    "ctrl",
+    "cb"
+   ],
+   "line": 391,
+   "file": "FormalRV/Shor/Program/GE2021Paper.lean"
+  },
+  "powerProductRelease": {
+   "name": "powerProductRelease",
+   "callees": [],
+   "tag": "gidney",
+   "has_ite": false,
+   "params": [
+    "k",
+    "addrBase",
+    "ppBase"
+   ],
+   "line": 439,
+   "file": "FormalRV/Shor/Program/GidneyPrograms.lean"
+  },
+  "cuccaroMAJ": {
+   "name": "cuccaroMAJ",
+   "callees": [],
+   "tag": "gidney",
+   "has_ite": false,
+   "params": [
+    "a",
+    "b",
+    "c"
+   ],
+   "line": 565,
+   "file": "FormalRV/Shor/Program/GidneyPrograms.lean"
+  },
+  "cxCascade": {
+   "name": "cxCascade",
+   "callees": [],
+   "tag": "gidney",
+   "has_ite": false,
+   "params": [
+    "n",
+    "cStride",
+    "cBase",
+    "tStride",
+    "tBase"
+   ],
+   "line": 61,
+   "file": "FormalRV/Shor/Program/GidneyPrograms.lean"
+  }
+ },
+ "edges": [
+  [
+   "gIdealIQFT",
+   "gIdealIQFTRead"
+  ],
+  [
+   "gModExpIdealLoaded",
+   "gMultiplicationRwLoaded"
+  ],
+  [
+   "gMultiplicationRwLoaded",
+   "gMultiplyAddRwLoaded"
+  ],
+  [
+   "gMultiplicationRwLoaded",
+   "gMultiplyAddRwLoaded"
+  ],
+  [
+   "gMultiplyAddRwLoaded",
+   "gLaRwAtLoaded"
+  ],
+  [
+   "gLaRwAtLoaded",
+   "copyWindowTo"
+  ],
+  [
+   "gLaRwAtLoaded",
+   "copyWindowTo"
+  ],
+  [
+   "gLaRwAtLoaded",
+   "gLaRunwayAt"
+  ],
+  [
+   "gLaRwAtLoaded",
+   "copyWindowTo"
+  ],
+  [
+   "gLaRwAtLoaded",
+   "copyWindowTo"
+  ],
+  [
+   "gLaRunwayAt",
+   "unaryQROMSegCoh"
+  ],
+  [
+   "gLaRunwayAt",
+   "gRunwayAdd"
+  ],
+  [
+   "gLaRunwayAt",
+   "ge2021Unlookup"
+  ],
+  [
+   "ge2021Unlookup",
+   "powerProduct"
+  ],
+  [
+   "ge2021Unlookup",
+   "powerProduct"
+  ],
+  [
+   "ge2021Unlookup",
+   "maskedPhaseFlips"
+  ],
+  [
+   "ge2021Unlookup",
+   "powerProductRelease"
+  ],
+  [
+   "ge2021Unlookup",
+   "powerProductRelease"
+  ],
+  [
+   "gRunwayAdd",
+   "cuccaroAdder"
+  ],
+  [
+   "cuccaroAdder",
+   "cuccaroMajChain"
+  ],
+  [
+   "cuccaroAdder",
+   "cuccaroUmaChainRev"
+  ],
+  [
+   "cuccaroUmaChainRev",
+   "cuccaroUMA"
+  ],
+  [
+   "cuccaroMajChain",
+   "cuccaroMAJ"
+  ],
+  [
+   "unaryQROMSegCoh",
+   "unaryQROMSegCoh"
+  ],
+  [
+   "unaryQROMSegCoh",
+   "unaryQROMSegCoh"
+  ],
+  [
+   "cosetPrepFromZero",
+   "hadamards"
+  ],
+  [
+   "cosetPrepFromZero",
+   "mulInPlaceConst"
+  ],
+  [
+   "cosetPrepFromZero",
+   "addConstInto"
+  ],
+  [
+   "addConstInto",
+   "cPrepConst"
+  ],
+  [
+   "addConstInto",
+   "relocAdder"
+  ],
+  [
+   "addConstInto",
+   "cPrepConst"
+  ],
+  [
+   "relocAdder",
+   "relocMajChain"
+  ],
+  [
+   "relocAdder",
+   "relocUmaChainRev"
+  ],
+  [
+   "relocUmaChainRev",
+   "cuccaroUMA"
+  ],
+  [
+   "relocUmaChainRev",
+   "cuccaroUMA"
+  ],
+  [
+   "relocMajChain",
+   "cuccaroMAJ"
+  ],
+  [
+   "relocMajChain",
+   "cuccaroMAJ"
+  ],
+  [
+   "mulInPlaceConst",
+   "mulAccConst"
+  ],
+  [
+   "mulInPlaceConst",
+   "accYSwapG"
+  ],
+  [
+   "mulInPlaceConst",
+   "mulAccConst"
+  ],
+  [
+   "mulAccConst",
+   "ctrlAddConst"
+  ],
+  [
+   "ctrlAddConst",
+   "cPrepMasked"
+  ],
+  [
+   "ctrlAddConst",
+   "relocAdder"
+  ],
+  [
+   "ctrlAddConst",
+   "cPrepMasked"
+  ],
+  [
+   "accYSwapG",
+   "cxCascade"
+  ],
+  [
+   "accYSwapG",
+   "cxCascade"
+  ],
+  [
+   "accYSwapG",
+   "cxCascade"
+  ]
+ ],
+ "missing": [],
+ "roots": [
+  "cosetPrepFromZero",
+  "cosetPrepFromZero",
+  "hadamards",
+  "gModExpIdealLoaded",
+  "gIdealIQFT",
+  "gExpAllMeasure"
+ ]
+}

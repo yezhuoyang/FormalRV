@@ -2,8 +2,8 @@
 
 **Status, 2026-08-17: IMPLEMENTED.** This document used to be a design proposal with an
 "nothing here is implemented yet" banner. It is now a description of what
-`Exercise/Parser.lean` accepts, `Exercise/Show.lean` prints, and
-`Exercise/ParserCheck.lean` gates. Where the two disagree, **the parser wins** and the
+`FormalRV/QParamSpec/Parser.lean` accepts, `FormalRV/QParamSpec/Show.lean` prints, and
+`FormalRV/QParamSpec/ParserCheck.lean` gates. Where the two disagree, **the parser wins** and the
 disagreement is a defect to report, not to resolve by reading harder.
 
 Owner directives this design answers:
@@ -19,7 +19,7 @@ Owner directives this design answers:
 ```
 Exercise/programs/<P>.prog                       ← THE PROGRAM.  There is no Lean definition.
       │
-      │  Exercise/Parser.lean   —  the ONE grammar
+      │  FormalRV/QParamSpec/Parser.lean   —  the ONE grammar
       ▼
    Circ  +  GadgetEnv  +  declarations                (FormalRV/Shor/Program/GateLang.lean)
       │
@@ -33,7 +33,7 @@ Exercise/programs/<P>.prog                       ← THE PROGRAM.  There is no L
 ```
 
 There is **no elaboration step between the text and `Circ`**, and there is no second AST.
-`Exercise/Programs.lean` declares each program with
+`FormalRV/QParamSpec/Programs.lean` declares each program with
 
 ```
 prog_def dj from "programs/DJ.prog"
@@ -109,7 +109,7 @@ collapses it.
 
 ## 2. THE DECLARATIONS ARE CHECKED
 
-`Exercise.Parser.checkFile` is what makes §1.1–1.2 more than decoration. It runs on every
+`FormalRV.QParamSpec.Parser.checkFile` is what makes §1.1–1.2 more than decoration. It runs on every
 `prog_def` / `prog_env`, so a violation is a **red build**, not a report.
 
 | declaration | refusal | non-vacuity |
@@ -136,7 +136,7 @@ gadget f[q: w](n):
 ⚠ **AND MAP INJECTIVITY IS NOT THE DISJOINTNESS CONDITION.** Aliasing happens *inside* a body,
 before any map is applied: `gadget bad[q: 1](): ctrl 0: X(0)` aliases at local wire 0, and every
 map is injective on `[0,1)`. Intra-body distinctness is a separate obligation that
-`Exercise/Core/Disjoint.lean` decides (sound **and** complete for the intra-cell test).
+`FormalRV/QParamSpec/Core/Disjoint.lean` decides (sound **and** complete for the intra-cell test).
 
 ---
 
@@ -150,7 +150,7 @@ down; eight shipped guards accepted it.
 The new grammar has nowhere to put the second index. `measure q` emits `Circ.measure q q` and
 `when q:` emits `Circ.cif q`.
 
-⇒ **the invariant is true by construction, not by a check.** `Exercise/ParserCheck.lean` pins it
+⇒ **the invariant is true by construction, not by a check.** `FormalRV/QParamSpec/ParserCheck.lean` pins it
 for all five files so the construction cannot be quietly widened.
 
 ⚠ **AND THERE IS ONE INDEX SPACE, NOT TWO.** An earlier draft of this document proposed a private
@@ -179,7 +179,7 @@ modMulInPlace(bits, N, a, ainv) @ shift(bits)
 
 ⚠ **AND `@ id()` COSTS NOTHING AT THE TERM LEVEL.** `map id()(i) = i` elaborates to
 `.gen (.var idxVar)`, which **is** `MapExpr.idM`; and the resolved map body is run through
-`Exercise.Core.normE` (ℕ-sound, `normE_eval`), so `@ shift(0)` folds to the same term. Mandatory
+`FormalRV.QParamSpec.Core.normE` (ℕ-sound, `normE_eval`), so `@ shift(0)` folds to the same term. Mandatory
 placement therefore changed no circuit — which is why it could be turned on for all five programs
 at once.
 
@@ -191,11 +191,11 @@ map interleave(k)(i) = 3*i + k         -- the MeasAdder layout
 
 `@ m(…)` on a **call** becomes `Circ.call`'s mandatory `place : MapExpr` field. `@ shift(e):` on a
 **block** becomes `Circ.embed e` — and only a shift is accepted there, because
-`FormalRV/Lang/EmbedIsAMap.lean` proves `embed` **is** the shift map (`MapTranslatesBy`) and
+`FormalRV/QParam/EmbedIsAMap.lean` proves `embed` **is** the shift map (`MapTranslatesBy`) and
 nothing more. A table or permutation map on a block is REFUSED rather than silently approximated.
 
 ⚠ **THE TRANSPORT THEOREM EXISTS FOR TRANSLATIONS ONLY.**
-`Exercise/Spec/Placement.lean`'s `shift_placed_lowers_at_shifted_offset` rests on
+`FormalRV/QParamSpec/Placement.lean`'s `shift_placed_lowers_at_shifted_offset` rests on
 `EmbedIsAMap.place_toBaseCom`, whose class is `MapTranslatesBy`. For a `pair` / `table` /
 permutation map there is **no `toBaseCom` theorem yet** — and those are exactly the maps the
 placement field was introduced for. Also unproved: `place` commuting with `elabAt`, i.e. that a
@@ -214,7 +214,7 @@ placed *call* (not a placed *body*) composes directly with a gadget contract.
 **57 of 57 call sites are still at the identity.** The placement is real — it is `Circ.call`'s
 mandatory field and it is now written at every site — but the *wiring* is still smuggled through
 wire-valued PARAMETERS (`andChain(n, anc)`, `qftInv(n, base)`, `cAddModN(…, ctrl, flag)`). That is
-why `Exercise/Spec/GroverIterate.lean` and `GroverMcz.lean` thread **68** hand-rolled
+why `FormalRV/QParamSpec/GroverIterate.lean` and `GroverMcz.lean` thread **68** hand-rolled
 `hsep`/`hdim`/`hfit`/`hanc` side conditions between them, and why `MeasAdder.prog`'s cell gadgets
 declare widths like `3·i+5` rather than a band `[0,w)`. The ugly widths are evidence for the
 design, not against it.
@@ -223,7 +223,7 @@ design, not against it.
 change: the callee's body must be rewritten to LOCAL wires (`andChain` writing `CCX(0,1,n)` instead
 of `CCX(0,1,anc)`), which changes the `Circ` term. 34 of the 42 gadget bodies live in
 `FormalRV/Shor/Program/{GidneyPrograms,Gadgets}.lean` — FROZEN, shared with the Shor/GE2021/Gidney
-columns — and the other 8 (`Exercise/Oracles.lean`) are named in the call arguments of
+columns — and the other 8 (`FormalRV/QParamSpec/Oracles.lean`) are named in the call arguments of
 `Programs.grover` / `Programs.shor`, so moving them changes those terms and re-opens the spec
 column. Add §6.3: for the two-band case (`andChain`'s inputs *and* ancillas) a ports-exactly `rfl`
 provably **cannot** survive. This is the plan's Phase 6, gated on measuring the drop in the 68.
@@ -245,7 +245,7 @@ Removing them is `DEMOLITION.md` M1/M2/M3 — a frozen-tree migration needing
 `FormalRV/Core/DensitySem.lean:70`), a `CostExpr.sumDown` collapse, and `pushEmbed_toBaseCom`. Not
 a parser change.
 
-`Exercise/ParserCheck.lean` pins the exact census — **0/0/0/0 for DJ, Grover, MeasAdder and
+`FormalRV/QParamSpec/ParserCheck.lean` pins the exact census — **0/0/0/0 for DJ, Grover, MeasAdder and
 Lookup**, and `{embed := 2, forRangeH := 1, forRangeDown := 2}` for Shor — so a legacy construct
 creeping into any other file, or a new one appearing in Shor, turns the build red.
 `Circ.prim` is **zero everywhere and has no production at all**.
@@ -256,7 +256,7 @@ creeping into any other file, or a new one appearing in Shor, turns the build re
 
 Everything below was a design belief, tested by building it, and found false. Recorded because a
 design doc that only lists what worked is a sales brochure. ⚠ The prototypes themselves
-(`Exercise/Core/{Syntax,Elab,Smoke,Programs2,Programs3,WF,WFDemo,Typed,Linear}.lean` — a second
+(`FormalRV/QParamSpec/Core/{Syntax,Elab,Smoke,Programs2,Programs3,WF,WFDemo,Typed,Linear}.lean` — a second
 surface AST plus two further syntax experiments) are **DELETED**: their mechanisms are superseded
 by §1–§4, and a finding belongs in a document, not in nine modules of scaffolding.
 
@@ -280,7 +280,7 @@ which is why the spec norm gives `A` its own category.
 
 ### 6.3 A normaliser cannot place ancillas at a symbolic width
 
-`Exercise/Core/PlacementLimit.lean`, compiled. The two-band map `i ↦ i + [i ≥ n]·(anc − n)` folds
+`FormalRV/QParamSpec/Core/PlacementLimit.lean`, compiled. The two-band map `i ↦ i + [i ≥ n]·(anc − n)` folds
 at local wire `0` and **nowhere else**, because `[i ≥ n]` needs both `i` and `n` to be literals and
 `n` never is. This is not a folding problem; it is a case analysis on a symbolic comparison, and
 `GExpr` has no conditional. And §3 there is the deciding fact: band-relative `anc + (j-1)` and the
@@ -289,7 +289,7 @@ no sound normaliser may identify them, and a ports-exactly `rfl` cannot survive 
 
 ### 6.4 The declared layout buys **19 of 68**, not 62
 
-`Exercise/Core/DeclaredLayout.lean`, compiled and split by shape: 19 placement-shaped conditions
+`FormalRV/QParamSpec/Core/DeclaredLayout.lean`, compiled and split by shape: 19 placement-shaped conditions
 (`hsep`, `hanc`) are dischargeable from facts `W` already carries; **49 fit-shaped ones are not**,
 because a fit condition relates the gadget to the *machine*, and 35 of them are `base + n ≤ dim` on
 `bandMat dim base n`, a matrix well-formedness condition mentioning no gadget at all. ⚠ And the 19
@@ -318,7 +318,7 @@ the program much more readable."* **Adopted, and now implemented.**
 | linear qubit resources | **rejected as typing** | §6.2 — solves aliasing, gives nothing for cleanliness, costs a whole discipline |
 | disjointness as a typing rule | **rejected** | it is not even *correct*: Cuccaro's ripple REQUIRES `q+2k` and `q+2k+2` to overlap — cell `k`'s carry-out **is** cell `k+1`'s carry-in. A rule "all registers pairwise disjoint" rejects the adder |
 
-⚠ The distinction that makes this ruling cheap: `Exercise/Core/Disjoint.lean` is **a checker, not a
+⚠ The distinction that makes this ruling cheap: `FormalRV/QParamSpec/Core/Disjoint.lean` is **a checker, not a
 type system**. It is a decision procedure over affine registers `(base, stride, len)` that runs and
 either discharges an obligation or emits it. It adds **zero** constructors and imposes nothing on
 the programmer. And it earns its keep empirically: **265 of 266** wire expressions in the five

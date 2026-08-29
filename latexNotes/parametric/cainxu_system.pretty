@@ -1,0 +1,15 @@
+for j in 0 ..< R every A*(T*1080)cy:
+  for a in 0 ..< A every T*1080cy:
+    for t in 0 ..< T every 1080cy:
+      @0cy  request_magic  factory=0  adaptive=1  [q[j], q[R + T + A + 0]]
+      @135cy  request_magic  factory=0  adaptive=1  [q[R + t], q[R + T + A + 1]]
+      @270cy  request_magic  factory=0  adaptive=1  [q[R + T + a], q[R + T + A + 2]]
+      @405cy  request_magic  factory=0  adaptive=1  [q[j], q[R + T + A + 0]]
+      @540cy  request_magic  factory=0  adaptive=1  [q[R + t], q[R + T + A + 1]]
+      @675cy  request_magic  factory=0  adaptive=1  [q[R + T + a], q[R + T + A + 2]]
+      @810cy  request_magic  factory=0  adaptive=1  [q[j], q[R + T + A + 0]]
+      @945cy  request_magic  factory=0  adaptive=1  [q[R + t], q[R + T + A + 1]]
+for i in 0 ..< R every R*(2*(R + 1)*135)cy:
+  for k in 0 ..< i every 2*(R + 1)*135cy:
+    for %u in 0 ..< 2*(k + 1) - 2 every 135cy:
+      @R*(A*(T*1080)) + 0cy  request_magic  factory=0  adaptive=1  [q[i], q[R + T + A + 0]]

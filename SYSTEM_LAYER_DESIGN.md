@@ -235,8 +235,8 @@ That ceiling is only ~64× above the RSA binding — precisely the "bound that o
 The summarizer is what we must trust at RSA-2048, where nothing can check it — so it is checked
 *everywhere else*. `difftest.py` generates random loop nests with random affine indices, periods,
 capacities, failure rates, `adaptive` and `factory` operands, runs both, and demands **exact**
-agreement on every field and on the fault raised. **2000 cases: 1569 agree, 0 mismatch, 431
-refused** — and of those agreements, **134 compare every report field** while 1435 compare only the
+agreement on every field and on the fault raised. **2000 cases: 1563 agree, 0 mismatch, 437
+refused** — and of those agreements, **173 compare every report field** while 1390 compare only the
 fault kind.
 
 ⚠ **That split is the honest number.** `one_case` returns `agree` as soon as two fault-kind strings
@@ -262,8 +262,10 @@ unsoundnesses in a single feature. **It has two structural blind spots, worth st
    **real disagreement**: a `MagicNotReady` the summarizer answered `OK` on, invisible because every
    generated `request_magic` carries a `factory=` operand and `FactoryConflict` fires two checks
    earlier. `--shapes late` builds programs to survive the early checks and reaches the tail —
-   7,310 field-by-field agreements over 25,000 cases against 134 over 2,000. Both are run, plus
-   `tests/test_parametric_faults.py` (47 directed tests with negative controls).
+   7,118 field-by-field agreements over 25,000 cases against 173 over 2,000, and `--shapes
+   late-symbolic` adds 3,522 on genuinely affine programs. Both are run, plus
+   `tests/test_parametric_faults.py` (55 directed tests with negative controls) and
+   `tests/test_parameter_sensitivity.py` (36).
 
 ### 2.2 What the summarizer does instead of expanding
 
@@ -299,11 +301,17 @@ therefore runs first, and not only to report faults.
 **Exact or refuse.** Anything the method cannot decide exactly raises `Unsupported` and the caller
 falls back to the expander. A refusal is never an answer. Refusal rate: 22% on adversarial random
 programs, **0% on the checked-in listings *against the machine each was written for***.
-⚠ `shor_full_28factories.sysprog` does not price on the 1-factory or unconstrained presets, for two
-*different* reasons: on `unconstrained` the summarizer **refuses** (8 magic draws per 312-cycle
-repeat against 2 delivered — the supply ledger cannot decide it), and on `ge2021-d27-1factory` it is
-a hard **`ScheduleMismatch`**, because the listing declares `factories=28`. An earlier draft
-attributed the refusal reason to both, and called a fault a refusal.
+⚠ `shor_full_28factories.sysprog` does not price on the 1-factory preset: it is a hard
+**`ScheduleMismatch`**, because the listing declares `factories=28`. On the 28-factory preset it is
+a **refusal** — 62 states delivered per 312-cycle repeat against 8 consumed, so the buffer climbs to
+the declared capacity and this engine will not carry an unclamped running total. An earlier draft
+attributed one reason to both, and called a fault a refusal.
+
+⚠ **And it now PRICES on `unconstrained`, where it used to refuse.** That preset declares no bank,
+and `factory_period` is derived (`⌈latency/count⌉`), so an undeclared count leaves the supply ledger
+with nothing to enforce. The change is a consequence of removing the second model of the delivery
+period, not a relaxation aimed at this listing; it is recorded because a documented refusal
+disappearing silently is exactly the drift this pair of documents exists to catch.
 
 ### 2.3 What the VM checks — the fault table
 
@@ -334,10 +342,15 @@ attributed the refusal reason to both, and called a fault a refusal.
   claim, not a check — the same rule this document applies to the classical-service gates.
 
 *Classical service and routing*
-- `SyndromeOverflow` — readout rate exceeds the declared link
-- `DecoderOverflow` — decoder backlog exceeds its queue
-- `RoutingCongestion` — more logical qubits in transit at once than the machine declares channels.
-  ⚠ A count, not a geometry: whether a corridor *reaches* a patch is not expressible in this IR.
+- `SyndromeOverflow` — readout rate exceeds the declared link (`link_bits_per_s × readout_lanes`)
+- `DecoderOverflow` — the backlog passes the decoder queue **inside the program's horizon**.
+  ⚠ It used to fire on `arrivals > service` alone and read `decoder_queue` only inside its own
+  message — which named the cycle `Q // rate + 1` while faulting whether or not the run reached it.
+  Honouring the horizon makes the queue decide something and is strictly **more permissive**;
+  `decoder_queue = None` reads as zero and reproduces the old behaviour.
+- `RoutingCongestion` — more lattice-surgery corridors open at once than the machine declares
+  channels. ⚠ A count of **merges**, not a geometry and not transport: whether a corridor *reaches*
+  a patch is not expressible in this IR.
 
 *Provenance and the bank*
 - `ScheduleMismatch` — the listing declares `# schedule d=… react=… factories=…` and the machine
@@ -367,7 +380,7 @@ attributed the refusal reason to both, and called a fault a refusal.
 
 A fault that cannot be triggered is worse than a missing one: it reads as a guarantee and is not.
 Each was raised by a concrete program, and each is now a **regression** in
-`tests/test_parametric_faults.py` (47 tests) rather than a table someone typed once.
+`tests/test_parametric_faults.py` (55 tests) rather than a table someone typed once.
 
 ⚠ **Five of them need a machine record built for the purpose**, and the table gives this away — "a
 machine declaring `gate1q: 0`", "`syndrome_bandwidth = 1`", "`decoder_service = 1`", "`gate2q: 1`
@@ -441,18 +454,50 @@ success, `⌈period/p⌉`, deterministic so both engines stay comparable.
 That names a different and genuinely pessimistic formula, `period·⌈1/p⌉`: at `p = 9/10` and
 `period = 135` it gives 270 where the code gives 150, and they coincide only when `1/p` is an
 integer. A mean-rate model is *optimistic* relative to it. **Variance is not modelled** either, and
-**no shipped preset enables `factory_success`**, so every figure here runs at `p = 1`.
+every shipped preset now **declares** `factory_success = 1/1`, so `p = 1` is a written-down
+choice rather than an absence — which is what made the parameter inert before. ⚠ It is still `p = 1`:
+nothing here models a factory that discards.
 
 ---
 
 ## 3. How the system-level model works
 
-### 3.1 The machine is one declared record
+### 3.1 The machine is one declared record — `SystemParams`
 
-Everything about the hardware lives in `Machine`: code (`qubits_per_logical`, `checks_per_round`,
-`distance`), clock (`cycle_ns`), per-opcode `durations`, and the **declared capacities** —
-`physical_qubits`, `syndrome_bandwidth`, `decoder_service`, `decoder_queue`, `factory_count`,
-`factory_tiles_each`, `routing_tiles`, `factory_period/initial/capacity/success`.
+Everything about the hardware is declared **once**, in `ftq_vm/backend/system_params.py`.
+`parametric.Machine` and `reaction.ReactionModel` are **derived views** of it: `SystemParams.machine`
+is how every shipped preset is built, and `Machine.params` points back at the declaration.
+
+⚠ **They used to be two records describing different computers**, 29 fields and 8, with the same
+physical quantity appearing in both and converted by hand. That is this repository's most expensive
+recurring defect and the register is long: a **894×** decoder discrepancy (`decoder_checks_per_s`,
+the plant *one merge's reaction* gets, against `decoder_service`, what the *whole board* must
+retire), **140 vs 135** on the factory latency (`period × count` re-multiplying a rounded quotient),
+**1404 vs 728** checks per patch per round across the Lean/Python boundary, and a `request_magic`
+duration that was the bank's *delivery period* used as a wire hold.
+
+**If a quantity is computable, it is a `@property`, not a field.** Nothing below is stored twice:
+
+| declared | derived from it |
+|---|---|
+| `qubits_per_block` (n), `logical_per_block` (k) | `qubits_per_logical = ⌈n/k⌉`, `physical_for` |
+| `checks_per_block` | `checks_per_round = ⌈checks_per_block/k⌉`, `checks_for` |
+| `factory_latency`, `factory_count` | `factory_period = ⌈latency/count⌉` |
+| `link_bits_per_s`, `bits_per_check`, `readout_lanes` | `syndrome_bandwidth` |
+| `decoder_throughput`, `decoder_instances` | `decoder_service` |
+| `trigger_ns`, `propagation_ns`, `decide_ns`, `patches_per_merge` | the `Reaction` breakdown |
+| `assumed_reaction_ns`, `derive_reaction` | the per-opcode `resolve` delay = `⌈ns/cycle_ns⌉` |
+| `rounds_per_logical_op`, `distance` | `op_rounds` |
+
+The rest are genuine declarations: `cycle_ns`, the per-opcode `op_cycles` hold table,
+`physical_qubits`, `routing_tiles`, `routing_channels`, `decoder_queue`, `factory_tiles_each`,
+`factory_initial`, `factory_capacity`, `factory_success_num/den`, `max_undecoded_rounds`.
+
+**And every one of them binds.** `tests/test_parameter_sensitivity.py` perturbs each field alone
+across nine probe machines and four programs and requires a reported figure to move or a fault to
+appear or disappear. 31 of 31 non-identity fields bind, all at the strong grade (a fault moves);
+`INERT_ALLOWED` holds one entry, `name`. Five fields failed that test when it was written — see
+`SYSTEM_MODEL_ASSUMPTIONS.md` A13–A15 for what each was given instead of a docstring.
 
 ⚠ **`None` means NOT DECLARED, and that is not the same as infinite.** These once defaulted to
 `10**9` "to be generous", and the diagnostic then printed *"decoder utilisation 0.0003%"* — a
@@ -475,9 +520,15 @@ only the first made a bank of 1 and a bank of 28 cost the same board.
 ⚠ **Routing was area and syndrome, never contention** — yet in GE2021's layout the routing region is
 the contended thing, and Lean already declared the capacity (`Machine.routingBandwidth`, "corridors
 open at once", pinned to 1 by `SystemGaps.routing_is_serial`) with no VM counterpart.
-`routing_channels` closes that: more logical qubits in transit at once than the machine declares is
-now `RoutingCongestion`. It is a **count**, not a geometry — whether a corridor can *reach* a given
-patch is not expressible in this IR, and stays out of scope.
+`routing_channels` closes that. ⚠ **And its first version counted `transit` operations, which no
+shipped listing contains** — all seventeen are `request_magic` or `measure`/`decode_syndrome` — so
+the gate was tested code no reported figure depended on. `parametric.routing_load` now charges one
+corridor to every `transit` **and to every `gate2q`/`measure`/`request_magic` that names more than
+one site**, because a multi-patch operation is a lattice-surgery merge and a merge joins its patches
+through the routing region. The demand is a reported field (`Report.peak_routing`), so a capacity can
+be sized against it. It is a **count of merges**, not a geometry and not transport: nothing *moves* a
+patch unless the program says `transit`, and whether a corridor can *reach* a given patch is not
+expressible in this IR.
 
 **And the machine is no longer surface-only.** Every preset used to be built by `_surface`, so a
 check that read `distance` where it meant *rounds per logical operation* could not be told apart
@@ -655,7 +706,7 @@ python -m ftq_vm.backend.roundtrip             # Lean prints -> parser -> VM
 python -m ftq_vm.backend.crosscheck_shor       # VM vs the Lean figures
 python -m ftq_vm.backend.difftest --cases 2000 # random-program differential test
 python -m ftq_vm.backend.difftest --shapes late --cases 25000   # and the LATE checks
-python -m pytest ftq_vm/backend/tests -q       # 235 tests; 47 are the parametric VM's fault table
+python -m pytest ftq_vm/backend/tests -q       # 309 tests; 55 fault table, 36 parameter sensitivity
 python scripts/check_layering.py
 ```
 

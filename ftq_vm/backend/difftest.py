@@ -21,21 +21,31 @@ point is to price the RSA-scale program, so the shapes that program actually use
 The `--shapes shor` mode restricts generation to those.
 
 ⚠⚠ ONE GENERATOR IS NOT ENOUGH, AND THAT IS A FACT ABOUT THE CHECK ORDER.  Faults are raised
-alias -> conflict -> board -> distance -> syndrome -> reaction -> magic -> factory/routing, so an
-early check that fires often MASKS every later one.  On `--shapes any` about three quarters of cases
-fault before the halfway point: `RoutingCongestion` fired ZERO times in 2000 cases and only 134 of
-1569 agreements ever compared a report field.  That masking is not cosmetic — it hid a REAL
-disagreement, a `MagicNotReady` the summarizer answered `OK` on, because the generator attaches a
-`factory=` operand to every `request_magic` and `FactoryConflict` fired two checks earlier.
+alias -> conflict -> board -> factory -> distance -> reaction -> decode -> magic -> syndrome ->
+decoder -> routing, so an early check that fires often MASKS every later one.  On `--shapes any`
+about three quarters of cases fault before the halfway point, and only 173 of 1,563 agreements ever
+compare a report field.  That masking is not cosmetic — it hid a REAL disagreement, a
+`MagicNotReady` the summarizer answered `OK` on, because the generator attaches a `factory=` operand
+to every `request_magic` and `FactoryConflict` fired two checks earlier.
 
 `--shapes late` exists for the tail: wide per-op bands (no aliasing), spread starts (no conflict),
 undeclared board (no overflow), deliberate time overlap without wire sharing.  Measured on the same
-engines: 25,000 cases give 7,310 field-by-field agreements and `RoutingCongestion`, `MagicNotReady`,
-`FactoryOutOfRange` and `FactoryConflict` all firing in the hundreds.  Run BOTH; neither subsumes
-the other.
+engines: 25,000 cases give 7,118 field-by-field agreements and `RoutingCongestion` (407),
+`MagicNotReady` (369), `FactoryOutOfRange` (2,377) and `FactoryConflict` (218) all firing.
+`--shapes late-symbolic` adds 3,522 field-by-field on genuinely affine programs.  Run all three;
+none subsumes the others.
+
+⚠ `RoutingCongestion` USED TO FIRE ZERO TIMES IN 2,000 `any` CASES AND 48 IN 25,000 `late`, because
+it counted `transit` ops.  It now counts lattice-surgery corridors (`parametric.routing_load`) and
+fires 6 / 407 / 133 across the three modes — a gate reachable only through the one opcode the
+generator rarely emits, and that no shipped listing contains at all, was barely a gate.
+
+⚠ CASE COUNTS ARE LOAD-BEARING.  Every real disagreement found here needed 25,000; none reproduced
+at 2,000.
 
 Run:  python -m ftq_vm.backend.difftest --cases 2000
       python -m ftq_vm.backend.difftest --shapes late --cases 25000
+      python -m ftq_vm.backend.difftest --shapes late-symbolic --cases 25000
 """
 
 from __future__ import annotations
@@ -47,6 +57,7 @@ from dataclasses import fields
 
 from .expr import Add, Expr, Lit, Mul, Sub, Var
 from .parametric import Loop, Machine, Op, VMError, run
+from .system_params import SystemParams
 
 # The summarizer is optional so this file is runnable before it exists.
 try:
@@ -138,16 +149,35 @@ def _gen(rng: random.Random, depth: int, scope: list[str]):
     return nodes
 
 
-def _machine(rng: random.Random) -> Machine:
-    return Machine(
+#: ⚠ THE GENERATOR NOW DRAWS A `SystemParams`, NOT A `Machine`, AND THAT IS THE POINT.  `Machine` is
+#: a DERIVED VIEW, so a generator that built one directly could put it in a state no declaration can
+#: produce — `factory_period` inconsistent with `factory_latency / factory_count`,
+#: `decoder_service` inconsistent with `throughput x instances`, `qubits_per_logical` inconsistent
+#: with `n / k`.  Every one of those inconsistencies is a defect this repository has actually shipped,
+#: and testing the engines on machines the declaration cannot express would have proved nothing about
+#: the shipped presets.  Drawing the declaration also gives the new fields differential coverage for
+#: free, which is the rule every capacity here was added under: A GATE WHOSE ONLY COVERAGE IS A
+#: DIRECTED TEST IS A GATE WHOSE INTERACTIONS ARE UNTESTED.
+def _params(rng: random.Random) -> SystemParams:
+    k = rng.choice([1, 1, 1, 4])          # mostly surface-shaped; sometimes a real block code
+    return SystemParams(
         name="rand",
-        qubits_per_logical=rng.choice([1, 12, 1568]),
-        checks_per_round=rng.choice([1, 3, 728]),
         cycle_ns=1000,
-        durations={k: rng.randint(1, 6) for k in KINDS},
-        syndrome_bandwidth=rng.choice([10, 100, 10**9, None]),
-        decoder_service=rng.choice([1, 5, 50, 10**9, None]),
-        decoder_queue=rng.choice([10, 500, 10**9, None]),
+        op_cycles=tuple((kd, rng.randint(1, 6)) for kd in KINDS),
+        qubits_per_block=rng.choice([1, 12, 1568]) * k,
+        logical_per_block=k,
+        checks_per_block=rng.choice([1, 3, 728]) * k,
+        # ⚠ THE LINK IS `bits/s` AND THE GATE READS `checks/cycle`; the conversion is where the two
+        # halves of the machine used to disagree, so it is exercised rather than bypassed.  At a
+        # 1 us cycle these give 10 / 100 / 10^9 checks per lane.
+        link_bits_per_s=rng.choice([10_000_000, 100_000_000, 10**15, None]),
+        readout_lanes=rng.choice([1, 2, None]),
+        decoder_throughput=rng.choice([1, 5, 50, 10**9, None]),
+        decoder_instances=rng.choice([1, 2, None]),
+        # ⚠ 0 IS GENERATED NOW.  The queue used to appear only in the fault MESSAGE, so its value
+        # could not change an outcome; `check_decoder` reads it, and a queue of zero is the old
+        # behaviour that every existing regression pins.
+        decoder_queue=rng.choice([0, 10, 500, 10**9, None]),
         # The device gates must be differentially tested too, or they are just untested code that
         # happens to agree because neither engine ever runs it.
         physical_qubits=rng.choice([1, 40, 5000, 10**9, None]),
@@ -163,7 +193,9 @@ def _machine(rng: random.Random) -> Machine:
         # early check that fires often is a coverage LOSS for everything downstream of it.
         factory_tiles_each=rng.choice([1, 2, 4, None]),
         routing_tiles=rng.choice([0, 3, 7, None]),
-        factory_period=rng.choice([1, 3, 20, None]),
+        # ⚠ THE LATENCY IS DECLARED AND THE PERIOD IS DERIVED — `ceil(latency / count)` — so the
+        # generator cannot produce the drifted pair that made `diagnose.py` print 140 beside 135.
+        factory_latency=rng.choice([1, 3, 20, 60, None]),
         factory_initial=rng.choice([0, 1, 5, None]),
         # ⚠ NEVER GENERATED, AND THAT HID A MISMATCH.  With `factory_capacity` left `None`
         # the expander's clamp `buf = min(buf, C)` was dead in every random case, so the
@@ -180,10 +212,21 @@ def _machine(rng: random.Random) -> Machine:
         rounds_per_logical_op=rng.choice([1, 2, 5, None]),
         # causality gates must be differentially tested too
         max_undecoded_rounds=rng.choice([5, 50, 500, None]),
-        # a machine with no resolve delay makes every reaction check vacuous
-        resolve_extra=rng.choice([None, {k: rng.randint(1, 8) for k in KINDS}]),
+        # a machine with no resolve delay makes every reaction check vacuous.  ⚠ THE EXPLICIT TABLE
+        # IS KEPT AS A GENERATED SHAPE: the derivation gives every resolving opcode the SAME delay,
+        # so deriving always would have narrowed what `_check_reaction_symbolic` ever sees.
+        resolve_cycles=rng.choice(
+            [None, tuple((kd, rng.randint(1, 8)) for kd in KINDS)]),
+        trigger_ns=rng.choice([100, None]),
+        propagation_ns=200, decide_ns=100,
+        assumed_reaction_ns=rng.choice([1000, 10_000, None]),
+        derive_reaction=rng.random() < 0.3,
         distance=rng.choice([2, 5, None]),
     )
+
+
+def _machine(rng: random.Random) -> Machine:
+    return _params(rng).machine
 
 
 def _outcome(fn, *a):
@@ -200,12 +243,12 @@ def _outcome(fn, *a):
 def _gen_late(rng: random.Random):
     """A program built to SURVIVE the early checks and reach the late ones.
 
-    ⚠ WHY THIS MODE EXISTS.  The checks run alias -> conflict -> board -> distance -> syndrome ->
-    reaction -> magic -> factory/routing, and on `--shapes any` roughly 3 in 4 cases fault before
-    the halfway point.  `RoutingCongestion` is checked LAST and fired ZERO times in 2000 random
-    cases; the same masking hid a real `MagicNotReady` disagreement that a targeted fuzz found in
-    minutes.  A gate whose only coverage is a directed test is a gate whose INTERACTIONS with the
-    rest of the engine are untested, and that is where the disagreement lived.
+    ⚠ WHY THIS MODE EXISTS.  The checks run alias -> conflict -> board -> factory -> distance ->
+    reaction -> decode -> magic -> syndrome -> decoder -> routing, and on `--shapes any` roughly 3 in
+    4 cases fault before the halfway point.  `RoutingCongestion` is checked LAST and fired ZERO times
+    in 2000 random cases; the same masking hid a real `MagicNotReady` disagreement that a targeted
+    fuzz found in minutes.  A gate whose only coverage is a directed test is a gate whose
+    INTERACTIONS with the rest of the engine are untested, and that is where the disagreement lived.
 
     So: every op gets its own wide band (no aliasing), starts are spread far apart (no conflict),
     and the board is left undeclared (no overflow).  What remains reachable is exactly the tail."""
@@ -274,18 +317,21 @@ def _gen_late_symbolic(rng: random.Random):
 
 def _machine_late(rng: random.Random) -> Machine:
     """Permissive everywhere the early checks look, declared everywhere the late ones do."""
-    d = rng.choice([1, 2, 3])
-    return Machine(
-        name="late", qubits_per_logical=1, checks_per_round=1, cycle_ns=1000,
-        durations={k: rng.randint(1, 3) for k in KINDS},
+    return SystemParams(
+        name="late", cycle_ns=1000,
+        qubits_per_block=1, logical_per_block=1, checks_per_block=1,
+        op_cycles=tuple((k, rng.randint(1, 3)) for k in KINDS),
         distance=rng.choice([1, 2, None]),
         rounds_per_logical_op=rng.choice([1, 2, None]),
         max_undecoded_rounds=rng.choice([50, 500, None]),
-        syndrome_bandwidth=rng.choice([10**9, None]),
-        decoder_service=rng.choice([10**9, None]),
+        link_bits_per_s=rng.choice([10**15, None]),
+        readout_lanes=1,
+        decoder_throughput=rng.choice([10**9, None]),
+        decoder_instances=1,
+        decoder_queue=rng.choice([0, 100, None]),
         physical_qubits=None,
         factory_count=rng.choice([1, 2, 3, None]),
-        factory_period=rng.choice([1, 50, None]),
+        factory_latency=rng.choice([1, 50, 100, None]),
         factory_initial=rng.choice([0, 1, 5, None]),
         # ⚠ NEVER GENERATED, AND THAT HID A MISMATCH.  With `factory_capacity` left `None`
         # the expander's clamp `buf = min(buf, C)` was dead in every random case, so the
@@ -293,8 +339,9 @@ def _machine_late(rng: random.Random) -> Machine:
         # ABOVE the cap made it answer OK where the expander raised MagicNotReady.
         factory_capacity=rng.choice([1, 2, 10, None]),
         routing_channels=rng.choice([0, 1, 2, None]),
-        resolve_extra=rng.choice([None, {k: rng.randint(1, 30) for k in KINDS}]),
-    )
+        resolve_cycles=rng.choice([None, tuple((k, rng.randint(1, 30)) for k in KINDS)]),
+        assumed_reaction_ns=rng.choice([1000, 30_000, None]),
+    ).machine
 
 
 def one_case(seed: int, shapes: str) -> tuple[str, str]:

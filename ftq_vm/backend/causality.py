@@ -58,14 +58,31 @@ that the classical control loop is being asked for something possible.
 
 from __future__ import annotations
 
-from .parametric import VMError, effective_factory_period
+from .parametric import (NEEDS_ALLOCATION, NEEDS_COLOCATION, VMError,
+                         effective_factory_period, route_key)
 
 #: Operations that leave a lattice-surgery measurement record needing a separate decode.
 PRODUCES_RECORD = {"measure", "gate2q", "transit"}
 
 #: Operations whose own duration already contains their reaction (collect + decode + decide),
 #: so they retire their own syndrome and leave no obligation behind.
-SELF_DECODING = {"request_magic", "request_ancilla", "gate1q", "pauli_frame_update"}
+#: ⚠ `alloc_ancilla` JOINS THIS SET, for the same reason its predecessor did: during a reset
+#: the qubit is being INITIALISED, not holding protected data, so the interval leaves no
+#: decode obligation behind.  Without it a 30-cycle reset accumulated 30 undecoded rounds and
+#: the following decode had to declare `rounds = reset + merge`, which would have made the
+#: recycling loop pay a syndrome debt for the very operation that clears the qubit.
+#: ⚠ `route` JOINS TOO, AND ITS ABSENCE MADE `NotColocated` UNREACHABLE ON ITS OWN PRESET.  A route
+#: holds its operands for `base + per_qubit x n` cycles — 33 at d = 27 — and charging that as
+#: undecoded backlog blew `max_undecoded_rounds = d = 27` before the colocation check could run: the
+#: CORRECT program (allocate, route, act) faulted `DecodeOverdue` on stock `ge2021-d27-routed`, so
+#: the check was exercisable only on a hand-neutered machine. Found by an adversarial sweep; the
+#: `checker-clause-never-instantiated` pattern, one namespace over.
+#:
+#: The modelling reason is the same one that covers `alloc_ancilla`: during transport (or the SWAP
+#: chain standing in for it) the patch is being MOVED, not sitting idle accumulating an independent
+#: decode obligation that some later `decode_syndrome` must retire.
+SELF_DECODING = {"request_magic", "request_ancilla", "alloc_ancilla", "route", "gate1q",
+                 "pauli_frame_update"}
 
 #: Operations that consume a magic state from the factory bank.
 CONSUMES_MAGIC = {"request_magic"}
@@ -144,6 +161,131 @@ def check_syndrome_flow(M, events) -> dict:
     return {"peak_undecoded_rounds": peak}
 
 
+def check_allocation(M, events) -> dict:
+    """⚠ AN ANCILLA MUST BE MADE FRESH BEFORE IT IS USED, AND MAKING IT FRESH TAKES TIME.
+
+    QEC does not provision ancilla once; it RECYCLES them. A syndrome round measures an ancilla,
+    which destroys its state, and the next round needs it reset and back in position. Modelling that
+    as free is a large, silent under-charge, because it happens once per check per round — more
+    often than anything else in the machine.
+
+    The rule, stated once:
+
+      * `alloc_ancilla [q...]` makes those qubits FRESH, `alloc_latency_base + per_qubit x n` cycles
+        after it starts;
+      * an operation that physically touches a qubit (`NEEDS_ALLOCATION`) requires it to be fresh;
+      * an op DESTROYS the wires it names in `consumes [...]`, which are stale afterwards and must
+        be re-allocated before reuse.
+
+    That last clause is the recycling loop, and it is why allocation is a repeated cost rather than
+    a prologue. A schedule that measures an ancilla and reuses it without a reset is rejected.
+
+    ⚠ WHICH OPERAND DIES IS A PROPERTY OF THE PROGRAM, NOT OF THE OPCODE.  A lattice-surgery merge
+    consumes its ANCILLA and leaves its DATA patches intact; `measure` does both at once, so a rule
+    keyed on the opcode must either destroy the data (forcing a correct schedule to re-prepare its
+    own register mid-computation) or destroy nothing. The program names the wires it destroys.
+
+    ⚠ AND IT IS SKIPPED WHEN THE MACHINE DECLARES NO ALLOCATION COST.  `None` = NOT DECLARED, the
+    rule every capacity here follows: a machine that has not said what a reset costs is declining to
+    model allocation, not claiming it is free."""
+    if M.alloc_latency_base is None:
+        return {}
+    fresh: dict = {}                       # qubit -> cycle it became usable
+    allocs = 0
+    for e in sorted(events, key=lambda e: (e.start, e.end)):
+        if e.kind == "alloc_ancilla":
+            allocs += 1
+            for q in e.qubits:
+                fresh[q] = e.end
+            continue
+        if e.kind not in NEEDS_ALLOCATION:
+            continue                       # classical bookkeeping touches no qubit
+        for q in e.qubits:
+            if q not in fresh:
+                raise VMError(
+                    "NotAllocated",
+                    f"{e.kind} at cycle {e.start} uses qubit {q}, which has never been allocated. "
+                    f"An ancilla must be reset and brought into position before it holds a state, "
+                    f"and that costs "
+                    f"{M.alloc_latency_base} + {M.alloc_latency_per_qubit}xn cycles on this "
+                    f"machine; emit an `alloc_ancilla` naming it first")
+        for q in e.consumes:
+            # NAMED as destroyed => the next use needs a fresh allocation.  That is the recycling
+            # cost this check exists to charge, and it is charged to the wires the program says
+            # die — not to every operand of every merge.
+            fresh.pop(q, None)
+    return {"allocations": allocs}
+
+
+def check_colocation(M, events) -> dict:
+    """⚠ A JOINT OPERATION REQUIRES ITS OPERANDS TO HAVE BEEN BROUGHT TOGETHER, AND THAT COSTS TIME.
+
+    The model, stated once: before a joint operation may act on a group of qubits, a `route` must
+    have COMPLETED on exactly that group, and neither operand may have been routed into a different
+    group since.  The VM never learns why a route takes as long as it does.
+
+      * neutral atoms / trapped ions — physical transport (AOD rearrangement, QCCD shuttling);
+      * superconducting — nothing moves, so the same latency absorbs the whole SWAP network that
+        would be needed to make the operands adjacent.
+
+    ⚠ WHY IT IS ONE MECHANISM-FREE SYSCALL AND NOT A TRANSPORT MODEL.  The instant a cost depends on
+    HOW qubits are brought together it depends on WHERE they are, and a position-dependent cost
+    cannot be lifted from a loop body to `R` trips — which is the only reason the summarizer prices
+    RSA-2048 at all.  Abstracting to "a declared latency, then permission" keeps every per-operation
+    cost position-independent, and therefore compositional.
+
+    ⚠ WHAT THIS BUYS THAT `routing_channels` DID NOT.  `peak_routing` is a CONCURRENCY count: it
+    caps how many corridors are open at once, and measured on the shipped listings it is 1 on 15 of
+    16, so it can only reject a program that routes nothing simultaneously.  It never made a
+    two-qubit gate WAIT.  This does: the gate is a fault until a route has completed.
+
+    ⚠ A ROUTE LICENSES EVERY PAIR INSIDE ITS GROUP.  `route [A, B, C]` pays once to make A, B and C
+    mutually operable, and any joint operation among them is then permitted — it would be perverse
+    for the more expensive three-qubit call to license less than a two-qubit one.  The group's SIZE
+    is charged where it belongs, in the route's own latency: `Machine.dur_of` makes a `route` cost
+    `base + per_qubit x n`, declared per machine.
+
+    ⚠ AND MEMBERSHIP IS PER QUBIT, NOT PER GROUP.  A later `route [A, D]` moves only A; B and C stay
+    together, so `gate2q [B, C]` still works while `gate2q [A, B]` does not.  That is the whole
+    reason this is a walk in time order and not a set membership test, and the reason the summarizer
+    declines to lift it.
+
+    ⚠ AND IT IS SKIPPED WHEN THE MACHINE DECLARES NO ROUTING LATENCY.  `None` means NOT DECLARED,
+    the repository's rule for every capacity — a machine that has not said what routing costs is not
+    thereby claiming it is free, and the check says nothing rather than inventing a number."""
+    if M.routing_latency_base is None:
+        return {}
+    # `zone_of[q] = (zone key, cycle the group became mutually operable)`.  Membership, not the key,
+    # is what is tracked: a later route naming `q` moves ONLY `q` into the new zone.
+    zone_of: dict = {}
+    peak_wait = 0
+    for e in sorted(events, key=lambda e: (e.start, e.end)):
+        if e.kind == "route":
+            key = route_key(e.qubits)
+            for q in e.qubits:
+                zone_of[q] = (key, e.end)
+            continue
+        if e.kind not in NEEDS_COLOCATION or len(e.qubits) < 2:
+            continue
+        seen = [zone_of.get(q) for q in e.qubits]
+        if any(z is None for z in seen) or len({z[0] for z in seen}) != 1:
+            missing = [q for q, z in zip(e.qubits, seen) if z is None]
+            raise VMError(
+                "NotColocated",
+                f"{e.kind} at cycle {e.start} acts jointly on {sorted(e.qubits)}, but "
+                + (f"{sorted(missing)} " + ("has" if len(missing) == 1 else "have")
+                   + " never been routed"
+                   if missing else
+                   "they are not all in the same routing zone — a later `route` moved one of them "
+                   "away from the others")
+                + ". A joint operation on arbitrary qubits is free on no hardware: on atoms or ions "
+                  "they must be transported, and on superconducting hardware a SWAP network must "
+                  "make them adjacent. Emit a `route` covering all of them first")
+        ready = max(z[1] for z in seen)
+        peak_wait = max(peak_wait, e.start - ready)
+    return {"peak_colocation_slack": peak_wait}
+
+
 def check_magic_supply(M, events) -> dict:
     """A magic state must have been PRODUCED before it can be consumed.
 
@@ -214,5 +356,7 @@ def check(M, events) -> dict:
     check_distance_rounds(M, events)
     out = check_reaction(M, events)
     out.update(check_syndrome_flow(M, events))
+    out.update(check_allocation(M, events))
+    out.update(check_colocation(M, events))
     out.update(check_magic_supply(M, events))
     return out

@@ -390,7 +390,7 @@ The liveness guard is vacuous because it is evaluated after elaboration, which d
 The stated repair is to evaluate it on the source program instead. Write down what could go
 wrong with the repair --- there is a guard-coverage problem waiting on the other side --- and say
 which constructor causes it.
-\solutionat{\file{Exercise/Spec/Norm.lean}; the catch-all arm of the liveness test.}
+\solutionat{\file{FormalRV/QParamSpec/Norm.lean}; the catch-all arm of the liveness test.}
 \end{exercise}
 
 \begin{exercise}[\diffA]
@@ -403,7 +403,7 @@ sufficient control.
 Grover's precondition contains a clause bounding the marked element by $2^n$, and the clause is
 decorative. Prove it: show that the elaboration at $s$ and at $s + 2^n$ are the same term, and
 conclude that every obligation at one is the same proposition as at the other.
-\solutionat{\file{Exercise/Spec/Grover.lean}.}
+\solutionat{\file{FormalRV/QParamSpec/Grover.lean}.}
 \end{exercise}
 
 \begin{exercise}[\diffB]
@@ -413,7 +413,7 @@ is right, and write the negative control that would expose the first one that is
 \end{exercise}
 
 \begin{exercise}[\diffB]
-Take any specification in \file{Exercise/Spec/} and supply the three controls of \S9.10 for it,
+Take any specification in \file{FormalRV/QParamSpec/} and supply the three controls of \S9.10 for it,
 including the attribution control. Report any clause for which you cannot construct a negative
 control excluded by that clause \emph{alone}.
 \end{exercise}

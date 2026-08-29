@@ -202,6 +202,8 @@ def cmd_sysprog(args: argparse.Namespace) -> int:
                   f"   [dim](link {_cap(machine.syndrome_bandwidth)})[/]")
     console.print(f"  decoder service        {_cap(machine.decoder_service)} checks/cycle"
                   f"   [dim](queue {_cap(machine.decoder_queue)})[/]")
+    console.print(f"  peak routing corridors {report.peak_routing:,}"
+                  f"   [dim](channels {_cap(machine.routing_channels)})[/]")
     console.print("[bold green]OK[/] no resource fault")
     if not args.brief:
         render_diagnosis(report, machine, env, console)

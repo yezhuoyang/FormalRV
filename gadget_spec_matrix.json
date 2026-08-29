@@ -1,0 +1,504 @@
+{
+ "cuccaroMAJ": {
+  "n": 3,
+  "meets": false,
+  "disch": true,
+  "ro": true,
+  "anch": false,
+  "verdict": "PARTIAL",
+  "hits": [
+   "cuccaroMAJ_is_repo_gate",
+   "majRel_discharged",
+   "maj_rulesOutIdentity"
+  ]
+ },
+ "cuccaroUMA": {
+  "n": 3,
+  "meets": false,
+  "disch": true,
+  "ro": true,
+  "anch": false,
+  "verdict": "PARTIAL",
+  "hits": [
+   "cuccaroUMA_is_repo_gate",
+   "umaRel_discharged",
+   "uma_rulesOutIdentity"
+  ]
+ },
+ "cuccaroMajChain": {
+  "n": 4,
+  "meets": false,
+  "disch": true,
+  "ro": true,
+  "anch": false,
+  "verdict": "PARTIAL",
+  "hits": [
+   "cuccaroChainConfined_discharged",
+   "cuccaroChain_rulesOutIdentity",
+   "cuccaroMajChain_expands",
+   "cuccaroMajChain_value_discharged"
+  ]
+ },
+ "cuccaroUmaChainRev": {
+  "n": 4,
+  "meets": false,
+  "disch": true,
+  "ro": true,
+  "anch": false,
+  "verdict": "PARTIAL",
+  "hits": [
+   "cuccaroChainConfined_discharged",
+   "cuccaroChain_rulesOutIdentity",
+   "cuccaroUmaChainRev_expands",
+   "cuccaroUmaChainRev_value_discharged"
+  ]
+ },
+ "cuccaroAdder": {
+  "n": 3,
+  "meets": false,
+  "disch": true,
+  "ro": false,
+  "anch": false,
+  "verdict": "THIN",
+  "hits": [
+   "cuccaroAdder_is_maj_then_uma",
+   "cuccaroAdder_value_discharged",
+   "gRunwayAdd_is_fold_of_cuccaroAdder"
+  ]
+ },
+ "relocAdder": {
+  "n": 8,
+  "meets": false,
+  "disch": true,
+  "ro": true,
+  "anch": false,
+  "verdict": "PARTIAL",
+  "hits": [
+   "adderWorkspace_rulesOutDirtyAddend",
+   "relocAdder_framesOutside",
+   "relocAdder_is_maj_then_uma",
+   "relocAdder_value_discharged",
+   "relocAdder_workspace_contract",
+   "relocAdder_workspace_discharged",
+   "relocHighScratch_is_outside_the_addend",
+   "relocHighScratch_rulesOutInsideTheBand"
+  ]
+ },
+ "relocMajChain": {
+  "n": 3,
+  "meets": false,
+  "disch": true,
+  "ro": true,
+  "anch": false,
+  "verdict": "PARTIAL",
+  "hits": [
+   "relocChainConfined_discharged",
+   "relocChain_rulesOutIdentity",
+   "relocMajChain_value_discharged"
+  ]
+ },
+ "relocUmaChainRev": {
+  "n": 3,
+  "meets": false,
+  "disch": true,
+  "ro": true,
+  "anch": false,
+  "verdict": "PARTIAL",
+  "hits": [
+   "relocChainConfined_discharged",
+   "relocChain_rulesOutIdentity",
+   "relocUmaChainRev_value_discharged"
+  ]
+ },
+ "cPrepConst": {
+  "n": 4,
+  "meets": false,
+  "disch": true,
+  "ro": true,
+  "anch": true,
+  "verdict": "NEAR",
+  "hits": [
+   "prepConst_Rel_discharged",
+   "prepConst_body_is_shipped",
+   "prepConst_loads_the_constant",
+   "prepConst_rulesOutIdentity"
+  ]
+ },
+ "cPrepMasked": {
+  "n": 7,
+  "meets": false,
+  "disch": true,
+  "ro": true,
+  "anch": true,
+  "verdict": "NEAR",
+  "hits": [
+   "cPrepMasked_rebinds_the_same_binder",
+   "prepMaskedDisjoint_at_the_shipped_bindings",
+   "prepMaskedRel_discharged",
+   "prepMasked_Rel_value_frame",
+   "prepMasked_body_is_shipped",
+   "prepMasked_loads_conditionally",
+   "prepMasked_rulesOutUncontrolled"
+  ]
+ },
+ "addConstInto": {
+  "n": 7,
+  "meets": false,
+  "disch": true,
+  "ro": true,
+  "anch": false,
+  "verdict": "PARTIAL",
+  "hits": [
+   "addConstIntoX_step",
+   "addConstInto_adds_the_constant",
+   "addConstInto_adds_the_constant_witness",
+   "addConstInto_is_conjugation",
+   "addConstInto_scratchRestored",
+   "addConstInto_value_discharged",
+   "scratch_rulesOutHalfConjugation"
+  ]
+ },
+ "ctrlAddConst": {
+  "n": 9,
+  "meets": false,
+  "disch": true,
+  "ro": true,
+  "anch": false,
+  "verdict": "PARTIAL",
+  "hits": [
+   "controlPreserved_rulesOutFlip",
+   "ctrlAddConst_adds_conditionally",
+   "ctrlAddConst_controlPreserved",
+   "ctrlAddConst_control_is_load_bearing_in_the_value",
+   "ctrlAddConst_is_conjugation",
+   "ctrlAddConst_is_the_ideal_program_s",
+   "ctrlAddConst_scratchRestored",
+   "ctrlAddConst_value_discharged",
+   "mulAccConst_is_fold_of_ctrlAddConst"
+  ]
+ },
+ "mulAccConst": {
+  "n": 5,
+  "meets": true,
+  "disch": false,
+  "ro": true,
+  "anch": false,
+  "verdict": "PARTIAL",
+  "hits": [
+   "mulAccConst_hands_its_binder_to_the_callee",
+   "mulAccConst_is_fold_of_ctrlAddConst",
+   "mulAccConst_is_the_capture_shape",
+   "mulAccConst_meets_shiftAndAddFold",
+   "shiftAndAdd_rulesOutFixedControl"
+  ]
+ },
+ "mulInPlaceConst": {
+  "n": 3,
+  "meets": true,
+  "disch": true,
+  "ro": false,
+  "anch": false,
+  "verdict": "PARTIAL",
+  "hits": [
+   "mulInPlaceConst_is_mul_swap_unmul",
+   "mulInPlaceConst_meets_computeSwapUncompute",
+   "mulInPlaceUncomputeZeroes_discharged"
+  ]
+ },
+ "cosetPrepFromZero": {
+  "n": 12,
+  "meets": true,
+  "disch": true,
+  "ro": true,
+  "anch": false,
+  "verdict": "NEAR",
+  "hits": [
+   "cosetPointsAreDistinct_discharged",
+   "cosetPrepFromZero_meets_prepSchedule",
+   "cosetPrepNeedsBothClauses_discharged",
+   "cosetPrepProducesState_is_prover_chosen",
+   "cosetPrepProducesState_satisfiable",
+   "cosetPrep_hypotheses_are_satisfiable",
+   "cosetPrep_needsBothClauses",
+   "cosetPrep_passes_modulus_and_inverse",
+   "cosetPrep_prepares_the_coset_point",
+   "cosetPrep_resolves_identically",
+   "runwayPrep_rulesOutSkip",
+   "runwayPrep_rulesOutWrongOrder"
+  ]
+ },
+ "accYSwapG": {
+  "n": 5,
+  "meets": false,
+  "disch": true,
+  "ro": true,
+  "anch": false,
+  "verdict": "PARTIAL",
+  "hits": [
+   "accYSwapG_Rel_discharged",
+   "accYSwapG_Rel_on_circuit",
+   "accYSwapG_expansion_agrees",
+   "accYSwapG_is_three_cascades",
+   "accYSwap_rulesOutIdentity"
+  ]
+ },
+ "copyWindowTo": {
+  "n": 7,
+  "meets": false,
+  "disch": true,
+  "ro": true,
+  "anch": false,
+  "verdict": "PARTIAL",
+  "hits": [
+   "copyWindowDisjoint_of_separated_bands",
+   "copyWindowPre_discharged",
+   "copyWindowSpec_of_separated_bands",
+   "copyWindow_Rel_discharged",
+   "copyWindow_rulesOutIdentity",
+   "copyWindow_rulesOutIdentity_fails_at_zero",
+   "foldPMap_cnot_copyWindow"
+  ]
+ },
+ "powerProduct": {
+  "n": 5,
+  "meets": true,
+  "disch": true,
+  "ro": true,
+  "anch": false,
+  "verdict": "NEAR",
+  "hits": [
+   "powerProductEmptyIsOne_discharged",
+   "powerProductRelease_meets_measStepSweep",
+   "powerProduct_and_maskedPhaseFlips_are_leaves",
+   "powerProduct_rulesOutIdentity",
+   "powerProduct_value_discharged"
+  ]
+ },
+ "powerProductRelease": {
+  "n": 2,
+  "meets": true,
+  "disch": false,
+  "ro": true,
+  "anch": false,
+  "verdict": "PARTIAL",
+  "hits": [
+   "measStepSweep_rulesOutSkip",
+   "powerProductRelease_meets_measStepSweep"
+  ]
+ },
+ "maskedPhaseFlips": {
+  "n": 5,
+  "meets": false,
+  "disch": true,
+  "ro": false,
+  "anch": false,
+  "verdict": "THIN",
+  "hits": [
+   "maskedPhaseFlipsIsDiagonal_discharged",
+   "maskedPhaseFlips_movesNothing_discharged",
+   "maskedPhaseFlips_movesNothing_spec",
+   "maskedPhaseFlips_needsPhaseClause",
+   "powerProduct_and_maskedPhaseFlips_are_leaves"
+  ]
+ },
+ "unaryQROMSegCoh": {
+  "n": 4,
+  "meets": true,
+  "disch": false,
+  "ro": false,
+  "anch": false,
+  "verdict": "THIN",
+  "hits": [
+   "coherenceTransparency_is_not_generic",
+   "qromCoh_coherenceTransparency_repaired",
+   "qromCoh_meets_coherenceTransparency",
+   "qromXCoh_c_equiv_bounded"
+  ]
+ },
+ "ge2021Unlookup": {
+  "n": 1,
+  "meets": true,
+  "disch": false,
+  "ro": false,
+  "anch": false,
+  "verdict": "THIN",
+  "hits": [
+   "ge2021Unlookup_meets_measureFirstResetLast"
+  ]
+ },
+ "cxCascade": {
+  "n": 4,
+  "meets": false,
+  "disch": true,
+  "ro": true,
+  "anch": false,
+  "verdict": "PARTIAL",
+  "hits": [
+   "cxCascadeDisjoint_at_stride_one",
+   "cxCascade_Rel_discharged",
+   "cxCascade_rulesOutIdentity",
+   "foldPMap_cnot_cxCascade"
+  ]
+ },
+ "gRunwayAdd": {
+  "n": 2,
+  "meets": false,
+  "disch": true,
+  "ro": false,
+  "anch": false,
+  "verdict": "THIN",
+  "hits": [
+   "gRunwayAdd_is_fold_of_cuccaroAdder",
+   "gRunwayAdd_value_discharged"
+  ]
+ },
+ "gLaRunwayAt": {
+  "n": 2,
+  "meets": true,
+  "disch": false,
+  "ro": true,
+  "anch": false,
+  "verdict": "PARTIAL",
+  "hits": [
+   "gLaRunwayAt_meets_threeLegChain",
+   "threeLegChain_rulesOutSkip"
+  ]
+ },
+ "gLaRwAtLoaded": {
+  "n": 2,
+  "meets": true,
+  "disch": false,
+  "ro": true,
+  "anch": false,
+  "verdict": "PARTIAL",
+  "hits": [
+   "gLaRwAtLoaded_meets_palindrome",
+   "palindrome_rulesOutAsymmetric"
+  ]
+ },
+ "gMultiplyAddRwLoaded": {
+  "n": 1,
+  "meets": true,
+  "disch": false,
+  "ro": false,
+  "anch": false,
+  "verdict": "THIN",
+  "hits": [
+   "gMultiplyAddRwLoaded_meets_alternating"
+  ]
+ },
+ "gMultiplicationRwLoaded": {
+  "n": 2,
+  "meets": true,
+  "disch": false,
+  "ro": true,
+  "anch": false,
+  "verdict": "PARTIAL",
+  "hits": [
+   "gMultiplicationRwLoaded_meets_twoPass",
+   "twoPass_rulesOutIdenticalPasses"
+  ]
+ },
+ "gModExpIdealLoaded": {
+  "n": 2,
+  "meets": true,
+  "disch": false,
+  "ro": true,
+  "anch": false,
+  "verdict": "PARTIAL",
+  "hits": [
+   "gModExpIdealLoaded_meets_unpinnedFold",
+   "unpinnedMultFold_rulesOutPinnedIndex"
+  ]
+ },
+ "hadamards": {
+  "n": 2,
+  "meets": false,
+  "disch": true,
+  "ro": false,
+  "anch": false,
+  "verdict": "THIN",
+  "hits": [
+   "hadamardsBody_applyNat_id",
+   "hadamards_channelSpec_discharged"
+  ]
+ },
+ "gIdealIQFTRead": {
+  "n": 28,
+  "meets": false,
+  "disch": false,
+  "ro": true,
+  "anch": true,
+  "verdict": "PARTIAL",
+  "hits": [
+   "both_ladders_use_the_same_angle",
+   "emitsExactly_rulesOutEverything",
+   "emittedPhase_rulesOutOffByOne",
+   "idealReadBody_is_library",
+   "idealRead_confined_to_exponent_band",
+   "idealRead_does_not_fit_one_group",
+   "idealRead_emits_at_every_group",
+   "idealRead_is_feedforward_free",
+   "idealRead_is_measurement_free",
+   "idealRead_is_skeleton",
+   "idealRead_never_measures",
+   "ladderAngleSum_is_the_foldl",
+   "ladderAngleVanishesOnClear_always",
+   "ladderFoldStageSpec_conflicts_with_the_ladder",
+   "ladderFold_matches_schedule",
+   "ladderFold_rulesOutPermuting",
+   "ladderFold_step_phase",
+   "ladderSkeleton_inner_bounds",
+   "ladder_bounds_are_the_schedules",
+   "ladder_channel_measFree",
+   "ladder_channel_ne_cskip",
+   "ladder_controlTarget_rulesOutInclusiveBound",
+   "ladder_control_target_distinct_on_the_circuit",
+   "ladder_lowers_tiny",
+   "ladder_lowers_tiny_isSome",
+   "shippedLadder_emitsExactly",
+   "shippedLadder_emitsExactly_at_the_shipped_schedule",
+   "skip_cannot_be_anchored_as_the_ladder"
+  ]
+ },
+ "gIdealIQFT": {
+  "n": 11,
+  "meets": true,
+  "disch": false,
+  "ro": true,
+  "anch": true,
+  "verdict": "NEAR",
+  "hits": [
+   "gIdealIQFT_body_is_the_shipped_one",
+   "gIdealIQFT_meets_indexedGroupFold",
+   "indexedGroupFold_rulesOutConstantIndex",
+   "iqftStage_blockRespecting_at_the_shipped_bindings",
+   "iqftStage_blockRespecting_needs_the_divisibility",
+   "iqftStage_blockRespecting_of_dvd",
+   "iqftStage_realises_determines_the_channel",
+   "iqftStage_realises_rules_out_identity_iff_reference_moves",
+   "iqftStage_rulesOutIdentity",
+   "iqftStage_spec_determines_the_lowering",
+   "iqftStage_syntactic_spec_is_refuted"
+  ]
+ },
+ "gExpAllMeasure": {
+  "n": 9,
+  "meets": true,
+  "disch": false,
+  "ro": true,
+  "anch": true,
+  "verdict": "NEAR",
+  "hits": [
+   "gExpAllMeasureBody_hasCall",
+   "gExpAllMeasureBody_is_library",
+   "gExpAllMeasure_cell_clears_its_wire",
+   "gExpAllMeasure_cell_hypotheses_inhabited",
+   "gExpAllMeasure_every_cell_clears",
+   "gExpAllMeasure_lowers",
+   "gExpAllMeasure_meets_recordFold",
+   "gExpAllMeasure_value_rail_is_dead",
+   "recordFold_rulesOutCollapsedTarget"
+  ]
+ }
+}

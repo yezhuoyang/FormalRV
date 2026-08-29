@@ -29,6 +29,7 @@ import pytest
 from ftq_vm.backend import parametric as P
 from ftq_vm.backend import summary as S
 from ftq_vm.backend.parse_listing import ParseError
+from ftq_vm.backend.expr import Lit, Mul, Var
 from ftq_vm.backend.parse_listing import parse as parse_listing
 
 
@@ -147,15 +148,45 @@ def test_a_preset_that_declares_a_control_loop_declares_the_same_link_to_both_ha
     A preset with a `ReactionModel` derived its reaction time from `link_bits_per_s` and
     `decoder_checks_per_s`, while `syndrome_bandwidth` and `decoder_service` — the fields the BOARD
     check reads — stayed `None`, so `SyndromeOverflow` and `DecoderOverflow` could not fire on any
-    checked-in configuration.  One model now feeds both sides."""
+    checked-in configuration.  One declaration now feeds both sides."""
     from ftq_vm.backend.reaction import GENEROUS, classical_service
     M = P.preset("ge2021-d27-derived")
-    link, dec = classical_service(GENEROUS, M.cycle_ns)
-    assert M.syndrome_bandwidth == link
-    assert M.decoder_service == dec
-    # And the pricing presets deliberately declare neither: that is the papers' own posture, in
-    # which the classical system is assumed and never sized.
-    assert P.preset("ge2021-d27-1factory").syndrome_bandwidth is None
+    per_lane, per_instance = classical_service(GENEROUS, M.cycle_ns)
+    sp = P.preset_params("ge2021-d27-derived")
+    # `-derived` is the PAPERS' posture: one lane, one instance, for the whole board.
+    assert (sp.readout_lanes, sp.decoder_instances) == (1, 1)
+    assert M.syndrome_bandwidth == per_lane
+    assert M.decoder_service == per_instance
+
+
+def test_every_pricing_preset_declares_a_readout_link_and_a_decoder_plant() -> None:
+    """★ THE FIRST OF THE FIVE INERT PARAMETERS, AS A REGRESSION.
+
+    ⚠ `syndrome_bandwidth`, `decoder_service`, `decoder_throughput` and the decoder COUNT were all
+    `None` (or absent) on every PRICING preset, so `SyndromeOverflow` and `DecoderOverflow` could
+    not fire on any configuration a reported figure was produced from.  A capacity that only exists
+    on a preset nothing is priced on is a claim, not a check.
+
+    The pricing presets now size their plant from GE2021's own board: `12,276 tiles x 728 checks =
+    8,936,928` checks/cycle, against 100,000 per generous readout lane and 10,000 per generous
+    decoder instance.  That is 90 lanes and 894 instances — and the paper declares ONE control
+    loop, which is what `ge2021-d27-derived` prices and why it overflows."""
+    demand = P.GE2021_TILES_TOTAL * 728
+    assert demand == 8_936_928
+    for name in ("ge2021-d27", "ge2021-d27-1factory"):
+        sp = P.preset_params(name)
+        assert (sp.readout_lanes, sp.decoder_instances) == (90, 894)
+        assert sp.readout_lanes == -(-demand // 100_000)
+        assert sp.decoder_instances == -(-demand // 10_000)
+        M = sp.machine
+        assert M.syndrome_bandwidth == 9_000_000 >= demand
+        assert M.decoder_service == 8_940_000 >= demand
+        assert M.decoder_queue == 27 * 728 * 2 == 39_312   # one merge's syndrome
+    # ⚠ AND THE LINK IS NOT SIZED TO KEEP THE RUN GREEN.  Vanilla Shor's 10,338 allocated patches
+    # come in UNDER GE2021's own 12,276-tile board, at 84%; the 28-factory layout's own 15,989
+    # tiles are 1.30x OVER the link that board demands, so the gate has teeth on a real listing.
+    assert 10_338 * 728 / 9_000_000 < 0.85
+    assert 15_989 * 728 > 9_000_000
 
 
 def test_the_generous_classical_system_cannot_carry_the_ge2021_board() -> None:
@@ -189,18 +220,28 @@ def test_the_d3_claim_is_conditional_on_fixed_classical_hardware() -> None:
     assert derive(GENEROUS, 51, 2600).total_ns > 10_000
 
 
-def test_the_board_plant_multiple_is_what_produces_the_89x_finding() -> None:
-    """⚠ The '89× over' rests on equating a PER-MERGE rate with a BOARD-WIDE one.
+def test_the_plant_size_is_two_named_counts_not_one_unnamed_multiple() -> None:
+    """⚠ `board_plant_multiple` IS GONE, AND WHAT REPLACED IT IS TWO NUMBERS, NOT ONE.
 
-    `derive` reads the declared rates as the plant one merge's reaction gets; `classical_service`
-    turns the same numbers into a steady-state board rate.  Left at 1 — as shipped — that asserts
-    the board's whole plant is no bigger than one merge's slice.  Declaring it is the point; the
-    figure is unchanged, but it is no longer produced by an assumption nobody wrote down."""
-    from ftq_vm.backend.reaction import GENEROUS, classical_service
-    assert GENEROUS.board_plant_multiple == 1
-    assert classical_service(GENEROUS, 1000) == (100_000, 10_000)
-    bigger = dataclasses.replace(GENEROUS, board_plant_multiple=1000)
-    assert classical_service(bigger, 1000) == (100_000_000, 10_000_000)
+    It said "how much larger the board-wide plant is than one merge's slice", shipped at 1, and
+    produced the '89× over' headline by asserting the two are the same size.  Two things were wrong
+    with it.  It could not express the board at all — the readout and decoder plants do NOT scale
+    together: GE2021's headline board needs **90** lanes and **894** instances at the same generous
+    per-unit rates, and one multiple cannot be both.  And it lived on the reaction model while the
+    quantity it multiplied is a property of the DEVICE.
+
+    `classical_service` now returns the per-unit rates and nothing else; the counts are declared."""
+    from ftq_vm.backend.reaction import GENEROUS, ReactionModel, classical_service
+    assert not hasattr(GENEROUS, "board_plant_multiple")
+    assert "board_plant_multiple" not in ReactionModel.__dataclass_fields__
+    assert classical_service(GENEROUS, 1000) == (100_000, 10_000)   # PER LANE, PER INSTANCE
+    demand = P.GE2021_TILES_TOTAL * 728
+    # the two counts the one multiple was standing in for, and they differ by 10x
+    assert -(-demand // 100_000) == 90
+    assert -(-demand // 10_000) == 894
+    sp = P.preset_params("ge2021-d27")
+    assert sp.syndrome_bandwidth == 100_000 * sp.readout_lanes
+    assert sp.decoder_service == 10_000 * sp.decoder_instances
 
 
 def test_the_factory_latency_is_declared_not_reconstructed() -> None:
@@ -276,6 +317,74 @@ def test_routing_is_a_contended_resource_not_only_an_area() -> None:
     expect_ok(two, _machine())            # undeclared => the gate is inactive, as for every capacity
 
 
+def test_a_merge_occupies_a_corridor_and_a_single_patch_measurement_does_not() -> None:
+    """★ N4 — THE GATE WAS DECLARED AND UNREACHABLE.  It counted `transit` operations, and not one
+    of the seventeen checked-in listings contains a single `transit`: the Shor listings are entirely
+    `request_magic` and the Cain–Xu ones entirely `measure` / `decode_syndrome`.  So
+    `RoutingCongestion` was differentially tested and could not fire on any shipped artifact.
+
+    A multi-patch operation is a lattice-surgery merge and a merge joins its patches through the
+    routing region; a single-patch measurement is transversal.  ⚠ THE NEGATIVE HALF IS THE POINT:
+    without it "charge routing to everything" would pass the same test and mean nothing."""
+    merges = ("@0cy  measure  basis=0  [q[0], q[1]]\n"
+              "@0cy  measure  basis=0  [q[2], q[3]]\n")
+    expect_fault(merges, _machine(routing_channels=1), "RoutingCongestion")
+    expect_ok(merges, _machine(routing_channels=2))
+    # ...and two SINGLE-patch measurements at the same instant occupy nothing
+    singles = ("@0cy  measure  basis=0  [q[0]]\n"
+               "@0cy  measure  basis=0  [q[1]]\n")
+    expect_ok(singles, _machine(routing_channels=0))
+    # nor do the classical opcodes, however many sites they name
+    expect_ok("@0cy   gate2q  gate=0  [q[0], q[1]]\n"
+              "@27cy  decode_syndrome  rounds=27  [q[0], q[1]]\n",
+              _machine(routing_channels=1))
+
+
+def test_routing_congestion_fires_on_a_shipped_listing() -> None:
+    """★ AND IT REACHES THE ARTIFACT, WHICH IS WHAT "UNREACHABLE" MEANT.
+
+    `shor_full.sysprog` peaks at ONE corridor — its `request_magic` blocks are serial — so the
+    1-factory preset's declared single channel is exactly at the boundary: one fewer and the shipped
+    Shor listing is rejected.  A check whose capacity has never been binding on a real program is
+    the thing this repository keeps calling a claim."""
+    import pathlib
+    root = pathlib.Path(__file__).resolve().parents[2] / "listings"
+    prog = parse_listing((root / "shor_full.sysprog").read_text(encoding="utf-8"))
+    env = {"R": 4, "A": 2, "T": 2, "N": 4}
+    M = P.preset("ge2021-d27-1factory")
+    assert M.routing_channels == 1
+    assert P.run(prog, M, env).peak_routing == 1
+    assert S.summarize(prog, M, env).peak_routing == 1
+    with pytest.raises(P.VMError) as e:
+        P.run(prog, dataclasses.replace(M, routing_channels=0), env)
+    assert e.value.kind == "RoutingCongestion"
+
+
+def test_the_decoder_queue_decides_when_not_merely_whether() -> None:
+    """★ `decoder_queue` WAS READ ONLY INSIDE THE FAULT'S MESSAGE.
+
+    The gate fired on `arrivals > service` alone while its own text said "the backlog grows by R per
+    cycle and passes the queue of Q at cycle Q // R + 1" — so the queue named a cycle the check did
+    not consult, and perturbing it changed a string.  With a constant arrival rate the backlog is
+    `rate x t`, so a program that ENDS before that cycle has not overflowed anything.
+
+    ⚠ THIS IS A REAL WEAKENING and the negative control below is what makes it visible: the same
+    machine now accepts a short program and rejects a long one."""
+    # 728 arriving, 1 retired: the backlog grows by 727 a cycle.
+    short = _machine(checks_per_round=728, syndrome_bandwidth=10**9,
+                     decoder_service=1, decoder_queue=10**6)
+    # a 1-cycle program: the queue absorbs 1,375 cycles of backlog, so nothing overflows
+    expect_ok("@0cy  request_ancilla  [q[0]]\n", short)
+    assert 10**6 // 727 + 1 == 1376
+    # the SAME machine, a program that runs past cycle 1,376
+    long_prog = ("@0cy     request_ancilla  [q[0]]\n"
+                 "@2000cy  request_ancilla  [q[0]]\n")
+    expect_fault(long_prog, short, "DecoderOverflow")
+    # and `None` reads as a queue of ZERO, which is exactly the old behaviour
+    expect_fault("@0cy  request_ancilla  [q[0]]\n",
+                 dataclasses.replace(short, decoder_queue=None), "DecoderOverflow")
+
+
 def test_decode_of_nothing() -> None:
     expect_fault("@0cy  decode_syndrome  rounds=1  [q[0]]\n", _machine(), "DecodeOfNothing")
 
@@ -284,6 +393,63 @@ def test_rounds_mismatch() -> None:
     expect_fault("@0cy   gate2q  gate=0  [q[0], q[1]]\n"
                  "@27cy  decode_syndrome  rounds=999  [q[0], q[1]]\n",
                  _machine(), "RoundsMismatch")
+
+
+def test_decoder_input_is_the_declared_bands_not_the_code_distance() -> None:
+    """⚠ THE RULE: anything not in the AST cannot be part of the verification.
+
+    An instruction that names two records transmits two bits — at ANY code distance.  The previous
+    implementation returned `rounds x patches x checks_per_round`, which is the same number whatever
+    the listing says, i.e. a restatement of the machine rather than a reading of the program."""
+    b = P.Band(base=Lit(0), length=Lit(2))
+    op = P.Op("decode_syndrome", (0, 1), 0, params=(("rounds", Lit(27)),), reads=(b,))
+    assert P.decode_input_bits(op, {}) == 2
+    # the SAME instruction on a d=51 machine still transmits two bits
+    assert P.decode_input_bits(op, {}) == 2
+
+
+def test_an_op_that_declares_no_records_transmits_nothing() -> None:
+    """The honest zero.  A program with no record declarations must report NO bits delivered, rather
+    than being credited with the volume its code would have produced — that credit is exactly what
+    made the old figure invariant to the program."""
+    op = P.Op("decode_syndrome", (0, 1), 0, params=(("rounds", Lit(27)),))
+    assert P.decode_input_bits(op, {}) == 0
+
+
+def test_band_length_is_symbolic_and_read_from_the_program() -> None:
+    """The count may be an expression over loop variables; it is still syntactic."""
+    b = P.Band(base=Lit(0), length=Mul(Var("R"), Lit(728)))
+    op = P.Op("decode_syndrome", (0,), 0, params=(("rounds", Lit(1)),), reads=(b,))
+    assert P.decode_input_bits(op, {"R": 27}) == 19_656
+    assert P.decode_input_bits(op, {"R": 1}) == 728
+
+
+def test_extraction_incomplete_fires_on_an_under_declared_extraction() -> None:
+    """⚠ WHERE THE CODE LEGITIMATELY ENTERS: as the RIGHT-HAND SIDE of a comparison.
+
+    The program DECLARES how many records it extracts; `required_records` says how many generators
+    the declared code has; they are compared and it FAILS.  That is falsifiable.  Using the
+    right-hand side *instead of* the declaration is the assumption the rule forbids."""
+    M = _machine(checks_per_round=728)
+    good = P.Op("decode_syndrome", (0, 1), 0, params=(("rounds", Lit(27)),),
+                reads=(P.Band(Lit(0), Lit(27 * 2 * 728)),))
+    P.check_extraction_complete(M, [good], {})            # complete: accepted
+    bad = P.Op("decode_syndrome", (0, 1), 0, params=(("rounds", Lit(27)),),
+               reads=(P.Band(Lit(0), Lit(27 * 2 * 728 - 1)),))
+    with pytest.raises(P.VMError) as ei:
+        P.check_extraction_complete(M, [bad], {})
+    assert ei.value.kind == "ExtractionIncomplete"
+
+
+def test_required_records_is_code_general_not_surface_specific() -> None:
+    """The spec side reads the BLOCK structure, so a [[1122,148]] lifted-product block is charged
+    all 974 of its generators — not a surface `d^2 - 1`."""
+    surf = _machine(checks_per_round=728)
+    assert P.required_records(surf, 27, 2) == 39_312
+    lp = _machine(checks_per_round=7, logical_per_block=148, checks_per_block=974)
+    assert P.required_records(lp, 1, 1) == 974          # one block, all n-k generators
+    assert P.required_records(lp, 1, 148) == 974        # still ONE block
+    assert P.required_records(lp, 1, 149) == 2 * 974    # spills to a second block
 
 
 def test_decode_overdue() -> None:
@@ -674,3 +840,212 @@ def test_disjoint_merges_do_layer_in_parallel() -> None:
     """
     expect_ok("@0cy  measure  basis=0  [q[0], q[1]]\n"
               "@0cy  measure  basis=0  [q[2], q[3]]\n", _machine())
+
+
+# -----------------------------------------------------------------------------
+# Qubit routing, as a LATENCY rather than a geometry
+# -----------------------------------------------------------------------------
+
+
+def _routed(base_lat: int = 40, per_qubit: int = 0, **over) -> P.Machine:
+    """A machine that DECLARES its routing cost model: `base + per_qubit x n`."""
+    return dataclasses.replace(_machine(), routing_latency_base=base_lat,
+                               routing_latency_per_qubit=per_qubit, **over)
+
+
+def test_a_joint_operation_needs_its_operands_brought_together() -> None:
+    """The model, as a test.  A two-qubit gate on arbitrary qubits is free on no hardware: on atoms
+    and ions they must be transported; on superconducting hardware a SWAP network must make them
+    adjacent.  One mechanism-free latency covers both, and the VM never learns which."""
+    expect_fault("@0cy  gate2q  gate=0  [q[0], q[1]]\n", _routed(), "NotColocated")
+
+
+def test_a_completed_route_licenses_the_gate() -> None:
+    """The attributable half - the check must fire on the ABSENCE of a route, not on joint ops."""
+    expect_ok("@0cy   route  [q[0], q[1]]\n"
+              "@40cy  gate2q  gate=0  [q[0], q[1]]\n", _routed())
+
+
+def test_routing_is_order_independent() -> None:
+    """`route [B, A]` brings the same group together as `route [A, B]`: a route establishes a SET."""
+    expect_ok("@0cy   route  [q[1], q[0]]\n"
+              "@40cy  gate2q  gate=0  [q[0], q[1]]\n", _routed())
+
+
+def test_a_route_to_a_new_partner_dissolves_the_old_group() -> None:
+    """THE STATEFUL PART, and the reason the summarizer refuses.  Routing A to C moves A away from
+    B, so a later joint operation on A and B needs a fresh route.  A model that only asked "was
+    there ever a route" would accept this."""
+    expect_fault("@0cy    route  [q[0], q[1]]\n"
+                 "@40cy   route  [q[0], q[2]]\n"
+                 "@200cy  gate2q  gate=0  [q[0], q[1]]\n", _routed(), "NotColocated")
+
+
+def test_a_route_does_not_license_a_qubit_outside_its_group() -> None:
+    expect_fault("@0cy   route  [q[0], q[1]]\n"
+                 "@40cy  gate2q  gate=0  [q[0], q[2]]\n", _routed(), "NotColocated")
+
+
+def test_a_route_licenses_every_pair_inside_its_group() -> None:
+    """★ A GROUP ROUTE PAYS ONCE AND LICENSES THE WHOLE GROUP.
+
+    `route [A, B, C]` makes A, B and C mutually operable, so any pair among them may interact.  An
+    earlier version keyed on the EXACT operand set and rejected `gate2q [A, B]` after
+    `route [A, B, C]` — backwards, since the three-qubit call is the more expensive one and would
+    then have licensed less than a two-qubit call."""
+    for a, b in ((0, 1), (1, 2), (0, 2)):
+        expect_ok("@0cy   route  [q[0], q[1], q[2]]\n"
+                  f"@40cy  gate2q  gate=0  [q[{a}], q[{b}]]\n", _routed())
+
+
+def test_membership_is_per_qubit_so_a_reroute_moves_only_that_qubit() -> None:
+    """★ Routing A elsewhere leaves B and C together.  A model that dissolved the whole group would
+    force a needless re-route; one that kept A in it would permit an impossible gate."""
+    prog = ("@0cy    route  [q[0], q[1], q[2]]\n"
+            "@40cy   route  [q[0], q[9]]\n")
+    expect_ok(prog + "@300cy  gate2q  gate=0  [q[1], q[2]]\n", _routed())
+    expect_fault(prog + "@300cy  gate2q  gate=0  [q[0], q[1]]\n", _routed(), "NotColocated")
+
+
+def test_the_routing_latency_grows_with_the_group_size() -> None:
+    """★ THE COST MODEL IS AFFINE IN THE GROUP SIZE, AND DECLARED.
+
+    Bringing `n` qubits mutually together is not the job of bringing two.  A flat latency would make
+    `route [q0..q99]` as cheap as `route [q0, q1]` — a free lunch, and the exact shape of under-charge
+    this VM exists to refuse.  `per_qubit = 0` recovers a flat cost, declared rather than assumed."""
+    M = _routed(base_lat=27, per_qubit=3)
+    for n in (2, 3, 5, 10):
+        assert M.dur_of("route", n) == 27 + 3 * n
+    assert _routed(base_lat=27, per_qubit=0).dur_of("route", 50) == 27   # flat is expressible
+
+
+def test_single_qubit_operations_need_no_route() -> None:
+    """Local by definition.  If this failed, the check would be charging routing to operations that
+    join nothing."""
+    expect_ok("@0cy  gate1q  gate=0  [q[0]]\n", _routed())
+
+
+def test_undeclared_routing_latency_declares_nothing() -> None:
+    """`None` MEANS NOT DECLARED, NOT FREE.  A machine that has not said what routing costs makes no
+    claim about it, so the check is silent - and a listing that tries to `route` anyway is rejected
+    as `ZeroDuration` rather than being handed a free move."""
+    plain = _machine()
+    assert plain.routing_latency_base is None
+    expect_ok("@0cy  gate2q  gate=0  [q[0], q[1]]\n", plain)
+    expect_fault("@0cy  route  [q[0], q[1]]\n", plain, "ZeroDuration")
+
+
+def test_the_routing_latency_binds() -> None:
+    """Move the declared latency and the earliest legal start of every joint operation moves with
+    it - the parameter is live, not a decoration."""
+    for lat in (10, 40, 100):
+        M = _routed(lat)
+        expect_ok("@0cy   route  [q[0], q[1]]\n"
+                  "@" + str(lat) + "cy  gate2q  gate=0  [q[0], q[1]]\n", M)
+        expect_fault("@0cy  gate2q  gate=0  [q[0], q[1]]\n", M, "NotColocated")
+
+
+def test_the_routed_preset_makes_the_check_reachable_on_a_machine() -> None:
+    """A check no preset enables is a claim.  `ge2021-d27-routed` declares one."""
+    M = P.preset("ge2021-d27-routed")
+    assert (M.routing_latency_base, M.routing_latency_per_qubit) == (27, 3)
+    assert M.dur_of("route", 4) == 27 + 3 * 4
+    assert P.preset("ge2021-d27").routing_latency_base is None
+
+
+# -----------------------------------------------------------------------------
+# Ancilla allocation: the recycling loop, with a real latency
+# -----------------------------------------------------------------------------
+
+
+def _alloc(base_lat: int = 30, per_qubit: int = 0, **over) -> P.Machine:
+    """A machine that DECLARES what a reset costs.  Routing left undeclared so the two disciplines
+    are exercised independently."""
+    return dataclasses.replace(_machine(), alloc_latency_base=base_lat,
+                               alloc_latency_per_qubit=per_qubit, **over)
+
+
+def test_a_qubit_must_be_allocated_before_it_is_used() -> None:
+    expect_fault("@0cy  gate1q  gate=0  [q[0]]\n", _alloc(), "NotAllocated")
+
+
+def test_allocation_licenses_use() -> None:
+    expect_ok("@0cy   alloc_ancilla  [q[0]]\n"
+              "@30cy  gate1q  gate=0  [q[0]]\n", _alloc())
+
+
+def test_a_consumed_ancilla_needs_a_fresh_reset_before_reuse() -> None:
+    """★ THE RECYCLING LOOP, NOW KEYED ON WHAT THE PROGRAM SAYS IT DESTROYS.
+
+    QEC does not provision ancilla once; a merge consumes one and the next round needs it reset.
+    Charging that once instead of once-per-round is a large silent under-charge."""
+    consumed = ("@0cy   alloc_ancilla  [q[0], q[1]]\n"
+                "@30cy  measure  basis=0  [q[0], q[1]]  consumes [q[1]]\n")
+    expect_fault(consumed + "@200cy  gate1q  gate=0  [q[1]]\n", _alloc(), "NotAllocated")
+    expect_ok(consumed + "@200cy  alloc_ancilla  [q[1]]\n"
+                         "@300cy  gate1q  gate=0  [q[1]]\n", _alloc())
+
+
+def test_a_merge_does_not_destroy_its_data_patches() -> None:
+    """★★ THE CASE THE OPCODE-KEYED RULE GOT WRONG, AND THE REASON IT WAS RETIRED.
+
+    `ALLOC_CONSUMING = {"measure"}` made EVERY operand of a merge stale, data patches included — so
+    a schedule that merged twice on the same register would have been forced to re-prepare its own
+    data mid-computation, destroying the state it was carrying. A lattice-surgery merge consumes its
+    ANCILLA and leaves its DATA intact, and one `measure` does both at once, so no rule keyed on the
+    opcode can express it. The program names the wires it destroys."""
+    survives = ("@0cy    alloc_ancilla  [q[0], q[1]]\n"
+                "@30cy   measure  basis=0  [q[0], q[1]]  consumes [q[1]]\n"
+                "@200cy  gate1q  gate=0  [q[0]]\n")
+    expect_ok(survives, _alloc())
+    # two merges on one data register, each burning its own ancilla
+    expect_ok("@0cy    alloc_ancilla  [q[0], q[1], q[2]]\n"
+              "@31cy   measure  basis=0  [q[0], q[1]]  consumes [q[1]]\n"
+              "@200cy  measure  basis=0  [q[0], q[2]]  consumes [q[2]]\n", _alloc())
+
+
+def test_an_op_with_no_consumes_clause_destroys_nothing() -> None:
+    """The honest default. Consumption is stated, never inferred — so a merge that says nothing
+    leaves every operand usable, and the check cannot quietly invent a reset obligation."""
+    expect_ok("@0cy    alloc_ancilla  [q[0], q[1]]\n"
+              "@30cy   measure  basis=0  [q[0], q[1]]\n"
+              "@200cy  gate1q  gate=0  [q[1]]\n", _alloc())
+
+
+def test_classical_bookkeeping_does_not_require_a_fresh_qubit() -> None:
+    """⚠ THE `measure` CONSUMES, NOT THE DECODE.  `decode_syndrome` names the same wires but is
+    classical work on records already produced.  Requiring freshness there would forbid decoding a
+    consumed ancilla's syndrome — exactly what a recycling schedule must do."""
+    prog = parse_listing("@0cy   alloc_ancilla  [q[0], q[1]]\n"
+                         "@30cy  measure  basis=0  [q[0], q[1]]\n"
+                         "@57cy  decode_syndrome  rounds=27  [q[0], q[1]]\n")
+    P.run(prog, _alloc(), {})            # no NotAllocated
+
+
+def test_the_allocation_latency_grows_with_the_number_of_ancilla() -> None:
+    """Reset is per qubit, so the slope is where most of the cost lives."""
+    M = _alloc(base_lat=27, per_qubit=1)
+    for n in (1, 2, 5, 20):
+        assert M.dur_of("alloc_ancilla", n) == 27 + n
+    assert _alloc(base_lat=27, per_qubit=0).dur_of("alloc_ancilla", 50) == 27
+
+
+def test_undeclared_allocation_cost_enforces_nothing() -> None:
+    """`None` = NOT DECLARED.  A machine that has not said what a reset costs is declining to model
+    allocation, not claiming it is free — and a listing that allocates anyway is `ZeroDuration`
+    rather than being handed a free reset."""
+    plain = _machine()
+    assert plain.alloc_latency_base is None
+    expect_ok("@0cy  gate1q  gate=0  [q[0]]\n", plain)
+    expect_fault("@0cy  alloc_ancilla  [q[0]]\n", plain, "ZeroDuration")
+
+
+def test_allocation_and_routing_are_independent_disciplines() -> None:
+    """Both declared: a qubit must be fresh AND its group brought together."""
+    M = dataclasses.replace(_machine(), alloc_latency_base=30,
+                            routing_latency_base=40, routing_latency_per_qubit=0)
+    expect_fault("@0cy   alloc_ancilla  [q[0], q[1]]\n"
+                 "@30cy  gate2q  gate=0  [q[0], q[1]]\n", M, "NotColocated")
+    expect_ok("@0cy    alloc_ancilla  [q[0], q[1]]\n"
+              "@30cy   route  [q[0], q[1]]\n"
+              "@70cy   gate2q  gate=0  [q[0], q[1]]\n", M)

@@ -9,7 +9,7 @@
 # on the callee's name, so it survives inlining, placement and partial evaluation.
 params  n, k, s, anc, rec
 
-# ── ★★★ THE SPEC FUNCTIONS — `00_GRAMMAR.md` §5, taken from `FormalRV/QParamSpec/QParam/20_Grover.prog:10-17` ──────
+# ── ★★★ THE SPEC FUNCTIONS — `00_GRAMMAR.md` §5, taken from `FormalRV/QParamSpec/Corpus/Grover/20_Grover.prog:10-17` ──────
 # These are what the `outcomes` line below is written in.  ⚠ Until 2026-08-21 a shipped `.prog`
 # file COULD NOT CARRY A `define` AT ALL, twice over: `FormalRV/QParamSpec/Parser.lean` refused every corpus
 # shape (recursive pairs, `Σ`, `>>`, an `=`-tested `if`, `sqrt`, and any line that wraps), and

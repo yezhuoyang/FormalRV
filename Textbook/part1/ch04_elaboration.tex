@@ -34,7 +34,7 @@ Here is the whole of Layer 1's interface.
 Read the type before anything else: $\Circ \to \Circ$. Not $\Circ \to \BaseCom$, not
 $\Circ \to \mathrm{Matrix}$, not $\Circ \to \mathrm{Option}\ \BaseCom$. Elaboration is a
 translation \emph{within} the language, and it is deliberately impossible to state a quantum fact
-using anything in \file{FormalRV/Lang/Elab.lean} --- every declaration there has type
+using anything in \file{FormalRV/QParam/Elab.lean} --- every declaration there has type
 $\Circ \to \cdots$ or $\cdots \to \Circ$.
 
 The definition is one line, and the line matters more than it looks:
@@ -454,11 +454,11 @@ about any of this:
 A \id{shift}-placed body lowers to the unplaced body's lowering \emph{at a shifted offset}. On the
 canonical path, \id{toBaseCom}, no second rail. Compose it with a gadget contract that is already
 $\forall$-offset and the placement lands in the state specification's offset argument and nowhere
-else. That is the shape a gadget contract should have. \file{Exercise/Spec/Placement.lean} records
+else. That is the shape a gadget contract should have. \file{FormalRV/QParamSpec/Placement.lean} records
 what it would retire: two Grover spec files thread \emph{68} hand-rolled separation and fitting
 side conditions between them --- $35$ in \file{GroverIterate.lean}, $33$ in \file{GroverMcz.lean}
 --- because placement smuggled through wire-index parameters has to be re-proved collision-free at
-every single lemma. \file{Exercise/Core/PlacementLimit.lean} then records how little of that a map
+every single lemma. \file{FormalRV/QParamSpec/Core/PlacementLimit.lean} then records how little of that a map
 can actually retire: only the $19$ \emph{placement}-shaped conditions are eliminable, because the
 remaining $49$ are \emph{fitting} conditions relating a wire to the circuit's width, and a
 placement map does not know the width. Read both files, not just the first.
@@ -467,7 +467,7 @@ placement map does not know the width. Read both files, not just the first.
 The transport is for \emph{translations} only --- a \li{table} map provably fails the class. Those
 are exactly the maps \li{Circ.embed} could not already express, i.e.\ the ones the placement field
 was introduced for. And no shipped program places a \emph{call} by a non-identity map: the ledger
-pinned in \file{Exercise/ParserCheck.lean} reads $0$ calls-by-map against $57$ sites at
+pinned in \file{FormalRV/QParamSpec/ParserCheck.lean} reads $0$ calls-by-map against $57$ sites at
 \li{@ id()}, and the tree's only non-identity call placement is a spec fixture. (Two non-identity
 \emph{block} placements do ship, both in \file{Shor.prog}, and they parse to \li{Circ.embed} rather
 than to a call's placement field --- a different mechanism, and the one \S\ref{sec:elab-rules}
@@ -651,19 +651,19 @@ None of these is quantum. All four are failures this chapter has exhibited as th
 
 \begin{inthetree}[sources this chapter is written from]
 \begin{itemize}[leftmargin=1.2em,itemsep=1pt]
-  \item \file{FormalRV/Lang/Elab.lean} --- the elaboration semantics: leaves, structure, calls,
+  \item \file{FormalRV/QParam/Elab.lean} --- the elaboration semantics: leaves, structure, calls,
         the three loop rules and peel lemmas, \id{isGround}, \id{depth}, \id{ground\_of\_elab},
         \id{elab\_saturates}.
-  \item \file{FormalRV/Lang/Ex5\_CallCapture.lean} --- capture (\id{capDef} and the divergence
+  \item \file{FormalRV/QParam/Ex5\_CallCapture.lean} --- capture (\id{capDef} and the divergence
         witness), the arity ladder, \id{call\_rule\_wf} and its positive control.
-  \item \file{FormalRV/Lang/ExE\_Loops.lean} --- the \Wob{} hazards: unbound bound, backwards
+  \item \file{FormalRV/QParam/ExE\_Loops.lean} --- the \Wob{} hazards: unbound bound, backwards
         range, bound read in the outer environment.
   \item \file{FormalRV/Shor/Program/GateLang.lean} --- \id{Circ.instantiate}, \id{Circ.place},
         \id{Circ.substE}, \id{Circ.reverse}, the \id{revMark} mechanism, and the section
         recording why there is no \id{inv} constructor.
   \item \file{FormalRV/Shor/ProgramAdapters/SignedFuelDiscipline.lean} --- the two fuel
         disciplines, measured, and the 127-site capture census.
-  \item \file{Exercise/Spec/Placement.lean} --- placement realised in the wires, the \id{prim}
+  \item \file{FormalRV/QParamSpec/Placement.lean} --- placement realised in the wires, the \id{prim}
         refusal, and the shift transport.
   \item \file{FormalRV/Descent/CallInv.lean} --- \id{expand1\_not\_applyNat\_preserving}.
 \end{itemize}
@@ -689,7 +689,7 @@ rather than from the answer.
 \begin{exercise}
 Write a \li{GadgetDef} and a call site for which \li{Circ.place} refuses, so that \id{elabAt}
 returns the un-inlined call at every fuel. Then prove your example non-ground. (One line of
-\file{Exercise/Spec/Placement.lean} gives you the shape; the point is to produce the
+\file{FormalRV/QParamSpec/Placement.lean} gives you the shape; the point is to produce the
 \emph{call site}, not just the refusal.)
 \end{exercise}
 

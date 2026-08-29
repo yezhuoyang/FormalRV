@@ -74,9 +74,26 @@ Measured on the LIVE corpus (`Exercise/programs/`, 5 files, all parse):
 
 ⚠ **`toPPMSymN`'s green is now WEAKER than it was.** It no longer inspects a gadget's body at the
 call site, so a gadget containing `prim` or a general `ctrl` is accepted by the arrow and refused
-later, at elaboration, where `eventsIn` yields no events and **`refusals` counts it**. Always pin
-`refusalsAt … = 0` beside any count. `Lookup` "passes" only because its controlled `CCX` is inside
-a body nobody has looked at yet.
+later, at elaboration, where `eventsIn` yields no events. `Lookup` "passes" only because its
+controlled `CCX` is inside a body nobody has looked at yet.
+
+> ⚠⚠ **CORRECTION, MEASURED 2026-08-22 (next session).** The sentence that stood here — "`eventsIn`
+> yields no events and **`refusals` counts it**" — was **FALSE**, and the advice "always pin
+> `refusalsAt … = 0`" pointed at an instrument that could not see the thing it was named for.
+> `refusals : List Event → Nat` takes the ELABORATED events, and an unresolved `.call` produces no
+> events at all — so there is nothing for it to count. Measured directly:
+> `eventsIn [] … (.call "noSuchGadget" …)` gives `events = 0, refusals = 0`. A dropped gadget was
+> **invisible**.
+>
+> This was not hypothetical. `QParamSpecPPM/Spec.lean`'s `lowerAt` and `refusalsAt` both called
+> `PPMSymN.events` — the GADGET-FREE function — so `QppmFile.gadgets` was parsed, stored and never
+> read. On the shipped `40_GadgetLoop.qppm` at `n = 3` the whole program lowered to **0 statements**
+> (its only statement is a gadget call in a loop) while `refusalsAt` reported **0 refusals**.
+>
+> FIXED: `PPMSymN.callRefusals` now exists beside `eventsIn` (`Descent/CoherentPPM.lean`) and walks
+> the AST to count calls the elaboration dropped; `lowerAt`/`refusalsAt` thread `f.gadgets`. Pinned
+> in `Pins.lean` §4, with the empty-environment negative control. **`refusals` and `callRefusals`
+> are COMPLEMENTARY — neither alone is sound.**
 
 ---
 
@@ -151,6 +168,108 @@ LEAN_NUM_THREADS=2 lake build FormalRV.Descent.CoherentPPM   # the four paramPPM
 5. **A `PPMSymN` printer + round trip** is the highest-leverage missing piece: it turns the corpus
    from transcribed into generated, and gives QParamPPM the `roundTrips` discipline the `.qec`
    surface already has.
+
+---
+
+## §7b SESSION RECORD — 2026-08-22 (the agent that picked this up)
+
+**§2 was RE-MEASURED and its table is CONFIRMED** (all 8, through `SourceLoad.loadProg`).
+⚠ My own first re-measurement called `IO.FS.readFile` directly and got a DIFFERENT table — `use` is
+implemented in `Core/SourceLoad.expandUses`, at the LOADER, not in `parseFile`. **Measure through
+`loadProg` or you are measuring a different object.**
+
+### Landed, each verified by running
+
+| # | fix | effect, measured |
+|---|---|---|
+| A | `ProgFile.progName` — the parser read the program's name, checked it with `isIdent`, then dropped it; `checkFile` compared `s.unit == "program"` against a literal | **corpus parse 1/8 → 3/8.** `10_DJ` and `20_Grover` now parse AND reach `toPPMSymN` |
+| B | `params` continuation lines split into repeated `params` lines in `60_GE2021` / `70_Gidney2025` (no new syntax — both rails already accumulate) | spec rail reads **27 params (was 8)** for GE2021, **37 (was 15)** for G25 |
+| C | `PPMSymN.callRefusals`, beside `eventsIn`; `lowerAt`/`refusalsAt` thread `f.gadgets` | see the §3 correction above |
+| D | `eventsIn`'s `forRangeDown` was missing `.reverse` | a DESCENDING loop elaborated ASCENDING: `events` `[2,1,0]` vs `eventsIn` `[0,1,2]`, **no `.call` involved**. `Shor.prog` is the file that uses it |
+| E | `qppm_file_def` — binds the WHOLE `QppmFile`; `qppm_def` bound only `f.prog` | the `resource` line `specPPMCostOK` checks is now the FILE's, not a copy hand-transcribed into Lean beside it |
+
+**PHASE L0 IS FAITHFUL, and this is the first time it was checked.** Route A (`Circ.expand` then
+`events`) vs route B (`.call` preserved, then `eventsIn`) produce **identical** programs:
+`10_DJ` 34 events / 92 stmts, `20_Grover` 34 events / 86 stmts, `refusals = 0` both routes.
+⚠ `01_primer` "agrees" at 0 = 0 — it has no program, and that row is evidence of nothing.
+
+### ⚠⚠ `FormalRV/QParamSpec/ParserCheck.lean` IS RED AT HEAD — the parser's CONTROL file
+
+13 errors, established by building HEAD's `Parser.lean` (swap hash-verified, restored). Two matter:
+* `Unknown constant Exercise.Parser.Err.specDefineNotRead` — a control names a constructor that was
+  **never added to the `Err` inductive**;
+* a **FAILING CONTROL**: *"header-spec control: a `spec` block in the HEADER was ACCEPTED — the
+  silent-loss defect is back"*. A `spec` block above the first `gadget`/`program` line is walked
+  past and lost, silently.
+
+⇒ **none of `ParserCheck`'s controls are running.** Not caused by this session; not fixed by it.
+
+### ★★★ THE OWNER SPLIT THE PPM CLASSICAL REGISTER (2026-08-22)
+
+*"PPM needs new measurements record — start a different classical register to store that result, to
+differentiate with the measurements in higher program. The convention is still index starting from
+0."*
+
+`10_DJ.ppm` was the exhibit: `c0 … c56` held DJ's THREE answer bits interleaved with 54
+gate-teleportation outcomes (three per `H`), at indices set by how many rotations preceded them.
+The algorithm's result was unnameable. Now:
+
+| register | who writes it | renders |
+|---|---|---|
+| `p0, p1, …` | the PPM machine's own measurements | `p17 = Measure Z[0]Z[21]` |
+| `c0, c1, …` | **`PPMStmt.record`**, one per SOURCE measurement | `c0 := p54` |
+
+Both 0-based. `record` binds zero `p` slots, touches no qubit, and denotes the identity — so
+`wf`/`cwidth`/`wfFrom_append` are UNCHANGED and `wfAll = wf && rwf` is the predicate for anything
+out of `alloc`. `ExecState.recs` is the record trace, and `ProgSim.Rel` gained a `recs` conjunct:
+the encoded program must now compute the same ANSWERS, which the old three fields never required.
+⚠ `Alloc.recIdx`, not `.rec` — that name collides with the auto-generated recursor.
+
+### The four REMAINING blockers, each re-measured after A and B
+
+⚠⚠ **RE-MEASURED AFTER THE REGISTER WORK — the list below moved, and not only because of me.**
+Another session committed 6 times into this tree mid-run (`0566b7fc` → `ad6bf68f`). Their
+`267e132f` fixed the `define`-in-`requires` blocker and **`50_Shor` now parses** (25 gadgets, 26
+spec blocks). `progName`, which I had just added, arrived in HEAD from them. **Run `git log` before
+claiming a blocker.**
+
+**PARSING: 4/8** — `01_primer`, `10_DJ`, `20_Grover`, `50_Shor`.
+
+Two more parser fixes landed here, both LEXICAL — no production added:
+* **wrapped statements + wrapped block headers.** Two decidable rules: a statement whose brackets
+  are still open cannot have ended (`joinOpenBrackets`); a `gadget`/`program` header runs until it
+  ends with `:` (`joinHeaderLine`, guarded so a malformed header cannot swallow the file). Blocks
+  are indentation-delimited, so a continuation was being read as a nested block.
+  `70_Gidney2025` needed BOTH — its `ventPhaseup` header balances its brackets one line before it
+  ends.
+* **`%` was listed spaced (`" % "`).** `60_GE2021` writes `numMults%2`; `*` had already been
+  unspaced for exactly this reason and `%` was left behind.
+
+**WHAT IS LEFT — and TWO OF THE FOUR ARE RULINGS, NOT BUGS:**
+
+1. ⚠⚠ **`30_MeasAdder` + `40_Lookup` — THE TWO CORPORA DISAGREE ABOUT WHAT A RECORD-BASE ARGUMENT
+   MEANS.** Live writes the PHYSICAL base — `gidneyAddMeasured(n, 3·n) @ id()`; the new corpus
+   writes the SURFACE base — `gidneyAddMeasured(n, 0)`. §9.6 rules that the physical base is
+   "resolved by the elaborator, **never written here**", so the NEW corpus is conformant and the
+   checker implements the LEGACY convention. The fix is to rebase record-base call arguments by
+   `recBaseVar` **and migrate the five live files together**; the elaborated `Circ` ought to come
+   out identical, but that must be MEASURED, not assumed. Not done here — it is a cross-corpus
+   migration over files that many Lean proofs bind.
+2. `60_GE2021` — a real CORPUS defect, now correctly diagnosed: `regWidth(…)`, a `define`, appears
+   in a wire index, which §9.3 forbids outright. The message names the repair (pass the value as a
+   parameter); making it changes what the file declares.
+3. `70_Gidney2025` — needs a RULING. `requires … ∧ c[mBase, mBase + stride*width : stride) = mr`
+   uses a STRIDED BAND READ as a term. §6 defines `cband` for STATE ASSERTIONS only; whether it is
+   also a term in the proposition language is unstated, and inventing it would be adding spec
+   syntax.
+4. `60_GE2021` declares **TWO** `program` blocks (`ge2021Ideal`, `ge2021Semiclassical`) and
+   `ProgFile` holds one — the second silently REPLACED the first. Now refused loudly. Needs
+   `ProgFile` to carry a list.
+
+⚠ A `.prog` in `FormalRV/QParamSpec/QParam/` is **not covered by `check_one_grammar.py`** — it
+reports "5 .prog file(s)", i.e. `Exercise/programs/` only. The new corpus has no grammar gate.
+
+---
 
 ## §8 THE TWO OWNER DECISIONS STILL OPEN
 

@@ -103,17 +103,18 @@ class ReactionModel:
     #: and the implied requirement rises from 8.19 to 12.29 Gbit/s.  Every claim keeps its sign.
     patches_per_merge: int = 2
 
-    #: How much larger the BOARD-WIDE classical plant is than the slice one merge's reaction gets.
-    #: ⚠ 1 IS AN ASSUMPTION, AND IT IS THE ONE THAT PRODUCES THE "89x OVER" FINDING.  `derive` reads
-    #: the rates above as a per-merge LATENCY budget; `classical_service` converts the same numbers
-    #: into `Machine.decoder_service`, a steady-state BOARD rate.  Leaving this at 1 asserts that the
-    #: board's entire classical plant is no bigger than what one merge gets -- which nobody declared
-    #: until now.  Measured at d = 27: the GE2021 headline board demands 8,936,928 checks/cycle
-    #: against a declared 10,000 (894x oversubscribed), while a plant sized so the board just keeps
-    #: up would retire one merge's 39,312 checks in 4.40 ns rather than the 3,931.2 ns `derive`
-    #: reports.  Both readings are defensible; what was not defensible was leaving the choice
-    #: undeclared while quoting a figure that depends on it.
-    board_plant_multiple: int = 1
+    #: ⚠ `board_plant_multiple` WAS HERE AND IS GONE, REPLACED BY TWO NAMED COUNTS.  It said "how
+    #: much larger the BOARD-WIDE classical plant is than the slice one merge's reaction gets", and
+    #: shipping it at 1 asserted the two are the same size — the assumption that produced the "89x
+    #: over" headline.  Two things were wrong with it beyond being undeclared.  It was ONE number
+    #: doing the job of two: the readout plant and the decoder plant do not scale together (GE2021's
+    #: headline board needs 90 lanes and 894 decoder instances at the same generous per-unit rates),
+    #: so no single multiple can express both.  And it lived HERE, on the reaction model, while the
+    #: quantity it multiplied was a property of the DEVICE.
+    #:
+    #: `SystemParams.readout_lanes` and `SystemParams.decoder_instances` are its replacement: two
+    #: declared device counts, from which `syndrome_bandwidth` and `decoder_service` are derived.
+    #: The rates below stay what they always were — PER MERGE, PER LANE, PER INSTANCE.
 
 
 @dataclass
@@ -155,7 +156,7 @@ def derive(rm: ReactionModel, d: int, checks_per_round: int) -> Reaction:
 
 
 def classical_service(rm: ReactionModel, cycle_ns: int) -> tuple:
-    """`(syndrome_bandwidth, decoder_service)` in CHECKS PER CYCLE, from the same `ReactionModel`.
+    """`(checks per cycle ONE readout lane carries, checks per cycle ONE decoder instance retires)`.
 
     ⚠ THIS EXISTS BECAUSE THE TWO HALVES OF THE MACHINE DESCRIBED DIFFERENT COMPUTERS.  The board
     check charged every allocated patch a syndrome rate and compared it against
@@ -171,15 +172,20 @@ def classical_service(rm: ReactionModel, cycle_ns: int) -> tuple:
     so a preset that declares a control loop cannot declare a link the reaction model does not
     have.
 
-    ⚠ THE UNITS CONVERT; THE SEMANTICS DO NOT.  This used to be described as "only unit arithmetic",
-    which is true of the dimensions and false of the meaning: the left-hand side is the plant
-    dedicated to ONE merge's reaction and the right-hand side is what the WHOLE board must retire
-    every cycle.  Equating them is the assumption `board_plant_multiple` now names, and it is what
-    produces the 89x SyndromeOverflow finding.  Left at 1, every published figure is unchanged."""
+    ⚠ THE UNITS CONVERT; THE SEMANTICS DO NOT, AND THIS FUNCTION NO LONGER PRETENDS OTHERWISE.  It
+    used to return `Machine.syndrome_bandwidth` and `Machine.decoder_service` directly -- BOARD-WIDE
+    rates -- from rates that describe what ONE merge's reaction gets, multiplied by a single
+    `board_plant_multiple` shipping at 1.  That equated a per-merge slice with the whole plant, and
+    it is where the "894x" and "89x" figures came from.
+
+    It now returns the PER-UNIT rates and nothing else.  How many units the device has is
+    `SystemParams.readout_lanes` and `SystemParams.decoder_instances`, and the board-wide rates are
+    derived there.  At GE2021's own generous loop that is 100,000 checks/cycle per lane and 10,000
+    per instance -- so its headline board of 8,936,928 checks/cycle needs 90 lanes and 894
+    instances, and the paper declares one control loop."""
     per_cycle = cycle_ns * 1e-9
-    m = rm.board_plant_multiple
-    return (int(rm.link_bits_per_s / rm.bits_per_check * per_cycle * m),
-            int(rm.decoder_checks_per_s * per_cycle * m))
+    return (int(rm.link_bits_per_s / rm.bits_per_check * per_cycle),
+            int(rm.decoder_checks_per_s * per_cycle))
 
 
 def area_scaled(rm: ReactionModel, d: int, d_ref: int) -> ReactionModel:

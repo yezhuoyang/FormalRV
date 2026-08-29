@@ -1,0 +1,10 @@
+factor,low,base,high
+hardware scale by 2030,0.05,0.2,0.4
+logical survival for the full workload,0.02,0.1,0.35
+decoder finishes within 1 ms,0.25,0.55,0.85
+system / factory throughput,0.4,0.55,0.82
+verified end-to-end integration,0.25,0.6,0.8
+wall-clock beats best classical route,0.5,0.8,0.9
+low_product,1.25e-05,,
+base_product,,0.002904000000000001,
+high_product,,,0.07025759999999999

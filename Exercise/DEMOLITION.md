@@ -41,10 +41,10 @@ is deleted while anything still imports it (§4 gives the interleaved order with
 | item | at |
 |---|---|
 | `Circ.runOn?` | `FormalRV/Shor/Program/GateLang.lean:989-990` |
-| its allowlist line | `FormalRV/Lang/SEMANTICS_ALLOWLIST.txt` (`…GateLang::Circ.runOn?`) |
+| its allowlist line | `FormalRV/QParam/SEMANTICS_ALLOWLIST.txt` (`…GateLang::Circ.runOn?`) |
 
 **REASON.** A `Circ → Option (List Bool)` semantics with **zero consumers repo-wide**.
-`grep -rn "runOn?" FormalRV/ Exercise/` returns exactly one line: its own definition.
+`grep -rn "runOn?" FormalRV/ FormalRV/QParamSpec/` returns exactly one line: its own definition.
 **EVIDENCE — DEAD.** Nothing names it. No theorem, no `#guard`, no docstring.
 **BLAST RADIUS.** Nothing stops being proved. The checker requires the allowlist line to go with it
 (the ratchet FAILS on a stale entry), which is the whole cost.
@@ -114,7 +114,7 @@ Cuccaro pieces share no carry wire).
 ★ **BONUS if executed:** D3g also removes a live **layering violation** — `Shor/Program/GidneyWeld.lean`
 imports 11 modules from `FormalRV/Audit/Gidney2025/…` (the R8 question flagged at `FormalRV.lean:152`).
 
-**RECOMMENDATION.** Do not delete. Either (a) keep the harness until the `Exercise/Core` surface can
+**RECOMMENDATION.** Do not delete. Either (a) keep the harness until the `FormalRV/QParamSpec/Core` surface can
 re-emit the listings, or (b) delete `flatC` and rebuild the listing check on `Circ.toBaseCom` +
 `comUnitary` so it lands on the canonical path. (b) is the merge-the-good-part move.
 
@@ -228,7 +228,7 @@ under `runAt` the `cif` fires, after `pushEmbed 5` it reads slot 7 and does not.
 ### M2 — `forRangeH`: **★ far cheaper than stated. One lemma, one rail.**
 
 ⚠**CORRECTION.** The brief says the only equivalence support is `circLayerDepth_forRangeH_eq`
-(`FormalRV/Lang/ExE_Loops.lean:1174`), depth-only, and calls that "the migration's real cost".
+(`FormalRV/QParam/ExE_Loops.lean:1174`), depth-only, and calls that "the migration's real cost".
 Measured against the actual definitions, **four of the five rails are already `rfl`:**
 
 | rail | `forRange` arm | `forRangeH` arm | equal? |
@@ -285,7 +285,7 @@ define the oracle, delete the `prim` node. **★ Side benefit:** `Circ.pushEmbed
 ### M6 — the vanilla-Shor probability rails
 
 `denoteU` is flagged **RETIRABLE** in the allowlist itself: it "existed because there was NO
-`Com → BaseUCom` extractor. ⇒ THAT GAP IS NOW CLOSED (`FormalRV/Lang/Unitary.lean`)". But
+`Com → BaseUCom` extractor. ⇒ THAT GAP IS NOW CLOSED (`FormalRV/QParam/Unitary.lean`)". But
 `DenoteU.lean` carries **24 theorems**, and `denoteProbU` is the subject of `vanillaManifest_holds`
 (`VanillaManifest.lean:147`) and `vanillaManifest_witness` (:157). **This is MIGRATE, not DELETE.**
 Restate `denoteU` as `circUnitary?`-composed, prove `denoteU_eq_circUnitary`, transport the 24
@@ -333,7 +333,7 @@ are BOTH wrong** (:506).
 **Why:** a factor-2 error in a rotation angle is invisible to every type, every structural check and
 every gate count in this repo. This is the only numerical pin of `Circ.Rz`'s asymmetric convention
 `diag(1, e^{−iπ/2^k})`. The same convention collision is what produced S1 one level up.
-**RE-HOME TO:** `FormalRV/Lang/Unitary.lean` beside `circUnitary?` (:295), or beside the `Rz` arm of
+**RE-HOME TO:** `FormalRV/QParam/Unitary.lean` beside `circUnitary?` (:295), or beside the `Rz` arm of
 the canonical lowering, `FormalRV/Shor/Program/GateLangLower.lean:62-76`.
 ⚠ **Keep the adjacent-depth control** — without it the guard is not attributable and would pass for
 any compiler emitting a fixed offset.
@@ -385,7 +385,7 @@ Each numbered step leaves a buildable tree. **Salvage strictly precedes the dele
 |---|---|---|
 | **0** | `LEAN_NUM_THREADS=2 lake build FormalRV Exercise` — establish a green baseline | ⚠ see §6: the tree is **currently not green** |
 | **1** | **S1** — crzCost deficit theorem + 4 guards → `…/IdealQFT/Cost.lean` | additive only |
-| **2** | **S2** — Rz convention pin + negative control → `FormalRV/Lang/Unitary.lean` | additive only |
+| **2** | **S2** — Rz convention pin + negative control → `FormalRV/QParam/Unitary.lean` | additive only |
 | **3** | **S3** — `poolTake`/`allocPool`/`stmtTop`/`wireTop` + 5 guards → `Descent/LowerRotN.lean` | additive only |
 | **4** | **S4** — `Census` + depth-4 guard → `Descent/LowerRotN.lean` (or `Cost` field) | additive only |
 | **5** | **S5** — re-home or consciously drop the two-compiler square | additive only |
@@ -420,7 +420,7 @@ Each numbered step leaves a buildable tree. **Salvage strictly precedes the dele
 | D3 weld harness *(deferred)* | 3 + 4 excisions | ~40 | **0** | ~250 | ~3,677 |
 | **IF D3 ALSO TAKEN** | **34** | **~415** | **270** | **~291** | **~13,085** |
 
-Also removed: **10 lines** from `FormalRV/Lang/SEMANTICS_ALLOWLIST.txt` (6 executable + 4 with D3),
+Also removed: **10 lines** from `FormalRV/QParam/SEMANTICS_ALLOWLIST.txt` (6 executable + 4 with D3),
 taking the rails count **39 → 33** (→ 29 with D3). The allowlist ratchet is one-directional and
 **FAILS on a stale entry**, so each deletion forces its line — that is the enforcement mechanism.
 
@@ -443,14 +443,14 @@ migration: **6** (M1 ×3, M2 ×1, M3 ×2), plus M6 ×1.
 ## 6. ⚠ TWO CAVEATS THE MANIFEST MUST CARRY
 
 1. **THE REFINED CORE IS UNGUARDED BY THE RATCHET.** `scripts/check_semantics_rails.py` sets
-   `SCAN_DIRS = ["FormalRV"]` (line 65). It **never scans `Exercise/`**, even though `Exercise` is in
-   `defaultTargets` (`lakefile.toml`). A new semantics introduced under `Exercise/Core/` is invisible
+   `SCAN_DIRS = ["FormalRV"]` (line 65). It **never scans `FormalRV/QParamSpec/`**, even though `Exercise` is in
+   `defaultTargets` (`lakefile.toml`). A new semantics introduced under `FormalRV/QParamSpec/Core/` is invisible
    to the one-semantics guard. **Fix before the migration lands, not after.**
    ✅ Verified today, EXIT 0: *"2285 module(s), 509 in the `Circ` import closure; 39 semantic rail(s)
    detected, 39 allowlisted."* Zero stale, zero new.
-   ✅ And the good news holds: **`Exercise/Core` introduces ZERO new rails.**
+   ✅ And the good news holds: **`FormalRV/QParamSpec/Core` introduces ZERO new rails.**
    `elabCore : List (String × GExpr) → SCirc → Except ElabErr (Circ × List (String × GExpr))`
-   (`Exercise/Core/Elab.lean:401`) lands in the existing `Circ`, exactly as LANGUAGE.md §5 promised.
+   (`FormalRV/QParamSpec/Core/Elab.lean:401`) lands in the existing `Circ`, exactly as LANGUAGE.md §5 promised.
 
 2. **THE TREE IS NOT GREEN AT THIS HEAD — VERIFIED, not inherited.** I did not build (three other
    workflows are building), but I checked the build artifacts, and two `.olean` files that should
@@ -458,7 +458,7 @@ migration: **6** (M1 ×3, M2 ×1, M3 ×2), plus M6 ×1.
    * `.lake/build/lib/lean/FormalRV/Shor/ProgramAdapters/Semantics/BaseCom/CircBaseComCongr.olean` — **MISSING**
    * `.lake/build/lib/lean/FormalRV/Shor/Program/Gidney2025Direct.olean` — **MISSING**
 
-   `Exercise/Spec/Norm.lean:52-56` records the cause: `CircBaseComCongr.lean` has `unsolved goals` at
+   `FormalRV/QParamSpec/Norm.lean:52-56` records the cause: `CircBaseComCongr.lean` has `unsolved goals` at
    `:144:66` and `:421:66`, git-clean, **attributed to this very HEAD `b3f66286`**. Only two source
    files are newer than the 2026-08-13 23:01 olean set — `FormalRV/Shor/Program/GateLang.lean` and
    `…/Semantics/BaseCom/CircBaseComBridge.lean` — i.e. the in-flight `Circ` refactor on this branch.
@@ -507,7 +507,7 @@ migration: **6** (M1 ×3, M2 ×1, M3 ×2), plus M6 ×1.
   substitution lemma inside `CostExpr` because `costSymN` gave it a dedicated `sumDown` constructor.
 
 * **Last caveat, and it is load-bearing:** none of this can start until the tree builds. Two oleans
-  are missing at this HEAD and `Exercise/Spec/Norm.lean` names the failure and blames this commit.
+  are missing at this HEAD and `FormalRV/QParamSpec/Norm.lean` names the failure and blames this commit.
 
 ---
 
@@ -523,7 +523,7 @@ date   : 2026-08-14
 ```
 
 ⚠ The working tree at that HEAD has **377 modified/added paths** (`git status --porcelain | wc -l`).
-Three other workflows are writing under `Exercise/` concurrently. **Before step 1, tag the exact
+Three other workflows are writing under `FormalRV/QParamSpec/` concurrently. **Before step 1, tag the exact
 tree, do not rely on the commit alone:**
 
 ```

@@ -1244,8 +1244,8 @@ accepts everything is not a test, and this one has a live boundary on both axes.
 
 The kernel language had \lean{extract} but no consumer of what extraction produces:
 $4.2$ million syndrome measurements were generated and nothing read them. We added
-\lean{KStmt.decode (rounds : IdxExpr)} to the AST --- a node, not a background service ---
-with its ground counterpart \lean{KOp.decode}, and one column per reason it needs to be
+\lean{QECStmt.decode (rounds : IdxExpr)} to the AST --- a node, not a background service ---
+with its ground counterpart \lean{QECOp.decode}, and one column per reason it needs to be
 one:
 
 \begin{enumerate}[nosep,leftmargin=1.6em]
@@ -1396,8 +1396,8 @@ module & gates & role \\
 surface-code effort: \lean{LTarget} (a merge target is a list of
 $(\text{patch},\text{logical},\text{axis})$ factors rather than one axis and a patch
 list --- the minimal generalisation that makes qLDPC and mixed-axis targets expressible
-without forking the language, with \lean{KStmt.merge} retained as a source-compatible
-constructor) and \lean{KStmt.decode}. All 286 are \lean{\#verify\_clean}-gated with
+without forking the language, with \lean{QECStmt.merge} retained as a source-compatible
+constructor) and \lean{QECStmt.decode}. All 286 are \lean{\#verify\_clean}-gated with
 axioms drawn from $\{$\lean{propext}, \lean{Quot.sound}, \lean{Classical.choice}$\}$;
 no \lean{sorry}, no \lean{axiom}, no \lean{native\_decide}, no \lean{by decide} on a
 parameter-binding theorem; layering check exit 0.

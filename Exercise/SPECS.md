@@ -1,14 +1,14 @@
-# Exercise/ SPECIFICATIONS — the human-readable face of `Exercise/Spec/*.lean`
+# FormalRV/QParamSpec/ SPECIFICATIONS — the human-readable face of `FormalRV/QParamSpec/*.lean`
 
 **This file is NOT a source of truth.** The specs are Lean objects: five instances of
-`Exercise.Spec.GadgetSpec` (`Exercise/Spec/Norm.lean`, `structure GadgetSpec`), one per exercise.
+`FormalRV.QParamSpec.GadgetSpec` (`FormalRV/QParamSpec/Norm.lean`, `structure GadgetSpec`), one per exercise.
 Prose cannot be discharged by a proof; a record field can. Every line below therefore **CITES a
 declaration by name** and adds only what the record cannot carry (the paper, the honest status, and
 the defects found while writing it). *One gadget, one spec, one place* — where this file and the
 Lean file disagree, **the Lean file wins** (`SPEC_NORM.md` rule 6), and the disagreement is a defect
 to be reported, not resolved by reading harder.
 
-Norm: `FormalRV/Lang/SPEC_NORM.md` — **W → S → A → R → N**, priority-ordered, every line present,
+Norm: `FormalRV/QParam/SPEC_NORM.md` — **W → S → A → R → N**, priority-ordered, every line present,
 `none` a legitimate value, **a missing line is a defect**. All ∀-parametric; no spec names a
 reference circuit; instantiation is `#guard` at small scale and never the claim.
 
@@ -20,7 +20,7 @@ one place, each marked STRONGER / SHARPENED / CORRECTED / ⚠ WEAKENED / RECORDE
 **⚠⚠ BUILD STATUS — §D IS STALE AND ITS REPLACEMENT IS HERE. Measured 2026-08-17:
 `lake build Exercise` is EXIT 0 at **8663 jobs**, ~14 min wall clock (a real build, not a replay),
 0 `error:`, 0 `declaration uses 'sorry'`, 0 verifier REJECTs. The frozen-tree breakage §D/D12
-describes is FIXED and every `Exercise.Spec.*` module now compiles. §D below is kept as history;
+describes is FIXED and every `FormalRV.QParamSpec.*` module now compiles. §D below is kept as history;
 do not plan around it.**
 
 **⚠ AND THE LEDGER BELOW IS STALE IN THE PESSIMISTIC DIRECTION on three rows.** Read the RECORD,
@@ -32,7 +32,7 @@ Shor **five**, one of them provably false. Full derivation:
 `.refactor/EXERCISE_CONSOLIDATION_PLAN_2026-08-17.md` §0.3.
 
 **⚠ THE SURFACE SYNTAX CHANGED, 2026-08-17, AND NO `Circ` TERM MOVED.** The programs are now
-`Exercise/programs/*.prog` in the one grammar of `Exercise/LANGUAGE.md` (`..<`, `at offset`,
+`Exercise/programs/*.prog` in the one grammar of `FormalRV/QParamSpec/LANGUAGE.md` (`..<`, `at offset`,
 `forH`, `if c[q]:`, `measure(q) → c[k]` and `prims` all deleted; declared widths, declared
 classical widths and `@map` placement added). Every `.qprog` citation below should be read as
 `.prog`. The rewrite was proved free by five `rfl`s against the old parser before it was removed,
@@ -52,7 +52,7 @@ Legend:
 `⚠FALSE` the line is provably false **of this program** — stated at full strength anyway, deliberately.
 `⚠SLOT` the line has no field in `GadgetSpec` and rides in another slot as a named conjunct.
 `⚠DEAD` the line is stated but its witness no longer discriminates — needs re-derivation.
-`⚠ELAB` the `R` line goes through `elabAt`, which `Exercise/Spec/Norm.lean`'s own header forbids.
+`⚠ELAB` the `R` line goes through `elabAt`, which `FormalRV/QParamSpec/Norm.lean`'s own header forbids.
 `✅DISCHARGED` the obligation is PROVED at the record's own field type, and a `*Spec`-slot pin
 compiles it into that slot (which is what distinguishes a discharge from a lookalike).
 `⚠REFUTED` the line is proved FALSE — a theorem, not an argument.
@@ -62,11 +62,11 @@ build, re-derive it from `#verify_clean` output rather than trusting the cells.
 
 | # | exercise | Lean object | W | S | A | R count | R depth | R space | N moves | N false-at |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | Deutsch–Jozsa | `Exercise.Spec.DJ` | `dj_W` ✅ | `dj_S` ✅ | `dj_A` ✅ (A1/A2/A3) | `dj_R_count` ✅ | `dj_R_depth` ✅ | — MISSING — | `dj_N_moves` ✅ | `dj_N_false_at` ✅ | 
-| 2 | Grover | `Exercise.Spec.Grover` | `grover_W` **✅DISCHARGED** | `grover_S` STATED — **the suite's last open line** | `grover_A` **✅DISCHARGED** (`GroverAncilla.lean`) | `grover_R_count` ✅ ⚠ELAB; `grover_R_count_symbolic` **⚠FALSE** at `rknown := []` | `grover_R_depth` **✅DISCHARGED** ⚠ELAB | — MISSING — | `groverNmoves` STATED | `groverNfalse` STATED (3+3 disjuncts) |
-| 3 | Measured adder | `Exercise.Spec.MeasAdder` | `measAdder_W` STATED | `measAdder_S` STATED (basis-only) — **OPEN, the hard one** | `measAdder_A` STATED (A1/A2) **+PROVED A2's Born reading** — OPEN | `measAdder_R_count` **✅DISCHARGED** (`hR_discharged`) | `measAdder_R_depth` ⚠ELAB — **conjuncts 1 and 3 DISCHARGED**, one open (the ASAP depth equation) | `measAdder_R_space` ⚠SLOT; `_split` stated beside it | `measAdder_N_moves` STATED (an instance of `S`) | `measAdder_N_false_at` **⚠ONE DEAD, ONE LIVE** |
-| 4 | Lookup / QROM | `Exercise.Spec.Lookup` | `lookup_W` ✅ | `lookup_S` **⚠REFUTED — `lookup_S_false_at_demo`** | `lookup_A` STATED (implied by `S` — see §4) | `lookup_R_count` STATED | `lookup_R_depth` STATED ⚠ELAB | — MISSING — | `lookupNmoves` STATED | `lookup_N_refuted` ✅ |
-| 5 | Vanilla Shor | `Exercise.Spec` (`shor_*`) | `shor_W` STATED — **⚠ADMITS A DEGENERATE BASE** | `shor_S` STATED | `shor_A` STATED (A1/A2 + one non-claim) | `shor_R_count` STATED — **`shor_R_holds` ⚠FALSE** | `shor_R_depth` STATED | — MISSING — | `shor_N_moves` STATED | `shor_N_false_at` **⚠HOLDS ⇒ `shor_N_refuted` REFUTED** |
+| 1 | Deutsch–Jozsa | `FormalRV.QParamSpec.DJ` | `dj_W` ✅ | `dj_S` ✅ | `dj_A` ✅ (A1/A2/A3) | `dj_R_count` ✅ | `dj_R_depth` ✅ | — MISSING — | `dj_N_moves` ✅ | `dj_N_false_at` ✅ | 
+| 2 | Grover | `FormalRV.QParamSpec.Grover` | `grover_W` **✅DISCHARGED** | `grover_S` STATED — **the suite's last open line** | `grover_A` **✅DISCHARGED** (`GroverAncilla.lean`) | `grover_R_count` ✅ ⚠ELAB; `grover_R_count_symbolic` **⚠FALSE** at `rknown := []` | `grover_R_depth` **✅DISCHARGED** ⚠ELAB | — MISSING — | `groverNmoves` STATED | `groverNfalse` STATED (3+3 disjuncts) |
+| 3 | Measured adder | `FormalRV.QParamSpec.MeasAdder` | `measAdder_W` STATED | `measAdder_S` STATED (basis-only) — **OPEN, the hard one** | `measAdder_A` STATED (A1/A2) **+PROVED A2's Born reading** — OPEN | `measAdder_R_count` **✅DISCHARGED** (`hR_discharged`) | `measAdder_R_depth` ⚠ELAB — **conjuncts 1 and 3 DISCHARGED**, one open (the ASAP depth equation) | `measAdder_R_space` ⚠SLOT; `_split` stated beside it | `measAdder_N_moves` STATED (an instance of `S`) | `measAdder_N_false_at` **⚠ONE DEAD, ONE LIVE** |
+| 4 | Lookup / QROM | `FormalRV.QParamSpec.Lookup` | `lookup_W` ✅ | `lookup_S` **⚠REFUTED — `lookup_S_false_at_demo`** | `lookup_A` STATED (implied by `S` — see §4) | `lookup_R_count` STATED | `lookup_R_depth` STATED ⚠ELAB | — MISSING — | `lookupNmoves` STATED | `lookup_N_refuted` ✅ |
+| 5 | Vanilla Shor | `FormalRV.QParamSpec` (`shor_*`) | `shor_W` STATED — **⚠ADMITS A DEGENERATE BASE** | `shor_S` STATED | `shor_A` STATED (A1/A2 + one non-claim) | `shor_R_count` STATED — **`shor_R_holds` ⚠FALSE** | `shor_R_depth` STATED | — MISSING — | `shor_N_moves` STATED | `shor_N_false_at` **⚠HOLDS ⇒ `shor_N_refuted` REFUTED** |
 
 ### ⇒ WHERE THE FIVE STAND, AS A SENTENCE EACH
 
@@ -94,7 +94,7 @@ build, re-derive it from `#verify_clean` output rather than trusting the cells.
   `count | depth | space`. §3 noticed and worked around it (`measAdder_R_space` rides in the
   `R_depth` slot as a named conjunct); §§1, 2, 4, 5 carry the space line in prose only. ⇒ The
   record itself has a missing line, and it propagates. **This is the highest-priority repair to
-  `Exercise/Spec/Norm.lean`.**
+  `FormalRV/QParamSpec/Norm.lean`.**
 * **THREE lines are ⚠FALSE and are stated at full strength anyway** — §4's `S`, §5's `R_holds`,
   and (new, 2026-08-16) §5's `N_refuted`. Each makes its `GadgetSpec` uninhabitable. That is the
   honest outcome of spec-first and it is not repaired by weakening the line.
@@ -105,7 +105,7 @@ build, re-derive it from `#verify_clean` output rather than trusting the cells.
   forbidden direction. The conditional repair is supplied BESIDE as
   `shor_N_refuted_of_W_excluding_the_degenerate_base`; moving `W` is a spec change and the
   owner's call.
-* **Three of five `R` lines elaborate**, which `Exercise/Spec/Norm.lean`'s own header forbids the
+* **Three of five `R` lines elaborate**, which `FormalRV/QParamSpec/Norm.lean`'s own header forbids the
   `R` column outright. Structural, not chosen: `Layering.opSupports` has no symbolic form. See D3.
 * **ONE `GadgetSpec` record is inhabited** — DJ's `djSpecProved`. The other four ship as ASSEMBLER
   FUNCTIONS (`groverSpec`, `measAdderSpec`, `lookupSpec`, `shorSpec`) taking their obligations as
@@ -125,9 +125,9 @@ build, re-derive it from `#verify_clean` output rather than trusting the cells.
 
 *Justifies:* `call` as oracle abstraction; the loop rules; phase kickback on the canonical path.
 
-* **Program:** `Exercise.Programs.dj` (`Exercise/Programs.lean`, `def dj`).
-* **Spec object:** `Exercise/Spec/DJ.lean`, namespace `Exercise.Spec.DJ`, assembled by `djSpec`.
-* **Proof file (planned, does not exist yet):** `Exercise/DJ.lean` — today that file holds the
+* **Program:** `FormalRV.QParamSpec.Programs.dj` (`FormalRV/QParamSpec/Programs.lean`, `def dj`).
+* **Spec object:** `FormalRV/QParamSpec/DJ.lean`, namespace `FormalRV.QParamSpec.DJ`, assembled by `djSpec`.
+* **Proof file (planned, does not exist yet):** `FormalRV/QParamSpec/DJ.lean` — today that file holds the
   elaboration demo, not the proofs. See D5.
 
 | line | declaration | notes this file adds |
@@ -138,7 +138,7 @@ build, re-derive it from `#verify_clean` output rather than trusting the cells.
 | R | `dj_R_count` / `dj_R_depth`, closed form `djCost` | see the divergence note below |
 | N | `dj_N_moves` (incl. `CB ≠ CC`) / `dj_N_false_at` | |
 
-**The oracle is a DEFINITION, so the promise is a THEOREM.** `Exercise.Oracles.djOracle` makes
+**The oracle is a DEFINITION, so the promise is a THEOREM.** `FormalRV.QParamSpec.Oracles.djOracle` makes
 `f_a(x) = a·x mod 2` a linear functional on 𝔽₂ⁿ, and `dj_promise` proves the dichotomy **as an
 `↔`** — constant iff `a = 0`, otherwise `|f_a⁻¹(1)| = 2ⁿ⁻¹` exactly (`djF_balanced`, by the
 fixed-point-free involution `x ↦ x ^^^ 2ʲ`). That is stronger than the textbook promise, which is a
@@ -175,9 +175,9 @@ parameter.
 *Justifies:* nested loops; `inv` (compute–uncompute); a parametric (n−1)-controlled gate built from
 `CCX` chains + ancillas — multi-control as a GADGET, not new syntax.
 
-* **Program:** `Exercise.Programs.grover` (with `groverDiffusion`), oracle closure
-  `groverOracle → mcz → andChain` in `Exercise.Oracles.exerciseGadgets`.
-* **Spec object:** `Exercise/Spec/Grover.lean`, namespace `Exercise.Spec.Grover`, assembled by
+* **Program:** `FormalRV.QParamSpec.Programs.grover` (with `groverDiffusion`), oracle closure
+  `groverOracle → mcz → andChain` in `FormalRV.QParamSpec.Oracles.exerciseGadgets`.
+* **Spec object:** `FormalRV/QParamSpec/Grover.lean`, namespace `FormalRV.QParamSpec.Grover`, assembled by
   `groverSpec`.
 
 | line | declaration | notes this file adds |
@@ -230,11 +230,11 @@ suffices parametrically.
 *Justifies:* `measure` + `cif` as first-class syntax; the measured channel on the canonical path;
 `A` as its own spec category.
 
-* **Program:** `Exercise.Programs.measAdder = call "gidneyAddMeasured" [n, cb]`, resolving in
+* **Program:** `FormalRV.QParamSpec.Programs.measAdder = call "gidneyAddMeasured" [n, cb]`, resolving in
   `GidneyPrograms.gidneyGadgets` to `gidneyForward ⨾ finalCxCascade ⨾ gidneyMeasReverse`.
   Interleaved layout, base 0: `read i = 3i`, `target i = 3i+1`, `carry i = 3i+2` (the repo's own
   `read_idx`/`target_idx`/`carry_idx`, reused).
-* **Spec object:** `Exercise/Spec/MeasAdder.lean`, namespace `Exercise.Spec.MeasAdder`, assembled by
+* **Spec object:** `FormalRV/QParamSpec/MeasAdder.lean`, namespace `FormalRV.QParamSpec.MeasAdder`, assembled by
   `measAdderSpec`.
 
 | line | declaration | notes this file adds |
@@ -275,8 +275,8 @@ called by nothing.
 | `R` count `8n−6` Clifford | ⚠ **MOVED to `14n−6`** (`+6` per release cell × `n`). ★ `n` Toffoli, `7n` T, `0` rotations, `n` measurements are ALL UNCHANGED — the correction is Clifford-only, so the papers' headline metric does not move. |
 | `R` depth `7n−4` against `10n−6` operations | ⚠ **STALE AND NOT RE-DERIVED.** No honest number can be given until `ExH.circDepth`/`opWires` are reachable again. Flagged, not quietly kept. |
 | `N` false-at (1): the shipped program decoheres a `(2,2)`/`(0,0)` off-diagonal at `n = 2` | ☠ **DEAD AS A WITNESS.** That refutation ran on the Z-basis release. ⚠ `GE2021/AdderWeldObstruction.lean` is NOT thereby refuted: it proves the FROZEN Z-basis object and the physical channel differ, and that remains true *of the frozen object*. |
-| `N` false-at (2): `n = 1`, `CX 2 2` annihilates a basis half | ☠ **DEAD AS A WITNESS.** `gidneyLast`/`gidneyMeasLastRev` now guard the `3·(i−1)+2` chain `CX` with `ite (nonzero i)`; `Exercise/Core/WireCensus.lean` §7 measures `aliases (instAdder 1) = []` with two attributable negative controls. ⚠ `W`'s `2 ≤ n` still stands, on two surviving facts: the single carry is released TWICE at `n = 1`, and wires 3/4 lie outside `[0, 3·1)`. |
-| "a PROGRAM defect only an owner may fix" | ✔ The owner authorised the fix; it landed in `FormalRV/`. The division of labour held: `Exercise/` stated the defect, `FormalRV/` was corrected. |
+| `N` false-at (2): `n = 1`, `CX 2 2` annihilates a basis half | ☠ **DEAD AS A WITNESS.** `gidneyLast`/`gidneyMeasLastRev` now guard the `3·(i−1)+2` chain `CX` with `ite (nonzero i)`; `FormalRV/QParamSpec/Core/WireCensus.lean` §7 measures `aliases (instAdder 1) = []` with two attributable negative controls. ⚠ `W`'s `2 ≤ n` still stands, on two surviving facts: the single carry is released TWICE at `n = 1`, and wires 3/4 lie outside `[0, 3·1)`. |
+| "a PROGRAM defect only an owner may fix" | ✔ The owner authorised the fix; it landed in `FormalRV/`. The division of labour held: `FormalRV/QParamSpec/` stated the defect, `FormalRV/` was corrected. |
 
 ⇒ **§3's `N` line HAD no live falsifier. IT DOES NOW, AND IT IS CLOSED (2026-08-16).**
 
@@ -284,7 +284,7 @@ The paragraph above — "re-deriving `N` for §3 is owed before any proof of `me
 means anything" — was correct and has been acted on. `measAdder_N_false_at` is re-derived on the
 `R` COLUMN at `n = 1`, where the degeneracy is not a matter of opinion: the forward loop has zero
 trips, both incoming-carry truncation guards fire `skip`, and the single carry is released TWICE.
-Four limbs, all four refuted by closed `Circ` computations in `Exercise/Spec/MeasAdder.lean` §5c:
+Four limbs, all four refuted by closed `Circ` computations in `FormalRV/QParamSpec/MeasAdder.lean` §5c:
 
 | limb | claimed at `n = 1` | actual | refutation |
 |---|---|---|---|
@@ -318,7 +318,7 @@ even though the VALUE does not. ⚠ It is deliberately NOT a limb of `measAdder_
 argued, not proved (refuting it needs `c_eval` through two `H`s, two `measure`s, two `cif`s and a
 `CZ` on an `8 × 8` complex matrix), and an unproved limb would make `N_refuted` unprovable again.
 
-**⚠ AND `Exercise/Spec/MeasAdder.lean`'s OWN HEADER IS NOW STALE IN THE OPPOSITE DIRECTION.** Its
+**⚠ AND `FormalRV/QParamSpec/MeasAdder.lean`'s OWN HEADER IS NOW STALE IN THE OPPOSITE DIRECTION.** Its
 headline block (the "⚠★★★★★ THE ONE THING A READER MUST KNOW" section) still asserts that all three
 cells "end in `Circ.mz` … No Hadamard. No `CZ`." That was true when the spec was written and is
 false today. The prose in *this* file is the corrected one; the Lean header needs the same
@@ -341,10 +341,10 @@ and none did.
 *Justifies:* the `arrs`/table mechanism; unary iteration as nested loops; the `R` exponential-count
 regime.
 
-* **Program:** `Exercise.Programs.lookup` = `X(ctrl) ⨾ call "unaryQROMCoh" […]`.
+* **Program:** `FormalRV.QParamSpec.Programs.lookup` = `X(ctrl) ⨾ call "unaryQROMCoh" […]`.
   ★ **CHANGED 2026-08-16** — was `unaryQROM`; see the adjudication below.
-  ⚠ There is no `Exercise/Lookup.lean` (D5).
-* **Spec object:** `Exercise/Spec/Lookup.lean`, namespace `Exercise.Spec.Lookup`, assembled by
+  ⚠ There is no `FormalRV/QParamSpec/Lookup.lean` (D5).
+* **Spec object:** `FormalRV/QParamSpec/Lookup.lean`, namespace `FormalRV.QParamSpec.Lookup`, assembled by
   `lookupSpec`. ⚠ It is a **FAMILY indexed by `(d, tbl)`** — see the `rknown` residual below.
 
 | line | declaration | notes this file adds |
@@ -362,7 +362,7 @@ regime.
 At the release the ancilla holds `ctrl ∧ addr_{d−1}`, and the program opens with `X(ctrl)`, so the
 top-level release **measured `addr_{d−1}` exactly**; the right-hand side of the coherent equation is
 pure and the left-hand side was a mixture as soon as the amplitude had support in both address
-halves.  That refutation is not deleted — it is re-run, in `Exercise/Spec/Lookup.lean` §10a-bis,
+halves.  That refutation is not deleted — it is re-run, in `FormalRV/QParamSpec/Lookup.lean` §10a-bis,
 against the superseded program under the name `lookupProgOLD`.
 
 **The adjudication was PROGRAM, not spec**, on three grounds: a QROM read is coherent by definition
@@ -448,14 +448,14 @@ construction; kept with the discrepancy named rather than deleted. The GE2021 *u
 
 *Justifies:* everything at once — the assembly test.
 
-* **Program:** `Exercise.Programs.shor`. ⚠ A deliberate SIBLING of the frozen
+* **Program:** `FormalRV.QParamSpec.Programs.shor`. ⚠ A deliberate SIBLING of the frozen
   `FormalRV.Shor.Program.shorProgram`, not that term.
-* **Spec object:** `Exercise/Spec/Shor.lean`, namespace `Exercise.Spec` (`shor_W`, `shor_S`,
+* **Spec object:** `FormalRV/QParamSpec/Shor.lean`, namespace `FormalRV.QParamSpec` (`shor_W`, `shor_S`,
   `shor_A`, `shor_R_count`, `shor_R_depth`, `shor_N_moves`, `shor_N_false_at`), assembled by
   `shorSpec`.
-* **The spec is `FormalRV/Lang/SPECS_SHOR.md` §I (V0–V5), CITED NOT RESTATED.** Everything below is
+* **The spec is `FormalRV/QParam/SPECS_SHOR.md` §I (V0–V5), CITED NOT RESTATED.** Everything below is
   an Exercise-specific ADDITION or a correction to §I.
-* ⚠ There is no `Exercise/Shor.lean` (D5).
+* ⚠ There is no `FormalRV/QParamSpec/Shor.lean` (D5).
 
 ### ⚠⚠ THE RECORD IS UNINHABITABLE, AND THAT IS THE HONEST STATUS OF §5
 
@@ -468,11 +468,11 @@ not in this suite. Stated here rather than left to be discovered inside a proof.
 **W⁺ — the `prim` gap is CLOSED, and the LIVE gap is a different one.** *(This section previously
 said "three of the four stages are `prim` names" and described a live `prim` dictionary gap. That
 was true of the FROZEN `FormalRV.Shor.Program.shorProgram`, whose first stage really is
-`prim "npar_H" [var "m"]`, and **FALSE of `Exercise.Programs.shor`**. Re-verified independently
-today: `Exercise/Programs.lean` and `Exercise/Oracles.lean` construct **no `Circ.prim` anywhere** —
+`prim "npar_H" [var "m"]`, and **FALSE of `FormalRV.QParamSpec.Programs.shor`**. Re-verified independently
+today: `FormalRV/QParamSpec/Programs.lean` and `FormalRV/QParamSpec/Oracles.lean` construct **no `Circ.prim` anywhere** —
 the only occurrences of the word in either file are docstring prose about the frozen program — and
-`Exercise.Programs.shor`'s four stages are all `Circ.call`s into `nparH` / `qftInv` / `measurePhase`,
-defined in `Exercise.Oracles`. `Exercise/Spec/Shor.lean` §11's census independently shows the
+`FormalRV.QParamSpec.Programs.shor`'s four stages are all `Circ.call`s into `nparH` / `qftInv` / `measurePhase`,
+defined in `FormalRV.QParamSpec.Oracles`. `FormalRV/QParamSpec/Shor.lean` §11's census independently shows the
 elaborate is call-free at 64 fuel with `Circ.comReady = true`. **There is no `prim` anywhere in the
 exercise Shor and therefore no dictionary hypothesis.** The old text is preserved here as history,
 not restored as a claim.)*
@@ -498,7 +498,7 @@ four bands `[0,m)` phase, `[m, m+bits)` accumulator, `[m+bits, m+4·bits+3)` wor
 refuses.
 
 **W⁺ (2) — the input state is a PRECONDITION, not a stage.** §I V1 bills *"prepare `|0⟩^m|1⟩` —
-inline"* with *"R. count: 1 `X`"*, and **neither `shorProgram` nor `Exercise.Programs.shor` contains
+inline"* with *"R. count: 1 `X`"*, and **neither `shorProgram` nor `FormalRV.QParamSpec.Programs.shor` contains
 an `X` at all** (D2). The accumulator must ARRIVE holding `1`. ⚠ **CLAIM WITHDRAWN:** an earlier
 draft said this is *"carried as `shor_W`'s `W5`"*. **`W5` carries nothing** — `shorInputFun` is a
 definition of the spec file, not a parameter, so `W5` is a THEOREM of `0 < bits`, true at every
@@ -557,7 +557,7 @@ wire set, because with `gcd(a,N) ≠ 1` the constant `a^(2^k) mod N` is `0` and 
 no counterexample. Two further repairs to the same line: it went through `elabAt`, which the norm
 forbids the `R` column, and now goes through `Circ.pevalAt` at `rknown = []` / `rfuel = 24`, with
 `hasCall = false` `#guard`ed so `Circ.wires`' call-blindness cannot under-report; and it inlined a
-hand-copy of the loop body and never named `Exercise.Programs.shor`, so deleting the program left it
+hand-copy of the loop body and never named `FormalRV.QParamSpec.Programs.shor`, so deleting the program left it
 provable — the copy is now `shorModexpBody`, pinned to the program's own `forRange` body by `rfl`
 (`shorModexp_is_the_body`).
 
@@ -575,7 +575,7 @@ real work about the real success event. `NF5`: `shor_R_count` must reject the ZE
 elaborated program touches **no wire at all** — but demonstrating that a `W`-excluded point would be
 degenerate is a sanity check on `W`, not a falsification of the spec.
 
-**Paper.** `FormalRV/Lang/SPECS_SHOR.md` §I (V0–V5); Shor 1994; GE2021 for the arithmetic.
+**Paper.** `FormalRV/QParam/SPECS_SHOR.md` §I (V0–V5); Shor 1994; GE2021 for the arithmetic.
 
 ---
 
@@ -658,7 +658,7 @@ prose.
 
 | # | line | change | direction |
 |---|---|---|---|
-| 1 | `W⁺` | the `prim` gap text was STALE; rewritten against `Exercise.Programs.shor`, which contains no `prim`. The live gap is three missing bridges, not a dictionary hypothesis | **CORRECTED** |
+| 1 | `W⁺` | the `prim` gap text was STALE; rewritten against `FormalRV.QParamSpec.Programs.shor`, which contains no `prim`. The live gap is three missing bridges, not a dictionary hypothesis | **CORRECTED** |
 | 2 | `W⁺(2)` | *"carried as `shor_W`'s `W5`"* **WITHDRAWN** — `W5` is a theorem of `0 < bits`, not a precondition; presenting it as one is the guard-restates-its-input defect | ⚠ **CLAIM WITHDRAWN** |
 | 3 | `S` | the SUCCESS EVENT changed from `phaseGood` (CF closeness) to `FormalRV.SQIRPort.r_found`, because the draft's `S` **was satisfied by the do-nothing program** | ⚠ **A REAL SPEC CHANGE, declared** — the new event is §I V0's own; `phaseGood` kept and demoted |
 | 4 | `R` depth | the draft's `R_depth` was a FALSE `Prop` (three `#guard`ed counterexamples); the missing hypothesis is `W3`. It also elaborated, and it inlined a hand-copy of the loop body so deleting the program left it provable | **REPAIRED ×3** |
@@ -672,7 +672,7 @@ prose.
 Staleness in a spec file is a defect of the same class as a missing line. Entries D1–D11 are carried
 forward from the review draft, **each re-verified today**; D12–D14 are new.
 
-**(D1) `FormalRV/Lang/ExJK_ModExp.lean` IS RED AT HEAD, and its headline result is REFUTED.** That
+**(D1) `FormalRV/QParam/ExJK_ModExp.lean` IS RED AT HEAD, and its headline result is REFUTED.** That
 module is the repo's own W/S/A/R/N column for §5's modexp stage. Its four "THE BLOCKER" theorems
 (`toBaseCom_ctrl_eq_none`, `ctrlCell_toBaseCom_eq_none`, `modExpStage_toBaseCom_eq_none`,
 `ctrl_majCell_toBaseCom_eq_none`) claim a controlled Toffoli-carrying body does not lower — i.e.
@@ -681,13 +681,13 @@ that `S` is unreachable on the canonical path. The 2026-08-13 rewire of `toBaseC
 `toBaseCom_ctrl_general` fails to typecheck, the four theorems are `sorryAx`-tainted, and
 `#verify_clean` REJECTS them. ⇒ **`S` for §5 is now REACHABLE**, and the module that would say so
 cannot be imported. Its still-valid `costN?_eq_none_of_hasToffoli` is unreachable for the same reason
-and had to be re-derived in `Exercise/Spec/Shor.lean` §6, at abstract indices, with provenance.
+and had to be re-derived in `FormalRV/QParamSpec/Shor.lean` §6, at abstract indices, with provenance.
 
-**(D2) `FormalRV/Lang/SPECS_SHOR.md` §I V1 specifies a stage that does not exist.** V1 bills
+**(D2) `FormalRV/QParam/SPECS_SHOR.md` §I V1 specifies a stage that does not exist.** V1 bills
 *"prepare `|0⟩^m|1⟩` — inline"* with *"R. count: 1 `X`"*. `ShorFull.lean`'s first stage is the
 `npar_H` layer, and the program contains no `X` at all. V1's count is a count of nothing.
 
-**(D3) `Exercise.Spec.GadgetSpec.loopsLive` IS VACUOUS AS SHIPPED — universally, for all five
+**(D3) `FormalRV.QParamSpec.GadgetSpec.loopsLive` IS VACUOUS AS SHIPPED — universally, for all five
 lanes.** The field asks `loopsRun aenv env (elabAt … prog) = true`. But `Circ.instantiate` UNROLLS
 every `forRange`/`forRangeH`/`forRangeDown` into a `seq` chain — or into `.skip` at zero trips — so a
 fully-fuelled elaborate contains **no loop node at all** and `loopsRun` returns `true` for free, for
@@ -697,18 +697,18 @@ exclude. §§1 and 5 repair it with an EXTRA source-level obligation (`DJObligat
 ⚠ Even at source level `loopsRun` has no `.call` arm and returns `true` there, so it never sees a
 loop inside a gadget body.
 
-**(D4) `Exercise/Spec/*.lean` IS NOT IN THE BUILD.** `lake build Exercise` builds `Exercise.lean` and
-its imports; `Exercise.lean` imports **none** of `Exercise/Spec/*`, not even the tracked
-`Exercise/Spec/Norm.lean`. RE-VERIFIED today: `Exercise` is EXIT 0 at 843 jobs and reaches no Spec
+**(D4) `FormalRV/QParamSpec/*.lean` IS NOT IN THE BUILD.** `lake build Exercise` builds `FormalRV.QParamSpec.lean` and
+its imports; `FormalRV.QParamSpec.lean` imports **none** of `FormalRV/QParamSpec/*`, not even the tracked
+`FormalRV/QParamSpec/Norm.lean`. RE-VERIFIED today: `Exercise` is EXIT 0 at 843 jobs and reaches no Spec
 module. The M10 lesson applies verbatim — *an unbuilt suite protects nothing*. Wiring them in is an
-owner/root-file edit and is deliberately not taken from inside `Exercise/Spec/`.
+owner/root-file edit and is deliberately not taken from inside `FormalRV/QParamSpec/`.
 
-**(D5) FOUR OF THE FIVE PROOF FILES DO NOT EXIST.** `Exercise/Grover.lean`, `Exercise/MeasAdder.lean`,
-`Exercise/Lookup.lean` and `Exercise/Shor.lean` are absent; only `Exercise/DJ.lean` exists, and it
-holds an elaboration demo rather than proofs. `Exercise.lean`'s own header table lists all five as if
+**(D5) FOUR OF THE FIVE PROOF FILES DO NOT EXIST.** `FormalRV/QParamSpec/Grover.lean`, `FormalRV/QParamSpec/MeasAdder.lean`,
+`FormalRV/QParamSpec/Lookup.lean` and `FormalRV/QParamSpec/Shor.lean` are absent; only `FormalRV/QParamSpec/DJ.lean` exists, and it
+holds an elaboration demo rather than proofs. `FormalRV.QParamSpec.lean`'s own header table lists all five as if
 they were present. These are FORWARD references to the proof phase, so this is a plan rather than a
 false statement — but the citations do not resolve today. Section headings in this file have been
-rewritten to cite the **spec** object (`Exercise/Spec/<X>.lean`), which does resolve.
+rewritten to cite the **spec** object (`FormalRV/QParamSpec/<X>.lean`), which does resolve.
 
 **(D6) §1's `R` LINE WAS WRONG AND ITS `N` LINE WAS A VACUITY** — three defects, all corrected; see
 B.1 rows 6 and 7.
@@ -724,7 +724,7 @@ cost-model divergence. All five are in B.1. ⚠ **STILL OPEN and not a probe fai
 **(D8) §4's `S` IS FALSE OF THE PROGRAM §4 NAMES — a spec-first refutation.** Not a prose defect: the
 PROGRAM is wrong. Full argument in §4. `LookupObligations.S_holds` is undischargeable and
 `lookupSpec` can never be applied — deliberately left that way rather than repaired by weakening `S`.
-The fix is one word in `Exercise/Programs.lean`, and it is NOT free (B.4, last row).
+The fix is one word in `FormalRV/QParamSpec/Programs.lean`, and it is NOT free (B.4, last row).
 
 **(D9) §4's `R` COUNT WAS WRONG AND ITS `R` LINE WAS INCOMPLETE** — see B.4 row 8.
 
@@ -732,14 +732,14 @@ The fix is one word in `Exercise/Programs.lean`, and it is NOT free (B.4, last r
 repair D3 with a source-level obligation and both of those bite (`n = 0`, `m = 0`). §4's does not:
 `lookup`'s only loop lives inside a gadget BODY and `loopsRun` returns `true` on `.call`, so the
 source guard is `true` at `d = 0` and at `W = 0` too. Compiled as `lookup_loopsLive_is_vacuous`. ⇒
-`Exercise/Spec/Lookup.lean` deliberately has NO `loopsLiveSource` field — adding one would be a field
+`FormalRV/QParamSpec/Lookup.lean` deliberately has NO `loopsLiveSource` field — adding one would be a field
 that guards nothing. The guard that carries the load there is `W`, and its degeneracy clauses are
 demonstrated rather than assumed.
 
 **(D11) ⚠ PARTIALLY RESOLVED — the `Circ.call` placement refactor.** A concurrent workflow gave
-`Circ.call` a third field, `place : MapExpr`. The `Exercise/` half **has landed**: every construction
-site now passes it (`Exercise/Programs.lean`'s `gc` helper is
-`Circ.call nm args MapExpr.idM`). The earlier note that *"every `Exercise/` file needs the same
+`Circ.call` a third field, `place : MapExpr`. The `FormalRV/QParamSpec/` half **has landed**: every construction
+site now passes it (`FormalRV/QParamSpec/Programs.lean`'s `gc` helper is
+`Circ.call nm args MapExpr.idM`). The earlier note that *"every `FormalRV/QParamSpec/` file needs the same
 one-token update"* is therefore **DISCHARGED**. ⚠ **The frozen half has not**: `FormalRV/` is still
 red at HEAD on exactly this change — see D12. Recorded rather than deleted because a red tree that
 appears mid-session is precisely the situation the project's own rule says to attribute BEFORE
@@ -749,9 +749,9 @@ theorising.
 `FormalRV/Shor/Program/CostSym.lean` does not compile: `:118:7` **Type mismatch** on the arm
 `| _, .call _ _ => none`, a two-field pattern against the now three-field `Circ.call`, followed by
 seven `unsolved goals` at `:183–:205` and a **`declaration uses 'sorry'`** at `:166`.
-`FormalRV/Lang/Elab.lean` is red too (`:201`, `:203`, `:210`, `:338`, `:352`, `:357`, plus a kernel
-`declaration has metavariables` at `:209`). ⇒ **Every one of the six `Exercise.Spec.*` modules exits
-1 today, and zero of the errors originate in `Exercise/`.** Consequence for this file and for all six
+`FormalRV/QParam/Elab.lean` is red too (`:201`, `:203`, `:210`, `:338`, `:352`, `:357`, plus a kernel
+`declaration has metavariables` at `:209`). ⇒ **Every one of the six `FormalRV.QParamSpec.*` modules exits
+1 today, and zero of the errors originate in `FormalRV/QParamSpec/`.** Consequence for this file and for all six
 Lean files: **every "builds green", "`#verify_clean` ACCEPTS" and "`#guard` pins" claim is a claim
 about a LAST GREEN BUILD, not about today's tree.** They are not deleted — they were true when
 written and the lanes recorded them honestly — but they may not be relied on until D12 clears. Full
@@ -763,12 +763,12 @@ makes: `Circ.mz` `:226 ⟶ :437`; `Circ.mzRecord` `:239 ⟶ :450`; `xCtrlCost` `
 `Circ.pevalAt` `:507 ⟶ :782`; `Circ.instantiate` `:1261 ⟶ :1518`; `Circ.call` `:361 ⟶ :394`;
 `costSymN`'s `.cif` arm `:118 ⟶ :121` — and `:118` is now the `.call` arm, which is D12's compile
 error, so that one citation now points at a *different construct that fails to build*. In
-`Exercise/Programs.lean` the five program `def`s have each shifted by one line. ⇒ **This file now
+`FormalRV/QParamSpec/Programs.lean` the five program `def`s have each shifted by one line. ⇒ **This file now
 cites by DECLARATION NAME, not by line**, and the Lean files should be migrated the same way.
 Severity: low individually, high in aggregate — a citation that silently retargets is how a reader is
 told the wrong thing by a document that was once right.
 
-**(D14) ⚠⚠ NEW — `Exercise/Spec/MeasAdder.lean`'s HEADLINE BLOCK IS STALE IN THE OPPOSITE
+**(D14) ⚠⚠ NEW — `FormalRV/QParamSpec/MeasAdder.lean`'s HEADLINE BLOCK IS STALE IN THE OPPOSITE
 DIRECTION.** It still asserts that all three release cells "end in `Circ.mz` … No Hadamard. No `CZ`"
 and that "the phase fixup §3 calls the star of the exercise is exactly what is missing from the
 program". VERIFIED FALSE TODAY: the cells call `measANDNRelease`, which is
@@ -779,14 +779,14 @@ as witnesses**, so §3's `N` line owes a re-derivation (B.3 row 7). Not patched 
 replacement witness from outside the proof lane would be the silent spec change rule 8 forbids.
 
 ✅ **RESOLVED 2026-08-16, IN THE PROOF LANE.** Both halves are closed. The Lean header of
-`Exercise/Spec/MeasAdder.lean` now carries the correction (its "⚠⚠⚠ AND THE PROGRAM HAS SINCE BEEN
+`FormalRV/QParamSpec/MeasAdder.lean` now carries the correction (its "⚠⚠⚠ AND THE PROGRAM HAS SINCE BEEN
 CORRECTED OUT FROM UNDER THAT PARAGRAPH" block), and the `N` line is re-derived at `n = 1` on the
 `R` column with all four limbs refuted — `measAdder_N_refuted_holds`, §3 above. The two dead
 witnesses were kept and re-polarised rather than deleted, which is what rule 8 asks for.
 
 **(D15) ⚠⚠ NEW — FIVE OF THE SIX SPEC FILES ARE UNTRACKED BY GIT.** `git status` reports
-`Exercise/Spec/DJ.lean`, `Grover.lean`, `Lookup.lean`, `MeasAdder.lean` and `Shor.lean` as `??`.
-Only `Exercise/Spec/Norm.lean` is staged. (`Exercise/Spec/ScratchLookup.lean` and
+`FormalRV/QParamSpec/DJ.lean`, `Grover.lean`, `Lookup.lean`, `MeasAdder.lean` and `Shor.lean` as `??`.
+Only `FormalRV/QParamSpec/Norm.lean` is staged. (`FormalRV/QParamSpec/ScratchLookup.lean` and
 `ShorScratch.lean` are staged-added but deleted from the worktree, which will resolve on commit.)
 This repo has already shipped this exact failure twice — an artifact believed green that was never
 committed. Combined with D4 (not in the build) it means the five specs are, from CI's point of view,
@@ -794,7 +794,7 @@ committed. Combined with D4 (not in the build) it means the five specs are, from
 cheapest defect on the list and the most expensive to discover later.
 
 **Two line-number imprecisions found while checking the above, neither affecting a claim:**
-`Exercise/Spec/Norm.lean` gives `CircBaseComCongr.lean`'s path as `Semantics/BaseCom/…`; the real
+`FormalRV/QParamSpec/Norm.lean` gives `CircBaseComCongr.lean`'s path as `Semantics/BaseCom/…`; the real
 path is `FormalRV/Shor/ProgramAdapters/Semantics/BaseCom/…`. And D1's `:623` names the *declaration*
 `toBaseCom_ctrl_general`, while the error surfaces inside its proof.
 
@@ -819,20 +819,20 @@ Measured 2026-08-14, this session, `LEAN_NUM_THREADS=2`, Lean 4.29.1.
 
 | target | EXIT | wall clock | verdict |
 |---|---|---|---|
-| `lake build Exercise` | **0** | **~2–3 s**, `Build completed successfully (843 jobs)` | ⚠⚠ **CACHE REPLAY, NOT A BUILD.** Nothing recompiled. A green here means only that a previously-built trace was replayed, and (D4) it reaches **no** `Exercise/Spec/*` module. |
-| `lake build Exercise.Spec.Norm` | **1** | ~2 s | fails upstream |
-| `lake build Exercise.Spec.DJ` | **1** | ~2 s | fails upstream |
-| `lake build Exercise.Spec.Grover` | **1** | ~2 s | fails upstream |
-| `lake build Exercise.Spec.MeasAdder` | **1** | ~2 s | fails upstream |
-| `lake build Exercise.Spec.Lookup` | **1** | ~2 s | fails upstream |
-| `lake build Exercise.Spec.Shor` | **1** | ~2 s | fails upstream |
+| `lake build Exercise` | **0** | **~2–3 s**, `Build completed successfully (843 jobs)` | ⚠⚠ **CACHE REPLAY, NOT A BUILD.** Nothing recompiled. A green here means only that a previously-built trace was replayed, and (D4) it reaches **no** `FormalRV/QParamSpec/*` module. |
+| `lake build FormalRV.QParamSpec.Norm` | **1** | ~2 s | fails upstream |
+| `lake build FormalRV.QParamSpec.DJ` | **1** | ~2 s | fails upstream |
+| `lake build FormalRV.QParamSpec.Grover` | **1** | ~2 s | fails upstream |
+| `lake build FormalRV.QParamSpec.MeasAdder` | **1** | ~2 s | fails upstream |
+| `lake build FormalRV.QParamSpec.Lookup` | **1** | ~2 s | fails upstream |
+| `lake build FormalRV.QParamSpec.Shor` | **1** | ~2 s | fails upstream |
 | all six together (cold-ish) | **1** | **36.5 s**, stops at `✖ [1984/1990] FormalRV.Shor.Program.CostSym` | 1983 of 1990 jobs succeed; the failure is 7 jobs from the end |
 
 **Attribution — the failure is entirely in the FROZEN tree, and zero errors originate in
-`Exercise/`.** Grepping every one of the six logs for `error: Exercise` returns nothing. The
-blockers are D12's `FormalRV/Shor/Program/CostSym.lean` and `FormalRV/Lang/Elab.lean`.
+`FormalRV/QParamSpec/`.** Grepping every one of the six logs for `error: Exercise` returns nothing. The
+blockers are D12's `FormalRV/Shor/Program/CostSym.lean` and `FormalRV/QParam/Elab.lean`.
 
-⇒ **No `#verify_clean` result, `#guard` pin or "EXIT 0" claim anywhere in `Exercise/Spec/*.lean` can
+⇒ **No `#verify_clean` result, `#guard` pin or "EXIT 0" claim anywhere in `FormalRV/QParamSpec/*.lean` can
 be reproduced today.** The right reading of every such claim in those files is *"true at the last
 green build, unverified now"*. The next lane to obtain a green tree must re-run them before believing
 them — and this is exactly the situation the project rule about fast greens exists for: the one green

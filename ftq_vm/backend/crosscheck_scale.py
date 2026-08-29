@@ -197,6 +197,7 @@ def main() -> int:
     print(f"  refused {refused}")
 
     report_fit()
+    bad += check_factory_geometry()
     bad += check_ge2021_board()
     if bad:
         print(f"\n{bad} DISAGREEMENT(S) — the summarizer is not exact.")
@@ -277,6 +278,49 @@ def _run_ge2021_script() -> dict | None:
             "factory_tiles_each": fw * fh, "factory_count": bank // (fw * fh),
             "register": register, "factory": bank, "routing": total - register - bank,
             "total": total, "physical": total * per_logical, "per_logical": per_logical}
+
+
+def check_factory_geometry() -> int:
+    """★ THE FACTORY GEOMETRY AGAINST GE2021's OWN `logical_factory_dimensions`, AT MANY DISTANCES.
+
+    ⚠ `check_ge2021_board` pins the board at d = 27 only, and that is exactly how two d = 27 values
+    (`135` cycles of latency, `91` tiles of area) came to be applied at EVERY distance — a d = 27
+    check cannot see a d-dependence bug.  `factory_geometry` transcribes the paper's own function so
+    a distance sweep is theirs rather than ours; transcription is the weak link, so it is compared
+    against the live script across a range.  If they disagree, believe the script."""
+    from .factory_geometry import GE2021_L1_DISTANCE, ccz_latency_cycles, ccz_tiles
+    from .factory_geometry import logical_factory_dimensions as ours
+    if not (_GE2021_ANC / "estimate_costs.py").exists():
+        print()
+        print("factory geometry: estimate_costs.py absent — transcription UNCHECKED at every d")
+        return 0
+    sys.path.insert(0, str(_GE2021_ANC))
+    try:
+        import estimate_costs as E                       # noqa: PLC0415
+    except Exception:
+        return 0
+    finally:
+        sys.path.pop(0)
+    best = E.eh_rsa(2048, 1e-3)
+    if best is None:
+        return 0
+    bad = 0
+    print()
+    print("CCZ factory geometry, ours vs a LIVE run of logical_factory_dimensions")
+    print("  (!) the shipped constants 135 cycles / 91 tiles are the d=27 row ONLY")
+    for d in (11, 15, 19, 27, 35, 39, 51, 75, 101, 151):
+        theirs = E.logical_factory_dimensions(
+            best.params._replace(code_distance=d, l1_distance=GE2021_L1_DISTANCE))
+        mine = ours(GE2021_L1_DISTANCE, d)
+        ok = mine == theirs
+        bad += 0 if ok else 1
+        mark = "  <- the shipped hardcodes" if d == 27 else ""
+        print(f"  d={d:4d}  {ccz_latency_cycles(d):5d} cy  {ccz_tiles(d):5d} tiles   "
+              f"{'MATCH' if ok else 'MISMATCH ' + str(mine) + ' vs ' + str(theirs)}{mark}")
+    if ccz_latency_cycles(27) != 135 or ccz_tiles(27) != 91:
+        print("  (!) d=27 no longer reproduces the documented 135 / 91")
+        bad += 1
+    return bad
 
 
 def check_ge2021_board() -> int:

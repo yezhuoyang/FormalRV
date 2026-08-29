@@ -204,12 +204,26 @@ def diagnose(report, machine, env: dict | None = None) -> Diagnosis:
         f"ASSUMES {BITS_PER_CHECK} bit per check -- a LOWER bound on the real link")
     if M.syndrome_bandwidth is None:
         add("SYNDROME", "declared link capacity", "NOT DECLARED",
-            "the SyndromeOverflow gate is INACTIVE; declare `syndrome_bandwidth`, or a "
-            "`reaction` model, from which it is derived")
+            "the SyndromeOverflow gate is INACTIVE; declare `link_bits_per_s` AND `readout_lanes` "
+            "on the machine's `SystemParams` — the plant is a rate TIMES a count")
     else:
         add("SYNDROME", "declared link capacity", f"{M.syndrome_bandwidth:,} checks/cycle",
             ("FITS" if R.peak_syndrome_per_cycle <= M.syndrome_bandwidth else "EXCEEDS LINK by "
-             f"{R.peak_syndrome_per_cycle / M.syndrome_bandwidth:,.0f}x"))
+             f"{R.peak_syndrome_per_cycle / M.syndrome_bandwidth:,.1f}x"))
+        # ⚠ THE PLANT IS A RATE TIMES A COUNT, AND THE COUNT USED NOT TO EXIST.  `syndrome_bandwidth`
+        # was one number with no decomposition, so "the link is 89x too small" could not be read as
+        # "the board needs 90 of the link the paper describes".  Both halves are printed because the
+        # criticism is about the COUNT, not about the per-lane rate — which is deliberately generous.
+        sp = getattr(M, "params", None)
+        if sp is not None and sp.readout_lanes is not None:
+            add("SYNDROME", "  = lanes x per-lane rate",
+                f"{sp.readout_lanes:,} x {sp.checks_per_lane:,}",
+                f"{sp.link_bits_per_s / 1e9:,.0f} Gbit/s per lane at {sp.bits_per_check} bit(s) "
+                f"per check; the count is OURS, the rate is the papers' own generous figure")
+            need = -(-R.peak_syndrome_per_cycle // sp.checks_per_lane)
+            add("SYNDROME", "  lanes this program needs", f"{need:,}",
+                f"{'within' if need <= sp.readout_lanes else 'OVER'} the {sp.readout_lanes:,} "
+                f"declared")
     add("SYNDROME", "  total volume",
         _si(R.peak_syndrome_per_cycle * R.total_cycles * BITS_PER_CHECK / 8, "B"),
         "every patch, every round, whole run")
@@ -225,7 +239,8 @@ def diagnose(report, machine, env: dict | None = None) -> Diagnosis:
         _si(req * per_s, "checks/s") + " -- every patch decoded every round")
     if M.decoder_service is None:
         add("DECODER", "declared service", "NOT DECLARED",
-            "no utilisation computable; the DecoderOverflow gate is INACTIVE")
+            "no utilisation computable; the DecoderOverflow gate is INACTIVE — declare "
+            "`decoder_throughput` AND `decoder_instances`, from which the service is DERIVED")
     else:
         add("DECODER", "declared service", f"{M.decoder_service:,} checks/cycle",
             _si(M.decoder_service * per_s, "checks/s"))
@@ -234,16 +249,33 @@ def diagnose(report, machine, env: dict | None = None) -> Diagnosis:
         # ⚠ NO "peak backlog" ROW.  It reported a hardcoded 0 as if measured.  Under a constant
         # syndrome load the backlog is either identically zero or divergent, and the divergent case
         # is `DecoderOverflow`; the utilisation above already says which side we are on.
-        add("DECODER", "declared queue",
-            f"{M.decoder_queue:,} checks" if M.decoder_queue is not None else "NOT DECLARED",
-            "the backlog is constant-zero below 100% utilisation and unbounded above it")
+        # ⚠ AND THE QUEUE NOW DECIDES WHEN, WHICH IS WHY IT IS PRINTED WITH A CYCLE.  It used to
+        # appear only inside the fault's message while the fault fired regardless of the horizon.
+        if M.decoder_queue is None:
+            add("DECODER", "declared queue", "NOT DECLARED",
+                "read as ZERO by `check_decoder`, so an over-subscribed decoder faults at cycle 1")
+        else:
+            over = req - M.decoder_service
+            add("DECODER", "declared queue", f"{M.decoder_queue:,} checks",
+                (f"absorbs the backlog until cycle {M.decoder_queue // over + 1:,}" if over > 0
+                 else "the backlog is constant-zero below 100% utilisation"))
+    # ⚠ THE DECODER COUNT WAS NOT A PARAMETER AT ALL: this row printed "instances needed" with
+    # nothing to compare it to, so a board could need 894 decoders and declare none and the report
+    # read the same either way.
     if M.decoder_throughput is None:
         add("DECODER", "instances needed", "NOT DERIVABLE",
             "declare `decoder_throughput` (checks/cycle per instance); 'one decoder per patch' "
             "was an assumption, not a derivation")
     else:
-        add("DECODER", "instances needed", f"{-(-req // M.decoder_throughput):,}",
+        need = -(-req // M.decoder_throughput)
+        sp = getattr(M, "params", None)
+        have = None if sp is None else sp.decoder_instances
+        add("DECODER", "instances needed", f"{need:,}",
             f"{req:,} required / {M.decoder_throughput:,} per instance, rounded up")
+        add("DECODER", "instances DECLARED",
+            f"{have:,}" if have is not None else "NOT DECLARED",
+            ("NOT DECLARED — the comparison above has one side" if have is None else
+             f"{'within' if need <= have else 'OVER'} the declared plant"))
     add("DECODER", "explicit decode calls in flight",
         f"{R.peak_by_kind.get('decode_syndrome', 0):,}",
         "0 means this listing leaves decoding implicit rather than issuing syscalls")
@@ -271,7 +303,14 @@ def diagnose(report, machine, env: dict | None = None) -> Diagnosis:
     add("FACTORY", "consumer hold time", f"{M.durations.get('request_magic', 0):,} cycles",
         "merge + reaction only; distillation latency lives in the bank, not here")
     if M.factory_count is None:
-        add("FACTORY", "declared bank", "NOT DECLARED", "the FactoryStarved gate is INACTIVE")
+        # ⚠ THIS NAMED A DELETED CHECK.  `FactoryStarved` was removed when membership made it
+        # unreachable, and the note outlived it — the same shape as every other stale comment this
+        # file's neighbours pin as tests.  What an undeclared bank really switches off is the
+        # MEMBERSHIP check (`FactoryOutOfRange`) and, since the period is derived from the count,
+        # the whole supply ledger (`MagicNotReady`).
+        add("FACTORY", "declared bank", "NOT DECLARED",
+            "FactoryOutOfRange is INACTIVE, and with no bank size there is no delivery period, so "
+            "the supply ledger checks nothing either")
     else:
         add("FACTORY", "declared bank", f"{M.factory_count:,} factories",
             f"one state every {M.factory_period:,} cycles" if M.factory_period else "")
@@ -346,23 +385,27 @@ def diagnose(report, machine, env: dict | None = None) -> Diagnosis:
     elif M.distance is not None:
         add("REACTION", "assumed by the papers", f"{M.assumed_reaction_ns:,} ns",
             "GE2021 L75 / G25 L91; carries the reaction-limited runtime")
+        # ⚠ BOTH READINGS, ALWAYS — this used to be an EITHER/OR and the pricing presets took the
+        # branch that hid the derivation.  Now that every surface preset declares its control loop,
+        # printing only one of them would drop a documented finding: the implied requirement
+        # (8.19 Gbit/s at d = 27) is what assuming 10 us silently costs, and the derived total is
+        # what the DECLARED loop actually delivers.  Which one this machine USES is a third fact,
+        # printed as such.
+        from .reaction import GENEROUS, derive, implied_requirement
+        req2 = implied_requirement(float(M.assumed_reaction_ns), M.distance,
+                                   M.checks_per_round, GENEROUS)
+        if req2.get("feasible"):
+            add("REACTION", "syndrome behind one outcome", f"{req2['checks']:,} checks",
+                f"{M.distance} rounds x {M.checks_per_round:,} checks x "
+                f"{GENEROUS.patches_per_merge} patches (OURS, not the papers': see A2b)")
+            add("REACTION", "=> implied readout link", _si(req2["link_bits_per_s"], "bit/s"),
+                "what assuming 10 us silently REQUIRES; the papers do not state it")
+            add("REACTION", "=> implied decoder", _si(req2["decoder_checks_per_s"], "checks/s"),
+                "same, for the error-correct stage (budget split evenly)")
         if M.reaction is None:
             add("REACTION", "derived from this machine", "NOT DERIVED",
-                "no control loop declared -- give the machine a ReactionModel to derive it")
-            from .reaction import GENEROUS, implied_requirement
-            req = implied_requirement(float(M.assumed_reaction_ns), M.distance,
-                                      M.checks_per_round, GENEROUS)
-            if req.get("feasible"):
-                add("REACTION", "syndrome behind one outcome", f"{req['checks']:,} checks",
-                    f"{M.distance} rounds x {M.checks_per_round:,} checks x "
-                    f"{GENEROUS.patches_per_merge} patches (OURS, not the papers': see A2b)")
-                add("REACTION", "=> implied readout link",
-                    _si(req["link_bits_per_s"], "bit/s"),
-                    "what assuming 10 us silently REQUIRES; the papers do not state it")
-                add("REACTION", "=> implied decoder", _si(req["decoder_checks_per_s"], "checks/s"),
-                    "same, for the error-correct stage (budget split evenly)")
+                "no control loop declared -- declare trigger/propagation/decide and the rates")
         else:
-            from .reaction import derive
             r = derive(M.reaction, M.distance, M.checks_per_round)
             for label, ns in r.parts():
                 add("REACTION", f"  {label}", f"{ns:,.0f} ns", "")
@@ -371,13 +414,28 @@ def diagnose(report, machine, env: dict | None = None) -> Diagnosis:
                 f"{M.assumed_reaction_ns:,} ns"
                 + ("" if r.total_ns <= M.assumed_reaction_ns
                    else f" by {r.total_ns / M.assumed_reaction_ns:.1f}x"))
-            add("REACTION", "syndrome behind one outcome", f"{r.checks:,} checks",
-                "grows as d^3, while the assumed constant does not")
+            sp = getattr(M, "params", None)
+            if sp is not None:
+                add("REACTION", "this machine USES", f"{sp.reaction_ns:,} ns",
+                    "DERIVED from its own control loop" if sp.derive_reaction else
+                    "the papers' ASSUMED constant -- `derive_reaction` is off, which is their "
+                    "posture and is a declared choice, not a default")
 
     # ── ROUTING / PER-KIND BREAKDOWN ─────────────────────────────────────────
     add("ROUTING", "peak concurrent operations", f"{sum(R.peak_by_kind.values()):,}",
         "simultaneous routes the interconnect must support (upper bound: kinds may not peak "
         "together)")
+    # ⚠ THE ROUTING DEMAND WAS NEVER REPORTED, ONLY CHECKED — and it counted `transit` ops, which no
+    # shipped listing contains.  A capacity whose demand is not printed cannot be sized against.
+    add("ROUTING", ">>> PEAK CORRIDORS IN USE <<<", f"{R.peak_routing:,}",
+        "concurrent lattice-surgery merges: every `transit`, and every multi-site "
+        "gate2q/measure/request_magic (`parametric.routing_load`) -- a COUNT, not a geometry")
+    if M.routing_channels is None:
+        add("ROUTING", "declared channels", "NOT DECLARED",
+            "the RoutingCongestion gate is INACTIVE")
+    else:
+        add("ROUTING", "declared channels", f"{M.routing_channels:,}",
+            "FITS" if R.peak_routing <= M.routing_channels else "EXCEEDS the routing region")
     add("ROUTING", "peak live logical ops", f"{R.peak_live_logical:,}", "")
     for kind in sorted(R.events_by_kind):
         add("PER-KIND", kind, f"{R.events_by_kind[kind]:,} calls",

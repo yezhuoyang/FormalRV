@@ -29,8 +29,8 @@
   so a cell's width is a tree of `.lit 1`s that EVALUATES to 9.  `hCellSymFlat_width` states it at
   `eval`; as a term equality it is false.
 -/
-import FormalRV.PPM.Proofs.MeasPChannel
-import FormalRV.PPM.Proofs.PrimerMz
+import FormalRV.QParamPPM.ToCirc
+import FormalRV.QParamSpecPPM.FromQppm
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -43,7 +43,51 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Descent.CoherentPPM
 open FormalRV.QParamPPM.ToCirc
 open FormalRV.PPM.Prog (PKind)
-open FormalRV.PPM.Proofs.MeasPChannel
+
+/-! ## §0 ★★★★★ **THE ARTIFACT, AND THE TWO LEAF CIRCUITS**
+
+★ Both were previously in `MeasPChannel`, alongside its density semantics.  They are pure SYNTAX --
+a `PPMSymN` leaf and the `Circ` the compiler emits for it, pinned by `rfl` -- so they belong here
+and the semantics they sat next to does not. -/
+
+qppm_file_def djQppm from "FormalRV/PPM/Examples/10_DJ.qppm"
+
+/-- The joint-axis `measP` leaf, with the data wire left as a parameter. -/
+def measP2Leaf (q : GExpr) : PPMSymN :=
+  .measP [ { qubit := q,      kind := PKind.z, reg := PReg.q }
+         , { qubit := .lit 0, kind := PKind.z, reg := PReg.anc } ]
+         { idx := .lit 0, reg := CReg.m }
+
+/-- The `Circ` the compiler emits for it — `skip`s and all.  ⚠ THE RESIDUE IS KEPT ON PURPOSE:
+dropping the `skip`s here would make §1's pin a theorem about a tidied-up circuit. -/
+def measP2Circ (ab mb an q : GExpr) : Circ :=
+  -- `measPCircAtWire` = `.seq pre (.seq lad (.seq (.measure …) (.seq unl post)))`
+  .seq (.seq (.seq .skip .skip) .skip)                                            -- pre
+    (.seq (.seq (.seq .skip (.CX (.add (.lit 0) q) an)) (.CX (.add ab (.lit 0)) an))  -- lad
+      (.seq (.measure an (.add mb (.lit 0)))
+        (.seq
+          (.seq (.seq .skip (.CX (.add ab (.lit 0)) an)) (.CX (.add (.lit 0) q) an))  -- unl
+          (.seq (.seq .skip .skip) .skip))))                                       -- post
+
+/-- ★★★ **THE PIN** — the compiler's own output, by `rfl`. -/
+theorem measP2Leaf_toCirc (ab mb an q : GExpr) :
+    toCircFresh ab mb an (measP2Leaf q) = some (measP2Circ ab mb an q) := by rfl
+
+
+def measP1Leaf : PPMSymN :=
+  .measP [ { qubit := .lit 0, kind := PKind.x, reg := PReg.anc } ]
+         { idx := .lit 0, reg := CReg.m }
+
+def measP1Circ (ab mb an : GExpr) : Circ :=
+  .seq (.seq .skip (.H (.add ab (.lit 0))))                                       -- pre  (to Z)
+    (.seq (.seq .skip (.CX (.add ab (.lit 0)) an))                                -- lad
+      (.seq (.measure an (.add mb (.lit 0)))
+        (.seq (.seq .skip (.CX (.add ab (.lit 0)) an))                            -- unl
+          (.seq .skip (.H (.add ab (.lit 0)))))))                                 -- post (from Z)
+
+theorem measP1Leaf_toCirc (ab mb an : GExpr) :
+    toCircFresh ab mb an measP1Leaf = some (measP1Circ ab mb an) := by rfl
+
 
 /-- The joint-axis `measP` leaf, with the SOURCE record name left as a parameter.  ⚠ `idx` is the
 name the source program writes (`m[0]` everywhere in this corpus); the compiled wire is chosen by
@@ -248,7 +292,7 @@ def hCellSymFlat (q : GExpr) : PPMSymN := rotZCont q (rotXCont q (quarterRotZSym
 
 /-- ★★★★★★ **AND IT IS THE FILE'S OWN LOOP BODY.**  `decide`, against the parse. -/
 theorem dj_loop_body_is_hCellSymFlat :
-    firstLoopBody PrimerMz.djQppm.prog = some (hCellSymFlat (.var "i")) := by decide
+    firstLoopBody djQppm.prog = some (hCellSymFlat (.var "i")) := by decide
 
 
 
@@ -303,7 +347,7 @@ set_option maxHeartbeats 1000000 in
 at 200k heartbeats walking `find?` over twelve gadgets.  The pin is real; only the budget was
 wrong. -/
 theorem dj_nparH_body :
-    (PrimerMz.djQppm.gadgets.find? (fun g => g.name == "nparH")).map (fun g => g.body)
+    (djQppm.gadgets.find? (fun g => g.name == "nparH")).map (fun g => g.body)
       = some (.forRange "i" (.lit 0) (.var "n")
                 (hCellSymFlat (.add (.var "base") (.var "i")))) := rfl
 

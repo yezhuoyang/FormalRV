@@ -1,7 +1,7 @@
 # THE SPECIFICATION SYNTAX — a design, not yet an implementation
 
 **Status 2026-08-19: PROPOSAL.** Nothing here is built. Where this document and
-`Exercise/Parser.lean` disagree today, the parser wins trivially — it has no spec syntax at all.
+`FormalRV/QParamSpec/Parser.lean` disagree today, the parser wins trivially — it has no spec syntax at all.
 
 **Goal (owner, 2026-08-19):** a human-readable, textbook-style specification syntax living
 *in the `.prog` file beside the program it describes*, Dafny-shaped, using Dirac / summation /
@@ -21,7 +21,7 @@ something is, and there is exactly one honest answer, because **the program alre
         THE PROGRAM (shipped, working)              THE SPEC (this design)
         ─────────────────────────────               ──────────────────────
   text  Exercise/programs/DJ.prog                   the SAME file
-    │   Exercise.Parser.parseFile                   the SAME parser
+    │   FormalRV.QParamSpec.Parser.parseFile                   the SAME parser
     ▼
   DATA  Circ                    (an inductive)      SProp / SExpr / SState  (inductives)
     │   ToExpr Circ             (FromProg.lean:96)  ToExpr SProp            (new, same style)
@@ -39,7 +39,7 @@ generic over every spec — exactly as `Circ.toBaseCom` is written once and gene
 program. No `dj_W`, no `dj_S`, no `dj_A`, no `dj_R_count` is written in Lean ever again; each
 becomes a projection of parsed data.
 
-⇒ **`Exercise/Spec/DJ.lean`'s seven spec definitions get DELETED and become text in `DJ.prog`.**
+⇒ **`FormalRV/QParamSpec/DJ.lean`'s seven spec definitions get DELETED and become text in `DJ.prog`.**
 That deletion is the deliverable and the acceptance test. If at the end of this work a `def dj_S`
 still exists in Lean, the work failed.
 
@@ -200,7 +200,7 @@ matters and carries no side condition.
 ⚠ **INJECTIVITY IS A NON-VACUITY GUARD, NOT A SIDE CONDITION.** Nothing in the denotation needs
 `Σ x<2^n. |x⟩_A` to have `2^n` *distinct* terms — but if it does not, the sum silently collapses to
 a shorter one. `bandAssign_inj` is the shipped "anti-collapse" theorem
-([Ex1_ParallelH.lean:211](../FormalRV/Lang/Ex1_ParallelH.lean#L211)). ⇒ **auto-emit it** (§6) for
+([Ex1_ParallelH.lean:211](../FormalRV/QParam/Ex1_ParallelH.lean#L211)). ⇒ **auto-emit it** (§6) for
 every `Σ` over a band, rather than making the author write it.
 
 ★★★ **THE TENSOR IS NOT A TENSOR, AND THIS IS THE DESIGN'S CENTRAL TECHNICAL COMMITMENT.**
@@ -244,7 +244,7 @@ spec djOracle:
   requires  n + 1 <= dim
             -- ⚠ CORRECTED BY THE CENSUS.  This line read `0 < n and a < 2^n`; NO oracle-level
             --   theorem consumes either.  `a < 2^n` is consumed EXACTLY ONCE in the whole
-            --   column, at the LAST step of the PROGRAM's S.  See SpecTem/10_DJ.prog.
+            --   column, at the LAST step of the PROGRAM's S.  See FormalRV/QParamSpec/Corpus/DJ/10_DJ.prog.
   assumes   none
   ensures   forall x < 2^n:
               {{ |x⟩_q[0,n) ⊗ |−⟩_q[n] }}
@@ -317,7 +317,7 @@ measures. That is forced, not chosen (§5.1).
 
 ## §2 THE LEAN ARCHITECTURE
 
-Four new inductives, **all under `Exercise/`, none in the frozen tree.**
+Four new inductives, **all under `FormalRV/QParamSpec/`, none in the frozen tree.**
 
 | type | purpose | notes |
 |---|---|---|
@@ -334,8 +334,8 @@ untouched.
 
 ### 2.1 The denotation — the one piece of hand-written Lean
 
-New leaf module `Exercise/Spec/SpecAST.lean`, containing **only** `Prop`- and value-valued `def`s
-(so `check_semantics_rails.py`'s ratchet is satisfied even when `Exercise/` is brought inside
+New leaf module `FormalRV/QParamSpec/SpecAST.lean`, containing **only** `Prop`- and value-valued `def`s
+(so `check_semantics_rails.py`'s ratchet is satisfied even when `FormalRV/QParamSpec/` is brought inside
 `SCAN_DIRS` — which it is not today, a known hole):
 
 ```lean
@@ -372,7 +372,7 @@ silent omission ([FromProg.lean:36-38](FromProg.lean#L36-L38)). Then `spec_def n
 identical in shape to `prog_def`. Three details are load-bearing and all three are already
 verified in the shipped code:
 
-- the hard-coded `"Exercise/"` prefix ([FromProg.lean:125](FromProg.lean#L125)) — builds run from
+- the hard-coded `"FormalRV/QParamSpec/"` prefix ([FromProg.lean:125](FromProg.lean#L125)) — builds run from
   the repo root;
 - **`addAndCompile`, not `addDecl`** — otherwise `#eval`/`#guard` fail with "Failed to find LCNF
   signature" and every consumer becomes `noncomputable`;
@@ -394,12 +394,12 @@ noncomputable def specOf (ss : List SpecDecl) (unit : String)
     (prog : Circ) (genv : GadgetEnv) (aenv : ArrEnv) (o : Obligations) : GadgetSpec
 ```
 
-called as `specOf djSpecs "program" Exercise.Programs.dj …`, where `Exercise.Programs.dj` is the
+called as `specOf djSpecs "program" FormalRV.QParamSpec.Programs.dj …`, where `FormalRV.QParamSpec.Programs.dj` is the
 constant `prog_def` declared **from the same file**. The spec and the circuit are therefore the
 same parse *by construction* — this is the mechanised form of "a spec carries its circuit".
 
 ⚠ Add a `rfl` pin so the binding breaks **loudly** if the program moves.
-`Exercise/Spec/GroverRead.lean` was EXIT 0, every `#verify_clean` ACCEPT, every theorem true — and
+`FormalRV/QParamSpec/GroverRead.lean` was EXIT 0, every `#verify_clean` ACCEPT, every theorem true — and
 proved nothing, because its `hC` hypothesis had become unsatisfiable at `Programs.grover`.
 
 The eight *proof* fields stay a Lean-side `Obligations → GadgetSpec` function with slot pins for
@@ -566,7 +566,7 @@ prerequisite, not a follow-up.**
 syntactically. Everything in the spec must be independent from Lean and well defined explicitly."*
 
 An earlier draft of this section proposed `SProp.cite (name : String) (args : List SExpr)`, an
-elaborator-resolved reference to any Lean declaration. **It is deleted.** The `SpecTem/` census used
+elaborator-resolved reference to any Lean declaration. **It is deleted.** The `QParamSpec/` census used
 it **157 times** across 8 files, which is the evidence that it was not a pressure valve but
 load-bearing structure — a grammar that names Lean is not a specification language, it is a
 bibliography.
@@ -693,7 +693,7 @@ These are compiled facts about the current tree, not pessimism. Each would have 
    every loop bound. `depth:` and `width:` can therefore only ever be a ∀-quantified family of
    measurements on elaborated circuits — a different altitude from `cliff:`. Three of five
    exercises already carry this weakening and label it `⚠ELAB`. **Not repairable inside
-   `Exercise/`**: the fix is a symbolic `opSupports`, and `FormalRV/` is frozen.
+   `FormalRV/QParamSpec/`**: the fix is a symbolic `opSupports`, and `FormalRV/` is frozen.
 
 4. **Loop invariants at intermediate points are not attachable.** `elabAt` **is**
    `Circ.instantiate`, which unrolls every `forRange` into a `.seq` chain — the elaborated term has
@@ -751,20 +751,20 @@ New refusals: `specMissingCategory`, `specUnknownKey`, `specFreeVar`, `specSlotO
 
 **Three CI facts that constrain the whole design:**
 
-- `check_one_grammar.py` fails on a second `parseFile` or `render`/`renderFile` under `Exercise/`
-  **even if never called** — verified. ⇒ the spec parser lives *inside* `Exercise/Parser.lean` as
+- `check_one_grammar.py` fails on a second `parseFile` or `render`/`renderFile` under `FormalRV/QParamSpec/`
+  **even if never called** — verified. ⇒ the spec parser lives *inside* `FormalRV/QParamSpec/Parser.lean` as
   `private` helpers named `parseSpecBlock`/`parseSProp`/`parseSExpr`, and prints from
-  `Exercise/Show.lean`.
+  `FormalRV/QParamSpec/Show.lean`.
 - `Show.roundTrips`'s comparison tuple ([Show.lean:155-162](Show.lean#L155-L162)) must gain
   `f.specs == f2.specs`. Without it **the printer can silently drop a spec** and the gate cannot
   see it. Unprintable shapes emit `<<UNPRINTABLE>>` so the round-trip goes RED rather than emitting
   plausible-looking illegal text.
-- The acceptance gate runs as **`lake env lean Exercise/SpecCheck.lean`, never `lake build`.**
+- The acceptance gate runs as **`lake env lean FormalRV/QParamSpec/SpecCheck.lean`, never `lake build`.**
   Lake's module trace is the source hash plus imports' traces; a `.prog` edit does not invalidate
   the olean of a module using `spec_def`, and `include_str` was measured and does **not** fix it.
   A stale `spec_def` means a **stale spec**, which is strictly worse than a stale program.
 - `check_prog_sole_source.py` gets a sibling, `check_spec_sole_source.py`, refusing any Lean
-  `def <x>_W/_S/_A/_R_count/_R_depth/_N_moves/_N_false_at` under `Exercise/`. As with its model,
+  `def <x>_W/_S/_A/_R_count/_R_depth/_N_moves/_N_false_at` under `FormalRV/QParamSpec/`. As with its model,
   this cannot be a Lean theorem — "no Lean definition of `dj_S` exists" is a statement about source
   text.
 
@@ -796,7 +796,7 @@ parse → reflect → denote, and it either works in a week or it does not work.
    the whole program", that model is refuted by `htriple_cif`, and it is better to know now.
    Phases 1–5 deliver the Dafny-shaped goal *completely* without it.
 2. **Scope creep into a fourteenth semantics.** `check_semantics_rails.py`'s ratchet may only
-   shrink, and it does **not** scan `Exercise/` — a known hole. This design must be built as if it
+   shrink, and it does **not** scan `FormalRV/QParamSpec/` — a known hole. This design must be built as if it
    did: `SpecAST.lean` defines `Prop`s and values only, never a `Circ → <semantic object>` map.
 3. **Picking one Born read-off and one cleanliness spelling breaks existing proofs** in whichever
    lanes lose the coin-toss. Budget the agreement theorems; do not assume `simp` closes them.
@@ -820,11 +820,11 @@ parse → reflect → denote, and it either works in a week or it does not work.
 
 ---
 
-## §10 ⚠⚠ WHAT THE `SpecTem/` CENSUS REFUTED — corrections to this document
+## §10 ⚠⚠ WHAT THE `QParamSpec/` CENSUS REFUTED — corrections to this document
 
-`SpecTem/` transcribes **110 units across 8 columns** — all five exercises, both Gidney programs,
+`QParamSpec/` transcribes **110 units across 8 columns** — all five exercises, both Gidney programs,
 and a 12-gadget primer — every line anchored to a shipped `file:line`. It found **167 gaps**.
-Synthesis: [`SpecTem/99_GAPS.md`](../SpecTem/99_GAPS.md). This section records what it proved
+Synthesis: [`FormalRV/QParamSpec/QParam/99_GAPS.md`](../QParamSpec/99_GAPS.md). This section records what it proved
 **wrong in this document**. Nothing below is a plan; it is an erratum.
 
 ### 10.1 ⚠⚠ WITHDRAWN — "§3.5 widens the probability grammar for Gidney21/25"
@@ -907,7 +907,7 @@ therefore has no business knowing whether a proof exists. But `refused` says exa
 *"nobody has established this yet"* — which is the state of the **proof effort**, not a property of
 the **program**.
 
-The tell is in the files themselves. `SpecTem/10_DJ.prog` carried
+The tell is in the files themselves. `FormalRV/QParamSpec/Corpus/DJ/10_DJ.prog` carried
 
 ```
   depth:  refused because … on that object the value is
@@ -973,7 +973,7 @@ soundness risk, which is a better trade only if the checking is real.
 
 ### 11.7 THE DEEPER LESSON
 
-`SpecTem/` was built as a **transcription of what the repo has proved**, which made it a proof
+`QParamSpec/` was built as a **transcription of what the repo has proved**, which made it a proof
 ledger wearing spec syntax — that is *why* it was 435 refusals deep. Written as specifications, the
 files get **fuller, shorter and more useful**, and the gaps move to where they belong. The owner's
 question exposed a framing error, not a notation preference.
@@ -1060,7 +1060,7 @@ values. What changed is that the two lines the author could not honestly fill ar
 for every symbol, and clear precedence or associativity rule."* Confirmed on the symbol set:
 `∧ ∨ ¬ ∀ ∃ → ↔ ⊕ ⊗ Σ Π •`.
 
-Definitive grammar: [`SpecTem/00_GRAMMAR.md`](../SpecTem/00_GRAMMAR.md). Four changes, each forced
+Definitive grammar: [`FormalRV/QParamSpec/QParam/00_GRAMMAR.md`](../QParamSpec/00_GRAMMAR.md). Four changes, each forced
 by a defect an audit found in the previous draft.
 
 ### 13.1 ⚠⚠ EVERY OPERATOR IS NOW EXACT — this fixes FALSE CLAIMS, not a style complaint

@@ -64,10 +64,12 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from .expr import Affine, Expr
-from .parametric import (SYSCALLS, check_board, check_factories, allocated_patches,
+from .parametric import (SYSCALLS, check_board, check_decoder, check_routing, allocated_patches,
                          checks_for,
                          check_provenance,
+                         NEEDS_ALLOCATION, NEEDS_COLOCATION,
                          effective_factory_period,
+                         routing_load,
                          Loop, Machine, Op, Report, VMError)
 from .poly import Poly, sum_over
 from .solver import UNSAT, Constraint, Domain, Undecided, solve
@@ -215,7 +217,7 @@ def collect_sites(prog, M: Machine, env: dict, dom: Domain, base: Affine, out: l
             if not dom.nonempty():
                 counter[0] += 1
                 continue                          # an empty enclosing loop: never reached
-            dur = M.dur(item.kind)                # ⚠ ZeroDuration, in program order, like expand
+            dur = M.dur_of(item.kind, len(item.qubits))   # ⚠ ZeroDuration, in program order
             at = linearise(item.at, dom, env, f"op {counter[0]} start time")
             qs = tuple(linearise(q, dom, env, f"op {counter[0]} qubit {i}")
                        for i, q in enumerate(item.qubits))
@@ -253,13 +255,26 @@ def _count(prog, M: Machine, env: dict, dom: Domain) -> dict:
     trip counts; for a triangular nest it is the only way to get the number at all."""
     acc: dict = {}
     qcyc = Poly()
+    rbits = Poly()
+    wbits = Poly()
     for item in prog:
         if isinstance(item, Op):
             acc[item.kind] = acc.get(item.kind, Poly()) + Poly.const(1)
+            # ⚠ THE DECLARED RECORD BANDS RIDE ON THE SAME SUMMATION as the occupancy integral, so
+            # they are exact over a triangular nest too.  A band length may be an expression in the
+            # loop variables; `linearise` refuses anything this engine cannot sum exactly rather
+            # than approximating it.
+            for b, into in ((item.reads, "r"), (item.writes, "w")):
+                for band in b:
+                    ln = linearise(band.length, dom, env, "record band length")
+                    if into == "r":
+                        rbits = rbits + Poly.of_affine(ln)
+                    else:
+                        wbits = wbits + Poly.of_affine(ln)
             # Occupancy integrated over time rides on the SAME summation, so it is exact over a
             # triangular nest too — where a per-site "trips x weight" product would not be, because
             # a site inside `for k in 0 ..< i` has no single trip count.
-            qcyc = qcyc + Poly.const(len(item.qubits) * M.dur(item.kind))
+            qcyc = qcyc + Poly.const(len(item.qubits) * M.dur_of(item.kind, len(item.qubits)))
         elif isinstance(item, Loop):
             lo = linearise(item.lo, dom, env, "loop lower bound")
             hi = linearise(item.hi, dom, env, "loop upper bound")
@@ -271,14 +286,16 @@ def _count(prog, M: Machine, env: dict, dom: Domain) -> dict:
             lob, hib = dom.bounds_of(lo), dom.bounds_of(hi)
             inner = dom.with_var(item.var, (lob[0], hib[1] - 1),
                                  bound_cons(item.var, lo, hi))
-            body, bq = _count(item.body, M, env, inner)
+            body, bq, br, bw = _count(item.body, M, env, inner)
             lp, hp = Poly.of_affine(lo), Poly.of_affine(hi)
             for kind, bp in body.items():
                 acc[kind] = acc.get(kind, Poly()) + sum_over(bp, item.var, lp, hp)
             qcyc = qcyc + sum_over(bq, item.var, lp, hp)
+            rbits = rbits + sum_over(br, item.var, lp, hp)
+            wbits = wbits + sum_over(bw, item.var, lp, hp)
         else:
             raise Unsupported(f"unknown program node {item!r}")
-    return acc, qcyc
+    return acc, qcyc, rbits, wbits
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -420,8 +437,20 @@ def _materialize(p: Prof) -> Prof:
     raise Unsupported(f"cannot materialize profile {type(p).__name__}")
 
 
+#: Selectors for `_profile`.  ⚠ A SELECTOR IS A PREDICATE ON THE `Op`, NOT A KIND STRING, because
+#: the routing demand is not a property of the opcode alone: a `measure` naming one site is
+#: transversal and a `measure` naming three is a merge through a corridor (`routing_load`).  The
+#: kind-string form is kept as `_by_kind`, so `peak_by_kind` is unchanged.
+def _by_kind(kind: str):
+    return lambda op: op.kind == kind
+
+
+def _is_routing(op) -> bool:
+    return routing_load(op.kind, len(op.qubits)) > 0
+
+
 def _profile(prog, M: Machine, env: dict, dom: Domain, base: int, varying: list,
-             select: str | None = None) -> Prof:
+             select=None, weight=None) -> Prof:
     """⚠ `dom` must carry the ENCLOSING loop variables with their real ranges.  It is not
     decoration: with an empty domain, `linearise` folds a loop variable into the constant as if it were
     an unbound parameter worth 0, so an `at` that varies per trip is silently read as `at(0)` and
@@ -435,15 +464,25 @@ def _profile(prog, M: Machine, env: dict, dom: Domain, base: int, varying: list,
     for item in prog:
         if isinstance(item, Op):
             at = _const(linearise(item.at, dom, env, "op start time"), "an op's start time")
-            if select is not None and item.kind != select:
+            if select is not None and not select(item):
                 continue          # a filtered-out op contributes no breakpoints at all, so it
                 #                   cannot distort the span the disjointness test uses
             s = base + at
-            d = M.dur(item.kind)
+            d = M.dur_of(item.kind, len(item.qubits))
             # With a selector the counter is OPS, not qubits: `peak_by_kind['request_magic']` is how
             # many factories must run at once.  No disjointness argument is needed for that — ops
             # simply add — which is why it is a separate walk rather than a field of the main one.
-            w = 1 if select is not None else len(item.qubits)
+            #
+            # ⚠ `weight` EXISTS BECAUSE A HARD-CODED 1 WAS A LATENT ENGINE DIVERGENCE.  This read
+            # `w = 1 if select is not None else len(item.qubits)`, so the routing walk took only the
+            # SIGN of `routing_load` while the expander (parametric.py: `w = routing_load(...)`)
+            # took its VALUE.  The two agreed only because the shipped model returns 0 or 1 — and
+            # `routing_load`'s own docstring contemplates the refinement that breaks it ("a `k`-patch
+            # merge arguably needs `k-1` corridor segments").  MEASURED under that refinement, on one
+            # 5-site merge: expander 4, summarizer 1.  `difftest` could never have caught it,
+            # because no generator can make the current `routing_load` return more than 1.
+            w = (weight(item) if weight is not None
+                 else (1 if select is not None else len(item.qubits)))
             parts.append(PExplicit.of([(s, w, 1 if item.logical else 0),
                                        (s + d, -w, -1 if item.logical else 0)]))
         elif isinstance(item, Loop):
@@ -748,7 +787,7 @@ def summarize(prog, M: Machine, env: dict | None = None) -> Report:
     # ⚠ THE ORDER MATTERS AND IS NOT COSMETIC.  `difftest` compares the fault KIND, so if the two
     # engines check in different orders a program that violates two things reports differently and
     # the comparison fails.  This is the expander's order in `parametric.run`, verbatim:
-    # alias -> conflict -> board -> distance -> syndrome flow -> magic.
+    # alias -> conflict -> board -> factory -> distance -> reaction -> decode -> magic -> syndrome -> decoder -> routing.
     distinct = _union_size([_image(q, s.dom) for s in sites for q in s.qubits])
     check_board(M, distinct)
     _check_factory_ownership_symbolic(M, sites)
@@ -756,7 +795,20 @@ def summarize(prog, M: Machine, env: dict | None = None) -> Report:
     check_distance_rounds(M, [type("E", (), {"kind": s_.kind, "start": 0, "end": s_.dur})()
                               for s_ in sites])
     _check_reaction_symbolic(sites, M)
+    # ⚠ CO-LOCATION IS NOT LIFTED, IT IS REFUSED.  `check_colocation` is a stateful walk over
+    # operand GROUPS in time order — routing A to C silently dissolves the A-B group — and lifting
+    # that from one loop body to `R` trips is the same class of argument that was UNSOUND for the
+    # decode backlog and cost 89 mismatches on 800 random programs before it was narrowed. Rather
+    # than repeat it, this engine declines the program and the caller falls back to the expander,
+    # which is exact by construction. `Unsupported` is not a fault: it is this engine saying the
+    # program is outside its method.
     _check_causality(sites, M, env)
+    # ⚠ AFTER `_check_causality`, NOT BEFORE.  `causality.check` runs syndrome flow and THEN
+    # allocation, so a program that is both over-backlogged and un-allocated must be reported
+    # as `DecodeOverdue` by BOTH engines.  Placed first, this raised `NotAllocated` and
+    # `test_both_engines_agree_under_every_perturbation` caught the disagreement on the
+    # `transit` probe.  Fault ORDER is part of the contract, not a detail.
+    _check_alloc_route_symbolic(prog, M, env)
     _check_magic_supply_symbolic(sites, M)
 
     varying = [False]
@@ -773,16 +825,14 @@ def summarize(prog, M: Machine, env: dict | None = None) -> Report:
             f"{peak_syn:,} checks/cycle over all {patches:,} allocated patches exceeds the link "
             f"capacity of {M.syndrome_bandwidth:,}")
 
-    S = M.decoder_service
-    if S is not None and peak_syn > S:
-        rate = peak_syn - S
-        Q = M.decoder_queue if M.decoder_queue is not None else 0
-        raise VMError(
-            "DecoderOverflow",
-            f"{peak_syn:,} checks/cycle arrive against a service of {S:,}; the backlog grows by "
-            f"{rate:,} per cycle and passes the queue of {Q:,} at cycle {Q // rate + 1:,}")
+    # ⚠ THE HORIZON IS COMPUTED HERE, NOT AT THE END, because `check_decoder` now reads it: a run
+    # that finishes before the backlog passes the queue has not overflowed.  This is the SAME
+    # expression that becomes `total_cycles` below, and it must stay the same expression — the two
+    # engines' agreement on `total_cycles` is what makes the shared queue model meaningful.
+    horizon = max(s.dom.bounds_of(s.start)[1] + s.dur for s in sites)
+    check_decoder(M, peak_syn, horizon)
 
-    counts, qcyc = _count(prog, M, env, Domain())
+    counts, qcyc, rbits, wbits = _count(prog, M, env, Domain())
     events_by_kind = {k: v.as_int() for k, v in counts.items() if v.as_int()}
     # ⚠ GLOBAL SUPPLY BOUND — sound and base-independent.  Production over the whole run cannot
     # exceed `initial + horizon / effective_period`, so consuming more than that is starvation
@@ -801,19 +851,28 @@ def summarize(prog, M: Machine, env: dict | None = None) -> Report:
 
     peak_by_kind = {}
     for kind in events_by_kind:
-        peak_by_kind[kind] = _profile(prog, M, env, Domain(), 0, [False], kind).peak_q
-    check_factories(M, peak_by_kind)
+        peak_by_kind[kind] = _profile(prog, M, env, Domain(), 0, [False], _by_kind(kind)).peak_q
+    # ⚠ ROUTING NEEDS ITS OWN WALK, and it cannot be recovered from `peak_by_kind`.  A corridor is
+    # charged per multi-site MERGE, so `peak_by_kind['measure']` counts single-patch measurements
+    # that occupy nothing, and summing the routing kinds' peaks would over-count anyway (kinds need
+    # not peak together).  Same profile machinery, one predicate.
+    peak_route = _profile(prog, M, env, Domain(), 0, [False], _is_routing,
+                          weight=lambda op: routing_load(op.kind, len(op.qubits))).peak_q
+    check_routing(M, peak_route)
     return Report(
         qubit_cycles=qcyc.as_int(),
+        decoded_parity_bits=rbits.as_int(),
+        extracted_parity_bits=wbits.as_int(),
         peak_by_kind=peak_by_kind,
         events_by_kind=events_by_kind,
         peak_qubits=prof.peak_q,
         distinct_qubits=distinct,
-        total_cycles=max(s.dom.bounds_of(s.start)[1] + s.dur for s in sites),
+        total_cycles=horizon,
         events=sum(events_by_kind.values()),
         syscalls=sum(n for k, n in events_by_kind.items() if k in SYSCALLS),
         peak_syndrome_per_cycle=peak_syn,
         peak_live_logical=prof.peak_l,
+        peak_routing=peak_route,
     )
 
 
@@ -873,6 +932,133 @@ def _classes_are_independent(classes) -> bool:
             except Undecided:
                 return False
     return True
+
+
+
+def _wire_id(q) -> str:
+    """Syntactic identity of a site.  Two ops name the SAME wire iff they name the same expression."""
+    return q.pretty() if hasattr(q, "pretty") else str(q)
+
+
+def _mentions(expr_txt: str, var: str) -> bool:
+    import re as _re
+    return _re.search(r"" + _re.escape(var) + r"", expr_txt) is not None
+
+
+def _check_alloc_route_symbolic(prog, M, env) -> None:
+    """⚠ ALLOCATION AND CO-LOCATION, WITHOUT EXPANDING — because otherwise they are UNREACHABLE.
+
+    The expander checks these exactly, by walking every event in time order.  It cannot run at the
+    scale that matters: the flagship is super-cubic in the register size (measured: R=64 gives
+    1,115,520 events in 7.7 s, and RSA-2048 is R=4096).  So if this engine merely REFUSED whenever a
+    machine declared what routing and allocation cost — which is what it did when the checks first
+    landed — then declaring those costs would make the flagship unverifiable, and two checks that
+    cannot run on the only artifact anyone prices are not checks.  That is the exact vacuity this
+    file exists to avoid.
+
+    ⚠ THE ARGUMENT THAT MAKES ONE BODY ENOUGH.  Sites are identified SYNTACTICALLY: `q[i]` inside a
+    loop over `i` denotes a different wire every trip, and `q[0]` denotes the same one.  So:
+
+      * a wire whose expression MENTIONS the loop variable is fresh at every trip — nothing it
+        established survives into the next — so checking the body once IS checking every trip;
+      * a wire that does NOT mention it is the same wire at every trip, so whatever the body did to
+        it persists, and the body must be checked against the state it inherits.
+
+    On entry to a loop this drops exactly the loop-varying wires from the inherited state, and on
+    exit it drops whatever the body touched that varies.  Anything else — a wire that is neither
+    clearly per-trip nor clearly invariant — is REFUSED rather than guessed at.
+
+    ⚠ AND IT IS NARROWER THAN THE EXPANDER'S CHECK BY DESIGN.  Where they can disagree, this one
+    refuses; `difftest` then compares the expander against a fallback rather than against a guess."""
+    if M.alloc_latency_base is None and M.routing_latency_base is None:
+        return
+
+    def walk(items, fresh: set, zones: dict, loopvars: tuple) -> None:
+        for item in items:
+            if isinstance(item, Op):
+                ids = [_wire_id(q) for q in item.qubits]
+                if M.alloc_latency_base is not None and item.kind in NEEDS_ALLOCATION:
+                    for k in ids:
+                        if k not in fresh:
+                            raise VMError(
+                                "NotAllocated",
+                                f"{item.kind} uses {k}, which has not been made fresh at this "
+                                f"point in the program; emit an `alloc_ancilla` naming it first")
+                if M.routing_latency_base is not None and (
+                        item.kind in NEEDS_COLOCATION and len(ids) > 1):
+                    zs = [zones.get(k) for k in ids]
+                    if any(z is None for z in zs) or len(set(zs)) != 1:
+                        raise VMError(
+                            "NotColocated",
+                            f"{item.kind} acts jointly on {sorted(ids)}, which are not all in one "
+                            f"routing zone at this point; emit a `route` covering them first")
+                if item.kind == "alloc_ancilla":
+                    fresh.update(ids)
+                # ⚠ THE WIRES THE PROGRAM SAYS IT DESTROYS, not every operand of a merge.
+                fresh.difference_update(_wire_id(q) for q in item.consumes)
+                if item.kind == "route":
+                    g = frozenset(ids)
+                    for k in ids:
+                        zones[k] = g
+            elif isinstance(item, Loop):
+                v = item.var
+                # A wire mentioning `v` is a DIFFERENT wire each trip: nothing it established
+                # carries in, and nothing carries out.
+                inner_fresh = {k for k in fresh if not _mentions(k, v)}
+                inner_zones = {k: z for k, z in zones.items() if not _mentions(k, v)}
+                # A zone that MIXES loop-varying and invariant wires cannot be split soundly.
+                for k, z in list(inner_zones.items()):
+                    if any(_mentions(m, v) for m in z):
+                        raise Unsupported(
+                            f"a routing zone spans wires that do and do not vary with `{v}`, so "
+                            f"which trips share it is not a simple fibre")
+                # ⚠ SNAPSHOT THE INVARIANT STATE BEFORE THE BODY RUNS.  See below.
+                before_fresh = set(inner_fresh)
+                before_zones = dict(inner_zones)
+                walk(item.body, inner_fresh, inner_zones, loopvars + (v,))
+
+                # ⚠⚠ THE TRIP BOUNDARY, WHICH THIS ENGINE USED TO SKIP — AND THAT MADE THE FAST PATH
+                # THE UNSOUND ONE, the single thing summary.py must never be.
+                #
+                # Walking the body ONCE checks trip 0 against the state at loop ENTRY.  For a wire
+                # that MENTIONS `v` that is the whole story: every trip touches a different wire, so
+                # nothing carries over.  For a LOOP-INVARIANT wire it is not: whatever the body did
+                # to it is the state trip 1 starts from, and trip 1 was never checked.
+                #
+                # Measured exploit (found by an adversarial sweep, reproduced end to end): a body
+                # whose last op is `route [q0, q2]` moves q0 out of the (q0,q1) zone, so the NEXT
+                # trip's `request_magic [q0, q1]` is illegal.  The expander raised `NotColocated`;
+                # this engine ACCEPTED, and the CLI prefers this engine.
+                #
+                # The fix is the narrow one, matching `_check_causality`'s philosophy: if the body
+                # CHANGES any loop-invariant wire's state, the trips are not independent and one
+                # walk cannot stand for all of them -- so REFUSE and let the expander, which is
+                # exact, decide.  A body that leaves invariant state untouched (which is what a
+                # well-formed per-trip schedule does: allocate, route and use wires that carry the
+                # loop variable) is lifted as before, at full speed.
+                if inner_fresh != before_fresh or inner_zones != before_zones:
+                    changed = ((inner_fresh ^ before_fresh)
+                               | {k for k in set(inner_zones) | set(before_zones)
+                                  if inner_zones.get(k) != before_zones.get(k)})
+                    raise Unsupported(
+                        f"the body of `{v}` changes the allocation or routing state of "
+                        f"{sorted(changed)}, which do not vary with `{v}` — so trip 1 does not start "
+                        f"where trip 0 did and checking one body cannot stand for every trip")
+
+                # Whatever the body did to INVARIANT wires persists; to varying wires it does not.
+                for k in list(inner_fresh):
+                    if not _mentions(k, v):
+                        fresh.add(k)
+                for k in list(fresh):
+                    if _mentions(k, v):
+                        fresh.discard(k)
+                for k, z in inner_zones.items():
+                    if not _mentions(k, v):
+                        zones[k] = z
+            else:
+                raise Unsupported(f"unknown program node {item!r}")
+
+    walk(prog, set(), {}, ())
 
 
 def _check_causality(sites, M, env):

@@ -45,11 +45,27 @@ class FaultKind(str, Enum):
     SYNDROME_OVERFLOW = "SyndromeOverflow"
     DECODER_OVERFLOW = "DecoderOverflow"
     ROUTING_CONGESTION = "RoutingCongestion"
+    #: ⚠ A joint operation whose operands were never brought together.  `RoutingCongestion` caps how
+    #: many corridors are open AT ONCE and never makes a gate wait; this is the LATENCY half — the
+    #: gate is a fault until a `route` on exactly that operand group has completed.  Mechanism-free
+    #: by construction: transport on atoms/ions, an absorbed SWAP network on superconducting.
+    NOT_COLOCATED = "NotColocated"
+    #: ⚠ A qubit used before it was made fresh.  QEC RECYCLES ancilla — a measure destroys the
+    #: state and the next round needs it reset and repositioned — so allocation is a repeated cost,
+    #: not a prologue.  Its predecessor `request_ancilla` cost 1 cycle, was emitted by nothing and
+    #: enforced nothing.
+    NOT_ALLOCATED = "NotAllocated"
 
     # ── data causality ───────────────────────────────────────────────────────
     DECODE_OF_NOTHING = "DecodeOfNothing"
     ROUNDS_MISMATCH = "RoundsMismatch"
     DECODE_OVERDUE = "DecodeOverdue"
+    #: ⚠ The DECLARED syndrome is not what the declared code has generators for.  The program says
+    #: how many records it extracts (`-> [s[b:n]]`); this fires when that count is not a complete
+    #: extraction for the code.  Its predecessor `DecodePayloadOverrun` was RETIRED: it compared a
+    #: volume RECONSTRUCTED from `checks_per_round` against a reaction constant, so it checked the
+    #: model against itself and was invariant to what the listing actually transmits.
+    EXTRACTION_INCOMPLETE = "ExtractionIncomplete"
     MERGE_TOO_SHORT = "MergeTooShort"
     REACTION_VIOLATION = "ReactionViolation"
 
@@ -74,6 +90,12 @@ class FaultKind(str, Enum):
 #: Kinds that once existed and were DELETED, with why.  Kept so the name cannot quietly return to a
 #: document as if it were still a check.
 RETIRED = {
+    "DecodePayloadOverrun":
+        "compared a decode volume RECONSTRUCTED as rounds x patches x checks_per_round against a "
+        "reaction-model constant. Both sides came from the machine, so it checked the model against "
+        "itself: the figure was invariant to what the program actually transmits, which is the "
+        "defect it was written to catch. Replaced by ExtractionIncomplete, which reads the record "
+        "bands the listing DECLARES",
     "FactoryStarved":
         "unreachable once FactoryOutOfRange existed: every request_magic carries a factory= "
         "operand, an index outside [0, F) faults, and two concurrent requests on one index fault, "

@@ -10,7 +10,7 @@ params  d, W, addrBase, ancBase, posBase, posStride, ctrl
 arrays  T
 
 # ── THE SPEC FUNCTIONS ──────────────────────────────────────────────
-# Ported VERBATIM from `FormalRV/QParamSpec/QParam/40_Lookup.prog`.  ⚠ `xorLow` and `anyRowBit` are RECURSIVE — two
+# Ported VERBATIM from `FormalRV/QParamSpec/Corpus/Lookup/40_Lookup.prog`.  ⚠ `xorLow` and `anyRowBit` are RECURSIVE — two
 # source lines for ONE function, folded by `QParamParser.foldDefines`.
 define bit(e, k)                = (e >> k) % 2
 define wordPop(n, x)            = Σ m < n . bit(x, m)
@@ -132,7 +132,7 @@ spec program:
 
   outcomes  none
 
-  # ★ PORTED FROM `FormalRV/QParamSpec/QParam/40_Lookup.prog`.  ⚠ TWO KEYS OF THE CORPUS LINE ARE OMITTED — `ops`
+  # ★ PORTED FROM `FormalRV/QParamSpec/Corpus/Lookup/40_Lookup.prog`.  ⚠ TWO KEYS OF THE CORPUS LINE ARE OMITTED — `ops`
   # and `qubits`.  Neither is a key anything can CHECK (`QParamLayering.resKeyHasMeaning`), so
   # writing them would buy a free green obligation; the corpus's `posUsed(2^d, 0, W)` is still
   # parsed above, it just has no consumer.

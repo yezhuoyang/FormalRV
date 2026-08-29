@@ -1,96 +1,96 @@
 {
   "adder-correct": {
-    "file": "FormalRV/Lang/Ex2_AdderCorrect.lean",
+    "file": "FormalRV/QParam/Ex2_AdderCorrect.lean",
     "from": 91,
     "sha": "bab1d0bc3250a575",
     "to": 105
   },
   "adder-restores-carry": {
-    "file": "FormalRV/Lang/Ex2_AdderCorrect.lean",
+    "file": "FormalRV/QParam/Ex2_AdderCorrect.lean",
     "from": 118,
     "sha": "dd7ce6e12d0b39f2",
     "to": 125
   },
   "adder-verified": {
-    "file": "FormalRV/Lang/Ex2_AdderCorrect.lean",
+    "file": "FormalRV/QParam/Ex2_AdderCorrect.lean",
     "from": 127,
     "sha": "825921a278571a97",
     "to": 143
   },
   "and-cell": {
-    "file": "FormalRV/Lang/ExG_NestedShape.lean",
+    "file": "FormalRV/QParam/ExG_NestedShape.lean",
     "from": 112,
     "sha": "c8c66c2ab371487b",
     "to": 124
   },
   "arity-caller-loop": {
-    "file": "FormalRV/Lang/Ex5_CallCapture.lean",
+    "file": "FormalRV/QParam/Ex5_CallCapture.lean",
     "from": 658,
     "sha": "b6a37c7f0f8eba71",
     "to": 677
   },
   "arity-def": {
-    "file": "FormalRV/Lang/Ex5_CallCapture.lean",
+    "file": "FormalRV/QParam/Ex5_CallCapture.lean",
     "from": 612,
     "sha": "d052dc3ca1ed084f",
     "to": 614
   },
   "arity-long-drops": {
-    "file": "FormalRV/Lang/Ex5_CallCapture.lean",
+    "file": "FormalRV/QParam/Ex5_CallCapture.lean",
     "from": 689,
     "sha": "5da50ad9419ea8f9",
     "to": 695
   },
   "arity-reads-caller": {
-    "file": "FormalRV/Lang/Ex5_CallCapture.lean",
+    "file": "FormalRV/QParam/Ex5_CallCapture.lean",
     "from": 651,
     "sha": "6a521f786ca0ef78",
     "to": 656
   },
   "arity-short": {
-    "file": "FormalRV/Lang/Ex5_CallCapture.lean",
+    "file": "FormalRV/QParam/Ex5_CallCapture.lean",
     "from": 620,
     "sha": "ccb9b09fba5ab377",
     "to": 630
   },
   "arity-silent-default": {
-    "file": "FormalRV/Lang/Ex5_CallCapture.lean",
+    "file": "FormalRV/QParam/Ex5_CallCapture.lean",
     "from": 632,
     "sha": "9596970666a23912",
     "to": 642
   },
   "arity-zero": {
-    "file": "FormalRV/Lang/Ex5_CallCapture.lean",
+    "file": "FormalRV/QParam/Ex5_CallCapture.lean",
     "from": 679,
     "sha": "178802b46a19a9fa",
     "to": 687
   },
   "band-assign": {
-    "file": "FormalRV/Lang/Ex1_ParallelH.lean",
+    "file": "FormalRV/QParam/Ex1_ParallelH.lean",
     "from": 197,
     "sha": "35ee44a1ae4595fa",
     "to": 207
   },
   "band-assign-inj": {
-    "file": "FormalRV/Lang/Ex1_ParallelH.lean",
+    "file": "FormalRV/QParam/Ex1_ParallelH.lean",
     "from": 259,
     "sha": "a7657098a00c788b",
     "to": 280
   },
   "band-mat-oob": {
-    "file": "FormalRV/Lang/Ex1_ParallelH.lean",
+    "file": "FormalRV/QParam/Ex1_ParallelH.lean",
     "from": 364,
     "sha": "ce6ae2cda6d90c53",
     "to": 372
   },
   "band-mat-zeros": {
-    "file": "FormalRV/Lang/Ex1_ParallelH.lean",
+    "file": "FormalRV/QParam/Ex1_ParallelH.lean",
     "from": 420,
     "sha": "934a50317b7e6aa1",
     "to": 453
   },
   "band-spec": {
-    "file": "FormalRV/Lang/ExC_MeasCif.lean",
+    "file": "FormalRV/QParam/ExC_MeasCif.lean",
     "from": 547,
     "sha": "960070f77a05d197",
     "to": 559
@@ -114,7 +114,7 @@
     "to": 232
   },
   "branch0-op": {
-    "file": "FormalRV/Lang/ExC_MeasCif.lean",
+    "file": "FormalRV/QParam/ExC_MeasCif.lean",
     "from": 200,
     "sha": "1e32bafa72f3d085",
     "to": 211
@@ -144,43 +144,43 @@
     "to": 265
   },
   "call-rule-wf": {
-    "file": "FormalRV/Lang/Ex5_CallCapture.lean",
+    "file": "FormalRV/QParam/Ex5_CallCapture.lean",
     "from": 802,
     "sha": "d604563e1bac1e9f",
     "to": 813
   },
   "call-rule-wf-fires": {
-    "file": "FormalRV/Lang/Ex5_CallCapture.lean",
+    "file": "FormalRV/QParam/Ex5_CallCapture.lean",
     "from": 815,
     "sha": "6aa7f08a33a5e411",
     "to": 826
   },
   "cap-def": {
-    "file": "FormalRV/Lang/Ex5_CallCapture.lean",
+    "file": "FormalRV/QParam/Ex5_CallCapture.lean",
     "from": 156,
     "sha": "7356c6715413117a",
     "to": 158
   },
   "cap-diverges": {
-    "file": "FormalRV/Lang/Ex5_CallCapture.lean",
+    "file": "FormalRV/QParam/Ex5_CallCapture.lean",
     "from": 215,
     "sha": "e8acd056b0f6cbf6",
     "to": 232
   },
   "cap-elab": {
-    "file": "FormalRV/Lang/Ex5_CallCapture.lean",
+    "file": "FormalRV/QParam/Ex5_CallCapture.lean",
     "from": 164,
     "sha": "f386805d661ce322",
     "to": 181
   },
   "cap-expand1": {
-    "file": "FormalRV/Lang/Ex5_CallCapture.lean",
+    "file": "FormalRV/QParam/Ex5_CallCapture.lean",
     "from": 183,
     "sha": "c959afff81f58c0a",
     "to": 198
   },
   "cell-alias-s-holds": {
-    "file": "FormalRV/Lang/ExG_NestedShape.lean",
+    "file": "FormalRV/QParam/ExG_NestedShape.lean",
     "from": 1319,
     "sha": "8c8de15e53fc0c4d",
     "to": 1324
@@ -360,31 +360,31 @@
     "to": 146
   },
   "defer-mz": {
-    "file": "FormalRV/Lang/Ex3_MeasUncompute.lean",
+    "file": "FormalRV/QParam/Ex3_MeasUncompute.lean",
     "from": 393,
     "sha": "0388a163c60beac5",
     "to": 395
   },
   "defines": {
-    "file": "FormalRV/Lang/Ex2_Adder.lean",
+    "file": "FormalRV/QParam/Ex2_Adder.lean",
     "from": 146,
     "sha": "e40ac4b8cb1d8a88",
     "to": 159
   },
   "depth-def": {
-    "file": "FormalRV/Lang/Elab.lean",
+    "file": "FormalRV/QParam/Elab.lean",
     "from": 486,
     "sha": "cbce362276052fa0",
     "to": 492
   },
   "depth-subste": {
-    "file": "FormalRV/Lang/Elab.lean",
+    "file": "FormalRV/QParam/Elab.lean",
     "from": 497,
     "sha": "7c3943627e259c8d",
     "to": 513
   },
   "depth-underestimates": {
-    "file": "FormalRV/Lang/Ex2_Adder.lean",
+    "file": "FormalRV/QParam/Ex2_Adder.lean",
     "from": 444,
     "sha": "79dabb5f27274e28",
     "to": 470
@@ -456,13 +456,13 @@
     "to": 613
   },
   "downfrom": {
-    "file": "FormalRV/Lang/Elab.lean",
+    "file": "FormalRV/QParam/Elab.lean",
     "from": 349,
     "sha": "17fb147944190d07",
     "to": 352
   },
   "downfrom-succ": {
-    "file": "FormalRV/Lang/Elab.lean",
+    "file": "FormalRV/QParam/Elab.lean",
     "from": 397,
     "sha": "60549a81ad9e894d",
     "to": 403
@@ -474,151 +474,151 @@
     "to": 1985
   },
   "elab-at": {
-    "file": "FormalRV/Lang/Elab.lean",
+    "file": "FormalRV/QParam/Elab.lean",
     "from": 86,
     "sha": "5ccca56db745b144",
     "to": 92
   },
   "elab-backwards": {
-    "file": "FormalRV/Lang/ExE_Loops.lean",
+    "file": "FormalRV/QParam/ExE_Loops.lean",
     "from": 215,
     "sha": "63d32333f836c58a",
     "to": 221
   },
   "elab-bound-outer": {
-    "file": "FormalRV/Lang/ExE_Loops.lean",
+    "file": "FormalRV/QParam/ExE_Loops.lean",
     "from": 223,
     "sha": "b6b31590c0f813f3",
     "to": 232
   },
   "elab-call": {
-    "file": "FormalRV/Lang/Elab.lean",
+    "file": "FormalRV/QParam/Elab.lean",
     "from": 197,
     "sha": "a0f3430660f1a310",
     "to": 216
   },
   "elab-call-of-defines": {
-    "file": "FormalRV/Lang/Ex2_Adder.lean",
+    "file": "FormalRV/QParam/Ex2_Adder.lean",
     "from": 202,
     "sha": "157cb2c17e4cb5ee",
     "to": 211
   },
   "elab-call-refuses": {
-    "file": "FormalRV/Lang/Elab.lean",
+    "file": "FormalRV/QParam/Elab.lean",
     "from": 298,
     "sha": "be6aa4fd26cf5658",
     "to": 320
   },
   "elab-call-rev": {
-    "file": "FormalRV/Lang/Elab.lean",
+    "file": "FormalRV/QParam/Elab.lean",
     "from": 218,
     "sha": "f610d29497c80421",
     "to": 254
   },
   "elab-call-unknown": {
-    "file": "FormalRV/Lang/Elab.lean",
+    "file": "FormalRV/QParam/Elab.lean",
     "from": 322,
     "sha": "5771fe56df701f00",
     "to": 332
   },
   "elab-embed-not-flat": {
-    "file": "FormalRV/Lang/Elab.lean",
+    "file": "FormalRV/QParam/Elab.lean",
     "from": 156,
     "sha": "6a934e20704c8e91",
     "to": 162
   },
   "elab-forrange": {
-    "file": "FormalRV/Lang/Elab.lean",
+    "file": "FormalRV/QParam/Elab.lean",
     "from": 357,
     "sha": "f3c47dfd259e3501",
     "to": 363
   },
   "elab-forrange-peel": {
-    "file": "FormalRV/Lang/Elab.lean",
+    "file": "FormalRV/QParam/Elab.lean",
     "from": 408,
     "sha": "a4b16deff1b35beb",
     "to": 419
   },
   "elab-fuel-zero": {
-    "file": "FormalRV/Lang/Elab.lean",
+    "file": "FormalRV/QParam/Elab.lean",
     "from": 99,
     "sha": "f282c9cedc9ee590",
     "to": 101
   },
   "elab-hlayer": {
-    "file": "FormalRV/Lang/Ex1_ParallelH.lean",
+    "file": "FormalRV/QParam/Ex1_ParallelH.lean",
     "from": 112,
     "sha": "a4407f2da1f5aa2c",
     "to": 131
   },
   "elab-hlayer-capture": {
-    "file": "FormalRV/Lang/Ex1_ParallelH.lean",
+    "file": "FormalRV/QParam/Ex1_ParallelH.lean",
     "from": 632,
     "sha": "e632c6f9c425d3eb",
     "to": 648
   },
   "elab-ite": {
-    "file": "FormalRV/Lang/Elab.lean",
+    "file": "FormalRV/QParam/Elab.lean",
     "from": 172,
     "sha": "f6716dc9c5175e0a",
     "to": 176
   },
   "elab-loops-unbound": {
-    "file": "FormalRV/Lang/ExE_Loops.lean",
+    "file": "FormalRV/QParam/ExE_Loops.lean",
     "from": 199,
     "sha": "aa7ad3880b69ac2f",
     "to": 213
   },
   "elab-saturates": {
-    "file": "FormalRV/Lang/Elab.lean",
+    "file": "FormalRV/QParam/Elab.lean",
     "from": 749,
     "sha": "54d1137d6bebceec",
     "to": 833
   },
   "elab-seq": {
-    "file": "FormalRV/Lang/Elab.lean",
+    "file": "FormalRV/QParam/Elab.lean",
     "from": 143,
     "sha": "18211391c7b55501",
     "to": 146
   },
   "ex2-forrangeh-needed": {
-    "file": "FormalRV/Lang/Ex2_Adder.lean",
+    "file": "FormalRV/QParam/Ex2_Adder.lean",
     "from": 397,
     "sha": "fa9a90be34a00acf",
     "to": 412
   },
   "ex2-fuel-trap": {
-    "file": "FormalRV/Lang/Ex2_Adder.lean",
+    "file": "FormalRV/QParam/Ex2_Adder.lean",
     "from": 444,
     "sha": "79dabb5f27274e28",
     "to": 470
   },
   "ex2-lowers": {
-    "file": "FormalRV/Lang/Ex2_Adder.lean",
+    "file": "FormalRV/QParam/Ex2_Adder.lean",
     "from": 371,
     "sha": "64f5868b86598a0f",
     "to": 390
   },
   "exi-adder-a": {
-    "file": "FormalRV/Lang/ExI_Adder.lean",
+    "file": "FormalRV/QParam/ExI_Adder.lean",
     "from": 472,
     "sha": "2bc858996a3749b7",
     "to": 485
   },
   "exi-depth-lower": {
-    "file": "FormalRV/Lang/ExI_Adder.lean",
+    "file": "FormalRV/QParam/ExI_Adder.lean",
     "from": 871,
     "sha": "b36a31d2a9194215",
     "to": 887
   },
   "exi-toffsupports": {
-    "file": "FormalRV/Lang/ExI_Adder.lean",
+    "file": "FormalRV/QParam/ExI_Adder.lean",
     "from": 794,
     "sha": "11cde02cfb94f32a",
     "to": 797
   },
   "exi-validlayering": {
-    "file": "FormalRV/Lang/ExI_Adder.lean",
+    "file": "FormalRV/QParam/ExI_Adder.lean",
     "from": 668,
     "sha": "4830d840b96889d9",
     "to": 672
@@ -684,31 +684,31 @@
     "to": 176
   },
   "ground-of-elab": {
-    "file": "FormalRV/Lang/Elab.lean",
+    "file": "FormalRV/QParam/Elab.lean",
     "from": 655,
     "sha": "aeda0e8add4c88a6",
     "to": 735
   },
   "hband-com": {
-    "file": "FormalRV/Lang/Ex1_ParallelH.lean",
+    "file": "FormalRV/QParam/Ex1_ParallelH.lean",
     "from": 158,
     "sha": "db1b06eed3ed8ff0",
     "to": 161
   },
   "hlayer": {
-    "file": "FormalRV/Lang/Ex1_ParallelH.lean",
+    "file": "FormalRV/QParam/Ex1_ParallelH.lean",
     "from": 78,
     "sha": "496d7126cc6e4d5a",
     "to": 80
   },
   "hlayer-cspec": {
-    "file": "FormalRV/Lang/Ex1_ParallelH.lean",
+    "file": "FormalRV/QParam/Ex1_ParallelH.lean",
     "from": 501,
     "sha": "e6abd60964bc1c6f",
     "to": 520
   },
   "hlayer-lowers": {
-    "file": "FormalRV/Lang/Ex1_ParallelH.lean",
+    "file": "FormalRV/QParam/Ex1_ParallelH.lean",
     "from": 183,
     "sha": "9e3d670fb39d5a40",
     "to": 190
@@ -720,19 +720,19 @@
     "to": 68
   },
   "is-ground": {
-    "file": "FormalRV/Lang/Elab.lean",
+    "file": "FormalRV/QParam/Elab.lean",
     "from": 448,
     "sha": "94a6c18c88496c5f",
     "to": 471
   },
   "iscuccaro-witness": {
-    "file": "FormalRV/Lang/Ex2_Adder.lean",
+    "file": "FormalRV/QParam/Ex2_Adder.lean",
     "from": 175,
     "sha": "183a4c4ed16cb5a2",
     "to": 180
   },
   "iscuccaroenv": {
-    "file": "FormalRV/Lang/Ex2_Adder.lean",
+    "file": "FormalRV/QParam/Ex2_Adder.lean",
     "from": 161,
     "sha": "5bc33242db147ec6",
     "to": 170
@@ -780,7 +780,7 @@
     "to": 458
   },
   "move-theorem": {
-    "file": "FormalRV/Lang/Ex3_MeasUncompute.lean",
+    "file": "FormalRV/QParam/Ex3_MeasUncompute.lean",
     "from": 578,
     "sha": "9866e2d90a7b9fce",
     "to": 585
@@ -810,13 +810,13 @@
     "to": 348
   },
   "naive-branches": {
-    "file": "FormalRV/Lang/Ex3_MeasUncompute.lean",
+    "file": "FormalRV/QParam/Ex3_MeasUncompute.lean",
     "from": 831,
     "sha": "302fd3d2292d3c17",
     "to": 876
   },
   "naive-s-fails": {
-    "file": "FormalRV/Lang/ExC_MeasCif.lean",
+    "file": "FormalRV/QParam/ExC_MeasCif.lean",
     "from": 999,
     "sha": "e69f048636140965",
     "to": 1035
@@ -828,25 +828,25 @@
     "to": 61
   },
   "nested-alias": {
-    "file": "FormalRV/Lang/ExG_NestedShape.lean",
+    "file": "FormalRV/QParam/ExG_NestedShape.lean",
     "from": 1344,
     "sha": "13df14b19666d7f0",
     "to": 1365
   },
   "nested-inhabited": {
-    "file": "FormalRV/Lang/ExG_NestedShape.lean",
+    "file": "FormalRV/QParam/ExG_NestedShape.lean",
     "from": 476,
     "sha": "f4582cf2e756f24c",
     "to": 490
   },
   "nested-wf": {
-    "file": "FormalRV/Lang/ExG_NestedShape.lean",
+    "file": "FormalRV/QParam/ExG_NestedShape.lean",
     "from": 454,
     "sha": "bdbb2839d08d60d3",
     "to": 474
   },
   "nested-zero-trip": {
-    "file": "FormalRV/Lang/ExG_NestedShape.lean",
+    "file": "FormalRV/QParam/ExG_NestedShape.lean",
     "from": 1247,
     "sha": "970f910b7c04be7d",
     "to": 1261
@@ -1068,7 +1068,7 @@
     "to": 274
   },
   "tobasecom-mz-stale": {
-    "file": "FormalRV/Lang/Ex3_MeasUncompute.lean",
+    "file": "FormalRV/QParam/Ex3_MeasUncompute.lean",
     "from": 491,
     "sha": "754cd15680bb2666",
     "to": 495
@@ -1092,49 +1092,49 @@
     "to": 61
   },
   "uncompute-channel": {
-    "file": "FormalRV/Lang/ExC_MeasCif.lean",
+    "file": "FormalRV/QParam/ExC_MeasCif.lean",
     "from": 329,
     "sha": "fdc9201bac093909",
     "to": 374
   },
   "uncompute-cheaper": {
-    "file": "FormalRV/Lang/ExC_MeasCif.lean",
+    "file": "FormalRV/QParam/ExC_MeasCif.lean",
     "from": 874,
     "sha": "2d43d87035512f31",
     "to": 904
   },
   "uncompute-spec": {
-    "file": "FormalRV/Lang/ExC_MeasCif.lean",
+    "file": "FormalRV/QParam/ExC_MeasCif.lean",
     "from": 152,
     "sha": "cb03929c081f69fb",
     "to": 171
   },
   "unroll-head": {
-    "file": "FormalRV/Lang/Elab.lean",
+    "file": "FormalRV/QParam/Elab.lean",
     "from": 345,
     "sha": "c6d799b697a07c68",
     "to": 347
   },
   "unroll-shapes": {
-    "file": "FormalRV/Lang/Elab.lean",
+    "file": "FormalRV/QParam/Elab.lean",
     "from": 341,
     "sha": "85f854bfc7e2ec61",
     "to": 343
   },
   "unrollasc-ne-head": {
-    "file": "FormalRV/Lang/Elab.lean",
+    "file": "FormalRV/QParam/Elab.lean",
     "from": 428,
     "sha": "28993e4a3cfb2c14",
     "to": 439
   },
   "unrollasc-succ": {
-    "file": "FormalRV/Lang/Elab.lean",
+    "file": "FormalRV/QParam/Elab.lean",
     "from": 380,
     "sha": "5b03b8b2340eca6e",
     "to": 385
   },
   "unrollhead-succ": {
-    "file": "FormalRV/Lang/Elab.lean",
+    "file": "FormalRV/QParam/Elab.lean",
     "from": 389,
     "sha": "c8dcd6de1ad693bb",
     "to": 393
@@ -1146,7 +1146,7 @@
     "to": 709
   },
   "vac-fuel-zero": {
-    "file": "FormalRV/Lang/Elab.lean",
+    "file": "FormalRV/QParam/Elab.lean",
     "from": 99,
     "sha": "f282c9cedc9ee590",
     "to": 101
@@ -1182,7 +1182,7 @@
     "to": 225
   },
   "writewires-misses": {
-    "file": "FormalRV/Lang/Ex3_MeasUncompute.lean",
+    "file": "FormalRV/QParam/Ex3_MeasUncompute.lean",
     "from": 474,
     "sha": "e8e536aac207f0dc",
     "to": 479

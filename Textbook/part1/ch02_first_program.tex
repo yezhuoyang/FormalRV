@@ -312,17 +312,17 @@ that parse:
 \leansnip[the file is the program]{prog-def}
 
 \noindent
-So \li{Exercise.Programs.dj} is the parse of \file{Exercise/programs/DJ.prog}. There is no
+So \li{FormalRV.QParamSpec.Programs.dj} is the parse of \file{Exercise/programs/DJ.prog}. There is no
 hand-written Lean term for it to disagree with. A continuous-integration step refuses one from
 creeping back --- and note that this particular guarantee \emph{cannot} be a Lean theorem, since
 ``no Lean definition of \li{dj} exists'' is a statement about the source text, not about any
 term in it.
 
 \begin{inthetree}[the pipeline, with no elaboration step in it]
-\file{Exercise/LANGUAGE.md} \S0 draws the whole route. The point it makes is that there is no
+\file{FormalRV/QParamSpec/LANGUAGE.md} \S0 draws the whole route. The point it makes is that there is no
 intermediate abstract syntax tree and no second grammar: the text parses \emph{directly} to
-\Circ{}. \file{Exercise/Show.lean} is the inverse printer, so a program can be round-tripped,
-and \file{Exercise/ParserCheck.lean} gates the pair.
+\Circ{}. \file{FormalRV/QParamSpec/Show.lean} is the inverse printer, so a program can be round-tripped,
+and \file{FormalRV/QParamSpec/ParserCheck.lean} gates the pair.
 \end{inthetree}
 
 \section{What the checker decides, and what it hands back}
@@ -438,7 +438,7 @@ protection at all, and say what property of the declaration your example exploit
 Place a gadget at offset zero three ways: \id{@ id()}, \id{@ shift(0)}, and as an
 \id{@ shift(0):} block. Predict which the parser accepts, and whether the accepted ones produce
 the same \Circ{} term. Explain why the block case differs from the call case.
-\solutionat{\file{Exercise/Core/Normalise.lean}, and \file{Exercise/LANGUAGE.md} \S4.}
+\solutionat{\file{FormalRV/QParamSpec/Core/Normalise.lean}, and \file{FormalRV/QParamSpec/LANGUAGE.md} \S4.}
 \end{exercise}
 
 \begin{exercise}[\diffA]
@@ -457,5 +457,5 @@ abstract oracle would need this fact anyway, and where it would have to appear.
 Run the checker on \file{DJ.prog} and read the residual obligations. One has the form
 $a < rec+n$, where $a$ is an $n$-bit oracle mask. Explain why this is not merely unproved but
 \emph{refutable}, and identify which part of the checker produced it.
-\solutionat{\file{Exercise/Parser.lean}; the discussion in \Cref{ch:syntax}.}
+\solutionat{\file{FormalRV/QParamSpec/Parser.lean}; the discussion in \Cref{ch:syntax}.}
 \end{exercise}

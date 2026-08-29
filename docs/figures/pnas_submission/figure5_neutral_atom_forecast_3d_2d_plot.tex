@@ -1,0 +1,100 @@
+% Input-ready PGFPlots figure for the paper.
+% Override \NeutralForecastData before \input if compiled elsewhere.
+\providecommand{\NeutralForecastData}{figure5_neutral_atom_forecast_data.csv}
+
+\definecolor{fAtoms}{HTML}{0072B2}
+\definecolor{fLatency}{HTML}{009E73}
+\definecolor{fService}{HTML}{56B4E9}
+\definecolor{fCultivation}{HTML}{CC79A7}
+\definecolor{fCCZ}{HTML}{E69F00}
+\definecolor{fSchedule}{HTML}{666666}
+\definecolor{fOverall}{HTML}{D55E00}
+
+\begin{tikzpicture}
+\begin{axis}[
+  name=forecast3d,
+  at={(0,0)}, anchor=south west,
+  width=10.9cm, height=7.7cm,
+  view={43}{24},
+  axis lines=box, clip=false,
+  title={(a) Checkable system thresholds},
+  title style={font=\small\bfseries,yshift=-1mm},
+  xlabel={Year}, ylabel={}, zlabel={},
+  x label style={font=\small},
+  extra description/.code={
+    \node[font=\small,anchor=north]
+      at (axis description cs:0.77,-0.105) {Conditional probability (\%)};
+  },
+  xmin=2025.85, xmax=2030.25,
+  xtick={2026,2027,2028,2029,2030},
+  scaled x ticks=false,
+  xticklabel={\pgfmathprintnumber[1000 sep={}]{\tick}},
+  xticklabel style={font=\scriptsize},
+  ymode=log, log basis y=10,
+  ymin=0.0001, ymax=100,
+  ytick={0.0001,0.001,0.01,0.1,1,10,100},
+  yticklabels={$10^{-4}$,$10^{-3}$,$10^{-2}$,$10^{-1}$,$1$,$10$,$100$},
+  yticklabel style={font=\scriptsize},
+  zmin=-0.25, zmax=6.35,
+  ztick={0,1,2,3,4,5,6},
+  zticklabels={Overall,$N\!\geq\!10$k,$L_d\!\leq\!10\,\mu$s,$R_d\!\geq\!10$M/s,$p_{cult}\!\geq\!.8$,$R_{CCZ}\!\geq\!1654$/s,$T\!\leq\!1$ wk},
+  zticklabel style={font=\scriptsize},
+  grid=major, major grid style={draw=black!15,line width=0.25pt},
+  tick align=outside, tick style={black!60},
+  every axis plot/.append style={line join=round},
+]
+\addplot3+[fAtoms,line width=1.05pt,mark=o,mark size=1.25pt]
+ table[x=year,y=atoms_10k,z expr=1,col sep=comma]{\NeutralForecastData};
+\addplot3+[fLatency,line width=1.05pt,mark=square,mark size=1.15pt]
+ table[x=year,y=decoder_latency_10us,z expr=2,col sep=comma]{\NeutralForecastData};
+\addplot3+[fService,line width=1.05pt,mark=triangle,mark size=1.35pt]
+ table[x=year,y=decoder_service_10m,z expr=3,col sep=comma]{\NeutralForecastData};
+\addplot3+[fCultivation,line width=1.05pt,mark=diamond,mark size=1.25pt]
+ table[x=year,y=cultivation_success_0p8,z expr=4,col sep=comma]{\NeutralForecastData};
+\addplot3+[fCCZ,line width=1.05pt,mark=pentagon,mark size=1.25pt]
+ table[x=year,y=ccz_delivery_1654,z expr=5,col sep=comma]{\NeutralForecastData};
+\addplot3+[fSchedule,line width=1.05pt,mark=*,mark size=1.15pt]
+ table[x=year,y=weekly_schedule,z expr=6,col sep=comma]{\NeutralForecastData};
+\addplot3+[fOverall,line width=2.8pt,mark=*,mark size=2.0pt]
+ table[x=year,y=overall,z expr=0,col sep=comma]{\NeutralForecastData};
+\node[font=\scriptsize\bfseries,text=fOverall,fill=white,inner sep=1.2pt,anchor=south west]
+ at (axis cs:2030,1.026,0) {1.03\%};
+\end{axis}
+
+\begin{axis}[
+  at={(11.25cm,0)}, anchor=south west,
+  width=6.4cm, height=7.7cm,
+  title={(b) One-week system admission},
+  title style={font=\small\bfseries,yshift=-1mm},
+  xlabel={Year}, ylabel={$P(E_y)$ (\%)},
+  x label style={font=\small}, y label style={font=\small},
+  xmin=2025.85, xmax=2030.15,
+  xtick={2026,2027,2028,2029,2030},
+  scaled x ticks=false,
+  xticklabel={\pgfmathprintnumber[1000 sep={}]{\tick}},
+  xticklabel style={font=\scriptsize},
+  ymode=log, log basis y=10,
+  ymin=0.000001, ymax=10,
+  ytick={0.000001,0.0001,0.01,1,10},
+  yticklabels={$10^{-6}$,$10^{-4}$,$10^{-2}$,$1$,$10$},
+  yticklabel style={font=\scriptsize},
+  grid=major, major grid style={draw=black!15,line width=0.25pt},
+  tick align=outside, tick style={black!60},
+]
+\addplot[name path=upper,draw=none]
+ table[x=year,y=optimistic,col sep=comma]{\NeutralForecastData};
+\addplot[name path=lower,draw=none]
+ table[x=year,y=conservative,col sep=comma]{\NeutralForecastData};
+\addplot[fOverall!18] fill between[of=upper and lower];
+\addplot[fOverall!55,densely dashed,line width=0.8pt]
+ table[x=year,y=optimistic,col sep=comma]{\NeutralForecastData};
+\addplot[fOverall!55,densely dashed,line width=0.8pt]
+ table[x=year,y=conservative,col sep=comma]{\NeutralForecastData};
+\addplot[fOverall,line width=2.7pt,mark=*,mark size=2pt]
+ table[x=year,y=overall,col sep=comma]{\NeutralForecastData};
+\node[font=\small\bfseries,text=fOverall,fill=white,inner sep=1.4pt,anchor=south east]
+ at (axis cs:2030,1.026) {1.03\%};
+\node[font=\scriptsize,text=black!60,anchor=south east]
+ at (axis cs:2030,3.2237438) {sensitivity: 0.21--3.22\%};
+\end{axis}
+\end{tikzpicture}

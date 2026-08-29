@@ -110,14 +110,14 @@
     },
     {
       "id": "prog-def",
-      "file": "Exercise/FromProg.lean",
+      "file": "FormalRV/QParamSpec/FromProg.lean",
       "from": "^/-- `prog_def name from",
       "to": "^\\s*\\| .error e => throwError",
       "_why": "Ch.2 — the command that makes the .prog FILE the definition, not a copy of it. Selected by REGION, not by `decl`: prog_def is a Lean `syntax` command, so there is no declaration head to anchor on."
     },
     {
       "id": "norm-e",
-      "file": "Exercise/Core/Normalise.lean",
+      "file": "FormalRV/QParamSpec/Core/Normalise.lean",
       "decl": "normE",
       "_why": "Ch.2 — why @ shift(0) and @ id() are the same placement."
     },
@@ -129,99 +129,99 @@
     },
     {
       "id": "parser-bare-call",
-      "file": "Exercise/Parser.lean",
+      "file": "FormalRV/QParamSpec/Parser.lean",
       "from": "ANYTHING ELSE IS A GADGET CALL",
       "to": "say so with `@ id\\(\\)",
       "_why": "Ch.2 — the parse error that makes placement mandatory, in the parser's own words."
     },
     {
       "id": "parser-measure",
-      "file": "Exercise/Parser.lean",
+      "file": "FormalRV/QParamSpec/Parser.lean",
       "from": "^    if t\\.startsWith \"measure \"",
       "count": 6,
       "_why": "Ch.2 — the measurement leaf. ⚠ CHANGED 2026-08-18: the surface was `measure q` with NO writable record index; it is now `measure q -> c[k]` and the program must name both. The prose in Ch.2 was rewritten to match."
     },
     {
       "id": "parser-slot",
-      "file": "Exercise/Parser.lean",
+      "file": "FormalRV/QParamSpec/Parser.lean",
       "decl": "parseSlot",
       "_why": "Ch.2 — `c[k]` is a classical register address, parsed positionally in exactly two places so it cannot be confused with an array read."
     },
     {
       "id": "dj-cost",
-      "file": "Exercise/Spec/DJ.lean",
+      "file": "FormalRV/QParamSpec/DJ.lean",
       "decl": "djCost",
       "_why": "Ch.2 — the R line, quoted. Do NOT paraphrase this: the obvious paraphrase ('2n+2 Hadamards') is wrong."
     },
     {
       "id": "dj-r-count",
-      "file": "Exercise/Spec/DJ.lean",
+      "file": "FormalRV/QParamSpec/DJ.lean",
       "decl": "dj_R_count",
       "_why": "Ch.2 / Ch.10 — R has NO side condition: the resource path is independent of the semantic one."
     },
     {
       "id": "dj-final",
-      "file": "Exercise/Spec/DJ.lean",
+      "file": "FormalRV/QParamSpec/DJ.lean",
       "decl": "dj_decides_constancy_final",
       "_why": "Ch.2 — the destination: what the whole chapter is building toward."
     },
     {
       "id": "dj-obligations",
-      "file": "Exercise/Spec/DJ.lean",
+      "file": "FormalRV/QParamSpec/DJ.lean",
       "decl": "DJObligations",
       "_why": "Ch.8 — the five spec categories as fields of a Prop-valued structure."
     },
     {
       "id": "vac-loopslive",
-      "file": "Exercise/Spec/DJ.lean",
+      "file": "FormalRV/QParamSpec/DJ.lean",
       "decl": "loopsLive_is_vacuous_on_the_elaborated_term",
       "_why": "Ch.9 — a repository that PROVES its own guard vacuous. The strongest single example in the book."
     },
     {
       "id": "vac-w-satisfiable",
-      "file": "Exercise/Spec/DJ.lean",
+      "file": "FormalRV/QParamSpec/DJ.lean",
       "decl": "dj_W_is_satisfiable",
       "_why": "Ch.9 — the positive control: something satisfies W, so the other four lines are not empty."
     },
     {
       "id": "vac-rknown-pin",
-      "file": "Exercise/Spec/Grover.lean",
+      "file": "FormalRV/QParamSpec/Grover.lean",
       "decl": "grover_symbolic_cost_needs_no_rknown_pin",
       "_why": "Ch.9 — the permissive-constant trap, and its closure. ⚠ RENAMED 2026-08-17 (was grover_rknown_pin_reopens_the_symbolic_cost) AND ITS MEANING INVERTED: it used to record that pinning a loop bound in `rknown` bought a green R_holds; it now records that the `.inv` widening closed that hole, so the pin buys nothing. The docstring still narrates the original defect, which is the part Ch.9 teaches from. Caught by `extract.py` refusing to resolve the old name — exactly the drift this pipeline exists to catch."
     },
     {
       "id": "vac-cost-not-total",
-      "file": "Exercise/Spec/Norm.lean",
+      "file": "FormalRV/QParamSpec/Norm.lean",
       "decl": "cost_is_total_on_lowerable",
       "_why": "Ch.9 — the R line can silently be about a smaller language than the S line."
     },
     {
       "id": "vac-fuel-zero",
-      "file": "FormalRV/Lang/Elab.lean",
+      "file": "FormalRV/QParam/Elab.lean",
       "decl": "elab_fuel_zero",
       "_why": "Ch.9 / Ch.4 — fuel 0 is the SILENT IDENTITY: under-elaboration neither fails nor warns."
     },
     {
       "id": "vac-shor-r-false",
-      "file": "Exercise/Spec/Shor.lean",
+      "file": "FormalRV/QParamSpec/Shor.lean",
       "decl": "shor_R_holds_is_false",
       "_why": "Ch.9 — REFUTED, not unproved. A negative result stated as a theorem."
     },
     {
       "id": "adder-correct",
-      "file": "FormalRV/Lang/Ex2_AdderCorrect.lean",
+      "file": "FormalRV/QParam/Ex2_AdderCorrect.lean",
       "decl": "adder_program_correct",
       "_why": "Ch.12 — the headline, and its TWO-LINE proof: rw by the Layer-1 identity, exact the Layer-2 fact. The two-layer discipline made concrete."
     },
     {
       "id": "adder-verified",
-      "file": "FormalRV/Lang/Ex2_AdderCorrect.lean",
+      "file": "FormalRV/QParam/Ex2_AdderCorrect.lean",
       "decl": "adder_program_verified",
       "_why": "Ch.12 — well-typed, correct, preserving, clean AND `tcount = 14*bits`, all about the SAME circuit. Ch.1's resource-fidelity claim, discharged."
     },
     {
       "id": "adder-restores-carry",
-      "file": "FormalRV/Lang/Ex2_AdderCorrect.lean",
+      "file": "FormalRV/QParam/Ex2_AdderCorrect.lean",
       "decl": "adder_program_restores_carry",
       "_why": "Ch.12 — the A obligation: a dirty carry wire poisons every later use of the ancilla."
     },
@@ -295,181 +295,181 @@
     },
     {
       "id": "ex2-lowers",
-      "file": "FormalRV/Lang/Ex2_Adder.lean",
+      "file": "FormalRV/QParam/Ex2_Adder.lean",
       "decl": "adder_lowers_to_cuccaro",
       "_why": "Ch.12 - the Layer-1 structural identity: the Circ program lowers to the repo's existing Cuccaro gate."
     },
     {
       "id": "ex2-fuel-trap",
-      "file": "FormalRV/Lang/Ex2_Adder.lean",
+      "file": "FormalRV/QParam/Ex2_Adder.lean",
       "decl": "depth_underestimates_fuel_silently",
       "_why": "Ch.12 - a fuel constant chosen by the wrong measure leaves calls un-inlined, silently."
     },
     {
       "id": "ex2-forrangeh-needed",
-      "file": "FormalRV/Lang/Ex2_Adder.lean",
+      "file": "FormalRV/QParam/Ex2_Adder.lean",
       "decl": "maj_chain_needs_forRangeH",
       "_why": "Ch.12 - 'identical in action' is not 'interchangeable': the association is load-bearing."
     },
     {
       "id": "exi-adder-a",
-      "file": "FormalRV/Lang/ExI_Adder.lean",
+      "file": "FormalRV/QParam/ExI_Adder.lean",
       "decl": "adder_A",
       "_why": "Ch.12 - the ancilla obligation."
     },
     {
       "id": "exi-validlayering",
-      "file": "FormalRV/Lang/ExI_Adder.lean",
+      "file": "FormalRV/QParam/ExI_Adder.lean",
       "decl": "ValidLayering",
       "_why": "Ch.12 - depth quantified over ALL valid layerings, not one scheduler's answer."
     },
     {
       "id": "exi-toffsupports",
-      "file": "FormalRV/Lang/ExI_Adder.lean",
+      "file": "FormalRV/QParam/ExI_Adder.lean",
       "decl": "adderToffSupports",
       "_why": "Ch.12 - the overlapping supports that forbid parallelism."
     },
     {
       "id": "exi-depth-lower",
-      "file": "FormalRV/Lang/ExI_Adder.lean",
+      "file": "FormalRV/QParam/ExI_Adder.lean",
       "decl": "adder_R_depth_lower",
       "_why": "Ch.12 - the scheduler-independent lower bound."
     },
     {
       "id": "ma-w",
-      "file": "Exercise/Spec/MeasAdder.lean",
+      "file": "FormalRV/QParamSpec/MeasAdder.lean",
       "decl": "measAdder_W",
       "_why": "Ch.12 - the measured adder's admissibility hypothesis."
     },
     {
       "id": "elab-at",
-      "file": "FormalRV/Lang/Elab.lean",
+      "file": "FormalRV/QParam/Elab.lean",
       "decl": "elabAt",
       "_why": "Ch.4 - elaboration IS Circ.instantiate, definitionally."
     },
     {
       "id": "elab-fuel-zero",
-      "file": "FormalRV/Lang/Elab.lean",
+      "file": "FormalRV/QParam/Elab.lean",
       "decl": "elab_fuel_zero",
       "_why": "Ch.4 - the fuel floor: zero fuel is the silent identity."
     },
     {
       "id": "elab-seq",
-      "file": "FormalRV/Lang/Elab.lean",
+      "file": "FormalRV/QParam/Elab.lean",
       "decl": "elab_seq",
       "_why": "Ch.4 - the sequential homomorphism, f+1 to f."
     },
     {
       "id": "elab-embed-not-flat",
-      "file": "FormalRV/Lang/Elab.lean",
+      "file": "FormalRV/QParam/Elab.lean",
       "decl": "elab_embed_is_not_flattened",
       "_why": "Ch.4 - the offset defect, witnessed."
     },
     {
       "id": "elab-ite",
-      "file": "FormalRV/Lang/Elab.lean",
+      "file": "FormalRV/QParam/Elab.lean",
       "decl": "elab_ite",
       "_why": "Ch.4 - compile-time branch resolved during elaboration."
     },
     {
       "id": "elab-call",
-      "file": "FormalRV/Lang/Elab.lean",
+      "file": "FormalRV/QParam/Elab.lean",
       "decl": "elab_call",
       "_why": "Ch.4 - the call rule in full, with the placement if visible."
     },
     {
       "id": "elab-call-refuses",
-      "file": "FormalRV/Lang/Elab.lean",
+      "file": "FormalRV/QParam/Elab.lean",
       "decl": "elab_call_place_refuses_is_the_identity",
       "_why": "Ch.4 - refused placement returns the un-inlined call at EVERY fuel."
     },
     {
       "id": "elab-call-unknown",
-      "file": "FormalRV/Lang/Elab.lean",
+      "file": "FormalRV/QParam/Elab.lean",
       "decl": "elab_call_unknown",
       "_why": "Ch.4 - an unknown gadget elaborates to itself, silently."
     },
     {
       "id": "elab-call-rev",
-      "file": "FormalRV/Lang/Elab.lean",
+      "file": "FormalRV/QParam/Elab.lean",
       "decl": "elab_call_rev",
       "_why": "Ch.4 - the reversed-call peel that replaced elab_inv."
     },
     {
       "id": "elab-forrange",
-      "file": "FormalRV/Lang/Elab.lean",
+      "file": "FormalRV/QParam/Elab.lean",
       "decl": "elab_forRange",
       "_why": "Ch.4 - the ascending loop rule at an abstract body."
     },
     {
       "id": "unroll-shapes",
-      "file": "FormalRV/Lang/Elab.lean",
+      "file": "FormalRV/QParam/Elab.lean",
       "decl": "unrollAsc",
       "_why": "Ch.4 - the accumulate unrolling shape."
     },
     {
       "id": "unroll-head",
-      "file": "FormalRV/Lang/Elab.lean",
+      "file": "FormalRV/QParam/Elab.lean",
       "decl": "unrollHead",
       "_why": "Ch.4 - the head-first unrolling shape."
     },
     {
       "id": "downfrom",
-      "file": "FormalRV/Lang/Elab.lean",
+      "file": "FormalRV/QParam/Elab.lean",
       "decl": "downFrom",
       "_why": "Ch.4 - descending unrolling from an EXPLICIT seed."
     },
     {
       "id": "unrollasc-succ",
-      "file": "FormalRV/Lang/Elab.lean",
+      "file": "FormalRV/QParam/Elab.lean",
       "decl": "unrollAsc_succ",
       "_why": "Ch.4 - tail peel, seed-independent."
     },
     {
       "id": "unrollhead-succ",
-      "file": "FormalRV/Lang/Elab.lean",
+      "file": "FormalRV/QParam/Elab.lean",
       "decl": "unrollHead_succ",
       "_why": "Ch.4 - head peel over a SHIFTED body."
     },
     {
       "id": "downfrom-succ",
-      "file": "FormalRV/Lang/Elab.lean",
+      "file": "FormalRV/QParam/Elab.lean",
       "decl": "downFrom_succ",
       "_why": "Ch.4 - seed peel: no seed-independent rule exists."
     },
     {
       "id": "elab-forrange-peel",
-      "file": "FormalRV/Lang/Elab.lean",
+      "file": "FormalRV/QParam/Elab.lean",
       "decl": "elab_forRange_peel",
       "_why": "Ch.4 - the induction step every for-all-widths argument uses."
     },
     {
       "id": "unrollasc-ne-head",
-      "file": "FormalRV/Lang/Elab.lean",
+      "file": "FormalRV/QParam/Elab.lean",
       "decl": "unrollAsc_ne_unrollHead",
       "_why": "Ch.4 - negative control: Layer 1 distinguishes the two ascending loops."
     },
     {
       "id": "is-ground",
-      "file": "FormalRV/Lang/Elab.lean",
+      "file": "FormalRV/QParam/Elab.lean",
       "decl": "isGround",
       "_why": "Ch.4 - what 'elaborated' MEANS."
     },
     {
       "id": "depth-def",
-      "file": "FormalRV/Lang/Elab.lean",
+      "file": "FormalRV/QParam/Elab.lean",
       "decl": "depth",
       "_why": "Ch.4 - syntactic nesting depth = the fuel a call-free program needs."
     },
     {
       "id": "depth-subste",
-      "file": "FormalRV/Lang/Elab.lean",
+      "file": "FormalRV/QParam/Elab.lean",
       "decl": "depth_substE",
       "_why": "Ch.4 - substitution is shape-preserving."
     },
     {
       "id": "ground-of-elab",
-      "file": "FormalRV/Lang/Elab.lean",
+      "file": "FormalRV/QParam/Elab.lean",
       "decl": "ground_of_elab",
       "_why": "Ch.4 - the groundness theorem.",
       "elide": [
@@ -481,7 +481,7 @@
     },
     {
       "id": "elab-saturates",
-      "file": "FormalRV/Lang/Elab.lean",
+      "file": "FormalRV/QParam/Elab.lean",
       "decl": "elab_saturates",
       "_why": "Ch.4 - fuel saturation on the call-free fragment.",
       "elide": [
@@ -529,121 +529,121 @@
     },
     {
       "id": "cap-def",
-      "file": "FormalRV/Lang/Ex5_CallCapture.lean",
+      "file": "FormalRV/QParam/Ex5_CallCapture.lean",
       "decl": "capDef",
       "_why": "Ch.4 - the smallest gadget that separates instantiate from expand1."
     },
     {
       "id": "cap-elab",
-      "file": "FormalRV/Lang/Ex5_CallCapture.lean",
+      "file": "FormalRV/QParam/Ex5_CallCapture.lean",
       "decl": "cap_elab",
       "_why": "Ch.4 - elaboration is capture-safe, parametrically."
     },
     {
       "id": "cap-expand1",
-      "file": "FormalRV/Lang/Ex5_CallCapture.lean",
+      "file": "FormalRV/QParam/Ex5_CallCapture.lean",
       "decl": "cap_expand1",
       "_why": "Ch.4 - raw substitution captures, parametrically."
     },
     {
       "id": "cap-diverges",
-      "file": "FormalRV/Lang/Ex5_CallCapture.lean",
+      "file": "FormalRV/QParam/Ex5_CallCapture.lean",
       "decl": "cap_diverges",
       "_why": "Ch.4 - the capture proved, at two independent abstract fuels."
     },
     {
       "id": "arity-def",
-      "file": "FormalRV/Lang/Ex5_CallCapture.lean",
+      "file": "FormalRV/QParam/Ex5_CallCapture.lean",
       "decl": "arityDef",
       "_why": "Ch.4 - the two-parameter gadget behind the arity ladder."
     },
     {
       "id": "arity-short",
-      "file": "FormalRV/Lang/Ex5_CallCapture.lean",
+      "file": "FormalRV/QParam/Ex5_CallCapture.lean",
       "decl": "arity_short",
       "_why": "Ch.4 - rung 1: a short call does not error."
     },
     {
       "id": "arity-silent-default",
-      "file": "FormalRV/Lang/Ex5_CallCapture.lean",
+      "file": "FormalRV/QParam/Ex5_CallCapture.lean",
       "decl": "arity_short_is_silent_default",
       "_why": "Ch.4 - rung 2: the language supplied an argument nobody wrote."
     },
     {
       "id": "arity-reads-caller",
-      "file": "FormalRV/Lang/Ex5_CallCapture.lean",
+      "file": "FormalRV/QParam/Ex5_CallCapture.lean",
       "decl": "arity_short_reads_caller",
       "_why": "Ch.4 - rung 3: the unbound formal is DYNAMICALLY SCOPED."
     },
     {
       "id": "arity-caller-loop",
-      "file": "FormalRV/Lang/Ex5_CallCapture.lean",
+      "file": "FormalRV/QParam/Ex5_CallCapture.lean",
       "decl": "arity_short_captured_by_caller_loop",
       "_why": "Ch.4 - rung 4: a different wire on every trip."
     },
     {
       "id": "arity-zero",
-      "file": "FormalRV/Lang/Ex5_CallCapture.lean",
+      "file": "FormalRV/QParam/Ex5_CallCapture.lean",
       "decl": "arity_zero_reads_caller",
       "_why": "Ch.4 - rung 5: no arity at which the language complains."
     },
     {
       "id": "arity-long-drops",
-      "file": "FormalRV/Lang/Ex5_CallCapture.lean",
+      "file": "FormalRV/QParam/Ex5_CallCapture.lean",
       "decl": "arity_long_drops",
       "_why": "Ch.4 - surplus arguments silently dropped."
     },
     {
       "id": "call-rule-wf",
-      "file": "FormalRV/Lang/Ex5_CallCapture.lean",
+      "file": "FormalRV/QParam/Ex5_CallCapture.lean",
       "decl": "call_rule_wf",
       "_why": "Ch.4 - the shape the call rule should have had."
     },
     {
       "id": "call-rule-wf-fires",
-      "file": "FormalRV/Lang/Ex5_CallCapture.lean",
+      "file": "FormalRV/QParam/Ex5_CallCapture.lean",
       "decl": "call_rule_wf_fires",
       "_why": "Ch.4 - positive control: the hypothesis bundle is inhabited."
     },
     {
       "id": "elab-loops-unbound",
-      "file": "FormalRV/Lang/ExE_Loops.lean",
+      "file": "FormalRV/QParam/ExE_Loops.lean",
       "decl": "elab_loops_unbound_bound",
       "_why": "Ch.4 - a misspelled bound is a successful elaboration of nothing."
     },
     {
       "id": "elab-backwards",
-      "file": "FormalRV/Lang/ExE_Loops.lean",
+      "file": "FormalRV/QParam/ExE_Loops.lean",
       "decl": "elab_forRange_backwards",
       "_why": "Ch.4 - a backwards range is also invisible."
     },
     {
       "id": "elab-bound-outer",
-      "file": "FormalRV/Lang/ExE_Loops.lean",
+      "file": "FormalRV/QParam/ExE_Loops.lean",
       "decl": "elab_forRange_bound_reads_outer",
       "_why": "Ch.4 - the bound is read in the OUTER environment."
     },
     {
       "id": "placement-changes",
-      "file": "Exercise/Spec/Placement.lean",
+      "file": "FormalRV/QParamSpec/Placement.lean",
       "decl": "placement_changes_the_circuit",
       "_why": "Ch.4 - the map is load-bearing: it changes the circuit."
     },
     {
       "id": "placement-wires",
-      "file": "Exercise/Spec/Placement.lean",
+      "file": "FormalRV/QParamSpec/Placement.lean",
       "decl": "placement_is_realised_in_the_wires",
       "_why": "Ch.4 - every wire moves up by 3; the map is realised, not annotation."
     },
     {
       "id": "place-refuses-prim",
-      "file": "Exercise/Spec/Placement.lean",
+      "file": "FormalRV/QParamSpec/Placement.lean",
       "decl": "place_refuses_a_prim",
       "_why": "Ch.4 - the refusal, compiled."
     },
     {
       "id": "placement-transport",
-      "file": "Exercise/Spec/Placement.lean",
+      "file": "FormalRV/QParamSpec/Placement.lean",
       "decl": "shift_placed_lowers_at_shifted_offset",
       "_why": "Ch.4 - the transport: a placed body lowers at a shifted offset."
     },
@@ -859,67 +859,67 @@
     },
     {
       "id": "hlayer",
-      "file": "FormalRV/Lang/Ex1_ParallelH.lean",
+      "file": "FormalRV/QParam/Ex1_ParallelH.lean",
       "decl": "hLayer",
       "_why": "Ch.6 - the reference gadget: one forRange of Hadamards, identifiers abstract."
     },
     {
       "id": "elab-hlayer",
-      "file": "FormalRV/Lang/Ex1_ParallelH.lean",
+      "file": "FormalRV/QParam/Ex1_ParallelH.lean",
       "decl": "elab_hLayer",
       "_why": "Ch.6 - THE Layer-1 theorem. Type is Circ = Circ; no dim occurs."
     },
     {
       "id": "elab-hlayer-capture",
-      "file": "FormalRV/Lang/Ex1_ParallelH.lean",
+      "file": "FormalRV/QParam/Ex1_ParallelH.lean",
       "decl": "elab_hLayer_capture",
       "_why": "Ch.6 - the negative control that justifies the hne hypothesis."
     },
     {
       "id": "hband-com",
-      "file": "FormalRV/Lang/Ex1_ParallelH.lean",
+      "file": "FormalRV/QParam/Ex1_ParallelH.lean",
       "decl": "hBandCom",
       "_why": "Ch.6 - the pivot: a Nat -> BaseCom recursion naming no Circ."
     },
     {
       "id": "hlayer-lowers",
-      "file": "FormalRV/Lang/Ex1_ParallelH.lean",
+      "file": "FormalRV/QParam/Ex1_ParallelH.lean",
       "decl": "hLayer_lowers",
       "_why": "Ch.6 - Layer 1 composed with the SHIPPED lowering."
     },
     {
       "id": "band-assign",
-      "file": "FormalRV/Lang/Ex1_ParallelH.lean",
+      "file": "FormalRV/QParam/Ex1_ParallelH.lean",
       "decl": "bandAssign",
       "_why": "Ch.6 - Layer 2's target state, defined without mentioning Circ."
     },
     {
       "id": "band-mat-zeros",
-      "file": "FormalRV/Lang/Ex1_ParallelH.lean",
+      "file": "FormalRV/QParam/Ex1_ParallelH.lean",
       "decl": "bandMat_on_zeros",
       "_why": "Ch.6 - the only real quantum content in the file."
     },
     {
       "id": "band-assign-inj",
-      "file": "FormalRV/Lang/Ex1_ParallelH.lean",
+      "file": "FormalRV/QParam/Ex1_ParallelH.lean",
       "decl": "f_to_vec_bandAssign_inj",
       "_why": "Ch.6 - anti-collapse: the 2^n summands are DISTINCT."
     },
     {
       "id": "hlayer-cspec",
-      "file": "FormalRV/Lang/Ex1_ParallelH.lean",
+      "file": "FormalRV/QParam/Ex1_ParallelH.lean",
       "decl": "hLayer_uniform_superposition",
       "_why": "Ch.6 - THE C-spec: the one place a Circ and a state meet."
     },
     {
       "id": "band-mat-oob",
-      "file": "FormalRV/Lang/Ex1_ParallelH.lean",
+      "file": "FormalRV/QParam/Ex1_ParallelH.lean",
       "decl": "bandMat_out_of_range",
       "_why": "Ch.6 - attributable control for the hfit hypothesis."
     },
     {
       "id": "defines",
-      "file": "FormalRV/Lang/Ex2_Adder.lean",
+      "file": "FormalRV/QParam/Ex2_Adder.lean",
       "decl": "Defines",
       "_why": "Ch.6 - a hypothesis on formals and body ONLY, so a docstring edit cannot break it."
     },
@@ -955,61 +955,61 @@
     },
     {
       "id": "and-cell",
-      "file": "FormalRV/Lang/ExG_NestedShape.lean",
+      "file": "FormalRV/QParam/ExG_NestedShape.lean",
       "decl": "andCell",
       "_why": "Ch.6 - borrow, spend, uncompute: three gates, four formals."
     },
     {
       "id": "nested-wf",
-      "file": "FormalRV/Lang/ExG_NestedShape.lean",
+      "file": "FormalRV/QParam/ExG_NestedShape.lean",
       "decl": "NestedWF",
       "_why": "Ch.6 - the W bundle: ten conjuncts of disjointness and fitting."
     },
     {
       "id": "nested-inhabited",
-      "file": "FormalRV/Lang/ExG_NestedShape.lean",
+      "file": "FormalRV/QParam/ExG_NestedShape.lean",
       "decl": "nested_W_inhabited",
       "_why": "Ch.6 - inhabitation: dim GROWS rather than being fixed."
     },
     {
       "id": "nested-zero-trip",
-      "file": "FormalRV/Lang/ExG_NestedShape.lean",
+      "file": "FormalRV/QParam/ExG_NestedShape.lean",
       "decl": "nested_N_zero_trip",
       "_why": "Ch.6 - the zero-trip control, named rather than hoped."
     },
     {
       "id": "nested-alias",
-      "file": "FormalRV/Lang/ExG_NestedShape.lean",
+      "file": "FormalRV/QParam/ExG_NestedShape.lean",
       "decl": "nested_N_false_at_alias",
       "_why": "Ch.6 - attribution: violate exactly one conjunct, no unitary realises it."
     },
     {
       "id": "cell-alias-s-holds",
-      "file": "FormalRV/Lang/ExG_NestedShape.lean",
+      "file": "FormalRV/QParam/ExG_NestedShape.lean",
       "decl": "cell_alias_S_holds",
       "_why": "Ch.6 - four lines showing the defect is INVISIBLE to every value theorem."
     },
     {
       "id": "elab-call-of-defines",
-      "file": "FormalRV/Lang/Ex2_Adder.lean",
+      "file": "FormalRV/QParam/Ex2_Adder.lean",
       "decl": "elab_call_of_Defines",
       "_why": "Ch.6 - the rule at an ABSTRACT gadget name; the one call site the auto-param breaks."
     },
     {
       "id": "iscuccaroenv",
-      "file": "FormalRV/Lang/Ex2_Adder.lean",
+      "file": "FormalRV/QParam/Ex2_Adder.lean",
       "decl": "IsCuccaroEnv",
       "_why": "Ch.6 - five Defines clauses, one per gadget."
     },
     {
       "id": "iscuccaro-witness",
-      "file": "FormalRV/Lang/Ex2_Adder.lean",
+      "file": "FormalRV/QParam/Ex2_Adder.lean",
       "decl": "isCuccaroEnv_cuccaroGadgets",
       "_why": "Ch.6 - the inhabitation witness: without it IsCuccaroEnv could be empty."
     },
     {
       "id": "depth-underestimates",
-      "file": "FormalRV/Lang/Ex2_Adder.lean",
+      "file": "FormalRV/QParam/Ex2_Adder.lean",
       "decl": "depth_underestimates_fuel_silently",
       "_why": "Ch.6 - depth's answer is too small, and nothing reports it."
     },
@@ -1093,139 +1093,139 @@
     },
     {
       "id": "uncompute-spec",
-      "file": "FormalRV/Lang/ExC_MeasCif.lean",
+      "file": "FormalRV/QParam/ExC_MeasCif.lean",
       "decl": "UncomputeSpec",
       "_why": "Ch.7 - the compute stage characterised by ONE equation; f is never named."
     },
     {
       "id": "uncompute-channel",
-      "file": "FormalRV/Lang/ExC_MeasCif.lean",
+      "file": "FormalRV/QParam/ExC_MeasCif.lean",
       "decl": "uncompute_channel",
       "_why": "Ch.7 - the identity channel: no partial trace, no branch relation."
     },
     {
       "id": "branch0-op",
-      "file": "FormalRV/Lang/ExC_MeasCif.lean",
+      "file": "FormalRV/QParam/ExC_MeasCif.lean",
       "decl": "branch0_op",
       "_why": "Ch.7 - both outcomes carry the SAME operator; nothing to case-split on."
     },
     {
       "id": "band-spec",
-      "file": "FormalRV/Lang/ExC_MeasCif.lean",
+      "file": "FormalRV/QParam/ExC_MeasCif.lean",
       "decl": "bandSpec",
       "_why": "Ch.7 - the bundle INHABITED at every width."
     },
     {
       "id": "naive-s-fails",
-      "file": "FormalRV/Lang/ExC_MeasCif.lean",
+      "file": "FormalRV/QParam/ExC_MeasCif.lean",
       "decl": "naive_S_fails",
       "_why": "Ch.7 - the forall-width refutation of the naive cell."
     },
     {
       "id": "uncompute-cheaper",
-      "file": "FormalRV/Lang/ExC_MeasCif.lean",
+      "file": "FormalRV/QParam/ExC_MeasCif.lean",
       "decl": "uncompute_cheaper_than_reverse",
       "_why": "Ch.7 - two equalities, not an inequality."
     },
     {
       "id": "defer-mz",
-      "file": "FormalRV/Lang/Ex3_MeasUncompute.lean",
+      "file": "FormalRV/QParam/Ex3_MeasUncompute.lean",
       "decl": "deferMz",
       "_why": "Ch.7 - deferral as a SYNTACTIC move."
     },
     {
       "id": "move-theorem",
-      "file": "FormalRV/Lang/Ex3_MeasUncompute.lean",
+      "file": "FormalRV/QParam/Ex3_MeasUncompute.lean",
       "decl": "move_theorem",
       "_why": "Ch.7 - deferral converts measurement into ENTANGLEMENT."
     },
     {
       "id": "naive-branches",
-      "file": "FormalRV/Lang/Ex3_MeasUncompute.lean",
+      "file": "FormalRV/QParam/Ex3_MeasUncompute.lean",
       "decl": "naive_every_branch_projects_the_data",
       "_why": "Ch.7 - the naive cell measures the DATA on every branch."
     },
     {
       "id": "writewires-misses",
-      "file": "FormalRV/Lang/Ex3_MeasUncompute.lean",
+      "file": "FormalRV/QParam/Ex3_MeasUncompute.lean",
       "decl": "writeWires_misses_the_phase_fixup",
       "_why": "Ch.7 - a defect pinned by a PASSING rfl."
     },
     {
       "id": "tobasecom-mz-stale",
-      "file": "FormalRV/Lang/Ex3_MeasUncompute.lean",
+      "file": "FormalRV/QParam/Ex3_MeasUncompute.lean",
       "decl": "toBaseCom_mz",
       "_why": "Ch.7 - a bridge the lowering outgrew; does not build."
     },
     {
       "id": "gadget-spec",
-      "file": "Exercise/Spec/Norm.lean",
+      "file": "FormalRV/QParamSpec/Norm.lean",
       "decl": "GadgetSpec",
       "_why": "Ch.8 - the norm as a TYPE: a missing line is a type error."
     },
     {
       "id": "spec-s-on-circuit",
-      "file": "Exercise/Spec/Norm.lean",
+      "file": "FormalRV/QParamSpec/Norm.lean",
       "decl": "GadgetSpec.S_on_the_circuit",
       "_why": "Ch.8 - proved once from an arbitrary record; no restatement, no drift."
     },
     {
       "id": "probe-spec",
-      "file": "Exercise/Spec/Norm.lean",
+      "file": "FormalRV/QParamSpec/Norm.lean",
       "decl": "probeSpec",
       "_why": "Ch.8 - the bar admits a real gadget."
     },
     {
       "id": "probe-guards-real",
-      "file": "Exercise/Spec/Norm.lean",
+      "file": "FormalRV/QParamSpec/Norm.lean",
       "decl": "probeSpec_guards_are_real",
       "_why": "Ch.8 - four rfls showing the anti-vacuity fields bite."
     },
     {
       "id": "cost-not-total",
-      "file": "Exercise/Spec/Norm.lean",
+      "file": "FormalRV/QParamSpec/Norm.lean",
       "decl": "cost_is_total_on_lowerable",
       "_why": "Ch.8 - the two paths are independent, probed and refuted."
     },
     {
       "id": "dj-w",
-      "file": "Exercise/Spec/DJ.lean",
+      "file": "FormalRV/QParamSpec/DJ.lean",
       "decl": "dj_W",
       "_why": "Ch.8 - five clauses, each annotated with the degeneracy it excludes."
     },
     {
       "id": "dj-w-satisfiable",
-      "file": "Exercise/Spec/DJ.lean",
+      "file": "FormalRV/QParamSpec/DJ.lean",
       "decl": "dj_W_is_satisfiable",
       "_why": "Ch.8 - the positive control on W."
     },
     {
       "id": "dj-w-violated",
-      "file": "Exercise/Spec/DJ.lean",
+      "file": "FormalRV/QParamSpec/DJ.lean",
       "decl": "djEnvOverflow_violates_exactly_W5",
       "_why": "Ch.8 - the attributable negative control."
     },
     {
       "id": "dj-s",
-      "file": "Exercise/Spec/DJ.lean",
+      "file": "FormalRV/QParamSpec/DJ.lean",
       "decl": "dj_S",
       "_why": "Ch.8 - the right-hand side branches on the secret."
     },
     {
       "id": "dj-a",
-      "file": "Exercise/Spec/DJ.lean",
+      "file": "FormalRV/QParamSpec/DJ.lean",
       "decl": "dj_A",
       "_why": "Ch.8 - three clauses, including one that makes the honesty refutable."
     },
     {
       "id": "dj-n-moves",
-      "file": "Exercise/Spec/DJ.lean",
+      "file": "FormalRV/QParamSpec/DJ.lean",
       "decl": "dj_N_moves",
       "_why": "Ch.8 - N as a GUARD on S, not an instance of it."
     },
     {
       "id": "loopslive-vacuous",
-      "file": "Exercise/Spec/DJ.lean",
+      "file": "FormalRV/QParamSpec/DJ.lean",
       "decl": "loopsLive_is_vacuous_on_the_elaborated_term",
       "_why": "Ch.8 - the record's own anti-vacuity field, vacuous."
     }

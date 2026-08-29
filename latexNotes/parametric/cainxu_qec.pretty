@@ -1,0 +1,19 @@
+QEC PROGRAM -- rotated surface code, d = 27
+  patches      : q[*], distance 27
+  per logical op: 1 lattice-surgery merge + 27 rounds of syndrome extraction
+  parameters   : R, N, A, T
+
+for j in 0 .. R:
+  for a in 0 .. A:
+    for t in 0 .. T:
+      LOGICAL  useCCZ {q[j], q[R + t], q[R + T + a]}   (three magic patches {q[R + T + A + 0], q[R + T + A + 1], q[R + T + A + 2]})
+      SURGERY  merge {q[j], q[R + T + A + 0]} ; 27 rounds syndrome extraction ; split
+      SURGERY  merge {q[R + t], q[R + T + A + 1]} ; 27 rounds syndrome extraction ; split
+      SURGERY  merge {q[R + T + a], q[R + T + A + 2]} ; 27 rounds syndrome extraction ; split
+      FRAME    CZ-corrections from the three outcomes
+for i in 0 .. R:
+  for k in 0 .. i:
+    for %u in 0 .. 2*(k + 1) - 2:
+      LOGICAL  useT q[i]   (teleport through magic patch q[R + T + A + 0])
+      SURGERY  merge {q[i], q[R + T + A + 0]} ; 27 rounds syndrome extraction ; split
+      FRAME    S-correction on q[i] if outcome = 1

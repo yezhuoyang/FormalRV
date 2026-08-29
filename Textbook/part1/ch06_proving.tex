@@ -30,8 +30,8 @@ is what the rule buys.
 
 \section{The layering rule, and the test that enforces it}
 
-The rule is written down in \file{FormalRV/Lang/CANONICAL.md} --- \S C gives the template, \S F the
-conformance checklist --- and demonstrated in \file{FormalRV/Lang/Ex1\_ParallelH.lean}, which
+The rule is written down in \file{FormalRV/QParam/CANONICAL.md} --- \S C gives the template, \S F the
+conformance checklist --- and demonstrated in \file{FormalRV/QParam/Ex1\_ParallelH.lean}, which
 exists to be the reference.
 
 \paragraph{Layer 1 is structure.} Every statement has type $\Circ = \Circ$. It answers exactly one
@@ -423,15 +423,15 @@ plain ``did it compile'' check misses.
 
 \begin{inthetree}[sources this chapter is written from]
 \begin{itemize}[leftmargin=1.2em,itemsep=1pt]
-  \item \file{FormalRV/Lang/CANONICAL.md} --- \S C the template, \S F the conformance checklist.
+  \item \file{FormalRV/QParam/CANONICAL.md} --- \S C the template, \S F the conformance checklist.
         (Its line citations into \file{Elab.lean} and \file{GateLang.lean} are unevenly stale, and
         one names a theorem that has been deleted.)
-  \item \file{FormalRV/Lang/Ex1\_ParallelH.lean} --- the reference gadget, both layers, the
+  \item \file{FormalRV/QParam/Ex1\_ParallelH.lean} --- the reference gadget, both layers, the
         capstone and the three controls. Builds clean.
-  \item \file{FormalRV/Lang/Ex2\_Adder.lean}, \file{Ex2\_AdderCorrect.lean} --- \id{Defines},
+  \item \file{FormalRV/QParam/Ex2\_Adder.lean}, \file{Ex2\_AdderCorrect.lean} --- \id{Defines},
         \id{IsCuccaroEnv}, the existential lowering, the two-line correctness theorem.
         \textbf{Does not build} at the time of writing; see \S\ref{sec:fuel-lie}.
-  \item \file{FormalRV/Lang/ExG\_NestedShape.lean} --- the three anti-vacuity controls. Builds
+  \item \file{FormalRV/QParam/ExG\_NestedShape.lean} --- the three anti-vacuity controls. Builds
         clean.
   \item \file{.../Semantics/BaseCom/CircBaseComGateFragment.lean},
         \file{.../Semantics/Gate/CircTwoRailBridge.lean} --- the straight-line fragment and the

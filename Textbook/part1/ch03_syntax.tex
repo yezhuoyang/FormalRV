@@ -73,7 +73,7 @@ gadget owning inputs $[0,n)$ and ancillas $[n, 2n-2)$ must be placed by
 \]
 and before \li{ifLt} that map was \emph{not expressible}. The natural workaround --- encoding
 the indicator $[i \ge n]$ as $(i-(n-1)) - (i-n)$ using truncation --- fails, and the failure is
-compiled as a refutation in \file{Exercise/Core/PlacementLimit.lean}: the indicator folds at
+compiled as a refutation in \file{FormalRV/QParamSpec/Core/PlacementLimit.lean}: the indicator folds at
 literal $0$ and at no symbolic index, because folding it is a case analysis on a symbolic
 comparison and the type had no way to write one.
 
@@ -113,7 +113,7 @@ The surface language offers \id{if not p:}, but \li{GPred} has no negation. The 
 it by \emph{swapping the branches} of the \li{ite}. So a program using \id{not} and one using
 the swapped form parse to the same term --- which is convenient, and means you cannot recover
 from the \Circ{} term which spelling the author used. The printer of
-\file{Exercise/Show.lean} therefore cannot round-trip that choice, only the meaning.
+\file{FormalRV/QParamSpec/Show.lean} therefore cannot round-trip that choice, only the meaning.
 \end{pitfall}
 
 \section{\id{MapExpr}: placement is a function}
@@ -386,7 +386,7 @@ The \li{ifLt} docstring says the arithmetic encoding of the indicator $[i \ge n]
 literal $0$ and at no symbolic index''. Verify the first half by evaluating
 $(i-(n-1)) - (i-n)$ over \NN{} at $i = 0$ and at $i = n$, and explain in one sentence why no
 amount of rewriting makes it fold at symbolic $i$.
-\solutionat{\file{Exercise/Core/PlacementLimit.lean} \S1.}
+\solutionat{\file{FormalRV/QParamSpec/Core/PlacementLimit.lean} \S1.}
 \end{exercise}
 
 \begin{exercise}[\diffB]

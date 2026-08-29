@@ -15,14 +15,14 @@ Where to look, and what you will find there. Paths are repository-relative.
 \file{FormalRV/Shor/Program/GateLangLower.lean}
   & \li{Circ.toBaseCom} --- the canonical lowering, and the constructors it refuses.
     \Cref{ch:semantics}. \\
-\file{FormalRV/Lang/Elab.lean}
+\file{FormalRV/QParam/Elab.lean}
   & Elaboration: \li{elabAt}, its identification with \li{instantiate}, and the fuel floor.
     \Cref{ch:elaboration}. \\
-\file{FormalRV/Lang/}
+\file{FormalRV/QParam/}
   & Sixteen worked exercises covering most constructors on the canonical path, plus the
     aggregator that puts them in the build. Read these when a chapter's technique is
     unfamiliar. \\
-\file{FormalRV/Lang/CANONICAL.md}
+\file{FormalRV/QParam/CANONICAL.md}
   & The proof norm: given a specification, how you prove it, and how a reviewer can tell
     mechanically that you did. Derived from what works rather than decreed. \\
 \bottomrule
@@ -38,15 +38,15 @@ Where to look, and what you will find there. Paths are repository-relative.
   & The five programs --- Deutsch--Jozsa, Grover, the measurement-uncompute adder, the windowed
     lookup, vanilla Shor. These files \emph{are} the programs; there is no Lean definition
     behind them. \\
-\file{Exercise/LANGUAGE.md}
+\file{FormalRV/QParamSpec/LANGUAGE.md}
   & The surface grammar, authoritative where prose and parser disagree in intent --- though the
     document itself says the parser wins. \\
-\file{Exercise/Parser.lean}
+\file{FormalRV/QParamSpec/Parser.lean}
   & The one grammar, parsing straight to \Circ{}; and \li{checkFile}, which discharges wire
     bounds and hands back what it cannot. \\
-\file{Exercise/FromProg.lean}
+\file{FormalRV/QParamSpec/FromProg.lean}
   & \li{prog_def}: the command that declares a constant to \emph{be} the parse of a file. \\
-\file{Exercise/Spec/}
+\file{FormalRV/QParamSpec/}
   & The specifications, one directory per algorithm, in the W/S/A/R/N norm.
     \Cref{ch:specnorm}. Also the richest source of the vacuity findings in
     \Cref{ch:vacuity}. \\

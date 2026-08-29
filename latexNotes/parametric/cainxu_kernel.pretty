@@ -1,0 +1,69 @@
+for j in 0 .. R:
+  for a in 0 .. A:
+    for t in 0 .. T:
+      syscall magic |T> x1
+      syscall request {(0,1)}
+      merge [Z(j:0), Z(R + T + A + 0:0)]
+      extract 27
+      split
+      syscall release
+      syscall decode 27
+      syscall magic |T> x1
+      syscall request {(0,1)}
+      merge [Z(R + t:0), Z(R + T + A + 1:0)]
+      extract 27
+      split
+      syscall release
+      syscall decode 27
+      syscall magic |T> x1
+      syscall request {(0,1)}
+      merge [Z(R + T + a:0), Z(R + T + A + 2:0)]
+      extract 27
+      split
+      syscall release
+      syscall decode 27
+      syscall magic |T> x1
+      syscall request {(0,1)}
+      merge [Z(j:0), Z(R + T + A + 0:0)]
+      extract 27
+      split
+      syscall release
+      syscall decode 27
+      syscall magic |T> x1
+      syscall request {(0,1)}
+      merge [Z(R + t:0), Z(R + T + A + 1:0)]
+      extract 27
+      split
+      syscall release
+      syscall decode 27
+      syscall magic |T> x1
+      syscall request {(0,1)}
+      merge [Z(R + T + a:0), Z(R + T + A + 2:0)]
+      extract 27
+      split
+      syscall release
+      syscall decode 27
+      syscall magic |T> x1
+      syscall request {(0,1)}
+      merge [Z(j:0), Z(R + T + A + 0:0)]
+      extract 27
+      split
+      syscall release
+      syscall decode 27
+      syscall magic |T> x1
+      syscall request {(0,1)}
+      merge [Z(R + t:0), Z(R + T + A + 1:0)]
+      extract 27
+      split
+      syscall release
+      syscall decode 27
+for i in 0 .. R:
+  for k in 0 .. i:
+    for %u in 0 .. 2*(k + 1) - 2:
+      syscall magic |T> x1
+      syscall request {(0,1)}
+      merge [Z(i:0), Z(R + T + A + 0:0)]
+      extract 27
+      split
+      syscall release
+      syscall decode 27

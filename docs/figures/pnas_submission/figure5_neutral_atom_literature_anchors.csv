@@ -1,0 +1,13 @@
+year,quantity,value,unit,role,primary_source
+2019,physical_cycle_assumption,1,microsecond,RSA-2048 surface-code reference assumption,https://arxiv.org/abs/1905.09749
+2019,reaction_time_assumption,10,microsecond,RSA-2048 surface-code reference assumption,https://arxiv.org/abs/1905.09749
+2024,cultivated_T_infidelity_at_p_1e-3,2e-9,probability,simulation anchor for cultivation quality,https://arxiv.org/abs/2409.17595
+2025,coherent_neutral_atoms,6100,atoms,experimental scale anchor,https://doi.org/10.1038/s41586-025-09641-4
+2025,tweezer_sites,12000,sites,experimental capacity anchor,https://doi.org/10.1038/s41586-025-09641-4
+2025,decoder_throughput,1000000,errors/core-second,decoder throughput anchor,https://doi.org/10.22331/q-2025-01-20-1600
+2025,decoder_round_latency,1,microsecond,reported upper bound for distance-17 surface code at 0.1 percent noise,https://doi.org/10.22331/q-2025-01-20-1600
+2026,neutral_atom_fault_tolerant_demo,448,atoms,integrated fault-tolerant architecture anchor,https://doi.org/10.1038/s41586-025-09848-5
+2026,neutral_atom_below_threshold_factor,2.14,ratio,four-round experimental QEC anchor,https://doi.org/10.1038/s41586-025-09848-5
+2026,controller_decoder_requirement,10-100,microsecond,closed-loop requirement derived from a small Shor circuit,https://doi.org/10.22331/q-2026-07-22-2170
+2026,minimum_neutral_atom_budget,10000,atoms,theoretical cryptographic-scale Shor budget,https://arxiv.org/abs/2603.28627
+2026,rsa_runtime_at_10k_vs_p256_days,10-100,multiplier,theoretical runtime-gap anchor,https://arxiv.org/abs/2603.28627

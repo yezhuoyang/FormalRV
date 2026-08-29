@@ -5,15 +5,23 @@ who opens `models.py` (780 lines of pydantic schemas) will reasonably think it i
 audit.  It is not.
 
   ── THE PARAMETRIC VM — the artifact the two review documents describe ──────────────────────────
+     system_params.py   ★ THE ONE DECLARATION.  `SystemParams`; every preset lives here, and
+                        `parametric.Machine` / `reaction.ReactionModel` are DERIVED VIEWS of it.
+                        Everything computable is a `@property`, so no quantity is stored twice.
      parse_listing.py   the printed-form parser (Lean emits it, this reads it back)
      parametric.py      the EXPANDER: every event, no shortcut.  Obviously correct, hopeless at scale
      summary.py         the SUMMARIZER: walks the program; the one trusted at RSA-2048
      causality.py       syndrome records, decode obligations, magic provenance
      reaction.py        reaction time DERIVED from a declared classical system
+     factory_geometry.py  the CCZ factory's area and latency, from GE2021's own script
      faults.py          the closed fault-kind registry
      solver.py expr.py poly.py   the symbolic machinery (affine forms, polyhedra, Faulhaber sums)
      diagnose.py        reporting only — no engine reads it
      difftest.py crosscheck_*.py roundtrip.py   the harnesses that make the above checkable
+     tests/test_parameter_sensitivity.py   ★ every field of `SystemParams` must be able to change an
+                        answer.  Five were declared and could not; a sixth was read only inside a
+                        fault's message string.  A parameter that cannot bind reads as a knob and is
+                        a decoration, which is the same rule the fault registry applies to checks.
 
   ── THE LEGACY DEVICE-PROGRAM VM — an earlier, unrelated engine ─────────────────────────────────
      models.py loader.py simulator.py checker.py device_program.py
