@@ -18,6 +18,9 @@
     §3  `Ptw_prepareConstRead`          NEW — the companion of `ConstAdders` §10's `Frames`
     §4  `addConstAll_eq_addConstGate_off_carry`  §3 ∘ §2 ∘ `ConstAdders` §8 ∘ `maAddConstG_applyNat`
     §5  `addConstAll_target_bit`        + `addConstGate_state_eq_general`
+    §6  `CngOC`                        NEW -- the notion `Ptw` was too strong to be
+    §7  `condAddAll_eq_condAddGate_off_carry`   the same four citations, for `conditionalAddPNC`
+    §8  ⚠ the NAT reading of §7 is BLOCKED -- read it before starting there
 
   ⚠ **`gidAdderG` IS THE *PATCHED* CHAIN AND `vAll` IS THE *UNPATCHED* ONE.**  They are two
   different gates; they agree at read and target wires only, by
@@ -50,7 +53,8 @@ open FormalRV.QParamSpec.QParamSpec (BasisFn)
 open FormalRV.QParamSpec.MeasAdder (vAll vCas vFwd vMFirst vRevSeg vAll_eq_unitary_off_carry
   Frames)
 open FormalRV.QParamSpec.CorpusArithGidney (gidAdderG gidAdderG_applyNat)
-open FormalRV.QParamSpec.CorpusArithModularAdder (maAddConstG maAddConstG_applyNat)
+open FormalRV.QParamSpec.CorpusArithModularAdder (maAddConstG maAddConstG_applyNat
+  maCondAddG maCondAddG_applyNat)
 open FormalRV.Audit.Gidney2025.ConstAdders (ncAll_eq_vAll_off_carry)
 
 /-! ## §1 ★★★★ "NOT A CARRY" IS "A READ OR A TARGET"
@@ -191,6 +195,119 @@ theorem addConstAll_target_bit (J D x i : Nat) (hD : D < 2 ^ (J + 2))
   rw [addConstAll_eq_addConstGate_off_carry J D _ (target_idx i) hq,
       addConstGate_state_eq_general (J + 2) D x (by omega) hD hx]
   exact adder_input_F_target (J + 2) _ i hi
+
+/-! ## §6 ★★★★★★ `Ptw` IS TOO STRONG FOR THE MASKED PREP — `CngOC` IS THE RIGHT NOTION
+
+`conditionalAddPNC` is the SAME conjugation as `addConstNoCarry` with `prepMaskedP` in place of
+`prepConst`, so §4 ought to transport verbatim.  It does not, and the reason is exact:
+
+    prepareConstRead        `Gate.X (read_idx k)`            reads ONLY the wire it writes
+    prepareMaskedConstRead  `Gate.CX flag (read_idx k)`      ALSO reads the FLAG
+
+So the masked prep is NOT `Ptw`, and §3 cannot carry it.  What it IS is a map that preserves
+AGREEMENT OFF THE CARRIES -- which is all §4 ever needed, because `ncAll_eq_vAll_off_carry` and §2
+both hold at EVERY non-carry wire, not just at the one being read.
+
+★ `CngOC` is therefore the notion §3 should have used, and `CngOC_of_Ptw` keeps §3 as a special
+case rather than a rival.  The only side condition is that the FLAG is not a carry wire -- which
+for `gLoop2Step`'s `conditionalAddPNC(n, 3*n+1, ...)` is `3*n+1 != 3*m+2`, true for every `m`. -/
+
+def CngOC (F : BasisFn → BasisFn) : Prop :=
+  ∀ X Y : BasisFn, (∀ q, (∀ m, q ≠ carry_idx m) → X q = Y q) →
+    ∀ q, (∀ m, q ≠ carry_idx m) → F X q = F Y q
+
+theorem CngOC_of_Ptw (F : BasisFn → BasisFn) (h : Ptw F) : CngOC F :=
+  fun X Y hXY q hq => h X Y q (hXY q hq)
+
+theorem CngOC_comp (F G : BasisFn → BasisFn) (hF : CngOC F) (hG : CngOC G) :
+    CngOC (fun f => G (F f)) := fun X Y hXY => hG _ _ (hF X Y hXY)
+
+theorem CngOC_applyNat_I : CngOC (Gate.applyNat Gate.I) := fun _ _ h => h
+
+theorem CngOC_applyNat_CX (ctl tgt : Nat) (hctl : ∀ m, ctl ≠ carry_idx m) :
+    CngOC (Gate.applyNat (Gate.CX ctl tgt)) := by
+  intro X Y hXY q hq
+  simp only [Gate.applyNat_CX]
+  by_cases hqt : q = tgt
+  · subst hqt
+    rw [update_eq, update_eq, hXY q hq, hXY ctl hctl]
+  · rw [update_neq _ _ _ _ hqt, update_neq _ _ _ _ hqt]
+    exact hXY q hq
+
+/-- ★★★★★ the masked prep preserves off-carry agreement, provided its FLAG is not a carry. -/
+theorem CngOC_prepareMaskedConstRead (flag : Nat) (hflag : ∀ m, flag ≠ carry_idx m) :
+    ∀ (n N : Nat), CngOC (Gate.applyNat (prepareMaskedConstRead n N flag)) := by
+  intro n
+  induction n with
+  | zero => intro _; exact fun _ _ h => h
+  | succ p ih =>
+      intro N
+      have hstep : CngOC
+          (Gate.applyNat (if N.testBit p then Gate.CX flag (read_idx p) else Gate.I)) := by
+        by_cases hb : N.testBit p
+        · rw [if_pos hb]; exact CngOC_applyNat_CX flag (read_idx p) hflag
+        · rw [if_neg hb]; exact CngOC_applyNat_I
+      exact CngOC_comp (Gate.applyNat (prepareMaskedConstRead p N flag))
+        (Gate.applyNat (if N.testBit p then Gate.CX flag (read_idx p) else Gate.I)) (ih N) hstep
+
+/-! ## §7 ★★★★★★★ `conditionalAddPNC`'s DATA MAP **IS** `conditionalAddConstGate`
+
+§4's mirror, and the proof is the same four citations with `CngOC` doing what `Ptw` did.  Note
+what is NOT needed: no hypothesis on where the flag sits relative to the adder's band.  The flag
+placement only becomes a question at the NAT reading -- see §8. -/
+
+theorem condAddAll_eq_condAddGate_off_carry (J P flag : Nat)
+    (hflag : ∀ m, flag ≠ carry_idx m) (f : BasisFn) (q : Nat)
+    (hq : ∀ m, q ≠ carry_idx m) :
+    Gate.applyNat (prepareMaskedConstRead (J + 2) P flag)
+        (vMFirst (vRevSeg J J (vCas (J + 2) (vFwd J
+          (Gate.applyNat (prepareMaskedConstRead (J + 2) P flag) f))))) q
+      = Gate.applyNat (conditionalAddConstGate (J + 2) P flag) f q := by
+  rw [← maCondAddG_applyNat J P flag f]
+  show _ = Gate.applyNat (prepareMaskedConstRead (J + 2) P flag)
+      (Gate.applyNat (gidAdderG (J + 2))
+        (Gate.applyNat (prepareMaskedConstRead (J + 2) P flag) f)) q
+  refine CngOC_prepareMaskedConstRead flag hflag (J + 2) P _ _ ?_ q hq
+  intro q' hq'
+  rw [ncAll_eq_vAll_off_carry J _ q' hq']
+  exact vAll_eq_gidAdderG_off_carry J _ q' hq'
+
+/-- and `gLoop2Step`'s own flag discharges §7's side condition outright. -/
+theorem gLoop2Step_flag_not_carry (n : Nat) : ∀ m, 3 * n + 1 ≠ carry_idx m := by
+  intro m; unfold carry_idx; omega
+
+/-! ## §8 ⚠⚠⚠ THE NAT READING OF §7 IS **BLOCKED**, AND ON A HYPOTHESIS THAT IS OFF BY ONE
+
+§5 read `addConstGate`'s target register through `addConstGate_state_eq_general`, which carries no
+constraint beyond `x, D < 2^bits`.  The conditional mirror, `conditionalAddConstGate_state_eq`,
+carries one more:
+
+    hflagIdx : adder_n_qubits bits <= flagIdx        i.e.  3*bits + 2 <= flagIdx
+
+and `gLoop2Step` calls `conditionalAddPNC(n, 3*n+1, ...)`, so `bits = n` and `flagIdx = 3*n+1`.
+**ONE BELOW THE BOUND.**  That is not an accident of our port: the flag IS `target_idx n`, the very
+bit `l2fix` tests, so it necessarily sits inside `adder_n_qubits n`.
+
+⚠ THE BOUND LOOKS CONSERVATIVE, NOT NECESSARY -- but that is a hypothesis, not a finding:
+
+  * `conditionalAddConstGate_preserves_above_not_flag` already needs only `3 * bits <= p`.
+  * `prepareMaskedConstRead_yields_input_F` -- the substantive step, masked prep at a KNOWN flag
+    value IS the unmasked prep -- needs only `∀ j < bits, flagIdx ≠ read_idx j`, and `3*n+1` is
+    never `3*j`.
+  * `Gate.WellTyped (flagIdx + 1) ...`, the first conjunct of `conditionalAddConstGate_clean`,
+    holds at `flagIdx = 3*n+1` exactly (`3*n+2 = adder_n_qubits n`).
+
+So the route is: re-assemble `_state_eq` at `3*bits + 1 <= flagIdx` via
+`applyNat_commute_update_above_dim` + `addConstGate_state_eq_general`, which needs the patched
+adder at `Gate.WellTyped (3*bits)` -- TIGHTER than the shipped
+`gidney_adder_full_faithful_no_measurement_patched_wellTyped`, which is stated at
+`adder_n_qubits bits`.  Three sub-gate `wellTyped` lemmas would have to be restated.
+
+⚠⚠ DO NOT ASSUME THE WEAKENING GOES THROUGH -- five lemmas carry `hflagIdx` and only three have
+been checked.  Numerical evidence is also NOT available by the usual route: `conditionalAddConstGate`
+is built from `gidney_adder_full_faithful_no_measurement_patched`, which `#eval` cannot compute in
+reasonable time (see the note in §V).  Test it through `maCondAddG` instead -- proved equal by
+`maCondAddG_applyNat` and built from the corpus `gidAdderG`, which does evaluate. -/
 
 /-! ## §V ANTI-VACUITY — the two hypotheses, each refuted when dropped
 
