@@ -37,6 +37,7 @@ namespace FormalRV.QParamSpec.CorpusMeasAdder
 
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom
+open Matrix
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.MeasAdder
 open FormalRV.QParamSpec.CorpusRail
@@ -382,6 +383,45 @@ theorem cxAct_foldAt (off W : Nat) (f : BasisFn) :
   congr 1
   funext h
   exact cas_fold W h
+
+/-! ## §7 THE FORWARD CELL'S CHANNEL, AT A BASE
+
+`fpCell dim off k` was already defined at an offset; only its two BASIS lemmas were pinned at `0`.
+Both proofs are the shipped ones with `off + ·` wires — `c_eval_ccx_basis` / `c_eval_cx_basis`
+take arbitrary wires — and they close on §5's action identities instead of `rfl`. -/
+
+theorem fpCell_zero_basisAt (dim off : Nat) (h : off + 5 ≤ dim) (f : BasisFn) :
+    c_eval (fpCell dim off 0) (pureOf dim f) = pureOf dim (shiftMap off (fpAct 0) f) := by
+  show c_eval (Com.embedU (BaseUCom.CNOT (off + 2) (off + 4)))
+        (c_eval (Com.embedU (BaseUCom.CNOT (off + 2) (off + 3)))
+          (c_eval (Com.embedU (BaseUCom.CCX (off + 0) (off + 1) (off + 2)))
+            (f_to_vec dim f * (f_to_vec dim f)ᴴ))) = _
+  rw [c_eval_ccx_basis dim (off + 0) (off + 1) (off + 2) (by omega) (by omega) (by omega)
+        (by omega) (by omega) (by omega) f,
+      c_eval_cx_basis dim (off + 2) (off + 3) (by omega) (by omega) (by omega) _,
+      c_eval_cx_basis dim (off + 2) (off + 4) (by omega) (by omega) (by omega) _,
+      show fpAct 0 = vFirstAct from rfl, vFirstAct_shift off]
+  rfl
+
+theorem fpCell_succ_basisAt (dim off J : Nat) (h : off + (3 * (J + 1) + 4) < dim) (f : BasisFn) :
+    c_eval (fpCell dim off (J + 1)) (pureOf dim f)
+      = pureOf dim (shiftMap off (fpAct (J + 1)) f) := by
+  show c_eval (Com.embedU (BaseUCom.CNOT (off + (3 * (J + 1) + 2)) (off + (3 * ((J + 1) + 1) + 1))))
+        (c_eval (Com.embedU (BaseUCom.CNOT (off + (3 * (J + 1) + 2)) (off + 3 * ((J + 1) + 1))))
+          (c_eval (Com.embedU (BaseUCom.CNOT (off + (3 * J + 2)) (off + (3 * (J + 1) + 2))))
+            (c_eval (Com.embedU (BaseUCom.CCX (off + 3 * (J + 1)) (off + (3 * (J + 1) + 1))
+                (off + (3 * (J + 1) + 2))))
+              (f_to_vec dim f * (f_to_vec dim f)ᴴ)))) = _
+  rw [c_eval_ccx_basis dim (off + 3 * (J + 1)) (off + (3 * (J + 1) + 1)) (off + (3 * (J + 1) + 2))
+        (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) f,
+      c_eval_cx_basis dim (off + (3 * J + 2)) (off + (3 * (J + 1) + 2))
+        (by omega) (by omega) (by omega) _,
+      c_eval_cx_basis dim (off + (3 * (J + 1) + 2)) (off + 3 * ((J + 1) + 1))
+        (by omega) (by omega) (by omega) _,
+      c_eval_cx_basis dim (off + (3 * (J + 1) + 2)) (off + (3 * ((J + 1) + 1) + 1))
+        (by omega) (by omega) (by omega) _,
+      show fpAct (J + 1) = vIntAct (J + 1) from rfl, vIntAct_shift off (J + 1)]
+  rfl
 
 /-! ## §V ANTI-VACUITY — the shifted cell is NOT the unshifted one
 

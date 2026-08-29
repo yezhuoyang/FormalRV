@@ -32,6 +32,7 @@
 -/
 import FormalRV.Audit.Gidney2025.Semantic.PrepGadgets
 import FormalRV.Audit.Gidney2025.Semantic.MeasAdderShared
+import FormalRV.QParamSpec.Corpus.MeasAdder.ShiftedLedger
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -51,6 +52,12 @@ open FormalRV.QParamSpec.CorpusMeasAdder (fpCell fpAct fpCell_zero_basis fpCell_
   fpAct_fold cas_fold ma_cx_chan maCasCom maCasCom0 maCasCom_zero
   MxLC MxLC_pure_seq cxAct)
 open FormalRV.QParamSpec.CorpusArithModularAdder (maPrepConst_wt)
+-- ⚠ `shiftMap` and its algebra live in `MeasAdder` (MeasAdderShift); the `*At` cells live in
+--   `CorpusMeasAdder` (ShiftedLedger).  Splitting them matters: ONE bad name kills a whole
+--   `open` list.
+open FormalRV.QParamSpec.MeasAdder (shiftMap shiftMap_comp shiftMap_id Frames_shiftMap Frames_mono)
+open FormalRV.QParamSpec.CorpusMeasAdder (fpCell_zero_basisAt fpCell_succ_basisAt
+  fpAct_foldAt cxAct_foldAt cxAct_shift MxLC_ncTailAt)
 open FormalRV.QParamSpec.MeasAdder (vCas vFwd vMFirst vRevSeg vAll
   Frm Frm_vAll Frm_vMFirst Frm_vRevSeg Frm_vCas Frm_vFwd
   Frames_vCas Frames_vFwd vCas_eq vFwd_eq vRevSeg_eq_applyNat
@@ -466,6 +473,93 @@ theorem MxLC_condAddPNC (dim J P FL CB : Nat) (hdim : 3 * J + 6 ≤ dim)
       (MxLC_addNoCarry dim J CB hdim (by omega) hcbd) hprepCh hprepFr
   exact MxLC_pure_seq (dim := dim) CB CB (J + 1) _ _
     (Gate.applyNat (prepareMaskedConstRead (J + 2) P FL)) _ (le_refl CB) hprepCh hinner hprepFr
+
+/-! ## §14 THE WHOLE CARRY-FREE ADDER, AT A BASE
+
+`70_Gidney2025.prog` calls `addConstNoCarry` under `@ shift(dlogBase)`, so `gLoop2Step` needs the
+ledger at an offset.  With `Corpus/MeasAdder/ShiftedLedger` supplying the reverse sweep (§3-§4),
+the forward actions (§5-§6) and the forward cell's channel (§7), this is §7's own proof with
+`off + ·` wires and every map read through `shiftMap`.
+
+★ NOTHING NEW IS PROVED HERE.  The two `MxLC_pure_seq` steps are unchanged; only the maps move,
+and they move by `shiftMap_comp`, which has no side condition. -/
+
+noncomputable def addNoCarryComAt (dim off W CB : Nat) : BaseCom dim :=
+  Com.useq ((List.range (W - 1)).foldl (fun acc k => Com.useq acc (fpCell dim off k)) Com.cskip)
+    (Com.useq
+      ((List.range W).foldl
+        (fun acc k => Com.useq acc
+          (Com.embedU (BaseUCom.CNOT (off + 3 * k) (off + (3 * k + 1))))) Com.cskip)
+      ((List.range (W - 1)).foldl (fun acc k => Com.useq acc (ncCell dim off W CB k)) Com.cskip))
+
+theorem addNoCarryComAt_zero (dim W CB : Nat) :
+    addNoCarryComAt dim 0 W CB = addNoCarryCom dim W CB := rfl
+
+theorem ncFwd_chanAt (dim off J : Nat) (hdim : off + (3 * J + 6) ≤ dim) (f : BasisFn) :
+    c_eval ((List.range (J + 1)).foldl
+        (fun acc k => Com.useq acc (fpCell dim off k)) Com.cskip) (pureOf dim f)
+      = pureOf dim (shiftMap off (vFwd J) f) := by
+  have hloop := c_eval_loop_basis (dim := dim) (fpCell dim off)
+    (fun k => shiftMap off (fpAct k)) (List.range (J + 1))
+    (fun k hk g => by
+      have hkM := List.mem_range.mp hk
+      cases k with
+      | zero => exact fpCell_zero_basisAt dim off (by omega) g
+      | succ K => exact fpCell_succ_basisAt dim off K (by omega) g) f
+  rw [hloop, fpAct_foldAt off J f]
+
+theorem ncCas_chanAt (dim off J : Nat) (hdim : off + (3 * J + 6) ≤ dim) (f : BasisFn) :
+    c_eval ((List.range (J + 2)).foldl
+        (fun acc k => Com.useq acc
+          (Com.embedU (BaseUCom.CNOT (off + 3 * k) (off + (3 * k + 1))))) Com.cskip)
+        (pureOf dim f)
+      = pureOf dim (shiftMap off (vCas (J + 2)) f) := by
+  have hloop := c_eval_loop_basis (dim := dim)
+    (fun k => Com.embedU (BaseUCom.CNOT (off + 3 * k) (off + (3 * k + 1))))
+    (fun k => shiftMap off (cxAct (3 * k) (3 * k + 1))) (List.range (J + 2))
+    (fun k hk g => by
+      have hkM := List.mem_range.mp hk
+      -- ⚠ the act argument arrives as an unreduced redex `(fun k => …) k g`; `rw` will not match
+      --   through it, so beta-reduce with a `show` first.
+      show c_eval (Com.embedU (BaseUCom.CNOT (off + 3 * k) (off + (3 * k + 1)))) (pureOf dim g)
+        = pureOf dim (shiftMap off (cxAct (3 * k) (3 * k + 1)) g)
+      rw [ma_cx_chan dim (off + 3 * k) (off + (3 * k + 1)) (by omega) (by omega) (by omega) g,
+          ← cxAct_shift off (3 * k) (3 * k + 1)]
+      congr 1
+      show FormalRV.QParamSpec.MeasAdder.cxA (off + 3 * k) (off + (3 * k + 1)) g
+        = cxAct (3 * k + off) (3 * k + 1 + off) g
+      rw [Nat.add_comm off (3 * k), Nat.add_comm off (3 * k + 1)]
+      rfl) f
+  rw [hloop, cxAct_foldAt off (J + 2) f]
+
+/-- ★★★★★★★ **THE CARRY-FREE ADDER'S LEDGER, AT AN ARBITRARY BASE.** -/
+theorem MxLC_addNoCarryAt (dim off J CB : Nat) (hdim : off + (3 * J + 6) ≤ dim)
+    (hcb : off + (3 * J + 6) ≤ CB) (hcbd : CB + (J + 1) ≤ dim) :
+    MxLC dim CB (J + 1) (addNoCarryComAt dim off (J + 2) CB)
+      (shiftMap off (fun f => vMFirst (vRevSeg J J (vCas (J + 2) (vFwd J f))))) := by
+  have hinner : MxLC dim CB (J + 1)
+      (Com.useq ((List.range (J + 2)).foldl
+          (fun acc k => Com.useq acc
+            (Com.embedU (BaseUCom.CNOT (off + 3 * k) (off + (3 * k + 1))))) Com.cskip)
+        ((List.range (J + 1)).foldl
+          (fun acc k => Com.useq acc (ncCell dim off (J + 2) CB k)) Com.cskip))
+      (shiftMap off (fun f => vMFirst (vRevSeg J J (vCas (J + 2) f)))) := by
+    rw [shiftMap_comp off (vCas (J + 2)) (fun f => vMFirst (vRevSeg J J f))]
+    exact MxLC_pure_seq (dim := dim) CB CB (J + 1) _ _
+      (shiftMap off (vCas (J + 2))) _ (le_refl CB)
+      (fun f => ncCas_chanAt dim off J hdim f)
+      (MxLC_ncTailAt dim off J CB hdim hcb hcbd)
+      (Frames_mono (Frames_shiftMap off (3 * (J + 2)) (vCas (J + 2))
+        (Frames_vCas (3 * (J + 2)) (J + 2) (by omega))) (by omega))
+  show MxLC dim CB (J + 1)
+      (Com.useq ((List.range (J + 2 - 1)).foldl
+          (fun acc k => Com.useq acc (fpCell dim off k)) Com.cskip) _) _
+  rw [show J + 2 - 1 = J + 1 from by omega,
+      shiftMap_comp off (vFwd J) (fun f => vMFirst (vRevSeg J J (vCas (J + 2) f)))]
+  exact MxLC_pure_seq (dim := dim) CB CB (J + 1) _ _ (shiftMap off (vFwd J)) _ (le_refl CB)
+    (fun f => ncFwd_chanAt dim off J hdim f) hinner
+    (Frames_mono (Frames_shiftMap off (3 * J + 5) (vFwd J)
+      (Frames_vFwd (3 * J + 5) J (by omega))) (by omega))
 
 /-! ## §V ANTI-VACUITY
 
