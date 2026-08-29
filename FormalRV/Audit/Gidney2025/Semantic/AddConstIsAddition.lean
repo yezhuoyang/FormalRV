@@ -276,7 +276,20 @@ theorem condAddAll_eq_condAddGate_off_carry (J P flag : Nat)
 theorem gLoop2Step_flag_not_carry (n : Nat) : ∀ m, 3 * n + 1 ≠ carry_idx m := by
   intro m; unfold carry_idx; omega
 
-/-! ## §8 ⚠⚠⚠ THE NAT READING OF §7 IS **BLOCKED**, AND ON A HYPOTHESIS THAT IS OFF BY ONE
+/-! ## §8 ✅ RESOLVED (2026-08-28) — `BQAlgo.condAddGate_state_eq_tight`
+
+⚠⚠ WHAT FOLLOWS IS THE ORIGINAL BLOCKER NOTE, KEPT BECAUSE THE DIAGNOSIS WAS RIGHT AND THE ROUTE
+IT PREDICTED IS NOT THE ONE THAT WORKED.  The fix did NOT weaken the five lemmas under `hflagIdx`.
+It observed instead that at a KNOWN flag value the masked prep IS the unmasked one
+(`masked_is_const_flag_true` / `masked_is_id_flag_false`), which collapses the conditional gate
+onto `addConstGate` -- whose `_state_eq_general` carries no flag hypothesis at all.  The only
+place the tight `WellTyped (3*bits)` is needed is the final commute, and
+`RippleCarryAdder/UncomputeCascade/WellTypedTight.lean` supplies it (the adder's span is exactly
+`3*bits`, measured).  ★ So "two of the five are unchecked" never had to be settled.
+
+--- original note follows ---
+
+## §8 (was) ⚠⚠⚠ THE NAT READING OF §7 IS **BLOCKED**, AND ON A HYPOTHESIS THAT IS OFF BY ONE
 
 §5 read `addConstGate`'s target register through `addConstGate_state_eq_general`, which carries no
 constraint beyond `x, D < 2^bits`.  The conditional mirror, `conditionalAddConstGate_state_eq`,
