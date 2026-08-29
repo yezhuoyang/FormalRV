@@ -47,7 +47,14 @@ open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets)
 open FormalRV.Audit.Gidney2025.PrepGadgets (g_prepConst_lower g_prepMaskedP_lower)
 open FormalRV.Audit.Gidney2025.MeasAdderShared (g_addNoCarry_lower ncCell)
 open FormalRV.QParamSpec.CorpusRail (gateCom)
-open FormalRV.QParamSpec.CorpusMeasAdder (fpCell)
+open FormalRV.QParamSpec.CorpusMeasAdder (fpCell fpAct fpCell_zero_basis fpCell_succ_basis
+  fpAct_fold cas_fold ma_cx_chan maCasCom maCasCom0 maCasCom_zero
+  MxLC MxLC_pure_seq cxAct)
+open FormalRV.QParamSpec.MeasAdder (vCas vFwd vMFirst vRevSeg Frames_vCas Frames_vFwd)
+open FormalRV.Audit.Gidney2025.MeasAdderShared (ncCell MxLC_ncTail)
+open FormalRV.QParamSpec.CorpusRail (pureOf c_eval_loop_basis)
+open FormalRV.QParamSpec.QParamSpec (BasisFn)
+open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.BQAlgo (prepareConstRead prepareMaskedConstRead)
 
 /-- the carry-free adder's lowering, named once so the two conjugations below read. -/
@@ -113,6 +120,77 @@ theorem g_conditionalAddPNC_lower (dim W FL P CB F : Nat) (env venv : List (Stri
       g_addNoCarry_lower dim 0 W CB F env venv,
       g_prepMaskedP_lower dim W P FL (F + 12) env venv]
   rfl
+
+/-! ## §7 ★★★★★★★ `gidneyAddNoCarry`'s FULL MIXTURE LEDGER
+
+The three parts of `ConstAdders.addNoCarryCom` line up EXACTLY with `Corpus/MeasAdder`'s, at
+`W = J+2`:
+
+  * the `fpCell` loop over `range (J+1)` is `maFwdCom`'s loop — `maFwdCom` is that loop followed
+    by `glCell` (the top-carry step), which is precisely the step the carry-free adder drops;
+  * the middle is `maCasCom dim 0 (J+2)`;
+  * the tail is §6's.
+
+⚠ The body associates as `A ; (B ; C)`, so `MxLC_pure_seq` applies TWICE — cascade onto tail, then
+forward onto that — rather than once over a combined prefix.  The two pure halves are
+`maPrefix_chan_gen`'s two `c_eval_loop_basis` steps, taken separately and WITHOUT its
+`glCell_basis` step, which is the whole difference between the two adders on the forward side. -/
+
+/-- ★★★★ the forward propagation loop is PURE, acting as `vFwd J`. -/
+theorem ncFwd_chan (dim J : Nat) (hdim : 3 * J + 6 ≤ dim) (f : BasisFn) :
+    c_eval ((List.range (J + 1)).foldl
+        (fun acc k => Com.useq acc (fpCell dim 0 k)) Com.cskip) (pureOf dim f)
+      = pureOf dim (vFwd J f) := by
+  have hloop := c_eval_loop_basis (dim := dim) (fpCell dim 0) fpAct (List.range (J + 1))
+    (fun k hk g => by
+      have hkM := List.mem_range.mp hk
+      cases k with
+      | zero => exact fpCell_zero_basis dim (by omega) g
+      | succ K => exact fpCell_succ_basis dim K (by omega) g) f
+  rw [hloop, fpAct_fold J f]
+
+/-- ★★★★ the final-CX cascade is PURE, acting as `vCas (J+2)`. -/
+theorem ncCas_chan (dim J : Nat) (hdim : 3 * J + 6 ≤ dim) (f : BasisFn) :
+    c_eval ((List.range (J + 2)).foldl
+        (fun acc k => Com.useq acc
+          (Com.embedU (BaseUCom.CNOT (0 + 3 * k) (0 + (3 * k + 1))))) Com.cskip) (pureOf dim f)
+      = pureOf dim (vCas (J + 2) f) := by
+  have hloop := c_eval_loop_basis (dim := dim)
+    (fun k => Com.embedU (BaseUCom.CNOT (0 + 3 * k) (0 + (3 * k + 1))))
+    (fun k g => cxAct (3 * k) (3 * k + 1) g) (List.range (J + 2))
+    (fun k hk g => by
+      have hkM := List.mem_range.mp hk
+      simp only [Nat.zero_add]
+      exact ma_cx_chan dim (3 * k) (3 * k + 1) (by omega) (by omega) (by omega) g) f
+  rw [hloop, cas_fold (J + 2) f]
+
+/-- ★★★★★★★ **THE CARRY-FREE ADDER, AS ONE MIXTURE LEDGER ENTRY.**  `J+1` record slots from `CB`,
+    data map `vMFirst ∘ vRevSeg J J ∘ vCas (J+2) ∘ vFwd J` — the carry-computing adder's `vAll`
+    with BOTH its `vLast` and its `vMLast` dropped, which is exactly the matched pair
+    `Arithmetic/MeasuredAdder/MeasuredAdderNoCarry.lean` proves cancels. -/
+theorem MxLC_addNoCarry (dim J CB : Nat) (hdim : 3 * J + 6 ≤ dim) (hcb : 3 * J + 6 ≤ CB)
+    (hcbd : CB + (J + 1) ≤ dim) :
+    MxLC dim CB (J + 1)
+      (addNoCarryCom dim (J + 2) CB)
+      (fun f => vMFirst (vRevSeg J J (vCas (J + 2) (vFwd J f)))) := by
+  have hinner : MxLC dim CB (J + 1)
+      (Com.useq ((List.range (J + 2)).foldl
+          (fun acc k => Com.useq acc
+            (Com.embedU (BaseUCom.CNOT (0 + 3 * k) (0 + (3 * k + 1))))) Com.cskip)
+        ((List.range (J + 1)).foldl
+          (fun acc k => Com.useq acc (ncCell dim 0 (J + 2) CB k)) Com.cskip))
+      (fun f => vMFirst (vRevSeg J J (vCas (J + 2) f))) :=
+    MxLC_pure_seq (dim := dim) CB CB (J + 1) _ _ (vCas (J + 2)) _ (le_refl CB)
+      (fun f => ncCas_chan dim J hdim f)
+      (MxLC_ncTail dim J CB hdim hcb hcbd)
+      (Frames_vCas CB (J + 2) (by omega))
+  show MxLC dim CB (J + 1)
+      (Com.useq ((List.range (J + 2 - 1)).foldl
+          (fun acc k => Com.useq acc (fpCell dim 0 k)) Com.cskip) _) _
+  rw [show J + 2 - 1 = J + 1 from by omega]
+  exact MxLC_pure_seq (dim := dim) CB CB (J + 1) _ _ (vFwd J) _ (le_refl CB)
+    (fun f => ncFwd_chan dim J hdim f) hinner (Frames_vFwd CB J (by omega))
+
 
 /-! ## §V ANTI-VACUITY
 
