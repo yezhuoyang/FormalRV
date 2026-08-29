@@ -528,4 +528,61 @@ theorem input_shift (dlogBase m xv : Nat) :
       simp [this]
     · rw [h3]
 
+/-! ## §V ANTI-VACUITY — ★★ THE COUNTEREXAMPLE THAT JUSTIFIES THE `requires` REPAIR
+
+⚠⚠ `gLoop2Step` and `gUnloop2Step` shipped with `requires` clauses that DO NOT separate the record
+band from the data band: both say only `cb + 2*n - 1 ≤ dim`, so `cb = dlogBase + 1` — target bit 0
+of the very register the `ensures` describes — was admitted.
+
+★ THE MECHANISM, AT THE SMALLEST SCALE THAT SHOWS IT.  A released record slot ends in a 50/50
+MIXTURE (`bandMix … 1`), and **no computational-basis projector fixes a 50/50 mixture** — whichever
+bit the `ensures` demands of that wire, the support fact `P · ρ = ρ` fails.  So under overlap the
+`ensures` is not merely unprovable, it is FALSE.
+
+⇒ the artifact now carries `dlogBase + 3*(n+2) ≤ cb` in both blocks, which is exactly the `hqcb`
+the two rows already needed. -/
+
+section AntiVacuity
+
+open FormalRV.QParamSpec.MeasAdder (bandMix)
+open FormalRV.QParamSpec.CorpusRail (pureOf)
+open Matrix
+
+/-- the released slot's own channel, spelled out: `bandMix … 1` is a HALF-AND-HALF mixture of the
+core and the core with that slot flipped (`MeasAdder.bandMix_one_is_the_release` pins that this IS
+the shipped release cell, so this is the artifact's mechanism, not an analogy). -/
+theorem bandMix_one (g : BasisFn) :
+    bandMix 1 0 1 g = ((1 : ℂ) / 2) • (pureOf 1 g + pureOf 1 (update g 0 true)) := rfl
+
+/-- ★★★★★ **A RELEASED SLOT IS MIXED, AND NO BASIS PROJECTOR FIXES IT.**  Whatever bit the
+`ensures` demands of a wire that doubles as a record slot, the support fact `P · ρ = ρ` FAILS — so
+under overlap the `ensures` is not merely unprovable, it is FALSE.  ⚠ THIS is the counterexample
+that justifies adding `dlogBase + 3*(n+2) ≤ cb` to both blocks' `requires`. -/
+theorem overlap_refutes_the_ensures :
+    BaseUCom.proj 0 1 false * bandMix 1 0 1 (fun _ => false)
+      ≠ bandMix 1 0 1 (fun _ => false) := by
+  have hf0 : BaseUCom.proj 0 1 false * pureOf 1 (fun _ => false) = pureOf 1 (fun _ => false) :=
+    FormalRV.QParamSpec.CorpusRail.pad_u_pureOf 1 0 false _ (by norm_num) rfl
+  have hpos : BaseUCom.proj 0 1 true * pureOf 1 (update (fun _ => false) 0 true)
+      = pureOf 1 (update (fun _ => false) 0 true) :=
+    FormalRV.QParamSpec.CorpusRail.pad_u_pureOf 1 0 true _ (by norm_num) rfl
+  have hf1 : BaseUCom.proj 0 1 false * pureOf 1 (update (fun _ => false) 0 true) = 0 := by
+    conv_lhs => rw [← hpos]
+    rw [← Matrix.mul_assoc]
+    show pad_u 1 0 (BaseUCom.bool_to_matrix false) * pad_u 1 0 (BaseUCom.bool_to_matrix true)
+        * pureOf 1 (update (fun _ => false) 0 true) = 0
+    rw [pad_u_mul_pad_u]
+    show pad_u 1 0 (proj0 * proj1) * _ = 0
+    rw [proj0_mul_proj1, pad_u_zero, Matrix.zero_mul]
+  intro hEq
+  rw [bandMix_one, Matrix.mul_smul, Matrix.mul_add, hf0, hf1, add_zero] at hEq
+  -- `(1/2) • |0><0| = (1/2) • (|0><0| + |1><1|)` — read at entry `(1,1)`: `0 = 1/2`
+  have h11 := congrArg (fun M => M ⟨1, by norm_num⟩ ⟨1, by norm_num⟩) hEq
+  simp only [Matrix.smul_apply, Matrix.add_apply, smul_eq_mul, pureOf,
+    FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.pureOf, Matrix.mul_apply,
+    Matrix.conjTranspose_apply, Finset.univ_unique, Finset.sum_singleton] at h11
+  norm_num [f_to_vec, FormalRV.Framework.basis_vector, funbool_to_nat, update] at h11
+
+end AntiVacuity
+
 end FormalRV.Audit.Gidney2025.ConstAdderMaps

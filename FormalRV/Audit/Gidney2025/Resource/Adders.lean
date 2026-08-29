@@ -1098,11 +1098,18 @@ theorem gUnloop2Step_R_count_parsed_holds (dim clv mdv : Nat) (env : VarEnv) (of
     (gUnloop2Step_elab_cost env env off nE clE mdE dbE cbE m hm j clv mdv hnE hclE hmdE)
     (gUnloop2Step_R_count_parsed dim j clv mdv hcl hd2)
 
-/-- ⚠ ANTI-VACUITY, **INSIDE THE BLOCK'S OWN `requires`** — §11 records that the first measurement
-    of these two units was taken OUTSIDE it (`cl = 2, modulus = 7`, so `modulus < 2^cl` fails) and
-    disagreed by 2 for that reason alone.  `n = 4, cl = 3, modulus = 5`: `5 < 2^3`, `3 ≤ 4`, and
-    `5·2^1 = 10 < 16`.  `g_d2_lt` is what discharges the side condition, so this is also the
-    witness that `g_d2_lt` is not vacuous. -/
+/-- ⚠ ANTI-VACUITY, **INSIDE THE BLOCK'S OWN ARITHMETIC `requires`** — §11 records that the first
+    measurement of these two units was taken OUTSIDE it (`cl = 2, modulus = 7`, so
+    `modulus < 2^cl` fails) and disagreed by 2 for that reason alone.  `n = 4, cl = 3,
+    modulus = 5`: `5 < 2^3`, `3 ≤ 4`, and `5·2^1 = 10 < 16`.  `g_d2_lt` is what discharges the
+    side condition, so this is also the witness that `g_d2_lt` is not vacuous.
+
+    ⚠ SCOPE, after the 2026-08-29 `requires` repair: both blocks now also carry the LAYOUT
+    conjunct `dlogBase + 3*(n+2) ≤ cb`, and `gCtxL2` binds neither `dlogBase` nor `cb` — so this
+    witness speaks to the ARITHMETIC conjuncts only.  That is not a gap in the resource column:
+    `Circ.costN?` prices by CONSTRUCTOR and never by wire or slot index (§6b), so the placement
+    cannot move the vector.  The layout conjunct is spent in the SEMANTIC rows
+    (`Semantic/Loop2StepRow`, `Semantic/Unloop2StepRow`), where it is load-bearing. -/
 theorem gLoop2Step_column_is_satisfiable :
     SpecCost [("n", 4)] []
       (elabAt gGadgets [] (0 + 23) [("n", 4)]

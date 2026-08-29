@@ -17,11 +17,13 @@
     §3  composes them into `unloop2Step` (`Loop2Arith` §6, numerically validated first)
     §4  reads the composite at the strided band, and §5 is the row.
 
-  ⚠⚠ **THE `requires` DOES NOT SEPARATE THE RECORD BAND FROM THE DATA BAND**, and neither does
-  `gLoop2Step`'s.  `hqcb` below is that missing conjunct, carried as a hypothesis.  It is NOT
-  decoration: with `cb` inside `q[dlogBase+1, …)` the measurement records land ON data wires, the
-  ledger's clean-band hypothesis fails for every `x` with those bits set, and the `ensures` is
-  false.  Same defect class as `measuring-specs-omit-their-wire-separation-precondition`.
+  ⚠⚠ **BOTH BLOCKS SHIPPED WITHOUT SEPARATING THE RECORD BAND FROM THE DATA BAND, AND THAT WAS
+  REPAIRED (2026-08-29).**  `requires` said only `cb + 2*n - 1 ≤ dim`, so `cb = dlogBase + 1` —
+  target bit 0 of the very register the `ensures` describes — was admitted.  Under that overlap
+  the measured adders write their release outcomes ONTO data wires, and a released slot is a 50/50
+  MIXTURE that no computational-basis projector fixes: the `ensures` is FALSE, not merely
+  unprovable.  `ConstAdderMaps.overlap_refutes_the_ensures` is the compiled counterexample, and
+  `dlogBase + 3*(n+2) ≤ cb` (this file's `hqcb`) is now in both blocks' `requires`.
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
@@ -275,7 +277,8 @@ theorem gUnloop2Step_correct (F : Nat) (c : Ctx) (dim m cl modulus dlogBase cb :
     (hnC : c.lookupVar "n" = ((m + 2 : Nat) : ℂ))
     -- the `requires`, VERBATIM …
     (hcln : cl ≤ m + 2) (hmd : modulus < 2 ^ cl) (hcbd : cb + (2 * m + 3) ≤ dim)
-    -- … plus the wire separation it OMITS
+    -- … and the wire separation, which the `requires` now STATES (repaired 2026-08-29;
+    --   `hqcb` is `dlogBase + 3*(n+2) ≤ cb` at `n = m+2`)
     (hqcb : dlogBase + (3 * m + 12) ≤ cb) :
     specTriple gU2SReq gDefs (F + 4) c dim
       (Com.useq (u2sCom1 dim dlogBase m cl modulus cb)

@@ -158,6 +158,9 @@ theorem gLoop2Step_correct (F : Nat) (c : Ctx) (dim m cl modulus dlogBase cb : N
     -- the `requires`, VERBATIM
     (hcln : cl ≤ m + 2)
     (hthr : modulus * 2 ^ ((m + 2) - cl) < 2 ^ (m + 2))
+    -- ★ `hqcb` IS `dlogBase + 3*(n+2) ≤ cb`, ADDED to the block's `requires` on 2026-08-29
+    --   (see `ConstAdderMaps.overlap_refutes_the_ensures` for the counterexample that
+    --   justified the repair).  It was already needed here before it was written there.
     (hqcb : dlogBase + (3 * m + 12) ≤ cb) (hcbd : cb + (2 * m + 3) ≤ dim) :
     specTriple gL2SReq gDefs (F + 4) c dim
       (Com.useq (l2sCom1 dim dlogBase m cl modulus cb)
