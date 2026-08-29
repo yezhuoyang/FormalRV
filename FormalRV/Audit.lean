@@ -221,6 +221,20 @@ with probability `≥ κ/(log₂N)⁴`; the tree ALREADY does this for its own m
 THEIR circuits — which no `ensures` in any of them currently asks for. -/
 import FormalRV.Audit.SemanticEnforcement
 
+/-! ## ★★★★★★★ THE GOLDEN CRITERION — THE FACTORING SUCCESS PROBABILITY, FOR GIDNEY'S ADDER
+
+`gidney_adder_modexp_factors_N`: for a good base, the algorithm whose modular-multiplication
+oracle is `our_modmult_family` -- which chases down to
+`gidney_adder_full_faithful_no_measurement_patched` -- outputs a NONTRIVIAL FACTOR of `N` with
+probability `≥ κ/(log₂ N)^4`.  Axiom-clean.
+
+⚠⚠⚠ AND ITS THREE GAPS ARE NAMED IN THAT FILE, because the theorem is easy to over-read: it does
+NOT cover (1) the MEASUREMENT-based AND-uncompute -- Gidney's actual saving, and the `MxLC` ledgers
+are BASIS-state statements that do not imply the action on a SUPERPOSITION; (2) the windowed /
+lookup optimisations; (3) the Ekerå–Håstad short-dlog variant, which is what the `.prog`'s own
+`outcomes` line claims. -/
+import FormalRV.Audit.Gidney2025.GoldenCriterion
+
 /-! ## ★★★ THE ANTI-VACUITY COLUMN — IS THE WITNESS A POINT THE BLOCK PERMITS? (2026-08-26)
 
 ⚠⚠⚠ `specCostOK` IS NOT CONDITIONED ON `requires`, so every `*_column_is_satisfiable` above is
@@ -238,3 +252,5 @@ module into the default target, and the CI step
 `lake env lean FormalRV/Audit/Gidney2025/ResourceWitnessAdmissible.lean` is what makes it
 cache-proof, for exactly the reason the two `.prog` acceptance steps exist. -/
 import FormalRV.Audit.Gidney2025.ResourceWitnessAdmissible
+
+-- reparse-2026-08-29
