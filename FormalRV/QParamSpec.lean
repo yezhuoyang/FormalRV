@@ -136,6 +136,12 @@ import FormalRV.QParamSpec.MeasAdderState
 -- half `A1`.  MeasAdder is 9 of 10; only `measAdder_A`'s SECOND conjunct `A2` (the
 -- outcome-averaged channel clause, ∀ ρ) is still an open hypothesis.
 import FormalRV.QParamSpec.MeasAdderClassical
+-- ★★★ 2026-08-29 — the DATA MAPS at a base.  `70_Gidney2025.prog` writes five step gadgets under
+--   `@ shift(off)`, and `toBaseCom` moves every QUANTUM wire while deliberately leaving the RECORD
+--   index alone.  The circuit side is already offset-ready (`fpCell dim off k`, `ncCell dim off …`,
+--   `MxLC_revLoop` generic over the cell); the maps were not, because `vFwd`/`vCas`/`vRevSeg` are
+--   built from `cxA 2 3` and friends with ABSOLUTE indices.  `shiftMap` is that half.
+import FormalRV.QParamSpec.MeasAdderShift
 -- ★★★★★★ `measAdder_A2` DISCHARGED — the outcome-averaged channel clause, ∀ ρ, no precondition —
 -- and with it `measAdder_A` and `measAdderSpecProved : GadgetSpec`, an INHABITED record.
 -- MeasAdder is 10 of 10.  Separate module because it is a second transport calculus over the
