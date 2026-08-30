@@ -145,6 +145,36 @@ validates it against the 2×2 matrices instead. -/
 def ctrlH (cw q : GExpr) : Circ :=
   .seq (.seq (ryNegC q) (.ctrl cw (.Rz q (.lit 0)))) (ryPosC q)
 
+/-! ### §3b. THE DOUBLY-CONTROLLED PHASE.
+
+⚠⚠ **RULE 3 CREATED THIS GAP AND IT HAD TO BE CLOSED.**  `ctrl (Rz q k)` is emitted as itself, so
+`elimCtrlG` hands the OUTER layer a body that still contains a `ctrl` — which `ctrlOneG` had no arm
+for.  Nesting therefore worked for the permutation ladder (`ctrl (ctrl (X …)))` → `CCX`) and failed
+for `ctrl (ctrl (Rz …))` and `ctrl (ctrl (H …))`.  §7 pins all four cases.
+
+★ THE CONSTRUCTION IS THE TEXTBOOK `CCU`-FROM-`C√U`, and for a PHASE the square root is just the
+next depth — `Rz(k+1)` — so it costs NO ancilla and no Toffoli:
+
+    CC-Rz(k)(a,b,t) = CPh(a,t,θ/2) ⨾ CX(a,b) ⨾ CPh(b,t,−θ/2) ⨾ CX(a,b) ⨾ CPh(b,t,θ/2)
+
+⚠ `Rz(j)†` IS A COMPOSITE, because `Circ.Rz` only turns one way: `Rz(j)† = ∏_{i≤j} Rz(i)`, since
+`Σ_{i≤j} 2^(-i) = 2 - 2^(-j)` and the `2` is a full turn.  Control distributes over the product. -/
+
+/-- `Rz q j` run BACKWARDS, as `∏_{i ≤ j} Rz q i`. -/
+def rzAdj (q : GExpr) (j : Nat) : Circ :=
+  (List.range (j + 1)).foldl (fun acc i => .seq acc (.Rz q (.lit i))) .skip
+
+/-- `ctrl c (Rz t j)` run backwards — control distributes over the product. -/
+def cRzAdj (c q : GExpr) (j : Nat) : Circ :=
+  (List.range (j + 1)).foldl (fun acc i => .seq acc (.ctrl c (.Rz q (.lit i)))) .skip
+
+/-- **A DOUBLY-CONTROLLED PHASE**, entirely out of singly-controlled phases and two `CX`. -/
+def ccPhase (a b t : GExpr) (k : Nat) : Circ :=
+  .seq (.seq (.seq (.seq (.ctrl a (.Rz t (.lit (k+1)))) (.CX a b))
+                   (cRzAdj b t (k+1)))
+             (.CX a b))
+       (.ctrl b (.Rz t (.lit (k+1))))
+
 /-- **CONTROL ELIMINATION, ONE LAYER, THROUGH A GADGET CALL.** -/
 def ctrlOneG (slots : SlotTable) (anc cw : GExpr) : Circ → Option Circ
   | .skip      => some .skip
@@ -184,6 +214,14 @@ def ctrlOneG (slots : SlotTable) (anc cw : GExpr) : Circ → Option Circ
   -- ★ NEW ARM 4 — CONTROLLED HADAMARD, via the conjugation that turns it into a controlled PHASE.
   --   See §6: `CH = (I⊗U) · CZ · (I⊗U†)` with `U ∝ Ry(π/4)`, because `Ry(π/4)·Z·Ry(−π/4) = H`.
   | .H q => some (ctrlH cw q)
+  -- ★ NEW ARM 5 — A DOUBLY-CONTROLLED PHASE.  Rule 3 leaves a `ctrl (Rz …)` behind, so this is
+  --   what the OUTER layer meets when controls nest.  ⚠ Only a LITERAL depth: the half-angle is
+  --   `k+1`, and `Rz(k+1)†` is a product of `k+2` gates whose LENGTH depends on `k`, so a symbolic
+  --   depth has no fixed circuit.  A parametric doubly-controlled phase is refused, loudly.
+  | .ctrl c (.Rz q k) =>
+      match k with
+      | .lit kk => some (ccPhase cw c q kk)
+      | _ => none
   -- ⚠ ANYTHING UNDER A QUANTUM CONTROL MUST BE UNITARY, so `measure` and `cif` stay refused —
   --   there is no classical register inside a coherent branch.  Checked against the corpus: NO
   --   `.prog` in this repo puts a measurement under a `ctrl`.  (`measuredsqrt.prog:73` mentions
@@ -578,5 +616,101 @@ private def uDepth3 : M2 :=
 --   `QParamSpec/Corpus/Shor/CtrlDescend.lean` — this module is a `Circ`-level pass and must not
 --   import the PPM compiler.
 #guard ctrlPPMReady (ctrlH (.lit 0) (.lit 1)) = true
+
+
+/-! ## §7. NESTED (MULTI-) CONTROL.
+
+⚠ NOT USED ANYWHERE IN THE CORPUS.  There are exactly SEVEN `ctrl` statements in all the `.prog`
+files, and every one is single-level: five are the QFT rung `ctrl w: Rz(...)` (a controlled PHASE)
+and two are Shor's `ctrl j: @ shift(m): modMulMCP(...)`.  These pins exist so the pass has a stated
+behaviour on nesting anyway, rather than an accidental one.
+
+★ HOW NESTING WORKS: `elimCtrlG` peels bottom-up, carrying a control-NESTING depth `d`, and takes
+its scratch from `sup d`.  ⚠ The supply must DECREASE with depth — the inner layer is eliminated
+first and already writes `sup (d+1)`, so `sup d` has to sit above it. -/
+
+private abbrev Mono := List (Nat × C2)
+private def monoId : Mono := (List.range 8).map (fun i => (i, (1.0, 0.0)))
+/-- `f` first, then `g`. -/
+private def monoComp (f g : Mono) : Mono :=
+  f.map (fun jp =>
+    let (j, pp) := jp
+    let (kk, q) := g.getD j (j, (1.0, 0.0))
+    (kk, cmul pp q))
+
+private def phaseOf (k : Nat) : C2 :=
+  (Float.cos (piF2 / 2.0 ^ k.toFloat), -(Float.sin (piF2 / 2.0 ^ k.toFloat)))
+
+/-- **READ A 3-WIRE `CX` / `ctrl (Rz)` CIRCUIT AS A MONOMIAL OPERATOR** — every factor of
+`ccPhase` sends one basis state to one basis state with a phase, so nothing bigger is needed.
+⚠ Read off the EMITTED term, so the check cannot drift from the construction. -/
+private def monoOf : Circ → Option Mono
+  | .skip => some monoId
+  | .CX c t => some ((List.range 8).map (fun i =>
+      ((if i.testBit (c.eval [] []) then i ^^^ (1 <<< (t.eval [] [])) else i), (1.0, 0.0))))
+  | .ctrl c (.Rz t k) => some ((List.range 8).map (fun i =>
+      (i, if i.testBit (c.eval [] []) && i.testBit (t.eval [] []) then phaseOf (k.eval [] [])
+          else (1.0, 0.0))))
+  | .seq a b => match monoOf a, monoOf b with
+                | some x, some y => some (monoComp x y)
+                | _, _ => none
+  | _ => none
+
+/-- Phase `exp(-i·π/2^k)` exactly when all three wires are set. -/
+private def ccTarget (a b t k : Nat) : Mono :=
+  (List.range 8).map (fun i =>
+    (i, if i.testBit a && i.testBit b && i.testBit t then phaseOf k else (1.0, 0.0)))
+
+private def closeMono (f g : Mono) : Bool :=
+  (List.range 8).all (fun i =>
+    let (j1, p1) := f.getD i (0, (0.0, 0.0))
+    let (j2, p2) := g.getD i (0, (0.0, 0.0))
+    j1 == j2 && closeC p1 p2)
+
+private def ccM (k : Nat) : Mono :=
+  (monoOf (ccPhase (.lit 2) (.lit 1) (.lit 0) k)).getD monoId
+
+/-! ### §7a. The harness, before it judges anything. -/
+#guard (monoOf (ccPhase (.lit 2) (.lit 1) (.lit 0) 1)).isSome   -- it really read the emitted term
+#guard closeMono monoId monoId
+#guard !(closeMono ((monoOf (.CX (.lit 2) (.lit 1))).getD monoId) monoId)  -- a CX is not the identity
+#guard (monoOf (.H (.lit 0))).isNone                            -- and it refuses what it cannot represent
+
+/-! ### §7b. ★★★★★ THE DOUBLY-CONTROLLED PHASE IS EXACTLY A DOUBLY-CONTROLLED PHASE. -/
+#guard [0, 1, 2, 3].all (fun k => closeMono (ccM k) (ccTarget 2 1 0 k))
+
+/-! ### §7c. The negative controls. -/
+-- ⚠ THE DEPTH IS NOT OFF BY ONE.  Without this, a construction that used `Rz k` instead of the
+--   half-angle `Rz (k+1)` would pass §7b at no `k` — but one that used `k+1` everywhere might.
+#guard [0, 1, 2].all (fun k => !(closeMono (ccM k) (ccTarget 2 1 0 (k + 1))))
+-- ⚠ AND IT REALLY IS DOUBLY controlled: a SINGLY-controlled phase on the same wires is different.
+#guard !(closeMono (ccM 1) ((monoOf (.ctrl (.lit 1) (.Rz (.lit 0) (.lit 1)))).getD monoId))
+
+/-! ### §7d. THE FOUR NESTING CASES, as the pass actually handles them. -/
+-- ★ A doubly-controlled X is a Toffoli, on the nose.
+#guard elimCtrlG noSlots supDemo 0 (.ctrl (.lit 0) (.ctrl (.lit 1) (.X (.lit 2))))
+        = some (.CCX (.lit 0) (.lit 1) (.lit 2))
+-- ★ …and `applyNat` CAN see this one, so it is checked as a permutation too.
+#guard (List.range 8).all (fun n =>
+  let f : Nat → Bool := fun i => n.testBit i
+  (List.range 3).all (fun i =>
+    Circ.applyNat [] (.CCX (.lit 0) (.lit 1) (.lit 2)) f i
+      == Circ.applyNat [] (.ctrl (.lit 0) (.ctrl (.lit 1) (.X (.lit 2)))) f i))
+-- ★ A doubly-controlled CX needs the ancilla ladder.
+#guard (elimCtrlG noSlots supDemo 0 (.ctrl (.lit 0) (.ctrl (.lit 1) (.CX (.lit 2) (.lit 3))))).isSome = true
+-- ★ A doubly-controlled PHASE — this is what arm 5 added; it was `none` before.
+#guard (elimCtrlG noSlots supDemo 0 (.ctrl (.lit 0) (.ctrl (.lit 1) (.Rz (.lit 2) (.lit 1))))).isSome = true
+-- ★ A doubly-controlled HADAMARD, which reduces to the case above.
+#guard (elimCtrlG noSlots supDemo 0 (.ctrl (.lit 0) (.ctrl (.lit 1) (.H (.lit 2))))).isSome = true
+
+/-! ### §7e. ⚠ WHAT NESTING STILL REFUSES. -/
+-- ⚠ A PARAMETRIC depth under two controls.  The half-angle is `k+1` and `Rz(k+1)†` is a product of
+--   `k+2` gates — a circuit whose LENGTH depends on `k`, which no fixed term can express.  A
+--   SINGLY-controlled parametric phase is fine (it is emitted as itself); only the double refuses.
+#guard ctrlOneG noSlots (.lit 5) (.lit 4) (.ctrl (.lit 0) (.Rz (.lit 1) (.var "k"))) = none
+#guard (ctrlOneG noSlots (.lit 5) (.lit 4) (.Rz (.lit 1) (.var "k"))).isSome = true
+-- ⚠ …and a measurement under any number of controls stays refused.
+#guard elimCtrlG noSlots supDemo 0
+        (.ctrl (.lit 0) (.ctrl (.lit 1) (.measure (.lit 2) (.lit 3)))) = none
 
 end FormalRV.Descent.CtrlGadget
