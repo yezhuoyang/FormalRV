@@ -241,6 +241,18 @@ import FormalRV.Audit.Gidney2025.Semantic.Loop2LoopValue
 --   ⚠ `l2Base` spells its index `(D-3-u)+2`, not `D-1-u`: under `Nat` monus they differ once
 --   `u+3 > D`, and only the first spelling makes the shift identity hold for EVERY `u`.
 import FormalRV.Audit.Gidney2025.Semantic.Loop2FoldState
+-- ★★★★★★★★ 2026-08-29 — **`gLoop2` MEETS ITS SPEC.**  `gLoop2_row_at_the_lowered_call`: what
+--   `elabAt` produces from `Circ.call "gLoop2"` against `gGadgets` satisfies `gL2Row`, both PARSED
+--   from `70_Gidney2025.prog`.  Neither side is hand-written.
+--   ★ THE `ensures` IS A THREE-FACTOR TENSOR, so the row asserts the arithmetic AND ancilla
+--     cleanliness on the carry and helper bands; both fall out of one whole-basis-function
+--     equality (`Loop2FoldState` §3b).
+--   ⚠ THE FUEL IS THE `ensures` TEXT: `pyLoop2` is a recursive define costing two per trip, so the
+--     row is at `2*(D-cl) + F + 6`.  At less the clause reads `= 0` and is a DIFFERENT claim.
+--   ⚠ ANTI-VACUITY IS CHECKED, not assumed: at `D=4, cl=2, modulus=3` the `ensures` moves ALL
+--     TWELVE admissible inputs (`0 |-> 12`), so it is not the `assumes` restated — the failure mode
+--     six headline blocks in this tree actually had.
+import FormalRV.Audit.Gidney2025.Semantic.Loop2RowCorrect
 
 /-! ## ★★★★★★★ WHAT "SHOR IS CORRECT" MEANS — AND A COMPILED PROOF THAT THE `ensures` COLUMN
 DOES NOT SAY IT (2026-08-29)
