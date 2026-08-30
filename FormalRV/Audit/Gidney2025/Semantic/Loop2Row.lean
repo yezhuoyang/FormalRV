@@ -53,6 +53,10 @@
 -/
 import FormalRV.Audit.Gidney2025.Semantic.Loop2StepRow
 import FormalRV.QParamSpec.Corpus.MxLCFold
+-- ⚠ for `elab_call_lit_args`: a call's arguments may be replaced by their literalisation, which
+-- is what lets the loop body (args mentioning `u`) meet `gLoop2Step_lower` (stated at literals).
+-- It is generic `elabAt` plumbing that happens to live in the RESOURCE lane.
+import FormalRV.Audit.Gidney2025.Resource.OnePrime
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -61,6 +65,11 @@ namespace FormalRV.Audit.Gidney2025.Loop2Row
 
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.CorpusMxLCFold
+open FormalRV.Framework
+open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam (elabAt)
+open FormalRV.Audit.Gidney2025.ConstAdders (l2sCom1 l2sCom2 gLoop2Step_lower)
+open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets elab_call_lit_args)
 
 /-! ## §2 THE PARSE, PINNED
 
@@ -138,5 +147,39 @@ theorem bandOffset_is_the_prog_layout (D : Nat) :
       have e3 : (k + s + 3) - 3 - k = s := by omega
       rw [e1, e2, e3]
       ring
+
+/-! ## §4 THE TRIP BODY, LOWERED
+
+`gLoop2`'s body is `gLoop2Step(D-1-u, cl, modulus, dlogBase, cb + u*(2D-2-u))`, whose arguments
+MENTION the loop variable.  `ConstAdders.gLoop2Step_lower` is stated at LITERAL arguments, and
+`OnePrime.elab_call_lit_args` is the bridge: a call reads its arguments only through their
+literalisation, so the two agree.
+
+★ STATED AT SYMBOLIC ARGUMENT EXPRESSIONS WITH THEIR VALUES AS HYPOTHESES — the shape
+`Resource/Adders.gLoop2Step_R_count_parsed_holds` already uses.  ⚠ That is not stylistic: the
+first draft of this theorem SPELLED OUT the argument `GExpr`s and got the parenthesisation wrong
+(`(u*(2D-2))-u` for `u*((2D-2)-u)`).  Taking the VALUES as hypotheses removes the chance to
+mis-transcribe the artifact, and the caller discharges them at the real parse. -/
+
+/-- ★★★★★★ **ONE TRIP OF `gLoop2` LOWERS TO THE STEP'S OWN `Com`.**
+
+At argument expressions evaluating to `n = m+2`, `cl`, `modulus`, `dlogBase`, `cb`, the trip body
+lowers to `l2sCom1 ⨾ l2sCom2` — exactly the `Com` `MxLC_gLoop2Step` is a ledger for, so the
+per-trip ledger instance is immediate. -/
+theorem l2Trip_lower (dim m cl modulus dlogBase cb F : Nat)
+    (env venv : List (String × Nat))
+    (nE clE mdE dbE cbE : GExpr)
+    (hnE : nE.eval env [] = m + 2) (hclE : clE.eval env [] = cl)
+    (hmdE : mdE.eval env [] = modulus) (hdbE : dbE.eval env [] = dlogBase)
+    (hcbE : cbE.eval env [] = cb) :
+    (elabAt gGadgets [] (F + 26) env
+        (Circ.call "gLoop2Step" [nE, clE, mdE, dbE, cbE] MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (Com.useq (l2sCom1 dim dlogBase m cl modulus cb)
+          (l2sCom2 dim dlogBase m cl modulus cb)) := by
+  rw [elab_call_lit_args
+        (n := "gLoop2Step") (aenv := []) (f := F + 25) (env := env) rfl
+        [nE, clE, mdE, dbE, cbE] rfl]
+  simp only [List.map_cons, List.map_nil, hnE, hclE, hmdE, hdbE, hcbE]
+  exact gLoop2Step_lower dim (m + 2) cl modulus dlogBase cb F env venv
 
 end FormalRV.Audit.Gidney2025.Loop2Row
