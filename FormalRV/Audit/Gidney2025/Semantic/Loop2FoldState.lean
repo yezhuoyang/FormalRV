@@ -156,6 +156,47 @@ theorem l2Fold_target (dlogBase D cl modulus W x0 j : Nat)
   simp [hj]
 
 
+
+/-! ## §3b THE OTHER TWO BANDS — CLEANLINESS COMES FOR FREE
+
+⚠⚠ `gLoop2`'s `ensures` IS A THREE-FACTOR TENSOR: the carry band `q[dlogBase, …, :3)` and the helper
+band `q[dlogBase+2, …, :3)` must both come back to `|0⟩`, alongside the data band's `pyLoop2`.
+
+★ AND THAT COSTS NOTHING EXTRA.  §1 is an equality of WHOLE BASIS FUNCTIONS, not a claim about the
+data wires only — and `adder_input_F W 0` is false on both residues (`%3 = 0` reads `testBit 0`,
+`%3 = 2` is the carry slot and is false outright).  So the same lemma that computes the data band
+also discharges the two cleanliness factors.  No ancilla argument is needed at the loop level
+because `l2sBoth_state_at` already made one at the trip level. -/
+
+/-- ★★★★★ the carry band comes back to `|0⟩`.  ⚠ NO BOUND ON `j` — `adder_input_F _ 0` reads
+`Nat.testBit 0`, which is false at every index. -/
+theorem l2Fold_target_carry (dlogBase D cl modulus W x0 j : Nat)
+    (hcl : 2 ≤ cl) (hclD : cl ≤ D) (hW : D ≤ W) (hmd : modulus < 2 ^ cl) :
+    foldMap (l2F dlogBase D cl modulus) (D - cl)
+        (writeBits (strideWires (dlogBase + 1) 3 W) x0 (fun _ => false))
+        (dlogBase + 3 * j) = false := by
+  have hcomp := congrFun (foldMap_l2F_is_shift dlogBase D cl modulus (D - cl))
+    (writeBits (strideWires (dlogBase + 1) 3 W) x0 (fun _ => false))
+  rw [show dlogBase + 3 * j = (3 * j) + dlogBase from by omega]
+  rw [hcomp, shiftMap_at, input_shiftAt,
+    l2Base_fold_is_loop2StepNat_fold D cl modulus W x0 hcl hclD hW hmd (D - cl) (le_refl _),
+    adder_input_apply, show (3 * j) % 3 = 0 from by omega]
+  simp
+
+/-- ★★★★★ the helper band comes back to `|0⟩`.  This one is the carry SLOT of the strided triple,
+false in `adder_input_F` unconditionally. -/
+theorem l2Fold_target_helper (dlogBase D cl modulus W x0 j : Nat)
+    (hcl : 2 ≤ cl) (hclD : cl ≤ D) (hW : D ≤ W) (hmd : modulus < 2 ^ cl) :
+    foldMap (l2F dlogBase D cl modulus) (D - cl)
+        (writeBits (strideWires (dlogBase + 1) 3 W) x0 (fun _ => false))
+        (dlogBase + 2 + 3 * j) = false := by
+  have hcomp := congrFun (foldMap_l2F_is_shift dlogBase D cl modulus (D - cl))
+    (writeBits (strideWires (dlogBase + 1) 3 W) x0 (fun _ => false))
+  rw [show dlogBase + 2 + 3 * j = (2 + 3 * j) + dlogBase from by omega]
+  rw [hcomp, shiftMap_at, input_shiftAt,
+    l2Base_fold_is_loop2StepNat_fold D cl modulus W x0 hcl hclD hW hmd (D - cl) (le_refl _),
+    adder_input_apply, show (2 + 3 * j) % 3 = 2 from by omega]
+
 /-! ## §4 CONTROLS -/
 
 /-- ⚠ CONTROL — **`D ≤ W` IS THE WIDEST TRIP'S CONDITION, AND IT IS TIGHT.**  `l2sBoth_state_at`
