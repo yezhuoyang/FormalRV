@@ -1368,6 +1368,7 @@ import FormalRV.Descent.ApproxError
 -- docstring overclaims; those are corrected in-file rather than removed from the tree.
 import FormalRV.Descent.PushEmbed
 import FormalRV.Descent.CtrlElim
+import FormalRV.Descent.CtrlGadget
 import FormalRV.Descent.Prims
 import FormalRV.Descent.CallInv
 -- Claim C, with every hypothesis discharged: unitary => contraction (C1), the ladder as a
