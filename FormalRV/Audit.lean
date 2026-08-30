@@ -253,6 +253,26 @@ import FormalRV.Audit.Gidney2025.Semantic.Loop2FoldState
 --     TWELVE admissible inputs (`0 |-> 12`), so it is not the `assumes` restated — the failure mode
 --     six headline blocks in this tree actually had.
 import FormalRV.Audit.Gidney2025.Semantic.Loop2RowCorrect
+-- ★★★★★★★★ 2026-08-29 — **`unloop2Step` INVERTS `loop2Step`, UNCONDITIONALLY.**  `gUnloop2`'s spec
+--   is NOT the mirror of `gLoop2`'s: its `assumes` is `pyLoop2(x0)` and its `ensures` is `x0`, so
+--   the row needs the INVERSE property, which was not in this tree.
+--   ★ AND IT NEEDS NO HYPOTHESES — not the forward lane's `thr < 2^n` (spare, and
+--     `inverse_holds_where_the_forward_threshold_fails` exhibits a point where it is FALSE and the
+--     inverse still holds), not a bound on `x`.  Swept first over cl, modulus BEYOND 2^cl, n, and
+--     x BEYOND the register width: zero exceptions.
+--   ★ ONE PAIR OF LEMMAS, NOT FOUR: all four `define`s are `lowRepl` — keep the bits at and above
+--     `M`, replace the ones below by a shift mod `M` — and the two shifts are exact inverses.  The
+--     guards both test bit `n`, which neither half can move.
+--   ⚠ `pyUnloop2_inverts_pyLoop2` peels the forward fold at its TAIL and the inverse fold at its
+--     HEAD: the two run their indices in OPPOSITE orders, so the cancelling pair is the loop's LAST
+--     trip against the unloop's FIRST.  Peeling both at the same end never brings a pair together.
+import FormalRV.Audit.Gidney2025.Semantic.Loop2Inverse
+-- ★★★★★★ 2026-08-29 — `gUnloop2`'s STATE COLUMN (ledger + lowering), and it is SIMPLER than the
+--   forward loop's: trip `u` runs at `n = cl+u`, so the widths GROW and never Nat-truncate.  Where
+--   `gLoop2`'s layout identity is FALSE past `k = D-2`, this one holds for EVERY `k`.
+--   ⚠ `gUnloop2Step_lower` and the width-generic `u2sBoth_state_at` were MISSING, not unproved --
+--     without them the inverse lane could not reach the artifact at all.
+import FormalRV.Audit.Gidney2025.Semantic.Unloop2Row
 
 /-! ## ★★★★★★★ WHAT "SHOR IS CORRECT" MEANS — AND A COMPILED PROOF THAT THE `ensures` COLUMN
 DOES NOT SAY IT (2026-08-29)
