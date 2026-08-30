@@ -1066,42 +1066,34 @@ noncomputable def specOutcomesOf (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c :
     the columns were proved at `djCtx` (which sets it) and never welded to `specSat` (which did
     not).  Counterexample: `Audit.SpecSatWeld.c_band_wires_move_with_the_record_base`. -/
 noncomputable def blockCtx (b : SpecBlock) (de : DefEnv) (fuel : Nat)
-    (dim : Nat) (e : List (String × ℂ)) : Ctx :=
-  { vars := ("dim", ((dim : Nat) : ℂ)) :: e,
+    (dim : Nat) (env : VarEnv) : Ctx :=
+  { vars := ("dim", ((dim : Nat) : ℂ)) :: env.map (fun p => (p.1, ((p.2 : Nat) : ℂ))),
     rbase := match b.qWidth with
-      | some w => toN (SExpr.evalF de fuel { vars := ("dim", ((dim : Nat) : ℂ)) :: e } w)
+      | some w => toN (SExpr.evalF de fuel
+          { vars := ("dim", ((dim : Nat) : ℂ)) :: env.map (fun p => (p.1, ((p.2 : Nat) : ℂ))) } w)
       | none   => 0 }
 
-/-- ★★★★ **PROGRAM ⊨ SPEC — the whole obligation, over the parsed block and the canonical rail.**
+/-- ⚠⚠⚠ **SECOND `specSat` DEFECT, FOUND THE SAME WAY.**  It used to quantify the SEMANTIC
+    environment `e : List (String × ℂ)` and the ELABORATION environment `env : VarEnv`
+    INDEPENDENTLY — so the circuit was built at `env` while the spec was read at an unrelated `e`.
+    At `e`'s `n = 4` and `env`'s `n = 8` that demands the eight-qubit circuit satisfy the four-qubit
+    spec.  Nothing tied them, and nothing noticed, because `specSat` had no consumers.
 
-    Read: at every `dim` and every environment the parsed `requires` admits, the program LOWERS,
-    its channel takes `assumes` to `ensures`, its priced cost matches the parsed `resource`, AND
-    its measurement statistics match the parsed `outcomes`.
-
-    ⚠⚠⚠ **THE `outcomes` CONJUNCT WAS ADDED 2026-08-29, AND THE REASON IS A COMPILED
-    COUNTEREXAMPLE.**  This definition used to end at `specCostOK` with the note *"`outcomes` is
-    NOT here yet … stating it wrongly is worse than leaving the hole visible"*.  The hole is no
-    longer merely visible, it is EXPLOITED: `Audit/SemanticEnforcement.
-    cskip_satisfies_the_gidney2025_row` proves that `Com.cskip` — the EMPTY CIRCUIT — satisfies
-    `specTriple` of `70_Gidney2025.prog`'s top-level block, because that block's `ensures` is
-    ancilla cleanliness and its ALGORITHMIC claim (`Pr[ehGoodPair(…)] ≥ 1/8`) lives in `outcomes`.
-
-    ★ THE POINT OF THE REPAIR: a lane should not need an EXTRA theorem to say its program is
-    correct — the spec should already say it.  With all four columns in, "the spec is proved"
-    means lowered ∧ `ensures` ∧ `resource` ∧ `outcomes`, and the algorithmic claim is inside.
-    ⚠ The shape is settled, not guessed: `specOutcomes` has two proved consumers already
-    (`dj_outcomes`, `mzDescending_outcomes`). -/
+    ★ THE FIX IS THE SHAPE THE CORPUS ALREADY USES: derive the ctx FROM `env`, which is exactly
+    what `DJParsed.djBase`/`djCtx` do — `blockCtx b de fuel dim env` is `djCtx dim env` at
+    `b := djReq`.  So the only lane in the tree with all four columns had been building the right
+    context all along, and `specSat` had drifted from it in TWO independent ways (this, and the
+    record base above). -/
 noncomputable def specSat (b : SpecBlock) (de : DefEnv) (fuel : Nat)
     (genv : GadgetEnv) (aenv : ArrEnv) (prog : Circ) (efuel : Nat) : Prop :=
-  ∀ (dim : Nat) (e : List (String × ℂ)),
-    b.pre de fuel (blockCtx b de fuel dim e) →
-      ∀ (env : VarEnv),
-        ∃ C : BaseCom dim,
-          (elabAt genv aenv efuel env prog).toBaseCom aenv dim env 0 = some C
-          ∧ specTriple b de fuel (blockCtx b de fuel dim e) dim C
-          ∧ (∀ cost, Circ.cost? env aenv (elabAt genv aenv efuel env prog) = some cost →
-              specCostOK b de fuel (blockCtx b de fuel dim e) cost)
-          ∧ specOutcomesOf b de fuel (blockCtx b de fuel dim e) dim C
+  ∀ (dim : Nat) (env : VarEnv),
+    b.pre de fuel (blockCtx b de fuel dim env) →
+      ∃ C : BaseCom dim,
+        (elabAt genv aenv efuel env prog).toBaseCom aenv dim env 0 = some C
+        ∧ specTriple b de fuel (blockCtx b de fuel dim env) dim C
+        ∧ (∀ cost, Circ.cost? env aenv (elabAt genv aenv efuel env prog) = some cost →
+            specCostOK b de fuel (blockCtx b de fuel dim env) cost)
+        ∧ specOutcomesOf b de fuel (blockCtx b de fuel dim env) dim C
 
 
 /-! ## §V ANTI-VACUITY -/

@@ -20,6 +20,7 @@
   No `sorry`, no `axiom`, no `native_decide`.
 -/
 import FormalRV.QParamSpec.QParamMeaning
+import FormalRV.QParamSpec.DJParsed
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -32,24 +33,23 @@ open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 
-/-- ⚠ `specSat` evaluates every column at `Meaning.blockCtx` — the block's `vars` PLUS its
-record base, fed from the unit's declared `q:` width.  Re-exported here so a consumer can see,
-in one place, exactly which ctx its columns must be proved at.  §2 is why that matters. -/
+/-- ⚠ `specSat` evaluates every column at `Meaning.blockCtx dim env` — the block's `vars` DERIVED
+FROM the elaboration environment, plus its record base from the unit's declared `q:` width.  §2 and
+§3 are why each half of that matters. -/
 noncomputable abbrev satCtx (b : SpecBlock) (de : DefEnv) (fuel : Nat)
-    (dim : Nat) (e : List (String × ℂ)) : Ctx := blockCtx b de fuel dim e
+    (dim : Nat) (env : VarEnv) : Ctx := blockCtx b de fuel dim env
 
-/-- ★★★★★★ **THE WELD.**  The circuit is produced by the consumer, per `dim` and `env`. -/
+/-- ★★★★★★ **THE WELD.**  Four columns at one ctx, one shared `∃ C`. -/
 theorem specSat_of_columns (b : SpecBlock) (de : DefEnv) (fuel : Nat)
     (genv : GadgetEnv) (aenv : ArrEnv) (prog : Circ) (efuel : Nat)
-    (hcols : ∀ (dim : Nat) (e : List (String × ℂ)),
-      b.pre de fuel (satCtx b de fuel dim e) →
-      ∀ env : VarEnv,
+    (hcols : ∀ (dim : Nat) (env : VarEnv),
+      b.pre de fuel (satCtx b de fuel dim env) →
         ∃ C : BaseCom dim,
           (elabAt genv aenv efuel env prog).toBaseCom aenv dim env 0 = some C
-          ∧ specTriple b de fuel (satCtx b de fuel dim e) dim C
+          ∧ specTriple b de fuel (satCtx b de fuel dim env) dim C
           ∧ (∀ cost, Circ.cost? env aenv (elabAt genv aenv efuel env prog) = some cost →
-              specCostOK b de fuel (satCtx b de fuel dim e) cost)
-          ∧ specOutcomesOf b de fuel (satCtx b de fuel dim e) dim C) :
+              specCostOK b de fuel (satCtx b de fuel dim env) cost)
+          ∧ specOutcomesOf b de fuel (satCtx b de fuel dim env) dim C) :
     specSat b de fuel genv aenv prog efuel := hcols
 
 
@@ -106,9 +106,34 @@ theorem the_old_bare_ctx_ignored_the_declared_width (dim : Nat) (e : List (Strin
 
 /-- ★★ …and what it is now: the record base IS the unit's declared `q:` width, evaluated. -/
 theorem blockCtx_sets_the_record_base (b : SpecBlock) (de : DefEnv) (fuel : Nat)
-    (dim : Nat) (e : List (String × ℂ)) (w : SExpr) (hw : b.qWidth = some w) :
-    (blockCtx b de fuel dim e).recBase
-      = toN (SExpr.evalF de fuel { vars := ("dim", ((dim : Nat) : ℂ)) :: e } w) := by
+    (dim : Nat) (env : VarEnv) (w : SExpr) (hw : b.qWidth = some w) :
+    (blockCtx b de fuel dim env).recBase
+      = toN (SExpr.evalF de fuel
+          { vars := ("dim", ((dim : Nat) : ℂ)) ::
+              env.map (fun p => (p.1, ((p.2 : Nat) : ℂ))) } w) := by
   simp [blockCtx, Ctx.recBase, hw]
+
+
+
+/-- ⚠ …and the old ctx also read the spec at a `vars` list UNRELATED to the elaboration
+environment: it did not mention `env` at all.
+
+★ A CONTROL MUST DISCRIMINATE, so this exhibits the difference rather than restating it — the
+REPAIRED ctx tells two elaboration environments apart. -/
+theorem blockCtx_distinguishes_elaboration_envs (b : SpecBlock) (de : DefEnv) (fuel dim : Nat) :
+    (blockCtx b de fuel dim [("n", 4)]).vars ≠ (blockCtx b de fuel dim [("n", 8)]).vars := by
+  simp [blockCtx]
+
+/-! ## §4 ★★★★★★ THE REPAIRED CONTEXT *IS* THE ONE THE CORPUS ALREADY PROVES AT -/
+
+/-- ★★★★★★ **`blockCtx` AT DJ's BLOCK IS `DJParsed.djCtx`, ON THE NOSE.**
+
+This is the evidence that both `specSat` repairs are corrections and not preferences.  DJ is the
+only lane in the tree with all four columns, and it has been proving them at `djCtx` all along —
+a ctx that (a) derives its `vars` from the ELABORATION environment and (b) sets `rbase` from the
+unit's declared `q:` width.  The old `specSat` did neither.  `rfl`. -/
+theorem blockCtx_is_djCtx (dim : Nat) (env : VarEnv) :
+    blockCtx FormalRV.QParamSpec.QParamSpec.Binding.djReq FormalRV.QParamSpec.QParamSpec.Binding.djDefs 64 dim env
+      = FormalRV.QParamSpec.DJParsed.djCtx dim env := rfl
 
 end FormalRV.Audit.SpecSatWeld
