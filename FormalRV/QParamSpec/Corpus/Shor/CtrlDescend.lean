@@ -53,19 +53,18 @@ def shSlots : SlotTable
   | _ =>
       ⟨.add (.mul (.lit 4) bitsE) (.lit 5), .add (.mul (.lit 4) bitsE) (.lit 6)⟩
 
-/-- The outer scratch supply.  ⚠ It must DECREASE with control-nesting depth: the body is
-controlled first, so the inner layer already writes `sup (d+1)` and `sup d` must sit above it.
-`50_Shor` has nesting depth 1, so only `sup 0` is ever used. -/
-def shSup : Nat → GExpr :=
-  fun d => .add (.add (.var "m") (.mul (.lit 4) bitsE)) (.lit (7 - d))
+/-- The outer scratch wire.  ⚠ ONE wire, not a supply indexed by control-nesting depth: nested
+control is refused outright (`CtrlGadget` §7), so there is only ever one layer to serve.  `50_Shor`
+never nested a control in the first place — no `.prog` in the tree does. -/
+def shAnc : GExpr := .add (.add (.var "m") (.mul (.lit 4) bitsE)) (.lit 7)
 
 /-! ## §2. THE DELIVERABLE. -/
 
 /-- The `shor` program with its one refused control removed. -/
-def shProgCtrlFree : Circ := (elimCtrlG shSlots shSup 0 shProgC).getD .skip
+def shProgCtrlFree : Circ := (elimCtrlG shSlots shAnc shProgC).getD .skip
 
 -- ★★★★★ THE PASS ACCEPTS THE FROZEN, PARSED `50_Shor` PROGRAM.
-#guard (elimCtrlG shSlots shSup 0 shProgC).isSome = true
+#guard (elimCtrlG shSlots shAnc shProgC).isSome = true
 
 -- ★★★★★ …AND THE EMITTER ACCEPTS WHAT COMES OUT.  Before this, `toQParamPPMAST shProgC` was
 --   `none`, and `scripts/CompileAllProgs.lean` reported `50_Shor  LOWER  refused`.

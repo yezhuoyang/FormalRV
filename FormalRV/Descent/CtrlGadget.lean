@@ -55,6 +55,12 @@
   and there is no classical register inside a coherent branch.  Checked against the corpus: no
   `.prog` in this repo puts a measurement under a `ctrl`.
 
+  ⚠⚠ AND **NESTED CONTROL IS REFUSED BY DECISION** (§7).  The corpus contains SEVEN `ctrl`
+  statements and every one is single-level; `Audit/Gidney2025` has none at all.  Supporting nesting
+  meant carrying a depth-indexed ancilla supply and a `ccPhase` gadget that no program exercised —
+  untested generality in a tree whose whole point is that green means something.  It is refused on
+  the SOURCE, so the refusal is legible at the `.prog` layer rather than emerging from a missing arm.
+
   ⚠ NUMERIC VALIDATION BEFORE ANY PROOF — the module's own standing rule, inherited from
   `CtrlElim`.  §4 sweeps every input assignment for each rule AND each way of getting it wrong;
   the mutants are what stop the battery from being a tautology.
@@ -145,36 +151,6 @@ validates it against the 2×2 matrices instead. -/
 def ctrlH (cw q : GExpr) : Circ :=
   .seq (.seq (ryNegC q) (.ctrl cw (.Rz q (.lit 0)))) (ryPosC q)
 
-/-! ### §3b. THE DOUBLY-CONTROLLED PHASE.
-
-⚠⚠ **RULE 3 CREATED THIS GAP AND IT HAD TO BE CLOSED.**  `ctrl (Rz q k)` is emitted as itself, so
-`elimCtrlG` hands the OUTER layer a body that still contains a `ctrl` — which `ctrlOneG` had no arm
-for.  Nesting therefore worked for the permutation ladder (`ctrl (ctrl (X …)))` → `CCX`) and failed
-for `ctrl (ctrl (Rz …))` and `ctrl (ctrl (H …))`.  §7 pins all four cases.
-
-★ THE CONSTRUCTION IS THE TEXTBOOK `CCU`-FROM-`C√U`, and for a PHASE the square root is just the
-next depth — `Rz(k+1)` — so it costs NO ancilla and no Toffoli:
-
-    CC-Rz(k)(a,b,t) = CPh(a,t,θ/2) ⨾ CX(a,b) ⨾ CPh(b,t,−θ/2) ⨾ CX(a,b) ⨾ CPh(b,t,θ/2)
-
-⚠ `Rz(j)†` IS A COMPOSITE, because `Circ.Rz` only turns one way: `Rz(j)† = ∏_{i≤j} Rz(i)`, since
-`Σ_{i≤j} 2^(-i) = 2 - 2^(-j)` and the `2` is a full turn.  Control distributes over the product. -/
-
-/-- `Rz q j` run BACKWARDS, as `∏_{i ≤ j} Rz q i`. -/
-def rzAdj (q : GExpr) (j : Nat) : Circ :=
-  (List.range (j + 1)).foldl (fun acc i => .seq acc (.Rz q (.lit i))) .skip
-
-/-- `ctrl c (Rz t j)` run backwards — control distributes over the product. -/
-def cRzAdj (c q : GExpr) (j : Nat) : Circ :=
-  (List.range (j + 1)).foldl (fun acc i => .seq acc (.ctrl c (.Rz q (.lit i)))) .skip
-
-/-- **A DOUBLY-CONTROLLED PHASE**, entirely out of singly-controlled phases and two `CX`. -/
-def ccPhase (a b t : GExpr) (k : Nat) : Circ :=
-  .seq (.seq (.seq (.seq (.ctrl a (.Rz t (.lit (k+1)))) (.CX a b))
-                   (cRzAdj b t (k+1)))
-             (.CX a b))
-       (.ctrl b (.Rz t (.lit (k+1))))
-
 /-- **CONTROL ELIMINATION, ONE LAYER, THROUGH A GADGET CALL.** -/
 def ctrlOneG (slots : SlotTable) (anc cw : GExpr) : Circ → Option Circ
   | .skip      => some .skip
@@ -214,14 +190,6 @@ def ctrlOneG (slots : SlotTable) (anc cw : GExpr) : Circ → Option Circ
   -- ★ NEW ARM 4 — CONTROLLED HADAMARD, via the conjugation that turns it into a controlled PHASE.
   --   See §6: `CH = (I⊗U) · CZ · (I⊗U†)` with `U ∝ Ry(π/4)`, because `Ry(π/4)·Z·Ry(−π/4) = H`.
   | .H q => some (ctrlH cw q)
-  -- ★ NEW ARM 5 — A DOUBLY-CONTROLLED PHASE.  Rule 3 leaves a `ctrl (Rz …)` behind, so this is
-  --   what the OUTER layer meets when controls nest.  ⚠ Only a LITERAL depth: the half-angle is
-  --   `k+1`, and `Rz(k+1)†` is a product of `k+2` gates whose LENGTH depends on `k`, so a symbolic
-  --   depth has no fixed circuit.  A parametric doubly-controlled phase is refused, loudly.
-  | .ctrl c (.Rz q k) =>
-      match k with
-      | .lit kk => some (ccPhase cw c q kk)
-      | _ => none
   -- ⚠ ANYTHING UNDER A QUANTUM CONTROL MUST BE UNITARY, so `measure` and `cif` stay refused —
   --   there is no classical register inside a coherent branch.  Checked against the corpus: NO
   --   `.prog` in this repo puts a measurement under a `ctrl`.  (`measuredsqrt.prog:73` mentions
@@ -425,32 +393,45 @@ def ctrlPPMReady : Circ → Bool
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => ctrlPPMReady b
   | _ => true
 
+/-- Is there a `ctrl` anywhere in here? -/
+def hasCtrl : Circ → Bool
+  | .ctrl _ _ => true
+  | .cif _ b | .embed _ b => hasCtrl b
+  | .ite _ a b | .seq a b => hasCtrl a || hasCtrl b
+  | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => hasCtrl b
+  | _ => false
+
 /-- **REMOVE EXACTLY THE CONTROLS THE PPM EMITTER REFUSES, AND NOTHING ELSE.**
 
-`d` is the control-NESTING depth and `sup d` the scratch wire for that depth.  ⚠ The supply must
-DECREASE with depth: `ctrl` is eliminated bottom-up, so by the time the outer layer is controlled
-its body already writes `sup (d+1)`, and `sup d` must sit above it. -/
-def elimCtrlG (slots : SlotTable) (sup : Nat → GExpr) : Nat → Circ → Option Circ
+⚠ `anc` IS ONE WIRE, not a supply indexed by nesting depth.  It used to be `sup : Nat → GExpr`
+with the rule "the supply must DECREASE with depth", because `ctrl` was eliminated bottom-up and
+the inner layer already wrote `sup (d+1)`.  With nesting refused (§7) there is only ever one layer
+to serve, so the depth-indexed family was carrying generality nothing exercised. -/
+def elimCtrlG (slots : SlotTable) (anc : GExpr) : Circ → Option Circ
   -- ★ PASS THROUGH — the controlled-phase rung is compiled natively downstream.
-  | _, .ctrl c (.Rz q k) => some (.ctrl c (.Rz q k))
-  | d, .ctrl cw b =>
-      match elimCtrlG slots sup (d + 1) b with
-      | some b' => ctrlOneG slots (sup d) cw b'
-      | none => none
-  | d, .seq x y =>
-      match elimCtrlG slots sup d x, elimCtrlG slots sup d y with
+  | .ctrl c (.Rz q k) => some (.ctrl c (.Rz q k))
+  -- ⚠⚠ **NESTED CONTROL IS REFUSED, BY DECISION** — see the header.  It is refused HERE, on the
+  --   source, rather than falling out of some arm's absence: a refusal that happens by accident is
+  --   one nobody can rely on, and this one has to be legible at the `.prog` layer.
+  | .ctrl cw b =>
+      if hasCtrl b then none
+      else match elimCtrlG slots anc b with
+        | some b' => ctrlOneG slots anc cw b'
+        | none => none
+  | .seq x y =>
+      match elimCtrlG slots anc x, elimCtrlG slots anc y with
       | some x', some y' => some (.seq x' y')
       | _, _ => none
-  | d, .ite pr x y =>
-      match elimCtrlG slots sup d x, elimCtrlG slots sup d y with
+  | .ite pr x y =>
+      match elimCtrlG slots anc x, elimCtrlG slots anc y with
       | some x', some y' => some (.ite pr x' y')
       | _, _ => none
-  | d, .forRange v lo hi b  => (elimCtrlG slots sup d b).map (Circ.forRange v lo hi)
-  | d, .forRangeH v lo hi b => (elimCtrlG slots sup d b).map (Circ.forRangeH v lo hi)
-  | d, .forRangeDown v hi b => (elimCtrlG slots sup d b).map (Circ.forRangeDown v hi)
-  | _, .embed o b => if ctrlPPMReady b then some (.embed o b) else none
-  | _, .cif c b   => if ctrlPPMReady b then some (.cif c b) else none
-  | _, c => some c
+  | .forRange v lo hi b  => (elimCtrlG slots anc b).map (Circ.forRange v lo hi)
+  | .forRangeH v lo hi b => (elimCtrlG slots anc b).map (Circ.forRangeH v lo hi)
+  | .forRangeDown v hi b => (elimCtrlG slots anc b).map (Circ.forRangeDown v hi)
+  | .embed o b => if ctrlPPMReady b then some (.embed o b) else none
+  | .cif c b   => if ctrlPPMReady b then some (.cif c b) else none
+  | c => some c
 
 /-! ### §5a. THE `50_Shor` SHAPE, in miniature.
 
@@ -461,7 +442,9 @@ def elimCtrlG (slots : SlotTable) (sup : Nat → GExpr) : Nat → Circ → Optio
 
 which is arm 2 verbatim, wrapped in a loop.  The QPE tail adds a controlled `Rz`. -/
 
-def supDemo : Nat → GExpr := fun d => .lit (9 - d)
+/-- ⚠ ONE scratch wire, not a supply indexed by nesting depth: with nesting refused,
+there is only ever one layer to serve. -/
+def ancDemo : GExpr := .lit 9
 
 def toyShor : Circ :=
   .seq (.seq (.call "nparH" [.lit 2] MapExpr.idM)
@@ -470,10 +453,10 @@ def toyShor : Circ :=
                    (.embed (.lit 2) (.call "toff" [.lit 0, .lit 1, .lit 2] MapExpr.idM)))))
        (.ctrl (.lit 0) (.Rz (.lit 1) (.lit 2)))
 
-def toyShorOut : Circ := (elimCtrlG slots0 supDemo 0 toyShor).getD .skip
+def toyShorOut : Circ := (elimCtrlG slots0 ancDemo toyShor).getD .skip
 
 -- ★ THE PASS ACCEPTS THE SHOR SHAPE.
-#guard (elimCtrlG slots0 supDemo 0 toyShor).isSome = true
+#guard (elimCtrlG slots0 ancDemo toyShor).isSome = true
 -- ★ …its output is in the emitter's domain with respect to controls…
 #guard ctrlPPMReady toyShorOut = true
 -- ⚠★ …AND NOTHING WAS INLINED.  This is the anti-vacuity guard for the whole route: the
@@ -492,15 +475,15 @@ def toyShorOut : Circ := (elimCtrlG slots0 supDemo 0 toyShor).getD .skip
 -- ⚠ A control over a body the rules cannot take is refused by the WHOLE pass, not silently
 --   passed through.  ★ THE BODY MUST BE UNITARY: a measurement under a coherent branch has no
 --   meaning, and the refusal propagates out of an enclosing `seq` rather than being swallowed.
-#guard elimCtrlG slots0 supDemo 0 (.ctrl (.lit 0) (.measure (.lit 1) (.lit 2))) = none
-#guard elimCtrlG slots0 supDemo 0 (.ctrl (.lit 0) (.cif (.lit 1) (.X (.lit 2)))) = none
-#guard elimCtrlG slots0 supDemo 0
+#guard elimCtrlG slots0 ancDemo (.ctrl (.lit 0) (.measure (.lit 1) (.lit 2))) = none
+#guard elimCtrlG slots0 ancDemo (.ctrl (.lit 0) (.cif (.lit 1) (.X (.lit 2)))) = none
+#guard elimCtrlG slots0 ancDemo
         (.seq (.call "nparH" [.lit 2] MapExpr.idM)
               (.ctrl (.lit 0) (.measure (.lit 1) (.lit 2)))) = none
 -- ★ …and a controlled HADAMARD is NOT among them any more: it decomposes into a controlled phase.
-#guard (elimCtrlG slots0 supDemo 0 (.ctrl (.lit 0) (.H (.lit 1)))).isSome = true
+#guard (elimCtrlG slots0 ancDemo (.ctrl (.lit 0) (.H (.lit 1)))).isSome = true
 -- ★ …and the pass-through arm really is a pass-through, not an elimination.
-#guard elimCtrlG slots0 supDemo 0 (.ctrl (.lit 0) (.Rz (.lit 1) (.lit 2)))
+#guard elimCtrlG slots0 ancDemo (.ctrl (.lit 0) (.Rz (.lit 1) (.lit 2)))
         = some (.ctrl (.lit 0) (.Rz (.lit 1) (.lit 2)))
 -- ★ ANTI-VACUITY: a `ctrlPPMReady` program is not simply everything.
 #guard ctrlPPMReady (.ctrl (.lit 0) (.X (.lit 1))) = false
@@ -618,99 +601,63 @@ private def uDepth3 : M2 :=
 #guard ctrlPPMReady (ctrlH (.lit 0) (.lit 1)) = true
 
 
-/-! ## §7. NESTED (MULTI-) CONTROL.
 
-⚠ NOT USED ANYWHERE IN THE CORPUS.  There are exactly SEVEN `ctrl` statements in all the `.prog`
-files, and every one is single-level: five are the QFT rung `ctrl w: Rz(...)` (a controlled PHASE)
-and two are Shor's `ctrl j: @ shift(m): modMulMCP(...)`.  These pins exist so the pass has a stated
-behaviour on nesting anyway, rather than an accidental one.
+/-! ## §7. ⚠⚠ NESTED (MULTI-) CONTROL IS REFUSED — BY DECISION, NOT BY OMISSION.
 
-★ HOW NESTING WORKS: `elimCtrlG` peels bottom-up, carrying a control-NESTING depth `d`, and takes
-its scratch from `sup d`.  ⚠ The supply must DECREASE with depth — the inner layer is eliminated
-first and already writes `sup (d+1)`, so `sup d` has to sit above it. -/
+**THE CORPUS DOES NOT USE IT, AND SUPPORTING IT WOULD BE UNTESTED GENERALITY.**  Counted, not
+assumed: there are exactly SEVEN `ctrl` statements in every `.prog` in the tree, and every one is
+single-level —
 
-private abbrev Mono := List (Nat × C2)
-private def monoId : Mono := (List.range 8).map (fun i => (i, (1.0, 0.0)))
-/-- `f` first, then `g`. -/
-private def monoComp (f g : Mono) : Mono :=
-  f.map (fun jp =>
-    let (j, pp) := jp
-    let (kk, q) := g.getD j (j, (1.0, 0.0))
-    (kk, cmul pp q))
+  * `Audit/Gidney2025/70_Gidney2025.prog` — **zero** `ctrl` statements
+  * `Audit/CainXu2026/80_CainXu2026.prog`, `Audit/GidneyEkera2021/60_GE2021.prog` — one each, the
+    QFT rung `ctrl w: Rz(...)`, a controlled PHASE
+  * `QParamSpec/Corpus/Shor/50_Shor.prog` — two: the same rung, and `ctrl j: @ shift(m): call`
+  * `Corpus/Primer/01_primer.prog`, `Exercise/programs/Shor.prog` — the same two shapes
+  * the whole `Arithmetic/` lane — **zero**
 
-private def phaseOf (k : Nat) : C2 :=
-  (Float.cos (piF2 / 2.0 ^ k.toFloat), -(Float.sin (piF2 / 2.0 ^ k.toFloat)))
+⚠ GREP FOR `^\s*ctrl\s+[^:]+:`.  A plain `grep ctrl` returns 43 hits in `80_CainXu2026.prog` and
+one real one: the rest are `ctrlCliff`/`ctrlOps`, RESOURCE-FORMULA NAMES.
 
-/-- **READ A 3-WIRE `CX` / `ctrl (Rz)` CIRCUIT AS A MONOMIAL OPERATOR** — every factor of
-`ccPhase` sends one basis state to one basis state with a phase, so nothing bigger is needed.
-⚠ Read off the EMITTED term, so the check cannot drift from the construction. -/
-private def monoOf : Circ → Option Mono
-  | .skip => some monoId
-  | .CX c t => some ((List.range 8).map (fun i =>
-      ((if i.testBit (c.eval [] []) then i ^^^ (1 <<< (t.eval [] [])) else i), (1.0, 0.0))))
-  | .ctrl c (.Rz t k) => some ((List.range 8).map (fun i =>
-      (i, if i.testBit (c.eval [] []) && i.testBit (t.eval [] []) then phaseOf (k.eval [] [])
-          else (1.0, 0.0))))
-  | .seq a b => match monoOf a, monoOf b with
-                | some x, some y => some (monoComp x y)
-                | _, _ => none
-  | _ => none
+★ WHAT WAS REMOVED, AND WHAT IT COST.  The pass did handle `ctrl (ctrl (X …))` → `CCX` and
+`ctrl (ctrl (CX …))` → three Toffolis, and a `ccPhase` gadget was written for
+`ctrl (ctrl (Rz …))` (the textbook `CCU`-from-`C√U`; for a PHASE the square root is just the next
+depth, so it needed no ancilla).  All of it is gone.  ⚠ The knowledge worth keeping, if a program
+ever needs it again:
 
-/-- Phase `exp(-i·π/2^k)` exactly when all three wires are set. -/
-private def ccTarget (a b t k : Nat) : Mono :=
-  (List.range 8).map (fun i =>
-    (i, if i.testBit a && i.testBit b && i.testBit t then phaseOf k else (1.0, 0.0)))
+    CC-Rz(k)(a,b,t) = CPh(a,t,θ/2) ⨾ CX(a,b) ⨾ CPh(b,t,−θ/2) ⨾ CX(a,b) ⨾ CPh(b,t,θ/2)
 
-private def closeMono (f g : Mono) : Bool :=
-  (List.range 8).all (fun i =>
-    let (j1, p1) := f.getD i (0, (0.0, 0.0))
-    let (j2, p2) := g.getD i (0, (0.0, 0.0))
-    j1 == j2 && closeC p1 p2)
+    and `Rz(j)† = ∏_{i≤j} Rz(i)`, because `Σ_{i≤j} 2^(-i) = 2 − 2^(-j)` and the `2` is a full turn.
 
-private def ccM (k : Nat) : Mono :=
-  (monoOf (ccPhase (.lit 2) (.lit 1) (.lit 0) k)).getD monoId
+★ AND THE SUPPLY IS NOW ONE WIRE.  It used to be `sup : Nat → GExpr` indexed by nesting depth,
+with the rule "the supply must DECREASE".  With nesting refused there is only ever one layer, so
+carrying a depth-indexed family was exactly the unused generality this decision is about. -/
 
-/-! ### §7a. The harness, before it judges anything. -/
-#guard (monoOf (ccPhase (.lit 2) (.lit 1) (.lit 0) 1)).isSome   -- it really read the emitted term
-#guard closeMono monoId monoId
-#guard !(closeMono ((monoOf (.CX (.lit 2) (.lit 1))).getD monoId) monoId)  -- a CX is not the identity
-#guard (monoOf (.H (.lit 0))).isNone                            -- and it refuses what it cannot represent
+-- ★★ THE REFUSAL, at each of the four shapes it used to accept.
+#guard elimCtrlG noSlots ancDemo (.ctrl (.lit 0) (.ctrl (.lit 1) (.X (.lit 2)))) = none
+#guard elimCtrlG noSlots ancDemo (.ctrl (.lit 0) (.ctrl (.lit 1) (.CX (.lit 2) (.lit 3)))) = none
+#guard elimCtrlG noSlots ancDemo (.ctrl (.lit 0) (.ctrl (.lit 1) (.Rz (.lit 2) (.lit 1)))) = none
+#guard elimCtrlG noSlots ancDemo (.ctrl (.lit 0) (.ctrl (.lit 1) (.H (.lit 2)))) = none
 
-/-! ### §7b. ★★★★★ THE DOUBLY-CONTROLLED PHASE IS EXACTLY A DOUBLY-CONTROLLED PHASE. -/
-#guard [0, 1, 2, 3].all (fun k => closeMono (ccM k) (ccTarget 2 1 0 k))
+-- ⚠ IT LOOKS THROUGH STRUCTURE.  A nested control buried under a loop, a window or a `seq` is
+--   still a nested control, and refusing only the immediate shape would let those through.
+#guard elimCtrlG noSlots ancDemo
+        (.ctrl (.lit 0) (.forRange "i" (.lit 0) (.lit 2) (.ctrl (.lit 1) (.X (.lit 2))))) = none
+#guard elimCtrlG noSlots ancDemo
+        (.ctrl (.lit 0) (.seq (.X (.lit 3)) (.ctrl (.lit 1) (.X (.lit 2))))) = none
+#guard elimCtrlG noSlots ancDemo
+        (.ctrl (.lit 0) (.embed (.lit 1) (.ctrl (.lit 1) (.X (.lit 2))))) = none
 
-/-! ### §7c. The negative controls. -/
--- ⚠ THE DEPTH IS NOT OFF BY ONE.  Without this, a construction that used `Rz k` instead of the
---   half-angle `Rz (k+1)` would pass §7b at no `k` — but one that used `k+1` everywhere might.
-#guard [0, 1, 2].all (fun k => !(closeMono (ccM k) (ccTarget 2 1 0 (k + 1))))
--- ⚠ AND IT REALLY IS DOUBLY controlled: a SINGLY-controlled phase on the same wires is different.
-#guard !(closeMono (ccM 1) ((monoOf (.ctrl (.lit 1) (.Rz (.lit 0) (.lit 1)))).getD monoId))
+-- ★ ANTI-VACUITY: single-level control is untouched, so this is a refusal of NESTING and not of
+--   control.  All four leaf shapes still pass.
+#guard (elimCtrlG noSlots ancDemo (.ctrl (.lit 0) (.X (.lit 2)))).isSome = true
+#guard (elimCtrlG noSlots ancDemo (.ctrl (.lit 0) (.CX (.lit 1) (.lit 2)))).isSome = true
+#guard (elimCtrlG noSlots ancDemo (.ctrl (.lit 0) (.H (.lit 2)))).isSome = true
+#guard elimCtrlG noSlots ancDemo (.ctrl (.lit 0) (.Rz (.lit 2) (.lit 1)))
+        = some (.ctrl (.lit 0) (.Rz (.lit 2) (.lit 1)))
 
-/-! ### §7d. THE FOUR NESTING CASES, as the pass actually handles them. -/
--- ★ A doubly-controlled X is a Toffoli, on the nose.
-#guard elimCtrlG noSlots supDemo 0 (.ctrl (.lit 0) (.ctrl (.lit 1) (.X (.lit 2))))
-        = some (.CCX (.lit 0) (.lit 1) (.lit 2))
--- ★ …and `applyNat` CAN see this one, so it is checked as a permutation too.
-#guard (List.range 8).all (fun n =>
-  let f : Nat → Bool := fun i => n.testBit i
-  (List.range 3).all (fun i =>
-    Circ.applyNat [] (.CCX (.lit 0) (.lit 1) (.lit 2)) f i
-      == Circ.applyNat [] (.ctrl (.lit 0) (.ctrl (.lit 1) (.X (.lit 2)))) f i))
--- ★ A doubly-controlled CX needs the ancilla ladder.
-#guard (elimCtrlG noSlots supDemo 0 (.ctrl (.lit 0) (.ctrl (.lit 1) (.CX (.lit 2) (.lit 3))))).isSome = true
--- ★ A doubly-controlled PHASE — this is what arm 5 added; it was `none` before.
-#guard (elimCtrlG noSlots supDemo 0 (.ctrl (.lit 0) (.ctrl (.lit 1) (.Rz (.lit 2) (.lit 1))))).isSome = true
--- ★ A doubly-controlled HADAMARD, which reduces to the case above.
-#guard (elimCtrlG noSlots supDemo 0 (.ctrl (.lit 0) (.ctrl (.lit 1) (.H (.lit 2))))).isSome = true
-
-/-! ### §7e. ⚠ WHAT NESTING STILL REFUSES. -/
--- ⚠ A PARAMETRIC depth under two controls.  The half-angle is `k+1` and `Rz(k+1)†` is a product of
---   `k+2` gates — a circuit whose LENGTH depends on `k`, which no fixed term can express.  A
---   SINGLY-controlled parametric phase is fine (it is emitted as itself); only the double refuses.
-#guard ctrlOneG noSlots (.lit 5) (.lit 4) (.ctrl (.lit 0) (.Rz (.lit 1) (.var "k"))) = none
-#guard (ctrlOneG noSlots (.lit 5) (.lit 4) (.Rz (.lit 1) (.var "k"))).isSome = true
--- ⚠ …and a measurement under any number of controls stays refused.
-#guard elimCtrlG noSlots supDemo 0
-        (.ctrl (.lit 0) (.ctrl (.lit 1) (.measure (.lit 2) (.lit 3)))) = none
+-- ⚠ AND `hasCtrl` ITSELF IS NOT SIMPLY TRUE — otherwise every control would refuse.
+#guard hasCtrl (.ctrl (.lit 0) (.X (.lit 1))) = true
+#guard hasCtrl (.seq (.X (.lit 0)) (.CX (.lit 1) (.lit 2))) = false
+#guard hasCtrl (.forRange "i" (.lit 0) (.lit 2) (.X (.lit 0))) = false
 
 end FormalRV.Descent.CtrlGadget
