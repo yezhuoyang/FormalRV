@@ -83,4 +83,24 @@ def shProgCtrlFree : Circ := (elimCtrlG shSlots shSup 0 shProgC).getD .skip
 -- ★ …and the reason was a control, not something else.
 #guard ctrlPPMReady shProgC = false
 
+
+/-! ## §4. CONTROLLED HADAMARD REACHES THE EMITTER, AND COSTS TWO `T`.
+
+`CtrlGadget` §6 validates `ctrlH` against the 2×2 matrices — that `U·U† = I` and `U·Z·U† = H`.
+These two guards close the loop at the layer that consumes it, and they live here because
+`CtrlGadget` is a `Circ`-level pass that must not import the PPM compiler. -/
+
+-- ★ The emitter takes a controlled Hadamard, because it has become a controlled PHASE.
+#guard (Circ.toQParamPPMAST (FormalRV.Descent.CtrlGadget.ctrlH (.lit 0) (.lit 1))).isSome = true
+
+-- ⚠★ AND IT COSTS EXACTLY TWO `T` — one per `Ry`, no ancilla and no Toffoli.  A decomposition
+--   that reached for the CCX ladder instead would show up here as a much larger number.
+#guard ((circCensus (FormalRV.Descent.CtrlGadget.ctrlH (.lit 0) (.lit 1))).map
+          (fun c => c.tCount - c.deepRots)) == some 2
+
+-- ⚠ THE CONTROL IS NOT ELIMINATED, IT IS REDUCED: what survives is a controlled `Rz`, which the
+--   emitter compiles natively as three Z-rotations.
+#guard (match FormalRV.Descent.CtrlGadget.ctrlH (.lit 0) (.lit 1) with
+        | .seq (.seq _ (.ctrl _ (.Rz _ _))) _ => true | _ => false)
+
 end FormalRV.QParamSpec.Corpus.Shor.CtrlDescend

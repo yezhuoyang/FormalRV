@@ -22,7 +22,8 @@
   that: the PPM layer keeps gadget and loop structure.  So the un-inlined route is open, and this
   module is it.
 
-  ★ THE TWO NEW RULES
+  ★ THE FOUR NEW RULES (the first two are the un-inlined route; the last two are the unitary
+    leaves `ctrlOne` had no rewrite for)
 
   1. **A CALLER CITES ITS CALLEE'S CONTROLLED TWIN.**  `ctrl cw (call n args @id)` becomes
      `call !ctl!n (args ++ [cw, anc]) @id` — the control and the scratch ride in as ordinary wire
@@ -39,6 +40,20 @@
          CX cw (o + s.cw) ⨾ embed o (call !ctl!n (args ++ [s.cw, s.anc]) @id) ⨾ CX cw (o + s.cw)
 
      No `GExpr.sub` is ever formed.
+
+  3. **A CONTROLLED PHASE IS NOT ELIMINATED — IT IS ALREADY A PPM PRIMITIVE.**  `ctrl cw (Rz q k)`
+     is emitted as itself and compiled downstream as `cpRungSym`: three Z-rotations, no ancilla and
+     no Toffoli.  This is why the pass's invariant is `ctrlPPMReady` rather than `ctrlFree`.
+
+  4. **A CONTROLLED HADAMARD BECOMES A CONTROLLED PHASE.**  `CH = (I⊗U)·CZ·(I⊗U†)` with
+     `U ∝ Ry(π/4)`, because `Ry(π/4)·Z·Ry(−π/4) = (Z+X)/√2 = H`.  So it costs two `T` — one per
+     `Ry` — and again no ancilla and no Toffoli.  ⚠ `Circ.applyNat` maps BOTH `H` and `Rz` to the
+     identity, so §4's sweep is blind to this rule and would pass for any emission; §6 validates it
+     against the 2×2 matrices, read off the emitted term.
+
+  ⚠ WHAT STAYS REFUSED: `measure` and `cif` — anything under a quantum control must be UNITARY,
+  and there is no classical register inside a coherent branch.  Checked against the corpus: no
+  `.prog` in this repo puts a measurement under a `ctrl`.
 
   ⚠ NUMERIC VALIDATION BEFORE ANY PROOF — the module's own standing rule, inherited from
   `CtrlElim`.  §4 sweeps every input assignment for each rule AND each way of getting it wrong;
@@ -97,6 +112,39 @@ abbrev SlotTable := String → CtlSlots
 The first nine arms are `Circ.ctrlOne`'s (CtrlElim.lean:253-270) verbatim — same X→CX, CX→CCX,
 CCX→three-Toffolis-through-`anc`, and the same structural congruences.  Only the last two are new. -/
 
+/-! ### §3a. CONTROLLED HADAMARD — the gate spellings it needs.
+
+⚠⚠ **`Circ.Rz q k` IS THE *NEGATIVE* STANDARD ROTATION.**  Its docstring (`GateLang.lean:412`)
+says it puts `exp(-i·π/2^k)` on `|1⟩`, so `Rz q k ∝ Rz_std(-π/2^k)`: `Rz q 0` is `Z`, `Rz q 1` is
+`S†`, `Rz q 2` is `T†`.  The POSITIVE gates are composites, and getting this backwards silently
+conjugates by `Ry(-π/4)` instead of `Ry(π/4)` — which is still unitary, still type-checks, and
+produces `(Z-X)/√2` instead of `H`. -/
+
+/-- `S = Z·S†` — the positive quarter turn, as a composite. -/
+def sGateC (q : GExpr) : Circ := .seq (.Rz q (.lit 0)) (.Rz q (.lit 1))
+
+/-- `T = Z·S†·T†` — the positive eighth turn, as a composite. -/
+def tGateC (q : GExpr) : Circ := .seq (.seq (.Rz q (.lit 0)) (.Rz q (.lit 1))) (.Rz q (.lit 2))
+
+/-- `Ry(+π/4)` as `S† · H · T · H · S` (circuit order: first applied first). -/
+def ryPosC (q : GExpr) : Circ :=
+  .seq (.seq (.seq (.seq (.Rz q (.lit 1)) (.H q)) (tGateC q)) (.H q)) (sGateC q)
+
+/-- `Ry(−π/4)` as `S† · H · T† · H · S`. -/
+def ryNegC (q : GExpr) : Circ :=
+  .seq (.seq (.seq (.seq (.Rz q (.lit 1)) (.H q)) (.Rz q (.lit 2))) (.H q)) (sGateC q)
+
+/-- **CONTROLLED HADAMARD.**  `CH = (I⊗U)·CZ·(I⊗U†)` with `U ∝ Ry(π/4)`, since
+`Ry(π/4)·Z·Ry(−π/4) = (Z+X)/√2 = H`.  The middle factor `CZ = ctrl a (Rz b 0)` is a controlled
+PHASE, which the emitter already takes natively — so a controlled Hadamard costs no ancilla and no
+Toffoli, only the two `T`-type rotations inside the two `Ry`s.
+
+⚠ `Circ.applyNat` CANNOT SEE THIS.  It maps both `H` and `Rz` to the identity
+(`GateLang.lean:543-544`), so §4's sweep is blind here and would pass for ANY emission.  §6
+validates it against the 2×2 matrices instead. -/
+def ctrlH (cw q : GExpr) : Circ :=
+  .seq (.seq (ryNegC q) (.ctrl cw (.Rz q (.lit 0)))) (ryPosC q)
+
 /-- **CONTROL ELIMINATION, ONE LAYER, THROUGH A GADGET CALL.** -/
 def ctrlOneG (slots : SlotTable) (anc cw : GExpr) : Circ → Option Circ
   | .skip      => some .skip
@@ -129,7 +177,20 @@ def ctrlOneG (slots : SlotTable) (anc cw : GExpr) : Circ → Option Circ
                          (.embed o (.call (ctlName n) (args ++ [s.cw, s.anc]) m)))
                    (.CX cw (.add o s.cw)))
       else none
-  | .H _ | .Rz _ _ | .measure _ _ | .cif _ _ | .prim _ _ | .ctrl _ _ | .embed _ _ => none
+  -- ★ NEW ARM 3 — A CONTROLLED PHASE IS ALREADY A PPM PRIMITIVE.  It is NOT eliminated: the
+  --   emitter takes `ctrl _ (Rz _ _)` natively as `cpRungSym`, three Z-rotations, no ancilla and
+  --   no Toffoli.  This is why the output invariant is `ctrlPPMReady` and not `ctrlFree`.
+  | .Rz q k => some (.ctrl cw (.Rz q k))
+  -- ★ NEW ARM 4 — CONTROLLED HADAMARD, via the conjugation that turns it into a controlled PHASE.
+  --   See §6: `CH = (I⊗U) · CZ · (I⊗U†)` with `U ∝ Ry(π/4)`, because `Ry(π/4)·Z·Ry(−π/4) = H`.
+  | .H q => some (ctrlH cw q)
+  -- ⚠ ANYTHING UNDER A QUANTUM CONTROL MUST BE UNITARY, so `measure` and `cif` stay refused —
+  --   there is no classical register inside a coherent branch.  Checked against the corpus: NO
+  --   `.prog` in this repo puts a measurement under a `ctrl`.  (`measuredsqrt.prog:73` mentions
+  --   `(-1)^(ctrl AND F(addr))`, which is a controlled PHASE, not a controlled measurement.)
+  --   `prim` stays refused because it is opaque, and `ctrl` because `elimCtrlG` peels nesting
+  --   bottom-up before this function ever sees it.
+  | .measure _ _ | .cif _ _ | .prim _ _ | .ctrl _ _ | .embed _ _ => none
 
 /-- Every gadget name a body calls, so the twin closure knows what else it must build. -/
 def calledNames : Circ → List String
@@ -279,8 +340,10 @@ def outEmbedMutSelf : Circ :=
 
 /-! ### §4d. THE REFUSALS — and the anti-vacuity control that they are not refusing everything. -/
 
-#guard ctrlOneG noSlots (.lit 5) (.lit 4) (.H (.lit 0)) = none
-#guard ctrlOneG noSlots (.lit 5) (.lit 4) (.Rz (.lit 0) (.lit 1)) = none
+-- ⚠ `.H` AND `.Rz` ARE NO LONGER REFUSED — see §6.  A controlled phase IS a PPM primitive, and a
+--   controlled Hadamard decomposes into one.  Both now emit; the pins are in §6.
+#guard (ctrlOneG noSlots (.lit 5) (.lit 4) (.H (.lit 0))).isSome = true
+#guard (ctrlOneG noSlots (.lit 5) (.lit 4) (.Rz (.lit 0) (.lit 1))).isSome = true
 #guard ctrlOneG noSlots (.lit 5) (.lit 4) (.measure (.lit 0) (.lit 1)) = none
 #guard ctrlOneG noSlots (.lit 5) (.lit 4) (.cif (.lit 0) (.X (.lit 1))) = none
 #guard ctrlOneG noSlots (.lit 5) (.lit 4) (.prim "QFTinv" []) = none
@@ -389,15 +452,131 @@ def toyShorOut : Circ := (elimCtrlG slots0 supDemo 0 toyShor).getD .skip
 /-! ### §5b. THE REFUSALS OF THE WHOLE-PROGRAM PASS. -/
 
 -- ⚠ A control over a body the rules cannot take is refused by the WHOLE pass, not silently
---   passed through.
-#guard elimCtrlG slots0 supDemo 0 (.ctrl (.lit 0) (.H (.lit 1))) = none
+--   passed through.  ★ THE BODY MUST BE UNITARY: a measurement under a coherent branch has no
+--   meaning, and the refusal propagates out of an enclosing `seq` rather than being swallowed.
+#guard elimCtrlG slots0 supDemo 0 (.ctrl (.lit 0) (.measure (.lit 1) (.lit 2))) = none
+#guard elimCtrlG slots0 supDemo 0 (.ctrl (.lit 0) (.cif (.lit 1) (.X (.lit 2)))) = none
 #guard elimCtrlG slots0 supDemo 0
-        (.seq (.call "nparH" [.lit 2] MapExpr.idM) (.ctrl (.lit 0) (.H (.lit 1)))) = none
+        (.seq (.call "nparH" [.lit 2] MapExpr.idM)
+              (.ctrl (.lit 0) (.measure (.lit 1) (.lit 2)))) = none
+-- ★ …and a controlled HADAMARD is NOT among them any more: it decomposes into a controlled phase.
+#guard (elimCtrlG slots0 supDemo 0 (.ctrl (.lit 0) (.H (.lit 1)))).isSome = true
 -- ★ …and the pass-through arm really is a pass-through, not an elimination.
 #guard elimCtrlG slots0 supDemo 0 (.ctrl (.lit 0) (.Rz (.lit 1) (.lit 2)))
         = some (.ctrl (.lit 0) (.Rz (.lit 1) (.lit 2)))
 -- ★ ANTI-VACUITY: a `ctrlPPMReady` program is not simply everything.
 #guard ctrlPPMReady (.ctrl (.lit 0) (.X (.lit 1))) = false
 #guard ctrlPPMReady (.ctrl (.lit 0) (.Rz (.lit 1) (.lit 2))) = true
+
+
+/-! ## §6. CONTROLLED HADAMARD, VALIDATED AGAINST THE 2×2 MATRICES.
+
+⚠⚠ **§4'S SWEEP IS BLIND HERE AND WOULD PASS FOR ANY EMISSION.**  `Circ.applyNat` maps `H` to the
+identity ("NOT diagonal: no bit-value meaning") and `Rz` to the identity ("diagonal: genuinely the
+identity on bit values") — `GateLang.lean:543-544`.  So the bit-value column cannot see a
+controlled Hadamard at all, and a numeric guard written in that column would be a tautology.
+
+★ THE CHECK REDUCES TO TWO 2×2 FACTS.  `ctrlH` emits `(I⊗U†) · CZ · (I⊗U)` — as a matrix,
+`onB(U) · CZ · onB(U†)`, whose blocks are `|0><0|⊗(U·U†)` and `|1><1|⊗(U·Z·U†)`.  So it is `CH`
+exactly when
+
+    U · U†  = I        (no leftover global phase — which would become OBSERVABLE under a control)
+    U · Z · U† = H     (the conjugation identity, `Ry(π/4)·Z·Ry(−π/4) = (Z+X)/√2`)
+
+and the 4×4 control structure is inherited from `ctrl _ (Rz _ 0)`, which §7b of `CoherentPPM`
+already pins against `cpRungRots`.
+
+⚠ THE MATRICES ARE READ OFF THE EMITTED TERM, not transcribed.  `m2of` interprets the actual
+`ryPosC`/`ryNegC` circuits, so a change to the gate spelling cannot drift away from what is
+checked here. -/
+
+private abbrev C2 := Float × Float
+private def cmul (x y : C2) : C2 := (x.1 * y.1 - x.2 * y.2, x.1 * y.2 + x.2 * y.1)
+private def cadd (x y : C2) : C2 := (x.1 + y.1, x.2 + y.2)
+
+/-- A 2×2 complex matrix, row-major. -/
+private structure M2 where
+  a : C2
+  b : C2
+  c : C2
+  d : C2
+
+private def mmul (x y : M2) : M2 :=
+  ⟨cadd (cmul x.a y.a) (cmul x.b y.c), cadd (cmul x.a y.b) (cmul x.b y.d),
+   cadd (cmul x.c y.a) (cmul x.d y.c), cadd (cmul x.c y.b) (cmul x.d y.d)⟩
+
+private def idM2 : M2 := ⟨(1.0, 0.0), (0.0, 0.0), (0.0, 0.0), (1.0, 0.0)⟩
+private def piF2 : Float := 3.14159265358979323846
+private def hM : M2 :=
+  let r := 1.0 / Float.sqrt 2.0
+  ⟨(r, 0.0), (r, 0.0), (r, 0.0), (-r, 0.0)⟩
+/-- `Rz q k` puts `exp(-i·π/2^k)` on `|1⟩` — `GateLang.lean:412`. -/
+private def rzM (k : Nat) : M2 :=
+  ⟨(1.0, 0.0), (0.0, 0.0), (0.0, 0.0),
+   (Float.cos (piF2 / 2.0 ^ k.toFloat), -(Float.sin (piF2 / 2.0 ^ k.toFloat)))⟩
+private def zM : M2 := rzM 0
+
+/-- **READ A SINGLE-WIRE `Rz`/`H` CIRCUIT AS ITS MATRIX.**  ⚠ `a ⨾ b` runs `a` FIRST, so the
+matrix is `b · a`. -/
+private def m2of : Circ → Option M2
+  | .skip => some idM2
+  | .H _ => some hM
+  | .Rz _ k => some (rzM (k.eval [] []))
+  | .seq a b => match m2of a, m2of b with
+                | some x, some y => some (mmul y x)
+                | _, _ => none
+  | _ => none
+
+private def closeC (x y : C2) : Bool := ((x.1 - y.1).abs < 1e-12) && ((x.2 - y.2).abs < 1e-12)
+private def closeM (x y : M2) : Bool :=
+  closeC x.a y.a && closeC x.b y.b && closeC x.c y.c && closeC x.d y.d
+
+private def uM : M2 := (m2of (ryPosC (.lit 0))).getD idM2
+private def udgM : M2 := (m2of (ryNegC (.lit 0))).getD idM2
+
+/-! ### §6a. THE HARNESS ITSELF — before it is trusted to judge anything. -/
+#guard closeM (mmul hM hM) idM2          -- H² = I
+#guard !(closeM hM idM2)                 -- …and `closeM` is not simply true
+#guard closeM (mmul zM zM) idM2          -- Z² = I
+#guard (m2of (ryPosC (.lit 0))).isSome   -- the reader really read the emitted term
+#guard (m2of (.CX (.lit 0) (.lit 1))).isNone  -- and refuses what it cannot represent
+
+/-! ### §6b. ★★★★★ THE TWO FACTS THAT MAKE `ctrlH` CORRECT. -/
+
+-- ★ `U` and `U†` are EXACT adjoints.  ⚠ This is not pedantry: `Rz` carries a global phase, and a
+--   residual one here would be invisible in isolation but RELATIVE once `ctrlH` sits under a
+--   further control.
+#guard closeM (mmul uM udgM) idM2
+
+-- ★★★★★ `U · Z · U† = H` — the conjugation that turns a controlled PHASE into a controlled
+--   HADAMARD.
+#guard closeM (mmul (mmul uM zM) udgM) hM
+
+/-! ### §6c. THE NEGATIVE CONTROLS.  Without these, §6b passes for a `U` that is not `Ry(π/4)`. -/
+
+-- ⚠ CONJUGATING THE OTHER WAY gives `(Z−X)/√2`, not `H`.  This is the guard that catches getting
+--   `Rz`'s sign convention backwards — `Circ.Rz q k` is the NEGATIVE standard rotation, so the
+--   POSITIVE quarter turn is the composite, and swapping them is silent and still unitary.
+#guard !(closeM (mmul (mmul udgM zM) uM) hM)
+
+-- ⚠ AND THE ANGLE MUST BE π/4.  At depth 3 the conjugation is by `Ry(π/8)` and misses.
+private def uDepth3 : M2 :=
+  (m2of (.seq (.seq (.seq (.seq (.Rz (.lit 0) (.lit 1)) (.H (.lit 0)))
+                          (.seq (.seq (.Rz (.lit 0) (.lit 0)) (.Rz (.lit 0) (.lit 1)))
+                                (.Rz (.lit 0) (.lit 3))))
+                    (.H (.lit 0))) (sGateC (.lit 0)))).getD idM2
+#guard !(closeM (mmul (mmul uDepth3 zM) udgM) hM)
+
+/-! ### §6d. AND THE EMITTED TERM REALLY HAS THAT SHAPE — the link between §6 and `ctrlOneG`. -/
+
+-- ★ `ctrlH` is `U† ⨾ CZ ⨾ U`, and the middle factor is a CONTROLLED PHASE, which is why a
+--   controlled Hadamard needs no ancilla and no Toffoli.
+#guard (match ctrlH (.lit 0) (.lit 1) with
+        | .seq (.seq _ (.ctrl _ (.Rz _ _))) _ => true | _ => false)
+-- ★ …so the whole thing stays inside `ctrlPPMReady`.
+--   ⚠ The two guards that the PPM EMITTER takes it, and that it costs exactly two `T`, live in
+--   `QParamSpec/Corpus/Shor/CtrlDescend.lean` — this module is a `Circ`-level pass and must not
+--   import the PPM compiler.
+#guard ctrlPPMReady (ctrlH (.lit 0) (.lit 1)) = true
 
 end FormalRV.Descent.CtrlGadget
