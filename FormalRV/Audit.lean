@@ -230,6 +230,17 @@ import FormalRV.Audit.Gidney2025.Semantic.Loop2Row
 --   `Circ.inv` deletion (`77429008`).  Measured: `ExE_Loops` is not upstream of it and the file is
 --   unmodified.  §1 proves the model's fold body IS `loop2StepNat` on the raw arithmetic instead.
 import FormalRV.Audit.Gidney2025.Semantic.Loop2LoopValue
+-- ★★★★★★ 2026-08-29 — THE TWO COLUMNS OF `gLoop2` MEET.  `l2Fold_target`: the state column's
+--   bit-action, read at every target wire of the block's own strided band, IS the `loop2StepNat`
+--   fold that `gPyLoop2_value` identifies with the `ensures`' `pyLoop2`.
+--   ★ NOTHING RE-INDEXES.  Circuit trip `u` runs at `n = D-1-u`, value trip `t` at `D-1-t`; the two
+--   were built from opposite ends and already agree.
+--   ★ THE STEP IS `l2sBoth_state_at`, THE WIDTH-GENERIC MAP LEMMA — NOT `gLoop2Step`'s ROW.  A loop
+--   cannot cite its step's row: that binder is `∀ x < 2^(n+2)`, the step's OWN register width, and
+--   the loop feeds it values from a register `2^k` times larger.
+--   ⚠ `l2Base` spells its index `(D-3-u)+2`, not `D-1-u`: under `Nat` monus they differ once
+--   `u+3 > D`, and only the first spelling makes the shift identity hold for EVERY `u`.
+import FormalRV.Audit.Gidney2025.Semantic.Loop2FoldState
 
 /-! ## ★★★★★★★ WHAT "SHOR IS CORRECT" MEANS — AND A COMPILED PROOF THAT THE `ensures` COLUMN
 DOES NOT SAY IT (2026-08-29)
