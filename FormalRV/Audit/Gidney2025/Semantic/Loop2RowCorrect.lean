@@ -336,4 +336,28 @@ theorem separation_is_independent_of_the_dimension_bound :
     1 + (4 - 2) * (4 + 2 - 2) ≤ 30 ∧ ¬ (0 + 3 * (4 + 2) ≤ 1) := by
   refine ⟨by omega, by omega⟩
 
+
+/-- ⚠ **THE BLOCK'S `0 < modulus` CONJUNCT IS NOT NEEDED, AND `gLoop2_correct` DOES NOT TAKE IT.**
+
+`gLoop2`'s `requires` reads `2 ≤ cl ∧ cl ≤ D ∧ 0 < modulus ∧ modulus < 2^cl ∧ …`, but the row above
+is proved from four of those five.  That is a STRONGER theorem, not a gap: it holds at the
+degenerate `modulus = 0` the block also admits.
+
+★ The non-degeneracy was removed one level down, by `prepareConstRead_mod` — the naive route
+through `c < 2^bits` would have silently required it.  This records that the conjunct is spare at
+the loop level too, so a later reader does not go looking for where it is spent. -/
+theorem row_does_not_need_positive_modulus (F : Nat) (c : Ctx)
+    (dim D cl dlogBase cb : Nat)
+    (hclC : c.lookupVar "cl" = ((cl : Nat) : ℂ))
+    (hmdC : c.lookupVar "modulus" = ((0 : Nat) : ℂ))
+    (hdbC : c.lookupVar "dlogBase" = ((dlogBase : Nat) : ℂ))
+    (hDC : c.lookupVar "D" = ((D : Nat) : ℂ))
+    (hcl : 2 ≤ cl) (hclD : cl ≤ D)
+    (hdimreq : cb + (D - cl) * (D + cl - 2) ≤ dim)
+    (hsep : dlogBase + 3 * (D + 2) ≤ cb) :
+    specTriple gL2Row gDefs (2 * (D - cl) + F + 6) c dim
+      (comAsc (l2Cell dim D cl 0 dlogBase cb) (D - cl)) :=
+  gLoop2_correct F c dim D cl 0 dlogBase cb hclC hmdC hdbC hDC hcl hclD
+    (Nat.two_pow_pos cl) hdimreq hsep
+
 end FormalRV.Audit.Gidney2025.Loop2RowCorrect
