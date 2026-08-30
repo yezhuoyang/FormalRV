@@ -68,7 +68,10 @@ open FormalRV.QParamSpec.CorpusMxLCFold
 open FormalRV.Framework
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
-open FormalRV.Audit.Gidney2025.ConstAdders (l2sCom1 l2sCom2 gLoop2Step_lower)
+open FormalRV.Audit.Gidney2025.ConstAdders (l2sCom1 l2sCom2 gLoop2Step_lower
+  l2sMap1 l2sMap2 MxLC_gLoop2Step Frames_l2sMap1 Frames_l2sMap2)
+open FormalRV.QParamSpec.CorpusMeasAdder (MxLC)
+open FormalRV.QParamSpec.MeasAdder (Frames Frames_comp)
 open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets elab_call_lit_args)
 
 /-! ## §2 THE PARSE, PINNED
@@ -129,10 +132,16 @@ theorem gL2_binders :
 where `m = D-3-u` (`MxLC_gLoop2Step`'s width at `n = m+2 = D-1-u`), and the `.prog` places it at
 `cb + u*(2D-2-u)`.  Those agree: `bandOffset` of the first `k` trips IS `k*(2D-2-k)`.
 
+⚠ THE BOUND `k + 2 ≤ D` IS SHARP, NOT SLACK: at `k = D-1` trip `D-2` would have width
+`2*(D-3-(D-2))+3`, whose `Nat` subtraction TRUNCATES to `3` instead of going negative, and the
+identity fails (`D=5`: `18` vs `16`).  The first version asked `k + 3 ≤ D`, which is true but one
+step short — it cannot reach `k = D-cl` at the artifact's smallest `cl`, so the full loop band
+could not be identified with the block's declared record width.
+
 ⚠ This is the adjacency `MxLC_foldl` requires — proved here at the artifact's own layout rather
 than assumed, and it is what makes the fold's record band the block's declared `(D-cl)*(D+cl-2)`. -/
 theorem bandOffset_is_the_prog_layout (D : Nat) :
-    ∀ k, k + 3 ≤ D →
+    ∀ k, k + 2 ≤ D →
       bandOffset (fun j => 2 * (D - 3 - j) + 3) k = k * (2 * D - 2 - k) := by
   intro k
   induction k with
@@ -181,5 +190,183 @@ theorem l2Trip_lower (dim m cl modulus dlogBase cb F : Nat)
         [nE, clE, mdE, dbE, cbE] rfl]
   simp only [List.map_cons, List.map_nil, hnE, hclE, hmdE, hdbE, hcbE]
   exact gLoop2Step_lower dim (m + 2) cl modulus dlogBase cb F env venv
+
+/-! ## §5 ★★★★★★★ THE LOOP'S MIXTURE LEDGER
+
+`MxLC_foldl` at `gLoop2`'s own layout.  Every ingredient is now shipped:
+
+  * per-trip ledger  — `ConstAdders.MxLC_gLoop2Step` at `m = D-3-u`;
+  * per-trip framing — `ConstAdders.Frames_l2sMap1/2` AT THE LOOP'S BASE (the extraction: `Frames`
+    is antitone in its bound, so the trip-local facts do not transport upward);
+  * the band layout  — §3's `bandOffset_is_the_prog_layout`.
+
+★ AND THE RECORD WIDTHS CLOSE EXACTLY.  At the full trip count `n = D-cl`,
+
+    bandOffset (l2W D) (D-cl) = (D-cl) * (2D-2-(D-cl)) = (D-cl) * (D+cl-2)
+
+which is the block's OWN declared record width — so the fold's band IS the artifact's band, not a
+bound that happens to fit. -/
+
+/-- The per-trip record width: `MxLC_gLoop2Step`'s `2m+3` at `m = D-3-u`. -/
+def l2W (D : Nat) : Nat → Nat := fun u => 2 * (D - 3 - u) + 3
+
+/-- The per-trip bit-action: the step's two maps, composed. -/
+noncomputable def l2F (dlogBase D cl modulus : Nat) : Nat → BasisFn → BasisFn :=
+  fun u f => l2sMap2 dlogBase (D - 3 - u) cl modulus
+    (l2sMap1 dlogBase (D - 3 - u) cl modulus f)
+
+/-- The `Com` of the loop's first `n` trips, at the artifact's own record placement. -/
+noncomputable def l2LoopCom (dim D cl modulus dlogBase cb : Nat) (n : Nat) : BaseCom dim :=
+  (List.range n).foldl
+    (fun acc u => Com.useq acc
+      (Com.useq (l2sCom1 dim dlogBase (D - 3 - u) cl modulus (cb + bandOffset (l2W D) u))
+                (l2sCom2 dim dlogBase (D - 3 - u) cl modulus (cb + bandOffset (l2W D) u))))
+    Com.cskip
+
+/-- ★ **THE TRIP BANDS ARE MONOTONE UP TO THE LOOP BOUND.**  `x * (2D-2-x)` is a downward parabola
+peaking at `x = D-1`; the loop only ever reaches `x = D-cl ≤ D-2`, so it is increasing throughout.
+
+⚠ Proved by DESTRUCTURING rather than by a parabola argument: with `D-cl = (k+1)+t` and
+`2D-2 = (k+1)+t+s`, the claim reduces to `(k+1)*t ≤ t*s`, which needs only `k+1 ≤ s` — i.e.
+`a + b ≤ 2D-2`, the statement that both trips sit left of the peak. -/
+theorem l2_band_mono (D cl k : Nat) (hcl : 2 ≤ cl) (hclD : cl ≤ D)
+    (hkle : k + 1 ≤ D - cl) :
+    (k + 1) * (2 * D - 2 - (k + 1)) ≤ (D - cl) * (D + cl - 2) := by
+  have hDcl : (D - cl) * (D + cl - 2) = (D - cl) * (2 * D - 2 - (D - cl)) := by
+    congr 1; omega
+  rw [hDcl]
+  obtain ⟨t, ht⟩ : ∃ t, D - cl = (k + 1) + t := ⟨D - cl - (k + 1), by omega⟩
+  obtain ⟨s, hs⟩ : ∃ s, 2 * D - 2 = ((k + 1) + t) + s := ⟨2 * D - 2 - ((k + 1) + t), by omega⟩
+  have has : k + 1 ≤ s := by omega
+  rw [ht, hs]
+  have e1 : (k + 1) + t + s - (k + 1) = t + s := by omega
+  have e2 : (k + 1) + t + s - ((k + 1) + t) = s := by omega
+  rw [e1, e2]
+  have hkey : (k + 1) * t ≤ t * s := by
+    calc (k + 1) * t ≤ s * t := Nat.mul_le_mul_right t has
+      _ = t * s := Nat.mul_comm s t
+  calc (k + 1) * (t + s) = (k + 1) * t + (k + 1) * s := by ring
+    _ ≤ t * s + (k + 1) * s := Nat.add_le_add_right hkey _
+    _ = ((k + 1) + t) * s := by ring
+
+/-- ★★★★★★★ **`gLoop2`'s FIRST `n` TRIPS ARE A MIXTURE LEDGER.**
+
+The loop's record band is `bandOffset (l2W D) n` at base `cb`, and its bit-action is the composed
+`foldMap` — which is `pyLoop2At`'s recursion.
+
+⚠ THE TRIP BOUND IS LOAD-BEARING: `n ≤ D - cl` is what keeps `D-3-u` from truncating, and it is
+exactly the artifact's own loop bound. -/
+theorem MxLC_gLoop2 (dim D cl modulus dlogBase cb : Nat)
+    (hcl : 2 ≤ cl) (hclD : cl ≤ D)
+    (hsep : dlogBase + 3 * (D + 2) ≤ cb)
+    (hdim : cb + (D - cl) * (D + cl - 2) ≤ dim) :
+    ∀ n, n ≤ D - cl →
+      MxLC dim cb (bandOffset (l2W D) n)
+        (l2LoopCom dim D cl modulus dlogBase cb n)
+        (foldMap (l2F dlogBase D cl modulus) n) := by
+  intro n hn
+  have hsepk : ∀ k, k < n → dlogBase + (3 * (D - 3 - k) + 12) ≤ cb := by
+    intro k _
+    have : D - 3 - k ≤ D - 3 := by omega
+    omega
+  have hfit : ∀ k, k < n →
+      cb + bandOffset (l2W D) k + (2 * (D - 3 - k) + 3) ≤ dim := by
+    intro k hk
+    have hk3 : k + 3 ≤ D := by omega
+    have hlay : bandOffset (l2W D) k = k * (2 * D - 2 - k) :=
+      bandOffset_is_the_prog_layout D k (by omega)
+    rw [hlay]
+    have hstep : k * (2 * D - 2 - k) + (2 * (D - 3 - k) + 3)
+        = (k + 1) * (2 * D - 2 - (k + 1)) := by
+      obtain ⟨s, rfl⟩ : ∃ s, D = k + s + 3 := ⟨D - k - 3, by omega⟩
+      have e1 : 2 * (k + s + 3) - 2 - k = k + 2 * s + 4 := by omega
+      have e2 : 2 * (k + s + 3) - 2 - (k + 1) = k + 2 * s + 3 := by omega
+      have e3 : (k + s + 3) - 3 - k = s := by omega
+      rw [e1, e2, e3]; ring
+    have hmono := l2_band_mono D cl k hcl hclD (by omega)
+    omega
+  unfold l2LoopCom
+  refine MxLC_foldl cb cb
+    (fun u => Com.useq (l2sCom1 dim dlogBase (D - 3 - u) cl modulus (cb + bandOffset (l2W D) u))
+                       (l2sCom2 dim dlogBase (D - 3 - u) cl modulus (cb + bandOffset (l2W D) u)))
+    (l2F dlogBase D cl modulus) (l2W D) (le_refl cb) n ?_ ?_
+  · intro k hk
+    exact Frames_comp cb (l2sMap1 dlogBase (D - 3 - k) cl modulus)
+      (l2sMap2 dlogBase (D - 3 - k) cl modulus)
+      (Frames_l2sMap1 dlogBase (D - 3 - k) cl modulus cb (hsepk k hk))
+      (Frames_l2sMap2 dlogBase (D - 3 - k) cl modulus cb (hsepk k hk))
+  · intro k hk
+    exact MxLC_gLoop2Step dim (D - 3 - k) cl modulus dlogBase
+      (cb + bandOffset (l2W D) k) (by have := hsepk k hk; omega) (hfit k hk)
+
+
+/-! ## §6 THE LOOP'S BAND IS THE BLOCK'S OWN RECORD WIDTH
+
+§5 gives the ledger at `bandOffset (l2W D) n` for any `n ≤ D-cl`.  At the artifact's own trip count
+that offset IS the block's declared record extent — so the row's band is the `.prog`'s band. -/
+
+/-- ★★★★★ **THE FULL LOOP BAND `= (D-cl)*(D+cl-2)`.**  `gLoop2` runs `D-cl` trips and their widths
+sum to VERBATIM the block's `ensures` record extent — not a bound that happens to contain it.
+
+⚠ This is the statement that needed §3's bound weakened to `k+2 ≤ D`: at the artifact's smallest
+`cl = 2` the full trip count is `k = D-2`, which the old `k+3 ≤ D` could not reach. -/
+theorem l2_full_band_is_the_prog_record_width (D cl : Nat) (hcl : 2 ≤ cl) (hclD : cl ≤ D) :
+    bandOffset (l2W D) (D - cl) = (D - cl) * (D + cl - 2) := by
+  have hlay : bandOffset (l2W D) (D - cl) = (D - cl) * (2 * D - 2 - (D - cl)) :=
+    bandOffset_is_the_prog_layout D (D - cl) (by omega)
+  rw [hlay]
+  congr 1
+  omega
+
+/-- ★★★★★★★ **`gLoop2` IS A MIXTURE LEDGER ON ITS DECLARED RECORD BAND.**
+
+The whole loop — all `D-cl` trips, at the artifact's own record placement — is a mixture ledger of
+width `(D-cl)*(D+cl-2)` at base `cb`, with bit-action the composed per-trip maps.
+
+★ NOTHING HERE UNROLLS THE LOOP: the trips are cited through `MxLC_gLoop2Step`, one per index, and
+the composition is `MxLC_foldl`'s induction. -/
+theorem MxLC_gLoop2_full (dim D cl modulus dlogBase cb : Nat)
+    (hcl : 2 ≤ cl) (hclD : cl ≤ D)
+    (hsep : dlogBase + 3 * (D + 2) ≤ cb)
+    (hdim : cb + (D - cl) * (D + cl - 2) ≤ dim) :
+    MxLC dim cb ((D - cl) * (D + cl - 2))
+      (l2LoopCom dim D cl modulus dlogBase cb (D - cl))
+      (foldMap (l2F dlogBase D cl modulus) (D - cl)) := by
+  have h := MxLC_gLoop2 dim D cl modulus dlogBase cb hcl hclD hsep hdim (D - cl) (le_refl _)
+  rwa [l2_full_band_is_the_prog_record_width D cl hcl hclD] at h
+
+/-! ## §7 CONTROLS -/
+
+/-- ⚠ CONTROL — **THE LAYOUT IDENTITY IS FALSE ONE STEP FURTHER OUT.**  At `D = 5`, `k = 4 = D-1`
+the truncated width gives `18`, not `16`.  So §3's `k + 2 ≤ D` is SHARP, and a proof that reached
+past it would be proving something untrue. -/
+theorem layout_fails_past_the_bound :
+    bandOffset (l2W 5) 4 ≠ 4 * (2 * 5 - 2 - 4) := by
+  norm_num [bandOffset, l2W, Finset.sum_range_succ]
+
+/-- ⚠ CONTROL — **THE TRIP WIDTHS STOP SHRINKING.**  `l2W 5` is `5, 5, 3, 3, 3, …`: past trip `D-3`
+the `Nat` subtraction truncates instead of going negative, so `bandOffset` then grows without
+bound.  That is exactly why `MxLC_gLoop2`'s `n ≤ D - cl` is load-bearing rather than cosmetic. -/
+theorem l2W_truncates_past_the_loop_bound :
+    l2W 5 2 = 3 ∧ l2W 5 3 = 3 ∧ l2W 5 4 = 3 := by
+  refine ⟨rfl, rfl, rfl⟩
+
+/-- ⚠ ANTI-VACUITY — **THE HYPOTHESIS BUNDLE IS SATISFIABLE.**  `D=6, cl=2, dlogBase=0, cb=24,
+dim=48` meets every side condition of `MxLC_gLoop2_full` at once, so it is not a theorem about an
+empty set of parameters. -/
+theorem gLoop2_hypotheses_are_satisfiable :
+    (2:Nat) ≤ 2 ∧ (2:Nat) ≤ 6 ∧ 0 + 3 * (6 + 2) ≤ 24 ∧ 24 + (6 - 2) * (6 + 2 - 2) ≤ 48 := by
+  refine ⟨by omega, by omega, by omega, by omega⟩
+
+
+/-- ⚠ CONTROL — **PAST THE TRIP BOUND THE BAND LEAVES THE BLOCK'S DECLARED RECORD.**  At `D=6,
+`cl=2` the block declares `(D-cl)*(D+cl-2) = 24` slots, and the loop's `D-cl = 4` trips fill
+EXACTLY that.  A fifth trip would put the band at `27` — three slots the artifact never declared.
+
+★ So `n ≤ D - cl` is not an artifact of the proof: dropping it changes what is being claimed.  The
+companion probe (statement with `hn` deleted) does not compile, and this is why. -/
+theorem past_the_bound_the_band_overruns_the_record :
+    bandOffset (l2W 6) 4 = (6 - 2) * (6 + 2 - 2) ∧ bandOffset (l2W 6) 5 = 27 := by
+  constructor <;> norm_num [bandOffset, l2W, Finset.sum_range_succ]
 
 end FormalRV.Audit.Gidney2025.Loop2Row
