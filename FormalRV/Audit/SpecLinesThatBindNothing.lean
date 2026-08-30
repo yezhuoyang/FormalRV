@@ -1,32 +1,33 @@
 /-
   FormalRV.Audit.SpecLinesThatBindNothing —
-  ★★★★★★★★ **THE `.prog` LINES THAT ADD NO OBLIGATION — AS COMPILED THEOREMS, NOT AS AN AUDIT.**
+  ★★★★★★★★ **THE HOLE THIS FILE WAS OPENED FOR IS CLOSED.  THIS IS THE RECORD AND THE GUARD.**
 
-  THE RULE THIS FILE SERVES.  Nothing may be proved that is not read from the `.prog`; and equally,
-  nothing may be WRITTEN in the `.prog` that is not proved.  A line a reviewer checks against the
-  paper, and which binds nothing, is the same defect as a hidden Lean obligation — it just points
-  the other way.
+  THE RULE.  Nothing may be proved that is not read from the `.prog`; and equally, nothing may be
+  WRITTEN in the `.prog` that is not proved.  A line a reviewer checks against the paper, that binds
+  nothing, is the same defect as a hidden Lean obligation — it just points the other way.
 
-  ⚠⚠ `specCostOK` PRICES FIVE `ResKey`s AND ENDS `| _ => True`.  Measured over the shipped
-  artifacts, that leaves 321 written lines that no obligation reads:
+  ⚠⚠ WHAT WAS WRONG (2026-08-30).  `specCostOK` prices five `ResKey`s and ends `| _ => True`, and
+  `specSat` — the whole obligation — could not conjoin the other two checkers, because it lived in
+  `QParamMeaning` while BOTH of them (`specLayeringOK`, `resourceIsFullyMeant`) live in
+  `QParamLayering`, which imports it.  FILE ORDER, not oversight.  The consequence, measured over
+  the shipped artifacts, was 321 written lines that no obligation read:
 
         depth 78 · ops 122 · qubits 74 · toffdepth 25 · width 22
 
-  ★ WHY THIS FILE EXISTS RATHER THAN A NOTE.  A grep finds that today and has to be re-run forever.
-  A THEOREM cannot rot: each one below says "adding this line to a parsed block changes NOTHING",
-  and it is provable EXACTLY WHILE the hole is open.  The day someone prices `depth`, its theorem
-  becomes FALSE and this file stops compiling — which is the signal that the hole closed, delivered
-  by the build instead of by another audit.
+  ★ WHAT FIXED IT.  `specSat` moved DOWNSTREAM of every column checker
+  (`QParamSpec/ProgramSatisfiesItsSpec.lean`) and now conjoins all three resource checkers.  The
+  column is closed in BOTH directions:
+    * a backed key must MATCH (`specCostOK`, `specLayeringOK`);
+    * an UNBACKED key may not be written at all (`resourceIsFullyMeant`), so a `.prog` carrying
+      `qubits:` cannot satisfy its spec — a build failure, not an audit finding.
 
-  ⚠ THESE ARE NOT CONTROLS TO BE KEPT.  Each is a TRIPWIRE whose deletion is the deliverable.
-
-  ★ NOTE THE SHAPE: every statement below takes a PARSED block `b` and adds a line to it.  Nothing
-  here builds a `SpecBlock` by hand — a proof about a spec that does not come from a file has no
-  standing in this repo.
+  ★★ §1 KEEPS THE HISTORICAL FACT, ACCURATELY RENAMED.  `specCostOK` *alone* still ignores those
+  keys, and saying so is true and useful — it is exactly why the other two checkers must be
+  conjoined and must never be dropped.  §2 is the guard: the WHOLE obligation does read them.
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
-import FormalRV.QParamSpec.QParamMeaning
+import FormalRV.QParamSpec.ProgramSatisfiesItsSpec
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -35,11 +36,18 @@ namespace FormalRV.Audit.SpecLinesThatBindNothing
 
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang (Cost)
+open FormalRV.Shor.Program.GateLang
 
-/-- ★★ **THE GENERAL SHAPE.**  A resource key whose `specCostOK` arm is the catch-all contributes
-nothing: prepending it to a parsed block's `resource` leaves the obligation unchanged. -/
-theorem cost_obligation_unchanged_by (k : ResKey)
+/-! ## §1 WHAT `specCostOK` ALONE DOES NOT SEE
+
+⚠ These do NOT say the artifact's lines are decorative — §2 shows they are not.  They say that
+`specCostOK` BY ITSELF is blind to these keys, which is precisely why `specSat` must conjoin the
+other two checkers.  If anyone ever treats `specCostOK` as "the resource column", these are the
+theorems that say why that is wrong. -/
+
+/-- ★★ **THE GENERAL SHAPE.**  A key whose `specCostOK` arm is the catch-all contributes nothing
+*to `specCostOK`*: prepending it to a parsed block's `resource` leaves that predicate unchanged. -/
+theorem specCostOK_alone_is_blind_to (k : ResKey)
     (hk : ∀ (cost : Cost) (x : ℤ),
       (match k with
         | .toffoli  => (cost.toff  : ℤ) = x
@@ -60,58 +68,59 @@ theorem cost_obligation_unchanged_by (k : ResKey)
       exact hk cost (toI (SExpr.evalF de fuel c val))
     · exact h key val hmem'
 
-/-- ⚠⚠ **`depth:` BINDS NOTHING.**  78 lines in the shipped artifacts.  `specLayeringOK` prices it,
-but `specSat` does not conjoin `specLayeringOK` — and cannot where it currently lives, because
-`circDepth` is not upstream of `QParamMeaning`. -/
-theorem depth_line_binds_nothing (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx)
+theorem specCostOK_alone_is_blind_to_depth (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx)
     (cost : Cost) (v : SExpr) :
     specCostOK { b with resource := (ResKey.depth, v) :: b.resource } de fuel c cost
       ↔ specCostOK b de fuel c cost :=
-  cost_obligation_unchanged_by ResKey.depth (fun _ _ => trivial) b de fuel c cost v
+  specCostOK_alone_is_blind_to ResKey.depth (fun _ _ => trivial) b de fuel c cost v
 
-/-- ⚠⚠ **`ops:` BINDS NOTHING.**  122 lines — the most-written unenforced key in the corpus. -/
-theorem ops_line_binds_nothing (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx)
-    (cost : Cost) (v : SExpr) :
-    specCostOK { b with resource := (ResKey.ops, v) :: b.resource } de fuel c cost
+theorem specCostOK_alone_is_blind_to_toffdepth (b : SpecBlock) (de : DefEnv) (fuel : Nat)
+    (c : Ctx) (cost : Cost) (v : SExpr) :
+    specCostOK { b with resource := (ResKey.toffdepth, v) :: b.resource } de fuel c cost
       ↔ specCostOK b de fuel c cost :=
-  cost_obligation_unchanged_by ResKey.ops (fun _ _ => trivial) b de fuel c cost v
+  specCostOK_alone_is_blind_to ResKey.toffdepth (fun _ _ => trivial) b de fuel c cost v
 
-/-- ⚠⚠ **`qubits:` BINDS NOTHING.**  74 lines.  No checker exists for it anywhere. -/
-theorem qubits_line_binds_nothing (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx)
+theorem specCostOK_alone_is_blind_to_qubits (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx)
     (cost : Cost) (v : SExpr) :
     specCostOK { b with resource := (ResKey.qubits, v) :: b.resource } de fuel c cost
       ↔ specCostOK b de fuel c cost :=
-  cost_obligation_unchanged_by ResKey.qubits (fun _ _ => trivial) b de fuel c cost v
+  specCostOK_alone_is_blind_to ResKey.qubits (fun _ _ => trivial) b de fuel c cost v
 
-/-- ⚠⚠ **`toffdepth:` BINDS NOTHING.**  25 lines.  `specLayeringOK` prices it; `specSat` does not. -/
-theorem toffdepth_line_binds_nothing (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx)
-    (cost : Cost) (v : SExpr) :
-    specCostOK { b with resource := (ResKey.toffdepth, v) :: b.resource } de fuel c cost
-      ↔ specCostOK b de fuel c cost :=
-  cost_obligation_unchanged_by ResKey.toffdepth (fun _ _ => trivial) b de fuel c cost v
+/-! ## §2 ★★★★★★★★ THE GUARD — THE WHOLE OBLIGATION DOES READ THEM
 
-/-- ⚠⚠ **`width:` BINDS NOTHING.**  22 lines.  No checker exists for it anywhere. -/
-theorem width_line_binds_nothing (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx)
-    (cost : Cost) (v : SExpr) :
-    specCostOK { b with resource := (ResKey.width, v) :: b.resource } de fuel c cost
-      ↔ specCostOK b de fuel c cost :=
-  cost_obligation_unchanged_by ResKey.width (fun _ _ => trivial) b de fuel c cost v
+⚠⚠ IF EITHER THEOREM BELOW STOPS COMPILING, A RESOURCE CHECKER HAS BEEN DROPPED FROM `specSat` AND
+THE 321 LINES ARE DECORATIVE AGAIN.  That is why they are kept: the build reports the regression,
+so nobody has to re-run an audit. -/
 
-/-! ## §2 THE CONTRAST — A PRICED KEY DOES BIND
+/-- ★★★★★★★★ **A WRITTEN `depth:` LINE CONSTRAINS THE PROGRAM.**  From `specSat` alone — no extra
+hypothesis — the elaborated circuit's scheduled depth must EQUAL the value the artifact writes.
 
-★ Without this, the five theorems above could be read as "`specCostOK` ignores everything".  It
-does not: a `toffoli:` line constrains the cost, and here is the point at which it bites. -/
+★ This replaces the `depth_line_binds_nothing` tripwire, which was TRUE until today.  It could not
+even be stated while `specSat` lived upstream of `specLayeringOK`. -/
+theorem depth_line_constrains_the_program
+    (b : SpecBlock) (de : DefEnv) (fuel : Nat) (genv : GadgetEnv) (aenv : ArrEnv)
+    (prog : Circ) (efuel : Nat) (v : SExpr) (dim : Nat) (env : VarEnv)
+    (hpre : SpecBlock.pre { b with resource := (ResKey.depth, v) :: b.resource } de fuel
+      (blockCtx { b with resource := (ResKey.depth, v) :: b.resource } de fuel dim env))
+    (h : specSat { b with resource := (ResKey.depth, v) :: b.resource }
+      de fuel genv aenv prog efuel) :
+    ((FormalRV.QParam.ExH.circDepth env aenv
+        (FormalRV.QParam.elabAt genv aenv efuel env prog) : Nat) : ℤ)
+      = toI (SExpr.evalF de fuel
+          (blockCtx { b with resource := (ResKey.depth, v) :: b.resource } de fuel dim env) v) := by
+  obtain ⟨_, _, _, _, hlay, _, _⟩ := h dim env hpre
+  exact hlay ResKey.depth v (List.mem_cons_self ..)
 
-/-- ★★ **A PRICED KEY IS NOT IGNORED.**  A block whose `resource` demands `toffoli = 1` is NOT
-satisfied by a cost of `0` — so the five theorems above are about those five keys specifically,
-not about a checker that never checks anything. -/
-theorem toffoli_line_does_bind (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx)
-    (hzero : SExpr.evalF de fuel c (SExpr.lit 1) = ((1 : Nat) : ℂ)) :
-    ¬ specCostOK { b with resource := (ResKey.toffoli, SExpr.lit 1) :: b.resource }
-        de fuel c { toff := 0, t := 0, cliff := 0, rot := 0, meas := 0 } := by
-  intro h
-  have := h ResKey.toffoli (SExpr.lit 1) (List.mem_cons_self ..)
-  simp only [hzero, toI] at this
-  norm_num at this
+/-- ★★★★★★★★ **AND A KEY NOTHING CHECKS CANNOT BE WRITTEN AT ALL.**  `qubits`/`ops`/`width` make
+the block unsatisfiable outright, so the 218 unbacked lines are a build failure now. -/
+theorem unbacked_key_cannot_be_written
+    (b : SpecBlock) (de : DefEnv) (fuel : Nat) (genv : GadgetEnv) (aenv : ArrEnv)
+    (prog : Circ) (efuel : Nat) (v : SExpr) (dim : Nat) (env : VarEnv)
+    (hpre : SpecBlock.pre { b with resource := (ResKey.qubits, v) :: b.resource } de fuel
+      (blockCtx { b with resource := (ResKey.qubits, v) :: b.resource } de fuel dim env)) :
+    ¬ specSat { b with resource := (ResKey.qubits, v) :: b.resource }
+        de fuel genv aenv prog efuel :=
+  unbacked_resource_key_makes_the_spec_unsatisfiable b de fuel genv aenv prog efuel
+    ResKey.qubits v rfl dim env hpre
 
 end FormalRV.Audit.SpecLinesThatBindNothing

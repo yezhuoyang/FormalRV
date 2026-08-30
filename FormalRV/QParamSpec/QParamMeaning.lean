@@ -1073,27 +1073,17 @@ noncomputable def blockCtx (b : SpecBlock) (de : DefEnv) (fuel : Nat)
           { vars := ("dim", ((dim : Nat) : ℂ)) :: env.map (fun p => (p.1, ((p.2 : Nat) : ℂ))) } w)
       | none   => 0 }
 
-/-- ⚠⚠⚠ **SECOND `specSat` DEFECT, FOUND THE SAME WAY.**  It used to quantify the SEMANTIC
-    environment `e : List (String × ℂ)` and the ELABORATION environment `env : VarEnv`
-    INDEPENDENTLY — so the circuit was built at `env` while the spec was read at an unrelated `e`.
-    At `e`'s `n = 4` and `env`'s `n = 8` that demands the eight-qubit circuit satisfy the four-qubit
-    spec.  Nothing tied them, and nothing noticed, because `specSat` had no consumers.
+/-! ★★★ **`specSat` LIVES DOWNSTREAM NOW** — `FormalRV/QParamSpec/ProgramSatisfiesItsSpec.lean`.
 
-    ★ THE FIX IS THE SHAPE THE CORPUS ALREADY USES: derive the ctx FROM `env`, which is exactly
-    what `DJParsed.djBase`/`djCtx` do — `blockCtx b de fuel dim env` is `djCtx dim env` at
-    `b := djReq`.  So the only lane in the tree with all four columns had been building the right
-    context all along, and `specSat` had drifted from it in TWO independent ways (this, and the
-    record base above). -/
-noncomputable def specSat (b : SpecBlock) (de : DefEnv) (fuel : Nat)
-    (genv : GadgetEnv) (aenv : ArrEnv) (prog : Circ) (efuel : Nat) : Prop :=
-  ∀ (dim : Nat) (env : VarEnv),
-    b.pre de fuel (blockCtx b de fuel dim env) →
-      ∃ C : BaseCom dim,
-        (elabAt genv aenv efuel env prog).toBaseCom aenv dim env 0 = some C
-        ∧ specTriple b de fuel (blockCtx b de fuel dim env) dim C
-        ∧ (∀ cost, Circ.cost? env aenv (elabAt genv aenv efuel env prog) = some cost →
-            specCostOK b de fuel (blockCtx b de fuel dim env) cost)
-        ∧ specOutcomesOf b de fuel (blockCtx b de fuel dim env) dim C
+⚠⚠ IT WAS HERE, AND THAT PLACEMENT IS *WHY* TWO WHOLE COLUMNS WENT UNENFORCED.  A meaning file
+cannot conjoin a checker it cannot see: `specLayeringOK` (which prices `depth`/`toffdepth`) and
+`resourceIsFullyMeant` (which FORBIDS writing a key nothing checks) both live in `QParamLayering`,
+which imports THIS file.  So `specSat` could not mention them — and 321 written `.prog` lines bound
+nothing as the direct consequence.
+
+★ THE RULE THIS ENCODES: **the whole obligation must sit downstream of EVERY column checker**, so
+that adding a column can never be silently optional.  `blockCtx` stays here, because the columns
+themselves evaluate at it. -/
 
 
 /-! ## §V ANTI-VACUITY -/

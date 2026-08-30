@@ -364,7 +364,7 @@ import FormalRV.Audit.AllShorVersionsBornBound
 --     `specSat`.  Counterexample: `c_band_wires_move_with_the_record_base`; `q_band_wires_do_not_move`
 --     confines the defect to the record column.  REPAIRED via `Meaning.blockCtx`.
 import FormalRV.Audit.SpecSatWeld
--- ★★★★★★★★ 2026-08-30 — **THE `.prog` LINES THAT BIND NOTHING, AS THEOREMS.**  The rule is that
+-- ★★★★★★★★ 2026-08-30 — **THE `resource` COLUMN IS CLOSED IN BOTH DIRECTIONS.**  `specSat` moved
 --   nothing may be proved that is not read from the `.prog`; the MIRROR of it is that nothing may be
 --   WRITTEN in the `.prog` that is not proved.  `specCostOK` prices five `ResKey`s and ends
 --   `| _ => True`, leaving 321 written lines that no obligation reads:

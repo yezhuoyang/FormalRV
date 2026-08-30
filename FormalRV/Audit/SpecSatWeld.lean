@@ -19,7 +19,7 @@
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
-import FormalRV.QParamSpec.QParamMeaning
+import FormalRV.QParamSpec.ProgramSatisfiesItsSpec
 import FormalRV.QParamSpec.DJParsed
 
 set_option autoImplicit false
@@ -53,6 +53,9 @@ theorem specSat_of_columns (b : SpecBlock) (de : DefEnv) (fuel : Nat)
           ∧ specTriple b de fuel (satCtx b de fuel dim env) dim C
           ∧ (∀ cost, Circ.cost? env aenv (elabAt genv aenv efuel env prog) = some cost →
               specCostOK b de fuel (satCtx b de fuel dim env) cost)
+          ∧ specLayeringOK b de fuel (satCtx b de fuel dim env) env aenv
+              (elabAt genv aenv efuel env prog)
+          ∧ resourceIsFullyMeant b
           ∧ specOutcomesOf b de fuel (satCtx b de fuel dim env) dim C) :
     specSat b de fuel genv aenv prog efuel := hcols
 
@@ -177,6 +180,16 @@ theorem dj_specSat_of_lowering_and_requires
         Circ.cost? env [] (Circ.pevalAt FormalRV.QParamSpec.DJ.djGenv []
           FormalRV.QParamSpec.DJ.dj_rknown FormalRV.QParamSpec.DJ.dj_rfuel
           FormalRV.QParamSpec.DJ.djProg) = some cost)
+    (hDepthSides : ∀ env : VarEnv,
+      0 < FormalRV.QParamSpec.DJ.djN env ∧
+        FormalRV.QParamSpec.DJ.djN env < FormalRV.QParamSpec.DJ.djRec env)
+    (hLayeringEntryPoint : ∀ (dim : Nat) (env : VarEnv),
+      specLayeringOK djReq djDefs 64 (djCtx dim env) env []
+          (Circ.pevalAt FormalRV.QParamSpec.DJ.djGenv [] FormalRV.QParamSpec.DJ.dj_rknown
+            FormalRV.QParamSpec.DJ.dj_rfuel FormalRV.QParamSpec.DJ.djProg) →
+        specLayeringOK djReq djDefs 64 (djCtx dim env) env []
+          (FormalRV.QParam.elabAt FormalRV.QParamSpec.DJ.djGenv [] 64 env
+            FormalRV.QParamSpec.DJ.djProg))
     (hOutcomes : ∀ (dim : Nat) (env : VarEnv) (C : BaseCom dim),
       specOutcomes djReq [] 64 (djCtx dim env) dim
           (c_eval C (pureOf dim (fun _ => false))) →
@@ -189,7 +202,7 @@ theorem dj_specSat_of_lowering_and_requires
   have hCd : (FormalRV.QParam.elabAt FormalRV.QParamSpec.DJ.djGenv []
       (FormalRV.QParamSpec.DJ.djFuel env) env
       FormalRV.QParamSpec.DJ.djProg).toBaseCom [] dim env 0 = some C := hC
-  refine ⟨C, hC, ?_, ?_, ?_⟩
+  refine ⟨C, hC, ?_, ?_, ?_, ?_, ?_⟩
   · exact hStateDefEnv dim env C (dj_A_parsed_holds dim env hw C hCd)
   · intro cost hcost
     obtain ⟨cost', hcost', hOK⟩ := dj_R_count_parsed_holds dim env
@@ -199,6 +212,9 @@ theorem dj_specSat_of_lowering_and_requires
       exact (Option.some.inj hpv).symm
     rw [this]
     exact hOK
+  · obtain ⟨h1, h2⟩ := hDepthSides env
+    exact hLayeringEntryPoint dim env (dj_R_depth_parsed_holds dim env h1 h2)
+  · exact dj_resource_is_fully_meant
   · exact hOutcomes dim env C (dj_S_parsed_holds dim env hw C hCd)
 
 end FormalRV.Audit.SpecSatWeld
