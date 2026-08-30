@@ -204,6 +204,32 @@ import FormalRV.Audit.Gidney2025.Semantic.Loop2StepRow
 --   hypothesis the `requires` omits — the `measuring-specs-omit-their-wire-separation-precondition`
 --   defect class, and it is load-bearing: under overlap the records land on data wires.
 import FormalRV.Audit.Gidney2025.Semantic.Unloop2StepRow
+-- ★★★★★ 2026-08-29 — `gLoop2`, THE LOOP OVER THAT STEP.  Its call, lowered from `gGadgets`, is a
+--   mixture ledger on the block's OWN declared record band `(D-cl)*(D+cl-2)`
+--   (`gLoop2_call_is_a_mixture_ledger`).  Three pieces, none of which unrolls anything: the call
+--   inlines and the `for` becomes `unrollAsc` (`gLoop2_lower`), the trips are CITED through
+--   `MxLC_gLoop2Step` and composed by `MxLC_foldl` (`MxLC_gLoop2`), and the trip widths are shown
+--   to SUM to the artifact's declared extent rather than merely fit inside it.
+--   ⚠⚠ IT WAS AN ORPHAN UNTIL NOW — written, built by name, and NEVER in the default target.  The
+--   lakefile has no glob, so `lake build` was not checking it at all.  Registered here.
+--   ⚠ `toBaseCom_unrollAsc`'s unbounded `∀ k` could not be used: past the artifact's own trip
+--   bound the body's argument `(D-1)-u` Nat-truncates and the cell is a DIFFERENT circuit.  Hence
+--   `ExE_Loops.toBaseCom_unrollAsc_lt`, the third instance of that same defect shape.
+import FormalRV.Audit.Gidney2025.Semantic.Loop2Row
+-- ★★★★★ 2026-08-29 — `gLoop2`'s VALUE COLUMN.  `pyLoop2`, the function its `ensures` cites, IS the
+--   `D-cl`-trip fold of `loop2StepNat` at index `D-1-t` — the SAME order and index the state
+--   column runs, so the two meet with no re-indexing (`gPyLoop2_value`).
+--   ⚠⚠ `pyLoop2At` IS A RECURSIVE `define`, HENCE FUEL-BOUNDED, and past the fuel the clause reads
+--   `= 0` rather than failing (`pyLoop2At_at_zero_fuel_reads_zero`).  Cost measured, not guessed:
+--   TWO per level on top of `loop2Step`'s four, so every statement is at `2*k + F + 5` and none at
+--   a numeral.  Same defect class as `Corpus/Small/Proof.lean` §7's `xorN`.
+--   ⚠ The parser folds the source's TWO equations into ONE `iteCmp .eq k 0` body with the
+--   recursive argument spelled `k-1`; the pins are read off that parse, not off the `.prog` text.
+--   ⚠ THE SHIPPED MODEL `Gidney2025Direct.pyLoop2` COULD NOT BE CITED: `Shor/Program/GidneyWeld`
+--   in its closure fails with nine `cmp!`/`rep` errors, pre-existing residue of the 2026-08-17
+--   `Circ.inv` deletion (`77429008`).  Measured: `ExE_Loops` is not upstream of it and the file is
+--   unmodified.  §1 proves the model's fold body IS `loop2StepNat` on the raw arithmetic instead.
+import FormalRV.Audit.Gidney2025.Semantic.Loop2LoopValue
 
 /-! ## ★★★★★★★ WHAT "SHOR IS CORRECT" MEANS — AND A COMPILED PROOF THAT THE `ensures` COLUMN
 DOES NOT SAY IT (2026-08-29)
