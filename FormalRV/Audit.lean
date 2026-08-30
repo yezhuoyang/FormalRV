@@ -335,3 +335,19 @@ cache-proof, for exactly the reason the two `.prog` acceptance steps exist. -/
 import FormalRV.Audit.Gidney2025.ResourceWitnessAdmissible
 
 -- reparse-2026-08-29
+-- ★★★★★★★★ 2026-08-29 — **THE BOUND IS A NUMBER, AND THE EVENT IS A REAL CONSTRAINT.**
+--   `AllShorVersionsBornBound` leaves `bound` EXISTENTIAL, and an existential bound is compatible
+--   with `0 <= Pr[...]` -- which says nothing.  This file evaluates it: `1/8` for all three papers,
+--   `rfl` off the parse, so the headline carries a NUMBER rather than a variable.
+--   ★ `<paper>_succeeds_with_probability_at_least_one_eighth` -- given the artifact's own
+--     `outcomes` row, the LOWERED program assigns Born probability >= 1/8 to the event the
+--     artifact itself names (the Ekera-Hastad good pair with nonzero first word).
+--   ⚠⚠ AND THE EVENT EXCLUDES THE TRIVIAL OUTPUT.  Until 2026-08-29 all three bounds held with
+--     probability ONE for a circuit that outputs zeros (`ehGoodPair(m,l,d,0,0)` is TRUE).  The
+--     `_event_excludes_zero_first_word` pins are `rfl` against the parse, so the repair cannot
+--     drift back out without breaking this file.
+--   ⚠ `50_Shor.prog` does NOT declare `1/8` -- it declares `4e^-2/(pi^2 (log2 N)^4)`, and
+--     `the_bounds_are_not_all_equal` stops a reader transferring one headline's number to another.
+--   ⚠ `hprog` (the `outcomes` row) remains a HYPOTHESIS; discharging it is the quantum analysis.
+import FormalRV.Audit.ShorSucceedsWithBoundedProbability
+import FormalRV.Audit.AllShorVersionsBornBound
