@@ -1780,6 +1780,11 @@ import FormalRV.QParamSpec
 -- (`ppmSpecSat` over `toCircFresh ; Circ.toBaseCom`), `QParamPPM.File`/`ToCirc` and
 -- `QParamSpec.QParamMeaning`, so this one import is the whole rail.
 import FormalRV.QParamSpecPPM.Targets
+-- ⚠ `PauliAlgebra` HAS NO CONSUMER YET (the frame-merge pass is the one being built), so it is
+-- imported HERE BY NAME.  Without this line the lakefile's lack of a glob would leave it
+-- unreachable: it would compile when named explicitly and never again — the exact defect the
+-- stanza above records for the whole PPM spec layer.
+import FormalRV.QParamPPM.PauliAlgebra
 -- ★★ THE COMPILER-CORRECTNESS LAYER.  The PPM spec obligation is not a from-scratch proof: the
 -- `.prog` triple is ASSUMED and what remains is (1) local compilation correctness per source gate
 -- and (2) error control.  `CompilerCorrect` states that decomposition and proves its compositional
