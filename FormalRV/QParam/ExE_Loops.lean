@@ -518,6 +518,34 @@ theorem toBaseCom_unrollAsc {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Na
       rw [ih, h n]
       rfl
 
+
+/-- ★★★★★ **THE ASCENDING BRIDGE, WITH THE CELL HYPOTHESIS BOUNDED BY THE TRIP COUNT.**
+
+⚠ THE UNBOUNDED FORM ABOVE IS UNUSABLE FOR A REAL PARAMETRIC LOOP, AND NOT MARGINALLY SO.  Its
+`∀ k` demands a lowering for cells the loop never runs, and a `.prog` loop's body typically has NO
+lowering there: `gLoop2`'s trip `u` calls `gLoop2Step(D-1-u, …)`, whose argument `Nat`-truncates to
+`0` past `u = D-1`, so the body at those indices is a DIFFERENT circuit — not merely an unproved
+case but a false one.  The bound `k < n` is exactly the artifact's own loop bound.
+
+★ Same defect, same shape, as `CorpusMxLCFold.MxLC_foldl`'s: a lemma over an unrolled loop must
+quantify its per-trip hypotheses by the trip count, or it silently asks about trips off the end.
+Both were found by TRYING TO USE the lemma, not by reading it. -/
+theorem toBaseCom_unrollAsc_lt {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat)
+    (g : Nat → Circ) (cell : Nat → BaseCom dim) :
+    ∀ n, (∀ k, k < n → Circ.toBaseCom aenv dim (g k) env off = some (cell k)) →
+      Circ.toBaseCom aenv dim (unrollAsc g n) env off = some (comAsc cell n) := by
+  intro n
+  induction n with
+  | zero => intro _; rfl
+  | succ n ih =>
+      intro h
+      rw [unrollAsc_succ]
+      show (match Circ.toBaseCom aenv dim (unrollAsc g n) env off,
+                  Circ.toBaseCom aenv dim (g n) env off with
+            | some x, some y => some (Com.useq x y) | _, _ => none) = _
+      rw [ih (fun k hk => h k (Nat.lt_succ_of_lt hk)), h n (Nat.lt_succ_self n)]
+      rfl
+
 /-- **THE HEAD-FIRST BRIDGE.**  ⚠ The induction has to generalise BOTH the cell function and the
 target chain, because `unrollHead_succ` peels the FRONT and shifts the body — the asymmetry
 `Elab.lean` records as the reason the two shapes force two proofs. -/
@@ -1546,6 +1574,7 @@ end FormalRV.QParam.ExE
 #verify_clean FormalRV.QParam.ExE.comUnitary_comAsc
 #verify_clean FormalRV.QParam.ExE.comUnitary_comHead
 #verify_clean FormalRV.QParam.ExE.toBaseCom_unrollAsc
+#verify_clean FormalRV.QParam.ExE.toBaseCom_unrollAsc_lt
 #verify_clean FormalRV.QParam.ExE.toBaseCom_unrollHead
 #verify_clean FormalRV.QParam.ExE.toBaseCom_unrollDown
 #verify_clean FormalRV.QParam.ExE.forRange_lowers

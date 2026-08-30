@@ -72,6 +72,7 @@ open FormalRV.Audit.Gidney2025.ConstAdders (l2sCom1 l2sCom2 gLoop2Step_lower
   l2sMap1 l2sMap2 MxLC_gLoop2Step Frames_l2sMap1 Frames_l2sMap2)
 open FormalRV.QParamSpec.CorpusMeasAdder (MxLC)
 open FormalRV.QParamSpec.MeasAdder (Frames Frames_comp)
+open FormalRV.QParam.ExE (comAsc elab_forRange_at toBaseCom_unrollAsc_lt)
 open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets elab_call_lit_args)
 
 /-! ## §2 THE PARSE, PINNED
@@ -300,6 +301,79 @@ theorem MxLC_gLoop2 (dim D cl modulus dlogBase cb : Nat)
       (cb + bandOffset (l2W D) k) (by have := hsepk k hk; omega) (hfit k hk)
 
 
+
+/-! ## §5b ★★★★★★★ THE LOOP, LOWERED
+
+§4 lowers ONE trip.  This lowers the loop: `gLoop2`'s call inlines to its `for` body
+(`Elab.elab_call_idM`), the `for` elaborates to `unrollAsc` (`ExE.elab_forRange_at`), and the
+unrolled shape lowers cell by cell (`ExE.toBaseCom_unrollAsc_lt`).
+
+⚠ THE BOUNDED BRIDGE IS REQUIRED, NOT PREFERRED.  `toBaseCom_unrollAsc`'s `∀ k` asks for a lowering
+at trips the loop never runs, and there is none: at `u ≥ D-1` the argument `(D-1)-u` `Nat`-truncates
+to `0`, so the body at those indices is a different circuit.  `toBaseCom_unrollAsc_lt` (added for
+this row) bounds the hypothesis by the artifact's own trip count.
+
+★ THE BODY IS RESTATED IN A `show`, SO A MIS-TRANSCRIPTION CANNOT PASS.  The `GExpr`s below were
+READ off the parse (`GadgetEnv.find gGadgets "gLoop2"`), not written from the `.prog` text — §4's
+docstring records what happens when they are written by hand. -/
+
+/-- The cell of `gLoop2`'s loop at trip `u`, at the artifact's own record placement. -/
+noncomputable def l2Cell (dim D cl modulus dlogBase cb : Nat) (u : Nat) : BaseCom dim :=
+  Com.useq (l2sCom1 dim dlogBase (D - 3 - u) cl modulus (cb + bandOffset (l2W D) u))
+           (l2sCom2 dim dlogBase (D - 3 - u) cl modulus (cb + bandOffset (l2W D) u))
+
+/-- §5's fold shape and the lowering's recursive shape are the same chain. -/
+theorem l2LoopCom_eq_comAsc (dim D cl modulus dlogBase cb n : Nat) :
+    l2LoopCom dim D cl modulus dlogBase cb n
+      = comAsc (l2Cell dim D cl modulus dlogBase cb) n :=
+  (comAsc_eq_foldl _ n).symm
+
+/-- ★★★★★★★ **`gLoop2`'s CALL LOWERS TO THE CHAIN OF ITS OWN TRIPS.**
+
+No unrolling: the trip count stays `D - cl`, and each cell is CITED through §4's `l2Trip_lower`,
+which itself cites `gLoop2Step`. -/
+theorem gLoop2_lower (dim D cl modulus dlogBase cb F : Nat)
+    (hcl : 2 ≤ cl) (hclD : cl ≤ D)
+    (env venv : List (String × Nat)) :
+    (elabAt gGadgets [] (F + 28) env
+        (Circ.call "gLoop2"
+          [GExpr.lit D, GExpr.lit cl, GExpr.lit modulus, GExpr.lit dlogBase, GExpr.lit cb]
+          MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (comAsc (l2Cell dim D cl modulus dlogBase cb) (D - cl)) := by
+  rw [FormalRV.QParam.elab_call_idM (genv := gGadgets) (aenv := []) (f := F + 27) (env := env)
+        (n := "gLoop2") (m := MapExpr.idM) (h := rfl)
+        [GExpr.lit D, GExpr.lit cl, GExpr.lit modulus, GExpr.lit dlogBase, GExpr.lit cb]
+        (hm := rfl)]
+  show (elabAt gGadgets [] (F + 26 + 1) env
+      (Circ.forRange "u" (GExpr.lit 0) ((GExpr.lit D).sub (GExpr.lit cl))
+        (Circ.call "gLoop2Step"
+          [((GExpr.lit D).sub (GExpr.lit 1)).sub (GExpr.var "u"), GExpr.lit cl,
+           GExpr.lit modulus, GExpr.lit dlogBase,
+           (GExpr.lit cb).add ((GExpr.var "u").mul
+             ((((GExpr.lit 2).mul (GExpr.lit D)).sub (GExpr.lit 2)).sub (GExpr.var "u")))]
+          MapExpr.idM))).toBaseCom [] dim venv 0 = _
+  rw [elab_forRange_at gGadgets [] (F + 26) env "u" (GExpr.lit 0)
+        ((GExpr.lit D).sub (GExpr.lit cl)) _ (D - cl) rfl]
+  refine toBaseCom_unrollAsc_lt [] venv 0 _ (l2Cell dim D cl modulus dlogBase cb) (D - cl)
+    (fun k hk => ?_)
+  have hk3 : k + 3 ≤ D := by omega
+  have hlay : bandOffset (l2W D) k = k * (2 * D - 2 - k) :=
+    bandOffset_is_the_prog_layout D k (by omega)
+  show (elabAt gGadgets [] (F + 26) (("u", (GExpr.lit 0).eval env [] + k) :: env)
+      (Circ.call "gLoop2Step"
+        [((GExpr.lit D).sub (GExpr.lit 1)).sub (GExpr.var "u"), GExpr.lit cl,
+         GExpr.lit modulus, GExpr.lit dlogBase,
+         (GExpr.lit cb).add ((GExpr.var "u").mul
+           ((((GExpr.lit 2).mul (GExpr.lit D)).sub (GExpr.lit 2)).sub (GExpr.var "u")))]
+        MapExpr.idM)).toBaseCom [] dim venv 0
+      = some (Com.useq
+          (l2sCom1 dim dlogBase (D - 3 - k) cl modulus (cb + bandOffset (l2W D) k))
+          (l2sCom2 dim dlogBase (D - 3 - k) cl modulus (cb + bandOffset (l2W D) k)))
+  rw [hlay]
+  exact l2Trip_lower dim (D - 3 - k) cl modulus dlogBase (cb + k * (2 * D - 2 - k)) F
+    (("u", (GExpr.lit 0).eval env [] + k) :: env) venv _ _ _ _ _
+    (by simp [GExpr.eval]; omega) rfl rfl rfl (by simp [GExpr.eval])
+
 /-! ## §6 THE LOOP'S BAND IS THE BLOCK'S OWN RECORD WIDTH
 
 §5 gives the ledger at `bandOffset (l2W D) n` for any `n ≤ D-cl`.  At the artifact's own trip count
@@ -335,6 +409,30 @@ theorem MxLC_gLoop2_full (dim D cl modulus dlogBase cb : Nat)
   have h := MxLC_gLoop2 dim D cl modulus dlogBase cb hcl hclD hsep hdim (D - cl) (le_refl _)
   rwa [l2_full_band_is_the_prog_record_width D cl hcl hclD] at h
 
+
+/-- ★★★★★★★★ **`gLoop2`, AS THE `.prog` WRITES IT, IS A MIXTURE LEDGER ON ITS DECLARED BAND.**
+
+The two halves joined: §5b lowers the artifact's own call, §6 gives the ledger at the artifact's
+own record width.  Anything that lowers `gLoop2` gets the ledger — the hypothesis `hC` is the
+lowering itself, so a caller supplies whatever `Com` it actually obtained.
+
+★ WHAT THIS IS NOT: it is not a statement about a hand-built circuit.  `C` is pinned to be what
+`elabAt` produces from `Circ.call "gLoop2" …` against `gGadgets`, the environment parsed from
+`70_Gidney2025.prog`.  And the trip count and record placement are the artifact's, not chosen. -/
+theorem gLoop2_call_is_a_mixture_ledger (dim D cl modulus dlogBase cb F : Nat)
+    (hcl : 2 ≤ cl) (hclD : cl ≤ D)
+    (hsep : dlogBase + 3 * (D + 2) ≤ cb)
+    (hdim : cb + (D - cl) * (D + cl - 2) ≤ dim)
+    (env venv : List (String × Nat)) (C : BaseCom dim)
+    (hC : (elabAt gGadgets [] (F + 28) env
+        (Circ.call "gLoop2"
+          [GExpr.lit D, GExpr.lit cl, GExpr.lit modulus, GExpr.lit dlogBase, GExpr.lit cb]
+          MapExpr.idM)).toBaseCom [] dim venv 0 = some C) :
+    MxLC dim cb ((D - cl) * (D + cl - 2)) C (foldMap (l2F dlogBase D cl modulus) (D - cl)) := by
+  rw [gLoop2_lower dim D cl modulus dlogBase cb F hcl hclD env venv] at hC
+  rw [(Option.some.inj hC).symm, ← l2LoopCom_eq_comAsc]
+  exact MxLC_gLoop2_full dim D cl modulus dlogBase cb hcl hclD hsep hdim
+
 /-! ## §7 CONTROLS -/
 
 /-- ⚠ CONTROL — **THE LAYOUT IDENTITY IS FALSE ONE STEP FURTHER OUT.**  At `D = 5`, `k = 4 = D-1`
@@ -368,5 +466,22 @@ companion probe (statement with `hn` deleted) does not compile, and this is why.
 theorem past_the_bound_the_band_overruns_the_record :
     bandOffset (l2W 6) 4 = (6 - 2) * (6 + 2 - 2) ∧ bandOffset (l2W 6) 5 = 27 := by
   constructor <;> norm_num [bandOffset, l2W, Finset.sum_range_succ]
+
+
+/-- ⚠ ANTI-VACUITY — **`gLoop2_call_is_a_mixture_ledger`'s LOWERING HYPOTHESIS IS REACHABLE.**
+
+An unsatisfiable hypothesis passes every gate, so the `hC` above has to be shown attainable.  It is:
+§5b's `gLoop2_lower` discharges it outright, at the artifact's own call.  The ledger below is
+therefore hypothesis-free apart from the block's own `requires` side conditions. -/
+theorem gLoop2_ledger_holds_unconditionally (dim D cl modulus dlogBase cb F : Nat)
+    (hcl : 2 ≤ cl) (hclD : cl ≤ D)
+    (hsep : dlogBase + 3 * (D + 2) ≤ cb)
+    (hdim : cb + (D - cl) * (D + cl - 2) ≤ dim)
+    (env venv : List (String × Nat)) :
+    MxLC dim cb ((D - cl) * (D + cl - 2))
+      (comAsc (l2Cell dim D cl modulus dlogBase cb) (D - cl))
+      (foldMap (l2F dlogBase D cl modulus) (D - cl)) :=
+  gLoop2_call_is_a_mixture_ledger dim D cl modulus dlogBase cb F hcl hclD hsep hdim env venv _
+    (gLoop2_lower dim D cl modulus dlogBase cb F hcl hclD env venv)
 
 end FormalRV.Audit.Gidney2025.Loop2Row

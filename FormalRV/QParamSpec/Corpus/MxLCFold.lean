@@ -33,6 +33,7 @@
   No `sorry`, no `axiom`, no `native_decide`.
 -/
 import FormalRV.QParamSpec.Corpus.MeasAdder.Proof
+import FormalRV.QParam.ExE_Loops
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -45,6 +46,7 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.MeasAdder
 open FormalRV.QParamSpec.CorpusRail
 open FormalRV.QParamSpec.CorpusMeasAdder
+open FormalRV.QParam.ExE (comAsc)
 
 /-- The record base of trip `n`: the widths of all earlier trips, summed. -/
 def bandOffset (w : Nat → Nat) (n : Nat) : Nat := ∑ j ∈ Finset.range n, w j
@@ -121,6 +123,36 @@ theorem MxLC_foldl {dim : Nat} (Bw base : Nat) (cell : Nat → BaseCom dim)
         (hFc n (Nat.lt_succ_self n))
 
 
+
+/-! ## §2b ★★★★★ THE SHAPE A LOWERED `for` LOOP ACTUALLY LANDS ON
+
+§2 states the ledger over `(List.range n).foldl …`.  But `ExE_Loops.toBaseCom_unrollAsc` — the
+lemma that lowers a `.prog` `for` loop cell by cell — emits `comAsc`, a RECURSIVE definition.  The
+two are equal, and the bridge belongs here rather than in any one lane's file: every measuring loop
+row needs it. -/
+
+/-- `comAsc` IS the left fold.  One induction, pure list algebra. -/
+theorem comAsc_eq_foldl {dim : Nat} (cell : Nat → BaseCom dim) :
+    ∀ n, comAsc cell n
+      = (List.range n).foldl (fun acc k => Com.useq acc (cell k)) Com.cskip := by
+  intro n
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+      show Com.useq (comAsc cell n) (cell n) = _
+      rw [ih]
+      simp only [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
+
+/-- ★★★★★★ **THE n-FOLD LEDGER, AT THE LOWERING'S OWN SHAPE.**  `MxLC_foldl` restated over
+`comAsc`, so a row can go straight from `toBaseCom_unrollAsc` to the ledger with no shape step. -/
+theorem MxLC_comAsc {dim : Nat} (Bw base : Nat) (cell : Nat → BaseCom dim)
+    (Fc : Nat → BasisFn → BasisFn) (w : Nat → Nat)
+    (hBw : Bw ≤ base) (n : Nat)
+    (hFc : ∀ k, k < n → Frames Bw (Fc k))
+    (hcell : ∀ k, k < n → MxLC dim (base + bandOffset w k) (w k) (cell k) (Fc k)) :
+    MxLC dim base (bandOffset w n) (comAsc cell n) (foldMap Fc n) := by
+  rw [comAsc_eq_foldl]
+  exact MxLC_foldl Bw base cell Fc w hBw n hFc hcell
 /-! ## §3 CONTROLS -/
 
 /-- **CONTROL (1) — THE ZERO-TRIP LOOP IS THE IDENTITY LEDGER.**  A loop with no trips writes no
