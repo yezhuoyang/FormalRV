@@ -29,6 +29,23 @@
   records why a symbolic axis cannot be sorted (`GExpr` indices are not comparable without an
   environment).
 
+  ⚠⚠⚠ **AND THE SAFE-DIRECTION ARGUMENT ABOVE *INVERTS* FOR AN INDEXED PRODUCT.  READ THIS
+  BEFORE ADDING ONE.**  If axes ever gain a `∏_{j ∈ [lo,hi)}` form — the shape a Clifford frame
+  deferred across a symbolic-bound loop would need — then
+
+      ∏_{j<n} Z_{a+j}   versus   ∏_{j<n} X_{a+j}
+
+  anticommute at `n` positions, so they commute IFF `n` IS EVEN.  A `prod`-vs-`prod` arm written in
+  `factorAnti`'s shape — "different syntax ⇒ different wires ⇒ no anticommuting position ⇒ false"
+  — returns **`true`**, i.e. AUTHORISES A MERGE THAT IS ILLEGAL FOR ODD `n`.  That is exactly the
+  correctness-costing direction this docstring says can never be taken, and it is a `false` on a
+  `Bool`: no arity check and no type error would see it.
+
+  ★ THE FIX, IF THAT DAY COMES, IS A THREE-VALUED DECISION — `Option Bool`, where `none` means NOT
+  DECIDABLE HERE — so "I cannot tell" is representable and every caller must handle it by type.
+  A `Bool` cannot say it, and the parity of a symbolic overlap is arithmetic, not syntax.  Same
+  ruling as the sign field on `.ppmRot`: the type must force the producer to state what it knows.
+
   ★ VALIDATED EXHAUSTIVELY against the repo's own ground `PauliString.commutes`
   (`PPM/Syntax/Core.lean:271`), which is defined through phase-carrying Pauli multiplication —
   every pair of products on two wires (256) and on three (4096).
