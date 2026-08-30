@@ -116,7 +116,63 @@ def _lean_binding_a_corpus_prog():
     return sorted(set(out))
 
 
-CORPUS_LEAN = sorted(set(_CORPUS_LEAN_BYDIR) | set(_lean_binding_a_corpus_prog()))
+_QPDEF_NAME = re.compile(r'qparmspec_def\s+([A-Za-z_][A-Za-z0-9_]*)\s+from\s+"')
+
+
+def _req_names(files):
+    """the `qparmspec_def` constants those files bind — the bootstrap for the scan below."""
+    names = set()
+    for f in files:
+        try:
+            t = io.open(f, encoding='utf-8').read()
+        except OSError:
+            continue
+        names.update(_QPDEF_NAME.findall(t))
+    return names
+
+
+def _lean_proving_against_a_binding(reqs):
+    """\u2605\u2605\u2605 EVERY `.lean` THAT PROVES A ROW AGAINST A BINDING MADE IN ANOTHER FILE.
+
+    \u26a0\u26a0 **FIFTH INSTANCE OF THE SAME DEFECT, 2026-08-29.**  The scan above follows the
+    BINDING (`qparmspec_def`), which fixed the fourth instance.  But a row's PROOF need not live
+    in the file that binds it: `Audit/Gidney2025/Semantic/Loop2RowCorrect.lean` proves
+    `gLoop2_correct` about `gL2Row`, which `Loop2Row.lean` binds.  It was never scanned, so
+    `gLoop2` read as OPEN while COMPILING and AXIOM-CLEAN \u2014 the same shape as `gmfr_correct`,
+    one indirection further out.
+
+    \u2605 THE RULE THIS ENCODES: a lane is whatever binds it OR PROVES AGAINST ITS BINDING.  The
+    binding is a `qparmspec_def` constant; a file that applies `specTriple`/`specOutcomes` to one
+    of those constants is part of that lane wherever it sits.  Keyed on the CONSTANT, so no
+    theorem name and no directory can defeat it."""
+    if not reqs:
+        return []
+    heads = re.compile(r'\b(?:specTriple|specOutcomes)\s+(' + '|'.join(sorted(map(re.escape, reqs))) + r')\b')
+    out = []
+    for dp, dirs, fs in os.walk(os.path.join(ROOT, "FormalRV")):
+        dirs[:] = [d for d in dirs if d != '.lake']
+        for f in sorted(fs):
+            if not f.endswith('.lean'):
+                continue
+            p = os.path.join(dp, f)
+            try:
+                t = io.open(p, encoding='utf-8').read()
+            except OSError:
+                continue
+            if 'specTriple' not in t and 'specOutcomes' not in t:
+                continue
+            if heads.search(t):
+                out.append(p)
+    return sorted(set(out))
+
+
+_BINDERS = sorted(set(_CORPUS_LEAN_BYDIR) | set(_lean_binding_a_corpus_prog()))
+_PROVERS = _lean_proving_against_a_binding(_req_names(_BINDERS))
+CORPUS_LEAN = sorted(set(_BINDERS) | set(_PROVERS))
+
+# \u26a0 files that PROVE a row but bind nothing \u2014 reported, so the next reader sees the
+#   indirection rather than a phantom open row.
+_PROVE_ONLY = sorted(set(_PROVERS) - set(_BINDERS))
 
 # ⚠ a lane that has LEFT the directory is reported, not silently absorbed — the whole point is
 #   that the next reader sees the move rather than a phantom regression.
