@@ -364,3 +364,16 @@ import FormalRV.Audit.AllShorVersionsBornBound
 --     `specSat`.  Counterexample: `c_band_wires_move_with_the_record_base`; `q_band_wires_do_not_move`
 --     confines the defect to the record column.  REPAIRED via `Meaning.blockCtx`.
 import FormalRV.Audit.SpecSatWeld
+-- ★★★★★★★★ 2026-08-30 — **THE `.prog` LINES THAT BIND NOTHING, AS THEOREMS.**  The rule is that
+--   nothing may be proved that is not read from the `.prog`; the MIRROR of it is that nothing may be
+--   WRITTEN in the `.prog` that is not proved.  `specCostOK` prices five `ResKey`s and ends
+--   `| _ => True`, leaving 321 written lines that no obligation reads:
+--     depth 78 · ops 122 · qubits 74 · toffdepth 25 · width 22
+--   ★ EACH IS NOW A THEOREM, NOT AN AUDIT FINDING: `<key>_line_binds_nothing` says that adding the
+--     line to a PARSED block changes the obligation NOT AT ALL, and is provable exactly WHILE the
+--     hole is open.  The day someone prices `depth`, its theorem goes false and the build breaks —
+--     the signal arrives from the compiler instead of from another grep.
+--   ⚠ THESE ARE TRIPWIRES.  Deleting one IS the deliverable; keeping one is the defect.
+--   ★ `toffoli_line_does_bind` is the contrast, so the five are not read as "the checker checks
+--     nothing".  And nothing here builds a `SpecBlock` by hand — each takes a parsed `b`.
+import FormalRV.Audit.SpecLinesThatBindNothing
