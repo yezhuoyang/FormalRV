@@ -47,6 +47,7 @@
 -/
 import FormalRV.QParamPPM.Render
 import FormalRV.QParamPPM.File
+import FormalRV.Descent.CoherentPPM
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamPPM

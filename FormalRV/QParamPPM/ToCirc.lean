@@ -729,7 +729,7 @@ is `prepMagic ; measP ; measP ; cond ; cond(quarterRot) ; quarterRot` = `1 + 2 +
 ★ THESE PINS ARE WHY THE FIX IS SAFE: forgetting `mWidth`'s new arm would have left every loop
 stride too short, and `toBaseCom`'s XOR would have cancelled the trips in pairs — silently. -/
 example : (mWidth (quarterRot (.lit 0) 0 1 ⟨false, .lit 2, dz⟩)).eval [] [] = 3 := by decide
-example : (mWidth ((QParamPPMAST.rot ⟨true, .lit 3, dz⟩).injectT)).eval [] [] = 9 := by decide
+example : (mWidth ((rotToPPM ⟨true, .lit 3, dz⟩))).eval [] [] = 9 := by decide
 example : (mWidth (.forRange "i" (.lit 0) (.var "n")
             (quarterRot (.lit 0) 0 1 ⟨false, .lit 2, dz⟩))).eval [("n", 5)] [] = 15 := by decide
 
@@ -767,12 +767,12 @@ example : toCircFresh (.lit 100) (.lit 200) (.lit 99)
 
 /-- ⚠ THE T-INJECTION USES SIX DISTINCT SLOTS, so a single one passes — the check is not simply
 "refuse everything". -/
-example : mSlotsSingleAssigned ((QParamPPMAST.rot ⟨true, .lit 3, dz⟩).injectT) = true := by decide
+example : mSlotsSingleAssigned ((rotToPPM ⟨true, .lit 3, dz⟩)) = true := by decide
 
 /-- ★★ AND SO DOES THE T-INJECTION, at BOTH signs. -/
-example : (toCirc cfg.1 cfg.2.1 cfg.2.2 ((QParamPPMAST.rot ⟨false, .lit 3, dz⟩).injectT)).isSome := by
+example : (toCirc cfg.1 cfg.2.1 cfg.2.2 ((rotToPPM ⟨false, .lit 3, dz⟩))).isSome := by
   decide
-example : (toCirc cfg.1 cfg.2.1 cfg.2.2 ((QParamPPMAST.rot ⟨true, .lit 3, dz⟩).injectT)).isSome := by
+example : (toCirc cfg.1 cfg.2.1 cfg.2.2 ((rotToPPM ⟨true, .lit 3, dz⟩))).isSome := by
   decide
 
 end FormalRV.QParamPPM.ToCirc

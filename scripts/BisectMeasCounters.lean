@@ -32,6 +32,7 @@
   program that branches at compile time.  ★ A gate can only be as sharp as the numbers it compares.
 -/
 import FormalRV.QParamSpecPPM.Spec
+import FormalRV.Descent.CoherentPPM
 
 open FormalRV.QParamPPM
 open FormalRV.Shor.Program.GateLang
@@ -59,19 +60,19 @@ def q0 : List PFactorS := [⟨.lit 0, .z, .q⟩]
 
 def main : IO Unit := do
   IO.println "── LEAF ─────────────────────────────────────────────────────────────────────"
-  cmpMeas "one π/4 rotation (bare)" [] (QParamPPMAST.rot ⟨false, .lit 2, q0⟩).injectT
-  cmpMeas "one π/8 rotation (bare)" [] (QParamPPMAST.rot ⟨false, .lit 3, q0⟩).injectT
-  cmpMeas "one NEGATIVE π/8"        [] (QParamPPMAST.rot ⟨true,  .lit 3, q0⟩).injectT
+  cmpMeas "one π/4 rotation (bare)" [] (rotToPPM ⟨false, .lit 2, q0⟩)
+  cmpMeas "one π/8 rotation (bare)" [] (rotToPPM ⟨false, .lit 3, q0⟩)
+  cmpMeas "one NEGATIVE π/8"        [] (rotToPPM ⟨true,  .lit 3, q0⟩)
   IO.println "── UNDER A LOOP ─────────────────────────────────────────────────────────────"
   cmpMeas "for i<n: π/4" []
-    (QParamPPMAST.forRange "i" (.lit 0) (.var "n") (QParamPPMAST.rot ⟨false, .lit 2, zq "i"⟩)).injectT
+    (QParamPPMAST.forRange "i" (.lit 0) (.var "n") (rotToPPM ⟨false, .lit 2, zq "i"⟩))
   cmpMeas "for i<n: π/8" []
-    (QParamPPMAST.forRange "i" (.lit 0) (.var "n") (QParamPPMAST.rot ⟨false, .lit 3, zq "i"⟩)).injectT
+    (QParamPPMAST.forRange "i" (.lit 0) (.var "n") (rotToPPM ⟨false, .lit 3, zq "i"⟩))
   IO.println "── UNDER A `when` (the T-injection's nested S-correction lives here) ────────"
   cmpMeas "when m[0]: π/4" []
-    (QParamPPMAST.cond ⟨.lit 0, .m⟩ (QParamPPMAST.rot ⟨false, .lit 2, q0⟩)).injectT
+    (QParamPPMAST.cond ⟨.lit 0, .m⟩ (rotToPPM ⟨false, .lit 2, q0⟩))
   IO.println "── THROUGH A GADGET CALL ────────────────────────────────────────────────────"
-  let g : PPMGadget := ⟨"g", ["x"], (QParamPPMAST.rot ⟨false, .lit 2, zq "x"⟩).injectT⟩
+  let g : PPMGadget := ⟨"g", ["x"], (rotToPPM ⟨false, .lit 2, zq "x"⟩)⟩
   cmpMeas "call g(0)" [g] (.call "g" [.lit 0] MapExpr.idM)
   cmpMeas "for i<n: call g(i)" [g]
     (.forRange "i" (.lit 0) (.var "n") (.call "g" [.var "i"] MapExpr.idM))
@@ -80,8 +81,8 @@ def main : IO Unit := do
   -- CEILING").  `eventsIn`: evaluates the predicate and takes ONE branch.  So they MUST differ on
   -- any program with a compile-time `if`, and that difference is intended, not a defect.
   cmpMeas "if 0=0 then π/4 else π/4" []
-    (QParamPPMAST.ite (.isZero (.lit 0)) (QParamPPMAST.rot ⟨false, .lit 2, q0⟩)
-                                    (QParamPPMAST.rot ⟨false, .lit 2, q0⟩)).injectT
+    (QParamPPMAST.ite (.isZero (.lit 0)) (rotToPPM ⟨false, .lit 2, q0⟩)
+                                    (rotToPPM ⟨false, .lit 2, q0⟩))
   IO.println "── A GADGET CALLING A GADGET (the memo's transitive case) ───────────────────"
   let h : PPMGadget := ⟨"h", ["x"], .call "g" [.var "x"] MapExpr.idM⟩
   cmpMeas "call h(0)  [h calls g]" [g, h] (.call "h" [.lit 0] MapExpr.idM)

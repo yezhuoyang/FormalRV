@@ -254,53 +254,69 @@ theorem foldl_agree {aenv : ArrEnv} (b : Circ) (pb : QParamPPMAST) (v : String) 
   --   which `IH`, which is stated about `QParamPPMAST.denote`, no longer matches anything.
   | cons k ks IH => rw [List.foldl_cons, List.foldl_cons, IH, ih]; simp
 
-/-- ★★★★ **THE TRANSPORT.**  Wherever `Circ.toQParamPPMAST` accepts, the compiled program's value
-semantics is the source circuit's — on `q` and `c` — and it touches neither `anc` nor `m`. -/
+/-- ⚠⚠ **THE FRAGMENT THE BIT-VALUE COLUMN STILL REACHES.**
+
+`toQParamPPMAST` applies `rotToPPM` at the LEAF now, so a `CX` leaves the emitter as three `π/4`
+rotation gadgets rather than as an uncompiled `gate`.  §6's limit therefore bites INSIDE the
+emitter instead of one pass later: an individual `π/4` rotation does not map computational-basis
+states to computational-basis states, so no bit-value semantics can follow one.
+
+★ WHAT SURVIVES IS NOT NOTHING, and that is why this is a predicate rather than a deletion.  A
+PAULI gate compiles to a `frameP`, which the column follows exactly; so do measurement,
+conditioning, sequencing, embedding, the three loop forms and a gadget call.  That is the
+classical-control skeleton plus `X` — and §5's `demoFF` witness lives inside it, so the theorem
+below still has content and still fires. -/
+def Circ.basisSafe : Circ → Bool
+  | .skip | .measure _ _ | .call _ _ _ => true
+  | .X _ => true
+  | .CX _ _ | .CCX _ _ _ | .H _ | .Rz _ _ | .ctrl _ _ | .prim _ _ => false
+  | .cif _ b | .embed _ b => Circ.basisSafe b
+  | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => Circ.basisSafe b
+  | .ite _ x y => Circ.basisSafe x && Circ.basisSafe y
+  | .seq a b => Circ.basisSafe a && Circ.basisSafe b
+
+/-- ★★★★ **THE TRANSPORT.**  Wherever `Circ.toQParamPPMAST` accepts a `basisSafe` circuit, the
+compiled program's value semantics is the source circuit's — on `q` and `c` — and it touches
+neither `anc` nor `m`. -/
 theorem toQParamPPMAST_denote {aenv : ArrEnv} :
-    ∀ (c : Circ) (p : QParamPPMAST), Circ.toQParamPPMAST c = some p →
+    ∀ (c : Circ), Circ.basisSafe c = true → ∀ (p : QParamPPMAST), Circ.toQParamPPMAST c = some p →
       ∀ (env : VarEnv) (s : PSt),
         p.denote env aenv s = s.ofCirc (c.denote env aenv (s.q, s.c)) := by
   intro c
   induction c with
-  | skip => intro p h env s; cases h; rfl
-  | X q => intro p h env s; cases h; rfl
-  | CX a b => intro p h env s; cases h; rfl
-  | CCX a b c => intro p h env s; cases h; rfl
-  -- ★ BOTH SIDES ERASE.  `Circ.denote` sends `H` to the identity; `toQParamPPMAST` sends it to three
-  --   `rot`s, which this denotation erases.  The agreement is exact, and both are blind.
-  | H q => intro p h env s; cases h; rfl
-  | Rz q k => intro p h env s; cases h; rfl
-  | measure q c => intro p h env s; cases h; rfl
+  | skip => intro _ p h env s; cases h; rfl
+  -- ★ A PAULI SURVIVES ITS OWN COMPILATION.  `xRotsSym` is one π/2 rotation and `rotToPPM` sends
+  --   that to a `frameP`, which is exactly a basis-state flip.
+  | X q => intro _ p h env s; cases h; rfl
+  -- ⚠⚠ AND THESE FIVE LEAVE THE COLUMN AT THE LEAF.  Each compiles to π/4 rotations, which are
+  --   not basis-preserving individually; `gateToPPM_erases_the_value_column` in §6 EXHIBITS the
+  --   failure at a concrete state rather than asserting it.
+  | CX a b => intro hg; simp [Circ.basisSafe] at hg
+  | CCX a b c => intro hg; simp [Circ.basisSafe] at hg
+  | H q => intro hg; simp [Circ.basisSafe] at hg
+  | Rz q k => intro hg; simp [Circ.basisSafe] at hg
+  | ctrl a bb IHb => intro hg; simp [Circ.basisSafe] at hg
+  | prim n args => intro hg; simp [Circ.basisSafe] at hg
+  | measure q c => intro _ p h env s; cases h; rfl
+  | call nm as m => intro _ p h env s; cases h; rfl
   | cif cc b IH =>
-      intro p h env s
+      intro hg p h env s
+      simp only [Circ.basisSafe] at hg
       simp only [Circ.toQParamPPMAST, Option.map_eq_some_iff] at h
       obtain ⟨b', hb', rfl⟩ := h
       simp only [QParamPPMAST.denote, Circ.denote, PSt.rdC]
       by_cases hc : s.c (cc.eval env aenv) = true
-      · simp [hc, IH b' hb' env s]
+      · simp [hc, IH hg b' hb' env s]
       · simp [hc]
-  -- ⚠ THE QUANTUM CONTROL SPLITS: only an `Rz` body is accepted, and there BOTH sides are the
-  --   identity — `Circ.denote` runs `Rz`, which it erases, and the compiled `cpRungSym` is three
-  --   `rot`s, which this erases.  Every other body is REFUSED, so the hypothesis is absurd.
-  | ctrl a bb IHb =>
-      intro p h env s
-      -- ⚠ `reduceCtorEq` IS WHAT CLOSES THE REFUSED BODIES.  Every non-`Rz` body sends `h` to
-      --   `none = some p`; without it that stays an unread hypothesis and eleven goals survive.
-      cases bb <;> simp only [Circ.toQParamPPMAST, reduceCtorEq] at h
-      cases h
-      -- ★ BOTH SIDES ARE THE IDENTITY.  `Circ.denote` runs the `Rz` body, which it erases, so the
-      --   `if` has equal branches; the compiled `cpRungSym` is three `rot`s, which this erases.
-      simp [cpRungSym, QParamPPMAST.seqAll, QParamPPMAST.denote, Circ.denote]
-  -- ⚠ A NAMED PRIMITIVE IS REFUSED by the arrow, so the hypothesis is `none = some p`.
-  | prim n args => intro p h; simp only [Circ.toQParamPPMAST, reduceCtorEq] at h
-  | call nm as m => intro p h env s; cases h; rfl
   | embed o b IH =>
-      intro p h env s
+      intro hg p h env s
+      simp only [Circ.basisSafe] at hg
       simp only [Circ.toQParamPPMAST, Option.map_eq_some_iff] at h
       obtain ⟨b', hb', rfl⟩ := h
-      simp only [QParamPPMAST.denote, Circ.denote, IH b' hb', PSt.ofCirc]
+      simp only [QParamPPMAST.denote, Circ.denote, IH hg b' hb', PSt.ofCirc]
   | ite p' x y IHx IHy =>
-      intro p h env s
+      intro hg p h env s
+      simp only [Circ.basisSafe, Bool.and_eq_true] at hg
       simp only [Circ.toQParamPPMAST] at h
       cases hx : Circ.toQParamPPMAST x with
       | none => rw [hx] at h; simp at h
@@ -311,10 +327,11 @@ theorem toQParamPPMAST_denote {aenv : ArrEnv} :
           rw [hx, hy] at h; cases h
           simp only [QParamPPMAST.denote, Circ.denote]
           by_cases hp : p'.eval env aenv = true
-          · simp [hp, IHx x' hx env s]
-          · simp [hp, IHy y' hy env s]
+          · simp [hp, IHx hg.1 x' hx env s]
+          · simp [hp, IHy hg.2 y' hy env s]
   | seq a b IHa IHb =>
-      intro p h env s
+      intro hg p h env s
+      simp only [Circ.basisSafe, Bool.and_eq_true] at hg
       simp only [Circ.toQParamPPMAST] at h
       cases ha : Circ.toQParamPPMAST a with
       | none => rw [ha] at h; simp at h
@@ -323,25 +340,28 @@ theorem toQParamPPMAST_denote {aenv : ArrEnv} :
         | none => rw [ha, hb] at h; simp at h
         | some b' =>
           rw [ha, hb] at h; cases h
-          simp only [QParamPPMAST.denote, Circ.denote, IHa a' ha env s, IHb b' hb env _]
+          simp only [QParamPPMAST.denote, Circ.denote, IHa hg.1 a' ha env s, IHb hg.2 b' hb env _]
           simp
   | forRange v lo hi b IH =>
-      intro p h env s
+      intro hg p h env s
+      simp only [Circ.basisSafe] at hg
       simp only [Circ.toQParamPPMAST, Option.map_eq_some_iff] at h
       obtain ⟨b', hb', rfl⟩ := h
       exact foldl_agree b b' v (fun k => lo.eval env aenv + k) env
-        (fun e s => IH b' hb' e s) _ s
+        (fun e s => IH hg b' hb' e s) _ s
   | forRangeH v lo hi b IH =>
-      intro p h env s
+      intro hg p h env s
+      simp only [Circ.basisSafe] at hg
       simp only [Circ.toQParamPPMAST, Option.map_eq_some_iff] at h
       obtain ⟨b', hb', rfl⟩ := h
       exact foldl_agree b b' v (fun k => lo.eval env aenv + k) env
-        (fun e s => IH b' hb' e s) _ s
+        (fun e s => IH hg b' hb' e s) _ s
   | forRangeDown v hi b IH =>
-      intro p h env s
+      intro hg p h env s
+      simp only [Circ.basisSafe] at hg
       simp only [Circ.toQParamPPMAST, Option.map_eq_some_iff] at h
       obtain ⟨b', hb', rfl⟩ := h
-      exact foldl_agree b b' v (fun k => k) env (fun e s => IH b' hb' e s) _ s
+      exact foldl_agree b b' v (fun k => k) env (fun e s => IH hg b' hb' e s) _ s
 
 /-! ## §5. ⚠⚠ ANTI-VACUITY — the theorem above is about something, and it says something.
 
@@ -395,7 +415,7 @@ theorem toQParamPPMAST_refuses_ctrl_nonRz :
 /-! ## §6. ⚠⚠⚠ **HOW FAR THIS REACHES — AND WHY IT STOPS SHORT OF THE `.qppm` ON DISK**
 
 §4 is about `toQParamPPMAST`, the FIRST of the emitter's three passes.  The artifacts in
-`FormalRV/PPM/Examples/` are written AFTER `compileGates.synthesise.injectT`, and **the basis-value
+`FormalRV/PPM/Examples/` are written by an emitter that applies `rotToPPM` AT THE LEAF, and **the basis-value
 column does not survive `compileGates`.**
 
 ★ THAT IS A LIMIT OF THE COLUMN, NOT A BUG IN THE PASS.  `compileGates` is right: a `CNOT` really
@@ -417,21 +437,34 @@ and the theorem below is why the question cannot be dodged. -/
 /-- A state with wire 0 set. -/
 def PSt.wire0 : PSt := ⟨fun j => j == 0, fun _ => false, fun _ => false, fun _ => false⟩
 
-/-- ⚠⚠ **EXHIBITED: A `CX` FLIPS ITS TARGET, AND ITS COMPILED FORM DOES NOT.**
+/-- ⚠⚠ **EXHIBITED: THE COMPILED `CX` FLIPS A TARGET THE GATE LEAVES ALONE.**
 
-Not an argument — the two values, at the same state and wire.  Any claim that a `.qppm` artifact's
-`assumes`/`ensures` are carried by the bit-value column has to answer this first. -/
-theorem compileGates_erases_the_value_column :
+Not an argument — the two values, at the same state and wire.  At the all-zero state the control is
+CLEAR, so `CX` must not touch its target; the compiled form sets it anyway, because the value column
+cannot see that the gadget's Pauli corrections are conditional on measurement outcomes it does not
+model.  Any claim that a `.qppm` artifact's `assumes`/`ensures` are carried by the bit-value column
+has to answer this first. -/
+theorem gateToPPM_erases_the_value_column :
+    (QParamPPMAST.denote [] [] (.gate (.CX (.lit 0) (.lit 1))) PSt.zero).q 1 = false
+  ∧ (QParamPPMAST.denote [] [] (gateToPPM (.CX (.lit 0) (.lit 1))) PSt.zero).q 1 = true :=
+  ⟨rfl, rfl⟩
+
+/-- ⚠⚠⚠ **AND THE CONTROL — AT `wire0` THE TWO AGREE, WHICH IS WHY ONE SAMPLED STATE IS NOT
+EVIDENCE.**  This theorem's own witness used to be `wire0`, and it read `compiled … = false`
+against `gate … = true`.  Compiling at the leaf moved the compiled value to `true` and the
+conjunct became unprovable — not because the erasure went away, but because `wire0` is one of the
+two basis states of `{q0, q1}` where the compiled form's unconditional flip HAPPENS to land on the
+gate's answer.  It agrees at `(⊤,⊥)` and `(⊥,⊤)`, and differs at `(⊥,⊥)` and `(⊤,⊤)`. -/
+theorem gateToPPM_agrees_at_wire0 :
     (QParamPPMAST.denote [] [] (.gate (.CX (.lit 0) (.lit 1))) PSt.wire0).q 1 = true
-  ∧ (QParamPPMAST.denote [] [] (QParamPPMAST.gate (.CX (.lit 0) (.lit 1))).compileGates PSt.wire0).q 1
-      = false :=
+  ∧ (QParamPPMAST.denote [] [] (gateToPPM (.CX (.lit 0) (.lit 1))) PSt.wire0).q 1 = true :=
   ⟨rfl, rfl⟩
 
 /-- ★ And the corresponding scope statement on the guard: a compiled gate is REFUSED by
 `basisDefinedN`, so nothing can quietly claim the column applies to it. -/
-theorem compileGates_leaves_the_basis_fragment :
+theorem gateToPPM_leaves_the_basis_fragment :
     (QParamPPMAST.gate (.CX (.lit 0) (.lit 1))).basisDefinedN = true
-  ∧ (QParamPPMAST.gate (.CX (.lit 0) (.lit 1))).compileGates.basisDefinedN = false :=
+  ∧ (gateToPPM (.CX (.lit 0) (.lit 1))).basisDefinedN = false :=
   ⟨rfl, rfl⟩
 
 end FormalRV.QParamPPM

@@ -7,7 +7,7 @@
 
   ## ★★ WHY THIS DECIDES WHETHER `compileGates` IS CORRECT
 
-  `QParamPPMAST.compileGates` replaces each `gate` leaf by `gateRotsSym g`, and its docstring says those
+  `gateToPPM` replaces each gate leaf by `gateRotsSym g`, and its docstring says those
   are *"the SYMBOLIC mirror of `PauliRotation/Compiler/GateDictionary.lean`, whose ground versions
   are verified"*.  The ground side really is verified — `PauliRotation/Correctness/Assembly.lean`
 

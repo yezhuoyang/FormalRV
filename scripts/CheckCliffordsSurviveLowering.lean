@@ -22,8 +22,8 @@
 -/
 import FormalRV.QParamSpecPPM.Spec
 import FormalRV.QParamPPM.File
+import FormalRV.Descent.CoherentPPM
 
-open FormalRV.QParamPPM
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamPPM
 open FormalRV.QParamSpecPPM

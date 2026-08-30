@@ -36,6 +36,7 @@
     constructed here or in the paper (`ProbeBatchDisjoint.lean`'s header, and
     `Semantics/BatchSurgery.lean:48-51`). -/
 import FormalRV.QParamQEC.File
+import FormalRV.Descent.CoherentPPM
 
 open FormalRV.QParamQEC
 

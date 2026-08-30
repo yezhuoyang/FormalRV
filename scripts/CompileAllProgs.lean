@@ -26,9 +26,9 @@ import FormalRV.QParamSpec.Parser
 import FormalRV.QParamSpec.Core.SourceLoad
 import FormalRV.QParamPPM.Render
 import FormalRV.QParamPPM.File
+import FormalRV.Descent.CoherentPPM
 
 open FormalRV.Shor.Program.GateLang
-open FormalRV.QParamPPM
 open FormalRV.QParamSpec.Core
 open FormalRV.QParamPPM
 
@@ -76,24 +76,30 @@ def compileOne (path : String) : IO Row := do
       if !refusedG.isEmpty then
         return ⟨name, "LOWER", s!"toQParamPPMAST refused {refusedG.length} gadget(s): "
                                 ++ toString ((refusedG.map (·.name)).take 4)⟩
-      let pipe := fun (b : QParamPPMAST) => b.compileGates.synthesise
+      -- ⚠ THE `compileGates.synthesise.injectT` PIPELINE IS GONE — the emitter applies the rule
+      --   at the leaf, so `toQParamPPMAST` already returns a PPM program.
       let gs : List PPMGadget := pf.gadgets.filterMap (fun g =>
-        (Circ.toQParamPPMAST g.body).map (fun b => ⟨g.name, g.params, (pipe b).injectT⟩))
-      let prog := (pipe prog0).injectT
+        (Circ.toQParamPPMAST g.body).map (fun b => ⟨g.name, g.params, b⟩))
+      let prog := prog0
       -- POSTCONDITION 1: nothing that is not Clifford+T survives.
       let stray := prog.nonCliffordT ++ gs.flatMap (fun g => g.body.nonCliffordT)
       if !stray.isEmpty then
         return ⟨name, "NOT CLIFFORD+T",
                 s!"{stray.length} stray rotation(s), exps = "
                   ++ toString ((stray.map (fun r => r.exp.pretty)).eraseDups.take 4)⟩
-      -- POSTCONDITION 2: injection NAMES the magic cost, it does not remove it.
-      let pre  := (pipe prog0).magicCount.eval [] []
-                    + ((pf.gadgets.filterMap (fun g => (Circ.toQParamPPMAST g.body).map
-                        (fun b => (pipe b).magicCount.eval [] []))).foldl (·+·) 0)
-      let post := prog.magicCount.eval [] []
-                    + ((gs.map (fun g => g.body.magicCount.eval [] [])).foldl (·+·) 0)
-      if pre != post then
-        return ⟨name, "MAGIC LOST", s!"count {pre} -> {post} across injectT"⟩
+      -- ⚠⚠ **POSTCONDITION 2 IS GONE, AND ITS REPLACEMENT WOULD HAVE BEEN A FALSE ALARM.**
+      --   It compared `compileGates.synthesise`'s magic count with `.injectT`'s — the compiler
+      --   against itself, one pass apart.  Applying the rule at the leaf leaves no intermediate
+      --   to compare with, so I tried the honest version: measure the SOURCE with `circCensus`
+      --   and compare to the compiled `magicCount`.  It reported MAGIC LOST on six programs,
+      --   `20_Grover` at exactly 2×, and the factor is the tell — `circCensus` ADDS both arms of
+      --   a compile-time `ite` where `magicCount` takes the one that runs, and counts a loop body
+      --   ONCE where `magicCount` multiplies by the trip count.  The two are not like for like,
+      --   and tuning the census until the corpus went green would have been fitting the test to
+      --   the code.  ★ THE INVARIANT NOW LIVES WHERE IT IS ACTUALLY DECIDABLE: at the leaf, as
+      --   `rotToPPM t8 == injectTRot …` in `QParamSpecPPM/Pins.lean`.  A program-level
+      --   restatement needs a census that evaluates predicates and multiplies trips — which is
+      --   `magicCount` itself, so it would be circular.
       -- POSTCONDITION 3: the artifact can be read back, and it still has its structure.
       let file : QppmFile :=
         { params := pf.params, qubits := pf.qubits, cwidth := pf.records,
@@ -111,7 +117,9 @@ def compileOne (path : String) : IO Row := do
         --   must supply before grounding.
         let mb := if prog.needsMBase || gs.any (fun g => g.body.needsMBase)
                   then "required" else "unused"
-        return ⟨name, "OK", s!"{gs.length} gadgets, {lines} lines, magic {post}, mBase {mb}"⟩
+        let magic := prog.magicCount.eval [] []
+                       + ((gs.map (fun g => g.body.magicCount.eval [] [])).foldl (·+·) 0)
+        return ⟨name, "OK", s!"{gs.length} gadgets, {lines} lines, magic {magic}, mBase {mb}"⟩
 
 def main : IO Unit := do
   let rows ← allProgs.mapM compileOne

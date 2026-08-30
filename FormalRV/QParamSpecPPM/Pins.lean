@@ -162,11 +162,11 @@ open FormalRV.QParamPPM FormalRV.Shor.Program.GateLang FormalRV.Descent
 symbolically, and its ground twin is verified by `gateRots_countPi8`. -/
 #guard (gateRotsSym (.CX (.var "a") (.var "b"))).length == 3
 #guard ((gateRotsSym (.CX (.var "a") (.var "b"))).map (fun r => r.exp.eval [] [])) == [2, 2, 2]
-#guard (QParamPPMAST.gate (.CX (.var "a") (.var "b"))).compileGates.magicCount.eval [] [] == 0
+#guard (gateToPPM (.CX (.var "a") (.var "b"))).magicCount.eval [] [] == 0
 
 /-! ★★ A TOFFOLI IS SEVEN π/8 ROTATIONS PLUS CLIFFORDS -- T-count 7, the figure
 `Gate.tcount` gives, now VISIBLE in the artifact instead of hidden inside `gate CCX`. -/
-#guard (QParamPPMAST.gate (.CCX (.var "a") (.var "b") (.var "c"))).compileGates.magicCount.eval [] [] == 7
+#guard (gateToPPM (.CCX (.var "a") (.var "b") (.var "c"))).magicCount.eval [] [] == 7
 #guard ((gateRotsSym (.CCX (.var "a") (.var "b") (.var "c"))).filter
           (fun r => r.exp.eval [] [] == 3)).length == 7
 
@@ -177,17 +177,21 @@ constructor misclassified 495 corpus rotations as parametric. -/
 #guard (⟨false, .lit 3, [⟨.var "q", .z, .q⟩]⟩ : RotSym).isPrimitive == true
 #guard (⟨false, .add (.var "k") (.lit 1), [⟨.var "q", .z, .q⟩]⟩ : RotSym).isPrimitive == false
 
-/-! ★ SO A CLOSED ANGLE SURVIVES `synthesise` AS A ROTATION, and a parametric one becomes a
-`ppmRot`.  Without both lines a pass that converted everything, or nothing, would pass. -/
-#guard (match (QParamPPMAST.rot ⟨false, .add (.lit 0) (.lit 2), [⟨.var "q", .z, .q⟩]⟩).synthesise with
-        | .rot _ => true | _ => false)
-#guard (match (QParamPPMAST.rot ⟨false, .add (.var "k") (.lit 1), [⟨.var "q", .z, .q⟩]⟩).synthesise with
+/-! ★ SO A CLOSED ANGLE COMPILES TO ITS CONCRETE GADGET and a parametric one to a `ppmRot`.
+Without both lines a rule that converted everything, or nothing, would pass.
+
+⚠ THE FIRST LINE USED TO READ "survives `synthesise` as a `.rot`".  There is no intermediate to
+survive into now — `rotToPPM` takes the leaf all the way — so the discriminating statement is the
+STRONGER one: the closed π/4 is exactly the `|Y+⟩` gadget, constructor for constructor. -/
+#guard (rotToPPM ⟨false, .add (.lit 0) (.lit 2), [⟨.var "q", .z, .q⟩]⟩)
+        == quarterRot (.lit 0) 0 1 ⟨false, .add (.lit 0) (.lit 2), [⟨.var "q", .z, .q⟩]⟩
+#guard (match (rotToPPM ⟨false, .add (.var "k") (.lit 1), [⟨.var "q", .z, .q⟩]⟩) with
         | .ppmRot _ _ _ _ _ _ _ => true | _ => false)
 
 /-! ★★ A LOOP'S MAGIC IS ITS TRIP COUNT TIMES ITS BODY'S -- parametric, not unrolled.  A count
 that ignored the loop would read 7 here instead of `n·7`. -/
 #guard ((QParamPPMAST.forRange "i" (.lit 0) (.var "n")
-          (QParamPPMAST.gate (.CCX (.var "a") (.var "b") (.var "c")))).compileGates.magicCount).pretty
+          (gateToPPM (.CCX (.var "a") (.var "b") (.var "c")))).magicCount).pretty
         == "n·7"   -- ★ `(n-0)·7` folded to `n·7`: the fold reaches INSIDE the trip count
 
 /-! ⚠⚠ AND THE `call` ARM IS A KNOWN UNDER-COUNT, pinned so it cannot be mistaken for a total.
@@ -219,7 +223,7 @@ the measurement gadget `quarterRot`, every piece of which survives lowering.
 ancilla site, so hoisting it lets the S-correction REUSE the site instead of demanding a second
 one.  Legal because the two commute on disjoint support -- validated, not asserted
 (`validate_ppm_quarter_arm.py` §C 360/360, §E worst entanglement defect 8.9e-16). -/
-#guard (QParamPPMAST.rot t8).injectT ==
+#guard (rotToPPM t8) ==
   .app (.prepMagic .tState (.lit 0))
   (.app (.measP [⟨.var "d", PKind.z, .q⟩, ⟨.lit 0, PKind.z, .anc⟩] ⟨.lit 0, .m⟩)
   (.app (.measP [⟨.lit 0, PKind.x, .anc⟩] ⟨.lit 1, .m⟩)
@@ -237,7 +241,7 @@ could see it.  **108 of the corpus's 252 T-injections are negative.**
 
 ★ `exp(-iπP/8)·exp(+iπP/4) = exp(+iπP/8)`, so one unconditional `S†` after the positive injection
 is the whole repair.  §F: 480/480. -/
-#guard (QParamPPMAST.rot ⟨true, .lit 3, dZ⟩).injectT ==
+#guard (rotToPPM ⟨true, .lit 3, dZ⟩) ==
   .app (.prepMagic .tState (.lit 0))
   (.app (.measP [⟨.var "d", PKind.z, .q⟩, ⟨.lit 0, PKind.z, .anc⟩] ⟨.lit 0, .m⟩)
   (.app (.measP [⟨.lit 0, PKind.x, .anc⟩] ⟨.lit 1, .m⟩)
@@ -247,12 +251,12 @@ is the whole repair.  §F: 480/480. -/
 
 /-! ⚠ AND THE TWO SIGNS ARE DIFFERENT PROGRAMS.  A pin that passed for both would be pinning
 nothing -- this is the negative control for the one above. -/
-#guard (QParamPPMAST.rot t8).injectT != (QParamPPMAST.rot ⟨true, .lit 3, dZ⟩).injectT
+#guard (rotToPPM t8) != (rotToPPM ⟨true, .lit 3, dZ⟩)
 
 /-! ★★ A `π/2` CLIFFORD BECOMES A **PAULI FRAME UPDATE**, NOT A ROTATION.  PPM has no rotation
 instruction, and at `π/2` the rotation IS the Pauli, so a frame update says exactly the right
 thing and costs nothing. -/
-#guard (QParamPPMAST.rot ⟨false, .lit 1, dZ⟩).injectT == .frameP dZ
+#guard (rotToPPM ⟨false, .lit 1, dZ⟩) == .frameP dZ
 
 /-! ⚠⚠⚠ **AND `π/4` BECOMES A MEASUREMENT GADGET, NOT A `frameC` — THIS IS THE HEADLINE REPAIR.**
 
@@ -263,8 +267,8 @@ out** — while `refusals` and `callRefusals` both reported CLEAN, because each 
 and a dropped `frameC` produces no event to count.
 
 ★ A CLIFFORD IN PPM IS A MEASUREMENT.  Every piece of the gadget below survives lowering. -/
-#guard (QParamPPMAST.rot ⟨true, .lit 2, dZ⟩).injectT == quarterRot (.lit 0) 0 1 ⟨true, .lit 2, dZ⟩
-#guard (QParamPPMAST.rot ⟨true, .lit 2, dZ⟩).injectT ==
+#guard (rotToPPM ⟨true, .lit 2, dZ⟩) == quarterRot (.lit 0) 0 1 ⟨true, .lit 2, dZ⟩
+#guard (rotToPPM ⟨true, .lit 2, dZ⟩) ==
   .app (.prepMagic .yState (.lit 0))
   (.app (.measP [⟨.var "d", PKind.z, .q⟩, ⟨.lit 0, PKind.z, .anc⟩] ⟨.lit 0, .m⟩)
   (.app (.measP [⟨.lit 0, PKind.x, .anc⟩] ⟨.lit 1, .m⟩)
@@ -274,15 +278,15 @@ and a dropped `frameC` produces no event to count.
 
 /-! ⚠ THE `neg` ARM IS LOAD-BEARING: `exp(+iπP/4) ≐ exp(-iπP/4)·P`, so the positive rotation must
 NOT carry that trailing frame.  380 of the corpus's 1032 S-type rotations are negative. -/
-#guard (QParamPPMAST.rot ⟨false, .lit 2, dZ⟩).injectT != (QParamPPMAST.rot ⟨true, .lit 2, dZ⟩).injectT
+#guard (rotToPPM ⟨false, .lit 2, dZ⟩) != (rotToPPM ⟨true, .lit 2, dZ⟩)
 
 /-! ⚠⚠ **NO `frameC` SURVIVES THE PASS — the property the whole repair exists to establish.**
 `frameRefusals` (`QParamSpecPPM/Spec.lean`) counts exactly what the ground lowering would drop. -/
-#guard (QParamPPMAST.rot ⟨false, .lit 1, dZ⟩).injectT.needsCliffordFrame == false
-#guard (QParamPPMAST.rot ⟨false, .lit 2, dZ⟩).injectT.needsCliffordFrame == false
-#guard (QParamPPMAST.rot ⟨true,  .lit 2, dZ⟩).injectT.needsCliffordFrame == false
-#guard (QParamPPMAST.rot t8).injectT.needsCliffordFrame == false
-#guard (QParamPPMAST.rot ⟨true, .lit 3, dZ⟩).injectT.needsCliffordFrame == false
+#guard (rotToPPM ⟨false, .lit 1, dZ⟩).needsCliffordFrame == false
+#guard (rotToPPM ⟨false, .lit 2, dZ⟩).needsCliffordFrame == false
+#guard (rotToPPM ⟨true,  .lit 2, dZ⟩).needsCliffordFrame == false
+#guard (rotToPPM t8).needsCliffordFrame == false
+#guard (rotToPPM ⟨true, .lit 3, dZ⟩).needsCliffordFrame == false
 /-! ★ and the detector is shown SEEING one, so the five `false`s above are a result and not the
 answer of a check that never looks. -/
 #guard (QParamPPMAST.frameC ⟨false, .lit 2, dZ⟩).needsCliffordFrame == true
@@ -302,19 +306,19 @@ every T count.  ★ The discrimination is on the SPECIES (`MagicSpecies.isMagic`
 /-! ★ SO A π/4 ROTATION STILL COSTS NO MAGIC -- it costs MEASUREMENTS, which is the true statement
 the `frameC` erased.  ⚠ Before the repair this was 0 magic and 1 frame; it is now 0 magic and
 **2 measurements**, and every `resource` line in the corpus moved accordingly. -/
-#guard (QParamPPMAST.rot ⟨false, .lit 2, dZ⟩).injectT.magicCount.eval [] [] == 0
-#guard (((QParamPPMAST.rot ⟨false, .lit 2, dZ⟩).injectT.countsWith []).meas).eval [] [] == 2
+#guard (rotToPPM ⟨false, .lit 2, dZ⟩).magicCount.eval [] [] == 0
+#guard (((rotToPPM ⟨false, .lit 2, dZ⟩).countsWith []).meas).eval [] [] == 2
 
 /-! ★ SO NOTHING THE PASS TOUCHES LEAVES A ROTATION BEHIND -- the property the emitter gates on. -/
-#guard (QParamPPMAST.rot ⟨false, .lit 1, [⟨.var "d", PKind.z, .q⟩]⟩).injectT.strayRots.isEmpty
-#guard (QParamPPMAST.rot ⟨true,  .lit 2, [⟨.var "d", PKind.z, .q⟩]⟩).injectT.strayRots.isEmpty
-#guard (QParamPPMAST.rot t8).injectT.strayRots.isEmpty
+#guard (rotToPPM ⟨false, .lit 1, [⟨.var "d", PKind.z, .q⟩]⟩).strayRots.isEmpty
+#guard (rotToPPM ⟨true,  .lit 2, [⟨.var "d", PKind.z, .q⟩]⟩).strayRots.isEmpty
+#guard (rotToPPM t8).strayRots.isEmpty
 #guard (QParamPPMAST.rot t8).strayRots.length == 1
 
 /-! ★★ THE COUNT IS INVARIANT.  Before the pass the demand is carried by π/8 rotations, after it
 by prepared states.  If `prepMagic` scored 0, injection would look like it REMOVED the cost. -/
 #guard (QParamPPMAST.rot t8).magicCount.eval [] [] == 1
-#guard (QParamPPMAST.rot t8).injectT.magicCount.eval [] [] == 1
+#guard (rotToPPM t8).magicCount.eval [] [] == 1
 
 /-! ⚠⚠ **THE LOAD-BEARING ONE.**  A call's `@ shift(k)` offsets every `q` site and NO `anc` site.
 Put the injection ancilla in `q` and a gadget invoked under a shift moves its ancilla by `k` --
@@ -326,19 +330,19 @@ DOES NOT. -/
 
 /-! ★ AND THE SUBSTITUTION PRESERVES THE REGISTER -- a gadget call rewrites indices, never
 the register a site lives in. -/
-#guard ((QParamPPMAST.rot t8).injectT.substE [("d", .lit 9)]).nonCliffordT.isEmpty
+#guard ((rotToPPM t8).substE [("d", .lit 9)]).nonCliffordT.isEmpty
 
 /-! ★ AFTER INJECTION THE PROGRAM USES THE `m` REGISTER, and a consumer that grounds it must bind
 `mBase` first or the outcome bits land on top of the records. -/
-#guard (QParamPPMAST.rot t8).injectT.needsMBase == true
+#guard (rotToPPM t8).needsMBase == true
 /-! ⚠⚠ **AND NOW A π/4 ROTATION NEEDS IT TOO** — it did not before.  The π/4 arm used to be a
 single `frameC`, which reads no outcome; it is now a measurement gadget with two `m` sites.  So
 **every Clifford-bearing program in the corpus needs `mBase` bound**, where previously only the
 magic-bearing ones did.  A consumer that grounds one without binding it lands the outcome bits on
 top of the records. -/
-#guard (QParamPPMAST.rot ⟨false, .lit 2, [⟨.var "d", PKind.z, .q⟩]⟩).injectT.needsMBase == true
+#guard (rotToPPM ⟨false, .lit 2, [⟨.var "d", PKind.z, .q⟩]⟩).needsMBase == true
 /-! ★ THE CONTRAST IS NOW `π/2`, the only rotation depth that still lowers to a bare frame. -/
-#guard (QParamPPMAST.rot ⟨false, .lit 1, [⟨.var "d", PKind.z, .q⟩]⟩).injectT.needsMBase == false
+#guard (rotToPPM ⟨false, .lit 1, [⟨.var "d", PKind.z, .q⟩]⟩).needsMBase == false
 
 /-! ⚠ AND `mBase` REALLY MOVES THE BIT.  Unbound it is 0 -- the collision `needsMBase` guards. -/
 #guard (⟨.lit 1, .m⟩ : CSite).eval [] [("mBase", fun _ => 64)] == 65

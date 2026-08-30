@@ -257,10 +257,10 @@
 
   * `gate` is `X`/`CX`/`CCX` — a `CCX` is not free, it costs magic, and lowering it to `.skip`
     would be a magic state nobody paid for.  It is a CIRCUIT leaf that has not been compiled;
-    `QParamPPMAST.compileGates` (`QParamPPM.lean:518`) is the pass that removes it.
+    `gateToPPM` is the rule that removes it, applied by the emitter at the leaf.
   * `rot` at symbolic `exp` has no fixed Clifford+T decomposition — that is the stated reason
     `ppmRot` exists (`QParamPPM.lean:321-326`) — and at depth ≤ 2 it is Clifford while at depth
-    ≥ 3 it is not, a distinction no symbolic `exp` settles.  `QParamPPMAST.synthesise`
+    ≥ 3 it is not, a distinction no symbolic `exp` settles.  `rotToPPM`
     (`QParamPPM.lean:568`) is the pass that removes it, and `strayRots` (`:980`) is the check that
     it did.
 
@@ -816,12 +816,12 @@ that costs NOTHING.  A .qec file has a declaration section, so it can know bette
   | .gate _ =>
       .error "QParamPPMAST.gate has no QEC image.  X/CX/CCX are CIRCUIT leaves that have not been \
 compiled to Pauli-product form; a CCX is not free — it costs magic — so lowering one to .skip would \
-be a magic state nobody paid for.  Run QParamPPMAST.compileGates (QParamPPM.lean:518) first."
+be a magic state nobody paid for.  Compile it with gateToPPM; Circ.toQParamPPMAST applies that AT THE LEAF, so a .gate cannot reach here from the emitter at all."
   | .rot r =>
       .error s!"QParamPPMAST.rot has no QEC image: a rotation at symbolic depth pi/2^({r.exp.pretty}) \
 has no fixed Clifford+T decomposition (QParamPPM.lean:321-326), and depth <= 2 is Clifford while \
-depth >= 3 is not — a distinction no symbolic exponent settles.  Run QParamPPMAST.synthesise \
-(QParamPPM.lean:568) first; QParamPPMAST.strayRots (:980) is the check that it worked.  A rotation \
+depth >= 3 is not — a distinction no symbolic exponent settles.  Compile it with rotToPPM \
+which the emitter applies AT THE LEAF; QParamPPMAST.strayRots is the check that it worked.  A rotation \
 whose angle really is a parameter is QParamPPMAST.ppmRot, which this module DOES lower."
   -- §L ──────────────────────────────────────────────────────────────────────────────────────
   | .embed off _ =>

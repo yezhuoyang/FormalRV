@@ -22,9 +22,9 @@ import FormalRV.QParamSpec.Core.SourceLoad
 import FormalRV.QParamPPM.Render
 import FormalRV.QParamPPM.File
 import FormalRV.QParamSpecPPM.SourceSpecs
+import FormalRV.Descent.CoherentPPM
 
 open FormalRV.Shor.Program.GateLang
-open FormalRV.QParamPPM
 open FormalRV.QParamSpec.Core
 open FormalRV.QParamPPM
 -- ★ ONE COPY OF THE SOURCE SLICER.  `specBlocksOf`/`srcOf` moved to
@@ -78,8 +78,8 @@ def emit (nm : String) : IO Unit := do
     --   program.  This turns each one into the Pauli rotations it is -- a CNOT is three π/4
     --   rotations -- using the symbolic mirror of the repo's verified `GateDictionary`.
     let gs : List PPMGadget := pf.gadgets.filterMap (fun g =>
-      (Circ.toQParamPPMAST g.body).map (fun b => ⟨g.name, g.params, b.compileGates.synthesise.injectT⟩))
-    match (Circ.toQParamPPMAST pf.prog).map (fun p => p.compileGates.synthesise.injectT) with
+      (Circ.toQParamPPMAST g.body).map (fun b => ⟨g.name, g.params, b⟩))
+    match Circ.toQParamPPMAST pf.prog with
     | none => IO.println s!"{nm}: toQParamPPMAST refused the top-level program"
     | some prog =>
       -- ★★ THE QParamSpecPPM SPEC, DERIVED FROM THE PROGRAM -- never hand-written.
@@ -238,7 +238,8 @@ first divergence {d}"
 corpus, which is the RESULT -- and is also exactly what a detector that never looks would return.
 So it is shown catching both violations it exists for before the corpus is trusted to pass it. -/
 def selfTest : IO Bool := do
-  let fine   := QParamPPMAST.rot ⟨false, .lit 3, [⟨.var "q", .z, .q⟩]⟩              -- π/8: legal
+  let fineR  : RotSym := ⟨false, .lit 3, [⟨.var "q", .z, .q⟩]⟩
+  let fine   := QParamPPMAST.rot fineR                                             -- π/8: legal
   let deep   := QParamPPMAST.rot ⟨false, .lit 5, [⟨.var "q", .z, .q⟩]⟩              -- π/32: closed, NOT primitive
   let param  := QParamPPMAST.rot ⟨false, .var "k", [⟨.var "q", .z, .q⟩]⟩            -- parametric: should be ppmRot
   let buried := QParamPPMAST.forRange "i" (.lit 0) (.var "n") (.cond ⟨.lit 0, .c⟩ deep)  -- and it looks INSIDE
@@ -248,13 +249,20 @@ def selfTest : IO Bool := do
   --   on the corpus is the RESULT -- and also what a detector that never looked would return.
   --   Each angle class the pass must remove is shown BEING removed, and the detector is shown
   --   SEEING one before the pass runs.
-  let pauli  := QParamPPMAST.rot ⟨false, .lit 1, [⟨.var "q", .z, .q⟩]⟩      -- π/2: the Pauli itself
-  let sType  := QParamPPMAST.rot ⟨true,  .lit 2, [⟨.var "q", .z, .q⟩]⟩      -- π/4: S-type Clifford
+  let pauliR : RotSym := ⟨false, .lit 1, [⟨.var "q", .z, .q⟩]⟩             -- π/2: the Pauli itself
+  let sTypeR : RotSym := ⟨true,  .lit 2, [⟨.var "q", .z, .q⟩]⟩             -- π/4: S-type Clifford
+  let pauli  := QParamPPMAST.rot pauliR
+  let sType  := QParamPPMAST.rot sTypeR
   let nested := QParamPPMAST.forRange "i" (.lit 0) (.var "n") (.cond ⟨.lit 0, .c⟩ sType)
   let sees   := pauli.strayRots.length == 1 && sType.strayRots.length == 1
                 && fine.strayRots.length == 1 && nested.strayRots.length == 1
-  let clears := pauli.injectT.strayRots.isEmpty && sType.injectT.strayRots.isEmpty
-                && fine.injectT.strayRots.isEmpty && nested.injectT.strayRots.isEmpty
+  -- ⚠ `clears` USED TO APPLY `injectT`, A SWEEP OVER AN ALREADY-BUILT TREE.  There is no such
+  --   sweep now: `rotToPPM` is applied at the leaf as the program is emitted, so the check is
+  --   that the RULE clears each angle class, and that it still does so under a loop and a cond.
+  let clears := (rotToPPM pauliR).strayRots.isEmpty && (rotToPPM sTypeR).strayRots.isEmpty
+                && (rotToPPM fineR).strayRots.isEmpty
+                && (QParamPPMAST.forRange "i" (.lit 0) (.var "n")
+                      (.cond ⟨.lit 0, .c⟩ (rotToPPM sTypeR))).strayRots.isEmpty
   let v1 := if ok then "4/4 OK" else "FAILED"
   let v2 := if sees && clears then "8/8 OK" else "FAILED"
   IO.println s!"[self-test] Clifford+T detector: {v1}"

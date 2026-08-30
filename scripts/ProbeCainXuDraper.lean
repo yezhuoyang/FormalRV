@@ -18,6 +18,7 @@
   that is REPORTED rather than skipped — `refusals-cannot-see-a-dropped-gadget-call`.
 -/
 import FormalRV.Audit.CainXu2026.ProgramProof
+import FormalRV.Descent.CoherentPPM
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Audit.CainXu2026.ProgramProof

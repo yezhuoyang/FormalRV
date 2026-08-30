@@ -33,6 +33,7 @@ import FormalRV.QParamPPM.File
 import FormalRV.QParamSpec.QParamParser
 import FormalRV.QParamSpecPPM.SourceSpecs
 import FormalRV.QParamSpec.Core.SourceLoad
+import FormalRV.Descent.CoherentPPM
 
 open FormalRV.QParamPPM
 open FormalRV.QParamSpec.QParamSpec

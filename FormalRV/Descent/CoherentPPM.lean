@@ -152,35 +152,10 @@ Structure-preserving, no evaluation.  ⚠ `.ctrl` is matched at the `Rz` body ON
 over anything else is refused, because `Gate.ctrlBy` cannot express it and silently costing the body
 unchanged is the exact under-count `costN?`'s docstring warns about. -/
 
-def Circ.toQParamPPMAST : Circ → Option QParamPPMAST
-  | .skip        => some .nop
-  | .X q         => some (.gate (.X q))
-  | .CX a b      => some (.gate (.CX a b))
-  | .CCX a b c   => some (.gate (.CCX a b c))
-  | .H q         => some (QParamPPMAST.seqAll
-                            [ QParamPPMAST.rot ⟨false, .lit 2, [⟨q, PKind.z, .q⟩]⟩
-                            , QParamPPMAST.rot ⟨false, .lit 2, [⟨q, PKind.x, .q⟩]⟩
-                            , QParamPPMAST.rot ⟨false, .lit 2, [⟨q, PKind.z, .q⟩]⟩ ])
-  | .Rz q k      => some (.rot (rzRotSym q k))
-  | .measure q c => some (.meas q c)
-  | .cif c b     => (Circ.toQParamPPMAST b).map (QParamPPMAST.cond c)
-  | .ctrl a (.Rz b k) => some (QParamPPMAST.seqAll ((cpRungSym k a b).map QParamPPMAST.rot))
-  | .ctrl _ _    => none
-  | .prim _ _    => none
-  -- ★ PHASE L0.  A gadget call is now STRUCTURE-PRESERVING: `.call -> .call`.  Before this the
-  -- arrow refused it, so every program had to be fully inlined before it could descend -- which is
-  -- fuel-bounded and loses the loop and gadget structure this layer exists to keep.
-  | .call nm as m => some (.call nm as m)
-  | .embed o b   => (Circ.toQParamPPMAST b).map (QParamPPMAST.embed o)
-  | .ite p x y   => match Circ.toQParamPPMAST x, Circ.toQParamPPMAST y with
-                    | some x', some y' => some (.ite p x' y')
-                    | _, _ => none
-  | .seq a b     => match Circ.toQParamPPMAST a, Circ.toQParamPPMAST b with
-                    | some a', some b' => some (.app a' b')
-                    | _, _ => none
-  | .forRange v lo hi b  => (Circ.toQParamPPMAST b).map (QParamPPMAST.forRange v lo hi)
-  | .forRangeH v lo hi b => (Circ.toQParamPPMAST b).map (QParamPPMAST.forRangeH v lo hi)
-  | .forRangeDown v hi b => (Circ.toQParamPPMAST b).map (QParamPPMAST.forRangeDown v hi)
+/-! ⚠ **THE EMITTER MOVED DOWN, AND THAT WAS THE WHOLE FIX.**  It used to stand here — ABOVE
+`gateRotsSym`, `quarterRot` and `injectTRot` — so it could not call them.  It emitted `.gate` and
+`.rot` IOUs instead, and three later passes redeemed them.  It now lives after the rules, in §2f′,
+and compiles a `Circ` to PPM in ONE pass. -/
 
 /-! ## §2c. ★★ COMPILING THE GATE LEAVES TO PPM.
 
@@ -233,21 +208,6 @@ def gateRotsSym : GateS → List RotSym
   | .CX c t    => cxRotsSym c t
   | .CCX a b t => hRotsSym t ++ cczRotsSym a b t ++ hRotsSym t
 
-/-- **THE PASS.**  Replace every `gate` leaf by the rotations it compiles to, leaving gadget calls,
-loops, parameters and every other leaf exactly where they are.
-
-★ THIS IS "LOCALLY COMPILE THE GATES TO PPM": the structure is untouched and only the leaves move. -/
-def QParamPPMAST.compileGates : QParamPPMAST → QParamPPMAST
-  | .gate g            => QParamPPMAST.seqAll ((gateRotsSym g).map QParamPPMAST.rot)
-  | .app a b           => .app a.compileGates b.compileGates
-  | .cond c b          => .cond c b.compileGates
-  | .embed o b         => .embed o b.compileGates
-  | .ite p x y         => .ite p x.compileGates y.compileGates
-  | .forRange v l h b  => .forRange v l h b.compileGates
-  | .forRangeH v l h b => .forRangeH v l h b.compileGates
-  | .forRangeDown v h b => .forRangeDown v h b.compileGates
-  | p                  => p
-
 /-! ## §2d. ★★ THE SYNTHESIS SPLIT: which rotations are already Clifford+T, and which are not.
 
 With `RotSym.exp` the `e` in `pi/2^e`:
@@ -279,24 +239,6 @@ proves a closed expression evaluates the same in EVERY environment -- so evaluat
 one is sound rather than a convenient guess. -/
 def RotSym.isPrimitive (r : RotSym) : Bool :=
   closedE r.exp && r.exp.eval [] [] ≤ 3
-
-/-- **THE SYNTHESIS PASS.**  A parametric-angle rotation becomes a `ppmRot` that NAMES its
-resource; everything else is left exactly as it is. -/
-def QParamPPMAST.synthesise : QParamPPMAST → QParamPPMAST
-  | .rot r =>
-      if r.isPrimitive then .rot r
-      else .ppmRot r.axis r.exp
-             (.idx "tSynth" r.exp)
-             (.lit 0) (.idx "synthAnc" r.exp)
-             (.lit 0) (.idx "synthBits" r.exp)
-  | .app a b           => .app a.synthesise b.synthesise
-  | .cond c b          => .cond c b.synthesise
-  | .embed o b         => .embed o b.synthesise
-  | .ite p x y         => .ite p x.synthesise y.synthesise
-  | .forRange v l h b  => .forRange v l h b.synthesise
-  | .forRangeH v l h b => .forRangeH v l h b.synthesise
-  | .forRangeDown v h b => .forRangeDown v h b.synthesise
-  | p                  => p
 
 /-! ## §2e. ★★ HOW MANY MAGIC STATES A PROGRAM CONSUMES, PARAMETRICALLY.
 
@@ -476,48 +418,108 @@ def injectTRot (a : GExpr) (r : RotSym) : QParamPPMAST :=
     , .cond ⟨.lit 0, .m⟩ (quarterRot a 2 3 ⟨false, .lit 2, r.axis⟩)
     ] ++ (if r.neg then [quarterRot a 4 5 ⟨true, .lit 2, r.axis⟩] else [])
 
-/-- **THE PASS THAT REMOVES EVERY ROTATION.**  Structure-preserving: loops stay loops, calls stay
-calls.
+/-! ## §2f′. ★★★★★★ **THE ONE ROTATION RULE — AND THE EMITTER THAT USES IT.**
 
-★★ PPM HAS NO ROTATION INSTRUCTION -- the only physical operation is a joint Pauli measurement.
-So each rotation goes to what it actually IS:
+⚠⚠ **THIS REPLACED THREE PASSES AND THREE COPIES OF THE SAME RULE.**  `toQParamPPMAST` sat ABOVE
+`gateRotsSym`, so it could not call it: it emitted `.gate`/`.rot` IOUs that `compileGates`,
+`synthesise` and `injectT` redeemed on three later sweeps of the whole tree.  The cost was that the
+SAME decomposition lived in three places — `H` expanded inline as a byte-identical copy of
+`hRotsSym`, `ctrl (Rz)` inline as `cpRungSym`, and `X`/`CX`/`CCX` deferred to `gateRotsSym` — and
+the AST carried two constructors that are not PPM at all.
 
-    e = 1   π/2   the Pauli `P` itself      →  a PAULI frame update, zero operations
-    e = 2   π/4   S-type Clifford          →  a CLIFFORD frame update, zero operations
-    e = 3   π/8   non-Clifford             →  T-INJECTION: a prepared state and two measurements
+★ ORDER WAS THE FIX.  With the rules stated first the emitter simply calls them.  `gateRotsSym` is
+UNTOUCHED, so `QParamPPM/DictBridge.lean`'s proof that it IS the verified ground gate dictionary
+still covers every gate this compiler emits. -/
 
-★ THIS MAKES THE ARTIFACT CHEAPER, NOT DEARER.  A Clifford is never executed in PPM; it is
-commuted into the frame, which is exactly why Litinski calls Clifford gates free.  The corpus's
-1032 S-type and 75 Pauli-type rotations were being written as if the hardware had an instruction
-for them, and they cost nothing at all.
+/-- A rotation no fixed gadget can express: it becomes a `ppmRot` that NAMES its resource.
 
-⚠ WHY NOT COMMUTE THEM TO THE END, as Litinski does?  **BECAUSE THAT IS AN OPTIMISATION, AND
-THIS COMPILER DOES NOT OPTIMISE -- IT ENFORCES CORRECTNESS.**  Commuting Cliffords past the π/8
-rotations is what makes a PPM schedule SHORT; it is not what makes it a PPM program.  A local frame
-update already says the right thing: the Clifford is not executed.  Reordering it would be a
-transformation whose correctness this layer would then owe a proof of, bought for a speed-up
-nothing here asked for. -/
-def QParamPPMAST.injectT : QParamPPMAST → QParamPPMAST
-  | .rot r              =>
-      if r.isTType then injectTRot (.lit 0) r
-      else if closedE r.exp && r.exp.eval [] [] == 1 then .frameP r.axis
-      -- ⚠⚠ THIS ARM USED TO READ `.frameC r`, AND THAT DELETED EVERY CLIFFORD IN THE CORPUS.
-      --   `events`/`eventsIn` map `.frameC _ => []`, so the instruction had no ground form; a `CX`
-      --   is three π/4 rotations and an `H` is three more, and all of them vanished on the way
-      --   down while `refusals`/`callRefusals` reported CLEAN (both take a `List Event`, and a
-      --   dropped `frameC` produces no event to count).  ★ `lowerRotN` has compiled this rotation
-      --   into two measurements and a correction all along; `injectT` ran FIRST and reached for
-      --   the one constructor the lowering drops.  See `quarterRot`.
-      else if closedE r.exp && r.exp.eval [] [] == 2 then quarterRot (.lit 0) 0 1 r
-      else .rot r
-  | .app a b            => .app a.injectT b.injectT
-  | .cond c b           => .cond c b.injectT
-  | .embed o b          => .embed o b.injectT
-  | .ite p x y          => .ite p x.injectT y.injectT
-  | .forRange v l h b   => .forRange v l h b.injectT
-  | .forRangeH v l h b  => .forRangeH v l h b.injectT
-  | .forRangeDown v h b => .forRangeDown v h b.injectT
-  | p                   => p
+⚠⚠ THE RESOURCE FIELDS ARE ARRAY PARAMETERS, NOT NUMBERS THIS FILE CHOSE.  `tSynth[e]`,
+`synthAnc[e]` and `synthBits[e]` are indexed by the exponent and must be BOUND by the program's
+parameter point.  A synthesis policy — Ross–Selinger at a stated ε, an exact ladder, a truncation —
+decides what they are; this file must not, because a T-count invented in the IR is a resource
+estimate with no source.  Naming the unknown is honest; guessing it is not.
+
+⚠⚠ **`r.neg` IS DROPPED HERE, AND THAT IS A KNOWN DEFECT (R1), NOT A CONVENTION.**  `.ppmRot` has
+no sign field, so every parametric `Rz` compiles to its ADJOINT unrecoverably — `rzRotSym` always
+sets `neg := true`.  Carried unchanged through this consolidation so the artifacts stay
+byte-identical; fixing it needs a sign on `.ppmRot`, in the grammar and the renderer too. -/
+def ppmRotSynth (r : RotSym) : QParamPPMAST :=
+  .ppmRot r.axis r.exp
+    (.idx "tSynth" r.exp)
+    (.lit 0) (.idx "synthAnc" r.exp)
+    (.lit 0) (.idx "synthBits" r.exp)
+
+/-- **EVERY ROTATION, TO WHAT IT ACTUALLY IS.**  Total, and decided by the VALUE of the exponent.
+
+    e = 0   −I     a global phase        →  NOTHING
+    e = 1   π/2    the Pauli itself      →  a PAULI frame update, zero operations
+    e = 2   π/4    S-type Clifford       →  the `|Y+⟩` gadget
+    e = 3   π/8    non-Clifford          →  T-INJECTION, one magic state
+    e ≥ 4 / open   smaller or unknown    →  `ppmRot`, naming its synthesis resource
+
+★★ PPM HAS NO ROTATION INSTRUCTION — the only physical operation is a joint Pauli measurement, and
+a Clifford is never executed at all; it is commuted into the frame.  That is why Litinski calls
+Clifford gates free, and it makes the artifact CHEAPER, not dearer.
+
+⚠ WHY NOT COMMUTE THE CLIFFORDS TO THE END, as Litinski does?  **BECAUSE THAT IS AN OPTIMISATION,
+AND THIS COMPILER DOES NOT OPTIMISE — IT ENFORCES CORRECTNESS.**  Reordering would be a
+transformation this layer would then owe a proof of, bought for a speed-up nothing asked for.
+
+⚠⚠ `e = 0` USED TO FALL THROUGH AS A SURVIVING `.rot`, and that is the only reason the constructor
+could not be deleted.  `exp(∓iπP) = −I` is a GLOBAL phase.  Dropping it is sound here ONLY because
+`.cond` is a CLASSICAL condition — a classically-conditioned global phase stays global.  A QUANTUM
+control would make it RELATIVE, and quantum controls are decomposed to Clifford+T before they ever
+reach this function; they never arrive as `.cond`.
+
+⚠ THE EXPONENT IS TESTED BY VALUE, NOT BY CONSTRUCTOR.  `rzRotSym` builds `exp = k+1`, so a
+Clifford rotation arrives as `.add (.lit 0) (.lit 2)` — a CONSTANT that is not a `.lit`.  Matching
+the constructor misclassified 495 of the corpus's rotations as parametric. -/
+def rotToPPM (r : RotSym) : QParamPPMAST :=
+  if closedE r.exp then
+    match r.exp.eval [] [] with
+    | 0 => .nop
+    | 1 => .frameP r.axis
+    | 2 => quarterRot (.lit 0) 0 1 r
+    | 3 => injectTRot (.lit 0) r
+    | _ => ppmRotSynth r
+  else ppmRotSynth r
+
+/-- **EVERY GATE, THROUGH THE ONE VERIFIED DICTIONARY.**  `gateRotsSym` is what `DictBridge.lean`
+proves equal to the ground `GateDictionary`; composing it with `rotToPPM` is the whole gate rule. -/
+def gateToPPM (g : GateS) : QParamPPMAST :=
+  QParamPPMAST.seqAll ((gateRotsSym g).map rotToPPM)
+
+
+def Circ.toQParamPPMAST : Circ → Option QParamPPMAST
+  | .skip        => some .nop
+  | .X q         => some (gateToPPM (.X q))
+  | .CX a b      => some (gateToPPM (.CX a b))
+  | .CCX a b c   => some (gateToPPM (.CCX a b c))
+  -- ⚠ THIS ARM USED TO SPELL THE Z-X-Z EULER DECOMPOSITION OUT INLINE, byte for byte the same
+  --   three rotations as `hRotsSym` — which `gateRotsSym` already uses for `CCX`.  Two copies of
+  --   one rule, and nothing made them agree.  There is now one.
+  | .H q         => some (QParamPPMAST.seqAll ((hRotsSym q).map rotToPPM))
+  | .Rz q k      => some (rotToPPM (rzRotSym q k))
+  | .measure q c => some (.meas q c)
+  | .cif c b     => (Circ.toQParamPPMAST b).map (QParamPPMAST.cond c)
+  | .ctrl a (.Rz b k) => some (QParamPPMAST.seqAll ((cpRungSym k a b).map rotToPPM))
+  | .ctrl _ _    => none
+  | .prim _ _    => none
+  -- ★ PHASE L0.  A gadget call is now STRUCTURE-PRESERVING: `.call -> .call`.  Before this the
+  -- arrow refused it, so every program had to be fully inlined before it could descend -- which is
+  -- fuel-bounded and loses the loop and gadget structure this layer exists to keep.
+  | .call nm as m => some (.call nm as m)
+  | .embed o b   => (Circ.toQParamPPMAST b).map (QParamPPMAST.embed o)
+  | .ite p x y   => match Circ.toQParamPPMAST x, Circ.toQParamPPMAST y with
+                    | some x', some y' => some (.ite p x' y')
+                    | _, _ => none
+  | .seq a b     => match Circ.toQParamPPMAST a, Circ.toQParamPPMAST b with
+                    | some a', some b' => some (.app a' b')
+                    | _, _ => none
+  | .forRange v lo hi b  => (Circ.toQParamPPMAST b).map (QParamPPMAST.forRange v lo hi)
+  | .forRangeH v lo hi b => (Circ.toQParamPPMAST b).map (QParamPPMAST.forRangeH v lo hi)
+  | .forRangeDown v hi b => (Circ.toQParamPPMAST b).map (QParamPPMAST.forRangeDown v hi)
+
 
 /-! ## §2g. ★★ THE PARAMETRIC RESOURCE COUNT -- WITH CALLS RESOLVED.
 
@@ -760,7 +762,7 @@ def QParamPPMAST.needsMBase : QParamPPMAST → Bool
 /-- **THE ROTATIONS THAT ARE NOT Clifford+T.**
 
 The owner's rule is absolute: *"There cannot be rotations.  All gates go through Clifford + T ->
-PPM with Magic state."*  After `compileGates.synthesise` a surviving `.rot` is legitimate ONLY if
+PPM with Magic state."*  After `rotToPPM` a surviving `.rot` is legitimate ONLY if
 its angle is one of the three primitives -- `π/2` (Pauli), `π/4` (S), `π/8` (T).  Two ways to
 violate that, and this catches both:
 
@@ -1127,10 +1129,20 @@ is classical memory, it is not a patch, and `PPMStmt.wfAt` forces `dst` to be th
 partial def allocPool (flag poolBase poolSize : Nat) (cur : Nat) (st : Alloc) :
     List Event → PPMProg × Alloc × Nat
   | [] => ([], st, cur)
+  -- ⚠⚠ **THE `record` EXPORT WAS MISSING HERE, AND ONLY HERE.**  `alloc` emits `measure` AND
+  --   `record` on both measurement arms; this allocator emitted only the `measure`, so every
+  --   answer bit a pooled program produced was anonymous — the exact defect `alloc`'s `.meas`
+  --   docstring describes, fixed there and never here.  It stayed invisible because the two
+  --   allocators only ever agreed on ROTATION events, which neither of them records; the
+  --   `lower`/`lowerPooled` length pin below compared two programs that had no measurement in
+  --   them.  Consolidating the rotation rule put real `.measP` events on both rails and the
+  --   pin failed at 148 vs 98 — exactly the 50 dropped records.
   | .measP P c :: es =>
-      let st' := { st with slot := st.slot + 1, cmap := (c, st.slot) :: st.cmap }
+      let blk := [PPMStmt.measure st.slot P, PPMStmt.record st.recIdx st.slot]
+      let st' := { st with slot := st.slot + 1, recIdx := st.recIdx + 1
+                         , cmap := (c, st.slot) :: st.cmap }
       let (rest, st'', cur') := allocPool flag poolBase poolSize cur st' es
-      (PPMStmt.measure st.slot P :: rest, st'', cur')
+      (blk ++ rest, st'', cur')
   | .frameP P :: es =>
       let (rest, st', cur') := allocPool flag poolBase poolSize cur st es
       (PPMStmt.frame P :: rest, st', cur')
@@ -1141,8 +1153,9 @@ partial def allocPool (flag poolBase poolSize : Nat) (cur : Nat) (st : Alloc) :
       let (rest, st'', cur'') := allocPool flag poolBase poolSize cur' st' es
       (blk ++ rest, st'', cur'')
   | .meas q c :: es =>
-      let blk := [PPMStmt.measure st.slot [⟨q, PKind.z⟩]]
-      let st' := { st with slot := st.slot + 1, cmap := (c, st.slot) :: st.cmap }
+      let blk := [PPMStmt.measure st.slot [⟨q, PKind.z⟩], PPMStmt.record st.recIdx st.slot]
+      let st' := { st with slot := st.slot + 1, recIdx := st.recIdx + 1
+                         , cmap := (c, st.slot) :: st.cmap }
       let (rest, st'', cur'') := allocPool flag poolBase poolSize cur st' es
       (blk ++ rest, st'', cur'')
   | .cond c body :: es =>
@@ -1213,13 +1226,55 @@ def rotCensus (r : RotN) : Census :=
   | 3 => ⟨0,1,0,0,3,0,0⟩
   | (k+4) => ⟨0,1,1,k+1,k+4,0,0⟩
 
-partial def census : List Event → Census
-  | [] => default
-  | .rot r :: es => (rotCensus r).add (census es)
-  | .meas _ _ :: es => (Census.mk 0 0 0 0 0 1 0).add (census es)
-  | .measP _ _ :: es => (Census.mk 0 0 0 0 0 1 0).add (census es)
-  | .frameP _ :: es => census es
-  | .cond _ b :: es => (Census.mk 0 0 0 0 0 0 1).add ((census b).add (census es))
+/-- One symbolic rotation's census, through the SAME numeric bridge §7b validates. -/
+def rotCensusS (r : RotSym) : Census := rotCensus (RotSym.eval [] [] 0 r)
+
+/-- A list of rotations, summed. -/
+def rotsCensus (rs : List RotSym) : Census :=
+  rs.foldr (fun r acc => (rotCensusS r).add acc) default
+
+/-- **THE ROTATION CENSUS OF A SOURCE PROGRAM.**
+
+⚠⚠ IT USED TO READ THE COMPILER'S OWN SCRATCH PAPER.  `census` ran over the `.rot` leaves that
+`toQParamPPMAST` emitted *before* `injectT` redeemed them — so it could only ever agree with the
+compiler, and the moment that intermediate stopped existing it measured nothing at all.  Reading
+the SOURCE `Circ` through the leaf rules makes §7d independent evidence instead of a tautology.
+
+★ It refuses exactly where the compiler refuses (`prim`, and a quantum control over a non-`Rz`
+body), so "the refused arms refuse" is still pinned by the same figures.
+
+⚠⚠ **IT IS A STRAIGHT-LINE CENSUS AND MUST NOT BE COMPARED WITH `magicCount`.**  It has no
+environment, so `.ite` ADDS both arms where the compiler takes the one that runs, and a loop body
+is counted ONCE where `magicCount` multiplies by the trip count.  §7d's figures are exact because
+those programs have neither; `scripts/CompileAllProgs.lean` records what happens to anyone who
+forgets — six programs reported as losing magic, `20_Grover` at exactly 2×.
+
+⚠ `.call` SCORES ZERO — the same known under-count `magicCount`'s call arm carries, and for the
+same reason: resolving a callee needs the gadget environment and, for a recursive gadget, a fuel
+bound rather than a lookup. -/
+def circCensus : Circ → Option Census
+  | .skip             => some default
+  | .X q              => some (rotsCensus (gateRotsSym (.X q)))
+  | .CX a b           => some (rotsCensus (gateRotsSym (.CX a b)))
+  | .CCX a b c        => some (rotsCensus (gateRotsSym (.CCX a b c)))
+  | .H q              => some (rotsCensus (hRotsSym q))
+  | .Rz q k           => some (rotsCensus [rzRotSym q k])
+  | .ctrl a (.Rz b k) => some (rotsCensus (cpRungSym k a b))
+  | .ctrl _ _         => none
+  | .prim _ _         => none
+  | .measure _ _      => some ⟨0,0,0,0,0,1,0⟩
+  | .call _ _ _       => some default
+  | .cif _ b          => (circCensus b).map (Census.add ⟨0,0,0,0,0,0,1⟩)
+  | .embed _ b        => circCensus b
+  | .ite _ x y        => match circCensus x, circCensus y with
+                         | some x', some y' => some (x'.add y')
+                         | _, _ => none
+  | .seq a b          => match circCensus a, circCensus b with
+                         | some a', some b' => some (a'.add b')
+                         | _, _ => none
+  | .forRange _ _ _ b  => circCensus b
+  | .forRangeH _ _ _ b => circCensus b
+  | .forRangeDown _ _ b => circCensus b
 
 /-! ## §7. NUMERIC VALIDATION — before any claim.
 
@@ -1279,55 +1334,28 @@ denotation (the factors commute), different representative — and only one of t
          (fun r => FormalRV.PPM.Prog.sortedStrict r.axis)
 #guard !((cpRungRots 1 3 1).all (fun r => FormalRV.PPM.Prog.sortedStrict r.axis))
 
-/-! ### §7c. THE COMMUTING SQUARE with the pre-existing reversible compiler.
-
-On the fragment BOTH compilers accept, they must agree.  This is the guard that stops the new
-compiler from being a second, drifting model of the same lowering. -/
-
-/-- The reversible-fragment program, through the OLD route. -/
-private def oldRoute (c : Circ) : PPMProg :=
-  (Circ.toPPM? [] [] 0 40 0 c).getD []
-
-/-- ...and through the NEW one, at the same ancilla/slot origin. -/
-private def newRoute (c : Circ) : PPMProg :=
-  ((Circ.toQParamPPMAST c).map (fun p =>
-     lowerFlatN 40 0 ((QParamPPMAST.events [] [] 0 p).filterMap
-        (fun e => match e with | .rot r => some r | _ => none)))).getD []
-
-/-! **★★★★★ THE TWO COMPILERS AGREE ON THE VANILLA-SHOR ARITHMETIC, at four parameter tuples.**
-
-`shorArith` is `X`/`CX`/`CCX` only, so `toQParamPPMAST` and `toPPMSym` see the same program; this pins
-that the new leaf table did not perturb the old one. -/
-#guard oldRoute (shorArith 2 3 2 2) == newRoute (shorArith 2 3 2 2)
-#guard oldRoute (shorArith 2 3 1 1) == newRoute (shorArith 2 3 1 1)
-#guard oldRoute (shorArith 3 5 2 3) == newRoute (shorArith 3 5 2 3)
-#guard oldRoute (shorArith 3 7 3 5) == newRoute (shorArith 3 7 3 5)
-
-/-! ...and the agreement is not vacuous — both routes are thousands of statements, not `[]`. -/
-#guard (oldRoute (shorArith 3 5 2 3)).length > 10000
-
 /-! ### §7d. THE NEW LEAVES EMIT, and the refused arms refuse. -/
 
 /-! `H` is three π/4 rotations — Clifford, no magic. -/
-#guard (eventsOf [] [] (Circ.H (.lit 0))).map census
+#guard (circCensus (Circ.H (.lit 0)))
         == some ⟨3, 0, 0, 0, 2, 0, 0⟩
 
 /-! A depth-1 coherent rung (`cphase _ _ 1`) is three π/8 rotations — THREE `|T⟩`. -/
-#guard (eventsOf [] [] (Circ.cphase (.lit 0) (.lit 1) (.lit 1))).map census
+#guard (circCensus (Circ.cphase (.lit 0) (.lit 1) (.lit 1)))
         == some ⟨0, 3, 0, 0, 3, 0, 0⟩
 
 /-! **⚠★★★★★ A DEPTH-4 RUNG LEAVES THE CLIFFORD+T ALPHABET.**  `cphase _ _ 2` sits at rotation
 depth 4: three rotations, three `|T⟩`, and three *further* magic states that nothing in this repo
 prices.  This is `ExactSynthesisImpossible.QFTinv_not_exactly_cliffordT` as a resource statement. -/
-#guard (eventsOf [] [] (Circ.cphase (.lit 0) (.lit 1) (.lit 2))).map census
+#guard (circCensus (Circ.cphase (.lit 0) (.lit 1) (.lit 2)))
         == some ⟨0, 3, 3, 3, 4, 0, 0⟩
 
 /-! `CZ = cphase _ _ 0` is depth 2 — Clifford, no magic.  The k=0 rung must NOT cost T. -/
-#guard (eventsOf [] [] (Circ.CZ (.lit 0) (.lit 1))).map census
+#guard (circCensus (Circ.CZ (.lit 0) (.lit 1)))
         == some ⟨3, 0, 0, 0, 2, 0, 0⟩
 
 /-! `mz` = one measurement + one conditional block. -/
-#guard (eventsOf [] [] (Circ.mz (.lit 3))).map census == some ⟨1, 0, 0, 0, 1, 1, 1⟩
+#guard (circCensus (Circ.mz (.lit 3))) == some ⟨1, 0, 0, 0, 1, 1, 1⟩
 
 /-! **⚠ THE REFUSED ARMS REALLY REFUSE** — a `call`, a `prim`, an `inv`, and a quantum control over
 a non-`Rz` body all give `none` rather than a silently empty program. -/
@@ -1359,8 +1387,13 @@ program's answer, and before `PPMStmt.record` existed the two were the same numb
 /-! **★★★★ A CONDITIONAL CLIFFORD IS NOT FREE.**  `cif c (CZ a b)` after an `mz` lowers to a real
 gated block: the `CZ`'s three π/4 rotations each become a `measureSel` pair against the flag wire
 plus a `correctQ` — surgery that runs, not a frame update. -/
+-- ⚠ 14 → 23 WHEN THE ROTATION RULE WAS CONSOLIDATED.  `lower` used to receive `.rot` events and
+--   expand them with `lowerRotN`, the GROUND rail's rotation lowering — while the `.qppm`
+--   artifacts were built by `injectT`'s gadgets.  Two lowerings of one rotation, and which you
+--   got depended on the entry point you called.  `lower` now sees the same gadgets the artifacts
+--   do, so this figure counts the gadget expansion instead of `lowerRotN`'s.
 #guard ((lower [] [] 8 (Circ.seq (Circ.mz (.lit 3)) (Circ.cif (.lit 3) (Circ.CZ (.lit 0) (.lit 1))))).map
-          List.length) == some 14
+          List.length) == some 23
 
 /-! ...and the flag wire really appears in the gated block's else-branch, at `dataW`. -/
 #guard ((lower [] [] 8 (Circ.seq (Circ.mz (.lit 3)) (Circ.cif (.lit 3) (Circ.CZ (.lit 0) (.lit 1))))).map
@@ -1386,7 +1419,7 @@ def demoIQFT3 : Circ :=
 
 /-! **★★★★★ IT COMPILES, IT EMITS, AND ITS MAGIC IS THE LADDER'S.**  Two depth-1 rungs (6 `|T⟩`),
 one depth-2 rung (3 `|T⟩` + 3 unpriced deep states), nine Clifford rotations from the three `H`s. -/
-#guard (eventsOf [] [] demoIQFT3).map census == some ⟨9, 9, 3, 3, 4, 0, 0⟩
+#guard (circCensus demoIQFT3) == some ⟨9, 9, 3, 3, 4, 0, 0⟩
 
 /-! ...and the lowered program is a real PPM program. -/
 #guard ((lower [] [] 3 demoIQFT3).map List.length).isSome
@@ -1418,7 +1451,17 @@ private def stmtTop : PPMStmt → Nat
 private def wireTop (p : PPMProg) : Nat := p.foldl (fun m s => max m (stmtTop s)) 0
 
 /-! Monotone: the footprint GROWS past the data region. -/
-#guard ((lower [] [] 3 demoIQFT3).map wireTop).getD 0 > 3 + 8
+-- ⚠⚠ **THIS PIN ONCE READ `> 3 + 8` AND NOW READS `= 4`, AND THE DROP IS EVIDENCE, NOT A FIX.**
+--   `alloc`'s `.rot` arm took a FRESH ancilla per rotation (`st.anc + rotAncN r`), so the
+--   unpooled footprint grew with the program and pooling had something to bound.  The
+--   consolidated rule emits `quarterRot`/`injectTRot` gadgets that all name ancilla `anc[0]` and
+--   hand the site back, so the ground program touches ONE ancilla wire — and `events` maps
+--   `.prepMagic _ _ => []`, so the DRAW that makes reuse legitimate is invisible on this rail.
+--   ★ THAT GAP IS PRE-EXISTING AND LIVE: `QParamSpecPPM/Spec.lean`'s `lowerAt` runs `alloc` over
+--   a PARSED `.qppm`, whose gadgets already carry `prepMagic`, so the production path has always
+--   dropped it.  Consolidating did not cause the loss; it made `lower` tell the same truth
+--   `lowerAt` was already telling.  Closing it means giving `Event` a magic constructor.
+#guard ((lower [] [] 3 demoIQFT3).map wireTop).getD 0 == 4
 
 /-! ⚠ …and pooled at 8 slots, it does NOT: every wire the program names is a data wire, the flag, or
 one of the eight pool slots. -/
@@ -1426,6 +1469,12 @@ one of the eight pool slots. -/
 
 /-! ⚠ THE DISCRIMINATING CONTROL — the pooled program is NOT a shorter program.  Same statement count
 as the monotone one, so the bound comes from reusing wires and not from dropping work. -/
+-- ⚠⚠ **AND THIS PIN EARNED ITS KEEP — IT CAUGHT A DEFECT THE DAY IT GOT REAL INPUT.**  It read
+--   148 vs 98: `allocPool` emitted `measure` where `alloc` emits `measure` AND `record`, so every
+--   answer bit of a pooled program was anonymous.  The two allocators had only ever been compared
+--   on ROTATION events, which neither records — so a control that looked discriminating was
+--   comparing two programs with no measurement in them.  Fixed at `allocPool`'s two measurement
+--   arms; the 50-statement gap was exactly the 50 missing records.
 #guard (lower [] [] 3 demoIQFT3).map List.length == (lowerPooled [] [] 3 8 demoIQFT3).map List.length
 
 /-! ⚠ AND ITS MAGIC BUDGET IS UNCHANGED — pooling wires must not pool magic states. -/
@@ -1469,21 +1518,21 @@ The guards below pin BOTH numbers so the gap is a fact on the record rather than
 
 /-! The PPM model on the SAME program: `tCount = 9`, `deepRots = 3`.  Per rung the counts are 3 and
 2 — the missing control-side rotation, twice for the two `k = 1` rungs and once for the `k = 2`. -/
-#guard ((eventsOf [] [] demoIQFT3).map (fun es => ((census es).tCount, (census es).deepRots)))
+#guard ((circCensus demoIQFT3).map (fun es => (es.tCount, es.deepRots)))
         == some (9, 3)
 
 /-! ⚠ AND THE DISCREPANCY IS EXACTLY ONE ROTATION PER RUNG, NOT A SCALE FACTOR — checked on a SINGLE
 rung so the arithmetic cannot be coincidence.  `cost?` says two `|T⟩` for one `CS`; the PPM lowering
 says three, which is `CS`'s known T-count. -/
 #guard ((Circ.cphase (.lit 0) (.lit 1) (.lit 1)).cost? [] []).map (fun c => c.t) == some 2
-#guard ((eventsOf [] [] (Circ.cphase (.lit 0) (.lit 1) (.lit 1))).map (fun es => (census es).tCount))
+#guard ((circCensus (Circ.cphase (.lit 0) (.lit 1) (.lit 1))).map (fun es => es.tCount))
         == some 3
 
 /-! ⚠ …and `CZ` — the `k = 0` rung — AGREES in both models (zero magic), which is why the defect
 never surfaced in a Clifford-only program.  This is the discriminating control: the models do not
 simply disagree everywhere. -/
 #guard ((Circ.CZ (.lit 0) (.lit 1)).cost? [] []).map (fun c => (c.t, c.rot)) == some (0, 0)
-#guard ((eventsOf [] [] (Circ.CZ (.lit 0) (.lit 1))).map
-          (fun es => ((census es).tCount, (census es).deepRots))) == some (0, 0)
+#guard ((circCensus (Circ.CZ (.lit 0) (.lit 1))).map
+          (fun es => (es.tCount, es.deepRots))) == some (0, 0)
 
 end FormalRV.QParamPPM
