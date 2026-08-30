@@ -28,6 +28,7 @@
   No `sorry`, no `axiom`, no `native_decide`.
 -/
 import FormalRV.Audit.AllShorVersionsBornBound
+import FormalRV.Audit.Gidney2025.Resource.Adders
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -42,6 +43,8 @@ open FormalRV.Audit.Gidney2025.ResourceProof (gTopReq)
 open FormalRV.Audit.GidneyEkera2021.ResourceProof (geTopReq)
 open FormalRV.Audit.CainXu2026.ProgramProof (cxTopReq)
 open FormalRV.QParamSpec.CorpusShor (shShorReq)
+open FormalRV.QParamSpec.CorpusRail
+open FormalRV.Audit.Gidney2025.ResourceProof (gDefs gBit_app_value)
 
 /-! ## §1 THE BOUND EVALUATES
 
@@ -172,5 +175,132 @@ theorem the_bounds_are_not_all_equal :
           ((SExpr.pi.pow (SExpr.lit 2)).mul (((SExpr.var "N").ilog2).pow (SExpr.lit 4)))) := by
   intro h
   exact SExpr.noConfusion h (fun h1 _ => SExpr.noConfusion h1)
+
+
+
+
+
+/-! ## §5 ★★★★★★★★ A ZEROS-OUTPUT CIRCUIT PROVABLY FAILS THE EVENT
+
+§3 pins that the `≠ 0` conjunct is IN the parse.  This section shows it BITES: on an all-zero
+register the artifact's own first-word expression reads `0`, so the event is FALSE there.  Together
+with §2 that means the headline `≥ 1/8` cannot be met by a circuit that computes nothing — the
+exact defect `4070f5ab` repaired, now a theorem rather than a comment. -/
+
+/-- ⚠ `evalF`'s `.sum` arm folds over the range COERCED TO `ℂ`, not over the raw `List Nat` — the
+elaborator put the cast on the list, not on the binder.  So the vanishing lemma is stated by
+MEMBERSHIP, which does not care about the list's shape. -/
+theorem foldl_add_zero_of_mem (f : ℂ → ℂ) :
+    ∀ (L : List ℂ), (∀ k ∈ L, f k = 0) → ∀ acc : ℂ,
+      L.foldl (fun acc k => acc + f k) acc = acc := by
+  intro L
+  induction L with
+  | nil => intro _ acc; rfl
+  | cons a t ih =>
+      intro h acc
+      rw [List.foldl_cons, h a (by simp)]
+      simpa using ih (fun k hk => h k (by simp [hk])) acc
+
+/-- a `bandRead`'s fold over an all-zero register never leaves its accumulator. -/
+theorem bandFold_zero (g : Nat → Bool) (hg : ∀ w, g w = false) (a stv : Nat) :
+    ∀ (n acc : Nat),
+      (List.range n).foldl (fun acc j => acc + (if g (a + stv * j) then 2 ^ j else 0)) acc
+        = acc := by
+  intro n
+  induction n with
+  | zero => intro acc; rfl
+  | succ n ih =>
+      intro acc
+      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih, hg]
+      simp
+
+/-- ★★ **A BAND READS `0` ON AN ALL-ZERO REGISTER** — at either stride arm, so no side condition. -/
+theorem bandRead_zero_regs (de : DefEnv) (fuel : Nat) (c : Ctx)
+    (hregs : ∀ w, c.regs w = false) (sp : Space) (lo hi st : SExpr) :
+    SExpr.evalF de fuel c (SExpr.bandRead sp lo hi st) = ((0 : Nat) : ℂ) := by
+  simp only [SExpr.evalF]
+  split
+  · simp
+  · rw [bandFold_zero c.regs hregs _ _ _ 0]
+
+
+/-- the `wordRev` define, read off the parse. -/
+theorem gWordRev_lookup :
+    ∃ d : Defn, gDefs.find? (fun p => p.1 == "wordRev") = some ("wordRev", d)
+      ∧ d.params = ["n", "x"]
+      ∧ d.body = SExpr.sum "i" (SExpr.var "n")
+          ((SExpr.app "bit" [SExpr.var "x", SExpr.var "i"]).mul
+            ((SExpr.lit 2).pow (((SExpr.var "n").sub (SExpr.lit 1)).sub (SExpr.var "i")))) :=
+  ⟨_, rfl, rfl, rfl⟩
+
+/-- ★★ **AND `wordRev` OF A ZERO WORD IS `0`.**
+
+`wordRev(n, x) = Σ i < n . bit(x,i) * 2^(n-1-i)`, and at `x = 0` every `bit` vanishes. -/
+theorem wordRev_of_zero (F : Nat) (c : Ctx) (N X : SExpr) (nv : Nat)
+    (hN : SExpr.evalF gDefs (F + 1) c N = ((nv : Nat) : ℂ))
+    (hX : SExpr.evalF gDefs (F + 1) c X = ((0 : Nat) : ℂ)) :
+    SExpr.evalF gDefs (F + 2) c (SExpr.app "wordRev" [N, X]) = 0 := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := gWordRev_lookup
+  rw [evalF_app_any gDefs (F + 1) c "wordRev" "wordRev" [N, X] d hfind, hparams, hbody]
+  simp only [List.map_cons, List.map_nil, List.zip_cons_cons, List.zip_nil_right, hN, hX]
+  conv_lhs => rw [SExpr.evalF]
+  refine foldl_add_zero_of_mem _ _ (fun k hk => ?_) 0
+  simp at hk
+  obtain ⟨a, _, rfl⟩ := hk
+  conv_lhs => rw [SExpr.evalF]
+  have hx : SExpr.evalF gDefs F
+      ({ c with vars := [("n", ((nv : Nat) : ℂ)), ("x", ((0 : Nat) : ℂ))] ++ c.vars }.withVar "i"
+        ((a : Nat) : ℂ)) (SExpr.var "x") = ((0 : Nat) : ℂ) :=
+    valN_var _ _ _ _ _ rfl
+  have hi : SExpr.evalF gDefs F
+      ({ c with vars := [("n", ((nv : Nat) : ℂ)), ("x", ((0 : Nat) : ℂ))] ++ c.vars }.withVar "i"
+        ((a : Nat) : ℂ)) (SExpr.var "i") = ((a : Nat) : ℂ) :=
+    valN_var _ _ _ _ _ rfl
+  rw [gBit_app_value F _ _ _ 0 a hx hi]
+  simp
+
+
+/-- ★★★★★★★★ **THE ARTIFACT'S EVENT FORCES A NONZERO FIRST WORD.**
+
+Any record satisfying the parsed `outcomes` predicate has `toI` of its first-word expression
+nonzero — read straight off the `and`/`≠` structure §3 pinned. -/
+theorem event_forces_nonzero_first_word (de : DefEnv) (fuel : Nat) (c : Ctx)
+    (l : SProp') (e : SExpr)
+    (h : SProp'.holds de fuel c (SProp'.and l (SProp'.cmp CmpOp.ne e (SExpr.lit 0)))) :
+    toI (SExpr.evalF de fuel c e) ≠ 0 := by
+  have h2 := h.2
+  simp only [SProp'.holds, CmpOp.rel, SExpr.evalF] at h2
+  simpa [toI] using h2
+
+
+/-- ★★ **THE ARTIFACT'S FIRST WORD IS A `wordRev` OF A BAND READ** — `rfl` against the parse, so
+the composite below is about the predicate `gTopReq` actually carries. -/
+theorem g25_first_word_is_a_wordRev_of_a_band :
+    ∃ (l : SProp') (NE : SExpr) (sp : Space) (lo hi st : SExpr) (bnd : SExpr),
+      gTopReq.outcomes = Outcomes.prPred
+        (SProp'.and l (SProp'.cmp CmpOp.ne
+          (SExpr.app "wordRev" [NE, SExpr.bandRead sp lo hi st]) (SExpr.lit 0))) CmpOp.ge bnd :=
+  ⟨_, _, _, _, _, _, _, rfl⟩
+
+/-- ★★★★★★★★ **AN ALL-ZERO REGISTER FAILS THE EVENT.**
+
+For any predicate of the artifact's shape — anything `∧ wordRev(N, ⟨a band read⟩) ≠ 0` — a register
+that is identically `|0⟩` does not satisfy it.  With §2 that says the headline `≥ 1/8` is
+UNREACHABLE for a circuit that computes nothing.
+
+★ THIS IS THE DEFECT `4070f5ab` REPAIRED, CLOSED AS A THEOREM.  Before the repair the predicate was
+just `ehGoodPair(…)`, which is TRUE at `j = k = 0`, so the bound held with probability ONE for the
+empty circuit. -/
+theorem zeros_record_fails_the_event (F : Nat) (c : Ctx) (l : SProp')
+    (hregs : ∀ w, c.regs w = false)
+    (NE : SExpr) (nv : Nat) (sp : Space) (lo hi st : SExpr)
+    (hN : SExpr.evalF gDefs (F + 1) c NE = ((nv : Nat) : ℂ)) :
+    ¬ SProp'.holds gDefs (F + 2) c
+        (SProp'.and l (SProp'.cmp CmpOp.ne
+          (SExpr.app "wordRev" [NE, SExpr.bandRead sp lo hi st]) (SExpr.lit 0))) := by
+  intro h
+  refine event_forces_nonzero_first_word gDefs (F + 2) c l _ h ?_
+  rw [wordRev_of_zero F c NE _ nv hN (bandRead_zero_regs gDefs (F + 1) c hregs sp lo hi st)]
+  simp [toI]
 
 end FormalRV.Audit.ShorSucceedsWithBoundedProbability
