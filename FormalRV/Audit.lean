@@ -273,6 +273,18 @@ import FormalRV.Audit.Gidney2025.Semantic.Loop2Inverse
 --   ⚠ `gUnloop2Step_lower` and the width-generic `u2sBoth_state_at` were MISSING, not unproved --
 --     without them the inverse lane could not reach the artifact at all.
 import FormalRV.Audit.Gidney2025.Semantic.Unloop2Row
+import FormalRV.Audit.Gidney2025.Semantic.Unloop2LoopValue
+import FormalRV.Audit.Gidney2025.Semantic.Unloop2FoldState
+-- ★★★★★★★★ 2026-08-29 — **`gUnloop2` MEETS ITS SPEC.**  ⚠ NOT the mirror of `gLoop2`'s row: the
+--   `assumes` writes `pyLoop2(x0)` and the `ensures` demands `x0` back, so the row is true only
+--   because `Loop2Inverse.pyUnloop2_inverts_pyLoop2` holds.  The circuit computes `pyUnloop2`; what
+--   closes the gap is arithmetic, not transport.
+--   ⚠ The `ensures`' second factor is a ONE-WIRE band `q[dlogBase+3*(D-1)]`, on the `%3=0` residue,
+--     so the same carry lemma discharges it.
+--   ⚠ ANTI-VACUITY MEASURED, AND THE FIRST VERSION WAS FALSE: over `gUnloop2`'s own domain `2^D`
+--     (not the forward block's `modulus*2^(D-cl)`) there IS one fixed point, so "differs everywhere"
+--     was refuted by `decide`; the shipped control says 15 of 16.
+import FormalRV.Audit.Gidney2025.Semantic.Unloop2RowCorrect
 
 /-! ## ★★★★★★★ WHAT "SHOR IS CORRECT" MEANS — AND A COMPILED PROOF THAT THE `ensures` COLUMN
 DOES NOT SAY IT (2026-08-29)
