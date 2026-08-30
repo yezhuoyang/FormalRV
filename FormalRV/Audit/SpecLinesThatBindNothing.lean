@@ -123,4 +123,39 @@ theorem unbacked_key_cannot_be_written
   unbacked_resource_key_makes_the_spec_unsatisfiable b de fuel genv aenv prog efuel
     ResKey.qubits v rfl dim env hpre
 
+
+/-! ## §3 ⚠⚠ `ops` HAS A DETERMINATE MEANING, MEASURED — AND CLOSING IT COSTS 64 SITES
+
+★ THE SEMANTICS IS NOT A CHOICE, IT IS A MEASUREMENT.  Over every `resource` block in the corpus
+whose six values are integer literals (38 of 250):
+
+      ops = toffoli + clifford + rot + meas      38 / 38
+      ops = toffoli + t + clifford + rot + meas  16 / 38
+      ops = t + clifford + rot + meas            16 / 38
+
+So a Toffoli counts ONCE and its seven `t`s are not added again, and the test DISCRIMINATES (the
+three hypotheses disagree on 22 blocks).  `ops` is therefore REDUNDANT given the other four — which
+is exactly why backing it is worth doing: it is a consistency check on the artifact's own numbers,
+and it needs no new circuit analysis, only `Cost`.
+
+⚠ THE ARM THAT CLOSES IT (tried, measured, then REVERTED — see below):
+
+      | .ops => ((cost.toff + cost.cliff + cost.rot + cost.meas : Nat) : ℤ)
+                  = toI (SExpr.evalF de fuel c v)
+
+  plus `.ops` moved to `true` in `resKeyHasMeaning`.
+
+⚠⚠ WHY IT IS NOT IN YET: **64 proof sites** carry the bullet `· trivial  -- `ops` is NOT a
+`specCostOK` key`, across ~15 files.  In the literal lanes (`Primer/Resource`, `Gidney2025/
+Resource/Leaves`) each becomes a one-line `exact`.  In the `Arithmetic/Corpus/*` lanes the cost
+values are SYMBOLIC, so each needs its own arithmetic identity on the parsed expression — a focused
+pass, not a sweep.  `SpecCost.unrollAscSum` also needs one extra branch, because the `ops` arm is a
+SUM OF FOUR FIELDS and the composed cost gives `∑toff + ∑cliff + ∑rot + ∑meas` where the cell gives
+`∑(toff+cliff+rot+meas)`; three `← Finset.sum_add_distrib` close it (verified).
+
+★ `width` AND `qubits` ARE A DIFFERENT PROBLEM AND MUST NOT BE GUESSED.  Of the 17 blocks writing
+both as literals they AGREE in only 7 — so they are two distinct quantities, and no measurement here
+
+determines either.  Backing them needs a semantics decision first, then a wire-footprint function. -/
+
 end FormalRV.Audit.SpecLinesThatBindNothing
