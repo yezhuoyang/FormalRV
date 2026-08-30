@@ -63,40 +63,48 @@ theorem foldMap_succ (Fc : Nat → BasisFn → BasisFn) (n : Nat) (f : BasisFn) 
   simp only [foldMap, List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
 
 /-- The composed action still fixes everything below `Bw`, by `Frames_comp`. -/
-theorem Frames_foldMap (Bw : Nat) (Fc : Nat → BasisFn → BasisFn)
-    (hFc : ∀ k, Frames Bw (Fc k)) : ∀ n, Frames Bw (foldMap Fc n) := by
+theorem Frames_foldMap (Bw : Nat) (Fc : Nat → BasisFn → BasisFn) :
+    ∀ n, (∀ k, k < n → Frames Bw (Fc k)) → Frames Bw (foldMap Fc n) := by
   intro n
   induction n with
-  | zero => exact Frames_id Bw
+  | zero => intro _; exact Frames_id Bw
   | succ n ih =>
-      intro g s b hs
+      intro hFc g s b hs
       rw [foldMap_succ, foldMap_succ]
-      exact Frames_comp Bw (foldMap Fc n) (Fc n) ih (hFc n) g s b hs
+      exact Frames_comp Bw (foldMap Fc n) (Fc n)
+        (ih (fun k hk => hFc k (Nat.lt_succ_of_lt hk))) (hFc n (Nat.lt_succ_self n)) g s b hs
 
 /-- ★★★★★★ **THE n-FOLD MIXTURE LEDGER.**
 
-If trip `k` is a mixture ledger of width `w k` at the abutting base `base + bandOffset w k`, and
-every trip's bit-action fixes the wires below `Bw ≤ base`, then the whole `unrollAsc`-shaped fold
-is a mixture ledger of the SUMMED width, with the composed action.
+If trip `k` (for `k < n`) is a mixture ledger of width `w k` at the abutting base
+`base + bandOffset w k`, and every such trip's bit-action fixes the wires below `Bw ≤ base`, then
+the whole `unrollAsc`-shaped fold is a mixture ledger of the SUMMED width, with the composed action.
 
-★ This is the loop rule the measuring `for` loops need: `MxLC_seq'` gives two trips, this gives
-`n`.  Induction on `n`, peeling the LAST trip (`unrollAsc`'s good end). -/
+★ This is the loop rule the measuring `for` loops need: `MxLC_seq'` gives two trips, this gives `n`.
+Induction on `n`, peeling the LAST trip (`unrollAsc`'s good end).
+
+⚠ THE PER-TRIP HYPOTHESES ARE BOUNDED BY `n`, AND THAT IS NOT COSMETIC.  The first version asked
+for them at EVERY `k`.  That is unusable: a real loop's widths are `Nat`-truncated past its trip
+range — `gLoop2`'s trip `k` has width `2*(D-3-k)+3`, which stops shrinking at `k = D-3` and then
+makes `bandOffset` grow without bound, so the unbounded form demands ledgers that overflow `dim`
+and cannot be supplied.  Caught by trying to USE the lemma, not by reading it. -/
 theorem MxLC_foldl {dim : Nat} (Bw base : Nat) (cell : Nat → BaseCom dim)
     (Fc : Nat → BasisFn → BasisFn) (w : Nat → Nat)
-    (hBw : Bw ≤ base)
-    (hFc : ∀ k, Frames Bw (Fc k))
-    (hcell : ∀ k, MxLC dim (base + bandOffset w k) (w k) (cell k) (Fc k)) :
-    ∀ n, MxLC dim base (bandOffset w n)
-      ((List.range n).foldl (fun acc k => Com.useq acc (cell k)) Com.cskip)
-      (foldMap Fc n) := by
+    (hBw : Bw ≤ base) :
+    ∀ n, (∀ k, k < n → Frames Bw (Fc k)) →
+      (∀ k, k < n → MxLC dim (base + bandOffset w k) (w k) (cell k) (Fc k)) →
+      MxLC dim base (bandOffset w n)
+        ((List.range n).foldl (fun acc k => Com.useq acc (cell k)) Com.cskip)
+        (foldMap Fc n) := by
   intro n
   induction n with
   | zero =>
-      intro f _
+      intro _ _ f _
       show c_eval Com.cskip (pureOf dim f) = _
       rw [bandOffset_zero, bandMix_zero]
       rfl
   | succ n ih =>
+      intro hFc hcell
       have hcom : (List.range (n + 1)).foldl (fun acc k => Com.useq acc (cell k)) Com.cskip
           = Com.useq ((List.range n).foldl (fun acc k => Com.useq acc (cell k)) Com.cskip)
               (cell n) := by
@@ -105,8 +113,13 @@ theorem MxLC_foldl {dim : Nat} (Bw base : Nat) (cell : Nat → BaseCom dim)
         funext f; exact foldMap_succ Fc n f
       rw [hcom, hmap, bandOffset_succ]
       exact MxLC_seq' Bw base (bandOffset w n) (w n) (bandOffset w n + w n)
-        _ _ (foldMap Fc n) (Fc n) hBw rfl ih (hcell n)
-        (Frames_foldMap Bw Fc hFc n) (hFc n)
+        _ _ (foldMap Fc n) (Fc n) hBw rfl
+        (ih (fun k hk => hFc k (Nat.lt_succ_of_lt hk))
+            (fun k hk => hcell k (Nat.lt_succ_of_lt hk)))
+        (hcell n (Nat.lt_succ_self n))
+        (Frames_foldMap Bw Fc n (fun k hk => hFc k (Nat.lt_succ_of_lt hk)))
+        (hFc n (Nat.lt_succ_self n))
+
 
 /-! ## §3 CONTROLS -/
 
