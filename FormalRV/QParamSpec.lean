@@ -397,6 +397,7 @@ import FormalRV.QParamSpec.Corpus.Lookup.SegCohStridedLeaf
 -- ★★★★★★ THE `50_Shor.prog` PROGRAM ROW.  `RowClose` pulls in `ProgramRow`, `ModexpInduction`,
 -- `SlEmbedClosure`, `ControlLift` and `WorkBandLinearity`; `ControlMatrixLift` is terminal.
 import FormalRV.QParamSpec.Corpus.Shor.RowClose
+import FormalRV.QParamSpec.Corpus.Shor.CtrlDescend
 import FormalRV.QParamSpec.Corpus.Shor.ControlMatrixLift
 
 -- ⚠⚠ `20_Grover.prog`'s readiness pin is three fuel short of what it reads as (`comReady` at 12,

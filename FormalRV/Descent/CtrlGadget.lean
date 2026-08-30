@@ -304,4 +304,100 @@ def selfDef : GadgetDef :=
 #guard ctlClose slots0 [selfDef] 3 ["selfCall"] = none
 #guard (ctlClose slots0 tenv 4 ["nosuch"]) = none
 
+
+/-! ## §5. THE WHOLE-PROGRAM PASS, AND ITS OUTPUT INVARIANT.
+
+⚠⚠ **THE INVARIANT IS `ctrlPPMReady`, NOT `ctrlFree`, AND THAT IS THE POINT.**  `Circ.elimCtrl`
+promises `ctrlFree` (`CtrlElim.lean:1001`), and `ShorCapstone.lean:199` depends on it — so the
+`ctrl _ (Rz _ _)` pass-through could NOT be added there without falsifying a shipped theorem.
+It is added here instead, under the weaker invariant that is exactly `toQParamPPMAST`'s domain
+with respect to controls: a controlled PHASE is compiled natively as `cpRungSym`
+(`CoherentPPM.lean`), so removing it would be work done to no purpose — and `qftInv`'s body
+(`50_Shor.prog:361-365`) is precisely that shape. -/
+
+/-- The controls `Circ.toQParamPPMAST` can still take: a controlled `Rz`, and nothing else. -/
+def ctrlPPMReady : Circ → Bool
+  | .ctrl _ (.Rz _ _) => true
+  | .ctrl _ _ => false
+  | .cif _ b | .embed _ b => ctrlPPMReady b
+  | .ite _ a b | .seq a b => ctrlPPMReady a && ctrlPPMReady b
+  | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => ctrlPPMReady b
+  | _ => true
+
+/-- **REMOVE EXACTLY THE CONTROLS THE PPM EMITTER REFUSES, AND NOTHING ELSE.**
+
+`d` is the control-NESTING depth and `sup d` the scratch wire for that depth.  ⚠ The supply must
+DECREASE with depth: `ctrl` is eliminated bottom-up, so by the time the outer layer is controlled
+its body already writes `sup (d+1)`, and `sup d` must sit above it. -/
+def elimCtrlG (slots : SlotTable) (sup : Nat → GExpr) : Nat → Circ → Option Circ
+  -- ★ PASS THROUGH — the controlled-phase rung is compiled natively downstream.
+  | _, .ctrl c (.Rz q k) => some (.ctrl c (.Rz q k))
+  | d, .ctrl cw b =>
+      match elimCtrlG slots sup (d + 1) b with
+      | some b' => ctrlOneG slots (sup d) cw b'
+      | none => none
+  | d, .seq x y =>
+      match elimCtrlG slots sup d x, elimCtrlG slots sup d y with
+      | some x', some y' => some (.seq x' y')
+      | _, _ => none
+  | d, .ite pr x y =>
+      match elimCtrlG slots sup d x, elimCtrlG slots sup d y with
+      | some x', some y' => some (.ite pr x' y')
+      | _, _ => none
+  | d, .forRange v lo hi b  => (elimCtrlG slots sup d b).map (Circ.forRange v lo hi)
+  | d, .forRangeH v lo hi b => (elimCtrlG slots sup d b).map (Circ.forRangeH v lo hi)
+  | d, .forRangeDown v hi b => (elimCtrlG slots sup d b).map (Circ.forRangeDown v hi)
+  | _, .embed o b => if ctrlPPMReady b then some (.embed o b) else none
+  | _, .cif c b   => if ctrlPPMReady b then some (.cif c b) else none
+  | _, c => some c
+
+/-! ### §5a. THE `50_Shor` SHAPE, in miniature.
+
+`shorProgram` (`Shor/Program/ShorFull.lean:33`) and the parsed `shProgC`
+(`QParamSpec/Corpus/Shor/ProgramRow.lean:59`) both put the controlled multiplier as
+
+    forRange "j" 0 m (ctrl (var "j") (embed (var "m") (call "modMulMCP" … @id)))
+
+which is arm 2 verbatim, wrapped in a loop.  The QPE tail adds a controlled `Rz`. -/
+
+def supDemo : Nat → GExpr := fun d => .lit (9 - d)
+
+def toyShor : Circ :=
+  .seq (.seq (.call "nparH" [.lit 2] MapExpr.idM)
+             (.forRange "j" (.lit 0) (.lit 2)
+                (.ctrl (.var "j")
+                   (.embed (.lit 2) (.call "toff" [.lit 0, .lit 1, .lit 2] MapExpr.idM)))))
+       (.ctrl (.lit 0) (.Rz (.lit 1) (.lit 2)))
+
+def toyShorOut : Circ := (elimCtrlG slots0 supDemo 0 toyShor).getD .skip
+
+-- ★ THE PASS ACCEPTS THE SHOR SHAPE.
+#guard (elimCtrlG slots0 supDemo 0 toyShor).isSome = true
+-- ★ …its output is in the emitter's domain with respect to controls…
+#guard ctrlPPMReady toyShorOut = true
+-- ⚠★ …AND NOTHING WAS INLINED.  This is the anti-vacuity guard for the whole route: the
+--   shipped alternative reaches the same place by `expand`ing every gadget away, and a pass that
+--   had quietly done so would satisfy every other guard here.
+#guard toyShorOut.hasCall = true
+-- ★ THE LOOP IS STILL A LOOP — structure preserved, not unrolled.
+#guard (match toyShorOut with
+        | .seq (.seq _ (.forRange _ _ _ _)) _ => true | _ => false)
+-- ★ AND THE CONTROLLED PHASE SURVIVED, un-eliminated, because the emitter takes it natively.
+#guard (match toyShorOut with
+        | .seq _ (.ctrl _ (.Rz _ _)) => true | _ => false)
+
+/-! ### §5b. THE REFUSALS OF THE WHOLE-PROGRAM PASS. -/
+
+-- ⚠ A control over a body the rules cannot take is refused by the WHOLE pass, not silently
+--   passed through.
+#guard elimCtrlG slots0 supDemo 0 (.ctrl (.lit 0) (.H (.lit 1))) = none
+#guard elimCtrlG slots0 supDemo 0
+        (.seq (.call "nparH" [.lit 2] MapExpr.idM) (.ctrl (.lit 0) (.H (.lit 1)))) = none
+-- ★ …and the pass-through arm really is a pass-through, not an elimination.
+#guard elimCtrlG slots0 supDemo 0 (.ctrl (.lit 0) (.Rz (.lit 1) (.lit 2)))
+        = some (.ctrl (.lit 0) (.Rz (.lit 1) (.lit 2)))
+-- ★ ANTI-VACUITY: a `ctrlPPMReady` program is not simply everything.
+#guard ctrlPPMReady (.ctrl (.lit 0) (.X (.lit 1))) = false
+#guard ctrlPPMReady (.ctrl (.lit 0) (.Rz (.lit 1) (.lit 2))) = true
+
 end FormalRV.Descent.CtrlGadget
