@@ -64,6 +64,7 @@
   No `sorry`, no `axiom`, no `native_decide`.
 -/
 import FormalRV.Audit.Gidney2025.Resource.Bindings
+import FormalRV.QParamSpec.OutcomesBornBound
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -74,6 +75,8 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Audit.Gidney2025.ResourceProof
 open FormalRV.Framework
+open FormalRV.Framework.BaseCom
+open Matrix
 
 /-! ## §3 THE ARTIFACT, PINNED
 
@@ -152,42 +155,90 @@ def EHRecoversShortDlog {α : Type} (good : α → Prop) (recover : α → Nat) 
 
 /-! ## §6 ★★★★★★★ THE FULL SEMANTIC CORRECTNESS THEOREM
 
-⚠ **THE PAPER'S ASSUMPTIONS OF §5 ARE DELIBERATELY *NOT* HYPOTHESES OF §6.**  They are what
-CLOSING the artifact's `outcomes` row (hypothesis `hprog`) will require — they are the quantum
-analysis.  Carrying them here as unused arguments would make the theorem look like it consumed
-them when it does not.  §6a bundles them as a satisfiable ledger instead, so they stay visible
-without inflating the composition. -/
+⚠⚠ **THE FIRST DRAFT OF THIS SECTION WAS VACUOUS AND IS RETRACTED.**  It concluded
+`specOutcomesOf gTopReq … ∧ (∀ a, good a → … factor …)`, whose first conjunct is the hypothesis
+restated (`A → A`) and whose second conjunct's proof never mentions the `.prog` at all — so it held
+for ANY artifact, including one that computes nothing.  §8's `conjunct2_needs_no_prog_control`
+exhibits that defect as a compiled theorem rather than a note.
 
-/-- ★★★★★★★ **GIDNEY 2025 FACTORS `N`, WITH THE `.prog` OBLIGATION AS ONE CONJUNCT.**
+★ **THE FIX: THE ARTIFACT'S ROW IS *CONSUMED*, NOT RESTATED.**  §6 unfolds
+`specOutcomesOf gTopReq …` — at the top-level block, whose `binders` are EMPTY — into an explicit
+inequality on the BORN PROBABILITY of the parsed `outcomes` predicate over the LOWERED program's
+output state `c_eval C ρ₀`.  Delete `hprog` and that inequality is unavailable: nothing else in
+this file bounds a Born probability. -/
 
-* **(A)** `hprog` is the artifact's own obligation — the top-level `spec gidney2025` block's
-  `outcomes` line holds of the lowered program: the measured record is an Ekerå–Håstad good pair
-  with nonzero first word, with probability at least `1/8`.
-* **(B)** `hEH` is the Ekerå–Håstad lattice post-processing (1702.00249, main.tex §2.3): a good
-  record recovers the short discrete logarithm `d`.  Classical number theory, assumed as the paper
-  assumes it.
+/-- The three parse facts §6 needs, all `rfl` off the artifact: the top block has no `∀` prefix, it
+has an `assumes`, and its `outcomes` is a `Pr[…] ≥ …`. -/
+theorem top_block_parse_shape :
+    ∃ (pre : Assertion) (pr : SProp') (bound : SExpr),
+      gTopReq.binders = [] ∧ gTopReq.assumes = some pre
+      ∧ gTopReq.outcomes = Outcomes.prPred pr CmpOp.ge bound :=
+  ⟨_, _, _, rfl, rfl, rfl⟩
+
+/-- ★★★★★★ **THE ARTIFACT'S ROW *IS* A BORN BOUND ON THE LOWERED PROGRAM.**
+
+`specOutcomesOf gTopReq de fuel c dim C` unfolds — using only the parse facts above — to
+
+    (bound) ≤ (eventProb … (c_eval C ρ₀) pr).re
+
+where `pr` is the `.prog`'s OWN `outcomes` predicate (the Ekerå–Håstad good pair with nonzero first
+word) and `ρ₀` is the state its OWN `assumes` line denotes.  This is the step that makes the row
+load-bearing rather than decorative. -/
+theorem prog_row_is_a_born_bound
+    (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim)
+    (pre : Assertion) (pr : SProp') (bound : SExpr)
+    (hbind : gTopReq.binders = []) (hass : gTopReq.assumes = some pre)
+    (hout : gTopReq.outcomes = Outcomes.prPred pr CmpOp.ge bound)
+    (hprog : specOutcomesOf gTopReq de fuel c dim C) :
+    (SExpr.evalF de fuel c bound).re
+      ≤ (eventProb de fuel c dim
+          (c_eval C (Assertion.toVec de fuel c dim pre
+            * (Assertion.toVec de fuel c dim pre)ᴴ)) pr).re := by
+  -- ★ ONE ROUTE: the generic unfolding in `QParamSpec/OutcomesBornBound.lean`, so every
+  -- paper's final theorem consumes its parsed row through the SAME lemma.
+  exact specOutcomesOf_born_bound_nil gTopReq de fuel c dim C pre pr bound
+    hbind hass hout hprog
+
+/-- ★★★★★★★ **GIDNEY 2025 FACTORS `N` — AND THE `.prog` ROW IS WHAT PAYS FOR IT.**
+
+* **(A)** `hprog` — the artifact's own obligation, read off `70_Gidney2025.prog` by
+  `qparmspec_def` (`gTopReq`) and USED, not restated.
+* **(B)** `hEH` — Ekerå–Håstad lattice recovery, stated AGAINST THE ARTIFACT'S OWN PREDICATE `pr`:
+  every measured record satisfying the `.prog`'s `outcomes` predicate recovers the short discrete
+  logarithm `d`.  Classical number theory, assumed as the paper assumes it.
 * **(C)** the RSA setting `N = p·q`, `d = p + q - 2`.
 
-Conclusion: the `.prog`'s probability guarantee carried through unchanged, AND every recovered
-short discrete logarithm determines a proper nontrivial divisor of `N`.
+Conclusion, both halves about the SAME event — the one the artifact's `outcomes` line names:
 
-★ This is the sense in which the `.prog`'s correctness is *part of* the theorem rather than a
-parallel track: conjunct 1 is the artifact's row verbatim, conjunct 2 is arithmetic. -/
+1. the measured record satisfies that predicate with Born probability at least the `.prog`'s own
+   bound, over the LOWERED program `C`; and
+2. every record satisfying it determines a proper nontrivial divisor of `N`.
+
+★ `hprog` is consumed by (1) and nothing else supplies a Born bound, so deleting it breaks the
+theorem — which is exactly what `conjunct2_needs_no_prog_control` shows the first draft failed. -/
 theorem gidney2025_factors_N
-    {α : Type}
     (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim)
+    (pre : Assertion) (pr : SProp') (bound : SExpr)
+    (hbind : gTopReq.binders = []) (hass : gTopReq.assumes = some pre)
+    (hout : gTopReq.outcomes = Outcomes.prPred pr CmpOp.ge bound)
     (hprog : specOutcomesOf gTopReq de fuel c dim C)
-    (good : α → Prop) (recover : α → Nat) (d : Nat)
-    (hEH : EHRecoversShortDlog good recover d)
+    (recover : Nat → Nat) (d : Nat)
+    (hEH : ∀ v : Nat,
+      SProp'.holds de fuel { c with regs := fun k => Nat.testBit v k } pr → recover v = d)
     (N p q : Nat) (hN : N = p * q) (hd : d = p + q - 2) (hp : 2 ≤ p) (hq : 2 ≤ q) :
-    specOutcomesOf gTopReq de fuel c dim C
-    ∧ (∀ a, good a → p ∣ N ∧ 1 < p ∧ p < N ∧ p * (recover a - p + 2) = N) := by
-  refine ⟨hprog, ?_⟩
-  intro a ha
-  rw [hEH a ha]
+    ((SExpr.evalF de fuel c bound).re
+      ≤ (eventProb de fuel c dim
+          (c_eval C (Assertion.toVec de fuel c dim pre
+            * (Assertion.toVec de fuel c dim pre)ᴴ)) pr).re)
+    ∧ (∀ v : Nat,
+        SProp'.holds de fuel { c with regs := fun k => Nat.testBit v k } pr →
+        p ∣ N ∧ 1 < p ∧ p < N ∧ p * (recover v - p + 2) = N) := by
+  refine ⟨prog_row_is_a_born_bound de fuel c dim C pre pr bound hbind hass hout hprog, ?_⟩
+  intro v hv
+  rw [hEH v hv]
   exact factor_from_short_dlog N d p q hN hd hp hq
 
-/-! ## §6a THE PAPER'S ASSUMPTION LEDGER — what closing `hprog` will cost -/
+/-! ## §7 THE PAPER'S ASSUMPTION LEDGER — what closing `hprog` will cost -/
 
 /-- The three things arXiv:2505.15917 does **not** prove, bundled.  Closing the artifact's
 `outcomes` row means discharging the quantum analysis that rests on exactly these. -/
@@ -200,7 +251,7 @@ structure PaperAssumptionLedger (dev : Nat → Nat) (eps m : Nat)
   /-- The Coppersmith mod-`MP` step (main.tex l.~543, "I'll continue … pretending"). -/
   coppersmith : CoppersmithModMPApproximation m qftErr
 
-/-! ## §7 ANTI-VACUITY CONTROLS -/
+/-! ## §8 ANTI-VACUITY CONTROLS -/
 
 /-- **CONTROL (1) — THE RSA SETTING IS INHABITED.**  `N = 15 = 3·5`, `d = 3 + 5 - 2 = 6`. -/
 theorem rsa_setting_inhabited :
@@ -212,16 +263,24 @@ theorem factor_witness_is_nontrivial :
     (3 : Nat) ∣ 15 ∧ 1 < 3 ∧ 3 < 15 ∧ 3 * (6 - 3 + 2) = 15 :=
   factor_from_short_dlog 15 6 3 5 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
 
-/-- **CONTROL (3) — THE PAPER'S LEDGER IS SATISFIABLE**, so §6a names a bundle that can be met
-rather than an empty one. -/
+/-- **CONTROL (3) — THE PAPER'S LEDGER IS SATISFIABLE.** -/
 theorem paper_ledger_satisfiable :
     PaperAssumptionLedger (fun _ => 0) 0 0 0 0 0 1 :=
   { deviation := fun _ => Nat.le_refl 0
   , masking := le_of_eq (by norm_num)
   , coppersmith := by unfold CoppersmithModMPApproximation; norm_num }
 
-/-- **CONTROL (4) — `hEH` IS SATISFIABLE**, so §6's conjunct 2 is reachable. -/
-theorem eh_recovery_satisfiable :
-    EHRecoversShortDlog (fun _ : Nat => True) (fun _ => 6) 6 := fun _ _ => rfl
+/-- ⚠ **CONTROL (4) — THE VACUITY OF THE RETRACTED DRAFT, AS A THEOREM.**  The old §6's non-trivial
+conjunct proves with NO artifact hypothesis at all: only `hEH` and arithmetic.  Contrast the
+current §6, whose conjunct (1) is a Born bound that `hprog` alone supplies.  Kept compiled so the
+defect cannot be re-introduced silently. -/
+theorem conjunct2_needs_no_prog_control {α : Type}
+    (good : α → Prop) (recover : α → Nat) (d N p q : Nat)
+    (hEH : EHRecoversShortDlog good recover d)
+    (hN : N = p * q) (hd : d = p + q - 2) (hp : 2 ≤ p) (hq : 2 ≤ q) :
+    ∀ a, good a → p ∣ N ∧ 1 < p ∧ p < N ∧ p * (recover a - p + 2) = N := by
+  intro a ha
+  rw [hEH a ha]
+  exact factor_from_short_dlog N d p q hN hd hp hq
 
 end FormalRV.Audit.Gidney2025.FullSemanticCorrectness

@@ -1901,4 +1901,8 @@ import FormalRV.Shor.MeasuredFlagClearOuter
 -- ★★★★★★★ Gidney 2025's FULL SEMANTIC CORRECTNESS, with the `.prog` obligation as one conjunct:
 -- the artifact's own top-level `outcomes` line IS the Ekera-Hastad good-pair claim, and what
 -- remains is number theory (PROVED: a recovered short dlog determines a nontrivial factor).
+-- ★★★★★★ THE CONVENTION: a parsed `outcomes` row IS a Born bound on the LOWERED program.
+-- Every paper's final semantic theorem must CONSUME its row through this lemma; reading the
+-- parsed spec and merely restating it is vacuous (see `conjunct2_needs_no_prog_control`).
+import FormalRV.QParamSpec.OutcomesBornBound
 import FormalRV.Audit.Gidney2025.FullSemanticCorrectness
