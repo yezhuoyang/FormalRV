@@ -32,6 +32,10 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
+open FormalRV.QParamSpec.QParamSpec.Binding (djReq djDefs)
+open FormalRV.QParamSpec.DJParsed
+open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
+open FormalRV.Framework.BaseCom (c_eval)
 
 /-- ⚠ `specSat` evaluates every column at `Meaning.blockCtx dim env` — the block's `vars` DERIVED
 FROM the elaboration environment, plus its record base from the unit's declared `q:` width.  §2 and
@@ -135,5 +139,66 @@ unit's declared `q:` width.  The old `specSat` did neither.  `rfl`. -/
 theorem blockCtx_is_djCtx (dim : Nat) (env : VarEnv) :
     blockCtx FormalRV.QParamSpec.QParamSpec.Binding.djReq FormalRV.QParamSpec.QParamSpec.Binding.djDefs 64 dim env
       = FormalRV.QParamSpec.DJParsed.djCtx dim env := rfl
+
+
+/-! ## §5 ★★★★★★★★ THE FIRST `specSat` — DJ, WELDED FROM ITS OWN THREE COLUMNS
+
+DJ is the only lane in the tree with all four columns, so it is the only candidate.  §4 showed the
+repaired ctx IS the one those columns are proved at, so the weld is now possible at all.
+
+★ WHAT IS ACTUALLY SUPPLIED HERE: `dj_A_parsed_holds` (state), `dj_S_parsed_holds` (outcomes) and
+`dj_R_count_parsed_holds` (resource), at ONE circuit and ONE context.
+
+⚠ WHAT IS NOT, AND IS NAMED RATHER THAN HIDDEN.  Four facts the corpus does not yet have.  They are
+hypotheses so the residue is VISIBLE and small-surface, not so the theorem looks finished:
+
+  * `hLowers`   — the program LOWERS.  `specSat` demands `∃ C`; every DJ column is stated `∀ C,
+                  lowering → …`, so no DJ theorem produces one.  This is the real gap.
+  * `hRequires` — the PARSED `requires` implies DJ's own well-formedness `dj_W`.  DJ's columns are
+                  gated on `dj_W`; `specSat` gates on `SpecBlock.pre`.  Nothing bridges them.
+  * `hStateDefEnv` / `hOutcomes` — DJ proves its state and outcomes columns at `de := []` and its
+                  resource column at `de := djDefs`.  `specSat` fixes ONE `de`.
+                  `DefEnvCongr.specTriple_defEnv_congr` is the intended route for the first. -/
+
+theorem dj_specSat_of_lowering_and_requires
+    (hLowers : ∀ (dim : Nat) (env : VarEnv),
+      ∃ C : BaseCom dim,
+        (FormalRV.QParam.elabAt FormalRV.QParamSpec.DJ.djGenv [] 64 env
+          FormalRV.QParamSpec.DJ.djProg).toBaseCom [] dim env 0 = some C)
+    (hRequires : ∀ (dim : Nat) (env : VarEnv),
+      SpecBlock.pre djReq djDefs 64 (blockCtx djReq djDefs 64 dim env) →
+        FormalRV.QParamSpec.DJ.dj_W dim env)
+    (hStateDefEnv : ∀ (dim : Nat) (env : VarEnv) (C : BaseCom dim),
+      specTriple djReq [] 64 (djCtx dim env) dim C →
+        specTriple djReq djDefs 64 (djCtx dim env) dim C)
+    (hCostEntryPoint : ∀ (env : VarEnv) (cost : Cost),
+      Circ.cost? env [] (FormalRV.QParam.elabAt FormalRV.QParamSpec.DJ.djGenv [] 64 env
+          FormalRV.QParamSpec.DJ.djProg) = some cost →
+        Circ.cost? env [] (Circ.pevalAt FormalRV.QParamSpec.DJ.djGenv []
+          FormalRV.QParamSpec.DJ.dj_rknown FormalRV.QParamSpec.DJ.dj_rfuel
+          FormalRV.QParamSpec.DJ.djProg) = some cost)
+    (hOutcomes : ∀ (dim : Nat) (env : VarEnv) (C : BaseCom dim),
+      specOutcomes djReq [] 64 (djCtx dim env) dim
+          (c_eval C (pureOf dim (fun _ => false))) →
+        specOutcomesOf djReq djDefs 64 (djCtx dim env) dim C) :
+    specSat djReq djDefs 64 FormalRV.QParamSpec.DJ.djGenv []
+      FormalRV.QParamSpec.DJ.djProg 64 := by
+  intro dim env hpre
+  obtain ⟨C, hC⟩ := hLowers dim env
+  have hw : FormalRV.QParamSpec.DJ.dj_W dim env := hRequires dim env hpre
+  have hCd : (FormalRV.QParam.elabAt FormalRV.QParamSpec.DJ.djGenv []
+      (FormalRV.QParamSpec.DJ.djFuel env) env
+      FormalRV.QParamSpec.DJ.djProg).toBaseCom [] dim env 0 = some C := hC
+  refine ⟨C, hC, ?_, ?_, ?_⟩
+  · exact hStateDefEnv dim env C (dj_A_parsed_holds dim env hw C hCd)
+  · intro cost hcost
+    obtain ⟨cost', hcost', hOK⟩ := dj_R_count_parsed_holds dim env
+    have hpv := hCostEntryPoint env cost hcost
+    have : cost = cost' := by
+      rw [hcost'] at hpv
+      exact (Option.some.inj hpv).symm
+    rw [this]
+    exact hOK
+  · exact hOutcomes dim env C (dj_S_parsed_holds dim env hw C hCd)
 
 end FormalRV.Audit.SpecSatWeld
