@@ -1785,6 +1785,7 @@ import FormalRV.QParamSpecPPM.Targets
 -- unreachable: it would compile when named explicitly and never again — the exact defect the
 -- stanza above records for the whole PPM spec layer.
 import FormalRV.QParamPPM.PauliAlgebra
+import FormalRV.QParamPPM.RotMerge
 -- ★★ THE COMPILER-CORRECTNESS LAYER.  The PPM spec obligation is not a from-scratch proof: the
 -- `.prog` triple is ASSUMED and what remains is (1) local compilation correctness per source gate
 -- and (2) error control.  `CompilerCorrect` states that decomposition and proves its compositional
