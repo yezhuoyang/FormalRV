@@ -732,6 +732,10 @@ def main():
     tb = tr = tp = tph = tphp = 0
     outcomes_warn = []
     outcomes_ok = []
+    # ★★ THE OUTCOMES COLUMN'S OWN OPEN LIST.  Until now a block open in BOTH columns fell
+    #   through unlisted: `outcomes_warn` catches only blocks whose specTriple IS proved, so the
+    #   four HEADLINE blocks -- open in both -- appeared in no outcomes accounting at all.
+    outcomes_open = []
     print("%-16s %6s %6s %6s %6s %6s   %s"
           % ("file", "blocks", "basis", "proved", "phase", "ph.pr", "OPEN basis rows"))
     print("-" * 110)
@@ -777,8 +781,10 @@ def main():
             born = (base, nm) in outb_rows or ALIAS.get((base, nm), nm).lower() in doneb
             if born:
                 outcomes_ok.append((base, nm))
-            elif is_proved(base, nm):
-                outcomes_warn.append((base, nm))
+            else:
+                outcomes_open.append((base, nm))
+                if is_proved(base, nm):
+                    outcomes_warn.append((base, nm))
     print("-" * 110)
     print("%-16s %6d %6d %6d %6d %6d" % ("TOTAL", tb, tr, tp, tph, tphp))
     print()
@@ -790,6 +796,11 @@ def main():
     print("  basis rows    : %d of %d proved, %d OPEN" % (tp, tr, tr - tp))
     print("  phase/sum/meas: %d of %d proved, %d OPEN   (CorpusRail S14 specTriple_of_phase_eigen)"
           % (tphp, tph, tph - tphp))
+    nb_tot = len(outcomes_ok) + len(outcomes_open)
+    print("  outcomes col  : %d of %d proved, %d OPEN   (Meaning.specOutcomes -- a SEPARATE"
+          % (len(outcomes_ok), nb_tot, len(outcomes_open)))
+    print("                  column; `specTriple` does not read it, so the row totals above say")
+    print("                  NOTHING about it. This is where each paper's algorithmic claim lives.")
     unpinned = []
     for f in FILES:
         for nm in unpinned_scalar_blocks(f):
@@ -924,6 +935,15 @@ def main():
         print("     half; the measurement statistics are NOT verified BY THIS ROW:")
         for a, b in outcomes_warn:
             print("       %-18s %s" % (a, b))
+    if outcomes_open:
+        print()
+        print("  !! %d block(s) declare a `Pr[...]` OUTCOMES line that NOTHING proves." % len(outcomes_open))
+        print("     This is the column each paper's ALGORITHMIC claim lives in. A block can be")
+        print("     `specTriple`-PROVED and still be here -- the empty circuit satisfies the")
+        print("     Gidney-2025 top row (`SemanticEnforcement.cskip_satisfies_the_gidney2025_row`),")
+        print("     because that row is ancilla cleanliness and the claim is in `outcomes`:")
+        for a, b in outcomes_open:
+            print("       %-18s %-24s %s" % (a, b, "(specTriple proved)" if (a, b) in outcomes_warn else ""))
     if outcomes_ok:
         print()
         print("  ok %d block(s) have their Born column proved SEPARATELY (`<stem>_outcomes`):"
