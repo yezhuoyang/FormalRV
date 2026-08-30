@@ -97,6 +97,33 @@ theorem l2sBoth_state (m cl modulus x : Nat)
   rw [cB1_wide, cB2_wide, wideCond_is_l2fix, wideAdd_is_l2sub m cl modulus x hthr]
   rfl
 
+/-- ★★★★★★★ **THE STEP'S DATA MAP AT *ANY* REGISTER WIDTH** — the width-generic twin of
+`l2sBoth_state`, and the form `gLoop2` needs.
+
+⚠ WHY THE FIXED-WIDTH VERSION CANNOT SERVE THE LOOP.  `gLoop2` runs `gLoop2Step` at
+DECREASING widths `n = D-1-u` inside a register of FIXED width `D`, so every trip but the first
+acts on a register WIDER than its own `n`.  `gLoop2Step`'s own row is stated at exactly `m+4`
+and its binder `∀ x < 2^(n+2)` is its OWN register's width — the loop feeds it larger values, so
+the row cannot be cited trip by trip.  This lemma is the way round: `cB1_wideAt`/`cB2_wideAt`
+give the two halves at any `W ≥ m+3`, so the composite map is `loop2StepNat` at every width.
+★ NOTHING about the CIRCUIT changes — only the width the map is read at. -/
+theorem l2sBoth_state_at (m cl modulus x W : Nat) (hW : m + 3 ≤ W)
+    (hthr : l2thrNat cl modulus (m + 2) < 2 ^ (m + 2)) :
+    cB2 m (l2P (m + 2) cl modulus) (cB1 m (l2D (m + 2) cl modulus) (adder_input_F W 0 x))
+      = adder_input_F W 0 (loop2StepNat cl modulus x (m + 2)) := by
+  rw [cB1_wideAt m (l2D (m + 2) cl modulus) x W hW,
+      cB2_wideAt m (l2P (m + 2) cl modulus) (wideAdd m (l2D (m + 2) cl modulus) x) W hW,
+      wideCond_is_l2fix, wideAdd_is_l2sub m cl modulus x hthr]
+  rfl
+
+/-- ★ **THE FIXED-WIDTH ROW IS THE `W := m+4` INSTANCE.**  So the generalisation is strict and
+nothing downstream of `l2sBoth_state` needs re-proving. -/
+theorem l2sBoth_state_at_extends (m cl modulus x : Nat)
+    (hthr : l2thrNat cl modulus (m + 2) < 2 ^ (m + 2)) :
+    cB2 m (l2P (m + 2) cl modulus) (cB1 m (l2D (m + 2) cl modulus) (adder_input_F (m + 4) 0 x))
+      = adder_input_F (m + 4) 0 (loop2StepNat cl modulus x (m + 2)) :=
+  l2sBoth_state_at m cl modulus x (m + 4) (by omega) hthr
+
 /-! ## §3 THE DATA MAP AT THE OFFSET — §2 transported by `shiftMap` -/
 
 /-- ★★★★★★★ **THE GADGET'S DATA MAP, AT EVERY TARGET WIRE OF THE STRIDED BAND.** -/
