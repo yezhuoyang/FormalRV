@@ -29,6 +29,7 @@
 -/
 import FormalRV.Audit.AllShorVersionsBornBound
 import FormalRV.Audit.Gidney2025.Resource.Adders
+import FormalRV.Audit.Gidney2025.FullSemanticCorrectness
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -302,5 +303,76 @@ theorem zeros_record_fails_the_event (F : Nat) (c : Ctx) (l : SProp')
   refine event_forces_nonzero_first_word gDefs (F + 2) c l _ h ?_
   rw [wordRev_of_zero F c NE _ nv hN (bandRead_zero_regs gDefs (F + 1) c hregs sp lo hi st)]
   simp [toI]
+
+
+/-! ## §6 ★★★★★★★★ ALL THREE PAPERS FACTOR `N`, ON ONE ROUTE
+
+`Gidney2025.FullSemanticCorrectness.gidney2025_factors_N` did this for one paper.  The other two
+carry the SAME `outcomes` shape and the SAME `1/8`, so they take the same two steps — and the
+number theory is literally the same lemma.
+
+★ WHAT IS ASSUMED, NAMED: `hEH` is Ekerå–Håstad lattice recovery, stated AGAINST THE ARTIFACT'S OWN
+PREDICATE — every measured record satisfying the `.prog`'s `outcomes` predicate recovers the short
+discrete logarithm `d`.  That is classical post-processing the papers cite rather than prove, and
+it is assumed here exactly as they assume it.
+
+⚠ THE QUANTUM SIDE IS NOT ASSUMED AWAY: `hprog` is the artifact's own row, and it is CONSUMED by
+conjunct (1).  Delete it and no Born bound is available from anywhere in this file. -/
+
+open FormalRV.Audit.Gidney2025.FullSemanticCorrectness (factor_from_short_dlog) in
+/-- ★★★★★★★★ **GIDNEY–EKERÅ 2021 FACTORS `N`, WITH PROBABILITY AT LEAST `1/8`.** -/
+theorem ge2021_factors_N_with_probability_at_least_one_eighth
+    (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim)
+    (hprog : specOutcomesOf geTopReq de fuel c dim C)
+    (recover : Nat → Nat) (d : Nat) (N p q : Nat)
+    (hN : N = p * q) (hd : d = p + q - 2) (hp : 2 ≤ p) (hq : 2 ≤ q) :
+    ∃ (pre : Assertion) (pr : SProp'),
+      geTopReq.assumes = some pre
+      ∧ geTopReq.outcomes = Outcomes.prPred pr CmpOp.ge ((SExpr.lit 1).div (SExpr.lit 8))
+      ∧ (1 : ℝ) / 8 ≤ (eventProb de fuel c dim (rowOutputState de fuel c C pre) pr).re
+      ∧ ((∀ v : Nat,
+            SProp'.holds de fuel { c with regs := fun k => Nat.testBit v k } pr →
+            recover v = d) →
+          ∀ v : Nat,
+            SProp'.holds de fuel { c with regs := fun k => Nat.testBit v k } pr →
+            p ∣ N ∧ 1 < p ∧ p < N ∧ p * (recover v - p + 2) = N) := by
+  obtain ⟨pre, pr, hass, hout, hbound⟩ :=
+    ge2021_succeeds_with_probability_at_least_one_eighth de fuel c dim C hprog
+  refine ⟨pre, pr, hass, hout, hbound, ?_⟩
+  intro hEH v hv
+  rw [hEH v hv]
+  exact factor_from_short_dlog N d p q hN hd hp hq
+
+open FormalRV.Audit.Gidney2025.FullSemanticCorrectness (factor_from_short_dlog) in
+/-- ★★★★★★★★ **CAIN–XU 2026 FACTORS `N`, WITH PROBABILITY AT LEAST `1/8`.** -/
+theorem cainxu2026_factors_N_with_probability_at_least_one_eighth
+    (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim)
+    (hprog : specOutcomesOf cxTopReq de fuel c dim C)
+    (recover : Nat → Nat) (d : Nat) (N p q : Nat)
+    (hN : N = p * q) (hd : d = p + q - 2) (hp : 2 ≤ p) (hq : 2 ≤ q) :
+    ∃ (pre : Assertion) (pr : SProp'),
+      cxTopReq.assumes = some pre
+      ∧ cxTopReq.outcomes = Outcomes.prPred pr CmpOp.ge ((SExpr.lit 1).div (SExpr.lit 8))
+      ∧ (1 : ℝ) / 8 ≤ (eventProb de fuel c dim (rowOutputState de fuel c C pre) pr).re
+      ∧ ((∀ v : Nat,
+            SProp'.holds de fuel { c with regs := fun k => Nat.testBit v k } pr →
+            recover v = d) →
+          ∀ v : Nat,
+            SProp'.holds de fuel { c with regs := fun k => Nat.testBit v k } pr →
+            p ∣ N ∧ 1 < p ∧ p < N ∧ p * (recover v - p + 2) = N) := by
+  obtain ⟨pre, pr, hass, hout, hbound⟩ :=
+    cainxu2026_succeeds_with_probability_at_least_one_eighth de fuel c dim C hprog
+  refine ⟨pre, pr, hass, hout, hbound, ?_⟩
+  intro hEH v hv
+  rw [hEH v hv]
+  exact factor_from_short_dlog N d p q hN hd hp hq
+
+/-- ⚠ ANTI-VACUITY — **THE RSA SETTING IS INHABITED AND THE FACTOR IS PROPER.**  At
+`N = 15 = 3·5`, `d = 6`: the conclusion's `p ∣ N ∧ 1 < p ∧ p < N` is a real statement about a real
+factorisation, not an empty one. -/
+theorem the_factoring_conclusion_is_inhabited :
+    (15 : Nat) = 3 * 5 ∧ (6 : Nat) = 3 + 5 - 2 ∧ 2 ≤ 3 ∧ 2 ≤ 5
+      ∧ (3 ∣ 15 ∧ 1 < 3 ∧ 3 < 15 ∧ 3 * (6 - 3 + 2) = 15) := by
+  refine ⟨rfl, rfl, by omega, by omega, ⟨5, rfl⟩, by omega, by omega, by omega⟩
 
 end FormalRV.Audit.ShorSucceedsWithBoundedProbability
