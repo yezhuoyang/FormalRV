@@ -1913,4 +1913,7 @@ import FormalRV.Audit.Gidney2025.FullSemanticCorrectness
 -- `MxLC_seq'` composes TWO adjacent ledgers; this composes `n`.  Its `Com` shape is
 -- definitionally `Elab.unrollAsc`'s, so an elaborated `.prog` loop lands on it directly.
 import FormalRV.QParamSpec.Corpus.MxLCFold
+-- ⚠⚠ `gLoop2`/`gUnloop2`'s `requires` were FALSE SPECS (no record/data separation) -- repaired
+-- 2026-08-29 and PINNED here, so the defect cannot silently return.
+import FormalRV.Audit.Gidney2025.Semantic.Loop2Row
 import FormalRV.Audit.AllShorVersionsBornBound

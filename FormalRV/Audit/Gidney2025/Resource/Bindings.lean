@@ -1,3 +1,7 @@
+-- REBUILD STAMP 2026-08-29: `70_Gidney2025.prog`'s `gLoop2`/`gUnloop2` `requires` gained
+-- the record/data separation clause `dlogBase + 3*(D+2) <= cb`.  A `.prog` edit does NOT
+-- invalidate this olean (lake hashes the .lean, and the listing is not a dependency), so
+-- this stamp is what forces the parse to be re-read.
 /-
   FormalRV.Audit.Gidney2025.Resource.Bindings — §1-§4: **THE PROGRAM AND SPEC HALVES FROM THE
   FILE, THE CONTEXT, THE PARSE PINS AND THE COST WITNESSES.**

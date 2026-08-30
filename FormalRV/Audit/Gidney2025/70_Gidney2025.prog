@@ -593,10 +593,25 @@ gadget gLoop2[q: dlogBase + 3*(D+2), c: cb + (D-cl)*(D+cl-2)](D, cl, modulus, dl
   for 0 ≤ u < D - cl:
     gLoop2Step(D-1-u, cl, modulus, dlogBase, cb + u*(2*D-2-u)) @ id()
 
+
+# ⚠⚠ REPAIRED 2026-08-29 -- THE RECORD BAND WAS NOT SEPARATED FROM THE DATA BAND.
+# Same defect as `gLoop2Step`'s, one level up, and found the same way: `requires` said only
+# `cb + (D-cl)*(D+cl-2) <= dim`, which bounds the record band's TOP and says nothing about where
+# it STARTS -- so `cb = dlogBase + 1`, TARGET BIT 0 of the very register the `ensures` describes,
+# was admitted.  Every trip's measured adders would then release a slot that the `ensures` demands
+# a definite value of.
+# ★ THE COUNTEREXAMPLE IS ALREADY A THEOREM: `ConstAdderMaps.overlap_refutes_the_ensures` --
+#   a released slot is a HALF-AND-HALF mixture and NO basis projector fixes it, so under overlap
+#   the `ensures` is not merely unprovable, it is FALSE.
+# ★ THE BOUND IS THE STEP'S, AT THE LOOP'S WIDTH.  Trip `u` runs `gLoop2Step` at `n = D-1-u`,
+#   whose own `requires` needs `dlogBase + 3*(n+2) <= cb + u*(2D-2-u)`; the tightest case is the
+#   FIRST trip (`u = 0`, widest `n`), so `dlogBase + 3*(D+2) <= cb` covers every trip.  It is also
+#   exactly the gadget's declared `q:` width, so the record band starts above the whole register.
 spec gLoop2:
   ∀ x0 < modulus * 2^(D-cl) .
     requires     2 ≤ cl ∧ cl ≤ D ∧ 0 < modulus ∧ modulus < 2^cl
                  ∧ cb + (D-cl)*(D+cl-2) ≤ dim
+                 ∧ dlogBase + 3*(D+2) ≤ cb
     assumes      {{ |0⟩_q[dlogBase, dlogBase+3*D : 3)
                     ⊗ |x0⟩_q[dlogBase+1, dlogBase+3*D+1 : 3)
                     ⊗ |0⟩_q[dlogBase+2, dlogBase+3*D+2 : 3) }}
@@ -642,10 +657,25 @@ gadget gUnloop2[q: dlogBase + 3*(D+2), c: cb + (D-cl)*(D+cl-2)](D, cl, modulus, 
   for 0 ≤ u < D - cl:
     gUnloop2Step(cl+u, cl, modulus, dlogBase, cb + u*(2*cl+u-2)) @ id()
 
+
+# ⚠⚠ REPAIRED 2026-08-29 -- THE RECORD BAND WAS NOT SEPARATED FROM THE DATA BAND.
+# Same defect as `gLoop2Step`'s, one level up, and found the same way: `requires` said only
+# `cb + (D-cl)*(D+cl-2) <= dim`, which bounds the record band's TOP and says nothing about where
+# it STARTS -- so `cb = dlogBase + 1`, TARGET BIT 0 of the very register the `ensures` describes,
+# was admitted.  Every trip's measured adders would then release a slot that the `ensures` demands
+# a definite value of.
+# ★ THE COUNTEREXAMPLE IS ALREADY A THEOREM: `ConstAdderMaps.overlap_refutes_the_ensures` --
+#   a released slot is a HALF-AND-HALF mixture and NO basis projector fixes it, so under overlap
+#   the `ensures` is not merely unprovable, it is FALSE.
+# ★ THE BOUND IS THE STEP'S, AT THE LOOP'S WIDTH.  Trip `u` runs `gLoop2Step` at `n = D-1-u`,
+#   whose own `requires` needs `dlogBase + 3*(n+2) <= cb + u*(2D-2-u)`; the tightest case is the
+#   FIRST trip (`u = 0`, widest `n`), so `dlogBase + 3*(D+2) <= cb` covers every trip.  It is also
+#   exactly the gadget's declared `q:` width, so the record band starts above the whole register.
 spec gUnloop2:
   ∀ x0 < 2^D .
     requires     2 ≤ cl ∧ cl ≤ D ∧ modulus < 2^cl
                  ∧ cb + (D-cl)*(D+cl-2) ≤ dim
+                 ∧ dlogBase + 3*(D+2) ≤ cb
     assumes      {{ |pyLoop2(D, cl, modulus, x0)⟩_q[dlogBase+1, dlogBase+3*D+1 : 3) }}
     ensures      {{ |x0⟩_q[dlogBase+1, dlogBase+3*D+1 : 3)
                     ⊗ |0⟩_q[dlogBase + 3*(D-1)] }}
