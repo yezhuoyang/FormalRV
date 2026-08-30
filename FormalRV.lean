@@ -1909,4 +1909,8 @@ import FormalRV.Audit.Gidney2025.FullSemanticCorrectness
 -- ★★★★★★ ALL FOUR VERSIONS OF SHOR ON ONE ROUTE: each paper's parsed top-level row is turned
 -- into a BORN BOUND on its own lowered program by the SAME lemma.  The `parse_shape` probes are
 -- `rfl` off the artifacts, so a drifting `.prog` breaks a line here rather than weakening a capstone.
+-- ★★★★★★ THE n-FOLD MIXTURE LEDGER — the loop rule every MEASURING `for` loop needs.
+-- `MxLC_seq'` composes TWO adjacent ledgers; this composes `n`.  Its `Com` shape is
+-- definitionally `Elab.unrollAsc`'s, so an elaborated `.prog` loop lands on it directly.
+import FormalRV.QParamSpec.Corpus.MxLCFold
 import FormalRV.Audit.AllShorVersionsBornBound
