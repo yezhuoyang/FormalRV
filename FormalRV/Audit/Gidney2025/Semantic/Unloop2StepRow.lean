@@ -96,6 +96,89 @@ noncomputable def u2sMap2 (dlogBase m cl modulus : Nat) : BasisFn → BasisFn :=
       (Gate.applyNat (shiftGate dlogBase
         (prepareConstRead (m + 1 + 2) (l2P (m + 2) cl modulus))) f))
 
+
+/-! ## §1b THE TWO FRAMING FACTS, AT AN ARBITRARY BOUND
+
+⚠ SAME EXTRACTION AS `ConstAdders`' §18b, AND FOR THE SAME REASON.  `MxLC_gUnloop2Step` proved its
+framing facts inline at `cb` — the trip's OWN record base.  `Frames` is ANTITONE in its bound, so a
+fact at a trip's base does NOT transport to the loop's (smaller) base, and the loop rule needs one
+bound shared by every trip.  Giving the bound its own name `B` fixes it once.
+
+★ They hold at the loop's base because of the `.prog` repair (`dlogBase + 3*(D+2) ≤ cb`): every
+trip's `m` is at most `D-3`, so the separation is available at all of them. -/
+
+theorem Frames_u2sMap1 (dlogBase m cl modulus B : Nat)
+    (hqcb : dlogBase + (3 * m + 12) ≤ B) :
+    Frames B (u2sMap1 dlogBase m cl modulus) := by
+  have hmaskWT : FormalRV.BQAlgo.Gate.WellTyped (3 * m + 8)
+      (prepareMaskedConstRead (m + 2) (u2C m cl modulus) (3 * (m + 2) + 1)) :=
+    prepareMaskedConstRead_wt_at (3 * m + 8) (m + 2) _ (3 * (m + 2) + 1)
+      (by omega) (by omega) (by omega)
+      (fun j _ => by unfold FormalRV.BQAlgo.read_idx; omega)
+  have hpM : Frames B (Gate.applyNat (shiftGate dlogBase
+      (prepareMaskedConstRead (m + 2) (u2C m cl modulus) (3 * (m + 2) + 1)))) :=
+    Frames_mono (Frames_of_wellTyped (dlogBase + (3 * m + 8)) _
+      (shiftGate_wellTyped dlogBase (3 * m + 8) _ hmaskWT)) (by omega)
+  have hcM : Frames B (shiftMap dlogBase
+      (fun h => vMFirst (vRevSeg m m (vCas (m + 2) (vFwd m h))))) := by
+    refine Frames_mono (Frames_shiftMap dlogBase (3 * m + 6) _ ?_) (by omega)
+    exact Frames_comp (3 * m + 6) (fun h => vCas (m + 2) (vFwd m h))
+      (fun h => vMFirst (vRevSeg m m h))
+      (Frames_comp (3 * m + 6) (vFwd m) (vCas (m + 2))
+        (Frames_vFwd (3 * m + 6) m (by omega)) (Frames_vCas (3 * m + 6) (m + 2) (by omega)))
+      (Frames_comp (3 * m + 6) (vRevSeg m m) vMFirst
+        (Frames_vRevSeg (3 * m + 6) m (by omega) m) (Frames_vMFirst (3 * m + 6) (by omega)))
+  have hFrA1 : Frames B (fun f => shiftMap dlogBase
+      (fun h => vMFirst (vRevSeg m m (vCas (m + 2) (vFwd m h))))
+      (Gate.applyNat (shiftGate dlogBase
+        (prepareMaskedConstRead (m + 2) (u2C m cl modulus) (3 * (m + 2) + 1))) f)) :=
+    Frames_comp B (Gate.applyNat (shiftGate dlogBase
+      (prepareMaskedConstRead (m + 2) (u2C m cl modulus) (3 * (m + 2) + 1))))
+      (shiftMap dlogBase (fun h => vMFirst (vRevSeg m m (vCas (m + 2) (vFwd m h))))) hpM hcM
+  exact Frames_comp B (fun f => shiftMap dlogBase
+    (fun h => vMFirst (vRevSeg m m (vCas (m + 2) (vFwd m h))))
+    (Gate.applyNat (shiftGate dlogBase
+      (prepareMaskedConstRead (m + 2) (u2C m cl modulus) (3 * (m + 2) + 1))) f))
+    (Gate.applyNat (shiftGate dlogBase
+      (prepareMaskedConstRead (m + 2) (u2C m cl modulus) (3 * (m + 2) + 1)))) hFrA1 hpM
+
+/-- …and the plain-constant half, at the same arbitrary bound. -/
+theorem Frames_u2sMap2 (dlogBase m cl modulus B : Nat)
+    (hqcb : dlogBase + (3 * m + 12) ≤ B) :
+    Frames B (u2sMap2 dlogBase m cl modulus) := by
+  have hpC : Frames B (Gate.applyNat (shiftGate dlogBase
+      (prepareConstRead (m + 1 + 2) (l2P (m + 2) cl modulus)))) :=
+    Frames_mono (Frames_of_wellTyped (dlogBase + 3 * (m + 1 + 2)) _
+      (shiftGate_wellTyped dlogBase (3 * (m + 1 + 2)) _
+        (prepareConstRead_wt_at (3 * (m + 1 + 2)) (m + 1 + 2) _ (by omega) (by omega))))
+      (by omega)
+  have hcC : Frames B (shiftMap dlogBase
+      (fun h => vMFirst (vRevSeg (m + 1) (m + 1) (vCas (m + 1 + 2) (vFwd (m + 1) h))))) := by
+    refine Frames_mono (Frames_shiftMap dlogBase (3 * (m + 1) + 6) _ ?_) (by omega)
+    exact Frames_comp (3 * (m + 1) + 6) (fun h => vCas (m + 1 + 2) (vFwd (m + 1) h))
+      (fun h => vMFirst (vRevSeg (m + 1) (m + 1) h))
+      (Frames_comp (3 * (m + 1) + 6) (vFwd (m + 1)) (vCas (m + 1 + 2))
+        (Frames_vFwd (3 * (m + 1) + 6) (m + 1) (by omega))
+        (Frames_vCas (3 * (m + 1) + 6) (m + 1 + 2) (by omega)))
+      (Frames_comp (3 * (m + 1) + 6) (vRevSeg (m + 1) (m + 1)) vMFirst
+        (Frames_vRevSeg (3 * (m + 1) + 6) (m + 1) (by omega) (m + 1))
+        (Frames_vMFirst (3 * (m + 1) + 6) (by omega)))
+  have hFrB1 : Frames B (fun f => shiftMap dlogBase
+      (fun h => vMFirst (vRevSeg (m + 1) (m + 1) (vCas (m + 1 + 2) (vFwd (m + 1) h))))
+      (Gate.applyNat (shiftGate dlogBase
+        (prepareConstRead (m + 1 + 2) (l2P (m + 2) cl modulus))) f)) :=
+    Frames_comp B (Gate.applyNat (shiftGate dlogBase
+      (prepareConstRead (m + 1 + 2) (l2P (m + 2) cl modulus))))
+      (shiftMap dlogBase
+        (fun h => vMFirst (vRevSeg (m + 1) (m + 1) (vCas (m + 1 + 2) (vFwd (m + 1) h)))))
+      hpC hcC
+  exact Frames_comp B (fun f => shiftMap dlogBase
+    (fun h => vMFirst (vRevSeg (m + 1) (m + 1) (vCas (m + 1 + 2) (vFwd (m + 1) h))))
+    (Gate.applyNat (shiftGate dlogBase
+      (prepareConstRead (m + 1 + 2) (l2P (m + 2) cl modulus))) f))
+    (Gate.applyNat (shiftGate dlogBase
+      (prepareConstRead (m + 1 + 2) (l2P (m + 2) cl modulus)))) hFrB1 hpC
+
 /-- ★★★★★★ **THE INVERSE STEP'S MIXTURE LEDGER.**  ⚠ BOTH FACTORS PINNED at every `Frames_comp`
 and at `MxLC_seq'`: with `_`s the higher-order unifier takes `F := id`. -/
 theorem MxLC_gUnloop2Step (dim m cl modulus dlogBase cb : Nat)
@@ -221,6 +304,30 @@ theorem u2sBoth_state (m cl modulus x : Nat)
       = adder_input_F (m + 4) 0 (unloop2StepNat cl modulus x (m + 2)) := by
   rw [cB2_wide, cB1_wide, wideAdd_is_u2add, wideCond_is_u2borrow m cl modulus x hthr]
   rfl
+
+
+/-- ★★★★★★★ **THE WIDTH-GENERIC FORM — what a LOOP over this gadget must compose through.**
+
+⚠ A LOOP CANNOT CITE `gUnloop2Step`'s ROW: that row's binder is `∀ x < 2^(n+2)`, this gadget's OWN
+register width, and `gUnloop2` feeds it values from a register `2^k` times larger.  Stating the MAP
+at an arbitrary band width `W` removes the obstruction — the mirror of `Loop2StepRow`'s
+`l2sBoth_state_at`, and for the same reason. -/
+theorem u2sBoth_state_at (m cl modulus x W : Nat) (hW : m + 3 ≤ W)
+    (hthr : l2thrNat cl modulus (m + 2) < 2 ^ (m + 2)) :
+    cB1 m (l2P (m + 2) cl modulus) (cB2 m (u2C m cl modulus) (adder_input_F W 0 x))
+      = adder_input_F W 0 (unloop2StepNat cl modulus x (m + 2)) := by
+  rw [cB2_wideAt m (u2C m cl modulus) x W hW,
+      cB1_wideAt m (l2P (m + 2) cl modulus) (wideCond m (u2C m cl modulus) x) W hW,
+      wideAdd_is_u2add, wideCond_is_u2borrow m cl modulus x hthr]
+  rfl
+
+/-- ★ **THE FIXED-WIDTH STATEMENT IS THE `W := m+4` INSTANCE** — so the generalisation is strict
+and nothing downstream of `u2sBoth_state` needs re-proving. -/
+theorem u2sBoth_state_at_extends (m cl modulus x : Nat)
+    (hthr : l2thrNat cl modulus (m + 2) < 2 ^ (m + 2)) :
+    cB1 m (l2P (m + 2) cl modulus) (cB2 m (u2C m cl modulus) (adder_input_F (m + 4) 0 x))
+      = adder_input_F (m + 4) 0 (unloop2StepNat cl modulus x (m + 2)) :=
+  u2sBoth_state_at m cl modulus x (m + 4) (by omega) hthr
 
 /-! ## §4 THE DATA MAP AT THE OFFSET -/
 
