@@ -54,7 +54,7 @@
   ## §V ⚠ WHAT THIS IS NOT
 
   It does NOT prove the `.prog`'s `outcomes` row — that row is an open obligation and appears here
-  as the hypothesis `hprog`.  What this file establishes is that the row is SUFFICIENT: given it,
+  as the hypothesis `hMeasuredOutcomesRow`.  What this file establishes is that the row is SUFFICIENT: given it,
   plus the paper's own assumptions, plus arithmetic, the algorithm factors `N`.  Anyone who closes
   the row closes the theorem.  ⚠ Nor does it replace
   `Capstone/CleanEndToEndFinal.ourEH_end_to_end_clean_final` (axiom-clean, rebuilt 2026-08-29),
@@ -164,7 +164,7 @@ exhibits that defect as a compiled theorem rather than a note.
 ★ **THE FIX: THE ARTIFACT'S ROW IS *CONSUMED*, NOT RESTATED.**  §6 unfolds
 `specOutcomesOf gTopReq …` — at the top-level block, whose `binders` are EMPTY — into an explicit
 inequality on the BORN PROBABILITY of the parsed `outcomes` predicate over the LOWERED program's
-output state `c_eval C ρ₀`.  Delete `hprog` and that inequality is unavailable: nothing else in
+output state `c_eval C ρ₀`.  Delete `hMeasuredOutcomesRow` and that inequality is unavailable: nothing else in
 this file bounds a Born probability. -/
 
 /-- The three parse facts §6 needs, all `rfl` off the artifact: the top block has no `∀` prefix, it
@@ -184,12 +184,12 @@ theorem top_block_parse_shape :
 where `pr` is the `.prog`'s OWN `outcomes` predicate (the Ekerå–Håstad good pair with nonzero first
 word) and `ρ₀` is the state its OWN `assumes` line denotes.  This is the step that makes the row
 load-bearing rather than decorative. -/
-theorem prog_row_is_a_born_bound
+theorem outcomes_row_is_a_born_bound
     (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim)
     (pre : Assertion) (pr : SProp') (bound : SExpr)
     (hbind : gTopReq.binders = []) (hass : gTopReq.assumes = some pre)
     (hout : gTopReq.outcomes = Outcomes.prPred pr CmpOp.ge bound)
-    (hprog : specOutcomesOf gTopReq de fuel c dim C) :
+    (hMeasuredOutcomesRow : specOutcomesOf gTopReq de fuel c dim C) :
     (SExpr.evalF de fuel c bound).re
       ≤ (eventProb de fuel c dim
           (c_eval C (Assertion.toVec de fuel c dim pre
@@ -197,11 +197,11 @@ theorem prog_row_is_a_born_bound
   -- ★ ONE ROUTE: the generic unfolding in `QParamSpec/OutcomesBornBound.lean`, so every
   -- paper's final theorem consumes its parsed row through the SAME lemma.
   exact specOutcomesOf_born_bound_nil gTopReq de fuel c dim C pre pr bound
-    hbind hass hout hprog
+    hbind hass hout hMeasuredOutcomesRow
 
 /-- ★★★★★★★ **GIDNEY 2025 FACTORS `N` — AND THE `.prog` ROW IS WHAT PAYS FOR IT.**
 
-* **(A)** `hprog` — the artifact's own obligation, read off `70_Gidney2025.prog` by
+* **(A)** `hMeasuredOutcomesRow` — the artifact's own obligation, read off `70_Gidney2025.prog` by
   `qparmspec_def` (`gTopReq`) and USED, not restated.
 * **(B)** `hEH` — Ekerå–Håstad lattice recovery, stated AGAINST THE ARTIFACT'S OWN PREDICATE `pr`:
   every measured record satisfying the `.prog`'s `outcomes` predicate recovers the short discrete
@@ -214,14 +214,14 @@ Conclusion, both halves about the SAME event — the one the artifact's `outcome
    bound, over the LOWERED program `C`; and
 2. every record satisfying it determines a proper nontrivial divisor of `N`.
 
-★ `hprog` is consumed by (1) and nothing else supplies a Born bound, so deleting it breaks the
+★ `hMeasuredOutcomesRow` is consumed by (1) and nothing else supplies a Born bound, so deleting it breaks the
 theorem — which is exactly what `conjunct2_needs_no_prog_control` shows the first draft failed. -/
 theorem gidney2025_factors_N
     (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim)
     (pre : Assertion) (pr : SProp') (bound : SExpr)
     (hbind : gTopReq.binders = []) (hass : gTopReq.assumes = some pre)
     (hout : gTopReq.outcomes = Outcomes.prPred pr CmpOp.ge bound)
-    (hprog : specOutcomesOf gTopReq de fuel c dim C)
+    (hMeasuredOutcomesRow : specOutcomesOf gTopReq de fuel c dim C)
     (recover : Nat → Nat) (d : Nat)
     (hEH : ∀ v : Nat,
       SProp'.holds de fuel { c with regs := fun k => Nat.testBit v k } pr → recover v = d)
@@ -233,12 +233,12 @@ theorem gidney2025_factors_N
     ∧ (∀ v : Nat,
         SProp'.holds de fuel { c with regs := fun k => Nat.testBit v k } pr →
         p ∣ N ∧ 1 < p ∧ p < N ∧ p * (recover v - p + 2) = N) := by
-  refine ⟨prog_row_is_a_born_bound de fuel c dim C pre pr bound hbind hass hout hprog, ?_⟩
+  refine ⟨outcomes_row_is_a_born_bound de fuel c dim C pre pr bound hbind hass hout hMeasuredOutcomesRow, ?_⟩
   intro v hv
   rw [hEH v hv]
   exact factor_from_short_dlog N d p q hN hd hp hq
 
-/-! ## §7 THE PAPER'S ASSUMPTION LEDGER — what closing `hprog` will cost -/
+/-! ## §7 THE PAPER'S ASSUMPTION LEDGER — what closing `hMeasuredOutcomesRow` will cost -/
 
 /-- The three things arXiv:2505.15917 does **not** prove, bundled.  Closing the artifact's
 `outcomes` row means discharging the quantum analysis that rests on exactly these. -/
@@ -272,7 +272,7 @@ theorem paper_ledger_satisfiable :
 
 /-- ⚠ **CONTROL (4) — THE VACUITY OF THE RETRACTED DRAFT, AS A THEOREM.**  The old §6's non-trivial
 conjunct proves with NO artifact hypothesis at all: only `hEH` and arithmetic.  Contrast the
-current §6, whose conjunct (1) is a Born bound that `hprog` alone supplies.  Kept compiled so the
+current §6, whose conjunct (1) is a Born bound that `hMeasuredOutcomesRow` alone supplies.  Kept compiled so the
 defect cannot be re-introduced silently. -/
 theorem conjunct2_needs_no_prog_control {α : Type}
     (good : α → Prop) (recover : α → Nat) (d N p q : Nat)

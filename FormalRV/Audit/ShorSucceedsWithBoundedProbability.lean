@@ -19,7 +19,7 @@
   the `.prog` text.  §3 pins that the repair is IN the artifact these theorems read — a `rfl`
   against the parse, so it cannot drift back out unnoticed.
 
-  ⚠ WHAT IS STILL OPEN.  `hprog` — the artifact's `outcomes` row — is a HYPOTHESIS here, as it is
+  ⚠ WHAT IS STILL OPEN.  `hMeasuredOutcomesRow` — the artifact's `outcomes` row — is a HYPOTHESIS here, as it is
   in `AllShorVersionsBornBound`.  Discharging it is the quantum analysis, and for Gidney 2025
   `FullSemanticCorrectness.PaperAssumptionLedger` names what the paper itself assumes to get there.
   These theorems say exactly: IF the artifact meets its own `outcomes` row, THEN the success
@@ -79,7 +79,7 @@ theorem cx_bound_is_one_eighth :
 
 /-! ## §2 ★★★★★★★★ THE HEADLINE, PER PAPER
 
-The number `1/8` is now IN the statement.  `hprog` is the artifact's own `outcomes` row; everything
+The number `1/8` is now IN the statement.  `hMeasuredOutcomesRow` is the artifact's own `outcomes` row; everything
 else is `rfl` off the parse. -/
 
 /-- ★★★★★★★★ **GIDNEY 2025 SUCCEEDS WITH PROBABILITY AT LEAST `1/8`.**
@@ -89,37 +89,37 @@ least `1/8` to the event `70_Gidney2025.prog` itself names — the Ekerå–Hås
 nonzero first word. -/
 theorem gidney2025_succeeds_with_probability_at_least_one_eighth
     (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim)
-    (hprog : specOutcomesOf gTopReq de fuel c dim C) :
+    (hMeasuredOutcomesRow : specOutcomesOf gTopReq de fuel c dim C) :
     ∃ (pre : Assertion) (pr : SProp'),
       gTopReq.assumes = some pre
       ∧ gTopReq.outcomes = Outcomes.prPred pr CmpOp.ge ((SExpr.lit 1).div (SExpr.lit 8))
       ∧ (1 : ℝ) / 8 ≤ (eventProb de fuel c dim (rowOutputState de fuel c C pre) pr).re := by
   refine ⟨_, _, rfl, rfl, ?_⟩
-  have h := specOutcomesOf_born_bound_nil gTopReq de fuel c dim C _ _ _ rfl rfl rfl hprog
+  have h := specOutcomesOf_born_bound_nil gTopReq de fuel c dim C _ _ _ rfl rfl rfl hMeasuredOutcomesRow
   rwa [evalF_one_eighth] at h
 
 /-- ★★★★★★★★ **GIDNEY–EKERÅ 2021 SUCCEEDS WITH PROBABILITY AT LEAST `1/8`.** -/
 theorem ge2021_succeeds_with_probability_at_least_one_eighth
     (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim)
-    (hprog : specOutcomesOf geTopReq de fuel c dim C) :
+    (hMeasuredOutcomesRow : specOutcomesOf geTopReq de fuel c dim C) :
     ∃ (pre : Assertion) (pr : SProp'),
       geTopReq.assumes = some pre
       ∧ geTopReq.outcomes = Outcomes.prPred pr CmpOp.ge ((SExpr.lit 1).div (SExpr.lit 8))
       ∧ (1 : ℝ) / 8 ≤ (eventProb de fuel c dim (rowOutputState de fuel c C pre) pr).re := by
   refine ⟨_, _, rfl, rfl, ?_⟩
-  have h := specOutcomesOf_born_bound_nil geTopReq de fuel c dim C _ _ _ rfl rfl rfl hprog
+  have h := specOutcomesOf_born_bound_nil geTopReq de fuel c dim C _ _ _ rfl rfl rfl hMeasuredOutcomesRow
   rwa [evalF_one_eighth] at h
 
 /-- ★★★★★★★★ **CAIN–XU 2026 SUCCEEDS WITH PROBABILITY AT LEAST `1/8`.** -/
 theorem cainxu2026_succeeds_with_probability_at_least_one_eighth
     (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim)
-    (hprog : specOutcomesOf cxTopReq de fuel c dim C) :
+    (hMeasuredOutcomesRow : specOutcomesOf cxTopReq de fuel c dim C) :
     ∃ (pre : Assertion) (pr : SProp'),
       cxTopReq.assumes = some pre
       ∧ cxTopReq.outcomes = Outcomes.prPred pr CmpOp.ge ((SExpr.lit 1).div (SExpr.lit 8))
       ∧ (1 : ℝ) / 8 ≤ (eventProb de fuel c dim (rowOutputState de fuel c C pre) pr).re := by
   refine ⟨_, _, rfl, rfl, ?_⟩
-  have h := specOutcomesOf_born_bound_nil cxTopReq de fuel c dim C _ _ _ rfl rfl rfl hprog
+  have h := specOutcomesOf_born_bound_nil cxTopReq de fuel c dim C _ _ _ rfl rfl rfl hMeasuredOutcomesRow
   rwa [evalF_one_eighth] at h
 
 /-! ## §3 THE EVENT EXCLUDES THE TRIVIAL OUTPUT
@@ -316,14 +316,14 @@ PREDICATE — every measured record satisfying the `.prog`'s `outcomes` predicat
 discrete logarithm `d`.  That is classical post-processing the papers cite rather than prove, and
 it is assumed here exactly as they assume it.
 
-⚠ THE QUANTUM SIDE IS NOT ASSUMED AWAY: `hprog` is the artifact's own row, and it is CONSUMED by
+⚠ THE QUANTUM SIDE IS NOT ASSUMED AWAY: `hMeasuredOutcomesRow` is the artifact's own row, and it is CONSUMED by
 conjunct (1).  Delete it and no Born bound is available from anywhere in this file. -/
 
 open FormalRV.Audit.Gidney2025.FullSemanticCorrectness (factor_from_short_dlog) in
 /-- ★★★★★★★★ **GIDNEY–EKERÅ 2021 FACTORS `N`, WITH PROBABILITY AT LEAST `1/8`.** -/
 theorem ge2021_factors_N_with_probability_at_least_one_eighth
     (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim)
-    (hprog : specOutcomesOf geTopReq de fuel c dim C)
+    (hMeasuredOutcomesRow : specOutcomesOf geTopReq de fuel c dim C)
     (recover : Nat → Nat) (d : Nat) (N p q : Nat)
     (hN : N = p * q) (hd : d = p + q - 2) (hp : 2 ≤ p) (hq : 2 ≤ q) :
     ∃ (pre : Assertion) (pr : SProp'),
@@ -337,7 +337,7 @@ theorem ge2021_factors_N_with_probability_at_least_one_eighth
             SProp'.holds de fuel { c with regs := fun k => Nat.testBit v k } pr →
             p ∣ N ∧ 1 < p ∧ p < N ∧ p * (recover v - p + 2) = N) := by
   obtain ⟨pre, pr, hass, hout, hbound⟩ :=
-    ge2021_succeeds_with_probability_at_least_one_eighth de fuel c dim C hprog
+    ge2021_succeeds_with_probability_at_least_one_eighth de fuel c dim C hMeasuredOutcomesRow
   refine ⟨pre, pr, hass, hout, hbound, ?_⟩
   intro hEH v hv
   rw [hEH v hv]
@@ -347,7 +347,7 @@ open FormalRV.Audit.Gidney2025.FullSemanticCorrectness (factor_from_short_dlog) 
 /-- ★★★★★★★★ **CAIN–XU 2026 FACTORS `N`, WITH PROBABILITY AT LEAST `1/8`.** -/
 theorem cainxu2026_factors_N_with_probability_at_least_one_eighth
     (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim)
-    (hprog : specOutcomesOf cxTopReq de fuel c dim C)
+    (hMeasuredOutcomesRow : specOutcomesOf cxTopReq de fuel c dim C)
     (recover : Nat → Nat) (d : Nat) (N p q : Nat)
     (hN : N = p * q) (hd : d = p + q - 2) (hp : 2 ≤ p) (hq : 2 ≤ q) :
     ∃ (pre : Assertion) (pr : SProp'),
@@ -361,7 +361,7 @@ theorem cainxu2026_factors_N_with_probability_at_least_one_eighth
             SProp'.holds de fuel { c with regs := fun k => Nat.testBit v k } pr →
             p ∣ N ∧ 1 < p ∧ p < N ∧ p * (recover v - p + 2) = N) := by
   obtain ⟨pre, pr, hass, hout, hbound⟩ :=
-    cainxu2026_succeeds_with_probability_at_least_one_eighth de fuel c dim C hprog
+    cainxu2026_succeeds_with_probability_at_least_one_eighth de fuel c dim C hMeasuredOutcomesRow
   refine ⟨pre, pr, hass, hout, hbound, ?_⟩
   intro hEH v hv
   rw [hEH v hv]

@@ -1054,6 +1054,24 @@ noncomputable def specOutcomesOf (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c :
             * (Assertion.toVec de fuel c' dim pre)ᴴ))
     | none => b.outcomes = Outcomes.none)
 
+/-- ★★★ **THE CONTEXT A BLOCK'S COLUMNS ARE EVALUATED AT.**  Its `vars`, and its RECORD BASE fed
+    from the unit's own declared `q:` width — which is what `Ctx.rbase` is FOR ("It is now a FIELD,
+    fed from the `q:` expression of the unit's own declaration line, which `SpecBlock.qWidth`
+    parses"), and what `DJParsed.djCtx` already does.
+
+    ⚠⚠ **`specSat` USED TO BUILD A BARE `{ vars := … }` AND NEVER SET THIS**, so every `c`-space
+    band it read was offset by `0` instead of by the declared width.  `Ctx.rbase`'s own docstring
+    names the consequence for the first lane that has records: DJ's `c[0,n)` then denotes the
+    PADDING band, not the records.  Nothing caught it because `specSat` had ZERO USES repo-wide —
+    the columns were proved at `djCtx` (which sets it) and never welded to `specSat` (which did
+    not).  Counterexample: `Audit.SpecSatWeld.c_band_wires_move_with_the_record_base`. -/
+noncomputable def blockCtx (b : SpecBlock) (de : DefEnv) (fuel : Nat)
+    (dim : Nat) (e : List (String × ℂ)) : Ctx :=
+  { vars := ("dim", ((dim : Nat) : ℂ)) :: e,
+    rbase := match b.qWidth with
+      | some w => toN (SExpr.evalF de fuel { vars := ("dim", ((dim : Nat) : ℂ)) :: e } w)
+      | none   => 0 }
+
 /-- ★★★★ **PROGRAM ⊨ SPEC — the whole obligation, over the parsed block and the canonical rail.**
 
     Read: at every `dim` and every environment the parsed `requires` admits, the program LOWERS,
@@ -1076,14 +1094,14 @@ noncomputable def specOutcomesOf (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c :
 noncomputable def specSat (b : SpecBlock) (de : DefEnv) (fuel : Nat)
     (genv : GadgetEnv) (aenv : ArrEnv) (prog : Circ) (efuel : Nat) : Prop :=
   ∀ (dim : Nat) (e : List (String × ℂ)),
-    b.pre de fuel { vars := ("dim", ((dim : ℕ) : ℂ)) :: e } →
+    b.pre de fuel (blockCtx b de fuel dim e) →
       ∀ (env : VarEnv),
         ∃ C : BaseCom dim,
           (elabAt genv aenv efuel env prog).toBaseCom aenv dim env 0 = some C
-          ∧ specTriple b de fuel { vars := ("dim", ((dim : ℕ) : ℂ)) :: e } dim C
+          ∧ specTriple b de fuel (blockCtx b de fuel dim e) dim C
           ∧ (∀ cost, Circ.cost? env aenv (elabAt genv aenv efuel env prog) = some cost →
-              specCostOK b de fuel { vars := ("dim", ((dim : ℕ) : ℂ)) :: e } cost)
-          ∧ specOutcomesOf b de fuel { vars := ("dim", ((dim : ℕ) : ℂ)) :: e } dim C
+              specCostOK b de fuel (blockCtx b de fuel dim e) cost)
+          ∧ specOutcomesOf b de fuel (blockCtx b de fuel dim e) dim C
 
 
 /-! ## §V ANTI-VACUITY -/

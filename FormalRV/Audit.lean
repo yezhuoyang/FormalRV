@@ -351,3 +351,16 @@ import FormalRV.Audit.Gidney2025.ResourceWitnessAdmissible
 --   ⚠ `hprog` (the `outcomes` row) remains a HYPOTHESIS; discharging it is the quantum analysis.
 import FormalRV.Audit.ShorSucceedsWithBoundedProbability
 import FormalRV.Audit.AllShorVersionsBornBound
+-- ★★★★★★ 2026-08-30 — **THE FOUR-COLUMN WELD, AND WHAT IT FOUND.**  `Meaning.specSat` is this
+--   tree's own "PROGRAM ⊨ SPEC" (lowers ∧ `specTriple` ∧ `specCostOK` ∧ `specOutcomesOf`) and it
+--   had ZERO USES repo-wide -- every lane proves its columns separately and none is ever welded.
+--   `specSat_of_columns` is the weld: four columns at ONE ctx, and one shared `∃ C`, so a consumer
+--   cannot discharge `specTriple` at one lowering and `specOutcomesOf` at another.
+--   ⚠⚠⚠ STATING IT EXPOSED A DEFECT IN `specSat` ITSELF: it built a bare `{ vars := … }` and never
+--     set `rbase`, so EVERY `c`-space band it read was offset by `0` instead of by the unit's
+--     declared `q:` width.  `Ctx.rbase`'s own docstring names the consequence -- DJ's `c[0,n)` then
+--     denotes the PADDING band, not the records -- and the corpus already knew, since `DJParsed.
+--     djCtx` sets it and proves DJ's columns THERE.  Nothing caught it because nothing used
+--     `specSat`.  Counterexample: `c_band_wires_move_with_the_record_base`; `q_band_wires_do_not_move`
+--     confines the defect to the record column.  REPAIRED via `Meaning.blockCtx`.
+import FormalRV.Audit.SpecSatWeld
