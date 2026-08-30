@@ -46,7 +46,7 @@ partial def refusedIn (acc : Refused) : List QParamPPMAST → Refused
   | p :: ps =>
       match p with
       | .rot _                => refusedIn { acc with rot  := acc.rot  + 1 } ps
-      | .ppmRot _ _ _ _ _ _ _ => refusedIn { acc with pRot := acc.pRot + 1 } ps
+      | .ppmRot _ _ _ _ _ _ _ _ => refusedIn { acc with pRot := acc.pRot + 1 } ps
       | .frameC _             => refusedIn { acc with frmC := acc.frmC + 1 } ps
       | .prepMagic .cczState _ => refusedIn { acc with cczP := acc.cczP + 1 } ps
       | .call _ _ _           => refusedIn { acc with call := acc.call + 1 } ps

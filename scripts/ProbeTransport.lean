@@ -108,7 +108,7 @@ partial def srcCensus (genv : List PPMGadget) (env : FormalRV.Shor.Program.GateL
   | _ + 1, .rot _ => ({}, true)
   | _ + 1, .frameP _ => ({}, true)
   | _ + 1, .frameC _ => ({}, true)
-  | _ + 1, .ppmRot _ _ _ _ _ _ _ => ({}, true)
+  | _ + 1, .ppmRot _ _ _ _ _ _ _ _ => ({}, true)
 
 /-- source path, output name, parameter point — mirrors the emitter's job list. -/
 def jobs : List (String × String × List (String × Nat)) :=

@@ -186,7 +186,15 @@ STRONGER one: the closed π/4 is exactly the `|Y+⟩` gadget, constructor for co
 #guard (rotToPPM ⟨false, .add (.lit 0) (.lit 2), [⟨.var "q", .z, .q⟩]⟩)
         == quarterRot (.lit 0) 0 1 ⟨false, .add (.lit 0) (.lit 2), [⟨.var "q", .z, .q⟩]⟩
 #guard (match (rotToPPM ⟨false, .add (.var "k") (.lit 1), [⟨.var "q", .z, .q⟩]⟩) with
-        | .ppmRot _ _ _ _ _ _ _ => true | _ => false)
+        | .ppmRot _ _ _ _ _ _ _ _ => true | _ => false)
+
+/-! ⚠⚠ **AND THE SIGN IT WAS BUILT WITH IS THE SIGN IT CARRIES** — defect R1.  This pin bound
+seven wildcards and discarded every field, so it was green while `ppmRotSynth` threw `r.neg`
+away.  Binding the bit is what makes it a test of the repair rather than of the constructor. -/
+#guard (match (rotToPPM ⟨true, .add (.var "k") (.lit 1), [⟨.var "q", .z, .q⟩]⟩) with
+        | .ppmRot b _ _ _ _ _ _ _ => b | _ => false)
+#guard (match (rotToPPM ⟨false, .add (.var "k") (.lit 1), [⟨.var "q", .z, .q⟩]⟩) with
+        | .ppmRot b _ _ _ _ _ _ _ => !b | _ => false)
 
 /-! ★★ A LOOP'S MAGIC IS ITS TRIP COUNT TIMES ITS BODY'S -- parametric, not unrolled.  A count
 that ignored the loop would read 7 here instead of `n·7`. -/

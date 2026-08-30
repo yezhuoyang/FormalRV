@@ -45,7 +45,7 @@ def ctorTag : QParamPPMAST → String
   | .frameP _           => "frameP"
   | .call _ _ _         => "call"
   | .prepMagic _ _      => "prepMagic"
-  | .ppmRot _ _ _ _ _ _ _ => "ppmRot"
+  | .ppmRot _ _ _ _ _ _ _ _ => "ppmRot"
   | .frameC _           => "frameC"
 
 /-- `.app` flattened and `.nop` dropped — the form `railNorm` normalises INTO, so comparing at this

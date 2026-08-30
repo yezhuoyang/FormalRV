@@ -798,7 +798,7 @@ that costs NOTHING.  A .qec file has a declaration section, so it can know bette
           else
             return (.stmt (.alloc C.yRegion), { Drops.zero with yPrepUnfreed := 1 }, n)
   -- §I ──────────────────────────────────────────────────────────────────────────────────────
-  | .ppmRot axis _exp magic ancLo ancHi _cLo _cHi => do
+  | .ppmRot _neg axis _exp magic ancLo ancHi _cLo _cHi => do
       -- The axis is translated so a bad address is an error, then dropped: `magic` has no target.
       let _ ← axis.mapM (ofFactor C)
       let mg ← ofGExpr magic

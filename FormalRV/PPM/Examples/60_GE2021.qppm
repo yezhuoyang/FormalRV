@@ -1273,8 +1273,8 @@ gadget gIdealIQFT(wExp, expWire, numMults, nA):
 gadget gIdealIQFTRead(wExp, expWire, m, nA):
   for 0 <= i < wExp:
     for ((m·wExp)/nA)·nA <= u < m·wExp+i:
-      ppmrot(pi/2^(m·wExp+i-u+2)) Z q[expWire+u] with tSynth[m·wExp+i-u+2] magic states anc[0,synthAnc[m·wExp+i-u+2]) c[0,synthBits[m·wExp+i-u+2])
-      ppmrot(pi/2^(m·wExp+i-u+2)) Z q[expWire+m·wExp+i] with tSynth[m·wExp+i-u+2] magic states anc[0,synthAnc[m·wExp+i-u+2]) c[0,synthBits[m·wExp+i-u+2])
+      ppmrot(-pi/2^(m·wExp+i-u+2)) Z q[expWire+u] with tSynth[m·wExp+i-u+2] magic states anc[0,synthAnc[m·wExp+i-u+2]) c[0,synthBits[m·wExp+i-u+2])
+      ppmrot(-pi/2^(m·wExp+i-u+2)) Z q[expWire+m·wExp+i] with tSynth[m·wExp+i-u+2] magic states anc[0,synthAnc[m·wExp+i-u+2]) c[0,synthBits[m·wExp+i-u+2])
       ppmrot(pi/2^(m·wExp+i-u+2)) Z q[expWire+u] Z q[expWire+m·wExp+i] with tSynth[m·wExp+i-u+2] magic states anc[0,synthAnc[m·wExp+i-u+2]) c[0,synthBits[m·wExp+i-u+2])
     prepare |Y+> -> anc[0]
     measure Z q[expWire+m·wExp+i] Z anc[0] -> m[0]

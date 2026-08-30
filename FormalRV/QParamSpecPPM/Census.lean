@@ -56,7 +56,7 @@ This arm read `.prepMagic _ _ => 1` before `yState` existed, and leaving it that
 made every Clifford-bearing program in the corpus look approximate the moment the π/4 gadget
 landed — DJ's program alone prepares nine `|Y+⟩`. -/
 def approxSources : QParamPPMAST → Nat
-  | .ppmRot _ _ _ _ _ _ _ => 1
+  | .ppmRot _ _ _ _ _ _ _ _ => 1
   | .rot _                => 1
   | .prepMagic sp _       => if sp.isMagic then 1 else 0
   | .app a b | .ite _ a b => approxSources a + approxSources b

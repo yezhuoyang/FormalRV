@@ -143,7 +143,7 @@ def QParamPPMAST.denote (env : VarEnv) (aenv : ArrEnv) : QParamPPMAST → PSt �
   -- ⚠ ERASED, exactly as `Circ.denote` erases `H` and `Rz`: a rotation is a PHASE, and a basis
   --   VALUE cannot carry one.  `basisDefinedN` refuses these.
   | .rot _, s => s
-  | .ppmRot _ _ _ _ _ _ _, s => s
+  | .ppmRot _ _ _ _ _ _ _ _, s => s
   -- ⚠ ERASED: a distilled `|T⟩` is not a basis state.  `basisDefinedN` refuses it.
   | .prepMagic _ _, s => s
   -- ★ THE SINGLE-WIRE MEASUREMENT — `Circ.denote`'s `.measure` verbatim: copy the wire's value
@@ -203,7 +203,7 @@ def QParamPPMAST.denote (env : VarEnv) (aenv : ArrEnv) : QParamPPMAST → PSt �
 reap that deleted `Circ.denote?` called *"not a guard; a false receipt"*.  This one does not repeat
 it: every constructor `denote` sends to the identity is refused here. -/
 def QParamPPMAST.basisDefinedN : QParamPPMAST → Bool
-  | .rot _ | .ppmRot _ _ _ _ _ _ _ | .prepMagic _ _ | .call _ _ _ => false
+  | .rot _ | .ppmRot _ _ _ _ _ _ _ _ | .prepMagic _ _ | .call _ _ _ => false
   | .gate _ | .meas _ _ | .nop => true
   -- ★ a product measurement is basis-definable exactly when it is all-`Z`
   | .measP P _ => P.all (fun f => f.kind == .z)

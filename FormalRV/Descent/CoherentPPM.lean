@@ -301,7 +301,7 @@ callees' counts itself, and `callRefusals` is the existing companion that says h
 not followed. -/
 def QParamPPMAST.magicCountRaw : QParamPPMAST → GExpr
   | .rot r              => if r.isTType then .lit 1 else .lit 0
-  | .ppmRot _ _ m _ _ _ _ => m
+  | .ppmRot _ _ _ m _ _ _ _ => m
   -- ★★ ONE, NOT ZERO -- and that is what makes the count INVARIANT UNDER `injectT`.  Before the
   --   pass the demand is carried by the π/8 rotations; after it, by the prepared states.  Scoring
   --   `prepMagic` as 0 would make injection look like it eliminated the cost it actually NAMES.
@@ -439,12 +439,23 @@ parameter point.  A synthesis policy — Ross–Selinger at a stated ε, an exac
 decides what they are; this file must not, because a T-count invented in the IR is a resource
 estimate with no source.  Naming the unknown is honest; guessing it is not.
 
-⚠⚠ **`r.neg` IS DROPPED HERE, AND THAT IS A KNOWN DEFECT (R1), NOT A CONVENTION.**  `.ppmRot` has
-no sign field, so every parametric `Rz` compiles to its ADJOINT unrecoverably — `rzRotSym` always
-sets `neg := true`.  Carried unchanged through this consolidation so the artifacts stay
-byte-identical; fixing it needs a sign on `.ppmRot`, in the grammar and the renderer too. -/
+⚠⚠ **`r.neg` USED TO BE DROPPED HERE — DEFECT R1, FIXED 2026-08-29.**  `.ppmRot` carried no sign
+field, so this line read `.ppmRot r.axis r.exp …` and threw the direction away.  `rzRotSym` always
+sets `neg := true`, so **every parametric `Rz` in the corpus compiled to its ADJOINT**, and neither
+the renderer (which printed no sign) nor the reader (which had none to read) could recover it.
+
+★ THE SIGN IS COPIED, NOT DERIVED.  It is `RotSym.neg` verbatim; `ppmRotSynth` is the one place it
+enters a `.ppmRot`, and `QParamPPM/Ast.lean`'s `substE` is the one place it must survive re-emission
+when the compiler inlines a gadget call.  §7d′'s two guards are the only things in the tree that
+observe the bit — without them a repair that threaded a hardcoded `false`, or `!r.neg`, would leave
+every other pin green and the corpus byte-identical.
+
+⚠ THE RESOURCE FIELDS BELOW DO NOT TAKE A SIGN INDEX.  The adjoint of a Clifford+T sequence is a
+Clifford+T sequence of the same T-count, ancilla count and bit count, so `tSynth[e]`, `synthAnc[e]`
+and `synthBits[e]` are shared by both directions.  14 of the corpus's 19 `ppmrot` lines gained a
+leading `-`; the other 5 are `cpRungSym`'s two-factor rung, which really is positive. -/
 def ppmRotSynth (r : RotSym) : QParamPPMAST :=
-  .ppmRot r.axis r.exp
+  .ppmRot r.neg r.axis r.exp
     (.idx "tSynth" r.exp)
     (.lit 0) (.idx "synthAnc" r.exp)
     (.lit 0) (.idx "synthBits" r.exp)
@@ -589,7 +600,7 @@ def QParamPPMAST.countsWith (memo : CountMemo) : QParamPPMAST → PPMCounts
   | .prepMagic sp _     => if sp.isMagic then ⟨.lit 0, .lit 0, .lit 1, .lit 0⟩
                                          else ⟨.lit 0, .lit 0, .lit 0, .lit 0⟩
   -- ★ THE ONLY SOURCE OF APPROXIMATION ERROR IN THE LAYER.
-  | .ppmRot _ e m _ _ _ _ => ⟨.lit 0, .lit 0, m, .idx "synthEps" e⟩
+  | .ppmRot _ _ e m _ _ _ _ => ⟨.lit 0, .lit 0, m, .idx "synthEps" e⟩
   -- ⚠ A ROTATION IS NOT COUNTED: after `injectT` there are none, and the emitter refuses a file
   --   that still has one.  Pricing it would give the illegal instruction a cost.
   | .app a b            => (a.countsWith memo).add (b.countsWith memo)
@@ -876,7 +887,7 @@ partial def QParamPPMAST.eventsIn (genv : PPMGadgetEnv) (env : VarEnv) (aenv : A
   --   events to emit.  Its cost travels with the instruction instead (`tCount` and friends),
   --   and the spec layer reads it there.  Emitting an approximation here would put a
   --   fabricated circuit on the ground rail.
-  | .ppmRot _ _ _ _ _ _ _ => []
+  | .ppmRot _ _ _ _ _ _ _ _ => []
 
 /-- **★★★ CALLS THIS ELABORATION DROPPED.**  ⚠ THE COMPANION `eventsIn` HAD NO COUNTERPART.
 
@@ -923,7 +934,7 @@ partial def QParamPPMAST.callRefusals (genv : PPMGadgetEnv) (env : VarEnv) (aenv
   -- A magic preparation contains no call, so it refuses nothing.
   | .prepMagic _ _ => 0
   -- A parametric rotation contains no call.
-  | .ppmRot _ _ _ _ _ _ _ => 0
+  | .ppmRot _ _ _ _ _ _ _ _ => 0
 
 /-- **STAGE ONE, GADGET-FREE.**  ⚠ UNCHANGED behaviour: the `oldRoute = newRoute` `#guard`s ride
 on this function, so Phase L0 added `eventsIn` BESIDE it rather than rewriting it.  A `.call` here
@@ -971,7 +982,7 @@ def QParamPPMAST.events (env : VarEnv) (aenv : ArrEnv) (off : Nat) : QParamPPMAS
   --   events to emit.  Its cost travels with the instruction instead (`tCount` and friends),
   --   and the spec layer reads it there.  Emitting an approximation here would put a
   --   fabricated circuit on the ground rail.
-  | .ppmRot _ _ _ _ _ _ _ => []
+  | .ppmRot _ _ _ _ _ _ _ _ => []
 
 /-! ## §4. ★★★★ STAGE TWO — THE ALLOCATOR.
 
@@ -1368,6 +1379,24 @@ a non-`Rz` body all give `none` rather than a silently empty program. -/
 #guard (Circ.toQParamPPMAST (.seq (.X (.lit 0)) (.call "f" [] MapExpr.idM))).isSome
 -- ★ AND `.prim` IS STILL REFUSED -- the refusal set shrank by exactly one constructor, not two.
 #guard (Circ.toQParamPPMAST (.prim "QFTinv" [])).isNone
+
+/-! ### §7d′. ⚠⚠⚠ **THE SIGN OF A PARAMETRIC ROTATION SURVIVES COMPILATION — DEFECT R1.**
+
+`.ppmRot` carried NO sign field until 2026-08-29, and `ppmRotSynth` dropped `r.neg` on the floor.
+`rzRotSym` always sets `neg := true`, so **every parametric `Rz` in the corpus compiled to its
+ADJOINT**, unrecoverably — the renderer printed no sign and the reader had none to read.
+
+★★ THESE TWO GUARDS ARE WHY THE FIELD CANNOT GO INERT AGAIN, and they are the only things in the
+tree that observe the bit.  The first was FALSE before the repair — it IS the defect, written as
+an equation.  Nothing else would have caught a "fix" that threaded a hardcoded `false` in place of
+`r.neg`: every other pin stays green under one, and the corpus stays byte-identical. -/
+#guard (rotToPPM ⟨true,  .add (.var "k") (.lit 1), [⟨.var "q", .z, .q⟩]⟩)
+    != (rotToPPM ⟨false, .add (.var "k") (.lit 1), [⟨.var "q", .z, .q⟩]⟩)
+
+/-! ★ …and the second says it is `rzRotSym`'s OWN sign that arrives, not merely *a* sign.  Without
+it, a fix that threaded `!r.neg` would satisfy the inequality above and still invert the corpus. -/
+#guard (match rotToPPM (rzRotSym (.var "q") (.var "k")) with
+        | .ppmRot b _ _ _ _ _ _ _ => b | _ => false)
 
 /-! ### §7e. THE CONDITIONAL LOWERING IS REAL — and its skip branch is inert. -/
 

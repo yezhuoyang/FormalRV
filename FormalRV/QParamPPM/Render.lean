@@ -126,8 +126,12 @@ def renderBody : Nat → QParamPPMAST → List String
   --   knowing a synthesis algorithm, and a checker can hold the program to what it wrote.
   -- ★ THE SITES ARE NAMED, NOT COUNTED: `anc[lo,hi)` and `c[lo,hi)`, the same half-open form
   --   `.qec` uses for `alloc anc[0,5)`.  A count cannot say whether two rotations collide.
-  | i, .ppmRot ax e m al ah cl ch =>
-      [ind i ++ "ppmrot(pi/2^" ++ expOf e ++ ") " ++ axisOf ax
+  -- ⚠ THE SIGN GOES INSIDE `ppmrot(`, immediately before `pi`.  The reader dispatches on the
+  --   literal `"ppmrot("` and then does `l.drop 7`; a sign spelled anywhere outside those
+  --   parentheses falls through to the gadget-call catch-all and is reported against the wrong
+  --   production.  ★ It is the rotation's DIRECTION, never part of its cost.
+  | i, .ppmRot ng ax e m al ah cl ch =>
+      [ind i ++ "ppmrot(" ++ (if ng then "-" else "") ++ "pi/2^" ++ expOf e ++ ") " ++ axisOf ax
         ++ " with " ++ m.pretty ++ " magic states"
         ++ " anc[" ++ al.pretty ++ "," ++ ah.pretty ++ ")"
         ++ " c[" ++ cl.pretty ++ "," ++ ch.pretty ++ ")"]

@@ -117,7 +117,7 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
   --   A rotation whose ANGLE IS A PARAMETER has no fixed Clifford+T sequence -- the T-count
   --   depends on the exponent -- so it declares its cost instead of pretending to a circuit.
   --   ⚠ Tested BEFORE `rot `, which is a prefix of it.
-  -- ★ `ppmrot(pi/2^e) <P> with <m> magic states anc[lo,hi) c[lo,hi)`
+  -- ★ `ppmrot([-]pi/2^e) <P> with <m> magic states anc[lo,hi) c[lo,hi)`
   --   A rotation whose angle is a PARAMETER has no fixed Clifford+T sequence, so it names its
   --   RESOURCE instead of pretending to a circuit -- and it names SITES, not counts: which ancilla
   --   qubits and which classical bits, in the half-open form `.qec` writes for `alloc anc[0,5)`.
@@ -142,10 +142,15 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
       let angS := String.ofList (afterOpen.toList.take ci)
       let restParts : List String := [String.ofList (afterOpen.toList.drop (ci + 1))]
       let a := angS.trim
-      if !a.startsWith "pi/2^" then
-        .error s!"line {ln}: expected `ppmrot(pi/2^e) <P> with <m> magic states anc[lo,hi) c[lo,hi)`"
+      -- ⚠⚠ THE SIGN IS A PREFIX TEST, NEVER A SEARCH.  14 of the corpus's 19 `ppmrot`
+      --   exponents contain their own `-` (`pi/2^(g-i-1+1)`, `pi/2^(m·wExp+i-u+2)`); anything that
+      --   looks for a `-` ANYWHERE in the angle reads a subtraction as the rotation's direction
+      --   and silently inverts it.  Same shape as the `frameC`/`rot` readers.
+      let (neg, body) := if a.startsWith "-" then (true, (a.drop 1).toString.trim) else (false, a)
+      if !body.startsWith "pi/2^" then
+        .error s!"line {ln}: expected `ppmrot([-]pi/2^e) <P> with <m> magic states anc[lo,hi) c[lo,hi)`, got angle `{a}`"
       else
-        let e ← parseExpr (a.drop 5).toString
+        let e ← parseExpr (body.drop 5).toString
         match (String.intercalate ")" restParts).splitOn " with " with
         | [pauli, res] =>
           match res.trim.splitOn " magic states " with
@@ -165,7 +170,7 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
               let (cl, ch) ← range cS "c"
               let P ← parsePauli pauli
               if P.isEmpty then .error s!"line {ln}: `ppmrot` needs at least one Pauli factor"
-              else return (.ppmRot P e m al ah cl ch, rest)
+              else return (.ppmRot neg P e m al ah cl ch, rest)
             | _ => .error s!"line {ln}: expected `anc[lo,hi) c[lo,hi)` after `magic states`"
           | _ => .error s!"line {ln}: expected `<m> magic states anc[lo,hi) c[lo,hi)` after `with`"
         | _ => .error s!"line {ln}: a `ppmrot` must say `with <m> magic states anc[lo,hi) c[lo,hi)`"

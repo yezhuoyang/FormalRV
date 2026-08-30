@@ -180,11 +180,11 @@ gadget hLayerCollapsed(n, base):
 
 gadget rzLadder(n, q0, j):
   for 0 <= i < n:
-    ppmrot(pi/2^(j+1)) Z q[q0] with tSynth[j+1] magic states anc[0,synthAnc[j+1]) c[0,synthBits[j+1])
+    ppmrot(-pi/2^(j+1)) Z q[q0] with tSynth[j+1] magic states anc[0,synthAnc[j+1]) c[0,synthBits[j+1])
 
 gadget rungCell(base, k):
-  ppmrot(pi/2^(k+1+2)) Z q[base+1+k] with tSynth[k+1+2] magic states anc[0,synthAnc[k+1+2]) c[0,synthBits[k+1+2])
-  ppmrot(pi/2^(k+1+2)) Z q[base] with tSynth[k+1+2] magic states anc[0,synthAnc[k+1+2]) c[0,synthBits[k+1+2])
+  ppmrot(-pi/2^(k+1+2)) Z q[base+1+k] with tSynth[k+1+2] magic states anc[0,synthAnc[k+1+2]) c[0,synthBits[k+1+2])
+  ppmrot(-pi/2^(k+1+2)) Z q[base] with tSynth[k+1+2] magic states anc[0,synthAnc[k+1+2]) c[0,synthBits[k+1+2])
   ppmrot(pi/2^(k+1+2)) Z q[base+1+k] Z q[base] with tSynth[k+1+2] magic states anc[0,synthAnc[k+1+2]) c[0,synthBits[k+1+2])
 
 gadget MAJ(a, b, cin):

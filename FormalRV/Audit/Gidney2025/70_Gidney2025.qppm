@@ -1759,7 +1759,7 @@ gadget gGradientPrep(g, gradBase):
     when m[1]:
       frame Z q[gradBase+3·i+1]
   for 0 <= i < g:
-    ppmrot(pi/2^(g-i-1+1)) Z q[gradBase+3·i+1] with tSynth[g-i-1+1] magic states anc[0,synthAnc[g-i-1+1]) c[0,synthBits[g-i-1+1])
+    ppmrot(-pi/2^(g-i-1+1)) Z q[gradBase+3·i+1] with tSynth[g-i-1+1] magic states anc[0,synthAnc[g-i-1+1]) c[0,synthBits[g-i-1+1])
 
 gadget gQftStage(base, k, mb):
   prepare |Y+> -> anc[0]

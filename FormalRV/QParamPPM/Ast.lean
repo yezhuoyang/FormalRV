@@ -269,8 +269,20 @@ inductive QParamPPMAST where
   ⚠⚠ THE FIELDS ARE THE PROGRAM'S CLAIM, NOT THIS FILE'S DERIVATION.  Nothing here computes a
   synthesis cost; a synthesis policy (Ross-Selinger, an exact ladder, a truncation) belongs to
   whatever produces the program, and the spec layer's job is to hold the listing to what it wrote.
-  A number invented here would be a resource estimate with no source. -/
-  | ppmRot (axis : List PFactorS) (exp : GExpr) (magic : GExpr)
+  A number invented here would be a resource estimate with no source.
+
+  ⚠⚠ **`neg` IS THE ROTATION'S DIRECTION, AND IT IS THE SAME BIT `RotSym.neg` CARRIES.**
+  `neg = true` is the ADJOINT of the `neg = false` rotation — read it exactly as `RotSym.neg` is
+  read, because `ppmRotSynth` copies it across verbatim.  It was ABSENT until 2026-08-29 (defect
+  R1): `rzRotSym` always sets `neg := true`, so every parametric `Rz` in the corpus compiled to
+  its adjoint and nothing downstream could recover the sign.  ★ It carries NO index and must
+  never be substituted — `substE` below re-emits it unchanged.
+
+  ⚠ IT IS DELIBERATELY NOT `(neg : Bool := false)`.  Lean accepts a default on an inductive
+  constructor, and one here would let both producers keep elaborating while only the match arms
+  errored — the build would look fully policed and the sign would still be dropped.  Arity is
+  the only thing that forces a producer to state it. -/
+  | ppmRot (neg : Bool) (axis : List PFactorS) (exp : GExpr) (magic : GExpr)
            (ancLo ancHi : GExpr) (cLo cHi : GExpr)
   /-- **A CLIFFORD FRAME UPDATE** — `frame(pi/2^2) Z q[0]`.  ⚠⚠ ADDED 2026-08-23, AT THE END.
 
@@ -320,8 +332,11 @@ def QParamPPMAST.substE (σ : List (String × GExpr)) : QParamPPMAST → QParamP
   | .forRangeDown v h b   => .forRangeDown v (h.subst σ) (QParamPPMAST.substE σ b)
   | .call nm as m   => .call nm (as.map (fun a => a.subst σ)) m
   | .prepMagic sp d => .prepMagic sp (d.subst σ)
-  | .ppmRot ax e m al ah cl ch =>
-      .ppmRot (ax.map (fun f => ⟨f.qubit.subst σ, f.kind, f.reg⟩)) (e.subst σ) (m.subst σ)
+  -- ⚠ `ng` IS RE-EMITTED VERBATIM.  A sign carries no index, so substituting it is meaningless
+  --   — but DROPPING it here would re-run R1 inside the compiler, which inlines gadget calls
+  --   through this very function, and no pin in the tree would see it.
+  | .ppmRot ng ax e m al ah cl ch =>
+      .ppmRot ng (ax.map (fun f => ⟨f.qubit.subst σ, f.kind, f.reg⟩)) (e.subst σ) (m.subst σ)
         (al.subst σ) (ah.subst σ) (cl.subst σ) (ch.subst σ)
 
 /-- A PPM gadget definition — the parametric analogue of `GadgetDef`. -/

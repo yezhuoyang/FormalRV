@@ -299,7 +299,12 @@ def toCircAt (ancBase mBase measAnc : GExpr) : GExpr → QParamPPMAST → Option
       (toCircAt ancBase mBase measAnc off b).map (Circ.forRangeDown v hi)
   -- the five refusals
   | _,   .rot _                 => none
-  | _,   .ppmRot _ _ _ _ _ _ _  => none
+  -- ⚠ THE SIGN IS INERT HERE ONLY BECAUSE `.ppmRot` HAS NO CIRCUIT IMAGE AT ALL.  `Circ`'s one
+  --   rotation gate is `Rz q k`, whose angle this repo fixes as NEGATIVE (`zGate = Rz q 0`,
+  --   `tdgGate = Rz q 2`; the positive gates are composites).  The day anyone gives `.ppmRot` an
+  --   image, `neg = true` is the bare `Rz` and `neg = false` needs the composite adjoint — get
+  --   that backwards and R1 returns one layer down.
+  | _,   .ppmRot _ _ _ _ _ _ _ _  => none
   | _,   .frameC _              => none
   | _,   .call _ _ _            => none
 
@@ -583,7 +588,7 @@ def allocCircAt (ancBase mBase measAnc : GExpr) :
         (fun r => (Circ.forRangeDown v hi r.1, .add base (.mul hi w), cm))
   -- the five refusals, unchanged
   | _, _, _, .rot _                 => none
-  | _, _, _, .ppmRot _ _ _ _ _ _ _  => none
+  | _, _, _, .ppmRot _ _ _ _ _ _ _ _  => none
   | _, _, _, .frameC _              => none
   | _, _, _, .call _ _ _            => none
 
@@ -649,7 +654,7 @@ example : toCirc cfg.1 cfg.2.1 cfg.2.2 (.prepMagic .cczState (.lit 0)) = none :=
 /-- ⚠ THE REFUSALS, pinned so none of them can be quietly given a circuit. -/
 example : toCirc cfg.1 cfg.2.1 cfg.2.2 (.rot ⟨false, .lit 2, dz⟩) = none := by decide
 example : toCirc cfg.1 cfg.2.1 cfg.2.2 (.frameC ⟨false, .lit 2, dz⟩) = none := by decide
-example : toCirc cfg.1 cfg.2.1 cfg.2.2 (.ppmRot dz (.lit 3) (.lit 1) (.lit 0) (.lit 1) (.lit 0) (.lit 1))
+example : toCirc cfg.1 cfg.2.1 cfg.2.2 (.ppmRot false dz (.lit 3) (.lit 1) (.lit 0) (.lit 1) (.lit 0) (.lit 1))
         = none := by decide
 example : toCirc cfg.1 cfg.2.1 cfg.2.2 (.call "g" [] MapExpr.idM) = none := by decide
 
