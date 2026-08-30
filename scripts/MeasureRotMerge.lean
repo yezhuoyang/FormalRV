@@ -60,6 +60,19 @@ partial def runsOf (c : Circ) : List (List RotSym) :=
             closed ++ inner ++ go [] rest
   go [] items
 
+/-- **THE CEILING.**  Every rotation in the body as ONE run, structure boundaries ignored.
+
+⚠ THIS IS NOT ACHIEVABLE — it is an UPPER BOUND on what crossing loop and conditional boundaries
+could ever unlock, and it deliberately over-counts: it concatenates a loop body ONCE (a symbolic
+bound cannot be unrolled), and it lets a rotation merge across a `when` whose branch may not run.
+Its only purpose is to price the surface change BEFORE making it. -/
+partial def flatRots : Circ → List RotSym
+  | .seq a b => flatRots a ++ flatRots b
+  | .cif _ b | .embed _ b | .ctrl _ b => flatRots b
+  | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => flatRots b
+  | .ite _ a b => flatRots a ++ flatRots b
+  | c => (leafRots c).getD []
+
 def allProgs : List String :=
   [ "FormalRV/QParamSpec/Corpus/Primer/01_primer.prog"
   , "FormalRV/QParamSpec/Corpus/DJ/10_DJ.prog"
@@ -80,26 +93,31 @@ def paulis (rs : List RotSym) : Nat :=
   (rs.filter (fun r => closedE r.exp && r.exp.eval [] [] == 1)).length
 
 def main : IO Unit := do
-  let mut tb := 0; let mut ta := 0; let mut pb := 0; let mut pa := 0; let mut runs := 0
+  let mut tb := 0; let mut ta := 0; let mut tf := 0; let mut pb := 0; let mut pa := 0; let mut runs := 0
   for path in allProgs do
     let src ← try SourceLoad.loadProg path catch _ => pure ""
     if src.isEmpty then continue
     match Exercise.Parser.parseFile src with
     | .error _ => IO.println s!"  PARSE FAILED  {path}"
     | .ok pf =>
-      let mut b := 0; let mut a := 0
+      let mut b := 0; let mut a := 0; let mut fa := 0
       for g in pf.gadgets do
         for run in runsOf g.body do
           runs := runs + 1
           let m := mergeCliffords run
           b := b + q4count run;  a := a + q4count m
           pb := pb + paulis run; pa := pa + paulis m
-      tb := tb + b; ta := ta + a
+        -- the ceiling, on the same body with boundaries removed
+        fa := fa + q4count (mergeCliffords (flatRots g.body))
+      tb := tb + b; ta := ta + a; tf := tf + fa
       let nm := ((path.splitOn "/").getLast!).replace ".prog" ""
-      IO.println s!"  {nm}: pi/4 {b} -> {a}"
+      IO.println s!"  {nm}: pi/4 {b} -> {a}   (ceiling {fa})"
   IO.println ""
   IO.println s!"straight-line runs examined : {runs}"
   IO.println s!"pi/4 rotations  BEFORE      : {tb}"
   IO.println s!"pi/4 rotations  AFTER       : {ta}"
   IO.println s!"pi/4 REMOVED                : {tb - ta}"
   IO.println s!"free Pauli frames  {pb} -> {pa}"
+  IO.println ""
+  IO.println s!"CEILING if every structure boundary were crossable : {tf}"
+  IO.println s!"  extra pi/4 that boundary-crossing could remove   : {ta - tf}"
