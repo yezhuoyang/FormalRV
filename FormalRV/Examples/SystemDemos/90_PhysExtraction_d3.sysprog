@@ -1,0 +1,63 @@
+# ⚠⚠ 2026-09-04: THE 16 `release_route` / `free_patch` LINES WERE DELETED WITH THEIR OPCODES.
+#   Both constructors left `SysOpKind` on the owner's instruction - they are not system-layer
+#   instructions.  Their own docstrings claimed `peak_routes` / `peak_qubits` would never come
+#   down without them; both claims were false.  `peakLive` closes a site on `SysOp.consumes`,
+#   never on an opcode, and a route leaves `peakOf wRoute` when its WINDOW closes.  This was the
+#   ONLY listing in the tree that carried either.
+# 90_PhysExtraction_d3 — SYNDROME EXTRACTION AT THE PHYSICAL LEVEL.  GENERATED; regenerate
+#   with scripts/EmitPhysExtraction.lean.
+#
+# ⚠ EVERY SITE HERE IS A PHYSICAL QUBIT, not a code patch — that is what `space=phys` says.
+#   Data qubits 0..8 are the [[9,1,3]] rotated surface patch; 8 syndrome
+#   ancillas start at 9 and EACH IS ALLOCATED BY A SYSTEM CALL before use.
+#
+# ⚠ A TWO-QUBIT GATE IS ONLY PERMITTED BETWEEN QUBITS A `route` HAS BROUGHT TOGETHER, so each
+#   check routes its ancilla with its whole support before emitting a single CNOT.
+#
+# ★ THE LOOP BOUND IS THE PARAMETER `R`, not a literal.  This listing is the SAME SIZE at
+#   R = 3 and at R = 4096 — the property `nodes_independent_of_bounds` states.  A compressor
+#   over a flat listing could never produce it: it recovers a literal period, never `R`.
+# ★ TIMES BELOW ARE REAL TIME.  The schedule is computed in surface-code cycles and
+#   converted ONCE, here, at the machine's declared cycle duration: 1 cycle = 1 µs
+#   (SYSTEM_MODEL_ASSUMPTIONS.md; ge2021_cycle_time_us = 1; ftq_vm cycle_ns = 1000),
+#   so a cycle count and its µs figure share a numeral.  ⚠ THE UNIT IS THE CLAIM.
+# cycle = 1000 ns
+# schedule d=3 react=10 factories=1
+# holds gate1q=1 gate2q=3 measure=3 transit=3 request_ancilla=1 request_magic=5 decode_syndrome=3 pauli_frame_update=1
+for 0 <= r < R every 252 µs:
+  @r*252 + 4 µs  H  ancilla[0]
+  @r*252 + 17 µs  CNOT  ancilla[0], data[1]
+  @r*252 + 20 µs  CNOT  ancilla[0], data[2]
+  @r*252 + 23 µs  measure  basis=Z  ancilla[0]
+  @r*252 + 30 µs  H  ancilla[1]
+  @r*252 + 49 µs  CNOT  ancilla[1], data[0]
+  @r*252 + 52 µs  CNOT  ancilla[1], data[1]
+  @r*252 + 55 µs  CNOT  ancilla[1], data[3]
+  @r*252 + 58 µs  CNOT  ancilla[1], data[4]
+  @r*252 + 61 µs  measure  basis=Z  ancilla[1]
+  @r*252 + 68 µs  H  ancilla[2]
+  @r*252 + 87 µs  CNOT  ancilla[2], data[4]
+  @r*252 + 90 µs  CNOT  ancilla[2], data[5]
+  @r*252 + 93 µs  CNOT  ancilla[2], data[7]
+  @r*252 + 96 µs  CNOT  ancilla[2], data[8]
+  @r*252 + 99 µs  measure  basis=Z  ancilla[2]
+  @r*252 + 106 µs  H  ancilla[3]
+  @r*252 + 119 µs  CNOT  ancilla[3], data[6]
+  @r*252 + 122 µs  CNOT  ancilla[3], data[7]
+  @r*252 + 125 µs  measure  basis=Z  ancilla[3]
+  @r*252 + 144 µs  CNOT  data[0], ancilla[4]
+  @r*252 + 147 µs  CNOT  data[3], ancilla[4]
+  @r*252 + 150 µs  measure  basis=X  ancilla[4]
+  @r*252 + 175 µs  CNOT  data[1], ancilla[5]
+  @r*252 + 178 µs  CNOT  data[2], ancilla[5]
+  @r*252 + 181 µs  CNOT  data[4], ancilla[5]
+  @r*252 + 184 µs  CNOT  data[5], ancilla[5]
+  @r*252 + 187 µs  measure  basis=X  ancilla[5]
+  @r*252 + 212 µs  CNOT  data[3], ancilla[6]
+  @r*252 + 215 µs  CNOT  data[4], ancilla[6]
+  @r*252 + 218 µs  CNOT  data[6], ancilla[6]
+  @r*252 + 221 µs  CNOT  data[7], ancilla[6]
+  @r*252 + 224 µs  measure  basis=X  ancilla[6]
+  @r*252 + 243 µs  CNOT  data[5], ancilla[7]
+  @r*252 + 246 µs  CNOT  data[8], ancilla[7]
+  @r*252 + 249 µs  measure  basis=X  ancilla[7]

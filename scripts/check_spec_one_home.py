@@ -23,6 +23,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 EX = ROOT / "FormalRV" / "QParamSpec"
+EX_EXTRA = ROOT / "FormalRV" / "Examples"
 
 HOME = {
     "SProp inductive":  ("Core/SpecAst.lean", re.compile(r"^inductive\s+SProp\b", re.M)),
@@ -44,7 +45,7 @@ BANNED = {
 
 
 def lean_files():
-    return sorted(p for p in EX.rglob("*.lean"))
+    return sorted(p for p in list(EX.rglob("*.lean")) + list(EX_EXTRA.rglob("*.lean")))
 
 
 def self_test():

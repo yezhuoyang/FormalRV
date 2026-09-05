@@ -38,8 +38,9 @@
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
-import FormalRV.QParamSpec.Grover
-import FormalRV.QParamSpec.Corpus.Rail
+import FormalRV.Examples.Grover.GadgetSpec
+import FormalRV.QParamSpec.Basis.Rail
+open FormalRV.QParamSpec.BasisCostAlgebra
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -48,8 +49,8 @@ namespace FormalRV.QParamSpec.CorpusArithResourceSmall
 
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.CorpusRail
-open FormalRV.QParamSpec.Grover
+open FormalRV.QParamSpec.BasisRail
+open FormalRV.Examples.Grover.Spec
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam
 
@@ -210,7 +211,7 @@ theorem mmAcc_cost (B F : Nat) (env : List (String × Nat)) :
   show (FormalRV.QParam.unrollAsc
           (fun k => FormalRV.QParam.elabAt mmG [] (F+6) (("k", 0+k) :: env)
             (mmAccCell B)) B).costN? 0 env [] = _
-  rw [FormalRV.QParamSpec.Grover.cost_unrollAsc_const env [] 0 { cliff := 3 } (fun _ => rfl) B]
+  rw [FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_const env [] 0 { cliff := 3 } (fun _ => rfl) B]
   simp [Nat.mul_comm]
 
 theorem mmAcc_specCostOK (F : Nat) (c : Ctx) (B : Nat)
@@ -1322,7 +1323,7 @@ missing lemma decays two ways, and BOTH happened on the same day:
   these gadgets CALL THEMSELVES (`phPhaseWalkSkeleton` twice per level, `ulGrayWalk` likewise),
   there is no loop constructor anywhere in them, and the tree has NO cost rule for self-recursion.
   ⚠ **THE SECOND, "INDEPENDENT" BLOCKER IS GONE**: the recorded need for `Nat.cast_sub` under
-  `1 ≤ 2^d` on `toffoli: 2*(2^d - 1)` is discharged by `CorpusRail.valN_sub`, and the spec column
+  `1 ≤ 2^d` on `toffoli: 2*(2^d - 1)` is discharged by `BasisRail.valN_sub`, and the spec column
   `specCostOK` for `phPhaseWalkSkeleton` is provable PARAMETRICALLY in `d` today.
   ★ CONCRETE-depth rows for both files close by plain `rfl` right now.
 

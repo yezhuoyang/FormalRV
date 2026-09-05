@@ -289,6 +289,24 @@ theorem quarterRotX_amplitudes_differ : ((1 + I)/4 : ℂ) ≠ ((-1 + I)/4 : ℂ)
 
 /-! ## §5. ⚠ THE GENERAL AXIS — A DERIVATION, **NOT A THEOREM**.
 
+⚠⚠⚠ **SUPERSEDED 2026-09-01 — `QParamPPM/QuarterRotGeneral.lean` PROVES THE GENERAL AXIS.**  Read
+that file, not this sketch, for what is established.  Two things below are now known to be wrong:
+
+  * "★★ EVERY STEP BELOW WAS CHECKED NUMERICALLY" is still true, and the sketch is still only a
+    sketch — but the conclusion it works toward is a THEOREM now, at arbitrary dimension.
+  * ⚠ THE CLOSING ESTIMATE IS WRONG.  It says a Lean proof needs `P⊗Z` and `I⊗X` "as matrices over
+    `Fin (2^(n+1))` with the high/low split".  **It needs no tensor structure at all.**  The four
+    branches follow from five EQUATIONS between the measured Pauli `A`, the ancilla `X` (`B`) and
+    the correction `C`, plus one equation pinning the prepared state — so the dimension, the number
+    of Pauli factors, and the high/low split never enter the proof.  What the tensor plumbing is
+    still needed for is discharging those five equations at a general `P ⊗ Z`; `QuarterRotGeneral`
+    §4 discharges them for the two axes below, which is the anti-vacuity, and the general instance
+    is the one remaining piece.
+
+★ THE SKETCH IS KEPT BECAUSE IT IS THE PHYSICS.  Step 3 explains WHY the parity is the right
+correction; the general theorem proves it, and does not replace the explanation.
+
+
 §2 and §4 prove the gadget at the `Z` and `X` axes, which between them cover `H`.  The MULTI-FACTOR
 axis (`Z⊗X`, what `cxRotsSym` emits and therefore what every `CX` needs) is **not proved** — it is
 validated numerically only (`validate_ppm_quarter_arm.py` §A, 680/680 at 1/2/3 data qubits, both

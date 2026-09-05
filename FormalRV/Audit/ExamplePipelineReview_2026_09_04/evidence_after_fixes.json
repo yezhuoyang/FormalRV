@@ -1,0 +1,90 @@
+{
+  "merge_measures_requested_pauli": {
+    "requested": "Z0 Z1 Z2",
+    "emitted": "CZ ladder on 0,1,2, ancilla read in X",
+    "bare_check": "CNOT onto the surgery ancilla"
+  },
+  "placement_survives_a_call": {
+    "call": "gidneyAddNoCarry(D, ..., rv_database + dlogBase, ...)",
+    "callee_leaf": "LogicData[rv_database + ...]"
+  },
+  "guarded_blocks_survive": {
+    "guarded_statements": 36,
+    "outer_guard": "when c[g*12,g*12 + 3):"
+  },
+  "y_plus_is_prepared": {
+    "seed": "H then S on one physical qubit",
+    "grow_rounds": 3,
+    "factory_used": false
+  },
+  "ppm_records_are_ssa": {
+    "writes": 6,
+    "distinct": 6
+  },
+  "nested_loop_ancillas_disjoint": {
+    "expression": "0+0+i\u00b7((2^(k-1-0)-1)\u00b76)+0+(S-1)\u00b76+0",
+    "k": 3,
+    "first_preparation_per_trip": [
+      [
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        2,
+        6
+      ],
+      [
+        0,
+        3,
+        12
+      ],
+      [
+        1,
+        1,
+        18
+      ]
+    ]
+  },
+  "magic_count_is_a_bound": {
+    "expression": "W1\u00b7((w1-1)\u00b7((2^(w1-1)-1)\u00b77)+(D-1)\u00b714)",
+    "declared": 56,
+    "powerProduct_T_states_alone": 28
+  },
+  "unbounded_column_is_a_sum": {
+    "expression": "(\u03a3 rv_i < n . (\u03a3 rv_s < rv_i . tSynth[rv_i-rv_s+2]+(tSynth[rv_i-rv_s+2]+tSynth[rv_i-rv_s+2])))"
+  },
+  "factory_workspace_rebased": {
+    "port": "k*7533 + 138:k*7533 + 146",
+    "workspace": "k*7533 + 147:k*7533 + 965"
+  },
+  "decode_after_production": {
+    "decoder_start_ns": 25050,
+    "last_input_ready_ns": 25050,
+    "slack_ns": 0
+  },
+  "loop_period_is_binder_free": {
+    "expression": "25",
+    "period_ns": 25,
+    "active_iteration_duration_ns": 25
+  },
+  "lookup_width_must_fit": {
+    "condition": "W <= pieceCount(bits, gSep)*gSep",
+    "rejected_witness_W": 8,
+    "largest_admissible_W": 6,
+    "out_of_band_target": 29
+  },
+  "zero_half_width_excluded": {
+    "callers": [
+      "gLaRunwayAt",
+      "ge2021Unlookup"
+    ],
+    "requirement": "1 < w",
+    "callee_domain": "powerProduct requires 0 < k"
+  },
+  "outcome_names_its_record": {
+    "caller": "c[cb + i]",
+    "producer": "c[cb + i]"
+  }
+}

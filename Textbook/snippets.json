@@ -149,43 +149,43 @@
     },
     {
       "id": "dj-cost",
-      "file": "FormalRV/QParamSpec/DJ.lean",
+      "file": "FormalRV/Examples/DJ/GadgetSpec.lean",
       "decl": "djCost",
       "_why": "Ch.2 — the R line, quoted. Do NOT paraphrase this: the obvious paraphrase ('2n+2 Hadamards') is wrong."
     },
     {
       "id": "dj-r-count",
-      "file": "FormalRV/QParamSpec/DJ.lean",
+      "file": "FormalRV/Examples/DJ/GadgetSpec.lean",
       "decl": "dj_R_count",
       "_why": "Ch.2 / Ch.10 — R has NO side condition: the resource path is independent of the semantic one."
     },
     {
       "id": "dj-final",
-      "file": "FormalRV/QParamSpec/DJ.lean",
+      "file": "FormalRV/Examples/DJ/GadgetSpec.lean",
       "decl": "dj_decides_constancy_final",
       "_why": "Ch.2 — the destination: what the whole chapter is building toward."
     },
     {
       "id": "dj-obligations",
-      "file": "FormalRV/QParamSpec/DJ.lean",
+      "file": "FormalRV/Examples/DJ/GadgetSpec.lean",
       "decl": "DJObligations",
       "_why": "Ch.8 — the five spec categories as fields of a Prop-valued structure."
     },
     {
       "id": "vac-loopslive",
-      "file": "FormalRV/QParamSpec/DJ.lean",
+      "file": "FormalRV/Examples/DJ/GadgetSpec.lean",
       "decl": "loopsLive_is_vacuous_on_the_elaborated_term",
       "_why": "Ch.9 — a repository that PROVES its own guard vacuous. The strongest single example in the book."
     },
     {
       "id": "vac-w-satisfiable",
-      "file": "FormalRV/QParamSpec/DJ.lean",
+      "file": "FormalRV/Examples/DJ/GadgetSpec.lean",
       "decl": "dj_W_is_satisfiable",
       "_why": "Ch.9 — the positive control: something satisfies W, so the other four lines are not empty."
     },
     {
       "id": "vac-rknown-pin",
-      "file": "FormalRV/QParamSpec/Grover.lean",
+      "file": "FormalRV/Examples/Grover/GadgetSpec.lean",
       "decl": "grover_symbolic_cost_needs_no_rknown_pin",
       "_why": "Ch.9 — the permissive-constant trap, and its closure. ⚠ RENAMED 2026-08-17 (was grover_rknown_pin_reopens_the_symbolic_cost) AND ITS MEANING INVERTED: it used to record that pinning a loop bound in `rknown` bought a green R_holds; it now records that the `.inv` widening closed that hole, so the pin buys nothing. The docstring still narrates the original defect, which is the part Ch.9 teaches from. Caught by `extract.py` refusing to resolve the old name — exactly the drift this pipeline exists to catch."
     },
@@ -203,7 +203,7 @@
     },
     {
       "id": "vac-shor-r-false",
-      "file": "FormalRV/QParamSpec/Shor.lean",
+      "file": "FormalRV/Examples/Shor/GadgetSpec.lean",
       "decl": "shor_R_holds_is_false",
       "_why": "Ch.9 — REFUTED, not unproved. A negative result stated as a theorem."
     },
@@ -337,7 +337,7 @@
     },
     {
       "id": "ma-w",
-      "file": "FormalRV/QParamSpec/MeasAdder.lean",
+      "file": "FormalRV/Examples/MeasAdder/GadgetSpec.lean",
       "decl": "measAdder_W",
       "_why": "Ch.12 - the measured adder's admissibility hypothesis."
     },
@@ -1189,43 +1189,43 @@
     },
     {
       "id": "dj-w",
-      "file": "FormalRV/QParamSpec/DJ.lean",
+      "file": "FormalRV/Examples/DJ/GadgetSpec.lean",
       "decl": "dj_W",
       "_why": "Ch.8 - five clauses, each annotated with the degeneracy it excludes."
     },
     {
       "id": "dj-w-satisfiable",
-      "file": "FormalRV/QParamSpec/DJ.lean",
+      "file": "FormalRV/Examples/DJ/GadgetSpec.lean",
       "decl": "dj_W_is_satisfiable",
       "_why": "Ch.8 - the positive control on W."
     },
     {
       "id": "dj-w-violated",
-      "file": "FormalRV/QParamSpec/DJ.lean",
+      "file": "FormalRV/Examples/DJ/GadgetSpec.lean",
       "decl": "djEnvOverflow_violates_exactly_W5",
       "_why": "Ch.8 - the attributable negative control."
     },
     {
       "id": "dj-s",
-      "file": "FormalRV/QParamSpec/DJ.lean",
+      "file": "FormalRV/Examples/DJ/GadgetSpec.lean",
       "decl": "dj_S",
       "_why": "Ch.8 - the right-hand side branches on the secret."
     },
     {
       "id": "dj-a",
-      "file": "FormalRV/QParamSpec/DJ.lean",
+      "file": "FormalRV/Examples/DJ/GadgetSpec.lean",
       "decl": "dj_A",
       "_why": "Ch.8 - three clauses, including one that makes the honesty refutable."
     },
     {
       "id": "dj-n-moves",
-      "file": "FormalRV/QParamSpec/DJ.lean",
+      "file": "FormalRV/Examples/DJ/GadgetSpec.lean",
       "decl": "dj_N_moves",
       "_why": "Ch.8 - N as a GUARD on S, not an instance of it."
     },
     {
       "id": "loopslive-vacuous",
-      "file": "FormalRV/QParamSpec/DJ.lean",
+      "file": "FormalRV/Examples/DJ/GadgetSpec.lean",
       "decl": "loopsLive_is_vacuous_on_the_elaborated_term",
       "_why": "Ch.8 - the record's own anti-vacuity field, vacuous."
     }

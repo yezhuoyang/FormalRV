@@ -107,12 +107,61 @@ def headerTablesOf (src : String) : List String × List String := Id.run do
       inDef := false
   return (amps.eraseDups, defs)
 
+/-- ★★★ **THE `Examples/` SUBJECT FOLDER — THE ONE PLACE THAT KNOWS WHERE AN EXAMPLE LIVES.**
+
+⚠⚠⚠ **THE FALLBACK BELOW WAS A DIRECTORY THAT DOES NOT EXIST, AND `dstOf` STILL IS ONE.**
+`srcOf` fell through to `FormalRV/QParamSpec/Basis/{subject}/{nm}.prog` and `dstOf` to
+`FormalRV/PPM/Examples/{nm}.qppm`; neither path is on disk — `FormalRV/Examples/README.md` moved
+every example into its own folder.  This file's own header states the consequence: *"a stale entry
+does not fail loudly — it reads as a missing source, which the emitter reports and SKIPS, so the
+artifact silently keeps its old contents."*  Measured 2026-09-02 on the OCaml port of this very
+table (`compiler/lib/progc.ml`), which had the same two stale fallbacks: **15 of 22 units refused
+for "no `.prog`" and 3 more had no artifact to compare.**  With the table repaired, every unit
+resolves and the only refusals left are the two REAL ones (`50_Shor`, `ex_Shor`).
+
+★ `srcOf` and `dstOf` are now both DERIVED from this function, which is the structural answer to
+this file's repeated "they are DUALS and must stay duals": adding an example is ONE line here, and
+the two cannot be edited apart. -/
+def subjectOf (nm : String) : String :=
+  -- ★ an exercise `ex_X` lives in subject `X` — `ex_DJ` compiles `Examples/DJ/DJ.prog`
+  if nm.startsWith "ex_" then (nm.drop 3).toString
+  else if nm == "01_primer" then "Primer"
+  else if nm == "10_DJ" then "DJ"
+  else if nm == "20_Grover" then "Grover"
+  else if nm == "30_MeasAdder" then "MeasAdder"
+  else if nm == "40_Lookup" then "Lookup"
+  else if nm == "50_Shor" then "Shor"
+  else if nm == "cuccaro" then "Cuccaro"
+  else if nm == "gidney" then "Gidney"
+  else if nm == "modmult" then "ModMult"
+  else if nm == "90_Pauli" then "Pauli"
+  else if nm == "91_PauliSeq" then "PauliSeq"
+  else if nm == "92_PauliLoop" then "PauliLoop"
+  else if nm == "93_PauliCond" then "PauliCond"
+  else if nm == "94_PauliCall" then "PauliCall"
+  -- the three PAPERS are a separate lane under `Audit/<Paper>/`
+  else if nm == "60_GE2021" then "GidneyEkera2021"
+  else if nm == "70_Gidney2025" then "Gidney2025"
+  else if nm == "80_CainXu2026" then "CainXu2026"
+  else nm
+
+/-- The three PAPER units live under `FormalRV/Audit/<Paper>/` beside the proofs that audit them.
+`Examples/README.md`: *"`FormalRV/Audit/` is a separate lane and is not part of this tree."* -/
+def isPaper (nm : String) : Bool :=
+  nm == "60_GE2021" || nm == "70_Gidney2025" || nm == "80_CainXu2026"
+
+/-- The directory every DERIVED artifact of `nm` is written to. -/
+def unitDir (nm : String) : String :=
+  if isPaper nm then s!"FormalRV/Audit/{subjectOf nm}" else s!"FormalRV/Examples/{subjectOf nm}"
+
 /-- ★ WHERE EACH PROGRAM LIVES.  The corpus is NOT one directory: the arithmetic libraries sit
 beside the code they belong to, and `Exercise/` is a separate lineage.
 
-⚠ THE CORPUS MOVED.  `FormalRV/QParamSpec/QParam/*.prog` became
-`FormalRV/QParamSpec/Corpus/<Subject>/*.prog`.  The emitter kept pointing at the old directory and
-wrote NOTHING — no error, just an empty run, because a missing source reads as empty text. -/
+⚠ THE CORPUS MOVED — TWICE.  `FormalRV/QParamSpec/QParam/*.prog` became
+`FormalRV/QParamSpec/Basis/<Subject>/*.prog`, and that became `FormalRV/Examples/<Subject>/*.prog`.
+BOTH earlier directories are gone from disk.  The emitter kept pointing at the old one and wrote
+NOTHING — no error, just an empty run, because a missing source reads as empty text.  The routing
+now goes through `subjectOf` above, so there is one place to move next time. -/
 -- ⚠⚠⚠ **THE THREE PAPERS LEFT THE CORPUS — AND THIS ROUTING HAS NOW BEEN REVERTED THREE TIMES.**
 --   On the owner's instruction the paper artifacts live beside the proofs that audit them:
 --       FormalRV/Audit/GidneyEkera2021/60_GE2021.{prog,qppm}
@@ -130,29 +179,26 @@ wrote NOTHING — no error, just an empty run, because a missing source reads as
 def srcOf (nm : String) : String :=
   if nm == "cuccaro" then "FormalRV/Arithmetic/Cuccaro/cuccaro.prog"
   else if nm == "gidney" then "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog"
-  else if nm == "30_MeasAdder" then "FormalRV/Arithmetic/MeasuredAdder/30_MeasAdder.prog"
+  else if nm == "30_MeasAdder" then "FormalRV/Examples/MeasAdder/30_MeasAdder.prog"
   else if nm == "60_GE2021" then "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog"
   else if nm == "70_Gidney2025" then "FormalRV/Audit/Gidney2025/70_Gidney2025.prog"
   else if nm == "80_CainXu2026" then "FormalRV/Audit/CainXu2026/80_CainXu2026.prog"
+  -- ⚠⚠ **`50_Shor` LEFT THE CORPUS FOR `Audit/Vanilla/` AND THIS TABLE DID NOT FOLLOW.**  It still
+  --   read `Corpus/Shor/50_Shor.prog`, a directory that does not exist (`Corpus/` holds only
+  --   DJ Grover Lookup MeasAdder Primer Small).  Per this file's own warning above, a stale entry
+  --   "does not fail loudly — it reads as a missing source, which the emitter reports and SKIPS":
+  --   so `50_Shor.qppm` was never written, and would NOT have been written even once the compiler
+  --   stopped refusing the program.  Two independent causes, one silent symptom.
+  else if nm == "50_Shor" then "FormalRV/Audit/Vanilla/50_Shor.prog"
   else if nm == "modmult" then "FormalRV/Arithmetic/ModMult/modmult.prog"
-  else if nm.startsWith "ex_" then s!"Exercise/programs/{nm.drop 3}.prog"
+  -- ★ The exercise suite moved into `FormalRV/Examples/<Name>/` with everything else
+  --   belonging to that example; `Exercise/programs/` no longer exists.
+  else if nm.startsWith "ex_" then s!"FormalRV/Examples/{nm.drop 3}/{nm.drop 3}.prog"
   -- ★ THE THREE PAPERS — under `Audit/<Paper>/`, not under the corpus.
   else if nm == "60_GE2021" then "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog"
   else if nm == "70_Gidney2025" then "FormalRV/Audit/Gidney2025/70_Gidney2025.prog"
   else if nm == "80_CainXu2026" then "FormalRV/Audit/CainXu2026/80_CainXu2026.prog"
-  else
-    let subject :=
-      -- ★ the small Pauli-only test pairs — the fragment the EXACT meta theory carries end to end
-      if nm.startsWith "90_" || nm.startsWith "91_" || nm.startsWith "92_"
-         || nm.startsWith "93_" || nm.startsWith "94_" then "Small"
-      else if nm == "01_primer" then "Primer"
-      else if nm == "10_DJ" then "DJ"
-      else if nm == "20_Grover" then "Grover"
-      else if nm == "30_MeasAdder" then "MeasAdder"
-      else if nm == "40_Lookup" then "Lookup"
-      else if nm == "50_Shor" then "Shor"
-      else "Lookup"
-    s!"FormalRV/QParamSpec/Corpus/{subject}/{nm}.prog"
+  else s!"FormalRV/Examples/{subjectOf nm}/{nm}.prog"
 
 /-- ★★★ **WHERE EACH ARTIFACT IS WRITTEN — the dual of the source lookup, and it must stay its dual.**
 
@@ -170,11 +216,15 @@ parses, it renders, `CheckQppmSpecs` accepts it.  Only a comparison against the 
 ⚠ Keyed on the SAME names as `srcOf`.  **If you add a program, add it to BOTH.**  A previous
 version of this function was removed by a concurrent session and the defect reappeared within the
 hour. -/
-def dstOf (nm : String) : String :=
-  if nm == "60_GE2021" then "FormalRV/Audit/GidneyEkera2021/60_GE2021.qppm"
-  else if nm == "70_Gidney2025" then "FormalRV/Audit/Gidney2025/70_Gidney2025.qppm"
-  else if nm == "80_CainXu2026" then "FormalRV/Audit/CainXu2026/80_CainXu2026.qppm"
-  else s!"FormalRV/PPM/Examples/{nm}.qppm"
+def dstOf (nm : String) : String := s!"{unitDir nm}/{nm}.qppm"
+
+/-- ⚠⚠ **THE TWO LOWER LAYERS HAD NO TABLE AT ALL**, which is why ten `Examples/` folders held a
+`.qppm` and no `.qec`: nothing named where the file was supposed to go, so nobody ran the
+compiler for them.  The OCaml driver's `lower` subcommand writes through the same convention. -/
+def qecOf (nm : String) : String := s!"{unitDir nm}/{nm}.qec"
+
+/-- The physical system listing compiled from `qecOf nm`. -/
+def sysprogOf (nm : String) : String := s!"{unitDir nm}/{nm}.sysprog"
 
 /-! ## THE IO RESOLVERS — ⚠ RESTORED 2026-08-25, SIX SCRIPTS WERE DEAD WITHOUT THEM
 
@@ -187,6 +237,29 @@ with `unknown identifier`, i.e. every audit they perform had silently stopped ru
 
 ★ They are thin wrappers over `srcOf`/`dstOf` on purpose: the location table stays in ONE place, and
 a resolver that searched instead of consulting it would be a second, drifting copy. -/
+
+/-- ★★★ **THE CORPUS — ONE LIST, AND EVERY PRODUCER AND CHECKER READS IT.**
+
+⚠⚠ THIS EXISTS BECAUSE EIGHT `scripts/Check*.lean` EACH CARRIED THEIR OWN COPY, and every one of
+them had drifted.  Measured 2026-09-01: the emitter wrote 22 units while `CheckQppmRoundTrip`,
+`CheckQppmSpecs`, `CheckQppmClauseTransfer` and `CheckQppmSpecParse` each listed 14 — so `50_Shor`,
+`ex_Shor`, `80_CainXu2026` and the whole `9x` Pauli ladder were emitted and **never checked by any
+gate**.  ⚠ SEVEN OF THE EIGHT ALSO READ A HARDCODED `FormalRV/PPM/Examples/{nm}.qppm` while `dstOf`
+had long since routed the three PAPERS to `Audit/<Paper>/` — so their `60_GE2021` and
+`70_Gidney2025` rows were about two abandoned orphans, not about the shipping artifacts.
+
+★ A hand-written list per script cannot answer "is every artifact checked?": the units it omits are
+exactly the ones nothing looks at, and an omission is invisible because the report only counts the
+units it was given.  Adding a program to `srcOf`/`dstOf` now adds it to every gate.
+
+⚠ A CHECKER MAY DELIBERATELY COVER A SUBSET — but it must then say so by FILTERING this list, not
+by retyping a shorter one, so the omission is visible as a filter rather than as an absence. -/
+def corpusUnits : List String :=
+  [ "01_primer", "10_DJ", "20_Grover", "30_MeasAdder", "40_Lookup", "50_Shor"
+  , "60_GE2021", "70_Gidney2025", "80_CainXu2026"
+  , "cuccaro", "gidney", "modmult"
+  , "ex_DJ", "ex_Grover", "ex_Lookup", "ex_MeasAdder", "ex_Shor"
+  , "90_Pauli", "91_PauliSeq", "92_PauliLoop", "93_PauliCond", "94_PauliCall" ]
 
 /-- The `.prog` behind an artifact name, as a path that exists.  ⚠ NAMES BOTH CANDIDATES on a miss:
 a silent fallback is how a stale binding looks like a fresh one.

@@ -17,15 +17,16 @@
 -/
 import FormalRV.QParamPPM.Render
 import FormalRV.QParamPPM.File
+import FormalRV.QParamSpecPPM.SourceSpecs
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamPPM
-open FormalRV.QParamPPM
+open FormalRV.QParamSpecPPM.SourceSpecs
 
-def corpus : List String :=
-  [ "01_primer", "10_DJ", "20_Grover", "30_MeasAdder", "40_Lookup", "60_GE2021", "70_Gidney2025"
-  , "cuccaro", "gidney", "modmult"
-  , "ex_DJ", "ex_Grover", "ex_Lookup", "ex_MeasAdder" ]
+/-- ⚠⚠ **THIS WAS A HAND-WRITTEN LIST OF 14 AND THE EMITTER WRITES 22.**  `50_Shor`, `ex_Shor`,
+`80_CainXu2026` and the `9x` ladder were emitted and round-tripped by NOTHING.  It now reads the
+one corpus list, so a program added to `srcOf`/`dstOf` is checked here automatically. -/
+def corpus : List String := corpusUnits
 
 /-- First index at which two line lists differ, with both sides. -/
 def firstDiff (a b : List String) : Option (Nat × String × String) :=
@@ -37,7 +38,14 @@ def firstDiff (a b : List String) : Option (Nat × String × String) :=
   go 0 a b
 
 def checkOne (nm : String) : IO Bool := do
-  let txt ← IO.FS.readFile s!"FormalRV/PPM/Examples/{nm}.qppm"
+  -- ⚠⚠⚠ **THIS READ A HARDCODED `FormalRV/PPM/Examples/{nm}.qppm` AND THE PAPERS DO NOT LIVE THERE.**
+  --   `dstOf` routes `60_GE2021`, `70_Gidney2025` and `80_CainXu2026` to `Audit/<Paper>/`; this
+  --   script kept reading the OLD directory, where two abandoned copies from 2026-08-29 still sat.
+  --   So the gate reported on artifacts the emitter had stopped writing — and reported them FAILING,
+  --   because git had re-checked those orphans out with CRLF.  The shipping artifacts were checked
+  --   by nothing at all.  `resolveQppm` consults the same table the emitter writes through, so the
+  --   two cannot address different files again.
+  let txt ← IO.FS.readFile (← resolveQppm nm)
   match Parser.parseFile txt with
   | .error e =>
       IO.println s!"  FAIL  {nm}: REFUSED BY ITS OWN READER — {(e.take 90)}"

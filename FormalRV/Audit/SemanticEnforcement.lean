@@ -47,7 +47,7 @@
 import FormalRV.Audit.Gidney2025.Resource.Bindings
 import FormalRV.Audit.GidneyEkera2021.SemanticProof
 import FormalRV.Audit.CainXu2026.SemanticProof
-import FormalRV.QParamSpec.Corpus.Rail
+import FormalRV.QParamSpec.Basis.Rail
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -56,7 +56,7 @@ namespace FormalRV.Audit.SemanticEnforcement
 
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.CorpusRail
+open FormalRV.QParamSpec.BasisRail
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom
 open Matrix

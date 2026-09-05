@@ -98,6 +98,11 @@ theorem gexpr_eval_congr : ∀ (e : GExpr), e.arrSyms = [] →
           = (if p.eval env y < q.eval env y then a.eval env y else b.eval env y)
       rw [ihp h.1.1.1 env x y, ihq h.1.1.2 env x y, iha h.1.2 env x y, ihb h.2 env x y]
   | idx n i _ => intro h; exact absurd h (by simp [GExpr.arrSyms])
+  -- ★ A RECORD BAND NAMES AN ARRAY TOO — the RESERVED key `recRegsArr` its contents come from
+  --   (`GateLang.lean`, `GExpr.recBand`).  So `arrSyms = []` is impossible for it, exactly as for
+  --   `.idx`, and the hypothesis is again absurd.  ⚠ That is not a technicality: were the arm to
+  --   hide the key, this theorem would be FALSE of it — the value moves when the `ArrEnv` does.
+  | recBand lo hi st _ _ _ => intro h; exact absurd h (by simp [GExpr.arrSyms])
 
 /-- The `GPred` companion. -/
 theorem gpred_eval_congr : ∀ (p : GPred), p.arrSyms = [] →

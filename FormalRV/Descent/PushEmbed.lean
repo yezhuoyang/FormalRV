@@ -88,6 +88,11 @@ def GExpr.avoidsVar (v : String) : GExpr → Bool
   --   known statically, so a `v` occurring anywhere can be read.
   | .ifLt x y a b =>
       GExpr.avoidsVar v x && GExpr.avoidsVar v y && GExpr.avoidsVar v a && GExpr.avoidsVar v b
+  -- ⚠ A RECORD BAND (`GExpr.recBand`, `00_GRAMMAR.md` §7) reads all three of its index
+  --   expressions — `lo` and `stride` place every bit and `hi` fixes how many there are — so
+  --   "avoids" is again forced to mean avoiding all of them.
+  | .recBand lo hi st =>
+      GExpr.avoidsVar v lo && GExpr.avoidsVar v hi && GExpr.avoidsVar v st
 
 /-- **The program contains no `embed`.**  The post-condition of the pass. -/
 def Circ.embedFree : Circ → Bool
@@ -252,6 +257,11 @@ theorem eval_cons_of_avoidsVar {v : String} {n : Nat} {env : VarEnv} {aenv : Arr
       intro h
       simp only [GExpr.avoidsVar, Bool.and_eq_true] at h
       simp [GExpr.eval, ihx h.1.1.1, ihy h.1.1.2, iha h.1.2, ihb h.2]
+  -- ★ the same, three ways: a 3-way `&&` left-associates, hence `h.1.1 … h.2`.
+  | recBand lo hi st ihlo ihhi ihst =>
+      intro h
+      simp only [GExpr.avoidsVar, Bool.and_eq_true] at h
+      simp [GExpr.eval, ihlo h.1.1, ihhi h.1.2, ihst h.2]
 
 /-- **Controlling a shifted gate = shifting the controlled gate**, with the control shifted too.
     Needed by `R_Ctrl`; `Gate.ctrlBy` is GateLang's own (GateLang.lean:972). -/
@@ -884,6 +894,8 @@ theorem avoidsVar_iff_not_mem_freeVars (v : String) : ∀ e : GExpr,
   | idx nm i ih => simp [GExpr.avoidsVar, GExpr.freeVars, ih]
   | ifLt x y a b ihx ihy iha ihb =>
       simp [GExpr.avoidsVar, GExpr.freeVars, ihx, ihy, iha, ihb, not_or, and_assoc]
+  | recBand lo hi st ihlo ihhi ihst =>
+      simp [GExpr.avoidsVar, GExpr.freeVars, ihlo, ihhi, ihst, not_or, and_assoc]
 
 /-! ## §7. NUMERICAL VALIDATION — exercised on the REAL objects before anything was proved.
 

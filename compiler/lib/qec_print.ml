@@ -1,0 +1,255 @@
+(* ────────────────────────────────────────────────────────────────────────────
+   THE .qec PRINTER.  Term in, ARTIFACT TEXT out.
+
+   ★ THE TEXT IS THE FIRST-CLASS CITIZEN — owner's standing rule.  So this
+   printer's output must be exactly what FormalRV/QParamQEC/ParserProgram.lean
+   reads back: the round-trip (A0b) is what makes every theorem about the term
+   a theorem about the FILE.
+
+   The printed size is O(nodes) and independent of every parameter.  A form you
+   cannot print in a few hundred lines is not parametric, merely compressed.
+   ──────────────────────────────────────────────────────────────────────────── *)
+
+open Gexpr
+
+(* [!] THE PRINTER'S FOLD, AND ONLY THE PRINTER'S.  `Gexpr.norm` collapses an
+   `Add` spine's literals; it is NOT in `Gexpr.fold` because `Ppmc` prints
+   through that one and `progc --check` is 20/22 byte-identical against the
+   Lean emitter.  Value-preserving, so a number this changes was already the
+   same number - only its spelling was hundreds of terms long. *)
+let fold_pr (e : idx) : idx = norm (fold e)
+open Qec_ast
+
+let buf = Buffer.create 65536
+
+let indent n = String.make (2 * n) ' '
+
+let fmt_region : region -> string = function
+  | RCells cs ->
+      "{"
+      ^ String.concat ", " (List.map (fun (a, b) -> "(" ^ pp a ^ "," ^ pp b ^ ")") cs)
+      ^ "}"
+  | RRect (row, c0, w) ->
+      "{row " ^ pp row ^ ", cols " ^ pp c0 ^ " +" ^ pp w ^ "}"
+
+let fmt_band (b : band) : string = "[" ^ pp (fold_pr b.lo) ^ "," ^ pp (fold_pr b.hi) ^ ")"
+
+(** What a guard is conditioned on — `c[0,3)`, `syndrome[0,72)`, or `seam`.
+    ⚠ THE REGISTER IS NAMED, exactly as `decode` names its own.  It printed `c[<idx>]` for every
+      selector, which named a bit in a register the guard had nothing to do with; see
+      `Qec_ast.csel`. *)
+let fmt_csel (sel : Qec_ast.csel list) : string =
+  String.concat ", "
+    (List.map
+       (function
+         | Qec_ast.SelBits (rg, b, _) -> creg_pretty rg ^ fmt_band b
+         | Qec_ast.SelSeam -> "seam")
+       sel)
+
+(** A logical Pauli product, factor by factor: `Z[Q[0][0]]` — the surface form
+    the .qec corpus writes. *)
+let fmt_target (_fam : string) (t : ltarget) : string =
+  String.concat " "
+    (List.map
+       (fun f ->
+         (* ★ THE FACTOR'S OWN FAMILY, not the program's.  An `anc` factor
+            printed as `Q[...]` put two disjoint registers into one address
+            space — A5b failing in the emitted text, not merely unproved. *)
+         Printf.sprintf "%s[%s[%s][%s]]"
+           (Qppm_ast.pkind_pretty f.lkind)
+           f.lfam (pp (fold_pr f.patch)) (pp (fold_pr f.logical)))
+       t)
+
+let fmt_saddr (a : saddr) : string =
+  Printf.sprintf "%s[%s][%s]" a.fam (pp (fold_pr a.blk)) (pp (fold_pr a.log))
+
+let magic_pretty = function MTState -> "|T>" | MCczState -> "|CCZ>"
+
+(* ── Statements.  One line each, in the corpus's own spelling. ────────────── *)
+
+let stmt_lines (fam : string) (s : stmt) : string list =
+  match s with
+  | Alloc (r, b) -> [ "alloc " ^ Qec_ast.areg_pretty r ^ fmt_band b ]
+  | PrepPlus b -> [ "prepare |+> -> ancilla" ^ fmt_band b ]
+  | Request g -> [ "syscall request " ^ fmt_region g ]
+  | MergeOp (t, None) -> [ "merge " ^ fmt_target fam t ]
+  | MergeOp (t, Some m) ->
+      [ Printf.sprintf "%s %s = merge %s with ancilla%s checks ancilla%s -> c%s commuting=%s"
+          m.mty m.mname (fmt_target fam t) (fmt_band m.manc)
+          (fmt_band m.mcheck_anc) (fmt_band m.mout)
+          (if m.mcommuting then "proved" else "required") ]
+  | CondMerge (sel, tt, te) ->
+      [ Printf.sprintf "condmerge on %s ? %s : %s" (fmt_csel sel)
+          (fmt_target fam tt) (fmt_target fam te) ]
+  | MergeBatch ts ->
+      [ "mergebatch " ^ String.concat " & " (List.map (fmt_target fam) ts) ]
+  | Extract (r, None) -> [ "extract rounds=" ^ pp (fold_pr r) ]
+  | Extract (r, Some st) ->
+      [ Printf.sprintf "extract %s rounds=%s%s -> syndrome%s" (fmt_saddr st.eblk) (pp (fold_pr r))
+          (match st.eanc with None -> "" | Some b -> " using ancilla" ^ fmt_band b)
+          (fmt_band st.edst) ]
+  | Split None -> [ "split" ]
+  | Split (Some st) -> [ Printf.sprintf "%s = split %s" (fmt_target fam st.yields) st.sblk ]
+  | Release -> [ "syscall release" ]
+  | Decode (r, None) -> [ "decode rounds=" ^ pp (fold_pr r) ]
+  | Decode (r, Some (rg, b)) ->
+      [ Printf.sprintf "decode rounds=%s %s%s" (pp (fold_pr r)) (creg_pretty rg)
+          (fmt_band b) ]
+  | Magic (k, c, None) -> [ Printf.sprintf "%s magic %s" (pp (fold_pr c)) (magic_pretty k) ]
+  (* ★ THE STATE IS NAMED AND SO IS ITS BLOCK.  `prepare` rather than `magic`,
+     because no factory is involved — the same word the `.qppm` uses. *)
+  | PrepState (PSYPlus, b) ->
+      [ Printf.sprintf "prepare |Y+> -> LogicalAncilla%s" (fmt_band b) ]
+  | Magic (k, c, Some b) ->
+      [ Printf.sprintf "%s magic %s -> LogicalAncilla%s" (pp (fold_pr c)) (magic_pretty k) (fmt_band b) ]
+  (* ★ THE NEW SURFACE FORM.                                            [A4a] *)
+  | Frame t -> [ "frame " ^ fmt_target fam t ]
+  | MeasLogical (f, b) ->
+      [ Printf.sprintf "measure %s[%s[%s][%s]] -> c%s"
+          (Qppm_ast.pkind_pretty f.lkind) f.lfam (pp (fold_pr f.patch))
+          (pp (fold_pr f.logical)) (fmt_band b) ]
+  | PpmRot r ->
+      [ Printf.sprintf
+          "ppmrot(%spi/2^%s) %s with %s magic states rounds=%s ancilla%s c%s"
+          (if r.rneg then "-" else "") (pp (fold_pr r.rexp)) (fmt_target fam r.raxis)
+          (pp (fold_pr r.rmagic)) (pp (fold_pr r.rrounds)) (fmt_band r.ranc)
+          (fmt_band r.rbits) ]
+  | CondFrame (sel, t) ->
+      (* ★ THE SELECTOR NAMES ITS REGISTER, exactly as `decode` above already does.  `frame on
+         c[0,3)` is the XOR-parity of a declared band; `frame on seam` is the open merge's parity,
+         whose bits belong to R2.  It printed `frame on c[<idx>]` for both, which named a bit in a
+         register the guard had nothing to do with — see `Qec_ast.csel`. *)
+      [ Printf.sprintf "frame on %s %s" (fmt_csel sel) (fmt_target fam t) ]
+
+let rec prog_lines (fam : string) (ind : int) (p : prog) : string list =
+  match p with
+  | Skip -> [ indent ind ^ "skip" ]
+  | Stmt s -> List.map (fun l -> indent ind ^ l) (stmt_lines fam s)
+  | Seq (a, b) -> prog_lines fam ind a @ prog_lines fam ind b
+  | ForRange (v, lo, hi, b) ->
+      (indent ind ^ Printf.sprintf "for %s <= %s < %s:" (pp (fold_pr lo)) v (pp (fold_pr hi)))
+      :: prog_lines fam (ind + 1) b
+  (* ★ THE GUARD IS A BLOCK, in the same spelling the `.qppm` uses one layer up —
+     `when <selector>:` and an indented body.  The selector prints its REGISTER,
+     exactly as `frame on c[0,3)` already does. *)
+  | Guard (sel, b) ->
+      (indent ind ^ Printf.sprintf "when %s:" (fmt_csel sel)) :: prog_lines fam (ind + 1) b
+  (* ★ ONE LINE, whatever the callee holds — the printed size of a call IS the
+     parametricity claim made visible. *)
+  | Call (nm, args) ->
+      [ indent ind
+        ^ Qec_ast.call_pretty nm
+            (String.concat ", " (List.map (fun e -> pp (fold_pr e)) args)) ]
+
+(* ── The file. ────────────────────────────────────────────────────────────── *)
+
+let code_lines (c : Code.block) : string list =
+  let head = Printf.sprintf "  %s [[%d,%d,%d]]:" c.Code.name c.Code.n c.Code.k c.Code.d in
+  let stabs = List.map (fun o -> "    stab    " ^ Code.oper_pretty o) c.Code.stabs in
+  let lx = List.mapi (fun i o -> Printf.sprintf "    logX[%d] %s" i (Code.oper_pretty o)) c.Code.log_x in
+  let lz = List.mapi (fun i o -> Printf.sprintf "    logZ[%d] %s" i (Code.oper_pretty o)) c.Code.log_z in
+  (head :: stabs) @ lx @ lz
+
+let render (f : qec_file) : string =
+  Buffer.clear buf;
+  let add s = Buffer.add_string buf s; Buffer.add_char buf '\n' in
+  (* A6a: the codes section is the USER'S declaration, reproduced.  The compiler
+     never invents, widens or renames a code block. *)
+  if f.params <> [] then add ("params  " ^ String.concat ", " f.params);
+  if f.witness <> [] then
+    add ("witness "
+         ^ String.concat ", " (List.map (fun (k, v) -> Printf.sprintf "%s=%d" k v) f.witness));
+  add "";
+  add "codes:";
+  List.iter (fun c -> List.iter add (code_lines c)) f.codes;
+  List.iter
+    (fun (nm, base, factors) ->
+      add (Printf.sprintf
+        "  %s = canonical_product base=%s factors=%d requires=commuting_factors(P) blocks=distinct(family,block) n=sum(n)+1 k=sum(k)-rank(P_mod_base_checks) distance=unclaimed ancillas=1 checks=(base_checks,P*X[a],X[a]) check_signs=decoded_outcomes check_scope=(P*X[a],X[a]) check_prepare=|+> check_read=X split=Z"
+        nm base factors))
+    f.merged_decls;
+  let fam = match f.prog_formals with FFam (x, _, _) :: _ -> x | _ -> "LogicData" in
+  List.iter
+    (fun (g : gadget) ->
+      add "";
+      (* THE `.prog` SHAPE, AND A GADGET DECLARES ITS TOTALS TOO.
+         `20_Grover.prog` writes `gadget groverIterate[q: anc + n - 2](n, s, anc):` -
+         a BRACKET before the formals.  The `.qec` program header already had it; its
+         gadgets had nothing, and what I had added was a `uses ...` SUFFIX, which is a
+         different language and is what the reader silently swallowed into the formal
+         list. *)
+      add
+        (Printf.sprintf "gadget %s[LogicData: %s, c: %s, ancilla: %s](%s):" g.gname
+           (pp (fold_pr g.gtotals.t_qubits)) (pp (fold_pr g.gtotals.t_bits))
+           (pp (fold_pr g.gtotals.t_anc))
+           (String.concat ", " (List.map formal_pretty g.gformals)));
+      List.iter add (prog_lines fam 1 g.gbody))
+    f.gadgets;
+  add "";
+  let hdr =
+    let part name = function None -> None | Some e -> Some (name ^ ": " ^ pp (fold_pr e)) in
+    List.filter_map (fun x -> x)
+      (* THE FIELD IS NAMED AFTER THE REGISTER IT COUNTS.  It said `q:` while the
+         register it bounds is called `data` - the last place where one resource had
+         two names.  `.prog` writes `q:`, and the readers still accept it. *)
+      (* AT THE QEC LAYER THIS FIELD COUNTS CODE BLOCKS, so it is named after them.
+         `data:` would name the system layer's physical register, which this number is
+         not about. *)
+      [ part "LogicData" f.prog_q; part "c" f.prog_c; part "ancilla" f.prog_anc ]
+  in
+  (* The program header already carried the bracket; the `uses ...` suffix it also
+     carried is gone - one declaration, in one place, in one shape. *)
+  add
+    (Printf.sprintf "program[%s] (%s):"
+       (String.concat ", " hdr)
+       (String.concat ", " (List.map formal_pretty f.prog_formals)));
+  List.iter add (prog_lines fam 1 f.body);
+  Buffer.contents buf
+
+(* ── The resource footer — a WORST-CASE bound, not an expectation. ───────── *)
+
+type counts = { merges : int; extracts : int; decodes : int; allocs : int; magic : int
+              ; frames : int; calls : int; loops : int; rots : int; logmeas : int
+              (* ★ GUARDED BLOCKS THE ARTIFACT KEEPS.  Its companion is
+                 `drops.cond_flattened`, which counts the ones it could NOT keep;
+                 with `QECProg.guard` that number is 0 and this one is the census. *)
+              ; guards : int
+              (* logical stabiliser-state preparations — `|Y+>` today *)
+              ; preps : int }
+
+let counts_zero =
+  { merges = 0; extracts = 0; decodes = 0; allocs = 0; magic = 0; frames = 0
+  ; calls = 0; loops = 0; rots = 0; logmeas = 0; guards = 0; preps = 0 }
+
+let rec count (a : counts) (p : prog) : counts =
+  match p with
+  | Skip -> a
+  | Call _ -> { a with calls = a.calls + 1 }
+  | Seq (x, y) -> count (count a x) y
+  | ForRange (_, _, _, b) -> count { a with loops = a.loops + 1 } b
+  | Guard (_, b) -> count { a with guards = a.guards + 1 } b
+  | Stmt s -> (
+      match s with
+      | MergeOp _ | CondMerge _ | MergeBatch _ -> { a with merges = a.merges + 1 }
+      | Extract _ -> { a with extracts = a.extracts + 1 }
+      | MeasLogical _ -> { a with logmeas = a.logmeas + 1 }
+      | Decode _ -> { a with decodes = a.decodes + 1 }
+      | Alloc _ -> { a with allocs = a.allocs + 1 }
+      (* ⚠ NOT `magic`.  A stabiliser state costs no distilled resource, and
+         folding it into that column is exactly the fivefold T inflation R1.12
+         refuses. *)
+      | PrepState _ -> { a with preps = a.preps + 1 }
+      | Magic _ -> { a with magic = a.magic + 1 }
+      | Frame _ | CondFrame _ -> { a with frames = a.frames + 1 }
+      | PpmRot _ -> { a with rots = a.rots + 1 }
+      | _ -> a)
+
+let count_file (f : qec_file) : counts =
+  List.fold_left (fun a (g : gadget) -> count a g.gbody) (count counts_zero f.body) f.gadgets
+
+let counts_pretty (c : counts) : string =
+  Printf.sprintf
+    "resource { merges: %d, extracts: %d, decodes: %d, allocs: %d, magic: %d, \
+     frames: %d, ppmrots: %d, log_meas: %d, calls: %d, loops: %d, guards: %d, preps: %d }"
+    c.merges c.extracts c.decodes c.allocs c.magic c.frames c.rots c.logmeas
+    c.calls c.loops c.guards c.preps

@@ -1,0 +1,747 @@
+[
+  {
+    "path": "FormalRV\\Audit\\CainXu2026\\91_CainXu2026_P1160.qec",
+    "sha256": "2227530DE172F02AFB219701D433DF497F57C9181E38E510F5DD8EE56EE42633",
+    "length": 22357
+  },
+  {
+    "path": "FormalRV\\Audit\\CainXu2026\\90_CainXu2026.qec",
+    "sha256": "848479E7252AF232DC00A235105FD3B7DCA5CD50624407D5FF20DF25CE0C7E90",
+    "length": 39712
+  },
+  {
+    "path": "FormalRV\\Audit\\CainXu2026\\80_CainXu2026.sysprog",
+    "sha256": "D8C03CC1E7D535A246EE109AFD98CAAF6B17EBC9C89ED064E5AA37100583E455",
+    "length": 5366183
+  },
+  {
+    "path": "FormalRV\\Audit\\CainXu2026\\80_CainXu2026.qppm",
+    "sha256": "39EEBF90F7EBAFABCB1F327CFF973CBE84474B6090E396544CD1ADEBE55E3C2F",
+    "length": 275802
+  },
+  {
+    "path": "FormalRV\\Audit\\CainXu2026\\80_CainXu2026.qec",
+    "sha256": "14F7D6C3314305BCC800DEE92761A10FA38B989F58ED734C648BBD00182D2666",
+    "length": 638954
+  },
+  {
+    "path": "FormalRV\\Audit\\CainXu2026\\80_CainXu2026.prog",
+    "sha256": "4652A21E8F8A408C3A7422FFA28E099052F5527D6B82FB71D0265F72793001D1",
+    "length": 88070
+  },
+  {
+    "path": "FormalRV\\Audit\\Gidney2025\\70_Gidney2025.qec",
+    "sha256": "4E83A73D21FE5CC761432C48500B324818C2920CA0E8477E894183004DD4CAFE",
+    "length": 726256
+  },
+  {
+    "path": "FormalRV\\Audit\\Gidney2025\\70_Gidney2025.prog",
+    "sha256": "79220B381EDC5D604EA98108081E130D6CE2F0B4D313D3832C80550651EB3F0D",
+    "length": 145141
+  },
+  {
+    "path": "FormalRV\\Audit\\Gidney2025\\70_Gidney2025.sysprog",
+    "sha256": "81155748880A1CB6B1B757B77441AD0AF230AD190BDD20EE2CA7ADEB7DA24957",
+    "length": 5033021
+  },
+  {
+    "path": "FormalRV\\Audit\\Gidney2025\\70_Gidney2025.qppm",
+    "sha256": "8847C337BD620C8F8ED90AB817DAEE504A5F4F90ED18AF02ED5A2DF61E5E5256",
+    "length": 173087
+  },
+  {
+    "path": "FormalRV\\Audit\\GidneyEkera2021\\60_GE2021.prog",
+    "sha256": "12793554F5A85FF5E7BE12638918A99DAEE43419D6E983F87BCF97199C388651",
+    "length": 61631
+  },
+  {
+    "path": "FormalRV\\Audit\\GidneyEkera2021\\60_GE2021.qppm",
+    "sha256": "36B10E8396605D4FFCA766E3D90CF46A897F755DA662FA760A9C150036EA7DED",
+    "length": 122313
+  },
+  {
+    "path": "FormalRV\\Audit\\GidneyEkera2021\\60_GE2021.qec",
+    "sha256": "D56CCFC7C84B23A51B5AF3987CA160DC315CADC2EB83CF9F1A86430382AF581C",
+    "length": 238928
+  },
+  {
+    "path": "FormalRV\\Audit\\GidneyEkera2021\\60_GE2021.sysprog",
+    "sha256": "8F84C8C5BA70F4049A2B0AF134411F075C29DC813C83792D63E20D25B50D9366",
+    "length": 1843570
+  },
+  {
+    "path": "FormalRV\\Examples\\SystemDemos\\96_ParallelMagic_d3.sysprog",
+    "sha256": "9E5588AFCAA1E1CDFE100B0A1E1C99F3B9F363BB76FAAA4D2A78523A6C3E7AAF",
+    "length": 3703
+  },
+  {
+    "path": "FormalRV\\Examples\\SystemDemos\\95_ParallelExtraction_d3.sysprog",
+    "sha256": "DD2A2B50882D7D53816470C52344D813A16C0B36D901F47137868F8AE5280DF1",
+    "length": 7306
+  },
+  {
+    "path": "FormalRV\\Examples\\SystemDemos\\90_PhysExtraction_d3.sysprog",
+    "sha256": "423F9CAAEEBE2DE538F286367A5B2FACA61B321E9D832EAADE800FF444802B47",
+    "length": 3526
+  },
+  {
+    "path": "FormalRV\\Examples\\Shor\\Shor.spec",
+    "sha256": "A18B32097911E013433320E04230A23C80D795C25515EDDC53EF216D5D6322C6",
+    "length": 6935
+  },
+  {
+    "path": "FormalRV\\Examples\\Pauli\\90_Pauli.sysprog",
+    "sha256": "9336EAFA7C210359D979FE90807F77890C46B94DC374287927C327DC2C9108A9",
+    "length": 460
+  },
+  {
+    "path": "FormalRV\\Examples\\Pauli\\90_Pauli.qppm",
+    "sha256": "0D15425692F7C8419E3B8DDC0D83A6E3D33E59FE7A0D51675C2D1A2246581B02",
+    "length": 475
+  },
+  {
+    "path": "FormalRV\\Examples\\Pauli\\90_Pauli.qec",
+    "sha256": "5D8B489FEDC1C7F53D4CA70295B18216F4A95B2A1FBFF909D76497591A2669EC",
+    "length": 534
+  },
+  {
+    "path": "FormalRV\\Examples\\Pauli\\90_Pauli.prog",
+    "sha256": "8D2428AE42BB997E0D686E77B1A82B9D162B1BBFD12CE58DEC78B8EBB934025E",
+    "length": 1111
+  },
+  {
+    "path": "FormalRV\\Examples\\Shor\\Shor.prog",
+    "sha256": "3A5DDE138BC56F6EBB324A85895BEB5F7AD692896C91DD69732E3A3BC9FCD5C5",
+    "length": 5779
+  },
+  {
+    "path": "FormalRV\\Examples\\Shor\\ex_Shor.sysprog",
+    "sha256": "DFCC17AD6F08EA8B4EC90527A308E942503178F20FB83763F4F6391D6B8A148B",
+    "length": 10789897
+  },
+  {
+    "path": "FormalRV\\Examples\\Shor\\ex_Shor.qppm",
+    "sha256": "78ADC18603BCD3256D94FF85FD863ED5E6ADB2B440564FACA50A8677408E3827",
+    "length": 130699
+  },
+  {
+    "path": "FormalRV\\Examples\\Shor\\ex_Shor.qec",
+    "sha256": "1B599EEC52A5B17E1E02B5A27F994ED75E8F86FC456B391D34002701A496EFE9",
+    "length": 390331
+  },
+  {
+    "path": "FormalRV\\Examples\\Shor\\50_Shor_LP2.sysprog",
+    "sha256": "617A58AAC7D6A3DAC2CFD74D12C4CB7A2CF7C94149B8B7630104582C0040E7A7",
+    "length": 10243766
+  },
+  {
+    "path": "FormalRV\\Examples\\Shor\\50_Shor_LP2.qppm",
+    "sha256": "831C1E27304DDD1F235E682784ED68455EE3EEE6DFA76745381B9F021E3A50B7",
+    "length": 147544
+  },
+  {
+    "path": "FormalRV\\Examples\\Shor\\50_Shor_LP2.qec",
+    "sha256": "A3D4DB1D925691738E328B97F54B30A601BFA4E33B401967BB64BF0166FFAF2F",
+    "length": 412388
+  },
+  {
+    "path": "FormalRV\\Examples\\Shor\\50_Shor.sysprog",
+    "sha256": "29F241308AA84F8A5E974883D4164E43BD258F7B58EB8FBE592FB674E21D7552",
+    "length": 10802949
+  },
+  {
+    "path": "FormalRV\\Examples\\Shor\\50_Shor.qppm",
+    "sha256": "8DAA563C8887337BE443738A0CBDF34192E7955D22A58B3A2A932D3D5FDCC4ED",
+    "length": 146584
+  },
+  {
+    "path": "FormalRV\\Examples\\Shor\\50_Shor.qec",
+    "sha256": "C504CD30E9D182CEB88FADD1AD618969DFD251D1E30BFCB5532750C214082B48",
+    "length": 391721
+  },
+  {
+    "path": "FormalRV\\Examples\\ModMult\\modmult.sysprog",
+    "sha256": "F57C040880B6E93C63BCCAE02381DE152854841703BF77CFFB0C91638C12E8BB",
+    "length": 336845
+  },
+  {
+    "path": "FormalRV\\Examples\\ModMult\\modmult.qppm",
+    "sha256": "D359409B03E6F4E9DCE7A70EBC26FAA83AE8615873C9ED69C0939AAD7CF97AC2",
+    "length": 40444
+  },
+  {
+    "path": "FormalRV\\Examples\\ModMult\\modmult.qec",
+    "sha256": "5320A98B3D355EF0E7BD8CC4E1365561776BE58BB465EF913D61D5AD6BA5582D",
+    "length": 64692
+  },
+  {
+    "path": "FormalRV\\Examples\\PauliLoop\\92_PauliLoop.sysprog",
+    "sha256": "47D677BAA28740E202FF398C2163548E366E407A774139C788B6164EFA0B7DDF",
+    "length": 500
+  },
+  {
+    "path": "FormalRV\\Examples\\PauliLoop\\92_PauliLoop.qppm",
+    "sha256": "9768A9F52398D6C515D17C073DDF7F66ED849AFB1D0CF4B70F62D6632C7C7A34",
+    "length": 652
+  },
+  {
+    "path": "FormalRV\\Examples\\PauliLoop\\92_PauliLoop.qec",
+    "sha256": "10EAEA2455F1EFA42ADEF181372357066FDD68BCD56E02B7F5AD862EAC3D80B0",
+    "length": 554
+  },
+  {
+    "path": "FormalRV\\Examples\\PauliLoop\\92_PauliLoop.prog",
+    "sha256": "4A6ED1320D3F08EC753F20632CED8461DE86C8A035D77A6DD12D76DEA77AC485",
+    "length": 1179
+  },
+  {
+    "path": "FormalRV\\Examples\\MeasAdder\\MeasAdder.spec",
+    "sha256": "6D11DF90D5D538105E31F870349131530EF416F373B8ED0D3D1E431256443961",
+    "length": 9396
+  },
+  {
+    "path": "FormalRV\\Examples\\MeasAdder\\MeasAdder.prog",
+    "sha256": "636088A90CDBED6BCBE979F1AD793F487E1A70982D380123AFF6825D8B295A49",
+    "length": 4104
+  },
+  {
+    "path": "FormalRV\\Examples\\MeasAdder\\ex_MeasAdder.sysprog",
+    "sha256": "A2CBAD44540575C9905493D461EBD14A48B4039FAF443E5418106373CF5CCE84",
+    "length": 526815
+  },
+  {
+    "path": "FormalRV\\Examples\\MeasAdder\\ex_MeasAdder.qppm",
+    "sha256": "793484EAD7E2F99B88BB2119FE8C14D3533E6717FA1FA2DCD75248D137B16B0E",
+    "length": 24611
+  },
+  {
+    "path": "FormalRV\\Examples\\MeasAdder\\ex_MeasAdder.qec",
+    "sha256": "94D341E5D7744828A05A467AC59286663BCD3B347A47AFA386FD90CAC0E146ED",
+    "length": 66226
+  },
+  {
+    "path": "FormalRV\\Examples\\MeasAdder\\30_MeasAdder.sysprog",
+    "sha256": "3B5F78ACF363813ABF6D1BEC9038FF1E3497BA738A630EAB16BE05F1663FFB38",
+    "length": 544663
+  },
+  {
+    "path": "FormalRV\\Examples\\MeasAdder\\30_MeasAdder.qppm",
+    "sha256": "CCC8B0C623A4345B00AF0DE75CD441B940C99A5D45C5D8BD0C33A47DA5E5C83E",
+    "length": 28194
+  },
+  {
+    "path": "FormalRV\\Examples\\MeasAdder\\30_MeasAdder.qec",
+    "sha256": "626CE097A72C57B4CFB6954EE5CCD1A690BCE960966EC65EC3536F931FDB72AD",
+    "length": 69541
+  },
+  {
+    "path": "FormalRV\\Examples\\MeasAdder\\30_MeasAdder.prog",
+    "sha256": "215FA3B21142F11329232B31031A76012F26FE5F13D217A404B29861F685A5D3",
+    "length": 12410
+  },
+  {
+    "path": "FormalRV\\Examples\\QParamPPM\\40_GadgetLoop.sysprog",
+    "sha256": "F0257EC5D3C79CC893FDAA8BFC230689DC0437EAD622504951ED162D53816BB2",
+    "length": 9245
+  },
+  {
+    "path": "FormalRV\\Examples\\QParamPPM\\40_GadgetLoop.qppm",
+    "sha256": "259142905926B54E89CF40A93CE4FDB3B6D4D1F9A589A672A8BABF67AD161AA1",
+    "length": 779
+  },
+  {
+    "path": "FormalRV\\Examples\\QParamPPM\\40_GadgetLoop.qec",
+    "sha256": "7E10E0F7DA3BCE16CA2E757531FFE8B675D058307A1CC12ADD41032909B61844",
+    "length": 1110
+  },
+  {
+    "path": "FormalRV\\Examples\\QParamPPM\\30_LoopMerge.sysprog",
+    "sha256": "2063414F4B375169096C086E395A206C8D678D25DE3A954C49D93A68288AA6AE",
+    "length": 9989
+  },
+  {
+    "path": "FormalRV\\Examples\\QParamPPM\\30_LoopMerge.qppm",
+    "sha256": "8D53F2E594819428F5243BB16140BEA4A1E44B32819AFEB02BF187798020FE7E",
+    "length": 698
+  },
+  {
+    "path": "FormalRV\\Examples\\QParamPPM\\30_LoopMerge.qec",
+    "sha256": "1DEA572047F9B2311CA289EDA73DDF7BD8AE0B35EFB1196674DF984D363464EB",
+    "length": 976
+  },
+  {
+    "path": "FormalRV\\Examples\\QParamPPM\\20_ZZmerge.sysprog",
+    "sha256": "E9A7A118CE5930DA70D6EA6377EB3F140ED9672155506B12E94381234AB58EAF",
+    "length": 8855
+  },
+  {
+    "path": "FormalRV\\Examples\\QParamPPM\\20_ZZmerge.qppm",
+    "sha256": "A7359BDFBD22ADA40B3D1279D110A4723D10FF48E595EDE8F8A802C6E88CBA71",
+    "length": 1003
+  },
+  {
+    "path": "FormalRV\\Examples\\QParamPPM\\20_ZZmerge.qec",
+    "sha256": "AEC3F2D279F99D1C2FA74868294E6C11C601195C4417BBE4C42E67B7AE3C0795",
+    "length": 837
+  },
+  {
+    "path": "FormalRV\\Examples\\QParamPPM\\10_DJ.sysprog",
+    "sha256": "9850D0D971365C610F31600D9F031BA3438466C41EE5EB7CF163E0A677BE3366",
+    "length": 796
+  },
+  {
+    "path": "FormalRV\\Examples\\QParamPPM\\10_DJ.qppm",
+    "sha256": "B1831056CBCD7994E7EB3A4610E6C2FA50DEB5AE7DD32E99678CB481766C2734",
+    "length": 1747
+  },
+  {
+    "path": "FormalRV\\Examples\\QParamPPM\\10_DJ.qec",
+    "sha256": "EF052CEB538DBD28B87A1AE4935DED0ED549528F497BE238CD418898A229C5FE",
+    "length": 689
+  },
+  {
+    "path": "FormalRV\\Examples\\PauliCall\\94_PauliCall.sysprog",
+    "sha256": "CB70DA477DFE9C1699EED14CB677E66732131FF023620E15C2CE7E11BF1FD96B",
+    "length": 928
+  },
+  {
+    "path": "FormalRV\\Examples\\PauliCall\\94_PauliCall.qppm",
+    "sha256": "9D5B2688B276A0345486D69D541B3F84DC0898ED183A970509DC4692FB75C9F1",
+    "length": 1023
+  },
+  {
+    "path": "FormalRV\\Examples\\PauliCall\\94_PauliCall.qec",
+    "sha256": "7DD52977C3A8C02F8E9DF82439A528BA72DAD83AA68A35AB60CB0D6D8BFD7858",
+    "length": 864
+  },
+  {
+    "path": "FormalRV\\Examples\\PauliCall\\94_PauliCall.prog",
+    "sha256": "E7F596333ED081E5F195F98E9E1C39E9545D2D5E7BFB87B5C85ED0FC1471BB5E",
+    "length": 2919
+  },
+  {
+    "path": "FormalRV\\Examples\\QECLanguage\\21_merge_batch.qec",
+    "sha256": "0749D4AA0406265B33533015C0B1B52134CFBD52FEA9276A6D86C5147DEED81C",
+    "length": 2689
+  },
+  {
+    "path": "FormalRV\\Examples\\QECLanguage\\20_stabilizer_decl.qec",
+    "sha256": "684AD65972EE508368838D74B6C9F0780D1C531CDA28E0008CCECFD94A48250C",
+    "length": 1580
+  },
+  {
+    "path": "FormalRV\\Examples\\QECLanguage\\19_wrong_resource_control.qec",
+    "sha256": "C876A5B58993BB27EE25F598F6F5EFC31A20ACA2B5C9A1F8AD9A2B75060EA366",
+    "length": 1491
+  },
+  {
+    "path": "FormalRV\\Examples\\QECLanguage\\18_multi_code_ldpc.qec",
+    "sha256": "35C5407F892F8B57FADE25304CBE8134C0CC8516F85A3702A0D147CAB2BFB699",
+    "length": 3812
+  },
+  {
+    "path": "FormalRV\\Examples\\QECLanguage\\17_ppmrot.qec",
+    "sha256": "3509411576F5EC2D48CC0865CA6F154741E22509038FA1599C65745105C944CE",
+    "length": 2406
+  },
+  {
+    "path": "FormalRV\\Examples\\QECLanguage\\16_magic.qec",
+    "sha256": "A4F74B15E2F9DE56B82823C79A727DB7078D3FC47981CA50EF3C7730DD02E6A2",
+    "length": 1678
+  },
+  {
+    "path": "FormalRV\\Examples\\QECLanguage\\15_if_guard.qec",
+    "sha256": "DB2948866B4399803E27DEDD1165575E3AED7417A42AC1ECBD4C44AE73CCF9F9",
+    "length": 1839
+  },
+  {
+    "path": "FormalRV\\Examples\\QECLanguage\\14_mixed_axis_merge.qec",
+    "sha256": "82B094E5D9C91FFD97ED8D8675F5C6EBA8C4BDB7CEE320863C2F099CB1186B9C",
+    "length": 1647
+  },
+  {
+    "path": "FormalRV\\Examples\\QECLanguage\\13_gadget_call.qec",
+    "sha256": "AC2D47FEEFDD4DD2E7D8A590FE6FDE53B32912BF0312C3EE080B2C136E406C54",
+    "length": 2170
+  },
+  {
+    "path": "FormalRV\\Examples\\QECLanguage\\12_loop_seam.qec",
+    "sha256": "4D1EE07293681F9DDC7BB93D8E0B9D8DC19752104BEE929D86011C867F2122F5",
+    "length": 1736
+  },
+  {
+    "path": "FormalRV\\Examples\\QECLanguage\\11_memory_loop.qec",
+    "sha256": "AF336CF51BD2BDABEA9F1FC5F282A45B81D4C888D5B81A06341366DC01355569",
+    "length": 1345
+  },
+  {
+    "path": "FormalRV\\Examples\\QECLanguage\\10_memory_parametric.qec",
+    "sha256": "3C963B2E9906842DD313375B202C7912AC83B082D66CC83A725C81B8B4CEDD21",
+    "length": 1151
+  },
+  {
+    "path": "FormalRV\\Examples\\QECLanguage\\09_cnot_surface_d3.qec",
+    "sha256": "C70A07FE60124CBEE9E79B723DAB8A2D4D0AB5366D769187323722E376AEADD1",
+    "length": 2045
+  },
+  {
+    "path": "FormalRV\\Examples\\QECLanguage\\08_merge_cross_code.qec",
+    "sha256": "C363A0077812F59F89BC4533443826D983D9C74300FFB906588CA3512EA8B6B3",
+    "length": 1378
+  },
+  {
+    "path": "FormalRV\\Examples\\QECLanguage\\07_merge_two_blocks.qec",
+    "sha256": "690B8625EDF48D6BA76C0A415BE0192BD48E30C4C8E93B5A5A2FFD7103057B4F",
+    "length": 978
+  },
+  {
+    "path": "FormalRV\\Examples\\QECLanguage\\06_merge_cheap_logicals_one_block.qec",
+    "sha256": "3CEE7961B7D58B90F3B5AFF0C14624DF962B28670C31E6105B15C5E0E3FE3CFE",
+    "length": 2751
+  },
+  {
+    "path": "FormalRV\\Examples\\QECLanguage\\05_merge_two_logicals_one_block.qec",
+    "sha256": "B0DBCA074DDBC113509DC30A060E6E199FF9114C2D2D8F3DD531D40B99766BC4",
+    "length": 2823
+  },
+  {
+    "path": "FormalRV\\Examples\\QECLanguage\\04_memory_lp39.qec",
+    "sha256": "F76E9394FB687DD6C2A217C29E52104731CFA501B536A915B87A9D0A6BF4151A",
+    "length": 2698
+  },
+  {
+    "path": "FormalRV\\Examples\\QECLanguage\\03_memory_steane.qec",
+    "sha256": "99C4FAA7CA20C6BAACFAC1ED3FF0A1EE6C5631A3133BAA0B4A0B1DA0B32D096A",
+    "length": 777
+  },
+  {
+    "path": "FormalRV\\Examples\\QECLanguage\\02_memory_surface_d5.qec",
+    "sha256": "25B77E0E2E4EE70A771526DEE6F2C85737594AB34279D448304C25C02BFF77AB",
+    "length": 1322
+  },
+  {
+    "path": "FormalRV\\Examples\\QECLanguage\\01_memory_surface_d3.qec",
+    "sha256": "CC83EEBAF78ACD45D3737B40E32B8CAEFA93B703B826460DA4DD62AC50153C57",
+    "length": 904
+  },
+  {
+    "path": "FormalRV\\Examples\\PauliSeq\\91_PauliSeq.sysprog",
+    "sha256": "74602672224C0E97DF5FEAFC770CDB69073B1101E0918C52D32ACF347532592A",
+    "length": 503
+  },
+  {
+    "path": "FormalRV\\Examples\\PauliSeq\\91_PauliSeq.qppm",
+    "sha256": "3397BD9476F071CFA3E2221ABE28F9AAF68E0D034C64B5F041CFA6F37621BA31",
+    "length": 538
+  },
+  {
+    "path": "FormalRV\\Examples\\PauliSeq\\91_PauliSeq.qec",
+    "sha256": "AF9E80A84AC3A334828CFA57F2BDDD84A009B2FDF59D827A96E7C4320EF8C6B8",
+    "length": 561
+  },
+  {
+    "path": "FormalRV\\Examples\\PauliSeq\\91_PauliSeq.prog",
+    "sha256": "424DE8E7D348AAD541CAF9D08919065CFBE421A5DBA82E985416AB4772A89768",
+    "length": 1106
+  },
+  {
+    "path": "FormalRV\\Examples\\Lookup\\40_Lookup.sysprog",
+    "sha256": "BCA2C4203435546C1759C869C8657EF4F92E995BF2F8A2D4E9CC8E9C7C5AC181",
+    "length": 634105
+  },
+  {
+    "path": "FormalRV\\Examples\\Lookup\\40_Lookup.qppm",
+    "sha256": "14E1147A0E409DCA8ECDF9B196AAB70C7E7DB3F64CDBDBB9A93CA798F06C5B8F",
+    "length": 13970
+  },
+  {
+    "path": "FormalRV\\Examples\\Lookup\\40_Lookup.qec",
+    "sha256": "8A4B7777619CC9C6229C5FD95F463FC17CBE0BBB534A3B838B7DFEA703BDF1B5",
+    "length": 28687
+  },
+  {
+    "path": "FormalRV\\Examples\\Lookup\\40_Lookup.prog",
+    "sha256": "B77F1DC12AEF61B585FB6A9EA1C4A5C42C603EF04D4AF9A29C82610D63513407",
+    "length": 6907
+  },
+  {
+    "path": "FormalRV\\Examples\\Primer\\01_primer.sysprog",
+    "sha256": "E6FF3D819FC4D7386D15ED65A4448EF0DC6D0DD711C7BEDC61F266D222BFCF5C",
+    "length": 185348
+  },
+  {
+    "path": "FormalRV\\Examples\\Primer\\01_primer.qppm",
+    "sha256": "25A71C35E7B6CFC2B517D4FF2F74F6D7219EFBB2108AE442C1EF143584FC9372",
+    "length": 16935
+  },
+  {
+    "path": "FormalRV\\Examples\\Primer\\01_primer.qec",
+    "sha256": "89FE1189C66E6D1D72DCFDC9405C0EE426C36BE4E5818D69416DBE6E683C67D2",
+    "length": 36745
+  },
+  {
+    "path": "FormalRV\\Examples\\Primer\\01_primer.prog",
+    "sha256": "4D87F79AA3C939FA7E447EC8E34104F4458EB4075EFCCD61D4ABA7C873D95FF9",
+    "length": 6226
+  },
+  {
+    "path": "FormalRV\\Examples\\Lookup\\ex_Lookup.qppm",
+    "sha256": "BE040DD1F0DA70043045D9FC157E4E4ABD504A8D40228B82D4086E7A6B9CE0CC",
+    "length": 13171
+  },
+  {
+    "path": "FormalRV\\Examples\\Lookup\\ex_Lookup.qec",
+    "sha256": "B6AEFA36939F33A6890583BBE919A71DD210BA7A2F2E9C839B201CB2FB5B2B76",
+    "length": 28687
+  },
+  {
+    "path": "FormalRV\\Examples\\Lookup\\ex_Lookup.sysprog",
+    "sha256": "2300D2661A3CF843E328D3F52AD64A690FB5475B0BEFE4B9EF2DAFE132AE2536",
+    "length": 634105
+  },
+  {
+    "path": "FormalRV\\Examples\\Lookup\\Lookup.prog",
+    "sha256": "109E9926087F99EF6653C2D0A9BED4887BA4C99C63355613B8D39AE435F72E08",
+    "length": 10596
+  },
+  {
+    "path": "FormalRV\\Examples\\Grover\\20_Grover.qec",
+    "sha256": "0B9AB4D32B2D214C7ED21EF297812935FD1324F4B8B8DF03B22725FE7611B2DE",
+    "length": 83815
+  },
+  {
+    "path": "FormalRV\\Examples\\Grover\\20_Grover.prog",
+    "sha256": "26E895ED96192FD4623AB19C0F399CFF3B7F4E8128E6438C8FD19277B3B857A0",
+    "length": 10044
+  },
+  {
+    "path": "FormalRV\\Examples\\Grover\\20_Grover.sysprog",
+    "sha256": "A660591A9095540CD5F863708A9145ABB176CF184C5BD26290BD6C61B046ED1B",
+    "length": 1235308
+  },
+  {
+    "path": "FormalRV\\Examples\\Grover\\20_Grover.qppm",
+    "sha256": "DC9854052A009D4818719126A5068FCAA5BF6DF03FC6E96C7ABFBD4D7E2E3345",
+    "length": 31999
+  },
+  {
+    "path": "FormalRV\\Examples\\Grover\\ex_Grover.qec",
+    "sha256": "3F5F6CA931A4898AE5F6722ABCBB05CEF7F11389FDB68031F90B81EC84D32154",
+    "length": 50856
+  },
+  {
+    "path": "FormalRV\\Examples\\Grover\\ex_Grover.qppm",
+    "sha256": "2014227BECCB0F23F8139DA3AE60C5831B83FD7446BABFC5CEE7CA1F1B5AB44C",
+    "length": 16455
+  },
+  {
+    "path": "FormalRV\\Examples\\Grover\\Grover.spec",
+    "sha256": "D8EAC4EEDB62213DC1F51395A19A2F06D84C463B29D4E52F5F2C645B293229F8",
+    "length": 12858
+  },
+  {
+    "path": "FormalRV\\Examples\\Grover\\Grover.prog",
+    "sha256": "FF1C79874A898FAA42F895247570E3A115BF7AC8855BA4EF93E584D955CFB262",
+    "length": 3688
+  },
+  {
+    "path": "FormalRV\\Examples\\Grover\\ex_Grover.sysprog",
+    "sha256": "051B00D481ED5A99C00B8CA31E88171C4BECB9B4331AAE466061C43F9F3BDA4E",
+    "length": 811321
+  },
+  {
+    "path": "FormalRV\\Examples\\Cuccaro\\cuccaro.sysprog",
+    "sha256": "2A40E72EB9CEFCD182DD45C94852BC9C8072B4FAD9B547BB36A094A513C0BBFA",
+    "length": 309424
+  },
+  {
+    "path": "FormalRV\\Examples\\Cuccaro\\cuccaro.qppm",
+    "sha256": "655A9118D63DF9BA0440BA6332328497ADBB1B4FEF43147E7B6215F0673C0593",
+    "length": 34376
+  },
+  {
+    "path": "FormalRV\\Examples\\Cuccaro\\cuccaro.qec",
+    "sha256": "C0C749330D60A270A97FFD6DB62975CF8A818AA1A5754EF97FB33F03D7FDC466",
+    "length": 58210
+  },
+  {
+    "path": "FormalRV\\Examples\\DJ\\ex_DJ.sysprog",
+    "sha256": "810CA04FE2C0A8CA4CB73F47CB1150BFDC40DA80B62E83B365DE6AA3229F2ED1",
+    "length": 77518
+  },
+  {
+    "path": "FormalRV\\Examples\\DJ\\ex_DJ.qppm",
+    "sha256": "43374223E7C879B0DB93B46760AF437253D32EB536F23462412132533F1931C6",
+    "length": 3443
+  },
+  {
+    "path": "FormalRV\\Examples\\DJ\\ex_DJ.qec",
+    "sha256": "734EEF1760A4674C0C369F10AEE9B16B9145C3FB97CE7BDFDEF00856DF4DACD1",
+    "length": 8920
+  },
+  {
+    "path": "FormalRV\\Examples\\DJ\\DJ.spec",
+    "sha256": "390F609E795C46D53E1B24B62CC86F3A958B59918FA2BF550F65C14C2E2EE002",
+    "length": 7956
+  },
+  {
+    "path": "FormalRV\\Examples\\DJ\\DJ.prog",
+    "sha256": "6565E6631673D539A8A27BB6F179A4F0637A744734A896CC98EC7D75677E0375",
+    "length": 1595
+  },
+  {
+    "path": "FormalRV\\Examples\\DJ\\10_DJ.sysprog",
+    "sha256": "055A4CB39AAE069D7C97582BE97FE6B9CEDA4DCF28AFE1C746A9FCD8CC6F12EB",
+    "length": 291336
+  },
+  {
+    "path": "FormalRV\\Examples\\DJ\\10_DJ.qppm",
+    "sha256": "CF407563D25AF996E31E214E0E06AB2A14F1B89326511DCF5D28DAE2E5DBCF5A",
+    "length": 19236
+  },
+  {
+    "path": "FormalRV\\Examples\\DJ\\10_DJ.qec",
+    "sha256": "13163B4E1048EE013F738331E4BDFF25DF5AD7A0CE7640D2E4C849A33E8D50A7",
+    "length": 43111
+  },
+  {
+    "path": "FormalRV\\Examples\\DJ\\10_DJ.prog",
+    "sha256": "1EF0D9A3FD55BDBE2C5221EC1C23DA413A2A24B4277902CA8DD55EEED4F42D17",
+    "length": 3155
+  },
+  {
+    "path": "FormalRV\\Examples\\Gidney\\gidney.sysprog",
+    "sha256": "299DC3CB7F5A20EFB7CD0225428155154CCB52992AB4D2AAAC730C11EF917106",
+    "length": 506558
+  },
+  {
+    "path": "FormalRV\\Examples\\Gidney\\gidney.qppm",
+    "sha256": "7FA28AE4FE17EE101CF93B8E305ABDDBAAA759301457B7751F97B504604DDB24",
+    "length": 41706
+  },
+  {
+    "path": "FormalRV\\Examples\\Gidney\\gidney.qec",
+    "sha256": "ABF33CF58B2DA9705C2CFD3E5AE914F0296E30E6BA9B0A1EFF763D0192234B16",
+    "length": 95768
+  },
+  {
+    "path": "FormalRV\\Examples\\PauliCond\\93_PauliCond.sysprog",
+    "sha256": "4E86C7E1344A0F0C6DA4BBAAA3058086746451070EC4185936548675DE521B43",
+    "length": 722
+  },
+  {
+    "path": "FormalRV\\Examples\\PauliCond\\93_PauliCond.qppm",
+    "sha256": "8EE1FD1D8D6B219737FE5184E28702C2330F4EF672A3D5D755D7F23822157047",
+    "length": 742
+  },
+  {
+    "path": "FormalRV\\Examples\\PauliCond\\93_PauliCond.qec",
+    "sha256": "A683A50AD66EDADF8EA2EADC52D9D3445672B1F3C70D6A03C2B576AFF3B30919",
+    "length": 640
+  },
+  {
+    "path": "FormalRV\\Examples\\PauliCond\\93_PauliCond.prog",
+    "sha256": "BD74DD6860E255F26F0961C301E94B0185213F8F87D4C6579276FD8F2D32189D",
+    "length": 3038
+  },
+  {
+    "path": "compiler\\bin\\main.ml",
+    "sha256": "01A4BFC41F46343ABF302723B44511AED7BB27199C13DD0E7041E008D35FB610",
+    "length": 42723
+  },
+  {
+    "path": "compiler\\lib\\sys_ast.ml",
+    "sha256": "451CE28DCB8C644CCE9F9B549460279EC4631947E273F97FA41ECA0A320CC7D5",
+    "length": 65302
+  },
+  {
+    "path": "compiler\\lib\\surgery.ml",
+    "sha256": "5F6717436C1BDAFE3136C938D8F5174F85056A5202E8CF07C472F5F15441B9C0",
+    "length": 7976
+  },
+  {
+    "path": "compiler\\lib\\ssa_check.ml",
+    "sha256": "E2CE45E6F341092D1DF30FABE3698121363969B359A1B2F23D98264075564AFA",
+    "length": 95600
+  },
+  {
+    "path": "compiler\\lib\\spec_decl.ml",
+    "sha256": "6615F78AE77A435C4C31C3A17BB3EAF73774833CC7BB86718EB74C7E961B1625",
+    "length": 9043
+  },
+  {
+    "path": "compiler\\lib\\rules2.ml",
+    "sha256": "6BDF31F1DA0BF47091E1C853FD2B9A710999E6CAD25CDB0C575ACDB69AA83530",
+    "length": 143093
+  },
+  {
+    "path": "compiler\\lib\\rules1.ml",
+    "sha256": "2ECDF2D3928D2026BFC1AAB69FF1802A257516F9C97B6102BA2579836FE52E67",
+    "length": 76754
+  },
+  {
+    "path": "compiler\\lib\\qppm_parse.ml",
+    "sha256": "9E017738CCE8825D92810D236E161F26A27DCF7865422E6A84464B57EBDDFD3F",
+    "length": 36348
+  },
+  {
+    "path": "compiler\\lib\\qppm_ast.ml",
+    "sha256": "58D29E4885C5BDD14C1420FECF8C2979B3E07ED8FC83BD640B2BBC9B22F9F763",
+    "length": 8211
+  },
+  {
+    "path": "compiler\\lib\\qec_print.ml",
+    "sha256": "9C96A87D93695BF6F8B5D7097455F0030F87341DFCFA16335AA9D89DECC613DD",
+    "length": 11648
+  },
+  {
+    "path": "compiler\\lib\\qec_ast.ml",
+    "sha256": "D9F36C30E3AC40838F447192E6A5437806EFF1F7B51306D1FC4D2C095BE0CA55",
+    "length": 49088
+  },
+  {
+    "path": "compiler\\lib\\progc.ml",
+    "sha256": "79E5ECC35BA58A8DB722F1E0A40DFDC777D5BA71E36475FA7F126BE95C3F678A",
+    "length": 22278
+  },
+  {
+    "path": "compiler\\lib\\prog.ml",
+    "sha256": "5C9521744225978017AF6FE5CD4A9AED3DC9D63357447684D0E01F37913EA6A0",
+    "length": 48388
+  },
+  {
+    "path": "compiler\\lib\\ppmc.ml",
+    "sha256": "2FACCD1E61698C700C521442C0914948A08C52230823E72C05C35E15F2BB263D",
+    "length": 30797
+  },
+  {
+    "path": "compiler\\lib\\machine_decl.ml",
+    "sha256": "FD5766221975A23B021380A3CDEFFB68C9BF496E66EAD100D6543F8CEA597C3B",
+    "length": 6264
+  },
+  {
+    "path": "compiler\\lib\\gexpr.ml",
+    "sha256": "1AACB5B5E7FF84819830A0D9FCEF225CCD673CE337FE65679B2AD0875162D0C7",
+    "length": 30877
+  },
+  {
+    "path": "compiler\\lib\\ctrl_elim.ml",
+    "sha256": "AD19C230924BE2FFFF30E382E8184423349F7AAD14500B4B94E244A4A1B92B91",
+    "length": 15263
+  },
+  {
+    "path": "compiler\\lib\\code_lp.ml",
+    "sha256": "D784D71091FF27ACC76E2B6C0F82A3A37EE92DD6E99046E592F5A0F585E58867",
+    "length": 1512049
+  },
+  {
+    "path": "compiler\\lib\\code.ml",
+    "sha256": "25471B43A6D3B9118DE8B2D14ADC98DD35B391C8804AF45A993ADCED97F51EA0",
+    "length": 23581
+  },
+  {
+    "path": "compiler\\_build\\default\\bin\\main.exe",
+    "sha256": "AE5AFDB8B37785E52359614F68C2FF5FE0B5BAF2F1178CE39D16EF6223B13177",
+    "length": 8249974
+  }
+]

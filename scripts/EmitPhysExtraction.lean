@@ -46,5 +46,5 @@ def main : IO Unit := do
     s!"# holds gate1q=1 gate2q={D} measure={D} transit={D} request_ancilla=1 " ++
     s!"request_magic={D + 2} decode_syndrome={D} pauli_frame_update=1\n"
   let txt := hdr ++ SysProg.prettySafe body ++ "\n"
-  IO.FS.writeFile "FormalRV/System/Exercises/90_PhysExtraction_d3.sysprog" txt
+  IO.FS.writeFile "FormalRV/Examples/SystemDemos/90_PhysExtraction_d3.sysprog" txt
   IO.println s!"90_PhysExtraction_d3: {(txt.splitOn "\n").length} lines, round period {roundPeriodOf D c} cycles"

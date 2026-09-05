@@ -1,0 +1,44 @@
+{
+  "temporary_fixture": "C:\\Users\\yezhu\\AppData\\Local\\Temp\\FormalRVDesignReviewFreshness-xf7ou2lp",
+  "results": [
+    {
+      "stage": "initial_build",
+      "command": [
+        "lake",
+        "build"
+      ],
+      "exit_code": 0,
+      "output": "\u2714 [2/3] Built Fixture (3.1s)\nBuild completed successfully (3 jobs).\ninfo: Fixture: no previous manifest, creating one from scratch\ninfo: toolchain not updated; already up-to-date\n"
+    },
+    {
+      "stage": "build_after_payload_edit",
+      "command": [
+        "lake",
+        "build"
+      ],
+      "exit_code": 0,
+      "output": "Build completed successfully (3 jobs).\n"
+    },
+    {
+      "stage": "direct_elaboration_after_payload_edit",
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "Fixture.lean"
+      ],
+      "exit_code": 1,
+      "output": "Fixture.lean:9:31: error: Type mismatch\n  rfl\nhas type\n  ?m.3 = ?m.3\nbut is expected to have type\n  frozen = \"before\"\n"
+    },
+    {
+      "stage": "build_after_trace_refresh",
+      "command": [
+        "lake",
+        "--no-cache",
+        "build"
+      ],
+      "exit_code": 1,
+      "output": "\u2716 [2/3] Building Fixture (3.2s)\ntrace: .> LEAN_PATH=C:\\Users\\yezhu\\AppData\\Local\\Temp\\FormalRVDesignReviewFreshness-xf7ou2lp\\.lake\\build\\lib\\lean c:\\Users\\yezhu\\.elan\\toolchains\\leanprover--lean4---v4.29.1\\bin\\lean.exe C:\\Users\\yezhu\\AppData\\Local\\Temp\\FormalRVDesignReviewFreshness-xf7ou2lp\\Fixture.lean -o C:\\Users\\yezhu\\AppData\\Local\\Temp\\FormalRVDesignReviewFreshness-xf7ou2lp\\.lake\\build\\lib\\lean\\Fixture.olean -i C:\\Users\\yezhu\\AppData\\Local\\Temp\\FormalRVDesignReviewFreshness-xf7ou2lp\\.lake\\build\\lib\\lean\\Fixture.ilean -c C:\\Users\\yezhu\\AppData\\Local\\Temp\\FormalRVDesignReviewFreshness-xf7ou2lp\\.lake\\build\\ir\\Fixture.c --setup C:\\Users\\yezhu\\AppData\\Local\\Temp\\FormalRVDesignReviewFreshness-xf7ou2lp\\.lake\\build\\ir\\Fixture.setup.json --json\nerror: Fixture.lean:9:31: Type mismatch\n  rfl\nhas type\n  ?m.3 = ?m.3\nbut is expected to have type\n  frozen = \"before\"\nerror: Lean exited with code 1\nSome required targets logged failures:\n- Fixture\nerror: build failed\n"
+    }
+  ]
+}

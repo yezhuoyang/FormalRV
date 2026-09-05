@@ -36,6 +36,7 @@
   ⚠ An earlier draft of this header said bridging `ExE` "requires proving `cellsOf` agrees with
   `opSupports`".  That is refuted by §5 below: they do not agree, so no such proof exists.
 -/
+import FormalRV.Core.FoldMax
 import FormalRV.QParam.ExA_Reversible
 import FormalRV.QParam.ExB_HPhase
 import FormalRV.QParam.ExE_Loops
@@ -335,12 +336,7 @@ theorem foldl_modify_cases (v : Nat) : ∀ (s : List Nat) (arr : Array Nat) (q :
         · exact Or.inl (h.trans h2)
         · exact Or.inr (h.trans h2)
 
-theorem foldl_max_le (r : Nat → Nat) (B : Nat) (hle : ∀ q, r q ≤ B) :
-    ∀ (s : List Nat) (acc : Nat), acc ≤ B → s.foldl (fun m q => max m (r q)) acc ≤ B := by
-  intro s
-  induction s with
-  | nil => intro acc h; exact h
-  | cons a t ih => intro acc h; exact ih _ (Nat.max_le.mpr ⟨h, hle a⟩)
+-- foldl_max_le: the ONE copy is FormalRV.Core.foldl_max_le (Core/FoldMax.lean); the globally-bounded shape is foldl_max_le_of_forall.
 
 theorem le_foldl_max (r : Nat → Nat) : ∀ (s : List Nat) (acc : Nat),
     acc ≤ s.foldl (fun m q => max m (r q)) acc := by
@@ -405,7 +401,7 @@ theorem stepSched_ripple_toff (bound T : Nat) (p : Option (List Nat)) (st : Sche
     RippleInv bound (T + 1) (some s) (stepSched st (true, s)) := by
   obtain ⟨hsz, hdom, hcnt, hfront, hzero⟩ := hinv
   have hmle : s.foldl (fun m q => max m (st.ready.getD q 0)) 0 ≤ T :=
-    foldl_max_le (fun q => st.ready.getD q 0) T hdom s 0 (Nat.zero_le _)
+    FormalRV.Core.foldl_max_le_of_forall (fun q => st.ready.getD q 0) T hdom s 0 (Nat.zero_le _)
   have hmge : T ≤ s.foldl (fun m q => max m (st.ready.getD q 0)) 0 := by
     cases hp : p with
     | none => rw [hzero hp]; exact Nat.zero_le _
@@ -440,7 +436,7 @@ theorem stepSched_ripple_cliff (bound T : Nat) (p : Option (List Nat)) (st : Sch
     RippleInv bound T p (stepSched st (false, s)) := by
   obtain ⟨hsz, hdom, hcnt, hfront, hzero⟩ := hinv
   have hmle : s.foldl (fun m q => max m (st.ready.getD q 0)) 0 ≤ T :=
-    foldl_max_le (fun q => st.ready.getD q 0) T hdom s 0 (Nat.zero_le _)
+    FormalRV.Core.foldl_max_le_of_forall (fun q => st.ready.getD q 0) T hdom s 0 (Nat.zero_le _)
   rw [stepSched_cliff]
   refine ⟨?_, ?_, hcnt, ?_, hzero⟩
   · exact (foldl_modify_size _ s st.ready).trans hsz
@@ -547,7 +543,7 @@ theorem foldl_max_replicate_one : ∀ (m acc : Nat), acc ≤ 1 →
 /-- ★★★★ **RIPPLE ⇒ FULLY SERIAL, AT THE CIRCUIT LEVEL.**
 
     ⚠ REDUNDANCY NOTE (mine, not the submission's): the FIRST conjunct duplicates
-    `FormalRV.QParamSpec.Grover.depth_of_width` (`Grover.lean:3839`), which derives the same equation
+    `FormalRV.Examples.Grover.Spec.depth_of_width` (`Grover.lean:3839`), which derives the same equation
     from `maxLayerWidth ≤ 1` alone.  On integration keep the WIDTH half here and route depth
     through `grover_depth_of_width` — one rail, not two. -/
 theorem depth_and_width_of_ripple (env : VarEnv) (aenv : ArrEnv) (c : Circ)

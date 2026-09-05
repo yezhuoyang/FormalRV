@@ -203,7 +203,6 @@ def isMeasure : SysOpKind → Bool | .measure _ => true | _ => false
 def isDecode : SysOpKind → Bool | .decodeSyndrome _ => true | _ => false
 def isMagic : SysOpKind → Bool | .requestMagic _ => true | _ => false
 def isAncilla : SysOpKind → Bool
-  | .requestAncilla => true | .allocAncilla => true | _ => false
 
 theorem countOps_seqAll (pred : SysOpKind → Bool) :
     ∀ ls : List SysProg, countOps pred (seqAll ls) = (ls.map (countOps pred)).sum

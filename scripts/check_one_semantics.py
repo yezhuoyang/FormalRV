@@ -28,6 +28,7 @@ import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 EX = ROOT / "FormalRV" / "QParamSpec"
+EX_EXTRA = ROOT / "FormalRV" / "Examples"
 
 # A concept: the regex that finds a DEFINITION of it, the canonical site, and the alias theorems
 # that legitimise any other site.
@@ -87,7 +88,7 @@ INTERPRETERS = [
 
 
 def lean_files() -> list[pathlib.Path]:
-    return sorted(p for p in EX.rglob("*.lean"))
+    return sorted(p for p in list(EX.rglob("*.lean")) + list(EX_EXTRA.rglob("*.lean")))
 
 
 def rel(p: pathlib.Path) -> str:

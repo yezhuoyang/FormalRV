@@ -8,7 +8,7 @@
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
-import FormalRV.QParamSpec.Corpus.Rail
+import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.QParamSpec.QParamFromProg
 import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpec.QParamBinding
@@ -23,7 +23,7 @@ open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
-open FormalRV.QParamSpec.CorpusRail
+open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam (elabAt)
 -- ⚠ `c_eval` is `FormalRV.Framework.BaseCom.c_eval`; without this open every mention of it in a
 --   `show` becomes an unknown identifier rather than a shape mismatch.

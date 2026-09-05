@@ -7,7 +7,7 @@
   THE 68, SPLIT.  Measured 2026-08-16 (`hsep`/`hdim`/`hfit`/`hanc` occurrences):
   ══════════════════════════════════════════════════════════════════════════════════════════════
       file                     hsep  hdim  hfit  hanc
-      Spec/GroverMcz.lean        16    14     0     3     (= 33)
+      Spec/FormalRV.Examples.Grover.Mcz.lean        16    14     0     3     (= 33)
       Spec/GroverIterate.lean     0     0    35     0     (= 35)
 
     PLACEMENT-shaped  (`hsep : k+2 < anc`, `hanc : 2 ≤ anc`)     — 19
@@ -49,7 +49,7 @@
   `@map` design removes" would be counting work the design cannot do.
 
   ⇒ HONEST BUDGET for the port: it consolidates 49 and eliminates 19, at the cost of rewriting
-  `Spec/GroverMcz.lean` (671 lines) and re-deriving `PORTS-EXACTLY` semantically
+  `Spec/FormalRV.Examples.Grover.Mcz.lean` (671 lines) and re-deriving `PORTS-EXACTLY` semantically
   (`Core/PlacementLimit.lean` §3 — band-relative and frozen wire arithmetic differ over ℕ at `j=0`).
 -/
 import FormalRV.Verifier.ProofGate

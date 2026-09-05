@@ -1,0 +1,610 @@
+{
+  "checked_at_utc": "2026-09-05T19:30:56.153038+00:00",
+  "git_head": "ab44c79e8a649221f8a6125a87601cd715ece68e",
+  "scope": "Semantic closure pass 3. Selected artifacts in an extensively modified working tree; this does not attribute every diff in these files to this pass or claim a full-repository build.",
+  "toolchain": "leanprover/lean4:v4.29.1",
+  "final_build": {
+    "command": "lake build FormalRV.Audit.Hoare FormalRV.Audit.GidneyEkera2021.ResourceProof FormalRV.Audit.GidneyEkera2021.Semantic.OutcomesChain FormalRV.Audit.CainXu2026.Semantic.OutcomesChain FormalRV.Audit.GidneyEkera2021.Semantic.SegCohTransport",
+    "targets": [
+      "FormalRV.Audit.Hoare",
+      "FormalRV.Audit.GidneyEkera2021.ResourceProof",
+      "FormalRV.Audit.GidneyEkera2021.Semantic.OutcomesChain",
+      "FormalRV.Audit.CainXu2026.Semantic.OutcomesChain",
+      "FormalRV.Audit.GidneyEkera2021.Semantic.SegCohTransport"
+    ],
+    "environment": {
+      "LEAN_NUM_THREADS": "2"
+    },
+    "exit_code": 0,
+    "lake_jobs": 3940,
+    "log": "hoare-semantic-complete-build.log"
+  },
+  "source_freshness": {
+    "command": "python scripts/build_hoare.py",
+    "refreshed_binding_count": 42,
+    "refreshed_modules_match_current_closure": true,
+    "initial_aggregate_exit_code": 1,
+    "log": "hoare-semantic-final-fresh-build.log",
+    "explanation": "All listed external-source bindings were refreshed. The aggregate then caught a Cain lowering-premise line-break error. After fixing that Lean syntax, the final normal build passed against the unchanged .prog inputs. The later geProgC binding relocation was also rebuilt from current source.",
+    "binding_modules": [
+      "FormalRV.Arithmetic.Corpus.CorpusArithCuccaro",
+      "FormalRV.Arithmetic.Corpus.CorpusArithGidney",
+      "FormalRV.Arithmetic.Corpus.CorpusArithModularAdder",
+      "FormalRV.Audit.CainXu2026.HoareLayout",
+      "FormalRV.Audit.CainXu2026.ProgramProof",
+      "FormalRV.Audit.CainXu2026.Semantic.Bindings",
+      "FormalRV.Audit.CainXu2026.Semantic.Cuccaro",
+      "FormalRV.Audit.CainXu2026.Semantic.Prep",
+      "FormalRV.Audit.CainXu2026.Semantic.QclaBands",
+      "FormalRV.Audit.CainXu2026.Semantic.QclaCarry",
+      "FormalRV.Audit.CainXu2026.Semantic.QclaCcx",
+      "FormalRV.Audit.Gidney2025.HoareLoop2",
+      "FormalRV.Audit.Gidney2025.HoareRequirements",
+      "FormalRV.Audit.Gidney2025.Resource.Adders",
+      "FormalRV.Audit.Gidney2025.Resource.Bindings",
+      "FormalRV.Audit.Gidney2025.Resource.Gradient",
+      "FormalRV.Audit.Gidney2025.Semantic.GradientPrep",
+      "FormalRV.Audit.Gidney2025.Semantic.Loop2Row",
+      "FormalRV.Audit.Gidney2025.Semantic.Loop2StepRow",
+      "FormalRV.Audit.Gidney2025.Semantic.MzOutcomes",
+      "FormalRV.Audit.Gidney2025.Semantic.ScatterBand",
+      "FormalRV.Audit.Gidney2025.Semantic.VentCorrect",
+      "FormalRV.Audit.Gidney2025.SemanticProof",
+      "FormalRV.Audit.GidneyEkera2021.HoareGeometry",
+      "FormalRV.Audit.GidneyEkera2021.HoareIQFTRead",
+      "FormalRV.Audit.GidneyEkera2021.HoareLeaves",
+      "FormalRV.Audit.GidneyEkera2021.HoareProgram",
+      "FormalRV.Audit.GidneyEkera2021.Resource.Bindings",
+      "FormalRV.Audit.GidneyEkera2021.Semantic.Bindings",
+      "FormalRV.Audit.GidneyEkera2021.Semantic.ChainIdealIQFT",
+      "FormalRV.Audit.GidneyEkera2021.Semantic.CopyWindow",
+      "FormalRV.Audit.GidneyEkera2021.Semantic.IdealIQFTRead",
+      "FormalRV.Audit.GidneyEkera2021.Semantic.Readout",
+      "FormalRV.Audit.GidneyEkera2021.Semantic.SmallRows",
+      "FormalRV.Audit.TableLayout",
+      "FormalRV.Audit.Vanilla.Proof",
+      "FormalRV.Examples.DJ.GadgetSpec",
+      "FormalRV.Examples.Grover.GadgetSpec",
+      "FormalRV.Examples.MeasAdder.GadgetSpec",
+      "FormalRV.Examples.MeasAdder.Proof",
+      "FormalRV.QParamSpec.Programs",
+      "FormalRV.QParamSpec.QParamBinding"
+    ]
+  },
+  "intermediate_attempts": [
+    {
+      "log": "hoare-semantic-cain-final-direct.log",
+      "exit_code": 0,
+      "explanation": "Direct check after correcting the Cain syntax, all 12 gates accepted."
+    },
+    {
+      "log": "hoare-semantic-ge-boundary-direct.log",
+      "exit_code": 1,
+      "explanation": "Caught removal of the Resource.Program import before geProgC was relocated."
+    },
+    {
+      "log": "hoare-semantic-final-build.log",
+      "exit_code": 1,
+      "explanation": "This in-progress compatibility attempt saw the same missing binding. Superseded by the final successful combined build after relocating its single declaration."
+    }
+  ],
+  "proof_gates": {
+    "expected": 60,
+    "accepted_in_final_passing_build": 60,
+    "missing": [],
+    "axiom_union": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "declarations": {
+      "FormalRV.Audit.CainXu2026.HoareProgram.expMeasure_elab": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+      ],
+      "FormalRV.Audit.CainXu2026.HoareProgram.expMeasure_lower": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+      ],
+      "FormalRV.Audit.CainXu2026.HoareProgram.expMeasure_record_rebased": [
+        "propext"
+      ],
+      "FormalRV.Audit.CainXu2026.HoareProgram.lower_program_stages": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+      ],
+      "FormalRV.Audit.CainXu2026.HoareProgram.measurementSuffix_lower": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+      ],
+      "FormalRV.Audit.CainXu2026.HoareProgram.measurementSuffix_pair": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+      ],
+      "FormalRV.Audit.CainXu2026.HoareProgram.measurementSuffix_parsed_cleanup": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+      ],
+      "FormalRV.Audit.CainXu2026.HoareProgram.parsed_program_hoare": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+      ],
+      "FormalRV.Audit.CainXu2026.HoareProgram.parsed_program_shape": [
+        "propext"
+      ],
+      "FormalRV.Audit.CainXu2026.HoareProgram.parsed_stage_names": [
+        "propext"
+      ],
+      "FormalRV.Audit.CainXu2026.HoareProgram.record_pipeline_syntax": [
+        "propext"
+      ],
+      "FormalRV.Audit.CainXu2026.HoareProgram.workReadout_lower": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+      ],
+      "FormalRV.Audit.Gidney2025.HoareOutcomes.mzDescending_kills_distinct": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+      ],
+      "FormalRV.Audit.Gidney2025.HoareOutcomes.mzDescending_local_assertions": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+      ],
+      "FormalRV.Audit.Gidney2025.HoareOutcomes.mzDescending_lower": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+      ],
+      "FormalRV.Audit.Gidney2025.HoareOutcomes.mzDescending_pair": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+      ],
+      "FormalRV.Audit.Gidney2025.HoareOutcomes.mzDescending_prepared_parsedCall": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+      ],
+      "FormalRV.Audit.Gidney2025.HoareOutcomes.mzDescending_prepared_semantic": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+      ],
+      "FormalRV.Audit.Gidney2025.HoareOutcomes.mzDescending_superposition": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+      ],
+      "FormalRV.Audit.Gidney2025.HoareOutcomes.mzDescending_universal": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+      ],
+      "FormalRV.Audit.Gidney2025.HoareOutcomes.mzDescending_universal_parsedCall": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+      ],
+      "FormalRV.Audit.Gidney2025.HoareOutcomes.mzFold_wire_zero": [
+        "propext",
+        "Quot.sound"
+      ],
+      "FormalRV.Audit.GidneyEkera2021.HoareGeometry.lookupAdd_requires_positive_low_half": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+      ],
+      "FormalRV.Audit.GidneyEkera2021.HoareGeometry.previous_linear_target_rejects_gap": [
+        "propext",
+        "Quot.sound"
+      ],
+      "FormalRV.Audit.GidneyEkera2021.HoareGeometry.previous_order_rejects_caller": [
+        "propext",
+        "Quot.sound"
+      ],
+      "FormalRV.Audit.GidneyEkera2021.HoareGeometry.qrom_assumes_segmented_word": [],
+      "FormalRV.Audit.GidneyEkera2021.HoareGeometry.runway_target_lt": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "FormalRV.Audit.GidneyEkera2021.HoareGeometry.top_requires_runway_geometry": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+      ],
+      "FormalRV.Audit.GidneyEkera2021.HoareGeometry.unlookup_requires_positive_low_half": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+      ],
+      "FormalRV.Audit.GidneyEkera2021.HoareProgram.finalCalls_names": [
+        "propext"
+      ],
+      "FormalRV.Audit.GidneyEkera2021.HoareProgram.finalCalls_position": [
+        "propext"
+      ],
+      "FormalRV.Audit.GidneyEkera2021.HoareProgram.measurement_record_rebased": [
+        "propext"
+      ],
+      "FormalRV.Audit.GidneyEkera2021.HoareProgram.suffix_cleanup_and_frame": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+      ],
+      "FormalRV.Audit.GidneyEkera2021.HoareProgram.suffix_lower": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+      ],
+      "FormalRV.QParamSpec.Hoare.bandReadsProb_nonneg": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+      ],
+      "FormalRV.QParamSpec.Hoare.emCell_pair": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+      ],
+      "FormalRV.QParamSpec.Hoare.emFold_source_zero": [
+        "propext",
+        "Quot.sound"
+      ],
+      "FormalRV.QParamSpec.Hoare.emLoop_frame": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+      ],
+      "FormalRV.QParamSpec.Hoare.emLoop_pair": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+      ],
+      "FormalRV.QParamSpec.Hoare.emLoop_superposition": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+      ],
+      "FormalRV.QParamSpec.Hoare.emLoop_zero_source": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+      ],
+      "FormalRV.QParamSpec.Hoare.eventReads_nonneg": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+      ],
+      "FormalRV.QParamSpec.Hoare.mzInto_pair_channel": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+      ],
+      "FormalRV.QParamSpec.Hoare.outcomes_of_goodMass": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+      ],
+      "FormalRV.QParamSpec.Hoare.phaseRelease_lower": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+      ],
+      "FormalRV.QParamSpec.Hoare.phaseRelease_pair": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+      ],
+      "FormalRV.QParamSpec.Hoare.phaseRelease_pair_cancel": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+      ],
+      "FormalRV.QParamSpec.Hoare.preparedOutcomes_of_goodMass": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+      ],
+      "FormalRV.QParamSpec.Hoare.roLoop_frame": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+      ],
+      "FormalRV.QParamSpec.Hoare.roLoop_pair": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+      ],
+      "FormalRV.QParamSpec.Hoare.roLoop_superposition": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+      ],
+      "FormalRV.QParamSpec.Hoare.rowOutputState_posSemidef": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+      ],
+      "FormalRV.QParamSpec.Hoare.rowOutput_eventReads_nonneg": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+      ],
+      "FormalRV.QParamSpec.Hoare.satCells_outerOf": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+      ],
+      "FormalRV.QParamSpec.Hoare.satCells_smul": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+      ],
+      "FormalRV.QParamSpec.Hoare.satCells_sum": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+      ],
+      "FormalRV.QParamSpec.Hoare.triple_of_pair_support": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+      ],
+      "FormalRV.QParamSpec.Hoare.writeCell_frame": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+      ],
+      "FormalRV.QParamSpec.Hoare.writeCell_pair_channel": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+      ],
+      "FormalRV.QParamSpec.Hoare.writeCell_pair_clean": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+      ]
+    }
+  },
+  "compiler_check": {
+    "command": "compiler/_build/default/bin/main.exe progc --check 60_GE2021 70_Gidney2025 80_CainXu2026",
+    "exit_code": 0,
+    "byte_identical": 3,
+    "differ": 0,
+    "refused": 0,
+    "log": "hoare-semantic-progc-check.log",
+    "regenerated_artifact": "FormalRV/Audit/GidneyEkera2021/60_GE2021.qppm"
+  },
+  "static_checks": {
+    "new_lean_modules": 11,
+    "no_sorry_admit_axiom_native_decide_tokens": true,
+    "max_new_lean_line_length": 100,
+    "issues": [],
+    "scoped_git_diff_check_exit_code": 0,
+    "scoped_paths": [
+      "FormalRV/QParamSpec/Hoare/Outcomes.lean",
+      "FormalRV/QParamSpec/Hoare/ExpMeasure.lean",
+      "FormalRV/QParamSpec/Hoare/MeasuredUncompute.lean",
+      "FormalRV/QParamSpec/Hoare/PairSupport.lean",
+      "FormalRV/QParamSpec/Hoare/ExpMeasureSupport.lean",
+      "FormalRV/QParamSpec/Basis/Readout.lean",
+      "FormalRV/QParamSpec/Hoare/Readout.lean",
+      "FormalRV/Audit/CainXu2026/HoareProgram.lean",
+      "FormalRV/Audit/GidneyEkera2021/HoareProgram.lean",
+      "FormalRV/Audit/GidneyEkera2021/HoareGeometry.lean",
+      "FormalRV/Audit/Gidney2025/HoareOutcomes.lean",
+      "FormalRV/QParamSpec/Basis/MeasBasis.lean",
+      "FormalRV/Audit/Hoare.lean",
+      "FormalRV/Audit/HoareRules.lean",
+      "FormalRV/Audit/CainXu2026/ProgramProof.lean",
+      "FormalRV/Audit/CainXu2026/Semantic/OutcomesChain.lean",
+      "FormalRV/Audit/Gidney2025/HoareAudit.lean",
+      "FormalRV/Audit/Gidney2025/Semantic/MzOutcomes.lean",
+      "FormalRV/Audit/GidneyEkera2021/Resource/Bindings.lean",
+      "FormalRV/Audit/GidneyEkera2021/Resource/Program.lean",
+      "FormalRV/Audit/GidneyEkera2021/ResourceProof.lean",
+      "FormalRV/Audit/GidneyEkera2021/Semantic/ReadoutOutcomes.lean",
+      "FormalRV/Audit/GidneyEkera2021/Semantic/OutcomesChain.lean",
+      "FormalRV/Audit/GidneyEkera2021/Semantic/SegCohShared.lean",
+      "FormalRV/Audit/GidneyEkera2021/Semantic/SegCohTransport.lean",
+      "FormalRV/Audit/GidneyEkera2021/Semantic/ChainUnlookupGate.lean",
+      "FormalRV/QParamSpec/Hoare/README.md",
+      "FormalRV/Audit/GidneyEkera2021/60_GE2021.shared.prog",
+      "FormalRV/Audit/GidneyEkera2021/60_GE2021.qppm"
+    ]
+  },
+  "new_lean_files": [
+    "FormalRV/QParamSpec/Hoare/Outcomes.lean",
+    "FormalRV/QParamSpec/Hoare/ExpMeasure.lean",
+    "FormalRV/QParamSpec/Hoare/MeasuredUncompute.lean",
+    "FormalRV/QParamSpec/Hoare/PairSupport.lean",
+    "FormalRV/QParamSpec/Hoare/ExpMeasureSupport.lean",
+    "FormalRV/QParamSpec/Basis/Readout.lean",
+    "FormalRV/QParamSpec/Hoare/Readout.lean",
+    "FormalRV/Audit/CainXu2026/HoareProgram.lean",
+    "FormalRV/Audit/GidneyEkera2021/HoareProgram.lean",
+    "FormalRV/Audit/GidneyEkera2021/HoareGeometry.lean",
+    "FormalRV/Audit/Gidney2025/HoareOutcomes.lean"
+  ],
+  "edited_lean_files": [
+    "FormalRV/QParamSpec/Hoare/Outcomes.lean",
+    "FormalRV/QParamSpec/Hoare/ExpMeasure.lean",
+    "FormalRV/QParamSpec/Hoare/MeasuredUncompute.lean",
+    "FormalRV/QParamSpec/Hoare/PairSupport.lean",
+    "FormalRV/QParamSpec/Hoare/ExpMeasureSupport.lean",
+    "FormalRV/QParamSpec/Basis/Readout.lean",
+    "FormalRV/QParamSpec/Hoare/Readout.lean",
+    "FormalRV/Audit/CainXu2026/HoareProgram.lean",
+    "FormalRV/Audit/GidneyEkera2021/HoareProgram.lean",
+    "FormalRV/Audit/GidneyEkera2021/HoareGeometry.lean",
+    "FormalRV/Audit/Gidney2025/HoareOutcomes.lean",
+    "FormalRV/QParamSpec/Basis/MeasBasis.lean",
+    "FormalRV/Audit/Hoare.lean",
+    "FormalRV/Audit/HoareRules.lean",
+    "FormalRV/Audit/CainXu2026/ProgramProof.lean",
+    "FormalRV/Audit/CainXu2026/Semantic/OutcomesChain.lean",
+    "FormalRV/Audit/Gidney2025/HoareAudit.lean",
+    "FormalRV/Audit/Gidney2025/Semantic/MzOutcomes.lean",
+    "FormalRV/Audit/GidneyEkera2021/Resource/Bindings.lean",
+    "FormalRV/Audit/GidneyEkera2021/Resource/Program.lean",
+    "FormalRV/Audit/GidneyEkera2021/ResourceProof.lean",
+    "FormalRV/Audit/GidneyEkera2021/Semantic/ReadoutOutcomes.lean",
+    "FormalRV/Audit/GidneyEkera2021/Semantic/OutcomesChain.lean",
+    "FormalRV/Audit/GidneyEkera2021/Semantic/SegCohShared.lean",
+    "FormalRV/Audit/GidneyEkera2021/Semantic/SegCohTransport.lean",
+    "FormalRV/Audit/GidneyEkera2021/Semantic/ChainUnlookupGate.lean"
+  ],
+  "external_prog_inputs": {
+    "count": 15,
+    "discovery": "Existing .prog literals in reachable binding modules, plus recursive use directives; illustrative non-file strings in comments are excluded.",
+    "paths": [
+      "FormalRV/Arithmetic/Cuccaro/cuccaro.prog",
+      "FormalRV/Arithmetic/ModularAdder/gidney_modadd.prog",
+      "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog",
+      "FormalRV/Audit/CainXu2026/80_CainXu2026.prog",
+      "FormalRV/Audit/Gidney2025/70_Gidney2025.prog",
+      "FormalRV/Audit/GidneyEkera2021/60_GE2021.draft_critiqr.prog",
+      "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog",
+      "FormalRV/Audit/GidneyEkera2021/60_GE2021.shared.prog",
+      "FormalRV/Audit/Vanilla/50_Shor.prog",
+      "FormalRV/Examples/DJ/DJ.prog",
+      "FormalRV/Examples/Grover/Grover.prog",
+      "FormalRV/Examples/Lookup/Lookup.prog",
+      "FormalRV/Examples/MeasAdder/30_MeasAdder.prog",
+      "FormalRV/Examples/MeasAdder/MeasAdder.prog",
+      "FormalRV/Examples/Shor/Shor.prog"
+    ]
+  },
+  "removed_obsolete_declarations": [
+    "cainxu2026_outcomes_via_chain",
+    "Junction",
+    "junction_at_one_ctx",
+    "chain_of_eight",
+    "ge2021Ideal_outcomes_via_chain",
+    "geSeg_correct"
+  ],
+  "proof_limits": {
+    "full_shor_outcomes_proved": false,
+    "prefix_contracts_instantiated": false,
+    "segmented_qrom_assertion_bridge_proved": false,
+    "table_to_modular_arithmetic_proved": false,
+    "source_table_phase_cancellation_proved": false,
+    "full_fault_tolerant_resource_theorem_proved": false,
+    "note": "Prepared measurement outcomes and universal cleanup/frame contracts are proved. A generic eight-stage source-bound composition does not instantiate its missing arithmetic cutpoints or prove the final 1/8 event bound."
+  },
+  "sha256": {
+    "compiler/_build/default/bin/main.exe": "3ef99f037133ec5846e580f3e4c79597780526fba2124d1ec010d6a422b1589e",
+    "FormalRV/Arithmetic/Corpus/CorpusArithCuccaro.lean": "c9eb20567d07c8a810765c2b8cc89b25543d43858f0c933016cce3971e0c3fae",
+    "FormalRV/Arithmetic/Corpus/CorpusArithGidney.lean": "42880e0181a21c52a4d57de64c98cd2831be377091d072fb2878dd8d680a608a",
+    "FormalRV/Arithmetic/Corpus/CorpusArithModularAdder.lean": "b684ec9d67572f9bdfe38a97bfe031536147e288fc9845b2f5eabb7d6481458e",
+    "FormalRV/Arithmetic/Cuccaro/cuccaro.prog": "f045b1fe65417c12baeed9d115be431299feb24ea696af873df53fc43c625d8a",
+    "FormalRV/Arithmetic/ModularAdder/gidney_modadd.prog": "41f0b595890298cf9c0b78efa829f03eda388a7d043d72aba087594ffdacf0a3",
+    "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog": "37b895af99b00222705ad8bbd2dc53b487b9f9fab10d86837007d886aa1d7a67",
+    "FormalRV/Audit/CainXu2026/80_CainXu2026.prog": "aff5f5774458176408f0df35ad5be02be0abc36b9970591d19445948a9549263",
+    "FormalRV/Audit/CainXu2026/80_CainXu2026.qppm": "5c4286fb99393b8f9e12f864ac193a25d7403afe6b88ecbe49eee835221a320e",
+    "FormalRV/Audit/CainXu2026/HoareLayout.lean": "7d2de204ad5efd5327f77bf10e8cf16e9cd5df48369c878e4773636eac75d05d",
+    "FormalRV/Audit/CainXu2026/HoareProgram.lean": "bfd775a5e50497a3cd570412e45bc422f73e6cc14e910b3cadbf384644957cc4",
+    "FormalRV/Audit/CainXu2026/ProgramProof.lean": "965fac5cc2ebb7b516d8e89aec82437fbe5e7b5190a673a847c0786cc6f8f00e",
+    "FormalRV/Audit/CainXu2026/Semantic/Bindings.lean": "cd391bdfaf370e9f13546adb5f9474cb1e248ad6cbac8b2ef21e81f03b79ba6c",
+    "FormalRV/Audit/CainXu2026/Semantic/Cuccaro.lean": "9eb0cae52f6fd9b0997a0246ceb6ebcc8fe25bbc1cfde463614c9664a7316d94",
+    "FormalRV/Audit/CainXu2026/Semantic/OutcomesChain.lean": "afecf9b37e77c25dcef3f48cf6ca07895d80261e956382816f8c52ec105cddb4",
+    "FormalRV/Audit/CainXu2026/Semantic/Prep.lean": "3b185fe7d1fe457033c3ad1e628b2ad6879266d0bca429d696581a9ea144a082",
+    "FormalRV/Audit/CainXu2026/Semantic/QclaBands.lean": "dfd08e0e85d755566765ef3c6dd6f5f80433396d8c41756028d9be9a1192414d",
+    "FormalRV/Audit/CainXu2026/Semantic/QclaCarry.lean": "6a19581572fbed8e0e4bb0d3a3816ef1fe215a3201ac4855c313889233db3b18",
+    "FormalRV/Audit/CainXu2026/Semantic/QclaCcx.lean": "1df5248885c3556c9c6ceb9f8e91cfd43b67c8a61dc289f0099ca52625a11c6b",
+    "FormalRV/Audit/DesignReview_2026_09_04/CainXuHoareProgramPass.md": "4b9dc79cc73a877036379744beacb8bc204415ef1a747ac19e0f2a84111c2318",
+    "FormalRV/Audit/DesignReview_2026_09_04/GEHoareProgramPass.md": "331eddf8e96b996af248d4546d192c32c728440964e2c5e0646fbee37338a06a",
+    "FormalRV/Audit/DesignReview_2026_09_04/GidneyMeasurementAndProbability.md": "032a191d74f123da4cc6a7d53eb6abcfddf3a03b0a9c0ab2263642d94ff37ed1",
+    "FormalRV/Audit/DesignReview_2026_09_04/SemanticClosure.md": "ac32182d4346ecec37ae7be30a79690c88eae83a06b147e0ad3a26576af2ae16",
+    "FormalRV/Audit/Gidney2025/70_Gidney2025.prog": "cb26bf87474ba6995990b1d4e8717ef8d3bc7c8c0868c111331a8d5420795afa",
+    "FormalRV/Audit/Gidney2025/70_Gidney2025.qppm": "88cdbb876e7b19cd8d1c8e2b0a593699cffe2106e7bd18d7951a7c512a50a563",
+    "FormalRV/Audit/Gidney2025/HoareAudit.lean": "b168785d84087a882e61406f8c16b5ded8f963402f884d43c7bffaf58357f035",
+    "FormalRV/Audit/Gidney2025/HoareLoop2.lean": "6c32c16df63ef3d68ae52ddf36728574e72094ba04b037a7e8c265e3a9d2d7c9",
+    "FormalRV/Audit/Gidney2025/HoareOutcomes.lean": "9c89a43f7c2d0993af8d30f1f2cffbee70bf38d1c7c30b50c10750089b9114e7",
+    "FormalRV/Audit/Gidney2025/HoareRequirements.lean": "aaac11d4c90ba7c5d4de2fc97e0d9573d6043952cf37ae2d7fc4243c3e20b2e3",
+    "FormalRV/Audit/Gidney2025/Resource/Adders.lean": "1fbcff11e0651922bce8a17c7ca1db4e9b7ee0580fcbbf5c93226faf786a4653",
+    "FormalRV/Audit/Gidney2025/Resource/Bindings.lean": "4848b0ef4216eac3529217318e11cc549f5defea242bd7db62f42d5cbe86b228",
+    "FormalRV/Audit/Gidney2025/Resource/Gradient.lean": "6483bedb454ac7e6243b8f56dea4743d68ab06531e17447b51a4f7091540430f",
+    "FormalRV/Audit/Gidney2025/Semantic/GradientPrep.lean": "14bbe4f1e479ca5aaeca4f4c66dd7f32367da0a615ea30ddc9a36c33574239de",
+    "FormalRV/Audit/Gidney2025/Semantic/Loop2Row.lean": "e90b0726779e9267ca1a17c07042b6d96b71cd016e087807d9b5e65345c05e0e",
+    "FormalRV/Audit/Gidney2025/Semantic/Loop2StepRow.lean": "c60971ee1f8bc7509953a985575a3d76436f582820fe66930aa197dd0d7e3fa8",
+    "FormalRV/Audit/Gidney2025/Semantic/MzOutcomes.lean": "97f0ad9777f4a1cd7863978a5ddf89c420ff8650b242acaad7c5e32ed36c9d0b",
+    "FormalRV/Audit/Gidney2025/Semantic/ScatterBand.lean": "b6fc82ecddabc75cdc60ad6faca41ab1fb0c34d79978ecdf9fd74563412c2f07",
+    "FormalRV/Audit/Gidney2025/Semantic/VentCorrect.lean": "c9ae5ad74f7f38ed346d7f887b7c00f8835da19363f6b604c9e286cedfa588f4",
+    "FormalRV/Audit/Gidney2025/SemanticProof.lean": "3b3be880e76af116dd2238b8a5104b95a196856e5d5e4da893db5b66d355be4a",
+    "FormalRV/Audit/GidneyEkera2021/60_GE2021.draft_critiqr.prog": "c42e03c63c4a2f0db8607b21903b061f68a7362a78f4d26a3860dc6976fc17ea",
+    "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog": "7dbc436a4f92bbc7ed02f36da0d3ea078a9cd1309fe52511f4cc8733f06d9a8b",
+    "FormalRV/Audit/GidneyEkera2021/60_GE2021.qppm": "f7a92cf276d7bc1578742419f529466027b364a8b94e74b6774ad63bc302f709",
+    "FormalRV/Audit/GidneyEkera2021/60_GE2021.shared.prog": "382f721d5cfa883517a1f380cc9ecbbc3dac00a59a769fe464333b934fe09376",
+    "FormalRV/Audit/GidneyEkera2021/HoareGeometry.lean": "5cbbb2f2b61f302be38a91108992bcce754f607c41d8cc3731e6f1fc97e282e3",
+    "FormalRV/Audit/GidneyEkera2021/HoareIQFTRead.lean": "78b448ec37a7f8affe5093a8e26e4a1de80a4626f701da391a56655f31f53260",
+    "FormalRV/Audit/GidneyEkera2021/HoareLeaves.lean": "1e0d3025fa68f826ac0fada398d8d6fb138feb1ff78b31cd2082ebed4c1a67ad",
+    "FormalRV/Audit/GidneyEkera2021/HoareProgram.lean": "6132f9c5133ba327c27b35093882b127a9d027b41c727fa4b81c403184aefc19",
+    "FormalRV/Audit/GidneyEkera2021/Resource/Bindings.lean": "e94e3a0e5b7e2169ea3552d9ef22ad67e815e33a5e75d6d5835af1e930469bf2",
+    "FormalRV/Audit/GidneyEkera2021/Resource/Program.lean": "b1f23f86e29dab5b23c57669f425d23562b1608f6a702c0c8b67f24548335743",
+    "FormalRV/Audit/GidneyEkera2021/ResourceProof.lean": "e8d8d2d6d4e29ecb7e52637322acf08d995bd6f2641612496c98edc64cfde897",
+    "FormalRV/Audit/GidneyEkera2021/Semantic/Bindings.lean": "d9d2eb42fbbccd7df19d5693a40f795d3c11dc554a7d6009cc18b05a02f2dc9c",
+    "FormalRV/Audit/GidneyEkera2021/Semantic/ChainIdealIQFT.lean": "67715b6bb11d5b2c3b2c25a185ac8eecb1abc5fe16392c5cb762356642786736",
+    "FormalRV/Audit/GidneyEkera2021/Semantic/ChainUnlookupGate.lean": "9a72cd71cf8a84b29bced504587b3861bef0992eb0e229ff343f1010cd701293",
+    "FormalRV/Audit/GidneyEkera2021/Semantic/CopyWindow.lean": "f208fe82b050332b27d0851a935175cde5930c40068c432e17f515f448fe05c3",
+    "FormalRV/Audit/GidneyEkera2021/Semantic/IdealIQFTRead.lean": "8c198283cd907dcb5f3195ff1bbd67d6a2fb3e2827e4aace5aa32393c3219b4b",
+    "FormalRV/Audit/GidneyEkera2021/Semantic/OutcomesChain.lean": "4032a04d9a4efc0717af2bf0763fbbce4ccba9cdced637b2166c9cc9ef4e14d7",
+    "FormalRV/Audit/GidneyEkera2021/Semantic/Readout.lean": "9c998d0bda9e75a18162fe0747a2322e39f53cf87790ad685a1e55a2220fac82",
+    "FormalRV/Audit/GidneyEkera2021/Semantic/ReadoutOutcomes.lean": "c6ba0e8898270f82709ae996141c3f313328023e0cf8ecc507315aa489af4d39",
+    "FormalRV/Audit/GidneyEkera2021/Semantic/SegCohShared.lean": "7bb52d4677e5ceafe1e3338a5ff306487f664cb49fff4907ff5bd98293fcd62e",
+    "FormalRV/Audit/GidneyEkera2021/Semantic/SegCohTransport.lean": "f92b5550e662527a8152fb35009819ab14c7082ff3dcf646c29435e2a691b32e",
+    "FormalRV/Audit/GidneyEkera2021/Semantic/SmallRows.lean": "ad2138a1422a6226e488740953a60161957790512fb7f1d9c01e5f0b16f2cfc5",
+    "FormalRV/Audit/Hoare.lean": "5f4d1301703bb623c26312e998dd114a7ff17a53b6ffdbce5c26fd483f5a7d6c",
+    "FormalRV/Audit/HoareRules.lean": "3c68c3cbb97ce47526624d504de73b015ecdd0c09cdaa8d35c521226f452580d",
+    "FormalRV/Audit/TableLayout.lean": "7ef5fde8d3d0efd6bc42a07f0a05bd6e89cc7eb79f7ea61e4faff2e1c8eb49a7",
+    "FormalRV/Audit/Vanilla/50_Shor.prog": "687b828fb1c10ba57040ec00fc5124e5a99af5ff00e8bf7fc40a797e3ec22017",
+    "FormalRV/Audit/Vanilla/Proof.lean": "b953118ed142d53c7b0972ef26ee00d57cbbce4e72e3ff149a4bf23ac9c8e40b",
+    "FormalRV/Examples/DJ/DJ.prog": "6565e6631673d539a8a27bb6f179a4f0637a744734a896cc98ec7d75677e0375",
+    "FormalRV/Examples/DJ/GadgetSpec.lean": "f2836d973fa9d71dab7b04bd152835115aa49b28326d1f181894370c9bb4115a",
+    "FormalRV/Examples/Grover/GadgetSpec.lean": "b4b65f98bd413df82c33612a857b0d54ab9c41a45afdf6caab0f42446f058f6a",
+    "FormalRV/Examples/Grover/Grover.prog": "ff1c79874a898faa42f895247570e3a115bf7ac8855ba4ef93e584d955cfb262",
+    "FormalRV/Examples/Lookup/Lookup.prog": "109e9926087f99ef6653c2d0a9bed4887ba4c99c63355613b8d39ae435f72e08",
+    "FormalRV/Examples/MeasAdder/30_MeasAdder.prog": "215fa3b21142f11329232b31031a76012f26fe5f13d217a404b29861f685a5d3",
+    "FormalRV/Examples/MeasAdder/GadgetSpec.lean": "1fa65f7cdad3fb1dc52a8b11ec0976962d080f2862fbb2b0f4ffd83f6d31d0de",
+    "FormalRV/Examples/MeasAdder/MeasAdder.prog": "636088a90cdbed6bcbe979f1ad793f487e1a70982d380123aff6825d8b295a49",
+    "FormalRV/Examples/MeasAdder/Proof.lean": "559629816e815b7c228373a5524d8cd2c0abcaab4930c8882914e819d9f7c468",
+    "FormalRV/Examples/Shor/Shor.prog": "3a5dde138bc56f6ebb324a85895beb5f7ad692896c91dd69732e3a3bc9fcd5c5",
+    "FormalRV/QParamSpec/Basis/MeasBasis.lean": "8150a084151e0d104239e535ec7863eedb15c24073a92379b95e0820f4a00eab",
+    "FormalRV/QParamSpec/Basis/Readout.lean": "abad53a2b160d62f4e70f0262c0e22e8dc95f2ab16b94a35cbe8db209247a111",
+    "FormalRV/QParamSpec/Hoare/ExpMeasure.lean": "87e330ddfc51dcd5929fa02bd89739cee5bc51777ce50c984ef59fdf4490148e",
+    "FormalRV/QParamSpec/Hoare/ExpMeasureSupport.lean": "f133662e7cd2b5808bca805e10df60925bed0503f23403f8f1bcbcbec4766c85",
+    "FormalRV/QParamSpec/Hoare/MeasuredUncompute.lean": "1735fc79ef1c22a73d476d51548eaa3cdd3ee2fb117109bf88187f84e75949a0",
+    "FormalRV/QParamSpec/Hoare/Outcomes.lean": "7577f1132a708c65ba38a292e9f8f51097d986afccd266faedfd8bd43f3bf817",
+    "FormalRV/QParamSpec/Hoare/PairSupport.lean": "4691a146729f8fec2cf631e016564b9433d45a91ca8fc2e5f9b73e206ddfd444",
+    "FormalRV/QParamSpec/Hoare/README.md": "a889fe9e95f898e75aab858301ae11b74688844cd63ee900287a8c0bdc6c80f5",
+    "FormalRV/QParamSpec/Hoare/Readout.lean": "8e080ad8dab3821e159a55e14dd66bddb7b621740832c9a3dc35d78d0150bb34",
+    "FormalRV/QParamSpec/Programs.lean": "b1e13c579c8c799ca932a69d87920c869682ba7dc37a55b3043c2c2964ee2a35",
+    "FormalRV/QParamSpec/QParamBinding.lean": "df01962bb1adfbaf3f713744b001e5c7fcd5511f9e1b86e4fbe9150c949f7f14",
+    "lake-manifest.json": "7669366ae16e2f9f7ce8a7c366d84ad7d5571b6a83525ba5326ca0f897035d20",
+    "lakefile.toml": "6c6417a9a3ff0f74e529921813d513c585d3e05053123fe4ddf9dc7efe564ace",
+    "lean-toolchain": "7dc000621e0046d1aada809e2b7177e64454645cf4c741e9daaf79c99ec2e7a2",
+    "scripts/build_hoare.py": "6466367ab2590d38c2b161264aa574e1f6bc74d070ff84fee9d2f9ccfcf8c57c"
+  },
+  "log_sha256": {
+    "hoare-semantic-complete-build.log": "3e9efb6c466ff43012aeb8f32439f0af7e51e868cca275bc06b1d472386db5ea",
+    "hoare-semantic-final-fresh-build.log": "3b72fed0140cff8b928826b53f0502daf9315abeb4ea757b37c92b86b7be8535",
+    "hoare-semantic-final-build.log": "b506b5c3d8536e0a5b3d3a906d6c679dd379ad5436b80f7205684404548b8f60",
+    "hoare-semantic-cain-final-direct.log": "089a700e885dbfdd9d42bfe6239ac98ccaebb11b6373f7ed2a5fbe8547304864",
+    "hoare-semantic-ge-boundary-direct.log": "665ac6602de33aa2c37366b0a1f263fbaa91d1dd7f9b0f924d9d4b98fedb0f83",
+    "hoare-semantic-progc-check.log": "1b56e1846256490162da9c0f57bcf154233124fd582f56f0a2abe2b2923a7e34",
+    "hoare-semantic-progc-write.log": "2e567aa4a19619869a9bc1ca597ba849e1b8dc37776f0dd4e71767268bf6831e",
+    "hoare-semantic-diff-check.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

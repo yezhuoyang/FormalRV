@@ -88,6 +88,45 @@ theorem pad_u_unitary (dim n : Nat) (M : Matrix (Fin 2) (Fin 2) ℂ)
     (pad_u dim n M).conjTranspose * pad_u dim n M = 1 := by
   rw [pad_u_conjTranspose, pad_u_mul_pad_u, hM, pad_u_one hn]
 
+/-! ## §2b. ★★ **THE MEASUREMENT PROJECTOR IS SELF-ADJOINT — THE ONE COPY.**
+
+⚠⚠ THIS FACT WAS PROVED **EIGHT TIMES** IN THIS TREE, IDENTICALLY, AND EVERY COPY WAS THE SAME THREE
+LINES (`pad_u_conjTranspose` then the 2x2 case split):
+
+    QFT/SemiClassical/SemiClassicalQFTMarginal.lean      QParamSpec/Corpus/Lookup/ListDriver.lean
+    QParamSpec/Corpus/Primer/StabArm.lean                Shor/ProgramAdapters/BaseComCPTP.lean
+    Shor/ProgramAdapters/GE2021/Unlookup/Deferral.lean   Shor/ProgramAdapters/SignedDoubleMeas.lean
+    Shor/ProgramAdapters/Gidney2025/Program/Release.lean Core/BornCore.lean
+
+They differed only in binder ORDER (`(q dim)` vs `(dim w)`) and in spelling `ᴴ` vs
+`.conjTranspose`; the proposition was identical in all eight.  ★ IT BELONGS HERE, beside
+`pad_u_conjTranspose`, which is the only thing its proof uses.  `BaseUCom.proj` is defined one file
+down (`Core/UnitaryOps.lean:912`) and every consumer already imports this module.
+
+★ ARGUMENT ORDER IS `(q dim b)`, matching `BaseUCom.proj`'s own `(q dim : Nat) (b : Bool)`.
+Five of the eight already used that order; the two that used `(dim w b)` were the outliers. -/
+
+namespace BaseUCom
+
+/-- `|b><b|` is self-adjoint. -/
+theorem bool_to_matrix_conjTranspose (b : Bool) :
+    (bool_to_matrix b)ᴴ = bool_to_matrix b := by
+  cases b <;>
+    · ext i j
+      fin_cases i <;> fin_cases j <;>
+        simp [bool_to_matrix, proj0, proj1, Matrix.conjTranspose_apply]
+
+/-- **THE COMPUTATIONAL-BASIS MEASUREMENT PROJECTOR IS SELF-ADJOINT.**  With
+`proj_mul_proj` (idempotent), `proj_mul_proj_ne` (orthogonal) and `proj_true_add_proj_false`
+(complete), this is the fourth and last fact a Born law needs from a wire measurement — see
+`FormalRV/Core/BornCore.lean`. -/
+theorem proj_conjTranspose (q dim : Nat) (b : Bool) :
+    (proj q dim b)ᴴ = proj q dim b := by
+  show (pad_u dim q (bool_to_matrix b))ᴴ = pad_u dim q (bool_to_matrix b)
+  rw [pad_u_conjTranspose, bool_to_matrix_conjTranspose]
+
+end BaseUCom
+
 /-! ## §3. The CNOT semantics is unitary (self-adjoint projector decomposition). -/
 
 /-- **CNOT is unitary.**  `ueval_cnot dim m n = pad_ctrl … σx = P₀ + P₁·X` (control `m`, target

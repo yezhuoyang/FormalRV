@@ -50,7 +50,7 @@ theorem gApproxModexp_sum_is_not_a_product :
            (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8) 1).cliff := by
   refine ⟨?_, ?_, ?_⟩ <;>
     · simp only [onePrimeAt_witness_0, onePrimeAt_witness_1, onePrimeCost,
-        FormalRV.QParamSpec.Grover.cost_add_eq]
+        FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq]
       decide
 
 #print axioms gApproxModexp_sum_is_not_a_product

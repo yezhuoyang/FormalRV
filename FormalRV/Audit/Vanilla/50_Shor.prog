@@ -1,0 +1,603 @@
+# The code this program is compiled against.  Declared by the SOURCE, not by the
+# invocation: every round count, check weight, logical support and ancilla
+# footprint is a function of it.
+code surface d=3
+
+# ★ THE WITNESS POINT the grounding checks use.  This is the SMALLEST setting the
+# block's own `requires` admits (`RowClose.lean:875`): BasicSetting needs N^2 < 2^m
+# and CircuitSizing needs 2N <= 2^bits, so m=4, bits=3, N=3; (a*ainv) % N = 1 gives
+# a=ainv=2; and m + 4*bits + 3 <= rec gives rec >= 19.
+witness m=4, bits=3, N=3, a=2, ainv=2, rec=19
+
+params  m, bits, N, a, ainv, rec
+
+# ★ `@ map` IS MANDATORY on every gadget call (§9.2/§9.5) — there is no silent
+# default.  A call must say which of the caller's wires the callee's local wires land on.
+map id()(i) = i
+
+define bit(e, k)           = (e >> k) % 2
+define popc(n, x)                  = Σ b < n . bit(x, b)
+define nz(x)                       = if x = 0 then 0 else 1
+define maj3(u, v, w)               = w ⊕ ((u ⊕ w) * (v ⊕ w))
+define cmpGE(x, y)                 = if y ≤ x then 1 else 0
+define xorN(0, x, y)               = 0
+define xorN(k+1, x, y)             = xorN(k, x, y) + ((bit(x, k) ⊕ bit(y, k)) * 2^k)
+define revBits(0, w, x)            = 0
+define revBits(k+1, w, x)          = revBits(k, w, x) + (bit(x, k) * 2^(w - 1 - k))
+define rev(w, x)                   = revBits(w, w, x)
+define carryAt(0, u, v, cin)       = cin
+define carryAt(k+1, u, v, cin)     = maj3(carryAt(k, u, v, cin), bit(v, k), bit(u, k))
+define majWord(n, u, v, cin)       = Σ i < n . ((carryAt(i, u, v, cin) ⊕ bit(u, i)) * 2^i)
+define Order(a, r, N)              = 0 < r  ∧  a^r % N = 1
+                                     ∧  (∀ s < r . 0 < s → a^s % N ≠ 1)
+define BasicSetting(a, r, N, m, n) = 0 < a  ∧  a < N  ∧  Order(a, r, N)
+                                     ∧  N^2 < 2^m  ∧  2^m ≤ 2 * N^2  ∧  N < 2^n
+define CircuitSizing(N, n)         = 1 ≤ n  ∧  2 * N ≤ 2^n
+define modexpF(a, x, N)            = a^x % N
+define cfDen(0, o, d, qp, qc)      = qc
+define cfDen(k+1, o, d, qp, qc)    = if d = 0 then qc
+                                     else cfDen(k, d, o % d, qc, ((o // d) * qc) + qp)
+define cfStep(s, o, m)             = cfDen(s + 1, o, 2^m, 1, 0)
+define ofIter(0, a, N, o, m)       = 0
+define ofIter(k+1, a, N, o, m)     = if ofIter(k, a, N, o, m) ≠ 0
+                                     then ofIter(k, a, N, o, m)
+                                     else (if modexpF(a, cfStep(k, o, m), N) = 1
+                                           then cfStep(k, o, m)
+                                           else 0)
+define ofPost(a, N, o, m)          = ofIter((2 * m) + 2, a, N, o, m)
+define rFound(o, m, r, a, N)       = ofPost(a, N, rev(m, o), m) = r
+define cAddCliff(n, N, cst)        = nz(cst) * ((16 * n) + 3 + (2 * popc(n, cst))
+                                                + (4 * popc(n, 2^n - N))
+                                                + (2 * popc(n, 2^n - cst)))
+define nzCnt(n, N, cst)            = Σ w < n . nz((cst * 2^w) % N)
+define mcTof(n, N, cst)            = 8 * n * nzCnt(n, N, cst)
+define mcCliff(n, N, cst)          = Σ w < n . cAddCliff(n, N, (cst * 2^w) % N)
+define mmTof(n, N, cst, d)         = mcTof(n, N, cst) + mcTof(n, N, (N - d) % N)
+define mipCliff(n, N, cst, d)      = (3 * n) + mcCliff(n, N, cst) + mcCliff(n, N, (N - d) % N)
+define mmCliff(n, N, cst, d)       = (6 * n) + mipCliff(n, N, cst, d)
+
+# ★★★ THE X / CX SPLIT OF THE `clifford` COLUMN.
+# At zero controls `X` and `CX` BOTH cost `{cliff := 1}`, so the aggregate `clifford` column cannot
+# tell them apart — which is exactly why these defines are needed and cannot be derived from the
+# ones above.  Under ONE control they diverge completely (`xCtrlCost`, `GateLang.lean:1795`):
+#     X   ↦ xCtrlCost 1 = {cliff := 1}                       (still Clifford)
+#     CX  ↦ xCtrlCost 2 = {t := 7, toff := 1}                (a whole TOFFOLI)
+#     CCX ↦ xCtrlCost 3 = {t := 42, toff := 6, cliff := 18, rot := 36}
+# `X` is emitted at exactly ONE site in the `modMulMCP` tree — `prepConst`'s bare `X`, reached only
+# through `compareConst`; `ctrlCompare` is its twin but loads with `prepMasked` (a `CX`), which is
+# why `mmX` depends on `N` and `n` alone and never on the multiplier.
+# Invariants (checked over every (n,N,a,ainv) with 3 ≤ N < 64, 1 ≤ n ≤ 8, 2N ≤ 2^n, gcd(a,N)=1):
+#     cAddX + cAddCX = cAddCliff ;  mcX + mcCX = mcCliff ;
+#     mipX + mipCX  = mipCliff  ;  mmX  + mmCX  = mmCliff ;  and the CCX count IS `mmTof`.
+define cAddX(n, N, cst)            = nz(cst) * (2 * popc(n, 2^n - N))
+define cAddCX(n, N, cst)           = nz(cst) * ((16 * n) + 3 + (2 * popc(n, cst))
+                                                + (2 * popc(n, 2^n - N))
+                                                + (2 * popc(n, 2^n - cst)))
+define mcX(n, N, cst)              = 2 * popc(n, 2^n - N) * nzCnt(n, N, cst)
+define mcCX(n, N, cst)             = Σ w < n . cAddCX(n, N, (cst * 2^w) % N)
+define mipX(n, N, cst, d)          = mcX(n, N, cst) + mcX(n, N, (N - d) % N)
+define mipCX(n, N, cst, d)         = (3 * n) + mcCX(n, N, cst) + mcCX(n, N, (N - d) % N)
+define mmX(n, N, cst, d)           = mipX(n, N, cst, d)
+define mmCX(n, N, cst, d)          = (6 * n) + mipCX(n, N, cst, d)
+# ★★ `iqftRot`/`iqftT` PRICE WHAT `Circ.cost?` CHARGES, NOT WHAT THE LOWERING EMITS.
+# A `resource` line is an obligation ABOUT `Circ.cost?` (`specCostOK` compares the five `Cost`
+# keys by EQUALITY, not by ≤), so it must price the cost model.  `GateLangLower` emits FIVE
+# applications with THREE `Rz` per `ctrl Rz`, but `crzCost` charges TWO — the filed, unfixed
+# `crzCost-undercounts-by-one-rotation` (`GateLang.lean:1838-1846`).  Compensating for that leaf
+# defect inside this artifact would HIDE it.  Same ruling, same reason, as `60_GE2021.prog` and
+# `80_CainXu2026.prog:255-264`, both of which were corrected `3 ↦ 2`.  If `crzCost` is ever
+# repaired, all three files move TOGETHER, `2 ↦ 3`.
+#
+# ⚠ The previous `iqftRot(n) = 3 * iqftCells(n)` was wrong under BOTH cost models: it billed the
+# `n-1` cells at rotation index 1 in the `rot` column while `iqftT` ALSO billed them in `t`
+# (`Cost.t` and `Cost.rot` are DISJOINT fields).  The excess was exactly `iqftT(n)`.
+# These values agree with `QParamSpec/Shor.lean:769-776`, which is `#guard`ed over `m < 8`.
+define iqftCells(n)                = (n * (n - 1)) // 2
+define iqftCliff(n)                = n + (2 * iqftCells(n)) + (3 * (n // 2))
+define iqftRot(n)                  = (n - 1) * (n - 2)
+define iqftT(n)                    = 2 * (n - 1)
+# ⚠ `ops` is NOT a `specCostOK` key (it falls through to `| _ => True`), so nothing checks it.
+# It omits `t` entirely, which is incoherent as a total-op count; left as-is because the intended
+# denotation of `ops` is not settled anywhere in the grammar.
+define iqftOps(n)                  = iqftCliff(n) + iqftRot(n)
+define powStep(x, N, m, j)         = x^(2^(m - 1 - j)) % N
+define shorTof(m, bits, N, a, ainv) = Σ j < m . mmTof(bits, N, powStep(a, N, m, j),
+                                                      powStep(ainv, N, m, j))
+define shorCliff(m, bits, N, a, ainv) = Σ j < m . mmCliff(bits, N, powStep(a, N, m, j),
+                                                          powStep(ainv, N, m, j))
+define shorOps(m, bits, N, a, ainv) = Σ j < m . (mmTof(bits, N, powStep(a, N, m, j),
+                                                       powStep(ainv, N, m, j))
+                                                 + mmCliff(bits, N, powStep(a, N, m, j),
+                                                           powStep(ainv, N, m, j)))
+
+# ★★★★ THE MODEXP STAGE RUNS UNDER `ctrl j` — IT MUST BE PRICED UNDER ONE CONTROL.
+# `program shor` wraps every `modMulMCP` in `ctrl j:`, and `Circ.costN?`'s control arm is
+# `| .ctrl _ b => b.costN? (n + 1)` (`GateLang.lean:2136`), so the whole gadget is costed at
+# accumulated control depth 1.  The `shorTof`/`shorCliff` sums above are the UNCONTROLLED counts;
+# using them for `spec shor` under-counts by roughly 8.5x on `toffoli` and reports `rot: 0` for a
+# stage that actually emits `36` rotations per Toffoli.  `shor_R_count_uncontrolled_is_false`
+# (`QParamSpec/Shor.lean:1225`) is the proved counterexample: at m = bits = 3 the old row wants
+# `rot = 2` where the real cost is `15554`.
+# Per uncontrolled leaf, at one control: X ↦ cliff 1 ; CX ↦ toff 1 + t 7 ;
+#                                        CCX ↦ toff 6 + t 42 + cliff 18 + rot 36.
+define shorCtrlTof(m, bits, N, a, ainv)   = Σ j < m . (mmCX(bits, N, powStep(a, N, m, j),
+                                                             powStep(ainv, N, m, j))
+                                                       + (6 * mmTof(bits, N, powStep(a, N, m, j),
+                                                                    powStep(ainv, N, m, j))))
+define shorCtrlT(m, bits, N, a, ainv)     = Σ j < m . ((7 * mmCX(bits, N, powStep(a, N, m, j),
+                                                                 powStep(ainv, N, m, j)))
+                                                       + (42 * mmTof(bits, N, powStep(a, N, m, j),
+                                                                     powStep(ainv, N, m, j))))
+define shorCtrlCliff(m, bits, N, a, ainv) = Σ j < m . (mmX(bits, N, powStep(a, N, m, j),
+                                                            powStep(ainv, N, m, j))
+                                                       + (18 * mmTof(bits, N, powStep(a, N, m, j),
+                                                                     powStep(ainv, N, m, j))))
+define shorCtrlRot(m, bits, N, a, ainv)   = Σ j < m . (36 * mmTof(bits, N, powStep(a, N, m, j),
+                                                                  powStep(ainv, N, m, j)))
+define shorCtrlOps(m, bits, N, a, ainv)   = shorCtrlTof(m, bits, N, a, ainv)
+                                            + shorCtrlCliff(m, bits, N, a, ainv)
+
+map shift(b)(i) = b + i
+
+program shor[q: rec + m, c: m]:
+  nparH(m, 0) @ id()
+  for 0 ≤ j < m:
+    ctrl j:
+      modMulMCP(bits, N, a^(2^(m-1-j)) % N, ainv^(2^(m-1-j)) % N) @ shift(m)
+  qftInv(m, 0) @ id()
+  measurePhase(m, 0, rec, 0) @ id()
+spec shor:
+  ∀ r < N .
+    requires   BasicSetting(a, r, N, m, bits)
+               →  0 < m
+                  ∧  CircuitSizing(N, bits)
+                  ∧  (a * ainv) % N = 1
+                  ∧  m + (4 * bits) + 3 ≤ rec
+                  ∧  rec + m + m ≤ dim
+                  ∧  a % N ≠ 1
+    assumes    {{ |0⟩_q[0, m) ⊗ |rev(bits, 1)⟩_q[m, m+bits) ⊗ |0⟩_q[m+bits, dim) }}
+    ensures    {{ |0⟩_q[0, m) ⊗ |0⟩_q[m+bits, m + (4 * bits) + 3)
+                    ⊗ |0⟩_q[m + (4 * bits) + 3, rec + m) }}
+    outcomes   Pr[ rFound(c[0, m), m, r, a, N) ]
+                 ≥ (4 * exp(-2)) / (pi^2 * (ilog2 N)^4)
+    resource   { toffoli:  shorCtrlTof(m, bits, N, a, ainv),
+                 t:        shorCtrlT(m, bits, N, a, ainv) + iqftT(m),
+                 rot:      shorCtrlRot(m, bits, N, a, ainv) + iqftRot(m),
+                 clifford: (2 * m) + iqftCliff(m) + shorCtrlCliff(m, bits, N, a, ainv),
+                 meas:     m,
+                 ops:      (3 * m) + iqftOps(m) + shorCtrlOps(m, bits, N, a, ainv) }
+
+gadget nparH[q: base + n](n, base):
+  for 0 ≤ i < n:
+    H(base+i)
+spec nparH:
+  requires   0 < n  ∧  base + n ≤ dim
+  assumes    {{ |0⟩_q[base, base+n) }}
+  ensures    {{ Σ v < 2^n . (1 / sqrt(2^n)) * |v⟩_q[base, base+n) }}
+  outcomes   none
+  resource   { toffoli: 0, t: 0, clifford: n, rot: 0, meas: 0,
+               depth: 1, width: n, ops: n,
+               qubits: n }
+
+gadget modMulMCP[q: 4*bits + 3](bits, N, a, ainv):
+  encodeAdapter(bits) @ id()
+  modMulInPlace(bits, N, a, ainv) @ shift(bits)
+  encodeAdapter(bits) @ id()
+spec modMulMCP:
+  ∀ u < N .
+    requires   1 ≤ bits  ∧  0 < N  ∧  2 * N ≤ 2^bits
+               ∧  0 < ainv  ∧  ainv ≤ N  ∧  (a * ainv) % N = 1
+               ∧  (4 * bits) + 3 ≤ dim
+    assumes    {{ |rev(bits, u)⟩_q[0, bits) ⊗ |0⟩_q[bits, (4 * bits) + 3) }}
+    ensures    {{ |rev(bits, (a * u) % N)⟩_q[0, bits) ⊗ |0⟩_q[bits, (4 * bits) + 3) }}
+    outcomes   none
+    resource   { toffoli:  mmTof(bits, N, a, ainv),
+                 t:        7 * mmTof(bits, N, a, ainv),
+                 clifford: mmCliff(bits, N, a, ainv),
+                 rot: 0, meas: 0,
+                 ops:      mmTof(bits, N, a, ainv) + mmCliff(bits, N, a, ainv) }
+
+gadget modMulInPlace[q: 4*bits + 3](bits, N, a, ainv):
+  modMulConst(bits, N, a) @ id()
+  swapAccMult(bits) @ id()
+  modMulConst(bits, N, (N-ainv) % N) @ id()
+spec modMulInPlace:
+  ∀ u < N .
+    requires   1 ≤ bits  ∧  0 < N  ∧  2 * N ≤ 2^bits
+               ∧  0 < ainv  ∧  ainv ≤ N  ∧  (a * ainv) % N = 1
+               ∧  (4 * bits) + 3 ≤ dim
+    assumes    {{ |0⟩_q[0] ⊗ |0⟩_q[1] ⊗ |0⟩_q[2]
+                    ⊗ |0⟩_q[3, (2 * bits) + 2 : 2) ⊗ |0⟩_q[4, (2 * bits) + 3 : 2)
+                    ⊗ |u⟩_q[(2 * bits) + 3, (3 * bits) + 3) }}
+    ensures    {{ |0⟩_q[0] ⊗ |0⟩_q[1] ⊗ |0⟩_q[2]
+                    ⊗ |0⟩_q[3, (2 * bits) + 2 : 2) ⊗ |0⟩_q[4, (2 * bits) + 3 : 2)
+                    ⊗ |(a * u) % N⟩_q[(2 * bits) + 3, (3 * bits) + 3) }}
+    outcomes   none
+    resource   { toffoli:  mmTof(bits, N, a, ainv),
+                 t:        7 * mmTof(bits, N, a, ainv),
+                 clifford: mipCliff(bits, N, a, ainv),
+                 rot: 0, meas: 0,
+                 ops:      mmTof(bits, N, a, ainv) + mipCliff(bits, N, a, ainv) }
+
+gadget modMulConst[q: 4*bits + 3](bits, N, a):
+  for 0 ≤ w < bits:
+    cAddModN(bits, 2, N, (a*2^(w)) % N, 2+(2*bits+1)+w, 1) @ id()
+spec modMulConst:
+  ∀ u < 2^bits . ∀ v < N .
+    requires   1 ≤ bits  ∧  0 < N  ∧  2 * N ≤ 2^bits
+               ∧  (∀ w < bits . 0 < (a * 2^w) % N)
+               ∧  (4 * bits) + 3 ≤ dim
+    assumes    {{ |0⟩_q[0] ⊗ |0⟩_q[1] ⊗ |0⟩_q[2]
+                    ⊗ |v⟩_q[3, (2 * bits) + 2 : 2) ⊗ |0⟩_q[4, (2 * bits) + 3 : 2)
+                    ⊗ |u⟩_q[(2 * bits) + 3, (3 * bits) + 3) }}
+    ensures    {{ |0⟩_q[0] ⊗ |0⟩_q[1] ⊗ |0⟩_q[2]
+                    ⊗ |(v + (a * u)) % N⟩_q[3, (2 * bits) + 2 : 2)
+                    ⊗ |0⟩_q[4, (2 * bits) + 3 : 2)
+                    ⊗ |u⟩_q[(2 * bits) + 3, (3 * bits) + 3) }}
+    outcomes   none
+    resource   { toffoli:  mcTof(bits, N, a),
+                 t:        7 * mcTof(bits, N, a),
+                 clifford: mcCliff(bits, N, a),
+                 rot: 0, meas: 0,
+                 ops:      mcTof(bits, N, a) + mcCliff(bits, N, a) }
+
+gadget cAddModN[q: 4*bits + 3](bits, base, N, cst, ctrl, flag):
+  if not cst = 0:
+    condAdd(bits, base, cst, ctrl) @ id()
+    compareConst(bits, base, N, flag) @ id()
+    condSub(bits, base, N, flag) @ id()
+    ctrlCompare(bits, base, cst, ctrl, flag) @ id()
+    CX(ctrl, flag)
+spec cAddModN:
+  ∀ u < N . ∀ d < 2 .
+    requires   1 ≤ bits  ∧  0 < N  ∧  2 * N ≤ 2^bits
+               ∧  0 < cst  ∧  cst < N
+               ∧  (ctrl < base  ∨  base + (2 * bits) + 1 ≤ ctrl)
+               ∧  (flag < base  ∨  base + (2 * bits) + 1 ≤ flag)
+               ∧  ctrl ≠ flag
+               ∧  base + (2 * bits) + 1 ≤ dim  ∧  ctrl < dim  ∧  flag < dim
+    assumes    {{ |0⟩_q[base] ⊗ |u⟩_q[base+1, base + (2 * bits) : 2)
+                    ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2)
+                    ⊗ |0⟩_q[flag] ⊗ |d⟩_q[ctrl] }}
+    ensures    {{ |0⟩_q[base] ⊗ |(u + (d * cst)) % N⟩_q[base+1, base + (2 * bits) : 2)
+                    ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2)
+                    ⊗ |0⟩_q[flag] ⊗ |d⟩_q[ctrl] }}
+    outcomes   none
+    resource   { toffoli:  8 * bits,
+                 t:        56 * bits,
+                 clifford: cAddCliff(bits, N, cst),
+                 rot: 0, meas: 0,
+                 ops:      (8 * bits) + cAddCliff(bits, N, cst) }
+
+gadget condAdd[q: base + 2*bits + 1](bits, base, cst, flag):
+  prepMasked(bits, base, cst, flag) @ id()
+  adder(bits, base) @ id()
+  prepMasked(bits, base, cst, flag) @ id()
+spec condAdd:
+  ∀ u < 2^bits . ∀ f < 2 .
+    requires   1 ≤ bits  ∧  cst < 2^bits
+               ∧  (flag < base  ∨  base + (2 * bits) + 1 ≤ flag)
+               ∧  base + (2 * bits) + 1 ≤ dim  ∧  flag < dim
+    assumes    {{ |0⟩_q[base] ⊗ |u⟩_q[base+1, base + (2 * bits) : 2)
+                    ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2) ⊗ |f⟩_q[flag] }}
+    ensures    {{ |0⟩_q[base] ⊗ |(u + (f * cst)) % 2^bits⟩_q[base+1, base + (2 * bits) : 2)
+                    ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2) ⊗ |f⟩_q[flag] }}
+    outcomes   none
+    resource   { toffoli:  2 * bits,
+                 t:        14 * bits,
+                 clifford: (4 * bits) + (2 * popc(bits, cst)),
+                 rot: 0, meas: 0,
+                 ops:      (6 * bits) + (2 * popc(bits, cst)) }
+
+gadget adder[q: base + 2*n + 1](n, base):
+  majChain(n, base) @ id()
+  umaChainRev(n, base) @ id()
+spec adder:
+  ∀ u < 2^n . ∀ v < 2^n .
+    requires   0 < n  ∧  base + (2 * n) + 1 ≤ dim
+    assumes    {{ |0⟩_q[base] ⊗ |v⟩_q[base+1, base + (2 * n) : 2)
+                    ⊗ |u⟩_q[base+2, base + (2 * n) + 1 : 2) }}
+    ensures    {{ |0⟩_q[base] ⊗ |(u + v) % 2^n⟩_q[base+1, base + (2 * n) : 2)
+                    ⊗ |u⟩_q[base+2, base + (2 * n) + 1 : 2) }}
+    outcomes   none
+    resource   { toffoli: 2 * n, t: 14 * n, clifford: 4 * n, rot: 0, meas: 0,
+                 depth: (5 * n) + 1, toffdepth: 2 * n, width: n, ops: 6 * n,
+                 qubits: (2 * n) + 1 }
+
+gadget majChain[q: base + 2*n + 1](n, base):
+  for 0 ≤ k < n headfirst:
+    MAJ(base+2*k, base+2*k+1, base+2*k+2) @ id()
+spec majChain:
+  ∀ u < 2^n . ∀ v < 2^n .
+    requires   0 < n  ∧  base + (2 * n) + 1 ≤ dim
+    assumes    {{ |0⟩_q[base] ⊗ |v⟩_q[base+1, base + (2 * n) : 2)
+                    ⊗ |u⟩_q[base+2, base + (2 * n) + 1 : 2) }}
+    ensures    {{ |majWord(n, u, v, 0)⟩_q[base, base + (2 * n) : 2)
+                    ⊗ |xorN(n, u, v)⟩_q[base+1, base + (2 * n) : 2)
+                    ⊗ |carryAt(n, u, v, 0)⟩_q[base + (2 * n)] }}
+    outcomes   none
+    resource   { toffoli: n, t: 7 * n, clifford: 2 * n, rot: 0, meas: 0,
+                 depth: (2 * n) + 1, toffdepth: n, width: n, ops: 3 * n,
+                 qubits: (2 * n) + 1 }
+
+gadget MAJ[q: a + b + cw + 1](a, b, cw):
+  CX(cw, b)
+  CX(cw, a)
+  CCX(a, b, cw)
+spec MAJ:
+  ∀ u < 2 . ∀ v < 2 . ∀ w < 2 .
+    requires   a ≠ b  ∧  a ≠ cw  ∧  b ≠ cw
+               ∧  a < dim  ∧  b < dim  ∧  cw < dim
+    assumes    {{ |u⟩_q[a] ⊗ |v⟩_q[b] ⊗ |w⟩_q[cw] }}
+    ensures    {{ |u ⊕ w⟩_q[a] ⊗ |v ⊕ w⟩_q[b] ⊗ |maj3(u, v, w)⟩_q[cw] }}
+    outcomes   none
+    resource   { toffoli: 1, t: 7, clifford: 2, rot: 0, meas: 0,
+                 depth: 3, toffdepth: 1, width: 1, ops: 3 }
+
+gadget umaChainRev[q: base + 2*n + 1](n, base):
+  for n > k ≥ 0:
+    UMA(base+2*k, base+2*k+1, base+2*k+2) @ id()
+spec umaChainRev:
+  ∀ u < 2^n . ∀ v < 2^n .
+    requires   0 < n  ∧  base + (2 * n) + 1 ≤ dim
+    assumes    {{ |majWord(n, u, v, 0)⟩_q[base, base + (2 * n) : 2)
+                    ⊗ |xorN(n, u, v)⟩_q[base+1, base + (2 * n) : 2)
+                    ⊗ |carryAt(n, u, v, 0)⟩_q[base + (2 * n)] }}
+    ensures    {{ |0⟩_q[base] ⊗ |(u + v) % 2^n⟩_q[base+1, base + (2 * n) : 2)
+                    ⊗ |u⟩_q[base+2, base + (2 * n) + 1 : 2) }}
+    outcomes   none
+    resource   { toffoli: n, t: 7 * n, clifford: 2 * n, rot: 0, meas: 0,
+                 depth: 3 * n, toffdepth: n, width: 1, ops: 3 * n,
+                 qubits: (2 * n) + 1 }
+
+gadget UMA[q: a + b + cw + 1](a, b, cw):
+  CCX(a, b, cw)
+  CX(cw, a)
+  CX(a, b)
+spec UMA:
+  ∀ u < 2 . ∀ v < 2 . ∀ w < 2 .
+    requires   a ≠ b  ∧  a ≠ cw  ∧  b ≠ cw
+               ∧  a < dim  ∧  b < dim  ∧  cw < dim
+    assumes    {{ |u⟩_q[a] ⊗ |v⟩_q[b] ⊗ |w⟩_q[cw] }}
+    ensures    {{ |u ⊕ (w ⊕ (u * v))⟩_q[a]
+                    ⊗ |v ⊕ (u ⊕ (w ⊕ (u * v)))⟩_q[b]
+                    ⊗ |w ⊕ (u * v)⟩_q[cw] }}
+    outcomes   none
+    resource   { toffoli: 1, t: 7, clifford: 2, rot: 0, meas: 0,
+                 depth: 3, toffdepth: 1, width: 1, ops: 3 }
+
+gadget compareConst[q: base + 2*bits + 1](bits, base, N, flag):
+  prepConst(bits, base, 2^(bits)-N) @ id()
+  majChain(bits, base) @ id()
+  CX(base+2*bits, flag)
+  majChainInv(bits, base) @ id()
+  prepConst(bits, base, 2^(bits)-N) @ id()
+spec compareConst:
+  ∀ u < 2^bits . ∀ f < 2 .
+    requires   0 < N  ∧  N ≤ 2^bits
+               ∧  (flag < base  ∨  base + (2 * bits) + 1 ≤ flag)
+               ∧  base + (2 * bits) + 1 ≤ dim  ∧  flag < dim
+    assumes    {{ |0⟩_q[base] ⊗ |u⟩_q[base+1, base + (2 * bits) : 2)
+                    ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2) ⊗ |f⟩_q[flag] }}
+    ensures    {{ |0⟩_q[base] ⊗ |u⟩_q[base+1, base + (2 * bits) : 2)
+                    ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2)
+                    ⊗ |f ⊕ cmpGE(u, N)⟩_q[flag] }}
+    outcomes   none
+    resource   { toffoli:  2 * bits,
+                 t:        14 * bits,
+                 clifford: (4 * bits) + 1 + (2 * popc(bits, 2^bits - N)),
+                 rot: 0, meas: 0,
+                 ops:      (6 * bits) + 1 + (2 * popc(bits, 2^bits - N)) }
+
+gadget condSub[q: base + 2*bits + 1](bits, base, N, flag):
+  condAdd(bits, base, 2^(bits)-N, flag) @ id()
+spec condSub:
+  ∀ u < 2^bits . ∀ f < 2 .
+    requires   1 ≤ bits  ∧  0 < N  ∧  N ≤ 2^bits
+               ∧  (flag < base  ∨  base + (2 * bits) + 1 ≤ flag)
+               ∧  base + (2 * bits) + 1 ≤ dim  ∧  flag < dim
+    assumes    {{ |0⟩_q[base] ⊗ |u⟩_q[base+1, base + (2 * bits) : 2)
+                    ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2) ⊗ |f⟩_q[flag] }}
+    ensures    {{ |0⟩_q[base]
+                    ⊗ |(u + (f * (2^bits - N))) % 2^bits⟩_q[base+1, base + (2 * bits) : 2)
+                    ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2) ⊗ |f⟩_q[flag] }}
+    outcomes   none
+    resource   { toffoli:  2 * bits,
+                 t:        14 * bits,
+                 clifford: (4 * bits) + (2 * popc(bits, 2^bits - N)),
+                 rot: 0, meas: 0,
+                 ops:      (6 * bits) + (2 * popc(bits, 2^bits - N)) }
+
+gadget ctrlCompare[q: base + 2*bits + 1](bits, base, cst, ctrl, flag):
+  prepMasked(bits, base, 2^(bits)-cst, ctrl) @ id()
+  majChain(bits, base) @ id()
+  CX(base+2*bits, flag)
+  majChainInv(bits, base) @ id()
+  prepMasked(bits, base, 2^(bits)-cst, ctrl) @ id()
+spec ctrlCompare:
+  ∀ u < 2^bits . ∀ f < 2 . ∀ d < 2 .
+    requires   0 < cst  ∧  cst ≤ 2^bits
+               ∧  (ctrl < base  ∨  base + (2 * bits) + 1 ≤ ctrl)
+               ∧  (flag < base  ∨  base + (2 * bits) + 1 ≤ flag)
+               ∧  ctrl ≠ flag
+               ∧  base + (2 * bits) + 1 ≤ dim  ∧  ctrl < dim  ∧  flag < dim
+    assumes    {{ |0⟩_q[base] ⊗ |u⟩_q[base+1, base + (2 * bits) : 2)
+                    ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2)
+                    ⊗ |f⟩_q[flag] ⊗ |d⟩_q[ctrl] }}
+    ensures    {{ |0⟩_q[base] ⊗ |u⟩_q[base+1, base + (2 * bits) : 2)
+                    ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2)
+                    ⊗ |f ⊕ (d * cmpGE(u, cst))⟩_q[flag] ⊗ |d⟩_q[ctrl] }}
+    outcomes   none
+    resource   { toffoli:  2 * bits,
+                 t:        14 * bits,
+                 clifford: (4 * bits) + 1 + (2 * popc(bits, 2^bits - cst)),
+                 rot: 0, meas: 0,
+                 ops:      (6 * bits) + 1 + (2 * popc(bits, 2^bits - cst)) }
+
+gadget qftInv[q: base + n](n, base):
+  for 0 ≤ i < n:
+    for 0 ≤ s < i:
+      ctrl base+s:
+        Rz(base+i, i-s)
+    H(base+i)
+  for 0 ≤ i < n // 2:
+    swapW(base+i, base+n-1-i) @ id()
+spec qftInv:
+  ∀ x < 2^n .
+    requires   0 < n  ∧  base + n ≤ dim
+    assumes    {{ |rev(n, x)⟩_q[base, base+n) }}
+    ensures    {{ Σ y < 2^n . (ω(-(x * y), 2^n) / sqrt(2^n)) * |rev(n, y)⟩_q[base, base+n) }}
+    outcomes   none
+    resource   { toffoli:  0,
+                 t:        iqftT(n),
+                 rot:      iqftRot(n),
+                 clifford: iqftCliff(n),
+                 meas:     0,
+                 ops:      iqftOps(n),
+                 qubits:   n }
+
+gadget swapW[q: a + b + 1](a, b):
+  CX(a, b)
+  CX(b, a)
+  CX(a, b)
+spec swapW:
+  ∀ u < 2 . ∀ v < 2 .
+    requires   a ≠ b  ∧  a < dim  ∧  b < dim
+    assumes    {{ |u⟩_q[a] ⊗ |v⟩_q[b] }}
+    ensures    {{ |v⟩_q[a] ⊗ |u⟩_q[b] }}
+    outcomes   none
+    resource   { toffoli: 0, t: 0, clifford: 3, rot: 0, meas: 0,
+                 depth: 3, width: 1, ops: 3 }
+
+gadget measurePhase[q: rec + n, c: cb + n](n, base, rec, cb):
+  for 0 ≤ i < n:
+    measure base+i ↦ c[cb+i]
+    when c[cb+i]:
+      X(base+i)
+spec measurePhase:
+  ∀ x < 2^n .
+    requires   0 < n  ∧  base + n ≤ rec  ∧  rec + n ≤ dim
+               ∧  rec + n ≤ cb  ∧  cb + n ≤ dim
+    assumes    {{ |x⟩_q[base, base+n) }}
+    ensures    {{ |0⟩_q[base, base+n) }}
+    outcomes   Pr[ c[cb, cb+n) = x ] = 1
+    resource   { toffoli: 0, t: 0, clifford: n, rot: 0, meas: n,
+                 depth: 2, width: n, ops: 2 * n,
+                 qubits: n }
+
+gadget qubitSwap[q: a + b + 1](a, b):
+  CX(a, b)
+  CX(b, a)
+  CX(a, b)
+spec qubitSwap:
+  ∀ u < 2 . ∀ v < 2 .
+    requires   a ≠ b  ∧  a < dim  ∧  b < dim
+    assumes    {{ |u⟩_q[a] ⊗ |v⟩_q[b] }}
+    ensures    {{ |v⟩_q[a] ⊗ |u⟩_q[b] }}
+    outcomes   none
+    resource   { toffoli: 0, t: 0, clifford: 3, rot: 0, meas: 0,
+                 depth: 3, width: 1, ops: 3 }
+
+gadget revRegSwap[q: oA + oB + n](n, oA, oB):
+  for 0 ≤ r < n:
+    qubitSwap(oA+r, oB+(n-1-r)) @ id()
+spec revRegSwap:
+  ∀ u < 2^n . ∀ v < 2^n .
+    requires   0 < n
+               ∧  (oA + n ≤ oB  ∨  oB + n ≤ oA)
+               ∧  oA + n ≤ dim  ∧  oB + n ≤ dim
+    assumes    {{ |u⟩_q[oA, oA+n) ⊗ |v⟩_q[oB, oB+n) }}
+    ensures    {{ |rev(n, v)⟩_q[oA, oA+n) ⊗ |rev(n, u)⟩_q[oB, oB+n) }}
+    outcomes   none
+    resource   { toffoli: 0, t: 0, clifford: 3 * n, rot: 0, meas: 0,
+                 depth: 3, width: n, ops: 3 * n }
+
+gadget encodeAdapter[q: 4*bits + 3](bits):
+  revRegSwap(bits, 0, bits+(2+(2*bits+1)+0)) @ id()
+spec encodeAdapter:
+  ∀ u < 2^bits . ∀ v < 2^bits .
+    requires   0 < bits  ∧  (4 * bits) + 3 ≤ dim
+    assumes    {{ |u⟩_q[0, bits) ⊗ |v⟩_q[(3 * bits) + 3, (4 * bits) + 3) }}
+    ensures    {{ |rev(bits, v)⟩_q[0, bits)
+                    ⊗ |rev(bits, u)⟩_q[(3 * bits) + 3, (4 * bits) + 3) }}
+    outcomes   none
+    resource   { toffoli: 0, t: 0, clifford: 3 * bits, rot: 0, meas: 0,
+                 depth: 3, width: bits, ops: 3 * bits }
+
+gadget prepMasked[q: base + 2*bits + 1](bits, base, cst, flag):
+  for 0 ≤ b < bits:
+    if (cst >> b) % 2 = 1:
+      CX(flag, base+2*b+2)
+spec prepMasked:
+  ∀ u < 2^bits . ∀ f < 2 .
+    requires   (∀ i < bits . flag ≠ base + (2 * i) + 2)
+               ∧  base + (2 * bits) + 1 ≤ dim  ∧  flag < dim
+    assumes    {{ |f⟩_q[flag] ⊗ |u⟩_q[base+2, base + (2 * bits) + 1 : 2) }}
+    ensures    {{ |f⟩_q[flag]
+                    ⊗ |xorN(bits, u, f * cst)⟩_q[base+2, base + (2 * bits) + 1 : 2) }}
+    outcomes   none
+    resource   { toffoli: 0, t: 0, clifford: popc(bits, cst), rot: 0, meas: 0,
+                 depth: popc(bits, cst), width: nz(popc(bits, cst)),
+                 ops: popc(bits, cst) }
+
+gadget prepConst[q: base + 2*bits + 1](bits, base, cst):
+  for 0 ≤ b < bits:
+    if (cst >> b) % 2 = 1:
+      X(base+2*b+2)
+spec prepConst:
+  ∀ u < 2^bits .
+    requires   base + (2 * bits) + 1 ≤ dim
+    assumes    {{ |u⟩_q[base+2, base + (2 * bits) + 1 : 2) }}
+    ensures    {{ |xorN(bits, u, cst)⟩_q[base+2, base + (2 * bits) + 1 : 2) }}
+    outcomes   none
+    resource   { toffoli: 0, t: 0, clifford: popc(bits, cst), rot: 0, meas: 0,
+                 depth: nz(popc(bits, cst)), width: popc(bits, cst),
+                 ops: popc(bits, cst) }
+
+gadget swapAccMult[q: 4*bits + 3](bits):
+  for 0 ≤ s < bits:
+    qubitSwap(2+2*s+1, 2+(2*bits+1)+s) @ id()
+spec swapAccMult:
+  ∀ u < 2^bits . ∀ v < 2^bits .
+    requires   0 < bits  ∧  (4 * bits) + 3 ≤ dim
+    assumes    {{ |0⟩_q[0] ⊗ |0⟩_q[1] ⊗ |0⟩_q[2]
+                    ⊗ |v⟩_q[3, (2 * bits) + 2 : 2) ⊗ |0⟩_q[4, (2 * bits) + 3 : 2)
+                    ⊗ |u⟩_q[(2 * bits) + 3, (3 * bits) + 3) }}
+    ensures    {{ |0⟩_q[0] ⊗ |0⟩_q[1] ⊗ |0⟩_q[2]
+                    ⊗ |u⟩_q[3, (2 * bits) + 2 : 2) ⊗ |0⟩_q[4, (2 * bits) + 3 : 2)
+                    ⊗ |v⟩_q[(2 * bits) + 3, (3 * bits) + 3) }}
+    outcomes   none
+    resource   { toffoli: 0, t: 0, clifford: 3 * bits, rot: 0, meas: 0,
+                 depth: 3, width: bits, ops: 3 * bits }
+
+gadget majChainInv[q: base + 2*n + 1](n, base):
+  for n > k ≥ 0:
+    MAJinv(base+2*k, base+2*k+1, base+2*k+2) @ id()
+spec majChainInv:
+  ∀ u < 2^n . ∀ v < 2^n .
+    requires   0 < n  ∧  base + (2 * n) + 1 ≤ dim
+    assumes    {{ |majWord(n, u, v, 0)⟩_q[base, base + (2 * n) : 2)
+                    ⊗ |xorN(n, u, v)⟩_q[base+1, base + (2 * n) : 2)
+                    ⊗ |carryAt(n, u, v, 0)⟩_q[base + (2 * n)] }}
+    ensures    {{ |0⟩_q[base] ⊗ |v⟩_q[base+1, base + (2 * n) : 2)
+                    ⊗ |u⟩_q[base+2, base + (2 * n) + 1 : 2) }}
+    outcomes   none
+    resource   { toffoli: n, t: 7 * n, clifford: 2 * n, rot: 0, meas: 0,
+                 depth: (2 * n) + 1, toffdepth: n, ops: 3 * n,
+                 qubits: (2 * n) + 1 }
+
+gadget MAJinv[q: a + b + cw + 1](a, b, cw):
+  CCX(a, b, cw)
+  CX(cw, a)
+  CX(cw, b)
+spec MAJinv:
+  ∀ u < 2 . ∀ v < 2 . ∀ w < 2 .
+    requires   a ≠ b  ∧  a ≠ cw  ∧  b ≠ cw
+               ∧  a < dim  ∧  b < dim  ∧  cw < dim
+    assumes    {{ |u⟩_q[a] ⊗ |v⟩_q[b] ⊗ |w⟩_q[cw] }}
+    ensures    {{ |u ⊕ (w ⊕ (u * v))⟩_q[a]
+                    ⊗ |v ⊕ (w ⊕ (u * v))⟩_q[b]
+                    ⊗ |w ⊕ (u * v)⟩_q[cw] }}
+    outcomes   none
+    resource   { toffoli: 1, t: 7, clifford: 2, rot: 0, meas: 0,
+                 depth: 3, toffdepth: 1, width: 1, ops: 3 }

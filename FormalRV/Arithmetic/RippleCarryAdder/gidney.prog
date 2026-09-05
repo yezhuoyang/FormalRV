@@ -1,3 +1,8 @@
+# The code this program is compiled against.  Declared by the SOURCE, not by the
+# invocation: every round count, check weight, logical support and ancilla
+# footprint is a function of it.
+code surface d=3
+
 params  n
 
 map id()(i) = i

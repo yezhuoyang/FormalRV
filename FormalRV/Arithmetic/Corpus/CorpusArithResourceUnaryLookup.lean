@@ -41,6 +41,7 @@
 -/
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceModAddChain
 import FormalRV.QParamSpec.CostCallLoop
+open FormalRV.QParamSpec.BasisCostAlgebra
 
 namespace FormalRV.QParamSpec.CorpusArithResourceUnaryLookup
 
@@ -48,7 +49,7 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam
-open FormalRV.QParamSpec.Grover (cost_seq cost_add_eq)
+open FormalRV.QParamSpec.BasisCostAlgebra (cost_seq cost_add_eq)
 open FormalRV.QParamSpec.CostCallLoop (cost_call_forRange_const_env)
 
 set_option maxHeartbeats 4000000

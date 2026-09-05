@@ -40,7 +40,7 @@ namespace FormalRV.Audit.Gidney2025.Loop2LoopValue
 
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.CorpusRail
+open FormalRV.QParamSpec.BasisRail
 open FormalRV.Audit.Gidney2025.ResourceProof (gDefs)
 open FormalRV.Audit.Gidney2025.Loop2Arith
   (l2thrNat l2subNat l2fixNat loop2StepNat gLoop2Step_value)

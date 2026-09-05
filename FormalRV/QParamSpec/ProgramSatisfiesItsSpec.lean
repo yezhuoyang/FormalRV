@@ -69,6 +69,10 @@ noncomputable def specSat (b : SpecBlock) (de : DefEnv) (fuel : Nat)
             (elabAt genv aenv efuel env prog)
         ∧ resourceIsFullyMeant b
         ∧ specOutcomesOf b de fuel (blockCtx b de fuel dim env) dim C
+        -- ★★★ 2026-08-31 — THE CLASSICAL COLUMN.  `ensures` may now say what the RECORD holds,
+        -- as an EQUATION (`c[lo,hi) = e`), not as a ket.  ⚠ A block naming no record has
+        -- `creg = []`, so this conjunct is vacuous for it and nothing already proved is disturbed.
+        ∧ specCregOf b de fuel (blockCtx b de fuel dim env) dim C
 
 /-! ## §2 ★★★★★★ THE `resource` COLUMN IS CLOSED IN BOTH DIRECTIONS
 

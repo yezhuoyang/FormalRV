@@ -35,6 +35,19 @@
   ⚠ Two recursions carry fuel (`lexAux`, `pExpr`/`pClimb`) because neither is structural on its
   argument.  Both bounds are derived from the token count, so neither can silently truncate: the
   fuel is always enough, and `parseIdx` refuses rather than returning a prefix.
+
+  ⚠⚠⚠ **AND `lexAux` CARRIES AN ACCUMULATOR, WHICH IS NOT STYLE — IT IS THE DIFFERENCE BETWEEN
+  READING THE PAPER LISTINGS AND CRASHING ON THEM.**  Written the obvious way —
+  `(lexAux f rest).map (Tok.plus :: ·)` — the cons happens AFTER the recursive call returns, so the
+  native stack depth is the TOKEN COUNT of the line.  `70_Gidney2025.sysprog`'s widest line is
+  68,044 characters (≈ 20,000 tokens) of `rv_ancillabase` offset arithmetic and Lean died with
+  *"deep recursion was detected at 'interpreter'"* — not a parse error with a line number, a
+  CRASH, on the largest of the three artifacts whose numbers this whole layer exists to state.
+  ★ With `acc` the recursion is a genuine tail call and the depth is 1.  `List.reverse` is
+  tail-recursive too, so nothing above is reintroduced at the end.
+  ⚠ The repo has taken this exact failure four times before — `costOf`, `parseBlockAcc`, `sortBy`
+  and `prettyAt` all carry the same note.  A walk that dies on big inputs is a walk that silently
+  stops checking the interesting cases.
 -/
 import FormalRV.QParamQEC.IdxExpr
 
@@ -60,35 +73,39 @@ private def isIdentStart (c : Char) : Bool := c.isAlpha || c == '_'
 private def isIdentCont (c : Char) : Bool := c.isAlphanum || c == '_'
 
 /-- ⚠ Fuel decreases once per character consumed, and every branch consumes at least one, so
-`lexAux s.length` is always enough. -/
-private def lexAux : Nat → List Char → Option (List Tok)
-  | 0, cs => if cs.isEmpty then some [] else none
-  | _, [] => some []
-  | f + 1, c :: rest =>
-    if c == ' ' then lexAux f rest
-    else if c == '+' then (lexAux f rest).map (Tok.plus :: ·)
-    else if c == '-' then (lexAux f rest).map (Tok.minus :: ·)
-    else if c == '*' then (lexAux f rest).map (Tok.star :: ·)
-    else if c == '/' then (lexAux f rest).map (Tok.slash :: ·)
-    else if c == '%' then (lexAux f rest).map (Tok.percent :: ·)
-    else if c == '^' then (lexAux f rest).map (Tok.caret :: ·)
-    else if c == '(' then (lexAux f rest).map (Tok.lpar :: ·)
-    else if c == ')' then (lexAux f rest).map (Tok.rpar :: ·)
-    else if c == '[' then (lexAux f rest).map (Tok.lbrack :: ·)
-    else if c == ']' then (lexAux f rest).map (Tok.rbrack :: ·)
+`lexAux s.length` is always enough.
+
+★★ **`acc` HOLDS THE TOKENS READ SO FAR, IN REVERSE.**  Every arm is a TAIL CALL, so the stack
+depth is 1 whatever the line length — see the ⚠⚠⚠ note in the header for the 68,044-character
+line that forced this shape.  `lex` reverses once at the end. -/
+private def lexAux : Nat → List Char → List Tok → Option (List Tok)
+  | 0, cs, acc => if cs.isEmpty then some acc.reverse else none
+  | _, [], acc => some acc.reverse
+  | f + 1, c :: rest, acc =>
+    if c == ' ' then lexAux f rest acc
+    else if c == '+' then lexAux f rest (Tok.plus :: acc)
+    else if c == '-' then lexAux f rest (Tok.minus :: acc)
+    else if c == '*' then lexAux f rest (Tok.star :: acc)
+    else if c == '/' then lexAux f rest (Tok.slash :: acc)
+    else if c == '%' then lexAux f rest (Tok.percent :: acc)
+    else if c == '^' then lexAux f rest (Tok.caret :: acc)
+    else if c == '(' then lexAux f rest (Tok.lpar :: acc)
+    else if c == ')' then lexAux f rest (Tok.rpar :: acc)
+    else if c == '[' then lexAux f rest (Tok.lbrack :: acc)
+    else if c == ']' then lexAux f rest (Tok.rbrack :: acc)
     else if c.isDigit then
       let ds := (c :: rest).takeWhile Char.isDigit
       let tl := (c :: rest).dropWhile Char.isDigit
       match (String.ofList ds).toNat? with
       | none => none
-      | some n => (lexAux f tl).map (Tok.num n :: ·)
+      | some n => lexAux f tl (Tok.num n :: acc)
     else if isIdentStart c then
       let ds := (c :: rest).takeWhile isIdentCont
       let tl := (c :: rest).dropWhile isIdentCont
-      (lexAux f tl).map (Tok.name (String.ofList ds) :: ·)
+      lexAux f tl (Tok.name (String.ofList ds) :: acc)
     else none
 
-def lex (s : String) : Option (List Tok) := lexAux (s.length + 1) s.toList
+def lex (s : String) : Option (List Tok) := lexAux (s.length + 1) s.toList []
 
 /-- Binding power and associativity of an infix operator, matching `IdxExpr.fmt`: `+`/`-` at 10 and
 `*` at 20 print their right operand one level tighter (LEFT associative); `^` prints its right

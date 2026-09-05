@@ -7,11 +7,13 @@
 -/
 import FormalRV.Audit.GidneyEkera2021.Semantic.Bindings
 -- for `kb_measureBandAt` / `BitAt` — the BIT-GENERAL transport `readout` needs.
-import FormalRV.QParamSpec.GroverReadout
+import FormalRV.Examples.Grover.Readout
 -- for `specTriple_of_expMeasure` — `gExpAllMeasure` is BYTE-IDENTICAL to
 -- `80_CainXu2026.prog`'s `cxExpMeasure`, so the row is an INSTANTIATION of the shared
 -- driver, not a second proof.
-import FormalRV.QParamSpec.Corpus.MeasBasis
+import FormalRV.QParamSpec.Basis.MeasBasis
+open FormalRV.QParamSpec.BasisAncillaFreshness
+open FormalRV.QParamSpec.BasisZeroAt
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -23,14 +25,14 @@ open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
-open FormalRV.QParamSpec.CorpusRail
+open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam (elabAt)
 -- ⚠ `c_eval` is `FormalRV.Framework.BaseCom.c_eval`; without this open every mention of it in a
 --   `show` becomes an unknown identifier rather than a shape mismatch.
 open FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.GroverAncilla (BitAt bitAt_pureOf)
-open FormalRV.QParamSpec.GroverReadout (kb_measureBandAt)
-open FormalRV.QParamSpec.CorpusMeasBasis
+open FormalRV.QParamSpec.BasisAncillaFreshness (BitAt bitAt_pureOf)
+open FormalRV.Examples.Grover.Readout (kb_measureBandAt)
+open FormalRV.QParamSpec.BasisMeasBasis
 
 qparmspec_def geReadoutReq from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog" for "readout"
 qparmspec_def geEMReq from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog" for "gExpAllMeasure"
@@ -50,8 +52,8 @@ a Z-measurement of a Z-eigenstate has a determinate outcome and does not disturb
     here the tracked wire is one the loop MEASURES, at every trip.
 
 ★ THREE PIECES CLOSED IT, all of them general and none of them about this lane:
-  `GroverAncilla.BitAt`/`PB`/`KB` (the transport at a GENERAL bit, with `ZeroAt = BitAt … false`
-  pinned by `rfl`), `GroverAncilla.bitAt_meas_self` (measuring the tracked wire keeps its bit),
+  `FormalRV.Examples.Grover.Ancilla.BitAt`/`PB`/`KB` (the transport at a GENERAL bit, with `ZeroAt = BitAt … false`
+  pinned by `rfl`), `FormalRV.Examples.Grover.Ancilla.bitAt_meas_self` (measuring the tracked wire keeps its bit),
   and Rail §12g `specTriple_of_ketE_stabilises` (the value-band driver).
 
 ⚠⚠⚠ THIS BLOCK'S `requires` WAS FALSE AS WRITTEN and was repaired the same day — it never
@@ -75,12 +77,27 @@ theorem ro_binders : geReadoutReq.binders = [("u", some ((SExpr.lit 2).pow roNE)
 theorem ro_assumes : geReadoutReq.assumes
     = some { ket := .w (.ketE (.var "u") roBand) } := rfl
 
-/-- ★★ `assumes` AND `ensures` ARE THE SAME TERM — one `rfl`, and it is the whole content of the
-block: the measurement is claimed to change nothing. -/
-theorem ro_ensures_eq_assumes : geReadoutReq.ensures = geReadoutReq.assumes := rfl
+/-- the RECORD band the measurement writes.  ⚠ It is named by an EQUATION in the `ensures`, not by
+a ket — a classical register is not a quantum state (`Assertion.creg`). -/
+def roCBand : Band := .range .c (SExpr.var "cb") ((SExpr.var "cb").add roNE)
 
+/-- ★★ the `ensures`' QUANTUM half — unchanged, and still equal to the `assumes`: a measurement
+does not move the qubits. -/
 theorem ro_ensures : geReadoutReq.ensures
-    = some { ket := .w (.ketE (.var "u") roBand) } := rfl
+    = some { ket := .w (.ketE (.var "u") roBand), creg := [(roCBand, .var "u")] } := rfl
+
+/-- ★★★★★ **AND THE `ensures` NOW SAYS WHAT THE RECORD HOLDS — AS AN EQUATION.**
+
+⚠⚠ Until 2026-08-31 no `ensures` in ANY of the three papers mentioned the classical register, so
+the post-condition could not determine what `outcomes` reads and the Born column was independent
+information.  The grammar had only one way to say it — `|v⟩_c[…]` — and a ket is the wrong notation
+for a record: it denotes the right projector but signals a superposition a classical register
+cannot be in.  `Assertion.creg` is the separate equational column, and this is `readout`'s. -/
+theorem ro_ensures_names_the_record :
+    (geReadoutReq.ensures.map (·.creg)) = some [(roCBand, SExpr.var "u")] := rfl
+
+/-- ⚠ …and the `assumes` names none — the record is what the unit PRODUCES. -/
+theorem ro_assumes_names_no_record : (geReadoutReq.assumes.map (·.creg)) = some [] := rfl
 
 /-! ### §4a THE PARSE PINS — the gadget body -/
 
@@ -104,69 +121,14 @@ theorem ro_params :
     (GadgetEnv.find geGadgets "readout").map (·.params)
       = some ["bits", "gSep", "pieceLen", "pBase", "wBase", "numMults", "cb"] := rfl
 
-/-! ### §4b THE ROW -/
+/-! ### §4b THE ROW — RELOCATED 2026-08-31
 
-/-- ★★★★★★ **`60_GE2021`'s `readout` MEETS ITS SPEC** — the band comes back holding `u`, at every
-`u` the `assumes` can carry. -/
-theorem readout_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim N B cb g : Nat) (env : VarEnv)
-    (hB : ∀ z : ℂ, SExpr.evalF de F (c.withVar "u" z) roLO = (B : ℂ))
-    (hH : ∀ z : ℂ, SExpr.evalF de F (c.withVar "u" z) (roLO.add roNE) = ((B + N : Nat) : ℂ))
-    (hX : ∀ j : Nat, toN (SExpr.evalF de F (c.withVar "u" (j : ℂ)) (SExpr.var "u")) = j)
-    -- ★ the ELABORATION environment agrees with the same three numbers
-    (hBg : roBEg.eval env [] = B)
-    (hNg : roNEg.eval env [] = N)
-    (hcbg : ∀ x : Nat, (GExpr.var "cb").eval (("i", x) :: env) [] = cb)
-    -- ★ THE `requires` CONJUNCTS.  `hwd` is the band fitting; `hsep` is the record/data
-    --   separation added when this block was repaired — without it the row is FALSE.
-    (hwd : ∀ k : Nat, k < N → B + k < dim)
-    (hsep : ∀ a b : Nat, a < N → b < N → B + a ≠ cb + b)
-    (C : BaseCom dim)
-    (hC : (elabAt geGadgets [] (g + 2) env roLoop).toBaseCom [] dim env 0 = some C) :
-    specTriple geReadoutReq de F c dim C := by
-  refine specTriple_of_ketE_stabilises geReadoutReq de F c dim C
-    (.ketE (.var "u") roBand) (.var "u") roBand ro_assumes ro_ensures ?_
-  rw [ro_binders]
-  intro j _hj
-  set cx : Ctx := c.withVar "u" ((j : Nat) : ℂ) with hcx
-  have hwires : Band.wires de F cx roBand = strideWires B 1 N := by
-    rw [roBand, wires_range_q de F cx _ _ B (B + N) (hB _) (hH _)]
-    congr 1
-    omega
-  have hXc : toN (SExpr.evalF de F cx (SExpr.var "u")) = j := by rw [hcx]; exact hX j
-  have hvec : Ket.toVec de F cx dim (.w (.ketE (.var "u") roBand))
-      = f_to_vec dim (writeBits (strideWires B 1 N) j (fun _ => false)) := by
-    rw [toVec_of_isBasis _ _ _ _ _ rfl]
-    congr 1
-    simp only [basisOf, hwires, hXc]
-  -- ★ THE LOOP FACT, once: the circuit preserves EVERY wire's bit, tracked wire included.
-  have hKB : ∀ (q : Nat) (b : Bool), (∀ x : Nat, x < N → q ≠ cb + x) →
-      ∀ rho : DensityMat dim, BitAt dim q b rho → BitAt dim q b (c_eval C rho) := by
-    intro q b hq rho hrho
-    refine kb_measureBandAt (genv := geGadgets) (dim := dim) [] env env g 0
-      "i" roNEg (roBEg.add (.var "i")) ((GExpr.var "cb").add (.var "i")) q b ?_ C hC rho hrho
-    intro x hx
-    have he : GExpr.eval (("i", x) :: env) [] ((GExpr.var "cb").add (GExpr.var "i")) = cb + x := by
-      show GExpr.eval (("i", x) :: env) [] (GExpr.var "cb")
-             + GExpr.eval (("i", x) :: env) [] (GExpr.var "i") = cb + x
-      rw [hcbg x]
-      -- the loop variable's own lookup: the cons head matches, so this is a `List.find?` step.
-      simp [GExpr.eval]
-    rw [he]
-    exact hq x (by rwa [hNg] at hx)
-  -- ⚠ `intro` FIRST, not `rw`: `underBinders … [] cx k` IS `k cx` definitionally but NOT
-  --   syntactically, and `intro` works up to whnf where `rw` matches syntactically (Rail §12c's
-  --   trap, third time in this lane).
-  intro p hp
-  rw [hwires] at hp
-  obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem B 1 N p hp
-  rw [hvec, hXc]
-  have hbit : writeBits (strideWires B 1 N) j (fun _ => false) p.1 = Nat.testBit j p.2 := by
-    rw [hqe]; exact writeBits_stride_at B 1 j (by omega) N _ p.2 hlt
-  refine hKB p.1 (Nat.testBit j p.2)
-    (fun x hx => by rw [hqe]; exact fun he => hsep p.2 x hlt hx (by omega))
-    _ ?_
-  rw [← hbit]
-  exact bitAt_pureOf dim p.1 _ (by rw [hqe]; have := hwd p.2 hlt; omega)
+⚠ `readout_correct` proved the OLD `ensures` (quantum band only) through a `BitAt` route whose
+hypothesis EXCLUDED the record slots (`hq : q ≠ cb + x`) — so it cannot be extended to the repaired
+column, by construction.  The row is now proved in
+`FormalRV/Audit/GidneyEkera2021/Semantic/ReadoutOutcomes.lean` from the loop's CHANNEL, which
+carries the record slots as ordinary wires; and the Born column falls out of the SAME support fact.
+-/
 
 /-- ★ THE LOWERING, AT LITERAL PARAMETERS — COMPUTED by `rfl`, not assumed.
 
@@ -216,37 +178,8 @@ theorem ro_regWidth_is_three : toN (SExpr.evalF geDefs 8 roCtx roNE) = 3 := by
         ge_regWidth_lookup, ge_pieceCount_lookup, ge_ceilDiv_lookup,
         geRegWidthBody, gePieceCountBody, geCeilDivBody]
 
-/-- ⚠⚠ **THE ANTI-VACUITY WITNESS** — `readout`'s row, RUN, at a point where the block's repaired
-`requires` holds and every coordinate is non-degenerate:
-
-  * `numMults = 1`, not `0` — at `0` the base `pBase + (numMults%2)*(wBase−pBase)` collapses to
-    `pBase` and the modular half of the expression goes untested.  Here it FIRES: `B = 4 ≠ pBase`.
-  * `regWidth = 3`, not `1` — at width `1` a band has one cell and the `zipIdx` walk is trivial.
-  * `cb = 8 > B + N = 7` — the record band is separated but ADJACENT, so `hsep` has no slack.
-  * `dim = 12 > cb + N = 11`, so the projector is not at the last wire.
-
-★ AND THE CIRCUIT IS SUPPLIED, not assumed: `readout_lower_3` computes it by `rfl`. -/
-theorem readout_is_satisfiable :
-    ∃ C : BaseCom 12,
-      (elabAt geGadgets [] (0 + 2)
-          [("bits",1),("gSep",1),("pieceLen",1),("pBase",0),("wBase",4),("numMults",1),("cb",8)]
-          roLoop).toBaseCom [] 12
-          [("bits",1),("gSep",1),("pieceLen",1),("pBase",0),("wBase",4),("numMults",1),("cb",8)] 0
-        = some C
-      ∧ specTriple geReadoutReq geDefs 8 roCtx 12 C := by
-  obtain ⟨C, hC⟩ := readout_lower_3
-  refine ⟨C, hC, readout_correct geDefs 8 roCtx 12 3 4 8 0 _ ?_ ?_ ?_ rfl rfl (fun _ => rfl)
-    (by intro k hk; omega) (by intro a b ha hb; omega) C hC⟩
-  · intro z
-    simp [roCtx, roLO, Ctx.withVar, SExpr.evalF, Ctx.lookupVar, toI]
-    norm_num
-  · intro z
-    simp [roCtx, roLO, roNE, Ctx.withVar, SExpr.evalF, Ctx.lookupVar, toI,
-          ge_regWidth_lookup, ge_pieceCount_lookup, ge_ceilDiv_lookup,
-        geRegWidthBody, gePieceCountBody, geCeilDivBody]
-    norm_num
-  · intro j
-    simp [roCtx, Ctx.withVar, SExpr.evalF, Ctx.lookupVar, toN, toI]
+/-! ⚠ `readout_is_satisfiable` (the anti-vacuity witness at `bits=1, gSep=1, pieceLen=1`,
+`numMults=1`) instantiated the OLD row and moved with it — see `ReadoutOutcomes.lean`. -/
 
 /-! ## §5 ★★★★★★ `gExpAllMeasure` — THE SAME BLOCK AS CAIN–XU's, SO THE SAME PROOF
 

@@ -27,7 +27,7 @@ namespace FormalRV.Audit.Gidney2025.Loop2Arith
 
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.CorpusRail
+open FormalRV.QParamSpec.BasisRail
 open FormalRV.Audit.Gidney2025.ResourceProof (gDefs gBit_app_value)
 
 /-! ## §1 `l2thr(clW, md, n) = md * 2^(n − clW)` -/

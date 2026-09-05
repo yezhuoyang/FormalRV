@@ -151,6 +151,17 @@ validates it against the 2×2 matrices instead. -/
 def ctrlH (cw q : GExpr) : Circ :=
   .seq (.seq (ryNegC q) (.ctrl cw (.Rz q (.lit 0)))) (ryPosC q)
 
+/-- The offset a shift map contributes, if it is one.  ⚠ THE ARM ORDER IS `eventsIn`'s
+(`CoherentPPM.lean`): `#i + e` is tried before `e + #i`, so a map that mentions `#i` on both sides
+resolves the same way in both places. -/
+def shiftOffsetOf : MapExpr → Option GExpr
+  | .gen (.add (.var v) e) => if v == idxVar then some e
+                              else match e with
+                                   | .var w => if w == idxVar then some (.var v) else none
+                                   | _ => none
+  | .gen (.add e (.var v)) => if v == idxVar then some e else none
+  | _ => none
+
 /-- **CONTROL ELIMINATION, ONE LAYER, THROUGH A GADGET CALL.** -/
 def ctrlOneG (slots : SlotTable) (anc cw : GExpr) : Circ → Option Circ
   | .skip      => some .skip
@@ -173,7 +184,22 @@ def ctrlOneG (slots : SlotTable) (anc cw : GExpr) : Circ → Option Circ
   --   places the whole body (`GateLang.lean:871-876`), so a non-identity map would shift them
   --   along with everything else and the control would land somewhere else entirely.
   | .call n args m =>
-      if m.isId then some (.call (ctlName n) (args ++ [cw, anc]) m) else none
+      if m.isId then some (.call (ctlName n) (args ++ [cw, anc]) m)
+      else
+        -- ★★ A CALL PLACED BY `@ shift(o)` IS ARM 2's SITUATION WITH THE WINDOW WRITTEN POSTFIX.
+        --   `00_GRAMMAR.md:645` makes `@` a postfix on the call — `f(a) @ shift(o)` — so the
+        --   placement arrives as the call's own map rather than as an enclosing `.embed`, and the
+        --   `isId` refusal above rejected the entire corpus form.  The treatment is identical:
+        --   `s.cw`/`s.anc` are LOCAL to the window, the control is CNOT-copied to the OUTER
+        --   absolute address `o + s.cw`, and the map places the twin's arguments along with its
+        --   body — which is exactly what makes local slots the right thing to pass.
+        match shiftOffsetOf m with
+        | some o =>
+            let s := slots n
+            some (.seq (.seq (.CX cw (.add o s.cw))
+                             (.call (ctlName n) (args ++ [s.cw, s.anc]) m))
+                       (.CX cw (.add o s.cw)))
+        | none => none
   -- ★ NEW ARM 2 — COPY THE CONTROL ACROSS THE WINDOW.  `s.cw`/`s.anc` are LOCAL to the window;
   --   the copy is written at the OUTER absolute address `o + s.cw`.  No `GExpr.sub` is formed.
   | .embed o (.call n args m) =>
@@ -226,7 +252,13 @@ def ctlClose (slots : SlotTable) : GadgetEnv → Nat → List String → Option 
         | none => none
         | some d => match twin slots d with
             | none => none
-            | some t => ctlClose slots (t :: genv) f (calledNames t.body ++ ns)
+            -- ⚠⚠ **`d.body`, NOT `t.body`.**  `twin` builds `t` by rewriting every `.call n` in
+            --   `d.body` to `.call (ctlName n)`, so `calledNames t.body` is a list of ALREADY
+            --   PREFIXED names; recursing on it asks for the twin of `!ctl!leaf`, looks up
+            --   `!ctl!!ctl!leaf` and `!ctl!leaf`, finds neither, and returns `none` at the arm
+            --   above.  The closure must walk the ORIGINAL callees.  This one token is why
+            --   `elimCtrlG` could never build Shor's twin set.
+            | some t => ctlClose slots (t :: genv) f (calledNames d.body ++ ns)
 
 /-! ## §4. NUMERIC VALIDATION — every input assignment, and every way of being wrong.
 
@@ -370,7 +402,24 @@ def outEmbedMutSelf : Circ :=
 
 def selfDef : GadgetDef :=
   { name := "selfCall", params := ["a"], body := .call "selfCall" [.var "a"] MapExpr.idM }
-#guard ctlClose slots0 [selfDef] 3 ["selfCall"] = none
+
+/-! ⚠⚠ **THIS PIN READ `= none` AND WAS PINNING A BUG.**  A self-recursive gadget's twin closure is
+FINITE — one twin, whose body calls itself — and the closure now finds it: the first visit builds
+`!ctl!selfCall` and registers it, the second sees `(genv.find (ctlName n)).isSome` and stops.  It
+returned `none` only because `ctlClose` recursed on `calledNames t.body` (already `!ctl!`-prefixed)
+and then hunted for `!ctl!!ctl!selfCall`.  The old value was the prefix defect, read back. -/
+#guard (ctlClose slots0 [selfDef] 3 ["selfCall"]).isSome = true
+
+/-! ### THE REAL FUEL TEST — a chain longer than the budget.  ⚠ Without this, §4e would have no
+exhaustion case at all once the self-recursive one started closing. -/
+
+def chainA : GadgetDef := { name := "cA", params := [], body := .call "cB" [] MapExpr.idM }
+def chainB : GadgetDef := { name := "cB", params := [], body := .call "cC" [] MapExpr.idM }
+def chainC : GadgetDef := { name := "cC", params := [], body := .skip }
+def chainEnv : GadgetEnv := [chainA, chainB, chainC]
+
+#guard (ctlClose slots0 chainEnv 3 ["cA"]).isSome = true    -- enough fuel: closes
+#guard  ctlClose slots0 chainEnv 1 ["cA"]           = none   -- one short: refuses
 #guard (ctlClose slots0 tenv 4 ["nosuch"]) = none
 
 
@@ -436,7 +485,7 @@ def elimCtrlG (slots : SlotTable) (anc : GExpr) : Circ → Option Circ
 /-! ### §5a. THE `50_Shor` SHAPE, in miniature.
 
 `shorProgram` (`Shor/Program/ShorFull.lean:33`) and the parsed `shProgC`
-(`QParamSpec/Corpus/Shor/ProgramRow.lean:59`) both put the controlled multiplier as
+(`Audit/Vanilla/ProgramRow.lean:59`) both put the controlled multiplier as
 
     forRange "j" 0 m (ctrl (var "j") (embed (var "m") (call "modMulMCP" … @id)))
 
@@ -596,7 +645,7 @@ private def uDepth3 : M2 :=
         | .seq (.seq _ (.ctrl _ (.Rz _ _))) _ => true | _ => false)
 -- ★ …so the whole thing stays inside `ctrlPPMReady`.
 --   ⚠ The two guards that the PPM EMITTER takes it, and that it costs exactly two `T`, live in
---   `QParamSpec/Corpus/Shor/CtrlDescend.lean` — this module is a `Circ`-level pass and must not
+--   `Audit/Vanilla/CtrlDescend.lean` — this module is a `Circ`-level pass and must not
 --   import the PPM compiler.
 #guard ctrlPPMReady (ctrlH (.lit 0) (.lit 1)) = true
 
@@ -611,8 +660,8 @@ single-level —
   * `Audit/Gidney2025/70_Gidney2025.prog` — **zero** `ctrl` statements
   * `Audit/CainXu2026/80_CainXu2026.prog`, `Audit/GidneyEkera2021/60_GE2021.prog` — one each, the
     QFT rung `ctrl w: Rz(...)`, a controlled PHASE
-  * `QParamSpec/Corpus/Shor/50_Shor.prog` — two: the same rung, and `ctrl j: @ shift(m): call`
-  * `Corpus/Primer/01_primer.prog`, `Exercise/programs/Shor.prog` — the same two shapes
+  * `Audit/Vanilla/50_Shor.prog` — two: the same rung, and `ctrl j: @ shift(m): call`
+  * `Corpus/Primer/01_primer.prog`, `FormalRV/Examples/Shor/Shor.prog` — the same two shapes
   * the whole `Arithmetic/` lane — **zero**
 
 ⚠ GREP FOR `^\s*ctrl\s+[^:]+:`.  A plain `grep ctrl` returns 43 hits in `80_CainXu2026.prog` and

@@ -161,9 +161,9 @@
   No `sorry`, no `axiom`, no `native_decide`.
 -/
 import FormalRV.Audit.CainXu2026.Semantic.QclaBands
-import FormalRV.QParamSpec.Corpus.CarryTreeBasis
-import FormalRV.QParamSpec.Corpus.CarryAddBridge
-import FormalRV.QParamSpec.Corpus.CcxLevelBasis
+import FormalRV.QParamSpec.Basis.CarryTreeBasis
+import FormalRV.QParamSpec.Basis.CarryAddBridge
+import FormalRV.QParamSpec.Basis.CcxLevelBasis
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -175,9 +175,9 @@ open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
-open FormalRV.QParamSpec.CorpusRail
-open FormalRV.QParamSpec.CorpusCarryTree
-open FormalRV.QParamSpec.CorpusCcxLevel
+open FormalRV.QParamSpec.BasisRail
+open FormalRV.QParamSpec.BasisCarryTree
+open FormalRV.QParamSpec.BasisCcxLevel
 open FormalRV.QParam (elabAt)
 open FormalRV.Framework.BaseCom
 open Matrix FormalRV.BQAlgo
@@ -2721,28 +2721,6 @@ theorem qclaCarry_correct (F : Nat) (c : Ctx) (dim n lg qb st qz qx : Nat)
 elaborates to — without it the row would be a true theorem about a Lean definition and not about
 `80_CainXu2026.prog`. -/
 
-theorem qclaCarry_spec_is_about_the_parsed_call (F G : Nat) (c : Ctx)
-    (dim n lg qb st qz qx : Nat) (env venv : VarEnv)
-    (hst : 0 < st) (h0n : 0 < n) (hlo : 2 ^ lg ≤ n) (hhi : n < 2 * 2 ^ lg)
-    (hbd : qb + st * n ≤ dim) (hzd : qz + n + 1 ≤ dim) (hxd : qx + n ≤ dim)
-    (hqbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
-    (hqbx : ∀ i, i < n → ∀ w, w < n → qb + st * i ≠ qx + w)
-    (hqxz : ∀ w, w < n → ∀ j, j ≤ n → qx + w ≠ qz + j)
-    (hn : c.lookupVar "n" = ((n : Nat) : ℂ)) (hqb : c.lookupVar "qb" = ((qb : Nat) : ℂ))
-    (hstv : c.lookupVar "st" = ((st : Nat) : ℂ))
-    (hqzv : c.lookupVar "qz" = ((qz : Nat) : ℂ))
-    (hqxv : c.lookupVar "qx" = ((qx : Nat) : ℂ)) :
-    ∃ C : BaseCom dim,
-      (elabAt cxGadgets [] (G + 11) env
-          (Circ.call "qclaCarry"
-            [GExpr.lit n, GExpr.lit lg, GExpr.lit qb, GExpr.lit st, GExpr.lit qz, GExpr.lit qx]
-            (MapExpr.gen (GExpr.var "#i")))).toBaseCom [] dim venv 0 = some C
-        ∧ specTriple cxCarryReq cxDefs (F + (n + 2)) c dim C :=
-  ⟨gateCom dim (carryGate n lg qb st qz qx),
-   qclaCarry_lower dim n lg qb st qz qx G env venv,
-   qclaCarry_correct F c dim n lg qb st qz qx hst h0n hlo hhi hbd hzd hxd
-     hqbz hqbx hqxz hn hqb hstv hqzv hqxv⟩
-
 /-- the witness context: `n = 4`, `lg = 2`, `qb = 0`, `st = 2`, `qz = 100`, `qx = 20`. -/
 noncomputable def qcCtx : Ctx :=
   { vars := [("n", ((4 : Nat) : ℂ)), ("qb", ((0 : Nat) : ℂ)), ("st", ((2 : Nat) : ℂ)),
@@ -2759,10 +2737,11 @@ theorem qclaCarry_is_satisfiable (F G : Nat) :
             [GExpr.lit 4, GExpr.lit 2, GExpr.lit 0, GExpr.lit 2, GExpr.lit 100, GExpr.lit 20]
             (MapExpr.gen (GExpr.var "#i")))).toBaseCom [] 110 [] 0 = some C
         ∧ specTriple cxCarryReq cxDefs (F + (4 + 2)) qcCtx 110 C :=
-  qclaCarry_spec_is_about_the_parsed_call F G qcCtx 110 4 2 0 2 100 20 [] []
+  ⟨_, qclaCarry_lower 110 4 2 0 2 100 20 G [] [],
+    qclaCarry_correct F qcCtx 110 4 2 0 2 100 20
     (by omega) (by omega) (by norm_num) (by norm_num) (by omega) (by omega) (by omega)
     (by intro i _ j _; omega) (by intro i _ w _; omega) (by intro w _ j _; omega)
-    rfl rfl rfl rfl rfl
+    rfl rfl rfl rfl rfl⟩
 
 /-! ## §25 THE G AND C LEVELS ARE INVOLUTIONS TOO
 
@@ -3204,29 +3183,6 @@ theorem qclaCarryInv_correct (F : Nat) (c : Ctx) (dim n lg qb st qz qx : Nat)
   · dsimp only
     exact c_eval_gateCom (carryInvGate n lg qb st qz qx) hwt _
 
-/-- ★ THE WELD for the inverse. -/
-theorem qclaCarryInv_spec_is_about_the_parsed_call (F G : Nat) (c : Ctx)
-    (dim n lg qb st qz qx : Nat) (env venv : VarEnv)
-    (hst : 0 < st) (h0n : 0 < n) (hlo : 2 ^ lg ≤ n) (hhi : n < 2 * 2 ^ lg)
-    (hbd : qb + st * n ≤ dim) (hzd : qz + n + 1 ≤ dim) (hxd : qx + n ≤ dim)
-    (hqbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
-    (hqbx : ∀ i, i < n → ∀ w, w < n → qb + st * i ≠ qx + w)
-    (hqxz : ∀ w, w < n → ∀ j, j ≤ n → qx + w ≠ qz + j)
-    (hn : c.lookupVar "n" = ((n : Nat) : ℂ)) (hqb : c.lookupVar "qb" = ((qb : Nat) : ℂ))
-    (hstv : c.lookupVar "st" = ((st : Nat) : ℂ))
-    (hqzv : c.lookupVar "qz" = ((qz : Nat) : ℂ))
-    (hqxv : c.lookupVar "qx" = ((qx : Nat) : ℂ)) :
-    ∃ C : BaseCom dim,
-      (elabAt cxGadgets [] (G + 11) env
-          (Circ.call "qclaCarryInv"
-            [GExpr.lit n, GExpr.lit lg, GExpr.lit qb, GExpr.lit st, GExpr.lit qz, GExpr.lit qx]
-            (MapExpr.gen (GExpr.var "#i")))).toBaseCom [] dim venv 0 = some C
-        ∧ specTriple cxCarryInvReq cxDefs (F + (n + 2)) c dim C :=
-  ⟨gateCom dim (carryInvGate n lg qb st qz qx),
-   qclaCarryInv_lower dim n lg qb st qz qx G env venv,
-   qclaCarryInv_correct F c dim n lg qb st qz qx hst h0n hlo hhi hbd hzd hxd
-     hqbz hqbx hqxz hn hqb hstv hqzv hqxv⟩
-
 /-- ⚠⚠ THE ANTI-VACUITY WITNESS, at the same `n = 4`, `lg = 2` instance §24 uses. -/
 theorem qclaCarryInv_is_satisfiable (F G : Nat) :
     ∃ C : BaseCom 110,
@@ -3235,10 +3191,11 @@ theorem qclaCarryInv_is_satisfiable (F G : Nat) :
             [GExpr.lit 4, GExpr.lit 2, GExpr.lit 0, GExpr.lit 2, GExpr.lit 100, GExpr.lit 20]
             (MapExpr.gen (GExpr.var "#i")))).toBaseCom [] 110 [] 0 = some C
         ∧ specTriple cxCarryInvReq cxDefs (F + (4 + 2)) qcCtx 110 C :=
-  qclaCarryInv_spec_is_about_the_parsed_call F G qcCtx 110 4 2 0 2 100 20 [] []
+  ⟨_, qclaCarryInv_lower 110 4 2 0 2 100 20 G [] [],
+    qclaCarryInv_correct F qcCtx 110 4 2 0 2 100 20
     (by omega) (by omega) (by norm_num) (by norm_num) (by omega) (by omega) (by omega)
     (by intro i _ j _; omega) (by intro i _ w _; omega) (by intro w _ j _; omega)
-    rfl rfl rfl rfl rfl
+    rfl rfl rfl rfl rfl⟩
 
 /-! ## §29 `qclaCompute`, LOWERED
 
@@ -4111,7 +4068,7 @@ so never separated their operand bands from `qz + 0`.  A second copy of the same
 ⚠⚠ THAT IS NOT A MISSING CONVENIENCE — IT MAKES THE ROW **FALSE**, NOT MERELY UNPROVABLE.  Two
 bands demanding opposite bits at one wire make `Writer.proj` a PRODUCT containing
 `proj w true * proj w false = 0`, so the whole projector vanishes and `satisfiesWriter` reads
-`0 = ρ`.  `CorpusRail.satisfiesWriter_wire_collision_forces_zero` is that argument, machine-checked
+`0 = ρ`.  `BasisRail.satisfiesWriter_wire_collision_forces_zero` is that argument, machine-checked
 and general.  Concretely: `qb + st*0 = qz + 0` forces `p`'s bit 0 to `false` in the `assumes`
 (the `|2g⟩` band is written last), while the `ensures` demands both `bit(p,0)` and
 `bit(cWordPG …, 0) = false` there.

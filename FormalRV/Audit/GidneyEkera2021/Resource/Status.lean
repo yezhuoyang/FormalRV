@@ -13,6 +13,7 @@
   Split out of `GidneyEkera2021/ResourceProof.lean` on 2026-08-26; content byte-identical.
 -/
 import FormalRV.Audit.GidneyEkera2021.Resource.Composites
+open FormalRV.QParamSpec.BasisCostAlgebra
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -200,7 +201,7 @@ apply to `max(L − 1, 0)` (at `L = 0` the ℂ side is `−1`), so without it th
    It read: *"`ge2021Unlookup`, `maskedPhaseFlips` and `cliffQROM`'s entries evaluate a `Σ` over an
    ARRAY read (`T`/`Tbar`), which needs the `.idx` arm of `evalF_sum_nat` bridged to
    `GPred.testBit` on the circuit side — a real gap, not effort."*  **THERE WAS NO MISSING RULE.**
-   `evalF_idx_any` and `GExpr.eval`'s `.idx` arm both already existed, `FormalRV/QParamSpec/LookupParsed.lean`
+   `evalF_idx_any` and `GExpr.eval`'s `.idx` arm both already existed, `FormalRV/QParamSpec/FormalRV.Examples.Lookup.Parsed.lean`
    already spends exactly this bridge, and what was actually missing was a CONTEXT carrying `arrs`
    — one `def`.  §13 closes `maskedPhaseFlips` through it.  ⚠ RETRACTED, and the lesson is the one
    `a-tally-is-not-a-text` records: a blocker asserted by name is not a blocker measured.

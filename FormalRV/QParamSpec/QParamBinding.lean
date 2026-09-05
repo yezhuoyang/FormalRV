@@ -40,12 +40,12 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.FromProg
 -- ELABORATION time, but the module trace has no input-file list, so `lake build` happily replays a
 -- stale `.olean` and reports 0 errors against the OLD parse — green OR red, both meaningless.
 -- Touching this comment is what forces the re-read; it was last bumped on 2026-08-21, when
--- `Exercise/programs/Grover.prog` gained `assumes`, `ensures` and `resource`.
-qparmspec_def djReq     from "Exercise/programs/DJ.spec"     for "program"
-qparmspec_def groverReq from "Exercise/programs/Grover.spec" for "program"
-qparmspec_def shorReq   from "Exercise/programs/Shor.spec"   for "program"
-qparmspec_def measReq   from "Exercise/programs/MeasAdder.spec" for "program"
-qparmspec_def lookupReq from "Exercise/programs/Lookup.prog" for "program"
+-- `FormalRV/Examples/Grover/Grover.prog` gained `assumes`, `ensures` and `resource`.
+qparmspec_def djReq     from "FormalRV/Examples/DJ/DJ.spec"     for "program"
+qparmspec_def groverReq from "FormalRV/Examples/Grover/Grover.spec" for "program"
+qparmspec_def shorReq   from "FormalRV/Examples/Shor/Shor.spec"   for "program"
+qparmspec_def measReq   from "FormalRV/Examples/MeasAdder/MeasAdder.spec" for "program"
+qparmspec_def lookupReq from "FormalRV/Examples/Lookup/Lookup.prog" for "program"
 
 /-! ## §0b ★★★★★ THE `define` TABLES — **THE HALF THAT USED TO BE THROWN AWAY**
 
@@ -62,11 +62,11 @@ crosses them (`specOutcomes groverReq lookupDefs …`) is reading one file's lin
 file's functions, and no type stops it.  §0c pins each table to a distinguishing member of its own
 file, so a crossed pair goes red instead of going unnoticed. -/
 
-qparmspec_defs djDefs     from "Exercise/programs/DJ.spec"
-qparmspec_defs groverDefs from "Exercise/programs/Grover.spec"
-qparmspec_defs shorDefs   from "Exercise/programs/Shor.spec"
-qparmspec_defs measDefs   from "Exercise/programs/MeasAdder.spec"
-qparmspec_defs lookupDefs from "Exercise/programs/Lookup.prog"
+qparmspec_defs djDefs     from "FormalRV/Examples/DJ/DJ.spec"
+qparmspec_defs groverDefs from "FormalRV/Examples/Grover/Grover.spec"
+qparmspec_defs shorDefs   from "FormalRV/Examples/Shor/Shor.spec"
+qparmspec_defs measDefs   from "FormalRV/Examples/MeasAdder/MeasAdder.spec"
+qparmspec_defs lookupDefs from "FormalRV/Examples/Lookup/Lookup.prog"
 
 /-! ## §0c THE TABLES ARE THE PARSE — and Grover's is the one that is NOT empty -/
 
@@ -93,7 +93,7 @@ theorem the_other_three_lanes_declare_no_defines :
     djDefs = [] ∧ shorDefs = [] ∧ measDefs = [] :=
   ⟨rfl, rfl, rfl⟩
 
-/-- ★ **AND LOOKUP IS NO LONGER ONE OF THEM** (2026-08-21).  `Exercise/programs/Lookup.prog` now
+/-- ★ **AND LOOKUP IS NO LONGER ONE OF THEM** (2026-08-21).  `FormalRV/Examples/Lookup/Lookup.prog` now
     carries the corpus's nine spec functions, two of them RECURSIVE pairs, so the theorem above
     went red exactly as it was written to. -/
 theorem lookup_defs_are_not_empty : lookupDefs ≠ [] := by
@@ -109,7 +109,7 @@ reader cannot parse does not fail: it yields `qWidth = none`, `rbase = 0`, and `
 wire `j` — the DATA band.  That is the DJ record-base bug (`§VI` below) arriving by a completely
 different route: not a guess this time, but a SILENT PARSE FAILURE with a `0` default.
 
-⚠ **AND IT WAS LIVE.**  `Exercise/programs/MeasAdder.prog` declared `program[q: 3·n, c: n]` with
+⚠ **AND IT WAS LIVE.**  `FormalRV/Examples/MeasAdder/MeasAdder.prog` declared `program[q: 3·n, c: n]` with
 U+00B7.  `FormalRV/QParamSpec/Parser.lean` accepts BOTH `·` and `*`; `00_GRAMMAR.md` §1 spells multiplication
 `*` and `QParamParser` reads only that — so `measReq.qWidth` was `none` and MeasAdder's record base
 was `0` instead of `3n`.  Nothing was wrong YET, because no MeasAdder spec line mentions `c[…]`;
@@ -244,7 +244,7 @@ theorem dj_rbase_is_the_declared_width : djCtx.rbase = 7 := by
 
 ⚠⚠ THIS THEOREM PREVIOUSLY ASSERTED `[4, 5, 6]` AND WAS WRONG.  `Ctx.recBase` used to be
 `toN (lookupVar "rec")` — a GUESS that the record base is whatever variable is called `rec`.
-`Exercise/programs/DJ.prog` declares `program[q: rec + n, c: n]`, so DJ's records start at
+`FormalRV/Examples/DJ/DJ.prog` declares `program[q: rec + n, c: n]`, so DJ's records start at
 `rec + n = 7`; `[4,5,6]` is the PADDING band.  `FormalRV/QParamSpec/DJ.lean:170` had said so all along
 ("use `djRecBase`, never `djRec`, wherever a WIRE is meant").  The base is now PARSED from the
 declaration line rather than guessed. -/
@@ -278,7 +278,7 @@ theorem c_band_ne_q_band :
 
 /-! ## §VII THE STRIDED-SPAN CLAUSE IS LIVE — the control for a SILENT-ZERO parse
 
-⚠⚠ `Exercise/programs/Lookup.prog`'s clause `posBase + posStride*W ≤ ctrl` was, until 2026-08-20,
+⚠⚠ `FormalRV/Examples/Lookup/Lookup.prog`'s clause `posBase + posStride*W ≤ ctrl` was, until 2026-08-20,
 written with U+00B7 (`posStride·W`).  `isIdent` admitted non-ASCII characters so `α` could be a
 variable, so the whole thing lexed as ONE identifier; `Ctx.lookupVar` returns `0` for an unknown
 name without failing; and the clause silently read `posBase + 0 ≤ ctrl`.  Green build, no error.

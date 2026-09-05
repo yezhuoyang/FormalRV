@@ -104,13 +104,13 @@
   is the mistake `QParamSpecQEC` records its own emitter making ("was wrong on two keys").
 -/
 import FormalRV.QParamSpecSys.Check
-import FormalRV.QParamSys.ExampleCorpus
+import FormalRV.Examples.SystemDemos.Proof
 import FormalRV.System.RecordBands
 
 namespace FormalRV.QParamSpecSys.Pins
 
 open FormalRV.System.SysProg FormalRV.QParamSys FormalRV.QParamSpecSys
-open FormalRV.QParamSys.ExampleCorpus
+open FormalRV.Examples.SystemDemos.Proof
 open FormalRV.QEC.Parametric
 
 -- ⚠⚠ THE STALENESS TRAP: editing a `.sysprog` changes nothing Lake tracks, so an importer REPLAYS
@@ -124,20 +124,20 @@ set_option maxRecDepth 1000000
 key against the count, checks that every gadget's declared span covers its body, runs the invariants,
 and REFUSES on a mismatch.  This is the load-bearing check in this file. -/
 
-#sys_resource "FormalRV/System/Exercises/01_primer.sysprog"
-#sys_resource "FormalRV/System/Exercises/10_DJ.sysprog"
-#sys_resource "FormalRV/System/Exercises/20_Grover.sysprog"
-#sys_resource "FormalRV/System/Exercises/30_MeasAdder.sysprog"
-#sys_resource "FormalRV/System/Exercises/ex_DJ.sysprog"
-#sys_resource "FormalRV/System/Exercises/ex_MeasAdder.sysprog"
+#sys_resource "FormalRV/Examples/Primer/01_primer.sysprog"
+#sys_resource "FormalRV/Examples/DJ/10_DJ.sysprog"
+#sys_resource "FormalRV/Examples/Grover/20_Grover.sysprog"
+#sys_resource "FormalRV/Examples/MeasAdder/30_MeasAdder.sysprog"
+#sys_resource "FormalRV/Examples/DJ/ex_DJ.sysprog"
+#sys_resource "FormalRV/Examples/MeasAdder/ex_MeasAdder.sysprog"
 -- ⚠ THE ONE LISTING WHOSE PARAMETER POINT COMES FROM THE COMMAND, and the reason is that it has no
 --   `.qec` source: it is emitted by `scripts/EmitPhysExtraction.lean` (in Lean) rather than by the
 --   `.qec` compiler, so it carries no `params`/`witness` line.  ★ THE OVERRIDE EXISTS FOR EXACTLY
 --   THIS CASE — and `#sys_resource` REFUSES it without one, which is the control that the clause is
 --   load-bearing rather than decorative.
-#sys_resource "FormalRV/System/Exercises/90_PhysExtraction_d3.sysprog" with R = 3
-#sys_resource "FormalRV/System/Exercises/95_ParallelExtraction_d3.sysprog"
-#sys_resource "FormalRV/System/Exercises/96_ParallelMagic_d3.sysprog"
+#sys_resource "FormalRV/Examples/SystemDemos/90_PhysExtraction_d3.sysprog" with R = 3
+#sys_resource "FormalRV/Examples/SystemDemos/95_ParallelExtraction_d3.sysprog"
+#sys_resource "FormalRV/Examples/SystemDemos/96_ParallelMagic_d3.sysprog"
 
 /-! ## §1b. ★★★ THE SIX SYSTEM PARAMETERS — bandwidth, runtime, qubits, decoders, factories, routes.
 
@@ -440,7 +440,7 @@ factory count and nothing else. -/
 private def twoFactories : SysProg :=
   Parser.spine [
     .op { kind := .requestMagic 0, qubits := [Site.patchAt (.lit 0)], startAt := ⟨.lit 0, .us⟩ },
-    .op { kind := .requestMagic 1, qubits := [Site.patchAt (.lit 1)], startAt := ⟨.lit 1, .us⟩ } ]
+    .op { kind := .requestMagic 0, qubits := [Site.patchAt (.lit 1)], startAt := ⟨.lit 1, .us⟩ } ]
 #guard peakOf wMagic (windows P3 litEnv twoFactories) == 2
 #guard machineFits P3 litEnv twoFactories [("factories", 2)] == true
 #guard machineFits P3 litEnv twoFactories [("factories", 1)] == false
@@ -882,7 +882,7 @@ private def physOp (k : SysOpKind) (qs : List Site) (t : Nat) : SysProg :=
 
 private def physFragment : SysProg :=
   Parser.spine [
-    physOp .allocAncilla [Site.ancAt (.lit 0)] 0,
+    physOp .requestAncilla (.lit 1) [Site.ancAt (.lit 0)] 0,
     physOp .route [Site.ancAt (.lit 0), Site.dataAt (.lit 1)] 4,
     physOp (.gate2q 0) [Site.ancAt (.lit 0), Site.dataAt (.lit 1)] 16 ]
 

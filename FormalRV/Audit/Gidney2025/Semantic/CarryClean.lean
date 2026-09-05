@@ -36,7 +36,7 @@ namespace FormalRV.Audit.Gidney2025.CarryClean
 open FormalRV.Framework
 open FormalRV.BQAlgo (carry_idx)
 open FormalRV.QParamSpec.QParamSpec (BasisFn)
-open FormalRV.QParamSpec.MeasAdder
+open FormalRV.Examples.MeasAdder.Spec
 
 /-! ## §1 THE TWO MEASURED CELLS, AT THE CARRY BAND -/
 

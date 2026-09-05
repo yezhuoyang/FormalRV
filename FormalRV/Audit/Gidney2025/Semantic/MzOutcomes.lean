@@ -24,13 +24,14 @@
       mzFold_slot         slot `cb+i` ends holding `f (base + stride*i)`
 
   ⚠ `c_eval_loop_basis` does NOT apply: its `hcell` demands the cell channel at EVERY input, and
-  `mzInto_channel_pureOf` needs the record slot clean.  The invariant has to be carried, so §3 is
-  its own induction.
+  `mzInto_channel_pureOf` needs the record slot clean.  The invariant has to be carried, so §3 carries it through the common Hoare range rule.
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
 import FormalRV.Audit.Gidney2025.SemanticProof
 import FormalRV.QParamSpec.QParamBridge
+import FormalRV.QParamSpec.Hoare
+import FormalRV.QParamSpec.Basis.MxLCFold
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -40,7 +41,7 @@ namespace FormalRV.Audit.Gidney2025.MzOutcomes
 
 open FormalRV.Framework
 open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.CorpusRail
+open FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell writeCell_pair_pureOf)
 open FormalRV.Framework.BaseCom
 open FormalRV.Audit.Gidney2025.SemanticProof
@@ -131,13 +132,9 @@ noncomputable def mzCell (dim base stride cb k : Nat) : BaseCom dim :=
   Com.useq (writeCell dim (base + stride * k) (cb + k))
            (writeCell dim (cb + k) (base + stride * k))
 
-/-- ⚠ THE CHAIN IS DEFINED HERE, NOT IMPORTED.  `QParam.ExC.comChain` and its
-`toBaseCom_unrollAsc` would do, but `ExC_MeasCif` imports `Ex3_MeasUncompute`, which is one of the
-~300 PRE-EXISTING broken files -- so taking that dependency would make this file unbuildable for a
-reason that has nothing to do with it.  The chain and its unroll lemma are five lines. -/
-noncomputable def mzChain (dim base stride cb : Nat) : Nat → BaseCom dim
-  | 0 => Com.cskip
-  | n + 1 => Com.useq (mzChain dim base stride cb n) (mzCell dim base stride cb n)
+/-- The existing ascending command fold used by the shipped lowering. -/
+noncomputable abbrev mzChain (dim base stride cb : Nat) : Nat → BaseCom dim :=
+  FormalRV.QParam.ExE.comAsc (mzCell dim base stride cb)
 
 theorem mzDescChan (dim base stride cb N : Nat) (hst : 0 < stride)
     (hwd : ∀ k : Nat, k < N → base + stride * k < dim) (hcd : cb + N ≤ dim)
@@ -145,20 +142,21 @@ theorem mzDescChan (dim base stride cb N : Nat) (hst : 0 < stride)
     ∀ (W : Nat), W ≤ N → ∀ (f : BasisFn), (∀ i : Nat, i < N → f (cb + i) = false) →
       c_eval (mzChain dim base stride cb W) (pureOf dim f)
         = pureOf dim (mzFold base stride cb W f) := by
-  intro W
-  induction W with
-  | zero => intro _ f _; rfl
-  | succ M ih =>
-      intro hM f hf
-      show c_eval (mzCell dim base stride cb M)
-        (c_eval (mzChain dim base stride cb M) (pureOf dim f)) = _
-      rw [ih (by omega) f hf, mzFold_succ]
-      have hclean : mzFold base stride cb M f (cb + M) = false := by
-        rw [mzFold_slot_above base stride cb N hsep M (by omega) f M (le_refl M) (by omega)]
-        exact hf M (by omega)
-      exact writeCell_pair_pureOf dim (base + stride * M) (cb + M)
-        (hwd M (by omega)) (by omega)
-        (fun he => hsep M M (by omega) (by omega) he.symm) _ hclean
+  intro W hW f hf
+  have h := FormalRV.QParamSpec.Hoare.Triple.range
+    (mzCell dim base stride cb)
+    (fun k ρ ↦ ρ = pureOf dim (mzFold base stride cb k f)) W (fun k hk ↦
+      FormalRV.QParamSpec.Hoare.Triple.exactState (by
+        rw [mzFold_succ]
+        have hclean : mzFold base stride cb k f (cb + k) = false := by
+          rw [mzFold_slot_above base stride cb N hsep k (by omega) f k
+            (le_refl k) (by omega)]
+          exact hf k (by omega)
+        exact writeCell_pair_pureOf dim (base + stride * k) (cb + k)
+          (hwd k (by omega)) (by omega)
+          (fun he ↦ hsep k k (by omega) (by omega) he.symm) _ hclean))
+  rw [← FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl] at h
+  exact h _ rfl
 
 /-! ## §4 ★★★★★★★ THE BORN COLUMN
 

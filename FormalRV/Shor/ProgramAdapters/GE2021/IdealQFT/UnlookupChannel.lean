@@ -85,6 +85,7 @@
 import FormalRV.Shor.ProgramAdapters.GE2021.PhaseLayerSemantics
 import FormalRV.Verifier.ProofGate
 
+import FormalRV.QParam.GateLangLemmas
 namespace FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.UnlookupChannel
 
 open FormalRV.Framework
@@ -333,12 +334,6 @@ theorem sweep_cz_clears_ordered {α ι : Type*} (q lo hi : α → Nat) (s : Fins
 arithmetic on `ppBase`, `addrBase` and the layer index — the form in which they can actually be
 discharged.  ⚠ Everything here is `rfl`-level structure; nothing is assumed about the layout. -/
 
-/-- A `var` lookup skips a binding for a DIFFERENT name. -/
-theorem eval_var_cons_ne (s t : String) (h : (t == s) = false) (v : Nat) (env : VarEnv)
-    (aenv : ArrEnv) :
-    (GExpr.var s).eval ((t, v) :: env) aenv = (GExpr.var s).eval env aenv := by
-  simp [GExpr.eval, List.find?, h]
-
 /-- The workspace base the release measures from. -/
 def ppBaseOf (aenv : ArrEnv) (env : VarEnv) : Nat := (GExpr.var "ppBase").eval env aenv
 
@@ -351,7 +346,7 @@ open FormalRV.Shor.ProgramAdapters.GE2021PhaseLayerSemantics (ppWireAt ppCzLoAt 
 theorem ppCzLoAt_eq (aenv : ArrEnv) (env : VarEnv) (off m : Nat) :
     ppCzLoAt aenv env off m = off + (ppBaseOf aenv env + (1 + m)) := by
   show off + ((GExpr.var "ppBase").eval (("S", (1 : Nat) + m) :: env) aenv + (1 + m)) = _
-  rw [eval_var_cons_ne "ppBase" "S" rfl]
+  rw [eval_var_cons_ne (v := "S") (w := "ppBase") rfl]
   rfl
 
 /-- **The measured wire is that slot plus `2 ^ i`** — the release's own index, read off the gadget. -/
@@ -360,7 +355,7 @@ theorem ppWireAt_eq (aenv : ArrEnv) (env : VarEnv) (off m : Nat) :
       = off + (ppBaseOf aenv env + (1 + m)) + 2 ^ ((GExpr.var "i").eval env aenv) := by
   show off + (((GExpr.var "ppBase").eval (("S", (1 : Nat) + m) :: env) aenv + (1 + m))
     + 2 ^ ((GExpr.var "i").eval (("S", (1 : Nat) + m) :: env) aenv)) = _
-  rw [eval_var_cons_ne "ppBase" "S" rfl, eval_var_cons_ne "i" "S" rfl]
+  rw [eval_var_cons_ne (v := "S") (w := "ppBase") rfl, eval_var_cons_ne (v := "S") (w := "i") rfl]
   show off + ((ppBaseOf aenv env + (1 + m)) + 2 ^ ((GExpr.var "i").eval env aenv)) = _
   omega
 
@@ -370,7 +365,7 @@ theorem ppCzHiAt_eq (aenv : ArrEnv) (env : VarEnv) (off m : Nat) :
       = off + (addrBaseOf aenv env + (GExpr.var "i").eval env aenv) := by
   show off + ((GExpr.var "addrBase").eval (("S", (1 : Nat) + m) :: env) aenv
     + (GExpr.var "i").eval (("S", (1 : Nat) + m) :: env) aenv) = _
-  rw [eval_var_cons_ne "addrBase" "S" rfl, eval_var_cons_ne "i" "S" rfl]
+  rw [eval_var_cons_ne (v := "S") (w := "addrBase") rfl, eval_var_cons_ne (v := "S") (w := "i") rfl]
   rfl
 
 /-- The layer's own sweep length: `2 ^ i − 1` masks. -/
@@ -480,16 +475,11 @@ The flat index of the sweep is the pair `(layer, mask)`, enumerated in the order
 them: layers descending, masks ascending inside each layer.  `flatCells` is that enumeration and
 `flatCells_pairwise_desc` is the order fact everything else is derived from. -/
 
-/-- A `var` lookup finds a binding for its OWN name. -/
-theorem eval_var_cons_self (s : String) (v : Nat) (env : VarEnv) (aenv : ArrEnv) :
-    (GExpr.var s).eval ((s, v) :: env) aenv = v := by
-  simp [GExpr.eval]
-
 theorem ppCzLoAt_layer (aenv : ArrEnv) (env : VarEnv) (off i m : Nat) :
     ppCzLoAt aenv (("i", i) :: env) off m = off + (ppBaseOf aenv env + (1 + m)) := by
   rw [ppCzLoAt_eq]
   show off + ((GExpr.var "ppBase").eval (("i", i) :: env) aenv + (1 + m)) = _
-  rw [eval_var_cons_ne "ppBase" "i" rfl]
+  rw [eval_var_cons_ne (v := "i") (w := "ppBase") rfl]
   rfl
 
 theorem ppWireAt_layer (aenv : ArrEnv) (env : VarEnv) (off i m : Nat) :
@@ -497,7 +487,7 @@ theorem ppWireAt_layer (aenv : ArrEnv) (env : VarEnv) (off i m : Nat) :
   rw [ppWireAt_eq]
   show off + ((GExpr.var "ppBase").eval (("i", i) :: env) aenv + (1 + m))
     + 2 ^ ((GExpr.var "i").eval (("i", i) :: env) aenv) = _
-  rw [eval_var_cons_ne "ppBase" "i" rfl, eval_var_cons_self "i" i env aenv]
+  rw [eval_var_cons_ne (v := "i") (w := "ppBase") rfl, eval_var_cons_self "i" i env aenv]
   rfl
 
 theorem ppCzHiAt_layer (aenv : ArrEnv) (env : VarEnv) (off i m : Nat) :
@@ -505,7 +495,7 @@ theorem ppCzHiAt_layer (aenv : ArrEnv) (env : VarEnv) (off i m : Nat) :
   rw [ppCzHiAt_eq]
   show off + ((GExpr.var "addrBase").eval (("i", i) :: env) aenv
     + (GExpr.var "i").eval (("i", i) :: env) aenv) = _
-  rw [eval_var_cons_ne "addrBase" "i" rfl, eval_var_cons_self "i" i env aenv]
+  rw [eval_var_cons_ne (v := "i") (w := "addrBase") rfl, eval_var_cons_self "i" i env aenv]
   rfl
 
 theorem layerLen_layer (aenv : ArrEnv) (env : VarEnv) (i : Nat) :

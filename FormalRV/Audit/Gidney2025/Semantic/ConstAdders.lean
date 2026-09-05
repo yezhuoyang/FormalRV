@@ -32,7 +32,7 @@
 -/
 import FormalRV.Audit.Gidney2025.Semantic.PrepGadgets
 import FormalRV.Audit.Gidney2025.Semantic.MeasAdderShared
-import FormalRV.QParamSpec.Corpus.MeasAdder.ShiftedLedger
+import FormalRV.Examples.MeasAdder.ShiftedLedger
 import FormalRV.Arithmetic.GateShift
 import FormalRV.Arithmetic.ModularAdder.Gidney.CondAddTightFlag
 
@@ -50,27 +50,27 @@ open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets)
 open FormalRV.Audit.Gidney2025.PrepGadgets (g_prepConst_lower g_prepMaskedP_lower
   g_prepConst_lowerAt g_prepMaskedP_lowerAt)
 open FormalRV.Audit.Gidney2025.MeasAdderShared (g_addNoCarry_lower ncCell)
-open FormalRV.QParamSpec.CorpusRail (gateCom toBaseCom_seq)
-open FormalRV.QParamSpec.CorpusMeasAdder (fpCell fpAct fpCell_zero_basis fpCell_succ_basis
+open FormalRV.QParamSpec.BasisRail (gateCom toBaseCom_seq)
+open FormalRV.Examples.MeasAdder (fpCell fpAct fpCell_zero_basis fpCell_succ_basis
   fpAct_fold cas_fold ma_cx_chan maCasCom maCasCom0 maCasCom_zero
   MxLC MxLC_pure_seq cxAct)
 open FormalRV.QParamSpec.CorpusArithModularAdder (maPrepConst_wt)
 -- ⚠ `shiftMap` and its algebra live in `MeasAdder` (MeasAdderShift); the `*At` cells live in
 --   `CorpusMeasAdder` (ShiftedLedger).  Splitting them matters: ONE bad name kills a whole
 --   `open` list.
-open FormalRV.QParamSpec.MeasAdder (shiftMap shiftMap_comp shiftMap_id Frames_shiftMap Frames_mono)
-open FormalRV.QParamSpec.CorpusMeasAdder (MxLC_seq')
-open FormalRV.QParamSpec.CorpusMeasAdder (fpCell_zero_basisAt fpCell_succ_basisAt
+open FormalRV.Examples.MeasAdder.Spec (shiftMap shiftMap_comp shiftMap_id Frames_shiftMap Frames_mono)
+open FormalRV.Examples.MeasAdder (MxLC_seq')
+open FormalRV.Examples.MeasAdder (fpCell_zero_basisAt fpCell_succ_basisAt
   fpAct_foldAt cxAct_foldAt cxAct_shift MxLC_ncTailAt)
-open FormalRV.QParamSpec.MeasAdder (vCas vFwd vMFirst vRevSeg vAll
+open FormalRV.Examples.MeasAdder.Spec (vCas vFwd vMFirst vRevSeg vAll
   Frm Frm_vAll Frm_vMFirst Frm_vRevSeg Frm_vCas Frm_vFwd
   Frames_vCas Frames_vFwd vCas_eq vFwd_eq vRevSeg_eq_applyNat
   vAll_eq_unitary_off_carry)
 open FormalRV.Arithmetic.MeasuredAdder (gidneyMeasPropReverse_rt noCarry_post_eq_full_post)
 open FormalRV.BQAlgo (carry_idx)
 open FormalRV.Audit.Gidney2025.MeasAdderShared (ncCell MxLC_ncTail)
-open FormalRV.QParamSpec.CorpusRail (pureOf c_eval_loop_basis c_eval_gateCom)
-open FormalRV.QParamSpec.MeasAdder (bandMix Frames Frames_id Frames_comp
+open FormalRV.QParamSpec.BasisRail (pureOf c_eval_loop_basis c_eval_gateCom)
+open FormalRV.Examples.MeasAdder.Spec (bandMix Frames Frames_id Frames_comp
   Frames_vFwd Frames_vCas Frames_vRevSeg Frames_vMFirst)
 open FormalRV.BQAlgo (read_idx Gate.applyNat Gate.applyNat_X Gate.applyNat_I
   Gate.WellTyped)
@@ -533,7 +533,7 @@ theorem ncCas_chanAt (dim off J : Nat) (hdim : off + (3 * J + 6) ≤ dim) (f : B
       rw [ma_cx_chan dim (off + 3 * k) (off + (3 * k + 1)) (by omega) (by omega) (by omega) g,
           ← cxAct_shift off (3 * k) (3 * k + 1)]
       congr 1
-      show FormalRV.QParamSpec.MeasAdder.cxA (off + 3 * k) (off + (3 * k + 1)) g
+      show FormalRV.Examples.MeasAdder.Spec.cxA (off + 3 * k) (off + (3 * k + 1)) g
         = cxAct (3 * k + off) (3 * k + 1 + off) g
       rw [Nat.add_comm off (3 * k), Nat.add_comm off (3 * k + 1)]
       rfl) f

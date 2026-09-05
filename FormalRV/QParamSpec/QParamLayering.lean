@@ -11,7 +11,7 @@
   ⚠⚠ **THAT IS NOT A GAP IN COVERAGE, IT IS A VACUITY FACTORY.**  A `.prog` file could write
   `toffdepth: 0` for a program with a thousand Toffoli layers and every gate in the tree would stay
   green, because the obligation for that key IS `True`.  Five of the ten keys were unfalsifiable,
-  which is why `Exercise/programs/Grover.prog`'s first `resource` line deliberately carried only
+  which is why `FormalRV/Examples/Grover/Grover.prog`'s first `resource` line deliberately carried only
   the five `Cost` ones.
 
   ## WHAT IS ADDED, AND WHAT IS STILL HONESTLY MISSING
@@ -21,8 +21,8 @@
 
   | key | function | who proves it |
   |---|---|---|
-  | `depth:` | `FormalRV.QParam.ExH.circDepth` — *"ASAP DEPTH over ALL operations"* | `DJ.dj_R_depth_holds` |
-  | `toffdepth:` | `FormalRV.Shor.Program.Layering.toffoliDepth` — parallel Toffoli layers | `Grover.grover_R_depth_holds`, `ShorR.shor_R_depth_holds` |
+  | `depth:` | `FormalRV.QParam.ExH.circDepth` — *"ASAP DEPTH over ALL operations"* | `FormalRV.Examples.DJ.Spec.dj_R_depth_holds` |
+  | `toffdepth:` | `FormalRV.Shor.Program.Layering.toffoliDepth` — parallel Toffoli layers | `FormalRV.Examples.Grover.Spec.grover_R_depth_holds`, `FormalRV.Examples.Shor.R.shor_R_depth_holds` |
 
   ⚠ **AND THREE ARE STILL UNCHECKABLE — SAY SO, DO NOT DISPATCH THEM TO `True` AND MOVE ON:**
 
@@ -48,8 +48,7 @@
   `FormalRV/QParamSpec/QParamBridge.lean`.
 -/
 import FormalRV.QParamSpec.QParamMeaning
-import FormalRV.QParamSpec.Grover
-
+import FormalRV.Examples.Grover.GadgetSpec
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 

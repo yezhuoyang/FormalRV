@@ -132,9 +132,24 @@ def mergedTyP (tys : List (String × CSSCode × Nat × Nat)) (nm : String) :
   | some (n', _, dk, dn) => .ok (n', dn, dk)
   | none => .error s!"merge binds code type `{nm.trim}`, which the `codes:` section does not declare"
 
+/-- ★ STRIP A TRAILING `uses c: N, anc: M, q: K` DECLARATION.
+
+The owner requires every gadget and program header to declare its totals — *"this is helpful for
+reviewing/checking our SSA convention/index bounding, also helpful for our resource verification"*.
+It is a SUFFIX, so every production that looked at the END of a header line saw it instead of what
+it was looking for. -/
+def dropUses (t : String) : String :=
+  match t.splitOn " uses " with
+  | head :: _ :: _ => head.trim
+  | _ => t
+
 /-- The register list of a `program[…] (regs):` header, unparsed; `""` when there is none. -/
 def headerRegs (l : String) : String :=
-  let t := (l.dropRight 1).trim
+  -- ⚠ `dropUses` BEFORE the `endsWith ")"` test.  With the suffix present the tail reads
+  --   `(Q[1] Q) uses c: 1, anc: 10, q: 3` — it starts with `(` and ends with `3`, so this returned
+  --   `""` and the file was refused for "declaring no registers": a message about the one thing
+  --   the line demonstrably did declare.
+  let t := dropUses ((l.dropRight 1).trim)
   match t.splitOn "]" with
   | _ :: rest =>
       let tail := (String.intercalate "]" rest).trim
@@ -145,7 +160,7 @@ def headerRegs (l : String) : String :=
 ★ The bracketed fields end at the FIRST `]`; the register list follows it. -/
 def parseHeader (l : String) : Option Header :=
   if !(l.startsWith "program[" && l.endsWith ":") then none else
-  let t := (l.dropRight 1).trim
+  let t := dropUses ((l.dropRight 1).trim)
   let inner := match t.splitOn "]" with
                | fieldsPart :: _ => (fieldsPart.drop 8).toString
                | _ => ""
@@ -153,9 +168,22 @@ def parseHeader (l : String) : Option Header :=
   let get (k : String) : Option Nat :=
     (fields.find? (fun f => f.startsWith (k ++ ":"))).bind
       (fun f => (f.drop (k.length + 1)).toString.trim.toNat?)
-  match get "q", get "c", get "anc" with
-  | some q, some c, some a => some ⟨q, c, a⟩
-  | _, _, _ => none
+  -- ⚠ `anc` IS OPTIONAL, AND ITS ABSENCE MEANS ZERO — not "unparseable".  The emitter omits a
+  --   field whose value is absent rather than writing `anc: 0`, so demanding all three refused
+  --   every program that allocates no ancilla patches at the top level.  `q` and `c` stay
+  --   mandatory: a program declaring no logical register has nothing to run on.
+  -- ★ `ancilla:` IS THE SPELLING; `anc:` is accepted only so the shipped corpus keeps
+  --   parsing.  Owner: *"Please use ancilla directly, not anc!"*
+  -- ★ `data:` IS THE FIELD NAME, after the register it counts; `q:` is accepted so
+  --   the shipped corpus and `.prog` keep parsing.
+  -- At the QEC layer the field counts CODE BLOCKS, so `LogicData:` is its name;
+  -- `data:` and `q:` are read too, for the shipped corpus and for `.prog`.
+  match ((get "LogicData").orElse (fun _ => (get "data").orElse (fun _ => get "q"))),
+        get "c" with
+  | some q, some c =>
+      some ⟨q, c, ((get "LogicalAncilla").orElse (fun _ =>
+        (get "ancilla").orElse (fun _ => get "anc"))).getD 0⟩
+  | _, _ => none
 
 /-- **THE MERGED BLOCK'S PARAMETERS, DECLARED — because it cannot be CONSTRUCTED.**
 
@@ -182,7 +210,17 @@ def parseDeclaredParams (s : String) : Except String (String × Nat × Nat) :=
 range parser, not two. -/
 def parseAncRange (s : String) : Option CRange :=
   let t := s.trim
-  if t.startsWith "anc" then parseCRange ("c" ++ (t.drop 3).toString) else none
+  -- ⚠⚠ THE LONG SPELLING FIRST, AND THE ORDER IS LOAD-BEARING.  `"ancilla[0,5)"` DOES start with
+  --   `"anc"`, so the old body took it, dropped exactly three characters, and asked `parseCRange`
+  --   for `"cilla[0,5)"` — which fails on `startsWith "c["`.  The emitted `.qec` therefore died at
+  --   its first `alloc ancilla[0,5)` with `expected `alloc anc[lo,hi)``: a message naming the one
+  --   spelling the owner had banned.
+  -- LONGEST FIRST, and `LogicalAncilla[` leads: every shorter spelling is a prefix
+  -- hazard of the same kind that made `ancilla[0,5)` parse as `cilla[0,5)`.
+  if t.startsWith "LogicalAncilla[" then parseCRange ("c[" ++ (t.drop 15).toString)
+  else if t.startsWith "ancilla[" then parseCRange ("c[" ++ (t.drop 8).toString)
+  else if t.startsWith "anc[" then parseCRange ("c[" ++ (t.drop 4).toString)
+  else none
 
 /-- **THE PARSE.** -/
 def parseProgram (src : String) :
@@ -245,10 +283,10 @@ def parseProgram (src : String) :
       | .error e => throw s!"line {ln}: {e}"
     else if sect == "program" then
       let D : QecDecl := ⟨fams⟩
-      if l.startsWith "alloc anc" then
+      if l.startsWith "alloc LogicalAncilla" || l.startsWith "alloc anc" then
         match parseAncRange (l.drop 6).toString with
         | some r => allocd := allocd ++ [r]; ancTotal := ancTotal + (r.hi - r.lo)
-        | none   => throw s!"line {ln}: expected `alloc anc[lo,hi)`"
+        | none   => throw s!"line {ln}: expected `alloc LogicalAncilla[lo,hi)`"
       -- ★ `syscall magic |T> xN` / `syscall magic |CCZ> xN` — THE MAGIC DRAW.
       -- ⚠ Spelled exactly as `QECStmt.pretty` prints it, so the printed form is readable back.
       --   Before this production existed, `QECStmt.magic` was a node no `.qec` file could contain
@@ -269,6 +307,36 @@ def parseProgram (src : String) :
             else stmts := stmts ++ [magicStmt kk nn]
           | _, _ => throw s!"line {ln}: expected `syscall magic |T> xn` or `syscall magic |CCZ> xn`"
         | _ => throw s!"line {ln}: expected `syscall magic |T> xn` or `syscall magic |CCZ> xn`"
+      -- ★★ THE FRAME PRODUCTIONS.  Spelled exactly as `QECStmt.pretty` and
+      --    `Render.stmtItems` print them, so the printed form reads back — which is what makes a
+      --    theorem about the TERM a theorem about the FILE.
+      -- ⚠ `frame on parity[` IS TESTED FIRST: `frame ` is a prefix of it, and a careless reorder
+      --   would parse a conditional frame as an unconditional one — silently dropping the guard.
+      else if l.startsWith "frame on parity[" then
+        match (l.drop 16).toString.splitOn "]" with
+        | sel :: rest =>
+          let sels := ((sel.splitOn ",").map (fun x => x.trim.toNat?))
+          match sels.mapM id, parseFactors (String.intercalate "]" rest) with
+          | some ss, some fs =>
+            match condFrameStmt D ss fs with
+            | some st => stmts := stmts ++ [st]
+            | none => throw s!"line {ln}: `frame on parity` names an address the codes: section does not declare"
+          | _, _ => throw s!"line {ln}: expected `frame on parity[i, …] <P>`"
+        | _ => throw s!"line {ln}: expected `frame on parity[i, …] <P>`"
+      else if l.startsWith "frame " then
+        match parseFactors (l.drop 6).toString with
+        | some fs =>
+          match frameStmt D fs with
+          | some st => stmts := stmts ++ [st]
+          | none => throw s!"line {ln}: `frame` names an address the codes: section does not declare"
+        | none => throw s!"line {ln}: expected `frame <P>`"
+      -- ★ `syscall release` — the corridor handed back.  ⚠ `request` is NOT accepted: it carries a
+      --   RegionE the reader has no floorplan to resolve, and inventing one would put a fabricated
+      --   corridor into every parsed program.  Refused by name rather than guessed at.
+      else if l.trim == "syscall release" then
+        stmts := stmts ++ [QECStmt.release]
+      else if l.startsWith "syscall request" then
+        throw s!"line {ln}: `syscall request` carries a routing corridor (a RegionE), and this reader has no floorplan to resolve it against.  Emitting the statement without one would put a FABRICATED corridor into the parsed program.  Refused rather than guessed."
       else if l.startsWith "extract " then
         match (l.drop 8).toString.splitOn "->" with
         | [lhs, rng] =>

@@ -13,7 +13,7 @@
 
   ⚠⚠ **NO NEW LOOP INDUCTION IS WRITTEN HERE.**  Three shapes appear and all three are handled by
   rules that already exist:
-    * ASCENDING, head cell differs  → `MeasAdder.cost_unrollAsc_head_rest`
+    * ASCENDING, head cell differs  → `FormalRV.Examples.MeasAdder.Spec.cost_unrollAsc_head_rest`
       (itself `Core.Ledger.unrollAsc_head_rest` at the `Cost` carrier);
     * ASCENDING, constant cell      → `Grover.cost_unrollAsc_const`;
     * DESCENDING                    → `ExE.unrollDown_eq_unrollAsc_rev` (the reflection),
@@ -36,10 +36,11 @@
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
-import FormalRV.QParamSpec.Grover
-import FormalRV.QParamSpec.Corpus.Rail
-import FormalRV.QParamSpec.MeasAdderResource
+import FormalRV.Examples.Grover.GadgetSpec
+import FormalRV.QParamSpec.Basis.Rail
+import FormalRV.Examples.MeasAdder.Resource
 import FormalRV.QParam.ExE_Loops
+open FormalRV.QParamSpec.BasisCostAlgebra
 
 namespace FormalRV.QParamSpec.CorpusArithResourceB
 
@@ -232,7 +233,7 @@ theorem gbRevPCell_succ (F k : Nat) (env : List (String × Nat)) :
 
 /-! ## §5 ★★★★★★ `gidForwardProp` — the ASCENDING cascade whose HEAD CELL DIFFERS
 
-★ ONE rule: `MeasAdder.cost_unrollAsc_head_rest`, which is `Core.Ledger.unrollAsc_head_rest` at the
+★ ONE rule: `FormalRV.Examples.MeasAdder.Spec.cost_unrollAsc_head_rest`, which is `Core.Ledger.unrollAsc_head_rest` at the
 `Cost` carrier.  Nothing is inducted here. -/
 
 theorem gfp_resource_is_the_parse :
@@ -255,7 +256,7 @@ theorem gfp_cost (m F : Nat) (env : List (String × Nat)) :
   show (FormalRV.QParam.unrollAsc
           (fun k => FormalRV.QParam.elabAt gbG [] (F+6) (("i", 0+k) :: env) gbPropCell)
           (m+1)).costN? 0 env [] = _
-  refine Eq.trans (FormalRV.QParamSpec.MeasAdder.cost_unrollAsc_head_rest env [] 0
+  refine Eq.trans (FormalRV.Examples.MeasAdder.Spec.cost_unrollAsc_head_rest env [] 0
     { t := 7, toff := 1, cliff := 2 } { t := 7, toff := 1, cliff := 3 } ?_ ?_ m) ?_
   · exact gbPropCell_head F env
   · intro k; exact gbPropCell_rest F k env
@@ -328,9 +329,9 @@ theorem gff_cost (m F : Nat) (env : List (String × Nat)) :
             (Circ.call "gidForwardProp" [GExpr.lit (m+1)] MapExpr.idM))
           (FormalRV.QParam.elabAt gbG [] (F+8) env
             (Circ.call "gidLast" [GExpr.lit (m+1)] MapExpr.idM))).costN? 0 env [] = _
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
     (gfp_cost m F env) (glast_cost m (F+2) env)) ?_
-  simp only [FormalRV.QParamSpec.Grover.cost_add_eq, Option.some_inj, Cost.mk.injEq,
+  simp only [FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Option.some_inj, Cost.mk.injEq,
     and_true]
   omega
 
@@ -424,12 +425,12 @@ theorem gprp_cost (m F : Nat) (env : List (String × Nat)) :
       congrArg (fun z => FormalRV.QParam.elabAt gbG [] (F+8) (("j", z) :: env) gbRevPCell)
         (by omega : m - k = (m - 1 - k) + 1))
   rw [hcongr]
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq
-    (FormalRV.QParamSpec.Grover.cost_unrollAsc_const env [] 0
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
+    (FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_const env [] 0
       { t := 7, toff := 1, cliff := 4 }
       (fun k => gbRevPCell_succ F (m - 1 - k) env) m)
     (gbRevPCell_zero F env)) ?_
-  simp only [FormalRV.QParamSpec.Grover.cost_add_eq, Option.some_inj, Cost.mk.injEq]
+  simp only [FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Option.some_inj, Cost.mk.injEq]
   omega
 
 theorem gprp_specCostOK (F : Nat) (c : Ctx) (m : Nat)
@@ -502,9 +503,9 @@ theorem gffrp_cost (m F : Nat) (env : List (String × Nat)) :
             (Circ.call "gidLastRevPatched" [GExpr.lit (m+1)] MapExpr.idM))
           (FormalRV.QParam.elabAt gbG [] (F+12) env
             (Circ.call "gidPropRevPatched" [GExpr.lit (m+1)] MapExpr.idM))).costN? 0 env [] = _
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
     (glastrevp_cost m (F+4) env) (gprp_cost m (F+2) env)) ?_
-  simp only [FormalRV.QParamSpec.Grover.cost_add_eq, Option.some_inj, Cost.mk.injEq,
+  simp only [FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Option.some_inj, Cost.mk.injEq,
     and_true]
   omega
 
@@ -562,7 +563,7 @@ theorem gfc_cost (N F : Nat) (env : List (String × Nat)) :
   show (FormalRV.QParam.unrollAsc
           (fun k => FormalRV.QParam.elabAt gbG [] (F+6) (("i", 0+k) :: env) gbFcCell)
           N).costN? 0 env [] = _
-  rw [FormalRV.QParamSpec.Grover.cost_unrollAsc_const env [] 0 { cliff := 1 } (fun _ => rfl) N]
+  rw [FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_const env [] 0 { cliff := 1 } (fun _ => rfl) N]
   simp
 
 theorem gadder_resource_is_the_parse :
@@ -591,11 +592,11 @@ theorem gadder_cost (m F : Nat) (env : List (String × Nat)) :
             (FormalRV.QParam.elabAt gbG [] (F+14) env
               (Circ.call "gidForwardFullRevPatched" [GExpr.lit (m+2)]
                 MapExpr.idM)))).costN? 0 env [] = _
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
     (gff_cost m (F+5) env)
-    (FormalRV.QParamSpec.Grover.cost_seq
+    (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
       (gfc_cost (m+2) (F+6) env) (gffrp_cost m F env))) ?_
-  simp only [FormalRV.QParamSpec.Grover.cost_add_eq, Option.some_inj, Cost.mk.injEq,
+  simp only [FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Option.some_inj, Cost.mk.injEq,
     and_true]
   omega
 

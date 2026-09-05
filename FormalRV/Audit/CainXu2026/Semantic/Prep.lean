@@ -3,7 +3,7 @@
 -/
 import FormalRV.Audit.CainXu2026.Semantic.QclaBands
 -- ★ the two constant-mask preps, shared with `60_GE2021.prog`.
-import FormalRV.QParamSpec.Corpus.ConstPrepBasis
+import FormalRV.QParamSpec.Basis.ConstPrepBasis
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -15,8 +15,8 @@ open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
-open FormalRV.QParamSpec.CorpusRail
-open FormalRV.QParamSpec.CorpusConstPrep
+open FormalRV.QParamSpec.BasisRail
+open FormalRV.QParamSpec.BasisConstPrep
 open FormalRV.QParam (elabAt)
 open FormalRV.Framework.BaseCom
 
@@ -54,7 +54,7 @@ row goes through §4 + §5 directly.  The `if` handling transfers; the transplan
 
 -- ★ `constFlip_fold_eq` MOVED TO `Corpus.ConstPrepBasis` (2026-08-26): `cPrepConst` is
 --   BYTE-IDENTICAL in `60_GE2021.prog`, and both papers' `mulInPlaceConst` reaches this
---   family.  Resolved below through this file's `open ... CorpusConstPrep`.
+--   family.  Resolved below through this file's `open ... BasisConstPrep`.
 
 /-! ### §6a THE CIRCUIT — ⚠ the `if` must be split BEFORE `elab_ite`
 

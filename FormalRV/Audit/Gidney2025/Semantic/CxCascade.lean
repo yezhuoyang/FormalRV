@@ -22,7 +22,7 @@
   No `sorry`, no `axiom`, no `native_decide`.
 -/
 import FormalRV.Audit.Gidney2025.SemanticProof
-import FormalRV.QParamSpec.Corpus.CascadeBasis
+import FormalRV.QParamSpec.Basis.CascadeBasis
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -34,8 +34,8 @@ open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
-open FormalRV.QParamSpec.CorpusRail
-open FormalRV.QParamSpec.CorpusCascade
+open FormalRV.QParamSpec.BasisRail
+open FormalRV.QParamSpec.BasisCascade
 open FormalRV.QParam (elabAt)
 open FormalRV.Framework.BaseCom
 

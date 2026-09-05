@@ -1114,19 +1114,19 @@ theorem gidney2025_elab_cost {aenv : ArrEnv} (env lenv : VarEnv) (f : Nat)
                 psv o1v o3bv o3cv o4v mxv myv jg tanf tbar) := by
   rw [gidney2025_program_is_the_parse]
   simp only [topBody]
-  exact FormalRV.QParamSpec.Grover.cost_seq
+  exact FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
     (cost_H_band lenv env (f + 57) mv hmv)
-    (FormalRV.QParamSpec.Grover.cost_seq
+    (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
       (gApproxModexp_elab_cost env lenv f _ MapExpr.idM rfl
         mbv Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv psv o1v o3bv o3cv o4v
         tanf tbar hanf hbar hmb hP hW1 hw1 hmv hDv hcl hw3 hWA hWB hell hw4 hW4 hfv htr hps
         ho1 ho3b ho3c ho4 hPm1 hPmod hw12 hD2 hcl2 hw3p hw4p)
-      (FormalRV.QParamSpec.Grover.cost_seq
+      (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
         (mzDescending_elab_cost env lenv (f + 51) _ _ _ _ MapExpr.idM rfl (eFv + 2)
           (by show (GExpr.var "f").eval env aenv + 1 = eFv + 2; rw [hfv]))
-        (FormalRV.QParamSpec.Grover.cost_seq
+        (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
           (gGradientPrep_elab_cost env lenv (f + 52) _ _ MapExpr.idM rfl (jg + 2) hgb)
-          (FormalRV.QParamSpec.Grover.cost_seq
+          (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
             (gQftMeasure_elab_cost env lenv (f + 31) _ _ _ _ _ MapExpr.idM rfl mxv jg hmx hgb)
             (gQftMeasure_elab_cost env lenv (f + 31) _ _ _ _ _ MapExpr.idM rfl myv jg
               hmy hgb)))))
@@ -1210,7 +1210,7 @@ theorem topCost_toff (mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
       = ((primesCost Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
             psv o1v o3bv o3cv o4v tanf tbar).toff + tailToffN W1v w1v Dv)
         + (mxv - 1) * (jg + 1) + (myv - 1) * (jg + 1) := by
-  simp only [topCost, FormalRV.QParamSpec.Grover.cost_add_eq, qftTotal, mzDescCost, gradPrepCost]
+  simp only [topCost, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, qftTotal, mzDescCost, gradPrepCost]
   rw [approxCost_toff, qft_toff_sum, qft_toff_sum]
   omega
 
@@ -1221,7 +1221,7 @@ theorem topCost_t (mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
       = 7 * (topCost mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
                psv o1v o3bv o3cv o4v mxv myv jg tanf tbar).toff
         + (if 3 ≤ jg + 2 then 1 else 0) := by
-  simp only [topCost, FormalRV.QParamSpec.Grover.cost_add_eq, qftTotal, mzDescCost, gradPrepCost]
+  simp only [topCost, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, qftTotal, mzDescCost, gradPrepCost]
   rw [approxCost_t, qft_t_sum, qft_t_sum, approxCost_toff, qft_toff_sum, qft_toff_sum]
   split <;> omega
 
@@ -1229,7 +1229,7 @@ theorem topCost_rot (mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
     psv o1v o3bv o3cv o4v mxv myv jg : Nat) (tanf tbar : Nat → Nat) :
     (topCost mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
        psv o1v o3bv o3cv o4v mxv myv jg tanf tbar).rot = jg + 2 - 3 := by
-  simp only [topCost, FormalRV.QParamSpec.Grover.cost_add_eq, qftTotal, mzDescCost, gradPrepCost]
+  simp only [topCost, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, qftTotal, mzDescCost, gradPrepCost]
   rw [approxCost_rot, qft_rot_sum, qft_rot_sum]
   omega
 
@@ -1242,7 +1242,7 @@ theorem topCost_meas (mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
              psv o1v o3bv o3cv o4v tanf tbar).meas + tailMeasN W1v w1v Dv)
           + (eFv + 1) + 1)
         + (mxv + (mxv - 1) * (jg + 1)) + (myv + (myv - 1) * (jg + 1)) := by
-  simp only [topCost, FormalRV.QParamSpec.Grover.cost_add_eq, qftTotal, mzDescCost, gradPrepCost]
+  simp only [topCost, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, qftTotal, mzDescCost, gradPrepCost]
   rw [approxCost_meas, qft_meas_sum, qft_meas_sum,
       qft_meas_total mxv jg hmx, qft_meas_total myv jg hmy]
   omega
@@ -1260,7 +1260,7 @@ theorem topCost_cliff (mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv tr
                      (2 * (min (jg + 2) (mxv - k) - 1) + (14 * (jg + 2) - 15))))
         + (myv + ∑ k ∈ Finset.range (myv - 1),
                    (2 * (min (jg + 2) (myv - k) - 1) + (14 * (jg + 2) - 15))) := by
-  simp only [topCost, FormalRV.QParamSpec.Grover.cost_add_eq, qftTotal, mzDescCost, gradPrepCost]
+  simp only [topCost, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, qftTotal, mzDescCost, gradPrepCost]
   rw [approxCost_cliff, ← qft_cliff_sum mxv jg hmx, ← qft_cliff_sum myv jg hmy]
   omega
 

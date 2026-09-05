@@ -105,10 +105,16 @@ noncomputable def Circ.toBaseCom (aenv : ArrEnv) (dim : Nat) :
   -- the reference semantics rather than a second convention.  Measured: zero measurements sit
   -- under an `embed` anywhere in the five programs or their gadget closure, so no existing term
   -- changes meaning; the choice only binds programs written from here on.
+  -- ★★★ THE RECORD INDEX IS RESOLVED AGAINST THE UNIT'S RECORD BASE (2026-08-31).  `c[j]` is
+  -- 0-BASED PER UNIT, so its absolute wire is `recBaseOf env + j` — the same place `blockCtx.rbase`
+  -- makes `eventProb` read.  Before this the arm wrote the RAW `j`, and the two disagreed; see
+  -- `recBaseVar`'s docstring for the `50_Shor.prog` defect that exposed it.
   | .measure q c, env, off =>
       some (Com.meas (off + q.eval env aenv)
               (Com.embedU (BaseUCom.X (c.eval env aenv))) Com.cskip)
   -- classical feedback: `meas c body cskip` runs `body` exactly when RECORD `c` reads 1.
+  -- ⚠ THE GUARD MUST USE THE SAME RESOLUTION AS THE WRITE ABOVE, or a `cif` reads a wire the
+  -- `measure` never wrote.
   | .cif c b,   env, off =>
       match b.toBaseCom aenv dim env off with
       | some b' => some (Com.meas (c.eval env aenv) b' Com.cskip)

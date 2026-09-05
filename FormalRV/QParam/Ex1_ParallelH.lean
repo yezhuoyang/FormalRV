@@ -472,6 +472,24 @@ theorem bandMat_on_zeros_norm (dim base n : Nat) (hfit : base + n ≤ dim) :
     bandMat dim base n * zeroKet dim = uniformBand dim base n := by
   rw [bandMat_on_zeros dim base n hfit, uniformBand, sqrt2_half_pow]
 
+/-! ### ★★★★★★ THE BAND ON AN ARBITRARY BACKGROUND
+
+⚠ A real program's Hadamard layer does not act on `|0…0⟩`: `50_Shor.prog`'s `nparH(m, 0)` runs on
+a register whose DATA band already holds `rev(bits,1)`.  These two are `Ex1W`'s
+`bandMatW_on_band_zero` at the contiguous family — the layer only needs the wires IT opens to be
+`false`, and carries the rest of the register through. -/
+
+theorem bandMat_on_band_zero (dim base : Nat) (bg : Nat → Bool) (n : Nat)
+    (hfit : base + n ≤ dim) (hbg : ∀ i, i < n → bg (base + i) = false) :
+    bandMat dim base n * f_to_vec dim bg
+      = ((Real.sqrt 2 / 2 : ℂ)) ^ n •
+          ∑ x ∈ Finset.range (2 ^ n),
+            f_to_vec dim (Ex1W.bandOverW bg (fun i => base + i) n x) := by
+  rw [bandMat_eq_bandMatW]
+  exact Ex1W.bandMatW_on_band_zero dim bg (fun i => base + i) n
+    (fun i hi => show base + i < dim from by omega)
+    (fun a b _ _ h => Nat.add_left_cancel h) hbg
+
 /-! ### From the lowered `BaseCom` to the matrix -/
 
 /-- The lowered band is a unitary conjugation by `bandMat`. -/
@@ -493,6 +511,19 @@ theorem hBandCom_makes_uniform (dim base n : Nat) (hfit : base + n ≤ dim) :
     c_eval (hBandCom dim base n) (zeroKet dim * (zeroKet dim).conjTranspose)
       = uniformBand dim base n * (uniformBand dim base n).conjTranspose := by
   rw [c_eval_hBandCom dim base n, conj_pure, bandMat_on_zeros_norm dim base n hfit]
+
+/-- ★★★★★★★ **THE LOWERED LAYER, ON AN ARBITRARY BACKGROUND.**  This is the `nparH` prefix of a
+    program whose other bands are already loaded — the shape `50_Shor.prog` actually presents. -/
+theorem hBandCom_makes_uniform_over (dim base : Nat) (bg : Nat → Bool) (n : Nat)
+    (hfit : base + n ≤ dim) (hbg : ∀ i, i < n → bg (base + i) = false) :
+    c_eval (hBandCom dim base n) (f_to_vec dim bg * (f_to_vec dim bg).conjTranspose)
+      = (((Real.sqrt 2 / 2 : ℂ)) ^ n •
+            ∑ x ∈ Finset.range (2 ^ n),
+              f_to_vec dim (Ex1W.bandOverW bg (fun i => base + i) n x))
+        * (((Real.sqrt 2 / 2 : ℂ)) ^ n •
+            ∑ y ∈ Finset.range (2 ^ n),
+              f_to_vec dim (Ex1W.bandOverW bg (fun i => base + i) n y)).conjTranspose := by
+  rw [c_eval_hBandCom dim base n, conj_pure, bandMat_on_band_zero dim base bg n hfit hbg]
 
 /-! ## §5. THE GADGET THEOREM — the composition
 

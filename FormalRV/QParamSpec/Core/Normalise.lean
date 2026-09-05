@@ -72,6 +72,10 @@ def normE : GExpr → GExpr
       match normE x, normE y with
       | .lit p, .lit q => if p < q then normE a else normE b
       | x', y'         => .ifLt x' y' (normE a) (normE b)
+  -- ★ A RECORD BAND NORMALISES ITS THREE INDEX EXPRESSIONS AND NOTHING ELSE.  There is no fold to
+  -- do at the node: the VALUE depends on the register contents, which no environment here fixes,
+  -- so folding one would be inventing a reading of a record this pass cannot see.
+  | .recBand lo hi st => .recBand (normE lo) (normE hi) (normE st)
 
 /-- ★★★ **SOUNDNESS — `normE` CHANGES NO VALUE, IN ANY ENVIRONMENT.**  This is what lets the
     elaborator normalise a placed wire without changing what the circuit means. -/
@@ -118,6 +122,9 @@ theorem normE_eval : ∀ (e : GExpr) (env : VarEnv) (aenv : ArrEnv),
       rw [← iha env aenv, ← ihb env aenv]
       simp only [normE]
       split <;> simp_all [GExpr.eval]
+  | recBand lo hi st ihlo ihhi ihst =>
+      intro env aenv
+      simp only [normE, GExpr.eval, ihlo, ihhi, ihst]
   | ifLt x y a b ihx ihy iha ihb =>
       intro env aenv
       show (normE (GExpr.ifLt x y a b)).eval env aenv

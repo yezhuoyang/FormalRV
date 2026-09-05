@@ -1,0 +1,28 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# 03_loop_call — A GADGET CALLED FROM INSIDE A LOOP.
+#
+# This is the example that makes the SSA discipline visible, because it is the
+# case where the text is IDENTICAL on every trip and only the bases differ.
+#
+# What to look for in the compiled output:
+#   * the gadget body is INDEX-LOCAL — `alloc ancilla[0,5)`, always from zero;
+#   * the call site supplies the bases, and they ADVANCE:
+#         seam(0, 1, 0,  0,  0, data)
+#         seam(1, 2, 5, 48,  0, data)
+#     so trip 1 cannot touch trip 0's ancillas or bits;
+#   * the loop stays a LOOP.  The listing's size does not depend on `n`.
+# ─────────────────────────────────────────────────────────────────────────────
+
+# The code this program is compiled against — declared by the source, not by
+# the invocation, because every derived number is a function of it.
+code surface d=3
+
+params  n
+
+gadget seam(a, b):
+  measure Z data[a] Z data[b] -> c[0]
+
+program[q: 4, c: 4]:
+  for 0 <= i < 3:
+    seam(i, i+1)
+  measure Z data[0] -> c[3]

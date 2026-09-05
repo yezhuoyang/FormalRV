@@ -49,14 +49,15 @@
   No `sorry`, no `axiom`, no `native_decide`.
 -/
 import FormalRV.QParamSpec.CostEnvCongr
-import FormalRV.QParamSpec.Grover
+import FormalRV.Examples.Grover.GadgetSpec
+open FormalRV.QParamSpec.BasisCostAlgebra
 
 namespace FormalRV.QParamSpec.CostCallLoop
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam
 open FormalRV.QParamSpec.CostEnvCongr (costN?_env_congr)
-open FormalRV.QParamSpec.Grover (cost_call_forRange_sum cost_call_forRange_const)
+open FormalRV.QParamSpec.BasisCostAlgebra (cost_call_forRange_sum cost_call_forRange_const)
 
 /-! ## §1 THE TRANSPORT — a one-environment cost fact becomes a two-environment `hcell` -/
 

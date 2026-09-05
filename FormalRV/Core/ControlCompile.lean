@@ -250,7 +250,7 @@ syntax-level lemmas, and that is ALL that is proved HERE.
 ✅★★★★★ **ADEQUACY LANDED LATER — AMENDED 2026-08-29.**  The paragraph above ended *"no theorem
 anywhere says the term `Com.control? c C` MEANS the controlled channel of `C`.  Do not cite this
 compile as adequate."*  That was true when written and is now FALSE:
-`FormalRV/QParamSpec/Corpus/Shor/ControlMatrixLift.lean` proves it —
+`FormalRV/Audit/Vanilla/ControlMatrixLift.lean` proves it —
 
     Com.control? q C = some C'  →  ∀ ρ, c_eval C' ρ = M ρ Mᴴ,
       M = pad_u dim q proj0 + pad_u dim q proj1 * comMat C

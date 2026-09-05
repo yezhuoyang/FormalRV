@@ -1,0 +1,109 @@
+{
+  "ppm_record_reassignment": {
+    "writes": 6,
+    "distinct": 2,
+    "multiplicity": {
+      "0": 3,
+      "1": 3
+    }
+  },
+  "ppm_ancilla_collision": {
+    "expression": "0+0+i\u00b70+0+S\u00b76+0",
+    "k": 3,
+    "first_preparation_per_trip": [
+      [
+        0,
+        1,
+        6
+      ],
+      [
+        0,
+        2,
+        12
+      ],
+      [
+        0,
+        3,
+        18
+      ],
+      [
+        1,
+        1,
+        6
+      ]
+    ]
+  },
+  "decode_before_production": {
+    "decoder_start_ns": 4950,
+    "last_input_ready_ns": 13350,
+    "early_by_ns": 8400
+  },
+  "loop_period_scope": {
+    "expression": "cst/2^i%2*25",
+    "missing": "i",
+    "zero_default_period_ns": 0,
+    "actual_active_iteration_duration_ns": 25
+  },
+  "factory_workspace_reuse": {
+    "port": "k*8685 + 218:k*8685 + 226",
+    "workspace": "227:1045",
+    "repeated_indices_at_k0_and_k1": 819
+  },
+  "merge_wrong_pauli": {
+    "requested": "Z0 Z1 Z2",
+    "emitted": "X0 X1 X2",
+    "anticommutes_with_declared_stabilizer": "Z0 Z3"
+  },
+  "magic_count_undercount": {
+    "expression": "W1\u00b7((w1-1)\u00b7((2^(i)-1)\u00b77)+(D-1)\u00b714)",
+    "declared": 14,
+    "powerProduct_T_states_alone": 28
+  },
+  "ge2021_w1_dirty_workspace": {
+    "dirty_q2_probability": 1.0,
+    "final_basis_probabilities": {
+      "5": 0.5,
+      "37": 0.5
+    }
+  },
+  "cainxu_lookup_out_of_band": {
+    "parameters": {
+      "bits": 5,
+      "cm": 1,
+      "N": 15,
+      "Ninv": 15,
+      "pBase": 0,
+      "wBase": 14,
+      "ancZone": 28,
+      "addrZone": 42,
+      "accBase": 90,
+      "addBase": 95,
+      "expWire": 101,
+      "recBase": 107,
+      "ctrlWire": 113,
+      "dim": 114,
+      "wExp": 1,
+      "wMul": 1,
+      "W": 8,
+      "gSep": 3,
+      "pieceLen": 3,
+      "lgPiece": 1,
+      "numWinMul": 6,
+      "numMults": 6,
+      "tSize": 256,
+      "nA": 5,
+      "recSlots": 812,
+      "ehM": 4,
+      "ehL": 1,
+      "ehD": 8
+    },
+    "checked_predicates": 37,
+    "all_preconditions": true,
+    "register_half_open": [
+      14,
+      28
+    ],
+    "emitted_target": 29,
+    "aliases": "ancZone+1"
+  }
+}

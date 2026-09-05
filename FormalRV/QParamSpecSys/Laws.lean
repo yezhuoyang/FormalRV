@@ -26,7 +26,7 @@
 import FormalRV.QParamSpecSys.Spec
 import FormalRV.QParamSpecSys.Schedule
 import FormalRV.QParamSpecSys.Bounds
-import FormalRV.QParamSys.ExampleCorpus
+import FormalRV.Examples.SystemDemos.Proof
 import FormalRV.Verifier.ProofGate
 
 namespace FormalRV.QParamSpecSys.Laws
@@ -46,7 +46,11 @@ theorem resolve_zero (G : List SysGadget) (p : SysProg) : resolve G 0 p = p := r
 /-- One unit of fuel is one `resolveStep`, then the rest.  ★ `rfl` — the definition is structural on
 the fuel, which is the whole point of the `resolveStep`/`resolve` split. -/
 theorem resolve_succ (G : List SysGadget) (f : Nat) (p : SysProg) :
-    resolve G (f + 1) p = resolve G f (resolveStep G p) := rfl
+    resolve G (f + 1) p = resolve G f (resolveStep G (recursiveNames G) p) := rfl
+-- ⚠ `recursiveNames G` IS SPELLED OUT RATHER THAN QUANTIFIED.  `resolve` computes the recursive
+--   set once and hands it to every `resolveStep`, so the step this theorem is about is the step
+--   at THAT set — not at an arbitrary one.  Generalising `R` here would state a weaker fact that
+--   `resolve_id_of_noCall` could not then use.
 
 /-- **★★ RESOLVING A CALL-FREE PROGRAM CHANGES NOTHING.**
 
@@ -55,8 +59,9 @@ sense that matters: once `hasCall` is false, more fuel buys nothing.  Without it
 could depend on `resolveFuel`'s exact choice, and every figure in this layer would be a figure about
 a fuel budget rather than about a program. -/
 theorem resolveStep_id_of_noCall :
-    ∀ (G : List SysGadget) (p : SysProg), p.hasCall = false → resolveStep G p = p := by
-  intro G p
+    ∀ (G : List SysGadget) (R : List String) (p : SysProg),
+      p.hasCall = false → resolveStep G R p = p := by
+  intro G R p
   induction p with
   | skip => intro _; rfl
   | op o => intro _; rfl
@@ -82,7 +87,7 @@ theorem resolve_id_of_noCall (G : List SysGadget) :
   | zero => intro p _; rfl
   | succ n ih =>
       intro p h
-      rw [resolve_succ, resolveStep_id_of_noCall G p h]
+      rw [resolve_succ, resolveStep_id_of_noCall G (recursiveNames G) p h]
       exact ih p h
 
 /-! ## §2. THE OBLIGATION — `demand ≤ supply`.
@@ -566,7 +571,7 @@ theorem bank_holds_are_atomic :
     (paramsOf bankBlock).map (fun P => opHoldNs P (.gate1q 0)) = some 25
       ∧ (paramsOf bankBlock).map (fun P => opHoldNs P (.gate2q 0)) = some 50
       ∧ (paramsOf bankBlock).map (fun P => opHoldNs P (.measure 0)) = some 550
-      ∧ (paramsOf bankBlock).map (fun P => opHoldNs P .allocAncilla) = some 250
+      ∧ (paramsOf bankBlock).map (fun P => opHoldNs P (.requestAncilla (.lit 1))) = some 250
       ∧ (paramsOf bankBlock).map (fun P => opHoldNs P .route) = some 1000
       ∧ (paramsOf bankBlock).map (fun P => opHoldNs P (.decodeSyndrome (.lit 3))) = some 10000
       ∧ (paramsOf bankBlock).map (fun P => opHoldNs P (.requestMagic 0)) = some 135000 := by
@@ -690,20 +695,20 @@ parametric `idle_extract` line covering every declared patch.
 refuses it.  `96_ParallelMagic_d3` really was refused when this landed — four patches held for 135 µs
 with nothing decoding them — and it was repaired by WRITING the line. -/
 
-#guard FormalRV.QParamSpecSys.idleExtractOK FormalRV.QParamSys.ExampleCorpus.djSys.env (FormalRV.QParamSpecSys.resolved FormalRV.QParamSys.ExampleCorpus.djSys)
-#guard FormalRV.QParamSpecSys.idleExtractOK FormalRV.QParamSys.ExampleCorpus.groverSys.env (FormalRV.QParamSpecSys.resolved FormalRV.QParamSys.ExampleCorpus.groverSys)
-#guard FormalRV.QParamSpecSys.idleExtractOK FormalRV.QParamSys.ExampleCorpus.measAddSys.env (FormalRV.QParamSpecSys.resolved FormalRV.QParamSys.ExampleCorpus.measAddSys)
-#guard FormalRV.QParamSpecSys.idleExtractOK FormalRV.QParamSys.ExampleCorpus.exDjSys.env (FormalRV.QParamSpecSys.resolved FormalRV.QParamSys.ExampleCorpus.exDjSys)
+#guard FormalRV.QParamSpecSys.idleExtractOK FormalRV.Examples.SystemDemos.Proof.djSys.env (FormalRV.QParamSpecSys.resolved FormalRV.Examples.SystemDemos.Proof.djSys)
+#guard FormalRV.QParamSpecSys.idleExtractOK FormalRV.Examples.SystemDemos.Proof.groverSys.env (FormalRV.QParamSpecSys.resolved FormalRV.Examples.SystemDemos.Proof.groverSys)
+#guard FormalRV.QParamSpecSys.idleExtractOK FormalRV.Examples.SystemDemos.Proof.measAddSys.env (FormalRV.QParamSpecSys.resolved FormalRV.Examples.SystemDemos.Proof.measAddSys)
+#guard FormalRV.QParamSpecSys.idleExtractOK FormalRV.Examples.SystemDemos.Proof.exDjSys.env (FormalRV.QParamSpecSys.resolved FormalRV.Examples.SystemDemos.Proof.exDjSys)
 
 /-! ★ THE COVERAGE IS NOT INCIDENTAL — it is the register width the `.qec` program declared. -/
-#guard FormalRV.QParamSpecSys.idleCover FormalRV.QParamSys.ExampleCorpus.djSys.env (FormalRV.QParamSpecSys.resolved FormalRV.QParamSys.ExampleCorpus.djSys) == 6
-#guard FormalRV.QParamSpecSys.patchesNamed FormalRV.QParamSys.ExampleCorpus.djSys.env (FormalRV.QParamSpecSys.resolved FormalRV.QParamSys.ExampleCorpus.djSys) == 3
+#guard FormalRV.QParamSpecSys.idleCover FormalRV.Examples.SystemDemos.Proof.djSys.env (FormalRV.QParamSpecSys.resolved FormalRV.Examples.SystemDemos.Proof.djSys) == 6
+#guard FormalRV.QParamSpecSys.patchesNamed FormalRV.Examples.SystemDemos.Proof.djSys.env (FormalRV.QParamSpecSys.resolved FormalRV.Examples.SystemDemos.Proof.djSys) == 3
 
 /-! ★★ **THE CONTROL.**  Strip the instruction and the same listing is REFUSED. -/
-#guard !FormalRV.QParamSpecSys.idleExtractOK FormalRV.QParamSys.ExampleCorpus.djSys.env (FormalRV.QParamSpecSys.dropIdle (FormalRV.QParamSpecSys.resolved FormalRV.QParamSys.ExampleCorpus.djSys))
-#guard !FormalRV.QParamSpecSys.idleExtractOK FormalRV.QParamSys.ExampleCorpus.groverSys.env (FormalRV.QParamSpecSys.dropIdle (FormalRV.QParamSpecSys.resolved FormalRV.QParamSys.ExampleCorpus.groverSys))
-#guard !FormalRV.QParamSpecSys.idleExtractOK FormalRV.QParamSys.ExampleCorpus.measAddSys.env (FormalRV.QParamSpecSys.dropIdle (FormalRV.QParamSpecSys.resolved FormalRV.QParamSys.ExampleCorpus.measAddSys))
-#guard FormalRV.QParamSpecSys.uncoveredPatches FormalRV.QParamSys.ExampleCorpus.djSys.env (FormalRV.QParamSpecSys.dropIdle (FormalRV.QParamSpecSys.resolved FormalRV.QParamSys.ExampleCorpus.djSys)) == 3
+#guard !FormalRV.QParamSpecSys.idleExtractOK FormalRV.Examples.SystemDemos.Proof.djSys.env (FormalRV.QParamSpecSys.dropIdle (FormalRV.QParamSpecSys.resolved FormalRV.Examples.SystemDemos.Proof.djSys))
+#guard !FormalRV.QParamSpecSys.idleExtractOK FormalRV.Examples.SystemDemos.Proof.groverSys.env (FormalRV.QParamSpecSys.dropIdle (FormalRV.QParamSpecSys.resolved FormalRV.Examples.SystemDemos.Proof.groverSys))
+#guard !FormalRV.QParamSpecSys.idleExtractOK FormalRV.Examples.SystemDemos.Proof.measAddSys.env (FormalRV.QParamSpecSys.dropIdle (FormalRV.QParamSpecSys.resolved FormalRV.Examples.SystemDemos.Proof.measAddSys))
+#guard FormalRV.QParamSpecSys.uncoveredPatches FormalRV.Examples.SystemDemos.Proof.djSys.env (FormalRV.QParamSpecSys.dropIdle (FormalRV.QParamSpecSys.resolved FormalRV.Examples.SystemDemos.Proof.djSys)) == 3
 
 
 /-! ## §10. ★★★ **THE CONTROL LIMIT — `max_parallel_gates`.**
@@ -730,8 +735,8 @@ abbrev P3 : FormalRV.QParamSpecSys.SysParams :=
 the SERIAL CLOCK that emitted it: any serial schedule peaks at one gate whatever its size.  The
 greedy scheduler put it on the control limit, which is where a saturating schedule belongs and
 is what makes the bound load-bearing rather than decorative. -/
-#guard (FormalRV.QParamSpecSys.specOf P3 FormalRV.QParamSys.ExampleCorpus.djSys.env
-          (FormalRV.QParamSpecSys.resolved FormalRV.QParamSys.ExampleCorpus.djSys)).peakGates == 4
+#guard (FormalRV.QParamSpecSys.specOf P3 FormalRV.Examples.SystemDemos.Proof.djSys.env
+          (FormalRV.QParamSpecSys.resolved FormalRV.Examples.SystemDemos.Proof.djSys)).peakGates == 4
 
 /-! ## ★★★ **THE CONTROL LIMIT, AT ITS BOUNDARY — AND THE BUG IT FOUND ON THE WAY.**
 
@@ -746,26 +751,26 @@ windows that never touch appeared to overlap, manufacturing 32 concurrent gates 
 of 4 of each.  `Time.toNs` had been PROVED CORRECT for all four units at `SysProg.lean:849` and had
 ZERO CALLERS ON THIS RAIL.  ★ THE REFUSAL WAS REAL AND THE NUMBER WAS NOT — a new bound firing on a
 shipped listing is worth chasing to the bottom before the listing is blamed. -/
-#guard (FormalRV.QParamSpecSys.specOf P3 FormalRV.QParamSys.ExampleCorpus.parSys.env
-          (FormalRV.QParamSpecSys.resolved FormalRV.QParamSys.ExampleCorpus.parSys)).peakGates == 4
+#guard (FormalRV.QParamSpecSys.specOf P3 FormalRV.Examples.SystemDemos.Proof.parSys.env
+          (FormalRV.QParamSpecSys.resolved FormalRV.Examples.SystemDemos.Proof.parSys)).peakGates == 4
 
 /-! ★ IT FITS THE MACHINE IT NAMES — so "refuses" is not "refuses everything". -/
-#guard (FormalRV.QParamSpecSys.overSupply P3 FormalRV.QParamSys.ExampleCorpus.parSys.env
-          (FormalRV.QParamSpecSys.resolved FormalRV.QParamSys.ExampleCorpus.parSys)
+#guard (FormalRV.QParamSpecSys.overSupply P3 FormalRV.Examples.SystemDemos.Proof.parSys.env
+          (FormalRV.QParamSpecSys.resolved FormalRV.Examples.SystemDemos.Proof.parSys)
           (FormalRV.QParamSpecSys.machineSupply FormalRV.System.Machine.surface_d3)).isEmpty
 
 /-! ★★ **THE CONTROL: ONE FEWER GATE OF SUPPLY AND THE SAME LISTING IS REFUSED.**  `overSupply`
 names the gap rather than returning a bare `false`, so this pins WHICH key failed and by how much. -/
-#guard (FormalRV.QParamSpecSys.overSupply P3 FormalRV.QParamSys.ExampleCorpus.parSys.env
-          (FormalRV.QParamSpecSys.resolved FormalRV.QParamSys.ExampleCorpus.parSys)
+#guard (FormalRV.QParamSpecSys.overSupply P3 FormalRV.Examples.SystemDemos.Proof.parSys.env
+          (FormalRV.QParamSpecSys.resolved FormalRV.Examples.SystemDemos.Proof.parSys)
           (FormalRV.QParamSpecSys.machineSupply
             { FormalRV.System.Machine.surface_d3 with maxParallelGates := 3 }))
         == [("max_parallel_gates", 3, 4)]
 
 /-! ★ AND THE SAME AT THE OTHER BINDING AXIS — `routes` is also exactly 4, so the two bounds are
 independent claims that happen to coincide here, not one bound reported twice. -/
-#guard (FormalRV.QParamSpecSys.overSupply P3 FormalRV.QParamSys.ExampleCorpus.parSys.env
-          (FormalRV.QParamSpecSys.resolved FormalRV.QParamSys.ExampleCorpus.parSys)
+#guard (FormalRV.QParamSpecSys.overSupply P3 FormalRV.Examples.SystemDemos.Proof.parSys.env
+          (FormalRV.QParamSpecSys.resolved FormalRV.Examples.SystemDemos.Proof.parSys)
           (FormalRV.QParamSpecSys.machineSupply
             { FormalRV.System.Machine.surface_d3 with routingBandwidth := 3 }))
         == [("routes", 3, 4)]
@@ -804,15 +809,15 @@ CHECKED rather than merely reported. -/
 
 /-- The `surfaceRound` gadget body, from the parsed primer. -/
 def surfaceRoundBody : FormalRV.System.SysProg.SysProg :=
-  ((FormalRV.QParamSys.ExampleCorpus.primerSys.gadgets.find?
+  ((FormalRV.Examples.SystemDemos.Proof.primerSys.gadgets.find?
       (fun g => g.name == "surfaceRound")).map (fun g => g.body)).getD .skip
 
 /-! ★ THE REGION IS REAL — the `getD .skip` above did not fire. -/
 #guard surfaceRoundBody != FormalRV.System.SysProg.SysProg.skip
 
 def srTasks : List FormalRV.QParamSpecSys.Task :=
-  FormalRV.QParamSpecSys.tasksOfRegion P3 FormalRV.QParamSys.ExampleCorpus.primerSys.env
-    FormalRV.QParamSys.ExampleCorpus.primerSys.gadgets surfaceRoundBody
+  FormalRV.QParamSpecSys.tasksOfRegion P3 FormalRV.Examples.SystemDemos.Proof.primerSys.env
+    FormalRV.Examples.SystemDemos.Proof.primerSys.gadgets surfaceRoundBody
 
 def srCap : FormalRV.QParamSpecSys.Res → Option Nat :=
   FormalRV.QParamSpecSys.capOf

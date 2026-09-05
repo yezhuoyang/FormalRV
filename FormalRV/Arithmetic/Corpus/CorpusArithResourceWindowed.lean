@@ -53,18 +53,19 @@
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceUnaryLookupIter
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceSmall
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceGrayWalk
+open FormalRV.QParamSpec.BasisCostAlgebra
 
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam
-open FormalRV.QParamSpec.CorpusRail
+open FormalRV.QParamSpec.BasisRail
 
 namespace FormalRV.QParamSpec.CorpusArithResourceWindowed
 
 open FormalRV.QParamSpec.CorpusArithResourceCuccaro (popcBody)
 open FormalRV.QParamSpec.CorpusArithResourceUnaryLookupIter (v_mi_gen list_range_map_sum)
-open FormalRV.QParamSpec.Grover (popcN cost_seq cost_add_eq cost_unrollAsc_const)
+open FormalRV.QParamSpec.BasisCostAlgebra (popcN cost_seq cost_add_eq cost_unrollAsc_const)
 
 /-! ## §1 ★★★★★★ THE FILE, AS A PARSE — and the two transports it rests on -/
 
@@ -1521,7 +1522,7 @@ theorem wdGrayWindowedMul_cost (W WD BITS NW TO f : Nat) (qsE ybE : GExpr) (TVa 
                toff := ∑ _j ∈ Finset.range NW, (4*(2^W - 1) + 2*BITS),
                cliff := ∑ j ∈ Finset.range NW, grayWinCliff W WD BITS TVa TO j,
                rot := 0, meas := 0 } := by
-  have hstep := FormalRV.QParamSpec.Grover.cost_call_forRange_sum
+  have hstep := FormalRV.QParamSpec.BasisCostAlgebra.cost_call_forRange_sum
     (genv := wdG) (aenv := aenv) env env f
     (name := "wdGrayWindowedMul") rfl
     [GExpr.lit W, GExpr.lit WD, GExpr.lit BITS, qsE, ybE, GExpr.lit NW, GExpr.lit TO]

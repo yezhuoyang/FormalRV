@@ -21,7 +21,7 @@
 -/
 import FormalRV.Audit.Gidney2025.Semantic.ConstAdderMaps
 import FormalRV.Audit.Gidney2025.Semantic.Loop2Value
-import FormalRV.QParamSpec.Corpus.StridedBand
+import FormalRV.QParamSpec.Basis.StridedBand
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -34,9 +34,9 @@ open FormalRV.Framework
 open FormalRV.QParamSpec.QParamSpec (BasisFn writeBits SExpr Band Ctx Writer)
 open FormalRV.QParamSpec.QParamSpec.Meaning (basisOf specTriple)
 open FormalRV.QParamSpec.QParamSpec.Binding
-open FormalRV.QParamSpec.CorpusRail (pureOf strideWires writeBits_stride_at writeBits_stride_off
+open FormalRV.QParamSpec.BasisRail (pureOf strideWires writeBits_stride_at writeBits_stride_off
   valN_var valN_add valN_mul valN_lit valN_toN writer_proj_support)
-open FormalRV.QParamSpec.MeasAdder (shiftMap shiftMap_at shiftMap_comp)
+open FormalRV.Examples.MeasAdder.Spec (shiftMap shiftMap_at shiftMap_comp)
 open FormalRV.Arithmetic (shiftGate)
 open FormalRV.BQAlgo (prepareConstRead prepareMaskedConstRead adder_input_F Gate.applyNat)
 open FormalRV.Audit.Gidney2025.ConstAdders (l2D l2P l2sMap1 l2sMap2 l2sCom1 l2sCom2)
@@ -160,10 +160,19 @@ def l2SBand : Band := .strided .q l2SLo l2SHi (.lit 3)
 def l2SVal : SExpr :=
   SExpr.app "loop2Step" [.var "cl", .var "modulus", .var "x", .var "n"]
 
+/-- The source explicitly initializes both work rails before specifying the data rail. -/
+def l2SPre : Writer :=
+  let top := (SExpr.var "dlogBase").add ((SExpr.lit 3).mul ((SExpr.var "n").add (.lit 2)))
+  .tensor
+    (.tensor (.ketConst false (.strided .q (.var "dlogBase") top (.lit 3)))
+      (.ketConst false (.strided .q ((SExpr.var "dlogBase").add (.lit 2))
+        (top.add (.lit 2)) (.lit 3))))
+    (.ketE (.var "x") l2SBand)
+
 theorem l2s_binders :
     gL2SReq.binders = [("x", some ((SExpr.lit 2).pow ((SExpr.var "n").add (.lit 2))))] := rfl
 
-theorem l2s_assumes : gL2SReq.assumes = some { ket := .w (.ketE (.var "x") l2SBand) } := rfl
+theorem l2s_assumes : gL2SReq.assumes = some { ket := .w l2SPre } := rfl
 
 theorem l2s_ensures : gL2SReq.ensures = some { ket := .w (.ketE l2SVal l2SBand) } := rfl
 
@@ -192,7 +201,7 @@ theorem gLoop2Step_correct (F : Nat) (c : Ctx) (dim m cl modulus dlogBase cb : N
     specTriple gL2SReq gDefs (F + 4) c dim
       (Com.useq (l2sCom1 dim dlogBase m cl modulus cb)
         (l2sCom2 dim dlogBase m cl modulus cb)) := by
-  refine FormalRV.QParamSpec.CorpusMeasAdder.specTriple_of_basis_mixture
+  refine FormalRV.Examples.MeasAdder.specTriple_of_basis_mixture
     gL2SReq gDefs (F + 4) c dim _ _ _ rfl rfl rfl ?_
   rw [l2s_binders]
   intro xv _
@@ -230,11 +239,18 @@ theorem gLoop2Step_correct (F : Nat) (c : Ctx) (dim m cl modulus dlogBase cb : N
     fun f => valN_lit _ _ _ _
   have hband : Band.wires gDefs (F + 4) cc l2SBand
       = strideWires (dlogBase + 1) 3 (m + 4) := by
-    rw [l2SBand, FormalRV.QParamSpec.CorpusRail.wires_strided_q gDefs (F + 4) cc _ _ _
+    rw [l2SBand, FormalRV.QParamSpec.BasisRail.wires_strided_q gDefs (F + 4) cc _ _ _
       (dlogBase + 1) (dlogBase + 3 * (m + 4) + 1) 3 (hLo _) (hHi _) (hSt _) (by omega),
       show (dlogBase + 3 * (m + 4) + 1 - (dlogBase + 1) + 3 - 1) / 3 = m + 4 from by omega]
-  have hbasis : basisOf gDefs (F + 4) cc (Writer.ketE (SExpr.var "x") l2SBand) (fun _ => false)
+  have hbasis : basisOf gDefs (F + 4) cc l2SPre (fun _ => false)
       = writeBits (strideWires (dlogBase + 1) 3 (m + 4)) xv (fun _ => false) := by
+    change basisOf gDefs (F + 4) cc (.ketE (.var "x") l2SBand)
+      (basisOf gDefs (F + 4) cc (.ketConst false _)
+        (basisOf gDefs (F + 4) cc (.ketConst false _) (fun _ => false))) = _
+    rw [FormalRV.QParamSpec.BasisRail.basisOf_ketConst_of_agrees gDefs _ cc false _ _
+      (fun _ _ => rfl)]
+    rw [FormalRV.QParamSpec.BasisRail.basisOf_ketConst_of_agrees gDefs _ cc false _ _
+      (fun _ _ => rfl)]
     simp only [basisOf, hband, valN_toN (vx _)]
   have hrec : ∀ i, i < 2 * m + 3 →
       writeBits (strideWires (dlogBase + 1) 3 (m + 4)) xv (fun _ => false) (cb + i) = false := by
@@ -245,17 +261,17 @@ theorem gLoop2Step_correct (F : Nat) (c : Ctx) (dim m cl modulus dlogBase cb : N
       = ((loop2StepNat cl modulus xv (m + 2) : Nat) : ℂ) :=
     gLoop2Step_value F cc _ _ _ _ cl modulus xv (m + 2) (vcl _) (vmd _) (vx _) (vn _) hcln
   have hthr2 : l2thrNat cl modulus (m + 2) < 2 ^ (m + 2) := hthr
-  refine Exists.intro (FormalRV.QParamSpec.MeasAdder.bandMix dim cb (2 * m + 3)
+  refine Exists.intro (FormalRV.Examples.MeasAdder.Spec.bandMix dim cb (2 * m + 3)
       ((fun f => l2sMap2 dlogBase m cl modulus (l2sMap1 dlogBase m cl modulus f))
         (writeBits (strideWires (dlogBase + 1) 3 (m + 4)) xv (fun _ => false))))
-    (And.intro (FormalRV.QParamSpec.CorpusMeasAdder.bandMix_conjT dim cb (2 * m + 3) _)
+    (And.intro (FormalRV.Examples.MeasAdder.bandMix_conjT dim cb (2 * m + 3) _)
       (And.intro ?_ ?_))
-  · refine FormalRV.QParamSpec.CorpusMeasAdder.bandMix_support dim cb _ (2 * m + 3) _ ?_
+  · refine FormalRV.Examples.MeasAdder.bandMix_support dim cb _ (2 * m + 3) _ ?_
     intro h hh
     refine writer_proj_support gDefs (F + 4) cc dim _ rfl h ?_
     intro q hq
     obtain ⟨j, hj, hq1, hq2⟩ :=
-      FormalRV.QParamSpec.CorpusStridedBand.writerCells_strided_mem gDefs (F + 4) cc _ _ _ _
+      FormalRV.QParamSpec.BasisStridedBand.writerCells_strided_mem gDefs (F + 4) cc _ _ _ _
         (dlogBase + 1) (dlogBase + 3 * (m + 4) + 1) 3 (m + 4)
         (loop2StepNat cl modulus xv (m + 2))
         (hLo _) (hHi _) (hSt _) (by omega) (by omega) hval q hq
@@ -265,7 +281,7 @@ theorem gLoop2Step_correct (F : Nat) (c : Ctx) (dim m cl modulus dlogBase cb : N
   · show c_eval (Com.useq (l2sCom1 dim dlogBase m cl modulus cb)
         (l2sCom2 dim dlogBase m cl modulus cb))
         (pureOf dim (basisOf gDefs (F + 4) cc
-          (Writer.ketE (SExpr.var "x") l2SBand) (fun _ => false))) = _
+          l2SPre (fun _ => false))) = _
     rw [hbasis]
     exact FormalRV.Audit.Gidney2025.ConstAdders.MxLC_gLoop2Step dim m cl modulus dlogBase cb
       hqcb hcbd _ hrec

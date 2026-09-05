@@ -12,7 +12,7 @@
         assumes    {{ |0⟩_q[accBase+1, accBase + 3*maskBits + 1 : 3) }}
         ensures    {{ Σ s < 2^maskBits . (1/sqrt(2^maskBits)) * |s⟩_q[…same band…] }}
 
-  ⚠⚠ **WHY THIS ROW NEEDED A RAIL CHANGE AND NOT A PROOF.**  `CorpusRail` §14d's
+  ⚠⚠ **WHY THIS ROW NEEDED A RAIL CHANGE AND NOT A PROOF.**  `BasisRail` §14d's
   `specTriple_of_hband` closes exactly this shape — but only for a CONTIGUOUS band, because
   `Ex1_ParallelH`'s `bandAssign` reads membership as `base ≤ j ∧ j < base + n` and recovers the bit
   index as `j - base`.  `70_Gidney2025.prog` lays every register out at STRIDE THREE, so no block
@@ -20,7 +20,7 @@
 
   ★ `QParam.Ex1_HBandWires` now proves the band's linear algebra over an ARBITRARY distinct-wire
   family and `Ex1_ParallelH` §4a DERIVES the contiguous case from it — one rail, not two — and
-  `CorpusRail` §14d′ is the strided driver.  This file is the instantiation: a lowering and a row.
+  `BasisRail` §14d′ is the strided driver.  This file is the instantiation: a lowering and a row.
 
   ⚠ THE GADGET TAKES NO PARAMETERS.  `accBase` and `maskBits` are free in its body and come from
   the CALLER's environment, so the lowering below is stated at an explicit `env`
@@ -30,6 +30,8 @@
   No `sorry`, no `axiom`, no `native_decide`.
 -/
 import FormalRV.Audit.Gidney2025.SemanticProof
+import FormalRV.Audit.Gidney2025.HoarePrepLoops
+import FormalRV.QParamSpec.Hoare.Parsed
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -41,7 +43,7 @@ open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
-open FormalRV.QParamSpec.CorpusRail
+open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam (elabAt)
 open FormalRV.Framework.BaseCom
 
@@ -116,18 +118,36 @@ theorem scatterBand_correct (F : Nat) (c : Ctx) (dim accBase maskBits : Nat)
         ((SExpr.lit 1).div (((SExpr.lit 2).pow (.var "maskBits")).sqrt))
           = ((1 : ℂ) / (Real.sqrt ((2 : ℝ) ^ maskBits) : ℂ))) :
     specTriple gScatterReq gDefs F c dim
-      (FormalRV.QParam.Ex1W.hBandComW dim (fun i => accBase + 1 + 3 * i) maskBits) :=
-  specTriple_of_hband_stride gScatterReq gDefs F c dim "s"
+      (FormalRV.QParam.Ex1W.hBandComW dim (fun i => accBase + 1 + 3 * i) maskBits) := by
+  -- The loop equation comes from the common Hoare range rule; the existing H-band theorem
+  -- below supplies only its mathematical action on the initial zero vector.
+  refine specTriple_of_conjugation gScatterReq gDefs F c dim _
+    (FormalRV.QParam.Ex1W.bandMatW dim (fun i ↦ accBase + 1 + 3 * i) maskBits)
+    (fun ρ ↦ HoarePrepLoops.hband dim _ maskBits ρ _ rfl)
+    _ _ sb_assumes sb_ensures rfl ?_
+  rw [sb_binders]
+  change FormalRV.QParam.Ex1W.bandMatW dim (fun i ↦ accBase + 1 + 3 * i) maskBits *
+    Ket.toVec gDefs F c dim _ = Ket.toVec gDefs F c dim _
+  have hpre : Ket.toVec gDefs F c dim (.w (.ketConst false sbBand))
+      = f_to_vec dim (fun _ ↦ false) := by
+    rw [toVec_of_isBasis _ _ _ _ _ rfl]
+    congr 1
+    exact foldl_setAt_false_eq _ _ (fun _ ↦ rfl)
+  rw [hpre, sbBand, toVec_uniform_band_stride gDefs F c dim "s"
     ((SExpr.lit 2).pow (.var "maskBits")) sbLo sbHi (.lit 3)
     ((SExpr.lit 1).div (((SExpr.lit 2).pow (.var "maskBits")).sqrt))
-    (accBase + 1) 3 maskBits (by omega) sb_binders sb_assumes sb_ensures hfit hLo hHi
-    (fun _ => by
-      refine valN_lit _ _ _ _) hN hS
+    (accBase + 1) 3 maskBits (by omega) hN hLo hHi (fun _ ↦ valN_lit _ _ _ _)
+    (fun j ↦ by
+      apply valN_toN
+      apply valN_var
+      simp [Ctx.withVar, Ctx.lookupVar]) hS]
+  exact FormalRV.QParam.Ex1W.bandMatW_on_zeros_norm dim _ maskBits hfit
+    (fun a b _ _ he ↦ by omega)
 
 /-! ## §4 THE TWO HALVES MEET, AND THE WITNESS -/
 
-/-- ★★★★★★ **THE `Com` IS THE PARSE.** -/
-theorem scatterBand_spec_is_about_the_parsed_call (F : Nat) (c : Ctx)
+/-- The parsed call satisfies the parsed row on its explicitly prepared input. -/
+theorem scatterBand_prepared_parsedCall (F : Nat) (c : Ctx)
     (dim accBase maskBits : Nat)
     (hfit : ∀ i, i < maskBits → accBase + 1 + 3 * i < dim)
     (hLo : ∀ z : ℂ, SExpr.evalF gDefs F (c.withVar "s" z) sbLo
@@ -143,8 +163,9 @@ theorem scatterBand_spec_is_about_the_parsed_call (F : Nat) (c : Ctx)
       (elabAt gGadgets [] (G + 3) (("accBase", accBase) :: ("maskBits", maskBits) :: env)
           (Circ.call "scatterBand" [] MapExpr.idM)).toBaseCom [] dim
           (("accBase", accBase) :: ("maskBits", maskBits) :: env) 0 = some C
-      ∧ specTriple gScatterReq gDefs F c dim C :=
+      ∧ FormalRV.QParamSpec.Hoare.PreparedAt gScatterReq gDefs F c dim C :=
   ⟨_, scatterBand_lower dim accBase maskBits G env,
-    scatterBand_correct F c dim accBase maskBits hfit hLo hHi hN hS⟩
+    (FormalRV.QParamSpec.Hoare.preparedAt_iff_runPost gScatterReq gDefs F c dim _ rfl).mpr
+      (scatterBand_correct F c dim accBase maskBits hfit hLo hHi hN hS)⟩
 
 end FormalRV.Audit.Gidney2025.SemanticProof

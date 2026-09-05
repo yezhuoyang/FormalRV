@@ -29,16 +29,17 @@
 -/
 import FormalRV.Arithmetic.Corpus.CorpusArithResourcePhaseup
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceSmall
+open FormalRV.QParamSpec.BasisCostAlgebra
 
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam
-open FormalRV.QParamSpec.CorpusRail
+open FormalRV.QParamSpec.BasisRail
 
 namespace FormalRV.QParamSpec.CorpusArithResourceMeasSqrt
 
-open FormalRV.QParamSpec.Grover (popcN cost_seq cost_add_eq)
+open FormalRV.QParamSpec.BasisCostAlgebra (popcN cost_seq cost_add_eq)
 open FormalRV.QParamSpec.CorpusArithResourceGrayWalk (gwHas)
 open FormalRV.QParamSpec.CorpusArithResourcePhaseup
   (ohHas pwHas psHas ohSum ps1 ps2 v_ohSum_gen v_oh1_gen v_ps2_gen phPhaseupSkeleton_cost)
@@ -319,7 +320,7 @@ theorem msuMeasWordUncompute_cost (WD PB PS W1 W2 BASE TO CB f : Nat) (TVa : Nat
            GExpr.lit BASE, GExpr.lit TO, GExpr.lit CB] MapExpr.idM))
       = some { t := WD * (7 * skT W1 W2), toff := WD * skT W1 W2,
                cliff := WD * (skC W1 W2 TVa TO + 2), rot := 0, meas := WD } := by
-  have hstep := FormalRV.QParamSpec.Grover.cost_call_forRange_sum
+  have hstep := FormalRV.QParamSpec.BasisCostAlgebra.cost_call_forRange_sum
     (genv := msG) (aenv := aenv) env lenv f
     (name := "msuMeasWordUncompute") rfl
     [GExpr.lit WD, GExpr.lit PB, GExpr.lit PS, GExpr.lit W1, GExpr.lit W2,

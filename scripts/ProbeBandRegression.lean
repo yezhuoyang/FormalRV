@@ -30,7 +30,7 @@ def files : List String :=
     "FormalRV/QParamSpec/Corpus/Grover/20_Grover.prog",
     "FormalRV/QParamSpec/Corpus/Lookup/40_Lookup.prog",
     "FormalRV/QParamSpec/Corpus/Primer/01_primer.prog",
-    "FormalRV/QParamSpec/Corpus/Shor/50_Shor.prog",
+    "FormalRV/Audit/Vanilla/50_Shor.prog",
     "FormalRV/QParamSpec/Corpus/Small/90_Pauli.prog",
     "FormalRV/QParamSpec/Corpus/Small/91_PauliSeq.prog",
     "FormalRV/QParamSpec/Corpus/Small/92_PauliLoop.prog",

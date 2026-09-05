@@ -112,6 +112,8 @@ jobs:
       # the files every time. (Permanent fix: lakefile.lean with the .prog as `inputFile` targets.)
       - name: .prog IS the source (programs defined by parsing; cache-proof)
         run: lake env lean FormalRV/QParamSpec/ProgramsQ.lean
+      - name: Hoare contracts against freshly read program specifications
+        run: python3 scripts/build_hoare.py
       # ★★ …AND THE SAME CLAIM AS A KERNEL-CHECKED THEOREM, RE-READ FROM THE `.prog`.
       # The prober above carries its OWN hand transcription of the 44 conjuncts, so a `.prog` edit
       # leaves it reporting the old answer. `ResourceWitnessAdmissible.lean` states

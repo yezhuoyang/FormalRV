@@ -44,7 +44,7 @@ open FormalRV.Audit.Gidney2025.ResourceProof (gTopReq)
 open FormalRV.Audit.GidneyEkera2021.ResourceProof (geTopReq)
 open FormalRV.Audit.CainXu2026.ProgramProof (cxTopReq)
 open FormalRV.QParamSpec.CorpusShor (shShorReq)
-open FormalRV.QParamSpec.CorpusRail
+open FormalRV.QParamSpec.BasisRail
 open FormalRV.Audit.Gidney2025.ResourceProof (gDefs gBit_app_value)
 
 /-! ## §1 THE BOUND EVALUATES
@@ -95,7 +95,8 @@ theorem gidney2025_succeeds_with_probability_at_least_one_eighth
       ∧ gTopReq.outcomes = Outcomes.prPred pr CmpOp.ge ((SExpr.lit 1).div (SExpr.lit 8))
       ∧ (1 : ℝ) / 8 ≤ (eventProb de fuel c dim (rowOutputState de fuel c C pre) pr).re := by
   refine ⟨_, _, rfl, rfl, ?_⟩
-  have h := specOutcomesOf_born_bound_nil gTopReq de fuel c dim C _ _ _ rfl rfl rfl hMeasuredOutcomesRow
+  have h := specOutcomesOf_born_bound_nil gTopReq de fuel c dim C _ _ _ rfl rfl rfl trivial
+    hMeasuredOutcomesRow
   rwa [evalF_one_eighth] at h
 
 /-- ★★★★★★★★ **GIDNEY–EKERÅ 2021 SUCCEEDS WITH PROBABILITY AT LEAST `1/8`.** -/
@@ -107,7 +108,8 @@ theorem ge2021_succeeds_with_probability_at_least_one_eighth
       ∧ geTopReq.outcomes = Outcomes.prPred pr CmpOp.ge ((SExpr.lit 1).div (SExpr.lit 8))
       ∧ (1 : ℝ) / 8 ≤ (eventProb de fuel c dim (rowOutputState de fuel c C pre) pr).re := by
   refine ⟨_, _, rfl, rfl, ?_⟩
-  have h := specOutcomesOf_born_bound_nil geTopReq de fuel c dim C _ _ _ rfl rfl rfl hMeasuredOutcomesRow
+  have h := specOutcomesOf_born_bound_nil geTopReq de fuel c dim C _ _ _ rfl rfl rfl trivial
+    hMeasuredOutcomesRow
   rwa [evalF_one_eighth] at h
 
 /-- ★★★★★★★★ **CAIN–XU 2026 SUCCEEDS WITH PROBABILITY AT LEAST `1/8`.** -/
@@ -119,7 +121,8 @@ theorem cainxu2026_succeeds_with_probability_at_least_one_eighth
       ∧ cxTopReq.outcomes = Outcomes.prPred pr CmpOp.ge ((SExpr.lit 1).div (SExpr.lit 8))
       ∧ (1 : ℝ) / 8 ≤ (eventProb de fuel c dim (rowOutputState de fuel c C pre) pr).re := by
   refine ⟨_, _, rfl, rfl, ?_⟩
-  have h := specOutcomesOf_born_bound_nil cxTopReq de fuel c dim C _ _ _ rfl rfl rfl hMeasuredOutcomesRow
+  have h := specOutcomesOf_born_bound_nil cxTopReq de fuel c dim C _ _ _ rfl rfl rfl trivial
+    hMeasuredOutcomesRow
   rwa [evalF_one_eighth] at h
 
 /-! ## §3 THE EVENT EXCLUDES THE TRIVIAL OUTPUT

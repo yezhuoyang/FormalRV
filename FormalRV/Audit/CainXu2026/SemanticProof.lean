@@ -51,5 +51,31 @@ import FormalRV.Audit.CainXu2026.Semantic.QclaStd
 import FormalRV.Audit.CainXu2026.Semantic.QclaPiece
 import FormalRV.Audit.CainXu2026.Semantic.QclaCtrl
 import FormalRV.Audit.CainXu2026.Semantic.QclaRunway
+-- the carry tree's WINDOW (`gIn` at each level family): what lets a caller's fourth band ride
+import FormalRV.Audit.CainXu2026.Semantic.QclaLocality
+-- CX-1: `qclaComputeInv` PROVED FROM the `qclaCarryInv`/`qclaInitP`/`qclaInitG` PARSED ROWS
+import FormalRV.Audit.CainXu2026.Semantic.ChainQcla
+-- ...and the DEPENDENCY claim: CX-1 rests on the three parsed rows and NOT on the whole-gate
+-- route.  Its second self-test records the defect: the legacy row does not cite `cxInitGReq`.
+import FormalRV.Audit.CainXu2026.Semantic.ChainQclaGate
+-- CX-3: `qclaPieceAddC` PROVED FROM the `qclaInPlace` PARSED ROW, and gated the same way.
+-- CX-2: `qclaInPlace` PROVED FROM its SIX callees' parsed rows (8 statements, `CellStep.seq` x7).
+-- Stage 7 cites CX-1's CHAINED twin, so the legacy `computeInv_cancels` route is never reached.
+import FormalRV.Audit.CainXu2026.Semantic.ChainInPlace
+-- ...and the DEPENDENCY claim for CX-2, with TWO self-tests: the legacy `qclaInPlace_correct`
+-- cites NONE of its six callees' blocks, and the gate is non-vacuous (`carryGate_action`).
+import FormalRV.Audit.CainXu2026.Semantic.ChainInPlaceGate
+-- CX-3: `qclaPieceAddC` PROVED FROM the `qclaInPlace` PARSED ROW, and gated the same way.
+-- Its callee row is CX-2's twin, which is what makes this ladder chained four levels deep.
+import FormalRV.Audit.CainXu2026.Semantic.ChainPiece
+import FormalRV.Audit.CainXu2026.Semantic.ChainPieceGate
+-- CX-4: `qclaRunwayAddC` PROVED FROM the `qclaPieceAddC` row, over the piece loop
+-- (`CellStep.range` + `CellStep.ofFrame` for the off-trips + `CellStep.ofRow` at trip p).
+import FormalRV.Audit.CainXu2026.Semantic.ChainRunway
+import FormalRV.Audit.CainXu2026.Semantic.ChainRunwayGate
+-- ★ the four `_correct_via_chain` TWINS, gated.  Their `_from_chain` partners were already
+--   gated; the TWIN is what a caller actually cites, so an ungated twin is the hole a
+--   caller falls through.
+import FormalRV.Audit.CainXu2026.Semantic.ChainTwinsGate
 
 -- reparse-2026-08-29

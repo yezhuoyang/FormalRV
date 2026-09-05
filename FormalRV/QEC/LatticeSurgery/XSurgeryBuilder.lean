@@ -51,10 +51,10 @@ def canonicalXSurgery (qec : QECCode) (ℓ : BoolVec) (tau bound : Nat) :
     merged_qldpc_bound := bound }
 
 /-- The builder reproduces the hand-rolled Steane gadget's merged matrices
-    (the support `{3,5,6}` of `X̄ = X₃X₅X₆`, `τ_s = 2`, bound 4). -/
+    (the support `{0,1,2}` of `X̄ = X₀X₁X₂`, `τ_s = 2`, bound 4). -/
 theorem steane_x_surgery_hx_canonical :
     (canonicalXSurgery steane_713_with_parity
-        [false, false, false, true, false, true, true] 2 4).merged_hx
+        [true, true, true, false, false, false, false] 2 4).merged_hx
       = SurgeryGadget.merged_hx
           FormalRV.LatticeSurgery.SurgeryDemoSteane.steane_x_surgery := by
   decide

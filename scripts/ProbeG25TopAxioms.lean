@@ -1,4 +1,0 @@
-import FormalRV.Audit.Gidney2025.ResourceProof
-open FormalRV.Audit.Gidney2025.ResourceProof
-#print axioms gidney2025_R_count_parsed_holds
-#print axioms gidney2025_column_is_satisfiable

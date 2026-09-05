@@ -14,7 +14,7 @@ open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
-open FormalRV.QParamSpec.CorpusRail
+open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam (elabAt)
 -- ⚠ `c_eval` is `FormalRV.Framework.BaseCom.c_eval`; without this open every mention of it in a
 --   `show` becomes an unknown identifier rather than a shape mismatch.
@@ -184,6 +184,26 @@ theorem geHad_lower (dim base n f : Nat) :
   FormalRV.QParam.Ex1.hLayer_lowers geGadgets [] f dim [("base", base), ("n", n)]
     "base" "n" "i" (by decide) base n rfl rfl
 
+set_option maxHeartbeats 1000000 in
+/-- ★ the Hadamard layer, reached through a CALL.  ⚠ `Ex1.hBandCom` is the CONTIGUOUS band, and
+`hBandCom_eq_hBandComW` is what lets §14d′'s family-indexed bridge lower it. -/
+theorem hadamards_lower (dim regBase cm F : Nat) (env venv : List (String × Nat)) :
+    (elabAt geGadgets [] (F + 3) env
+        (Circ.call "hadamards" [GExpr.lit regBase, GExpr.lit cm] MapExpr.idM)).toBaseCom
+        [] dim venv 0
+      = some (FormalRV.QParam.Ex1.hBandCom dim regBase cm) := by
+  have h : elabAt geGadgets [] (F + 3) env
+      (Circ.call "hadamards" [GExpr.lit regBase, GExpr.lit cm] MapExpr.idM)
+    = FormalRV.QParam.unrollAsc
+        (fun k => elabAt geGadgets [] (F + 1) (("i", 0 + k) :: env)
+          (Circ.H (GExpr.add (GExpr.lit regBase) (GExpr.var "i"))))
+        (cm - 0) := rfl
+  rw [h, Nat.sub_zero, FormalRV.QParam.Ex1.hBandCom_eq_hBandComW]
+  refine toBaseCom_unrollAsc_HW venv (fun i => regBase + i) _ (fun k => ?_) cm
+  show some (Com.embedU (BaseUCom.H (0 + (regBase + (0 + k)))))
+     = some (Com.embedU (BaseUCom.H (regBase + k)))
+  rw [show 0 + (regBase + (0 + k)) = regBase + k from by omega]
+
 /-- ★★★★★★ **`60_GE2021.prog`'s `hadamards` MEETS ITS SPEC.** -/
 theorem geHad_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim base n : Nat)
     (hfit : base + n ≤ dim)
@@ -197,24 +217,6 @@ theorem geHad_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim base n : Nat)
     specTriple geHadReq de F c dim (FormalRV.QParam.Ex1.hBandCom dim base n) :=
   specTriple_of_hband geHadReq de F c dim "e" (.var "base") (.var "n") base n
     geHad_binders geHad_assumes geHad_ensures hfit hB hH hbnd hS
-
-/-- ★★★★★★ **THE TWO HALVES MEET** — the `Com` the row is about IS what the `.prog` elaborates to. -/
-theorem geHad_spec_is_about_the_parsed_body (de : DefEnv) (F : Nat) (c : Ctx)
-    (dim base n f : Nat) (hfit : base + n ≤ dim)
-    (hB : ∀ z : ℂ, SExpr.evalF de F (c.withVar "e" z) (SExpr.var "base") = (base : ℂ))
-    (hH : ∀ z : ℂ, SExpr.evalF de F (c.withVar "e" z)
-            ((SExpr.var "base").add (SExpr.var "n")) = ((base + n : Nat) : ℂ))
-    (hbnd : toN (SExpr.evalF de F c ((SExpr.lit 2).pow (SExpr.var "n"))) = 2 ^ n)
-    (hS : ∀ z : ℂ, SExpr.evalF de F (c.withVar "e" z)
-            ((SExpr.lit 1).div ((SExpr.lit 2).pow (SExpr.var "n")).sqrt)
-              = ((1 : ℂ) / (Real.sqrt ((2 : ℝ) ^ n) : ℂ))) :
-    ∃ C : BaseCom dim,
-      Circ.toBaseCom [] dim
-          (FormalRV.QParam.elabAt geGadgets [] (f + 2) [("base", base), ("n", n)]
-            (FormalRV.QParam.Ex1.hLayer "base" "n" "i"))
-          [("base", base), ("n", n)] 0 = some C
-      ∧ specTriple geHadReq de F c dim C :=
-  ⟨_, geHad_lower dim base n f, geHad_correct de F c dim base n hfit hB hH hbnd hS⟩
 
 /-- ⚠⚠ ANTI-VACUITY at `base = 0`, `n = 1`, `dim = 1`. -/
 theorem geHad_is_satisfiable (de : DefEnv) (F : Nat) :

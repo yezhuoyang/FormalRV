@@ -69,7 +69,7 @@ paper neglects their time — main.tex:760) but they PROPAGATE ready-times, whic
     each occupying a layer) and `r` `controlled_R` blocks (Clifford+rotation, tagged `false`,
     occupying no layer but propagating ready-times).  `countP (·.1)` of this list is `x`, which is
     exactly `(GateLang.blocksCost p).toff` — that equation is what keeps
-    `FormalRV.QParamSpec.Grover.opSupports_countP_eq_costN_toff` true after the widening.
+    `FormalRV.Examples.Grover.Spec.opSupports_countP_eq_costN_toff` true after the widening.
 
     ⚠ **THE DECLARED COARSENESS.**  Every emitted block is given the SAME support `s` (target
     wires ∪ controls ∪ classical deps).  The real `CCX` tree touches only three of those wires and
@@ -82,7 +82,7 @@ def blockSupports (s : List Nat) (p : Nat × Nat) : List (Bool × List Nat) :=
 /-- ★★ **THE BRIDGE THAT KEEPS THE THREE WALKS PAIRED.**  The tagged-operation count of a block
     census IS its `Cost.toff`.  Every new arm of `opSupports` is a `blockSupports` of exactly the
     `ctrlBlocks` census its `costN?` twin prices, so this single lemma discharges all five of the
-    widened cases of `FormalRV.QParamSpec.Grover.opSupports_countP_eq_costN_toff`. -/
+    widened cases of `FormalRV.Examples.Grover.Spec.opSupports_countP_eq_costN_toff`. -/
 @[simp] theorem countP_blockSupports (s : List Nat) (p : Nat × Nat) :
     (blockSupports s p).countP (fun q => q.1) = (blocksCost p).toff := by
   obtain ⟨r, x⟩ := p
@@ -111,7 +111,7 @@ theorem mem_blockSupports_snd {s : List Nat} {p : Nat × Nat} {e : Bool × List 
     create a dependency without raising the class.  Both appear in every support.
 
     `none` in exactly the positions `Circ.costN?` gives `none`, and that is a THEOREM
-    (`FormalRV.QParamSpec.Grover.opSupports_isSome_iff_costN_isSome`), not a comment.
+    (`FormalRV.Examples.Grover.Spec.opSupports_isSome_iff_costN_isSome`), not a comment.
 
     ⚠⚠ **2026-08-20 — WIDENED IN LOCKSTEP WITH THE TWO COST WALKS.**  This walk used to refuse
     every control depth past `Gate`'s three-gate ceiling (`.X` at 3+, `.CX` at 2+, `.CCX` at 1+),

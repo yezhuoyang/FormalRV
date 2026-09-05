@@ -44,6 +44,7 @@
 -/
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceModAddChain
 import FormalRV.QParamSpec.CostCallLoop
+open FormalRV.QParamSpec.BasisCostAlgebra
 
 namespace FormalRV.QParamSpec.CorpusArithResourceModMultFold
 
@@ -51,7 +52,7 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam
-open FormalRV.QParamSpec.Grover (popcN cost_seq cost_add_eq)
+open FormalRV.QParamSpec.BasisCostAlgebra (popcN cost_seq cost_add_eq)
 open FormalRV.QParamSpec.CorpusArithResourceModAdd (maG maGD)
 open FormalRV.QParamSpec.CorpusArithResourceModAddChain
   (maCtrlModAddConst_cost ctrlCliff_app_eval)

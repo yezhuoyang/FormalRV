@@ -24,8 +24,8 @@
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
-import FormalRV.QParamSpec.Grover
-import FormalRV.QParamSpec.Corpus.Rail
+import FormalRV.Examples.Grover.GadgetSpec
+import FormalRV.QParamSpec.Basis.Rail
 
 namespace FormalRV.QParamSpec.CorpusArithResource
 
@@ -149,10 +149,10 @@ theorem ccMAJinv_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk : k
 
 
 /-! ### MeasuredAdder/30_MeasAdder.prog -/
-prog_env maddG from "FormalRV/Arithmetic/MeasuredAdder/30_MeasAdder.prog"
-qparmspec_defs maddGD from "FormalRV/Arithmetic/MeasuredAdder/30_MeasAdder.prog"
+prog_env maddG from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog"
+qparmspec_defs maddGD from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog"
 
-qparmspec_def gidneyInteriorR from "FormalRV/Arithmetic/MeasuredAdder/30_MeasAdder.prog" for "gidneyInterior"
+qparmspec_def gidneyInteriorR from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog" for "gidneyInterior"
 
 theorem gidneyInterior_resource_is_the_parse : gidneyInteriorR.resource = [(ResKey.toffoli, SExpr.lit 1), (ResKey.t, SExpr.lit 7), (ResKey.clifford, SExpr.lit 3), (ResKey.rot, SExpr.lit 0), (ResKey.meas, SExpr.lit 0), (ResKey.depth, SExpr.lit 4), (ResKey.toffdepth, SExpr.lit 1), (ResKey.width, SExpr.lit 1), (ResKey.ops, SExpr.lit 4), (ResKey.qubits, SExpr.lit 6)] := rfl
 
@@ -189,7 +189,7 @@ theorem gidneyInterior_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (
   rw [← toI_of_natCast_eq (m := 3) (evalF_lit_any _ _ _ 3)] at h2
   exact hk (by exact_mod_cast h2)
 
-qparmspec_def gidneyFirstR from "FormalRV/Arithmetic/MeasuredAdder/30_MeasAdder.prog" for "gidneyFirst"
+qparmspec_def gidneyFirstR from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog" for "gidneyFirst"
 
 theorem gidneyFirst_resource_is_the_parse : gidneyFirstR.resource = [(ResKey.toffoli, SExpr.lit 1), (ResKey.t, SExpr.lit 7), (ResKey.clifford, SExpr.lit 2), (ResKey.rot, SExpr.lit 0), (ResKey.meas, SExpr.lit 0), (ResKey.depth, SExpr.lit 3), (ResKey.toffdepth, SExpr.lit 1), (ResKey.width, SExpr.lit 1), (ResKey.ops, SExpr.lit 3), (ResKey.qubits, SExpr.lit 5)] := rfl
 
@@ -226,7 +226,7 @@ theorem gidneyFirst_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk 
   rw [← toI_of_natCast_eq (m := 2) (evalF_lit_any _ _ _ 2)] at h2
   exact hk (by exact_mod_cast h2)
 
-qparmspec_def gidneyLastR from "FormalRV/Arithmetic/MeasuredAdder/30_MeasAdder.prog" for "gidneyLast"
+qparmspec_def gidneyLastR from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog" for "gidneyLast"
 
 theorem gidneyLast_resource_is_the_parse : gidneyLastR.resource = [(ResKey.toffoli, SExpr.lit 1), (ResKey.t, SExpr.lit 7), (ResKey.clifford, SExpr.lit 1), (ResKey.rot, SExpr.lit 0), (ResKey.meas, SExpr.lit 0), (ResKey.depth, SExpr.lit 2), (ResKey.toffdepth, SExpr.lit 1), (ResKey.width, SExpr.lit 1), (ResKey.ops, SExpr.lit 2), (ResKey.qubits, SExpr.lit 4)] := rfl
 

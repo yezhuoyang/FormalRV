@@ -742,15 +742,16 @@ theorem lowerReadyUC_place : ∀ (b : Circ) (m : MapExpr) (b' : Circ),
   | cif c bd ih =>
       intro m b' hp hu
       have hu' : lowerReadyUC bd = true := by simpa [lowerReadyUC] using hu
-      cases h1 : m.apply c with
-      | none => simp [Circ.place, h1] at hp
-      | some c' =>
-          cases hb : Circ.place m bd with
-          | none => simp [Circ.place, h1, hb] at hp
-          | some bd' =>
-              simp only [Circ.place, h1, hb, Option.some.injEq] at hp
-              subst hp
-              simpa [lowerReadyUC] using ih m bd' hb hu'
+      -- ⚠ NO `m.apply c` SPLIT (2026-08-31).  `Circ.place` no longer maps a RECORD slot — the
+      --   record namespace is global and a gadget's record base already arrives in the caller's
+      --   absolute frame — so the guard rides through unchanged and only the body is placed.
+      --   This arm followed `GateLang.Circ.place`'s old two-way `match`; it now follows the
+      --   `Option.map` the fixed definition uses, exactly as `Circ.loopBinders_place` does.
+      -- ★ `Option.map_eq_some_iff` is the spelling `GateLang.Circ.place`'s own repaired proofs
+      --   use (`:1960`, `:1965`, `:1970`); `Option.map_some'` does not exist in this Mathlib.
+      simp only [Circ.place, Option.map_eq_some_iff] at hp
+      obtain ⟨bd', hb, rfl⟩ := hp
+      simpa [lowerReadyUC] using ih m bd' hb hu'
   | ctrl c bd _ =>
       intro m b' hp hu
       have hu' : ctrlRz bd = true := by simpa [lowerReadyUC] using hu

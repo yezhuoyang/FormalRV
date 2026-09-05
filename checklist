@@ -1,0 +1,705 @@
+# WHAT WE NEED TO VERIFY — THE TWO COMPILERS
+
+    .qppm ──[OCaml engine]──> .qec ──[OCaml engine]──> .sysprog
+              applies R1                   applies R2
+                 │                             │
+                 └────────── Lean ─────────────┘
+
+    R1, R2 are FINITE RULE TABLES.  Lean holds each table as an inductive relation,
+    one constructor per rule, and proves each rule sound ONCE.  OCaml holds the
+    ENGINE that applies them to real files.
+
+    Lean    inductive Rule1 : QParamPPMAST → QECProg → Prop      (17 rules)
+            inductive Rule2 : QECStmt      → SysProg → Prop      (11 rules)
+            theorem  rule_sound : Rule s t → ⟨t does what s says⟩
+    OCaml   the engine: parse, apply, print.  Not proved.  Does not need to be.
+
+    ★ THE RULE SET IS FINITE, SO THE PROOF IS FINITE.  That is the whole reason this
+      decomposition is worth the split.  Whole-program correctness is then an
+      INDUCTION over rule application (Part C), not a separate effort.
+
+    ⚠ HOUSE RULE: check_one_syntax_per_layer.py makes a rival AST a build failure.
+      The Lean side reuses QECStmt/QECProg (QEC/Kernel/Syntax.lean) and SysProg
+      (System/SysProg.lean).  Extensions are ARMS on those, with the baseline line
+      updated and the argument written beside it.
+
+OWNER'S DECISIONS — recorded so a MISSING obligation is a decision, not an oversight:
+  (D-a) NO fault-tolerance / hook-error-avoidance scheduling proof at system level.
+        The schedule is the USER'S, supplied with the code.  We verify CONFORMANCE,
+        never optimality or fault tolerance.
+  (D-b) SYNDROME EXTRACTION IS TWO DIFFERENT THINGS AT THE TWO LAYERS:
+          .qec      extraction ONLY at a lattice-surgery seam
+          .sysprog  PLUS parallel extraction + decoding for EVERY IDLE logical qubit
+        The idle pass is an INSERTION the second compiler performs.
+  (D-c) Both compilers in OCaml; Lean formalizes the RULES and proves them.
+  (D-d) Not absolutely rigorous.  A rule whose soundness is STATED and not yet proved
+        is an honest TODO; a rule that is not stated at all is the defect.
+
+
+================================================================================
+STATUS — 2026-08-31
+================================================================================
+DONE, GREEN, IN THE BUILD:
+  C5   the build break is fixed.  ⚠ IT WAS NOT MINE AND IT IS NOT `PPMStmt.prep`:
+       another session had an UNCOMMITTED `prep` constructor in the working tree,
+       which broke 5 files; it removed the constructor again mid-session and my
+       arms for it went with it.  All 5 files are byte-identical to HEAD.
+  A4a  `QECStmt.frameUpd` / `.condFrame` ADDED (QEC/Kernel/Syntax.lean), plus
+       `QECOp.frame` (ResourceKernel.lean) so `evalStmt` is total and `step`
+       accepts it unconditionally.  Fallout was SEVEN files, ALL FIXED AND GREEN:
+       ResourceKernel (step + step_preserves), QParamQEC/File (groundStmt),
+       Kernel/Residency (ledger: a frame moves no patch), Kernel/Syscall (scan:
+       always permitted), Kernel/Discipline (⚠ `none` there would have made
+       decodeBeforeFeedforward REFUSE the very programs R1 now emits), and
+       QParamQEC/Render (the .qec SURFACE FORM — `frame ...` / `frame on
+       parity[...] ...`, writable rather than a `?not-expressible` marker).
+  R1   the .qppm → .qec rule table RUNS: compiler/lib/rules1.ml, 9 of 19
+       artifacts compile.  Emitted bands match the shipped corpus EXACTLY
+       (c[0,72) c[72,96) c[96,144); anc[0,1) anc[1,9) anc[9,10) anc[10,15))
+       and `merged2 [[18,1,3]] merged3 [[27,2,3]] merged4 [[36,3,3]]` match too.
+  A4   FRAMES NOW SURVIVE: 01_primer emits 135 frame statements where the
+       shipped .qec has 0.  `frameP=0 frameC=0` in the ledger.
+  R2   the .qec → .sysprog rule table RUNS: compiler/lib/rules2.ml.  The full
+       chain .qppm → .qec → .sysprog completes on all 9, every guard green.
+       Verified on 01_primer at d=3:
+         B1a  the CNOT ladder's support IS the declared plaquette
+              (d[dbase], d[dbase+1], d[dbase+3], d[dbase+4]).
+         B1b  CONTROL DIRECTION BY CHECK TYPE — Z-check: no H, data is control,
+              basis=0.  X-check: H, ancilla is control, basis=1.  Both correct.
+         B8a  gate2q = 24 = 4 bulk plaquettes x4 + 4 boundary x2.  Not zero.
+         B0d  decodes 227 = 118 source + 109 idle.  EXACTLY the sum.
+         B5a  `call surfaceRound(0, 0, #r*8)` inside a loop — the extraction
+              circuit is written ONCE; flat it is of order 10^5 lines.
+         B6   frames flow through: 193 pauli_frame_update in the .sysprog, from
+              the .qec's own frame statements rather than manufactured.
+  LEAN FormalRV/Compile/Rules1.lean BUILDS GREEN, zero sorries, and is in
+       `lake build FormalRV`'s closure (C4).  17 rule constructors; proved:
+       frame_never_erases, call_is_one_node, loop_preserved,
+       downNest_binder_descends, surgeryBlock_{alloc,corridor,seam}_balanced,
+       surgeryBlock_split_yields_the_merge, and the four refusal theorems.
+
+DEFECTS FOUND (three mine, one in the shipped artifact):
+  ★ THE SHIPPED .qec ALIASES EVERY `anc` FACTOR ONTO PATCH `Q[1]`.  01_primer's
+    probe() prepares THREE distinct ancillas; the .qec writes Q[1][0] for all
+    three, so `merged3 T0 = merge Z[Q[0][0]] X[Q[1][0]] Z[Q[1][0]]` names patch 1
+    TWICE (X and Z on one patch is Y) and declares 3 patches' data over 2.
+  · mine: `merged<k>` had k logicals, not k-1 — a seam CONSUMES one degree of
+    freedom.  Fixed; now matches the corpus.
+  · mine: every ancilla `alloc` used the SAME placeholder region, so "the bands
+    are disjoint" was FALSE of the emitted text.  Fixed with a real allocator.
+  · mine: every merge bound the name `T`, making `extract T[0][0]` ambiguous
+    from the second merge in a gadget onward.  Fixed with a fresh counter.
+  · mine, in Lean: `shifted_call_has_no_rule` was FALSE — `MapExpr.idM` IS
+    `.gen (.var idxVar)`, so "a `.gen` map has no rule" contradicts R1.7 at the
+    identity.  Restated via `MapExpr.isId`.
+
+★★ THE ONE FINDING THAT MATTERS MOST FOR SCOPE:
+   EVERY REFUSAL IN THE CORPUS REDUCES TO ONE ROOT CAUSE.  Census of all 48:
+       39  GPred.testBit     (which IS (c / 2^n) % 2 = 1)
+        4  GExpr.mod
+        1  GExpr.div
+        2  GExpr.idx         (array-valued parameters: tSynth[...])
+        2  CYCLIC            (unaryQROMSegCoh, genuinely self-recursive)
+   46 of 48 are `IdxExpr` LACKING `div` AND `mod`.  Adding those two arms to the
+   target index algebra unblocks 8 of the 10 refused artifacts.  ⇒ THE DECISION
+   IN A10 IS REALLY ONE DECISION, NOT THREE.
+
+NEXT:
+  · A10 decision: add `div`/`mod` to IdxExpr (unblocks 8 artifacts), or ship the
+    named refusals?
+  · C6: check the OCaml output parses back in Lean — the one place the two
+    languages can silently diverge.
+  · Rules2.lean: the R2 table in Lean, mirroring rules2.ml.
+  · A9a: decide whether `cond` case 3 gets a real conditional arm.
+
+================================================================================
+OWNER'S SIX TECHNICAL CONCERNS — 2026-08-31, AUDITED THEN ADDRESSED
+================================================================================
+All six were REAL GAPS when raised.  Status:
+
+(2) SSA — CLOSED AND VERIFIED.  ✅
+    Was: gadgets had no base formals, so `gidneyInterior(i)` in a loop decoded
+    `c[9912,9936)` on EVERY trip.  Now: symbolic band cursors; every gadget gains
+    `#ab`/`#cb` formals; a call site passes its live cursors and advances by the
+    callee's width; a call in a loop gets `#cb + i*4560`.
+    ★ CHECKED, not asserted: `Ssa_check` GROUNDS the program at a witness and
+      reports overlapping pairs.  9/9 artifacts green — 613 syndrome + 546
+      ancilla bands on 30_MeasAdder, all pairwise disjoint.
+    ★ NEGATIVE CONTROL (`qppmc selftest`): two calls at one base -> VIOLATED;
+      advanced by the callee's width -> OK.  The checker discriminates.
+    ⚠ Two defects were IN THE CHECKER, not the compiler: it counted `MergeOp.manc`
+      (a REFERENCE to the preceding alloc) as a second allocation, and it mixed
+      the program walk with the per-gadget walk so every gadget collided with
+      itself.  Adversarially verify the checker first.
+
+(3) SYSCALLS — CLOSED.  ✅
+    Was: `Release -> Skip` and `Free -> Skip`; corridors taken and never returned.
+    Now: `release_route` and `free_patch` are emitted, plus a SYSCALL-COMPLETENESS
+    guard that failed loudly (131 routes vs 65 released) until two real defects
+    were fixed — a merge emitting a route the preceding request already took, and
+    the extraction gadget leaking one corridor per check.  0 guard violations.
+    ⚠ The alloc guard SUBTRACTS the deliberate `|Y+>`-unfreed count by name, so a
+      known policy does not masquerade as a leak.
+
+(5) T FACTORY + STATE INJECTION — CLOSED.  ✅
+    Was: `request_magic` and nothing else — the |T> was paid for and never used.
+    Now: request_magic (the factory's cost ASSUMED, per owner) THEN the injection:
+    route, `inject_state`, decode, frame correction, release, free.  A guard fails
+    any listing that requests magic and injects none.
+    ★ The S correction goes INTO THE FRAME, not into a gate — it is Clifford.
+
+(6) `ppmrot` AT BOTH LAYERS — CLOSED.  ✅
+    Was: decomposed to `alloc; magic; free`, angle/axis/synthesis-band dropped
+    (`rotDetail`).  Now: `QECStmt.ppmRot` (Lean + OCaml) and `SysOpKind.PpmRotate`
+    carry the angle, axis and both bands, and the RESOURCE IS COMPUTED FROM THE
+    CODE: rounds = declared d, bits = magic x rounds x checkCount(code).
+    ★ `rotDetail = 0` across the corpus — the loss is gone, not merely counted.
+
+(4) EXTRACTION / MEASUREMENT vs THE CODE TYPE — CLOSED.  ✅
+    (a) A MERGED EXTRACTION NOW RUNS k PATCHES' CHECKS.  The band and the circuit
+        used to disagree by exactly k: a `merged3` at d=3 declared `c[0,72)` and
+        emitted a circuit writing 24 bits, and both parsed.  `ExtractSite` gained
+        `eblocks`; R2 emits one `surfaceRound` per patch, at data base `p*n` and
+        band slice `p*rounds*checkCount` — verified as
+        `surfaceRound(0,·) (9,·) (18,·)` covering 0/24/48 of a 72-bit band.
+        ⚠ The SEAM's own checks are still absent (that is item 1).
+        `Code.merged_stabs` returns the operands' checks and SAYS it is a LOWER
+        bound, so a merged extraction is under-, never over-, charged.
+    (b) LOGICAL PAULI MEASUREMENT EXISTS.  Was `extract; decode` — a syndrome
+        round, which measures STABILISERS and never reads the answer, and which
+        dropped the Pauli kind (`axisErased`, 60 sites in 01_primer).  Now
+        `QECStmt.MeasLogical` carries patch, logical index AND kind; R2 lowers it
+        transversally over the DECLARED logical representative's support in the
+        basis the kind names.  ⚠ A `Y` logical is REFUSED, not silently measured
+        in Z (on a CSS code Y = X·Z up to phase).
+        ★ `axisErased` is now 0.
+
+(ANCILLAS) EVERY USE IS REQUESTED, AND ANCILLAS ARE STRICT SSA.  ✅
+    Owner: *"All qubits are Virtual, so reuse might happen at Hardware level, but
+    never happen for ancilla qubits/classical bits."*
+    ⚠⚠ I FIRST GOT THIS BACKWARDS and implemented a LIVENESS check, arguing a
+      measured ancilla may be reused because the measurement destroys its state.
+      That is true of the hardware and false of this IR: reuse here bakes an
+      allocation decision into the program text, makes disjointness conditional
+      on a schedule the artifact does not carry, and silently constrains the
+      scheduler.  `QEC/Parametric/Lower.lean` already states the house model —
+      *"unlimited virtual ancillas, so no reuse and no scheduling constraint."*
+    · `request_ancilla` is emitted before EVERY ancilla use (117 in 01_primer;
+      previously zero), plus a guard that fails any listing with more allocs than
+      requests.
+    · Physical ancillas are FRESH per check, per round, per patch, per call site
+      and per loop trip: `surfaceRound(0, #pa + #r*8, ...)`, `(9, #pa + 24+#r*8)`.
+    · A `#pa` base formal per gadget, mirroring R1's `#ab`/`#cb`.
+    · CHECKED: `ANCILLA SSA OK — 10413 allocations, 10413 distinct, none reused`.
+    FOUR DEFECTS FOUND ON THE WAY, three of them mine and one in the checker:
+      · `.qec` ancilla PATCHES and physical syndrome ancillas shared the `a[...]`
+        namespace — two different objects, two different units.  Split into
+        `a`/`ap`.
+      · R2's loop rule did not advance the cursor per trip, so `finalCxCascade/i=0`
+        and `i=1` both reached a[4776].
+      · a gadget whose width is SYMBOLIC (a parametric loop) was recorded as
+        width ZERO — `match fold w with Lit k -> k | _ -> 0` — so the caller never
+        advanced past it.  A silent 0 for "cannot compute" again.
+      · the checker compared SYMBOLS, so `a[#ab]` in two gadgets read as one
+        qubit; it must GROUND the program, since distinct bases per call site are
+        the very mechanism it was flagging.
+    ★ NEGATIVE CONTROL: `qppmc selftest` builds both defects and confirms both
+      checks go red on them and green on the repaired versions.
+
+================================================================================
+LATTICE SURGERY VERIFIED BY REUSE — 2026-09-01.  Owner: "don't reinvent it,
+reuse it.  Use it to verify the Lattice Surgery compilation from first principle."
+================================================================================
+DONE.  `FormalRV/Compile/SurgeryVerified.lean`, in `lake build`'s closure.
+
+  IT USES THE REPOSITORY'S OWN CONSTRUCTION, not a port and not a rival:
+    `canonicalXSurgery`     XSurgeryBuilder.lean
+    `verify_surgery_gadget` LDPCSurgery.lean:202
+  already exercised on BivariateBicycle, HypergraphProduct and LiftedProduct.
+
+  KERNEL-CHECKED (`decide`, NOT `native_decide` — a native_decide here would be a
+  compiler-evaluated claim about a compiler):
+    merge2_verified / merge3_verified / merge4_verified
+        verify_surgery_gadget = true  at the compiler's merge widths k = 2,3,4
+    merge{2,3,4}_targets_the_joint_logical
+        ★ the load-bearing conjunct PINNED SEPARATELY, so a future weakening of
+          the other three criteria cannot read as "still verified"
+    wrong_connection_is_rejected / wrong_connection_fails_the_verifier
+        ★ ANTI-VACUITY: the same builder with a connection row that is NOT the
+          joint logical is REJECTED.  A verifier that has only said `true` is
+          indistinguishable from one that cannot say anything else.
+  Axioms: [propext, Quot.sound] only.  Zero sorries.
+
+★★★ THE CRUX, AND IT WAS A REAL DEFECT: THE TWO SIDES WERE ABOUT DIFFERENT CODES.
+    `compiler/lib/code.ml` generated its own rotated surface patch:
+        Lean   HX {1,2} {0,1,3,4} {4,5,7,8} {6,7}   logicalX = COLUMN 0
+        mine   HX {2,5} {0,1,3,4} {4,5,7,8} {3,6}   logX     = TOP ROW
+    Both are VALID rotated surface codes — which is exactly the danger.  Every
+    check was green on both sides while the compiler emitted circuits for one
+    code and Lean would have verified the surgery of another; and the swapped
+    logicals ALONE would have made every merge measure the CONJUGATE operator.
+    ⇒ `rotated_surface` is now an EXACT PORT of faceSupp/faceActive/colourFaces/
+      colourChecks, verified to reproduce hx, hz, logicalX and logicalZ element
+      for element.
+
+★ THE RIVAL VERIFIERS ARE GONE.  `compiler/lib/seam.ml` DELETED (its P1..P6
+  verified the WRONG OBJECT — a Shor cat protocol, not a code merge, which is how
+  it passed five green obligations while being fatally wrong for k >= 3), and
+  `surgery.ml` reduced to the emitter's construction plus `split_fixup` and a
+  COVERAGE NOTE.  One home for the proof.
+
+⚠ COVERAGE, STATED SO THE GREEN DOES NOT OVER-READ: the Lean file pins the
+  rotated surface patch at d = 3 and k in {2,3,4} — what the corpus compiles.
+  `Surgery.coverage_note` reports any compile outside that, so a run at another
+  distance or code family is NOT silently treated as backed by the proof.
+
+⚠ STILL OPEN, NAMED: the EMITTED CIRCUIT is the cat-mediated measurement, while
+  the VERIFIED object is the code merge.  They measure the same operator, but the
+  artifact and the proof are about different things until `merge_circuit` emits
+  the two new checks (the connection row and the bare ancilla check) directly.
+  That change also resolves the ancilla-count question, since the declared
+  k*d-1 corresponds to the weight-bounded ancilla CHAIN the single-ancilla
+  builder does not construct.
+
+================================================================================
+ADVERSARIAL AUDIT — 2026-09-01.  183 agents, 6 dimensions, 3 refuters/finding.
+================================================================================
+★★★ IT FOUND A **FATAL** DEFECT IN THE SEAM I HAD JUST DECLARED PROVED.
+    Confirmed 3/3 by independent refuters.  This is the entry that justifies the
+    whole audit: P1..P5 were green, the corpus was green, and the construction
+    was WRONG for every k >= 3.
+
+    THE BUG.  Seam checks `M_j = L_j (x) Z[a_j]`, measured INDIVIDUALLY in the
+    **Z basis** against the cat state |0..0>+|1..1>.  That state is stabilised by
+    <Z_i Z_j (all pairs), X^(x)k>.  So:
+      · every PAIRWISE product `M_i M_j` has an ancilla factor that IS a cat
+        stabiliser => `m_i XOR m_j = l_i XOR l_j` is DETERMINED.  The merge
+        collapsed k-1 logical degrees of freedom instead of 1.
+      · `Z^(x)k` is NOT a cat stabiliser for ODD k => the operator the merge was
+        ASKED to measure came out a FAIR COIN.
+    k = 2 is the only width where the one pair IS the full product — which is
+    exactly why it looked right.  The corpus merges at k = 2, 3 AND 4.
+
+    ★ AND P3 COULD NOT SEE IT BY CONSTRUCTION: it checked "the product of the
+      seam checks, RESTRICTED TO THE OPERANDS" and discarded the ancilla side.
+      The bug lived entirely on the side the proof threw away.
+
+    THE FIX.  Controlled-L_j from the ancilla (CZ ladder for a Z-logical, CNOT
+    for an X-logical), read out in the **X basis**; ONE seam check, not k.  After
+    the controls the state is |0..0>|psi> + |1..1> P|psi>, so X^(x)k distinguishes
+    P = +1 from P = -1, and `X_S` for a PROPER subset is NOT a cat stabiliser, so
+    no subset of the outcomes leaks.
+    ⚠ The cat CHECKS were also wrong: I declared `X_j X_{j+1}`, which stabilise
+      |+..+>+|-..->, a different state — and they were FILTERED OUT before the
+      obligations ran, so nothing ever looked at them.  Now `Z_j Z_{j+1}`.
+
+    ★ P6 IS THE MISSING OBLIGATION, ADDED: no PROPER subset of the seam checks
+      may have an ancilla-side product lying in the prepared state's stabiliser
+      group — if it does, that subset's outcome is DETERMINED and reveals an
+      operator nobody asked for.  NEGATIVE CONTROL: the shipped Z-basis seam is
+      now REJECTED by P6 at k=3, and by nothing else.
+
+THREE MORE DEFECTS FOUND WHILE FIXING IT, all invisible to every count:
+
+  · ⚠⚠ TIMESTAMPS RAN BACKWARDS.  OCaml evaluates `a :: b`, `[a; b]`, `a @ b`
+    and `f a b` RIGHT TO LEFT, and the emitter stamps times with a MUTATING
+    clock.  The merge emitted `route @2225` licensing `CZ @2075..@2175` — the
+    corridor granted AFTER the operations it authorises, i.e. B4a inverted.
+    Every resource count, every SSA check and every seam obligation stayed green,
+    because none of them reads a timestamp.
+    FIXED with explicit `let` sequencing + `map_ordered`/`init_ordered`/
+    `seq_ordered`; GUARDED by a new SCHEDULE check (times non-decreasing in
+    program order), now 9/9.  ⚠ `map_ordered` alone is NOT enough — it orders
+    WITHIN a list and the defect is BETWEEN a head and its tail.
+
+  · ⚠⚠ THE MERGE RECORDED NO OUTCOME.  The joint measurement measured k ancillas
+    and wrote no band: the program performed the measurement the entire seam
+    exists for and DISCARDED THE ANSWER.  Now writes k bits whose PARITY is the
+    eigenvalue — and `check_guards` reports that these bits are COMPILER-INVENTED,
+    since `QECStmt.mergeOp` declares no destination band.
+
+  · The idle pass covered ancilla patches but never the program's DATA patches —
+    the actual "idle logical qubits".  Now `idle_extract patches=3*n + 2 - 2`.
+
+(C6/A0b) THE ROUND-TRIP — MEASURED, THEN PARTLY CLOSED.  ⚠ PARTLY OPEN.
+    The OCaml emitter and the Lean reader are the one place the two languages can
+    silently diverge, and they had.  Measured on the emitted `30_MeasAdder.qec`,
+    by statement form:
+
+      form              count   before        now
+      ----------------  -----   -----------   ----------------------------------
+      frame               245   UNPARSEABLE   ✅ accepted (frameStmt/condFrameStmt)
+      syscall release     109   UNPARSEABLE   ✅ accepted
+      decode              222   accepted      accepted
+      alloc               197   accepted      accepted
+      extract             109   accepted      accepted
+      merged2/3/4         112   accepted      accepted
+      measure             113   UNPARSEABLE   ⚠ still — needs the Lean arm, below
+      syscall request     109   UNPARSEABLE   ⚠ REFUSED BY NAME, deliberately
+
+    ⇒ 354 of 463 previously-unparseable lines now round-trip.
+
+    ★ `syscall request` IS REFUSED, NOT MISSING.  It carries a routing corridor
+      (a `RegionE`) and the reader has no floorplan to resolve it against;
+      emitting the statement without one would put a FABRICATED corridor into
+      every parsed program.  A named refusal beats a plausible default.
+
+    ⚠ STILL OPEN: `MeasLogical` exists in the OCaml `.qec` AST but has no arm in
+      Lean's `QECStmt`, so (a) the 113 `measure` lines do not parse and (b) the
+      Lean rule table has no R1.10 row at all.  Adding it is the same seven-file
+      fallout sweep `frameUpd` and `ppmRot` each took.
+
+    ⇒ CONSEQUENCE WHILE IT REMAINS OPEN, STATED PLAINLY: the Lean theorems in
+      Compile/Rules1.lean are not wrong, but they are about a language the reader
+      cannot yet fully read, so they do not yet apply to every file the compiler
+      writes.  That is the gap C6 names, and it is now a number rather than a
+      worry.
+
+(1) LATTICE SURGERY SEAM — CLOSED.  ✅        [owner: "no need to worry about
+    geometry ... your job is to prove that the Merge/Split is actually correct"]
+
+    WAS: `MergeOp` emitted ONE `route` and nothing else.  No ancillas, no
+    preparation, no stabiliser measurement — the joint logical was never measured
+    and `k*d-1` was a tile count with no circuit behind it.
+
+    ⚠⚠ MY "IT NEEDS THE CODE'S GEOMETRY" CLAIM WAS WRONG, and wrong in an
+      instructive way.  It was true of ONE construction — the boundary plaquettes
+      of a merged planar lattice — and I generalised it into an obstruction.  The
+      thing I actually hit: seam checks whose operand part is a SINGLE QUBIT of
+      the logical's support overlap a patch stabiliser in one place and
+      ANTICOMMUTE, so the merged object is not a stabiliser code.
+
+    ★ THE FIX IS TO MAKE THE OPERAND PART A **WHOLE LOGICAL OPERATOR**.  `L_j`
+      commutes with every element of patch j's stabiliser group — that is what
+      "logical" MEANS — so `L_j (x) Z[a_j]` commutes for free, at ANY code, with
+      no adjacency anywhere.  THAT is why it is general for qLDPC: the whole
+      construction reads three things off the DECLARED code (stabilisers,
+      logical representatives, n) and branches on nothing.
+
+    THE CIRCUIT (compiler/lib/seam.ml + merge_circuit in rules2.ml):
+      m = k virtual ancillas, REQUESTED from the machine
+      prepared in the CAT STATE |0..0> + |1..1>   (H on a_0, CNOT fan-out)
+      cat checks  K_j = X[a_j] X[a_{j+1}]        ancilla-only
+      seam checks M_j = L_j (x) Z[a_j]           d rounds, then decoded
+
+    PROVED, as executable checks (Seam.check), at every merge width the program
+    uses — k=2,3,4 across the corpus, all green:
+      P1  every seam check commutes with every stabiliser of every operand
+      P2  the seam checks pairwise commute (simultaneously measurable)
+      P3  their product on the operands IS EXACTLY the joint logical
+      P4  no single check is the joint logical (each touches an ancilla, so one
+          outcome alone carries no logical information)
+      P5  the ancilla count matches what the .qec declared
+
+    ★ DEMONSTRATED GENERAL, NOT ASSERTED: the same check, unchanged, on
+      Surface [[9,1,3]], Steane [[7,1,3]] and a k=2 block LP2 [[6,2,2]].
+    ★ NEGATIVE CONTROL: the single-qubit-support seam (my original wrong idea) is
+      correctly REJECTED by P1; the whole-logical seam passes.
+
+    ⚠ NOT CLAIMED: that this seam PRESERVES DISTANCE.  A planar surface merge
+      keeps d because its seam is a stretch of the same lattice; a Shor-style cat
+      seam has weight-|supp(L)|+1 checks whose fault tolerance rests on the cat
+      state's verification.  P1..P5 say the merge measures the RIGHT OPERATOR and
+      yields a VALID stabiliser code; they do not say a distance-d one.
+
+    ⚠⚠ AND THE STEANE TEST CAUGHT A DEFECT IN MY OWN SURFACE GENERATOR.
+      `rotated_surface` had the wrong boundary parity: `X[1]X[2]X[4]X[5]` and
+      `Z[5]Z[8]` overlapped in ONE qubit and anticommuted.  It printed d^2-1 = 8
+      checks — the right COUNT — which is exactly why counting was never enough.
+      `check_wf` (A6c) is now a GATE, not a report: a malformed code is REFUSED
+      rather than silently turned into extraction circuits.  Verified well-formed
+      at d = 3, 5, 7, 9, 11.
+
+(4) EXTRACTION / MEASUREMENT vs THE CODE TYPE — CLOSED.  ✅
+    (a) A MERGED EXTRACTION NOW RUNS k PATCHES' CHECKS.  The band and the circuit
+        used to disagree by exactly k: a `merged3` at d=3 declared `c[0,72)` and
+        emitted a circuit writing 24 bits, and both parsed.  `ExtractSite` gained
+        `eblocks`; R2 emits one `surfaceRound` per patch, at data base `p*n` and
+        band slice `p*rounds*checkCount` — verified as
+        `surfaceRound(0,·) (9,·) (18,·)` covering 0/24/48 of a 72-bit band.
+        ⚠ The SEAM's own checks are still absent (that is item 1).
+        `Code.merged_stabs` returns the operands' checks and SAYS it is a LOWER
+        bound, so a merged extraction is under-, never over-, charged.
+    (b) LOGICAL PAULI MEASUREMENT EXISTS.  Was `extract; decode` — a syndrome
+        round, which measures STABILISERS and never reads the answer, and which
+        dropped the Pauli kind (`axisErased`, 60 sites in 01_primer).  Now
+        `QECStmt.MeasLogical` carries patch, logical index AND kind; R2 lowers it
+        transversally over the DECLARED logical representative's support in the
+        basis the kind names.  ⚠ A `Y` logical is REFUSED, not silently measured
+        in Z (on a CSS code Y = X·Z up to phase).
+        ★ `axisErased` is now 0.
+
+(ANCILLAS) EVERY USE IS REQUESTED, AND ANCILLAS ARE STRICT SSA.  ✅
+    Owner: *"All qubits are Virtual, so reuse might happen at Hardware level, but
+    never happen for ancilla qubits/classical bits."*
+    ⚠⚠ I FIRST GOT THIS BACKWARDS and implemented a LIVENESS check, arguing a
+      measured ancilla may be reused because the measurement destroys its state.
+      That is true of the hardware and false of this IR: reuse here bakes an
+      allocation decision into the program text, makes disjointness conditional
+      on a schedule the artifact does not carry, and silently constrains the
+      scheduler.  `QEC/Parametric/Lower.lean` already states the house model —
+      *"unlimited virtual ancillas, so no reuse and no scheduling constraint."*
+    · `request_ancilla` is emitted before EVERY ancilla use (117 in 01_primer;
+      previously zero), plus a guard that fails any listing with more allocs than
+      requests.
+    · Physical ancillas are FRESH per check, per round, per patch, per call site
+      and per loop trip: `surfaceRound(0, #pa + #r*8, ...)`, `(9, #pa + 24+#r*8)`.
+    · A `#pa` base formal per gadget, mirroring R1's `#ab`/`#cb`.
+    · CHECKED: `ANCILLA SSA OK — 10413 allocations, 10413 distinct, none reused`.
+    FOUR DEFECTS FOUND ON THE WAY, three of them mine and one in the checker:
+      · `.qec` ancilla PATCHES and physical syndrome ancillas shared the `a[...]`
+        namespace — two different objects, two different units.  Split into
+        `a`/`ap`.
+      · R2's loop rule did not advance the cursor per trip, so `finalCxCascade/i=0`
+        and `i=1` both reached a[4776].
+      · a gadget whose width is SYMBOLIC (a parametric loop) was recorded as
+        width ZERO — `match fold w with Lit k -> k | _ -> 0` — so the caller never
+        advanced past it.  A silent 0 for "cannot compute" again.
+      · the checker compared SYMBOLS, so `a[#ab]` in two gadgets read as one
+        qubit; it must GROUND the program, since distinct bases per call site are
+        the very mechanism it was flagging.
+    ★ NEGATIVE CONTROL: `qppmc selftest` builds both defects and confirms both
+      checks go red on them and green on the repaired versions.
+
+(1) LATTICE SURGERY SEAM — ⚠ OPEN, AND THE BLOCKER IS NAMED.
+    `MergeOp` still emits no seam stabilisers.  The extraction that follows runs
+    the PATCH's own checks, not the boundary checks that grow across the seam, so
+    the merge does not yet measure the joint logical operator.
+    ★ WHY IT IS NOT A SMALL FIX: the seam stabilisers are the plaquettes of the
+      MERGED lattice.  Deriving them needs the code's GEOMETRY — which qubits are
+      adjacent — and `Code.block` carries only a stabiliser LIST.  The naive
+      code-agnostic construction (pair `supp(L_p)` with `supp(L_q)` through
+      ancillas by weight-2 checks) is WRONG: each such check overlaps a patch
+      X-stabiliser in one qubit and anticommutes with it, so the merged object is
+      not a stabiliser code.
+    ⇒ PROPOSED: a `seam : block -> block -> pauli -> oper list` field on the code
+      declaration — consistent with owner's rule 1 (the CODE is the user's, and a
+      code knows how its own boundaries merge) — supplied for the rotated surface
+      patch, with THREE PROPERTIES CHECKED: every seam check commutes with both
+      patches' stabilisers; their product equals the joint logical; each acts on
+      the seam ancillas.  The ancilla count `k*d-1` then has a circuit behind it
+      instead of being a bare tile figure.
+
+================================================================================
+PART A — RULE TABLE 1:  .qppm  →  .qec
+================================================================================
+QParamPPMAST has 19 arms.  Every arm gets a row or a NAMED refusal.  A catch-all is
+what lets a new constructor silently cost zero.
+
+  #      SOURCE             TARGET SHAPE                      OBLIGATION
+  -----  -----------------  --------------------------------  ---------------------
+  R1.1   nop                .skip                             trivial
+  R1.2   app a b            mkSeq (lower a) (lower b)         skip-absorption is
+                                                              semantics-preserving
+  R1.3   forRange v lo hi   forRange v lo' hi' (lower b)      SAME binder, SAME
+                                                              bounds, body ONCE
+  R1.4   forRangeH          forRange (same)                   foldr = foldl on the
+                                                              trip list
+  R1.5   forRangeDown v hi  ascending nest + 1-trip binder    ORDER-FAITHFUL: binds
+                                                              hi-1 … 0 IN THAT ORDER
+  R1.6   ite p x y          iteProg (ofGPred p)               the bracket IS the
+                                                              source predicate
+  R1.7   call nm args       QECProg.call nm args'             ONE NODE.  NOT inlined.
+  R1.8   cond c body        condMerge / .skip / UNCOND.       ⚠ see A9
+  R1.9   measP P dst        alloc; request; merge; extract;   the surgery block
+                            decode; split; release; free
+  R1.10  meas q dst         extract; decode  (one patch)      ⚠ axis + address erased
+  R1.11  prepMagic T/CCZ    .stmt (.magic k 1)                ⚠ destination erased
+  R1.12  prepMagic Y+       .stmt (.alloc yRegion)            NOT magic — |Y+⟩ is a
+                                                              STABILISER state
+  R1.13  ppmRot             alloc; magic; free                ⚠ angle + axis erased
+  R1.14  frameP P           .stmt (.frame …)   ** NEW ARM **  see A4 — today .skip
+  R1.15  frameC C           .stmt (.frame …)   ** NEW ARM **  see A4 — today .skip
+  R1.16  gate / rot         REFUSED, by name                  erasing a CCX is magic
+                                                              nobody paid for
+  R1.17  embed              REFUSED, by name                  no flat wire space at a
+                                                              family[blk][log] address
+
+A1  TOTALITY
+A1a  Every one of the 19 arms has a row above or a named refusal.  No catch-all.
+A1b  A refusal is an OUTCOME with its reason printed — not a smaller program.
+
+A2  GADGETS PRESERVED                                                    [req. 3]
+A2a  R1.7: a call is ONE node.  Never inlined.
+A2b  nodes(out) ≤ K · nodes(src), K INDEPENDENT OF THE GADGET TABLE.
+     ★ The parametricity claim stated arithmetically: were the body spliced in, this
+       number would depend on the table.
+A2c  callNames(out) = callNames(src) — the call graph survives.
+A2d  NO DANGLING CALL: every name called is declared by the output.
+     ⚠ lowerWith currently DISCARDS the lowered gadget table.  Needs lowerFile.
+A2e  Arity agreement at every call site.
+     ⚠ callProg binds a missing argument to ZERO with no error anywhere.
+
+A3  LOOPS PRESERVED                                                      [req. 3]
+A3a  R1.3 — same binder, same symbolic bounds, body lowered ONCE.
+A3b  nodes(out) INDEPENDENT OF THE BOUNDS — finiteness at Shor scale.
+A3c  R1.5 is ORDER-FAITHFUL, not merely trip-set-faithful.  9 corpus sites.
+     ⚠ Currently prose in Lower.lean §D, not a theorem.
+A3d  R1.4 — the foldr/foldl claim.  Also currently prose.
+A3e  Fresh binders #d⟨n⟩ / #g⟨n⟩ / #a⟨n⟩$k are UNFORGEABLE and CAPTURE-FREE.
+
+A4  FRAMES PRESERVED                                                     [req. 3]
+     ⚠⚠ MEASURED:  .qppm 2978 frame stmts  →  .qec 0  →  .sysprog 2291.
+        The frame is DESTROYED here and RE-INVENTED by Python at the bottom.  Those
+        2291 lines are NOT derivable from their .qec source.
+A4a  A `frame` ARM on QECStmt (R1.14 / R1.15).  The layer ABOVE has
+     QecStmtS.frameUpd/condFrame; the layer BELOW has SysOpKind.pauliFrameUpdate.
+     Only .qec lacks it.
+A4b  FRAME HOMOMORPHISM: the accumulated frame after the output is the image of the
+     accumulated frame after the source.
+A4c  FRAME-CONDITIONED OUTCOME SIGN: an outcome is XOR'd with the symplectic
+     commutation parity of the live frame with the measured product.
+     ★ THIS is the content of "the frame is preserved".  Drop it and every downstream
+       outcome bit is wrong by a sign.
+A4d  Drops.frameP = Drops.frameC = 0 on the corpus.  Currently 2978.
+
+A5  NAIVE LOGICAL ASSIGNMENT                                             [req. 2]
+A5a  q[i] ↦ Family[i][0] is TOTAL and INJECTIVE on the source wire range.
+A5b  q / anc / c bands PAIRWISE DISJOINT — an anc[j] never aliases a q[i].
+A5c  The inverse is the identity at k = 1 (IdxExpr has no div/mod).
+A5d  k > 1 (QLDPC) REFUSED BY NAME.  Band.resolve returns a correct address or an
+     error — never a wrong address.
+
+A6  THE CODE IS THE USER'S                                               [req. 1]
+A6a  codesOf(out) = the declared code.  Never invented, widened, or renamed.
+A6b  NO HARDCODED DISTANCE OR CHECK COUNT.
+     ⚠ Today d is a per-job numeral in scripts/EmitQecFromQppm.lean, and
+       checkCount = d²−1 is a constant in the emitter.  Both must derive from the
+       declared code.
+A6c  The declared code is CHECKED, not assumed: CSS condition Hx·Hzᵀ = 0, logicals
+     genuine (normalizer \ stabilizer), [[n,k,d]] self-consistent.
+
+A7  MERGE / SPLIT                                                        [req. 4]
+A7a  WELL-BRACKETED: alloc/free, request/release, merge/split matched and nested.
+     ⚠ Lower.lean §E claims this "by construction"; it must be balanced(out) = true.
+A7b  A SPLIT YIELDS EXACTLY WHAT WAS MERGED: SplitSite.yields = the mergeOp target.
+     Statable since the §1b surface fields landed; unproved.
+A7c  MERGED BLOCK PARAMETERS: n = Σnᵢ + ancilla, k = Σkᵢ, distance preserved.
+     The header calls n "a claim, not a label" — it is currently unchecked.
+A7d  ANCILLA SIZING/DISJOINTNESS: chainAncTiles d k = k·d − 1 is what the seam needs;
+     bands never overlap a live patch or each other.
+A7e  NO BLOCKS: given an adequate Layout, the monitor accepts every emitted merge
+     (canMerge holds).  Model: Kernel/Compile.surgeryBlock_runs.
+
+A8  EXTRACTION AND DECODER AT .qec                                 [req. 4] [D-b]
+A8a  ★ EXTRACTION APPEARS ONLY AT A SEAM.  No stray extract anywhere else.  This is
+     the .qec half of D-b, and it is what makes B0* the OTHER compiler's job.
+A8b  Emitted rounds = the declared distance.
+A8c  SYNDROME BAND WIDTH IS EXACT: hi − lo = rounds × Σ_blocks checkCount(code).
+A8d  Syndrome bands SINGLE-ASSIGNMENT and DISJOINT across all sites.
+A8e  EVERY EXTRACT IS DECODED; no decode reads bits nobody wrote.
+A8f  DECODE-BEFORE-FEEDFORWARD holds of the OUTPUT, for every input.
+     Kernel/Discipline STATES it; nothing proves it of the compiler.
+A8g  ⚠ ORDER CONFLICT, UNRESOLVED: `decode` before `split` is the owner's stated
+     order; the shipped corpus emits extract; split; decode.  One is wrong.
+
+A9  ADAPTIVITY
+A9a  ⚠ R1.8 case 3 emits the guarded body UNCONDITIONALLY — sound for COST, FALSE for
+     SEMANTICS.  77 corpus sites.  Either a conditional arm on QECStmt, or the
+     semantic claim is explicitly withheld and only cost(src) ≤ cost(out) is stated.
+
+A10 REFUSALS STILL OPEN — the compiler is PARTIAL on the corpus
+A10a embed — 14 sites in 70_Gidney2025.  Fix is upstream, in the .qppm: thread the
+     offset as a formal.
+A10b gate / rot — refused, correctly.
+A10c k > 1 addressing — A5d.
+     ⇒ DECISION NEEDED: close these, or ship a named refusal?
+
+
+================================================================================
+PART B — RULE TABLE 2:  .qec  →  .sysprog
+================================================================================
+⚠⚠ THERE IS NO COMPILER HERE TODAY.  It is scripts/emit_sysprog_from_qec.py, 122 KB
+   of Python.  Nothing below is statable until it is OCaml.
+
+  #      SOURCE             TARGET SHAPE                      OBLIGATION
+  -----  -----------------  --------------------------------  ---------------------
+  R2.1   alloc r            allocAncilla (reset)              resets what it names
+  R2.2   free               release the patch                 balance
+  R2.3   request g          route                             precedes the joint op
+  R2.4   mergeOp tgt        route; seam checks ON; d rounds   B3
+  R2.5   split site         seam checks OFF; parity → frame   B3
+  R2.6   extract r site     r × per check: allocAncilla, H,   B1 — THE BIG ONE
+                            CNOT ladder, measure
+  R2.7   decode r src       decodeSyndrome r                  names ITS OWN band
+  R2.8   magic k c          requestMagic                      factory accounting
+  R2.9   frame P            pauliFrameUpdate                  B6
+  R2.10  call / forRange    call / forRange                   B5 — structure again
+  R2.11  ⟨INSERTED⟩         idleExtract patches rounds        B0* — from NO source
+                                                              statement
+
+B0*  IDLE EXTRACTION — THE INSERTION PASS                                 [D-b]
+     ★ SysOpKind.idleExtract (patches) (rounds) already exists for exactly this.
+B0a  LIVENESS IS COMPUTED CORRECTLY: live set = allocs minus frees, tracked THROUGH
+     loops and calls.
+B0b  COVERAGE: every live patch, every round, is extracted AND decoded.  No gap.
+B0c  NO DOUBLE-COUNT: a patch inside a surgery is extracted by the SURGERY, not
+     additionally by the idle pass.
+B0d  DECODER LOAD = surgery extraction + idle extraction.
+     ⚠ Exactly what 20_Grover got wrong: ~76 live patches, peak_decoders: 1.
+
+B1  SYNDROME EXTRACTION → CLIFFORD CIRCUIT                               [req. 5]
+B1a  The CNOT ladder's support EQUALS the check's support, read from the declared
+     code's H matrix — not from a constant.
+B1b  The round's stabilizer-tableau action MEASURES EXACTLY THAT CHECK OPERATOR
+     (Gottesman conjugation).  ★ The core theorem of this layer.
+B1c  Ancillas reset before use, released after; none read across rounds.
+B1d  ── DROPPED BY (D-a).  Hook-error-avoiding CNOT order is the USER'S schedule. ──
+B1e  Extraction is NON-DESTRUCTIVE on the codespace — commutes with every logical.
+
+B2  LOGICAL MEASUREMENT → CLIFFORD CIRCUIT                               [req. 5]
+B2a  Transversal single-qubit measurement on the logical representative's support.
+B2b  logicalOutcome = ⊕_{i ∈ supp(L̄)} mᵢ ⊕ the decoder correction.
+
+B3  LATTICE SURGERY → CLIFFORD CIRCUIT + SYSCALLS                        [req. 5]
+B3a  merge = route + seam checks on for d rounds + decode.
+B3b  split = seam checks off + the parity fixup INTO THE FRAME.
+B3c  The emitted block's Clifford semantics implements the mergeOp's logical
+     measurement.
+
+B4  SYSCALL PROTOCOL
+B4a  Every route precedes the joint operation it licenses, and is released.
+B4b  Every allocAncilla RESETS.
+B4c  Every decodeSyndrome names the band ITS OWN extraction wrote.
+
+B5  STRUCTURE PRESERVED, AGAIN                                           [req. 3]
+B5a  Gadgets stay calls; loops stay forRanges, in the .sysprog too.
+B5b  The header's claim — "17 gadgets, 600 lines, vs 10⁵ flat" — becomes a theorem:
+     nodes bounded and PARAMETER-INDEPENDENT.
+
+B6  THE FRAME ARRIVES FROM THE SOURCE                                    [req. 3]
+B6a  The 2291 pauliFrameUpdate lines are the IMAGE of A4's .qec frame statements.
+     Today they are manufactured by Python from information the .qec does not hold.
+
+B7  SCHEDULE CONFORMANCE                                                  [D-a]
+B7a  The emitted times CONFORM to the user's declared default schedule.
+B7b  ── NOT PROVED, BY (D-a): optimality, fault tolerance, hook-error avoidance. ──
+B7c  Retained because it is a SOUNDNESS bug, not a scheduling one: the three
+     dependence rules — shared site; overlapping record band; adaptive-after-decode.
+
+B8  ANTI-VACUITY
+B8a  gate2q > 0 whenever the source contains an extract.
+     ★ The give-away that a listing was never lowered — which EVERY previously
+       shipped listing said.
+B8b  A COUNTERWEIGHT: an artifact the rules REJECT, so the relation is not
+     constant-true.
+
+
+================================================================================
+PART C — WHOLE-PROGRAM, BY INDUCTION OVER RULE APPLICATION
+================================================================================
+NOT per-rule.  Properties of the ENGINE, proved by induction once the table is fixed.
+
+C1  END-TO-END: .qppm → .qec → .sysprog composes.  The only form a paper headline can
+    use.
+C2  THE DROP LEDGER IS SOUND AND COMPLETE — it counts EXACTLY the erasures — and the
+    target is Drops = 0.  ★ A drop that is not counted is the defect.
+C3  hasCall = false quoted beside EVERY cost claim.  An unresolved call costs zero in
+    all ten columns, and zero is also what a dropped gadget looks like.
+C4  Everything lands in `lake build FormalRV`'s import closure.  NOT in scripts/.
+    ⚠ QParamQEC/Lower.lean has ZERO library importers today, so it is never compiled.
+C5  BUILD IS GREEN.  ⚠ Pre-existing break: PPMStmt.prep has no arm in
+    QEC/LogicalLayout/Labeling.lean (3 errors).  Nothing is provable until it is fixed.
+C6  THE OCAML AND THE LEAN RULE TABLE AGREE.  The engine applies R1/R2 and nothing
+    else.  Checked by running the OCaml over the 14 artifacts and parsing the output
+    back in Lean.  ⚠ THE ONE PLACE THE TWO LANGUAGES CAN SILENTLY DIVERGE.

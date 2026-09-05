@@ -499,6 +499,9 @@ theorem eval_congr {e₁ e₂ : VarEnv} (h : EnvEq e₁ e₂) (aenv : ArrEnv) :
   -- ★ `ifLt` transfers like every other node: `eval` branches on the two comparands, and the IHs
   --   already equate all four subexpressions.
   | ifLt x y a b ihx ihy iha ihb => simp only [GExpr.eval, ihx, ihy, iha, ihb]
+  -- ★ and so does a record band (`GExpr.recBand`, `00_GRAMMAR.md` §7): `eval` decodes from the
+  --   three index expressions and the `ArrEnv`, which this lemma holds fixed.
+  | recBand lo hi st ihlo ihhi ihst => simp only [GExpr.eval, ihlo, ihhi, ihst]
 
 theorem pred_congr {e₁ e₂ : VarEnv} (h : EnvEq e₁ e₂) (aenv : ArrEnv) :
     ∀ p : GPred, p.eval e₁ aenv = p.eval e₂ aenv := by
@@ -662,6 +665,17 @@ theorem eval_ground : ∀ (e : GExpr), GroundE e = true → ∀ (e₁ e₂ : Var
         ihy ((groundE_iff y).mpr hy) e₁ e₂ aenv,
         iha ((groundE_iff a).mpr ha) e₁ e₂ aenv,
         ihb ((groundE_iff b).mpr hb) e₁ e₂ aenv]
+  -- ★ THE SAME PEEL, THREE WAYS.  ⚠ `++` is LEFT-associative, so `lo ++ hi ++ st` is
+  --   `(lo ++ hi) ++ st` and the conjunction `List.append_eq_nil_iff` produces is left-nested.
+  | recBand lo hi st ihlo ihhi ihst =>
+      intro h e₁ e₂ aenv
+      have h0 := (groundE_iff _).mp h
+      simp only [GExpr.freeVars, List.append_eq_nil_iff] at h0
+      obtain ⟨⟨hlo, hhi⟩, hst⟩ := h0
+      simp only [GExpr.eval,
+        ihlo ((groundE_iff lo).mpr hlo) e₁ e₂ aenv,
+        ihhi ((groundE_iff hi).mpr hhi) e₁ e₂ aenv,
+        ihst ((groundE_iff st).mpr hst) e₁ e₂ aenv]
 
 /-- The environment a substitution *is*, once its arguments are evaluated. -/
 def sigmaEval (σ : List (String × GExpr)) (env : VarEnv) : VarEnv :=
@@ -1028,6 +1042,14 @@ theorem eval_cons_notFree : ∀ (e : GExpr) (s : String), s ∉ e.freeVars [] �
       obtain ⟨ha, hb⟩ := split _ _ s h2
       simp only [GExpr.eval, ihx s hx k env aenv, ihy s hy k env aenv,
         iha s ha k env aenv, ihb s hb k env aenv]
+  -- ★ TWO peels for a record band, and they come off the LEFT: `++` is left-associative, so
+  --   `lo ++ hi ++ st` is `(lo ++ hi) ++ st`.
+  | recBand lo hi st ihlo ihhi ihst =>
+      intro s h k env aenv
+      obtain ⟨h1, hst⟩ := split _ _ s h
+      obtain ⟨hlo, hhi⟩ := split _ _ s h1
+      simp only [GExpr.eval, ihlo s hlo k env aenv, ihhi s hhi k env aenv,
+        ihst s hst k env aenv]
 
 /-- **★ CAPTURE-FREEDOM DISCHARGES THE LOOP RULES' OBLIGATION** — the weaker hypothesis that
 `GroundSub` was only ever a special case of. -/

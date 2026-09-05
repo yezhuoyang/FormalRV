@@ -1,7 +1,14 @@
 /-
   MEASURE WHAT THE CLIFFORD MERGE ACTUALLY REMOVES.
 
-  Before wiring `RotMerge.mergeCliffords` into the compiler, measure it: for every gadget body in
+  ⚠⚠ THIS MEASURED THE PASS **BEFORE** IT WAS WIRED IN, AND BEFORE THE SOUNDNESS FIX.  Its headline
+  86-of-624 was obtained with the withdrawn `commutesS` step-over (`PauliAlgebra` §4).  It now passes
+  the run's OWN gate-operand distinctness — `Circ.runDistinct`, i.e. `DictBridge.bridge_CX`'s own
+  hypothesis — which reproduces the same 86 SOUNDLY.
+  ★ `scripts/MeasureRotMergeSoundness.lean` is the three-column version that shows the delta; this
+  file is kept for the CEILING analysis, which that one does not do.
+
+  For every gadget body in
   every `.prog`, split the body into MAXIMAL STRAIGHT-LINE RUNS of unitary leaves, take the
   rotation stream of each run, and compare its length before and after the merge.
 
@@ -22,17 +29,19 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamSpec.Core
 open FormalRV.QParamPPM
 open FormalRV.QParamPPM.RotMerge
+open FormalRV.QParamPPM.PauliAlgebra
 
 /-- The rotation stream of ONE leaf, or `none` if the leaf is not a unitary the compiler expands. -/
-def leafRots : Circ → Option (List RotSym)
-  | .skip => some []
-  | .X q => some (gateRotsSym (.X q))
-  | .CX a b => some (gateRotsSym (.CX a b))
-  | .CCX a b c => some (gateRotsSym (.CCX a b c))
-  | .H q => some (hRotsSym q)
-  | .Rz q k => some [rzRotSym q k]
-  | .ctrl a (.Rz b k) => some (cpRungSym k a b)
-  | _ => none
+-- ⚠ THE LEAF TABLE IS THE SHIPPED `Circ.runRots`, NOT A COPY.  A second copy of the run/barrier
+--   split is how a measurement comes to agree with a bug.
+abbrev leafRots : Circ → Option (List RotSym) := Circ.runRots
+
+/-- Every gate-operand distinctness a body declares — the witness the merge is entitled to. -/
+partial def bodyDistinct : Circ → PauliAlgebra.DistinctWires
+  | .seq a b | .ite _ a b => bodyDistinct a ++ bodyDistinct b
+  | .cif _ b | .embed _ b | .ctrl _ b => bodyDistinct b
+  | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => bodyDistinct b
+  | c => Circ.runDistinct c
 
 /-- Flatten a `seq` spine; everything else is one item. -/
 partial def spine : Circ → List Circ
@@ -79,7 +88,7 @@ def allProgs : List String :=
   , "FormalRV/QParamSpec/Corpus/Grover/20_Grover.prog"
   , "FormalRV/Arithmetic/MeasuredAdder/30_MeasAdder.prog"
   , "FormalRV/QParamSpec/Corpus/Lookup/40_Lookup.prog"
-  , "FormalRV/QParamSpec/Corpus/Shor/50_Shor.prog"
+  , "FormalRV/Audit/Vanilla/50_Shor.prog"
   , "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog"
   , "FormalRV/Audit/Gidney2025/70_Gidney2025.prog"
   , "FormalRV/Arithmetic/ModMult/modmult.prog" ]
@@ -104,11 +113,11 @@ def main : IO Unit := do
       for g in pf.gadgets do
         for run in runsOf g.body do
           runs := runs + 1
-          let m := mergeCliffords run
+          let m := mergeCliffords (bodyDistinct g.body) run
           b := b + q4count run;  a := a + q4count m
           pb := pb + paulis run; pa := pa + paulis m
         -- the ceiling, on the same body with boundaries removed
-        fa := fa + q4count (mergeCliffords (flatRots g.body))
+        fa := fa + q4count (mergeCliffords (bodyDistinct g.body) (flatRots g.body))
       tb := tb + b; ta := ta + a; tf := tf + fa
       let nm := ((path.splitOn "/").getLast!).replace ".prog" ""
       IO.println s!"  {nm}: pi/4 {b} -> {a}   (ceiling {fa})"

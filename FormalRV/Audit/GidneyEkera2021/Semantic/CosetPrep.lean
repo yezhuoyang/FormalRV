@@ -3,7 +3,7 @@
 
   ⚠⚠ **THE MATHEMATICS IS SHARED.**  `80_CainXu2026.prog` declares the SAME block over an
   IDENTICAL body — its only textual difference is that it names the offset `kOff` where this file
-  names it `k` — so `FormalRV.QParamSpec.Corpus.CosetPrepBasis` carries the algorithm AND the row
+  names it `k` — so `FormalRV.QParamSpec.Basis.CosetPrepBasis` carries the algorithm AND the row
   driver, and the offset's EXPRESSION is a parameter each lane pins.
 
   ★ WHAT IS GE2021's: three lowerings at `geGadgets` and one row.
@@ -16,7 +16,8 @@
   No `sorry`, no `axiom`, no `native_decide`.
 -/
 import FormalRV.Audit.GidneyEkera2021.Semantic.MulConst
-import FormalRV.QParamSpec.Corpus.CosetPrepBasis
+import FormalRV.Audit.GidneyEkera2021.Semantic.SmallRows
+import FormalRV.QParamSpec.Basis.CosetPrepBasis
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -28,10 +29,10 @@ open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
-open FormalRV.QParamSpec.CorpusRail
-open FormalRV.QParamSpec.CorpusRelocAdder
-open FormalRV.QParamSpec.CorpusMulConst
-open FormalRV.QParamSpec.CorpusCosetPrep
+open FormalRV.QParamSpec.BasisRail
+open FormalRV.QParamSpec.BasisRelocAdder
+open FormalRV.QParamSpec.BasisMulConst
+open FormalRV.QParamSpec.BasisCosetPrep
 open FormalRV.QParam (elabAt)
 open FormalRV.Framework.BaseCom
 
@@ -43,26 +44,6 @@ theorem geCosetReq_is_a_full_triple :
     (geCosetReq.assumes.isSome && geCosetReq.ensures.isSome) = true := rfl
 
 /-! ## §1 THE THREE LOWERINGS, AT `geGadgets` -/
-
-set_option maxHeartbeats 1000000 in
-/-- ★ the Hadamard layer, reached through a CALL.  ⚠ `Ex1.hBandCom` is the CONTIGUOUS band, and
-`hBandCom_eq_hBandComW` is what lets §14d′'s family-indexed bridge lower it. -/
-theorem hadamards_lower (dim regBase cm F : Nat) (env venv : List (String × Nat)) :
-    (elabAt geGadgets [] (F + 3) env
-        (Circ.call "hadamards" [GExpr.lit regBase, GExpr.lit cm] MapExpr.idM)).toBaseCom
-        [] dim venv 0
-      = some (FormalRV.QParam.Ex1.hBandCom dim regBase cm) := by
-  have h : elabAt geGadgets [] (F + 3) env
-      (Circ.call "hadamards" [GExpr.lit regBase, GExpr.lit cm] MapExpr.idM)
-    = FormalRV.QParam.unrollAsc
-        (fun k => elabAt geGadgets [] (F + 1) (("i", 0 + k) :: env)
-          (Circ.H (GExpr.add (GExpr.lit regBase) (GExpr.var "i"))))
-        (cm - 0) := rfl
-  rw [h, Nat.sub_zero, FormalRV.QParam.Ex1.hBandCom_eq_hBandComW]
-  refine toBaseCom_unrollAsc_HW venv (fun i => regBase + i) _ (fun k => ?_) cm
-  show some (Com.embedU (BaseUCom.H (0 + (regBase + (0 + k)))))
-     = some (Com.embedU (BaseUCom.H (regBase + k)))
-  rw [show 0 + (regBase + (0 + k)) = regBase + k from by omega]
 
 set_option maxHeartbeats 1000000 in
 /-- ★ `addConstInto` — prep, add, unprep, unconditional. -/

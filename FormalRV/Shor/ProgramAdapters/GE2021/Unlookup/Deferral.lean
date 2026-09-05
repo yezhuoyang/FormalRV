@@ -78,7 +78,7 @@ open FormalRV.Framework
 open FormalRV.Framework.BaseCom
 open FormalRV.BQAlgo
 open FormalRV.Framework.BaseUCom (proj proj_mul_proj proj_mul_proj_ne bool_to_matrix
-  bool_to_matrix_true)
+  bool_to_matrix_true proj_conjTranspose)
 open FormalRV.Shor.MeasuredLookupUncompute (measBitUncompute)
 open Matrix
 open FormalRV.Shor.Program.GateLang
@@ -91,24 +91,8 @@ noncomputable section
 
 /-! ## §1. PROJECTOR ALGEBRA -/
 
-/-- Computational-basis projectors are self-adjoint. -/
-theorem proj_conjTranspose (q dim : Nat) (b : Bool) :
-    (proj q dim b).conjTranspose = proj q dim b := by
-  show (pad_u dim q (bool_to_matrix b)).conjTranspose = pad_u dim q (bool_to_matrix b)
-  rw [FormalRV.Framework.pad_u_conjTranspose]
-  congr 1
-  cases b <;>
-  · ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [bool_to_matrix, FormalRV.Framework.proj0, FormalRV.Framework.proj1]
+-- proj_conjTranspose: the ONE copy is BaseUCom.proj_conjTranspose (Core/UComUnitary.lean §2b).
 
-/-- **★★★ PROJECTORS AT ANY TWO WIRES COMMUTE — unconditionally.**
-
-Not just at distinct wires: at the SAME wire the two products are `proj` (if the outcomes agree) or
-`0` (if they differ), so no `p ≠ q` hypothesis is needed.  That matters in a measurement sweep, where
-the wire indices are `GExpr` evaluations and distinctness is a separate, often unproved, obligation.
-
-Proved by acting on basis states — both sides send `|f⟩` to `|f⟩` gated on `f p = b ∧ f q = b'`. -/
 theorem proj_comm (dim p q : Nat) (hp : p < dim) (hq : q < dim) (b b' : Bool) :
     proj p dim b * proj q dim b' = proj q dim b' * proj p dim b := by
   refine matrix_eq_of_basis_action _ _ (fun k => ?_)
@@ -557,7 +541,7 @@ theorem measBlock_cifU_comm (dim p q : Nat) (V : BaseUCom dim) (hpq : p ≠ q)
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021UnlookupDeferral.uc_eval_app1_proj_comm
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021UnlookupDeferral.uc_eval_H_proj_comm
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021UnlookupDeferral.measBlock_cifU_comm
-#verify_clean FormalRV.Shor.ProgramAdapters.GE2021UnlookupDeferral.proj_conjTranspose
+#verify_clean FormalRV.Framework.BaseUCom.proj_conjTranspose
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021UnlookupDeferral.proj_comm
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021UnlookupDeferral.deferred_single_wire
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021UnlookupDeferral.deferred_single_wire_of_frame

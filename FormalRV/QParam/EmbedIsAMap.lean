@@ -132,6 +132,10 @@ theorem subst_notFree : ∀ (e : GExpr) (s : String) (q : GExpr),
       obtain ⟨ha, hb⟩ := split _ _ s h
       simp only [GExpr.subst, iha s q ha, ihb s q hb]
   | idx n i ih => intro s q h; simp only [GExpr.subst, ih s q h]
+  | recBand lo hi st ihlo ihhi ihst =>
+      intro s q h
+      simp only [GExpr.freeVars, List.mem_append, not_or] at h
+      simp only [GExpr.subst, ihlo s q h.1.1, ihhi s q h.1.2, ihst s q h.2]
 
 /-- `s` does not occur free ⇒ BINDING `s` changes no value.  This is the loop-binder side
     condition: a `forRange v` extends the environment, and an `embed` offset mentioning `v` would
@@ -181,6 +185,11 @@ theorem eval_cons_notFree : ∀ (e : GExpr) (s : String) (k : Nat) (env : VarEnv
   | idx n i ih =>
       intro s k env aenv h
       simp only [GExpr.eval, ih s k env aenv h]
+  | recBand lo hi st ihlo ihhi ihst =>
+      intro s k env aenv h
+      simp only [GExpr.freeVars, List.mem_append, not_or] at h
+      simp only [GExpr.eval, ihlo s k env aenv h.1.1, ihhi s k env aenv h.1.2,
+                 ihst s k env aenv h.2]
 
 /-- Composition of two substitutions for the SAME single variable. -/
 theorem subst_subst_single : ∀ (e : GExpr) (s : String) (A q : GExpr),
@@ -201,6 +210,7 @@ theorem subst_subst_single : ∀ (e : GExpr) (s : String) (A q : GExpr),
   | pow a b iha ihb => intro s A q; simp only [GExpr.subst, iha, ihb]
   | mod a b iha ihb => intro s A q; simp only [GExpr.subst, iha, ihb]
   | ifLt x y a b ihx ihy iha ihb => intro s A q; simp only [GExpr.subst, ihx, ihy, iha, ihb]
+  | recBand lo hi st ihlo ihhi ihst => intro s A q; simp only [GExpr.subst, ihlo, ihhi, ihst]
   | idx n i ih => intro s A q; simp only [GExpr.subst, ih]
 
 /-! ## §2. What it means for a map to BE a placement at an offset
@@ -321,7 +331,8 @@ theorem place_costN (aenv : ArrEnv) :
         (first | (exact absurd h (by simp)) | (subst h; rfl))
   | measure q c0 =>
       intro m c h n env
-      cases hq : m.apply q <;> cases hc : m.apply c0 <;> rw [Circ.place, hq, hc] at h <;>
+      -- ⚠ NO SPLIT ON `m.apply c0`: a placement does not move a record slot (2026-08-31).
+      cases hq : m.apply q <;> rw [Circ.place, hq] at h <;>
         simp only [Option.map_none, Option.map_some, Option.some.injEq] at h <;>
         (first | (exact absurd h (by simp)) | (subst h; rfl))
   | prim nm as =>
@@ -339,7 +350,8 @@ theorem place_costN (aenv : ArrEnv) :
   -- re-argued here.
   | cif c0 b ih =>
       intro m c h n env
-      cases hc : m.apply c0 <;> cases hb : Circ.place m b <;> rw [Circ.place, hc, hb] at h <;>
+      -- ⚠ NO SPLIT ON `m.apply c0`: the guard is a record slot, and a placement leaves it alone.
+      cases hb : Circ.place m b <;> rw [Circ.place, hb] at h <;>
         simp only [Option.map_none, Option.map_some, Option.some.injEq] at h <;>
         (first | (exact absurd h (by simp)) | (subst h; simp only [Circ.costN?, ih _ _ hb]))
   | ctrl c0 b ih =>
@@ -534,7 +546,8 @@ theorem place_not_Rz : ∀ (b : Circ) (m : MapExpr) (c : Circ), Circ.place m b =
         (first | (exact absurd h (by simp)) | (subst h; rfl))
   | measure q c0 =>
       intro m c h _
-      cases hq : m.apply q <;> cases hc : m.apply c0 <;> rw [Circ.place, hq, hc] at h <;>
+      -- ⚠ NO SPLIT ON `m.apply c0`: a placement does not move a record slot (2026-08-31).
+      cases hq : m.apply q <;> rw [Circ.place, hq] at h <;>
         simp only [Option.map_none, Option.map_some, Option.some.injEq] at h <;>
         (first | (exact absurd h (by simp)) | (subst h; rfl))
   | prim nm as => intro m c h _; rw [Circ.place] at h; exact absurd h (by simp)
@@ -545,7 +558,8 @@ theorem place_not_Rz : ∀ (b : Circ) (m : MapExpr) (c : Circ), Circ.place m b =
         (first | (exact absurd h (by simp)) | (subst h; rfl))
   | cif c0 b ih =>
       intro m c h _
-      cases hc : m.apply c0 <;> cases hb : Circ.place m b <;> rw [Circ.place, hc, hb] at h <;>
+      -- ⚠ NO SPLIT ON `m.apply c0`: the guard is a record slot, and a placement leaves it alone.
+      cases hb : Circ.place m b <;> rw [Circ.place, hb] at h <;>
         simp only [Option.map_none, Option.map_some, Option.some.injEq] at h <;>
         (first | (exact absurd h (by simp)) | (subst h; rfl))
   | ctrl c0 b ih =>
@@ -701,16 +715,22 @@ theorem translatesBy_mapsBy {aenv : ArrEnv} {m : MapExpr} {d : VarEnv → Nat}
     arm composes maps and `shift o ∘ shift o'` is not syntactically a `shift`.  That generality is
     what lets a NESTED `embed` be migrated in the same pass as the outer one.
 
-    ⚠⚠ **`RecordFree b` IS A NEW HYPOTHESIS (2026-08-18) AND THE CLAIM IS STRICTLY WEAKER THAN IT
-    WAS.**  Without it the statement is now FALSE, and `canonical_rail_refutes_the_migration` (§5)
-    is the counterexample: `toBaseCom` stopped shifting a record index by `off`, `place` still maps
-    it, so a `measure`/`cif` disagrees by exactly `d env`.  Nothing else about the claim moved. -/
+    ⚠⚠⚠ **`RecordFree b` WAS REMOVED ON 2026-08-31 AND THE CLAIM IS UNRESTRICTED AGAIN.**  It was
+    added on 2026-08-18 because "`toBaseCom` stopped shifting a record index by `off`, `place` still
+    maps it, so a `measure`/`cif` disagrees by exactly `d env`."  Both halves of that were true, and
+    the half that had to change was `Circ.place` — a placement addresses QUBITS.  With that fixed,
+    the `measure` arm is the `X` arm's proof verbatim and the `cif` arm is the induction hypothesis
+    on the body.  ⚠ THREE hypotheses remain and none of them mentions a record: `MapTranslatesBy`
+    (⚠ TRANSLATIONS only — a `table` map provably fails it), `EmbedsCaptureFree`, `CtrlArmStable`.
+
+    ★★ **THIS IS THE MEASURING-CALLEE TRANSPORT.**  It never mentions a `Gate`, so unlike
+    `EmbedOuterRelabel`'s `straightLine` route it applies to a body that measures and reads
+    `when c[…]` — which is what `70_Gidney2025.prog:732` actually places. -/
 theorem place_toBaseCom (aenv : ArrEnv) (dim : Nat) :
     ∀ (b : Circ) (m : MapExpr) (d : VarEnv → Nat) (c : Circ),
       MapTranslatesBy aenv m d →
       EmbedsCaptureFree b →
       CtrlArmStable b →
-      RecordFree b →
       (∀ v ∈ Circ.loopBinders b, ∀ (k : Nat) (env : VarEnv), d ((v, k) :: env) = d env) →
       Circ.place m b = some c →
       ∀ (env : VarEnv) (off : Nat),
@@ -718,10 +738,10 @@ theorem place_toBaseCom (aenv : ArrEnv) (dim : Nat) :
   intro b
   induction b with
   | skip =>
-      intro m d c _ _ _ _ _ h env off
+      intro m d c _ _ _ _ h env off
       have h2 := Option.some.inj h; subst h2; rfl
   | X q =>
-      intro m d c hm _ _ _ _ h env off
+      intro m d c hm _ _ _ h env off
       cases hq : m.apply q with
       | none => rw [Circ.place, hq] at h; exact absurd h (by simp)
       | some q' =>
@@ -729,7 +749,7 @@ theorem place_toBaseCom (aenv : ArrEnv) (dim : Nat) :
           simp only [Option.map_some, Option.some.injEq] at h; subst h
           simp only [Circ.toBaseCom, translate_eval hm hq env, Nat.add_assoc]
   | H q =>
-      intro m d c hm _ _ _ _ h env off
+      intro m d c hm _ _ _ h env off
       cases hq : m.apply q with
       | none => rw [Circ.place, hq] at h; exact absurd h (by simp)
       | some q' =>
@@ -737,7 +757,7 @@ theorem place_toBaseCom (aenv : ArrEnv) (dim : Nat) :
           simp only [Option.map_some, Option.some.injEq] at h; subst h
           simp only [Circ.toBaseCom, translate_eval hm hq env, Nat.add_assoc]
   | Rz q k =>
-      intro m d c hm _ _ _ _ h env off
+      intro m d c hm _ _ _ h env off
       cases hq : m.apply q with
       | none => rw [Circ.place, hq] at h; exact absurd h (by simp)
       | some q' =>
@@ -745,7 +765,7 @@ theorem place_toBaseCom (aenv : ArrEnv) (dim : Nat) :
           simp only [Option.map_some, Option.some.injEq] at h; subst h
           simp only [Circ.toBaseCom, translate_eval hm hq env, Nat.add_assoc]
   | CX a b =>
-      intro m d c hm _ _ _ _ h env off
+      intro m d c hm _ _ _ h env off
       cases ha : m.apply a with
       | none => rw [Circ.place, ha] at h; exact absurd h (by simp)
       | some a' =>
@@ -757,7 +777,7 @@ theorem place_toBaseCom (aenv : ArrEnv) (dim : Nat) :
             simp only [Circ.toBaseCom, translate_eval hm ha env, translate_eval hm hb env,
               Nat.add_assoc]
   | CCX a b c0 =>
-      intro m d c hm _ _ _ _ h env off
+      intro m d c hm _ _ _ h env off
       cases ha : m.apply a with
       | none => rw [Circ.place, ha] at h; exact absurd h (by simp)
       | some a' =>
@@ -771,38 +791,52 @@ theorem place_toBaseCom (aenv : ArrEnv) (dim : Nat) :
               simp only [Option.some.injEq] at h; subst h
               simp only [Circ.toBaseCom, translate_eval hm ha env, translate_eval hm hb env,
                 translate_eval hm hc env, Nat.add_assoc]
-  -- ⚠⚠ THIS ARM WAS A PROOF; IT IS NOW A REFUSAL, AND THAT IS THE WHOLE 2026-08-18 CHANGE.
-  -- It used to close with `simp only [Circ.toBaseCom, translate_eval hm hq env, Nat.add_assoc]`,
-  -- because `toBaseCom` DISCARDED the record index (`| .measure q _, env, off => Com.meas
-  -- (off + q) cskip cskip`) and only the qubit had to be tracked.  `toBaseCom` now emits
-  -- `Com.meas (off + q) (embedU (X (c0.eval env aenv))) cskip` — a REAL record write at an
-  -- UNSHIFTED index — while `Circ.place` maps `c0` to `c0'` with `c0'.eval = d env + c0.eval`.
-  -- The two sides therefore differ by `d env` in the record wire, and the equation is FALSE for
-  -- `d env ≠ 0` (`translation_fixes_a_record_only_if_zero`).  `RecordFree` excludes the arm.
+  -- ⚠⚠⚠ **THIS ARM WAS A PROOF, BECAME A REFUSAL ON 2026-08-18, AND IS A PROOF AGAIN — 2026-08-31.**
+  --
+  -- The 2026-08-18 note read: "`toBaseCom` now emits `Com.meas (off + q) (embedU (X (c0.eval env
+  -- aenv))) cskip` — a REAL record write at an UNSHIFTED index — while `Circ.place` maps `c0` to
+  -- `c0'` with `c0'.eval = d env + c0.eval`.  The two sides therefore differ by `d env` in the
+  -- record wire."  That diagnosis was correct and it named the WRONG CULPRIT: the rail that had to
+  -- move was `Circ.place`, not the transport.  `Circ.place` no longer maps a record slot
+  -- (`GateLang.lean`, `Audit/PlacementFixesRecords.lean`), so `c0` is now LITERALLY THE SAME
+  -- EXPRESSION on both sides and only the measured WIRE translates.
+  --
+  -- ★ The proof is the `X` arm's, character for character — which is the real content of the fix:
+  --   a measurement is a wire operation plus a slot the placement does not touch.
   | measure q c0 =>
-      intro m d c _ _ _ hrf _ h env off
-      exact hrf.elim
+      intro m d c hm _ _ _ h env off
+      cases hq : m.apply q with
+      | none => rw [Circ.place, hq] at h; exact absurd h (by simp)
+      | some q' =>
+          rw [Circ.place, hq] at h
+          simp only [Option.map_some, Option.some.injEq] at h; subst h
+          simp only [Circ.toBaseCom, translate_eval hm hq env, Nat.add_assoc]
   | prim nm as =>
-      intro m d c _ _ _ _ _ h env off
+      intro m d c _ _ _ _ h env off
       rw [Circ.place] at h; exact absurd h (by simp)
   | call nm as p =>
-      intro m d c _ _ _ _ _ h env off
+      intro m d c _ _ _ _ h env off
       cases hp : m.comp p with
       | none => rw [Circ.place, hp] at h; exact absurd h (by simp)
       | some p' =>
           rw [Circ.place, hp] at h
           simp only [Option.map_some, Option.some.injEq] at h; subst h
           rfl
-  -- ⚠⚠ AND THE SAME REFUSAL ON THE READ SIDE.  `toBaseCom (.cif c0 b) env off` branches on
-  -- `Com.meas (c0.eval env aenv)` — offset-free — while the placed term branches on
-  -- `d env + c0.eval env aenv`.  The old proof closed by `translate_eval hm hc env`, which is
-  -- exactly the step that is now WRONG: it rewrote the placed slot to `d env + c0.eval` and the
-  -- unplaced side no longer carries the matching `d env`.  Excluded by `RecordFree`.
+  -- ⚠⚠⚠ **AND THE SAME REPAIR ON THE READ SIDE — 2026-08-31.**  The 2026-08-18 note said the old
+  -- proof "closed by `translate_eval hm hc env`, which is exactly the step that is now WRONG: it
+  -- rewrote the placed slot to `d env + c0.eval`".  That step is not merely avoidable now — it is
+  -- GONE, because `Circ.place` leaves a `cif`'s guard alone.  Both sides branch on `c0.eval env
+  -- aenv` and the whole arm is the induction hypothesis on the BODY.
   | cif c0 b ih =>
-      intro m d c _ _ _ hrf _ h env off
-      exact hrf.elim
+      intro m d c hm hcf hst hd h env off
+      cases hb : Circ.place m b with
+      | none => rw [Circ.place, hb] at h; exact absurd h (by simp)
+      | some b' =>
+          rw [Circ.place, hb] at h
+          simp only [Option.map_some, Option.some.injEq] at h; subst h
+          simp only [Circ.toBaseCom, ih m d b' hm hcf hst hd hb env off]
   | ctrl c0 b ih =>
-      intro m d c hm hcf hst hrf hd h env off
+      intro m d c hm hcf hst hd h env off
       cases hc : m.apply c0 with
       | none => rw [Circ.place, hc] at h; exact absurd h (by simp)
       | some c0' =>
@@ -831,9 +865,9 @@ theorem place_toBaseCom (aenv : ArrEnv) (dim : Nat) :
               rw [toBaseCom_ctrl_general aenv dim c0' b'
                     (headIsRz_ne (place_not_Rz b m b' hb hpf)) env off,
                   toBaseCom_ctrl_general aenv dim c0 b (headIsRz_ne hbf) env (off + d env),
-                  ih m d b' hm hcf hst' hrf hd hb env off, translate_eval hm hc env, Nat.add_assoc]
+                  ih m d b' hm hcf hst' hd hb env off, translate_eval hm hc env, Nat.add_assoc]
   | embed o b ih =>
-      intro m d c hm hcf hst hrf hd h env off
+      intro m d c hm hcf hst hd h env off
       obtain ⟨hidx, hbind, hcf'⟩ := hcf
       cases hmc : m.comp (MapExpr.shift o) with
       | none => rw [Circ.place, hmc] at h; exact absurd h (by simp)
@@ -849,15 +883,14 @@ theorem place_toBaseCom (aenv : ArrEnv) (dim : Nat) :
             intro v hv k env0
             simp only []
             rw [hd v hv k env0, eval_cons_notFree o v k env0 aenv (hbind v hv)]
-          have := ih m'' (fun env => d env + o.eval env aenv) c ht2 hcf' hst hrf hd' h env off
+          have := ih m'' (fun env => d env + o.eval env aenv) c ht2 hcf' hst hd' h env off
           rw [this]
           show _ = Circ.toBaseCom aenv dim b env (off + d env + o.eval env aenv)
           rw [Nat.add_assoc]
   | ite p a b iha ihb =>
-      intro m d c hm hcf hst hrf hd h env off
+      intro m d c hm hcf hst hd h env off
       obtain ⟨hcfa, hcfb⟩ := hcf
       obtain ⟨hsta, hstb⟩ := hst
-      obtain ⟨hrfa, hrfb⟩ := hrf
       have hda : ∀ v ∈ Circ.loopBinders a, ∀ (k : Nat) (env : VarEnv), d ((v, k) :: env) = d env :=
         fun v hv => hd v (by simp only [Circ.loopBinders]; exact List.mem_append_left _ hv)
       have hdb : ∀ v ∈ Circ.loopBinders b, ∀ (k : Nat) (env : VarEnv), d ((v, k) :: env) = d env :=
@@ -870,13 +903,12 @@ theorem place_toBaseCom (aenv : ArrEnv) (dim : Nat) :
         | some b' =>
             rw [Circ.place, ha, hb] at h
             simp only [Option.some.injEq] at h; subst h
-            simp only [Circ.toBaseCom, iha m d a' hm hcfa hsta hrfa hda ha env off,
-              ihb m d b' hm hcfb hstb hrfb hdb hb env off]
+            simp only [Circ.toBaseCom, iha m d a' hm hcfa hsta hda ha env off,
+              ihb m d b' hm hcfb hstb hdb hb env off]
   | seq a b iha ihb =>
-      intro m d c hm hcf hst hrf hd h env off
+      intro m d c hm hcf hst hd h env off
       obtain ⟨hcfa, hcfb⟩ := hcf
       obtain ⟨hsta, hstb⟩ := hst
-      obtain ⟨hrfa, hrfb⟩ := hrf
       have hda : ∀ v ∈ Circ.loopBinders a, ∀ (k : Nat) (env : VarEnv), d ((v, k) :: env) = d env :=
         fun v hv => hd v (by simp only [Circ.loopBinders]; exact List.mem_append_left _ hv)
       have hdb : ∀ v ∈ Circ.loopBinders b, ∀ (k : Nat) (env : VarEnv), d ((v, k) :: env) = d env :=
@@ -889,10 +921,10 @@ theorem place_toBaseCom (aenv : ArrEnv) (dim : Nat) :
         | some b' =>
             rw [Circ.place, ha, hb] at h
             simp only [Option.some.injEq] at h; subst h
-            simp only [Circ.toBaseCom, iha m d a' hm hcfa hsta hrfa hda ha env off,
-              ihb m d b' hm hcfb hstb hrfb hdb hb env off]
+            simp only [Circ.toBaseCom, iha m d a' hm hcfa hsta hda ha env off,
+              ihb m d b' hm hcfb hstb hdb hb env off]
   | forRange v lo hi b ih =>
-      intro m d c hm hcf hst hrf hd h env off
+      intro m d c hm hcf hst hd h env off
       have hdb : ∀ w ∈ Circ.loopBinders b, ∀ (k : Nat) (env : VarEnv), d ((w, k) :: env) = d env :=
         fun w hw => hd w (by simp only [Circ.loopBinders]; exact List.mem_cons_of_mem _ hw)
       cases hb : Circ.place m b with
@@ -903,10 +935,10 @@ theorem place_toBaseCom (aenv : ArrEnv) (dim : Nat) :
           simp only [Circ.toBaseCom]
           refine foldl_congr_fn _ _ ?_ _ _
           intro acc k
-          rw [ih m d b' hm hcf hst hrf hdb hb ((v, lo.eval env aenv + k) :: env) off,
+          rw [ih m d b' hm hcf hst hdb hb ((v, lo.eval env aenv + k) :: env) off,
               hd v (by simp only [Circ.loopBinders]; exact List.mem_cons_self) _ env]
   | forRangeH v lo hi b ih =>
-      intro m d c hm hcf hst hrf hd h env off
+      intro m d c hm hcf hst hd h env off
       have hdb : ∀ w ∈ Circ.loopBinders b, ∀ (k : Nat) (env : VarEnv), d ((w, k) :: env) = d env :=
         fun w hw => hd w (by simp only [Circ.loopBinders]; exact List.mem_cons_of_mem _ hw)
       cases hb : Circ.place m b with
@@ -917,10 +949,10 @@ theorem place_toBaseCom (aenv : ArrEnv) (dim : Nat) :
           simp only [Circ.toBaseCom]
           refine foldr_congr_fn _ _ ?_ _ _
           intro k acc
-          rw [ih m d b' hm hcf hst hrf hdb hb ((v, lo.eval env aenv + k) :: env) off,
+          rw [ih m d b' hm hcf hst hdb hb ((v, lo.eval env aenv + k) :: env) off,
               hd v (by simp only [Circ.loopBinders]; exact List.mem_cons_self) _ env]
   | forRangeDown v hi b ih =>
-      intro m d c hm hcf hst hrf hd h env off
+      intro m d c hm hcf hst hd h env off
       have hdb : ∀ w ∈ Circ.loopBinders b, ∀ (k : Nat) (env : VarEnv), d ((w, k) :: env) = d env :=
         fun w hw => hd w (by simp only [Circ.loopBinders]; exact List.mem_cons_of_mem _ hw)
       cases hb : Circ.place m b with
@@ -931,7 +963,7 @@ theorem place_toBaseCom (aenv : ArrEnv) (dim : Nat) :
           simp only [Circ.toBaseCom]
           refine foldl_congr_fn _ _ ?_ _ _
           intro acc k
-          rw [ih m d b' hm hcf hst hrf hdb hb ((v, k) :: env) off,
+          rw [ih m d b' hm hcf hst hdb hb ((v, k) :: env) off,
               hd v (by simp only [Circ.loopBinders]; exact List.mem_cons_self) _ env]
 
 /-- ★★★ **`embed` IS A WIRE MAP — the migration theorem, at the shift map.**
@@ -940,15 +972,23 @@ theorem place_toBaseCom (aenv : ArrEnv) (dim : Nat) :
     and at every accumulated offset.  Both `Option`s, so a `none` on one side forces a `none` on
     the other: this is not "they agree where both are defined".
 
-    ⚠⚠ **`hrf : RecordFree b` IS NEW (2026-08-18) AND NARROWS THE CLAIM TO THE RECORD-FREE
-    FRAGMENT.**  The unrestricted statement is FALSE — `canonical_rail_refutes_the_migration` (§5)
-    exhibits a `b` with a `cif` whose two lowerings are DIFFERENT `BaseCom` terms (they branch on
-    different wires), and `runAt_rail_refutes_the_migration` shows the same body separating in a
-    QUBIT, so the disagreement is observable and not a renaming. -/
+    ⚠⚠⚠ **`hrf : RecordFree b` IS GONE — 2026-08-31.  THE CLAIM IS UNRESTRICTED AGAIN, AND THAT
+    IS THE POINT OF THIS FILE'S HISTORY.**
+
+    It was added on 2026-08-18 with the note "the unrestricted statement is FALSE —
+    `canonical_rail_refutes_the_migration` exhibits a `b` with a `cif` whose two lowerings are
+    DIFFERENT `BaseCom` terms".  The observation was right; the fragment was the wrong repair.  The
+    disagreement was between `Circ.place`, which shifted a record slot, and the other three rails,
+    which never did.  `Circ.place` was fixed, so **a MEASURING body is now inside the transport**
+    and §5's witness is a `rfl` in the accepting direction.
+
+    ★ THIS IS THE `@ map` TRANSPORT FOR MEASURING CALLEES.  `EmbedOuterRelabel`'s route to a
+    channel runs through `straightLine`, which REJECTS `.measure`/`.cif`; this one never mentions a
+    `Gate`, so it carries a `measure` and a `when c[…]` like any other node. -/
 theorem embed_is_a_wire_map (aenv : ArrEnv) (dim : Nat) (o : GExpr) (b c : Circ)
     (hidx : idxVar ∉ o.freeVars [])
     (hbind : ∀ v ∈ Circ.loopBinders b, v ∉ o.freeVars [])
-    (hcf : EmbedsCaptureFree b) (hst : CtrlArmStable b) (hrf : RecordFree b)
+    (hcf : EmbedsCaptureFree b) (hst : CtrlArmStable b)
     (h : Circ.place (MapExpr.shift o) b = some c) (env : VarEnv) (off : Nat) :
     c.toBaseCom aenv dim env off = (Circ.embed o b).toBaseCom aenv dim env off := by
   have hd : ∀ v ∈ Circ.loopBinders b, ∀ (k : Nat) (env : VarEnv),
@@ -956,7 +996,7 @@ theorem embed_is_a_wire_map (aenv : ArrEnv) (dim : Nat) (o : GExpr) (b c : Circ)
     intro v hv k env0
     exact eval_cons_notFree o v k env0 aenv (hbind v hv)
   have := place_toBaseCom aenv dim b (MapExpr.shift o) (fun env => o.eval env aenv) c
-    (shift_translates aenv o hidx) hcf hst hrf hd h env off
+    (shift_translates aenv o hidx) hcf hst hd h env off
   rw [this]
   rfl
 
@@ -981,9 +1021,16 @@ def rdBody : Circ := Circ.cif (GExpr.lit 0) (Circ.X (GExpr.lit 1))
 /-- `slot 0 := wire 3`, run BEFORE the embedded body, so slot 0 already carries a value. -/
 def preM : Circ := Circ.measure (GExpr.lit 3) (GExpr.lit 0)
 
-/-- The placed body, written out.  ⚠ NOT the identity: both the wire AND the classical slot moved. -/
+/-- The placed body, written out.
+
+⚠⚠ **RE-SIGNED 2026-08-31.**  This used to read
+`cif (5 + 0) (X (5 + 1))` — the classical slot moved with the wire, because `Circ.place`'s `cif`
+arm mapped it.  It no longer does: a placement addresses QUBITS, and the record namespace is
+global (`Audit/PlacementFixesRecords.lean`).  So the guard stays at slot `0` and only the wire
+moves.  ★ That is the whole point of this section changing sign — see the note above `place_rdBody`
+below. -/
 def plcRdBody : Circ :=
-  Circ.cif (GExpr.add (GExpr.lit 5) (GExpr.lit 0)) (Circ.X (GExpr.add (GExpr.lit 5) (GExpr.lit 1)))
+  Circ.cif (GExpr.lit 0) (Circ.X (GExpr.add (GExpr.lit 5) (GExpr.lit 1)))
 
 def embRd : Circ := Circ.seq preM (Circ.embed (GExpr.lit 5) rdBody)
 def plcRd : Circ := Circ.seq preM plcRdBody
@@ -991,15 +1038,18 @@ def plcRd : Circ := Circ.seq preM plcRdBody
 /-- ANTI-VACUITY 1 — the placement SUCCEEDS, and this is the term it produces. -/
 theorem place_rdBody : Circ.place (MapExpr.shift (GExpr.lit 5)) rdBody = some plcRdBody := rfl
 
-/-- ANTI-VACUITY 2 — the placement is NOT the identity: it moved the classical slot as well as the
-    wire, which is precisely the step the `runAt` rail refuses (below). -/
-theorem place_rdBody_moves_the_slot : plcRdBody ≠ rdBody := by
+/-- ANTI-VACUITY 2 — the placement is still NOT the identity: the WIRE moved.
+
+⚠⚠ **RE-SIGNED 2026-08-31.**  This used to be `place_rdBody_moves_the_slot`, and its proof read the
+GUARD (`5 + 0` vs `0`).  A placement no longer touches a record slot, so the guard is now equal on
+both sides and the witness is the BODY's wire instead. -/
+theorem place_rdBody_moves_the_wire_not_the_slot : plcRdBody ≠ rdBody := by
   intro h
-  have h1 : Circ.cif (GExpr.add (GExpr.lit 5) (GExpr.lit 0))
-              (Circ.X (GExpr.add (GExpr.lit 5) (GExpr.lit 1)))
+  have h1 : Circ.cif (GExpr.lit 0) (Circ.X (GExpr.add (GExpr.lit 5) (GExpr.lit 1)))
             = Circ.cif (GExpr.lit 0) (Circ.X (GExpr.lit 1)) := h
-  injection h1 with hc _
-  exact GExpr.noConfusion hc
+  injection h1 with _ hb
+  injection hb with hw
+  exact GExpr.noConfusion hw
 
 /-- ANTI-VACUITY 3 — the lowering is DEFINED on both sides, so §4's equation is not `none = none`. -/
 theorem embRd_lowers : ∃ x, embRd.toBaseCom [] 8 [] 0 = some x := ⟨_, rfl⟩
@@ -1013,32 +1063,33 @@ theorem embRd_lowering :
       = some (Com.useq (Com.meas 3 (Com.embedU (BaseUCom.X 0)) Com.cskip)
                        (Com.meas 0 (Com.embedU (BaseUCom.X 6)) Com.cskip)) := rfl
 
-/-- ★ …and the placed side.  ⚠ SAME QUBIT (`X 6`), DIFFERENT RECORD (`meas 5` vs `meas 0`):
-    `place` moved the slot by the offset and `toBaseCom` does not move it back. -/
+/-- ★ …and the placed side.  ⚠⚠ **RE-SIGNED 2026-08-31: IT IS NOW THE SAME TERM.**  This used to
+read `Com.meas 5` — `place` moved the slot by the offset and `toBaseCom` did not move it back.
+`place` no longer moves it, so both sides branch on record `0`, the one `preM` wrote. -/
 theorem plcRd_lowering :
     plcRd.toBaseCom [] 8 [] 0
       = some (Com.useq (Com.meas 3 (Com.embedU (BaseUCom.X 0)) Com.cskip)
-                       (Com.meas 5 (Com.embedU (BaseUCom.X 6)) Com.cskip)) := rfl
+                       (Com.meas 0 (Com.embedU (BaseUCom.X 6)) Com.cskip)) := rfl
 
-/-- ⚠⚠ **THE CANONICAL RAIL REFUTES THE MIGRATION — THIS THEOREM REPLACES `canonical_rail_accepts`,
-    WHICH IS NOW FALSE.**
+/-- ⚠⚠⚠ **THE CANONICAL RAIL NOW *ACCEPTS* THE MIGRATION ON A RECORD-CARRYING BODY — 2026-08-31.**
 
-    Before 2026-08-18 the statement here was
-        `canonical_rail_accepts : plcRd.toBaseCom [] 8 [] 0 = embRd.toBaseCom [] 8 [] 0 := rfl`
-    and it held because `toBaseCom` shifted a `cif`'s slot by `off` exactly as `Circ.place` maps
-    it.  `toBaseCom` no longer shifts it.  `embRd_lowering` / `plcRd_lowering` above pin the two
-    terms: the `X 6` agrees — `embed` and `place` DO agree on QUBITS — and the branch wire is
-    `meas 0` against `meas 5`.  That is the whole content of the new `RecordFree` side condition. -/
-theorem canonical_rail_refutes_the_migration :
-    plcRd.toBaseCom [] 8 [] 0 ≠ embRd.toBaseCom [] 8 [] 0 := by
-  intro h
-  have hslot := congrArg
-    (fun (x : Option (BaseCom 8)) =>
-      match x with
-      | some (Com.useq _ (Com.meas s _ _)) => s
-      | _                                  => 99) h
-  have h5 : (5 : Nat) = 0 := hslot
-  omega
+This slot held `canonical_rail_refutes_the_migration`, and before that `canonical_rail_accepts`.
+The history is the point, so all three readings are recorded:
+
+* originally ACCEPTS, because `toBaseCom` shifted a `cif`'s slot by `off` exactly as `Circ.place`
+  mapped it;
+* 2026-08-18 REFUTES, because `toBaseCom` stopped shifting it while `Circ.place` still did — which
+  is what forced §4's `RecordFree` side condition;
+* 2026-08-31 ACCEPTS again, because **`Circ.place` stopped shifting it too**.  A placement
+  addresses QUBITS; the record namespace is global.  See `Audit/PlacementFixesRecords.lean` for the
+  enforcement, and `70_Gidney2025.prog:732` for the live site the old behaviour corrupted.
+
+★ `embRd_lowering` / `plcRd_lowering` pin the two terms: `X 6` on both (they always agreed on
+qubits) and now `meas 0` on both.  ⚠ §4's `RecordFree b` side condition is therefore no longer
+forced by this witness; it is left in place because REMOVING it is a separate claim about every
+body, not about this one. -/
+theorem canonical_rail_accepts_the_migration :
+    plcRd.toBaseCom [] 8 [] 0 = embRd.toBaseCom [] 8 [] 0 := rfl
 
 /-! ### THE POSITIVE INSTANCE, ON A RECORD-FREE BODY
 
@@ -1080,15 +1131,41 @@ theorem canonical_rail_accepts_record_free :
   rfl
 
 /-- …and it is §4's theorem that says so, not a coincidence of this instance: every side
-    condition — including the new `RecordFree` — discharges. -/
+    condition discharges.  ⚠ 2026-08-31: there are now THREE, not four — the `RecordFree` argument
+    was removed with the hypothesis. -/
 theorem migration_theorem_applies :
     plcFreeBody.toBaseCom [] 8 [] 0 = (Circ.embed (GExpr.lit 5) freeBody).toBaseCom [] 8 [] 0 :=
   embed_is_a_wire_map [] 8 (GExpr.lit 5) freeBody plcFreeBody
     (by simp [GExpr.freeVars]) (by intro v _; simp [GExpr.freeVars])
-    ⟨trivial, trivial⟩ ⟨trivial, trivial⟩ ⟨trivial, trivial⟩ place_freeBody [] 0
+    ⟨trivial, trivial⟩ ⟨trivial, trivial⟩ place_freeBody [] 0
 
-/-- ⚠ AND THE NEW SIDE CONDITION IS LOAD-BEARING: the body §4 used to cover is REJECTED by it. -/
-theorem recordFree_rejects_rdBody : ¬ RecordFree rdBody := by intro h; exact h.elim
+/-- ⚠⚠⚠ **THE GAP CLOSES HERE — 2026-08-31.**  This slot held `recordFree_rejects_rdBody`, whose
+    docstring read "AND THE NEW SIDE CONDITION IS LOAD-BEARING: the body §4 used to cover is
+    REJECTED by it."  `rdBody` is `cif (lit 0) (X (lit 1))` — a RECORD-READING body, the exact shape
+    `straightLine` also refuses.  §4 covers it again, so the transport is stated and PROVED on a
+    body that reads a classical slot.
+
+    ★ This is the theorem the whole `@ map` question turned on: a placed callee that measures or
+    reads `when c[…]` now has a lowering identity, hence a channel identity, without any fragment
+    hypothesis. -/
+theorem migration_covers_a_record_reading_body :
+    plcRdBody.toBaseCom [] 8 [] 0 = (Circ.embed (GExpr.lit 5) rdBody).toBaseCom [] 8 [] 0 :=
+  embed_is_a_wire_map [] 8 (GExpr.lit 5) rdBody plcRdBody
+    (by simp [GExpr.freeVars]) (by intro v _; simp [GExpr.freeVars])
+    trivial trivial place_rdBody [] 0
+
+/-- ★★★ …and on a body that WRITES a record: a bare `measure`.  Both `Circ.place` arms the fix
+touched are therefore covered by §4, not just the read one. -/
+theorem migration_covers_a_record_writing_body :
+    (Circ.measure (GExpr.add (GExpr.lit 5) (GExpr.lit 3)) (GExpr.lit 0)).toBaseCom [] 8 [] 0
+      = (Circ.embed (GExpr.lit 5) preM).toBaseCom [] 8 [] 0 :=
+  embed_is_a_wire_map [] 8 (GExpr.lit 5) preM _
+    (by simp [GExpr.freeVars]) (by intro v _; simp [GExpr.freeVars])
+    trivial trivial rfl [] 0
+
+/-- ⚠ The OLD fact is kept: `rdBody` really does fail `RecordFree`.  That is what makes the theorem
+    above a genuine widening rather than a restatement. -/
+theorem recordFree_still_rejects_rdBody : ¬ RecordFree rdBody := by intro h; exact h.elim
 
 /-! ### ANTI-VACUITY 4 — the LOOP case, which is the only one that is not `rfl`-shaped
 
@@ -1114,7 +1191,7 @@ theorem loop_migration_holds :
       = (Circ.embed (GExpr.lit 5) loopBody).toBaseCom [] 16 [] 0 :=
   embed_is_a_wire_map [] 16 (GExpr.lit 5) loopBody _
     (by simp [GExpr.freeVars]) (by intro v _; simp [GExpr.freeVars])
-    (by trivial) (by trivial) (by trivial) place_loopBody [] 0
+    (by trivial) (by trivial) place_loopBody [] 0
 
 /-! ### ⚠ THE RAILS THAT REFUTE IT — ALL THREE, SINCE 2026-08-18
 
@@ -1129,33 +1206,27 @@ the record index; `canonical_rail_refutes_the_migration` above is the third memb
     body reads slot 0 — which `preM` filled — and the placed body reads slot 5, which is empty.
     Wire 6 is flipped on one side and not the other.
 
-    ⚠ THIS IS NOW THE CANONICAL RAIL'S BEHAVIOUR TOO, and that is the point: `toBaseCom`'s
-    `measure`/`cif` arms are the arm-for-arm image of these, so the three rails agree with each
-    other and all three refute the unrestricted migration.  What used to be a rail-transfer barrier
-    (`embed-slot-convention-splits-three-rails`) is now a uniform FRAGMENT barrier: `RecordFree`.
+    ⚠⚠⚠ **RE-SIGNED 2026-08-31 — ALL THREE RAILS NOW *AGREE*, AND THE FRAGMENT BARRIER IS GONE.**
 
-    ⇒ **The migration must NOT be applied to any term containing a `measure` or a `cif`,
-    on any rail.** -/
-theorem runAt_rail_refutes_the_migration :
-    Circ.runOn [] [] 8 8 embRd ≠ Circ.runOn [] [] 8 8 plcRd := by
-  intro h
-  have hl : Circ.runOn [] [] 8 8 embRd
-      = [false, false, false, true, false, false, true, false] := rfl
-  have hr : Circ.runOn [] [] 8 8 plcRd
-      = [false, false, false, true, false, false, false, false] := rfl
-  rw [hl, hr] at h
-  simp at h
+    This block used to read "the three rails agree with each other and all three refute the
+    unrestricted migration ⇒ the migration must NOT be applied to any term containing a `measure`
+    or a `cif`".  That was TRUE of the old `Circ.place`, whose `measure`/`cif` arms mapped the
+    RECORD SLOT as if it were a wire.  They no longer do (`Audit/PlacementFixesRecords.lean`), so
+    `place (shift o)` and `embed o` now do the same thing to a record-carrying body on every rail:
+    the qubit window slides, the record stays.
 
-/-- ⚠ **`denote` REFUTES IT TOO**, and for the same reason: its `embed` arm slides the QUBIT window
-    by `o` and passes the classical component `s.2` through untouched. -/
-theorem denote_rail_refutes_the_migration :
+    ★ The two theorems below were `runAt_rail_refutes_the_migration` and
+    `denote_rail_refutes_the_migration`.  They are kept, inverted, as the positive witnesses — the
+    refutation they used to carry is now the DEFECT record in `PlacementFixesRecords.lean`. -/
+theorem runAt_rail_accepts_the_migration :
+    Circ.runOn [] [] 8 8 embRd = Circ.runOn [] [] 8 8 plcRd := rfl
+
+/-- ⚠ **`denote` AGREES TOO**, for the same reason: its `embed` arm slides the QUBIT window by `o`
+and passes the classical component `s.2` through untouched — which is now exactly what `place`
+does. -/
+theorem denote_rail_accepts_the_migration :
     (Circ.denote [] [] embRd (fun j => j == 3, fun _ => false)).1 6
-      ≠ (Circ.denote [] [] plcRd (fun j => j == 3, fun _ => false)).1 6 := by
-  intro h
-  have hl : (Circ.denote [] [] embRd (fun j => j == 3, fun _ => false)).1 6 = true := rfl
-  have hr : (Circ.denote [] [] plcRd (fun j => j == 3, fun _ => false)).1 6 = false := rfl
-  rw [hl, hr] at h
-  exact Bool.noConfusion h
+      = (Circ.denote [] [] plcRd (fun j => j == 3, fun _ => false)).1 6 := rfl
 
 /-- ⚠ CONTROL FOR THE CONTROL: with a body that reads NO classical slot, `runAt` agrees.  So the
     refutation above is attributable to the classical-slot convention and to nothing else. -/
@@ -1280,24 +1351,26 @@ the tree is `Com.embedU`, a constructor of the target IR that this refactor does
 #verify_clean FormalRV.QParam.EmbedMap.place_toBaseCom
 #verify_clean FormalRV.QParam.EmbedMap.embed_is_a_wire_map
 #verify_clean FormalRV.QParam.EmbedMap.place_rdBody
-#verify_clean FormalRV.QParam.EmbedMap.place_rdBody_moves_the_slot
+#verify_clean FormalRV.QParam.EmbedMap.place_rdBody_moves_the_wire_not_the_slot
 #verify_clean FormalRV.QParam.EmbedMap.embRd_lowers
 #verify_clean FormalRV.QParam.EmbedMap.plcRd_lowers
 #verify_clean FormalRV.QParam.EmbedMap.embRd_lowering
 #verify_clean FormalRV.QParam.EmbedMap.plcRd_lowering
-#verify_clean FormalRV.QParam.EmbedMap.canonical_rail_refutes_the_migration
+#verify_clean FormalRV.QParam.EmbedMap.canonical_rail_accepts_the_migration
 #verify_clean FormalRV.QParam.EmbedMap.place_freeBody
 #verify_clean FormalRV.QParam.EmbedMap.place_freeBody_moves_the_wires
 #verify_clean FormalRV.QParam.EmbedMap.freeBody_lowers
 #verify_clean FormalRV.QParam.EmbedMap.plcFreeBody_lowers
 #verify_clean FormalRV.QParam.EmbedMap.canonical_rail_accepts_record_free
-#verify_clean FormalRV.QParam.EmbedMap.recordFree_rejects_rdBody
+#verify_clean FormalRV.QParam.EmbedMap.recordFree_still_rejects_rdBody
 #verify_clean FormalRV.QParam.EmbedMap.migration_theorem_applies
+#verify_clean FormalRV.QParam.EmbedMap.migration_covers_a_record_reading_body
+#verify_clean FormalRV.QParam.EmbedMap.migration_covers_a_record_writing_body
 #verify_clean FormalRV.QParam.EmbedMap.place_loopBody
 #verify_clean FormalRV.QParam.EmbedMap.loopBody_lowers
 #verify_clean FormalRV.QParam.EmbedMap.loop_migration_holds
-#verify_clean FormalRV.QParam.EmbedMap.runAt_rail_refutes_the_migration
-#verify_clean FormalRV.QParam.EmbedMap.denote_rail_refutes_the_migration
+#verify_clean FormalRV.QParam.EmbedMap.runAt_rail_accepts_the_migration
+#verify_clean FormalRV.QParam.EmbedMap.denote_rail_accepts_the_migration
 #verify_clean FormalRV.QParam.EmbedMap.runAt_rail_agrees_without_a_classical_read
 #verify_clean FormalRV.QParam.EmbedMap.ctrlArm_rejects_embed_over_Rz
 #verify_clean FormalRV.QParam.EmbedMap.ctrlArm_admits_frozen_stage_two

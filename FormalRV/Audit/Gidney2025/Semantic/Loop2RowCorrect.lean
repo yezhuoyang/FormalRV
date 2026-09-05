@@ -21,6 +21,7 @@
   No `sorry`, no `axiom`, no `native_decide`.
 -/
 import FormalRV.Audit.Gidney2025.Semantic.Loop2FoldState
+import FormalRV.Audit.Gidney2025.HoareLoop2Core
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -31,9 +32,9 @@ open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.QParamSpec.QParamSpec (BasisFn writeBits SExpr Band Ctx Writer Space)
 open FormalRV.QParamSpec.QParamSpec.Meaning (basisOf specTriple)
-open FormalRV.QParamSpec.CorpusRail
-open FormalRV.QParamSpec.CorpusMxLCFold (foldMap)
-open FormalRV.QParamSpec.MeasAdder (bandMix)
+open FormalRV.QParamSpec.BasisRail
+open FormalRV.QParamSpec.BasisMxLCFold (foldMap)
+open FormalRV.Examples.MeasAdder.Spec (bandMix)
 open FormalRV.Audit.Gidney2025.ResourceProof (gDefs)
 open FormalRV.Audit.Gidney2025.Loop2Arith (loop2StepNat)
 open FormalRV.Audit.Gidney2025.Loop2LoopValue (gPyLoop2_value)
@@ -99,7 +100,7 @@ theorem writerCells_strided_const_mem (de : FormalRV.QParamSpec.QParamSpec.DefEn
       ∃ j, j < n ∧ p.1 = lo + st * j ∧ p.2 = bit := by
   intro p hp
   simp only [writerCells,
-    FormalRV.QParamSpec.CorpusStridedBand.wires_strided_q de FF cx LO HI ST lo hi st n
+    FormalRV.QParamSpec.BasisStridedBand.wires_strided_q de FF cx LO HI ST lo hi st n
       hlo hhi hst hst0 hn, List.mem_map] at hp
   obtain ⟨q, hq, rfl⟩ := hp
   obtain ⟨_, hlt, hget⟩ := List.mem_zipIdx hq
@@ -136,7 +137,7 @@ theorem gLoop2_correct (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
     (hsep : dlogBase + 3 * (D + 2) ≤ cb) :
     specTriple gL2Row gDefs (2 * (D - cl) + F + 6) c dim
       (comAsc (l2Cell dim D cl modulus dlogBase cb) (D - cl)) := by
-  refine FormalRV.QParamSpec.CorpusMeasAdder.specTriple_of_basis_mixture
+  refine FormalRV.Examples.MeasAdder.specTriple_of_basis_mixture
     gL2Row gDefs (2 * (D - cl) + F + 6) c dim _ l2Pre l2Post l2_assumes l2_ensures rfl ?_
   rw [l2_binders]
   intro x0v _
@@ -219,9 +220,9 @@ theorem gLoop2_correct (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
   refine Exists.intro (bandMix dim cb ((D - cl) * (D + cl - 2))
       (foldMap (l2F dlogBase D cl modulus) (D - cl)
         (writeBits (strideWires (dlogBase + 1) 3 D) x0v (fun _ => false))))
-    (And.intro (FormalRV.QParamSpec.CorpusMeasAdder.bandMix_conjT dim cb _ _)
+    (And.intro (FormalRV.Examples.MeasAdder.bandMix_conjT dim cb _ _)
       (And.intro ?_ ?_))
-  · refine FormalRV.QParamSpec.CorpusMeasAdder.bandMix_support dim cb _
+  · refine FormalRV.Examples.MeasAdder.bandMix_support dim cb _
       ((D - cl) * (D + cl - 2)) _ ?_
     intro h hh
     refine writer_proj_support gDefs (2 * (D - cl) + F + 6) cc dim _ rfl h ?_
@@ -234,7 +235,7 @@ theorem gLoop2_correct (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
         refine ⟨by omega, ?_⟩
         rw [e1, e2, hh (dlogBase + 3 * j) (by omega)]
         exact l2Fold_target_carry dlogBase D cl modulus D x0v j hcl hclD (le_refl D) hmd
-      · obtain ⟨j, hj, e1, e2⟩ := FormalRV.QParamSpec.CorpusStridedBand.writerCells_strided_mem
+      · obtain ⟨j, hj, e1, e2⟩ := FormalRV.QParamSpec.BasisStridedBand.writerCells_strided_mem
           gDefs _ cc _ _ _ _ (dlogBase + 1) (dlogBase + 3 * D + 1) 3 D
           ((List.range (D - cl)).foldl (fun x t => loop2StepNat cl modulus x (D - 1 - t)) x0v)
           (hLo1 _) (hHi1 _) (hSt _) (by omega) (by omega) hval q hq1
@@ -249,8 +250,9 @@ theorem gLoop2_correct (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
       exact l2Fold_target_helper dlogBase D cl modulus D x0v j hcl hclD (le_refl D) hmd
   · show c_eval (comAsc (l2Cell dim D cl modulus dlogBase cb) (D - cl))
         (pureOf dim (basisOf gDefs (2 * (D - cl) + F + 6) cc l2Pre (fun _ => false))) = _
-    rw [hbasis, ← l2LoopCom_eq_comAsc]
-    exact MxLC_gLoop2_full dim D cl modulus dlogBase cb hcl hclD hsep hdimreq _ hrec
+    rw [hbasis]
+    exact FormalRV.Audit.Gidney2025.HoareLoop2.loop dim D cl modulus dlogBase cb _
+      hcl hclD hsep hdimreq hrec _ rfl
 
 
 /-! ## §5 ★★★★★★★★ THE ROW AT THE ARTIFACT'S OWN CALL -/

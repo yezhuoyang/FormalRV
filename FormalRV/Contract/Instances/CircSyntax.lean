@@ -703,6 +703,10 @@ theorem eval_subst (σ : List (String × GExpr)) (env : VarEnv) (aenv : ArrEnv) 
   --   branches on the two SUBSTITUTED comparands, which the IHs already equate.
   | ifLt x y a b ihx ihy iha ihb =>
       simp only [GExpr.subst, GExpr.eval, ihx, ihy, iha, ihb]
+  -- ★ And so does a record band (`GExpr.recBand`, `00_GRAMMAR.md` §7): `subst` rewrites its three
+  --   index expressions and `eval` decodes from the SUBSTITUTED ones, which the IHs equate.
+  | recBand lo hi st ihlo ihhi ihst =>
+      simp only [GExpr.subst, GExpr.eval, ihlo, ihhi, ihst]
 
 /-- The same for predicates, so an `ite` guard transfers too. -/
 theorem eval_subst_pred (σ : List (String × GExpr)) (env : VarEnv) (aenv : ArrEnv) (q : GPred) :

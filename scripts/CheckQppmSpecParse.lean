@@ -41,10 +41,9 @@ open FormalRV.QParamSpec.QParamSpec.Parser
 open FormalRV.QParamSpec.Core
 open FormalRV.QParamSpecPPM.SourceSpecs
 
-def corpus : List String :=
-  [ "01_primer", "10_DJ", "20_Grover", "30_MeasAdder", "40_Lookup", "60_GE2021", "70_Gidney2025"
-  , "cuccaro", "gidney", "modmult"
-  , "ex_DJ", "ex_Grover", "ex_Lookup", "ex_MeasAdder" ]
+/-- ⚠⚠ WAS A HAND-WRITTEN 14 AGAINST AN EMITTER THAT WRITES 22 — so `50_Shor`, `ex_Shor`,
+`80_CainXu2026` and the `9x` ladder were measured by no gate.  `corpusUnits` is the one list. -/
+def corpus : List String := corpusUnits
 
 /-! ## §1 THE WALK — every name a parsed block would look up at evaluation time
 

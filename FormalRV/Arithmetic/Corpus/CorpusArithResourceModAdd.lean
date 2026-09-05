@@ -55,8 +55,9 @@
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
-import FormalRV.QParamSpec.Grover
-import FormalRV.QParamSpec.Corpus.Rail
+import FormalRV.Examples.Grover.GadgetSpec
+import FormalRV.QParamSpec.Basis.Rail
+open FormalRV.QParamSpec.BasisCostAlgebra
 
 namespace FormalRV.QParamSpec.CorpusArithResourceModAdd
 
@@ -64,8 +65,7 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam
-open FormalRV.QParamSpec.Grover (popcN popcN_succ sum_bitmask
-  cost_call_forRange_sum cost_call_forRange_const)
+open FormalRV.QParamSpec.BasisCostAlgebra (popcN popcN_succ sum_bitmask cost_call_forRange_sum cost_call_forRange_const)
 
 /-! ## §0 THE FILE, AS A PARSE -/
 

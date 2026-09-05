@@ -119,40 +119,87 @@ private def unbracket (s : String) : Option String :=
   let t := tr s
   if t.startsWith "[" && t.endsWith "]" then some (tr (dpe 1 (drp 1 t))) else none
 
-/-- `[q[E], q[E], …]`.  ⚠ `IdxExpr` contains no comma, so splitting on `,` is exact. -/
-def parseSites (s : String) : Option (List Site) := do
-  let inner ← unbracket s
-  if inner.isEmpty then some [] else
-  (inner.splitOn ",").mapM (fun e => do
-    let t := tr e
-    if !t.endsWith "]" then none else
-    -- ★ THE REGISTER LETTER IS PART OF THE SITE: `q` a logical code patch, `d` a physical data
-    --   qubit, `a` a physical syndrome ancilla.  `a[0]` and `d[0]` are DIFFERENT QUBITS in
-    --   different 0-based spaces, which is what lets `CNOT a[0], d[1]` read correctly and makes a
-    --   listing's LEVEL visible on every line instead of declared once at the top of a file.
-    let reg : Option Reg :=
-      if t.startsWith "q[" then some .patch
-      else if t.startsWith "d[" then some .data
-      else if t.startsWith "a[" then some .anc
-      else none
-    match reg with
-    | none => none
-    | some r => (parseIdx (tr (dpe 1 (drp 2 t)))).map (fun i => (⟨r, i⟩ : Site)))
+/-- **ONE SITE** — `data[E]`, `ancilla[E]`, `syndrome[E]`, or a collapsed RUN `data[lo:hi]`.
 
-/-- `[s[B:L], …]`.  ⚠ `IdxExpr` contains no colon, so splitting on `:` is exact. -/
-def parseBands (s : String) : Option (List RecordBand) := do
-  let inner ← unbracket s
-  if inner.isEmpty then some [] else
-  (inner.splitOn ",").mapM (fun e => do
-    let t := tr e
-    if t.startsWith "s[" && t.endsWith "]" then
-      match (tr (dpe 1 (drp 2 t))).splitOn ":" with
-      | [b, l] => do
+⚠⚠ THE REGISTER IS A WORD, NOT A LETTER, and there are no wrapping brackets around the list.
+`[a[0], d[1]]` was the older spelling; the compiler`s own note records the owner`s ruling —
+*"ONE NAME PER REGISTER, SPELLED OUT"* — and that the abbreviation `anc` is banned outright.
+
+★ THE SECOND ENDPOINT OF A RUN IS THE LAST INDEX — and so is a `RecordBand`s, since 2026-09-04.
+⚠ IT WAS A LENGTH THERE, and reading either as the other was a silent off-by-a-whole-band.  One
+  reading now covers both, so `parseSite` and `parseBand` differ only in which registers they
+  accept. -/
+def parseSite (t0 : String) : Option Site := do
+  let t0 := tr t0
+  -- ★ AN OPTIONAL LEADING PAULI: `Z data[0:8]`.  Only a frame operand carries one, but the
+  --   grammar is uniform — the reader does not need to know the opcode to read a site.
+  let (pa, t) : Option Nat × String :=
+    if t0.length > 2 && t0.get ⟨1⟩ == ' ' then
+      match pauliCode ((t0.take 1).toString) with
+      | some p => (some p, tr (drp 2 t0))
+      | none => (none, t0)
+    else (none, t0)
+  if !t.endsWith "]" then none else
+  let hit : Option (Reg × Nat) :=
+    if t.startsWith "data[" then some (.data, 5)
+    else if t.startsWith "ancilla[" then some (.anc, 8)
+    else if t.startsWith "syndrome[" then some (.syn, 9)
+    else none
+  match hit with
+  | none => none
+  | some (r, n) =>
+    let inner := tr (dpe 1 (drp n t))
+    match inner.splitOn ":" with
+    | [e] => (parseIdx (tr e)).map (fun x => (⟨r, x, none, pa⟩ : Site))
+    | [a, b] => do
+        let lo ← parseIdx (tr a)
+        let hi ← parseIdx (tr b)
+        some (⟨r, lo, some hi, pa⟩ : Site)
+    | _ => none
+
+/-- `data[0], ancilla[3:7]` — ⚠ `IdxExpr` contains no comma, so splitting on `,` is exact. -/
+def parseSites (s : String) : Option (List Site) :=
+  let inner := tr s
+  if inner.isEmpty then some [] else (inner.splitOn ",").mapM parseSite
+
+/-- **ONE RECORD BAND** — `syndrome[lo:hi]`, `c[lo:hi]`, or the one-bit `syndrome[i]`.
+
+⚠ THE BAND NAMES ITS REGISTER.  It was always printed `s[..]`, so a syndrome bit and an
+algorithm outcome shared one index space and only a cursor kept them apart.
+
+★★ THE SECOND ENDPOINT IS THE LAST INDEX, exactly as a site run's is.  It used to be a LENGTH,
+which is why the note on `parseSite` above warned that reading either as the other was a silent
+off-by-a-whole-band; there is now nothing to confuse, because `[a:b]` means `a .. b` on both.
+⚠ A BAND WITH NO COLON IS ONE BIT, not a parse error.  `syndrome[7]` is `⟨7, 7⟩` — the compiler
+  collapses a one-bit band to that spelling, and refusing it would reject 375 lines of `10_DJ`
+  alone. -/
+def parseBand (t0 : String) : Option RecordBand := do
+  let t := tr t0
+  if !t.endsWith "]" then none else
+  let hit : Option (CReg × Nat) :=
+    if t.startsWith "syndrome[" then some (.syndrome, 9)
+    else if t.startsWith "c[" then some (.c, 2)
+    else none
+  match hit with
+  | none => none
+  | some (r, n) =>
+    match (tr (dpe 1 (drp n t))).splitOn ":" with
+    | [e] => (parseIdx (tr e)).map (fun x => (⟨x, x, r⟩ : RecordBand))
+    | [b, h] => do
         let bi ← parseIdx (tr b)
-        let li ← parseIdx (tr l)
-        some (⟨bi, li⟩ : RecordBand)
-      | _ => none
-    else none)
+        let hn ← parseIdx (tr h)
+        some (⟨bi, hn, r⟩ : RecordBand)
+    | _ => none
+
+/-- ⚠ `IdxExpr` contains no colon, so splitting on `:` inside one band is exact. -/
+def parseBands (s : String) : Option (List RecordBand) :=
+  let inner := tr s
+  if inner.isEmpty then some [] else (inner.splitOn ",").mapM parseBand
+
+/-- `key=value`, value taken verbatim.  ⚠ REFUSES a key that is not there, rather than
+returning the whole field — a silent mis-read is what a `kv` helper exists to prevent. -/
+private def kvStr (key : String) (s : String) : Option String :=
+  if s.startsWith (key ++ "=") then some (drp (key.length + 1) s) else none
 
 /-- `key=value`, value a `Nat`. -/
 private def kvNat (key : String) (s : String) : Option Nat :=
@@ -172,19 +219,38 @@ some file contains would report success on that file and silently refuse the res
 def parseKind : List String → Option (SysOpKind × List String)
   | "gate1q" :: a :: rest             => (kvNat "gate" a).map (fun g => (.gate1q g, rest))
   | "gate2q" :: a :: rest             => (kvNat "gate" a).map (fun g => (.gate2q g, rest))
-  | "measure" :: a :: rest            => (kvNat "basis" a).map (fun b => (.measure b, rest))
-  | "transit" :: a :: rest            => (kvNat "channel" a).map (fun c => (.transit c, rest))
-  | "request_magic" :: a :: rest      => (kvNat "factory" a).map (fun f => (.requestMagic f, rest))
+  -- ⚠ `basis=X` / `basis=Z`, NOT `basis=1`.  A number required the reader to know a
+  --   convention the artifact never stated.
+  | "measure" :: a :: rest            =>
+      if a.startsWith "basis=" then (basisId (drp 6 a)).map (fun b => (.measure b, rest))
+      else none
+  -- ⚠ ONE FIELD, AND IT IS THE STATE.  It used to be `factory=`, carrying the state code under
+  -- a label that said factory — all 862 shipped lines printed `0`, so the two readings agreed by
+  -- coincidence.  There is no factory index at this layer at all: a factory is a virtual supply,
+  -- counted by `machine { factories: N }`, not a position an instruction names.
+  | "request_magic" :: a :: rest =>
+      match kvStr "state" a with
+      | some sn => (magicStateCode sn).map (fun s => (.requestMagic s, rest))
+      | none => none
   | "decode_syndrome" :: a :: rest    => (kvIdx "rounds" a).map (fun r => (.decodeSyndrome r, rest))
-  -- ★ `idle_extract  patches=E  rounds=E` — the SYSTEM layer's own instruction.  `.qec` has no such
-  --   statement by design: there, an `extract` is inserted deliberately for a lattice-surgery seam.
   | "idle_extract" :: a :: b :: rest  => do
       let p ← kvIdx "patches" a
       let r ← kvIdx "rounds" b
       some (.idleExtract p r, rest)
-  | "request_ancilla" :: rest         => some (.requestAncilla, rest)
-  | "alloc_ancilla" :: rest           => some (.allocAncilla, rest)
+  -- ⚠ THE COUNT IS PART OF THE INSTRUCTION: a patch is a RANGE of the one `ancilla`
+  --   register, so without it two allocations cannot be told apart from one.
+  | "request_ancilla" :: a :: rest    => (kvIdx "count" a).map (fun n => (.requestAncilla n, rest))
+  -- ★ THE ONLY WAY LIVENESS ENTERS THIS LAYER.  See `SysOpKind.releaseAncilla`.
+  | "release_ancilla" :: a :: rest    => (kvIdx "count" a).map (fun n => (.releaseAncilla n, rest))
+  | "ppm_rotate" :: a :: b :: c :: d :: rest => do
+      let e ← if a.startsWith "angle=pi/2^" then parseIdx (drp 11 a) else none
+      let m ← kvIdx "magic" b
+      let r ← kvIdx "rounds" c
+      let bt ← kvIdx "bits" d
+      some (.ppmRotate e m r bt, rest)
   | "route" :: rest                   => some (.route, rest)
+  -- ★ THE THREE THAT GIVE A RESOURCE BACK.  Without them `peak_routes` and `peak_qubits`
+  --   never come down, which is exactly the defect the compiler records at its own `R2.2`.
   | "pauli_frame_update" :: rest      => some (.pauliFrameUpdate, rest)
   -- ★ A GATE IS NAMED, AND THE NAME IS THE OPCODE: `H`, `CNOT`.  The numeric id survives only
   --   inside the IR, where the table lives; `gate1q gate=0` told a reader nothing.
@@ -195,54 +261,115 @@ def parseKind : List String → Option (SysOpKind × List String)
     | _, _ => none
   | _                                 => none
 
-/-- The optional clauses, in the order the printer emits them but read POSITION-FREELY: a listing
-that names `consumes` before `<-` is still read correctly, and a repeated clause is a refusal. -/
-private def parseClauses : List String → Option (List RecordBand × List RecordBand × List Site)
-  | [] => some ([], [], [])
-  | f :: rest => do
-    let (w, r, c) ← parseClauses rest
-    if f.startsWith "-> " then
-      if w.isEmpty then (parseBands (drp 3 f)).map (fun b => (b, r, c)) else none
-    else if f.startsWith "<- " then
-      if r.isEmpty then (parseBands (drp 3 f)).map (fun b => (w, b, c)) else none
-    else if f.startsWith "consumes " then
-      if c.isEmpty then (parseSites (drp 9 f)).map (fun s => (w, r, s)) else none
-    else none
+/-- **ONE INSTRUCTION LINE.**
 
-/-- **ONE INSTRUCTION LINE.** -/
+```
+@1375 ns  measure  basis=X  ancilla[abase]  -> syndrome[0:1]
+@8100 ns  syndrome[0:24] -> decode_syndrome  rounds=3
+@0 ns  request_magic  factory=0
+```
+
+⚠⚠ **THE ARROW ALWAYS POINTS RIGHT, SO A READ`S SOURCE IS ON THE LEFT OF THE OPCODE.**  The
+older dialect wrote `<- bands` on the right, which leaves the arrow pointing at nothing.  With
+the source on the left, *left is the source, right is the destination* is true of every line in
+the listing — a measurement`s `data[0]  -> c[0:1]` and a decoder`s alike.
+
+⚠ AN INSTRUCTION MAY NAME NO SITES AT ALL.  `request_magic  factory=0` draws from a supply and
+touches no qubit; refusing it (the older reader did, with *"instruction names no sites"*) makes
+every listing that schedules magic unreadable.
+
+⚠ `consumes` AND `adaptive=1` ARE GONE FROM THE GRAMMAR.  The owner`s ruling: *"There is no need
+to add `consumes data[0]` … anywhere for any resource."*  They said nothing the operand list did
+not.  The FIELDS survive on `SysOp` because the request and declaration checks count a consumed
+site as a USE. -/
 def parseOp (line : String) : Except String SysOp := do
   match fields (tr line) with
   | [] => .error "empty instruction"
-  | atField :: rest =>
+  | atField :: rest0 =>
     if !atField.startsWith "@" then .error s!"instruction must begin with `@`: `{line}`" else
     match parseTime (drp 1 atField) with
     | none => .error s!"bad start time `{atField}`"
     | some t =>
+      -- the READS clause, when present, is fused to the opcode field: `bands -> opcode`
+      let (reads, rest) : List RecordBand × List String :=
+        match rest0 with
+        | f :: tl =>
+          match f.splitOn " -> " with
+          | [bs, op] =>
+            match parseBands bs with
+            | some b => (b, op :: tl)
+            | none   => ([], rest0)
+          | _ => ([], rest0)
+        | [] => ([], rest0)
+      -- ★★★ **A DESTINATION MAY PRECEDE THE OPCODE, WHEN THE INSTRUCTION BURNS A WORKSPACE.**
+      --   Owner's form: `@t  ancilla[218:226] request_magic  state=|T>  with ancilla[227:1045]`
+      --   — the RESULT on the left, the workspace behind `with`.  `fields` splits on TWO spaces,
+      --   so a prefixed destination arrives fused to the opcode in one field, separated by one.
+      -- ⚠ SPLIT AT THE LAST SPACE, NOT THE FIRST: a site list may contain spaces (`a[0], a[1]`)
+      --   and an opcode may not, so the last token is the opcode and everything before it is the
+      --   destination.  Tried ONLY when the whole field is not itself an opcode, so no existing
+      --   line changes meaning.
+      let (preSites, rest) : List Site × List String :=
+        match rest with
+        | f :: tl =>
+          if (parseKind (f :: tl)).isSome then ([], rest)
+          else
+            match f.splitOn " " with
+            | [] => ([], rest)
+            | parts =>
+              let op := parts.getLast!
+              let pre := " ".intercalate (parts.dropLast)
+              match parseSites pre with
+              | some qs => if (parseKind (op :: tl)).isSome then (qs, op :: tl) else ([], rest)
+              | none => ([], rest)
+        | [] => ([], rest)
       match parseKind rest with
       | none => .error s!"unknown opcode in `{line}`"
-      | some (kind, rest') =>
-        -- ⚠ `adaptive=1` is OMITTED at its default, which keeps every listing written before the
-        --   field existed byte-identical.  ★ There is no space flag: the register is in the SITE.
-        let (adaptive, rest'') :=
-          match rest' with
-          | "adaptive=1" :: r => (true, r)
-          | r => (false, r)
-        match rest'' with
-        | [] => .error s!"instruction names no sites: `{line}`"
-        | sitesField :: clauses =>
-          match parseSites sitesField with
-          | none => .error s!"bad site list `{sitesField}`"
-          | some qs =>
-            match parseClauses clauses with
-            | none => .error s!"bad record/consumes clause in `{line}`"
-            | some (w, r, c) =>
-              .ok { kind := kind, qubits := qs, startAt := t,
-                    adaptive := adaptive, writes := w, reads := r, consumes := c }
-
-/-! ## §4. Blocks.
-
-⚠ INDENTATION IS THE DELIMITER, which is a decision the printer already made and documented: a
-body printed at its header's depth would leave the end of a loop unrecoverable. -/
+      | some (kind, tail) =>
+        -- what is left is at most a SITE LIST and at most one `-> bands` WRITES clause,
+        -- in that order.  Anything else is a refusal, by name.
+        -- ★ `with <sites>` — the WORKSPACE the instruction consumed while running.
+        let isWork : String → Bool := fun f => f.startsWith "with "
+        let workF := tail.filter isWork
+        let tail := tail.filter (fun f => !isWork f)
+        let isWrite : String → Bool := fun f => f.startsWith "-> "
+        let writesF := tail.filter isWrite
+        let sitesF  := tail.filter (fun f => !isWrite f)
+        if writesF.length > 1 then .error s!"two `->` clauses in `{line}`" else
+        if sitesF.length > 1 then .error s!"two site lists in `{line}`" else
+        match (sitesF.head?.map parseSites).getD (some []) with
+        | none => .error s!"bad site list `{sitesF.headD ""}`"
+        | some qs =>
+          match (writesF.head?.map (fun f => parseBands (drp 3 f))).getD (some []) with
+          | none => .error s!"bad record band `{writesF.headD ""}`"
+          | some w =>
+          match (workF.head?.map (fun f => parseSites (drp 5 f))).getD (some []) with
+          | none => .error s!"bad workspace site list `{workF.headD ""}`"
+          | some wk =>
+            -- ★★★ **AN ALLOCATION AND A RELEASE MUST NAME THE SET THEY MOVE.**
+            --
+            -- ⚠⚠ `count=` LIVES IN THE OPCODE FIELD AND THE SET LIVES IN THE OPERAND LIST, and
+            --   nothing required the operand list to be non-empty.  So `release_ancilla count=60`
+            --   with no site PARSED, and `peakLive` closed `qubits.map …` over an EMPTY list —
+            --   a release of sixty qubits that silently released none.  `request_ancilla` had the
+            --   same hole in the opening direction.
+            -- ★ THE TWO ARE SYMMETRIC BY CONSTRUCTION NOW: `request_ancilla count=N ancilla[b]`
+            --   opens `b … b+N-1` and `release_ancilla count=N ancilla[b]` closes the same range,
+            --   and NEITHER can be written without saying which range it is.
+            -- ⚠ MEASURED BEFORE ADDING IT: zero listings in the corpus carry a siteless
+            --   allocation, so this refuses nothing that exists — it closes the door before
+            --   something walks through it, which is the only time a gate like this is cheap.
+            match kind, qs with
+            | .requestAncilla _, [] =>
+                .error s!"`request_ancilla` names no ancilla — an allocation must say WHICH                           qubits it takes: `request_ancilla  count=N  ancilla[b]`.  In `{line}`"
+            | .releaseAncilla _, [] =>
+                .error s!"`release_ancilla` names no ancilla — a release must say WHICH qubits                           it returns, symmetrically with the allocation that took them:                           `release_ancilla  count=N  ancilla[b]`.  In `{line}`"
+            | _, _ =>
+            -- ⚠ A PREFIXED DESTINATION AND A TRAILING SITE LIST ARE THE SAME FIELD, so whichever
+            --   was written is the operand list.  An instruction cannot carry both.
+            .ok { kind := kind, qubits := (if preSites.isEmpty then qs else preSites),
+                  startAt := t, adaptive := false, writes := w, reads := reads,
+                  consumes := [], work := wk }
 
 /-- `for LO ≤ v < HI every P:` — the `.prog` loop form, with the system layer's period.
 
@@ -289,31 +416,65 @@ here it is also a DURATION, and a caller placing two calls back to back cannot c
 callee's body is written once at call-relative offsets.  `QParamSpecSys.gadgetSpansOK` holds the
 declaration to the body rather than trusting it. -/
 
-/-- `gadget NAME(f₁, …, f_k) spans <time>:` — the block header.
+/-- **THE DECLARED WIDTHS** — `[data: E, ancilla: E, c: E, syndrome: E]`.
 
-⚠ SPLIT ON THE FIRST `(` ONLY, exactly as `parseCall` does.  A formal cannot contain a parenthesis
-today, but a grammar whose correctness depends on that is one the next change breaks silently — and
-this is the second time on this rail that `splitOn "("` cutting at EVERY paren has cost a refusal. -/
-def parseGadgetHeader (l : String) : Option (String × List String × Time) := do
+⚠ `IdxExpr` contains no comma and no colon, so both splits are exact.  A missing key is a
+REFUSAL rather than a zero: a header that under-declares is exactly what the bounds check
+exists to catch, and defaulting it to `0` would make that check vacuous instead of failing. -/
+def parseTotals (inner : String) : Option Totals := do
+  let fs := (((tr inner).splitOn ",").map tr).filter (fun x => !x.isEmpty)
+  let kv ← fs.mapM (fun f =>
+    match f.splitOn ":" with
+    | [k, v] => (parseIdx (tr v)).map (fun e => (tr k, e))
+    | _ => none)
+  let get : String → Option IdxExpr := fun k => (kv.find? (fun q => q.1 == k)).map Prod.snd
+  let d ← get "data"
+  let a ← get "ancilla"
+  let c ← get "c"
+  let y ← get "syndrome"
+  some { data := d, ancilla := a, c := c, syndrome := y }
+
+/-- `gadget NAME[data: E, …](f₁, …, f_k) spans <time>:` — the block header.
+
+⚠⚠ THE WIDTH BRACKET COMES BEFORE THE FORMALS, as `.prog` and `.qec` write it.  It was once a
+SUFFIX at this layer (`gadget f(x) uses c: 8, …:`) — a different language, and the shape every
+reader that inspected the END of a header line tripped over.
+
+⚠ SPLIT ON THE FIRST `(` ONLY, exactly as `parseCall` does.  A formal cannot contain a
+parenthesis today, but a grammar whose correctness depends on that is one the next change breaks
+silently — and this is the third time on this rail that `splitOn "("` cutting at EVERY paren has
+cost a refusal. -/
+def parseGadgetHeader (l : String) : Option (String × List String × Time × Option Totals) := do
   let t := tr l
   if !(t.startsWith "gadget " && t.endsWith ":") then none else
-  -- `NAME(f₁, …) spans 348 µs`
   let core := tr (dpe 1 (drp 7 t))
   match core.splitOn " spans " with
   | [sig, spanS] => do
     let sp ← parseTime (tr spanS)
     let s := tr sig
     if !s.endsWith ")" then none else
-    match s.splitOn "(" with
-    | nm :: tl@(_ :: _) =>
-      let ps := String.intercalate "(" tl
-      let formals := (((dpe 1 ps).splitOn ",").map tr).filter (fun x => !x.isEmpty)
-      if (tr nm).isEmpty then none else
-      -- ⚠ A REPEATED FORMAL IS REFUSED.  `g(a, a)` would bind the second argument over the first
-      --   and read a plausible number from the wrong one — the mis-binding a COUNT cannot see.
-      if formals.eraseDups.length != formals.length then none else
-      some (tr nm, formals, sp)
-    | _ => none
+    -- ⚠ THE WIDTH BRACKET IS OPTIONAL, AND ABSENT IS NOT ZERO.  A hand-built listing that
+    --   declares no widths gets `none`, so the bounds check reports that there is NO
+    --   declaration to check against rather than passing every access as inside a
+    --   zero-width register.
+    let (nm, tt?, argsPart) : String × Option Totals × String :=
+      match s.splitOn "[" with
+      | [n0, restB] =>
+        match restB.splitOn "]" with
+        | [inner, ap] => (tr n0, parseTotals inner, tr ap)
+        | _ => (tr n0, none, "")
+      | _ =>
+        match s.splitOn "(" with
+        | n0 :: tl@(_ :: _) => (tr n0, none, "(" ++ String.intercalate "(" tl)
+        | _ => ("", none, "")
+    if nm.isEmpty then none else
+    if !(argsPart.startsWith "(" && argsPart.endsWith ")") then none else
+    let formals := (((tr (dpe 1 (drp 1 argsPart))).splitOn ",").map tr).filter (fun x => !x.isEmpty)
+    -- ⚠ A REPEATED FORMAL IS REFUSED.  `g(a, a)` would bind the second argument over the
+    --   first and read a plausible number from the wrong one - the mis-binding a COUNT
+    --   cannot see.
+    if formals.eraseDups.length != formals.length then none else
+    some (nm, formals, sp, tt?)
   | _ => none
 
 /-- `@<time>  call NAME(e₁, …, e_k)` — one call statement.
@@ -328,7 +489,12 @@ def parseCall (l : String) : Option (String × List IdxExpr × Time) := do
     if !atField.startsWith "@" then none else
     if !callField.startsWith "call " then none else
     let t ← parseTime (drp 1 atField)
-    let s := tr (drp 5 callField)
+    let s0 := tr (drp 5 callField)
+    -- ★ `call uncompute g(…)` IS A REVERSED CALL.  The AST convention is `!rev!g` — the
+    --   direction rides on the NAME, the one field of a call that survives substitution and
+    --   inlining — so the surface keyword is folded back into the name here and the printer
+    --   folds it out again.  Reader and printer are inverse or the round-trip fails.
+    let s := if s0.startsWith "uncompute " then "!rev!" ++ (s0.drop 10).toString else s0
     if !s.endsWith ")" then none else
     -- ⚠⚠ **SPLIT ON THE FIRST `(` ONLY.**  `splitOn "("` cuts at EVERY one, so an argument that
     --   needs parentheses — `9*(Qbase + 1)`, which `IdxExpr.fmt` emits whenever precedence demands
@@ -471,6 +637,8 @@ structure SysFile where
   ★ Order is load-bearing — see `parseBlockAcc`'s call arm. -/
   gadgets : List SysGadget := []
   body   : SysProg
+  /-- The program`s own declared widths, off its `program[…]:` header. -/
+  totals : Option Totals := none
   deriving Repr
 
 /-- The parameter point as an environment.  ⚠ A name the witness does not bind goes to `0`, which is
@@ -538,6 +706,10 @@ def isBodyLine (l : String) : Bool :=
   --   demand exceeds the machine it names.
   !t.isEmpty && !t.startsWith "#" && !t.startsWith "resource"
     && !t.startsWith "spec" && !t.startsWith "machine"
+    -- [!] `schedule` IS NOT ON THIS LIST, AND THAT IS DELIBERATE.  The `schedule { … }` block
+    --   was removed from the language on the owner`s decision; a line that opens one is
+    --   therefore not a declaration to skip but a statement that does not parse, and the
+    --   reader says so rather than ignoring it.
 
 /-! ## §5b. ★★ THE TOP LEVEL — `params`, `witness`, the gadget blocks, then the program.
 
@@ -565,6 +737,13 @@ private structure TopState where
   params  : List String := []
   witness : List (String × Nat) := []
   gadgets : List SysGadget := []
+  /-- The `program[data: …, ancilla: …, c: …, syndrome: …]:` header, once seen. -/
+  totals  : Option Totals := none
+  /-- ⚠ THE BODY`S INDENT DEPENDS ON WHETHER THAT HEADER IS THERE.  With it the body is a
+  BLOCK at depth 2, exactly like a gadget`s; without it the listing is header-less and the
+  body sits at 0.  Reading a depth-2 body at depth 0 finds NO statements and reports a
+  program that does nothing — green, and about nothing. -/
+  progIndent : Nat := 0
 
 /-- Read the sections that precede the program body, returning the unconsumed remainder.
 
@@ -602,17 +781,44 @@ private def readSections : Nat → List (Nat × String) → TopState →
     else if t.startsWith "gadget " then
       match parseGadgetHeader l with
       | none => .error s!"expected `gadget name(formals) spans <time>:`: `{t}`"
-      | some (nm, formals, span) =>
+      | some (nm, formals, span, tt) =>
         if st.gadgets.any (fun g => g.name == nm) then
           .error s!"gadget `{nm}` is declared twice" else
-        -- ★ THE BODY IS READ AGAINST THE GADGETS ALREADY DECLARED — never against itself, so a
-        --   gadget cannot call itself and expansion terminates structurally.
-        match parseBlockAcc st.gadgets f 2 rest [] with
+        -- ★★★ THE BODY IS READ AGAINST THE GADGETS ALREADY DECLARED **PLUS THIS ONE**.
+        --
+        -- ⚠⚠⚠ IT USED TO BE READ AGAINST `st.gadgets` ALONE, and the comment here said why: "a
+        --   gadget cannot call itself and expansion terminates structurally".  The termination
+        --   argument was real; the CONCLUSION was that two of the three papers in this repo could
+        --   not be read at all.  `unaryQROMSegCoh` — the address-decode tree of a unary QROM — calls
+        --   itself twice per level, in `60_GE2021.sysprog` (declared :2580, self-calls :3414 and
+        --   :3530) and in `80_CainXu2026.sysprog`.  Both files were REFUSED outright, which means
+        --   every obligation anyone believed they had discharged against those artifacts was
+        --   discharged against something this reader cannot parse.
+        --
+        -- ★ SELF-REFERENCE ONLY.  The stub carries this gadget's own name, formals and span, so a
+        --   self-call is arity-checked exactly like any other; a call to a gadget declared LATER is
+        --   still refused, so the call graph is still a DAG **plus self-loops**, and declaration
+        --   order still bounds every chain that does not close on itself.
+        -- ⚠ THE STUB'S BODY IS `.skip` AND IS NEVER READ: `parseBlockAcc` consults the table only
+        --   for the NAME and the ARITY.  It is `.skip` rather than the real body because the real
+        --   body is the thing being parsed.
+        -- ⚠⚠ WHAT THIS MOVES DOWNSTREAM, RECORDED HERE BECAUSE THIS LINE IS WHAT CAUSES IT:
+        --   `QParamSpecSys.resolveStep` may no longer inline every call — inlining a self-call does
+        --   not terminate.  `Spec.recursiveNames` is what stops it, and a residual call is priced
+        --   from the callee's DECLARED `spans`, which the emitter now solves as a closed form.
+        let selfStub : SysGadget := ⟨nm, formals, span, .skip, tt⟩
+        match parseBlockAcc (st.gadgets ++ [selfStub]) f 2 rest [] with
         | .error e => .error e
         | .ok (body, rest') =>
           if body.isEmpty then .error s!"gadget `{nm}` has an empty body" else
           readSections f rest'
-            { st with gadgets := st.gadgets ++ [⟨nm, formals, span, spine body⟩] }
+            { st with gadgets := st.gadgets ++ [⟨nm, formals, span, spine body, tt⟩] }
+    -- ★ `program[data: …, …]:` — the entry point`s own declaration, and the body BELOW it.
+    else if t.startsWith "program[" then
+      if !(t.endsWith "]:") then .error s!"expected `program[data: …, …]:`: `{t}`" else
+      match parseTotals (dpe 2 (drp 8 t)) with
+      | none => .error s!"expected `program[data: E, ancilla: E, c: E, syndrome: E]:`: `{t}`"
+      | some tt => .ok ({ st with totals := some tt, progIndent := 2 }, rest)
     else .ok (st, ls)
 
 /-- **THE READER.**  Comments, blanks and the `resource` block are dropped; the two header comments
@@ -626,9 +832,14 @@ def parseFile (src : String) : Except String SysFile :=
   match readSections (ls.length + 1) ls {} with
   | .error e => .error e
   | .ok (st, rest) =>
-    match parseBlock st.gadgets (rest.length + 1) 0 rest with
+    -- [!] THE BODY'S INDENT IS THE ONE ITS HEADER IMPLIES.  `parseBlock`'s `ind` is the
+    --   body's OWN depth - a gadget body passes 2 - so a `program[...]:` body passes 2 and a
+    --   header-less listing passes 0.  Reading a depth-2 body at any other depth finds NO
+    --   statements and yields a program that does nothing, silently.
+    match parseBlock st.gadgets (rest.length + 1) st.progIndent rest with
     | .error e => .error e
-    | .ok (stmts, []) => .ok ⟨header, st.params, st.witness, st.gadgets, spine stmts⟩
+    | .ok (stmts, []) =>
+        .ok ⟨header, st.params, st.witness, st.gadgets, spine stmts, st.totals⟩
     | .ok (_, (_, l) :: _) => .error s!"trailing text at `{tr l}`"
 
 /-- The program only. -/
@@ -734,12 +945,25 @@ def prettyFile (f : SysFile) : String :=
     if f.witness.isEmpty then [] else
     ["witness " ++ String.intercalate ", " (f.witness.map (fun b => b.1 ++ "=" ++ toString b.2))]
   let gadgetBlocks := f.gadgets.map (fun g =>
-    "gadget " ++ g.name ++ "(" ++ String.intercalate ", " g.formals ++ ")"
+    "gadget " ++ g.name ++ (g.totals.map Totals.pretty).getD ""
+      ++ "(" ++ String.intercalate ", " g.formals ++ ")"
       ++ " spans " ++ g.span.pretty ++ ":\n"
       -- ⚠ `prettySafe` ON THE BODY, THEN RE-INDENTED — not `prettyAt 2`, which is the per-`seq`-node
       --   recursion that overflows the stack on a large block.  The indent is applied line by line.
       ++ String.intercalate "\n" (g.body.prettyLines.map (fun l => "  " ++ l)))
-  String.intercalate "\n" (paramLine ++ witnessLine ++ gadgetBlocks ++ [f.body.prettySafe])
+  -- * THE PROGRAM HEADER AND ITS INDENTED BODY - the same shape a gadget block has.
+  --   [!] Without it the entry point declares NO widths, and the bounds check has nothing
+  --       to check an access against.
+  -- ⚠ A LISTING WITHOUT A `program[…]:` HEADER RE-PRINTS WITHOUT ONE.  Emitting `program:`
+  --   for it would add a line the source never had, and `#sys_roundtrip` is an equality on
+  --   TEXT - the reprint would be one line longer on every hand-built listing.
+  let progBlock :=
+    match f.totals with
+    | none => f.body.prettySafe
+    | some tt =>
+        "program" ++ tt.pretty ++ ":\n"
+          ++ String.intercalate "\n" (f.body.prettyLines.map (fun l => "  " ++ l))
+  String.intercalate "\n" (paramLine ++ witnessLine ++ gadgetBlocks ++ [progBlock])
 
 /-! ## §6. ⚠ THE ASSOCIATIVITY NORMAL FORM — what the text CANNOT carry.
 

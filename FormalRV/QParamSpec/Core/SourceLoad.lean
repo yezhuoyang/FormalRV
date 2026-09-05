@@ -29,7 +29,7 @@ in this tree sat under `Exercise/programs/`: a `.prog` beside the algorithm it d
 `FormalRV/Shor/Program/…` or `FormalRV/Audit/…`, was **unnameable by construction**.
 
 Order is REPO-ROOT-FIRST so a new caller writes the honest path it can see in the file tree; the
-`Exercise/` fallback keeps the five shipped call sites (`prog_def dj from "programs/DJ.prog"`)
+`Exercise/` fallback keeps the five shipped call sites (`prog_def dj from "FormalRV/Examples/DJ/DJ.prog"`)
 working with no edit.
 
 ⚠ **A MISS NAMES BOTH CANDIDATES.**  Falling back silently would report "file not found" against
@@ -38,9 +38,11 @@ nothing looks like a binding that read something. -/
 def resolveProgPath (p : String) : IO System.FilePath := do
   let direct : System.FilePath := p
   if ← direct.pathExists then return direct
-  let alt : System.FilePath := "Exercise/" ++ p
+  -- ⚠ THE FALLBACK USED TO BE `"Exercise/" ++ p`.  That suite now lives under
+  --   `FormalRV/Examples/<Name>/`, so the old prefix resolves to nothing.
+  let alt : System.FilePath := "FormalRV/Examples/" ++ p
   if ← alt.pathExists then return alt
-  throw <| IO.userError s!"no such `.prog` file: tried `{p}` and `Exercise/{p}`, both relative to \
+  throw <| IO.userError s!"no such `.prog` file: tried `{p}` and `FormalRV/Examples/{p}`, both relative to \
     the repo root (the CWD `lake` runs in).  Give a repo-root-relative path."
 
 /-- ★★★★★ **`use <file>` — `00_GRAMMAR.md`'s CROSS-FILE PRODUCTION, IMPLEMENTED.**
@@ -56,7 +58,7 @@ The grammar has ruled on this since 2026-08-19:
 so a `use` line correctly ENDED a wrapped `define` — and nothing anywhere ever opened the file it
 names.  A `use` line was read as a NO-OP, silently.
 
-★★ **AND IT WAS ALREADY COSTING THE CORPUS A SILENT FALSE NUMBER.**  `Exercise/programs/DJ.prog`
+★★ **AND IT WAS ALREADY COSTING THE CORPUS A SILENT FALSE NUMBER.**  `FormalRV/Examples/DJ/DJ.prog`
 records the damage in its own margin: `FormalRV/QParamSpec/QParam/10_DJ.prog` opens with
 `use 01_primer.prog` and takes `popCountBelow` from there, so with `use` inert that block MEANT
 `clifford: 3*n + 2 + 0` and `depth: 4` — an undeclared name parses as `.app`, and `SExpr.evalF`'s

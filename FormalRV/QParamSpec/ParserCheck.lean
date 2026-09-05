@@ -79,11 +79,11 @@ set_option relaxedAutoImplicit false
 
 /-! ## The five sources, as COMPILE-TIME DEPENDENCIES -/
 
-def djSrc        : String := include_str "../../Exercise/programs/DJ.prog"
-def groverSrc    : String := include_str "../../Exercise/programs/Grover.prog"
-def measAdderSrc : String := include_str "../../Exercise/programs/MeasAdder.prog"
-def lookupSrc    : String := include_str "../../Exercise/programs/Lookup.prog"
-def shorSrc      : String := include_str "../../Exercise/programs/Shor.prog"
+def djSrc        : String := include_str "../../FormalRV/Examples/DJ/DJ.prog"
+def groverSrc    : String := include_str "../../FormalRV/Examples/Grover/Grover.prog"
+def measAdderSrc : String := include_str "../../FormalRV/Examples/MeasAdder/MeasAdder.prog"
+def lookupSrc    : String := include_str "../../FormalRV/Examples/Lookup/Lookup.prog"
+def shorSrc      : String := include_str "../../FormalRV/Examples/Shor/Shor.prog"
 
 /-! ## §4's census — the constructs the grammar deleted -/
 
@@ -838,7 +838,7 @@ private def specSrcArr (block : String) : String :=
     "spec program:\n  requires  0 < T[0]\n" "specArrayRead"
   -- (ii-b) ★★ THE ACCEPT THAT KEEPS (ii) ATTRIBUTABLE.  Identical text, identical read, ONE extra
   --        header line `arrays  T` — and it parses.  So (ii) refuses the missing DECLARATION, not
-  --        "array reads" as a class.  `Exercise/programs/Lookup.prog` is the live instance:
+  --        "array reads" as a class.  `FormalRV/Examples/Lookup/Lookup.prog` is the live instance:
   --        it declares `arrays T` and `FormalRV/QParamSpec/Lookup.lean` supplies `lookupAenv tbl`,
   --        whose one key is the string `"T"`.
   expectArr "a `requires` reading a DECLARED array"
@@ -863,23 +863,41 @@ private def specSrcArr (block : String) : String :=
     "spec program:\n  requires\n" "parse error"
   expect "a malformed proposition"
     "spec program:\n  requires  0 <\n" "parse error"
-  -- ⚠⚠ **THIS CONTROL WAS INVERTED, 2026-08-20, AND THE INVERSION IS THE POINT.**  It read
-  -- `"a spec line PHASE 1 does not read (refused, NOT ignored)" … "parse error"`, and it was
-  -- RIGHT while nothing read the four columns: silently dropping one made the file promise less
-  -- than it appeared to.  `FormalRV/QParamSpec/QParamParser.lean` now reads all five columns and
-  -- `QParamMeaning.lean` gives them meaning, so this reader SKIPS them and the shipped `.prog`
-  -- files may finally carry them (`Exercise/programs/DJ.prog` now does).
-  -- ★ Kept and inverted IN PLACE rather than deleted: it is the compiled record that the refusal
-  -- was deliberate and that lifting it was too.  It dies with this reader.
-  expect "a spec line this reader SKIPS because another reader owns it"
-    "spec program:\n  requires  0 < n\n  assumes  none\n" "accepted"
+  -- ⚠⚠ **INVERTED TWICE, AND BOTH INVERSIONS ARE THE POINT.**  It first read
+  -- `"a spec line PHASE 1 does not read (refused, NOT ignored)" … "parse error"`, which was RIGHT
+  -- while NOTHING read the four columns: silently dropping one made the file promise less than it
+  -- appeared to.  It was then flipped to `"accepted"` when `QParamParser`/`QParamMeaning` took
+  -- ownership of those columns, so the shipped `.prog` files could finally CARRY them.
+  -- ★ It is flipped BACK now — for `assumes`/`ensures` ONLY, and for a third reason, not a
+  --   reversal of the second: this reader now READS those two lines, by CALLING the one §6 reader
+  --   (`QParamParser.parseAssertion`).  A line it cannot read is a refusal again.
+  --   `outcomes`/`resource`/`∀`/`∃` are untouched and still skipped.
+  -- ⚠ `assumes none` IS NOT GRAMMAR.  `none` is `outcomes`' spelling (§7); §6 gives
+  --   `assert ::= {{ ket }}`.  This fixture was only ever "accepted" because the line was skipped
+  --   UNREAD — it is the exact shape the skip hid.
+  expect "an `assumes` that is not an assertion (`none` is `outcomes`' spelling, not §6's)"
+    "spec program:\n  requires  0 < n\n  assumes  none\n" "parse error"
+  -- ★★ THE ACCEPT THAT KEEPS THE REFUSAL ABOVE ATTRIBUTABLE.  Same block, same reader, a
+  --   WELL-FORMED assertion — so the refusal is about the TEXT, not about `assumes` as a class.
+  expect "a WELL-FORMED `assumes` — read by `QParamParser.parseAssertion`, not skipped"
+    "spec program:\n  requires  0 < n\n  assumes  {{ |0⟩_q[0, n) }}\n" "accepted"
+  -- ★★★ **`|…⟩_c[…]` — A KET OVER THE CLASSICAL REGISTER — IS BANNED (§7), AND WAS ACCEPTED BY
+  --   EVERY READER IN THE TREE UNTIL NOW.**  `QParamAst.lean:59` states the rule and asserts that
+  --   "the checker refuses it"; there was no such checker, on either rail.  A record is not a
+  --   quantum state: what it HOLDS is an EQUATION (`Assertion.creg`), never a ket.
+  expect "an `ensures` whose ket is over the CLASSICAL band"
+    "spec program:\n  requires  0 < n\n  ensures  {{ |0⟩_c[0, 1) }}\n" "parse error"
+  -- …and the SAME shape over `q` is accepted, which is what makes the ban attributable to the
+  -- SPACE and not to `ensures`.
+  expect "an `ensures` whose ket is over the QUANTUM band"
+    "spec program:\n  requires  0 < n\n  ensures  {{ |0⟩_q[0, n) }}\n" "accepted"
   expect "an unknown spec line"
     "spec program:\n  ensuring  none\n" "parse error"
   -- ★ ATTRIBUTABLE: the identical fixture with a well-formed `requires` is ACCEPTED, so each
   --   refusal above is caused by its clause and not by the presence of a `spec` block.
   expect "a well-formed `requires` over `params` and `dim`"
     "spec program:\n  requires  0 < n ∧ n + 1 ≤ dim\n" "accepted"
-  IO.println "═══ spec: 8 refusals + 2 accepts ═══"
+  IO.println "═══ spec: 10 refusals + 4 accepts ═══"
 
 -- ⚠ `dim` IN `params` IS THE ONE CLAUSE ABOVE THAT NEEDS ITS OWN FIXTURE: it is a HEADER defect,
 --   so the `params` line itself has to change and `specSrc` cannot express it.
@@ -960,7 +978,7 @@ files from carrying a column `FormalRV/QParamSpec/QParamParser.lean` reads in fu
        DECLARED-but-unread case and not to "any unknown call".
   (S5) §9.3 is untouched: a spec function in a PROGRAM body is still refused.
   (S6) a WRAPPED `resource` line is accepted — the continuation bug that stopped
-       `FormalRV/QParamSpec/Corpus/DJ/10_DJ.prog:24-26` from being portable at all.
+       `FormalRV/Examples/DJ/10_DJ.prog:24-26` from being portable at all.
 
 ⚠ RECORDED FOR THE NEXT SESSION, NOT DONE HERE: `parseDefineDecl`, `expandCallE`/`expandCallP`,
 `checkFile` (0a) and `Show.renderDefine` are now unreachable from `parseFile`, and with them the
@@ -973,7 +991,7 @@ private def defSrc (hdr block : String) : String :=
   "params  n, m\n" ++ hdr ++ "\nprogram[q: n + 4, c: 1]:\n  measure 0 -> c[0]\n\n" ++ block
 
 /-- ★ THE CORPUS'S OWN SHAPES — every construction this reader cannot express, including a
-    `define` WRAPPED over two physical lines, which is what `FormalRV/Arithmetic/MeasuredAdder/30_MeasAdder.prog:11-13`
+    `define` WRAPPED over two physical lines, which is what `FormalRV/Examples/MeasAdder/30_MeasAdder.prog:11-13`
     does. -/
 private def corpusDefines : String :=
   "define bit(e, k)              = (e >> k) % 2\n" ++
@@ -1008,7 +1026,7 @@ private def corpusDefines : String :=
   -- (S4) …and a name nothing declares is still the OTHER refusal, so (S3) is attributable
   expect "a `requires` calling a name NOTHING declares"
     corpusDefines "spec program:\n  requires  nosuch(n) = 1\n" "specDefineUnknown"
-  -- (S6) a WRAPPED `resource` line, exactly `FormalRV/QParamSpec/Corpus/DJ/10_DJ.prog:24-26`'s shape
+  -- (S6) a WRAPPED `resource` line, exactly `FormalRV/Examples/DJ/10_DJ.prog:24-26`'s shape
   expect "a `resource` line WRAPPED over three physical lines"
     ""
     ("spec program:\n  requires  0 < n\n" ++

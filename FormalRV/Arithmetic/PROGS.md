@@ -716,7 +716,7 @@ an `=` (`=>`, `==`, `<=`, `>=`) before testing, and rejects `≠`/`¬` outright.
 
 ★ **REGRESSION GUARD, RUN:** zero `ALREADY-CARRIED` rows are now credited by a line that starts a
 comment. And two controls that look wrong are right — `modmult_inplace_candidate` and
-`modmult_step_gate` stay carried, but on `Corpus/Shor/Proof.lean`'s genuine `gateCom` obligations,
+`modmult_step_gate` stay carried, but on `Audit/Vanilla/Proof.lean`'s genuine `gateCom` obligations,
 not on the `≠`.
 
 ⚠ **ONE CONSERVATISM IS LEFT DELIBERATELY IN PLACE.** The name match excludes a DOTTED occurrence

@@ -373,7 +373,7 @@ def siteKeys (env : String → Nat) (o : SysOp) : List SiteKey :=
   ((o.qubits ++ o.consumes).map (fun q => (q.reg, q.idx.eval env))).eraseDups
 
 def bandIvs (env : String → Nat) (bs : List RecordBand) : List BandIv :=
-  bs.map (fun b => (b.base.eval env, b.len.eval env))
+  bs.map (fun b => (b.base.eval env, b.lenOf env))
 
 def isDecodeOp (o : SysOp) : Bool :=
   match o.kind with | .decodeSyndrome _ => true | _ => false
@@ -430,7 +430,16 @@ def callTask (P : SysParams) (env : String → Nat) (G : List SysGadget)
     --   used the fixed point; this file contradicted itself about the same question.
     let bws := (windows P env (resolve G (resolveFuel G) (.call nm args ⟨.lit 0, .ns⟩))).filter
                  (fun w => !isIdleOp w.2.2)
-    let sp := Time.toNs env g.span
+    -- ⚠⚠⚠ **THE CALL'S OWN ARGUMENTS MUST BE SUBSTITUTED INTO THE SPAN, AND THEY WERE NOT.**
+    --   `Spec.callEnds` does exactly this (`substIdx (g.formals.zip args) g.span.value`); this
+    --   path read `g.span` raw.  A gadget's span is symbolic in its OWN FORMALS — after the R2
+    --   clock repair `mxDescending` declares `spans W*294200 ns`, and `W` is its first formal,
+    --   which no `witness` can bind.  Evaluated at the file's `env` an unbound name is 0, so
+    --   EVERY call task for a parametric callee had `dur = siteHold = 0`.
+    -- ★ THAT IS THE SAME DEFECT THE EMITTER WAS JUST REPAIRED FOR, one rail over: a call costing
+    --   nothing makes `scheduleFeasible` permissive, `scheduleTight` over-strict, and every
+    --   `Bounds.lowerBound` critical path short by the whole call tree.
+    let sp := Time.toNs env ⟨substIdx (g.formals.zip args) g.span.value, g.span.unit⟩
     some { idx := i, start := off + Time.toNs env t, dur := sp, siteHold := sp
          , sites := (bws.flatMap (fun w => siteKeys env w.2.2)).eraseDups
          , writes := bws.flatMap (fun w => bandIvs env w.2.2.writes)
@@ -702,22 +711,17 @@ def scheduleTightFile (P : SysParams) (f : SysFile) (ms : List (String × Nat)) 
   (regionsOf f).all (fun r =>
     scheduleTight P bg cap (rebaseTasks (tasksOfRegion P f.env f.gadgets r.2)))
 
-def scheduleFeasibleFile (P : SysParams) (f : SysFile) (ms : List (String × Nat)) : Bool :=
-  let bg := backgroundOf P f.env f
-  let cap := capOf ms
-  (regionsOf f).all (fun r =>
-    scheduleFeasible P bg cap (rebaseTasks (tasksOfRegion P f.env f.gadgets r.2)))
-
-/-- ⚠ THE FAILURE, NAMED: region, instruction index, release, start. -/
-def badSchedule (P : SysParams) (f : SysFile) (ms : List (String × Nat)) :
-    List (String × Nat × Nat × Nat) :=
-  let bg := backgroundOf P f.env f
-  let cap := capOf ms
-  (regionsOf f).flatMap (fun r =>
-    (slackOps P bg cap (rebaseTasks (tasksOfRegion P f.env f.gadgets r.2))).map
-      (fun t => (r.1, t.1, t.2.1, t.2.2)))
-
 /-- ⚠⚠ THE ANTI-VACUITY REPORT, all four companions at once: regions checked, tasks checked, axes the
+/-! [!] `badSchedule` AND `scheduleFeasibleFile` WERE DELETED WITH THE `schedule { … }` BLOCK.
+
+They were its two adjudicators - the file-level wrappers `#sys_resource`'s (1g) gate called to
+turn a listing's `tight: 1` / `feasible: 1` claim into a verdict.  With the block gone they had
+no caller, and an unreachable checker is the shape this layer keeps warning about: it cannot be
+told apart from one that passes.  ★ THE THEORY IS UNTOUCHED - `scheduleTight`, `slackOps`,
+`unfitOps`, `scheduleFeasible`, `tasksOfRegion` and `regionsOf` all survive and are still
+exercised by `Laws.lean` and `Bounds.lean` against hand-built task lists.  What went is the
+artifact-level DECLARATION by which a listing opted in. -/
+
 machine block leaves UNBOUNDED, and record WAW/WAR edges that should not exist. -/
 def scheduleWitness (P : SysParams) (f : SysFile) (ms : List (String × Nat)) :
     Nat × Nat × Nat × Nat :=

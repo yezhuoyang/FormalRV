@@ -88,4 +88,4 @@ def main : IO Unit := do
   -- ★ CONTROL: a file that IS in the survey must come back clean, or the probe is measuring
   --   its own bug rather than the two papers'.
   ProbePaperParses.report "FormalRV/QParamSpec/Corpus/DJ/10_DJ.prog"
-  ProbePaperParses.report "FormalRV/QParamSpec/Corpus/Shor/50_Shor.prog"
+  ProbePaperParses.report "FormalRV/Audit/Vanilla/50_Shor.prog"

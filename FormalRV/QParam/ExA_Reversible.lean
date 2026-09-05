@@ -671,7 +671,12 @@ private theorem foldl_max_const_zero :
   | nil => intro m; rfl
   | cons w r ih => intro m; simp only [List.foldl_cons]; rw [ih]; exact Nat.max_zero m
 
-private theorem foldl_max_le (st₁ st₂ : Nat → Nat) (c : Nat) (h : ∀ w, st₁ w ≤ st₂ w + c) :
+/-- ⚠ RENAMED FROM `foldl_max_le`.  It shares nothing with `FormalRV.Core.foldl_max_le`
+(`Core/FoldMax.lean`) but the old name: that one bounds ONE fold by a constant, this one
+compares TWO folds with an offset.  Six other files proved the bound lemma under the shared
+name; a seventh proving a different proposition under it is the reason a name collision is a
+hazard and not a tidiness question. -/
+private theorem foldl_max_mono_offset (st₁ st₂ : Nat → Nat) (c : Nat) (h : ∀ w, st₁ w ≤ st₂ w + c) :
     ∀ (s : List Nat) (m₁ m₂ : Nat), m₁ ≤ m₂ + c →
       s.foldl (fun m w => max m (st₁ w)) m₁ ≤ s.foldl (fun m w => max m (st₂ w)) m₂ + c := by
   intro s
@@ -687,7 +692,7 @@ private theorem foldl_max_le (st₁ st₂ : Nat → Nat) (c : Nat) (h : ∀ w, s
 
 private theorem tick_le (st₁ st₂ : Nat → Nat) (c : Nat) (h : ∀ w, st₁ w ≤ st₂ w + c)
     (s : List Nat) : tick st₁ s ≤ tick st₂ s + c := by
-  have := foldl_max_le st₁ st₂ c h s 0 0 (by omega)
+  have := foldl_max_mono_offset st₁ st₂ c h s 0 0 (by omega)
   simp only [tick]
   omega
 

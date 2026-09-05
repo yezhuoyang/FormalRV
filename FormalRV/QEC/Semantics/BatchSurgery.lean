@@ -196,6 +196,11 @@ theorem stmtPPMs_ge_stmtMerges (s : QECStmt) (hne : ∀ ts, s = .mergeBatch ts �
   | release => exact Nat.le_refl 0
   | decode _ => exact Nat.le_refl 0
   | magic _ _ => exact Nat.le_refl 0
+  -- The deferred-Clifford-frame arms (`Syntax.lean` §frameUpd/condFrame/ppmRot): none opens a seam
+  -- and none measures a logical operator, so both `Resource.lean` counters price them at 0.
+  | frameUpd _ => exact Nat.le_refl 0
+  | condFrame _ _ => exact Nat.le_refl 0
+  | ppmRot _ _ _ _ _ _ _ => exact Nat.le_refl 0
 
 /-- **⚠ THE ONE EXCEPTION, EXHIBITED.**  An EMPTY batch opens a seam and measures nothing.  The
 ledger excludes it by hypothesis rather than absorbing it silently, and a well-formedness pass

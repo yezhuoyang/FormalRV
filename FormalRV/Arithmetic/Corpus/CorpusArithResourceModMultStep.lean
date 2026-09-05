@@ -42,12 +42,13 @@
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceCuccaroChain
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceUnaryLookupIter
 import FormalRV.QParamSpec.CostCallLoop
+open FormalRV.QParamSpec.BasisCostAlgebra
 
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam
-open FormalRV.QParamSpec.CorpusRail
+open FormalRV.QParamSpec.BasisRail
 
 namespace FormalRV.QParamSpec.CorpusArithResourceModMultStep
 
@@ -55,7 +56,7 @@ open FormalRV.QParamSpec.CorpusArithResource (cucG)
 open FormalRV.QParamSpec.CorpusArithResourceCuccaro (popcBody popc_value_gen)
 open FormalRV.QParamSpec.CorpusArithResourceCuccaroChain
   (ccCondAdd_cost ccCompareConst_cost ccCondSub_cost ccCtrlCompareConst_cost)
-open FormalRV.QParamSpec.Grover (popcN cost_seq cost_add_eq)
+open FormalRV.QParamSpec.BasisCostAlgebra (popcN cost_seq cost_add_eq)
 open FormalRV.QParamSpec.CorpusArithResourceUnaryLookupIter (list_range_map_sum)
 
 /-! ## §1 ★★★★★★ `ccCtrlModAddConst` AT AN ARBITRARY CONSTANT **EXPRESSION**
@@ -345,7 +346,7 @@ constant `(a·2^j) % N`), so this is `CostCallLoop.cost_call_forRange_sum_env` �
 `ulMultiIteration` and `wdWindowedMul` use.
 
 ⚠⚠ **THE HANDOFF SAID "no `valN_*` rule for that arm exists yet" AND THAT WAS WRONG.**
-`CorpusRail.valN_iteCmp_eq` (`Rail.lean:565`) is exactly the `=`-tested conditional rule, and
+`BasisRail.valN_iteCmp_eq` (`Rail.lean:565`) is exactly the `=`-tested conditional rule, and
 `nz(x) = if x = 0 then 0 else 1` parses to `SExpr.iteCmp CmpOp.eq (var "x") (lit 0) (lit 0)
 (lit 1)`.  ★ I wrote that refusal MYSELF, hours earlier, and it was falsified by one `grep` for the
 constructor name — which is precisely the habit §3 of the handoff exists to enforce.  A refusal is
@@ -925,7 +926,7 @@ theorem mmInPlace_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (B A NN AI : Nat)
 /-! ## §6 ⚠ WHAT THIS FILE DOES **NOT** CLOSE
 
 * ✅ ~~`mmConstGate`~~ — CLOSED in §4.  The handoff note that said it needed a `valN_*` rule that
-  did not exist was WRONG: `CorpusRail.valN_iteCmp_eq` is that rule.
+  did not exist was WRONG: `BasisRail.valN_iteCmp_eq` is that rule.
   Its body is `for 0 ≤ j < bits: mmStep(bits, N, a, j)`, so the cost side is
   `CostCallLoop.cost_call_forRange_sum_env` at §3's lemma — the same shape as `ulMultiIteration`.
   ⚠ What it still needs is the SPEC side: the declared block multiplies each window by

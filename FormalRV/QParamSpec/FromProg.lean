@@ -1,7 +1,7 @@
 /-
   FormalRV.QParamSpec.FromProg — ★★★★★ **THE `.prog` FILE IS THE SOURCE, AND THE LEAN TERM IS ITS PARSE.**
 
-  `prog_def dj from "programs/DJ.prog"` is a COMMAND that, at elaboration time:
+  `prog_def dj from "FormalRV/Examples/DJ/DJ.prog"` is a COMMAND that, at elaboration time:
     1. reads the file,
     2. runs `Exercise.Parser.parseChecked` on it — parse AND the declaration checks of
        `Parser` §7, so a `q:` / `c:` / call-name violation is a RED BUILD, not a report,
@@ -51,6 +51,8 @@ private def gexprToExpr : GExpr → Expr
   | .idx n i => mkApp2 (mkConst ``GExpr.idx) (toExpr n) (gexprToExpr i)
   | .ifLt x y a b =>
       mkApp4 (mkConst ``GExpr.ifLt) (gexprToExpr x) (gexprToExpr y) (gexprToExpr a) (gexprToExpr b)
+  | .recBand lo hi st =>
+      mkApp3 (mkConst ``GExpr.recBand) (gexprToExpr lo) (gexprToExpr hi) (gexprToExpr st)
 
 instance : ToExpr GExpr where
   toExpr := gexprToExpr
@@ -147,7 +149,7 @@ instance : ToExpr SProp where
 /-! ## §2. THE COMMANDS -/
 
 open Lean.Elab.Command in
-/-- `prog_def name from "programs/DJ.prog"` — declare `name : Circ` AS THE PARSE of that file.
+/-- `prog_def name from "FormalRV/Examples/DJ/DJ.prog"` — declare `name : Circ` AS THE PARSE of that file.
 
     A parse error, a failed declaration check, or a missing file, is an elaboration error. -/
 syntax (name := progDef) "prog_def " ident " from " str : command
@@ -177,7 +179,7 @@ def elabProgDef : CommandElab := fun stx => do
               safety      := .safe })
   | _ => throwUnsupportedSyntax
 
-/-- `prog_env name from "programs/DJ.prog"` — declare `name : GadgetEnv` as the GADGET BLOCKS of
+/-- `prog_env name from "FormalRV/Examples/DJ/DJ.prog"` — declare `name : GadgetEnv` as the GADGET BLOCKS of
     that file.
 
     ★ WHY THIS EXISTS.  `prog_def` takes only the `program:` section and DISCARDS the file's
@@ -213,7 +215,7 @@ def elabProgEnv : CommandElab := fun stx => do
               safety      := .safe })
   | _ => throwUnsupportedSyntax
 
-/-- `spec_def dj_requires from "programs/DJ.prog" for "program"` — declare `dj_requires : SProp`
+/-- `spec_def dj_requires from "FormalRV/Examples/DJ/DJ.prog" for "program"` — declare `dj_requires : SProp`
     AS THE PARSE of that file's `spec program:` block's `requires` line.
 
     ★ EXACTLY THE SAME MECHANISM AS `prog_def`, on the same file, through the same

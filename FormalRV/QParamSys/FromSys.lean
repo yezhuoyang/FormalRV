@@ -34,6 +34,7 @@ open Lean Lean.Elab FormalRV.System.SysProg FormalRV.QParamSys.Parser
 modules; an instance may live anywhere, so it lives with the command that needs it. -/
 deriving instance Lean.ToExpr for TimeUnit
 deriving instance Lean.ToExpr for Time
+deriving instance Lean.ToExpr for CReg
 deriving instance Lean.ToExpr for RecordBand
 deriving instance Lean.ToExpr for Reg
 deriving instance Lean.ToExpr for Site
@@ -42,6 +43,7 @@ deriving instance Lean.ToExpr for SysOp
 deriving instance Lean.ToExpr for SysProg
 -- ⚠ `SysGadget` MENTIONS `SysProg`, so it must be derived AFTER it — `deriving instance` resolves
 --   in declaration order and a gadget table is a `List SysGadget`.
+deriving instance Lean.ToExpr for Totals
 deriving instance Lean.ToExpr for SysGadget
 deriving instance Lean.ToExpr for SysHeader
 deriving instance Lean.ToExpr for SysFile
@@ -55,9 +57,10 @@ deriving instance DecidableEq for RecordBand
 deriving instance DecidableEq for SysOpKind
 deriving instance DecidableEq for SysOp
 deriving instance DecidableEq for SysProg
+deriving instance DecidableEq for Totals
 deriving instance DecidableEq for SysGadget
 
-/-- `sys_def name from "FormalRV/System/Exercises/10_DJ.sysprog"` — declare `name : SysFile` AS THE
+/-- `sys_def name from "FormalRV/Examples/DJ/10_DJ.sysprog"` — declare `name : SysFile` AS THE
 PARSE of that listing.  A parse error, or a missing file, is an elaboration error. -/
 syntax (name := sysDef) "sys_def " ident " from " str : command
 

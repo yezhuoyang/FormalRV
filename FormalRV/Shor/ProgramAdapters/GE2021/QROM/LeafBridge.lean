@@ -40,6 +40,7 @@ import FormalRV.Core.PadAction.CCXToffoliComplete
 import FormalRV.Core.GateDecompositions
 import FormalRV.Verifier.ProofGate
 
+import FormalRV.QParam.GateLangLemmas
 namespace FormalRV.Shor.ProgramAdapters.GE2021QROMLeafBridge
 
 open FormalRV.Framework
@@ -112,23 +113,6 @@ theorem uc_eval_eq_of_gflat_eq (dim : Nat) (g h : Gate)
 
 /-! ## §3. THE ZERO SHIFT -/
 
-/-- **`gateShift 0` is the identity on gates.**
-
-Needed because `toBaseCom_c_equiv_embedU_toGate` emits `gateShift off g` and the real use is at
-`off = 0`, where `0 + a` is NOT definitionally `a` (`Nat.add` recurses on its second argument).  One
-induction, and it removes the shift from every leaf statement. -/
-theorem gateShift_zero (g : Gate) :
-    FormalRV.Shor.Program.GateLang.gateShift 0 g = g := by
-  induction g with
-  | I => rfl
-  | X q => show Gate.X (0 + q) = _; rw [Nat.zero_add]
-  | CX a b => show Gate.CX (0 + a) (0 + b) = _; rw [Nat.zero_add, Nat.zero_add]
-  | CCX a b c =>
-      show Gate.CCX (0 + a) (0 + b) (0 + c) = _
-      rw [Nat.zero_add, Nat.zero_add, Nat.zero_add]
-  | seq a b iha ihb => show Gate.seq _ _ = _; rw [iha, ihb]
-
-#verify_clean FormalRV.Shor.ProgramAdapters.GE2021QROMLeafBridge.gateShift_zero
 /-! ## §4. ⚠★★★★★ THE THIRD LOWERING, RECONCILED
 
 The repo has THREE gate lowerings — `Circ.toGate` (total, `GateLang:284`), `Circ.toGate?`

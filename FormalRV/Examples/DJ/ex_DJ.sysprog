@@ -1,0 +1,685 @@
+# cycle = 1000 ns
+# schedule d=3 react=10000 factories=1
+# holds gate1q=25 gate2q=50 measure=550 transit=1000 request_ancilla=250 request_magic=135000 decode_syndrome=10000 pauli_frame_update=25
+resource { gate1q: 56, gate2q: 147, measures: 91, allocs: 76, routes: 40, decodes: 62, magic: 0, frame_updates: 28, idle_extracts: 25, call_sites: 26, loops: 43, guards: 0, nodes: 1295 }
+params  n, a, rec
+# [rv] ⚠ COMPILER SENTINELS — a quantity this file does NOT state, deliberately           unbindable: rv_datawidth
+
+gadget surfaceRound[data: 9, ancilla: 8, c: 0, syndrome: 8](dbase, abase, cbase) spans 15725 ns:
+  @0 ns  request_ancilla  count=1  ancilla[0]
+  @250 ns  H  ancilla[0]
+  @275 ns  route  ancilla[0], data[dbase + 1:dbase + 2]
+  @1275 ns  CNOT  ancilla[0], data[dbase + 1]
+  @1325 ns  CNOT  ancilla[0], data[dbase + 2]
+  @1375 ns  measure  basis=X  ancilla[0]  -> syndrome[0]
+  @1925 ns  release_ancilla  count=1  ancilla[0]
+  @1925 ns  request_ancilla  count=1  ancilla[1]
+  @2175 ns  H  ancilla[1]
+  @2200 ns  route  ancilla[1], data[dbase:dbase + 1], data[dbase + 3:dbase + 4]
+  @3200 ns  CNOT  ancilla[1], data[dbase]
+  @3250 ns  CNOT  ancilla[1], data[dbase + 1]
+  @3300 ns  CNOT  ancilla[1], data[dbase + 3]
+  @3350 ns  CNOT  ancilla[1], data[dbase + 4]
+  @3400 ns  measure  basis=X  ancilla[1]  -> syndrome[1]
+  @3950 ns  release_ancilla  count=1  ancilla[1]
+  @3950 ns  request_ancilla  count=1  ancilla[2]
+  @4200 ns  H  ancilla[2]
+  @4225 ns  route  ancilla[2], data[dbase + 4:dbase + 5], data[dbase + 7:dbase + 8]
+  @5225 ns  CNOT  ancilla[2], data[dbase + 4]
+  @5275 ns  CNOT  ancilla[2], data[dbase + 5]
+  @5325 ns  CNOT  ancilla[2], data[dbase + 7]
+  @5375 ns  CNOT  ancilla[2], data[dbase + 8]
+  @5425 ns  measure  basis=X  ancilla[2]  -> syndrome[2]
+  @5975 ns  release_ancilla  count=1  ancilla[2]
+  @5975 ns  request_ancilla  count=1  ancilla[3]
+  @6225 ns  H  ancilla[3]
+  @6250 ns  route  ancilla[3], data[dbase + 6:dbase + 7]
+  @7250 ns  CNOT  ancilla[3], data[dbase + 6]
+  @7300 ns  CNOT  ancilla[3], data[dbase + 7]
+  @7350 ns  measure  basis=X  ancilla[3]  -> syndrome[3]
+  @7900 ns  release_ancilla  count=1  ancilla[3]
+  @7900 ns  request_ancilla  count=1  ancilla[4]
+  @8150 ns  route  ancilla[4], data[dbase], data[dbase + 3]
+  @9150 ns  CNOT  data[dbase], ancilla[4]
+  @9200 ns  CNOT  data[dbase + 3], ancilla[4]
+  @9250 ns  measure  basis=Z  ancilla[4]  -> syndrome[4]
+  @9800 ns  release_ancilla  count=1  ancilla[4]
+  @9800 ns  request_ancilla  count=1  ancilla[5]
+  @10050 ns  route  ancilla[5], data[dbase + 1:dbase + 2], data[dbase + 4:dbase + 5]
+  @11050 ns  CNOT  data[dbase + 1], ancilla[5]
+  @11100 ns  CNOT  data[dbase + 2], ancilla[5]
+  @11150 ns  CNOT  data[dbase + 4], ancilla[5]
+  @11200 ns  CNOT  data[dbase + 5], ancilla[5]
+  @11250 ns  measure  basis=Z  ancilla[5]  -> syndrome[5]
+  @11800 ns  release_ancilla  count=1  ancilla[5]
+  @11800 ns  request_ancilla  count=1  ancilla[6]
+  @12050 ns  route  ancilla[6], data[dbase + 3:dbase + 4], data[dbase + 6:dbase + 7]
+  @13050 ns  CNOT  data[dbase + 3], ancilla[6]
+  @13100 ns  CNOT  data[dbase + 4], ancilla[6]
+  @13150 ns  CNOT  data[dbase + 6], ancilla[6]
+  @13200 ns  CNOT  data[dbase + 7], ancilla[6]
+  @13250 ns  measure  basis=Z  ancilla[6]  -> syndrome[6]
+  @13800 ns  release_ancilla  count=1  ancilla[6]
+  @13800 ns  request_ancilla  count=1  ancilla[7]
+  @14050 ns  route  ancilla[7], data[dbase + 5], data[dbase + 8]
+  @15050 ns  CNOT  data[dbase + 5], ancilla[7]
+  @15100 ns  CNOT  data[dbase + 8], ancilla[7]
+  @15150 ns  measure  basis=Z  ancilla[7]  -> syndrome[7]
+  @15700 ns  release_ancilla  count=1  ancilla[7]
+
+gadget surfaceRoundLogicalAncilla[data: 0, ancilla: rv_datawidth, c: 0, syndrome: 8](dbase, abase, cbase) spans 15725 ns:
+  @0 ns  request_ancilla  count=1  ancilla[0]
+  @250 ns  H  ancilla[0]
+  @275 ns  route  ancilla[0], ancilla[dbase + 1:dbase + 2]
+  @1275 ns  CNOT  ancilla[0], ancilla[dbase + 1]
+  @1325 ns  CNOT  ancilla[0], ancilla[dbase + 2]
+  @1375 ns  measure  basis=X  ancilla[0]  -> syndrome[0]
+  @1925 ns  release_ancilla  count=1  ancilla[0]
+  @1925 ns  request_ancilla  count=1  ancilla[1]
+  @2175 ns  H  ancilla[1]
+  @2200 ns  route  ancilla[1], ancilla[dbase:dbase + 1], ancilla[dbase + 3:dbase + 4]
+  @3200 ns  CNOT  ancilla[1], ancilla[dbase]
+  @3250 ns  CNOT  ancilla[1], ancilla[dbase + 1]
+  @3300 ns  CNOT  ancilla[1], ancilla[dbase + 3]
+  @3350 ns  CNOT  ancilla[1], ancilla[dbase + 4]
+  @3400 ns  measure  basis=X  ancilla[1]  -> syndrome[1]
+  @3950 ns  release_ancilla  count=1  ancilla[1]
+  @3950 ns  request_ancilla  count=1  ancilla[2]
+  @4200 ns  H  ancilla[2]
+  @4225 ns  route  ancilla[2], ancilla[dbase + 4:dbase + 5], ancilla[dbase + 7:dbase + 8]
+  @5225 ns  CNOT  ancilla[2], ancilla[dbase + 4]
+  @5275 ns  CNOT  ancilla[2], ancilla[dbase + 5]
+  @5325 ns  CNOT  ancilla[2], ancilla[dbase + 7]
+  @5375 ns  CNOT  ancilla[2], ancilla[dbase + 8]
+  @5425 ns  measure  basis=X  ancilla[2]  -> syndrome[2]
+  @5975 ns  release_ancilla  count=1  ancilla[2]
+  @5975 ns  request_ancilla  count=1  ancilla[3]
+  @6225 ns  H  ancilla[3]
+  @6250 ns  route  ancilla[3], ancilla[dbase + 6:dbase + 7]
+  @7250 ns  CNOT  ancilla[3], ancilla[dbase + 6]
+  @7300 ns  CNOT  ancilla[3], ancilla[dbase + 7]
+  @7350 ns  measure  basis=X  ancilla[3]  -> syndrome[3]
+  @7900 ns  release_ancilla  count=1  ancilla[3]
+  @7900 ns  request_ancilla  count=1  ancilla[4]
+  @8150 ns  route  ancilla[4], ancilla[dbase], ancilla[dbase + 3]
+  @9150 ns  CNOT  ancilla[dbase], ancilla[4]
+  @9200 ns  CNOT  ancilla[dbase + 3], ancilla[4]
+  @9250 ns  measure  basis=Z  ancilla[4]  -> syndrome[4]
+  @9800 ns  release_ancilla  count=1  ancilla[4]
+  @9800 ns  request_ancilla  count=1  ancilla[5]
+  @10050 ns  route  ancilla[5], ancilla[dbase + 1:dbase + 2], ancilla[dbase + 4:dbase + 5]
+  @11050 ns  CNOT  ancilla[dbase + 1], ancilla[5]
+  @11100 ns  CNOT  ancilla[dbase + 2], ancilla[5]
+  @11150 ns  CNOT  ancilla[dbase + 4], ancilla[5]
+  @11200 ns  CNOT  ancilla[dbase + 5], ancilla[5]
+  @11250 ns  measure  basis=Z  ancilla[5]  -> syndrome[5]
+  @11800 ns  release_ancilla  count=1  ancilla[5]
+  @11800 ns  request_ancilla  count=1  ancilla[6]
+  @12050 ns  route  ancilla[6], ancilla[dbase + 3:dbase + 4], ancilla[dbase + 6:dbase + 7]
+  @13050 ns  CNOT  ancilla[dbase + 3], ancilla[6]
+  @13100 ns  CNOT  ancilla[dbase + 4], ancilla[6]
+  @13150 ns  CNOT  ancilla[dbase + 6], ancilla[6]
+  @13200 ns  CNOT  ancilla[dbase + 7], ancilla[6]
+  @13250 ns  measure  basis=Z  ancilla[6]  -> syndrome[6]
+  @13800 ns  release_ancilla  count=1  ancilla[6]
+  @13800 ns  request_ancilla  count=1  ancilla[7]
+  @14050 ns  route  ancilla[7], ancilla[dbase + 5], ancilla[dbase + 8]
+  @15050 ns  CNOT  ancilla[dbase + 5], ancilla[7]
+  @15100 ns  CNOT  ancilla[dbase + 8], ancilla[7]
+  @15150 ns  measure  basis=Z  ancilla[7]  -> syndrome[7]
+  @15700 ns  release_ancilla  count=1  ancilla[7]
+
+gadget djOracle[data: (rec + n)*9, ancilla: n*234, c: (n - 1)*531 + 378, syndrome: (n - 1)*531 + n*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + 378](n, a, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, rv_pabase) spans n*351350 + 25 ns:
+  for 0 <= i < n every 351350 ns:
+    for 0 <= rv_g0 < a/2^i%2 every 351350 ns:
+      @0 ns  request_ancilla  count=9  ancilla[i*234 + rv_g0*234:i*234 + rv_g0*234 + 8]
+      @250 ns  H  ancilla[i*234 + rv_g0*234]
+      @275 ns  S  ancilla[i*234 + rv_g0*234]
+      @300 ns  idle_extract  patches=1  rounds=3  ancilla[i*234 + rv_g0*234:i*234 + rv_g0*234 + 8]  -> syndrome[(n - 1)*531 + i*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + rv_g0*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + 378:(n - 1)*531 + i*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + rv_g0*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + 401]
+      @1950 ns  syndrome[(n - 1)*531 + i*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + rv_g0*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + 378:(n - 1)*531 + i*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + rv_g0*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + 401] -> decode_syndrome  rounds=3
+      @11950 ns  request_ancilla  count=8  ancilla[i*234 + rv_g0*234 + 9:i*234 + rv_g0*234 + 16]
+      @12200 ns  release_ancilla  count=8  ancilla[i*234 + rv_g0*234 + 9:i*234 + rv_g0*234 + 16]
+      @12200 ns  request_ancilla  count=1  ancilla[i*234 + rv_g0*234 + 17]
+      for 0 <= rv_s < 3 every 4200 ns:
+        @12450 ns  request_ancilla  count=1  ancilla[i*234 + rv_g0*234 + rv_s*2 + 18]
+        @12700 ns  H  ancilla[i*234 + rv_g0*234 + rv_s*2 + 18]
+        @12725 ns  route  ancilla[i*234 + rv_g0*234 + rv_s*2 + 18], Z data[(rv_database + i)*9:(rv_database + i)*9 + 2], X data[(rv_database + n)*9], X data[(rv_database + n)*9 + 3], X data[(rv_database + n)*9 + 6], Z ancilla[i*234 + rv_g0*234], Z ancilla[i*234 + rv_g0*234 + 1], Z ancilla[i*234 + rv_g0*234 + 2], ancilla[i*234 + rv_g0*234 + 17]
+        @13725 ns  CZ  ancilla[i*234 + rv_g0*234 + rv_s*2 + 18], Z data[(rv_database + i)*9]
+        @13775 ns  CZ  ancilla[i*234 + rv_g0*234 + rv_s*2 + 18], Z data[(rv_database + i)*9 + 1]
+        @13825 ns  CZ  ancilla[i*234 + rv_g0*234 + rv_s*2 + 18], Z data[(rv_database + i)*9 + 2]
+        @13875 ns  CNOT  ancilla[i*234 + rv_g0*234 + rv_s*2 + 18], X data[(rv_database + n)*9]
+        @13925 ns  CNOT  ancilla[i*234 + rv_g0*234 + rv_s*2 + 18], X data[(rv_database + n)*9 + 3]
+        @13975 ns  CNOT  ancilla[i*234 + rv_g0*234 + rv_s*2 + 18], X data[(rv_database + n)*9 + 6]
+        @14025 ns  CZ  ancilla[i*234 + rv_g0*234 + rv_s*2 + 18], Z ancilla[i*234 + rv_g0*234]
+        @14075 ns  CZ  ancilla[i*234 + rv_g0*234 + rv_s*2 + 18], Z ancilla[i*234 + rv_g0*234 + 1]
+        @14125 ns  CZ  ancilla[i*234 + rv_g0*234 + rv_s*2 + 18], Z ancilla[i*234 + rv_g0*234 + 2]
+        @14175 ns  CNOT  ancilla[i*234 + rv_g0*234 + rv_s*2 + 18], ancilla[i*234 + rv_g0*234 + 17]
+        @14225 ns  measure  basis=X  ancilla[i*234 + rv_g0*234 + rv_s*2 + 18]  -> syndrome[(n - 1)*531 + i*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + rv_g0*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + rv_s*2 + 402]
+        @14775 ns  release_ancilla  count=1  ancilla[i*234 + rv_g0*234 + rv_s*2 + 18]
+        @14775 ns  request_ancilla  count=1  ancilla[i*234 + rv_g0*234 + rv_s*2 + 19]
+        @15025 ns  H  ancilla[i*234 + rv_g0*234 + rv_s*2 + 19]
+        @15050 ns  route  ancilla[i*234 + rv_g0*234 + rv_s*2 + 19], ancilla[i*234 + rv_g0*234 + 17]
+        @16050 ns  CNOT  ancilla[i*234 + rv_g0*234 + rv_s*2 + 19], ancilla[i*234 + rv_g0*234 + 17]
+        @16100 ns  measure  basis=X  ancilla[i*234 + rv_g0*234 + rv_s*2 + 19]  -> syndrome[(n - 1)*531 + i*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + rv_g0*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + rv_s*2 + 403]
+        @16650 ns  release_ancilla  count=1  ancilla[i*234 + rv_g0*234 + rv_s*2 + 19]
+      @25050 ns  syndrome[(n - 1)*531 + i*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + rv_g0*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + 402:(n - 1)*531 + i*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + rv_g0*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + 407] -> decode_syndrome  rounds=3
+      for 0 <= rv_r < 3 every 15700 ns:
+        @35050 ns  call surfaceRound((rv_database + i)*9, i*234 + rv_g0*234 + rv_r*8 + 24, i*168 + rv_r*8)
+      for 0 <= rv_r < 3 every 15700 ns:
+        @35050 ns  call surfaceRound((rv_database + n)*9, i*234 + rv_g0*234 + rv_r*8 + 48, i*168 + rv_r*8 + 24)
+      for 0 <= rv_r < 3 every 15700 ns:
+        @35050 ns  call surfaceRoundLogicalAncilla(i*234 + rv_g0*234, i*234 + rv_g0*234 + rv_r*8 + 72, i*168 + rv_r*8 + 48)
+      @82150 ns  idle_extract  patches=rec + n + 2 - 3  rounds=3  -> syndrome[(n - 1)*531 + i*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + rv_g0*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + 408:(n - 1)*531 + i*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + rv_g0*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 2 - 3)*24 + 407]
+      @85150 ns  syndrome[(n - 1)*531 + i*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + rv_g0*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + 408:(n - 1)*531 + i*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + rv_g0*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 2 - 3)*24 + 407] -> decode_syndrome  rounds=3
+      @95150 ns  syndrome[i*168:i*168 + 71] -> decode_syndrome  rounds=3
+      @105150 ns  measure  basis=Z  ancilla[i*234 + rv_g0*234 + 17]
+      @105700 ns  release_ancilla  count=1  ancilla[i*234 + rv_g0*234 + 17]
+      @105700 ns  measure  basis=X  ancilla[i*234 + rv_g0*234]  -> c[i*9]
+      @106250 ns  measure  basis=X  ancilla[i*234 + rv_g0*234 + 3]  -> c[i*9 + 1]
+      @106800 ns  measure  basis=X  ancilla[i*234 + rv_g0*234 + 6]  -> c[i*9 + 2]
+      @107350 ns  release_ancilla  count=9  ancilla[i*234 + rv_g0*234:i*234 + rv_g0*234 + 8]
+      @107350 ns  c[i*9:i*9 + 2] -> decode_syndrome  rounds=3
+      @117350 ns  syndrome[(n - 1)*531 + i*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + rv_g0*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + 406:(n - 1)*531 + i*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + rv_g0*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + 407] -> pauli_frame_update  Z data[(rv_database + i)*9:(rv_database + i)*9 + 8], X data[(rv_database + n)*9:(rv_database + n)*9 + 8]
+      @117375 ns  c[i*9:i*9 + 2] -> pauli_frame_update  Z data[(rv_database + i)*9:(rv_database + i)*9 + 8], X data[(rv_database + n)*9:(rv_database + n)*9 + 8]
+      @117400 ns  request_ancilla  count=9  ancilla[i*234 + rv_g0*234 + 96:i*234 + rv_g0*234 + 104]
+      @117650 ns  H  ancilla[i*234 + rv_g0*234 + 96]
+      @117675 ns  S  ancilla[i*234 + rv_g0*234 + 96]
+      @117700 ns  idle_extract  patches=1  rounds=3  ancilla[i*234 + rv_g0*234 + 96:i*234 + rv_g0*234 + 104]  -> syndrome[(n - 1)*531 + i*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + rv_g0*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 2 - 3)*24 + 408:(n - 1)*531 + i*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + rv_g0*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 2 - 3)*24 + 431]
+      @119350 ns  syndrome[(n - 1)*531 + i*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + rv_g0*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 2 - 3)*24 + 408:(n - 1)*531 + i*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + rv_g0*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 2 - 3)*24 + 431] -> decode_syndrome  rounds=3
+      @129350 ns  request_ancilla  count=5  ancilla[i*234 + rv_g0*234 + 105:i*234 + rv_g0*234 + 109]
+      @129600 ns  release_ancilla  count=5  ancilla[i*234 + rv_g0*234 + 105:i*234 + rv_g0*234 + 109]
+      @129600 ns  request_ancilla  count=1  ancilla[i*234 + rv_g0*234 + 110]
+      for 0 <= rv_s < 3 every 4050 ns:
+        @129850 ns  request_ancilla  count=1  ancilla[i*234 + rv_g0*234 + rv_s*2 + 111]
+        @130100 ns  H  ancilla[i*234 + rv_g0*234 + rv_s*2 + 111]
+        @130125 ns  route  ancilla[i*234 + rv_g0*234 + rv_s*2 + 111], Z data[(rv_database + i)*9:(rv_database + i)*9 + 2], Z ancilla[i*234 + rv_g0*234 + 96], Z ancilla[i*234 + rv_g0*234 + 97], Z ancilla[i*234 + rv_g0*234 + 98], ancilla[i*234 + rv_g0*234 + 110]
+        @131125 ns  CZ  ancilla[i*234 + rv_g0*234 + rv_s*2 + 111], Z data[(rv_database + i)*9]
+        @131175 ns  CZ  ancilla[i*234 + rv_g0*234 + rv_s*2 + 111], Z data[(rv_database + i)*9 + 1]
+        @131225 ns  CZ  ancilla[i*234 + rv_g0*234 + rv_s*2 + 111], Z data[(rv_database + i)*9 + 2]
+        @131275 ns  CZ  ancilla[i*234 + rv_g0*234 + rv_s*2 + 111], Z ancilla[i*234 + rv_g0*234 + 96]
+        @131325 ns  CZ  ancilla[i*234 + rv_g0*234 + rv_s*2 + 111], Z ancilla[i*234 + rv_g0*234 + 97]
+        @131375 ns  CZ  ancilla[i*234 + rv_g0*234 + rv_s*2 + 111], Z ancilla[i*234 + rv_g0*234 + 98]
+        @131425 ns  CNOT  ancilla[i*234 + rv_g0*234 + rv_s*2 + 111], ancilla[i*234 + rv_g0*234 + 110]
+        @131475 ns  measure  basis=X  ancilla[i*234 + rv_g0*234 + rv_s*2 + 111]  -> syndrome[(n - 1)*531 + i*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + rv_g0*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 2 - 3)*24 + rv_s*2 + 432]
+        @132025 ns  release_ancilla  count=1  ancilla[i*234 + rv_g0*234 + rv_s*2 + 111]
+        @132025 ns  request_ancilla  count=1  ancilla[i*234 + rv_g0*234 + rv_s*2 + 112]
+        @132275 ns  H  ancilla[i*234 + rv_g0*234 + rv_s*2 + 112]
+        @132300 ns  route  ancilla[i*234 + rv_g0*234 + rv_s*2 + 112], ancilla[i*234 + rv_g0*234 + 110]
+        @133300 ns  CNOT  ancilla[i*234 + rv_g0*234 + rv_s*2 + 112], ancilla[i*234 + rv_g0*234 + 110]
+        @133350 ns  measure  basis=X  ancilla[i*234 + rv_g0*234 + rv_s*2 + 112]  -> syndrome[(n - 1)*531 + i*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + rv_g0*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 2 - 3)*24 + rv_s*2 + 433]
+        @133900 ns  release_ancilla  count=1  ancilla[i*234 + rv_g0*234 + rv_s*2 + 112]
+      @142000 ns  syndrome[(n - 1)*531 + i*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + rv_g0*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 2 - 3)*24 + 432:(n - 1)*531 + i*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + rv_g0*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 2 - 3)*24 + 437] -> decode_syndrome  rounds=3
+      for 0 <= rv_r < 3 every 15700 ns:
+        @152000 ns  call surfaceRound((rv_database + i)*9, i*234 + rv_g0*234 + rv_r*8 + 117, i*168 + rv_r*8 + 72)
+      for 0 <= rv_r < 3 every 15700 ns:
+        @152000 ns  call surfaceRoundLogicalAncilla(i*234 + rv_g0*234 + 96, i*234 + rv_g0*234 + rv_r*8 + 141, i*168 + rv_r*8 + 96)
+      @199100 ns  idle_extract  patches=rec + n + 1  rounds=3  -> syndrome[(n - 1)*531 + i*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + rv_g0*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 2 - 3)*24 + 438:(n - 1)*531 + i*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + rv_g0*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 2 - 3)*24 + (rec + n + 1)*24 + 437]
+      @202100 ns  syndrome[(n - 1)*531 + i*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + rv_g0*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 2 - 3)*24 + 438:(n - 1)*531 + i*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + rv_g0*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 2 - 3)*24 + (rec + n + 1)*24 + 437] -> decode_syndrome  rounds=3
+      @212100 ns  syndrome[i*168 + 72:i*168 + 119] -> decode_syndrome  rounds=3
+      @222100 ns  measure  basis=Z  ancilla[i*234 + rv_g0*234 + 110]
+      @222650 ns  release_ancilla  count=1  ancilla[i*234 + rv_g0*234 + 110]
+      @222650 ns  measure  basis=X  ancilla[i*234 + rv_g0*234 + 96]  -> c[i*9 + 3]
+      @223200 ns  measure  basis=X  ancilla[i*234 + rv_g0*234 + 99]  -> c[i*9 + 4]
+      @223750 ns  measure  basis=X  ancilla[i*234 + rv_g0*234 + 102]  -> c[i*9 + 5]
+      @224300 ns  release_ancilla  count=9  ancilla[i*234 + rv_g0*234 + 96:i*234 + rv_g0*234 + 104]
+      @224300 ns  c[i*9 + 3:i*9 + 5] -> decode_syndrome  rounds=3
+      @234300 ns  syndrome[(n - 1)*531 + i*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + rv_g0*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 2 - 3)*24 + 436:(n - 1)*531 + i*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + rv_g0*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 2 - 3)*24 + 437] -> pauli_frame_update  Z data[(rv_database + i)*9:(rv_database + i)*9 + 8]
+      @234325 ns  c[i*9 + 3:i*9 + 5] -> pauli_frame_update  Z data[(rv_database + i)*9:(rv_database + i)*9 + 8]
+      @234350 ns  pauli_frame_update  Z data[(rv_database + i)*9:(rv_database + i)*9 + 8]
+      @234375 ns  request_ancilla  count=9  ancilla[i*234 + rv_g0*234 + 165:i*234 + rv_g0*234 + 173]
+      @234625 ns  H  ancilla[i*234 + rv_g0*234 + 165]
+      @234650 ns  S  ancilla[i*234 + rv_g0*234 + 165]
+      @234675 ns  idle_extract  patches=1  rounds=3  ancilla[i*234 + rv_g0*234 + 165:i*234 + rv_g0*234 + 173]  -> syndrome[(n - 1)*531 + i*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + rv_g0*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 2 - 3)*24 + (rec + n + 1)*24 + 438:(n - 1)*531 + i*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + rv_g0*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 2 - 3)*24 + (rec + n + 1)*24 + 461]
+      @236325 ns  syndrome[(n - 1)*531 + i*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + rv_g0*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 2 - 3)*24 + (rec + n + 1)*24 + 438:(n - 1)*531 + i*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + rv_g0*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 2 - 3)*24 + (rec + n + 1)*24 + 461] -> decode_syndrome  rounds=3
+      @246325 ns  request_ancilla  count=5  ancilla[i*234 + rv_g0*234 + 174:i*234 + rv_g0*234 + 178]
+      @246575 ns  release_ancilla  count=5  ancilla[i*234 + rv_g0*234 + 174:i*234 + rv_g0*234 + 178]
+      @246575 ns  request_ancilla  count=1  ancilla[i*234 + rv_g0*234 + 179]
+      for 0 <= rv_s < 3 every 4050 ns:
+        @246825 ns  request_ancilla  count=1  ancilla[i*234 + rv_g0*234 + rv_s*2 + 180]
+        @247075 ns  H  ancilla[i*234 + rv_g0*234 + rv_s*2 + 180]
+        @247100 ns  route  ancilla[i*234 + rv_g0*234 + rv_s*2 + 180], X data[(rv_database + n)*9], X data[(rv_database + n)*9 + 3], X data[(rv_database + n)*9 + 6], Z ancilla[i*234 + rv_g0*234 + 165], Z ancilla[i*234 + rv_g0*234 + 166], Z ancilla[i*234 + rv_g0*234 + 167], ancilla[i*234 + rv_g0*234 + 179]
+        @248100 ns  CNOT  ancilla[i*234 + rv_g0*234 + rv_s*2 + 180], X data[(rv_database + n)*9]
+        @248150 ns  CNOT  ancilla[i*234 + rv_g0*234 + rv_s*2 + 180], X data[(rv_database + n)*9 + 3]
+        @248200 ns  CNOT  ancilla[i*234 + rv_g0*234 + rv_s*2 + 180], X data[(rv_database + n)*9 + 6]
+        @248250 ns  CZ  ancilla[i*234 + rv_g0*234 + rv_s*2 + 180], Z ancilla[i*234 + rv_g0*234 + 165]
+        @248300 ns  CZ  ancilla[i*234 + rv_g0*234 + rv_s*2 + 180], Z ancilla[i*234 + rv_g0*234 + 166]
+        @248350 ns  CZ  ancilla[i*234 + rv_g0*234 + rv_s*2 + 180], Z ancilla[i*234 + rv_g0*234 + 167]
+        @248400 ns  CNOT  ancilla[i*234 + rv_g0*234 + rv_s*2 + 180], ancilla[i*234 + rv_g0*234 + 179]
+        @248450 ns  measure  basis=X  ancilla[i*234 + rv_g0*234 + rv_s*2 + 180]  -> syndrome[(n - 1)*531 + i*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + rv_g0*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 2 - 3)*24 + (rec + n + 1)*24 + rv_s*2 + 462]
+        @249000 ns  release_ancilla  count=1  ancilla[i*234 + rv_g0*234 + rv_s*2 + 180]
+        @249000 ns  request_ancilla  count=1  ancilla[i*234 + rv_g0*234 + rv_s*2 + 181]
+        @249250 ns  H  ancilla[i*234 + rv_g0*234 + rv_s*2 + 181]
+        @249275 ns  route  ancilla[i*234 + rv_g0*234 + rv_s*2 + 181], ancilla[i*234 + rv_g0*234 + 179]
+        @250275 ns  CNOT  ancilla[i*234 + rv_g0*234 + rv_s*2 + 181], ancilla[i*234 + rv_g0*234 + 179]
+        @250325 ns  measure  basis=X  ancilla[i*234 + rv_g0*234 + rv_s*2 + 181]  -> syndrome[(n - 1)*531 + i*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + rv_g0*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 2 - 3)*24 + (rec + n + 1)*24 + rv_s*2 + 463]
+        @250875 ns  release_ancilla  count=1  ancilla[i*234 + rv_g0*234 + rv_s*2 + 181]
+      @258975 ns  syndrome[(n - 1)*531 + i*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + rv_g0*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 2 - 3)*24 + (rec + n + 1)*24 + 462:(n - 1)*531 + i*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + rv_g0*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 2 - 3)*24 + (rec + n + 1)*24 + 467] -> decode_syndrome  rounds=3
+      for 0 <= rv_r < 3 every 15700 ns:
+        @268975 ns  call surfaceRound((rv_database + n)*9, i*234 + rv_g0*234 + rv_r*8 + 186, i*168 + rv_r*8 + 120)
+      for 0 <= rv_r < 3 every 15700 ns:
+        @268975 ns  call surfaceRoundLogicalAncilla(i*234 + rv_g0*234 + 165, i*234 + rv_g0*234 + rv_r*8 + 210, i*168 + rv_r*8 + 144)
+      @316075 ns  idle_extract  patches=rec + n + 2  rounds=3  -> syndrome[(n - 1)*531 + i*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + rv_g0*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 2 - 3)*24 + (rec + n + 1)*24 + 468:(n - 1)*531 + i*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + rv_g0*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 467]
+      @319075 ns  syndrome[(n - 1)*531 + i*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + rv_g0*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 2 - 3)*24 + (rec + n + 1)*24 + 468:(n - 1)*531 + i*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + rv_g0*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 467] -> decode_syndrome  rounds=3
+      @329075 ns  syndrome[i*168 + 120:i*168 + 167] -> decode_syndrome  rounds=3
+      @339075 ns  measure  basis=Z  ancilla[i*234 + rv_g0*234 + 179]
+      @339625 ns  release_ancilla  count=1  ancilla[i*234 + rv_g0*234 + 179]
+      @339625 ns  measure  basis=X  ancilla[i*234 + rv_g0*234 + 165]  -> c[i*9 + 6]
+      @340175 ns  measure  basis=X  ancilla[i*234 + rv_g0*234 + 168]  -> c[i*9 + 7]
+      @340725 ns  measure  basis=X  ancilla[i*234 + rv_g0*234 + 171]  -> c[i*9 + 8]
+      @341275 ns  release_ancilla  count=9  ancilla[i*234 + rv_g0*234 + 165:i*234 + rv_g0*234 + 173]
+      @341275 ns  c[i*9 + 6:i*9 + 8] -> decode_syndrome  rounds=3
+      @351275 ns  syndrome[(n - 1)*531 + i*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + rv_g0*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 2 - 3)*24 + (rec + n + 1)*24 + 466:(n - 1)*531 + i*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + rv_g0*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 2 - 3)*24 + (rec + n + 1)*24 + 467] -> pauli_frame_update  X data[(rv_database + n)*9:(rv_database + n)*9 + 8]
+      @351300 ns  c[i*9 + 6:i*9 + 8] -> pauli_frame_update  X data[(rv_database + n)*9:(rv_database + n)*9 + 8]
+      @351325 ns  pauli_frame_update  X data[(rv_database + n)*9:(rv_database + n)*9 + 8]
+    for 0 <= rv_e0 < 1 - a/2^i%2 every 0 ns:
+      skip
+
+program[data: (rec + n)*9, ancilla: n*648 + 207, c: rec + n*1487 + (n - 1)*1452 + 1776, syndrome: (n - 1)*1983 + n*1509 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + (rec + n + 5)*24 + n*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + n*((rec + n + 6)*24 + (rec + n + 7)*24 + (rec + n + 8)*24 + 90) + 2244]:
+  for 0 <= i < n every 350850 ns:
+    @0 ns  request_ancilla  count=9  ancilla[i*207:i*207 + 8]
+    @250 ns  H  ancilla[i*207]
+    @275 ns  S  ancilla[i*207]
+    @300 ns  idle_extract  patches=1  rounds=3  ancilla[i*207:i*207 + 8]  -> syndrome[(n - 1)*1452 + n*1485 + i*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + 1776:(n - 1)*1452 + n*1485 + i*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + 1799]
+    @1950 ns  syndrome[(n - 1)*1452 + n*1485 + i*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + 1776:(n - 1)*1452 + n*1485 + i*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + 1799] -> decode_syndrome  rounds=3
+    @11950 ns  request_ancilla  count=5  ancilla[i*207 + 9:i*207 + 13]
+    @12200 ns  release_ancilla  count=5  ancilla[i*207 + 9:i*207 + 13]
+    @12200 ns  request_ancilla  count=1  ancilla[i*207 + 14]
+    for 0 <= rv_s < 3 every 4050 ns:
+      @12450 ns  request_ancilla  count=1  ancilla[i*207 + rv_s*2 + 15]
+      @12700 ns  H  ancilla[i*207 + rv_s*2 + 15]
+      @12725 ns  route  ancilla[i*207 + rv_s*2 + 15], Z data[i*9:i*9 + 2], Z ancilla[i*207:i*207 + 2], ancilla[i*207 + 14]
+      @13725 ns  CZ  ancilla[i*207 + rv_s*2 + 15], Z data[i*9]
+      @13775 ns  CZ  ancilla[i*207 + rv_s*2 + 15], Z data[i*9 + 1]
+      @13825 ns  CZ  ancilla[i*207 + rv_s*2 + 15], Z data[i*9 + 2]
+      @13875 ns  CZ  ancilla[i*207 + rv_s*2 + 15], Z ancilla[i*207]
+      @13925 ns  CZ  ancilla[i*207 + rv_s*2 + 15], Z ancilla[i*207 + 1]
+      @13975 ns  CZ  ancilla[i*207 + rv_s*2 + 15], Z ancilla[i*207 + 2]
+      @14025 ns  CNOT  ancilla[i*207 + rv_s*2 + 15], ancilla[i*207 + 14]
+      @14075 ns  measure  basis=X  ancilla[i*207 + rv_s*2 + 15]  -> syndrome[(n - 1)*1452 + n*1485 + i*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + rv_s*2 + 1800]
+      @14625 ns  release_ancilla  count=1  ancilla[i*207 + rv_s*2 + 15]
+      @14625 ns  request_ancilla  count=1  ancilla[i*207 + rv_s*2 + 16]
+      @14875 ns  H  ancilla[i*207 + rv_s*2 + 16]
+      @14900 ns  route  ancilla[i*207 + rv_s*2 + 16], ancilla[i*207 + 14]
+      @15900 ns  CNOT  ancilla[i*207 + rv_s*2 + 16], ancilla[i*207 + 14]
+      @15950 ns  measure  basis=X  ancilla[i*207 + rv_s*2 + 16]  -> syndrome[(n - 1)*1452 + n*1485 + i*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + rv_s*2 + 1801]
+      @16500 ns  release_ancilla  count=1  ancilla[i*207 + rv_s*2 + 16]
+    @24600 ns  syndrome[(n - 1)*1452 + n*1485 + i*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + 1800:(n - 1)*1452 + n*1485 + i*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + 1805] -> decode_syndrome  rounds=3
+    for 0 <= rv_r < 3 every 15700 ns:
+      @34600 ns  call surfaceRound(i*9, i*207 + rv_r*8 + 21, i*144 + rv_r*8)
+    for 0 <= rv_r < 3 every 15700 ns:
+      @34600 ns  call surfaceRoundLogicalAncilla(i*207, i*207 + rv_r*8 + 45, i*144 + rv_r*8 + 24)
+    @81700 ns  idle_extract  patches=rec + n  rounds=3  -> syndrome[(n - 1)*1452 + n*1485 + i*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + 1806:(n - 1)*1452 + n*1485 + i*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n)*24 + 1805]
+    @84700 ns  syndrome[(n - 1)*1452 + n*1485 + i*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + 1806:(n - 1)*1452 + n*1485 + i*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n)*24 + 1805] -> decode_syndrome  rounds=3
+    @94700 ns  syndrome[i*144:i*144 + 47] -> decode_syndrome  rounds=3
+    @104700 ns  measure  basis=Z  ancilla[i*207 + 14]
+    @105250 ns  release_ancilla  count=1  ancilla[i*207 + 14]
+    @105250 ns  measure  basis=X  ancilla[i*207]  -> c[i*9]
+    @105800 ns  measure  basis=X  ancilla[i*207 + 3]  -> c[i*9 + 1]
+    @106350 ns  measure  basis=X  ancilla[i*207 + 6]  -> c[i*9 + 2]
+    @106900 ns  release_ancilla  count=9  ancilla[i*207:i*207 + 8]
+    @106900 ns  c[i*9:i*9 + 2] -> decode_syndrome  rounds=3
+    @116900 ns  syndrome[(n - 1)*1452 + n*1485 + i*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + 1804:(n - 1)*1452 + n*1485 + i*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + 1805] -> pauli_frame_update  Z data[i*9:i*9 + 8]
+    @116925 ns  c[i*9:i*9 + 2] -> pauli_frame_update  Z data[i*9:i*9 + 8]
+    @116950 ns  request_ancilla  count=9  ancilla[i*207 + 69:i*207 + 77]
+    @117200 ns  H  ancilla[i*207 + 69]
+    @117225 ns  S  ancilla[i*207 + 69]
+    @117250 ns  idle_extract  patches=1  rounds=3  ancilla[i*207 + 69:i*207 + 77]  -> syndrome[(n - 1)*1452 + n*1485 + i*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n)*24 + 1806:(n - 1)*1452 + n*1485 + i*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n)*24 + 1829]
+    @118900 ns  syndrome[(n - 1)*1452 + n*1485 + i*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n)*24 + 1806:(n - 1)*1452 + n*1485 + i*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n)*24 + 1829] -> decode_syndrome  rounds=3
+    @128900 ns  request_ancilla  count=5  ancilla[i*207 + 78:i*207 + 82]
+    @129150 ns  release_ancilla  count=5  ancilla[i*207 + 78:i*207 + 82]
+    @129150 ns  request_ancilla  count=1  ancilla[i*207 + 83]
+    for 0 <= rv_s < 3 every 4050 ns:
+      @129400 ns  request_ancilla  count=1  ancilla[i*207 + rv_s*2 + 84]
+      @129650 ns  H  ancilla[i*207 + rv_s*2 + 84]
+      @129675 ns  route  ancilla[i*207 + rv_s*2 + 84], X data[i*9], X data[i*9 + 3], X data[i*9 + 6], Z ancilla[i*207 + 69:i*207 + 71], ancilla[i*207 + 83]
+      @130675 ns  CNOT  ancilla[i*207 + rv_s*2 + 84], X data[i*9]
+      @130725 ns  CNOT  ancilla[i*207 + rv_s*2 + 84], X data[i*9 + 3]
+      @130775 ns  CNOT  ancilla[i*207 + rv_s*2 + 84], X data[i*9 + 6]
+      @130825 ns  CZ  ancilla[i*207 + rv_s*2 + 84], Z ancilla[i*207 + 69]
+      @130875 ns  CZ  ancilla[i*207 + rv_s*2 + 84], Z ancilla[i*207 + 70]
+      @130925 ns  CZ  ancilla[i*207 + rv_s*2 + 84], Z ancilla[i*207 + 71]
+      @130975 ns  CNOT  ancilla[i*207 + rv_s*2 + 84], ancilla[i*207 + 83]
+      @131025 ns  measure  basis=X  ancilla[i*207 + rv_s*2 + 84]  -> syndrome[(n - 1)*1452 + n*1485 + i*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n)*24 + rv_s*2 + 1830]
+      @131575 ns  release_ancilla  count=1  ancilla[i*207 + rv_s*2 + 84]
+      @131575 ns  request_ancilla  count=1  ancilla[i*207 + rv_s*2 + 85]
+      @131825 ns  H  ancilla[i*207 + rv_s*2 + 85]
+      @131850 ns  route  ancilla[i*207 + rv_s*2 + 85], ancilla[i*207 + 83]
+      @132850 ns  CNOT  ancilla[i*207 + rv_s*2 + 85], ancilla[i*207 + 83]
+      @132900 ns  measure  basis=X  ancilla[i*207 + rv_s*2 + 85]  -> syndrome[(n - 1)*1452 + n*1485 + i*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n)*24 + rv_s*2 + 1831]
+      @133450 ns  release_ancilla  count=1  ancilla[i*207 + rv_s*2 + 85]
+    @141550 ns  syndrome[(n - 1)*1452 + n*1485 + i*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n)*24 + 1830:(n - 1)*1452 + n*1485 + i*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n)*24 + 1835] -> decode_syndrome  rounds=3
+    for 0 <= rv_r < 3 every 15700 ns:
+      @151550 ns  call surfaceRound(i*9, i*207 + rv_r*8 + 90, i*144 + rv_r*8 + 48)
+    for 0 <= rv_r < 3 every 15700 ns:
+      @151550 ns  call surfaceRoundLogicalAncilla(i*207 + 69, i*207 + rv_r*8 + 114, i*144 + rv_r*8 + 72)
+    @198650 ns  idle_extract  patches=rec + n + 1  rounds=3  -> syndrome[(n - 1)*1452 + n*1485 + i*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n)*24 + 1836:(n - 1)*1452 + n*1485 + i*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n)*24 + (rec + n + 1)*24 + 1835]
+    @201650 ns  syndrome[(n - 1)*1452 + n*1485 + i*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n)*24 + 1836:(n - 1)*1452 + n*1485 + i*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n)*24 + (rec + n + 1)*24 + 1835] -> decode_syndrome  rounds=3
+    @211650 ns  syndrome[i*144 + 48:i*144 + 95] -> decode_syndrome  rounds=3
+    @221650 ns  measure  basis=Z  ancilla[i*207 + 83]
+    @222200 ns  release_ancilla  count=1  ancilla[i*207 + 83]
+    @222200 ns  measure  basis=X  ancilla[i*207 + 69]  -> c[i*9 + 3]
+    @222750 ns  measure  basis=X  ancilla[i*207 + 72]  -> c[i*9 + 4]
+    @223300 ns  measure  basis=X  ancilla[i*207 + 75]  -> c[i*9 + 5]
+    @223850 ns  release_ancilla  count=9  ancilla[i*207 + 69:i*207 + 77]
+    @223850 ns  c[i*9 + 3:i*9 + 5] -> decode_syndrome  rounds=3
+    @233850 ns  syndrome[(n - 1)*1452 + n*1485 + i*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n)*24 + 1834:(n - 1)*1452 + n*1485 + i*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n)*24 + 1835] -> pauli_frame_update  X data[i*9:i*9 + 8]
+    @233875 ns  c[i*9 + 3:i*9 + 5] -> pauli_frame_update  X data[i*9:i*9 + 8]
+    @233900 ns  request_ancilla  count=9  ancilla[i*207 + 138:i*207 + 146]
+    @234150 ns  H  ancilla[i*207 + 138]
+    @234175 ns  S  ancilla[i*207 + 138]
+    @234200 ns  idle_extract  patches=1  rounds=3  ancilla[i*207 + 138:i*207 + 146]  -> syndrome[(n - 1)*1452 + n*1485 + i*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n)*24 + (rec + n + 1)*24 + 1836:(n - 1)*1452 + n*1485 + i*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n)*24 + (rec + n + 1)*24 + 1859]
+    @235850 ns  syndrome[(n - 1)*1452 + n*1485 + i*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n)*24 + (rec + n + 1)*24 + 1836:(n - 1)*1452 + n*1485 + i*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n)*24 + (rec + n + 1)*24 + 1859] -> decode_syndrome  rounds=3
+    @245850 ns  request_ancilla  count=5  ancilla[i*207 + 147:i*207 + 151]
+    @246100 ns  release_ancilla  count=5  ancilla[i*207 + 147:i*207 + 151]
+    @246100 ns  request_ancilla  count=1  ancilla[i*207 + 152]
+    for 0 <= rv_s < 3 every 4050 ns:
+      @246350 ns  request_ancilla  count=1  ancilla[i*207 + rv_s*2 + 153]
+      @246600 ns  H  ancilla[i*207 + rv_s*2 + 153]
+      @246625 ns  route  ancilla[i*207 + rv_s*2 + 153], Z data[i*9:i*9 + 2], Z ancilla[i*207 + 138:i*207 + 140], ancilla[i*207 + 152]
+      @247625 ns  CZ  ancilla[i*207 + rv_s*2 + 153], Z data[i*9]
+      @247675 ns  CZ  ancilla[i*207 + rv_s*2 + 153], Z data[i*9 + 1]
+      @247725 ns  CZ  ancilla[i*207 + rv_s*2 + 153], Z data[i*9 + 2]
+      @247775 ns  CZ  ancilla[i*207 + rv_s*2 + 153], Z ancilla[i*207 + 138]
+      @247825 ns  CZ  ancilla[i*207 + rv_s*2 + 153], Z ancilla[i*207 + 139]
+      @247875 ns  CZ  ancilla[i*207 + rv_s*2 + 153], Z ancilla[i*207 + 140]
+      @247925 ns  CNOT  ancilla[i*207 + rv_s*2 + 153], ancilla[i*207 + 152]
+      @247975 ns  measure  basis=X  ancilla[i*207 + rv_s*2 + 153]  -> syndrome[(n - 1)*1452 + n*1485 + i*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n)*24 + (rec + n + 1)*24 + rv_s*2 + 1860]
+      @248525 ns  release_ancilla  count=1  ancilla[i*207 + rv_s*2 + 153]
+      @248525 ns  request_ancilla  count=1  ancilla[i*207 + rv_s*2 + 154]
+      @248775 ns  H  ancilla[i*207 + rv_s*2 + 154]
+      @248800 ns  route  ancilla[i*207 + rv_s*2 + 154], ancilla[i*207 + 152]
+      @249800 ns  CNOT  ancilla[i*207 + rv_s*2 + 154], ancilla[i*207 + 152]
+      @249850 ns  measure  basis=X  ancilla[i*207 + rv_s*2 + 154]  -> syndrome[(n - 1)*1452 + n*1485 + i*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n)*24 + (rec + n + 1)*24 + rv_s*2 + 1861]
+      @250400 ns  release_ancilla  count=1  ancilla[i*207 + rv_s*2 + 154]
+    @258500 ns  syndrome[(n - 1)*1452 + n*1485 + i*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n)*24 + (rec + n + 1)*24 + 1860:(n - 1)*1452 + n*1485 + i*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n)*24 + (rec + n + 1)*24 + 1865] -> decode_syndrome  rounds=3
+    for 0 <= rv_r < 3 every 15700 ns:
+      @268500 ns  call surfaceRound(i*9, i*207 + rv_r*8 + 159, i*144 + rv_r*8 + 96)
+    for 0 <= rv_r < 3 every 15700 ns:
+      @268500 ns  call surfaceRoundLogicalAncilla(i*207 + 138, i*207 + rv_r*8 + 183, i*144 + rv_r*8 + 120)
+    @315600 ns  idle_extract  patches=rec + n + 2  rounds=3  -> syndrome[(n - 1)*1452 + n*1485 + i*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n)*24 + (rec + n + 1)*24 + 1866:(n - 1)*1452 + n*1485 + i*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 1865]
+    @318600 ns  syndrome[(n - 1)*1452 + n*1485 + i*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n)*24 + (rec + n + 1)*24 + 1866:(n - 1)*1452 + n*1485 + i*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 1865] -> decode_syndrome  rounds=3
+    @328600 ns  syndrome[i*144 + 96:i*144 + 143] -> decode_syndrome  rounds=3
+    @338600 ns  measure  basis=Z  ancilla[i*207 + 152]
+    @339150 ns  release_ancilla  count=1  ancilla[i*207 + 152]
+    @339150 ns  measure  basis=X  ancilla[i*207 + 138]  -> c[i*9 + 6]
+    @339700 ns  measure  basis=X  ancilla[i*207 + 141]  -> c[i*9 + 7]
+    @340250 ns  measure  basis=X  ancilla[i*207 + 144]  -> c[i*9 + 8]
+    @340800 ns  release_ancilla  count=9  ancilla[i*207 + 138:i*207 + 146]
+    @340800 ns  c[i*9 + 6:i*9 + 8] -> decode_syndrome  rounds=3
+    @350800 ns  syndrome[(n - 1)*1452 + n*1485 + i*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n)*24 + (rec + n + 1)*24 + 1864:(n - 1)*1452 + n*1485 + i*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n)*24 + (rec + n + 1)*24 + 1865] -> pauli_frame_update  Z data[i*9:i*9 + 8]
+    @350825 ns  c[i*9 + 6:i*9 + 8] -> pauli_frame_update  Z data[i*9:i*9 + 8]
+  @n*350850 ns  pauli_frame_update  X data[n*9:n*9 + 8]
+  @n*350850 + 25 ns  request_ancilla  count=9  ancilla[n*207:n*207 + 8]
+  @n*350850 + 275 ns  H  ancilla[n*207]
+  @n*350850 + 300 ns  S  ancilla[n*207]
+  @n*350850 + 325 ns  idle_extract  patches=1  rounds=3  ancilla[n*207:n*207 + 8]  -> syndrome[(n - 1)*1452 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + 1776:(n - 1)*1452 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + 1799]
+  @n*350850 + 1975 ns  syndrome[(n - 1)*1452 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + 1776:(n - 1)*1452 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + 1799] -> decode_syndrome  rounds=3
+  @n*350850 + 11975 ns  request_ancilla  count=5  ancilla[n*207 + 9:n*207 + 13]
+  @n*350850 + 12225 ns  release_ancilla  count=5  ancilla[n*207 + 9:n*207 + 13]
+  @n*350850 + 12225 ns  request_ancilla  count=1  ancilla[n*207 + 14]
+  for 0 <= rv_s < 3 every 4050 ns:
+    @n*350850 + 12475 ns  request_ancilla  count=1  ancilla[n*207 + rv_s*2 + 15]
+    @n*350850 + 12725 ns  H  ancilla[n*207 + rv_s*2 + 15]
+    @n*350850 + 12750 ns  route  ancilla[n*207 + rv_s*2 + 15], Z data[n*9:n*9 + 2], Z ancilla[n*207:n*207 + 2], ancilla[n*207 + 14]
+    @n*350850 + 13750 ns  CZ  ancilla[n*207 + rv_s*2 + 15], Z data[n*9]
+    @n*350850 + 13800 ns  CZ  ancilla[n*207 + rv_s*2 + 15], Z data[n*9 + 1]
+    @n*350850 + 13850 ns  CZ  ancilla[n*207 + rv_s*2 + 15], Z data[n*9 + 2]
+    @n*350850 + 13900 ns  CZ  ancilla[n*207 + rv_s*2 + 15], Z ancilla[n*207]
+    @n*350850 + 13950 ns  CZ  ancilla[n*207 + rv_s*2 + 15], Z ancilla[n*207 + 1]
+    @n*350850 + 14000 ns  CZ  ancilla[n*207 + rv_s*2 + 15], Z ancilla[n*207 + 2]
+    @n*350850 + 14050 ns  CNOT  ancilla[n*207 + rv_s*2 + 15], ancilla[n*207 + 14]
+    @n*350850 + 14100 ns  measure  basis=X  ancilla[n*207 + rv_s*2 + 15]  -> syndrome[(n - 1)*1452 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + rv_s*2 + 1800]
+    @n*350850 + 14650 ns  release_ancilla  count=1  ancilla[n*207 + rv_s*2 + 15]
+    @n*350850 + 14650 ns  request_ancilla  count=1  ancilla[n*207 + rv_s*2 + 16]
+    @n*350850 + 14900 ns  H  ancilla[n*207 + rv_s*2 + 16]
+    @n*350850 + 14925 ns  route  ancilla[n*207 + rv_s*2 + 16], ancilla[n*207 + 14]
+    @n*350850 + 15925 ns  CNOT  ancilla[n*207 + rv_s*2 + 16], ancilla[n*207 + 14]
+    @n*350850 + 15975 ns  measure  basis=X  ancilla[n*207 + rv_s*2 + 16]  -> syndrome[(n - 1)*1452 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + rv_s*2 + 1801]
+    @n*350850 + 16525 ns  release_ancilla  count=1  ancilla[n*207 + rv_s*2 + 16]
+  @n*350850 + 24625 ns  syndrome[(n - 1)*1452 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + 1800:(n - 1)*1452 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + 1805] -> decode_syndrome  rounds=3
+  for 0 <= rv_r < 3 every 15700 ns:
+    @n*350850 + 34625 ns  call surfaceRound(n*9, n*207 + rv_r*8 + 21, n*144 + rv_r*8)
+  for 0 <= rv_r < 3 every 15700 ns:
+    @n*350850 + 34625 ns  call surfaceRoundLogicalAncilla(n*207, n*207 + rv_r*8 + 45, n*144 + rv_r*8 + 24)
+  @n*350850 + 81725 ns  idle_extract  patches=rec + n + 3  rounds=3  -> syndrome[(n - 1)*1452 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + 1806:(n - 1)*1452 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + 1805]
+  @n*350850 + 84725 ns  syndrome[(n - 1)*1452 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + 1806:(n - 1)*1452 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + 1805] -> decode_syndrome  rounds=3
+  @n*350850 + 94725 ns  syndrome[n*144:n*144 + 47] -> decode_syndrome  rounds=3
+  @n*350850 + 104725 ns  measure  basis=Z  ancilla[n*207 + 14]
+  @n*350850 + 105275 ns  release_ancilla  count=1  ancilla[n*207 + 14]
+  @n*350850 + 105275 ns  measure  basis=X  ancilla[n*207]  -> c[n*9]
+  @n*350850 + 105825 ns  measure  basis=X  ancilla[n*207 + 3]  -> c[n*9 + 1]
+  @n*350850 + 106375 ns  measure  basis=X  ancilla[n*207 + 6]  -> c[n*9 + 2]
+  @n*350850 + 106925 ns  release_ancilla  count=9  ancilla[n*207:n*207 + 8]
+  @n*350850 + 106925 ns  c[n*9:n*9 + 2] -> decode_syndrome  rounds=3
+  @n*350850 + 116925 ns  syndrome[(n - 1)*1452 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + 1804:(n - 1)*1452 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + 1805] -> pauli_frame_update  Z data[n*9:n*9 + 8]
+  @n*350850 + 116950 ns  c[n*9:n*9 + 2] -> pauli_frame_update  Z data[n*9:n*9 + 8]
+  @n*350850 + 116975 ns  request_ancilla  count=9  ancilla[n*207 + 69:n*207 + 77]
+  @n*350850 + 117225 ns  H  ancilla[n*207 + 69]
+  @n*350850 + 117250 ns  S  ancilla[n*207 + 69]
+  @n*350850 + 117275 ns  idle_extract  patches=1  rounds=3  ancilla[n*207 + 69:n*207 + 77]  -> syndrome[(n - 1)*1452 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + 1806:(n - 1)*1452 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + 1829]
+  @n*350850 + 118925 ns  syndrome[(n - 1)*1452 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + 1806:(n - 1)*1452 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + 1829] -> decode_syndrome  rounds=3
+  @n*350850 + 128925 ns  request_ancilla  count=5  ancilla[n*207 + 78:n*207 + 82]
+  @n*350850 + 129175 ns  release_ancilla  count=5  ancilla[n*207 + 78:n*207 + 82]
+  @n*350850 + 129175 ns  request_ancilla  count=1  ancilla[n*207 + 83]
+  for 0 <= rv_s < 3 every 4050 ns:
+    @n*350850 + 129425 ns  request_ancilla  count=1  ancilla[n*207 + rv_s*2 + 84]
+    @n*350850 + 129675 ns  H  ancilla[n*207 + rv_s*2 + 84]
+    @n*350850 + 129700 ns  route  ancilla[n*207 + rv_s*2 + 84], X data[n*9], X data[n*9 + 3], X data[n*9 + 6], Z ancilla[n*207 + 69:n*207 + 71], ancilla[n*207 + 83]
+    @n*350850 + 130700 ns  CNOT  ancilla[n*207 + rv_s*2 + 84], X data[n*9]
+    @n*350850 + 130750 ns  CNOT  ancilla[n*207 + rv_s*2 + 84], X data[n*9 + 3]
+    @n*350850 + 130800 ns  CNOT  ancilla[n*207 + rv_s*2 + 84], X data[n*9 + 6]
+    @n*350850 + 130850 ns  CZ  ancilla[n*207 + rv_s*2 + 84], Z ancilla[n*207 + 69]
+    @n*350850 + 130900 ns  CZ  ancilla[n*207 + rv_s*2 + 84], Z ancilla[n*207 + 70]
+    @n*350850 + 130950 ns  CZ  ancilla[n*207 + rv_s*2 + 84], Z ancilla[n*207 + 71]
+    @n*350850 + 131000 ns  CNOT  ancilla[n*207 + rv_s*2 + 84], ancilla[n*207 + 83]
+    @n*350850 + 131050 ns  measure  basis=X  ancilla[n*207 + rv_s*2 + 84]  -> syndrome[(n - 1)*1452 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + rv_s*2 + 1830]
+    @n*350850 + 131600 ns  release_ancilla  count=1  ancilla[n*207 + rv_s*2 + 84]
+    @n*350850 + 131600 ns  request_ancilla  count=1  ancilla[n*207 + rv_s*2 + 85]
+    @n*350850 + 131850 ns  H  ancilla[n*207 + rv_s*2 + 85]
+    @n*350850 + 131875 ns  route  ancilla[n*207 + rv_s*2 + 85], ancilla[n*207 + 83]
+    @n*350850 + 132875 ns  CNOT  ancilla[n*207 + rv_s*2 + 85], ancilla[n*207 + 83]
+    @n*350850 + 132925 ns  measure  basis=X  ancilla[n*207 + rv_s*2 + 85]  -> syndrome[(n - 1)*1452 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + rv_s*2 + 1831]
+    @n*350850 + 133475 ns  release_ancilla  count=1  ancilla[n*207 + rv_s*2 + 85]
+  @n*350850 + 141575 ns  syndrome[(n - 1)*1452 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + 1830:(n - 1)*1452 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + 1835] -> decode_syndrome  rounds=3
+  for 0 <= rv_r < 3 every 15700 ns:
+    @n*350850 + 151575 ns  call surfaceRound(n*9, n*207 + rv_r*8 + 90, n*144 + rv_r*8 + 48)
+  for 0 <= rv_r < 3 every 15700 ns:
+    @n*350850 + 151575 ns  call surfaceRoundLogicalAncilla(n*207 + 69, n*207 + rv_r*8 + 114, n*144 + rv_r*8 + 72)
+  @n*350850 + 198675 ns  idle_extract  patches=rec + n + 4  rounds=3  -> syndrome[(n - 1)*1452 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + 1836:(n - 1)*1452 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + 1835]
+  @n*350850 + 201675 ns  syndrome[(n - 1)*1452 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + 1836:(n - 1)*1452 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + 1835] -> decode_syndrome  rounds=3
+  @n*350850 + 211675 ns  syndrome[n*144 + 48:n*144 + 95] -> decode_syndrome  rounds=3
+  @n*350850 + 221675 ns  measure  basis=Z  ancilla[n*207 + 83]
+  @n*350850 + 222225 ns  release_ancilla  count=1  ancilla[n*207 + 83]
+  @n*350850 + 222225 ns  measure  basis=X  ancilla[n*207 + 69]  -> c[n*9 + 3]
+  @n*350850 + 222775 ns  measure  basis=X  ancilla[n*207 + 72]  -> c[n*9 + 4]
+  @n*350850 + 223325 ns  measure  basis=X  ancilla[n*207 + 75]  -> c[n*9 + 5]
+  @n*350850 + 223875 ns  release_ancilla  count=9  ancilla[n*207 + 69:n*207 + 77]
+  @n*350850 + 223875 ns  c[n*9 + 3:n*9 + 5] -> decode_syndrome  rounds=3
+  @n*350850 + 233875 ns  syndrome[(n - 1)*1452 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + 1834:(n - 1)*1452 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + 1835] -> pauli_frame_update  X data[n*9:n*9 + 8]
+  @n*350850 + 233900 ns  c[n*9 + 3:n*9 + 5] -> pauli_frame_update  X data[n*9:n*9 + 8]
+  @n*350850 + 233925 ns  request_ancilla  count=9  ancilla[n*207 + 138:n*207 + 146]
+  @n*350850 + 234175 ns  H  ancilla[n*207 + 138]
+  @n*350850 + 234200 ns  S  ancilla[n*207 + 138]
+  @n*350850 + 234225 ns  idle_extract  patches=1  rounds=3  ancilla[n*207 + 138:n*207 + 146]  -> syndrome[(n - 1)*1452 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + 1836:(n - 1)*1452 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + 1859]
+  @n*350850 + 235875 ns  syndrome[(n - 1)*1452 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + 1836:(n - 1)*1452 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + 1859] -> decode_syndrome  rounds=3
+  @n*350850 + 245875 ns  request_ancilla  count=5  ancilla[n*207 + 147:n*207 + 151]
+  @n*350850 + 246125 ns  release_ancilla  count=5  ancilla[n*207 + 147:n*207 + 151]
+  @n*350850 + 246125 ns  request_ancilla  count=1  ancilla[n*207 + 152]
+  for 0 <= rv_s < 3 every 4050 ns:
+    @n*350850 + 246375 ns  request_ancilla  count=1  ancilla[n*207 + rv_s*2 + 153]
+    @n*350850 + 246625 ns  H  ancilla[n*207 + rv_s*2 + 153]
+    @n*350850 + 246650 ns  route  ancilla[n*207 + rv_s*2 + 153], Z data[n*9:n*9 + 2], Z ancilla[n*207 + 138:n*207 + 140], ancilla[n*207 + 152]
+    @n*350850 + 247650 ns  CZ  ancilla[n*207 + rv_s*2 + 153], Z data[n*9]
+    @n*350850 + 247700 ns  CZ  ancilla[n*207 + rv_s*2 + 153], Z data[n*9 + 1]
+    @n*350850 + 247750 ns  CZ  ancilla[n*207 + rv_s*2 + 153], Z data[n*9 + 2]
+    @n*350850 + 247800 ns  CZ  ancilla[n*207 + rv_s*2 + 153], Z ancilla[n*207 + 138]
+    @n*350850 + 247850 ns  CZ  ancilla[n*207 + rv_s*2 + 153], Z ancilla[n*207 + 139]
+    @n*350850 + 247900 ns  CZ  ancilla[n*207 + rv_s*2 + 153], Z ancilla[n*207 + 140]
+    @n*350850 + 247950 ns  CNOT  ancilla[n*207 + rv_s*2 + 153], ancilla[n*207 + 152]
+    @n*350850 + 248000 ns  measure  basis=X  ancilla[n*207 + rv_s*2 + 153]  -> syndrome[(n - 1)*1452 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + rv_s*2 + 1860]
+    @n*350850 + 248550 ns  release_ancilla  count=1  ancilla[n*207 + rv_s*2 + 153]
+    @n*350850 + 248550 ns  request_ancilla  count=1  ancilla[n*207 + rv_s*2 + 154]
+    @n*350850 + 248800 ns  H  ancilla[n*207 + rv_s*2 + 154]
+    @n*350850 + 248825 ns  route  ancilla[n*207 + rv_s*2 + 154], ancilla[n*207 + 152]
+    @n*350850 + 249825 ns  CNOT  ancilla[n*207 + rv_s*2 + 154], ancilla[n*207 + 152]
+    @n*350850 + 249875 ns  measure  basis=X  ancilla[n*207 + rv_s*2 + 154]  -> syndrome[(n - 1)*1452 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + rv_s*2 + 1861]
+    @n*350850 + 250425 ns  release_ancilla  count=1  ancilla[n*207 + rv_s*2 + 154]
+  @n*350850 + 258525 ns  syndrome[(n - 1)*1452 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + 1860:(n - 1)*1452 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + 1865] -> decode_syndrome  rounds=3
+  for 0 <= rv_r < 3 every 15700 ns:
+    @n*350850 + 268525 ns  call surfaceRound(n*9, n*207 + rv_r*8 + 159, n*144 + rv_r*8 + 96)
+  for 0 <= rv_r < 3 every 15700 ns:
+    @n*350850 + 268525 ns  call surfaceRoundLogicalAncilla(n*207 + 138, n*207 + rv_r*8 + 183, n*144 + rv_r*8 + 120)
+  @n*350850 + 315625 ns  idle_extract  patches=rec + n + 5  rounds=3  -> syndrome[(n - 1)*1452 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + 1866:(n - 1)*1452 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + (rec + n + 5)*24 + 1865]
+  @n*350850 + 318625 ns  syndrome[(n - 1)*1452 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + 1866:(n - 1)*1452 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + (rec + n + 5)*24 + 1865] -> decode_syndrome  rounds=3
+  @n*350850 + 328625 ns  syndrome[n*144 + 96:n*144 + 143] -> decode_syndrome  rounds=3
+  @n*350850 + 338625 ns  measure  basis=Z  ancilla[n*207 + 152]
+  @n*350850 + 339175 ns  release_ancilla  count=1  ancilla[n*207 + 152]
+  @n*350850 + 339175 ns  measure  basis=X  ancilla[n*207 + 138]  -> c[n*9 + 6]
+  @n*350850 + 339725 ns  measure  basis=X  ancilla[n*207 + 141]  -> c[n*9 + 7]
+  @n*350850 + 340275 ns  measure  basis=X  ancilla[n*207 + 144]  -> c[n*9 + 8]
+  @n*350850 + 340825 ns  release_ancilla  count=9  ancilla[n*207 + 138:n*207 + 146]
+  @n*350850 + 340825 ns  c[n*9 + 6:n*9 + 8] -> decode_syndrome  rounds=3
+  @n*350850 + 350825 ns  syndrome[(n - 1)*1452 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + 1864:(n - 1)*1452 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + 1865] -> pauli_frame_update  Z data[n*9:n*9 + 8]
+  @n*350850 + 350850 ns  c[n*9 + 6:n*9 + 8] -> pauli_frame_update  Z data[n*9:n*9 + 8]
+  @n*350850 + 350875 ns  call djOracle(n, a, 0, n*15 + 15, n*3 + 3, (n - 1)*1452 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + (rec + n + 5)*24 + 1866, n*9 + 9, n*207 + 207)
+  for 0 <= i < n every 350850 ns:
+    @n*702200 + 350900 ns  request_ancilla  count=9  ancilla[n*441 + i*207 + 207:n*441 + i*207 + 215]
+    @n*702200 + 351150 ns  H  ancilla[n*441 + i*207 + 207]
+    @n*702200 + 351175 ns  S  ancilla[n*441 + i*207 + 207]
+    @n*702200 + 351200 ns  idle_extract  patches=1  rounds=3  ancilla[n*441 + i*207 + 207:n*441 + i*207 + 215]  -> syndrome[(n - 1)*1983 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + (rec + n + 5)*24 + n*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + i*((rec + n + 6)*24 + (rec + n + 7)*24 + (rec + n + 8)*24 + 90) + 2244:(n - 1)*1983 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + (rec + n + 5)*24 + n*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + i*((rec + n + 6)*24 + (rec + n + 7)*24 + (rec + n + 8)*24 + 90) + 2267]
+    @n*702200 + 352850 ns  syndrome[(n - 1)*1983 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + (rec + n + 5)*24 + n*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + i*((rec + n + 6)*24 + (rec + n + 7)*24 + (rec + n + 8)*24 + 90) + 2244:(n - 1)*1983 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + (rec + n + 5)*24 + n*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + i*((rec + n + 6)*24 + (rec + n + 7)*24 + (rec + n + 8)*24 + 90) + 2267] -> decode_syndrome  rounds=3
+    @n*702200 + 362850 ns  request_ancilla  count=5  ancilla[n*441 + i*207 + 216:n*441 + i*207 + 220]
+    @n*702200 + 363100 ns  release_ancilla  count=5  ancilla[n*441 + i*207 + 216:n*441 + i*207 + 220]
+    @n*702200 + 363100 ns  request_ancilla  count=1  ancilla[n*441 + i*207 + 221]
+    for 0 <= rv_s < 3 every 4050 ns:
+      @n*702200 + 363350 ns  request_ancilla  count=1  ancilla[n*441 + i*207 + rv_s*2 + 222]
+      @n*702200 + 363600 ns  H  ancilla[n*441 + i*207 + rv_s*2 + 222]
+      @n*702200 + 363625 ns  route  ancilla[n*441 + i*207 + rv_s*2 + 222], Z data[i*9:i*9 + 2], Z ancilla[n*441 + i*207 + 207:n*441 + i*207 + 209], ancilla[n*441 + i*207 + 221]
+      @n*702200 + 364625 ns  CZ  ancilla[n*441 + i*207 + rv_s*2 + 222], Z data[i*9]
+      @n*702200 + 364675 ns  CZ  ancilla[n*441 + i*207 + rv_s*2 + 222], Z data[i*9 + 1]
+      @n*702200 + 364725 ns  CZ  ancilla[n*441 + i*207 + rv_s*2 + 222], Z data[i*9 + 2]
+      @n*702200 + 364775 ns  CZ  ancilla[n*441 + i*207 + rv_s*2 + 222], Z ancilla[n*441 + i*207 + 207]
+      @n*702200 + 364825 ns  CZ  ancilla[n*441 + i*207 + rv_s*2 + 222], Z ancilla[n*441 + i*207 + 208]
+      @n*702200 + 364875 ns  CZ  ancilla[n*441 + i*207 + rv_s*2 + 222], Z ancilla[n*441 + i*207 + 209]
+      @n*702200 + 364925 ns  CNOT  ancilla[n*441 + i*207 + rv_s*2 + 222], ancilla[n*441 + i*207 + 221]
+      @n*702200 + 364975 ns  measure  basis=X  ancilla[n*441 + i*207 + rv_s*2 + 222]  -> syndrome[(n - 1)*1983 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + (rec + n + 5)*24 + n*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + i*((rec + n + 6)*24 + (rec + n + 7)*24 + (rec + n + 8)*24 + 90) + rv_s*2 + 2268]
+      @n*702200 + 365525 ns  release_ancilla  count=1  ancilla[n*441 + i*207 + rv_s*2 + 222]
+      @n*702200 + 365525 ns  request_ancilla  count=1  ancilla[n*441 + i*207 + rv_s*2 + 223]
+      @n*702200 + 365775 ns  H  ancilla[n*441 + i*207 + rv_s*2 + 223]
+      @n*702200 + 365800 ns  route  ancilla[n*441 + i*207 + rv_s*2 + 223], ancilla[n*441 + i*207 + 221]
+      @n*702200 + 366800 ns  CNOT  ancilla[n*441 + i*207 + rv_s*2 + 223], ancilla[n*441 + i*207 + 221]
+      @n*702200 + 366850 ns  measure  basis=X  ancilla[n*441 + i*207 + rv_s*2 + 223]  -> syndrome[(n - 1)*1983 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + (rec + n + 5)*24 + n*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + i*((rec + n + 6)*24 + (rec + n + 7)*24 + (rec + n + 8)*24 + 90) + rv_s*2 + 2269]
+      @n*702200 + 367400 ns  release_ancilla  count=1  ancilla[n*441 + i*207 + rv_s*2 + 223]
+    @n*702200 + 375500 ns  syndrome[(n - 1)*1983 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + (rec + n + 5)*24 + n*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + i*((rec + n + 6)*24 + (rec + n + 7)*24 + (rec + n + 8)*24 + 90) + 2268:(n - 1)*1983 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + (rec + n + 5)*24 + n*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + i*((rec + n + 6)*24 + (rec + n + 7)*24 + (rec + n + 8)*24 + 90) + 2273] -> decode_syndrome  rounds=3
+    for 0 <= rv_r < 3 every 15700 ns:
+      @n*702200 + 385500 ns  call surfaceRound(i*9, n*441 + i*207 + rv_r*8 + 228, n*312 + i*144 + rv_r*8 + 144)
+    for 0 <= rv_r < 3 every 15700 ns:
+      @n*702200 + 385500 ns  call surfaceRoundLogicalAncilla(n*441 + i*207 + 207, n*441 + i*207 + rv_r*8 + 252, n*312 + i*144 + rv_r*8 + 168)
+    @n*702200 + 432600 ns  idle_extract  patches=rec + n + 6  rounds=3  -> syndrome[(n - 1)*1983 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + (rec + n + 5)*24 + n*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + i*((rec + n + 6)*24 + (rec + n + 7)*24 + (rec + n + 8)*24 + 90) + 2274:(n - 1)*1983 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + (rec + n + 5)*24 + n*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + i*((rec + n + 6)*24 + (rec + n + 7)*24 + (rec + n + 8)*24 + 90) + (rec + n + 6)*24 + 2273]
+    @n*702200 + 435600 ns  syndrome[(n - 1)*1983 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + (rec + n + 5)*24 + n*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + i*((rec + n + 6)*24 + (rec + n + 7)*24 + (rec + n + 8)*24 + 90) + 2274:(n - 1)*1983 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + (rec + n + 5)*24 + n*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + i*((rec + n + 6)*24 + (rec + n + 7)*24 + (rec + n + 8)*24 + 90) + (rec + n + 6)*24 + 2273] -> decode_syndrome  rounds=3
+    @n*702200 + 445600 ns  syndrome[n*312 + i*144 + 144:n*312 + i*144 + 191] -> decode_syndrome  rounds=3
+    @n*702200 + 455600 ns  measure  basis=Z  ancilla[n*441 + i*207 + 221]
+    @n*702200 + 456150 ns  release_ancilla  count=1  ancilla[n*441 + i*207 + 221]
+    @n*702200 + 456150 ns  measure  basis=X  ancilla[n*441 + i*207 + 207]  -> c[n*18 + i*9 + 9]
+    @n*702200 + 456700 ns  measure  basis=X  ancilla[n*441 + i*207 + 210]  -> c[n*18 + i*9 + 10]
+    @n*702200 + 457250 ns  measure  basis=X  ancilla[n*441 + i*207 + 213]  -> c[n*18 + i*9 + 11]
+    @n*702200 + 457800 ns  release_ancilla  count=9  ancilla[n*441 + i*207 + 207:n*441 + i*207 + 215]
+    @n*702200 + 457800 ns  c[n*18 + i*9 + 9:n*18 + i*9 + 11] -> decode_syndrome  rounds=3
+    @n*702200 + 467800 ns  syndrome[(n - 1)*1983 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + (rec + n + 5)*24 + n*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + i*((rec + n + 6)*24 + (rec + n + 7)*24 + (rec + n + 8)*24 + 90) + 2272:(n - 1)*1983 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + (rec + n + 5)*24 + n*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + i*((rec + n + 6)*24 + (rec + n + 7)*24 + (rec + n + 8)*24 + 90) + 2273] -> pauli_frame_update  Z data[i*9:i*9 + 8]
+    @n*702200 + 467825 ns  c[n*18 + i*9 + 9:n*18 + i*9 + 11] -> pauli_frame_update  Z data[i*9:i*9 + 8]
+    @n*702200 + 467850 ns  request_ancilla  count=9  ancilla[n*441 + i*207 + 276:n*441 + i*207 + 284]
+    @n*702200 + 468100 ns  H  ancilla[n*441 + i*207 + 276]
+    @n*702200 + 468125 ns  S  ancilla[n*441 + i*207 + 276]
+    @n*702200 + 468150 ns  idle_extract  patches=1  rounds=3  ancilla[n*441 + i*207 + 276:n*441 + i*207 + 284]  -> syndrome[(n - 1)*1983 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + (rec + n + 5)*24 + n*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + i*((rec + n + 6)*24 + (rec + n + 7)*24 + (rec + n + 8)*24 + 90) + (rec + n + 6)*24 + 2274:(n - 1)*1983 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + (rec + n + 5)*24 + n*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + i*((rec + n + 6)*24 + (rec + n + 7)*24 + (rec + n + 8)*24 + 90) + (rec + n + 6)*24 + 2297]
+    @n*702200 + 469800 ns  syndrome[(n - 1)*1983 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + (rec + n + 5)*24 + n*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + i*((rec + n + 6)*24 + (rec + n + 7)*24 + (rec + n + 8)*24 + 90) + (rec + n + 6)*24 + 2274:(n - 1)*1983 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + (rec + n + 5)*24 + n*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + i*((rec + n + 6)*24 + (rec + n + 7)*24 + (rec + n + 8)*24 + 90) + (rec + n + 6)*24 + 2297] -> decode_syndrome  rounds=3
+    @n*702200 + 479800 ns  request_ancilla  count=5  ancilla[n*441 + i*207 + 285:n*441 + i*207 + 289]
+    @n*702200 + 480050 ns  release_ancilla  count=5  ancilla[n*441 + i*207 + 285:n*441 + i*207 + 289]
+    @n*702200 + 480050 ns  request_ancilla  count=1  ancilla[n*441 + i*207 + 290]
+    for 0 <= rv_s < 3 every 4050 ns:
+      @n*702200 + 480300 ns  request_ancilla  count=1  ancilla[n*441 + i*207 + rv_s*2 + 291]
+      @n*702200 + 480550 ns  H  ancilla[n*441 + i*207 + rv_s*2 + 291]
+      @n*702200 + 480575 ns  route  ancilla[n*441 + i*207 + rv_s*2 + 291], X data[i*9], X data[i*9 + 3], X data[i*9 + 6], Z ancilla[n*441 + i*207 + 276:n*441 + i*207 + 278], ancilla[n*441 + i*207 + 290]
+      @n*702200 + 481575 ns  CNOT  ancilla[n*441 + i*207 + rv_s*2 + 291], X data[i*9]
+      @n*702200 + 481625 ns  CNOT  ancilla[n*441 + i*207 + rv_s*2 + 291], X data[i*9 + 3]
+      @n*702200 + 481675 ns  CNOT  ancilla[n*441 + i*207 + rv_s*2 + 291], X data[i*9 + 6]
+      @n*702200 + 481725 ns  CZ  ancilla[n*441 + i*207 + rv_s*2 + 291], Z ancilla[n*441 + i*207 + 276]
+      @n*702200 + 481775 ns  CZ  ancilla[n*441 + i*207 + rv_s*2 + 291], Z ancilla[n*441 + i*207 + 277]
+      @n*702200 + 481825 ns  CZ  ancilla[n*441 + i*207 + rv_s*2 + 291], Z ancilla[n*441 + i*207 + 278]
+      @n*702200 + 481875 ns  CNOT  ancilla[n*441 + i*207 + rv_s*2 + 291], ancilla[n*441 + i*207 + 290]
+      @n*702200 + 481925 ns  measure  basis=X  ancilla[n*441 + i*207 + rv_s*2 + 291]  -> syndrome[(n - 1)*1983 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + (rec + n + 5)*24 + n*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + i*((rec + n + 6)*24 + (rec + n + 7)*24 + (rec + n + 8)*24 + 90) + (rec + n + 6)*24 + rv_s*2 + 2298]
+      @n*702200 + 482475 ns  release_ancilla  count=1  ancilla[n*441 + i*207 + rv_s*2 + 291]
+      @n*702200 + 482475 ns  request_ancilla  count=1  ancilla[n*441 + i*207 + rv_s*2 + 292]
+      @n*702200 + 482725 ns  H  ancilla[n*441 + i*207 + rv_s*2 + 292]
+      @n*702200 + 482750 ns  route  ancilla[n*441 + i*207 + rv_s*2 + 292], ancilla[n*441 + i*207 + 290]
+      @n*702200 + 483750 ns  CNOT  ancilla[n*441 + i*207 + rv_s*2 + 292], ancilla[n*441 + i*207 + 290]
+      @n*702200 + 483800 ns  measure  basis=X  ancilla[n*441 + i*207 + rv_s*2 + 292]  -> syndrome[(n - 1)*1983 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + (rec + n + 5)*24 + n*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + i*((rec + n + 6)*24 + (rec + n + 7)*24 + (rec + n + 8)*24 + 90) + (rec + n + 6)*24 + rv_s*2 + 2299]
+      @n*702200 + 484350 ns  release_ancilla  count=1  ancilla[n*441 + i*207 + rv_s*2 + 292]
+    @n*702200 + 492450 ns  syndrome[(n - 1)*1983 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + (rec + n + 5)*24 + n*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + i*((rec + n + 6)*24 + (rec + n + 7)*24 + (rec + n + 8)*24 + 90) + (rec + n + 6)*24 + 2298:(n - 1)*1983 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + (rec + n + 5)*24 + n*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + i*((rec + n + 6)*24 + (rec + n + 7)*24 + (rec + n + 8)*24 + 90) + (rec + n + 6)*24 + 2303] -> decode_syndrome  rounds=3
+    for 0 <= rv_r < 3 every 15700 ns:
+      @n*702200 + 502450 ns  call surfaceRound(i*9, n*441 + i*207 + rv_r*8 + 297, n*312 + i*144 + rv_r*8 + 192)
+    for 0 <= rv_r < 3 every 15700 ns:
+      @n*702200 + 502450 ns  call surfaceRoundLogicalAncilla(n*441 + i*207 + 276, n*441 + i*207 + rv_r*8 + 321, n*312 + i*144 + rv_r*8 + 216)
+    @n*702200 + 549550 ns  idle_extract  patches=rec + n + 7  rounds=3  -> syndrome[(n - 1)*1983 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + (rec + n + 5)*24 + n*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + i*((rec + n + 6)*24 + (rec + n + 7)*24 + (rec + n + 8)*24 + 90) + (rec + n + 6)*24 + 2304:(n - 1)*1983 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + (rec + n + 5)*24 + n*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + i*((rec + n + 6)*24 + (rec + n + 7)*24 + (rec + n + 8)*24 + 90) + (rec + n + 6)*24 + (rec + n + 7)*24 + 2303]
+    @n*702200 + 552550 ns  syndrome[(n - 1)*1983 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + (rec + n + 5)*24 + n*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + i*((rec + n + 6)*24 + (rec + n + 7)*24 + (rec + n + 8)*24 + 90) + (rec + n + 6)*24 + 2304:(n - 1)*1983 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + (rec + n + 5)*24 + n*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + i*((rec + n + 6)*24 + (rec + n + 7)*24 + (rec + n + 8)*24 + 90) + (rec + n + 6)*24 + (rec + n + 7)*24 + 2303] -> decode_syndrome  rounds=3
+    @n*702200 + 562550 ns  syndrome[n*312 + i*144 + 192:n*312 + i*144 + 239] -> decode_syndrome  rounds=3
+    @n*702200 + 572550 ns  measure  basis=Z  ancilla[n*441 + i*207 + 290]
+    @n*702200 + 573100 ns  release_ancilla  count=1  ancilla[n*441 + i*207 + 290]
+    @n*702200 + 573100 ns  measure  basis=X  ancilla[n*441 + i*207 + 276]  -> c[n*18 + i*9 + 12]
+    @n*702200 + 573650 ns  measure  basis=X  ancilla[n*441 + i*207 + 279]  -> c[n*18 + i*9 + 13]
+    @n*702200 + 574200 ns  measure  basis=X  ancilla[n*441 + i*207 + 282]  -> c[n*18 + i*9 + 14]
+    @n*702200 + 574750 ns  release_ancilla  count=9  ancilla[n*441 + i*207 + 276:n*441 + i*207 + 284]
+    @n*702200 + 574750 ns  c[n*18 + i*9 + 12:n*18 + i*9 + 14] -> decode_syndrome  rounds=3
+    @n*702200 + 584750 ns  syndrome[(n - 1)*1983 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + (rec + n + 5)*24 + n*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + i*((rec + n + 6)*24 + (rec + n + 7)*24 + (rec + n + 8)*24 + 90) + (rec + n + 6)*24 + 2302:(n - 1)*1983 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + (rec + n + 5)*24 + n*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + i*((rec + n + 6)*24 + (rec + n + 7)*24 + (rec + n + 8)*24 + 90) + (rec + n + 6)*24 + 2303] -> pauli_frame_update  X data[i*9:i*9 + 8]
+    @n*702200 + 584775 ns  c[n*18 + i*9 + 12:n*18 + i*9 + 14] -> pauli_frame_update  X data[i*9:i*9 + 8]
+    @n*702200 + 584800 ns  request_ancilla  count=9  ancilla[n*441 + i*207 + 345:n*441 + i*207 + 353]
+    @n*702200 + 585050 ns  H  ancilla[n*441 + i*207 + 345]
+    @n*702200 + 585075 ns  S  ancilla[n*441 + i*207 + 345]
+    @n*702200 + 585100 ns  idle_extract  patches=1  rounds=3  ancilla[n*441 + i*207 + 345:n*441 + i*207 + 353]  -> syndrome[(n - 1)*1983 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + (rec + n + 5)*24 + n*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + i*((rec + n + 6)*24 + (rec + n + 7)*24 + (rec + n + 8)*24 + 90) + (rec + n + 6)*24 + (rec + n + 7)*24 + 2304:(n - 1)*1983 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + (rec + n + 5)*24 + n*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + i*((rec + n + 6)*24 + (rec + n + 7)*24 + (rec + n + 8)*24 + 90) + (rec + n + 6)*24 + (rec + n + 7)*24 + 2327]
+    @n*702200 + 586750 ns  syndrome[(n - 1)*1983 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + (rec + n + 5)*24 + n*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + i*((rec + n + 6)*24 + (rec + n + 7)*24 + (rec + n + 8)*24 + 90) + (rec + n + 6)*24 + (rec + n + 7)*24 + 2304:(n - 1)*1983 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + (rec + n + 5)*24 + n*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + i*((rec + n + 6)*24 + (rec + n + 7)*24 + (rec + n + 8)*24 + 90) + (rec + n + 6)*24 + (rec + n + 7)*24 + 2327] -> decode_syndrome  rounds=3
+    @n*702200 + 596750 ns  request_ancilla  count=5  ancilla[n*441 + i*207 + 354:n*441 + i*207 + 358]
+    @n*702200 + 597000 ns  release_ancilla  count=5  ancilla[n*441 + i*207 + 354:n*441 + i*207 + 358]
+    @n*702200 + 597000 ns  request_ancilla  count=1  ancilla[n*441 + i*207 + 359]
+    for 0 <= rv_s < 3 every 4050 ns:
+      @n*702200 + 597250 ns  request_ancilla  count=1  ancilla[n*441 + i*207 + rv_s*2 + 360]
+      @n*702200 + 597500 ns  H  ancilla[n*441 + i*207 + rv_s*2 + 360]
+      @n*702200 + 597525 ns  route  ancilla[n*441 + i*207 + rv_s*2 + 360], Z data[i*9:i*9 + 2], Z ancilla[n*441 + i*207 + 345:n*441 + i*207 + 347], ancilla[n*441 + i*207 + 359]
+      @n*702200 + 598525 ns  CZ  ancilla[n*441 + i*207 + rv_s*2 + 360], Z data[i*9]
+      @n*702200 + 598575 ns  CZ  ancilla[n*441 + i*207 + rv_s*2 + 360], Z data[i*9 + 1]
+      @n*702200 + 598625 ns  CZ  ancilla[n*441 + i*207 + rv_s*2 + 360], Z data[i*9 + 2]
+      @n*702200 + 598675 ns  CZ  ancilla[n*441 + i*207 + rv_s*2 + 360], Z ancilla[n*441 + i*207 + 345]
+      @n*702200 + 598725 ns  CZ  ancilla[n*441 + i*207 + rv_s*2 + 360], Z ancilla[n*441 + i*207 + 346]
+      @n*702200 + 598775 ns  CZ  ancilla[n*441 + i*207 + rv_s*2 + 360], Z ancilla[n*441 + i*207 + 347]
+      @n*702200 + 598825 ns  CNOT  ancilla[n*441 + i*207 + rv_s*2 + 360], ancilla[n*441 + i*207 + 359]
+      @n*702200 + 598875 ns  measure  basis=X  ancilla[n*441 + i*207 + rv_s*2 + 360]  -> syndrome[(n - 1)*1983 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + (rec + n + 5)*24 + n*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + i*((rec + n + 6)*24 + (rec + n + 7)*24 + (rec + n + 8)*24 + 90) + (rec + n + 6)*24 + (rec + n + 7)*24 + rv_s*2 + 2328]
+      @n*702200 + 599425 ns  release_ancilla  count=1  ancilla[n*441 + i*207 + rv_s*2 + 360]
+      @n*702200 + 599425 ns  request_ancilla  count=1  ancilla[n*441 + i*207 + rv_s*2 + 361]
+      @n*702200 + 599675 ns  H  ancilla[n*441 + i*207 + rv_s*2 + 361]
+      @n*702200 + 599700 ns  route  ancilla[n*441 + i*207 + rv_s*2 + 361], ancilla[n*441 + i*207 + 359]
+      @n*702200 + 600700 ns  CNOT  ancilla[n*441 + i*207 + rv_s*2 + 361], ancilla[n*441 + i*207 + 359]
+      @n*702200 + 600750 ns  measure  basis=X  ancilla[n*441 + i*207 + rv_s*2 + 361]  -> syndrome[(n - 1)*1983 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + (rec + n + 5)*24 + n*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + i*((rec + n + 6)*24 + (rec + n + 7)*24 + (rec + n + 8)*24 + 90) + (rec + n + 6)*24 + (rec + n + 7)*24 + rv_s*2 + 2329]
+      @n*702200 + 601300 ns  release_ancilla  count=1  ancilla[n*441 + i*207 + rv_s*2 + 361]
+    @n*702200 + 609400 ns  syndrome[(n - 1)*1983 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + (rec + n + 5)*24 + n*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + i*((rec + n + 6)*24 + (rec + n + 7)*24 + (rec + n + 8)*24 + 90) + (rec + n + 6)*24 + (rec + n + 7)*24 + 2328:(n - 1)*1983 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + (rec + n + 5)*24 + n*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + i*((rec + n + 6)*24 + (rec + n + 7)*24 + (rec + n + 8)*24 + 90) + (rec + n + 6)*24 + (rec + n + 7)*24 + 2333] -> decode_syndrome  rounds=3
+    for 0 <= rv_r < 3 every 15700 ns:
+      @n*702200 + 619400 ns  call surfaceRound(i*9, n*441 + i*207 + rv_r*8 + 366, n*312 + i*144 + rv_r*8 + 240)
+    for 0 <= rv_r < 3 every 15700 ns:
+      @n*702200 + 619400 ns  call surfaceRoundLogicalAncilla(n*441 + i*207 + 345, n*441 + i*207 + rv_r*8 + 390, n*312 + i*144 + rv_r*8 + 264)
+    @n*702200 + 666500 ns  idle_extract  patches=rec + n + 8  rounds=3  -> syndrome[(n - 1)*1983 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + (rec + n + 5)*24 + n*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + i*((rec + n + 6)*24 + (rec + n + 7)*24 + (rec + n + 8)*24 + 90) + (rec + n + 6)*24 + (rec + n + 7)*24 + 2334:(n - 1)*1983 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + (rec + n + 5)*24 + n*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + i*((rec + n + 6)*24 + (rec + n + 7)*24 + (rec + n + 8)*24 + 90) + (rec + n + 6)*24 + (rec + n + 7)*24 + (rec + n + 8)*24 + 2333]
+    @n*702200 + 669500 ns  syndrome[(n - 1)*1983 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + (rec + n + 5)*24 + n*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + i*((rec + n + 6)*24 + (rec + n + 7)*24 + (rec + n + 8)*24 + 90) + (rec + n + 6)*24 + (rec + n + 7)*24 + 2334:(n - 1)*1983 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + (rec + n + 5)*24 + n*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + i*((rec + n + 6)*24 + (rec + n + 7)*24 + (rec + n + 8)*24 + 90) + (rec + n + 6)*24 + (rec + n + 7)*24 + (rec + n + 8)*24 + 2333] -> decode_syndrome  rounds=3
+    @n*702200 + 679500 ns  syndrome[n*312 + i*144 + 240:n*312 + i*144 + 287] -> decode_syndrome  rounds=3
+    @n*702200 + 689500 ns  measure  basis=Z  ancilla[n*441 + i*207 + 359]
+    @n*702200 + 690050 ns  release_ancilla  count=1  ancilla[n*441 + i*207 + 359]
+    @n*702200 + 690050 ns  measure  basis=X  ancilla[n*441 + i*207 + 345]  -> c[n*18 + i*9 + 15]
+    @n*702200 + 690600 ns  measure  basis=X  ancilla[n*441 + i*207 + 348]  -> c[n*18 + i*9 + 16]
+    @n*702200 + 691150 ns  measure  basis=X  ancilla[n*441 + i*207 + 351]  -> c[n*18 + i*9 + 17]
+    @n*702200 + 691700 ns  release_ancilla  count=9  ancilla[n*441 + i*207 + 345:n*441 + i*207 + 353]
+    @n*702200 + 691700 ns  c[n*18 + i*9 + 15:n*18 + i*9 + 17] -> decode_syndrome  rounds=3
+    @n*702200 + 701700 ns  syndrome[(n - 1)*1983 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + (rec + n + 5)*24 + n*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + i*((rec + n + 6)*24 + (rec + n + 7)*24 + (rec + n + 8)*24 + 90) + (rec + n + 6)*24 + (rec + n + 7)*24 + 2332:(n - 1)*1983 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + (rec + n + 5)*24 + n*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + i*((rec + n + 6)*24 + (rec + n + 7)*24 + (rec + n + 8)*24 + 90) + (rec + n + 6)*24 + (rec + n + 7)*24 + 2333] -> pauli_frame_update  Z data[i*9:i*9 + 8]
+    @n*702200 + 701725 ns  c[n*18 + i*9 + 15:n*18 + i*9 + 17] -> pauli_frame_update  Z data[i*9:i*9 + 8]
+  for 0 <= i < n every 23325 ns:
+    @n*1053050 + 350900 ns  measure  basis=Z  data[i*9]  -> c[n*27 + i*3 + 9]
+    @n*1053050 + 351450 ns  measure  basis=Z  data[i*9 + 1]  -> c[n*27 + i*3 + 10]
+    @n*1053050 + 352000 ns  measure  basis=Z  data[i*9 + 2]  -> c[n*27 + i*3 + 11]
+    @n*1053050 + 352550 ns  idle_extract  patches=1  rounds=3  data[i*9:i*9 + 8]  -> syndrome[(n - 1)*1983 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + (rec + n + 5)*24 + n*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + n*((rec + n + 6)*24 + (rec + n + 7)*24 + (rec + n + 8)*24 + 90) + i*24 + 2244:(n - 1)*1983 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + (rec + n + 5)*24 + n*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + n*((rec + n + 6)*24 + (rec + n + 7)*24 + (rec + n + 8)*24 + 90) + i*24 + 2267]
+    @n*1053050 + 354200 ns  syndrome[(n - 1)*1983 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + (rec + n + 5)*24 + n*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + n*((rec + n + 6)*24 + (rec + n + 7)*24 + (rec + n + 8)*24 + 90) + i*24 + 2244:(n - 1)*1983 + n*1485 + n*((rec + n)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + (rec + n + 3)*24 + (rec + n + 4)*24 + (rec + n + 5)*24 + n*((rec + n + 2 - 3)*24 + (rec + n + 1)*24 + (rec + n + 2)*24 + 90) + n*((rec + n + 6)*24 + (rec + n + 7)*24 + (rec + n + 8)*24 + 90) + i*24 + 2267] -> decode_syndrome  rounds=3
+    @n*1053050 + 364200 ns  c[n*27 + i*3 + 9:n*27 + i*3 + 11] -> decode_syndrome  rounds=3
+    @n*1053050 + 374200 ns  c[n*27 + i*3 + 9:n*27 + i*3 + 11] -> pauli_frame_update  X data[i*9:i*9 + 8]

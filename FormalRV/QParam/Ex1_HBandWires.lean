@@ -164,6 +164,145 @@ theorem bandMatW_on_zeros (dim : Nat) (wire : Nat → Nat) :
         ← Finset.smul_sum, ← smul_add, smul_smul, ← pow_succ]
       rw [show (2 : Nat) ^ (n + 1) = 2 ^ n + 2 ^ n by ring, Finset.sum_range_add]
 
+/-! ## §3b ★★★★★★ THE SAME BAND OVER AN ARBITRARY BACKGROUND
+
+⚠⚠ **WHY THIS EXISTS.**  `bandMatW_on_zeros` starts from `|0…0⟩` — every wire `false`.  A real
+program's Hadamard layer does NOT: `50_Shor.prog`'s `nparH(m, 0)` runs on
+`|0⟩_q[0,m) ⊗ |rev(bits,1)⟩_q[m,m+bits) ⊗ |0⟩`, whose DATA band is non-zero.  All the layer needs is
+that the wires IT opens are `false`; the rest of the register is carried through untouched.
+
+★ NOTHING IS DUPLICATED: `bandAssignW` is the `bg = fun _ => false` instance (`bandOverW_false`),
+and `bandMatW_on_zeros` is `bandMatW_on_band_zero` at that instance (`bandMatW_on_zeros'`). -/
+
+/-- `bandAssignW` over a general BACKGROUND `bg`: the low `n` bits of `x` land on
+    `wire 0 … wire (n-1)`; every other wire keeps its `bg` value. -/
+def bandOverW (bg : Nat → Bool) (wire : Nat → Nat) : Nat → Nat → (Nat → Bool)
+  | 0,     _ => bg
+  | n + 1, x => update (bandOverW bg wire n x) (wire n) (Nat.testBit x n)
+
+theorem bandOverW_zero (bg : Nat → Bool) (wire : Nat → Nat) (x : Nat) :
+    bandOverW bg wire 0 x = bg := rfl
+
+theorem bandOverW_succ (bg : Nat → Bool) (wire : Nat → Nat) (n x : Nat) :
+    bandOverW bg wire (n + 1) x
+      = update (bandOverW bg wire n x) (wire n) (Nat.testBit x n) := rfl
+
+/-- ★★ **`bandAssignW` IS THE ZERO-BACKGROUND INSTANCE.**  So §3b adds a generalisation, not a
+    second definition of the same object. -/
+theorem bandOverW_false (wire : Nat → Nat) :
+    ∀ n x, bandOverW (fun _ => false) wire n x = bandAssignW wire n x := by
+  intro n
+  induction n with
+  | zero => intro _; rfl
+  | succ k ih => intro x; rw [bandOverW_succ, bandAssignW_succ, ih x]
+
+/-- the frame: a wire the family does not name below `n` keeps its background value. -/
+theorem bandOverW_off (bg : Nat → Bool) (wire : Nat → Nat) (x : Nat) :
+    ∀ n (w : Nat), (∀ i, i < n → w ≠ wire i) → bandOverW bg wire n x w = bg w := by
+  intro n
+  induction n with
+  | zero => intro w _; rfl
+  | succ k ih =>
+      intro w hw
+      rw [bandOverW_succ, update_neq _ _ _ _ (hw k (by omega))]
+      exact ih w (fun i hi => hw i (by omega))
+
+/-- ★ **THE VALUE ON THE BAND** — unchanged by the background, and INJECTIVITY is all it needs,
+    exactly as `bandAssignW_at`.  This is the read every `_acts` proof performs. -/
+theorem bandOverW_at (bg : Nat → Bool) (wire : Nat → Nat) (x : Nat) :
+    ∀ n i, i < n → (∀ a b, a < n → b < n → wire a = wire b → a = b) →
+      bandOverW bg wire n x (wire i) = Nat.testBit x i := by
+  intro n
+  induction n with
+  | zero => intro i hi _; omega
+  | succ k ih =>
+      intro i hi hinj
+      rw [bandOverW_succ]
+      by_cases hik : i = k
+      · subst hik; rw [update_eq]
+      · rw [update_neq _ _ _ _ (fun h => hik (hinj i k (by omega) (by omega) h))]
+        exact ih i (by omega) (fun a b ha hb h => hinj a b (by omega) (by omega) h)
+
+/-- the wire about to be opened still reads its background — and when THAT is `false`, the
+    Hadamard sign is `+1`, exactly as in the all-zero case. -/
+theorem bandOverW_at_top_false (bg : Nat → Bool) (wire : Nat → Nat) (x n : Nat)
+    (hne : ∀ i, i < n → wire n ≠ wire i) (hbg : bg (wire n) = false) :
+    bandOverW bg wire n x (wire n) = false := by
+  rw [bandOverW_off bg wire x n (wire n) hne]; exact hbg
+
+theorem bandOverW_congr (bg : Nat → Bool) (wire : Nat → Nat) :
+    ∀ n (x y : Nat), (∀ i, i < n → Nat.testBit x i = Nat.testBit y i) →
+      bandOverW bg wire n x = bandOverW bg wire n y := by
+  intro n
+  induction n with
+  | zero => intro _ _ _; rfl
+  | succ k ih =>
+      intro x y h
+      rw [bandOverW_succ, bandOverW_succ, h k (by omega), ih x y (fun i hi => h i (by omega))]
+
+theorem bandOverW_snoc_false (bg : Nat → Bool) (wire : Nat → Nat) (n x : Nat) (hx : x < 2 ^ n) :
+    update (bandOverW bg wire n x) (wire n) false = bandOverW bg wire (n + 1) x := by
+  rw [bandOverW_succ, Nat.testBit_lt_two_pow hx]
+
+theorem bandOverW_snoc_true (bg : Nat → Bool) (wire : Nat → Nat) (n x : Nat) (hx : x < 2 ^ n) :
+    update (bandOverW bg wire n x) (wire n) true = bandOverW bg wire (n + 1) (2 ^ n + x) := by
+  have hlow : bandOverW bg wire n (2 ^ n + x) = bandOverW bg wire n x :=
+    bandOverW_congr bg wire n _ _ (fun i hi => by rw [Nat.testBit_two_pow_add_gt hi])
+  have htop : Nat.testBit (2 ^ n + x) n = true := by
+    rw [Nat.testBit_two_pow_add_eq, Nat.testBit_lt_two_pow hx]; rfl
+  rw [bandOverW_succ, htop, hlow]
+
+/-- ★★★★★★★ **THE HADAMARD BAND ON AN ARBITRARY BACKGROUND.**  Its only hypothesis beyond
+    `bandMatW_on_zeros`' is `hbg`: the wires the layer opens are `false` going in. -/
+theorem bandMatW_on_band_zero (dim : Nat) (bg : Nat → Bool) (wire : Nat → Nat) :
+    ∀ n, (∀ i, i < n → wire i < dim) →
+      (∀ a b, a < n → b < n → wire a = wire b → a = b) →
+      (∀ i, i < n → bg (wire i) = false) →
+      bandMatW dim wire n * f_to_vec dim bg
+        = ((Real.sqrt 2 / 2 : ℂ)) ^ n •
+            ∑ x ∈ Finset.range (2 ^ n), f_to_vec dim (bandOverW bg wire n x) := by
+  intro n
+  induction n with
+  | zero =>
+      intro _ _ _
+      rw [bandMatW_zero, Matrix.one_mul, pow_zero, one_smul, pow_zero, Finset.sum_range_one]
+      rfl
+  | succ n ih =>
+      intro hfit hinj hbg
+      have hlt : wire n < dim := hfit n (by omega)
+      have ihn := ih (fun i hi => hfit i (by omega))
+        (fun a b ha hb h => hinj a b (by omega) (by omega) h)
+        (fun i hi => hbg i (by omega))
+      have hne : ∀ i, i < n → wire n ≠ wire i := by
+        intro i hi h
+        exact absurd (hinj n i (by omega) (by omega) h) (by omega)
+      rw [bandMatW_succ, Matrix.mul_assoc, ihn, Matrix.mul_smul, Matrix.mul_sum]
+      have hterm : ∀ x ∈ Finset.range (2 ^ n),
+          pad_u dim (wire n) hMatrix * f_to_vec dim (bandOverW bg wire n x)
+            = (Real.sqrt 2 / 2 : ℂ) • f_to_vec dim (bandOverW bg wire (n + 1) x)
+              + (Real.sqrt 2 / 2 : ℂ)
+                  • f_to_vec dim (bandOverW bg wire (n + 1) (2 ^ n + x)) := by
+        intro x hx
+        rw [Finset.mem_range] at hx
+        rw [f_to_vec_H_proved dim (wire n) hlt,
+          bandOverW_at_top_false bg wire x n hne (hbg n (by omega)),
+          bandOverW_snoc_false bg wire n x hx, bandOverW_snoc_true bg wire n x hx]
+        simp
+      rw [Finset.sum_congr rfl hterm, Finset.sum_add_distrib, ← Finset.smul_sum,
+        ← Finset.smul_sum, ← smul_add, smul_smul, ← pow_succ]
+      rw [show (2 : Nat) ^ (n + 1) = 2 ^ n + 2 ^ n by ring, Finset.sum_range_add]
+
+/-- ★★ **AND THE ORIGINAL IS ITS `bg = false` INSTANCE** — kept as a corollary so the two
+    statements cannot drift apart. -/
+theorem bandMatW_on_zeros' (dim : Nat) (wire : Nat → Nat) (n : Nat)
+    (hfit : ∀ i, i < n → wire i < dim)
+    (hinj : ∀ a b, a < n → b < n → wire a = wire b → a = b) :
+    bandMatW dim wire n * f_to_vec dim (fun _ => false)
+      = ((Real.sqrt 2 / 2 : ℂ)) ^ n •
+          ∑ x ∈ Finset.range (2 ^ n), f_to_vec dim (bandAssignW wire n x) := by
+  rw [bandMatW_on_band_zero dim (fun _ => false) wire n hfit hinj (fun _ _ => rfl)]
+  exact congrArg _ (Finset.sum_congr rfl (fun x _ => by rw [bandOverW_false wire n x]))
+
 /-! ## §4 NORMALISATION
 
 ★ MOVED HERE from `Ex1_ParallelH` §4 (2026-08-26) so the family version can use it; that file

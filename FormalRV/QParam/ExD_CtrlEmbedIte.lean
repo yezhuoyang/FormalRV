@@ -94,6 +94,7 @@ import FormalRV.Arithmetic.Correctness
 import FormalRV.Shor.Program.Layering
 import FormalRV.Verifier.ProofGate
 
+import FormalRV.QParam.GateLangLemmas
 -- An auto-bound implicit in a THEOREM STATEMENT silently turns a mistyped name into a fresh
 -- universal variable, and the theorem then says nothing about the object it appears to name.
 set_option autoImplicit false
@@ -259,15 +260,6 @@ theorem gateShift_gateShift (o₁ o₂ : Nat) (g : Gate) :
   | X q => simp [gateShift, Nat.add_assoc]
   | CX a b => simp [gateShift, Nat.add_assoc]
   | CCX a b c => simp [gateShift, Nat.add_assoc]
-  | seq a b iha ihb => simp [gateShift, iha, ihb]
-
-/-- Placement at offset `0` is the identity. -/
-theorem gateShift_zero (g : Gate) : gateShift 0 g = g := by
-  induction g with
-  | I => rfl
-  | X q => simp [gateShift]
-  | CX a b => simp [gateShift]
-  | CCX a b c => simp [gateShift]
   | seq a b iha ihb => simp [gateShift, iha, ihb]
 
 /-- **PLACEMENT COMMUTES WITH CONTROL.**  Adding the control and then placing the block is placing
@@ -1522,7 +1514,6 @@ separate from every theorem above (GATE 0). -/
 #verify_clean FormalRV.QParam.ExD.ite_S_predicate_is_erased
 #verify_clean FormalRV.QParam.ExD.ite_W_unbound_predicate_takes_the_then_branch
 #verify_clean FormalRV.QParam.ExD.gateShift_gateShift
-#verify_clean FormalRV.QParam.ExD.gateShift_zero
 #verify_clean FormalRV.QParam.ExD.gateShift_ctrlBy
 #verify_clean FormalRV.QParam.ExD.applyNat_not_write
 #verify_clean FormalRV.QParam.ExD.ctrlBy_applyNat

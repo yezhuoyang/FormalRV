@@ -79,7 +79,7 @@
   leaves.  Plus §6's two priced-but-refuted aggregate rows.
 
   ⚠⚠ NO NEW LOOP INDUCTION.  Every loop goes through `Grover.cost_unrollAsc_const` or
-  `MeasAdder.cost_unrollAsc_head_rest` — both instances of `Core.Ledger.unrollAsc` /
+  `FormalRV.Examples.MeasAdder.Spec.cost_unrollAsc_head_rest` — both instances of `Core.Ledger.unrollAsc` /
   `unrollAsc_head_rest`, the ONE rail — and every `⨾` through `Grover.cost_seq`.  There is no
   `induction` and no `Nat.rec` anywhere in this file.
 
@@ -103,9 +103,10 @@
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
-import FormalRV.QParamSpec.Grover
-import FormalRV.QParamSpec.Corpus.Rail
-import FormalRV.QParamSpec.MeasAdderResource
+import FormalRV.Examples.Grover.GadgetSpec
+import FormalRV.QParamSpec.Basis.Rail
+import FormalRV.Examples.MeasAdder.Resource
+open FormalRV.QParamSpec.BasisCostAlgebra
 
 namespace FormalRV.QParamSpec.CorpusArithResourceMeasParam
 
@@ -116,8 +117,8 @@ open FormalRV.QParam
 
 /-! ## §1 THE SOURCE — its own `prog_env`, a re-read of the same text, not a second source. -/
 
-prog_env mmG from "FormalRV/Arithmetic/MeasuredAdder/30_MeasAdder.prog"
-qparmspec_defs mmGD from "FormalRV/Arithmetic/MeasuredAdder/30_MeasAdder.prog"
+prog_env mmG from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog"
+qparmspec_defs mmGD from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog"
 
 /-! ## §2 THE LOOP CELLS -/
 
@@ -165,7 +166,7 @@ theorem gfp_rest_cell17 (k : Nat) (env : List (String × Nat)) :
 
 /-! ### §3a `finalCxCascade` — PARAMETRIC, `clifford = n`, one `cost_unrollAsc_const` -/
 
-qparmspec_def fccR from "FormalRV/Arithmetic/MeasuredAdder/30_MeasAdder.prog" for "finalCxCascade"
+qparmspec_def fccR from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog" for "finalCxCascade"
 
 /-- §3a.1 the parsed block, pinned.  ⚠ ANTI-DRIFT: edit the `.prog` and this `rfl` breaks. -/
 theorem fcc_resource_is_the_parse :
@@ -190,7 +191,7 @@ theorem fcc_cost (N F : Nat) (env : List (String × Nat)) :
   show (FormalRV.QParam.unrollAsc
           (fun k => FormalRV.QParam.elabAt mmG [] (F+6) (("i", 0+k) :: env)
             fccCell) N).costN? 0 env [] = _
-  rw [FormalRV.QParamSpec.Grover.cost_unrollAsc_const env [] 0 { cliff := 1 } (fun _ => rfl) N]
+  rw [FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_const env [] 0 { cliff := 1 } (fun _ => rfl) N]
   simp
 
 /-- §3a.4 ★★★★★★ THE COLUMN. -/
@@ -234,7 +235,7 @@ theorem fcc_refutes_eight_at_three (F : Nat) (c : Ctx)
 /-! ### §3b `gidneyForwardProp` — PARAMETRIC, the HEAD/REST loop, stated at `m = M+1`
      (the row's own `requires 1 ≤ m`, in the only form `elabAt` can act on). -/
 
-qparmspec_def gfpR from "FormalRV/Arithmetic/MeasuredAdder/30_MeasAdder.prog" for "gidneyForwardProp"
+qparmspec_def gfpR from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog" for "gidneyForwardProp"
 
 theorem gfp_resource_is_the_parse :
     gfpR.resource
@@ -250,7 +251,7 @@ theorem gfp_resource_is_the_parse :
 theorem gfp_resource_is_not_empty : gfpR.resource ≠ [] := by
   rw [gfp_resource_is_the_parse]; simp
 
-/-- ★★★★★ THE PRICED PARSE.  `MeasAdder.cost_unrollAsc_head_rest` at §2's two cells — itself an
+/-- ★★★★★ THE PRICED PARSE.  `FormalRV.Examples.MeasAdder.Spec.cost_unrollAsc_head_rest` at §2's two cells — itself an
     instance of `Core.Ledger.unrollAsc_head_rest`, so this is the ONE traversal. -/
 theorem gfp_cost (M : Nat) (env : List (String × Nat)) :
     Circ.cost? env [] (FormalRV.QParam.elabAt mmG [] 16 env
@@ -259,7 +260,7 @@ theorem gfp_cost (M : Nat) (env : List (String × Nat)) :
   show (FormalRV.QParam.unrollAsc
           (fun k => FormalRV.QParam.elabAt mmG [] 14 (("i", 0+k) :: env) gfpCell)
           (M+1)).costN? 0 env [] = _
-  rw [FormalRV.QParamSpec.MeasAdder.cost_unrollAsc_head_rest env [] 0
+  rw [FormalRV.Examples.MeasAdder.Spec.cost_unrollAsc_head_rest env [] 0
         { t := 7, toff := 1, cliff := 2, rot := 0, meas := 0 }
         { t := 7, toff := 1, cliff := 3, rot := 0, meas := 0 }
         (g := fun k => FormalRV.QParam.elabAt mmG [] 14 (("i", 0+k) :: env) gfpCell)
@@ -315,7 +316,7 @@ theorem gfp_refutes_nine_at_three (F : Nat) (c : Ctx)
 /-! ### §3c `gidneyForward` — PARAMETRIC, `cost_seq` over §3b and one leaf, stated at `n = M+2`
      (the row's own `requires 2 ≤ n`). -/
 
-qparmspec_def gfwdR from "FormalRV/Arithmetic/MeasuredAdder/30_MeasAdder.prog" for "gidneyForward"
+qparmspec_def gfwdR from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog" for "gidneyForward"
 
 theorem gfwd_resource_is_the_parse :
     gfwdR.resource
@@ -356,8 +357,8 @@ theorem gfwd_cost (M : Nat) (env : List (String × Nat)) :
   show (FormalRV.QParam.elabAt mmG [] 18 env
         (Circ.call "gidneyForward" [GExpr.lit (M+2)] MapExpr.idM)).costN? 0 env [] = _
   rw [gfwd_shape M env,
-      FormalRV.QParamSpec.Grover.cost_seq (gfp_cost M env) (gidLast_cost M env)]
-  simp only [FormalRV.QParamSpec.Grover.cost_add_eq]
+      FormalRV.QParamSpec.BasisCostAlgebra.cost_seq (gfp_cost M env) (gidLast_cost M env)]
+  simp only [FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq]
 
 theorem gfwd_specCostOK (F : Nat) (c : Ctx) (M : Nat)
     (hn : c.lookupVar "n" = (((M+2 : ℕ)) : ℂ)) :
@@ -443,7 +444,7 @@ theorem measure_charges_no_clifford (q s : GExpr) (env : List (String × Nat)) :
 
 /-! ### §5a `measANDNRelease` — `clifford 7`, and the 7 is itemised -/
 
-qparmspec_def manrR from "FormalRV/Arithmetic/MeasuredAdder/30_MeasAdder.prog" for "measANDNRelease"
+qparmspec_def manrR from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog" for "measANDNRelease"
 
 theorem manr_resource_is_the_parse :
     manrR.resource
@@ -505,7 +506,7 @@ theorem manr_refutes_the_pre_repair_five (F : Nat) (c : Ctx) :
 
 /-! ### §5b `gidneyMeasFirstRev` — `clifford 9` -/
 
-qparmspec_def gmfR from "FormalRV/Arithmetic/MeasuredAdder/30_MeasAdder.prog" for "gidneyMeasFirstRev"
+qparmspec_def gmfR from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog" for "gidneyMeasFirstRev"
 
 theorem gmf_resource_is_the_parse :
     gmfR.resource
@@ -555,7 +556,7 @@ theorem gmf_refutes_the_pre_repair_seven (F : Nat) (c : Ctx) :
 
 /-! ### §5c `gidneyMeasInteriorRev` — `clifford 10` -/
 
-qparmspec_def gmiR from "FormalRV/Arithmetic/MeasuredAdder/30_MeasAdder.prog" for "gidneyMeasInteriorRev"
+qparmspec_def gmiR from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog" for "gidneyMeasInteriorRev"
 
 theorem gmi_resource_is_the_parse :
     gmiR.resource
@@ -609,7 +610,7 @@ theorem gmi_refutes_the_pre_repair_eight (F : Nat) (c : Ctx) :
 definitionally at symbolic `i`; stating the row at `j+1` — which is what `requires 1 ≤ i` MEANS —
 makes it decide, and `gml_cost_at_zero_drops_a_CX` measures why the guard is load-bearing. -/
 
-qparmspec_def gmlR from "FormalRV/Arithmetic/MeasuredAdder/30_MeasAdder.prog" for "gidneyMeasLastRev"
+qparmspec_def gmlR from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog" for "gidneyMeasLastRev"
 
 theorem gml_resource_is_the_parse :
     gmlR.resource
@@ -669,7 +670,7 @@ theorem gml_refutes_the_pre_repair_six (F : Nat) (c : Ctx) :
 
 /-! ### §6a `gidneyMeasReverse` — declared `8*n − 3`, priced `10*n − 3` -/
 
-qparmspec_def gmrR from "FormalRV/Arithmetic/MeasuredAdder/30_MeasAdder.prog" for "gidneyMeasReverse"
+qparmspec_def gmrR from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog" for "gidneyMeasReverse"
 
 theorem gmr_resource_is_the_parse :
     gmrR.resource
@@ -730,13 +731,13 @@ theorem gmr_cost (N cb : Nat) (env : List (String × Nat)) :
         (Circ.call "gidneyMeasReverse" [GExpr.lit (N+2), GExpr.lit cb] MapExpr.idM)).costN? 0 env []
         = _
   rw [gmr_shape N cb env]
-  have hloop := FormalRV.QParamSpec.Grover.cost_unrollAsc_const env [] 0
+  have hloop := FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_const env [] 0
     ({ t := 0, toff := 0, cliff := 10, rot := 0, meas := 1 } : Cost)
     (g := fun k => FormalRV.QParam.elabAt mmG [] 16 (("k", 0+k) :: env) (gmrCell N cb))
     (fun k => gmr_cell_cost N cb k env) N
-  rw [FormalRV.QParamSpec.Grover.cost_seq (gmr_last_cost N cb env)
-        (FormalRV.QParamSpec.Grover.cost_seq hloop (gmr_first_cost N cb env))]
-  simp only [FormalRV.QParamSpec.Grover.cost_add_eq, Option.some_inj, Cost.mk.injEq]
+  rw [FormalRV.QParamSpec.BasisCostAlgebra.cost_seq (gmr_last_cost N cb env)
+        (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq hloop (gmr_first_cost N cb env))]
+  simp only [FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Option.some_inj, Cost.mk.injEq]
   and_intros <;> omega
 
 /-- ⚠⚠⚠ THE ROW IS REFUTED, ∀ `n ≥ 2` — the parsed block REJECTS the cost the model computes for
@@ -812,7 +813,7 @@ theorem gmr_priced_is_the_sum_of_the_REPAIRED_leaves (n : Nat) (hn : 2 ≤ n) :
     ⚠ This is `measAdder`'s ENTIRE BODY, so the same `2n` shortfall stands on the program row too —
     which cannot be stated here, because a `program` block is not bound by `prog_env`. -/
 
-qparmspec_def gamR from "FormalRV/Arithmetic/MeasuredAdder/30_MeasAdder.prog" for "gidneyAddMeasured"
+qparmspec_def gamR from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog" for "gidneyAddMeasured"
 
 theorem gam_resource_is_the_parse :
     gamR.resource
@@ -839,7 +840,7 @@ theorem gfp_cost19 (M : Nat) (env : List (String × Nat)) :
   show (FormalRV.QParam.unrollAsc
           (fun k => FormalRV.QParam.elabAt mmG [] 17 (("i", 0+k) :: env) gfpCell)
           (M+1)).costN? 0 env [] = _
-  rw [FormalRV.QParamSpec.MeasAdder.cost_unrollAsc_head_rest env [] 0
+  rw [FormalRV.Examples.MeasAdder.Spec.cost_unrollAsc_head_rest env [] 0
         { t := 7, toff := 1, cliff := 2, rot := 0, meas := 0 }
         { t := 7, toff := 1, cliff := 3, rot := 0, meas := 0 }
         (g := fun k => FormalRV.QParam.elabAt mmG [] 17 (("i", 0+k) :: env) gfpCell)
@@ -866,8 +867,8 @@ theorem gfwd_cost21 (M : Nat) (env : List (String × Nat)) :
         (Circ.call "gidneyForward" [GExpr.lit (M+2)] MapExpr.idM)).costN? 0 env []
       = some { t := 7*M+14, toff := M+2, cliff := 3*M+3, rot := 0, meas := 0 } := by
   rw [gfwd_shape21 M env,
-      FormalRV.QParamSpec.Grover.cost_seq (gfp_cost19 M env) (gidLast_cost19 M env)]
-  simp only [FormalRV.QParamSpec.Grover.cost_add_eq]
+      FormalRV.QParamSpec.BasisCostAlgebra.cost_seq (gfp_cost19 M env) (gidLast_cost19 M env)]
+  simp only [FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq]
 
 theorem gam_shape (M cb : Nat) (env : List (String × Nat)) :
     FormalRV.QParam.elabAt mmG [] 23 env
@@ -892,8 +893,8 @@ theorem gam_cost (M cb : Nat) (env : List (String × Nat)) :
         (Circ.call "gidneyAddMeasured" [GExpr.lit (M+2), GExpr.lit cb] MapExpr.idM)).costN? 0 env []
         = _
   rw [gam_shape M cb env,
-      FormalRV.QParamSpec.Grover.cost_seq (gfwd_cost21 M env)
-        (FormalRV.QParamSpec.Grover.cost_seq
+      FormalRV.QParamSpec.BasisCostAlgebra.cost_seq (gfwd_cost21 M env)
+        (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
           (by exact fcc_cost (M+2) 12 env : (FormalRV.QParam.elabAt mmG [] 20 env
                 (Circ.call "finalCxCascade" [GExpr.lit (M+2)] MapExpr.idM)).costN? 0 env []
               = some { t := 0, toff := 0, cliff := M+2, rot := 0, meas := 0 })
@@ -901,7 +902,7 @@ theorem gam_cost (M cb : Nat) (env : List (String × Nat)) :
                 (Circ.call "gidneyMeasReverse" [GExpr.lit (M+2), GExpr.lit cb]
                   MapExpr.idM)).costN? 0 env []
               = some { t := 0, toff := 0, cliff := 10*M+17, rot := 0, meas := M+2 }))]
-  simp only [FormalRV.QParamSpec.Grover.cost_add_eq, Option.some_inj, Cost.mk.injEq]
+  simp only [FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Option.some_inj, Cost.mk.injEq]
   and_intros <;> first | trivial | omega
 
 /-- ⚠⚠⚠ THE ROW IS REFUTED, ∀ `n ≥ 2`. -/

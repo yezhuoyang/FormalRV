@@ -88,9 +88,21 @@ inductive PReg where
 def PReg.pretty : PReg → String
   | .q => "q" | .anc => "anc"
 
-/-- ★ THE OFFSET A PLACEMENT MAP CONTRIBUTES TO A SITE IN THIS REGISTER.  `anc` discards it. -/
-def PReg.offset (r : PReg) (off : Nat) : Nat :=
-  match r with | .q => off | .anc => 0
+/-- ★ THE OFFSET A PLACEMENT MAP CONTRIBUTES TO A SITE IN THIS REGISTER.
+
+⚠⚠ **`anc` DISCARDING THE PLACEMENT IS CORRECT; `anc` LANDING AT 0 WAS NOT.**  A resource site is
+not placed by the caller's `@ shift` — that part was always right.  But the ground factor type
+`PFactor` has no register field, so whatever this returns IS the physical wire, and returning `0`
+put every magic-state site on top of the program's own qubit 0.  Measured 2026-08-31: 0 of 64
+outcome branches of a compiled `CX` carried `CX`.  The resource register needs its own BASE, above
+the data — that is `ancBase`.
+
+⚠ THE DEFAULT IS `0` ONLY so that call sites which cannot see a base (`RotSym.eval`, and the
+`DictBridge` simp sets that unfold this) keep their old meaning.  Every path that reaches a
+`quarterRot`/`injectTRot` site passes a real base; a `.rot` node carrying an `anc` factor still
+does not, and that is a remaining gap rather than a fixed one. -/
+def PReg.offset (r : PReg) (off : Nat) (ancBase : Nat := 0) : Nat :=
+  match r with | .q => off | .anc => ancBase
 
 /-- **WHICH CLASSICAL REGISTER A BIT NAMES.**
 

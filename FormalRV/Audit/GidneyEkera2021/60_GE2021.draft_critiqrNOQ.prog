@@ -1,0 +1,22 @@
+use 60_GE2021.prog
+
+spec gIdealIQFTRead:
+  ∀ p < 2^((m*wExp//nA)*nA) . ∀ x < 2^ladderLen(wExp, nA, m, 0) . ∀ z < 2^wExp .
+    requires  0 < nA  ∧  0 < wExp
+              ∧  expWire + (m + 1)*wExp ≤ dim
+    assumes   {{ |p⟩_q[expWire, expWire + (m*wExp//nA)*nA)
+                 ⊗ |x⟩_q[expWire + (m*wExp//nA)*nA, expWire + m*wExp)
+                 ⊗ |z⟩_q[expWire + m*wExp, expWire + (m + 1)*wExp) }}
+    ensures   {{ Σ y < 2^wExp .
+                   ( (1/sqrt(2^wExp))
+                     * ω(-rev(z, wExp)*(x + 2^ladderLen(wExp, nA, m, 0)*y),
+                         2^(ladderLen(wExp, nA, m, 0) + wExp)) )
+                   * ( |p⟩_q[expWire, expWire + (m*wExp//nA)*nA)
+                       ⊗ |x + 2^ladderLen(wExp, nA, m, 0)*y⟩_q[expWire + (m*wExp//nA)*nA,
+                                                               expWire + (m + 1)*wExp) ) }}
+    outcomes  none
+    resource  { toffoli: 0,
+                t: tIdealRead(wExp, nA, m),
+                clifford: cliffIdealRead(wExp, nA, m),
+                rot: rotIdealRead(wExp, nA, m),
+                meas: 0 }

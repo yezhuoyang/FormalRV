@@ -452,7 +452,7 @@ def cczOps (d react F : Nat) (a b c mA mB mC : IdxExpr) : SysProg :=
   -- MEMBERSHIP.  The eight blocks are serial (`strideF` apart, holding `d + 2`), so one factory
   -- serves all eight; a bank of `F` buys DELIVERY RATE, which lives in `factory_period`.
   let blk (k : Nat) (q m : IdxExpr) : SysProg :=
-    .op { kind := .requestMagic (k % F), qubits := [Site.patchAt q, Site.patchAt m],
+    .op { kind := .requestMagic 0, qubits := [Site.patchAt q, Site.patchAt m],
           startAt := ⟨.lit (k * strideF d react F), .us⟩, adaptive := true }
   .seq (blk 0 a mA) (.seq (blk 1 b mB) (.seq (blk 2 c mC) (.seq (blk 3 a mA)
     (.seq (blk 4 b mB) (.seq (blk 5 c mC) (.seq (blk 6 a mA) (blk 7 b mB)))))))
@@ -534,12 +534,21 @@ here checks that they agree — that reconciliation is still by hand across a la
 from.  ⚠ Not the machine's: `Machine.durations` is the VM's table and the two are reconciled by
 hand (seam 2). -/
 def opHold (d : Nat) : SysOpKind → Nat
+  -- ⚠ THE FIVE OPCODES THE COMPILER EMITS.  `release_route` and `free_patch` GIVE a
+  --   resource back - a bookkeeping write, one cycle.  A `seam` is a surgery and holds for
+  --   a route's time; `inject_state` and `ppm_rotate` for a factory draw's.
+  | .ppmRotate _ _ _ _ => holdCycles d
   | .requestMagic _ => holdCycles d
   | .measure _ => d
   | .gate2q _ => d
-  | .transit _ => d
   | .gate1q _ => 1
-  | .requestAncilla => 1
+  -- [!!!] `allocHold`, NOT `1`.  The canonical `request_ancilla count=E` IS the operation the
+  --   older dialect spelled `alloc_ancilla`: `Rules2` schedules it at `reset_ns` and
+  --   `Sys_ast.count` charges it to BOTH `requests` and `allocs`.  Merging the two arms and
+  --   keeping the old `requestAncilla` cost of ONE CYCLE silently re-priced every reset in
+  --   every listing - and the reset is the most frequent operation in the machine, paid once
+  --   per check per round.  Caught by `criticalPathFast P3 srTasks`, which moved off 6525.
+  | .requestAncilla _ => allocHold d 1
   -- ⚠ SEAM 2, WIDENED — AND SAID PLAINLY RATHER THAN PAPERED OVER.  The VM's cost for these two is
   -- AFFINE IN THE OPERAND COUNT (`Machine.dur_of`: `base + per_qubit x n`), because bringing `n`
   -- qubits together, or resetting `n` of them, is not the job of doing it for two.  `opHold` is
@@ -556,7 +565,6 @@ def opHold (d : Nat) : SysOpKind → Nat
   -- patch and that magic patch), so the two agree on every op the compiler actually produces.
   -- `magic_block_arities` pins those arities, so a future emission at a different width fails the
   -- build rather than drifting silently.
-  | .allocAncilla => allocHold d 1
   | .route => routeHold d 2
   -- ★ THE ARITY-AWARE FORM IS `opHoldA` BELOW.  This table stays because `sched_matches_compiled`
   --   and the span arithmetic are stated against it at the arities `schedStmt` emits; a physical
@@ -591,7 +599,6 @@ under-count of 9 cycles on EVERY check of EVERY round, which is the direction th
 against it at the arities `schedStmt` emits, and `opHold_eq_opHoldA_at_compiler_arities` below
 pins that the two agree there. -/
 def opHoldA (d : Nat) (arity : Nat) : SysOpKind -> Nat
-  | .allocAncilla => allocHold d arity
   | .route => routeHold d arity
   | k => opHold d k
 
@@ -602,7 +609,7 @@ def opHoldOf (d : Nat) (o : FormalRV.System.SysProg.SysOp) : Nat :=
 /-- ★ THE TWO AGREE AT THE ARITIES THE COMPILER EMITS — 1 for `allocAncilla`, 2 for `route`, which
 is what `magic_block_arities` pins.  So adding the arity-aware form changes NO existing number. -/
 theorem opHold_eq_opHoldA_at_compiler_arities (d : Nat) :
-    opHoldA d 1 .allocAncilla = opHold d .allocAncilla
+    opHoldA d 1 (.requestAncilla (.lit 1)) = opHold d (.requestAncilla (.lit 1))
     /\ opHoldA d 2 .route = opHold d .route := ⟨rfl, rfl⟩
 
 /-- ⚠ AND THEY DISAGREE AWAY FROM THEM — so the arity is load-bearing, not decoration. -/
@@ -977,7 +984,7 @@ and `schedInit` is what a listing is emitted from. -/
 arity `opHold` is keyed to. -/
 def initPrologue (d : Nat) (W : IdxExpr) : SysProg :=
   .forRange "z" (.lit 0) W ⟨.lit (allocHold d 1), .us⟩
-    (.op { kind := .allocAncilla, qubits := [Site.patchAt (.var "z")],
+    (.op { kind := (.requestAncilla (.lit 1)), qubits := [Site.patchAt (.var "z")],
             startAt := ⟨.lit 0, .us⟩ })
 
 /-- Cycles the prologue occupies: `W` resets of one wire each. -/

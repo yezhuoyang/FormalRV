@@ -33,15 +33,15 @@ open FormalRV.Shor.Program.GateLang
 
 /-! ## §1 A REPO-ROOT-RELATIVE PATH — the capability that did not exist. -/
 
-prog_def djByRepoRootPath from "Exercise/programs/DJ.prog"
+prog_def djByRepoRootPath from "FormalRV/Examples/DJ/DJ.prog"
 
 /-! ## §2 THE LEGACY SPELLING — the five shipped call sites must not regress. -/
 
-prog_def djByLegacyPath from "programs/DJ.prog"
+prog_def djByLegacyPath from "FormalRV/Examples/DJ/DJ.prog"
 
 /-! ## §3 ★★★ AND THEY ARE THE SAME PROGRAM.
 
-    `rfl`, so §1 genuinely read `Exercise/programs/DJ.prog` and not merely *a* file that happened to
+    `rfl`, so §1 genuinely read `FormalRV/Examples/DJ/DJ.prog` and not merely *a* file that happened to
     parse.  A resolver that fell through to the wrong candidate would fail HERE, not silently. -/
 theorem repo_root_and_legacy_paths_agree :
     djByRepoRootPath = djByLegacyPath := rfl

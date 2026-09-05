@@ -1,0 +1,677 @@
+(* ────────────────────────────────────────────────────────────────────────────
+   ppmc.ml — **`.prog` → `.qppm`, IN OCaml.**
+
+   Mirrors  FormalRV/Descent/CoherentPPM.lean   (the rules and the emitter)
+            FormalRV/QParamPPM/PauliAlgebra.lean (the commutation decision)
+            FormalRV/QParamPPM/RotMerge.lean     (the Clifford merge)
+            FormalRV/QParamPPM/Render.lean       (the printer)
+            scripts/EmitQppmExamples.lean        (the file assembly)
+
+   ★★★★★ THE ACCEPTANCE TEST IS BYTE IDENTITY WITH THE LEAN EMITTER, ON ALL 22
+   SHIPPED ARTIFACTS.  Nothing else would mean anything: a `.qppm` is an INPUT
+   TO PROOFS (`qppm_spec_def` reads it off disk and `AllArtifactsCompiled`
+   `decide`s against it), so a one-character difference is a different program
+   and every theorem about it is about something else.
+
+   ⚠⚠ THEREFORE EVERY "OBVIOUS IMPROVEMENT" HERE IS A BUG.  The site counter is
+   threaded exactly as the Lean emitter threads it, the Clifford merge stops at
+   exactly the same undecidable pairs, and the resource count folds in exactly
+   the same places.  Where this file is faster it is because OCaml is compiled
+   and Lean's emitter runs in the interpreter — not because it does less.
+
+   ⚠ WHAT THIS DOES NOT DO.  It does not run the CONTROL PRE-PASS
+   (`elimCtrlG`/`ctlClose`, `Audit/Vanilla/CtrlDescend.lean`), which the two
+   Shor units need and whose slot table is a hand-validated INPUT rather than a
+   derivation.  Those two REFUSE here, by name, rather than emitting something
+   plausible.
+   ──────────────────────────────────────────────────────────────────────────── *)
+
+open Gexpr
+open Prog
+open Qppm_ast
+
+(* ── §1.  THE FOUR LEAF RECIPES, AS SYMBOLIC ROTATIONS. ───────────────────── *)
+
+let zq q : pfactor = { qubit = q; kind = Z; reg = Q }
+let xq q : pfactor = { qubit = q; kind = X; reg = Q }
+
+(** `Rz q k` — ONE `Z[q]` rotation at depth `k+1`, sign NEGATIVE. *)
+let rz_rot_sym q k : rot_sym = { rneg = true; rexp = GAdd (k, GLit 1); raxis = [ zq q ] }
+
+(** `ctrl a (Rz b k)` — the coherent controlled phase, THREE `Z`-type rotations
+    at depth `k+2` with signs `−, −, +`. *)
+let cp_rung_sym k a b : rot_sym list =
+  [ { rneg = true; rexp = GAdd (k, GLit 2); raxis = [ zq a ] }
+  ; { rneg = true; rexp = GAdd (k, GLit 2); raxis = [ zq b ] }
+  ; { rneg = false; rexp = GAdd (k, GLit 2); raxis = [ zq a; zq b ] } ]
+
+let x_rots_sym q : rot_sym list = [ { rneg = false; rexp = GLit 1; raxis = [ xq q ] } ]
+
+(** `CX c t` — THREE π/4 rotations. *)
+let cx_rots_sym c t : rot_sym list =
+  [ { rneg = false; rexp = GLit 2; raxis = [ zq c; xq t ] }
+  ; { rneg = true; rexp = GLit 2; raxis = [ zq c ] }
+  ; { rneg = true; rexp = GLit 2; raxis = [ xq t ] } ]
+
+(** `H q` — the Z-X-Z Euler decomposition. *)
+let h_rots_sym q : rot_sym list =
+  [ { rneg = false; rexp = GLit 2; raxis = [ zq q ] }
+  ; { rneg = false; rexp = GLit 2; raxis = [ xq q ] }
+  ; { rneg = false; rexp = GLit 2; raxis = [ zq q ] } ]
+
+(** `CCZ a b c` — SEVEN π/8 rotations. *)
+let ccz_rots_sym a b c : rot_sym list =
+  [ { rneg = false; rexp = GLit 3; raxis = [ zq a ] }
+  ; { rneg = false; rexp = GLit 3; raxis = [ zq b ] }
+  ; { rneg = false; rexp = GLit 3; raxis = [ zq c ] }
+  ; { rneg = true; rexp = GLit 3; raxis = [ zq a; zq b ] }
+  ; { rneg = true; rexp = GLit 3; raxis = [ zq a; zq c ] }
+  ; { rneg = true; rexp = GLit 3; raxis = [ zq b; zq c ] }
+  ; { rneg = false; rexp = GLit 3; raxis = [ zq a; zq b; zq c ] } ]
+
+(* ── §2.  THE COMMUTATION DECISION — `PauliAlgebra`, three-valued. ────────── *)
+
+type dwires = (gexpr * gexpr) list
+
+let known_distinct (d : dwires) (a : gexpr) (b : gexpr) : bool =
+  List.exists (fun (x, y) -> (x = a && y = b) || (x = b && y = a)) d
+
+(** ⚠ THE `distinct` ARM IS CONSULTED **LAST**, so a caller cannot use it to
+    contradict arithmetic: two closed expressions that evaluate equal are the
+    SAME wire even if a caller listed them as distinct. *)
+let same_wire_d (d : dwires) (a : pfactor) (b : pfactor) : bool option =
+  if a.reg <> b.reg then Some false
+  else if a.qubit = b.qubit then Some true
+  else if closed_e a.qubit && closed_e b.qubit then Some (eval0 a.qubit = eval0 b.qubit)
+  else if known_distinct d a.qubit b.qubit then Some false
+  else None
+
+(** ★ THE KIND TEST COMES FIRST and it is the one that pays: equal kinds commute
+    on every wire, so the (undecidable) wire question is never asked. *)
+let factor_anti_d (d : dwires) (a : pfactor) (b : pfactor) : bool option =
+  if a.kind = b.kind then Some false else same_wire_d d a b
+
+(** ⚠ ONE UNDECIDABLE POSITION POISONS THE WHOLE ANSWER — a parity is not
+    monotone, so an unknown position cannot be defaulted either way. *)
+let commutes_d (d : dwires) (p : pfactor list) (q : pfactor list) : bool option =
+  List.fold_left
+    (fun acc pf ->
+      List.fold_left
+        (fun a qf ->
+          match (a, factor_anti_d d pf qf) with
+          | Some acc', Some true -> Some (not acc')
+          | Some acc', Some false -> Some acc'
+          | _ -> None)
+        acc q)
+    (Some true) p
+
+(** ⚠⚠⚠ EXACT, NOT THE `Bool` VERSION.  `commutesS` answers `true` on two
+    syntactically distinct SYMBOLIC wires when the truth is that they
+    anticommute, and this decision spends `true` on AUTHORISING a reorder. *)
+let commutes_d_exact (d : dwires) p q : bool = commutes_d d p q = Some true
+
+(* ── §3.  THE CLIFFORD MERGE — `RotMerge`. ───────────────────────────────── *)
+
+let mergeable_at (d : int) (r : rot_sym) : bool =
+  closed_e r.rexp && eval0 r.rexp = d && d >= 1
+
+(** Walk forward through anything that is KNOWN to commute, looking for a
+    partner on the same axis at the same depth.  ⚠ An undecidable pair stops
+    the walk exactly as a genuinely anticommuting one does. *)
+let rec find_partner (dist : dwires) (r : rot_sym) (l : rot_sym list) :
+    (bool * rot_sym list) option =
+  match l with
+  | [] -> None
+  | s :: t ->
+      if s.raxis = r.raxis && s.rexp = r.rexp then Some (s.rneg, t)
+      else if commutes_d_exact dist s.raxis r.raxis then
+        match find_partner dist r t with
+        | Some (n, t') -> Some (n, s :: t')
+        | None -> None
+      else None
+
+(** ★ Same sign ⇒ ONE rotation at depth `d-1`.  Opposite signs ⇒ BOTH vanish. *)
+let rec merge_rots_aux (dist : dwires) (d : int) (fuel : int) (rs : rot_sym list) : rot_sym list =
+  if fuel <= 0 then rs
+  else
+    match rs with
+    | [] -> []
+    | r :: t ->
+        if mergeable_at d r then
+          match find_partner dist r t with
+          | Some (n, t') ->
+              if n = r.rneg then
+                { rneg = r.rneg; rexp = GLit (d - 1); raxis = r.raxis }
+                :: merge_rots_aux dist d (fuel - 1) t'
+              else merge_rots_aux dist d (fuel - 1) t'
+          | None -> r :: merge_rots_aux dist d (fuel - 1) t
+        else r :: merge_rots_aux dist d (fuel - 1) t
+
+let merge_rots_at_depth dist d rs = merge_rots_aux dist d (List.length rs) rs
+
+(** ⚠ DEPTH 3 IS DELIBERATELY ABSENT — merging there would change the T-count,
+    and the corpus's T-counts are pinned against three published papers. *)
+let merge_cliffords (dist : dwires) (rs : rot_sym list) : rot_sym list =
+  merge_rots_at_depth dist 1 (merge_rots_at_depth dist 2 rs)
+
+(* ── §4.  ROTATION → PPM. ─────────────────────────────────────────────────── *)
+
+(** ★★★ **A MEASUREMENT RECORD IS A RESOURCE, AND IT IS SSA LIKE EVERY OTHER ONE.**
+
+    ⚠⚠⚠ THESE INDICES WERE LITERAL.  `rotToPPM` called `quarterRot site 0 1` at
+      EVERY site and `injectTRot` named `m[0]` … `m[5]` at every site, so a gadget
+      with three rotations wrote `m[0]` three times and `m[1]` three times — six
+      writes into two slots, inside ONE gadget, before a call or a loop is
+      involved (`01_primer.qppm`'s `probe`).  Under the canonical record
+      implementation a later write XORs into a wire the earlier one already set,
+      so every `when m[0]` below the second rotation guards on a PARITY of two
+      outcomes, and the corrections it gates are applied on the wrong branch.
+
+    ★ THE CURSOR IS THREADED EXACTLY AS THE ANCILLA CURSOR IS — through runs,
+      conditionals, branches, calls and loop trips — because it is the same kind
+      of object: a VM-provided identity that is written once. *)
+let m_at (base : gexpr) (k : int) : csite = { cidx = fold_e (GAdd (base, GLit k)); creg = M }
+
+(** The π/4 gadget: a `|Y+⟩` ancilla, a joint measurement, an `X` measurement,
+    and TWO independent `when`s whose XOR parity is the correction.
+    ⚠ [mb] IS THE RECORD BASE, and the two records it writes are `mb` and `mb+1`. *)
+let quarter_rot (a : gexpr) (mb : gexpr) (r : rot_sym) : ast =
+  seq_all
+    ([ PrepMagic (YPlus, a)
+     ; MeasP (r.raxis @ [ { qubit = a; kind = Z; reg = Anc } ], m_at mb 0)
+     ; MeasP ([ { qubit = a; kind = X; reg = Anc } ], m_at mb 1)
+     ; Cond (m_at mb 0, FrameP r.raxis)
+     ; Cond (m_at mb 1, FrameP r.raxis) ]
+    @ if r.rneg then [ FrameP r.raxis ] else [])
+
+(** The π/8 injection.  ★ THE ORDER IS NOT THE TEXTBOOK ONE: `measure X anc[a]`
+    is what FREES the site, so it precedes the S-correction, which then reuses
+    that site instead of demanding a second.
+    ⚠ THE NEGATIVE ROTATION IS ONE UNCONDITIONAL S†, not a sign on the
+    correction — `|T⟩` is prepared whatever the sign.
+    ⚠ ITS TWO S-CORRECTIONS GET THEIR OWN RECORD BANDS (`mb+2`, `mb+4`), for the
+      same reason they get their own ancilla sites. *)
+let inject_t_rot (a : gexpr) (b : gexpr) (c : gexpr) (mb : gexpr) (r : rot_sym) : ast =
+  seq_all
+    ([ PrepMagic (TState, a)
+     ; MeasP (r.raxis @ [ { qubit = a; kind = Z; reg = Anc } ], m_at mb 0)
+     ; MeasP ([ { qubit = a; kind = X; reg = Anc } ], m_at mb 1)
+     ; Cond (m_at mb 1, FrameP r.raxis)
+     ; Cond ( m_at mb 0
+            , quarter_rot b (fold_e (GAdd (mb, GLit 2)))
+                { rneg = false; rexp = GLit 2; raxis = r.raxis } ) ]
+    @
+    if r.rneg then
+      [ quarter_rot c (fold_e (GAdd (mb, GLit 4)))
+          { rneg = true; rexp = GLit 2; raxis = r.raxis } ]
+    else [])
+
+(** ⚠ THE RESOURCE FIELDS ARE ARRAY PARAMETERS, NOT NUMBERS THIS FILE CHOSE. *)
+let ppm_rot_synth (r : rot_sym) : ast =
+  PpmRot
+    { pneg = r.rneg
+    ; paxis = r.raxis
+    ; pexp = r.rexp
+    ; pmagic = GIdx ("tSynth", r.rexp)
+    ; anc_lo = GLit 0
+    ; anc_hi = GIdx ("synthAnc", r.rexp)
+    ; c_lo = GLit 0
+    ; c_hi = GIdx ("synthBits", r.rexp) }
+
+(** ⚠ THE EXPONENT IS TESTED BY VALUE, NOT BY CONSTRUCTOR: `rzRotSym` builds
+    `exp = k+1`, so a Clifford arrives as an `.add`, not a `.lit`.  Matching the
+    constructor misclassified 495 of the corpus's rotations. *)
+let rot_to_ppm (site : gexpr) (mb : gexpr) (r : rot_sym) : ast =
+  if closed_e r.rexp then
+    match eval0 r.rexp with
+    | 0 -> Nop                                   (* exp(∓iπP) = −I: a GLOBAL phase *)
+    | 1 -> FrameP r.raxis                        (* the Pauli itself — zero operations *)
+    | 2 -> quarter_rot site mb r
+    | 3 -> inject_t_rot site (GAdd (site, GLit 1)) (GAdd (site, GLit 2)) mb r
+    | _ -> ppm_rot_synth r
+  else ppm_rot_synth r
+
+(** ⚠ A π/8 INJECTION CONSUMES THREE SITES: the `|T⟩`, and one `|Y+⟩` for each
+    of the two S-corrections `injectTRot` may run. *)
+let rot_anc_slots (r : rot_sym) : int =
+  if closed_e r.rexp then match eval0 r.rexp with 2 -> 1 | 3 -> 3 | _ -> 0 else 0
+
+(** The RECORD slots one rotation consumes — the companion of [rot_anc_slots].
+    A π/4 writes two; a π/8 writes two plus two per S-correction it may run. *)
+let rot_rec_slots (r : rot_sym) : int =
+  if closed_e r.rexp then
+    match eval0 r.rexp with 2 -> 2 | 3 -> if r.rneg then 6 else 4 | _ -> 0
+  else 0
+
+(** Lay a run of rotations out from [base] (ancilla sites) and [mbase] (records),
+    each on its OWN sites, and report how many of each the run consumed. *)
+let rots_to_ppm_from (base : gexpr) (mbase : gexpr) (rs : rot_sym list) : ast * int * int =
+  let blocks, used, mused =
+    List.fold_left
+      (fun (acc, n, mn) r ->
+        ( acc @ [ rot_to_ppm (GAdd (base, GLit n)) (fold_e (GAdd (mbase, GLit mn))) r ]
+        , n + rot_anc_slots r
+        , mn + rot_rec_slots r ))
+      ([], 0, 0) rs
+  in
+  (seq_all blocks, used, mused)
+
+(* ── §5.  ★ THE EMITTER — the straight-line RUN and its barriers. ─────────── *)
+
+(** `.app` that does not manufacture `Nop` noise. *)
+let app_s a b = match (a, b) with Nop, b -> b | a, Nop -> a | a, b -> App (a, b)
+
+type pending =
+  { rots : rot_sym list
+  ; dist : dwires
+  ; anc_next : gexpr
+  (* ★ THE RECORD CURSOR, THREADED BESIDE THE ANCILLA ONE.  Same object, same
+     discipline: a VM-provided identity written exactly once. *)
+  ; m_next : gexpr }
+
+let empty_at (e : gexpr) (m : gexpr) = { rots = []; dist = []; anc_next = e; m_next = m }
+
+(** THE DISTINCTNESS ONE GATE LEAF DECLARES ABOUT ITS OWN OPERANDS — `opsOK`,
+    the ground dictionary's own precondition, written as data.  ⚠ It says
+    nothing about wires belonging to two different leaves. *)
+let run_distinct : circ -> dwires = function
+  | CCXg (a, b) -> [ (a, b) ]
+  | CCCX (a, b, c) -> [ (a, b); (a, c); (b, c) ]
+  | _ -> []
+
+let gate_rots_sym_of : circ -> rot_sym list = function
+  | CX_ q -> x_rots_sym q
+  | CCXg (a, b) -> cx_rots_sym a b
+  | CCCX (a, b, t) -> h_rots_sym t @ ccz_rots_sym a b t @ h_rots_sym t
+  | CH q -> h_rots_sym q
+  | CRz (q, k) -> [ rz_rot_sym q k ]
+  | CCtrl (a, CRz (b, k)) -> cp_rung_sym k a b
+  | _ -> []
+
+let push (p : pending) (c : circ) (rs : rot_sym list) : pending =
+  { p with rots = p.rots @ rs; dist = p.dist @ run_distinct c }
+
+(** CLOSE THE RUN: merge its Cliffords, then send every survivor to PPM, each on
+    its OWN resource site.  Returns the block and the next free ancilla site and
+    record slot. *)
+let flush_at (p : pending) : ast * gexpr * gexpr =
+  let blk, used, mused = rots_to_ppm_from p.anc_next p.m_next (merge_cliffords p.dist p.rots) in
+  (blk, GAdd (p.anc_next, GLit used), fold_e (GAdd (p.m_next, GLit mused)))
+
+exception Refuse of string
+
+(** ★ THE PENDING RUN IS WHY RUNS ARE MAXIMAL ACROSS ARBITRARY `seq` NESTING.
+    `.prog` bodies are RIGHT-nested, so a compiler that merged only within one
+    `seq` node would see every statement alone and merge nothing. *)
+let rec to_ppm_pending (pend : pending) (c : circ) : ast * pending =
+  match c with
+  | CSkip -> (Nop, pend)
+  | CX_ _ | CCXg _ | CCCX _ | CH _ | CRz _ -> (Nop, push pend c (gate_rots_sym_of c))
+  | CCtrl (_, CRz _) -> (Nop, push pend c (gate_rots_sym_of c))
+  | CSeq (a, b) ->
+      let a', p1 = to_ppm_pending pend a in
+      let b', p2 = to_ppm_pending p1 b in
+      (app_s a' b', p2)
+  | CMeasure (q, cc) ->
+      let blk, n, mn = flush_at pend in
+      (app_s blk (Meas (q, cc)), empty_at n mn)
+  | CCall (nm, args, m) ->
+      let blk, n, mn = flush_at pend in
+      (app_s blk (Call (nm, args, to_map_expr m)), empty_at n mn)
+  | CCif (cc, b) ->
+      let blk, n, mn = flush_at pend in
+      let inner0, p = to_ppm_pending (empty_at n mn) b in
+      let inner, n', mn' = flush_at p in
+      (app_s blk (Cond (csite_of cc, app_s inner0 inner)), empty_at n' mn')
+  | CEmbed (o, b) ->
+      let blk, n, mn = flush_at pend in
+      let inner0, p = to_ppm_pending (empty_at n mn) b in
+      let inner, n', mn' = flush_at p in
+      (app_s blk (Embed (o, app_s inner0 inner)), empty_at n' mn')
+  | CForRange (v, lo, hi, b) -> loop_arm pend b (fun body -> ForRange (v, lo, hi, body)) v lo hi
+  | CForRangeH (v, lo, hi, b) ->
+      loop_arm pend b (fun body -> ForRangeH (v, lo, hi, body)) v lo hi
+  | CForRangeDown (v, hi, b) ->
+      loop_arm pend b (fun body -> ForRangeDown (v, hi, body)) v (GLit 0) hi
+  | CIte (p, x, y) ->
+      let blk, n, mn = flush_at pend in
+      let rx, px = to_ppm_pending (empty_at n mn) x in
+      let ry, py = to_ppm_pending (empty_at n mn) y in
+      let ix, nx, mnx = flush_at px in
+      let iy, ny, mny = flush_at py in
+      (* ⚠ THE SUM, NOT THE MAX.  Only one branch runs, so the max would suffice —
+         but these are EXPRESSIONS and `GExpr` has no `max`.  Conservative: it
+         wastes sites, it never overlaps. *)
+      ( app_s blk (Ite (p, app_s rx ix, app_s ry iy))
+      , empty_at (GAdd (nx, GSub (ny, n))) (fold_e (GAdd (mnx, GSub (mny, mn)))) )
+  | CCtrl _ -> raise (Refuse "a quantum control over anything but `Rz` has no PPM image")
+
+(** ★★ PASS 1 counts what ONE trip consumes; PASS 2 recompiles the body with its
+    site base indexed BY THE TRIP.  Without this every trip reuses one set of
+    sites, and a resource site is only reusable if it is re-prepared — which the
+    ground rail cannot express.
+
+    ⚠⚠⚠ **PASS 1 USED `eval0`, WHICH GROUNDS THE BINDER AT ZERO.**  A body whose
+      own footprint depends on an enclosing binder — `70_Gidney2025`'s
+      `powerProductRelease`, nested `for S < 2^(k-1-i)` inside `for i < k` —
+      therefore priced its per-trip width as a NUMBER, and for a nested loop that
+      number was `0`: the outer pitch became `i*0` and trips `(i=0,S=1)` and
+      `(i=1,S=1)` both prepared `anc[6]`, unconditionally.  It also started at 6
+      rather than 0 because the local offset never subtracted the binder's LOWER
+      BOUND.
+
+    ★ THE PITCH IS NOW A SYMBOLIC BOUND OVER THE BINDER (`Prog.bound_over_e`,
+      the mirror of the rule R2 already applies one layer down), and the local
+      offset is `(v - lo)`.  A width no endpoint dominates is REFUSED by name. *)
+and loop_arm (pend : pending) (b : circ) (mk : ast -> ast) (v : string) (lo : gexpr)
+    (hi : gexpr) : ast * pending =
+  let blk, n, mn = flush_at pend in
+  let _, p0 = to_ppm_pending (empty_at (GLit 0) (GLit 0)) b in
+  let _, body_anc, body_rec = flush_at p0 in
+  let bound (what : string) (w : gexpr) : gexpr =
+    let w = fold_e w in
+    match bound_over_e ~v ~lo ~hi w with
+    | Some x -> x
+    | None ->
+        raise
+          (Refuse
+             (Printf.sprintf
+                "loop `for %s <= %s < %s`: the per-trip %s footprint `%s` varies with the \
+                 binder and no endpoint of the range is known to dominate the others.  The \
+                 loop rule lays trips at `base + (%s - lo)*W` and will not guess a pitch — \
+                 two trips at one pitch is two trips on the same resource."
+                (pretty lo) v (pretty hi) what (pretty w) v))
+  in
+  let wa = bound "ancilla" body_anc and wm = bound "record" body_rec in
+  (* ★ `(v - lo)`, NOT `v`.  A loop that does not start at zero laid its first
+     trip at `lo*W` inside a band whose own origin is 0. *)
+  let off = fold_e (GSub (GVar v, lo)) in
+  let base = GAdd (n, GMul (off, wa)) in
+  let mbase = fold_e (GAdd (mn, GMul (off, wm))) in
+  let r1, p1 = to_ppm_pending (empty_at base mbase) b in
+  let inner, _, _ = flush_at p1 in
+  let trips = fold_e (GSub (hi, lo)) in
+  ( app_s blk (mk (app_s r1 inner))
+  , empty_at (GAdd (n, GMul (trips, wa))) (fold_e (GAdd (mn, GMul (trips, wm)))) )
+
+and csite_of (e : gexpr) : csite = { cidx = e; creg = C }
+
+(** `Render.mapOf`, applied at LOWERING time: every stored map renders as either
+    `@ id()` or `@ shift(X)`, and `Qppm_ast.map_expr` is exactly those two. *)
+and to_map_expr : mapx -> map_expr = function
+  | MGen (GVar v) -> if v = idx_var then MapId else MapShift (GVar v)
+  | MGen (GAdd (a, GVar v)) -> if v = idx_var then MapShift a else MapShift (GAdd (a, GVar v))
+  | MGen e -> MapShift e
+  | MTable _ -> MapId
+
+(** THE COMPILER: open a run, compile, flush whatever is still open at the end. *)
+let to_ppm (c : circ) : ast =
+  let a, p = to_ppm_pending (empty_at (GLit 0) (GLit 0)) c in
+  let blk, _, _ = flush_at p in
+  app_s a blk
+
+(* ── §6.  THE RESOURCE COUNT — `countsWith`, with a MEMO. ─────────────────── *)
+
+(** ⚠⚠⚠ **`ceil` — WHETHER THIS COUNT IS THE NUMBER OR A CEILING OVER IT.**
+                                                                 [2026-09-04]
+    THE `bound:` LABEL WAS CHOSEN FROM THE CALL GRAPH, NOT FROM THE COUNTING RULE:
+    `progc.ml` said `exact` for any unit that is not recursive.  But three arms of
+    this very walk return a CEILING — `Ite` sums BOTH branches, `Cond` charges a
+    guarded body unconditionally, and a binder-dependent loop column closes at its
+    dominating endpoint — and a fourth returns an UNDERCOUNT (a call whose callee
+    is not in the memo).  `93_PauliCond` therefore declared `frame: n, bound:
+    exact` for a body that runs one frame update per SET BIT of `cst`: at
+    `n=4, cst=0` it runs ZERO and claimed exactly four.
+    ★ THE LABEL NOW FOLLOWS THE RULE THAT PRODUCED THE NUMBER.  Every constructor
+      that cannot be exact says so here, and the flag rides through `add`, `scale`,
+      `fold` and `subst` so a caller inherits its callee's honesty. *)
+type counts =
+  { meas : gexpr; frame : gexpr; magic_t : gexpr; synth_eps : gexpr; ceil : bool }
+
+let zero_counts =
+  { meas = GLit 0; frame = GLit 0; magic_t = GLit 0; synth_eps = GLit 0; ceil = false }
+
+let add_counts a b =
+  { meas = GAdd (a.meas, b.meas)
+  ; frame = GAdd (a.frame, b.frame)
+  ; magic_t = GAdd (a.magic_t, b.magic_t)
+  ; synth_eps = GAdd (a.synth_eps, b.synth_eps)
+  ; ceil = a.ceil || b.ceil }
+
+let scale_counts k a =
+  { meas = GMul (k, a.meas)
+  ; frame = GMul (k, a.frame)
+  ; magic_t = GMul (k, a.magic_t)
+  ; synth_eps = GMul (k, a.synth_eps)
+  ; ceil = a.ceil }
+
+let fold_counts a =
+  { meas = fold_e a.meas
+  ; frame = fold_e a.frame
+  ; magic_t = fold_e a.magic_t
+  ; synth_eps = fold_e a.synth_eps
+  ; ceil = a.ceil }
+
+let subst_counts (s : (string * gexpr) list) a =
+  { meas = subst_e s a.meas
+  ; frame = subst_e s a.frame
+  ; magic_t = subst_e s a.magic_t
+  ; synth_eps = subst_e s a.synth_eps
+  ; ceil = a.ceil }
+
+(** ⚠⚠ A MEMO TABLE, NOT A RE-EXPANSION.  Counting a call by walking the callee
+    again at every site is exponential in the call graph — `20_Grover` at fuel 24
+    did not finish in ten minutes.  Each gadget is counted ONCE, in its own
+    parameters; a call then just SUBSTITUTES. *)
+type memo = (string * (string list * counts)) list
+
+let rec counts_with (m : memo) (p : ast) : counts =
+  match p with
+  | Meas _ | MeasP _ -> { zero_counts with meas = GLit 1 }
+  | FrameP _ | FrameC _ -> { zero_counts with frame = GLit 1 }
+  (* ⚠ THE SPECIES DECIDES: `|Y+⟩` is a STABILISER state and costs nothing. *)
+  | PrepMagic (sp, _) ->
+      if sp = YPlus then zero_counts else { zero_counts with magic_t = GLit 1 }
+  | PpmRot r -> { zero_counts with magic_t = r.pmagic; synth_eps = GIdx ("synthEps", r.pexp) }
+  | App (a, b) -> add_counts (counts_with m a) (counts_with m b)
+  (* ⚠ AN `Embed` IS A PLACEMENT WRAPPER AND IS NOT A CEILING — it shifts wires
+     and changes no count.  It shared this arm with `Cond`, which IS one. *)
+  | Embed (_, b) -> counts_with m b
+  (* ⚠ A GUARDED BODY IS CHARGED UNCONDITIONALLY.  Whether the outcome fires is a
+     RUN-TIME fact; the declaration must cover the branch that does.  A CEILING. *)
+  | Cond (_, b) -> { (counts_with m b) with ceil = true }
+  (* ⚠ A BRANCH IS THE **SUM**, NOT THE MAX: this is a resource CEILING. *)
+  | Ite (_, x, y) -> { (add_counts (counts_with m x) (counts_with m y)) with ceil = true }
+  (* ⚠⚠⚠ **`trips * body` REQUIRES A BODY COUNT THAT DOES NOT MENTION THE BINDER.**
+     It did not.  `70_Gidney2025`'s `gLoop1` declared `magicT` as
+     `W1*((w1-1)*((2^i-1)*7)+(D-1)*14)` — the `i` came from the inner
+     power-product loop and was then CAPTURED by the specification's prime-index
+     quantifier, so at `W1=1, w1=m=3, D=2, i=0` the declaration reads 14 T states
+     for a body whose `powerProduct(3)` alone burns 28.  The law that was applied
+     is only valid for a binder-free body; where the body varies, `Σ` is the
+     answer and this index language cannot write one.
+     ★ SO THE BODY IS BOUNDED OVER ITS BINDER FIRST (`Prog.bound_over_e`, the
+       same rule the two lower layers use for a per-trip width) and the CEILING
+       is what gets scaled.  A resource column is a ceiling already — `Ite` is
+       summed here, not maxed — so over-declaring is the direction this column
+       is allowed to move in.  A body no endpoint dominates is REFUSED by name
+       rather than priced with the binder still loose inside it. *)
+  | ForRange (_, lo, hi, b) as p -> loop_counts m p lo hi b
+  | ForRangeH (_, lo, hi, b) as p -> loop_counts m p lo hi b
+  | ForRangeDown (_, hi, b) as p -> loop_counts m p (GLit 0) hi b
+  (* ★★★ **A REVERSED CALL IS CHARGED ITS CALLEE'S COST.**          [2026-09-04]
+
+     ⚠⚠⚠ THE LOOKUP USED THE RAW NAME AND `!rev!g` IS IN NO MEMO, so the miss arm
+       charged the uncompute half of every compute/uncompute pair ZERO.
+       `ex_Grover`'s `mcz` declared `magicT: 7+(n-2-1)*7` — the cost of ONE
+       direction — for a body that runs `andChain` forwards and backwards: at
+       `n=3, anc=3` that is 7 declared against 14 spent, and 14 against 28 for the
+       one-iteration program.  An UNDERCOUNT, which is the forbidden direction for
+       a resource line.
+
+     ★ THE EQUALITY IS A PROPERTY OF THIS COST MODEL, NOT A PHYSICAL LAW, AND IT
+       HOLDS HERE BY CONSTRUCTION: every arm of this walk is blind to direction —
+       `PpmRot` reads `r.pmagic` and never `r.pneg`, and the `Meas`/`Frame` arms
+       are positional — so `cost(g⁻¹) = cost(g)` in all four columns.  The repo
+       proves the magic column of that separately (`CallInv.lean`,
+       "REVERSAL IS T-COUNT NEUTRAL"); the other three are neutral because
+       nothing in them can see a sign.
+     ⚠ THE MISS ARM STILL SCORES ZERO, and that is now the ONLY way to score zero
+       — an undeclared callee or an arity mismatch.  `Progc` marks a unit whose
+       count took this arm as a bound rather than `exact` (see `counts.ceil`). *)
+  | Call (nm, args, _) -> (
+      match List.assoc_opt (callee_of nm) m with
+      | Some (ps, c) when List.length ps = List.length args ->
+          subst_counts (List.combine ps args) c
+      | _ -> { zero_counts with ceil = true })
+  | Nop | Gate _ | Rot _ -> zero_counts
+
+and loop_counts (m : memo) (p : ast) (lo : gexpr) (hi : gexpr) (b : ast) : counts =
+  let v =
+    match p with
+    | ForRange (v, _, _, _) | ForRangeH (v, _, _, _) | ForRangeDown (v, _, _) -> v
+    | _ -> ""
+  in
+  let c = counts_with m b in
+  (* ★ THE BOUND FIRST, THE SUM ONLY WHERE THERE IS NO BOUND.  `(2^i - 1)*7` and
+     `n/2^s` close at their dominating endpoint and the column stays a PRODUCT,
+     which is what every existing corpus column is; only an array-valued
+     parameter read at the binder (`tSynth[i-s+2]`) needs the sum, and it needs
+     it because no ceiling this index language can write dominates it. *)
+  (* ⚠ AND EACH COLUMN REPORTS WHETHER IT IS EXACT.  A binder-free body times the
+     trip count is EXACT; a body closed at its dominating ENDPOINT is a CEILING;
+     the bounded SUM is exact again, because it is the sum itself. *)
+  let column (w : gexpr) : gexpr * bool =
+    let w = fold_e w in
+    if not (mentions_e v w) then (GMul (GSub (hi, lo), w), false)
+    else
+      match bound_over_e ~v ~lo ~hi w with
+      | Some x -> (GMul (GSub (hi, lo), x), true)
+      | None ->
+          (* ⚠⚠ THE BINDER IS ALPHA-RENAMED TO THE RESERVED PREFIX.  `Qppm_parse`
+             refuses `rv_` in source, so no formal a caller substitutes can ever
+             carry this name and `subst_counts` at a call site cannot capture it —
+             which is precisely how `i` and `s` came to be read as the
+             specification's own prime index.
+             ⚠ AND THE RANGE IS NORMALISED TO `[0, hi-lo)` HERE, because that is the
+               range the surface form `\xce\xa3 v < e . body` denotes.  The shift rides
+               in the BODY, capture-free, by the same substitution. *)
+          let v' = "rv_" ^ v in
+          ( GSum ( v'
+                 , fold_e (GSub (hi, lo))
+                 , subst_e [ (v, fold_e (GAdd (GVar v', lo))) ] w )
+          , false )
+  in
+  let meas, b1 = column c.meas in
+  let frame, b2 = column c.frame in
+  let magic_t, b3 = column c.magic_t in
+  let synth_eps, b4 = column c.synth_eps in
+  (* ★ `c.ceil` IS THE LOAD-BEARING DISJUNCT.  A loop whose BODY was already a
+     ceiling stays one however exactly this rule scales it — which is exactly
+     93_PauliCond, whose `GLit 1` body never reaches `bound_over_e` at all. *)
+  { meas; frame; magic_t; synth_eps; ceil = c.ceil || b1 || b2 || b3 || b4 }
+
+(* ── §7.  ★ THE PRINTER — `Render.lean`, line for line. ──────────────────── *)
+
+let kind_letter = function X -> "X" | Y -> "Y" | Z -> "Z"
+
+(** ⚠⚠⚠ **THE REGISTER NAMES ARE PINNED HERE, NOT BORROWED FROM `Qppm_ast`.**
+
+`Render.lean` prints `PReg.pretty` (`q`/`anc`) and `CReg.pretty` (`c`/`m`), and those spellings
+are part of the `.qppm` GRAMMAR — the reader dispatches on them.  `Qppm_ast.preg_pretty` serves the
+`.qec` lane's REPORTS, where the names are that lane's to choose.
+
+★ THEY WERE THE SAME STRINGS, SO SHARING LOOKED FREE.  It was not: mid-session another change made
+`preg_pretty` read `data`/`ancilla`, this renderer followed it silently, and the emitted
+`10_DJ.qppm` became unreadable by its own parser (`line 14: expected `prepare |T> -> anc[e]``).
+A printer whose output is a PROOF INPUT must not share a table with a printer whose output is a
+human report. *)
+let preg_str = function Q -> "q" | Anc -> "anc"
+
+let creg_str = function C -> "c" | M -> "m"
+
+(** `Z q[0] Z anc[1]` — ⚠ EACH FACTOR NAMES ITS REGISTER. *)
+let axis_of (p : pfactor list) : string =
+  String.concat " "
+    (List.map (fun f -> kind_letter f.kind ^ " " ^ preg_str f.reg ^ "[" ^ pretty f.qubit ^ "]") p)
+
+(** ⚠ THE EXPONENT IS PARENTHESISED WHEN IT IS COMPOUND: `rzRotSym` builds
+    `exp = k+1`, and `pi/2^0+1` reads as `(pi/2^0)+1`, a different number. *)
+let exp_of (e : gexpr) : string =
+  match e with GLit _ | GVar _ -> pretty e | _ -> "(" ^ pretty e ^ ")"
+
+let gate_of = function
+  | GateX q -> "gate X q[" ^ pretty q ^ "]"
+  | GateCX (a, b) -> "gate CX q[" ^ pretty a ^ "], q[" ^ pretty b ^ "]"
+  | GateCCX (a, b, c) -> "gate CCX q[" ^ pretty a ^ "], q[" ^ pretty b ^ "], q[" ^ pretty c ^ "]"
+
+let rot_of (r : rot_sym) : string =
+  "rot " ^ axis_of r.raxis ^ " by " ^ (if r.rneg then "-" else "") ^ "pi/2^" ^ exp_of r.rexp
+
+let map_of = function MapId -> "@ id()" | MapShift e -> "@ shift(" ^ pretty e ^ ")"
+
+let csite_pretty (s : csite) : string = creg_str s.creg ^ "[" ^ pretty s.cidx ^ "]"
+
+let species_pretty = function
+  | TState -> "|T>"
+  | CczState -> "|CCZ>"
+  | YPlus -> "|Y+>"
+
+let ind n = String.make n ' '
+
+let rec render_body (i : int) (p : ast) : string list =
+  match p with
+  | Nop -> []
+  | Gate g -> [ ind i ^ gate_of g ]
+  | Rot r -> [ ind i ^ rot_of r ]
+  | Meas (q, c) -> [ ind i ^ "measure Z q[" ^ pretty q ^ "] -> c[" ^ pretty c ^ "]" ]
+  | MeasP (pf, dst) -> [ ind i ^ "measure " ^ axis_of pf ^ " -> " ^ csite_pretty dst ]
+  | FrameP pf -> [ ind i ^ "frame " ^ axis_of pf ]
+  (* [!] `Qppm_ast.FrameC` CARRIES NO ANGLE and `Render.frameC` prints one, so this
+     arm cannot be rendered faithfully.  `rotToPPM` never emits a `FrameC`, so it
+     is unreachable -- and REFUSING is the only honest thing to do with an arm
+     whose text would be a guess.  Printing `frame(pi/2^2)` would be a lie that
+     round-trips. *)
+  | FrameC _ -> raise (Refuse "`frameC` has no faithful surface here (it carries no angle)")
+  (* [!!] `anc[`, NOT `ancilla[` -- the same pin as `preg_str`, and it was renamed here too.
+     `Render.lean` writes `"prepare " ++ sp.pretty ++ " -> anc[" ++ d.pretty ++ "]"`, and the
+     reader dispatches on that literal. *)
+  | PrepMagic (sp, d) -> [ ind i ^ "prepare " ^ species_pretty sp ^ " -> anc[" ^ pretty d ^ "]" ]
+  | PpmRot r ->
+      [ ind i ^ "ppmrot(" ^ (if r.pneg then "-" else "") ^ "pi/2^" ^ exp_of r.pexp ^ ") "
+        ^ axis_of r.paxis ^ " with " ^ pretty r.pmagic ^ " magic states" ^ " anc["
+        ^ pretty r.anc_lo ^ "," ^ pretty r.anc_hi ^ ")" ^ " c[" ^ pretty r.c_lo ^ ","
+        ^ pretty r.c_hi ^ ")" ]
+  (* [!] ONE KEYWORD AT EVERY LAYER.  `!rev!g` is the AST convention - the
+     direction rides on the NAME because a name survives substitution,
+     placement, `peval` and fuel exhaustion - but it has no business in an
+     artifact a person reads, and `.prog` already has the word: `uncompute`.
+     `.qppm`, `.qec` and `.sysprog` now all spell it that way (`Qec_ast.call_pretty`
+     is the same rule one layer down). *)
+  | Call (nm, args, m) ->
+      let argtxt = String.concat ", " (List.map pretty args) in
+      let head =
+        if String.length nm > 5 && String.sub nm 0 5 = "!rev!" then
+          "uncompute " ^ String.sub nm 5 (String.length nm - 5)
+        else nm
+      in
+      [ ind i ^ head ^ "(" ^ argtxt ^ ") " ^ map_of m ]
+  | App (a, b) -> render_body i a @ render_body i b
+  | Cond (c, b) -> (ind i ^ "when " ^ csite_pretty c ^ ":") :: render_body (i + 2) b
+  | Embed (off, b) -> (ind i ^ "@ shift(" ^ pretty off ^ "):") :: render_body (i + 2) b
+  | ForRange (v, lo, hi, b) ->
+      (ind i ^ "for " ^ pretty lo ^ " <= " ^ v ^ " < " ^ pretty hi ^ ":") :: render_body (i + 2) b
+  | ForRangeH (v, lo, hi, b) ->
+      (ind i ^ "for " ^ pretty lo ^ " <= " ^ v ^ " < " ^ pretty hi ^ " headfirst:")
+      :: render_body (i + 2) b
+  | ForRangeDown (v, hi, b) ->
+      (ind i ^ "for " ^ pretty hi ^ " > " ^ v ^ " >= 0:") :: render_body (i + 2) b
+  | Ite (p, x, y) ->
+      (* ⚠⚠ AN EMPTY BRANCH MUST NOT BE PRINTED AS AN EMPTY BLOCK — a bare `else:`
+         under a one-armed `if` is refused by the reader.  A `Nop` THEN-branch is
+         printed by NEGATING the predicate. *)
+      let xs = render_body (i + 2) x and ys = render_body (i + 2) y in
+      if xs = [] && ys = [] then []
+      else if ys = [] then (ind i ^ "if " ^ pred_of p ^ ":") :: xs
+      else if xs = [] then (ind i ^ "if not " ^ pred_of p ^ ":") :: ys
+      else ((ind i ^ "if " ^ pred_of p ^ ":") :: xs) @ [ ind i ^ "else:" ] @ ys

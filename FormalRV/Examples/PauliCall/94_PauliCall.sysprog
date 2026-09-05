@@ -1,0 +1,15 @@
+# cycle = 1000 ns
+# schedule d=3 react=10000 factories=1
+# holds gate1q=25 gate2q=50 measure=550 transit=1000 request_ancilla=250 request_magic=135000 decode_syndrome=10000 pauli_frame_update=25
+resource { gate1q: 0, gate2q: 0, measures: 0, allocs: 0, routes: 0, decodes: 0, magic: 0, frame_updates: 1, idle_extracts: 0, call_sites: 1, loops: 3, guards: 0, nodes: 7 }
+params  n, cst
+
+gadget loadConst[data: n*9, ancilla: 0, c: 0, syndrome: 0](w, k, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, rv_pabase) spans w*25 ns:
+  for 0 <= i < w every 25 ns:
+    for 0 <= rv_g0 < k/2^i%2 every 25 ns:
+      @0 ns  pauli_frame_update  X data[(rv_database + i)*9:(rv_database + i)*9 + 8]
+    for 0 <= rv_e0 < 1 - k/2^i%2 every 0 ns:
+      skip
+
+program[data: n*9, ancilla: 0, c: 0, syndrome: 0]:
+  @0 ns  call loadConst(n, cst, 0, 0, 0, 0, 0, 0)

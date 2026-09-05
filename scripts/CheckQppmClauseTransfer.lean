@@ -42,10 +42,10 @@ open FormalRV.QParamPPM
 open FormalRV.QParamSpec.Core
 open FormalRV.QParamSpecPPM.SourceSpecs
 
-def corpus : List String :=
-  [ "01_primer", "10_DJ", "20_Grover", "30_MeasAdder", "40_Lookup", "60_GE2021", "70_Gidney2025"
-  , "cuccaro", "gidney", "modmult"
-  , "ex_DJ", "ex_Grover", "ex_Lookup", "ex_MeasAdder" ]
+/-- ⚠⚠ WAS A HAND-WRITTEN 14 AGAINST AN EMITTER THAT WRITES 22 — see `corpusUnits`.  ★ AND THIS
+FILE ALREADY IMPORTED `SourceSpecs` FOR `specBlocksOf` WHILE ADDRESSING THE ARTIFACT BY HAND: the
+resolver it needed was in scope the whole time. -/
+def corpus : List String := corpusUnits
 
 /-- ★ THE SUFFIX AS THE EMITTER APPENDS IT, LEADING SPACES AND ALL — cutting at anything shorter
 would not restore the original line. -/
@@ -94,7 +94,11 @@ def hasTriple (want : List String) : Bool :=
 
 /-- Returns (units checked, units with a full triple, failures). -/
 def checkFile (nm : String) : IO (Nat × Nat × List Fail) := do
-  let txt ← IO.FS.readFile s!"FormalRV/PPM/Examples/{nm}.qppm"
+  -- ⚠⚠⚠ **THE HARDCODED `PPM/Examples/` PATH — the papers do not live there.**  `dstOf` routes
+  --   `60_GE2021`, `70_Gidney2025` and `80_CainXu2026` to `Audit/<Paper>/`, so this read two
+  --   abandoned 2026-08-29 orphans and never saw a shipping paper artifact.  `resolveQppm` consults
+  --   the same table the emitter writes through.
+  let txt ← IO.FS.readFile (← resolveQppm nm)
   let src ← try SourceLoad.loadProg (srcOf nm) catch e => pure s!"\x00{e}"
   if src.startsWith "\x00" || src.isEmpty then
     return (0, 0, [⟨nm, "<source>", s!"SOURCE UNREADABLE — {srcOf nm}"⟩])

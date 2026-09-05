@@ -1,0 +1,379 @@
+# The code this program is compiled against.  Declared by the SOURCE, not by the
+# invocation: every round count, check weight, logical support and ancilla
+# footprint is a function of it.
+code surface d=3
+
+params  d, W, addrBase, ancBase, posBase, posStride, ctlW
+witness d=2, W=1, addrBase=0, ancBase=2, posBase=4, posStride=1, ctlW=5, segLen=1, segStride=0, base=0, tOff=0, cb=6, dim=9, T[0]=0, T[1]=0, T[2]=0, T[3]=0
+amps    α
+
+define bit(e, k)           = (e >> k) % 2
+define wordPop(n, x) = Σ m < n . bit(x, m)
+define posAt(b, s, m) = b + s * m
+define posSeg(b, ss, ps, sl, m) = b + ss * (m // sl) + ps * (m % sl)
+define xorLow(0, x, y)   = 0
+define xorLow(k+1, x, y) = xorLow(k, x, y) + 2^k * (bit(x, k) ⊕ bit(y, k))
+define anyRowBit(0, off, j)   = 0
+define anyRowBit(k+1, off, j) = max(bit(T[off + k], j), anyRowBit(k, off, j))
+define posUsed(rows, off, wd) = Σ j < wd . anyRowBit(rows, off, j)
+
+gadget unaryQROMCoh(d, W, addrBase, ancBase, posBase, posStride, ctlW, base, tOff, cb):
+  unaryQROMSegCoh(d, W, addrBase, ancBase, posBase, posStride, W, 0, ctlW, base, tOff, cb) @ id()
+
+gadget unaryQROMSegCoh(d, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ctlW, base, tOff, cb):
+  if d != 0:
+    prepare |Y+> -> anc[0+0+0]
+    measure Z q[ancBase+(d-1)] Z anc[0+0+0] -> m[0]
+    measure X anc[0+0+0] -> m[1]
+    when m[0]:
+      frame Z q[ancBase+(d-1)]
+    when m[1]:
+      frame Z q[ancBase+(d-1)]
+    prepare |Y+> -> anc[0+0+1]
+    measure X q[ancBase+(d-1)] Z anc[0+0+1] -> m[2]
+    measure X anc[0+0+1] -> m[3]
+    when m[2]:
+      frame X q[ancBase+(d-1)]
+    when m[3]:
+      frame X q[ancBase+(d-1)]
+    frame Z q[ancBase+(d-1)]
+    prepare |T> -> anc[0+0+2]
+    measure Z q[ctlW] Z anc[0+0+2] -> m[4]
+    measure X anc[0+0+2] -> m[5]
+    when m[5]:
+      frame Z q[ctlW]
+    when m[4]:
+      prepare |Y+> -> anc[0+0+2+1]
+      measure Z q[ctlW] Z anc[0+0+2+1] -> m[6]
+      measure X anc[0+0+2+1] -> m[7]
+      when m[6]:
+        frame Z q[ctlW]
+      when m[7]:
+        frame Z q[ctlW]
+    prepare |T> -> anc[0+0+5]
+    measure Z q[addrBase+(d-1)] Z anc[0+0+5] -> m[8]
+    measure X anc[0+0+5] -> m[9]
+    when m[9]:
+      frame Z q[addrBase+(d-1)]
+    when m[8]:
+      prepare |Y+> -> anc[0+0+5+1]
+      measure Z q[addrBase+(d-1)] Z anc[0+0+5+1] -> m[10]
+      measure X anc[0+0+5+1] -> m[11]
+      when m[10]:
+        frame Z q[addrBase+(d-1)]
+      when m[11]:
+        frame Z q[addrBase+(d-1)]
+    prepare |T> -> anc[0+0+8]
+    measure Z q[ancBase+(d-1)] Z anc[0+0+8] -> m[12]
+    measure X anc[0+0+8] -> m[13]
+    when m[13]:
+      frame Z q[ancBase+(d-1)]
+    when m[12]:
+      prepare |Y+> -> anc[0+0+8+1]
+      measure Z q[ancBase+(d-1)] Z anc[0+0+8+1] -> m[14]
+      measure X anc[0+0+8+1] -> m[15]
+      when m[14]:
+        frame Z q[ancBase+(d-1)]
+      when m[15]:
+        frame Z q[ancBase+(d-1)]
+    prepare |T> -> anc[0+0+11]
+    measure Z q[ctlW] Z q[addrBase+(d-1)] Z anc[0+0+11] -> m[16]
+    measure X anc[0+0+11] -> m[17]
+    when m[17]:
+      frame Z q[ctlW] Z q[addrBase+(d-1)]
+    when m[16]:
+      prepare |Y+> -> anc[0+0+11+1]
+      measure Z q[ctlW] Z q[addrBase+(d-1)] Z anc[0+0+11+1] -> m[18]
+      measure X anc[0+0+11+1] -> m[19]
+      when m[18]:
+        frame Z q[ctlW] Z q[addrBase+(d-1)]
+      when m[19]:
+        frame Z q[ctlW] Z q[addrBase+(d-1)]
+    prepare |Y+> -> anc[0+0+11+2]
+    measure Z q[ctlW] Z q[addrBase+(d-1)] Z anc[0+0+11+2] -> m[20]
+    measure X anc[0+0+11+2] -> m[21]
+    when m[20]:
+      frame Z q[ctlW] Z q[addrBase+(d-1)]
+    when m[21]:
+      frame Z q[ctlW] Z q[addrBase+(d-1)]
+    frame Z q[ctlW] Z q[addrBase+(d-1)]
+    prepare |T> -> anc[0+0+14]
+    measure Z q[ctlW] Z q[ancBase+(d-1)] Z anc[0+0+14] -> m[22]
+    measure X anc[0+0+14] -> m[23]
+    when m[23]:
+      frame Z q[ctlW] Z q[ancBase+(d-1)]
+    when m[22]:
+      prepare |Y+> -> anc[0+0+14+1]
+      measure Z q[ctlW] Z q[ancBase+(d-1)] Z anc[0+0+14+1] -> m[24]
+      measure X anc[0+0+14+1] -> m[25]
+      when m[24]:
+        frame Z q[ctlW] Z q[ancBase+(d-1)]
+      when m[25]:
+        frame Z q[ctlW] Z q[ancBase+(d-1)]
+    prepare |Y+> -> anc[0+0+14+2]
+    measure Z q[ctlW] Z q[ancBase+(d-1)] Z anc[0+0+14+2] -> m[26]
+    measure X anc[0+0+14+2] -> m[27]
+    when m[26]:
+      frame Z q[ctlW] Z q[ancBase+(d-1)]
+    when m[27]:
+      frame Z q[ctlW] Z q[ancBase+(d-1)]
+    frame Z q[ctlW] Z q[ancBase+(d-1)]
+    prepare |T> -> anc[0+0+17]
+    measure Z q[addrBase+(d-1)] Z q[ancBase+(d-1)] Z anc[0+0+17] -> m[28]
+    measure X anc[0+0+17] -> m[29]
+    when m[29]:
+      frame Z q[addrBase+(d-1)] Z q[ancBase+(d-1)]
+    when m[28]:
+      prepare |Y+> -> anc[0+0+17+1]
+      measure Z q[addrBase+(d-1)] Z q[ancBase+(d-1)] Z anc[0+0+17+1] -> m[30]
+      measure X anc[0+0+17+1] -> m[31]
+      when m[30]:
+        frame Z q[addrBase+(d-1)] Z q[ancBase+(d-1)]
+      when m[31]:
+        frame Z q[addrBase+(d-1)] Z q[ancBase+(d-1)]
+    prepare |Y+> -> anc[0+0+17+2]
+    measure Z q[addrBase+(d-1)] Z q[ancBase+(d-1)] Z anc[0+0+17+2] -> m[32]
+    measure X anc[0+0+17+2] -> m[33]
+    when m[32]:
+      frame Z q[addrBase+(d-1)] Z q[ancBase+(d-1)]
+    when m[33]:
+      frame Z q[addrBase+(d-1)] Z q[ancBase+(d-1)]
+    frame Z q[addrBase+(d-1)] Z q[ancBase+(d-1)]
+    prepare |T> -> anc[0+0+20]
+    measure Z q[ctlW] Z q[addrBase+(d-1)] Z q[ancBase+(d-1)] Z anc[0+0+20] -> m[34]
+    measure X anc[0+0+20] -> m[35]
+    when m[35]:
+      frame Z q[ctlW] Z q[addrBase+(d-1)] Z q[ancBase+(d-1)]
+    when m[34]:
+      prepare |Y+> -> anc[0+0+20+1]
+      measure Z q[ctlW] Z q[addrBase+(d-1)] Z q[ancBase+(d-1)] Z anc[0+0+20+1] -> m[36]
+      measure X anc[0+0+20+1] -> m[37]
+      when m[36]:
+        frame Z q[ctlW] Z q[addrBase+(d-1)] Z q[ancBase+(d-1)]
+      when m[37]:
+        frame Z q[ctlW] Z q[addrBase+(d-1)] Z q[ancBase+(d-1)]
+    prepare |Y+> -> anc[0+0+23]
+    measure X q[ancBase+(d-1)] Z anc[0+0+23] -> m[38]
+    measure X anc[0+0+23] -> m[39]
+    when m[38]:
+      frame X q[ancBase+(d-1)]
+    when m[39]:
+      frame X q[ancBase+(d-1)]
+    prepare |Y+> -> anc[0+0+24]
+    measure Z q[ancBase+(d-1)] Z anc[0+0+24] -> m[40]
+    measure X anc[0+0+24] -> m[41]
+    when m[40]:
+      frame Z q[ancBase+(d-1)]
+    when m[41]:
+      frame Z q[ancBase+(d-1)]
+    unaryQROMSegCoh(d-1, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ancBase+(d-1), base+2^(d-1), tOff, cb) @ id()
+    prepare |Y+> -> anc[0+0+25+0]
+    measure Z q[ctlW] X q[ancBase+(d-1)] Z anc[0+0+25+0] -> m[42]
+    measure X anc[0+0+25+0] -> m[43]
+    when m[42]:
+      frame Z q[ctlW] X q[ancBase+(d-1)]
+    when m[43]:
+      frame Z q[ctlW] X q[ancBase+(d-1)]
+    prepare |Y+> -> anc[0+0+25+1]
+    measure Z q[ctlW] Z anc[0+0+25+1] -> m[44]
+    measure X anc[0+0+25+1] -> m[45]
+    when m[44]:
+      frame Z q[ctlW]
+    when m[45]:
+      frame Z q[ctlW]
+    frame Z q[ctlW]
+    prepare |Y+> -> anc[0+0+25+2]
+    measure X q[ancBase+(d-1)] Z anc[0+0+25+2] -> m[46]
+    measure X anc[0+0+25+2] -> m[47]
+    when m[46]:
+      frame X q[ancBase+(d-1)]
+    when m[47]:
+      frame X q[ancBase+(d-1)]
+    frame X q[ancBase+(d-1)]
+    unaryQROMSegCoh(d-1, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ancBase+(d-1), base, tOff, cb+2^(d-1)-1) @ id()
+    prepare |Y+> -> anc[0+0+25+3+0]
+    measure Z q[ctlW] X q[ancBase+(d-1)] Z anc[0+0+25+3+0] -> m[48]
+    measure X anc[0+0+25+3+0] -> m[49]
+    when m[48]:
+      frame Z q[ctlW] X q[ancBase+(d-1)]
+    when m[49]:
+      frame Z q[ctlW] X q[ancBase+(d-1)]
+    prepare |Y+> -> anc[0+0+25+3+1]
+    measure Z q[ctlW] Z anc[0+0+25+3+1] -> m[50]
+    measure X anc[0+0+25+3+1] -> m[51]
+    when m[50]:
+      frame Z q[ctlW]
+    when m[51]:
+      frame Z q[ctlW]
+    frame Z q[ctlW]
+    prepare |Y+> -> anc[0+0+25+3+2]
+    measure X q[ancBase+(d-1)] Z anc[0+0+25+3+2] -> m[52]
+    measure X anc[0+0+25+3+2] -> m[53]
+    when m[52]:
+      frame X q[ancBase+(d-1)]
+    when m[53]:
+      frame X q[ancBase+(d-1)]
+    frame X q[ancBase+(d-1)]
+    prepare |Y+> -> anc[0+0+25+3+3]
+    measure Z q[ancBase+(d-1)] Z anc[0+0+25+3+3] -> m[54]
+    measure X anc[0+0+25+3+3] -> m[55]
+    when m[54]:
+      frame Z q[ancBase+(d-1)]
+    when m[55]:
+      frame Z q[ancBase+(d-1)]
+    prepare |Y+> -> anc[0+0+25+3+4]
+    measure X q[ancBase+(d-1)] Z anc[0+0+25+3+4] -> m[56]
+    measure X anc[0+0+25+3+4] -> m[57]
+    when m[56]:
+      frame X q[ancBase+(d-1)]
+    when m[57]:
+      frame X q[ancBase+(d-1)]
+    prepare |Y+> -> anc[0+0+25+3+5]
+    measure Z q[ancBase+(d-1)] Z anc[0+0+25+3+5] -> m[58]
+    measure X anc[0+0+25+3+5] -> m[59]
+    when m[58]:
+      frame Z q[ancBase+(d-1)]
+    when m[59]:
+      frame Z q[ancBase+(d-1)]
+    measure Z q[ancBase+(d-1)] -> c[cb+2^(d)-2]
+    when c[cb+2^(d)-2]:
+      prepare |Y+> -> anc[0+0+25+3+6+0+0]
+      measure Z q[addrBase+(d-1)] Z anc[0+0+25+3+6+0+0] -> m[60]
+      measure X anc[0+0+25+3+6+0+0] -> m[61]
+      when m[60]:
+        frame Z q[addrBase+(d-1)]
+      when m[61]:
+        frame Z q[addrBase+(d-1)]
+      prepare |Y+> -> anc[0+0+25+3+6+0+1]
+      measure X q[addrBase+(d-1)] Z anc[0+0+25+3+6+0+1] -> m[62]
+      measure X anc[0+0+25+3+6+0+1] -> m[63]
+      when m[62]:
+        frame X q[addrBase+(d-1)]
+      when m[63]:
+        frame X q[addrBase+(d-1)]
+      prepare |Y+> -> anc[0+0+25+3+6+0+2]
+      measure Z q[addrBase+(d-1)] Z anc[0+0+25+3+6+0+2] -> m[64]
+      measure X anc[0+0+25+3+6+0+2] -> m[65]
+      when m[64]:
+        frame Z q[addrBase+(d-1)]
+      when m[65]:
+        frame Z q[addrBase+(d-1)]
+      prepare |Y+> -> anc[0+0+25+3+6+0+3]
+      measure Z q[ctlW] X q[addrBase+(d-1)] Z anc[0+0+25+3+6+0+3] -> m[66]
+      measure X anc[0+0+25+3+6+0+3] -> m[67]
+      when m[66]:
+        frame Z q[ctlW] X q[addrBase+(d-1)]
+      when m[67]:
+        frame Z q[ctlW] X q[addrBase+(d-1)]
+      prepare |Y+> -> anc[0+0+25+3+6+0+4]
+      measure Z q[ctlW] Z anc[0+0+25+3+6+0+4] -> m[68]
+      measure X anc[0+0+25+3+6+0+4] -> m[69]
+      when m[68]:
+        frame Z q[ctlW]
+      when m[69]:
+        frame Z q[ctlW]
+      frame Z q[ctlW]
+      prepare |Y+> -> anc[0+0+25+3+6+0+5]
+      measure X q[addrBase+(d-1)] Z anc[0+0+25+3+6+0+5] -> m[70]
+      measure X anc[0+0+25+3+6+0+5] -> m[71]
+      when m[70]:
+        frame X q[addrBase+(d-1)]
+      when m[71]:
+        frame X q[addrBase+(d-1)]
+      frame X q[addrBase+(d-1)]
+      prepare |Y+> -> anc[0+0+25+3+6+0+6]
+      measure Z q[addrBase+(d-1)] Z anc[0+0+25+3+6+0+6] -> m[72]
+      measure X anc[0+0+25+3+6+0+6] -> m[73]
+      when m[72]:
+        frame Z q[addrBase+(d-1)]
+      when m[73]:
+        frame Z q[addrBase+(d-1)]
+      prepare |Y+> -> anc[0+0+25+3+6+0+7]
+      measure X q[addrBase+(d-1)] Z anc[0+0+25+3+6+0+7] -> m[74]
+      measure X anc[0+0+25+3+6+0+7] -> m[75]
+      when m[74]:
+        frame X q[addrBase+(d-1)]
+      when m[75]:
+        frame X q[addrBase+(d-1)]
+      prepare |Y+> -> anc[0+0+25+3+6+0+8]
+      measure Z q[addrBase+(d-1)] Z anc[0+0+25+3+6+0+8] -> m[76]
+      measure X anc[0+0+25+3+6+0+8] -> m[77]
+      when m[76]:
+        frame Z q[addrBase+(d-1)]
+      when m[77]:
+        frame Z q[addrBase+(d-1)]
+      frame X q[ancBase+(d-1)]
+  else:
+    for 0 <= j < W:
+      if (T[tOff+base] >> W-1-j) % 2 = 1:
+        prepare |Y+> -> anc[0+0+0+j·3+0+0]
+        measure Z q[ctlW] X q[posBase+segStride·((W-1-j)/segLen)+posStride·((W-1-j) mod segLen)] Z anc[0+0+0+j·3+0+0] -> m[j·6]
+        measure X anc[0+0+0+j·3+0+0] -> m[j·6+1]
+        when m[j·6]:
+          frame Z q[ctlW] X q[posBase+segStride·((W-1-j)/segLen)+posStride·((W-1-j) mod segLen)]
+        when m[j·6+1]:
+          frame Z q[ctlW] X q[posBase+segStride·((W-1-j)/segLen)+posStride·((W-1-j) mod segLen)]
+        prepare |Y+> -> anc[0+0+0+j·3+0+1]
+        measure Z q[ctlW] Z anc[0+0+0+j·3+0+1] -> m[j·6+2]
+        measure X anc[0+0+0+j·3+0+1] -> m[j·6+2+1]
+        when m[j·6+2]:
+          frame Z q[ctlW]
+        when m[j·6+2+1]:
+          frame Z q[ctlW]
+        frame Z q[ctlW]
+        prepare |Y+> -> anc[0+0+0+j·3+0+2]
+        measure X q[posBase+segStride·((W-1-j)/segLen)+posStride·((W-1-j) mod segLen)] Z anc[0+0+0+j·3+0+2] -> m[j·6+4]
+        measure X anc[0+0+0+j·3+0+2] -> m[j·6+4+1]
+        when m[j·6+4]:
+          frame X q[posBase+segStride·((W-1-j)/segLen)+posStride·((W-1-j) mod segLen)]
+        when m[j·6+4+1]:
+          frame X q[posBase+segStride·((W-1-j)/segLen)+posStride·((W-1-j) mod segLen)]
+        frame X q[posBase+segStride·((W-1-j)/segLen)+posStride·((W-1-j) mod segLen)]
+
+program[q: ctlW+1, c: ctlW+1+(2^(d)-1)]:
+  frame X q[ctlW]
+  unaryQROMCoh(d, W, addrBase, ancBase, posBase, posStride, ctlW, 0, 0, ctlW+1) @ id()
+
+spec unaryQROMCoh:
+  ∀ y < 2^W . ∀α .
+  requires  1 ≤ d
+  ∧ 1 ≤ W
+  ∧ 1 ≤ posStride
+  ∧ (∀ k < 2^d . T[tOff + base + k] < 2^W)
+  ∧ addrBase + d ≤ ancBase
+  ∧ ancBase + d ≤ posBase
+  ∧ posBase + posStride * W ≤ ctlW
+  ∧ ctlW < dim
+  ∧ ctlW < cb
+  ∧ cb + 2^d - 1 ≤ dim
+  resource   { meas: 42+(79+W·6)+(6+(79+W·6)+31)+W·6, frame: 39+(82+W·8)+(8+(82+W·8)+35)+W·8, magicT: 21, synthEps: 0 }
+
+spec unaryQROMSegCoh:
+  ∀ y < 2^W . ∀ u < 2 . ∀α .
+  requires  1 ≤ W
+  ∧ 1 ≤ segLen
+  ∧ 1 ≤ posStride
+  ∧ (∀ k < 2^d . T[tOff + base + k] < 2^W)
+  ∧ (∀ m < W . posSeg(posBase, segStride, posStride, segLen, m) = posAt(posBase, posStride, m))
+  ∧ addrBase + d ≤ ancBase
+  ∧ ancBase + d ≤ posBase
+  ∧ ancBase + d ≤ ctlW
+  ∧ (∀ m < W . ctlW ≠ posAt(posBase, posStride, m))
+  ∧ posBase + posStride * W ≤ dim
+  ∧ ctlW < dim
+  ∧ ctlW < cb
+  ∧ cb + 2^d - 1 ≤ dim
+  resource   { meas: 42+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+(6+(42+(79+W·6)+(6+(79+W·6)+31)+W·6)+31)+W·6, frame: 39+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+(8+(39+(82+W·8)+(8+(82+W·8)+35)+W·8)+35)+W·8, magicT: 49, synthEps: 0 }
+
+spec program:
+  ∀ y < 2^W . ∀α .
+  requires  1 ≤ d
+  ∧ 1 ≤ W
+  ∧ 1 ≤ posStride
+  ∧ (∀ k < 2^d . T[k] < 2^W)
+  ∧ addrBase + d ≤ ancBase
+  ∧ ancBase + d ≤ posBase
+  ∧ posBase + posStride * W ≤ ctlW
+  ∧ ctlW < dim
+  ∧ ctlW + 2^d ≤ dim
+  resource   { meas: 79+W·6, frame: 1+(82+W·8), magicT: 7, synthEps: 0, bound: lower-bound }

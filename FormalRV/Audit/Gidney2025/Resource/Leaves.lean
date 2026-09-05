@@ -15,6 +15,7 @@
   NOT conditioned on `requires`, so a column can be true and vacuous.
 -/
 import FormalRV.Audit.Gidney2025.Resource.Bindings
+open FormalRV.QParamSpec.BasisCostAlgebra
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -118,7 +119,7 @@ theorem ventCorrectAt_R_count_parsed (dim n maskBits W width : Nat) :
 
 /-! ## §6 ★★★★★★ THE WELD — THE SUBJECT IS THE ELABORATED CALL, NOT A LOOK-ALIKE
 
-⚠⚠⚠ `MeasAdderGadgets.lean` §7 is a RETRACTION of a weld whose subject was a HAND-BUILT `⨾`
+⚠⚠⚠ `FormalRV.Examples.MeasAdder.Gadgets.lean` §7 is a RETRACTION of a weld whose subject was a HAND-BUILT `⨾`
 composite; the refutation turned on FUEL.  So the subject of every `SpecCost` below is literally
 
     `elabAt gGadgets [] (off + k) env (Circ.call "<name>" [args] m)`
@@ -234,7 +235,7 @@ theorem cxCascade_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
                             (GExpr.mul (.lit (tStrideE.eval eenv aenv)) (.var "i")))))
       (nE.eval eenv aenv - 0)).costN? 0 lenv aenv = _
   rw [Nat.sub_zero, hnE]
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_unrollAsc_const lenv aenv 0
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_const lenv aenv 0
     { cliff := 1 } (fun k => rfl) _) ?_
   simp only [Option.some_inj, cxCascadeCost, Cost.mk.injEq]
   and_intros <;> omega
@@ -258,7 +259,7 @@ theorem scatterBand_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
                            (.lit 1))))
       ((GExpr.var "maskBits").eval eenv aenv - 0)).costN? 0 lenv aenv = _
   rw [Nat.sub_zero, hnE]
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_unrollAsc_const lenv aenv 0
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_const lenv aenv 0
     { cliff := 1 } (fun k => rfl) _) ?_
   simp only [Option.some_inj, scatterBandCost, Cost.mk.injEq]
   and_intros <;> omega
@@ -281,7 +282,7 @@ theorem mzDescending_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
       (fun k => elabAt gGadgets aenv (f + 4) (("k", (0 : Nat) + k) :: eenv) _)
       (WE.eval eenv aenv - 0)).costN? 0 lenv aenv = _
   rw [Nat.sub_zero, hWE]
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_unrollAsc_const lenv aenv 0
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_const lenv aenv 0
     { cliff := 1, meas := 1 } (fun k => ?_) _) ?_
   · rw [show f + 4 = f + 1 + 1 + 1 + 1 from rfl]
     simp only [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_measure, FormalRV.QParam.elab_cif,
@@ -308,7 +309,7 @@ theorem mxDescending_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
       (fun k => elabAt gGadgets aenv (f + 5) (("k", (0 : Nat) + k) :: eenv) _)
       (WE.eval eenv aenv - 0)).costN? 0 lenv aenv = _
   rw [Nat.sub_zero, hWE]
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_unrollAsc_const lenv aenv 0
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_const lenv aenv 0
     { cliff := 2, meas := 1 } (fun k => ?_) _) ?_
   · rw [show f + 5 = f + 1 + 1 + 1 + 1 + 1 from rfl]
     simp only [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_H, FormalRV.QParam.elab_measure,
@@ -338,7 +339,7 @@ theorem ventCorrectAt_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
       (fun k => elabAt gGadgets aenv (f + 3) (("b", (0 : Nat) + k) :: eenv) _)
       (widthE.eval eenv aenv - 0)).costN? 0 lenv aenv = _
   rw [Nat.sub_zero, hwE]
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_unrollAsc_const lenv aenv 0
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_const lenv aenv 0
     { cliff := 1 } (fun k => ?_) _) ?_
   · rw [show f + 3 = f + 1 + 1 + 1 from rfl]
     simp only [FormalRV.QParam.elab_cif, FormalRV.QParam.elab_Rz]

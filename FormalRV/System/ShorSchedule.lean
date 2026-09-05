@@ -326,7 +326,7 @@ def tBlockOpP (d F k : Nat) : SysProg.SysOp :=
     adaptive := true
     -- ⚠ A8: `k % F`, not `k` — see `tBlockOp` above.  Eight serial blocks do not need eight
     -- factory POSITIONS; a bank of `F` buys delivery RATE, which lives in `factory_period`.
-    kind := .requestMagic (k % F)
+    kind := .requestMagic (k % F) 0
     qubits := [SysProg.Site.patchAt (.var "j"), SysProg.Site.patchAt (.add (.var "R") (.var "t")), SysProg.Site.patchAt (.add (.add (.var "R") (.var "T")) (.var "a")), SysProg.Site.patchAt (.add (.add (.add (.var "R") (.var "T")) (.var "A")) (.lit k))]
     startAt := ⟨.mul (.lit k) (.lit (blockCyclesF d F)), .us⟩ }
 

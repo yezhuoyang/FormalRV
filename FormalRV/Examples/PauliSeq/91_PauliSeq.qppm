@@ -1,0 +1,18 @@
+# The code this program is compiled against.  Declared by the SOURCE, not by the
+# invocation: every round count, check weight, logical support and ancilla
+# footprint is a function of it.
+code surface d=3
+
+params  n
+
+program[q: n, c: 0]:
+  frame X q[0]
+  frame X q[1]
+
+spec program:
+  ∀ v < 2 . ∀ w < 2 .
+  requires   1 < n  ∧  n ≤ dim
+  assumes    {{ |v⟩_q[0] ⊗ |w⟩_q[1] }}
+  ensures    {{ |1 ⊕ v⟩_q[0] ⊗ |1 ⊕ w⟩_q[1] }}
+  outcomes   none
+  resource   { meas: 0, frame: 2, magicT: 0, synthEps: 0, bound: exact }

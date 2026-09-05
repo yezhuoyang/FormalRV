@@ -71,7 +71,66 @@ inductive GExpr where
       writes.  Expressibility is what this buys; `ports-exactly` is still lost, exactly as
       `PlacementLimit.lean` §3 says. -/
   | ifLt (x y a b : GExpr)
+  /-- ★★★ **A RECORD BAND, READ AS A VALUE** — `00_GRAMMAR.md` §7's `c[band]` in a `requires`.
+
+      §7: *"`c[band]` IS A VALUE, AND IT MAY APPEAR IN `requires` … in `requires` it is a
+      precondition on records already written, which some other unit's `measure` produced."*  It
+      denotes the LSB-first decoding of the record band (§6): bit `j` is the register content at
+      slot `lo + stride*j`, for `j < ceil((hi - lo)/stride)`.
+
+      ★ ONE CONSTRUCTOR FOR ALL THREE §6 FORMS.  `c[lo,hi)` is `stride = lit 1`; `c[e]` is
+      `lo = e`, `hi = e+1`, `stride = lit 1`.  This is arm-for-arm the shape the SPEC-side twin
+      already has — `QParamExpr.lean`'s `SExpr.bandRead (sp) (lo hi stride)` — and it is the same
+      call for the same reason its docstring gives: a `Band` field would make the two types
+      mutually recursive, so the three expressions are INLINE.
+      ⚠ NO `Space` FIELD.  §7 rules that `requires` may **not** mention `q[…]` (a quantum
+      precondition is `assumes`), so a band read in this language is a RECORD read and nothing
+      else.  The parser never builds one from `q[`.
+
+      ⚠ THE REGISTER CONTENTS COME FROM THE RESERVED `ArrEnv` KEY `recRegsArr` (below), because
+      `GExpr.eval`'s environments are all it has.  That is why `arrSyms` REPORTS that key: without
+      it `gexpr_eval_congr` — "an expression naming no array means the same in every `ArrEnv`" —
+      would be FALSE of this arm. -/
+  | recBand (lo hi stride : GExpr)
 deriving Repr, DecidableEq
+
+/-! ### The reserved supplier of RECORD CONTENTS -/
+
+/-- ★★★ **THE RESERVED `ArrEnv` KEY A `recBand` READS** — slot `j` ↦ its bit (`0`/nonzero).
+
+⚠ **RECORD-INDEXED, NOT WIRE-INDEXED.**  `Ctx.regs` is indexed by WIRE and `Ctx.rbase` is the
+record base — `c[j]` is wire `rbase + j` (`QParamAst.lean:72`).  The offset is applied ONCE, by
+the supplier `recRegsEnv` below, at the one place that knows the base; the node itself is
+0-based and private, exactly as a `c[k]` slot in a circuit is (`Parser.lean`'s `parseSlot`).
+
+★ AN UNSUPPLIED KEY DECODES TO `0`, and that is the same honest neutral `Ctx.regs` already
+declares for itself: *"a band read against an unsupplied register is `0`, and a caller that means
+something else must supply it"* (`QParamExpr.lean:70`).
+
+⚠ `#` cannot occur in a surface identifier, so `#regs` is unforgeable from program text — the same
+guarantee `idxVar` and `recBaseVar` rely on.  A file's own `arrays` declaration can therefore never
+collide with it, and a `requires` can never name it. -/
+def recRegsArr : String := "#regs"
+
+/-- The `ArrEnv` entry a consumer supplies for `c[band]`, built from a wire-indexed register
+    function and the record base.  ★ THIS is where `Ctx.rbase` enters: pass `recRegsEnv c.rbase
+    c.regs` and slot `j` reads wire `rbase + j`. -/
+def recRegsEnv (rbase : Nat) (regs : Nat → Bool) : String × (Nat → Nat) :=
+  (recRegsArr, fun j => if regs (rbase + j) then 1 else 0)
+
+/-- The record contents in force, `fun _ => 0` when the caller supplies none. -/
+def recRegsOf (aenv : ArrEnv) : Nat → Nat :=
+  ((aenv.find? (fun p => p.1 == recRegsArr)).map (·.2)).getD (fun _ => 0)
+
+/-- ★ **THE LSB-FIRST DECODE, §6's rule and no other.**  Bit `j` sits at `lo + stride*j`, and the
+    band holds `ceil((hi - lo)/stride)` slots.
+
+⚠ `stride = 0` DECODES TO `0` rather than diverging or reading slot `lo` forever — the same guard
+`Band.wires` and `SExpr.bandRead` already take on a zero stride. -/
+def decodeRecBand (regs : Nat → Nat) (lo hi stride : Nat) : Nat :=
+  if stride == 0 then 0
+  else (List.range ((hi - lo + stride - 1) / stride)).foldl
+         (fun acc j => acc + (if regs (lo + stride * j) != 0 then 2 ^ j else 0)) 0
 
 /-- Evaluate an index expression under a variable environment (and, if the expression mentions
     array parameters, an array environment — which defaults to empty). -/
@@ -90,6 +149,10 @@ def GExpr.eval (env : VarEnv) (aenv : ArrEnv := []) : GExpr → Nat
       | none   => 0
   | .ifLt x y a b =>
       if x.eval env aenv < y.eval env aenv then a.eval env aenv else b.eval env aenv
+  -- ★ §6's LSB-first decode of a record band.  The contents come from the RESERVED `ArrEnv` key,
+  --   so this arm reads `aenv` exactly as `.idx` does — and `arrSyms` says so.
+  | .recBand lo hi st =>
+      decodeRecBand (recRegsOf aenv) (lo.eval env aenv) (hi.eval env aenv) (st.eval env aenv)
 
 /-- Is this node an `add`/`sub`?  Used to parenthesize a RIGHT operand of `+`/`-`. -/
 private def GExpr.isAddSub : GExpr → Bool
@@ -126,6 +189,14 @@ def GExpr.prettyP (paren : Bool) : GExpr → String
   | .pow a b => a.prettyP true ++ "^(" ++ b.prettyP false ++ ")"
   | .mod a b => (if paren then "(" else "") ++ a.prettyP true ++ " mod " ++ b.prettyP true ++ (if paren then ")" else "")
   | .idx n i => n ++ "[" ++ i.prettyP false ++ "]"
+  -- ★ THE SURFACE SPELLING OF §6, AND IT ROUND-TRIPS.  A `lit 1` stride prints as the CONTIGUOUS
+  --   form `c[lo, hi)` — which is what the parser builds it from — so re-reading the printed text
+  --   gives back this very node.  Any other stride prints the `: s` it carries.
+  --   ⚠ `c[e]` prints as `c[e, e+1)`: the single-slot spelling is SUGAR the parser expands (§6
+  --   gives the three forms one meaning), so there is no third node to print it back from.
+  | .recBand lo hi st =>
+      "c[" ++ lo.prettyP false ++ ", " ++ hi.prettyP false
+        ++ (match st with | .lit 1 => "" | _ => " : " ++ st.prettyP false) ++ ")"
 
 /-- Render an index expression (with correct operator precedence). -/
 def GExpr.pretty (e : GExpr) : String := e.prettyP false
@@ -141,6 +212,10 @@ def GExpr.freeVars (bound : List String) : GExpr → List String
   | .idx _ i => i.freeVars bound
   | .ifLt x y a b =>
       x.freeVars bound ++ y.freeVars bound ++ a.freeVars bound ++ b.freeVars bound
+  -- ⚠ NO RESERVED NAME IS REPORTED HERE.  A `recBand` reads its contents from the `ArrEnv` key
+  --   `recRegsArr`, not from a VARIABLE, so the three sub-expressions are the whole of what this
+  --   node can name.  `arrSyms` is where the reserved key is declared.
+  | .recBand lo hi st => lo.freeVars bound ++ hi.freeVars bound ++ st.freeVars bound
 
 /-- Array parameters referenced by a parameter expression. -/
 def GExpr.arrSyms : GExpr → List String
@@ -148,6 +223,12 @@ def GExpr.arrSyms : GExpr → List String
   | .add a b | .sub a b | .mul a b | .div a b | .pow a b | .mod a b => a.arrSyms ++ b.arrSyms
   | .idx n i => n :: i.arrSyms
   | .ifLt x y a b => x.arrSyms ++ y.arrSyms ++ a.arrSyms ++ b.arrSyms
+  -- ★★ THE RESERVED KEY IS REPORTED, exactly as `.idx` reports its array's name.  `eval` reads
+  --   `aenv` at `recRegsArr`, so an arm that hid that would make `gexpr_eval_congr`
+  --   (`ArrEnvIrrelevance.lean`: `arrSyms = [] → eval is `ArrEnv`-independent) FALSE.
+  --   ⚠ The scope check that refuses an UNDECLARED array must skip it — see
+  --   `QParamSpec/Parser.lean` §checkFile, where it is filtered by name.
+  | .recBand lo hi st => recRegsArr :: (lo.arrSyms ++ hi.arrSyms ++ st.arrSyms)
 
 namespace GExpr
 /-- Capture-free substitution of parameters in an index expression. -/
@@ -162,6 +243,7 @@ def subst (σ : List (String × GExpr)) : GExpr → GExpr
   | .mod a b => .mod (a.subst σ) (b.subst σ)
   | .idx n i => .idx n (i.subst σ)
   | .ifLt x y a b => .ifLt (x.subst σ) (y.subst σ) (a.subst σ) (b.subst σ)
+  | .recBand lo hi st => .recBand (lo.subst σ) (hi.subst σ) (st.subst σ)
 end GExpr
 
 /-- Predicates over PARAMETERS (not qubit values): the repo's gadget definitions branch on the bits
@@ -217,6 +299,32 @@ composition of two maps with no traversal of `args` at all. -/
     `#` cannot occur in a surface identifier, so `#i` is unforgeable from program text. -/
 def idxVar : String := "#i"
 
+/-- ★★★★★★ **THE UNIT'S RECORD BASE** — the absolute wire where its classical band `c[0]` lives.
+
+⚠⚠ **WHY THIS EXISTS (2026-08-31).**  `Circ` has NO width field: the `[q: …]` header reaches Lean
+only on the SPEC side, as `SpecBlock.qWidth`, and `blockCtx` turns it into `Ctx.rbase`.  So the
+lowering had no way to know where `c[j]` lives and wrote it at the RAW index `j` — while
+`eventProb` reads it at `rbase + j`.  Two conventions for the same band.
+
+★ `50_Shor.prog` is where that became a live defect: `measurePhase(m, 0, rec, 0)` passes `cb = 0`,
+so the lowered cell was `Com.meas 0 (X 0) cskip ⨾ Com.meas 0 (X 0) cskip` — it measured wire `0`,
+reset it, then measured the now-zero wire.  **The outcome was written onto the wire being reset and
+then erased.**  `specTriple` could not see it (the `ensures` is `|0⟩`, which the broken circuit DOES
+satisfy); only the `outcomes` column says the record holds the answer, and that column is never
+proved anywhere.
+
+★ A FREE NAME EVALUATES TO `0` (`GExpr.eval`'s `.var` arm is `getD 0`), so a program that does not
+set this key lowers EXACTLY as before — `Grover`, which hand-compensates by writing the absolute
+`(rec+n)+i` itself, is unaffected.  ⚠ That hand-compensation is now redundant and should migrate to
+the 0-based form in its own step; until it does, the two conventions coexist by design.
+
+⚠ `#` cannot occur in a surface identifier, so `#rbase` is unforgeable from program text — the same
+guarantee `idxVar` relies on. -/
+def recBaseVar : String := "#rbase"
+
+/-- the record base in force, `0` when the caller sets none. -/
+def recBaseOf (env : VarEnv) (aenv : ArrEnv := []) : Nat := (GExpr.var recBaseVar).eval env aenv
+
 /-- **Structurally closed**: no variables, no array parameters.  Conservative on purpose (an `idx`
     node is rejected outright), and structural so `closedE_eval` is a four-line induction.  A
     `table` map may only be applied to a closed index expression — see `MapExpr`. -/
@@ -226,6 +334,9 @@ def closedE : GExpr → Bool
   | .add a b | .sub a b | .mul a b | .div a b | .pow a b | .mod a b => closedE a && closedE b
   | .idx _ _ => false
   | .ifLt x y a b => closedE x && closedE y && closedE a && closedE b
+  -- ⚠ A RECORD BAND IS NEVER CLOSED, for the reason `.idx` is not: it READS AN ENVIRONMENT (the
+  --   reserved `recRegsArr` key), so it does NOT mean the same thing in every one.
+  | .recBand _ _ _ => false
 
 /-- A closed expression means the same thing in every environment. -/
 theorem closedE_eval : ∀ (e : GExpr), closedE e = true →
@@ -259,6 +370,7 @@ theorem closedE_eval : ∀ (e : GExpr), closedE e = true →
       simp only [closedE, Bool.and_eq_true] at h
       simp only [GExpr.eval, iha h.1 env aenv, ihb h.2 env aenv]
   | idx n i ih => intro h; simp [closedE] at h
+  | recBand lo hi st _ _ _ => intro h; simp [closedE] at h
   | ifLt x y a b ihx ihy iha ihb =>
       intro h env aenv
       simp only [closedE, Bool.and_eq_true] at h
@@ -722,12 +834,25 @@ def Circ.place : MapExpr → Circ → Option Circ
   -- ⚠ `k` IS NOT A WIRE.  The rotation index is a parameter slot; mapping it is the
   -- `Rz 5 8`-instead-of-`Rz 5 3` corruption a slot-blind traversal produces.
   | m, .Rz q k      => (m.apply q).map (fun q' => .Rz q' k)
-  | m, .measure q c => match m.apply q, m.apply c with
-                       | some q', some c' => some (.measure q' c')
-                       | _,       _       => none
-  | m, .cif c b     => match m.apply c, Circ.place m b with
-                       | some c', some b' => some (.cif c' b')
-                       | _,       _       => none
+  -- ⚠⚠⚠ **A RECORD SLOT IS NOT A WIRE EITHER, AND MAPPING IT IS THE SAME CORRUPTION THE `Rz`
+  -- ARM ABOVE REFUSES.  FIXED 2026-08-31; BOTH ARMS USED TO CARRY `m.apply c`.**
+  --
+  -- A placement addresses QUBITS.  The record namespace is GLOBAL, and a gadget's record base is
+  -- SUPPLIED BY THE CALLER as an ordinary parameter (`70_Gidney2025.prog` §9.6), so it already
+  -- arrives in the caller's absolute frame and must not be shifted again.
+  --
+  -- ★ THE CONSEQUENCE WAS LIVE, NOT HYPOTHETICAL.  `70_Gidney2025.prog:732` places
+  --   `gidneyModAddBackRec(ell, modulus, …)` — which measures and reads `when c[…]` — under
+  --   `@ shift(helpBase)`.  Its records landed at `helpBase + cb + …` while the unit's own `c:`
+  --   band declares `cb + …`.
+  --
+  -- ★ AND IT MAKES THE FOUR RAILS AGREE.  `Circ.toBaseCom`, `Circ.runAt` and `Circ.denote` all
+  --   leave the record unshifted (`EmbedIsAMap.lean`'s table); `Circ.place` was the only one that
+  --   moved it, which is exactly why `embed o b ≡ place (shift o) b` needed a `RecordFree b` side
+  --   condition.  ⚠ That file's §5 negative control is stated against the OLD arm and must be
+  --   re-read as a record of the defect, not as a current fact.
+  | m, .measure q c => (m.apply q).map (fun q' => .measure q' c)
+  | m, .cif c b     => (Circ.place m b).map (fun b' => .cif c b')
   | m, .ctrl c b    => match m.apply c, Circ.place m b with
                        | some c', some b' => some (.ctrl c' b')
                        | _,       _       => none
@@ -1678,7 +1803,7 @@ and calls `Com.control?` (`Core/ControlCompile.lean` §4), which controls **each
 with `BaseUCom.control` (`Core/UnitaryOps.lean:991`).  `{R, CNOT}` **is** closed under one
 control, so there is no depth limit at all — the compiler ACCEPTS `ctrl c (CCX x y z)` while the
 cost walk REFUSED it.  `toGate?` survives only on the PPM / contract-IR rail, which is why
-`FormalRV/QParamSpec/ShorR.lean` §2.1 can exhibit, on one term and ∀ wires ∀ dim,
+`FormalRV/QParamSpec/FormalRV.Examples.Shor.R.lean` §2.1 can exhibit, on one term and ∀ wires ∀ dim,
 `toGate? = none` (DEAD rail) beside `toBaseCom = isSome` (LIVE rail).
 
 **WHAT `BaseUCom.control` EMITS, per leaf** (this is the whole cost model):
@@ -1883,20 +2008,20 @@ theorem Circ.loopBinders_place : ∀ (b c : Circ) (m : MapExpr),
   | cif c0 b ih =>
       intro c m h
       simp only [Circ.place] at h
-      cases hq : m.apply c0 with
-      | none => rw [hq] at h; simp at h
-      | some c' =>
-          cases hb : Circ.place m b with
-          | none => rw [hq, hb] at h; simp at h
-          | some b' =>
-              rw [hq, hb] at h
-              simp only [Option.some.injEq] at h
-              subst h
-              simp only [Circ.loopBinders]
-              exact ih b' m hb
+      -- ⚠ NO `m.apply c0` SPLIT.  A placement does not touch a record slot (2026-08-31); the
+      --   guard rides through unchanged and only the body is placed.
+      cases hb : Circ.place m b with
+      | none => rw [hb] at h; simp at h
+      | some b' =>
+          rw [hb] at h
+          simp only [Option.map, Option.some.injEq] at h
+          subst h
+          simp only [Circ.loopBinders]
+          exact ih b' m hb
   | ctrl c0 b ih =>
       intro c m h
       simp only [Circ.place] at h
+      -- ★ a `ctrl`'s index IS a qubit wire, so it DOES move — unlike the `cif` guard above.
       cases hq : m.apply c0 with
       | none => rw [hq] at h; simp at h
       | some c' =>
@@ -1987,20 +2112,19 @@ theorem Circ.revCostOk_place : ∀ (b c : Circ) (m : MapExpr),
   | cif c0 b ih =>
       intro c m h
       simp only [Circ.place] at h
-      cases hq : m.apply c0 with
-      | none => rw [hq] at h; simp at h
-      | some c' =>
-          cases hb : Circ.place m b with
-          | none => rw [hq, hb] at h; simp at h
-          | some b' =>
-              rw [hq, hb] at h
-              simp only [Option.some.injEq] at h
-              subst h
-              simp only [Circ.revCostOk]
-              exact ih b' m hb
+      -- ⚠ NO `m.apply c0` SPLIT — see the `loopBinders` twin above.
+      cases hb : Circ.place m b with
+      | none => rw [hb] at h; simp at h
+      | some b' =>
+          rw [hb] at h
+          simp only [Option.map, Option.some.injEq] at h
+          subst h
+          simp only [Circ.revCostOk]
+          exact ih b' m hb
   | ctrl c0 b ih =>
       intro c m h
       simp only [Circ.place] at h
+      -- ★ a `ctrl`'s index IS a qubit wire, so it DOES move — unlike the `cif` guard above.
       cases hq : m.apply c0 with
       | none => rw [hq] at h; simp at h
       | some c' =>

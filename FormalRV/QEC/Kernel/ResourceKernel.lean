@@ -238,6 +238,18 @@ inductive QECOp where
   changes no FLOORPLAN state — the bank is a separate resource — but it has real latency and real
   qubits, which `Resource`/`Audit` charge. -/
   | magic (kind : MagicKind) (n : Nat)
+  /-- **A PAULI-FRAME UPDATE.**  ★ APPENDED AT THE END, never in the middle.
+
+  It touches NO floorplan state: no patch comes online, no corridor is granted, no seam opens, no
+  magic is drawn.  So `step` accepts it unconditionally and every `Resource` column charges it
+  ZERO — and because it is a constructor rather than an omission, "a frame costs nothing" is a
+  fact the ground semantics states rather than a claim in a docstring.
+
+  ⚠ IT IS NOT `skip`, AND THERE IS NO `skip` HERE.  `QECOp` is the reference monitor's alphabet;
+  the reason this arm exists is that `evalStmt` must be TOTAL on `QECStmt`, which gained
+  `frameUpd`/`condFrame` so the `.qec` layer could stop erasing the 2978 frame statements its own
+  source carries. -/
+  | frame
   deriving Repr
 
 /-- Local guard for `alloc`: the new footprint fits, and clashes with nothing live or granted. -/
@@ -283,6 +295,9 @@ def step (M : Device) (s : Kern) : QECOp → Option Kern
   | .release => if canRelease s then some { s with grant := none } else none
   | .decode _ => some s
   | .magic _ _ => some s
+  -- ★ UNCONDITIONALLY ACCEPTED, and the state is UNCHANGED: a frame update is classical
+  --   bookkeeping.  There is no guard because there is nothing it could violate.
+  | .frame => some s
 
 /-! ## §6. ★ ONE-STEP PRESERVATION.
 
@@ -369,6 +384,12 @@ theorem step_preserves (M : Device) (s s' : Kern) (op : QECOp)
       cases hstep
       exact hinv
   | magic k n =>
+      simp only [step] at hstep
+      cases hstep
+      exact hinv
+  -- ★ THE FRAME CASE IS THE `decode`/`magic` CASE: the state is returned unchanged, so the
+  --   invariant is the hypothesis.  No guard, because there is nothing a frame could violate.
+  | frame =>
       simp only [step] at hstep
       cases hstep
       exact hinv

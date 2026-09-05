@@ -31,11 +31,11 @@ open Exercise.Parser (nSeq)
 
 /-! ## §1. THE GADGET BLOCKS, AS PARSED -/
 
-prog_env djGadgets        from "programs/DJ.prog"
-prog_env groverGadgets    from "programs/Grover.prog"
-prog_env measAdderGadgets from "programs/MeasAdder.prog"
-prog_env lookupGadgets    from "programs/Lookup.prog"
-prog_env shorGadgets      from "programs/Shor.prog"
+prog_env djGadgets        from "FormalRV/Examples/DJ/DJ.prog"
+prog_env groverGadgets    from "FormalRV/Examples/Grover/Grover.prog"
+prog_env measAdderGadgets from "FormalRV/Examples/MeasAdder/MeasAdder.prog"
+prog_env lookupGadgets    from "FormalRV/Examples/Lookup/Lookup.prog"
+prog_env shorGadgets      from "FormalRV/Examples/Shor/Shor.prog"
 
 /-! ## §2. ★★★ EACH FILE'S GADGETS EQUAL THE CANONICAL LIBRARY ENTRY
 

@@ -1,0 +1,18 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# 01_memory — THE SMALLEST COMPLETE PROGRAM.
+#
+# One logical qubit, held.  No surgery, no magic: just the destructive logical
+# readout at the end, which is what forces syndrome extraction and decoding to
+# appear at all.
+#
+#     main.exe sys compiler/examples/01_memory.qppm -d 3 -o compiler/examples/01_memory.qec
+# ─────────────────────────────────────────────────────────────────────────────
+
+# The code this program is compiled against — declared by the source, not by
+# the invocation, because every derived number is a function of it.
+code surface d=3
+
+params  n
+
+program[q: 1, c: 1]:
+  measure Z data[0] -> c[0]

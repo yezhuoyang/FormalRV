@@ -251,6 +251,14 @@ def PPMProg.cwidth : PPMProg → Nat
   | []     => 0
   | s :: p => s.binds + PPMProg.cwidth p
 
+/-- A nonempty Pauli product is not `isEmpty`.  ⚠ THE ONE COPY: this was proved identically in
+`Descent/ShorCapstone.lean:305` AND `Descent/ShorCapstoneWF.lean:302`, both of which are unbuildable,
+so the fact was unreachable from anywhere that could compile.  It belongs beside `PauliProduct`. -/
+theorem isEmpty_eq_false_of_ne {P : PauliProduct} (h : P ≠ []) : P.isEmpty = false := by
+  cases P with
+  | nil => exact absurd rfl h
+  | cons _ _ => rfl
+
 /-! ## §5. Structural laws. -/
 
 theorem PPMProg.wfFrom_append (b : Nat) (p q : PPMProg) :

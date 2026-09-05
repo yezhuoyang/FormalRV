@@ -3,7 +3,7 @@
 
   ⚠⚠ **THE MATHEMATICS IS SHARED.**  `60_GE2021.prog` declares the SAME block over the same body
   (its only textual difference is that it names the offset `k` where this file names it `kOff`), so
-  `FormalRV.QParamSpec.Corpus.CosetPrepBasis` carries the algorithm AND the row driver.
+  `FormalRV.QParamSpec.Basis.CosetPrepBasis` carries the algorithm AND the row driver.
 
   ★ WHAT IS CAIN–XU's: three lowerings at `cxGadgets` and one row.
 
@@ -14,7 +14,7 @@
   No `sorry`, no `axiom`, no `native_decide`.
 -/
 import FormalRV.Audit.CainXu2026.Semantic.MulConst
-import FormalRV.QParamSpec.Corpus.CosetPrepBasis
+import FormalRV.QParamSpec.Basis.CosetPrepBasis
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -26,10 +26,10 @@ open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
-open FormalRV.QParamSpec.CorpusRail
-open FormalRV.QParamSpec.CorpusRelocAdder
-open FormalRV.QParamSpec.CorpusMulConst
-open FormalRV.QParamSpec.CorpusCosetPrep
+open FormalRV.QParamSpec.BasisRail
+open FormalRV.QParamSpec.BasisRelocAdder
+open FormalRV.QParamSpec.BasisMulConst
+open FormalRV.QParamSpec.BasisCosetPrep
 open FormalRV.QParam (elabAt)
 open FormalRV.Framework.BaseCom
 

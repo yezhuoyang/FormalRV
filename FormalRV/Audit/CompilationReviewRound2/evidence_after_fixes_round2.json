@@ -1,0 +1,83 @@
+{
+  "rotation_carries_sign_and_operands": {
+    "emitted": 4,
+    "signs": [
+      "",
+      "-"
+    ],
+    "example": "angle=-pi/2^j + 1  ...  Z data[(rv_database + q0)*9:(rv_database + q0)*9 + 2]"
+  },
+  "result_identity_within_a_unit": {
+    "producer_band": "c[i*12 + 9,i*12 + 12)",
+    "guard_reads": "c[i*12 + 9,i*12 + 12)"
+  },
+  "recursion_lays_children_disjoint": {
+    "second_child_base_has_tree_term": true,
+    "header_has_tree_term": true
+  },
+  "logical_reset_re_encodes": {
+    "physical_measurements": 3,
+    "grow_rounds": 3,
+    "extract_ns": 1650,
+    "decode_ns": 3300
+  },
+  "split_adds_no_correction": {
+    "qec_frames_equal_sys_frame_updates": {
+      "Primer/01_primer": 143,
+      "DJ/10_DJ": 163,
+      "Grover/20_Grover": 195,
+      "MeasAdder/30_MeasAdder": 269
+    }
+  },
+  "inverse_call_is_charged": {
+    "expression": "7+(n-2-1)*7+(7+(n-2-1)*7)",
+    "at_n3": 14
+  },
+  "bound_label_follows_the_rule": {
+    "labels": {
+      "library-no-entry-point": 4,
+      "upper": 11,
+      "unknown": 4,
+      "exact": 9,
+      "lower-bound": 1
+    }
+  },
+  "corridor_keeps_its_unit": {
+    "qec_band_width": 8,
+    "requested": 8
+  },
+  "lp2_is_a_symplectic_basis": {
+    "logX": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        2,
+        4
+      ]
+    ],
+    "logZ": [
+      [
+        0,
+        2,
+        4
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "symplectic": [
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ]
+  }
+}

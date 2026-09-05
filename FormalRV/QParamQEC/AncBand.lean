@@ -1,22 +1,25 @@
 /-
   FormalRV.QParamQEC.AncBand
   ──────────────────────────
-  **THE ANCILLA ALLOCATOR — a 2-D placeholder floorplan becomes the 1-D band the surface writes.**
+  **Band allocation for the Lean resource AST.**
+
+  The executable compiler uses `compiler/lib/rules1.ml` and its explicit physical bands.
+  This utility supports the older resource AST and hand-authored QEC language examples.
 
   ## The defect this closes
 
-  `LowerCtx.ofDistance` allocates on a floorplan: `mergeAnc` at row 0, `mergeCorridor` at row 1,
+  The retired Lean lowering allocated on a floorplan: `mergeAnc` at row 0, `mergeCorridor` at row 1,
   `yRegion` at row 2, `rotAnc` at row 3.  The `.qec` surface spells an ancilla allocation
   `alloc anc[lo,hi)`, which is `RegionE.rect (.lit 1) lo (hi - lo)` — **row 1 only**.  So every
   allocation the lowering produced was unspellable and printed as the poison marker
   `?band[row,col,width)`, which the reader refuses.  10,986 of them across the corpus.
 
-  `Lower.lean:849` already said so — *"placeholder regions the reference monitor will refuse"*.
-  They are.  This module replaces the placeholder with an address.
+  This module replaced those placeholder regions with addresses; it is not the OCaml compiler's
+  allocation or quantum correctness certificate.
 
   ## ★★ THE CORPUS DECIDES THE CONVENTION — it is not invented here
 
-  `FormalRV/QEC/Examples/12_loop_seam.qec`, hand-written:
+  `FormalRV/Examples/QECLanguage/12_loop_seam.qec`, hand-written:
 
       program[q: 2*n, c: 48*n, anc: 5*n]:
         for 0 <= i < n:
@@ -134,7 +137,7 @@ def subst (σ : List (String × IdxExpr)) : IdxExpr → IdxExpr
 /-! ## §1b. ★ NORMALISING EVERY INDEX THE ARTIFACT PRINTS.
 
 ⚠ `addN`/`mulN`/`subN` fold only where THIS module builds an expression.  Most indices come from
-elsewhere — `ofGExpr` translating the `.qppm`, and `LowerCtx.rotAnc (.sub hi lo)` building a width
+elsewhere — `ofGExpr` translating the `.qppm`, and the retired lowering building a width
 with a RAW `.sub` — so the emitted text carried
 
     magic |T> x(tSynth[k + 1 + 2]) -> anc[abase + (synthAnc[k + 1 + 2] - 0), …)

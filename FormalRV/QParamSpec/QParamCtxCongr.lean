@@ -33,7 +33,7 @@
 
   ⚠⚠ **POLARITY.**  `CtxAgreeOff S` is agreement OUTSIDE a finite list, which can never reach an
   ARBITRARY `c : Ctx`.  The complementary direction — agreement **ON** a covering list — is
-  `CorpusLookup.ArbCtx.specTriple_of_agreeOn`, and that is the one a `<block>_correct` at an
+  `FormalRV.Examples.Lookup.ArbCtx.specTriple_of_agreeOn`, and that is the one a `<block>_correct` at an
   arbitrary context needs.
 
   No `sorry`, no `axiom`, no `native_decide`.

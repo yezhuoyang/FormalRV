@@ -197,7 +197,7 @@ theorem outcomes_row_is_a_born_bound
   -- ★ ONE ROUTE: the generic unfolding in `QParamSpec/OutcomesBornBound.lean`, so every
   -- paper's final theorem consumes its parsed row through the SAME lemma.
   exact specOutcomesOf_born_bound_nil gTopReq de fuel c dim C pre pr bound
-    hbind hass hout hMeasuredOutcomesRow
+    hbind hass hout trivial hMeasuredOutcomesRow
 
 /-- ★★★★★★★ **GIDNEY 2025 FACTORS `N` — AND THE `.prog` ROW IS WHAT PAYS FOR IT.**
 

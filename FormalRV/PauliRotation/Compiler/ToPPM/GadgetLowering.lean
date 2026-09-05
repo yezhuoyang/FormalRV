@@ -122,6 +122,38 @@ theorem lowerGate_denote (m : Nat) (g : FormalRV.Framework.Gate)
       gateRots_denote_applyNat m g hops hw,
       smul_mulVec, stateOver_smul, smul_smul]
 
+/-! ## §2b. ★★★★★ **THE HADAMARD ROW, STANDALONE.**
+
+⚠⚠ **`H` WAS NOT COVERED BY `lowerGate_denote` AND NOTHING SAID SO.**  `Framework.Gate` is exactly
+`I | X | CX | CCX | seq` (`Core/Gate.lean:29`), so the capstone above says nothing whatever about a
+Hadamard.  The only place `H`'s lowering had a matrix-level theorem was BUNDLED inside
+`lowerShorQPE_denote`, as one factor of a QPE stage — unusable for any other caller, and invisible
+as a gap because the capstone's name does not mention which gates it covers.
+
+Every ingredient already existed: `hGate_bounded` (the two syntactic side conditions),
+`kinds_hGate` (the third), and `hGate_denote` (the semantics, `Correctness/CircuitIdentities.lean`).
+This is their composition, and nothing else. -/
+
+/-- ★★★★★ **THE HADAMARD LOWERS CORRECTLY**, as a theorem about `H` alone.  The three π/4 rotations
+the dictionary emits for `hGate q`, lowered to PPM and run on any state, give the generalized
+Hadamard about `(X_q + Z_q)/√2` with the explicit global phase `−i`, up to the same branch scalar
+every other gadget carries. -/
+theorem lowerH_denote (m q : Nat) (hq : q + 1 ≤ m)
+    (ω : Nat → Bool) (outs : List Bool) (ψ : Fin (2 ^ m) → ℂ) :
+    (progDenote (ampsWidth m (ancAmps ((hGate q).flatten))) ω outs
+        (lowerFlat m outs.length ((hGate q).flatten))).mulVec
+      (stateOver (ancAmps ((hGate q).flatten)) (ancAmps ((hGate q).flatten)) m ψ)
+    = branchScalar ω ((hGate q).flatten) outs.length
+        • stateOver (ancAmps ((hGate q).flatten))
+            (ancOutAmps ω ((hGate q).flatten) outs.length) m
+            (((-Complex.I) • ((((Real.sqrt 2 : ℝ) / 2 : ℝ) : ℂ)
+                • (axisMat m [⟨q, .z⟩] + axisMat m [⟨q, .x⟩]))).mulVec ψ) := by
+  rw [lowerFlat_denote ((hGate q).flatten) m ψ ω outs
+        (fun r hr => (hGate_bounded q r hr).1)
+        (fun r hr => Nat.le_trans (hGate_bounded q r hr).2 hq)
+        (kinds_hGate q),
+      hGate_denote m q hq]
+
 /-! ## §3. QFT/QPE axes are Z/X too. -/
 
 theorem kinds_csDag (t : Nat) :

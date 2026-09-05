@@ -6,7 +6,7 @@
   give a gadget its ancillas INSIDE its own declared width — `gadget andChain[q: 2n-2](n)` with
   ancillas at local wires `n … 2n-3` — and let the caller place them with `@map`.  Then
   `hsep : m + 2 < anc` and `hdim : off + anc + m < dim` "stop existing.  That is the 62."
-  (Measured today: 33 in `GroverMcz.lean` + 35 in `GroverIterate.lean` = 68.)
+  (Measured today: 33 in `FormalRV.Examples.Grover.Mcz.lean` + 35 in `GroverIterate.lean` = 68.)
 
   THE RECORDED BLOCKER, AND WHY IT IS THE WRONG DIAGNOSIS.  The brief says the two-band map EXISTS
   (`MapExpr.gen` takes an arbitrary `GExpr`, ℕ-`sub` truncates, so `i ↦ i + [i ≥ n]·(anc − n)` with

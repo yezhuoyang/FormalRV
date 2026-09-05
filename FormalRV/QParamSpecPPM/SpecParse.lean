@@ -285,7 +285,7 @@ two commands, so a consumer can pair one file's block with another file's `defin
 nothing notices.  Here the block and its `DefEnv` come out of ONE `blockOf` call on ONE artifact,
 so the pairing cannot be got wrong. -/
 
-/-- `qppm_spec_def nparH from "FormalRV/PPM/Examples/01_primer.qppm" for "nparH"` declares
+/-- `qppm_spec_def nparH from "FormalRV/Examples/Primer/01_primer.qppm" for "nparH"` declares
 `nparH : SpecBlock` and `nparH_defs : DefEnv` as the parse of that artifact's own `spec nparH:`
 block and its own `define` table. -/
 syntax (name := qppmSpecDef) "qppm_spec_def " ident " from " str " for " str : command

@@ -23,11 +23,13 @@
 -/
 import FormalRV.QParamSpecPPM.Spec
 import FormalRV.QParamPPM.File
+import FormalRV.QParamSpecPPM.SourceSpecs
 
 open FormalRV.QParamPPM
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamPPM
 open FormalRV.QParamSpecPPM
+open FormalRV.QParamSpecPPM.SourceSpecs
 
 /-- ⚠ `mBase` is bound HIGH so an `m` slot cannot be confused with a `c` record: both evaluate into
 one flat classical index space, and at `mBase = 0` they would alias and this measurement would be
@@ -55,7 +57,10 @@ def census (ws : List Nat) : Nat × Nat × Nat :=
   (ws.length, distinct.length, worst)
 
 def probe (nm : String) : IO (Nat × Nat) := do
-  let txt ← try IO.FS.readFile s!"FormalRV/PPM/Examples/{nm}.qppm" catch _ => pure ""
+  -- ⚠⚠ HARDCODED `PPM/Examples/` + `catch _ => pure ""` = A UNIT THAT SILENTLY SCORES NOTHING.
+  --   The papers live under `Audit/<Paper>/` (`dstOf`); this addressed the old directory, so every
+  --   paper row in this report was either an abandoned orphan or an empty string.
+  let txt ← try IO.FS.readFile (← resolveQppm nm) catch _ => pure ""
   if txt.isEmpty then IO.println s!"  {pad nm 16} ⚠ UNREADABLE"; return (0, 0)
   match Parser.parseFile txt with
   | .error e => IO.println s!"  {pad nm 16} ⚠ REFUSED — {e.take 50}"; return (0, 0)
@@ -89,8 +94,8 @@ def main : IO Unit := do
   IO.println ""
   let mut tot := 0
   let mut dis := 0
-  for nm in [ "10_DJ", "20_Grover", "30_MeasAdder", "60_GE2021", "70_Gidney2025"
-            , "ex_DJ", "ex_Grover", "ex_MeasAdder" ] do
+  -- ⚠ WAS A HAND-WRITTEN SUBSET; `corpusUnits` is the one list every gate reads.
+  for nm in corpusUnits do
     let (a, b) ← probe nm
     tot := tot + a; dis := dis + b
   IO.println ""

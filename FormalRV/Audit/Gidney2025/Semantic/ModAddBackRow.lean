@@ -38,7 +38,7 @@
 -/
 import FormalRV.Audit.Gidney2025.Semantic.ConstAdders
 import FormalRV.Audit.Gidney2025.Semantic.AddConstIsAddition
-import FormalRV.QParamSpec.Corpus.StridedBand
+import FormalRV.QParamSpec.Basis.StridedBand
 import FormalRV.Audit.Gidney2025.Resource.Adders
 
 set_option autoImplicit false
@@ -55,20 +55,20 @@ open FormalRV.Framework.BaseCom
 open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets gDefs gBackReq gBit_app_value)
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.CorpusRail (valN_var valN_lit valN_add valN_mul valN_pow valN_mod
+open FormalRV.QParamSpec.BasisRail (valN_var valN_lit valN_add valN_mul valN_pow valN_mod
   valN_toN writer_proj_support writerCells)
-open FormalRV.QParamSpec.CorpusStridedBand (wires_strided_q writerCells_strided_mem
+open FormalRV.QParamSpec.BasisStridedBand (wires_strided_q writerCells_strided_mem
   strideThree_count)
-open FormalRV.QParamSpec.CorpusMeasAdder (specTriple_of_basis_mixture bandMix_support
+open FormalRV.Examples.MeasAdder (specTriple_of_basis_mixture bandMix_support
   bandMix_conjT)
 open FormalRV.Audit.Gidney2025.ConstAdders (g_conditionalAddPNC_lower addNoCarryCom)
-open FormalRV.QParamSpec.CorpusRail (gateCom toBaseCom_seq strideWires
+open FormalRV.QParamSpec.BasisRail (gateCom toBaseCom_seq strideWires
   writeBits_stride_at writeBits_stride_off)
 open FormalRV.BQAlgo (prepareMaskedConstRead Gate.applyNat Gate.WellTyped)
-open FormalRV.QParamSpec.MeasAdder (vCas vFwd vMFirst vRevSeg cxA bandMix bandMix_zero
+open FormalRV.Examples.MeasAdder.Spec (vCas vFwd vMFirst vRevSeg cxA bandMix bandMix_zero
   Frames Frames_id Frames_comp Frames_vFwd Frames_vCas Frames_vRevSeg Frames_vMFirst
   mxInto_chan_mixture)
-open FormalRV.QParamSpec.CorpusMeasAdder (MxLC MxLC_seq' MxLC_pure_seq ma_cx_chan)
+open FormalRV.Examples.MeasAdder (MxLC MxLC_seq' MxLC_pure_seq ma_cx_chan)
 open FormalRV.QParamSpec.QParamSpec (BasisFn)
 open FormalRV.Audit.Gidney2025.ConstAdders (MxLC_condAddPNC Frames_applyNat_CX
   Frames_prepareMaskedConstRead)

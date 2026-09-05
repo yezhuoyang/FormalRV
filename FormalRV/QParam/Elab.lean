@@ -1183,6 +1183,7 @@ theorem MapExpr_isId_subst (m : MapExpr) (σ : List (String × GExpr)) (h : m.is
           rfl
       | lit _ | add _ _ | sub _ _ | mul _ _ | div _ _ | mod _ _ | pow _ _ | idx _ _
       | ifLt _ _ _ _ => simp [MapExpr.isId] at h
+      | recBand _ _ _ => simp [MapExpr.isId] at h
 
 /-- **THE CERTIFICATE.** ⚠ The `call` arm demands `m.isId`: at a non-identity map `Circ.place` may
     REFUSE and hand back the un-inlined call (`elab_call_place_refuses_is_the_identity`), which is

@@ -29,7 +29,7 @@
 -/
 import FormalRV.Audit.Gidney2025.Semantic.ConstAdderMaps
 import FormalRV.Audit.Gidney2025.Semantic.Loop2Value
-import FormalRV.QParamSpec.Corpus.StridedBand
+import FormalRV.QParamSpec.Basis.StridedBand
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -42,12 +42,12 @@ open FormalRV.Framework
 open FormalRV.QParamSpec.QParamSpec (BasisFn writeBits SExpr Band Ctx Writer)
 open FormalRV.QParamSpec.QParamSpec.Meaning (basisOf specTriple)
 open FormalRV.QParamSpec.QParamSpec.Binding
-open FormalRV.QParamSpec.CorpusRail (pureOf gateCom strideWires writeBits_stride_at
+open FormalRV.QParamSpec.BasisRail (pureOf gateCom strideWires writeBits_stride_at
   writeBits_stride_off valN_var valN_add valN_mul valN_lit valN_toN writer_proj_support)
-open FormalRV.QParamSpec.MeasAdder (shiftMap shiftMap_at shiftMap_comp Frames Frames_mono
+open FormalRV.Examples.MeasAdder.Spec (shiftMap shiftMap_at shiftMap_comp Frames Frames_mono
   Frames_comp Frames_shiftMap Frames_vFwd Frames_vCas Frames_vRevSeg Frames_vMFirst
   vCas vFwd vMFirst vRevSeg)
-open FormalRV.QParamSpec.CorpusMeasAdder (MxLC MxLC_seq')
+open FormalRV.Examples.MeasAdder (MxLC MxLC_seq')
 open FormalRV.Arithmetic (shiftGate shiftGate_wellTyped)
 open FormalRV.BQAlgo (prepareConstRead prepareMaskedConstRead adder_input_F Gate.applyNat
   prepareConstRead_wt_at prepareMaskedConstRead_wt_at)
@@ -392,7 +392,7 @@ theorem gUnloop2Step_correct (F : Nat) (c : Ctx) (dim m cl modulus dlogBase cb :
         (u2sCom2 dim dlogBase m cl modulus cb)) := by
   have hthr : l2thrNat cl modulus (m + 2) < 2 ^ (m + 2) :=
     thr_lt_of_modulus_lt cl modulus (m + 2) hcln hmd
-  refine FormalRV.QParamSpec.CorpusMeasAdder.specTriple_of_basis_mixture
+  refine FormalRV.Examples.MeasAdder.specTriple_of_basis_mixture
     gU2SReq gDefs (F + 4) c dim _ _ _ rfl rfl rfl ?_
   rw [u2s_binders]
   intro xv _
@@ -427,7 +427,7 @@ theorem gUnloop2Step_correct (F : Nat) (c : Ctx) (dim m cl modulus dlogBase cb :
   have hSt : ∀ f, SExpr.evalF gDefs f cc (SExpr.lit 3) = ((3 : Nat) : ℂ) :=
     fun f => valN_lit _ _ _ _
   have hband : Band.wires gDefs (F + 4) cc u2SBand = strideWires (dlogBase + 1) 3 (m + 4) := by
-    rw [u2SBand, FormalRV.QParamSpec.CorpusRail.wires_strided_q gDefs (F + 4) cc _ _ _
+    rw [u2SBand, FormalRV.QParamSpec.BasisRail.wires_strided_q gDefs (F + 4) cc _ _ _
       (dlogBase + 1) (dlogBase + 3 * (m + 4) + 1) 3 (hLo _) (hHi _) (hSt _) (by omega),
       show (dlogBase + 3 * (m + 4) + 1 - (dlogBase + 1) + 3 - 1) / 3 = m + 4 from by omega]
   have hbasis : basisOf gDefs (F + 4) cc (Writer.ketE (SExpr.var "x") u2SBand) (fun _ => false)
@@ -440,17 +440,17 @@ theorem gUnloop2Step_correct (F : Nat) (c : Ctx) (dim m cl modulus dlogBase cb :
   have hval : SExpr.evalF gDefs (F + 4) cc u2SVal
       = ((unloop2StepNat cl modulus xv (m + 2) : Nat) : ℂ) :=
     gUnloop2Step_value F cc _ _ _ _ cl modulus xv (m + 2) (vcl _) (vmd _) (vx _) (vn _) hcln
-  refine Exists.intro (FormalRV.QParamSpec.MeasAdder.bandMix dim cb (2 * m + 3)
+  refine Exists.intro (FormalRV.Examples.MeasAdder.Spec.bandMix dim cb (2 * m + 3)
       ((fun f => u2sMap2 dlogBase m cl modulus (u2sMap1 dlogBase m cl modulus f))
         (writeBits (strideWires (dlogBase + 1) 3 (m + 4)) xv (fun _ => false))))
-    (And.intro (FormalRV.QParamSpec.CorpusMeasAdder.bandMix_conjT dim cb (2 * m + 3) _)
+    (And.intro (FormalRV.Examples.MeasAdder.bandMix_conjT dim cb (2 * m + 3) _)
       (And.intro ?_ ?_))
-  · refine FormalRV.QParamSpec.CorpusMeasAdder.bandMix_support dim cb _ (2 * m + 3) _ ?_
+  · refine FormalRV.Examples.MeasAdder.bandMix_support dim cb _ (2 * m + 3) _ ?_
     intro h hh
     refine writer_proj_support gDefs (F + 4) cc dim _ rfl h ?_
     intro q hq
     obtain ⟨j, hj, hq1, hq2⟩ :=
-      FormalRV.QParamSpec.CorpusStridedBand.writerCells_strided_mem gDefs (F + 4) cc _ _ _ _
+      FormalRV.QParamSpec.BasisStridedBand.writerCells_strided_mem gDefs (F + 4) cc _ _ _ _
         (dlogBase + 1) (dlogBase + 3 * (m + 4) + 1) 3 (m + 4)
         (unloop2StepNat cl modulus xv (m + 2))
         (hLo _) (hHi _) (hSt _) (by omega) (by omega) hval q hq

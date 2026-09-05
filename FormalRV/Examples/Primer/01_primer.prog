@@ -1,0 +1,189 @@
+amps    α
+
+# The code this program is compiled against.  Declared by the SOURCE, not by the
+# invocation: every round count, check weight, logical support and ancilla
+# footprint is a function of it.
+code surface d=3
+
+params  theta, phaseNum, phaseDen
+
+define bit(e, k)           = (e >> k) % 2
+define delta(x, y)         = if x = y then 1 else 0
+define popCountBelow(n, a) = Σ i < n . bit(a, i)
+define maj3(u, v, w)       = w ⊕ ((u ⊕ w) * (v ⊕ w))
+define hIter(n, v, b)      = ((1 - (n % 2)) * delta(b, v)) + ((n % 2) * ((-1)^(v * b) / sqrt(2)))
+define djF(0, a, x)        = 0
+define djF(k+1, a, x)      = (bit(a, k) * bit(x, k)) ⊕ djF(k, a, x)
+
+gadget probe[q: 2]():
+  CX(0, 1)
+
+spec probe:
+  ∀ u < 2 . ∀ v < 2 .
+    requires   1 < dim
+    assumes    {{ |u⟩_q[0] ⊗ |v⟩_q[1] }}
+    ensures    {{ |u⟩_q[0] ⊗ |u ⊕ v⟩_q[1] }}
+    outcomes   none
+    resource   { toffoli: 0, t: 0, clifford: 1, rot: 0, meas: 0,
+                 depth: 1, width: 1, ops: 1, qubits: 2 }
+
+gadget kickbackCX[q: max(ctl, tgt) + 1](ctl, tgt):
+  CX(ctl, tgt)
+
+spec kickbackCX:
+  ∀ v < 2 .
+    requires   ctl < dim  ∧  tgt < dim  ∧  ctl ≠ tgt
+    assumes    {{ |v⟩_q[ctl] ⊗ |−⟩_q[tgt] }}
+    ensures    {{ (-1)^v * ( |v⟩_q[ctl] ⊗ |−⟩_q[tgt] ) }}
+    outcomes   none
+    resource   { toffoli: 0, t: 0, clifford: 1, rot: 0, meas: 0,
+                 depth: 1, width: 1, ops: 1 }
+
+gadget qubitSwap[q: max(a, b) + 1](a, b):
+  CX(a, b)
+  CX(b, a)
+  CX(a, b)
+
+spec qubitSwap:
+  ∀ u < 2 . ∀ v < 2 .
+    requires   a ≠ b  ∧  a < dim  ∧  b < dim
+    assumes    {{ |u⟩_q[a] ⊗ |v⟩_q[b] }}
+    ensures    {{ |v⟩_q[a] ⊗ |u⟩_q[b] }}
+    outcomes   none
+    resource   { toffoli: 0, t: 0, clifford: 3, rot: 0, meas: 0,
+                 depth: 3, width: 1, ops: 3 }
+
+gadget nparH[q: base + n](n, base):
+  for 0 ≤ i < n:
+    H(base+i)
+
+spec nparH:
+  requires   0 < n  ∧  base + n ≤ dim  ∧  base + 13*n + 1 ≤ dim
+  assumes    {{ |0⟩_q[base,base+n) }}
+  ensures    {{ Σ x < 2^n . (1 / sqrt(2^n)) * |x⟩_q[base,base+n) }}
+  outcomes   none
+  resource   { toffoli: 0, t: 0, clifford: n, rot: 0, meas: 0,
+               depth: 1, width: n, ops: n, qubits: n }
+
+gadget hLayerCollapsed[q: base + 1](n, base):
+  for 0 ≤ i < n:
+    H(base)
+
+spec hLayerCollapsed:
+  ∀ v < 2 .
+    requires   0 < n  ∧  base < dim
+    assumes    {{ |v⟩_q[base] }}
+    ensures    {{ Σ b < 2 . hIter(n, v, b) * |b⟩_q[base] }}
+    outcomes   none
+    resource   { toffoli: 0, t: 0, clifford: n, rot: 0, meas: 0,
+                 depth: n, width: 1, ops: n, qubits: 1 }
+
+gadget rzLadder[q: q0 + 1](n, q0, j):
+  for 0 ≤ i < n:
+    Rz(q0, j)
+
+spec rzLadder:
+  requires   q0 < dim  ∧  3 ≤ j
+  assumes    {{ |0⟩_q[q0] + |1⟩_q[q0] }}
+  ensures    {{ |0⟩_q[q0] + (ω(-n, 2^(j+1)) * |1⟩_q[q0]) }}
+  outcomes   none
+  resource   { toffoli: 0, t: 0, clifford: 0, rot: n, meas: 0,
+               depth: n, width: 1, ops: n, qubits: 1 }
+
+gadget rungCell[q: base + 1 + k + 1](base, k):
+  ctrl base+1+k:
+    Rz(base, k+1)
+
+spec rungCell:
+  ∀ u < 2 . ∀ v < 2 .
+    requires   base + 1 + k < dim
+    assumes    {{ |u⟩_q[base+1+k] ⊗ |v⟩_q[base] }}
+    ensures    {{ ω(-(u * v), 2^(k+2)) * ( |u⟩_q[base+1+k] ⊗ |v⟩_q[base] ) }}
+    outcomes   none
+    resource   { toffoli: 0,
+                 t: (if k = 0 then 2 else 0),
+                 clifford: 2,
+                 rot: (if k = 0 then 0 else 2),
+                 meas: 0,
+                 depth: 4, width: 2, ops: 5 }
+
+gadget MAJ[q: max(a, max(b, cin)) + 1](a, b, cin):
+  CX(cin, b)
+  CX(cin, a)
+  CCX(a, b, cin)
+
+spec MAJ:
+  ∀ u < 2 . ∀ v < 2 . ∀ w < 2 .
+    requires   a ≠ b  ∧  a ≠ cin  ∧  b ≠ cin
+               ∧  a < dim  ∧  b < dim  ∧  cin < dim
+    assumes    {{ |u⟩_q[a] ⊗ |v⟩_q[b] ⊗ |w⟩_q[cin] }}
+    ensures    {{ |u ⊕ w⟩_q[a] ⊗ |v ⊕ w⟩_q[b] ⊗ |maj3(u, v, w)⟩_q[cin] }}
+    outcomes   none
+    resource   { toffoli: 1, t: 7, clifford: 2, rot: 0, meas: 0,
+                 depth: 3, toffdepth: 1, width: 1, ops: 3 }
+
+gadget deferMz[q: max(a, w) + 1](a, w):
+  CX(a, w)
+  CX(w, a)
+
+spec deferMz:
+  ∀ v < 2 .
+    requires   a ≠ w  ∧  a < dim  ∧  w < dim
+    assumes    {{ |v⟩_q[a] ⊗ |0⟩_q[w] }}
+    ensures    {{ |0⟩_q[a] ⊗ |v⟩_q[w] }}
+    outcomes   none
+    resource   { toffoli: 0, t: 0, clifford: 2, rot: 0, meas: 0,
+                 depth: 2, width: 1, ops: 2 }
+
+gadget mz[q: q0 + 1, c: cb + 1](q0, cb):
+  measure q0 ↦ c[cb]
+  when c[cb]:
+    X(q0)
+
+spec mz:
+  requires   q0 < dim  ∧  0 < phaseDen  ∧  cb + 2 ≤ dim  ∧  q0 + 1 ≤ cb
+  assumes    {{ (cos(theta) * |0⟩_q[q0])
+                + ((ω(phaseNum, phaseDen) * sin(theta)) * |1⟩_q[q0]) }}
+  ensures    {{ |0⟩_q[q0] }}
+  outcomes   Pr[ c[cb] = 0 ] = (cos(theta))^2  ∧  Pr[ c[cb] = 1 ] = (sin(theta))^2
+  resource   { toffoli: 0, t: 0, clifford: 1, rot: 0, meas: 1,
+               depth: 2, width: 1, ops: 2, qubits: 1 }
+
+gadget gadgetPaper[q: max(d + n, a + 1), c: cb + 1](d, a, n, cb):
+  for 0 ≤ i < n:
+    CX(d+i, a)
+  H(a)
+  measure a ↦ c[cb]
+  when c[cb]:
+    for 0 ≤ i < n:
+      Rz(d+i, 0)
+    X(a)
+
+spec gadgetPaper:
+  ∀α .
+    requires   (∀ i < n . d + i ≠ a)
+               ∧  (∀ i < n . d + i < dim)
+               ∧  a < dim
+               ∧  cb + 1 ≤ dim
+               ∧  (∀ i < n . d + i < cb)
+               ∧  a < cb
+    assumes    {{ Σ x < 2^n . α(x) * ( |x⟩_q[d,d+n) ⊗ |0⟩_q[a] ) }}
+    ensures    {{ Σ x < 2^n . α(x) * ( |x⟩_q[d,d+n) ⊗ |0⟩_q[a] ) }}
+    outcomes   none
+    resource   { toffoli: 0, t: 0, clifford: 2*n + 2, rot: 0, meas: 1,
+                 ops: 2*n + 3 }
+
+gadget djOracle[q: n+1](n, a):
+  for 0 ≤ i < n:
+    if (a >> i) % 2 = 1:
+      CX(i, n)
+
+spec djOracle:
+  ∀ x < 2^n .
+    requires   n + 1 ≤ dim
+    assumes    {{ |x⟩_q[0,n) ⊗ |−⟩_q[n] }}
+    ensures    {{ (-1)^(djF(n, a, x)) * ( |x⟩_q[0,n) ⊗ |−⟩_q[n] ) }}
+    outcomes   none
+    resource   { toffoli: 0, t: 0, clifford: popCountBelow(n, a), rot: 0, meas: 0,
+                 depth: popCountBelow(n, a), ops: popCountBelow(n, a),
+                 qubits: (if popCountBelow(n, a) = 0 then 0 else popCountBelow(n, a) + 1) }

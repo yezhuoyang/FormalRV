@@ -76,7 +76,7 @@ structure Ctx where
 
   ⚠⚠ AN EARLIER REVISION COMPUTED THIS AS `toN (lookupVar "rec")`, i.e. it GUESSED that the record
   base is whatever variable is called `rec`.  That is FALSE of the very first lane that has one:
-  `Exercise/programs/DJ.prog` declares `program[q: rec + n, c: n]`, so DJ's records start at
+  `FormalRV/Examples/DJ/DJ.prog` declares `program[q: rec + n, c: n]`, so DJ's records start at
   `rec + n` and `FormalRV/QParamSpec/DJ.lean:170` says so outright (`djRecBase := djRec + djN`, with a
   standing warning to "use `djRecBase`, never `djRec`, wherever a WIRE is meant").  Under the guess,
   DJ's `c[0,n)` named wires `[rec, rec+n)` — the PADDING band, not the records.
@@ -503,6 +503,29 @@ noncomputable def SProp'.holds (de : DefEnv) (fuel : ℕ) : Ctx → SProp' → P
         SProp'.holds de fuel (c.withVar v (k : ℂ)) bo
   | c, .allAmp a bo   =>
       ∀ f : ℕ → ℂ, SProp'.holds de fuel { c with amps := (a, f) :: c.amps } bo
+
+/-! ## §4a ★★★★★★ THE GUARD A `requires` PUTS ON THE BLOCK'S OTHER COLUMNS
+
+⚠⚠ **WHY THE ANTECEDENT AND NOT THE WHOLE `requires`.**  `50_Shor.prog`'s `spec shor` opens
+`∀ r < N .` and its `requires` is `BasicSetting(a,r,N,m,bits) → …` — an IMPLICATION, because the
+2026-08-25 repair (`ProgramRow` §11) moved `BasicSetting` into the antecedent to stop `pre` being
+unsatisfiable.  That repair is correct for `pre`, and it makes `requires` USELESS as a guard: at a
+`j` that is NOT the order, the antecedent is false, so `holds (imp ant cons)` is TRUE.  Guarding a
+column on `requires` itself therefore admits every `j` and constrains nothing.
+
+★ THE ANTECEDENT IS THE GUARD.  `∀ r < N . P(r) → Q` means "for every `r` that satisfies `P`", and
+`P` is exactly what the other columns may assume about `r`.  A block whose `requires` is not an
+implication guards on `.tt`, so nothing already stated changes shape. -/
+
+/-- The hypothesis a block's `requires` grants its other columns at each binder instance. -/
+def SProp'.guard : SProp' → SProp'
+  | .imp l _ => l
+  | _        => .tt
+
+/-- ★ a non-implication `requires` guards on `tt` — the columns of every block that does not use
+    the antecedent idiom are unaffected. -/
+theorem SProp'.guard_of_not_imp (p : SProp') (h : ∀ l r, p ≠ .imp l r) : p.guard = .tt := by
+  cases p <;> simp [SProp'.guard] at * <;> exact absurd rfl (h _ _)
 
 /-! ## §4b THE `c`-BANDS A PREDICATE READS
 

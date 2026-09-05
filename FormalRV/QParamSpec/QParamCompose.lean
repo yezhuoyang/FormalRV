@@ -8,7 +8,7 @@
   invent a new theorem just for one specific case. The idea is essentially similar as abstract class
   in PL: we avoid defining redundant type for similar cases."*
 
-  ⚠⚠ **AND THE CRITICISM LANDS ON WORK I HAD JUST SHIPPED.**  `GroverGadgets.grover_resource_composes`
+  ⚠⚠ **AND THE CRITICISM LANDS ON WORK I HAD JUST SHIPPED.**  `FormalRV.Examples.Grover.Gadgets.grover_resource_composes`
   and `MeasAdderGadgets`'s four `*_is_*` lemmas are five DIFFERENT theorems saying one thing: the
   cost of a composite is the sum of the costs of its parts.  Each was re-proved by hand at its own
   arity, over its own hand-written `Cost` `def`s.  That is precisely the redundancy the owner names.
@@ -44,14 +44,15 @@
 
   `Grover.cost_seq`, `Grover.cost_unrollAsc_const`, `Grover.cost_add_eq` and `Grover.cost_zero_add`
   are STRUCTURAL facts about `Circ.costN?` — nothing about Grover — parked in a lane file, which is
-  why `MeasAdderResource.lean` already reaches across to `FormalRV.QParamSpec.Grover` to use them.  They
+  why `MeasAdderResource.lean` already reaches across to `FormalRV.Examples.Grover.Spec` to use them.  They
   are consumed here rather than restated (a second copy would be the very defect this file removes);
   their proper home is beside `costN?` in `GateLang.lean`, and moving them is owed.
 -/
 import FormalRV.QParamSpec.QParamBinding
 import FormalRV.QParamSpec.QParamMeaning
 import FormalRV.QParamSpec.QParamEval
-import FormalRV.QParamSpec.Grover
+import FormalRV.Examples.Grover.GadgetSpec
+open FormalRV.QParamSpec.BasisCostAlgebra
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -265,13 +266,13 @@ theorem SpecCost.seq {env : VarEnv} {aenv : ArrEnv} {p q : Circ} {B1 B2 B : Spec
     SpecCost env aenv (p ⨾ q) B de fuel c := by
   obtain ⟨x, hxp, hx⟩ := h1
   obtain ⟨y, hyq, hy⟩ := h2
-  refine ⟨x + y, FormalRV.QParamSpec.Grover.cost_seq hxp hyq, ?_⟩
+  refine ⟨x + y, FormalRV.QParamSpec.BasisCostAlgebra.cost_seq hxp hyq, ?_⟩
   intro k v hmem
   obtain ⟨v1, v2, hm1, hm2, hsum⟩ := hB k v hmem
   have e1 := hx k v1 hm1
   have e2 := hy k v2 hm2
   cases k <;>
-    simp only [FormalRV.QParamSpec.Grover.cost_add_eq] at e1 e2 ⊢ <;>
+    simp only [FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq] at e1 e2 ⊢ <;>
     first
       | trivial
       | (push_cast; push_cast at e1 e2 hsum; omega)
@@ -306,7 +307,7 @@ theorem SpecCost.unrollAscSum {env : VarEnv} {aenv : ArrEnv} {g : Nat → Circ} 
           , cliff := ∑ i ∈ Finset.range m, (x i).cliff
           , rot   := ∑ i ∈ Finset.range m, (x i).rot
           , meas  := ∑ i ∈ Finset.range m, (x i).meas },
-          FormalRV.QParamSpec.Grover.cost_unrollAsc_sum env aenv 0 x hcell m, ?_⟩
+          FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_sum env aenv 0 x hcell m, ?_⟩
   intro k v hmem
   obtain ⟨v1, hm1, hsum⟩ := hB k v hmem
   -- ⚠ the cell equation must be taken BEFORE `cases k`, so that the `match` in its statement is
@@ -631,7 +632,7 @@ theorem unrollAscSum_fires_at_a_varying_cell (de : DefEnv) (c : Ctx)
     (cc := fun i => { (default : Ctx) with vars := [("j", ((i : ℕ) : ℂ))] })
     (x := fun k => { t := k * 7, toff := k * 1, cliff := k * 0, rot := k * 0, meas := k * 0 })
     4
-    (fun k => FormalRV.QParamSpec.Grover.cost_unrollAsc_const env aenv 0
+    (fun k => FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_const env aenv 0
       ({ t := 7, toff := 1 } : Cost) (fun _ => rfl) k)
     (fun k => ?_) ?_
   · intro key val hmem

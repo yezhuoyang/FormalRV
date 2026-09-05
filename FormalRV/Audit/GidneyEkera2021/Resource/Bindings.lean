@@ -2,18 +2,17 @@
   FormalRV.Audit.GidneyEkera2021.Resource.Bindings — §1-§4: **THE FILE, BOUND, AND EVERY PIN THE
   REST OF THE LANE SPENDS.**
 
-  Split out of the 9,820-line `GidneyEkera2021/ResourceProof.lean` on 2026-08-26.  The content is
-  BYTE-IDENTICAL to §1-§4 of that file; only the module boundary is new.  Read
+  Originally split out of `GidneyEkera2021/ResourceProof.lean` on 2026-08-26. Read
   `FormalRV/Audit/GidneyEkera2021/ResourceProof.lean`'s header for what the lane as a whole is and
   which of `specCostOK`'s nine keys it actually constrains (five: `toffoli t clifford rot meas`).
 
-  ⚠ REBUILD MARKER: a `.prog` edit does NOT invalidate this olean.  After editing
-  `60_GE2021.prog`, change THIS file or every constant below silently keeps the OLD parse — the
-  `prog_env`/`qparmspec_def` bindings now live HERE, so this is the file to touch.
+  After changing .prog sources, run `python scripts/build_hoare.py` from the repository
+  root. Lake does not track the elaborators' external file reads. The program binding
+  lives here with its gadget environment so semantic clients need no resource-program import.
 
   Everything downstream imports this.
 -/
-import FormalRV.QParamSpec.Corpus.Rail
+import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.QParamSpec.QParamFromProg
 import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpec.QParamBinding
@@ -36,6 +35,7 @@ open FormalRV.QParam (elabAt)
 /-! ## §1 THE FILE, BOUND — every constant is the elaborator reading the artifact off disk -/
 
 prog_env geGadgets from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog"
+prog_def geProgC from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog"
 qparmspec_defs geDefs from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog"
 
 qparmspec_def geTopReq from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog" for "ge2021Ideal"

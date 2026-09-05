@@ -20,6 +20,7 @@
   were invisible.  Every statement and every proof is unchanged.
 -/
 import FormalRV.Audit.Gidney2025.Resource.Tail
+import FormalRV.Audit.Gidney2025.Bindings.Elaboration
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -1225,27 +1226,6 @@ def onePrimeCost (W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
           + (u3Total w3v W3av W3bv eLv pmodv t3bv t3cv tanf tbar
             + u2Total Dv clv pm1v))))
 
-/-- ★★ **AN ARGUMENT LIST MAY BE REPLACED BY ITS OWN LITERALISATION.**  `Circ.instantiate`'s
-    `.call` arm reads `args` only through `args.map (fun e => .lit (e.eval env aenv))`, so a call
-    whose arguments are `.var`s elaborates to the same term as the call whose arguments are the
-    `.lit`s of their values.  ⚠ THE `find` HYPOTHESIS IS LOAD-BEARING: on the `none` branch the
-    arm hands the call BACK unchanged, arguments and all, and the two sides differ. -/
-theorem elab_call_lit_args {n : String} {d : GadgetDef} {aenv : ArrEnv} {f : Nat} {env : VarEnv}
-    (h : GadgetEnv.find gGadgets n = some d) (args : List GExpr) {m : MapExpr}
-    (hm : m.isId = true) (hr : isRev n = false := by rfl) :
-    elabAt gGadgets aenv (f + 1) env (.call n args m)
-      = elabAt gGadgets aenv (f + 1) env
-          (.call n (args.map (fun e => GExpr.lit (e.eval env aenv))) m) := by
-  rw [FormalRV.QParam.elab_call_idM (genv := gGadgets) (aenv := aenv) (f := f) (env := env)
-        h args hm hr,
-      FormalRV.QParam.elab_call_idM (genv := gGadgets) (aenv := aenv) (f := f) (env := env)
-        h (args.map (fun e => GExpr.lit (e.eval env aenv))) hm hr]
-  have hff : ((fun e => GExpr.lit (GExpr.eval env aenv e)) ∘
-              (fun e : GExpr => GExpr.lit (GExpr.eval env aenv e)))
-           = (fun e : GExpr => GExpr.lit (GExpr.eval env aenv e)) := by
-    funext e; rfl
-  simp only [List.map_map, hff]
-
 /-- ★ §23d's DELIBERATE NARROWING, RE-OPENED.  `gLoop3_elab_cost` is stated at `.lit` arguments;
     `gOnePrime` calls it at `.var`s and at an array read.  `elab_call_lit_args` is exactly the
     bridge, and only the SIX arguments that move a key carry a value hypothesis. -/
@@ -1341,21 +1321,22 @@ theorem gOnePrime_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   rw [show f + 53 = (f + 52) + 1 from rfl,
       FormalRV.QParam.elab_call_idM gGadgets aenv (f + 52) eenv hfind [iE, cbE] hm, hsub]
   simp only [onePrimeBody]
-  exact FormalRV.QParamSpec.Grover.cost_seq
+  exact FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
     (gLoop1_elab_cost eenv lenv (f + 28) _ _ _ _ _ _ _ _ _ _ MapExpr.idM rfl
       W1v w1v mv Dv t1v tanf hanf hW1 hw1 hmv hDv (by simpa [GExpr.eval] using ht1) hw1p hD2)
-    (FormalRV.QParamSpec.Grover.cost_seq
+    (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
       (gLoop2_elab_cost eenv lenv (f + 25) _ _ _ _ _ MapExpr.idM rfl Dv clv pm1v
         hDv hcl (by simpa [GExpr.eval] using hpm1) hcl2)
-      (FormalRV.QParamSpec.Grover.cost_seq
+      (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
         (gLoop3_elab_cost_gen eenv lenv (f + 9) _ _ _ _ _ _ _ _ _ _ _ _ _ MapExpr.idM rfl
           w3v W3av W3bv eLv pmodv t3cv tanf hanf hw3p hw3 hWA hWB hell
           (by simpa [GExpr.eval] using hpmod) (by simpa [GExpr.eval] using ht3c))
-        (FormalRV.QParamSpec.Grover.cost_seq
-          (gLoop4_elab_cost eenv lenv (f + 14) _ _ _ _ _ _ _ _ _ _ MapExpr.idM rfl
+        (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
+          -- ⚠ f+14 -> f+10: `gLoop4_elab_cost` now states `+38`, so the ABSOLUTE fuel is unchanged.
+          (gLoop4_elab_cost eenv lenv (f + 10) _ _ _ _ _ _ _ _ _ _ MapExpr.idM rfl
             w4v W4v eFv trv t4v tanf tbar hanf hbar hw4 hW4 hfv htr
             (by simpa [GExpr.eval] using ht4) hw4p)
-          (FormalRV.QParamSpec.Grover.cost_seq
+          (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
             (gUnloop3_elab_cost_gen eenv lenv f _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ MapExpr.idM rfl
               w3v W3av W3bv eLv pmodv t3bv t3cv tanf tbar hanf hbar hw3p hw3 hWA hWB hell
               (by simpa [GExpr.eval] using hpmod) (by simpa [GExpr.eval] using ht3b)
@@ -1514,7 +1495,7 @@ theorem toffOnePrime_app_value (F : Nat) (c : Ctx) (iE : SExpr)
           (evalF_add_nat gDefs (F + 4) c1 _ _ _ _
             (evalF_add_nat gDefs (F + 4) c1 _ _ _ _ e1 e2) e3) e4) e5) e6]
   congr 1
-  simp only [onePrimeCost, FormalRV.QParamSpec.Grover.cost_add_eq]
+  simp only [onePrimeCost, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq]
   omega
 
 set_option maxHeartbeats 1000000 in
@@ -1597,7 +1578,7 @@ theorem measOnePrime_app_value (F : Nat) (c : Ctx) (iE : SExpr)
           (evalF_add_nat gDefs (F + 4) c1 _ _ _ _
             (evalF_add_nat gDefs (F + 4) c1 _ _ _ _ e1 e2) e3) e4) e5) e6]
   congr 1
-  simp only [onePrimeCost, FormalRV.QParamSpec.Grover.cost_add_eq]
+  simp only [onePrimeCost, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq]
   omega
 
 theorem pAtN_ge_two (i : Nat) : 2 ≤ pAtN i := by
@@ -1759,7 +1740,7 @@ theorem cliffOnePrime_app_value (F : Nat) (c : Ctx) (iE : SExpr)
           (evalF_add_nat gDefs (F + 6) c1 _ _ _ _
             (evalF_add_nat gDefs (F + 6) c1 _ _ _ _ e1 e2) e3) e4) e5) e6]
   congr 1
-  simp only [onePrimeCost, FormalRV.QParamSpec.Grover.cost_add_eq]
+  simp only [onePrimeCost, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq]
   omega
 
 
@@ -1792,7 +1773,7 @@ theorem onePrimeCost_t_eq (W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
        pm1v pmodv t1v t3cv t3bv t4v tanf tbar).t
       = 7 * (onePrimeCost W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
                pm1v pmodv t1v t3cv t3bv t4v tanf tbar).toff := by
-  simp only [onePrimeCost, FormalRV.QParamSpec.Grover.cost_add_eq]
+  simp only [onePrimeCost, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq]
   rw [l1Total_t_eq, l2Total_t_eq, l3Total_t, l4Total_t_eq, u3Total_t_eq, u2Total_t_eq]
   ring
 
@@ -1803,7 +1784,7 @@ theorem onePrimeCost_rot_eq (W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
     pm1v pmodv t1v t3cv t3bv t4v : Nat) (tanf tbar : Nat → Nat) :
     (onePrimeCost W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
        pm1v pmodv t1v t3cv t3bv t4v tanf tbar).rot = 0 := by
-  simp only [onePrimeCost, FormalRV.QParamSpec.Grover.cost_add_eq]
+  simp only [onePrimeCost, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq]
   rw [l1Total_rot_eq, l2Total_rot_eq, l3Total_rot, l4Total_rot_eq, u3Total_rot_eq,
       u2Total_rot_eq]
 

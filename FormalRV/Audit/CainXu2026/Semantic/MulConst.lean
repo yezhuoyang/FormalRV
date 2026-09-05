@@ -4,7 +4,7 @@
   ⚠⚠ **THE MATHEMATICS IS NOT HERE — IT IS SHARED, AND DELIBERATELY.**  Both blocks are declared by
   `60_GE2021.prog` too, with the SAME `assumes`/`ensures`, and their entire 13-gadget dependency
   closure is identical in the two files (measured; the one textual difference is a line break in
-  `accYSwapG`'s header).  `FormalRV.QParamSpec.Corpus.MulConstBasis` carries the algorithm — the
+  `accYSwapG`'s header).  `FormalRV.QParamSpec.Basis.MulConstBasis` carries the algorithm — the
   masked flip, the controlled constant add, the multiply-accumulate fold, the XOR swap, and the
   modular-inverse cancellation — so this file is ONE of the two instantiations rather than one of
   two copies.
@@ -21,7 +21,7 @@
   No `sorry`, no `axiom`, no `native_decide`.
 -/
 import FormalRV.Audit.CainXu2026.Semantic.SmallRows
-import FormalRV.QParamSpec.Corpus.MulConstBasis
+import FormalRV.QParamSpec.Basis.MulConstBasis
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -33,9 +33,9 @@ open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
-open FormalRV.QParamSpec.CorpusRail
-open FormalRV.QParamSpec.CorpusRelocAdder
-open FormalRV.QParamSpec.CorpusMulConst
+open FormalRV.QParamSpec.BasisRail
+open FormalRV.QParamSpec.BasisRelocAdder
+open FormalRV.QParamSpec.BasisMulConst
 open FormalRV.QParam (elabAt)
 open FormalRV.Framework.BaseCom
 

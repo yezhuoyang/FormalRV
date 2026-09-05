@@ -238,7 +238,7 @@ every `∀ j` side-condition vacuous.
 
 ## §0.11 The two "claimed by no block" `_correct` theorems are benign
 
-`condAdd_shape_correct` and `revSwap_shape_correct` (`Corpus/Shor/Proof.lean`) both take
+`condAdd_shape_correct` and `revSwap_shape_correct` (`Audit/Vanilla/Proof.lean`) both take
 `b : SpecBlock` **abstractly**, with hypotheses pinning its fields, and have 4 call sites each.
 They are the parametric-shape-driver case the survey warns is "fine". No action.
 

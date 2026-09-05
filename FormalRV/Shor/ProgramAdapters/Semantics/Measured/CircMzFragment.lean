@@ -1373,6 +1373,15 @@ theorem eval_cons_of_avoids {x : String} :
             | some p => p.2 (i.eval env aenv)
             | none => 0)
       rw [ih hi env aenv v]
+  -- ★ A RECORD BAND (`GExpr.recBand`, `00_GRAMMAR.md` §7) transfers like every other node: its
+  --   three index expressions are the only things it reads from `env`, and the register contents
+  --   come from `aenv`, which this lemma does not move.
+  | recBand lo hi st ihlo ihhi ihst =>
+      intro h env aenv v
+      simp only [AvoidsVar, GExpr.freeVars, List.mem_append, not_or] at h
+      show decodeRecBand (recRegsOf aenv) (lo.eval _ aenv) (hi.eval _ aenv) (st.eval _ aenv)
+          = decodeRecBand (recRegsOf aenv) (lo.eval _ aenv) (hi.eval _ aenv) (st.eval _ aenv)
+      rw [ihlo h.1.1 env aenv v, ihhi h.1.2 env aenv v, ihst h.2 env aenv v]
 
 /-- Two binders deep, which is how far every gadget in this development nests. -/
 theorem eval_cons2_of_avoids {x y : String} (e : GExpr) (hx : AvoidsVar e x) (hy : AvoidsVar e y)

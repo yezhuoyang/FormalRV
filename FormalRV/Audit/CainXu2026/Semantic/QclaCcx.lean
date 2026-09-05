@@ -13,7 +13,7 @@ open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
-open FormalRV.QParamSpec.CorpusRail
+open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam (elabAt)
 open FormalRV.Framework.BaseCom
 
@@ -239,23 +239,6 @@ theorem qclaInitG_correct (F dim n qa qb st qz : Nat) (c : Ctx)
     rw [ccxBand_fold_eq qa st qb st (qz+1) 1 n hst hst (by omega) hab haz' hbz'
           ju jv jz n (le_refl n)]
 
-theorem qclaInitG_spec_is_about_the_parsed_call (F dim n qa qb st qz : Nat) (c : Ctx)
-    (hn : c.lookupVar "n" = ((n : ℕ) : ℂ)) (hqa : c.lookupVar "qa" = ((qa : ℕ) : ℂ))
-    (hqb : c.lookupVar "qb" = ((qb : ℕ) : ℂ)) (hsv : c.lookupVar "st" = ((st : ℕ) : ℂ))
-    (hqz : c.lookupVar "qz" = ((qz : ℕ) : ℂ)) (hst : 0 < st)
-    (hab : ∀ i, i < n → ∀ j, j < n → qa + st * i ≠ qb + st * j)
-    (haz : ∀ i, i < n → ∀ j, j < n → qa + st * i ≠ qz + j + 1)
-    (hbz : ∀ i, i < n → ∀ j, j < n → qb + st * i ≠ qz + j + 1)
-    (hda : qa + st * n ≤ dim) (hdb : qb + st * n ≤ dim) (hdz : qz + n + 1 ≤ dim)
-    (G : Nat) (env venv : List (String × Nat)) :
-    ∃ C : BaseCom dim,
-      (elabAt cxGadgets [] (G+3) env
-          (Circ.call "qclaInitG" [GExpr.lit n, GExpr.lit qa, GExpr.lit qb, GExpr.lit st,
-            GExpr.lit qz] MapExpr.idM)).toBaseCom [] dim venv 0 = some C
-      ∧ specTriple cxInitGReq cxDefs ((F+1) + (n+1)) c dim C :=
-  ⟨_, qclaInitG_lower dim n qa qb st qz G env venv,
-     qclaInitG_correct F dim n qa qb st qz c hn hqa hqb hsv hqz hst hab haz hbz hda hdb hdz⟩
-
 /-- ⚠⚠ ANTI-VACUITY.  THREE `∀/∀` disjointness hypotheses at once is exactly the shape that can be
 quietly unsatisfiable.  Discharged at `qa = 0, qb = 1, st = 2, qz = 9`: the two control bands
 INTERLEAVE on the even/odd wires below 6 and the target band sits at `10,11,12`. -/
@@ -266,12 +249,12 @@ theorem qclaInitG_is_satisfiable :
           MapExpr.idM)).toBaseCom [] 16 [] 0 = some C
       ∧ specTriple cxInitGReq cxDefs ((0+1) + (3+1))
           (ctxOf cxInitGReq 16 [("n",3),("qa",0),("qb",1),("st",2),("qz",9)]) 16 C :=
-  qclaInitG_spec_is_about_the_parsed_call 0 16 3 0 1 2 9 _
+  ⟨_, qclaInitG_lower 16 3 0 1 2 9 0 [] [], qclaInitG_correct 0 16 3 0 1 2 9 _
     (by simp [ctxOf, natEnv, Ctx.lookupVar]) (by simp [ctxOf, natEnv, Ctx.lookupVar])
     (by simp [ctxOf, natEnv, Ctx.lookupVar]) (by simp [ctxOf, natEnv, Ctx.lookupVar])
     (by simp [ctxOf, natEnv, Ctx.lookupVar]) (by omega)
     (by intro i hi j hj; omega) (by intro i hi j hj; omega) (by intro i hi j hj; omega)
-    (by omega) (by omega) (by omega) 0 [] []
+    (by omega) (by omega) (by omega)⟩
 
 /-! ## §9 `qclaMask` — the SECOND CCX row, on the same fold at different strides
 

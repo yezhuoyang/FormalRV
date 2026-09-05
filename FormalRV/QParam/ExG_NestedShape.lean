@@ -81,6 +81,7 @@
   `Circ.denote`, `Circ.applyNat`, `dSem`, `Circ.runAt`, `toEGate`, `Circ.toGate`, `toGate!`,
   `Circ.toBaseCom!`, `denoteU`, `nd_eval`, `flatC` appear nowhere below except in this header.
 -/
+import FormalRV.Core.FoldMax
 import FormalRV.QParam.Elab
 import FormalRV.QParam.Unitary
 import FormalRV.QParam.Ex1_ParallelH
@@ -952,12 +953,7 @@ theorem foldl_modify_cases (v : Nat) : ∀ (s : List Nat) (arr : Array Nat) (q :
 
 /-! #### `foldl max` — the "latest wire" the scheduler waits on -/
 
-theorem foldl_max_le (r : Nat → Nat) (B : Nat) (hle : ∀ q, r q ≤ B) :
-    ∀ (s : List Nat) (acc : Nat), acc ≤ B → s.foldl (fun m q => max m (r q)) acc ≤ B := by
-  intro s
-  induction s with
-  | nil => intro acc h; exact h
-  | cons a t ih => intro acc h; exact ih _ (max_le h (hle a))
+-- foldl_max_le: the ONE copy is FormalRV.Core.foldl_max_le (Core/FoldMax.lean); the globally-bounded shape is foldl_max_le_of_forall.
 
 theorem le_foldl_max (r : Nat → Nat) : ∀ (s : List Nat) (acc : Nat),
     acc ≤ s.foldl (fun m q => max m (r q)) acc := by
@@ -980,7 +976,7 @@ theorem mem_le_foldl_max (r : Nat → Nat) : ∀ (s : List Nat) (acc q : Nat), q
 /-- The ready-time the scheduler reads is exactly the shared wire's, when it dominates. -/
 theorem foldl_max_eq (r : Nat → Nat) (w : Nat) (hle : ∀ q, r q ≤ r w) (s : List Nat)
     (hw : w ∈ s) : s.foldl (fun m q => max m (r q)) 0 = r w :=
-  Nat.le_antisymm (foldl_max_le r (r w) hle s 0 (Nat.zero_le _))
+  Nat.le_antisymm (FormalRV.Core.foldl_max_le_of_forall r (r w) hle s 0 (Nat.zero_le _))
     (mem_le_foldl_max r s 0 w hw)
 
 /-! #### ★★ THE SERIALISATION RULE -/
@@ -1487,7 +1483,7 @@ end FormalRV.QParam.ExG
 #verify_clean FormalRV.QParam.ExG.foldl_modify_notMem
 #verify_clean FormalRV.QParam.ExG.foldl_modify_mem
 #verify_clean FormalRV.QParam.ExG.foldl_modify_cases
-#verify_clean FormalRV.QParam.ExG.foldl_max_le
+#verify_clean FormalRV.Core.foldl_max_le
 #verify_clean FormalRV.QParam.ExG.le_foldl_max
 #verify_clean FormalRV.QParam.ExG.mem_le_foldl_max
 #verify_clean FormalRV.QParam.ExG.foldl_max_eq

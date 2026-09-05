@@ -204,6 +204,97 @@ theorem tBlock_branch_10 (n : Nat) (P : PauliProduct)
     linear_combination ((Complex.I + 1)
       * (ψ (lowBits n m) + ((axisMat n P).mulVec ψ) (lowBits n m)) / 2) * h45
 
+/-! ### ⚠⚠ THE TWO `X`-ON-THE-`a=1`-BRANCH CASES — what the EMITTER does, not what `lowerRot` does.
+
+`lowerRot`'s π/8 arm measures a TWISTED basis on the `a = 1` branch (`measureSel [c] (Y | X)`), which
+is what `tBlock_branch_10`/`_11` above are about.  `CoherentPPM`'s `injectTRot` cannot express that —
+the parametric AST has `cond` but no negated `cond`, so it cannot select between two axes — and it
+measures `X` on BOTH branches instead, repairing the difference with a gated `quarterRot`.
+
+★ THE REPAIR IS NECESSARY, AND THESE TWO LEMMAS ARE WHY: measuring `X` on the `a = 1` branch lands
+on `rotOf (−π/8)`, the rotation with the WRONG SIGN.  Composing with the gated π/4 gives
+`exp(+iπP/8)·exp(−iπP/4) = exp(−iπP/8)`, which is the intended rotation — so the emitter's extra
+gadget is not redundancy, it is the correction for this sign. -/
+
+/-- **Branch (a=1, b=0), X-destruction** — the emitter's route.  ⚠ `rotOf (−π/8)`: the sign is
+INVERTED relative to `tBlock_branch_00`, and that inversion is exactly what the gated `quarterRot`
+repairs. -/
+theorem tBlock_branch_10_X (n : Nat) (P : PauliProduct)
+    (hs : sortedStrict P = true) (hw : PauliProduct.width P ≤ n)
+    (hk : ∀ f ∈ P, f.kind = PKind.z ∨ f.kind = PKind.x)
+    (ψ : Fin (2 ^ n) → ℂ) :
+    (projHalf (axisMat (n + 1) [(⟨n, .x⟩ : PFactor)]) false).mulVec
+      ((projHalf (axisMat (n + 1) (P ++ [⟨n, .z⟩])) true).mulVec
+        (tensorHigh n 1 (phaseC (Real.pi / 4)) ψ))
+      = ((2⁻¹ : ℂ) * phaseC (Real.pi / 8))
+          • tensorHigh n 1 1 ((rotOf (-(Real.pi / 8)) (axisMat n P)).mulVec ψ) := by
+  have h1 : (projHalf (axisMat (n + 1) (P ++ [⟨n, .z⟩])) true).mulVec
+      (tensorHigh n 1 (phaseC (Real.pi / 4)) ψ)
+      = (2⁻¹ : ℂ) • (tensorHigh n 1 (phaseC (Real.pi / 4)) ψ
+          - tensorHigh n 1 (-(phaseC (Real.pi / 4)))
+              ((axisMat n P).mulVec ψ)) := by
+    rw [projHalf_mulVec, mulVec_joint_tensorHigh n P hs hw hk]
+    simp [sub_eq_add_neg]
+  rw [h1, projHalf_mulVec, Matrix.mulVec_smul, Matrix.mulVec_sub,
+      mulVec_xn_tensorHigh, mulVec_xn_tensorHigh, rotOf,
+      Matrix.sub_mulVec, smul_mulVec, smul_mulVec, Matrix.one_mulVec]
+  funext m
+  simp only [Pi.smul_apply, Pi.add_apply, smul_eq_mul, Bool.false_eq_true,
+    if_false, one_smul, Pi.sub_apply, tensorHigh]
+  rw [phaseC_eq, phaseC_eq, Real.cos_neg, Real.sin_neg,
+      show Real.pi / 4 = 2 * (Real.pi / 8) from by ring,
+      Real.cos_two_mul, Real.sin_two_mul]
+  have hpy : Complex.sin ((Real.pi : ℂ) * (1 / 8)) ^ 2
+      = 1 - Complex.cos ((Real.pi : ℂ) * (1 / 8)) ^ 2 := by
+    linear_combination Complex.sin_sq_add_cos_sq ((Real.pi : ℂ) * (1 / 8))
+  by_cases h : (m : Nat).testBit n <;>
+    simp only [h, if_true] <;>
+    push_cast <;>
+    ring_nf <;>
+    simp only [Complex.I_sq, hpy] <;>
+    ring
+
+/-- **Branch (a=1, b=1), X-destruction** — same inverted sign, with the `P` the emitted
+`correct` fixes. -/
+theorem tBlock_branch_11_X (n : Nat) (P : PauliProduct)
+    (hs : sortedStrict P = true) (hw : PauliProduct.width P ≤ n)
+    (hk : ∀ f ∈ P, f.kind = PKind.z ∨ f.kind = PKind.x)
+    (ψ : Fin (2 ^ n) → ℂ) :
+    (projHalf (axisMat (n + 1) [(⟨n, .x⟩ : PFactor)]) true).mulVec
+      ((projHalf (axisMat (n + 1) (P ++ [⟨n, .z⟩])) true).mulVec
+        (tensorHigh n 1 (phaseC (Real.pi / 4)) ψ))
+      = (-(2⁻¹ : ℂ) * phaseC (Real.pi / 8))
+          • tensorHigh n 1 (-1)
+              ((axisMat n P).mulVec
+                ((rotOf (-(Real.pi / 8)) (axisMat n P)).mulVec ψ)) := by
+  have h1 : (projHalf (axisMat (n + 1) (P ++ [⟨n, .z⟩])) true).mulVec
+      (tensorHigh n 1 (phaseC (Real.pi / 4)) ψ)
+      = (2⁻¹ : ℂ) • (tensorHigh n 1 (phaseC (Real.pi / 4)) ψ
+          - tensorHigh n 1 (-(phaseC (Real.pi / 4)))
+              ((axisMat n P).mulVec ψ)) := by
+    rw [projHalf_mulVec, mulVec_joint_tensorHigh n P hs hw hk]
+    simp [sub_eq_add_neg]
+  rw [h1, projHalf_mulVec, Matrix.mulVec_smul, Matrix.mulVec_sub,
+      mulVec_xn_tensorHigh, mulVec_xn_tensorHigh, rotOf,
+      Matrix.sub_mulVec, smul_mulVec, smul_mulVec, Matrix.one_mulVec,
+      Matrix.mulVec_sub, Matrix.mulVec_smul, Matrix.mulVec_smul,
+      Matrix.mulVec_mulVec, axisMat_mul_self, Matrix.one_mulVec]
+  funext m
+  simp only [Pi.smul_apply, Pi.add_apply, smul_eq_mul,
+    Pi.sub_apply, tensorHigh]
+  rw [phaseC_eq, phaseC_eq, Real.cos_neg, Real.sin_neg,
+      show Real.pi / 4 = 2 * (Real.pi / 8) from by ring,
+      Real.cos_two_mul, Real.sin_two_mul]
+  have hpy : Complex.sin ((Real.pi : ℂ) * (1 / 8)) ^ 2
+      = 1 - Complex.cos ((Real.pi : ℂ) * (1 / 8)) ^ 2 := by
+    linear_combination Complex.sin_sq_add_cos_sq ((Real.pi : ℂ) * (1 / 8))
+  by_cases h : (m : Nat).testBit n <;>
+    simp only [h, if_true] <;>
+    push_cast <;>
+    ring_nf <;>
+    simp only [Complex.I_sq, hpy] <;>
+    ring
+
 /-- **Branch (a=1, c=1)**: joint outcome `−1`, Y-destruction outcome `−1` —
 the data holds `P·e^{−iπ/8 P}ψ` (the `correct [c_b] P` fixes it),
 ancilla `|−y⟩`. -/

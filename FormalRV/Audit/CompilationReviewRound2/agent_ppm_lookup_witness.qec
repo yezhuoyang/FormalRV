@@ -1,0 +1,515 @@
+params  d, W, addrBase, ancBase, posBase, posStride, ctlW
+witness d=2, W=1, addrBase=0, ancBase=2, posBase=4, posStride=1, ctlW=5, segLen=1, segStride=0, base=0, tOff=0, cb=6, dim=9, T[0]=0, T[1]=0, T[2]=0, T[3]=0
+
+codes:
+  Surface [[9,1,3]]:
+    stab    X[1]X[2]
+    stab    X[0]X[1]X[3]X[4]
+    stab    X[4]X[5]X[7]X[8]
+    stab    X[6]X[7]
+    stab    Z[0]Z[3]
+    stab    Z[1]Z[2]Z[4]Z[5]
+    stab    Z[3]Z[4]Z[6]Z[7]
+    stab    Z[5]Z[8]
+    logX[0] X[0]X[3]X[6]
+    logZ[0] Z[0]Z[1]Z[2]
+  merged2 [[18,1,3]]
+  merged3 [[27,2,3]]
+  merged4 [[36,3,3]]
+
+gadget unaryQROMSegCoh[LogicData: 46, c: (2^(d - 1 + 1) - 1)*(W*168 + 2256)*39 + (2^(d - 1 + 1) - 1)*(W*9 + 120)*41 + (W - 1)*531 + 56010, ancilla: W*18 + 243](d, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ctlW, base, tOff, cb, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[ctlW + 1] LogicData, Surface[21 + (2^(d - 1 + 1) - 1)*(39 + W*3) + 3 + (2^(d - 1 + 1) - 1)*(39 + W*3) + 15 + W*3] LogicalAncilla):
+  for 0 <= rv_g0 < 1 - (1 - d):
+    alloc LogicalAncilla[0,1)
+    prepare |Y+> -> LogicalAncilla[0,1)
+    alloc ancilla[0,5)
+    merged2 LogicDataMerged0 = merge Z[LogicData[rv_database + ancBase + (d - 1)][0]] Z[LogicalAncilla[0][0]] with ancilla[0,5)
+    extract LogicDataMerged0[0][0] rounds=3 -> syndrome[0,48)
+    decode rounds=3 syndrome[0,48)
+    Z[LogicData[rv_database + ancBase + (d - 1)][0]] Z[LogicalAncilla[0][0]] = split LogicDataMerged0
+    measure X[LogicalAncilla[0][0]] -> c[0,3)
+    decode rounds=3 c[0,3)
+    frame on seam Z[LogicData[rv_database + ancBase + (d - 1)][0]]
+    frame on c[0,3) Z[LogicData[rv_database + ancBase + (d - 1)][0]]
+    alloc LogicalAncilla[1,2)
+    prepare |Y+> -> LogicalAncilla[1,2)
+    alloc ancilla[5,10)
+    merged2 LogicDataMerged1 = merge X[LogicData[rv_database + ancBase + (d - 1)][0]] Z[LogicalAncilla[1][0]] with ancilla[5,10)
+    extract LogicDataMerged1[0][0] rounds=3 -> syndrome[48,96)
+    decode rounds=3 syndrome[48,96)
+    X[LogicData[rv_database + ancBase + (d - 1)][0]] Z[LogicalAncilla[1][0]] = split LogicDataMerged1
+    measure X[LogicalAncilla[1][0]] -> c[3,6)
+    decode rounds=3 c[3,6)
+    frame on seam X[LogicData[rv_database + ancBase + (d - 1)][0]]
+    frame on c[3,6) X[LogicData[rv_database + ancBase + (d - 1)][0]]
+    frame Z[LogicData[rv_database + ancBase + (d - 1)][0]]
+    alloc LogicalAncilla[2,3)
+    1 magic |T> -> LogicalAncilla[2,3)
+    alloc ancilla[10,15)
+    merged2 LogicDataMerged2 = merge Z[LogicData[rv_database + ctlW][0]] Z[LogicalAncilla[2][0]] with ancilla[10,15)
+    extract LogicDataMerged2[0][0] rounds=3 -> syndrome[96,144)
+    decode rounds=3 syndrome[96,144)
+    Z[LogicData[rv_database + ctlW][0]] Z[LogicalAncilla[2][0]] = split LogicDataMerged2
+    measure X[LogicalAncilla[2][0]] -> c[6,9)
+    decode rounds=3 c[6,9)
+    frame on c[6,9) Z[LogicData[rv_database + ctlW][0]]
+    when seam:
+      alloc LogicalAncilla[3,4)
+      prepare |Y+> -> LogicalAncilla[3,4)
+      alloc ancilla[15,20)
+      merged2 LogicDataMerged3 = merge Z[LogicData[rv_database + ctlW][0]] Z[LogicalAncilla[3][0]] with ancilla[15,20)
+      extract LogicDataMerged3[0][0] rounds=3 -> syndrome[144,192)
+      decode rounds=3 syndrome[144,192)
+      Z[LogicData[rv_database + ctlW][0]] Z[LogicalAncilla[3][0]] = split LogicDataMerged3
+      measure X[LogicalAncilla[3][0]] -> c[9,12)
+      decode rounds=3 c[9,12)
+      frame on seam Z[LogicData[rv_database + ctlW][0]]
+      frame on c[9,12) Z[LogicData[rv_database + ctlW][0]]
+    alloc LogicalAncilla[4,5)
+    1 magic |T> -> LogicalAncilla[4,5)
+    alloc ancilla[20,25)
+    merged2 LogicDataMerged4 = merge Z[LogicData[rv_database + addrBase + (d - 1)][0]] Z[LogicalAncilla[4][0]] with ancilla[20,25)
+    extract LogicDataMerged4[0][0] rounds=3 -> syndrome[192,240)
+    decode rounds=3 syndrome[192,240)
+    Z[LogicData[rv_database + addrBase + (d - 1)][0]] Z[LogicalAncilla[4][0]] = split LogicDataMerged4
+    measure X[LogicalAncilla[4][0]] -> c[12,15)
+    decode rounds=3 c[12,15)
+    frame on c[12,15) Z[LogicData[rv_database + addrBase + (d - 1)][0]]
+    when seam:
+      alloc LogicalAncilla[5,6)
+      prepare |Y+> -> LogicalAncilla[5,6)
+      alloc ancilla[25,30)
+      merged2 LogicDataMerged5 = merge Z[LogicData[rv_database + addrBase + (d - 1)][0]] Z[LogicalAncilla[5][0]] with ancilla[25,30)
+      extract LogicDataMerged5[0][0] rounds=3 -> syndrome[240,288)
+      decode rounds=3 syndrome[240,288)
+      Z[LogicData[rv_database + addrBase + (d - 1)][0]] Z[LogicalAncilla[5][0]] = split LogicDataMerged5
+      measure X[LogicalAncilla[5][0]] -> c[15,18)
+      decode rounds=3 c[15,18)
+      frame on seam Z[LogicData[rv_database + addrBase + (d - 1)][0]]
+      frame on c[15,18) Z[LogicData[rv_database + addrBase + (d - 1)][0]]
+    alloc LogicalAncilla[6,7)
+    1 magic |T> -> LogicalAncilla[6,7)
+    alloc ancilla[30,35)
+    merged2 LogicDataMerged6 = merge Z[LogicData[rv_database + ancBase + (d - 1)][0]] Z[LogicalAncilla[6][0]] with ancilla[30,35)
+    extract LogicDataMerged6[0][0] rounds=3 -> syndrome[288,336)
+    decode rounds=3 syndrome[288,336)
+    Z[LogicData[rv_database + ancBase + (d - 1)][0]] Z[LogicalAncilla[6][0]] = split LogicDataMerged6
+    measure X[LogicalAncilla[6][0]] -> c[18,21)
+    decode rounds=3 c[18,21)
+    frame on c[18,21) Z[LogicData[rv_database + ancBase + (d - 1)][0]]
+    when seam:
+      alloc LogicalAncilla[7,8)
+      prepare |Y+> -> LogicalAncilla[7,8)
+      alloc ancilla[35,40)
+      merged2 LogicDataMerged7 = merge Z[LogicData[rv_database + ancBase + (d - 1)][0]] Z[LogicalAncilla[7][0]] with ancilla[35,40)
+      extract LogicDataMerged7[0][0] rounds=3 -> syndrome[336,384)
+      decode rounds=3 syndrome[336,384)
+      Z[LogicData[rv_database + ancBase + (d - 1)][0]] Z[LogicalAncilla[7][0]] = split LogicDataMerged7
+      measure X[LogicalAncilla[7][0]] -> c[21,24)
+      decode rounds=3 c[21,24)
+      frame on seam Z[LogicData[rv_database + ancBase + (d - 1)][0]]
+      frame on c[21,24) Z[LogicData[rv_database + ancBase + (d - 1)][0]]
+    alloc LogicalAncilla[8,9)
+    1 magic |T> -> LogicalAncilla[8,9)
+    alloc ancilla[40,48)
+    merged3 LogicDataMerged8 = merge Z[LogicData[rv_database + ctlW][0]] Z[LogicData[rv_database + addrBase + (d - 1)][0]] Z[LogicalAncilla[8][0]] with ancilla[40,48)
+    extract LogicDataMerged8[0][0] rounds=3 -> syndrome[384,456)
+    decode rounds=3 syndrome[384,456)
+    Z[LogicData[rv_database + ctlW][0]] Z[LogicData[rv_database + addrBase + (d - 1)][0]] Z[LogicalAncilla[8][0]] = split LogicDataMerged8
+    measure X[LogicalAncilla[8][0]] -> c[24,27)
+    decode rounds=3 c[24,27)
+    frame on c[24,27) Z[LogicData[rv_database + ctlW][0]] Z[LogicData[rv_database + addrBase + (d - 1)][0]]
+    when seam:
+      alloc LogicalAncilla[9,10)
+      prepare |Y+> -> LogicalAncilla[9,10)
+      alloc ancilla[48,56)
+      merged3 LogicDataMerged9 = merge Z[LogicData[rv_database + ctlW][0]] Z[LogicData[rv_database + addrBase + (d - 1)][0]] Z[LogicalAncilla[9][0]] with ancilla[48,56)
+      extract LogicDataMerged9[0][0] rounds=3 -> syndrome[456,528)
+      decode rounds=3 syndrome[456,528)
+      Z[LogicData[rv_database + ctlW][0]] Z[LogicData[rv_database + addrBase + (d - 1)][0]] Z[LogicalAncilla[9][0]] = split LogicDataMerged9
+      measure X[LogicalAncilla[9][0]] -> c[27,30)
+      decode rounds=3 c[27,30)
+      frame on seam Z[LogicData[rv_database + ctlW][0]] Z[LogicData[rv_database + addrBase + (d - 1)][0]]
+      frame on c[27,30) Z[LogicData[rv_database + ctlW][0]] Z[LogicData[rv_database + addrBase + (d - 1)][0]]
+    alloc LogicalAncilla[10,11)
+    prepare |Y+> -> LogicalAncilla[10,11)
+    alloc ancilla[56,64)
+    merged3 LogicDataMerged10 = merge Z[LogicData[rv_database + ctlW][0]] Z[LogicData[rv_database + addrBase + (d - 1)][0]] Z[LogicalAncilla[10][0]] with ancilla[56,64)
+    extract LogicDataMerged10[0][0] rounds=3 -> syndrome[528,600)
+    decode rounds=3 syndrome[528,600)
+    Z[LogicData[rv_database + ctlW][0]] Z[LogicData[rv_database + addrBase + (d - 1)][0]] Z[LogicalAncilla[10][0]] = split LogicDataMerged10
+    measure X[LogicalAncilla[10][0]] -> c[30,33)
+    decode rounds=3 c[30,33)
+    frame on seam Z[LogicData[rv_database + ctlW][0]] Z[LogicData[rv_database + addrBase + (d - 1)][0]]
+    frame on c[30,33) Z[LogicData[rv_database + ctlW][0]] Z[LogicData[rv_database + addrBase + (d - 1)][0]]
+    frame Z[LogicData[rv_database + ctlW][0]] Z[LogicData[rv_database + addrBase + (d - 1)][0]]
+    alloc LogicalAncilla[11,12)
+    1 magic |T> -> LogicalAncilla[11,12)
+    alloc ancilla[64,72)
+    merged3 LogicDataMerged11 = merge Z[LogicData[rv_database + ctlW][0]] Z[LogicData[rv_database + ancBase + (d - 1)][0]] Z[LogicalAncilla[11][0]] with ancilla[64,72)
+    extract LogicDataMerged11[0][0] rounds=3 -> syndrome[600,672)
+    decode rounds=3 syndrome[600,672)
+    Z[LogicData[rv_database + ctlW][0]] Z[LogicData[rv_database + ancBase + (d - 1)][0]] Z[LogicalAncilla[11][0]] = split LogicDataMerged11
+    measure X[LogicalAncilla[11][0]] -> c[33,36)
+    decode rounds=3 c[33,36)
+    frame on c[33,36) Z[LogicData[rv_database + ctlW][0]] Z[LogicData[rv_database + ancBase + (d - 1)][0]]
+    when seam:
+      alloc LogicalAncilla[12,13)
+      prepare |Y+> -> LogicalAncilla[12,13)
+      alloc ancilla[72,80)
+      merged3 LogicDataMerged12 = merge Z[LogicData[rv_database + ctlW][0]] Z[LogicData[rv_database + ancBase + (d - 1)][0]] Z[LogicalAncilla[12][0]] with ancilla[72,80)
+      extract LogicDataMerged12[0][0] rounds=3 -> syndrome[672,744)
+      decode rounds=3 syndrome[672,744)
+      Z[LogicData[rv_database + ctlW][0]] Z[LogicData[rv_database + ancBase + (d - 1)][0]] Z[LogicalAncilla[12][0]] = split LogicDataMerged12
+      measure X[LogicalAncilla[12][0]] -> c[36,39)
+      decode rounds=3 c[36,39)
+      frame on seam Z[LogicData[rv_database + ctlW][0]] Z[LogicData[rv_database + ancBase + (d - 1)][0]]
+      frame on c[36,39) Z[LogicData[rv_database + ctlW][0]] Z[LogicData[rv_database + ancBase + (d - 1)][0]]
+    alloc LogicalAncilla[13,14)
+    prepare |Y+> -> LogicalAncilla[13,14)
+    alloc ancilla[80,88)
+    merged3 LogicDataMerged13 = merge Z[LogicData[rv_database + ctlW][0]] Z[LogicData[rv_database + ancBase + (d - 1)][0]] Z[LogicalAncilla[13][0]] with ancilla[80,88)
+    extract LogicDataMerged13[0][0] rounds=3 -> syndrome[744,816)
+    decode rounds=3 syndrome[744,816)
+    Z[LogicData[rv_database + ctlW][0]] Z[LogicData[rv_database + ancBase + (d - 1)][0]] Z[LogicalAncilla[13][0]] = split LogicDataMerged13
+    measure X[LogicalAncilla[13][0]] -> c[39,42)
+    decode rounds=3 c[39,42)
+    frame on seam Z[LogicData[rv_database + ctlW][0]] Z[LogicData[rv_database + ancBase + (d - 1)][0]]
+    frame on c[39,42) Z[LogicData[rv_database + ctlW][0]] Z[LogicData[rv_database + ancBase + (d - 1)][0]]
+    frame Z[LogicData[rv_database + ctlW][0]] Z[LogicData[rv_database + ancBase + (d - 1)][0]]
+    alloc LogicalAncilla[14,15)
+    1 magic |T> -> LogicalAncilla[14,15)
+    alloc ancilla[88,96)
+    merged3 LogicDataMerged14 = merge Z[LogicData[rv_database + addrBase + (d - 1)][0]] Z[LogicData[rv_database + ancBase + (d - 1)][0]] Z[LogicalAncilla[14][0]] with ancilla[88,96)
+    extract LogicDataMerged14[0][0] rounds=3 -> syndrome[816,888)
+    decode rounds=3 syndrome[816,888)
+    Z[LogicData[rv_database + addrBase + (d - 1)][0]] Z[LogicData[rv_database + ancBase + (d - 1)][0]] Z[LogicalAncilla[14][0]] = split LogicDataMerged14
+    measure X[LogicalAncilla[14][0]] -> c[42,45)
+    decode rounds=3 c[42,45)
+    frame on c[42,45) Z[LogicData[rv_database + addrBase + (d - 1)][0]] Z[LogicData[rv_database + ancBase + (d - 1)][0]]
+    when seam:
+      alloc LogicalAncilla[15,16)
+      prepare |Y+> -> LogicalAncilla[15,16)
+      alloc ancilla[96,104)
+      merged3 LogicDataMerged15 = merge Z[LogicData[rv_database + addrBase + (d - 1)][0]] Z[LogicData[rv_database + ancBase + (d - 1)][0]] Z[LogicalAncilla[15][0]] with ancilla[96,104)
+      extract LogicDataMerged15[0][0] rounds=3 -> syndrome[888,960)
+      decode rounds=3 syndrome[888,960)
+      Z[LogicData[rv_database + addrBase + (d - 1)][0]] Z[LogicData[rv_database + ancBase + (d - 1)][0]] Z[LogicalAncilla[15][0]] = split LogicDataMerged15
+      measure X[LogicalAncilla[15][0]] -> c[45,48)
+      decode rounds=3 c[45,48)
+      frame on seam Z[LogicData[rv_database + addrBase + (d - 1)][0]] Z[LogicData[rv_database + ancBase + (d - 1)][0]]
+      frame on c[45,48) Z[LogicData[rv_database + addrBase + (d - 1)][0]] Z[LogicData[rv_database + ancBase + (d - 1)][0]]
+    alloc LogicalAncilla[16,17)
+    prepare |Y+> -> LogicalAncilla[16,17)
+    alloc ancilla[104,112)
+    merged3 LogicDataMerged16 = merge Z[LogicData[rv_database + addrBase + (d - 1)][0]] Z[LogicData[rv_database + ancBase + (d - 1)][0]] Z[LogicalAncilla[16][0]] with ancilla[104,112)
+    extract LogicDataMerged16[0][0] rounds=3 -> syndrome[960,1032)
+    decode rounds=3 syndrome[960,1032)
+    Z[LogicData[rv_database + addrBase + (d - 1)][0]] Z[LogicData[rv_database + ancBase + (d - 1)][0]] Z[LogicalAncilla[16][0]] = split LogicDataMerged16
+    measure X[LogicalAncilla[16][0]] -> c[48,51)
+    decode rounds=3 c[48,51)
+    frame on seam Z[LogicData[rv_database + addrBase + (d - 1)][0]] Z[LogicData[rv_database + ancBase + (d - 1)][0]]
+    frame on c[48,51) Z[LogicData[rv_database + addrBase + (d - 1)][0]] Z[LogicData[rv_database + ancBase + (d - 1)][0]]
+    frame Z[LogicData[rv_database + addrBase + (d - 1)][0]] Z[LogicData[rv_database + ancBase + (d - 1)][0]]
+    alloc LogicalAncilla[17,18)
+    1 magic |T> -> LogicalAncilla[17,18)
+    alloc ancilla[112,123)
+    merged4 LogicDataMerged17 = merge Z[LogicData[rv_database + ctlW][0]] Z[LogicData[rv_database + addrBase + (d - 1)][0]] Z[LogicData[rv_database + ancBase + (d - 1)][0]] Z[LogicalAncilla[17][0]] with ancilla[112,123)
+    extract LogicDataMerged17[0][0] rounds=3 -> syndrome[1032,1128)
+    decode rounds=3 syndrome[1032,1128)
+    Z[LogicData[rv_database + ctlW][0]] Z[LogicData[rv_database + addrBase + (d - 1)][0]] Z[LogicData[rv_database + ancBase + (d - 1)][0]] Z[LogicalAncilla[17][0]] = split LogicDataMerged17
+    measure X[LogicalAncilla[17][0]] -> c[51,54)
+    decode rounds=3 c[51,54)
+    frame on c[51,54) Z[LogicData[rv_database + ctlW][0]] Z[LogicData[rv_database + addrBase + (d - 1)][0]] Z[LogicData[rv_database + ancBase + (d - 1)][0]]
+    when seam:
+      alloc LogicalAncilla[18,19)
+      prepare |Y+> -> LogicalAncilla[18,19)
+      alloc ancilla[123,134)
+      merged4 LogicDataMerged18 = merge Z[LogicData[rv_database + ctlW][0]] Z[LogicData[rv_database + addrBase + (d - 1)][0]] Z[LogicData[rv_database + ancBase + (d - 1)][0]] Z[LogicalAncilla[18][0]] with ancilla[123,134)
+      extract LogicDataMerged18[0][0] rounds=3 -> syndrome[1128,1224)
+      decode rounds=3 syndrome[1128,1224)
+      Z[LogicData[rv_database + ctlW][0]] Z[LogicData[rv_database + addrBase + (d - 1)][0]] Z[LogicData[rv_database + ancBase + (d - 1)][0]] Z[LogicalAncilla[18][0]] = split LogicDataMerged18
+      measure X[LogicalAncilla[18][0]] -> c[54,57)
+      decode rounds=3 c[54,57)
+      frame on seam Z[LogicData[rv_database + ctlW][0]] Z[LogicData[rv_database + addrBase + (d - 1)][0]] Z[LogicData[rv_database + ancBase + (d - 1)][0]]
+      frame on c[54,57) Z[LogicData[rv_database + ctlW][0]] Z[LogicData[rv_database + addrBase + (d - 1)][0]] Z[LogicData[rv_database + ancBase + (d - 1)][0]]
+    alloc LogicalAncilla[19,20)
+    prepare |Y+> -> LogicalAncilla[19,20)
+    alloc ancilla[134,139)
+    merged2 LogicDataMerged19 = merge X[LogicData[rv_database + ancBase + (d - 1)][0]] Z[LogicalAncilla[19][0]] with ancilla[134,139)
+    extract LogicDataMerged19[0][0] rounds=3 -> syndrome[1224,1272)
+    decode rounds=3 syndrome[1224,1272)
+    X[LogicData[rv_database + ancBase + (d - 1)][0]] Z[LogicalAncilla[19][0]] = split LogicDataMerged19
+    measure X[LogicalAncilla[19][0]] -> c[57,60)
+    decode rounds=3 c[57,60)
+    frame on seam X[LogicData[rv_database + ancBase + (d - 1)][0]]
+    frame on c[57,60) X[LogicData[rv_database + ancBase + (d - 1)][0]]
+    alloc LogicalAncilla[20,21)
+    prepare |Y+> -> LogicalAncilla[20,21)
+    alloc ancilla[139,144)
+    merged2 LogicDataMerged20 = merge Z[LogicData[rv_database + ancBase + (d - 1)][0]] Z[LogicalAncilla[20][0]] with ancilla[139,144)
+    extract LogicDataMerged20[0][0] rounds=3 -> syndrome[1272,1320)
+    decode rounds=3 syndrome[1272,1320)
+    Z[LogicData[rv_database + ancBase + (d - 1)][0]] Z[LogicalAncilla[20][0]] = split LogicDataMerged20
+    measure X[LogicalAncilla[20][0]] -> c[60,63)
+    decode rounds=3 c[60,63)
+    frame on seam Z[LogicData[rv_database + ancBase + (d - 1)][0]]
+    frame on c[60,63) Z[LogicData[rv_database + ancBase + (d - 1)][0]]
+    unaryQROMSegCoh(d - 1, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ancBase + (d - 1), base + 2^(d - 1), tOff, cb, rv_database, 144, 21, 1320, 63, LogicData, LogicalAncilla)
+    alloc LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39) + 21,(2^(d - 1 + 1) - 1)*(W*3 + 39) + 22)
+    prepare |Y+> -> LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39) + 21,(2^(d - 1 + 1) - 1)*(W*3 + 39) + 22)
+    alloc ancilla[(2^(d - 1 + 1) - 1)*(W*18 + 243) + 144,(2^(d - 1 + 1) - 1)*(W*18 + 243) + 152)
+    merged3 LogicDataMerged21 = merge Z[LogicData[rv_database + ctlW][0]] X[LogicData[rv_database + ancBase + (d - 1)][0]] Z[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39) + 21][0]] with ancilla[(2^(d - 1 + 1) - 1)*(W*18 + 243) + 144,(2^(d - 1 + 1) - 1)*(W*18 + 243) + 152)
+    extract LogicDataMerged21[0][0] rounds=3 -> syndrome[(2^(d - 1 + 1) - 1)*(W*168 + 2256) + 1320,(2^(d - 1 + 1) - 1)*(W*168 + 2256) + 1392)
+    decode rounds=3 syndrome[(2^(d - 1 + 1) - 1)*(W*168 + 2256) + 1320,(2^(d - 1 + 1) - 1)*(W*168 + 2256) + 1392)
+    Z[LogicData[rv_database + ctlW][0]] X[LogicData[rv_database + ancBase + (d - 1)][0]] Z[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39) + 21][0]] = split LogicDataMerged21
+    measure X[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39) + 21][0]] -> c[(2^(d - 1 + 1) - 1)*(W*9 + 120) + 63,(2^(d - 1 + 1) - 1)*(W*9 + 120) + 66)
+    decode rounds=3 c[(2^(d - 1 + 1) - 1)*(W*9 + 120) + 63,(2^(d - 1 + 1) - 1)*(W*9 + 120) + 66)
+    frame on seam Z[LogicData[rv_database + ctlW][0]] X[LogicData[rv_database + ancBase + (d - 1)][0]]
+    frame on c[(2^(d - 1 + 1) - 1)*(W*9 + 120) + 63,(2^(d - 1 + 1) - 1)*(W*9 + 120) + 66) Z[LogicData[rv_database + ctlW][0]] X[LogicData[rv_database + ancBase + (d - 1)][0]]
+    alloc LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39) + 22,(2^(d - 1 + 1) - 1)*(W*3 + 39) + 23)
+    prepare |Y+> -> LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39) + 22,(2^(d - 1 + 1) - 1)*(W*3 + 39) + 23)
+    alloc ancilla[(2^(d - 1 + 1) - 1)*(W*18 + 243) + 152,(2^(d - 1 + 1) - 1)*(W*18 + 243) + 157)
+    merged2 LogicDataMerged22 = merge Z[LogicData[rv_database + ctlW][0]] Z[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39) + 22][0]] with ancilla[(2^(d - 1 + 1) - 1)*(W*18 + 243) + 152,(2^(d - 1 + 1) - 1)*(W*18 + 243) + 157)
+    extract LogicDataMerged22[0][0] rounds=3 -> syndrome[(2^(d - 1 + 1) - 1)*(W*168 + 2256) + 1392,(2^(d - 1 + 1) - 1)*(W*168 + 2256) + 1440)
+    decode rounds=3 syndrome[(2^(d - 1 + 1) - 1)*(W*168 + 2256) + 1392,(2^(d - 1 + 1) - 1)*(W*168 + 2256) + 1440)
+    Z[LogicData[rv_database + ctlW][0]] Z[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39) + 22][0]] = split LogicDataMerged22
+    measure X[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39) + 22][0]] -> c[(2^(d - 1 + 1) - 1)*(W*9 + 120) + 66,(2^(d - 1 + 1) - 1)*(W*9 + 120) + 69)
+    decode rounds=3 c[(2^(d - 1 + 1) - 1)*(W*9 + 120) + 66,(2^(d - 1 + 1) - 1)*(W*9 + 120) + 69)
+    frame on seam Z[LogicData[rv_database + ctlW][0]]
+    frame on c[(2^(d - 1 + 1) - 1)*(W*9 + 120) + 66,(2^(d - 1 + 1) - 1)*(W*9 + 120) + 69) Z[LogicData[rv_database + ctlW][0]]
+    frame Z[LogicData[rv_database + ctlW][0]]
+    alloc LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39) + 23,(2^(d - 1 + 1) - 1)*(W*3 + 39) + 24)
+    prepare |Y+> -> LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39) + 23,(2^(d - 1 + 1) - 1)*(W*3 + 39) + 24)
+    alloc ancilla[(2^(d - 1 + 1) - 1)*(W*18 + 243) + 157,(2^(d - 1 + 1) - 1)*(W*18 + 243) + 162)
+    merged2 LogicDataMerged23 = merge X[LogicData[rv_database + ancBase + (d - 1)][0]] Z[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39) + 23][0]] with ancilla[(2^(d - 1 + 1) - 1)*(W*18 + 243) + 157,(2^(d - 1 + 1) - 1)*(W*18 + 243) + 162)
+    extract LogicDataMerged23[0][0] rounds=3 -> syndrome[(2^(d - 1 + 1) - 1)*(W*168 + 2256) + 1440,(2^(d - 1 + 1) - 1)*(W*168 + 2256) + 1488)
+    decode rounds=3 syndrome[(2^(d - 1 + 1) - 1)*(W*168 + 2256) + 1440,(2^(d - 1 + 1) - 1)*(W*168 + 2256) + 1488)
+    X[LogicData[rv_database + ancBase + (d - 1)][0]] Z[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39) + 23][0]] = split LogicDataMerged23
+    measure X[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39) + 23][0]] -> c[(2^(d - 1 + 1) - 1)*(W*9 + 120) + 69,(2^(d - 1 + 1) - 1)*(W*9 + 120) + 72)
+    decode rounds=3 c[(2^(d - 1 + 1) - 1)*(W*9 + 120) + 69,(2^(d - 1 + 1) - 1)*(W*9 + 120) + 72)
+    frame on seam X[LogicData[rv_database + ancBase + (d - 1)][0]]
+    frame on c[(2^(d - 1 + 1) - 1)*(W*9 + 120) + 69,(2^(d - 1 + 1) - 1)*(W*9 + 120) + 72) X[LogicData[rv_database + ancBase + (d - 1)][0]]
+    frame X[LogicData[rv_database + ancBase + (d - 1)][0]]
+    unaryQROMSegCoh(d - 1, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ancBase + (d - 1), base, tOff, cb + 2^(d - 1) - 1, rv_database, (2^(d - 1 + 1) - 1)*(W*18 + 243) + 162, (2^(d - 1 + 1) - 1)*(W*3 + 39) + 24, (2^(d - 1 + 1) - 1)*(W*168 + 2256) + 1488, (2^(d - 1 + 1) - 1)*(W*9 + 120) + 72, LogicData, LogicalAncilla)
+    alloc LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 24,(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 25)
+    prepare |Y+> -> LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 24,(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 25)
+    alloc ancilla[(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 162,(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 170)
+    merged3 LogicDataMerged24 = merge Z[LogicData[rv_database + ctlW][0]] X[LogicData[rv_database + ancBase + (d - 1)][0]] Z[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 24][0]] with ancilla[(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 162,(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 170)
+    extract LogicDataMerged24[0][0] rounds=3 -> syndrome[(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 1488,(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 1560)
+    decode rounds=3 syndrome[(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 1488,(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 1560)
+    Z[LogicData[rv_database + ctlW][0]] X[LogicData[rv_database + ancBase + (d - 1)][0]] Z[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 24][0]] = split LogicDataMerged24
+    measure X[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 24][0]] -> c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 72,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 75)
+    decode rounds=3 c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 72,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 75)
+    frame on seam Z[LogicData[rv_database + ctlW][0]] X[LogicData[rv_database + ancBase + (d - 1)][0]]
+    frame on c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 72,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 75) Z[LogicData[rv_database + ctlW][0]] X[LogicData[rv_database + ancBase + (d - 1)][0]]
+    alloc LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 25,(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 26)
+    prepare |Y+> -> LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 25,(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 26)
+    alloc ancilla[(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 170,(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 175)
+    merged2 LogicDataMerged25 = merge Z[LogicData[rv_database + ctlW][0]] Z[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 25][0]] with ancilla[(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 170,(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 175)
+    extract LogicDataMerged25[0][0] rounds=3 -> syndrome[(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 1560,(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 1608)
+    decode rounds=3 syndrome[(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 1560,(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 1608)
+    Z[LogicData[rv_database + ctlW][0]] Z[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 25][0]] = split LogicDataMerged25
+    measure X[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 25][0]] -> c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 75,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 78)
+    decode rounds=3 c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 75,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 78)
+    frame on seam Z[LogicData[rv_database + ctlW][0]]
+    frame on c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 75,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 78) Z[LogicData[rv_database + ctlW][0]]
+    frame Z[LogicData[rv_database + ctlW][0]]
+    alloc LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 26,(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 27)
+    prepare |Y+> -> LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 26,(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 27)
+    alloc ancilla[(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 175,(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 180)
+    merged2 LogicDataMerged26 = merge X[LogicData[rv_database + ancBase + (d - 1)][0]] Z[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 26][0]] with ancilla[(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 175,(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 180)
+    extract LogicDataMerged26[0][0] rounds=3 -> syndrome[(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 1608,(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 1656)
+    decode rounds=3 syndrome[(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 1608,(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 1656)
+    X[LogicData[rv_database + ancBase + (d - 1)][0]] Z[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 26][0]] = split LogicDataMerged26
+    measure X[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 26][0]] -> c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 78,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 81)
+    decode rounds=3 c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 78,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 81)
+    frame on seam X[LogicData[rv_database + ancBase + (d - 1)][0]]
+    frame on c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 78,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 81) X[LogicData[rv_database + ancBase + (d - 1)][0]]
+    frame X[LogicData[rv_database + ancBase + (d - 1)][0]]
+    alloc LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 27,(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 28)
+    prepare |Y+> -> LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 27,(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 28)
+    alloc ancilla[(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 180,(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 185)
+    merged2 LogicDataMerged27 = merge Z[LogicData[rv_database + ancBase + (d - 1)][0]] Z[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 27][0]] with ancilla[(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 180,(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 185)
+    extract LogicDataMerged27[0][0] rounds=3 -> syndrome[(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 1656,(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 1704)
+    decode rounds=3 syndrome[(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 1656,(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 1704)
+    Z[LogicData[rv_database + ancBase + (d - 1)][0]] Z[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 27][0]] = split LogicDataMerged27
+    measure X[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 27][0]] -> c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 81,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 84)
+    decode rounds=3 c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 81,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 84)
+    frame on seam Z[LogicData[rv_database + ancBase + (d - 1)][0]]
+    frame on c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 81,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 84) Z[LogicData[rv_database + ancBase + (d - 1)][0]]
+    alloc LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 28,(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 29)
+    prepare |Y+> -> LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 28,(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 29)
+    alloc ancilla[(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 185,(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 190)
+    merged2 LogicDataMerged28 = merge X[LogicData[rv_database + ancBase + (d - 1)][0]] Z[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 28][0]] with ancilla[(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 185,(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 190)
+    extract LogicDataMerged28[0][0] rounds=3 -> syndrome[(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 1704,(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 1752)
+    decode rounds=3 syndrome[(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 1704,(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 1752)
+    X[LogicData[rv_database + ancBase + (d - 1)][0]] Z[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 28][0]] = split LogicDataMerged28
+    measure X[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 28][0]] -> c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 84,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 87)
+    decode rounds=3 c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 84,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 87)
+    frame on seam X[LogicData[rv_database + ancBase + (d - 1)][0]]
+    frame on c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 84,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 87) X[LogicData[rv_database + ancBase + (d - 1)][0]]
+    alloc LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 29,(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 30)
+    prepare |Y+> -> LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 29,(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 30)
+    alloc ancilla[(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 190,(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 195)
+    merged2 LogicDataMerged29 = merge Z[LogicData[rv_database + ancBase + (d - 1)][0]] Z[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 29][0]] with ancilla[(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 190,(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 195)
+    extract LogicDataMerged29[0][0] rounds=3 -> syndrome[(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 1752,(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 1800)
+    decode rounds=3 syndrome[(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 1752,(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 1800)
+    Z[LogicData[rv_database + ancBase + (d - 1)][0]] Z[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 29][0]] = split LogicDataMerged29
+    measure X[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 29][0]] -> c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 87,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 90)
+    decode rounds=3 c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 87,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 90)
+    frame on seam Z[LogicData[rv_database + ancBase + (d - 1)][0]]
+    frame on c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 87,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 90) Z[LogicData[rv_database + ancBase + (d - 1)][0]]
+    measure Z[LogicData[rv_database + ancBase + (d - 1)][0]] -> c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 90,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 93)
+    decode rounds=3 c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 90,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 93)
+    when c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 90,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 93):
+      alloc LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 30,(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 31)
+      prepare |Y+> -> LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 30,(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 31)
+      alloc ancilla[(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 195,(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 200)
+      merged2 LogicDataMerged30 = merge Z[LogicData[rv_database + addrBase + (d - 1)][0]] Z[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 30][0]] with ancilla[(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 195,(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 200)
+      extract LogicDataMerged30[0][0] rounds=3 -> syndrome[(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 1800,(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 1848)
+      decode rounds=3 syndrome[(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 1800,(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 1848)
+      Z[LogicData[rv_database + addrBase + (d - 1)][0]] Z[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 30][0]] = split LogicDataMerged30
+      measure X[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 30][0]] -> c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 93,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 96)
+      decode rounds=3 c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 93,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 96)
+      frame on seam Z[LogicData[rv_database + addrBase + (d - 1)][0]]
+      frame on c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 93,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 96) Z[LogicData[rv_database + addrBase + (d - 1)][0]]
+      alloc LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 31,(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 32)
+      prepare |Y+> -> LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 31,(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 32)
+      alloc ancilla[(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 200,(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 205)
+      merged2 LogicDataMerged31 = merge X[LogicData[rv_database + addrBase + (d - 1)][0]] Z[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 31][0]] with ancilla[(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 200,(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 205)
+      extract LogicDataMerged31[0][0] rounds=3 -> syndrome[(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 1848,(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 1896)
+      decode rounds=3 syndrome[(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 1848,(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 1896)
+      X[LogicData[rv_database + addrBase + (d - 1)][0]] Z[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 31][0]] = split LogicDataMerged31
+      measure X[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 31][0]] -> c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 96,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 99)
+      decode rounds=3 c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 96,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 99)
+      frame on seam X[LogicData[rv_database + addrBase + (d - 1)][0]]
+      frame on c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 96,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 99) X[LogicData[rv_database + addrBase + (d - 1)][0]]
+      alloc LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 32,(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 33)
+      prepare |Y+> -> LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 32,(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 33)
+      alloc ancilla[(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 205,(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 210)
+      merged2 LogicDataMerged32 = merge Z[LogicData[rv_database + addrBase + (d - 1)][0]] Z[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 32][0]] with ancilla[(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 205,(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 210)
+      extract LogicDataMerged32[0][0] rounds=3 -> syndrome[(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 1896,(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 1944)
+      decode rounds=3 syndrome[(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 1896,(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 1944)
+      Z[LogicData[rv_database + addrBase + (d - 1)][0]] Z[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 32][0]] = split LogicDataMerged32
+      measure X[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 32][0]] -> c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 99,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 102)
+      decode rounds=3 c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 99,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 102)
+      frame on seam Z[LogicData[rv_database + addrBase + (d - 1)][0]]
+      frame on c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 99,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 102) Z[LogicData[rv_database + addrBase + (d - 1)][0]]
+      alloc LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 33,(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 34)
+      prepare |Y+> -> LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 33,(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 34)
+      alloc ancilla[(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 210,(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 218)
+      merged3 LogicDataMerged33 = merge Z[LogicData[rv_database + ctlW][0]] X[LogicData[rv_database + addrBase + (d - 1)][0]] Z[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 33][0]] with ancilla[(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 210,(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 218)
+      extract LogicDataMerged33[0][0] rounds=3 -> syndrome[(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 1944,(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 2016)
+      decode rounds=3 syndrome[(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 1944,(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 2016)
+      Z[LogicData[rv_database + ctlW][0]] X[LogicData[rv_database + addrBase + (d - 1)][0]] Z[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 33][0]] = split LogicDataMerged33
+      measure X[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 33][0]] -> c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 102,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 105)
+      decode rounds=3 c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 102,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 105)
+      frame on seam Z[LogicData[rv_database + ctlW][0]] X[LogicData[rv_database + addrBase + (d - 1)][0]]
+      frame on c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 102,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 105) Z[LogicData[rv_database + ctlW][0]] X[LogicData[rv_database + addrBase + (d - 1)][0]]
+      alloc LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 34,(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 35)
+      prepare |Y+> -> LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 34,(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 35)
+      alloc ancilla[(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 218,(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 223)
+      merged2 LogicDataMerged34 = merge Z[LogicData[rv_database + ctlW][0]] Z[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 34][0]] with ancilla[(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 218,(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 223)
+      extract LogicDataMerged34[0][0] rounds=3 -> syndrome[(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 2016,(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 2064)
+      decode rounds=3 syndrome[(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 2016,(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 2064)
+      Z[LogicData[rv_database + ctlW][0]] Z[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 34][0]] = split LogicDataMerged34
+      measure X[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 34][0]] -> c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 105,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 108)
+      decode rounds=3 c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 105,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 108)
+      frame on seam Z[LogicData[rv_database + ctlW][0]]
+      frame on c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 105,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 108) Z[LogicData[rv_database + ctlW][0]]
+      frame Z[LogicData[rv_database + ctlW][0]]
+      alloc LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 35,(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 36)
+      prepare |Y+> -> LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 35,(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 36)
+      alloc ancilla[(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 223,(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 228)
+      merged2 LogicDataMerged35 = merge X[LogicData[rv_database + addrBase + (d - 1)][0]] Z[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 35][0]] with ancilla[(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 223,(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 228)
+      extract LogicDataMerged35[0][0] rounds=3 -> syndrome[(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 2064,(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 2112)
+      decode rounds=3 syndrome[(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 2064,(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 2112)
+      X[LogicData[rv_database + addrBase + (d - 1)][0]] Z[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 35][0]] = split LogicDataMerged35
+      measure X[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 35][0]] -> c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 108,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 111)
+      decode rounds=3 c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 108,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 111)
+      frame on seam X[LogicData[rv_database + addrBase + (d - 1)][0]]
+      frame on c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 108,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 111) X[LogicData[rv_database + addrBase + (d - 1)][0]]
+      frame X[LogicData[rv_database + addrBase + (d - 1)][0]]
+      alloc LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 36,(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 37)
+      prepare |Y+> -> LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 36,(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 37)
+      alloc ancilla[(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 228,(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 233)
+      merged2 LogicDataMerged36 = merge Z[LogicData[rv_database + addrBase + (d - 1)][0]] Z[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 36][0]] with ancilla[(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 228,(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 233)
+      extract LogicDataMerged36[0][0] rounds=3 -> syndrome[(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 2112,(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 2160)
+      decode rounds=3 syndrome[(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 2112,(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 2160)
+      Z[LogicData[rv_database + addrBase + (d - 1)][0]] Z[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 36][0]] = split LogicDataMerged36
+      measure X[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 36][0]] -> c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 111,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 114)
+      decode rounds=3 c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 111,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 114)
+      frame on seam Z[LogicData[rv_database + addrBase + (d - 1)][0]]
+      frame on c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 111,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 114) Z[LogicData[rv_database + addrBase + (d - 1)][0]]
+      alloc LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 37,(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 38)
+      prepare |Y+> -> LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 37,(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 38)
+      alloc ancilla[(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 233,(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 238)
+      merged2 LogicDataMerged37 = merge X[LogicData[rv_database + addrBase + (d - 1)][0]] Z[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 37][0]] with ancilla[(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 233,(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 238)
+      extract LogicDataMerged37[0][0] rounds=3 -> syndrome[(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 2160,(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 2208)
+      decode rounds=3 syndrome[(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 2160,(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 2208)
+      X[LogicData[rv_database + addrBase + (d - 1)][0]] Z[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 37][0]] = split LogicDataMerged37
+      measure X[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 37][0]] -> c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 114,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 117)
+      decode rounds=3 c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 114,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 117)
+      frame on seam X[LogicData[rv_database + addrBase + (d - 1)][0]]
+      frame on c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 114,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 117) X[LogicData[rv_database + addrBase + (d - 1)][0]]
+      alloc LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 38,(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 39)
+      prepare |Y+> -> LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 38,(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 39)
+      alloc ancilla[(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 238,(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 243)
+      merged2 LogicDataMerged38 = merge Z[LogicData[rv_database + addrBase + (d - 1)][0]] Z[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 38][0]] with ancilla[(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 238,(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + 243)
+      extract LogicDataMerged38[0][0] rounds=3 -> syndrome[(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 2208,(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 2256)
+      decode rounds=3 syndrome[(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 2208,(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + 2256)
+      Z[LogicData[rv_database + addrBase + (d - 1)][0]] Z[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 38][0]] = split LogicDataMerged38
+      measure X[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + 38][0]] -> c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 117,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 120)
+      decode rounds=3 c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 117,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 120)
+      frame on seam Z[LogicData[rv_database + addrBase + (d - 1)][0]]
+      frame on c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 117,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + 120) Z[LogicData[rv_database + addrBase + (d - 1)][0]]
+      frame X[LogicData[rv_database + ancBase + (d - 1)][0]]
+  for 0 <= rv_e0 < 1 - (1 - (1 - d)):
+    for 0 <= j < W:
+      for 0 <= rv_g3 < T[tOff + base]/2^(W - 1 - j)%2:
+        alloc LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + j*3 + 39,(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + j*3 + 40)
+        prepare |Y+> -> LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + j*3 + 39,(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + j*3 + 40)
+        alloc ancilla[(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + j*18 + 243,(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + j*18 + 251)
+        merged3 LogicDataMerged39 = merge Z[LogicData[rv_database + ctlW][0]] X[LogicData[rv_database + posBase + segStride*((W - 1 - j)/segLen) + posStride*((W - 1 - j)%segLen)][0]] Z[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + j*3 + 39][0]] with ancilla[(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + j*18 + 243,(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + j*18 + 251)
+        extract LogicDataMerged39[0][0] rounds=3 -> syndrome[(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + j*168 + 2256,(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + j*168 + 2328)
+        decode rounds=3 syndrome[(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + j*168 + 2256,(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + j*168 + 2328)
+        Z[LogicData[rv_database + ctlW][0]] X[LogicData[rv_database + posBase + segStride*((W - 1 - j)/segLen) + posStride*((W - 1 - j)%segLen)][0]] Z[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + j*3 + 39][0]] = split LogicDataMerged39
+        measure X[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + j*3 + 39][0]] -> c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + j*9 + 120,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + j*9 + 123)
+        decode rounds=3 c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + j*9 + 120,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + j*9 + 123)
+        frame on seam Z[LogicData[rv_database + ctlW][0]] X[LogicData[rv_database + posBase + segStride*((W - 1 - j)/segLen) + posStride*((W - 1 - j)%segLen)][0]]
+        frame on c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + j*9 + 120,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + j*9 + 123) Z[LogicData[rv_database + ctlW][0]] X[LogicData[rv_database + posBase + segStride*((W - 1 - j)/segLen) + posStride*((W - 1 - j)%segLen)][0]]
+        alloc LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + j*3 + 40,(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + j*3 + 41)
+        prepare |Y+> -> LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + j*3 + 40,(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + j*3 + 41)
+        alloc ancilla[(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + j*18 + 251,(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + j*18 + 256)
+        merged2 LogicDataMerged40 = merge Z[LogicData[rv_database + ctlW][0]] Z[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + j*3 + 40][0]] with ancilla[(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + j*18 + 251,(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + j*18 + 256)
+        extract LogicDataMerged40[0][0] rounds=3 -> syndrome[(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + j*168 + 2328,(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + j*168 + 2376)
+        decode rounds=3 syndrome[(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + j*168 + 2328,(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + j*168 + 2376)
+        Z[LogicData[rv_database + ctlW][0]] Z[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + j*3 + 40][0]] = split LogicDataMerged40
+        measure X[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + j*3 + 40][0]] -> c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + j*9 + 123,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + j*9 + 126)
+        decode rounds=3 c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + j*9 + 123,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + j*9 + 126)
+        frame on seam Z[LogicData[rv_database + ctlW][0]]
+        frame on c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + j*9 + 123,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + j*9 + 126) Z[LogicData[rv_database + ctlW][0]]
+        frame Z[LogicData[rv_database + ctlW][0]]
+        alloc LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + j*3 + 41,(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + j*3 + 42)
+        prepare |Y+> -> LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + j*3 + 41,(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + j*3 + 42)
+        alloc ancilla[(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + j*18 + 256,(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + j*18 + 261)
+        merged2 LogicDataMerged41 = merge X[LogicData[rv_database + posBase + segStride*((W - 1 - j)/segLen) + posStride*((W - 1 - j)%segLen)][0]] Z[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + j*3 + 41][0]] with ancilla[(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + j*18 + 256,(2^(d - 1 + 1) - 1)*(W*18 + 243)*2 + j*18 + 261)
+        extract LogicDataMerged41[0][0] rounds=3 -> syndrome[(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + j*168 + 2376,(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + j*168 + 2424)
+        decode rounds=3 syndrome[(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + j*168 + 2376,(2^(d - 1 + 1) - 1)*(W*168 + 2256)*2 + j*168 + 2424)
+        X[LogicData[rv_database + posBase + segStride*((W - 1 - j)/segLen) + posStride*((W - 1 - j)%segLen)][0]] Z[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + j*3 + 41][0]] = split LogicDataMerged41
+        measure X[LogicalAncilla[(2^(d - 1 + 1) - 1)*(W*3 + 39)*2 + j*3 + 41][0]] -> c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + j*9 + 126,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + j*9 + 129)
+        decode rounds=3 c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + j*9 + 126,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + j*9 + 129)
+        frame on seam X[LogicData[rv_database + posBase + segStride*((W - 1 - j)/segLen) + posStride*((W - 1 - j)%segLen)][0]]
+        frame on c[(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + j*9 + 126,(2^(d - 1 + 1) - 1)*(W*9 + 120)*2 + j*9 + 129) X[LogicData[rv_database + posBase + segStride*((W - 1 - j)/segLen) + posStride*((W - 1 - j)%segLen)][0]]
+        frame X[LogicData[rv_database + posBase + segStride*((W - 1 - j)/segLen) + posStride*((W - 1 - j)%segLen)][0]]
+      for 0 <= rv_e3 < 1 - T[tOff + base]/2^(W - 1 - j)%2:
+        skip
+
+gadget unaryQROMCoh[LogicData: 46, c: (2^(d - 1 + 1) - 1)*(W*168 + 2256)*39 + (2^(d - 1 + 1) - 1)*(W*9 + 120)*41 + (W - 1)*531 + 56010, ancilla: W*18 + 243](d, W, addrBase, ancBase, posBase, posStride, ctlW, base, tOff, cb, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[ctlW + 1] LogicData, Surface[21 + (2^(d - 1 + 1) - 1)*(39 + W*3) + 3 + (2^(d - 1 + 1) - 1)*(39 + W*3) + 15 + W*3] LogicalAncilla):
+  unaryQROMSegCoh(d, W, addrBase, ancBase, posBase, posStride, W, 0, ctlW, base, tOff, cb, rv_database, 0, 0, 0, 0, LogicData, LogicalAncilla)
+
+program[LogicData: ctlW + 1, c: ctlW + (2^d - 1) + (2^(d - 1 + 1) - 1)*(W*168 + 2256)*39 + (2^(d - 1 + 1) - 1)*(W*9 + 120)*41 + (W - 1)*531 + 56011, ancilla: W*18 + 243] (Surface[ctlW + 1] LogicData, Surface[21 + (2^(d - 1 + 1) - 1)*(39 + W*3) + 3 + (2^(d - 1 + 1) - 1)*(39 + W*3) + 15 + W*3] LogicalAncilla):
+  frame X[LogicData[ctlW][0]]
+  unaryQROMCoh(d, W, addrBase, ancBase, posBase, posStride, ctlW, 0, 0, ctlW + 1, 0, 0, 0, 0, 0, LogicData, LogicalAncilla)
+
+resource { merges: 42, extracts: 42, decodes: 85, allocs: 84, magic: 7, frames: 91, ppmrots: 0, log_meas: 43, calls: 4, loops: 5, guards: 8, preps: 35 }

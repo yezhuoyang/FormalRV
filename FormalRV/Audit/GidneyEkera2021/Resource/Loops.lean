@@ -14,6 +14,7 @@
   that was asserted, refuted, and then re-closed by §17 against a MOVED artifact.
 -/
 import FormalRV.Audit.GidneyEkera2021.Resource.Status
+open FormalRV.QParamSpec.BasisCostAlgebra
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -235,7 +236,7 @@ theorem mulInPlaceConst_defines :
 `toffMulInPlace → toffMulAccConst → toffRelocAdder` evaluates in. -/
 
 /-- one `CX` per SET bit of `cst` in the low `n` positions — the bitmask loop. -/
-def cPrepCost (cst n : Nat) : Cost := { cliff := FormalRV.QParamSpec.Grover.popcN cst n }
+def cPrepCost (cst n : Nat) : Cost := { cliff := FormalRV.QParamSpec.BasisCostAlgebra.popcN cst n }
 
 def cxCascadeCost (n : Nat) : Cost := { cliff := n }
 
@@ -245,14 +246,14 @@ def accYSwapCost (n : Nat) : Cost := { cliff := 3 * n }
     `2 * popCount` in `cliffCtrlAddConst` comes from. -/
 def ctrlAddConstCost (bits cst : Nat) : Cost :=
   { t := 14 * bits, toff := 2 * bits,
-    cliff := 2 * FormalRV.QParamSpec.Grover.popcN cst bits + 4 * bits }
+    cliff := 2 * FormalRV.QParamSpec.BasisCostAlgebra.popcN cst bits + 4 * bits }
 
 /-- ★★ **THE NON-CONSTANT CELL, AS A ℕ.**  Trip `i` prepares `(cst·2^i) mod 2^bits`, so the
     Clifford count of `mulAccConst` is a Σ over a popcount whose ARGUMENT moves with the index.
     This is exactly the `.prog`'s `cliffMulAccConst`, spelled in ℕ. -/
 def mulAccCliffN (bits cst : Nat) : Nat :=
   ∑ i ∈ Finset.range bits,
-    (2 * FormalRV.QParamSpec.Grover.popcN ((cst * 2 ^ i) % 2 ^ bits) bits + 4 * bits)
+    (2 * FormalRV.QParamSpec.BasisCostAlgebra.popcN ((cst * 2 ^ i) % 2 ^ bits) bits + 4 * bits)
 
 def mulAccConstCost (bits cst : Nat) : Cost :=
   { t := 7 * (bits * (2 * bits)), toff := bits * (2 * bits), cliff := mulAccCliffN bits cst }
@@ -266,13 +267,13 @@ def mulInPlaceCost (bits cst cstInv : Nat) : Cost :=
 
 def addConstIntoCost (bits cst : Nat) : Cost :=
   { t := 14 * bits, toff := 2 * bits,
-    cliff := 2 * FormalRV.QParamSpec.Grover.popcN cst bits + 4 * bits }
+    cliff := 2 * FormalRV.QParamSpec.BasisCostAlgebra.popcN cst bits + 4 * bits }
 
 def cosetPrepCost (bits cm nn ninv kk : Nat) : Cost :=
   { t := 7 * (2 * (bits * (2 * bits)) + 2 * bits),
     toff := 2 * (bits * (2 * bits)) + 2 * bits,
     cliff := cm + mulInPlaceCliffN bits nn ninv
-             + (2 * FormalRV.QParamSpec.Grover.popcN kk bits + 4 * bits) }
+             + (2 * FormalRV.QParamSpec.BasisCostAlgebra.popcN kk bits + 4 * bits) }
 
 /-! ### §14d THE PRICING LEMMAS — on the ELABORATED CALL, six levels down
 
@@ -324,7 +325,7 @@ theorem cPrepMasked_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
       rfl
   show (elabAt geGadgets aenv (f + 2 + 2) eenv
     (Circ.call "cPrepMasked" [ctrlE, addBaseE, cstE, nE] m)).costN? 0 lenv aenv = _
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_call_forRange_sum
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_call_forRange_sum
     (genv := geGadgets) (aenv := aenv) eenv lenv (f + 2) hfind
     [ctrlE, addBaseE, cstE, nE] hm rfl hsub
     (fun k => ({ cliff := if Nat.testBit (cstE.eval eenv aenv) k then 1 else 0 } : Cost))
@@ -335,7 +336,7 @@ theorem cPrepMasked_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   simp only [Option.some_inj, cPrepCost, Cost.mk.injEq]
   refine ⟨by simp, by simp, ?_, by simp, by simp⟩
   simpa using
-    FormalRV.QParamSpec.Grover.sum_bitmask (cstE.eval eenv aenv) 1 (nE.eval eenv aenv)
+    FormalRV.QParamSpec.BasisCostAlgebra.sum_bitmask (cstE.eval eenv aenv) 1 (nE.eval eenv aenv)
 
 /-- ★ The SAME loop with `X` instead of `CX` — `addConstInto`'s constant is not controlled.
     ⚠ The two leaves are separate theorems on purpose: they price the same but they are different
@@ -378,7 +379,7 @@ theorem cPrepConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
       rfl
   show (elabAt geGadgets aenv (f + 2 + 2) eenv
     (Circ.call "cPrepConst" [addBaseE, cstE, nE] m)).costN? 0 lenv aenv = _
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_call_forRange_sum
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_call_forRange_sum
     (genv := geGadgets) (aenv := aenv) eenv lenv (f + 2) hfind
     [addBaseE, cstE, nE] hm rfl hsub
     (fun k => ({ cliff := if Nat.testBit (cstE.eval eenv aenv) k then 1 else 0 } : Cost))
@@ -389,7 +390,7 @@ theorem cPrepConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   simp only [Option.some_inj, cPrepCost, Cost.mk.injEq]
   refine ⟨by simp, by simp, ?_, by simp, by simp⟩
   simpa using
-    FormalRV.QParamSpec.Grover.sum_bitmask (cstE.eval eenv aenv) 1 (nE.eval eenv aenv)
+    FormalRV.QParamSpec.BasisCostAlgebra.sum_bitmask (cstE.eval eenv aenv) 1 (nE.eval eenv aenv)
 
 theorem cxCascade_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (nE cStrideE cBaseE tStrideE tBaseE : GExpr) (m : MapExpr) (hm : m.isId = true) (nv : Nat)
@@ -406,7 +407,7 @@ theorem cxCascade_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
                    (GExpr.add (.lit (tBaseE.eval eenv aenv))
                      (GExpr.mul (.lit (tStrideE.eval eenv aenv)) (.var "i")))) := by
     rw [hparams, hbody]; rfl
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_call_forRange_const
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_call_forRange_const
     (genv := geGadgets) (aenv := aenv) eenv lenv (f + 1) hfind
     [nE, cStrideE, cBaseE, tStrideE, tBaseE] hm rfl hsub ({ cliff := 1 } : Cost) nv
     (by simpa [GExpr.eval] using hnE) (fun k => rfl)) ?_
@@ -446,16 +447,16 @@ theorem accYSwapG_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
         [bitsE, aBaseE, aStrideE, yBaseE, yStrideE] hm, hsub,
       show f + 5 = f + 4 + 1 from rfl, FormalRV.QParam.elab_seq,
       show f + 4 = f + 3 + 1 from rfl, FormalRV.QParam.elab_seq]
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
     (cxCascade_elab_cost eenv lenv (f + 1) _ _ _ _ _ (MapExpr.gen (.var "#i")) rfl nv
       (by simpa [GExpr.eval] using hnE))
-    (FormalRV.QParamSpec.Grover.cost_seq
+    (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
       (cxCascade_elab_cost eenv lenv f _ _ _ _ _ (MapExpr.gen (.var "#i")) rfl nv
         (by simpa [GExpr.eval] using hnE))
       (cxCascade_elab_cost eenv lenv f _ _ _ _ _ (MapExpr.gen (.var "#i")) rfl nv
         (by simpa [GExpr.eval] using hnE)))) ?_
   simp only [Option.some_inj, accYSwapCost, cxCascadeCost,
-    FormalRV.QParamSpec.Grover.cost_add_eq, Cost.mk.injEq]
+    FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
   and_intros <;> first | trivial | omega
 
 /-- ★★★★★ **THE SIXTH LEVEL.**  `ctrlAddConst` is where the popcount leaf and §11's four-level
@@ -493,16 +494,16 @@ theorem ctrlAddConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
         [bitsE, cstE, ctrlIdxE, accBaseE, addBaseE] hm, hsub,
       show f + 11 = f + 10 + 1 from rfl, FormalRV.QParam.elab_seq,
       show f + 10 = f + 9 + 1 from rfl, FormalRV.QParam.elab_seq]
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
     (cPrepMasked_elab_cost eenv lenv (f + 6) _ _ _ _ (MapExpr.gen (.var "#i")) rfl cst bits
       (by simpa [GExpr.eval] using hcst) (by simpa [GExpr.eval] using hbits))
-    (FormalRV.QParamSpec.Grover.cost_seq
+    (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
       (relocAdder_elab_cost eenv lenv f _ _ _ (MapExpr.gen (.var "#i")) rfl bits
         (by simpa [GExpr.eval] using hbits))
       (cPrepMasked_elab_cost eenv lenv (f + 5) _ _ _ _ (MapExpr.gen (.var "#i")) rfl cst bits
         (by simpa [GExpr.eval] using hcst) (by simpa [GExpr.eval] using hbits)))) ?_
   simp only [Option.some_inj, ctrlAddConstCost, cPrepCost, relocAdderCost,
-    FormalRV.QParamSpec.Grover.cost_add_eq, Cost.mk.injEq]
+    FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
   and_intros <;> first | trivial | omega
 
 /-- The same three-part body with `cPrepConst` — `addConstInto`'s constant is not controlled. -/
@@ -537,16 +538,16 @@ theorem addConstInto_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
         [bitsE, cstE, accBaseE, addBaseE] hm, hsub,
       show f + 11 = f + 10 + 1 from rfl, FormalRV.QParam.elab_seq,
       show f + 10 = f + 9 + 1 from rfl, FormalRV.QParam.elab_seq]
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
     (cPrepConst_elab_cost eenv lenv (f + 6) _ _ _ (MapExpr.gen (.var "#i")) rfl cst bits
       (by simpa [GExpr.eval] using hcst) (by simpa [GExpr.eval] using hbits))
-    (FormalRV.QParamSpec.Grover.cost_seq
+    (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
       (relocAdder_elab_cost eenv lenv f _ _ _ (MapExpr.gen (.var "#i")) rfl bits
         (by simpa [GExpr.eval] using hbits))
       (cPrepConst_elab_cost eenv lenv (f + 5) _ _ _ (MapExpr.gen (.var "#i")) rfl cst bits
         (by simpa [GExpr.eval] using hcst) (by simpa [GExpr.eval] using hbits)))) ?_
   simp only [Option.some_inj, addConstIntoCost, cPrepCost, relocAdderCost,
-    FormalRV.QParamSpec.Grover.cost_add_eq, Cost.mk.injEq]
+    FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
   and_intros <;> first | trivial | omega
 
 /-- ★★★★★★ **THE VARYING-CELL LOOP.**  Trip `i` calls `ctrlAddConst` at the constant
@@ -593,7 +594,7 @@ theorem mulAccConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   show (elabAt geGadgets aenv (f + 12 + 2) eenv
     (Circ.call "mulAccConst" [bitsE, cstE, srcBaseE, accBaseE, addBaseE] m)).costN?
       0 lenv aenv = _
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_call_forRange_sum
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_call_forRange_sum
     (genv := geGadgets) (aenv := aenv) eenv lenv (f + 12) hfind
     [bitsE, cstE, srcBaseE, accBaseE, addBaseE] hm rfl hsub
     (fun k => ctrlAddConstCost (bitsE.eval eenv aenv)
@@ -650,11 +651,11 @@ theorem mulInPlaceConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
         [bitsE, cstE, cstInvE, regBaseE, accBaseE, addBaseE] hm, hsub,
       show f + 16 = f + 15 + 1 from rfl, FormalRV.QParam.elab_seq,
       show f + 15 = f + 14 + 1 from rfl, FormalRV.QParam.elab_seq]
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
     (mulAccConst_elab_cost eenv lenv (f + 1) _ _ _ _ _ (MapExpr.gen (.var "#i")) rfl
       (bitsE.eval eenv aenv) (cstE.eval eenv aenv)
       (by first | rfl | simp [GExpr.eval]) (by first | rfl | simp [GExpr.eval]))
-    (FormalRV.QParamSpec.Grover.cost_seq
+    (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
       (accYSwapG_elab_cost eenv lenv (f + 8) _ _ _ _ _ (MapExpr.gen (.var "#i")) rfl
         (bitsE.eval eenv aenv) (by first | rfl | simp [GExpr.eval]))
       (mulAccConst_elab_cost eenv lenv f _ _ _ _ _ (MapExpr.gen (.var "#i")) rfl
@@ -663,7 +664,7 @@ theorem mulInPlaceConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
         (by first | rfl | simp [GExpr.eval])
         (by first | rfl | simp [GExpr.eval])))) ?_
   simp only [Option.some_inj, mulInPlaceCost, mulInPlaceCliffN, mulAccConstCost, accYSwapCost,
-    FormalRV.QParamSpec.Grover.cost_add_eq, Cost.mk.injEq]
+    FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
   and_intros <;> first | trivial | omega | ring | simp
 
 -- ⚠⚠⚠ RETRACTED 2026-08-25 — see §14j.  `60_GE2021.prog` moved under this column at commit
@@ -705,10 +706,10 @@ theorem mulInPlaceConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
 --         [bitsE, cmE, nnE, ninvE, kE, regBaseE, accBaseE, addBaseE] hm, hsub,
 --       show f + 19 = f + 18 + 1 from rfl, FormalRV.QParam.elab_seq,
 --       show f + 18 = f + 17 + 1 from rfl, FormalRV.QParam.elab_seq]
---   refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq
+--   refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
 --     (hadamards_elab_cost eenv lenv (f + 15) _ _ (MapExpr.gen (.var "#i")) rfl
 --       (cmE.eval eenv aenv) (by first | rfl | simp [GExpr.eval]))
---     (FormalRV.QParamSpec.Grover.cost_seq
+--     (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
 --       (mulInPlaceConst_elab_cost eenv lenv f _ _ _ _ _ _ (MapExpr.gen (.var "#i")) rfl
 --         (bitsE.eval eenv aenv) (nnE.eval eenv aenv) (ninvE.eval eenv aenv)
 --         (by first | rfl | simp [GExpr.eval]) (by first | rfl | simp [GExpr.eval])
@@ -717,7 +718,7 @@ theorem mulInPlaceConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
 --         (bitsE.eval eenv aenv) (kE.eval eenv aenv)
 --         (by first | rfl | simp [GExpr.eval]) (by first | rfl | simp [GExpr.eval])))) ?_
 --   simp only [Option.some_inj, cosetPrepCost, hadamardsCost, mulInPlaceCost, mulInPlaceCliffN,
---     addConstIntoCost, FormalRV.QParamSpec.Grover.cost_add_eq, Cost.mk.injEq]
+--     addConstIntoCost, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
 --   and_intros <;> first | trivial | omega | ring | simp
 
 
@@ -833,7 +834,7 @@ theorem popCount_value (F : Nat) (c : Ctx) (X N : SExpr) (xv nv : Nat)
     (hX : ∀ f, SExpr.evalF geDefs f c X = ((xv : ℕ) : ℂ))
     (hN : ∀ f, SExpr.evalF geDefs f c N = ((nv : ℕ) : ℂ)) :
     SExpr.evalF geDefs (F + 2) c (SExpr.app "popCount" [X, N])
-      = ((FormalRV.QParamSpec.Grover.popcN xv nv : ℕ) : ℂ) := by
+      = ((FormalRV.QParamSpec.BasisCostAlgebra.popcN xv nv : ℕ) : ℂ) := by
   rw [evalF_app2_unfold "popCount" "x" "n" _ popCount_lookup (F + 1) c X N,
       hX (F + 1), hN (F + 1)]
   set c1 : Ctx :=
@@ -858,7 +859,7 @@ theorem popCount_value_is_satisfiable (F : Nat) (c : Ctx) :
     SExpr.evalF geDefs (F + 2) c (SExpr.app "popCount" [.lit 5, .lit 3]) = ((2 : Nat) : ℂ) := by
   rw [popCount_value F c (.lit 5) (.lit 3) 5 3
         (fun _ => evalF_lit_any _ _ _ 5) (fun _ => evalF_lit_any _ _ _ 3),
-      show FormalRV.QParamSpec.Grover.popcN 5 3 = 2 from by decide]
+      show FormalRV.QParamSpec.BasisCostAlgebra.popcN 5 3 = 2 from by decide]
 
 /-- `2·n` and `4·n` — the two one-parameter adder `define`s, parametric in the coefficient. -/
 theorem relocAdder_coef_value (F : Nat) (c : Ctx) (nm : String) (coef : Nat) (A : SExpr) (av : Nat)
@@ -919,7 +920,7 @@ theorem cliffCtrlAdd_shape_value (F : Nat) (c : Ctx) (nm : String) (B Cst : SExp
     (hB : ∀ f, SExpr.evalF geDefs f c B = ((bits : ℕ) : ℂ))
     (hC : ∀ f, SExpr.evalF geDefs f c Cst = ((cst : ℕ) : ℂ)) :
     SExpr.evalF geDefs (F + 3) c (SExpr.app nm [B, Cst])
-      = ((2 * FormalRV.QParamSpec.Grover.popcN cst bits + 4 * bits : ℕ) : ℂ) := by
+      = ((2 * FormalRV.QParamSpec.BasisCostAlgebra.popcN cst bits + 4 * bits : ℕ) : ℂ) := by
   rw [evalF_app2_unfold nm "bits" "cst" _ hlk (F + 2) c B Cst, hB (F + 2), hC (F + 2)]
   set c1 : Ctx :=
     { c with vars := ("bits", ((bits : ℕ) : ℂ)) :: ("cst", ((cst : ℕ) : ℂ)) :: c.vars } with hc1
@@ -928,8 +929,8 @@ theorem cliffCtrlAdd_shape_value (F : Nat) (c : Ctx) (nm : String) (B Cst : SExp
   have l2 : ∀ f, SExpr.evalF geDefs f c1 (.var "cst") = ((cst : ℕ) : ℂ) := by
     intro f; rw [evalF_var_any]; simp [hc1, Ctx.lookupVar]
   exact evalF_add_nat geDefs (F + 2) c1 _ _
-    (2 * FormalRV.QParamSpec.Grover.popcN cst bits) (4 * bits)
-    (evalF_mul_nat geDefs (F + 2) c1 _ _ 2 (FormalRV.QParamSpec.Grover.popcN cst bits)
+    (2 * FormalRV.QParamSpec.BasisCostAlgebra.popcN cst bits) (4 * bits)
+    (evalF_mul_nat geDefs (F + 2) c1 _ _ 2 (FormalRV.QParamSpec.BasisCostAlgebra.popcN cst bits)
       (evalF_lit_any geDefs (F + 2) c1 2)
       (popCount_value F c1 _ _ cst bits l2 l1))
     (relocAdder_coef_value (F + 1) c1 "cliffRelocAdder" 4 _ bits cliffRelocAdder_lookup l1)
@@ -948,7 +949,7 @@ theorem cliffMulAccConst_value (F : Nat) (c : Ctx) (B Cst : SExpr) (bits cst : N
     { c with vars := ("bits", ((bits : ℕ) : ℂ)) :: ("cst", ((cst : ℕ) : ℂ)) :: c.vars } with hc1
   have lb : c1.lookupVar "bits" = ((bits : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
   refine (evalF_sum_nat geDefs (F + 3) c1 "i" (.var "bits") _ bits
-      (fun j => 2 * FormalRV.QParamSpec.Grover.popcN ((cst * 2 ^ j) % 2 ^ bits) bits + 4 * bits)
+      (fun j => 2 * FormalRV.QParamSpec.BasisCostAlgebra.popcN ((cst * 2 ^ j) % 2 ^ bits) bits + 4 * bits)
       ?_ ?_).trans ?_
   · rw [evalF_var_any, lb]; simp only [toN, toI_natCast, Int.toNat_natCast]
   · intro j _
@@ -1024,7 +1025,7 @@ theorem cliffMulInPlace_value (F : Nat) (c : Ctx) (B Cst CstInv : SExpr)
 --     (hk : ∀ f, SExpr.evalF geDefs f c K = ((kv : ℕ) : ℂ)) :
 --     SExpr.evalF geDefs (F + 6) c (SExpr.app "cliffCosetPrep" [B, Cm, Nn, Ninv, K])
 --       = ((cm + mulInPlaceCliffN bits nn ninv
---           + (2 * FormalRV.QParamSpec.Grover.popcN kv bits + 4 * bits) : ℕ) : ℂ) := by
+--           + (2 * FormalRV.QParamSpec.BasisCostAlgebra.popcN kv bits + 4 * bits) : ℕ) : ℂ) := by
 --   rw [evalF_app5_unfold "cliffCosetPrep" "bits" "cm" "N" "Ninv" "k" _ cliffCosetPrep_lookup (F + 5)
 --         c B Cm Nn Ninv K, hB (F + 5), hcm (F + 5), hn (F + 5), hi (F + 5), hk (F + 5)]
 --   set c1 : Ctx :=
@@ -1044,7 +1045,7 @@ theorem cliffMulInPlace_value (F : Nat) (c : Ctx) (B Cst CstInv : SExpr)
 --   show SExpr.evalF geDefs (F + 5) c1 _ = _
 --   refine evalF_add_nat geDefs (F + 5) c1 _ _
 --     (cm + mulInPlaceCliffN bits nn ninv)
---     (2 * FormalRV.QParamSpec.Grover.popcN kv bits + 4 * bits)
+--     (2 * FormalRV.QParamSpec.BasisCostAlgebra.popcN kv bits + 4 * bits)
 --     (evalF_add_nat geDefs (F + 5) c1 _ _ cm (mulInPlaceCliffN bits nn ninv)
 --       (lcm (F + 5))
 --       (cliffMulInPlace_value F c1 _ _ _ bits nn ninv hle lb ln li))
@@ -1145,7 +1146,7 @@ theorem geCtxCoset_vars (dim bits cm nn ninv kv : Nat) :
 --   have hcliff : SExpr.evalF geDefs 64 (geCtxCoset dim bits cm nn ninv kv)
 --       (SExpr.app "cliffCosetPrep" [.var "bits", .var "cm", .var "N", .var "Ninv", .var "k"])
 --       = ((cm + mulInPlaceCliffN bits nn ninv
---           + (2 * FormalRV.QParamSpec.Grover.popcN kv bits + 4 * bits) : ℕ) : ℂ) :=
+--           + (2 * FormalRV.QParamSpec.BasisCostAlgebra.popcN kv bits + 4 * bits) : ℕ) : ℂ) :=
 --     cliffCosetPrep_value 58 _ _ _ _ _ _ bits cm nn ninv kv hle lb lcm ln li lk
 --   intro key val hmem
 --   rw [cosetPrepFromZero_resource_is_the_parse] at hmem
@@ -1156,7 +1157,7 @@ theorem geCtxCoset_vars (dim bits cm nn ninv kv : Nat) :
 --     rw [evalF_mul', evalF_lit', htoff]; push_cast; ring
 --   · exact toI_of_natCast_eq
 --       (m := cm + mulInPlaceCliffN bits nn ninv
---             + (2 * FormalRV.QParamSpec.Grover.popcN kv bits + 4 * bits)) hcliff
+--             + (2 * FormalRV.QParamSpec.BasisCostAlgebra.popcN kv bits + 4 * bits)) hcliff
 --   · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
 --   · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
 --   · trivial   -- ⚠ `qubits` is NOT a `specCostOK` key
@@ -1307,7 +1308,7 @@ theorem mulInPlaceConst_refutes_ninetyeight :
       first
         | decide
         | norm_num [mulInPlaceCliffN, mulAccCliffN,
-            FormalRV.QParamSpec.Grover.popcN, Finset.sum_range_succ])
+            FormalRV.QParamSpec.BasisCostAlgebra.popcN, Finset.sum_range_succ])
 
 
 
@@ -1560,7 +1561,7 @@ theorem qrom_leaf_cost {aenv : ArrEnv} (tb : Nat → Nat)
     by_cases hb : (tb (tOff + base)).testBit (Wv - 1 - k) = true
     · rw [if_pos hb]; simp only [hb, if_true]; rfl
     · rw [if_neg hb]; simp only [hb, Bool.false_eq_true, if_false]; rfl
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_unrollAsc_sum lenv aenv 0
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_sum lenv aenv 0
     (fun k => ({ cliff := if (tb (tOff + base)).testBit (Wv - 1 - k) then 1 else 0 } : Cost))
     hcell _) ?_
   simp only [GExpr.eval, Nat.sub_zero, Option.some_inj, qromCost, qromLeafSum, Cost.mk.injEq]
@@ -1596,13 +1597,13 @@ theorem qrom_node_cost {aenv : ArrEnv} (h : Nat) (eenv lenv : VarEnv)
   simp only [qromSub]
   rw [show h + 13 = h + 12 + 1 from rfl, FormalRV.QParam.elab_ite, hpred]
   simp only [if_true]
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq (x := ({ t := 7, toff := 1 } : Cost)) rfl
-    (FormalRV.QParamSpec.Grover.cost_seq (x := c1) hc1
-      (FormalRV.QParamSpec.Grover.cost_seq (x := ({ cliff := 1 } : Cost)) rfl
-        (FormalRV.QParamSpec.Grover.cost_seq (x := c2) hc2
-          (FormalRV.QParamSpec.Grover.cost_seq (x := ({ cliff := 1 } : Cost)) rfl
-            (FormalRV.QParamSpec.Grover.cost_seq (x := ({ cliff := 1 } : Cost)) rfl
-              (FormalRV.QParamSpec.Grover.cost_seq (x := ({ meas := 1 } : Cost)) rfl
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq (x := ({ t := 7, toff := 1 } : Cost)) rfl
+    (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq (x := c1) hc1
+      (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq (x := ({ cliff := 1 } : Cost)) rfl
+        (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq (x := c2) hc2
+          (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq (x := ({ cliff := 1 } : Cost)) rfl
+            (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq (x := ({ cliff := 1 } : Cost)) rfl
+              (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq (x := ({ meas := 1 } : Cost)) rfl
                 (show (elabAt geGadgets aenv (h + 5) eenv
                     (Circ.cif (slotE (.lit cb) (.lit dv))
                       (Circ.H (wm1 (.lit ab) (.lit dv))
@@ -1610,7 +1611,7 @@ theorem qrom_node_cost {aenv : ArrEnv} (h : Nat) (eenv lenv : VarEnv)
                        ⨾ Circ.H (wm1 (.lit ab) (.lit dv))
                        ⨾ Circ.X (wm1 (.lit nb) (.lit dv))))).costN? 0 lenv aenv
                   = some ({ cliff := 4 } : Cost) from rfl)))))))) ?_
-  simp only [FormalRV.QParamSpec.Grover.cost_add_eq, Option.some_inj, Cost.mk.injEq]
+  simp only [FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Option.some_inj, Cost.mk.injEq]
   and_intros <;> omega
 
 /-- ★★ The leaf bases of a depth-`d+1` tree are the depth-`d` bases at `base` together with those at
@@ -2103,7 +2104,7 @@ theorem mulFromLowConst_defines :
 only the RANGE does; that is exactly what `cliffMulAccConstLow`'s `Σ i < low` says. -/
 def mulAccLowCliffN (bits cst low : Nat) : Nat :=
   ∑ i ∈ Finset.range low,
-    (2 * FormalRV.QParamSpec.Grover.popcN ((cst * 2 ^ i) % 2 ^ bits) bits + 4 * bits)
+    (2 * FormalRV.QParamSpec.BasisCostAlgebra.popcN ((cst * 2 ^ i) % 2 ^ bits) bits + 4 * bits)
 
 def mulAccConstLowCost (bits low cst : Nat) : Cost :=
   { t := 7 * (low * (2 * bits)), toff := low * (2 * bits), cliff := mulAccLowCliffN bits cst low }
@@ -2164,7 +2165,7 @@ theorem mulAccConstLow_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   show (elabAt geGadgets aenv (f + 12 + 2) eenv
     (Circ.call "mulAccConstLow" [bitsE, lowE, cstE, srcBaseE, accBaseE, addBaseE] m)).costN?
       0 lenv aenv = _
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_call_forRange_sum
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_call_forRange_sum
     (genv := geGadgets) (aenv := aenv) eenv lenv (f + 12) hfind
     [bitsE, lowE, cstE, srcBaseE, accBaseE, addBaseE] hm rfl hsub
     (fun k => ctrlAddConstCost (bitsE.eval eenv aenv)
@@ -2221,12 +2222,12 @@ theorem mulFromLowConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
         [bitsE, lowE, cstE, cstInvE, regBaseE, accBaseE, addBaseE] hm, hsub,
       show f + 16 = f + 15 + 1 from rfl, FormalRV.QParam.elab_seq,
       show f + 15 = f + 14 + 1 from rfl, FormalRV.QParam.elab_seq]
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
     (mulAccConstLow_elab_cost eenv lenv (f + 1) _ _ _ _ _ _ (MapExpr.gen (.var "#i")) rfl
       (bitsE.eval eenv aenv) (lowE.eval eenv aenv) (cstE.eval eenv aenv)
       (by first | rfl | simp [GExpr.eval]) (by first | rfl | simp [GExpr.eval])
       (by first | rfl | simp [GExpr.eval]))
-    (FormalRV.QParamSpec.Grover.cost_seq
+    (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
       (accYSwapG_elab_cost eenv lenv (f + 8) _ _ _ _ _ (MapExpr.gen (.var "#i")) rfl
         (bitsE.eval eenv aenv) (by first | rfl | simp [GExpr.eval]))
       (mulAccConst_elab_cost eenv lenv f _ _ _ _ _ (MapExpr.gen (.var "#i")) rfl
@@ -2235,7 +2236,7 @@ theorem mulFromLowConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
         (by first | rfl | simp [GExpr.eval])
         (by first | rfl | simp [GExpr.eval])))) ?_
   simp only [Option.some_inj, mulFromLowCost, mulFromLowCliffN, mulAccConstLowCost,
-    mulAccConstCost, accYSwapCost, FormalRV.QParamSpec.Grover.cost_add_eq, Cost.mk.injEq]
+    mulAccConstCost, accYSwapCost, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
   and_intros <;> first | trivial | omega | ring | simp
 
 /-! ### §16e THE SPEC HALF — four `define`s, and the Σ that narrows -/
@@ -2326,7 +2327,7 @@ theorem cliffMulAccConstLow_value (F : Nat) (c : Ctx) (B Cst L : SExpr) (bits cs
                       :: ("low", ((low : ℕ) : ℂ)) :: c.vars } with hc1
   have ll : c1.lookupVar "low" = ((low : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
   refine (evalF_sum_nat geDefs (F + 3) c1 "i" (.var "low") _ low
-      (fun j => 2 * FormalRV.QParamSpec.Grover.popcN ((cst * 2 ^ j) % 2 ^ bits) bits + 4 * bits)
+      (fun j => 2 * FormalRV.QParamSpec.BasisCostAlgebra.popcN ((cst * 2 ^ j) % 2 ^ bits) bits + 4 * bits)
       ?_ ?_).trans ?_
   · rw [evalF_var_any, ll]; simp only [toN, toI_natCast, Int.toNat_natCast]
   · intro j _
@@ -2537,7 +2538,7 @@ theorem mulFromLowConst_refutes_eightyfour :
       first
         | decide
         | norm_num [mulFromLowCliffN, mulAccLowCliffN, mulAccCliffN,
-            FormalRV.QParamSpec.Grover.popcN, Finset.sum_range_succ])
+            FormalRV.QParamSpec.BasisCostAlgebra.popcN, Finset.sum_range_succ])
 
 /-- ⚠⚠⚠ **AND THE NARROWING IS LOAD-BEARING, PROVED AS A `¬`.**  `mulInPlaceConst`'s Clifford count
 at the same `(bits, cst, cstInv)` is `99`, `mulFromLowConst`'s at `low = 2` is `85`: a column that
@@ -2552,7 +2553,7 @@ theorem mulFromLowConst_refutes_the_full_width_clifford :
       first
         | decide
         | norm_num [mulInPlaceCliffN, mulFromLowCliffN, mulAccLowCliffN, mulAccCliffN,
-            FormalRV.QParamSpec.Grover.popcN, Finset.sum_range_succ])
+            FormalRV.QParamSpec.BasisCostAlgebra.popcN, Finset.sum_range_succ])
 
 -- §16 — the narrow-loop family (2026-08-25)
 #print axioms mulAccConstLow_defines
@@ -2607,7 +2608,7 @@ def cosetPrepLowCost (bits cm nn ninv kk : Nat) : Cost :=
   { t := 7 * (cm * (2 * bits) + bits * (2 * bits) + 2 * bits),
     toff := cm * (2 * bits) + bits * (2 * bits) + 2 * bits,
     cliff := cm + mulFromLowCliffN bits nn ninv cm
-             + (2 * FormalRV.QParamSpec.Grover.popcN kk bits + 4 * bits) }
+             + (2 * FormalRV.QParamSpec.BasisCostAlgebra.popcN kk bits + 4 * bits) }
 
 /-- ★ THE FUEL IS STILL `f + 20`.  `mulFromLowConst` costs the same `+17` as the `mulInPlaceConst`
 it replaced — the descent gained a `define` level on the SPEC side, not a call level on the CIRCUIT
@@ -2650,10 +2651,10 @@ theorem cosetPrepFromZero_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Na
         [bitsE, cmE, nnE, ninvE, kE, regBaseE, accBaseE, addBaseE] hm, hsub,
       show f + 19 = f + 18 + 1 from rfl, FormalRV.QParam.elab_seq,
       show f + 18 = f + 17 + 1 from rfl, FormalRV.QParam.elab_seq]
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
     (hadamards_elab_cost eenv lenv (f + 15) _ _ (MapExpr.gen (.var "#i")) rfl
       (cmE.eval eenv aenv) (by first | rfl | simp [GExpr.eval]))
-    (FormalRV.QParamSpec.Grover.cost_seq
+    (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
       (mulFromLowConst_elab_cost eenv lenv f _ _ _ _ _ _ _ (MapExpr.gen (.var "#i")) rfl
         (bitsE.eval eenv aenv) (cmE.eval eenv aenv) (nnE.eval eenv aenv) (ninvE.eval eenv aenv)
         (by first | rfl | simp [GExpr.eval]) (by first | rfl | simp [GExpr.eval])
@@ -2662,7 +2663,7 @@ theorem cosetPrepFromZero_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Na
         (bitsE.eval eenv aenv) (kE.eval eenv aenv)
         (by first | rfl | simp [GExpr.eval]) (by first | rfl | simp [GExpr.eval])))) ?_
   simp only [Option.some_inj, cosetPrepLowCost, hadamardsCost, mulFromLowCost, mulFromLowCliffN,
-    addConstIntoCost, FormalRV.QParamSpec.Grover.cost_add_eq, Cost.mk.injEq]
+    addConstIntoCost, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
   and_intros <;> first | trivial | omega | ring | simp
 
 /-! ### §17b THE SPEC HALF — the two `define`s that MOVED -/
@@ -2711,7 +2712,7 @@ theorem cliffCosetPrep_value (F : Nat) (c : Ctx) (B Cm Nn Ninv K : SExpr)
     (hk : ∀ f, SExpr.evalF geDefs f c K = ((kv : ℕ) : ℂ)) :
     SExpr.evalF geDefs (F + 6) c (SExpr.app "cliffCosetPrep" [B, Cm, Nn, Ninv, K])
       = ((cm + mulFromLowCliffN bits nn ninv cm
-          + (2 * FormalRV.QParamSpec.Grover.popcN kv bits + 4 * bits) : ℕ) : ℂ) := by
+          + (2 * FormalRV.QParamSpec.BasisCostAlgebra.popcN kv bits + 4 * bits) : ℕ) : ℂ) := by
   rw [evalF_app5_unfold "cliffCosetPrep" "bits" "cm" "N" "Ninv" "k" _ cliffCosetPrep_lookup (F + 5)
         c B Cm Nn Ninv K, hB (F + 5), hcm (F + 5), hn (F + 5), hi (F + 5), hk (F + 5)]
   set c1 : Ctx :=
@@ -2731,7 +2732,7 @@ theorem cliffCosetPrep_value (F : Nat) (c : Ctx) (B Cm Nn Ninv K : SExpr)
   show SExpr.evalF geDefs (F + 5) c1 _ = _
   refine evalF_add_nat geDefs (F + 5) c1 _ _
     (cm + mulFromLowCliffN bits nn ninv cm)
-    (2 * FormalRV.QParamSpec.Grover.popcN kv bits + 4 * bits)
+    (2 * FormalRV.QParamSpec.BasisCostAlgebra.popcN kv bits + 4 * bits)
     (evalF_add_nat geDefs (F + 5) c1 _ _ cm (mulFromLowCliffN bits nn ninv cm)
       (lcm (F + 5))
       (cliffMulFromLow_value F c1 _ _ _ _ bits nn ninv cm hle lb ln li lcm))
@@ -2775,7 +2776,7 @@ theorem cosetPrepFromZero_R_count_parsed (dim bits cm nn ninv kv : Nat)
   have hcliff : SExpr.evalF geDefs 64 (geCtxCoset dim bits cm nn ninv kv)
       (SExpr.app "cliffCosetPrep" [.var "bits", .var "cm", .var "N", .var "Ninv", .var "k"])
       = ((cm + mulFromLowCliffN bits nn ninv cm
-          + (2 * FormalRV.QParamSpec.Grover.popcN kv bits + 4 * bits) : ℕ) : ℂ) :=
+          + (2 * FormalRV.QParamSpec.BasisCostAlgebra.popcN kv bits + 4 * bits) : ℕ) : ℂ) :=
     cliffCosetPrep_value 58 _ _ _ _ _ _ bits cm nn ninv kv hle lb lcm ln li lk
   intro key val hmem
   rw [cosetPrepFromZero_resource_is_the_parse] at hmem
@@ -2787,7 +2788,7 @@ theorem cosetPrepFromZero_R_count_parsed (dim bits cm nn ninv kv : Nat)
     rw [evalF_mul', evalF_lit', htoff]; push_cast; ring
   · exact toI_of_natCast_eq
       (m := cm + mulFromLowCliffN bits nn ninv cm
-              + (2 * FormalRV.QParamSpec.Grover.popcN kv bits + 4 * bits)) hcliff
+              + (2 * FormalRV.QParamSpec.BasisCostAlgebra.popcN kv bits + 4 * bits)) hcliff
   · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
   · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
   · trivial   -- ⚠ `qubits` is NOT a `specCostOK` key
@@ -3128,7 +3129,7 @@ theorem gIdealIQFTRead_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
       simp [GExpr.eval, ladderLenN]
       all_goals omega
     rw [show f + 4 = f + 3 + 1 from rfl, FormalRV.QParam.elab_seq]
-    refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq
+    refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
       (x := ({ t := 2 * min (ladderLenN wExp nA mv k) 1,
                rot := 2 * (ladderLenN wExp nA mv k - 1),
                cliff := 2 * ladderLenN wExp nA mv k } : Cost)) ?_
@@ -3138,7 +3139,7 @@ theorem gIdealIQFTRead_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
                              (.var "i")))).costN? 0 lenv aenv
         = some ({ cliff := 1 } : Cost) from rfl)) ?_
     · rw [show f + 3 = f + 2 + 1 from rfl, FormalRV.QParam.elab_forRange, hL]
-      refine Eq.trans (FormalRV.QParamSpec.Grover.cost_unrollAsc_sum lenv aenv 0
+      refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_sum lenv aenv 0
         (fun k2 => crzCost (ladderLenN wExp nA mv k - k2)) hinner _) ?_
       simp only [Option.some_inj, Cost.mk.injEq,
         ladder_reflect (fun j => (crzCost j).t),
@@ -3147,11 +3148,11 @@ theorem gIdealIQFTRead_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
         ladder_reflect (fun j => (crzCost j).rot),
         ladder_reflect (fun j => (crzCost j).meas)]
       exact ⟨crz_t_sum _, crz_toff_sum _, crz_cliff_sum _, crz_rot_sum _, crz_meas_sum _⟩
-    · simp only [FormalRV.QParamSpec.Grover.cost_add_eq, Option.some_inj, Cost.mk.injEq]
+    · simp only [FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Option.some_inj, Cost.mk.injEq]
       and_intros <;> first | rfl | omega | simp
   show (elabAt geGadgets aenv (f + 4 + 2) eenv
     (Circ.call "gIdealIQFTRead" [wExpE, expWireE, mE, nAE] mp)).costN? 0 lenv aenv = _
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_call_forRange_sum
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_call_forRange_sum
     (genv := geGadgets) (aenv := aenv) eenv lenv (f + 4) hfind
     [wExpE, expWireE, mE, nAE] hmp rfl hsub
     (fun k => ({ t := 2 * min (ladderLenN wExp nA mv k) 1,
@@ -3201,7 +3202,7 @@ theorem gIdealIQFT_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
       (MapExpr.gen (.var "#i")) rfl _ _ _ rfl rfl rfl
   show (elabAt geGadgets aenv (f + 6 + 2) eenv
     (Circ.call "gIdealIQFT" [wExpE, expWireE, numMultsE, nAE] mp)).costN? 0 lenv aenv = _
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_call_forRange_sum
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_call_forRange_sum
     (genv := geGadgets) (aenv := aenv) eenv lenv (f + 6) hfind
     [wExpE, expWireE, numMultsE, nAE] hmp rfl hsub
     (fun k => idealReadCost (wExpE.eval eenv aenv) (nAE.eval eenv aenv) k) hcell) ?_

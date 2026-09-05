@@ -17,6 +17,7 @@
   were invisible.  Every statement and every proof is unchanged.
 -/
 import FormalRV.Audit.Gidney2025.Resource.Leaves
+open FormalRV.QParamSpec.BasisCostAlgebra
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -227,16 +228,16 @@ theorem gGradientPrep_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
         [gE, gradBaseE] hm, hparams, hbody]
   simp only [Circ.substE, List.map_cons, List.map_nil, FormalRV.QParam.elab_seq,
     FormalRV.QParam.elab_forRange, hgE]
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq
-    (FormalRV.QParamSpec.Grover.cost_unrollAsc_const lenv aenv 0 ({ cliff := 1 } : Cost)
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
+    (FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_const lenv aenv 0 ({ cliff := 1 } : Cost)
       (fun k => rfl) gv)
-    (FormalRV.QParamSpec.Grover.cost_unrollAsc_sum lenv aenv 0
+    (FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_sum lenv aenv 0
       (fun k => rzCost (gv - k - 1)) (fun k => ?_) gv)) ?_
   · rw [FormalRV.QParam.elab_Rz]
     show some (rzCost _) = some (rzCost (gv - k - 1))
     congr 2
     simp [GExpr.subst, GExpr.eval]
-  · simp only [Option.some_inj, FormalRV.QParamSpec.Grover.cost_add_eq, gradPrepCost,
+  · simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, gradPrepCost,
       Cost.mk.injEq]
     refine ⟨?_, ?_, ?_, ?_, ?_⟩
     · rw [rz_reflect (fun c => c.t) gv, rzSum_t gv]; simp
@@ -584,7 +585,7 @@ theorem gidneyLast_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (iE 
   rw [show f + 4 = f + 1 + 1 + 1 + 1 from rfl,
       FormalRV.QParam.elab_call_idM gGadgets aenv (f + 1 + 1 + 1) eenv hfind [iE] hm,
       hparams, hbody]
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq (x := { t := 7, toff := 1 }) rfl
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq (x := { t := 7, toff := 1 }) rfl
     (FormalRV.QParamSpec.Core.Ledger.elab_ite_pos
       (Q := fun c => Circ.costN? 0 lenv aenv c = some ({ cliff := 1 } : Cost))
       gGadgets aenv (f + 1) eenv _ _ ?_ rfl)) ?_
@@ -600,7 +601,7 @@ theorem gFinalCxCascade_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   rw [show f + 3 = f + 1 + 1 + 1 from rfl,
       FormalRV.QParam.elab_call_idM gGadgets aenv (f + 1 + 1) eenv hfind [nE] hm, hparams, hbody]
   simp only [Circ.substE, List.map_cons, List.map_nil, FormalRV.QParam.elab_forRange, hnE]
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_unrollAsc_const lenv aenv 0
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_const lenv aenv 0
     ({ cliff := 1 } : Cost) (fun k => rfl) nv) ?_
   simp
 
@@ -699,7 +700,7 @@ theorem gidneyMeasLastRev_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Na
   rw [show f + 10 = f + 9 + 1 from rfl,
       FormalRV.QParam.elab_call_idM gGadgets aenv (f + 9) eenv hfind [iE, cbE] hm, hparams, hbody,
       show f + 9 = f + 8 + 1 from rfl]
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
     (FormalRV.QParamSpec.Core.Ledger.elab_ite_pos
       (Q := fun c => Circ.costN? 0 lenv aenv c = some ({ cliff := 1 } : Cost))
       gGadgets aenv (f + 7) eenv _ _ ?_ rfl)
@@ -717,9 +718,9 @@ theorem gidneyMeasInteriorRev_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f 
   rw [show f + 12 = f + 11 + 1 from rfl,
       FormalRV.QParam.elab_call_idM gGadgets aenv (f + 11) eenv hfind args hm, hbody,
       show f + 11 = f + 8 + 1 + 1 + 1 from rfl]
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq (x := ({ cliff := 1 } : Cost)) rfl
-    (FormalRV.QParamSpec.Grover.cost_seq (x := ({ cliff := 1 } : Cost)) rfl
-      (FormalRV.QParamSpec.Grover.cost_seq (x := ({ cliff := 1 } : Cost)) rfl
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq (x := ({ cliff := 1 } : Cost)) rfl
+    (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq (x := ({ cliff := 1 } : Cost)) rfl
+      (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq (x := ({ cliff := 1 } : Cost)) rfl
         (gRelease_elab_cost eenv lenv f _ _ _ _)))) ?_
   rfl
 
@@ -732,8 +733,8 @@ theorem gidneyMeasFirstRev_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : N
   rw [show f + 11 = f + 10 + 1 from rfl,
       FormalRV.QParam.elab_call_idM gGadgets aenv (f + 10) eenv hfind args hm, hbody,
       show f + 10 = f + 8 + 1 + 1 from rfl]
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq (x := ({ cliff := 1 } : Cost)) rfl
-    (FormalRV.QParamSpec.Grover.cost_seq (x := ({ cliff := 1 } : Cost)) rfl
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq (x := ({ cliff := 1 } : Cost)) rfl
+    (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq (x := ({ cliff := 1 } : Cost)) rfl
       (gRelease_elab_cost eenv lenv f _ _ _ _))) ?_
   rfl
 
@@ -756,7 +757,7 @@ theorem gidney_release_cells_differ :
 
 ⚠ `gidneyForwardProp` is the one loop in the chain whose FIRST cell differs from the rest
 (`gidneyFirst` at `i = 0`, `gidneyInterior` after), which is what
-`MeasAdder.cost_unrollAsc_head_rest` exists for — imported, not re-derived.
+`FormalRV.Examples.MeasAdder.Spec.cost_unrollAsc_head_rest` exists for — imported, not re-derived.
 
 ⚠⚠ **THE GUARD `max(0, n−2)` IS THE IDENTITY ON `n−2` AND THE PROOF SAYS SO.**  It parses to
 `GExpr.ifLt 0 (n−2) (n−2) 0`, so its value is `if 0 < n−2 then n−2 else 0` — and on the `else`
@@ -820,7 +821,7 @@ theorem gidneyForwardProp_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Na
           (Circ.call "gidneyFirst" [] MapExpr.idM)))
       (mE.eval eenv aenv - 0)).costN? 0 lenv aenv = _
   rw [hmE, Nat.sub_zero]
-  refine Eq.trans (FormalRV.QParamSpec.MeasAdder.cost_unrollAsc_head_rest lenv aenv 0
+  refine Eq.trans (FormalRV.Examples.MeasAdder.Spec.cost_unrollAsc_head_rest lenv aenv 0
     { t := 7, toff := 1, cliff := 2 } { t := 7, toff := 1, cliff := 3 } ?_ ?_ j) ?_
   · exact FormalRV.QParamSpec.Core.Ledger.elab_ite_neg
       (Q := fun c => Circ.costN? 0 lenv aenv c
@@ -844,14 +845,14 @@ theorem gidneyForward_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (
   rw [show f + 10 = f + 9 + 1 from rfl,
       FormalRV.QParam.elab_call_idM gGadgets aenv (f + 9) eenv hfind [nE] hm, hparams, hbody,
       show f + 9 = f + 8 + 1 from rfl]
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
     (gidneyForwardProp_elab_cost eenv lenv f _ _ rfl j ?_)
     (gidneyLast_elab_cost eenv lenv (f+4) _ _ rfl ?_)) ?_
   · show nE.eval eenv aenv - 1 = j + 1
     rw [hnE]; omega
   · show nE.eval eenv aenv - 1 ≠ 0
     rw [hnE]; omega
-  · simp only [Option.some_inj, FormalRV.QParamSpec.Grover.cost_add_eq, Cost.mk.injEq]
+  · simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
     and_intros <;> first | omega | trivial
 
 /-- ★★★ **THE MEASURED REVERSAL COSTS `{ cliff := 10j + 17, meas := j + 2 }`** at `n = j + 2` —
@@ -884,18 +885,18 @@ theorem gidneyMeasReverse_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Na
         ((if 0 < nE.eval eenv aenv - 2 then nE.eval eenv aenv - 2 else 0) - 0)).costN? 0 lenv aenv
           = _
     rw [hnE, show ((if 0 < j + 2 - 2 then j + 2 - 2 else 0) - 0) = j from by split <;> omega]
-    refine Eq.trans (FormalRV.QParamSpec.Grover.cost_unrollAsc_const lenv aenv 0
+    refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_const lenv aenv 0
       ({ cliff := 10, meas := 1 } : Cost) (fun k => ?_) j) ?_
     · exact gidneyMeasInteriorRev_elab_cost _ lenv f _ _ rfl
     · simp only [Option.some_inj, Cost.mk.injEq]
       and_intros <;> omega
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
     (gidneyMeasLastRev_elab_cost eenv lenv (f+4) _ _ _ rfl ?_)
-    (FormalRV.QParamSpec.Grover.cost_seq hloop
+    (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq hloop
       (gidneyMeasFirstRev_elab_cost eenv lenv (f+2) _ _ rfl))) ?_
   · show nE.eval eenv aenv - 1 ≠ 0
     rw [hnE]; omega
-  · simp only [Option.some_inj, FormalRV.QParamSpec.Grover.cost_add_eq, Cost.mk.injEq]
+  · simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
     and_intros <;> first | omega | trivial
 
 /-! ### §10d `gidneyCompare`, ON THE ELABORATE, AT ABSTRACT WIDTH -/
@@ -935,13 +936,13 @@ theorem gidneyCompare_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
       hparams, hbody, show f + 20 = f + 19 + 1 from rfl,
       show f + 19 = f + 18 + 1 from rfl, show f + 18 = f + 17 + 1 from rfl,
       show f + 17 = f + 16 + 1 from rfl]
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
     (gidneyForward_elab_cost eenv lenv (f+9) _ _ rfl j hnE)
-    (FormalRV.QParamSpec.Grover.cost_seq (x := ({ cliff := 1 } : Cost)) rfl
-      (FormalRV.QParamSpec.Grover.cost_seq (x := ({ cliff := 1 } : Cost)) rfl
-        (FormalRV.QParamSpec.Grover.cost_seq (x := ({ cliff := 1 } : Cost)) rfl
+    (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq (x := ({ cliff := 1 } : Cost)) rfl
+      (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq (x := ({ cliff := 1 } : Cost)) rfl
+        (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq (x := ({ cliff := 1 } : Cost)) rfl
           (gidneyMeasReverse_elab_cost eenv lenv f _ _ _ rfl j hnE))))) ?_
-  simp only [Option.some_inj, FormalRV.QParamSpec.Grover.cost_add_eq, compareCost, Cost.mk.injEq]
+  simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, compareCost, Cost.mk.injEq]
   and_intros <;> first | omega | trivial
 
 /-! ### §10e ★★★★★★ **THE SEVENTH COLUMN — `gidneyCompare`, WELDED**

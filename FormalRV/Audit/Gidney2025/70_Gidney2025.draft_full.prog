@@ -1,0 +1,2296 @@
+# ⚠ ONE `params` KEYWORD PER LINE — DO NOT RE-WRAP.  See `60_GE2021.prog`'s note: a continuation
+# line is refused by the program rail and SILENTLY DROPPED by the spec rail, which was reading
+# 15 of these 37 names and letting the other 22 read as 0.
+params  P, m, mx, my, D, cl, ell, f, w1, W1, w3, W3a, W3b, w4, W4
+params  trunc, maskBits, gradBits, top, recTop, ehLogD
+params  expBase, dlogBase, accBase, resBase, helpBase, addrBase, ppBase, recBase, gradBase, cb
+params  primeStride, offL1, offL3a, offL3b, offL3c, offL4
+
+arrays  Tanf, Tbar, Pmod, Pm1
+
+amps    α
+
+# ★ `@ map` IS MANDATORY on every gadget call (§9.2/§9.5) — there is no silent
+# default.  A call must say which of the caller's wires the callee's local wires land on.
+map id()(i) = i
+
+define bit(e, k)           = (e >> k) % 2
+define wordRev(n, x)       = Σ i < n . bit(x, i) * 2^(n - 1 - i)
+define popCountBelow(n, a)                 = Σ i < n . bit(a, i)
+define powMod(b, ex, md)                   = if md ≤ 1 then 0 else b^ex % md
+define modInv(a, p)                        = powMod(a, p - 2, p)
+define Mtrunc(nMod, tSh)                   = nMod // 2^tSh
+define contribOf(LL, p)                    = (LL // p) * modInv(LL // p, p)
+
+define bitXor(0, x, y)                     = 0
+define bitXor(n+1, x, y)                   = bitXor(n, x, y) + (bit(x, n) ⊕ bit(y, n)) * 2^n
+define bitAnd(0, x, y)                     = 0
+define bitAnd(n+1, x, y)                   = bitAnd(n, x, y) + bit(x, n) * bit(y, n) * 2^n
+define isSubmask(0, s, a)                  = 1
+define isSubmask(n+1, s, a)                = isSubmask(n, s, a) * (1 - bit(s, n) * (1 - bit(a, n)))
+
+define pAt(i)  = if i % 6 = 0 then 35597 else if i % 6 = 1 then 44071 else if i % 6 = 2 then 46103 else if i % 6 = 3 then 53719 else if i % 6 = 4 then 55819 else 65171
+define gpAt(i) = if i % 6 = 0 then 2 else if i % 6 = 1 then 3 else if i % 6 = 2 then 10 else if i % 6 = 3 then 6 else if i % 6 = 4 then 2 else 2
+
+define dgRow0(k) = if k = 0 then 1 else if k = 1 then 2 else if k = 2 then 4 else if k = 3 then 8 else if k = 4 then 16 else if k = 5 then 32 else if k = 6 then 6526 else if k = 7 then 16634 else if k = 8 then 16503 else if k = 9 then 8236 else if k = 10 then 2336 else if k = 11 then 24933 else if k = 12 then 14014 else if k = 13 then 6521 else if k = 14 then 16776 else if k = 15 then 8871 else 0
+define dgRow1(k) = if k = 0 then 12540 else if k = 1 then 25080 else if k = 2 then 6090 else if k = 3 then 12180 else if k = 4 then 24360 else if k = 5 then 4650 else if k = 6 then 39813 else if k = 7 then 3956 else if k = 8 then 16469 else if k = 9 then 30375 else if k = 10 then 28968 else if k = 11 then 37573 else if k = 12 then 36482 else if k = 13 then 15035 else if k = 14 then 23288 else if k = 15 then 13524 else 0
+define dgRow2(k) = if k = 0 then 36 else if k = 1 then 72 else if k = 2 then 144 else if k = 3 then 288 else if k = 4 then 576 else if k = 5 then 1152 else if k = 6 then 20244 else if k = 7 then 29674 else if k = 8 then 28447 else if k = 9 then 28001 else if k = 10 then 11214 else if k = 11 then 6004 else if k = 12 then 2192 else if k = 13 then 23948 else if k = 14 then 41472 else if k = 15 then 40676 else 0
+define dgRow3(k) = if k = 0 then 20686 else if k = 1 then 41372 else if k = 2 then 29026 else if k = 3 then 4334 else if k = 4 then 8668 else if k = 5 then 17336 else if k = 6 then 28659 else if k = 7 then 10794 else if k = 8 then 17253 else if k = 9 then 34780 else if k = 10 then 11392 else if k = 11 then 32503 else if k = 12 then 4629 else if k = 13 then 20775 else if k = 14 then 31396 else if k = 15 then 25159 else 0
+define dgRow4(k) = if k = 0 then 1 else if k = 1 then 2 else if k = 2 then 4 else if k = 3 then 8 else if k = 4 then 16 else if k = 5 then 32 else if k = 6 then 11330 else if k = 7 then 53823 else if k = 8 then 34025 else if k = 9 then 9651 else if k = 10 then 31304 else if k = 11 then 31248 else if k = 12 then 35012 else if k = 13 then 23304 else if k = 14 then 13787 else if k = 15 then 11345 else 0
+define dgRow5(k) = if k = 0 then 1 else if k = 1 then 2 else if k = 2 then 4 else if k = 3 then 8 else if k = 4 then 16 else if k = 5 then 32 else if k = 6 then 27410 else if k = 7 then 51226 else if k = 8 then 36629 else if k = 9 then 47022 else if k = 10 then 37553 else if k = 11 then 55595 else if k = 12 then 872 else if k = 13 then 62788 else if k = 14 then 49147 else if k = 15 then 45892 else 0
+
+define dhRow0(k) = if k = 0 then 1526 else if k = 1 then 26869 else if k = 2 then 31459 else if k = 3 then 21744 else if k = 4 then 2563 else if k = 5 then 5768 else if k = 6 then 29677 else if k = 7 then 32655 else if k = 8 then 23678 else if k = 9 then 6820 else if k = 10 then 14568 else if k = 11 then 23929 else if k = 12 then 10678 else if k = 13 then 10255 else if k = 14 then 6277 else if k = 15 then 10013 else 0
+define dhRow1(k) = if k = 0 then 15482 else if k = 1 then 43760 else if k = 2 then 22092 else if k = 3 then 41266 else if k = 4 then 22859 else if k = 5 then 39467 else if k = 6 then 3020 else if k = 7 then 4447 else if k = 8 then 34966 else if k = 9 then 40492 else if k = 10 then 44008 else if k = 11 then 4805 else if k = 12 then 20741 else if k = 13 then 28859 else if k = 14 then 29826 else if k = 15 then 3267 else 0
+define dhRow2(k) = if k = 0 then 2915 else if k = 1 then 11821 else if k = 2 then 34153 else if k = 3 then 6473 else if k = 4 then 3875 else if k = 5 then 14442 else if k = 6 then 3233 else if k = 7 then 22953 else if k = 8 then 10139 else if k = 9 then 7155 else if k = 10 then 8790 else if k = 11 then 28826 else if k = 12 then 34042 else if k = 13 then 17565 else if k = 14 then 41066 else if k = 15 then 14412 else 0
+define dhRow3(k) = if k = 0 then 6016 else if k = 1 then 4113 else if k = 2 then 34503 else if k = 3 then 31843 else if k = 4 then 39655 else if k = 5 then 23380 else if k = 6 then 15878 else if k = 7 then 53359 else if k = 8 then 52344 else if k = 9 then 12261 else if k = 10 then 15349 else if k = 11 then 6296 else if k = 12 then 37512 else if k = 13 then 11638 else if k = 14 then 20350 else if k = 15 then 698 else 0
+define dhRow4(k) = if k = 0 then 1742 else if k = 1 then 12391 else if k = 2 then 26103 else if k = 3 then 54684 else if k = 4 then 44721 else if k = 5 then 26825 else if k = 6 then 17500 else if k = 7 then 48959 else if k = 8 then 11319 else if k = 9 then 21138 else if k = 10 then 11855 else if k = 11 then 16103 else if k = 12 then 38173 else if k = 13 then 7872 else if k = 14 then 28974 else if k = 15 then 36656 else 0
+define dhRow5(k) = if k = 0 then 22181 else if k = 1 then 22809 else if k = 2 then 56698 else if k = 3 then 2669 else if k = 4 then 6712 else if k = 5 then 43733 else if k = 6 then 60562 else if k = 7 then 20168 else if k = 8 then 39255 else if k = 9 then 47781 else if k = 10 then 5840 else if k = 11 then 27706 else if k = 12 then 41033 else if k = 13 then 39201 else if k = 14 then 15517 else if k = 15 then 5738 else 0
+
+define dgAt(i, k) = if i % 6 = 0 then dgRow0(k) else if i % 6 = 1 then dgRow1(k) else if i % 6 = 2 then dgRow2(k) else if i % 6 = 3 then dgRow3(k) else if i % 6 = 4 then dgRow4(k) else dgRow5(k)
+define dhAt(i, k) = if i % 6 = 0 then dhRow0(k) else if i % 6 = 1 then dhRow1(k) else if i % 6 = 2 then dhRow2(k) else if i % 6 = 3 then dhRow3(k) else if i % 6 = 4 then dhRow4(k) else dhRow5(k)
+
+define dAtD(nP, i, k)                      = if nP ≤ i then 0 else dgAt(i, k)
+define dAtH(nP, i, k)                      = if nP ≤ i then 0 else dhAt(i, k)
+define dAtEH(nP, mxW, i, k)                = if k < mxW then dAtD(nP, i, k) else dAtH(nP, i, k - mxW)
+define dPrevEH(nP, mxW, i, k)              = if i = 0 then 0 else dAtEH(nP, mxW, i - 1, k)
+
+define lk1(0, nP, mxW, DW, wW, i, j, addr)   = 0
+define lk1(b+1, nP, mxW, DW, wW, i, j, addr) = if bit(addr, b) = 1 then (lk1(b, nP, mxW, DW, wW, i, j, addr) + (dAtEH(nP, mxW, i, j*wW + b) + 2^DW - dPrevEH(nP, mxW, i, j*wW + b) % 2^DW)) % 2^DW else lk1(b, nP, mxW, DW, wW, i, j, addr)
+define lookup1(nP, mxW, DW, wW, i, j, addr)  = lk1(wW, nP, mxW, DW, wW, i, j, addr)
+
+define pyLoop1At(0, nP, mxW, DW, wW, i, x0, y)   = x0
+define pyLoop1At(j+1, nP, mxW, DW, wW, i, x0, y) = (pyLoop1At(j, nP, mxW, DW, wW, i, x0, y) + lookup1(nP, mxW, DW, wW, i, j, (y >> j*wW) % 2^wW)) % 2^DW
+define pyLoop1(nP, mxW, DW, wW, WW, i, x0, y)    = pyLoop1At(WW, nP, mxW, DW, wW, i, x0, y)
+
+define l2thr(clW, md, n)                   = md * 2^(n - clW)
+define l2sub(clW, md, x, n)                = (x - x % 2^(n+1)) + (x % 2^(n+1) + 2^(n+1) - l2thr(clW, md, n) % 2^(n+1)) % 2^(n+1)
+define l2fix(clW, md, y, n)                = if bit(y, n) = 1 then (y - y % 2^n) + (y % 2^n + l2thr(clW, md, n)) % 2^n else y
+define loop2Step(clW, md, x, n)            = l2fix(clW, md, l2sub(clW, md, x, n), n)
+define pyLoop2At(0, DW, clW, md, x0)       = x0
+define pyLoop2At(k+1, DW, clW, md, x0)     = loop2Step(clW, md, pyLoop2At(k, DW, clW, md, x0), DW - 1 - k)
+define pyLoop2(DW, clW, md, x0)            = pyLoop2At(DW - clW, DW, clW, md, x0)
+
+define u2borrow(clW, md, x, n)             = if bit(x, n) = 1 then (x - x % 2^n) + (x % 2^n + 2^n - l2thr(clW, md, n) % 2^n) % 2^n else x
+define u2add(clW, md, y, n)                = (y - y % 2^(n+1)) + (y % 2^(n+1) + l2thr(clW, md, n)) % 2^(n+1)
+define unloop2Step(clW, md, x, n)          = u2add(clW, md, u2borrow(clW, md, x, n), n)
+define pyUnloop2At(0, DW, clW, md, x0)     = x0
+define pyUnloop2At(k+1, DW, clW, md, x0)   = unloop2Step(clW, md, pyUnloop2At(k, DW, clW, md, x0), clW + k)
+define pyUnloop2(DW, clW, md, x0)          = pyUnloop2At(DW - clW, DW, clW, md, x0)
+
+define lookup3cVal(i, addr)                = powMod(gpAt(i), addr, pAt(i))
+define lookup3aVal(wW, i, j, k, addr)      = ((addr % 2^wW * 2^(k*wW)) % pAt(i) * powMod(gpAt(i), (addr >> wW) * 2^(j*wW), pAt(i))) % pAt(i)
+define l3Round(0, wW, i, j, lHi, res)      = 0
+define l3Round(k+1, wW, i, j, lHi, res)    = (l3Round(k, wW, i, j, lHi, res) + lookup3aVal(wW, i, j, k, lHi * 2^wW + (res >> k*wW) % 2^wW)) % pAt(i)
+define l3Outer(0, wW, WB, i, dlog, res)    = res
+define l3Outer(u+1, wW, WB, i, dlog, res)  = l3Round(WB, wW, i, u + 2, (dlog >> (u+2)*wW) % 2^wW, l3Outer(u, wW, WB, i, dlog, res))
+define pyLoop3(wW, WA, WB, i, dlog)        = l3Outer(WA - 2, wW, WB, i, dlog, lookup3cVal(i, dlog % 2^(2*wW)))
+
+define lk4(0, wW, i, j, addr, LL, NN, tSh)   = 0
+define lk4(b+1, wW, i, j, addr, LL, NN, tSh) = if bit(addr, b) = 1 then (lk4(b, wW, i, j, addr, LL, NN, tSh) + ((contribOf(LL, pAt(i)) * 2^(j*wW + b) % LL % NN) >> tSh) % Mtrunc(NN, tSh)) % Mtrunc(NN, tSh) else lk4(b, wW, i, j, addr, LL, NN, tSh)
+define lookup4Val(wW, i, j, addr)          = lk4(wW, wW, i, j, addr, 14133829451403530443738076891, 765770679491, 20)
+
+define anfFold(0, a, W, tOff, addr)        = 0
+define anfFold(s+1, a, W, tOff, addr)      = bitXor(W, anfFold(s, a, W, tOff, addr), isSubmask(a, s, addr) * Tanf[tOff + s])
+define lookupVal(a, W, tOff, addr)         = anfFold(2^a, a, W, tOff, addr)
+
+define modAddBackVal(bits, p, b)           = (b + bit(b, bits) * p) % 2^(bits+1)
+define cmpCarry(n, a, b)                   = if 2^n ≤ a + b then 1 else 0
+define rzIndex(g, i)                       = g - i - 1
+define gnConst(g, w, j, mrec)              = Σ d < min(g, w - j) . (if d = 0 then 0 else bit(mrec, j + d) * 2^(g - d - 1))
+
+define ehSum(d)                            = d + 2
+define ehDisc(d, nMod)                     = ehSum(d) * ehSum(d) - 4*nMod
+define ehFactor(d, nMod)                   = (ehSum(d) - sqrt(ehDisc(d, nMod))) / 2
+define ekeraBalancedFactor(Delta, tB, tau) = if 2^(Delta+2) < 2^(2*tB) * 2^tau then 1 - 2^(Delta+2) / (2^(2*tB) * 2^tau) else 0
+define bmodAbs(u, nMod)                    = if u % nMod < (nMod + 1) // 2 then u % nMod else nMod - u % nMod
+define ehGoodPair(mW, lW, d, j, k)         = bmodAbs(d*j + 2^mW*k, 2^(lW + mW)) ≤ 2^(mW - 2)
+
+define toffLk(a)                           = 2^a - a - 1
+define cliffPPTotal(k)                     = 5*(2^k - k - 1) + 2*k + 2
+define cxTable(a, W, tOff)                 = Σ s < 2^a . popCountBelow(W, Tanf[tOff + s])
+define cliffLk(a, W, tOff)                 = cliffPPTotal(a) + cxTable(a, W, tOff)
+define toffVent(n)                         = toffLk(n // 2) + toffLk(n - n // 2)
+define czVent(n, W, tOff)                  = Σ b < W . Σ mL < 2^(n // 2) . popCountBelow(2^(n - n // 2), Tbar[tOff + b*2^(n // 2) + mL])
+# ⚠⚠ `czVent` IS A **CZ COUNT**; A CZ COSTS **THREE** CLIFFORDS.  `256e8a20` corrected six `cliff*`
+# lines that priced a CZ at one (`crzCost 0 = 3`, CZ = H·CX·H, `GateLang.lean:1707`) and this line
+# was the seventh -- it was missed because its CZs come from `maskedPhaseFlips`, not from a
+# measured-AND release, so the "gap = 2 × releases" signature did not point at it.  MEASURED on the
+# elaborate: adding one `maskedPhaseFlips` group of `czVent` gates moves `Circ.cost?`'s `cliff` by
+# EXACTLY `3 × czVent`, at every width and under both a dense and a half-dense table.
+define cliffVent(n, W, tOff)               = cliffPPTotal(n // 2) + cliffPPTotal(n - n // 2) + 3*czVent(n, W, tOff)
+define cliffAdd(n)                         = 14*n - 15
+define cliffAddConst(W, d)                 = 2*popCountBelow(W, d) + 14*W - 6
+define cliffAddConstNC(W, d)               = 2*popCountBelow(W, d) + 14*W - 15
+define cliffCondAdd(W, p)                  = 2*popCountBelow(W, p) + 14*W - 15
+define cliffCmp(n)                         = 13*n - 3
+define cliffBack(bits, p)                  = 2*popCountBelow(bits+1, p) + 14*bits + 2
+define cliffGrad(g, w, j)                  = 2*max(0, min(g, w - j) - 1) + cliffAdd(g)
+
+define toffL1(WW, wW, DW)                  = WW*(toffLk(wW) + DW - 1)
+define measL1(WW, wW, DW)                  = WW*(toffLk(wW) + 2*DW - 1)
+define cliffL1(WW, wW, mW, DW, tOff)       = Σ j < WW . (2*min(wW, mW - j*wW) + cliffLk(wW, DW, tOff + j*2^wW) + cliffAdd(DW) + 2*DW)
+
+define cliffL2Step(n, clW, md)             = cliffAddConstNC(n+1, 2^(n+1) - md*2^(n - clW)) + cliffCondAdd(n, md*2^(n - clW))
+define cliffU2Step(n, clW, md)             = cliffCondAdd(n, 2^n - md*2^(n - clW)) + cliffAddConstNC(n+1, md*2^(n - clW))
+define toffL2(DW, clW)                     = Σ u < DW - clW . (2*(DW - 1 - u) - 1)
+define cliffL2(DW, clW, md)                = Σ u < DW - clW . cliffL2Step(DW - 1 - u, clW, md)
+define toffU2(DW, clW)                     = Σ u < DW - clW . (2*(clW + u) - 1)
+define cliffU2(DW, clW, md)                = Σ u < DW - clW . cliffU2Step(clW + u, clW, md)
+
+define toffL3Step(wW, ellW)                = toffLk(2*wW) + 2*ellW
+define measL3Step(wW, ellW)                = toffLk(2*wW) + 3*ellW + 2
+define cliffL3Step(wW, ellW, md, tOff)     = 4*wW + cliffLk(2*wW, ellW+1, tOff) + cliffAdd(ellW+1) + 2*(ellW+1) + cliffBack(ellW, md)
+define toffL3(wW, WA, WB, ellW)            = toffLk(2*wW) + (WA - 2)*WB*toffL3Step(wW, ellW)
+define measL3(wW, WA, WB, ellW)            = toffLk(2*wW) + (WA - 2)*(WB*measL3Step(wW, ellW) + ellW + 1) + ellW + 1
+define cliffL3(wW, WA, WB, ellW, md, tOff) = 4*wW + cliffLk(2*wW, ellW+1, tOff) + (Σ j < WA - 2 . Σ k < WB . cliffL3Step(wW, ellW, md, tOff + 2^(2*wW) + ((j+2)*WB + k)*2^(2*wW))) + (WA - 2)*5*(ellW+1) + ellW + 1
+
+define toffL4Step(wW, fW)                  = 2*toffLk(wW) + 3*fW + 1 + toffVent(wW)
+define measL4Step(wW, fW)                  = 2*toffLk(wW) + 5*fW + 4 + toffVent(wW)
+# ⚠ TWO `czVent` TERMS, ONE `cliffVent`.  `cliffVent` = the power-product bracket + one cube's CZs;
+# the vent resolves BOTH loop4 lookups at the SAME address, so the bracket is paid ONCE (which is
+# what keeps `tbl:subroutine-tallies`' "loop4 Phaseups = 1" true) and only the CZ layer grows.
+define cliffL4Step(wW, fW, tr, tOff)       = 2*wW + cliffLk(wW, fW+1, tOff) + cliffAdd(fW+1) + 2*(fW+1) + cliffBack(fW, tr) + cliffLk(wW, fW+1, tOff + 2^wW) + cliffCmp(fW+1) + 2*(fW+1) + cliffVent(wW, fW+1, tOff*4096) + 3*czVent(wW, fW+1, (tOff + 2^wW)*4096)
+define toffL4(wW, WF, fW)                  = WF*toffL4Step(wW, fW)
+define measL4(wW, WF, fW)                  = WF*measL4Step(wW, fW)
+define cliffL4(wW, WF, fW, tr, tOff)       = Σ j < WF . cliffL4Step(wW, fW, tr, tOff + j*2*2^wW)
+
+define toffU3Step(wW, ellW)                = 2*toffLk(2*wW) + 3*ellW + 1 + toffVent(2*wW)
+define measU3Step(wW, ellW)                = 2*toffLk(2*wW) + 5*ellW + 5 + toffVent(2*wW)
+# ⚠ `vOff` IS GONE.  It named a THIRD cube (loop3's, in `gUnloop3HalfB`) whose outcome word is in
+# ANOTHER UNIT, and it was being read against THIS unit's comparison band -- see `gUnloop3Step`.
+# Both statable contributors are cubes of THIS step: `tOff` and `tOff + 2^(2*wW)`.
+define cliffU3Step(wW, ellW, md, tOff)     = 4*wW + cliffLk(2*wW, ellW+1, tOff) + cliffAdd(ellW+1) + 2*(ellW+1) + cliffBack(ellW, md) + 3 + cliffLk(2*wW, ellW+1, tOff + 2^(2*wW)) + cliffCmp(ellW+1) + 2*(ellW+1) + cliffVent(2*wW, ellW+1, tOff*4096) + 3*czVent(2*wW, ellW+1, (tOff + 2^(2*wW))*4096)
+define toffU3(wW, WA, WB, ellW)            = (WA - 2)*2*WB*toffU3Step(wW, ellW) + toffVent(2*wW)
+define measU3(wW, WA, WB, ellW)            = (WA - 2)*2*WB*measU3Step(wW, ellW) + 2*(ellW+1) + toffVent(2*wW)
+# ⚠ `vA` IS NOW UNUSED and is kept only so `cliffOnePrime` and `spec gUnloop3` do not move.  It
+# named loop3's `lookup3a` cube -- the paper's THIRD contributor to `gUnloop3HalfB`'s vent
+# (`py:305 pop_uncompute_info`), whose outcome word `gLoop3Step` owns.  Clause (1b) cannot read a
+# band from another unit, so that contributor is UNSTATABLE here and is now simply absent, exactly
+# as `gUnloop3`'s tail already leaves `py:326`'s popped vent absent.  ★ `vC` IS still live: the
+# tail vent's cube is `lookup3c`, whose outcome word IS local (the inlined `mxDescending`).
+define cliffU3(wW, WA, WB, ellW, md, tOff, vA, vC) = (Σ u < WA - 2 . Σ k < WB . cliffU3Step(wW, ellW, md, tOff + 2*((u+2)*(2*WB) + k)*2^(2*wW))) + (Σ u < WA - 2 . Σ k < WB . cliffU3Step(wW, ellW, md, tOff + 2*((u+2)*(2*WB) + WB + k)*2^(2*wW))) + (WA - 2)*4*(ellW+1) + 3*(ellW+1) + 4*wW + cliffVent(2*wW, ellW+1, vC*4096)
+
+define toffOnePrime(i)                     = toffL1(W1, w1, D) + toffL2(D, cl) + toffL3(w3, W3a, W3b, ell) + toffL4(w4, W4, f) + toffU3(w3, W3a, W3b, ell) + toffU2(D, cl)
+define measOnePrime(i)                     = measL1(W1, w1, D) + toffL2(D, cl) + measL3(w3, W3a, W3b, ell) + measL4(w4, W4, f) + measU3(w3, W3a, W3b, ell) + toffU2(D, cl)
+define cliffOnePrime(i)                    = cliffL1(W1, w1, m, D, i*primeStride + offL1) + cliffL2(D, cl, pAt(i) - 1) + cliffL3(w3, W3a, W3b, ell, pAt(i), i*primeStride + offL3c) + cliffL4(w4, W4, f, trunc, i*primeStride + offL4) + cliffU3(w3, W3a, W3b, ell, pAt(i), i*primeStride + offL3b, i*primeStride + offL3a, i*primeStride + offL3c) + cliffU2(D, cl, pAt(i) - 1)
+
+define toffTail(tOff)                      = toffL1(W1, w1, D) + W1*toffVent(w1)
+define measTail(tOff)                      = measL1(W1, w1, D) + D + W1*toffVent(w1)
+define cliffTail(tOff)                     = cliffL1(W1, w1, m, D, tOff) + D + (Σ j < W1 . (2*w1 + cliffVent(w1, D, j*2^w1*4096)))
+
+define toffApprox(nP)                      = (Σ i < nP . toffOnePrime(i)) + toffTail(nP*primeStride)
+define measApprox(nP)                      = (Σ i < nP . measOnePrime(i)) + measTail(nP*primeStride)
+define cliffApprox(nP)                     = maskBits + (Σ i < nP . cliffOnePrime(i)) + cliffTail(nP*primeStride)
+
+define toffQft(w, g)                       = (w - 1)*(g - 1)
+define measQft(w, g)                       = w + (w - 1)*(g - 1)
+define cliffQft(w, g)                      = w + (Σ k < w - 1 . cliffGrad(g, w, k))
+
+# ⚠⚠⚠ TRANSPLANTED FROM `60_GE2021.prog` 2026-08-31.  `powerProduct` and `maskedPhaseFlips` are
+# BYTE-IDENTICAL gadgets in the two papers, and GE2021 specs both while this file specced NEITHER —
+# so five callers here (`lookupPP`, `gLoop4Step`, `gUnloop3`, `gUnloop3Step`, `tailAfterPrimes`) had
+# no callee row to cite and had to reach through the call boundary into a circuit-level lemma.
+# The `define`s come with the specs; they are the same text, not a restatement.
+define ppSpec(k, a, S) = Π j < k . (1 - bit(S, j) + bit(S, j)*bit(a, j))
+define toffPP(k) = 2^k - k - 1
+define cliffPP(k) = k + 1
+define czMasked(kL, kH, tOff) = Σ mL < 2^kL . (Σ mH < 2^kH . bit(Tbar[tOff + mL], mH))
+
+map shift(b)(i) = b + i
+
+program gidney2025[q: top, c: recTop]:
+
+  for 0 ≤ b < m:
+    H(expBase+b)
+
+  gApproxModexp(0) @ id()
+
+  mzDescending(f+1, accBase+1, 3,
+               P*(W1*(2^w1 - w1 + 2*D - 2)
+                  + (D-cl)*(D+cl-2)
+                  + (2^(2*w3) - 2*w3 - 1
+                     + (W3a-2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1) + ell + 1)
+                  + W4*(2*(2^w4 - w4) + 5*f + 2^(w4 // 2) + 2^(w4 - w4 // 2) - w4)
+                  + ((W3a-2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5
+                                     + 2*(2^w3 - w3 - 1)))
+                     + 2*ell + 2 + 2*(2^w3 - w3 - 1))
+                  + (D-cl)*(D+cl-2))
+               + W1*(2^w1 - w1 + 2*D - 2) + D
+               + W1*(2^(w1 // 2) + 2^(w1 - w1 // 2) - w1 - 2)) @ id()
+
+  gGradientPrep(gradBits, gradBase) @ id()
+  gQftMeasure(expBase, mx, gradBase, gradBits,
+              P*(W1*(2^w1 - w1 + 2*D - 2)
+                 + (D-cl)*(D+cl-2)
+                 + (2^(2*w3) - 2*w3 - 1
+                    + (W3a-2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1) + ell + 1)
+                 + W4*(2*(2^w4 - w4) + 5*f + 2^(w4 // 2) + 2^(w4 - w4 // 2) - w4)
+                 + ((W3a-2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5
+                                    + 2*(2^w3 - w3 - 1)))
+                    + 2*ell + 2 + 2*(2^w3 - w3 - 1))
+                 + (D-cl)*(D+cl-2))
+              + W1*(2^w1 - w1 + 2*D - 2) + D
+              + W1*(2^(w1 // 2) + 2^(w1 - w1 // 2) - w1 - 2)
+              + f + 1) @ id()
+  gQftMeasure(expBase+mx, my, gradBase, gradBits,
+              P*(W1*(2^w1 - w1 + 2*D - 2)
+                 + (D-cl)*(D+cl-2)
+                 + (2^(2*w3) - 2*w3 - 1
+                    + (W3a-2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1) + ell + 1)
+                 + W4*(2*(2^w4 - w4) + 5*f + 2^(w4 // 2) + 2^(w4 - w4 // 2) - w4)
+                 + ((W3a-2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5
+                                    + 2*(2^w3 - w3 - 1)))
+                    + 2*ell + 2 + 2*(2^w3 - w3 - 1))
+                 + (D-cl)*(D+cl-2))
+              + W1*(2^w1 - w1 + 2*D - 2) + D
+              + W1*(2^(w1 // 2) + 2^(w1 - w1 // 2) - w1 - 2)
+              + f + 1 + mx + (mx-1)*(gradBits-1)) @ id()
+
+spec gidney2025:
+  requires       2 ≤ cl ∧ cl ≤ D ∧ m < 2^(D-cl) ∧ m ≤ W1*w1 ∧ W1*w1 < m + w1
+                 ∧ ell ≤ W3b*w3 ∧ cl ≤ W3a*w3 ∧ ell + 1 ≤ W4*w4 ∧ 2 ≤ W3a
+                 ∧ P*W4*(Mtrunc(765770679491, 20) - 1) < trunc ∧ trunc ≤ 2^f
+                 ∧ 0 < maskBits ∧ maskBits ≤ f + 1
+                 ∧ mx + my = m ∧ 1 ≤ mx ∧ 1 ≤ my ∧ 2 ≤ gradBits
+                 ∧ 2 ≤ w1 ∧ 2 ≤ w3 ∧ 2 ≤ w4 ∧ 2 ≤ ell ∧ 1 ≤ f ∧ 0 < P
+                 ∧ offL1 = 0 ∧ gradBase = 0 ∧ top ≤ dim
+                 ∧ 2 ≤ mx - my ∧ ehLogD < 2^(mx - my)
+                 ∧ gradBase + 3*gradBits ≤ expBase ∧ expBase + m ≤ dlogBase
+                 ∧ dlogBase + 3*(D+2) ≤ accBase ∧ accBase + 3*(f+2) ≤ resBase
+                 ∧ resBase + 3*(ell+2) ≤ helpBase ∧ helpBase + 3*(ell+2) ≤ addrBase
+                 ∧ addrBase + w1 ≤ ppBase ∧ addrBase + 2*w3 ≤ ppBase ∧ addrBase + w4 ≤ ppBase
+                 ∧ ppBase + 2^w1 ≤ top ∧ ppBase + 2^(2*w3) ≤ top ∧ ppBase + 2^w4 ≤ top
+                 # ★ `cb` NAMES THE PHYSICAL BASE OF THE TWO SEMICLASSICAL-QFT RECORD BANDS.
+                 #   §9.6 resolves a PROGRAM's record-base argument by adding the program's own
+                 #   `q:` width, so the physical base is `top + <surface offset>`; this pins the
+                 #   one offset the `outcomes` line below has to name, the way `offL1 = 0` and
+                 #   `gradBase = 0` already pin theirs.
+                 ∧ cb = top
+                        + P*(W1*(2^w1 - w1 + 2*D - 2)
+                             + (D-cl)*(D+cl-2)
+                             + (2^(2*w3) - 2*w3 - 1
+                                + (W3a-2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1) + ell + 1)
+                             + W4*(2*(2^w4 - w4) + 5*f + 2^(w4 // 2) + 2^(w4 - w4 // 2) - w4)
+                             + ((W3a-2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5
+                                                + 2*(2^w3 - w3 - 1)))
+                                + 2*ell + 2 + 2*(2^w3 - w3 - 1))
+                             + (D-cl)*(D+cl-2))
+                        + W1*(2^w1 - w1 + 2*D - 2) + D
+                        + W1*(2^(w1 // 2) + 2^(w1 - w1 // 2) - w1 - 2)
+                        + f + 1
+                 ∧ cb + mx + (mx-1)*(gradBits-1) + my + (my-1)*(gradBits-1) ≤ recBase
+                 ∧ recBase + (W3a-2)*W3b + 2 ≤ recTop
+                 ∧ recTop ≤ dim
+                 # ★★★ THE TWO WIRE-LAYOUT FACTS THE `ensures` AND `outcomes` OBLIGATIONS READ.
+                 #   They were carried as Lean-side hypotheses until 2026-08-30 -- `hwires` of
+                 #   `cskip_satisfies_the_gidney2025_row` (invisible since that theorem was
+                 #   written) and the record-band bound of
+                 #   `trivial_program_fails_the_gidney2025_obligation`.  A proof obligation that
+                 #   lives only in Lean is invisible to a reviewer, so both are written HERE, in
+                 #   this column, in the same idiom as every other bound above, and both are now
+                 #   DERIVED from these lines rather than assumed:
+                 #     Audit/TrivialCircuitFailsTheOutcomesColumn.lean
+                 #       g25_ensures_wires_fit_the_register     <- (i)
+                 #       g25_record_band_fits_the_register      <- (ii)
+                 #       g25_requires_ends_with_the_wire_layout_clauses   (the `rfl` pin to THIS text)
+                 #   Those theorems now take the block's `requires` as their ONLY hypothesis.
+                 #
+                 # (i) THE `ensures` NAMES ONLY WIRES OF THE REGISTER.  Each clause is the
+                 #   band's own upper endpoint, written exactly as the `ensures` writes it, so a
+                 #   reviewer compares two lines rather than re-deriving a stride.
+                 ∧ dlogBase + 3*D + 1 ≤ dim
+                 ∧ accBase + 3*(f+1) + 1 ≤ dim
+                 # (ii) THE RECORD BAND THE `outcomes` LINE READS LIES INSIDE THE REGISTER.  The
+                 #   Born read starts at this unit's own `q:` width (`top`, which is what
+                 #   `Ctx.rbase` is fed from) and spans the widest `c`-band the predicate names,
+                 #   i.e. `max(mx, my)`.
+                 ∧ top + mx ≤ dim
+                 ∧ top + my ≤ dim
+  assumes        {{ |0⟩_q[0, top) }}
+  ensures        {{ |0⟩_q[dlogBase+1, dlogBase+3*D+1 : 3)
+                      ⊗ |0⟩_q[accBase+1, accBase+3*(f+1)+1 : 3) }}
+  # ⚠ THE TWO QFT WORDS ARE READ THROUGH `wordRev`.  Record slots are first-come-first-serve from
+  #   the unit's base and the semiclassical stages run `k = w-1 … 0`, so slot `u` of a band holds
+  #   the outcome of qubit `base + w - 1 - u` -- the band is the word BIT-REVERSED.  It used to be
+  #   read as `c[expBase, expBase + mx)`, i.e. at the QUBIT indices, which is the defect being
+  #   repaired; `wordRev` is what keeps this line saying what it said.
+  # ⚠⚠ REPAIRED 2026-08-29 -- THE LINE WAS SATISFIED BY A CIRCUIT THAT OUTPUTS ZEROS.
+  # `ehGoodPair(m,l,d,j,k) = bmodAbs(d*j + 2^m*k, 2^(l+m)) <= 2^(m-2)` is TRUE at `j = k = 0`
+  # (`bmodAbs(0,n) = 0`), so an ALL-ZEROS record is a "good pair" and `Pr[...] >= 1/8` held with
+  # probability ONE for a program that computes nothing.  MEASURED: 0 failures in 10,504 (m,l,d)
+  # settings, and `(0,0)` is the ONLY pair good for EVERY `d` -- so it was the only hole.
+  # ★ THE ADDED CONJUNCT CLOSES IT: with `j != 0` there is NO constant pair good for every `d`
+  #   (measured at (m,l) = (4,3), (5,2), (6,3): zero universally-good pairs), so no
+  #   constant-output circuit can satisfy this line.  It is also what Ekera-Hastad needs --
+  #   a zero first word carries no information about `d`.
+  # ⚠ THE BOUND IS UNCHANGED AT 1/8.  `Pr[good] - Pr[good and j=0]` differs from `Pr[good]` by
+  #   `Pr[j=0]`, which is `~2^-mx` for the real distribution; if the paper's margin is tighter
+  #   than that, the BOUND is what should move, not the conjunct.
+  outcomes       Pr[ ehGoodPair(mx - my, my, ehLogD,
+                                wordRev(mx, c[cb, cb + mx)),
+                                wordRev(my, c[cb + mx + (mx-1)*(gradBits-1),
+                                              cb + mx + (mx-1)*(gradBits-1) + my)))
+                     ∧ wordRev(mx, c[cb, cb + mx)) ≠ 0 ] ≥ 1/8
+  resource       { toffoli:  toffApprox(P) + toffQft(mx, gradBits) + toffQft(my, gradBits),
+                   t:        7*(toffApprox(P) + toffQft(mx, gradBits) + toffQft(my, gradBits))
+                             + (if 3 ≤ gradBits then 1 else 0),
+                   rot:      max(0, gradBits - 3),
+                   meas:     measApprox(P) + f + 1 + measQft(mx, gradBits) + measQft(my, gradBits),
+                   clifford: m + cliffApprox(P) + f + 1 + gradBits + min(gradBits, 2)
+                             + cliffQft(mx, gradBits) + cliffQft(my, gradBits) }
+
+# ★ `cb` IS A FORMAL, not the file-level param read out of scope.  §9.6: a gadget's record
+# base is SUPPLIED BY THE CALLER.  Every gadget below this one already takes `cb` as a formal
+# (`gLoop1(…, cb)`, `mzDescending(…, cb)`); only the top one reached for the global, so
+# `recBaseOf` found no base PARAMETER, fell back to `.literal` (= base 0) and refused the unit
+# with "the first record slot … is c[cb], not c[0]".
+# ★ THE `for i < P` LOOP IS A UNIT OF ITS OWN (`gPrimes`) AND THE TAIL IS THE `tailAfterPrimes`
+# THAT WAS ALREADY IN THIS FILE, verbatim.  Both liftings are forced by `firstOriginsX`: a `for`
+# loop is never a `surelyOrigin`, so with the loop inline the spine walk carried on into the tail
+# and clause (1d-iii) demanded that the tail's first origin ALSO equal `cb`.  A CALL stops the
+# walk.  ⚠ NOT A CIRCUIT CHANGE -- `@ id()` inlines the callee's body, and the duplicated tail
+# text was character-identical to `tailAfterPrimes`'s.
+# ================================================================================================
+# ★★★ THE CARRY-FREE ADDER FAMILY — TRANSCRIBED FROM `30_MeasAdder.prog`, NOT AUTHORED.
+#
+#   These seven gadget bodies are byte-identical (whitespace/paren-normalised) to
+#   `FormalRV/Examples/MeasAdder/30_MeasAdder.prog`, where every one of them is already
+#   SPEC'D AND PROVED.  Copying the blocks across is the zero-risk fill, and the value
+#   functions below travel with them because an undeclared name in a spec evaluates to 0
+#   SILENTLY.
+#
+#   ⚠ The `width` / `ops` / `qubits` keys of the source blocks are DROPPED here.
+#   `resKeyHasMeaning` (QParamLayering.lean:67) returns false for all three, and a block
+#   naming one fails `resourceIsFullyMeant`, hence fails `specSat` outright
+#   (`ProgramSatisfiesItsSpec.lean:87`).  Everything else is verbatim.
+# ================================================================================================
+
+define ccxV(u, v, w, x)   = xorInto(x, w, bit(x, u) * bit(x, v))
+
+define cxV(u, w, x)       = xorInto(x, w, bit(x, u))
+
+define relV(w, x)         = if bit(x, w) = 1 then x - 2^w else x
+
+define vFirst(x)          = cxV(2, 4, cxV(2, 3, ccxV(0, 1, 2, x)))
+
+define vInt(i, x)         = cxV(3*i+2, 3*(i+1)+1,
+                              cxV(3*i+2, 3*(i+1),
+                                cxV(3*(i-1)+2, 3*i+2, ccxV(3*i, 3*i+1, 3*i+2, x))))
+
+define vLast(i, x)        = cxV(3*(i-1)+2, 3*i+2, ccxV(3*i, 3*i+1, 3*i+2, x))
+
+define vFwd(0, x)         = vFirst(x)
+define vFwd(m+1, x)       = vInt(m+1, vFwd(m, x))
+
+define vMFirst(x)         = relV(2, cxV(2, 3, cxV(2, 4, x)))
+
+define vMInt(i, x)        = relV(3*i+2,
+                              cxV(3*(i-1)+2, 3*i+2,
+                                cxV(3*i+2, 3*(i+1), cxV(3*i+2, 3*(i+1)+1, x))))
+
+define vMLast(i, x)       = relV(3*i+2, cxV(3*(i-1)+2, 3*i+2, x))
+
+spec gidneyFirst:
+  ∀ x < 2^5 .
+    requires   5 ≤ dim
+    assumes    {{ |x⟩_q[0, 5) }}
+    ensures    {{ |vFirst(x)⟩_q[0, 5) }}
+    outcomes   none
+    resource   { toffoli:   1,
+                 t:         7,
+                 clifford:  2,
+                 rot:       0,
+                 meas:      0,
+                 depth:     3,
+                 toffdepth: 1 }
+
+spec gidneyInterior:
+  ∀ x < 2^(3*i+5) .
+    requires   1 ≤ i  ∧  3*i + 5 ≤ dim
+    assumes    {{ |x⟩_q[0, 3*i+5) }}
+    ensures    {{ |vInt(i, x)⟩_q[0, 3*i+5) }}
+    outcomes   none
+    resource   { toffoli:   1,
+                 t:         7,
+                 clifford:  3,
+                 rot:       0,
+                 meas:      0,
+                 depth:     4,
+                 toffdepth: 1 }
+
+spec gidneyLast:
+  ∀ x < 2^(3*i+3) .
+    requires   1 ≤ i  ∧  3*i + 3 ≤ dim
+    assumes    {{ |x⟩_q[0, 3*i+3) }}
+    ensures    {{ |vLast(i, x)⟩_q[0, 3*i+3) }}
+    outcomes   none
+    resource   { toffoli:   1,
+                 t:         7,
+                 clifford:  1,
+                 rot:       0,
+                 meas:      0,
+                 depth:     2,
+                 toffdepth: 1 }
+
+spec gidneyForward:
+  ∀ x < 2^(3*n) .
+    requires   2 ≤ n  ∧  3*n ≤ dim
+    assumes    {{ |x⟩_q[0, 3*n) }}
+    ensures    {{ |vLast(n-1, vFwd(n-2, x))⟩_q[0, 3*n) }}
+    outcomes   none
+    resource   { toffoli:   n,
+                 t:         7*n,
+                 clifford:  3*n - 3,
+                 rot:       0,
+                 meas:      0,
+                 depth:     4*n - 3,
+                 toffdepth: n }
+
+spec gidneyMeasFirstRev:
+  ∀ x < 2^5 .
+    requires   5 ≤ dim  ∧  cb + 1 ≤ dim  ∧  5 ≤ cb
+    assumes    {{ |x⟩_q[0, 5) }}
+    ensures    {{ |vMFirst(x)⟩_q[0, 5) }}
+    outcomes   none
+    resource   { toffoli:   0,
+                 t:         0,
+                 clifford: 9,
+                 rot:       0,
+                 meas:      1,
+                 depth:     7,
+                 toffdepth: 0 }
+
+spec gidneyMeasInteriorRev:
+  ∀ x < 2^(3*i+5) .
+    requires   1 ≤ i  ∧  3*i + 5 ≤ dim  ∧  cb + 1 ≤ dim  ∧  3*i + 5 ≤ cb
+    assumes    {{ |x⟩_q[0, 3*i+5) }}
+    ensures    {{ |vMInt(i, x)⟩_q[0, 3*i+5) }}
+    outcomes   none
+    resource   { toffoli:   0,
+                 t:         0,
+                 clifford: 10,
+                 rot:       0,
+                 meas:      1,
+                 depth:     8,
+                 toffdepth: 0 }
+
+spec gidneyMeasLastRev:
+  ∀ x < 2^(3*i+3) .
+    requires   1 ≤ i  ∧  3*i + 3 ≤ dim  ∧  cb + 1 ≤ dim  ∧  3*i + 3 ≤ cb
+    assumes    {{ |x⟩_q[0, 3*i+3) }}
+    ensures    {{ |vMLast(i, x)⟩_q[0, 3*i+3) }}
+    outcomes   none
+    resource   { toffoli:   0,
+                 t:         0,
+                 clifford: 8,
+                 rot:       0,
+                 meas:      1,
+                 depth:     6,
+                 toffdepth: 0 }
+gadget gPrimes[q: top,
+               c: cb + P*(W1*(2^w1 - w1 + 2*D - 2)
+                          + (D-cl)*(D+cl-2)
+                          + (2^(2*w3) - 2*w3 - 1
+                             + (W3a-2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1) + ell + 1)
+                          + W4*(2*(2^w4 - w4) + 5*f + 2^(w4 // 2) + 2^(w4 - w4 // 2) - w4)
+                          + ((W3a-2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5
+                                             + 2*(2^w3 - w3 - 1)))
+                             + 2*ell + 2 + 2*(2^w3 - w3 - 1))
+                          + (D-cl)*(D+cl-2))](cb):
+  for 0 ≤ i < P:
+    gOnePrime(i,
+              cb + i*(W1*(2^w1 - w1 + 2*D - 2)
+                      + (D-cl)*(D+cl-2)
+                      + (2^(2*w3) - 2*w3 - 1
+                         + (W3a-2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1) + ell + 1)
+                      + W4*(2*(2^w4 - w4) + 5*f + 2^(w4 // 2) + 2^(w4 - w4 // 2) - w4)
+                      + ((W3a-2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5
+                                         + 2*(2^w3 - w3 - 1)))
+                         + 2*ell + 2 + 2*(2^w3 - w3 - 1))
+                      + (D-cl)*(D+cl-2))) @ id()
+
+gadget gApproxModexp[q: top,
+                     c: cb + P*(W1*(2^w1 - w1 + 2*D - 2)
+                                + (D-cl)*(D+cl-2)
+                                + (2^(2*w3) - 2*w3 - 1
+                                   + (W3a-2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1) + ell + 1)
+                                + W4*(2*(2^w4 - w4) + 5*f + 2^(w4 // 2) + 2^(w4 - w4 // 2) - w4)
+                                + ((W3a-2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5
+                                                   + 2*(2^w3 - w3 - 1)))
+                                   + 2*ell + 2 + 2*(2^w3 - w3 - 1))
+                                + (D-cl)*(D+cl-2))
+                           + W1*(2^w1 - w1 + 2*D - 2) + D
+                           + W1*(2^(w1 // 2) + 2^(w1 - w1 // 2) - w1 - 2)](cb):
+
+  scatterBand() @ id()
+
+  gPrimes(cb) @ id()
+
+  tailAfterPrimes(cb + P*(W1*(2^w1 - w1 + 2*D - 2)
+                          + (D-cl)*(D+cl-2)
+                          + (2^(2*w3) - 2*w3 - 1
+                             + (W3a-2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1) + ell + 1)
+                          + W4*(2*(2^w4 - w4) + 5*f + 2^(w4 // 2) + 2^(w4 - w4 // 2) - w4)
+                          + ((W3a-2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5
+                                             + 2*(2^w3 - w3 - 1)))
+                             + 2*ell + 2 + 2*(2^w3 - w3 - 1))
+                          + (D-cl)*(D+cl-2))) @ id()
+
+spec gApproxModexp:
+  requires       0 < maskBits ∧ maskBits ≤ f + 1 ∧ 0 < W1 ∧ 2 ≤ w1 ∧ 2 ≤ D ∧ 0 < P
+                 ∧ m ≤ W1*w1 ∧ W1*w1 < m + w1 ∧ offL1 = 0
+                 ∧ expBase + m ≤ dlogBase ∧ dlogBase + 3*(D+2) ≤ accBase
+                 ∧ accBase + 3*(f+2) ≤ resBase ∧ resBase + 3*(ell+2) ≤ helpBase
+                 ∧ helpBase + 3*(ell+2) ≤ addrBase ∧ addrBase + 2*w3 ≤ ppBase
+                 ∧ addrBase + w1 ≤ ppBase ∧ addrBase + w4 ≤ ppBase
+                 ∧ ppBase + 2^w1 ≤ top ∧ ppBase + 2^(2*w3) ≤ top ∧ ppBase + 2^w4 ≤ top
+                 ∧ top ≤ dim
+                 ∧ cb + P*(W1*(2^w1 - w1 + 2*D - 2)
+                           + (D-cl)*(D+cl-2)
+                           + (2^(2*w3) - 2*w3 - 1
+                              + (W3a-2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1) + ell + 1)
+                           + W4*(2*(2^w4 - w4) + 5*f + 2^(w4 // 2) + 2^(w4 - w4 // 2) - w4)
+                           + ((W3a-2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5
+                                              + 2*(2^w3 - w3 - 1)))
+                              + 2*ell + 2 + 2*(2^w3 - w3 - 1))
+                           + (D-cl)*(D+cl-2))
+                      + W1*(2^w1 - w1 + 2*D - 2) + D
+                      + W1*(2^(w1 // 2) + 2^(w1 - w1 // 2) - w1 - 2) ≤ recBase
+                 ∧ recBase + (W3a-2)*W3b + 2 ≤ recTop
+                 ∧ recTop ≤ dim
+  assumes        {{ |0⟩_q[accBase+1, accBase+3*(f+1)+1 : 3)
+                    ⊗ |0⟩_q[dlogBase+1, dlogBase+3*D+1 : 3)
+                    ⊗ |0⟩_q[addrBase, addrBase+w1)
+                    ⊗ |0⟩_q[ppBase, ppBase+2^w1) }}
+  ensures        {{ |0⟩_q[dlogBase+1, dlogBase+3*D+1 : 3)
+                    ⊗ |0⟩_q[addrBase, addrBase+w1)
+                    ⊗ |0⟩_q[ppBase, ppBase+2^w1) }}
+  outcomes       none
+  resource       { toffoli:  toffApprox(P),
+                   t:        7*toffApprox(P),
+                   rot:      0,
+                   meas:     measApprox(P),
+                   clifford: cliffApprox(P) }
+
+# ★ `cb` IS A FORMAL HERE TOO, AND THE SIX CALLEES ARE A PARTITION.  This unit declared `(i)`
+# only and reached for the FILE-LEVEL `cb` out of scope, so `recBaseTable` found no base PARAMETER,
+# fell back to `.literal` (= base 0) and refused it -- and, because it was unresolved, every
+# collision THROUGH it was invisible.  §9.6: a gadget's record base is SUPPLIED BY THE CALLER.
+# ★ THE SIX BANDS, in execution order and in each callee's OWN declared `c:` width:
+#   gLoop1   `W1*(2^w1 - w1 + 2*D - 2)`                                  = `measL1(W1, w1, D)`
+#   gLoop2   `(D-cl)*(D+cl-2)`                                           = `toffL2(D, cl)`
+#   gLoop3   `2^(2*w3) - 2*w3 - 1 + (W3a-2)*(…) + ell + 1`               = `measL3(…)` minus its
+#            `(W3a-2)*W3b` PERSISTENT fixup slots, which live in the SEPARATE `recBase` band
+#   gLoop4   `W4*(2*(2^w4 - w4) + 5*f + 2^(w4//2) + 2^(w4 - w4//2) - w4)`= `measL4(w4, W4, f)`
+#   gUnloop3 `(W3a-2)*(2*W3b*S) + 2*ell + 2 + 2*(2^w3 - w3 - 1)`         = `measU3(…)`
+#   gUnloop2 `(D-cl)*(D+cl-2)`                                           = `toffU2(D, cl)`
+# ⚠ The total is `measOnePrime(i)` written out, EXCEPT for `gLoop3`'s persistent slots -- which is
+# exactly why `recBase` stays a second, caller-owned band and is not folded into `cb`.
+gadget gOnePrime[q: top,
+                 c: cb + W1*(2^w1 - w1 + 2*D - 2)
+                       + (D-cl)*(D+cl-2)
+                       + (2^(2*w3) - 2*w3 - 1
+                          + (W3a-2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1) + ell + 1)
+                       + W4*(2*(2^w4 - w4) + 5*f + 2^(w4 // 2) + 2^(w4 - w4 // 2) - w4)
+                       + ((W3a-2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5
+                                          + 2*(2^w3 - w3 - 1)))
+                          + 2*ell + 2 + 2*(2^w3 - w3 - 1))
+                       + (D-cl)*(D+cl-2)]
+                (i, cb):
+  gLoop1(W1, w1, m, D, expBase, dlogBase, addrBase, ppBase, i*primeStride + offL1, cb) @ id()
+  gLoop2(D, cl, Pm1[i], dlogBase,
+         cb + W1*(2^w1 - w1 + 2*D - 2)) @ id()
+  gLoop3(w3, W3a, W3b, ell, Pmod[i], dlogBase, resBase, addrBase, ppBase, helpBase,
+         i*primeStride + offL3c, recBase,
+         cb + W1*(2^w1 - w1 + 2*D - 2)
+            + (D-cl)*(D+cl-2)) @ id()
+  gLoop4(w4, W4, f, trunc, resBase, accBase, addrBase, ppBase,
+         i*primeStride + offL4,
+         cb + W1*(2^w1 - w1 + 2*D - 2)
+            + (D-cl)*(D+cl-2)
+            + (2^(2*w3) - 2*w3 - 1
+               + (W3a-2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1) + ell + 1)) @ id()
+  gUnloop3(w3, W3a, W3b, ell, Pmod[i], dlogBase, resBase, addrBase, ppBase, helpBase,
+           i*primeStride + offL3b, i*primeStride + offL3c, i*primeStride + offL3a,
+           recBase,
+           cb + W1*(2^w1 - w1 + 2*D - 2)
+              + (D-cl)*(D+cl-2)
+              + (2^(2*w3) - 2*w3 - 1
+                 + (W3a-2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1) + ell + 1)
+              + W4*(2*(2^w4 - w4) + 5*f + 2^(w4 // 2) + 2^(w4 - w4 // 2) - w4)) @ id()
+  gUnloop2(D, cl, Pm1[i], dlogBase,
+           cb + W1*(2^w1 - w1 + 2*D - 2)
+              + (D-cl)*(D+cl-2)
+              + (2^(2*w3) - 2*w3 - 1
+                 + (W3a-2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1) + ell + 1)
+              + W4*(2*(2^w4 - w4) + 5*f + 2^(w4 // 2) + 2^(w4 - w4 // 2) - w4)
+              + ((W3a-2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5
+                                 + 2*(2^w3 - w3 - 1)))
+                 + 2*ell + 2 + 2*(2^w3 - w3 - 1))) @ id()
+
+spec gOnePrime:
+  requires       2 ≤ pAt(i) ∧ pAt(i) - 1 < 2^cl ∧ pAt(i) ≤ 2^ell
+                 ∧ Pmod[i] = pAt(i) ∧ Pm1[i] = pAt(i) - 1
+                 ∧ 2 ≤ cl ∧ cl ≤ D ∧ 2 ≤ W3a ∧ ell ≤ W3b*w3 ∧ cl ≤ W3a*w3
+                 ∧ powMod(gpAt(i), pAt(i) - 1, pAt(i)) = 1
+                 ∧ (∀ x0 < (pAt(i) - 1) * 2^(D-cl) .
+                      pyLoop2(D, cl, pAt(i) - 1, x0) % 2^cl < 2^(W3a*w3))
+                 ∧ (∀ x0 < (pAt(i) - 1) * 2^(D-cl) .
+                      pyLoop3(w3, W3a, W3b, i, pyLoop2(D, cl, pAt(i) - 1, x0) % 2^cl)
+                        = powMod(gpAt(i), x0, pAt(i)))
+                 ∧ expBase + m ≤ dlogBase ∧ dlogBase + 3*(D+2) ≤ accBase
+                 ∧ accBase + 3*(f+2) ≤ resBase ∧ resBase + 3*(ell+2) ≤ helpBase
+                 ∧ helpBase + 3*(ell+2) ≤ addrBase ∧ addrBase + 2*w3 ≤ ppBase
+                 ∧ ppBase + 2^(2*w3) ≤ top ∧ top ≤ dim
+                 ∧ cb + W1*(2^w1 - w1 + 2*D - 2)
+                      + (D-cl)*(D+cl-2)
+                      + (2^(2*w3) - 2*w3 - 1
+                         + (W3a-2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1) + ell + 1)
+                      + W4*(2*(2^w4 - w4) + 5*f + 2^(w4 // 2) + 2^(w4 - w4 // 2) - w4)
+                      + ((W3a-2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5
+                                         + 2*(2^w3 - w3 - 1)))
+                         + 2*ell + 2 + 2*(2^w3 - w3 - 1))
+                      + (D-cl)*(D+cl-2) ≤ recBase
+                 ∧ recBase + (W3a-2)*W3b + 2 ≤ recTop
+                 ∧ recTop ≤ dim
+  assumes        {{ |0⟩_q[resBase+1, resBase+3*(ell+1)+1 : 3)
+                    ⊗ |0⟩_q[helpBase+1, helpBase+3*(ell+1)+1 : 3)
+                    ⊗ |0⟩_q[addrBase, addrBase+2*w3)
+                    ⊗ |0⟩_q[ppBase, ppBase+2^(2*w3)) }}
+  ensures        {{ |0⟩_q[resBase+1, resBase+3*(ell+1)+1 : 3)
+                    ⊗ |0⟩_q[helpBase+1, helpBase+3*(ell+1)+1 : 3)
+                    ⊗ |0⟩_q[addrBase, addrBase+2*w3) }}
+  outcomes       none
+  resource       { toffoli:  toffOnePrime(i),
+                   t:        7*toffOnePrime(i),
+                   rot:      0,
+                   meas:     measOnePrime(i),
+                   clifford: cliffOnePrime(i) }
+
+# ★ EVERY TRIP GETS ITS OWN SUB-BAND, AND SO DOES EVERY CALLEE INSIDE IT.  `c: recTop` named no
+# record base at all, so `recBaseTable` could not resolve this unit and a caller's collision
+# THROUGH it was invisible.  Trip `j` runs three record-carrying callees --
+# `lookupPP(w1, …)` owns `2^w1 - w1 - 1`, `gidneyAddNoCarry(D, …)` owns `D-1`, `mxDescending(D, …)`
+# owns `D` -- so a trip owns `2^w1 - w1 + 2*D - 2` and trip `j` opens at `j` times that.  ⚠ The
+# total `W1*(2^w1 - w1 + 2*D - 2)` is `measL1(W1, w1, D)` written out: this unit's own `meas:` was
+# already saying how wide the band is.  It used to hand every trip AND every callee the bare `cb`.
+gadget gLoop1[q: top, c: cb + W1*(2^w1 - w1 + 2*D - 2)](W1, w1, m, D, expBase, dlogBase, addrBase, ppBase, tOff, cb):
+  for 0 ≤ j < W1:
+
+    cxCascade(min(w1, m - j*w1), 1, expBase+j*w1, 1, addrBase) @ id()
+    lookupPP(w1, D, addrBase, ppBase, dlogBase, 3, tOff + j*2^w1,
+             cb + j*(2^w1 - w1 + 2*D - 2)) @ id()
+    gidneyAddNoCarry(D, cb + j*(2^w1 - w1 + 2*D - 2) + 2^w1 - w1 - 1) @ shift(dlogBase)
+
+    mxDescending(D, dlogBase, 3,
+                 cb + j*(2^w1 - w1 + 2*D - 2) + 2^w1 - w1 - 1 + D - 1) @ id()
+    cxCascade(min(w1, m - j*w1), 1, expBase+j*w1, 1, addrBase) @ id()
+
+spec gLoop1:
+  ∀ i < P + 1 . ∀ y < 2^m . ∀ x0 < 2^D .
+    requires     0 < w1 ∧ 2 ≤ D ∧ m ≤ W1*w1 ∧ W1*w1 < m + w1
+                 ∧ tOff = i*primeStride + offL1
+                 ∧ expBase + m ≤ dlogBase ∧ dlogBase + 3*D ≤ addrBase
+                 ∧ addrBase + w1 ≤ ppBase ∧ ppBase + 2^w1 ≤ dim
+                 ∧ cb + W1*(2^w1 - w1 + 2*D - 2) ≤ dim
+    assumes      {{ |0⟩_q[addrBase, addrBase+w1) ⊗ |0⟩_q[ppBase, ppBase+2^w1)
+                    ⊗ |y⟩_q[expBase, expBase+m)
+                    ⊗ |x0⟩_q[dlogBase+1, dlogBase+3*D+1 : 3) }}
+    ensures      {{ |y⟩_q[expBase, expBase+m)
+                    ⊗ |pyLoop1(P, mx, D, w1, W1, i, x0, y)⟩_q[dlogBase+1, dlogBase+3*D+1 : 3)
+                    ⊗ |0⟩_q[dlogBase, dlogBase+3*D : 3)
+                    ⊗ |0⟩_q[addrBase, addrBase+w1)
+                    ⊗ |0⟩_q[ppBase, ppBase+2^w1) }}
+    outcomes     none
+    resource     { toffoli:  toffL1(W1, w1, D),
+                   t:        7*toffL1(W1, w1, D),
+                   rot:      0,
+                   meas:     measL1(W1, w1, D),
+                   clifford: cliffL1(W1, w1, m, D, tOff) }
+
+# ★ THE TWO CALLEES ARE A PARTITION, NOT A SHARED BASE.  `addConstNoCarry(n+1, …)` owns `n`
+# slots and `conditionalAddPNC(n, …)` owns `n-1`, so the second opens at `cb+n` and the unit
+# owns `2*n-1`.  Both used to open at `cb`.
+#
+# ⚠⚠ THE FIRST CALLEE USED TO BE `addConstMeasured(n+1, …)`, WHICH COMPUTES A CARRY-OUT NOBODY
+# READS.  `detailed_example_code.py:150` is `Q_target[:n+1] -= threshold` -- a MOD-2^(n+1)
+# subtraction -- and the paper charges `add(n+1) = n` (main.tex:993), so we were paying one
+# Toffoli per long-division step for a bit that is discarded.  Over the eleven steps of `gLoop2`
+# and the eleven of `gUnloop2` that is +22 Toffoli per prime.
+#
+# ★ THE `ensures` BELOW DID NOT CHANGE, AND THAT IS THE POINT.  `l2sub` (line 65) already reads
+# `(x - x % 2^(n+1)) + (… ) % 2^(n+1)` -- i.e. the spec ALREADY said mod-2^(n+1), and only the
+# circuit disagreed.  `.recycle_design/validate_gidney_carry_and_width_fix.py` enumerates every
+# `x < 2^(n+2)` over 94 `(n, cl, modulus)` settings and confirms the two bodies agree with each
+# other AND with `loop2Step`, that every AND ancilla returns to |0⟩, and that every Gidney
+# AND-release still holds exactly the value its `X(b);CZ(a,b);X(b)` correction cancels.
+gadget gLoop2Step[q: dlogBase + 3*(n+2), c: cb + 2*n - 1](n, cl, modulus, dlogBase, cb):
+  addConstNoCarry(n+1, 2^(n+1) - modulus*2^(n-cl), cb) @ shift(dlogBase)
+  conditionalAddPNC(n, 3*n+1, modulus*2^(n-cl), cb+n) @ shift(dlogBase)
+
+# ⚠⚠ REPAIRED 2026-08-29 -- THE RECORD BAND WAS NOT SEPARATED FROM THE DATA BAND.
+# `requires` said only `cb + 2*n - 1 <= dim`, so `cb = dlogBase + 1` -- TARGET BIT 0 of the very
+# register the `ensures` describes -- was admitted.  Under that overlap the two measured adders
+# write their release outcomes ONTO data wires, and a released slot is a 50/50 MIXTURE: no
+# computational-basis projector fixes it, so the `ensures` is not merely unprovable but FALSE.
+# ★ COMPILED COUNTEREXAMPLE: `Semantic/ConstAdderMaps.overlap_refutes_the_ensures`, at the
+#   smallest scale that shows the mechanism (one slot, one wire).
+# ★ THE ADDED CONJUNCT IS EXACTLY THE UNIT'S OWN `q:` WIDTH, so it says "the record band starts
+#   above the quantum register" and nothing more.  It is what `gLoop2Step_correct` already needed.
+spec gLoop2Step:
+  ∀ x < 2^(n+2) .
+    requires     2 ≤ n ∧ cl ≤ n ∧ modulus < 2^cl ∧ modulus * 2^(n-cl) < 2^n
+                 ∧ dlogBase + 3*(n+2) ≤ cb
+                 ∧ cb + 2*n - 1 ≤ dim
+    assumes      {{ |x⟩_q[dlogBase+1, dlogBase+3*(n+2)+1 : 3) }}
+    ensures      {{ |loop2Step(cl, modulus, x, n)⟩_q[dlogBase+1, dlogBase+3*(n+2)+1 : 3) }}
+    outcomes     none
+    resource     { toffoli:  2*n - 1,
+                   t:        14*n - 7,
+                   rot:      0,
+                   meas:     2*n - 1,
+                   clifford: cliffL2Step(n, cl, modulus) }
+
+# ★ EVERY TRIP GETS ITS OWN SUB-BAND.  Trip `u` runs `gLoop2Step` at `n = D-1-u`, which owns
+# `2*(D-1-u) - 1` slots, so trip `u` opens at the running total
+# `Σ_{u'<u} (2*(D-1-u') - 1) = u*(2*D-2-u)` and the whole loop owns `(D-cl)*(D+cl-2)` -- the
+# closed form of `toffL2(D, cl)`, which is already this unit's declared `meas:`.  It used to hand
+# every trip the bare `cb`.
+# ⚠ The per-trip stride and the total both SHRANK BY ONE PER TRIP when `gLoop2Step` stopped
+# computing a carry-out nobody reads (see the note there); the loop bound is unchanged.
+gadget gLoop2[q: dlogBase + 3*(D+2), c: cb + (D-cl)*(D+cl-2)](D, cl, modulus, dlogBase, cb):
+  for 0 ≤ u < D - cl:
+    gLoop2Step(D-1-u, cl, modulus, dlogBase, cb + u*(2*D-2-u)) @ id()
+
+
+# ⚠⚠ REPAIRED 2026-08-29 -- THE RECORD BAND WAS NOT SEPARATED FROM THE DATA BAND.
+# Same defect as `gLoop2Step`'s, one level up, and found the same way: `requires` said only
+# `cb + (D-cl)*(D+cl-2) <= dim`, which bounds the record band's TOP and says nothing about where
+# it STARTS -- so `cb = dlogBase + 1`, TARGET BIT 0 of the very register the `ensures` describes,
+# was admitted.  Every trip's measured adders would then release a slot that the `ensures` demands
+# a definite value of.
+# ★ THE COUNTEREXAMPLE IS ALREADY A THEOREM: `ConstAdderMaps.overlap_refutes_the_ensures` --
+#   a released slot is a HALF-AND-HALF mixture and NO basis projector fixes it, so under overlap
+#   the `ensures` is not merely unprovable, it is FALSE.
+# ★ THE BOUND IS THE STEP'S, AT THE LOOP'S WIDTH.  Trip `u` runs `gLoop2Step` at `n = D-1-u`,
+#   whose own `requires` needs `dlogBase + 3*(n+2) <= cb + u*(2D-2-u)`; the tightest case is the
+#   FIRST trip (`u = 0`, widest `n`), so `dlogBase + 3*(D+2) <= cb` covers every trip.  It is also
+#   exactly the gadget's declared `q:` width, so the record band starts above the whole register.
+spec gLoop2:
+  ∀ x0 < modulus * 2^(D-cl) .
+    requires     2 ≤ cl ∧ cl ≤ D ∧ 0 < modulus ∧ modulus < 2^cl
+                 ∧ cb + (D-cl)*(D+cl-2) ≤ dim
+                 ∧ dlogBase + 3*(D+2) ≤ cb
+    assumes      {{ |0⟩_q[dlogBase, dlogBase+3*D : 3)
+                    ⊗ |x0⟩_q[dlogBase+1, dlogBase+3*D+1 : 3)
+                    ⊗ |0⟩_q[dlogBase+2, dlogBase+3*D+2 : 3) }}
+    ensures      {{ |0⟩_q[dlogBase, dlogBase+3*D : 3)
+                    ⊗ |pyLoop2(D, cl, modulus, x0)⟩_q[dlogBase+1, dlogBase+3*D+1 : 3)
+                    ⊗ |0⟩_q[dlogBase+2, dlogBase+3*D+2 : 3) }}
+    outcomes     none
+    resource     { toffoli:  toffL2(D, cl),
+                   t:        7*toffL2(D, cl),
+                   rot:      0,
+                   meas:     toffL2(D, cl),
+                   clifford: cliffL2(D, cl, modulus) }
+
+# ★ THE MIRROR OF `gLoop2Step`: `conditionalAddPNC(n, …)` owns `n-1` and runs FIRST, so
+# `addConstNoCarry(n+1, …)` opens at `cb+n-1` and the unit owns `2*n-1`.
+# ⚠⚠ SAME CARRY DEFECT, SAME REPAIR.  `u2add` (line 73) already reads `… % 2^(n+1)`, so the
+# `ensures` is unchanged here too; only the circuit was paying for a discarded carry-out.
+gadget gUnloop2Step[q: dlogBase + 3*(n+2), c: cb + 2*n - 1](n, cl, modulus, dlogBase, cb):
+  conditionalAddPNC(n, 3*n+1, 2^n - modulus*2^(n-cl), cb) @ shift(dlogBase)
+  addConstNoCarry(n+1, modulus*2^(n-cl), cb + (n-1)) @ shift(dlogBase)
+
+# ⚠⚠ REPAIRED 2026-08-29 -- the SAME omission as `gLoop2Step`; see the note there.
+spec gUnloop2Step:
+  ∀ x < 2^(n+2) .
+    requires     2 ≤ n ∧ cl ≤ n ∧ modulus < 2^cl
+                 ∧ dlogBase + 3*(n+2) ≤ cb
+                 ∧ cb + 2*n - 1 ≤ dim
+    assumes      {{ |x⟩_q[dlogBase+1, dlogBase+3*(n+2)+1 : 3) }}
+    ensures      {{ |unloop2Step(cl, modulus, x, n)⟩_q[dlogBase+1, dlogBase+3*(n+2)+1 : 3) }}
+    outcomes     none
+    resource     { toffoli:  2*n - 1,
+                   t:        14*n - 7,
+                   rot:      0,
+                   meas:     2*n - 1,
+                   clifford: cliffU2Step(n, cl, modulus) }
+
+# ★ Trip `u` runs `gUnloop2Step` at `n = cl+u`, owning `2*(cl+u) - 1` slots, so it opens at
+# `Σ_{u'<u} (2*(cl+u') - 1) = u*(2*cl+u-2)`.  Total `(D-cl)*(D+cl-2)` -- the closed form of
+# `toffU2(D, cl)`, this unit's declared `meas:`, and the same total `gLoop2` owns.
+gadget gUnloop2[q: dlogBase + 3*(D+2), c: cb + (D-cl)*(D+cl-2)](D, cl, modulus, dlogBase, cb):
+  for 0 ≤ u < D - cl:
+    gUnloop2Step(cl+u, cl, modulus, dlogBase, cb + u*(2*cl+u-2)) @ id()
+
+
+# ⚠⚠ REPAIRED 2026-08-29 -- THE RECORD BAND WAS NOT SEPARATED FROM THE DATA BAND.
+# Same defect as `gLoop2Step`'s, one level up, and found the same way: `requires` said only
+# `cb + (D-cl)*(D+cl-2) <= dim`, which bounds the record band's TOP and says nothing about where
+# it STARTS -- so `cb = dlogBase + 1`, TARGET BIT 0 of the very register the `ensures` describes,
+# was admitted.  Every trip's measured adders would then release a slot that the `ensures` demands
+# a definite value of.
+# ★ THE COUNTEREXAMPLE IS ALREADY A THEOREM: `ConstAdderMaps.overlap_refutes_the_ensures` --
+#   a released slot is a HALF-AND-HALF mixture and NO basis projector fixes it, so under overlap
+#   the `ensures` is not merely unprovable, it is FALSE.
+# ★ THE BOUND IS THE STEP'S, AT THE LOOP'S WIDTH.  Trip `u` runs `gLoop2Step` at `n = D-1-u`,
+#   whose own `requires` needs `dlogBase + 3*(n+2) <= cb + u*(2D-2-u)`; the tightest case is the
+#   FIRST trip (`u = 0`, widest `n`), so `dlogBase + 3*(D+2) <= cb` covers every trip.  It is also
+#   exactly the gadget's declared `q:` width, so the record band starts above the whole register.
+spec gUnloop2:
+  ∀ x0 < 2^D .
+    requires     2 ≤ cl ∧ cl ≤ D ∧ modulus < 2^cl
+                 ∧ cb + (D-cl)*(D+cl-2) ≤ dim
+                 ∧ dlogBase + 3*(D+2) ≤ cb
+    assumes      {{ |pyLoop2(D, cl, modulus, x0)⟩_q[dlogBase+1, dlogBase+3*D+1 : 3) }}
+    ensures      {{ |x0⟩_q[dlogBase+1, dlogBase+3*D+1 : 3)
+                    ⊗ |0⟩_q[dlogBase + 3*(D-1)] }}
+    outcomes     none
+    resource     { toffoli:  toffU2(D, cl),
+                   t:        7*toffU2(D, cl),
+                   rot:      0,
+                   meas:     toffU2(D, cl),
+                   clifford: cliffU2(D, cl, modulus) }
+
+# ★ THE FOUR CALLEES ARE A PARTITION.  `lookupPP(2*w3, …)` owns `2^(2*w3) - 2*w3 - 1`,
+# `gidneyModAddSub(ell, …)` owns `ell`, `mxDescending(ell+1, …)` owns `ell+1`, and
+# `gidneyModAddBackRec(ell, …)` owns `ell` HERE plus the persistent fixup slot `rslot`, which is
+# fed forward to `gUnloop3Step` and therefore lives OUTSIDE this unit's contiguous band -- it is
+# reached as the OFFSET `rslot - <that callee's base>`, exactly the `rOff` shape that gadget
+# already takes.  Local total `2^(2*w3) - 2*w3 + 3*ell`, plus the one remote slot, is
+# `measL3Step(w3, ell)`.  All four used to open at the bare `cb`.
+gadget gLoop3Step[q: top,
+                  c: max(cb + 2^(2*w3) - 2*w3 + 3*ell, rslot + 1)]
+                 (w3, ell, modulus, dlogBase, resBase, addrBase,
+                  ppBase, helpBase, j, k, tOff, rslot, cb):
+  cxCascade(w3, 3, dlogBase+3*(j*w3)+1, 1, addrBase+w3) @ id()
+  cxCascade(w3, 3, resBase+3*(k*w3)+1, 1, addrBase) @ id()
+  lookupPP(2*w3, ell+1, addrBase, ppBase, helpBase, 3, tOff, cb) @ id()
+  gidneyModAddSub(ell, cb + 2^(2*w3) - 2*w3 - 1) @ shift(helpBase)
+
+  mxDescending(ell+1, helpBase, 3, cb + 2^(2*w3) - 2*w3 - 1 + ell) @ id()
+  gidneyModAddBackRec(ell, modulus,
+                      rslot - (cb + 2^(2*w3) - 2*w3 + 2*ell),
+                      cb + 2^(2*w3) - 2*w3 + 2*ell) @ shift(helpBase)
+  cxCascade(w3, 3, resBase+3*(k*w3)+1, 1, addrBase) @ id()
+  cxCascade(w3, 3, dlogBase+3*(j*w3)+1, 1, addrBase+w3) @ id()
+
+spec gLoop3Step:
+  ∀ addr < 2^(2*w3) .
+    # ⚠ `rslot ≠ 3*(ell+1)+2` said "the fixup outcome must not land on the WIRE index the fixup
+    #   measures".  That conjunct was about a record slot spelled as a qubit index and is gone
+    #   with it; what has to hold now is that the persistent fixup slot sits ABOVE the scratch
+    #   band `gidneyModAddBackRec` hands to `conditionalAddPNC` (`cb … cb+ell-1`).
+    requires     2 ≤ ell ∧ 0 < w3 ∧ 2 ≤ modulus ∧ 2 ≤ j ∧ j < W3a ∧ k < W3b
+                 ∧ cb + 2^(2*w3) - 2*w3 + 3*ell ≤ rslot
+                 ∧ dlogBase ≤ helpBase ∧ helpBase + 3*(ell+2) ≤ addrBase
+                 ∧ addrBase + 2*w3 ≤ ppBase
+                 ∧ ppBase + 2^(2*w3) ≤ dim
+                 ∧ cb + 2^(2*w3) - 2*w3 + 3*ell ≤ recTop ∧ rslot < recTop ∧ recTop ≤ dim
+    assumes      {{ |addr⟩_q[addrBase, addrBase+2*w3)
+                    ⊗ |0⟩_q[ppBase, ppBase+2^(2*w3)) }}
+    ensures      {{ |addr⟩_q[addrBase, addrBase+2*w3)
+                    ⊗ |0⟩_q[ppBase, ppBase+2^(2*w3))
+                    ⊗ |0⟩_q[helpBase, helpBase+3*(ell+1) : 3)
+                    ⊗ |0⟩_q[helpBase + 3*(ell+1) + 2] }}
+    outcomes     none
+    resource     { toffoli:  toffL3Step(w3, ell),
+                   t:        7*toffL3Step(w3, ell),
+                   rot:      0,
+                   meas:     measL3Step(w3, ell),
+                   clifford: cliffL3Step(w3, ell, modulus, tOff) }
+
+# ★ THE OPENING LOOKUP OWNS `2^(2*w3) - 2*w3 - 1`; then outer trip `j` owns
+# `W3b*(2^(2*w3) - 2*w3 + 3*ell)` for its `W3b` steps plus `ell + 1` for the `mxDescending` that
+# closes it, and the final `mzDescending` takes `ell + 1` more.  Total, plus the `(W3a-2)*W3b`
+# persistent fixup slots at `recBase`, is `measL3(w3, W3a, W3b, ell)`.
+gadget gLoop3[q: top,
+              c: max(cb + 2^(2*w3) - 2*w3 - 1
+                        + (W3a-2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1) + ell + 1,
+                     recBase + (W3a-2)*W3b)]
+             (w3, W3a, W3b, ell, modulus, dlogBase, resBase,
+              addrBase, ppBase, helpBase, tOff, recBase, cb):
+
+  cxCascade(2*w3, 3, dlogBase+1, 1, addrBase) @ id()
+  lookupPP(2*w3, ell+1, addrBase, ppBase, resBase+1, 3, tOff, cb) @ id()
+  cxCascade(2*w3, 3, dlogBase+1, 1, addrBase) @ id()
+  for 2 ≤ j < W3a:
+    for 0 ≤ k < W3b:
+      gLoop3Step(w3, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase, j, k,
+                 tOff + 2^(2*w3) + (j*W3b+k)*2^(2*w3),
+                 recBase + (j-2)*W3b + k,
+                 cb + 2^(2*w3) - 2*w3 - 1
+                    + (j-2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1)
+                    + k*(2^(2*w3) - 2*w3 + 3*ell)) @ id()
+
+    accYSwapG(ell+1, resBase+1, 3, helpBase+1, 3) @ id()
+
+    mxDescending(ell+1, helpBase+1, 3,
+                 cb + 2^(2*w3) - 2*w3 - 1
+                    + (j-2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1)
+                    + W3b*(2^(2*w3) - 2*w3 + 3*ell)) @ id()
+
+  # ⚠⚠⚠ SITE 1 OF THE OPEN FINDING AT `gadget mzDescending` -- READ IT BEFORE TOUCHING THIS LINE.
+  # This is `detailed_example_code.py:209`'s `Q_helper.del_by_equal_to(0)`, which passes an `int`
+  # and therefore costs NOTHING in the paper.  Modelled here as a measure-and-reset, it charges
+  # `ell+1` meas + `ell+1` clifford (`measL3`/`cliffL3`'s trailing `ellW + 1`) and opens a band no
+  # `when` in this file reads.  Deleting it needs `|0⟩_q[helpBase+1, …)` in `assumes` first.
+  mzDescending(ell+1, helpBase+1, 3,
+               cb + 2^(2*w3) - 2*w3 - 1
+                  + (W3a-2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1)) @ id()
+
+spec gLoop3:
+  ∀ i < P . ∀ dlog < 2^(W3a*w3) .
+    requires     2 ≤ W3a ∧ 2 ≤ ell ∧ 0 < w3 ∧ ell ≤ W3b*w3 ∧ 0 < W3b
+                 ∧ modulus = pAt(i) ∧ pAt(i) ≤ 2^ell ∧ tOff = i*primeStride + offL3c
+                 ∧ dlogBase + 3*(D+2) ≤ resBase ∧ resBase + 3*(ell+2) ≤ helpBase
+                 ∧ helpBase + 3*(ell+2) ≤ addrBase ∧ addrBase + 2*w3 ≤ ppBase
+                 ∧ ppBase + 2^(2*w3) ≤ dim
+                 ∧ cb + 2^(2*w3) - 2*w3 - 1
+                     + (W3a-2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1) + ell + 1 ≤ recTop
+                 ∧ recBase + (W3a-2)*W3b ≤ recTop ∧ recTop ≤ dim
+    assumes      {{ |0⟩_q[resBase+1, resBase+3*(ell+1)+1 : 3)
+                    ⊗ |0⟩_q[addrBase, addrBase+2*w3)
+                    ⊗ |0⟩_q[ppBase, ppBase+2^(2*w3))
+                    ⊗ |dlog⟩_q[dlogBase+1, dlogBase+3*D+1 : 3) }}
+    ensures      {{ |dlog⟩_q[dlogBase+1, dlogBase+3*D+1 : 3)
+                    ⊗ |powMod(gpAt(i), dlog, pAt(i))⟩_q[resBase+1, resBase+3*(ell+1)+1 : 3)
+                    ⊗ |0⟩_q[helpBase+1, helpBase+3*(ell+1)+1 : 3)
+                    ⊗ |0⟩_q[addrBase, addrBase+2*w3)
+                    ⊗ |0⟩_q[ppBase, ppBase+2^(2*w3)) }}
+    outcomes     none
+    resource     { toffoli:  toffL3(w3, W3a, W3b, ell),
+                   t:        7*toffL3(w3, W3a, W3b, ell),
+                   rot:      0,
+                   meas:     measL3(w3, W3a, W3b, ell),
+                   clifford: cliffL3(w3, W3a, W3b, ell, modulus, tOff) }
+
+# ⚠ `when c[3*(f+1)+2]` WAS A WIRE INDEX USED AS A RECORD SLOT -- the same defect the note on
+# `gidneyModAddBack` records fixing inside that gadget.  The condition this branch is meant to test
+# is that gadget's modular-fixup OUTCOME, which now lives at the next free slot of ITS OWN band:
+# `gidneyModAddBack(f, …)` opens at `cb + 2^w4 - w4 + 2*f` and its measurement takes `+ f`.  ⚠ The
+# read is spelled as THAT BASE PLUS THE OFFSET and not re-associated, because clause (1b) credits a
+# read only when the writing band's base sits on the read's own `+` spine.
+# ★ THE SEVEN RECORD-CARRYING CALLEES ARE A PARTITION: `lookupPP` `2^w4 - w4 - 1`,
+# `gidneyModAddSub` `f`, `mxDescending` `f+1`, `gidneyModAddBack` `f+1`, the conditional
+# `lookupPP` `2^w4 - w4 - 1`, `gidneyCompare` `f+1`, `mxDescending` `f+1`, `ventPhaseup`
+# `toffVent(w4)`.  Total `measL4Step(w4, f)`.  All of them used to open at the bare `cb`.
+# ⚠⚠⚠ THE VENT USED TO BE AIMED AT THE WRONG TABLE, AND THE RULE IT USED IS WHY.  It read "the
+# LAST measurement of matching width before the vent runs" -- a POSITIONAL rule.  The vent's rule is
+# SEMANTIC: a released lookup leaves phase `(-1)^popcount(m & T[addr])`, so the outcome word `m` and
+# the table `T` are TWO HALVES OF ONE OBJECT (`main.tex:1289-1291`, `app:phaseup-operation`
+# `main.tex:1441-1473`).  The positional rule paired the SECOND `mxDescending`'s band (the
+# COMPARISON lookup's release, `py:244` `table2`) with the FIRST lookup's cube (`tOff`, `py:239`
+# `table`), so BOTH halves were wrong at once and the first lookup's corrections were never applied
+# at all.  ⇒ ONE loop per contributor, each on its OWN release band and its OWN cube.
+# ★ `py:235-247` MERGES THEM: `table2 = trunc - table` inherits `table`'s vent, and ONE
+# `qpu.z(table.vent[Q_k])` resolves both.  The merge is a classical XOR of two mask-dependent
+# tables at ONE address; per-bit conditional flips are XOR-linear in `m`, so two `when` loops over
+# one power-product bracket are the SAME CHANNEL as one merged phaseup, and
+# `tbl:subroutine-tallies`' "loop4 Phaseups = 1" is preserved -- `toffVent(w4)` is paid ONCE.
+gadget gLoop4Step[q: top,
+                  c: cb + 2*(2^w4 - w4) + 5*f + 2^(w4 // 2) + 2^(w4 - w4 // 2) - w4]
+                 (w4, f, trunc, resBase, accBase, addrBase, ppBase, j, tOff, cb):
+  cxCascade(w4, 3, resBase+3*(j*w4)+1, 1, addrBase) @ id()
+  lookupPP(w4, f+1, addrBase, ppBase, accBase, 3, tOff, cb) @ id()
+  gidneyModAddSub(f, cb + 2^w4 - w4 - 1) @ shift(accBase)
+  mxDescending(f+1, accBase, 3, cb + 2^w4 - w4 - 1 + f) @ id()
+  # ★ `gidneyModAddBack` IS INLINED HERE, AND THAT IS WHAT MAKES THE `when` BELOW LEGAL.
+  # Clause (1b) is `firstUnwrittenRead`, which has NO `.call` ARM and compares slot expressions
+  # STRUCTURALLY (`wr.contains`), so a `when c[k]:` may only read a slot its OWN unit measured --
+  # the rule `80_CainXu2026.prog:1177` already writes down.  The fixup outcome lives at
+  # `gidneyModAddBack`'s `c[cb+bits]`, i.e. at THIS unit's `cb + 2^w4 - w4 + 2*f` PLUS `f`; the
+  # read below is spelled on exactly that `+` spine, so inlining the callee's `measure` makes the
+  # two expressions identical and the branch reachable.
+  # ⚠ NOT A CIRCUIT CHANGE: a call at `@ id()` inlines to the callee's body, so the elaborated
+  # term is unchanged, and the callee's own `when c[cb+bits]: X(...)` reset is reproduced verbatim
+  # ahead of the conditional block, in its original position.
+  CX(accBase+3*f+1, accBase+3*(f+1)+2)
+  conditionalAddPNC(f+1, 3*(f+1)+2, trunc, cb + 2^w4 - w4 + 2*f) @ shift(accBase)
+  H(accBase+3*(f+1)+2)
+  measure (accBase+3*(f+1)+2) ↦ c[cb + 2^w4 - w4 + 2*f + f]
+  when c[cb + 2^w4 - w4 + 2*f + f]:
+    X(accBase+3*(f+1)+2)
+
+  when c[cb + 2^w4 - w4 + 2*f + f]:
+    lookupPP(w4, f+1, addrBase, ppBase, accBase, 3, tOff + 2^w4,
+             cb + 2^w4 - w4 + 3*f + 1) @ id()
+    gidneyCompare(f+1, cb + 2*(2^w4 - w4) + 3*f) @ shift(accBase)
+    mxDescending(f+1, accBase, 3, cb + 2*(2^w4 - w4) + 4*f + 1) @ id()
+  powerProduct(w4 // 2, addrBase, ppBase) @ id()
+  powerProduct(w4 - w4 // 2, addrBase + w4 // 2, ppBase + 2^(w4 // 2)) @ id()
+  # ★ CONTRIBUTOR (a) -- `py:239` `Q_acc -= table[Q_k]`.  Its lookup output was released by the
+  # `mxDescending` at `cb + 2^w4 - w4 - 1 + f`, so THAT is the outcome word this cube's corrections
+  # are masked by, and the cube is `tOff` (`logicalAt`'s `blk % 2 == 0` arm = `lookup4`).
+  for 0 ≤ b < f+1:
+    when c[cb + 2^w4 - w4 - 1 + f + b]:
+      maskedPhaseFlips(w4 // 2, w4 - w4 // 2, ppBase, ppBase + 2^(w4 // 2),
+                       tOff*4096 + b*2^(w4 // 2)) @ id()
+  # ★ CONTRIBUTOR (b) -- `py:244` `qpu.z(Q_acc[:-1] >= table2[Q_k])`, the comparison lookup, whose
+  # cube is `tOff + 2^w4` (`blk % 2 == 1` = `lookup4b`) and whose release is the `mxDescending` at
+  # `cb + 2*(2^w4 - w4) + 4*f + 1`.  ⚠ When the `when` above it did not fire, the lookup never ran,
+  # that band is all-zero and this loop applies no flips -- which is the same channel.
+  for 0 ≤ b < f+1:
+    when c[cb + 2*(2^w4 - w4) + 4*f + 1 + b]:
+      maskedPhaseFlips(w4 // 2, w4 - w4 // 2, ppBase, ppBase + 2^(w4 // 2),
+                       (tOff + 2^w4)*4096 + b*2^(w4 // 2)) @ id()
+  powerProductRelease(w4 // 2, addrBase, ppBase,
+                      cb + 2*(2^w4 - w4) + 5*f + 2) @ id()
+  powerProductRelease(w4 - w4 // 2, addrBase + w4 // 2, ppBase + 2^(w4 // 2),
+                      cb + 2*(2^w4 - w4) + 5*f + 2 + 2^(w4 // 2) - w4 // 2 - 1) @ id()
+  cxCascade(w4, 3, resBase+3*(j*w4)+1, 1, addrBase) @ id()
+
+# ⚠⚠⚠ **`requires` PLACED `cb` NOWHERE RELATIVE TO THE DATA BAND, AND THE BLOCK WAS FALSE AS
+# WRITTEN (2026-08-26).**  A record slot LIVES ON A WIRE: `toBaseCom` lowers `measure q ↦ c[s]` to
+# `Com.meas q (X s) cskip`, and the record index is **not** shifted by `off`
+# (`EmbedIsAMap.lean:15-28`, the canonical-rail table).  The old `requires` bounded the record band
+# only from ABOVE (`cb + … ≤ recTop ≤ dim`), which separates it from NOTHING.
+#
+# ★ THE COUNTEREXAMPLE, at a point the OLD `requires` admits -- and it is **this block's own
+#   anti-vacuity witness**, `gLoop4Step_column_is_satisfiable` (`ResourceProof.lean:8283`):
+#     `w4 = 4, f = 2, trunc = 2000000, resBase = 0, accBase = 0, addrBase = 12, ppBase = 16,
+#      j = 0, tOff = 0, cb = 0`.
+#   The band is `2*(2^4-4) + 5*2 + 2^2 + 2^2 - 4 = 38` slots wide, so the record wires are `0 … 37`
+#   -- which CONTAINS `addrBase = 12 … 15` and `ppBase = 16 … 31`.  The `mxDescending` at
+#   `cb + 2*(2^w4-w4) + 4*f + 1 = 33` lowers to `Com.meas _ (X 33) cskip`, i.e. an X on
+#   `ppBase + 17`, on every outcome-1 branch; `ensures {{ … |0⟩_q[ppBase, ppBase+2^w4) }}` is FALSE.
+#   ⚠ `specCostOK` is NOT conditioned on `requires`, so the resource column is untouched and the
+#   module still built green -- that is exactly why the witness could sit here.
+#
+# ★ THE REPAIR IS THE FILE'S OWN PLUMBING WRITTEN DOWN.  `resolveRecArgs` (`Parser.lean:2264`)
+#   rebases a gadget call's record-base argument by the PROGRAM's `q:` width, and this program is
+#   `gidney2025[q: top, c: recTop]` -- so every physical `cb` this unit is ever handed is `≥ top`.
+#   `top ≤ cb` is that fact, and `… ≤ top` is what `q: top` already means.
+# ⚠ `checkFile` CANNOT CATCH THIS CLASS -- `Parser.lean` has no `Err` comparing a slot expression
+#   against the `q:` band, and `Core/WireCensus.lean` excludes records BY DESIGN.
+#   `scripts/check_record_slot_disjoint.py` can, and did.
+spec gLoop4Step:
+  ∀ i < P . ∀ acc < 2^(f+1) . ∀ res < 2^(ell+1) .
+    requires     2 ≤ w4 ∧ 1 ≤ f ∧ 0 < trunc ∧ ell + 1 ≤ W4*w4 ∧ j < W4
+                 ∧ tOff = i*primeStride + offL4 + j*2*2^w4
+                 ∧ acc + W4*(Mtrunc(765770679491, 20) - 1) < trunc
+                 ∧ resBase ≤ accBase ∧ accBase + 3*(f+2) ≤ addrBase
+                 ∧ addrBase + w4 ≤ ppBase ∧ ppBase + 2^w4 ≤ dim
+                 ∧ cb + 2*(2^w4 - w4) + 5*f + 2^(w4 // 2) + 2^(w4 - w4 // 2) - w4 ≤ recTop
+                 ∧ resBase + 3*(ell+1) + 1 ≤ top ∧ ppBase + 2^w4 ≤ top ∧ top ≤ cb
+                 ∧ recTop ≤ dim
+    assumes      {{ |0⟩_q[addrBase, addrBase+w4) ⊗ |0⟩_q[ppBase, ppBase+2^w4)
+                    ⊗ |acc⟩_q[accBase+1, accBase+3*(f+1)+1 : 3)
+                    ⊗ |res⟩_q[resBase+1, resBase+3*(ell+1)+1 : 3) }}
+    ensures      {{ |acc + lookup4Val(w4, i, j, (res >> j*w4) % 2^w4)⟩_q[accBase+1, accBase+3*(f+1)+1 : 3)
+                    ⊗ |res⟩_q[resBase+1, resBase+3*(ell+1)+1 : 3)
+                    ⊗ |0⟩_q[accBase, accBase+3*(f+1) : 3)
+                    ⊗ |0⟩_q[addrBase, addrBase+w4)
+                    ⊗ |0⟩_q[ppBase, ppBase+2^w4) }}
+    outcomes     none
+    resource     { toffoli:  toffL4Step(w4, f),
+                   t:        7*toffL4Step(w4, f),
+                   rot:      0,
+                   meas:     measL4Step(w4, f),
+                   clifford: cliffL4Step(w4, f, trunc, tOff) }
+
+# ★ EVERY TRIP GETS ITS OWN SUB-BAND.  `gLoop4Step` owns `2*(2^w4 - w4) + 5*f + 2^(w4 // 2)
+# + 2^(w4 - w4 // 2) - w4` slots -- its own declared `c:` -- so trip `j` opens at `j` times that
+# and the loop owns `W4` times it.  ⚠ That total is `measL4(w4, W4, f)` written out: this unit's
+# own `meas:` key was already stating the width that `c: recTop` refused to declare.  It used to
+# hand every trip the bare `cb`, which clause (1d-i) reports as `recOriginLoopInvariant`.
+gadget gLoop4[q: top,
+              c: cb + W4*(2*(2^w4 - w4) + 5*f + 2^(w4 // 2) + 2^(w4 - w4 // 2) - w4)]
+             (w4, W4, f, trunc, resBase, accBase, addrBase, ppBase, tOff, cb):
+  for 0 ≤ j < W4:
+    gLoop4Step(w4, f, trunc, resBase, accBase, addrBase, ppBase, j,
+               tOff + j*2*2^w4,
+               cb + j*(2*(2^w4 - w4) + 5*f + 2^(w4 // 2) + 2^(w4 - w4 // 2) - w4)) @ id()
+
+spec gLoop4:
+  ∀ i < P . ∀ acc0 < 2^(f+1) . ∀ res < 2^(ell+1) .
+    requires     2 ≤ w4 ∧ 1 ≤ f ∧ ell + 1 ≤ W4*w4 ∧ trunc ≤ 2^f
+                 ∧ P*W4*(Mtrunc(765770679491, 20) - 1) < trunc
+                 ∧ tOff = i*primeStride + offL4
+                 ∧ acc0 + W4*(Mtrunc(765770679491, 20) - 1) < trunc
+                 ∧ resBase ≤ accBase ∧ accBase + 3*(f+2) ≤ addrBase
+                 ∧ addrBase + w4 ≤ ppBase ∧ ppBase + 2^w4 ≤ dim
+                 ∧ cb + W4*(2*(2^w4 - w4) + 5*f + 2^(w4 // 2) + 2^(w4 - w4 // 2) - w4) ≤ recTop
+                 ∧ recTop ≤ dim
+    assumes      {{ |0⟩_q[addrBase, addrBase+w4) ⊗ |0⟩_q[ppBase, ppBase+2^w4)
+                    ⊗ |acc0⟩_q[accBase+1, accBase+3*(f+1)+1 : 3)
+                    ⊗ |res⟩_q[resBase+1, resBase+3*(ell+1)+1 : 3) }}
+    ensures      {{ |acc0 + (Σ j < W4 . lookup4Val(w4, i, j, (res >> j*w4) % 2^w4))⟩_q[accBase+1, accBase+3*(f+1)+1 : 3)
+                    ⊗ |res⟩_q[resBase+1, resBase+3*(ell+1)+1 : 3)
+                    ⊗ |0⟩_q[addrBase, addrBase+w4)
+                    ⊗ |0⟩_q[ppBase, ppBase+2^w4) }}
+    outcomes     none
+    resource     { toffoli:  toffL4(w4, W4, f),
+                   t:        7*toffL4(w4, W4, f),
+                   rot:      0,
+                   meas:     measL4(w4, W4, f),
+                   clifford: cliffL4(w4, W4, f, trunc, tOff) }
+
+# ⚠⚠ THREE SEPARATE DEFECTS WERE FIXED HERE, AND TWO OF THEM WERE WIRE INDICES USED AS RECORD
+# SLOTS -- the same defect the note on `gidneyModAddBack` records fixing inside that gadget.
+#   * `when c[3*(ell+1)+2]` read the WIRE this step has just measured.  The condition it means is
+#     `gidneyModAddBack`'s modular-fixup OUTCOME, which lives at the next free slot of THAT
+#     callee's own band: base `cb + 2^(2*w3) - 2*w3 - 1 + 2*ell + 1`, offset `+ ell`.  ⚠ Spelled
+#     as THAT BASE PLUS THE OFFSET and NOT re-associated, because clause (1b) credits a read only
+#     when the writing band's base sits on the read's own `+` spine.
+#   * `rslot` was an ABSOLUTE second base -- a unit may have only ONE -- so the persistent fixup
+#     slot `gLoop3Step` fed forward is now the OFFSET `rOff` inside this unit's own band, exactly
+#     the shape `gidneyModAddBackRec` already takes.  Nothing about WHICH physical slot is read
+#     changes: the caller passes `rslot - cb`.
+#   * `xslot` was likewise absolute AND was handed the SAME slot on every trip by `gUnloop3`, so
+#     `W3b` measurements XOR-cancelled into one bit.  It is now this unit's own next free slot.
+# ★ THE NINE RECORD-CARRYING CALLEES ARE A PARTITION: `lookupPP` `2^(2*w3) - 2*w3 - 1`,
+# `gidneyModAddSub` `ell`, `mxDescending` `ell+1`, `gidneyModAddBack` `ell+1`, the `xslot`
+# measurement `1`, the conditional `lookupPP` `2^(2*w3) - 2*w3 - 1`, `gidneyCompare` `ell+1`,
+# `mxDescending` `ell+1`, and the two vent releases `2*(2^w3 - w3 - 1)`.  Total
+# `2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2*(2^w3 - w3 - 1)` is `measU3Step(w3, ell)` written out --
+# this unit's own `meas:` key was already stating the width `c: recTop` refused to declare.
+# ⚠⚠⚠ THE VENT WAS AIMED AT THE WRONG TABLE -- SAME DEFECT, SAME ROOT, AS `gLoop4Step`.  A released
+# lookup leaves phase `(-1)^popcount(m & T[addr])`, so the outcome word `m` and the cube `T` are two
+# halves of ONE object; the old text paired the COMPARISON lookup's release band with a cube that
+# was neither of this step's two, and the SUBTRACT lookup's corrections were never applied at all.
+# ⇒ one loop per contributor, each on its own release band and its own cube.  ★ `py:277-295` and
+# `py:302-321` MERGE both into one `qpu.z(vent[Q_l])`; per-bit conditional flips are XOR-linear in
+# `m`, so two `when` loops over ONE power-product bracket are the same channel, and
+# `tbl:subroutine-tallies`' "unloop3 (body) Phaseups = 1" is preserved -- `toffVent(2*w3)` paid ONCE.
+gadget gUnloop3Step[q: top,
+                    c: cb + 2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2*(2^w3 - w3 - 1)]
+                   (w3, ell, modulus, dlogBase, resBase, addrBase,
+                    ppBase, helpBase, j, k, tOff, rOff, cb):
+  cxCascade(w3, 3, dlogBase+3*(j*w3)+1, 1, addrBase+w3) @ id()
+  cxCascade(w3, 3, resBase+3*(k*w3)+1, 1, addrBase) @ id()
+  lookupPP(2*w3, ell+1, addrBase, ppBase, helpBase, 3, tOff, cb) @ id()
+  gidneyModAddSub(ell, cb + 2^(2*w3) - 2*w3 - 1) @ shift(helpBase)
+  mxDescending(ell+1, helpBase, 3, cb + 2^(2*w3) - 2*w3 - 1 + ell) @ id()
+  # ★ `gidneyModAddBack` IS INLINED, same reason as at `gLoop4Step`: clause (1b) has no `.call`
+  # arm, so the wrap read below could not see the callee's `measure`.
+  # ⚠⚠ AND THE SLOT AFTER IT HAD TO BE RE-SPELLED, WHICH IS THE SECOND HALF OF THE RULE.  Once
+  # this unit owns TWO literal `measure`s, clause (1c) demands the second be `normE(first + 1)`
+  # -- and `normE` COLLECTS NO LINEAR COMBINATION, so `…+2*ell+1+ell+1` and the arithmetically
+  # identical `…+3*ell+2` are DIFFERENT EXPRESSIONS to it and the run is refused.  The successor
+  # measurement and both of its readers are therefore spelled `+ 2*ell + 1 + ell + 1`, on the
+  # predecessor's own `+` spine.  Same slot, same circuit, different text.
+  # ⚠ This works ONLY because the two literal regions are ADJACENT.  Where a callee-owned band
+  # sits BETWEEN them -- `gLoop4Step`, and the vent band below -- no spelling can make the gap
+  # `+1`, and (1b) and (1c) become jointly unsatisfiable.  See the report.
+  CX(helpBase+3*ell+1, helpBase+3*(ell+1)+2)
+  conditionalAddPNC(ell+1, 3*(ell+1)+2, modulus,
+                    cb + 2^(2*w3) - 2*w3 - 1 + 2*ell + 1) @ shift(helpBase)
+  H(helpBase+3*(ell+1)+2)
+  measure (helpBase+3*(ell+1)+2) ↦ c[cb + 2^(2*w3) - 2*w3 - 1 + 2*ell + 1 + ell]
+  when c[cb + 2^(2*w3) - 2*w3 - 1 + 2*ell + 1 + ell]:
+    X(helpBase+3*(ell+1)+2)
+
+  when c[cb + 2^(2*w3) - 2*w3 - 1 + 2*ell + 1 + ell]:
+    X(helpBase + 3*(ell+1) + 2)
+  when c[cb + rOff]:
+    X(helpBase + 3*(ell+1) + 2)
+  measure (helpBase + 3*(ell+1) + 2) ↦ c[cb + 2^(2*w3) - 2*w3 - 1 + 2*ell + 1 + ell + 1]
+  when c[cb + 2^(2*w3) - 2*w3 - 1 + 2*ell + 1 + ell + 1]:
+    X(helpBase + 3*(ell+1) + 2)
+  when c[cb + 2^(2*w3) - 2*w3 - 1 + 2*ell + 1 + ell + 1]:
+    lookupPP(2*w3, ell+1, addrBase, ppBase, helpBase, 3, tOff + 2^(2*w3),
+             cb + 2^(2*w3) - 2*w3 - 1 + 3*ell + 3) @ id()
+    gidneyCompare(ell+1, cb + 2*(2^(2*w3) - 2*w3 - 1) + 3*ell + 3) @ shift(helpBase)
+    mxDescending(ell+1, helpBase, 3, cb + 2*(2^(2*w3) - 2*w3 - 1) + 4*ell + 4) @ id()
+
+  powerProduct(w3, addrBase, ppBase) @ id()
+  powerProduct(w3, addrBase + w3, ppBase + 2^w3) @ id()
+  # ★ CONTRIBUTOR (a) -- the SUBTRACT operand (`py:284`/`py:310`, `table2 = modulus - table1`),
+  # cube `tOff` (`logicalAt`'s `which = blk % 2 == 0` arm), released by the `mxDescending` at
+  # `cb + 2^(2*w3) - 2*w3 - 1 + ell`.
+  for 0 ≤ b < ell+1:
+    when c[cb + 2^(2*w3) - 2*w3 - 1 + ell + b]:
+      maskedPhaseFlips(w3, w3, ppBase, ppBase + 2^w3, tOff*4096 + b*2^w3) @ id()
+  # ★ CONTRIBUTOR (b) -- the COMPARISON operand (`py:292`/`py:318`, `table1`), cube
+  # `tOff + 2^(2*w3)` (`which = 1`), released by the conditional `mxDescending` at
+  # `cb + 2*(2^(2*w3) - 2*w3 - 1) + 4*ell + 4`.  ⚠ When that `when` did not fire the band is
+  # all-zero and no flips are applied -- the same channel.
+  for 0 ≤ b < ell+1:
+    when c[cb + 2*(2^(2*w3) - 2*w3 - 1) + 4*ell + 4 + b]:
+      maskedPhaseFlips(w3, w3, ppBase, ppBase + 2^w3,
+                       (tOff + 2^(2*w3))*4096 + b*2^w3) @ id()
+  powerProductRelease(w3, addrBase, ppBase,
+                      cb + 2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5) @ id()
+  powerProductRelease(w3, addrBase + w3, ppBase + 2^w3,
+                      cb + 2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2^w3 - w3 - 1) @ id()
+
+  cxCascade(w3, 3, resBase+3*(k*w3)+1, 1, addrBase) @ id()
+  cxCascade(w3, 3, dlogBase+3*(j*w3)+1, 1, addrBase+w3) @ id()
+
+# ⚠⚠⚠ **THE SAME RECORD/DATA COLLISION AS `gLoop4Step`, AND AGAIN THE WITNESS SAT ON IT
+# (2026-08-26).**  Read that block's note for the mechanism.  Here the old `requires` bounded `cb`
+# only by `cb + S ≤ recTop` and `cb + rOff < recTop`, and left `resBase` unmentioned ALTOGETHER.
+# ★ THE COUNTEREXAMPLE is `gUnloop3Step_column_is_satisfiable` (`ResourceProof.lean:10777`) itself:
+#   `w3 = 2, ell = 2, dlogBase = 20480, resBase = 4096, …, cb = 4096` -- **`cb = resBase`**.  Slot
+#   `cb+1` is wire `4097 = resBase + 1`, which the OPENING and CLOSING
+#   `cxCascade(w3, 3, resBase+1, 1, addrBase)` both read; `lookupPP`'s release owns that slot and
+#   X-flips the wire between them, so the closing cascade does not uncompute and
+#   `ensures {{ |addr⟩_q[addrBase, addrBase+2*w3) }}` is FALSE.
+#   ⚠ And `cb + rOff = 20480 = dlogBase`, so `when c[cb+rOff]` MEASURES the dlog register's wire 0.
+# ★ `top ≤ cb` is what `resolveRecArgs` already guarantees at every call site; the two new
+#   `≤ dlogBase` / `≤ helpBase` conjuncts are the extents this body actually touches, which
+#   `dlogBase ≤ helpBase` alone did not bound.
+spec gUnloop3Step:
+  ∀ addr < 2^(2*w3) .
+    # ⚠ `rslot ≠ 3*(ell+1)+2 ∧ xslot ≠ rslot` said "the two fixup outcomes must not land on the
+    #   WIRE index the fixup measures, nor on each other".  Both conjuncts were about record slots
+    #   spelled as qubit indices and are gone with them; what has to hold now is that the
+    #   persistent fixup slot `cb + rOff` sits ABOVE this unit's own contiguous band.
+    requires     2 ≤ ell ∧ 0 < w3 ∧ 2 ≤ modulus ∧ 2 ≤ j ∧ k < W3b
+                 ∧ 2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2*(2^w3 - w3 - 1) ≤ rOff
+                 ∧ dlogBase ≤ helpBase ∧ helpBase + 3*(ell+2) ≤ addrBase
+                 ∧ addrBase + 2*w3 ≤ ppBase ∧ ppBase + 2^(2*w3) ≤ dim
+                 ∧ cb + 2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2*(2^w3 - w3 - 1) ≤ recTop
+                 ∧ cb + rOff < recTop
+                 ∧ resBase + 3*(k+1)*w3 ≤ dlogBase ∧ dlogBase + 3*(j+1)*w3 ≤ helpBase
+                 ∧ ppBase + 2^(2*w3) ≤ top ∧ top ≤ cb
+                 ∧ recTop ≤ dim
+    assumes      {{ |addr⟩_q[addrBase, addrBase+2*w3)
+                    ⊗ |0⟩_q[ppBase, ppBase+2^(2*w3)) }}
+    ensures      {{ |addr⟩_q[addrBase, addrBase+2*w3)
+                    ⊗ |0⟩_q[ppBase, ppBase+2^(2*w3))
+                    ⊗ |0⟩_q[helpBase + 3*(ell+1) + 2] }}
+    outcomes     none
+    resource     { toffoli:  toffU3Step(w3, ell),
+                   t:        7*toffU3Step(w3, ell),
+                   rot:      0,
+                   meas:     measU3Step(w3, ell),
+                   clifford: cliffU3Step(w3, ell, modulus, tOff) }
+
+# ★ THE TWO LOOPS RUN ON ASCENDING TRIP COUNTERS AND THE TRIP ORDER IS UNCHANGED.  `for W3a - 2 >
+# u ≥ 0` binds `u` at `hi - 1` on the FIRST trip (`firstOriginsX`, `forRangeDown` arm), so a record
+# offset written `(W3a - 3 - u)*S` substitutes to `(W3a - 3 - (W3a - 2 - 1))*S` -- and `normE` has
+# NO cancellation rule, so it cannot fold to the base.  Counting the TRIPS instead (`u2 = 0` is the
+# first trip executed, `u = W3a - 3 - u2`) makes the first offset `0*S`, which `normE` DOES fold.
+# ⚠ The emitted sequence is identical, trip for trip: `u2 = 0 ↦ u = W3a-3`, …, `u2 = W3a-3 ↦ u = 0`.
+# ★ EVERY TRIP GETS ITS OWN SUB-BAND.  `gUnloop3Step` owns `S = 2*(2^(2*w3) - 2*w3 - 1) + 5*ell
+# + 5 + 2*(2^w3 - w3 - 1)` slots (its own declared `c:`), an outer trip runs `2*W3b` of them, and
+# the tail takes `2*(ell+1)` for its two descending measurements plus `2*(2^w3 - w3 - 1)` for the
+# closing vent.  Total is `measU3(w3, W3a, W3b, ell)` written out -- this unit's own `meas:` key.
+# ⚠⚠⚠ OPEN FINDING -- `ventCorrectAt` IS AIMED AT THE WRONG BAND, AND THE ARBITER SETTLES WHICH.
+# The old note said it "reads the LAST MEASUREMENT OF MATCHING WIDTH before it" -- the SAME
+# positional rule that misaimed the two vents, and it is wrong for the same reason.
+# ★ `ventCorrectAt` IS NOT A VENT.  It is `py:297-298`
+#       phase_mask_from_helper_during_compute = qpu.pop_uncompute_info()
+#       qpu.cz(Q_helper, phase_mask_from_helper_during_compute)
+# -- the deferred correction of a WHOLE-REGISTER `mx_rz`, pushed at `py:207`
+# `qpu.push_uncompute_info(Q_helper.mx_rz())` at the end of loop3's outer trip.  Its mask is
+# therefore `gLoop3`'s per-outer-trip `mxDescending(ell+1, helpBase+1, 3, …)`, for the MATCHING
+# outer trip -- NOT the final inner step's comparison release, which is what `mBase` names today.
+# ★ THE CORRECT `mBase`, DERIVED (not applied -- see below).  With
+#     L3W = 2^(2*w3) - 2*w3 - 1 + (W3a-2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1) + ell + 1
+#     L4W = W4*(2*(2^w4 - w4) + 5*f + 2^(w4 // 2) + 2^(w4 - w4 // 2) - w4)
+#     S   = 2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2*(2^w3 - w3 - 1)
+# `gOnePrime` gives `gLoop3`'s base as `gUnloop3`'s `cb` minus `L3W + L4W`, and this unit's `cb` is
+# `gUnloop3`'s plus `u2*(2*W3b*S)`, so the trip-`u2` band (`j = W3a - 1 - u2`) is
+#     cb - u2*(2*W3b*S) - L3W - L4W
+#       + 2^(2*w3) - 2*w3 - 1
+#       + (W3a - 3 - u2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1)
+#       + W3b*(2^(2*w3) - 2*w3 + 3*ell)
+# ⚠ NOT APPLIED HERE, DELIBERATELY.  It is a long absolute slot expression at a base BELOW this
+# unit's own, and `parseChecked` cannot tell a right one from a wrong one -- which is precisely the
+# class of defect this pass exists to remove.  Applying it needs the owner's eye and a read-back
+# check, not a green parse.  ★ `ventCorrectAt` writes nothing, so it stays a CONSUMER either way
+# (§7b mechanism (b)) and owns no slots; the record partition below does not move.
+# ★ AND THE THREE LOOP LEVELS ARE THREE UNITS, FOR THE REASON `60_GE2021.prog` WRITES DOWN AT
+# `ge2021UnlookupMeas`: `firstOriginsX` walks the `.seq` spine collecting every origin that could
+# be FIRST IN TIME and stops only at a `surelyOrigin`, and a `for` LOOP IS NEVER ONE ("a loop may
+# run zero trips").  With the loops inline, the tail's `mzDescending` at `cb + (W3a-2)·…` was
+# collected as a possible-first origin beside the loop's `cb`, and clause (1d-iii) demanded BOTH
+# equal `cb`.  A CALL *is* a `surelyOrigin`, so lifting each loop into a unit of its own stops the
+# spine walk at the first one.  ⚠ NOT A CIRCUIT CHANGE: a call at `@ id()` inlines to the callee's
+# body and each lifted statement is the FIRST of its block, so the elaborated term is unchanged.
+gadget gUnloop3HalfA[q: top,
+                     c: cb + W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2*(2^w3 - w3 - 1))]
+                    (w3, W3a, W3b, ell, modulus, dlogBase, resBase,
+                     addrBase, ppBase, helpBase, u2, tOff, recBase, cb):
+  for 0 ≤ k2 < W3b:
+    gUnloop3Step(w3, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase,
+                 W3a - 1 - u2, W3b - 1 - k2,
+                 tOff + 2*((W3a - 1 - u2)*(2*W3b) + W3b - 1 - k2)*2^(2*w3),
+                 recBase + (W3a-2)*W3b - cb,
+                 cb + k2*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2*(2^w3 - w3 - 1))) @ id()
+
+# ⚠⚠ `ventA` IS NOW UNUSED HERE, AND THAT IS THE FINDING, NOT AN OVERSIGHT.  It was handed to
+# `gUnloop3Step` as the vent's cube, and it named loop3's `lookup3a` table -- the paper's THIRD
+# contributor to this vent (`py:305` `phase_wrap, phase_table = qpu.pop_uncompute_info()`, the vent
+# `py:194/202` pushed from inside `loop3`).  Two things were wrong with it at once:
+#   * it was read against THIS unit's COMPARISON band, but its outcome word is the `mx_rz` that
+#     `gLoop3Step` performed -- a band in ANOTHER UNIT, which clause (1b) cannot credit; and
+#   * it was OFF BY ONE CUBE anyway: `gLoop3Step`'s table is `offL3a + (j*W3b+k)*2^(2*w3)`, while
+#     `ventA + 2^(2*w3) + (j*W3b+k)*2^(2*w3)` is `offL3a + (j*W3b+k+1)*2^(2*w3)`.
+# So the third contributor is UNSTATABLE and is now absent -- the same, already-standing convention
+# as `gUnloop3`'s tail, which likewise drops `py:326`'s popped vent and keeps only the local one.
+gadget gUnloop3HalfB[q: top,
+                     c: cb + W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2*(2^w3 - w3 - 1))]
+                    (w3, W3a, W3b, ell, modulus, dlogBase, resBase,
+                     addrBase, ppBase, helpBase, u2, tOff, ventA, recBase, cb):
+  for 0 ≤ k2 < W3b:
+    gUnloop3Step(w3, ell, modulus, dlogBase, resBase, addrBase, ppBase, helpBase,
+                 W3a - 1 - u2, W3b - 1 - k2,
+                 tOff + 2*((W3a - 1 - u2)*(2*W3b) + W3b + W3b - 1 - k2)*2^(2*w3),
+                 recBase + (W3a - 3 - u2)*W3b + W3b - 1 - k2 - cb,
+                 cb + k2*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2*(2^w3 - w3 - 1))) @ id()
+
+gadget gUnloop3Round[q: top,
+                     c: cb + 2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2*(2^w3 - w3 - 1))]
+                    (w3, W3a, W3b, ell, modulus, dlogBase, resBase,
+                     addrBase, ppBase, helpBase, u2, tOff, ventA, recBase, cb):
+  gUnloop3HalfA(w3, W3a, W3b, ell, modulus, dlogBase, resBase,
+                addrBase, ppBase, helpBase, u2, tOff, recBase, cb) @ id()
+  ventCorrectAt(cb + (W3b-1)*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2*(2^w3 - w3 - 1))
+                   + 2*(2^(2*w3) - 2*w3 - 1) + 4*ell + 4,
+                1, ell+1, helpBase+1, 3) @ id()
+  accYSwapG(ell+1, resBase+1, 3, helpBase+1, 3) @ id()
+  gUnloop3HalfB(w3, W3a, W3b, ell, modulus, dlogBase, resBase,
+                addrBase, ppBase, helpBase, u2, tOff, ventA, recBase,
+                cb + W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2*(2^w3 - w3 - 1))) @ id()
+
+gadget gUnloop3Rounds[q: top,
+                      c: cb + (W3a-2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5
+                                              + 2*(2^w3 - w3 - 1)))]
+                     (w3, W3a, W3b, ell, modulus, dlogBase, resBase,
+                      addrBase, ppBase, helpBase, tOff, ventA, recBase, cb):
+  for 0 ≤ u2 < W3a - 2:
+    gUnloop3Round(w3, W3a, W3b, ell, modulus, dlogBase, resBase,
+                  addrBase, ppBase, helpBase, u2, tOff, ventA, recBase,
+                  cb + u2*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5
+                                  + 2*(2^w3 - w3 - 1)))) @ id()
+
+gadget gUnloop3[q: top,
+                c: cb + (W3a-2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2*(2^w3 - w3 - 1)))
+                      + 2*ell + 2 + 2*(2^w3 - w3 - 1)]
+               (w3, W3a, W3b, ell, modulus, dlogBase, resBase,
+                addrBase, ppBase, helpBase, tOff, ventC, ventA,
+                recBase, cb):
+
+  gUnloop3Rounds(w3, W3a, W3b, ell, modulus, dlogBase, resBase,
+                 addrBase, ppBase, helpBase, tOff, ventA, recBase, cb) @ id()
+
+  # ⚠⚠⚠ SITE 2 OF THE OPEN FINDING AT `gadget mzDescending` -- READ IT BEFORE TOUCHING THIS LINE.
+  # This is `detailed_example_code.py:324`'s `Q_helper.del_by_equal_to(0)` -- the `int` branch, free
+  # in the paper.  It charges the FIRST `ell+1` of `measU3`'s `2*(ellW+1)` (the second is the real
+  # `del_measure_x` inlined below) and one of `cliffU3`'s `3*(ellW+1)`.  Its band is dead: this
+  # gadget has no `H`, so the record is deterministically all-zero, and the negative control -- this
+  # call deleted, all 17 downstream band spellings renumbered -- still passes `parseChecked`.
+  mzDescending(ell+1, helpBase+1, 3,
+               cb + (W3a-2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5
+                                    + 2*(2^w3 - w3 - 1)))) @ id()
+
+  # ★ THE `mxDescending` OF THE RESULT REGISTER IS INLINED -- same reason, same shape as the
+  # `mzDescending` in `tailAfterPrimes`: the vent loop below reads THIS band, and clause (1b)
+  # credits a read only against a `measure` in the SAME unit, spelled identically.  ⚠ Only the
+  # `mxDescending` is inlined; the `mzDescending` above it stays a call BECAUSE ITS BAND IS NEVER
+  # READ, and a second literal `measure` region in this unit would have to be `+1`-consecutive
+  # with this one across the callee-owned gap, which clause (1c) cannot see.
+  for 0 ≤ b < ell+1:
+    H(resBase + 1 + 3*b)
+    measure (resBase + 1 + 3*b) ↦ c[cb + (W3a-2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5
+                                                        + 2*(2^w3 - w3 - 1))) + ell + 1 + b]
+    when c[cb + (W3a-2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5
+                                + 2*(2^w3 - w3 - 1))) + ell + 1 + b]:
+      X(resBase + 1 + 3*b)
+
+  cxCascade(2*w3, 3, dlogBase+1, 1, addrBase) @ id()
+  powerProduct(w3, addrBase, ppBase) @ id()
+  powerProduct(w3, addrBase + w3, ppBase + 2^w3) @ id()
+  for 0 ≤ b < ell+1:
+    when c[cb + (W3a-2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5
+                                + 2*(2^w3 - w3 - 1))) + ell + 1 + b]:
+      maskedPhaseFlips(w3, w3, ppBase, ppBase + 2^w3, ventC*4096 + b*2^w3) @ id()
+  powerProductRelease(w3, addrBase, ppBase,
+                      cb + (W3a-2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5
+                                           + 2*(2^w3 - w3 - 1))) + 2*ell + 2) @ id()
+  powerProductRelease(w3, addrBase + w3, ppBase + 2^w3,
+                      cb + (W3a-2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5
+                                           + 2*(2^w3 - w3 - 1))) + 2*ell + 2
+                         + 2^w3 - w3 - 1) @ id()
+  cxCascade(2*w3, 3, dlogBase+1, 1, addrBase) @ id()
+
+spec gUnloop3:
+  ∀ res < 2^(ell+1) . ∀ dlog < 2^(W3a*w3) .
+    requires     2 ≤ ell ∧ 0 < w3 ∧ 2 ≤ W3a ∧ 0 < W3b ∧ 2 ≤ modulus
+                 ∧ dlogBase + 3*(D+2) ≤ resBase ∧ resBase + 3*(ell+2) ≤ helpBase
+                 ∧ helpBase + 3*(ell+2) ≤ addrBase ∧ addrBase + 2*w3 ≤ ppBase
+                 ∧ ppBase + 2^(2*w3) ≤ dim
+                 ∧ cb + (W3a-2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5
+                                        + 2*(2^w3 - w3 - 1)))
+                     + 2*ell + 2 + 2*(2^w3 - w3 - 1) ≤ recBase
+                 ∧ recBase + (W3a-2)*W3b + 2 ≤ recTop ∧ recTop ≤ dim
+    assumes      {{ |0⟩_q[addrBase, addrBase+2*w3)
+                    ⊗ |0⟩_q[ppBase, ppBase+2^(2*w3))
+                    ⊗ |res⟩_q[resBase+1, resBase+3*(ell+1)+1 : 3)
+                    ⊗ |dlog⟩_q[dlogBase+1, dlogBase+3*D+1 : 3) }}
+    ensures      {{ |0⟩_q[resBase+1, resBase+3*(ell+1)+1 : 3)
+                    ⊗ |dlog⟩_q[dlogBase+1, dlogBase+3*D+1 : 3)
+                    ⊗ |0⟩_q[helpBase+1, helpBase+3*(ell+1)+1 : 3)
+                    ⊗ |0⟩_q[addrBase, addrBase+2*w3)
+                    ⊗ |0⟩_q[ppBase, ppBase+2^(2*w3)) }}
+    outcomes     none
+    resource     { toffoli:  toffU3(w3, W3a, W3b, ell),
+                   t:        7*toffU3(w3, W3a, W3b, ell),
+                   rot:      0,
+                   meas:     measU3(w3, W3a, W3b, ell),
+                   clifford: cliffU3(w3, W3a, W3b, ell, modulus, tOff, ventA, ventC) }
+
+# ⚠ THE SLOTS RAN BACKWARDS.  Trip 0 measured the TOP wire and wrote the TOP slot `cb+W-1`, so
+# the FIRST record write of the unit was not at the unit's own base -- first-come-first-serve says
+# the k-th measurement takes slot k.  ★ THE FIX IS THE LOOP DIRECTION, NOT THE SLOT MAP: every
+# trip touches ONE wire and ONE slot and nothing is carried between trips, so the trips COMMUTE
+# and running them upwards is the same channel.  Keeping the descending order and renumbering the
+# slots instead would have bit-REVERSED the record and falsified `mzDescending`'s `outcomes` line
+# and every consumer that reads the band as a little-endian word.
+gadget mxDescending[q: base + stride*W, c: cb + W](W, base, stride, cb):
+  for 0 ≤ k < W:
+    H(base + stride*k)
+
+    measure (base + stride*k) ↦ c[cb + k]
+    when c[cb + k]:
+      X(base + stride*k)
+
+# ⚠⚠⚠ **THIS `requires` WAS MISSING ITS RECORD/DATA SEPARATION AND THE BLOCK WAS FALSE AS
+# WRITTEN (2026-08-26).**  A record slot LIVES ON A WIRE -- `toBaseCom` lowers `measure q -> c[s]`
+# to `Com.meas q (X s) cskip`, and the record index is NOT shifted by `off` -- so `cb` must be kept
+# off the qubit band.  `cb + W <= dim` bounds it from ABOVE and separates it from nothing.
+#
+# ★ THE COUNTEREXAMPLE, KERNEL-CHECKED, at `W = 3, base = 0, stride = 2, cb = 0, dim = 8` -- a
+#   point the OLD `requires` admits (`0 < 2`; `0 + 2k < 8` for `k < 3`; `0 + 3 <= 8`):
+#     band wires  0, 2, 4      record slots  0, 1, 2      => slot 2 IS band wire q1.
+#   The lowering is `cskip ; cell(0,0) ; cell(2,1) ; cell(4,2)` with
+#   `cell q c = meas q (X c) skip ; meas c (X q) skip`, pinned by `rfl`.  On `x = 4` (band
+#   `(0,0,1)`): trip 2 measures wire 4, outcome 1, so it X-es slot 2 -- **which is band wire 2** --
+#   then the `when` measures wire 2, reads 1, and X-es wire 4 back to 0.  Final band is `(0,1,0)`.
+#   `ensures {{ |0>_band }}` is **FALSE**, and likewise for x = 5, 6, 7 -- 4 of 8 inputs.
+#
+# ⚠ `checkFile` CANNOT CATCH THIS CLASS -- `Parser.lean` has no `Err` kind comparing a slot
+#   expression against the `q:` band, and `Core/WireCensus.lean` excludes records BY DESIGN.  Same
+#   defect repaired in `32aff9d7` for four `30_MeasAdder`/`01_primer` blocks; these paper blocks
+#   were written afterwards and inherited the hole.
+spec mxDescending:
+  ∀ x < 2^W .
+    requires     0 < stride ∧ (∀ k < W . base + stride*k < dim)
+                 ∧ cb + W ≤ dim
+              ∧  (∀ i < W . ∀ j < W . base + stride*i ≠ cb + j)
+    assumes      {{ |x⟩_q[base, base + stride*W : stride) }}
+    ensures      {{ |0⟩_q[base, base + stride*W : stride) }}
+    outcomes     none
+    resource     { toffoli:  0,
+                   t:        0,
+                   rot:      0,
+                   meas:     W,
+                   clifford: 2*W,
+                   ops:      3*W,
+                   qubits:   W }
+
+# ⚠ SAME DEFECT, SAME FIX AS `mxDescending` above -- the record band opened at `cb+W-1`.
+#
+# ⚠⚠⚠ OPEN FINDING -- **TWO OF THIS GADGET'S THREE CALL SITES MODEL A FREE DEALLOCATION, AND SO
+# CHARGE `W` MEASUREMENTS AND `W` CLIFFORDS THE PAPER'S CIRCUIT DOES NOT CONTAIN.**  Read this
+# before "optimizing" either site: the fix is NOT a pure count change.  RUNG 4 -- OURS.
+#
+# THE ARBITER IS THE PAPER'S SOURCE, NOT ITS PROSE.  `detailed_example_code.py:324` (`unloop3`)
+# and `:209` (`loop3`) both end with `Q_helper.del_by_equal_to(0)`.  `scatter_script/_quint.py:167`
+# gives that method TWO branches, and WHICH ONE RUNS IS DECIDED BY THE ARGUMENT TYPE:
+#   * `del_by_equal_to(Lookup)` -> `del_measure_x()` + venting -- a real X-basis measurement;
+#   * `del_by_equal_to(int)`    -> assert-equal, then `UNPHYSICAL_force_del` + `_dealloc_register`
+#                                  (`_qpu.py:149`), which touches NO `cost_counters` entry at all.
+# Both sites pass the literal `0`, i.e. the second branch: zero gates, zero measurements.  MEASURED
+# on the paper's own reference run (`_detailed_example_code_test.py`'s config, 32 branches):
+# `del_by_equal_to` is called **119** times -- 59 primes x (loop3 + unloop3) + 1 for `Q_dlog` --
+# **every one of them with an `int`**, and the asserted register was zero on **0 of 119 x 32**
+# branch values.  The register is provably `|0…0⟩`; releasing it is free.
+#
+# ★ AND THE BAND IS DEAD BY CONSTRUCTION, NOT MERELY UNUSED.  This gadget has no `H`, so it is a
+# Z-basis measure-and-reset of a Z-basis-known register: the outcome is 0 with probability 1, the
+# `when` below never fires, there is no phase kickback, and the record is all-zero.  There is
+# nothing a consumer COULD read.  Checked three ways, not by grep: (i) every `when c[…]` in this
+# file -- 20 sites, the only source of a `.cif` -- and the file's single CONSUMER gadget
+# (`ventCorrectAt`, whose one call site at `:999` points into the ROUNDS sub-band, strictly below);
+# (ii) `checkFile`'s clause (1b) plus `uncoveredCallReads`, which sees a callee band through
+# `callBand`; (iii) a NEGATIVE CONTROL -- with the `gUnloop3` call deleted and all 17 downstream
+# band spellings renumbered, `parseChecked` still ACCEPTS at 53 gadgets / 25 specs, so no read
+# anywhere depended on it.
+#
+# THE CORRECTED RIGHT-HAND SIDES, if the owner takes the fix:
+#   `:152`  measU3  `… + 2*(ellW+1) + toffVent(2*wW)`   ->  `… + (ellW+1) + toffVent(2*wW)`
+#   `:153`  cliffU3 `… + 3*(ellW+1) + 4*wW + cliffVent` ->  `… + 2*(ellW+1) + 4*wW + cliffVent`
+#   `:138`  measL3  `… + (WA-2)*(…) + ellW + 1`         ->  `… + (WA-2)*(…)`
+#   `:139`  cliffL3 `… + (WA-2)*5*(ellW+1) + ellW + 1`  ->  `… + (WA-2)*5*(ellW+1)`
+# plus deleting the two calls and renumbering each unit's band.  Measured delta, re-derived from
+# these `define`s at four widths and matching the closed form `2*P*(ell+1)` EXACTLY at every one
+# (ell=16, cl=16, w3=2, W3a=W3b=8, w1=6, w4=4, W4=5, D=32, f=35 -- every conjunct of `spec
+# gidney2025`'s `requires` evaluated true at each point):
+#   n=1024  P= 7030   meas 205,610,442 -> 205,371,422   -239,020   (0.1162%)
+#   n=2048  P=28096   meas 1,192,570,840 -> 1,191,615,576   -955,264   (0.0801%)
+#   n=3072  P=63200   meas 3,516,818,148 -> 3,514,669,348   -2,148,800 (0.0611%)
+#   n=4096  P=112342  meas 7,720,775,998 -> 7,716,956,370   -3,819,628 (0.0495%)
+# and the same absolute delta in `clifford` (one reset `X` per freed measurement).
+#
+# ⚠⚠ WHY IT IS NOT APPLIED HERE, AND WHY IT NEEDS THE OWNER.  Deleting the calls FALSIFIES two
+# `ensures` as written.  Neither `spec gLoop3` nor `spec gUnloop3` constrains the help register in
+# `assumes`, yet both `ensures` claim `|0⟩_q[helpBase+1, …)` -- today that holds ONLY because the
+# measure-and-reset forces it.  The paper gets it from `Q_helper = qpu.alloc_quint(…)`, so the
+# faithful repair is to add `⊗ |0⟩_q[helpBase+1, helpBase+3*(ell+1)+1 : 3)` to the `assumes` of
+# `gLoop3`, `gUnloop3`, `gOnePrime` AND `gApproxModexp` -- a precondition CHAIN across four specs,
+# reaching the program's `|0⟩_q[0, top)`.  That is an obligation change, not a count change, and it
+# is the half this note hands over.  ⚠ Adding the conjunct at `gUnloop3` alone parses (verified)
+# but leaves the chain unsupported at its other three links.
+#
+# ⚠ RETRACTED WITHIN THIS INVESTIGATION: `tailAfterPrimes`'s `+ D` (`measTail`, `:160`) LOOKS like
+# the third site -- it is `mzDescending`'s body inlined, and it does transcribe
+# `detailed_example_code.py:91`'s `Q_dlog.del_by_equal_to(0)`.  It is NOT dead: `:1518`
+# `when c[cb + W1*(2^w1 - w1 + 2*D - 2) + b]` READS that band, once per `j`, to drive
+# `maskedPhaseFlips`.  Our tail is a measurement-based uncompute where the paper's is a free
+# delete; that is a DIFFERENT and unsettled question and no claim is made about it here.
+# ⚠ NOT CLAIMED EITHER: the program-level `mzDescending(f+1, accBase+1, 3, …)` at `:180`.  Its band
+# is unread too, but `approx_modexp` RETURNS `Q_result` rather than deleting it -- the arbiter is
+# silent, and the test's `UNPHYSICAL_force_del` is scaffolding, not algorithm.
+# ★ CROSS-CHECK ASKED FOR AND PERFORMED: `spec gidney2025`'s `meas`/`clifford` lines reach these
+# two sites ONLY through `measApprox`/`cliffApprox` -> `measOnePrime` -> `measL3`/`measU3`.  The
+# program-level line and the gadget-level lines AGREE; this artifact is NOT contradicting itself
+# here, it is making one uniform modelling choice at both sites.
+gadget mzDescending[q: base + stride*W, c: cb + W](W, base, stride, cb):
+  for 0 ≤ k < W:
+    measure (base + stride*k) ↦ c[cb + k]
+    when c[cb + k]:
+      X(base + stride*k)
+
+# ⚠⚠⚠ **THIS `requires` WAS MISSING ITS RECORD/DATA SEPARATION AND THE BLOCK WAS FALSE AS
+# WRITTEN (2026-08-26).**  A record slot LIVES ON A WIRE -- `toBaseCom` lowers `measure q -> c[s]`
+# to `Com.meas q (X s) cskip`, and the record index is NOT shifted by `off` -- so `cb` must be kept
+# off the qubit band.  `cb + W <= dim` bounds it from ABOVE and separates it from nothing.
+#
+# ★ THE COUNTEREXAMPLE, KERNEL-CHECKED, at `W = 3, base = 0, stride = 2, cb = 0, dim = 8` -- a
+#   point the OLD `requires` admits (`0 < 2`; `0 + 2k < 8` for `k < 3`; `0 + 3 <= 8`):
+#     band wires  0, 2, 4      record slots  0, 1, 2      => slot 2 IS band wire q1.
+#   The lowering is `cskip ; cell(0,0) ; cell(2,1) ; cell(4,2)` with
+#   `cell q c = meas q (X c) skip ; meas c (X q) skip`, pinned by `rfl`.  On `x = 4` (band
+#   `(0,0,1)`): trip 2 measures wire 4, outcome 1, so it X-es slot 2 -- **which is band wire 2** --
+#   then the `when` measures wire 2, reads 1, and X-es wire 4 back to 0.  Final band is `(0,1,0)`.
+#   `ensures {{ |0>_band }}` is **FALSE**, and likewise for x = 5, 6, 7 -- 4 of 8 inputs.
+#
+# ⚠ `checkFile` CANNOT CATCH THIS CLASS -- `Parser.lean` has no `Err` kind comparing a slot
+#   expression against the `q:` band, and `Core/WireCensus.lean` excludes records BY DESIGN.  Same
+#   defect repaired in `32aff9d7` for four `30_MeasAdder`/`01_primer` blocks; these paper blocks
+#   were written afterwards and inherited the hole.
+spec mzDescending:
+  ∀ x < 2^W .
+    requires     0 < stride ∧ (∀ k < W . base + stride*k < dim)
+                 ∧ cb + W ≤ dim
+              ∧  (∀ i < W . ∀ j < W . base + stride*i ≠ cb + j)
+    assumes      {{ |x⟩_q[base, base + stride*W : stride) }}
+    ensures      {{ |0⟩_q[base, base + stride*W : stride) }}
+    outcomes     Pr[ c[cb, cb + W) = x ] = 1
+    resource     { toffoli:  0,
+                   t:        0,
+                   rot:      0,
+                   meas:     W,
+                   clifford: W,
+                   ops:      2*W,
+                   qubits:   W }
+
+# ⚠ SAME DEFECT, INHERITED: this unit's only record origin is the release below, so its base was
+# `ppBase` -- a QUBIT base -- and every caller inherited it.  `cb` is now a formal (§9.6: a gadget's
+# record base is SUPPLIED BY THE CALLER) and the unit owns `2^a - a - 1` = `toffLk(a)` slots, which
+# is exactly the `meas:` its own `resource` block already declares.
+gadget lookupPP[q: ppBase + 2^a, c: cb + 2^a - a - 1](a, W, addrBase, ppBase, posBase, posStride, tOff, cb):
+  powerProduct(a, addrBase, ppBase) @ id()
+  for 0 ≤ S < 2^a:
+
+    for 0 ≤ jOut < W:
+      if (Tanf[tOff + S] >> jOut) % 2 = 1:
+        CX(ppBase+S, posBase + posStride*jOut)
+  powerProductRelease(a, addrBase, ppBase, cb) @ id()
+
+# ⚠⚠⚠ **THE RECORD BAND MUST NOT OVERLAP THE POWER-PRODUCT REGISTER, AND SAYING SO IS AN
+# OBLIGATION, NOT A COMMENT.**  The unit's first two stages (`powerProduct` and the table loop) are
+# UNITARY and its third MEASURES; composing a unitary prefix onto a measured block is
+# `MxLC_pure_seq`, whose one side condition is that the prefix leaves every wire at or above the
+# record base alone.  Both prefixes touch only wires below `ppBase + 2^a`, so the side condition IS
+# `ppBase + 2^a ≤ cb` -- and it was NOT stated, so the clause is added here rather than assumed in
+# Lean.  Consumed by `Semantic/LookupPPRow.lean`'s `MxLC_lookupPP` (through `Frames_ppFold`,
+# `Frames_ppPrefixAct` and `Frames_tblAll`, all at `Bw := ppBase + 2^a`).
+# ★ It is NOT a new physical demand: every call site already lays `cb` above the whole quantum
+# band.  What is new is that the artifact now SAYS it.
+spec lookupPP:
+  ∀ addr < 2^a . ∀ y < 2^W .
+    requires     0 < a ∧ 0 < W ∧ 0 < posStride
+                 ∧ posBase + posStride*W ≤ addrBase ∧ addrBase + a ≤ ppBase
+                 ∧ ppBase + 2^a ≤ dim ∧ cb + 2^a - a - 1 ≤ dim
+                 ∧ ppBase + 2^a ≤ cb
+    assumes      {{ |addr⟩_q[addrBase, addrBase+a)
+                    ⊗ |y⟩_q[posBase, posBase + posStride*W : posStride)
+                    ⊗ |0⟩_q[ppBase, ppBase+2^a) }}
+    ensures      {{ |addr⟩_q[addrBase, addrBase+a)
+                    ⊗ |bitXor(W, y, lookupVal(a, W, tOff, addr))⟩_q[posBase, posBase + posStride*W : posStride)
+                    ⊗ |0⟩_q[ppBase, ppBase+2^a) }}
+    outcomes     none
+    resource     { toffoli:  toffLk(a),
+                   t:        7*toffLk(a),
+                   rot:      0,
+                   meas:     toffLk(a),
+                   clifford: cliffLk(a, W, tOff) }
+
+# ⚠⚠⚠ **`ventPhaseup` IS GONE AS A UNIT — ITS BODY IS NOW INLINED AT ITS FIVE CALL SITES, AND
+# THAT IS NOT A CHOICE OF STYLE.**  ⚠ THIS DELETED A SHIPPED `spec` BLOCK; see the handoff.
+#
+# The vent READS a band its CALLER measured (the descending measurement it vents) and OPENS a band
+# of its own (the two phase-product releases).  `checkFile` has exactly two shapes for a unit that
+# touches the record register:
+#   * a PRODUCER, whose every read must be covered by a write EARLIER IN ITS OWN BODY; and
+#   * a CONSUMER (§7b mechanism (b)), admitted only if it writes NOTHING on its base.
+# A unit that is both is refused on every spelling, and this was MEASURED, not argued:
+#   - one base, read and releases both on `cb`   ⇒ `slotReadBeforeWrite`;
+#   - two bases, `mBase` read / `cb` releases    ⇒ `recBaseAmbiguous`;
+#   - flips lifted into a CONSUMER gadget called from the vent ⇒ still two base vars, and the
+#     consumer CALL is itself a read at an unwritten base ⇒ `slotReadBeforeWrite` again;
+#   - releases hoisted out, leaving a pure consumer ⇒ legal, but the truncated unit no longer
+#     returns `ppLow`/`ppHigh` to |0⟩, so its `ensures` would become FALSE.
+# ⚠ A CONSUMER CALL CANNOT BE PUT BACK EITHER: `gApproxModexp` and `tailAfterPrimes` run the vent
+# inside `for 0 ≤ j < W1` against ONE shared `mzDescending` band, so its base does not mention `j`
+# and clause (1d-i) refuses it as `recOriginLoopInvariant`.  Inlining is the only shape left.
+#
+# ★ THE CIRCUIT IS UNCHANGED.  A call at `@ id()` inlines to the callee's body
+# (`GateLang.lean`, `Circ.instantiate`'s `.call` arm) and every call site passed `n` such that
+# `n // 2` and `n - n // 2` are the two literals written below, so the emitted term is the same.
+# ★ AND THE READS ARE NOW LEGAL: each inlined `when c[…]` sits on the `+` spine of the base a
+# SIBLING `mxDescending`/`mzDescending` call opened earlier in the SAME unit, which clause (1b)
+# credits as a band (§7b mechanism (a)).
+
+# ⚠⚠⚠ `q:` WIDENED 2026-08-31 — IT WAS `ppHigh + 2^kH` AND THAT UNDERSTATES THE FOOTPRINT.
+# The body drives `CZ(ppLow + mL, ppHigh + mH)` for `mL < 2^kL`, so it reaches `ppLow + 2^kL - 1`;
+# the old header covered that only when `ppLow + 2^kL ≤ ppHigh + 2^kH`, which this file never
+# stated.  It happens to hold at all six call sites here (each passes `ppHigh = ppLow + 2^kL`), so
+# nothing was miscompiled — but `q:` IS THE RECORD BASE (`c[j]` is wire `qWidth + j`), so an
+# understated width puts the record band on top of live qubits the moment a caller breaks the
+# coincidence.  `60_GE2021.prog` writes the `max` form; this now matches it.
+gadget maskedPhaseFlips[q: max(ppLow + 2^kL, ppHigh + 2^kH)](kL, kH, ppLow, ppHigh, tOff):
+  for 0 ≤ mL < 2^kL:
+    for 0 ≤ mH < 2^kH:
+      if (Tbar[tOff + mL] >> mH) % 2 = 1:
+        CZ(ppLow+mL, ppHigh+mH)
+
+# ⚠⚠ TRANSPLANTED FROM `60_GE2021.prog`.  ★ Its third `requires` conjunct `ppLow + 2^kL ≤ ppHigh`
+# is exactly the condition that makes the `q:` header above sound — the fact this file was relying
+# on without writing down.  `resource` omitted, as for `powerProduct`.
+spec maskedPhaseFlips:
+  ∀ u < 2^(2^kL) . ∀ v < 2^(2^kH) .
+    requires  0 < kL  ∧  0 < kH  ∧  ppLow + 2^kL ≤ ppHigh  ∧  ppHigh + 2^kH ≤ dim
+    assumes   {{ |u⟩_q[ppLow, ppLow + 2^kL) ⊗ |v⟩_q[ppHigh, ppHigh + 2^kH) }}
+    ensures   {{ (-1)^(Σ mL < 2^kL . (Σ mH < 2^kH .
+                        bit(Tbar[tOff + mL], mH)*bit(u, mL)*bit(v, mH)))
+                 * ( |u⟩_q[ppLow, ppLow + 2^kL) ⊗ |v⟩_q[ppHigh, ppHigh + 2^kH) ) }}
+    outcomes  none
+
+gadget ventCorrectAt[q: tgtBase + tgtStride*width, c: mBase + stride*width]
+                    (mBase, stride, width, tgtBase, tgtStride):
+  for 0 ≤ b < width:
+    when c[mBase + stride*b]:
+      Z(tgtBase + tgtStride*b)
+
+# ★ THE SEPARATION CONJUNCT IS ADDED HERE FOR A DIFFERENT REASON, AND THE DIFFERENCE IS WORTH
+# STATING: **this unit WRITES NO RECORD.**  Its only record traffic is `when c[mBase + stride*b]`,
+# and its `assumes` pins EVERY wire that read touches -- `|mr⟩_c[mBase, mBase + stride*width :
+# stride)` IS the read set.  So an overlap with the target band cannot make the `ensures` false:
+# the branch reads the value the `assumes` put there and the phase comes out
+# `(-1)^popcount(mr & y)` either way (checked at `mBase = tgtBase, stride = tgtStride`, where both
+# sides degenerate to `(-1)^popcount(y)`).  What an overlap DOES do is pin one wire twice, with
+# `|mr⟩` and with `|y⟩` -- an UNSATISFIABLE `assumes` on every disagreeing pair, which is the
+# `unsatisfiable-hypothesis-passes-every-gate` shape.  The conjunct removes that corner.
+# ⚠ NOT A CLAIM THAT THIS BLOCK WAS FALSE.  It was not; `gLoop4Step` and `gUnloop3Step` were.
+# ★ `ventCorrectAt_column_is_satisfiable` (`ResourceProof.lean:719`) SURVIVES unchanged:
+#   `mBase = 0, stride = 1, width = 7, tgtBase = 64, tgtStride = 1` -- record wires `0…6`, target
+#   wires `64…70`, disjoint.
+spec ventCorrectAt:
+  ∀ mr < 2^width . ∀ y < 2^width .
+    requires     0 < stride ∧ 0 < tgtStride
+                 ∧ (∀ k < width . mBase + stride*k < dim ∧ tgtBase + tgtStride*k < dim)
+                 ∧ (∀ i < width . ∀ j < width . tgtBase + tgtStride*i ≠ mBase + stride*j)
+                 ∧ c[mBase, mBase + stride*width : stride) = mr
+    # ★ THE MEASURED WORD IS STATE, NOT A PRECONDITION.  It read
+    #     ∧ c[mBase, mBase + stride*width : stride) = mr
+    # in `requires`, using a STRIDED BAND as a TERM.  §6 gives `cband` for STATE ASSERTIONS
+    # -- `writer ::= |e⟩_cband` -- and gives no band read in the proposition language, so the
+    # clause was unparseable and this was the last blocker on the file.  Written as the
+    # writer it always was, it needs no new syntax and says the same thing: the classical
+    # band HOLDS `mr`.
+    assumes      {{ |y⟩_q[tgtBase, tgtBase + tgtStride*width : tgtStride) }}
+    ensures      {{ (-1)^popCountBelow(width, bitAnd(width, mr, y))
+                    * |y⟩_q[tgtBase, tgtBase + tgtStride*width : tgtStride) }}
+    outcomes     none
+    resource     { toffoli:  0,
+                   t:        0,
+                   rot:      0,
+                   meas:     0,
+                   clifford: width,
+                   ops:      width,
+                   qubits:   width }
+
+# `gidneyAddNoCarry(bits+1, …)` owns `bits` slots, so this unit owns `bits`, not `1`.
+gadget gidneyModAddSub[q: 3*(bits+2), c: cb + bits](bits, cb):
+  gidneyAddNoCarry(bits+1, cb) @ id()
+
+# ⚠ THE RECORD SLOT USED TO BE A QUBIT INDEX.  `c[3*(bits+1)+2]` is LITERALLY the wire this
+# gadget has just measured -- the record register and the wire register are two different index
+# spaces, so that put the outcome outside this unit's own band and gave the unit TWO record bases
+# (`cb`, from `conditionalAddPNC`, and a base-less literal).  The outcome belongs at the next free
+# slot of the unit's own band: `conditionalAddPNC(bits+1, …)` owns `cb … cb+bits-1`, so the
+# measurement takes `cb+bits` and the unit owns `bits+1`.
+# ⚠⚠⚠ OPEN FINDING -- `conditionalAddPNC(bits+1, …)` IS ONE BIT WIDER THAN THE PAPER, AND
+# NARROWING IT IS **NOT** A PURE COUNT FIX.  DO NOT "OPTIMIZE" THIS WITHOUT READING THIS NOTE.
+#
+# `detailed_example_code.py:198` (and :285, :311) is
+#     Q_helper[:-1] += Q_helper[-1].ghz_lookup(modulus)
+# -- an add over `bits` bits, EXCLUDING the wraparound bit `Q_helper[-1]`.  We add over `bits+1`,
+# which costs one Toffoli more (`bits` vs `bits-1`).
+#
+# BUT THE TWO DO NOT COMPUTE THE SAME FUNCTION, so this is a SEMANTIC choice, not a saving.
+# `.recycle_design/validate_gidney_carry_and_width_fix.py` enumerates every `b < 2^(bits+1)` for
+# `bits = 2..6` at every `p ∈ [2^(bits-1), 2^bits)` and finds:
+#   * the LOW `bits` bits AGREE in every row -- the modular reduction itself is identical;
+#   * the two differ in EXACTLY ONE PLACE, the wraparound bit `b[bits]`, on every wrapping input:
+#       ours (bits+1) -- the carry out of bit `bits-1` CLEARS it, so it is 0 afterwards;
+#       paper (bits)  -- it is left SET, which is what `py:288 Q_helper[-1].mx_rz()` consumes.
+# So the paper deliberately keeps the wrap flag alive in `Q_helper[-1]` and pays for it later;
+# our construction instead copies it to the `3*(bits+1)+2` flag ancilla and lets the carry erase
+# the original.  Narrowing the add WITHOUT also re-plumbing who owns the wrap flag would leave
+# `Q_helper[-1]` set with nothing clearing it.
+#
+# NARROWING THEREFORE REQUIRES, TOGETHER: `conditionalAddPNC(bits, …)`; a rewritten
+# `modAddBackVal` (line 96) -- the current `(b + bit(b,bits)*p) % 2^(bits+1)` is EXACTLY what the
+# `bits+1` body computes, verified, so the `ensures` is not a stale claim but a correct one about
+# the wrong circuit; and a decision at the two `gUnloop3Step` wrap reads (`:862`, `:864`).
+# NOT SHIPPED -- it outranks a one-Toffoli saving and needs the owner's eye.
+# ⚠ ZERO CALL SITES AS OF THE (1b) REPAIR -- `gLoop4Step` and `gUnloop3Step` both INLINE this body
+# now, because a `when c[k]:` cannot read a slot a CALLEE measured.  KEPT ANYWAY, and not by
+# docstring: it is where the OPEN FINDING above lives, and that finding applies verbatim to
+# `gidneyModAddBackRec` below, which `gLoop3Step` still calls.  Deleting the unit would delete the
+# only written record of a semantic question that is still open on its surviving twin.
+gadget gidneyModAddBack[q: 3*(bits+2), c: cb + (bits+1)](bits, p, cb):
+  CX(3*bits+1, 3*(bits+1)+2)
+  conditionalAddPNC(bits+1, 3*(bits+1)+2, p, cb) @ id()
+  H(3*(bits+1)+2)
+  measure (3*(bits+1)+2) ↦ c[cb+bits]
+  when c[cb+bits]:
+    X(3*(bits+1)+2)
+
+# ⚠⚠ THIS UNIT WRITES INTO TWO REGIONS AND THAT IS DELIBERATE (see the report): `cb` is the
+# per-call scratch band, and the fixup outcome is fed forward to `gUnloop3Step`, which reads it
+# MUCH later.  A unit may have only ONE record base, so the persistent slot is now expressed as an
+# OFFSET `rOff` INSIDE the same band rather than as a second absolute base `rslot`.  Nothing about
+# WHICH physical slot is written changes -- the caller passes `rslot - cb`.
+gadget gidneyModAddBackRec[q: 3*(bits+2), c: max(cb + bits, cb + rOff + 1)](bits, p, rOff, cb):
+  CX(3*bits+1, 3*(bits+1)+2)
+  conditionalAddPNC(bits+1, 3*(bits+1)+2, p, cb) @ id()
+  H(3*(bits+1)+2)
+  measure (3*(bits+1)+2) ↦ c[cb+rOff]
+  when c[cb+rOff]:
+    X(3*(bits+1)+2)
+
+# ★ THE ALLOCATOR SHAPE, AS IN `gidneyMeasReverse` BELOW.  This unit IS `gidneyMeasReverse`
+# MINUS its `gidneyMeasLastRev` call, so it owns `n-1` record slots, not `1`: the interior
+# reversals take `cb .. cb+n-3` and the first-segment reversal takes `cb+n-2`.  It used to hand
+# EVERY callee the bare `cb` -- `n-1` writes into one slot, which XOR-cancel in pairs.
+# ★ THE TWO TAILS ARE ONE LOOP because `firstOriginsX` cannot see that a `for` runs at least
+# once: with the `gidneyMeasFirstRev` call OUTSIDE, it is a second candidate FIRST origin and it
+# opens at `cb+n-2`, not at `cb`.  Folding it into the loop's `else` arm makes the two arms
+# ALTERNATIVES (`sameBranch`), both opening at `cb+0`.  ⚠ The emitted sequence is unchanged for
+# every `n ≥ 2`: trips `0 … n-3` are the interior reversals, trip `n-2` is the first-segment one.
+gadget gidneyAddNoCarry[q: 3*n, c: cb + (n-1)](n, cb):
+  gidneyForwardProp(n-1) @ id()
+  finalCxCascade(n) @ id()
+  for 0 ≤ k < n-1:
+    if n-2-k ≠ 0:
+      gidneyMeasInteriorRev(n-2-k, cb+k) @ id()
+    else:
+      gidneyMeasFirstRev(cb+k) @ id()
+
+gadget gidneyAddMeasured[q: 3*n, c: cb+n](n, cb):
+  gidneyForward(n) @ id()
+  finalCxCascade(n) @ id()
+  gidneyMeasReverse(n, cb) @ id()
+
+gadget gidneyForward[q: 3*n](n):
+  gidneyForwardProp(n-1) @ id()
+  gidneyLast(n-1) @ id()
+
+gadget gidneyForwardProp[q: 3*nSeg+2](nSeg):
+  for 0 ≤ i < nSeg:
+    if i ≠ 0:
+      gidneyInterior(i) @ id()
+    else:
+      gidneyFirst() @ id()
+
+gadget gidneyFirst[q: 5]():
+  CCX(0, 1, 2)
+  CX(2, 3)
+  CX(2, 4)
+
+gadget gidneyInterior[q: 3*i+5](i):
+  CCX(3*i, 3*i+1, 3*i+2)
+  CX(3*(i-1)+2, 3*i+2)
+  CX(3*i+2, 3*(i+1))
+  CX(3*i+2, 3*(i+1)+1)
+
+gadget gidneyLast[q: 3*i+3](i):
+  CCX(3*i, 3*i+1, 3*i+2)
+  if i ≠ 0:
+    CX(3*(i-1)+2, 3*i+2)
+
+gadget finalCxCascade[q: 3*n](n):
+  for 0 ≤ i < n:
+    CX(3*i, 3*i+1)
+
+gadget gidneyMeasReverse[q: 3*n, c: cb+n](n, cb):
+  gidneyMeasLastRev(n-1, cb) @ id()
+  for 0 ≤ k < max(0, n-2):
+    gidneyMeasInteriorRev(n-2-k, cb+1+k) @ id()
+  gidneyMeasFirstRev(cb+n-1) @ id()
+
+gadget gidneyMeasLastRev[q: 3*i+3, c: cb+1](i, cb):
+  if i ≠ 0:
+    CX(3*(i-1)+2, 3*i+2)
+  H(3*i+2)
+  measure (3*i+2) ↦ c[cb]
+  when c[cb]:
+    X(3*i+1)
+    CZ(3*i, 3*i+1)
+    X(3*i+1)
+    X(3*i+2)
+
+gadget gidneyMeasInteriorRev[q: 3*i+5, c: cb+1](i, cb):
+  CX(3*i+2, 3*(i+1)+1)
+  CX(3*i+2, 3*(i+1))
+  CX(3*(i-1)+2, 3*i+2)
+  H(3*i+2)
+  measure (3*i+2) ↦ c[cb]
+  when c[cb]:
+    X(3*i+1)
+    CZ(3*i, 3*i+1)
+    X(3*i+1)
+    X(3*i+2)
+
+gadget gidneyMeasFirstRev[q: 5, c: cb+1](cb):
+  CX(2, 4)
+  CX(2, 3)
+  H(2)
+  measure (2) ↦ c[cb]
+  when c[cb]:
+    X(1)
+    CZ(0, 1)
+    X(1)
+    X(2)
+
+gadget prepMaskedP[q: max(flag + 1, 3*W)](W, p, flag):
+  for 0 ≤ j < W:
+    if (p >> j) % 2 = 1:
+      CX(flag, 3*j)
+
+gadget prepConst[q: 3*W](W, d):
+  for 0 ≤ j < W:
+    if (d >> j) % 2 = 1:
+      X(3*j)
+
+# `gidneyAddNoCarry(W, …)` owns `W-1` slots, so this unit owns `W-1`, not `1`.
+gadget conditionalAddPNC[q: max(flag + 1, 3*W), c: cb + (W-1)](W, flag, p, cb):
+  prepMaskedP(W, p, flag) @ id()
+  gidneyAddNoCarry(W, cb) @ id()
+  prepMaskedP(W, p, flag) @ id()
+
+gadget addConstMeasured[q: 3*W, c: cb+W](W, d, cb):
+  prepConst(W, d) @ id()
+  gidneyAddMeasured(W, cb) @ id()
+  prepConst(W, d) @ id()
+
+# ★ THE CONSTANT-ADDEND SIBLING OF `conditionalAddPNC`, AND THE ONLY NEW GADGET IN THIS FILE.
+# `addConstMeasured` computes a carry-OUT (`gidneyAddMeasured` = `W` Toffoli); this one does not
+# (`gidneyAddNoCarry` = `W-1`), and so it owns `W-1` record slots rather than `W`.  Both callees
+# already existed -- this is a two-line composition, not a new circuit.
+#
+# It exists because `Q_target[:n+1] -= threshold` (`detailed_example_code.py:150`) is a
+# MOD-2^(n+1) subtraction: the carry out of the top bit is not written anywhere and is never
+# read, and the paper accordingly charges `add(n+1) = n` (main.tex:993, add(r) = r-1).
+# `gLoop2Step`/`gUnloop2Step` were paying `n+1`.
+#
+# ⚠ The two forms are NOT interchangeable in general -- `addConstMeasured` is still correct for
+# any caller that reads the carry.  They are interchangeable HERE, and that was checked rather
+# than asserted: `.recycle_design/validate_gidney_carry_and_width_fix.py` enumerates every
+# `x < 2^(n+2)` at every `(n, cl, modulus)` for `n = 2..5` and finds the two step bodies
+# byte-identical in output, with three negative controls that fire.
+gadget addConstNoCarry[q: 3*W, c: cb + (W-1)](W, d, cb):
+  prepConst(W, d) @ id()
+  gidneyAddNoCarry(W, cb) @ id()
+  prepConst(W, d) @ id()
+
+spec gidneyModAddBack:
+  ∀ b < 2^(bits+1) .
+    # ⚠ `3*(bits+2) ≤ cb` was here ONLY because the outcome slot was a WIRE index and had to be
+    #   kept clear of the record band.  The outcome now lives in the unit's own band, so the
+    #   condition that remains is the band's own: it must fit.
+    requires     1 ≤ bits ∧ 0 < p ∧ p < 2^(bits+1) ∧ cb + bits + 1 ≤ dim
+    assumes      {{ |b⟩_q[1, 3*(bits+1)+1 : 3) ⊗ |0⟩_q[3*(bits+1)+2] }}
+    ensures      {{ |modAddBackVal(bits, p, b)⟩_q[1, 3*(bits+1)+1 : 3)
+                    ⊗ |0⟩_q[3*(bits+1)+2] }}
+    outcomes     none
+    resource     { toffoli:  bits,
+                   t:        7*bits,
+                   rot:      0,
+                   meas:     bits + 1,
+                   clifford: cliffBack(bits, p) }
+
+gadget gidneyCompare[q: 3*n+3, c: cb+n](n, cb):
+  gidneyForward(n) @ id()
+  CX(3*(n-1)+2, 3*n+2)
+  Z(3*n+2)
+  CX(3*(n-1)+2, 3*n+2)
+  gidneyMeasReverse(n, cb) @ id()
+
+spec gidneyCompare:
+  ∀ a < 2^n . ∀ b < 2^n .
+    requires     2 ≤ n ∧ cb + n ≤ dim
+    assumes      {{ |a⟩_q[0, 3*n : 3) ⊗ |b⟩_q[1, 3*n+1 : 3)
+                    ⊗ |0⟩_q[2, 3*n+2 : 3) ⊗ |0⟩_q[3*n+2] }}
+    ensures      {{ (-1)^cmpCarry(n, a, b)
+                    * ( |a⟩_q[0, 3*n : 3) ⊗ |b⟩_q[1, 3*n+1 : 3)
+                        ⊗ |0⟩_q[2, 3*n+2 : 3) ⊗ |0⟩_q[3*n+2] ) }}
+    outcomes     none
+    resource     { toffoli:  n,
+                   t:        7*n,
+                   rot:      0,
+                   meas:     n,
+                   clifford: cliffCmp(n) }
+
+gadget cxCascade[q: max(cBase + cStride*n, tBase + tStride*n)](n, cStride, cBase, tStride, tBase):
+  for 0 ≤ i < n:
+    CX(cBase + cStride*i, tBase + tStride*i)
+
+# ⚠⚠ REPAIRED 2026-08-26 — THE SEPARATION WAS SAME-INDEX ONLY, AND THE BLOCK WAS FALSE.
+#    The old `requires` said only `cBase + cStride*i ≠ tBase + tStride*i`, which lets the two
+#    bands INTERLEAVE.  At n=2, cBase=0, cStride=1, tBase=1, tStride=1 it holds — yet trip 0
+#    writes wire 1 and trip 1 then READS wire 1 as its control.  At z=1 the gadget ends
+#    {0:1, 1:1, 2:1} where the `ensures` demands {0:1, 1:1, 2:0}.
+#    Measured over n<=3 and bases/strides <5: the OLD `requires` admitted 482 settings and was
+#    FALSIFIED at 148 of them; the cross-index form below is falsified at 0 and still admits 334.
+#    A one-binder separation is the tell — a cascade needs `A(i) ≠ B(j)` for ALL i,j, which is
+#    the form `mzDescending` above already uses.
+spec cxCascade:
+  ∀α .
+    requires     0 < cStride ∧ 0 < tStride
+                 ∧ (∀ i < n . cBase + cStride*i < dim ∧ tBase + tStride*i < dim)
+                 ∧ (∀ i < n . ∀ j < n . cBase + cStride*i ≠ tBase + tStride*j)
+    assumes      {{ Σ z < 2^(2*n) . α(z)
+                      * ( |z % 2^n⟩_q[cBase, cBase + cStride*n : cStride)
+                          ⊗ |z >> n⟩_q[tBase, tBase + tStride*n : tStride) ) }}
+    ensures      {{ Σ z < 2^(2*n) . α(z)
+                      * ( |z % 2^n⟩_q[cBase, cBase + cStride*n : cStride)
+                          ⊗ |bitXor(n, z >> n, z % 2^n)⟩_q[tBase, tBase + tStride*n : tStride) ) }}
+    outcomes     none
+    resource     { toffoli:  0,
+                   t:        0,
+                   rot:      0,
+                   meas:     0,
+                   clifford: n,
+                   ops:      n }
+
+# ★ `cb` IS A FORMAL, AND THE BAND IS A PARTITION: `gLoop1` owns `measL1(W1, w1, D)`, the
+# `mzDescending` of the dlog register owns `D`, and each of the `W1` vents owns `toffVent(w1)`.
+# Total is `measTail(P*primeStride)` written out -- this unit's own `meas:` key.
+# ★ THE VENT IS INLINED (see the note where `ventPhaseup` used to be): its `when` reads the band
+# the SIBLING `mzDescending` opened, spelled on that band's own `+` spine, which is what clause
+# (1b) credits.  It could not stay a call: the base does not mention `j`, so a call inside this
+# loop is `recOriginLoopInvariant`.
+#
+# ⚠⚠⚠ OPEN FINDING -- THIS VENT IS MISAIMED ON **BOTH** HALVES, AND IT IS THE THIRD SITE.  It
+# transcribes `py:94-96`
+#       for j in range(conf.num_windows1):
+#           Q_k = Q_exponent[j*w1:][:w1]
+#           qpu.z(loop1_vent[j, Q_k])
+# -- the ONE phaseup per `j` that resolves `loop1_vent[j]`, which `py:29/38/87/124` accumulate over
+# ALL `|P| + 1` calls of `loop1` (`tbl:subroutine-tallies`: loop1 iterations `(|P|+1)·W1`, Phaseups
+# `0` -- loop1 itself vents nothing, this tail resolves it).  Two independent errors:
+#   * THE MASK IS A Z-BASIS BAND.  It reads `mzDescending`'s band, and `mzDescending` has NO `H`
+#     (`:1671-1674` is its body verbatim): a Z-basis measure-and-reset produces NO phase kickback,
+#     so those bits are the VALUE of `Q_dlog` (which `py:91 del_by_equal_to(0)` has just forced to
+#     zero), not a phase mask.  The masks the vent owes are the `(|P|+1)·W1` X-basis lookup
+#     releases INSIDE `gLoop1`.
+#   * THE CUBE IS ONE PRIME'S.  `j*2^w1*4096` is `i*primeStride + offL1 + j*2^w1` at `i = 0`
+#     (`offL1 = 0`, `Gidney2025Direct:400`) -- prime ZERO's `lookup1[0, j]`.  The vent owes the XOR
+#     over ALL `|P|+1` passes' `lookup1[i, j]`, which is `|P|+1` cubes, not one.
+# ⚠ NOT FIXED: both halves are cross-unit.  The masks live in `gLoop1`'s record band, and clause
+# (1b) has no `.call` arm; and `gLoop1` is called `|P|+1` times from two DIFFERENT units
+# (`gOnePrime` and this one), so no single `when` in this unit can range over them.  This needs a
+# feed-forward across units -- the same rail hole `recWrites`' `.call` arm opened for values -- and
+# it is NOT a count question: `toffVent(w1)` per `j` and `cliffTail`'s `Σ j` are already the
+# paper's ONE phaseup per `j`.  ⚠ `cliffTail`'s `cliffVent(w1, D, j*2^w1*4096)` inherits the wrong
+# cube; when the aim is fixed the cube expression moves with it.
+gadget tailAfterPrimes[q: top,
+                       c: cb + W1*(2^w1 - w1 + 2*D - 2) + D
+                             + W1*(2^(w1 // 2) + 2^(w1 - w1 // 2) - w1 - 2)](cb):
+  gLoop1(W1, w1, m, D, expBase, dlogBase, addrBase, ppBase, P*primeStride, cb) @ id()
+  # ★ THE `mzDescending` OF THE DLOG REGISTER IS INLINED, for the reason spelled out at
+  # `gLoop4Step`: clause (1b) has no `.call` arm, so the vent loop below could not read a band a
+  # SIBLING CALL opened -- the comment above claiming (1b) "credits" it was describing §7b, which
+  # is clause (1d) and about BASES, not about reads.  Inlined with the binder named `b` so the
+  # `measure` slot and the `when` slot are the SAME EXPRESSION, which is what `wr.contains` needs.
+  # ⚠ NOT A CIRCUIT CHANGE: `@ id()` inlines, and this is `mzDescending`'s body verbatim at
+  # `W = D`, `base = dlogBase+1`, `stride = 3`.
+  for 0 ≤ b < D:
+    measure (dlogBase + 1 + 3*b) ↦ c[cb + W1*(2^w1 - w1 + 2*D - 2) + b]
+    when c[cb + W1*(2^w1 - w1 + 2*D - 2) + b]:
+      X(dlogBase + 1 + 3*b)
+  for 0 ≤ j < W1:
+    cxCascade(w1, 1, expBase+j*w1, 1, addrBase) @ id()
+    powerProduct(w1 // 2, addrBase, ppBase) @ id()
+    powerProduct(w1 - w1 // 2, addrBase + w1 // 2, ppBase + 2^(w1 // 2)) @ id()
+    for 0 ≤ b < D:
+      when c[cb + W1*(2^w1 - w1 + 2*D - 2) + b]:
+        maskedPhaseFlips(w1 // 2, w1 - w1 // 2, ppBase, ppBase + 2^(w1 // 2),
+                         j*2^w1*4096 + b*2^(w1 // 2)) @ id()
+    powerProductRelease(w1 // 2, addrBase, ppBase,
+                        cb + W1*(2^w1 - w1 + 2*D - 2) + D
+                           + j*(2^(w1 // 2) + 2^(w1 - w1 // 2) - w1 - 2)) @ id()
+    powerProductRelease(w1 - w1 // 2, addrBase + w1 // 2, ppBase + 2^(w1 // 2),
+                        cb + W1*(2^w1 - w1 + 2*D - 2) + D
+                           + j*(2^(w1 // 2) + 2^(w1 - w1 // 2) - w1 - 2)
+                           + 2^(w1 // 2) - w1 // 2 - 1) @ id()
+    cxCascade(w1, 1, expBase+j*w1, 1, addrBase) @ id()
+
+# ⚠⚠⚠ **THE `gLoop4Step` COLLISION AGAIN (2026-08-26)** -- `cb` was bounded only from above.
+# The inlined `mzDescending` at `c[cb + W1*(2^w1 - w1 + 2*D - 2) + b]` lowers to
+# `Com.meas _ (X s) cskip`, so at `cb = 0` those slots are low data wires and
+# `ensures {{ |y⟩_q[expBase, expBase+m) … }}` is false on every outcome-1 branch.  `top ≤ cb` is
+# `resolveRecArgs`' own invariant.
+# ★ `tailAfterPrimes_column_is_satisfiable` (`ResourceProof.lean:9540`) -- the ONE witness of the
+#   four whose record band was ALREADY disjoint (`cb = 0 … 9` vs `expBase = 4096`,
+#   `dlogBase = 12288`, `addrBase = 16384`, `ppBase = 20480`) -- nonetheless fails the NEW
+#   conjunct, because `top ≤ cb` demands the band be ABOVE the data, not merely apart from it.
+#   Corrected point: `top = 20484, cb = 20484, recTop = 24576` (`≤ dim = 45056`).
+spec tailAfterPrimes:
+  ∀ y < 2^m . ∀ x0 < 2^D .
+    requires     0 < w1 // 2 ∧ 0 < w1 - w1 // 2 ∧ 2 ≤ D ∧ 0 < W1
+                 ∧ m ≤ W1*w1 ∧ W1*w1 < m + w1
+                 ∧ expBase + m ≤ dlogBase ∧ dlogBase + 3*D ≤ addrBase
+                 ∧ addrBase + w1 ≤ ppBase ∧ ppBase + 2^w1 ≤ dim
+                 ∧ cb + W1*(2^w1 - w1 + 2*D - 2) + D
+                      + W1*(2^(w1 // 2) + 2^(w1 - w1 // 2) - w1 - 2) ≤ recTop
+                 ∧ ppBase + 2^w1 ≤ top ∧ top ≤ cb
+                 ∧ recTop ≤ dim
+    assumes      {{ |0⟩_q[addrBase, addrBase+w1) ⊗ |0⟩_q[ppBase, ppBase+2^w1)
+                    ⊗ |y⟩_q[expBase, expBase+m)
+                    ⊗ |x0⟩_q[dlogBase+1, dlogBase+3*D+1 : 3) }}
+    ensures      {{ |y⟩_q[expBase, expBase+m)
+                    ⊗ |0⟩_q[dlogBase+1, dlogBase+3*D+1 : 3)
+                    ⊗ |0⟩_q[addrBase, addrBase+w1)
+                    ⊗ |0⟩_q[ppBase, ppBase+2^w1) }}
+    outcomes     none
+    resource     { toffoli:  toffTail(P*primeStride),
+                   t:        7*toffTail(P*primeStride),
+                   rot:      0,
+                   meas:     measTail(P*primeStride),
+                   clifford: cliffTail(P*primeStride) }
+
+gadget scatterBand[q: accBase + 3*maskBits + 2]():
+  for 0 ≤ b < maskBits:
+    H(accBase + 3*b + 1)
+
+spec scatterBand:
+  requires       0 < maskBits
+                 ∧ (∀ k < maskBits . accBase + 3*k + 1 < dim)
+  assumes        {{ |0⟩_q[accBase+1, accBase + 3*maskBits + 1 : 3) }}
+  ensures        {{ Σ s < 2^maskBits . (1/sqrt(2^maskBits))
+                      * |s⟩_q[accBase+1, accBase + 3*maskBits + 1 : 3) }}
+  outcomes       none
+  resource       { toffoli:  0,
+                   t:        0,
+                   rot:      0,
+                   meas:     0,
+                   clifford: maskBits,
+                   depth:    1,
+                   width:    maskBits,
+                   ops:      maskBits,
+                   qubits:   maskBits }
+
+gadget gGradientPrep[q: gradBase + 3*g](g, gradBase):
+  for 0 ≤ i < g:
+    H(gradBase + 3*i + 1)
+  for 0 ≤ i < g:
+    Rz(gradBase + 3*i + 1, g - i - 1)
+
+# ⚠⚠ **`rot:` WAS `max(0, g - 2)` AND THAT DOUBLE-COUNTED THE T (2026-08-24).**  The rotation
+# indices this body emits are `g-i-1` for `0 ≤ i < g`, i.e. EXACTLY `{0, …, g-1}` — one of each.
+# `rzCost` splits them four ways: `0 ↦ Z`, `1 ↦ S` (both Clifford), `2 ↦ T`, `≥3 ↦ rot`.  So the
+# genuine rotations are `{3, …, g-1}`, which is `g - 3`, not `g - 2`.  Writing `g - 2` counts
+# index `2` as a rotation while the `t:` line ALSO charges it — the same gate, twice.
+# ★ THREE INDEPENDENT WITNESSES, and they agree:
+#   * MEASURED on the elaborated call: `rot = 0,0,0,0,1,2,3,4` at `g = 0…7`, i.e. `max(0, g-3)`;
+#   * THIS FILE'S OWN TOP-LEVEL BLOCK already writes `max(0, gradBits - 3)` (`spec gidney2025`),
+#     so the artifact was internally inconsistent and the top-level line was the right one;
+#   * THE PAPER: "a $g$ qubit state where qubit $k$ is in the state $Z^{2^{-k}}|+\rangle$"
+#     (2505.15917 `main.tex:1601`) — qubits 0/1/2 are Z/S/T by construction.
+# ⚠ NOTE THE `clifford:` LINE GOT ITS HALF OF THE SAME SPLIT RIGHT (`g + min(g, 2)` excludes
+# indices 0 and 1 from `rot` correctly).  A line can be half-right; check every arm of a split.
+spec gGradientPrep:
+  requires       0 < g ∧ gradBase = 0 ∧ (∀ k < g . gradBase + 3*k + 1 < dim)
+  assumes        {{ |0⟩_q[gradBase+1, gradBase + 3*g + 1 : 3) }}
+  ensures        {{ Σ k < 2^g . (1/sqrt(2^g)) * ω(-k, 2^g)
+                      * |k⟩_q[gradBase+1, gradBase + 3*g + 1 : 3) }}
+  outcomes       none
+  resource       { toffoli:  0,
+                   t:        (if 3 ≤ g then 1 else 0),
+                   rot:      max(0, g - 3),
+                   meas:     0,
+                   clifford: g + min(g, 2),
+                   depth:    2,
+                   width:    g,
+                   ops:      2*g,
+                   qubits:   g }
+
+# ⚠⚠⚠ **THE SEMICLASSICAL QFT IS ONE UNIT NOW — `gradLoadC` AND `gradKickbackC` ARE INLINED INTO
+# `gQftMeasure`, AND THAT DELETED `spec gradKickbackC`.  See the handoff.**
+#
+# The measurement slots used to be the QUBIT indices (`measure (base+k) ↦ c[base+k]`), so the
+# record base was `base` — a qubit base — and `gQftStage`/`gQftMeasure`/`gradKickbackC` were all
+# refused.  Giving the outcomes a real record base is what forces the rest:
+#   * `gradLoadC` reads bits measured by EARLIER STAGES.  A read is credited only when a write
+#     covers it (§7b), and the only write that can cover a read from an earlier TRIP is one the
+#     loop pre-seeds — `scanReads`, `.forRange` arm.  So the reads and the measurements have to
+#     sit in the SAME loop body, i.e. in one unit.
+#   * `gradKickbackC` could not survive as a call either: it READS `base …` and WRITES `cb …`
+#     through its adder, which is `recBaseAmbiguous`; and its two `gradLoadC` calls named the SAME
+#     base, which is `recOriginsCollide`.  Clause (1d-ii) compares the EXPRESSION, so no pair of
+#     calls at one base is legal, whatever the callee.
+# ★ THE CIRCUIT IS UNCHANGED: `@ id()` inlines, the guard `w - 1 - k ≠ 0` is `u ≠ 0` with
+# `u = w - 1 - k`, and hoisting stage `u = 0` out of the loop emits the same first trip.
+# ⚠⚠ **THE RECORD BAND IS REVERSED RELATIVE TO THE WIRES, AND IT HAS TO BE.**  Slots are handed
+# out first-come-first-serve from the unit's base, and the stages run `k = w-1 … 0`, so slot `u`
+# holds the outcome of qubit `base + w - 1 - u`.  Every consumer of the band therefore reads it
+# through `wordRev` — `spec gidney2025` below is the one that does.
+gadget gQftStage[q: top, c: mb + 1](base, k, mb):
+  H(base+k)
+
+  measure (base+k) ↦ c[mb]
+
+# ★ RECORD LAYOUT.  Stage `u = 0` measures only (no earlier outcome to kick back), so it owns slot
+# `cb`.  Every later stage runs one `gidneyAddNoCarry(g, …)` — `g-1` slots — and then measures, so
+# stage `u` owns `cb + w + (u-1)*(g-1) … ` for its adder and `cb + u` for its outcome.  The `w`
+# outcome slots are the contiguous head of the band and the `(w-1)*(g-1)` adder slots the tail;
+# total `w + (w-1)*(g-1)` = `measQft(w, g)`, this unit's own `meas:` key.
+gadget gQftMeasure[q: top, c: cb + w + (w-1)*(g-1)](base, w, gradBase, g, cb):
+  gQftStage(base, w-1, cb) @ id()
+  for 1 ≤ u < w:
+    for 1 ≤ d < min(g, u+1):
+      when c[cb + u - d]:
+        CX(base + w - 1 - u, gradBase + 3*(g - d - 1))
+    gidneyAddNoCarry(g, cb + w + (u-1)*(g-1)) @ shift(gradBase)
+    for 1 ≤ d < min(g, u+1):
+      when c[cb + u - d]:
+        CX(base + w - 1 - u, gradBase + 3*(g - d - 1))
+    gQftStage(base, w - 1 - u, cb + u) @ id()
+
+# ⚠⚠⚠ **THE `ensures` LINE WAS `{{ |r⟩_q[base, base+w) }}` AND IT IS FALSE — OF EVERY CIRCUIT,
+#   NOT JUST OF THIS ONE.  REMOVED 2026-08-25; DO NOT PUT IT BACK.**
+#
+#   `r` was a `∀`-BOUND BINDER THAT THE `assumes` NEVER CONSTRAINS.  The `assumes` is `|x⟩`, so the
+#   output state `ρ` does not depend on `r` — yet the line demanded that the SAME `ρ` be stabilised
+#   by the `|r⟩` projector for EVERY `r < 2^w`.  `specTriple`'s writer arm is `P ρ Pᴴ = ρ`, and the
+#   projectors for `r = 0` and `r = 1` are ORTHOGONAL (`P₀ P₁ = 0`), so
+#
+#         ρ = P₁ ρ P₁ = P₁ (P₀ ρ P₀) P₁ = (P₁ P₀) ρ (P₀ P₁) = 0
+#
+#   — the line held only of the ZERO operator, while `c_eval` of a channel on a unit-trace state
+#   has trace 1.  **It was unsatisfiable by construction, and no proof effort could ever have
+#   closed it.**  `scripts/check_free_ensures_binder.py` now finds this shape mechanically; it is
+#   the ONLY instance in the tree's 249 spec blocks.
+#   ⚠ THE SAME BINDER IS FINE — AND NECESSARY — IN `outcomes`: `Pr[…] = 1/2^w` under `∀ r` is an
+#   honest statement about a DISTRIBUTION.  The repair is to stop the `ensures` naming `r`, NOT to
+#   drop the binder.  ⚠ Contrast `60_GE2021.prog`'s `powerProduct`, whose `∀ S` IS free in its
+#   `ensures` but ALSO selects the WIRE (`q[ppBase + S]`): there each `S` constrains a DIFFERENT
+#   wire, the projectors commute, and the block is correct.  Band-dependence is the whole difference.
+#
+# ⚠⚠ WHY NO REPLACEMENT `ensures` IS SUPPLIED, rather than a weaker one:
+#   `gQftStage` is `H` then `measure` with NO reset (`mzDescending` resets explicitly, this does
+#   not), so after this unit the data band is a UNIFORM MIXTURE over the `2^w` outcomes.  No
+#   `Writer` denotes a mixture and no `ket` denotes one either (`toVec` builds a vector and the
+#   `none` arm compares `v vᴴ`, a PURE state), so **the grammar cannot state this unit's state
+#   column today**.  An omitted `ensures` reads as `False` (§7's inverted default), which leaves
+#   the block an HONEST open obligation instead of a plausible-looking impossible one.
+#   ⇒ Do not "fix" this by inventing a writer.  It needs a mixture assertion; that is a language
+#   question, and `never-add-spec-syntax-and-fix-defective-specs` says which door that goes through.
+#
+# ⚠ AND THE `outcomes` LINE IS TRUE BUT INSENSITIVE TO THE PAPER'S APPROXIMATION, which is a
+#   SEPARATE gap and is NOT repaired here.  The body truncates its phase kickback at
+#   `for 1 ≤ d < min(g, u+1)` — that truncation IS Gidney's approximate QFT — but the `assumes` is
+#   `|x⟩`, a COMPUTATIONAL BASIS state.  On a basis input every phase correction acts diagonally
+#   and the following `H` makes each wire 50/50 whatever the corrections are: truncated, exact, or
+#   ABSENT.  So `Pr[…] = 1/2^w` holds of the paper's circuit, of the ideal circuit, and of
+#   `H`-then-measure with no QFT at all.  The approximation only shows up on a SUPERPOSITION input,
+#   which is how the QFT is actually used; constraining it needs a different `assumes`.
+# ⚠⚠⚠ **`cb` WAS BOUNDED ONLY BY `cb + w + (w-1)*(g-1) ≤ dim` -- A TOP BOUND THAT SEPARATES
+# NOTHING (2026-08-26).**  `gradBase = 0` is in the same `requires`, so `cb = 0` is admitted and
+# the record band IS the gradient register.  Then `gidneyAddNoCarry(g, cb + w + (u-1)*(g-1))`
+# measures INTO `[0, 3*g)`, and the `CX(base + w-1-u, gradBase + 3*(g-d-1))` layers write ONTO the
+# very outcome slots `c[cb + u - d]` they are guarded by -- so the word read back is not the word
+# that was measured, and `outcomes Pr[ c[cb, cb+w) = r ] = 1/2^w` is false.
+# ★ `gQftMeasure_column_is_satisfiable` (`ResourceProof.lean:4210`) SURVIVES: `top = 20, cb = 64`,
+#   so `top ≤ cb` holds and every other conjunct of that docstring is unchanged.
+spec gQftMeasure:
+  ∀ x < 2^w . ∀ r < 2^w .
+    requires     0 < w ∧ 2 ≤ g ∧ gradBase = 0 ∧ gradBase + 3*g ≤ base
+                 ∧ base + w ≤ top ∧ top ≤ dim
+                 ∧ cb + w + (w-1)*(g-1) ≤ dim ∧ top ≤ cb
+    assumes      {{ |x⟩_q[base, base+w) }}
+    outcomes     Pr[ c[cb, cb+w) = r ] = 1/2^w
+    resource     { toffoli:  toffQft(w, g),
+                   t:        7*toffQft(w, g),
+                   rot:      0,
+                   meas:     measQft(w, g),
+                   clifford: cliffQft(w, g) }
+
+gadget powerProduct[q: ppBase + 2^k](k, addrBase, ppBase):
+  X(ppBase)
+  CX(addrBase, ppBase + 1)
+  for 1 ≤ i < k:
+    CX(addrBase + i, ppBase + 2^i)
+    for 1 ≤ S < 2^i:
+      CCX(ppBase + S, addrBase + i, ppBase + S + 2^i)
+
+# ⚠⚠ TRANSPLANTED FROM `60_GE2021.prog` (same gadget, byte for byte).  `resource` is deliberately
+# OMITTED: this file's 25 resource columns are proved, and adding a 26th would create an obligation
+# nothing here discharges.  The state columns are what the callers need to cite.
+spec powerProduct:
+  ∀ a < 2^k . ∀ S < 2^k .
+    requires  0 < k  ∧  addrBase + k ≤ ppBase  ∧  ppBase + 2^k ≤ dim
+    assumes   {{ |a⟩_q[addrBase, addrBase + k) ⊗ |0⟩_q[ppBase, ppBase + 2^k) }}
+    ensures   {{ |ppSpec(k, a, S)⟩_q[ppBase + S] }}
+    outcomes  none
+
+# ⚠ THE RECORD BAND USED TO BE THE QUBIT BAND.  `c[ppBase + S + 2^(k-1-i)]` is LITERALLY the wire
+# just measured; the record register and the wire register are two different index spaces, so this
+# unit's band sat on top of the phase-product data qubits and its base was a QUBIT base.  The band
+# is now the caller's, 0-based per unit, `2^k - k - 1` wide -- `measPPRelease(k)`, the same total
+# every caller's `meas:` already declares.
+# ★ THE SLOT SPELLING IS NOT ARBITRARY, and it is the one `60_GE2021.prog` already carries.  Outer
+# trip `i` releases the `2^(k-1-i) - 1` cells whose index carries the bit `2^(k-1-i)`, so the
+# cumulative offset before it is `Σ j<i . (2^(k-1-j) - 1) = (2^i - 1)·2^(k-i) - i`.  ⚠ WRITTEN AS
+# `(2^i - 1)·2^(k-i)` AND NOT AS `2^k - 2^(k-i)`: `normE` folds `2^0 - 1` to `0` and then `mul 0 _`
+# to `0`, so the first trip normalises to exactly `cb`; `normE` has NO cancellation rule, so the
+# arithmetically identical second form does not fold and is refused by `recBaseDoesNotStartAtBase`.
+gadget powerProductRelease[q: ppBase + 2^k, c: cb + 2^k - k - 1](k, addrBase, ppBase, cb):
+  for 0 ≤ i < k:
+    for 1 ≤ S < 2^(k - 1 - i):
+      H(ppBase + S + 2^(k - 1 - i))
+      measure (ppBase + S + 2^(k - 1 - i)) ↦ c[cb + (2^i - 1)*2^(k - i) - i + (S - 1)]
+      when c[cb + (2^i - 1)*2^(k - i) - i + (S - 1)]:
+        CZ(ppBase + S, addrBase + k - 1 - i)
+        X(ppBase + S + 2^(k - 1 - i))
+  for 0 ≤ i < k:
+    CX(addrBase + i, ppBase + 2^i)
+  X(ppBase)
+
+gadget accYSwapG[q: max(aBase + aStride*bits, yBase + yStride*bits)]
+                (bits, aBase, aStride, yBase, yStride):
+  cxCascade(bits, aStride, aBase, yStride, yBase) @ id()
+  cxCascade(bits, yStride, yBase, aStride, aBase) @ id()
+  cxCascade(bits, aStride, aBase, yStride, yBase) @ id()

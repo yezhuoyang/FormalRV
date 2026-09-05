@@ -40,12 +40,13 @@
 -/
 import FormalRV.QParamSpec.CostSelfRec
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceUnaryLookupIter
+open FormalRV.QParamSpec.BasisCostAlgebra
 
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam
-open FormalRV.QParamSpec.CorpusRail
+open FormalRV.QParamSpec.BasisRail
 
 namespace FormalRV.QParamSpec.CorpusArithResourceGrayWalk
 
@@ -54,7 +55,7 @@ open FormalRV.QParamSpec.CorpusArithResourceUnaryLookupIter
   (v_mi_gen ul_popc_lookup ul_bit_lookup list_range_map_sum)
 open FormalRV.QParamSpec.CostSelfRec
   (scale cost_selfrec_binary_leafsum_fueled sum_range_two_mul_split)
-open FormalRV.QParamSpec.Grover (popcN sum_bitmask cost_seq cost_add_eq cost_unrollAsc_sum)
+open FormalRV.QParamSpec.BasisCostAlgebra (popcN sum_bitmask cost_seq cost_add_eq cost_unrollAsc_sum)
 
 /-! ## §1 THE FAMILY — depth, FUEL, and a THREE-part site
 

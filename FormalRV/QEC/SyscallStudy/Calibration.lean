@@ -31,7 +31,7 @@
     ONE qubit; `d` enters the rigorous column only through `tau_s`.  So the rigorous column is not a
     d-proportional fault-tolerant seam, and where the model charges MORE routing than the corpus
     uses, the model may be the more physical of the two.  Nothing below decides that question.
-  * `verify_surgery_gadget` has no CSS conjunct and its `targets_logical_correctly` clause is an
+  * `verify_surgery_gadget` checks merged CSS commutation; its `targets_logical_correctly` clause is an
     identity that `canonicalXSurgery` satisfies by construction for ANY `ℓ` — including `ℓ = 0`.
     Genuineness of the measured operator is carried SEPARATELY, by `isXLogical` / `isZLogical`
     (`RotatedLogical.lean:48-56`).  §7 records exactly this, so no theorem here is read as

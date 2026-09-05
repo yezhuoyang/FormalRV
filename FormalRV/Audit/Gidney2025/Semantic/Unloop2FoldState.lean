@@ -26,9 +26,9 @@ set_option relaxedAutoImplicit false
 namespace FormalRV.Audit.Gidney2025.Unloop2FoldState
 
 open FormalRV.QParamSpec.QParamSpec (BasisFn writeBits)
-open FormalRV.QParamSpec.CorpusRail (strideWires)
-open FormalRV.QParamSpec.CorpusMxLCFold (foldMap foldMap_succ)
-open FormalRV.QParamSpec.MeasAdder (shiftMap shiftMap_id shiftMap_at shiftMap_comp)
+open FormalRV.QParamSpec.BasisRail (strideWires)
+open FormalRV.QParamSpec.BasisMxLCFold (foldMap foldMap_succ)
+open FormalRV.Examples.MeasAdder.Spec (shiftMap shiftMap_id shiftMap_at shiftMap_comp)
 open FormalRV.BQAlgo (adder_input_F)
 open FormalRV.Audit.Gidney2025.ConstAdders (l2P)
 open FormalRV.Audit.Gidney2025.ConstAdderMaps (cB1 cB2 adder_input_apply input_shiftAt)

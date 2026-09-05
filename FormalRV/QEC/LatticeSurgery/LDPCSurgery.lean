@@ -48,6 +48,7 @@
 
 import FormalRV.Framework.L4_QECCode
 import FormalRV.QEC.LDPCMatrix
+import FormalRV.QEC.GF2Linear
 
 namespace FormalRV.Framework.LDPC
 
@@ -185,6 +186,11 @@ def merged_is_qldpc (g : SurgeryGadget) : Bool :=
   is_qldpc g.merged_hx g.merged_n g.merged_qldpc_bound
   && is_qldpc g.merged_hz g.merged_n g.merged_qldpc_bound
 
+/-- The merged X and Z generators commute. Without this condition the matrices need not
+define a stabilizer code, even when dimensions, degree bounds and readout parity all pass. -/
+def merged_is_css (g : SurgeryGadget) : Bool :=
+  orthogonal g.merged_hx g.merged_hz
+
 /-! ## Headline verifier -/
 
 /-- **The headline structural verifier** for a surgery gadget.
@@ -203,6 +209,7 @@ def verify_surgery_gadget (g : SurgeryGadget) : Bool :=
   g.dimensions_consistent
   && g.tau_s_sufficient
   && g.merged_is_qldpc
+  && g.merged_is_css
   && g.targets_logical_correctly
 
 /-! ## Schedule-level verifier

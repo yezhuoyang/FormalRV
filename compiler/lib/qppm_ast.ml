@@ -1,0 +1,174 @@
+(* ────────────────────────────────────────────────────────────────────────────
+   THE .qppm AST.  Mirrors FormalRV/QParamPPM/Ast.lean's `QParamPPMAST`.
+
+   NINETEEN ARMS.  Rule table R1 (rules1.ml) must have a row for every one of
+   them or a NAMED refusal — a catch-all is what lets a new constructor lower to
+   `skip`, costing nothing, the day it is added.
+   ──────────────────────────────────────────────────────────────────────────── *)
+
+open Gexpr
+
+(* ── §1.  Leaves. ─────────────────────────────────────────────────────────── *)
+
+type pkind = X | Y | Z
+
+let pkind_pretty = function X -> "X" | Y -> "Y" | Z -> "Z"
+
+(** Which register a Pauli factor's index lives in.
+    ⚠ `anc` IS A DIFFERENT REGISTER, NOT A CONVENTION ON `q`.  A T-injection's
+      joint measurement names a data qubit and a resource qubit in ONE product,
+      and only an `anc` site survives a call's `@ shift` unmoved. *)
+type preg = Q | Anc
+
+(* THE STANDARD NAMES, IN DIAGNOSTICS TOO.  `q`/`anc` are abbreviations for the
+   registers the compiled artifacts call `data` and `ancilla`; an error message that
+   names a register the reader cannot find in any artifact is worse than terse. *)
+let preg_pretty = function Q -> "data" | Anc -> "ancilla"
+
+(** One factor of a symbolic Pauli product: `Z q[0]`, `X anc[i]`. *)
+type pfactor = { qubit : gexpr; kind : pkind; reg : preg }
+
+(** A classical site.  `c` is the SOURCE PROGRAM's record register; `m` is PPM's
+    own outcome register.  The two are not interchangeable. *)
+type creg = C | M
+
+let creg_pretty = function C -> "c" | M -> "m"
+
+type csite = { cidx : gexpr; creg : creg }
+
+(** Three species; only two are magic.  ⚠ `YPlus` answers FALSE to `isMagic`
+    because |Y+> is a STABILISER state — a Clifford makes one from |0> and no
+    factory is involved.  Routing it to a factory would inflate the corpus's
+    T count by roughly five. *)
+type magic_species = TState | CczState | YPlus
+
+type gate = GateX of gexpr | GateCX of gexpr * gexpr | GateCCX of gexpr * gexpr * gexpr
+
+type rot_sym = { rneg : bool; rexp : gexpr; raxis : pfactor list }
+
+(** A placement map on a call.  Only the identity has a .qec image — see R1.7. *)
+type map_expr = MapId | MapShift of gexpr
+
+let map_is_id = function MapId -> true | MapShift _ -> false
+
+let map_pretty = function
+  | MapId -> "id"
+  | MapShift e -> "shift(" ^ (try pp (of_gexpr e) with Refused _ -> "?") ^ ")"
+
+(* ── §2.  ★ THE NINETEEN ARMS. ────────────────────────────────────────────── *)
+
+type ast =
+  (* structure *)
+  | Nop
+  | App of ast * ast
+  | ForRange of string * gexpr * gexpr * ast
+  | ForRangeH of string * gexpr * gexpr * ast
+  | ForRangeDown of string * gexpr * ast
+  | Ite of gpred * ast * ast
+  | Cond of csite * ast
+  | Embed of gexpr * ast
+  | Call of string * gexpr list * map_expr
+  (* measurement *)
+  | MeasP of pfactor list * csite
+  | Meas of gexpr * gexpr
+  (* resource *)
+  | PrepMagic of magic_species * gexpr
+  | PpmRot of
+      { pneg : bool
+      ; paxis : pfactor list
+      ; pexp : gexpr
+      ; pmagic : gexpr
+      ; anc_lo : gexpr
+      ; anc_hi : gexpr
+      ; c_lo : gexpr
+      ; c_hi : gexpr }
+  (* frame *)
+  | FrameP of pfactor list
+  | FrameC of pfactor list
+  (* circuit leaves — REFUSED by R1.16, see rules1.ml *)
+  | Gate of gate
+  | Rot of rot_sym
+
+(** Right-nested sequencing.  Mirrors `QParamPPMAST.seqAll`. *)
+let rec seq_all = function
+  | [] -> Nop
+  | [ p ] -> p
+  | p :: ps -> App (p, seq_all ps)
+
+(* ── §3.  The file. ───────────────────────────────────────────────────────── *)
+
+type gadget = { gname : string; gparams : string list; gbody : ast }
+
+type qppm_file =
+  { params : string list
+  ; gadgets : gadget list
+  ; prog_qubits : gexpr option        (* `program[nq, nc]:` header *)
+  ; prog_bits : gexpr option
+  ; prog_body : ast option
+  (* ★ THE CODE THIS SOURCE IS COMPILED AGAINST, declared by the source itself:
+     `code surface d=3`.  `None` means the file does not say, and the driver's
+     default applies - reported, never guessed silently. *)
+  ; code_decl : (string * int) option
+  (* ★ THE WITNESS POINT THE SSA/RESOURCE CHECKS GROUND AT, declared by the source
+     itself: `witness m=4, bits=3, N=3, a=2, ainv=2, rec=19`.  Same principle as
+     `code_decl` - the SOURCE knows its own legal parameter setting, the driver
+     does not.  `None` means the driver's default list applies.
+     ⚠ A witness that violates the block's own `requires` grounds the check at a
+     point the spec excludes; the driver's global default did exactly that for
+     Shor (`2N <= 2^bits` reads `10 <= 8`). *)
+  ; witness_decl : (string * int) list option }
+
+let empty_file =
+  { params = []; gadgets = []; prog_qubits = None; prog_bits = None; prog_body = None
+  ; code_decl = None; witness_decl = None }
+
+let find_gadget (f : qppm_file) (nm : string) : gadget option =
+  List.find_opt (fun g -> String.equal g.gname nm) f.gadgets
+
+(* ── §4.  Census — used by the driver's report, and by the anti-vacuity
+   guards.  ★ A count is not a proof, but a count that MOVES when the compiler
+   changes is how a silent drop becomes visible. ──────────────────────────── *)
+
+type census =
+  { c_nop : int; c_app : int; c_for : int; c_forh : int; c_fordown : int
+  ; c_ite : int; c_cond : int; c_embed : int; c_call : int
+  ; c_measp : int; c_meas : int; c_prep : int; c_ppmrot : int
+  ; c_framep : int; c_framec : int; c_gate : int; c_rot : int }
+
+let census_zero =
+  { c_nop = 0; c_app = 0; c_for = 0; c_forh = 0; c_fordown = 0
+  ; c_ite = 0; c_cond = 0; c_embed = 0; c_call = 0
+  ; c_measp = 0; c_meas = 0; c_prep = 0; c_ppmrot = 0
+  ; c_framep = 0; c_framec = 0; c_gate = 0; c_rot = 0 }
+
+let rec census (acc : census) (p : ast) : census =
+  match p with
+  | Nop -> { acc with c_nop = acc.c_nop + 1 }
+  | App (a, b) -> census (census { acc with c_app = acc.c_app + 1 } a) b
+  | ForRange (_, _, _, b) -> census { acc with c_for = acc.c_for + 1 } b
+  | ForRangeH (_, _, _, b) -> census { acc with c_forh = acc.c_forh + 1 } b
+  | ForRangeDown (_, _, b) -> census { acc with c_fordown = acc.c_fordown + 1 } b
+  | Ite (_, x, y) -> census (census { acc with c_ite = acc.c_ite + 1 } x) y
+  | Cond (_, b) -> census { acc with c_cond = acc.c_cond + 1 } b
+  | Embed (_, b) -> census { acc with c_embed = acc.c_embed + 1 } b
+  | Call _ -> { acc with c_call = acc.c_call + 1 }
+  | MeasP _ -> { acc with c_measp = acc.c_measp + 1 }
+  | Meas _ -> { acc with c_meas = acc.c_meas + 1 }
+  | PrepMagic _ -> { acc with c_prep = acc.c_prep + 1 }
+  | PpmRot _ -> { acc with c_ppmrot = acc.c_ppmrot + 1 }
+  | FrameP _ -> { acc with c_framep = acc.c_framep + 1 }
+  | FrameC _ -> { acc with c_framec = acc.c_framec + 1 }
+  | Gate _ -> { acc with c_gate = acc.c_gate + 1 }
+  | Rot _ -> { acc with c_rot = acc.c_rot + 1 }
+
+let census_file (f : qppm_file) : census =
+  let a = List.fold_left (fun a g -> census a g.gbody) census_zero f.gadgets in
+  match f.prog_body with None -> a | Some b -> census a b
+
+let census_pretty (c : census) : string =
+  Printf.sprintf
+    "nop=%d app=%d for=%d forH=%d forDown=%d ite=%d cond=%d embed=%d call=%d \
+     measP=%d meas=%d prep=%d ppmRot=%d frameP=%d frameC=%d gate=%d rot=%d"
+    c.c_nop c.c_app c.c_for c.c_forh c.c_fordown c.c_ite c.c_cond c.c_embed
+    c.c_call c.c_measp c.c_meas c.c_prep c.c_ppmrot c.c_framep c.c_framec
+    c.c_gate c.c_rot

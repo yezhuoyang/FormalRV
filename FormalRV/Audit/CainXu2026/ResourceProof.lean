@@ -15,7 +15,7 @@
   The second is `QParamCompose.lean`'s **welded** judgment,
   `∃ cost, Circ.cost? env aenv circ = some cost ∧ specCostOK …`.  ⚠⚠ THE `∃` IS LOAD-BEARING:
   `Circ.cost?` is `none` on any un-inlined `.call`, so a `∀`-shaped wrapper is satisfied by a
-  program that REFUSES TO PRICE.  `MeasAdderParsed.lean` records that trap; do not restate the
+  program that REFUSES TO PRICE.  `FormalRV.Examples.MeasAdder.Parsed.lean` records that trap; do not restate the
   column without the weld.
 
   ## ★★ WHAT IS REUSED — the lane supplies no calculus of its own

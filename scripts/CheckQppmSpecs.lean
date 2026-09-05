@@ -48,17 +48,18 @@
 import FormalRV.QParamPPM.Render
 import FormalRV.QParamPPM.File
 import FormalRV.Descent.CoherentPPM
+import FormalRV.QParamSpecPPM.SourceSpecs
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamPPM
-open FormalRV.QParamPPM
+open FormalRV.QParamSpecPPM.SourceSpecs
 
-/-- The `.qppm` corpus.  ⚠ Written out, so a file DISAPPEARING is a visible change here rather
-than a silently shorter report. -/
-def corpus : List String :=
-  [ "01_primer", "10_DJ", "20_Grover", "30_MeasAdder", "40_Lookup", "60_GE2021", "70_Gidney2025"
-  , "cuccaro", "gidney", "modmult"
-  , "ex_DJ", "ex_Grover", "ex_Lookup", "ex_MeasAdder" ]
+/-- The `.qppm` corpus.  ⚠⚠ IT WAS WRITTEN OUT HERE — a hand-written 14 against an emitter that
+writes 22, so `50_Shor`, `ex_Shor`, `80_CainXu2026` and the `9x` ladder had no spec check at all.
+The reasoning "written out, so a file DISAPPEARING is visible" is right about deletion and blind to
+ADDITION, which is the direction this corpus actually moves.  `corpusUnits` sits beside
+`srcOf`/`dstOf`, so a program lands in the emitter and in every gate at once. -/
+def corpus : List String := corpusUnits
 
 /-- ★ THE ONE SPELLING OF THE BOUND, shared by the printer and this reader.  The two drifting
 apart is exactly what made this checker blind. -/
@@ -162,7 +163,11 @@ structure Fail where
   what : String
 
 def checkFile (nm : String) : IO (Nat × List Fail) := do
-  let txt ← IO.FS.readFile s!"FormalRV/PPM/Examples/{nm}.qppm"
+  -- ⚠⚠⚠ **THE HARDCODED `PPM/Examples/` PATH — the papers do not live there.**  `dstOf` routes
+  --   `60_GE2021`, `70_Gidney2025` and `80_CainXu2026` to `Audit/<Paper>/`, so this read two
+  --   abandoned 2026-08-29 orphans and never saw a shipping paper artifact.  `resolveQppm` consults
+  --   the same table the emitter writes through.
+  let txt ← IO.FS.readFile (← resolveQppm nm)
   match Parser.parseFile txt with
   | .error e => return (0, [⟨nm, "<file>", "REFUSED BY ITS OWN READER: " ++ (e.take 60).toString⟩])
   | .ok f =>

@@ -706,16 +706,44 @@ structure RangeE where
   hi : IdxExpr
   deriving Repr
 
-/-- Parse `tag[lo,hi)`.  ⚠ `IdxExpr` contains no comma, so splitting on `,` is exact. -/
+/-- ★ THE MANDATED SPELLING OF EACH REGISTER, AND ITS LEGACY ALIAS.
+
+Owner: *"Ancilla qubits should always be called `ancilla[i]`, no other name allowed … the classical
+bits that store syndrome must be named `syndrome[i]` … the classical bits storing other
+measurements use a different register, by default `c[i]`."*
+
+⚠⚠ NOTHING IN THE TREE ACCEPTED EITHER LONG SPELLING.  `parseRangeE` tests
+  `startsWith (tag ++ "[")` against a tag its CALLER chose, and every caller passes `"c"` or
+  `"anc"`, so `ancilla[0,5)` and `syndrome[0,48)` had no production anywhere — the compiler's own
+  `.qec` was refused at its first `alloc`.  The aliases are listed here, once, rather than at the
+  eleven call sites, so a future spelling cannot be taught to some of them and not the others. -/
+def regAliases (tag : String) : List String :=
+  -- ★ `LogicalAncilla` IS THE QEC LAYER'S SPELLING.  An ancilla at this layer is a
+  --   CODE BLOCK, never a physical qubit - `ancilla` unqualified means the physical
+  --   register and lives only in the `.sysprog`.  Longest first: every one of these
+  --   is a prefix of the next shorter one.
+  if tag == "anc" then ["LogicalAncilla", "ancilla", "anc"]
+  else if tag == "c" then ["syndrome", "c"]
+  else [tag]
+
+/-- Parse `tag[lo,hi)`, accepting the mandated spelling or its legacy alias.
+⚠ `IdxExpr` contains no comma, so splitting on `,` is exact.
+
+⚠ LONGEST FIRST.  `"ancilla["` also starts with `"anc"`, so a shortest-first list would strip three
+  characters off the long spelling and hand `"illa[0,5)"` to the index parser — which is precisely
+  how `ParserProgram.parseAncRange` failed. -/
 def parseRangeE (tag : String) (s : String) : Option RangeE :=
   let t := s.trim
-  if !(t.startsWith (tag ++ "[") && t.endsWith ")") then none else
-  match ((t.drop (tag.length + 1)).dropRight 1).toString.splitOn "," with
-  | [a, b] => do
-      let lo ← parseIdx a
-      let hi ← parseIdx b
-      return ⟨lo, hi⟩
-  | _ => none
+  if !t.endsWith ")" then none else
+  match (regAliases tag).find? (fun a => t.startsWith (a ++ "[")) with
+  | none => none
+  | some a =>
+    match ((t.drop (a.length + 1)).dropRight 1).toString.splitOn "," with
+    | [lo', hi'] => do
+        let lo ← parseIdx lo'
+        let hi ← parseIdx hi'
+        return ⟨lo, hi⟩
+    | _ => none
 
 /-- Width of a range at a parameter point. -/
 def RangeE.widthAt (env : String → Nat) (r : RangeE) : Nat := r.hi.eval env - r.lo.eval env
@@ -1640,6 +1668,18 @@ is reused rather than rewritten. -/
 --   `resolveRegs` exists to refuse.  Deleting beats updating: by consumer count it was already
 --   dead, and keeping it would have kept a second, weaker way to build a `FamilyE`.
 
+/-- ★ STRIP A TRAILING `uses c: N, anc: M, q: K` DECLARATION.
+
+Every gadget and program header now declares its totals, at the owner's instruction: *"this is
+helpful for reviewing/checking our SSA convention/index bounding, also helpful for our resource
+verification."*  Because it is a SUFFIX, every production that looked at the END of a header line
+saw it instead of what it was looking for — and the gadget header did something worse than refuse
+(see `parseGadgetHeader`). -/
+def dropUsesE (t : String) : String :=
+  match t.splitOn " uses " with
+  | head :: _ :: _ => head.trim
+  | _ => t
+
 /-- Split a `program[…] (regs):` header into its bracketed fields and its register list.
 ★ The register list is optional in the SYNTAX and required by `checkHeader`, so a file that omits
 it is refused with a message about registers rather than about brackets. -/
@@ -1661,7 +1701,11 @@ def splitProgHeader (l : String) : Option (String × String) :=
   | none => none
   | some off =>
       let fields := String.ofList ((cs.drop 8).take off)
-      let tail := (String.ofList (cs.drop (8 + off + 1))).trim
+      -- ⚠ THE `uses` SUFFIX COMES OFF BEFORE THE `endsWith ")"` TEST.  A header now reads
+      --   `program[q: 3, c: 3] (Q[1] Q) uses c: 1, anc: 10, q: 3:`, whose tail starts with `(`
+      --   and ends with `3`, so this returned `""` and the file was refused for declaring no
+      --   registers — the one thing the line demonstrably did declare.
+      let tail := dropUsesE ((String.ofList (cs.drop (8 + off + 1))).trim)
       let regs :=
         if tail.startsWith "(" && tail.endsWith ")" then (tail.drop 1).toString.dropRight 1
         else ""
@@ -1678,9 +1722,22 @@ def parseHeaderE (l : String) : Option (IdxExpr × IdxExpr × IdxExpr) :=
   let get (k : String) : Option IdxExpr :=
     (fields.find? (fun f => f.startsWith (k ++ ":"))).bind
       (fun f => parseIdx (f.drop (k.length + 1)).toString)
-  match get "q", get "c", get "anc" with
-  | some q, some c, some a => some (q, c, a)
-  | _, _, _ => none
+  -- ⚠ `anc` IS OPTIONAL, AND ITS ABSENCE MEANS ZERO.  The emitter omits a field whose value is
+  --   absent rather than writing `anc: 0`, so demanding all three refused every program that
+  --   allocates no ancilla patches at the top level.  `q` and `c` stay mandatory.
+  -- ★ `ancilla:` IS THE SPELLING; `anc:` is accepted only so the shipped corpus keeps
+  --   parsing.  Owner: *"Please use ancilla directly, not anc!"*
+  -- ★ `data:` IS THE FIELD NAME, after the register it counts; `q:` is accepted so
+  --   the shipped corpus and `.prog` keep parsing.
+  -- At the QEC layer the field counts CODE BLOCKS, so `LogicData:` is its name;
+  -- `data:` and `q:` are read too, for the shipped corpus and for `.prog`.
+  match ((get "LogicData").orElse (fun _ => (get "data").orElse (fun _ => get "q"))),
+        get "c" with
+  | some q, some c =>
+      some (q, c,
+        ((get "LogicalAncilla").orElse (fun _ =>
+          (get "ancilla").orElse (fun _ => get "anc"))).getD (.lit 0))
+  | _, _ => none
 
 /-- `rounds=3*n` — the symbolic twin of `Parser.parseRounds`. -/
 def parseRoundsE (s : String) : Option IdxExpr :=
@@ -2135,8 +2192,13 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
         | _ => .error s!"line {ln}: expected `<Type> <name> = merge …`"
       | _ => .error s!"line {ln}: expected `<Type> <name> = merge …`"
     | _ => .error s!"line {ln}: expected `… with anc[lo,hi)`"
-  else if l == "free" then
-    .error s!"line {ln}: `free` is not part of this language — `alloc` is a flat declaration and the `anc:` header states the total.  Remove it."
+  -- ⚠⚠ `release_ancilla` IS A **SYSTEM-LAYER** INSTRUCTION AND HAS NO `.qec` SPELLING (owner,
+  --   2026-09-04).  The `.qec` states what is allocated and what is done with it; WHEN the
+  --   qubits stop being live is the VM layer's question, and R2 derives it there from the magic
+  --   injection it is already lowering.  Keeping it out of this language is what lets
+  --   `LogicalAncilla` stay a purely logical declaration.
+  else if l == "free" || l.startsWith "release_ancilla" then
+    .error s!"line {ln}: `free`/`release_ancilla` is not part of this language — `alloc` is a flat declaration and the `anc:` header states the total.  Liveness is stated at the SYSTEM layer, where `release_ancilla count=N ancilla[b]` is an instruction.  Remove it."
   else if False then
     -- ★ The closer of a FLAT `alloc`.  It used to be emitted by the scoped form and never written;
     --   with `alloc` flat (owner's ruling) it is an ordinary statement like every other.
@@ -2695,8 +2757,23 @@ def readTop : Nat → FState → Lines → Except String FState
         | .error e => .error e
         | .ok ts => readTop f { S with types := ts } after
     else if l.startsWith "gadget " && l.endsWith ":" then
-      match (((l.drop 7).toString.trim).dropRight 1).splitOn "(" with
-      | [nm, ps] =>
+      -- ⚠⚠ `dropUsesE` HERE IS NOT COSMETIC — WITHOUT IT THE SUFFIX IS SWALLOWED SILENTLY, WHICH
+      --   IS WORSE THAN A REFUSAL.  For
+      --       gadget jointZZ(a, b, rv_ancbase, rv_synbase, rv_recbase) uses c: 48, anc: 5, q: 2:
+      --   the old body split on `(` and handed `parseParams` the string
+      --       "a, b, rv_ancbase, rv_synbase, rv_recbase) uses c: 48, anc: 5, q: "
+      --   — a closing paren in the middle, the declaration read as formals, and the final `2`
+      --   chopped off by `dropRight 1`.  The file did not fail here; it failed several hundred
+      --   lines later with "register `P`, which this unit does not declare", pointing at a line
+      --   that was correct.
+      match (dropUsesE (((l.drop 7).toString.trim).dropRight 1)).splitOn "(" with
+      | [nm0, ps] =>
+        -- ★ A GADGET DECLARES ITS TOTALS IN A BRACKET, exactly as `.prog` does:
+        --   `gadget groverIterate[q: anc + n - 2](n, s, anc):`.  The bracket sits
+        --   between the name and the formals, so the name is what precedes it.
+        --   ⚠ Without this the gadget's NAME became `jointZZ[q: 2, c: 48, anc: 5]`
+        --     and every call to `jointZZ` then named an undeclared gadget.
+        let nm := (nm0.splitOn "[").headD nm0
         -- ★★ §0b.  The signature carries INDEX formals and REGISTER declarations.  The gadget
         --    addresses ONLY the registers named here — `unknownReg` refuses anything else — and
         --    each register contributes a synthesised `<Name>base` formal, because the body is
@@ -2930,6 +3007,15 @@ def groundStmt (aenv : IdxExpr.IdxArrEnv) (env : String → Nat) : QECStmt → Q
   | .split st => .split st
   | .decode r sr => .decode (groundArr aenv env r) sr
   | .magic k c d => .magic k (groundArr aenv env c) d
+  -- ★ A FRAME'S TARGET IS GROUNDED LIKE ANY OTHER, and it must be: its factors carry `patch` and
+  --   `logical` indices exactly as a merge's do, so leaving them symbolic here would make a
+  --   grounded program still mention a table read.
+  | .frameUpd t => .frameUpd (t.map (groundFac aenv env))
+  | .condFrame sel t =>
+      .condFrame (sel.map (groundArr aenv env)) (t.map (groundFac aenv env))
+  | .ppmRot neg ax e m a b r =>
+      .ppmRot neg (ax.map (groundFac aenv env)) (groundArr aenv env e) (groundArr aenv env m)
+        a b (groundArr aenv env r)
 
 /-- The program with every table read replaced by its value at this point. -/
 def groundProg (aenv : IdxExpr.IdxArrEnv) (env : String → Nat) : QECProg → QECProg

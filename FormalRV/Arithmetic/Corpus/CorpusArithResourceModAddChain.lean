@@ -59,6 +59,7 @@
 -/
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceB
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceModAdd
+open FormalRV.QParamSpec.BasisCostAlgebra
 
 namespace FormalRV.QParamSpec.CorpusArithResourceModAddChain
 
@@ -66,7 +67,7 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam
-open FormalRV.QParamSpec.Grover (popcN cost_seq cost_add_eq)
+open FormalRV.QParamSpec.BasisCostAlgebra (popcN cost_seq cost_add_eq)
 open FormalRV.QParamSpec.CorpusArithResourceModAdd
   (maG maGD popc_app_eval maPrepConst_cost maPrepMasked_cost)
 open FormalRV.QParamSpec.CorpusArithResourceB (gadder_cost)
@@ -92,7 +93,7 @@ theorem evalF_linv (de : DefEnv) (F : Nat) (c : Ctx) (v : String) (a N r : Nat)
 /-! ## §0b THE `addCliff` BRIDGE -/
 
 open FormalRV.QParamSpec.CorpusArithResourceB (evalF_lin_sub)
-open FormalRV.QParamSpec.CorpusRail (valN_sub valN_pow)
+open FormalRV.QParamSpec.BasisRail (valN_sub valN_pow)
 
 /-- ★★★★★ **`addCliff(A, B)` IS `(8n - 6) + 2·popcN`.**  The `.prog`'s own define, evaluated.
     ⚠ Fuel `F + 3`: one `.app` for `addCliff`, and `popc_app_eval`'s two underneath it.

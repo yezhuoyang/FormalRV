@@ -331,13 +331,8 @@ theorem padBand_trace_sandwich (dim : Nat) (ws : List Nat) (h : ws.Nodup)
       = Matrix.trace (padBand dim ws M * ρ) := by
   rw [padBand_conjTranspose dim ws h M hH, Matrix.trace_mul_cycle, padBand_idem dim ws h M hI]
 
-/-- The computational-basis cell is Hermitian. -/
-theorem bool_to_matrix_conjTranspose (b : Bool) :
-    (BaseUCom.bool_to_matrix b)ᴴ = BaseUCom.bool_to_matrix b := by
-  cases b <;> (ext i j; fin_cases i <;> fin_cases j <;>
-    simp [proj0, proj1, Matrix.conjTranspose_apply])
+-- bool_to_matrix_conjTranspose: the ONE copy is BaseUCom.bool_to_matrix_conjTranspose (Core/UComUnitary.lean §2b).
 
-/-- …and idempotent. -/
 theorem bool_to_matrix_idem (b : Bool) :
     BaseUCom.bool_to_matrix b * BaseUCom.bool_to_matrix b = BaseUCom.bool_to_matrix b := by
   cases b
@@ -350,7 +345,7 @@ theorem pmMat_conjTranspose (b : Bool) : (pmMat b)ᴴ = pmMat b := by
     ext i j; fin_cases i <;> fin_cases j <;> simp [hMatrix, Matrix.conjTranspose_apply]
   unfold pmMat
   rw [rotation_H, Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, hH,
-      bool_to_matrix_conjTranspose, Matrix.mul_assoc]
+      FormalRV.Framework.BaseUCom.bool_to_matrix_conjTranspose, Matrix.mul_assoc]
 
 /-- ★ …and idempotent — `H·H = 1` collapses the middle, then the cell's own idempotence. -/
 theorem pmMat_idem (b : Bool) : pmMat b * pmMat b = pmMat b := by
@@ -444,7 +439,7 @@ theorem writer_atom_conjTranspose (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Na
   · rw [writer_ketMinus_is_padBand]; exact pmBand_conjTranspose dim _ h true
   · intro e
     rw [writer_ketE_is_padBand]
-    exact padBand_conjTranspose dim _ h _ (fun j => bool_to_matrix_conjTranspose _)
+    exact padBand_conjTranspose dim _ h _ (fun j => FormalRV.Framework.BaseUCom.bool_to_matrix_conjTranspose _)
 
 /-! ### §1e ★★★★★ THE CHANNEL PRESERVES HERMITICITY — **THE MISSING HALF OF EVERY `ensures`**
 
@@ -632,7 +627,7 @@ theorem satisfiesWriter_ketConst_of_support (de : DefEnv) (fuel : Nat) (c : Ctx)
   show Writer.proj de fuel c dim (.ketConst b band) * c_eval C ρ
       * (Writer.proj de fuel c dim (.ketConst b band))ᴴ = c_eval C ρ
   rw [writer_ketConst_is_padBand]
-  refine padBand_stabilises_of_support dim _ _ (fun _ => bool_to_matrix_conjTranspose b) _
+  refine padBand_stabilises_of_support dim _ _ (fun _ => FormalRV.Framework.BaseUCom.bool_to_matrix_conjTranspose b) _
     (c_eval_conjTranspose C ρ hρ) (fun p hp => ?_)
   have hmap : (band.wires de fuel c).zipIdx.map Prod.fst = band.wires de fuel c := by simp
   exact hcell p.1 (by rw [← hmap]; exact List.mem_map_of_mem hp)
@@ -661,7 +656,7 @@ theorem satisfiesWriter_ketE_of_support (de : DefEnv) (fuel : Nat) (c : Ctx) (di
       * (Writer.proj de fuel c dim (.ketE e band))ᴴ = c_eval C ρ
   rw [writer_ketE_is_padBand]
   exact padBand_stabilises_of_support dim _ _
-    (fun j => bool_to_matrix_conjTranspose
+    (fun j => FormalRV.Framework.BaseUCom.bool_to_matrix_conjTranspose
       (Nat.testBit (toN (SExpr.evalF de fuel c e)) j)) _
     (c_eval_conjTranspose C ρ hρ) hcell
 
@@ -937,8 +932,8 @@ the `outcomes` column and that column's checker is defined there.  Moved 2026-08
 `ensures` and `outcomes`.  Anyone re-binding a lane must check WHICH, because the two have
 different meanings and different proofs.
 
-⚠ **AND THE READ-OFF ITSELF IS ALREADY DUPLICATED IN THE TREE** — `Grover.readsProb` is
-`trace (recProj dim rec n s * ρ)` while `DJ.probAllRecordsZero` is
+⚠ **AND THE READ-OFF ITSELF IS ALREADY DUPLICATED IN THE TREE** — `FormalRV.Examples.Grover.Spec.readsProb` is
+`trace (recProj dim rec n s * ρ)` while `FormalRV.Examples.DJ.Spec.probAllRecordsZero` is
 `(trace (recProj dim rec n * ρ * (recProj dim rec n)ᴴ)).re`, over two DIFFERENT `recProj`s.  They
 agree (a projector satisfies `tr (PρPᴴ) = tr (Pρ)`), but nothing says so.  The core defines ONE
 below; both lanes owe a `rfl`-or-one-lemma alias to it. -/
@@ -974,6 +969,60 @@ theorem born_reads_exactly_what_the_ket_denotes (de : DefEnv) (fuel : Nat) (c : 
       = Matrix.trace (Writer.proj de fuel c dim (.ketE (.lit v) band) * ρ) := by
   simp [bandReadsProb, Writer.proj, bandProj, toN, toI, SExpr.evalF]
 
+/-- ★★★ **THE RECORD SLOTS A `Pr[ P ]` LINE SAMPLES — THE MAXIMUM BAND *EXTENT*.**
+
+⚠⚠⚠ **THIS WAS THE MAXIMUM BAND *WIDTH* (`hi - lo`) UNTIL 2026-09-04, AND THAT MADE EVERY OFFSET
+BAND READ `0`.**  The window `eventProb` samples is `[recBase, recBase + w)` and the predicate is
+evaluated at `regs := Nat.testBit v ·`, so a band written `c[lo, hi)` reads BIT `lo + st*j` of `v`
+(`SExpr.evalF`'s `.bandRead` arm uses `lo` RAW, with no `recBase` shift).  With `w = hi - lo`, a
+band whose base reached its own width addressed bits `v` does not have: `v < 2 ^ w` forces them all
+`false`, the predicate rejected EVERY reading, and `eventProb` was identically `0` — which is what
+`Audit/CainXu2026/Semantic/OutcomesChain.lean` and `Audit/Gidney2025/Semantic/OutcomesChain.lean`
+measured when they refuted two shipped `outcomes` rows FOR EVERY LOWERING.
+
+★ THE FIX IS THE EXTENT: `w` = max over the predicate's own `c`-bands of `hi`.  Then every slot any
+band NAMES is inside the window (`eventWidth_covers_every_slot_a_nonempty_band_names`), and — the
+other half of the same statement — the window's wire at position `lo + j` is exactly the wire
+`Band.wires` gives that band in the SISTER arm `Outcomes.prCmp`
+(`eventProb_window_contains_the_prCmp_wires`).  The two arms of `outcomes` now read one register.
+
+⚠ IT IS A NO-OP AT `lo = 0`: see `eventProb_is_unchanged_when_every_band_starts_at_zero`, which is
+why `50_Shor.prog`'s proved row (`c[0, m)`) is untouched. -/
+noncomputable def eventWidth (de : DefEnv) (fuel : Nat) (c : Ctx) (pr : SProp') : Nat :=
+  (pr.cBands.map (fun b => toN (SExpr.evalF de fuel c b.2))).foldl Nat.max 0
+
+/-- ⚠⚠ **THE OLD, DEFECTIVE READING — A NAMED CONTROL, AND NOTHING ELSE READS IT.**  Kept so the
+no-op theorem below can be STATED (old = new wherever every band starts at `0`) and so the
+disagreement off `0` can be exhibited rather than described. -/
+noncomputable def eventWidthByMaxBandWidth (de : DefEnv) (fuel : Nat) (c : Ctx)
+    (pr : SProp') : Nat :=
+  (pr.cBands.map (fun b =>
+    toN (SExpr.evalF de fuel c b.2) - toN (SExpr.evalF de fuel c b.1))).foldl Nat.max 0
+
+/-- ★★★ **THE FILTERED BORN SUM OVER A WINDOW OF `w` RECORD SLOTS.**
+
+⚠ THE WINDOW IS `recBase + 0 … recBase + w - 1` — CONTIGUOUS, and NOT "only the slots the bands
+actually name".  Two independent reasons, either one fatal to the compacted alternative:
+
+* **the bit↔slot correspondence would be silently relabelled.**  `bandProj` pairs POSITION `j` of
+  the wire list with BIT `j` of `v`, while the predicate reads bit `lo + st*j` — an ABSOLUTE slot
+  index.  Only the contiguous list makes position `k` mean slot `k`; a compacted list would
+  renumber every band base by however many unnamed slots lie below it.
+* **the sum would stop being a probability.**  Over a contiguous window of `w` wires the
+  projectors `{ bandProj ws (testBit v ·) }_{v < 2^w}` are pairwise orthogonal and sum to `1`, so
+  the unfiltered sum is `trace ρ` and the filtered one lies in `[0, trace ρ]`.  With `|ws| = L < w`
+  and `v` still ranging over `2 ^ w`, each projector would be visited `2 ^ (w - L)` times and the
+  "probability" could exceed `1`.
+
+A slot inside the window that no band names is simply MARGINALISED over — it is summed on both
+branches of the `if`, which is the correct treatment of a record slot the event does not mention. -/
+noncomputable def eventProbAtWidth (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
+    (ρ : DensityMat dim) (pr : SProp') (w : Nat) : ℂ :=
+  open Classical in
+  ((List.range (2 ^ w)).map (fun v =>
+    if SProp'.holds de fuel { c with regs := fun k => Nat.testBit v k } pr
+    then bandReadsProb dim ((List.range w).map (fun j => c.recBase + j)) v ρ else 0)).sum
+
 /-- ★★★ **THE CHARACTERISTIC PROJECTOR OF AN EVENT, AS A PROBABILITY.**
 
 `Pr[ P ]` sums the band's Born weight over every reading `v` that satisfies `P`.  The predicate is
@@ -982,17 +1031,268 @@ so `c[0,m)` inside `P` reads the value being summed over.
 
 ⚠ THE BAND IS THE WHOLE CLASSICAL REGISTER `[0, rw)`.  A predicate may mention several `c` bands
 (Shor's mentions `c[0,m)`), and taking the union is the only choice that does not depend on which
-band the author wrote first. -/
+band the author wrote first — `eventWidth` is that union's EXTENT. -/
 noncomputable def eventProb (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     (ρ : DensityMat dim) (pr : SProp') : ℂ :=
-  open Classical in
-  -- the record bits the event depends on, read off the predicate itself
-  let w : Nat := (pr.cBands.map (fun b =>
-        toN (SExpr.evalF de fuel c b.2) - toN (SExpr.evalF de fuel c b.1))).foldl Nat.max 0
-  let ws : List Nat := (List.range w).map (fun j => c.recBase + j)
-  ((List.range (2 ^ w)).map (fun v =>
-    if SProp'.holds de fuel { c with regs := fun k => Nat.testBit v k } pr
-    then bandReadsProb dim ws v ρ else 0)).sum
+  eventProbAtWidth de fuel c dim ρ pr (eventWidth de fuel c pr)
+
+/-! ### §3a ★★★★★ THE WINDOW REALLY DOES COVER WHAT THE PREDICATE READS -/
+
+/-- every band's EXTENT is at most the window width. -/
+theorem le_eventWidth_of_mem (de : DefEnv) (fuel : Nat) (c : Ctx) (pr : SProp')
+    (b : SExpr × SExpr) (hb : b ∈ pr.cBands) :
+    toN (SExpr.evalF de fuel c b.2) ≤ eventWidth de fuel c pr := by
+  have hself : ∀ (M : List Nat) (p : Nat), p ≤ M.foldl Nat.max p := by
+    intro M
+    induction M with
+    | nil => intro p; exact Nat.le_refl p
+    | cons x s ihm => intro p; exact Nat.le_trans (Nat.le_max_left p x) (ihm (Nat.max p x))
+  have hgen : ∀ (L : List (SExpr × SExpr)) (init : Nat), b ∈ L →
+      toN (SExpr.evalF de fuel c b.2)
+        ≤ (L.map (fun x => toN (SExpr.evalF de fuel c x.2))).foldl Nat.max init := by
+    intro L
+    induction L with
+    | nil => intro init hmem; simp at hmem
+    | cons a t ih =>
+        intro init hmem
+        simp only [List.map_cons, List.foldl_cons]
+        rcases List.mem_cons.mp hmem with rfl | hmem'
+        · exact Nat.le_trans (Nat.le_max_right init (toN (SExpr.evalF de fuel c b.2)))
+            (hself (t.map (fun x => toN (SExpr.evalF de fuel c x.2)))
+              (Nat.max init (toN (SExpr.evalF de fuel c b.2))))
+        · exact ih _ hmem'
+  exact hgen pr.cBands 0 hb
+
+/-- ★★★★★ **EVERY SLOT A NONEMPTY BAND NAMES IS INSIDE THE WINDOW.**  This is the whole content of
+the 2026-09-04 repair: under the old `hi - lo` reading a band based at `lo ≥ hi - lo` named slots
+the window did not contain, and the predicate read `false` at every one of them. -/
+theorem eventWidth_covers_every_slot_a_nonempty_band_names (de : DefEnv) (fuel : Nat) (c : Ctx)
+    (pr : SProp') (b : SExpr × SExpr) (hb : b ∈ pr.cBands)
+    (hne : toN (SExpr.evalF de fuel c b.1) < toN (SExpr.evalF de fuel c b.2)) :
+    toN (SExpr.evalF de fuel c b.1) < eventWidth de fuel c pr :=
+  Nat.lt_of_lt_of_le hne (le_eventWidth_of_mem de fuel c pr b hb)
+
+/-- ★★★★★★ **THE TWO ARMS OF `outcomes` NOW READ ONE REGISTER.**  `Outcomes.prCmp` measures
+`Band.wires`, which for a `c`-band is `recBase + lo + j`; `Outcomes.prPred` measures the window
+this file builds.  Every wire of the first is a wire of the second — and at the matching position,
+since window position `lo + j` carries bit `lo + j` of `v`, which is the bit `SExpr.bandRead`
+reads. -/
+theorem eventProb_window_contains_the_prCmp_wires (de : DefEnv) (fuel : Nat) (c : Ctx)
+    (pr : SProp') (lo hi : SExpr) (hb : (lo, hi) ∈ pr.cBands) :
+    ∀ x ∈ Band.wires de fuel c (Band.range Space.c lo hi),
+      x ∈ (List.range (eventWidth de fuel c pr)).map (fun j => c.recBase + j) := by
+  intro x hx
+  have hxe : x ∈ (List.range (toN (SExpr.evalF de fuel c hi) - toN (SExpr.evalF de fuel c lo))).map
+      (fun j => c.recBase + toN (SExpr.evalF de fuel c lo) + j) := hx
+  rw [List.mem_map] at hxe
+  obtain ⟨j, hj, rfl⟩ := hxe
+  have hjlt : toN (SExpr.evalF de fuel c lo) + j < toN (SExpr.evalF de fuel c hi) := by
+    have := List.mem_range.mp hj; omega
+  refine List.mem_map.mpr ⟨toN (SExpr.evalF de fuel c lo) + j, List.mem_range.mpr ?_, by omega⟩
+  exact Nat.lt_of_lt_of_le hjlt (le_eventWidth_of_mem de fuel c pr (lo, hi) hb)
+
+/-- ★★★★ **A WINDOW NO READING SATISFIES CARRIES NO MASS** — for EVERY state, so this says nothing
+about any circuit.  It is the one lemma both paper refutations were built on; it lives here now
+rather than twice downstream. -/
+theorem eventProbAtWidth_eq_zero_of_no_witness (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
+    (ρ : DensityMat dim) (pr : SProp') (w : Nat)
+    (hno : ∀ v : Nat, v < 2 ^ w →
+      ¬ SProp'.holds de fuel { c with regs := fun k => Nat.testBit v k } pr) :
+    eventProbAtWidth de fuel c dim ρ pr w = 0 := by
+  classical
+  show ((List.range (2 ^ w)).map (fun v =>
+      if SProp'.holds de fuel { c with regs := fun k => Nat.testBit v k } pr
+      then bandReadsProb dim ((List.range w).map (fun j => c.recBase + j)) v ρ else 0)).sum = 0
+  refine List.sum_eq_zero ?_
+  intro x hx
+  rw [List.mem_map] at hx
+  obtain ⟨v, hv, rfl⟩ := hx
+  exact if_neg (hno v (List.mem_range.mp hv))
+
+/-- accumulating a nonnegative summand never decreases the accumulator. -/
+theorem foldl_add_ge_init (g : Nat → Nat) : ∀ (L : List Nat) (acc : Nat),
+    acc ≤ L.foldl (fun a j => a + g j) acc := by
+  intro L
+  induction L with
+  | nil => intro acc; simp
+  | cons x xs ih =>
+      intro acc
+      simp only [List.foldl_cons]
+      exact le_trans (Nat.le_add_right acc (g x)) (ih _)
+
+/-- …so the `j = 0` term is a lower bound for the whole fold. -/
+theorem foldl_add_ge_head (g : Nat → Nat) (m : Nat) :
+    g 0 ≤ (List.range (m + 1)).foldl (fun a j => a + g j) 0 := by
+  rw [List.range_succ_eq_map]
+  simp only [List.foldl_cons, Nat.zero_add, List.foldl_map]
+  exact foldl_add_ge_init _ _ _
+
+/-! ### §3a-anti ★★★★★★★★ THE ANTI-VACUITY LINE — A GOOD READING EXISTS INSIDE THE WINDOW
+
+`eventWidth_covers_every_slot_a_nonempty_band_names` says the window REACHES a nonempty band's
+base.  On its own that only kills the refutations; it does not say the Born sum ever accepts
+anything.  ⚠ A repaired reader under which every event still had probability `0` would be exactly
+as useless as the old one, and the `≥ 1/8` rows would still be unprovable — so the repair is only
+worth the name if some reading in the window satisfies the predicate.  These three say one does.
+
+★ THE WITNESS IS THE BAND'S OWN BASE BIT, and it is the reading the OLD window could never hold:
+under `hi - lo` the window stopped at or below `lo`, so `2 ^ lo` was out of range by construction. -/
+
+/-- ★★★★★ **THE POSITIVE TWIN OF A BAND READING `0`, WITH ITS VALUE** — set the base bit and the
+band reads at least `1`, at ANY stride.  Bit `j` of the read sits at `lo + stride*j`, so `j = 0` is
+the base bit whatever the stride is, and it alone contributes `2^0 = 1`.
+
+★ The VALUE is what the two corollaries need: `SProp'.holds` compares through `toI`, and `x ≠ 0`
+in `ℂ` does NOT give `toI x ≠ 0` (a value in `(0,1)` floors to `0`).  Exposing the `Nat` once is
+what keeps the two forms from being two proofs. -/
+theorem bandRead_value_at_a_set_base_bit (de : DefEnv) (F : Nat) (c : Ctx)
+    (sp : Space) (lo hi st : SExpr) (a b s : Nat)
+    (hlo : SExpr.evalF de F c lo = ((a : Nat) : ℂ))
+    (hhi : SExpr.evalF de F c hi = ((b : Nat) : ℂ))
+    (hst : SExpr.evalF de F c st = ((s : Nat) : ℂ))
+    (hs : 0 < s) (hab : a < b) (hreg : c.regs a = true) :
+    ∃ V : Nat, SExpr.evalF de F c (SExpr.bandRead sp lo hi st) = ((V : Nat) : ℂ) ∧ 1 ≤ V := by
+  have ha : toN (SExpr.evalF de F c lo) = a := by
+    rw [hlo]; simp only [toN, toI_natCast, Int.toNat_natCast]
+  have hb : toN (SExpr.evalF de F c hi) = b := by
+    rw [hhi]; simp only [toN, toI_natCast, Int.toNat_natCast]
+  have hsv : toN (SExpr.evalF de F c st) = s := by
+    rw [hst]; simp only [toN, toI_natCast, Int.toNat_natCast]
+  have hcount : 1 ≤ (b - a + s - 1) / s := by rw [Nat.one_le_div_iff hs]; omega
+  obtain ⟨m, hm⟩ : ∃ m, (b - a + s - 1) / s = m + 1 := ⟨_, (Nat.succ_pred_eq_of_pos hcount).symm⟩
+  refine ⟨(List.range (m + 1)).foldl
+      (fun acc j => acc + (if c.regs (a + s * j) then 2 ^ j else 0)) 0, ?_, ?_⟩
+  · conv_lhs => rw [SExpr.evalF]
+    simp only [ha, hb, hsv, hm]
+    rw [if_neg (by simp; omega)]
+  · have := foldl_add_ge_head (fun j => if c.regs (a + s * j) then 2 ^ j else 0) m
+    simpa [hreg] using this
+
+/-- the reading is nonzero as a complex number… -/
+theorem bandRead_ne_zero_at_a_set_base_bit (de : DefEnv) (F : Nat) (c : Ctx)
+    (sp : Space) (lo hi st : SExpr) (a b s : Nat)
+    (hlo : SExpr.evalF de F c lo = ((a : Nat) : ℂ))
+    (hhi : SExpr.evalF de F c hi = ((b : Nat) : ℂ))
+    (hst : SExpr.evalF de F c st = ((s : Nat) : ℂ))
+    (hs : 0 < s) (hab : a < b) (hreg : c.regs a = true) :
+    SExpr.evalF de F c (SExpr.bandRead sp lo hi st) ≠ 0 := by
+  obtain ⟨V, hV, h1⟩ :=
+    bandRead_value_at_a_set_base_bit de F c sp lo hi st a b s hlo hhi hst hs hab hreg
+  rw [hV]; exact_mod_cast Nat.cast_ne_zero.mpr (by omega)
+
+/-- …and nonzero THROUGH `toI`, which is the form `SProp'.cmp CmpOp.ne … (SExpr.lit 0)` compares. -/
+theorem bandRead_toI_ne_zero_at_a_set_base_bit (de : DefEnv) (F : Nat) (c : Ctx)
+    (sp : Space) (lo hi st : SExpr) (a b s : Nat)
+    (hlo : SExpr.evalF de F c lo = ((a : Nat) : ℂ))
+    (hhi : SExpr.evalF de F c hi = ((b : Nat) : ℂ))
+    (hst : SExpr.evalF de F c st = ((s : Nat) : ℂ))
+    (hs : 0 < s) (hab : a < b) (hreg : c.regs a = true) :
+    toI (SExpr.evalF de F c (SExpr.bandRead sp lo hi st)) ≠ 0 := by
+  obtain ⟨V, hV, h1⟩ :=
+    bandRead_value_at_a_set_base_bit de F c sp lo hi st a b s hlo hhi hst hs hab hreg
+  rw [hV, toI_natCast]; omega
+
+
+/-- the reading that sets exactly the band's base bit and nothing else. -/
+def baseBitReading (a : Nat) : Nat := 2 ^ a
+
+/-- ★★★★★★★★ **THE WINDOW CONTAINS A READING THAT SATISFIES A NONEMPTY BAND'S `≠ 0` CONJUNCT.**
+
+Both halves come from the repair: `2 ^ lo < 2 ^ eventWidth` is `eventWidth_covers_…` exponentiated,
+and the band reads `1` there.  ⚠ Under the OLD width this conjunction was CONTRADICTORY whenever
+`lo ≥ hi - lo` — which is what made the Cain–Xu and Gidney rows refutable. -/
+theorem eventWidth_admits_a_reading_that_sets_a_nonempty_bands_base
+    (de : DefEnv) (F : Nat) (c : Ctx) (pr : SProp')
+    (sp : Space) (lo hi st : SExpr) (a b s : Nat)
+    (hmem : (lo, hi) ∈ pr.cBands)
+    (hloc : toN (SExpr.evalF de F c lo) = a)
+    (hhic : toN (SExpr.evalF de F c hi) = b)
+    (hlo : SExpr.evalF de F { c with regs := fun k => Nat.testBit (baseBitReading a) k } lo
+        = ((a : Nat) : ℂ))
+    (hhi : SExpr.evalF de F { c with regs := fun k => Nat.testBit (baseBitReading a) k } hi
+        = ((b : Nat) : ℂ))
+    (hst : SExpr.evalF de F { c with regs := fun k => Nat.testBit (baseBitReading a) k } st
+        = ((s : Nat) : ℂ))
+    (hs : 0 < s) (hab : a < b) :
+    baseBitReading a < 2 ^ eventWidth de F c pr ∧
+      toI (SExpr.evalF de F { c with regs := fun k => Nat.testBit (baseBitReading a) k }
+        (SExpr.bandRead sp lo hi st)) ≠ 0 := by
+  have hcov : a < eventWidth de F c pr := by
+    have := eventWidth_covers_every_slot_a_nonempty_band_names de F c pr (lo, hi) hmem
+      (by simpa [hloc, hhic] using hab)
+    simpa [hloc] using this
+  refine ⟨Nat.pow_lt_pow_right (by norm_num) hcov, ?_⟩
+  exact bandRead_toI_ne_zero_at_a_set_base_bit de F
+    { c with regs := fun k => Nat.testBit (baseBitReading a) k } sp lo hi st a b s
+    hlo hhi hst hs hab (by simp [baseBitReading])
+
+/-! ### §3b ★★★★★★ THE NO-OP: OFFSET `0` IS EXACTLY WHERE THE OLD READING WAS RIGHT -/
+
+/-- ★★★★★ **OLD WIDTH = NEW WIDTH WHENEVER EVERY BAND STARTS AT `0`.** -/
+theorem eventWidthByMaxBandWidth_eq_eventWidth_of_zero_bases (de : DefEnv) (fuel : Nat) (c : Ctx)
+    (pr : SProp') (hlo : ∀ b ∈ pr.cBands, toN (SExpr.evalF de fuel c b.1) = 0) :
+    eventWidthByMaxBandWidth de fuel c pr = eventWidth de fuel c pr := by
+  have hmap : (pr.cBands.map (fun b =>
+        toN (SExpr.evalF de fuel c b.2) - toN (SExpr.evalF de fuel c b.1)))
+      = pr.cBands.map (fun b => toN (SExpr.evalF de fuel c b.2)) := by
+    refine List.map_congr_left ?_
+    intro b hb
+    rw [hlo b hb, Nat.sub_zero]
+  show (pr.cBands.map (fun b =>
+      toN (SExpr.evalF de fuel c b.2) - toN (SExpr.evalF de fuel c b.1))).foldl Nat.max 0 = _
+  rw [hmap]
+  rfl
+
+/-- ★★★★★★ **THE NO-OP, AT THE PROBABILITY.**  The repaired `eventProb` IS the old `eventProb` —
+term for term, at every state and every predicate — whenever every band of the predicate starts at
+`0`.  `50_Shor.prog:161` writes `c[0, m)`, so `Audit/Vanilla/ChainOutcomes.lean`'s proved
+`outcomes` row reads exactly the number it read before. -/
+theorem eventProb_is_unchanged_when_every_band_starts_at_zero (de : DefEnv) (fuel : Nat) (c : Ctx)
+    (dim : Nat) (ρ : DensityMat dim) (pr : SProp')
+    (hlo : ∀ b ∈ pr.cBands, toN (SExpr.evalF de fuel c b.1) = 0) :
+    eventProbAtWidth de fuel c dim ρ pr (eventWidthByMaxBandWidth de fuel c pr)
+      = eventProb de fuel c dim ρ pr := by
+  rw [eventWidthByMaxBandWidth_eq_eventWidth_of_zero_bases de fuel c pr hlo]
+  rfl
+
+/-! ### §3c ⚠ THE CONTROL — THE TWO READINGS REALLY DO DISAGREE OFF `0` -/
+
+/-- an `outcomes` predicate in exactly the shape the three paper rows write: a `≠ 0` conjunct on a
+`c`-band based at a NONZERO offset.  `c[5, 8)` — three slots, based at slot `5`. -/
+def offsetBandPred : SProp' :=
+  SProp'.cmp CmpOp.ne
+    (SExpr.bandRead Space.c (SExpr.lit 5) (SExpr.lit 8) (SExpr.lit 1)) (SExpr.lit 0)
+
+theorem offsetBandPred_cBands :
+    offsetBandPred.cBands = [(SExpr.lit 5, SExpr.lit 8)] := by
+  simp [offsetBandPred, SProp'.cBands, SExpr.cBands]
+
+/-- ★★★ **THE OLD READING SAMPLED THREE SLOTS; THE REPAIRED ONE SAMPLES EIGHT** — and the band the
+predicate names lives in slots `5,6,7`, i.e. ENTIRELY OUTSIDE the old window.  A control must
+discriminate; this one exhibits a predicate at which the two readings are different numbers. -/
+theorem the_two_readings_disagree_off_zero (de : DefEnv) (fuel : Nat) (c : Ctx) :
+    eventWidthByMaxBandWidth de fuel c offsetBandPred = 3
+      ∧ eventWidth de fuel c offsetBandPred = 8 := by
+  constructor
+  · show (offsetBandPred.cBands.map (fun b =>
+        toN (SExpr.evalF de fuel c b.2) - toN (SExpr.evalF de fuel c b.1))).foldl Nat.max 0 = 3
+    rw [offsetBandPred_cBands]
+    simp [SExpr.evalF, toN, toI]
+  · show (offsetBandPred.cBands.map (fun b =>
+        toN (SExpr.evalF de fuel c b.2))).foldl Nat.max 0 = 8
+    rw [offsetBandPred_cBands]
+    simp [SExpr.evalF, toN, toI]
+
+/-- ★★★★ **AND THE OLD WINDOW MISSED EVERY SLOT SUCH A BAND NAMES.**  Generic: a band whose base
+reaches the OLD window width names no slot the old sum could see, whatever the state — which is
+why `eventProb` was `0` at the two paper rows.  Compare
+`eventWidth_covers_every_slot_a_nonempty_band_names`, which is the repaired statement. -/
+theorem the_old_window_missed_the_slots_an_offset_band_names (de : DefEnv) (fuel : Nat) (c : Ctx)
+    (pr : SProp') (b : SExpr × SExpr)
+    (hoff : eventWidthByMaxBandWidth de fuel c pr ≤ toN (SExpr.evalF de fuel c b.1)) :
+    ∀ j : Nat, ¬ (toN (SExpr.evalF de fuel c b.1) + j
+      < eventWidthByMaxBandWidth de fuel c pr) := by
+  intro j; omega
 
 noncomputable def outcomesHolds (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     (ρ : DensityMat dim) : Outcomes → Prop
@@ -1047,6 +1347,17 @@ noncomputable def specOutcomes (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : C
 noncomputable def specOutcomesOf (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx)
     (dim : Nat) (C : BaseCom dim) : Prop :=
   underBinders de fuel b.binders c (fun c' =>
+    -- ★★★★★★ **THE BLOCK'S OWN `requires` GUARDS THIS COLUMN (2026-08-31).**
+    -- ⚠⚠ WITHOUT IT THIS COLUMN WAS FALSE, NOT MERELY WEAK.  `underBinders` re-quantifies the
+    --   block's `∀ r < N` here, INDEPENDENTLY of the one `SpecBlock.pre` applies — and `pre`'s
+    --   consequent never mentions `r`, so it says nothing about any particular `r`.  The obligation
+    --   was therefore "for EVERY j < N, Pr[ ofPost(…) = j ] ≥ 4e⁻²/(π²(log₂N)⁴)", and `ofPost`
+    --   returns `0` or a genuine order, so at any unattained `j` the probability is exactly `0`
+    --   against a strictly positive bound.  `outcomes_needs_its_requires_guard` is the control.
+    -- ★ `.guard` is the requires' ANTECEDENT, not the requires: see `SProp'.guard`'s docstring for
+    --   why the whole implication has no teeth here.  A block whose `requires` is not an
+    --   implication guards on `tt`, so no already-stated row changes shape.
+    SProp'.holds de fuel c' b.requires.guard →
     match b.assumes with
     | some pre =>
         specOutcomes b de fuel c' dim
@@ -1054,10 +1365,41 @@ noncomputable def specOutcomesOf (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c :
             * (Assertion.toVec de fuel c' dim pre)ᴴ))
     | none => b.outcomes = Outcomes.none)
 
+/-! ### ★★★★★★ THE CLASSICAL COLUMN — `c[lo, hi) = e`, AND WHY IT IS ITS OWN COLUMN
+
+⚠⚠ **A RECORD IS NOT A QUANTUM STATE.**  Until 2026-08-31 the only way a column could say what the
+classical register holds was to write it as a ket (`|v⟩_c[…]`).  That denotes the right object — a
+projector onto the computational-basis subspace where those wires read `v` — but the notation
+signals a superposition that a classical register cannot be in, and it puts a classical fact inside
+the quantum assertion.  `Assertion.creg` is the separate, EQUATIONAL column; this is its meaning.
+
+★ Its content is a SUPPORT statement, which is exactly what a Born read consumes
+(`bandReadsProb_of_support`) — so a block that states its record in `ensures` owes nothing extra
+for the deterministic half of its `outcomes` column. -/
+
+/-- one classical clause: the band's projector at the clause's value fixes the state. -/
+noncomputable def cregHolds (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
+    (rho : DensityMat dim) (cs : List (Band × SExpr)) : Prop :=
+  ∀ p ∈ cs, bandProj dim ((p.1).wires de fuel c)
+      (fun j => Nat.testBit (toN (SExpr.evalF de fuel c p.2)) j) * rho = rho
+
+/-- ★★★★★★ **THE `ensures`' CLASSICAL COLUMN, AT A CHANNEL.**  Same binder discipline as
+`specTriple` and `specOutcomesOf`.  ⚠ A block that names no record has `creg = []` and this is
+vacuously true — which is why adding it disturbs nothing already proved. -/
+noncomputable def specCregOf (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx)
+    (dim : Nat) (C : BaseCom dim) : Prop :=
+  underBinders de fuel b.binders c (fun c' =>
+    match b.assumes, b.ensures with
+    | some pre, some post =>
+        cregHolds de fuel c' dim
+          (c_eval C (Assertion.toVec de fuel c' dim pre
+            * (Assertion.toVec de fuel c' dim pre)ᴴ)) post.creg
+    | _, _ => True)
+
 /-- ★★★ **THE CONTEXT A BLOCK'S COLUMNS ARE EVALUATED AT.**  Its `vars`, and its RECORD BASE fed
     from the unit's own declared `q:` width — which is what `Ctx.rbase` is FOR ("It is now a FIELD,
     fed from the `q:` expression of the unit's own declaration line, which `SpecBlock.qWidth`
-    parses"), and what `DJParsed.djCtx` already does.
+    parses"), and what `FormalRV.Examples.DJ.Parsed.djCtx` already does.
 
     ⚠⚠ **`specSat` USED TO BUILD A BARE `{ vars := … }` AND NEVER SET THIS**, so every `c`-space
     band it read was offset by `0` instead of by the declared width.  `Ctx.rbase`'s own docstring

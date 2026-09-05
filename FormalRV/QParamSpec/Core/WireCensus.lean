@@ -71,6 +71,10 @@ def fv : GExpr → List String
   | .add a b | .sub a b | .mul a b | .div a b | .pow a b | .mod a b => fv a ++ fv b
   | .idx _ i => fv i
   | .ifLt x y a b => fv x ++ fv y ++ fv a ++ fv b
+  -- ★ A RECORD BAND'S THREE INDEX EXPRESSIONS ARE ORDINARY TERMS; the reserved register key it
+  --   also reads is an `ArrEnv` name, not a variable, so it is `arrSyms`' business and not this
+  --   function's (`GateLang.lean`, `GExpr.recBand`).
+  | .recBand lo hi st => fv lo ++ fv hi ++ fv st
 
 /-- Wire-position expressions of a body, EXCLUDING call arguments (handled by the fixpoint).
     `Rz`'s angle index `k`, `measure`'s classical slot and `cif`'s condition are NOT wires.
@@ -178,6 +182,10 @@ def affOf (x : String) : GExpr → Aff
   --   exists for the multi-band wire map, whose whole point is that it is NOT one affine form.
   | .ifLt x' y' a b =>
       if (fv x' ++ fv y' ++ fv a ++ fv b).contains x then .non else .cst
+  -- ★ A RECORD BAND IS NOT AFFINE IN ANYTHING — its value is a decoded REGISTER, which no
+  --   coefficient in `x` describes.  Constant in `x` only when `x` does not reach it at all.
+  | .recBand lo hi st =>
+      if (fv lo ++ fv hi ++ fv st).contains x then .non else .cst
 
 /-- Does `e` leave Presburger arithmetic — `div`, `mod`, `pow`, an array parameter, or a product of
     two non-literals? -/
@@ -189,6 +197,9 @@ def hasNonLin : GExpr → Bool
   -- ⚠ A comparison is not Presburger-linear as a TERM: it is a case split.  Reported as non-linear
   --   so no downstream decision procedure treats a banded wire as affine.
   | .ifLt _ _ _ _ => true
+  -- ⚠ AND NEITHER IS A RECORD BAND: it is a decoded register, reported non-linear so no
+  --   downstream decision procedure treats it as a term it can solve for.
+  | .recBand _ _ _ => true
 
 /-- Does `e` use `Nat` subtraction anywhere (⟹ a truncation side condition)? -/
 def hasSub : GExpr → Bool
@@ -197,6 +208,9 @@ def hasSub : GExpr → Bool
   | .add a b | .mul a b | .div a b | .pow a b | .mod a b => hasSub a || hasSub b
   | .idx _ i => hasSub i
   | .ifLt x y a b => hasSub x || hasSub y || hasSub a || hasSub b
+  -- ⚠ THE BAND WIDTH `hi - lo` IS ITSELF A MONUS, inside `decodeRecBand`, so a band read carries
+  --   a truncation side condition whatever its three sub-expressions do.
+  | .recBand _ _ _ => true
 
 /-! ## §4. The walk -/
 

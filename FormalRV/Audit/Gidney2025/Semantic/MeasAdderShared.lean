@@ -55,7 +55,7 @@
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
-import FormalRV.QParamSpec.Corpus.MeasAdder.Proof
+import FormalRV.Examples.MeasAdder.Proof
 import FormalRV.Audit.Gidney2025.Resource.Bindings
 
 set_option autoImplicit false
@@ -67,7 +67,7 @@ namespace FormalRV.Audit.Gidney2025.MeasAdderShared
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
-open FormalRV.QParamSpec.CorpusMeasAdder (maGadgets)
+open FormalRV.Examples.MeasAdder (maGadgets)
 open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets)
 
 /-! ## §1 THE TWO ARTIFACTS EMIT THE SAME ADDER, AT SYMBOLIC ARGUMENTS
@@ -154,15 +154,15 @@ argument, and each gadget then substitutes the value into its OWN parameter name
 `30_MeasAdder.prog` does not have.  Assembling them is the next step, and it needs no new circuit
 work. -/
 
-open FormalRV.QParamSpec.CorpusMeasAdder
+open FormalRV.Examples.MeasAdder
   (finalCxCascade_lower gidneyForwardProp_lower mIntRev_lower gidneyMeasFirstRev_lower
    maAdd_lower fpCell relCom maFwdCom maCasCom maRevComAt)
 open FormalRV.Framework
-open FormalRV.QParamSpec.CorpusRail (toBaseCom_unrollAsc)
-open FormalRV.QParamSpec.CorpusMeasAdder (fpCell maIntRevComAt maFirstRevComAt
+open FormalRV.QParamSpec.BasisRail (toBaseCom_unrollAsc)
+open FormalRV.Examples.MeasAdder (fpCell maIntRevComAt maFirstRevComAt
   maIntRevCom maFirstRevCom maIntRevComAt_zero maFirstRevComAt_zero
   MxLC MxLC_seq' MxLC_revLoop MxLC_maIntRev MxLC_maFirstRev)
-open FormalRV.QParamSpec.MeasAdder (vRevSeg vMFirst Frames_vRevSeg Frames_vMFirst)
+open FormalRV.Examples.MeasAdder.Spec (vRevSeg vMFirst Frames_vRevSeg Frames_vMFirst)
 
 /-- ★★★★★ the `for`-loop cascade, lowered, in Gidney's environment. -/
 theorem g_finalCxCascade_lower (dim off N : Nat) :
@@ -433,7 +433,7 @@ now the single remaining gap between this file and `gLoop2Step`. -/
 
 open FormalRV.QParamSpec.QParamSpec (Ctx)
 open FormalRV.QParamSpec.QParamSpec.Meaning (specTriple)
-open FormalRV.QParamSpec.CorpusMeasAdder (maMeasAdderReq maDefs measAdder_correct)
+open FormalRV.Examples.MeasAdder (maMeasAdderReq maDefs measAdder_correct)
 
 /-- ★★★★★★★ **THE CIRCUIT `70_Gidney2025.prog` EMITS FOR `gidneyAddMeasured` ADDS.**
 

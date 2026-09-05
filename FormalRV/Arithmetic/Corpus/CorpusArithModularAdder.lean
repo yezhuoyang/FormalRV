@@ -55,7 +55,7 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
-open FormalRV.QParamSpec.CorpusRail
+open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.CorpusShor
 open FormalRV.QParamSpec.CorpusArithGidney
 open FormalRV.BQAlgo
@@ -87,7 +87,7 @@ theorem maCtrlModAddConstReq_present :
 
 ★★ `prepareConstRead` and `prepareMaskedConstRead` (`ModularAdder/Gidney/Def.lean:240,200`) are
 BOTH written `| 0 => I | k+1 => seq (prev) (cell k)` — the uniform ascending recursion, which is
-exactly `CorpusRail` §12b′'s `ascGate`.  So each bridge is an induction whose step is `rfl`, and
+exactly `BasisRail` §12b′'s `ascGate`.  So each bridge is an induction whose step is `rfl`, and
 the lowering is one call to `toBaseCom_unrollAsc_gate`.
 
 ⚠ Contrast `RippleCarryAdderDef.lean`'s three cascades, whose special case at `1` breaks the fold

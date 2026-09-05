@@ -26,11 +26,11 @@ open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam
 
-prog_env mzG from "FormalRV/Arithmetic/MeasuredAdder/30_MeasAdder.prog"
-qparmspec_defs mzD from "FormalRV/Arithmetic/MeasuredAdder/30_MeasAdder.prog"
+prog_env mzG from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog"
+qparmspec_defs mzD from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog"
 
 
-qparmspec_def gidneyMeasFirstRevZ from "FormalRV/Arithmetic/MeasuredAdder/30_MeasAdder.prog" for "gidneyMeasFirstRev"
+qparmspec_def gidneyMeasFirstRevZ from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog" for "gidneyMeasFirstRev"
 
 theorem gidneyMeasFirstRev_cost (cb : Nat) (env : List (String × Nat)) :
     Circ.cost? env [] (FormalRV.QParam.elabAt mzG [] 20 env
@@ -75,7 +75,7 @@ theorem gidneyMeasFirstRev_refutes_the_old_number (F : Nat) (c : Ctx) :
   gidneyMeasFirstRev_refutes_a_wrong_clifford F c _ (by decide)
 
 
-qparmspec_def gidneyMeasInteriorRevZ from "FormalRV/Arithmetic/MeasuredAdder/30_MeasAdder.prog" for "gidneyMeasInteriorRev"
+qparmspec_def gidneyMeasInteriorRevZ from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog" for "gidneyMeasInteriorRev"
 
 theorem gidneyMeasInteriorRev_cost (i : Nat) (cb : Nat) (env : List (String × Nat)) :
     Circ.cost? env [] (FormalRV.QParam.elabAt mzG [] 20 env
@@ -120,7 +120,7 @@ theorem gidneyMeasInteriorRev_refutes_the_old_number (F : Nat) (c : Ctx) :
   gidneyMeasInteriorRev_refutes_a_wrong_clifford F c _ (by decide)
 
 
-qparmspec_def measANDNReleaseZ from "FormalRV/Arithmetic/MeasuredAdder/30_MeasAdder.prog" for "measANDNRelease"
+qparmspec_def measANDNReleaseZ from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog" for "measANDNRelease"
 
 theorem measANDNRelease_cost (r : Nat) (tgt : Nat) (anc : Nat) (s : Nat) (env : List (String × Nat)) :
     Circ.cost? env [] (FormalRV.QParam.elabAt mzG [] 20 env

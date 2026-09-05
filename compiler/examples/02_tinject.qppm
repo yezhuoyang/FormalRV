@@ -1,0 +1,40 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# 02_tinject — MAGIC-STATE INJECTION, WRITTEN THE WAY THE SOURCE ALREADY
+#              EXPRESSES IT.
+#
+# The teleport is FOUR source lines and the compiler invents none of them:
+#
+#     prepare |T> -> ancilla[e]        the factory delivers onto a helper PATCH
+#     measure Z data[t] Z ancilla[e]   the joint ZZ  — a verified width-2 merge
+#     measure X ancilla[e]             the port, read out
+#     when …: frame Z data[t]          the outcome-conditioned correction
+#
+# ★ Every register spelled out: `data`, `ancilla`, `c`.  The old abbreviations
+#   (`q[`, `anc[`) still parse, so the shipped corpus is not rewritten.
+#
+# What to look for in the compiled output:
+#   .qec      `alloc ancilla[…)` then `magic |T> -> ancilla[…)`  — the port is
+#             allocated and the state lands ON it, both named.
+#   .sysprog  request_ancilla → request_magic → inject_state, on a FRESH
+#             ancilla range per site.  No route, no orphan decode.
+# ─────────────────────────────────────────────────────────────────────────────
+
+# The code this program is compiled against — declared by the source, not by
+# the invocation, because every derived number is a function of it.
+code surface d=3
+
+params  n
+
+program[q: 2, c: 4]:
+  prepare |T> -> ancilla[0]
+  measure Z data[0] Z ancilla[0] -> c[0]
+  measure X ancilla[0] -> c[1]
+  when c[1]:
+    frame Z data[0]
+
+  # A SECOND injection — the two ports must not share a patch.
+  prepare |T> -> ancilla[1]
+  measure Z data[1] Z ancilla[1] -> c[2]
+  measure X ancilla[1] -> c[3]
+  when c[3]:
+    frame Z data[1]

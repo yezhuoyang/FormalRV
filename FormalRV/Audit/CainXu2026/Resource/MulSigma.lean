@@ -11,6 +11,7 @@
   split is what made that crossing visible; the `private` was dropped and nothing else changed.
 -/
 import FormalRV.Audit.CainXu2026.Resource.Loops
+open FormalRV.QParamSpec.BasisCostAlgebra
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -19,14 +20,14 @@ namespace FormalRV.Audit.CainXu2026.ResourceProof
 
 -- ⚠ `Binding` is the one that carries `ctxOf`; without it `cxCtx` below elaborates to an
 --   `autoImplicit` and the whole file type-checks about nothing.  That is why
---   `autoImplicit` is OFF above — the same guard `MeasAdderGadgets.lean` sets, for the same reason.
+--   `autoImplicit` is OFF above — the same guard `FormalRV.Examples.MeasAdder.Gadgets.lean` sets, for the same reason.
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Audit.CainXu2026.ProgramProof
 open FormalRV.QParam (elabAt)
-open FormalRV.QParamSpec.CorpusRail (binWeight wgt_eq_binWeight log_eq_of_pow_le
+open FormalRV.QParamSpec.BasisRail (binWeight wgt_eq_binWeight log_eq_of_pow_le
   draperPSum draperGSum draperCSum toN_cast)
 
 /-! ## §19 ★★★★★★ **`mulInPlaceConst` AND `cosetPrepFromZero` — THE `Σ` OVER A *MOVING* CONSTANT**
@@ -378,16 +379,16 @@ theorem ctrlAddConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
         [bitsE, cstE, ctrlE, accE, addE] hm, hsub,
       show f + 11 = f + 10 + 1 from rfl, FormalRV.QParam.elab_seq,
       show f + 10 = f + 9 + 1 from rfl, FormalRV.QParam.elab_seq]
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
     (cPrepMasked_elab_cost (aenv := aenv) eenv lenv (f + 6) _ _ _ _
       (MapExpr.gen (.var "#i")) rfl cv bv (by simpa using hcE) (by simpa using hbE))
-    (FormalRV.QParamSpec.Grover.cost_seq
+    (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
       (relocAdder_elab_cost (aenv := aenv) eenv lenv f _ _ _
         (MapExpr.gen (.var "#i")) rfl bv (by simpa using hbE))
       (cPrepMasked_elab_cost (aenv := aenv) eenv lenv (f + 5) _ _ _ _
         (MapExpr.gen (.var "#i")) rfl cv bv (by simpa using hcE) (by simpa using hbE)))) ?_
   simp only [Option.some_inj, ctrlAddConstCost, cPrepMaskedCost, relocAdderCost,
-    FormalRV.QParamSpec.Grover.cost_add_eq, Cost.mk.injEq]
+    FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
   and_intros <;> first | trivial | omega
 
 theorem addConstInto_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
@@ -417,16 +418,16 @@ theorem addConstInto_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
         [bitsE, cstE, accE, addE] hm, hsub,
       show f + 11 = f + 10 + 1 from rfl, FormalRV.QParam.elab_seq,
       show f + 10 = f + 9 + 1 from rfl, FormalRV.QParam.elab_seq]
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
     (cPrepConst_elab_cost (aenv := aenv) eenv lenv (f + 6) _ _ _
       (MapExpr.gen (.var "#i")) rfl cv bv (by simpa using hcE) (by simpa using hbE))
-    (FormalRV.QParamSpec.Grover.cost_seq
+    (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
       (relocAdder_elab_cost (aenv := aenv) eenv lenv f _ _ _
         (MapExpr.gen (.var "#i")) rfl bv (by simpa using hbE))
       (cPrepConst_elab_cost (aenv := aenv) eenv lenv (f + 5) _ _ _
         (MapExpr.gen (.var "#i")) rfl cv bv (by simpa using hcE) (by simpa using hbE)))) ?_
   simp only [Option.some_inj, ctrlAddConstCost, cPrepConstCost, relocAdderCost,
-    FormalRV.QParamSpec.Grover.cost_add_eq, Cost.mk.injEq]
+    FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
   and_intros <;> first | trivial | omega
 
 /-- ★★★★★★ **THE MOVING CONSTANT.**  Trip `i` runs `ctrlAddConst` at `(cst·2^i) mod 2^bits`, so the
@@ -466,7 +467,7 @@ theorem mulAccConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     exact ctrlAddConst_elab_cost (aenv := aenv) _ lenv f _ _ _ _ _
       (MapExpr.gen (.var "#i")) rfl bv ((cv * 2 ^ k) % 2 ^ bv)
       (by simpa using hbE) (by simp [GExpr.eval, hbE, hcE])
-  have hloop := FormalRV.QParamSpec.Grover.cost_call_forRange_sum
+  have hloop := FormalRV.QParamSpec.BasisCostAlgebra.cost_call_forRange_sum
     (genv := cxGadgets) (aenv := aenv) eenv lenv (f + 12) hfind
     [bitsE, cstE, srcE, accE, addE] hm rfl hsub (mulAccCell bv cv) hcell
   rw [show ((GExpr.lit (bitsE.eval eenv aenv)).eval eenv aenv
@@ -493,7 +494,7 @@ theorem cxCascade_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     rw [hparams, hbody]; rfl
   show (elabAt cxGadgets aenv (f + 1 + 2) eenv
     (Circ.call "cxCascade" [nE, cSE, cBE, tSE, tBE] m)).costN? 0 lenv aenv = _
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_call_forRange_const
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_call_forRange_const
     (genv := cxGadgets) (aenv := aenv) eenv lenv (f + 1) hfind
     [nE, cSE, cBE, tSE, tBE] hm rfl hsub { cliff := 1 } nv (by simpa using hnE)
     (fun k => by rw [FormalRV.QParam.elab_CX]; rfl)) ?_
@@ -530,15 +531,15 @@ theorem accYSwapG_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
         [bitsE, aBE, aSE, yBE, ySE] hm, hsub,
       show f + 5 = f + 4 + 1 from rfl, FormalRV.QParam.elab_seq,
       show f + 4 = f + 3 + 1 from rfl, FormalRV.QParam.elab_seq]
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
     (cxCascade_elab_cost (aenv := aenv) eenv lenv f _ _ _ _ _
       (MapExpr.gen (.var "#i")) rfl bv (by simpa using hbE))
-    (FormalRV.QParamSpec.Grover.cost_seq
+    (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
       (cxCascade_elab_cost (aenv := aenv) eenv lenv f _ _ _ _ _
         (MapExpr.gen (.var "#i")) rfl bv (by simpa using hbE))
       (cxCascade_elab_cost (aenv := aenv) eenv lenv f _ _ _ _ _
         (MapExpr.gen (.var "#i")) rfl bv (by simpa using hbE)))) ?_
-  simp only [Option.some_inj, accSwapCost, FormalRV.QParamSpec.Grover.cost_add_eq, Cost.mk.injEq]
+  simp only [Option.some_inj, accSwapCost, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
   and_intros <;> first | trivial | omega
 
 set_option maxHeartbeats 1000000 in
@@ -578,17 +579,17 @@ theorem mulInPlaceConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
         [bitsE, cstE, cstInvE, regE, accE, addE] hm, hsub,
       show f + 16 = f + 15 + 1 from rfl, FormalRV.QParam.elab_seq,
       show f + 15 = f + 14 + 1 from rfl, FormalRV.QParam.elab_seq]
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
     (mulAccConst_elab_cost (aenv := aenv) eenv lenv (f + 1) _ _ _ _ _
       (MapExpr.gen (.var "#i")) rfl bv cv (by simpa using hbE) (by simpa using hcE))
-    (FormalRV.QParamSpec.Grover.cost_seq
+    (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
       (accYSwapG_elab_cost (aenv := aenv) eenv lenv (f + 8) _ _ _ _ _
         (MapExpr.gen (.var "#i")) rfl bv (by simpa using hbE))
       (mulAccConst_elab_cost (aenv := aenv) eenv lenv f _ _ _ _ _
         (MapExpr.gen (.var "#i")) rfl bv ((2 ^ bv - civ) % 2 ^ bv)
         (by simpa using hbE) (by simp [GExpr.eval, hbE, hiE])))) ?_
   simp only [Option.some_inj, mulInPlaceCost, accSwapCost, mulAcc_rot, mulAcc_meas,
-    FormalRV.QParamSpec.Grover.cost_add_eq, Cost.mk.injEq]
+    FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
   and_intros <;> first | trivial | omega
 
 /-! #### §19c′ THE `low`-WIDE PRICING LEMMAS — **NO NEW RULE**
@@ -631,7 +632,7 @@ theorem mulAccConstLow_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     exact ctrlAddConst_elab_cost (aenv := aenv) _ lenv f _ _ _ _ _
       (MapExpr.gen (.var "#i")) rfl bv ((cv * 2 ^ k) % 2 ^ bv)
       (by simpa using hbE) (by simp [GExpr.eval, hbE, hcE])
-  have hloop := FormalRV.QParamSpec.Grover.cost_call_forRange_sum
+  have hloop := FormalRV.QParamSpec.BasisCostAlgebra.cost_call_forRange_sum
     (genv := cxGadgets) (aenv := aenv) eenv lenv (f + 12) hfind
     [bitsE, lowE, cstE, srcE, accE, addE] hm rfl hsub (mulAccCell bv cv) hcell
   rw [show ((GExpr.lit (lowE.eval eenv aenv)).eval eenv aenv
@@ -680,18 +681,18 @@ theorem mulFromLowConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
         [bitsE, lowE, cstE, cstInvE, regE, accE, addE] hm, hsub,
       show f + 16 = f + 15 + 1 from rfl, FormalRV.QParam.elab_seq,
       show f + 15 = f + 14 + 1 from rfl, FormalRV.QParam.elab_seq]
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
     (mulAccConstLow_elab_cost (aenv := aenv) eenv lenv (f + 1) _ _ _ _ _ _
       (MapExpr.gen (.var "#i")) rfl bv lv cv
       (by simpa using hbE) (by simpa using hlE) (by simpa using hcE))
-    (FormalRV.QParamSpec.Grover.cost_seq
+    (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
       (accYSwapG_elab_cost (aenv := aenv) eenv lenv (f + 8) _ _ _ _ _
         (MapExpr.gen (.var "#i")) rfl bv (by simpa using hbE))
       (mulAccConst_elab_cost (aenv := aenv) eenv lenv f _ _ _ _ _
         (MapExpr.gen (.var "#i")) rfl bv ((2 ^ bv - civ) % 2 ^ bv)
         (by simpa using hbE) (by simp [GExpr.eval, hbE, hiE])))) ?_
   simp only [Option.some_inj, mulFromLowCost, accSwapCost, mulAccLow_rot, mulAccLow_meas,
-    mulAcc_rot, mulAcc_meas, FormalRV.QParamSpec.Grover.cost_add_eq, Cost.mk.injEq]
+    mulAcc_rot, mulAcc_meas, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
   and_intros <;> first | trivial | omega
 
 set_option maxHeartbeats 1000000 in
@@ -732,17 +733,17 @@ theorem cosetPrepFromZero_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Na
         [bitsE, cmE, nnE, ninvE, kE, regE, accE, addE] hm, hsub,
       show f + 19 = f + 18 + 1 from rfl, FormalRV.QParam.elab_seq,
       show f + 18 = f + 17 + 1 from rfl, FormalRV.QParam.elab_seq]
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
     (hadamards_elab_cost (aenv := aenv) eenv lenv (f + 15) _ _
       (MapExpr.gen (.var "#i")) rfl cmv (by simpa using hcmE))
-    (FormalRV.QParamSpec.Grover.cost_seq
+    (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
       (mulFromLowConst_elab_cost (aenv := aenv) eenv lenv f _ _ _ _ _ _ _
         (MapExpr.gen (.var "#i")) rfl bv cmv nv niv
         (by simpa using hbE) (by simpa using hcmE) (by simpa using hnE) (by simpa using hiE))
       (addConstInto_elab_cost (aenv := aenv) eenv lenv (f + 5) _ _ _ _
         (MapExpr.gen (.var "#i")) rfl bv kv (by simpa using hbE) (by simpa using hkE)))) ?_
   simp only [Option.some_inj, cosetPrepCost, hadamardsCost, mulFromLowCost, ctrlAddConstCost,
-    FormalRV.QParamSpec.Grover.cost_add_eq, Cost.mk.injEq]
+    FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
   and_intros <;> first | trivial | omega
 
 /-! ### §19d THE `define` VALUES — AND THE `Σ` MATCHED SUMMAND BY SUMMAND -/

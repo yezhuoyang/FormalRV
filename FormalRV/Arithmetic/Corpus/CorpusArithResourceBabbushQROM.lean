@@ -38,17 +38,18 @@ import FormalRV.Arithmetic.Corpus.CorpusArithResourceCuccaro
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceSmall
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceUnaryLookupIter
 import FormalRV.QParamSpec.CostSelfRec
+open FormalRV.QParamSpec.BasisCostAlgebra
 
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam
-open FormalRV.QParamSpec.CorpusRail
+open FormalRV.QParamSpec.BasisRail
 
 namespace FormalRV.QParamSpec.CorpusArithResourceBabbushQROM
 
 open FormalRV.QParamSpec.CorpusArithResourceCuccaro (popcBody popc_value_gen)
-open FormalRV.QParamSpec.Grover (popcN sum_bitmask cost_unrollAsc_sum)
+open FormalRV.QParamSpec.BasisCostAlgebra (popcN sum_bitmask cost_unrollAsc_sum)
 
 /-! ## §1 ★★★★★★ THE FILE, AS A PARSE — the FIRST binding of `babbushqrom.prog` in Lean -/
 
@@ -387,7 +388,7 @@ reverses the order and its children land at `f − 3` and `f − 4` — differen
 recursion, which is why the rule takes two. -/
 
 open FormalRV.QParamSpec.CostSelfRec (scale cost_selfrec_binary_leafsum_fueled)
-open FormalRV.QParamSpec.Grover (cost_seq cost_add_eq)
+open FormalRV.QParamSpec.BasisCostAlgebra (cost_seq cost_add_eq)
 open FormalRV.QParamSpec.CorpusArithResourceUnaryLookupIter (list_range_map_sum)
 
 /-- ★ `ccAdder` over `babbushqrom.prog`'s own env — cited through the `use` chain. -/

@@ -21,7 +21,7 @@
 
   * **Their emitter cannot run.**  `scripts/EmitQecExercises.lean:47` reads
     `FormalRV/QParamSpec/QParam/{nm}.prog`; that directory now holds only `.md`/`.tsv` — the corpus
-    moved to `FormalRV/QParamSpec/Corpus/<Paper>/`.  They were the output of a script that no
+    moved to `FormalRV/QParamSpec/Basis/<Paper>/`.  They were the output of a script that no
     longer resolves its own inputs.
   * **Their stated provenance was false.**  `Corpus.lean`'s header said they came *"down the whole
     chain … `Gidney21.compileToQEC` at d = 27"*.  The emitter does not import `EndToEnd`; every
@@ -30,7 +30,7 @@
     a Lean term.  A flat 11,082-line file at one toy parameter point is precisely what the
     parametric surface exists to replace.
 
-  ⇒ The obligation is re-homed onto `FormalRV/QEC/Examples/09_cnot_surface_d3.qec`, which is
+  ⇒ The obligation is re-homed onto `FormalRV/Examples/QECLanguage/09_cnot_surface_d3.qec`, which is
   HAND-WRITTEN.  A `resource` line was added to it for exactly this purpose.
 -/
 import FormalRV.QParamSpecQEC.Spec
@@ -40,7 +40,7 @@ namespace FormalRV.QParamSpecQEC
 
 open FormalRV.QEC.Kernel FormalRV.QParamQEC
 
-qec_def cnotBody from "FormalRV/QEC/Examples/09_cnot_surface_d3.qec"
+qec_def cnotBody from "FormalRV/Examples/QECLanguage/09_cnot_surface_d3.qec"
 
 /-! ## §1. ★★ THE FILE'S OWN `resource` LINE IS READ, NOT TYPED.
 
@@ -53,7 +53,7 @@ were.  `Spec.parseResource` existed and had **zero callers**, so the file's own 
 line was read by nothing in the tree and a file declaring `merges: 999` would have stayed green.
 `qec_resource_def` binds the claim AS the parse, so both operands come from the same bytes. -/
 
-qec_resource_def cnotRes from "FormalRV/QEC/Examples/09_cnot_surface_d3.qec"
+qec_resource_def cnotRes from "FormalRV/Examples/QECLanguage/09_cnot_surface_d3.qec"
 
 /-! ★ THE READ IS NOT EMPTY.  A `qec_resource_def` that silently produced `[]` would satisfy
 `specQECCostOK` vacuously — the exact failure `resourceKeysPresent` exists to expose — so the keys
@@ -108,7 +108,7 @@ in `allocd`/`ancTotal` to check the `anc:` header and emits NO `QECStmt` for the
 `QECStmt.alloc` never appears in a parsed `.qec` program.
 
 ★ THIS IS THE DEFECT THE SCOPED `alloc anc[lo,hi):` PRODUCTION EXISTS TO CLOSE — see
-`FormalRV/QEC/Examples/12_loop_seam.qec`.  Until the parametric reader lands the column stays dead,
+`FormalRV/Examples/QECLanguage/12_loop_seam.qec`.  Until the parametric reader lands the column stays dead,
 and no file may quote `allocs` as evidence. -/
 
 #guard (costOf cnotBody).allocs == 0

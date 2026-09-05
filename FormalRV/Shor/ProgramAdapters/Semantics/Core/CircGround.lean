@@ -137,6 +137,7 @@ theorem isLitE_eval : ∀ (e : GExpr), isLitE e = true →
   -- ⚠ `ifLt` (GExpr's 4-ary conditional, `edf17cd6`) is not a literal either, so this arm is
   --   FORCED by `isLitE`'s catch-all — there is no semantic choice being made here.
   | ifLt x y a b => simp [isLitE] at h
+  | recBand lo hi st => simp [isLitE] at h
 
 /-- A literal names no array. -/
 theorem isLitE_arrSyms : ∀ (e : GExpr), isLitE e = true → e.arrSyms = [] := by
@@ -154,6 +155,7 @@ theorem isLitE_arrSyms : ∀ (e : GExpr), isLitE e = true → e.arrSyms = [] := 
   -- ⚠ `ifLt` (GExpr's 4-ary conditional, `edf17cd6`) is not a literal either, so this arm is
   --   FORCED by `isLitE`'s catch-all — there is no semantic choice being made here.
   | ifLt x y a b => simp [isLitE] at h
+  | recBand lo hi st => simp [isLitE] at h
 
 /-- A literal has no free variables, under any binder set. -/
 theorem isLitE_freeVars : ∀ (e : GExpr), isLitE e = true →
@@ -172,6 +174,7 @@ theorem isLitE_freeVars : ∀ (e : GExpr), isLitE e = true →
   -- ⚠ `ifLt` (GExpr's 4-ary conditional, `edf17cd6`) is not a literal either, so this arm is
   --   FORCED by `isLitE`'s catch-all — there is no semantic choice being made here.
   | ifLt x y a b => simp [isLitE] at h
+  | recBand lo hi st => simp [isLitE] at h
 
 private theorem flatten_arrSyms_nil : ∀ (args : List GExpr), args.all isLitE = true →
     (args.map GExpr.arrSyms).flatten = [] := by

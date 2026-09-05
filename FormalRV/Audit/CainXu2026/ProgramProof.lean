@@ -1,62 +1,12 @@
 /-
-  FormalRV.Audit.CainXu2026.ProgramProof — ★★★★★ **`80_CainXu2026.prog`, BOUND TO LEAN.**
+Checked source bindings for the Cain-Xu program and its declared specification blocks.
+These constants are parsed data, not semantic correctness certificates.
 
-  ⚠ REBUILD MARKER: a `.prog` edit does NOT invalidate this olean — the file is not a Lean
-  dependency, and `touch` does not help either (lake hashes content).  After editing
-  `80_CainXu2026.prog`, change THIS file or the constants below silently keep the OLD parse.
-
-  REBUILD MARKER BUMP 2026-08-24/b — the QCLA cost `define`s in §0 of the `.prog` were replaced by
-  DRAPER's closed forms (`log-adder.tex`), so `cxDefs` moved.  The `resource` SExpr LISTS in §2 did
-  not move (they are calls like `carryToff(n, lg)`), which is why the pins in `ResourceProof.lean`
-  §2 still close by `rfl`.
-
-  REBUILD MARKER BUMP 2026-08-24/c — ★★★★ **THE CIRCUIT MOVED, NOT THE LINES.**  `qclaInPlace` is now
-  Draper's `mod-2n-sec` ten-step mod-2ⁿ adder (the (n−1)-bit carry tree, not the n-bit one) and
-  `qclaCompute`/`qclaComputeInv`/`qclaOutOfPlace` now run Draper's step 2 at `1 ≤ i < n`.  Three
-  `resource` SExpr lists DID move — `qclaCompute` and `qclaComputeInv` went `clifford: n` → `n - 1`
-  — and `qclaCarry`/`qclaCarryInv`'s disjointness `requires` was weakened to start at index 1.
-  Everything `ResourceProof.lean` pins (`qclaInitG`/`InitP`/`SumOut`/`SumIn`/`NotB`/`Mask`/`hadamards`)
-  is untouched, so its `rfl` pins still close.
-
-  ## ★★★ WHAT THIS FILE IS
-
-  The third paper's program, on the same canonical path as `Corpus/DJ/Proof.lean` and
-  `Corpus/Shor/Proof.lean`: `prog_env` / `prog_def` / `qparmspec_defs` / `qparmspec_def`, then
-  pins.  Nothing here is hand-written — every constant is the elaborator reading
-  `80_CainXu2026.prog` off disk through `parseChecked`, which is the only door into the tree.
-
-  ## ★★ WHAT THE PROGRAM IS
-
-  Cain–Xu 2026 is GE2021 windowed Shor with the ripple-carry adder replaced by Draper's
-  carry-lookahead adder (QCLA), on LP qLDPC codes.  That is exactly the substitution
-  `FormalRV/Shor/Program/GE2021QCLA.lean:92-120` performs on the Lean side, and §2 of the `.prog`
-  is `FormalRV/Shor/Program/QCLA.lean:194 qclaGadgets` transcribed gadget-for-gadget — those 28
-  gadgets were already `GExpr`-parametric, i.e. already in this language's term algebra.
-
-  ## ⚠⚠ WHAT IS AND IS NOT SPECIFIED — read before quoting a coverage number
-
-  61 gadgets, **32 spec blocks** (31 gadget + 1 program).  The other 30 gadgets ship with NO
-  `spec`, deliberately and on the record:
-
-    * the nine carry-tree internals (`qclaPLevel`/`GLevel`/`CLevel` and the six round families) —
-      their postconditions are intermediate tree states, expressible but not transcribable with
-      confidence yet;
-    * 21 pass-through / composite units, for which a state triple is available but an exact
-      Clifford count is not — and a `resource` line nobody can defend is worse than none.
-
-  ★ THAT IS THE INTENDED TRADE.  A missing spec is visible; a decorative one is not.  This tree
-  has already been bitten by shipped spec lines that are simply false
-  (`QParam/98_AUDIT.md` records three against `60_GE2021.prog`).
-
-  ⚠⚠ AND THE OPEN QUESTIONS ARE NOT RHETORICAL — four are recorded in the session handoff and one
-  of them, *"which operand layout is THE QCLA runway adder"*, decides whether
-  `qclaPieceAdd`/`qclaRunwayAdd` below are about the interleaved Cuccaro layout `QCLA.lean:422`
-  builds or the contiguous GE2021 register `gRunwayAdd` was relocated onto.  Until it is settled,
-  do not transplant those two rows onto GE2021's registers.
-
-  No `sorry`, no `axiom`, no `native_decide`.
+After changing .prog sources, run `python scripts/build_hoare.py` from the repository
+root. Lake does not track the elaborators' external file reads. The Hoare program target
+imports this module so that the refresh script covers this binding and its consumers.
 -/
-import FormalRV.QParamSpec.Corpus.Rail
+import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.QParamSpec.QParamFromProg
 import FormalRV.QParamSpec.FromProg
 
@@ -66,7 +16,7 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
-open FormalRV.QParamSpec.CorpusRail
+open FormalRV.QParamSpec.BasisRail
 
 /-! ## §1 THE PROGRAM AND SPEC HALVES, FROM THE FILE -/
 

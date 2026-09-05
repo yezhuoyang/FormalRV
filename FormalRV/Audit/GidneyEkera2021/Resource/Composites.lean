@@ -12,6 +12,7 @@
   Split out of `GidneyEkera2021/ResourceProof.lean` on 2026-08-26; content byte-identical.
 -/
 import FormalRV.Audit.GidneyEkera2021.Resource.Leaves
+open FormalRV.QParamSpec.BasisCostAlgebra
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -327,7 +328,7 @@ theorem readout_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
       ((bitsE.eval eenv aenv + gSepE.eval eenv aenv - 1) / gSepE.eval eenv aenv
         * (2 * pieceLenE.eval eenv aenv + 1))).costN? 0 lenv aenv = _
   rw [hb, hg, hp]
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_unrollAsc_const lenv aenv 0
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_const lenv aenv 0
     { meas := 1 } (fun k => rfl) _) ?_
   simp only [Option.some_inj, readoutCost, Cost.mk.injEq]
   and_intros <;> omega
@@ -592,7 +593,7 @@ theorem relocMajChain_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     rw [hparams, hbody]; rfl
   show (elabAt geGadgets aenv (f + 5 + 2) eenv
     (Circ.call "relocMajChain" [nE, accE, addE] m)).costN? 0 lenv aenv = _
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_call_forRange_const
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_call_forRange_const
     (genv := geGadgets) (aenv := aenv) eenv lenv (f + 5) hfind
     [nE, accE, addE] hm rfl hsub majCost nv (by simpa using hnE)
     (fun k =>
@@ -631,7 +632,7 @@ theorem relocUmaChainRev_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat
     rw [hparams, hbody]; rfl
   show (elabAt geGadgets aenv (f + 5 + 2) eenv
     (Circ.call "relocUmaChainRev" [nE, accE, addE] m)).costN? 0 lenv aenv = _
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_call_forRange_const
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_call_forRange_const
     (genv := geGadgets) (aenv := aenv) eenv lenv (f + 5) hfind
     [nE, accE, addE] hm rfl hsub umaCost nv (by simpa using hnE)
     (fun k =>
@@ -666,13 +667,13 @@ theorem relocAdder_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (Circ.call "relocAdder" [nE, accE, addE] m)).costN? 0 lenv aenv = _
   rw [FormalRV.QParam.elab_call_idM geGadgets aenv (f + 8) eenv hfind [nE, accE, addE] hm, hsub,
       show f + 8 = f + 7 + 1 from rfl, FormalRV.QParam.elab_seq]
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
     (relocMajChain_elab_cost eenv lenv f _ _ _ (MapExpr.gen (.var "#i")) rfl nv
       (by simpa using hnE))
     (relocUmaChainRev_elab_cost eenv lenv f _ _ _ (MapExpr.gen (.var "#i")) rfl nv
       (by simpa using hnE))) ?_
   simp only [Option.some_inj, relocAdderCost, majChainCost, umaChainCost,
-    FormalRV.QParamSpec.Grover.cost_add_eq, Cost.mk.injEq]
+    FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
   and_intros <;> first | trivial | omega
 
 /-- ★★★★ **`gRunwayAdd`'s ELABORATED CALL COSTS `pieceCount · relocAdder(pieceLen)`.**
@@ -711,7 +712,7 @@ theorem gRunwayAdd_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     rw [hparams, hbody]; rfl
   show (elabAt geGadgets aenv (f + 9 + 2) eenv
     (Circ.call "gRunwayAdd" [bitsE, gSepE, pieceLenE, runBaseE] m)).costN? 0 lenv aenv = _
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_call_forRange_const
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_call_forRange_const
     (genv := geGadgets) (aenv := aenv) eenv lenv (f + 9) hfind
     [bitsE, gSepE, pieceLenE, runBaseE] hm rfl hsub (relocAdderCost pl) pc
     (by simpa using hpc)
@@ -1004,15 +1005,15 @@ theorem powerProduct_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     have hone : GExpr.eval (("i", GExpr.eval eenv aenv (GExpr.lit 1) + j) :: eenv) aenv
         (GExpr.lit 1) = 1 := rfl
     rw [hpow, hone]
-    refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq (x := { cliff := 1 })
+    refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq (x := { cliff := 1 })
       rfl
-      (FormalRV.QParamSpec.Grover.cost_unrollAsc_const lenv aenv 0 ({ t := 7, toff := 1 } : Cost)
+      (FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_const lenv aenv 0 ({ t := 7, toff := 1 } : Cost)
         (fun s => rfl) _)) ?_
-    simp only [Option.some_inj, ppCellCost, FormalRV.QParamSpec.Grover.cost_add_eq, Cost.mk.injEq]
+    simp only [Option.some_inj, ppCellCost, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
     and_intros <;> omega
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq (x := { cliff := 1 }) rfl
-    (FormalRV.QParamSpec.Grover.cost_seq (x := { cliff := 1 }) rfl
-      (FormalRV.QParamSpec.Grover.cost_unrollAsc_sum lenv aenv 0 ppCellCost hcell _))) ?_
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq (x := { cliff := 1 }) rfl
+    (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq (x := { cliff := 1 }) rfl
+      (FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_sum lenv aenv 0 ppCellCost hcell _))) ?_
   have hn : GExpr.eval eenv aenv (GExpr.lit (kE.eval eenv aenv))
       - GExpr.eval eenv aenv (GExpr.lit 1) = kv - 1 := by
     show kE.eval eenv aenv - 1 = kv - 1
@@ -1036,7 +1037,7 @@ theorem powerProduct_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     show ∑ _j ∈ Finset.range (kv - 1), 0 = _
     simp
   simp only [Option.some_inj, powerProductCost,
-    FormalRV.QParamSpec.Grover.cost_add_eq, Cost.mk.injEq, ht, htoff, hcl, hrot, hme]
+    FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq, ht, htoff, hcl, hrot, hme]
   and_intros <;> first | trivial | omega
 
 theorem toffPP_lookup :
@@ -1129,7 +1130,7 @@ entries evaluate a `Σ` over an ARRAY read (`T`/`Tbar`), which needs the `.idx` 
 `evalF_sum_nat` bridged to `GPred.testBit` on the circuit side — a real gap, not effort."*
 **THE BRIDGE IS TWO EXISTING LEMMAS AND A CONTEXT THAT CARRIES `arrs`** — `evalF_idx_any` on the
 spec side, `GExpr.eval`'s own `.idx` arm on the circuit side — and the lane that already spends it
-is `FormalRV/QParamSpec/LookupParsed.lean` §1/§3, whose shape this section copies. No new rule.
+is `FormalRV/QParamSpec/FormalRV.Examples.Lookup.Parsed.lean` §1/§3, whose shape this section copies. No new rule.
 
 ## ⚠⚠ THE CONTEXT IS **NOT** `ctxOf` ALONE, AND THAT IS THE WHOLE DEFECT THIS SECTION AVOIDS
 
@@ -1243,14 +1244,14 @@ theorem maskedPhaseFlips_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat
     rw [hparams, hbody]; rfl
   show (elabAt geGadgets aenv (f + 4 + 2) eenv
     (Circ.call "maskedPhaseFlips" [kLE, kHE, ppLowE, ppHighE, tOffE] m)).costN? 0 lenv aenv = _
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_call_forRange_sum
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_call_forRange_sum
     (genv := geGadgets) (aenv := aenv) eenv lenv (f + 4) hfind
     [kLE, kHE, ppLowE, ppHighE, tOffE] hm rfl hsub
     (fun mL => ({ cliff := 3 * mpfRow tb tOff kH mL } : Cost)) ?cell) ?_
   case cell =>
     intro mL
     rw [show f + 4 = f + 3 + 1 from rfl, FormalRV.QParam.elab_forRange]
-    refine Eq.trans (FormalRV.QParamSpec.Grover.cost_unrollAsc_sum lenv aenv 0
+    refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_sum lenv aenv 0
       (fun mH => ({ cliff := if (tb (tOff + mL)).testBit mH then 3 else 0 } : Cost)) ?_ _) ?_
     · intro mH
       rw [show f + 3 = f + 2 + 1 from rfl, FormalRV.QParam.elab_ite]

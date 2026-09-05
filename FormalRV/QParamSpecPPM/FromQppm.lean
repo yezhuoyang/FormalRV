@@ -44,7 +44,7 @@ deriving instance Lean.ToExpr for QParamPPMAST
 deriving instance Lean.ToExpr for PPMGadget
 deriving instance Lean.ToExpr for QppmFile
 
-/-- `qppm_def name from "FormalRV/QParamSpecPPM/QParamPPM/20_ZZmerge.qppm"` — declare
+/-- `qppm_def name from "FormalRV/Examples/QParamPPM/20_ZZmerge.qppm"` — declare
 `name : QParamPPMAST` AS THE PARSE of that file. -/
 syntax (name := qppmDef) "qppm_def " ident " from " str : command
 

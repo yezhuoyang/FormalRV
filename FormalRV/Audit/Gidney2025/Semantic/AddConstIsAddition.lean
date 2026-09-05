@@ -50,7 +50,7 @@ namespace FormalRV.Audit.Gidney2025.AddConstIsAddition
 open FormalRV.Framework
 open FormalRV.BQAlgo
 open FormalRV.QParamSpec.QParamSpec (BasisFn)
-open FormalRV.QParamSpec.MeasAdder (vAll vCas vFwd vMFirst vRevSeg vAll_eq_unitary_off_carry
+open FormalRV.Examples.MeasAdder.Spec (vAll vCas vFwd vMFirst vRevSeg vAll_eq_unitary_off_carry
   Frames Frm Frm_vAll)
 open FormalRV.QParamSpec.CorpusArithGidney (gidAdderG gidAdderG_applyNat)
 open FormalRV.QParamSpec.CorpusArithModularAdder (maAddConstG maAddConstG_applyNat

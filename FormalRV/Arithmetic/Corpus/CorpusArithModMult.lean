@@ -8,7 +8,7 @@
   layout of `CorpusArithModularAdder`.  Reading a band here against that file's `3*k` convention
   would silently be about different wires.
 
-  ★★ `CorpusRail` §S WAS WRITTEN FOR THIS FILE.  Its own banner names `swapAccMult` as one of the
+  ★★ `BasisRail` §S WAS WRITTEN FOR THIS FILE.  Its own banner names `swapAccMult` as one of the
   three rows that are "the same loop of three-CNOT swaps over DIFFERENT wire maps".  So the swap
   cell and the swap fold are already on the rail and must not be re-derived here.
 
@@ -25,7 +25,7 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
-open FormalRV.QParamSpec.CorpusRail
+open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.CorpusShor
 open FormalRV.QParamSpec.CorpusArithCuccaro
 open FormalRV.BQAlgo

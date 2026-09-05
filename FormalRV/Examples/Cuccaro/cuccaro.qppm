@@ -1,0 +1,1004 @@
+# The code this program is compiled against.  Declared by the SOURCE, not by the
+# invocation: every round count, check weight, logical support and ancilla
+# footprint is a function of it.
+code surface d=3
+
+params  n, bits, base, cst, N, flag
+
+define bit(e, k)               = (e >> k) % 2
+define popc(n, x)              = Σ b < n . bit(x, b)
+define maj3(u, v, w)           = w ⊕ ((u ⊕ w) * (v ⊕ w))
+define xorN(0, x, y)           = 0
+define xorN(k+1, x, y)         = xorN(k, x, y) + ((bit(x, k) ⊕ bit(y, k)) * 2^k)
+define carryAt(0, u, v, cin)   = cin
+define carryAt(k+1, u, v, cin) = maj3(carryAt(k, u, v, cin), bit(v, k), bit(u, k))
+define majWord(n, u, v, cin)   = Σ i < n . ((carryAt(i, u, v, cin) ⊕ bit(u, i)) * 2^i)
+define cmpGE(x, y)             = if y ≤ x then 1 else 0
+
+gadget ccMAJ(a, b, cw):
+  prepare |Y+> -> anc[0+0]
+  measure Z q[cw] X q[b] Z anc[0+0] -> m[0]
+  measure X anc[0+0] -> m[1]
+  when m[0]:
+    frame Z q[cw] X q[b]
+  when m[1]:
+    frame Z q[cw] X q[b]
+  frame Z q[cw]
+  prepare |Y+> -> anc[0+1]
+  measure X q[b] Z anc[0+1] -> m[2]
+  measure X anc[0+1] -> m[3]
+  when m[2]:
+    frame X q[b]
+  when m[3]:
+    frame X q[b]
+  frame X q[b]
+  prepare |Y+> -> anc[0+2]
+  measure Z q[cw] X q[a] Z anc[0+2] -> m[4]
+  measure X anc[0+2] -> m[5]
+  when m[4]:
+    frame Z q[cw] X q[a]
+  when m[5]:
+    frame Z q[cw] X q[a]
+  prepare |Y+> -> anc[0+3]
+  measure X q[a] Z anc[0+3] -> m[6]
+  measure X anc[0+3] -> m[7]
+  when m[6]:
+    frame X q[a]
+  when m[7]:
+    frame X q[a]
+  frame X q[a]
+  prepare |Y+> -> anc[0+4]
+  measure Z q[cw] Z anc[0+4] -> m[8]
+  measure X anc[0+4] -> m[9]
+  when m[8]:
+    frame Z q[cw]
+  when m[9]:
+    frame Z q[cw]
+  prepare |Y+> -> anc[0+5]
+  measure X q[cw] Z anc[0+5] -> m[10]
+  measure X anc[0+5] -> m[11]
+  when m[10]:
+    frame X q[cw]
+  when m[11]:
+    frame X q[cw]
+  frame Z q[cw]
+  prepare |T> -> anc[0+6]
+  measure Z q[a] Z anc[0+6] -> m[12]
+  measure X anc[0+6] -> m[13]
+  when m[13]:
+    frame Z q[a]
+  when m[12]:
+    prepare |Y+> -> anc[0+6+1]
+    measure Z q[a] Z anc[0+6+1] -> m[14]
+    measure X anc[0+6+1] -> m[15]
+    when m[14]:
+      frame Z q[a]
+    when m[15]:
+      frame Z q[a]
+  prepare |T> -> anc[0+9]
+  measure Z q[b] Z anc[0+9] -> m[16]
+  measure X anc[0+9] -> m[17]
+  when m[17]:
+    frame Z q[b]
+  when m[16]:
+    prepare |Y+> -> anc[0+9+1]
+    measure Z q[b] Z anc[0+9+1] -> m[18]
+    measure X anc[0+9+1] -> m[19]
+    when m[18]:
+      frame Z q[b]
+    when m[19]:
+      frame Z q[b]
+  prepare |T> -> anc[0+12]
+  measure Z q[cw] Z anc[0+12] -> m[20]
+  measure X anc[0+12] -> m[21]
+  when m[21]:
+    frame Z q[cw]
+  when m[20]:
+    prepare |Y+> -> anc[0+12+1]
+    measure Z q[cw] Z anc[0+12+1] -> m[22]
+    measure X anc[0+12+1] -> m[23]
+    when m[22]:
+      frame Z q[cw]
+    when m[23]:
+      frame Z q[cw]
+  prepare |T> -> anc[0+15]
+  measure Z q[a] Z q[b] Z anc[0+15] -> m[24]
+  measure X anc[0+15] -> m[25]
+  when m[25]:
+    frame Z q[a] Z q[b]
+  when m[24]:
+    prepare |Y+> -> anc[0+15+1]
+    measure Z q[a] Z q[b] Z anc[0+15+1] -> m[26]
+    measure X anc[0+15+1] -> m[27]
+    when m[26]:
+      frame Z q[a] Z q[b]
+    when m[27]:
+      frame Z q[a] Z q[b]
+  prepare |Y+> -> anc[0+15+2]
+  measure Z q[a] Z q[b] Z anc[0+15+2] -> m[28]
+  measure X anc[0+15+2] -> m[29]
+  when m[28]:
+    frame Z q[a] Z q[b]
+  when m[29]:
+    frame Z q[a] Z q[b]
+  frame Z q[a] Z q[b]
+  prepare |T> -> anc[0+18]
+  measure Z q[a] Z q[cw] Z anc[0+18] -> m[30]
+  measure X anc[0+18] -> m[31]
+  when m[31]:
+    frame Z q[a] Z q[cw]
+  when m[30]:
+    prepare |Y+> -> anc[0+18+1]
+    measure Z q[a] Z q[cw] Z anc[0+18+1] -> m[32]
+    measure X anc[0+18+1] -> m[33]
+    when m[32]:
+      frame Z q[a] Z q[cw]
+    when m[33]:
+      frame Z q[a] Z q[cw]
+  prepare |Y+> -> anc[0+18+2]
+  measure Z q[a] Z q[cw] Z anc[0+18+2] -> m[34]
+  measure X anc[0+18+2] -> m[35]
+  when m[34]:
+    frame Z q[a] Z q[cw]
+  when m[35]:
+    frame Z q[a] Z q[cw]
+  frame Z q[a] Z q[cw]
+  prepare |T> -> anc[0+21]
+  measure Z q[b] Z q[cw] Z anc[0+21] -> m[36]
+  measure X anc[0+21] -> m[37]
+  when m[37]:
+    frame Z q[b] Z q[cw]
+  when m[36]:
+    prepare |Y+> -> anc[0+21+1]
+    measure Z q[b] Z q[cw] Z anc[0+21+1] -> m[38]
+    measure X anc[0+21+1] -> m[39]
+    when m[38]:
+      frame Z q[b] Z q[cw]
+    when m[39]:
+      frame Z q[b] Z q[cw]
+  prepare |Y+> -> anc[0+21+2]
+  measure Z q[b] Z q[cw] Z anc[0+21+2] -> m[40]
+  measure X anc[0+21+2] -> m[41]
+  when m[40]:
+    frame Z q[b] Z q[cw]
+  when m[41]:
+    frame Z q[b] Z q[cw]
+  frame Z q[b] Z q[cw]
+  prepare |T> -> anc[0+24]
+  measure Z q[a] Z q[b] Z q[cw] Z anc[0+24] -> m[42]
+  measure X anc[0+24] -> m[43]
+  when m[43]:
+    frame Z q[a] Z q[b] Z q[cw]
+  when m[42]:
+    prepare |Y+> -> anc[0+24+1]
+    measure Z q[a] Z q[b] Z q[cw] Z anc[0+24+1] -> m[44]
+    measure X anc[0+24+1] -> m[45]
+    when m[44]:
+      frame Z q[a] Z q[b] Z q[cw]
+    when m[45]:
+      frame Z q[a] Z q[b] Z q[cw]
+  prepare |Y+> -> anc[0+27]
+  measure X q[cw] Z anc[0+27] -> m[46]
+  measure X anc[0+27] -> m[47]
+  when m[46]:
+    frame X q[cw]
+  when m[47]:
+    frame X q[cw]
+  prepare |Y+> -> anc[0+28]
+  measure Z q[cw] Z anc[0+28] -> m[48]
+  measure X anc[0+28] -> m[49]
+  when m[48]:
+    frame Z q[cw]
+  when m[49]:
+    frame Z q[cw]
+
+gadget ccUMA(a, b, cw):
+  prepare |Y+> -> anc[0+0]
+  measure Z q[cw] Z anc[0+0] -> m[0]
+  measure X anc[0+0] -> m[1]
+  when m[0]:
+    frame Z q[cw]
+  when m[1]:
+    frame Z q[cw]
+  prepare |Y+> -> anc[0+1]
+  measure X q[cw] Z anc[0+1] -> m[2]
+  measure X anc[0+1] -> m[3]
+  when m[2]:
+    frame X q[cw]
+  when m[3]:
+    frame X q[cw]
+  frame Z q[cw]
+  prepare |T> -> anc[0+2]
+  measure Z q[a] Z anc[0+2] -> m[4]
+  measure X anc[0+2] -> m[5]
+  when m[5]:
+    frame Z q[a]
+  when m[4]:
+    prepare |Y+> -> anc[0+2+1]
+    measure Z q[a] Z anc[0+2+1] -> m[6]
+    measure X anc[0+2+1] -> m[7]
+    when m[6]:
+      frame Z q[a]
+    when m[7]:
+      frame Z q[a]
+  prepare |T> -> anc[0+5]
+  measure Z q[b] Z anc[0+5] -> m[8]
+  measure X anc[0+5] -> m[9]
+  when m[9]:
+    frame Z q[b]
+  when m[8]:
+    prepare |Y+> -> anc[0+5+1]
+    measure Z q[b] Z anc[0+5+1] -> m[10]
+    measure X anc[0+5+1] -> m[11]
+    when m[10]:
+      frame Z q[b]
+    when m[11]:
+      frame Z q[b]
+  prepare |T> -> anc[0+8]
+  measure Z q[cw] Z anc[0+8] -> m[12]
+  measure X anc[0+8] -> m[13]
+  when m[13]:
+    frame Z q[cw]
+  when m[12]:
+    prepare |Y+> -> anc[0+8+1]
+    measure Z q[cw] Z anc[0+8+1] -> m[14]
+    measure X anc[0+8+1] -> m[15]
+    when m[14]:
+      frame Z q[cw]
+    when m[15]:
+      frame Z q[cw]
+  prepare |T> -> anc[0+11]
+  measure Z q[a] Z q[b] Z anc[0+11] -> m[16]
+  measure X anc[0+11] -> m[17]
+  when m[17]:
+    frame Z q[a] Z q[b]
+  when m[16]:
+    prepare |Y+> -> anc[0+11+1]
+    measure Z q[a] Z q[b] Z anc[0+11+1] -> m[18]
+    measure X anc[0+11+1] -> m[19]
+    when m[18]:
+      frame Z q[a] Z q[b]
+    when m[19]:
+      frame Z q[a] Z q[b]
+  prepare |Y+> -> anc[0+11+2]
+  measure Z q[a] Z q[b] Z anc[0+11+2] -> m[20]
+  measure X anc[0+11+2] -> m[21]
+  when m[20]:
+    frame Z q[a] Z q[b]
+  when m[21]:
+    frame Z q[a] Z q[b]
+  frame Z q[a] Z q[b]
+  prepare |T> -> anc[0+14]
+  measure Z q[a] Z q[cw] Z anc[0+14] -> m[22]
+  measure X anc[0+14] -> m[23]
+  when m[23]:
+    frame Z q[a] Z q[cw]
+  when m[22]:
+    prepare |Y+> -> anc[0+14+1]
+    measure Z q[a] Z q[cw] Z anc[0+14+1] -> m[24]
+    measure X anc[0+14+1] -> m[25]
+    when m[24]:
+      frame Z q[a] Z q[cw]
+    when m[25]:
+      frame Z q[a] Z q[cw]
+  prepare |Y+> -> anc[0+14+2]
+  measure Z q[a] Z q[cw] Z anc[0+14+2] -> m[26]
+  measure X anc[0+14+2] -> m[27]
+  when m[26]:
+    frame Z q[a] Z q[cw]
+  when m[27]:
+    frame Z q[a] Z q[cw]
+  frame Z q[a] Z q[cw]
+  prepare |T> -> anc[0+17]
+  measure Z q[b] Z q[cw] Z anc[0+17] -> m[28]
+  measure X anc[0+17] -> m[29]
+  when m[29]:
+    frame Z q[b] Z q[cw]
+  when m[28]:
+    prepare |Y+> -> anc[0+17+1]
+    measure Z q[b] Z q[cw] Z anc[0+17+1] -> m[30]
+    measure X anc[0+17+1] -> m[31]
+    when m[30]:
+      frame Z q[b] Z q[cw]
+    when m[31]:
+      frame Z q[b] Z q[cw]
+  prepare |Y+> -> anc[0+17+2]
+  measure Z q[b] Z q[cw] Z anc[0+17+2] -> m[32]
+  measure X anc[0+17+2] -> m[33]
+  when m[32]:
+    frame Z q[b] Z q[cw]
+  when m[33]:
+    frame Z q[b] Z q[cw]
+  frame Z q[b] Z q[cw]
+  prepare |T> -> anc[0+20]
+  measure Z q[a] Z q[b] Z q[cw] Z anc[0+20] -> m[34]
+  measure X anc[0+20] -> m[35]
+  when m[35]:
+    frame Z q[a] Z q[b] Z q[cw]
+  when m[34]:
+    prepare |Y+> -> anc[0+20+1]
+    measure Z q[a] Z q[b] Z q[cw] Z anc[0+20+1] -> m[36]
+    measure X anc[0+20+1] -> m[37]
+    when m[36]:
+      frame Z q[a] Z q[b] Z q[cw]
+    when m[37]:
+      frame Z q[a] Z q[b] Z q[cw]
+  prepare |Y+> -> anc[0+23]
+  measure X q[cw] Z anc[0+23] -> m[38]
+  measure X anc[0+23] -> m[39]
+  when m[38]:
+    frame X q[cw]
+  when m[39]:
+    frame X q[cw]
+  prepare |Y+> -> anc[0+24]
+  measure Z q[cw] X q[a] Z anc[0+24] -> m[40]
+  measure X anc[0+24] -> m[41]
+  when m[40]:
+    frame Z q[cw] X q[a]
+  when m[41]:
+    frame Z q[cw] X q[a]
+  prepare |Y+> -> anc[0+25]
+  measure X q[a] Z anc[0+25] -> m[42]
+  measure X anc[0+25] -> m[43]
+  when m[42]:
+    frame X q[a]
+  when m[43]:
+    frame X q[a]
+  frame X q[a]
+  prepare |Y+> -> anc[0+26]
+  measure Z q[a] X q[b] Z anc[0+26] -> m[44]
+  measure X anc[0+26] -> m[45]
+  when m[44]:
+    frame Z q[a] X q[b]
+  when m[45]:
+    frame Z q[a] X q[b]
+  prepare |Y+> -> anc[0+27]
+  measure Z q[a] Z anc[0+27] -> m[46]
+  measure X anc[0+27] -> m[47]
+  when m[46]:
+    frame Z q[a]
+  when m[47]:
+    frame Z q[a]
+  frame Z q[a]
+  prepare |Y+> -> anc[0+28]
+  measure X q[b] Z anc[0+28] -> m[48]
+  measure X anc[0+28] -> m[49]
+  when m[48]:
+    frame X q[b]
+  when m[49]:
+    frame X q[b]
+  frame X q[b]
+
+gadget ccMAJinv(a, b, cw):
+  prepare |Y+> -> anc[0+0]
+  measure Z q[cw] Z anc[0+0] -> m[0]
+  measure X anc[0+0] -> m[1]
+  when m[0]:
+    frame Z q[cw]
+  when m[1]:
+    frame Z q[cw]
+  prepare |Y+> -> anc[0+1]
+  measure X q[cw] Z anc[0+1] -> m[2]
+  measure X anc[0+1] -> m[3]
+  when m[2]:
+    frame X q[cw]
+  when m[3]:
+    frame X q[cw]
+  frame Z q[cw]
+  prepare |T> -> anc[0+2]
+  measure Z q[a] Z anc[0+2] -> m[4]
+  measure X anc[0+2] -> m[5]
+  when m[5]:
+    frame Z q[a]
+  when m[4]:
+    prepare |Y+> -> anc[0+2+1]
+    measure Z q[a] Z anc[0+2+1] -> m[6]
+    measure X anc[0+2+1] -> m[7]
+    when m[6]:
+      frame Z q[a]
+    when m[7]:
+      frame Z q[a]
+  prepare |T> -> anc[0+5]
+  measure Z q[b] Z anc[0+5] -> m[8]
+  measure X anc[0+5] -> m[9]
+  when m[9]:
+    frame Z q[b]
+  when m[8]:
+    prepare |Y+> -> anc[0+5+1]
+    measure Z q[b] Z anc[0+5+1] -> m[10]
+    measure X anc[0+5+1] -> m[11]
+    when m[10]:
+      frame Z q[b]
+    when m[11]:
+      frame Z q[b]
+  prepare |T> -> anc[0+8]
+  measure Z q[cw] Z anc[0+8] -> m[12]
+  measure X anc[0+8] -> m[13]
+  when m[13]:
+    frame Z q[cw]
+  when m[12]:
+    prepare |Y+> -> anc[0+8+1]
+    measure Z q[cw] Z anc[0+8+1] -> m[14]
+    measure X anc[0+8+1] -> m[15]
+    when m[14]:
+      frame Z q[cw]
+    when m[15]:
+      frame Z q[cw]
+  prepare |T> -> anc[0+11]
+  measure Z q[a] Z q[b] Z anc[0+11] -> m[16]
+  measure X anc[0+11] -> m[17]
+  when m[17]:
+    frame Z q[a] Z q[b]
+  when m[16]:
+    prepare |Y+> -> anc[0+11+1]
+    measure Z q[a] Z q[b] Z anc[0+11+1] -> m[18]
+    measure X anc[0+11+1] -> m[19]
+    when m[18]:
+      frame Z q[a] Z q[b]
+    when m[19]:
+      frame Z q[a] Z q[b]
+  prepare |Y+> -> anc[0+11+2]
+  measure Z q[a] Z q[b] Z anc[0+11+2] -> m[20]
+  measure X anc[0+11+2] -> m[21]
+  when m[20]:
+    frame Z q[a] Z q[b]
+  when m[21]:
+    frame Z q[a] Z q[b]
+  frame Z q[a] Z q[b]
+  prepare |T> -> anc[0+14]
+  measure Z q[a] Z q[cw] Z anc[0+14] -> m[22]
+  measure X anc[0+14] -> m[23]
+  when m[23]:
+    frame Z q[a] Z q[cw]
+  when m[22]:
+    prepare |Y+> -> anc[0+14+1]
+    measure Z q[a] Z q[cw] Z anc[0+14+1] -> m[24]
+    measure X anc[0+14+1] -> m[25]
+    when m[24]:
+      frame Z q[a] Z q[cw]
+    when m[25]:
+      frame Z q[a] Z q[cw]
+  prepare |Y+> -> anc[0+14+2]
+  measure Z q[a] Z q[cw] Z anc[0+14+2] -> m[26]
+  measure X anc[0+14+2] -> m[27]
+  when m[26]:
+    frame Z q[a] Z q[cw]
+  when m[27]:
+    frame Z q[a] Z q[cw]
+  frame Z q[a] Z q[cw]
+  prepare |T> -> anc[0+17]
+  measure Z q[b] Z q[cw] Z anc[0+17] -> m[28]
+  measure X anc[0+17] -> m[29]
+  when m[29]:
+    frame Z q[b] Z q[cw]
+  when m[28]:
+    prepare |Y+> -> anc[0+17+1]
+    measure Z q[b] Z q[cw] Z anc[0+17+1] -> m[30]
+    measure X anc[0+17+1] -> m[31]
+    when m[30]:
+      frame Z q[b] Z q[cw]
+    when m[31]:
+      frame Z q[b] Z q[cw]
+  prepare |Y+> -> anc[0+17+2]
+  measure Z q[b] Z q[cw] Z anc[0+17+2] -> m[32]
+  measure X anc[0+17+2] -> m[33]
+  when m[32]:
+    frame Z q[b] Z q[cw]
+  when m[33]:
+    frame Z q[b] Z q[cw]
+  frame Z q[b] Z q[cw]
+  prepare |T> -> anc[0+20]
+  measure Z q[a] Z q[b] Z q[cw] Z anc[0+20] -> m[34]
+  measure X anc[0+20] -> m[35]
+  when m[35]:
+    frame Z q[a] Z q[b] Z q[cw]
+  when m[34]:
+    prepare |Y+> -> anc[0+20+1]
+    measure Z q[a] Z q[b] Z q[cw] Z anc[0+20+1] -> m[36]
+    measure X anc[0+20+1] -> m[37]
+    when m[36]:
+      frame Z q[a] Z q[b] Z q[cw]
+    when m[37]:
+      frame Z q[a] Z q[b] Z q[cw]
+  prepare |Y+> -> anc[0+23]
+  measure X q[cw] Z anc[0+23] -> m[38]
+  measure X anc[0+23] -> m[39]
+  when m[38]:
+    frame X q[cw]
+  when m[39]:
+    frame X q[cw]
+  prepare |Y+> -> anc[0+24]
+  measure Z q[cw] X q[a] Z anc[0+24] -> m[40]
+  measure X anc[0+24] -> m[41]
+  when m[40]:
+    frame Z q[cw] X q[a]
+  when m[41]:
+    frame Z q[cw] X q[a]
+  prepare |Y+> -> anc[0+25]
+  measure X q[a] Z anc[0+25] -> m[42]
+  measure X anc[0+25] -> m[43]
+  when m[42]:
+    frame X q[a]
+  when m[43]:
+    frame X q[a]
+  frame X q[a]
+  prepare |Y+> -> anc[0+26]
+  measure Z q[cw] X q[b] Z anc[0+26] -> m[44]
+  measure X anc[0+26] -> m[45]
+  when m[44]:
+    frame Z q[cw] X q[b]
+  when m[45]:
+    frame Z q[cw] X q[b]
+  prepare |Y+> -> anc[0+27]
+  measure Z q[cw] Z anc[0+27] -> m[46]
+  measure X anc[0+27] -> m[47]
+  when m[46]:
+    frame Z q[cw]
+  when m[47]:
+    frame Z q[cw]
+  frame Z q[cw]
+  prepare |Y+> -> anc[0+28]
+  measure X q[b] Z anc[0+28] -> m[48]
+  measure X anc[0+28] -> m[49]
+  when m[48]:
+    frame X q[b]
+  when m[49]:
+    frame X q[b]
+  frame X q[b]
+
+gadget ccMajChain(n, base):
+  for 0 <= k < n headfirst:
+    ccMAJ(base+2·k, base+2·k+1, base+2·k+2) @ id()
+
+gadget ccUmaChainRev(n, base):
+  for n > k >= 0:
+    ccUMA(base+2·k, base+2·k+1, base+2·k+2) @ id()
+
+gadget ccMajChainInv(n, base):
+  for n > k >= 0:
+    ccMAJinv(base+2·k, base+2·k+1, base+2·k+2) @ id()
+
+gadget ccAdder(n, base):
+  ccMajChain(n, base) @ id()
+  ccUmaChainRev(n, base) @ id()
+
+gadget ccPrepareConstRead(bits, base, cst):
+  for 0 <= b < bits:
+    if (cst >> b) % 2 = 1:
+      frame X q[base+2·b+2]
+
+gadget ccAddConst(bits, base, cst):
+  ccPrepareConstRead(bits, base, cst) @ id()
+  ccAdder(bits, base) @ id()
+  ccPrepareConstRead(bits, base, cst) @ id()
+
+gadget ccSubConst(bits, base, N):
+  ccAddConst(bits, base, 2^(bits)-N) @ id()
+
+gadget ccCompareConstForward(bits, base, N):
+  ccPrepareConstRead(bits, base, 2^(bits)-N) @ id()
+  ccMajChain(bits, base) @ id()
+
+gadget ccSubConstReverseOnly(bits, base, N):
+  ccUmaChainRev(bits, base) @ id()
+  ccPrepareConstRead(bits, base, 2^(bits)-N) @ id()
+
+gadget ccCompareConst(bits, base, N, flag):
+  ccCompareConstForward(bits, base, N) @ id()
+  prepare |Y+> -> anc[0+0+0]
+  measure Z q[base+2·bits] X q[flag] Z anc[0+0+0] -> m[0]
+  measure X anc[0+0+0] -> m[1]
+  when m[0]:
+    frame Z q[base+2·bits] X q[flag]
+  when m[1]:
+    frame Z q[base+2·bits] X q[flag]
+  prepare |Y+> -> anc[0+0+1]
+  measure Z q[base+2·bits] Z anc[0+0+1] -> m[2]
+  measure X anc[0+0+1] -> m[3]
+  when m[2]:
+    frame Z q[base+2·bits]
+  when m[3]:
+    frame Z q[base+2·bits]
+  frame Z q[base+2·bits]
+  prepare |Y+> -> anc[0+0+2]
+  measure X q[flag] Z anc[0+0+2] -> m[4]
+  measure X anc[0+0+2] -> m[5]
+  when m[4]:
+    frame X q[flag]
+  when m[5]:
+    frame X q[flag]
+  frame X q[flag]
+  ccMajChainInv(bits, base) @ id()
+  ccPrepareConstRead(bits, base, 2^(bits)-N) @ id()
+
+gadget ccPrepareMaskedConstRead(bits, base, cst, ctl):
+  for 0 <= b < bits:
+    if (cst >> b) % 2 = 1:
+      prepare |Y+> -> anc[0+0+b·3+0+0]
+      measure Z q[ctl] X q[base+2·b+2] Z anc[0+0+b·3+0+0] -> m[b·6]
+      measure X anc[0+0+b·3+0+0] -> m[b·6+1]
+      when m[b·6]:
+        frame Z q[ctl] X q[base+2·b+2]
+      when m[b·6+1]:
+        frame Z q[ctl] X q[base+2·b+2]
+      prepare |Y+> -> anc[0+0+b·3+0+1]
+      measure Z q[ctl] Z anc[0+0+b·3+0+1] -> m[b·6+2]
+      measure X anc[0+0+b·3+0+1] -> m[b·6+2+1]
+      when m[b·6+2]:
+        frame Z q[ctl]
+      when m[b·6+2+1]:
+        frame Z q[ctl]
+      frame Z q[ctl]
+      prepare |Y+> -> anc[0+0+b·3+0+2]
+      measure X q[base+2·b+2] Z anc[0+0+b·3+0+2] -> m[b·6+4]
+      measure X anc[0+0+b·3+0+2] -> m[b·6+4+1]
+      when m[b·6+4]:
+        frame X q[base+2·b+2]
+      when m[b·6+4+1]:
+        frame X q[base+2·b+2]
+      frame X q[base+2·b+2]
+
+gadget ccCondAdd(bits, base, cst, ctl):
+  ccPrepareMaskedConstRead(bits, base, cst, ctl) @ id()
+  ccAdder(bits, base) @ id()
+  ccPrepareMaskedConstRead(bits, base, cst, ctl) @ id()
+
+gadget ccCondSub(bits, base, N, ctl):
+  ccCondAdd(bits, base, 2^(bits)-N, ctl) @ id()
+
+gadget ccCtrlCompareConst(bits, base, cst, ctl, flag):
+  ccPrepareMaskedConstRead(bits, base, 2^(bits)-cst, ctl) @ id()
+  ccMajChain(bits, base) @ id()
+  prepare |Y+> -> anc[0+0+0+0]
+  measure Z q[base+2·bits] X q[flag] Z anc[0+0+0+0] -> m[0]
+  measure X anc[0+0+0+0] -> m[1]
+  when m[0]:
+    frame Z q[base+2·bits] X q[flag]
+  when m[1]:
+    frame Z q[base+2·bits] X q[flag]
+  prepare |Y+> -> anc[0+0+0+1]
+  measure Z q[base+2·bits] Z anc[0+0+0+1] -> m[2]
+  measure X anc[0+0+0+1] -> m[3]
+  when m[2]:
+    frame Z q[base+2·bits]
+  when m[3]:
+    frame Z q[base+2·bits]
+  frame Z q[base+2·bits]
+  prepare |Y+> -> anc[0+0+0+2]
+  measure X q[flag] Z anc[0+0+0+2] -> m[4]
+  measure X anc[0+0+0+2] -> m[5]
+  when m[4]:
+    frame X q[flag]
+  when m[5]:
+    frame X q[flag]
+  frame X q[flag]
+  ccMajChainInv(bits, base) @ id()
+  ccPrepareMaskedConstRead(bits, base, 2^(bits)-cst, ctl) @ id()
+
+gadget ccCtrlModAddConst(bits, base, N, cst, ctl, flag):
+  if not cst = 0:
+    ccCondAdd(bits, base, cst, ctl) @ id()
+    ccCompareConst(bits, base, N, flag) @ id()
+    ccCondSub(bits, base, N, flag) @ id()
+    ccCtrlCompareConst(bits, base, cst, ctl, flag) @ id()
+    prepare |Y+> -> anc[0+0+0+0+0+0+0]
+    measure Z q[ctl] X q[flag] Z anc[0+0+0+0+0+0+0] -> m[0]
+    measure X anc[0+0+0+0+0+0+0] -> m[1]
+    when m[0]:
+      frame Z q[ctl] X q[flag]
+    when m[1]:
+      frame Z q[ctl] X q[flag]
+    prepare |Y+> -> anc[0+0+0+0+0+0+1]
+    measure Z q[ctl] Z anc[0+0+0+0+0+0+1] -> m[2]
+    measure X anc[0+0+0+0+0+0+1] -> m[3]
+    when m[2]:
+      frame Z q[ctl]
+    when m[3]:
+      frame Z q[ctl]
+    frame Z q[ctl]
+    prepare |Y+> -> anc[0+0+0+0+0+0+2]
+    measure X q[flag] Z anc[0+0+0+0+0+0+2] -> m[4]
+    measure X anc[0+0+0+0+0+0+2] -> m[5]
+    when m[4]:
+      frame X q[flag]
+    when m[5]:
+      frame X q[flag]
+    frame X q[flag]
+
+gadget ccBoundedReduce(bits, base, M, flag):
+  ccCompareConst(bits, base, M, flag) @ id()
+  ccCondSub(bits, base, M, flag) @ id()
+  ccCompareConst(bits, base, M, flag) @ id()
+
+gadget ccModAddSkeleton(bits, base, N, cst, flag):
+  ccAddConst(bits, base, cst) @ id()
+  ccCompareConst(bits, base, N, flag) @ id()
+
+gadget ccModAddDirty(bits, base, N, cst, flag):
+  ccAddConst(bits, base, cst) @ id()
+  ccCompareConst(bits, base, N, flag) @ id()
+  ccCondSub(bits, base, N, flag) @ id()
+
+gadget ccModAddClean(bits, base, N, cst, flag):
+  ccModAddDirty(bits, base, N, cst, flag) @ id()
+  ccCompareConst(bits, base, cst, flag) @ id()
+  frame X q[flag]
+
+gadget ccModAddCleanGate(bits, N, cst):
+  if not cst = 0:
+    ccModAddClean(bits, 2, N, cst, 1) @ id()
+
+
+spec ccMAJ:
+  ∀ u < 2 . ∀ v < 2 . ∀ w < 2 .
+  requires   a ≠ b  ∧  a ≠ cw  ∧  b ≠ cw
+  ∧  a < dim  ∧  b < dim  ∧  cw < dim
+  assumes    {{ |u⟩_q[a] ⊗ |v⟩_q[b] ⊗ |w⟩_q[cw] }}
+  ensures    {{ |u ⊕ w⟩_q[a] ⊗ |v ⊕ w⟩_q[b] ⊗ |maj3(u, v, w)⟩_q[cw] }}
+  outcomes   none
+  resource   { meas: 50, frame: 50, magicT: 7, synthEps: 0 }
+
+spec ccUMA:
+  ∀ u < 2 . ∀ v < 2 . ∀ w < 2 .
+  requires   a ≠ b  ∧  a ≠ cw  ∧  b ≠ cw
+  ∧  a < dim  ∧  b < dim  ∧  cw < dim
+  assumes    {{ |u⟩_q[a] ⊗ |v⟩_q[b] ⊗ |w⟩_q[cw] }}
+  ensures    {{ |u ⊕ (w ⊕ (u * v))⟩_q[a]
+  ⊗ |v ⊕ (u ⊕ (w ⊕ (u * v)))⟩_q[b]
+  ⊗ |w ⊕ (u * v)⟩_q[cw] }}
+  outcomes   none
+  resource   { meas: 50, frame: 50, magicT: 7, synthEps: 0 }
+
+spec ccMAJinv:
+  ∀ u < 2 . ∀ v < 2 . ∀ w < 2 .
+  requires   a ≠ b  ∧  a ≠ cw  ∧  b ≠ cw
+  ∧  a < dim  ∧  b < dim  ∧  cw < dim
+  assumes    {{ |u⟩_q[a] ⊗ |v⟩_q[b] ⊗ |w⟩_q[cw] }}
+  ensures    {{ |u ⊕ (w ⊕ (u * v))⟩_q[a]
+  ⊗ |v ⊕ (w ⊕ (u * v))⟩_q[b]
+  ⊗ |w ⊕ (u * v)⟩_q[cw] }}
+  outcomes   none
+  resource   { meas: 50, frame: 50, magicT: 7, synthEps: 0 }
+
+spec ccMajChain:
+  ∀ u < 2^n . ∀ v < 2^n .
+  requires   0 < n  ∧  base + (2 * n) + 1 ≤ dim
+  assumes    {{ |0⟩_q[base] ⊗ |v⟩_q[base+1, base + (2 * n) : 2)
+  ⊗ |u⟩_q[base+2, base + (2 * n) + 1 : 2) }}
+  ensures    {{ |majWord(n, u, v, 0)⟩_q[base, base + (2 * n) : 2)
+  ⊗ |xorN(n, u, v)⟩_q[base+1, base + (2 * n) : 2)
+  ⊗ |carryAt(n, u, v, 0)⟩_q[base + (2 * n)] }}
+  outcomes   none
+  resource   { meas: n·50, frame: n·50, magicT: n·7, synthEps: 0 }
+
+spec ccUmaChainRev:
+  ∀ u < 2^n . ∀ v < 2^n .
+  requires   0 < n  ∧  base + (2 * n) + 1 ≤ dim
+  assumes    {{ |majWord(n, u, v, 0)⟩_q[base, base + (2 * n) : 2)
+  ⊗ |xorN(n, u, v)⟩_q[base+1, base + (2 * n) : 2)
+  ⊗ |carryAt(n, u, v, 0)⟩_q[base + (2 * n)] }}
+  ensures    {{ |0⟩_q[base] ⊗ |(u + v) % 2^n⟩_q[base+1, base + (2 * n) : 2)
+  ⊗ |u⟩_q[base+2, base + (2 * n) + 1 : 2) }}
+  outcomes   none
+  resource   { meas: n·50, frame: n·50, magicT: n·7, synthEps: 0 }
+
+spec ccMajChainInv:
+  ∀ u < 2^n . ∀ v < 2^n .
+  requires   0 < n  ∧  base + (2 * n) + 1 ≤ dim
+  assumes    {{ |majWord(n, u, v, 0)⟩_q[base, base + (2 * n) : 2)
+  ⊗ |xorN(n, u, v)⟩_q[base+1, base + (2 * n) : 2)
+  ⊗ |carryAt(n, u, v, 0)⟩_q[base + (2 * n)] }}
+  ensures    {{ |0⟩_q[base] ⊗ |v⟩_q[base+1, base + (2 * n) : 2)
+  ⊗ |u⟩_q[base+2, base + (2 * n) + 1 : 2) }}
+  outcomes   none
+  resource   { meas: n·50, frame: n·50, magicT: n·7, synthEps: 0 }
+
+spec ccAdder:
+  ∀ u < 2^n . ∀ v < 2^n .
+  requires   0 < n  ∧  base + (2 * n) + 1 ≤ dim
+  assumes    {{ |0⟩_q[base] ⊗ |v⟩_q[base+1, base + (2 * n) : 2)
+  ⊗ |u⟩_q[base+2, base + (2 * n) + 1 : 2) }}
+  ensures    {{ |0⟩_q[base] ⊗ |(u + v) % 2^n⟩_q[base+1, base + (2 * n) : 2)
+  ⊗ |u⟩_q[base+2, base + (2 * n) + 1 : 2) }}
+  outcomes   none
+  resource   { meas: n·50+n·50, frame: n·50+n·50, magicT: n·7+n·7, synthEps: 0 }
+
+spec ccPrepareConstRead:
+  ∀ u < 2^bits .
+  requires   0 < bits  ∧  base + (2 * bits) + 1 ≤ dim
+  assumes    {{ |u⟩_q[base+2, base + (2 * bits) + 1 : 2) }}
+  ensures    {{ |xorN(bits, u, cst)⟩_q[base+2, base + (2 * bits) + 1 : 2) }}
+  outcomes   none
+  resource   { meas: 0, frame: bits, magicT: 0, synthEps: 0 }
+
+spec ccAddConst:
+  ∀ x < 2^bits .
+  requires   0 < bits  ∧  cst < 2^bits  ∧  base + (2 * bits) + 1 ≤ dim
+  assumes    {{ |0⟩_q[base] ⊗ |x⟩_q[base+1, base + (2 * bits) : 2)
+  ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2) }}
+  ensures    {{ |0⟩_q[base] ⊗ |(x + cst) % 2^bits⟩_q[base+1, base + (2 * bits) : 2)
+  ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2) }}
+  outcomes   none
+  resource   { meas: bits·50+bits·50, frame: bits+(bits·50+bits·50+bits), magicT: bits·7+bits·7, synthEps: 0 }
+
+spec ccSubConst:
+  ∀ x < 2^bits .
+  requires   0 < bits  ∧  1 ≤ N  ∧  N ≤ 2^bits  ∧  base + (2 * bits) + 1 ≤ dim
+  assumes    {{ |0⟩_q[base] ⊗ |x⟩_q[base+1, base + (2 * bits) : 2)
+  ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2) }}
+  ensures    {{ |0⟩_q[base] ⊗ |(x + (2^bits - N)) % 2^bits⟩_q[base+1, base + (2 * bits) : 2)
+  ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2) }}
+  outcomes   none
+  resource   { meas: bits·50+bits·50, frame: bits+(bits·50+bits·50+bits), magicT: bits·7+bits·7, synthEps: 0 }
+
+spec ccCompareConstForward:
+  ∀ x < 2^bits .
+  requires   0 < bits  ∧  0 < N  ∧  N ≤ 2^bits  ∧  base + (2 * bits) + 1 ≤ dim
+  assumes    {{ |0⟩_q[base] ⊗ |x⟩_q[base+1, base + (2 * bits) : 2)
+  ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2) }}
+  ensures    {{ |majWord(bits, 2^bits - N, x, 0)⟩_q[base, base + (2 * bits) : 2)
+  ⊗ |xorN(bits, 2^bits - N, x)⟩_q[base+1, base + (2 * bits) : 2)
+  ⊗ |cmpGE(x, N)⟩_q[base + (2 * bits)] }}
+  outcomes   none
+  resource   { meas: bits·50, frame: bits+bits·50, magicT: bits·7, synthEps: 0 }
+
+spec ccSubConstReverseOnly:
+  ∀ x < 2^bits .
+  requires   0 < bits  ∧  0 < N  ∧  N ≤ 2^bits  ∧  base + (2 * bits) + 1 ≤ dim
+  assumes    {{ |majWord(bits, 2^bits - N, x, 0)⟩_q[base, base + (2 * bits) : 2)
+  ⊗ |xorN(bits, 2^bits - N, x)⟩_q[base+1, base + (2 * bits) : 2)
+  ⊗ |carryAt(bits, 2^bits - N, x, 0)⟩_q[base + (2 * bits)] }}
+  ensures    {{ |0⟩_q[base] ⊗ |(x + (2^bits - N)) % 2^bits⟩_q[base+1, base + (2 * bits) : 2)
+  ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2) }}
+  outcomes   none
+  resource   { meas: bits·50, frame: bits·50+bits, magicT: bits·7, synthEps: 0 }
+
+spec ccCompareConst:
+  ∀ x < 2^bits . ∀ f < 2 .
+  requires   0 < bits  ∧  0 < N  ∧  N ≤ 2^bits
+  ∧  base + (2 * bits) + 1 ≤ dim  ∧  flag < dim
+  ∧  flag ≠ base + (2 * bits)
+  ∧  (∀ i < bits . flag ≠ base + (2 * i) + 2)
+  assumes    {{ |0⟩_q[base] ⊗ |x⟩_q[base+1, base + (2 * bits) : 2)
+  ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2) ⊗ |f⟩_q[flag] }}
+  ensures    {{ |0⟩_q[base] ⊗ |x⟩_q[base+1, base + (2 * bits) : 2)
+  ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2)
+  ⊗ |f ⊕ cmpGE(x, N)⟩_q[flag] }}
+  outcomes   none
+  resource   { meas: bits·50+(6+bits·50), frame: bits+bits·50+(8+bits·50+bits), magicT: bits·7+bits·7, synthEps: 0 }
+
+spec ccPrepareMaskedConstRead:
+  ∀ u < 2^bits . ∀ d < 2 .
+  requires   0 < bits  ∧  base + (2 * bits) + 1 ≤ dim  ∧  ctl < dim
+  ∧  (∀ i < bits . ctl ≠ base + (2 * i) + 2)
+  assumes    {{ |u⟩_q[base+2, base + (2 * bits) + 1 : 2) ⊗ |d⟩_q[ctl] }}
+  ensures    {{ |xorN(bits, u, d * cst)⟩_q[base+2, base + (2 * bits) + 1 : 2) ⊗ |d⟩_q[ctl] }}
+  outcomes   none
+  resource   { meas: bits·6, frame: bits·8, magicT: 0, synthEps: 0 }
+
+spec ccCondAdd:
+  ∀ x < 2^bits . ∀ d < 2 .
+  requires   0 < bits  ∧  cst < 2^bits  ∧  base + (2 * bits) + 1 ≤ dim  ∧  ctl < dim
+  ∧  (∀ i < bits . ctl ≠ base + (2 * i) + 2)
+  assumes    {{ |0⟩_q[base] ⊗ |x⟩_q[base+1, base + (2 * bits) : 2)
+  ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2) ⊗ |d⟩_q[ctl] }}
+  ensures    {{ |0⟩_q[base] ⊗ |(x + (d * cst)) % 2^bits⟩_q[base+1, base + (2 * bits) : 2)
+  ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2) ⊗ |d⟩_q[ctl] }}
+  outcomes   none
+  resource   { meas: bits·6+(bits·50+bits·50+bits·6), frame: bits·8+(bits·50+bits·50+bits·8), magicT: bits·7+bits·7, synthEps: 0 }
+
+spec ccCondSub:
+  ∀ x < 2^bits . ∀ d < 2 .
+  requires   0 < bits  ∧  1 ≤ N  ∧  N ≤ 2^bits
+  ∧  base + (2 * bits) + 1 ≤ dim  ∧  ctl < dim
+  ∧  (∀ i < bits . ctl ≠ base + (2 * i) + 2)
+  assumes    {{ |0⟩_q[base] ⊗ |x⟩_q[base+1, base + (2 * bits) : 2)
+  ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2) ⊗ |d⟩_q[ctl] }}
+  ensures    {{ |0⟩_q[base]
+  ⊗ |(x + (d * (2^bits - N))) % 2^bits⟩_q[base+1, base + (2 * bits) : 2)
+  ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2) ⊗ |d⟩_q[ctl] }}
+  outcomes   none
+  resource   { meas: bits·6+(bits·50+bits·50+bits·6), frame: bits·8+(bits·50+bits·50+bits·8), magicT: bits·7+bits·7, synthEps: 0 }
+
+spec ccCtrlCompareConst:
+  ∀ x < 2^bits . ∀ d < 2 . ∀ f < 2 .
+  requires   0 < bits  ∧  0 < cst  ∧  cst ≤ 2^bits
+  ∧  base + (2 * bits) + 1 ≤ dim  ∧  ctl < dim  ∧  flag < dim
+  ∧  ctl ≠ flag  ∧  flag ≠ base + (2 * bits)
+  ∧  (∀ i < bits . ctl ≠ base + (2 * i) + 2)
+  ∧  (∀ i < bits . flag ≠ base + (2 * i) + 2)
+  assumes    {{ |0⟩_q[base] ⊗ |x⟩_q[base+1, base + (2 * bits) : 2)
+  ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2)
+  ⊗ |d⟩_q[ctl] ⊗ |f⟩_q[flag] }}
+  ensures    {{ |0⟩_q[base] ⊗ |x⟩_q[base+1, base + (2 * bits) : 2)
+  ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2)
+  ⊗ |d⟩_q[ctl] ⊗ |f ⊕ (d * cmpGE(x, cst))⟩_q[flag] }}
+  outcomes   none
+  resource   { meas: bits·6+(bits·50+(6+bits·50+bits·6)), frame: bits·8+(bits·50+(8+bits·50+bits·8)), magicT: bits·7+bits·7, synthEps: 0 }
+
+spec ccCtrlModAddConst:
+  ∀ x < N . ∀ d < 2 .
+  requires   0 < bits  ∧  0 < N  ∧  (2 * N) ≤ 2^bits  ∧  0 < cst  ∧  cst < N
+  ∧  base + (2 * bits) + 1 ≤ dim  ∧  ctl < dim  ∧  flag < dim
+  ∧  ctl ≠ flag
+  ∧  (ctl < base   ∨  base + (2 * bits) + 1 ≤ ctl)
+  ∧  (flag < base  ∨  base + (2 * bits) + 1 ≤ flag)
+  assumes    {{ |0⟩_q[base] ⊗ |x⟩_q[base+1, base + (2 * bits) : 2)
+  ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2)
+  ⊗ |d⟩_q[ctl] ⊗ |0⟩_q[flag] }}
+  ensures    {{ |0⟩_q[base] ⊗ |(x + (d * cst)) % N⟩_q[base+1, base + (2 * bits) : 2)
+  ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2)
+  ⊗ |d⟩_q[ctl] ⊗ |0⟩_q[flag] }}
+  outcomes   none
+  resource   { meas: bits·6+(bits·50+bits·50+bits·6)+(bits·50+(6+bits·50)+(bits·6+(bits·50+bits·50+bits·6)+(bits·6+(bits·50+(6+bits·50+bits·6)))))+6, frame: bits·8+(bits·50+bits·50+bits·8)+(bits+bits·50+(8+bits·50+bits)+(bits·8+(bits·50+bits·50+bits·8)+(bits·8+(bits·50+(8+bits·50+bits·8)))))+8, magicT: bits·7+bits·7+(bits·7+bits·7+(bits·7+bits·7+(bits·7+bits·7))), synthEps: 0 }
+
+spec ccBoundedReduce:
+  ∀ x < 2^bits .
+  requires   0 < bits  ∧  0 < M  ∧  M ≤ 2^bits  ∧  x < 2 * M
+  ∧  base + (2 * bits) + 1 ≤ dim  ∧  flag < dim
+  ∧  (flag < base  ∨  base + (2 * bits) + 1 ≤ flag)
+  assumes    {{ |0⟩_q[base] ⊗ |x⟩_q[base+1, base + (2 * bits) : 2)
+  ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2) ⊗ |0⟩_q[flag] }}
+  ensures    {{ |0⟩_q[base] ⊗ |x % M⟩_q[base+1, base + (2 * bits) : 2)
+  ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2)
+  ⊗ |cmpGE(x, M)⟩_q[flag] }}
+  outcomes   none
+  resource   { meas: bits·50+(6+bits·50)+(bits·6+(bits·50+bits·50+bits·6)+(bits·50+(6+bits·50))), frame: bits+bits·50+(8+bits·50+bits)+(bits·8+(bits·50+bits·50+bits·8)+(bits+bits·50+(8+bits·50+bits))), magicT: bits·7+bits·7+(bits·7+bits·7+(bits·7+bits·7)), synthEps: 0 }
+
+spec ccModAddSkeleton:
+  ∀ x < N .
+  requires   0 < bits  ∧  0 < N  ∧  (2 * N) ≤ 2^bits  ∧  cst < N
+  ∧  base + (2 * bits) + 1 ≤ dim  ∧  flag < dim
+  ∧  flag ≠ base  ∧  flag ≠ base + (2 * bits)
+  ∧  (∀ i < bits . flag ≠ base + (2 * i) + 1)
+  ∧  (∀ i < bits . flag ≠ base + (2 * i) + 2)
+  assumes    {{ |0⟩_q[base] ⊗ |x⟩_q[base+1, base + (2 * bits) : 2)
+  ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2) ⊗ |0⟩_q[flag] }}
+  ensures    {{ |0⟩_q[base] ⊗ |x + cst⟩_q[base+1, base + (2 * bits) : 2)
+  ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2)
+  ⊗ |cmpGE(x + cst, N)⟩_q[flag] }}
+  outcomes   none
+  resource   { meas: bits·50+bits·50+(bits·50+(6+bits·50)), frame: bits+(bits·50+bits·50+bits)+(bits+bits·50+(8+bits·50+bits)), magicT: bits·7+bits·7+(bits·7+bits·7), synthEps: 0 }
+
+spec ccModAddDirty:
+  ∀ x < N .
+  requires   0 < bits  ∧  0 < N  ∧  (2 * N) ≤ 2^bits  ∧  cst < N
+  ∧  base + (2 * bits) + 1 ≤ dim  ∧  flag < dim
+  ∧  flag ≠ base  ∧  flag ≠ base + (2 * bits)
+  ∧  (∀ i < bits . flag ≠ base + (2 * i) + 1)
+  ∧  (∀ i < bits . flag ≠ base + (2 * i) + 2)
+  assumes    {{ |0⟩_q[base] ⊗ |x⟩_q[base+1, base + (2 * bits) : 2)
+  ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2) ⊗ |0⟩_q[flag] }}
+  ensures    {{ |0⟩_q[base] ⊗ |(x + cst) % N⟩_q[base+1, base + (2 * bits) : 2)
+  ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2)
+  ⊗ |cmpGE(x + cst, N)⟩_q[flag] }}
+  outcomes   none
+  resource   { meas: bits·50+bits·50+(bits·50+(6+bits·50)+(bits·6+(bits·50+bits·50+bits·6))), frame: bits+(bits·50+bits·50+bits)+(bits+bits·50+(8+bits·50+bits)+(bits·8+(bits·50+bits·50+bits·8))), magicT: bits·7+bits·7+(bits·7+bits·7+(bits·7+bits·7)), synthEps: 0 }
+
+spec ccModAddClean:
+  ∀ x < N .
+  requires   0 < bits  ∧  0 < N  ∧  (2 * N) ≤ 2^bits  ∧  0 < cst  ∧  cst < N
+  ∧  base + (2 * bits) + 1 ≤ dim  ∧  flag < dim
+  ∧  flag ≠ base  ∧  flag ≠ base + (2 * bits)
+  ∧  (∀ i < bits . flag ≠ base + (2 * i) + 1)
+  ∧  (∀ i < bits . flag ≠ base + (2 * i) + 2)
+  assumes    {{ |0⟩_q[base] ⊗ |x⟩_q[base+1, base + (2 * bits) : 2)
+  ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2) ⊗ |0⟩_q[flag] }}
+  ensures    {{ |0⟩_q[base] ⊗ |(x + cst) % N⟩_q[base+1, base + (2 * bits) : 2)
+  ⊗ |0⟩_q[base+2, base + (2 * bits) + 1 : 2) ⊗ |0⟩_q[flag] }}
+  outcomes   none
+  resource   { meas: bits·50+bits·50+(bits·50+(6+bits·50)+(bits·6+(bits·50+bits·50+bits·6)))+(bits·50+(6+bits·50)), frame: bits+(bits·50+bits·50+bits)+(bits+bits·50+(8+bits·50+bits)+(bits·8+(bits·50+bits·50+bits·8)))+(bits+bits·50+(8+bits·50+bits))+1, magicT: bits·7+bits·7+(bits·7+bits·7+(bits·7+bits·7))+(bits·7+bits·7), synthEps: 0 }
+
+spec ccModAddCleanGate:
+  ∀ x < N .
+  requires   0 < bits  ∧  0 < N  ∧  (2 * N) ≤ 2^bits  ∧  0 < cst  ∧  cst < N
+  ∧  (2 * bits) + 3 ≤ dim
+  assumes    {{ |0⟩_q[2] ⊗ |x⟩_q[3, (2 * bits) + 2 : 2)
+  ⊗ |0⟩_q[4, (2 * bits) + 3 : 2) ⊗ |0⟩_q[1] }}
+  ensures    {{ |0⟩_q[2] ⊗ |(x + cst) % N⟩_q[3, (2 * bits) + 2 : 2)
+  ⊗ |0⟩_q[4, (2 * bits) + 3 : 2) ⊗ |0⟩_q[1] }}
+  outcomes   none
+  resource   { meas: bits·50+bits·50+(bits·50+(6+bits·50)+(bits·6+(bits·50+bits·50+bits·6)))+(bits·50+(6+bits·50)), frame: bits+(bits·50+bits·50+bits)+(bits+bits·50+(8+bits·50+bits)+(bits·8+(bits·50+bits·50+bits·8)))+(bits+bits·50+(8+bits·50+bits))+1, magicT: bits·7+bits·7+(bits·7+bits·7+(bits·7+bits·7))+(bits·7+bits·7), synthEps: 0 }
+
+spec program:
+  resource   { meas: 0, frame: 0, magicT: 0, synthEps: 0, bound: library-no-entry-point }

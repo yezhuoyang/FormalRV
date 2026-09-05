@@ -19,11 +19,13 @@
 -/
 import FormalRV.QParamPPM.ToCirc
 import FormalRV.QParamPPM.File
+import FormalRV.QParamSpecPPM.SourceSpecs
 
 open FormalRV.QParamPPM
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamPPM
 open FormalRV.QParamPPM.ToCirc
+open FormalRV.QParamSpecPPM.SourceSpecs
 
 /-- Every record wire a `Circ` writes, with loops UNROLLED at `env`.  ⚠ Unrolling is the point: a
 static walk sees one `measure` per site and would report perfect freshness for a loop that writes
@@ -67,7 +69,10 @@ def probeUnit (genv : PPMGadgetEnv) (nm : String) (p : QParamPPMAST) : Option (N
       some (t, d, worst)
 
 def probe (nm : String) : IO (Nat × Nat × Nat) := do
-  let txt ← try IO.FS.readFile s!"FormalRV/PPM/Examples/{nm}.qppm" catch _ => pure ""
+  -- ⚠⚠ HARDCODED `PPM/Examples/` + `catch _ => pure ""` = A UNIT THAT SILENTLY SCORES NOTHING.
+  --   The papers live under `Audit/<Paper>/` (`dstOf`); this addressed the old directory, so every
+  --   paper row in this report was either an abandoned orphan or an empty string.
+  let txt ← try IO.FS.readFile (← resolveQppm nm) catch _ => pure ""
   if txt.isEmpty then IO.println s!"  {pad nm 16} ⚠ UNREADABLE"; return (0, 0, 0)
   match Parser.parseFile txt with
   | .error _ => IO.println s!"  {pad nm 16} ⚠ REFUSED BY ITS READER"; return (0, 0, 0)
@@ -100,8 +105,8 @@ def main : IO Unit := do
   IO.println ""
   let mut bad := 0
   let mut tot := 0
-  for nm in [ "10_DJ", "20_Grover", "30_MeasAdder", "70_Gidney2025"
-            , "ex_DJ", "ex_Grover", "ex_MeasAdder", "cuccaro", "gidney", "modmult" ] do
+  -- ⚠ WAS A HAND-WRITTEN SUBSET; `corpusUnits` is the one list every gate reads.
+  for nm in corpusUnits do
     let (t, _, b) ← probe nm
     tot := tot + t; bad := bad + b
   IO.println ""

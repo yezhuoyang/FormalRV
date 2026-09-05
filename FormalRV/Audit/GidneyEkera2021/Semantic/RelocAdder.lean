@@ -4,7 +4,7 @@
   ⚠⚠ **THE MACHINERY IS SHARED.**  `relocAdder`, `relocMajChain`, `relocUmaChainRev`, `cuccaroMAJ`
   and `cuccaroUMA` are BYTE-IDENTICAL in `60_GE2021.prog` and `80_CainXu2026.prog`, and everything
   about them that does not mention a gadget table lives in
-  `FormalRV.QParamSpec.Corpus.RelocAdderBasis`.  A lowering is the ONE thing that cannot be shared —
+  `FormalRV.QParamSpec.Basis.RelocAdderBasis`.  A lowering is the ONE thing that cannot be shared —
   `elabAt geGadgets … (Circ.call "cuccaroMAJ" …)` reduces only because `geGadgets.find` computes —
   so this file is exactly the seven `rfl`s that check `60_GE2021.prog` really defines these five
   gadgets with these bodies, and nothing else.
@@ -16,7 +16,7 @@
   No `sorry`, no `axiom`, no `native_decide`.
 -/
 import FormalRV.Audit.GidneyEkera2021.Semantic.Bindings
-import FormalRV.QParamSpec.Corpus.RelocAdderBasis
+import FormalRV.QParamSpec.Basis.RelocAdderBasis
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -26,8 +26,8 @@ namespace FormalRV.Audit.GidneyEkera2021.SemanticProof
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
-open FormalRV.QParamSpec.CorpusRail
-open FormalRV.QParamSpec.CorpusRelocAdder
+open FormalRV.QParamSpec.BasisRail
+open FormalRV.QParamSpec.BasisRelocAdder
 open FormalRV.QParam (elabAt)
 open FormalRV.Framework.BaseCom
 

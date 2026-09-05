@@ -286,6 +286,41 @@ inductive QECStmt where
   the magic demand of a program is invisible at this layer and no audit can charge it — which was
   the state of affairs before, recorded in `Audit`'s header and now repaired. -/
   | magic (kind : MagicKind) (count : IdxExpr) (dst : Option Band := none)
+  /-- **THE PAULI FRAME UPDATE.**  ★ APPENDED AT THE END OF THE INDUCTIVE, NEVER IN THE MIDDLE:
+  inserting a constructor shifts the indices of everything after it, and a module compiled against
+  the older inductive then MISREADS one constructor as its neighbour.
+
+  ⚠⚠ **WHY THIS ARM HAD TO EXIST, MEASURED.**  The frame statement count across the three layers
+  was `.qppm` **2978** → `.qec` **0** → `.sysprog` **2291**.  A Pauli-frame update costs zero
+  physical operations, which is why this layer refused it — and that argument is right about COST
+  and wrong about INFORMATION.  With no frame arm the `.sysprog`'s 2291 `pauliFrameUpdate` lines
+  are not derivable from their own source: they were manufactured by the emitter from data the
+  `.qec` did not contain.
+
+  ★ It still costs ZERO in every `Kernel/Resource.lean` column — see `progCycles` etc., where it
+  is charged exactly as `skip` is.  What it carries is the OUTCOME SIGN: a measurement result must
+  be XOR'd with the symplectic commutation parity of the live frame with the measured product, and
+  dropping the frame makes every downstream outcome bit wrong by a sign with no error anywhere.
+
+  The layer ABOVE has `QecStmtS.frameUpd`; the layer BELOW has `SysOpKind.pauliFrameUpdate`.  Only
+  this one lacked it. -/
+  | frameUpd (tgt : LTarget)
+  /-- A frame update conditioned on the XOR-parity of earlier outcome slots — the image of
+  `.qppm`'s `when c[e]: frame P`.  803 of the corpus's 880 `when` bodies are frame-only, and every
+  one of them erased to `.skip` before this arm existed. -/
+  | condFrame (sel : List IdxExpr) (tgt : LTarget)
+  /-- **A PARAMETRIC ROTATION `e^{∓i(π/2^exp)·axis}`, KEPT AS AN INSTRUCTION.**
+
+  ⚠⚠ IT USED TO BE DECOMPOSED to `alloc; magic; free`, with the angle, the axis and the classical
+  synthesis band dropped and counted.  A rotation at SYMBOLIC depth has no fixed Clifford+T
+  sequence — that is the entire reason `ppmRot` exists one layer up — so the exponent IS the
+  instruction, and decomposing it discards the only thing that says which rotation this is.
+
+  ★ WHAT THIS LAYER ADDS IS `rounds`, AND IT COMES FROM THE DECLARED CODE.  The source names its
+  magic count and its two bands; it cannot name the round count, because that is a property of the
+  code the program will run on, not of the rotation. -/
+  | ppmRot (neg : Bool) (axis : LTarget) (exp magic : IdxExpr)
+           (anc : Band) (bits : Band) (rounds : IdxExpr)
   deriving Repr, Inhabited
 
 /-- **THE UNIFORM-AXIS MERGE**, retained with its former signature so every existing program is
@@ -406,6 +441,14 @@ def evalStmt (env : String → Nat) : QECStmt → QECOp
   | .release => .release
   | .decode r _ => .decode (r.eval env)
   | .magic k c _ => .magic k (c.eval env)
+  -- ★ A FRAME IS CLASSICAL: it grounds to the same `QECOp` `skip` does, which is what makes
+  --   "a frame costs zero physical operations" a FACT about the ground semantics rather than a
+  --   claim in a docstring.  The information it carries lives in the SYNTAX, for the layer below.
+  | .frameUpd _ => .frame
+  | .condFrame _ _ => .frame
+  -- ★ A rotation's ground image is its MAGIC DRAW: that is the resource the monitor arbitrates.
+  --   The angle is not a floorplan fact and the kernel has nothing to do with it.
+  | .ppmRot _ _ _ m _ _ _ => .magic .tState (m.eval env)
 
 /-! ## §5. Printing — the test of parametricity.
 
@@ -442,6 +485,12 @@ def QECStmt.pretty : QECStmt → String
   | .decode r _ => "syscall decode " ++ r.pretty
   | .magic k c _ =>
       "syscall magic " ++ (match k with | .tState => "|T>" | .cczState => "|CCZ>") ++ " x" ++ c.pretty
+  | .frameUpd t => "frame " ++ fmtTarget t
+  | .condFrame sel t =>
+      "frame on parity[" ++ String.intercalate ", " (sel.map IdxExpr.pretty) ++ "] " ++ fmtTarget t
+  | .ppmRot neg ax e m _ _ r =>
+      "ppmrot(" ++ (if neg then "-" else "") ++ "pi/2^" ++ e.pretty ++ ") " ++ fmtTarget ax
+        ++ " with " ++ m.pretty ++ " magic states rounds=" ++ r.pretty
 
 def indent (n : Nat) : String := String.mk (List.replicate (2 * n) ' ')
 

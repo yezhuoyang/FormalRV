@@ -24,7 +24,7 @@ namespace FormalRV.QParamQEC
 open FormalRV.QEC.Parametric FormalRV.QEC.Kernel FormalRV.PPM.Prog
 
 -- **THE BINDING.**  `cnotQec : QecBody` IS the parse of the file.
-qec_def cnotQec from "FormalRV/QEC/Examples/09_cnot_surface_d3.qec"
+qec_def cnotQec from "FormalRV/Examples/QECLanguage/09_cnot_surface_d3.qec"
 
 /-! ## §1. The parse has exactly the shape the file spells.
 

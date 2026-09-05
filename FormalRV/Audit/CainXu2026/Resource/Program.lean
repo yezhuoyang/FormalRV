@@ -25,14 +25,14 @@ namespace FormalRV.Audit.CainXu2026.ResourceProof
 
 -- ⚠ `Binding` is the one that carries `ctxOf`; without it `cxCtx` below elaborates to an
 --   `autoImplicit` and the whole file type-checks about nothing.  That is why
---   `autoImplicit` is OFF above — the same guard `MeasAdderGadgets.lean` sets, for the same reason.
+--   `autoImplicit` is OFF above — the same guard `FormalRV.Examples.MeasAdder.Gadgets.lean` sets, for the same reason.
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Audit.CainXu2026.ProgramProof
 open FormalRV.QParam (elabAt)
-open FormalRV.QParamSpec.CorpusRail (binWeight wgt_eq_binWeight log_eq_of_pow_le
+open FormalRV.QParamSpec.BasisRail (binWeight wgt_eq_binWeight log_eq_of_pow_le
   draperPSum draperGSum draperCSum toN_cast)
 
 /-! ## §20 ⚠⚠ **THE WHOLE-PROGRAM COLUMN `cainxu2026` — WHAT IT IS BLOCKED ON, MEASURED**
@@ -1930,6 +1930,9 @@ residue is again exactly the fourteen symbolic pricing lemmas §20 names — the
 disagreements are gone, and they are gone because the artifact line moved, not because a `requires`
 was narrowed to dodge them. -/
 
+-- Migration 2026-09-04: the following is a historical cost witness. The current top
+-- requires tSize = 2^(wExp+wMul), so its (1,2,2) values fail (the stride must be 8).
+-- See Audit.TableLayout.cx_historical_witness_rejected; the counts remain historical.
 /-- The ADMISSIBLE point.  Every `requires` conjunct holds here — see §21j's header and
     `scripts/ProbeCxAdmissiblePoint.lean`, which prints the arithmetic and layout halves. -/
 def cxProgEnvAdm : VarEnv :=
@@ -2172,6 +2175,9 @@ def zoneStrideN (we wm : Nat) : Nat :=
     `N = 3` (`three_has_no_nontrivial_factor_pair`) cannot. -/
 theorem ehDiscriminant_at_the_admissible_point : Nat.sqrt (6 * 6 - 4 * 9) = 0 := by norm_num
 
+-- Migration 2026-09-04: the following theorem checks a historical transcription,
+-- not the current parsed requires. Its old tSize equality omits wMul from the exponent.
+-- The current parsed top rejects these values by Audit.TableLayout.cx_historical_witness_rejected.
 /-- ★★★★★★ **EVERY CONJUNCT OF `spec cainxu2026`'s `requires`, AT THE ADMISSIBLE POINT, AS A
     NUMBER.**  Transcribed conjunct-for-conjunct from `80_CainXu2026.prog:315-333`, in the order
     written there, at

@@ -73,6 +73,13 @@ def stmtScan : QECStmt → SysState → Option SysState
   | .release, σ => if σ.held && !σ.merging then some ⟨false, σ.merging⟩ else none
   | .decode _ _, σ => some σ
   | .magic _ _ _, σ => some σ
+  -- ★ A FRAME IS ALWAYS PERMITTED AND CHANGES NEITHER FLAG: it takes no grant and opens no
+  --   seam.  `none` here would mean "a Pauli-frame update is a discipline violation", which it
+  --   is not — it is classical bookkeeping the kernel accepts unconditionally (`step`, .frame).
+  | .frameUpd _, σ => some σ
+  | .condFrame _ _, σ => some σ
+  -- ★ A rotation takes no grant and opens no seam: it draws magic, exactly as `.magic` does.
+  | .ppmRot .., σ => some σ
 
 /-- **THE PROGRAM SCAN.**  ★ The `forRange` arm is the whole design: a loop is well-disciplined iff
 its body returns the state it received.  No trip count appears, so the check is `O(syntax)`. -/
@@ -177,6 +184,16 @@ theorem stmtScan_of_step (M : Device) (env : String → Nat) (st : QECStmt) (s t
   | decode r =>
       simp only [evalStmt, step] at h; cases h; rfl
   | magic k c =>
+      simp only [evalStmt, step] at h; cases h; rfl
+  -- ★ THE FRAME CASES ARE THE `magic` CASE: `step` returns the state unchanged, and `stmtScan`
+  --   returns the flags unchanged, so the two agree by `rfl`.
+  | frameUpd t =>
+      simp only [evalStmt, step] at h; cases h; rfl
+  | condFrame sel t =>
+      simp only [evalStmt, step] at h; cases h; rfl
+  -- ★ A rotation grounds to `.magic`, which `step` accepts unchanged — the same shape as the
+  --   `magic` case above.
+  | ppmRot neg ax e m a b r =>
       simp only [evalStmt, step] at h; cases h; rfl
 
 /-! ## §3. ★★ THE STATIC SCAN PREDICTS THE RUNTIME FLAGS.

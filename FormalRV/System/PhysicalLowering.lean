@@ -91,7 +91,7 @@ def checkOps (d : Nat) (isX : Bool) (anc : IdxExpr) (supp : List Nat) (t : IdxEx
     { kind := kind, qubits := qs, startAt := tAt t k }
   let a : Site := Site.ancAt anc
   let ds : List Site := supp.map (fun q => Site.dataAt (.lit q))
-  let k1 := Compile.opHoldA d 1 .allocAncilla
+  let k1 := Compile.opHoldA d 1 (.requestAncilla (.lit 1))
   let k2 := if isX then k1 + Compile.opHoldA d 1 (.gate1q gH) else k1
   let k3 := k2 + Compile.opHoldA d (1 + supp.length) .route
   let cxStep := Compile.opHoldA d 2 (.gate2q gCX)
@@ -99,7 +99,7 @@ def checkOps (d : Nat) (isX : Bool) (anc : IdxExpr) (supp : List Nat) (t : IdxEx
   let cnots : List SysOp := ds.zipIdx.map (fun q =>
     op (.gate2q gCX) (if isX then [a, q.1] else [q.1, a]) (k3 + q.2 * cxStep))
   let kM := k3 + supp.length * cxStep
-  ([op .allocAncilla [a] 0] ++ prep ++ [op .route (a :: ds) k2] ++ cnots
+  ([op (.requestAncilla (.lit 1)) [a] 0] ++ prep ++ [op .route (a :: ds) k2] ++ cnots
      ++ [op (.measure (if isX then bX else bZ)) [a] kM],
    addLit t (kM + Compile.opHoldA d 1 (.measure bZ)))
 
@@ -157,14 +157,14 @@ def surf3 : CSSCode := Codes.Surface.rotatedSurface 3
 /-! ★ ONE CHECK EMITS THE WHOLE DEPENDENCY CHAIN: allocate, prepare, ROUTE, CNOTs, measure. -/
 #guard ((checkOps 3 true (.lit 0) [0, 1, 3, 4] (.lit 0)).1.map (fun o =>
           match o.kind with
-          | .allocAncilla => "alloc" | .gate1q _ => "H" | .route => "route"
+          | .requestAncilla _ => "alloc" | .gate1q _ => "H" | .route => "route"
           | .gate2q _ => "cx" | .measure _ => "meas" | _ => "?"))
         == ["alloc", "H", "route", "cx", "cx", "cx", "cx", "meas"]
 
 /-! ★ A Z-CHECK HAS NO `H` and its CNOTs point the other way — the ancilla is the TARGET. -/
 #guard ((checkOps 3 false (.lit 0) [0, 1] (.lit 0)).1.map (fun o =>
           match o.kind with
-          | .allocAncilla => "alloc" | .gate1q _ => "H" | .route => "route"
+          | .requestAncilla _ => "alloc" | .gate1q _ => "H" | .route => "route"
           | .gate2q _ => "cx" | .measure _ => "meas" | _ => "?"))
         == ["alloc", "route", "cx", "cx", "meas"]
 

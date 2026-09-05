@@ -39,18 +39,18 @@
 -/
 import FormalRV.Arithmetic.Corpus.CorpusArithResource
 import FormalRV.QParam.ExE_Loops
+open FormalRV.QParamSpec.BasisCostAlgebra
 
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam
-open FormalRV.QParamSpec.CorpusRail
+open FormalRV.QParamSpec.BasisRail
 
 namespace FormalRV.QParamSpec.CorpusArithResourceCuccaro
 
 open FormalRV.QParamSpec.CorpusArithResource
-open FormalRV.QParamSpec.Grover (popcN popcN_succ sum_bitmask cost_seq cost_add_eq
-  cost_unrollAsc_sum cost_unrollAsc_const)
+open FormalRV.QParamSpec.BasisCostAlgebra (popcN popcN_succ sum_bitmask cost_seq cost_add_eq cost_unrollAsc_sum cost_unrollAsc_const)
 
 /-! ## §1 ★★★★★★ `popc` AS A VALUE — the `.prog` define, over an arbitrary `DefEnv`
 

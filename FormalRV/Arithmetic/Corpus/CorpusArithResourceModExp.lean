@@ -29,17 +29,18 @@
 -/
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceModMultFold
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceCuccaro
+open FormalRV.QParamSpec.BasisCostAlgebra
 
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam
-open FormalRV.QParamSpec.CorpusRail
+open FormalRV.QParamSpec.BasisRail
 
 namespace FormalRV.QParamSpec.CorpusArithResourceModExp
 
 open FormalRV.QParamSpec.CorpusArithResourceModMultFold (ctrlCliffN mmip_cost)
-open FormalRV.QParamSpec.Grover (cost_seq cost_add_eq cost_unrollAsc_const)
+open FormalRV.QParamSpec.BasisCostAlgebra (cost_seq cost_add_eq cost_unrollAsc_const)
 open FormalRV.QParamSpec.CorpusArithResourceB (evalF_lin_sub)
 
 /-! ## §1 THE FILE, AS A PARSE — the first binding of `modexp.prog` in Lean -/
@@ -169,7 +170,7 @@ to each, but both files sit UPSTREAM of this one, so doing it needs an import-gr
 than an edit — it is a refactor for whoever owns those lanes, not a change to smuggle in here. -/
 
 open FormalRV.QParamSpec.CorpusArithResourceCuccaro (popcBody popc_value_gen)
-open FormalRV.QParamSpec.Grover (popcN)
+open FormalRV.QParamSpec.BasisCostAlgebra (popcN)
 
 /-- `addCliff(n, c) = ((8 * n) - 6) + (2 * popc(n, c))`, read out of the parse. -/
 abbrev addCliffBody : SExpr :=

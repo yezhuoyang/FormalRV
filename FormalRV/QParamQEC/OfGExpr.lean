@@ -195,6 +195,17 @@ def ofGExpr : GExpr → Except String IdxExpr
       let b' ← ofGExpr b
       let g := ltI x' y'
       return .add (.mul g a') (.mul (notI g) b')
+  -- ⚠⚠ **A RECORD BAND HAS NO IMAGE, AND MUST NOT BE APPROXIMATED.**  `c[lo,hi : s)` is the
+  --   LSB-first decoding of a RUN-TIME REGISTER (`00_GRAMMAR.md` §7); `IdxExpr` is an index
+  --   algebra over parameters and has no register at all, so there is nothing here to map it to.
+  --   The failure mode this whole module exists to prevent is a silent `Lit 0` standing in for a
+  --   value nobody supplied — which is exactly what a band read would become.  Refused by name,
+  --   at the sub-expression, like the arms that were refused before `div`/`mod`/`idx` gained one.
+  --   ★ It costs nothing today: a `recBand` is only ever built by the SPEC dialect's `requires`
+  --   reader (`QParamSpec/Parser.lean`), and no `.qec` index comes from there.
+  | .recBand lo hi st =>
+      refuse "recBand" "a record band read is the decoding of a RUN-TIME REGISTER and `IdxExpr` has no register — approximating it with a literal is the silent-wrong-index failure this module refuses by design"
+        ((GExpr.recBand lo hi st).pretty)
 
 /-! ## §3. `GPred → IdxExpr`, as a 0/1 GUARD.
 

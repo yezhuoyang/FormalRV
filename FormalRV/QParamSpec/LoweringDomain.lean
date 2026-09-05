@@ -661,8 +661,8 @@ because the cost walk's control arms were pinned to `Gate.ctrlBy`'s three-gate d
 LOWERING had moved to the per-leaf `Com.control?` compile on 2026-08-13.  On 2026-08-20 the cost
 model was widened to price what the lowering actually emits (`GateLang` §9a), and the obligation
 is a THEOREM.  ★ `cost_is_total_on_lowerable` below REPLACES that refutation, and with it
-`ShorR.controlled_toffoli_refutes_CostTotalOnLowerable` and
-`ShorSlots.shor_R_blocker_is_the_cost_model`.
+`FormalRV.Examples.Shor.R.controlled_toffoli_refutes_CostTotalOnLowerable` and
+`FormalRV.Examples.Shor.Slots.shor_R_blocker_is_the_cost_model`.
 
 ⚠ **IT IS AN INCLUSION AND CANNOT BE AN EQUALITY.**  `Com.control?` refuses one more thing than
 the cost model can see: a control wire lying inside a leaf's `support`.  `Circ.costSymN` takes no

@@ -91,6 +91,13 @@
 -- deliberately left alone -- filename/namespace divergence is this repo's stated convention.
 import FormalRV.QParamSpec.Core.Normalise
 import FormalRV.QParamSpec.Core.SpecAst
+-- ★★★ **THE KET READER, IMPORTED RATHER THAN REBUILT.**  `assumes`/`ensures` carry the STATE
+-- language of `00_GRAMMAR.md` §6 (`Band`/`Writer`/`Ket`/`Assertion`), and that grammar already has a
+-- reader: `QParamParser.parseAssertion`.  This file used to SKIP both lines (`specLinesNotYet`), so a
+-- malformed assertion in a shipped `.prog` was invisible on this rail.
+-- ⚠ NO CYCLE: `QParamParser → QParamAst → QParamExpr → Mathlib`, and none of the three names this
+--   module.  A second ket AST here would be exactly the duplicate rail the one-grammar rule forbids.
+import FormalRV.QParamSpec.QParamParser
 
 namespace Exercise.Parser
 
@@ -445,6 +452,12 @@ structure ProgramDecl where
 structure ProgFile where
   params  : List String := []
   arrays  : List String := []
+  /-- ★★ **THE `amps` HEADER — the amplitude families in scope.**  Pass 1 SKIPS the line as a
+      `Circ` declaration (it is not one) but no longer DROPS its names: `α(e)` and `f(e)` are the
+      same surface form, and only this list tells `QParamParser.parseAssertion` which of the two an
+      `assumes`/`ensures` ket means (`SExpr.amp` vs `SExpr.app` — different context fields, so a
+      guess is a silent change of meaning, not a parse error). -/
+  amps    : List String := []
   /-- `qubits <expr>` — the program's declared width. -/
   qubits  : GExpr := .lit 0
   /-- `records <expr>` — the program's declared measurement-site budget. -/
@@ -771,6 +784,37 @@ where
       | some c =>
           let args ← argsS.mapM (fun a => addLevel a.trim)
           return ← expandCallE c nm args
+    -- ★★★ `c[band]` AS A VALUE — `00_GRAMMAR.md` §7: *"`c[band]` IS A VALUE, AND IT MAY APPEAR IN
+    --   `requires` … in `requires` it is a precondition on records already written, which some
+    --   other unit's `measure` produced."*  All three §6 spellings, one node (`GExpr.recBand`):
+    --     `c[lo, hi)`        contiguous, stride `1`
+    --     `c[lo, hi : s)`    strided — `70_Gidney2025` writes `c[mBase, mBase+stride*w : stride)`
+    --     `c[e]`             one slot, i.e. `lo = e`, `hi = e+1`, stride `1`
+    --   ⚠⚠ **IT DOES NOT FIRE IN THE PROGRAM DIALECT** (`ctx = none`).  §9.3 keeps a value that
+    --     must be computed out of a circuit, a record SLOT in a body is parsed POSITIONALLY by
+    --     `parseSlot` and never through this reader, and a program-side `c[i]` that really is an
+    --     array read must go on reading as one.  So the program dialect falls through to the
+    --     ARRAY-READ arm below, byte-for-byte as before — no `.prog` changes meaning.
+    --   ⚠ IT DOES NOT COLLIDE WITH THE ARRAY-READ ARM either: `c` is not a declarable array name,
+    --     it is §6's classical BAND space (the corpus's array declarations are `T`, `Tbar`,
+    --     `Tanf`, `Pmod`, `Pm1`, `U`, `V` — checked file-wide), and the band forms `c[lo, hi)` /
+    --     `c[lo, hi : s)` end in `)`, which no array read ever does.
+    --   ⚠ THE COMMAS AND OPERATORS INSIDE THE BRACKET ARE SAFE: `splitTop` counts `[`/`]` with
+    --     `(`/`)`, so `c[a, b + c*d : e)` reaches `atom` whole rather than being cut at its `+`.
+    if ctx.isSome && s.startsWith "c[" && (s.endsWith ")" || s.endsWith "]") then
+      let inner := drpR (drp s 2) 1
+      if s.endsWith "]" then
+        let e ← addLevel inner.trim
+        return .recBand e (.add e (.lit 1)) (.lit 1)
+      else
+        match splitTopCommas inner with
+        | [a, b] =>
+            match splitTop b [":"] with
+            | some (hi, _, st) =>
+                return .recBand (← addLevel a.trim) (← addLevel hi.trim) (← addLevel st.trim)
+            | none =>
+                return .recBand (← addLevel a.trim) (← addLevel b.trim) (.lit 1)
+        | _ => throw s!"a record band needs `lo, hi` between its brackets                         (`00_GRAMMAR.md` §6: `c[lo,hi)`, `c[lo,hi : s)`, `c[e]`): {s}"
     if s.endsWith "]" then
       match s.splitOn "[" with
       | [nm, rest] => return .idx nm.trim (← addLevel ((drpR rest 1)))
@@ -1178,15 +1222,19 @@ where
       -- translation and nothing else, which `Lang/EmbedIsAMap.lean`'s `MapTranslatesBy` is
       -- exactly the statement of.  A `table`/permutation map on a block is REFUSED rather than
       -- silently approximated.
+      -- WARNING: **THE PLACED BLOCK IS ILL SYNTAX -- OWNER RULING, 2026-08-31.**  `@ map` is a
+      -- POSTFIX on a gadget CALL (`00_GRAMMAR.md:645`: "`f(a) @ id()` is `(f(a)) @ (id())`"),
+      -- never a prefix header over a region.  It was accepted here as an undocumented extension
+      -- and used at 16 sites; all 16 are now written the supported way, and this production
+      -- REFUSES so the form cannot come back silently.
+      --
+      -- THE REWRITE IS MECHANICAL AND NEEDS NO NEW CONSTRUCT.  To place a region at `base`:
+      --     a CALL keeps its arguments and takes the map      `g(args) @ shift(base)`
+      --     a GATE adds the offset to each of its WIRES       `CX(base+a, base+b)`
+      --     a RECORD SLOT is NOT shifted -- a placement addresses qubits, and the `c` register
+      --       is global (`Circ.place`'s `.measure`/`.cif` arms leave it alone).
       if head.startsWith "@ " then
-        match ← useMap maps (drp head 2) with
-        | .gen e =>
-            -- recover the offset: the map must be `#i ↦ off + #i`
-            match e with
-            | .add off i => if i == idxV then return (Circ.embed off inner, rem)
-                            else throw s!"a placed BLOCK needs a shift map (`off + i`), got: {head}"
-            | _ => throw s!"a placed BLOCK needs a shift map (`off + i`), got: {head}"
-        | .table _ => throw s!"a placed BLOCK cannot take a table map: {head}"
+        throw ("a placed BLOCK is not syntax: `@ map` is a POSTFIX on a gadget call. Put the map on the call (`g(args) @ shift(base)`) and add the offset to each gate wire (`CX(base+a, base+b)`); record slots are NOT shifted. Got: " ++ head)
       -- `for lo <= v < hi:` / `for lo < v < hi:` / `for lo <= v < hi headfirst:`
       --                    / `for hi > v >= 0:`
       if head.startsWith "for " then
@@ -1257,7 +1305,28 @@ where
           let inside := drpR (String.intercalate "(" restParts) 1
           let nm := nm.trim
           if rev then return (Circ.callRev nm (← argsOf inside) m, rest)
-          return (Circ.call nm (← argsOf inside) m, rest)
+          -- ★★★ **A PURE SHIFT DESUGARS TO `embed`, AND THAT IS THE CANONICAL FORM.**
+          --
+          -- `@ shift(b)` on a call means "place the callee at offset `b`" -- which is exactly what
+          -- `Circ.embed b` is, and `embed` is the node every rail already handles: `toGate?` shifts
+          -- at its own `.embed` arm, `toBaseCom`/`runAt`/`denote` agree on it, and the proofs
+          -- `show` it (`Audit/Vanilla/Proof.lean` `modMulMCP_toGate`).
+          --
+          -- ⚠⚠ WITHOUT THIS THE ELABORATION SILENTLY CHANGES SHAPE.  `Circ.instantiate`'s `.call`
+          -- arm is `(Circ.place m body).getD (.call n args m)`: `place` DISTRIBUTES the offset into
+          -- every leaf where `embed` WRAPS.  The two agree semantically but not structurally, so
+          -- routing a shift through `place` breaks every `show` that names the wrapper -- and
+          -- worse, `place` can REFUSE, in which case `.getD` quietly leaves the call un-inlined.
+          --
+          -- ⚠ `@ id()` is NOT a shift and stays a plain call: `embed 0` would be noise.  A
+          -- non-shift map (a `table`) also stays, because only a shift IS a window.
+          let args ← argsOf inside
+          match m with
+          | .gen (.add off i) =>
+              if i == idxV then return (Circ.embed off (Circ.call nm args .idM), rest)
+              else if off == idxV then return (Circ.embed i (Circ.call nm args .idM), rest)
+              else return (Circ.call nm args m, rest)
+          | _ => return (Circ.call nm args m, rest)
       | _ => throw s!"malformed placed call: {t}"
     -- `uncompute` without a placement is the same refusal as a bare call, said precisely.
     if t.startsWith "uncompute " then
@@ -1400,10 +1469,15 @@ private def takeIndented (ind : Nat) : List String → List String × List Strin
         let (inner, rem) := takeIndented ind rest
         (body.trim :: inner, rem)
 
-/-- The four `00_GRAMMAR.md` §7 lines PHASE 1 does not read yet.  ⚠ They are REFUSED, not ignored:
-    a spec line silently dropped is a spec that promises less than it appears to, which is the
-    vacuity this whole column exists to prevent. -/
-private def specLinesNotYet : List String := ["assumes", "ensures", "outcomes", "resource", "∀", "∃"]
+/-- The `00_GRAMMAR.md` §7 lines this reader still does not read.  ⚠ They are SKIPPED here only
+    because `QParamParser` owns them (see the arm in `parseSpecBlock`).
+
+    ⚠⚠ **`assumes` AND `ensures` ARE NO LONGER IN THIS LIST.**  They carry §6's state language, and
+    §6 already has a reader — `QParamParser.parseAssertion`.  Skipping them here meant a malformed
+    assertion in a shipped `.prog` was invisible on the PROGRAM rail: the file parsed clean with the
+    line dropped, which is precisely the "a spec that promises less than it appears to" vacuity this
+    list was written to prevent. -/
+private def specLinesNotYet : List String := ["outcomes", "resource", "∀", "∃"]
 
 /-! ### A `define` DECLARATION — `SpecTem/00_GRAMMAR.md` §5 -/
 
@@ -1486,8 +1560,63 @@ private def prefixBinders (t : String) : List String :=
     let nm := (String.mk (frag.trim.toList.takeWhile (fun c => c != '<' && c != '.'))).trim
     if nm.isEmpty then none else some nm)
 
+/-! ### ★★★ `assumes` / `ensures` — READ BY `QParamParser`, NOT BY A SECOND READER
+
+§6's state language (`Band` / `Writer` / `Ket` / `Assertion`) has exactly one reader in this tree,
+`FormalRV/QParamSpec/QParamParser.lean`, and these three helpers CALL it.  Nothing below defines a
+band, a writer or a ket: the AST is `QParamAst`'s and the parse is `parseAssertion`'s. -/
+
+/-- The index space a band names.  ⚠ A one-line destructor, not a new notion — `Band` carries the
+    `Space` in every constructor and `Band.wires` already branches on it. -/
+private def bandSpace : FormalRV.QParamSpec.QParamSpec.Band → FormalRV.QParamSpec.QParamSpec.Space
+  | .range   sp _ _   => sp
+  | .strided sp _ _ _ => sp
+  | .one     sp _     => sp
+
+private def writerOverC : FormalRV.QParamSpec.QParamSpec.Writer → Bool
+  | .ketE _ b     => bandSpace b == .c
+  | .ketConst _ b => bandSpace b == .c
+  | .ketPlus b    => bandSpace b == .c
+  | .ketMinus b   => bandSpace b == .c
+  | .tensor l r   => writerOverC l || writerOverC r
+
+private def ketOverC : FormalRV.QParamSpec.QParamSpec.Ket → Bool
+  | .w x            => writerOverC x
+  | .smul _ k       => ketOverC k
+  | .sum _ _ k      => ketOverC k
+  | .tensorIx _ _ k => ketOverC k
+  | .add l r        => ketOverC l || ketOverC r
+  | .ampAt _ _      => false
+
+/-- ★★★ **ONE `assumes` / `ensures` LINE, PARSED AND CHECKED.**
+
+The `Assertion` is DISCARDED on purpose: `Core/SpecAst.lean`'s `SpecDecl` has three fields
+(`unit`, `requires`, `binders`) and no place to put a ket, and inventing one here would put a
+half-read spec column on the PROGRAM rail beside the fully-read one on the SPEC rail
+(`QParamParser.SpecBlock.assumes`).  What is bought is the REFUSAL: a line that does not parse, or
+that parses into an assertion the grammar bans, now stops the file instead of being skipped.
+
+⚠⚠ **`|v⟩_c[…]` IS BANNED AND WAS ACCEPTED BY EVERY READER IN THE TREE.**  `QParamAst.lean:59`
+states the rule — *"`|x⟩_c[…]` remains ILLEGAL (§7) … and the checker refuses it rather than
+silently accepting a ket over the classical register"* — and `Assertion.creg` repeats it: a record
+is not a quantum state, so what a record HOLDS is written as an EQUATION (`∧ c[lo, hi) = e`), never
+as a ket.  There was no such checker.  This is it. -/
+private def readAssertionLine (amps : List String) (unit kw body : String) : ExpM Unit := do
+  let pc : FormalRV.QParamSpec.QParamSpec.Parser.PCtx := { amps := amps }
+  match FormalRV.QParamSpec.QParamSpec.Parser.parseAssertion pc body with
+  | .error e => throw s!"spec `{unit}`: `{kw}` does not parse (`00_GRAMMAR.md` §6): {e}"
+  | .ok a =>
+      if ketOverC a.ket then
+        throw <|
+          s!"spec `{unit}`: `{kw}` writes a KET over the CLASSICAL band — `|…⟩_c[…]` is BANNED "
+          ++ "(`00_GRAMMAR.md` §7; `QParamAst.lean` `Assertion.creg`).  A record is not a quantum "
+          ++ "state: say what it HOLDS with an EQUATION, `∧ c[lo, hi) = e`, and keep the ket over "
+          ++ s!"`q[…]`.  Got: {body.trim}"
+      else pure ()
+
 /-- Read the body of one `spec <unit>:` block. -/
-private def parseSpecBlock (ctx : DefCtx) (unit : String) (ls : List String) : ExpM SpecDecl := do
+private def parseSpecBlock (ctx : DefCtx) (amps : List String) (unit : String) (ls : List String)
+    : ExpM SpecDecl := do
   let mut req : Option SProp := none
   let mut bnds : List String := []
   -- ⚠⚠ FOLD WRAPPED LINES FIRST.  The corpus wraps a `requires` across lines with a leading `∧`
@@ -1507,6 +1636,13 @@ private def parseSpecBlock (ctx : DefCtx) (unit : String) (ls : List String) : E
       req := some (← parseSProp ctx (drp t 9))
     else if t == "requires" then
       throw s!"spec `{unit}`: `requires` with no proposition"
+    -- ★★★ THE TWO §6 LINES, READ BY `QParamParser.parseAssertion`.  ⚠ Their failure is a PARSE
+    --   REFUSAL of the whole file, not a recorded `Err`: an assertion that does not parse is not a
+    --   weaker spec, it is a spec whose text nobody has read.
+    else if t.startsWith "assumes" then
+      readAssertionLine amps unit "assumes" (drp t 7)
+    else if t.startsWith "ensures" then
+      readAssertionLine amps unit "ensures" (drp t 7)
     else
       match specLinesNotYet.find? (fun k => t.startsWith k) with
       -- ⚠⚠ SKIPPED, AND SAFE ONLY BECAUSE ANOTHER READER NOW OWNS THEM.  This arm used to THROW,
@@ -1564,6 +1700,20 @@ partial def parseFile (src : String) : Except String ProgFile := do
     if t.startsWith "params "  then
       inSkipped := false
       f := { f with params  := f.params ++ (splitCommas (drp t 7)).filter (fun x => !f.params.contains x) }
+    -- ★★ `code` / `witness` — THE PROGRAM'S OWN COMPILATION TARGET AND ITS OWN LEGAL
+    --   PARAMETER SETTING.  ⚠⚠ THEY WERE READABLE ONLY IN THE `.qppm` AND WRITABLE NOWHERE.
+    --   16 of the 22 shipped artifacts open with `code surface d=3`; no `.prog` declared it,
+    --   so the artifact carried a fact its source did not and could not be the compilation of
+    --   it — `progc --check` reported 16 DIFFERS whose entire divergence was that prologue.
+    --   The artifact's own comment states the rule this arm implements: *"Declared by the
+    --   SOURCE, not by the invocation."*
+    --   ⚠ SKIPPED HERE, NOT PARSED, exactly as `define`/`amps` are: this reader builds a
+    --   `Circ`, and neither declaration is part of one.  They are carried to the artifact by
+    --   the emitter, which copies the source's preamble verbatim.  Refusing them (the old
+    --   behaviour, via the `unknown header line` fall-through) made every `.prog` that
+    --   declares its own code UNPARSEABLE, which is why the declaration lived only downstream.
+    else if t.startsWith "code " || t.startsWith "witness " then
+      inSkipped := false
     else if t.startsWith "arrays "  then
       inSkipped := false
       f := { f with arrays  := f.arrays ++ (splitCommas (drp t 7)).filter (fun x => !f.arrays.contains x) }
@@ -1574,8 +1724,15 @@ partial def parseFile (src : String) : Except String ProgFile := do
     --   could only ever REFUSE (`define binom`, `define bit` did exactly that).  The column is
     --   read by `QParamParser`/`qparmspec_defs`; the call site is still refused loudly by
     --   `Err.specDefineNotRead`, so nothing is dropped silently.
-    else if t.startsWith "define " || t.startsWith "amps " then
+    else if t.startsWith "define " then
       inSkipped := true
+    -- ★ `amps` IS STILL SKIPPED AS A `Circ` DECLARATION, BUT ITS NAMES ARE NOW KEPT — see
+    --   `ProgFile.amps`.  Seven corpus files declare `amps α`, and `01_primer.prog` (which the
+    --   others `use`) is one of them.
+    else if t.startsWith "amps " then
+      inSkipped := true
+      let ns := FormalRV.QParamSpec.QParamSpec.Parser.parseNameList (drp t 5)
+      f := { f with amps := f.amps ++ ns.filter (fun x => !f.amps.contains x) }
     else if t.startsWith "map "     then
       inSkipped := false
       f := { f with maps := f.maps ++ [← parseMapDef t] }
@@ -1670,7 +1827,7 @@ partial def parseFile (src : String) : Except String ProgFile := do
         --   "earlier" and none of them can be a self-call.
         let ctx : DefCtx := { defs := f.defines, allNames := defNames, self := ""
                             , unit := "spec " ++ unit }
-        let (sd, errs) ← (parseSpecBlock ctx unit inner).run f.defineErrs
+        let (sd, errs) ← (parseSpecBlock ctx f.amps unit inner).run f.defineErrs
         f := { f with specs := f.specs ++ [sd], defineErrs := errs }
         ls := rem
       else throw s!"expected `gadget …:`, `spec …:` or `program[q: …, c: …]:`, got: {t}"
@@ -1736,16 +1893,24 @@ partial def slotExprsB (bs : List (String × GExpr)) : Circ → List (List (Stri
 
 /-- ★★★ **RECORD SLOTS WRITTEN**, as the expressions they are written as.  A `measure q -> c[k]`
     writes `k`.  ⚠ A slot inside a LOOP is counted ONCE here — the loop body is one site — which
-    is why a slot written inside a loop is one write, not one per trip. -/
-partial def recWrites : Circ → List GExpr
+    is why a slot written inside a loop is one write, not one per trip.
+
+    ⚠⚠ **`partial` REMOVED 2026-08-31 — DELIBERATELY, AND IT IS THE ENABLING CHANGE.**  Every arm
+    recurses on a DIRECT subterm, so structural recursion accepts it as written; `partial` only ever
+    cost the equation lemmas.  Without them this function can be COMPUTED but never REASONED about,
+    and `Audit/PlacementFixesRecords.lean` needs induction on it to state the project-wide invariant
+    "no placement, anywhere, changes the slots a circuit writes".  Nothing about the returned value
+    changed. -/
+def recWrites : Circ → List GExpr
   | .measure _ c => [c]
   | .seq a b | .ite _ a b => recWrites a ++ recWrites b
   | .cif _ b | .ctrl _ b | .embed _ b => recWrites b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => recWrites b
   | _ => []
 
-/-- **RECORD SLOTS READ** — every `when c[k]:`. -/
-partial def recReads : Circ → List GExpr
+/-- **RECORD SLOTS READ** — every `when c[k]:`.  ⚠ `partial` removed 2026-08-31 for the same reason
+    as `recWrites` above: the invariant is stated by induction, so the equations must exist. -/
+def recReads : Circ → List GExpr
   | .cif c b => c :: recReads b
   | .seq a b | .ite _ a b => recReads a ++ recReads b
   | .ctrl _ b | .embed _ b => recReads b
@@ -2673,7 +2838,9 @@ def checkFile (f : ProgFile) : Except Err CheckReport := do
     | n :: _ => throw (.specDefineFreeName d.name n)
     | []     => pure ()
     -- an array read has no `ArrEnv` supplier, exactly as in a `requires` (`specArrayRead`)
-    match d.body.arrSyms with
+    -- ★ …with the same exception, for the same reason: `recRegsArr` is the reserved key a
+    --   `c[band]` reads, not a name the file could have declared.
+    match d.body.arrSyms.filter (· != recRegsArr) with
     | n :: _ => throw (.specDefineFreeName d.name (n ++ "[…]"))
     | []     => pure ()
   -- ── (0b) ★★★ THE CALL-SITE REFUSALS THE PARSER RECORDED.  See the `Err` header (§1c) for why
@@ -2712,7 +2879,12 @@ def checkFile (f : ProgFile) : Except Err CheckReport := do
     --   what a consumer's `ArrEnv` can be keyed to (`Exercise/Spec/Lookup.lean`'s `lookupAenv`
     --   supplies `"T"`, matching `arrays T`); an UNDECLARED one has no supplier and `.idx` would
     --   silently read `0`, which is the `specFreeName` vacuity again.
-    match s.requires.arrSyms.find? (fun n => !f.arrays.contains n) with
+    --   ★ THE RESERVED RECORD SUPPLIER IS NOT AN ARRAY PARAMETER.  A `c[band]` read (§7) reports
+    --     `GateLang.recRegsArr` from `arrSyms` — it must, or `gexpr_eval_congr` would be false of
+    --     that arm — but it is a RESERVED key a consumer binds (`GateLang.recRegsEnv`), exactly as
+    --     `dim` is a reserved variable this same check binds two lines above.  `#` is unforgeable
+    --     in a surface identifier, so nothing a file writes can reach this filter.
+    match (s.requires.arrSyms.filter (· != recRegsArr)).find? (fun n => !f.arrays.contains n) with
     | some n => throw (.specArrayRead s.unit n)
     | none   => pure ()
   let mut decided := 0

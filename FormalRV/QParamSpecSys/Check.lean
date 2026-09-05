@@ -110,6 +110,21 @@ def elabSysResource : CommandElab := fun stx => do
             | some dv => if dv == kv.2 then none else some s!"{kv.1}: declared {dv}, computed {kv.2}"
             | none => none)
           throwError s!"#sys_resource: {p} MISSTATES its spec — {String.intercalate "; " bad}"
+        -- (1b′) ★★★ **THE DECLARED BOUNDS — `k_min` / `k_max`, DIRECTION IN THE NAME.**
+        --      ⚠⚠ (1b) ABOVE IS AN EQUALITY, AND AN EQUALITY IS A MEASUREMENT OF ONE SCHEDULE.
+        --      `runtime_ns: 6000` says this arrangement of these instructions takes 6000 ns; it
+        --      cannot say the program takes AT MOST that (a claim a worse schedule could still
+        --      honour) or AT LEAST that (a claim about EVERY schedule).  `Spec.lean §5b′` adds both.
+        --      ⚠⚠⚠ A `k_min` IS NOT CHECKED AGAINST THE COMPUTED COLUMN.  It is checked against a
+        --      SCHEDULE-INVARIANT floor — for `runtime_ns`, the magic-supply floor
+        --      `ceil(magic / factories) * magic_state_latency_ns`, which no reordering can beat.
+        --      On the other eight columns no such floor exists at this layer and the key REFUSES.
+        --      ★ A BOUND THAT CANNOT BE EVALUATED IS A REFUSAL, NEVER A SILENT PASS — a listing
+        --      with no `machine` block that declares `runtime_ns_min` is an error here, not a tick.
+        let bfail := specBoundFailures P env rp ms ss
+        if !bfail.isEmpty then
+          let bad := bfail.map (fun t => s!"{t.1}: {t.2}")
+          throwError s!"#sys_resource: {p} FAILS a declared spec BOUND — {String.intercalate "; " bad}"
         -- (1c) ★★★ **DOES THE DEMAND FIT THE MACHINE?**  This is the only obligation on this rail
         --      whose right-hand side is an INPUT rather than a derivation — the assumption half.
         if !machineFits P env rp ms then
@@ -183,45 +198,16 @@ def elabSysResource : CommandElab := fun stx => do
         if !v.magicOK then
           throwError s!"#sys_resource: {p} draws {v.cost.magic} magic states, supply allows fewer"
         if !v.reaction then throwError s!"#sys_resource: {p} violates the REACTION budget"
-        -- (1g) ★★★ **THE SCHEDULE OBLIGATIONS — OPT-IN, BY THE LISTING'S OWN DECLARATION.**
-        --
-        -- ⚠⚠ GATED ON `schedule { … }` BEING PRESENT, FOR TWO REASONS AND BOTH MATTER:
-        --   1. MIGRATION.  Every listing shipped today is emitted with a SERIAL clock and would be
-        --      refused on day one.  A gate that reddens the whole corpus is a gate someone turns off.
-        --   2. COST.  `scheduleTightFile` is `releaseOf` (quadratic in the region) times
-        --      `candidates`; on the larger listings it does not finish inside fifteen minutes, and
-        --      `#sys_resource` runs at ELABORATION TIME.  An unconditional call would make the build
-        --      unusable, which is a different way of turning the gate off.
-        -- ★ A listing that declares nothing is REPORTED as unchecked, never as passing.
-        let sched := parseBlockKV "schedule" src
-        if !sched.isEmpty then
-          let bg  := backgroundOf P f.env f
-          let cap := capOf ms
-          -- ⚠ THE AXES THE `machine` BLOCK LEAVES UNBOUNDED CANNOT WITNESS A BLOCK, so a tightness
-          --   claim resting on them is resting on nothing.  Refused BEFORE the verdict is computed.
-          if declared sched "tight" == some 1 && unboundedAxes ms != 0 then
-            throwError s!"#sys_resource: {p} claims `tight: 1` but its `machine` block leaves                           {unboundedAxes ms} of {Res.all.length} resource axes UNBOUNDED — a schedule                           cannot be shown tight against a ceiling nobody declared."
-          if declared sched "feasible" == some 1 then
-            let bad := (regionsOf f).flatMap (fun r =>
-              (unfitOps P bg cap (tasksOfRegion P f.env f.gadgets r.2)).map
-                (fun t => (r.1, t.1, t.2.1, t.2.2)))
-            if !bad.isEmpty then
-              throwError s!"#sys_resource: {p} claims `feasible: 1` but {bad.length} instructions                             start before their release or oversubscribe a resource; first                             (region, idx, release, start) = {bad.take 1}"
-          -- ⚠⚠⚠ **TIGHTNESS ON AN INFEASIBLE SCHEDULE IS MEANINGLESS, AND THIS DID NOT CHECK.**
-          --   A listing could declare `tight: 1` WITHOUT `feasible: 1` and get a tightness verdict
-          --   on a schedule that violates its own releases or oversubscribes an axis.  `tightAt`
-          --   asks "could it have started earlier"; that question presupposes the placement is
-          --   legal at all.  Refuse the PRECONDITION first, and name it as a precondition rather
-          --   than reporting a tightness failure for what is really a feasibility failure.
-          if declared sched "tight" == some 1 then
-            let unfit := (regionsOf f).flatMap (fun r =>
-              (unfitOps P bg cap (tasksOfRegion P f.env f.gadgets r.2)).map
-                (fun t => (r.1, t.1, t.2.1, t.2.2)))
-            if !unfit.isEmpty then
-              throwError s!"#sys_resource: {p} claims `tight: 1` but its schedule is NOT FEASIBLE: {unfit.length} instructions start before their release or oversubscribe a resource; first (region, idx, release, start) = {unfit.take 1}.  Tightness presupposes a legal placement -- fix feasibility first."
-            let bad := badSchedule P f ms
-            if !bad.isEmpty then
-              throwError s!"#sys_resource: {p} claims `tight: 1` but {bad.length} instructions                             could have started earlier; first (region, idx, release, start) =                             {bad.take 1}.  Either the schedule is not tight or a resource that                             should have blocked it is not declared."
+        -- [!] THE `schedule { … }` BLOCK IS GONE, BY THE OWNER'S DECISION.  It carried two
+        --   opt-in claims, `feasible` and `tight`, which this gate adjudicated.  Removed here
+        --   rather than left unreachable: a gate nobody can reach is indistinguishable from a
+        --   gate that passes, and this file's own rule is that an absent obligation and a
+        --   satisfied one must never look the same.
+        -- [!!] WHAT THIS RETIRES, SAID PLAINLY: feasibility (does an instruction start before
+        --   its release, or oversubscribe an axis?) and tightness (could it have started
+        --   earlier?).  The MACHINERY survives in `QParamSpecSys.Laws` and is still exercised
+        --   there against hand-built task lists; what is gone is the artifact-level DECLARATION
+        --   by which a listing opted into being held to them.
         -- ⚠⚠⚠ **THE REPORT IS NOT IN AN `else`, AND THAT WAS A REAL DEFECT.**  Adding the gate above
         --   re-bound the `else` that used to belong to the `reaction` check, so the whole `✓` line —
         --   including `★★ SPEC:` — would have VANISHED for the first listing that declared a
@@ -282,12 +268,30 @@ def elabSysResource : CommandElab := fun stx => do
         let sKeys := specKeysPresent ss
         let specDeclNote :=
           if sKeys.isEmpty then
-            "⚠⚠ NO `spec` BLOCK — the six figures above are COMPUTED and DECLARED BY NOTHING; \
+            "⚠⚠ NO EXACT `spec` KEYS — the figures above are COMPUTED and DECLARED BY NOTHING; \
              specSpecOK compared 0 keys"
           else if sKeys.length < specKeyNames.length then
             s!"⚠ spec declares {sKeys.length}/{specKeyNames.length} keys — the \
                {specKeyNames.length - sKeys.length} it omits were not checked"
           else s!"★ spec: {sKeys.length}/{specKeyNames.length} keys declared and checked"
+        -- ★★★ THE BOUND COMPANION.  `specBoundsOK … [] = true` is the state of EVERY listing in
+        --   the corpus today — not one declares a bound — so an unreported empty verdict would
+        --   read as "all bounds hold" on nine columns of nothing.  The same failure
+        --   `specKeysPresent` exists for, one key set out.
+        let bKeys := specBoundKeysPresent ss
+        let boundNote :=
+          if bKeys.isEmpty then
+            s!"⚠⚠ NO BOUND KEYS — every spec figure above is an EQUALITY about THIS schedule; 0/{specBoundKeyNames.length} `k_min`/`k_max` declared, so specBoundsOK compared nothing"
+          else
+            s!"★ bounds: {bKeys.length}/{specBoundKeyNames.length} declared and CHECKED — {String.intercalate ", " bKeys}"
+        -- ★★ THE FLOOR ITSELF, PRINTED WHETHER OR NOT A BOUND IS DECLARED.  It is the only
+        --   schedule-invariant runtime figure this layer has, and a reader comparing it with the
+        --   `runtime=` above can see how much of the makespan the magic supply actually forces.
+        let floorNote :=
+          match magicSupplyFloorOf rp ms with
+          | .ok fl =>
+            s!"★ magic-supply floor = {fl} ns on {(costOf rp).magic} magic states — the ONLY schedule-invariant runtime lower bound here (⚠ a floor of 0 forces nothing)"
+          | .error e => s!"⚠ runtime floor UNAVAILABLE — {e}; a `runtime_ns_min` here would REFUSE"
         let specNote :=
           -- ⚠⚠ **THE UNITS ON THIS LINE WERE `µs` AND THE FIGURES WERE `ns`.**  `makespan` folds
           --   `opHoldNs`, and `opSyndromeRate` divides bits by that same nanosecond hold — so
@@ -300,7 +304,7 @@ def elabSysResource : CommandElab := fun stx => do
           s!"★★ SPEC: bandwidth={sp.bandwidth} bits/ns  runtime={sp.runtimeNs} ns  \
              qubits={sp.peakQubits} (width {sp.peakWidth})  decoders={sp.peakDecode}  \
              factories={sp.peakMagic}  routes={sp.peakRoute}  gates={sp.peakGates}\n    \
-             {vacuityNote}\n    {specDeclNote}"
+             {vacuityNote}\n    {specDeclNote}\n    {boundNote}\n    {floorNote}"
         let mKeys := machineKeysPresent ms
         let fitNote :=
           if mKeys.isEmpty then
@@ -309,14 +313,23 @@ def elabSysResource : CommandElab := fun stx => do
         -- ⚠⚠ THE SCHEDULE COMPANION.  A listing with no `schedule` block is reported as
         --   UNCHECKED, never omitted — an absent obligation and a satisfied one must not look the
         --   same in the build log, which is the failure this whole layer keeps re-learning.
-        let schedNote :=
-          -- ⚠⚠ BRANCH ON `sched`, NOT ON A RE-PARSE.  This used to recompute
-          --   `parseBlockKV "schedule" src` — the same expression as `sched` above — which
-          --   inside this branch is NECESSARILY empty, so the `★★ SCHEDULE:` arm was DEAD
-          --   CODE that could never appear in any build log.
-          if sched.isEmpty then
-            s!"⚠ no `schedule` block — PARALLELISM UNCHECKED ({(regionsOf f).length} regions,                  {unboundedAxes ms} axes unbounded)"
-          else s!"★★ SCHEDULE: {(regionsOf f).length} regions checked,                     {unboundedAxes ms} axes unbounded"
+        -- THE SPAN COMPANION.  `spanFitsEverywhere` can be `true` because every comparison
+        --   was `0 <= 0`: `gadgetSpanOK` evaluates a gadget span at the FILE parameter point,
+        --   where that gadget own FORMALS are unbound and an unbound name is 0.  The clock
+        --   repair made that the COMMON case, not the rare one - a gadget wrapping an n-trip
+        --   loop used to declare a CONSTANT span (two numbers, a real comparison) and now
+        --   declares `W*294200`, which at `W -> 0` compares nothing.  `vacuousSpanSites` counts
+        --   exactly those, and it is printed on EVERY build for the reason `specKeysPresent` is:
+        --   a green verdict must not read as "checked" when it means "compared nothing".
+        let nSites := (callSitesOf f).length
+        let nVac := vacuousSpanSites P env f
+        let spanNote :=
+          if nSites == 0 then "NO CALL SITES - the span check compared NOTHING"
+          else if nVac == nSites then
+            s!"spans: ALL {nSites} call sites are VACUOUS (0 <= 0) - the span check established nothing"
+          else if nVac > 0 then
+            s!"spans: {nSites - nVac}/{nSites} call sites really compared; {nVac} vacuous"
+          else s!"spans: all {nSites} call sites really compared"
         let pointNote :=
           if f.witness.isEmpty then "⚠ states no `witness` — figures are at every variable = 0"
           else s!"point: {String.intercalate ", " (f.witness.map (fun b => s!"{b.1}={b.2}"))}"
@@ -324,8 +337,8 @@ def elabSysResource : CommandElab := fun stx => do
           witnesses: magic={v.witness.magicDraws} adaptive={v.witness.adaptiveOps} \
           bands={v.witness.bandDecls} loops={v.witness.loops}  \
           (⚠ a 0 here means the matching invariant checked nothing)\n    {magicNote}\n    \
-          {levelNote}\n    {structNote}\n    {specNote}\n    {fitNote}\n    {schedNote}\n    \
-          {pointNote}"
+          {levelNote}\n    {structNote}\n    {specNote}\n    {fitNote}\n    \
+          {spanNote}\n    {pointNote}"
   | _ => throwUnsupportedSyntax
 
 end FormalRV.QParamSpecSys

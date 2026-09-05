@@ -204,7 +204,7 @@ FormalRV/QParamSpec/Corpus/
   Gidney2025/  70_Gidney2025.prog  (not in the survey)
 ```
 
-Module name = file path: `Corpus/Shor/Proof.lean` is `FormalRV.QParamSpec.Corpus.Shor.Proof`.
+Module name = file path: `Audit/Vanilla/Proof.lean` is `FormalRV.Audit.Vanilla.Proof`.
 ⚠ **The NAMESPACES inside were deliberately NOT renamed** — `Proof.lean` still opens
 `namespace FormalRV.QParamSpec.CorpusShor`. Only `import` lines changed, so every downstream
 `open FormalRV.QParamSpec.CorpusShor` still resolves. Do not "fix" this; renaming the namespaces
@@ -304,7 +304,7 @@ non-zero offset. `straightLine_c_eval_pureOf`
 (`Shor/ProgramAdapters/Semantics/Gate/CircTwoRailBridge.lean:88`) **takes `off` directly** and hands
 you the channel. Do not build a transport; I did, and deleted it.
 
-The full `toGate?` tower for `50_Shor` is already built (`Corpus/Shor/Proof.lean`, section
+The full `toGate?` tower for `50_Shor` is already built (`Audit/Vanilla/Proof.lean`, section
 `GateArrow`): three loop shapes, the Cuccaro chain, the prep folds, and every gadget up to
 `modMulMCP`. Copy its shape for other files — **a gadget pin is its `toBaseCom` twin with `dim`,
 `venv` and `off` deleted**, and the leaf pins are `rfl`.
@@ -477,7 +477,7 @@ Run the survey for the live list. The remaining blocks fail `basis-reachable` be
    `Gate.shift` (`Arithmetic/ModMult/ModMultDef.lean:84`), and `shiftGate`
    (`Arithmetic/GateShift.lean:28`) — plus `relabelGate` which subsumes all three. The first two are
    character-identical; `shiftGate` puts the offset on the **right**, so it is NOT defeq to them.
-   ~1100 references. `gateShift_eq_shift` (in `Corpus/Shor/Proof.lean`) joins the first two.
+   ~1100 references. `gateShift_eq_shift` (in `Audit/Vanilla/Proof.lean`) joins the first two.
    **Do not add a fourth.**
 2. **⚠⚠ Borrowed `WellTyped` lemmas conclude at the wrong dimension.** Twice this session a row
    silently required more than its own `requires` gave: `modmult_prefix_gate_wellTyped` concludes at

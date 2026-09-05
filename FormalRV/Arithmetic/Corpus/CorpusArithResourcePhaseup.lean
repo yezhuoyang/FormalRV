@@ -45,17 +45,18 @@
 import FormalRV.QParamSpec.CostSelfRec
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceCuccaro
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceGrayWalk
+open FormalRV.QParamSpec.BasisCostAlgebra
 
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam
-open FormalRV.QParamSpec.CorpusRail
+open FormalRV.QParamSpec.BasisRail
 
 namespace FormalRV.QParamSpec.CorpusArithResourcePhaseup
 
 open FormalRV.QParamSpec.CostSelfRec (scale cost_selfrec_binary_skip_fueled)
-open FormalRV.QParamSpec.Grover (cost_seq cost_add_eq)
+open FormalRV.QParamSpec.BasisCostAlgebra (cost_seq cost_add_eq)
 
 /-! ## §1 THE FILE, AS A PARSE -/
 
@@ -441,7 +442,7 @@ which is the shape `ulGrayWalk_cost` is stated at.  `oh_args_norm` is that one s
 open FormalRV.QParamSpec.CorpusArithResourceGrayWalk (gwHas gwP gwS ulGrayWalk_cost scale_gwP)
 open FormalRV.QParamSpec.CorpusArithResourceUnaryLookupIter (list_range_map_sum)
 open FormalRV.QParamSpec.CorpusArithResourceCuccaro (popc_value_gen popcBody)
-open FormalRV.QParamSpec.Grover (popcN)
+open FormalRV.QParamSpec.BasisCostAlgebra (popcN)
 
 qparmspec_def rOH from "FormalRV/Arithmetic/Phaseup/phaseup.prog" for "phOneHotRead"
 

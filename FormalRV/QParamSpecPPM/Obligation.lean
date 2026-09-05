@@ -42,7 +42,7 @@
     ⚠ And `specPPMCostOK` has its own two known defects — it compares a CEILING with `==`, and
     ground `magicT` is structurally `0`.  Neither is repaired here.
   * **`outcomes`.**  `specTriple` reads `assumes`/`ensures` only; the Born read-off is a separate
-    column that exists (`CorpusDJ.djC_outcomes`) but is not folded into `specTriple` on either rail.
+    column that exists (`FormalRV.Examples.DJ.djC_outcomes`) but is not folded into `specTriple` on either rail.
     So DJ's `Pr[ c[0,n) = a ] = 1` is PARSED and CARRIED here, and it is not CLAIMED.
   * **GLOBAL PHASE.**  `specTriple` cannot see one — that is why the phase drivers demand an
     eigenvector equation instead.
@@ -207,6 +207,82 @@ theorem ppmSpecSat_of_denote_eq
   intro dim env hpre
   obtain ⟨C, hC, hspec⟩ := hSrc dim env hpre
   exact ⟨C, by rw [hAgree dim env]; exact hC, hspec⟩
+
+/-! ## §3b ★★★★★ THE SAME TRANSPORT, AT **CHANNEL** EQUALITY — and it is the one that applies
+
+⚠⚠ **`ppmSpecSat_of_denote_eq` DEMANDS `ppmDenote … = src.toBaseCom …`, AND THAT IS FALSE OF EVERY
+UNIT IN THIS CORPUS — INCLUDING THE ONES IT WAS WRITTEN FOR.**  The compiler does not emit the
+source term back: `X(0)` compiles to `frame X q[0]`, which `toCircFresh` lowers to
+`Circ.seq Circ.skip (Circ.X (add (lit 0) (lit 0)))` — a `skip` from `frameCirc`'s `foldl` seed and
+a placement offset, neither of them in the source.  `toBaseCom` then gives
+`Com.useq Com.cskip (embedU (X 0))`, which is not the syntactic term `embedU (X 0)`.
+
+★ AND IT DOES NOT NEED TO BE.  `specTriple` reads `C` in exactly one place — `c_eval C ρin` — so
+what the transport actually requires is that the two commands are the SAME CHANNEL.  That relation
+is the repo's own `c_equiv` (`Core/DensitySem.lean`), with `c_useq_congr`, `c_cskip_useq` and
+`c_meas_congr` already proved about it; no new machinery.
+
+⚠ IT IS A WEAKENING OF THE HYPOTHESIS, NOT OF THE CONCLUSION.  `ppmSpecSat` is unchanged — the same
+proposition, about the same `ppmDenote`.  What changes is that a proof may now discharge it by
+exhibiting a channel-equal command rather than a syntactically equal one. -/
+
+/-- ★★★ **`specTriple` SEES THE COMMAND ONLY THROUGH ITS CHANNEL.**
+
+The one lemma the channel-level transport needs, and the reason it is sound: `C` occurs in
+`specTriple` exactly once, inside `c_eval C ρin`, so two commands with the same `c_eval` satisfy
+the same blocks. -/
+theorem specTriple_congr_cEquiv {b : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx} {dim : Nat}
+    {Cp Cs : BaseCom dim} (h : BaseCom.c_equiv Cp Cs) :
+    specTriple b de fuel c dim Cp → specTriple b de fuel c dim Cs := by
+  unfold specTriple
+  unfold BaseCom.c_equiv at h
+  intro hs
+  simpa [h] using hs
+
+/-- ★★ **`specTriple` READS ONLY THREE COLUMNS.**  Two blocks agreeing on `binders`, `assumes` and
+`ensures` state the same triple — even when the blocks themselves are not equal.
+
+⚠ THEY ARE NOT EQUAL, AND THAT IS NOT A DEFECT.  A `.qppm` block and its `.prog` block differ in
+`resource` by construction: `SpecParse` §1 drops the PPM resource line because its vocabulary is not
+`ResKey`'s.  Without this lemma a `.prog`-side row could not be cited for the `.qppm` obligation at
+all, and the two would have to be proved twice — the duplication this repo forbids. -/
+theorem specTriple_congr_fields {b b' : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx} {dim : Nat}
+    {C : BaseCom dim} (hb : b.binders = b'.binders) (ha : b.assumes = b'.assumes)
+    (he : b.ensures = b'.ensures) :
+    specTriple b de fuel c dim C → specTriple b' de fuel c dim C := by
+  unfold specTriple
+  rw [hb, ha, he]
+  exact id
+
+/-- ★ …and the same for the PRECONDITION, which reads `binders` and `requires`. -/
+theorem pre_congr_fields {b b' : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx}
+    (hb : b.binders = b'.binders) (hr : b.requires = b'.requires) :
+    b.pre de fuel c → b'.pre de fuel c := by
+  unfold SpecBlock.pre
+  rw [hb, hr]
+  exact id
+
+/-- ★★★★★ **THE TRANSPORT THAT THE SMALL LADDER ACTUALLY USES.**
+
+Read: at every point the `requires` admits, the PPM program LOWERS, and what it lowers to is the
+same channel as some command already known to satisfy the block.
+
+★ THE `∃ Cs` IS NOT A LOOPHOLE.  `Cs` must satisfy `specTriple`, which is the whole obligation —
+so a convenient witness buys nothing.  What the existential buys is that the caller may name the
+command its `.prog`-side theorem is stated about, instead of having to make the compiler emit it. -/
+theorem ppmSpecSat_of_denote_cEquiv
+    {b : SpecBlock} {de : DefEnv} {fuel : Nat} {genv : PPMGadgetEnv} {ifuel : Nat}
+    {aenv : ArrEnv} {ancBase mBase measAnc : GExpr} {p : QParamPPMAST}
+    (h : ∀ (dim : Nat) (env : VarEnv),
+        b.pre de fuel (ctxOfEnv dim env) →
+          ∃ Cp Cs : BaseCom dim,
+            ppmDenote genv ifuel aenv dim ancBase mBase measAnc env p = some Cp
+            ∧ BaseCom.c_equiv Cp Cs
+            ∧ specTriple b de fuel (ctxOfEnv dim env) dim Cs) :
+    ppmSpecSat b de fuel genv ifuel aenv ancBase mBase measAnc p := by
+  intro dim env hpre
+  obtain ⟨Cp, Cs, hCp, hEq, hspec⟩ := h dim env hpre
+  exact ⟨Cp, hCp, specTriple_congr_cEquiv (BaseCom.c_equiv_sym hEq) hspec⟩
 
 /-! ## §4 ⚠ THE ANTI-VACUITY CONTROLS
 

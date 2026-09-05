@@ -44,7 +44,7 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam
-open FormalRV.QParamSpec.CorpusRail
+open FormalRV.QParamSpec.BasisRail
 
 namespace FormalRV.QParamSpec.CorpusArithResourceMeasProgram
 
@@ -52,9 +52,9 @@ open FormalRV.QParamSpec.CorpusArithResourceMeasParam (mmG mmGD gam_cost)
 
 /-! ## §1 THE PROGRAM'S CIRCUIT AND ITS SPEC BLOCK -/
 
-prog_def maProgC from "FormalRV/Arithmetic/MeasuredAdder/30_MeasAdder.prog"
+prog_def maProgC from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog"
 
-qparmspec_def maR from "FormalRV/Arithmetic/MeasuredAdder/30_MeasAdder.prog" for "measAdder"
+qparmspec_def maR from "FormalRV/Examples/MeasAdder/30_MeasAdder.prog" for "measAdder"
 
 /-- ⚠⚠⚠ **THE PARSE, PINNED.**  The text writes `gidneyAddMeasured(n, 0)`; the CIRCUIT carries
     `3*n`.  Read the header for why that matters. -/

@@ -1,0 +1,891 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{fancyvrb}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\file}[1]{\texttt{\small #1}}
+\newcommand{\PROVED}{\textcolor{blue}{\textbf{[PROVED]}}}
+\newcommand{\CHECKED}{\textcolor{orange!80!black}{\textbf{[\#guard ONLY]}}}
+\newcommand{\OPEN}{\textcolor{red}{\textbf{[NOT PROVED]}}}
+\newcommand{\ket}[1]{\lvert #1 \rangle}
+\newcommand{\CC}{\mathbb{C}}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newtheorem*{warning}{$\triangle$ Warning}
+
+\title{\textbf{QParam $\to$ QParamPPM}\\[4pt]
+\large The gate-to-Pauli-product-measurement compilation,\\
+its mathematics, and an exact ledger of what is proved}
+\author{Working notes for review}
+\date{2026-08-30}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+These notes write out, in ordinary mathematics, what the compiler
+\lean{Circ.toQParamPPMAST} does to each gate, and state precisely which steps are
+theorems in Lean, which are only numerically checked, and which are neither.
+Every claim carries the Lean name and file so it can be checked directly.
+Section~\ref{sec:ledger} is the honest ledger and should be read \emph{first} if
+you only read one section; Section~\ref{sec:examples} contains worked code
+examples in real \lean{.prog} / \lean{.qppm} syntax taken verbatim from the tree.
+\end{abstract}
+
+\tableofcontents
+
+%=====================================================================
+\section{Summary ledger --- read this first}
+\label{sec:ledger}
+
+The compilation of a single gate factors through rotations:
+\[
+\underbrace{\text{gate } g}_{\lean{Circ}}
+\;\xrightarrow{\ \text{(A) dictionary}\ }\;
+\underbrace{\text{list of Pauli rotations}}_{\lean{Rot}/\lean{RotSym}}
+\;\xrightarrow{\ \text{(B) gadget lowering}\ }\;
+\underbrace{\text{PPM program}}_{\lean{PPMProg}/\lean{QParamPPMAST}}
+\]
+
+Both links are proved --- \emph{but on the ground rail only}. The table below is
+the whole story.
+
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Step & Ground rail (\lean{Nat} wires) & Symbolic rail (\lean{GExpr} wires) & Emitter uses \\
+\midrule
+(A) $X$        & \PROVED & \PROVED & symbolic \\
+(A) $CX$       & \PROVED & \PROVED\ (needs $c\neq t$) & symbolic \\
+(A) $CCX$      & \PROVED & \CHECKED & symbolic \\
+(A) $H$        & \PROVED & \CHECKED & symbolic \\
+(A) $R_z$      & \OPEN\ (float \lean{\#guard}) & \OPEN & symbolic \\
+(A) $\mathrm{ctrl}\,R_z$ & \PROVED & \CHECKED & symbolic \\
+\midrule
+(B) $e=0,1$    & \PROVED & \OPEN & --- \\
+(B) $e=2$ ($\pi/4$) & \PROVED & \OPEN & \emph{same gadget} \\
+(B) $e=3$ ($\pi/8$) & \PROVED & \OPEN & \textbf{different gadget!} \\
+(B) $e\geq 4$  & \OPEN & \OPEN & --- \\
+\midrule
+(A)$\circ$(B) composed & \PROVED\ (\lean{lowerGate\_denote}) & \OPEN & --- \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent The three items that actually block an end-to-end statement about the
+compiler I ship are:
+
+\begin{enumerate}
+\item[(G1)] The proved lane is on \emph{ground} objects (\lean{Gate}, \lean{Rot},
+  \lean{Nat} wires, \lean{PPMProg}); the emitter targets \lean{QParamPPMAST}
+  (symbolic \lean{GExpr} wires). The bridge exists only for $I,X,CX$
+  (\S\ref{sec:gap}).
+\item[(G2)] \textbf{The emitter's $\pi/8$ gadget is not the one the theorem is
+  about.} See \S\ref{sec:tmismatch}. This is the finding I would most want
+  checked.
+\item[(G3)] Depth $e\ge 4$ (the synthesis cascade): one rotation \emph{is}
+  proved (\lean{lowerRotN\_denote\_deep}, axiom-clean), but the theorem
+  sequencing a \emph{list} of them is in an unbuildable module.
+  \S\ref{sec:deep}.
+\item[(G4)] \textbf{Shor does not descend.} The corpus's control-elimination
+  route produces a program calling a twin gadget that is never created, and the
+  shipped \lean{\#guard} cannot see it. \S\ref{sec:shorctl}.
+\end{enumerate}
+
+%=====================================================================
+\section{Objects and conventions}
+
+\subsection{Pauli products and the rotation operator}
+
+A \emph{Pauli product} $P$ on $n$ qubits is a finite list of factors
+$\langle q_i, k_i\rangle$ with $q_i$ a wire and $k_i \in \{X,Y,Z\}$, with
+strictly increasing $q_i$ (\lean{sortedStrict}). Its matrix is the Kronecker
+product
+\[
+  \mathrm{axisMat}(n,P) \;=\; \bigotimes_{j<n} \sigma_{k(j)},
+  \qquad
+  \sigma_{k(j)} = \begin{cases} \text{the named Pauli} & j = q_i \\ I & \text{otherwise.}\end{cases}
+\]
+\file{PauliRotation/Semantics/Core.lean:140}. It satisfies
+$\mathrm{axisMat}(n,P)^2 = 1$ (\lean{opsMat\_mul\_self}), which is the only
+property the rotation needs.
+
+\begin{definition}[the rotation operator]
+For $M^2=1$,
+\[
+  \mathrm{rotOf}(\theta, M) \;:=\; (\cos\theta)\,1 \;-\; (i\sin\theta)\,M \;=\; e^{-i\theta M}.
+\]
+\file{PauliRotation/Semantics/Core.lean:52}. The second equality is exact, not an
+approximation: split $e^{-i\theta M}=\sum_m (-i\theta M)^m/m!$ into even and odd
+powers and use $M^2=1$.
+\end{definition}
+
+\subsection{The sign convention --- this is the easiest thing to get wrong}
+
+A rotation record is $r = \langle \mathrm{neg}, \alpha, P\rangle$ with
+$\mathrm{neg} \in \{\bot,\top\}$ and $\alpha$ an angle. Its signed angle and
+denotation are
+\[
+  \theta(r) = \begin{cases} -\alpha & \mathrm{neg} = \top\\ +\alpha & \mathrm{neg}=\bot\end{cases}
+  \qquad
+  \llbracket r \rrbracket_n \;=\; \mathrm{rotOf}(\theta(r), \mathrm{axisMat}(n, P)).
+\]
+\file{Core.lean:40,172}. Hence
+\[
+  \boxed{\ \mathrm{neg}=\bot \;\Longrightarrow\; e^{-i\alpha P},
+  \qquad
+  \mathrm{neg}=\top \;\Longrightarrow\; e^{+i\alpha P}.\ }
+\]
+
+On the symbolic rail the angle is stored as an \emph{exponent} $e$ with
+$\alpha = \pi/2^{e}$:
+\[
+  e = 0 \mapsto \pi,\quad e=1 \mapsto \tfrac{\pi}{2},\quad
+  e = 2 \mapsto \tfrac{\pi}{4},\quad e = 3 \mapsto \tfrac{\pi}{8}.
+\]
+(\lean{RAngle.val}, \file{Core.lean:33}; \lean{DictBridge.angExp}.)
+
+\subsection{Sequences}
+
+A rotation list is applied \emph{left to right}, so the matrix product is
+reversed:
+\[
+  \mathrm{seqDenote}(n, []) = 1, \qquad
+  \mathrm{seqDenote}(n, r :: rs) = \mathrm{seqDenote}(n, rs)\cdot \llbracket r\rrbracket_n .
+\]
+\file{PauliRotation/Compiler/Scheduler.lean:74}.
+
+%=====================================================================
+\section{Link (A): the gate dictionary}
+\label{sec:dict}
+
+Each gate leaf is replaced by a fixed list of Pauli rotations. These are the
+\emph{only} recipes the compiler uses; there are six.
+
+\begin{align*}
+X(q) \;&\longmapsto\; \bigl[\,\langle \bot, \tfrac{\pi}{2}, X_q\rangle\,\bigr] \\[2pt]
+CX(c,t) \;&\longmapsto\;
+  \bigl[\,\langle \bot, \tfrac{\pi}{4}, Z_c X_t\rangle,\;
+           \langle \top, \tfrac{\pi}{4}, Z_c\rangle,\;
+           \langle \top, \tfrac{\pi}{4}, X_t\rangle\,\bigr] \\[2pt]
+H(q) \;&\longmapsto\;
+  \bigl[\,\langle \bot, \tfrac{\pi}{4}, Z_q\rangle,\;
+           \langle \bot, \tfrac{\pi}{4}, X_q\rangle,\;
+           \langle \bot, \tfrac{\pi}{4}, Z_q\rangle\,\bigr] \\[2pt]
+CCZ(a,b,c) \;&\longmapsto\;
+  \bigl[\,\langle\bot,\tfrac{\pi}{8},Z_a\rangle,
+           \langle\bot,\tfrac{\pi}{8},Z_b\rangle,
+           \langle\bot,\tfrac{\pi}{8},Z_c\rangle, \\
+  &\qquad\ \ \langle\top,\tfrac{\pi}{8},Z_aZ_b\rangle,
+           \langle\top,\tfrac{\pi}{8},Z_aZ_c\rangle,
+           \langle\top,\tfrac{\pi}{8},Z_bZ_c\rangle,
+           \langle\bot,\tfrac{\pi}{8},Z_aZ_bZ_c\rangle\,\bigr] \\[2pt]
+CCX(a,b,t) \;&\longmapsto\; H(t) \,\|\, CCZ(a,b,t) \,\|\, H(t) \\[2pt]
+R_z(q,k) \;&\longmapsto\; \bigl[\,\langle \top, \tfrac{\pi}{2^{\,k+1}}, Z_q\rangle\,\bigr] \\[2pt]
+\mathrm{ctrl}\,a\,(R_z(b,k)) \;&\longmapsto\;
+  \bigl[\,\langle\top,\tfrac{\pi}{2^{\,k+2}},Z_a\rangle,
+           \langle\top,\tfrac{\pi}{2^{\,k+2}},Z_b\rangle,
+           \langle\bot,\tfrac{\pi}{2^{\,k+2}},Z_aZ_b\rangle\,\bigr]
+\end{align*}
+(\file{Descent/CoherentPPM.lean:172--214}; ground twins in
+\file{PauliRotation/Compiler/GateDictionary.lean} and
+\file{Descent/ExactQFTInPPM.lean:139,157}.)
+
+\begin{remark}[why $R_z$ sits at depth $k{+}1$ with a negative sign]
+The gate is $R_z(q,k) = \mathrm{diag}(1, e^{-i\pi/2^{k}})$. Writing the
+occupation number as $x = (1-z)/2$,
+\[
+  \mathrm{diag}(1,e^{i\lambda x}) \;=\; e^{i\lambda/2}\, e^{-i(\lambda/2) Z},
+  \qquad \lambda = -\pi/2^{k},
+\]
+so $\theta = \lambda/2 = -\pi/2^{k+1}$: the angle halves (hence $k{+}1$) and the
+sign is negative (hence $\mathrm{neg}=\top$). The controlled rung picks up
+\emph{another} halving because it carries two bit-variables, landing at $k+2$.
+\end{remark}
+
+\subsection{What is proved here}
+
+\begin{theorem}[ground dictionary, \PROVED]
+\label{thm:dict}
+For every $g$ in the reversible gate set with pairwise-distinct operands
+($\lean{opsOK}\,g$) and $\mathrm{width}(g)\le n$,
+\[
+  \mathrm{seqDenote}\bigl(n, \mathrm{gateRots}(g)\bigr) \;=\; \mathrm{gphase}(g)\cdot \mathrm{applyMat}(n,g).
+\]
+\lean{gateRots\_denote\_applyNat}, \file{PauliRotation/Correctness/Assembly.lean:179}.
+Axioms: \lean{propext, Classical.choice, Quot.sound}.
+\end{theorem}
+
+Here $\mathrm{gphase}$ is an explicit global phase:
+$\mathrm{gphase}(I)=1$, $\mathrm{gphase}(X)=-i$,
+$\mathrm{gphase}(CX)=e^{i\pi/4}$, $\mathrm{gphase}(CCX)=-e^{-i\pi/8}$.
+
+\begin{theorem}[$H$ and the controlled rung, \PROVED]
+\label{thm:hcp}
+For $t<n$: $\ \mathrm{denoteSeq}(n,\mathrm{hRots}(t)) = \bigl(-i\tfrac{\sqrt2}{2}\bigr)\cdot \mathrm{hadSum}(n,t)$.
+\hfill \file{ExactQFTInPPM.lean:437}\\[2pt]
+For $x<y<n$: $\ \mathrm{denoteSeq}(n,\mathrm{cpRungRots}(d,x,y))
+  = e^{i\pi/2^{d+2}}\cdot \mathrm{cphaseLSB}\bigl(n,x,y,-\pi/2^{d}\bigr)$.
+\hfill \file{ExactQFTInPPM.lean:314}
+\end{theorem}
+
+\begin{warning}
+There is \emph{no} matrix-level theorem for the bare $R_z$ recipe. Its
+depth-and-sign convention is pinned only by a floating-point \lean{\#guard} at six
+depths with adjacent-depth negative controls
+(\file{CoherentPPM.lean}, \S7a). That is numerical validation, not proof. \OPEN
+\end{warning}
+
+%=====================================================================
+\section{The PPM target and its semantics}
+
+\subsection{Projectors are enough --- no density matrix}
+
+A PPM machine has exactly one physical operation: measure a Pauli product $P$
+(with $P^2=1$), obtaining $m\in\{0,1\}$. The branch projector is
+\begin{equation}
+  \Pi_P^{m} \;:=\; \tfrac12\bigl(1 + (-1)^{m} P\bigr).
+  \label{eq:projhalf}
+\end{equation}
+\lean{projHalf}, \file{PauliRotation/Compiler/ToPPM/TBlock.lean:36} ---
+dimension-generic, with $\Pi^m\Pi^m = \Pi^m$ and $\Pi^{1}\Pi^{0}=0$ proved from
+$P^2=1$. (\file{QEC/Semantics/PPMInstrument.lean} \emph{imports} this one and adds
+\lean{bigProj}/\lean{instrument} on top; there is no second copy.)
+
+Everything below acts on \emph{state vectors} by \lean{mulVec}. No density
+operator is ever formed; the outcome-indexed branch is carried as an explicit
+parameter $\omega : \mathbb{N}\to\{0,1\}$ (the outcome stream), and the Born
+weight is recoverable as the squared norm of the (sub-normalised) branch vector.
+
+\subsection{Statement and program denotation}
+
+\begin{definition}[one statement, \file{ToPPM/Lowering.lean:46}]
+At width $d$, with outcome history $\mathit{outs}$ and this statement's outcome $m$:
+\[
+\llbracket \cdot \rrbracket^{m}_{\mathit{outs}} :
+\begin{cases}
+  \mathtt{measure}\ \_\ P &\mapsto\ \Pi^{m}_{\mathrm{axisMat}(d,P)}\\
+  \mathtt{measureSel}\ s\ \_\ P_t\ P_e &\mapsto\ \Pi^{m}_{\mathrm{axisMat}(d,\ \mathrm{par}(s)\,?\,P_t : P_e)}\\
+  \mathtt{frame}\ P &\mapsto\ \mathrm{axisMat}(d,P)\\
+  \mathtt{correct}\ \mathit{par}\ P_t\ P_e &\mapsto\ \mathrm{axisMat}(d,\ \mathrm{xorParity}(\mathit{outs},\mathit{par})\,?\,P_t:P_e)\\
+  \mathtt{record},\ \mathtt{useT},\ \mathtt{useCCZ} &\mapsto\ 1
+\end{cases}
+\]
+\end{definition}
+
+\begin{definition}[a program, \file{ToPPM/Lowering.lean:70}]
+Later statements act on the left:
+\[
+  \mathrm{progDenote}(d,\omega)(\mathit{outs}, []) = 1, \qquad
+  \mathrm{progDenote}(d,\omega)(\mathit{outs}, s :: p)
+    = \mathrm{progDenote}(d,\omega)(\mathit{outs}', p)\cdot \llbracket s\rrbracket^{\omega(|\mathit{outs}|)}_{\mathit{outs}}
+\]
+where $\mathit{outs}'$ extends the history by the outcomes $s$ binds.
+\end{definition}
+
+\begin{remark}
+\lean{record} is the identity on the quantum state: it copies an already-bound
+PPM outcome into the higher program's classical register. Classical bookkeeping,
+no projector.
+\end{remark}
+
+%=====================================================================
+\section{Link (B): the gadget for each depth}
+\label{sec:gadgets}
+
+\subsection{The lowering}
+
+\begin{definition}[\file{ToPPM/Lowering.lean:94}]
+With a fresh ancilla wire $a$ and next free outcome slot $c$:
+\[
+\mathrm{lowerRot}(a,c,\langle \mathrm{neg},\alpha,P\rangle) =
+\begin{cases}
+[\,] & \alpha=\pi\\[4pt]
+[\ \mathtt{frame}\ P\ ] & \alpha=\pi/2\\[4pt]
+\left[\begin{array}{l}
+\mathtt{measure}\ c\ (P\!\cdot\! Z_a)\\
+\mathtt{measure}\ (c{+}1)\ X_a\\
+\mathtt{correct}\ [c,c{+}1]\ P\ []
+\end{array}\right] \!+\! \bigl(\mathrm{neg}\,?\,[\mathtt{frame}\ P]\bigr) & \alpha=\pi/4\\[16pt]
+\left[\begin{array}{l}
+\mathtt{useT}\ a\\
+\mathtt{measure}\ c\ (P\!\cdot\! Z_a)\\
+\mathtt{measureSel}\ [c]\ (c{+}1)\ Y_a\ X_a\\
+\mathtt{correct}\ (\mathrm{neg}\,?\,[c,c{+}1]:[c{+}1])\ P\ []
+\end{array}\right] & \alpha=\pi/8
+\end{cases}
+\]
+\end{definition}
+
+\noindent Note $\alpha = \pi$ lowers to \emph{nothing}: $e^{\mp i\pi P} = -1$ is a
+global phase. $\alpha=\pi/2$ is a Pauli, i.e.\ a pure frame update: free.
+
+\subsection{Why the $\pi/4$ gadget works --- worked derivation}
+\label{sec:s-derivation}
+
+This is the calculation to check. Let $\psi$ be the data state and prepare the
+ancilla in $\ket{Y{+}} = (\ket 0 + i\ket 1)/\sqrt2$. Write
+$\psi_\pm = \tfrac12(1\pm P)\psi$ for the eigen-components of $P$, so
+$\psi = \psi_+ + \psi_-$ and $P\psi = \psi_+ - \psi_-$.
+
+\paragraph{Step 1: measure $P\otimes Z_a$.}
+$PZ_a$ acts as $+P$ on the $\ket 0_a$ component and $-P$ on $\ket 1_a$, so
+$PZ_a(\ket 0\psi + i\ket 1 \psi) = \ket 0 P\psi - i \ket 1 P\psi$. Hence
+\[
+\Pi^{0}\bigl(\ket 0 \psi + i \ket 1 \psi\bigr)
+ = \tfrac12\bigl(\ket 0(\psi + P\psi) + i\ket 1 (\psi - P\psi)\bigr)
+ = \ket 0 \psi_+ + i \ket 1 \psi_- .
+\]
+
+\paragraph{Step 2: measure $X_a$.} $X_a$ swaps $\ket0\leftrightarrow\ket1$, so
+\[
+\Pi^{0}_{X_a}\bigl(\ket0\psi_+ + i\ket1\psi_-\bigr)
+ = \tfrac12(\ket0+\ket1)\otimes(\psi_+ + i\psi_-).
+\]
+
+\paragraph{Step 3: identify the data.} Compute
+\[
+\psi_+ + i\psi_-
+ = \tfrac12\bigl[(1+i) + (1-i)P\bigr]\psi
+ = \tfrac{1+i}{2}\bigl[1 - iP\bigr]\psi
+ = \tfrac{1+i}{\sqrt2}\, e^{-i\frac{\pi}{4}P}\psi
+ = e^{i\pi/4}\, e^{-i\frac{\pi}{4}P}\psi,
+\]
+using $\frac{1-i}{1+i} = -i$ and $e^{-i\frac\pi4 P} = \frac{1}{\sqrt2}(1-iP)$.
+
+So on branch $(m_0,m_1)=(0,0)$ the data is \textbf{exactly} $e^{-i\frac\pi4 P}\psi$ up
+to the scalar $\tfrac12 e^{i\pi/4}$ --- and \emph{no correction is applied}. This
+matches the Lean branch scalar for \lean{piQuarter}, $\mathrm{neg}=\bot$,
+$o_1=\bot$, which is $2^{-1}\cdot e^{i\pi/4}$
+(\lean{rotScalar}, \file{ToPPM/RotStep.lean:70}). \emph{This agreement is the
+check I recommend you run first.}
+
+\paragraph{The corrections.} On $m_0=1$ the same computation gives
+$\psi_- + i\psi_+ = e^{i\pi/4}\,e^{+i\frac\pi4 P}\psi$: the wrong sign. Applying
+$P$ repairs it, because
+\[
+  P\,e^{+i\frac\pi4 P} = \tfrac{1}{\sqrt2}(P + i) = i\cdot\tfrac{1}{\sqrt2}(1 - iP) = i\,e^{-i\frac\pi4 P}.
+\]
+Same for $m_1=1$. Since $P^2=1$, applying $P$ once for $m_0$ and once for $m_1$
+is applying $P^{m_0\oplus m_1}$ --- the \emph{parity} correction, which is why
+the ground lowering writes one \lean{correct [c,c+1] P} rather than two
+conditionals. That equivalence is itself proved:
+\lean{condCorr\_compose} / \lean{twoConds\_eq\_parityCorrect},
+\file{QParamPPM/QuarterRotAlgebra.lean:55,88}, with an anti-vacuity control
+showing the odd-parity correction is \emph{not} the identity.
+
+\paragraph{The negative rotation.} One extra unconditional $P$ flips the sign:
+$P\,e^{-i\frac\pi4 P} = -i\,e^{+i\frac\pi4 P}$, matching the extra factor $-i$
+in \lean{rotScalar} when $\mathrm{neg}=\top$.
+
+\subsection{Why the $\pi/8$ gadget works}
+
+Identical shape with $\ket{T} = (\ket0 + e^{i\pi/4}\ket1)/\sqrt2$. Branch $(0,0)$:
+\[
+\psi_+ + e^{i\pi/4}\psi_-
+ = \tfrac{1+e^{i\pi/4}}{2}\Bigl[1 - i\tan\tfrac\pi8\,P\Bigr]\psi
+ = e^{i\pi/8}\,e^{-i\frac\pi8 P}\psi,
+\]
+using $\frac{1-e^{i\theta}}{1+e^{i\theta}} = -i\tan\frac\theta2$,
+$e^{-i\frac\pi8 P} = \cos\frac\pi8\,[1 - i\tan\frac\pi8 P]$ and
+$1+e^{i\pi/4} = 2\cos\frac\pi8\,e^{i\pi/8}$. Again this matches \lean{rotScalar}
+for \lean{piEighth}, $\mathrm{neg}=\bot$, $o_1=\bot$: $2^{-1}e^{i\pi/8}$.
+
+The difference from $\pi/4$ is that the residual on $m_0=1$ is not a Pauli but an
+$S$-type Clifford, so the second measurement is taken along $Y_a$ instead of
+$X_a$ (\lean{measureSel}) to absorb it.
+
+\subsection{The theorems}
+
+\begin{theorem}[each branch, general axis, \PROVED]
+For every $n$, every Pauli product $P$ with $\mathrm{sortedStrict}(P)$,
+$\mathrm{width}(P)\le n$ and every factor of kind $Z$ or $X$, and for each of the
+four outcome branches, the composed projectors applied to $\psi\otimes\ket{Y{+}}$
+(resp.\ $\otimes\ket T$) equal the stated scalar times
+$\mathrm{rotOf}(\pi/4,\ \mathrm{axisMat}(n,P))\psi$ (resp.\ $\pi/8$) tensored with
+the collapsed ancilla.
+\lean{sBlock\_branch\_00..11}, \file{ToPPM/SBlock.lean};
+\lean{tBlock\_branch\_00..11}, \file{ToPPM/TBlock.lean}; negative sign in
+\file{ToPPM/TBlockNeg.lean}.
+\end{theorem}
+
+\begin{theorem}[the whole rotation list, \PROVED]
+\label{thm:lowerflat}
+For every list $rs$ of rotations, every width $m$, every state $\psi$, every
+outcome stream $\omega$ and history $\mathit{outs}$, provided every axis is
+sorted, of width $\le m$, and made only of $Z$/$X$ factors:
+\[
+\mathrm{progDenote}\bigl(\cdot,\omega\bigr)\bigl(\mathit{outs},\ \mathrm{lowerFlat}(m,|\mathit{outs}|,rs)\bigr)
+\cdot \bigl(\psi\otimes\mathrm{anc}\bigr)
+= \mathrm{branchScalar}(\omega,rs,|\mathit{outs}|)\ \cdot\
+  \bigl(\mathrm{seqDenote}(m,rs)\,\psi\bigr)\otimes\mathrm{anc}'.
+\]
+\lean{lowerFlat\_denote}, \file{ToPPM/Induction.lean:330}.
+\end{theorem}
+
+This is the real content of (B): \emph{the PPM lowering of an arbitrary rotation
+sequence denotes that sequence's own unitary, on every measurement branch, up to
+an explicit branch scalar.}
+
+\begin{theorem}[gate $\to$ PPM, composed, \PROVED]
+\label{thm:lowergate}
+For $\lean{opsOK}\,g$ and $\mathrm{width}(g)\le m$, on every branch,
+\[
+\mathrm{progDenote}(\cdot,\omega)\bigl(\mathit{outs},\ \mathrm{lowerFlat}(m,|\mathit{outs}|,\mathrm{gateRots}(g))\bigr)\cdot(\psi\otimes \mathrm{anc})
+= \bigl(\mathrm{branchScalar}\cdot \mathrm{gphase}(g)\bigr)\,\bigl(\mathrm{applyMat}(m,g)\psi\bigr)\otimes \mathrm{anc}'.
+\]
+\lean{lowerGate\_denote}, \file{ToPPM/GadgetLowering.lean:108}. Axioms:
+\lean{propext, Classical.choice, Quot.sound}.
+\end{theorem}
+
+It composes further: \lean{lowerShorQPE\_denote} (\file{GadgetLowering.lean:203})
+covers an H-layer, an arbitrary oracle gate and a banded inverse QFT.
+
+%=====================================================================
+\section{The Clifford merge}
+
+Before \lean{rotToPPM} sees a straight-line run, the compiler rewrites the
+rotation stream. The rule is one algebraic identity:
+\[
+  e^{\mp i\frac{\pi}{2^e}P}\cdot e^{\mp i\frac{\pi}{2^e}P} = e^{\mp i\frac{\pi}{2^{e-1}}P},
+  \qquad
+  e^{-i\frac{\pi}{2^e}P}\cdot e^{+i\frac{\pi}{2^e}P} = 1 .
+\]
+So a same-sign pair at depth $e$ becomes one rotation at depth $e-1$, and an
+opposite-sign pair cancels. At $e=2$ this turns two $\pi/4$ gadgets (each a
+$\ket{Y{+}}$ preparation, two measurements, two corrections) into a single
+\lean{frame} --- which costs nothing.
+
+\subsection{The side condition, and a defect that was in it}
+
+To bring a pair adjacent the pass must commute one rotation past the ones
+between them, which is legal iff the axes commute:
+$[P,Q]=0$. The decision is made syntactically on \lean{GExpr} wires. The file
+formerly argued this was safe in one direction. \textbf{It is not.}
+\lean{factorAnti} requires $q_a \equiv q_b$ \emph{syntactically} before counting
+an anticommuting position, so reading one wire as two \emph{removes} a position
+from the parity. The answer can therefore be ``commutes'' when the truth is
+``anticommutes'' --- the direction that \emph{authorises} an illegal reorder.
+
+Concretely, at $i=j$:
+$\ \mathrm{commutesS}\bigl[X_{b+i}\bigr]\bigl[Z_{b+j}\bigr] = \top$ while the truth is $\bot$.
+
+The fix is a three-valued decision $\mathrm{commutes}^? \in \{\top,\bot,\text{unknown}\}$
+plus an explicit \emph{distinctness witness}: the pairs a caller asserts denote
+different wires. The emitter supplies exactly the operands of a single gate,
+which is precisely $\lean{opsOK}$ --- the hypothesis Theorem~\ref{thm:dict}
+already carries. Measured over the corpus:
+
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+rule & $\pi/4$ removed of 624\\
+\midrule
+old (guesses) & 86\\
+sound, syntax only & 56\\
+sound $+$ gate-own distinctness & \textbf{86}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+15 of 43 merges relied on the guess; all 15 are recovered by a single gate's own
+operands. $T$-count invariant at 168 in every column.
+(\file{scripts/MeasureRotMergeSoundness.lean}.)
+
+%=====================================================================
+\section{Worked examples}
+\label{sec:examples}
+
+All text below is verbatim from the tree.
+
+\subsection{One \texttt{CX}: three gadgets}
+
+Source, \file{QParamSpec/Corpus/Primer/01\_primer.prog}:
+
+\begin{Verbatim}[fontsize=\small,frame=single]
+gadget kickbackCX[q: max(ctl, tgt) + 1](ctl, tgt):
+  CX(ctl, tgt)
+
+spec kickbackCX:
+  requires   ctl < dim  /\  tgt < dim  /\  ctl =/= tgt
+  assumes    {{ |v>_q[ctl] (x) |->_q[tgt] }}
+  ensures    {{ (-1)^v * ( |v>_q[ctl] (x) |->_q[tgt] ) }}
+\end{Verbatim}
+
+By \S\ref{sec:dict} the single \texttt{CX} becomes three $\pi/4$ rotations
+\[
+  \langle\bot,\tfrac\pi4, Z_{ctl}X_{tgt}\rangle,\quad
+  \langle\top,\tfrac\pi4, Z_{ctl}\rangle,\quad
+  \langle\top,\tfrac\pi4, X_{tgt}\rangle,
+\]
+and each becomes the $\pi/4$ gadget of \S\ref{sec:s-derivation}. Emitted,
+\file{PPM/Examples/01\_primer.qppm}:
+
+\begin{Verbatim}[fontsize=\small,frame=single]
+gadget kickbackCX(ctl, tgt):
+  prepare |Y+> -> anc[0]                          <- the |Y+> ancilla
+  measure Z q[ctl] X q[tgt] Z anc[0] -> m[0]      <- step 1: P (x) Z_a
+  measure X anc[0] -> m[1]                        <- step 2: X_a
+  when m[0]:
+    frame Z q[ctl] X q[tgt]                       <- the two conditionals
+  when m[1]:                                        compose to the PARITY
+    frame Z q[ctl] X q[tgt]                         correction P^(m0 xor m1)
+  prepare |Y+> -> anc[0]
+  measure Z q[ctl] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame Z q[ctl]
+  when m[1]:
+    frame Z q[ctl]
+  frame Z q[ctl]                                  <- the extra P: this rotation
+  prepare |Y+> -> anc[0]                             has neg = TRUE
+  measure X q[tgt] Z anc[0] -> m[0]
+  measure X anc[0] -> m[1]
+  when m[0]:
+    frame X q[tgt]
+  when m[1]:
+    frame X q[tgt]
+  frame X q[tgt]                                  <- likewise
+\end{Verbatim}
+
+Everything in \S\ref{sec:s-derivation} is visible: the ancilla, the two
+measurements $P\!\cdot\!Z_a$ then $X_a$, the two conditional frames, and the extra
+unconditional frame exactly on the two rotations carrying $\mathrm{neg}=\top$.
+Note $|Y{+}\rangle$ is a \emph{stabiliser} state, so this costs no magic: a
+\texttt{CX} has $T$-count $0$.
+
+\subsection{Where the merge fires: \texttt{MAJ}}
+
+\begin{Verbatim}[fontsize=\small,frame=single]
+gadget MAJ[q: max(a, max(b, cin)) + 1](a, b, cin):
+  CX(cin, b)
+  CX(cin, a)
+  CCX(a, b, cin)
+
+spec MAJ:
+  requires   a =/= b  /\  a =/= cin  /\  b =/= cin  /\ ...
+\end{Verbatim}
+
+The rotation stream of the first two statements is
+\[
+  \underbrace{Z_{cin}X_b^{+},\ Z_{cin}^{-},\ X_b^{-}}_{CX(cin,b)},\quad
+  \underbrace{Z_{cin}X_a^{+},\ Z_{cin}^{-},\ X_a^{-}}_{CX(cin,a)}
+\]
+(superscripts are the sign; all at $\pi/4$). The two $Z_{cin}^{-}$ have the same
+axis and the same depth, so they merge into one Pauli $Z_{cin}$ --- but only if
+$Z_{cin}$ can be commuted past $X_b^{-}$ and $Z_{cin}X_a^{+}$, which needs
+$cin \neq b$ and $cin \neq a$. Those are exactly the operands of the two
+\texttt{CX} gates, and the gadget's own \texttt{requires} states them.
+
+The effect in the emitted artifact (\lean{git diff}, $-$ is before the merge was
+wired in):
+
+\begin{Verbatim}[fontsize=\small,frame=single]
+     frame Z q[cin] X q[b]
+-  prepare |Y+> -> anc[0]          <-- an entire pi/4 gadget
+-  measure Z q[cin] Z anc[0] -> m[0]     deleted: preparation,
+-  measure X anc[0] -> m[1]              two measurements and
+-  when m[0]:                            two corrections ...
+-    frame Z q[cin]
+-  when m[1]:
+-    frame Z q[cin]
+   frame Z q[cin]                  <-- ... replaced by this free frame
+\end{Verbatim}
+
+Four such gadgets vanish from \texttt{MAJ} alone. Across the corpus: 86 of 624
+$\pi/4$ rotations, with the $T$-count untouched.
+
+%=====================================================================
+\section{What does \emph{not} connect --- the gap ledger}
+\label{sec:gap}
+
+\subsection{Two rails}
+
+Theorems \ref{thm:lowerflat} and \ref{thm:lowergate} are on the \emph{ground}
+rail: \lean{Gate}, \lean{Rot} (four fixed angles), \lean{Nat} wires,
+\lean{PPMProg}. The emitter produces \lean{QParamPPMAST}: symbolic \lean{GExpr}
+wires, a \lean{Nat}-indexed exponent, gadget calls and loops kept intact.
+
+The bridge that exists (\file{QParamPPM/DictBridge.lean}) proves the symbolic
+recipe instantiates to the ground one for $I$, $X$ and $CX$ only --- and
+$CX$ needs $c\neq t$, which is shown \emph{necessary}
+(\lean{bridge\_CX\_needs\_distinct}: at $c=t$ the two dictionaries genuinely
+differ, in the \emph{kinds}). There is no \lean{bridge\_CCX}, and none for
+$H$, $R_z$ or the controlled rung. \CHECKED
+
+\subsection{One thing that \emph{does} line up}
+
+The emitter's ground lowering \lean{lowerRotN} (\file{Descent/LowerRotN.lean:209})
+and the proved \lean{lowerRot} are \textbf{byte-identical} for $e = 0,1,2,3$.
+\lean{lowerRotN} adds one further arm, $e\ge4$, that the proved lane does not
+have. So on depths $0$--$3$ this bridge is a case split away.
+
+\subsection{$\triangle$ The $\pi/8$ gadget mismatch}
+\label{sec:tmismatch}
+
+\textbf{This is the item I would most like checked.} The \lean{QParamPPMAST}
+emitter's $\pi/8$ gadget is \emph{not} the one Theorem~\ref{thm:lowerflat} is
+about:
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & emitter \lean{injectTRot} & proved \lean{lowerRot .piEighth}\\
+\midrule
+2nd measurement & $X_a$, always & \lean{measureSel}: $Y_a$ if $m_0$, else $X_a$\\
+correction on $m_0{=}1$ & a whole $\pi/4$ gadget (another $\ket{Y+}$) & a Pauli \lean{correct}\\
+ancillas & 1 $\ket T$ $+$ up to 2 $\ket{Y+}$ & 1 $\ket T$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+(\file{CoherentPPM.lean:413} vs \file{ToPPM/Lowering.lean:94}.) Both are standard
+T-injection schemes and both are plausibly correct, but only the second has a
+theorem. The emitter's variant is supported by a $\ket{Y+}$-gadget argument and
+by an external Python sweep, not by a Lean proof.
+
+By contrast the two $\pi/4$ gadgets \emph{do} agree, modulo the proved
+two-conditionals-equal-parity lemma of \S\ref{sec:s-derivation}.
+
+\subsection{The remaining open items}
+
+\begin{itemize}
+\item[] \textbf{Depth $e\ge4$ --- better than I first reported.}
+  \label{sec:deep}
+  \lean{LowerRotN.lowerRotN\_denote\_deep} (\file{Descent/LowerRotN.lean:1179})
+  proves the cascade for \emph{one} rotation $\langle \mathrm{neg},e{=}k{+}4,P\rangle$
+  at general $n$ and general $P$, under the same $\mathrm{sortedStrict}$/width/$ZX$
+  hypotheses. I built it and printed its axioms:
+  \lean{[propext, Classical.choice, Quot.sound]}. \PROVED\
+  What is \emph{not} available is the sequencing theorem over a \emph{list} of
+  deep rotations, \lean{lowerFlatN\_denote} (\file{Descent/ExactShorPPM.lean:542}):
+  that module does not build, again blocked on \file{CallInv.lean}. \OPEN\
+  So $\varepsilon$ still has nowhere to live, but the single-rotation cascade is
+  not the hole I described.
+\item \OPEN\ Bare $R_z$: no matrix theorem at the rotation level.
+\item \OPEN\ Gadget calls: nothing anywhere relates a \lean{.call} node to its
+  callee's own theorem. The end-to-end value-column theorem
+  (\lean{toQParamPPMAST\_denote}) \emph{admits} calls, but both semantics send a
+  call to the identity, so it says nothing about them.
+\item \OPEN\ Placement maps: \file{QParam/EmbedIsAMap.lean} records in its own
+  header that the record-carrying general case ``needs a \lean{MapMapsBy} map
+  \dots\ and a theorem this file does not have''. The corpus uses
+  \texttt{@ id()} 499 times and \texttt{@ shift($\cdot$)} 17 times.
+\end{itemize}
+
+\subsection{$\triangle$ A live defect: the Shor control-descent route}
+\label{sec:shorctl}
+
+\lean{Circ.toQParamPPMAST} accepts every constructor except \lean{.prim} and a
+\lean{.ctrl} whose body is not literally \lean{.Rz}. Across the whole tree, 32 of
+34 \lean{.prog} files are accepted at top level and \emph{not one gadget body
+anywhere is refused}. The two exceptions are \file{50\_Shor.prog} and
+\file{Exercise/programs/Shor.prog}, which refuse at one node:
+\begin{Verbatim}[fontsize=\small,frame=single]
+for 0 <= j < m:
+  ctrl j:
+    @ shift(m):
+      modMulMCP(bits, N, a^(2^(m-1-j)) % N, ainv^(2^(m-1-j)) % N) @ id()
+\end{Verbatim}
+
+\file{Audit/Vanilla/CtrlDescend.lean} is presented as the pre-pass that removes it,
+and pins
+\lean{\#guard (Circ.toQParamPPMAST shProgCtrlFree).isSome = true}.
+\textbf{That guard is green, and it is green for a program that calls a gadget
+which does not exist.} Measured
+(\file{scripts/CheckShorCtrlDescend.lean}):
+\begin{Verbatim}[fontsize=\small,frame=single]
+calls of shProgCtrlFree : [nparH, !ctl!modMulMCP, qftInv, measurePhase]
+gadgets defined in 50_Shor : 25
+CALLED BUT NOT DEFINED     : [!ctl!modMulMCP]
+toQParamPPMAST accepts it  : true
+ctlClose .. fuel=8/64/1000 [modMulMCP] : false / false / false
+\end{Verbatim}
+
+Three separate things are wrong:
+\begin{enumerate}
+\item \lean{toQParamPPMAST} has type \lean{Circ → Option QParamPPMAST} --- there
+  is \emph{no gadget environment in the signature}, so \lean{.call} is a name
+  pass-through and a dangling call is invisible to it. The \lean{isSome} guard
+  therefore cannot detect this class of failure at all.
+\item \lean{CtrlGadget.ctlClose} (\file{:220--229}) has a prefix bug: it pushes
+  \lean{calledNames t.body} onto its worklist, but \lean{t} is \emph{already} a
+  twin, so those names already carry \lean{!ctl!}. The next lookup asks for
+  \lean{!ctl!!ctl!leaf}, then \lean{!ctl!leaf}, finds neither, and returns
+  \lean{none}. It can only close over a gadget whose body contains no call.
+\item \file{CtrlDescend.lean} never calls \lean{ctlClose} at all, and neither
+  emission script wires the pre-pass in. There is no \lean{50\_Shor.qppm} on disk.
+\end{enumerate}
+
+\noindent So: \textbf{Shor does not currently descend to a compilable PPM
+program}, and the anti-vacuity guard beside the \lean{isSome} one should be
+``every gadget the result calls is defined''. \OPEN
+
+\subsection{Four further limits of the proved lane}
+
+Found by a dedicated sweep of \file{PauliRotation/Compiler/ToPPM/} (13 files,
+3376 lines, 145 theorems, zero \lean{sorry}, zero \lean{axiom}, zero
+\lean{native\_decide}; \lean{lake build FormalRV.PauliRotation} succeeds).
+
+\begin{itemize}
+\item \textbf{The Born layer: broken, now fixed and SHARED.} Every theorem in
+  \file{ToPPM/} is \emph{per-outcome-branch}, on unnormalised vectors --- the
+  $2^{-1}$ factors sit in \lean{branchScalar}. Nothing there says the branches
+  form a POVM. The layer that supplies that, \file{Descent/PPMBorn.lean}, did not
+  compile: \lean{stmtDenote\_cases} (\file{:260}) did \lean{cases st} with
+  \emph{eight} alternatives while \lean{PPMStmt} has \emph{nine} ---
+  \lean{record} was missing --- so Lean inserted \lean{sorryAx} under every
+  theorem from \S5 down, including the normalisation the layer exists for. It was
+  invisible because \file{PPMBorn} imports \file{Descent/ExactShorPPM.lean},
+  which reaches the long-broken \file{Descent/CallInv.lean}: the build dies there.
+  And the file's header asserted the opposite. \S\ref{sec:born} is the repair.
+
+\item \textbf{\lean{progDenote} is a new denotation, not tied to the executable
+  PPM machine.} The repo's operational semantics is
+  \lean{stepStmt}/\lean{run} over a stabiliser \lean{ExecState}
+  (\file{PPM/Semantics/ProgramSemantics.lean:97,133}). No theorem connects
+  \lean{progDenote} to \lean{run}. \OPEN
+\item \textbf{The CCZ lane has no semantics.} \lean{cczBlock}
+  (\file{ToPPM/CCZLane.lean:35}) has proved \emph{counts} (1 CCZ, 0 T, 6
+  measurements, and the 7T-vs-1CCZ trade, all by \lean{rfl}) but is never related
+  to \lean{applyMat} or \lean{rotOf} by any theorem; the 64-branch identity is a
+  docstring claim checked externally. If the 1-CCZ route is ever used in a
+  headline it is cost-verified and semantics-unverified. \OPEN
+\item \textbf{The QPE capstone uses the \emph{banded} inverse QFT.}
+  \lean{lowerShorQPE\_denote} concludes against \lean{iqftMat}, the cutoff-2
+  (AQFT) transform, not the exact IQFT.
+\end{itemize}
+
+\subsection{The Born layer, repaired and shared across both lanes}
+\label{sec:born}
+
+The repair is structural, not a patched arm. Two new modules, both
+\lean{\#verify\_clean}-gated, neither importing anything from the broken chain:
+
+\paragraph{\file{FormalRV/Core/BornCore.lean} --- the lane-neutral law.}
+\[
+  \boxed{\;E + F = 1,\quad E^{\dagger}F = 0,\quad F^{\dagger}E = 0
+   \;\Longrightarrow\; \lVert Ev\rVert^2 + \lVert Fv\rVert^2 = \lVert v\rVert^2\;}
+\]
+(\lean{Born.nrm2\_split\_of\_complete}.) Three hypotheses, nothing else: no
+idempotence, no basis, no dimension arithmetic. \textbf{No density operator} ---
+a branch weight is the squared norm of a projected \emph{vector},
+\lean{Matrix.trace} never appears, and \file{Core/DensitySem.lean} is not imported.
+
+\paragraph{Why that is what makes it shareable.} The two lanes measure different
+things with different Kronecker layouts --- \lean{pad\_u} reindexes
+$(I \otimes M)\otimes I$, \lean{axisMat} recurses through \lean{opsMat}.
+Reconciling those layouts is real work and is \emph{not needed}: each lane already
+proves the three hypotheses in its own convention, so the sharing happens at the
+\emph{lemma}, never at the matrix.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+lane & measurement & instance \\
+\midrule
+QParam & a wire, computational basis & \lean{Born.nrm2\_split\_proj} (\lean{proj q dim b}) \\
+PPM & a Pauli product & \lean{BornPPM.nrm2\_projHalf\_add} (\lean{projHalf A b}) \\
+\midrule
+\multicolumn{3}{@{}l@{}}{\emph{and they are the same object:} \lean{proj q dim b} $=$ \lean{projHalf (pad\_u dim q} $\sigma_z$\lean{) b}} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{\file{FormalRV/Descent/BornPPM.lean} --- the PPM instance, lifted to a program.}
+With the \lean{record} arm restored, all \emph{nine} \lean{PPMStmt} constructors
+are classified, and the induction gives
+
+\[
+  \sum_{\omega}\bigl\lVert \Pi_\omega\, v \bigr\rVert^2 \;=\; \lVert v\rVert^2
+  \qquad\text{for \emph{every} \lean{PPMProg}, at \emph{every} width, with \emph{no} hypotheses.}
+\]
+
+(\lean{progDenote\_born\_complete}; \lean{bornTotalPPM\_eq} is the same statement
+as a normalisation of the Born functional.) No probability leaks and none is
+created. \PROVED, axioms \lean{[propext, Classical.choice, Quot.sound]}, gated.
+
+\paragraph{And the two lanes turn out to measure the same object.}
+The parallel instances above can be joined outright:
+\[
+  \boxed{\;\lean{proj q dim b} \;=\; \lean{projHalf}\,(\lean{pad\_u dim q}\ \sigma_z)\ b
+    \qquad (q < \mathit{dim})\;}
+\]
+(\lean{BornPPM.proj\_eq\_projHalf}.) It rests on the $2{\times}2$ fact that $|0\rangle\langle 0|$
+and $|1\rangle\langle 1|$ are the $\pm1$ eigenprojectors of $Z$ --- $\sigma_0 + \sigma_1 = I$ and
+$\sigma_0 - \sigma_1 = \sigma_z$, both already in the tree --- lifted to any width by
+\lean{pad\_u}'s linearity (\lean{pad\_u\_add}, \lean{pad\_u\_smul}) and \lean{pad\_u\_id}.
+
+So there is \emph{one} measurement primitive with two spellings, not two Born theorems that
+happen to look alike: \lean{nrm2\_split\_proj\_via\_pauli} derives the QParam law \emph{from} the
+PPM one. $q < \mathit{dim}$ is load-bearing --- outside the register \lean{pad\_u} is $0$, and $0$
+is not a projector pair.
+
+\paragraph{Anti-vacuity.} \lean{sumSlots\_const} pins that the branch sum really
+ranges over $2^k$ branches; \lean{born\_split\_is\_a\_real\_split} exhibits a state
+where \emph{neither} branch carries the whole norm; and
+\lean{cwidth\_record\_is\_zero} goes red if a future edit ever gives \lean{record}
+a slot --- which is the exact drift that caused the original defect.
+
+\paragraph{What is still owed.} The old \file{PPMBorn.lean} keeps \S7--\S10 (the
+Shor-specific marginals) and now carries the missing arm too, but it \emph{still
+cannot be built} while \file{CallInv.lean} is red, so its withdrawal notice stands.
+\OPEN
+
+\subsection{A side condition worth knowing}
+
+Theorem~\ref{thm:lowerflat} requires every axis factor to be of kind $Z$ or $X$
+--- it \emph{excludes} $Y$. Every recipe in \S\ref{sec:dict} satisfies this
+(\lean{gateRots}, \lean{hRots}, \lean{cpRungRots} are $Z$/$X$ only, discharged
+once and for all by \lean{gateRots\_kinds}, \file{GadgetLowering.lean:75}), so it
+costs nothing here. It is also \emph{not} a mathematical limitation but an
+import-order artifact: \lean{mulVec\_axis\_tensorHigh'}
+(\file{ToPPM/Embed.lean:80}) proves the same pass-through kind-free, including
+$Y$, but \lean{Embed} imports the block files, so they could only reach the
+kind-restricted version. It is why the $\pi/8$ gadget's $Y_a$ appears only on the
+\emph{ancilla}, never in a rotation axis.
+
+%=====================================================================
+\section{How to check this yourself}
+
+\begin{Verbatim}[fontsize=\small,frame=single]
+# the two capstones and their axioms
+LEAN_NUM_THREADS=2 lake build FormalRV.PauliRotation.Compiler.ToPPM.GadgetLowering
+#print axioms FormalRV.PauliRotation.lowerGate_denote
+#print axioms FormalRV.PauliRotation.lowerFlat_denote
+
+# the merge measurement (three columns + T-count invariance assertion)
+LEAN_NUM_THREADS=2 lake env lean --run scripts/MeasureRotMergeSoundness.lean
+
+# compiled-vs-proved coverage over the corpus
+LEAN_NUM_THREADS=2 lake env lean --run scripts/CensusCompiledVsProved.lean
+
+# every .prog through the pipeline
+LEAN_NUM_THREADS=2 lake env lean --run scripts/CompileAllProgs.lean
+
+# regenerate the artifacts and diff
+LEAN_NUM_THREADS=2 lake env lean --run scripts/EmitQppmExamples.lean
+git diff -- '*.qppm'
+\end{Verbatim}
+
+The single most informative check is the one in \S\ref{sec:s-derivation}: derive
+the branch-$(0,0)$ scalar by hand and compare it with \lean{rotScalar} in
+\file{ToPPM/RotStep.lean:70}. If those disagree, the sign convention is wrong
+somewhere and everything downstream is suspect.
+
+\end{document}

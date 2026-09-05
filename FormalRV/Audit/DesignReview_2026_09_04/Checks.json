@@ -1,0 +1,42 @@
+[
+  {
+    "check": "check_layering",
+    "exit_code": 0,
+    "lines": 61
+  },
+  {
+    "check": "check_closure",
+    "exit_code": 1,
+    "lines": 26
+  },
+  {
+    "check": "check_claims",
+    "exit_code": 1,
+    "lines": 13
+  },
+  {
+    "check": "check_system_ledger",
+    "exit_code": 1,
+    "lines": 56
+  },
+  {
+    "check": "check_semantics_rails",
+    "exit_code": 1,
+    "lines": 25
+  },
+  {
+    "check": "check_prog_sole_source",
+    "exit_code": 0,
+    "lines": 3
+  },
+  {
+    "check": "check_chain_rules_enforced",
+    "exit_code": 0,
+    "lines": 9
+  },
+  {
+    "check": "check_duplicate_theorems",
+    "exit_code": 0,
+    "lines": 354
+  }
+]

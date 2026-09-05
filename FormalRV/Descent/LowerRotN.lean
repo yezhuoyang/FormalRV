@@ -223,6 +223,25 @@ def lowerRotN (a c : Nat) (r : RotN) : PPMProg :=
   | (k + 4) =>
       headBlock r.axis (a + 1) c ++ cascTail r.neg r.axis a (k + 1) (a + 2) c (c + 2)
 
+/-- **LOWER A ROTATION SEQUENCE**, threading the ancilla and slot counters.
+
+⚠⚠⚠ THIS WAS DEFINED TWICE, BYTE FOR BYTE, IN TWO NAMESPACES — and the duplication was not
+cosmetic, it was the reason a proof did not apply to the compiler:
+
+    FormalRV.QParamPPM.lowerFlatN            (`Descent/CoherentPPM.lean:1111`) — what the EMITTER uses
+    FormalRV.Descent.ExactShorPPM.lowerFlatN (`Descent/ExactShorPPM.lean:158`) — what the THEOREM is about
+
+`ExactShorPPM.lowerFlatN_denote` proves that the lowering of an arbitrary `List RotN` denotes that
+sequence's own unitary, on every measurement branch, at every depth.  Because it named the SECOND
+constant, it said nothing whatever about the program `Circ.toQParamPPMAST` actually produces.  Two
+definitionally-equal constants are still two constants.
+
+★ ONE DEFINITION, HERE, BESIDE `lowerRotN`/`rotAncN`/`rotSlotsN` — the module that already owns
+every ingredient and that BUILDS.  Both former sites import this file already. -/
+def lowerFlatN (a c : Nat) : List RotN → PPMProg
+  | []      => []
+  | r :: rs => lowerRotN a c r ++ lowerFlatN (a + rotAncN r) (c + rotSlotsN r) rs
+
 /-- **The DISTILLATION LEDGER.**  The depths of the magic states a depth-`e` rotation consumes
 BESIDES its one T state, deepest first: `e, e−1, …, 4`.  ⚠ A NAMED OBLIGATION — this module
 does not produce, price, or bound the cost of these states. -/

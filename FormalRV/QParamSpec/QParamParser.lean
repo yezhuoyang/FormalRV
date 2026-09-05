@@ -152,7 +152,7 @@ special-cased.
 `isIdent` admits `c.val > 127` so that `α` can be a variable.  That admission is also how
 `posStride·W` — a MULTIPLICATION written with U+00B7 — passed as a single identifier: the parser
 built `SExpr.var "posStride·W"`, `Ctx.lookupVar` returns `0` for an unknown name WITHOUT FAILING,
-and `Exercise/programs/Lookup.prog`'s clause `posBase + posStride·W ≤ ctrl` silently became
+and `FormalRV/Examples/Lookup/Lookup.prog`'s clause `posBase + posStride·W ≤ ctrl` silently became
 `posBase + 0 ≤ ctrl` — a strictly WEAKER precondition, with a green build and no error anywhere.
 
 ★ THE FIX MAKES IT LOUD, IT DOES NOT ADD SYNTAX.  These characters are rejected from identifiers,
@@ -523,6 +523,20 @@ def parseWriterAtom (pc : PCtx) (s : String) : Except String Writer := do
       let bandS := "⟩".intercalate rest
       let _ := bandS
       let b ← parseBand pc bandS
+      -- ⚠⚠ **A KET OVER A CLASSICAL BAND IS BANNED — §6:245 AND §7:281.**  `00_GRAMMAR.md`:
+      --   *"KETS RANGE OVER QUBIT BANDS ONLY.  `|ψ⟩_c[…]` is illegal — it treats classical bits
+      --   as qubits."*  23 sites once did this and were repaired; the ban was never ENFORCED, and
+      --   `70_Gidney2025`'s `ventCorrectAt` was still built on it with a green build, because
+      --   `Parser.lean` skipped `assumes` entirely and THIS reader accepted it.
+      --   ⇒ the check belongs HERE, at the one place every writer is built, so it covers
+      --   `assumes`, `ensures` and any future writer position at once.
+      match b with
+      | .range .c _ _ | .strided .c _ _ _ | .one .c _ =>
+          throw s!"ket over a CLASSICAL band is illegal (§6/§7 — kets range over qubit bands \
+only): {s}.  A record is not a quantum state.  A record ALREADY WRITTEN belongs in `requires` as \
+a value (`c[lo, hi) = e`); a MEASUREMENT OUTCOME belongs on `outcomes` (`Pr[ c[lo, hi) = e ] = 1`); \
+and `|0⟩_c[…]` in `assumes` is redundant — records are 0 by convention at entry."
+      | _ => pure ()
       let c := content.trim
       -- ★ `|+⟩`/`|−⟩` are PRIMITIVE writers (§6), not sugar for a `ket`.
       if c == "+" then return .ketPlus b
@@ -593,12 +607,34 @@ def parseResource (pc : PCtx) (s : String) : Except String Resource := do
         let key ← resKeyOf k.trim
         return (key, ← parseExpr pc v))
 
-/-- `{{ ket }}` -/
+/-- ★★★ peel the CLASSICAL conjuncts off the right of an assertion body.
+
+`{{ |u⟩_q[…] ∧ c[cb, cb+W) = u }}` — the quantum half stays a ket, the record half is an EQUATION.
+⚠ A record must never be written `|v⟩_c[…]`; see `Assertion.creg`. -/
+private partial def peelCreg (pc : PCtx) :
+    String → List (Band × SExpr) → Except String (String × List (Band × SExpr)) :=
+  fun t acc =>
+    match splitLast t ["∧"] with
+    | some (l, _, r) =>
+        let r := r.trim
+        if r.startsWith "c[" then
+          match splitLast r ["="] with
+          | some (bs, _, es) => do
+              let b ← parseBand pc bs
+              let e ← parseExpr pc es
+              peelCreg pc l ((b, e) :: acc)
+          | none => pure (t, acc)
+        else pure (t, acc)
+    | none => pure (t, acc)
+
+/-- `{{ ket }}` · `{{ ket ∧ c[lo, hi) = e ∧ … }}` -/
 def parseAssertion (pc : PCtx) (s : String) : Except String Assertion := do
   let s := s.trim
   if !(s.startsWith "{{" && s.endsWith "}}") then
     throw s!"assertion must be doubly braced (§6 `assert ::= .. ket ..`): {s}"
-  return { ket := ← parseKet pc ((s.toList.drop 2 |>.dropLast |>.dropLast).asString) }
+  let body := (s.toList.drop 2 |>.dropLast |>.dropLast).asString
+  let (ketStr, cs) ← peelCreg pc body []
+  return { ket := ← parseKet pc ketStr, creg := cs }
 
 /-- `outcomes none` · `outcomes Pr[ … ] ⋈ e` -/
 partial def parseOutcomes (pc : PCtx) (s : String) : Except String Outcomes := do
@@ -913,7 +949,7 @@ whose width is not literally a variable called `rec`.
 def parseQWidth (pc : PCtx) (unit : String) (raw : List String) : Option SExpr := do
   -- ⚠⚠ **THE THIRD SPELLING IS THE GRAMMAR'S NAMED PROGRAM, AND OMITTING IT FAILED SILENTLY.**
   -- `00_GRAMMAR.md` §9.1 writes a program as `program <name>[q: …, c: …]:`, and the corpus uses it
-  -- (`FormalRV/QParamSpec/Corpus/DJ/10_DJ.prog:7` is `program dj[q: n + 1, c: n]:`).  Matching only
+  -- (`FormalRV/Examples/DJ/10_DJ.prog:7` is `program dj[q: n + 1, c: n]:`).  Matching only
   -- `<unit>[` and `gadget <unit>[` missed it, and the miss is an `Option` — so the `dj` unit came
   -- back `qWidth = none`, which `Ctx.recBase` reads as 0, putting the record band ON TOP OF THE
   -- DATA BAND.  No error, a wrong number.  Measured: with `use` followed, 12 of `10_DJ.prog`'s 13
@@ -965,7 +1001,7 @@ def parseSpecFile (txt : String) : Except String SpecFile := do
           let l := arr[j]
           -- ⚠ A COMMENT DOES NOT END A BLOCK.  `stripComment` is applied here and not only in
           -- `logicalLines`, because a `#` at column 0 between two spec lines would otherwise
-          -- TRUNCATE the block silently — `Exercise/programs/DJ.prog` has exactly that shape,
+          -- TRUNCATE the block silently — `FormalRV/Examples/DJ/DJ.prog` has exactly that shape,
           -- and the columns after the comment were being dropped without any error.
           if (stripComment l).trim.isEmpty then j := j + 1; continue
           if indentOf l == 0 then break

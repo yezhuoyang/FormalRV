@@ -527,7 +527,7 @@ lowering there: `gLoop2`'s trip `u` calls `gLoop2Step(D-1-u, …)`, whose argume
 `0` past `u = D-1`, so the body at those indices is a DIFFERENT circuit — not merely an unproved
 case but a false one.  The bound `k < n` is exactly the artifact's own loop bound.
 
-★ Same defect, same shape, as `CorpusMxLCFold.MxLC_foldl`'s: a lemma over an unrolled loop must
+★ Same defect, same shape, as `BasisMxLCFold.MxLC_foldl`'s: a lemma over an unrolled loop must
 quantify its per-trip hypotheses by the trip count, or it silently asks about trips off the end.
 Both were found by TRYING TO USE the lemma, not by reading it. -/
 theorem toBaseCom_unrollAsc_lt {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat)

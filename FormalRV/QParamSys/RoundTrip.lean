@@ -64,7 +64,7 @@ def refuses (src : String) : Bool :=
 
 private def cy (n : Nat) : Time := ⟨.lit n, .us⟩
 private def op (k : SysOpKind) (qs : List IdxExpr) (n : Nat) : SysProg :=
-  .op { kind := k, qubits := qs.map Site.patchAt, startAt := cy n }
+  .op { kind := k, qubits := qs.map Site.dataAt, startAt := cy n }
 
 /-! ## §1. ★ ALL TEN OPCODES. -/
 
@@ -73,13 +73,15 @@ def pAllOps : SysProg :=
     op (.gate1q 3) [.lit 0] 0,
     op (.gate2q 7) [.lit 0, .lit 1] 1,
     op (.measure 0) [.lit 2] 2,
-    op (.transit 5) [.lit 3] 3,
-    op .requestAncilla [.lit 4] 4,
-    op .allocAncilla [.lit 5] 5,
+    op (.measure 1) [.lit 3] 3,
+    op (.requestAncilla (.lit 1)) [.lit 4] 4,
+    op (.requestAncilla (.var "k")) [.lit 5] 5,
     op .route [.lit 6, .lit 7] 6,
-    op (.requestMagic 2) [.lit 8] 7,
-    op (.decodeSyndrome (.lit 27)) [.lit 9] 8,
-    op .pauliFrameUpdate [.lit 10] 9 ]
+    op (.ppmRotate (.lit 3) (.lit 7) (.lit 27) (.var "b")) [.lit 13] 12,
+    op (.requestMagic 0) [.lit 14] 13,
+    op (.decodeSyndrome (.lit 27)) [.lit 15] 14,
+    op (.idleExtract (.var "p") (.lit 3)) [] 15,
+    op .pauliFrameUpdate [.lit 16] 16 ]
 
 #guard rt pAllOps
 #guard rtText pAllOps
@@ -93,18 +95,40 @@ would restore that defect silently. -/
 
 def pClauses : SysProg :=
   Parser.spine [
-    .op { kind := .measure 1, qubits := ([.lit 0, .lit 1] : List IdxExpr).map Site.patchAt, startAt := cy 12, adaptive := true,
-          writes := [⟨.lit 0, .lit 2⟩, ⟨.var "b", .var "n"⟩],
-          reads  := [⟨.lit 4, .lit 1⟩],
-          consumes := [Site.patchAt (.lit 1)] },
-    .op { kind := .decodeSyndrome (.var "d"), qubits := ([.lit 0] : List IdxExpr).map Site.patchAt, startAt := cy 39,
-          reads := [⟨.lit 0, .mul (.var "d") (.var "checks")⟩] },
-    -- ⚠ a NON-adaptive op with only `consumes`, so the clause reader is not merely following the
-    --   printer's fixed order.
-    .op { kind := .gate2q 1, qubits := ([.lit 2, .lit 3] : List IdxExpr).map Site.patchAt, startAt := cy 66, consumes := [Site.patchAt (.lit 3)] } ]
+    .op { kind := .measure 1, qubits := ([.lit 0, .lit 1] : List IdxExpr).map Site.dataAt,
+          startAt := cy 12,
+          writes := [⟨.lit 0, .lit 2, .syndrome⟩, ⟨.var "b", .var "n", .c⟩] },
+    .op { kind := .decodeSyndrome (.var "d"),
+          qubits := ([.lit 0] : List IdxExpr).map Site.dataAt, startAt := cy 39,
+          reads := [⟨.lit 0, .mul (.var "d") (.var "checks"), .syndrome⟩] },
+    -- ⚠ AN OP WITH NO SITES AT ALL, which the older reader refused outright
+    --   ("instruction names no sites") and every listing that schedules magic contains.
+    .op { kind := .requestMagic 1, qubits := [], startAt := cy 66 } ]
 
 #guard rt pClauses
 #guard rtText pClauses
+
+/-! ★★ A FRAME UPDATE IS A PAULI PRODUCT, and the axis is PER FACTOR.
+
+⚠ THE MIXED CASE IS THE ONE THAT MATTERS.  `Z data[0:8]` beside `X data[9:17]` must NOT collapse
+into `data[0:17]` — that is an operator neither factor names, and it is exactly what the printer
+did before a site carried its axis.  318 statements in the shipped corpus mix `Z` and `X` in one
+product; if the run-collapse ignored the axis every one of them would print the same as its
+mirror image. -/
+def pFramePauli : SysProg :=
+  Parser.spine [
+    .op { kind := .pauliFrameUpdate,
+          qubits := [ ⟨.data, .lit 0, some (.lit 8), some 2⟩,
+                      ⟨.data, .lit 9, some (.lit 17), some 0⟩,
+                      ⟨.anc,  .lit 0, some (.lit 8), some 2⟩ ],
+          startAt := cy 7,
+          reads := [⟨.lit 1, .lit 1, .c⟩] } ]
+
+#guard rt pFramePauli
+#guard rtText pFramePauli
+#guard pFramePauli.pretty == "@7 µs  c[1] -> pauli_frame_update  Z data[0:8], X data[9:17], Z ancilla[0:8]"
+-- ⚠ AN UNKNOWN AXIS IS REFUSED, not read as an unlabelled site.
+#guard refuses "@0 µs  pauli_frame_update  Q data[0]"
 
 /-! ## §3. ★ `IdxExpr` PRECEDENCE — the cases that need parentheses. -/
 
@@ -139,8 +163,8 @@ with itself: `a^b^c` and `(a^b)^c` print differently AND parse apart. -/
 /-- An operation whose every symbolic slot is a compound expression. -/
 def pExprs : SysProg :=
   Parser.spine [
-    .op { kind := .decodeSyndrome e1, qubits := ([e2, e3, e4] : List IdxExpr).map Site.patchAt, startAt := ⟨e5, .ns⟩,
-          writes := [⟨e6, e1⟩] } ]
+    .op { kind := .decodeSyndrome e1, qubits := ([e2, e3, e4] : List IdxExpr).map Site.dataAt, startAt := ⟨e5, .ns⟩,
+          writes := [⟨e6, e1, .syndrome⟩] } ]
 
 #guard rt pExprs
 #guard rtText pExprs
@@ -184,16 +208,32 @@ Without these, a `parseProg` that answered `.ok .skip` to everything would satis
 above except the tree comparisons, and a `parseProg` returning its input unexamined would satisfy
 those too. -/
 
-#guard refuses "@0 µs  frobnicate  [q[0]]"            -- unknown opcode
-#guard refuses "0 µs  measure  basis=0  [q[0]]"       -- no `@`
-#guard refuses "@0  measure  basis=0  [q[0]]"        -- ⚠ a bare number is NOT a time
-#guard refuses "@0 µs  measure  basis=0"              -- names no sites
-#guard refuses "@0 µs  measure  [q[0]]"               -- `basis=` missing
-#guard refuses "@0 µs  measure  basis=0  [r[0]]"      -- sites are `q[…]`
-#guard refuses "@0 µs  measure  basis=0  [q[0]]  -> [s[0]]"      -- band needs `base:len`
-#guard refuses "@0 µs  measure  basis=0  [q[0]]  ~> [s[0:1]]"    -- unknown clause
-#guard refuses "@0 µs  measure  basis=0  [q[(0]]"     -- unbalanced parenthesis
-#guard refuses "@0 µs  measure  basis=0  [q[0]]  -> [s[0:1]]  -> [s[2:1]]"  -- clause repeated
+#guard refuses "@0 µs  frobnicate  data[0]"            -- unknown opcode
+#guard refuses "0 µs  measure  basis=X  data[0]"       -- no `@`
+#guard refuses "@0  measure  basis=X  data[0]"        -- ⚠ a bare number is NOT a time
+-- [!] "NAMES NO SITES" IS NO LONGER A REFUSAL, and that is the grammar changing, not the
+--   check weakening: `request_magic  factory=0` draws from a supply and touches no qubit,
+--   and every listing that schedules magic contains one.  The reader that refused them
+--   could not read those listings at all.  The control it is replaced by is sharper - an
+--   opcode whose ARGUMENT is malformed, which no listing may contain.
+#guard !refuses "@0 µs  request_magic  state=|T>"     -- an op MAY name no sites
+-- ⚠ THE STATE IS NOT OPTIONAL, and this control is why the change was noticed rather than
+--   discovered later: `factory=0` alone USED to parse, because the field carried the state code
+--   under a label that said factory.  A reader that still accepted the old form would silently
+--   read a `|CCZ>` listing as a `|T>` one.
+#guard refuses "@0 µs  request_magic  factory=0"
+-- ⚠ AND A FACTORY INDEX IS NOT A FIELD OF THIS INSTRUCTION.  A factory is a virtual supply,
+--   counted by `machine { factories: N }`; naming a bank position was a placement claim.
+#guard refuses "@0 µs  request_magic  state=|T>  factory=0"
+-- ⚠ AND AN UNKNOWN STATE IS REFUSED, not defaulted to `|T>`.
+#guard refuses "@0 µs  request_magic  state=|W>"
+#guard refuses "@0 µs  measure  basis=Q  data[0]"     -- `Q` is not a basis
+#guard refuses "@0 µs  measure  data[0]"               -- `basis=` missing
+#guard refuses "@0 µs  measure  basis=X  [r[0]]"      -- `r` is not a register
+#guard refuses "@0 µs  measure  basis=X  data[0]  -> [s[0]]"      -- `s` is not a band register
+#guard refuses "@0 µs  measure  basis=X  data[0]  ~> syndrome[0:1]"    -- unknown clause
+#guard refuses "@0 µs  measure  basis=X  data[(0]"     -- unbalanced parenthesis
+#guard refuses "@0 µs  measure  basis=X  data[0]  -> syndrome[0:1]  -> syndrome[2:1]"  -- clause repeated
 #guard refuses "skip\n  skip"                        -- ⚠ indentation is structure, not decoration
 #guard refuses "for 0 ≤ i < 4 every 27 µs:"           -- empty loop body
 #guard refuses "for 0 ≤ i < 4 27cy:\n  skip"         -- no `every` period
@@ -202,7 +242,7 @@ those too. -/
 /-! ⚠ AND IT ACCEPTS THE MINIMAL WELL-FORMED CASES — a reader that refused everything would pass
 every line above. -/
 #guard !refuses "skip"
-#guard !refuses "@0 µs  measure  basis=0  [q[0]]"
+#guard !refuses "@0 µs  measure  basis=X  data[0]"
 #guard !refuses "for 0 ≤ i < 4 every 27 µs:\n  skip"
 #guard !refuses ""
 
@@ -226,9 +266,9 @@ correctly — which is to say nothing at all. -/
 
 /-- A minimal well-formed listing with one gadget and one call. -/
 private def oneGadget : String :=
-  "gadget g(a, b) spans 6 µs:\n" ++
-  "  @0 µs  measure  basis=0  [q[a]]\n" ++
-  "  @3 µs  measure  basis=0  [q[b]]\n" ++
+  "gadget g[data: 16, ancilla: 16, c: 16, syndrome: 16](a, b) spans 6 µs:\n" ++
+  "  @0 µs  measure  basis=X  data[a]\n" ++
+  "  @3 µs  measure  basis=X  data[b]\n" ++
   "@0 µs  call g(1, 2)"
 
 /-- ⚠ `refuses` runs `parseProg`, which returns only the BODY — a listing whose gadget block was
@@ -252,29 +292,29 @@ prices at nothing, and states a `resource` line agreeing with its own mistake. -
 /-! ★ AND A CALL MAY NOT NAME A GADGET DECLARED **LATER** — which is what makes expansion terminate
 structurally rather than by fuel.  Same text, blocks in the other order. -/
 #guard refusesFile ("@0 µs  call g(1, 2)\n" ++
-                    "gadget g(a, b) spans 6 µs:\n  @0 µs  measure  basis=0  [q[a]]")
+                    "gadget g[data: 16, ancilla: 16, c: 16, syndrome: 16](a, b) spans 6 µs:\n  @0 µs  measure  basis=X  data[a]")
 /-! ⚠ ARITY IS CHECKED.  A call with the wrong number of arguments would bind formals to the wrong
 expressions — the mis-binding a COUNT cannot see, since the instruction total is the same either
 way. -/
-#guard refusesFile "gadget g(a, b) spans 6 µs:\n  @0 µs  measure  basis=0  [q[a]]\n@0 µs  call g(1)"
-#guard refusesFile "gadget g(a) spans 6 µs:\n  @0 µs  measure  basis=0  [q[a]]\n@0 µs  call g(1, 2)"
+#guard refusesFile "gadget g[data: 16, ancilla: 16, c: 16, syndrome: 16](a, b) spans 6 µs:\n  @0 µs  measure  basis=X  data[a]\n@0 µs  call g(1)"
+#guard refusesFile "gadget g[data: 16, ancilla: 16, c: 16, syndrome: 16](a) spans 6 µs:\n  @0 µs  measure  basis=X  data[a]\n@0 µs  call g(1, 2)"
 
 /-! ⚠ AND THE HEADER ITSELF IS CHECKED: a duplicate gadget, a repeated formal, an empty body, and a
 missing `spans` are all refusals. -/
-#guard refusesFile ("gadget g(a) spans 6 µs:\n  @0 µs  measure  basis=0  [q[a]]\n" ++
-                    "gadget g(b) spans 6 µs:\n  @0 µs  measure  basis=0  [q[b]]")
-#guard refusesFile "gadget g(a, a) spans 6 µs:\n  @0 µs  measure  basis=0  [q[a]]"
-#guard refusesFile "gadget g(a) spans 6 µs:"
-#guard refusesFile "gadget g(a):\n  @0 µs  measure  basis=0  [q[a]]"
+#guard refusesFile ("gadget g[data: 16, ancilla: 16, c: 16, syndrome: 16](a) spans 6 µs:\n  @0 µs  measure  basis=X  data[a]\n" ++
+                    "gadget g[data: 16, ancilla: 16, c: 16, syndrome: 16](b) spans 6 µs:\n  @0 µs  measure  basis=X  data[b]")
+#guard refusesFile "gadget g[data: 16, ancilla: 16, c: 16, syndrome: 16](a, a) spans 6 µs:\n  @0 µs  measure  basis=X  data[a]"
+#guard refusesFile "gadget g[data: 16, ancilla: 16, c: 16, syndrome: 16](a) spans 6 µs:"
+#guard refusesFile "gadget g(a):\n  @0 µs  measure  basis=X  data[a]"
 
 /-! ★★★ **AN ARGUMENT MAY CONTAIN PARENTHESES**, and this is a REGRESSION CONTROL rather than a
 hypothetical.  `IdxExpr.fmt` emits them whenever precedence demands — `9*(Qbase + 1)` — and a reader
 that split on EVERY `(` refused every such call as an *unknown opcode*.  `QParamQEC/File.lean`
 records the identical defect one layer up ("`.qppm`'s `parseCall` found this by parsing its own
 printer's output"), and it recurred here anyway. -/
-#guard !refusesFile ("gadget g(a) spans 3 µs:\n  @0 µs  measure  basis=0  [q[a]]\n" ++
+#guard !refusesFile ("gadget g[data: 16, ancilla: 16, c: 16, syndrome: 16](a) spans 3 µs:\n  @0 µs  measure  basis=X  data[a]\n" ++
                      "@0 µs  call g(9*(1 + 2))")
-#guard (Parser.parseFile ("gadget g(a) spans 3 µs:\n  @0 µs  measure  basis=0  [q[a]]\n" ++
+#guard (Parser.parseFile ("gadget g[data: 16, ancilla: 16, c: 16, syndrome: 16](a) spans 3 µs:\n  @0 µs  measure  basis=X  data[a]\n" ++
                           "@0 µs  call g(9*(1 + 2))")).toOption.map
          (fun f => (Parser.callsOf f.body).length) == some 1
 
@@ -288,7 +328,7 @@ variable it was meant to set silently evaluates to `0`. -/
 /-! ⚠ A `gadget` BLOCK AFTER THE PROGRAM BODY IS DIAGNOSED, NOT MISREAD.  Falling through to
 `parseOp` would report it as an *unknown opcode*, which points a reader at the wrong thing entirely:
 the file is well-formed, it is ORDERED wrong. -/
-#guard refusesFile "skip\ngadget g(a) spans 6 µs:\n  @0 µs  measure  basis=0  [q[a]]"
+#guard refusesFile "skip\ngadget g[data: 16, ancilla: 16, c: 16, syndrome: 16](a) spans 6 µs:\n  @0 µs  measure  basis=X  data[a]"
 
 /-! ## §6. ⚠ THE FUEL, EXERCISED.
 

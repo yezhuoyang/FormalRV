@@ -47,7 +47,7 @@ open FormalRV.QParam (elabAt)
 open FormalRV.Framework
 open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets)
 open FormalRV.Arithmetic (shiftGate)
-open FormalRV.QParamSpec.CorpusRail (gateCom toBaseCom_unrollAsc_gate ascGate)
+open FormalRV.QParamSpec.BasisRail (gateCom toBaseCom_unrollAsc_gate ascGate)
 open FormalRV.QParamSpec.CorpusArithModularAdder
   (maPrepConstCellG maPrepMaskedCellG prepareConstRead_eq_ascGate
    prepareMaskedConstRead_eq_ascGate)

@@ -21,7 +21,7 @@ def toffCosetPrepP (bits cm : Nat) : Nat := cm * (2 * bits) + bits * (2 * bits) 
 
 def cliffCosetPrepP (bits cm nn ninv kv : Nat) : Nat :=
   cm + mulFromLowCliffN bits nn ninv cm
-    + (2 * FormalRV.QParamSpec.Grover.popcN kv bits + 4 * bits)
+    + (2 * FormalRV.Examples.Grover.Spec.popcN kv bits + 4 * bits)
 
 def tIdealReadP (weV nA mv : Nat) : Nat :=
   2 * ∑ i ∈ Finset.range weV, min (ladderLenN weV nA mv i) 1

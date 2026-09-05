@@ -1,0 +1,757 @@
+(* ────────────────────────────────────────────────────────────────────────────
+   THE .qppm READER.  Text in, `Qppm_ast.ast` out.
+
+   Mirrors FormalRV/QParamPPM/{Parser,File}.lean.  The layout rule, the operator
+   spellings and every statement keyword are that reader's, so a file that parses
+   there parses here.
+
+   ⚠ FOUR TRAPS THE LEAN READER PAID FOR, INHERITED DELIBERATELY:
+     1. `frame(pi/2^(0+2)) Z q[0]` — the ANGLE'S OWN PARENTHESES must be MATCHED,
+        never `split_on ")"`, which cuts at the INNER one.
+     2. `ppmrot(...)` — same.
+     3. A call splits on the FIRST `(` only; `split_on "("` cuts at every one.
+     4. The sign is a PREFIX test, NEVER a search: 14 of the corpus's 19 ppmrot
+        exponents contain their own `-` (`pi/2^(g-i-1+1)`), and anything looking
+        for `-` ANYWHERE reads a subtraction as the rotation's direction.
+   ──────────────────────────────────────────────────────────────────────────── *)
+
+open Gexpr
+open Qppm_ast
+
+exception Parse_error of string
+
+let fail fmt = Printf.ksprintf (fun s -> raise (Parse_error s)) fmt
+
+(* ── §0.  Small string helpers. ───────────────────────────────────────────── *)
+
+let is_space c = c = ' ' || c = '\t' || c = '\r'
+
+let trim s =
+  let n = String.length s in
+  let i = ref 0 and j = ref n in
+  while !i < !j && is_space s.[!i] do incr i done;
+  while !j > !i && is_space s.[!j - 1] do decr j done;
+  String.sub s !i (!j - !i)
+
+let starts_with p s =
+  String.length s >= String.length p && String.sub s 0 (String.length p) = p
+
+let ends_with p s =
+  let ls = String.length s and lp = String.length p in
+  ls >= lp && String.sub s (ls - lp) lp = p
+
+let drop n s = if String.length s <= n then "" else String.sub s n (String.length s - n)
+let drop_r n s = if String.length s <= n then "" else String.sub s 0 (String.length s - n)
+
+(** Split on every top-level (bracket-depth 0) occurrence of [sep]. *)
+let split_top (sep : char) (s : string) : string list =
+  let out = ref [] and buf = Buffer.create 32 and depth = ref 0 in
+  String.iter
+    (fun c ->
+      if c = '(' || c = '[' then (incr depth; Buffer.add_char buf c)
+      else if c = ')' || c = ']' then (decr depth; Buffer.add_char buf c)
+      else if c = sep && !depth = 0 then (out := Buffer.contents buf :: !out; Buffer.clear buf)
+      else Buffer.add_char buf c)
+    s;
+  List.rev (Buffer.contents buf :: !out)
+
+(** Index of the `)` matching an already-opened `(`.  ⚠ Trap 1/2 above. *)
+let match_close (s : string) : int option =
+  let n = String.length s in
+  let rec go i depth =
+    if i >= n then None
+    else if s.[i] = '(' then go (i + 1) (depth + 1)
+    else if s.[i] = ')' then if depth = 0 then Some i else go (i + 1) (depth - 1)
+    else go (i + 1) depth
+  in
+  go 0 0
+
+(** Find the LAST top-level occurrence of any of [ops] (left-associative). *)
+let split_last_top (ops : string list) (s : string) : (string * string * string) option =
+  let n = String.length s in
+  let best = ref None in
+  let depth = ref 0 in
+  for i = 0 to n - 1 do
+    let c = s.[i] in
+    if c = '(' || c = '[' then incr depth
+    else if c = ')' || c = ']' then decr depth
+    else if !depth = 0 then
+      List.iter
+        (fun op ->
+          let lo = String.length op in
+          if i + lo <= n && String.sub s i lo = op then
+            (* ⚠ `//` must not be split as a bare `/`. *)
+            let second_slash = op = "/" && i > 0 && s.[i - 1] = '/' in
+            let first_of_dslash = op = "/" && i + 1 < n && s.[i + 1] = '/' in
+            if i > 0 && not second_slash && not first_of_dslash then
+              best := Some (String.sub s 0 i, op, String.sub s (i + lo) (n - i - lo)))
+        ops
+  done;
+  !best
+
+(* ── §1.  The arithmetic.  `·`/`*` mul, `//` div, ` mod ` mod, `^` pow,
+   `name[e]` array read, `if x < y then a else b` conditional. ──────────────── *)
+
+let rec parse_expr (s : string) : gexpr =
+  let s = trim s in
+  if s = "" then fail "empty index expression";
+  (* The conditional is checked BEFORE the +/- split: once the bracket rule has
+     stripped an `(if ...)` the body is bare and a `-` in either arm is then a
+     top-level operator.  `if w1 < m-j·w1 then w1 else m-j·w1` split at `m-j`. *)
+  if starts_with "if " s then parse_ifexpr s
+  else
+    match split_last_top [ "+"; "-" ] s with
+    | Some (l, op, r) ->
+        let a = parse_expr l and b = parse_expr r in
+        if op = "+" then GAdd (a, b) else GSub (a, b)
+    | None -> parse_mul s
+
+and parse_mul (s : string) : gexpr =
+  match split_last_top [ "*"; "\xc2\xb7"; " mod "; "//"; "/" ] s with
+  | Some (l, op, r) ->
+      let a = parse_expr l and b = parse_expr r in
+      if op = " mod " then GMod (a, b)
+      else if op = "//" || op = "/" then GDiv (a, b)
+      else GMul (a, b)
+  | None -> parse_pow s
+
+and parse_pow (s : string) : gexpr =
+  match split_last_top [ "^" ] s with
+  | Some (l, _, r) -> GPow (parse_expr l, parse_expr r)
+  | None -> parse_atom s
+
+and parse_ifexpr (s : string) : gexpr =
+  (* `if x < y then a else b` *)
+  let body = trim (drop 3 s) in
+  match split_top_str " then " body with
+  | [ cond; rest ] -> (
+      match split_top_str " else " rest with
+      | [ a; b ] -> (
+          match split_top_str " < " cond with
+          | [ x; y ] -> GIfLt (parse_expr x, parse_expr y, parse_expr a, parse_expr b)
+          | _ -> fail "a conditional index is `if x < y then a else b`; got `%s`" s)
+      | _ -> fail "malformed conditional (no `else`): `%s`" s)
+  | _ -> fail "malformed conditional (no `then`): `%s`" s
+
+(** Split on the first top-level occurrence of a multi-char separator. *)
+and split_top_str (sep : string) (s : string) : string list =
+  let n = String.length s and ls = String.length sep in
+  let depth = ref 0 and cut = ref None in
+  let i = ref 0 in
+  while !cut = None && !i <= n - ls do
+    let c = s.[!i] in
+    if c = '(' || c = '[' then incr depth
+    else if c = ')' || c = ']' then decr depth
+    else if !depth = 0 && String.sub s !i ls = sep then cut := Some !i;
+    incr i
+  done;
+  match !cut with
+  | None -> [ s ]
+  | Some k -> [ String.sub s 0 k; String.sub s (k + ls) (n - k - ls) ]
+
+and parse_atom (s : string) : gexpr =
+  let s = trim s in
+  if s = "" then fail "empty index atom";
+  if s.[0] = '(' && ends_with ")" s then parse_expr (drop_r 1 (drop 1 s))
+  else if ends_with "]" s && String.contains s '[' then (
+    (* `name[e]` — an ARRAY-VALUED PARAMETER. *)
+    let k = String.index s '[' in
+    let nm = trim (String.sub s 0 k) in
+    let inner = String.sub s (k + 1) (String.length s - k - 2) in
+    if nm = "" then fail "array read with no name: `%s`" s else GIdx (nm, parse_expr inner))
+  else
+    match int_of_string_opt s with
+    | Some n -> GLit n
+    | None ->
+        let ok = ref true in
+        String.iter
+          (fun c ->
+            if not ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')
+                    || (c >= '0' && c <= '9') || c = '_' || c = '\'')
+            then ok := false)
+          s;
+        if not !ok then fail "unparseable index expression: `%s`" s
+    else if String.length s >= 3 && String.sub s 0 3 = "rv_" then
+      (* ★★ UNFORGEABILITY, ENFORCED RATHER THAN LEXICAL.               [owner]
+         The compiler names its own binders and base formals `rv_…`
+         (`rv_ancbase`, `rv_synbase`, `rv_recbase`, `rv_pabase`, `rv_s`, `rv_r`,
+         `rv_d0`, …), and a source identifier must not be able to collide with
+         one — otherwise a user variable could CAPTURE a generated base and
+         silently redirect a whole gadget's bands.
+
+         ⚠ The previous scheme used `#` for this, which is unforgeable because
+           `#` is the COMMENT CHARACTER — and therefore also truncated every
+           emitted line that mentioned one.  Refusing the prefix here buys the
+           same guarantee with an ordinary identifier. *)
+      fail
+        "identifier `%s` uses the reserved prefix `rv_`, which names the          compiler's own binders and base formals.  A source name that could          collide with one could CAPTURE a generated base and redirect a          gadget's ancilla or syndrome bands with no error anywhere.  Rename it."
+        s
+    else GVar s
+
+(* ── §2.  Predicates.  `e = 0`, `e != 0`, `(e >> k) %% 2 = 1`. ────────────── *)
+
+let rec parse_pred (s : string) : gpred * bool =
+  let s = trim s in
+  (* Unicode aliases, exactly as the Lean reader normalises them. *)
+  let s =
+    let b = Buffer.create (String.length s) in
+    let i = ref 0 in
+    let n = String.length s in
+    while !i < n do
+      if !i + 2 < n && String.sub s !i 3 = "\xe2\x89\xa0" then (Buffer.add_string b "!="; i := !i + 3)
+      else (Buffer.add_char b s.[!i]; incr i)
+    done;
+    Buffer.contents b
+  in
+  if starts_with "not " s then
+    let p, n = parse_pred (drop 4 s) in
+    (p, not n)
+  else if ends_with "% 2 = 1" s || ends_with "% 2 = 0" s then (
+    let neg = ends_with "% 2 = 0" s in
+    let body = trim (drop_r 7 s) in
+    let inner =
+      if starts_with "(" body && ends_with ")" body then drop_r 1 (drop 1 body) else body
+    in
+    match split_top_str ">>" inner with
+    | [ e; k ] -> (PTestBit (parse_expr (trim e), parse_expr (trim k)), neg)
+    | _ -> fail "a bit test is `(e >> k) %% 2 = 1`; got `%s`" s)
+  else if ends_with "!= 0" s then (PNonzero (parse_expr (drop_r 4 s)), false)
+  else if ends_with "= 0" s then (PIsZero (parse_expr (drop_r 3 s)), false)
+  else fail "unparseable predicate `%s`" s
+
+(* ── §3.  Pauli products.  `Z q[0] X anc[1]` — juxtaposed factors. ────────── *)
+
+(** Cut before each Pauli letter.  ⚠ The register is REQUIRED: the bare `Z[0]`
+    spelling is REFUSED, not accepted alongside — one concept, one spelling. *)
+let split_factors (s : string) : string list =
+  let s = trim s in
+  let out = ref [] and buf = Buffer.create 16 in
+  String.iter
+    (fun c ->
+      if (c = 'X' || c = 'Y' || c = 'Z') && Buffer.length buf > 0 then (
+        out := Buffer.contents buf :: !out;
+        Buffer.clear buf;
+        Buffer.add_char buf c)
+      else Buffer.add_char buf c)
+    s;
+  let out = if Buffer.length buf > 0 then Buffer.contents buf :: !out else !out in
+  List.rev_map trim out |> List.filter (fun x -> x <> "")
+
+let parse_factor (s : string) : pfactor =
+  let t = trim s in
+  if t = "" then fail "empty Pauli factor";
+  let kind =
+    match t.[0] with
+    | 'X' -> X
+    | 'Y' -> Y
+    | 'Z' -> Z
+    | _ -> fail "expected a Pauli factor X/Y/Z in `%s`" s
+  in
+  let body = trim (drop 1 t) in
+  (* `data[e]` IS THE SPELLING; `q[e]` is accepted so the shipped `.qppm` corpus
+     keeps parsing.  Same treatment `ancilla[e]`/`anc[e]` gets below: the standard
+     name is available to new sources, and the user's own programs are not rewritten. *)
+  if starts_with "data[" body && ends_with "]" body then
+    { qubit = parse_expr (drop_r 1 (drop 5 body)); kind; reg = Q }
+  else if starts_with "q[" body && ends_with "]" body then
+    { qubit = parse_expr (drop_r 1 (drop 2 body)); kind; reg = Q }
+  (* ★ `ancilla[e]` IS THE SPELLING; `anc[e]` is accepted so the shipped `.qppm`
+     corpus keeps parsing.  Owner: *"Please use ancilla directly, not anc!"* - the
+     rule reaches the source layer too, and the way to apply it to files the USER
+     owns is to accept the preferred spelling, not to rewrite their programs.
+     ⚠ LONGEST FIRST: `"ancilla["` also starts with `"anc"`. *)
+  else if starts_with "ancilla[" body && ends_with "]" body then
+    { qubit = parse_expr (drop_r 1 (drop 8 body)); kind; reg = Anc }
+  else if starts_with "anc[" body && ends_with "]" body then
+    { qubit = parse_expr (drop_r 1 (drop 4 body)); kind; reg = Anc }
+  else
+    fail
+      "expected `%s data[index]` or `%s ancilla[index]` in `%s` (the bare `%s[index]` \
+       form is gone)"
+      (pkind_pretty kind) (pkind_pretty kind) s (pkind_pretty kind)
+
+let parse_pauli (s : string) : pfactor list = List.map parse_factor (split_factors s)
+
+(* ── §4.  Classical slots. ────────────────────────────────────────────────── *)
+
+let parse_slot (s : string) : csite =
+  let t = trim s in
+  if starts_with "c[" t && ends_with "]" t then
+    { cidx = parse_expr (drop_r 1 (drop 2 t)); creg = C }
+  else if starts_with "m[" t && ends_with "]" t then
+    { cidx = parse_expr (drop_r 1 (drop 2 t)); creg = M }
+  else fail "expected `c[e]` or `m[e]`, got `%s`" t
+
+(* ── §5.  Layout.  `#` to end of line is a comment; indent is significant. ── *)
+
+let clean (l : string) : string =
+  match String.index_opt l '#' with
+  | Some k -> trim (String.sub l 0 k)
+  | None -> trim l
+
+let indent_of (l : string) : int =
+  let n = String.length l in
+  let rec go i = if i < n && (l.[i] = ' ' || l.[i] = '\t') then go (i + 1) else i in
+  go 0
+
+type line = { ln : int; ind : int; txt : string }
+
+let layout (src : string) : line list =
+  String.split_on_char '\n' src
+  |> List.mapi (fun i raw -> (i + 1, raw))
+  |> List.filter_map (fun (i, raw) ->
+         let c = clean raw in
+         if c = "" then None else Some { ln = i; ind = indent_of raw; txt = c })
+
+(* ── §6.  ★ THE STATEMENT READER. ────────────────────────────────────────── *)
+
+let rec parse_stmt (l : line) (rest : line list) : ast * line list =
+  let t = l.txt in
+  let ln = l.ln in
+  if starts_with "measure " t then (
+    match split_top_str "->" (drop 8 t) with
+    | [ p; dst ] ->
+        let pp = parse_pauli p in
+        if pp = [] then fail "line %d: `measure` needs at least one Pauli factor" ln;
+        (MeasP (pp, parse_slot dst), rest)
+    | _ -> fail "line %d: expected `measure <P> -> c[e]` or `-> m[e]`" ln)
+  (* ★ Tested BEFORE `frame `: `frame(` does not start with `frame ` but a
+     careless reorder would still shadow it. *)
+  else if starts_with "frame(" t then (
+    let after = drop 6 t in
+    match match_close after with
+    | None -> fail "line %d: `frame(` has no matching `)`" ln
+    | Some ci ->
+        let pauli = drop (ci + 1) after in
+        let a = trim (String.sub after 0 ci) in
+        let _neg, body = if starts_with "-" a then (true, trim (drop 1 a)) else (false, a) in
+        if not (starts_with "pi/2^" body) then
+          fail "line %d: expected `frame(pi/2^e) <P>`, got angle `%s`" ln a;
+        let pf = parse_pauli pauli in
+        if pf = [] then fail "line %d: `frame(...)` needs at least one Pauli factor" ln;
+        (FrameC pf, rest))
+  else if starts_with "frame " t then (
+    let pf = parse_pauli (drop 6 t) in
+    if pf = [] then fail "line %d: `frame` needs at least one Pauli factor" ln;
+    (FrameP pf, rest))
+  else if starts_with "gate " t then (
+    let parts = String.split_on_char ' ' (trim (drop 5 t)) |> List.filter (fun x -> x <> "") in
+    match parts with
+    | nm :: ops ->
+        let ops = String.concat " " ops |> String.split_on_char ',' |> List.map trim in
+        let es =
+          List.filter (fun x -> x <> "") ops
+          |> List.map (fun o ->
+                 if starts_with "q[" o && ends_with "]" o then parse_expr (drop_r 1 (drop 2 o))
+                 else fail "line %d: gate operand must be `q[index]`, got `%s`" ln o)
+        in
+        let g =
+          match (nm, es) with
+          | "X", [ q ] -> GateX q
+          | "CX", [ a; b ] -> GateCX (a, b)
+          | "CCX", [ a; b; c ] -> GateCCX (a, b, c)
+          | "X", _ -> fail "line %d: `gate X` takes one wire" ln
+          | "CX", _ -> fail "line %d: `gate CX` takes two wires" ln
+          | "CCX", _ -> fail "line %d: `gate CCX` takes three wires" ln
+          | n, _ -> fail "line %d: unknown gate `%s` (X, CX, CCX)" ln n
+        in
+        (Gate g, rest)
+    | [] -> fail "line %d: expected `gate X data[i]`" ln)
+  (* ★ Tested BEFORE `rot `, which is a prefix of it. *)
+  else if starts_with "ppmrot(" t then parse_ppmrot ln t rest
+  else if starts_with "rot " t then (
+    match split_top_str " by " (drop 4 t) with
+    | [ pauli; ang ] ->
+        let a = trim ang in
+        let neg, a = if starts_with "-" a then (true, trim (drop 1 a)) else (false, a) in
+        if not (starts_with "pi/2^" a) then
+          fail "line %d: expected `rot <P> by [-]pi/2^e`, got angle `%s`" ln a;
+        let e = parse_expr (drop 5 a) in
+        let pf = parse_pauli pauli in
+        if pf = [] then fail "line %d: `rot` needs at least one Pauli factor" ln;
+        (Rot { rneg = neg; rexp = e; raxis = pf }, rest)
+    | _ -> fail "line %d: expected `rot <P> by [-]pi/2^e`" ln)
+  else if starts_with "prepare " t then (
+    match split_top_str "->" (drop 8 t) with
+    | [ sp; dst ] ->
+        let species =
+          match trim sp with
+          | "|T>" -> TState
+          | "|CCZ>" -> CczState
+          | "|Y+>" -> YPlus
+          | x -> fail "line %d: unknown resource species `%s` (|T>, |CCZ> or |Y+>)" ln x
+        in
+        let d = trim dst in
+        (* ★ `anc[e]`, NOT `q[e]`: a magic state is factory-supplied resource,
+           never one of the program's own qubits, and only an `anc` site
+           survives a call's `@ shift` unmoved. *)
+        if not (ends_with "]" d) then
+          fail "line %d: expected `prepare |T> -> ancilla[e]`" ln;
+        let e =
+          if starts_with "ancilla[" d then parse_expr (drop_r 1 (drop 8 d))
+          else if starts_with "anc[" d then parse_expr (drop_r 1 (drop 4 d))
+          else fail "line %d: expected `prepare |T> -> ancilla[e]`" ln
+        in
+        (PrepMagic (species, e), rest)
+    | _ -> fail "line %d: expected `prepare |T> -> ancilla[e]`" ln)
+  else if starts_with "when " t && ends_with ":" t then (
+    let sel = parse_slot (drop_r 1 (drop 5 t)) in
+    let body, rest' = parse_block l.ind rest in
+    if body = [] then fail "line %d: `when` has an empty body" ln;
+    (Cond (sel, seq_all body), rest'))
+  else if starts_with "for " t && ends_with ":" t then parse_for ln l.ind t rest
+  else if starts_with "if " t && ends_with ":" t then (
+    let p, neg = parse_pred (drop_r 1 (drop 3 t)) in
+    let then_b, rest' = parse_block l.ind rest in
+    if then_b = [] then fail "line %d: `if` has an empty body" ln;
+    match rest' with
+    | l2 :: more when l2.ind = l.ind && trim l2.txt = "else:" ->
+        let else_b, rest'' = parse_block l.ind more in
+        if else_b = [] then fail "line %d: `else` has an empty body" l2.ln;
+        ( (if neg then Ite (p, seq_all else_b, seq_all then_b)
+           else Ite (p, seq_all then_b, seq_all else_b))
+        , rest'' )
+    | _ ->
+        ( (if neg then Ite (p, Nop, seq_all then_b) else Ite (p, seq_all then_b, Nop))
+        , rest' ))
+  else if starts_with "@ shift(" t && ends_with "):" t then (
+    let off = parse_expr (drop_r 2 (drop 8 t)) in
+    let body, rest' = parse_block l.ind rest in
+    if body = [] then fail "line %d: `@ shift` has an empty body" ln;
+    (Embed (off, seq_all body), rest'))
+  else if ends_with ")" t && String.contains t '(' then (
+    (* ★ A GADGET CALL: `name(a, b) @ id()` or bare `name(a, b)`. *)
+    match split_top '@' t with
+    | [ call_part ] -> (parse_call ln call_part MapId, rest)
+    | [ call_part; map_part ] ->
+        let m = trim map_part in
+        let mp =
+          if starts_with "shift(" m then MapShift (parse_expr (drop_r 1 (drop 6 m))) else MapId
+        in
+        (parse_call ln call_part mp, rest)
+    | _ -> fail "line %d: expected `name(args)` or `name(args) @ map`" ln)
+  else fail "line %d: unknown statement `%s`" ln t
+
+and parse_ppmrot (ln : int) (t : string) (rest : line list) : ast * line list =
+  let after = drop 7 t in
+  match match_close after with
+  | None -> fail "line %d: `ppmrot(` has no matching `)`" ln
+  | Some ci ->
+      let ang = trim (String.sub after 0 ci) in
+      let tail = drop (ci + 1) after in
+      (* ⚠ Trap 4: PREFIX test, never a search. *)
+      let neg, body = if starts_with "-" ang then (true, trim (drop 1 ang)) else (false, ang) in
+      if not (starts_with "pi/2^" body) then
+        fail
+          "line %d: expected `ppmrot([-]pi/2^e) <P> with <m> magic states ancilla[lo,hi) c[lo,hi)`, \
+           got angle `%s`"
+          ln ang;
+      let e = parse_expr (drop 5 body) in
+      (* ⚠ EITHER SPELLING, LONGEST FIRST.  Changing the tag to `ancilla` outright
+         would have REJECTED every `ppmrot … anc[lo,hi)` in the shipped corpus; the
+         standard name is offered and the old one still parses, as everywhere else at
+         the source layer. *)
+      let range (s : string) (tags : string list) : gexpr * gexpr =
+        let x = trim s in
+        let tag =
+          match List.find_opt (fun t -> starts_with (t ^ "[") x) tags with
+          | Some t when ends_with ")" x -> t
+          | _ ->
+              fail "line %d: expected `%s[lo,hi)`, got `%s`" ln (List.hd tags) x
+        in
+        match String.split_on_char ',' (drop_r 1 (drop (String.length tag + 1) x)) with
+        | [ lo; hi ] -> (parse_expr lo, parse_expr hi)
+        | _ -> fail "line %d: `%s[lo,hi)` needs two bounds, got `%s`" ln tag x
+      in
+      (match split_top_str " with " tail with
+      | [ pauli; res ] -> (
+          match split_top_str " magic states " (trim res) with
+          | [ m_s; sites ] -> (
+              let m = parse_expr m_s in
+              let parts =
+                String.split_on_char ' ' (trim sites)
+                |> List.map trim
+                |> List.filter (fun x -> x <> "")
+              in
+              match parts with
+              | [ anc_s; c_s ] ->
+                  let al, ah = range anc_s [ "ancilla"; "anc" ] in
+                  let cl, ch = range c_s [ "c" ] in
+                  let pf = parse_pauli pauli in
+                  if pf = [] then fail "line %d: `ppmrot` needs at least one Pauli factor" ln;
+                  ( PpmRot
+                      { pneg = neg; paxis = pf; pexp = e; pmagic = m
+                      ; anc_lo = al; anc_hi = ah; c_lo = cl; c_hi = ch }
+                  , rest )
+              | _ -> fail "line %d: expected `ancilla[lo,hi) c[lo,hi)` after `magic states`" ln)
+          | _ ->
+              fail "line %d: expected `<m> magic states ancilla[lo,hi) c[lo,hi)` after `with`" ln)
+      | _ ->
+          fail "line %d: a `ppmrot` must say `with <m> magic states ancilla[lo,hi) c[lo,hi)`" ln)
+
+and parse_for (ln : int) (ind : int) (t : string) (rest : line list) : ast * line list =
+  (* ALL THREE LOOP FORMS:
+       for lo <= v < hi:            ascending            (ForRange)
+       for lo <= v < hi headfirst:  ascending, other seq (ForRangeH)
+       for hi > v >= 0:             DESCENDING           (ForRangeDown)  *)
+  let d = trim (drop_r 1 (drop 4 t)) in
+  if ends_with ">= 0" d then (
+    let d' = drop_r 4 d in
+    match split_top_str ">" d' with
+    | [ hi; v ] ->
+        let hi_e = parse_expr hi in
+        let body, rest' = parse_block ind rest in
+        if body = [] then fail "line %d: `for` has an empty body" ln;
+        (ForRangeDown (trim v, hi_e, seq_all body), rest')
+    | _ -> fail "line %d: expected `for hi > v >= 0:`" ln)
+  else
+    let head_first = ends_with " headfirst" d in
+    let d = if head_first then drop_r 10 d else d in
+    (* `lo <= v < hi` *)
+    match split_top_str "<=" d with
+    | [ lo; vh ] -> (
+        match split_top_str "<" vh with
+        | [ v; hi ] ->
+            let lo_e = parse_expr lo and hi_e = parse_expr hi in
+            let body, rest' = parse_block ind rest in
+            if body = [] then fail "line %d: `for` has an empty body" ln;
+            ( (if head_first then ForRangeH (trim v, lo_e, hi_e, seq_all body)
+               else ForRange (trim v, lo_e, hi_e, seq_all body))
+            , rest' )
+        | _ -> fail "line %d: expected `for lo <= v < hi:`" ln)
+    | _ -> fail "line %d: expected `for lo <= v < hi:`" ln
+
+(* [!] `uncompute g(args)` READS BACK AS THE `!rev!g` CALL IT WAS PRINTED FROM.
+   The reader and the printer must be inverse or the artifact is one nobody can
+   round-trip - and the write gate in `progc` refuses to ship a file its own
+   reader rejects, so a missing arm here would surface as "NOT WRITTEN". *)
+and parse_call (ln : int) (s : string) (m : map_expr) : ast =
+  let s = trim s in
+  let s =
+    if starts_with "uncompute " s then "!rev!" ^ trim (drop 10 s) else s
+  in
+  (* ⚠ Trap 3: split on the FIRST `(` ONLY. *)
+  let s = trim s in
+  if not (ends_with ")" s) then fail "line %d: expected `name(args)`, got `%s`" ln s;
+  match String.index_opt s '(' with
+  | None -> fail "line %d: expected `name(args)`, got `%s`" ln s
+  | Some k ->
+      let nm = trim (String.sub s 0 k) in
+      let inner = String.sub s (k + 1) (String.length s - k - 2) in
+      let args =
+        if trim inner = "" then []
+        else List.map parse_expr (split_top ',' inner)
+      in
+      Call (nm, args, m)
+
+(** A block is every line strictly deeper than [ind]. *)
+and parse_block (ind : int) (ls : line list) : ast list * line list =
+  match ls with
+  | [] -> ([], [])
+  | l :: _ when l.ind <= ind -> ([], ls)
+  | l :: tl ->
+      let s, rest = parse_stmt l tl in
+      let more, rest' = parse_block ind rest in
+      (s :: more, rest')
+
+(* ── §7.  The file. ───────────────────────────────────────────────────────── *)
+
+(** Drop every line strictly deeper than [ind], WITHOUT parsing it.  Used for
+    the `spec` block, whose body is propositions rather than statements. *)
+let rec skip_block (ind : int) (ls : line list) : line list =
+  match ls with l :: tl when l.ind > ind -> skip_block ind tl | _ -> ls
+
+let parse_file (src : string) : qppm_file =
+  let ls = ref (layout src) in
+  let f = ref empty_file in
+  let continue_ = ref true in
+  (* [!] A HEADER LINE MAY WRAP, AND THE WRAP IS INDENTED.  `20_Grover.qppm:18`
+     continues a `define` with `  * (grvCos(n))^...`, and `50_Shor.qppm:28` continues
+     one with a leading conjunction.  `prog.ml`'s `header_tables` tracks exactly this
+     with an `in_def` flag; without it the strict arm at the bottom of this loop
+     refuses 5 shipped artifacts.  Set by every header form, cleared by every block. *)
+  let in_hdr = ref false in
+  while !continue_ do
+    match !ls with
+    | [] -> continue_ := false
+    | l :: tl ->
+        let t = l.txt in
+        (* `code surface d=3` / `code steane` — the source names its own code. *)
+        if starts_with "code " t then (
+          let rest = trim (drop 5 t) in
+          let nm, d =
+            match String.split_on_char ' ' rest |> List.filter (fun x -> x <> "") with
+            | [ n ] -> (n, 3)
+            | n :: dtok :: _ when starts_with "d=" (trim dtok) ->
+                (n, int_of_string (trim (drop 2 (trim dtok))))
+            | n :: _ -> (n, 3)
+            | [] -> fail "line %d: expected `code <name> [d=<n>]`" l.ln
+          in
+          f := { !f with code_decl = Some (nm, d) };
+          in_hdr := true;
+          ls := tl)
+        else if starts_with "witness " t then (
+          (* `witness m=4, bits=3, N=3, a=2, ainv=2, rec=19` - the source's own
+             legal parameter setting for the grounding checks. *)
+          let binds =
+            String.split_on_char ',' (drop 8 t)
+            |> List.map trim |> List.filter (fun x -> x <> "")
+            |> List.map (fun kv ->
+                 match String.index_opt kv '=' with
+                 | Some i ->
+                     (trim (String.sub kv 0 i),
+                      int_of_string (trim (String.sub kv (i + 1) (String.length kv - i - 1))))
+                 | None -> fail "line %d: expected `witness <name>=<int>, ...`" l.ln)
+          in
+          f := { !f with witness_decl = Some binds };
+          in_hdr := true;
+          ls := tl)
+        (* `machine cycle=1000 react=10000 factories=28 ...` - THE MACHINE THE
+           SOURCE DECLARES, carried down from the root `.prog` by
+           `Prog.header_preamble`.
+
+           [!!] VALIDATED HERE, CONSUMED ELSEWHERE, AND NEVER DROPPED.  This
+             reader builds a `Qppm_ast.qppm_file`, and a machine is not a term of
+             the PPM language - it is a parameter of the LOWERING, read straight
+             off the text by `Machine_decl.of_text` in the driver and handed to
+             `Rules2.compile`.  Adding a field to `Qppm_ast` for it would put a
+             hardware latency inside the program algebra, which is the one thing
+             the four-language split exists to prevent.
+
+           [!!!] SO THE LINE IS PARSED RIGHT HERE ANYWAY, FOR ITS ERRORS.  The
+             strict arm at the bottom of this loop exists because an unrecognised
+             top-level line USED to be dropped in silence; `machine mesure=550`
+             skipped without a word would ship a listing at the default 550 while
+             its source says otherwise.  `Machine_decl.parse_line` refuses an
+             unknown key, a missing `=`, a non-integer and a repeat - so a typo
+             is a PARSE ERROR on the line that has it, exactly like every other
+             malformed header. *)
+        else if starts_with "machine " t then (
+          (match Machine_decl.parse_line t with
+           | exception Machine_decl.Bad e -> fail "line %d: %s" l.ln e
+           | _ -> ());
+          in_hdr := true;
+          ls := tl)
+        (* `spec { runtime_ns_min: 135000, peak_qubits_max: 44 }` — THE OBLIGATIONS
+           THE SOURCE DECLARES, carried down from the root `.prog` by
+           `Prog.header_preamble`, exactly like `machine ` above and for exactly
+           the same reason: a compiler that COMPUTES the bound it is then checked
+           against has proved nothing.
+
+           [!] VALIDATED HERE, CONSUMED ELSEWHERE.  A proof obligation is not a
+             term of the PPM language, so it travels beside the AST (read off the
+             text by `Spec_decl.of_text` in the driver) rather than inside it.
+             It is parsed here anyway FOR ITS ERRORS — without this arm the
+             strict bottom arm would refuse the line outright, and a malformed
+             one must fail on the line that has it.
+
+           ⚠ THE BRACE IS THE DISCRIMINATOR, and this arm must precede the
+             `spec <name>:` arm below: `spec {` starts with `spec ` too. *)
+        else if Spec_decl.is_spec_block t then (
+          (match Spec_decl.parse_line t with
+           | exception Spec_decl.Bad e -> fail "line %d: %s" l.ln e
+           | _ -> ());
+          in_hdr := true;
+          ls := tl)
+        else if starts_with "params" t then (
+          let names =
+            String.split_on_char ',' (drop 6 t) |> List.map trim |> List.filter (fun x -> x <> "")
+          in
+          f := { !f with params = !f.params @ names };
+          in_hdr := true;
+          ls := tl)
+        else if starts_with "amps" t || starts_with "define" t then
+          (* `define` is the SOURCE's arithmetic dictionary; the .qec layer has no
+             image for a user-defined function, so it is read and not carried.
+             ⚠ Recorded rather than silently skipped: a define whose body a wire
+               index MENTIONS becomes a refusal at `of_gexpr`, by name. *)
+
+          (in_hdr := true; ls := tl)
+        else if starts_with "gadget " t && ends_with ":" t then (
+          let head = trim (drop_r 1 (drop 7 t)) in
+          let nm, ps =
+            match String.index_opt head '(' with
+            | None -> (head, [])
+            | Some k ->
+                let nm = trim (String.sub head 0 k) in
+                let inner = String.sub head (k + 1) (String.length head - k - 2) in
+                let ps =
+                  if trim inner = "" then []
+                  else List.map trim (split_top ',' inner) |> List.filter (fun x -> x <> "")
+                in
+                (nm, ps)
+          in
+          let body, rest = parse_block l.ind tl in
+          in_hdr := false;
+          f := { !f with gadgets = !f.gadgets @ [ { gname = nm; gparams = ps; gbody = seq_all body } ] };
+          ls := rest)
+        else if starts_with "program[" t && ends_with "]:" t then (
+          (* ⚠ THE HEADER FIELDS ARE LABELLED: `program[q: n + 2, c: n*216]:`.
+             Passing `c: n` to parse_expr reported "unparseable index expression
+             `c: n`" — an error naming a string the author never wrote as an
+             index.  Each field is `label: expr` and the label is what says
+             WHICH register the width is about. *)
+          let inner = drop_r 2 (drop 8 t) in
+          let field (lbl : string) : gexpr option =
+            List.fold_left
+              (fun acc part ->
+                match acc with
+                | Some _ -> acc
+                | None -> (
+                    match split_top_str ":" (trim part) with
+                    | [ k; v ] when trim k = lbl -> Some (parse_expr v)
+                    | _ -> None))
+              None (split_top ',' inner)
+          in
+          (* `data:` names the register it counts; `q:` is `.prog`'s spelling and the
+             shipped corpus's, so both are read. *)
+          let nq = (match field "data" with Some e -> Some e | None -> field "q")
+          and nc = field "c" in
+          let body, rest = parse_block l.ind tl in
+          in_hdr := false;
+          f := { !f with prog_qubits = nq; prog_bits = nc; prog_body = Some (seq_all body) };
+          ls := rest)
+        else if starts_with "spec " t && ends_with ":" t then (
+          (* ★ THE SPEC BLOCK IS NOT THE COMPILER'S BUSINESS.  Owner's rule 1:
+             the compiler handles compilation after the code is fixed; a semantic
+             spec is read by the VERIFIER, not by this pass.
+
+             ⚠ SKIPPED BY INDENT, NOT BY `parse_block`.  A spec body is
+               PROPOSITIONS (`forall u < 2 . forall v < 2 . ...`), not
+               statements, so parsing it reported "unknown statement" on
+               perfectly good spec text — 4 of the 19 artifacts died there. *)
+          in_hdr := false;
+          ls := skip_block l.ind tl)
+        (* `arrays` is a header table like `amps`/`define`: read and not carried,
+           because the .qec layer has no image for a source-level array. *)
+        else if starts_with "arrays" t then (in_hdr := true; ls := tl)
+        (* an INDENTED line reaching the top level while a header is open is that
+           header's continuation; every block form consumes its own body. *)
+        else if l.ind > 0 && !in_hdr then ls := tl
+        else
+          (* [!!!] THIS ARM WAS `ls := tl` - AN UNRECOGNISED TOP-LEVEL LINE WAS
+             SILENTLY DROPPED, AND THAT IS THE WORST FAILURE THIS READER CAN HAVE.
+             A `.qppm` is an INPUT TO PROOFS.  Mistype `program[` as `progam[` and
+             the file still parses: `prog_body` stays `None`, the artifact compiles
+             to `skip`, and all seven SSA/bounds/schedule checks report OK on a
+             program with no statements.  Green, fast, and about nothing.
+             [!] SAFE TO REFUSE: the whole shipped corpus (29 `Examples/` + 3
+               `Audit/` + 4 `compiler/examples/` artifacts) uses exactly seven
+               top-level forms - `define spec gadget params program code amps
+               witness` - all handled above.  `layout` has already dropped blank
+               and comment lines, so nothing reaching here is incidental. *)
+          fail
+            "line %d: unknown top-level line `%s`.  A `.qppm` header is one of `code` \
+             `witness` `machine` `params` `amps` `arrays` `define` `gadget` `program[` `spec`; anything \
+             else was previously DROPPED IN SILENCE, which compiles the file to a program \
+             that is missing whatever this line said."
+            l.ln t
+  done;
+  !f
+
+let parse_path (path : string) : qppm_file =
+  let ic = open_in_bin path in
+  let n = in_channel_length ic in
+  let s = really_input_string ic n in
+  close_in ic;
+  parse_file s

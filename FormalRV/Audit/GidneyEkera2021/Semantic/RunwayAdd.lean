@@ -20,7 +20,7 @@
   No `sorry`, no `axiom`, no `native_decide`.
 -/
 import FormalRV.Audit.GidneyEkera2021.Semantic.RelocAdder
-import FormalRV.QParamSpec.Corpus.RunwayAddBasis
+import FormalRV.QParamSpec.Basis.RunwayAddBasis
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -32,9 +32,9 @@ open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
-open FormalRV.QParamSpec.CorpusRail
-open FormalRV.QParamSpec.CorpusRelocAdder
-open FormalRV.QParamSpec.CorpusRunwayAdd
+open FormalRV.QParamSpec.BasisRail
+open FormalRV.QParamSpec.BasisRelocAdder
+open FormalRV.QParamSpec.BasisRunwayAdd
 open FormalRV.QParam (elabAt)
 open FormalRV.Framework.BaseCom
 

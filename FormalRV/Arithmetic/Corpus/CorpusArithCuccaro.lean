@@ -7,7 +7,7 @@
   and never a theorem proving the same mathematics beside it.  `Adder/cuccaro.prog` was written to
   be READ; this file is what makes it a claim rather than a comment.
 
-  ★★ EVERY ROW HERE GOES THROUGH `CorpusRail` §12c `specTriple_of_gate_transplant`, the transplant
+  ★★ EVERY ROW HERE GOES THROUGH `BasisRail` §12c `specTriple_of_gate_transplant`, the transplant
   driver, and PROVES NO ARITHMETIC.  The mathematics is `FormalRV/Arithmetic/`'s and is quoted:
 
       ccAdder             `cuccaro_adder_correct_full`          (CuccaroAdderCorrectness.lean)
@@ -33,7 +33,7 @@
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
-import FormalRV.QParamSpec.Corpus.Shor.Proof
+import FormalRV.Audit.Vanilla.Proof
 
 namespace FormalRV.QParamSpec.CorpusArithCuccaro
 
@@ -41,7 +41,7 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
-open FormalRV.QParamSpec.CorpusRail
+open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.CorpusShor
 -- ⚠ `FormalRV.BQAlgo` is where the prior design's gates live (`cuccaro_MAJ`, `cuccaro_maj_chain`,
 --   `cuccaro_n_bit_adder_full`, …).  `CorpusShor.lean:144` opens it for the same reason; without
@@ -258,7 +258,7 @@ theorem ccAdder_correct (F : Nat) (c : Ctx) (dim N B : Nat)
     -- ⚠ `simp only`, NOT `rw`: `underBinders … []` hands the goal over with `enc` still an
     --   UNREDUCED beta-redex `(fun c' => …) cc`, and `rw` matches syntactically so it finds
     --   nothing.  `simp only` beta-reduces first.  This is the `rw`-inside-each-branch trap
-    --   `CorpusRail` §12c warns about, in its other half.
+    --   `BasisRail` §12c warns about, in its other half.
     simp only [henc]
     exact adder_basisOf ccDefs F cc B N ju jv hb hn hu hv hjuN hjvN
   · -- (B) THE OLD THEOREM, PER CELL.
@@ -638,7 +638,7 @@ theorem ccSubConstReverseOnly_lower (dim bits B N F : Nat) (env venv : List (Str
 `cuccaro_maj_chain_inv (n+1) q = seq (cuccaro_maj_chain_inv n (q+2)) (MAJ_inv q …)` shifts the
 BASE INDEX; `downGate gt seed (n+1) = downGate gt (seq seed (gt n)) n` grows the SEED.  They build
 the same tree and a direct induction cannot see it — the hypotheses are about different things.
-`CorpusRail` §12b‴ `downGate_peel` is the join, and it is why this bridge is six lines. -/
+`BasisRail` §12b‴ `downGate_peel` is the join, and it is why this bridge is six lines. -/
 
 def ccMajInvCellG (B k : Nat) : Gate :=
   cuccaro_MAJ_inv (B + 2*k) (B + 2*k + 1) (B + 2*k + 2)

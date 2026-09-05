@@ -3,7 +3,7 @@
 -/
 import FormalRV.Audit.CainXu2026.Semantic.RelocAdder
 -- for `emCell_basis` / `specTriple_of_expMeasure` — a MEASURING cell is a basis map.
-import FormalRV.QParamSpec.Corpus.MeasBasis
+import FormalRV.QParamSpec.Basis.MeasBasis
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -15,10 +15,10 @@ open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
-open FormalRV.QParamSpec.CorpusRail
+open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam (elabAt)
 open FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.CorpusMeasBasis
+open FormalRV.QParamSpec.BasisMeasBasis
 
 qparmspec_def cxHadReq from "FormalRV/Audit/CainXu2026/80_CainXu2026.prog" for "hadamards"
 qparmspec_def cxEMReq from "FormalRV/Audit/CainXu2026/80_CainXu2026.prog" for "cxExpMeasure"
@@ -133,7 +133,7 @@ theorem cxHad_is_satisfiable (de : DefEnv) (F : Nat) :
 
 /-! ## §14 ★★★★★★ `cxExpMeasure` — A MEASURING ROW ON THE **BASIS** RAIL
 
-⚠⚠⚠ **THE BASIS RAIL WAS NEVER RESTRICTED TO UNITARY CIRCUITS.**  `CorpusRail` §5's
+⚠⚠⚠ **THE BASIS RAIL WAS NEVER RESTRICTED TO UNITARY CIRCUITS.**  `BasisRail` §5's
 `c_eval_loop_basis` asks of a cell exactly one thing — `c_eval (cell k) (pureOf f) = pureOf (act k f)`
 — and nothing about it being a gate.  A `Com.meas` satisfies it, because on a basis state the
 outcome is DETERMINED and the measurement is an `if`, not a sum.  So this block, which the

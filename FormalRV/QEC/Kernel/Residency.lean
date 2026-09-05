@@ -159,6 +159,15 @@ def stmtLedger : QECStmt → Ledger
   | .release         => Ledger.id
   | .decode _ _        => Ledger.id
   | .magic _ _ _       => Ledger.id
+  -- ★ A FRAME MOVES NO PATCH.  It allocates nothing, frees nothing and changes no board
+  --   figure — exactly as `request`/`extract`/`decode` do not.  Listed rather than caught by a
+  --   `| _ =>`, which is this module's own insurance: an added constructor must be a COMPILE
+  --   ERROR here rather than a silent zero in a board figure.
+  | .frameUpd _        => Ledger.id
+  | .condFrame _ _     => Ledger.id
+  -- ★ The rotation's ancilla band is DECLARED by the source, not allocated by this statement —
+  --   `ppmRot` names `anc[lo,hi)` the way a merge names its seam.  So the ledger is unchanged.
+  | .ppmRot ..         => Ledger.id
 
 /-- Ledger of `n` consecutive trips, composed in program order.  Standalone and structural on the
 trip count, exactly like `Resource.sumOver`, so concrete controls reduce definitionally. -/

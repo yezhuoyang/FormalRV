@@ -30,9 +30,9 @@ open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.QParamSpec.QParamSpec (BasisFn writeBits SExpr Band Ctx Writer Space)
 open FormalRV.QParamSpec.QParamSpec.Meaning (basisOf specTriple)
-open FormalRV.QParamSpec.CorpusRail
-open FormalRV.QParamSpec.CorpusMxLCFold (foldMap)
-open FormalRV.QParamSpec.MeasAdder (bandMix)
+open FormalRV.QParamSpec.BasisRail
+open FormalRV.QParamSpec.BasisMxLCFold (foldMap)
+open FormalRV.Examples.MeasAdder.Spec (bandMix)
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.QParam.ExE (comAsc)
@@ -97,7 +97,7 @@ theorem gUnloop2_correct (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat
     (hsep : dlogBase + 3 * (D + 2) ≤ cb) :
     specTriple gU2Row gDefs (2 * (D - cl) + F + 6) c dim
       (comAsc (u2Cell dim cl modulus dlogBase cb) (D - cl)) := by
-  refine FormalRV.QParamSpec.CorpusMeasAdder.specTriple_of_basis_mixture
+  refine FormalRV.Examples.MeasAdder.specTriple_of_basis_mixture
     gU2Row gDefs (2 * (D - cl) + F + 6) c dim _ u2Pre u2Post u2_assumes u2_ensures rfl ?_
   rw [u2_binders]
   intro x0v _
@@ -164,15 +164,15 @@ theorem gUnloop2_correct (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat
         (writeBits (strideWires (dlogBase + 1) 3 D)
           ((List.range (D - cl)).foldl
             (fun x t => loop2StepNat cl modulus x (D - 1 - t)) x0v) (fun _ => false))))
-    (And.intro (FormalRV.QParamSpec.CorpusMeasAdder.bandMix_conjT dim cb _ _)
+    (And.intro (FormalRV.Examples.MeasAdder.bandMix_conjT dim cb _ _)
       (And.intro ?_ ?_))
-  · refine FormalRV.QParamSpec.CorpusMeasAdder.bandMix_support dim cb _
+  · refine FormalRV.Examples.MeasAdder.bandMix_support dim cb _
       ((D - cl) * (D + cl - 2)) _ ?_
     intro h hh
     refine writer_proj_support gDefs (2 * (D - cl) + F + 6) cc dim _ rfl h ?_
     intro q hq
     rcases List.mem_append.mp hq with hq1 | hq2
-    · obtain ⟨j, hj, e1, e2⟩ := FormalRV.QParamSpec.CorpusStridedBand.writerCells_strided_mem
+    · obtain ⟨j, hj, e1, e2⟩ := FormalRV.QParamSpec.BasisStridedBand.writerCells_strided_mem
         gDefs _ cc _ _ _ _ (dlogBase + 1) (dlogBase + 3 * D + 1) 3 D x0v
         (hLo1 _) (hHi1 _) (hSt _) (by omega) (by omega) (vx0 _) q hq1
       refine ⟨by omega, ?_⟩

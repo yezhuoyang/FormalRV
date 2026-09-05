@@ -21,7 +21,9 @@
   No `sorry`, no `axiom`, no `native_decide`.
 -/
 import FormalRV.Audit.Gidney2025.SemanticProof
-import FormalRV.QParamSpec.Corpus.PhaseBandBasis
+import FormalRV.Audit.Gidney2025.HoarePrepLoops
+import FormalRV.QParamSpec.Hoare.Parsed
+import FormalRV.QParamSpec.Basis.PhaseBandBasis
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -33,8 +35,8 @@ open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
-open FormalRV.QParamSpec.CorpusRail
-open FormalRV.QParamSpec.CorpusPhaseBand
+open FormalRV.QParamSpec.BasisRail
+open FormalRV.QParamSpec.BasisPhaseBand
 open FormalRV.QParam (elabAt)
 open FormalRV.Framework.BaseCom
 
@@ -72,11 +74,12 @@ noncomputable def gpCom (dim gradBase g : Nat) : BaseCom dim :=
 set_option maxHeartbeats 2000000 in
 theorem gGradientPrep_lower (dim gradBase g F : Nat) (env : List (String × Nat)) :
     (elabAt gGadgets [] (F + 4) (("g", g) :: ("gradBase", gradBase) :: env)
-        (Circ.call "gGradientPrep" [] MapExpr.idM)).toBaseCom [] dim
+        (Circ.call "gGradientPrep" [.lit g, .lit gradBase] MapExpr.idM)).toBaseCom [] dim
         (("g", g) :: ("gradBase", gradBase) :: env) 0
       = some (gpCom dim gradBase g) := by
   set env' : List (String × Nat) := ("g", g) :: ("gradBase", gradBase) :: env with henv
-  have h : elabAt gGadgets [] (F + 4) env' (Circ.call "gGradientPrep" [] MapExpr.idM)
+  have h : elabAt gGadgets [] (F + 4) env'
+      (Circ.call "gGradientPrep" [.lit g, .lit gradBase] MapExpr.idM)
     = Circ.seq
         (FormalRV.QParam.unrollAsc
           (fun i => elabAt gGadgets [] (F + 1) (("i", 0 + i) :: env')
@@ -152,17 +155,14 @@ theorem gGradientPrep_correct (F : Nat) (c : Ctx) (dim gradBase g : Nat)
       * FormalRV.QParam.Ex1W.bandMatW dim (gpWire gradBase) g) ?_ _ _ gp_assumes gp_ensures
     rfl ?_
   · intro ρ
-    show c_eval (rzCom dim (gpWire gradBase) (gradAngle g) g)
-        (c_eval (FormalRV.QParam.Ex1W.hBandComW dim (gpWire gradBase) g) ρ) = _
-    rw [FormalRV.QParam.Ex1W.c_eval_hBandComW, c_eval_rzCom, Matrix.conjTranspose_mul]
-    simp only [Matrix.mul_assoc]
+    exact HoarePrepLoops.hband_rotations dim (gpWire gradBase) (gradAngle g) g ρ _ rfl
   · rw [gp_binders]
     have hpre : Ket.toVec gDefs F c dim (.w (.ketConst false gpBand))
         = f_to_vec dim (fun _ => false) := by
       rw [toVec_of_isBasis _ _ _ _ _ rfl]
       congr 1
       simp only [basisOf]
-      exact FormalRV.QParamSpec.CorpusRail.foldl_setAt_false _ _ (fun _ => rfl)
+      exact foldl_setAt_false_eq _ _ (fun _ => rfl)
     -- ★ each term of the superposition picks up its own phase
     have hterm : ∀ x ∈ Finset.range (2 ^ g),
         rzMat dim (gpWire gradBase) (gradAngle g) g
@@ -202,5 +202,29 @@ theorem gGradientPrep_correct (F : Nat) (c : Ctx) (dim gradBase g : Nat)
       FormalRV.QParam.Ex1W.uniformBandW, Matrix.mul_smul, Matrix.mul_sum,
       Finset.sum_congr rfl hterm]
 
+
+/-- Actual source lowering, the two Hoare loops, and the parsed prepared-input row meet here. -/
+theorem gGradientPrep_prepared_parsedCall (F : Nat) (c : Ctx) (dim gradBase g : Nat)
+    (hLo : ∀ z : ℂ, SExpr.evalF gDefs F (c.withVar "k" z) gpLo = ((gradBase + 1 : Nat) : ℂ))
+    (hHi : ∀ z : ℂ, SExpr.evalF gDefs F (c.withVar "k" z) gpHi
+        = ((gradBase + 1 + 3 * g : Nat) : ℂ))
+    (hSt : ∀ z : ℂ, SExpr.evalF gDefs F (c.withVar "k" z) (SExpr.lit 3) = ((3 : Nat) : ℂ))
+    (hNv : toN (SExpr.evalF gDefs F c ((SExpr.lit 2).pow (.var "g"))) = 2 ^ g)
+    (hS : ∀ z : ℂ, SExpr.evalF gDefs F (c.withVar "k" z) gpNorm
+        = ((1 : ℂ) / (Real.sqrt ((2 : ℝ) ^ g) : ℂ)))
+    (hOm : ∀ j : Nat, SExpr.evalF gDefs F (c.withVar "k" ((j : Nat) : ℂ)) gpOmega
+        = Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (-(j : ℂ)) / ((2 : ℂ) ^ g)))
+    (hKv : ∀ j : Nat, toN (SExpr.evalF gDefs F (c.withVar "k" ((j : Nat) : ℂ))
+        (SExpr.var "k")) = j)
+    (hfit : ∀ i, i < g → gradBase + 3 * i + 1 < dim)
+    (G : Nat) (env : List (String × Nat)) :
+    ∃ C : BaseCom dim,
+      (elabAt gGadgets [] (G + 4) (("g", g) :: ("gradBase", gradBase) :: env)
+        (Circ.call "gGradientPrep" [.lit g, .lit gradBase] MapExpr.idM)).toBaseCom [] dim
+        (("g", g) :: ("gradBase", gradBase) :: env) 0 = some C ∧
+      FormalRV.QParamSpec.Hoare.PreparedAt gGradReq gDefs F c dim C :=
+  ⟨_, gGradientPrep_lower dim gradBase g G env,
+    (FormalRV.QParamSpec.Hoare.preparedAt_iff_runPost gGradReq gDefs F c dim _ rfl).mpr
+      (gGradientPrep_correct F c dim gradBase g hLo hHi hSt hNv hS hOm hKv hfit)⟩
 
 end FormalRV.Audit.Gidney2025.SemanticProof

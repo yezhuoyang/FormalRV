@@ -5,7 +5,7 @@
 
   Every parsed `resource` / `outcomes` column bottoms out in the same handful of `SExpr.evalF`
   steps: descend through `+ - *`, look a `params` name up, read a literal, and — the one that
-  matters — STOP at a `Σ`.  `FormalRV/QParamSpec/GroverParsed.lean` grew them first; DJ's `resource` line
+  matters — STOP at a `Σ`.  `FormalRV/QParamSpec/FormalRV.Examples.Grover.Parsed.lean` grew them first; DJ's `resource` line
   needs the identical set.  A second copy is how a tree ends up with two evaluators.
 
   ## ⚠⚠ THE ONE THING THESE EXIST TO PREVENT

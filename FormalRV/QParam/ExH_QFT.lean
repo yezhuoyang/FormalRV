@@ -61,6 +61,7 @@
     `pad_u` theory, which this exercise does not develop. That is PATH GAP 2, recorded in §10.
   * `SPECS.md` §H1's `R` says `depth: O(n)`. §9 REFUTES it. The spec is wrong, not the proof.
 -/
+import FormalRV.Core.FoldMax
 import FormalRV.QParam.Unitary
 import FormalRV.QFT.IQFTCorrectness
 import FormalRV.QFT.ControlledRzCommute
@@ -976,16 +977,7 @@ private theorem init_le_foldl_max (g : Nat → Nat) :
       intro init
       exact le_trans (le_max_left init (g a)) (ih (max init (g a)))
 
-private theorem foldl_max_le (g : Nat → Nat) (D : Nat) :
-    ∀ (s : List Nat) (init : Nat), init ≤ D → (∀ q ∈ s, g q ≤ D) →
-      s.foldl (fun a q => max a (g q)) init ≤ D := by
-  intro s
-  induction s with
-  | nil => intro init h _; exact h
-  | cons a t ih =>
-      intro init h hall
-      exact ih (max init (g a)) (max_le h (hall a (List.mem_cons_self ..)))
-        (fun q hq => hall q (List.mem_cons_of_mem _ hq))
+-- foldl_max_le: the ONE copy is FormalRV.Core.foldl_max_le (Core/FoldMax.lean); the globally-bounded shape is foldl_max_le_of_forall.
 
 private theorem le_foldl_max (g : Nat → Nat) :
     ∀ (s : List Nat) (w : Nat), w ∈ s → ∀ init, g w ≤ s.foldl (fun a q => max a (g q)) init := by
@@ -1007,7 +999,7 @@ theorem stepAll_chain (st : Sched) (s : List Nat) (w : Nat)
       ∧ (∀ q, (stepAll st s).ready q ≤ st.depth + 1)
       ∧ (∀ q ∈ s, (stepAll st s).ready q = st.depth + 1) := by
   have hm : s.foldl (fun a q => max a (st.ready q)) 0 = st.depth :=
-    le_antisymm (foldl_max_le st.ready st.depth s 0 (Nat.zero_le _) (fun q _ => hb q))
+    le_antisymm (FormalRV.Core.foldl_max_le st.ready s 0 st.depth (Nat.zero_le _) (fun q _ => hb q))
       (by rw [← hwr]; exact le_foldl_max st.ready s w hw 0)
   refine ⟨?_, ?_, ?_⟩
   · show max st.depth (1 + _) = st.depth + 1

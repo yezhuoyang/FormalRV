@@ -23,7 +23,7 @@ namespace FormalRV.Audit.CainXu2026.ResourceProof
 
 -- ⚠ `Binding` is the one that carries `ctxOf`; without it `cxCtx` below elaborates to an
 --   `autoImplicit` and the whole file type-checks about nothing.  That is why
---   `autoImplicit` is OFF above — the same guard `MeasAdderGadgets.lean` sets, for the same reason.
+--   `autoImplicit` is OFF above — the same guard `FormalRV.Examples.MeasAdder.Gadgets.lean` sets, for the same reason.
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
@@ -102,12 +102,12 @@ is what makes the column a fact about the PROGRAM rather than about a list of `S
 §4's lemmas are consumed there verbatim rather than restated.
 
 ⚠ AND `depth` / `width` / `ops` / `qubits` ARE NOT PROVED BY ANY OF IT: `specCostOK` reads them as
-`True`.  `depth` is `specLayeringOK`'s key (`MeasAdderParsed.ma_R_depth_parsed_holds` is the
+`True`.  `depth` is `specLayeringOK`'s key (`FormalRV.Examples.MeasAdder.Parsed.ma_R_depth_parsed_holds` is the
 worked example); the other three have no checker in the tree today. -/
 
 /-! ## §6 ★★★★★★ **THE WELD — THE SUBJECT IS THE ELABORATED CALL, NOT A LOOK-ALIKE**
 
-⚠⚠⚠ **READ `MeasAdderGadgets.lean` §7 BEFORE TOUCHING THIS SECTION.**  That section is a
+⚠⚠⚠ **READ `FormalRV.Examples.MeasAdder.Gadgets.lean` §7 BEFORE TOUCHING THIS SECTION.**  That section is a
 RETRACTION: a genuine `SpecCost` was proved for a HAND-BUILT `⨾`-composite against a parsed block
 and advertised as the gadget's column.  It was not — *"the rules and the arithmetic are real, the
 SUBJECT is not the gadget"* — and the refutation turned on FUEL: the fuel triple the hand-built
@@ -147,7 +147,7 @@ correctly anyway, because `Circ.costN?` reads the CONSTRUCTOR and the loop arm f
 
 ## ★★ WHAT IS REUSED
 
-`FormalRV.QParamSpec.Grover.cost_unrollAsc_const` — the loop rule for a CONSTANT cell, in the
+`FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_const` — the loop rule for a CONSTANT cell, in the
 `unrollAsc` form `elabAt` actually produces.  It is exactly what
 `MeasAdderResource.finalCxCascade_elab_cost` reaches for, and `finalCxCascade`'s body
 (`for i < n: CX(3i, 3i+1)`) is structurally the same object as `qclaInitP`'s and `hadamards`'s;
@@ -229,7 +229,7 @@ theorem qclaInitG_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
                                (GExpr.mul (.lit (stE.eval eenv aenv)) (.var "k")))
                     (GExpr.add (GExpr.add (.lit (qzE.eval eenv aenv)) (.var "k")) (.lit 1))) := by
     rw [hparams, hbody]; rfl
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_call_forRange_const
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_call_forRange_const
     (genv := cxGadgets) (aenv := aenv) eenv lenv (f + 1) hfind
     [nE, qaE, qbE, stE, qzE] hm rfl hsub { t := 7, toff := 1 } nv
     (by simpa using hnE) (fun k => rfl)) ?_
@@ -258,7 +258,7 @@ theorem qclaInitP_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
                             (GExpr.mul (.lit (stE.eval eenv aenv)) (.var "k")))))
       (nE.eval eenv aenv - 0)).costN? 0 lenv aenv = _
   rw [Nat.sub_zero, hnE]
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_unrollAsc_const lenv aenv 0
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_const lenv aenv 0
     { cliff := 1 } (fun k => rfl) _) ?_
   simp only [Option.some_inj, initPCost, Cost.mk.injEq]
   and_intros <;> omega
@@ -283,7 +283,7 @@ theorem hadamards_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
         (Circ.H (GExpr.add (.lit (baseE.eval eenv aenv)) (.var "i"))))
       (nE.eval eenv aenv - 0)).costN? 0 lenv aenv = _
   rw [Nat.sub_zero, hnE]
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_unrollAsc_const lenv aenv 0
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_const lenv aenv 0
     { cliff := 1 } (fun k => rfl) _) ?_
   simp only [Option.some_inj, hadamardsCost, Cost.mk.injEq]
   and_intros <;> omega
@@ -599,7 +599,7 @@ theorem qclaSumOut_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
                  (GExpr.add (.lit (qzE.eval eenv aenv)) (.var "k"))))
       (nE.eval eenv aenv - 0)).costN? 0 lenv aenv = _
   rw [Nat.sub_zero, hnE]
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_unrollAsc_const lenv aenv 0
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_const lenv aenv 0
     { cliff := 1 } (fun k => rfl) _) ?_
   simp only [Option.some_inj, sumOutCost, Cost.mk.injEq]
   and_intros <;> omega
@@ -623,7 +623,7 @@ theorem qclaSumIn_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
                             (GExpr.mul (.lit (stE.eval eenv aenv)) (.var "k")))))
       (nE.eval eenv aenv - 0)).costN? 0 lenv aenv = _
   rw [Nat.sub_zero, hnE]
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_unrollAsc_const lenv aenv 0
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_const lenv aenv 0
     { cliff := 1 } (fun k => rfl) _) ?_
   simp only [Option.some_inj, sumInCost, Cost.mk.injEq]
   and_intros <;> omega
@@ -646,7 +646,7 @@ theorem qclaNotB_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
                            (GExpr.mul (.lit (stE.eval eenv aenv)) (.var "k")))))
       (nE.eval eenv aenv - 0)).costN? 0 lenv aenv = _
   rw [Nat.sub_zero, hnE]
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_unrollAsc_const lenv aenv 0
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_const lenv aenv 0
     { cliff := 1 } (fun k => rfl) _) ?_
   simp only [Option.some_inj, notBCost, Cost.mk.injEq]
   and_intros <;> omega
@@ -672,7 +672,7 @@ theorem qclaMask_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
                              (GExpr.mul (.lit (stE.eval eenv aenv)) (.var "k")))))
       (nE.eval eenv aenv - 0)).costN? 0 lenv aenv = _
   rw [Nat.sub_zero, hnE]
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_unrollAsc_const lenv aenv 0
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_const lenv aenv 0
     { t := 7, toff := 1 } (fun k => rfl) _) ?_
   simp only [Option.some_inj, maskCost, Cost.mk.injEq]
   and_intros <;> omega
@@ -1036,7 +1036,7 @@ theorem qclaFanout_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
                 (nv - 1)).costN? 0 lenv aenv with
         | some x, some y => some (x + y)
         | _, _ => none) = _
-  rw [FormalRV.QParamSpec.Grover.cost_unrollAsc_const lenv aenv 0
+  rw [FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_const lenv aenv 0
         { cliff := 1 } (fun k => rfl) (nv - 1)]
   show some ((_ : Cost) + _) = _
   -- ⚠ `Cost.add` and `Cost.mk.injEq` do NOT fire here — Lean reports both as unused simp args and
@@ -1044,7 +1044,7 @@ theorem qclaFanout_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   --   `omega` is handed a goal with a cast it cannot see through (`a := ↑nv`).  The tree's own
   --   unfolding lemma for this is `Grover.cost_add_eq` (`Grover.lean:1767`, `rfl`), which is what
   --   `QParamCompose`'s sequence rule reaches for; use it and the five fields come out plainly.
-  simp only [Option.some_inj, fanoutCost, FormalRV.QParamSpec.Grover.cost_add_eq, Cost.mk.injEq]
+  simp only [Option.some_inj, fanoutCost, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
   and_intros <;> omega
 
 /-! ### §9f THE COLUMNS, WELDED -/

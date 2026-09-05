@@ -18,7 +18,7 @@ namespace FormalRV.Audit.CainXu2026.ResourceProof
 
 -- ⚠ `Binding` is the one that carries `ctxOf`; without it `cxCtx` below elaborates to an
 --   `autoImplicit` and the whole file type-checks about nothing.  That is why
---   `autoImplicit` is OFF above — the same guard `MeasAdderGadgets.lean` sets, for the same reason.
+--   `autoImplicit` is OFF above — the same guard `FormalRV.Examples.MeasAdder.Gadgets.lean` sets, for the same reason.
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
@@ -152,7 +152,7 @@ theorem cxExpMeasure_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     rw [hparams, hbody]; rfl
   show (elabAt cxGadgets aenv (f + 4 + 2) eenv
     (Circ.call "cxExpMeasure" [wExpE, expWireE, recBaseE, numMultsE, cbE] m)).costN? 0 lenv aenv = _
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_call_forRange_const
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_call_forRange_const
     (genv := cxGadgets) (aenv := aenv) eenv lenv (f + 4) hfind
     [wExpE, expWireE, recBaseE, numMultsE, cbE] hm rfl hsub
     { cliff := 2, meas := 1 } (nv * wv)
@@ -407,7 +407,7 @@ theorem relocMajChain_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     rw [hparams, hbody]; rfl
   show (elabAt cxGadgets aenv (f + 5 + 2) eenv
     (Circ.call "relocMajChain" [nE, accE, addE] m)).costN? 0 lenv aenv = _
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_call_forRange_const
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_call_forRange_const
     (genv := cxGadgets) (aenv := aenv) eenv lenv (f + 5) hfind
     [nE, accE, addE] hm rfl hsub majCost nv (by simpa using hnE)
     (fun k =>
@@ -446,7 +446,7 @@ theorem relocUmaChainRev_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat
     rw [hparams, hbody]; rfl
   show (elabAt cxGadgets aenv (f + 5 + 2) eenv
     (Circ.call "relocUmaChainRev" [nE, accE, addE] m)).costN? 0 lenv aenv = _
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_call_forRange_const
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_call_forRange_const
     (genv := cxGadgets) (aenv := aenv) eenv lenv (f + 5) hfind
     [nE, accE, addE] hm rfl hsub umaCost nv (by simpa using hnE)
     (fun k =>
@@ -482,12 +482,12 @@ theorem relocAdder_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (Circ.call "relocAdder" [nE, accE, addE] m)).costN? 0 lenv aenv = _
   rw [FormalRV.QParam.elab_call_idM cxGadgets aenv (f + 8) eenv hfind [nE, accE, addE] hm, hsub,
       show f + 8 = f + 7 + 1 from rfl, FormalRV.QParam.elab_seq]
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
     (relocMajChain_elab_cost eenv lenv f _ _ _ (MapExpr.gen (.var "#i")) rfl nv (by simpa using hnE))
     (relocUmaChainRev_elab_cost eenv lenv f _ _ _ (MapExpr.gen (.var "#i")) rfl nv
       (by simpa using hnE))) ?_
   simp only [Option.some_inj, relocAdderCost, majChainCost, umaChainCost,
-    FormalRV.QParamSpec.Grover.cost_add_eq, Cost.mk.injEq]
+    FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
   -- ⚠ `rot` and `meas` are `0 = 0` on both sides, which `simp` has already closed to `True`;
   --   `omega` REFUSES a `True` goal, so the split needs `trivial` as well.
   and_intros <;> first | trivial | omega
@@ -772,7 +772,7 @@ theorem cPrepConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
           FormalRV.QParam.elab_ite_false cxGadgets aenv (f + 1) _ hp,
           FormalRV.QParam.elab_skip, maskCell, if_neg hb]
       rfl
-  have hloop := FormalRV.QParamSpec.Grover.cost_call_forRange_sum
+  have hloop := FormalRV.QParamSpec.BasisCostAlgebra.cost_call_forRange_sum
     (genv := cxGadgets) (aenv := aenv) eenv lenv (f + 2) hfind
     [addBaseE, cstE, nE] hm rfl hsub (maskCell cstv) hcell
   rw [show ((GExpr.lit (nE.eval eenv aenv)).eval eenv aenv
@@ -823,7 +823,7 @@ theorem cPrepMasked_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
           FormalRV.QParam.elab_ite_false cxGadgets aenv (f + 1) _ hp,
           FormalRV.QParam.elab_skip, maskCell, if_neg hb]
       rfl
-  have hloop := FormalRV.QParamSpec.Grover.cost_call_forRange_sum
+  have hloop := FormalRV.QParamSpec.BasisCostAlgebra.cost_call_forRange_sum
     (genv := cxGadgets) (aenv := aenv) eenv lenv (f + 2) hfind
     [ctrlE, addBaseE, cstE, nE] hm rfl hsub (maskCell cstv) hcell
   rw [show ((GExpr.lit (nE.eval eenv aenv)).eval eenv aenv

@@ -58,22 +58,13 @@ open scoped ComplexOrder
 
 /-! ## §1. THE PROJECTORS ARE SELF-ADJOINT
 
-Needed by both halves.  The repo had this only as a `have` inside two unrelated proofs
-(`DensityPtrace:274`, `UComUnitary:99`); it is named here so neither has to be re-derived. -/
+⚠ THIS FILE USED TO PROVE IT LOCALLY, saying "the repo had this only as a `have` inside two
+unrelated proofs; it is named here so neither has to be re-derived".  That was right about the
+duplication and wrong about the remedy: naming it HERE made an eighth copy.  The one copy is
+`BaseUCom.proj_conjTranspose` (`Core/UComUnitary.lean` §2b), beside `pad_u_conjTranspose`, which is
+the only lemma its proof uses. -/
 
-/-- The computational-basis projectors are self-adjoint. -/
-theorem proj_conjTranspose (q dim : Nat) (b : Bool) :
-    (BaseUCom.proj q dim b).conjTranspose = BaseUCom.proj q dim b := by
-  show (pad_u dim q (BaseUCom.bool_to_matrix b)).conjTranspose = _
-  rw [pad_u_conjTranspose]
-  congr 1
-  cases b
-  · show (proj0 : Matrix (Fin 2) (Fin 2) ℂ).conjTranspose = proj0
-    ext a c; fin_cases a <;> fin_cases c <;> simp [proj0, Matrix.conjTranspose_apply]
-  · show (proj1 : Matrix (Fin 2) (Fin 2) ℂ).conjTranspose = proj1
-    ext a c; fin_cases a <;> fin_cases c <;> simp [proj1, Matrix.conjTranspose_apply]
-
-#verify_clean FormalRV.Shor.ProgramAdapters.BaseComCPTP.proj_conjTranspose
+#verify_clean FormalRV.Framework.BaseUCom.proj_conjTranspose
 
 /-! ## §2. WELL-FORMEDNESS -/
 
@@ -122,7 +113,7 @@ theorem c_eval_trace_preserving {dim : Nat} :
         intro b
         rw [Matrix.trace_mul_comm (BaseUCom.proj n dim b * ρ)
             (BaseUCom.proj n dim b).conjTranspose,
-          ← Matrix.mul_assoc, proj_conjTranspose n dim b, BaseUCom.proj_mul_proj n dim b]
+          ← Matrix.mul_assoc, BaseUCom.proj_conjTranspose n dim b, BaseUCom.proj_mul_proj n dim b]
       rw [e true, e false, ← Matrix.trace_add, ← Matrix.add_mul,
         BaseUCom.proj_true_add_proj_false n dim hn, Matrix.one_mul]
 

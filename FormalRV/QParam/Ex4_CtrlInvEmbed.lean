@@ -791,6 +791,7 @@ theorem flatAt_comp : ∀ (c : Circ), isGround c = true → ∀ d1 d2 : Nat,
       | mod _ _ => simp [isLitE] at h
       | idx _ _ => simp [isLitE] at h
       | ifLt _ _ _ _ => simp [isLitE] at h
+      | recBand _ _ _ => simp [isLitE] at h
   | ite _ _ _ _ _ => intro h; simp [isGround] at h
   | seq a b iha ihb =>
       intro h d1 d2
@@ -830,6 +831,7 @@ theorem isFlat_flatAt : ∀ (c : Circ), isGround c = true → ∀ d : Nat,
       | mod _ _ => simp [isLitE] at h
       | idx _ _ => simp [isLitE] at h
       | ifLt _ _ _ _ => simp [isLitE] at h
+      | recBand _ _ _ => simp [isLitE] at h
   | ite _ _ _ _ _ => intro h; simp [isGround] at h
   | seq a b iha ihb =>
       intro h d
@@ -895,6 +897,7 @@ theorem isGround_flatAt : ∀ (c : Circ), isGround c = true → ∀ d : Nat,
       | mod _ _ => simp [isLitE] at h
       | idx _ _ => simp [isLitE] at h
       | ifLt _ _ _ _ => simp [isLitE] at h
+      | recBand _ _ _ => simp [isLitE] at h
   | ite _ _ _ _ _ => intro h; simp [isGround] at h
   | seq a b iha ihb =>
       intro h d
@@ -934,6 +937,12 @@ theorem classicalOK_flatAt : ∀ (c : Circ), Circ.classicalOK c = true → ∀ d
       | pow _ _ => exact ih h d
       | mod _ _ => exact ih h d
       | idx _ _ => exact ih h d
+      -- ⚠ THE OFFSET ONLY MATTERS WHEN IT IS A LITERAL — every other shape leaves `d` alone, so
+      --   the two remaining constructors take the same arm as the eight above.  `ifLt` was
+      --   missing here BEFORE this edit (the alternative was never added when it landed) and is
+      --   supplied with `recBand` so the `cases` is exhaustive again.
+      | ifLt _ _ _ _ => exact ih h d
+      | recBand _ _ _ => exact ih h d
   | ite _ a b iha ihb =>
       intro h d
       simp only [Circ.classicalOK, Bool.and_eq_true] at h

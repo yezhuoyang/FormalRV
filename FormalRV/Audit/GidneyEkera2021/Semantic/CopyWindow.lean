@@ -4,6 +4,7 @@
   The `Nat` model of `xorBitAt`/`copyWindow`, the four-`define` value chain, and the row itself.
 -/
 import FormalRV.Audit.GidneyEkera2021.Semantic.Bindings
+import FormalRV.QParamSpec.Hoare
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -15,7 +16,7 @@ open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
-open FormalRV.QParamSpec.CorpusRail
+open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam (elabAt)
 -- ⚠ `c_eval` is `FormalRV.Framework.BaseCom.c_eval`; without this open every mention of it in a
 --   `show` becomes an unknown identifier rather than a shape mismatch.
@@ -37,7 +38,7 @@ and checked without any of the `.prog` machinery, and a fuel-bookkeeping mistake
 summands occupy DISJOINT bit ranges — below `p`, exactly `p`, and above `p`.  That is the whole
 content, and `Nat.testBit_two_pow_mul_add` is the primitive that reads it. -/
 
--- ★ `bitN_lt_two` MOVED TO `CorpusRail`, beside the `bitN` it is about — two lanes read it.
+-- ★ `bitN_lt_two` MOVED TO `BasisRail`, beside the `bitN` it is about — two lanes read it.
 
 /-- the `.prog`'s `xorBitAt`, as a `Nat` function.  ⚠ Transcribed operator-for-operator, NOT
 simplified to `x ^^^ (v * 2^p)` — the row must be about what the artifact says. -/
@@ -490,6 +491,30 @@ theorem copyWindow_fold_eq (dim w yBase j addrBase jf : Nat)
       show Nat.testBit (xorBitAtN (copyWindowN jf w yBase j addrBase M) (addrBase + M) _) k = _
       exact testBit_xorBitAtN_off _ _ _ _ (bitN_lt_two jf _) hk
 
+/-- The actual CX loop advances a complete basis-state invariant through the shared Hoare rule.
+The arithmetic endpoint reuses `copyWindow_fold_eq`; no second copying model is introduced. -/
+theorem copyWindowTo_basis_hoare (dim w yBase j addrBase jf : Nat)
+    (hdisj : ∀ i, i < w → ∀ i2, i2 < w → yBase + j*w + i ≠ addrBase + i2)
+    (hsrc : yBase + j*w + w ≤ dim) (htgt : addrBase + w ≤ dim) :
+    FormalRV.QParamSpec.Hoare.Triple
+      (fun ρ ↦ ρ = pureOf dim (writeBits (List.range dim) jf (fun _ ↦ false)))
+      ((List.range w).foldl (fun acc i ↦ Com.useq acc
+        (Com.embedU (BaseUCom.CNOT (yBase + j*w + i) (addrBase + i)))) Com.cskip)
+      (fun ρ ↦ ρ = pureOf dim
+        (writeBits (List.range dim) (copyWindowN jf w yBase j addrBase w) (fun _ ↦ false))) := by
+  let act := fun i g ↦ update g (addrBase + i) (xor (g (addrBase + i)) (g (yBase + j*w + i)))
+  have hloop := FormalRV.QParamSpec.Hoare.Triple.range
+    (fun i ↦ Com.embedU (BaseUCom.CNOT (yBase + j*w + i) (addrBase + i)))
+    (fun m ρ ↦ ρ = pureOf dim ((List.range m).foldl (fun g i ↦ act i g)
+      (writeBits (List.range dim) jf (fun _ ↦ false)))) w (by
+      intro i hi
+      apply FormalRV.QParamSpec.Hoare.Triple.exactState
+      simp only [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
+      exact c_eval_cx_pure dim (yBase + j*w + i) (addrBase + i)
+        (by omega) (by omega) (hdisj i hi i hi) _)
+  simpa only [act, List.range_zero, List.foldl_nil,
+    copyWindow_fold_eq dim w yBase j addrBase jf hdisj hsrc htgt w (le_refl w)] using hloop
+
 /-- ★★★★★★ **`copyWindowTo` MEETS ITS PARSED `assumes`/`ensures`.**
 
 ⚠ FUEL `F + 2*w + 2` on the SPEC side — the `ensures` calls `copyWindow` at trip count `w`, and
@@ -530,14 +555,7 @@ theorem copyWindowTo_correct (F dim w yBase j addrBase : Nat) (c : Ctx)
       (fun _ => valN_var _ _ _ _ _ (la jf)))
     (le_refl dim) ?_
   intro jf
-  rw [c_eval_loop_basis _
-    (fun i g => update g (addrBase + i) (xor (g (addrBase + i)) (g (yBase + j*w + i))))
-    (List.range w)
-    (fun i hi g => by
-      have hi' := List.mem_range.mp hi
-      exact c_eval_cx_basis dim (yBase + j*w + i) (addrBase + i) (by omega) (by omega)
-        (hdisj i hi' i hi') g) _]
-  rw [copyWindow_fold_eq dim w yBase j addrBase jf hdisj hsrc htgt w (le_refl w)]
+  exact copyWindowTo_basis_hoare dim w yBase j addrBase jf hdisj hsrc htgt _ rfl
 
 theorem copyWindowTo_spec_is_about_the_parsed_call (F dim w yBase j addrBase : Nat) (c : Ctx)
     (hw : c.lookupVar "w" = ((w : ℕ) : ℂ)) (hy : c.lookupVar "yBase" = ((yBase : ℕ) : ℂ))

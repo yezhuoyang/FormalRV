@@ -18,14 +18,14 @@ namespace FormalRV.Audit.CainXu2026.ResourceProof
 
 -- ⚠ `Binding` is the one that carries `ctxOf`; without it `cxCtx` below elaborates to an
 --   `autoImplicit` and the whole file type-checks about nothing.  That is why
---   `autoImplicit` is OFF above — the same guard `MeasAdderGadgets.lean` sets, for the same reason.
+--   `autoImplicit` is OFF above — the same guard `FormalRV.Examples.MeasAdder.Gadgets.lean` sets, for the same reason.
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Audit.CainXu2026.ProgramProof
 open FormalRV.QParam (elabAt)
-open FormalRV.QParamSpec.CorpusRail (binWeight wgt_eq_binWeight log_eq_of_pow_le
+open FormalRV.QParamSpec.BasisRail (binWeight wgt_eq_binWeight log_eq_of_pow_le
   draperPSum draperGSum draperCSum toN_cast)
 
 /-! ## §10 ⚠ WHAT REMAINS, AND WHY — THE COLUMN-BY-COLUMN LEDGER
@@ -120,10 +120,10 @@ artifact's own five-key `resource` block reads to it.  ⚠⚠ THREE THINGS MUST 
    ascending rule and NOT in this audit file.
 2. ✅ `qclaCarry` / `qclaCarryInv` — **CLOSED, §15.**  Both blockers this list named were real and
    both are discharged.  The weight identity `Σ_{i≥1} ⌊n/2^i⌋ = n − w(n)` (`log-adder.tex:137-138`,
-   eq. `wn-eqn`) was NOT in fact absent — `CorpusRail` §8b′ already had it — but two things it needs
+   eq. `wn-eqn`) was NOT in fact absent — `BasisRail` §8b′ already had it — but two things it needs
    to reach a `.prog` line WERE: the bridge from the corpus `popCount(n, n)` (the only popcount the
    grammar can express) to `binWeight`, and the three ROUND sums in the shapes the loops actually
-   produce.  Both are now `CorpusRail` §8b″, where they belong, and NOT in this audit file.
+   produce.  Both are now `BasisRail` §8b″, where they belong, and NOT in this audit file.
    ⚠ The `ilog2` half needed nothing new: `QParamEval.evalF_ilog2_any` plus the gadget's own
    `requires 2^lg ≤ n < 2·2^lg` pins `⌊log n⌋ = lg`.
    ★ THE SECOND BLOCKER — a three-deep nest with a trip count varying in the OUTER index — needed no
@@ -179,7 +179,7 @@ artifact's own five-key `resource` block reads to it.  ⚠⚠ THREE THINGS MUST 
 
 ⚠ AND ACROSS ALL FIFTEEN PROVED COLUMNS, `depth` / `toffdepth` / `width` / `ops` / `qubits` REMAIN
 UNPROVED: `specCostOK` reads them as `True`.  `depth` has a checker (`specLayeringOK`,
-`MeasAdderParsed.ma_R_depth_parsed_holds` is the worked example); the other four have none today. -/
+`FormalRV.Examples.MeasAdder.Parsed.ma_R_depth_parsed_holds` is the worked example); the other four have none today. -/
 
 #print axioms qclaInitG_defines
 #print axioms qclaInitP_defines

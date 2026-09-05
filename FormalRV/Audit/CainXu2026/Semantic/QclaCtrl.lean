@@ -36,9 +36,9 @@ open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
-open FormalRV.QParamSpec.CorpusRail
-open FormalRV.QParamSpec.CorpusCarryTree
-open FormalRV.QParamSpec.CorpusCcxLevel
+open FormalRV.QParamSpec.BasisRail
+open FormalRV.QParamSpec.BasisCarryTree
+open FormalRV.QParamSpec.BasisCcxLevel
 open FormalRV.QParam (elabAt)
 open FormalRV.Framework.BaseCom
 open Matrix FormalRV.BQAlgo

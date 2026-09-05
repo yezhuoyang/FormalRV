@@ -219,6 +219,17 @@ structure Assertion where
   ket : Ket
   /-- the `within ||.|| <= e` bound, if the source line carried one.  `none` = an EXACT claim. -/
   err : Option SExpr := none
+  /-- ★★★★★ **THE CLASSICAL CONJUNCTS — `c[lo, hi) = e`, WRITTEN AS AN EQUATION.**
+
+      ⚠⚠ **A RECORD IS NOT A QUANTUM STATE AND MUST NEVER BE WRITTEN AS A KET.**  `|v⟩_c[…]` does
+      denote the right object (a projector onto the computational-basis subspace where those wires
+      read `v`), but the notation SIGNALS that a superposition is possible there, which for a
+      classical register it is not.  A column says what the record holds with an EQUATION, in this
+      field, and the quantum half stays in `ket`.
+
+      ★ Defaulted to `[]`, so every block that names no record, every `{ ket := … }` literal and
+      every `rfl` pin on one is unaffected. -/
+  creg : List (Band × SExpr) := []
   deriving Repr, Inhabited, Lean.ToExpr
 
 /-! ## §4 THE SURFACE — `00_GRAMMAR.md` §7, EXACTLY FIVE LINES -/

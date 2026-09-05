@@ -84,7 +84,7 @@ prove it (`= true` by `decide` / `native_decide`) across code families and opera
 | Gadget | Code | Measures | τ_s | merged Hx / Hz | Verified |
 |---|---|---|:--:|:--:|---|
 | `surface3_x_surgery` | surface `[[13,1,3]]` | X̄ = X₆X₇X₈ | 2 | 8 / 6 | `surface3_x_surgery_verifies` |
-| `steane_x_surgery` | Steane `[[7,1,3]]` | X̄ = X₃X₅X₆ | 2 | 5 / 3 | `steane_x_surgery_verifies` |
+| `steane_x_surgery` | Steane `[[7,1,3]]` | X̄ = X₀X₁X₂ | 2 | 5 / 3 | `steane_x_surgery_verifies` |
 | `bb_x_surgery` | biv.-bicycle `[[18,2,6]]` | logical X̄₀ | 4 | 20 / 18 | `bb_x_surgery_verifies` |
 | `surface3_xx_merge` | surface ⊕ surface `[[26,2,3]]` | joint **X̄₁X̄₂** | 2 | 14 / 12 | `surface3_xx_merge_verifies` |
 | `surface3_xxx_merge` | 3 × surface `[[39,3,3]]` | joint **X̄₁X̄₂X̄₃** | 2 | 20 / 18 | `surface3_xxx_merge_verifies` |

@@ -64,10 +64,10 @@ def stmtMagicCount : PPMStmt → Nat
 the VM now checks bank membership.  `F ≥ 1` is the caller's obligation (`listingFull` fixes it). -/
 def magicOps (F off : Nat) : PPMStmt → List SysOp
   | .useT q =>
-      [{ kind := .requestMagic (q % F), qubits := siteExprs (.useT q),
+      [{ kind := .requestMagic 0, qubits := siteExprs (.useT q),
          startAt := ⟨.lit off, .us⟩ }]
   | .useCCZ a b c =>
-      [{ kind := .requestMagic (a % F), qubits := siteExprs (.useCCZ a b c),
+      [{ kind := .requestMagic 1, qubits := siteExprs (.useCCZ a b c),
          startAt := ⟨.lit off, .us⟩ }]
   | _ => []
 
@@ -114,7 +114,7 @@ theorem magic_block_count (F off : Nat) : ∀ L : List PPMStmt,
 
 /-- …and nothing to a predicate that refuses `request_magic`. -/
 theorem magic_block_other (pred : SysOpKind → Bool)
-    (h : ∀ f : Nat, pred (SysOpKind.requestMagic f) = false) (F off : Nat) :
+    (h : ∀ s : Nat, pred (SysOpKind.requestMagic s) = false) (F off : Nat) :
     ∀ L : List PPMStmt,
       ((L.flatMap (fun s => (magicOps F off s).map SysProg.op)).map (countOps pred)).sum = 0 := by
   intro L
@@ -218,7 +218,7 @@ def allProgQubits (p : List PPMStmt) : List Site :=
 
 /-- **THE ALLOCATION PROLOGUE.**  One `alloc_ancilla` naming every patch the program will touch. -/
 def allocOp (p : List PPMStmt) : SysOp :=
-  { kind := .allocAncilla, qubits := allProgQubits p, startAt := ⟨.lit 0, .us⟩ }
+  { kind := .requestAncilla (.lit 1), qubits := allProgQubits p, startAt := ⟨.lit 0, .us⟩ }
 
 /-- **THE ROUTING CALL** for one statement: bring its patches mutually operable. -/
 def routeOp (off : Nat) (s : PPMStmt) : SysOp :=

@@ -150,6 +150,23 @@ surface syntax can produce charges nothing, which is exactly what `QECStmt.magic
 says this node exists to prevent. -/
 def magicStmt (k : MagicKind) (n : Nat) : QECStmt := QECStmt.magic k (.lit n)
 
+/-- **`frame <P>`** — ★ A PAULI-FRAME UPDATE, as a node.
+
+⚠⚠ THE SAME DEFECT `magicStmt` ABOVE RECORDS, ONE CONSTRUCTOR OVER.  `QECStmt.frameUpd` exists and
+the `.qec` GRAMMAR had no production for it, so a frame was a node no `.qec` file could contain —
+which is why the corpus carried 2978 frame statements at `.qppm`, ZERO at `.qec`, and 2291 at
+`.sysprog`, the bottom layer's frames being manufactured from data its own source did not hold.
+A grammar that cannot express its own IR's constructor is not a smaller language; it is a language
+with a hole that something else routes around. -/
+def frameStmt (D : QecDecl) (fs : List (PKind × Addr)) : Option QECStmt :=
+  (targetOfFactors D fs).map QECStmt.frameUpd
+
+/-- **`frame on parity[e, …] <P>`** — the OUTCOME-CONDITIONED frame update.
+★ 803 of the corpus's 880 `when` bodies are frame-only, so this is the arm that carries most of the
+adaptive structure — and every one of them erased to `.skip` before the constructor existed. -/
+def condFrameStmt (D : QecDecl) (sel : List Nat) (fs : List (PKind × Addr)) : Option QECStmt :=
+  (targetOfFactors D fs).map (QECStmt.condFrame (sel.map (fun n => IdxExpr.lit n)))
+
 /-! ## §3. The surgery cost of a built statement, from the declaration.
 
 ⚠ These are the quantities the `resource` line reads.  They are `Option`-valued for the same

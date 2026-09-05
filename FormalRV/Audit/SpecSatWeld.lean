@@ -20,8 +20,7 @@
   No `sorry`, no `axiom`, no `native_decide`.
 -/
 import FormalRV.QParamSpec.ProgramSatisfiesItsSpec
-import FormalRV.QParamSpec.DJParsed
-
+import FormalRV.Examples.DJ.Parsed
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
@@ -33,7 +32,7 @@ open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.QParamSpec.QParamSpec.Binding (djReq djDefs)
-open FormalRV.QParamSpec.DJParsed
+open FormalRV.Examples.DJ.Parsed
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
 open FormalRV.Framework.BaseCom (c_eval)
 
@@ -72,7 +71,7 @@ named wires `[rec, rec+n)` — the PADDING band, not the records."*  The field e
 fed from the unit's declared `q:` width, which `SpecBlock.qWidth` parses; `specSat` was the one
 consumer that did not feed it.
 
-★ THE CORPUS ALREADY KNEW.  `DJParsed.djCtx` sets `rbase` from `djReq.qWidth` and proves DJ's
+★ THE CORPUS ALREADY KNEW.  `FormalRV.Examples.DJ.Parsed.djCtx` sets `rbase` from `djReq.qWidth` and proves DJ's
 columns THERE.  So the columns and `specSat` disagreed about where the records are, and nothing
 noticed — because `specSat` had ZERO USES repo-wide.
 
@@ -133,7 +132,7 @@ theorem blockCtx_distinguishes_elaboration_envs (b : SpecBlock) (de : DefEnv) (f
 
 /-! ## §4 ★★★★★★ THE REPAIRED CONTEXT *IS* THE ONE THE CORPUS ALREADY PROVES AT -/
 
-/-- ★★★★★★ **`blockCtx` AT DJ's BLOCK IS `DJParsed.djCtx`, ON THE NOSE.**
+/-- ★★★★★★ **`blockCtx` AT DJ's BLOCK IS `FormalRV.Examples.DJ.Parsed.djCtx`, ON THE NOSE.**
 
 This is the evidence that both `specSat` repairs are corrections and not preferences.  DJ is the
 only lane in the tree with all four columns, and it has been proving them at `djCtx` all along —
@@ -141,7 +140,7 @@ a ctx that (a) derives its `vars` from the ELABORATION environment and (b) sets 
 unit's declared `q:` width.  The old `specSat` did neither.  `rfl`. -/
 theorem blockCtx_is_djCtx (dim : Nat) (env : VarEnv) :
     blockCtx FormalRV.QParamSpec.QParamSpec.Binding.djReq FormalRV.QParamSpec.QParamSpec.Binding.djDefs 64 dim env
-      = FormalRV.QParamSpec.DJParsed.djCtx dim env := rfl
+      = FormalRV.Examples.DJ.Parsed.djCtx dim env := rfl
 
 
 /-! ## §5 ★★★★★★★★ THE FIRST `specSat` — DJ, WELDED FROM ITS OWN THREE COLUMNS
@@ -166,42 +165,42 @@ hypotheses so the residue is VISIBLE and small-surface, not so the theorem looks
 theorem dj_specSat_of_lowering_and_requires
     (hLowers : ∀ (dim : Nat) (env : VarEnv),
       ∃ C : BaseCom dim,
-        (FormalRV.QParam.elabAt FormalRV.QParamSpec.DJ.djGenv [] 64 env
-          FormalRV.QParamSpec.DJ.djProg).toBaseCom [] dim env 0 = some C)
+        (FormalRV.QParam.elabAt FormalRV.Examples.DJ.Spec.djGenv [] 64 env
+          FormalRV.Examples.DJ.Spec.djProg).toBaseCom [] dim env 0 = some C)
     (hRequires : ∀ (dim : Nat) (env : VarEnv),
       SpecBlock.pre djReq djDefs 64 (blockCtx djReq djDefs 64 dim env) →
-        FormalRV.QParamSpec.DJ.dj_W dim env)
+        FormalRV.Examples.DJ.Spec.dj_W dim env)
     (hStateDefEnv : ∀ (dim : Nat) (env : VarEnv) (C : BaseCom dim),
       specTriple djReq [] 64 (djCtx dim env) dim C →
         specTriple djReq djDefs 64 (djCtx dim env) dim C)
     (hCostEntryPoint : ∀ (env : VarEnv) (cost : Cost),
-      Circ.cost? env [] (FormalRV.QParam.elabAt FormalRV.QParamSpec.DJ.djGenv [] 64 env
-          FormalRV.QParamSpec.DJ.djProg) = some cost →
-        Circ.cost? env [] (Circ.pevalAt FormalRV.QParamSpec.DJ.djGenv []
-          FormalRV.QParamSpec.DJ.dj_rknown FormalRV.QParamSpec.DJ.dj_rfuel
-          FormalRV.QParamSpec.DJ.djProg) = some cost)
+      Circ.cost? env [] (FormalRV.QParam.elabAt FormalRV.Examples.DJ.Spec.djGenv [] 64 env
+          FormalRV.Examples.DJ.Spec.djProg) = some cost →
+        Circ.cost? env [] (Circ.pevalAt FormalRV.Examples.DJ.Spec.djGenv []
+          FormalRV.Examples.DJ.Spec.dj_rknown FormalRV.Examples.DJ.Spec.dj_rfuel
+          FormalRV.Examples.DJ.Spec.djProg) = some cost)
     (hDepthSides : ∀ env : VarEnv,
-      0 < FormalRV.QParamSpec.DJ.djN env ∧
-        FormalRV.QParamSpec.DJ.djN env < FormalRV.QParamSpec.DJ.djRec env)
+      0 < FormalRV.Examples.DJ.Spec.djN env ∧
+        FormalRV.Examples.DJ.Spec.djN env < FormalRV.Examples.DJ.Spec.djRec env)
     (hLayeringEntryPoint : ∀ (dim : Nat) (env : VarEnv),
       specLayeringOK djReq djDefs 64 (djCtx dim env) env []
-          (Circ.pevalAt FormalRV.QParamSpec.DJ.djGenv [] FormalRV.QParamSpec.DJ.dj_rknown
-            FormalRV.QParamSpec.DJ.dj_rfuel FormalRV.QParamSpec.DJ.djProg) →
+          (Circ.pevalAt FormalRV.Examples.DJ.Spec.djGenv [] FormalRV.Examples.DJ.Spec.dj_rknown
+            FormalRV.Examples.DJ.Spec.dj_rfuel FormalRV.Examples.DJ.Spec.djProg) →
         specLayeringOK djReq djDefs 64 (djCtx dim env) env []
-          (FormalRV.QParam.elabAt FormalRV.QParamSpec.DJ.djGenv [] 64 env
-            FormalRV.QParamSpec.DJ.djProg))
+          (FormalRV.QParam.elabAt FormalRV.Examples.DJ.Spec.djGenv [] 64 env
+            FormalRV.Examples.DJ.Spec.djProg))
     (hOutcomes : ∀ (dim : Nat) (env : VarEnv) (C : BaseCom dim),
       specOutcomes djReq [] 64 (djCtx dim env) dim
           (c_eval C (pureOf dim (fun _ => false))) →
         specOutcomesOf djReq djDefs 64 (djCtx dim env) dim C) :
-    specSat djReq djDefs 64 FormalRV.QParamSpec.DJ.djGenv []
-      FormalRV.QParamSpec.DJ.djProg 64 := by
+    specSat djReq djDefs 64 FormalRV.Examples.DJ.Spec.djGenv []
+      FormalRV.Examples.DJ.Spec.djProg 64 := by
   intro dim env hpre
   obtain ⟨C, hC⟩ := hLowers dim env
-  have hw : FormalRV.QParamSpec.DJ.dj_W dim env := hRequires dim env hpre
-  have hCd : (FormalRV.QParam.elabAt FormalRV.QParamSpec.DJ.djGenv []
-      (FormalRV.QParamSpec.DJ.djFuel env) env
-      FormalRV.QParamSpec.DJ.djProg).toBaseCom [] dim env 0 = some C := hC
+  have hw : FormalRV.Examples.DJ.Spec.dj_W dim env := hRequires dim env hpre
+  have hCd : (FormalRV.QParam.elabAt FormalRV.Examples.DJ.Spec.djGenv []
+      (FormalRV.Examples.DJ.Spec.djFuel env) env
+      FormalRV.Examples.DJ.Spec.djProg).toBaseCom [] dim env 0 = some C := hC
   refine ⟨C, hC, ?_, ?_, ?_, ?_, ?_⟩
   · exact hStateDefEnv dim env C (dj_A_parsed_holds dim env hw C hCd)
   · intro cost hcost

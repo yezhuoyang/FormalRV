@@ -48,20 +48,19 @@
 -/
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceUnaryLookup
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceCuccaro
+open FormalRV.QParamSpec.BasisCostAlgebra
 
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam
-open FormalRV.QParamSpec.CorpusRail
+open FormalRV.QParamSpec.BasisRail
 
 namespace FormalRV.QParamSpec.CorpusArithResourceUnaryLookupIter
 
 open FormalRV.QParamSpec.CorpusArithResourceUnaryLookup (ulG ulD ulCasc_cost ulUnc_cost)
 open FormalRV.QParamSpec.CorpusArithResourceCuccaro (popcBody popc_value_gen)
-open FormalRV.QParamSpec.Grover (popcN popcN_succ sum_bitmask cost_seq cost_add_eq
-  cost_unrollAsc_sum)
-
+open FormalRV.QParamSpec.BasisCostAlgebra (popcN popcN_succ sum_bitmask cost_seq cost_add_eq cost_unrollAsc_sum)
 /-! ## §1 ★★★★★ THE ZERO-BIT SUM, AND `popcN ≤ m` — WITHOUT A NEW INDUCTION
 
 ★ `Grover.sum_bitmask` counts SET bits.  `ulAddrFlips` counts CLEAR ones.  Rather than write a

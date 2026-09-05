@@ -52,7 +52,7 @@ theorem gOnePrime_witness_cost :
   ∧ (onePrimeCost 1 2 2 17 16 2 8 8 15 2 1 1 4 35596 35597 0 3072 2048 4096
        (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)).cliff = 182813 := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;>
-    · simp only [onePrimeCost, FormalRV.QParamSpec.Grover.cost_add_eq]
+    · simp only [onePrimeCost, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq]
       decide
 
 set_option maxHeartbeats 8000000 in
@@ -74,7 +74,7 @@ theorem gOnePrime_declared_band_is_meas_minus_persistent_fixups :
     (onePrimeCost 1 2 2 17 16 2 8 8 15 2 1 1 4 35596 35597 0 3072 2048 4096
        (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)).meas
       = 13622 + (8 - 2) * 8 := by
-  simp only [onePrimeCost, FormalRV.QParamSpec.Grover.cost_add_eq]
+  simp only [onePrimeCost, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq]
   decide
 
 set_option maxHeartbeats 8000000 in
@@ -101,7 +101,7 @@ theorem gOnePrime_column_is_not_table_blind :
   ∧ (onePrimeCost 1 2 2 17 16 2 8 8 15 2 1 1 4 35596 35597 0 3072 2048 4096
        (fun _ => 0) (fun _ => 0)).cliff = 117340 := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;>
-    · simp only [onePrimeCost, FormalRV.QParamSpec.Grover.cost_add_eq]
+    · simp only [onePrimeCost, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq]
       decide
 
 

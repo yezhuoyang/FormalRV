@@ -9,11 +9,11 @@
     * Data code: Steane [[7, 1, 3]] with explicit parity matrices
       (Hx = Hz = three weight-4 parity-check rows).
     * Target measurement: logical X̄ on the data qubit, with
-      X̄ = X_3 X_5 X_6 (the standard Steane weight-3 representative).
+      X̄ = X_0 X_1 X_2 (the standard Steane weight-3 representative).
     * Ancilla: 2 ancilla X-checks on 1 ancilla qubit — a 1-edge
       tree graph G(V={v_0, v_1}, E={(v_0, v_1)}), satisfying
       `dim ker H_X'^T = 1` (one connected component).
-    * Connection f_X': v_0 connects to data qubits 3, 5, 6 (the
+    * Connection f_X': v_0 connects to data qubits 0, 1, 2 (the
       support of L̄_X); v_1 connects to no data qubits.
     * τ_s = 2 cycles, giving 3·τ_s = 6 ≥ 2·d = 6 (the FT cycle
       criterion).
@@ -47,12 +47,12 @@ open FormalRV.Framework.LDPC
 /-! ## The Steane X-surgery gadget -/
 
 /-- Connection matrix `f_X'`: 2 rows (one per ancilla X-check),
-    each of length 7 (data qubit count).  Row 0 = (0,0,0,1,0,1,1)
-    connects v_0 to data qubits 3, 5, 6 (the support of L̄_X).
+    each of length 7 (data qubit count).  Row 0 = (1,1,1,0,0,0,0)
+    connects v_0 to data qubits 0, 1, 2 (the support of L̄_X).
     Row 1 = all-zeros: v_1 is a "trivial" boundary vertex with no
     data attachment. -/
 def steane_x_surgery_conn_x : BoolMat :=
-  [ [ false, false, false, true,  false, true,  true  ]
+  [ [ true,  true,  true,  false, false, false, false ]
   , [ false, false, false, false, false, false, false ] ]
 
 /-- Connection matrix `f_Z`: 3 rows (one per data Z-check),
@@ -85,9 +85,9 @@ def steane_x_surgery : SurgeryGadget :=
   , conn_z            := steane_x_surgery_conn_z
   , tau_s             := 2
   -- Target = X̄ on data extended by 0 on ancilla, length 8.
-  -- X̄ = X_3 X_5 X_6 ⟹ data side = [0,0,0,1,0,1,1]; ancilla = [0].
+  -- X̄ = X_0 X_1 X_2 ⟹ data side = [1,1,1,0,0,0,0]; ancilla = [0].
   , target_pauli      :=
-      [ false, false, false, true,  false, true,  true, false ]
+      [ true,  true,  true,  false, false, false, false, false ]
   -- Witness selects the two bottom rows of merged_hx (the two
   -- ancilla X-checks coupled to data via f_X').  Their XOR has
   -- ancilla side (true ⊕ true) = false and data side (X̄ ⊕ 0) = X̄.

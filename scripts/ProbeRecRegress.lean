@@ -26,7 +26,7 @@ def files : List String :=
   , "FormalRV/QParamSpec/Corpus/Grover/20_Grover.prog"
   , "FormalRV/Arithmetic/MeasuredAdder/30_MeasAdder.prog"
   , "FormalRV/QParamSpec/Corpus/Lookup/40_Lookup.prog"
-  , "FormalRV/QParamSpec/Corpus/Shor/50_Shor.prog"
+  , "FormalRV/Audit/Vanilla/50_Shor.prog"
   , "FormalRV/Arithmetic/Cuccaro/cuccaro.prog"
   , "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog"
   , "FormalRV/Arithmetic/ModMult/modmult.prog"

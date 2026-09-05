@@ -158,6 +158,37 @@ def specPPMCostOK (f : QppmFile) (env : VarEnv) (dataW : Nat) : Bool :=
     && ok "meas" c.meas && ok "correct" c.correct
     && ok "magicT" c.magicT && ok "magicCCZ" c.magicCCZ && ok "stmts" c.stmts
 
+/-- ★★★★★ **THE OBLIGATION, WITH THE RELATION IT ACTUALLY MEANS: `actual ≤ declared`.**
+
+⚠⚠⚠ **`specPPMCostOK` ABOVE TESTS `==`, AND THAT IS THE WRONG RELATION FOR A COMPILED FIGURE.**
+The emitter derives every `resource` key with `QParamPPMAST.countsWith`, whose `.ite` arm is
+`x + y` — **a deliberate resource CEILING**, because which arm of a compile-time branch survives
+depends on the parameter point and an allocator that under-counts hands out a wire twice.  The
+GROUND count takes the branch that runs.  So on any program with an `ite` the two differ by
+construction, and `==` reports a defect that is not one.
+
+★ MEASURED, on `ex_DJ.qppm`, whose oracle is `for i < n: if (a >> i) % 2 = 1: CX(i, n)`:
+
+      ground meas  =  declared meas  −  6 · (n − popcount(a below n))
+
+  attained (gap 0) exactly when every bit of `a` below `n` is set, and loose by `6` per CLEAR bit —
+  one skipped `CX`, which is three π/4 rotations at two measurements each.  Eleven points, both
+  parameters varied.  `Examples/DJ/PPMResource.lean` carries them.
+
+⚠ THIS IS A WEAKENING OF THE OBLIGATION AND IT IS NOT FREE.  `≤` alone is satisfied by a declared
+figure of any size, so a file could pass by claiming a huge number.  A unit is only meaningfully
+checked when it ALSO exhibits a point where the bound is TIGHT — which is why `ExDJResource`
+proves attainment at `a = 2^n − 1` rather than only the inequality. -/
+def specPPMCostLE (f : QppmFile) (env : VarEnv) (dataW : Nat) : Bool :=
+  let c := costOf (lowerAt f env dataW)
+  let le (k : String) (actual : Nat) : Bool :=
+    match declaredAt f env k with
+    | some d => actual <= d
+    | none   => true          -- not written ⇒ not claimed
+  refusalsAt f env == 0
+    && le "meas" c.meas && le "correct" c.correct
+    && le "magicT" c.magicT && le "magicCCZ" c.magicCCZ && le "stmts" c.stmts
+
 /-- Which of the five keys the file actually writes.  ★ The anti-vacuity companion to
 `specPPMCostOK`: a file claiming nothing satisfies it trivially. -/
 def resourceKeysPresent (f : QppmFile) : List String :=

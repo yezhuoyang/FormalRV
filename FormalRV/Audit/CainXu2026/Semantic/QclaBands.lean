@@ -13,7 +13,7 @@ open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
-open FormalRV.QParamSpec.CorpusRail
+open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam (elabAt)
 open FormalRV.Framework.BaseCom
 
@@ -44,14 +44,14 @@ these rows go through §4's `specTriple_of_basis_relabel` directly, with §9e re
 
 /-! ### §4a TWO BAND FACTS §9e did not have — both about the STRIDED band, both one `funext` -/
 
--- ★ `writeBits_stride_congr` MOVED TO `CorpusRail` §9e (2026-08-26): both papers'
+-- ★ `writeBits_stride_congr` MOVED TO `BasisRail` §9e (2026-08-26): both papers'
 --   `mulInPlaceConst` reaches it through the shared `Corpus.ConstPrepBasis`, and a
 --   band-write congruence is a RAIL fact, not a Cain-Xu one.  Every use below now
---   resolves to Rail's, through this file's `open ... CorpusRail`.
+--   resolves to Rail's, through this file's `open ... BasisRail`.
 
--- ★ `stride_cells` MOVED TO `CorpusRail` §9e (2026-08-25): `70_Gidney2025.prog`'s
+-- ★ `stride_cells` MOVED TO `BasisRail` §9e (2026-08-25): `70_Gidney2025.prog`'s
 --   `mzDescending` needs the same cell count, and a second copy would be a second rail.
---   Every use below now resolves to Rail's, through this file's `open … CorpusRail`.
+--   Every use below now resolves to Rail's, through this file's `open … BasisRail`.
 
 /-! ### §4b THE CIRCUIT — a `for` at a SYMBOLIC trip count
 
@@ -75,7 +75,7 @@ theorem qclaNotB_lower (dim n qb st F : Nat) (env venv : List (String × Nat)) :
 
 /-! ### §4c THE LOOP'S BASIS FOLD — `m` trips flip the low `m` bits
 
-★ Stated at a GENERAL `m ≤ n`, exactly as `CorpusMeasAdder.vCas_fold_eq` is: the induction cannot
+★ Stated at a GENERAL `m ≤ n`, exactly as `FormalRV.Examples.MeasAdder.vCas_fold_eq` is: the induction cannot
 run at `m = n` alone, and `m ≤ n` is load-bearing — trip `k` writes wire `qb + st*k`, which is a
 cell of the band only while `k < n`.  Past that the cell would write OUTSIDE the band and the two
 sides would differ on a wire the band pins to `false`. -/
@@ -84,7 +84,7 @@ Rail's `valN_xor` concludes at `Nat.xor x y` (it is stated over `Nat`), while co
 (`Nat.testBit_xor`, `Nat.xor_zero`) are stated at the `^^^` notation.  The two are `rfl`, but
 `rw` matches syntactically and reports "did not find an occurrence" — which reads like a wrong
 lemma rather than a spelling.  One `rfl` bridge, used everywhere below. -/
--- ★ `nat_xor_eq` / `nat_land_eq` MOVED TO `CorpusRail` §9e (2026-08-26), for the same
+-- ★ `nat_xor_eq` / `nat_land_eq` MOVED TO `BasisRail` §9e (2026-08-26), for the same
 --   reason: they are `Nat`-vs-notation spelling bridges, used by every band row in
 --   the tree.  The docstring above still explains WHY they exist.
 
@@ -581,21 +581,6 @@ theorem qclaInitP_correct (F dim n qa qb st : Nat) (c : Ctx)
         (hdisj k (List.mem_range.mp hk) k (List.mem_range.mp hk)) g) _]
     rw [cxBand_fold_eq qa st qb st n hst hst hdisj ju jv n (le_refl n)]
 
-theorem qclaInitP_spec_is_about_the_parsed_call (F dim n qa qb st : Nat) (c : Ctx)
-    (hn : c.lookupVar "n" = ((n : ℕ) : ℂ)) (hqa : c.lookupVar "qa" = ((qa : ℕ) : ℂ))
-    (hqb : c.lookupVar "qb" = ((qb : ℕ) : ℂ)) (hsv : c.lookupVar "st" = ((st : ℕ) : ℂ))
-    (hst : 0 < st)
-    (hdisj : ∀ i, i < n → ∀ j, j < n → qa + st * i ≠ qb + st * j)
-    (hda : qa + st * n ≤ dim) (hdb : qb + st * n ≤ dim)
-    (G : Nat) (env venv : List (String × Nat)) :
-    ∃ C : BaseCom dim,
-      (elabAt cxGadgets [] (G+3) env
-          (Circ.call "qclaInitP" [GExpr.lit n, GExpr.lit qa, GExpr.lit qb, GExpr.lit st]
-            MapExpr.idM)).toBaseCom [] dim venv 0 = some C
-      ∧ specTriple cxInitPReq cxDefs (F + (n+1)) c dim C :=
-  ⟨_, qclaInitP_lower dim n qa qb st G env venv,
-     qclaInitP_correct F dim n qa qb st c hn hqa hqb hsv hst hdisj hda hdb⟩
-
 /-- ⚠⚠ ANTI-VACUITY — and note WHICH hypothesis is the interesting one.  `hdisj` is a `∀/∀` over
 two bands and is exactly the kind of `requires` that can be quietly unsatisfiable; here it is
 discharged at the INTERLEAVED layout `qa = 0, qb = 1, st = 2`, i.e. the two bands genuinely
@@ -607,10 +592,10 @@ theorem qclaInitP_is_satisfiable :
           [] 8 [] 0 = some C
       ∧ specTriple cxInitPReq cxDefs (0 + (3+1))
           (ctxOf cxInitPReq 8 [("n",3),("qa",0),("qb",1),("st",2)]) 8 C :=
-  qclaInitP_spec_is_about_the_parsed_call 0 8 3 0 1 2 _
+  ⟨_, qclaInitP_lower 8 3 0 1 2 0 [] [], qclaInitP_correct 0 8 3 0 1 2 _
     (by simp [ctxOf, natEnv, Ctx.lookupVar]) (by simp [ctxOf, natEnv, Ctx.lookupVar])
     (by simp [ctxOf, natEnv, Ctx.lookupVar]) (by simp [ctxOf, natEnv, Ctx.lookupVar])
-    (by omega) (by intro i _ j _; omega) (by omega) (by omega) 0 [] []
+    (by omega) (by intro i _ j _; omega) (by omega) (by omega)⟩
 
 /-! ### §5b `qclaSumOut` and `qclaSumIn` — THE SAME FOLD, WITH THE STRIDES SWAPPED
 

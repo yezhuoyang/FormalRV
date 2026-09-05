@@ -65,7 +65,7 @@
   ⚠ Registered in `FormalRV/QParamSpec.lean` — the lakefile has no glob, so an unimported module is
   NEVER COMPILED by a full build (`unreachable-lean-files-are-never-compiled`).
 -/
-import FormalRV.QParamSpec.Corpus.Rail
+import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.QParam.ExA_Reversible
 
 namespace FormalRV.QParamSpec.QParamSpec.Meaning
@@ -75,7 +75,7 @@ open FormalRV.Shor.Program.GateLang
 open Matrix
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
-open FormalRV.QParamSpec.CorpusRail (pureOf c_eval_x_pure)
+open FormalRV.QParamSpec.BasisRail (pureOf c_eval_x_pure)
 
 /-! ## §1 ★★★★★★ THE CHAIN LEMMA — a fold of cells carries a chain of states
 
@@ -340,7 +340,7 @@ theorem SpecTriple.unrollAscKet {B : SpecBlock} {de : DefEnv} {fuel : Nat} {c : 
     (hend : underBinders de fuel B.binders c (fun c' =>
         S c' m = Assertion.toVec de fuel c' dim post * (Assertion.toVec de fuel c' dim post)ᴴ)) :
     specTriple B de fuel c dim C := by
-  rw [FormalRV.QParamSpec.CorpusRail.toBaseCom_unrollAsc aenv dim env off gc g hg m] at hC
+  rw [FormalRV.QParamSpec.BasisRail.toBaseCom_unrollAsc aenv dim env off gc g hg m] at hC
   cases hC
   exact SpecTriple.loopChainKet m hA hE hket hstart hstep hend
 
@@ -355,7 +355,7 @@ every trip, which is the smallest cell for which `hstep` is a real equation and 
 ★ This is the §V discipline `unrollAscSum_fires_at_a_varying_cell` applies to the RESOURCE loop
 rule, transposed to the state column. -/
 
-/-- ⚠ TWO `pureOf` SPELLINGS, ONE DEFINITION.  `CorpusRail.pureOf` is what `c_eval_x_pure` speaks;
+/-- ⚠ TWO `pureOf` SPELLINGS, ONE DEFINITION.  `BasisRail.pureOf` is what `c_eval_x_pure` speaks;
     `CircTwoRailBridge.pureOf` is what `ExA.pureOf_ne_of_flip` speaks.  They are the same term, and
     this line is what lets the control below CITE the existing distinctness proof rather than
     become a fourth copy of it (`a-definition-can-have-a-rfl-twin-that-no-census-finds`). -/

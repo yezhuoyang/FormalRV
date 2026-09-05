@@ -5,7 +5,7 @@
   `relocAdder`, `relocMajChain`, `relocUmaChainRev`, `cuccaroMAJ` and `cuccaroUMA` are
   BYTE-IDENTICAL in `80_CainXu2026.prog` and `60_GE2021.prog`.  §12–§12e (the interleaved→separated
   transport, the two `Gate` families, the action bridge, the encoding facts) moved to
-  `FormalRV.QParamSpec.Corpus.RelocAdderBasis`, so `60_GE2021.prog`'s `gRunwayAdd` reuses them
+  `FormalRV.QParamSpec.Basis.RelocAdderBasis`, so `60_GE2021.prog`'s `gRunwayAdd` reuses them
   instead of forcing a second copy of 530 lines.  A paper lane must never import another paper
   lane; a shared RAIL module is how two papers reuse one proof.
 
@@ -19,7 +19,7 @@ import FormalRV.Audit.CainXu2026.Semantic.Fanout
 -- ★ §12–§12e, shared with `60_GE2021.prog`.  It in turn quotes `RelocatedTransport` (the
 --   SEPARATED-band adder) and `BabbushLookupAddValue` (the register decode) — both
 --   `#verify_clean` where they live, so neither is re-proved anywhere.
-import FormalRV.QParamSpec.Corpus.RelocAdderBasis
+import FormalRV.QParamSpec.Basis.RelocAdderBasis
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -31,8 +31,8 @@ open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
-open FormalRV.QParamSpec.CorpusRail
-open FormalRV.QParamSpec.CorpusRelocAdder
+open FormalRV.QParamSpec.BasisRail
+open FormalRV.QParamSpec.BasisRelocAdder
 open FormalRV.QParam (elabAt)
 open FormalRV.Framework.BaseCom
 

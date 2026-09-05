@@ -1,0 +1,48 @@
+/-
+  FormalRV.Examples.Grover.ArtifactIsTheCompilation
+  ─────────────────────────────────────────────────
+  **`20_Grover.qppm` IS THE COMPILATION OF `20_Grover.prog`.**
+
+  ★★ BOTH SIDES ARE PARSES OF FILES ON DISK.  The left is `prog_def`'s parse of the `.prog` that
+  this example's `Proof.lean` proves its triple about; the right is `qppm_file_def`'s parse of the
+  shipped artifact.  Neither is a Lean transcription, so this is not a theorem about a look-alike.
+
+  ⚠⚠ **WHAT THIS DOES NOT SAY.**  It says the artifact IS the compiler's output.  It does NOT say
+  the compiler is correct — that the output means what the input meant.  That is the second half
+  (`CompilerCorrect.lean`, `QuarterRotGeneralAxis.lean`), and the two must not be conflated: a
+  faithful transcription of a wrong compiler would satisfy every theorem here.
+
+  ⚠ `railNorm` is `DJTransport` §1's normalisation (single-wire `meas`, right-nested `app`), and
+  §1b there proves both halves preserve meaning.  `dj_artifact_differs_as_a_raw_term` shows it is
+  load-bearing rather than cosmetic — without it the equation is FALSE, because the reader and the
+  compiler build the same program with different association.
+
+  ⚠ THE `.prog` PATH IS THE ONE ON DISK TODAY.  A stale path does not fail loudly: it fails at
+  `prog_def` elaboration, which is at least a hard error rather than a silent empty parse.
+
+  The cross-example story — which units the sweep closed, which it did not, and the record-base
+  defect that refuted two of these equations — is in `FormalRV/Examples/README.md`.
+-/
+
+import FormalRV.QParamSpecPPM.PPMCompileNorm
+open FormalRV.QParamSpec
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+set_option maxRecDepth 100000
+
+namespace FormalRV.Examples.Grover.ArtifactIsTheCompilation
+
+open FormalRV.Shor.Program.GateLang FormalRV.Descent FormalRV.QParamPPM
+open FormalRV.QParamSpecPPM.DJTransport (compilePPM railNorm)
+
+
+prog_def groverProgC from "FormalRV/Examples/Grover/20_Grover.prog"
+
+qppm_file_def groverQppm from "FormalRV/Examples/Grover/20_Grover.qppm"
+
+
+theorem grover_artifact_is_the_compilation :
+    (compilePPM groverProgC).map railNorm = some groverQppm.prog := by decide
+
+end FormalRV.Examples.Grover.ArtifactIsTheCompilation

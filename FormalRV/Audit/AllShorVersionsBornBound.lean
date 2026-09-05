@@ -42,7 +42,7 @@ import FormalRV.QParamSpec.OutcomesBornBound
 import FormalRV.Audit.Gidney2025.Resource.Bindings
 import FormalRV.Audit.GidneyEkera2021.Resource.Bindings
 import FormalRV.Audit.CainXu2026.ProgramProof
-import FormalRV.QParamSpec.Corpus.Shor.Proof
+import FormalRV.Audit.Vanilla.Proof
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -75,7 +75,8 @@ theorem gidney2025_row_is_a_born_bound
     (hrow : specOutcomesOf gTopReq de fuel c dim C) :
     (SExpr.evalF de fuel c bound).re
       ≤ (eventProb de fuel c dim (rowOutputState de fuel c C pre) pr).re :=
-  specOutcomesOf_born_bound_nil gTopReq de fuel c dim C pre pr bound hbind hass hout hrow
+  specOutcomesOf_born_bound_nil gTopReq de fuel c dim C pre pr bound hbind hass hout
+    trivial hrow
 
 /-! ## §3 GIDNEY–EKERÅ 2021 — `60_GE2021.prog`, block `ge2021Ideal` -/
 
@@ -96,7 +97,8 @@ theorem ge2021_row_is_a_born_bound
     (hrow : specOutcomesOf geTopReq de fuel c dim C) :
     (SExpr.evalF de fuel c bound).re
       ≤ (eventProb de fuel c dim (rowOutputState de fuel c C pre) pr).re :=
-  specOutcomesOf_born_bound_nil geTopReq de fuel c dim C pre pr bound hbind hass hout hrow
+  specOutcomesOf_born_bound_nil geTopReq de fuel c dim C pre pr bound hbind hass hout
+    trivial hrow
 
 /-! ## §4 CAIN–XU 2026 — `80_CainXu2026.prog`, block `cainxu2026` -/
 
@@ -117,25 +119,34 @@ theorem cainxu2026_row_is_a_born_bound
     (hrow : specOutcomesOf cxTopReq de fuel c dim C) :
     (SExpr.evalF de fuel c bound).re
       ≤ (eventProb de fuel c dim (rowOutputState de fuel c C pre) pr).re :=
-  specOutcomesOf_born_bound_nil cxTopReq de fuel c dim C pre pr bound hbind hass hout hrow
+  specOutcomesOf_born_bound_nil cxTopReq de fuel c dim C pre pr bound hbind hass hout
+    trivial hrow
 
 /-! ## §5 VANILLA SHOR — `50_Shor.prog`, block `shor` (the `∀ r < N` one) -/
 
 open FormalRV.QParamSpec.CorpusShor (shShorReq) in
-/-- ★ **VANILLA SHOR'S ROW IS A BORN BOUND AT EVERY ADMISSIBLE `r`.**  Its block carries the
-artifact's own `∀ r < N`, so the one-binder form is used and the quantifier is respected rather
-than dropped. -/
+/-- ★ **VANILLA SHOR'S ROW IS A BORN BOUND AT EVERY `r` THE BLOCK'S OWN `requires` ADMITS.**
+Its block carries the artifact's `∀ r < N`, so the one-binder form is used and the quantifier is
+respected rather than dropped — and since 2026-08-31 the block's `requires` GUARDS it, so "every
+admissible `r`" means every `r` satisfying `BasicSetting`, not every `r < N`. -/
 theorem vanillaShor_row_is_a_born_bound
     (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim)
     (pre : Assertion) (pr : SProp') (bound : SExpr) (v : String) (bd : SExpr)
     (hbind : shShorReq.binders = [(v, some bd)]) (hass : shShorReq.assumes = some pre)
     (hout : shShorReq.outcomes = Outcomes.prPred pr CmpOp.ge bound)
+    -- ★★★★★★ THE GUARD (2026-08-31).  `shShorReq.requires` is `BasicSetting(a,r,N,m,bits) → …`,
+    -- so `SProp'.guard` is that ANTECEDENT: the bound is claimed only at a `j` that really IS the
+    -- order of `a` mod `N`.  ⚠ WITHOUT THIS the row demanded the bound at EVERY `j < N`, including
+    -- values `ofPost` never returns, where the probability is `0` against a positive bound — i.e.
+    -- the old statement was FALSE, not merely strong.  See `specOutcomesOf`.
+    (hg : ∀ j : Nat, j < toN (SExpr.evalF de fuel c bd) →
+      SProp'.holds de fuel (c.withVar v ((j : Nat) : ℂ)) shShorReq.requires.guard)
     (hrow : specOutcomesOf shShorReq de fuel c dim C) :
     ∀ j : Nat, j < toN (SExpr.evalF de fuel c bd) →
       (SExpr.evalF de fuel (c.withVar v ((j : Nat) : ℂ)) bound).re
         ≤ (eventProb de fuel (c.withVar v ((j : Nat) : ℂ)) dim
             (rowOutputState de fuel (c.withVar v ((j : Nat) : ℂ)) C pre) pr).re :=
   specOutcomesOf_born_bound_one shShorReq de fuel c dim C pre pr bound v bd
-    hbind hass hout hrow
+    hbind hass hout hg hrow
 
 end FormalRV.Audit.AllShorVersionsBornBound

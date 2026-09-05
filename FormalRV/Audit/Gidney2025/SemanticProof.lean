@@ -7,7 +7,7 @@ gadgets COMPUTES.**  `scripts/survey_basis_rows.py` reported the paper as `25 bl
 0 proved` — a whole paper of `phase/sum/meas` rows.
 
 ⚠⚠ **AND THAT "0 basis" IS CORRECT BUT WAS READ WRONG ONCE, SO READ IT RIGHT HERE.**  The survey's
-`basis` column means *reachable by `CorpusRail.specTriple_of_basis_relabel`* — the `Gate.applyNat`
+`basis` column means *reachable by `BasisRail.specTriple_of_basis_relabel`* — the `Gate.applyNat`
 rail — and it excludes any gadget that transitively `measure`s, `H`s or `Rz`s.  `mzDescending`
 measures, so it is correctly OFF that rail.  **It does not follow that the row is unreachable.**
 `50_Shor.prog`'s `measurePhase` measures too, and its row is CLOSED (`Shor/Proof.lean` §17) through
@@ -35,14 +35,16 @@ exists and is NOT folded into `specTriple` (the same gap `survey_basis_rows.py` 
 `groverProgram`, `mz` and `measurePhase`).  Do not read the green row as covering it.
 -/
 
-import FormalRV.QParamSpec.Corpus.Rail
+import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.QParamSpec.QParamFromProg
 import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpec.QParamBinding
 -- for `ez_recordBandAtWires`, the readout-band release at an ARBITRARY wire family.  ⚠ The
 -- contiguous `ez_recordBandAt` that Shor's `measurePhase` uses cannot serve here: its `hQ` is
 -- `qE.eval … = B + x`, and `base + stride*k` is not of that form at any `B` unless `stride = 1`.
-import FormalRV.QParamSpec.GroverReadout
+import FormalRV.Examples.Grover.Readout
+open FormalRV.QParamSpec.BasisZeroAt
+open FormalRV.QParamSpec.BasisAncillaFreshness
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -55,11 +57,11 @@ open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
-open FormalRV.QParamSpec.CorpusRail
+open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam (elabAt)
 open FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.Grover (ZeroAt)
-open FormalRV.QParamSpec.GroverReadout (ez_recordBandAtWires ez_recordBandAtWiresH)
+open FormalRV.QParamSpec.BasisZeroAt (ZeroAt)
+open FormalRV.Examples.Grover.Readout (ez_recordBandAtWires ez_recordBandAtWiresH)
 open Matrix
 
 /-! ## §0 THE BINDING — the `.prog` file, read by the elaborator -/
@@ -132,7 +134,7 @@ theorem mz_obligation (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) (C : BaseCom
 /-! ## §2 ★★★★★★ THE ROW — the measure-and-release band, AT A STRIDE
 
 ★ THE ROUTE, ALL BORROWED FROM `Shor/Proof.lean` §17 EXCEPT THE STRIDE:
-  * `GroverReadout.ez_recordBandAtWires` releases wire `base + stride*k` from slot `cb + k`;
+  * `FormalRV.Examples.Grover.Readout.ez_recordBandAtWires` releases wire `base + stride*k` from slot `cb + k`;
   * the input is clean at every `cb + k` because that slot lies OFF the `assumes` band
     (`writeBits_stride_off`, fed by the `requires`' own separation conjunct);
   * `Meaning.satisfiesWriter_ketConst_of_support` turns the per-wire facts into the writer;
@@ -149,7 +151,7 @@ def mzEnc (base stride W x : Nat) : BasisFn :=
 
 /-- a record slot is CLEAN on the input — it lies off the qubit band.  ⚠ This is the ONLY place
 the `requires`' separation conjunct is spent, and without it the release is FALSE, not vacuous
-(`MeasAdderAncilla.zeroAt_release_cell`). -/
+(`FormalRV.Examples.MeasAdder.Ancilla.zeroAt_release_cell`). -/
 theorem mzEnc_offBand (base stride W x cb i : Nat) (hi : i < W)
     (hsep : ∀ a b : Nat, a < W → b < W → base + stride * a ≠ cb + b) :
     mzEnc base stride W x (cb + i) = false := by
@@ -283,8 +285,8 @@ same bare writer `|0⟩_band`, and it is still TRUE for the same reason: measure
 drives the measured wire to `|0⟩` whatever basis it was measured in.
 
 ★ THE ONLY NEW FACT is that the `H` cannot spoil the argument — it acts on the wire being released,
-never on that wire's RECORD slot.  `GroverAncilla.ez_seq_left` is exactly that statement, and
-`GroverReadout.ez_recordBandAtWiresH` is this cell shape's instantiation of the SAME loop rule
+never on that wire's RECORD slot.  `FormalRV.Examples.Grover.Ancilla.ez_seq_left` is exactly that statement, and
+`FormalRV.Examples.Grover.Readout.ez_recordBandAtWiresH` is this cell shape's instantiation of the SAME loop rule
 (`ez_unrollAsc_release`) the `mz` band uses.  No second induction exists.
 
 ⚠ NOTE `mxDescending`'s `outcomes` is `none`, unlike `mzDescending`'s.  So for THIS block the row

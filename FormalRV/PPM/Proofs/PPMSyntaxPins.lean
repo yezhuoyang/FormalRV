@@ -50,7 +50,7 @@ open FormalRV.PPM.Prog (PKind)
 a `QParamPPMAST` leaf and the `Circ` the compiler emits for it, pinned by `rfl` -- so they belong here
 and the semantics they sat next to does not. -/
 
-qppm_file_def djQppm from "FormalRV/PPM/Examples/10_DJ.qppm"
+qppm_file_def djQppm from "FormalRV/Examples/DJ/10_DJ.qppm"
 
 /-- The joint-axis `measP` leaf, with the data wire left as a parameter. -/
 def measP2Leaf (q : GExpr) : QParamPPMAST :=

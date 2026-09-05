@@ -70,6 +70,14 @@ def stmtScanE (d : IdxExpr) : QECStmt → ExState → Option ExState
   | .decode r _, σ =>
       if σ.owed then (if r = d then some ⟨σ.seam, σ.extracted, false⟩ else none) else some σ
   | .magic _ _ _, σ => some σ
+  -- ★ A FRAME IS ALWAYS PERMITTED AND CHANGES NOTHING.  It opens no seam, extracts nothing and
+  --   owes no decode, so it is `some σ` exactly as `alloc`/`request`/`release` are.
+  -- ⚠ IT MUST NOT BE `none`.  `none` here means "a discipline VIOLATION", and a Pauli-frame update
+  --   between a merge and its decode is not one — it is classical bookkeeping.  Rejecting it would
+  --   make `decodeBeforeFeedforward` refuse the very programs R1 now emits.
+  | .frameUpd _, σ => some σ
+  | .condFrame _ _, σ => some σ
+  | .ppmRot .., σ => some σ
 
 /-- **THE PROGRAM SCAN.**  ★ The `forRange` arm is the design: a loop is disciplined iff its body
 returns the state it received.  No trip count appears. -/

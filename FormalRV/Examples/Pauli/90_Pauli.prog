@@ -1,0 +1,28 @@
+# 90_Pauli.prog — THE SMALLEST HONEST PROGRAM ON THIS RAIL.
+#
+# ★★ WHY IT EXISTS.  Every unit in `PPM/Examples` compiles to a MEASUREMENT gadget, so none of them
+# can be discharged until the quarter-rotation channel identity exists at arbitrary wires.  A
+# PAULI compiles to a `frame`, which is exact and needs no resource wire — so this file is the
+# smallest program the exact meta theory can carry END TO END, and it exists to TEST that path
+# rather than to compute anything.
+#
+# ⚠ ONE `X`, ONE WIRE, NO LOOP, NO CALL, NO MEASUREMENT.  Anything more would test something else.
+
+# The code this program is compiled against.  Declared by the SOURCE, not by the
+# invocation: every round count, check weight, logical support and ancilla
+# footprint is a function of it.
+code surface d=3
+
+params  n
+
+program[q: n]:
+  X(0)
+
+spec program:
+  ∀ v < 2 .
+    requires   0 < n  ∧  n ≤ dim
+    assumes    {{ |v⟩_q[0] }}
+    ensures    {{ |1 ⊕ v⟩_q[0] }}
+    outcomes   none
+    resource   { toffoli: 0, t: 0, clifford: 1, rot: 0, meas: 0,
+                 depth: 1, width: 1, ops: 1, qubits: 1 }

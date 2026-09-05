@@ -45,7 +45,7 @@ def main : IO Unit := do
   progVerdict "70_Gidney2025" "FormalRV/Audit/Gidney2025/70_Gidney2025.prog"
   progVerdict "80_CainXu2026" "FormalRV/Audit/CainXu2026/80_CainXu2026.prog"
   IO.println "── CONTROLS (did not move; must be unchanged) ──"
-  progVerdict "50_Shor  CTL " "FormalRV/QParamSpec/Corpus/Shor/50_Shor.prog"
+  progVerdict "50_Shor  CTL " "FormalRV/Audit/Vanilla/50_Shor.prog"
   progVerdict "01_primer CTL" "FormalRV/QParamSpec/Corpus/Primer/01_primer.prog"
   IO.println ""
   IO.println "══ .qppm, through qppm_file_def ══"

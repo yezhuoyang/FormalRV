@@ -153,22 +153,66 @@ def Time.toNs (env : String → Nat) (t : Time) : Nat :=
 
 /-! ## §2. ★★ THE FIXED INSTRUCTION SET. -/
 
-/-- The eight code-agnostic calls — exactly the FTQ-VM's `SysCallKind`.  A Clifford gate set is a
-TABLE (`gate : Nat`), not a constructor list, so adding `S` or `CZ` does not change this type. -/
+/-! ## ⚠⚠⚠ **FOUR CONSTRUCTORS WERE DELETED HERE ON THE OWNER'S INSTRUCTION, 2026-09-04.**
+
+`releaseRoute`, `freePatch`, `seam` and `injectState` do not belong at the SYSTEM layer.  What
+each was, and what it cost to remove it:
+
+* **`releaseRoute` / `freePatch`** — resource RETURNS.  Their own docstrings claimed *"WITHOUT IT
+  `peak_routes` NEVER COMES DOWN"* and *"WITHOUT IT `peak_qubits` NEVER COMES DOWN"*, and BOTH
+  were false: `peakLive` closes a site on `SysOp.consumes`, never on an opcode, and a route's
+  contribution to `peakOf wRoute` ends when its WINDOW closes, never on an opcode.  Neither was
+  load-bearing for the quantity it claimed to control.  8 lines each in the whole corpus, both
+  in one hand-written listing.
+
+* **`seam`** — a lattice-surgery merge held as one opaque instruction.  Emitted for
+  `Qec_ast.MergeBatch`, it produced **ZERO lines in every artifact in the tree**, so nothing was
+  ever priced through it.  R2 now emits a `route` over the same patches — which is what a
+  corridor IS, and what `opHoldNs` was already charging a seam anyway (`routeLatencyNs`).
+
+* **`injectState`** — a magic state arriving on a port patch.  This one carried information and
+  it has been MOVED, not dropped: R2 emitted the pair `request_magic factory=k` (no sites) then
+  `inject_state kind=|T> ancilla[i]` (the site), so the patch a state lands on existed ONLY on
+  the injection line.  `request_magic` now carries the sites.  ⚠ Deleting it without that move
+  would have erased every magic state's occupancy from `peakLive` and `siteExclusive` — and
+  `progLogicalQubits`' own note already records that the VM counts `request_magic` as bringing a
+  patch online, so the merged form is the one the VM agreed with all along.  861 lines across 20
+  artifacts. -/
+
+/-- The code-agnostic calls — the FTQ-VM's `SysCallKind`.  A Clifford gate set is a TABLE
+(`gate : Nat`), not a constructor list, so adding `S` or `CZ` does not change this type.
+⚠ TEN CONSTRUCTORS now, not fourteen — see the deletion note above. -/
 inductive SysOpKind where
   | gate1q (gate : Nat)
   | gate2q (gate : Nat)
   | measure (basis : Nat)
-  | transit (channel : Nat)
-  | requestAncilla
-  /-- **ALLOCATE FRESH ANCILLA.**  Reset to a known state and bring into position.
+  /-- `request_ancilla count=E` — ⚠ THE COUNT IS PART OF THE INSTRUCTION.  A patch is a RANGE
+  of the one `ancilla` register, so `count` is what says how much of it this request takes;
+  without it two allocations cannot be told apart from one. -/
+  | requestAncilla (count : IdxExpr)
+  /-- **`release_ancilla count=E ancilla[b]` — THE ANCILLA IS DEAD FROM HERE.**
 
-  ⚠ QEC RECYCLES ANCILLA RATHER THAN PROVISIONING THEM.  A syndrome round measures an ancilla,
-  destroying its state, and the next round needs it reset — so this is paid once per check per
-  round, more often than anything else in the machine.  Its predecessor `requestAncilla` cost ONE
-  cycle, was emitted by nothing, and enforced nothing; six places in the VM recorded that "the IR
-  has no alloc/free". -/
-  | allocAncilla
+  ⚠⚠⚠ **IT COSTS NO QUANTUM RESOURCE AND IT IS NOT DECORATION.**  It draws on no supply, occupies
+  no service axis and moves no data; it exists so the VM and the prover learn WHEN an ancilla stops
+  being live.  Without it `peakLive` can only ever go up: `consumes` left the grammar by the owner's
+  ruling, so the only closing event this layer could infer was a `measure`, and MEASURED on
+  `60_GE2021` that retires 27,422 of 95,756 allocated qubits — **71% of allocations were never
+  closed**, so `peak_qubits` was the TOTAL EVER ALLOCATED wearing the name of a peak.
+
+  ★ A DECLARATION IS NEEDED BECAUSE THIS IR IS SSA BY DECISION: `compiler/lib/rules2.ml` —
+  *"every ancilla the listing touches gets a FRESH index and none is ever reallocated: this layer
+  emits UNLIMITED VIRTUAL ANCILLAS … mapping them onto a finite pool is a later allocation pass with
+  its own liveness analysis."*  Liveness is therefore NOT derivable from the opcode stream, and an
+  instruction is the only place it can be stated.
+
+  ⚠ ITS DURATION IS A CLASSICAL BOOKKEEPING WRITE, NOT ZERO.  A zero-duration occupancy *"overlaps
+  nothing, so a prover could hide every conflict"* — what `VM.Occ.OK`'s `0 < dur` forbids, and what
+  `pauli_frame_update` is charged `frameUpdateNs` to avoid.  "No cost" means no QUBITS, no SERVICE,
+  no MAGIC — not no time.
+
+  ⚠ `count` IS PART OF THE INSTRUCTION, exactly as for `requestAncilla`: a release names a RANGE of
+  the one `ancilla` register, and without the count two releases cannot be told apart from one. -/
+  | releaseAncilla (count : IdxExpr)
   /-- **BRING A GROUP OF QUBITS TOGETHER** so joint operations among them are permitted.
 
   ⚠ MECHANISM-FREE BY CONSTRUCTION.  Transport on neutral atoms and trapped ions; on superconducting
@@ -179,7 +223,29 @@ inductive SysOpKind where
 
   A route licenses EVERY pair inside its group, and its latency is affine in the group's size. -/
   | route
-  | requestMagic (factory : Nat)
+  /-- `ppm_rotate angle=pi/2^e magic=E rounds=E bits=E` — a Pauli-product rotation, with
+  its factory demand, its time and its decoder load stated SEPARATELY because a schedule
+  needs all three. -/
+  | ppmRotate (exp magic rounds bits : IdxExpr)
+  /-- `request_magic  state=|T>` — the factory delivers one distilled state onto the logical
+  patch this instruction names.
+
+  ⚠⚠ THE STATE USED TO HAVE NO CARRIER AND THE FACTORY FIELD WAS WEARING ITS VALUE.  The OCaml
+  producer wrote `match k with MTState -> 0 | MCczState -> 1` into the field labelled `factory`,
+  while THIS side's producers wrote a real bank index (`k % F`) and `ftq_vm` enforced
+  `0 <= f < factory_count`.  Three readers, one field, and all 862 shipped lines printed `0` — so
+  kind-0 and position-0 agreed by coincidence and the first `|CCZ>` would have been refused as
+  `FactoryOutOfRange` against a bank of one.
+  ★★ AND THE FIELD IS THE STATE, NOT A FACTORY.  Owner, 2026-09-04: *"There is no need for
+    `factory=0`, factory are just virtual resource!"*  A factory INDEX is a placement, and nothing
+    at this layer places anything — `route` is deliberately mechanism-free and an ancilla is drawn
+    from an unbounded supply rather than assigned a cell.  A magic draw is the same.
+  ⚠ THE SUPPLY IS STILL MODELLED, as a COUNT where a supply belongs: `machine { factories: N }`
+    against `peakOf wMagic`, compared by `machineFits`.  Both are index-blind — `wMagic` matches
+    `.requestMagic _` — so the bank position never fed a reported number.  `twoFactories` peaks at
+    2 because its two draws OVERLAP IN TIME, not because they were numbered 0 and 1.
+  ★ `state` IS A CODE HERE AND A NAME IN THE ARTIFACT (`|T>`, `|CCZ>`), exactly as `basis` is. -/
+  | requestMagic (state : Nat)
   | decodeSyndrome (rounds : IdxExpr)
   | pauliFrameUpdate
   /-- **★★★ IDLE SYNDROME EXTRACTION — `patches` LOGICAL QUBITS, `rounds` ROUNDS, ONE LINE.**
@@ -201,15 +267,54 @@ inductive SysOpKind where
   | idleExtract (patches : IdxExpr) (rounds : IdxExpr)
   deriving Repr
 
-/-- **A RUN OF CLASSICAL MEASUREMENT RECORDS**, `base ..< base + len`.
+/-- **WHICH CLASSICAL REGISTER A BAND LIVES IN.**
 
-`len` is the BIT COUNT and it is an `IdxExpr`, so it may depend on the enclosing loop variables and
-still be read off the program text rather than imputed to it. -/
+⚠⚠ TWO REGISTERS, NOT ONE, and the artifact says which on every line.  `syndrome[i]` holds what the
+DECODER consumes; `c[i]` holds an ALGORITHM outcome — the thing the program was run to learn.  They
+were one register printed `s[..]`, so a syndrome bit and an answer bit shared an index space and
+only a cursor kept them apart.  The compiler's own note (`compiler/lib/sys_ast.ml`, `creg`) records
+that `c` also follows the layer above: the `.qppm` already writes `-> c[0]`. -/
+inductive CReg where
+  | syndrome
+  | c
+  deriving DecidableEq, Repr
+
+def CReg.pretty : CReg → String
+  | .syndrome => "syndrome"
+  | .c        => "c"
+
+/-- **A RUN OF CLASSICAL MEASUREMENT RECORDS**, `base .. hi`, INCLUSIVE AT BOTH ENDS.
+
+★★ THE SECOND COMPONENT IS THE LAST INDEX, exactly as a site run's is.  [owner, 2026-09-04]
+
+Owner: *"parametric indexing should follow the convention where smaller index is put on the left
+side, larger index put on the right side."*
+
+⚠⚠ IT USED TO BE A LENGTH, AND THAT MADE ONE SYNTAX MEAN TWO THINGS.  `syndrome[168:6]` was six
+bits starting at 168 while `data[168:6]` on the same line was a descending run of qubits; this
+file's own note said so and called it "the compiler's grammar rather than a choice here".  It is
+now one grammar: `[a:b]` is `a .. b`, ascending, everywhere in the artifact.
+
+⚠ THE ENDPOINT IS STORED, NOT DERIVED, and it has to be.  `IdxExpr` carries no normaliser, so
+recomputing `base + len - 1` at print time could not reproduce the compiler's folded spelling and
+`#sys_roundtrip` — which demands the reader print back the bytes it was given — would fail on
+every band.  Storing what the text says makes the reader and the printer exact inverses. -/
 structure RecordBand where
   base : IdxExpr
-  /-- How many parity bits.  ⚠ This is the number the decoder actually receives. -/
-  len : IdxExpr
+  /-- The LAST index of the run.  ⚠ Equal to `base` for a one-bit band, which prints WITHOUT a
+  colon (`syndrome[7]`) — the same spelling a single site has, because it is the same thing. -/
+  hi : IdxExpr
+  /-- ⚠ LAST, WITH A DEFAULT, so every existing `⟨base, hi⟩` still elaborates. -/
+  reg : CReg := .syndrome
   deriving Repr
+
+/-- How many parity bits the band holds — ⚠ THE NUMBER THE DECODER ACTUALLY RECEIVES, and the one
+every counting consumer wants.
+
+⚠ `(hi + 1) - base`, NEVER `(hi - base) + 1`.  `Nat` subtraction truncates, so the second form
+answers `1` for an empty band instead of `0`. -/
+def RecordBand.lenOf (b : RecordBand) (env : String → Nat) : Nat :=
+  (b.hi.eval env + 1) - b.base.eval env
 
 /-- **WHICH INDEX SPACE AN INSTRUCTION'S SITES LIVE IN.**
 
@@ -242,6 +347,9 @@ inductive Reg where
   QUBITS.  Sharing one index range is how a listing comes to look like it measures two qubits at
   once — the reader cannot tell a syndrome ancilla from a data qubit if both are `q[..]`. -/
   | anc
+  /-- A SYNDROME site.  ⚠ Emitted by the compiler's `RSyn`; kept so a listing that
+  names one is READ rather than refused. -/
+  | syn
   deriving DecidableEq, Repr
 
 /-- **ONE SITE — a register AND an index in it.**
@@ -252,16 +360,59 @@ An earlier version of this file tagged the op and was wrong for exactly that rea
 structure Site where
   reg : Reg
   idx : IdxExpr
+  /-- The LAST index of a consecutive run, when the printer collapsed one.  ⚠ LAST, with a
+  default, so every existing `⟨reg, idx⟩` still elaborates. -/
+  hi : Option IdxExpr := none
+  /-- **WHICH PAULI ACTS HERE** — `0` = X, `1` = Y, `2` = Z.  [owner, 2026-09-04]
+
+  ⚠⚠ A FRAME UPDATE IS A PAULI PRODUCT AND THE AXIS DIFFERS PER FACTOR.  The `.qec` writes
+  `frame on c[0] Z[LogicData[0][0]] X[LogicData[1][0]]`; the system layer used to print
+  `pauli_frame_update data[0:17]` — which qubits, never which operator, and the two patches
+  merged into ONE run so `Z ⊗ X` and `X ⊗ Z` were the same text.  8,615 `Z` factors and 1,847 `X`
+  in the corpus, **318 statements mixing them in one product**.
+  ★ ON THE SITE, NOT ON THE OP: an op-level field could not express `Z[a] X[b]` at all — the same
+  argument that put the REGISTER on the site.  ⚠ `none` for every other opcode's operands; a
+  measurement's `basis` stays on the instruction because it has exactly one. -/
+  pauli : Option Nat := none
   deriving DecidableEq, Repr
 
-/-- `d[3]`, `a[0]`, `q[13]` — the register is visible in every site, on every line. -/
-def Site.pretty (s : Site) : String :=
-  (match s.reg with | .patch => "q" | .data => "d" | .anc => "a")
-    ++ "[" ++ s.idx.pretty ++ "]"
+/-- `X` / `Y` / `Z`.  ⚠ Unknown codes are not silently an `X`. -/
+def pauliName : Nat → String
+  | 0 => "X" | 1 => "Y" | 2 => "Z" | k => "?" ++ toString k
 
-def Site.patchAt (e : IdxExpr) : Site := ⟨.patch, e⟩
-def Site.dataAt (e : IdxExpr) : Site := ⟨.data, e⟩
-def Site.ancAt (e : IdxExpr) : Site := ⟨.anc, e⟩
+/-- ⚠ REFUSES an unrecognised letter rather than defaulting. -/
+def pauliCode : String → Option Nat
+  | "X" => some 0 | "Y" => some 1 | "Z" => some 2 | _ => none
+
+/-- `data[3]`, `ancilla[0]`, `data[lo:hi]` — the register is SPELLED OUT on every line.
+
+⚠⚠ `q`/`d`/`a` WERE THREE ABBREVIATIONS A READER HAD TO DECODE.  The compiler's own note
+(`compiler/lib/sys_ast.ml`, `reg_pretty`) records the owner's ruling — *"ONE NAME PER REGISTER,
+SPELLED OUT"* — and that the abbreviation `anc` is banned outright.
+
+★ A SITE MAY BE A RUN.  `site_list_pretty` collapses a maximal consecutive run into
+`reg[first:last]`, and the second endpoint is the LAST INDEX.
+⚠ THIS USED TO BE HALF THE STORY.  A `RecordBand`'s second component was a COUNT, so the same
+  three characters meant two different things one field apart and this docstring recorded it as
+  the compiler's grammar rather than a choice.  It was a choice, and the owner made it: a band
+  now stores its LAST INDEX too (`RecordBand.hi`), so `[a:b]` is `a .. b` everywhere.
+
+⚠ `.patch` PRINTS AS `data` because the compiler has no logical-patch register left
+(`sys_ast.ml`: *"`RPatch` HAS NO CONSTRUCTION SITE LEFT … it prints as `data`"*).  Nothing
+parsed from a `.sysprog` is ever `.patch`, so `Site.isPhysical` is now trivially true on
+every parsed listing — the `logical_ops`/`physical_ops` split is VACUOUS, not absent. -/
+def Site.pretty (s : Site) : String :=
+  -- ★ AXIS THEN OPERAND, one space — the spelling `.qppm` (`frame X q[1]`) and `.qec`
+  --   (`Z[LogicData[0][0]]`) already use.  ⚠ ONE space, never two: two delimit the FIELDS.
+  (match s.pauli with | none => "" | some p => pauliName p ++ " ")
+    ++ (match s.reg with
+        | .patch => "data" | .data => "data" | .anc => "ancilla" | .syn => "syndrome")
+    ++ "[" ++ s.idx.pretty
+    ++ (match s.hi with | none => "" | some h => ":" ++ h.pretty) ++ "]"
+
+def Site.patchAt (e : IdxExpr) : Site := ⟨.patch, e, none, none⟩
+def Site.dataAt (e : IdxExpr) : Site := ⟨.data, e, none, none⟩
+def Site.ancAt (e : IdxExpr) : Site := ⟨.anc, e, none, none⟩
 
 /-- Is this a physical qubit rather than a logical patch? -/
 def Site.isPhysical (s : Site) : Bool := s.reg != .patch
@@ -308,6 +459,20 @@ structure SysOp where
   its own register mid-computation) or destroy nothing.  The VM's blanket
   `ALLOC_CONSUMING = {"measure"}` was the first of those and is retired. -/
   consumes : List Site := []
+  /-- **THE WORKSPACE THIS INSTRUCTION BURNS WHILE IT RUNS.**  Owner, 2026-09-04: a T factory
+  *"consumes many many ancilla qubits, and these ancilla qubits should be taken into account, and
+  explicitly expressed in the syntax"*.
+
+  ⚠⚠ UNTIL NOW A `request_magic` NAMED ONLY ITS OUTPUT PATCH, so a distillery cost a listing ZERO
+  space.  At `Machine.factoryTilesEach = 91` tiles of `code.n = 9` qubits that is **819 qubits per
+  concurrent draw**, against a whole-program `peak_qubits` of 108 on `60_GE2021`: the factory does
+  not adjust the qubit count, it dominates it.
+
+  ★ SEPARATE FROM `qubits`, NOT FOLDED INTO IT, because the two have different LIFETIMES — the
+  result outlives the instruction and the workspace does not.  One list would leave `peakLive`
+  unable to tell a 9-qubit output from an 819-qubit distillery.
+  ⚠ LAST, WITH A DEFAULT, so every existing `SysOp` literal still elaborates. -/
+  work : List Site := []
   deriving Repr
 
 /-- **A PARAMETRIC SYSTEM PROGRAM.**
@@ -352,6 +517,26 @@ inductive SysProg where
   | call (name : String) (args : List IdxExpr) (startAt : Time)
   deriving Repr
 
+/-- **THE FOUR DECLARED WIDTHS OF A UNIT** — `[data: E, ancilla: E, c: E, syndrome: E]`.
+
+⚠⚠ THE BRACKET COMES BEFORE THE FORMALS, as `.prog` and `.qec` write it
+(`gadget groverIterate[q: anc + n - 2](n, s, anc):`).  It was once a SUFFIX at this layer
+(`gadget f(x) uses c: 8, …:`) — a different language, and the shape every reader that
+inspected the END of a header line tripped over.
+
+★ WITHOUT IT A HEADER DECLARES NOTHING, and the bounds checks have no declaration to check
+an access against — `INDEX BOUNDS` becomes a walk with no upper limit. -/
+structure Totals where
+  data     : IdxExpr := .lit 0
+  ancilla  : IdxExpr := .lit 0
+  c        : IdxExpr := .lit 0
+  syndrome : IdxExpr := .lit 0
+  deriving Repr, Inhabited, DecidableEq
+
+def Totals.pretty (t : Totals) : String :=
+  "[data: " ++ t.data.pretty ++ ", ancilla: " ++ t.ancilla.pretty
+    ++ ", c: " ++ t.c.pretty ++ ", syndrome: " ++ t.syndrome.pretty ++ "]"
+
 /-- **A GADGET — a name, its formals, its declared SPAN, and its body.**
 
 ⚠⚠ **THE SPAN IS DECLARED IN THE TEXT AND CHECKED AGAINST THE BODY**, and it has to be: a caller
@@ -370,6 +555,13 @@ structure SysGadget where
   /-- How long one call occupies, in the caller's clock. -/
   span    : Time
   body    : SysProg
+  /-- The four declared widths, when the unit declares them.  ⚠⚠ `Option`, NOT a zeroed
+  `Totals`: a sentinel of all-zeros would say a unit DECLARES a width of nothing, and the
+  bounds check would then pass every access as being inside a zero-width register instead of
+  reporting that there is no declaration to check against.  ⚠ LAST, with a default, so the
+  named-field form keeps
+  elaborating everywhere it is already written. -/
+  totals  : Option Totals := none
   deriving Repr
 
 /-! ## §3. ★★ THE PRINTED FORM — what is audited is what is printed. -/
@@ -404,25 +596,63 @@ def gate2qId (g : String) : Option Nat :=
   | "CNOT" => some 0 | "CZ" => some 1
   | _ => if g.startsWith "g2q" then ((g.drop 3).toString).toNat? else none
 
+/-- The BASIS IS NAMED, NOT NUMBERED.  `basis=1` required a reader to know a convention
+    that appeared nowhere in the artifact; `basis=X` does not.  The compiler states the same
+    rule at `sys_ast.ml`s `Measure`; `0 = X`, `1 = Z`, matching its `type basis = BX | BZ`. -/
+def basisName : Nat -> String
+  | 0 => "X"
+  | _ => "Z"
+
+def basisId : String -> Option Nat
+  | "X" => some 0
+  | "Z" => some 1
+  | _   => none
+
+/-- Which distilled state a `request_magic` delivers.  ⚠ The spelling is the `.qec`'s own —
+`1 magic |T> -> LogicalAncilla[6,7)` — so one name travels every layer. -/
+def magicStateName : Nat → String
+  | 0 => "|T>"
+  | 1 => "|CCZ>"
+  -- ⚠ NOT SILENTLY `|T>`: an unknown code is a producer that grew a state and did not grow this
+  -- table, and naming the wrong state is worse than naming an odd one.
+  | k => "|?" ++ toString k ++ ">"
+
+/-- Read a state name back.  ⚠ Total in the other direction only: an unrecognised name is
+`none`, so the reader REFUSES rather than defaulting to `|T>`. -/
+def magicStateCode : String → Option Nat
+  | "|T>" => some 0
+  | "|CCZ>" => some 1
+  | _ => none
+
 def SysOpKind.pretty : SysOpKind → String
   | .gate1q g => gate1qName g
   | .gate2q g => gate2qName g
-  | .measure b => "measure  basis=" ++ toString b
-  | .transit c => "transit  channel=" ++ toString c
-  | .requestAncilla => "request_ancilla"
-  | .allocAncilla => "alloc_ancilla"
+  | .measure b => "measure  basis=" ++ basisName b
+  | .requestAncilla n => "request_ancilla  count=" ++ n.pretty
+  | .releaseAncilla n => "release_ancilla  count=" ++ n.pretty
   | .route => "route"
-  | .requestMagic f => "request_magic  factory=" ++ toString f
+  | .ppmRotate e m r b =>
+      "ppm_rotate  angle=pi/2^" ++ e.pretty ++ "  magic=" ++ m.pretty
+        ++ "  rounds=" ++ r.pretty ++ "  bits=" ++ b.pretty
+  | .requestMagic s => "request_magic  state=" ++ magicStateName s
   | .decodeSyndrome r => "decode_syndrome  rounds=" ++ r.pretty
   | .pauliFrameUpdate => "pauli_frame_update"
   | .idleExtract p r => "idle_extract  patches=" ++ p.pretty ++ "  rounds=" ++ r.pretty
 
+/-- ⚠ NO WRAPPING BRACKETS.  `[a[0], d[1]]` was the older spelling; the register is spelled
+    out on every site now, so the outer brackets said nothing — and the field split on TWO
+    spaces already delimits the list. -/
 def fmtSites (qs : List Site) : String :=
-  "[" ++ String.intercalate ", " (qs.map Site.pretty) ++ "]"
+  String.intercalate ", " (qs.map Site.pretty)
 
-/-- `s[base:len]` — the printed form the VM's parser reads back as a record band. -/
+/-- `syndrome[lo:hi]`, `c[lo:hi]`, `syndrome[i]` — a band NAMES ITS REGISTER, and there are two.
+    ★ ONE COLON, ONE MEANING: `lo .. hi` inclusive, the same reading a site run has.  A one-bit
+    band drops the colon, so it is spelled exactly like the single site it is. -/
 def fmtBands (bs : List RecordBand) : String :=
-  "[" ++ String.intercalate ", " (bs.map (fun b => "s[" ++ b.base.pretty ++ ":" ++ b.len.pretty ++ "]")) ++ "]"
+  String.intercalate ", "
+    (bs.map (fun b =>
+      b.reg.pretty ++ "[" ++ b.base.pretty
+        ++ (if b.hi == b.base then "" else ":" ++ b.hi.pretty) ++ "]"))
 
 /-- ⚠ THE RECORD CLAUSES ARE OMITTED WHEN EMPTY, and that is the honest default: an instruction
 that declares no bands moves no classical data, and the checker reports ZERO bits for it rather
@@ -432,11 +662,16 @@ than crediting it with the volume its code would have produced.
 `a[..]` a syndrome ancilla — so a logical listing prints exactly as it always did and a physical one
 needs no extra field to be readable. -/
 def SysOp.pretty (o : SysOp) : String :=
-  "@" ++ o.startAt.pretty ++ "  " ++ o.kind.pretty
-    ++ (if o.adaptive then "  adaptive=1" else "") ++ "  " ++ fmtSites o.qubits
+  "@" ++ o.startAt.pretty ++ " "
+    ++ (if o.reads.isEmpty then "" else " " ++ fmtBands o.reads ++ " ->")
+    -- ★ AN INSTRUCTION THAT BURNS A WORKSPACE PUTS ITS RESULT ON THE LEFT — the owner's form,
+    --   and the one that keeps "LEFT IS THE SOURCE, RIGHT IS THE DESTINATION" readable while two
+    --   operand lists share a line.  Every other instruction is unchanged.
+    ++ (if o.work.isEmpty || o.qubits.isEmpty then "" else " " ++ fmtSites o.qubits)
+    ++ " " ++ o.kind.pretty
+    ++ (if o.qubits.isEmpty || !o.work.isEmpty then "" else "  " ++ fmtSites o.qubits)
+    ++ (if o.work.isEmpty then "" else "  with " ++ fmtSites o.work)
     ++ (if o.writes.isEmpty then "" else "  -> " ++ fmtBands o.writes)
-    ++ (if o.reads.isEmpty then "" else "  <- " ++ fmtBands o.reads)
-    ++ (if o.consumes.isEmpty then "" else "  consumes " ++ fmtSites o.consumes)
 
 /-- `(e₁, e₂)` — the argument list of a call.  ⚠ `()` for a nullary gadget rather than nothing at
 all: the parentheses are what make a call a call, and a bare name would be indistinguishable from a
@@ -478,11 +713,19 @@ def SysProg.prettyAt (ind : Nat) : SysProg → String
       --   decision -- "`..<` is gone; BOTH bounds are always written" -- and the corpus writes
       --   `for 0 ≤ i < n:`.  A second spelling for one concept at a lower layer is the two-rails
       --   shape this repo keeps finding defects in, so the system layer uses the same one.
-      indent ind ++ "for " ++ lo.pretty ++ " ≤ " ++ v ++ " < " ++ hi.pretty
+      -- ⚠ `<=`, NOT `≤`.  The compiler emits ASCII and `#sys_roundtrip` is an equality
+      --   on TEXT, so one Unicode character is a failed round-trip on every listing.
+      indent ind ++ "for " ++ lo.pretty ++ " <= " ++ v ++ " < " ++ hi.pretty
         ++ " every " ++ period.pretty ++ ":\n" ++ prettyAt (ind + 2) body
   -- ★ A CALL IS AN INSTRUCTION LINE: it begins with `@`, exactly as every other statement does, so
   --   a reader never has to know whether a name is a gadget before it can find the time.
-  | .call nm args t => indent ind ++ "@" ++ t.pretty ++ "  call " ++ nm ++ fmtArgs args
+  -- ★ `uncompute g(…)` IS THE SURFACE FORM OF A REVERSED CALL.  `!rev!g` is the AST
+  --   convention — the direction rides on the NAME, the one field of a call that survives
+  --   substitution and inlining — and has no business in a listing a person reads.
+  | .call nm args t =>
+      indent ind ++ "@" ++ t.pretty ++ "  call "
+        ++ (if nm.startsWith "!rev!" then "uncompute " ++ (nm.drop 5).toString else nm)
+        ++ fmtArgs args
 
 /-- **THE LISTING.**  Line-oriented, fixed shape, loops printed ONCE with their bounds and period. -/
 def SysProg.pretty (p : SysProg) : String := p.prettyAt 0
@@ -618,10 +861,10 @@ where
     | (ind, .seq a b) :: rest => go ((ind, a) :: (ind, b) :: rest) acc
     | (ind, .forRange v lo hi period body) :: rest =>
         go ((ind + 2, body) :: rest)
-           ((indent ind ++ "for " ++ lo.pretty ++ " ≤ " ++ v ++ " < " ++ hi.pretty
+           ((indent ind ++ "for " ++ lo.pretty ++ " <= " ++ v ++ " < " ++ hi.pretty
               ++ " every " ++ period.pretty ++ ":") :: acc)
     | (ind, .call nm args t) :: rest =>
-        go rest ((indent ind ++ "@" ++ t.pretty ++ "  call " ++ nm ++ fmtArgs args) :: acc)
+        go rest ((indent ind ++ "@" ++ t.pretty ++ "  call " ++ (if nm.startsWith "!rev!" then "uncompute " ++ (nm.drop 5).toString else nm) ++ fmtArgs args) :: acc)
   termination_by (stack.map (fun q => SysProg.nodes q.2)).sum
   decreasing_by all_goals (simp [SysProg.nodes]; try omega)
 
@@ -631,25 +874,35 @@ def SysProg.prettySafe (p : SysProg) : String := String.intercalate "\n" p.prett
 /-! ## §4. ★★ CODE-AGNOSTIC RESOURCE WALKS. -/
 
 def opSyscalls : SysOpKind → Nat
-  | .requestAncilla => 1
+  | .requestAncilla _ => 1
+  -- ★ ZERO: a release RETURNS a resource rather than drawing one, the rule `route` already follows.
+  --   `opSyscalls` counts DRAWS FROM A SUPPLY and `sched_matches_compiled` is stated against that.
+  | .releaseAncilla _ => 0
   -- ⚠ ZERO, AND THE REASON IS THE C1 THEOREM.  This walk is the one `schedStmt_syscalls` equates to
   -- the lowering's MAGIC count, so it counts DRAWS FROM A SUPPLY.  A route draws nothing and a reset
   -- returns a wire the program already owns; their cost is a LATENCY, charged by `opHold`.  Counting
   -- them here would make `sched_matches_compiled` false and silently redefine the reported syscall
   -- figure.  The VM's `SYSCALLS` set excludes them for the same reason.
-  | .allocAncilla => 0
   | .route => 0
   | .requestMagic _ => 1
   | .decodeSyndrome _ => 1
   | .gate1q _ => 0
   | .gate2q _ => 0
   | .measure _ => 0
-  | .transit _ => 0
   | .pauliFrameUpdate => 0
   -- ★ A DRAW ON THE DECODER SUPPLY, unlike `route`/`allocAncilla` whose cost is a latency.
   --   ⚠ The patch count is an `IdxExpr` and this column is a `Nat`, so it charges ONE per
   --   instruction; the per-patch figure is the resource walk's, at a parameter point.
   | .idleExtract _ _ => 1
+  -- ⚠ THE FIVE OPCODES THE COMPILER EMITS THAT THIS COLUMN HAD NO ARM FOR.  Three RETURN a
+  --   resource rather than drawing one (`release_route` a route group, `free_patch` a patch's
+  --   qubits, `seam` a surgery whose cost is latency), and `inject_state` PLACES a state whose
+  --   draw was already charged on the `request_magic` that produced it - double-charging it
+  --   would break `sched_matches_compiled` in exactly the direction the comment above warns of.
+  -- ★ `ppm_rotate` DECLARES ITS OWN `magic=` DEMAND, so it IS a draw - charged ONE per
+  --   instruction for the same reason `idle_extract` is: the figure is an `IdxExpr` and this
+  --   column is a `Nat`.  The per-state number is the resource walk's, at a parameter point.
+  | .ppmRotate _ _ _ _ => 1
 
 /-- Logical patches an operation brings ONLINE.
 
@@ -660,7 +913,7 @@ program we run.  The VM is right: a distilled state has to live on a tile before
 No published figure moved, because `progLogicalQubits` has no consumers and `crosscheck_shor` never
 compared this counter — which is exactly why the disagreement survived. -/
 def opLogicalQubits : SysOpKind → Nat
-  | .requestAncilla => 1
+  | .requestAncilla _ => 1
   | .requestMagic _ => 1
   | _ => 0
 
@@ -819,10 +1072,10 @@ needs `10⁹` records. -/
 theorem billion_trip_loop_is_cheap (env : String → Nat) (n : Nat) (hn : env "n" = n) :
     progSyscalls env
       (.forRange "i" (.lit 0) (.var "n") ⟨.lit 1, .us⟩
-        (.op ⟨.requestAncilla, [Site.ancAt (.var "i")],
-            ⟨.mul (.var "i") (.lit 1), .us⟩, false, [], [], []⟩)) = n := by
+        (.op ⟨.requestAncilla (.lit 1), [Site.ancAt (.var "i")],
+            ⟨.mul (.var "i") (.lit 1), .us⟩, false, [], [], [], []⟩)) = n := by
   rw [progSyscalls_forRange_uniform env "i" (.lit 0) (.var "n") ⟨.lit 1, .us⟩ _ 1
-        (fun _ => rfl)]
+        (fun _ => by simp [progSyscalls, opSyscalls])]
   simp [IdxExpr.eval, hn]
 
 /-! ## §6b. ★★ UNITS ARE CHECKED, AND THE HISTORICAL BUG IS THE TEST. -/

@@ -38,7 +38,7 @@ namespace FormalRV.Audit.Gidney2025.ConstAdderMaps
 
 open FormalRV.Framework
 open FormalRV.QParamSpec.QParamSpec (BasisFn)
-open FormalRV.QParamSpec.MeasAdder (shiftMap shiftMap_at shiftMap_below shiftMap_comp shiftMap_id
+open FormalRV.Examples.MeasAdder.Spec (shiftMap shiftMap_at shiftMap_below shiftMap_comp shiftMap_id
   vCas vFwd vMFirst vRevSeg Cng Frm Cng_vMFirst Cng_vRevSeg Cng_vCas Cng_vFwd
   Frm_vMFirst Frm_vRevSeg Frm_vCas Frm_vFwd)
 open FormalRV.Arithmetic (shiftGate applyNat_shiftGate)
@@ -520,21 +520,21 @@ theorem cB2_wide (m P Y : Nat) :
 
 theorem input_shiftAt (dlogBase W xv : Nat) :
     (fun i => FormalRV.QParamSpec.QParamSpec.writeBits
-        (FormalRV.QParamSpec.CorpusRail.strideWires (dlogBase + 1) 3 W) xv
+        (FormalRV.QParamSpec.BasisRail.strideWires (dlogBase + 1) 3 W) xv
         (fun _ => false) (i + dlogBase))
       = adder_input_F W 0 xv := by
   funext i
   by_cases hi : ∃ j, j < W ∧ i = 1 + 3 * j
   · obtain ⟨j, hj, rfl⟩ := hi
     rw [show 1 + 3 * j + dlogBase = dlogBase + 1 + 3 * j from by omega,
-      FormalRV.QParamSpec.CorpusRail.writeBits_stride_at (dlogBase + 1) 3 xv (by omega)
+      FormalRV.QParamSpec.BasisRail.writeBits_stride_at (dlogBase + 1) 3 xv (by omega)
         W _ j hj,
       adder_input_apply, show (1 + 3 * j) % 3 = 1 from by omega,
       show (1 + 3 * j) / 3 = j from by omega]
     simp [hj]
   · have hoff : ∀ k, k < W → i + dlogBase ≠ dlogBase + 1 + 3 * k := by
       intro k hk he; exact hi ⟨k, hk, by omega⟩
-    rw [FormalRV.QParamSpec.CorpusRail.writeBits_stride_off (dlogBase + 1) 3 xv W _ _ hoff,
+    rw [FormalRV.QParamSpec.BasisRail.writeBits_stride_off (dlogBase + 1) 3 xv W _ _ hoff,
       adder_input_apply]
     have h3 : i % 3 = 0 ∨ i % 3 = 1 ∨ i % 3 = 2 := by omega
     rcases h3 with h3 | h3 | h3
@@ -547,7 +547,7 @@ theorem input_shiftAt (dlogBase W xv : Nat) :
 /-- the unit's OWN cell count — the instance both step rows use. -/
 theorem input_shift (dlogBase m xv : Nat) :
     (fun i => FormalRV.QParamSpec.QParamSpec.writeBits
-        (FormalRV.QParamSpec.CorpusRail.strideWires (dlogBase + 1) 3 (m + 4)) xv
+        (FormalRV.QParamSpec.BasisRail.strideWires (dlogBase + 1) 3 (m + 4)) xv
         (fun _ => false) (i + dlogBase))
       = adder_input_F (m + 4) 0 xv :=
   input_shiftAt dlogBase (m + 4) xv
@@ -568,12 +568,12 @@ the two rows already needed. -/
 
 section AntiVacuity
 
-open FormalRV.QParamSpec.MeasAdder (bandMix)
-open FormalRV.QParamSpec.CorpusRail (pureOf)
+open FormalRV.Examples.MeasAdder.Spec (bandMix)
+open FormalRV.QParamSpec.BasisRail (pureOf)
 open Matrix
 
 /-- the released slot's own channel, spelled out: `bandMix … 1` is a HALF-AND-HALF mixture of the
-core and the core with that slot flipped (`MeasAdder.bandMix_one_is_the_release` pins that this IS
+core and the core with that slot flipped (`FormalRV.Examples.MeasAdder.Spec.bandMix_one_is_the_release` pins that this IS
 the shipped release cell, so this is the artifact's mechanism, not an analogy). -/
 theorem bandMix_one (g : BasisFn) :
     bandMix 1 0 1 g = ((1 : ℂ) / 2) • (pureOf 1 g + pureOf 1 (update g 0 true)) := rfl
@@ -586,10 +586,10 @@ theorem overlap_refutes_the_ensures :
     BaseUCom.proj 0 1 false * bandMix 1 0 1 (fun _ => false)
       ≠ bandMix 1 0 1 (fun _ => false) := by
   have hf0 : BaseUCom.proj 0 1 false * pureOf 1 (fun _ => false) = pureOf 1 (fun _ => false) :=
-    FormalRV.QParamSpec.CorpusRail.pad_u_pureOf 1 0 false _ (by norm_num) rfl
+    FormalRV.QParamSpec.BasisRail.pad_u_pureOf 1 0 false _ (by norm_num) rfl
   have hpos : BaseUCom.proj 0 1 true * pureOf 1 (update (fun _ => false) 0 true)
       = pureOf 1 (update (fun _ => false) 0 true) :=
-    FormalRV.QParamSpec.CorpusRail.pad_u_pureOf 1 0 true _ (by norm_num) rfl
+    FormalRV.QParamSpec.BasisRail.pad_u_pureOf 1 0 true _ (by norm_num) rfl
   have hf1 : BaseUCom.proj 0 1 false * pureOf 1 (update (fun _ => false) 0 true) = 0 := by
     conv_lhs => rw [← hpos]
     rw [← Matrix.mul_assoc]

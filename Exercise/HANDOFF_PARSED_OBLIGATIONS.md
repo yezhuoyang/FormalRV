@@ -771,7 +771,7 @@ weld to — `LookupResource` costs the whole tree by induction on the symbolic r
 
 ## §13 ⚠⚠★★★★★★ SHOR'S `resource` LINE **CANNOT BE PORTED** — THE CORPUS LINE IS REFUTED
 
-`FormalRV/QParamSpec/Corpus/Shor/50_Shor.prog:82` prices the **UNCONTROLLED** multiplier:
+`FormalRV/Audit/Vanilla/50_Shor.prog:82` prices the **UNCONTROLLED** multiplier:
 
     resource { toffoli: shorTof(m, bits, N, a, ainv), … }
     define shorTof(…) = Σ j < m . mmTof(bits, N, powStep(a, N, m, j), …)

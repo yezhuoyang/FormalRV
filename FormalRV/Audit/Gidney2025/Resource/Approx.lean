@@ -596,9 +596,9 @@ theorem gApproxModexp_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   rw [show f + 58 = (f + 57) + 1 from rfl,
       FormalRV.QParam.elab_call_idM gGadgets aenv (f + 57) eenv hfind [cbE] hm, hsub]
   simp only [approxBody]
-  exact FormalRV.QParamSpec.Grover.cost_seq
+  exact FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
     (scatterBand_elab_cost eenv lenv (f + 53) MapExpr.idM rfl mbv hmb)
-    (FormalRV.QParamSpec.Grover.cost_seq
+    (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
       (gPrimes_elab_cost eenv lenv f _ MapExpr.idM rfl
         Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv psv o1v o3bv o3cv o4v
         tanf tbar hanf hbar hP hW1 hw1 hmv hDv hcl hw3 hWA hWB hell hw4 hW4 hfv htr hps
@@ -934,7 +934,7 @@ theorem approxCost_toff (mbv Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv 
        psv o1v o3bv o3cv o4v tanf tbar).toff
       = (primesCost Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
            psv o1v o3bv o3cv o4v tanf tbar).toff + tailToffN W1v w1v Dv := by
-  simp [approxCost, scatterBandCost, tailCost, FormalRV.QParamSpec.Grover.cost_add_eq]
+  simp [approxCost, scatterBandCost, tailCost, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq]
 
 theorem approxCost_meas (mbv Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
     psv o1v o3bv o3cv o4v : Nat) (tanf tbar : Nat → Nat) :
@@ -942,7 +942,7 @@ theorem approxCost_meas (mbv Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv 
        psv o1v o3bv o3cv o4v tanf tbar).meas
       = (primesCost Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
            psv o1v o3bv o3cv o4v tanf tbar).meas + tailMeasN W1v w1v Dv := by
-  simp [approxCost, scatterBandCost, tailCost, FormalRV.QParamSpec.Grover.cost_add_eq]
+  simp [approxCost, scatterBandCost, tailCost, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq]
 
 /-- ⚠ THE ASSOCIATION DIFFERS FROM THE PARSE'S.  The `define` writes `(maskBits + Σ) + cliffTail`;
     the ledger nests as `maskBits + (Σ + cliffTail)`.  Equal, not syntactically so. -/
@@ -953,7 +953,7 @@ theorem approxCost_cliff (mbv Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv
       = (mbv + (primesCost Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
                   psv o1v o3bv o3cv o4v tanf tbar).cliff)
         + tailCliffN W1v w1v mv Dv (Pv * psv) tanf tbar := by
-  simp [approxCost, scatterBandCost, tailCost, FormalRV.QParamSpec.Grover.cost_add_eq]
+  simp [approxCost, scatterBandCost, tailCost, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq]
   omega
 
 /-- ★ `rot = 0` ON EVERY PRIME AND ON THE TAIL, SO ON THE WHOLE BLOCK.  ⚠ The vents are CZs. -/
@@ -962,7 +962,7 @@ theorem approxCost_rot (mbv Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv t
     (approxCost mbv Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
        psv o1v o3bv o3cv o4v tanf tbar).rot = 0 := by
   simp only [approxCost, scatterBandCost, tailCost, primesCost, onePrimeAt,
-    FormalRV.QParamSpec.Grover.cost_add_eq]
+    FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq]
   rw [Finset.sum_congr rfl (fun k _ => onePrimeCost_rot_eq W1v w1v mv Dv clv w3v W3av W3bv eLv
     w4v W4v eFv trv (pAtN k - 1) (pAtN k) (k * psv + o1v) (k * psv + o3cv) (k * psv + o3bv)
     (k * psv + o4v) tanf tbar)]
@@ -976,7 +976,7 @@ theorem approxCost_t (mbv Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
       = 7 * (approxCost mbv Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
                psv o1v o3bv o3cv o4v tanf tbar).toff := by
   simp only [approxCost, scatterBandCost, tailCost, primesCost, onePrimeAt,
-    FormalRV.QParamSpec.Grover.cost_add_eq]
+    FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq]
   rw [Finset.sum_congr rfl (fun k _ => onePrimeCost_t_eq W1v w1v mv Dv clv w3v W3av W3bv eLv
     w4v W4v eFv trv (pAtN k - 1) (pAtN k) (k * psv + o1v) (k * psv + o3cv) (k * psv + o3bv)
     (k * psv + o4v) tanf tbar), ← Finset.mul_sum]

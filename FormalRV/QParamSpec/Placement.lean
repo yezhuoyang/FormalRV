@@ -18,7 +18,7 @@
 
   ⚠ AND THE REASON IT WENT UNNOTICED IS WORTH RECORDING.  The five programs place their gadgets by
   passing WIRE INDICES AS PARAMETERS (`andChain n anc` — `anc` IS the placement) instead of by a
-  map.  That is why `FormalRV/QParamSpec/GroverIterate.lean` and `GroverMcz.lean` between them thread
+  map.  That is why `FormalRV/QParamSpec/GroverIterate.lean` and `FormalRV.Examples.Grover.Mcz.lean` between them thread
   **62** hand-rolled `hsep`/`hdim`/`hfit`/`hanc` side conditions: placement smuggled through
   parameters has to be re-proved collision-free at every single lemma.  A placement that is a MAP,
   with a transport theorem, discharges that once at the gadget.  ★ Note `FormalRV/QParamSpec/GroverDepth.lean`
@@ -82,7 +82,7 @@
   `placed_gadget_is_inside_the_transport` shows the gadget this file actually places, `andChain`,
   IS record-free, so §1 and §3 remain about the same object.
 
-  ⇒ **THE GADGET CONTRACT TRANSPORTS.**  `GroverMcz.andChain_basis_action` is already ∀-`off`
+  ⇒ **THE GADGET CONTRACT TRANSPORTS.**  `FormalRV.Examples.Grover.Mcz.andChain_basis_action` is already ∀-`off`
   (`c_eval C (pureOf dim f) = pureOf dim (andChainRun off anc m f)`), so composing it with the
   transport says: a placed `andChain` means `andChainRun` AT THE SHIFTED OFFSET.  The placement
   lands in the state spec's offset argument and nowhere else.  That is the shape a gadget contract
@@ -102,7 +102,7 @@
   * `place` commuting with `elabAt` (so a placed CALL, not a placed BODY, composes directly with a
     gadget contract) is not proved here.
 -/
-import FormalRV.QParamSpec.GroverMcz
+import FormalRV.Examples.Grover.Mcz
 import FormalRV.QParam.EmbedIsAMap
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -114,8 +114,8 @@ open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.QParam (elabAt)
 open FormalRV.QParam.EmbedMap
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
-open FormalRV.QParamSpec.Grover (groverGenv)
-open FormalRV.QParamSpec.GroverMcz (andChainRun)
+open FormalRV.Examples.Grover.Spec (groverGenv)
+open FormalRV.Examples.Grover.Mcz (andChainRun)
 
 def callId : Circ := Circ.call "andChain" [.lit 5, .lit 8] MapExpr.idM
 def callAt3 : Circ := Circ.call "andChain" [.lit 5, .lit 8] (MapExpr.shift (.lit 3))
@@ -139,30 +139,47 @@ theorem place_refuses_a_prim :
 
 -- §3  THE TRANSPORT: a shift-placed body lowers at a SHIFTED OFFSET.
 --
--- ⚠⚠ STATEMENT CHANGED 2026-08-18 — `hrf : RecordFree b` ADDED, nothing else moved.  The claim as
--- it stood (no `hrf`) is FALSE now that `GateLangLower.lean` honours the record index without
--- shifting it: `Circ.place` moves a `measure`'s / `cif`'s slot by `o` and `toBaseCom` does not
--- move it back, so a record-carrying `b` separates the two sides by exactly `o`
--- (`EmbedMap.canonical_rail_refutes_the_migration`).  The claim is NOT deleted and NOT restated
--- as something vacuous: it is the same equation on the record-free fragment, which is where a
--- placement is a pure wire translation.  A placed measurement keeps its slot BY DESIGN — records
--- are one flat namespace and the placement was never meant to renumber them.
+-- ⚠⚠⚠ STATEMENT CHANGED AGAIN 2026-08-31 — `hrf : RecordFree b` REMOVED, nothing else moved.  The
+-- 2026-08-18 note read: "`Circ.place` moves a `measure`'s / `cif`'s slot by `o` and `toBaseCom`
+-- does not move it back, so a record-carrying `b` separates the two sides by exactly `o`."  That
+-- was a true statement about a DEFECT in `Circ.place`, not a fact about placements: a placement
+-- addresses QUBITS and the record namespace is flat.  `Circ.place` was fixed
+-- (`Audit/PlacementFixesRecords.lean`), so the equation holds on EVERY body and the fragment
+-- restriction is gone.  The last sentence of the old note — "a placed measurement keeps its slot
+-- BY DESIGN" — is now enforced by the code rather than worked around by a hypothesis.
 theorem shift_placed_lowers_at_shifted_offset {dim : Nat} (aenv : ArrEnv)
     (b c : Circ) (o : GExpr) (ho : idxVar ∉ o.freeVars [])
-    (hcf : EmbedsCaptureFree b) (hcs : CtrlArmStable b) (hrf : RecordFree b)
+    (hcf : EmbedsCaptureFree b) (hcs : CtrlArmStable b)
     (hloop : ∀ v ∈ Circ.loopBinders b, ∀ (k : Nat) (env : VarEnv),
       o.eval ((v, k) :: env) aenv = o.eval env aenv)
     (hp : Circ.place (MapExpr.shift o) b = some c) :
     ∀ (env : VarEnv) (off : Nat),
       c.toBaseCom aenv dim env off = b.toBaseCom aenv dim env (off + o.eval env aenv) :=
   place_toBaseCom aenv dim b (MapExpr.shift o) (fun env => o.eval env aenv) c
-    (shift_translates aenv o ho) hcf hcs hrf hloop hp
+    (shift_translates aenv o ho) hcf hcs hloop hp
 
-/-- ⚠ **THE NEW HYPOTHESIS BITES ON THE SHIPPED SUITE.**  `Circ.mzInto q r = measure q r ⨾ cif r
-    (X q)` is the release cell every Exercise program uses, and it is REJECTED by `RecordFree` at
-    both constructors.  So the transport above says nothing about a placed release — correctly, as
-    a placed release must keep slot `r`. -/
-theorem mzInto_is_outside_the_transport (q r : GExpr) : ¬ RecordFree (Circ.mzInto q r) := by
+/-- ⚠⚠⚠ **RE-SIGNED 2026-08-31 — THIS WAS `mzInto_is_outside_the_transport`, AND IT IS NOW THE
+    WITNESS THAT THE RELEASE CELL IS *INSIDE* IT.**
+
+    `Circ.mzInto q r = measure q r ⨾ cif r (X q)` is the release cell every Exercise program uses,
+    and it hits BOTH constructors the old `RecordFree` hypothesis excluded.  It was the sharpest
+    evidence that the fragment restriction was in the wrong place: the suite's most common measuring
+    cell could not be placed.  The transport now applies to it, and the three surviving hypotheses
+    are discharged by `trivial` because none of them says anything about records. -/
+theorem mzInto_is_inside_the_transport {dim : Nat} (aenv : ArrEnv) (q r : GExpr)
+    (o : GExpr) (ho : idxVar ∉ o.freeVars [])
+    (c : Circ) (hp : Circ.place (MapExpr.shift o) (Circ.mzInto q r) = some c) :
+    ∀ (env : VarEnv) (off : Nat),
+      c.toBaseCom aenv dim env off
+        = (Circ.mzInto q r).toBaseCom aenv dim env (off + o.eval env aenv) :=
+  shift_placed_lowers_at_shifted_offset aenv (Circ.mzInto q r) c o ho
+    ⟨trivial, trivial⟩ ⟨trivial, trivial⟩ (by intro v hv; exact absurd hv (by simp [Circ.mzInto,
+      Circ.loopBinders])) hp
+
+/-- ⚠ …and the OLD fact is kept, because it is what the removed hypothesis said: `mzInto` really
+    does fail `RecordFree` at both constructors.  Keeping it makes the re-signing checkable — the
+    theorem above is not vacuous precisely BECAUSE this one is still true. -/
+theorem mzInto_would_have_been_excluded (q r : GExpr) : ¬ RecordFree (Circ.mzInto q r) := by
   intro h; exact h.1.elim
 
 /-- ★ …and it does NOT bite on the gadget this file places.  At `n = 5` the elaborated `andChain`
@@ -182,5 +199,6 @@ end FormalRV.QParamSpec.Placement
 #verify_clean FormalRV.QParamSpec.Placement.placed_call_is_ground
 #verify_clean FormalRV.QParamSpec.Placement.place_refuses_a_prim
 #verify_clean FormalRV.QParamSpec.Placement.shift_placed_lowers_at_shifted_offset
-#verify_clean FormalRV.QParamSpec.Placement.mzInto_is_outside_the_transport
+#verify_clean FormalRV.QParamSpec.Placement.mzInto_is_inside_the_transport
+#verify_clean FormalRV.QParamSpec.Placement.mzInto_would_have_been_excluded
 #verify_clean FormalRV.QParamSpec.Placement.placed_gadget_is_inside_the_transport

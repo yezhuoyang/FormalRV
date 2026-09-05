@@ -7,8 +7,10 @@
   owner removed on 2026-08-28.  Everything here is a total function on SYNTAX
   (`Circ -> Option QParamPPMAST`, `QParamPPMAST -> QParamPPMAST`); nothing denotes anything.
 
-  ★ `AllArtifactsCompiled` — "every `.qppm` under `PPM/Examples` IS the compilation of its `.prog`",
-  by `decide` — is stated over these, and is a SYNTAX pin worth keeping.  ⚠ `railNorm` is not
+  ★ `Examples/<Example>/ArtifactIsTheCompilation.lean` — "this `.qppm` IS the compilation of its
+  `.prog`", by `decide` — is stated over these, one file per example, and is a SYNTAX pin worth
+  keeping.  `FormalRV/Examples/README.md` records which units it closes and which three it does
+  not.  ⚠ `railNorm` is not
   cosmetic: without it the artifact equation is FALSE, because the reader and the compiler build the
   same program with different `.app` association.
 -/

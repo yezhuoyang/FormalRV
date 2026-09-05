@@ -63,6 +63,7 @@
   §3, never a headline.  `Gate.applyNat` is the TARGET IR's own bit-level semantics (`Gate`, not
   `Circ`) and is the object the repo's arithmetic proof is stated about.
 -/
+import FormalRV.Core.FoldMax
 import FormalRV.QParam.Ex2_Adder
 import FormalRV.QParam.Unitary
 import FormalRV.Shor.Program.WiresFootprint
@@ -705,17 +706,8 @@ private theorem le_foldl_max (F : Nat → Nat) :
       · exact Nat.le_trans (Nat.le_max_right a (F x)) (foldl_max_self F l (max a (F x)))
       · exact ih (max a (F k)) x hx'
 
-private theorem foldl_max_le (F : Nat → Nat) :
-    ∀ (l : List Nat) (a B : Nat), a ≤ B → (∀ x ∈ l, F x ≤ B) →
-      l.foldl (fun acc i => max acc (F i)) a ≤ B := by
-  intro l
-  induction l with
-  | nil => intro a B h _; exact h
-  | cons k l ih =>
-      intro a B h hB
-      exact ih (max a (F k)) B (max_le h (hB k (by simp))) (fun x hx => hB x (by simp [hx]))
+-- foldl_max_le: the ONE copy is FormalRV.Core.foldl_max_le (Core/FoldMax.lean).  ⚠ THIS MODULE DOES NOT BUILD (13 pre-existing errors) and is not reachable from FormalRV.lean, so this edit is UNVERIFIED.
 
-/-- Every scheduled operation's layer is below the count. -/
 theorem lt_layerCount (m : Nat) (t : Nat → Nat) (i : Nat) (hi : i < m) :
     t i + 1 ≤ layerCount m t :=
   le_foldl_max (fun j => t j + 1) (List.range m) 0 i (List.mem_range.mpr hi)
@@ -723,7 +715,7 @@ theorem lt_layerCount (m : Nat) (t : Nat → Nat) (i : Nat) (hi : i < m) :
 /-- …and the count is no larger than any bound on them. -/
 theorem layerCount_le (m : Nat) (t : Nat → Nat) (B : Nat) (hB : ∀ i, i < m → t i + 1 ≤ B) :
     layerCount m t ≤ B :=
-  foldl_max_le (fun j => t j + 1) (List.range m) 0 B (Nat.zero_le B)
+  FormalRV.Core.foldl_max_le (fun j => t j + 1) (List.range m) 0 B (Nat.zero_le B)
     (fun x hx => hB x (List.mem_range.mp hx))
 
 /-! ### §6.1 THE B1 CASE — disjoint supports, depth 1 -/

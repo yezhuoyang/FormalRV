@@ -20,10 +20,12 @@
 import FormalRV.QParamPPM.ToCirc
 import FormalRV.QParamPPM.File
 import FormalRV.Descent.CoherentPPM
+import FormalRV.QParamSpecPPM.SourceSpecs
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamPPM
 open FormalRV.QParamPPM.ToCirc
+open FormalRV.QParamSpecPPM.SourceSpecs
 
 /-- Counts of each refused leaf kind, in the order they are reported. -/
 structure Refused where
@@ -69,7 +71,10 @@ def unitLine (genv : PPMGadgetEnv) (nm : String) (p : QParamPPMAST) : String × 
   (nm, bare, inl, r)
 
 def probe (nm : String) : IO (Nat × Nat × Refused) := do
-  let txt ← try IO.FS.readFile s!"FormalRV/PPM/Examples/{nm}.qppm" catch _ => pure ""
+  -- ⚠⚠ HARDCODED `PPM/Examples/` + `catch _ => pure ""` = A UNIT THAT SILENTLY SCORES NOTHING.
+  --   The papers live under `Audit/<Paper>/` (`dstOf`); this addressed the old directory, so every
+  --   paper row in this report was either an abandoned orphan or an empty string.
+  let txt ← try IO.FS.readFile (← resolveQppm nm) catch _ => pure ""
   if txt.isEmpty then
     IO.println s!"  {pad nm 16} ⚠ UNREADABLE"; return (0, 0, {})
   match Parser.parseFile txt with
@@ -108,9 +113,8 @@ def main : IO Unit := do
     return
   IO.println "[self-test] the walk sees a `rot` under a loop+cond, and `toCirc` refuses it: OK"
   IO.println ""
-  let names := [ "01_primer", "10_DJ", "20_Grover", "30_MeasAdder", "40_Lookup"
-               , "60_GE2021", "70_Gidney2025", "cuccaro", "gidney", "modmult"
-               , "ex_DJ", "ex_Grover", "ex_Lookup", "ex_MeasAdder" ]
+  -- ⚠ WAS A HAND-WRITTEN SUBSET; `corpusUnits` is the one list every gate reads.
+  let names := corpusUnits
   let mut okN := 0
   let mut tot := 0
   let mut agg : Refused := {}

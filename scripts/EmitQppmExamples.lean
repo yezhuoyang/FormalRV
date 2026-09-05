@@ -23,10 +23,13 @@ import FormalRV.QParamPPM.Render
 import FormalRV.QParamPPM.File
 import FormalRV.QParamSpecPPM.SourceSpecs
 import FormalRV.Descent.CoherentPPM
+import FormalRV.Descent.CtrlGadget
+import FormalRV.Audit.Vanilla.CtrlDescend
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamSpec.Core
 open FormalRV.QParamPPM
+open FormalRV.Descent.CtrlGadget
 -- ★ ONE COPY OF THE SOURCE SLICER.  `specBlocksOf`/`srcOf` moved to
 --   `FormalRV/QParamSpecPPM/SourceSpecs.lean` so the emitter and
 --   `scripts/CheckQppmClauseTransfer.lean` cut the source the SAME way -- two copies of a
@@ -44,6 +47,35 @@ partial def shape : QParamPPMAST → Nat × Nat
   | .embed _ b         => shape b
   | .ite _ x y         => let (c1, l1) := shape x; let (c2, l2) := shape y; (c1 + c2, l1 + l2)
   | _                  => (0, 0)
+
+/-- **THE CONTROL PRE-PASS, PER PROGRAM.**
+
+`Circ.toQParamPPMAST` accepts exactly one controlled form, `ctrl _ (Rz _ _)`.  A control over a
+gadget CALL -- `50_Shor.prog`'s controlled modular multiplication -- is refused, and the escape is
+`elimCtrlG`: it rewrites the call to a controlled TWIN and CNOT-copies the control into the window,
+with the gadget calls and the loop still standing.
+
+WARNING: **THE SLOT TABLE IS AN INPUT, NOT A DERIVATION, AND THAT IS WHY THIS IS A TABLE.**  A slot
+is NOT `declared width + 1`: `50_Shor.prog`'s `[q: ...]` bounds are conservative and do not nest, and
+at the naive value the inner copy address collides with the outer -- the emitted instruction becomes
+`CX q q`, which CLEARS the wire, so the control is silently zeroed and the multiplier never fires
+(`Audit/Vanilla/CtrlDescend.lean` §1, guard `N3c`).  Each slot is chosen against the band that
+gadget's own `assumes`/`ensures` names, and Shor's is the one that has been validated.
+
+A program with no entry here is NOT silently passed through: `none` means "no pre-pass", and the
+caller then reports the refusal exactly as before. -/
+def ctrlPrePass (nm : String) (pf : Exercise.Parser.ProgFile) :
+    Option (Circ × List Exercise.Parser.GadgetDecl) :=
+  if nm == "50_Shor" || nm == "ex_Shor" then
+    let slots := FormalRV.Audit.Vanilla.CtrlDescend.shSlots
+    let anc   := FormalRV.Audit.Vanilla.CtrlDescend.shAnc
+    let genv0 : GadgetEnv := pf.gadgets.map (fun g => ⟨g.name, g.params, g.body, ""⟩)
+    match elimCtrlG slots anc pf.prog, ctlClose slots genv0 64 ["modMulMCP"] with
+    | some prog', some closed =>
+        let extra := closed.filter (fun d => (GadgetEnv.find genv0 d.name).isNone)
+        some (prog', extra.map (fun d => ⟨d.name, d.params, .lit 0, .lit 0, d.body⟩))
+    | _, _ => none
+  else none
 
 def emit (nm : String) : IO Unit := do
   -- ⚠⚠ A MISSING OR UNREADABLE SOURCE MUST REFUSE **THIS FILE**, NOT KILL THE RUN.
@@ -77,11 +109,30 @@ def emit (nm : String) : IO Unit := do
     --   leaves to `gate`/`rot`; a `gate CX q[a], q[b]` is still an UNCOMPILED GATE sitting in a PPM
     --   program.  This turns each one into the Pauli rotations it is -- a CNOT is three π/4
     --   rotations -- using the symbolic mirror of the repo's verified `GateDictionary`.
-    let gs : List PPMGadget := pf.gadgets.filterMap (fun g =>
+    -- ★★★ THE CONTROL PRE-PASS RUNS ONLY IF THE PROGRAM IS REFUSED AS WRITTEN.  A program the
+    --   emitter already accepts is passed through UNTOUCHED, so wiring this in cannot change any
+    --   artifact that was compiling before.
+    let (progC, extraG) :=
+      match Circ.toQParamPPMAST pf.prog with
+      | some _ => (pf.prog, ([] : List Exercise.Parser.GadgetDecl))
+      | none   => match ctrlPrePass nm pf with
+                  | some (p', xs) => (p', xs)
+                  | none          => (pf.prog, [])
+    let allG := pf.gadgets ++ extraG
+    -- ⚠⚠ **A REFUSED GADGET BODY IS REPORTED, NOT DROPPED.**  This was `pf.gadgets.filterMap`,
+    --   which discards a `none` with no message — while a `.call` to the dropped gadget SURVIVES
+    --   in the program, so the file still writes, still round-trips, and the cost simply vanishes
+    --   from the `resource` line.  `CompileAllProgs.lean:70` has had this check all along.
+    let refusedG := allG.filter (fun g => (Circ.toQParamPPMAST g.body).isNone)
+    if !refusedG.isEmpty then
+      IO.println s!"{nm}: ⚠ {refusedG.length} GADGET BODIES REFUSED — {refusedG.map (·.name)}"
+    let gs : List PPMGadget := allG.filterMap (fun g =>
       (Circ.toQParamPPMAST g.body).map (fun b => ⟨g.name, g.params, b⟩))
-    match Circ.toQParamPPMAST pf.prog with
+    match Circ.toQParamPPMAST progC with
     | none => IO.println s!"{nm}: toQParamPPMAST refused the top-level program"
     | some prog =>
+      if !extraG.isEmpty then
+        IO.println s!"{nm}: control pre-pass supplied {extraG.length} controlled twins"
       -- ★★ THE QParamSpecPPM SPEC, DERIVED FROM THE PROGRAM -- never hand-written.
       --   Every key is COUNTED off the parametric program with calls resolved through the gadget
       --   memo, so the file states what it actually costs rather than what someone believed.
@@ -259,10 +310,10 @@ def selfTest : IO Bool := do
   -- ⚠ `clears` USED TO APPLY `injectT`, A SWEEP OVER AN ALREADY-BUILT TREE.  There is no such
   --   sweep now: `rotToPPM` is applied at the leaf as the program is emitted, so the check is
   --   that the RULE clears each angle class, and that it still does so under a loop and a cond.
-  let clears := (rotToPPM pauliR).strayRots.isEmpty && (rotToPPM sTypeR).strayRots.isEmpty
-                && (rotToPPM fineR).strayRots.isEmpty
+  let clears := (rotToPPM (.lit 0) pauliR).strayRots.isEmpty && (rotToPPM (.lit 0) sTypeR).strayRots.isEmpty
+                && (rotToPPM (.lit 0) fineR).strayRots.isEmpty
                 && (QParamPPMAST.forRange "i" (.lit 0) (.var "n")
-                      (.cond ⟨.lit 0, .c⟩ (rotToPPM sTypeR))).strayRots.isEmpty
+                      (.cond ⟨.lit 0, .c⟩ (rotToPPM (.lit 0) sTypeR))).strayRots.isEmpty
   let v1 := if ok then "4/4 OK" else "FAILED"
   let v2 := if sees && clears then "8/8 OK" else "FAILED"
   IO.println s!"[self-test] Clifford+T detector: {v1}"
@@ -283,13 +334,11 @@ def main (args : List String) : IO Unit := do
     return
   -- ★★ EVERY `.prog` IN THE TREE, not the six this script was originally handed.  A hand-written
   --   list cannot answer "do all the Examples compile?" -- the ones it omits are the ones that fail.
-  let allUnits : List String :=
-    [ "01_primer", "10_DJ", "20_Grover", "30_MeasAdder", "40_Lookup", "50_Shor"
-    , "60_GE2021", "70_Gidney2025", "80_CainXu2026"
-    , "cuccaro", "gidney", "modmult"
-    , "ex_DJ", "ex_Grover", "ex_Lookup", "ex_MeasAdder", "ex_Shor"
-    -- ★ the small Pauli-only ladder
-    , "90_Pauli", "91_PauliSeq", "92_PauliLoop", "93_PauliCond", "94_PauliCall" ]
+  -- ★★ ONE LIST, IN `SourceSpecs` BESIDE `srcOf`/`dstOf`.  It used to be written out here AND
+  --   retyped in seven `scripts/Check*.lean`, and every one of those copies had drifted to 14 —
+  --   so `50_Shor`, `ex_Shor`, `80_CainXu2026` and the `9x` ladder were emitted here and checked
+  --   by no gate at all.  Adding a program to `srcOf`/`dstOf` now adds it everywhere.
+  let allUnits : List String := corpusUnits
   let targets := if args.isEmpty then allUnits else args
   -- ⚠ an unknown name is REFUSED rather than silently emitting nothing — a no-op run that prints
   --   success is how this corpus went stale twice before.

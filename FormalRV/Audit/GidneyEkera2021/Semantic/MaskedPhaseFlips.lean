@@ -29,7 +29,7 @@
   No `sorry`, no `axiom`, no `native_decide`.
 -/
 import FormalRV.Audit.GidneyEkera2021.Semantic.Bindings
-import FormalRV.QParamSpec.Corpus.CZBasis
+import FormalRV.QParamSpec.Basis.CZBasis
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -41,9 +41,9 @@ open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
-open FormalRV.QParamSpec.CorpusRail
-open FormalRV.QParamSpec.CorpusAsc
-open FormalRV.QParamSpec.CorpusCZ
+open FormalRV.QParamSpec.BasisRail
+open FormalRV.QParamSpec.BasisAsc
+open FormalRV.QParamSpec.BasisCZ
 open FormalRV.QParam (elabAt)
 open FormalRV.Framework.BaseCom
 
@@ -84,7 +84,7 @@ theorem mpf_ensures : geMPFReq.ensures = some { ket := .smul mpfSign (.w mpfPre)
 
 /-! ## §2 THE LOWERING
 
-★ The `.prog`'s two `for`s ARE the two `CorpusAsc.ascCom` levels of `CorpusCZ.czGridCom`; the mask
+★ The `.prog`'s two `for`s ARE the two `BasisAsc.ascCom` levels of `BasisCZ.czGridCom`; the mask
 is the elaboration-time `GPred`, so the absent cells are `Com.cskip` and nothing is controlled. -/
 
 /-- the compile-time predicate, verbatim. -/

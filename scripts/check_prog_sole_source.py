@@ -65,10 +65,30 @@ def main():
         return 1
     print("  self-test OK: the detector fires on `def dj`, not on `prog_def dj`")
 
-    # Only `FormalRV/QParamSpec/` is in scope. `FormalRV/` is the frozen shared library; its `shorProgram`
-    # and gadget definitions are NOT the exercise's five programs and are not covered by this rule.
+    # `FormalRV/QParamSpec/` AND `FormalRV/Examples/` are in scope.  The rest of `FormalRV/` is the
+    # frozen shared library; its `shorProgram` and gadget definitions are NOT the exercise's five
+    # programs and are not covered by this rule.
+    #
+    # WARNING: THIS GATE'S SCOPE HAS COLLAPSED ONCE.  The five files it exists to police lived in
+    # FormalRV/QParamSpec/ until they moved to FormalRV/Examples/<Example>/.  A ratchet that rglobs
+    # a directory its inputs have left scans an EMPTY SET and still prints OK.  So the scan asserts
+    # its own coverage below rather than trusting the roots.
+    roots = [ROOT / "FormalRV" / "QParamSpec", ROOT / "FormalRV" / "Examples"]
+    scanned = sorted(p for r in roots for p in r.rglob("*.lean"))
+    if len(scanned) < 100:
+        print(f"\n**  SCOPE COLLAPSE: only {len(scanned)} .lean files under {[r.name for r in roots]}.")
+        print("**  This gate is scanning almost nothing and its OK would be meaningless.")
+        return 1
+    for prog in PROGRAMS:
+        if not any(f"prog_def {prog} " in p.read_text(encoding="utf-8", errors="ignore")
+                   for p in scanned):
+            print(f"\n**  SCOPE COLLAPSE: no `prog_def {prog}` anywhere in scope.  The file that")
+            print(f"**  declares `{prog}` has moved out from under this gate; fix `roots`.")
+            return 1
+    print(f"  coverage: {len(scanned)} .lean files, all five `prog_def`s in scope")
+
     offenders = []
-    for f in sorted((ROOT / "FormalRV" / "QParamSpec").rglob("*.lean")):
+    for f in scanned:
         try:
             text = f.read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError) as e:
@@ -88,8 +108,8 @@ def main():
         print("\n  Replace it with:  prog_def <name> from \"programs/<P>.prog\"")
         return 1
 
-    print(f"  OK: none of {PROGRAMS} is defined in Lean under FormalRV/QParamSpec/ "
-          f"— the .prog files are the sole source")
+    print(f"  OK: none of {PROGRAMS} is defined in Lean under FormalRV/QParamSpec/ or "
+          f"FormalRV/Examples/ — the .prog files are the sole source")
     return 0
 
 

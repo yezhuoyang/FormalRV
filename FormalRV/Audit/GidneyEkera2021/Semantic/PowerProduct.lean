@@ -17,7 +17,7 @@ open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
-open FormalRV.QParamSpec.CorpusRail
+open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam (elabAt)
 -- ⚠ `c_eval` is `FormalRV.Framework.BaseCom.c_eval`; without this open every mention of it in a
 --   `show` becomes an unknown identifier rather than a shape mismatch.
@@ -591,7 +591,7 @@ theorem pp_lower (dim addrBase ppBase k gf : Nat) (env : VarEnv)
     · exact pp_outer_lower dim addrBase ppBase k gf env hab hpb hk
 
 
-/-! ### §6g THE ACT MEETS THE CIRCUIT — `CorpusRail` §5, at each of the two levels
+/-! ### §6g THE ACT MEETS THE CIRCUIT — `BasisRail` §5, at each of the two levels
 
 ★ Nothing new here: `c_eval_loop_basis` is the corpus's ordinary basis loop rule and it is used
 twice, once per level.  The only work is the well-typedness side conditions, and every one of them
@@ -696,7 +696,7 @@ theorem ppWhole_basis (dim addrBase ppBase k : Nat) (hk : 0 < k)
       ppOuterLoop_basis dim addrBase ppBase k hk hsep hdim _]
   rfl
 
-/-! ### §6h THE ROW — `CorpusRail` §4's driver, and it proves no arithmetic
+/-! ### §6h THE ROW — `BasisRail` §4's driver, and it proves no arithmetic
 
 ★ Everything is quoted: the cells from `ppFold_bands`, the channel from `ppWhole_basis` and
 `pp_lower`, and the `ensures` value from `ge_ppSpec_value`. -/

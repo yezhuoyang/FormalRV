@@ -8,7 +8,7 @@
       unexpected token '/--'; expected 'lemma'
 
   which names neither the orphan nor the file it came from, and blocks EVERY downstream module —
-  `Corpus/Shor/Proof.lean:1333` cost two sessions about forty minutes between them.
+  `Audit/Vanilla/Proof.lean:1333` cost two sessions about forty minutes between them.
 
   ★ It is the mechanical residue of consolidation work: move `def bitN` to a shared file, forget
   its `/-- the Nat reading of `bit`. -/`, and the next build dies three files away.  As the

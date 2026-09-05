@@ -98,6 +98,7 @@ import FormalRV.Descent.LowerRotN
 import FormalRV.Descent.ExactQFTInPPM
 import FormalRV.Descent.Parametric
 import FormalRV.QParamPPM.Ast
+import FormalRV.QParamPPM.RotMerge
 
 namespace FormalRV.QParamPPM
 
@@ -409,14 +410,14 @@ normalisation check could see it.  **108 of the corpus's 252 T-injections are ne
 
 ★ THE FIX IS ONE UNCONDITIONAL S†, because `exp(-iπP/8)·exp(+iπP/4) = exp(+iπP/8)` -- i.e. run the
 positive injection, which lands on `T` on every branch, then apply `S†` once.  §F: 480/480. -/
-def injectTRot (a : GExpr) (r : RotSym) : QParamPPMAST :=
+def injectTRot (a b c : GExpr) (r : RotSym) : QParamPPMAST :=
   QParamPPMAST.seqAll <|
     [ .prepMagic .tState a
     , .measP (r.axis ++ [⟨a, .z, .anc⟩]) ⟨.lit 0, .m⟩
     , .measP [⟨a, .x, .anc⟩] ⟨.lit 1, .m⟩
     , .cond ⟨.lit 1, .m⟩ (.frameP r.axis)
-    , .cond ⟨.lit 0, .m⟩ (quarterRot a 2 3 ⟨false, .lit 2, r.axis⟩)
-    ] ++ (if r.neg then [quarterRot a 4 5 ⟨true, .lit 2, r.axis⟩] else [])
+    , .cond ⟨.lit 0, .m⟩ (quarterRot b 2 3 ⟨false, .lit 2, r.axis⟩)
+    ] ++ (if r.neg then [quarterRot c 4 5 ⟨true, .lit 2, r.axis⟩] else [])
 
 /-! ## §2f′. ★★★★★★ **THE ONE ROTATION RULE — AND THE EMITTER THAT USES IT.**
 
@@ -472,9 +473,22 @@ def ppmRotSynth (r : RotSym) : QParamPPMAST :=
 a Clifford is never executed at all; it is commuted into the frame.  That is why Litinski calls
 Clifford gates free, and it makes the artifact CHEAPER, not dearer.
 
-⚠ WHY NOT COMMUTE THE CLIFFORDS TO THE END, as Litinski does?  **BECAUSE THAT IS AN OPTIMISATION,
-AND THIS COMPILER DOES NOT OPTIMISE — IT ENFORCES CORRECTNESS.**  Reordering would be a
-transformation this layer would then owe a proof of, bought for a speed-up nothing asked for.
+⚠⚠⚠ **THIS DOCSTRING USED TO REFUSE TO COMMUTE CLIFFORDS, AND THE REASON IT GAVE WAS WRONG.**  The
+withdrawn text: *"WHY NOT COMMUTE THE CLIFFORDS TO THE END, as Litinski does?  BECAUSE THAT IS AN
+OPTIMISATION, AND THIS COMPILER DOES NOT OPTIMISE — IT ENFORCES CORRECTNESS.  Reordering would be a
+transformation this layer would then owe a proof of, bought for a speed-up nothing asked for."*
+
+★ IT IS NOT A SPEED-UP AND NOTHING IS TRADED AGAINST CORRECTNESS.  Two π/4 rotations about ONE axis
+ARE a π/2 rotation, i.e. a PAULI — which this very function sends to `.frameP`, an instruction with
+no gadget, no ancilla and no measurement.  Leaving them apart emits two `|Y+⟩` gadgets to perform
+something that is free.  The deferral is not an optimisation bolted onto a PPM compiler; it is what
+makes the output a PPM program at all.
+
+★★ AND THE PROOF THE OLD TEXT DIDN'T WANT TO OWE IS OWED AND PAID.  `QParamPPM/RotMerge.lean` states
+the rewrite, `#guard`s it as an OPERATOR (not just as a term shape), routes its one side condition
+through the three-valued `commutesDExact`, and `QParamPPM/Denote.lean` §3b proves
+`mergeCliffords_denote` — the merge preserves the value column — with no side condition at all,
+because bit flips commute unconditionally.  See §2f″ for where the emitter applies it.
 
 ⚠⚠ `e = 0` USED TO FALL THROUGH AS A SURVIVING `.rot`, and that is the only reason the constructor
 could not be deleted.  `exp(∓iπP) = −I` is a GLOBAL phase.  Dropping it is sound here ONLY because
@@ -485,51 +499,237 @@ reach this function; they never arrive as `.cond`.
 ⚠ THE EXPONENT IS TESTED BY VALUE, NOT BY CONSTRUCTOR.  `rzRotSym` builds `exp = k+1`, so a
 Clifford rotation arrives as `.add (.lit 0) (.lit 2)` — a CONSTANT that is not a `.lit`.  Matching
 the constructor misclassified 495 of the corpus's rotations as parametric. -/
-def rotToPPM (r : RotSym) : QParamPPMAST :=
+def rotToPPM (site : GExpr) (r : RotSym) : QParamPPMAST :=
   if closedE r.exp then
     match r.exp.eval [] [] with
     | 0 => .nop
     | 1 => .frameP r.axis
-    | 2 => quarterRot (.lit 0) 0 1 r
-    | 3 => injectTRot (.lit 0) r
+    | 2 => quarterRot site 0 1 r
+    | 3 => injectTRot site (.add site (.lit 1)) (.add site (.lit 2)) r
     | _ => ppmRotSynth r
   else ppmRotSynth r
 
+/-- **HOW MANY RESOURCE SITES ONE ROTATION CONSUMES.**  ⚠ A π/8 injection consumes THREE: the `|T⟩`
+it teleports through, and one `|Y+⟩` for each of the two S-corrections `injectTRot` may run.  They
+were all written on the SAME site, which is only legitimate if the site is re-prepared between uses
+— and `prepMagic` emits no ground event, so on the ground rail it never is. -/
+def rotAncSlots (r : RotSym) : Nat :=
+  if closedE r.exp then
+    match r.exp.eval [] [] with
+    | 2 => 1
+    | 3 => 3
+    | _ => 0
+  else 0
+
+/-- **SEND A LIST OF ROTATIONS TO PPM, EACH ON ITS OWN RESOURCE SITE.**  Returns the block and the
+next free site.  ⚠ THE ONE COPY: `PendingRun.flushAt` and `gateToPPM` both go through it, so the
+site discipline cannot drift between the run rule and the leaf rule. -/
+def rotsToPPMFrom (base : GExpr) (rs : List RotSym) : QParamPPMAST × Nat :=
+  let step := fun (acc : List QParamPPMAST × Nat) (r : RotSym) =>
+    (acc.1 ++ [rotToPPM (.add base (.lit acc.2)) r], acc.2 + rotAncSlots r)
+  let (blocks, used) := rs.foldl step ([], 0)
+  (QParamPPMAST.seqAll blocks, used)
+
 /-- **EVERY GATE, THROUGH THE ONE VERIFIED DICTIONARY.**  `gateRotsSym` is what `DictBridge.lean`
-proves equal to the ground `GateDictionary`; composing it with `rotToPPM` is the whole gate rule. -/
+proves equal to the ground `GateDictionary`; composing it with `rotToPPM` is the whole gate rule.
+
+⚠ THIS IS THE LEAF-LOCAL RULE, AND THE EMITTER NO LONGER CALLS IT DIRECTLY — see §2f″.  A gate is
+now compiled as part of the straight-line RUN it sits in, so that a Clifford can cancel against its
+neighbour.  On a run of one gate the two agree, which is what `#guard`s in §7d pin. -/
 def gateToPPM (g : GateS) : QParamPPMAST :=
-  QParamPPMAST.seqAll ((gateRotsSym g).map rotToPPM)
+  (rotsToPPMFrom (.lit 0) (gateRotsSym g)).1
+
+/-! ## §2f″. ★★★★★★ **THE STRAIGHT-LINE RUN — WHERE THE DEFERRED CLIFFORD FRAME IS FLUSHED.**
+
+⚠⚠ THIS FILE USED TO SAY *"THIS COMPILER DOES NOT OPTIMISE — IT ENFORCES CORRECTNESS"*, and gave
+that as the reason not to commute Cliffords.  **THE SENTENCE IS WITHDRAWN, AND THE REASON IT GAVE
+WAS THE WRONG ONE.**  Deferring a Clifford is not a speed-up bought against correctness: it is what
+makes a PPM program a PPM program.  Litinski's whole point is that a Clifford is never executed —
+`rotToPPM` already sends a π/2 rotation to `.frameP`, an instruction with no gadget, no ancilla and
+no measurement.  Two π/4 rotations about one axis ARE a π/2 rotation, so leaving them apart emits
+two `|Y+⟩` gadgets to perform something that costs nothing at all.  What the old sentence protected
+was not correctness — it was the absence of a proof obligation, and `QParamPPM/RotMerge.lean`
+discharges that obligation with `#guard`s over the operator itself.
+
+★ WHAT IS AND IS NOT CROSSED.  A run is a maximal chain of UNITARY LEAVES in a `.seq` spine.
+Everything else is a BARRIER and closes the run: a `measure`, a `cif`, an `ite`, a loop header, an
+`embed` (which MOVES WIRES, so the axes on either side are not in one frame) and a `.call` (whose
+body is not visible here, and which this compiler never inlines).  ⚠ The barrier list is the
+correctness argument; adding a constructor to the run set is a claim about that constructor.
+
+★★ AND EACH RUN CARRIES ITS OWN DISTINCTNESS WITNESS.  The reordering rule must decide whether two
+symbolic wire expressions are the same wire.  It cannot in general — so it is TOLD, by the run's own
+gate leaves: a `CX c t` asserts `c ≠ t` and a `CCX a b t` asserts its three operands pairwise
+distinct.  ⚠⚠ THAT ADDS NOTHING TO WHAT THIS COMPILER ALREADY ASSUMES: `DictBridge.bridge_CX` takes
+exactly that hypothesis, and `bridge_CX_needs_distinct` proves the gate rule is FALSE without it.
+Measured (`scripts/MeasureRotMergeSoundness.lean`): the witness is worth 30 of the 86 π/4 rotations
+the pass removes, and without it those 30 would be merges nothing could justify. -/
+
+/-- The rotation stream of ONE leaf — `none` for every constructor that BREAKS a run. -/
+def Circ.runRots : Circ → Option (List RotSym)
+  | .skip             => some []
+  | .X q              => some (gateRotsSym (.X q))
+  | .CX a b           => some (gateRotsSym (.CX a b))
+  | .CCX a b c        => some (gateRotsSym (.CCX a b c))
+  | .H q              => some (hRotsSym q)
+  | .Rz q k           => some [rzRotSym q k]
+  | .ctrl a (.Rz b k) => some (cpRungSym k a b)
+  | _                 => none
+
+/-- **THE DISTINCTNESS ONE GATE LEAF DECLARES ABOUT ITS OWN OPERANDS** — and nothing else.
+
+⚠ THIS IS `opsOK`, THE GROUND DICTIONARY'S OWN PRECONDITION, WRITTEN AS DATA.  It says nothing about
+wires belonging to two different leaves; `H a ; CX b c` never asserts `a ≠ b`, because only the
+program's `requires` could know that and this function cannot read it. -/
+def Circ.runDistinct : Circ → PauliAlgebra.DistinctWires
+  | .CX a b    => [(a, b)]
+  | .CCX a b c => [(a, b), (a, c), (b, c)]
+  | _          => []
+
+/-- `.app` that does not manufacture `.nop` noise.  A run that merges away entirely is `.nop`, and
+sequencing it would print an empty statement into every artifact. -/
+def QParamPPMAST.appS : QParamPPMAST → QParamPPMAST → QParamPPMAST
+  | .nop, b => b
+  | a, .nop => a
+  | a, b    => .app a b
+
+/-- **A STRAIGHT-LINE RUN STILL OPEN**: the rotations gathered so far, and the distinctness their
+own leaves declared. -/
+structure PendingRun where
+  rots     : List RotSym
+  distinct : PauliAlgebra.DistinctWires
+  /-- ★★ THE NEXT FREE RESOURCE SITE.  ⚠⚠ ADDED 2026-08-31, AND ITS ABSENCE WAS A LIVE DEFECT:
+  every `quarterRot`/`injectTRot` named site `anc[0]`, so a program's rotations all teleported
+  through ONE site, which is legitimate only if the site is re-prepared between uses — and
+  `prepMagic` emits no ground event, so it never was.  Measured before the fix: 0 of 64 outcome
+  branches of a compiled `CX` carried `CX` on the data register. -/
+  ancNext  : GExpr
+
+def PendingRun.emptyAt (e : GExpr) : PendingRun := ⟨[], [], e⟩
+def PendingRun.empty : PendingRun := PendingRun.emptyAt (.lit 0)
+
+/-- Extend the open run with one leaf's rotations and one leaf's distinctness. -/
+def PendingRun.push (p : PendingRun) (c : Circ) (rs : List RotSym) : PendingRun :=
+  ⟨p.rots ++ rs, p.distinct ++ Circ.runDistinct c, p.ancNext⟩
+
+/-- **CLOSE THE RUN**: merge its Cliffords, then send every surviving rotation to PPM, each on its
+OWN resource site.  Returns the block and the next free site. -/
+def PendingRun.flushAt (p : PendingRun) : QParamPPMAST × GExpr :=
+  let (blk, used) := rotsToPPMFrom p.ancNext (RotMerge.mergeCliffords p.distinct p.rots)
+  (blk, .add p.ancNext (.lit used))
 
 
-def Circ.toQParamPPMAST : Circ → Option QParamPPMAST
-  | .skip        => some .nop
-  | .X q         => some (gateToPPM (.X q))
-  | .CX a b      => some (gateToPPM (.CX a b))
-  | .CCX a b c   => some (gateToPPM (.CCX a b c))
-  -- ⚠ THIS ARM USED TO SPELL THE Z-X-Z EULER DECOMPOSITION OUT INLINE, byte for byte the same
-  --   three rotations as `hRotsSym` — which `gateRotsSym` already uses for `CCX`.  Two copies of
-  --   one rule, and nothing made them agree.  There is now one.
-  | .H q         => some (QParamPPMAST.seqAll ((hRotsSym q).map rotToPPM))
-  | .Rz q k      => some (rotToPPM (rzRotSym q k))
-  | .measure q c => some (.meas q c)
-  | .cif c b     => (Circ.toQParamPPMAST b).map (QParamPPMAST.cond c)
-  | .ctrl a (.Rz b k) => some (QParamPPMAST.seqAll ((cpRungSym k a b).map rotToPPM))
+/-- The block alone, for callers that do not thread the site counter. -/
+def PendingRun.flush (p : PendingRun) : QParamPPMAST := p.flushAt.1
+
+/-- Compile `c` with a straight-line run already OPEN, returning what is closed and what is still
+open at the end.
+
+★ THE PENDING RUN IS WHY RUNS ARE MAXIMAL ACROSS ARBITRARY `seq` NESTING.  `.prog` bodies are
+RIGHT-nested (`QParamSpec/Parser.lean:1144` builds `stmt ; rest`), so a compiler that only merged
+within one `seq` node would see every statement alone and merge nothing across statements — which is
+the entire win.  Handing the tail back to the caller instead makes the nesting irrelevant.
+
+⚠ EVERY RECURSIVE CALL IS ON A STRICT SUBTERM, so this is structurally recursive and NOT `partial`.
+That is deliberate: a `partial` emitter has no equations, and the compiler-correctness theorem this
+layer exists for would have nothing to rewrite with. -/
+def Circ.toPPMPending (pend : PendingRun) : Circ → Option (QParamPPMAST × PendingRun)
+  -- ★ THE RUN LEAVES — nothing is emitted, the stream simply grows.
+  | .skip             => some (.nop, pend)
+  | .X q              => some (.nop, pend.push (.X q) (gateRotsSym (.X q)))
+  | .CX a b           => some (.nop, pend.push (.CX a b) (gateRotsSym (.CX a b)))
+  | .CCX a b c        => some (.nop, pend.push (.CCX a b c) (gateRotsSym (.CCX a b c)))
+  | .H q              => some (.nop, pend.push (.H q) (hRotsSym q))
+  | .Rz q k           => some (.nop, pend.push (.Rz q k) [rzRotSym q k])
+  | .ctrl a (.Rz b k) => some (.nop, pend.push (.ctrl a (.Rz b k)) (cpRungSym k a b))
+  -- ★ THE SPINE — the pending run threads left to right, and only the TAIL is handed back.
+  | .seq a b     => match Circ.toPPMPending pend a with
+                    | some (a', p1) => match Circ.toPPMPending p1 b with
+                                       | some (b', p2) => some (a'.appS b', p2)
+                                       | none => none
+                    | none => none
+  -- ⚠ THE BARRIERS — each FLUSHES the open run before its own statement, and opens a fresh one.
+  -- ★★ EVERY BARRIER THREADS THE RESOURCE-SITE COUNTER.  A flushed run reports the next free site
+  -- and the run opened after it starts there, so no two rotations of a straight-line program share
+  -- a site.  ⚠ A LOOP BODY IS COMPILED ONCE and repeated by the loop node, so its trips DO share
+  -- sites; making those distinct needs a site index that depends on the loop variable, which is
+  -- expressible (`.add (.var v) …`) but is not done here.  Straight-line code is exact.
+  | .measure q c =>
+      let (blk, n) := pend.flushAt
+      some (blk.appS (.meas q c), .emptyAt n)
+  | .call nm as m =>
+      let (blk, n) := pend.flushAt
+      some (blk.appS (.call nm as m), .emptyAt n)
+  | .cif c b     =>
+      let (blk, n) := pend.flushAt
+      (Circ.toPPMPending (.emptyAt n) b).map fun r =>
+        let (inner, n') := r.2.flushAt
+        (blk.appS (.cond c (r.1.appS inner)), .emptyAt n')
+  | .embed o b   =>
+      let (blk, n) := pend.flushAt
+      (Circ.toPPMPending (.emptyAt n) b).map fun r =>
+        let (inner, n') := r.2.flushAt
+        (blk.appS (.embed o (r.1.appS inner)), .emptyAt n')
+  | .forRange v lo hi b  =>
+      let (blk, n) := pend.flushAt
+      match Circ.toPPMPending (.emptyAt (.lit 0)) b with
+      | none => none
+      | some r0 =>
+          -- ★★ PASS 1 counts what ONE trip consumes; PASS 2 recompiles the body with its site base
+          -- indexed BY THE TRIP.  Without this every trip reuses one set of sites, and a resource
+          -- site is only reusable if it is re-prepared — which the ground rail cannot express.
+          let bodySlots := (r0.2.flushAt.2).eval [] []
+          (Circ.toPPMPending (.emptyAt (.add n (.mul (.var v) (.lit bodySlots)))) b).map fun r =>
+            let (inner, _) := r.2.flushAt
+            (blk.appS (.forRange v lo hi (r.1.appS inner)),
+             .emptyAt (.add n (.mul (.sub hi lo) (.lit bodySlots))))
+  | .forRangeH v lo hi b =>
+      let (blk, n) := pend.flushAt
+      match Circ.toPPMPending (.emptyAt (.lit 0)) b with
+      | none => none
+      | some r0 =>
+          -- ★★ PASS 1 counts what ONE trip consumes; PASS 2 recompiles the body with its site base
+          -- indexed BY THE TRIP.  Without this every trip reuses one set of sites, and a resource
+          -- site is only reusable if it is re-prepared — which the ground rail cannot express.
+          let bodySlots := (r0.2.flushAt.2).eval [] []
+          (Circ.toPPMPending (.emptyAt (.add n (.mul (.var v) (.lit bodySlots)))) b).map fun r =>
+            let (inner, _) := r.2.flushAt
+            (blk.appS (.forRangeH v lo hi (r.1.appS inner)),
+             .emptyAt (.add n (.mul (.sub hi lo) (.lit bodySlots))))
+  | .forRangeDown v hi b =>
+      let (blk, n) := pend.flushAt
+      match Circ.toPPMPending (.emptyAt (.lit 0)) b with
+      | none => none
+      | some r0 =>
+          -- ★★ PASS 1 counts what ONE trip consumes; PASS 2 recompiles the body with its site base
+          -- indexed BY THE TRIP.  Without this every trip reuses one set of sites, and a resource
+          -- site is only reusable if it is re-prepared — which the ground rail cannot express.
+          let bodySlots := (r0.2.flushAt.2).eval [] []
+          (Circ.toPPMPending (.emptyAt (.add n (.mul (.var v) (.lit bodySlots)))) b).map fun r =>
+            let (inner, _) := r.2.flushAt
+            (blk.appS (.forRangeDown v hi (r.1.appS inner)),
+             .emptyAt (.add n (.mul (hi) (.lit bodySlots))))
+  -- ⚠ THE TWO `ite` BRANCHES SHARE SITES DELIBERATELY: exactly one of them runs, so reusing the
+  -- same sites costs nothing and the footprint is the max rather than the sum.
+  | .ite p x y   =>
+      let (blk, n) := pend.flushAt
+      match Circ.toPPMPending (.emptyAt n) x, Circ.toPPMPending (.emptyAt n) y with
+      | some rx, some ry =>
+          let (ix, nx) := rx.2.flushAt
+          let (iy, ny) := ry.2.flushAt
+          -- ⚠ THE SUM, NOT THE MAX.  Only one branch runs, so the max would suffice — but these are
+          -- EXPRESSIONS (a branch inside a loop has a trip-dependent base) and `GExpr` has no `max`.
+          -- `n + cx + cy` is conservative: it wastes sites, it never overlaps.
+          some (blk.appS (.ite p (rx.1.appS ix) (ry.1.appS iy)),
+                .emptyAt (.add nx (.sub ny n)))
+      | _, _ => none
+  -- ⚠ THE REFUSALS ARE UNCHANGED: a quantum control over anything but `Rz`, and every `prim`.
   | .ctrl _ _    => none
   | .prim _ _    => none
-  -- ★ PHASE L0.  A gadget call is now STRUCTURE-PRESERVING: `.call -> .call`.  Before this the
-  -- arrow refused it, so every program had to be fully inlined before it could descend -- which is
-  -- fuel-bounded and loses the loop and gadget structure this layer exists to keep.
-  | .call nm as m => some (.call nm as m)
-  | .embed o b   => (Circ.toQParamPPMAST b).map (QParamPPMAST.embed o)
-  | .ite p x y   => match Circ.toQParamPPMAST x, Circ.toQParamPPMAST y with
-                    | some x', some y' => some (.ite p x' y')
-                    | _, _ => none
-  | .seq a b     => match Circ.toQParamPPMAST a, Circ.toQParamPPMAST b with
-                    | some a', some b' => some (.app a' b')
-                    | _, _ => none
-  | .forRange v lo hi b  => (Circ.toQParamPPMAST b).map (QParamPPMAST.forRange v lo hi)
-  | .forRangeH v lo hi b => (Circ.toQParamPPMAST b).map (QParamPPMAST.forRangeH v lo hi)
-  | .forRangeDown v hi b => (Circ.toQParamPPMAST b).map (QParamPPMAST.forRangeDown v hi)
+
+/-- **THE COMPILER.**  Open a run, compile, flush whatever is still open at the end. -/
+def Circ.toQParamPPMAST (c : Circ) : Option QParamPPMAST :=
+  (Circ.toPPMPending .empty c).map fun r => r.1.appS r.2.flush
 
 
 /-! ## §2g. ★★ THE PARAMETRIC RESOURCE COUNT -- WITH CALLS RESOLVED.
@@ -821,9 +1021,22 @@ inductive Event where
   | frameP (P : PauliProduct)
   deriving Repr
 
-/-- **STAGE ONE.**  Instantiate parameters; keep the block structure.  Mirrors `PPMSym.rots`
-(`Parametric.lean:69`) arm for arm, with the three new leaves. -/
-partial def QParamPPMAST.eventsIn (genv : PPMGadgetEnv) (env : VarEnv) (aenv : ArrEnv) (off : Nat) :
+/-- **STAGE ONE, ONE LEVEL OF CALL.**  Instantiate parameters; keep the block structure.  Mirrors
+`PPMSym.rots` (`Parametric.lean:69`) arm for arm, with the three new leaves.
+
+★ `recCall` IS HOW THE CALLEE IS REACHED, and it is a PARAMETER rather than a self-reference.  That
+is what makes this definition STRUCTURAL on the term: every arm but `.call` recurses into a genuine
+subterm, and `.call` hands the callee's body to `recCall` instead.  `eventsInAt` below closes the
+loop by supplying `recCall` at one less unit of call fuel.
+
+⚠⚠ IT WAS `partial` UNTIL 2026-08-30, AND A `partial def` HAS NO EQUATIONS.  Nothing about the
+gadget-call route could be stated, let alone proved — the call rule in
+`Descent/PPMLoopCallRules.lean` is exactly what that blocked.  Splitting the recursion into
+"one level" (here) and "how many levels" (`eventsInAt`) makes both halves structural, so the kernel
+still reduces them and the `#guard`s that ride on this route still evaluate. -/
+def QParamPPMAST.eventsStep (genv : PPMGadgetEnv)
+    (recCall : VarEnv → ArrEnv → Nat → QParamPPMAST → List Event)
+    (env : VarEnv) (aenv : ArrEnv) (off : Nat) (ancBase : Nat) :
     QParamPPMAST → List Event
   | .call nm as m =>
       -- ★ PHASE L0's ELABORATION.  A call is INLINED here, not earlier: the AST keeps the call so
@@ -836,36 +1049,36 @@ partial def QParamPPMAST.eventsIn (genv : PPMGadgetEnv) (env : VarEnv) (aenv : A
           -- Any other map is REFUSED rather than applied wrongly -- `Circ.place`'s general case
           -- needs a `QParamPPMAST.place`, which does not exist yet.
           match m with
-          | .gen (.var v) => if v == idxVar then QParamPPMAST.eventsIn genv env aenv off body else []
+          | .gen (.var v) => if v == idxVar then recCall env aenv off body else []
           | .gen (.add (.var v) e) =>
-              if v == idxVar then QParamPPMAST.eventsIn genv env aenv (off + e.eval env aenv) body else []
+              if v == idxVar then recCall env aenv (off + e.eval env aenv) body else []
           | .gen (.add e (.var v)) =>
-              if v == idxVar then QParamPPMAST.eventsIn genv env aenv (off + e.eval env aenv) body else []
+              if v == idxVar then recCall env aenv (off + e.eval env aenv) body else []
           | _ => []
   | .nop         => []
   | .gate g      => (gateRots (g.eval env aenv off)).map (fun r => .rot (ofRot r))
   | .rot r       => [.rot (r.eval env aenv off)]
   | .meas q c    => [.meas (off + q.eval env aenv) (c.eval env aenv)]
-  | .measP P dst => [.measP ((P.map (fun f => (⟨f.reg.offset off + f.qubit.eval env aenv, f.kind⟩ : PFactor))).mergeSort
+  | .measP P dst => [.measP ((P.map (fun f => (⟨f.reg.offset off ancBase + f.qubit.eval env aenv, f.kind⟩ : PFactor))).mergeSort
                               (fun a b => a.qubit ≤ b.qubit)) (dst.eval env aenv)]
-  | .frameP P    => [.frameP ((P.map (fun f => (⟨f.reg.offset off + f.qubit.eval env aenv, f.kind⟩ : PFactor))).mergeSort
+  | .frameP P    => [.frameP ((P.map (fun f => (⟨f.reg.offset off ancBase + f.qubit.eval env aenv, f.kind⟩ : PFactor))).mergeSort
                               (fun a b => a.qubit ≤ b.qubit))]
   -- ⚠⚠ A CLIFFORD FRAME UPDATE HAS NO GROUND `PPMStmt`.  `PPMStmt.frame` carries a PAULI, and
   --   emitting one here would write `Z` where the program said `S` -- a WRONG instruction, not a
   --   lossy one.  So it produces nothing, and the loss is reported by `needsCliffordFrame` rather
   --   than defended by a default; a consumer that grounds a program must check it first.
   | .frameC _    => []
-  | .cond c b    => [.cond (c.eval env aenv) (QParamPPMAST.eventsIn genv env aenv off b)]
-  | .app p q     => QParamPPMAST.eventsIn genv env aenv off p ++ QParamPPMAST.eventsIn genv env aenv off q
-  | .embed o b   => QParamPPMAST.eventsIn genv env aenv (off + o.eval env aenv) b
-  | .ite p x y   => if p.eval env aenv then QParamPPMAST.eventsIn genv env aenv off x
-                                        else QParamPPMAST.eventsIn genv env aenv off y
+  | .cond c b    => [.cond (c.eval env aenv) (QParamPPMAST.eventsStep genv recCall env aenv off ancBase b)]
+  | .app p q     => QParamPPMAST.eventsStep genv recCall env aenv off ancBase p ++ QParamPPMAST.eventsStep genv recCall env aenv off ancBase q
+  | .embed o b   => QParamPPMAST.eventsStep genv recCall env aenv (off + o.eval env aenv) ancBase b
+  | .ite p x y   => if p.eval env aenv then QParamPPMAST.eventsStep genv recCall env aenv off ancBase x
+                                        else QParamPPMAST.eventsStep genv recCall env aenv off ancBase y
   | .forRange v lo hi b =>
       (List.range (hi.eval env aenv - lo.eval env aenv)).foldl
-        (fun acc k => acc ++ QParamPPMAST.eventsIn genv ((v, lo.eval env aenv + k) :: env) aenv off b) []
+        (fun acc k => acc ++ QParamPPMAST.eventsStep genv recCall ((v, lo.eval env aenv + k) :: env) aenv off ancBase b) []
   | .forRangeH v lo hi b =>
       (List.range (hi.eval env aenv - lo.eval env aenv)).foldr
-        (fun k acc => QParamPPMAST.eventsIn genv ((v, lo.eval env aenv + k) :: env) aenv off b ++ acc) []
+        (fun k acc => QParamPPMAST.eventsStep genv recCall ((v, lo.eval env aenv + k) :: env) aenv off ancBase b ++ acc) []
   | .forRangeDown v hi b =>
       -- ⚠⚠ **`.reverse` IS LOAD-BEARING, AND IT WAS MISSING.**  `forRangeDown` IS the descending
       -- loop (`for n > k >= 0:`), so trip `k = hi-1` runs FIRST.  Written without the reverse,
@@ -875,7 +1088,7 @@ partial def QParamPPMAST.eventsIn (genv : PPMGadgetEnv) (env : VarEnv) (aenv : A
       -- time-reversed through the Phase L0 route, and `Shor.prog` is the file that uses it.
       -- The four `paramPPM = groundPPM` `#guard`s ride on `events` below and could not see this.
       ((List.range (hi.eval env aenv)).reverse).foldl
-        (fun acc k => acc ++ QParamPPMAST.eventsIn genv ((v, k) :: env) aenv off b) []
+        (fun acc k => acc ++ QParamPPMAST.eventsStep genv recCall ((v, k) :: env) aenv off ancBase b) []
   -- ⚠⚠ A PREPARED MAGIC STATE IS INVISIBLE ON THE GROUND RAIL, and that is a REAL GAP, not a
   --   convention.  `Event` has no magic constructor, so there is nothing here to emit; the
   --   ground `PPMStmt` records only the CONSUMPTION (`useT`/`useCCZ`) and never the draw.
@@ -888,6 +1101,37 @@ partial def QParamPPMAST.eventsIn (genv : PPMGadgetEnv) (env : VarEnv) (aenv : A
   --   and the spec layer reads it there.  Emitting an approximation here would put a
   --   fabricated circuit on the ground rail.
   | .ppmRot _ _ _ _ _ _ _ _ => []
+
+
+/-- **HOW MANY LEVELS OF GADGET CALL TO ELABORATE.**  Structural on the fuel; `eventsStep` is
+structural on the term.  Fuel `0` elaborates nothing, which is the honest reading: a program whose
+call nesting outruns the budget yields no events rather than a partial expansion.
+
+⚠ A SELF-RECURSIVE GADGET IS WHY THIS IS BOUNDED AT ALL.  `40_Lookup.prog`'s `unaryQROMSegCoh`
+calls itself under `if d != 0`; nothing in the AST says the recursion terminates, so an unbounded
+elaboration is not merely hard to justify to Lean — it can genuinely diverge. -/
+def QParamPPMAST.eventsInAt (genv : PPMGadgetEnv) (ancBase : Nat) :
+    Nat → VarEnv → ArrEnv → Nat → QParamPPMAST → List Event
+  | 0,        _,   _,    _,   _ => []
+  | fuel + 1, env, aenv, off, t =>
+      QParamPPMAST.eventsStep genv (QParamPPMAST.eventsInAt genv ancBase fuel) env aenv off ancBase t
+
+/-- ⚠ THE ANCILLA BASE FOR CALLERS THAT DO NOT KNOW THE PROGRAM'S WIRE BOUND.  Deliberately LARGE:
+overlapping the data region is a wrong program, whereas a gap in the wire numbering is only waste. -/
+def ancBaseDefault : Nat := 64
+
+/-- The call-nesting budget `eventsIn` elaborates with.  ⚠ IT IS A CEILING, NOT A COUNT: a corpus
+program nests gadget calls a handful deep, and the margin exists so that raising the depth of a
+`.qppm` never silently truncates its elaboration.  `eventsInAt` is exposed so a caller that needs a
+different budget states it rather than editing this. -/
+def callFuelDefault : Nat := 256
+
+/-- **STAGE ONE.**  ⚠ SIGNATURE AND BEHAVIOUR UNCHANGED — this is `eventsInAt` at the default call
+budget, and every existing consumer (`QParamSpecPPM/Spec.lean`, the `Pins.lean` `#guard`s) reads it
+exactly as before. -/
+def QParamPPMAST.eventsIn (genv : PPMGadgetEnv) (env : VarEnv) (aenv : ArrEnv) (off : Nat)
+    (t : QParamPPMAST) : List Event :=
+  QParamPPMAST.eventsInAt genv ancBaseDefault callFuelDefault env aenv off t
 
 /-- **★★★ CALLS THIS ELABORATION DROPPED.**  ⚠ THE COMPANION `eventsIn` HAD NO COUNTERPART.
 
@@ -940,7 +1184,7 @@ partial def QParamPPMAST.callRefusals (genv : PPMGadgetEnv) (env : VarEnv) (aenv
 on this function, so Phase L0 added `eventsIn` BESIDE it rather than rewriting it.  A `.call` here
 yields no events and is counted by `refusals` — use `eventsIn` with a gadget environment to expand
 one. -/
-def QParamPPMAST.events (env : VarEnv) (aenv : ArrEnv) (off : Nat) : QParamPPMAST → List Event
+def QParamPPMAST.events (env : VarEnv) (aenv : ArrEnv) (off : Nat) (ancBase : Nat) : QParamPPMAST → List Event
   | .call _ _ _  => []
   | .nop         => []
   | .gate g      => (gateRots (g.eval env aenv off)).map (fun r => .rot (ofRot r))
@@ -948,29 +1192,29 @@ def QParamPPMAST.events (env : VarEnv) (aenv : ArrEnv) (off : Nat) : QParamPPMAS
   | .meas q c    => [.meas (off + q.eval env aenv) (c.eval env aenv)]
   -- ★ Every factor's wire is offset by `off`, exactly as the single-wire arm does — the placement
   -- discipline must not differ between the one-factor and many-factor forms.
-  | .measP P dst => [.measP ((P.map (fun f => (⟨f.reg.offset off + f.qubit.eval env aenv, f.kind⟩ : PFactor))).mergeSort
+  | .measP P dst => [.measP ((P.map (fun f => (⟨f.reg.offset off ancBase + f.qubit.eval env aenv, f.kind⟩ : PFactor))).mergeSort
                               (fun a b => a.qubit ≤ b.qubit)) (dst.eval env aenv)]
-  | .frameP P    => [.frameP ((P.map (fun f => (⟨f.reg.offset off + f.qubit.eval env aenv, f.kind⟩ : PFactor))).mergeSort
+  | .frameP P    => [.frameP ((P.map (fun f => (⟨f.reg.offset off ancBase + f.qubit.eval env aenv, f.kind⟩ : PFactor))).mergeSort
                               (fun a b => a.qubit ≤ b.qubit))]
   -- ⚠⚠ A CLIFFORD FRAME UPDATE HAS NO GROUND `PPMStmt`.  `PPMStmt.frame` carries a PAULI, and
   --   emitting one here would write `Z` where the program said `S` -- a WRONG instruction, not a
   --   lossy one.  So it produces nothing, and the loss is reported by `needsCliffordFrame` rather
   --   than defended by a default; a consumer that grounds a program must check it first.
   | .frameC _    => []
-  | .cond c b    => [.cond (c.eval env aenv) (QParamPPMAST.events env aenv off b)]
-  | .app p q     => QParamPPMAST.events env aenv off p ++ QParamPPMAST.events env aenv off q
-  | .embed o b   => QParamPPMAST.events env aenv (off + o.eval env aenv) b
-  | .ite p x y   => if p.eval env aenv then QParamPPMAST.events env aenv off x
-                                        else QParamPPMAST.events env aenv off y
+  | .cond c b    => [.cond (c.eval env aenv) (QParamPPMAST.events env aenv off ancBase b)]
+  | .app p q     => QParamPPMAST.events env aenv off ancBase p ++ QParamPPMAST.events env aenv off ancBase q
+  | .embed o b   => QParamPPMAST.events env aenv (off + o.eval env aenv) ancBase b
+  | .ite p x y   => if p.eval env aenv then QParamPPMAST.events env aenv off ancBase x
+                                        else QParamPPMAST.events env aenv off ancBase y
   | .forRange v lo hi b =>
       (List.range (hi.eval env aenv - lo.eval env aenv)).foldl
-        (fun acc k => acc ++ QParamPPMAST.events ((v, lo.eval env aenv + k) :: env) aenv off b) []
+        (fun acc k => acc ++ QParamPPMAST.events ((v, lo.eval env aenv + k) :: env) aenv off ancBase b) []
   | .forRangeH v lo hi b =>
       (List.range (hi.eval env aenv - lo.eval env aenv)).foldr
-        (fun k acc => QParamPPMAST.events ((v, lo.eval env aenv + k) :: env) aenv off b ++ acc) []
+        (fun k acc => QParamPPMAST.events ((v, lo.eval env aenv + k) :: env) aenv off ancBase b ++ acc) []
   | .forRangeDown v hi b =>
       ((List.range (hi.eval env aenv)).reverse).foldl
-        (fun acc k => acc ++ QParamPPMAST.events ((v, k) :: env) aenv off b) []
+        (fun acc k => acc ++ QParamPPMAST.events ((v, k) :: env) aenv off ancBase b) []
   -- ⚠⚠ A PREPARED MAGIC STATE IS INVISIBLE ON THE GROUND RAIL, and that is a REAL GAP, not a
   --   convention.  `Event` has no magic constructor, so there is nothing here to emit; the
   --   ground `PPMStmt` records only the CONSUMPTION (`useT`/`useCCZ`) and never the draw.
@@ -997,11 +1241,21 @@ RECENT binding — `insert` at the front, `find?` first-match — which is the r
 semantics `cif` needs.  A map keyed once would silently point every later `cif` at round 0's
 outcome. -/
 
-/-- Flat `List RotN` lowering, threading ancillas and slots.  Same recipe as
-`ExactShorPPM.lowerFlatN`; restated here so this module does not import that 1300-line file. -/
-def lowerFlatN (a c : Nat) : List RotN → PPMProg
-  | []      => []
-  | r :: rs => lowerRotN a c r ++ lowerFlatN (a + rotAncN r) (c + rotSlotsN r) rs
+/-! ⚠⚠⚠ `lowerFlatN` WAS DEFINED HERE, AND ITS DOCSTRING RECORDED WHY:
+
+      "Flat `List RotN` lowering, threading ancillas and slots.  Same recipe as
+       `ExactShorPPM.lowerFlatN`; restated here so this module does not import that
+       1300-line file."
+
+That trade looked like an import-hygiene choice and was a correctness one.  `ExactShorPPM` also
+proves `lowerFlatN_denote` — that the lowering of an arbitrary `List RotN` denotes that sequence's
+own unitary, on EVERY measurement branch, at EVERY depth.  Naming a SECOND constant with the same
+body meant that theorem said nothing about the program THIS module emits.  Two definitionally-equal
+constants are still two constants, and no `rfl` bridges them for free.
+
+★ THE ONE COPY IS NOW `FormalRV.Descent.LowerRotN.lowerFlatN`, beside `lowerRotN`, `rotAncN` and
+`rotSlotsN` — a module this file already imported.  The 1300-line file was never the dependency;
+`LowerRotN` was. -/
 
 /-- Allocator state. -/
 structure Alloc where
@@ -1039,8 +1293,19 @@ def condStmt (s flag : Nat) : PPMStmt → Option PPMStmt
 
 /-- **THE ALLOCATOR.**  Returns the lowered program and the final state.  `flag` is a dedicated
 `|0⟩` wire, allocated once by `lower` below and never written, so `condStmt`'s skip branch is
-deterministic. -/
-partial def alloc (flag : Nat) (st : Alloc) : List Event → PPMProg × Alloc
+deterministic.
+
+⚠⚠⚠ **IT WAS `partial` UNTIL 2026-08-31, AND IT NEVER NEEDED TO BE.**  A `partial def` has no
+equations, so NOTHING could be proved about the ground path: `lower` routes through here, which is
+why every matrix-level theorem in the tree is about `lowerFlat` rather than about the program the
+compiler actually emits — and why `Descent/NumericPPMCheck.lean` had to check the emitter by
+EXECUTION instead.
+
+★ THE SUPPOSED OBSTACLE WAS `Event.cond`, which carries a `List Event`, so the recursion goes
+through a NESTED inductive.  Lean accepts that: it is still structural, and it still REDUCES in the
+kernel (a `termination_by` definition would type-check and then fail every `#guard`).  Measured
+before committing to it — the two `#guard`s that stood beside the probe evaluated. -/
+def alloc (flag : Nat) (st : Alloc) : List Event → PPMProg × Alloc
   | [] => ([], st)
   | .rot r :: es =>
       let blk := lowerRotN st.anc st.slot r
@@ -1083,8 +1348,9 @@ partial def alloc (flag : Nat) (st : Alloc) : List Event → PPMProg × Alloc
           (gated ++ rest, st'')
 
 /-- Statements `alloc` would DROP: the refused arm, counted so the compilation cannot lie by
-omission.  ⚠ Pair every use of `lower` with `#guard lowerRefusals … = 0`. -/
-partial def refusals : List Event → Nat
+omission.  ⚠ Pair every use of `lower` with `#guard lowerRefusals … = 0`.  ⚠ `partial` until
+2026-08-31 for the same non-reason as `alloc`. -/
+def refusals : List Event → Nat
   | [] => 0
   | .rot _ :: es | .meas _ _ :: es | .measP _ _ :: es | .frameP _ :: es => refusals es
   | .cond _ body :: es =>
@@ -1136,8 +1402,12 @@ def poolTake (poolBase poolSize cur k : Nat) : Nat × Nat :=
 
 /-- **THE POOLED ALLOCATOR.**  Identical to `alloc` except that ancilla wires are drawn from the
 window rather than from an ever-rising counter.  Classical slots are still monotone — an outcome slot
-is classical memory, it is not a patch, and `PPMStmt.wfAt` forces `dst` to be the next unbound one. -/
-partial def allocPool (flag poolBase poolSize : Nat) (cur : Nat) (st : Alloc) :
+is classical memory, it is not a patch, and `PPMStmt.wfAt` forces `dst` to be the next unbound one.
+
+⚠⚠ `partial` UNTIL 2026-08-31, FOR THE SAME NON-REASON AS `alloc`: the recursion into a `cond`'s
+body goes through `Event`'s nested `List Event`, which Lean's structural recursion accepts and which
+still reduces in the kernel. -/
+def allocPool (flag poolBase poolSize : Nat) (cur : Nat) (st : Alloc) :
     List Event → PPMProg × Alloc × Nat
   | [] => ([], st, cur)
   -- ⚠⚠ **THE `record` EXPORT WAS MISSING HERE, AND ONLY HERE.**  `alloc` emits `measure` AND
@@ -1184,19 +1454,35 @@ partial def allocPool (flag poolBase poolSize : Nat) (cur : Nat) (st : Alloc) :
 `dataW`, ancillas start at `dataW + 1`, so nothing collides with the program's own wires. -/
 def lower (env : VarEnv) (aenv : ArrEnv) (dataW : Nat) (c : Circ) : Option PPMProg :=
   (Circ.toQParamPPMAST c).map (fun p =>
-    (alloc dataW ⟨dataW + 1, 0, [], 0⟩ (QParamPPMAST.events env aenv 0 p)).1)
+    (alloc dataW ⟨dataW + 1, 0, [], 0⟩ (QParamPPMAST.events env aenv 0 (dataW + 1) p)).1)
+
+/-- **★★★★★ COMPILE AND ELABORATE *WITH A GADGET ENVIRONMENT*.**
+
+⚠⚠ **`lower` DROPS EVERY GADGET CALL, SILENTLY.**  It elaborates through `events`, whose `.call` arm
+is `[]` — so a program that calls a gadget compiles to a program with the gadget's work MISSING, and
+nothing reports it (`refusals` takes a `List Event`, so it cannot see events that were never made).
+That is fine for `lower`'s own callers, which pass circuits whose calls `QParam.elabAt` already
+resolved — but it means `lower` is not the entry point for a program that still HAS calls.
+
+This is: same allocator, same ancilla base, but elaborated through `eventsInAt`, which resolves a
+call against `genv` at the placed offset. -/
+def lowerIn (genv : PPMGadgetEnv) (env : VarEnv) (aenv : ArrEnv) (dataW : Nat)
+    (c : Circ) : Option PPMProg :=
+  (Circ.toQParamPPMAST c).map (fun p =>
+    (alloc dataW ⟨dataW + 1, 0, [], 0⟩
+      (QParamPPMAST.eventsInAt genv (dataW + 1) callFuelDefault env aenv 0 p)).1)
 
 /-- **★★★★★ COMPILE AND ELABORATE WITH A BOUNDED ANCILLA FOOTPRINT.**  Same program, ancillas drawn
 from `[dataW+1, dataW+1+poolSize)`.  The total wire footprint is then `dataW + 1 + poolSize`,
 independent of the program's length — which is what a device has. -/
 def lowerPooled (env : VarEnv) (aenv : ArrEnv) (dataW poolSize : Nat) (c : Circ) : Option PPMProg :=
   (Circ.toQParamPPMAST c).map (fun p =>
-    (allocPool dataW (dataW + 1) poolSize 0 ⟨dataW + 1, 0, [], 0⟩ (QParamPPMAST.events env aenv 0 p)).1)
+    (allocPool dataW (dataW + 1) poolSize 0 ⟨dataW + 1, 0, [], 0⟩ (QParamPPMAST.events env aenv 0 (dataW + 1) p)).1)
 
 /-- The events a program elaborates to — exposed so the resource census and the refusal count read
 the SAME object the lowering does. -/
 def eventsOf (env : VarEnv) (aenv : ArrEnv) (c : Circ) : Option (List Event) :=
-  (Circ.toQParamPPMAST c).map (QParamPPMAST.events env aenv 0)
+  (Circ.toQParamPPMAST c).map (QParamPPMAST.events env aenv 0 ancBaseDefault)
 
 /-! ## §6. THE RESOURCE CENSUS — read off the EVENTS, not off the lowering.
 
@@ -1262,7 +1548,14 @@ forgets — six programs reported as losing magic, `20_Grover` at exactly 2×.
 
 ⚠ `.call` SCORES ZERO — the same known under-count `magicCount`'s call arm carries, and for the
 same reason: resolving a callee needs the gadget environment and, for a recursive gadget, a fuel
-bound rather than a lookup. -/
+bound rather than a lookup.
+
+⚠⚠ **AND SINCE §2f″ IT IS AN UPPER BOUND ON THE COMPILED PROGRAM, NOT A MODEL OF IT.**  This walks
+the source circuit LEAF BY LEAF; the emitter gathers straight-line RUNS and merges Cliffords across
+them, so a program whose run contains a cancelling pair emits strictly fewer `clifford` and `meas`
+than this counts.  ★ THAT INDEPENDENCE IS THE POINT and it is why §7d's figures are still evidence —
+but do not read the two as agreeing, and do not "fix" one against the other.  `#guard`s that watch
+the MERGED output live in §7d″ and use `ppmTally`, which reads the emitter. -/
 def circCensus : Circ → Option Census
   | .skip             => some default
   | .X q              => some (rotsCensus (gateRotsSym (.X q)))
@@ -1390,13 +1683,84 @@ ADJOINT**, unrecoverably — the renderer printed no sign and the reader had non
 tree that observe the bit.  The first was FALSE before the repair — it IS the defect, written as
 an equation.  Nothing else would have caught a "fix" that threaded a hardcoded `false` in place of
 `r.neg`: every other pin stays green under one, and the corpus stays byte-identical. -/
-#guard (rotToPPM ⟨true,  .add (.var "k") (.lit 1), [⟨.var "q", .z, .q⟩]⟩)
-    != (rotToPPM ⟨false, .add (.var "k") (.lit 1), [⟨.var "q", .z, .q⟩]⟩)
+#guard (rotToPPM (.lit 0) ⟨true,  .add (.var "k") (.lit 1), [⟨.var "q", .z, .q⟩]⟩)
+    != (rotToPPM (.lit 0) ⟨false, .add (.var "k") (.lit 1), [⟨.var "q", .z, .q⟩]⟩)
 
 /-! ★ …and the second says it is `rzRotSym`'s OWN sign that arrives, not merely *a* sign.  Without
 it, a fix that threaded `!r.neg` would satisfy the inequality above and still invert the corpus. -/
-#guard (match rotToPPM (rzRotSym (.var "q") (.var "k")) with
+#guard (match rotToPPM (.lit 0) (rzRotSym (.var "q") (.var "k")) with
         | .ppmRot b _ _ _ _ _ _ _ => b | _ => false)
+
+/-! ### §7d″. ★★★★★ **THE MERGE IS ACTUALLY WIRED IN — AND THE BARRIERS ACTUALLY BLOCK IT.**
+
+⚠⚠ THESE ARE THE TRIPWIRES FOR §2f″, AND NOTHING ELSE IN THIS FILE CAN SEE IT.  Every other `#guard`
+here reads either a LEAF rule (unchanged by the merge) or `circCensus`, which walks the SOURCE
+circuit and deliberately does not merge.  So if `Circ.toPPMPending` ever stops gathering runs — or,
+worse, if a BARRIER is quietly moved into the run set and rotations start commuting across a
+measurement — every one of them stays green.  Only a figure that differs between a merged run and
+two separated ones can catch it.
+
+★ EACH POSITIVE PIN IS PAIRED WITH THE SEPARATED CONTROL THAT MUST NOT COLLAPSE, and the wires are
+SYMBOLIC (`a`, `b`), which is the case the distinctness witness is needed for — a literal-wire pin
+would pass with an empty witness and prove nothing about `Circ.runDistinct`. -/
+
+/-- Charged magic states, Pauli-product measurements and free frames in a compiled program.
+⚠ `.yState` IS NOT CHARGED (`MagicSpecies.isMagic`), so the first component is the T/Toffoli figure
+the published-paper headlines are pinned against and the other two are what the merge moves. -/
+private def ppmTally : QParamPPMAST → Nat × Nat × Nat
+  | .prepMagic sp _ => (if sp.isMagic then 1 else 0, 0, 0)
+  | .measP _ _      => (0, 1, 0)
+  | .frameP _       => (0, 0, 1)
+  | .app a b | .ite _ a b =>
+      let x := ppmTally a; let y := ppmTally b
+      (x.1 + y.1, x.2.1 + y.2.1, x.2.2 + y.2.2)
+  | .cond _ b | .embed _ b | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b =>
+      ppmTally b
+  | _ => (0, 0, 0)
+
+/-- ⚠ A REFUSAL SCORES `(99,99,99)` so a silently-refusing arm cannot pass as a collapse. -/
+private def tallyOf (c : Circ) : Nat × Nat × Nat :=
+  match Circ.toQParamPPMAST c with | some p => ppmTally p | none => (99, 99, 99)
+
+private def wA : GExpr := .var "a"
+private def wB : GExpr := .var "b"
+private def wC : GExpr := .var "c"
+
+/-! ★ ONE `CX` ON SYMBOLIC WIRES: three π/4 gadgets, six product measurements, no charged magic. -/
+#guard tallyOf (.CX wA wB) == (0, 6, 8)
+
+/-! ★★★★★ **TWO IN A ROW COLLAPSE COMPLETELY.**  `CX·CX = I`, and the merge sees it: every gadget
+and every measurement is gone, leaving three FREE Pauli frames.  ⚠ This is the pin that goes red if
+the emitter stops gathering runs. -/
+#guard tallyOf (.seq (.CX wA wB) (.CX wA wB)) == (0, 0, 3)
+
+/-! ⚠⚠ **AND A BARRIER BETWEEN THEM PREVENTS IT** — exactly twice one `CX`, for each barrier kind.
+A `measure` because the run is no longer straight-line, a `call` because the callee is not visible
+here, an `embed` because it MOVES WIRES and the axes on either side are not in one frame. -/
+#guard tallyOf (.seq (.CX wA wB) (.seq (.measure wA (.lit 0)) (.CX wA wB))) == (0, 12, 16)
+#guard tallyOf (.seq (.CX wA wB) (.seq (.call "f" [] MapExpr.idM) (.CX wA wB))) == (0, 12, 16)
+#guard tallyOf (.seq (.CX wA wB) (.embed (.lit 4) (.CX wA wB))) == (0, 12, 16)
+
+/-! ★ LEFT- AND RIGHT-NESTED SPINES AGREE, because the open run is THREADED rather than matched on
+`seq` shape.  ⚠ `.prog` bodies are right-nested (`QParamSpec/Parser.lean:1144`), so a compiler that
+only merged inside one `seq` node would see every statement alone and merge nothing. -/
+#guard tallyOf (.seq (.seq (.CX wA wB) (.CX wA wB)) (.CX wA wB))
+    == tallyOf (.seq (.CX wA wB) (.seq (.CX wA wB) (.CX wA wB)))
+#guard tallyOf (.seq (.CX wA wB) (.seq (.CX wA wB) (.CX wA wB))) == (0, 6, 11)
+
+/-! ⚠⚠⚠ **AND THE T-COUNT DOES NOT MOVE.**  `CCX` is seven π/8 rotations; two `CCX`s are FOURTEEN,
+not thirteen.  `mergeCliffords` touches depths 1 and 2 only, and the corpus's Toffoli figures are
+pinned against three published papers — this is the guard that says the merge cannot spend one. -/
+#guard (tallyOf (.CCX wA wB wC)).1 == 7
+#guard (tallyOf (.seq (.CCX wA wB wC) (.CCX wA wB wC))).1 == 14
+
+/-! ⚠ THE DISTINCTNESS WITNESS IS THE GATE'S OWN, AND ONLY THE GATE'S.  `Circ.runDistinct` states
+exactly `opsOK` — `DictBridge.bridge_CX`'s hypothesis — and invents nothing about wires belonging to
+two different leaves. -/
+#guard Circ.runDistinct (.CX wA wB) == [(wA, wB)]
+#guard Circ.runDistinct (.CCX wA wB wC) == [(wA, wB), (wA, wC), (wB, wC)]
+#guard Circ.runDistinct (.H wA) == []
+#guard Circ.runDistinct (.Rz wA (.lit 3)) == []
 
 /-! ### §7e. THE CONDITIONAL LOWERING IS REAL — and its skip branch is inert. -/
 
@@ -1480,21 +1844,26 @@ private def stmtTop : PPMStmt → Nat
 private def wireTop (p : PPMProg) : Nat := p.foldl (fun m s => max m (stmtTop s)) 0
 
 /-! Monotone: the footprint GROWS past the data region. -/
--- ⚠⚠ **THIS PIN ONCE READ `> 3 + 8` AND NOW READS `= 4`, AND THE DROP IS EVIDENCE, NOT A FIX.**
---   `alloc`'s `.rot` arm took a FRESH ancilla per rotation (`st.anc + rotAncN r`), so the
---   unpooled footprint grew with the program and pooling had something to bound.  The
---   consolidated rule emits `quarterRot`/`injectTRot` gadgets that all name ancilla `anc[0]` and
---   hand the site back, so the ground program touches ONE ancilla wire — and `events` maps
---   `.prepMagic _ _ => []`, so the DRAW that makes reuse legitimate is invisible on this rail.
---   ★ THAT GAP IS PRE-EXISTING AND LIVE: `QParamSpecPPM/Spec.lean`'s `lowerAt` runs `alloc` over
---   a PARSED `.qppm`, whose gadgets already carry `prepMagic`, so the production path has always
---   dropped it.  Consolidating did not cause the loss; it made `lower` tell the same truth
---   `lowerAt` was already telling.  Closing it means giving `Event` a magic constructor.
-#guard ((lower [] [] 3 demoIQFT3).map wireTop).getD 0 == 4
+-- ⚠⚠⚠ **THIS PIN READ `= 4` AND NOW READS `= 31`, AND THE RISE IS THE FIX, NOT A REGRESSION.**
+--   It once read `> 3 + 8`: `alloc`'s `.rot` arm took a FRESH ancilla per rotation, so the
+--   unpooled footprint grew with the program.  The consolidated rule then emitted
+--   `quarterRot`/`injectTRot` gadgets that ALL named `anc[0]`, and `PReg.offset .anc _ = 0` sent
+--   that to PHYSICAL WIRE 0 — on top of the program's own qubit 0.  The footprint "dropped" to 4
+--   because every rotation was scribbling on the data.
+--   ★ MEASURED (`Descent/NumericPPMCheck.lean`): 0 of 64 outcome branches of a compiled `CX`
+--   carried `CX` on the data register, while the proved `lowerFlat` route carried it on 64 of 64.
+--   Sites are now allocated fresh per rotation and based at `dataW + 1`, so the footprint grows
+--   with the rotation count again — which is what a program that teleports through magic states
+--   actually costs.
+#guard ((lower [] [] 3 demoIQFT3).map wireTop).getD 0 == 31
 
-/-! ⚠ …and pooled at 8 slots, it does NOT: every wire the program names is a data wire, the flag, or
-one of the eight pool slots. -/
-#guard ((lowerPooled [] [] 3 8 demoIQFT3).map wireTop).getD 999 ≤ 3 + 1 + 8
+/-! ⚠⚠ **AND POOLING NO LONGER BOUNDS THIS PATH — IT NEVER REALLY DID.**  This pin asserted
+`≤ 3 + 1 + 8` and passed, but only because every resource site was at wire 0; the bound was met by
+the defect, not by the pool.  `allocPool` draws from its pool in the `.rot` arm ONLY, and the
+consolidated rule emits `.measP`/`.frameP` gadgets whose sites come from the AST — so the pooled and
+unpooled footprints are now identical.  Recorded as the truth rather than repaired: bounding this
+path means teaching `allocPool` to renumber `anc` sites, which is a separate change. -/
+#guard ((lowerPooled [] [] 3 8 demoIQFT3).map wireTop).getD 999 == 31
 
 /-! ⚠ THE DISCRIMINATING CONTROL — the pooled program is NOT a shorter program.  Same statement count
 as the monotone one, so the bound comes from reusing wires and not from dropping work. -/

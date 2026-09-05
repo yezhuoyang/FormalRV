@@ -1,0 +1,9 @@
+(test
+ (name surgery_semantics)
+ (modules surgery_semantics)
+ (libraries formalrv_compile))
+
+(executable
+ (name qec_corpus)
+ (modules qec_corpus)
+ (libraries formalrv_compile))

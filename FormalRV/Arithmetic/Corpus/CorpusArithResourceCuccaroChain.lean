@@ -72,12 +72,13 @@
 -/
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceCuccaro
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceSmall
+open FormalRV.QParamSpec.BasisCostAlgebra
 
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam
-open FormalRV.QParamSpec.CorpusRail
+open FormalRV.QParamSpec.BasisRail
 
 namespace FormalRV.QParamSpec.CorpusArithResourceCuccaroChain
 
@@ -85,7 +86,7 @@ open FormalRV.QParamSpec.CorpusArithResource (cucG cucGD)
 open FormalRV.QParamSpec.CorpusArithResourceCuccaro
   (popc_value_gen cuc_popc_lookup cuc_bit_lookup
    ccPrepC_cost_G ccPrepM_cost_G ccMajChainInv_cost_G ccUmaChainRev_cost_G)
-open FormalRV.QParamSpec.Grover (popcN cost_seq cost_add_eq)
+open FormalRV.QParamSpec.BasisCostAlgebra (popcN cost_seq cost_add_eq)
 
 /-! ## §1 ★★★★★★ THE TRANSPORT — `ccMajChain` AND `ccAdder`, FROM THE `runway.prog` LANE
 
@@ -119,7 +120,7 @@ theorem ccAdder_cost (N B F : Nat) (eenv lenv : VarEnv) :
 
 ★ Every `clifford` line in `cuccaro.prog`'s cascade is built from three pieces: `m * bits`, a bare
 literal, and `popc(bits, ·)` at either a parameter or `2^bits − parameter`.  The six lemmas below
-cover all fifteen rows.  Nothing here is new mathematics — `valN_*` is `CorpusRail` §8 and
+cover all fifteen rows.  Nothing here is new mathematics — `valN_*` is `BasisRail` §8 and
 `popc_value_gen` is the sibling file's §1; what is new is that the fifteen rows now share ONE
 value path instead of fifteen.
 

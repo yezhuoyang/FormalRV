@@ -34,6 +34,8 @@ except Exception:
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SPEC = ROOT / "FormalRV" / "QParamSpec"
+# the example lane moved to FormalRV/Examples/; a gate that scans only the old root is vacuous
+SPEC_EXTRA = ROOT / "FormalRV" / "Examples"
 PROGRAMS = ROOT / "Exercise" / "programs"
 # The QParam DESIGN CORPUS (`00_GRAMMAR.md`, `01_primer.prog` … `70_Gidney2025.prog`).
 # ⚠ The old name `SPECTERM` was carried through four renames and ended up pointing at
@@ -59,7 +61,7 @@ LANES = ["dj", "grover", "measAdder", "lookup", "shor"]
 
 def lean_sources() -> list[tuple[pathlib.Path, str]]:
     return [(p, p.read_text(encoding="utf-8", errors="replace"))
-            for p in sorted(SPEC.glob("*.lean"))]
+            for p in sorted(list(SPEC.rglob("*.lean")) + list(SPEC_EXTRA.rglob("*.lean")))]
 
 
 def parsed_obligations() -> set[str]:
@@ -267,7 +269,7 @@ def scan_parsed_obligations():
     #   (no `:=` at all) swallows everything after it, and a COMMENT mentioning a meaning function
     #   registers as an obligation.  That false positive was live in the first version of this scan.
     decls = []          # (kind, name, signature, "file:line")
-    for f in sorted(SPEC.glob("*.lean")):
+    for f in sorted(list(SPEC.rglob("*.lean")) + list(SPEC_EXTRA.rglob("*.lean"))):
         raw = f.read_text(encoding="utf-8", errors="replace")
         # ⚠⚠ BLANK THE COMMENTS *BEFORE* MATCHING, NOT AFTER.  The scan used to run `DECL` over
         #   the RAW text and strip comments only from the already-matched body, so any PROSE line

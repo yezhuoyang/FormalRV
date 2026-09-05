@@ -1,0 +1,55 @@
+{
+  "rechecked_at": "2026-09-04T21:11:38.398335-07:00",
+  "original_snapshot": "C:\\Users\\yezhu\\AppData\\Local\\Temp\\FormalRV-CompilationReview2-331e64fce4de44d29015d2941309ef01",
+  "snapshot_file_count": 149,
+  "snapshot_archive": "reviewed_snapshot.zip",
+  "snapshot_archive_sha256": "ab1f439484bf15a8f6cc02f27472f8630ae2b139cd1b94adae55a263329f7ddb",
+  "files_changed_since_snapshot": [
+    {
+      "path": "compiler\\lib\\sys_ast.ml",
+      "current_sha256": "7e6abbe56194500ff5a40cb5bfe7089110609ea27a8efb8dfb9cfc713155cef3",
+      "snapshot_sha256": "451CE28DCB8C644CCE9F9B549460279EC4631947E273F97FA41ECA0A320CC7D5"
+    },
+    {
+      "path": "compiler\\lib\\ssa_check.ml",
+      "current_sha256": "2e9a1aa032ceb0762d038a2e542eba6d95871abbf1b551d47779123d8b971813",
+      "snapshot_sha256": "E2CE45E6F341092D1DF30FABE3698121363969B359A1B2F23D98264075564AFA"
+    },
+    {
+      "path": "compiler\\lib\\rules2.ml",
+      "current_sha256": "306b979a637e75f4123f5dbdacaa535004b4301d28cbde0d0793a639bdef6192",
+      "snapshot_sha256": "6BDF31F1DA0BF47091E1C853FD2B9A710999E6CAD25CDB0C575ACDB69AA83530"
+    },
+    {
+      "path": "compiler\\lib\\rules1.ml",
+      "current_sha256": "497541c6d80d4b167560c2135e35ca437b3402f19f0fd682b2829f6122926625",
+      "snapshot_sha256": "2ECDF2D3928D2026BFC1AAB69FF1802A257516F9C97B6102BA2579836FE52E67"
+    },
+    {
+      "path": "compiler\\lib\\qppm_ast.ml",
+      "current_sha256": "8026bcee7b7e468e5eabed0f226efcb915f04ee6e3e54a9a269349231f1e0d07",
+      "snapshot_sha256": "58D29E4885C5BDD14C1420FECF8C2979B3E07ED8FC83BD640B2BBC9B22F9F763"
+    },
+    {
+      "path": "compiler\\lib\\qec_print.ml",
+      "current_sha256": "396e8b1b0028b2c506502e7fa88b23e920856d444c4ae1acbb6c63db3ac27755",
+      "snapshot_sha256": "9C96A87D93695BF6F8B5D7097455F0030F87341DFCFA16335AA9D89DECC613DD"
+    },
+    {
+      "path": "compiler\\lib\\qec_ast.ml",
+      "current_sha256": "643080e2813ed5715889388bf1b550df40a3bd8946ee384e3747fbccb7ebd48a",
+      "snapshot_sha256": "D9F36C30E3AC40838F447192E6A5437806EFF1F7B51306D1FC4D2C095BE0CA55"
+    },
+    {
+      "path": "compiler\\_build\\default\\bin\\main.exe",
+      "current_sha256": "dd558825497c34d10c24020650c102fffc5da02ae8eb3c748b56f6858a95a380",
+      "snapshot_sha256": "AE5AFDB8B37785E52359614F68C2FF5FE0B5BAF2F1178CE39D16EF6223B13177"
+    }
+  ],
+  "current_checks": {
+    "source_to_ppm": "22 byte-identical, 0 differ, 0 refused; see current_progc_check.log",
+    "canonical_system_artifacts": "agent_sys_probe.py and reproduce_channels.py both passed again",
+    "cross_gadget_result_probe": "R1 emits QEC; current R2 refuses Y-state preparation; see current_crosscall.log",
+    "recursive_lookup_probe": "current compiler raises Match_failure in bin/main.ml; see current_lookup.log"
+  }
+}

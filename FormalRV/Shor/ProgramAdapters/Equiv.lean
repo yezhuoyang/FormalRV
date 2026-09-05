@@ -291,6 +291,8 @@ def noVar (v : String) : GExpr → Bool
   | .mod a b => noVar v a && noVar v b
   | .idx _ i => noVar v i
   | .ifLt x y a b => noVar v x && noVar v y && noVar v a && noVar v b
+  -- ★ a record band reads all three of its index expressions (`GExpr.recBand`, §7).
+  | .recBand lo hi st => noVar v lo && noVar v hi && noVar v st
 
 /-- Binding a variable that `e` does not mention leaves `e`'s value unchanged. -/
 theorem eval_cons_of_noVar {v : String} {e : GExpr} (h : noVar v e = true)
@@ -327,6 +329,9 @@ theorem eval_cons_of_noVar {v : String} {e : GExpr} (h : noVar v e = true)
   | idx n i ih =>
       simp only [noVar] at h
       simp [GExpr.eval, ih h]
+  | recBand lo hi st ihlo ihhi ihst =>
+      simp only [noVar, Bool.and_eq_true] at h
+      simp [GExpr.eval, ihlo h.1.1, ihhi h.1.2, ihst h.2]
 
 /-! ## Step 1 — the DESCENDING loop rule (`forRangeDown`).
 

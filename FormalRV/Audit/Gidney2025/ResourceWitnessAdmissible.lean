@@ -94,17 +94,23 @@ theorem gAdmDefs_is_gDefs : gAdmDefs = gDefs := rfl
 
 /-! ## §2 HOW MANY CONJUNCTS THERE ARE, AND WHAT IS NOT AMONG THEM
 
-⚠ THE COUNT IS A GUARD, NOT DECORATION.  "44" appears in `ResourceProof.lean` §33f's docstring and
-in the prober's verdict line, and in both places it is PROSE.  Here it is the parse. -/
+⚠ THE COUNT IS A GUARD, NOT DECORATION.  The number also appears in `ResourceProof.lean` §33f's
+docstring and in the prober's verdict line, and in both places it is PROSE.  Here it is the parse
+-- which is why THIS line, and only this line, went red when the `.prog` gained four clauses. -/
 
 /-- leaves of the `∧` spine of a parsed proposition. -/
 def andLeaves : SProp' → Nat
   | .and l r => andLeaves l + andLeaves r
   | _        => 1
 
-/-- ★★★ **`spec gidney2025`'s `requires` HAS EXACTLY 44 CONJUNCTS.**  Add one and §4/§5 below stop
-    matching; delete one and this line goes red on its own. -/
-theorem gidney2025_requires_has_44_conjuncts : andLeaves gAdmTopReq.requires = 44 := rfl
+/-- ★★★ **`spec gidney2025`'s `requires` HAS EXACTLY 48 CONJUNCTS.**  Add one and §4/§5 below stop
+    matching; delete one and this line goes red on its own.
+
+    ⚠ IT WAS 44 UNTIL 2026-08-30, AND THIS LINE IS HOW THE CHANGE WAS CAUGHT.  The four new ones
+    are the wire-layout clauses `dlogBase + 3*D + 1 ≤ dim`, `accBase + 3*(f+1) + 1 ≤ dim`,
+    `top + mx ≤ dim`, `top + my ≤ dim`, added to `70_Gidney2025.prog` so that the separation the
+    semantic lane consumes is STATED IN THE ARTIFACT rather than assumed in Lean. -/
+theorem gidney2025_requires_has_48_conjuncts : andLeaves gAdmTopReq.requires = 48 := rfl
 
 mutual
 /-- does a name occur as a variable / array / `define` head anywhere in an expression? -/
@@ -505,7 +511,7 @@ theorem mtruncVal :
     (by norm_num)
   rw [h]; norm_num
 
-/-- ★★★★★★ **`SProp'.holds` OF THE PARSED `requires`, AT THE WITNESS.**  All 44 conjuncts, read
+/-- ★★★★★★ **`SProp'.holds` OF THE PARSED `requires`, AT THE WITNESS.**  All 48 conjuncts, read
     off `70_Gidney2025.prog` by this module's own `qparmspec_def`, evaluated by the ONE interpreter
     (`SExpr.evalF` / `SProp'.holds`) at `gAdmCtx`.  Nothing here is transcribed.
 
@@ -618,7 +624,7 @@ theorem gidney2025_parsed_requires_is_false_at_the_cost_context :
 
 #print axioms gAdmTopReq_is_gTopReq
 #print axioms gAdmDefs_is_gDefs
-#print axioms gidney2025_requires_has_44_conjuncts
+#print axioms gidney2025_requires_has_48_conjuncts
 #print axioms gidney2025_requires_never_mentions_the_prime_arrays
 #print axioms gidney2025_mentions_detector_has_teeth
 #print axioms gAdmCtx_extends_the_column_context

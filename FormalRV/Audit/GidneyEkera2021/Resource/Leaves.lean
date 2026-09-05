@@ -104,7 +104,7 @@ theorem gExpAllMeasure_R_count_parsed (dim nm we : Nat) :
 
 /-! ## §6 ★★★★★★ **THE WELD — THE SUBJECT IS THE ELABORATED CALL, NOT A LOOK-ALIKE**
 
-⚠⚠⚠ **`MeasAdderGadgets.lean` §7 IS A RETRACTION** of exactly the mistake this section avoids: a
+⚠⚠⚠ **`FormalRV.Examples.MeasAdder.Gadgets.lean` §7 IS A RETRACTION** of exactly the mistake this section avoids: a
 genuine `SpecCost` proved for a HAND-BUILT `⨾`-composite and advertised as a gadget's column.  The
 refutation turned on FUEL — the fuel triple the hand-built term used cannot arise from any
 elaboration of the gadget.
@@ -199,7 +199,7 @@ theorem hadamards_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
         (Circ.H (GExpr.add (.lit (baseE.eval eenv aenv)) (.var "i"))))
       (nE.eval eenv aenv - 0)).costN? 0 lenv aenv = _
   rw [Nat.sub_zero, hnE]
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_unrollAsc_const lenv aenv 0
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_const lenv aenv 0
     { cliff := 1 } (fun k => rfl) _) ?_
   simp only [Option.some_inj, hadamardsCost, Cost.mk.injEq]
   and_intros <;> omega
@@ -237,7 +237,7 @@ theorem copyWindowTo_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
                  (GExpr.add (.lit (addrBaseE.eval eenv aenv)) (.var "i"))))
       (wE.eval eenv aenv - 0)).costN? 0 lenv aenv = _
   rw [Nat.sub_zero, hwE]
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_unrollAsc_const lenv aenv 0
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_const lenv aenv 0
     { cliff := 1 } (fun k => rfl) _) ?_
   simp only [Option.some_inj, copyWindowCost, Cost.mk.injEq]
   and_intros <;> omega
@@ -274,7 +274,7 @@ theorem gExpAllMeasure_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
               (Circ.X (GExpr.add (.lit (expWireE.eval eenv aenv)) (.var "g")))))))
       (numMultsE.eval eenv aenv * wExpE.eval eenv aenv - 0)).costN? 0 lenv aenv = _
   rw [Nat.sub_zero, hM]
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_unrollAsc_const lenv aenv 0
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_const lenv aenv 0
     { cliff := 2, meas := 1 } (fun k => rfl) _) ?_
   simp only [Option.some_inj, expMeasCost, Cost.mk.injEq]
   and_intros <;> omega

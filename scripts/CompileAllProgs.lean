@@ -27,30 +27,21 @@ import FormalRV.QParamSpec.Core.SourceLoad
 import FormalRV.QParamPPM.Render
 import FormalRV.QParamPPM.File
 import FormalRV.Descent.CoherentPPM
+import FormalRV.QParamSpecPPM.SourceSpecs
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamSpec.Core
 open FormalRV.QParamPPM
 
-/-- Every `.prog` in the tree.  ⚠ Written out rather than globbed so that a file DISAPPEARING is a
-visible change to this list, not a silently shorter report. -/
+/-- Every `.prog` in the tree, via the one corpus list.
+
+⚠⚠ IT WAS WRITTEN OUT HERE, sixteen paths, "so that a file DISAPPEARING is a visible change to this
+list, not a silently shorter report".  That reasoning is right about deletion and blind to
+ADDITION — and addition is the direction this corpus moves: `80_CainXu2026` and the whole `9x`
+Pauli ladder were in the tree, in the emitter, and absent from this census.  `corpusUnits` sits
+beside `srcOf`/`dstOf`, so a program reaches the emitter and every gate at once. -/
 def allProgs : List String :=
-  [ "FormalRV/QParamSpec/Corpus/Primer/01_primer.prog"
-  , "FormalRV/QParamSpec/Corpus/DJ/10_DJ.prog"
-  , "FormalRV/QParamSpec/Corpus/Grover/20_Grover.prog"
-  , "FormalRV/Arithmetic/MeasuredAdder/30_MeasAdder.prog"
-  , "FormalRV/QParamSpec/Corpus/Lookup/40_Lookup.prog"
-  , "FormalRV/QParamSpec/Corpus/Shor/50_Shor.prog"
-  , "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog"
-  , "FormalRV/Audit/Gidney2025/70_Gidney2025.prog"
-  , "FormalRV/Arithmetic/Adder/cuccaro.prog"
-  , "FormalRV/Arithmetic/Adder/gidney.prog"
-  , "FormalRV/Arithmetic/ModMult/modmult.prog"
-  , "Exercise/programs/DJ.prog"
-  , "Exercise/programs/Grover.prog"
-  , "Exercise/programs/Lookup.prog"
-  , "Exercise/programs/MeasAdder.prog"
-  , "Exercise/programs/Shor.prog" ]
+  FormalRV.QParamSpecPPM.SourceSpecs.corpusUnits.map FormalRV.QParamSpecPPM.SourceSpecs.srcOf
 
 structure Row where
   name    : String
@@ -129,6 +120,13 @@ def main : IO Unit := do
   let ok := rows.filter (fun r => r.verdict == "OK")
   IO.println ""
   IO.println s!"COMPILED {ok.length}/{rows.length}"
+  -- ⚠⚠ THIS CENSUS DOES NOT RUN THE CONTROL PRE-PASS, AND THE EMITTER DOES.  A `Shor` row reads
+  --   BLOCKED here because `toQParamPPMAST` refuses `ctrl` over a gadget call AS WRITTEN;
+  --   `scripts/EmitQppmExamples.lean` runs `elimCtrlG` + `ctlClose` first and emits both Shor units
+  --   (46 gadgets, 4 calls, 22 loops -- not inlined).  Do not read BLOCKED here as a missing
+  --   artifact: this is a census of the RAW compiler, not of what ships.
+  IO.println "  (raw compiler.  The emitter runs the control pre-pass and compiles 22/22 --"
+  IO.println "   see scripts/EmitQppmExamples.lean and FormalRV/Audit/Vanilla/CtrlDescend.lean.)"
   -- ★ the failures, grouped by the stage that refused — a list of names is not a diagnosis
   let bad := rows.filter (fun r => r.verdict != "OK")
   if !bad.isEmpty then

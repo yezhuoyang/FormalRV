@@ -1,42 +1,21 @@
 /-
-  FormalRV.Audit.Gidney2025.Semantic.VentCorrect — `ventCorrectAt`, the deferred-phase vent.
+# Gidney2025 deferred-phase vent
 
-      gadget ventCorrectAt[q: …, c: …](mBase, stride, width, tgtBase, tgtStride):
-        for 0 ≤ b < width:
-          when c[mBase + stride*b]:
-            Z(tgtBase + tgtStride*b)
+The actual parsed call is a loop of classically controlled Z gates. Its prepared quantum row
+is proved through the common Hoare range rule. The current source names only the target in
+`assumes`; its `requires` record read is evaluated from `Ctx.regs`, independently of the
+physical state. The prepared row therefore does not establish context/record agreement.
 
-      ensures  {{ (-1)^popCountBelow(width, bitAnd(width, mr, y))
-                  * |y⟩_q[tgtBase, tgtBase + tgtStride*width : tgtStride) }}
-
-  ★ THE UNIT APPLIES A PHASE AND MOVES NO AMPLITUDE.  `Z(q)` is `Circ.Rz q (.lit 0)`
-  (`GateLang.lean:482`), so every cell is a CLASSICALLY-CONTROLLED DIAGONAL gate: on a basis state
-  the branch is deterministic and the gate multiplies by `±1`.  The register comes back exactly
-  where it started.
-
-  ⚠⚠ **AND THAT IS WHY THE ROW IS NOT THE WHOLE SPEC.**  `specTriple` compares DENSITY matrices,
-  in which a unit scalar cancels against its own conjugate (`CorpusForget.unit_smul_pure`) — so the
-  `(-1)^popCount(mr & y)` the `ensures` names is INVISIBLE to it.  §5 proves the row; §6 proves the
-  PHASE ITSELF, on the vector, where it is visible.  Reporting only the row would be reporting
-  half the block.
-
-  ★★ NUMERICALLY VALIDATED BEFORE ANY OF IT WAS PROVED, per the standing rule that a spec may be
-  wrong: 334 admissible settings × 2,176 `(mr, y)` states, simulating `Com.meas`'s own two-Kraus
-  semantics — 0 mismatches on all three claims (state unchanged; phase `= (-1)^pc(mr & y)`; the
-  `satisfiesKetStab` obligation itself).  FIVE MUTATION CONTROLS all reject: phase `(-1)^pc(mr)`
-  (692), `(-1)^pc(mr|y)` (1,088), no phase at all (692), `ensures |y XOR 1⟩` (2,176), and an
-  off-by-one on the target wire (296).
-
-  ⚠ THE `recBase` PIN IS LOAD-BEARING, not boilerplate.  `Band.wires` prepends `c.recBase` to a
-  `Space.c` band while `Circ.toBaseCom`'s `.cif` arm reads the record index UNSHIFTED, so without
-  `recBase = 0` the `assumes` and the circuit name different wires.  Same pin `mzDescending`'s
-  Born column needs, for the same reason.
-
-  No `sorry`, no `axiom`, no `native_decide`.
+A unit global scalar cancels in the density matrix. The separate vector theorem
+`ventCorrectAt_phase` retains an explicit record assignment and proves the phase of that
+assignment. It is not a universal coherent-state or feed-forward specification theorem.
 -/
 import FormalRV.Audit.Gidney2025.SemanticProof
-import FormalRV.QParamSpec.Corpus.ForgetBasis
-import FormalRV.QParamSpec.Corpus.StridedBand
+import FormalRV.QParamSpec.Basis.ForgetBasis
+import FormalRV.QParamSpec.Basis.StridedBand
+import FormalRV.QParamSpec.Basis.MxLCFold
+import FormalRV.QParamSpec.Hoare.Parsed
+open FormalRV.QParamSpec.BasisTransport
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -48,9 +27,8 @@ open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
-open FormalRV.QParamSpec.CorpusRail
-open FormalRV.QParamSpec.CorpusForget
-open FormalRV.QParamSpec.CorpusStridedBand (wires_strided_c)
+open FormalRV.QParamSpec.BasisRail
+open FormalRV.QParamSpec.BasisForget
 open FormalRV.QParam (elabAt)
 open FormalRV.Framework.BaseCom
 open Matrix
@@ -63,9 +41,6 @@ theorem gVentReq_is_a_full_triple :
 
 /-! ## §1 THE BANDS AND THE COEFFICIENT, AS PARSED -/
 
-def vcMBand : Band :=
-  .strided .c (.var "mBase")
-    ((SExpr.var "mBase").add ((SExpr.var "stride").mul (.var "width"))) (.var "stride")
 def vcTBand : Band :=
   .strided .q (.var "tgtBase")
     ((SExpr.var "tgtBase").add ((SExpr.var "tgtStride").mul (.var "width"))) (.var "tgtStride")
@@ -78,7 +53,7 @@ def vcBound : SExpr := (SExpr.lit 2).pow (.var "width")
 theorem vc_binders : gVentReq.binders = [("mr", some vcBound), ("y", some vcBound)] := rfl
 
 theorem vc_assumes : gVentReq.assumes
-    = some { ket := .w (.tensor (.ketE (.var "mr") vcMBand) (.ketE (.var "y") vcTBand)) } := rfl
+    = some { ket := .w (.ketE (.var "y") vcTBand) } := rfl
 
 theorem vc_ensures : gVentReq.ensures
     = some { ket := .smul vcPhase (.w (.ketE (.var "y") vcTBand)) } := rfl
@@ -95,23 +70,9 @@ noncomputable def vcAngle : ℝ := -(Real.pi / (2 : ℝ) ^ (0 : Nat))
 noncomputable def vcCell (dim mB st tB tS k : Nat) : BaseCom dim :=
   Com.meas (mB + st * k) (Com.embedU (BaseUCom.Rz vcAngle (tB + tS * k))) Com.cskip
 
-/-- ⚠ THE CHAIN IS DEFINED HERE, NOT IMPORTED — `QParam.ExC.comChain` would do, but
-`ExC_MeasCif` imports `Ex3_MeasUncompute`, one of the ~300 pre-existing broken files.  Same call
-`MzOutcomes.lean` made, for the same reason. -/
-noncomputable def vcChain (dim mB st tB tS : Nat) : Nat → BaseCom dim
-  | 0     => Com.cskip
-  | n + 1 => Com.useq (vcChain dim mB st tB tS n) (vcCell dim mB st tB tS n)
-
-theorem toBaseCom_vcChain (dim mB st tB tS : Nat) (venv : List (String × Nat))
-    (cell : Nat → Circ)
-    (hcell : ∀ k, (cell k).toBaseCom [] dim venv 0 = some (vcCell dim mB st tB tS k)) :
-    ∀ n, (FormalRV.QParam.unrollAsc cell n).toBaseCom [] dim venv 0
-        = some (vcChain dim mB st tB tS n)
-  | 0     => rfl
-  | n + 1 => by
-      rw [FormalRV.QParam.unrollAsc_succ]
-      simp only [Circ.toBaseCom, toBaseCom_vcChain dim mB st tB tS venv cell hcell n,
-        hcell n, vcChain]
+/-- The vent reuses the existing ascending command loop. -/
+noncomputable abbrev vcChain (dim mB st tB tS : Nat) : Nat → BaseCom dim :=
+  FormalRV.QParam.ExE.comAsc (vcCell dim mB st tB tS)
 
 set_option maxHeartbeats 1000000 in
 /-- ★★★★★ **`ventCorrectAt` LOWERS TO `vcChain`** — off the `.prog`, not off a transcription. -/
@@ -130,7 +91,8 @@ theorem ventCorrectAt_lower (dim mB st width tB tS F : Nat) (env venv : List (St
               (GExpr.lit 0))))
         (width - 0) := rfl
   rw [h, Nat.sub_zero]
-  refine toBaseCom_vcChain dim mB st tB tS venv _ (fun k => ?_) width
+  rw [vcChain, FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
+  refine toBaseCom_unrollAsc [] dim venv 0 _ (vcCell dim mB st tB tS) (fun k => ?_) width
   show Circ.toBaseCom [] dim
       (Circ.cif (GExpr.lit (mB + st * (0 + k)))
         (Circ.Rz (GExpr.lit (tB + tS * (0 + k))) (GExpr.lit 0))) venv 0 = _
@@ -139,13 +101,13 @@ theorem ventCorrectAt_lower (dim mB st width tB tS F : Nat) (env venv : List (St
 /-! ## §3 THE CHANNEL — a classically-controlled DIAGONAL gate fixes a basis state
 
 Both branches of the `Com.meas` land on the same state: the `1` branch applies an `Rz`, which is
-diagonal (`CorpusForget.c_eval_rz_pure`), and the `0` branch is `cskip`. -/
+diagonal (`BasisForget.c_eval_rz_pure`), and the `0` branch is `cskip`. -/
 
 theorem vcCell_pure (dim mB st tB tS k : Nat) (hm : mB + st * k < dim) (ht : tB + tS * k < dim)
     (f : BasisFn) :
     c_eval (vcCell dim mB st tB tS k) (pureOf dim f) = pureOf dim f := by
   show c_eval (Com.meas (mB + st * k) _ Com.cskip) (pureOf dim f) = _
-  rw [FormalRV.QParamSpec.CorpusMeasBasis.c_eval_meas_pure dim (mB + st * k) hm _ _ f]
+  rw [FormalRV.QParamSpec.BasisMeasBasis.c_eval_meas_pure dim (mB + st * k) hm _ _ f]
   by_cases hf : f (mB + st * k)
   · rw [if_pos hf]
     exact c_eval_rz_pure dim (tB + tS * k) ht vcAngle f
@@ -156,52 +118,24 @@ theorem vcCell_pure (dim mB st tB tS k : Nat) (hm : mB + st * k < dim) (ht : tB 
 theorem vcChain_pure (dim mB st tB tS N : Nat)
     (hm : ∀ k, k < N → mB + st * k < dim) (ht : ∀ k, k < N → tB + tS * k < dim) :
     ∀ W, W ≤ N → ∀ f : BasisFn,
-      c_eval (vcChain dim mB st tB tS W) (pureOf dim f) = pureOf dim f
-  | 0,     _,  _ => rfl
-  | W + 1, hW, f => by
-      show c_eval (vcCell dim mB st tB tS W)
-        (c_eval (vcChain dim mB st tB tS W) (pureOf dim f)) = _
-      rw [vcChain_pure dim mB st tB tS N hm ht W (by omega) f,
-        vcCell_pure dim mB st tB tS W (hm W (by omega)) (ht W (by omega)) f]
+      c_eval (vcChain dim mB st tB tS W) (pureOf dim f) = pureOf dim f := by
+  intro W hW f
+  have h := FormalRV.QParamSpec.Hoare.Triple.range (vcCell dim mB st tB tS)
+    (fun _ ρ ↦ ρ = pureOf dim f) W (fun k hk ↦
+      FormalRV.QParamSpec.Hoare.Triple.exactState
+        (vcCell_pure dim mB st tB tS k (hm k (by omega)) (ht k (by omega)) f))
+  rw [← FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl] at h
+  exact h _ rfl
 
-/-! ## §4 THE TWO ASSIGNMENTS
+/-! ## Basis assignments used by the prepared row and separate phase calculation -/
 
-`assumes` writes the record band with `mr` and the target band with `y`; `ensures` names only the
-target band, so its `toVec` pads the record band with `|0⟩`.  They agree exactly on the target
-band — which is precisely what `forgetRest_pure_congr` asks for. -/
-
+/-- An explicit record/target assignment for the vector-phase theorem. -/
 noncomputable def vcIn (mB st tB tS width mr y : Nat) : BasisFn :=
   writeBits (strideWires tB tS width) y
     (writeBits (strideWires mB st width) mr (fun _ => false))
 
 noncomputable def vcOut (tB tS width y : Nat) : BasisFn :=
   writeBits (strideWires tB tS width) y (fun _ => false)
-
-/-- ★★★★★ **THE TWO AGREE OUTSIDE THE REST-BAND.**  Two cases and no more: a wire the `ensures`
-NAMES carries bit `j` of `y` on both sides, and a wire beyond `dim` is untouched by either — the
-`requires` puts BOTH bands strictly inside `[0, dim)`. -/
-theorem vcIn_eq_vcOut_off (dim mB st tB tS width mr y : Nat) (htS : 0 < tS)
-    (hm : ∀ k, k < width → mB + st * k < dim) (ht : ∀ k, k < width → tB + tS * k < dim) :
-    ∀ w, w ∉ restWires dim (strideWires tB tS width) →
-      vcIn mB st tB tS width mr y w = vcOut tB tS width y w := by
-  intro w hw
-  by_cases hlt : w < dim
-  · -- inside `[0,dim)` and outside the rest-band ⇒ the `ensures` NAMES `w`
-    have hmem : w ∈ strideWires tB tS width :=
-      mem_of_not_mem_restWires dim _ w hlt hw
-    obtain ⟨j, hj, rfl⟩ : ∃ j, j < width ∧ w = tB + tS * j := by
-      simp only [strideWires, List.mem_map, List.mem_range] at hmem
-      obtain ⟨j, hj, hje⟩ := hmem
-      exact ⟨j, hj, hje.symm⟩
-    rw [vcIn, vcOut, writeBits_stride_at tB tS _ htS width _ j hj,
-      writeBits_stride_at tB tS _ htS width _ j hj]
-  · -- beyond `dim`: neither band reaches it
-    have hnt : ∀ i, i < width → tB + tS * i ≠ w := fun i hi he => hlt (he ▸ ht i hi)
-    have hnm : ∀ i, i < width → mB + st * i ≠ w := fun i hi he => hlt (he ▸ hm i hi)
-    rw [vcIn, vcOut,
-      writeBits_stride_off tB tS _ width _ w (fun i hi he => hnt i hi he.symm),
-      writeBits_stride_off tB tS _ width _ w (fun i hi he => hnt i hi he.symm),
-      writeBits_stride_off mB st _ width _ w (fun i hi he => hnm i hi he.symm)]
 
 /-! ## §5 ★★★★★★★ THE ROW -/
 
@@ -225,92 +159,73 @@ theorem vcPhase_unit (de : DefEnv) (F : Nat) (c : Ctx) :
   rw [hev, hneg]
   exact neg_one_zpow_unit _
 
-set_option maxHeartbeats 2000000 in
-/-- ★★★★★★★ **`70_Gidney2025`'s `ventCorrectAt` MEETS ITS `specTriple`.**  At every base, stride,
-width and slot the block's `requires` admits, the target band comes back holding `y`.
-
-⚠ THE `ensures`'s PHASE IS NOT VERIFIED BY THIS THEOREM — `specTriple` is a density-matrix
-statement and cannot see a unit scalar.  `ventCorrectAt_phase` (§6) is that half. -/
-theorem ventCorrectAt_correct (F : Nat) (c : Ctx) (dim mB st width tB tS : Nat)
-    (hMLo : ∀ a b : ℂ, SExpr.evalF gDefs F ((c.withVar "mr" a).withVar "y" b)
-        (SExpr.var "mBase") = (mB : ℂ))
-    (hMHi : ∀ a b : ℂ, SExpr.evalF gDefs F ((c.withVar "mr" a).withVar "y" b)
-        ((SExpr.var "mBase").add ((SExpr.var "stride").mul (.var "width")))
-          = ((mB + st * width : Nat) : ℂ))
-    (hMSt : ∀ a b : ℂ, SExpr.evalF gDefs F ((c.withVar "mr" a).withVar "y" b)
-        (SExpr.var "stride") = (st : ℂ))
+/-- The current parsed vent row, on its explicitly prepared target input.
+The source stores the record read in `requires`; the quantum input does not prepare records.
+This density contract cannot observe its global scalar. `ventCorrectAt_phase` below retains
+an explicit record assignment for the separate vector-phase calculation. -/
+theorem ventCorrectAt_prepared (F : Nat) (c : Ctx) (dim mB st width tB tS : Nat)
     (hTLo : ∀ a b : ℂ, SExpr.evalF gDefs F ((c.withVar "mr" a).withVar "y" b)
-        (SExpr.var "tgtBase") = (tB : ℂ))
+      (SExpr.var "tgtBase") = (tB : ℂ))
     (hTHi : ∀ a b : ℂ, SExpr.evalF gDefs F ((c.withVar "mr" a).withVar "y" b)
-        ((SExpr.var "tgtBase").add ((SExpr.var "tgtStride").mul (.var "width")))
-          = ((tB + tS * width : Nat) : ℂ))
+      ((SExpr.var "tgtBase").add ((SExpr.var "tgtStride").mul (.var "width")))
+        = ((tB + tS * width : Nat) : ℂ))
     (hTSt : ∀ a b : ℂ, SExpr.evalF gDefs F ((c.withVar "mr" a).withVar "y" b)
-        (SExpr.var "tgtStride") = (tS : ℂ))
-    (hMV : ∀ a b : Nat, toN (SExpr.evalF gDefs F
-        ((c.withVar "mr" ((a : Nat) : ℂ)).withVar "y" ((b : Nat) : ℂ)) (SExpr.var "mr")) = a)
+      (SExpr.var "tgtStride") = (tS : ℂ))
     (hYV : ∀ a b : Nat, toN (SExpr.evalF gDefs F
-        ((c.withVar "mr" ((a : Nat) : ℂ)).withVar "y" ((b : Nat) : ℂ)) (SExpr.var "y")) = b)
-    (hRec : ∀ a b : ℂ, ((c.withVar "mr" a).withVar "y" b).recBase = 0)
-    -- the `requires`, VERBATIM
-    (hst : 0 < st) (htS : 0 < tS)
-    (hm : ∀ k, k < width → mB + st * k < dim) (ht : ∀ k, k < width → tB + tS * k < dim)
-    -- ⚠ THE CROSS-INDEX SEPARATION IS **NOT** USED BY THIS COLUMN, and that is a finding, not an
-    -- omission: `70_Gidney2025.prog`'s own comment says an overlap cannot falsify the `ensures`
-    -- (it makes the `assumes` UNSATISFIABLE instead), and the proof below bears that out — the
-    -- target band's write is the OUTER one in `basisOf`, so it wins on any shared wire and the
-    -- state column holds either way.  It is carried here so the row states the `requires` it was
-    -- written against.
-    (_hdisj : ∀ i j, i < width → j < width → tB + tS * i ≠ mB + st * j) :
-    specTriple gVentReq gDefs F c dim (vcChain dim mB st tB tS width) := by
-  show underBinders gDefs F gVentReq.binders c _
+      ((c.withVar "mr" ((a : Nat) : ℂ)).withVar "y" ((b : Nat) : ℂ))
+      (SExpr.var "y")) = b)
+    (htS : 0 < tS)
+    (hm : ∀ k, k < width → mB + st * k < dim)
+    (ht : ∀ k, k < width → tB + tS * k < dim) :
+    underBinders gDefs F gVentReq.binders c (fun cc ↦
+      FormalRV.QParamSpec.Hoare.PreparedAt gVentReq gDefs F cc dim
+        (vcChain dim mB st tB tS width)) := by
   rw [vc_binders]
   intro mr _ y _
-  set c'' : Ctx := (c.withVar "mr" ((mr : Nat) : ℂ)).withVar "y" ((y : Nat) : ℂ) with hc''
-  -- the two bands, as wire lists
-  have hMw : Band.wires gDefs F c'' vcMBand = strideWires mB st width := by
-    refine wires_strided_c gDefs F c'' _ _ _ mB (mB + st * width) st width
-      (hMLo _ _) (hMHi _ _) (hMSt _ _) hst ?_ (hRec _ _)
-    rw [show mB + st * width - mB + st - 1 = st * width + st - 1 from by omega]
-    exact stride_cells width st hst
-  have hTw : Band.wires gDefs F c'' vcTBand = strideWires tB tS width := by
-    rw [vcTBand, FormalRV.QParamSpec.CorpusRail.wires_strided_q gDefs F c'' _ _ _
-      tB (tB + tS * width) tS (hTLo _ _) (hTHi _ _) (hTSt _ _) htS,
+  set cc : Ctx := (c.withVar "mr" ((mr : Nat) : ℂ)).withVar "y" ((y : Nat) : ℂ)
+  apply (FormalRV.QParamSpec.Hoare.preparedAt_iff_runPost gVentReq gDefs F cc dim _ rfl).mpr
+  have hTw : Band.wires gDefs F cc vcTBand = strideWires tB tS width := by
+    rw [vcTBand, wires_strided_q gDefs F cc _ _ _ tB (tB + tS * width) tS
+      (hTLo _ _) (hTHi _ _) (hTSt _ _) htS,
       show tB + tS * width - tB + tS - 1 = tS * width + tS - 1 from by omega,
       stride_cells width tS htS]
-  -- ⚠ THE PINS ARE STATED AT THE EXPANDED RECORD; `set` folded the goal to `c''`.  Specialise
-  --   once rather than unfolding `c''` back out at every use — the same step `CxCascade` needs.
-  have hMVc : toN (SExpr.evalF gDefs F c'' (SExpr.var "mr")) = mr := by rw [hc'']; exact hMV mr y
-  have hYVc : toN (SExpr.evalF gDefs F c'' (SExpr.var "y")) = y := by rw [hc'']; exact hYV mr y
-  -- the two assignments
-  have hpre : basisOf gDefs F c''
-      (.tensor (.ketE (.var "mr") vcMBand) (.ketE (.var "y") vcTBand)) (fun _ => false)
-      = vcIn mB st tB tS width mr y := by
-    simp only [basisOf, hMw, hTw, hMVc, hYVc, vcIn]
-  have hpost : basisOf gDefs F c'' (.ketE (.var "y") vcTBand) (fun _ => false)
-      = vcOut tB tS width y := by
-    simp only [basisOf, hTw, hYVc, vcOut]
-  show satisfiesKetStab gDefs F c'' dim (Ket.smul vcPhase (.w (.ketE (.var "y") vcTBand)))
-      (c_eval (vcChain dim mB st tB tS width)
-        (Ket.toVec gDefs F c'' dim (.w (.tensor (.ketE (.var "mr") vcMBand)
-          (.ketE (.var "y") vcTBand)))
-        * (Ket.toVec gDefs F c'' dim (.w (.tensor (.ketE (.var "mr") vcMBand)
-          (.ketE (.var "y") vcTBand))))ᴴ))
-  -- the input state, as a basis density matrix
-  rw [toVec_of_isBasis gDefs F c'' dim _ rfl, hpre]
-  show forgetRest dim (restWires dim (Ket.wires gDefs F c''
-      (Ket.smul vcPhase (.w (.ketE (.var "y") vcTBand)))))
-      (c_eval (vcChain dim mB st tB tS width) (pureOf dim (vcIn mB st tB tS width mr y)))
-    = forgetRest dim (restWires dim (Ket.wires gDefs F c''
-      (Ket.smul vcPhase (.w (.ketE (.var "y") vcTBand)))))
-      (Ket.toVec gDefs F c'' dim (Ket.smul vcPhase (.w (.ketE (.var "y") vcTBand)))
-        * (Ket.toVec gDefs F c'' dim (Ket.smul vcPhase (.w (.ketE (.var "y") vcTBand))))ᴴ)
-  rw [vcChain_pure dim mB st tB tS width hm ht width (le_refl width) _,
-    show Ket.wires gDefs F c'' (Ket.smul vcPhase (.w (.ketE (.var "y") vcTBand)))
-      = strideWires tB tS width from hTw,
-    toVec_smul, toVec_of_isBasis gDefs F c'' dim _ rfl, hpost,
-    unit_smul_pure _ (vcPhase_unit gDefs F c'') _]
-  exact forgetRest_pure_congr dim _ (restWires_lt dim _) _ _
-    (vcIn_eq_vcOut_off dim mB st tB tS width mr y htS hm ht)
+  have hYVc : toN (SExpr.evalF gDefs F cc (SExpr.var "y")) = y := hYV mr y
+  have hb : basisOf gDefs F cc (.ketE (.var "y") vcTBand) (fun _ ↦ false)
+      = vcOut tB tS width y := by simp only [basisOf, hTw, hYVc, vcOut]
+  show satisfiesKetStab gDefs F cc dim (Ket.smul vcPhase (.w (.ketE (.var "y") vcTBand)))
+    (c_eval (vcChain dim mB st tB tS width)
+      (Ket.toVec gDefs F cc dim (.w (.ketE (.var "y") vcTBand)) *
+        (Ket.toVec gDefs F cc dim (.w (.ketE (.var "y") vcTBand)))ᴴ))
+  apply satisfiesKetStab_of_eq
+  rw [toVec_of_isBasis gDefs F cc dim _ rfl, hb,
+    toVec_smul, toVec_of_isBasis gDefs F cc dim _ rfl, hb,
+    unit_smul_pure _ (vcPhase_unit gDefs F cc) _]
+  exact vcChain_pure dim mB st tB tS width hm ht width (le_refl width) _
+
+/-- Actual source lowering and the current parsed prepared-input row share one command. -/
+theorem ventCorrectAt_prepared_parsedCall (F : Nat) (c : Ctx) (dim mB st width tB tS : Nat)
+    (hTLo : ∀ a b : ℂ, SExpr.evalF gDefs F ((c.withVar "mr" a).withVar "y" b)
+      (SExpr.var "tgtBase") = (tB : ℂ))
+    (hTHi : ∀ a b : ℂ, SExpr.evalF gDefs F ((c.withVar "mr" a).withVar "y" b)
+      ((SExpr.var "tgtBase").add ((SExpr.var "tgtStride").mul (.var "width")))
+        = ((tB + tS * width : Nat) : ℂ))
+    (hTSt : ∀ a b : ℂ, SExpr.evalF gDefs F ((c.withVar "mr" a).withVar "y" b)
+      (SExpr.var "tgtStride") = (tS : ℂ))
+    (hYV : ∀ a b : Nat, toN (SExpr.evalF gDefs F
+      ((c.withVar "mr" ((a : Nat) : ℂ)).withVar "y" ((b : Nat) : ℂ))
+      (SExpr.var "y")) = b)
+    (htS : 0 < tS)
+    (hm : ∀ k, k < width → mB + st * k < dim)
+    (ht : ∀ k, k < width → tB + tS * k < dim)
+    (G : Nat) (env venv : List (String × Nat)) :
+    ∃ C : BaseCom dim,
+      (elabAt gGadgets [] (G + 5) env
+        (Circ.call "ventCorrectAt" [.lit mB, .lit st, .lit width, .lit tB, .lit tS]
+          MapExpr.idM)).toBaseCom [] dim venv 0 = some C ∧
+      underBinders gDefs F gVentReq.binders c (fun cc ↦
+        FormalRV.QParamSpec.Hoare.PreparedAt gVentReq gDefs F cc dim C) :=
+  ⟨_, ventCorrectAt_lower dim mB st width tB tS G env venv,
+    ventCorrectAt_prepared F c dim mB st width tB tS hTLo hTHi hTSt hYV htS hm ht⟩
 
 /-! ## §6 ★★★★★★ THE PHASE ITSELF — the half `specTriple` cannot see
 
@@ -468,20 +383,9 @@ that read the `ensures` as a bare writer would be proving a different, weaker st
 theorem vc_ensures_is_not_a_bare_writer :
     (gVentReq.ensures.map (fun a => (Assertion.asWriter a).isSome)) = some false := rfl
 
-/-- CONTROL.  The `assumes` names BOTH bands — dropping the record band would make the `when`
-reads unconstrained and the phase claim meaningless. -/
-theorem vc_assumes_names_both_bands :
-    gVentReq.assumes.map (fun a => a.ket)
-      = some (.w (.tensor (.ketE (.var "mr") vcMBand) (.ketE (.var "y") vcTBand))) := rfl
-
-/-- CONTROL.  §4's separation is real: at a coinciding wire the two assignments would have to
-carry `mr`'s bit and `y`'s bit at once.  Exhibited concretely — `vcIn` and `vcOut` DIFFER on a
-record wire, so §4's restriction to `w ∉ restWires` is not decoration. -/
-theorem vcIn_ne_vcOut_on_the_record_band :
-    vcIn 0 1 8 1 1 1 0 ≠ vcOut 8 1 1 0 := by
-  intro h
-  have h0 : (vcIn 0 1 8 1 1 1 0) 0 = (vcOut 8 1 1 0) 0 := by rw [h]
-  simp [vcIn, vcOut, strideWires, writeBits, setAt] at h0
+/-- The source's quantum input names the target only; records are numeric requirements. -/
+theorem vc_assumes_names_only_target :
+    gVentReq.assumes.map (fun a ↦ a.ket) = some (.w (.ketE (.var "y") vcTBand)) := rfl
 
 end AntiVacuity
 

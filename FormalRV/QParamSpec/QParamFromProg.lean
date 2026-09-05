@@ -104,7 +104,7 @@ Nothing here can prevent that. `FormalRV/QParamSpec/QParamBinding.lean` §0b car
 lane pinning each `DefEnv` to a distinguishing member of its own file, which is what makes a
 mismatch go red rather than go unnoticed. -/
 
-/-- `qparmspec_defs groverDefs from "Exercise/programs/Grover.prog"` — declare `groverDefs : DefEnv`
+/-- `qparmspec_defs groverDefs from "FormalRV/Examples/Grover/Grover.prog"` — declare `groverDefs : DefEnv`
     as the folded `define` table of that file.  Same reader, same file, same trust boundary as
     `qparmspec_def`; what is trusted is the PARSER and the `ToExpr` reflection, and nothing else. -/
 syntax (name := specTemDefs) "qparmspec_defs " ident " from " str : command

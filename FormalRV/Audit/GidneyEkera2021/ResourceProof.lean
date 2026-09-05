@@ -2,9 +2,9 @@
   FormalRV.Audit.GidneyEkera2021.ResourceProof — ★★★★★ **GE2021's `resource` COLUMN, GADGET BY
   GADGET, AND THE PAPER'S OWN ESTIMATOR AS THE OBLIGATION.**
 
-  ⚠ REBUILD MARKER 2026-08-25/b: a `.prog` edit does NOT invalidate this olean (lake does not track
-  `.prog`, and `touch` does not help — it hashes content).  After editing `60_GE2021.prog`, change
-  THIS file or every constant below silently keeps the OLD parse.
+  Lake does not track the elaborators' external `.prog` reads. After source edits, run
+  `python scripts/build_hoare.py` from the repository root to refresh reachable bindings,
+  then build this resource target normally.
 
   ## ★★★ WHAT THIS FILE IS
 
@@ -29,7 +29,7 @@
   `specCostOK` constrains **five** keys (`toffoli t clifford rot meas`); `depth`, `width`, `ops`,
   `qubits` read as `True`, which is why the `rcases` chains below end in `trivial`s.  **This file
   does NOT prove the depth, width, ops or qubit columns of anything.**  `depth` would need
-  `specLayeringOK` (`MeasAdderParsed.ma_R_depth_parsed_holds` is the worked example); the other
+  `specLayeringOK` (`FormalRV.Examples.MeasAdder.Parsed.ma_R_depth_parsed_holds` is the worked example); the other
   three have no checker in the tree.
 
   ★ THE BLOCKS DO NOT ALL DECLARE THE SAME KEYS, and the chains differ accordingly — measured off
@@ -50,9 +50,8 @@
   The 9,820 lines below were one module until 2026-08-26.  They are now seven, under
   `FormalRV/Audit/GidneyEkera2021/Resource/`, chained in the order the proofs depend on each other:
 
-    Bindings.lean    §1-§4    the `prog_env` / `qparmspec_def` bindings, the context, the parse
-                              pins and the cost witnesses.  ⚠ THE `.prog` REBUILD MARKER LIVES
-                              THERE NOW — that is the file to touch after editing `60_GE2021.prog`.
+    Bindings.lean    §1-§4    the `prog_env` / `prog_def` / `qparmspec_def` bindings, the context,
+                              the parse pins and the cost witnesses.
     Leaves.lean      §5-§7    `hadamards` `holdCtrl` `copyWindowTo` `gExpAllMeasure`, welded, plus
                               their anti-vacuity witnesses and negative controls.
     Composites.lean  §8-§13   the `gRunwayAdd` deviation and its retraction, `readout`,

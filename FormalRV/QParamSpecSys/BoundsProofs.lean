@@ -42,6 +42,7 @@
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
+import FormalRV.Core.FoldMax
 import FormalRV.QParamSpecSys.Bounds
 import FormalRV.QParamSpecSys.Laws
 import FormalRV.Verifier.ProofGate
@@ -95,16 +96,7 @@ theorem foldl_max_ge_mem {α : Type} (f : α → Nat) :
       · exact le_trans (le_max_right i (f a)) (foldl_max_ge_init f t _)
       · exact ih _ a ha'
 
-/-- …and it is the LEAST such bound. -/
-theorem foldl_max_le {α : Type} (f : α → Nat) :
-    ∀ (l : List α) (i m : Nat), i ≤ m → (∀ a ∈ l, f a ≤ m) →
-      l.foldl (fun acc x => max acc (f x)) i ≤ m := by
-  intro l
-  induction l with
-  | nil => intro i m him _; simpa using him
-  | cons a t ih =>
-      intro i m him h
-      exact ih _ m (max_le him (h a (by simp))) (fun b hb => h b (List.mem_cons_of_mem a hb))
+-- foldl_max_le: the ONE copy is FormalRV.Core.foldl_max_le (Core/FoldMax.lean); the globally-bounded shape is foldl_max_le_of_forall.
 
 /-! ### §1b. The same four, for a bare `List Nat` max-fold.  ★ §7 picks a SWEEP INSTANT as the
 largest start below `u`, and `natMax_eq_or_mem` is what says that instant is one of the starts —
@@ -530,7 +522,7 @@ theorem areaBoundAll_le_achieved (P : SysParams) (bg : Res → Nat) (cap : Res �
     (hnd : (ts.map Task.idx).Nodup) :
     areaBoundAll cap ts ≤ achievedMakespan ts := by
   simp only [areaBoundAll]
-  exact foldl_max_le _ Res.all 0 _ (Nat.zero_le _)
+  exact FormalRV.Core.foldl_max_le _ Res.all 0 _ (Nat.zero_le _)
     (fun r _ => areaBound_le_achieved P bg cap ts hf hnd r)
 
 /-- **★★★★ (T4) THE LOWER BOUND IS A LOWER BOUND.**
@@ -829,7 +821,7 @@ binds, which is the opposite of §11c and is why both halves are kept. -/
 #verify_clean foldl_mono
 #verify_clean foldl_max_ge_init
 #verify_clean foldl_max_ge_mem
-#verify_clean foldl_max_le
+#verify_clean FormalRV.Core.foldl_max_le
 #verify_clean natMax_ge_init
 #verify_clean natMax_ge_mem
 #verify_clean natMax_le

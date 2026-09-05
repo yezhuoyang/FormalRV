@@ -22,8 +22,7 @@ import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpec.QParamBinding
 import FormalRV.QParamSpec.QParamEval
 import FormalRV.QParamSpec.QParamCompose
-import FormalRV.QParamSpec.MeasAdderResource
-
+import FormalRV.Examples.MeasAdder.Resource
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 set_option maxRecDepth 8000
@@ -154,3 +153,8 @@ def ventCorrectCost (width : Nat) : Cost := { cliff := width }
 end FormalRV.Audit.Gidney2025.ResourceProof
 
 -- reparse-2026-08-29: forces lake to re-elaborate after a `.prog` edit
+
+-- reparse-2026-08-30: `gidney2025`.requires gained four wire-layout clauses (see the .prog).
+-- reparse-2026-08-30b: `lookupPP`.requires gained `ppBase + 2^a <= cb` (see the .prog).
+
+-- reparse-2026-08-30b: `.prog` comment updated (clause text unchanged).

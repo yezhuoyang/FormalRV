@@ -192,21 +192,57 @@ def commonAxis : List (PKind × Addr) → Option (PKind × List Addr)
 
 /-! ## §4. Statements. -/
 
-/-- A classical range `c[lo,hi)` — where a seam's syndrome data is stored. -/
+/-- **THE TWO CLASSICAL REGISTERS.**
+
+⚠⚠ THIS IS A REGISTER SPLIT, NOT A RENAME, AND THAT IS WHY THE TAG EXISTS.  The shipped corpus
+writes `c[…]` for BOTH a seam's syndrome (decoder input) and a logical measurement's outcome (the
+algorithm's answer) — one index space carrying two things.  The owner's naming mandate separates
+them: *"The classical bits that store syndrome must be named `syndrome[i]` … the classical bits
+storing other measurements use a different register, by default `c[i]`."*  A parser that accepted
+the new spelling without recording WHICH register it saw would have thrown the distinction away at
+the door.
+
+★ THE DEFAULT IS `.c`, so every `⟨lo, hi⟩` already in the tree still elaborates and every legacy
+  file still parses to exactly what it parsed to before. -/
+inductive CReg where
+  /-- `c[…]` — measurement outcomes, the algorithm's own answers. -/
+  | c
+  /-- `syndrome[…]` — decoder input. -/
+  | syndrome
+  deriving DecidableEq, Repr, Inhabited
+
+def CReg.spelling : CReg → String
+  | .c => "c"
+  | .syndrome => "syndrome"
+
+/-- A classical range `c[lo,hi)` or `syndrome[lo,hi)`. -/
 structure CRange where
   lo : Nat
   hi : Nat
+  /-- ★ Which register.  Defaults to `.c` so legacy anonymous constructors are unaffected. -/
+  reg : CReg := .c
   deriving DecidableEq, Repr
 
-/-- `c[0,24)` → `⟨0,24⟩`. -/
+/-- `c[0,24)` → `⟨0,24,.c⟩`;  `syndrome[0,48)` → `⟨0,48,.syndrome⟩`.
+
+⚠ A grep for `c[` cannot tell you whether a reader ACCEPTS `syndrome[` — this one did not, and
+  nothing in the tree did: the emitted `.qec` was refused at its first `extract … -> syndrome[…)`
+  with `expected extract addr rounds=n -> c[lo,hi)`. -/
 def parseCRange (s : String) : Option CRange :=
   let t := s.trim
-  if !(t.startsWith "c[" && t.endsWith ")") then none else
-  match ((t.drop 2).dropRight 1).toString.splitOn "," with
-  | [a, b] => match a.trim.toNat?, b.trim.toNat? with
-              | some lo, some hi => if lo < hi then some ⟨lo, hi⟩ else none
-              | _, _ => none
-  | _ => none
+  let tagged : Option (CReg × String) :=
+    if t.startsWith "syndrome[" then some (.syndrome, (t.drop 9).toString)
+    else if t.startsWith "c[" then some (.c, (t.drop 2).toString)
+    else none
+  match tagged with
+  | none => none
+  | some (rg, body) =>
+    if !t.endsWith ")" then none else
+    match (body.dropRight 1).splitOn "," with
+    | [a, b] => match a.trim.toNat?, b.trim.toNat? with
+                | some lo, some hi => if lo < hi then some ⟨lo, hi, rg⟩ else none
+                | _, _ => none
+    | _ => none
 
 /-- `rounds=3` → `3`. -/
 def parseRounds (s : String) : Option Nat :=

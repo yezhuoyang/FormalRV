@@ -291,7 +291,9 @@ define cxLayout(b, pb, wb, ab, dbb, az, anz, ew, rb, cw, sep, plen, we, wm, nm, 
 
 # ═══ §1  THE PROGRAM ════════════════════════════════════════════════════════════════════════════
 
-program cainxu2026[q: dim, c: recSlots]:
+# Quantum wires end at ctrlWire. Classical slots follow that quantum allocation;
+# dim bounds the combined density-state register used by the semantic proofs.
+program cainxu2026[q: ctrlWire + 1, c: recSlots]:
 
   cosetPrepFromZero(bits, cm, N, Ninv, 1, pBase, accBase, addBase) @ id()
   cosetPrepFromZero(bits, cm, N, Ninv, 0, wBase, accBase, addBase) @ id()
@@ -303,7 +305,7 @@ program cainxu2026[q: dim, c: recSlots]:
   cxModExp(wExp, wMul, W, bits, gSep, pieceLen, lgPiece, pBase, wBase, ancZone, addrZone,
            expWire, numMults, numWinMul, tSize, ctrlWire, 0) @ id()
 
-  cxIQFT(wExp, expWire, numMults, nA) @ id()
+  cxIQFT(wExp, expWire, numMults, nA, bits, gSep, pieceLen, wMul, numWinMul, ancZone, addrZone) @ id()
 
   cxExpMeasure(wExp, expWire, recBase, numMults,
                numMults*(2*numWinMul*(2^(wExp + wMul) - 1 + W + 2^((wExp + wMul)//2) - (wExp + wMul)//2 - 1 + 2^((wExp + wMul) - (wExp + wMul)//2) - ((wExp + wMul) - (wExp + wMul)//2) - 1))) @ id()
@@ -318,11 +320,32 @@ spec cainxu2026:
             ∧  0 < gSep  ∧  2 < pieceLen  ∧  gSep ≤ pieceLen
             ∧  2^lgPiece ≤ pieceLen  ∧  pieceLen < 2*2^lgPiece
             ∧  N%2 = 1  ∧  N < 2^bits  ∧  N*Ninv%2^bits = 1  ∧  Ninv < 2^bits
-            ∧  tSize = 2^W  ∧  0 < W
+            ∧  tSize = 2^(wExp + wMul)  ∧  0 < W
+            ∧  (∀ a < 2*numMults*numWinMul*tSize . T[a] < 2^W)
+            # ★★★ THE TABLE WIDTH MUST FIT THE RUNWAY'S OUTPUT LAYOUT.   [2026-09-04]
+            #
+            # ⚠⚠⚠ `0 < W` AND `tSize = 2^W` ARE NOT ENOUGH, AND THE GAP IS AN INTER-REGISTER
+            #   WRITE.  `cxUnlookup`'s leaf writes bit `W-1-j` at
+            #   `posBase + segStride*(i//segLen) + posStride*(i%segLen)` with the runway's
+            #   layout pinned by `cxLaRunwayAt`: `posBase = <reg> + pieceCount*pieceLen`,
+            #   `segLen = gSep`, `segStride = pieceLen + 1`, `posStride = 1`.  The region
+            #   that layout may use is `pieceCount*(pieceLen + 1)` wide, so the largest
+            #   position is in band exactly when `(W-1)//gSep < pieceCount(bits, gSep)`.
+            #
+            # ⚠ MEASURED, NOT ARGUED.  `bits=5, cm=1, N=Ninv=15, gSep=pieceLen=3,
+            #   lgPiece=1, wExp=wMul=1, W=8, numWinMul=numMults=6, tSize=256, nA=5, ehM=4,
+            #   ehL=1, ehD=8, recSlots=812, pBase=0, wBase=14, ancZone=28, addrZone=42,
+            #   accBase=90, addBase=95, expWire=101, recBase=107, ctrlWire=113, dim=114`
+            #   satisfies every OTHER conjunct here, and table bit 7 then targets
+            #   `14 + 6 + 4*(7//3) + 7%3 = 29 = ancZone + 1` — the first carry qubit of the
+            #   FOLLOWING QCLA.  Checking `dim` alone cannot see it: the write is inside the
+            #   program's own register file and outside the register that owns it.
+            ∧  W ≤ pieceCount(bits, gSep)*gSep
             ∧  numWinMul*wMul ≥ pieceCount(bits, gSep)*pieceLen
             ∧  numWinMul = ceilDiv(pieceCount(bits, gSep)*pieceLen, wMul)
             ∧  recSlots = measLaChain(wExp, wMul, W, numMults, numWinMul)
                           + numMults*wExp + regWidth(bits, gSep, pieceLen)
+            ∧  ctrlWire + 1 + recSlots ≤ dim
             ∧  2 ≤ ehM  ∧  ehD < 2^ehM
             ∧  nA = ehL + ehM  ∧  numMults*wExp - nA = ehL
             ∧  4*N ≤ ehD*ehD
@@ -337,18 +360,9 @@ spec cainxu2026:
                ⊗ |0⟩_q[addrZone, addrZone + numWinMul*zoneStride(wExp, wMul))
                ⊗ |0⟩_q[accBase, accBase + bits)
                ⊗ |0⟩_q[addBase, addBase + bits + 1) }}
-  # ⚠⚠ REPAIRED 2026-08-29 -- THE LINE WAS SATISFIED BY A CIRCUIT THAT OUTPUTS ZEROS.
-  # `ehGoodPair(m,l,d,j,k) = bmodAbs(d*j + 2^m*k, 2^(l+m)) <= 2^(m-2)` is TRUE at `j = k = 0`
-  # (`bmodAbs(0,n) = 0`), so an ALL-ZEROS record is a "good pair" and `Pr[...] >= 1/8` held with
-  # probability ONE for a program that computes nothing.  MEASURED: 0 failures in 10,504 (m,l,d)
-  # settings, and `(0,0)` is the ONLY pair good for EVERY `d` -- so it was the only hole.
-  # ★ THE ADDED CONJUNCT CLOSES IT: with the first word nonzero there is NO constant pair good
-  #   for every `d` (measured at (m,l) = (4,3), (5,2), (6,3): zero universally-good pairs), so no
-  #   constant-output circuit can satisfy this line.  It is also what Ekera-Hastad needs -- a
-  #   zero first word carries no information about `d`.
-  # ⚠ THE BOUND IS UNCHANGED AT 1/8; `Pr[good] - Pr[good and j=0]` differs by `Pr[j=0]`, which is
-  #   negligible for the real distribution.  If the paper's margin is tighter than that, the
-  #   BOUND is what should move, not the conjunct.
+  # The nonzero first word excludes the all-zero record.
+  # The 1/8 bound after excluding zero has not been established for this circuit.
+  # T still lacks its modular-arithmetic contract and its required relation to Tbar.
   outcomes  Pr[ ehGoodPair(ehM, ehL, ehD,
                            c[measLaChain(wExp, wMul, W, numMults, numWinMul),
                              measLaChain(wExp, wMul, W, numMults, numWinMul) + nA),
@@ -1405,9 +1419,47 @@ gadget cxIQFTRead[q: expWire + (m + 1)*wExp](wExp, expWire, m, nA):
         Rz(expWire + m*wExp + i, m*wExp + i - u)
     H(expWire + m*wExp + i)
 
-gadget cxIQFT[q: expWire + numMults*wExp](wExp, expWire, numMults, nA):
+# ⚠⚠ PARAMETERS ADDED 2026-08-31 — `bits, gSep, pieceLen, wMul, numWinMul, anzBase, addrZone`.
+# The BODY IS UNCHANGED and none of them appears in it: they exist so the spec below can NAME the
+# bands this gadget must leave alone.  A gadget can only promise something about a band it can
+# spell, and the frame belongs in `ensures` like every other postcondition.
+gadget cxIQFT[q: expWire + numMults*wExp](wExp, expWire, numMults, nA, bits, gSep, pieceLen, wMul, numWinMul, anzBase, addrZone):
   for 0 ≤ m < numMults:
     cxIQFTRead(wExp, expWire, m, nA) @ id()
+
+# ⚠⚠⚠ **ADDED 2026-08-31 — `cxModExp` AND `cxIQFT` WERE CALLED BY `program cainxu2026` AND
+# CARRIED NO SPEC AT ALL, so the top-level `ensures` was NOT DERIVABLE from the other 32 rows of
+# this file.  The two work bands `anzBase` and `addrZone` are touched ONLY inside `cxModExp`, and
+# nothing let `cxIQFT`/`cxExpMeasure` say they leave those bands alone.  That is a hole in the
+# SPEC LANGUAGE, not in this file: see the `preserves`/`touches` columns added the same day.
+spec cxModExp:
+  requires     0 < wExp ∧ 0 < wMul ∧ 0 < numMults ∧ 0 < numWinMul
+               ∧ 0 < gSep ∧ 2 < pieceLen ∧ gSep ≤ pieceLen
+               ∧ anzBase + regWidth(bits, gSep, pieceLen) ≤ addrZone
+               ∧ addrZone + numWinMul*zoneStride(wExp, wMul) ≤ dim
+  assumes      {{ |0⟩_q[anzBase, anzBase + regWidth(bits, gSep, pieceLen))
+                  ⊗ |0⟩_q[addrZone, addrZone + numWinMul*zoneStride(wExp, wMul)) }}
+  ensures      {{ |0⟩_q[anzBase, anzBase + regWidth(bits, gSep, pieceLen))
+                  ⊗ |0⟩_q[addrZone, addrZone + numWinMul*zoneStride(wExp, wMul)) }}
+  outcomes     none
+
+# ★★ THE FRAME, WRITTEN IN `assumes`/`ensures` LIKE EVERY OTHER POSTCONDITION.  The two work bands
+# enter clean and leave clean — `cxIQFT`'s body touches only `expWire + …`, and the `requires`
+# separation is what makes that a consequence rather than a hope.  ⚠ This block deliberately says
+# NOTHING about the exponent band: `specTriple` constrains the bands an `ensures` NAMES and is
+# silent about the rest, so a partial postcondition is sound — it is simply weaker.  The exponent
+# band's own row (the IQFT's Σ/ω output, the `gGradientPrep` idiom) is a separate obligation.
+spec cxIQFT:
+  requires     0 < wExp ∧ 0 < numMults ∧ 0 < numWinMul
+               ∧ 0 < gSep ∧ 2 < pieceLen ∧ gSep ≤ pieceLen
+               ∧ anzBase + regWidth(bits, gSep, pieceLen) ≤ addrZone
+               ∧ addrZone + numWinMul*zoneStride(wExp, wMul) ≤ expWire
+               ∧ expWire + numMults*wExp ≤ dim
+  assumes      {{ |0⟩_q[anzBase, anzBase + regWidth(bits, gSep, pieceLen))
+                  ⊗ |0⟩_q[addrZone, addrZone + numWinMul*zoneStride(wExp, wMul)) }}
+  ensures      {{ |0⟩_q[anzBase, anzBase + regWidth(bits, gSep, pieceLen))
+                  ⊗ |0⟩_q[addrZone, addrZone + numWinMul*zoneStride(wExp, wMul)) }}
+  outcomes     none
 
 gadget cxExpMeasure[q: max(expWire + numMults*wExp, recBase + numMults*wExp), c: cb + numMults*wExp](wExp, expWire, recBase, numMults, cb):
   for 0 ≤ g < numMults*wExp:

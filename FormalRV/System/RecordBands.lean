@@ -104,13 +104,13 @@ def annotateOps (d : Nat) (ops : List SysOp) : List SysOp :=
       match o.kind with
       | .measure _ =>
         let w := bandWidth d o.qubits.length
-        ({ o with writes := [⟨.lit cur, .lit w⟩] } :: acc, cur + w, pending ++ [(cur, w)])
+        ({ o with writes := [⟨.lit cur, .lit (cur + w - 1), .syndrome⟩] } :: acc, cur + w, pending ++ [(cur, w)])
       | .decodeSyndrome _ =>
         match pending with
         -- ⚠ A decode with no merge to consume is left UNANNOTATED rather than given a fabricated
         --   band.  It would mean the listing decodes syndrome nothing produced.
         | [] => (o :: acc, cur, [])
-        | (b, w) :: rest => ({ o with reads := [⟨.lit b, .lit w⟩] } :: acc, cur, rest)
+        | (b, w) :: rest => ({ o with reads := [⟨.lit b, .lit (b + w - 1), .syndrome⟩] } :: acc, cur, rest)
       | _ => (o :: acc, cur, pending)
   let (out, _, _) := ops.foldl step ([], 0, [])
   out.reverse
@@ -162,7 +162,7 @@ private def dec (n : Nat) (qs : List Nat) : SysOp :=
 
 /-- Bands as plain numbers, so the pins below need no `BEq RecordBand`. -/
 private def bands (bs : List RecordBand) : List (Nat × Nat) :=
-  bs.map (fun b => (b.base.eval (fun _ => 0), b.len.eval (fun _ => 0)))
+  bs.map (fun b => (b.base.eval (fun _ => 0), b.lenOf (fun _ => 0)))
 
 private def nth (l : List SysOp) (n : Nat) : Option SysOp := (l.drop n).head?
 

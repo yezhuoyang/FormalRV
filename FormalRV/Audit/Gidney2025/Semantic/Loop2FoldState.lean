@@ -30,10 +30,10 @@ set_option relaxedAutoImplicit false
 namespace FormalRV.Audit.Gidney2025.Loop2FoldState
 
 open FormalRV.QParamSpec.QParamSpec (BasisFn writeBits)
-open FormalRV.QParamSpec.CorpusMxLCFold (foldMap)
-open FormalRV.QParamSpec.MeasAdder (shiftMap shiftMap_id shiftMap_at shiftMap_comp)
-open FormalRV.QParamSpec.CorpusRail (strideWires)
-open FormalRV.QParamSpec.CorpusMxLCFold (foldMap_succ)
+open FormalRV.QParamSpec.BasisMxLCFold (foldMap)
+open FormalRV.Examples.MeasAdder.Spec (shiftMap shiftMap_id shiftMap_at shiftMap_comp)
+open FormalRV.QParamSpec.BasisRail (strideWires)
+open FormalRV.QParamSpec.BasisMxLCFold (foldMap_succ)
 open FormalRV.Audit.Gidney2025.ConstAdderMaps (adder_input_apply input_shiftAt)
 open FormalRV.BQAlgo (adder_input_F)
 open FormalRV.Audit.Gidney2025.ConstAdders (l2D l2P l2sMap1 l2sMap2)

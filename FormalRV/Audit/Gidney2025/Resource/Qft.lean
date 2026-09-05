@@ -78,7 +78,7 @@ theorem cost_call_head_forRange_sum_bdd {aenv : ArrEnv} (eenv lenv : VarEnv) (f 
   rw [FormalRV.QParam.elab_call_idM gGadgets aenv (f + 2) eenv hfind args hm hrev, hbody,
       show f + 2 = f + 1 + 1 from rfl, FormalRV.QParam.elab_seq,
       FormalRV.QParam.elab_forRange, hn]
-  exact FormalRV.QParamSpec.Grover.cost_seq hhd (cost_unrollAsc_sum_bdd lenv aenv 0 x nv hcell)
+  exact FormalRV.QParamSpec.BasisCostAlgebra.cost_seq hhd (cost_unrollAsc_sum_bdd lenv aenv 0 x nv hcell)
 
 /-- ★★ **A `for 1 ≤ d < B` OF `when c[…]: CX(…)` COSTS `B − 1` CLIFFORDS** — generic in all four
     index expressions, because the `cif` guard never reaches the tally. -/
@@ -91,7 +91,7 @@ theorem cif_fan_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
       show nv + 1 - (GExpr.lit 1).eval eenv aenv = nv from by
         show nv + 1 - 1 = nv
         omega]
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_unrollAsc_const lenv aenv 0
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_const lenv aenv 0
     ({ cliff := 1 } : Cost) (fun k => rfl) nv) ?_
   simp only [Option.some_inj, Cost.mk.injEq]
   and_intros <;> omega
@@ -431,14 +431,14 @@ theorem gQftMeasure_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   · show wE.eval eenv aenv - 1 = wv - 1
     rw [hwE]
   · intro k hk
-    refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq
+    refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
       (cif_fan_cost (("u", (1 : Nat) + k) :: eenv) lenv (f + 17) _ _ _ _
         (min (jg + 2) (k + 2) - 1) ?_)
-      (FormalRV.QParamSpec.Grover.cost_seq
+      (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
         (cost_embed (("u", (1 : Nat) + k) :: eenv) lenv (f + 18) _ _ _
           (gidneyAddNoCarry_elab_cost (("u", (1 : Nat) + k) :: eenv) lenv (f + 1) _ _
             MapExpr.idM rfl jg hgE))
-        (FormalRV.QParamSpec.Grover.cost_seq
+        (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
           (cif_fan_cost (("u", (1 : Nat) + k) :: eenv) lenv (f + 15) _ _ _ _
             (min (jg + 2) (k + 2) - 1) ?_)
           (gQftStage_elab_cost (("u", (1 : Nat) + k) :: eenv) lenv (f + 15) _ _ _
@@ -449,9 +449,9 @@ theorem gQftMeasure_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     · show (if gE.eval eenv aenv < (1 : Nat) + k + 1 then gE.eval eenv aenv
             else (1 : Nat) + k + 1) = (min (jg + 2) (k + 2) - 1) + 1
       rw [hgE]; split <;> omega
-    · simp only [Option.some_inj, FormalRV.QParamSpec.Grover.cost_add_eq, qftTrip, Cost.mk.injEq]
+    · simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, qftTrip, Cost.mk.injEq]
       and_intros <;> first | omega | trivial
-  · simp only [Option.some_inj, FormalRV.QParamSpec.Grover.cost_add_eq, qftTotal, Cost.mk.injEq]
+  · simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, qftTotal, Cost.mk.injEq]
     and_intros <;> first | omega | trivial
 
 /-! ### §17f ★★★★★★ **THE THIRTEENTH COLUMN, WELDED** -/
@@ -878,21 +878,21 @@ theorem gPowerProduct_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
       (fun _ => { t := 7, toff := 1 }) (2 ^ (u + 1) - 1) hbind
       (fun k _ => cost_elab_CCX lenv _ f _ _ _)
     rw [show f + 3 = (f + 2) + 1 from rfl, FormalRV.QParam.elab_seq]
-    refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq
+    refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
       (cost_elab_CX lenv _ (f + 1) _ _) hinner) ?_
     congr 1
-    simp only [FormalRV.QParamSpec.Grover.cost_add_eq, ppTrip, Cost.mk.injEq,
+    simp only [FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, ppTrip, Cost.mk.injEq,
       Finset.sum_const, Finset.card_range, smul_eq_mul]
     omega
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq (cost_elab_X lenv eenv (f + 4) _)
-    (FormalRV.QParamSpec.Grover.cost_seq (cost_elab_CX lenv eenv (f + 3) _ _) houter)) ?_
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq (cost_elab_X lenv eenv (f + 4) _)
+    (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq (cost_elab_CX lenv eenv (f + 3) _ _) houter)) ?_
   have hsum : ∑ u ∈ Finset.range (kv - 1), (2 ^ (u + 1) - 1) = 2 ^ kv - kv - 1 := by
     have h := ppGeomFwd (kv - 1)
     have h1 : kv < 2 ^ kv := pp_lt_two_pow kv
     rw [show kv - 1 + 1 = kv from by omega] at h
     omega
   congr 1
-  simp only [FormalRV.QParamSpec.Grover.cost_add_eq, ppCost, ppTrip, Cost.mk.injEq,
+  simp only [FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, ppCost, ppTrip, Cost.mk.injEq,
     Finset.sum_const, Finset.card_range, smul_eq_mul, ← Finset.sum_mul, hsum]
   refine ⟨by omega, by omega, by omega, by simp, by simp⟩
 
@@ -1047,10 +1047,10 @@ theorem gPowerProductRelease_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f :
       (by simp [GExpr.eval, hkE]) (fun j _ => cost_elab_CX lenv _ (f + 8) _ _)) ?_
     congr 1
     simp
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq hrel
-    (FormalRV.QParamSpec.Grover.cost_seq hcx (cost_elab_X lenv eenv (f + 9) _))) ?_
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq hrel
+    (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq hcx (cost_elab_X lenv eenv (f + 9) _))) ?_
   congr 1
-  simp only [FormalRV.QParamSpec.Grover.cost_add_eq, ppRelCost, ppRelTrip, Cost.mk.injEq,
+  simp only [FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, ppRelCost, ppRelTrip, Cost.mk.injEq,
     ← Finset.sum_mul, ppRelSum kv]
   have h1 : kv < 2 ^ kv := pp_lt_two_pow kv
   refine ⟨by simp, by simp, by omega, by simp, by omega⟩
@@ -1161,11 +1161,11 @@ theorem gLookupPP_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (.lit (aE.eval eenv aenv)) (.lit (abE.eval eenv aenv)) (.lit (pbE.eval eenv aenv))
     (.lit (cbE.eval eenv aenv)) MapExpr.idM rfl av (by simpa using haE)
   rw [haE, hWE, htE] at *
-  refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq hpp
-    (FormalRV.QParamSpec.Grover.cost_seq htab hrel)) ?_
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq hpp
+    (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq htab hrel)) ?_
   congr 1
   have h1 : av < 2 ^ av := pp_lt_two_pow av
-  simp only [FormalRV.QParamSpec.Grover.cost_add_eq, ppCost, ppRelCost, lookupPPCost,
+  simp only [FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, ppCost, ppRelCost, lookupPPCost,
     Cost.mk.injEq]
   refine ⟨by omega, by omega, by omega, trivial, by omega⟩
 
@@ -1689,16 +1689,16 @@ theorem gLoop1_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     -- (`f` + 17), `mxDescending` at `f + 17` (`f + 10` + 7) and the closing `cxCascade` at
     -- `f + 17` (`f + 14` + 3).
     rw [l1Cell]
-    refine Eq.trans (FormalRV.QParamSpec.Grover.cost_seq
+    refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
       (cxCascade_elab_cost _ lenv (f + 17) _ _ _ _ _ MapExpr.idM rfl
         (min w1v (mv - k * w1v)) hmin)
-      (FormalRV.QParamSpec.Grover.cost_seq
+      (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
         (gLookupPP_elab_cost _ lenv (f + 3) _ _ _ _ _ _ _ _ MapExpr.idM rfl
           w1v Dv (tv + k * 2 ^ w1v) tb haenv ?_ ?_ htoff hw1)
-        (FormalRV.QParamSpec.Grover.cost_seq
+        (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
           (cost_embed _ lenv (f + 17) _ _ _
             (gidneyAddNoCarry_elab_cost _ lenv f _ _ MapExpr.idM rfl (Dv - 2) ?_))
-          (FormalRV.QParamSpec.Grover.cost_seq
+          (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
             (mxDescending_elab_cost _ lenv (f + 10) _ _ _ _ MapExpr.idM rfl Dv ?_)
             (cxCascade_elab_cost _ lenv (f + 14) _ _ _ _ _ MapExpr.idM rfl
               (min w1v (mv - k * w1v)) hmin))))) ?_
@@ -1712,7 +1712,7 @@ theorem gLoop1_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
       simpa using hDE
     · congr 1
       have hlk : w1v < 2 ^ w1v := pp_lt_two_pow w1v
-      simp only [FormalRV.QParamSpec.Grover.cost_add_eq, l1Trip, cxCascadeCost, mxDescCost,
+      simp only [FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, l1Trip, cxCascadeCost, mxDescCost,
         lookupPPCost, Cost.mk.injEq]
       refine ⟨by omega, by omega, by omega, trivial, by omega⟩
 

@@ -18,6 +18,16 @@ name = "FormalRV"
 #      (2 workers × ≤8 GB). Default (~12 workers on this machine) risks OOM when several
 #      monolith modules build simultaneously. CI (16 GB runner) sets the same cap in
 #      .github/workflows/lean_action_ci.yml.
+#  (3) [!] `--tstack` WAS HERE AND IS NOT NEEDED ANY MORE - the fix landed upstream.
+#      `FormalRV/QParamQEC/IdxRead.lean`s `lexAux` recurses once per token, and the R2
+#      emitter used to write declared widths as unfolded chains: `50_Shor.sysprog`s worst
+#      line was 565,635 characters and the corpus was 152 MB, so reading one crashed the
+#      interpreter with a NATIVE stack overflow (exit 0xC0000409 - a build failure with no
+#      file and no line).  `Gexpr.norm` now sums an `Add` spines literals AND collects its
+#      like terms (`a*p + a*q = a*(p + q)`), printer-side only: worst line 17,120, corpus
+#      29 MB, and all three big listings round-trip on the DEFAULT stack.
+#      [!!] `norm` is deliberately NOT in `Gexpr.fold`: `Ppmc` prints through that one and
+#      `progc --check` is 20/22 byte-identical against the Lean emitter.
 moreLeanArgs = ["-M", "8000"]
 
 # ⚠⚠★★★★★★ THE `Exercise` LIBRARY WAS RETIRED ON 2026-08-21, BY OWNER'S INSTRUCTION.

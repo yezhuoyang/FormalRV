@@ -69,22 +69,22 @@ def n1 : GExpr := lit 1
 Read the algorithm in the `.prog` file, not here.  Each file is self-contained: it carries the
 transitive closure of every gadget its program calls, so one file tells you exactly what runs.
 
-  §1 Deutsch–Jozsa                 `Exercise/programs/DJ.prog`
-  §2 Grover, one solution          `Exercise/programs/Grover.prog`
-  §3 Measurement-uncompute adder   `Exercise/programs/MeasAdder.prog`
-  §4 Windowed table lookup / QROM  `Exercise/programs/Lookup.prog`
-  §5 Vanilla Shor                  `Exercise/programs/Shor.prog`
+  §1 Deutsch–Jozsa                 `FormalRV/Examples/DJ/DJ.prog`
+  §2 Grover, one solution          `FormalRV/Examples/Grover/Grover.prog`
+  §3 Measurement-uncompute adder   `FormalRV/Examples/MeasAdder/MeasAdder.prog`
+  §4 Windowed table lookup / QROM  `FormalRV/Examples/Lookup/Lookup.prog`
+  §5 Vanilla Shor                  `FormalRV/Examples/Shor/Shor.prog`
 -/
 
-prog_def dj        from "programs/DJ.prog"
-prog_def grover    from "programs/Grover.prog"
-prog_def measAdder from "programs/MeasAdder.prog"
+prog_def dj        from "FormalRV/Examples/DJ/DJ.prog"
+prog_def grover    from "FormalRV/Examples/Grover/Grover.prog"
+prog_def measAdder from "FormalRV/Examples/MeasAdder/MeasAdder.prog"
 -- ★ 2026-08-16: `Lookup.prog` calls `unaryQROMCoh` / `unaryQROMSegCoh` (Gidney's X-basis
 -- measured AND-uncompute release) instead of `unaryQROM` / `unaryQROMSeg` (the Z-basis `Circ.mz`
 -- release, which MEASURES THE ADDRESS BIT and destroys the coherent load).  Same gadget parameter
 -- lists, same recursion, same Toffoli/T/measurement counts; only the release changes.
-prog_def lookup    from "programs/Lookup.prog"
-prog_def shor      from "programs/Shor.prog"
+prog_def lookup    from "FormalRV/Examples/Lookup/Lookup.prog"
+prog_def shor      from "FormalRV/Examples/Shor/Shor.prog"
 
 /-! ## THE ONE INLINE SUB-TERM, PINNED TO THE FILE -/
 

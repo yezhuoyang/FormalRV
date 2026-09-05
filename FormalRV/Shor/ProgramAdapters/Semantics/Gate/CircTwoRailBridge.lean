@@ -3,6 +3,7 @@ import FormalRV.Arithmetic.Correctness
 import FormalRV.Contract.Instances.CircIR
 import FormalRV.Verifier.ProofGate
 
+import FormalRV.QParam.GateLangLemmas
 /-!
 # THE TWO-RAIL BRIDGE — the value column reaches the density rail
 
@@ -109,17 +110,6 @@ theorem straightLine_c_eval_pureOf (dim : Nat) (hd : 0 < dim) (aenv : ArrEnv) (c
 At `off = 0` the gate is unshifted, so the bridge reads directly against the `Circ`-level value
 theorems the repo already has — and `denote_eq_applyNat` (`Contract/Instances/CircIR.lean:848`)
 carries it the last step to `Circ.denote`, the rail the loop arithmetic is stated on. -/
-
-/-- ★★ `gateShift 0` is the identity. -/
-theorem gateShift_zero (g : Gate) : gateShift 0 g = g := by
-  induction g with
-  | I => rfl
-  | X q => show Gate.X (0 + q) = _; rw [Nat.zero_add]
-  | CX a b => show Gate.CX (0 + a) (0 + b) = _; rw [Nat.zero_add, Nat.zero_add]
-  | CCX a b c =>
-      show Gate.CCX (0 + a) (0 + b) (0 + c) = _
-      rw [Nat.zero_add, Nat.zero_add, Nat.zero_add]
-  | seq a b iha ihb => show Gate.seq _ _ = _; rw [iha, ihb]
 
 /-- **★★★★★ THE BRIDGE, AT ZERO OFFSET.**  The form a consumer with a `Circ`-level value theorem
 actually wants. -/
@@ -677,7 +667,6 @@ end FormalRV.Shor.ProgramAdapters.CircTwoRailBridge
 
 #verify_clean FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.c_eval_embedU_pureOf
 #verify_clean FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.straightLine_c_eval_pureOf
-#verify_clean FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.gateShift_zero
 #verify_clean FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.straightLine_c_eval_pureOf_zero
 #verify_clean FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.straightLine_channel_is_applyNat
 #verify_clean FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.denote_is_channel_label

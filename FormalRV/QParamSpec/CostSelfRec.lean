@@ -88,13 +88,14 @@
 
   No `sorry`, no `axiom`, no `native_decide`.
 -/
-import FormalRV.QParamSpec.Grover
+import FormalRV.Examples.Grover.GadgetSpec
+open FormalRV.QParamSpec.BasisCostAlgebra
 
 namespace FormalRV.QParamSpec.CostSelfRec
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam
-open FormalRV.QParamSpec.Grover (cost_add_eq cost_seq)
+open FormalRV.QParamSpec.BasisCostAlgebra (cost_add_eq cost_seq)
 
 /-! ## §1 SCALING A `Cost` -/
 

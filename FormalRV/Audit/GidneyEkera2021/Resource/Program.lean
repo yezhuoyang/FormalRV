@@ -9,6 +9,7 @@
   Split out of `GidneyEkera2021/ResourceProof.lean` on 2026-08-26; content byte-identical.
 -/
 import FormalRV.Audit.GidneyEkera2021.Resource.Chain
+open FormalRV.QParamSpec.BasisCostAlgebra
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -51,7 +52,7 @@ below is that fact as a theorem).  The subject is `elabAt geGadgets aenv 42 env 
 ⚠⚠ AND `CainXu2026/PPMTransport.lean`'s CLAIM THAT GE2021 "does not come through `parseChecked`,
 so there is no `Circ` for the left-hand side" IS **RETRACTED HERE**: `prog_env geGadgets` has always
 gone through `parseChecked` (`FromProg.lean:elabProgEnv`), so the file parses, and `prog_def geProgC`
-below binds the `Circ`.  (That file is not mine to edit; the correction is recorded here.)
+in `Resource/Bindings.lean` binds the `Circ`.
 
 ## ⚠ THE FUEL FLOOR IS 42, FITTED AS `last-bad + 1` AT TWO WIDTHS
 
@@ -69,8 +70,6 @@ is **at one point**, because `Circ.cost?` returns a vector only once every `.cal
 the program's own top level is not a gadget so there is no `elab_call_idM` to peel it symbolically.
 Which keys: `toffoli t clifford rot meas`.  The block also declares `qubits`; `specCostOK` reads it
 as `True` and **this file does not prove the qubit column**. -/
-
-prog_def geProgC from "FormalRV/Audit/GidneyEkera2021/60_GE2021.prog"
 
 /-- ★ The program is NOT in the gadget environment — `prog_env` binds gadgets only.  This is the
 `measadder-is-a-program-block-so-its-row-is-unstatable` shape; here `prog_def` supplies what is
@@ -142,7 +141,7 @@ def toffCosetPrepN (bits cm : Nat) : Nat := cm * (2 * bits) + bits * (2 * bits) 
 
 def cliffCosetPrepN (bits cm nn ninv kv : Nat) : Nat :=
   cm + mulFromLowCliffN bits nn ninv cm
-    + (2 * FormalRV.QParamSpec.Grover.popcN kv bits + 4 * bits)
+    + (2 * FormalRV.QParamSpec.BasisCostAlgebra.popcN kv bits + 4 * bits)
 
 def tIdealReadN (weV nA mv : Nat) : Nat :=
   2 * ∑ i ∈ Finset.range weV, min (ladderLenN weV nA mv i) 1
@@ -489,6 +488,9 @@ def geTopT : Nat → Nat := fun j => (7 * j + 3) % 8
 def geTopB : Nat → Nat := fun j => (5 * j + 1) % 8
 def geTopTables : ArrEnv := [("T", geTopT), ("Tbar", geTopB)]
 
+-- Migration 2026-09-04: the following is a historical cost witness. The current top
+-- requires tSize = 2^(wExp+wMul), so its (2,2,4) values fail (the stride must be 16).
+-- See Audit.TableLayout.ge_historical_witness_rejected; the counts remain historical.
 /-- The admissible point, as the elaboration `VarEnv` — a `program` block's parameters arrive
 this way, not as `Circ.call` arguments. -/
 def geTopEnv : VarEnv :=
@@ -516,6 +518,8 @@ theorem topCost_at_the_point :
     topCost 4 1 15 15 2 2 2 2 2 2 2 4 4 geTopT geTopB
       = { t := 2078, toff := 296, cliff := 1937, rot := 6, meas := 166 } := by decide
 
+-- Migration 2026-09-04: the admissibility claims in the following historical docstrings
+-- do not apply to the current parsed top. SpecCost alone does not assert its requires.
 set_option maxHeartbeats 4000000 in
 /-- ★★★★★★ **THE `ge2021Ideal` COLUMN, WELDED AT AN ADMISSIBLE POINT.**  The subject is
 `prog_def geProgC` — the artifact's own program circuit — and the obligation is the artifact's own

@@ -40,3 +40,15 @@ _scratch_*.lean
 
 # autoresearch loop bus (local only, not committed)
 .autoresearch/
+
+# OCaml compiler build output and local probes
+/compiler/_build/
+/compiler/_scratch/
+/compiler/ma_tmp.qec
+/compiler/ma_tmp.sysprog
+/compiler/examples/*.qec
+/compiler/examples/*.sysprog
+/SCR/build/
+
+# Local backup of a reviewed working-tree snapshot
+/FormalRV/Audit/CompilationReviewRound2/reviewed_snapshot.zip

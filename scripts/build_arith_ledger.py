@@ -45,6 +45,7 @@ ARITH = os.path.join(ROOT, "FormalRV", "Arithmetic")
 QPARAM = os.path.join(ROOT, "FormalRV", "QParamSpec", "QParam")
 QSPEC = os.path.join(ROOT, "FormalRV", "QParamSpec")
 ARITH_CORPUS = os.path.join(ARITH, "Corpus")
+VANILLA = os.path.join(ROOT, "FormalRV", "Audit", "Vanilla")
 TSV = os.path.join(QPARAM, "ARITH_PORT_LEDGER.tsv")
 
 IRS = ("Gate", "EGate", "BaseCom", "BaseUCom", "RCIRGate", "Circ")
@@ -258,7 +259,17 @@ def corpus_mentions():
     #    under `FormalRV/Arithmetic/`).  Scanning only `QSPEC` would have silently dropped EVERY
     #    pin they carry — the exact failure the comment above records.  The acceptance test for
     #    the move was that these COUNTS DO NOT CHANGE.
-    for _root in (QSPEC, ARITH_CORPUS):
+    # ⚠⚠ THREE ROOTS SINCE 2026-08-31.  `Corpus/Shor/` (the vanilla `50_Shor.prog` lane, whose
+    #    `Proof.lean` carries 26 of this ledger's pins) moved to `FormalRV/Audit/Vanilla/`, i.e. OUT
+    #    of both roots above.  Without `VANILLA` here every one of those rows would silently DEMOTE
+    #    from ALREADY-CARRIED to PORT — the same clean-looking wrong answer the two notes above
+    #    record.  Acceptance test for the move, again: THESE COUNTS DO NOT CHANGE.
+    # ⚠⚠ THE ORDER OF THIS TUPLE IS LOAD-BEARING, not just its membership.  `pins[:3]` keeps the
+    #    FIRST three pins in walk order, so appending VANILLA last silently re-cited 26 rows away
+    #    from the vanilla lane onto `Arithmetic/Corpus/CorpusArith*.lean` — same COUNTS, different
+    #    EVIDENCE, and the counts-only acceptance test does not catch it.  VANILLA sits where its
+    #    files sat before the move (inside QSPEC, i.e. ahead of ARITH_CORPUS) to preserve them.
+    for _root in (QSPEC, VANILLA, ARITH_CORPUS):
         if not os.path.isdir(_root):
             continue
         for dp, dirs, fs in os.walk(_root):
@@ -453,6 +464,10 @@ def main():
                          " but in no `_lower`/`gateCom`/`abbrev` pin"
             else:
                 lst = "PORT"
+                # ⚠ WORDING IS LOAD-BEARING: this string IS the evidence column of ~151
+                #   committed PORT rows, so rewording it rewrites all of them.  It has
+                #   understated the scan roots since 2026-08-24 (three now: QSPEC,
+                #   ARITH_CORPUS, VANILLA) — correct it in its own commit, not in a move.
                 ev = "no occurrence in any FormalRV/QParamSpec/Corpus*.lean"
         # ⚠ the WALL rides in the evidence column for every list, because a PORT row that takes a
         #   non-ℕ formal is monomorphise-or-refuse (PLAN §1), not ordinary work.

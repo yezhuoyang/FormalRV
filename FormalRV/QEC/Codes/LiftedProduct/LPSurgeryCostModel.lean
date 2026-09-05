@@ -213,7 +213,7 @@ theorem T1_gap_at_d3 :
 /-! ## §3. ★ T4 — WHAT THE VERIFIER CANNOT SEE, ON AN LP CODE.
 
 `verify_surgery_gadget = dimensions_consistent && tau_s_sufficient && merged_is_qldpc
-&& targets_logical_correctly`.  There is no `css_condition` conjunct, and
+&& merged_is_css && targets_logical_correctly`. The CSS conjunct rejects anticommuting merges;
 `targets_logical_correctly` is true by construction of `canonicalXSurgery` for ANY
 vector.  `QEC/Parametric/CssAxis.lean` proves this for the rotated surface code.  The
 prompt for this study asks whether the same trap exists for LP codes and requires the
@@ -221,8 +221,8 @@ fix to be re-derived per family — §3 does that on `lpTiny = LP(A, A†)`,
 `ℓ = 3`, `A = [1  x]`, i.e. `[[15, 3, ·]]`.
 
 The three targets below are the genuine X-logical, the all-zero vector, and a genuine
-Z-logical.  The verifier accepts ALL THREE.  A separate genuineness obligation
-accepts exactly the first. -/
+Z-logical used on the wrong axis. The verifier accepts the first two and rejects the
+wrong-axis non-code. A separate genuineness obligation accepts exactly the first. -/
 
 /-- The tiny LP code's first computed X-logical, support `{2,3}`. -/
 def lpLX : BoolVec := (logicalX lpTiny).getD 0 []
@@ -255,13 +255,11 @@ def gX : SurgeryGadget := canonicalXSurgery lpQ lpLX 2 8
 def gZintoX : SurgeryGadget := canonicalXSurgery lpQ lpLZ 2 8
 def gZero : SurgeryGadget := canonicalXSurgery lpQ lpZero 2 8
 
-/-- **T4a — THE VERIFIER COLLAPSES ALL THREE.**  A genuine X-logical, a Z-logical fed
-to an X-surgery builder, and the all-zero vector are indistinguishable to
-`verify_surgery_gadget`.  Two of the three do not describe a logical measurement of
-the LP code at all. -/
-theorem T4a_verifier_accepts_all_three :
+/-- The strengthened verifier rejects the wrong-axis non-code. It still accepts identity
+measurements, so acceptance alone does not assert a nontrivial logical observable. -/
+theorem T4a_verifier_rejects_wrong_axis :
     SurgeryGadget.verify_surgery_gadget gX = true
-    ∧ SurgeryGadget.verify_surgery_gadget gZintoX = true
+    ∧ SurgeryGadget.verify_surgery_gadget gZintoX = false
     ∧ SurgeryGadget.verify_surgery_gadget gZero = true := by
   refine ⟨?_, ?_, ?_⟩ <;> decide
 
@@ -274,15 +272,11 @@ theorem T4b_genuineness_separates :
     ∧ genuineXLogical lpTiny lpZero = false := by
   refine ⟨?_, ?_, ?_⟩ <;> decide
 
-/-- **T4c — THE CSS-AXIS DEFECT, RE-DERIVED FOR THE LP FAMILY.**  Feeding the
-Z-logical to the X-surgery builder produces a merged object whose X- and Z-checks
-ANTICOMMUTE, so it is not a stabilizer code — and the verifier still says `true`.
-This is `CssAxis.z_support_breaks_css` reproduced on a lifted-product code, as the
-study prompt requires; the fix does not transfer for free because the merged matrices
-depend on the code. -/
+/-- Feeding the Z-logical to the X-surgery builder produces anticommuting merged checks.
+The strengthened verifier rejects this lifted-product instance. -/
 theorem T4c_css_axis_defect_on_LP :
     (mergedCSS gZintoX).css_condition = false
-    ∧ SurgeryGadget.verify_surgery_gadget gZintoX = true := by
+    ∧ SurgeryGadget.verify_surgery_gadget gZintoX = false := by
   refine ⟨?_, ?_⟩ <;> decide
 
 /-- **CONTROL.**  The SAME builder on the X-logical gives a genuine CSS merged code, so
@@ -622,7 +616,7 @@ theorem T2c_family_footprints :
 #verify_clean cainXuRouting_is_cheaper
 #verify_clean T1_paper_convention_excluded
 #verify_clean T1_gap_at_d3
-#verify_clean T4a_verifier_accepts_all_three
+#verify_clean T4a_verifier_rejects_wrong_axis
 #verify_clean T4b_genuineness_separates
 #verify_clean T4c_css_axis_defect_on_LP
 #verify_clean T4c_control_x_axis_is_css

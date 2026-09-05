@@ -52,11 +52,11 @@
   No `sorry`, no `axiom`, no `native_decide`.
 -/
 import FormalRV.Audit.Gidney2025.Semantic.Loop2StepRow
-import FormalRV.QParamSpec.Corpus.MxLCFold
+import FormalRV.QParamSpec.Basis.MxLCFold
 -- ⚠ for `elab_call_lit_args`: a call's arguments may be replaced by their literalisation, which
 -- is what lets the loop body (args mentioning `u`) meet `gLoop2Step_lower` (stated at literals).
--- It is generic `elabAt` plumbing that happens to live in the RESOURCE lane.
-import FormalRV.Audit.Gidney2025.Resource.OnePrime
+-- The shared bridge avoids importing the resource derivation of `gOnePrime`.
+import FormalRV.Audit.Gidney2025.Bindings.Elaboration
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -64,14 +64,14 @@ set_option relaxedAutoImplicit false
 namespace FormalRV.Audit.Gidney2025.Loop2Row
 
 open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.CorpusMxLCFold
+open FormalRV.QParamSpec.BasisMxLCFold
 open FormalRV.Framework
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.Gidney2025.ConstAdders (l2sCom1 l2sCom2 gLoop2Step_lower
   l2sMap1 l2sMap2 MxLC_gLoop2Step Frames_l2sMap1 Frames_l2sMap2)
-open FormalRV.QParamSpec.CorpusMeasAdder (MxLC)
-open FormalRV.QParamSpec.MeasAdder (Frames Frames_comp)
+open FormalRV.Examples.MeasAdder (MxLC)
+open FormalRV.Examples.MeasAdder.Spec (Frames Frames_comp)
 open FormalRV.QParam.ExE (comAsc elab_forRange_at toBaseCom_unrollAsc_lt)
 open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets elab_call_lit_args)
 

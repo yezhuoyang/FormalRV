@@ -6,7 +6,7 @@
   `RippleCarryAdderDef.lean:40,43,46`), not Cuccaro's stride-2.  `CorpusArithCuccaro` is the
   companion file; between them they are the whole `Adder/` directory.
 
-  ★★ SAME ONE PROOF PATH, NO SECOND RAIL.  Every row here is `CorpusRail` §12c
+  ★★ SAME ONE PROOF PATH, NO SECOND RAIL.  Every row here is `BasisRail` §12c
   `specTriple_of_gate_transplant` over §10 `toBaseCom_unrollAsc`, and quotes
   `FormalRV/Arithmetic/`'s theorems rather than re-deriving them:
 
@@ -42,6 +42,7 @@ import FormalRV.Arithmetic.RippleCarryAdder.UncomputeCascade.WellTypedBackbone
 -- ⚠ `gidney_adder_correct_full`'s target conjunct is a VALUE (`gidney_target_val … = (a+b)%2^n`);
 --   a row reads CELLS, so the value theorem alone is not enough.
 import FormalRV.Arithmetic.Adder.Gidney
+open FormalRV.QParamSpec.BasisCostAlgebra
 
 namespace FormalRV.QParamSpec.CorpusArithGidney
 
@@ -49,7 +50,7 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
-open FormalRV.QParamSpec.CorpusRail
+open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.CorpusShor
 open FormalRV.BQAlgo
 
@@ -120,7 +121,7 @@ are already the two `find?` lookups, so nothing about it is gidney-specific. -/
 /-! ### ⚠⚠ NO NEW NAT MODEL IS DEFINED HERE, AND THE FIRST DRAFT OF THIS SECTION DEFINED THREE.
 
 I wrote `maj3N`, a Bool-case lemma and a `carryN` before checking, and all three already existed
-in `Corpus/Shor/Proof.lean` §N.5:
+in `Audit/Vanilla/Proof.lean` §N.5:
   * `maj3N` (:1411) — CHARACTER-IDENTICAL to what I had written;
   * `maj3N_eq_majority` (:1445) — the same eight-case Bool lemma;
   * `carryAtN` (:1453) — and `carryAtN k a b 0` IS the `.prog`'s `gCarry k a b`, because
@@ -394,7 +395,7 @@ theorem applyNat_seq_assoc (a b c : Gate) (f : BasisFn) :
     Gate.applyNat (Gate.seq (Gate.seq a b) c) f
       = Gate.applyNat (Gate.seq a (Gate.seq b c)) f := rfl
 
-/-- ★★★★★ `gidney_final_cx_cascade` **IS** `CorpusRail` §12b′'s `ascGate` at the CX cell.
+/-- ★★★★★ `gidney_final_cx_cascade` **IS** `BasisRail` §12b′'s `ascGate` at the CX cell.
     ⚠ Its recursion is the UNIFORM `| 0 => I | n+1 => seq (cascade n) (cell n)`, which is exactly
     `ascGate`'s, so the step is `rfl` — contrast the three cascades of `RippleCarryAdderDef.lean`,
     whose special case at `1` breaks it.
@@ -589,7 +590,7 @@ theorem gidFinalCx_cost (N F : Nat) (env : List (String × Nat)) :
   show (FormalRV.QParam.unrollAsc
           (fun k => FormalRV.QParam.elabAt gidGadgets [] (F+6) (("i", 0+k) :: env)
             fcBody) N).costN? 0 env [] = _
-  rw [FormalRV.QParamSpec.Grover.cost_unrollAsc_const env [] 0 { cliff := 1 } (fun _ => rfl) N]
+  rw [FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_const env [] 0 { cliff := 1 } (fun _ => rfl) N]
   simp
 
 /-- §5b.4 ★★★★★★ **THE COLUMN.**  The parsed `resource` block, met by the priced parse. -/

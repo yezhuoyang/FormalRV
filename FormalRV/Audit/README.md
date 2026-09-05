@@ -54,6 +54,7 @@ assumption ledger.
 
 | Folder | Paper | Status in one line |
 |---|---|---|
+| [`Vanilla`](Vanilla) | *(not a paper)* — textbook Shor, `50_Shor.prog` | the REFERENCE lane, moved here 2026-08-31 from `QParamSpec/Corpus/Shor/`: plain order-finding carried as the one example whose semantics AND resource columns are both meant to close, so the paper rows above can be read against it. ⚠ its declarations still live in the `FormalRV.QParamSpec.CorpusShor*` namespaces — path and namespace disagree on purpose |
 | [`Peng2022`](Peng2022) | peng-2022 ([2204.07112](https://arxiv.org/abs/2204.07112)) | ✅ **the cross-cutting bound** — order finding ≥ κ/(log₂N)⁴, N-parametric; the rest is honest GAP (algorithm-level paper) |
 | [`Gidney2025`](Gidney2025) | gidney-2025 ([2505.15917](https://arxiv.org/abs/2505.15917)) | ✅ CFS residue engine axiom-clean; ❌ **no end-to-end correctness claim** — `gidney25_welded_EH_end_to_end_unconditional` WITHDRAWN 2026-07-25 as vacuous, and 7 further gated theorems (incl. the A2 endpoint) carry the same unsatisfiable bundle, proved in `CFS.MaskVacuity`; efficient oracle factors ∧ costs exact Toffoli (`…claim2_ledger_unified`); ⬜ deferred-measurement schedule + Assumption 1/2 named |
 | [`GidneyEkera2021`](GidneyEkera2021) | GE-2021 ([1905.09749](https://arxiv.org/abs/1905.09749)) | ✅ from-\|0…0⟩ factors at paper Toffoli count (`ge2021_measuredUnaryPCSC_fused_factors_at_paper_count`) + end-to-end (`ge2021_from_zero_end_to_end`, rests on `EHNoWrap`); ✅ finite-zone invariants |
