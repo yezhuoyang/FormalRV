@@ -481,5 +481,36 @@ hand-built tree of `evalF_add_nat`/`evalF_mul_nat`/`evalF_sub_nat` with every in
 value spelled out; it is `#verify_clean`. This is the `SExpr` bridge of §3.4 in tactic form; a
 data-level `SExpr.toN?` was not needed for it.
 
-Not done: the OCaml twin (Phase 3), any emitter change (Phase 4). Nothing existing was edited
-except six import lines in `FormalRV.lean`.
+### 2026-09-21 — Phase 3: the OCaml twin and the corpus differential
+
+`compiler/lib/nat_poly.ml` mirrors `NExpr.lean` and `Poly.lean` clause by clause: the same
+type, order, rules, rule order and re-spelling, with `of_idx`/`to_idx`, `of_gexpr`/`to_gexpr`,
+`canon_idx` and `canon_gexpr` as the bridges. It is unverified by construction, so it is tested
+differentially against the verified Lean side:
+
+- `compiler/test/nat_poly_agreement.ml` (a `dune test`) mirrors the 23 shape pins of
+  `Core/Symbolic/Pins.lean`; all pass. With `--canon`, it canonicalises a TSV of expressions
+  through the dialect's own printer.
+- `scripts/extract_corpus_exprs.py` collects the distinct expressions of the artifacts (resource
+  columns, unit headers, `.sysprog` schedule times and band bounds): 775 `.prog`/`.qppm` and
+  251,040 `.qec`/`.sysprog` expressions on 2026-09-21, sampled to 3,775 rows.
+- `scripts/CheckNatPolyAgreement.lean` reparses each OCaml row in Lean and checks that the
+  source and the OCaml canonical text have ONE Lean normal form (sound by `eq_of_norm_eq`) and
+  that Lean's own canonical bytes are the OCaml bytes.
+
+Result on 2026-09-21: 3,636 rows agreed on both counts, 0 value mismatches, 0 byte mismatches.
+130 rows are refused by the OCaml program-dialect parser because they are `.prog` spec columns
+with `define` calls or `Σ` sums (spec-only syntax, out of scope for both parsers). 9 canonical
+strings are refused by the Lean `.prog` parser: a conditional nested inside the comparison of
+another (`(if a < (if b < c then c else b) then … else a)`), which the `max`/`min` desugaring
+of unit headers produces and which the Lean parser cannot read back even from its own printer.
+That is a pre-existing parser limitation, recorded here and left alone (§2.8, G1); the `--canon`
+emitter of Phase 4 must not print a nested conditional in comparison position, or must keep
+the source spelling for such a header.
+
+The plan's Phase 3 item "the old reasoners become wrappers" is deferred to Phase 4: routing
+`Gexpr.norm` through the twin would change today's `.qec`/`.sysprog` bytes, and G2 puts every
+such change behind the `--canon` flag.
+
+Not done: the emitters (Phase 4). Nothing existing was edited except six import lines in
+`FormalRV.lean` and one test stanza appended to `compiler/test/dune`.

@@ -1078,3 +1078,8 @@
  (name record_selection)
  (modules record_selection)
  (libraries formalrv_compile))
+
+(test
+ (name nat_poly_agreement)
+ (modules nat_poly_agreement)
+ (libraries formalrv_compile str))
