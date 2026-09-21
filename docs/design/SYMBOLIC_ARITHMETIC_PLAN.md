@@ -546,7 +546,25 @@ disk (the `.qec` ones are unchanged). Regeneration of any bound artifact stays p
 request (§2.8, G2); nothing was regenerated.
 
 Not done in Phase 4: accumulating `totals_env` and the R2 cursor as polynomials (the printer
-canonicalises their output, so this is a memory and speed item, not a text item), the symbolic
-declared-bound check, and any regeneration. Nothing existing was edited except six import
-lines in `FormalRV.lean`, one test stanza in `compiler/test/dune`, the printer hooks in
-`qec_print.ml` and `progc.ml`, and the flag parsing in `main.ml` and `qec_sys.ml`.
+canonicalises their output, so this is a memory and speed item, not a text item), and any
+regeneration. The symbolic declared-bound check is deferred with a reason: at the `.qec` and
+`.sysprog` layers the declared totals are the compiler's own derivation (`totals_env`), so there
+is nothing independent to compare them with; the author-declared bound is the `.prog` header
+`[q: W, c: K]`, and a symbolic comparison of it against the record footprint of the body is a
+new analysis whose natural home is the Lean parser's obligation checker, which §2.8 (G5) keeps
+untouched. It goes to the owner with Phase 5. The Phase 0 CI item is now
+`.github/workflows/ocaml_compiler_ci.yml` (build plus `dune test` on `compiler/**` changes);
+it has not run on a hosted runner yet.
+
+Nothing existing was edited except six import lines in `FormalRV.lean`, one test stanza in
+`compiler/test/dune`, the printer hooks in `qec_print.ml` and `progc.ml`, the flag parsing in
+`main.ml` and `qec_sys.ml`, and a `--canon` paragraph in `compiler/README.md`.
+
+### What the owner decides next
+
+Everything that could be done without a ruling is done. Open decisions, restated from §5 with
+what the code now defaults to: D1 (constant part of an exponent splits) and D2 (structural
+order) are implemented as recommended and were needed to build anything; D3 is implemented
+as opt-in (`--canon`, off by default) and every regeneration is per lane on request; D4
+(named widths in the program dialect, the Phase 5 edit of `70_Gidney2025.prog`) and D5
+(closed forms for `Σ`) and D6 (retiring `IdxExpr`) are untouched.

@@ -1,0 +1,43 @@
+# The OCaml compiler under compiler/: build and the dune test suite.
+#
+# docs/design/SYMBOLIC_ARITHMETIC_PLAN.md Phase 0: the Lean workflow never ran dune, so a
+# compiler regression (or a drift between compiler/lib/nat_poly.ml and its verified Lean twin,
+# which compiler/test/nat_poly_agreement.ml pins) could only be caught by hand.  This job is
+# independent of the Lean job and runs on the same triggers.  The toolchain matches
+# compiler/ocamlenv.sh (OCaml 4.14.1); the library needs dune and zarith (unix and str ship
+# with the compiler).
+name: ocaml-compiler
+
+on:
+  push:
+    paths:
+      - "compiler/**"
+      - ".github/workflows/ocaml_compiler_ci.yml"
+  pull_request:
+    paths:
+      - "compiler/**"
+      - ".github/workflows/ocaml_compiler_ci.yml"
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up OCaml 4.14.1
+        uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: "4.14.1"
+
+      - name: Install dune and zarith
+        run: opam install --yes dune zarith
+
+      - name: Build the compiler
+        working-directory: compiler
+        run: opam exec -- dune build
+
+      - name: Run the dune test suite
+        working-directory: compiler
+        run: opam exec -- dune test
