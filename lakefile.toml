@@ -40,3 +40,10 @@ moreLeanArgs = ["-M", "8000"]
 # disturb the project tree; it IMPORTS FormalRV, never the reverse."*  The spec layer imports
 # `FormalRV.QParamSpec.Programs` / `.Core.Ledger` / `.GadgetLibrary`, so it could not move without them,
 # and they could not move without the parser.  `lake build FormalRV` now builds the suite too.
+
+# The verified normaliser as a service for the OCaml compiler (docs/design/SYMBOLIC_ARITHMETIC_PLAN.md
+# §3.6): `lake build nexpr_canon`, then `qppmc … --canon` talks to .lake/build/bin/nexpr_canon.
+# It imports only FormalRV.Core.Symbolic.Poly, so it links without Mathlib objects.
+[[lean_exe]]
+name = "nexpr_canon"
+root = "FormalRV.Tools.NExprCanon"

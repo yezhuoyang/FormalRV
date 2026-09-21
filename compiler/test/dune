@@ -1080,6 +1080,6 @@
  (libraries formalrv_compile))
 
 (test
- (name nat_poly_agreement)
- (modules nat_poly_agreement)
+ (name canon_service_test)
+ (modules canon_service_test)
  (libraries formalrv_compile str))

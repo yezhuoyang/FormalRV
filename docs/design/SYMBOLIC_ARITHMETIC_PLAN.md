@@ -251,14 +251,29 @@ with a proof behind them.
 `nexpr_prep` is the manual recipe of §0 made mechanical. It is the tactic most proofs will use,
 because most side conditions are linear once the atoms are named.
 
-### 3.6 The OCaml twin and the agreement test
+### 3.6 The compiler uses the one expression system (revised 2026-09-21)
 
-`compiler/lib/nat_poly.ml`: the same `Poly` representation over `Gexpr.idx` (and over `gexpr`
-via the existing `of_gexpr`), the same order, the same rule set, in the same order of
-application. `Gexpr.norm`, `collect_sum`, `Index_equivalence` and `Nat_inequality` become thin
-wrappers over it and keep their names, signatures and tests (G6); deleting them is a separate
-cleanup after one full corpus cycle. `Gexpr.fold` stays untouched until the owner switches
-`.qppm` emission, because `Ppmc` prints through it.
+The first version of this section had the compiler keep an OCaml twin of the normaliser. The
+owner's ruling on 2026-09-21 was that there must be ONE expression system, shared and verified,
+with no duplication, and that the OCaml compiler must use it. So the twin is gone. The verified
+normaliser is compiled by Lean into an executable, `lake build nexpr_canon`
+(`FormalRV/Tools/NExprCanon.lean`, importing only `Core/Symbolic/Poly.lean`, so it links in
+seconds without Mathlib objects), and the compiler runs it as a child process for the length
+of one invocation (`compiler/lib/canon_service.ml`). Requests are structural S-expressions
+over the `NExpr` constructors, one per line, so no surface syntax and no parser crosses the
+pipe; answers are the canonical structure `Poly.toExpr (norm e)`, or `Poly.le?` for the
+conservative order. The compiler's own printers spell the answer, and the round-trip pins hold
+those printers to the same bytes as Lean's. Every answer is memoised per invocation. If the
+executable is missing, `--canon` fails with the build command; nothing falls back to an
+unverified computation.
+
+What is now single: the semantics (`NExpr.eval`), the normal form, the order, the rules, the
+canonical structure, the decision procedures, and their theorems. What is still duplicated,
+by necessity of having two languages, is SYNTAX: the compiler's `gexpr`/`idx` trees and their
+printers and parsers mirror the Lean readers of the same artifact text, and that mirror is
+pinned by the round-trip tests. `Gexpr.fold`, `Gexpr.norm`, `collect_sum`, `Index_equivalence`
+and `Nat_inequality` stay only because the default (flag-off) printers still run through them
+for byte identity; they are retired with the last flag-off artifact (§9).
 
 Agreement is tested two ways, both patterns already in the tree:
 
@@ -559,6 +574,77 @@ it has not run on a hosted runner yet.
 Nothing existing was edited except six import lines in `FormalRV.lean`, one test stanza in
 `compiler/test/dune`, the printer hooks in `qec_print.ml` and `progc.ml`, the flag parsing in
 `main.ml` and `qec_sys.ml`, and a `--canon` paragraph in `compiler/README.md`.
+
+### 2026-09-21 — Regeneration begins; the twin is replaced by the service
+
+The owner ruled D3 (regenerate) and asked for one shared, verified expression system with no
+duplication, used by the compiler as well.
+
+Regeneration, per §2.8: an artifact is regenerated only where the flag-off compiler reproduces
+it byte for byte, so the only change is the canonical spelling that `canon_eval` covers. Of the
+22 `.qppm` units, 7 qualify (`cuccaro`, `gidney`, `modmult`, `ex_DJ`, `ex_Grover`,
+`ex_MeasAdder`, `ex_Shor`); they were regenerated with `progc --canon --write --force` and are
+idempotent under the flag (`progc --check --canon`: 7 line-identical). Their worst lines:
+
+| artifact | longest line before → after |
+|---|---:|
+| `Examples/Shor/ex_Shor.qppm` | 1,378 → 340 |
+| `Examples/ModMult/modmult.qppm` | 770 → 107 |
+| `Examples/Cuccaro/cuccaro.qppm` | 380 → 93 |
+| `Examples/Grover/ex_Grover.qppm` | 330 → 150 |
+| `Examples/MeasAdder/ex_MeasAdder.qppm` | 153 → 130 |
+| `Examples/Gidney/gidney.qppm` | 144 → 100 |
+| `Examples/DJ/ex_DJ.qppm` | 108 → 82 |
+
+Two of the seven are bound (`ex_DJ.qppm` by `Examples/DJ/PPMResource.lean`, `ex_Shor.qppm` by
+`Audit/CompilationApproximation_2026_09_05/StructuralNparHCorpus.lean`); both modules were
+rebuilt (result recorded below). The other 15 units, including the three paper roots and every
+`.qppm` with a deep proof binding (`10_DJ`, `01_primer`, `40_Lookup`, `50_Shor`, …), are NOT
+reproduced by today's compiler even with the flag off: `70_Gidney2025` is 3,788 lines from the
+compiler against 2,999 on disk, the first difference an `amps` declaration. Regenerating those
+would import a newer compiler's structural output, which no theorem of this plan covers, so
+they stay as they are until the owner rules on regenerating them for that reason; the plan's
+own scope is spelling only.
+
+The OCaml twin `compiler/lib/nat_poly.ml` was deleted and replaced by
+`FormalRV/Tools/NExprCanon.lean` (the Lean executable) and `compiler/lib/canon_service.ml`
+(the client), as §3.6 now describes. `compiler/test/canon_service_test.ml` asks the service
+the 20 shape pins (all pass; the test skips itself with a notice when the executable is not
+built, so the OCaml suite does not require a Lean build) and drives the corpus differential:
+3,632 of 3,775 rows agree with Lean on normal form and bytes, 0 mismatches; the refused rows
+are the spec-only `define`/`Σ` columns as before.
+
+### 9. What remains duplicated, and the cost of removing it
+
+Measured on 2026-09-21. The semantics, normal form and decision procedures are single. The
+syntax carriers are not:
+
+| carrier | files | notes |
+|---|---:|---|
+| `GExpr` (Lean, `.prog`/`.qppm`) | 1,542 | 24 files match exhaustively (a `recBand` arm) |
+| `IdxExpr` (Lean, `.qec`/`.sysprog`) | 722 | 42 files match on `tableMax`; its constructors are a subset of `NExpr`'s with the same names |
+| `SExpr` (Lean, spec columns, exact ℂ tower) | 663 | a different language (true subtraction, exact division, sums, real leaves); its ℕ fragment bridges through `sexpr_nat` |
+| `gexpr` / `idx` (OCaml) | 16 / 58 modules | `idx` is `gexpr` minus `GIfLt`/`GRecBand`/`GSum` plus `TableMax` |
+
+Collapsing them is mechanical but wide, and it edits files other agents own, so it is its own
+phase with a coordination window, in this order:
+
+1. **OCaml first** (no Lean impact): one `expr` type in `gexpr.ml` with all constructors,
+   `idx` and `gexpr` as aliases of it, `of_gexpr` becoming the identity; 74 modules, about a day.
+2. **`IdxExpr := NExpr`**: the constructors already coincide; the two extra arms (`ifLt`, `sum`)
+   must be added to every exhaustive match and refused by the `.qec` printer; `IdxExpr.eval`
+   becomes `NExpr.eval` with its defaulted table argument kept as a wrapper so call sites
+   compile unchanged. 722 files rebuild; proofs that `simp only [IdxExpr.eval]` need the
+   `NExpr.eval` equations added to their simp set.
+3. **`GExpr`'s arithmetic on `NExpr`**: `GExpr` keeps `recBand`, so it cannot be an alias;
+   the honest end state is `GExpr` as a two-constructor wrapper (`nexpr`, `recBand`) or
+   `recBand` added to `NExpr` with its reserved-table evaluation. 1,542 files, with the parsed
+   program pins (`ports-exactly`) the risk to measure first.
+4. **`SExpr`** stays a separate language; only its ℕ fragment shares the system, which it
+   already does through the bridge lemmas and `sexpr_nat`.
+
+Until then the carriers are held together by proofs, not by identity: `toN_eval`/`ofN_eval`
+per type and the round-trip pins per printer.
 
 ### What the owner decides next
 

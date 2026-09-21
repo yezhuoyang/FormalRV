@@ -141,6 +141,10 @@ def main() -> int:
             for e in exprs[: args.cap]:
                 if "\t" in e or not e.strip():
                     continue
+                # A bounded sum is spec syntax: neither dialect's index parser owns it, and both
+                # read it leniently and differently, so it is not an agreement question.
+                if dialect == "g" and "Σ" in e:
+                    continue
                 fh.write(f"{dialect}\t{e}\n")
                 rows += 1
     print(f"distinct expressions: g={len(out['g'])}, i={len(out['i'])}; written {rows} rows to {dest.relative_to(REPO).as_posix()}")
