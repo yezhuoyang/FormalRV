@@ -444,5 +444,29 @@ All three re-normalise to themselves (idempotent). The Grover line's 88,907 guar
 fold as predicted; what remains are 18 terms whose atoms are genuinely symbolic guards such as
 `1 - (1 - (anc - 1 + (1 - anc)))`, which no sound rule decides.
 
-Not done: the tactics (§3.5), the `SExpr` bridge, the OCaml twin, any emitter change. Nothing
-existing was edited except four import lines in `FormalRV.lean`.
+### 2026-09-21 — Phase 2: the ℕ tactics and the pilot twins
+
+`FormalRV/Core/Symbolic/Tactics.lean` provides `nexpr_eq`, `nexpr_le` and `nexpr_prep`. A ℕ goal
+is reified into `NExpr` with every non-arithmetic subterm as an atom (compared up to
+definitional equality), the compiled `norm` decides at the meta level, and the kernel then
+checks `norm e₁ = norm e₂` as an auxiliary lemma by evaluating `decide`, the route
+`qppm_kernel_rfl` takes. `nexpr_prep` rewrites the goal and every ℕ relation in the context
+into canonical form over one shared atom table, adds the atom facts (`x - y ≤ x`,
+`x / y ≤ x`, `x % y ≤ x`, `n < 2 ^ n`), and leaves an `omega`-shaped goal. Canonical hypotheses
+are added, never substituted: replacing a hypothesis re-introduces everything after it under
+fresh variables (a `replaceLocalDecl` fact learned the hard way).
+
+The pilot twins live in `FormalRV/Core/Symbolic/TacticPins.lean`, all `#verify_clean`. They are
+standalone restatements over the originals' own value map and copied width definitions, because
+the four pilot modules sit at the top of the Gidney semantic lane, which is not built in this
+cache; the originals are untouched (§2.8, G4).
+
+| pilot | original script | twin |
+|---|---|---|
+| `band_split` offset equations (`HoareUnloop3StepCells.lean:242-294`) | ten `have hbᵢ … := by unfold …; omega`, 1 to 3 lines each, plus `hsplit` (4 lines) | `unfold …; nexpr_eq`, one line each (`band_width_split`, `hb3`, `hb7`, `hb10` shown) |
+| `trip_req` room conjunct (`HoareUnloop3HalfCells.lean:302-304`) | `show …; rw [six equations]; omega` per conjunct and branch | `have hmul := Nat.mul_le_mul_right …; nexpr_prep; omega` |
+| `relStride_split` (`HoareTailRow.lean:74-81`) | two hand-injected `Nat.lt_two_pow_self` facts, `unfold`, `omega` (8 lines) | `unfold relStride; nexpr_prep; omega` (3 lines) |
+| `toffL3_app_value` (`OnePrime.lean:705-740`) | a seven-deep `valN` term tree | the ℕ identity underneath: `nexpr_eq`; the ℂ-side chain is the `sexpr_nat` item below |
+
+Not done: `sexpr_nat` and the `SExpr` bridge, the OCaml twin, any emitter change. Nothing
+existing was edited except five import lines in `FormalRV.lean`.
