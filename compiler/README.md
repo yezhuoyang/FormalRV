@@ -56,7 +56,7 @@ rules, machine-sensitive regressions, independent VM audit, and remaining synthe
 
 ```
 qppmc progc [--check] [--write] [names...]   .prog  -> .qppm      (new, 2026-09-01)
-qppmc progc --canon --out DIR [names...]      .prog  -> .qppm      canonical columns via `lake build nexpr_canon`, written under DIR only
+qppmc progc --out DIR [names...]              .prog  -> .qppm      simplified via `lake build nexpr_canon`, written under DIR only; `--no-canon` opts out
 prepare_qppm UNIT -o candidate.qppm         generate without replacing the canonical input
 qppmc qec    <in.qppm> [--machine FILE] [-d N] [-o out.qec]
 qppmc sys    <in.qppm> [--machine FILE] [-d N] [-o out.qec]
@@ -136,19 +136,24 @@ divergence between the two as evidence about this side until that emitter carrie
 fixes; `FIXES.md` in the review folder lists them and the Lean reader arms the lower two layers
 now need.
 
-### `--canon` — the one expression system, off by default (2026-09-21)
+### The simplification pass — on by default, `--no-canon` opts out (2026-09-21)
 
-`docs/design/SYMBOLIC_ARITHMETIC_PLAN.md` §3.6.  `progc`, `qec`, `sys`, `lower` and `qec_sys`
-accept `--canon`: derived expressions (the `.qppm` header widths and `meas`/`frame`/`magicT`
-columns; every `.qec`/`.sysprog` index) are then spelled through the VERIFIED Lean normaliser
+`docs/design/SYMBOLIC_ARITHMETIC_PLAN.md` §3.6–3.7.  Before any emitter prints a symbolic
+expression — a `.qppm` body index, header width or resource column, every `.qec`/`.sysprog`
+index — the expression is spelled through the VERIFIED Lean normaliser
 `FormalRV/Core/Symbolic/Poly.lean`, which this compiler does not copy: it runs the executable
 built by `lake build nexpr_canon` (`FormalRV/Tools/NExprCanon.lean`) as a child process and
-exchanges structural S-expressions with it (`lib/canon_service.ml`).  Program terms are never
-touched.  With the flag off every printer is byte-for-byte what it was.  `progc --out DIR`
-writes compiled units under DIR so canonical output can be inspected without touching an
-artifact.  `test/canon_service_test.ml` asks the service the shape pins of
-`FormalRV/Core/Symbolic/Pins.lean` and drives the corpus agreement test
+exchanges structural S-expressions with it (`lib/canon_service.ml`).  `Qppm_ast.map_exprs` is
+the pass over a body.  `--no-canon` restores the unsimplified spelling (for diagnosing the
+lowering, never for an artifact).  `progc --out DIR` writes compiled units under DIR so output
+can be inspected without touching an artifact.  `test/canon_service_test.ml` asks the service
+the shape pins of `FormalRV/Core/Symbolic/Pins.lean` and drives the corpus agreement test
 (`scripts/extract_corpus_exprs.py`, `scripts/CheckNatPolyAgreement.lean`).
+
+A placement rides on the instruction: `g(args) @ shift(e)`.  The parser used to turn that into
+a placed BLOCK `@ shift(e):` and the emitter printed it back; the Lean reader refuses that form
+(`Parser.lean`: "a placed BLOCK is not syntax") and so does the owner, so `prog.ml` keeps the
+map on the call and `render_body` refuses to print a block.
 
 ### ★★★ The acceptance test is BYTE IDENTITY, and nothing else would do
 

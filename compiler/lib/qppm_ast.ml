@@ -186,3 +186,39 @@ let census_pretty (c : census) : string =
     c.c_nop c.c_app c.c_for c.c_forh c.c_fordown c.c_ite c.c_cond c.c_embed
     c.c_call c.c_measp c.c_meas c.c_prep c.c_ppmrot c.c_framep c.c_framec
     c.c_gate c.c_rot
+
+(** Rewrite EVERY expression of a body with [f] — the simplification pass the emitter runs
+    before it prints anything (docs/design/SYMBOLIC_ARITHMETIC_PLAN.md, owner ruling
+    2026-09-21: "add a simplification pass before it emits any symbolic expression").
+    Loop binders, register names and predicates keep their structure; only the expressions
+    inside them change, and [f] is value-preserving (`canon_eval`). *)
+let rec map_exprs (f : gexpr -> gexpr) (p : ast) : ast =
+  let pf (x : pfactor) = { x with qubit = f x.qubit } in
+  let cs (s : csite) = { s with cidx = f s.cidx } in
+  let mp = function MapId -> MapId | MapShift e -> MapShift (f e) in
+  let pr = function
+    | PIsZero e -> PIsZero (f e)
+    | PNonzero e -> PNonzero (f e)
+    | PTestBit (e, k) -> PTestBit (f e, f k) in
+  match p with
+  | Nop -> Nop
+  | App (a, b) -> App (map_exprs f a, map_exprs f b)
+  | ForRange (v, lo, hi, b) -> ForRange (v, f lo, f hi, map_exprs f b)
+  | ForRangeH (v, lo, hi, b) -> ForRangeH (v, f lo, f hi, map_exprs f b)
+  | ForRangeDown (v, hi, b) -> ForRangeDown (v, f hi, map_exprs f b)
+  | Ite (p, x, y) -> Ite (pr p, map_exprs f x, map_exprs f y)
+  | Cond (c, b) -> Cond (cs c, map_exprs f b)
+  | Embed (off, b) -> Embed (f off, map_exprs f b)
+  | Call (nm, args, m) -> Call (nm, List.map f args, mp m)
+  | MeasP (axis, dst) -> MeasP (List.map pf axis, cs dst)
+  | Meas (q, c) -> Meas (f q, f c)
+  | PrepMagic (sp, d) -> PrepMagic (sp, f d)
+  | PpmRot r ->
+      PpmRot { r with paxis = List.map pf r.paxis; pexp = f r.pexp; pmagic = f r.pmagic;
+               anc_lo = f r.anc_lo; anc_hi = f r.anc_hi; c_lo = f r.c_lo; c_hi = f r.c_hi }
+  | FrameP axis -> FrameP (List.map pf axis)
+  | FrameC axis -> FrameC (List.map pf axis)
+  | Gate (GateX a) -> Gate (GateX (f a))
+  | Gate (GateCX (a, b)) -> Gate (GateCX (f a, f b))
+  | Gate (GateCCX (a, b, c)) -> Gate (GateCCX (f a, f b, f c))
+  | Rot r -> Rot { r with rexp = f r.rexp; raxis = List.map pf r.raxis }

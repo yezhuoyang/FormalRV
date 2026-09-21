@@ -412,6 +412,7 @@ and csite_of (e : gexpr) : csite = { cidx = e; creg = C }
 and to_map_expr : mapx -> map_expr = function
   | MGen (Var v) -> if v = idx_var then MapId else MapShift (Var v)
   | MGen (Add (a, Var v)) -> if v = idx_var then MapShift a else MapShift (Add (a, Var v))
+  | MGen (Add (Var v, a)) -> if v = idx_var then MapShift a else MapShift (Add (Var v, a))
   | MGen e -> MapShift e
   | MTable _ -> MapId
 
@@ -673,7 +674,16 @@ let rec render_body (i : int) (p : ast) : string list =
       [ ind i ^ head ^ "(" ^ argtxt ^ ") " ^ map_of m ]
   | App (a, b) -> render_body i a @ render_body i b
   | Cond (c, b) -> (ind i ^ "when " ^ csite_pretty c ^ ":") :: render_body (i + 2) b
-  | Embed (off, b) -> (ind i ^ "@ shift(" ^ pretty off ^ "):") :: render_body (i + 2) b
+  (* ⚠ A PLACED BLOCK IS NOT ARTIFACT SYNTAX (owner, 2026-09-21; `Parser.lean` refuses it).
+     A placement rides on the instruction: an embedded call takes the offset into its own
+     map, and anything else under an `Embed` is refused rather than printed as a block. *)
+  | Embed (off, Call (nm, args, MapId)) -> render_body i (Call (nm, args, MapShift off))
+  | Embed (off, Call (nm, args, MapShift a)) ->
+      render_body i (Call (nm, args, MapShift (fold_e (Add (off, a)))))
+  | Embed (off, App (a, b)) -> render_body i (App (Embed (off, a), Embed (off, b)))
+  | Embed (_, Nop) -> []
+  | Embed (off, _) ->
+      raise (Refuse ("a placed block `@ shift(" ^ pretty off ^ "):` is not artifact syntax; the placement must ride on a gadget call"))
   | ForRange (v, lo, hi, b) ->
       (ind i ^ "for " ^ pretty lo ^ " <= " ^ v ^ " < " ^ pretty hi ^ ":") :: render_body (i + 2) b
   | ForRangeH (v, lo, hi, b) ->

@@ -659,8 +659,12 @@ let render_normalizer : (gexpr -> gexpr) option ref = ref None
 let pretty_col (e : gexpr) : string =
   match !render_normalizer with Some f -> pretty (f e) | None -> pretty e
 
+(** The simplification pass: every expression of a body, through the installed normaliser. *)
+let simplified (b : Qppm_ast.ast) : Qppm_ast.ast =
+  match !render_normalizer with Some f -> Qppm_ast.map_exprs f b | None -> b
+
 let render_gadget (g : ppm_gadget) : string list =
-  (("gadget " ^ g.qname ^ "(" ^ String.concat ", " g.qparams ^ "):") :: render_body 2 g.qbody)
+  (("gadget " ^ g.qname ^ "(" ^ String.concat ", " g.qparams ^ "):") :: render_body 2 (simplified g.qbody))
   @ [ "" ]
 
 let assemble (f : prog_file) (src_lines : string list) (gs : ppm_gadget list)
@@ -730,7 +734,7 @@ let assemble (f : prog_file) (src_lines : string list) (gs : ppm_gadget list)
        else hdr_params @ hdr_amps @ [ "" ] @ hdr_defs)
   in
   let gs_txt = List.concat_map render_gadget gs in
-  let body = render_body 2 prog in
+  let body = render_body 2 (simplified prog) in
   let prog_txt =
     if body = [] then []
     else ("program[q: " ^ pretty_col qubits ^ ", c: " ^ pretty_col cwidth ^ "]:") :: body

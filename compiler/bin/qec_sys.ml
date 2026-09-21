@@ -6,12 +6,12 @@ let () =
     let outline_preparations = List.mem "--outline-preparations" args in
     let resource_audit = List.mem "--resource-audit" args in
     let compact_expressions = List.mem "--compact-expressions" args in
-    if List.mem "--canon" args then Canon_emit.enable ();
+    if not (List.mem "--no-canon" args) then Canon_emit.enable ();
     let arguments = List.filter (fun s -> not(List.mem s
-      ["--outline-preparations";"--resource-audit";"--compact-expressions";"--canon"])) args in
+      ["--outline-preparations";"--resource-audit";"--compact-expressions";"--canon";"--no-canon"])) args in
     let source,machine,spec,target = match arguments with
       | [_;s;"--machine";m;"--system-spec";p;"-o";t] -> s,m,p,t
-      | _ -> failwith "usage: qec_sys input.qec --machine file.machine --system-spec file.sysspec -o output.sysprog [--outline-preparations] [--resource-audit] [--compact-expressions] [--canon]" in
+      | _ -> failwith "usage: qec_sys input.qec --machine file.machine --system-spec file.sysspec -o output.sysprog [--outline-preparations] [--resource-audit] [--compact-expressions] [--no-canon]" in
     if not (Filename.check_suffix source ".qec") ||
        not (Filename.check_suffix target ".sysprog") then
       failwith "input must be .qec and output must be .sysprog";

@@ -774,14 +774,13 @@ and parse_one (maps : mapdef list) (ind : int) (t : string) (rest : string list)
             let nm = trim nm in
             let args = args_of inside in
             if rev then (call_rev nm args m, rest)
-            else (
-              match m with
-              (* ★ `shift(a)` on a call is an EMBED, not a map — the reader's own rule. *)
-              | MGen (Add (off, i)) when i = Var idx_var ->
-                  (CEmbed (off, CCall (nm, args, map_id)), rest)
-              | MGen (Add (off, i)) when off = Var idx_var ->
-                  (CEmbed (i, CCall (nm, args, map_id)), rest)
-              | _ -> (CCall (nm, args, m), rest))
+            else
+              (* ★ `@ shift(a)` on a call IS the call's placement and stays on the call.  The
+                 Lean reader refuses a placed BLOCK (`Parser.lean`: "a placed BLOCK is not
+                 syntax: `@ map` is a POSTFIX on a gadget call"), and so does the owner
+                 (2026-09-21); this arm used to desugar it into `CEmbed`, which the `.qppm`
+                 emitter then printed back as the illegal block form. *)
+              (CCall (nm, args, m), rest)
         | _ -> err "malformed placed call: %s" t )
     | _ ->
         if starts_with "uncompute " t then
